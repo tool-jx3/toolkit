@@ -250,6 +250,16 @@ export function twRle8Encode(m: Uint8Array): Uint8Array {
   return Uint8Array.from(out);
 }
 
+/** 弧度 → 度，換算到 (−180, 180]（TW 的旋轉可以到 ±12.6 弧度；超過半圈的不夾成 180°，規格 3.8） */
+export function twRotation(rad: unknown): number {
+  if (typeof rad !== 'number' || !Number.isFinite(rad)) return 0;
+  const d = (rad * 180) / Math.PI;
+  /* 本來就在範圍裡的照原樣（和以前讀出來的值逐位元組相同） */
+  if (d > -180 && d <= 180) return d;
+  const n = ((((d + 180) % 360) + 360) % 360) - 180;
+  return n === -180 ? 180 : n;
+}
+
 const deg = (r: unknown, fallback: number) =>
   typeof r === 'number' && Number.isFinite(r)
     ? Math.round((((((r * 180) / Math.PI) % 360) + 360) % 360) * 10) / 10
@@ -313,7 +323,7 @@ export function fromTokenWorkshop(
     x: s.ix,
     y: s.iy,
     zoom: s.zoom,
-    rotate: typeof s.rot === 'number' ? Math.max(-180, Math.min(180, (s.rot * 180) / Math.PI)) : 0,
+    rotate: twRotation(s.rot),
     flip: s.flip === -1,
   });
   /* 圖片的亮度、對比、飽和度（ce4c62b；近似成本站照 CSS filter 的公式，D25）；色相 TW 沒有 */
@@ -446,6 +456,36 @@ export const isWebp = (u8: Uint8Array): boolean =>
   u8[9] === 0x45 &&
   u8[10] === 0x42 &&
   u8[11] === 0x50;
+
+/**
+ * 檔案裡有沒有 token-workshop 的 chunk（PNG 的 `tkWs`、WebP 的 `TKWS`），不管內容對不對：
+ * 有這個 chunk 但 readEmbedded 讀不出來（CRC、JSON、圖片類型、遮罩、app 等不合）時，讀圖的通知寫「嵌入的設定讀不出來」。
+ * 只照 chunk 的長度往下找；長度壞掉的 chunk 本身是 tkWs／TKWS 時也算有，之後的 chunk 找不到時算沒有。
+ */
+export function hasTwChunk(u8: Uint8Array): boolean {
+  const tag = (i: number) => String.fromCharCode(u8[i], u8[i + 1], u8[i + 2], u8[i + 3]);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  if (isWebp(u8)) {
+    for (let p = 12; p + 8 <= u8.length; ) {
+      if (tag(p) === 'TKWS') return true;
+      const len = dv.getUint32(p + 4, true);
+      if (len > u8.length - p - 8) return false;
+      p += 8 + len + (len & 1);
+    }
+    return false;
+  }
+  if (u8.length < 8 || u8[0] !== 0x89 || u8[1] !== 0x50 || u8[2] !== 0x4e || u8[3] !== 0x47)
+    return false;
+  for (let p = 8; p + 12 <= u8.length; ) {
+    const type = tag(p + 4);
+    if (type === 'tkWs') return true;
+    if (type === 'IEND') return false;
+    const len = dv.getUint32(p);
+    if (len > u8.length - p - 12) return false;
+    p += 12 + len;
+  }
+  return false;
+}
 
 /** 讀圖檔裡嵌的棋子（本站的 PNG、token-workshop 的 PNG 與 WebP）；沒有時 null */
 export function readEmbedded(bytes: Uint8Array, base: Look): EmbeddedToken | null {

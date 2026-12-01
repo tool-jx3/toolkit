@@ -37,6 +37,8 @@ import {
   TOKEN_MAX,
   type TokenItem,
   type TokenView,
+  VIEW_ZOOM_MIN,
+  zoomFloor,
   zoomViewAt,
 } from './model';
 import { type LookPreset, PRESET_MAX, PRESET_NAME_MAX } from './presets';
@@ -58,12 +60,45 @@ export const useDoc = createToolStore<DocState>(TOOL_ID, initialState(), {
   historyLimit: 100,
 });
 
+/* ---------- 每個棋子的縮放下限（規格 F96、D54） ---------- */
+
+/**
+ * 棋子讀進來時的縮放下限：min(10%, 讀進來時的縮放)。只記在記憶體（不進存檔、不列入復原）：
+ * 讀進來（加入名單、開專案、開頁）時記下；換圖片時回到 10%；圖片換了（復原等）或沒有記錄時用那時候的縮放重算。
+ */
+const zoomFloors = new Map<string, { image: string; floor: number }>();
+
+function noteZoomFloor(t: Pick<TokenItem, 'id' | 'image' | 'view'>): void {
+  zoomFloors.set(t.id, { image: t.image?.id ?? '', floor: zoomFloor(t.view.zoom) });
+}
+
+/** 一整份狀態讀進來（開頁、開專案、全部重來）：每個棋子用那時候的縮放 */
+function noteZoomFloors(d: DocState): void {
+  zoomFloors.clear();
+  for (const t of d.tokens) noteZoomFloor(t);
+}
+
+/**
+ * 這個棋子手動縮放的下限（滾輪、按鍵、捏合、數字欄、滑桿、縮小到剛好共用）：10% 以上讀進來的是 10%，和以前相同。
+ * 目前的縮放比記下的下限還小（例：換圖片之後復原）時以目前的值為下限，不會一碰就跳。
+ */
+export function tokenZoomFloor(t: Pick<TokenItem, 'id' | 'image' | 'view'>): number {
+  let e = zoomFloors.get(t.id);
+  if (!e || e.image !== (t.image?.id ?? '')) {
+    noteZoomFloor(t);
+    e = zoomFloors.get(t.id) as { image: string; floor: number };
+  }
+  return Math.min(e.floor, Math.max(VIEW_ZOOM_MIN, t.view.zoom));
+}
+
 /* 存檔可能缺欄位或被改壞：開頁時整理一次（沒有變化時不寫回），清空復原紀錄 */
 {
   const cur = useDoc.getState().data;
   const fixed = normalizeState(cur);
   if (JSON.stringify(fixed) !== JSON.stringify(cur)) useDoc.getState().replace(fixed);
   useDoc.temporal.getState().clear();
+  /* 重新整理之後：下限是 min(10%, 那時候的縮放) */
+  noteZoomFloors(useDoc.getState().data);
 }
 
 /** 拖曳、滑桿、文字欄：放開（離開）才記一步 */
@@ -427,6 +462,8 @@ export function replaceImage(tokenId: string, ref: ImageRef): void {
     t.popOn = true;
     delete t.halo;
   });
+  /* 換一張圖：縮放的下限回到 10% */
+  noteZoomFloor({ id: tokenId, image: ref, view: defaultView() });
   useUi.setState({ wand: null });
 }
 
@@ -441,6 +478,8 @@ export function addTokens(list: readonly Partial<TokenItem>[]): string[] {
     const t: TokenItem = { ...newToken(id, item.image ?? null), ...item, id };
     all.push(t);
     ids.push(id);
+    /* 讀進來時的縮放下限（token-workshop 裁過的圖可能小於 10%） */
+    noteZoomFloor(t);
   }
   if (!ids.length) return ids;
   edit((x) => {
@@ -555,9 +594,10 @@ export function nudgeView(dx: number, dy: number): void {
 export function stepZoom(delta: number): void {
   const t = currentToken();
   if (!t?.image) return;
+  const floor = tokenZoomFloor(t);
   startBurst();
   editCurrent((x) => {
-    x.view = zoomViewAt(x.view, x.view.zoom + delta, 0, 0);
+    x.view = zoomViewAt(x.view, x.view.zoom + delta, 0, 0, floor);
   });
   scheduleBurstEnd(600);
 }
@@ -566,9 +606,10 @@ export function stepZoom(delta: number): void {
 export function wheelZoom(factor: number, ax: number, ay: number): void {
   const t = currentToken();
   if (!t?.image) return;
+  const floor = tokenZoomFloor(t);
   startBurst();
   editCurrent((x) => {
-    x.view = zoomViewAt(x.view, x.view.zoom * factor, ax, ay);
+    x.view = zoomViewAt(x.view, x.view.zoom * factor, ax, ay, floor);
   });
   scheduleBurstEnd(400);
 }
@@ -674,6 +715,7 @@ export { assets };
 
 export function resetAll(next: DocState = initialState()): void {
   flushBurst();
+  noteZoomFloors(next);
   useDoc.getState().replace(next);
   useUi.setState({ wand: null, liveMask: null, painting: false, lockedPad: null });
 }
