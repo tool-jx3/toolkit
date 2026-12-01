@@ -9,7 +9,7 @@
 
 ## 進行中
 
-（沒有）
+- 2026-12-01 使用者選：token-maker 讀原作 11-25 以後的 WebP 棋子、chat-window 的「不顯示擲骰結果」（第一節的兩列）；vhs-frame 照 NTSCRT 的 4 個新預設集（第一節 vhs-frame 那一列的⑤，本站已有的設定做得出來的部分）；map-editor 的村鎮與城市產生器（第三節，參考 AlexisRodenas/eugea-map-maker，MIT）。
 
 ## 一、已收錄工具的原作更新
 
@@ -25,7 +25,7 @@
 | session-calendar | くま。「卓準備カレンダー」（[KumachanSteps/trpg-web-tools](https://github.com/KumachanSteps/trpg-web-tools) 的 `tools/session-check-calendar`，v0.36，`3c56ba6`，2026-11-17；本站看到 v0.13） | 未授權（2026-11-19 起利用規約請求不要用 AI 複製程式；使用者 11-20 決定做法照舊，見 PLAN.md 的授權特別注意） | 週的起始日、團的時間帶（白天／晚上／整天）、系列團（共用參加者與標題的正規化）、詳細面板的編輯與刪除鈕、今天的預定與本週的待辦可以收合。v0.28～v0.36：「從跑團紀錄補資料」（劇本名相同的紀錄帶入系統、GM／KP、PC／PL，只更新有值的欄位）、「產生準備待辦」（選角色 KP／GM、PL，勾項目，共同期限）、狀態加「進行中」（依日期自動更新並配色；系列團用整個系列判斷）、系列共用的待辦與預備日合併、完成的待辦畫刪除線、本週待辦照期限排、整個系列的日程送到卓ログ。不收：Google 日曆唯讀同步（要 Cloudflare Worker）、多個 iCal 訂閱、時區 | 低優先；週起始日、時間帶、系列團、產生準備待辦可以參考 | 小～中 |
 | session-log | くま。session-log-tool（卓ログトラッカー v1.108，`c3c3ef1`，2026-11-16；本站看到 v1.100～1.102） | 未授權（同上） | v1.104：選一個資料夾（File System Access）後自動把備份寫成 `…autobackup.json`，可以從瀏覽器內的備份或外部的 JSON 還原。v1.108：接收卓準備カレンダー送來的資料（系列團的全部日程；本站 session-calendar 已經能送到跑團紀錄簿〔F117〕，只差系列團） | 低優先（本站有匯出備份；File System Access 只有 Chromium） | 小 |
 | chat-window | [shiki365/chat-window-maker](https://github.com/shiki365/chat-window-maker)（v1.15，`78f19ff`，2026-11-30；本站跟進到 v1.14） | MIT | 「映すメッセージ」多一個「ダイスの結果を除く」（OBS 31 以上；只在「只列出擲骰訊息」〔F04〕關閉時出現，可以和「隱藏系統訊息」〔F05〕一起開）：從不帶擲骰結果的訊息中取最新 N 則（篩選是 `:not(帶結果)`），雜談分頁、秘匿分頁的自言自語用；同一個分頁開兩個瀏覽器來源，一個「只列擲骰」、一個「除外擲骰」，就能把擲骰和對話分開。他人的秘密擲骰沒有結果、分不出來，照樣顯示（說明與測試訊息的狀態列都寫明）；範本的預設都關 | 值得跟進（照 F04／F05 的做法加一個開關；F78 的狀態列多兩句說明） | 小 |
-| ccfolia-batch、scenario-text（與其他輸出 CCFOLIA 房間 ZIP 的工具：room-zip、psd-studio、char-cutin、cross-section） | [shiki365/character-batch-maker](https://github.com/shiki365/character-batch-maker)、[shiki365/scenario-text-maker](https://github.com/shiki365/scenario-text-maker)（**2026-11-30 下架**，repo 不公開；作者的入口頁 shiki365.github.io `5c3e2ab`，11-24） | MIT | 作者說收到 CCFOLIA 營運方的聯絡：房間資料的 ZIP 匯出是 CCFOLIA PRO（付費）的功能，這些工具能免費做出同樣格式的資料，所以シーンメーカー、キャラクター一括メーカー、シナリオテキストメーカー 11-30 結束公開（已經做出的資料照樣能用）。同一週くま。的音樂盒房間（也輸出房間 ZIP）暫停公開，理由沒寫（推論）。CCFOLIA 的官方文件只寫匯出是 PRO 的功能，沒查到對外部工具的明文（ccfolia.com、docs.ccfolia.com 在這個環境連不到）。兩個工具頁尾的靈感來源連結會連到打不開的頁面 | **待使用者決定**：本站輸出房間 ZIP 的工具要維持、改掉或收掉；靈感來源的連結照 music-frame 的先例改連作者的 GitHub | — |
+| ccfolia-batch、scenario-text（與其他輸出 CCFOLIA 房間 ZIP 的工具：room-zip、psd-studio、char-cutin、cross-section） | [shiki365/character-batch-maker](https://github.com/shiki365/character-batch-maker)、[shiki365/scenario-text-maker](https://github.com/shiki365/scenario-text-maker)（**2026-11-30 下架**，repo 不公開；作者的入口頁 shiki365.github.io `5c3e2ab`，11-24） | MIT | 作者說收到 CCFOLIA 營運方的聯絡：房間資料的 ZIP 匯出是 CCFOLIA PRO（付費）的功能，這些工具能免費做出同樣格式的資料，所以シーンメーカー、キャラクター一括メーカー、シナリオテキストメーカー 11-30 結束公開（已經做出的資料照樣能用）。同一週くま。的音樂盒房間（也輸出房間 ZIP）暫停公開，理由沒寫（推論）。CCFOLIA 的官方文件只寫匯出是 PRO 的功能，沒查到對外部工具的明文（ccfolia.com、docs.ccfolia.com 在這個環境連不到）。兩個工具頁尾的靈感來源連結會連到打不開的頁面 | **待使用者決定**（使用者 2026-12-01：「先放著，我再想想」——功能與靈感來源的連結都先不動）：本站輸出房間 ZIP 的工具要維持、改掉或收掉；靈感來源的連結可以照 music-frame 的先例改連作者的 GitHub | — |
 
 ## 二、新工具候選
 
