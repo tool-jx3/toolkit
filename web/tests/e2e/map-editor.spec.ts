@@ -2314,6 +2314,7 @@ test.describe('隨機產生', () => {
     expect(pieces.some((n) => n.startsWith('地面_地板'))).toBe(true);
     expect(pieces.some((n) => n.startsWith('牆_房屋'))).toBe(true);
     expect(pieces.some((n) => n.startsWith('裝飾_房門'))).toBe(true);
+    expect(pieces.some((n) => n.startsWith('牆_窗戶'))).toBe(true);
     const furniture = pieces.find(
       (n) => n.startsWith('裝飾_') && !n.startsWith('裝飾_房門') && !n.startsWith('裝飾_窗戶'),
     );

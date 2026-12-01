@@ -43,6 +43,9 @@ const C = CELL_SIZE;
 export const WALL_COLOR = '#2b2520';
 /** 建築的牆（px；同地圖編輯器牆壁的預設厚度） */
 export const WALL_WIDTH = 12;
+/** 窗（牆的缺口裡的線） */
+export const WINDOW_COLOR = '#86a9bf';
+export const WINDOW_WIDTH = 6;
 const RAMPART_COLORS = { stone: '#8a8378', palisade: '#6b4a2b' } as const;
 const TREE_COLORS = { tree: '#35612a', pine: '#264a22' } as const;
 
@@ -123,6 +126,28 @@ function wallPath(level: PlanLevel): MapObj | null {
   return wallFlags(p, WALL_COLOR);
 }
 
+/** 窗：牆的缺口裡一條細的淺藍線（一個樓層的窗合成一個路徑，同牆壁） */
+function windowPath(level: PlanLevel): MapObj | null {
+  const list = level.openings.filter((o) => o.kind === 'window');
+  if (!list.length) return null;
+  const d = list
+    .map((o) =>
+      o.horizontal
+        ? `M ${fmt((o.x - 0.5) * C)} ${fmt(o.y * C)} L ${fmt((o.x + 0.5) * C)} ${fmt(o.y * C)}`
+        : `M ${fmt(o.x * C)} ${fmt((o.y - 0.5) * C)} L ${fmt(o.x * C)} ${fmt((o.y + 0.5) * C)}`,
+    )
+    .join(' ');
+  const p = new Path(d, {
+    fill: '',
+    stroke: WINDOW_COLOR,
+    strokeWidth: WINDOW_WIDTH,
+    strokeLineCap: 'butt',
+    strokeLineJoin: 'miter',
+    objectCaching: false,
+  }) as unknown as MapObj;
+  return wallFlags(p, WINDOW_COLOR);
+}
+
 /** 擺設 → 裝飾圖章（大小、旋轉、顏色）；圖檔讀不到時 null */
 async function decorOf(prop: PlanProp): Promise<MapObj | null> {
   const def = PROP_DEFS[prop.kind];
@@ -169,7 +194,10 @@ async function levelObjects(level: PlanLevel, n: Namer): Promise<MapObj[]> {
   }
   const wall = wallPath(level);
   if (wall) out.push(n.numbered(wall, `${S.prefix.wall}${S.gen.layer.wall}`));
+  const win = windowPath(level);
+  if (win) out.push(n.numbered(win, `${S.prefix.wall}${S.gen.layer.windows}`));
   for (const o of level.openings) {
+    if (o.kind !== 'door') continue;
     const d = await decorOf(openingProp(o));
     if (d) out.push(n.numbered(d, S.prefix.decor + decorName(PROP_DEFS[o.kind].decor)));
   }

@@ -124,6 +124,7 @@ export const S = {
       roof: '屋頂',
       floor: '地板',
       wall: '房屋',
+      windows: '窗戶',
       rampart: '城牆',
       tower: '塔',
       scale: '比例尺',
