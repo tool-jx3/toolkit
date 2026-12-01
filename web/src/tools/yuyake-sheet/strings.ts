@@ -286,7 +286,7 @@ export const S = {
     tightBonusHint: '雙方都是深度 5 的緣分，幕間結算時奇妙與思念各加這麼多。',
     tightScope: '緊密的緣分算哪些',
     tightScopes: {
-      noTown: { label: '小鎮不算', description: '小鎮以外雙方都是深度 5 的都算（NPC 也算）' },
+      noTown: { label: '小鎮不算', description: '小鎮以外、雙方都是深度 5 的才算（NPC 與同桌的角色）' },
       all: { label: '都算（含小鎮）', description: '小鎮、NPC、同桌的角色都算' },
       linked: {
         label: '只算同桌的角色之間',
