@@ -760,8 +760,13 @@ async function setColor(page: Page, label: string, hex: string) {
 }
 
 async function pickOption(page: Page, label: string, option: string) {
-  await page.getByRole('combobox', { name: label, exact: true }).first().click();
+  const trigger = page.getByRole('combobox', { name: label, exact: true }).first();
+  await trigger.click();
   await page.getByRole('option', { name: option, exact: true }).click();
+  /* 選單關掉後，Radix 在之後的 setTimeout 才把焦點還給選單按鈕。沒等它就點畫布的話，
+     點擊之後焦點又跳回選單按鈕，接著按的單鍵快捷鍵（例如 R）落在表單控制項上而被略過 */
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
 }
 
 test.describe('地圖工具', () => {
@@ -823,6 +828,7 @@ test.describe('地圖工具', () => {
       _isGroundLayer: true,
     });
     await page.keyboard.press('r');
+    await expect(tool(page, 'rect')).toHaveAttribute('aria-pressed', 'true');
     await clickAt(page, -144, -144);
     await clickAt(page, -72, -72);
     await tool(page, 'ground').click();
