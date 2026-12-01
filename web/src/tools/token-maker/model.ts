@@ -533,9 +533,37 @@ export function imageToToken(
   return { x: t.tx + lx * co - ly * si, y: t.ty + lx * si + ly * co };
 }
 
-/** 以棋子上的一點（R 為單位、相對中心）為中心縮放：那一點下的圖片不動 */
-export function zoomViewAt(v: TokenView, zoom: number, ax: number, ay: number): TokenView {
-  const z = clamp(zoom, RANGES.zoom.min / 100, RANGES.zoom.max / 100);
+/**
+ * 擺放的縮放在存檔裡的下限（比例）：token-workshop b922955（2026-11-25 起）的「Keep editable」只嵌裁過的圖，
+ * 縮放改寫成裁過的圖的值，可以小到 0.005（規格 3.8、D54）。手動調整的下限見 zoomFloor（10%，讀進來時更小的棋子是那個值）。
+ */
+export const VIEW_ZOOM_MIN = 0.005;
+
+/** 手動縮放的下限（比例）：10%（RANGES.zoom.min） */
+export const ZOOM_FLOOR = RANGES.zoom.min / 100;
+
+/** 縮放（比例）寫成百分比的文字：10% 以上取整數（和以前相同），以下寫一位小數（例「3.5」） */
+export const zoomText = (z: number): string =>
+  z < ZOOM_FLOOR ? String(Math.round(z * 1000) / 10) : String(Math.round(z * 100));
+
+/**
+ * 棋子讀進來時的縮放 → 這個棋子手動縮放（滾輪、按鍵、捏合、數字欄、滑桿、縮小到剛好）的下限：
+ * min(10%, 讀進來時的縮放)，不小於 0.5%。讀進來的已經比 10% 小時（token-workshop 裁過的圖），
+ * 從那裡放大之後還縮得回讀進來的值；10% 以上的棋子照舊是 10%（規格 F96、D54）。
+ * 這個值記在記憶體（store.ts 的 tokenZoomFloor），不進存檔。
+ */
+export const zoomFloor = (loaded: number): number =>
+  Math.max(VIEW_ZOOM_MIN, Math.min(ZOOM_FLOOR, loaded));
+
+/** 以棋子上的一點（R 為單位、相對中心）為中心縮放：那一點下的圖片不動。floor＝縮放的下限（預設 10%） */
+export function zoomViewAt(
+  v: TokenView,
+  zoom: number,
+  ax: number,
+  ay: number,
+  floor: number = ZOOM_FLOOR,
+): TokenView {
+  const z = clamp(zoom, floor, RANGES.zoom.max / 100);
   const k = z / v.zoom;
   return { ...v, zoom: z, x: ax - k * (ax - v.x), y: ay - k * (ay - v.y) };
 }
@@ -661,16 +689,27 @@ export function popOverflow(b: PopBounds, pad: number): PopOverflow {
 
 export const overflowMax = (o: PopOverflow): number => Math.max(o.l, o.r, o.t, o.b);
 
-/**
- * 縮小到剛好：圖片和出框以外框的中心一起縮小，直到出框都在畫布裡（縮放夾在 10～800%）。
- * 已經放得下（縮放比例 ≥ 0.9995）時 null。
- */
-export function fitScaleView(v: TokenView, b: PopBounds, pad: number): TokenView | null {
+/** 出框要收進邊距 pad 的畫布，圖片要縮成幾倍（≤ 1；1＝已經放得下） */
+export function fitScale(b: PopBounds, pad: number): number {
   const L = 1 / (1 - 2 * clamp(pad, 0, 0.45));
   const far = Math.max(-b.x0, b.x1, -b.y0, b.y1);
-  const s = far > 0 ? Math.min(1, L / far) : 1;
+  return far > 0 ? Math.min(1, L / far) : 1;
+}
+
+/**
+ * 縮小到剛好：圖片和出框以外框的中心一起縮小，直到出框都在畫布裡（縮放夾在下限 floor〔預設 10%；
+ * 讀進來時比 10% 小的棋子是那個值，zoomFloor〕～800%，不會因為下限把圖片放大）。已經放得下（縮放比例 ≥ 0.9995）時 null。
+ * 縮到下限還放不下時，縮放停在下限（fitScale × 縮放 < 下限可以判斷）。
+ */
+export function fitScaleView(
+  v: TokenView,
+  b: PopBounds,
+  pad: number,
+  floor: number = ZOOM_FLOOR,
+): TokenView | null {
+  const s = fitScale(b, pad);
   if (s >= 0.9995) return null;
-  const z = clamp(v.zoom * s, RANGES.zoom.min / 100, RANGES.zoom.max / 100);
+  const z = clamp(v.zoom * s, Math.min(floor, v.zoom), RANGES.zoom.max / 100);
   const r = z / v.zoom;
   return { ...v, zoom: z, x: v.x * r, y: v.y * r };
 }
@@ -967,7 +1006,8 @@ export function normalizeView(raw: unknown): TokenView {
   return {
     x: clamp(num(v.x) ?? 0, -20, 20),
     y: clamp(num(v.y) ?? 0, -20, 20),
-    zoom: clamp(num(v.zoom) ?? 1, RANGES.zoom.min / 100, RANGES.zoom.max / 100),
+    /* 2026-12-01：下限 10% → 0.5%（token-workshop 裁過的圖的縮放）；10% 以上的值照舊 */
+    zoom: clamp(num(v.zoom) ?? 1, VIEW_ZOOM_MIN, RANGES.zoom.max / 100),
     rotate: clamp(num(v.rotate) ?? 0, -180, 180),
     flip: v.flip === true,
   };

@@ -43,6 +43,8 @@ export interface ChatSettings {
   /* ---- 要顯示的訊息 ---- */
   count: number;
   diceOnly: boolean;
+  /** 隱藏擲骰訊息：從沒有擲骰結果的訊息中取最新 N 則（v1.15；只在 diceOnly 關的時候作用，可以和 hideSystem 一起開） */
+  noDice: boolean;
   hideSystem: boolean;
   order: Order;
   gap: number;
@@ -254,6 +256,7 @@ export const TEXT_KEYS = ['titleText', 'participantPrefix', 'room', 'fileName'] 
 export const BOOL_KEYS = [
   'hoverTabs',
   'diceOnly',
+  'noDice',
   'hideSystem',
   'brackets',
   'titleLock',
@@ -321,6 +324,7 @@ export const BASE_SETTINGS: ChatSettings = {
 
   count: 6,
   diceOnly: false,
+  noDice: false,
   hideSystem: false,
   order: 'newest-bottom',
   gap: 6,

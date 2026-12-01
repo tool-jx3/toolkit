@@ -36,6 +36,8 @@ export const S = {
   rosterFull: (n: number) => `名單最多 60 個棋子，只加入了 ${n} 個`,
   embeddedOpened: (n: number) => `已開啟 ${n} 個嵌了設定的棋子`,
   embedBroken: (name: string) => `「${name}」嵌入的設定讀不出來，已當成一般圖片`,
+  twHideSkipped: (name: string) =>
+    `「${name}」用了本站沒有的「把一段出框藏到外框後面」（token-workshop 的 Hide a side），已經略過：那一段出框照樣畫出來，需要時用筆刷擦掉`,
   imageNotSaved: '這張圖存不進這個瀏覽器，重新整理之後就不見了。',
   autoDetectLabel: '讀入時自動選出主體',
   autoDetectHint:
@@ -128,7 +130,8 @@ export const S = {
   fitInfoFits: '出框都在畫布裡。',
   fitSides: { l: '左', r: '右', t: '上', b: '下' } as Record<'l' | 'r' | 't' | 'b', string>,
   fitNeedPop: '還沒有出框：先在「出框」分頁選好要出框的部分。',
-  fitScaled: (z: number) => `已縮小到 ${z}%，出框都在畫布裡。`,
+  fitScaled: (z: string) => `已縮小到 ${z}%，出框都在畫布裡。`,
+  fitAtFloor: (z: string) => `已經縮到最小（${z}%），出框還超出畫布。`,
   fitAlready: '已經放得下了。',
   fitPushNone: '那一邊已經在畫布裡，不用推。',
   fitPushRest: '推好了，但其他邊還有超出；可以試試「縮小到剛好」。',

@@ -4,6 +4,8 @@
  * - 跟進 v1.12：訊息消失後視窗也消失（F112）：視窗跟著最新一則淡出、新訊息重播、互動時一直顯示、沒有訊息時不顯示；
  * - 隱藏 CCFOLIA 房間畫面的介面（F114～F120）：分頁、模擬的房間畫面、勾選與一鍵勾選、接上聊天視窗的 CSS、
  *   複製與下載、復原、390 寬沒有橫向捲動。
+ * 2026-12-01 跟進 v1.15：隱藏擲骰訊息（F121）：模擬頁上只剩沒有擲骰結果的訊息（別人的秘密擲骰照樣顯示）、和隱藏系統訊息一起開、
+ * 只列擲骰時不出現、測試訊息的說明、CSS、復原與自動儲存。
  */
 import { readFileSync } from 'node:fs';
 import { expect, type Frame, type Page, test } from '@playwright/test';
@@ -386,6 +388,109 @@ test.describe('聊天視窗產生器：2026-11-20 的追加', () => {
     for (const w of [360, 320]) {
       await page.setViewportSize({ width: w, height: 800 });
       await noHorizontalScroll(page);
+    }
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('聊天視窗產生器：2026-12-01 跟進 chat-window-maker v1.15', () => {
+  test('隱藏擲骰訊息（F121）：只列對話、秘密擲骰照樣顯示、可以和隱藏系統訊息一起開；測試訊息的說明', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    const f = await frameOf(page, CHAT_FRAME);
+    /** 看得到的訊息：有沒有擲骰結果、是不是系統訊息、內文 */
+    const shown = () =>
+      f.evaluate(() =>
+        [...document.querySelectorAll('ul[role="log"] div[data-index]')]
+          .filter((e) => getComputedStyle(e).display !== 'none')
+          .map((e) => ({
+            result: !!e.querySelector('.MuiListItemText-secondary > .MuiTypography-body2'),
+            system: !!e.querySelector('.MuiListItemAvatar-root > div:empty'),
+            text: e.querySelector('.MuiListItemText-secondary')?.textContent ?? '',
+          })),
+      );
+    const all = () =>
+      f.evaluate(() =>
+        [...document.querySelectorAll('ul[role="log"] div[data-index]')].map((e) => ({
+          result: !!e.querySelector('.MuiListItemText-secondary > .MuiTypography-body2'),
+          system: !!e.querySelector('.MuiListItemAvatar-root > div:empty'),
+        })),
+      );
+    const sw = page.getByRole('switch', { name: /隱藏擲骰訊息/ });
+    await expect(sw).not.toBeChecked();
+    /* 開關在「只列出擲骰訊息」和「隱藏系統訊息」之間，有 OBS 31+ 標籤 */
+    await expect(sw).toHaveAccessibleName(/^隱藏擲骰訊息.*OBS 31/);
+    const y = async (re: RegExp) =>
+      (await page.getByRole('switch', { name: re }).boundingBox())?.y ?? Number.NaN;
+    expect(await y(/只列出擲骰訊息/)).toBeLessThan(await y(/隱藏擲骰訊息/));
+    expect(await y(/隱藏擲骰訊息/)).toBeLessThan(await y(/隱藏系統訊息/));
+    await sw.click();
+    await expect.poll(async () => (await settings(page)).noDice).toBe(true);
+    const items = await all();
+    const talk = items.filter((m) => !m.result).length;
+    expect(talk).toBeGreaterThan(0);
+    expect(items.some((m) => m.result)).toBe(true);
+    await expect.poll(async () => (await shown()).length).toBe(Math.min(6, talk));
+    expect((await shown()).every((m) => !m.result)).toBe(true);
+    /* 和隱藏系統訊息一起開：也沒有系統訊息 */
+    await page.getByRole('switch', { name: /隱藏系統訊息/ }).click();
+    await expect
+      .poll(async () => (await shown()).length)
+      .toBe(Math.min(6, items.filter((m) => !m.result && !m.system).length));
+    expect((await shown()).every((m) => !m.result && !m.system)).toBe(true);
+    /* CSS：篩選是「沒有擲骰結果」接著「不是系統訊息」；開頭說明寫 OBS 31 */
+    await page.getByRole('button', { name: /查看 CSS/ }).click();
+    const text = page.getByRole('textbox', { name: '目前的 CSS（唯讀）' });
+    await expect(text).toHaveValue(
+      /of :not\(:has\(\.MuiListItemText-secondary > \.MuiTypography-body2\)\):not\(:has\(\.MuiListItemAvatar-root > div:empty\)\)\)\)/,
+    );
+    await expect(text).toHaveValue(/需要 OBS 31 以上：隱藏擲骰訊息、隱藏系統訊息/);
+    await page.getByRole('switch', { name: /隱藏系統訊息/ }).click();
+    /* 測試訊息：擲骰不會顯示；別人的秘密擲骰沒有結果，照樣顯示 */
+    await page.getByRole('button', { name: '擲骰成功', exact: true }).click();
+    await expect(status(page)).toContainText('目前隱藏擲骰訊息，所以這則不會顯示');
+    await page.getByRole('button', { name: '別人的秘密擲骰', exact: true }).click();
+    await expect(status(page)).toContainText('所以隱藏擲骰訊息時照樣會顯示');
+    await expect.poll(async () => (await shown()).at(-1)?.text).toContain('Secret dice');
+    await page.getByRole('button', { name: '聊天', exact: true }).click();
+    await expect(status(page)).not.toContainText('不會顯示');
+    /* 自訂測試訊息：擲骰的種類不會顯示 */
+    await page.getByRole('combobox', { name: '種類' }).click();
+    await page.getByRole('option', { name: '失敗' }).click();
+    const input = page.getByRole('textbox', { name: '測試訊息' });
+    await input.fill('CC<=30 【跳躍】 | (1D100<=30) ＞ 77 ＞ 失敗');
+    await input.press('Enter');
+    await expect(status(page)).toContainText('目前隱藏擲骰訊息');
+    /* 只列擲骰打開時開關不出現（只列擲骰優先） */
+    await page.getByRole('switch', { name: /只列出擲骰訊息/ }).click();
+    await expect(sw).toHaveCount(0);
+    await expect.poll(async () => (await shown()).every((m) => m.result)).toBe(true);
+    await page.getByRole('switch', { name: /只列出擲骰訊息/ }).click();
+    await expect(sw).toBeChecked();
+    /* 一次切換一步復原；重新整理後還在（自動儲存） */
+    await sw.click();
+    await expect.poll(async () => (await settings(page)).noDice).toBe(false);
+    await page.keyboard.press('Control+z');
+    await expect.poll(async () => (await settings(page)).noDice).toBe(true);
+    await page.reload();
+    await page.waitForFunction(
+      () => !!(window as unknown as { __chatWindow?: unknown }).__chatWindow,
+    );
+    expect((await settings(page)).noDice).toBe(true);
+    await expect(page.getByRole('switch', { name: /隱藏擲骰訊息/ })).toBeChecked();
+    expect(errors).toEqual([]);
+  });
+
+  test('隱藏擲骰訊息：390／360／320 寬沒有橫向捲動', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const errors = await open(page);
+    await page.getByRole('switch', { name: /隱藏擲骰訊息/ }).click();
+    for (const w of [390, 360, 320]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await noHorizontalScroll(page);
+      const box = await page.getByRole('switch', { name: /隱藏擲骰訊息/ }).boundingBox();
+      expect(box && box.x + box.width).toBeLessThanOrEqual(w);
     }
     expect(errors).toEqual([]);
   });

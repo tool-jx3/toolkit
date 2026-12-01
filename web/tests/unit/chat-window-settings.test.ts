@@ -143,6 +143,14 @@ describe('存檔與專案檔讀入的補齊、修正（F96、F98）', () => {
     expect(normalizeChatSettings({ width: -5 })).toMatchObject({ width: 120 });
   });
 
+  it('隱藏擲骰訊息（F121，2026-12-01）：以前的存檔沒有這個欄位＝關；型別不符用預設；範本都關', () => {
+    expect(initialSettings().noDice).toBe(false);
+    expect(normalizeChatSettings({ count: 3, hideSystem: true }).noDice).toBe(false);
+    expect(normalizeChatSettings({ noDice: true }).noDice).toBe(true);
+    expect(normalizeChatSettings({ noDice: 'yes' }).noDice).toBe(false);
+    for (const t of TEMPLATES) expect({ ...BASE_SETTINGS, ...t.data }.noDice, t.id).toBe(false);
+  });
+
   it('範本代號：有效的保留；無效或型別不符時當作沒有範本', () => {
     expect(normalizeChatSettings({ templateId: 'dice' }).templateId).toBe('dice');
     expect(normalizeChatSettings({ templateId: 'nope' }).templateId).toBeNull();

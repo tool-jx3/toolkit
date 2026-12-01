@@ -3,10 +3,11 @@
 
 ----------------------------------------------------------------------
 
-shiki365/chat-window-maker（https://github.com/shiki365/chat-window-maker，commit 157fcb6，v1.14，2026-11-16；2026-09-16 的 dda2ea9 起以 MIT 授權）
+shiki365/chat-window-maker（https://github.com/shiki365/chat-window-maker，commit 78f19ff，v1.15，2026-11-30；2026-11-20 讀 157fcb6〔v1.14〕；2026-09-16 的 dda2ea9 起以 MIT 授權）
 
 適用於 2026-11-20 參考 v1.12、v1.14 的程式改寫的部分：`css.ts` 的「訊息消失後視窗也消失」（fadeWindowRules，參考 css.v1.js 的 panelExitRules）
-與「名字固定、只捲本文」（scrollBodyOnly、pinnedNameHeight，參考 css.v1.js 的 motionRules 與 scrollPart），以及秘匿分頁用範本的預設（presets.v1.js）。
+與「名字固定、只捲本文」（scrollBodyOnly、pinnedNameHeight，參考 css.v1.js 的 motionRules 與 scrollPart），以及秘匿分頁用範本的預設（presets.v1.js）；
+2026-12-01 參考 v1.15 的「ダイスの結果を除く」改寫的「隱藏擲骰訊息」（`css.ts` 的 messageFilter，參考 css.v1.js 的 listFilter；測試訊息的說明，參考 app.v1.js 的 sentStatus）。
 
 MIT License
 
