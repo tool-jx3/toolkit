@@ -33,7 +33,7 @@ export type LookPresetId =
   | 'static'
   | 'corner'
   | 'aperture'
-  | 'dvtape'
+  | 'dvcam'
   | 'dataloss';
 export const LOOK_PRESET_IDS: readonly LookPresetId[] = [
   'plain',
@@ -49,7 +49,7 @@ export const LOOK_PRESET_IDS: readonly LookPresetId[] = [
   'static',
   'corner',
   'aperture',
-  'dvtape',
+  'dvcam',
   'dataloss',
 ];
 
@@ -284,9 +284,9 @@ export const LOOK_PRESETS: Record<LookPresetId, LookPreset> = {
     },
     crt: { mask: 'aperture', maskStrength: 35, maskSize: 3, maskBoost: true, glow: 16 },
   },
-  /* MiniDV tape：MiniDV 攝影機、每秒 24 格、DV 的 4:1:1（色度以最近點放大＝一格一格的顏色）、很強的摩爾紋、一點銳利化與顆粒；
+  /* MiniDV tape（本站叫「DV 攝影機（4:1:1）」：沒有帶子的效果，不叫「帶」）：MiniDV 攝影機、每秒 24 格、DV 的 4:1:1（色度以最近點放大＝一格一格的顏色）、很強的摩爾紋、一點銳利化與顆粒；
      NTSCRT 的單片感測器（假色、顏色晚一行）本站沒有，照三片的拍（D50；畫質 0.749 是新的刻度＝JPEG 畫質約 22） */
-  dvtape: {
+  dvcam: {
     wear: 0,
     effects: DIGITAL_ONLY,
     digital: {

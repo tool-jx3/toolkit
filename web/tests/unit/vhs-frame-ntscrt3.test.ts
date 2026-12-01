@@ -38,10 +38,10 @@ describe('2026-12-01 的三組樣子', () => {
       'static',
       'corner',
       'aperture',
-      'dvtape',
+      'dvcam',
       'dataloss',
     ]);
-    for (const id of ['aperture', 'dvtape', 'dataloss'] as const) {
+    for (const id of ['aperture', 'dvcam', 'dataloss'] as const) {
       expect(S.lookNames[id]).toBeTruthy();
       expect(S.lookDesc[id]).toBeTruthy();
     }
@@ -114,7 +114,7 @@ describe('2026-12-01 的三組樣子', () => {
       chroma: 3,
       quality: 0.749,
     };
-    expect(LOOK_PRESETS.dvtape.digital).toEqual({
+    expect(LOOK_PRESETS.dvcam.digital).toEqual({
       on: true,
       format: 'minidv',
       codec: 'dct',
@@ -192,7 +192,7 @@ describe('2026-12-01 的三組樣子', () => {
       seen.add(key);
       expect(normalizeState(JSON.parse(JSON.stringify(d)))).toEqual(d);
     }
-    for (const id of ['dvtape', 'dataloss'] as const) {
+    for (const id of ['dvcam', 'dataloss'] as const) {
       const d = initialState();
       applyLookPreset(d, id);
       expect(d.wear).toBe(0);
@@ -211,7 +211,7 @@ describe('2026-12-01 的三組樣子', () => {
     const d = { ...initialState(), caption: '字幕', osd: 'CAM 01' };
     d.picture = { ...d.picture, tone: 'night', curve: 0 };
     const before = structuredClone(d);
-    for (const id of ['aperture', 'dvtape', 'dataloss'] as const) {
+    for (const id of ['aperture', 'dvcam', 'dataloss'] as const) {
       applyLookPreset(d, id);
       expect([d.caption, d.osd, d.picture, d.anim, d.photo, d.view]).toEqual([
         before.caption,

@@ -103,6 +103,23 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 
 /* ---------- 樣子 ---------- */
 
+/**
+ * 樣子的名稱：括號的部分（「（左下角）」「（EP 錄影帶）」）不拆開，窄畫面要換行時從「（」前面換
+ * （只靠瀏覽器的斷行會斷在括號中間；2026-12-01 修正）。整段包在一個 span 裡：Button 是 inline-flex，
+ * 直接放兩段會變成兩個並排的 flex 項目。
+ */
+function LookName({ name }: { name: string }) {
+  const at = name.indexOf('（');
+  if (at <= 0) return <span>{name}</span>;
+  return (
+    <span>
+      {name.slice(0, at)}
+      <wbr />
+      <span className="whitespace-nowrap">{name.slice(at)}</span>
+    </span>
+  );
+}
+
 export function LooksSection() {
   const s = useDoc((st) => st.data);
   const active = matchingPreset(s);
@@ -120,7 +137,7 @@ export function LooksSection() {
                窄畫面（360、320）時長的名稱（「Screen Loop（左下角）」等）折成兩行、不超出按鈕（2026-12-01 修正） */
             className="h-auto! min-h-8 min-w-0 justify-start whitespace-normal! py-1 text-left"
           >
-            {S.lookNames[id]}
+            <LookName name={S.lookNames[id]} />
           </Button>
         ))}
       </div>

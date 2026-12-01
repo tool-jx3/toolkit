@@ -304,7 +304,7 @@ test('2026-12-01 的三組樣子：按了按鈕按下、值照規格、一步復
     'aria-pressed',
     'true',
   );
-  await press('MiniDV 帶');
+  await press('DV 攝影機（4:1:1）');
   d = await doc(page);
   expect(d.digital).toMatchObject({
     on: true,
@@ -427,12 +427,21 @@ test('390／360／320 寬沒有橫向捲動（數位攝影的新設定、十五�
     await page.setViewportSize({ width, height: 844 });
     await noHorizontalScroll(page);
     await expect(looks(page).getByRole('button', { name: 'Screen Loop（左下角）' })).toBeVisible();
-    /* 2026-12-01 的三組：按鈕裡的字換行、不超出按鈕 */
-    for (const name of ['CRT 光柵（EP 錄影帶）', 'MiniDV 帶', '掉資料的網路攝影機']) {
-      const b = looks(page).getByRole('button', { name, exact: true });
-      await expect(b).toBeVisible();
-      expect(await b.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-    }
+    for (const name of ['CRT 光柵（EP 錄影帶）', 'DV 攝影機（4:1:1）', '掉資料的網路攝影機'])
+      await expect(looks(page).getByRole('button', { name, exact: true })).toBeVisible();
+    /* 2026-12-01：十五個按鈕的字都換行、不超出按鈕；名稱裡的「（…）」在同一行（不在括號中間斷開） */
+    const bad = await looks(page)
+      .getByRole('button')
+      .evaluateAll((bs) =>
+        bs
+          .filter((b) => {
+            const paren = b.querySelector('.whitespace-nowrap');
+            const split = !!b.textContent?.includes('（') && paren?.getClientRects().length !== 1;
+            return b.scrollWidth > b.clientWidth || split;
+          })
+          .map((b) => b.textContent),
+      );
+    expect(bad, `${width} 寬`).toEqual([]);
   }
   expect(errors).toEqual([]);
 });

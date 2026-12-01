@@ -277,7 +277,7 @@ export const S = {
     static: '色彩雜訊',
     corner: 'Screen Loop（左下角）',
     aperture: 'CRT 光柵（EP 錄影帶）',
-    dvtape: 'MiniDV 帶',
+    dvcam: 'DV 攝影機（4:1:1）',
     dataloss: '掉資料的網路攝影機',
   } satisfies Record<LookPresetId, string>,
   lookDesc: {
@@ -296,8 +296,8 @@ export const S = {
     corner: '隧道收進左下角、層數很多、偏冷、手持晃動（不循環）。',
     aperture:
       '磨損的 EP 錄影帶播在看得到光柵的映像管上：細細的紅綠藍直條、粗的掃描線，畫面柔、有一點雜訊與掉訊。',
-    dvtape:
-      '只有數位攝影：MiniDV 攝影機，每秒 24 格，四分之一寬的顏色一格一格、細紋變成很強的彩色摩爾紋、一點顆粒。',
+    dvcam:
+      '只有數位攝影：DV 攝影機拍的，4:1:1 的顏色只有四分之一寬、一格一格，每秒 24 格，細紋有很強的彩虹鋸齒，一點顆粒。',
     dataloss:
       '只有數位攝影：連線很差的網路攝影機，每秒 8 格、硬的白邊，掉的資料變成錯位的方塊、留到下一個關鍵影格。',
   } satisfies Record<LookPresetId, string>,
