@@ -4,7 +4,7 @@
  * 依規格 3.4 描述的「套用後看得到的效果」自己設計的寫法；選擇器一律從 @/ccfolia 的 CHAT 取。
  * 重點：
  * - 只留最新 N 則＝把較舊的訊息 display: none（虛擬捲動會量到 0，可見範圍一路延伸到最新）；清單至少 1px 高。
- * - 只列擲骰／隱藏系統訊息用「:nth-last-child(-n + N of …)」＋ :has()（OBS 31）；舊 OBS 退回「最新 N 則」。
+ * - 只列擲骰／隱藏擲骰訊息／隱藏系統訊息用「:nth-last-child(-n + N of …)」＋ :has()（OBS 31）；舊 OBS 退回「最新 N 則」。
  * - 清單用 overflow: clip（不保留捲動位置），以 flex 的對齊決定超出時切掉哪一側。
  * - 會被動畫改的屬性（opacity、transform、filter、max-height、margin）不寫 !important。
  * - 角色色只存在名稱 span 的行內 color：線條、底線、膠囊都用 currentColor 畫在名稱 span（或其偽元素）上，
@@ -161,18 +161,24 @@ export function scrollLineInset(
 export function obsFeatures(s: ChatSettings): string[] {
   const f: string[] = [];
   if (s.diceOnly) f.push('只列出擲骰訊息');
-  else if (s.hideSystem) f.push('隱藏系統訊息');
+  else {
+    if (s.noDice) f.push('隱藏擲骰訊息');
+    if (s.hideSystem) f.push('隱藏系統訊息');
+  }
   if (s.accent === 'outcome') f.push('依擲骰成敗上色的左側線條');
   if (s.outcomeGlow && s.boxShape !== 'none') f.push('成敗時外框發光');
   if (fadeWindowActive(s)) f.push('訊息消失後視窗也消失');
   return f;
 }
 
-/** 只顯示的訊息的篩選條件（null＝所有訊息） */
+/**
+ * 只顯示的訊息的篩選條件（null＝所有訊息）。隱藏擲骰訊息（v1.15）是「沒有擲骰結果」，再隱藏系統訊息時接著「不是系統訊息」；
+ * 別人的秘密擲骰沒有結果 span（內文是「Secret dice」），分不出來，照樣會顯示。
+ */
 function messageFilter(s: ChatSettings): string | null {
   if (s.diceOnly) return HAS_RESULT;
-  if (s.hideSystem) return `:not(${IS_SYSTEM})`;
-  return null;
+  const f = (s.noDice ? `:not(${HAS_RESULT})` : '') + (s.hideSystem ? `:not(${IS_SYSTEM})` : '');
+  return f || null;
 }
 
 export interface BuildOptions {
@@ -1264,7 +1270,7 @@ function scrollBodyOnly(css: CssSheet, s: ChatSettings) {
  * 訊息消失後視窗也消失（chat-window-maker v1.12 的做法改寫）：CSS 看不到動畫結束，所以視窗自己跑一個
  * 同樣長度的計時。data-index 是訊息在整個紀錄裡的編號，新訊息進來時最新一則的奇偶就會換，
  * 奇偶各用一個動畫名稱（換名稱就從頭重播）。全部要 :has()（OBS 31），舊 OBS 丟掉這些規則、視窗照舊。
- * 「只列擲骰」「隱藏系統訊息」的篩選本身也用 :has()，不能再包進 :has()：視窗看所有訊息，
+ * 「只列擲骰」「隱藏擲骰訊息」「隱藏系統訊息」的篩選本身也用 :has()，不能再包進 :has()：視窗看所有訊息，
  * 不顯示的種類進來時視窗也會出現一段時間。:where() 讓這些規則的權重低於 OBS 互動時的規則。
  */
 function fadeWindowRules(css: CssSheet, s: ChatSettings) {

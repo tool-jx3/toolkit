@@ -88,6 +88,13 @@ function MessagesSection() {
     >
       <SliderRow k="count" label={S.messages.count} unit={S.messages.countUnit} />
       <ToggleRow k="diceOnly" label={S.messages.diceOnly} hint={S.messages.diceOnlyHint} badge />
+      <ToggleRow
+        k="noDice"
+        label={S.messages.noDice}
+        hint={S.messages.noDiceHint}
+        badge
+        hidden={v.diceOnly}
+      />
       <ToggleRow k="hideSystem" label={S.messages.hideSystem} badge hidden={v.diceOnly} />
       <SegmentRow
         k="order"

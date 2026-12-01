@@ -598,6 +598,8 @@ test.describe('聊天視窗產生器', () => {
     await expect(redo).toBeDisabled();
     /* 拖曳滑桿：途中多次變更只記一步 */
     const slider = page.getByRole('slider', { name: '訊息間距' });
+    /* 2026-12-01 起上面多了「隱藏擲骰訊息」，1280 × 900 時滑桿在畫面下緣外：先捲進畫面 */
+    await slider.scrollIntoViewIfNeeded();
     const box = (await slider.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
@@ -705,8 +707,8 @@ test.describe('聊天視窗產生器', () => {
 
   test('條件式顯示：無框時隱藏方框設定；名稱前綴時隱藏間距、時間與截斷', async ({ page }) => {
     const errors = await open(page);
-    /* 只在 OBS 31 起有效的選項有小標籤 */
-    await expect(page.locator('[data-obs-badge]')).toHaveCount(2);
+    /* 只在 OBS 31 起有效的選項有小標籤（只列擲骰、隱藏擲骰訊息〔2026-12-01〕、隱藏系統訊息） */
+    await expect(page.locator('[data-obs-badge]')).toHaveCount(3);
     await page.getByRole('switch', { name: /只列出擲骰訊息/ }).click();
     await expect(page.locator('[data-obs-badge]')).toHaveCount(1);
     await page.getByRole('tab', { name: '訊息' }).click();

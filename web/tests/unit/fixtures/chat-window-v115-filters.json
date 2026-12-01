@@ -1,0 +1,160 @@
+{
+  "upstream": "shiki365/chat-window-maker v1.15 (78f19ff)",
+  "errors": [],
+  "blocked": [
+    "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&display=swap"
+  ],
+  "cases": {
+    "noDice": {
+      "list": {
+        "count": 5,
+        "order": "newBottom",
+        "diceOnly": false,
+        "noDice": true,
+        "hideSystem": false,
+        "gap": 6
+      },
+      "motion": null,
+      "filters": [
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:not(:nth-last-child(-n+5 of :not(:has(.MuiListItemText-secondary > .MuiTypography-body2)))) {",
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:nth-last-child(-n+5 of :not(:has(.MuiListItemText-secondary > .MuiTypography-body2))) {"
+      ],
+      "comment": "/* ---------- Without dice results (OBS 31 and later) ---------- */",
+      "obs31": [
+        "■ Dice-only display and result colors on the box need OBS 31 or later.",
+        "/* ---------- Without dice results (OBS 31 and later) ---------- */",
+        "/* ---------- Box color by dice result (OBS 31 and later) ---------- */"
+      ]
+    },
+    "noDiceSystem": {
+      "list": {
+        "count": 4,
+        "order": "newBottom",
+        "diceOnly": false,
+        "noDice": true,
+        "hideSystem": true,
+        "gap": 6
+      },
+      "motion": null,
+      "filters": [
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:not(:nth-last-child(-n+4 of :not(:has(.MuiListItemText-secondary > .MuiTypography-body2)):not(:has(.MuiListItemAvatar-root > div:empty)))) {",
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:nth-last-child(-n+4 of :not(:has(.MuiListItemText-secondary > .MuiTypography-body2)):not(:has(.MuiListItemAvatar-root > div:empty))) {"
+      ],
+      "comment": "/* ---------- Without dice results or system messages (OBS 31 and later) ---------- */",
+      "obs31": [
+        "■ Dice-only display and result colors on the box need OBS 31 or later.",
+        "/* ---------- Without dice results or system messages (OBS 31 and later) ---------- */",
+        "/* ---------- Box color by dice result (OBS 31 and later) ---------- */"
+      ]
+    },
+    "noDiceWithDiceOnly": {
+      "list": {
+        "count": 3,
+        "order": "newBottom",
+        "diceOnly": true,
+        "noDice": true,
+        "hideSystem": false,
+        "gap": 6
+      },
+      "motion": null,
+      "filters": [
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:not(:nth-last-child(-n+3 of :has(.MuiListItemText-secondary > .MuiTypography-body2))) {",
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:nth-last-child(-n+3 of :has(.MuiListItemText-secondary > .MuiTypography-body2)) {"
+      ],
+      "comment": "/* ---------- Dice results only (OBS 31 and later) ---------- */",
+      "obs31": [
+        "■ Dice-only display and result colors on the box need OBS 31 or later.",
+        "/* ---------- Dice results only (OBS 31 and later) ---------- */",
+        "/* ---------- Box color by dice result (OBS 31 and later) ---------- */"
+      ]
+    },
+    "system": {
+      "list": {
+        "count": 4,
+        "order": "newBottom",
+        "diceOnly": false,
+        "noDice": false,
+        "hideSystem": true,
+        "gap": 6
+      },
+      "motion": null,
+      "filters": [
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:not(:nth-last-child(-n+4 of :not(:has(.MuiListItemAvatar-root > div:empty)))) {",
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:nth-last-child(-n+4 of :not(:has(.MuiListItemAvatar-root > div:empty))) {"
+      ],
+      "comment": "/* ---------- Without system messages (OBS 31 and later) ---------- */",
+      "obs31": [
+        "■ Dice-only display and result colors on the box need OBS 31 or later.",
+        "/* ---------- Without system messages (OBS 31 and later) ---------- */",
+        "/* ---------- Box color by dice result (OBS 31 and later) ---------- */"
+      ]
+    },
+    "diceOnly": {
+      "list": {
+        "count": 3,
+        "order": "newBottom",
+        "diceOnly": true,
+        "noDice": false,
+        "hideSystem": false,
+        "gap": 6
+      },
+      "motion": null,
+      "filters": [
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:not(:nth-last-child(-n+3 of :has(.MuiListItemText-secondary > .MuiTypography-body2))) {",
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:nth-last-child(-n+3 of :has(.MuiListItemText-secondary > .MuiTypography-body2)) {"
+      ],
+      "comment": "/* ---------- Dice results only (OBS 31 and later) ---------- */",
+      "obs31": [
+        "■ Dice-only display and result colors on the box need OBS 31 or later.",
+        "/* ---------- Dice results only (OBS 31 and later) ---------- */",
+        "/* ---------- Box color by dice result (OBS 31 and later) ---------- */"
+      ]
+    },
+    "plain": {
+      "list": {
+        "count": 6,
+        "order": "newBottom",
+        "diceOnly": false,
+        "noDice": false,
+        "hideSystem": false,
+        "gap": 6
+      },
+      "motion": null,
+      "filters": [],
+      "comment": "",
+      "obs31": [
+        "■ Dice-only display and result colors on the box need OBS 31 or later.",
+        "/* ---------- Box color by dice result (OBS 31 and later) ---------- */"
+      ]
+    },
+    "noDiceExitPanel": {
+      "list": {
+        "count": 2,
+        "order": "newBottom",
+        "diceOnly": false,
+        "noDice": true,
+        "hideSystem": false,
+        "gap": 6
+      },
+      "motion": {
+        "exit": true,
+        "exitPanel": true
+      },
+      "filters": [
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:not(:nth-last-child(-n+2 of :not(:has(.MuiListItemText-secondary > .MuiTypography-body2)))) {",
+        ".MuiDrawer-paper > [role=\"log\"] > div:last-child > div > div[data-index]:nth-last-child(-n+2 of :not(:has(.MuiListItemText-secondary > .MuiTypography-body2))) {",
+        ".MuiDrawer-paper:where(:has(> [role=\"log\"] > div:last-child > div > div[data-index]:nth-last-child(1 of [data-index]):is([data-index$=\"0\"], [data-index$=\"2\"], [data-index$=\"4\"], [data-index$=\"6\"], [data-index$=\"8\"]))) {",
+        ".MuiDrawer-paper:where(:has(> [role=\"log\"] > div:last-child > div > div[data-index]:nth-last-child(1 of [data-index]):is([data-index$=\"1\"], [data-index$=\"3\"], [data-index$=\"5\"], [data-index$=\"7\"], [data-index$=\"9\"]))) {",
+        ".MuiDrawer-paper:where(:not(:has(> [role=\"log\"] > div:last-child > div > div[data-index]:nth-last-child(1 of [data-index])))) {"
+      ],
+      "comment": "/* ---------- Without dice results (OBS 31 and later) ---------- */",
+      "obs31": [
+        "■ Dice-only display and result colors on the box need OBS 31 or later.",
+        "/* ---------- Without dice results (OBS 31 and later) ---------- */",
+        "/* ---------- Box color by dice result (OBS 31 and later) ---------- */",
+        "/* ---------- Hide the window too when the messages fade (a new message brings it back; OBS 31 or later) ---------- */"
+      ]
+    }
+  }
+}
