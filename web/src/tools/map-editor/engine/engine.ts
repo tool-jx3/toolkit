@@ -63,7 +63,7 @@ import {
   syncCellEntries,
 } from './cells';
 import { createDecorInstance, decorName, setDecorLoadedHandler, setUserDecors } from './decor';
-import { History } from './history';
+import { History, type Snapshot } from './history';
 import { asPreview, Hud } from './hud';
 import { type MapObj, mapLayers, setupFabric, snapshotWorldPosition } from './objects';
 import {
@@ -108,6 +108,8 @@ function isTouch(e: TPointerEvent): boolean {
 }
 export const MIN_ZOOM = 0.05;
 export const MAX_ZOOM = 20;
+/** 縮放到整個範圍時四周留的空間（放得進畫面的縮放 × 0.95） */
+const FIT_MARGIN = 0.95;
 
 function cssVar(name: string, fallback: string): string {
   try {
@@ -382,16 +384,21 @@ export class MapEngine {
 
   /* ================= 復原的快照 ================= */
 
-  private snapshot(): string {
-    return JSON.stringify({
-      canvas: this.canvasJson(),
-      nextLayerId: this.nextLayerId,
-      layerCounters: this.layerCounters,
-    });
+  /** 表頭（物件以外的畫布資料、編號）＋每個最上層物件各自的 JSON（history.ts 讓沒改到的共用） */
+  private snapshot(): Snapshot {
+    const { objects, ...rest } = this.canvasJson() as { objects?: unknown[] };
+    return {
+      head: JSON.stringify({
+        canvas: rest,
+        nextLayerId: this.nextLayerId,
+        layerCounters: this.layerCounters,
+      }),
+      parts: (objects ?? []).map((o) => JSON.stringify(o)),
+    };
   }
 
-  private async restoreSnapshot(s: string): Promise<void> {
-    const data = JSON.parse(s) as {
+  private async restoreSnapshot(s: Snapshot): Promise<void> {
+    const data = JSON.parse(s.head) as {
       canvas: object;
       nextLayerId: number;
       layerCounters: Record<string, number>;
@@ -401,7 +408,7 @@ export class MapEngine {
     this.resetDraw();
     const vpt = [...this.canvas.viewportTransform] as TMat2D;
     this.canvas.discardActiveObject();
-    await this.canvas.loadFromJSON(data.canvas);
+    await this.canvas.loadFromJSON({ ...data.canvas, objects: s.parts.map((p) => JSON.parse(p)) });
     this.canvas.setViewportTransform(vpt);
     this.afterLoad();
     setEditor({ selectedIds: [] });
@@ -451,8 +458,33 @@ export class MapEngine {
     return this.canvas.getZoom();
   }
 
+  /**
+   * 最小的縮放：MIN_ZOOM，或整張地圖（所有物件的範圍）放得進畫面所需的縮放，取比較小的那一個；
+   * 一般大小的地圖照舊是 MIN_ZOOM，很大的地圖（例如 260 × 200 格的城市）可以縮到看得到全部。
+   */
+  minZoom(): number {
+    let left = Number.POSITIVE_INFINITY;
+    let top = Number.POSITIVE_INFINITY;
+    let right = Number.NEGATIVE_INFINITY;
+    let bottom = Number.NEGATIVE_INFINITY;
+    for (const o of this.canvas.getObjects() as MapObj[]) {
+      if (o.isPreview || !o._isMapLayer) continue;
+      const r = o.getBoundingRect();
+      left = Math.min(left, r.left);
+      top = Math.min(top, r.top);
+      right = Math.max(right, r.left + r.width);
+      bottom = Math.max(bottom, r.top + r.height);
+    }
+    const w = right - left;
+    const h = bottom - top;
+    const cw = this.canvas.width;
+    const ch = this.canvas.height;
+    if (!(w > 0 && h > 0 && cw > 0 && ch > 0)) return MIN_ZOOM;
+    return Math.min(MIN_ZOOM, Math.min(cw / w, ch / h) * FIT_MARGIN);
+  }
+
   zoomAt(x: number, y: number, zoom: number): void {
-    const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+    const z = Math.min(MAX_ZOOM, Math.max(this.minZoom(), zoom));
     this.canvas.zoomToPoint(new Point(x, y), z);
     this.afterViewChange();
   }
@@ -480,7 +512,8 @@ export class MapEngine {
     const cw = this.canvas.width;
     const ch = this.canvas.height;
     if (!(w > 0 && h > 0 && cw > 0 && ch > 0)) return;
-    const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min(cw / w, ch / h) * 0.95));
+    /* 很大的範圍可以比 MIN_ZOOM 小（同 minZoom） */
+    const z = Math.min(MAX_ZOOM, Math.min(cw / w, ch / h) * FIT_MARGIN);
     this.canvas.setViewportTransform([
       z,
       0,

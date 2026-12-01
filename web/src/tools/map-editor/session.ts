@@ -2,6 +2,7 @@
  * 編輯中的地圖的儲存（規格 1.15、3.2）：每次修改後約 2.5 秒自動儲存（含縮圖）、立即儲存（Ctrl＋S）、
  * 頁面隱藏時把未儲存的存起來；自動儲存關著時只標「未儲存」，離開頁面前由瀏覽器詢問。
  */
+import { isQuotaError } from '@/core/image';
 import type { MapEngine } from './engine/engine';
 import type { MapMeta } from './model';
 import { putMap } from './storage';
@@ -105,9 +106,10 @@ export class MapSession {
       await putMap(this.meta, data);
       if (!this.disposed) setEditor({ saveStatus: this.dirty ? 'dirty' : 'saved' });
       return true;
-    } catch {
+    } catch (e) {
       this.dirty = true;
-      if (!this.disposed) setEditor({ saveStatus: 'error' });
+      /* 容量不足要說清楚（大地圖、縮圖多的時候） */
+      if (!this.disposed) setEditor({ saveStatus: isQuotaError(e) ? 'quota' : 'error' });
       return false;
     }
   }
