@@ -18,6 +18,7 @@ import {
   setBond,
   setPending,
   setResourceLive,
+  setTightScope,
   settleAll,
   spendPower,
   startNewSession,
@@ -157,6 +158,23 @@ describe('這一桌', () => {
     expect(givePending()).toEqual([0, 0]);
     undo();
     expect(data().characters.map((x) => x.resources.dreams)).toEqual([0, 0, 0]);
+  });
+
+  it('緊密的緣分算哪些：一步復原；結算跟著設定', () => {
+    useTable.getState().update((d) => {
+      const town = d.characters[0].connections[0];
+      town.mine.depth = 5;
+      town.theirs.depth = 5;
+    });
+    setTightScope('all');
+    expect(data().rules.tightScope).toBe('all');
+    expect(settleAll()).toBe(1);
+    expect(getCurrent().resources.wonder).toBe(15);
+    undo();
+    undo();
+    expect(data().rules.tightScope).toBe('noTown');
+    settleAll();
+    expect(getCurrent().resources.wonder).toBe(5);
   });
 
   it('同伴之間的緣分 → 全員幕間結算 → 新的場次', () => {

@@ -13,7 +13,7 @@ import { PAGE_HEIGHT_MM, SHEET_CSS, SHEET_ROOT_CLASS } from './sheetCss';
 import { useView } from './store';
 import { S } from './strings';
 
-const ZOOM_MIN = 0.2;
+const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 3;
 const FIT_MAX = 1.5;
 

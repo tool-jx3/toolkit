@@ -70,16 +70,16 @@ export function exampleTable(): TableData {
   /* 兩人互相連結（各自的「你→對方」＝對方的「對方→你」） */
   const ab = { ...newConnection('小紅'), targetId: b.id };
   const ba = { ...newConnection('栗栗'), targetId: a.id };
-  ab.mine = { content: '好意', depth: 2 };
+  ab.mine = { content: '好感', depth: 2 };
   ab.theirs = { content: '保護', depth: 2 };
   ba.mine = { content: '保護', depth: 2 };
-  ba.theirs = { content: '好意', depth: 2 };
+  ba.theirs = { content: '好感', depth: 2 };
   a.connections.push(ab);
   b.connections.push(ba);
   a.connections.push({
     ...newConnection('柿子樹下的老爺爺'),
     mine: { content: '尊敬', depth: 1 },
-    theirs: { content: '好意', depth: 1 },
+    theirs: { content: '好感', depth: 1 },
     memo: '每天傍晚在柿子樹下下棋。',
   });
   return { characters: [a, b], rules: defaultRules() };

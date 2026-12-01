@@ -36,6 +36,7 @@ import {
   settle,
   shareDreams,
   type TableData,
+  type TightScope,
 } from './model';
 import { useTable, useView } from './store';
 import { S } from './strings';
@@ -393,6 +394,15 @@ export function setTightBonus(value: number): void {
   edit((d) => {
     d.rules.tightBonus = Math.max(0, Math.round(value));
   });
+}
+
+/** 緊密的緣分算哪些（一步復原） */
+export function setTightScope(scope: TightScope): void {
+  step(() =>
+    edit((d) => {
+      d.rules.tightScope = scope;
+    }),
+  );
 }
 
 export function resetRules(): void {

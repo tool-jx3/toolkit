@@ -133,9 +133,9 @@ test.describe('1280 寬', () => {
     const errors = await open(page);
     await loadExample(page);
     await tab(page, '緣分');
-    /* 栗栗→小紅（好意 2）加到 3：提醒換內容 */
+    /* 栗栗→小紅（好感 2）加到 3：提醒換內容 */
     await fillAndLeave(spin(page, '緣分 2：你→對方的深度'), '3');
-    await expect(page.getByTestId('bond-issues')).toContainText('「好意」的深度最高 2');
+    await expect(page.getByTestId('bond-issues')).toContainText('「好感」的深度最高 2');
     /* 小紅那邊的「對方→你」跟著變 */
     await characters(page).nth(1).getByRole('button', { name: '選取' }).click();
     await tab(page, '緣分');
@@ -154,6 +154,10 @@ test.describe('1280 寬', () => {
     await fillAndLeave(spin(page, '花費的夢'), '0');
     await dialog.getByRole('button', { name: '加強', exact: true }).click();
     await expect(dialog).toBeHidden();
+    /* 花費 0：通知不寫「（夢 −0）」 */
+    await expect(
+      page.getByText('已加強對「柿子樹下的老爺爺」的緣分到深度 2', { exact: true }),
+    ).toBeVisible();
     await expect(spin(page, '緣分 3：你→對方的深度')).toHaveValue('2');
     await expect(spin(page, '夢')).toHaveValue('3');
     /* 再加強到 3：花費 5，夢不夠；改加強對小紅 3→4（8）也不夠 */
@@ -174,12 +178,12 @@ test.describe('1280 寬', () => {
     await page.getByRole('combobox', { name: '緣分 4：連結同桌的角色' }).click();
     await page.getByRole('option', { name: '阿福' }).click();
     await fillAndLeave(spin(page, '緣分 4：對方→你的深度'), '4');
-    await field(page, '緣分 4：對方→你的內容').fill('戀');
+    await field(page, '緣分 4：對方→你的內容').fill('戀慕');
     await characters(page).nth(2).getByRole('button', { name: '選取' }).click();
     await tab(page, '緣分');
     await expect(page.getByTestId('linked-name')).toHaveText('栗栗');
     await expect(spin(page, '緣分 2：你→對方的深度')).toHaveValue('4');
-    await expect(field(page, '緣分 2：你→對方的內容')).toHaveValue('戀');
+    await expect(field(page, '緣分 2：你→對方的內容')).toHaveValue('戀慕');
     /* 刪掉阿福這邊的緣分：栗栗那邊留著、沒有連結 */
     await btn(page, '刪除緣分 2').click();
     await page.getByRole('alertdialog').getByRole('button', { name: '刪除緣分 2' }).click();
@@ -191,6 +195,75 @@ test.describe('1280 寬', () => {
     await tab(page, '紀錄');
     await expect(page.getByTestId('log-list')).toContainText('加強緣分：柿子樹下的老爺爺 深度 1→2');
     await expect(page.getByTestId('log-list')).toContainText('夢 −5 → 0');
+    expect(errors).toEqual([]);
+  });
+
+  test('修正第 1 輪：緊密的緣分算哪些、小鎮的名字、Esc 後焦點、較新版本的專案檔、縮放下限', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await loadExample(page);
+    await tab(page, '緣分');
+    /* 小鎮的名字欄的無障礙名稱和標籤一致 */
+    await field(page, '小鎮的名字').fill('一名町');
+    await expect(page.getByTestId('sheet-connections')).toContainText('一名町');
+    /* 小鎮、NPC 都是雙方 5 */
+    for (const i of [1, 3]) {
+      await fillAndLeave(spin(page, `緣分 ${i}：你→對方的深度`), '5');
+      await fillAndLeave(spin(page, `緣分 ${i}：對方→你的深度`), '5');
+    }
+    const preview = page.getByTestId('settle-preview');
+    /* 預設「小鎮不算」：只有 NPC 那條 */
+    await expect(preview).toHaveText('奇妙 +22、思念 +22（緊密的緣分 1 條（幕間各 +10））');
+    await expect(page.getByTestId('sheet-connections').locator('.ys-tight')).toHaveCount(1);
+    await page.getByRole('button', { name: /^規則設定/ }).click();
+    const scope = page.getByRole('combobox', { name: '緊密的緣分算哪些' });
+    await scope.click();
+    await page.getByRole('option', { name: /^都算（含小鎮）/ }).click();
+    await expect(preview).toHaveText('奇妙 +32、思念 +32（緊密的緣分 2 條（幕間各 +10））');
+    await scope.click();
+    await page.getByRole('option', { name: /^只算同桌的角色之間/ }).click();
+    await expect(preview).toHaveText('奇妙 +12、思念 +12');
+    await expect(page.getByTestId('sheet-connections').locator('.ys-tight')).toHaveCount(0);
+
+    /* 加強的對話框按 Esc 關掉：焦點回到「加強」 */
+    const up = page.getByRole('button', { name: '加強緣分 2' });
+    await up.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(up).toBeFocused();
+
+    /* 較新版本的工具存的專案檔 */
+    await btn(page, '專案').click();
+    const chooser = await waitForFileChooser(page, () =>
+      page.getByRole('menuitem', { name: '開啟專案檔…' }).click(),
+    );
+    await chooser.setFiles({
+      name: 'newer.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          format: 'trpg-toolkit-project',
+          tool: 'yuyake-sheet',
+          version: 2,
+          savedAt: '',
+          data: { characters: [] },
+        }),
+      ),
+    });
+    await page.getByRole('alertdialog').getByRole('button', { name: '開啟' }).click();
+    await expect(
+      page.getByText('這個專案檔是較新版本的工具存的，請更新頁面後再開。').first(),
+    ).toBeVisible();
+    await expect(characters(page)).toHaveCount(2);
+
+    /* 縮放的下限 25% */
+    const zoomOut = btn(page, '縮小');
+    for (let i = 0; i < 10 && (await zoomOut.isEnabled()); i++) await zoomOut.click();
+    await expect(page.getByTestId('zoom-value')).toHaveText('25%');
+    await expect(zoomOut).toBeDisabled();
     expect(errors).toEqual([]);
   });
 
@@ -260,7 +333,11 @@ test.describe('1280 寬', () => {
     });
     expect(project.data.characters.map((c: { name: string }) => c.name)).toEqual(['栗栗', '小紅']);
     expect(project.data.currentId).toBe(project.data.characters[1].id);
-    expect(project.data.rules).toEqual({ costs: [5, 5, 5, 8, 12], tightBonus: 10 });
+    expect(project.data.rules).toEqual({
+      costs: [5, 5, 5, 8, 12],
+      tightBonus: 10,
+      tightScope: 'noTown',
+    });
 
     await btn(page, '專案').click();
     await page.getByRole('menuitem', { name: /全部重來/ }).click();

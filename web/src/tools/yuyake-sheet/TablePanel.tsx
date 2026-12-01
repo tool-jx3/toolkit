@@ -1,6 +1,6 @@
 /**
  * 這一桌（規格 F50～F55）：夢的分配（替每個角色記下這個場景得到的夢、一次給予）、全員幕間結算、
- * 建立同伴之間的緣分、開始新的場次、規則設定（加強緣分所需的夢、緊密的緣分的加成）。
+ * 建立同伴之間的緣分、開始新的場次、規則設定（加強緣分所需的夢、緊密的緣分的加成與算哪些）。
  */
 import { Gift, HeartHandshake, Minus, Plus, RotateCcw, Sunrise, Sunset } from 'lucide-react';
 import {
@@ -9,6 +9,7 @@ import {
   IconButton,
   NumberInput,
   Section,
+  Select,
   Tooltip,
   useConfirm,
   useToast,
@@ -21,6 +22,7 @@ import {
   setCost,
   setPending,
   setTightBonus,
+  setTightScope,
   settleAll,
   startNewSession,
 } from './actions';
@@ -32,6 +34,8 @@ import {
   characterLabel,
   type Rules,
   settlement,
+  TIGHT_SCOPES,
+  type TightScope,
 } from './model';
 import { useView } from './store';
 import { S } from './strings';
@@ -177,6 +181,17 @@ export function RulesSection({ rules }: { rules: Rules }) {
           max={BONUS_MAX}
           size="sm"
           className="w-24"
+        />
+      </Field>
+      <Field label={T.tightScope}>
+        <Select<TightScope>
+          value={rules.tightScope}
+          onValueChange={setTightScope}
+          options={TIGHT_SCOPES.map((k) => ({
+            value: k,
+            label: T.tightScopes[k].label,
+            description: T.tightScopes[k].description,
+          }))}
         />
       </Field>
       <div>

@@ -1,10 +1,10 @@
 /**
  * 緣分（規格 F30～F37）：小鎮固定在第一列；其他對象可以連結同桌的角色（兩邊一起改）。
  * 每條緣分：對象、你→對方（內容、深度）、對方→你（內容、深度）、備忘、加強（花費夢）、刪除。
- * 內容與深度不合（好意 3 以上、戀 1 以下、PC 的接納）時提醒。
+ * 內容與深度不合（好感 3 以上、戀慕 1 以下、PC 的接納）時提醒。
  */
 import { ArrowUpCircle, Link2, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Button,
   Dialog,
@@ -63,6 +63,7 @@ function UpgradeDialog({
   conn,
   name,
   rules,
+  returnFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -70,6 +71,8 @@ function UpgradeDialog({
   conn: Connection;
   name: string;
   rules: Rules;
+  /** 關掉後焦點回到「加強」按鈕 */
+  returnFocus: HTMLElement | null;
 }) {
   const toast = useToast();
   const from = conn.mine.depth;
@@ -93,6 +96,7 @@ function UpgradeDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
+      returnFocus={returnFocus}
       title={S.upgrade.title(name)}
       description={S.upgrade.description}
       size="sm"
@@ -179,6 +183,9 @@ function ConnectionRow({
   const C = S.connections;
   const confirm = useConfirm();
   const [upgrading, setUpgrading] = useState(false);
+  /* 每次打開都是新的對話框（目標深度與花費重算）；關掉時留著，焦點才回得到「加強」 */
+  const [opened, setOpened] = useState(0);
+  const upgradeButton = useRef<HTMLButtonElement>(null);
   const i = index + 1;
   const name = connectionName(conn, characters) || (conn.town ? C.town : '');
   /* 連結的選項：自己以外、還沒被別條緣分連結的角色 */
@@ -209,7 +216,7 @@ function ConnectionRow({
         {conn.town ? (
           <Field label={C.townName} className="min-w-40 flex-1">
             <Text
-              aria-label={C.targetName(i)}
+              aria-label={C.townName}
               value={conn.name}
               placeholder={C.town}
               onChange={(e) => patchConnection(conn.id, { name: e.target.value })}
@@ -249,12 +256,16 @@ function ConnectionRow({
         )}
         <div className="flex gap-1">
           <Button
+            ref={upgradeButton}
             size="md"
             icon={<ArrowUpCircle />}
             aria-label={C.upgradeLabel(i)}
             disabled={conn.mine.depth >= DEPTH_MAX}
             title={conn.mine.depth >= DEPTH_MAX ? C.maxed : undefined}
-            onClick={() => setUpgrading(true)}
+            onClick={() => {
+              setOpened((n) => n + 1);
+              setUpgrading(true);
+            }}
           >
             {C.upgrade}
           </Button>
@@ -274,14 +285,16 @@ function ConnectionRow({
         rows={1}
         onChange={(e) => patchConnection(conn.id, { memo: e.target.value })}
       />
-      {upgrading ? (
+      {opened ? (
         <UpgradeDialog
-          open
+          key={opened}
+          open={upgrading}
           onOpenChange={setUpgrading}
           character={c}
           conn={conn}
           name={name || C.target}
           rules={rules}
+          returnFocus={upgradeButton.current}
         />
       ) : null}
     </li>

@@ -16,6 +16,7 @@ import {
   DEFAULT_COSTS,
   defaultRules,
   initialData,
+  isTight,
   LOG_LIMIT,
   linkConnection,
   mirrorConnection,
@@ -60,7 +61,11 @@ describe('新角色與預設值', () => {
   });
 
   it('規則的預設值：深度 1～5 各 5、5、5、8、12，緊密的緣分 +10', () => {
-    expect(defaultRules()).toEqual({ costs: [5, 5, 5, 8, 12], tightBonus: 10 });
+    expect(defaultRules()).toEqual({
+      costs: [5, 5, 5, 8, 12],
+      tightBonus: 10,
+      tightScope: 'noTown',
+    });
     expect(DEFAULT_COSTS).toEqual([5, 5, 5, 8, 12]);
     expect(initialData().characters).toHaveLength(1);
   });
@@ -109,6 +114,61 @@ describe('幕間結算（3.3）', () => {
   });
 });
 
+describe('緊密的緣分算哪些（3.3，規則設定）', () => {
+  /** 小鎮、NPC、同桌的角色都是雙方 5 的一桌 */
+  function tightTable(): TableData {
+    const d = table('a', 'b');
+    const [a, b] = d.characters;
+    a.connections[0].mine.depth = 5;
+    a.connections[0].theirs.depth = 5;
+    a.connections.push({
+      ...newConnection('NPC'),
+      mine: { content: '', depth: 5 },
+      theirs: { content: '', depth: 5 },
+    });
+    const ab = {
+      ...newConnection(),
+      mine: { content: '', depth: 5 },
+      theirs: { content: '', depth: 5 },
+    };
+    a.connections.push(ab);
+    linkConnection(d, a.id, ab.id, b.id);
+    return d;
+  }
+
+  it('小鎮不算（預設）：NPC 與同桌的角色算、小鎮不算', () => {
+    const d = tightTable();
+    const a = d.characters[0];
+    expect(d.rules.tightScope).toBe('noTown');
+    expect(settlement(a, d.rules)).toEqual({ wonder: 15, feelings: 15, tight: 2, bonus: 20 });
+    expect(a.connections.map((c) => isTight(c, d.rules))).toEqual([false, true, true]);
+  });
+
+  it('都算：小鎮也算', () => {
+    const d = tightTable();
+    const rules = { ...d.rules, tightScope: 'all' as const };
+    expect(settlement(d.characters[0], rules)).toMatchObject({ tight: 3, bonus: 30 });
+  });
+
+  it('只算同桌的角色之間：小鎮與 NPC 都不算', () => {
+    const d = tightTable();
+    const rules = { ...d.rules, tightScope: 'linked' as const };
+    const a = d.characters[0];
+    expect(settlement(a, rules)).toMatchObject({ tight: 1, bonus: 10 });
+    expect(a.connections.map((c) => isTight(c, rules))).toEqual([false, false, true]);
+    /* 對方那邊（連結回來的緣分）也算 */
+    expect(settlement(d.characters[1], rules)).toMatchObject({ tight: 1, bonus: 10 });
+  });
+
+  it('只有一邊是 5 的不算', () => {
+    const c = newConnection();
+    c.mine.depth = 5;
+    c.theirs.depth = 4;
+    for (const tightScope of ['noTown', 'all', 'linked'] as const)
+      expect(isTight(c, { tightScope })).toBe(false);
+  });
+});
+
 describe('加強緣分的花費（3.4）', () => {
   it('每一階的合計', () => {
     const costs = DEFAULT_COSTS;
@@ -137,12 +197,15 @@ describe('加強緣分的花費（3.4）', () => {
 });
 
 describe('內容與深度的提醒（3.5）', () => {
-  it('好意 3 以上、戀 1 以下、自己的接納', () => {
-    expect(bondIssues({ content: '好意', depth: 2 }, 'mine')).toEqual([]);
-    expect(bondIssues({ content: '好意', depth: 3 }, 'mine')).toEqual(['likeMax']);
-    expect(bondIssues({ content: ' 好意 ', depth: 5 }, 'theirs')).toEqual(['likeMax']);
-    expect(bondIssues({ content: '戀', depth: 1 }, 'theirs')).toEqual(['loveMin']);
-    expect(bondIssues({ content: '戀', depth: 2 }, 'mine')).toEqual([]);
+  it('好感 3 以上、戀慕 1 以下、自己的接納（譯名：使用者 2026-12-01 決定）', () => {
+    expect(bondIssues({ content: '好感', depth: 2 }, 'mine')).toEqual([]);
+    expect(bondIssues({ content: '好感', depth: 3 }, 'mine')).toEqual(['likeMax']);
+    expect(bondIssues({ content: ' 好感 ', depth: 5 }, 'theirs')).toEqual(['likeMax']);
+    expect(bondIssues({ content: '戀慕', depth: 1 }, 'theirs')).toEqual(['loveMin']);
+    expect(bondIssues({ content: '戀慕', depth: 2 }, 'mine')).toEqual([]);
+    /* glossary 的舊譯名不再比對 */
+    expect(bondIssues({ content: '好意', depth: 3 }, 'mine')).toEqual([]);
+    expect(bondIssues({ content: '戀', depth: 1 }, 'mine')).toEqual([]);
     expect(bondIssues({ content: '接納', depth: 2 }, 'mine')).toEqual(['acceptOnly']);
     expect(bondIssues({ content: '接納', depth: 2 }, 'theirs')).toEqual([]);
     expect(bondIssues({ content: '愛情', depth: 0 }, 'mine')).toEqual([]);
@@ -185,7 +248,7 @@ describe('同桌角色的連結（3.4）', () => {
     const [a, b] = d.characters;
     const conn = {
       ...newConnection('隨便'),
-      mine: { content: '好意', depth: 2 },
+      mine: { content: '好感', depth: 2 },
       theirs: { content: '保護', depth: 1 },
     };
     a.connections.push(conn);
@@ -196,7 +259,7 @@ describe('同桌角色的連結（3.4）', () => {
       targetId: a.id,
       name: '栗栗',
       mine: { content: '保護', depth: 1 },
-      theirs: { content: '好意', depth: 2 },
+      theirs: { content: '好感', depth: 2 },
     });
     expect(b.connections).toHaveLength(2);
     /* 改一邊、另一邊跟著改 */
@@ -213,7 +276,7 @@ describe('同桌角色的連結（3.4）', () => {
     const [a, b] = d.characters;
     const ab = {
       ...newConnection('b'),
-      mine: { content: '好意', depth: 2 },
+      mine: { content: '好感', depth: 2 },
       theirs: { content: 'x', depth: 0 },
     };
     const ba = {
@@ -227,7 +290,7 @@ describe('同桌角色的連結（3.4）', () => {
     expect(linkConnection(d, a.id, ab.id, b.id)).toBe(true);
     expect(b.connections).toHaveLength(2);
     expect(ab.theirs).toEqual({ content: '尊敬', depth: 3 });
-    expect(ba.theirs).toEqual({ content: '好意', depth: 2 });
+    expect(ba.theirs).toEqual({ content: '好感', depth: 2 });
     expect(backConnection(d, a.id, ab)).toBe(ba);
     /* 換連結的對象：原本的對象那條變成沒有連結 */
     const d2 = table('a', 'b', 'c');
@@ -362,7 +425,7 @@ describe('讀檔的整理（3.8）', () => {
           powers: [{ name: '飛', cost: 4 }, 'bad'],
           extras: [{ name: 'x', weakness: 'y' }],
           connections: [
-            { id: 'c1', name: 'NPC', mine: { content: '好意', depth: 9 }, theirs: null },
+            { id: 'c1', name: 'NPC', mine: { content: '好感', depth: 9 }, theirs: null },
             { id: 't', town: true, name: '一名町', mine: { depth: 3 } },
             { id: 't2', town: true },
           ],
@@ -393,7 +456,13 @@ describe('讀檔的整理（3.8）', () => {
       { id: expect.any(String), at: AT, resource: 'dreams', delta: 1, after: 1, reason: 'ok' },
     ]);
     expect(c.dreamShare).toBe(true);
-    expect(d?.rules).toEqual({ costs: [1, 5, 0, 99, 12], tightBonus: 10 });
+    expect(d?.rules).toEqual({ costs: [1, 5, 0, 99, 12], tightBonus: 10, tightScope: 'noTown' });
+    expect(
+      sanitizeData({ characters: [], rules: { tightScope: 'linked' } })?.rules.tightScope,
+    ).toBe('linked');
+    expect(sanitizeData({ characters: [], rules: { tightScope: 'town' } })?.rules.tightScope).toBe(
+      'noTown',
+    );
   });
 
   it('沒有小鎮時補上；空的清單補一個新角色；重複的 id 重新編號', () => {
@@ -413,7 +482,7 @@ describe('讀檔的整理（3.8）', () => {
             {
               id: 'ab',
               targetId: 'B',
-              mine: { content: '好意', depth: 2 },
+              mine: { content: '好感', depth: 2 },
               theirs: { content: '?', depth: 0 },
             },
             { id: 'aa', targetId: 'A' },
@@ -445,7 +514,7 @@ describe('讀檔的整理（3.8）', () => {
       ['ab2', null],
     ]);
     expect(a.connections[1].theirs).toEqual({ content: '保護', depth: 4 });
-    expect(b.connections[1].theirs).toEqual({ content: '好意', depth: 2 });
+    expect(b.connections[1].theirs).toEqual({ content: '好感', depth: 2 });
     expect(c.connections[1].targetId).toBeNull();
   });
 });

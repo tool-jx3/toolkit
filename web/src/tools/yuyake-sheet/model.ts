@@ -48,7 +48,7 @@ export const DEFAULT_TIGHT_BONUS = 10;
 export const TOWN_DEPTH = 2;
 
 export interface Bond {
-  /** 內容（好意、愛情…；可以自己寫） */
+  /** 內容（好感、愛情…；可以自己寫） */
   content: string;
   /** 深度 0～5 */
   depth: number;
@@ -118,10 +118,21 @@ export interface Character {
   memo: string;
 }
 
+/**
+ * 緊密的緣分算哪些（3.3；使用者 2026-12-01 決定做成規則設定）：
+ * - noTown：小鎮不算（預設），和 NPC（沒有連結的緣分）雙方都是 5 的照樣算；
+ * - all：都算（含小鎮）；
+ * - linked：只算同桌的角色之間（連結的緣分），小鎮與 NPC 都不算。
+ */
+export const TIGHT_SCOPES = ['noTown', 'all', 'linked'] as const;
+export type TightScope = (typeof TIGHT_SCOPES)[number];
+export const DEFAULT_TIGHT_SCOPE: TightScope = 'noTown';
+
 export interface Rules {
   /** 加強到深度 1～5 各需要的夢 */
   costs: number[];
   tightBonus: number;
+  tightScope: TightScope;
 }
 
 export interface TableData {
@@ -217,6 +228,7 @@ export function newCharacter(name = ''): Character {
 export const defaultRules = (): Rules => ({
   costs: [...DEFAULT_COSTS],
   tightBonus: DEFAULT_TIGHT_BONUS,
+  tightScope: DEFAULT_TIGHT_SCOPE,
 });
 
 export function initialData(): TableData {
@@ -341,6 +353,9 @@ export function sanitizeRules(raw: unknown): Rules {
   return {
     costs: DEFAULT_COSTS.map((d, i) => clampInt(num(costs[i], d), 0, COST_MAX)),
     tightBonus: clampInt(num(r.tightBonus, DEFAULT_TIGHT_BONUS), 0, BONUS_MAX),
+    tightScope: (TIGHT_SCOPES as readonly unknown[]).includes(r.tightScope)
+      ? (r.tightScope as TightScope)
+      : DEFAULT_TIGHT_SCOPE,
   };
 }
 
@@ -411,6 +426,19 @@ export interface Settlement {
   bonus: number;
 }
 
+/** 這條緣分算不算緊密的緣分（雙方的深度都是 5，且在規則設定的範圍裡） */
+export function isTight(conn: Connection, rules: Pick<Rules, 'tightScope'>): boolean {
+  if (conn.mine.depth !== DEPTH_MAX || conn.theirs.depth !== DEPTH_MAX) return false;
+  switch (rules.tightScope) {
+    case 'all':
+      return true;
+    case 'linked':
+      return !conn.town && conn.targetId !== null;
+    default:
+      return !conn.town;
+  }
+}
+
 /** 幕間結算會得到的奇妙與思念（3.3） */
 export function settlement(c: Character, rules: Rules): Settlement {
   let wonder = 0;
@@ -419,7 +447,7 @@ export function settlement(c: Character, rules: Rules): Settlement {
   for (const conn of c.connections) {
     wonder += conn.mine.depth;
     feelings += conn.theirs.depth;
-    if (conn.mine.depth === DEPTH_MAX && conn.theirs.depth === DEPTH_MAX) tight++;
+    if (isTight(conn, rules)) tight++;
   }
   return { wonder, feelings, tight, bonus: tight * rules.tightBonus };
 }

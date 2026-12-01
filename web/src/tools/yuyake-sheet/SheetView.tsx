@@ -7,6 +7,7 @@ import {
   type Character,
   connectionName,
   DEPTH_MAX,
+  isTight,
   RESOURCE_KEYS,
   type Rules,
   STAT_KEYS,
@@ -141,9 +142,7 @@ export function SheetView({
               <tr key={conn.id} className={conn.town ? 'ys-town' : undefined}>
                 <td>
                   {connectionName(conn, characters)}
-                  {conn.mine.depth === DEPTH_MAX && conn.theirs.depth === DEPTH_MAX ? (
-                    <span className="ys-tight">★</span>
-                  ) : null}
+                  {isTight(conn, rules) ? <span className="ys-tight">★</span> : null}
                 </td>
                 <td>{conn.mine.content}</td>
                 <td>
