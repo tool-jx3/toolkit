@@ -1119,6 +1119,18 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'KIIN／階層・連結マップ制作スタジオ', url: 'https://kiin.booth.pm/' },
   },
+  {
+    id: 'yuyake-sheet',
+    name: '夕色染空角色卡',
+    summary:
+      '『夕色染空』（ゆうやけこやけ）的角色卡：能力值、特技與弱點、對小鎮與同伴的緣分；奇妙、思念、夢的增減都有紀錄，依緣分的深度幕間結算、花費夢加強緣分，場景結束時一次把夢分給同桌的每個角色。印成角色卡或 PNG，也能複製成 CCFOLIA 的棋子。規則書的特技與弱點不內建，自己填。',
+    group: 'G9',
+    status: 'next',
+    inspiration: {
+      name: 'mrkb-fvtt-modules/fvtt-gss',
+      url: 'https://github.com/mrkb-fvtt-modules/fvtt-gss',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
