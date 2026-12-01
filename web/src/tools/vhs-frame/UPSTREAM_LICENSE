@@ -22,15 +22,17 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 ----------------------------------------------------------------------
 
-finnmckenty/NTSCRT（https://github.com/finnmckenty/NTSCRT，commit 352b4dc，2026-11-11；2026-11-10 的 2b41a5a 起以 MIT 授權）
+finnmckenty/NTSCRT（https://github.com/finnmckenty/NTSCRT，commit 352b4dc，2026-11-11，與 d90284c，2026-11-30；2026-11-10 的 2b41a5a 起以 MIT 授權）
 
 適用於 2026-11-12 參考 NTSCRT 的程式與預設集改寫的部分：
 - `colorblock.ts`：數位攝影的第二種編碼「方塊色」（參考 Sources/CrtCodec/Video1Codec.swift）；
 - `digital.ts` 的彩虹鋸齒、CCD 的反應、低光雜訊、銳利化的寬度（參考 Sources/CrtCodec/DigitalVideoRenderer.swift、DigitalVideoParams.swift）；
 - `render.ts` 的單場的掃描線（參考 Sources/CrtCore/Pipeline.swift、ScanlineGrid.swift 的 One field）、`loop.ts` 的亮度鍵反過來
   （參考 Sources/CrtCore/Howlaround.swift 的 key_invert）；
-- `look.ts` 的 CD-ROM 格式（參考 DigitalVideoParams.swift 的 DigitalFormat）、`presets.ts` 的後六組樣子（參考 presets/ 的
+- `look.ts` 的 CD-ROM 格式（參考 DigitalVideoParams.swift 的 DigitalFormat）、`presets.ts` 的第 7～12 組樣子（參考 presets/ 的
   Chunky webcam、CD-ROM (low quality)、Cheap camcorder、Mild VHS、High Chroma static、Screen Loop/22 copies bottom left）。
+適用於 2026-12-01 參考 NTSCRT d90284c 的預設集改寫的部分：
+- `presets.ts` 的第 13～15 組樣子（參考 presets/ 的 CRT aperture mask、MiniDV tape、Webcam Glitchy Dataloss）。
 NTSCRT 附帶的 ntsc-rs（MIT，見上一段）、librashader（MPL-2.0）與 RetroArch 的 CRT 著色器（libretro/slang-shaders，各有授權、大多 GPL）
 不是 NTSCRT 自己的程式，本站沒有讀、沒有用。2026-11-10 參考 NTSCRT 2b3013d（那時沒有授權檔）時本站自己寫的部分
 （螢光粉遮罩與光暈、比較原圖、數位攝影的第一版、Screen Loop、前六組樣子）不適用這一段。

@@ -22,6 +22,10 @@ NTSC 訊號（ntsc-rs 的移植，MIT）、Screen Loop（攝影機拍電視的�
 CCD 的反應、彩虹鋸齒、低光雜訊、銳利化的寬度、單場的掃描線（一行一條）、壓縮優先的順序、Screen Loop 的亮度鍵反過來、照 NTSCRT 的預設集做的六組新樣子；
 新的設定預設是「和以前一樣」，**既有的專案、五種格式與六組樣子在沒動新設定時輸出逐位元組不變**（F110）；資料版本 4。
 
+**2026-12-01 照 NTSCRT 的新預設集（`352b4dc` → `d90284c`，11-30）**（1.22、3.21，F112～F113；D49～D54）：11-20～22 新加的 4 個預設集裡，本站已有的設定做得出來的三組加成「樣子」
+（CRT 光柵（EP 錄影帶）、DV 攝影機（4:1:1）、掉資料的網路攝影機；共 15 組），本站沒有的控制（錄放影機、數位攝影以外的縮小、單片的感測器）用既有的設定近似；
+靠 Glitch 階段與關鍵影格時間軸的 snappy jerks w CRT 2 seconds 不做（D52）。不加新的設定、資料版本照舊 4；**既有的專案、五種格式與十二組樣子的輸出逐位元組不變**（F113）。
+
 靈感來源：dearmysn1p3r/VHS_Maker（<https://dearmysn1p3r.github.io/VHS_Maker/>；對照的原始碼是 repo 的 `index.html`，commit `cd24d0e`，單檔 1094 行，
 GIF 編碼器是原作自己寫的；字型 Oswald、IBM Plex Mono、IBM Plex Sans KR 從 Google Fonts 載入）。
 原作**沒有授權檔（未授權）**：只參考功能、數值與做法（效果的演算法與參數照做）；程式、介面文字（原作是韓文）、說明、預設文字都自己寫（繁中），
@@ -230,7 +234,7 @@ ntsc-rs（<https://github.com/ntsc-rs/ntsc-rs>，`8cfc510`）的 `crates/ntscrs`
 
 | 編號 | 功能 | 行為描述（看得到的結果） | 預設值／範圍 | 驗證方式 |
 |---|---|---|---|---|
-| F95 | 樣子 | 「樣子」區塊六個按鈕（本站自己調，不用 NTSCRT 的 presets；3.17 的表）：原本的錄影帶、乾淨的 CRT、網路攝影機轉錄、NTSC 錄影帶、家庭錄影（MiniDV）、Screen Loop。按一下換掉磨損度、效果的開關與映像管／數位攝影／NTSC 訊號／Screen Loop 的設定（照片、文字、色調、動畫不變），一步復原；目前的設定剛好是某一組時那個按鈕按下（預設是「原本的錄影帶」）。滑過看說明。**2026-11-12 修訂**：多六組照 NTSCRT 的預設集做的（F107），共 12 組；前六組的值不改。 | 原本的錄影帶 | 自動 |
+| F95 | 樣子 | 「樣子」區塊六個按鈕（本站自己調，不用 NTSCRT 的 presets；3.17 的表）：原本的錄影帶、乾淨的 CRT、網路攝影機轉錄、NTSC 錄影帶、家庭錄影（MiniDV）、Screen Loop。按一下換掉磨損度、效果的開關與映像管／數位攝影／NTSC 訊號／Screen Loop 的設定（照片、文字、色調、動畫不變），一步復原；目前的設定剛好是某一組時那個按鈕按下（預設是「原本的錄影帶」）。滑過看說明。**2026-11-12 修訂**：多六組照 NTSCRT 的預設集做的（F107），共 12 組；前六組的值不改。**2026-12-01 修訂**：再多三組（F112），共 15 組；前十二組的值不改。 | 原本的錄影帶 | 自動 |
 | F96 | 資料版本 3 | 自動儲存與專案檔的資料版本 3（多了 `crt`、`digital`、`ntsc`、`loop`，3.9）。第 2 版、第 1 版照讀（新的設定都是預設＝關）。**2026-11-12 修訂**：資料版本 4（F108）。 | — | 自動 |
 | F97 | 舊頁面讀到第 3 版 | 改版前的頁面（資料版本 2）讀到第 3 版的自動儲存或專案檔：照樣開啟（不認得的欄位不用），畫面沒有新的效果；之後一儲存，新的設定就從那份資料裡消失（新頁面再讀回來是預設）。 | — | 目視（規格） |
 | F98 | 沒用新功能時輸出不變 | 新的設定都是預設（全關）、比較原圖開或關，PNG、GIF、APNG、WebP 畫出來的每一個畫布指令、編碼器的設定與每一格的延遲都和改版前相同（`vhs-frame-golden.test.ts` 的基準檔照舊；它的 `initialState()` 已經含新的欄位）。 | — | 自動 |
@@ -271,6 +275,19 @@ Chunky webcam（`10a37c7`）、One field 直接送給 CRT（`b06b643`）、Micro
 | F109 | 舊頁面讀到第 4 版 | 改版前的頁面（資料版本 3）讀到第 4 版的自動儲存或專案檔：照樣開啟，不認得的欄位不用——方塊色變回 DCT（畫質、關鍵影格照存的值）、CCD 的反應／彩虹鋸齒／低光雜訊／銳利化的寬度／一行一條的掃描線／亮度鍵反過來都沒有作用、格式「CD-ROM」顯示成「網路攝影機」（值照存的）、新的樣子沒有按鈕按下；之後一儲存，新的欄位就從那份資料裡消失（新頁面再讀回來是「和以前一樣」的值）。 | — | 目視（規格） |
 | F110 | 沒用新功能時輸出不變 | 新的設定都是「和以前一樣」時，PNG、GIF、APNG、WebP 的畫布指令都和改版前相同：`vhs-frame-golden.test.ts` 的兩份基準檔都是改版前的程式產生的——`vhs-frame-golden.json`（2026-11-05 以前就有的內容，`05ed1f9`）照舊；新增的 `vhs-frame-golden-2611.json`（main `7ebd387`）是數位攝影的五種格式與兩組自訂的值（鋸齒、鏡頭柔焦、黑位、銳利化、降噪、4:4:4、畫質 3、遺失、關鍵影格、交錯；datamosh＋遺失）、六組樣子 × PNG 與 GIF，假畫布的 getImageData 是固定的圖樣，所以相機、壓縮與 NTSC 的每一個值都反映在 putImageData 的雜湊裡。 | — | 自動 |
 | F111 | Screen Loop 的亮度鍵反過來 | 亮度鍵大於 0 時出現開關「亮度鍵反過來」：改成照片暗的地方蓋在隧道上面、隧道從亮的地方透出來（亮的背景、暗的主體時用；NTSCRT 的 Key the dark parts，D38 原本沒做的一項，D47）。 | 關 | 自動 |
+
+### 1.22 2026-12-01 照 NTSCRT 的新預設集（`d90284c`，MIT）
+
+使用者 2026-12-01 選「vhs-frame 照 NTSCRT 的 4 個新預設集（本站已有的設定做得出來的部分）」。`352b4dc`（11-11）之後到 `d90284c`（11-30）新加的預設集：
+CRT aperture mask、snappy jerks w CRT 2 seconds（`3b63935`，11-20）、MiniDV tape、Webcam Glitchy Dataloss（`ff155f5`，11-22）；`23b5839`（11-20）給其中兩個與另外兩個靠錄放影機的預設集補了說明。
+讀的是 `presets/` 的 JSON 與相關的 Swift 程式、參數說明（`DigitalVideoParams.swift`、`DigitalVideoRenderer.swift`、`DigitalCodec.swift`、`GlitchParams.swift`、`Tape.swift`）；
+NTSCRT 是 macOS App，這個環境跑不了，**沒有和原作的畫面並排比**。這次**不加新的控制**：原作 11-20 之後的數位攝影新控制（Sensor、Bitrate limit、Block size、Generations、Bit errors、Added motion…）、
+錄放影機（VCR）、Glitch 階段、RF 輸入本站都沒有，用到它們的預設集以既有的設定近似或不做（D49～D52）；原作拆成四部分的 CCD response 本站照 `352b4dc`（D53）。
+
+| 編號 | 功能 | 行為描述（看得到的結果） | 預設值／範圍 | 驗證方式 |
+|---|---|---|---|---|
+| F112 | 三組新的樣子 | 「樣子」多三個按鈕（共 15 個，2 欄，接在最後）：CRT 光柵（EP 錄影帶）、DV 攝影機（4:1:1）（只有數位攝影）、掉資料的網路攝影機（只有數位攝影）；值見 3.21。名稱與滑過的說明本站寫（繁中，D54）；套用、一步復原、按下的顯示照 F95。按鈕的名稱太長時折成兩行，括號的部分不拆開、從「（」前面換行（**2026-12-01 修正**：以前 360、320 寬時「Screen Loop（左下角）」「家庭錄影（MiniDV）」「CD-ROM（低畫質）」這類長的名稱不換行、字超出按鈕被切掉；驗證後再修：換行時不在括號中間斷開，例如「CRT 光柵（EP 錄／影帶）」）。 | — | 自動 |
+| F113 | 既有的不變 | 樣子只用既有的欄位與範圍：資料版本照舊 4（改版前的頁面讀到用了新樣子的存檔：值照讀、畫出來一樣，只是沒有按鈕按下）。沒選新的樣子時，既有的專案、五種格式、十二組樣子的 PNG、GIF、APNG、WebP 和改版前逐位元組相同：`vhs-frame-golden.test.ts` 新增的 `vhs-frame-golden-2612.json`（改版前 `ae9faf0` 的程式產生：11-12 的六組 × 4:3 的照片、十二組 × 16:9〔像素字型、日期時間〕，各 PNG 與 GIF，36 組）與既有的兩份基準照舊通過。 | — | 自動 |
 
 ## 2. 輸入
 
@@ -589,6 +606,26 @@ ntsc-rs 的做法（數值與步驟照 ntsc-rs `crates/ntscrs/src/ntsc.rs` 的 `
 | 色彩雜訊（High Chroma static） | 20／色差、撕裂、掉訊、追蹤條 | — | EP、拖影 58、錯位 3、雜訊 100、雪花 0、波動 46、脫落 20、磁頭切換與追蹤雜訊開、振鈴關 | 光暈 30% | — |
 | Screen Loop（左下角）（Screen Loop/22 copies bottom left） | 25／撕裂 | — | — | 光暈 25% | 10 層、73%、消失點左 45% 下 45%、晃動 40%、柔化 20%、色彩 −30、不循環 |
 
+### 3.21 樣子：照 NTSCRT 的新預設集（2026-12-01，F112）
+
+值照 NTSCRT `d90284c` 的 `presets/`（MIT），換算同 3.20 與 D46（數位攝影：0～1 的值 × 100；畫質是 look 第 2 版以後的刻度 → JPEG 畫質〔D44 (6)〕；關鍵影格以 0.1 秒計；
+NTSC：拖影 × 100、錯位取整、訊號雜訊 × 500〔上限 100〕）；沒寫到的回到預設（同 3.17）。只有數位攝影的兩組同 3.20：磨損度 0、錄影帶的效果全關、NTSC 訊號與映像管關，
+數位攝影裡沒寫到的設定是不改畫面的值。
+
+| 樣子（NTSCRT 的名稱） | 磨損度／關掉的效果 | 數位攝影 | NTSC 訊號 | 映像管 |
+|---|---|---|---|---|
+| CRT 光柵（EP 錄影帶）（CRT aperture mask） | 30／色差、撕裂、追蹤條（掉訊、雜訊、掃描線、亮帶留著） | — | EP、拖影 67、錯位 2、雜訊 100、雪花 0、波動 0、脫落 0、磁頭切換開、追蹤雜訊關、振鈴開 | 光柵 35%、3 px、亮度補償；光暈 16%（範圍 40%） |
+| DV 攝影機（4:1:1）（MiniDV tape） | 0／全關 | 格式 MiniDV、DCT、480 寬、24 格、單場、彩虹鋸齒 82、雜訊 37、低光雜訊 14、CCD 16、銳利化 25（寬度 1）、4:1:1、畫質 22、關鍵影格 0 | — | — |
+| 掉資料的網路攝影機（Webcam Glitchy Dataloss） | 0／全關 | 格式網路攝影機、DCT、320 寬、8 格、單場、雜訊 44、低光雜訊 5、降噪 63、CCD 33、飽和度 130%、銳利化 100（寬度 1）、4:2:0、畫質 15、關鍵影格 1.0 秒、遺失 39 | — | — |
+
+原作的值與換算（只列有作用的；**粗體**是本站沒有、近似或略過的，理由見 D49～D51）：
+
+| 預設集 | 原作的值 → 本站 |
+|---|---|
+| CRT aperture mask | **glitch：錄放影機開**（帶子 EP、轉錄三代、磨損 0.059、氧化層瑕疵 0.17、摺痕 0.25、黴 0.15、刮痕 0.12、邊緣損傷 0.009、磁頭磨損 0.073、磁頭切換 6 µs、張力 0.77）→ NTSC 的 EP、磁頭切換雜訊、磨損度 30 的掉訊與雜訊；**downscale 256（area）**→ 沒有（EP 的頻寬與掃描線代替）；ntsc（VHS 設定關）：luma_smear 0.669 → 67、chroma_delay_horizontal 1.73 → 2、composite_noise_intensity 0.230 → 100（0.2）、snow 0、head_switching 關（錄放影機的磁頭切換 → 開）、tracking_noise 關、ringing 開，其他約 50 個用 ntsc-rs 的預設（D37、D46）；shader「aperture」：MASK_STRENGTH 0.35 → 35%、MASK_SIZE 1 × MASK_COLORS 3 → 一組 3 px、BRIGHTNESS 1.5 → 亮度補償、GLOW_HALATION 0.14 → 光暈 16%（疊上的不透明度 0.9 × 16% ≈ 0.14）、SCANLINE_SIZE 0.5～1.5 → 掃描線（畫面的效果）照舊 |
+| MiniDV tape | downscale 480 → 擷取寬度 480；frame_rate 24、fields 1 → 單場；**sensor 2（單片的 90 年代攝錄機）→ 沒有（照三片）**；aliasing 0.821 → 彩虹鋸齒 82；sensor_noise 0.372 → 37；low_light_noise 0.136 → 14；ccd_response 0.162 → 16；sharpening 0.251 → 25、sharpening_width 1.27 → 1；codec 0 → DCT；block_size 1 → 8 px（本站固定的）；chroma 3 → 4:1:1；chroma_upsampling 1（Blocky）→ 本站本來就以最近點放大色度；quality 0.749 → 22；keyframe_interval 0；bitrate_limit、generations、data_loss、bit_errors、datamosh、mosh_motion、smear、noise_reduction 0（不改畫面） |
+| Webcam Glitchy Dataloss | downscale 320 → 320；frame_rate 8、fields 1 → 單場；aliasing 0；sensor_noise 0.443 → 44；low_light_noise 0.054 → 5；noise_reduction 0.635 → 63；ccd_response 0.328 → 33；saturation 1.303 → 130%；sharpening 1 → 100、width 1；chroma 2 → 4:2:0；quality 0.677 → 15；keyframe_interval 0.945 秒 → 1.0 秒（每 8 格一個，和原作 round(0.945 × 8) 相同）；data_loss 0.386 → 39；datamosh、deblocking、fixed_bitrate 0（look 第 3 版，沒有新的數位攝影控制的欄位） |
+
 ## 4. 互動與手感
 
 - 預設：沒有照片（NO SIGNAL）、字幕空白、左上文字「▶ PLAY」、字型「等寬」、時間碼「播放時間」0:00:14 起（日期時間的起點 2026-10-31 03:14:15）、磨損度 55、4:3；
@@ -646,6 +683,10 @@ ntsc-rs 的做法（數值與步驟照 ntsc-rs `crates/ntscrs/src/ntsc.rs` 的 `
 - **方塊色的平面一律 4:4:4**：`ColorBlockCodec` 收到次取樣的平面會丟錯；`effectiveDigital` 把色彩取樣、柔化方塊的邊、datamosh 換成 0，介面藏起來但存的值不改。
 - **方塊色跳過的方塊照原樣複製**（不轉 RGB 再轉回來）：一個方塊可以連續跳過幾十格，來回換算的誤差會累積。
 - **e2e 的「Screen Loop」按鈕要 exact**：新的樣子「Screen Loop（左下角）」也含這幾個字（Playwright 的名稱預設是部分相符）。
+- **樣子的按鈕要寫 `h-auto!`、`whitespace-normal!`**（2026-12-01）：共用的 Button 是 `h-8 whitespace-nowrap`，`cn` 只是把 class 串起來，同一個屬性哪個生效看 CSS 的順序，不加 `!` 時名稱不換行、在 360／320 寬超出按鈕。
+  名稱裡的「（…）」包成不換行的一段、前面放 `<wbr>`（`LookName`；整段要包在一個 span 裡，Button 是 inline-flex，直接放兩段會變成兩個並排的 flex 項目），換行才會落在「（」前面而不是括號中間。
+  加樣子時在 320 寬確認名稱不超出按鈕（e2e 比 scrollWidth 與 clientWidth，並檢查括號的部分在同一行）。
+- **加樣子只加資料**（2026-12-01）：`LOOK_PRESETS` 的一筆、名稱與說明；既有十二組的畫法由 `vhs-frame-golden-2612.json` 守住（改版前的程式產生的）。
 - **數位攝影的照片層依格變**：預覽的照片層快取鍵要含數位攝影的設定與第幾格；動畫匯出時每一格重合成（關著時照舊整段共用一張）。datamosh 與預測影格要從最近的關鍵影格依序算：`BlockCodec` 記著上一次算到哪裡（依序往後要時接著算）。
 
 ### 刻意差異與待裁定（D 項，需主控確認）
@@ -700,6 +741,12 @@ ntsc-rs 的做法（數值與步驟照 ntsc-rs `crates/ntscrs/src/ntsc.rs` 的 `
 | D46 | （2026-11-12，預設集與格式的值）NTSCRT `352b4dc` 的 `presets/` 31 個＋`Screen Loop/` 5 個：數位攝影 4 個（Chunky webcam、CD-ROM (low quality)、Cheap camcorder、Webcam (low quality)）、NTSC＋CRT 著色器＋Downscale 約 12 個、有關鍵影格時間軸的故障約 14 個、Screen Loop 5 個；`DigitalFormat.all` 6 種格式。 | **挑本站的效果表現得出來的六組**（3.20）：Chunky webcam、CD-ROM (low quality)、Cheap camcorder（數位攝影；NTSCRT 這三個預設集只開數位攝影與 Downscale，本站對應成「磨損度 0、錄影帶的效果全關」，Downscale 的寬＝擷取寬度）、Mild VHS、High Chroma static（NTSC＋crtglow；本站的 NTSC 只有 9 個設定〔D37〕：拖影＝luma_smear × 100、錯位＝round(chroma_delay_horizontal)、訊號雜訊＝composite_noise_intensity × 500〔上限 100〕、雪花＝100√(snow_intensity ÷ 10)、波動＝vhs_edge_wave × 20〔邊緣波動關著時 0〕、脫落＝100√(vhs_chroma_loss ÷ 0.05)、磁帶速度＝vhs_tape_speed〔1 SP、2 LP、3 EP〕、三個開關照寫；其他約 50 個 ntsc-rs 設定用 ntsc-rs 的預設；crtglow 的 BLOOM 換成本站的光暈 30%；Glitch 關＝本站的撕裂、掉訊、追蹤條關，色差由 NTSC 負責所以也關），Screen Loop/22 copies bottom left（層數 22 → 本站上限 10、zoom 0.733 → 73%、center ±0.5 → ±45%〔本站的範圍〕、focus → 柔化、color_drift → 色彩、shake → 晃動、loop 0 → 不循環；turn、drift、delay 略過）。**略過**：Webcam (low quality)（和 Chunky webcam 幾乎一樣）、有關鍵影格時間軸的（5 second glitch、Glitch pop、V Hold glitch… 本站沒有時間軸，TODO 第三節）、靠 Downscale 的低解析度（Low Res：本站沒有數位攝影以外的縮小）、只差在著色器參數的（Clean CRT、Readable Text、Medium VHS 和既有的「乾淨的 CRT」「NTSC 錄影帶」相近）、其他 Screen Loop（都用到側角、漂移、色相漂移、自動曝光，D38）。**既有的六組樣子不改**。**格式的值**：前五種照舊（7.4 第 3 點的本站自己調的值）——NTSCRT 改 MIT 之後可以用 `DigitalFormat.all`，但改了會讓選同一個格式的結果和以前不同，而且它的值是照它的管線（線性光的曝光、新的畫質刻度、One field、Downscale）調的，放進本站的管線不會是它的樣子；新的「CD-ROM」格式照 `DigitalFormat`（240 寬、12 格、Video 1、畫質 0.57 → 57、關鍵影格 1.25 秒 → 本站以 0.1 秒計寫 1.2 秒〔14 格一個，NTSCRT 15 格〕、雜訊 0），NTSCRT 沒寫的是不改畫面的值；單場寫「否」（電腦的影片不交錯；NTSCRT 因為 One field 預設開而是開的）。存檔裡格式的值本來就整組存下來，不受格式表影響。 |
 | D47 | （2026-11-12，順便做的）NTSCRT 改 MIT 之後，D38 沒做的「亮度鍵反過來」（Howlaround 的 key_invert）只是把亮度換成 1 − 亮度。 | 做了（F111）：Screen Loop 的亮度鍵大於 0 時出現開關，預設關（關著時指令相同）。其他 D38、D35、D37、D34 沒做的（透視、漂移、色相漂移、自動曝光、延遲；移動估計、固定位元率；NTSC 的其他設定；著色器的參數）量都不小，照舊留在 TODO 第三節。 |
 | D48 | （2026-11-12，相容）NTSCRT 讀舊的預設集時把舊的值換算成新的控制（`DigitalSettings.migrated`）。 | 資料版本 4（F108）：新的欄位沒有時是「和以前一樣」的值，不必換算（本站沒有換掉舊的控制）；第 3 版以前照讀、畫出來和以前相同（`vhs-frame-golden-2611.json`）。改版前的頁面讀到第 4 版照 F109（不認得的不用、再存就消失），和 F97 的情況一樣。 |
+| D49 | （2026-12-01，CRT aperture mask）NTSCRT 的管線：錄放影機（VCR，11-14 起的新階段）播一捲磨損的 EP 帶（轉錄三代、預設的帶子損傷）→ ntsc-rs（VHS 設定關）→ 縮成 256 寬（area）→ crt-aperture 著色器（光柵 0.35、掃描線 0.5～1.5、亮度 1.5、光暈 0.14）。說明：「A worn EP tape at a low 256-pixel resolution on a CRT with a visible aperture grille: fine vertical RGB stripes and bold scanlines over a soft, slightly noisy VHS picture.」 | **用既有的設定近似**（3.21）。(1) **錄放影機沒有**（Swift 約 1,900 行的物理模擬，TODO 第一節）：帶子的 EP 用 NTSC 訊號的磁帶速度 EP（ntsc-rs 的 VHS 模擬：頻寬窄、顏色晚出現）；轉錄三代的柔與拖色用原值的亮度拖影 67；氧化層瑕疵（亮點起頭的短線）用本站的「掉訊」與磨損度 30（每 1/9 秒最多 2 條；雜訊顆粒 12.7%、掃描線 33%）；磁頭切換 6 µs（最下面幾行左右跳）用 ntsc-rs 的磁頭切換雜訊；**黴斑、摺痕掃過、刮痕的亮線、邊緣損傷、張力讓上緣歪斜、磁頭磨損沒有**。原作 ntsc-rs 的 VHS 設定是關的（存著的波動、色彩脫落是沒用到的預設值），所以波動、脫落寫 0。(2) **256 寬的縮小沒有**（數位攝影以外的縮小，TODO 第三節的 Downscale）：橫向由 EP 的頻寬代替（亮度 1.4 MHz：720 個取樣〔14.3 MHz〕裡約 70 個週期，比 256 寬的 128 個週期還糊），縱向由本站的掃描線（960 高每 5 px 一條＝192 條，剛好是 256 寬 4:3 的行數；其他大小照 F32）代替；照片本身沒有變成 256 × 192 的格子（細的直條紋在本站糊成灰，原作會有縮小的摩爾紋）。(3) 著色器：照參數的名稱換算（著色器是 GPL，照舊不讀，D34）——光柵的強度 35%、一組 3 px（MASK_SIZE 1、三色）、亮度 1.5 → 亮度補償、光暈 0.14 → 本站的光暈 16%；掃描線的寬度隨亮度變沒有。(4) 訊號雜訊照 D46 的換算 0.23 × 500 → 上限 100（0.2）。**差多少**：原作跑不了，沒有並排比；看得到的差別是沒有錄放影機的帶子損傷與 256 寬的像素格，光柵的直條、粗的掃描線、柔、一點雜訊與掉訊都有。 |
+| D50 | （2026-12-01，MiniDV tape）說明：「A one-chip MiniDV camcorder: false color on sharp edges, blocky quarter-width color, moiré on fine detail and a little grain. Digital only: no tape, no CRT.」；也是原作 11-22 之後打開數位攝影時的起始值（`DigitalParam.startingValues`）。用到 Sensor「One chip (camcorder)」（青黃洋紅綠的補色濾鏡、兩列一起讀：顏色只有一半的細節而且晚一行、橫的邊上下拖色、銳利的直邊有假色、亮度微糊；感光雜訊經過還原變成色塊；三色在同一點取樣）與 Color decode「Blocky」。 | **單片感測器以外照換算**：4:1:1、色度以最近點放大（本站的色度本來就是最近點放大，等於原作的 Blocky）、每秒 24 格、單場、彩虹鋸齒 82、雜訊 37、低光雜訊 14、CCD 16、銳利化 25、畫質 22（新刻度 0.749）。**沒有單片感測器**（本站照三片拍）：原作的假色來自感測器的還原、三色在同一點取樣（沒有彩虹）；本站的彩虹鋸齒是三色各差三分之一格取樣，細紋的摩爾紋變成彩虹、銳利的直邊有一個像素寬的色邊（看起來像假色），但**沒有「顏色晚一行、橫的邊上下拖色」、色塊狀的雜訊、微糊的亮度**。說明的四點裡，四分之一寬的方塊色、摩爾紋、顆粒都有，假色只有直邊的色邊。銳利化的寬度 1.27 → 1（本站是整數，D44 (4)；原作 1.27 px 是半徑 1 與 2 的方框模糊混合，本站 1 px 是 1-2-1）。打開數位攝影的起點照舊是網路攝影機（D44 (8)：改了會讓新的專案和以前不同）。本站的名稱是「DV 攝影機（4:1:1）」（2026-12-01 驗證後從「MiniDV 帶」改名，D54）。 |
+| D51 | （2026-12-01，Webcam Glitchy Dataloss）說明：「A webcam on a bad connection: 8 frames a second, hard sharpening, and lost data that smears and hangs until the next keyframe. Digital only: no tape, no CRT.」；look 第 3 版，只有 `352b4dc` 就有的控制。 | **全部照換算**（3.21）。唯一的取捨是關鍵影格：0.945 秒四捨五入到本站的 0.1 秒是 0.9 秒（每秒 8 格時每 7 格一個），原作是 round(0.945 × 8)＝每 8 格一個；本站寫 **1.0 秒**（每 8 格，和原作相同；D46 的 CD-ROM 那時照秒數四捨五入，差一格）。和原作不同的是各設定的實作（同 3.20 的樣子）：CCD 的反應（D53）、降噪（本站 2026-11-10 自己寫的：往 1-2-1 模糊靠 0.6 × 降噪、雜訊乘 1 − 0.6 × 降噪；原作是亮度的 sigma 濾波＋色度的方框模糊）、感光雜訊的大小與分布（D35）、資料遺失的模型（D43）；照片是靜態的，掉的資料在預測影格裡留著不動直到下一個關鍵影格（原作在影片上會被移動拖開＝smears）。 |
+| D52 | （2026-12-01，snappy jerks w CRT 2 seconds）24 個關鍵影格的時間軸（2 秒循環）：Glitch 階段的垂直同步（捲動、跳）、水平同步（左右撕開）、鬼影、交流聲的橫條、Search 快轉的雜訊條、訊號強度、帶子的損傷幾格換一次；底下是和 CRT aperture mask 一樣的錄放影機＋NTSC＋光柵（640 寬）。說明：「Fast, jerky failures on a CRT, changing every few frames: the picture rolls and jumps, tears sideways, ghosts, gets hum bars and smears, and breaks up into fast-forward bars and dropouts. Loops in 2 s.」 | **不做**：本站沒有關鍵影格的時間軸（效果的值不隨時間變；TODO 第三節）也沒有 Glitch 階段（垂直／水平同步、鬼影、交流聲、Search；本站的撕裂、掉訊、追蹤條是另一種畫法）——這一組的看點全在這兩樣，用磨損度與撕裂近似只剩一般的錄影帶（＝既有的「原本的錄影帶」磨損度調高）。沒有故障的那幾格約等於 CRT aperture mask（640 寬）＝本站的「CRT 光柵（EP 錄影帶）」。2 秒的循環本站的動畫長度也沒有（1.2／2.2／3.5／5.0 秒，樣子也不改動畫）。留在 TODO 第一節（還沒做的）。 |
+| D53 | （2026-12-01，CCD response）原作 11-22 的 `6fe10a9` 把 CCD response 拆成四部分（一個滑桿同時調四個）：自動曝光只能用相機剩下的增益（8 ÷ 低光雜訊的增益：亮度中位數 sRGB 100 以上是 8 倍，越暗越少），暗的照片維持暗；亮部的膝點移到感光雜訊之後，照片裡接近白（三色都 ≥ 235）的地方當成超過白、照樣爆白；鏡頭眩光；DV 的電平（黑 16 × CCD、亮度 × (1 − 16 × CCD ÷ 255)、顏色 × (1 − 0.0425 × CCD)）取代 6.5% 的抬升。用到它的預設集，亮的照片變一點、暗的照片變很多。 | **照 `352b4dc`**（3.19）：新的兩組數位攝影樣子（CCD 16、33）用本站現有的 CCD 的反應；既有的樣子與存檔不變。和原作新版的差別：暗的照片本站照樣被自動曝光拉亮（最多 4^CCD 倍，CCD 33 時約 1.6 倍）；亮的照片在曝光沒有拉亮時（增益 ≤ 1），白會被膝點壓成淺灰（CCD 33 時白 → 約 240），原作新版維持白；黑位兩邊差不多（都是把 0～255 壓進「約 16 × CCD」～255；CCD 33 時黑約 5／255），原作另外讓顏色弱約 1.4%（CCD 33）。CCD 16、33 都不大，差別比 3.20 的三組（48～100）小。跟新版要另開一批（改了會讓既有的「粗方塊的網路攝影機」「CD-ROM（低畫質）」「便宜的攝影機」變），記在 TODO 第一節。 |
+| D54 | （2026-12-01，說明與名稱）`23b5839`（11-20）給 Damaged VHS - strong、Noisy TV broadcast on VHS、CRT aperture mask、snappy jerks 補了說明；更早的 `32be6cf`（11-16）給其他預設集加了說明，其中 Chunky webcam、CD-ROM (low quality)、Cheap camcorder、Mild VHS、High Chroma static 是本站 3.20 的樣子。 | **新的三組**：說明照原作的說明改寫成本站畫得出來的樣子（繁中；不寫本站沒有的，例如「DV 攝影機（4:1:1）」不寫「單片的假色」、CRT 光柵不寫「256 寬」）。`23b5839` 的另外兩個是錄放影機的預設集，本站沒有收，不用。**既有十二組的說明不改**：本站的說明寫的是本站畫出來的樣子（2026-11-12 驗證時「色彩雜訊」已經照實際的畫面改過）；原作 11-16 的說明寫的是原作的管線，照搬反而和本站的畫面不符（Chunky webcam「washed-out color」：本站 CCD 100 是曝光拉亮、細紋變彩虹；High Chroma static「strong colored static through the dark areas」：本站的 NTSC 只有 9 個設定，畫面是橫紋與邊緣波動），其餘三個（Mild VHS、CD-ROM、Cheap camcorder）和本站的說明意思相同，不必改。**名稱**：「CRT 光柵（EP 錄影帶）」（光柵、EP 照 D32）、「DV 攝影機（4:1:1）」（**2026-12-01 驗證後改名**：原本叫「MiniDV 帶」，但這個工具的「帶」是 VHS 磁帶、這組完全沒有帶子的效果，又容易和「家庭錄影（MiniDV）」「便宜的攝影機」混；括號寫這組最看得出來的 4:1:1〔四分之一寬、一格一格的顏色〕，說明再點出每秒 24 格與彩虹鋸齒）、「掉資料的網路攝影機」（「掉資料」是說明裡已經用的口語，設定名照舊是「資料遺失」）；介面不提 NTSCRT（D42）。 |
 
 ## 6. 對等驗證紀錄（驗證者填）
 
@@ -855,6 +902,24 @@ F59～F76 全部通過；中 1（新加的關機、光暈、開場的捲動與�
 
 **授權與相似度**：`UPSTREAM_LICENSE` 分兩段（ntsc-rs `8cfc510`、NTSCRT `352b4dc`），全文和兩個原作的 LICENSE 逐字相同，檔頭寫明適用的檔案（NTSCRT 那段只適用 2026-11-12 參考 `352b4dc` 改寫的 `colorblock.ts`、`digital.ts` 的新設定、`render.ts` 的單場掃描線、`loop.ts` 的亮度鍵反過來、`look.ts` 的 CD-ROM 格式、`presets.ts` 的後六組樣子；2026-11-10 自己寫的部分與 VHS_Maker 不適用）；`UPSTREAM_SOURCES.json` 兩筆，THIRD_PARTY_NOTICES 有兩份全文。`digital.ts` 的新程式是本站的結構（3 × 3 倍的取樣畫布、查表的曲線），常數和原作相同；`colorblock.ts` 修正後是本站的切法與命名（M1）。
 
+### 照 NTSCRT `d90284c` 的新預設集（2026-12-01，F112～F113）
+
+獨立驗證者 2026-12-01：受測 `0dc3a2f`（程式 `b8e01b1`），改版前 `ae9faf0`。NTSCRT（MIT）是 macOS App，不能執行，四個新預設集的 JSON 與 Swift 原始碼只當資料讀，沒有並排比畫面。腳本在 scratchpad 的 `up-1201/verify-vhs/`（`check-values.mjs`、`parity*.mjs`、`layout.mjs`、`storage.mjs`、`undo.mjs`、`kbd.mjs`、`cutin.mjs`）。
+第一輪：高 0、中 0、低 4。修正 `798195e` 之後主控看過差異（改名、樣子的名稱從「（」前面換行；實作者重跑 vhs-frame 的 vitest 153 項、e2e 41＋5 項、72 個雜湊不變）。
+- **換算**：三組共 49 個值，47 個和驗證者自己的算式一致；不同的 2 個是規格寫明的取捨——關鍵影格寫 1.0 秒（原作 `round(0.945 × 8)`＝8 格，寫 0.9 秒反而是 7 格，D51）、CRT 光柵的磁頭切換開（D49）。畫質的新刻度照原作 `DigitalCodec.tableScale` 推：0.749 → 22、0.6765 → 15。
+- **不退步**：瀏覽器裡 340 個 PNG 與動畫格的雜湊、36 個手動設定的雜湊，改版前與受測 0 差異（照片 6 種尺寸、5 個時間點）；GIF、APNG、WebP 的匯出檔逐位元組相同；資料版本 4，新舊頁面互讀逐欄位相同。
+- **低（已修）**：「MiniDV 帶」沒有帶子的效果，又容易和「家庭錄影（MiniDV）」「便宜的攝影機」混 → 改名「DV 攝影機（4:1:1）」；窄畫面時名稱會在全形括號裡斷開 → 括號前 `<wbr>`、括號的一段不換行。
+- **低（不改）**：400 ms 內連按兩個樣子時復原併成一步（共用 store 的 `coalesceMs`，改版前就這樣）；cutin 的「匯出 APNG」「匯出 PNG」在 320 寬截字（別的工具，記在 TODO 的內部改善）。
+- e2e（vhs-frame 三個 spec＋home）46 項、vitest 9 檔 187 項通過；1280／390／360／320 × 淺色深色沒有截字與橫向捲動（改版前 360 有 1 顆、320 有 3 顆按鈕截字），主控台沒有錯誤。
+
+| 編號 | 結果 | 方法與證據（腳本在 `up-1201/verify-vhs/`） | 備註 |
+|---|---|---|---|
+| F112 | ✅ 通過（7.6 修名稱與斷行） | 三組新樣子的值和原作 JSON 逐值核對（`check-values.mjs`）；套用、滑過說明、鍵盤、`aria-pressed`；按鈕換行 16 種組合 | 「MiniDV 帶」改名（低，修） |
+| F113 | ✅ 通過 | 既有十二組樣子與手動設定的輸出逐位元組相同；資料版本 4 | |
+| D49～D54 | ✅ 同意 | 見 7.6 | D50 改名 |
+
+**授權**：`UPSTREAM_LICENSE` 的 NTSCRT 段補上 `d90284c` 與第 13～15 組，全文和原作 LICENSE 逐字相同；建置後的 THIRD_PARTY_NOTICES 有收進去；著色器（GPL）照舊沒有讀。
+
 ## 7. 主控裁定（2026-10-19）
 
 - **評估**：收錄（使用者 2026-10-19 選定，上游檢查後的第一批）。原作 dearmysn1p3r/VHS_Maker（commit `cd24d0e`）沒有授權條款：只參考功能、數值與做法（效果的演算法與參數照做），程式、介面文字（原作是韓文）、範例文字自己做，不放 `UPSTREAM_LICENSE`。G8「影像與動圖」。
@@ -910,3 +975,11 @@ F59～F76 全部通過；中 1（新加的關機、光暈、開場的捲動與�
 7. **D41、D43、D45、D47、D48 同意**。
 8. **上線**：併入主線；README、ATTRIBUTION、PLAN 由主控補 NTSCRT 的 MIT 與這次的跟進。
 
+### 7.6 照 NTSCRT `d90284c` 的新預設集：裁定與上線（2026-12-01）
+
+1. **來源**：上游檢查（2026-12-01）發現 NTSCRT 11-20～30 又有 21 個 commit；使用者選「錄影帶的新預設集」：照四個新預設集，先做本站既有的設定做得出來的部分（數位攝影的新控制、Glitch 階段、VCR 損傷另外一批，留在 TODO）。
+2. **三組做、一組不做**：「掉資料的網路攝影機」照換算；「DV 攝影機（4:1:1）」（原作 MiniDV tape）缺單片感測器，照三片的拍（D50）；「CRT 光柵（EP 錄影帶）」用 NTSC 的 EP、掉訊與磨損度近似原作的錄放影機（D49；磨損度 30、光暈 16%、磁頭切換開維持，驗證者試過不同的值差異很小）；snappy jerks 不做（D52）。
+3. **名稱（驗證者低 1）**：「MiniDV 帶」改名「DV 攝影機（4:1:1）」，這個工具的「帶」是 VHS 磁帶。
+4. **按鈕換行**：樣子的長名稱在 360／320 寬截字是改版前就有的問題，這次修在 vhs-frame 裡（沒有改共用的 Button），名稱從「（」前面換行。
+5. **D49～D54 同意**；CCD response 照舊 `352b4dc`（D53），跟原作新版另開一批。
+6. **上線**：併入主線。
