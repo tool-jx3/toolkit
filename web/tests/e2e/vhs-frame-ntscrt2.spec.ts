@@ -2,7 +2,7 @@
  * 錄影帶畫面產生器 2026-11-12 跟進 NTSCRT `352b4dc`（MIT；規格 1.18～1.21，F99～F110）的端對端測試：
  * - 數位攝影：CD-ROM 格式＝方塊色（Video 1）；方塊色時藏起色彩取樣、柔化方塊的邊、Datamosh；壓縮優先的順序；
  *   新的設定（CCD 的反應、彩虹鋸齒、低光雜訊、銳利化的寬度、單場與一行一條的掃描線）；匯出的 PNG 和 DCT 不同、兩次相同；
- * - 新的六組樣子：按了之後按鈕按下、值照規格、一步復原；
+ * - 新的六組樣子：按了之後按鈕按下、值照規格、一步復原；2026-12-01 再加三組（NTSCRT `d90284c` 的預設集，規格 1.22、F112）；
  * - Screen Loop 的亮度鍵反過來（亮度鍵大於 0 時出現）；
  * - 第 3 版的自動儲存照讀（新的欄位是「和以前一樣」的值），存回是第 4 版；
  * - 方塊色的 GIF：24 格（@serial）；
@@ -242,7 +242,8 @@ test('方塊色的 GIF：24 格、每格 9/100 秒', { tag: '@serial' }, async (
 
 test('新的六組樣子：按了按鈕按下、值照規格、一步復原', async ({ page }) => {
   const errors = await open(page);
-  await expect(looks(page).getByRole('button')).toHaveCount(12);
+  /* 2026-12-01 起 15 組（最後三組在下一個測試） */
+  await expect(looks(page).getByRole('button')).toHaveCount(15);
   const press = async (name: string) => {
     const b = looks(page).getByRole('button', { name, exact: true });
     await b.click();
@@ -272,6 +273,65 @@ test('新的六組樣子：按了按鈕按下、值照規格、一步復原', as
   expect((await doc(page)).ntsc).toMatchObject({ on: true, tape: 'ep', noise: 100, wave: 46 });
   await press('Screen Loop（左下角）');
   expect((await doc(page)).loop).toMatchObject({ on: true, depth: 10, cx: -45, cy: 45 });
+  expect(errors).toEqual([]);
+});
+
+test('2026-12-01 的三組樣子：按了按鈕按下、值照規格、一步復原、滑過看說明（F112）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  const press = async (name: string) => {
+    const b = looks(page).getByRole('button', { name, exact: true });
+    await b.click();
+    await expect(b).toHaveAttribute('aria-pressed', 'true');
+    return b;
+  };
+  const aperture = await press('CRT 光柵（EP 錄影帶）');
+  await expect(aperture).toHaveAttribute('title', /光柵/);
+  let d = await doc(page);
+  expect(d.wear).toBe(30);
+  expect(d.effects).toMatchObject({ chroma: false, tear: false, tracking: false, dropout: true });
+  expect(d.ntsc).toMatchObject({ on: true, tape: 'ep', smear: 67, bleed: 2, noise: 100 });
+  expect((d as unknown as { crt: Record<string, unknown> }).crt).toMatchObject({
+    mask: 'aperture',
+    maskStrength: 35,
+    maskSize: 3,
+    glow: 16,
+  });
+  expect(d.digital.on).toBe(false);
+  await undo(page);
+  await expect(looks(page).getByRole('button', { name: '原本的錄影帶' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await press('DV 攝影機（4:1:1）');
+  d = await doc(page);
+  expect(d.digital).toMatchObject({
+    on: true,
+    format: 'minidv',
+    width: 480,
+    fps: 24,
+    interlace: true,
+    rainbow: 82,
+    chroma: 3,
+    quality: 22,
+    halo: 1,
+  });
+  expect(Object.values(d.effects).some(Boolean)).toBe(false);
+  await press('掉資料的網路攝影機');
+  d = await doc(page);
+  expect(d.digital).toMatchObject({
+    on: true,
+    format: 'webcam',
+    width: 320,
+    fps: 8,
+    sharpen: 100,
+    denoise: 63,
+    quality: 15,
+    keyframe: 10,
+    loss: 39,
+  });
+  expect(d.ntsc.on).toBe(false);
   expect(errors).toEqual([]);
 });
 
@@ -356,7 +416,7 @@ test('第 3 版的自動儲存照讀：新的欄位是「和以前一樣」的�
 
 /* ---------- 版面 ---------- */
 
-test('390／360／320 寬沒有橫向捲動（數位攝影的新設定、十二組樣子都看得到）', async ({ page }) => {
+test('390／360／320 寬沒有橫向捲動（數位攝影的新設定、十五組樣子都看得到）', async ({ page }) => {
   const errors = await open(page);
   await loadPhoto(page);
   await looks(page).getByRole('button', { name: 'CD-ROM（低畫質）' }).click();
@@ -367,6 +427,21 @@ test('390／360／320 寬沒有橫向捲動（數位攝影的新設定、十二�
     await page.setViewportSize({ width, height: 844 });
     await noHorizontalScroll(page);
     await expect(looks(page).getByRole('button', { name: 'Screen Loop（左下角）' })).toBeVisible();
+    for (const name of ['CRT 光柵（EP 錄影帶）', 'DV 攝影機（4:1:1）', '掉資料的網路攝影機'])
+      await expect(looks(page).getByRole('button', { name, exact: true })).toBeVisible();
+    /* 2026-12-01：十五個按鈕的字都換行、不超出按鈕；名稱裡的「（…）」在同一行（不在括號中間斷開） */
+    const bad = await looks(page)
+      .getByRole('button')
+      .evaluateAll((bs) =>
+        bs
+          .filter((b) => {
+            const paren = b.querySelector('.whitespace-nowrap');
+            const split = !!b.textContent?.includes('（') && paren?.getClientRects().length !== 1;
+            return b.scrollWidth > b.clientWidth || split;
+          })
+          .map((b) => b.textContent),
+      );
+    expect(bad, `${width} 寬`).toEqual([]);
   }
   expect(errors).toEqual([]);
 });

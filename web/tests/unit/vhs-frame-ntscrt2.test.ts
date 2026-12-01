@@ -501,7 +501,8 @@ describe('格式與樣子', () => {
   });
 
   it('每一組套用後都認得出來；只有數位攝影的樣子把錄影帶的效果全關', () => {
-    expect(LOOK_PRESET_IDS).toHaveLength(12);
+    /* 2026-12-01 多三組（vhs-frame-ntscrt3.test.ts） */
+    expect(LOOK_PRESET_IDS).toHaveLength(15);
     for (const id of LOOK_PRESET_IDS) {
       const d = initialState();
       applyLookPreset(d, id);

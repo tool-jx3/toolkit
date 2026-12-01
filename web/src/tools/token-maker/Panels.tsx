@@ -94,6 +94,7 @@ import {
   TEXTURE_IDS,
   type TextureId,
   type TokenItem,
+  ZOOM_FLOOR,
 } from './model';
 import { PresetSection } from './Presets';
 import { RosterSection } from './Roster';
@@ -117,6 +118,7 @@ import {
   toggleMaskView,
   tokenPad,
   tokenPopBounds,
+  tokenZoomFloor,
   useDoc,
   usePrefs,
   useUi,
@@ -363,16 +365,25 @@ function ReferenceSection() {
 function PlacementFields({ token }: { token: TokenItem | null }) {
   const disabled = !token?.image;
   const v = token?.view;
+  const zoom = v?.zoom ?? 1;
+  /*
+   * 縮放的下限：讀進來時比 10% 小的棋子（token-workshop 裁過的圖）是那個值（tokenZoomFloor，規格 D54）。
+   * 這種棋子的滑桿與數字欄從下限開始、寫一位小數（間隔 0.1%）；其他棋子照舊 10%～800%、整數。
+   */
+  const floor = token?.image ? tokenZoomFloor(token) : ZOOM_FLOOR;
+  const low = floor < ZOOM_FLOOR;
   return (
     <>
       <Field label={S.zoom}>
         <Slider
-          value={Math.round((v?.zoom ?? 1) * 100)}
-          min={RANGES.zoom.min}
+          value={low ? Math.round(zoom * 1000) / 10 : Math.round(zoom * 100)}
+          min={low ? Math.floor(floor * 1000 + 1e-9) / 10 : RANGES.zoom.min}
           max={RANGES.zoom.max}
+          step={low ? 0.1 : 1}
+          precision={low ? 1 : 0}
           unit="%"
           disabled={disabled}
-          onChange={gesture.live((z: number) => patchView({ zoom: z / 100 }))}
+          onChange={gesture.live((z: number) => patchView({ zoom: Math.max(floor, z / 100) }))}
           onCommit={gesture.commit}
         />
       </Field>

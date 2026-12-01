@@ -68,6 +68,7 @@ import {
   toggleMaskView,
   tokenOverflow,
   tokenPad,
+  tokenZoomFloor,
   useDoc,
   usePrefs,
   useUi,
@@ -768,6 +769,8 @@ interface DragState {
   cur: TokenView;
   /** 拖曳的是名字或徽章 */
   which?: OverlayKind;
+  /** 捏合：這個棋子的縮放下限（tokenZoomFloor） */
+  floor?: number;
 }
 
 function InteractionLayer({
@@ -944,7 +947,13 @@ function InteractionLayer({
         useUi.setState({ lockedPad: pad });
       }
       const cur = drag.current?.cur ?? view;
-      drag.current = { kind: 'pinch', tokenId: token.id, start: cur, cur };
+      drag.current = {
+        kind: 'pinch',
+        tokenId: token.id,
+        start: cur,
+        cur,
+        floor: tokenZoomFloor(token),
+      };
       return;
     }
     const prefs = usePrefs.getState().data;
@@ -1046,7 +1055,7 @@ function InteractionLayer({
       const o = local(s.originX, s.originY);
       const ax = (o.x - N / 2) / info.current.R;
       const ay = (o.y - N / 2) / info.current.R;
-      const z = zoomViewAt(d.start, d.start.zoom * s.scale, ax, ay);
+      const z = zoomViewAt(d.start, d.start.zoom * s.scale, ax, ay, d.floor);
       const v = { ...z, x: clamp(z.x + s.dx / Rs, -20, 20), y: clamp(z.y + s.dy / Rs, -20, 20) };
       d.cur = v;
       setView(d.tokenId, v);

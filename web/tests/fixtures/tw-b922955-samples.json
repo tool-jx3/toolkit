@@ -1,0 +1,720 @@
+{
+  "crop": {
+    "file": "tw-b922955-crop.webp",
+    "suggested": "hero-token.webp",
+    "before": {
+      "sw": 1280,
+      "sh": 1600,
+      "full": [1600, 2000],
+      "view": {
+        "ix": 0.15,
+        "iy": 0.35,
+        "zoom": 1.8,
+        "rot": 0,
+        "flip": 1
+      },
+      "pad": 0.1,
+      "autoFit": false,
+      "hide": {
+        "hideOn": false,
+        "hideA": 90,
+        "hideW": 120,
+        "hideD": 0
+      },
+      "crop": {
+        "x": 53,
+        "y": 142,
+        "w": 1067,
+        "h": 1067
+      },
+      "cropSettings": {
+        "ix": -0.00046875000000001776,
+        "iy": -0.00015625000000007994,
+        "zoom": 1.50046875
+      },
+      "toImg": [
+        {
+          "canvas": [0, 0],
+          "u": 142.22222222222223,
+          "v": 231.1111111111112
+        },
+        {
+          "canvas": [1024, 0],
+          "u": 1031.111111111111,
+          "v": 231.1111111111112
+        },
+        {
+          "canvas": [0, 1024],
+          "u": 142.22222222222223,
+          "v": 1120
+        },
+        {
+          "canvas": [1024, 1024],
+          "u": 1031.111111111111,
+          "v": 1120
+        },
+        {
+          "canvas": [512, 512],
+          "u": 586.6666666666666,
+          "v": 675.5555555555555
+        },
+        {
+          "canvas": [300, 700],
+          "u": 402.63888888888886,
+          "v": 838.75
+        },
+        {
+          "canvas": [800, 200],
+          "u": 836.6666666666666,
+          "v": 404.72222222222223
+        }
+      ],
+      "exportFmt": "webp",
+      "exportSize": 256,
+      "embedOn": true
+    },
+    "parsed": {
+      "meta": {
+        "app": "token-workshop",
+        "v": 3,
+        "created": "2026-12-01T06:34:18.171Z",
+        "img": {
+          "type": "image/webp",
+          "crop": {
+            "x": 53,
+            "y": 142,
+            "w": 1067,
+            "h": 1067,
+            "W": 1280,
+            "H": 1600
+          }
+        },
+        "settings": {
+          "hideOn": false,
+          "hideA": 90,
+          "hideW": 120,
+          "hideD": 0,
+          "ix": -0.00046875000000001776,
+          "iy": -0.00015625000000007994,
+          "zoom": 1.50046875,
+          "rot": 0,
+          "flip": 1,
+          "bgOn": true,
+          "bg": "#2b2f3a",
+          "autoFit": false,
+          "pad": 0.1,
+          "popOn": true,
+          "feather": 0.5,
+          "shadow": 0,
+          "bri": 0,
+          "con": 0,
+          "sat": 0,
+          "defr": 1,
+          "bgC": "#cfe3f0",
+          "bgAuto": true,
+          "formula": "ridge",
+          "color": "#d9a521",
+          "accent": "#2b2d33",
+          "width": 0.11,
+          "count": 1,
+          "depth": 0.75,
+          "tex": "none",
+          "texAmt": 0.6,
+          "texDens": 3,
+          "seed": 1,
+          "eCol": "#5ec8ff",
+          "gradOn": false,
+          "g1": "#ff8a1f",
+          "g2": "#7a0c10",
+          "gAng": 0.7853981633974483,
+          "gMid": 0.5,
+          "colorKey": "Gold",
+          "lAng": 2.356194,
+          "lInt": 1,
+          "texRot": 0,
+          "lineW": 0.1,
+          "eAmt": 5,
+          "eLen": 1
+        },
+        "mask": {
+          "w": 1067,
+          "h": 1067,
+          "rle8Length": 15116
+        },
+        "history": [
+          "Auto suggestion applied",
+          "Changed resized picture",
+          "Changed auto-fit canvas, canvas padding",
+          "Changed canvas padding",
+          "Changed moved picture"
+        ]
+      },
+      "imgBytes": 15898,
+      "imgHead": [82, 73, 70, 70, 18, 62, 0, 0, 87, 69, 66, 80, 86, 80, 56, 88],
+      "mask": {
+        "fnv1a": 3288684277,
+        "nonzero": 426381,
+        "partial": 11044,
+        "length": 1138489
+      }
+    },
+    "after": {
+      "sw": 1334,
+      "sh": 1334,
+      "full": [1334, 1334],
+      "view": {
+        "ix": -0.00046875000000001776,
+        "iy": -0.00015625000000007994,
+        "zoom": 1.50046875,
+        "rot": 0,
+        "flip": 1
+      },
+      "hide": {
+        "hideOn": false,
+        "hideA": 90,
+        "hideW": 120,
+        "hideD": 0
+      },
+      "log": 6
+    },
+    "errors": [],
+    "blocked": []
+  },
+  "tiny": {
+    "file": "tw-b922955-tiny.png",
+    "suggested": "hero-token.png",
+    "before": {
+      "sw": 1280,
+      "sh": 1600,
+      "full": [1600, 2000],
+      "view": {
+        "ix": 1.23,
+        "iy": 0,
+        "zoom": 0.1,
+        "rot": 0,
+        "flip": 1
+      },
+      "pad": 0,
+      "autoFit": false,
+      "hide": {
+        "hideOn": false,
+        "hideA": 90,
+        "hideW": 120,
+        "hideD": 0
+      },
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 449,
+        "h": 1600
+      },
+      "cropSettings": {
+        "ix": 1.165078125,
+        "iy": 0,
+        "zoom": 0.035078125
+      },
+      "toImg": [
+        {
+          "canvas": [0, 0],
+          "u": -13631.999999999996,
+          "v": -5599.999999999999
+        },
+        {
+          "canvas": [1024, 0],
+          "u": -831.9999999999995,
+          "v": -5599.999999999999
+        },
+        {
+          "canvas": [0, 1024],
+          "u": -13631.999999999996,
+          "v": 7199.999999999999
+        },
+        {
+          "canvas": [1024, 1024],
+          "u": -831.9999999999995,
+          "v": 7199.999999999999
+        },
+        {
+          "canvas": [512, 512],
+          "u": -7231.999999999998,
+          "v": 800
+        },
+        {
+          "canvas": [300, 700],
+          "u": -9881.999999999998,
+          "v": 3149.9999999999995
+        },
+        {
+          "canvas": [800, 200],
+          "u": -3631.999999999999,
+          "v": -3099.999999999999
+        }
+      ],
+      "exportFmt": "png",
+      "exportSize": 256,
+      "embedOn": true
+    },
+    "parsed": {
+      "meta": {
+        "app": "token-workshop",
+        "v": 3,
+        "created": "2026-12-01T06:34:24.896Z",
+        "img": {
+          "type": "image/webp",
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "w": 449,
+            "h": 1600,
+            "W": 1280,
+            "H": 1600
+          }
+        },
+        "settings": {
+          "hideOn": false,
+          "hideA": 90,
+          "hideW": 120,
+          "hideD": 0,
+          "ix": 1.165078125,
+          "iy": 0,
+          "zoom": 0.035078125,
+          "rot": 0,
+          "flip": 1,
+          "bgOn": true,
+          "bg": "#2b2f3a",
+          "autoFit": false,
+          "pad": 0,
+          "popOn": true,
+          "feather": 0.5,
+          "shadow": 0,
+          "bri": 0,
+          "con": 0,
+          "sat": 0,
+          "defr": 1,
+          "bgC": "#cfe3f0",
+          "bgAuto": true,
+          "formula": "ridge",
+          "color": "#d9a521",
+          "accent": "#2b2d33",
+          "width": 0.11,
+          "count": 1,
+          "depth": 0.75,
+          "tex": "none",
+          "texAmt": 0.6,
+          "texDens": 3,
+          "seed": 1,
+          "eCol": "#5ec8ff",
+          "gradOn": false,
+          "g1": "#ff8a1f",
+          "g2": "#7a0c10",
+          "gAng": 0.7853981633974483,
+          "gMid": 0.5,
+          "colorKey": "Gold",
+          "lAng": 2.356194,
+          "lInt": 1,
+          "texRot": 0,
+          "lineW": 0.1,
+          "eAmt": 5,
+          "eLen": 1
+        },
+        "mask": {
+          "w": 449,
+          "h": 1600,
+          "rle8Length": 6940
+        },
+        "history": [
+          "Auto suggestion applied",
+          "Changed resized picture",
+          "Changed auto-fit canvas, canvas padding"
+        ]
+      },
+      "imgBytes": 6346,
+      "imgHead": [82, 73, 70, 70, 194, 24, 0, 0, 87, 69, 66, 80, 86, 80, 56, 88],
+      "mask": {
+        "fnv1a": 890219237,
+        "nonzero": 56917,
+        "partial": 3685,
+        "length": 718400
+      }
+    },
+    "after": {
+      "sw": 449,
+      "sh": 1600,
+      "full": [561, 2000],
+      "view": {
+        "ix": 1.165078125,
+        "iy": 0,
+        "zoom": 0.035078125,
+        "rot": 0,
+        "flip": 1
+      },
+      "hide": {
+        "hideOn": false,
+        "hideA": 90,
+        "hideW": 120,
+        "hideD": 0
+      },
+      "log": 4
+    },
+    "errors": [],
+    "blocked": []
+  },
+  "hide": {
+    "file": "tw-b922955-hide.webp",
+    "suggested": "hero-token.webp",
+    "before": {
+      "sw": 800,
+      "sh": 1000,
+      "full": [800, 1000],
+      "view": {
+        "ix": 0,
+        "iy": 0,
+        "zoom": 1.5,
+        "rot": 0,
+        "flip": 1
+      },
+      "pad": 0.19696969696969696,
+      "autoFit": true,
+      "hide": {
+        "hideOn": true,
+        "hideA": 90,
+        "hideW": 120,
+        "hideD": 0
+      },
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "w": 800,
+        "h": 1000
+      },
+      "cropSettings": {
+        "ix": 0,
+        "iy": 0,
+        "zoom": 1.5
+      },
+      "toImg": [
+        {
+          "canvas": [0, 0],
+          "u": -40,
+          "v": 60
+        },
+        {
+          "canvas": [1024, 0],
+          "u": 840,
+          "v": 60
+        },
+        {
+          "canvas": [0, 1024],
+          "u": -40,
+          "v": 940
+        },
+        {
+          "canvas": [1024, 1024],
+          "u": 840,
+          "v": 940
+        },
+        {
+          "canvas": [512, 512],
+          "u": 400,
+          "v": 500
+        },
+        {
+          "canvas": [300, 700],
+          "u": 217.8125,
+          "v": 661.5625
+        },
+        {
+          "canvas": [800, 200],
+          "u": 647.5,
+          "v": 231.875
+        }
+      ],
+      "exportFmt": "webp",
+      "exportSize": 256,
+      "embedOn": true
+    },
+    "parsed": {
+      "meta": {
+        "app": "token-workshop",
+        "v": 3,
+        "created": "2026-12-01T06:34:30.197Z",
+        "img": {
+          "type": "image/webp",
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "w": 800,
+            "h": 1000,
+            "W": 800,
+            "H": 1000
+          }
+        },
+        "settings": {
+          "hideOn": true,
+          "hideA": 90,
+          "hideW": 120,
+          "hideD": 0,
+          "ix": 0,
+          "iy": 0,
+          "zoom": 1.5,
+          "rot": 0,
+          "flip": 1,
+          "bgOn": true,
+          "bg": "#2b2f3a",
+          "autoFit": true,
+          "pad": 0.08,
+          "popOn": true,
+          "feather": 0.5,
+          "shadow": 0,
+          "bri": 0,
+          "con": 0,
+          "sat": 0,
+          "defr": 1,
+          "bgC": "#cfe3f0",
+          "bgAuto": true,
+          "formula": "ridge",
+          "color": "#d9a521",
+          "accent": "#2b2d33",
+          "width": 0.11,
+          "count": 1,
+          "depth": 0.75,
+          "tex": "none",
+          "texAmt": 0.6,
+          "texDens": 3,
+          "seed": 1,
+          "eCol": "#5ec8ff",
+          "gradOn": false,
+          "g1": "#ff8a1f",
+          "g2": "#7a0c10",
+          "gAng": 0.7853981633974483,
+          "gMid": 0.5,
+          "colorKey": "Gold",
+          "lAng": 2.356194,
+          "lInt": 1,
+          "texRot": 0,
+          "lineW": 0.1,
+          "eAmt": 5,
+          "eLen": 1
+        },
+        "mask": {
+          "w": 800,
+          "h": 1000,
+          "rle8Length": 8684
+        },
+        "history": ["Auto suggestion applied", "Changed resized picture", "Hide a side: bottom"]
+      },
+      "imgBytes": 9082,
+      "imgHead": [82, 73, 70, 70, 114, 35, 0, 0, 87, 69, 66, 80, 86, 80, 56, 88],
+      "mask": {
+        "fnv1a": 3897385627,
+        "nonzero": 167119,
+        "partial": 4534,
+        "length": 800000
+      }
+    },
+    "after": {
+      "sw": 800,
+      "sh": 1000,
+      "full": [800, 1000],
+      "view": {
+        "ix": 0,
+        "iy": 0,
+        "zoom": 1.5,
+        "rot": 0,
+        "flip": 1
+      },
+      "hide": {
+        "hideOn": true,
+        "hideA": 90,
+        "hideW": 120,
+        "hideD": 0
+      },
+      "log": 4
+    },
+    "errors": [],
+    "blocked": []
+  },
+  "jpeg": {
+    "file": "tw-b922955-jpeg.png",
+    "suggested": "hero-token.png",
+    "before": {
+      "sw": 800,
+      "sh": 1000,
+      "full": [800, 1000],
+      "view": {
+        "ix": -0.1,
+        "iy": 0.25,
+        "zoom": 2.2,
+        "rot": 0.349066,
+        "flip": -1
+      },
+      "pad": 0.1,
+      "autoFit": false,
+      "hide": {
+        "hideOn": false,
+        "hideA": 90,
+        "hideW": 120,
+        "hideD": 0
+      },
+      "crop": {
+        "x": 48,
+        "y": 101,
+        "w": 701,
+        "h": 700
+      },
+      "cropSettings": {
+        "ix": -0.00007306978831157773,
+        "iy": -0.0004254801701862876,
+        "zoom": 1.9250000000000003
+      },
+      "toImg": [
+        {
+          "canvas": [0, 0],
+          "u": 689.7594328944201,
+          "v": 315.23354037482073
+        },
+        {
+          "canvas": [1024, 0],
+          "u": 262.6264467038309,
+          "v": 159.76977496357222
+        },
+        {
+          "canvas": [0, 1024],
+          "u": 534.2956674831717,
+          "v": 742.36652656541
+        },
+        {
+          "canvas": [1024, 1024],
+          "u": 107.16268129258236,
+          "v": 586.9027611541616
+        },
+        {
+          "canvas": [512, 512],
+          "u": 398.46105709350127,
+          "v": 451.0681507644911
+        },
+        {
+          "canvas": [300, 700],
+          "u": 458.3487574598003,
+          "v": 561.6729551307171
+        },
+        {
+          "canvas": [800, 200],
+          "u": 325.69777075113774,
+          "v": 277.20188501263226
+        }
+      ],
+      "exportFmt": "webp",
+      "exportSize": 256,
+      "embedOn": true
+    },
+    "parsed": {
+      "meta": {
+        "app": "token-workshop",
+        "v": 3,
+        "created": "2026-12-01T06:34:35.478Z",
+        "img": {
+          "type": "image/jpeg",
+          "crop": {
+            "x": 48,
+            "y": 101,
+            "w": 701,
+            "h": 700,
+            "W": 800,
+            "H": 1000
+          }
+        },
+        "settings": {
+          "hideOn": false,
+          "hideA": 90,
+          "hideW": 120,
+          "hideD": 0,
+          "ix": -0.00007306978831157773,
+          "iy": -0.0004254801701862876,
+          "zoom": 1.9250000000000003,
+          "rot": 0.349066,
+          "flip": -1,
+          "bgOn": true,
+          "bg": "#2b2f3a",
+          "autoFit": false,
+          "pad": 0.1,
+          "popOn": true,
+          "feather": 0.5,
+          "shadow": 0,
+          "bri": 0,
+          "con": 0,
+          "sat": 0,
+          "defr": 1,
+          "bgC": "#cfe3f0",
+          "bgAuto": true,
+          "formula": "ridge",
+          "color": "#d9a521",
+          "accent": "#2b2d33",
+          "width": 0.11,
+          "count": 1,
+          "depth": 0.75,
+          "tex": "none",
+          "texAmt": 0.6,
+          "texDens": 3,
+          "seed": 1,
+          "eCol": "#5ec8ff",
+          "gradOn": false,
+          "g1": "#ff8a1f",
+          "g2": "#7a0c10",
+          "gAng": 0.7853981633974483,
+          "gMid": 0.5,
+          "colorKey": "Gold",
+          "lAng": 2.356194,
+          "lInt": 1,
+          "texRot": 0,
+          "lineW": 0.1,
+          "eAmt": 5,
+          "eLen": 1
+        },
+        "mask": {
+          "w": 701,
+          "h": 700,
+          "rle8Length": 8332
+        },
+        "history": [
+          "Auto suggestion applied",
+          "Changed resized picture",
+          "Changed rotated picture",
+          "Changed flipped picture",
+          "Changed auto-fit canvas, canvas padding",
+          "Changed canvas padding",
+          "Changed moved picture"
+        ]
+      },
+      "imgBytes": 16257,
+      "imgHead": [255, 216, 255, 224, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1],
+      "mask": {
+        "fnv1a": 740328671,
+        "nonzero": 166135,
+        "partial": 4504,
+        "length": 490700
+      }
+    },
+    "after": {
+      "sw": 701,
+      "sh": 700,
+      "full": [701, 700],
+      "view": {
+        "ix": -0.00007306978831157773,
+        "iy": -0.0004254801701862876,
+        "zoom": 1.9250000000000003,
+        "rot": 0.349066,
+        "flip": -1
+      },
+      "hide": {
+        "hideOn": false,
+        "hideA": 90,
+        "hideW": 120,
+        "hideD": 0
+      },
+      "log": 8
+    },
+    "errors": [],
+    "blocked": []
+  }
+}

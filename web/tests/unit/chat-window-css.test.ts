@@ -18,6 +18,7 @@ import {
 } from '@/tools/chat-window/css';
 import type { ChatSettings } from '@/tools/chat-window/settings';
 import { getTemplate, initialSettings, TEMPLATES } from '@/tools/chat-window/templates';
+import v115 from './fixtures/chat-window-v115-filters.json';
 
 const base = (patch: Partial<ChatSettings> = {}): ChatSettings => ({
   ...initialSettings(),
@@ -930,5 +931,107 @@ describe('2026-11-20：訊息消失後視窗也消失（v1.12，F112）', () => 
     const t = buildChatCss(base(), { header: false });
     expect(t.startsWith('@import')).toBe(true);
     expect(t).not.toContain('聊天視窗產生器');
+  });
+});
+
+describe('隱藏擲骰訊息（F121，chat-window-maker v1.15 的「ダイスの結果を除く」）', () => {
+  const RESULT = CHAT.result;
+  const SYSTEM = '.MuiListItemAvatar-root > div:empty';
+
+  it('從沒有擲骰結果的訊息中取最新 N 則；舊 OBS 退回最新 N 則', () => {
+    const t = css({ noDice: true, count: 5 });
+    expect(t).toContain(
+      `${ITEM}:not(:nth-last-child(-n + 5 of :not(:has(${RESULT})))) {\n  display: none !important;`,
+    );
+    expect(t).toMatch(
+      /@supports not \(selector\(:has\(a\)\) and selector\(:nth-child\(1 of a\)\)\) \{\s+ul\.MuiList-root\[role="log"\] div\[data-index\]:not\(:nth-last-child\(-n \+ 5\)\)/,
+    );
+  });
+
+  it('和隱藏系統訊息一起開：接著「不是系統訊息」；只列擲骰開著時不作用', () => {
+    expect(css({ noDice: true, hideSystem: true, count: 4 })).toContain(
+      `:nth-last-child(-n + 4 of :not(:has(${RESULT})):not(:has(${SYSTEM})))`,
+    );
+    expect(css({ noDice: true, diceOnly: true, count: 3 })).toBe(css({ diceOnly: true, count: 3 }));
+    expect(css({ noDice: true, diceOnly: true, hideSystem: true })).toBe(
+      css({ diceOnly: true, hideSystem: true }),
+    );
+  });
+
+  it('關著時輸出和加入之前相同（所有範本、幾組設定都比：noDice: false 與沒有這個欄位一樣）', () => {
+    const variants: Partial<ChatSettings>[] = [
+      {},
+      { hideSystem: true },
+      { diceOnly: true },
+      { divider: true, order: 'newest-top', hideSystem: true, count: 4 },
+      { fade: true, fadeWindow: true, hideSystem: true },
+    ];
+    for (const t of TEMPLATES)
+      for (const v of variants) {
+        const s = { ...initialSettings(), ...t.data, ...v };
+        const { noDice: _, ...without } = s;
+        expect(s.noDice).toBe(false);
+        expect(buildChatCss(s, { templateName: t.name })).toBe(
+          buildChatCss(without as ChatSettings, { templateName: t.name }),
+        );
+      }
+  });
+
+  it('開頭說明的 OBS 31 提醒；分隔線與訊息消失後視窗也消失用同一個篩選', () => {
+    expect(header(css({ noDice: true }))).toContain('需要 OBS 31 以上：隱藏擲骰訊息');
+    expect(obsFeatures(base({ noDice: true, hideSystem: true }))).toEqual([
+      '隱藏擲骰訊息',
+      '隱藏系統訊息',
+    ]);
+    expect(obsFeatures(base({ noDice: true, diceOnly: true }))).toEqual(['只列出擲骰訊息']);
+    expect(css({ divider: true, noDice: true })).toContain(
+      `:nth-last-child(1 of :not(:has(${RESULT}))) > hr.MuiDivider-root`,
+    );
+    /* 訊息消失後視窗也消失的規則不受影響（視窗看所有訊息） */
+    const win = (t: string) =>
+      t
+        .split('\n')
+        .filter((l) => l.includes('MuiDrawer-paper') && l.includes('data-index'))
+        .join('\n');
+    const fw = { fade: true, fadeWindow: true, count: 2 };
+    expect(win(css({ ...fw, noDice: true }))).toBe(win(css(fw)));
+    expect(win(css(fw))).not.toBe('');
+  });
+
+  it('和原作 v1.15 對照：同一組設定的篩選條件相同（原作在 Playwright 裡產生，tests/parity/chat-window/upstream-v115.mjs）', () => {
+    expect(v115.errors).toEqual([]);
+    /* 原作的 index.html 連 Google Fonts，產生時擋掉了（只放行 file://） */
+    expect(v115.blocked.every((u) => u.startsWith('https://fonts.googleapis.com/'))).toBe(true);
+    const ours = (t: string) =>
+      [...t.matchAll(/:not\(:nth-last-child\(-n \+ (\d+) of (.+)\)\) \{$/gm)].map((m) => [
+        Number(m[1]),
+        m[2],
+      ]);
+    const theirs = (lines: string[]) =>
+      lines.flatMap((l) => {
+        const m = /:not\(:nth-last-child\(-n\+(\d+) of (.+)\)\) \{$/.exec(l);
+        return m ? [[Number(m[1]), m[2]]] : [];
+      });
+    for (const [id, c] of Object.entries(v115.cases)) {
+      const L = c.list as {
+        count: number;
+        diceOnly?: boolean;
+        noDice?: boolean;
+        hideSystem?: boolean;
+      };
+      const s: Partial<ChatSettings> = {
+        count: L.count,
+        diceOnly: !!L.diceOnly,
+        noDice: !!L.noDice,
+        hideSystem: !!L.hideSystem,
+        ...(c.motion ? { fade: true, fadeWindow: true } : {}),
+      };
+      expect(ours(css(s)), id).toEqual(theirs(c.filters));
+    }
+    /* 原作 noDice 的案例真的有篩選（不是空的比空的） */
+    expect(theirs(v115.cases.noDice.filters)).toEqual([[5, `:not(:has(${RESULT}))`]]);
+    expect(theirs(v115.cases.noDiceSystem.filters)).toEqual([
+      [4, `:not(:has(${RESULT})):not(:has(${SYSTEM}))`],
+    ]);
   });
 });

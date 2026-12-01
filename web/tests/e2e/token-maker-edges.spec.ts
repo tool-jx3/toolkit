@@ -243,6 +243,241 @@ test('讀新版 token-workshop 的 PNG（rle8 軟遮罩）與 WebP：半透明�
   expect(errors).toEqual([]);
 });
 
+test('讀 token-workshop b922955 的棋子（裁過的圖）：WebP、縮放很小、Hide a side 的說明、JPEG；縮放 10% 以下照樣存', async ({
+  page,
+}) => {
+  /* 測試檔是原作的程式在瀏覽器裡做的（tests/parity/token-maker/tw-b922955-samples.mjs；單元測試 token-maker-tw-crop） */
+  const errors = await open(page);
+  const open1 = async (name: string, fx: string, mime: string) => {
+    const n = (await doc(page)).tokens.length;
+    await dropInput(page).setInputFiles(file(name, fixture(fx), mime));
+    await page.getByRole('alertdialog').getByRole('button', { name: '開啟成棋子' }).click();
+    await expect.poll(async () => (await doc(page)).tokens.length).toBe(n + 1);
+    return cur(page);
+  };
+  /* WebP、只嵌外框附近（1067 × 1067 的工作圖＝原尺寸 1334 × 1334） */
+  let t = await open1('tw-crop.webp', 'tw-b922955-crop.webp', 'image/webp');
+  expect(t.image).toMatchObject({ name: 'tw-crop', width: 1334, height: 1334 });
+  expect(t.view.zoom).toBeCloseTo(1.50046875, 9);
+  expect(t.mask).not.toBeNull();
+  expect(t.halo).toBe(100);
+  await expect.poll(async () => (await stats(page))?.partial).toBeGreaterThan(0);
+  await expect(page.getByRole('spinbutton', { name: '縮放' })).toHaveValue('150');
+
+  /* PNG 裡是 WebP、縮放 3.5%（舊的下限 10% 以下）：照原作的值，數字欄寫一位小數 */
+  t = await open1('tw-tiny.png', 'tw-b922955-tiny.png', 'image/png');
+  expect(t.image).toMatchObject({ name: 'tw-tiny', width: 561, height: 2000 });
+  expect(t.view.zoom).toBeCloseTo(0.035078125, 9);
+  expect(t.view.x).toBeCloseTo(1.165078125, 9);
+  await expect(page.getByRole('spinbutton', { name: '縮放' })).toHaveValue('3.5');
+  /* 重新整理（自動儲存）之後縮放還是 3.5%（縮放的下限另一個測試） */
+  await page.reload();
+  await expect(layer(page)).toBeVisible();
+  await expect.poll(async () => (await cur(page))?.view.zoom).toBeCloseTo(0.035078125, 9);
+  /* 再匯出：嵌入的擺放照樣是 3.5% */
+  await tab(page, '匯出').click();
+  const [dl] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: '下載 PNG' }).click(),
+  ]);
+  const embedded = JSON.parse(
+    readPngText(new Uint8Array(readFileSync((await dl.path()) as string)), 'trpg-toolkit') ?? '{}',
+  );
+  expect(embedded.token.view.zoom).toBeCloseTo(0.035078125, 9);
+  await tab(page, '圖片').click();
+
+  /* Hide a side：讀進來，說明略過了 */
+  await dropInput(page).setInputFiles(
+    file('tw-hide.webp', fixture('tw-b922955-hide.webp'), 'image/webp'),
+  );
+  await page.getByRole('alertdialog').getByRole('button', { name: '開啟成棋子' }).click();
+  await expect(
+    page.getByText(/「tw-hide\.webp」用了本站沒有的「把一段出框藏到外框後面」/).first(),
+  ).toBeVisible();
+  await expect.poll(async () => (await cur(page)).image?.name).toBe('tw-hide');
+  expect((await cur(page)).mask).not.toBeNull();
+
+  /* 存不了 WebP 的瀏覽器存的：JPEG、旋轉 20°、鏡像 */
+  t = await open1('tw-jpeg.png', 'tw-b922955-jpeg.png', 'image/png');
+  expect(t.image).toMatchObject({ name: 'tw-jpeg', width: 701, height: 700 });
+  expect(t.view.rotate).toBeCloseTo(20, 4);
+  expect(t.view.flip).toBe(true);
+  expect(t.view.zoom).toBeCloseTo(1.925, 9);
+  expect(errors).toEqual([]);
+});
+
+test('讀進來時縮放 3.5% 的棋子：數字欄、滑桿、按鍵、滾輪、捏合共用下限 3.5%（放大後縮得回來）；縮小到剛好照實說；換圖片回到 10%', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  const F = 0.035078125;
+  const zoom = async () => (await cur(page)).view.zoom;
+  await dropInput(page).setInputFiles(file('tw-tiny.png', fixture('tw-b922955-tiny.png')));
+  await page.getByRole('alertdialog').getByRole('button', { name: '開啟成棋子' }).click();
+  await expect.poll(async () => (await cur(page))?.view.zoom).toBeCloseTo(F, 9);
+  await tab(page, '圖片').click();
+  const num = page.getByRole('spinbutton', { name: '縮放' });
+  const slider = page.getByRole('slider', { name: '縮放' });
+  await expect(num).toHaveValue('3.5');
+  await expect(slider).toHaveAttribute('aria-valuenow', '3.5');
+  await expect(slider).toHaveAttribute('aria-valuemin', '3.5');
+  /* 數字欄：比下限小的夾到下限（不會跳到 10%）；5 就是 5% */
+  const typeZoom = async (v: string) => {
+    await num.fill(v);
+    await num.press('Enter');
+  };
+  await typeZoom('2');
+  await expect.poll(zoom).toBeCloseTo(F, 9);
+  await typeZoom('5');
+  await expect.poll(zoom).toBeCloseTo(0.05, 9);
+  await typeZoom('3.5');
+  await expect.poll(zoom).toBeCloseTo(F, 9);
+  /* 滑桿：→ 一格 0.1%；Home 回到下限 */
+  await slider.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(zoom).toBeCloseTo(0.036, 9);
+  await page.keyboard.press('Home');
+  await expect.poll(zoom).toBeCloseTo(F, 9);
+  /* 按鍵：放大 2% 之後縮小，回到 3.5%（不會停在放大後的值） */
+  await tab(page, '圖片').click();
+  await page.keyboard.press('=');
+  await expect.poll(zoom).toBeCloseTo(F + 0.02, 9);
+  await page.keyboard.press('-');
+  await page.keyboard.press('-');
+  await expect.poll(zoom).toBeCloseTo(F, 9);
+  /* 滾輪（移動工具）：放大一格、縮小兩格 → 回到 3.5% */
+  const b = (await layer(page).boundingBox()) as {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+  const cx = b.x + b.width / 2;
+  const cy = b.y + b.height / 2;
+  await page.mouse.move(cx, cy);
+  await page.mouse.wheel(0, -200);
+  await expect.poll(zoom).toBeGreaterThan(F * 1.05);
+  await page.mouse.wheel(0, 200);
+  await page.mouse.wheel(0, 200);
+  await expect.poll(zoom).toBeCloseTo(F, 9);
+  /* 捏合：張開兩倍、再捏回一半 → 3.5%；再捏也不會更小 */
+  const pinch = (from: number, to: number) =>
+    layer(page).evaluate(
+      (el, [cx, cy, from, to]) => {
+        const ev = (type: string, id: number, x: number) =>
+          el.dispatchEvent(
+            new PointerEvent(type, {
+              pointerId: id,
+              pointerType: 'touch',
+              clientX: x,
+              clientY: cy,
+              bubbles: true,
+              isPrimary: id === 1,
+            }),
+          );
+        ev('pointerdown', 1, cx - from);
+        ev('pointerdown', 2, cx + from);
+        ev('pointermove', 1, cx - to);
+        ev('pointermove', 2, cx + to);
+        ev('pointerup', 1, cx - to);
+        ev('pointerup', 2, cx + to);
+      },
+      [cx, cy, from, to],
+    );
+  await pinch(40, 80);
+  await expect.poll(zoom).toBeCloseTo(F * 2, 6);
+  await pinch(80, 40);
+  await expect.poll(zoom).toBeCloseTo(F, 9);
+  await pinch(80, 40);
+  await expect.poll(zoom).toBeCloseTo(F, 9);
+
+  /* 縮小到剛好（出框大半在畫布外）── (a) 已經在下限 3.5% 還超出：照實說；沒有變化，不改邊距（自動邊距開著也不關）、不記一步 */
+  const atFloorText = '已經縮到最小（3.5%），出框還超出畫布。';
+  await tab(page, '出框').click();
+  await page.getByRole('switch', { name: '自動邊距' }).click();
+  await expect.poll(async () => (await doc(page)).look.autoMargin).toBe(true);
+  await layer(page).focus();
+  await page.keyboard.press(']');
+  await expect.poll(async () => (await cur(page)).view.rotate).toBe(1);
+  const scale = page.getByRole('button', { name: '縮小到剛好' });
+  await scale.click();
+  await expect(page.getByText(atFloorText).first()).toBeVisible();
+  expect(await zoom()).toBeCloseTo(F, 9);
+  expect((await doc(page)).look.autoMargin).toBe(true);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await cur(page)).view.rotate).toBe(0);
+  expect((await doc(page)).look.autoMargin).toBe(true);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await doc(page)).look.autoMargin).toBe(false);
+  /* (b) 5%、再往右移：縮到下限 3.5% 還超出，照實說（這一步有變化，記一步） */
+  await tab(page, '圖片').click();
+  await typeZoom('5');
+  await expect.poll(zoom).toBeCloseTo(0.05, 9);
+  const x0 = (await cur(page)).view.x;
+  await layer(page).focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Shift+ArrowRight');
+  await expect.poll(async () => (await cur(page)).view.x).toBeCloseTo(x0 + 0.25, 9);
+  await tab(page, '出框').click();
+  await scale.click();
+  await expect.poll(async () => page.getByText(atFloorText).count()).toBeGreaterThan(1);
+  await expect.poll(zoom).toBeCloseTo(F, 9);
+  await page.keyboard.press('Control+z');
+  await expect.poll(zoom).toBeCloseTo(0.05, 9);
+  /* (c) 移回來：放得下，通知的百分比寫一位小數 */
+  await layer(page).focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Shift+ArrowLeft');
+  await expect.poll(async () => (await cur(page)).view.x).toBeCloseTo(x0, 9);
+  await scale.click();
+  await expect(page.getByText(/^已縮小到 [4-9]\.\d%，出框都在畫布裡。$/).first()).toBeVisible();
+  await page.keyboard.press('Control+z');
+  await expect.poll(zoom).toBeCloseTo(0.05, 9);
+
+  /* 重新整理之後：下限是 min(10%, 那時候的值)＝5% */
+  await page.reload();
+  await expect(layer(page)).toBeVisible();
+  await tab(page, '圖片').click();
+  await expect(num).toHaveValue('5');
+  await typeZoom('2');
+  await expect.poll(zoom).toBeCloseTo(0.05, 9);
+  await expect(slider).toHaveAttribute('aria-valuemin', '5');
+
+  /* 換圖片：下限回到 10%（和以前一樣，整數） */
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', { name: '換圖片' }).click(),
+  ]);
+  await chooser.setFiles(file('hero.png', await heroPng()));
+  await expect.poll(async () => (await cur(page)).image?.name).toBe('hero.png');
+  await expect.poll(zoom).toBe(1);
+  await expect(slider).toHaveAttribute('aria-valuemin', '10');
+  await typeZoom('2');
+  await expect.poll(zoom).toBeCloseTo(0.1, 9);
+  await expect(num).toHaveValue('10');
+  expect(errors).toEqual([]);
+});
+
+test('有 token-workshop 的 chunk 但壞掉（CRC 不對）：當成一般圖片開，通知寫「嵌入的設定讀不出來」；一般的圖不寫', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  const png = new Uint8Array(fixture('tw-b922955-tiny.png'));
+  const dv = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  let p = 8;
+  while (String.fromCharCode(...png.subarray(p + 4, p + 8)) !== 'tkWs') p += 12 + dv.getUint32(p);
+  png[p + 8 + dv.getUint32(p)] ^= 0xff;
+  await dropInput(page).setInputFiles(file('broken.png', Buffer.from(png)));
+  await expect(
+    page.getByText('「broken.png」嵌入的設定讀不出來，已當成一般圖片').first(),
+  ).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await expect.poll(async () => (await cur(page))?.image?.name).toBe('broken.png');
+  expect((await cur(page)).mask).toBeNull();
+  /* 一般的圖：沒有這句 */
+  await loadImage(page, await heroPng(), 'plain.png');
+  await expect(page.getByText('「plain.png」嵌入的設定讀不出來')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('套索：L、圈出帽子加入、Shift 圈去掉、一筆一步復原', async ({ page }) => {
   const errors = await open(page);
   await loadImage(page, await heroPng());

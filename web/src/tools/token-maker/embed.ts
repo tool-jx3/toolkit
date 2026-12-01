@@ -6,6 +6,8 @@
  * - token-workshop 匯出的 PNG（私有 chunk `tkWs`）與 WebP（RIFF chunk `TKWS`）：4 位元組的 JSON 長度＋JSON＋圖檔，
  *   遮罩是舊的 `rle`（交錯的 0／1 長度）或新的 `rle8`（32 階的軟遮罩，ce4c62b）；照原作檢查 CRC 與大小上限，
  *   對應到本站的設定（規格 F08、F78、3.8）。
+ *   b922955（2026-11-25 起）只嵌看得到的部分（外框對回原圖的範圍＋10%）、圖檔可以是 WebP，擺放是裁過的圖的值
+ *   （縮放可以小到 0.005）；本站沒有的「Hide a side」（`hideOn` 等）略過並在 unsupported 註明，編輯紀錄 `history` 不讀（規格 F96、D54～D56）。
  */
 import { crc32, readPngText, setPngText } from '@/core/encode';
 import {
@@ -41,7 +43,12 @@ export interface EmbeddedToken {
     | { kind: 'pixels'; width: number; height: number; data: Uint8Array }
     | null;
   source: 'toolkit' | 'token-workshop';
+  /** token-workshop 的檔案用了本站沒有的設定（讀的時候略過；通知寫出來） */
+  unsupported?: TwUnsupported[];
 }
+
+/** token-workshop 有、本站沒有的設定：hide＝Hide a side（把一段出框藏到外框後面，b922955） */
+export type TwUnsupported = 'hide';
 
 /* ---------- base64 ---------- */
 
@@ -243,6 +250,16 @@ export function twRle8Encode(m: Uint8Array): Uint8Array {
   return Uint8Array.from(out);
 }
 
+/** 弧度 → 度，換算到 (−180, 180]（TW 的旋轉可以到 ±12.6 弧度；超過半圈的不夾成 180°，規格 3.8） */
+export function twRotation(rad: unknown): number {
+  if (typeof rad !== 'number' || !Number.isFinite(rad)) return 0;
+  const d = (rad * 180) / Math.PI;
+  /* 本來就在範圍裡的照原樣（和以前讀出來的值逐位元組相同） */
+  if (d > -180 && d <= 180) return d;
+  const n = ((((d + 180) % 360) + 360) % 360) - 180;
+  return n === -180 ? 180 : n;
+}
+
 const deg = (r: unknown, fallback: number) =>
   typeof r === 'number' && Number.isFinite(r)
     ? Math.round((((((r * 180) / Math.PI) % 360) + 360) % 360) * 10) / 10
@@ -298,11 +315,15 @@ export function fromTokenWorkshop(
     glow: 'off',
     opacity: 100,
   });
+  /*
+   * 擺放：圖片中心的位移（R 為單位）、縮放（1＝短邊等於外框直徑）的意思和本站相同。b922955 起嵌的是裁過的圖，
+   * 位移與縮放也已經換成裁過的圖的值（原作的 cropSettings），照樣對應；縮放可以小到 0.005（normalizeView 的下限）。
+   */
   const view = normalizeView({
     x: s.ix,
     y: s.iy,
     zoom: s.zoom,
-    rotate: typeof s.rot === 'number' ? Math.max(-180, Math.min(180, (s.rot * 180) / Math.PI)) : 0,
+    rotate: twRotation(s.rot),
     flip: s.flip === -1,
   });
   /* 圖片的亮度、對比、飽和度（ce4c62b；近似成本站照 CSS filter 的公式，D25）；色相 TW 沒有 */
@@ -327,12 +348,15 @@ interface TwMeta {
   settings: Record<string, unknown>;
 }
 
+/** 嵌入的圖片類型：PNG、JPEG；b922955 起多了 WebP（瀏覽器存不了 WebP 時原作退回 PNG／JPEG） */
+const TW_IMAGE_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/webp'];
+
 /** 原作的 validMeta：app、圖片類型、遮罩的寬高與長度上限、settings */
 function validTwMeta(meta: unknown): meta is TwMeta {
   if (!isObj(meta) || meta.app !== 'token-workshop' || !isObj(meta.img) || !isObj(meta.mask))
     return false;
   if (!isObj(meta.settings)) return false;
-  if (meta.img.type !== 'image/png' && meta.img.type !== 'image/jpeg') return false;
+  if (typeof meta.img.type !== 'string' || !TW_IMAGE_TYPES.includes(meta.img.type)) return false;
   const M = meta.mask;
   if (!Number.isInteger(M.w) || !Number.isInteger(M.h)) return false;
   const W = M.w as number;
@@ -377,6 +401,8 @@ function parseTwPayload(pl: Uint8Array, base: Look): EmbeddedToken | null {
       image: { name: 'token-workshop', type: meta.img.type, bytes: pl.slice(4 + jl) },
       mask: { kind: 'pixels', width: M.w, height: M.h, data },
       source: 'token-workshop',
+      /* Hide a side（b922955）：本站沒有，照樣畫出整個出框；原作的檢查是 boolean，開著才算用了 */
+      ...(meta.settings.hideOn === true ? { unsupported: ['hide' as const] } : {}),
     };
   } catch {
     return null;
@@ -430,6 +456,36 @@ export const isWebp = (u8: Uint8Array): boolean =>
   u8[9] === 0x45 &&
   u8[10] === 0x42 &&
   u8[11] === 0x50;
+
+/**
+ * 檔案裡有沒有 token-workshop 的 chunk（PNG 的 `tkWs`、WebP 的 `TKWS`），不管內容對不對：
+ * 有這個 chunk 但 readEmbedded 讀不出來（CRC、JSON、圖片類型、遮罩、app 等不合）時，讀圖的通知寫「嵌入的設定讀不出來」。
+ * 只照 chunk 的長度往下找；長度壞掉的 chunk 本身是 tkWs／TKWS 時也算有，之後的 chunk 找不到時算沒有。
+ */
+export function hasTwChunk(u8: Uint8Array): boolean {
+  const tag = (i: number) => String.fromCharCode(u8[i], u8[i + 1], u8[i + 2], u8[i + 3]);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  if (isWebp(u8)) {
+    for (let p = 12; p + 8 <= u8.length; ) {
+      if (tag(p) === 'TKWS') return true;
+      const len = dv.getUint32(p + 4, true);
+      if (len > u8.length - p - 8) return false;
+      p += 8 + len + (len & 1);
+    }
+    return false;
+  }
+  if (u8.length < 8 || u8[0] !== 0x89 || u8[1] !== 0x50 || u8[2] !== 0x4e || u8[3] !== 0x47)
+    return false;
+  for (let p = 8; p + 12 <= u8.length; ) {
+    const type = tag(p + 4);
+    if (type === 'tkWs') return true;
+    if (type === 'IEND') return false;
+    const len = dv.getUint32(p);
+    if (len > u8.length - p - 12) return false;
+    p += 12 + len;
+  }
+  return false;
+}
 
 /** 讀圖檔裡嵌的棋子（本站的 PNG、token-workshop 的 PNG 與 WebP）；沒有時 null */
 export function readEmbedded(bytes: Uint8Array, base: Look): EmbeddedToken | null {

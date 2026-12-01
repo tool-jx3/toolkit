@@ -176,7 +176,8 @@ export function setMapPrefs(patch: Partial<MapPrefs>): void {
 
 /* ---------- 編輯畫面的狀態 ---------- */
 
-export type SaveStatus = 'saved' | 'dirty' | 'saving' | 'error';
+/** quota＝瀏覽器的儲存空間不足（QuotaExceededError） */
+export type SaveStatus = 'saved' | 'dirty' | 'saving' | 'error' | 'quota';
 
 /** 圖層面板的一列 */
 export interface LayerRow {

@@ -115,6 +115,13 @@ function TestMessages() {
     if (s.diceOnly && !isDiceKind(k)) {
       parts.push(S.test.hiddenDiceOnly);
       tone = 'warning';
+    } else if (!s.diceOnly && s.noDice && isDiceKind(k)) {
+      parts.push(S.test.hiddenNoDice);
+      tone = 'warning';
+    } else if (!s.diceOnly && s.noDice && k === 'secret') {
+      /* 秘密擲骰沒有結果 span，「隱藏擲骰訊息」分不出來（v1.15） */
+      parts.push(S.test.secretNoDice);
+      tone = 'info';
     } else if (!s.diceOnly && s.hideSystem && k === 'system') {
       parts.push(S.test.hiddenSystem);
       tone = 'warning';
@@ -157,9 +164,11 @@ function TestMessages() {
               idx,
             );
             const parts = [S.test.sent(tabName, S.test.composerKinds[k])];
-            const hidden = s.diceOnly && k === 'chat';
-            if (hidden) parts.push(S.test.hiddenDiceOnly);
-            setStatus(parts.join(''), hidden ? 'warning' : 'success');
+            const hiddenDice = s.diceOnly && k === 'chat';
+            const hiddenNoDice = !s.diceOnly && s.noDice && k !== 'chat';
+            if (hiddenDice) parts.push(S.test.hiddenDiceOnly);
+            if (hiddenNoDice) parts.push(S.test.hiddenNoDice);
+            setStatus(parts.join(''), hiddenDice || hiddenNoDice ? 'warning' : 'success');
           }}
         />
       </Field>

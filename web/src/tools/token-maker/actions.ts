@@ -20,7 +20,7 @@ import {
   softAuto,
   speckArea,
 } from './edges';
-import { type EmbeddedToken, embedInPng, readEmbedded } from './embed';
+import { type EmbeddedToken, embedInPng, hasTwChunk, readEmbedded } from './embed';
 import { badgeText, labelText } from './labels';
 import {
   applyRegion,
@@ -43,6 +43,7 @@ import {
 } from './mask';
 import {
   type ExportFormat,
+  fitScale,
   fitScaleView,
   geom,
   type Look,
@@ -58,6 +59,7 @@ import {
   type TokenView,
   tokenBaseName,
   type ZipJob,
+  zoomText,
 } from './model';
 
 export {
@@ -111,6 +113,7 @@ import {
   setTool,
   tokenPad,
   tokenPopBounds,
+  tokenZoomFloor,
   useDoc,
   useUi,
 } from './store';
@@ -139,7 +142,8 @@ async function busy<T>(label: string, fn: () => Promise<T>): Promise<T> {
 /** 嵌了設定的 PNG 要怎麼開：開啟成棋子、當成一般圖片；null＝取消 */
 export type EmbedChoice = 'open' | 'plain' | null;
 
-async function embeddedOf(file: File): Promise<EmbeddedToken | null> {
+/** 嵌的棋子；'broken'＝有 token-workshop 的 chunk 但讀不出來（當成一般圖片，通知寫明） */
+async function embeddedOf(file: File): Promise<EmbeddedToken | 'broken' | null> {
   /* 本站與 token-workshop 的 PNG、token-workshop 的 WebP */
   if (
     file.type &&
@@ -150,7 +154,7 @@ async function embeddedOf(file: File): Promise<EmbeddedToken | null> {
     return null;
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    return readEmbedded(bytes, docNow().look);
+    return readEmbedded(bytes, docNow().look) ?? (hasTwChunk(bytes) ? 'broken' : null);
   } catch {
     return null;
   }
@@ -216,9 +220,12 @@ export async function loadImageFiles(
   if (!images.length)
     return { title: S.noneLoaded, description: notes.join('；') || undefined, tone: 'danger' };
   const embedded = new Map<File, EmbeddedToken>();
+  /** 有 token-workshop 的 chunk 但讀不出來的（CRC、JSON、類型、遮罩等不合）：當成一般圖片，通知寫明 */
+  const broken = new Set<File>();
   for (const f of images) {
     const e = await embeddedOf(f);
-    if (e) embedded.set(f, e);
+    if (e === 'broken') broken.add(f);
+    else if (e) embedded.set(f, e);
   }
   let choice: EmbedChoice = 'plain';
   if (embedded.size) {
@@ -241,9 +248,11 @@ export async function loadImageFiles(
           opened.push(true);
           if (!restored.persisted) notSaved = true;
           look = e.look;
+          /* token-workshop 的 Hide a side：本站沒有，略過並說明（規格 F96、D55） */
+          if (e.unsupported?.includes('hide')) notes.push(S.twHideSkipped(f.name));
         } else {
           /* 嵌入的設定讀不出來（資料壞掉）：當成一般圖片 */
-          if (e) notes.push(S.embedBroken(f.name));
+          if (e || broken.has(f)) notes.push(S.embedBroken(f.name));
           const r = await storeImage(f);
           tokens.push({ image: r.ref, name: '' });
           opened.push(false);
@@ -547,9 +556,20 @@ export async function fitPopToFrame(kind: FitKind): Promise<BatchNotice | null> 
   let title: string;
   let tone: BatchNotice['tone'];
   if (kind === 'scale') {
-    view = fitScaleView(token.view, b, pad);
-    title = view ? S.fitScaled(Math.round(view.zoom * 100)) : S.fitAlready;
-    tone = view ? 'success' : 'info';
+    /* 下限和滾輪、滑桿共用（讀進來時比 10% 小的棋子是那個值，D54） */
+    const floor = tokenZoomFloor(token);
+    view = fitScaleView(token.view, b, pad, floor);
+    /* 縮到下限還放不下：照實說；已經在下限（沒有變化）時不改邊距、不記一步 */
+    const atFloor =
+      !!view && token.view.zoom * fitScale(b, pad) < Math.min(floor, token.view.zoom) - 1e-12;
+    if (view && atFloor && view.zoom === token.view.zoom)
+      return { title: S.fitAtFloor(zoomText(view.zoom)), tone: 'warning' };
+    title = !view
+      ? S.fitAlready
+      : atFloor
+        ? S.fitAtFloor(zoomText(view.zoom))
+        : S.fitScaled(zoomText(view.zoom));
+    tone = !view ? 'info' : atFloor ? 'warning' : 'success';
   } else {
     const r = pushView(token.view, b, pad, kind);
     view = r?.view ?? null;
