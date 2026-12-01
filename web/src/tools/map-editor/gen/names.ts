@@ -1,10 +1,10 @@
 /**
- * 產生器用的名字（繁中，本站自己寫；部分照 eugea-map-maker 的法文名字意譯）。
+ * 產生器用的名字（繁中，本站自己寫；部分意譯 eugea-map-maker 的法文名字）。
  */
 import type { BuildingKind } from './types';
 
 /** 建築的名稱（村鎮的標籤；同一種建築從清單抽一個） */
-export const BUILDING_NAMES: Readonly<Record<BuildingKind, readonly string[]>> = {
+export const HOUSE_TITLES: Readonly<Record<BuildingKind, readonly string[]>> = {
   house: ['民宅'],
   tavern: [
     '野豬亭',
@@ -23,8 +23,8 @@ export const BUILDING_NAMES: Readonly<Record<BuildingKind, readonly string[]>> =
   warehouse: ['倉庫'],
 };
 
-/** 城市的區名（照順序用；產生時先依種子洗牌） */
-export const DISTRICT_NAMES: readonly string[] = [
+/** 城市的區名（產生時依種子洗牌、依序用；區比清單多時從頭再用並加序號） */
+export const QUARTER_NAMES: readonly string[] = [
   '鞣皮匠區',
   '市集大廳',
   '新鎮',
@@ -41,10 +41,26 @@ export const DISTRICT_NAMES: readonly string[] = [
   '漁夫灣',
   '銀幣街',
   '鐘樓區',
+  '磨坊區',
+  '酒窖巷',
+  '石匠區',
+  '燈籠街',
+  '學士院區',
+  '羊毛市',
+  '城門前',
+  '柳岸',
+  '玫瑰坊',
+  '舊城牆',
+  '香料街',
+  '馬市',
+  '藥草巷',
+  '貴族坡',
+  '乞丐窟',
+  '水車區',
 ];
 
 /** 城市名（抽一個） */
-export const CITY_NAMES: readonly string[] = [
+export const TOWN_TITLES: readonly string[] = [
   '辛斯特石堡',
   '影谷城',
   '高岩城',
@@ -57,7 +73,8 @@ export const CITY_NAMES: readonly string[] = [
   '白鷺城',
 ];
 
-export const LANDMARK_NAMES = {
+/** 地標的名稱 */
+export const LANDMARK_TITLES = {
   cathedral: '大教堂',
   chapel: '禮拜堂',
   castle: '城堡',

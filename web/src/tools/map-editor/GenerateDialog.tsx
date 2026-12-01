@@ -6,6 +6,7 @@
 import { StaticCanvas } from 'fabric';
 import { Dices } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { isQuotaError } from '@/core/image';
 import { createPreviewStore } from '@/core/storage';
 import {
   Button,
@@ -21,21 +22,21 @@ import {
   useToast,
 } from '@/ui';
 import { fitTransform, materializePlan, planToMapData } from './engine/generated';
-import { CITY_CELL_METERS, generateCity } from './gen/city';
+import { CITY_METERS, planCity } from './gen/city';
+import { freshSeed } from './gen/dice';
 import { SEED_WORDS } from './gen/names';
 import {
-  CITY_RANGES,
-  type CityParams,
-  DEFAULT_CITY,
-  DEFAULT_VILLAGE,
-  sanitizeCity,
-  sanitizeVillage,
-  VILLAGE_RANGES,
-  type VillageParams,
+  CITY_DEFAULTS,
+  CITY_LIMITS,
+  type CityOptions,
+  readCityOptions,
+  readVillageOptions,
+  VILLAGE_DEFAULTS,
+  VILLAGE_LIMITS,
+  type VillageOptions,
 } from './gen/params';
-import { randomSeed } from './gen/rng';
 import type { GenPlan } from './gen/types';
-import { generateVillage, VILLAGE_CELL_METERS } from './gen/village';
+import { planVillage, VILLAGE_METERS } from './gen/village';
 import { CELL_SIZE } from './model';
 import { setPendingFit } from './runtime';
 import { createMapFromData } from './storage';
@@ -45,22 +46,22 @@ export type GenKind = 'village' | 'city';
 
 interface GenPrefs {
   kind: GenKind;
-  village: VillageParams;
-  city: CityParams;
+  village: VillageOptions;
+  city: CityOptions;
 }
 
 /** 產生器的設定（記在瀏覽器；與作圖設定分開的鍵） */
 export const useGenPrefs = createPreviewStore<GenPrefs>('map-editor:generator', {
   kind: 'village',
-  village: DEFAULT_VILLAGE,
-  city: DEFAULT_CITY,
+  village: VILLAGE_DEFAULTS,
+  city: CITY_DEFAULTS,
 });
 
 /** 依設定產生 */
-export function generatePlan(kind: GenKind, village: VillageParams, city: CityParams): GenPlan {
+export function generatePlan(kind: GenKind, village: VillageOptions, city: CityOptions): GenPlan {
   return kind === 'city'
-    ? generateCity(sanitizeCity(city))
-    : generateVillage(sanitizeVillage(village));
+    ? planCity(readCityOptions(city))
+    : planVillage(readVillageOptions(village));
 }
 
 export interface GenerateDialogProps {
@@ -117,8 +118,8 @@ export function GenerateDialog({ open, onOpenChange, onCreated }: GenerateDialog
   const prefs = useGenPrefs((s) => s.data);
   const patch = useGenPrefs((s) => s.patch);
   const kind = prefs.kind;
-  const village = useMemo(() => sanitizeVillage(prefs.village), [prefs.village]);
-  const city = useMemo(() => sanitizeCity(prefs.city), [prefs.city]);
+  const village = useMemo(() => readVillageOptions(prefs.village), [prefs.village]);
+  const city = useMemo(() => readCityOptions(prefs.city), [prefs.city]);
   const [name, setName] = useState('');
   const [nameEdited, setNameEdited] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -133,8 +134,8 @@ export function GenerateDialog({ open, onOpenChange, onCreated }: GenerateDialog
    */
   const [input, setInput] = useState<{
     kind: GenKind;
-    village: VillageParams;
-    city: CityParams;
+    village: VillageOptions;
+    city: CityOptions;
   } | null>(null);
   const shown = useRef(false);
   useEffect(() => {
@@ -167,16 +168,20 @@ export function GenerateDialog({ open, onOpenChange, onCreated }: GenerateDialog
         (n, b) => n + b.ground.props.length + b.yard.length + (b.upper?.props.length ?? 0),
         0,
       );
-    return plan.kind === 'city'
-      ? T.infoCity(plan.cols, plan.rows, plan.cellMeters, plan.lots.length, plan.gates.length)
-      : T.infoVillage(plan.cols, plan.rows, plan.cellMeters, plan.buildings.length, props);
+    const line =
+      plan.kind === 'city'
+        ? T.infoCity(plan.cols, plan.rows, plan.cellMeters, plan.lots.length, plan.gates.length)
+        : T.infoVillage(plan.cols, plan.rows, plan.cellMeters, plan.buildings.length, props);
+    return plan.missing.length ? line + T.missing(plan.missing) : line;
   }, [plan, T]);
 
-  const setVillage = (p: Partial<VillageParams>) => patch({ village: { ...village, ...p } });
-  const setCity = (p: Partial<CityParams>) => patch({ city: { ...city, ...p } });
-  const seed = kind === 'city' ? city.seed : village.seed;
+  const setVillage = (p: Partial<VillageOptions>) => patch({ village: { ...village, ...p } });
+  const setCity = (p: Partial<CityOptions>) => patch({ city: { ...city, ...p } });
+  /* 輸入框顯示打的字（前後的空白產生時才去掉，打字中間的空白不會被吃掉） */
+  const typed = (kind === 'city' ? prefs.city : prefs.village)?.seed;
+  const seed = typeof typed === 'string' ? typed : kind === 'city' ? city.seed : village.seed;
   const setSeed = (v: string) => (kind === 'city' ? setCity({ seed: v }) : setVillage({ seed: v }));
-  const reroll = () => setSeed(randomSeed(SEED_WORDS));
+  const reroll = () => setSeed(freshSeed(SEED_WORDS));
 
   /* 名稱：沒改過時跟著產生的地圖 */
   useEffect(() => {
@@ -238,7 +243,10 @@ export function GenerateDialog({ open, onOpenChange, onCreated }: GenerateDialog
       onOpenChange(false);
       onCreated(meta.id);
     } catch (e) {
-      toast({ title: T.failed(e instanceof Error ? e.message : String(e)), tone: 'danger' });
+      toast({
+        title: isQuotaError(e) ? T.quota : T.failed(e instanceof Error ? e.message : String(e)),
+        tone: 'danger',
+      });
     } finally {
       setBusy(false);
     }
@@ -295,78 +303,78 @@ export function GenerateDialog({ open, onOpenChange, onCreated }: GenerateDialog
               <FieldRow>
                 <Field label={T.cols}>
                   <NumberInput
-                    value={village.cols}
-                    min={VILLAGE_RANGES.cols[0]}
-                    max={VILLAGE_RANGES.cols[1]}
-                    onChange={(v) => setVillage({ cols: v })}
+                    value={village.width}
+                    min={VILLAGE_LIMITS.width[0]}
+                    max={VILLAGE_LIMITS.width[1]}
+                    onChange={(v) => setVillage({ width: v })}
                   />
                 </Field>
                 <Field label={T.rows}>
                   <NumberInput
-                    value={village.rows}
-                    min={VILLAGE_RANGES.rows[0]}
-                    max={VILLAGE_RANGES.rows[1]}
-                    onChange={(v) => setVillage({ rows: v })}
+                    value={village.height}
+                    min={VILLAGE_LIMITS.height[0]}
+                    max={VILLAGE_LIMITS.height[1]}
+                    onChange={(v) => setVillage({ height: v })}
                   />
                 </Field>
               </FieldRow>
               <Switch
                 label={T.town}
                 hint={T.townHint}
-                checked={village.town}
-                onChange={(v) => setVillage({ town: v })}
+                checked={village.paved}
+                onChange={(v) => setVillage({ paved: v })}
               />
               <Field label={T.buildings}>
                 <Slider
-                  value={village.buildings}
-                  min={VILLAGE_RANGES.buildings[0]}
-                  max={VILLAGE_RANGES.buildings[1]}
-                  onChange={(v) => setVillage({ buildings: v })}
+                  value={village.houses}
+                  min={VILLAGE_LIMITS.houses[0]}
+                  max={VILLAGE_LIMITS.houses[1]}
+                  onChange={(v) => setVillage({ houses: v })}
                 />
               </Field>
               <Field label={T.roadWidth}>
                 <Slider
-                  value={village.roadWidth}
-                  min={VILLAGE_RANGES.roadWidth[0]}
-                  max={VILLAGE_RANGES.roadWidth[1]}
+                  value={village.street}
+                  min={VILLAGE_LIMITS.street[0]}
+                  max={VILLAGE_LIMITS.street[1]}
                   unit={T.cellsUnit}
-                  onChange={(v) => setVillage({ roadWidth: v })}
+                  onChange={(v) => setVillage({ street: v })}
                 />
               </Field>
               <Switch
                 label={T.river}
-                checked={village.river}
-                onChange={(v) => setVillage({ river: v })}
+                checked={village.hasRiver}
+                onChange={(v) => setVillage({ hasRiver: v })}
               />
               <Pct
                 label={T.fields}
-                value={village.fields}
-                onChange={(v) => setVillage({ fields: v })}
+                value={village.farmland}
+                onChange={(v) => setVillage({ farmland: v })}
               />
               <Pct
                 label={T.trees}
-                value={village.trees}
-                onChange={(v) => setVillage({ trees: v })}
+                value={village.woods}
+                onChange={(v) => setVillage({ woods: v })}
               />
               <Pct
                 label={T.interiors}
-                value={village.interiors}
-                onChange={(v) => setVillage({ interiors: v })}
+                value={village.furnishing}
+                onChange={(v) => setVillage({ furnishing: v })}
               />
               <Pct
                 label={T.floors}
-                value={village.floors}
-                onChange={(v) => setVillage({ floors: v })}
+                value={village.upstairs}
+                onChange={(v) => setVillage({ upstairs: v })}
               />
               <Pct
                 label={T.lights}
-                value={village.lights}
-                onChange={(v) => setVillage({ lights: v })}
+                value={village.lamps}
+                onChange={(v) => setVillage({ lamps: v })}
               />
               <Field label={T.wall}>
                 <Segmented
-                  value={village.wall}
-                  onValueChange={(v) => setVillage({ wall: v })}
+                  value={village.enclosure}
+                  onValueChange={(v) => setVillage({ enclosure: v })}
                   fullWidth
                   options={(['none', 'palisade', 'stone'] as const).map((v) => ({
                     value: v,
@@ -376,14 +384,14 @@ export function GenerateDialog({ open, onOpenChange, onCreated }: GenerateDialog
               </Field>
               <Switch
                 label={T.names}
-                checked={village.names}
-                onChange={(v) => setVillage({ names: v })}
+                checked={village.labels}
+                onChange={(v) => setVillage({ labels: v })}
               />
               <Switch
                 label={T.roofs}
                 hint={T.roofsHint}
-                checked={village.roofs}
-                onChange={(v) => setVillage({ roofs: v })}
+                checked={village.roofLayer}
+                onChange={(v) => setVillage({ roofLayer: v })}
               />
             </>
           ) : (
@@ -391,25 +399,25 @@ export function GenerateDialog({ open, onOpenChange, onCreated }: GenerateDialog
               <FieldRow>
                 <Field label={T.cols}>
                   <NumberInput
-                    value={city.cols}
-                    min={CITY_RANGES.cols[0]}
-                    max={CITY_RANGES.cols[1]}
-                    onChange={(v) => setCity({ cols: v })}
+                    value={city.width}
+                    min={CITY_LIMITS.width[0]}
+                    max={CITY_LIMITS.width[1]}
+                    onChange={(v) => setCity({ width: v })}
                   />
                 </Field>
                 <Field label={T.rows}>
                   <NumberInput
-                    value={city.rows}
-                    min={CITY_RANGES.rows[0]}
-                    max={CITY_RANGES.rows[1]}
-                    onChange={(v) => setCity({ rows: v })}
+                    value={city.height}
+                    min={CITY_LIMITS.height[0]}
+                    max={CITY_LIMITS.height[1]}
+                    onChange={(v) => setCity({ height: v })}
                   />
                 </Field>
               </FieldRow>
               <Field label={T.size}>
                 <Segmented
-                  value={city.size}
-                  onValueChange={(v) => setCity({ size: v })}
+                  value={city.scale}
+                  onValueChange={(v) => setCity({ scale: v })}
                   fullWidth
                   options={(['market', 'town', 'city'] as const).map((v) => ({
                     value: v,
@@ -419,41 +427,37 @@ export function GenerateDialog({ open, onOpenChange, onCreated }: GenerateDialog
               </Field>
               <Field label={T.districts}>
                 <Slider
-                  value={city.districts}
-                  min={CITY_RANGES.districts[0]}
-                  max={CITY_RANGES.districts[1]}
-                  onChange={(v) => setCity({ districts: v })}
+                  value={city.quarters}
+                  min={CITY_LIMITS.quarters[0]}
+                  max={CITY_LIMITS.quarters[1]}
+                  onChange={(v) => setCity({ quarters: v })}
                 />
               </Field>
               <Pct
                 label={T.density}
-                value={city.density}
-                onChange={(v) => setCity({ density: v })}
+                value={city.crowding}
+                onChange={(v) => setCity({ crowding: v })}
               />
               <Switch
                 label={T.cityWalls}
-                checked={city.walls}
-                onChange={(v) => setCity({ walls: v })}
+                checked={city.walled}
+                onChange={(v) => setCity({ walled: v })}
               />
-              <Switch
-                label={T.castle}
-                checked={city.castle}
-                onChange={(v) => setCity({ castle: v })}
-              />
+              <Switch label={T.castle} checked={city.keep} onChange={(v) => setCity({ keep: v })} />
               <Switch
                 label={T.river}
-                checked={city.river}
-                onChange={(v) => setCity({ river: v })}
+                checked={city.hasRiver}
+                onChange={(v) => setCity({ hasRiver: v })}
               />
               <Pct
                 label={T.countryside}
-                value={city.countryside}
-                onChange={(v) => setCity({ countryside: v })}
+                value={city.farmland}
+                onChange={(v) => setCity({ farmland: v })}
               />
               <Switch
                 label={T.cityNames}
-                checked={city.names}
-                onChange={(v) => setCity({ names: v })}
+                checked={city.labels}
+                onChange={(v) => setCity({ labels: v })}
               />
             </>
           )}
@@ -471,7 +475,7 @@ export function GenerateDialog({ open, onOpenChange, onCreated }: GenerateDialog
             {info}
           </p>
           <p className="text-xs text-muted">
-            {kind === 'city' ? T.cityNote(CITY_CELL_METERS) : T.villageNote(VILLAGE_CELL_METERS)}
+            {kind === 'city' ? T.cityNote(CITY_METERS) : T.villageNote(VILLAGE_METERS)}
           </p>
           <Field label={S.newMap.name}>
             <TextInput

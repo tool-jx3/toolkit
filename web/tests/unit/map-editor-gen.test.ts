@@ -1,53 +1,57 @@
 /**
  * 地圖編輯器的隨機產生（web/src/tools/map-editor/gen/，規格 F200～F209、3.7）：
- * - 同一個種子同一張地圖、不同的種子不同；參數的整理；
+ * - 同一個種子同一張地圖、不同的種子不同；設定的整理；
  * - 村鎮：建築不重疊、不壓到道路與水、道路連通、大門通到道路、每種建築的房間與擺設、二樓、屋外、圍牆與城門、田；
  * - 城市：區（數量、名字）、街道、房子、城牆與城門（在輪廓上、道路出城的地方）、城堡、河與橋、名稱、市集村；
- * - 建築的格子模型（牆、門、窗的規則）、城牆開城門。
+ * - 樓層的格子模型（牆、門、窗的規則）、城牆開城門。
  */
 import { describe, expect, it } from 'vitest';
 import { DECORS } from '@/tools/map-editor/decorCatalog';
-import { generateCity } from '@/tools/map-editor/gen/city';
-import { distToSegment, inPolygon, segmentsOf } from '@/tools/map-editor/gen/geom';
-import { EDGE, edgeKind, extractLevel, LevelGrid } from '@/tools/map-editor/gen/level';
-import { DISTRICT_NAMES } from '@/tools/map-editor/gen/names';
+import { planCity } from '@/tools/map-editor/gen/city';
+import { Dice, freshSeed } from '@/tools/map-editor/gen/dice';
+import { QUARTER_NAMES, SEED_WORDS } from '@/tools/map-editor/gen/names';
 import {
-  type CityParams,
-  DEFAULT_CITY,
-  DEFAULT_VILLAGE,
-  sanitizeCity,
-  sanitizeVillage,
-  type VillageParams,
+  CITY_DEFAULTS,
+  type CityOptions,
+  readCityOptions,
+  readVillageOptions,
+  VILLAGE_DEFAULTS,
+  type VillageOptions,
 } from '@/tools/map-editor/gen/params';
-import { PLAN_DECORS, PROP_DEFS } from '@/tools/map-editor/gen/props';
-import { cutGate, finishRampart, type Rampart } from '@/tools/map-editor/gen/ramparts';
-import { Rng } from '@/tools/map-editor/gen/rng';
+import { PLAN_DECORS, STAMPS } from '@/tools/map-editor/gen/props';
+import { gapToSegment, pointInRing, ringSegments, xy } from '@/tools/map-editor/gen/shapes';
+import { boundaryOf, MARK, readStorey, StoreyGrid } from '@/tools/map-editor/gen/storey';
 import {
   type BuildingKind,
   type GenPlan,
   type PlanBuilding,
+  type PlanRampart,
   type PropKind,
   type TerrainId,
   terrainAt,
 } from '@/tools/map-editor/gen/types';
-import { generateVillage } from '@/tools/map-editor/gen/village';
+import { planVillage } from '@/tools/map-editor/gen/village';
+import { type Bastion, openGateway, settleWall } from '@/tools/map-editor/gen/walls';
 
-const village = (p: Partial<VillageParams> = {}) => generateVillage({ ...DEFAULT_VILLAGE, ...p });
-const city = (p: Partial<CityParams> = {}) => generateCity({ ...DEFAULT_CITY, ...p });
+const village = (p: Partial<VillageOptions> = {}) => planVillage({ ...VILLAGE_DEFAULTS, ...p });
+const city = (p: Partial<CityOptions> = {}) => planCity({ ...CITY_DEFAULTS, ...p });
 
-/** Uint8Array 換成一般陣列再比（toEqual 對 TypedArray 也可以，但訊息比較好讀） */
+/** Uint8Array 換成一般陣列再比（訊息比較好讀） */
 const plain = (plan: GenPlan) =>
   JSON.parse(JSON.stringify({ ...plan, terrain: [...plan.terrain] }));
 
 const kindsOf = (b: PlanBuilding, level: 'ground' | 'upper' = 'ground') =>
   new Set((b[level]?.props ?? []).map((p) => p.kind));
 
+const cellsOf = (plan: GenPlan) =>
+  [...plan.terrain].map((_, i) => terrainAt(plan, i % plan.cols, Math.floor(i / plan.cols)));
+
 /** 收集好幾個種子的建築，直到每一種都有 */
 function buildingsOfEveryKind(): Map<BuildingKind, PlanBuilding[]> {
   const out = new Map<BuildingKind, PlanBuilding[]>();
   for (let i = 0; i < 40; i++) {
-    for (const town of [false, true]) {
-      const plan = village({ seed: `kinds-${i}`, town, buildings: 24, cols: 80, rows: 60 });
+    for (const paved of [false, true]) {
+      const plan = village({ seed: `kinds-${i}`, paved, houses: 24, width: 80, height: 60 });
       for (const b of plan.buildings) {
         const list = out.get(b.kind) ?? [];
         list.push(b);
@@ -60,14 +64,22 @@ function buildingsOfEveryKind(): Map<BuildingKind, PlanBuilding[]> {
 
 const ROADS: TerrainId[] = ['road', 'path'];
 
-describe('隨機產生：種子與參數', () => {
+/** 城牆的每一段 */
+const rampartSegments = (r: PlanRampart) => {
+  const pts = [];
+  for (let i = 0; i < r.pts.length; i += 2)
+    pts.push(xy(r.pts[i] as number, r.pts[i + 1] as number));
+  return ringSegments(pts, r.closed);
+};
+
+describe('隨機產生：種子與設定', () => {
   it('同一個種子、同樣的設定是同一張；換種子、換設定就不同', () => {
     expect(plain(village())).toEqual(plain(village()));
-    expect(plain(village({ town: true, river: true, wall: 'stone' }))).toEqual(
-      plain(village({ town: true, river: true, wall: 'stone' })),
+    expect(plain(village({ paved: true, hasRiver: true, enclosure: 'stone' }))).toEqual(
+      plain(village({ paved: true, hasRiver: true, enclosure: 'stone' })),
     );
     expect(plain(city())).toEqual(plain(city()));
-    expect(plain(city({ size: 'market' }))).toEqual(plain(city({ size: 'market' })));
+    expect(plain(city({ scale: 'market' }))).toEqual(plain(city({ scale: 'market' })));
     expect(plain(village({ seed: '另一個' }))).not.toEqual(plain(village()));
     expect(plain(city({ seed: '另一個' }))).not.toEqual(plain(city()));
     /* 中文種子也可以 */
@@ -75,60 +87,70 @@ describe('隨機產生：種子與參數', () => {
   });
 
   it('名稱開關只影響標籤（建築、房間、擺設不變）', () => {
-    const a = village({ seed: 'names', names: true });
-    const b = village({ seed: 'names', names: false });
+    const a = village({ seed: 'names', labels: true });
+    const b = village({ seed: 'names', labels: false });
     expect(a.labels.length).toBe(a.buildings.length);
     expect(b.labels).toEqual([]);
     expect(plain({ ...a, labels: [] })).toEqual(plain(b));
   });
 
   it('屋頂開關只決定要不要做屋頂的圖層', () => {
-    const a = village({ seed: 'roof', roofs: true });
-    const b = village({ seed: 'roof', roofs: false });
+    const a = village({ seed: 'roof', roofLayer: true });
+    const b = village({ seed: 'roof', roofLayer: false });
     expect(a.roofs).toBe(true);
     expect(b.roofs).toBe(false);
     expect(plain({ ...a, roofs: false })).toEqual(plain(b));
   });
 
-  it('參數的整理：範圍外夾回、型別不對用預設', () => {
-    expect(sanitizeVillage(null)).toEqual(DEFAULT_VILLAGE);
-    expect(sanitizeCity(undefined)).toEqual(DEFAULT_CITY);
-    const v = sanitizeVillage({
-      cols: 999,
-      rows: 1,
-      buildings: 2.6,
-      fields: 3,
-      trees: -1,
-      wall: 'x',
+  it('設定的整理：範圍外夾回、型別不對用預設；種子去掉前後的空白', () => {
+    expect(readVillageOptions(null)).toEqual(VILLAGE_DEFAULTS);
+    expect(readCityOptions(undefined)).toEqual(CITY_DEFAULTS);
+    const v = readVillageOptions({
+      width: 999,
+      height: 1,
+      houses: 2.6,
+      farmland: 3,
+      woods: -1,
+      enclosure: 'x',
       seed: 5,
     });
     expect(v).toMatchObject({
-      cols: 160,
-      rows: 12,
-      buildings: 3,
-      fields: 1,
-      trees: 0,
-      wall: 'none',
-      seed: DEFAULT_VILLAGE.seed,
+      width: 160,
+      height: 12,
+      houses: 3,
+      farmland: 1,
+      woods: 0,
+      enclosure: 'none',
+      seed: VILLAGE_DEFAULTS.seed,
     });
-    const c = sanitizeCity({ cols: 10, rows: 999, districts: 99, size: 'huge', density: 2 });
-    expect(c).toMatchObject({ cols: 60, rows: 200, districts: 30, size: 'city', density: 1 });
-    expect(sanitizeVillage({ seed: 'x'.repeat(80) }).seed).toHaveLength(40);
+    const c = readCityOptions({ width: 10, height: 999, quarters: 99, scale: 'huge', crowding: 2 });
+    expect(c).toMatchObject({ width: 60, height: 200, quarters: 30, scale: 'city', crowding: 1 });
+    expect(readVillageOptions({ seed: 'x'.repeat(80) }).seed).toHaveLength(40);
+    /* 前後的空白不算：「 石橋 」與「石橋」是同一張 */
+    expect(readVillageOptions({ seed: '  石橋 ' }).seed).toBe('石橋');
+    expect(readCityOptions({ seed: '\t白鷺 ' }).seed).toBe('白鷺');
+    expect(plain(planVillage(readVillageOptions({ ...VILLAGE_DEFAULTS, seed: ' 霧 ' })))).toEqual(
+      plain(village({ seed: '霧' })),
+    );
   });
 
-  it('亂數：整數兩端都含、加權、洗牌是決定性的', () => {
-    const r = new Rng('test');
+  it('骰子：整數兩端都含、加權、洗牌是決定性的；換一個種子是「詞-四位數」', () => {
+    const r = new Dice('test');
     const seen = new Set<number>();
-    for (let i = 0; i < 400; i++) seen.add(r.int(1, 3));
+    for (let i = 0; i < 400; i++) seen.add(r.roll(1, 3));
     expect([...seen].sort()).toEqual([1, 2, 3]);
-    const a = new Rng('s').shuffle([1, 2, 3, 4, 5, 6]);
-    expect(new Rng('s').shuffle([1, 2, 3, 4, 5, 6])).toEqual(a);
+    const a = new Dice('s').shuffled([1, 2, 3, 4, 5, 6]);
+    expect(new Dice('s').shuffled([1, 2, 3, 4, 5, 6])).toEqual(a);
+    expect([...a].sort()).toEqual([1, 2, 3, 4, 5, 6]);
     expect(
-      new Rng('w').weighted([
-        ['a', 0],
-        ['b', 1],
-      ] as const),
+      new Dice('w').byWeight([
+        { value: 'a', weight: 0 },
+        { value: 'b', weight: 1 },
+      ]),
     ).toBe('b');
+    const seed = freshSeed(SEED_WORDS, () => 0.5);
+    expect(seed).toMatch(/^.+-\d{4}$/);
+    expect(SEED_WORDS).toContain(seed.split('-')[0]);
   });
 });
 
@@ -137,15 +159,15 @@ describe('隨機產生：村鎮', () => {
 
   it('建築數量照設定（放得下時）、彼此不重疊而且至少隔一格', () => {
     for (const seed of seeds)
-      for (const town of [false, true]) {
-        const plan = village({ seed, town, buildings: 12, cols: 80, rows: 60 });
+      for (const paved of [false, true]) {
+        const plan = village({ seed, paved, houses: 12, width: 80, height: 60 });
         expect(plan.buildings.length, seed).toBeGreaterThan(4);
         expect(plan.buildings.length).toBeLessThanOrEqual(12);
         const bs = plan.buildings;
         for (let i = 0; i < bs.length; i++)
           for (let j = i + 1; j < bs.length; j++) {
-            const a = bs[i];
-            const b = bs[j];
+            const a = bs[i] as PlanBuilding;
+            const b = bs[j] as PlanBuilding;
             const apart =
               a.x + a.w + 1 <= b.x ||
               b.x + b.w + 1 <= a.x ||
@@ -158,7 +180,7 @@ describe('隨機產生：村鎮', () => {
 
   it('建築不壓到道路、水；擺設在建築裡面', () => {
     for (const seed of seeds) {
-      const plan = village({ seed, river: true, buildings: 14, cols: 80, rows: 60 });
+      const plan = village({ seed, hasRiver: true, houses: 14, width: 80, height: 60 });
       for (const b of plan.buildings) {
         for (let y = b.y; y < b.y + b.h; y++)
           for (let x = b.x; x < b.x + b.w; x++)
@@ -177,8 +199,8 @@ describe('隨機產生：村鎮', () => {
 
   it('道路（含大門前的小路）全部連在一起', () => {
     for (const seed of seeds)
-      for (const town of [false, true]) {
-        const plan = village({ seed, town, buildings: 12, cols: 70, rows: 50 });
+      for (const paved of [false, true]) {
+        const plan = village({ seed, paved, houses: 12, width: 70, height: 50 });
         const road = (x: number, y: number) =>
           x >= 0 &&
           y >= 0 &&
@@ -189,8 +211,9 @@ describe('隨機產生：村鎮', () => {
         for (let y = 0; y < plan.rows; y++)
           for (let x = 0; x < plan.cols; x++) if (road(x, y)) cells.push([x, y]);
         expect(cells.length).toBeGreaterThan(0);
-        const seen = new Set<string>([cells[0].join()]);
-        const q = [cells[0]];
+        const first = cells[0] as [number, number];
+        const seen = new Set<string>([first.join()]);
+        const q = [first];
         while (q.length) {
           const [x, y] = q.pop() as [number, number];
           for (const [dx, dy] of [
@@ -198,7 +221,7 @@ describe('隨機產生：村鎮', () => {
             [-1, 0],
             [0, 1],
             [0, -1],
-          ]) {
+          ] as const) {
             const k = `${x + dx},${y + dy}`;
             if (!seen.has(k) && road(x + dx, y + dy)) {
               seen.add(k);
@@ -206,13 +229,13 @@ describe('隨機產生：村鎮', () => {
             }
           }
         }
-        expect(seen.size, `${seed} town=${town}`).toBe(cells.length);
+        expect(seen.size, `${seed} paved=${paved}`).toBe(cells.length);
       }
   });
 
   it('每棟建築的大門開在外牆上，門外就是道路', () => {
     for (const seed of seeds) {
-      const plan = village({ seed, buildings: 12, cols: 70, rows: 50 });
+      const plan = village({ seed, houses: 12, width: 70, height: 50 });
       for (const b of plan.buildings) {
         const outer = b.ground.openings.filter(
           (o) =>
@@ -244,7 +267,7 @@ describe('隨機產生：村鎮', () => {
   });
 
   it('牆圍住地板：外牆沒有缺口（門、窗除外），地板都在建築裡', () => {
-    const plan = village({ seed: 'walls', buildings: 12 });
+    const plan = village({ seed: 'walls', houses: 12 });
     for (const b of plan.buildings) {
       const floorCells = new Set(
         b.ground.floors.flatMap((f) => f.cells.map((c) => `${c.col},${c.row}`)),
@@ -310,12 +333,12 @@ describe('隨機產生：村鎮', () => {
       for (const b of list) {
         const k = kindsOf(b);
         for (const need of [
-          'counter',
+          'bar',
           'stool',
           'oven',
           'worktable',
           'cauldron',
-          'cask',
+          'keg',
           'stairs',
         ] as PropKind[])
           expect(k.has(need), `${b.name} ${need}`).toBe(true);
@@ -328,9 +351,9 @@ describe('隨機產生：村鎮', () => {
         /* 隔間：大廳／廚房／倉庫之間有門 */
         expect(b.ground.openings.filter((o) => o.kind === 'door').length).toBeGreaterThanOrEqual(3);
       }
-      expect(share(list, 'fireplace')).toBeGreaterThan(0.9);
+      expect(share(list, 'hearth')).toBeGreaterThan(0.9);
       expect(
-        list.filter((b) => kindsOf(b).has('table') || kindsOf(b).has('tableRound')).length /
+        list.filter((b) => kindsOf(b).has('table') || kindsOf(b).has('round-table')).length /
           list.length,
       ).toBeGreaterThan(0.6);
     });
@@ -339,7 +362,7 @@ describe('隨機產生：村鎮', () => {
       const list = all.get('smithy') ?? [];
       for (const b of list) {
         const k = kindsOf(b);
-        for (const need of ['forge', 'weaponRack', 'workbench'] as PropKind[])
+        for (const need of ['forge', 'rack', 'worktable'] as PropKind[])
           expect(k.has(need), `${b.name} ${need}`).toBe(true);
         expect(b.ground.floors.some((f) => f.floor === 'stone')).toBe(true);
         if (b.ground.floors.some((f) => f.floor === 'wood')) expect(k.has('bed')).toBe(true);
@@ -352,13 +375,13 @@ describe('隨機產生：村鎮', () => {
       const list = all.get('chapel') ?? [];
       for (const b of list) {
         const k = kindsOf(b);
-        for (const need of ['altar', 'pew', 'lectern', 'candelabra', 'statue'] as PropKind[])
+        for (const need of ['altar', 'pew', 'lectern', 'candles', 'statue'] as PropKind[])
           expect(k.has(need), `${b.name} ${need}`).toBe(true);
         expect(b.ground.floors.map((f) => f.floor).sort()).toEqual(['carpet', 'stone']);
         expect(b.upper).toBeNull();
       }
       expect(
-        list.filter((b) => b.yard.some((p) => p.kind === 'gravestone')).length / list.length,
+        list.filter((b) => b.yard.some((p) => p.kind === 'grave')).length / list.length,
       ).toBeGreaterThan(0.9);
     });
 
@@ -367,18 +390,18 @@ describe('隨機產生：村鎮', () => {
       for (const b of houses) {
         const k = kindsOf(b);
         expect(k.has('shelf'), b.name).toBe(true);
-        if (Math.min(b.w, b.h) >= 6) expect(k.has('bed') || k.has('bedDouble'), b.name).toBe(true);
+        if (Math.min(b.w, b.h) >= 6) expect(k.has('bed') || k.has('double-bed'), b.name).toBe(true);
       }
-      expect(share(houses, 'fireplace')).toBeGreaterThan(0.85);
+      expect(share(houses, 'hearth')).toBeGreaterThan(0.85);
       for (const b of all.get('shop') ?? []) {
         const k = kindsOf(b);
-        expect(k.has('counter')).toBe(true);
+        expect(k.has('bar')).toBe(true);
         expect(k.has('shelf')).toBe(true);
       }
       const barns = all.get('barn') ?? [];
       for (const b of barns) {
         const k = kindsOf(b);
-        for (const need of ['fence', 'trough', 'haystack'] as PropKind[])
+        for (const need of ['fence', 'trough', 'hay'] as PropKind[])
           expect(k.has(need), need).toBe(true);
         expect(b.ground.floors.map((f) => f.floor)).toEqual(['dirt']);
       }
@@ -386,14 +409,20 @@ describe('隨機產生：村鎮', () => {
       for (const b of all.get('warehouse') ?? []) expect(kindsOf(b).has('crate')).toBe(true);
     });
 
-    it('有二樓的只有酒館、民宅、商店', () => {
+    it('有二樓的只有酒館、民宅、商店；酒館的二樓有客房（床、寶箱）與隔間的門', () => {
       for (const k of kinds)
         for (const b of all.get(k) ?? [])
           if (b.upper) expect(['tavern', 'house', 'shop']).toContain(k);
+      for (const b of all.get('tavern') ?? []) {
+        expect(kindsOf(b, 'upper').has('chest'), b.name).toBe(true);
+        expect(
+          b.upper?.openings.filter((o) => o.kind === 'door').length ?? 0,
+        ).toBeGreaterThanOrEqual(2);
+      }
     });
 
     it('室內擺設 0：只有地板、牆與門窗', () => {
-      const plan = village({ seed: 'empty', interiors: 0 });
+      const plan = village({ seed: 'empty', furnishing: 0 });
       for (const b of plan.buildings) {
         expect(b.ground.props).toEqual([]);
         expect(b.ground.floors.length).toBe(1);
@@ -405,39 +434,31 @@ describe('隨機產生：村鎮', () => {
     const v = village({ seed: 'sq' });
     expect(v.props.filter((p) => p.kind === 'well')).toHaveLength(1);
     expect(v.props.some((p) => p.kind === 'signpost')).toBe(true);
-    const t = village({ seed: 'sq', town: true });
+    const t = village({ seed: 'sq', paved: true });
     expect(t.props.filter((p) => p.kind === 'fountain')).toHaveLength(1);
     expect(t.props.filter((p) => p.kind === 'stall')).toHaveLength(4);
     /* 城鎮的路是石板路、村莊是泥土路 */
-    const has = (plan: GenPlan, t: TerrainId) =>
-      [...plan.terrain].some(
-        (_, i) => terrainAt(plan, i % plan.cols, Math.floor(i / plan.cols)) === t,
-      );
-    expect(has(t, 'road')).toBe(true);
-    expect(has(v, 'path')).toBe(true);
-    expect(has(v, 'road')).toBe(false);
+    expect(cellsOf(t)).toContain('road');
+    expect(cellsOf(v)).toContain('path');
+    expect(cellsOf(v)).not.toContain('road');
   });
 
   it('河：深水、淺水與沙岸，每條穿過河的道路有一座橋', () => {
     let bridges = 0;
     for (const seed of seeds) {
-      const plan = village({ seed, river: true });
-      expect(
-        [...plan.terrain].some(
-          (_, i) => terrainAt(plan, i % plan.cols, Math.floor(i / plan.cols)) === 'deep',
-        ),
-      ).toBe(true);
+      const plan = village({ seed, hasRiver: true });
+      expect(cellsOf(plan)).toContain('deep');
       bridges += plan.props.filter((p) => p.kind === 'bridge').length;
     }
     expect(bridges).toBeGreaterThan(0);
   });
 
   it('圍牆：圍住所有建築，道路穿過的地方開城門（石牆＝城門、木柵欄＝柵門），角上有塔', () => {
-    for (const [wall, gate] of [
-      ['stone', 'cityGate'],
-      ['palisade', 'palisadeGate'],
+    for (const [enclosure, gate] of [
+      ['stone', 'stone-gate'],
+      ['palisade', 'wood-gate'],
     ] as const) {
-      const plan = village({ seed: 'wall', wall, buildings: 8 });
+      const plan = village({ seed: 'wall', enclosure, houses: 8 });
       expect(plan.ramparts.length).toBeGreaterThan(0);
       expect(plan.gates.length).toBeGreaterThan(0);
       for (const g of plan.gates) expect(g.kind).toBe(gate);
@@ -445,7 +466,7 @@ describe('隨機產生：村鎮', () => {
       expect(plan.ramparts.length).toBe(plan.gates.length);
       expect(plan.ramparts.every((r) => !r.closed)).toBe(true);
       expect(plan.ramparts.flatMap((r) => r.towers).length).toBe(8);
-      for (const r of plan.ramparts) expect(r.style).toBe(wall);
+      for (const r of plan.ramparts) expect(r.style).toBe(enclosure);
       /* 所有建築在圍牆裡面 */
       const xs = plan.ramparts.flatMap((r) => r.pts.filter((_, i) => i % 2 === 0));
       const ys = plan.ramparts.flatMap((r) => r.pts.filter((_, i) => i % 2 === 1));
@@ -459,25 +480,63 @@ describe('隨機產生：村鎮', () => {
     expect(village({ seed: 'wall' }).ramparts).toEqual([]);
   });
 
+  it('有圍牆時建築離地圖邊夠遠：圍牆與塔不會壓到建築（種子 village-wall-stone-0 等）', () => {
+    const list = ['village-wall-stone-0', ...Array.from({ length: 30 }, (_, i) => `edge-${i}`)];
+    let checked = 0;
+    for (const seed of list)
+      for (const enclosure of ['stone', 'palisade'] as const)
+        for (const paved of [false, true]) {
+          const plan = village({ seed, enclosure, paved });
+          for (const r of plan.ramparts) {
+            const segs = rampartSegments(r);
+            for (const b of plan.buildings) {
+              /* 建築的外框（四邊各取幾個點）到牆的中線：超過半個牆寬＋0.5 格 */
+              const probes = [];
+              for (let k = 0; k <= 8; k++) {
+                const f = k / 8;
+                probes.push(xy(b.x + b.w * f, b.y), xy(b.x + b.w * f, b.y + b.h));
+                probes.push(xy(b.x, b.y + b.h * f), xy(b.x + b.w, b.y + b.h * f));
+              }
+              for (const p of probes) {
+                const gap = Math.min(...segs.map(([a, c]) => gapToSegment(p, a, c)));
+                expect(gap, `${seed} ${enclosure} ${b.name}`).toBeGreaterThan(r.width / 2 + 0.5);
+              }
+              for (let i = 0; i < r.towers.length; i += 2) {
+                const tx = r.towers[i] as number;
+                const ty = r.towers[i + 1] as number;
+                const nx = Math.max(b.x, Math.min(tx, b.x + b.w));
+                const ny = Math.max(b.y, Math.min(ty, b.y + b.h));
+                expect(Math.hypot(tx - nx, ty - ny), `${seed} 塔`).toBeGreaterThan(r.towerSize);
+              }
+              checked++;
+            }
+          }
+        }
+    expect(checked).toBeGreaterThan(100);
+  });
+
   it('田：村莊才有，田地的格子四周有柵欄；城鎮沒有田', () => {
-    const v = village({ seed: 'fields', fields: 1, cols: 90, rows: 70 });
-    expect(
-      [...v.terrain].some((_, i) => terrainAt(v, i % v.cols, Math.floor(i / v.cols)) === 'field'),
-    ).toBe(true);
+    const v = village({ seed: 'fields', farmland: 1, width: 90, height: 70 });
+    expect(cellsOf(v)).toContain('field');
     expect(v.props.filter((p) => p.kind === 'fence').length).toBeGreaterThan(8);
-    const t = village({ seed: 'fields', fields: 1, town: true });
+    const t = village({ seed: 'fields', farmland: 1, paved: true });
     expect(t.props.filter((p) => p.kind === 'fence')).toHaveLength(0);
   });
 
   it('樹：樹的數量跟著設定；0 時沒有樹', () => {
-    expect(village({ seed: 't', trees: 0 }).trees).toEqual([]);
-    expect(village({ seed: 't', trees: 1 }).trees.length).toBeGreaterThan(
-      village({ seed: 't', trees: 0.3 }).trees.length,
+    expect(village({ seed: 't', woods: 0 }).trees).toEqual([]);
+    expect(village({ seed: 't', woods: 1 }).trees.length).toBeGreaterThan(
+      village({ seed: 't', woods: 0.3 }).trees.length,
     );
   });
 
   it('比例：1 格＝1.5 m、顯示網格；城市 1 格＝5 m、不顯示網格', () => {
-    expect(village()).toMatchObject({ cellMeters: 1.5, showGrid: true, kind: 'village' });
+    expect(village()).toMatchObject({
+      cellMeters: 1.5,
+      showGrid: true,
+      kind: 'village',
+      missing: [],
+    });
     expect(city()).toMatchObject({ cellMeters: 5, showGrid: false, kind: 'city' });
   });
 });
@@ -485,32 +544,40 @@ describe('隨機產生：村鎮', () => {
 describe('隨機產生：城市', () => {
   it('城塞都市：區的數量照設定、名字不重複、每區的中心在城裡', () => {
     for (const seed of ['c-1', 'c-2', 'c-3']) {
-      const plan = city({ seed, districts: 10 });
-      expect(plan.districts.length).toBeGreaterThanOrEqual(4);
-      expect(plan.districts.length).toBeLessThanOrEqual(10);
-      expect(new Set(plan.districts.map((d) => d.name)).size).toBe(plan.districts.length);
-      for (const d of plan.districts) {
-        expect(DISTRICT_NAMES).toContain(d.name);
-        expect(inPolygon(plan.outline, d.x, d.y)).toBe(true);
+      const plan = city({ seed, quarters: 10 });
+      expect(plan.quarters.length).toBeGreaterThanOrEqual(4);
+      expect(plan.quarters.length).toBeLessThanOrEqual(10);
+      expect(new Set(plan.quarters.map((d) => d.name)).size).toBe(plan.quarters.length);
+      for (const d of plan.quarters) {
+        expect(QUARTER_NAMES).toContain(d.name);
+        expect(pointInRing(plan.outline, xy(d.x, d.y))).toBe(true);
       }
     }
     /* 城鎮的區比較少（× 0.75） */
-    expect(city({ seed: 'c-1', size: 'town', districts: 20 }).districts.length).toBeLessThanOrEqual(
+    expect(city({ seed: 'c-1', scale: 'town', quarters: 20 }).quarters.length).toBeLessThanOrEqual(
       15,
     );
   });
 
+  it('區很多時名字也不重複（區名清單 30 個以上）', () => {
+    expect(QUARTER_NAMES.length).toBeGreaterThanOrEqual(30);
+    expect(new Set(QUARTER_NAMES).size).toBe(QUARTER_NAMES.length);
+    for (const seed of ['many-1', 'many-2']) {
+      const plan = city({ seed, quarters: 30, width: 260, height: 200 });
+      expect(plan.quarters.length).toBeGreaterThan(16);
+      expect(new Set(plan.quarters.map((d) => d.name)).size).toBe(plan.quarters.length);
+    }
+  });
+
   it('城牆沿著城市的輪廓，城門在輪廓上、而且是道路出城的地方', () => {
     for (const seed of ['g-1', 'g-2', 'g-3', 'g-4']) {
-      const plan = city({ seed, castle: false });
+      const plan = city({ seed, keep: false });
       expect(plan.gates.length, seed).toBeGreaterThanOrEqual(1);
       expect(plan.gates.length).toBeLessThanOrEqual(4);
       for (const g of plan.gates) {
-        expect(g.kind).toBe('cityGate');
+        expect(g.kind).toBe('stone-gate');
         const d = Math.min(
-          ...segmentsOf(plan.outline, true).map(([x1, y1, x2, y2]) =>
-            distToSegment(g.x, g.y, x1, y1, x2, y2),
-          ),
+          ...ringSegments(plan.outline, true).map(([a, b]) => gapToSegment(xy(g.x, g.y), a, b)),
         );
         expect(d, seed).toBeLessThan(0.7);
         /* 城門附近是路 */
@@ -524,13 +591,13 @@ describe('隨機產生：城市', () => {
       /* 一座城門切開一次：開放的城牆＝城門數 */
       expect(plan.ramparts.length).toBe(plan.gates.length);
     }
-    const none = city({ seed: 'g-1', walls: false, castle: false });
+    const none = city({ seed: 'g-1', walled: false, keep: false });
     expect(none.ramparts).toEqual([]);
     expect(none.gates).toEqual([]);
   });
 
   it('城堡：9 × 9 的岩地、四周石牆與 4 座塔、中間的主塔、名稱', () => {
-    const plan = city({ seed: 'castle', walls: false });
+    const plan = city({ seed: 'castle', walled: false });
     const ring = plan.ramparts.find((r) => r.closed);
     expect(ring).toBeDefined();
     expect(ring?.towers).toHaveLength(8);
@@ -541,6 +608,19 @@ describe('隨機產生：城市', () => {
     expect(terrainAt(plan, x0 + 4, y0 + 4)).toBe('rocky');
     expect(plan.lots.some((l) => l.w === 4 && l.h === 4 && l.roof === 'slate')).toBe(true);
     expect(plan.labels.map((l) => l.text)).toContain('城堡');
+    expect(plan.missing).toEqual([]);
+  });
+
+  it('放不下的地標列在 missing，而且沒有它的名稱', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 12; i++) {
+      const plan = city({ seed: `tight-${i}`, width: 60, height: 50, crowding: 1 });
+      for (const m of plan.missing) {
+        seen.add(m);
+        expect(plan.labels.map((l) => l.text)).not.toContain(m);
+      }
+    }
+    for (const m of seen) expect(['大教堂', '城堡', '禮拜堂']).toContain(m);
   });
 
   it('房子：沿街、不重疊、在地圖裡；大教堂在廣場附近', () => {
@@ -565,64 +645,54 @@ describe('隨機產生：城市', () => {
 
   it('河與橋：有河時有深水，每條過河的主要道路有一座橋', () => {
     const plan = city({ seed: 'river' });
-    const cells = [...plan.terrain].map((_, i) =>
-      terrainAt(plan, i % plan.cols, Math.floor(i / plan.cols)),
-    );
-    expect(cells).toContain('deep');
+    expect(cellsOf(plan)).toContain('deep');
     expect(plan.props.filter((p) => p.kind === 'bridge').length).toBeGreaterThan(0);
-    const dry = city({ seed: 'river', river: false });
+    const dry = city({ seed: 'river', hasRiver: false });
     expect(dry.props.filter((p) => p.kind === 'bridge')).toHaveLength(0);
   });
 
   it('周圍的田園：田、樹林；0 時沒有', () => {
-    const plan = city({ seed: 'farm', countryside: 1 });
-    const cells = [...plan.terrain].map((_, i) =>
-      terrainAt(plan, i % plan.cols, Math.floor(i / plan.cols)),
-    );
-    expect(cells).toContain('field');
-    expect(cells).toContain('forest');
-    const bare = city({ seed: 'farm', countryside: 0 });
-    const bareCells = [...bare.terrain].map((_, i) =>
-      terrainAt(bare, i % bare.cols, Math.floor(i / bare.cols)),
-    );
-    expect(bareCells).not.toContain('field');
+    const plan = city({ seed: 'farm', farmland: 1 });
+    expect(cellsOf(plan)).toContain('field');
+    expect(cellsOf(plan)).toContain('forest');
+    expect(cellsOf(city({ seed: 'farm', farmland: 0 }))).not.toContain('field');
   });
 
   it('名稱：城市名（大字）與一半的區名；關掉時沒有', () => {
     const plan = city({ seed: 'names' });
     expect(plan.labels.some((l) => l.text === plan.name && l.size === 2.4)).toBe(true);
-    expect(city({ seed: 'names', names: false }).labels).toEqual([]);
+    expect(city({ seed: 'names', labels: false }).labels).toEqual([]);
   });
 
   it('市集村：沒有區、沒有城牆與城堡；廣場是井、禮拜堂', () => {
-    const plan = city({ seed: 'm', size: 'market' });
-    expect(plan.districts).toEqual([]);
+    const plan = city({ seed: 'm', scale: 'market' });
+    expect(plan.quarters).toEqual([]);
     expect(plan.ramparts).toEqual([]);
     expect(plan.props.some((p) => p.kind === 'well')).toBe(true);
     expect(plan.labels.map((l) => l.text)).toContain('禮拜堂');
   });
 });
 
-describe('隨機產生：建築的格子模型與城牆', () => {
-  it('邊的規則：有地板與沒地板之間自動是牆；兩邊都有地板要明確標記', () => {
-    expect(edgeKind(true, false, EDGE.NONE)).toBe('wall');
-    expect(edgeKind(false, true, EDGE.DOOR)).toBe('door');
-    expect(edgeKind(true, false, EDGE.WINDOW)).toBe('window');
-    expect(edgeKind(true, true, EDGE.NONE)).toBeNull();
-    expect(edgeKind(true, true, EDGE.WALL)).toBe('wall');
-    expect(edgeKind(false, false, EDGE.WALL)).toBeNull();
+describe('隨機產生：樓層的格子模型與城牆', () => {
+  it('格線的規則：有地板與沒地板之間自動是牆；兩邊都有地板要明確標記', () => {
+    expect(boundaryOf(true, false, MARK.none)).toBe('wall');
+    expect(boundaryOf(false, true, MARK.door)).toBe('door');
+    expect(boundaryOf(true, false, MARK.window)).toBe('window');
+    expect(boundaryOf(true, true, MARK.none)).toBeNull();
+    expect(boundaryOf(true, true, MARK.wall)).toBe('wall');
+    expect(boundaryOf(false, false, MARK.wall)).toBeNull();
   });
 
   it('3 × 2 的房間：外牆合成 4 段（門的地方斷開）、隔間牆、門的位置', () => {
-    const g = new LevelGrid(10, 10);
-    for (let y = 2; y < 4; y++) for (let x = 2; x < 5; x++) g.setFloor(x, y, 'wood');
-    g.setH(3, 2, EDGE.DOOR); /* 上牆中間開門 */
-    g.setV(4, 2, EDGE.WALL); /* x＝4 的隔間牆（上面一格） */
-    const lv = extractLevel(g, 2, 2, 3, 2, []);
+    const g = new StoreyGrid(10, 10);
+    for (let y = 2; y < 4; y++) for (let x = 2; x < 5; x++) g.pave(x, y, 'wood');
+    g.mark('h', 3, 2, MARK.door); /* 上牆中間開門 */
+    g.mark('v', 4, 2, MARK.wall); /* x＝4 的隔間牆（上面一格） */
+    const lv = readStorey(g, { left: 2, top: 2, w: 3, h: 2 }, []);
     expect(lv.floors).toEqual([
       { floor: 'wood', cells: expect.arrayContaining([{ col: 2, row: 2 }]) },
     ]);
-    expect(lv.floors[0].cells).toHaveLength(6);
+    expect(lv.floors[0]?.cells).toHaveLength(6);
     expect(lv.openings).toEqual([{ kind: 'door', x: 3.5, y: 2, horizontal: true }]);
     expect(lv.walls).toEqual(
       expect.arrayContaining([
@@ -638,31 +708,33 @@ describe('隨機產生：建築的格子模型與城牆', () => {
   });
 
   it('城門：封閉的城牆開一個門變成一條開放的折線（門兩端沒有塔），城門的方向沿著牆', () => {
-    const r: Rampart = {
-      pts: [0, 0, 20, 0, 20, 10, 0, 10],
-      closed: true,
+    const r: Bastion = {
+      path: [xy(0, 0), xy(20, 0), xy(20, 10), xy(0, 10)],
+      loop: true,
       style: 'stone',
       width: 1,
       towers: true,
-      ends: [true, true],
+      capped: [true, true],
     };
-    const cut = cutGate(r, 10, 0.2);
+    const cut = openGateway(r, xy(10, 0.2));
     expect(cut).not.toBeNull();
-    expect(cut?.gate).toMatchObject({ kind: 'cityGate', x: 10, y: 0, rot: 0, w: 4 });
-    expect(cut?.parts).toHaveLength(1);
-    const part = cut?.parts[0] as Rampart;
-    expect(part.closed).toBe(false);
-    expect(part.pts.slice(0, 2)).toEqual([11.4, 0]);
-    expect(part.pts.slice(-2)).toEqual([8.6, 0]);
-    const done = finishRampart(part);
+    expect(cut?.gate).toMatchObject({ kind: 'stone-gate', x: 10, y: 0, rot: 0, w: 4 });
+    expect(cut?.pieces).toHaveLength(1);
+    const piece = cut?.pieces[0] as Bastion;
+    expect(piece.loop).toBe(false);
+    expect(piece.path[0]).toEqual(xy(11.4, 0));
+    expect(piece.path.at(-1)).toEqual(xy(8.6, 0));
+    const done = settleWall(piece);
     /* 塔：原本的 4 個角，門的兩端沒有 */
     expect(done.towers).toEqual([20, 0, 20, 10, 0, 10, 0, 0]);
     /* 離太遠、段太短：不開 */
-    expect(cutGate(r, 10, 5)).toBeNull();
-    expect(cutGate({ ...r, pts: [0, 0, 2, 0, 2, 2, 0, 2] }, 1, 0)).toBeNull();
+    expect(openGateway(r, xy(10, 5))).toBeNull();
+    expect(
+      openGateway({ ...r, path: [xy(0, 0), xy(2, 0), xy(2, 2), xy(0, 2)] }, xy(1, 0)),
+    ).toBeNull();
     /* 木柵欄的門 */
-    expect(cutGate({ ...r, style: 'palisade', width: 0.6 }, 0, 5)?.gate).toMatchObject({
-      kind: 'palisadeGate',
+    expect(openGateway({ ...r, style: 'palisade', width: 0.6 }, xy(0, 5))?.gate).toMatchObject({
+      kind: 'wood-gate',
       rot: 270,
     });
   });
@@ -671,7 +743,7 @@ describe('隨機產生：建築的格子模型與城牆', () => {
 describe('隨機產生：擺設與圖章', () => {
   it('每種擺設都對到內建的裝飾圖章；本站的平面擺設 42 個都在裝飾清單的「平面擺設」分類', () => {
     const ids = new Set(DECORS.map((d) => d.id));
-    for (const [k, def] of Object.entries(PROP_DEFS)) {
+    for (const [k, def] of Object.entries(STAMPS)) {
       expect(ids.has(def.decor), k).toBe(true);
       expect(def.w).toBeGreaterThan(0);
       expect(def.fill).toMatch(/^#[0-9a-f]{6}$/);

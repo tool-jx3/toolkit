@@ -20,7 +20,7 @@ import {
 } from 'fabric';
 import { loopsToSvgPath, mapGrid } from '@/core/grid';
 import { solidEntry } from '../cellLogic';
-import { PROP_DEFS } from '../gen/props';
+import { STAMPS } from '../gen/props';
 import {
   FLOOR_COLORS,
   type GenPlan,
@@ -30,7 +30,7 @@ import {
   ROOF_COLORS,
   type RoofKind,
   TERRAIN_COLORS,
-  TERRAINS,
+  TERRAIN_SEQUENCE,
 } from '../gen/types';
 import { thumbSize } from '../geometry';
 import { CELL_SIZE, type MapData, newMapData } from '../model';
@@ -47,7 +47,7 @@ export const WALL_WIDTH = 12;
 export const WINDOW_COLOR = '#86a9bf';
 export const WINDOW_WIDTH = 6;
 const RAMPART_COLORS = { stone: '#8a8378', palisade: '#6b4a2b' } as const;
-const TREE_COLORS = { tree: '#35612a', pine: '#264a22' } as const;
+const TREE_COLORS = { tree: '#35612a', conifer: '#264a22' } as const;
 
 /** 物件的名稱與編號（同地圖編輯器的 addLayerObject：「<種類><序號>」，序號跟著地圖儲存） */
 class Namer {
@@ -150,7 +150,7 @@ function windowPath(level: PlanLevel): MapObj | null {
 
 /** 擺設 → 裝飾圖章（大小、旋轉、顏色）；圖檔讀不到時 null */
 async function decorOf(prop: PlanProp): Promise<MapObj | null> {
-  const def = PROP_DEFS[prop.kind];
+  const def = STAMPS[prop.kind];
   const o = await createDecorInstance(
     def.decor,
     {
@@ -181,7 +181,7 @@ async function decorOf(prop: PlanProp): Promise<MapObj | null> {
 }
 
 function openingProp(o: PlanLevel['openings'][number]): PlanProp {
-  const def = PROP_DEFS[o.kind];
+  const def = STAMPS[o.kind];
   return { kind: o.kind, x: o.x, y: o.y, w: def.w, h: def.h, rot: o.horizontal ? 0 : 90 };
 }
 
@@ -199,11 +199,11 @@ async function levelObjects(level: PlanLevel, n: Namer): Promise<MapObj[]> {
   for (const o of level.openings) {
     if (o.kind !== 'door') continue;
     const d = await decorOf(openingProp(o));
-    if (d) out.push(n.numbered(d, S.prefix.decor + decorName(PROP_DEFS[o.kind].decor)));
+    if (d) out.push(n.numbered(d, S.prefix.decor + decorName(STAMPS[o.kind].decor)));
   }
   for (const pr of level.props) {
     const d = await decorOf(pr);
-    if (d) out.push(n.numbered(d, S.prefix.decor + decorName(PROP_DEFS[pr.kind].decor)));
+    if (d) out.push(n.numbered(d, S.prefix.decor + decorName(STAMPS[pr.kind].decor)));
   }
   return out;
 }
@@ -212,7 +212,7 @@ async function decorList(list: readonly PlanProp[], n: Namer): Promise<MapObj[]>
   const out: MapObj[] = [];
   for (const pr of list) {
     const d = await decorOf(pr);
-    if (d) out.push(n.numbered(d, S.prefix.decor + decorName(PROP_DEFS[pr.kind].decor)));
+    if (d) out.push(n.numbered(d, S.prefix.decor + decorName(STAMPS[pr.kind].decor)));
   }
   return out;
 }
@@ -294,7 +294,7 @@ function lotPaths(plan: GenPlan, n: Namer): MapObj[] {
 /** 城市的樹：所有樹冠合成一個形狀 */
 function treePaths(plan: GenPlan, n: Namer): MapObj[] {
   const out: MapObj[] = [];
-  for (const kind of ['tree', 'pine'] as const) {
+  for (const kind of ['tree', 'conifer'] as const) {
     const list = plan.trees.filter((t) => t.kind === kind);
     if (!list.length) continue;
     const d = list
@@ -435,7 +435,7 @@ export async function materializePlan(plan: GenPlan): Promise<Materialized> {
     for (let x = 0; x < plan.cols; x++) {
       const v = plan.terrain[y * plan.cols + x];
       if (!v) continue;
-      const t = TERRAINS[v - 1];
+      const t = TERRAIN_SEQUENCE[v - 1];
       if (t) data.set(grid.cellKey(x, y), solidEntry(x, y, TERRAIN_COLORS[t]));
     }
   commitCellLayer(terrain, grid);

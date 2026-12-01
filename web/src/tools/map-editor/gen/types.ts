@@ -17,7 +17,7 @@ export type TerrainId =
   | 'rocky';
 
 /** 地形的順序（`GenPlan.terrain` 存的是這個陣列的索引＋1；0＝底色） */
-export const TERRAINS: readonly TerrainId[] = [
+export const TERRAIN_SEQUENCE: readonly TerrainId[] = [
   'grass',
   'dirt',
   'path',
@@ -32,7 +32,7 @@ export const TERRAINS: readonly TerrainId[] = [
 
 /** 建築的地板 */
 export type FloorId = 'wood' | 'tiles' | 'stone' | 'carpet' | 'dirt';
-export const FLOORS: readonly FloorId[] = ['wood', 'tiles', 'stone', 'carpet', 'dirt'];
+export const FLOOR_SEQUENCE: readonly FloorId[] = ['wood', 'tiles', 'stone', 'carpet', 'dirt'];
 
 /** 屋頂 */
 export type RoofKind = 'tiles' | 'slate' | 'shingle' | 'thatch';
@@ -76,36 +76,35 @@ export type PropKind =
   | 'stairs'
   | 'ladder'
   | 'table'
-  | 'tableRound'
+  | 'round-table'
   | 'chair'
   | 'bench'
   | 'bed'
-  | 'bedDouble'
+  | 'double-bed'
   | 'chest'
   | 'barrel'
-  | 'cask'
+  | 'keg'
   | 'crate'
   | 'sacks'
   | 'rug'
-  | 'fireplace'
-  | 'counter'
+  | 'hearth'
+  | 'bar'
   | 'stool'
   | 'shelf'
   | 'wardrobe'
   | 'desk'
   | 'worktable'
-  | 'workbench'
   | 'cauldron'
   | 'oven'
-  | 'candelabra'
+  | 'candles'
   | 'anvil'
   | 'forge'
-  | 'weaponRack'
+  | 'rack'
   | 'altar'
   | 'pew'
   | 'lectern'
   | 'statue'
-  | 'haystack'
+  | 'hay'
   | 'trough'
   | 'cart'
   | 'fence'
@@ -115,16 +114,16 @@ export type PropKind =
   | 'signpost'
   | 'lantern'
   | 'bridge'
-  | 'gravestone'
-  | 'garden'
-  | 'plantPot'
-  | 'woodpile'
-  | 'bush'
-  | 'flowers'
+  | 'grave'
+  | 'veg-patch'
+  | 'pot-plant'
+  | 'logs'
+  | 'shrub'
+  | 'flowerbed'
   | 'tree'
-  | 'pine'
-  | 'cityGate'
-  | 'palisadeGate';
+  | 'conifer'
+  | 'stone-gate'
+  | 'wood-gate';
 
 /** 一個擺設：中心 (x, y)、大小 w × h（旋轉前，格）、旋轉（度，順時針；擺設的「正面」朝下＝0°） */
 export interface PlanProp {
@@ -222,7 +221,7 @@ export interface GenPlan {
   showGrid: boolean;
   /** 底色的地形 */
   base: TerrainId;
-  /** 每一格的地形（`TERRAINS` 的索引＋1；0＝底色），長度 cols × rows */
+  /** 每一格的地形（`TERRAIN_SEQUENCE` 的索引＋1；0＝底色），長度 cols × rows */
   terrain: Uint8Array;
   buildings: PlanBuilding[];
   lots: PlanLot[];
@@ -236,11 +235,13 @@ export interface GenPlan {
   labels: PlanLabel[];
   /** 村鎮：另外做一個「屋頂」圖層（預設隱藏） */
   roofs: boolean;
+  /** 放不下而沒有放的地標（城堡、大教堂…；資訊列會列出） */
+  missing: string[];
 }
 
 export const terrainAt = (plan: GenPlan, x: number, y: number): TerrainId => {
   const v = plan.terrain[y * plan.cols + x] ?? 0;
-  return v ? (TERRAINS[v - 1] ?? plan.base) : plan.base;
+  return v ? (TERRAIN_SEQUENCE[v - 1] ?? plan.base) : plan.base;
 };
 
-export const terrainCode = (t: TerrainId): number => TERRAINS.indexOf(t) + 1;
+export const terrainCode = (t: TerrainId): number => TERRAIN_SEQUENCE.indexOf(t) + 1;

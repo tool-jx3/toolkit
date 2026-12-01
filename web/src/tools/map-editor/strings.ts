@@ -85,6 +85,7 @@ export const S = {
     dirty: '未儲存',
     saving: '儲存中…',
     error: '儲存失敗',
+    quota: '儲存失敗：瀏覽器的儲存空間不足',
   },
 
   /* ---------- 工具 ---------- */
@@ -177,10 +178,13 @@ export const S = {
         `${c} × ${r} 格（1 格＝${m} m）・建築 ${b} 棟・擺設 ${p} 個`,
       infoCity: (c: number, r: number, m: number, lots: number, gates: number) =>
         `${c} × ${r} 格（1 格＝${m} m）・房子 ${lots} 棟・城門 ${gates} 座`,
+      /** 放不下而沒有放的地標（接在資訊列後面） */
+      missing: (names: readonly string[]) => `・放不下：${names.join('、')}`,
       villageNote: (m: number) => `戰鬥地圖的比例：1 格＝${m} m。地圖左下角有比例尺。`,
       cityNote: (m: number) =>
         `城市平面圖：1 格＝${m} m，不顯示網格（地圖設定可以打開）；房子只畫屋頂。地圖左下角有比例尺。`,
       failed: (msg: string) => `產生失敗：${msg}`,
+      quota: '產生失敗：瀏覽器的儲存空間不足。刪掉用不到的地圖後再試一次。',
     },
   },
   layer: {
