@@ -9,7 +9,7 @@
 
 ## 進行中
 
-- 2026-12-01 使用者選：token-maker 讀原作 11-25 以後的 WebP 棋子、chat-window 的「不顯示擲骰結果」（第一節的兩列）；vhs-frame 照 NTSCRT 的 4 個新預設集（第一節 vhs-frame 那一列的⑤，本站已有的設定做得出來的部分）；map-editor 的村鎮與城市產生器（第三節，參考 AlexisRodenas/eugea-map-maker，MIT）。
+（沒有）
 
 ## 一、已收錄工具的原作更新
 
@@ -357,3 +357,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-11-27：使用者上傳 KIIN「階層・連結マップ制作スタジオ」Pro v1.0（BOOTH），選「新工具，分兩批」：新工具「斷面圖產生器」（cross-section，G10）第一批上線；同一天第二批（橫向的連結車廂、列車專用設備、CCFOLIA 房間 ZIP）上線，配色的比對擴大到原作所有的檔（第一批的 40 個色碼微調）。紙的污漬與摺痕的畫法從 floor-plan 搬到 `@/core/paperWear`（floor-plan 的輸出逐位元組相同）。
 - 2026-12-01：上游檢查（GitHub 來源 197 個；容器重開過，改用 GitHub 的搜尋 API 一次查 push 時間〔每個 repo 的 API 在這個環境不能用〕，11-20 之後有 push 的 26 個逐個 clone 讀 diff；沒有改名、改寫歷史或改授權）。**shiki365 的キャラクター一括メーカー、シナリオテキストメーカー（本站 ccfolia-batch、scenario-text 的原作）與シーンメーカー 11-30 下架**：作者說 CCFOLIA 營運方聯絡，房間資料的 ZIP 匯出是 CCFOLIA PRO 的付費功能（第一節，待使用者決定本站輸出房間 ZIP 的工具怎麼辦）；同一週くま。的音樂盒房間暫停公開（理由沒寫）。第一節：新增 chat-window-maker v1.15（除外擲骰）；更新 NTSCRT（數位攝影大改、RF 輸入、VCR 損傷）、token-workshop（自動四選一、磁性套索、Hide a side；**存檔改成裁過的 WebP，本站讀不進來，要補**）。第二、三節：更新音樂盒房間、coc-chase-manager（DEX 同值、檔案 v3）、papermini v0.8.0、756y 的整頁拖放、TRPG_Char_Maker、mesh-avatar-studio、StandRig、MOMO_MusicCloud。第四節：新增くま。的カットイン作成スタジオ、CoC GMセッションモニター（都是限定測試版），更新演出APNGメーカー v0.44、charashare-general、Armoria 的網址。くま。的文字画像APNGメーカー（text-fx 的原作）的利用規約「かんたん版」在 11-19 把「用 AI 等工具複製本工具的程式」列進**禁止**清單（詳細版第 7 條仍是「請不要」），本站照 11-20 使用者的決定只參考功能、自己改寫。其餘是相依、CI、文件或介面。
 - 2026-12-01：新 repo 搜尋（已收錄與追蹤的作者 124 個、GitHub 搜尋 60 組查詢、clone 讀過 24 個）。新增：第二節「CoC 日誌分析」補 bi9dri/coc-growing-checker（MIT，成長檢定，多種日誌格式，最值得先做）與 seoha6013/ccfolia-dice-dashboard；第三節 map-editor 的村鎮、城市、世界、森林產生器與 `.dd2vtt` 匯出（AlexisRodenas/eugea-map-maker，MIT）；第四節 utiyoso/tachie-display-maker、andyaiken/clockmaker。CCFOLIA 對外部工具產生房間資料沒查到官方的明文（只有推論）。KIIN 與くま。在 GitHub 以外沒查到新工具（BOOTH 連不到，只看搜尋摘要）。追蹤的新作者：bi9dri、AlexisRodenas、seoha6013、trpg-chat。
+- 2026-12-01：完成並移出清單——token-maker 讀 token-workshop `b922955` 起的新存法（裁過的 WebP、縮放下限改成讀進來時的值；規格 6、7.4）、chat-window 跟進 v1.15 的「隱藏擲骰訊息」（規格 6.x、7.x）、vhs-frame 照 NTSCRT `d90284c` 的新預設集加三組樣子（掉資料的網路攝影機、DV 攝影機（4:1:1）、CRT 光柵（EP 錄影帶）；snappy jerks 不做；規格 6、7.6）、map-editor 的村鎮與城市隨機產生（參考 eugea-map-maker，MIT；第一版是逐行轉寫，驗證後整個重寫成本站的資料表＋配置器；復原的快照共用沒改到的物件；規格 6.3、7.2）。沒做的留在第一、三節。
