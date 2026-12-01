@@ -106,7 +106,7 @@ this site; they contain no third-party artwork.
 
 ----------------------------------------------------------------------
 
-AlexisRodenas/eugea-map-maker（https://github.com/AlexisRodenas/eugea-map-maker，commit a46c068；隨機產生的村鎮與城市參考 src/generators/village.ts、buildings.ts、city.ts、outdoor.ts 與 src/ramparts.ts、util.ts）
+AlexisRodenas/eugea-map-maker（https://github.com/AlexisRodenas/eugea-map-maker，commit a46c068；隨機產生的村鎮與城市參考 src/generators/village.ts、buildings.ts、city.ts、outdoor.ts 與 src/ramparts.ts、util.ts、model.ts、props.ts、furniture.ts）
 
 MIT License
 
