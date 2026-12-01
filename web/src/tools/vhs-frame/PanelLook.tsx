@@ -116,7 +116,9 @@ export function LooksSection() {
             aria-pressed={active === id}
             title={S.lookDesc[id]}
             onClick={() => edit((d) => applyLookPreset(d, id))}
-            className="h-auto min-h-8 min-w-0 justify-start whitespace-normal py-1 text-left"
+            /* Button 本身是 h-8、whitespace-nowrap（cn 只是串接，同一個屬性看 CSS 的順序）：加 ! 才換得了行，
+               窄畫面（360、320）時長的名稱（「Screen Loop（左下角）」等）折成兩行、不超出按鈕（2026-12-01 修正） */
+            className="h-auto! min-h-8 min-w-0 justify-start whitespace-normal! py-1 text-left"
           >
             {S.lookNames[id]}
           </Button>

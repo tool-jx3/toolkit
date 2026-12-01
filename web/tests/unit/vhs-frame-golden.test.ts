@@ -408,6 +408,59 @@ describe('vhs-frame：2026-11-10 的設定在沒動 2026-11-12 的新設定時�
   }, 120_000);
 });
 
+/* ---------- 2026-12-01：既有的十二組樣子在加新的樣子之後不變 ---------- */
+
+/**
+ * 基準檔 `fixtures/vhs-frame-golden-2612.json` 是 2026-12-01 加 NTSCRT 的新預設集（樣子）**之前**的程式
+ * （`ae9faf0`）用這個檔案產生的：2026-11-12 的六組樣子（4:3 的照片），與全部十二組樣子（16:9、像素字型、時間碼「日期時間」）× PNG 與 GIF。
+ * 2026-11-10 的六組在 4:3 的照片上的結果另由上面的 `vhs-frame-golden-2611.json` 守住。
+ * 要重新產生：`VHS_FRAME_GOLDEN_2612_WRITE=1 npx vitest run tests/unit/vhs-frame-golden.test.ts`（只在刻意改變外觀時，並在規格寫明）。
+ */
+const FIXTURE_2612 = new URL('./fixtures/vhs-frame-golden-2612.json', import.meta.url).pathname;
+const WRITE_2612 = ENV.VHS_FRAME_GOLDEN_2612_WRITE === '1';
+const LOOKS_2610 = ['plain', 'clean', 'webcam', 'ntsc', 'minidv', 'loop'] as const;
+const LOOKS_2611 = ['chunky', 'cdrom', 'camcorder', 'mild', 'static', 'corner'] as const;
+
+async function cases2612(): Promise<Record<string, Case>> {
+  const { applyLookPreset } = await import('@/tools/vhs-frame/presets');
+  const out: Record<string, Case> = {};
+  const add = (
+    prefix: string,
+    c: Case,
+    ids: readonly (typeof LOOKS_2610 | typeof LOOKS_2611)[number][],
+  ) => {
+    for (const id of ids) {
+      const s = structuredClone(c.s);
+      applyLookPreset(s, id);
+      out[`${prefix}-${id}`] = { s, photo: c.photo };
+    }
+  };
+  add('photo', cases().photo, LOOKS_2611);
+  add('wide169', cases().wide169, [...LOOKS_2610, ...LOOKS_2611]);
+  return out;
+}
+
+describe('vhs-frame：加新的樣子之後，既有的十二組樣子畫法不變', () => {
+  beforeAll(() => {
+    rec.state.prefix = 'noise';
+    noiseTiles();
+  });
+
+  it('十二組樣子：PNG 與 GIF 的畫布指令（含 putImageData 的內容）和加之前相同', async () => {
+    const got: Record<string, string> = {};
+    for (const [name, c] of Object.entries(await cases2612()))
+      for (const jn of ['png@7.25', 'gif'] as const)
+        got[`${name}/${jn}`] = await exportLog(`2612-${name}/${jn}`, c, JOBS[jn], true);
+    if (WRITE_2612 || !existsSync(FIXTURE_2612)) {
+      writeFileSync(FIXTURE_2612, `${JSON.stringify(got, null, 2)}\n`);
+      if (!WRITE_2612) throw new Error('基準檔不存在，已產生；請確認後再跑一次');
+    }
+    const want = JSON.parse(readFileSync(FIXTURE_2612, 'utf8')) as Record<string, string>;
+    expect(Object.keys(got).sort()).toEqual(Object.keys(want).sort());
+    for (const k of Object.keys(want)) expect(got[k], k).toBe(want[k]);
+  }, 240_000);
+});
+
 /* ---------- 新功能有作用（同一個記錄器） ---------- */
 
 /** 指令裡的文字（fillText 的字、填色、對齊） */
