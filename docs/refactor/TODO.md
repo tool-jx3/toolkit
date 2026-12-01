@@ -155,6 +155,7 @@
 - music-frame 的 e2e「影片（逐格）：有音樂的區間 → MP4」假設瀏覽器有 AAC 編碼器：2026-11-20 這個容器的 Chromium 153（headless）`AudioEncoder.isConfigSupported(mp4a.40.2)` 是 false，照規格 3.x 只給 MOV（H.264＋PCM），這一項找不到 MP4 而失敗（其餘 28 項通過；和當天的改動無關）。把斷言改成依瀏覽器的能力（有 AAC 驗 MP4、沒有驗 MOV 的封裝與聲音）。（2026-11-20）
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
 - cutin（切入素材產生器）的「匯出 APNG」「匯出 PNG」（`ExportArea.tsx`）在 320 寬時文字超出按鈕（2026-12-01 vhs-frame 驗證時順便量到；改版前就這樣）：照 vhs-frame 樣子按鈕的做法讓它換行或改短。
+- 共用頁首的「已自動儲存（HH:MM）」用比例寬度的數字，靠右排列時復原／重做圖示跟著時間左右移 2～11 px（2026-12-01 chat-window 驗證時查到；目前離視覺基準的門檻很遠，0.027% 對 2%）：狀態文字加 `font-variant-numeric: tabular-nums` 或固定最小寬度；改共用層，要跑所有視覺基準。
 
 ## 四、先觀察
 
