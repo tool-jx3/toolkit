@@ -15,6 +15,7 @@ const STATUS_TONE = {
   dirty: 'text-warning',
   saving: 'text-muted',
   error: 'text-danger',
+  quota: 'text-danger',
 } as const;
 
 export function EditorBar({ onBack }: { onBack: () => void }) {

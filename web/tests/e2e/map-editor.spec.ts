@@ -760,8 +760,13 @@ async function setColor(page: Page, label: string, hex: string) {
 }
 
 async function pickOption(page: Page, label: string, option: string) {
-  await page.getByRole('combobox', { name: label, exact: true }).first().click();
+  const trigger = page.getByRole('combobox', { name: label, exact: true }).first();
+  await trigger.click();
   await page.getByRole('option', { name: option, exact: true }).click();
+  /* 選單關掉後，Radix 在之後的 setTimeout 才把焦點還給選單按鈕。沒等它就點畫布的話，
+     點擊之後焦點又跳回選單按鈕，接著按的單鍵快捷鍵（例如 R）落在表單控制項上而被略過 */
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(trigger).toBeFocused();
 }
 
 test.describe('地圖工具', () => {
@@ -823,6 +828,7 @@ test.describe('地圖工具', () => {
       _isGroundLayer: true,
     });
     await page.keyboard.press('r');
+    await expect(tool(page, 'rect')).toHaveAttribute('aria-pressed', 'true');
     await clickAt(page, -144, -144);
     await clickAt(page, -72, -72);
     await tool(page, 'ground').click();
@@ -2172,4 +2178,290 @@ test.describe('對等驗證後的修正（7.1）', () => {
     expect(errors).toEqual([]);
     await context.close();
   });
+});
+
+/* ================= 隨機產生（F200～F209，2026-12-01） ================= */
+
+/** 一覽 → 隨機產生的對話框（還沒有地圖時從「新增地圖」改用隨機產生） */
+async function openGenerator(page: Page) {
+  await expect(page.getByTestId('map-list').getByText('讀取中…')).toHaveCount(0);
+  const newMap = page.getByTestId('new-map-dialog');
+  if (await newMap.isVisible()) await page.getByRole('button', { name: '改用隨機產生…' }).click();
+  else await page.getByRole('button', { name: '隨機產生', exact: true }).click();
+  const dlg = page.getByTestId('generate-dialog');
+  await expect(dlg).toBeVisible();
+  await expect(page.getByTestId('gen-info')).not.toBeEmpty();
+  return dlg;
+}
+
+/** 種子打好、等預覽換成新的一張 */
+async function setSeed(page: Page, seed: string) {
+  const before = await page.getByTestId('gen-name').inputValue();
+  await page.getByTestId('gen-seed').fill(seed);
+  if (!before.endsWith(seed)) await expect(page.getByTestId('gen-name')).not.toHaveValue(before);
+}
+
+/** 畫布的資料（地圖資料的 canvas） */
+async function canvasJson(page: Page): Promise<string> {
+  return page.evaluate(() =>
+    JSON.stringify(
+      (
+        window as unknown as { __mapEditor: { engine: { serialize(): { canvas: unknown } } } }
+      ).__mapEditor.engine.serialize().canvas,
+    ),
+  );
+}
+
+async function hiddenNames(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    (
+      window as unknown as {
+        __mapEditor: { engine: { canvas: { getObjects(): Record<string, unknown>[] } } };
+      }
+    ).__mapEditor.engine.canvas
+      .getObjects()
+      .filter((o) => o.visible === false)
+      .map((o) => String(o._layerName)),
+  );
+}
+
+test.describe('隨機產生', () => {
+  test('村鎮：預覽、種子（換一個、同一個種子同一張）、建立並開啟、建築的群組、二樓與屋頂隱藏、比例尺', async ({
+    page,
+  }) => {
+    const errors = await openList(page);
+    const dlg = await openGenerator(page);
+    await expect(page.getByTestId('gen-seed')).toHaveValue('石橋-2048');
+    await expect(page.getByTestId('gen-info')).toContainText(
+      '56 × 42 格（1 格＝1.5 m）・建築 10 棟',
+    );
+    await expect(page.getByTestId('gen-name')).toHaveValue('村莊 石橋-2048');
+    /* 換一個種子 */
+    await dlg.getByRole('button', { name: '換一個種子' }).click();
+    await expect(page.getByTestId('gen-seed')).not.toHaveValue('石橋-2048');
+    await expect(page.getByTestId('gen-name')).not.toHaveValue('村莊 石橋-2048');
+    await setSeed(page, '測試村-1');
+    await expect(page.getByTestId('gen-name')).toHaveValue('村莊 測試村-1');
+    const info = await page.getByTestId('gen-info').textContent();
+    await page.getByRole('button', { name: '建立並開啟' }).click();
+    await ready(page);
+    await expect(page.getByText('村莊 測試村-1')).toBeVisible();
+    const list = await names(page);
+    expect(list.slice(0, 3)).toEqual(['底色', '地形', '戶外擺設']);
+    expect(list).toContain('樹木與草叢');
+    expect(list.at(-1)).toBe('比例尺');
+    expect(list.filter((n) => /^文字\d+$/.test(n)).length).toBeGreaterThan(3);
+    const hidden = await hiddenNames(page);
+    expect(hidden).toContain('屋頂');
+    expect(hidden.every((n) => n === '屋頂' || n.startsWith('二樓・'))).toBe(true);
+    /* 地形是地面的格子圖層、檢視縮放到整張地圖 */
+    const info2 = await page.evaluate(() => {
+      const e = (
+        window as unknown as {
+          __mapEditor: {
+            engine: {
+              serialize(): { gridVisible: boolean; canvas: { objects: Record<string, unknown>[] } };
+              zoom: number;
+            };
+          };
+        }
+      ).__mapEditor.engine;
+      const d = e.serialize();
+      const terrain = d.canvas.objects.find((o) => o._layerName === '地形');
+      return {
+        grid: d.gridVisible,
+        zoom: e.zoom,
+        cell: terrain?._isCellLayer,
+        ground: terrain?._isGroundLayer,
+        cells: ((terrain?._cellEntries ?? []) as unknown[]).length,
+      };
+    });
+    expect(info2).toMatchObject({ grid: true, cell: true, ground: true });
+    expect(info2.cells).toBeGreaterThan(50);
+    expect(info2.zoom).toBeLessThan(0.5);
+    const first = await canvasJson(page);
+    /* 同一個種子再產生一次：一模一樣 */
+    await page.getByRole('button', { name: '地圖一覽' }).click();
+    await expect(page.getByTestId('map-card')).toHaveCount(1);
+    /* 一覽有產生時的縮圖 */
+    await expect(page.getByTestId('map-card').locator('img')).toHaveCount(1);
+    await openGenerator(page);
+    await expect(page.getByTestId('gen-seed')).toHaveValue('測試村-1');
+    await expect(page.getByTestId('gen-info')).toHaveText(info ?? '');
+    await page.getByRole('button', { name: '建立並開啟' }).click();
+    await ready(page);
+    expect(await canvasJson(page)).toBe(first);
+    expect(errors).toEqual([]);
+  });
+
+  test('產生後還能編輯：解散建築的群組、刪掉一件家具、復原；用格子工具塗地形；匯出 PNG', async ({
+    page,
+  }) => {
+    const errors = await openList(page);
+    await openGenerator(page);
+    await setSeed(page, '編輯-7');
+    await page.getByRole('button', { name: '建立並開啟' }).click();
+    await ready(page);
+    const before = await names(page);
+    const building = before.find(
+      (n) =>
+        /民宅|酒館|亭|旅店|鐵匠鋪|店|商行|藥鋪|禮拜堂|神殿|穀倉|馬廄|倉庫/.test(n) &&
+        !n.startsWith('二樓'),
+    );
+    expect(building).toBeTruthy();
+    await layerRow(page, building as string)
+      .getByTestId('layer-name')
+      .click();
+    expect(await selectedNames(page)).toEqual([building]);
+    await page.keyboard.press('Control+Shift+g');
+    const after = await names(page);
+    expect(after).not.toContain(building);
+    const pieces = after.filter((n) => !before.includes(n));
+    expect(pieces.some((n) => n.startsWith('地面_地板'))).toBe(true);
+    expect(pieces.some((n) => n.startsWith('牆_房屋'))).toBe(true);
+    expect(pieces.some((n) => n.startsWith('裝飾_房門'))).toBe(true);
+    expect(pieces.some((n) => n.startsWith('牆_窗戶'))).toBe(true);
+    const furniture = pieces.find(
+      (n) => n.startsWith('裝飾_') && !n.startsWith('裝飾_房門') && !n.startsWith('裝飾_窗戶'),
+    );
+    expect(furniture).toBeTruthy();
+    await page.keyboard.press('Escape');
+    await layerRow(page, furniture as string)
+      .getByTestId('layer-name')
+      .click();
+    await page.keyboard.press('Delete');
+    await expect.poll(() => names(page)).not.toContain(furniture);
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => names(page)).toContain(furniture);
+    /* 地面的格子工具塗在「地形」上 */
+    const cells = async () =>
+      page.evaluate(() => {
+        const e = (
+          window as unknown as {
+            __mapEditor: {
+              engine: { serialize(): { canvas: { objects: Record<string, unknown>[] } } };
+            };
+          }
+        ).__mapEditor.engine;
+        const t = e.serialize().canvas.objects.find((o) => o._layerName === '地形');
+        return ((t?._cellEntries ?? []) as { col: number; row: number }[]).map(
+          (c) => `${c.col},${c.row}`,
+        );
+      });
+    const c0 = await cells();
+    await tool(page, 'ground').click();
+    const free = [0, 1, 2, 3].find((k) => !c0.includes(`${k},0`)) ?? 0;
+    await clickAt(page, free * 72 + 36, 36);
+    await expect.poll(async () => (await cells()).includes(`${free},0`)).toBe(true);
+    /* 匯出 PNG：左上角 4 × 3 格 */
+    await page.keyboard.press('v');
+    await pickExportRegion(page, [0, 0], [288, 216]);
+    await setNumber(page, '每格解析度', 20, page.getByTestId('export-dialog'));
+    const png = await download(page);
+    expect(png.name).toBe('trpg-map_4x3.png');
+    const img = pngPixels(png.bytes);
+    expect([img.width, img.height]).toEqual([80, 60]);
+    /* 整張都有底色（不透明） */
+    expect(px(img, 70, 50)[3]).toBe(255);
+    expect(errors).toEqual([]);
+  });
+
+  test('城市：規模、區與名稱、城牆、不顯示網格；匯出 JSON 再讀回來一模一樣', async ({ page }) => {
+    const errors = await openList(page);
+    const dlg = await openGenerator(page);
+    await dlg.getByRole('radio', { name: '城市' }).click();
+    await expect(page.getByTestId('gen-seed')).toHaveValue('白鷺-1024');
+    await expect(page.getByTestId('gen-info')).toContainText('140 × 100 格（1 格＝5 m）');
+    await expect(dlg.getByRole('radio', { name: '城塞都市' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    /* 市集村：沒有城門 */
+    await dlg.getByRole('radio', { name: '市集村' }).click();
+    await expect(page.getByTestId('gen-info')).toContainText('城門 0 座');
+    await dlg.getByRole('radio', { name: '城塞都市' }).click();
+    await expect(page.getByTestId('gen-info')).not.toContainText('城門 0 座');
+    const cityName = await page.getByTestId('gen-name').inputValue();
+    await page.getByRole('button', { name: '建立並開啟' }).click();
+    await ready(page);
+    const list = await names(page);
+    for (const n of ['底色', '地形', '房屋', '城牆', '樹木與草叢', '比例尺'])
+      expect(list).toContain(n);
+    const texts = await page.evaluate(() =>
+      (
+        window as unknown as {
+          __mapEditor: { engine: { canvas: { getObjects(): Record<string, unknown>[] } } };
+        }
+      ).__mapEditor.engine.canvas
+        .getObjects()
+        .filter((o) => o._isMapText)
+        .map((o) => String(o.text)),
+    );
+    expect(texts).toContain(cityName);
+    expect(texts).toContain('大教堂');
+    /* 地圖設定：不顯示網格 */
+    await page.getByRole('tab', { name: '地圖設定' }).click();
+    await expect(page.getByRole('switch', { name: '顯示網格' })).toHaveAttribute(
+      'aria-checked',
+      'false',
+    );
+    const original = await canvasJson(page);
+    await page.keyboard.press('Control+s');
+    await saved(page);
+    await page.getByRole('button', { name: '地圖一覽' }).click();
+    const [dl] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByTestId('map-card').first().getByRole('button', { name: '匯出 JSON' }).click(),
+    ]);
+    const json = readFileSync((await dl.path()) as string, 'utf8');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: '讀取 JSON' }).click();
+    await (await chooser).setFiles([
+      { name: '讀回來.json', mimeType: 'application/json', buffer: Buffer.from(json) },
+    ]);
+    await expect(page.getByTestId('map-card-name')).toHaveCount(2);
+    await page
+      .getByTestId('map-card')
+      .filter({ hasText: '讀回來' })
+      .getByTestId('map-card-name')
+      .click();
+    await ready(page);
+    expect(await canvasJson(page)).toBe(original);
+    expect(errors).toEqual([]);
+  });
+
+  for (const width of [390, 320]) {
+    test(`窄畫面 ${width}：對話框沒有橫向捲動、預覽在最上面、建立後可以編輯`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        viewport: { width, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        locale: 'zh-TW',
+        colorScheme: 'dark',
+      });
+      const page = await context.newPage();
+      const errors = watchErrors(page);
+      await blockFonts(page);
+      await page.goto(TOOL_URL);
+      await expect(page.getByTestId('map-list')).toBeVisible();
+      await openGenerator(page);
+      await noHorizontalScroll(page);
+      const preview = await page.getByTestId('gen-preview').boundingBox();
+      const seed = await page.getByTestId('gen-seed').boundingBox();
+      expect(preview && seed && preview.y < seed.y).toBe(true);
+      expect((preview?.x ?? -1) >= 0 && (preview?.x ?? 0) + (preview?.width ?? 0) <= width).toBe(
+        true,
+      );
+      const create = page.getByRole('button', { name: '建立並開啟' });
+      await expect(create).toBeInViewport();
+      await create.click();
+      await ready(page);
+      await noHorizontalScroll(page);
+      expect((await names(page)).length).toBeGreaterThan(5);
+      expect(errors).toEqual([]);
+      await context.close();
+    });
+  }
 });

@@ -65,6 +65,7 @@ export const S = {
     fitHint: '稍微變形六角格，讓它對齊正方形的網格',
     name: '地圖名稱',
     create: '建立並開啟',
+    generate: '改用隨機產生…',
     fixedNote: '網格種類建立後不能改；格子大小固定 72 px。',
   },
 
@@ -84,6 +85,7 @@ export const S = {
     dirty: '未儲存',
     saving: '儲存中…',
     error: '儲存失敗',
+    quota: '儲存失敗：瀏覽器的儲存空間不足',
   },
 
   /* ---------- 工具 ---------- */
@@ -110,6 +112,81 @@ export const S = {
 
   /* ---------- 物件的名稱（3.6） ---------- */
   prefix: { ground: '地面_', wall: '牆_', room: '房間_', decor: '裝飾_' },
+  /* ---------- 隨機產生（F200～F209） ---------- */
+  gen: {
+    layer: {
+      base: '底色',
+      terrain: '地形',
+      outdoor: '戶外擺設',
+      houses: '房屋',
+      ramparts: '城牆',
+      trees: '樹木與草叢',
+      roofs: '屋頂',
+      roof: '屋頂',
+      floor: '地板',
+      wall: '房屋',
+      windows: '窗戶',
+      rampart: '城牆',
+      tower: '塔',
+      scale: '比例尺',
+      broadleaf: '闊葉樹',
+      conifer: '針葉樹',
+      upper: (name: string) => `二樓・${name}`,
+      roofOf: (kind: string) => `屋頂・${kind}`,
+    },
+    roofs: { tiles: '紅瓦', slate: '石板', shingle: '木瓦', thatch: '茅草' },
+    scaleNote: (m: number) => `1 格＝${m} m`,
+    dialog: {
+      title: '隨機產生地圖',
+      description:
+        '依種子產生村鎮或城市的地圖：同一個種子、同樣的設定一定是同一張。產生後就是一般的地圖，牆、房間、家具都可以照常編輯。',
+      open: '隨機產生',
+      openHint: '隨機產生村鎮或城市',
+      kind: '種類',
+      kinds: { village: '村鎮', city: '城市' },
+      seed: '種子',
+      seedHint: '換一個字就是另一張；同一個種子再產生一次是同一張。',
+      reroll: '換一個種子',
+      cols: '寬（格）',
+      rows: '高（格）',
+      cellsUnit: '格',
+      town: '城鎮',
+      townHint: '石板路、建築比較大也比較密，廣場有噴泉與攤位；沒開是村莊（泥土路、田、穀倉）。',
+      buildings: '建築',
+      roadWidth: '道路寬',
+      river: '河與橋',
+      fields: '圍起來的田',
+      trees: '樹',
+      interiors: '室內擺設',
+      floors: '有二樓的建築',
+      lights: '街燈',
+      wall: '圍牆',
+      walls: { none: '沒有', palisade: '木柵欄', stone: '石牆' },
+      names: '建築名稱',
+      roofs: '屋頂',
+      roofsHint: '另外做一個「屋頂」群組（隱藏）；在圖層面板打開就蓋住建築。二樓也是隱藏的群組。',
+      size: '規模',
+      sizes: { market: '市集村', town: '城鎮', city: '城塞都市' },
+      districts: '區的數量',
+      density: '房子的密度',
+      cityWalls: '城牆與城門',
+      castle: '城堡',
+      countryside: '周圍的田園',
+      cityNames: '名稱（城市、區、地標）',
+      preview: '預覽',
+      infoVillage: (c: number, r: number, m: number, b: number, p: number) =>
+        `${c} × ${r} 格（1 格＝${m} m）・建築 ${b} 棟・擺設 ${p} 個`,
+      infoCity: (c: number, r: number, m: number, lots: number, gates: number) =>
+        `${c} × ${r} 格（1 格＝${m} m）・房子 ${lots} 棟・城門 ${gates} 座`,
+      /** 放不下而沒有放的地標（接在資訊列後面） */
+      missing: (names: readonly string[]) => `・放不下：${names.join('、')}`,
+      villageNote: (m: number) => `戰鬥地圖的比例：1 格＝${m} m。地圖左下角有比例尺。`,
+      cityNote: (m: number) =>
+        `城市平面圖：1 格＝${m} m，不顯示網格（地圖設定可以打開）；房子只畫屋頂。地圖左下角有比例尺。`,
+      failed: (msg: string) => `產生失敗：${msg}`,
+      quota: '產生失敗：瀏覽器的儲存空間不足。刪掉用不到的地圖後再試一次。',
+    },
+  },
   layer: {
     cell: '格子',
     groundCell: '地面_格子',
@@ -341,7 +418,7 @@ export const S = {
 
   decor: {
     title: '裝飾',
-    genres: { all: '全部', user: '自訂', 'jp-symbol': '地圖符號', icon: '圖示' },
+    genres: { all: '全部', user: '自訂', 'jp-symbol': '地圖符號', icon: '圖示', plan: '平面擺設' },
     add: '新增自訂裝飾',
     remove: (name: string) => `從清單移除「${name}」`,
     removeTitle: '移除自訂裝飾',
@@ -571,6 +648,7 @@ export const S = {
       '只要有瀏覽器就能畫 TRPG 的戰鬥地圖與平面圖：沿著方格或六角格拉出地面、牆壁、房間，放上家具、門、樹與地圖符號，再匯出成 PNG、JPEG 或 SVG 帶進 CCFOLIA 等線上團工具。地圖會自動存在這個瀏覽器裡，隨時可以接著畫。',
     steps: [
       '在一覽按「新增地圖」，選方格或六角格（六角格可以選平頂、尖頂，以及對齊 CCFOLIA 的正方形網格）。',
+      '也可以按「隨機產生」：選村鎮或城市、填一個種子（同一個種子一定是同一張），預覽滿意就建立；產生的建築、牆、家具都能接著改，圖層面板打開「二樓・…」「屋頂」就看得到二樓與屋頂。',
       '用「地面」「牆壁」「房間」沿著格子畫出建築；房間會一次產生地面與外牆。地面、牆壁可以用單色或自己上傳的圖樣。',
       '「裝飾」放上家具、門、樹、地圖符號（SVG 的可以改色）；也可以用一般圖形、格子填色、手繪、文字與圖片。',
       '用「選取」移動、縮放、旋轉；選取框上方的按鈕可以複製、鎖定、調整上下層、群組，或對多個圖形做聯集、交集等布林運算。',

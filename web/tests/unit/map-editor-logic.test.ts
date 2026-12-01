@@ -19,7 +19,14 @@ import {
 } from '@/tools/map-editor/boolLogic';
 import { FILL_MAX_CELLS, floodFill, shiftedCells, solidEntry } from '@/tools/map-editor/cellLogic';
 import { DECORS } from '@/tools/map-editor/decorCatalog';
-import { HISTORY_MAX, History } from '@/tools/map-editor/engine/history';
+import {
+  HISTORY_BUDGET,
+  HISTORY_MAX,
+  HISTORY_MIN_STEPS,
+  History,
+  type Snapshot,
+  shareSnapshot,
+} from '@/tools/map-editor/engine/history';
 import {
   bezierPath,
   boxFromPoints,
@@ -561,13 +568,16 @@ describe('地圖資料', () => {
     expect(unwrapMapJson(null)).toBeNull();
   });
 
-  it('自訂素材的名稱與 id；內建裝飾 56 個', () => {
+  it('自訂素材的名稱與 id；內建裝飾 98 個（舊版的 56 個＋本站的平面擺設 42 個，2026-12-01）', () => {
     expect(assetName('石板地.png', '圖樣')).toBe('石板地');
     expect(assetName('.png', '圖樣')).toBe('圖樣');
     expect(assetName('a'.repeat(40), '圖樣')).toHaveLength(24);
     expect(userAssetId('user-pat', 0, () => 0.5)).toBe('user-pat-0i');
-    expect(DECORS).toHaveLength(56);
-    expect(new Set(DECORS.map((d) => d.id)).size).toBe(56);
+    expect(DECORS).toHaveLength(98);
+    expect(new Set(DECORS.map((d) => d.id)).size).toBe(98);
+    expect(DECORS.filter((d) => d.genres.includes('plan'))).toHaveLength(42);
+    /* 舊版的 56 個照舊在前面（順序不變） */
+    expect(DECORS.slice(0, 56).every((d) => !d.genres.includes('plan'))).toBe(true);
   });
 });
 
@@ -581,9 +591,9 @@ describe('復原的步驟（F185、F186）', () => {
     let state = 0;
     const log: string[] = [];
     const h = new History({
-      snapshot: () => String(state),
+      snapshot: () => ({ head: String(state), parts: [] }),
       restore: async (s) => {
-        state = Number(s);
+        state = Number(s.head);
       },
       changed: (kind, name) => log.push(`${kind}:${name}`),
     });
@@ -636,6 +646,60 @@ describe('復原的步驟（F185、F186）', () => {
     expect(u.h.size).toBe(1);
     expect(await u.h.undo()).toBe('拖滑桿');
     expect(u.get()).toBe(0);
+  });
+
+  it('快照共用沒改到的物件：每一步只多算改到的那一個；順序變了也認得出來', () => {
+    const big = (k: number) => `{"id":${k},"data":"${'x'.repeat(1000)}"}`;
+    const base: Snapshot = { head: '{"v":1}', parts: [big(1), big(2), big(3)] };
+    const moved = shareSnapshot({ head: '{"v":1}', parts: [big(1), big(2), big(4)] }, base);
+    expect(moved.own).toBe(big(4).length);
+    expect(moved.snap.parts).toEqual([big(1), big(2), big(4)]);
+    const reordered = shareSnapshot({ head: '{"v":1}', parts: [big(3), big(1), big(2)] }, base);
+    expect(reordered.own).toBe(0);
+    expect(shareSnapshot({ head: '{"v":2}', parts: [] }, base).own).toBe(7);
+    expect(shareSnapshot(base, null).own).toBe(7 + 3 * big(1).length);
+  });
+
+  it('大地圖：合計超過上限時丟掉最舊的步驟（至少留 10 步）；一般的修改照樣留 50 步', async () => {
+    /* 每一步都換掉一個很大的物件（像是在很大的地形圖層上塗格子） */
+    let state = 0;
+    const huge = Math.ceil(HISTORY_BUDGET / 20);
+    const h = new History({
+      snapshot: () => ({
+        head: '{}',
+        parts: [`${state}`.padEnd(huge, '.'), 'small'],
+      }),
+      restore: async (s) => {
+        state = Number.parseInt(s.parts[0] ?? '0', 10);
+      },
+      changed: () => {},
+    });
+    h.clear();
+    for (let i = 1; i <= 40; i++) {
+      state = i;
+      h.push(`p${i}`);
+    }
+    expect(h.size).toBeLessThan(HISTORY_MAX);
+    expect(h.size).toBeGreaterThanOrEqual(HISTORY_MIN_STEPS);
+    expect(h.retained).toBeLessThanOrEqual(HISTORY_BUDGET);
+    const kept = h.size;
+    while (h.canUndo) await h.undo();
+    /* 最早能回到的是第 40 − 留下的步數 步 */
+    expect(state).toBe(40 - kept);
+    /* 只改小物件：50 步都留著，合計很小 */
+    let small = 0;
+    const g = new History({
+      snapshot: () => ({ head: '{}', parts: ['x'.repeat(huge), `${small}`] }),
+      restore: async () => {},
+      changed: () => {},
+    });
+    g.clear();
+    for (let i = 1; i <= 60; i++) {
+      small = i;
+      g.push(`s${i}`);
+    }
+    expect(g.size).toBe(HISTORY_MAX);
+    expect(g.retained).toBeLessThan(huge + 200);
   });
 });
 

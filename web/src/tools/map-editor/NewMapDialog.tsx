@@ -1,6 +1,7 @@
 /**
  * 新增地圖（規格 F003）：網格種類、六角格的方向、對齊網格、名稱 → 建立並開啟。
  */
+import { Dices } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { composeMapGridType, type HexOrientation, type MapGridType } from '@/core/grid';
 import { Button, Dialog, Field, Segmented, TextInput, Toggle } from '@/ui';
@@ -15,9 +16,11 @@ export interface NewMapDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreate: (name: string, gridType: MapGridType) => void | Promise<void>;
+  /** 改用隨機產生（F200；不給就沒有這個按鈕） */
+  onGenerate?: () => void;
 }
 
-export function NewMapDialog({ open, onOpenChange, onCreate }: NewMapDialogProps) {
+export function NewMapDialog({ open, onOpenChange, onCreate, onGenerate }: NewMapDialogProps) {
   const [kind, setKind] = useState<'square' | 'hex'>('square');
   const [orientation, setOrientation] = useState<HexOrientation>('flat');
   const [fit, setFit] = useState(false);
@@ -59,9 +62,16 @@ export function NewMapDialog({ open, onOpenChange, onCreate }: NewMapDialogProps
       description={S.newMap.fixedNote}
       initialFocus={nameRef}
       footer={
-        <Button variant="primary" onClick={() => void submit()} loading={busy}>
-          {S.newMap.create}
-        </Button>
+        <>
+          {onGenerate ? (
+            <Button variant="ghost" icon={<Dices />} onClick={onGenerate}>
+              {S.newMap.generate}
+            </Button>
+          ) : null}
+          <Button variant="primary" onClick={() => void submit()} loading={busy}>
+            {S.newMap.create}
+          </Button>
+        </>
       }
     >
       <div className="flex flex-col gap-3" data-testid="new-map-dialog">

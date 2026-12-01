@@ -16,7 +16,7 @@ import { renderRegion } from './engine/export';
 import { toggleTextStyle } from './engine/ops';
 import { LayersPanel } from './panels/LayersPanel';
 import { SidePanel } from './panels/SidePanel';
-import { getEngine, setRuntime, useRuntime } from './runtime';
+import { getEngine, setRuntime, takePendingFit, useRuntime } from './runtime';
 import { MapSession } from './session';
 import { ensureLegacyMigrated, getMapData, getMeta } from './storage';
 import { INITIAL_EDITOR, setEditor, useEditor } from './stores';
@@ -98,6 +98,8 @@ export function Editor({ id, onBack, onMissing }: EditorProps) {
         setEditor({ mapId: id, mapName: meta.name, gridType: data.gridType });
         await eng.load(data);
         if (disposed) return;
+        const fit = takePendingFit(id);
+        if (fit) eng.fitWorld(0, 0, fit.w, fit.h);
         session = new MapSession(meta, eng);
         setRuntime({ session });
         window.__mapEditor = testHook(eng, session);
