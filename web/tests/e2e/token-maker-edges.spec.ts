@@ -243,6 +243,78 @@ test('讀新版 token-workshop 的 PNG（rle8 軟遮罩）與 WebP：半透明�
   expect(errors).toEqual([]);
 });
 
+test('讀 token-workshop b922955 的棋子（裁過的圖）：WebP、縮放很小、Hide a side 的說明、JPEG；縮放 10% 以下照樣存', async ({
+  page,
+}) => {
+  /* 測試檔是原作的程式在瀏覽器裡做的（tests/parity/token-maker/tw-b922955-samples.mjs；單元測試 token-maker-tw-crop） */
+  const errors = await open(page);
+  const open1 = async (name: string, fx: string, mime: string) => {
+    const n = (await doc(page)).tokens.length;
+    await dropInput(page).setInputFiles(file(name, fixture(fx), mime));
+    await page.getByRole('alertdialog').getByRole('button', { name: '開啟成棋子' }).click();
+    await expect.poll(async () => (await doc(page)).tokens.length).toBe(n + 1);
+    return cur(page);
+  };
+  /* WebP、只嵌外框附近（1067 × 1067 的工作圖＝原尺寸 1334 × 1334） */
+  let t = await open1('tw-crop.webp', 'tw-b922955-crop.webp', 'image/webp');
+  expect(t.image).toMatchObject({ name: 'tw-crop', width: 1334, height: 1334 });
+  expect(t.view.zoom).toBeCloseTo(1.50046875, 9);
+  expect(t.mask).not.toBeNull();
+  expect(t.halo).toBe(100);
+  await expect.poll(async () => (await stats(page))?.partial).toBeGreaterThan(0);
+  await expect(page.getByRole('spinbutton', { name: '縮放' })).toHaveValue('150');
+
+  /* PNG 裡是 WebP、縮放 3.5%（舊的下限 10% 以下）：照原作的值，數字欄寫一位小數 */
+  t = await open1('tw-tiny.png', 'tw-b922955-tiny.png', 'image/png');
+  expect(t.image).toMatchObject({ name: 'tw-tiny', width: 561, height: 2000 });
+  expect(t.view.zoom).toBeCloseTo(0.035078125, 9);
+  expect(t.view.x).toBeCloseTo(1.165078125, 9);
+  await expect(page.getByRole('spinbutton', { name: '縮放' })).toHaveValue('3.5');
+  /* 按鍵放大：從 3.5% 開始（不會跳到 10%）；縮小不比目前更小 */
+  await tab(page, '圖片').click();
+  await page.keyboard.press('=');
+  await expect.poll(async () => (await cur(page)).view.zoom).toBeCloseTo(0.055078125, 9);
+  await page.keyboard.press('-');
+  await page.keyboard.press('-');
+  expect((await cur(page)).view.zoom).toBeCloseTo(0.055078125, 9);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await cur(page)).view.zoom).toBeCloseTo(0.035078125, 9);
+  /* 重新整理（自動儲存）之後縮放還是 3.5% */
+  await page.reload();
+  await expect(layer(page)).toBeVisible();
+  await expect.poll(async () => (await cur(page))?.view.zoom).toBeCloseTo(0.035078125, 9);
+  /* 再匯出：嵌入的擺放照樣是 3.5% */
+  await tab(page, '匯出').click();
+  const [dl] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: '下載 PNG' }).click(),
+  ]);
+  const embedded = JSON.parse(
+    readPngText(new Uint8Array(readFileSync((await dl.path()) as string)), 'trpg-toolkit') ?? '{}',
+  );
+  expect(embedded.token.view.zoom).toBeCloseTo(0.035078125, 9);
+  await tab(page, '圖片').click();
+
+  /* Hide a side：讀進來，說明略過了 */
+  await dropInput(page).setInputFiles(
+    file('tw-hide.webp', fixture('tw-b922955-hide.webp'), 'image/webp'),
+  );
+  await page.getByRole('alertdialog').getByRole('button', { name: '開啟成棋子' }).click();
+  await expect(
+    page.getByText(/「tw-hide\.webp」用了本站沒有的「把一段出框藏到外框後面」/).first(),
+  ).toBeVisible();
+  await expect.poll(async () => (await cur(page)).image?.name).toBe('tw-hide');
+  expect((await cur(page)).mask).not.toBeNull();
+
+  /* 存不了 WebP 的瀏覽器存的：JPEG、旋轉 20°、鏡像 */
+  t = await open1('tw-jpeg.png', 'tw-b922955-jpeg.png', 'image/png');
+  expect(t.image).toMatchObject({ name: 'tw-jpeg', width: 701, height: 700 });
+  expect(t.view.rotate).toBeCloseTo(20, 4);
+  expect(t.view.flip).toBe(true);
+  expect(t.view.zoom).toBeCloseTo(1.925, 9);
+  expect(errors).toEqual([]);
+});
+
 test('套索：L、圈出帽子加入、Shift 圈去掉、一筆一步復原', async ({ page }) => {
   const errors = await open(page);
   await loadImage(page, await heroPng());

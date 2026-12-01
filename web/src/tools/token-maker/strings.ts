@@ -36,6 +36,8 @@ export const S = {
   rosterFull: (n: number) => `名單最多 60 個棋子，只加入了 ${n} 個`,
   embeddedOpened: (n: number) => `已開啟 ${n} 個嵌了設定的棋子`,
   embedBroken: (name: string) => `「${name}」嵌入的設定讀不出來，已當成一般圖片`,
+  twHideSkipped: (name: string) =>
+    `「${name}」用了本站沒有的「把一段出框藏到外框後面」（token-workshop 的 Hide a side），已經略過：那一段出框照樣畫出來，需要時用筆刷擦掉`,
   imageNotSaved: '這張圖存不進這個瀏覽器，重新整理之後就不見了。',
   autoDetectLabel: '讀入時自動選出主體',
   autoDetectHint:

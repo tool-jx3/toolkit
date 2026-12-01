@@ -363,13 +363,17 @@ function ReferenceSection() {
 function PlacementFields({ token }: { token: TokenItem | null }) {
   const disabled = !token?.image;
   const v = token?.view;
+  const zoom = v?.zoom ?? 1;
+  /* token-workshop 裁過的圖可能小於 10%（最小 0.5%）：數字欄寫一位小數，滑桿停在左端 */
+  const tiny = zoom < RANGES.zoom.min / 100;
   return (
     <>
       <Field label={S.zoom}>
         <Slider
-          value={Math.round((v?.zoom ?? 1) * 100)}
+          value={tiny ? Math.round(zoom * 1000) / 10 : Math.round(zoom * 100)}
           min={RANGES.zoom.min}
           max={RANGES.zoom.max}
+          precision={tiny ? 1 : 0}
           unit="%"
           disabled={disabled}
           onChange={gesture.live((z: number) => patchView({ zoom: z / 100 }))}

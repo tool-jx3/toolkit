@@ -6,6 +6,8 @@
  * - token-workshop 匯出的 PNG（私有 chunk `tkWs`）與 WebP（RIFF chunk `TKWS`）：4 位元組的 JSON 長度＋JSON＋圖檔，
  *   遮罩是舊的 `rle`（交錯的 0／1 長度）或新的 `rle8`（32 階的軟遮罩，ce4c62b）；照原作檢查 CRC 與大小上限，
  *   對應到本站的設定（規格 F08、F78、3.8）。
+ *   b922955（2026-11-25 起）只嵌看得到的部分（外框對回原圖的範圍＋10%）、圖檔可以是 WebP，擺放是裁過的圖的值
+ *   （縮放可以小到 0.005）；本站沒有的「Hide a side」（`hideOn` 等）略過並在 unsupported 註明，編輯紀錄 `history` 不讀（規格 F96、D54～D56）。
  */
 import { crc32, readPngText, setPngText } from '@/core/encode';
 import {
@@ -41,7 +43,12 @@ export interface EmbeddedToken {
     | { kind: 'pixels'; width: number; height: number; data: Uint8Array }
     | null;
   source: 'toolkit' | 'token-workshop';
+  /** token-workshop 的檔案用了本站沒有的設定（讀的時候略過；通知寫出來） */
+  unsupported?: TwUnsupported[];
 }
+
+/** token-workshop 有、本站沒有的設定：hide＝Hide a side（把一段出框藏到外框後面，b922955） */
+export type TwUnsupported = 'hide';
 
 /* ---------- base64 ---------- */
 
@@ -298,6 +305,10 @@ export function fromTokenWorkshop(
     glow: 'off',
     opacity: 100,
   });
+  /*
+   * 擺放：圖片中心的位移（R 為單位）、縮放（1＝短邊等於外框直徑）的意思和本站相同。b922955 起嵌的是裁過的圖，
+   * 位移與縮放也已經換成裁過的圖的值（原作的 cropSettings），照樣對應；縮放可以小到 0.005（normalizeView 的下限）。
+   */
   const view = normalizeView({
     x: s.ix,
     y: s.iy,
@@ -327,12 +338,15 @@ interface TwMeta {
   settings: Record<string, unknown>;
 }
 
+/** 嵌入的圖片類型：PNG、JPEG；b922955 起多了 WebP（瀏覽器存不了 WebP 時原作退回 PNG／JPEG） */
+const TW_IMAGE_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/webp'];
+
 /** 原作的 validMeta：app、圖片類型、遮罩的寬高與長度上限、settings */
 function validTwMeta(meta: unknown): meta is TwMeta {
   if (!isObj(meta) || meta.app !== 'token-workshop' || !isObj(meta.img) || !isObj(meta.mask))
     return false;
   if (!isObj(meta.settings)) return false;
-  if (meta.img.type !== 'image/png' && meta.img.type !== 'image/jpeg') return false;
+  if (typeof meta.img.type !== 'string' || !TW_IMAGE_TYPES.includes(meta.img.type)) return false;
   const M = meta.mask;
   if (!Number.isInteger(M.w) || !Number.isInteger(M.h)) return false;
   const W = M.w as number;
@@ -377,6 +391,8 @@ function parseTwPayload(pl: Uint8Array, base: Look): EmbeddedToken | null {
       image: { name: 'token-workshop', type: meta.img.type, bytes: pl.slice(4 + jl) },
       mask: { kind: 'pixels', width: M.w, height: M.h, data },
       source: 'token-workshop',
+      /* Hide a side（b922955）：本站沒有，照樣畫出整個出框；原作的檢查是 boolean，開著才算用了 */
+      ...(meta.settings.hideOn === true ? { unsupported: ['hide' as const] } : {}),
     };
   } catch {
     return null;

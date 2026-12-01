@@ -241,6 +241,8 @@ export async function loadImageFiles(
           opened.push(true);
           if (!restored.persisted) notSaved = true;
           look = e.look;
+          /* token-workshop 的 Hide a side：本站沒有，略過並說明（規格 F96、D55） */
+          if (e.unsupported?.includes('hide')) notes.push(S.twHideSkipped(f.name));
         } else {
           /* 嵌入的設定讀不出來（資料壞掉）：當成一般圖片 */
           if (e) notes.push(S.embedBroken(f.name));

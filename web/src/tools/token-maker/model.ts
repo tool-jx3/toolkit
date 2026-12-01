@@ -533,9 +533,22 @@ export function imageToToken(
   return { x: t.tx + lx * co - ly * si, y: t.ty + lx * si + ly * co };
 }
 
+/**
+ * 擺放的縮放在存檔裡的下限（比例）：token-workshop b922955（2026-11-25 起）的「Keep editable」只嵌裁過的圖，
+ * 縮放改寫成裁過的圖的值，可以小到 0.005（規格 3.8、D54）。手動調整仍是 10%～800%（RANGES.zoom）。
+ */
+export const VIEW_ZOOM_MIN = 0.005;
+
+/**
+ * 手動縮放（滾輪、按鍵、捏合、縮小到剛好）的下限：10%；讀進來的縮放已經比 10% 小時，下限是目前的值
+ * （不會一碰就跳到 10%，可以從那裡放大；縮小不會比讀進來的更小）。
+ */
+export const zoomFloor = (current: number): number =>
+  Math.max(VIEW_ZOOM_MIN, Math.min(RANGES.zoom.min / 100, current));
+
 /** 以棋子上的一點（R 為單位、相對中心）為中心縮放：那一點下的圖片不動 */
 export function zoomViewAt(v: TokenView, zoom: number, ax: number, ay: number): TokenView {
-  const z = clamp(zoom, RANGES.zoom.min / 100, RANGES.zoom.max / 100);
+  const z = clamp(zoom, zoomFloor(v.zoom), RANGES.zoom.max / 100);
   const k = z / v.zoom;
   return { ...v, zoom: z, x: ax - k * (ax - v.x), y: ay - k * (ay - v.y) };
 }
@@ -662,15 +675,15 @@ export function popOverflow(b: PopBounds, pad: number): PopOverflow {
 export const overflowMax = (o: PopOverflow): number => Math.max(o.l, o.r, o.t, o.b);
 
 /**
- * 縮小到剛好：圖片和出框以外框的中心一起縮小，直到出框都在畫布裡（縮放夾在 10～800%）。
- * 已經放得下（縮放比例 ≥ 0.9995）時 null。
+ * 縮小到剛好：圖片和出框以外框的中心一起縮小，直到出框都在畫布裡（縮放夾在 10～800%；
+ * 讀進來的縮放已經比 10% 小時不往上拉，zoomFloor）。已經放得下（縮放比例 ≥ 0.9995）時 null。
  */
 export function fitScaleView(v: TokenView, b: PopBounds, pad: number): TokenView | null {
   const L = 1 / (1 - 2 * clamp(pad, 0, 0.45));
   const far = Math.max(-b.x0, b.x1, -b.y0, b.y1);
   const s = far > 0 ? Math.min(1, L / far) : 1;
   if (s >= 0.9995) return null;
-  const z = clamp(v.zoom * s, RANGES.zoom.min / 100, RANGES.zoom.max / 100);
+  const z = clamp(v.zoom * s, zoomFloor(v.zoom), RANGES.zoom.max / 100);
   const r = z / v.zoom;
   return { ...v, zoom: z, x: v.x * r, y: v.y * r };
 }
@@ -967,7 +980,8 @@ export function normalizeView(raw: unknown): TokenView {
   return {
     x: clamp(num(v.x) ?? 0, -20, 20),
     y: clamp(num(v.y) ?? 0, -20, 20),
-    zoom: clamp(num(v.zoom) ?? 1, RANGES.zoom.min / 100, RANGES.zoom.max / 100),
+    /* 2026-12-01：下限 10% → 0.5%（token-workshop 裁過的圖的縮放）；10% 以上的值照舊 */
+    zoom: clamp(num(v.zoom) ?? 1, VIEW_ZOOM_MIN, RANGES.zoom.max / 100),
     rotate: clamp(num(v.rotate) ?? 0, -180, 180),
     flip: v.flip === true,
   };
