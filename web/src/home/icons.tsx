@@ -86,6 +86,7 @@ import {
   SquareUser,
   Stamp,
   Subtitles,
+  Sunset,
   Swords,
   Table,
   TextQuote,
@@ -194,6 +195,7 @@ const ICONS: Record<string, LucideIcon> = {
   'npc-names': Contact,
   'fantasy-gen': WandSparkles,
   'floria-veins': Sprout,
+  'yuyake-sheet': Sunset,
   'trpg-lab': FlaskConical,
   /* G10 地圖與網格 */
   battlemap: MapIcon,

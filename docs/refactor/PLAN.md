@@ -71,6 +71,7 @@
 | ccfolia-batch | CCFOLIA 角色批次產生器（2026-11-20 新收錄；劇本的 NPC 一次做成一批帶立繪與差分的 CCFOLIA 棋子） | shiki365／キャラクター一括メーカー（shiki365/character-batch-maker） | MIT | G5 |
 | char-cutin | 立繪切入產生器（2026-11-27 新收錄；放進立繪與名字做出跑團用的切入動畫：六種型、臉的自動對準、ROUND 編號、WebP／APNG〔640 × 360 自動調整到 1 MB 以下〕、影片、全員 ZIP、CCFOLIA 房間 ZIP） | あまやどり／カットインジェネレーター（BOOTH，v1.1.0 體驗版） | 未授權（條款禁止再散布與改作；只參考功能與數值） | G2 |
 | cross-section | 斷面圖產生器（2026-11-27 新收錄；建築從側面切開的斷面圖，分兩批：第一批＝縱向的建築斷面，第二批＝橫向的連結車廂與 CCFOLIA 房間 ZIP） | KIIN／階層・連結マップ制作スタジオ Pro v1.0（BOOTH 販售的工具，使用者 2026-11-27 上傳） | 未授權（ZIP 裡沒有條款，照 KIIN 一貫的處理：條款禁止再散布程式與固有意匠） | G10 |
+| yuyake-sheet | 夕色染空角色卡（2026-12-01 新收錄；TRPG『ゆうやけこやけ』〔使用者的規則翻譯『夕色染空』〕的角色卡與一桌的點數管理：緣分〔同桌的角色可以連結〕、奇妙・思念・夢・回憶的增減與紀錄、幕間結算、花費夢加強緣分、夢的分配、列印／PNG、CCFOLIA 棋子；規則書的特技、弱點與說明文不內建） | mrkb-fvtt-modules/fvtt-gss（另參考 Roll20 的 Golden Sky Stories 角色卡〔MIT，只對照欄位〕、ggg123124/Yuyake-Koyake-Card-Worker〔沒有授權，只參考功能〕） | MIT（作品：新紀元社〔TRPGライツ事務局〕，頁面內註明非官方） | G9 |
 
 ## 3. 群組（共用引擎＋同一套外框）
 
@@ -87,7 +88,7 @@
 | G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、coc-typesetter、session-log、session-report、handout-maker、session-calendar（2026-10-27 另外加入）、pdf-compress（2026-10-28 另外加入）、plot-deck（2026-11-15 另外加入） |
 | G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | pair-maker、character-select、magic-circle、acrylic-goods |
 | G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame |
-| G9 跑團輔助（2026-11-06 由「CoC 跑團輔助」改名：收錄不限 CoC） | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet（由 trpg-lab 拆出）；combat-tracker、5e-calc、fantasy-gen（2026-11 另外加入；系統通用的先攻追蹤、5e 的速查與奇幻隨機產生器，共用 `core/srd5`、`core/combat`、`core/mirror`）；floria-veins（2026-11-10 另外加入；『翠緑のフローリア』的魔法脈繪圖板，用共用的 PanZoomViewport 盤面） |
+| G9 跑團輔助（2026-11-06 由「CoC 跑團輔助」改名：收錄不限 CoC） | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet（由 trpg-lab 拆出）；combat-tracker、5e-calc、fantasy-gen（2026-11 另外加入；系統通用的先攻追蹤、5e 的速查與奇幻隨機產生器，共用 `core/srd5`、`core/combat`、`core/mirror`）；floria-veins（2026-11-10 另外加入；『翠緑のフローリア』的魔法脈繪圖板，用共用的 PanZoomViewport 盤面）；yuyake-sheet（2026-12-01 另外加入；『夕色染空』〔ゆうやけこやけ〕的角色卡，做法照 coc-sheet） |
 | G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | map-editor、grid-maker、range-ruler（由 trpg-lab 拆出）、battlemap（從 G8 移來）、map-fx（2026-10-25 另外加入；和 screenshot-fx 共用 core/imagefx，進階 3D 用 three.js）；tile-map（2026-11-05 另外加入；點陣圖塊編輯器，共用 PanZoomViewport 盤面與 core/grid，不用 Fabric） |
 
 G9 的決定（2026-10-08，使用者裁定）：trpg-lab 拆成 6 個工具（擲骰＋傷害計算合成 coc-dice、方格＋六角格合成 grid-maker、兩個量尺合成 range-ruler）、
@@ -279,6 +280,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | ccfolia-batch | CCFOLIA 角色批次產生器（2026-11-20 另外加入；速記・從劇本貼上〔日文、繁中、簡中的劇本 NPC 資料：黏在一起的寫法、括號、另一版的值、成對的標籤、傷害、小標、PDF 斷行〕、試算表、角色卡網站的 CCFOLIA 輸出 → 棋子清單〔逐行的讀法、改讀法並記住〕；×N、6／7 版與判定的寫法、秘密骰；圖片庫的立繪與差分〔名稱對應，接得上角色差分管理器的檔名〕；只有角色的房間 ZIP〔共用 @/ccfolia；500 個、8 個一列〕、素材 ZIP、角色剪貼簿 JSON；自動儲存、專案檔〔也讀原作的〕、復原 150 步） | shiki365／キャラクター一括メーカー（MIT） | MIT | G5 | ✅ | ✅ | ✅ | ✅ |
 | char-cutin | 立繪切入產生器（2026-11-27 另外加入；斬入、橫掠、眼部特寫、升起、重擊〔重擊字〕、VS〔對手或謎之剪影〕六種型，每種型各自的顏色、字型、速度、立繪放大；演員清單〔多張立繪、檔名變名字、臉的自動對準、代表色、ROUND 編號〕記在瀏覽器；WebP／APNG〔640 × 360 照原作的 7 級降畫質→降 fps 放進 1 MB〕、重複／一次、透明／單色、MP4〔不行時 WebM〕、選取的一人或全員 ZIP、CCFOLIA 房間 ZIP〔每人一個切入，名稱預設「@名字」〕；專案檔、復原） | あまやどり／カットインジェネレーター（BOOTH，v1.1.0 體驗版） | 未授權（條款禁止再散布與改作） | G2 | ✅ | ✅ | ⬜ | ⬜ |
 | cross-section | 斷面圖產生器（2026-11-27 另外加入；分兩批：第一批＝縱向的建築斷面〔地上與地下最多 12 層、每層最多 5 間的區域與拖曳的隔間、用途 13 種、內牆 7 種、祕密區域；電梯・折返樓梯・直樓梯・梯子・祕密通風管；30 種側面的設備與出現時機〔事件前／事件後〕、事件後倒下・破損；備註與編號；四種環境〔白天・平常、夜・雨、停電・緊急照明、事件後〕與淹水；GM 用／PL 用〔祕密區域偽裝成牆或地層〕；六種圖面樣式、紙的老舊、GL 標高；PNG〔整張／地圖本體／對齊 VTT 的格子、PL 用／公開差分用／GM 用、事件前後兩張〕；自動儲存、專案檔、原作的作業 JSON〕；第二批＝橫向的連結車廂、列車專用的 6 種設備、CCFOLIA 房間 ZIP；共用 core/paperWear 加 canvas 的畫法 drawPaperWear〔從 floor-plan 搬來，輸出逐指令相同〕） | KIIN／階層・連結マップ制作スタジオ Pro v1.0（BOOTH 販售的工具，使用者上傳） | 未授權（條款禁止再散布程式與固有意匠） | G10 | ✅ | ✅（第一批） | ⬜ | ⬜ |
+| yuyake-sheet | 夕色染空角色卡（2026-12-01 另外加入；一桌＝一份專案檔、好幾個角色；角色卡〔名字、真身、年齡、性別、PL、四個能力值、基本特技〔花費是數字時「使用」扣奇妙〕、追加特技與弱點、介紹、備忘〕；緣分〔小鎮固定第一列、內容 10 種的建議與提醒〔譯名照規則翻譯的本文：好感、家人、戀慕〕、連結同桌的角色時兩邊一起改、花費夢加強〔花費的表照 fvtt-gss、可以改〕〕；奇妙・思念・夢・回憶的 ±1、直接修改、照原因增減與紀錄；幕間結算〔緊密的緣分 +10；算不算小鎮與 NPC 在規則設定選，預設小鎮不算〕、夢的分配〔一次給予〕、全員幕間結算、同伴之間的緣分、新的場次、規則設定；A4 寬的角色卡〔列印／PNG〕、CCFOLIA 剪貼簿 JSON〔不做房間 ZIP〕；讀 fvtt-gss 的角色 JSON；範例自己編；用詞照使用者的 glossary.json） | mrkb-fvtt-modules/fvtt-gss | MIT（作品：新紀元社，頁面內註明非官方） | G9 | ✅ | ✅ | ⬜ | ⬜ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 
