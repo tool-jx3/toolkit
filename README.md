@@ -37,7 +37,8 @@
 [arcana-hanna](https://github.com/arcana-hanna) 與
 [CyberDelaai](https://github.com/CyberDelaai) 與
 [Sectr99](https://github.com/Sectr99) 與
-[SkyTNT](https://github.com/SkyTNT) 等人製作的網頁小工具與開源專案為靈感來源的 93 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[mrkb-fvtt-modules](https://github.com/mrkb-fvtt-modules) 與
+[SkyTNT](https://github.com/SkyTNT) 等人製作的網頁小工具與開源專案為靈感來源的 94 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 **https://tool-jx3.github.io/toolkit/**
 
@@ -108,6 +109,7 @@
 | [5e 速查計算](https://tool-jx3.github.io/toolkit/tools/5e-calc/) | 相容 5e（SRD 5.2.1）的 GM 速查：遭遇的 XP 預算與難度、挑戰等級 0～30 的快速怪物數值、能力值的點數購買與標準數組；怪物與遭遇可以一鍵加進先攻與戰鬥追蹤 |
 | [奇幻隨機產生器](https://tool-jx3.github.io/toolkit/tools/fantasy-gen/) | 跑 5e 等奇幻 TRPG 時臨時要的東西一鍵產生：NPC、委託、陷阱、地點與地名、地標、遺物、法術捲軸、法術書、獨特武器與護甲、寶藏，可以鎖定某一欄重抽，也能自己寫產生器 |
 | [魔法脈繪製工具（翠緑のフローリア）](https://tool-jx3.github.io/toolkit/tools/floria-veins/) | 同人 TRPG『翠緑のフローリア』用的魔法脈繪圖板：在方格上畫直線與多角形、把線圍出來的範圍塗色、標傷害格，PC、BOSS、隨從好幾張畫布一起管理、全員一覽、匯出 PNG，也能讀寫原作工具的資料（只有繪圖功能，不含規則書的內容） |
+| [夕色染空角色卡](https://tool-jx3.github.io/toolkit/tools/yuyake-sheet/) | 『夕色染空』（ゆうやけこやけ）的角色卡：能力值、特技與弱點、對小鎮與同伴的緣分；奇妙、思念、夢的增減都有紀錄，依緣分的深度幕間結算、花費夢加強緣分，場景結束時一次把夢分給同桌的每個角色。印成角色卡或 PNG，也能複製成 CCFOLIA 的棋子。規則書的特技與弱點不內建，自己填。 |
 | [劇本骨架抽卡](https://tool-jx3.github.io/toolkit/tools/plot-deck/) | 用卡片拼出 TRPG 劇本的骨架（不限規則系統）：選題材與氣氛，抽餘韻、導入、障礙、真相、結局、舞台、焦點、線索、NPC 與每位 PC 的關係和秘密，卡會偏向彼此合得來的；可以重抽、鎖定、自己挑，回答卡上的提問、把線索放進場景並檢查每道推理題的線索夠不夠，排成一份成品（列印／PDF、HTML、純文字，或送去劇本排版台）；現代與奇幻兩套卡，全部本站自己寫 |
 | [CCFOLIA 角色批次產生器](https://tool-jx3.github.io/toolkit/tools/ccfolia-batch/) | 把劇本的 NPC 一次做成一批 CCFOLIA 棋子：幾行速記、直接貼上劇本的 NPC 資料（日文、繁中、簡中都讀得懂）、試算表或角色卡網站匯出的資料，狀態、參數、聊天面板、立繪與表情差分一起帶進去，「×3」一次做好幾個；匯出讀入房間就出現的 ZIP |
 | [立繪切入產生器](https://tool-jx3.github.io/toolkit/tools/char-cutin/) | 放進立繪與名字，做出跑團用的角色切入動畫：斬入、橫掠、眼部特寫、升起、重擊、VS 六種型，臉的位置自動對準、小標題自動編 ROUND；匯出 WebP／APNG（自動壓到 CCFOLIA 切入的 1 MB 以下）、影片、全員 ZIP 或登錄好切入的 CCFOLIA 房間 ZIP |
@@ -268,6 +270,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `ccfolia-batch` | [CCFOLIA 角色批次產生器](https://tool-jx3.github.io/toolkit/tools/ccfolia-batch/) | [shiki365/character-batch-maker](https://github.com/shiki365/character-batch-maker) |
 | `char-cutin` | [立繪切入產生器](https://tool-jx3.github.io/toolkit/tools/char-cutin/) | [あまやどり／カットインジェネレーター](https://nureenishi.booth.pm/) |
 | `cross-section` | [斷面圖產生器](https://tool-jx3.github.io/toolkit/tools/cross-section/) | [KIIN／階層・連結マップ制作スタジオ](https://kiin.booth.pm/) |
+| `yuyake-sheet` | [夕色染空角色卡](https://tool-jx3.github.io/toolkit/tools/yuyake-sheet/) | [mrkb-fvtt-modules/fvtt-gss](https://github.com/mrkb-fvtt-modules/fvtt-gss) |
 
 開發與建置見 [web/README.md](web/README.md)；流程與規格見 [docs/refactor/](docs/refactor/PLAN.md)。
 
