@@ -92,7 +92,7 @@
 | `grid-maker` | 網格產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格產生器合併） | `6957b28` |
 | `range-ruler` | 距離量尺產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格量尺合併） | `6957b28` |
 | `coc-sheet` | CoC 7 版調查員角色卡 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板） | `6b497bd` |
-| `map-editor` | 地圖編輯器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併） | `6b497bd` |
+| `map-editor` | 地圖編輯器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生） | `6b497bd` |
 | `ai-fail` | AI 誤判梗圖產生器 | [swoonqx/ai-fails-meme-maker](https://github.com/swoonqx/ai-fails-meme-maker)（未授權） | —（新收錄，沒有舊版） |
 | `discord-color` | Discord 彩色文字產生器 | [rebane2001／Discord Colored Text Generator](https://gist.github.com/rebane2001/07f2d8e80df053c70a1576d27eabe97c)（公有領域，Unlicense） | —（新收錄，沒有舊版） |
 | `scenario-text` | 劇本文字產生器 | [shiki365/scenario-text-maker](https://github.com/shiki365/scenario-text-maker)（MIT） | —（新收錄，沒有舊版） |
@@ -243,6 +243,8 @@
 `coc-dice`、`coc-npc`、`coc-sheet`、`map-editor`、`grid-maker`、`range-ruler` 由違法建築的 TRPG 實驗室拆開改寫，見下面「trpg-lab」一節。
 
 `battlemap` 的格局（2026-10）參考 ondras/rot.js（BSD-3-Clause，commit `46782e2`）的地圖產生器改寫：挖掘式（Digger）、均勻房間（Uniform）、格狀房間（Rogue）、天然洞窟（Cellular）、分割法／Eller／蜿蜒三種迷宮；沒有加 npm 相依，演算法用本站的種子亂數重寫（每種參考 rot.js 的哪個檔、刻意的差異寫在 [docs/refactor/specs/battlemap.md](docs/refactor/specs/battlemap.md)），rot.js 的著作權聲明與授權全文和原作 usagineko 的 MIT 一起放在 `web/src/tools/battlemap/UPSTREAM_LICENSE`。
+
+`map-editor` 的隨機產生（2026-12）參考 AlexisRodenas/eugea-map-maker（MIT，commit `a46c068`）的村鎮與城市產生器改寫：道路、建築的種類與大小、各種建築的隔間與擺設、城市的區、城牆與城門等規則與數值照原作，用本站的種子亂數與地圖編輯器的物件重寫；名字（建築、區、城市）是本站寫的繁中，平面擺設的 42 個圖章由本站自己畫（刻意的差異寫在 [docs/refactor/specs/map-editor.md](docs/refactor/specs/map-editor.md) 的 D37～D53）。原作的授權全文和 ihoukentiku 的 MIT 一起放在 `web/src/tools/map-editor/UPSTREAM_LICENSE`。
 
 新版用到的 npm 套件與授權，建置時自動整理在網站的 [assets/build/THIRD_PARTY_NOTICES.md](https://tool-jx3.github.io/toolkit/assets/build/THIRD_PARTY_NOTICES.md)（建置產物，不在 repo 裡）。
 
