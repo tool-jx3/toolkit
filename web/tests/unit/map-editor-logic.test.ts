@@ -561,13 +561,16 @@ describe('地圖資料', () => {
     expect(unwrapMapJson(null)).toBeNull();
   });
 
-  it('自訂素材的名稱與 id；內建裝飾 56 個', () => {
+  it('自訂素材的名稱與 id；內建裝飾 98 個（舊版的 56 個＋本站的平面擺設 42 個，2026-12-01）', () => {
     expect(assetName('石板地.png', '圖樣')).toBe('石板地');
     expect(assetName('.png', '圖樣')).toBe('圖樣');
     expect(assetName('a'.repeat(40), '圖樣')).toHaveLength(24);
     expect(userAssetId('user-pat', 0, () => 0.5)).toBe('user-pat-0i');
-    expect(DECORS).toHaveLength(56);
-    expect(new Set(DECORS.map((d) => d.id)).size).toBe(56);
+    expect(DECORS).toHaveLength(98);
+    expect(new Set(DECORS.map((d) => d.id)).size).toBe(98);
+    expect(DECORS.filter((d) => d.genres.includes('plan'))).toHaveLength(42);
+    /* 舊版的 56 個照舊在前面（順序不變） */
+    expect(DECORS.slice(0, 56).every((d) => !d.genres.includes('plan'))).toBe(true);
   });
 });
 

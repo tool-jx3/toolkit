@@ -100,6 +100,16 @@ test('搜尋：名稱、說明或分類符合每個詞的才列出，沒有結�
   await expect(cards(page)).toHaveCount(entries.length);
 });
 
+test('搜尋「村鎮」「城市」找得到地圖編輯器（隨機產生村鎮與城市，2026-12-01）', async ({ page }) => {
+  await page.goto('/');
+  const tool = getTool('map-editor');
+  if (!tool) throw new Error('map-editor 不在 registry');
+  for (const q of ['村鎮', '城市 平面圖']) {
+    await search(page).fill(q);
+    await expect(page.getByRole('link', { name: startsWith(tool.name) })).toBeVisible();
+  }
+});
+
 test('頁尾只列靈感來源，每個已上線工具的出處都在', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');

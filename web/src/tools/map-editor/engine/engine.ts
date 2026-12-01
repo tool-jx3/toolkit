@@ -475,6 +475,23 @@ export class MapEngine {
     this.afterViewChange();
   }
 
+  /** 縮放、平移到整個範圍（世界座標）放得進畫面（隨機產生的地圖第一次開啟時） */
+  fitWorld(x: number, y: number, w: number, h: number): void {
+    const cw = this.canvas.width;
+    const ch = this.canvas.height;
+    if (!(w > 0 && h > 0 && cw > 0 && ch > 0)) return;
+    const z = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.min(cw / w, ch / h) * 0.95));
+    this.canvas.setViewportTransform([
+      z,
+      0,
+      0,
+      z,
+      Math.round((cw - w * z) / 2 - x * z),
+      Math.round((ch - h * z) / 2 - y * z),
+    ]);
+    this.afterViewChange();
+  }
+
   private panBy(dx: number, dy: number): void {
     const v = [...this.canvas.viewportTransform] as TMat2D;
     v[4] = Math.round(v[4] + dx);

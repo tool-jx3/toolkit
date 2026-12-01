@@ -2,7 +2,16 @@
  * 地圖一覽（規格 1.1）：卡片（縮圖、網格種類、名稱、更新時間）、新增、複製、重新命名、匯出 JSON、刪除、讀取 JSON、
  * 舊版存檔的搬移（F011）。
  */
-import { Copy, Download, FileJson, Map as MapIcon, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  Copy,
+  Dices,
+  Download,
+  FileJson,
+  Map as MapIcon,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { downloadText, pickFiles, readAsText } from '@/core/files';
 import type { MapGridType } from '@/core/grid';
@@ -18,6 +27,7 @@ import {
   useToast,
   WindowDrop,
 } from '@/ui';
+import { GenerateDialog } from './GenerateDialog';
 import { formatMapDate, type MapMeta, mapJsonFileName } from './model';
 import { NewMapDialog, todayLabel } from './NewMapDialog';
 import {
@@ -50,6 +60,7 @@ export function MapList({ onOpen, flash, onFlashShown }: MapListProps) {
   const [maps, setMaps] = useState<MapMeta[] | null>(null);
   const [migrated, setMigrated] = useState(0);
   const [creating, setCreating] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [renaming, setRenaming] = useState<MapMeta | null>(null);
   const toast = useToast();
   const confirm = useConfirm();
@@ -161,6 +172,9 @@ export function MapList({ onOpen, flash, onFlashShown }: MapListProps) {
         <Button variant="primary" icon={<Plus />} onClick={() => setCreating(true)}>
           {S.list.newMap}
         </Button>
+        <Button icon={<Dices />} onClick={() => setGenerating(true)} title={S.gen.dialog.openHint}>
+          {S.gen.dialog.open}
+        </Button>
         <Button icon={<FileJson />} onClick={() => void pickJson()}>
           {S.list.importJson}
         </Button>
@@ -266,7 +280,16 @@ export function MapList({ onOpen, flash, onFlashShown }: MapListProps) {
       <UsageSection persistKey="map-editor">
         <Usage />
       </UsageSection>
-      <NewMapDialog open={creating} onOpenChange={setCreating} onCreate={create} />
+      <NewMapDialog
+        open={creating}
+        onOpenChange={setCreating}
+        onCreate={create}
+        onGenerate={() => {
+          setCreating(false);
+          setGenerating(true);
+        }}
+      />
+      <GenerateDialog open={generating} onOpenChange={setGenerating} onCreated={onOpen} />
       <RenameDialog
         target={renaming}
         onClose={() => setRenaming(null)}

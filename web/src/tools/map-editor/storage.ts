@@ -149,6 +149,25 @@ export async function createMap(name: string, gridType: MapData['gridType']): Pr
   return meta;
 }
 
+/** 新增一張已經有內容的地圖（隨機產生，F206）；縮圖是產生時的預覽 */
+export async function createMapFromData(
+  name: string,
+  data: MapData,
+  thumbnail: string | null,
+): Promise<MapMeta> {
+  const now = new Date().toISOString();
+  const meta: MapMeta = {
+    id: await freshId(),
+    name,
+    gridType: data.gridType,
+    createdAt: now,
+    updatedAt: now,
+    thumbnail,
+  };
+  await putMap(meta, data);
+  return meta;
+}
+
 /** 複製（F005） */
 export async function duplicateMap(id: string, name: string): Promise<MapMeta | null> {
   const meta = await getMeta(id);
