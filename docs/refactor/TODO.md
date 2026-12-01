@@ -154,6 +154,7 @@
 - room-zip 的 e2e「淡入淡出動態圖：從素材產生 APNG…」與「…產生中按 Esc 也關閉…（F285）」：2026-11-20 這個容器的 Chromium 153（headless）下兩項都在點「淡入淡出動態圖」時逾時——按鈕被頁首（sticky）與下方的「已選 1 張」批次面板（sticky）擋住，Playwright 捲動後仍被蓋住。main `a2223e0` 也一樣（不是 11-20 這批造成的）。修法：點之前把按鈕捲到畫面中間（`scrollIntoView({ block: 'center' })`），或檢查窄高度時批次面板是否該蓋住素材頁的按鈕（可能是真的版面問題）。（2026-11-20）
 - music-frame 的 e2e「影片（逐格）：有音樂的區間 → MP4」假設瀏覽器有 AAC 編碼器：2026-11-20 這個容器的 Chromium 153（headless）`AudioEncoder.isConfigSupported(mp4a.40.2)` 是 false，照規格 3.x 只給 MOV（H.264＋PCM），這一項找不到 MP4 而失敗（其餘 28 項通過；和當天的改動無關）。把斷言改成依瀏覽器的能力（有 AAC 驗 MP4、沒有驗 MOV 的封裝與聲音）。（2026-11-20）
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
+- cutin（切入素材產生器）的「匯出 APNG」「匯出 PNG」（`ExportArea.tsx`）在 320 寬時文字超出按鈕（2026-12-01 vhs-frame 驗證時順便量到；改版前就這樣）：照 vhs-frame 樣子按鈕的做法讓它換行或改短。
 
 ## 四、先觀察
 
