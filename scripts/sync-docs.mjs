@@ -28,6 +28,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkData } from './sync-docs-check.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -67,43 +68,8 @@ const live = TOOLS.filter((t) => t.status === 'live');
 const liveById = new Map(live.map((t) => [t.id, t]));
 const docs = (t) => TOOL_DOCS[t.id] ?? {};
 
-/* ---- 資料的檢查 ---- */
-const errors = [];
-for (const t of live) {
-  if (!Object.hasOwn(TOOL_DOCS, t.id)) {
-    errors.push(`docs/tools.mjs 的 TOOL_DOCS 沒有「${t.id}」：每個已上線的工具都要有一筆（欄位見檔案開頭的說明）`);
-  }
-  if (!t.inspiration && !TOOL_DOCS[t.id]?.sources) {
-    errors.push(`「${t.id}」是原創工具（registry 沒有 inspiration）：TOOL_DOCS 要寫 sources`);
-  }
-  if (!t.inspiration && !README_INTRO.notes.some((n) => n.includes(t.name))) {
-    errors.push(`「${t.name}」是原創工具：README_INTRO.notes 要有一條提到它`);
-  }
-  if (t.inspiration && !t.inspiration.url && !TOOL_DOCS[t.id]?.authorUnknown) {
-    errors.push(`「${t.id}」的靈感來源沒有網址，找不到作者：作者不明的話在 TOOL_DOCS 寫 authorUnknown: true`);
-  }
-}
-for (const a of AUTHORS) {
-  if (!a.name || !a.url) errors.push(`AUTHORS 的每一位都要有 name 與 url：${JSON.stringify(a)}`);
-}
-for (const id of Object.keys(TOOL_DOCS)) {
-  if (!liveById.has(id)) errors.push(`TOOL_DOCS 的「${id}」不在 registry 或還沒上線（status 不是 live）`);
-}
-for (const id of Object.keys(EXTERNAL_DOCS)) {
-  if (liveById.has(id)) errors.push(`EXTERNAL_DOCS 的「${id}」和 registry 的工具同 id`);
-}
-for (const [table, ids] of Object.entries(ORDER)) {
-  const known = table === 'readmeList' ? [...liveById.keys(), ...Object.keys(EXTERNAL_DOCS)] : [...liveById.keys()];
-  for (const id of ids) if (!known.includes(id)) errors.push(`ORDER.${table} 的「${id}」不是已上線的工具`);
-  const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
-  if (dup.length) errors.push(`ORDER.${table} 重複：${dup.join('、')}`);
-}
-for (const g of Object.keys(PLAN_GROUPS)) {
-  if (!Object.hasOwn(GROUPS, g)) errors.push(`PLAN_GROUPS 的「${g}」不是 registry 的群組`);
-}
-for (const g of new Set(live.map((t) => t.group))) {
-  if (!Object.hasOwn(PLAN_GROUPS, g)) errors.push(`PLAN_GROUPS 沒有群組「${g}」（有已上線的工具）`);
-}
+/* ---- 資料的檢查（scripts/sync-docs-check.mjs） ---- */
+const errors = checkData({ TOOLS, GROUPS }, data);
 if (errors.length) fail(errors);
 
 /* ---- 作者清單 ---- */
@@ -264,6 +230,26 @@ const END = /^<!-- tools:([\w-]+):end -->$/;
 /** 回傳改寫後的全文與每個區塊的新舊內容；標記有問題時記進 errors */
 function rewrite(file, regions) {
   const lines = readFileSync(path.join(root, file), 'utf8').split('\n');
+  const count = (re, name) => lines.filter((l) => l.match(re)?.[1] === name).length;
+  const names = new Set(lines.map((l) => (l.match(BEGIN) ?? l.match(END))?.[1]).filter(Boolean));
+  let broken = false;
+  for (const name of names) {
+    const [b, e] = [count(BEGIN, name), count(END, name)];
+    if (b > 1 || e > 1) {
+      errors.push(`${file}：tools:${name} 的開始標記有 ${b} 個、結束標記有 ${e} 個（各只能一個）`);
+      broken = true;
+    }
+  }
+  for (let i = 0, open = null; i < lines.length; i++) {
+    const b = lines[i].match(BEGIN)?.[1];
+    if (b && open) {
+      errors.push(`${file}：第 ${i + 1} 行的 tools:${b} 開始標記在 tools:${open} 的開始與結束之間`);
+      broken = true;
+    }
+    if (b) open = b;
+    if (END.test(lines[i])) open = null;
+  }
+  if (broken) return { text: lines.join('\n'), changes: [] };
   const out = [];
   const changes = [];
   const seen = new Set();

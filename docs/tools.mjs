@@ -23,8 +23,14 @@ export const NO_LEGACY = '—（新收錄，沒有舊版）';
  *   （`[名稱](網址)`，沒有網址時只有名稱）；原創工具（registry 沒有 `inspiration`）一定要寫。
  * - `attribution`：ATTRIBUTION「本站重寫的工具（靈感來源）」表的靈感來源欄（Markdown，通常再加上原作的授權）。省略時同 `sources`。
  * - `legacy`：ATTRIBUTION 的「舊版所在的 commit」欄（Markdown）。省略時是 `NO_LEGACY`。
+ * - `inspirationName`：`sources`／`attribution` 刻意不用 registry 的靈感來源名稱時（例如寫原作者網站的名稱），記下 registry 的名稱。
  * - `authorUnknown: true`：靈感來源的作者不明。不列進作者清單，算進「作者不明」的工具數（README、ATTRIBUTION 的開頭）。
  *   registry 的靈感來源沒有網址的工具一定要寫（否則 sync-docs 找不到作者而失敗）。
+ *
+ * 自己寫了 `sources`／`attribution` 的工具，registry 的靈感來源改了也不會自動跟著變，所以 sync-docs 檢查（`scripts/sync-docs-check.mjs`）：
+ * 這兩欄要連到 registry 的靈感來源網址（GitHub Pages 的 `<帳號>.github.io/<repo>/` 也可以連那個 repo），也要寫到靈感來源的名稱
+ * （不看最後的（…）、全形與半形的斜線、大小寫）；寫了 `inspirationName` 的工具改成檢查它和 registry 的名稱相同。
+ * 對不上時 sync-docs 失敗，說是哪個工具、哪一欄。
  *
  * 順序不影響產生的表（見下面的 `ORDER`）；這裡照 registry 的順序排。
  */
@@ -410,6 +416,7 @@ export const TOOL_DOCS = {
     legacy: '`6b497bd`',
   },
   'house-rules': {
+    inspirationName: 'くま。／CoCハウスルール表メーカー',
     readme:
       '把 CoC 6 版／7 版團的房規整理成一張表：從常見的規則勾選、調整數值、寫注記，匯出 PNG、純文字或 Markdown',
     attribution:
@@ -451,6 +458,7 @@ export const TOOL_DOCS = {
       '[sotsotssi/char-quadrant](https://github.com/sotsotssi/char-quadrant)、[sotsotssi/visual-coupling-map](https://github.com/sotsotssi/visual-coupling-map)（都未授權）',
   },
   'floor-plan': {
+    inspirationName: 'くま。／TRPG室内図メーカー',
     readme:
       '探索場景用的室內平面圖：從住宅、洋館、飯店、醫院、廢墟等範本開始擺房間（牆自動產生）、門窗與家具（可以一鍵套用書房、臥室等內裝），圓形、八角形、船體等曲線的房間與船的甲板，夜裡只有燭台與窗邊亮著的光源，所有樓層疊起來的立體樓層圖與樓層總覽、PL 看不到的祕密樓層，把房間藏成「？？？」再沿著移動路線一步步公開的演出（影片、逐步公開 ZIP），事件前與事件後兩個狀態（血跡只在事件後、家具倒下、窗戶破掉、停電），和室的榻榻米與暖桌、屏風、石燈籠等和風素材，GM 用、PL 用與揭露用分開匯出 PNG',
     sources:
@@ -634,6 +642,7 @@ export const TOOL_DOCS = {
       '[Xelltis エノキ／Kadan](https://www.xelltis.com/)（BOOTH 販售的工具，All rights reserved；條款禁止再散布、整批轉載收錄的卡文、用收錄的卡文做同目的的製品：只參考功能）',
   },
   'ccfolia-batch': {
+    inspirationName: 'shiki365／キャラクター一括メーカー',
     readme:
       '把劇本的 NPC 一次做成一批 CCFOLIA 棋子：幾行速記、直接貼上劇本的 NPC 資料（日文、繁中、簡中都讀得懂）、試算表或角色卡網站匯出的資料，狀態、參數、聊天面板、立繪與表情差分一起帶進去，「×3」一次做好幾個；匯出讀入房間就出現的 ZIP',
     sources:

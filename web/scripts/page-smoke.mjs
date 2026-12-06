@@ -1,6 +1,6 @@
 /**
  * 開每一頁的 smoke：用 http-server 開建置好的網站（dist/），Chromium 開首頁與每一個已上線的工具頁，檢查
- * - 開頁到網路靜下來之前沒有 pageerror 與 console.error；
+ * - 開頁到網路靜下來（連續 0.5 秒沒有進行中的請求，含 iframe）之前沒有 pageerror 與 console.error；
  * - 工具頁的頁首（<header>）只有一個 <h1>，文字等於 registry 的名稱（預覽裡的文件自己的 <h1>，例如 coc-typesetter
  *   書頁的標題，不算；有的話列在結果後面）；
  * - 頁尾的靈感來源（名稱與連結）和 registry 相同；原創工具（沒有 inspiration）沒有靈感來源頁尾；
@@ -10,12 +10,13 @@
  * CI（.github/workflows/deploy.yml）在建置之後跑。只用 Playwright 的瀏覽器，不跑 e2e 的測試。
  *
  * 環境變數：
- * - SMOKE_PORT：http-server 的 port（預設 8124）。
+ * - SMOKE_PORT：http-server 的 port（預設 8124）。開始前先確認沒有別的程式佔著，被佔用就失敗（免得測到別份 dist）。
  * - SMOKE_WORKERS：同時開幾頁（預設 4）。
  * - SMOKE_ONLY：只開這些頁（逗號分隔的工具 id，`home` 是首頁），查單一頁時用。
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { createServer } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
@@ -29,6 +30,8 @@ const ONLY = process.env.SMOKE_ONLY?.split(',').filter(Boolean);
 const BASE = `http://127.0.0.1:${PORT}/`;
 /* 單一頁的上限：開頁、等 <h1>、等網路靜下來各自的逾時 */
 const PAGE_TIMEOUT = 30_000;
+/* 網路要連續這麼久沒有進行中的請求，才算靜下來（同 Playwright 的 networkidle） */
+const QUIET_MS = 500;
 
 /* 同 playwright.config.ts：沒有指定瀏覽器的位置時用系統預裝的 */
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync('/opt/pw-browsers')) {
@@ -117,6 +120,38 @@ async function checkTool(page, tool) {
   };
 }
 
+/**
+ * 自己記進行中的請求（含 iframe 的），等到連續 QUIET_MS 沒有進行中的請求。
+ * 不用 Playwright 的 `waitForLoadState('networkidle')`：它的 networkidle 觸發過一次之後，同一個 frame 再有請求
+ * （例如 OBS 工具的預覽 iframe 晚一點才載的字型）結束時不會重新計時，偶爾就永遠等不到（2026-12-06 修正輪查到）。
+ */
+function trackNetwork(page) {
+  const inflight = new Set();
+  let changed = Date.now();
+  page.on('request', (r) => {
+    inflight.add(r);
+    changed = Date.now();
+  });
+  const done = (r) => {
+    inflight.delete(r);
+    changed = Date.now();
+  };
+  page.on('requestfinished', done);
+  page.on('requestfailed', done);
+  return async function quiet() {
+    const deadline = Date.now() + PAGE_TIMEOUT;
+    while (inflight.size || Date.now() - changed < QUIET_MS) {
+      if (Date.now() > deadline) {
+        const urls = [...inflight].slice(0, 3).map((r) => r.url());
+        throw new Error(
+          `網路 ${PAGE_TIMEOUT / 1000} 秒內沒有靜下來（還在等：${urls.join('、') || '—'}）`,
+        );
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    }
+  };
+}
+
 async function visit(browser, target) {
   const started = Date.now();
   const context = await browser.newContext({
@@ -127,6 +162,7 @@ async function visit(browser, target) {
   });
   const page = await context.newPage();
   page.setDefaultTimeout(PAGE_TIMEOUT);
+  const networkQuiet = trackNetwork(page);
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror：${e.message}`));
   page.on('console', (m) => {
@@ -142,8 +178,8 @@ async function visit(browser, target) {
       .locator(target.key === 'home' ? 'h1' : 'header h1')
       .first()
       .waitFor({ state: 'visible' });
-    /* 延遲載入的區塊與它們的錯誤：等到網路靜下來（Playwright 的 networkidle：0.5 秒沒有連線） */
-    await page.waitForLoadState('networkidle', { timeout: PAGE_TIMEOUT });
+    /* 延遲載入的區塊與它們的錯誤：等到網路靜下來（連續 0.5 秒沒有進行中的請求） */
+    await networkQuiet();
     result = await target.check(page);
   } catch (e) {
     result = { problems: [`開頁失敗：${e instanceof Error ? e.message.split('\n')[0] : e}`] };
@@ -167,9 +203,31 @@ async function waitForServer(child) {
   throw new Error(`http-server 30 秒內沒有回應（${BASE}）`);
 }
 
+/** port 沒被佔用時 resolve；被佔用（或不能用）時 reject，訊息說明怎麼辦 */
+function ensurePortFree() {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.once('error', (e) =>
+      reject(
+        new Error(
+          `port ${PORT} 不能用（${e.code ?? e.message}）：可能有別的伺服器（例如別份 dist 的 http-server）佔著。` +
+            '關掉它，或用 SMOKE_PORT 換一個 port',
+        ),
+      ),
+    );
+    probe.listen(PORT, '127.0.0.1', () => probe.close(resolve));
+  });
+}
+
 async function main() {
   if (!existsSync(path.join(distDir, 'index.html'))) {
     console.error('找不到 dist/index.html：先 npm run build');
+    process.exit(2);
+  }
+  try {
+    await ensurePortFree();
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : e);
     process.exit(2);
   }
   const t0 = Date.now();

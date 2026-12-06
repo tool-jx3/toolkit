@@ -7,5 +7,8 @@
     "test": "node tests/smoke.mjs",
     "sync-docs": "node scripts/sync-docs.mjs"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.18"
+  }
 }

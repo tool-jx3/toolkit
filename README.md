@@ -176,7 +176,7 @@ npm run preview    # http://localhost:8123/
 
 ```
 npm test           # repo 的靜態檢查：轉址頁、沒有建置產物與舊版檔案、每個上線工具的規格與文件、文件的工具表和 registry 一致（無外部相依）
-npm run sync-docs  # 從 web/src/registry.ts 與 docs/tools.mjs 重新產生 README、ATTRIBUTION、PLAN 的工具表與工具數
+npm run sync-docs  # 從 web/src/registry.ts 與 docs/tools.mjs 重新產生 README、ATTRIBUTION、PLAN 的工具表與工具數（Node 22.18 以上）
 cd web
 npm run lint       # Biome
 npm run typecheck  # 兩個 tsconfig
