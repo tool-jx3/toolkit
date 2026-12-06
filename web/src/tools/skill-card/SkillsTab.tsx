@@ -1,6 +1,6 @@
 /** 「技能」分頁（規格 F32～F46）：技能清單（新增、複製、刪除、前後移）與選取的那一格的欄位 */
 import { ArrowDown, ArrowUp, Copy, Plus, Tags, Trash2 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   Button,
   Field,
@@ -18,6 +18,7 @@ import {
 } from '@/ui';
 import { IconPicker } from './IconPicker';
 import { KeywordPicker } from './KeywordPicker';
+import { useKeywordSuggest } from './KeywordSuggest';
 import { insertMark, unknownMarks } from './markup';
 import {
   ATTACK_TYPES,
@@ -159,7 +160,21 @@ function DescField({ skill }: { skill: Skill }) {
   const [open, setOpen] = useState(false);
   const keywords = useDoc((s) => s.data.keywords);
   const pack = activePack(useLibrary((l) => l.data));
-  const unknown = unknownMarks(skill.desc, { keywords, packStatus: packStatusOf(pack) });
+  const packStatus = packStatusOf(pack);
+  const ctx = useMemo(() => ({ keywords, packStatus }), [keywords, packStatus]);
+  const unknown = unknownMarks(skill.desc, ctx);
+  /* 打 [ 時的建議（F45） */
+  const suggest = useKeywordSuggest({
+    textarea: ref,
+    ctx,
+    apply: (text) => {
+      if (text.length > LEN.desc) return false;
+      updateSkill(skill.id, (s) => {
+        s.desc = text;
+      });
+      return true;
+    },
+  });
   const insert = (name: string) => {
     const el = ref.current;
     const start = el?.selectionStart ?? skill.desc.length;
@@ -193,20 +208,31 @@ function DescField({ skill }: { skill: Skill }) {
       }
     >
       <div className="flex min-w-0 flex-col gap-1.5">
-        <TextArea
-          ref={ref}
-          value={skill.desc}
-          rows={6}
-          maxLength={LEN.desc}
-          data-testid="skill-desc"
-          onFocus={gesture.begin}
-          onBlur={gesture.commit}
-          onChange={(e) =>
-            updateSkill(skill.id, (s) => {
-              s.desc = e.target.value;
-            })
-          }
-        />
+        <div className="relative min-w-0">
+          <TextArea
+            ref={ref}
+            value={skill.desc}
+            rows={6}
+            maxLength={LEN.desc}
+            data-testid="skill-desc"
+            {...suggest.inputProps}
+            onFocus={gesture.begin}
+            onBlur={() => {
+              suggest.close();
+              gesture.commit();
+            }}
+            onChange={(e) => {
+              updateSkill(skill.id, (s) => {
+                s.desc = e.target.value;
+              });
+              suggest.afterChange(e);
+            }}
+          />
+          {suggest.list}
+        </div>
+        <p className="sr-only" role="status">
+          {suggest.status}
+        </p>
         {unknown.length ? <Notice tone="warning">{S.skills.unknown(unknown)}</Notice> : null}
         <KeywordPicker
           open={open}

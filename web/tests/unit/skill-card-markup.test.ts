@@ -1,7 +1,8 @@
 /**
  * 技能卡產生器的關鍵字標記與說明的排版（規格 F40～F44、3.3）：
  * [名字] 的切分與比對（硬幣、自己的關鍵字、素材包的狀態效果、找不到的照原樣）、插入、
- * 文字與圖示的換行（中日韓逐字、英文以單字、句讀不放行首、圖示黏著名字、換行）。
+ * 文字與圖示的換行（中日韓逐字、英文以單字、句讀不放行首、圖示黏著名字、換行）；
+ * 打 `[` 時的建議（F45：游標前的查詢、建議清單的內容與順序、選了之後的文字與游標）。
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -12,13 +13,16 @@ import {
   textUnits,
 } from '@/tools/skill-card/layout';
 import {
+  completeMark,
   insertMark,
   keywordIndex,
   markKey,
+  markQueryAt,
   type PackStatus,
   parseMarks,
   plainText,
   resolveMark,
+  suggestMarks,
   unknownMarks,
 } from '@/tools/skill-card/markup';
 import type { Keyword } from '@/tools/skill-card/model';
@@ -114,6 +118,76 @@ describe('insertMark', () => {
     expect(insertMark('給予層', 2, 2, '燃燒')).toEqual({ text: '給予[燃燒]層', caret: 6 });
     expect(insertMark('給予XX層', 2, 4, '燃燒')).toEqual({ text: '給予[燃燒]層', caret: 6 });
     expect(insertMark('', 5, 9, 'a')).toEqual({ text: '[a]', caret: 3 });
+  });
+});
+
+describe('打 [ 時的建議（F45）', () => {
+  it('markQueryAt：同一行最近的 [ 到游標之間；有 ]、換行、太長時不是', () => {
+    expect(markQueryAt('給予[燃', 4)).toEqual({ start: 2, query: '燃' });
+    expect(markQueryAt('給予[', 3)).toEqual({ start: 2, query: '' });
+    expect(markQueryAt('[a] [b', 6)).toEqual({ start: 4, query: 'b' });
+    expect(markQueryAt('[a [b', 5)).toEqual({ start: 3, query: 'b' });
+    expect(markQueryAt('[ab]', 4)).toBeNull();
+    expect(markQueryAt('[ab]c', 2)).toEqual({ start: 0, query: 'a' });
+    expect(markQueryAt('[a\nb', 4)).toBeNull();
+    expect(markQueryAt('沒有', 2)).toBeNull();
+    expect(markQueryAt(`[${'字'.repeat(40)}`, 41)).toEqual({ start: 0, query: '字'.repeat(40) });
+    expect(markQueryAt(`[${'字'.repeat(41)}`, 42)).toBeNull();
+  });
+
+  it('suggestMarks：關鍵字 → 硬幣 → 狀態效果；同名只列一次（照畫的那一種）', () => {
+    const all = suggestMarks('', ctx);
+    expect(all.items.map((i) => `${i.kind}:${i.name}`)).toEqual([
+      'keyword:燃燒',
+      'keyword:使用時',
+      'keyword:Attack Up',
+      ...Array.from({ length: 9 }, (_, i) => `coin:硬幣${i + 1}`),
+      'pack:Shield Up',
+    ]);
+    expect(all.total).toBe(13);
+    /* 同名的第一個關鍵字（dup 不列）；狀態效果的「燃燒」被關鍵字蓋掉 */
+    expect(all.items[0]).toMatchObject({ kind: 'keyword', keyword: { id: '燃燒' } });
+  });
+
+  it('suggestMarks：比對不分大小寫、全形半形、空白與底線；開頭相符的排前面', () => {
+    expect(suggestMarks('shield_u', ctx).items.map((i) => i.name)).toEqual(['Shield Up']);
+    expect(suggestMarks('ＵＰ', ctx).items.map((i) => i.name)).toEqual(['Attack Up', 'Shield Up']);
+    expect(suggestMarks('硬幣3', ctx).items.map((i) => i.name)).toEqual(['硬幣3']);
+    expect(suggestMarks('時', ctx).items.map((i) => i.name)).toEqual(['使用時']);
+    const k = { keywords: [kw('大燃燒'), kw('燃燒之後'), kw('燃')], packStatus: new Map() };
+    expect(suggestMarks('燃', k).items.map((i) => i.name)).toEqual(['燃燒之後', '燃', '大燃燒']);
+    expect(suggestMarks('找不到', ctx)).toEqual({ items: [], total: 0 });
+  });
+
+  it('suggestMarks：叫「硬幣1」的關鍵字與空白的名字不列；最多 limit 個', () => {
+    const k = { keywords: [kw('硬幣 1'), kw('  '), kw('a')], packStatus: new Map() };
+    expect(
+      suggestMarks('', k)
+        .items.map((i) => `${i.kind}:${i.name}`)
+        .slice(0, 2),
+    ).toEqual(['keyword:a', 'coin:硬幣1']);
+    const r = suggestMarks('', ctx, 5);
+    expect(r.items).toHaveLength(5);
+    expect(r.total).toBe(13);
+  });
+
+  it('completeMark：[查詢 換成 [名字]（後面緊接的 ] 一起），游標在 ] 後面', () => {
+    expect(completeMark('給予[燃層', { start: 2, query: '燃' }, 4, '燃燒')).toEqual({
+      text: '給予[燃燒]層',
+      caret: 6,
+    });
+    expect(completeMark('[ab]c', { start: 0, query: 'a' }, 2, 'x')).toEqual({
+      text: '[x]b]c',
+      caret: 3,
+    });
+    expect(completeMark('[a]c', { start: 0, query: 'a' }, 2, '燃燒')).toEqual({
+      text: '[燃燒]c',
+      caret: 4,
+    });
+    expect(completeMark('[', { start: 0, query: '' }, 1, '硬幣1')).toEqual({
+      text: '[硬幣1]',
+      caret: 5,
+    });
   });
 });
 
