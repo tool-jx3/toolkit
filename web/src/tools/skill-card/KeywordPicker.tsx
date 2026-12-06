@@ -33,10 +33,13 @@ export function KeywordPicker({
   open,
   onOpenChange,
   onPick,
+  returnFocus,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   onPick: (name: string) => void;
+  /** 關閉後焦點回到這個元素（打開對話框的按鈕） */
+  returnFocus?: HTMLElement | null;
 }) {
   const keywords = useDoc((s) => s.data.keywords);
   const lib = useLibrary((l) => l.data);
@@ -56,7 +59,13 @@ export function KeywordPicker({
   };
   const none = !mine.length && !coins.length && !packShown.length;
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={S.picker.title} size="lg">
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={S.picker.title}
+      size="lg"
+      returnFocus={returnFocus ?? null}
+    >
       <div className="flex min-w-0 flex-col gap-3">
         <TextInput
           type="search"

@@ -24,14 +24,15 @@ import {
   ATTR_IDS,
   CARD_KINDS,
   type Card,
+  cleanRatio,
   currentCard,
+  GRADE_UI_CLASSES,
   GRADES,
   type Grade,
   LAYOUTS,
   LEN,
   RANGE,
-  RESIST_COLORS,
-  resistTier,
+  resistGrade,
   SIZE,
   TRAIT_LIMIT,
 } from './model';
@@ -40,15 +41,14 @@ import { PORTRAIT_ASPECT } from './render';
 import { assets, gesture, updateCard, useDoc, useUi } from './store';
 import { S } from './strings';
 
+/** 倍率：兩位小數（0～9.99） */
+const RATIO_DIGITS = 2;
+
 const useCard = (): Card => useDoc((s) => currentCard(s.data));
 
 function TierBadge({ value }: { value: number }) {
-  const t = resistTier(value);
-  return (
-    <span className="text-xs font-bold" style={{ color: RESIST_COLORS[t] }}>
-      {S.resist[t]}
-    </span>
-  );
+  const t = resistGrade(value);
+  return <span className={`text-xs font-bold ${GRADE_UI_CLASSES[t]}`}>{S.resist[t]}</span>;
 }
 
 function Basics() {
@@ -340,10 +340,11 @@ function StatsSection() {
               value={c.attrResist[i]}
               range={RANGE.resist}
               step={0.1}
+              precision={RATIO_DIGITS}
               labelSuffix={<TierBadge value={c.attrResist[i]} />}
               onChange={(v) =>
                 updateCard((x) => {
-                  x.attrResist[i] = Math.round(v * 100) / 100;
+                  x.attrResist[i] = cleanRatio(v);
                 })
               }
             />
@@ -417,10 +418,11 @@ function StatsSection() {
               value={c.resist[i]}
               range={RANGE.resist}
               step={0.1}
+              precision={RATIO_DIGITS}
               labelSuffix={<TierBadge value={c.resist[i]} />}
               onChange={(v) =>
                 updateCard((x) => {
-                  x.resist[i] = Math.round(v * 100) / 100;
+                  x.resist[i] = cleanRatio(v);
                 })
               }
             />

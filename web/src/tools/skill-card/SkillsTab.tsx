@@ -25,10 +25,10 @@ import {
   type AttrId,
   attrOf,
   currentCard,
-  DEFENSE_TYPES,
   FRAMES,
   type FrameLevel,
-  isCounter,
+  GUARD_KINDS,
+  guardStrikes,
   LEN,
   RANGE,
   SKILL_KINDS,
@@ -155,6 +155,7 @@ function SkillList() {
 /** 說明欄＋「插入關鍵字」 */
 function DescField({ skill }: { skill: Skill }) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const keywords = useDoc((s) => s.data.keywords);
   const pack = activePack(useLibrary((l) => l.data));
@@ -180,7 +181,13 @@ function DescField({ skill }: { skill: Skill }) {
       label={S.skills.desc}
       hint={S.skills.descHint}
       labelSuffix={
-        <Button size="sm" variant="ghost" icon={<Tags />} onClick={() => setOpen(true)}>
+        <Button
+          ref={button}
+          size="sm"
+          variant="ghost"
+          icon={<Tags />}
+          onClick={() => setOpen(true)}
+        >
           {S.skills.insertKeyword}
         </Button>
       }
@@ -201,7 +208,12 @@ function DescField({ skill }: { skill: Skill }) {
           }
         />
         {unknown.length ? <Notice tone="warning">{S.skills.unknown(unknown)}</Notice> : null}
-        <KeywordPicker open={open} onOpenChange={setOpen} onPick={insert} />
+        <KeywordPicker
+          open={open}
+          onOpenChange={setOpen}
+          onPick={insert}
+          returnFocus={button.current}
+        />
       </div>
     </Field>
   );
@@ -233,7 +245,7 @@ function AttrSelect({
 
 function ActiveFields({ s }: { s: Skill }) {
   const up = (fn: (x: Skill) => void) => updateSkill(s.id, fn);
-  const showAttack = s.kind === 'attack' || isCounter(s.defense);
+  const showAttack = s.kind === 'attack' || guardStrikes(s.defense);
   return (
     <>
       <AttrSelect
@@ -255,7 +267,7 @@ function ActiveFields({ s }: { s: Skill }) {
                   x.defense = v;
                 })
               }
-              options={DEFENSE_TYPES.map((t) => ({ value: t, label: S.skills.defenseTypes[t] }))}
+              options={GUARD_KINDS.map((t) => ({ value: t, label: S.skills.guardKinds[t] }))}
             />
           </Field>
           <Field label={S.skills.defenseIcon} layout="inline">

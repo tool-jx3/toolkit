@@ -2,7 +2,7 @@
  * 選圖示（規格 F33、F52、F70）：內建圖形、上傳、我的圖示、素材包。欄位上顯示目前的圖示，按「選擇…」開對話框。
  */
 import { X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { addImageFile } from '@/core/assets';
 import { Button, Dialog, Field, IconButton, ImageDrop, Segmented, TextInput, useToast } from '@/ui';
 import type { IconRef } from './model';
@@ -75,6 +75,7 @@ export function IconPicker({
   hint?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const chooser = useRef<HTMLButtonElement>(null);
   const [source, setSource] = useState<IconSource>(sources[0]);
   const [query, setQuery] = useState('');
   const lib = useLibrary((l) => l.data);
@@ -107,6 +108,7 @@ export function IconPicker({
           />
         </span>
         <Button
+          ref={chooser}
           size="sm"
           variant="secondary"
           onClick={() => {
@@ -132,6 +134,7 @@ export function IconPicker({
         open={open}
         onOpenChange={setOpen}
         title={`${S.icon.dialogTitle}：${label}`}
+        returnFocus={chooser.current}
         size="lg"
       >
         <div className="flex min-w-0 flex-col gap-3">

@@ -3,9 +3,9 @@ import type {
   AttackType,
   CardKind,
   CardLayout,
-  DefenseType,
   Grade,
-  ResistTier,
+  GuardKind,
+  ResistGrade,
   SkillKind,
 } from './model';
 import type { PackDir } from './pack';
@@ -38,7 +38,7 @@ export const S = {
     '在「卡片」分頁填名字、稱號、數值，放進立繪；「技能」分頁新增攻擊技能、防禦技能、被動與說明。',
     '說明裡用 [名字] 插入關鍵字（或按「插入關鍵字」），會畫成圖示加上關鍵字的顏色；[硬幣1]～[硬幣9] 是硬幣的圖示。',
     '「關鍵字」分頁管理自己的關鍵字（名字、顏色、圖示、說明）；「屬性」分頁可以改 7 個屬性的名稱與顏色。',
-    '「素材」分頁可以載入自己下載的素材包（例如 limbus-id-creator 的圖片資料夾或整個 repo 的 ZIP），卡片就用那些圖畫；也可以把任何資料夾或 ZIP 的圖載入成「我的圖示」。',
+    '「素材」分頁可以載入自己準備的素材包（ZIP 或資料夾），卡片就用素材包的圖畫；也可以把任何資料夾或 ZIP 的圖載入成「我的圖示」。',
     '一份資料裡可以有好幾張卡：上方的卡片清單新增、複製、切換。右邊匯出這張或全部的卡（PNG）。',
     '內容自動儲存在這個瀏覽器；「專案」選單可以存成專案檔（素材包的圖不會放進去）。',
   ],
@@ -143,13 +143,13 @@ export const S = {
     attack: '攻擊類型',
     attackCounter: '攻擊類型（反擊時）',
     defense: '防禦類型',
-    defenseTypes: {
+    guardKinds: {
       guard: '防禦',
       evade: '閃避',
       counter: '反擊',
       'clash-counter': '可對抗的反擊',
       'clash-guard': '可對抗的防禦',
-    } satisfies Record<DefenseType, string>,
+    } satisfies Record<GuardKind, string>,
     defenseIcon: '圖示區畫防禦類型',
     frame: '技能框',
     frameLevels: { 1: '1', 2: '2', 3: '3' } as Record<number, string>,
@@ -287,11 +287,11 @@ export const S = {
   assets: {
     packTitle: '素材包',
     packDesc:
-      '載入自己下載的素材，卡片的屬性、技能框、攻擊與防禦類型、數值、稀有度、硬幣與關鍵字就用那些圖畫。',
+      '載入自己下載的素材包，卡片的屬性、技能框、攻擊與防禦類型、數值、稀有度、硬幣與關鍵字就用素材包的圖畫。',
     packHow:
       '認得 limbus-id-creator 的圖片資料夾（id-creator/public/Images）的結構：可以選整個 repo 的 ZIP（GitHub 的「Download ZIP」），或選 clone 下來的 Images 資料夾。本站不提供、也不會從網路下載這些圖。',
     rights:
-      '載入的素材的權利屬於原權利人。素材只存在這個瀏覽器，不會上傳，也不會放進專案檔。用這些素材匯出的圖要怎麼使用，請自己確認原權利人的規定並自行負責。',
+      '載入的素材包的權利屬於原權利人。素材包只存在這個瀏覽器，不會上傳，也不會放進專案檔。用素材包匯出的圖要怎麼使用，請自己確認原權利人的規定並自行負責。',
     loadZip: '載入 ZIP',
     loadFolder: '載入資料夾',
     loading: (n: number, all: number) => `讀取中…（${n}／${all}）`,
@@ -350,6 +350,7 @@ export const S = {
   /* 預覽與匯出 */
   preview: {
     stage: '卡片預覽',
+    canvasLabel: (name: string) => `技能卡預覽：${name}`,
     overflow: '有技能超出卡片的範圍：把卡片加高、刪減說明，或改成直式。',
     exportTitle: '匯出',
     formats: { png: 'PNG（這張卡）', all: 'PNG（全部的卡）' },
@@ -379,7 +380,7 @@ export const S = {
     normal: '普通',
     weak: '弱點',
     fatal: '致命',
-  } satisfies Record<ResistTier, string>,
+  } satisfies Record<ResistGrade, string>,
 
   /* 專案檔 */
   project: {

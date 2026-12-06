@@ -7,7 +7,7 @@
  * 純函式，不碰 DOM；讀檔在 packio.ts。
  */
 import { markKey, type PackStatus } from './markup';
-import type { AttackType, DefenseType, FrameLevel, Grade, PackSin } from './model';
+import type { AttackType, FrameLevel, Grade, GuardKind, PackSin } from './model';
 
 export const PACK_DIRS = [
   'status-effect',
@@ -83,14 +83,14 @@ export function scanPack(paths: readonly string[]): PackScan | null {
   )[0];
   const prefix = root ? `${root}/` : '';
   const entries: PackEntry[] = [];
-  const found = new Set<PackDir>();
   const seen = new Set<string>();
   for (const raw of paths) {
     const p = normPath(raw);
     if (!IMAGE_EXT.test(p) || !p.startsWith(prefix)) continue;
     const rest = p.slice(prefix.length).split('/');
     let dir: PackDir | null = null;
-    if (rest.length === 1 && root) dir = 'root';
+    /* 根目錄本身的檔案（Coin、Sanity…）；最上層就是 Images 的內容時根目錄是 ''，最上層的檔案也算 */
+    if (rest.length === 1) dir = 'root';
     else if (rest.length === 2 && DIR_SET.has(rest[0].toLowerCase()))
       dir = rest[0].toLowerCase() as PackDir;
     if (!dir) continue;
@@ -100,12 +100,17 @@ export function scanPack(paths: readonly string[]): PackScan | null {
     /* 同名不同副檔名（舊版有 NoneFrame.jpg 與 .png）：先出現的為準 */
     if (seen.has(key)) continue;
     seen.add(key);
-    found.add(dir);
     entries.push({ path: raw, dir, stem, key });
   }
-  const dirs = PACK_DIRS.filter((d) => found.has(d)) as PackDir[];
+  return { root, entries, dirs: packDirsOf(entries.map((e) => e.dir)) };
+}
+
+/** 有圖的資料夾（照 PACK_DIRS 的順序，根目錄的檔案放最後） */
+export function packDirsOf(list: Iterable<PackDir>): PackDir[] {
+  const found = new Set(list);
+  const dirs: PackDir[] = PACK_DIRS.filter((d) => found.has(d));
   if (found.has('root')) dirs.push('root');
-  return { root, entries, dirs };
+  return dirs;
 }
 
 /* ---------- 載入後的對照表 ---------- */
@@ -142,7 +147,7 @@ const ATTACK_FILE: Record<AttackType, string> = {
   pierce: 'pierce',
   blunt: 'blunt',
 };
-const DEFENSE_FILES: Record<DefenseType, string[]> = {
+const DEFENSE_FILES: Record<GuardKind, string[]> = {
   guard: ['block'],
   evade: ['dodge'],
   counter: ['counter'],
@@ -165,7 +170,7 @@ export const PACK_KEYS = {
       ? [packKey('skill-frame', 'noneframe')]
       : [packKey('skill-frame', `${sin}${level}`), packKey('skill-frame', `${sin}frame`)],
   attack: (t: AttackType) => [packKey('attack', `attackt_${ATTACK_FILE[t]}`)],
-  defense: (t: DefenseType) => DEFENSE_FILES[t].map((f) => packKey('defense', `defense_${f}`)),
+  defense: (t: GuardKind) => DEFENSE_FILES[t].map((f) => packKey('defense', `defense_${f}`)),
   speed: () => [packKey('stat', 'stat_speed')],
   hp: () => [packKey('stat', 'stat_hp')],
   defenseLevel: () => [packKey('stat', 'stat_def')],

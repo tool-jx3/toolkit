@@ -58,6 +58,7 @@ export function NumF({
   onChange,
   range,
   step = 1,
+  precision,
   hint,
   labelSuffix,
 }: {
@@ -66,6 +67,8 @@ export function NumF({
   onChange: (v: number) => void;
   range: readonly [number, number];
   step?: number;
+  /** 小數位數（不給時依 step）；倍率要能打兩位小數時給 2 */
+  precision?: number;
   hint?: React.ReactNode;
   labelSuffix?: React.ReactNode;
 }) {
@@ -76,6 +79,7 @@ export function NumF({
         min={range[0]}
         max={range[1]}
         step={step}
+        precision={precision}
         onChange={gesture.live(onChange)}
         onCommit={gesture.commit}
       />

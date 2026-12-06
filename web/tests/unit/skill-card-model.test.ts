@@ -8,10 +8,14 @@ import {
   ATTR_COUNT,
   CARD_LIMIT,
   cleanKeywordName,
+  cleanRatio,
   currentCard,
   DATA_VERSION,
   defaultAttrs,
   docRefs,
+  GRADE_CARD_COLORS,
+  GRADE_UI_CLASSES,
+  guardStrikes,
   initialDoc,
   KEYWORD_LIMIT,
   newCard,
@@ -21,11 +25,12 @@ import {
   RANGE,
   ratioText,
   refIds,
-  resistTier,
+  resistGrade,
   SIZE,
   SKILL_LIMIT,
   signed,
   TRAIT_LIMIT,
+  usesAttackType,
 } from '@/tools/skill-card/model';
 
 describe('初始資料', () => {
@@ -195,6 +200,13 @@ describe('讀檔的整理', () => {
     expect(d.attrs[1].pack).toBe('lust');
   });
 
+  it('特徵：去頭尾空白，空的與去空白後重複的拿掉', () => {
+    const d = normalizeDoc({
+      cards: [{ traits: [{ text: ' a ' }, { text: 'a' }, { text: '' }, { text: '   ' }] }],
+    });
+    expect(d.cards[0].traits).toEqual([{ text: 'a', crossed: false }]);
+  });
+
   it('關鍵字的名字不能有方括號', () => {
     expect(cleanKeywordName('[燃燒]')).toBe('燃燒');
     expect(cleanKeywordName('［護盾］')).toBe('護盾');
@@ -203,8 +215,8 @@ describe('讀檔的整理', () => {
 });
 
 describe('顯示', () => {
-  it('抗性的等級：≤ 0.5 無效、< 1 耐受、1 普通、< 1.5 弱點、其餘致命', () => {
-    expect([0, 0.5, 0.51, 0.99, 1, 1.25, 1.49, 1.5, 2].map(resistTier)).toEqual([
+  it('抗性的等級：0.5 以下無效、0.5～1 之間耐受、1 普通、1～1.5 之間弱點、1.5 以上致命', () => {
+    expect([0, 0.5, 0.51, 0.99, 1, 1.25, 1.49, 1.5, 2].map(resistGrade)).toEqual([
       'immune',
       'immune',
       'endure',
@@ -215,6 +227,29 @@ describe('顯示', () => {
       'fatal',
       'fatal',
     ]);
+  });
+
+  it('等級的顏色：卡上用 DESIGN 深色主題的語意色、介面用 token 類別，五級都不同', () => {
+    expect(new Set(Object.values(GRADE_CARD_COLORS)).size).toBe(5);
+    expect(new Set(Object.values(GRADE_UI_CLASSES)).size).toBe(5);
+    expect(GRADE_UI_CLASSES.fatal).toBe('text-danger');
+  });
+
+  it('倍率的整理：兩位小數、夾在 0～9.99', () => {
+    expect([0.75, 1.494, 9.99, 12, -1, 0.755].map(cleanRatio)).toEqual([
+      0.75, 1.49, 9.99, 9.99, 0, 0.76,
+    ]);
+  });
+
+  it('回擊型的防禦才要攻擊類型', () => {
+    expect(
+      ['guard', 'clash-guard', 'evade', 'counter', 'clash-counter'].map((g) =>
+        guardStrikes(g as never),
+      ),
+    ).toEqual([false, false, false, true, true]);
+    expect(usesAttackType({ kind: 'attack', defense: 'guard' })).toBe(true);
+    expect(usesAttackType({ kind: 'defense', defense: 'evade' })).toBe(false);
+    expect(usesAttackType({ kind: 'defense', defense: 'counter' })).toBe(true);
   });
 
   it('有正負號的數字與倍率', () => {

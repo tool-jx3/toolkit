@@ -94,6 +94,8 @@ export function Preview() {
       >
         <canvas
           ref={canvas}
+          role="img"
+          aria-label={S.preview.canvasLabel(card.name.trim() || S.cards.unnamed)}
           data-testid="card-canvas"
           data-font={CARD_FONT}
           data-size={`${w}x${h}`}

@@ -4,7 +4,7 @@
  */
 import { unzipSync } from 'fflate';
 import { detectImageType } from '@/core/image';
-import { IMAGE_EXT, normPath, type PackScan, scanPack, stemOf } from './pack';
+import { IMAGE_EXT, normPath, type PackScan, packDirsOf, scanPack, stemOf } from './pack';
 
 export const IO_LIMITS = {
   /** 素材包最多幾張圖（limbus-id-creator 約 600 張） */
@@ -97,7 +97,12 @@ function keepImages(scan: PackScan, data: Map<string, Uint8Array>): PackRead {
     return true;
   });
   if (!entries.length) throw new PackReadError('not-pack');
-  return { scan: { ...scan, entries }, images, skipped };
+  /* 認得的資料夾只算真的有圖讀進來的 */
+  return {
+    scan: { ...scan, entries, dirs: packDirsOf(entries.map((e) => e.dir)) },
+    images,
+    skipped,
+  };
 }
 
 export function readPackZip(bytes: Uint8Array): PackRead {

@@ -87,14 +87,23 @@ function ProjectActions() {
   const toast = useToast();
   const savedAt = useSaveStatus(TOOL_ID);
   const saveError = useSaveError(TOOL_ID);
+  const mineInProject = useLibrary((l) => l.data.mineInProject);
+  /* 沒有要附上的圖時存成 JSON（共用 ProjectMenu：給了 getFiles 就存成 ZIP） */
+  const hasImages = useDoc((s) => projectImageIds(s.data, mineInProject).length > 0);
   return (
     <ProjectMenu<unknown>
       toolId={TOOL_ID}
       version={DATA_VERSION}
       getData={() => docNow()}
-      getFiles={() =>
-        assets.exportFiles(projectImageIds(docNow(), useLibrary.getState().data.mineInProject))
+      getFiles={
+        hasImages
+          ? () =>
+              assets.exportFiles(
+                projectImageIds(docNow(), useLibrary.getState().data.mineInProject),
+              )
+          : undefined
       }
+      openAccept=".zip,.json,application/zip,application/json"
       confirmOpen={{
         title: S.project.openTitle,
         description: S.project.openDesc,

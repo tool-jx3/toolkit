@@ -71,8 +71,9 @@ export type CardLayout = (typeof LAYOUTS)[number];
 export const ATTACK_TYPES = ['slash', 'pierce', 'blunt'] as const;
 export type AttackType = (typeof ATTACK_TYPES)[number];
 
-export const DEFENSE_TYPES = ['guard', 'evade', 'counter', 'clash-counter', 'clash-guard'] as const;
-export type DefenseType = (typeof DEFENSE_TYPES)[number];
+/** 防禦技能的種類：擋下（防禦、可對抗的防禦）、躲開（閃避）、回擊（反擊、可對抗的反擊） */
+export const GUARD_KINDS = ['guard', 'clash-guard', 'evade', 'counter', 'clash-counter'] as const;
+export type GuardKind = (typeof GUARD_KINDS)[number];
 
 export const SKILL_KINDS = ['attack', 'defense', 'passive', 'keyword', 'note'] as const;
 export type SkillKind = (typeof SKILL_KINDS)[number];
@@ -135,7 +136,7 @@ export interface Skill {
   name: string;
   attr: AttrId;
   attack: AttackType;
-  defense: DefenseType;
+  defense: GuardKind;
   /** 防禦技能：圖示區畫防禦類型的圖示 */
   defenseIcon: boolean;
   frame: FrameLevel;
@@ -216,9 +217,10 @@ export const clampNum = (v: unknown, [min, max]: readonly [number, number], fall
 };
 const clampInt = (v: unknown, range: readonly [number, number], fallback: number) =>
   Math.round(clampNum(v, range, fallback));
-/** 倍率：兩位小數 */
+/** 倍率：夾在 0～9.99、兩位小數 */
 const clampRatio = (v: unknown, fallback: number) =>
   Math.round(clampNum(v, RANGE.resist, fallback) * 100) / 100;
+export const cleanRatio = (v: number): number => clampRatio(v, 1);
 
 /** 一行文字（去掉換行、限制長度） */
 export const oneLine = (v: unknown, max: number, fallback = ''): string =>
@@ -488,7 +490,7 @@ function normalizeSkill(raw: unknown, keywordIds: Set<string>): Skill {
     name: oneLine(o.name, LEN.skillName),
     attr: pick(o.attr, [...ATTR_IDS, 'none'] as AttrId[], base.attr),
     attack: pick(o.attack, ATTACK_TYPES, 'slash'),
-    defense: pick(o.defense, DEFENSE_TYPES, 'guard'),
+    defense: pick(o.defense, GUARD_KINDS, 'guard'),
     defenseIcon: typeof o.defenseIcon === 'boolean' ? o.defenseIcon : true,
     frame: pick(o.frame, FRAMES, 1),
     basePower: clampInt(o.basePower, RANGE.basePower, base.basePower),
@@ -508,6 +510,19 @@ function normalizeSkill(raw: unknown, keywordIds: Set<string>): Skill {
     }),
     keywordId: typeof o.keywordId === 'string' && keywordIds.has(o.keywordId) ? o.keywordId : '',
   };
+}
+
+/** 特徵：去頭尾空白，空的與重複的拿掉，最多 TRAIT_LIMIT 個 */
+function cleanTraits(list: readonly unknown[]): Trait[] {
+  const out: Trait[] = [];
+  for (const t of list) {
+    const x = obj(t);
+    const text = oneLine(x.text, LEN.trait).trim();
+    if (!text || out.some((o) => o.text === text)) continue;
+    out.push({ text, crossed: x.crossed === true });
+    if (out.length >= TRAIT_LIMIT) break;
+  }
+  return out;
 }
 
 function normalizeCard(raw: unknown, keywordIds: Set<string>): Card {
@@ -541,13 +556,7 @@ function normalizeCard(raw: unknown, keywordIds: Set<string>): Card {
       place: pid && portrait.place ? normalizePlacement(portrait.place) : null,
     },
     rarity: pick(o.rarity, [1, 2, 3] as const, 1),
-    traits: arr(o.traits)
-      .slice(0, TRAIT_LIMIT)
-      .map((t) => {
-        const x = obj(t);
-        return { text: oneLine(x.text, LEN.trait), crossed: x.crossed === true };
-      })
-      .filter((t, i, all) => t.text.trim() !== '' && all.findIndex((x) => x.text === t.text) === i),
+    traits: cleanTraits(arr(o.traits)),
     hp: clampInt(o.hp, RANGE.hp, base.hp),
     speedMin: clampInt(o.speedMin, RANGE.speed, base.speedMin),
     speedMax: clampInt(o.speedMax, RANGE.speed, base.speedMax),
@@ -625,26 +634,48 @@ export const currentCard = (d: SkillCardDoc): Card =>
   d.cards.find((c) => c.id === d.currentId) ?? d.cards[0];
 
 export const isActive = (s: Pick<Skill, 'kind'>) => s.kind === 'attack' || s.kind === 'defense';
-export const isCounter = (t: DefenseType) => t === 'counter' || t === 'clash-counter';
-/** 會造成傷害的技能（攻擊技能、反擊） */
-export const isAttacking = (s: Pick<Skill, 'kind' | 'defense'>) =>
-  s.kind === 'attack' || (s.kind === 'defense' && isCounter(s.defense));
+/** 回擊型的防禦（會造成傷害，要選攻擊類型） */
+const STRIKING_GUARDS: ReadonlySet<GuardKind> = new Set<GuardKind>(['counter', 'clash-counter']);
+export const guardStrikes = (g: GuardKind): boolean => STRIKING_GUARDS.has(g);
+/** 這一格的威力旁畫攻擊類型（攻擊技能、回擊型的防禦技能）；其他防禦技能畫防禦類型 */
+export const usesAttackType = (s: Pick<Skill, 'kind' | 'defense'>): boolean =>
+  s.kind === 'attack' || (s.kind === 'defense' && guardStrikes(s.defense));
 
-export type ResistTier = 'immune' | 'endure' | 'normal' | 'weak' | 'fatal';
-/** 倍率 → 等級：≤ 0.5 無效、< 1 耐受、＝ 1 普通、< 1.5 弱點、其餘致命（門檻照原作的數值） */
-export function resistTier(v: number): ResistTier {
-  if (v <= 0.5) return 'immune';
-  if (v < 1) return 'endure';
-  if (v === 1) return 'normal';
-  if (v < 1.5) return 'weak';
-  return 'fatal';
+export type ResistGrade = 'immune' | 'endure' | 'normal' | 'weak' | 'fatal';
+
+/**
+ * 倍率的五個等級，由小到大查表、取第一個符合的：[上限, 含不含上限, 等級]。
+ * 0.5 以下無效；0.5 到 1 之間耐受；剛好 1 普通；1 到 1.5 之間弱點；1.5 以上致命。
+ */
+const RESIST_SCALE: readonly (readonly [number, boolean, ResistGrade])[] = [
+  [0.5, true, 'immune'],
+  [1, false, 'endure'],
+  [1, true, 'normal'],
+  [1.5, false, 'weak'],
+  [Number.POSITIVE_INFINITY, true, 'fatal'],
+];
+
+export function resistGrade(ratio: number): ResistGrade {
+  const hit = RESIST_SCALE.find(([limit, closed]) => ratio < limit || (closed && ratio === limit));
+  return hit ? hit[2] : 'fatal';
 }
-export const RESIST_COLORS: Record<ResistTier, string> = {
-  immune: '#8c8c8c',
-  endure: '#c9c9c9',
-  normal: '#d8c3a0',
-  weak: '#e08a7c',
-  fatal: '#f04a3a',
+
+/** 卡上（固定深色底）的等級顏色：DESIGN 深色主題的語意色（success、accent、text-muted、warning、danger） */
+export const GRADE_CARD_COLORS: Record<ResistGrade, string> = {
+  immune: '#7fcf9a',
+  endure: '#b79ce0',
+  normal: '#aba59d',
+  weak: '#f0c36d',
+  fatal: '#f2877e',
+};
+
+/** 介面上（跟著深淺主題）的等級顏色：同一組語意色的 token 類別 */
+export const GRADE_UI_CLASSES: Record<ResistGrade, string> = {
+  immune: 'text-success',
+  endure: 'text-accent',
+  normal: 'text-muted',
+  weak: 'text-warning',
+  fatal: 'text-danger',
 };
 
 /** 有正負號的數字：+3、-2、+0 */

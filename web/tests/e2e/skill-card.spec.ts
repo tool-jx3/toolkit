@@ -368,9 +368,24 @@ test.describe('1280 寬', () => {
     expect(errors).toEqual([]);
   });
 
-  test('專案檔：存（立繪放進去、素材包的圖不放）、全部重來、開；自動儲存', async ({ page }) => {
+  test('專案檔：存（沒有圖時 JSON；立繪放進去、素材包的圖不放）、全部重來、開；自動儲存', async ({
+    page,
+  }) => {
     const errors = await open(page);
     await loadPackZip(page);
+    /* 沒有要附上的圖：JSON */
+    await btn(page, '專案').click();
+    const [plain] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('menuitem', { name: '存成專案檔…' }).click(),
+    ]);
+    expect(plain.suggestedFilename()).toMatch(/^技能卡_\d{8}\.json$/);
+    const plainJson = JSON.parse(readFileSync((await plain.path()) as string, 'utf8'));
+    expect(plainJson).toMatchObject({
+      format: 'trpg-toolkit-project',
+      tool: 'skill-card',
+      version: 1,
+    });
     /* 立繪（自己上傳的）與角色圖示（素材包的） */
     await tab(page, '卡片');
     await page
@@ -392,6 +407,7 @@ test.describe('1280 寬', () => {
       page.waitForEvent('download'),
       page.getByRole('menuitem', { name: '存成專案檔…' }).click(),
     ]);
+    expect(dl.suggestedFilename()).toMatch(/^技能卡_\d{8}\.zip$/);
     const path = (await dl.path()) as string;
     const entries = unzipSync(new Uint8Array(readFileSync(path)));
     const files = Object.keys(entries).filter((n) => n.startsWith('files/'));
@@ -424,6 +440,103 @@ test.describe('1280 寬', () => {
     await field(page, '名字').press('Tab');
     await page.reload();
     await expect(field(page, '名字')).toHaveValue('莉絲二號');
+    expect(errors).toEqual([]);
+  });
+
+  test('抗性的倍率：兩位小數、夾在 0～9.99，等級跟著變（角色卡與奧義卡）', async ({ page }) => {
+    const errors = await open(page);
+    const slash = spin(page, '斬擊');
+    const cases: [string, string, number, string][] = [
+      ['0.75', '0.75', 0.75, '耐受'],
+      ['1.49', '1.49', 1.49, '弱點'],
+      ['9.99', '9.99', 9.99, '致命'],
+      ['12', '9.99', 9.99, '致命'],
+    ];
+    for (const [typed, shown, stored, grade] of cases) {
+      await slash.fill(typed);
+      await slash.press('Tab');
+      await expect(slash).toHaveValue(shown);
+      const d = (await page.evaluate(() =>
+        (window as unknown as { __skillCard: { doc: () => unknown } }).__skillCard.doc(),
+      )) as { cards: { resist: number[] }[] };
+      expect(d.cards[0].resist[0]).toBe(stored);
+      await expect(page.getByText(grade, { exact: true }).first()).toBeVisible();
+    }
+    /* 1.49：弱點（不是致命） */
+    await slash.fill('1.49');
+    await slash.press('Tab');
+    await expect(page.getByText('弱點', { exact: true })).toHaveCount(1);
+    /* 奧義卡的屬性倍率 */
+    await btn(page, '新增').first().click();
+    await page.getByRole('menuitem', { name: '新增奧義卡' }).click();
+    const fire = spin(page, '火的倍率');
+    await fire.fill('0.75');
+    await fire.press('Tab');
+    await expect(fire).toHaveValue('0.75');
+    await fire.fill('12');
+    await fire.press('Tab');
+    await expect(fire).toHaveValue('9.99');
+    expect(errors).toEqual([]);
+  });
+
+  test('滿 30 張卡：新增與複製停用，旁邊寫原因（aria-describedby）', async ({ page }, testInfo) => {
+    const errors = await open(page);
+    const project = {
+      format: 'trpg-toolkit-project',
+      tool: 'skill-card',
+      version: 1,
+      savedAt: new Date().toISOString(),
+      data: {
+        cards: Array.from({ length: 30 }, (_, i) => ({ id: `c${i}`, name: `第${i + 1}張` })),
+      },
+    };
+    const file = testInfo.outputPath('thirty.json');
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify(project));
+    await btn(page, '專案').click();
+    await page.getByRole('menuitem', { name: '開啟專案檔…' }).click();
+    const chooser = await waitForFileChooser(page, () =>
+      page.getByRole('alertdialog').getByRole('button', { name: '開啟' }).click(),
+    );
+    await chooser.setFiles(file);
+    await expect(page.getByRole('list', { name: '卡片清單' }).getByRole('listitem')).toHaveCount(
+      30,
+    );
+    const hint = page.getByTestId('cards-full');
+    await expect(hint).toHaveText('最多 30 張卡。');
+    const dup = btn(page, '複製這張卡');
+    await expect(dup).toBeDisabled();
+    await expect(dup).toHaveAttribute(
+      'aria-describedby',
+      (await hint.getAttribute('id')) as string,
+    );
+    await btn(page, '新增').first().click();
+    await expect(page.getByRole('menuitem', { name: /新增角色卡/ })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await page.keyboard.press('Escape');
+    expect(errors).toEqual([]);
+  });
+
+  test('鍵盤：插入關鍵字與選圖示的對話框關閉後焦點回到按鈕；預覽有名稱', async ({ page }) => {
+    const errors = await open(page);
+    await expect(canvas(page)).toHaveAttribute('role', 'img');
+    await expect(canvas(page)).toHaveAttribute('aria-label', '技能卡預覽：莉絲');
+    await tab(page, '技能');
+    const insert = btn(page, '插入關鍵字');
+    await insert.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: '插入關鍵字' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: '插入關鍵字' })).toBeHidden();
+    await expect(insert).toBeFocused();
+    const choose = btn(page, '技能圖：選擇…');
+    await choose.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('dialog', { name: '選擇圖示：技能圖' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(choose).toBeFocused();
     expect(errors).toEqual([]);
   });
 

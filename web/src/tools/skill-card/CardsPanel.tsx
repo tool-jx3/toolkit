@@ -1,6 +1,7 @@
 /** 卡片清單（規格 F02～F06）：新增角色卡／奧義卡、複製、刪除、前後移、切換 */
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from 'lucide-react';
-import { IconButton, MenuButton, Section, useConfirm, useToast } from '@/ui';
+import { useId } from 'react';
+import { IconButton, MenuButton, Section, useConfirm } from '@/ui';
 import { CARD_LIMIT } from './model';
 import { addCard, duplicateCard, moveCard, removeCard, selectCard, useDoc } from './store';
 import { S } from './strings';
@@ -9,11 +10,10 @@ export function CardsPanel() {
   const cards = useDoc((s) => s.data.cards);
   const currentId = useDoc((s) => s.data.currentId);
   const confirm = useConfirm();
-  const toast = useToast();
+  const fullHint = useId();
   const full = cards.length >= CARD_LIMIT;
   const cur = cards.findIndex((c) => c.id === currentId);
   const current = cards[cur];
-  const warnFull = () => toast({ title: S.cards.full(CARD_LIMIT), tone: 'warning' });
   return (
     <Section
       title={S.cards.title}
@@ -28,13 +28,15 @@ export function CardsPanel() {
           items={[
             {
               label: S.cards.addCharacter,
-              onSelect: () => addCard('character') || warnFull(),
+              onSelect: () => addCard('character'),
               disabled: full,
+              description: full ? S.cards.full(CARD_LIMIT) : undefined,
             },
             {
               label: S.cards.addUltimate,
-              onSelect: () => addCard('ultimate') || warnFull(),
+              onSelect: () => addCard('ultimate'),
               disabled: full,
+              description: full ? S.cards.full(CARD_LIMIT) : undefined,
             },
           ]}
         />
@@ -68,6 +70,11 @@ export function CardsPanel() {
           </li>
         ))}
       </ul>
+      {full ? (
+        <p id={fullHint} className="m-0 text-xs text-warning" data-testid="cards-full">
+          {S.cards.full(CARD_LIMIT)}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center gap-1">
         <IconButton
           label={S.cards.duplicate}
@@ -75,7 +82,8 @@ export function CardsPanel() {
           size="sm"
           variant="ghost"
           disabled={full}
-          onClick={() => duplicateCard() || warnFull()}
+          aria-describedby={full ? fullHint : undefined}
+          onClick={() => duplicateCard()}
         />
         <IconButton
           label={S.cards.moveUp}

@@ -36,7 +36,7 @@ import {
   TOOL_ID,
   uid,
 } from './model';
-import { type PackManifest, packStatusIndex } from './pack';
+import { type PackManifest, packDirsOf, packStatusIndex } from './pack';
 import type { LooseImage, PackRead } from './packio';
 import { S, type TabId } from './strings';
 
@@ -361,7 +361,8 @@ export async function storePack(
     done++;
     if (done % 20 === 0 || done === all) onProgress(done, all);
   }
-  const pack: PackManifest = { source, loadedAt: Date.now(), files, dirs: read.scan.dirs };
+  const dirs = packDirsOf(read.scan.entries.filter((e) => files[e.key]).map((e) => e.dir));
+  const pack: PackManifest = { source, loadedAt: Date.now(), files, dirs };
   useLibrary.getState().patch({ pack, usePack: true });
   images.reset();
   return { count: Object.keys(files).length, notSaved };

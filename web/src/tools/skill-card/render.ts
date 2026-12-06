@@ -29,17 +29,17 @@ import {
   attrOf,
   type Card,
   COINS_DRAWN,
-  type DefenseType,
+  GRADE_CARD_COLORS,
   type Grade,
+  type GuardKind,
   type IconRef,
-  isAttacking,
   type Keyword,
   type PackSin,
-  RESIST_COLORS,
   ratioText,
-  resistTier,
+  resistGrade,
   type Skill,
   signed,
+  usesAttackType,
 } from './model';
 import { PACK_KEYS, type PackManifest, packFind } from './pack';
 import { CARD_SHAPES, drawShape, type ShapeDef, shapeDef } from './shapes';
@@ -297,7 +297,7 @@ const ATTACK_SHAPE: Record<AttackType, keyof typeof CARD_SHAPES> = {
   pierce: 'pierce',
   blunt: 'blunt',
 };
-const DEFENSE_SHAPE: Record<DefenseType, keyof typeof CARD_SHAPES> = {
+const DEFENSE_SHAPE: Record<GuardKind, keyof typeof CARD_SHAPES> = {
   guard: 'guard',
   evade: 'evade',
   counter: 'counter',
@@ -322,7 +322,7 @@ function drawAttackIcon(
 function drawDefenseIcon(
   ctx: Ctx,
   env: RenderEnv,
-  t: DefenseType,
+  t: GuardKind,
   x: number,
   y: number,
   size: number,
@@ -681,7 +681,7 @@ function drawActive(ctx: Ctx, env: RenderEnv, b: Block, m: Measured) {
   let px = b.x + 8 + (EMBLEM - total) / 2;
   fillText(ctx, env, base, px, py, 32, INK, { bold: true });
   px += bw + 6;
-  if (isAttacking(s)) drawAttackIcon(ctx, env, s.attack, px, py - 14, 28);
+  if (usesAttackType(s)) drawAttackIcon(ctx, env, s.attack, px, py - 14, 28);
   else drawDefenseIcon(ctx, env, s.defense, px, py - 14, 28);
   px += 34;
   fillText(ctx, env, coin, px, py, 26, '#f0c75e', { bold: true });
@@ -692,7 +692,7 @@ function drawActive(ctx: Ctx, env: RenderEnv, b: Block, m: Measured) {
   drawStatIcon(
     ctx,
     env,
-    isAttacking(s) ? 'attackSkillLevel' : 'defenseSkillLevel',
+    usesAttackType(s) ? 'attackSkillLevel' : 'defenseSkillLevel',
     lx,
     ly - 9,
     18,
@@ -966,7 +966,7 @@ function characterStats(ctx: Ctx, env: RenderEnv, c: Card): StatCell[] {
   }
   ATTACK_TYPES.forEach((t, i) => {
     const v = c.resist[i] ?? 1;
-    const tier = resistTier(v);
+    const tier = resistGrade(v);
     const lab = S.resist[tier];
     const val = ratioText(v);
     const w = 34 + 8 + Math.max(textW(ctx, env, lab, 17, true), textW(ctx, env, val, 15));
@@ -974,8 +974,8 @@ function characterStats(ctx: Ctx, env: RenderEnv, c: Card): StatCell[] {
       w,
       draw: (x, y) => {
         drawAttackIcon(ctx, env, t, x, y + STAT_ROW_H / 2 - 17, 34);
-        fillText(ctx, env, lab, x + 42, y + 20, 17, RESIST_COLORS[tier], { bold: true });
-        fillText(ctx, env, val, x + 42, y + 41, 15, RESIST_COLORS[tier]);
+        fillText(ctx, env, lab, x + 42, y + 20, 17, GRADE_CARD_COLORS[tier], { bold: true });
+        fillText(ctx, env, val, x + 42, y + 41, 15, GRADE_CARD_COLORS[tier]);
       },
     });
   });
@@ -1070,7 +1070,7 @@ function drawCosts(ctx: Ctx, env: RenderEnv, c: Card, x: number, y: number) {
 function attrResistCells(ctx: Ctx, env: RenderEnv, c: Card): StatCell[] {
   return ATTR_IDS.map((id, i) => {
     const v = c.attrResist[i] ?? 1;
-    const tier = resistTier(v);
+    const tier = resistGrade(v);
     const lab = S.resist[tier];
     const val = ratioText(v);
     const w = Math.max(
@@ -1081,8 +1081,8 @@ function attrResistCells(ctx: Ctx, env: RenderEnv, c: Card): StatCell[] {
       w,
       draw: (x: number, y: number) => {
         drawAttrIcon(ctx, env, id, x, y + STAT_ROW_H / 2 - 18, 36);
-        fillText(ctx, env, lab, x + 44, y + 20, 17, RESIST_COLORS[tier], { bold: true });
-        fillText(ctx, env, val, x + 44, y + 41, 15, RESIST_COLORS[tier]);
+        fillText(ctx, env, lab, x + 44, y + 20, 17, GRADE_CARD_COLORS[tier], { bold: true });
+        fillText(ctx, env, val, x + 44, y + 41, 15, GRADE_CARD_COLORS[tier]);
       },
     };
   });

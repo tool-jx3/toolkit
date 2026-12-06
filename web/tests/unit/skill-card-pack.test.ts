@@ -107,6 +107,20 @@ describe('scanPack', () => {
     expect(scan?.entries.map((e) => e.path)).toEqual(['b/stat/y.png', 'b/attack/z.png']);
   });
 
+  it('沒有外層資料夾的 ZIP（最上層就是 Images 的內容）：根目錄的檔案（Coin、Sanity…）也算', () => {
+    const zip = zipSync(fakePackFiles(), { level: 0 });
+    const read = readPackZip(zip);
+    expect(read.scan.root).toBe('');
+    expect(read.images.size).toBe(total);
+    const keys = read.scan.entries.map((e) => e.key);
+    expect(keys).toContain('root/coin');
+    expect(keys).toContain('root/sanity');
+    expect(read.scan.dirs[read.scan.dirs.length - 1]).toBe('root');
+    const m = manifestOf(read.scan.entries);
+    expect(packFind(m, PACK_KEYS.coin())).toBe('root/coin');
+    expect(packFind(m, PACK_KEYS.mind())).toBe('root/sanity');
+  });
+
   it('一個都認不得：null', () => {
     expect(scanPack(['icons/a.png', 'b.png'])).toBeNull();
   });
@@ -129,15 +143,17 @@ describe('讀素材包', () => {
     expect(read.images.size).toBe(total);
   });
 
-  it('副檔名是圖片、內容不是圖片的略過', async () => {
+  it('副檔名是圖片、內容不是圖片的略過；認得的資料夾只算有圖讀進來的', async () => {
     const read = await readPackFiles(
       folderFiles('Images/', {
         'attack/attackt_Slash.png': solidPng(4, 4, [1, 2, 3, 255]),
         'attack/attackt_Blunt.png': new TextEncoder().encode('<html>'),
+        'stat/stat_hp.png': new TextEncoder().encode('not a png'),
       }),
     );
     expect(read.images.size).toBe(1);
-    expect(read.skipped).toBe(1);
+    expect(read.skipped).toBe(2);
+    expect(read.scan.dirs).toEqual(['attack']);
   });
 
   it('壞的 ZIP、認不得、太多張', () => {
