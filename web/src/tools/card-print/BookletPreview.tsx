@@ -3,6 +3,7 @@
  * 頁序表、下載 PDF。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isAbortError } from '@/core/encode/cancel';
 import { createPdfClient, type PdfClient } from '@/core/pdf';
 import { Notice, Segmented, Stage, useToast } from '@/ui';
 import { bookletPaper } from './bookletPdf';
@@ -246,13 +247,16 @@ export function BookletPreview() {
     try {
       const r = await exportBooklet(docNow(), {
         signal: ac.signal,
-        onProgress: (done, total) => setExportState({ running: true, done, total }),
+        onProgress: (done, total) => {
+          /* 已經結束（或換成下一次匯出）的進度不再改匯出區 */
+          if (abort.current === ac) setExportState({ running: true, done, total });
+        },
       });
       savePdf(r.bytes, r.fileName);
       toast({ title: S.exported, description: r.fileName, tone: 'success' });
     } catch (e) {
       const code = (e as { code?: string } | null)?.code;
-      if ((e as Error)?.name === 'AbortError') toast({ title: S.exportCanceled });
+      if (isAbortError(e, ac.signal)) toast({ title: S.exportCanceled });
       else if (e instanceof MissingImagesError)
         toast({ title: S.exportFailed, description: S.pdfMissing, tone: 'danger' });
       else if (code === 'encrypted')

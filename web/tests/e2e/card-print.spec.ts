@@ -255,12 +255,19 @@ test.describe('1280 寬', () => {
     /* 角落標記：一張卡的 4 個角 × 2 */
     expect(lines.filter((l) => l.width === 0.5).length).toBeGreaterThanOrEqual(8);
 
-    await page.getByRole('radio', { name: '雙面・長邊翻' }).click();
+    /* 只印正面時測試頁照樣可以下載（照長邊翻：橫的 A3 長邊翻＝上下鏡射） */
+    await expect(page.getByText('只印正面時照「雙面・長邊翻」產生測試頁').first()).toBeVisible();
     const cal = await download(page, () =>
       page.getByRole('button', { name: '下載對位測試頁' }).click(),
     );
     expect(cal.name).toBe('雙面對位測試頁_A3.pdf');
-    expect((await PDFDocument.load(cal.bytes)).getPageCount()).toBe(2);
+    const calPdf = await PDFDocument.load(cal.bytes);
+    expect(calPdf.getPageCount()).toBe(2);
+    /* 左上四分之一的目標 (105, 74.25) mm → 背面頁上下鏡射到 (105, 135.75)：PDF 從下算 74.25 */
+    const cross = readPdfDraws(calPdf, 1).lines.find(
+      (l) => l.y1 === l.y2 && Math.abs(mm((l.x1 + l.x2) / 2) - 105) < 0.01,
+    );
+    expect(cross && mm(cross.y1)).toBe(74.25);
   });
 
   test('小冊子：讀 PDF、頁序表、下載的頁序照摺紙的順序；分台、長邊翻', async ({ page }) => {
@@ -478,6 +485,33 @@ for (const width of [390, 360, 320]) {
     });
   });
 }
+
+test('CPU 減速 8 倍：連續匯出之後下載按鈕都恢復；取消時通知「已取消匯出。」', {
+  tag: '@serial',
+}, async ({ page }) => {
+  /* 驗證時偶發：最後一頁的進度比結果晚到，匯出區被改回「產生中」、按鈕一直停用（client.ts 的 settledProgress） */
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await open(page);
+  await tab(page, '小冊子');
+  await page
+    .getByLabel('選擇 PDF')
+    .setInputFiles({ name: 'b.pdf', mimeType: 'application/pdf', buffer: await sourcePdf(40) });
+  await expect(page.getByTestId('booklet-summary')).toBeVisible();
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 8 });
+  const btn = page.getByRole('button', { name: '下載 PDF' });
+  for (let i = 0; i < 5; i++) {
+    await download(page, () => btn.click());
+    await expect(btn).toBeEnabled({ timeout: 10_000 });
+    await expect(page.getByRole('progressbar')).toHaveCount(0);
+  }
+  await btn.click();
+  await page.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(page.getByText('已取消匯出。').first()).toBeVisible();
+  await expect(btn).toBeEnabled({ timeout: 10_000 });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+});
 
 test('200 張卡：加入與匯出的時間', { tag: '@serial' }, async ({ page }, info) => {
   test.setTimeout(240_000);

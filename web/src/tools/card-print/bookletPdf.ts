@@ -2,6 +2,7 @@
  * 小冊子的 PDF（規格 3.5～3.7）：讀原稿（pdf-lib），每張紙兩頁：外面、裡面，原稿的頁以 Form XObject 嵌入
  * （向量，不重新壓縮；每一頁只嵌入一次）。原稿每頁看得到的範圍是 CropBox，/Rotate 照著轉。
  */
+import { throwIfAborted } from '@/core/encode/cancel';
 import { chain, type Mat, mmToPt, pdfFromPage, ptToMm } from './geometry';
 import {
   imposeOrder,
@@ -128,7 +129,7 @@ export async function buildBookletPdf(
   const formOf = new Map(wanted.map((i, k) => [i, forms[k]]));
 
   const side = (sheet: Sheet, which: 'outer' | 'inner') => {
-    signal?.throwIfAborted();
+    throwIfAborted(signal);
     const page = out.addPage([mmToPt(paper.w), mmToPt(paper.h)]);
     const outer = which === 'inner' ? chain(toPdf, inner) : toPdf;
     for (const p of sidePlacements(sheet[which], sheet, info.boxes, paper, s)) {
@@ -156,6 +157,6 @@ export async function buildBookletPdf(
     side(sheet, 'inner');
     onProgress?.(++done, total);
   }
-  signal?.throwIfAborted();
+  throwIfAborted(signal);
   return out.save();
 }

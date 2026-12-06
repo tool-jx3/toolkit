@@ -2,6 +2,7 @@
  * 卡牌的預覽：一張紙的正面或背面（和 PDF 同一份版面計畫，用縮小的圖畫在 canvas 上）＋換張紙＋下載 PDF。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { isAbortError } from '@/core/encode/cancel';
 import { Notice, Segmented, Stage, useToast } from '@/ui';
 import { CardsPdfError } from './cardsPdf';
 import { exportCards, MissingImagesError, savePdf } from './exporter';
@@ -180,13 +181,16 @@ export function CardsPreview() {
         { ...docNow() },
         {
           signal: ac.signal,
-          onProgress: (done, total) => setExportState({ running: true, done, total }),
+          onProgress: (done, total) => {
+            /* 已經結束（或換成下一次匯出）的進度不再改匯出區 */
+            if (abort.current === ac) setExportState({ running: true, done, total });
+          },
         },
       );
       savePdf(r.bytes, r.fileName);
       toast({ title: S.exported, description: r.fileName, tone: 'success' });
     } catch (e) {
-      if ((e as Error)?.name === 'AbortError') toast({ title: S.exportCanceled });
+      if (isAbortError(e, ac.signal)) toast({ title: S.exportCanceled });
       else if (e instanceof MissingImagesError)
         toast({ title: S.exportFailed, description: S.missingImages(e.count), tone: 'danger' });
       else if (e instanceof CardsPdfError)

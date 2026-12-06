@@ -3,6 +3,7 @@
  * 其他格式先轉成 PNG），同一張圖只嵌入一次；出血的延伸邊緣是從原圖切出來的一排像素。
  * 解碼、轉檔、切邊由呼叫的人提供（瀏覽器用 OffscreenCanvas；單元測試用假的）。
  */
+import { throwIfAborted } from '@/core/encode/cancel';
 import { chain, type Mat, mmToPt, pdfFromPage, type Rect } from './geometry';
 import {
   backMatrix,
@@ -138,7 +139,7 @@ export async function buildCardsPdf(
   const total = plans.length * (backPage ? 2 : 1);
   let done = 0;
   for (const plan of plans) {
-    signal?.throwIfAborted();
+    throwIfAborted(signal);
     const occupied = plan.slots.flatMap((c, i) => (c === null ? [] : [i]));
     const marks = sheetSegments(g, s, occupied);
 
@@ -151,7 +152,7 @@ export async function buildCardsPdf(
     onProgress?.(++done, total);
 
     if (backPage) {
-      signal?.throwIfAborted();
+      throwIfAborted(signal);
       const back = doc.addPage([mmToPt(page.w), mmToPt(page.h)]);
       for (const [i, c] of plan.slots.entries()) {
         const img = c === null ? null : input.cards[c].back;
@@ -162,7 +163,7 @@ export async function buildCardsPdf(
       onProgress?.(++done, total);
     }
   }
-  signal?.throwIfAborted();
+  throwIfAborted(signal);
   return doc.save();
 }
 

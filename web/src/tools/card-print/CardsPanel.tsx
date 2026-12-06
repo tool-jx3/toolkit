@@ -544,7 +544,13 @@ export function DuplexSection({ calibration }: { calibration: React.ReactNode })
           onChange={(patch) => liveCards(patch)}
           calibration={calibration}
         />
-      ) : null}
+      ) : (
+        /* 只印正面時偏移用不到，測試頁照樣可以下載（照長邊翻產生） */
+        <div className="flex min-w-0 flex-col gap-1">
+          {calibration}
+          <p className="m-0 text-muted text-xs">{S.calibrationFrontOnly}</p>
+        </div>
+      )}
     </Section>
   );
 }

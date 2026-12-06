@@ -36,7 +36,7 @@ export const S = {
   cardsSection: '卡片',
   cardsDrop: '把卡片的圖拖到這裡、貼上或選擇檔案',
   cardsDropHint:
-    'PNG、JPEG、WebP；可以一次選很多張，ZIP 裡的圖也會讀出來。本站的技能卡、線索道具、證件與票券匯出的 PNG 都能放。',
+    'PNG、JPEG、WebP、GIF、AVIF、BMP、ZIP（讀出裡面的圖）；可以一次選很多張。本站的技能卡、線索道具、證件與票券匯出的 PNG 都能放。',
   cardsDropButton: '選擇圖片',
   cardsListLabel: '卡片',
   cardsEmpty: '還沒有卡片。',
@@ -203,6 +203,7 @@ export const S = {
   calibration: '下載對位測試頁',
   calibrationHint:
     '兩頁的 PDF：照同樣的紙與翻頁方式雙面印，從正面對著光看，背面的十字落在正面刻度的哪裡，就照著填。',
+  calibrationFrontOnly: '只印正面時照「雙面・長邊翻」產生測試頁；要雙面印時再填偏移。',
   calibrationFront:
     '對位測試頁・正面：從這一面對著光看，讀背面的十字落在刻度的哪裡（往右、往下是正的）。',
   calibrationBack: '對位測試頁・背面',
@@ -216,7 +217,7 @@ export const S = {
   cancel: '取消',
   exported: '已下載 PDF',
   exportFailed: '無法產生 PDF',
-  exportCanceled: '已取消',
+  exportCanceled: '已取消匯出。',
   printHint: '印的時候選「實際大小」（100%）。',
   cardsFile: '卡牌列印',
   noCardsYet: '先放進卡片的圖。',
