@@ -9,7 +9,13 @@
 
 ## 進行中
 
-（沒有）
+- **重構四項**（使用者 2026-12-05 從盤點的建議裡全選；12-06 四件新功能合併之後開始）：
+  1. 每頁只載用到的元件：`@/ui`、`@/ccfolia` 的 barrel 標成沒有副作用並調整 chunk 切分（盤點的試算：平均每頁 974 → 798 kB、首頁 857 → 449 kB）。
+  2. 動畫預覽不要每格重繪：共用的 `usePlayback` 每格 setState，18 個工具的整個 App 每格重新 render（char-cutin、magic-circle 最明顯）。
+  3. 工具清單單一來源＋文件自動產生：以 registry 為準產生 README、ATTRIBUTION 的工具表與工具數，CI 加開每一頁的 smoke。
+  4. 共用層的小修一批：
+     - 盤點列的：專案檔的版本檢查（較新版本的專案檔不開並說明）、Button 的換行、匯出的取消與進度；
+     - 12-06 驗證時發現的：`NumberInput` 吸附後沒有夾回上限（max 9.99、step 0.1 時變 10）、`MenuButton` 不轉交 `aria-describedby`、`ImageFrameDialog` 沒有 `returnFocus`（關閉後焦點落到 body）、匯出結果的大小以 1024² 為 1 MB 而 5 MB 的提醒以 10⁶ 計（同一行出現「4.8 MB」與「超過 5 MB」）。
 
 ## 一、已收錄工具的原作更新
 
