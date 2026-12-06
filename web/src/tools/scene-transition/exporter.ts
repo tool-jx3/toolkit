@@ -5,7 +5,7 @@
  * - APNG：8 位元 RGBA、每格只存與前一格不同的矩形。
  * 播放次數：循環播放＝無限（0），否則 1 次。
  */
-import { createEncoder, type EncoderSpec } from '@/core/encode';
+import { abortError, createEncoder, type EncoderSpec } from '@/core/encode';
 import { captionSpecOf, drawCaption } from './caption';
 import { loadEffectImage } from './effectImageData';
 import { ensureCaptionFont } from './fonts';
@@ -36,8 +36,6 @@ export interface ExportOptions {
   /** 在 Worker 裡編碼（預設：環境支援就用） */
   worker?: boolean;
 }
-
-const abortError = () => new DOMException('已取消', 'AbortError');
 
 export function encoderSpec(
   format: ExportFormatId,

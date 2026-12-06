@@ -16,6 +16,7 @@
  * 容器的組法是純函式（`mp4Header`、`aviParts`），可以在 Node 測試。（character-select 移植時新增）
  */
 
+import { abortError } from '../encode/cancel';
 import { movieLayout } from './mp4';
 
 /** 檔案大小上限（1 GiB） */
@@ -54,7 +55,6 @@ const fail = (code: VideoEncodeErrorCode, detail?: string) =>
 /** （core/video 內部共用）依代碼產生錯誤，detail 加在訊息後面的括號裡 */
 export const videoEncodeError = fail;
 
-const abortError = () => new DOMException('已取消', 'AbortError');
 const nextTask = () => new Promise<void>((r) => setTimeout(r, 0));
 
 /** （core/video 內部共用） */

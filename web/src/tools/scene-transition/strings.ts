@@ -315,6 +315,8 @@ export const S = {
     fontMissing: '（字型沒有載入，已改用後備字型；請檢查網路連線）',
     exporting: '正在匯出…',
     exportingFrame: (done: number, total: number) => `正在匯出… 第 ${done}／${total} 格`,
+    /** 匯出中按了取消（2026-12：和 loading-maker、char-cutin 一樣寫在狀態列） */
+    cancelled: '已取消匯出。',
     saved: (name: string, size: string, frames: number, bytes: number) =>
       `已匯出 ${name}（${size}・${frames} 格・${kb(bytes)}）`,
     tooBigWebp: (block: boolean) =>

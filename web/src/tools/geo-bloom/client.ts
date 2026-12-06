@@ -4,6 +4,7 @@
  *   （新設定在 1 秒前送來時，用計時器等到滿 1 秒；排程在 schedule.ts）。
  * - 匯出：每次開一個新的 Worker，取消時直接結束它（真的停下來，不必等全尺寸畫完）。
  */
+import { abortError } from '@/core/encode/cancel';
 import { canvasToBlob } from '@/core/image';
 import { canUseWorker, type WorkerHandle, wrapWorker } from '@/core/worker';
 import type { BloomWorkerApi } from './bloom.worker';
@@ -100,8 +101,6 @@ export function createPreviewer(
     staleMs: STALE_MS,
   });
 }
-
-const abortError = () => new DOMException('已取消', 'AbortError');
 
 /** 在新的 Worker 裡做一件事；取消時結束 Worker。Worker 不能用時回傳 null（呼叫端改在主執行緒做） */
 async function inWorker<R>(

@@ -3,6 +3,7 @@
  * 白底或透明、複製到剪貼簿。名字的字型先載好再畫。
  */
 
+import { abortError as aborted } from '@/core/encode/cancel';
 import { safeFileName, uniqueFileName } from '@/core/files';
 import { ensureFont } from '@/core/fonts';
 import { canvasToBlob } from '@/core/image';
@@ -21,8 +22,6 @@ export interface ExportOptions {
   layers: Layers;
   transparent: boolean;
 }
-
-const aborted = () => new DOMException('已取消', 'AbortError');
 
 async function fonts(list: readonly VeinCanvas[]): Promise<void> {
   const text = `${list.map((c) => c.name).join('')}0123456789`;

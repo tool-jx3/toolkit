@@ -10,6 +10,7 @@
  * 先等出處的字型載好再畫。工具用 createFxExporter(kit, 檔名前綴, 文字) 拿到這些函式。
  */
 import { createEncoder } from '@/core/encode';
+import { abortable, abortError } from '@/core/encode/cancel';
 import { formatBytes, zipFiles } from '@/core/files';
 import { ensureFont } from '@/core/fonts';
 import { canvasToBlob, makeCanvas } from '@/core/image';
@@ -96,7 +97,8 @@ export interface FxExportText {
   estimateBadge: { light: string; mid: string; heavy: string };
 }
 
-export const aborted = (): DOMException => new DOMException('已取消', 'AbortError');
+/** 取消時丟出的錯誤（共用的 core/encode/cancel；以前在這裡各自寫） */
+export const aborted = abortError;
 
 export const ctx2d = (c: AnyCanvas, willRead = false): Ctx => {
   const g = c.getContext('2d', willRead ? { willReadFrequently: true } : undefined) as Ctx | null;
@@ -110,24 +112,8 @@ export async function ensureCreditFont(s: Pick<FxDoc, 'credit'>, extra = ''): Pr
   if (text) await ensureFont(CREDIT_FONT_FAMILY, CREDIT_FONT_WEIGHT, text).catch(() => false);
 }
 
-/** 取消時立刻結束等待（編碼器的 Worker 被結束後，還在等的呼叫不會自己結束） */
-export function abortable<T>(p: Promise<T>, signal: AbortSignal): Promise<T> {
-  if (signal.aborted) return Promise.reject(aborted());
-  return new Promise<T>((resolve, reject) => {
-    const onAbort = () => reject(aborted());
-    signal.addEventListener('abort', onAbort, { once: true });
-    p.then(
-      (v) => {
-        signal.removeEventListener('abort', onAbort);
-        resolve(v);
-      },
-      (e) => {
-        signal.removeEventListener('abort', onAbort);
-        reject(e);
-      },
-    );
-  });
-}
+/** 取消時立刻結束等待（編碼器的 Worker 被結束後，還在等的呼叫不會自己結束；共用的 core/encode/cancel） */
+export { abortable };
 
 export interface ApngJob {
   /** 色數（0＝全彩） */

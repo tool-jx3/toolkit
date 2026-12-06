@@ -3,7 +3,9 @@
  * 先等字型載好再畫；動畫逐格畫好交給共用的編碼器（Web Worker）。GIF 的延遲以 1/100 秒寫入（round(毫秒 ÷ 10)），
  * APNG、WebP 用同樣的 1/100 秒。
  */
+
 import { createEncoder, type EncoderSpec } from '@/core/encode';
+import { abortError as aborted } from '@/core/encode/cancel';
 import { canvasToBlob, makeCanvas, type RetroSource } from '@/core/image';
 import type { ExportOutput } from '@/ui';
 import { ensureFont, fontStack } from './fonts';
@@ -122,8 +124,6 @@ export function animationTable(
     location: s.location.trim() !== '',
   });
 }
-
-const aborted = () => new DOMException('已取消', 'AbortError');
 
 /** 取消時立刻結束等待（編碼器的 Worker 被結束後，還在等的呼叫不會自己結束） */
 function abortable<T>(p: Promise<T>, signal: AbortSignal): Promise<T> {

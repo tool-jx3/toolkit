@@ -9,6 +9,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { addImageFile } from '@/core/assets';
+import { isAbortError } from '@/core/encode/cancel';
 import { downloadBlob, SIZE_WARNING_BYTES } from '@/core/files';
 import { frameIndexAt, frameTableDuration } from '@/core/timeline';
 import {
@@ -400,10 +401,10 @@ export function PreviewPane() {
               duration: r.durationMs / 1000,
             };
           } catch (e) {
-            const aborted = e instanceof DOMException && e.name === 'AbortError';
+            /* 取消：狀態列寫「已取消匯出。」（以前回到輸出的摘要；2026-12 共用的 isAbortError） */
             setExportStatus(
-              aborted
-                ? null
+              isAbortError(e, signal)
+                ? { tone: 'info', text: S.status.cancelled }
                 : {
                     tone: 'danger',
                     text: S.status.error(e instanceof Error ? e.message : String(e)),

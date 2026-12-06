@@ -4,8 +4,10 @@
  * - 票券：PNG（1～3 倍，有沒有墊紙）、GIF（48 格 × 70 ms，浮起＋閃光，長邊 1400／1000／700）。
  * 先等字型載好再畫；GIF 交給共用的編碼器（Web Worker）。
  */
+
 import { loadAssetBitmaps } from '@/core/assets';
 import { createEncoder, type GifDither, setPngDpi } from '@/core/encode';
+import { abortError as aborted } from '@/core/encode/cancel';
 import { canvasToBlob, makeCanvas } from '@/core/image';
 import type { ExportBatchOutput, ExportOutput } from '@/ui';
 import { ensureAll } from './fonts';
@@ -44,8 +46,6 @@ import { renderSf, sfFileName, sfFontUses, sfPhotoSource } from './sf/render';
 import { assets } from './store';
 import { S } from './strings';
 import { idTemplate } from './templates';
-
-const aborted = () => new DOMException('已取消', 'AbortError');
 
 /** 取消時立刻結束等待（編碼器的 Worker 被結束後，還在等的呼叫不會自己結束） */
 function abortable<T>(p: Promise<T>, signal: AbortSignal): Promise<T> {

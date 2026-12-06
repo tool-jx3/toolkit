@@ -8,6 +8,7 @@
  * 取消（signal）時：還在排隊的直接丟掉；已經在算的那一個算完才丟掉（不中斷 Worker，避免重開的成本）。
  * `createAmbienceRenderer({ dedicated: true })`：匯出用，取消時直接結束 Worker（真的停下來）。
  */
+import { abortError } from '@/core/encode/cancel';
 import { canUseWorker, type WorkerHandle, wrapWorker } from '@/core/worker';
 import type { PcmAudio } from '../pcm';
 import type { AmbienceWorkerApi } from './ambience.worker';
@@ -22,8 +23,6 @@ export interface AmbienceRenderer {
   ): Promise<PcmAudio>;
   dispose(): void;
 }
-
-const abortError = () => new DOMException('已取消', 'AbortError');
 
 function spawn(): WorkerHandle<AmbienceWorkerApi> | null {
   if (!canUseWorker()) return null;
