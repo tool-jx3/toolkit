@@ -91,11 +91,34 @@ export interface Preset {
   dim: boolean;
   hideAway: boolean;
   label: NameLabel;
+  /**
+   * 張嘴的圖（圖片存放處的鍵；2026-12-06 跟進原作的嘴型）。沒有時沒有這個欄位：
+   * 沒用嘴型的預設集、存檔與專案檔和以前逐位元組相同。
+   */
+  mouth?: string;
+  /** 每個說話週期張嘴幾次（1～4）；沒有這個欄位＝2 */
+  mouthCount?: number;
 }
 
 export interface Combo {
   userId: string;
   presetId: string;
+}
+
+/**
+ * 席位（2026-12-06 跟進原作的「席」）：一個瀏覽器來源＝一個席位。登記幾位候選人（使用者 × 預設集），
+ * 通話中的候選人裡排在最上面的那一位顯示在席位的位置；沒有人在通話中時什麼都不顯示。
+ */
+export interface Seat {
+  id: string;
+  /** 備忘用的名稱（輸出的開頭說明與下載檔名） */
+  name: string;
+  /** 席位的位置：誰出現都在這裡（候選人的預設集的位置不用） */
+  anchor: Anchor;
+  offsetX: number;
+  offsetY: number;
+  /** 候選人，上面的優先；同一個人只能登記一次 */
+  candidates: Combo[];
 }
 
 export interface TachieData {
@@ -104,6 +127,8 @@ export interface TachieData {
   saved: Combo[];
   /** 第 3 步選中的組合（沒有選或已刪掉時各用清單的第一個） */
   current: { userId: string | null; presetId: string | null };
+  /** 席位（第 3 步的「席位（輪替）」）。沒有席位時沒有這個欄位（存檔與專案檔和以前逐位元組相同） */
+  seats?: Seat[];
 }
 
 export const MIN_PERIOD = 50;
@@ -164,6 +189,65 @@ export const DEFAULT_OPTIONS: Omit<Preset, 'id' | 'name' | 'image'> = {
   hideAway: false,
   label: DEFAULT_LABEL,
 };
+
+/* ---------- 嘴型（2026-12-06 跟進原作） ---------- */
+
+/** 每個說話週期可以張嘴幾次（原作：動作一次 1～4 次，預設 2） */
+export const MOUTH_COUNTS = [1, 2, 3, 4] as const;
+export const DEFAULT_MOUTH_COUNT = 2;
+/** 閉嘴→張嘴一次最短的時間（毫秒）；算出來比這短時用這個（只有這時候和說話效果對不齊） */
+export const MIN_MOUTH_INTERVAL = 50;
+
+const isMouthCount = (v: unknown): v is number =>
+  typeof v === 'number' && (MOUTH_COUNTS as readonly number[]).includes(v);
+
+/** 每個週期張嘴幾次（不是 1～4 的整數時當 2） */
+export const mouthCountOf = (p: Pick<Preset, 'mouthCount'>): number =>
+  isMouthCount(p.mouthCount) ? p.mouthCount : DEFAULT_MOUTH_COUNT;
+
+/**
+ * 閉嘴→張嘴一次的時間（毫秒）＝說話效果的週期（輸出的整數毫秒）÷ 次數，至少 50。
+ * 除不盡時不四捨五入到整數（和說話效果一起開始，整除才不會越差越多）。
+ */
+export const mouthStepMs = (p: Pick<Preset, 'period' | 'mouthCount'>): number =>
+  Math.max(MIN_MOUTH_INTERVAL, Math.round(Math.max(1, p.period)) / mouthCountOf(p));
+
+/* ---------- 席位（2026-12-06 跟進原作） ---------- */
+
+export function createSeat(id = newId()): Seat {
+  return { id, name: '', anchor: 'bottom-left', offsetX: 0, offsetY: 0, candidates: [] };
+}
+
+/** 候選人用的預設集：位置換成席位的；「不在頻道時隱藏」不用（席位本來就只顯示通話中的人） */
+export function presetInSeat(
+  p: Preset,
+  seat: Pick<Seat, 'anchor' | 'offsetX' | 'offsetY'>,
+): Preset {
+  return {
+    ...p,
+    anchor: seat.anchor,
+    offsetX: seat.offsetX,
+    offsetY: seat.offsetY,
+    hideAway: false,
+  };
+}
+
+/** 這個人已經是這個席位的候選人了嗎（同一個人只能登記一次） */
+export const seatHasUser = (seat: Pick<Seat, 'candidates'>, userId: string): boolean =>
+  seat.candidates.some((c) => c.userId === userId);
+
+/** 席位清單（沒有時是空陣列） */
+export const seatsOf = (data: Pick<TachieData, 'seats'>): Seat[] => data.seats ?? [];
+
+/** 編輯中的席位：沒有選或已刪掉時用第一個 */
+export const effectiveSeat = (data: Pick<TachieData, 'seats'>, id: string | null | undefined) =>
+  seatsOf(data).find((s) => s.id === id) ?? seatsOf(data)[0] ?? null;
+
+/** 用到這個人／這個預設集的席位（刪除確認用） */
+export const seatsOfUser = (data: Pick<TachieData, 'seats'>, id: string): Seat[] =>
+  seatsOf(data).filter((s) => s.candidates.some((c) => c.userId === id));
+export const seatsOfPreset = (data: Pick<TachieData, 'seats'>, id: string): Seat[] =>
+  seatsOf(data).filter((s) => s.candidates.some((c) => c.presetId === id));
 
 export const DEFAULT_DATA: TachieData = {
   users: [],
@@ -272,6 +356,35 @@ export function normalizePreset(v: unknown, id?: string): Preset {
     dim: bool(o.dim, d.dim),
     hideAway: bool(o.hideAway, d.hideAway),
     label: normalizeLabel(o.label),
+    /* 嘴型：有才加欄位（沒用嘴型的預設集和以前逐位元組相同） */
+    ...(typeof o.mouth === 'string' && o.mouth ? { mouth: o.mouth } : {}),
+    ...(isMouthCount(o.mouthCount) ? { mouthCount: o.mouthCount } : {}),
+  };
+}
+
+/** 讀回的席位：位置不合格時用左下、0；候選人只留使用者與預設集都還在的，同一個人只留第一筆 */
+export function readSeat(
+  v: unknown,
+  users: readonly TachieUser[],
+  presets: readonly Preset[],
+): Seat | null {
+  if (!isObj(v)) return null;
+  const candidates: Combo[] = [];
+  for (const c of Array.isArray(v.candidates) ? v.candidates : []) {
+    if (!isObj(c)) continue;
+    const userId = str(c.userId);
+    const presetId = str(c.presetId);
+    if (!users.some((u) => u.id === userId) || !presets.some((p) => p.id === presetId)) continue;
+    if (candidates.some((x) => x.userId === userId)) continue;
+    candidates.push({ userId, presetId });
+  }
+  return {
+    id: str(v.id) || newId(),
+    name: str(v.name),
+    anchor: oneOf(v.anchor, ANCHOR_IDS, 'bottom-left'),
+    offsetX: finite(v.offsetX, 0),
+    offsetY: finite(v.offsetY, 0),
+    candidates,
   };
 }
 
@@ -309,6 +422,13 @@ export function normalizeData(raw: unknown): TachieData {
   const cur = isObj(o.current) ? o.current : {};
   const userId = str(cur.userId);
   const presetId = str(cur.presetId);
+  const seats: Seat[] = [];
+  for (const s of Array.isArray(o.seats) ? o.seats : []) {
+    const n = readSeat(s, users, presets);
+    if (!n) continue;
+    if (seats.some((x) => x.id === n.id)) n.id = newId();
+    seats.push(n);
+  }
   return {
     users,
     presets,
@@ -317,6 +437,8 @@ export function normalizeData(raw: unknown): TachieData {
       userId: users.some((u) => u.id === userId) ? userId : null,
       presetId: presets.some((p) => p.id === presetId) ? presetId : null,
     },
+    /* 沒有席位時不加欄位（存檔與專案檔和以前逐位元組相同） */
+    ...(seats.length ? { seats } : {}),
   };
 }
 
@@ -351,31 +473,49 @@ export function addUser(
   };
 }
 
-/** 刪除使用者（F06）：連帶刪掉用到他的已儲存組合 */
+/** 席位裡拿掉符合條件的候選人（沒有席位時不加欄位） */
+function dropCandidates(data: TachieData, drop: (c: Combo) => boolean): Pick<TachieData, 'seats'> {
+  if (!data.seats) return {};
+  return {
+    seats: data.seats.map((s) =>
+      s.candidates.some(drop) ? { ...s, candidates: s.candidates.filter((c) => !drop(c)) } : s,
+    ),
+  };
+}
+
+/** 刪除使用者（F06）：連帶刪掉用到他的已儲存組合與席位的候選人 */
 export function removeUser(data: TachieData, id: string): TachieData {
   return {
     ...data,
     users: data.users.filter((u) => u.id !== id),
     saved: data.saved.filter((s) => s.userId !== id),
     current: data.current.userId === id ? { ...data.current, userId: null } : data.current,
+    ...dropCandidates(data, (c) => c.userId === id),
   };
 }
 
 /* ---------- 預設集 ---------- */
 
-/** 刪除預設集（F09）：連帶刪掉用到它的已儲存組合 */
+/** 刪除預設集（F09）：連帶刪掉用到它的已儲存組合與席位的候選人 */
 export function removePreset(data: TachieData, id: string): TachieData {
   return {
     ...data,
     presets: data.presets.filter((p) => p.id !== id),
     saved: data.saved.filter((s) => s.presetId !== id),
     current: data.current.presetId === id ? { ...data.current, presetId: null } : data.current,
+    ...dropCandidates(data, (c) => c.presetId === id),
   };
 }
 
-/** 選項恢復預設（F44）：保留 id、名稱與圖片 */
+/** 選項恢復預設（F44）：保留 id、名稱與圖片（張嘴的圖也是圖片，保留；張嘴次數回到預設） */
 export function resetPresetOptions(p: Preset): Preset {
-  return { id: p.id, name: p.name, image: p.image, ...structuredCloneSafe(DEFAULT_OPTIONS) };
+  return {
+    id: p.id,
+    name: p.name,
+    image: p.image,
+    ...structuredCloneSafe(DEFAULT_OPTIONS),
+    ...(p.mouth ? { mouth: p.mouth } : {}),
+  };
 }
 
 /* ---------- 組合 ---------- */

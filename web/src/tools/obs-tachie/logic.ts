@@ -40,6 +40,19 @@ export function geometry(p: Pick<Preset, 'width'>, natural: Size | null): Geomet
   return { drawW: w, drawH: null, baseW: w, baseFromActual: false, sized: false };
 }
 
+/* ---------- 嘴型（2026-12-06） ---------- */
+
+/** 張嘴的圖與立繪的長寬比，差超過 1% 就提醒（張嘴的圖會縮放到立繪的範圍裡、置中） */
+export const ASPECT_TOLERANCE = 0.01;
+
+/** 張嘴的圖的長寬比和立繪不一樣（|立繪 − 張嘴| ÷ 立繪 > 1%）；任一張量不到時 false */
+export function aspectMismatch(base: Size | null, mouth: Size | null): boolean {
+  if (!base || !mouth || base.width <= 0 || base.height <= 0 || mouth.width <= 0) return false;
+  if (mouth.height <= 0) return false;
+  const a = base.width / base.height;
+  return Math.abs(a - mouth.width / mouth.height) / a > ASPECT_TOLERANCE;
+}
+
 /* ---------- 說話效果需要的邊距（F27） ---------- */
 
 /** 外框光暈實際使用的寬度（0 以下當 1） */
@@ -102,6 +115,23 @@ export function cssFileStem(user: Pick<TachieUser, 'id' | 'memo'>, presetName: s
     .replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '_')
     .replace(/^_+|_+$/g, '');
   return stem || 'streamkit';
+}
+
+/**
+ * 輸出的 CSS 超過這個大小（UTF-8 位元組，1 MB＝10⁶）就提醒用「嵌入時的最大寬度」縮小圖片。
+ * OBS 的自訂 CSS 欄沒有公開的上限（原作也只寫了要在 OBS 實機確認），所以先用 2 MB（規格 D19）。
+ */
+export const CSS_SIZE_WARNING = 2_000_000;
+
+/** CSS 的大小（UTF-8 位元組；和共用的 CSS 匯出區「查看 CSS」顯示的大小相同） */
+export const cssBytes = (css: string): number => new TextEncoder().encode(css).length;
+
+/** 席位的下載檔名：`streamkit-席位-<名稱>.css`（名稱空白時用「未命名」；字元的整理同上） */
+export function seatFileName(name: string): string {
+  const stem = `席位-${name.trim() || '未命名'}`
+    .replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '_')
+    .replace(/^_+|_+$/g, '');
+  return `streamkit-${stem || 'seat'}.css`;
 }
 
 /* ---------- 圖片網址的處理方式（3.3） ---------- */

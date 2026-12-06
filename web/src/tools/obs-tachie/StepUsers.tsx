@@ -6,9 +6,25 @@ import { type FormEvent, useState } from 'react';
 import { Button, Field, Notice, Section, TextInput } from '@/ui';
 import { ItemListEditor } from '@/ui/ItemListEditor';
 import { addUser, gesture, removeUser, setUserName } from './actions';
-import { combosOfUser, memoOf, type TachieData, type TachieUser, userLabel } from './model';
+import {
+  combosOfUser,
+  memoOf,
+  type Seat,
+  seatsOfUser,
+  type TachieData,
+  type TachieUser,
+  userLabel,
+} from './model';
 import { useTachie } from './store';
 import { S } from './strings';
+
+/** 刪除確認的說明：連帶刪除的組合；有用到它的席位時再加一句（沒有席位時和以前相同） */
+export function removeDescription(names: string[], seats: Seat[]): string {
+  const head = names.length ? S.removeCombos(names) : S.removeNoCombos;
+  return seats.length
+    ? `${head}${S.removeSeats(seats.map((s) => s.name.trim() || S.css.seatUnnamed))}`
+    : head;
+}
 
 /** 已儲存組合的顯示名稱（刪除確認用） */
 export function comboNames(data: TachieData, list: { userId: string; presetId: string }[]) {
@@ -126,7 +142,7 @@ export function StepUsers() {
             const combos = comboNames(data, combosOfUser(data, u.id));
             return {
               title: S.users.removeTitle(memoOf(u) ?? u.id),
-              description: combos.length ? S.removeCombos(combos) : S.removeNoCombos,
+              description: removeDescription(combos, seatsOfUser(data, u.id)),
               confirmLabel: S.removeConfirm,
               danger: true,
             };

@@ -135,7 +135,7 @@ export const TOOLS: readonly ToolEntry[] = [
     id: 'obs-tachie',
     name: 'Discord 通話立繪產生器',
     summary:
-      '用 Discord 語音跑團直播時，把 Streamkit 的小頭像換成常駐立繪：說話時彈跳、發光或閃爍，可附名字標籤，產生 OBS 瀏覽器來源的自訂 CSS。',
+      '用 Discord 語音跑團直播時，把 Streamkit 的小頭像換成常駐立繪：說話時彈跳、發光、閃爍或張嘴，可附名字標籤，也能讓幾位候選人輪流用同一個席位，產生 OBS 瀏覽器來源的自訂 CSS。',
     group: 'G4',
     status: 'live',
     inspiration: {

@@ -1,6 +1,7 @@
 /**
  * Discord 通話立繪產生器（規格 docs/refactor/specs/obs-tachie.md）。
- * 三個步驟：① 使用者 ② 立繪與效果（預設集）③ 組合與輸出（CSS）。左欄是目前步驟的設定，右欄是預覽。
+ * 三個步驟：① 使用者 ② 立繪與效果（預設集）③ 組合與輸出（CSS；2026-12-06 起可以切到「席位」）。
+ * 左欄是目前步驟的設定，右欄是預覽。
  */
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -16,9 +17,9 @@ import {
   withShortcut,
 } from '@/ui';
 import { StepNav, Stepper } from '@/ui/Stepper';
-import { buildTachieCss } from './css';
+import { buildSeatCss, buildTachieCss } from './css';
 import { type ImageInputState, INITIAL_INPUT } from './ImageSection';
-import { createPreset, normalizeData, type TachieData } from './model';
+import { createPreset, normalizeData, seatsOf, type TachieData } from './model';
 import { PreviewNotes, TachiePreview } from './Preview';
 import { StepLook, useEditingPreset } from './StepLook';
 import { OutputPanel, StepOutput } from './StepOutput';
@@ -56,7 +57,12 @@ function Overview() {
         ))}
       </ol>
       <p className="m-0 text-muted" data-testid="overview-counts">
-        {S.preview.counts(data.users.length, data.presets.length, data.saved.length)}
+        {S.preview.counts(
+          data.users.length,
+          data.presets.length,
+          data.saved.length,
+          seatsOf(data).length,
+        )}
       </p>
     </section>
   );
@@ -104,6 +110,7 @@ export function App() {
     /* 測試與對等驗證用：用任意設定產生 CSS、讀目前的資料 */
     (window as unknown as { __obsTachie?: unknown }).__obsTachie = {
       buildTachieCss,
+      buildSeatCss,
       createPreset,
       data: () => useTachie.getState().data,
       images: () => useImages.getState(),
@@ -116,7 +123,7 @@ export function App() {
   ];
 
   const go = (i: number) => {
-    setStep(Math.max(0, Math.min(2, i)));
+    setStep(Math.max(0, Math.min(S.steps.length - 1, i)));
     window.scrollTo?.({ top: 0 });
   };
 
@@ -177,7 +184,7 @@ export function App() {
             <StepLook input={input} onInputChange={(p) => setInput((cur) => ({ ...cur, ...p }))} />
           ) : null}
           {step === 2 ? <StepOutput /> : null}
-          <StepNav value={step} count={3} onValueChange={go} />
+          <StepNav value={step} count={S.steps.length} onValueChange={go} />
         </>
       }
       preview={step === 0 ? <Overview /> : step === 1 ? <LookPreview /> : <OutputPanel />}

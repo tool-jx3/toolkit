@@ -1,5 +1,6 @@
 /**
- * ② 預設集的編輯區（規格 F11、F25～F45）：名稱、立繪圖片（ImageSection）、位置與尺寸、說話效果、名字標籤、其他。
+ * ② 預設集的編輯區（規格 F11、F25～F45、F83～F88）：名稱、立繪圖片（ImageSection）、位置與尺寸、說話效果、
+ * 嘴型（MouthSection）、名字標籤、其他。
  */
 import { RotateCcw } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -25,6 +26,7 @@ import { gesture, liveIdle, resetOptions, updatePreset } from './actions';
 import { PressButtons, WidthInput } from './controls';
 import { type ImageInputState, ImageSection } from './ImageSection';
 import { effectMargins, geometry, type MarginHint, marginHint } from './logic';
+import { MouthSection } from './MouthSection';
 import { axesOf, MIN_GLOW_WIDTH, MIN_PERIOD, type NameLabel, type Preset } from './model';
 import { useImageSize } from './store';
 import { S } from './strings';
@@ -207,6 +209,9 @@ export function PresetEditor({
         </FieldRow>
         <Off when={!preset.glow}>{S.effects.glowOff}</Off>
       </Section>
+
+      {/* ---- 嘴型（2026-12-06） ---- */}
+      <MouthSection preset={preset} input={input} />
 
       {/* ---- 名字標籤 ---- */}
       <Section title={S.label.title} persistKey="obs-tachie:label">

@@ -4,7 +4,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { createStreamkitScene } from '@/ccfolia/mock';
-import { cn, Toggle } from '@/ui';
+import { cn, Segmented, Toggle } from '@/ui';
 import { CssPreviewFrame } from '@/ui/CssPreviewFrame';
 import { previewStatus } from './logic';
 import { SOURCE_SIZE } from './model';
@@ -115,6 +115,136 @@ export function TachiePreview({
           </button>
         }
       />
+    </div>
+  );
+}
+
+/* ---------- 第 3 步：席位的預覽（2026-12-06） ---------- */
+
+/** 預覽裡每位候選人的狀態（不存檔） */
+export type SeatPresence = 'away' | 'quiet' | 'speaking';
+
+export interface SeatPreviewRow {
+  userId: string;
+  /** Streamkit 上的名字（只在「套用前」看得到） */
+  userName: string;
+  /** 「備忘名稱 × 預設集」 */
+  label: string;
+}
+
+/**
+ * 席位的預覽：模擬頁裡放進所有候選人，每位可以切換「不在頻道／安靜／說話中」，看實際輸出的 CSS 會顯示誰。
+ * 點預覽畫面切換「正在顯示的那一位」說話中⇄安靜。
+ */
+export function SeatPreview({
+  css,
+  rows,
+  testId,
+}: {
+  css: string;
+  rows: readonly SeatPreviewRow[];
+  testId: string;
+}) {
+  const scene = useMemo(() => createStreamkitScene({ users: [] }), []);
+  const [state, setState] = useState<Record<string, SeatPresence>>({});
+  const presence = (id: string): SeatPresence => state[id] ?? 'quiet';
+
+  useEffect(() => {
+    scene.update({
+      users: [
+        { id: OTHER_USER.id, name: OTHER_USER.name },
+        ...rows.map((r) => ({
+          id: r.userId,
+          name: r.userName,
+          inChannel: (state[r.userId] ?? 'quiet') !== 'away',
+          speaking: state[r.userId] === 'speaking',
+        })),
+      ],
+    });
+  }, [scene, rows, state]);
+
+  const shown = rows.find((r) => presence(r.userId) !== 'away') ?? null;
+  const speaking = !!shown && presence(shown.userId) === 'speaking';
+  const statusText = shown
+    ? S.seats.previewShown(shown.label, speaking)
+    : rows.length
+      ? S.seats.previewNobody
+      : S.seats.previewEmpty;
+  const set = (id: string, v: SeatPresence) => setState((cur) => ({ ...cur, [id]: v }));
+
+  return (
+    <div className="flex flex-col gap-2" data-testid={testId}>
+      <CssPreviewFrame
+        width={SOURCE_SIZE.width}
+        height={SOURCE_SIZE.height}
+        css={css}
+        scene={scene}
+        label={S.preview.frameLabel}
+        pauseAt={PAUSE_AT}
+        overlay={
+          <button
+            type="button"
+            aria-pressed={shown ? speaking : undefined}
+            aria-disabled={shown ? undefined : true}
+            aria-label={shown ? S.seats.previewToggleAria(statusText) : statusText}
+            title={shown ? S.preview.toggleHint : undefined}
+            onClick={() => {
+              if (shown) set(shown.userId, speaking ? 'quiet' : 'speaking');
+            }}
+            data-testid={`${testId}-toggle`}
+            className={cn(
+              'absolute inset-0 block rounded-none border-0 bg-transparent p-0 text-left outline-none',
+              'focus-visible:shadow-[inset_0_0_0_3px_var(--focus)]',
+              shown ? 'cursor-pointer' : 'cursor-not-allowed',
+            )}
+          >
+            <span
+              aria-hidden
+              data-testid={`${testId}-status`}
+              data-status={shown ? (speaking ? 'speaking' : 'quiet') : 'nobody'}
+              className={cn(
+                'pointer-events-none absolute top-1.5 left-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-sm px-1.5 py-0.5 text-xs font-medium shadow-1',
+                !shown
+                  ? 'bg-warning text-warning-contrast'
+                  : speaking
+                    ? 'bg-success text-success-contrast'
+                    : 'bg-surface text-fg',
+              )}
+            >
+              {statusText}
+            </span>
+          </button>
+        }
+      />
+      {rows.length ? (
+        <ol
+          className="m-0 flex list-none flex-col gap-1.5 p-0"
+          aria-label={S.seats.previewListLabel}
+          data-testid={`${testId}-people`}
+        >
+          {rows.map((r, i) => (
+            <li
+              key={r.userId}
+              className="flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1"
+            >
+              <span className="min-w-0 truncate text-sm text-fg">
+                {i + 1}. {r.label}
+              </span>
+              <Segmented
+                size="sm"
+                aria-label={S.seats.presenceAria(i + 1, r.label)}
+                value={presence(r.userId)}
+                onValueChange={(v) => set(r.userId, v)}
+                options={[
+                  { value: 'away', label: S.seats.presence.away },
+                  { value: 'quiet', label: S.seats.presence.quiet },
+                  { value: 'speaking', label: S.seats.presence.speaking },
+                ]}
+              />
+            </li>
+          ))}
+        </ol>
+      ) : null}
     </div>
   );
 }
