@@ -293,14 +293,18 @@ export const TOOL_DOCS = {
     readme:
       '把克蘇魯神話 TRPG 劇本貼進來，排成書本般的紙面：章節自動編號、自動目錄，描述、檢定、KP 資訊、理智檢定各有樣式，印成 A5／B5／A4 的 PDF',
     sources:
-      '[scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明）',
+      '[scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明）、[G909G09/Cocofolia-Setter](https://github.com/G909G09/Cocofolia-Setter)（6 版 → 7 版的數值換算）',
+    attribution:
+      '[scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明）、[G909G09/Cocofolia-Setter](https://github.com/G909G09/Cocofolia-Setter)（未授權，只參考功能；6 版 → 7 版的數值換算）',
     legacy: '`83fd605`',
   },
   'review-grid': {
     readme:
       '把跑過的劇本做成心得卡片：每格放劇本圖、規則、名稱與作者，選幾個心得標籤，排成九宮格或清單存成 PNG，也能把多人的心得合成比較圖',
+    sources:
+      '[sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)、[futakad/trpg-fullcourse](https://github.com/futakad/trpg-fullcourse)（「TRPG 人生全餐」的排列）',
     attribution:
-      '[sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)（未授權）',
+      '[sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)（未授權）、[futakad/trpg-fullcourse](https://github.com/futakad/trpg-fullcourse)（作者條款，只取點子；「TRPG 人生全餐」的排列）',
   },
   crossword: {
     readme:

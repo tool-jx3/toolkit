@@ -4,7 +4,7 @@
  * - 格子：點預覽選取、加一格、刪除（至少一格）、排序、欄位畫到預覽上；
  * - 心得標籤：選 3 個、第 4 個提醒、取消、自己寫一個；標籤清單（改字、刪除、回到預設）；
  * - 圖片：這一格、一次放入多張、拖到預覽上的格子、貼上（滑鼠指著的／選取的格子）、頭像、拿掉；
- * - 排列與比例（清單、依原圖）；下載 PNG（檔名、倍率、像素）；
+ * - 排列與比例（清單、依原圖）；下載 PNG（檔名、倍率、像素）；「TRPG 人生全餐」的菜單（1200 × 1600、8 道、第 9 格不畫；F49～F53）；
  * - 自動儲存與還原（含圖片）、復原／重做；專案檔（ZIP、重設、開啟、缺圖片）；原作的資料備份；
  * - 比較多人的心得；390 寬沒有橫向捲動；1280 與 390 的視覺基準；
  * - 對等驗證後的修正（規格 7.1）：同一批的通知合成一則、存不進瀏覽器的提醒、開頁的圖片整理不刪讀到一半的圖（假時鐘＋CPU 變慢）、
@@ -550,6 +550,80 @@ test('下載 PNG：檔名、2 倍與 1 倍、像素與預覽相同、不含選�
   await radio(page, '清單').click();
   r = await downloadPng(page);
   expect(r.name).toBe('劇本心得清單.png');
+  expect(errors).toEqual([]);
+});
+
+/* ---------- TRPG 人生全餐 ---------- */
+
+test('TRPG 人生全餐：1200 × 1600 的菜單、前 8 格依序放進 8 道、第 9 格不畫、下載（F49～F53）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await seed(page, {
+    cells: Array.from({ length: 9 }, (_, i) => cell(i + 1, { title: `劇本${i + 1}` })),
+  });
+  await dropInput(page, '這一格的圖片').setInputFiles(file('red.png', await solidPng('#dd2222')));
+  await expect.poll(async () => (await state(page)).cells[0].image).not.toBeNull();
+  const gridSize = await canvas(page).getAttribute('data-size');
+  expect(gridSize).toMatch(/^900x/);
+
+  await radio(page, '全餐').click();
+  expect((await state(page)).view).toBe('course');
+  await expect(canvas(page)).toHaveAttribute('data-size', '1200x1600');
+  await expect(page.getByText(/「TRPG 人生全餐」的菜單（1200 × 1600）/)).toBeVisible();
+  await expect(radio(page, '依原圖')).toBeDisabled();
+  await expect(
+    page.getByText('全餐的圖片畫在圓形的盤子裡，圖片比例只在九宮格有作用。'),
+  ).toBeVisible();
+  await expect(page.getByTestId('export-size')).toHaveText('2400 × 3200 px');
+  await expect(page.getByText('2 倍是 2400 × 3200 px；預覽上的選取框不會畫進圖裡。')).toBeVisible();
+
+  /* 格子清單與「第 N 格」寫出是哪一道；第 9 格不畫 */
+  await expect(page.locator('#rg-cell-editor')).toContainText('第 1 格・開胃菜');
+  await expect(cellList(page)).toContainText('第 2 格・沙拉');
+  await expect(cellList(page)).toContainText('第 9 格（全餐不畫）');
+  await expect(region(page, 'cell:c9')).toHaveCount(0);
+  await expect(region(page, 'cell:c3')).toHaveAttribute('aria-label', '第 3 格（湯品）：劇本3');
+  await region(page, 'cell:c8').click();
+  await expect(editor(page)).toHaveAttribute('data-cell', 'c8');
+  await expect(page.locator('#rg-cell-editor')).toContainText('第 8 格・餐後飲品');
+
+  /* 像素：紙色的底、第 1 道的盤子是圖片、第 2 道是空盤子 */
+  expect(near(await pixel(canvas(page), 10, 10), [0xfb, 0xf6, 0xec], 2)).toBe(true);
+  expect(near(await pixel(canvas(page), 394, 308), [0xdd, 0x22, 0x22])).toBe(true);
+  expect(near(await pixel(canvas(page), 394, 466), [0xef, 0xe5, 0xd3])).toBe(true);
+
+  /* 下載：檔名、2 倍、和預覽相同 */
+  let r = await downloadPng(page);
+  expect(r.name).toBe('TRPG人生全餐.png');
+  expect([r.png.width, r.png.height]).toEqual([2400, 3200]);
+  expect(near(r.png.at(394 * 2, 308 * 2), [0xdd, 0x22, 0x22])).toBe(true);
+  await page.getByRole('radio', { name: '1 倍' }).click();
+  r = await downloadPng(page);
+  expect([r.png.width, r.png.height]).toEqual([1200, 1600]);
+  for (const [x, y] of [
+    [10, 10],
+    [394, 308],
+    [394, 466],
+    [600, 130],
+  ] as [number, number][])
+    expect(near(r.png.at(x, y), await pixel(canvas(page), x, y), 2)).toBe(true);
+
+  /* 重新整理後還是全餐；換回九宮格照舊 */
+  await page.reload();
+  await expect(canvas(page)).toHaveAttribute('data-size', '1200x1600');
+  await radio(page, '九宮格').click();
+  await expect(canvas(page)).toHaveAttribute('data-size', gridSize as string);
+  await expect(cellList(page)).not.toContainText('開胃菜');
+  expect(errors).toEqual([]);
+});
+
+test('TRPG 人生全餐：390 寬沒有橫向捲動（F53）', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await open(page);
+  await radio(page, '全餐').click();
+  await expect(canvas(page)).toHaveAttribute('data-size', '1200x1600');
+  await noHorizontalScroll(page);
   expect(errors).toEqual([]);
 });
 

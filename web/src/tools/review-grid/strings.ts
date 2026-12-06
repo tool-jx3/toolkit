@@ -5,15 +5,20 @@ export const S = {
   /* 版面 */
   sectionLayout: '排列',
   view: '排列方式',
-  views: { grid: '九宮格', list: '清單' } satisfies Record<ViewMode, string>,
+  views: { grid: '九宮格', list: '清單', course: '全餐' } satisfies Record<ViewMode, string>,
   viewHint: {
     grid: '一列 3 格：圖片、規則、劇本名稱、作者與心得標籤。',
     list: '一列 2 格，不畫圖片，改畫感想。',
+    course:
+      '「TRPG 人生全餐」的菜單（1200 × 1600）：前 8 格依序是開胃菜、沙拉、湯品、海鮮料理、冰沙、肉類主菜、甜點、餐後飲品；第 9 格以後與感想不畫。',
   } satisfies Record<ViewMode, string>,
   ratio: '圖片比例',
   ratios: { square: '正方形', original: '依原圖' } satisfies Record<ImageRatio, string>,
-  ratioHint: '「依原圖」時圖片照原本的長寬比，同一列的格子高度會不同。',
-  ratioListHint: '清單不畫圖片，圖片比例只在九宮格有作用。',
+  ratioHint: {
+    grid: '「依原圖」時圖片照原本的長寬比，同一列的格子高度會不同。',
+    list: '清單不畫圖片，圖片比例只在九宮格有作用。',
+    course: '全餐的圖片畫在圓形的盤子裡，圖片比例只在九宮格有作用。',
+  } satisfies Record<ViewMode, string>,
 
   /* 個人資料 */
   sectionProfile: '個人資料',
@@ -50,6 +55,8 @@ export const S = {
 
   /* 這一格 */
   sectionCell: (n: number) => `第 ${n} 格`,
+  /** 全餐時「第 N 格」後面接這一格是哪一道（第 9 格以後不畫） */
+  courseOf: (course: string | undefined) => (course ? `・${course}` : '（全餐不畫）'),
   cellImage: '圖片',
   cellImageDrop: '這一格的圖片',
   cellImageHint: '也可以把圖片拖到預覽上的格子，或滑鼠指著格子按 Ctrl＋V 貼上。',
@@ -70,8 +77,11 @@ export const S = {
   quickTagAdd: '加入',
   comment: '感想',
   commentPlaceholder: '想說的話都可以寫在這裡',
-  commentHintList: '感想畫在清單裡（九宮格不畫）。',
-  commentHintGrid: '感想只畫在「清單」排列裡；九宮格不畫。',
+  commentHint: {
+    list: '感想畫在清單裡（九宮格不畫）。',
+    grid: '感想只畫在「清單」排列裡；九宮格不畫。',
+    course: '感想只畫在「清單」排列裡；全餐不畫。',
+  } satisfies Record<ViewMode, string>,
 
   /* 心得標籤清單 */
   sectionTags: '心得標籤清單',
@@ -127,6 +137,8 @@ export const S = {
   previewLabel: '心得卡片預覽',
   regionProfile: '個人資料',
   regionCell: (n: number, title: string) => `第 ${n} 格${title ? `：${title}` : ''}`,
+  regionCourse: (n: number, course: string, title: string) =>
+    `第 ${n} 格（${course}）${title ? `：${title}` : ''}`,
   hint: '點預覽上的格子編輯那一格；把圖片拖到格子上，或滑鼠指著格子按 Ctrl＋V，就放進那一格。',
   imagesMissing: '有圖片讀不到了（可能已從這個瀏覽器清除），請重新選擇那幾格的圖片。',
   exportTitle: '匯出',
@@ -134,9 +146,16 @@ export const S = {
   scale: '大小',
   scaleAria: (n: number) => `${n} 倍`,
   exportSize: (w: number, h: number) => `${w} × ${h} px`,
-  exportNote: '2 倍（寬 1800 px）適合貼到社群；預覽上的選取框不會畫進圖裡。',
-  fileGrid: '劇本心得九宮格',
-  fileList: '劇本心得清單',
+  exportNote: {
+    grid: '2 倍（寬 1800 px）適合貼到社群；預覽上的選取框不會畫進圖裡。',
+    list: '2 倍（寬 1800 px）適合貼到社群；預覽上的選取框不會畫進圖裡。',
+    course: '2 倍是 2400 × 3200 px；預覽上的選取框不會畫進圖裡。',
+  } satisfies Record<ViewMode, string>,
+  files: {
+    grid: '劇本心得九宮格',
+    list: '劇本心得清單',
+    course: 'TRPG人生全餐',
+  } satisfies Record<ViewMode, string>,
   downloadDone: (name: string) => `已下載 ${name}`,
   downloadFailed: '無法產生圖片。',
   scaleReduced: (scale: string) => `圖太大，已自動降到 ${scale} 倍。`,
@@ -174,6 +193,7 @@ export const S = {
     '在左邊填個人資料；「劇本格子」選一格，填規則、劇本名稱、作者，選最多 3 個心得標籤。',
     '圖片：在「這一格」選擇圖片，或把圖片拖到預覽上的格子，或滑鼠指著格子按 Ctrl＋V 貼上；一次放好幾張可以用「一次放入多張圖片」。',
     '「排列」可以換成清單（不畫圖片，改畫感想）；九宮格的圖片可以選正方形或依原圖比例。',
+    '「排列」選「全餐」時，前 8 格依序排成一份「TRPG 人生全餐」的菜單（開胃菜到餐後飲品，1200 × 1600）。',
     '心得標籤可以自己改：在「心得標籤清單」新增、改字、刪除、排序。',
     '預覽上方「下載 PNG」存成圖片；「專案」選單可以存成專案檔，之後再開啟繼續編輯。',
     '想和團員比較：大家各自存成專案檔後，在「比較多人的心得」一次選 2 個以上，就能產生同一個劇本的心得比較圖。',

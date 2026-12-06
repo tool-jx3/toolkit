@@ -110,7 +110,7 @@
 | `psd-studio` | CCFOLIA & 圖片調色工作室 | [fyam-hamu/F_Ccfolia-PSD-Studio](https://github.com/fyam-hamu/F_Ccfolia-PSD-Studio) | `83fd605` |
 | `session-log` | 跑團紀錄簿 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`session-log-tool`） | `83fd605` |
 | `session-report` | 團報產生器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`session-report-generator`） | `83fd605` |
-| `coc-typesetter` | CoC 劇本排版工具 | [scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明） | `83fd605` |
+| `coc-typesetter` | CoC 劇本排版工具 | [scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明）、[G909G09/Cocofolia-Setter](https://github.com/G909G09/Cocofolia-Setter)（未授權，只參考功能；6 版 → 7 版的數值換算） | `83fd605` |
 | `scenario-editor` | 劇本排版台 | [sedn14636361/trpg-scenario-editor](https://github.com/sedn14636361/trpg-scenario-editor)（CC0） | `83fd605` |
 | `gif-combiner` | GIF 接合器 | [sotsotssi/GIF-Combiner](https://github.com/sotsotssi/GIF-Combiner) | `83fd605` |
 | `video-anim` | 影片轉動圖工具 | [sotsotssi/video-to-pic](https://github.com/sotsotssi/video-to-pic) | `83fd605` |
@@ -135,7 +135,7 @@
 | `floor-plan` | 室內平面圖產生器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`indoor-map-maker`，未授權）、[GMW／Maptsukuri](https://maptsukuri.pages.dev/)（分享連結與房間編號的功能參考，未授權）、[KIIN／マップ制作スタジオ](https://kiin.booth.pm/)（自動化、L 形房間、圖面風格與座標、VTT 匯出、v2.0 的光源、內裝預設、曲線的房間與甲板等、v3.0 的事件前後與和風素材的功能參考，未授權）、[KIIN／立体フロアガイド制作スタジオ](https://kiin-floor-guide.pages.dev/)（立體樓層圖、樓層總覽、快速建立樓層、祕密樓層、演出的功能參考，BOOTH 的商品，視同未授權） | —（新收錄，沒有舊版） |
 | `rank-chart` | 排行榜產生器 | [sotsotssi/would-you-rank](https://github.com/sotsotssi/would-you-rank)（MIT） | —（新收錄，沒有舊版） |
 | `char-chart` | 角色分析圖產生器 | [sotsotssi/char-quadrant](https://github.com/sotsotssi/char-quadrant)、[sotsotssi/visual-coupling-map](https://github.com/sotsotssi/visual-coupling-map)（都未授權） | —（新收錄，沒有舊版） |
-| `review-grid` | 劇本心得九宮格 | [sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)（未授權） | —（新收錄，沒有舊版） |
+| `review-grid` | 劇本心得九宮格 | [sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)（未授權）、[futakad/trpg-fullcourse](https://github.com/futakad/trpg-fullcourse)（作者條款，只取點子；「TRPG 人生全餐」的排列） | —（新收錄，沒有舊版） |
 | `polaroid` | 拍立得相框產生器 | [swoonqx/sw-polaroid](https://github.com/swoonqx/sw-polaroid)（未授權） | —（新收錄，沒有舊版） |
 | `crossword` | 填字遊戲產生器 | [sotsotssi/text2crossword](https://github.com/sotsotssi/text2crossword)（MIT） | —（新收錄，沒有舊版） |
 | `scratch-card` | 刮刮卡產生器 | [sotsotssi/Scratchcard](https://github.com/sotsotssi/Scratchcard)（未授權） | —（新收錄，沒有舊版） |
@@ -194,7 +194,7 @@
 
 `char-chart` 照新工具引入流程直接在新框架做，合併兩個原作（char-quadrant `d8d19d5`、visual-coupling-map `cdb093b`）：兩個都沒有授權條款，只照原作的功能、數值與畫法，程式、介面文字、說明、預設的頁面與線的種類都由本站自做；原作畫面上註明的梗圖格式出處不放；可以開啟原作的關係圖 JSON 與全部備份碼。
 
-`review-grid` 照新工具引入流程直接在新框架做：原作（commit `280a550`）沒有授權條款，只照原作的功能、版面數值與畫法，程式、介面文字、心得標籤與說明都由本站自做；可以開啟原作的資料備份（JSON）。
+`review-grid` 照新工具引入流程直接在新框架做：原作（commit `280a550`）沒有授權條款，只照原作的功能、版面數值與畫法，程式、介面文字、心得標籤與說明都由本站自做；可以開啟原作的資料備份（JSON）。2026-12-06 加了「TRPG 人生全餐」的排列：點子來自 futakad/trpg-fullcourse「TRPG人生のフルコース」（commit `08c7c76`；作者條款，程式與設計的著作權屬於作者、不是開放原始碼），只取「把跑過的 8 個劇本排成一份全餐的菜單（1200 × 1600）」的點子，版面、8 道的分類名、圖上的文字與配色都由本站自做。
 
 `polaroid` 照新工具引入流程直接在新框架做：原作沒有授權條款，只照原作的功能、版面數值與畫法，程式、介面文字與說明都由本站自做；英文字型照原作用 Poppins／Caveat（Google Fonts，SIL OFL）。
 
@@ -287,6 +287,8 @@
 `coc-dice`、`coc-npc`、`coc-sheet`、`map-editor`、`grid-maker`、`range-ruler` 由違法建築的 TRPG 實驗室拆開改寫，見下面「trpg-lab」一節。
 
 `battlemap` 的格局（2026-10）參考 ondras/rot.js（BSD-3-Clause，commit `46782e2`）的地圖產生器改寫：挖掘式（Digger）、均勻房間（Uniform）、格狀房間（Rogue）、天然洞窟（Cellular）、分割法／Eller／蜿蜒三種迷宮；沒有加 npm 相依，演算法用本站的種子亂數重寫（每種參考 rot.js 的哪個檔、刻意的差異寫在 [docs/refactor/specs/battlemap.md](docs/refactor/specs/battlemap.md)），rot.js 的著作權聲明與授權全文和原作 usagineko 的 MIT 一起放在 `web/src/tools/battlemap/UPSTREAM_LICENSE`。
+
+`coc-typesetter` 的 6 版 → 7 版的數值換算（2026-12-06）點子來自 G909G09/Cocofolia-Setter（commit `08e1358`，沒有授權條款：只參考功能），換算的規則照 CoC 7 版規則書的換算方式（只收規則與數值，不收規則書的說明文），程式、介面文字與做法都由本站自做。
 
 `map-editor` 的隨機產生（2026-12）參考 AlexisRodenas/eugea-map-maker（MIT，commit `a46c068`）的村鎮與城市產生器改寫：道路、建築的種類與大小、各種建築的隔間與擺設、城市的區、城牆與城門等規則與數值照原作，用本站的種子亂數與地圖編輯器的物件重寫；名字（建築、區、城市）是本站寫的繁中，平面擺設的 42 個圖章由本站自己畫（刻意的差異寫在 [docs/refactor/specs/map-editor.md](docs/refactor/specs/map-editor.md) 的 D37～D56）。原作的授權全文和 ihoukentiku 的 MIT 一起放在 `web/src/tools/map-editor/UPSTREAM_LICENSE`。
 
