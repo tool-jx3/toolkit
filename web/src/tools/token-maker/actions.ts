@@ -21,6 +21,7 @@ import {
   speckArea,
 } from './edges';
 import { type EmbeddedToken, embedInPng, hasTwChunk, readEmbedded } from './embed';
+import { bandFraction } from './hide';
 import { badgeText, labelText } from './labels';
 import {
   applyRegion,
@@ -118,6 +119,7 @@ import {
   useUi,
 } from './store';
 import { S } from './strings';
+import { type RingSpot, ringSpotFor, type Suggestion, suggestMasks } from './suggest';
 import { ensureTexture } from './textures';
 
 export interface BatchNotice {
@@ -201,6 +203,8 @@ async function restoreEmbedded(
       adjust: e.token.adjust,
       mask: put?.ref ?? null,
       ...(put && e.token.halo ? { halo: e.token.halo } : {}),
+      /* 把一段出框藏到外框後面（本站的嵌入、token-workshop 的 Hide a side） */
+      ...(e.token.hide ? { hide: e.token.hide } : {}),
     },
     persisted: stored.persisted,
   };
@@ -248,8 +252,6 @@ export async function loadImageFiles(
           opened.push(true);
           if (!restored.persisted) notSaved = true;
           look = e.look;
-          /* token-workshop 的 Hide a side：本站沒有，略過並說明（規格 F96、D55） */
-          if (e.unsupported?.includes('hide')) notes.push(S.twHideSkipped(f.name));
         } else {
           /* 嵌入的設定讀不出來（資料壞掉）：當成一般圖片 */
           if (e || broken.has(f)) notes.push(S.embedBroken(f.name));
@@ -430,6 +432,98 @@ export async function retuneAuto(final: boolean): Promise<BatchNotice | null> {
   }
   useUi.setState({ wand: null });
   return null;
+}
+
+/* ---------- 自動的四個選項（規格 F97） ---------- */
+
+export interface SuggestOutcome {
+  tokenId: string;
+  imageId: string;
+  options: Suggestion[];
+  /** 外框在遮罩 px 的位置（選項的縮圖用） */
+  spot: RingSpot;
+}
+
+/** 一個選項的名稱（方法＋變化）與種類（全身／只有頭與頭髮） */
+export function suggestionLabel(s: Pick<Suggestion, 'method' | 'variant' | 'kind'>): {
+  name: string;
+  kind: string;
+} {
+  const base = S.suggestMethods[s.method];
+  return {
+    name: s.variant ? `${base}，${S.suggestVariants[s.variant]}` : base,
+    kind: S.suggestKinds[s.kind],
+  };
+}
+
+/**
+ * 目前的棋子找出框的選項（最多 4 個，什麼都不套用）：外框中心一帶當成主體，好幾種方法各做一個、貼齊邊緣，
+ * 挑出彼此不一樣的；本站原本的「自動」的結果一定在裡面。cancelled() 是 true 時（關掉選單、換了棋子）中途放棄（null）。
+ */
+export async function findSuggestions(
+  cancelled: () => boolean = () => false,
+): Promise<SuggestOutcome | BatchNotice | null> {
+  const token = currentToken();
+  if (!token?.image) return { title: S.noImageYet, tone: 'warning' };
+  const work = peekImageWork(token.image.id) ?? (await loadImageWork(token.image));
+  if (!work) return { title: S.imageMissing, tone: 'danger' };
+  const look = docNow().look;
+  const spot = ringSpotFor(token.image, work.work, token.view, bandFraction(look));
+  const p = prefsNow();
+  const imageId = token.image.id;
+  /* 關掉選單、換了棋子或圖片時放棄 */
+  const stale = () =>
+    cancelled() || docNow().current !== token.id || currentToken()?.image?.id !== imageId;
+  const r = await suggestMasks(
+    work.work,
+    spot,
+    { sens: p.autoSens, shrink: p.autoShrink, fix: p.autoFix },
+    { pause: () => new Promise((res) => setTimeout(res, 0)), cancelled: stale },
+  );
+  if (!r || stale()) return null;
+  if (!r.options.length) {
+    setTool('wand');
+    return { title: S.autoNone, tone: 'warning' };
+  }
+  return { tokenId: token.id, imageId, options: r.options, spot };
+}
+
+/**
+ * 套用一個選項（一步復原）：圖片的透明度→關掉去光暈；軟選取→「自動時順便修邊」開著時打開去光暈、關著時變硬；
+ * 其他→開著時順便修邊（邊緣變成半透明時打開去光暈）。和本站原本的「自動」相同的處理（runAuto）。
+ */
+export async function applySuggestion(tokenId: string, s: Suggestion): Promise<BatchNotice | null> {
+  const token = docNow().tokens.find((t) => t.id === tokenId);
+  if (!token?.image) return null;
+  const work = peekImageWork(token.image.id) ?? (await loadImageWork(token.image));
+  if (!work) return { title: S.imageMissing, tone: 'danger' };
+  const fix = prefsNow().autoFix;
+  let mask = s.mask;
+  let also: ((t: TokenItem) => void) | undefined;
+  let note: string = S.suggestNoteFound;
+  if (s.apply === 'alpha') {
+    also = haloOff;
+    note = S.suggestNoteAlpha;
+  } else if (s.apply === 'matte') {
+    if (fix) {
+      also = haloOn;
+      note = S.suggestNoteSoft;
+    } else mask = hardenMask(mask);
+  } else if (fix && mask.width === work.work.width && mask.height === work.work.height) {
+    const f = await busy(S.busy, async () => {
+      await new Promise((res) => setTimeout(res, 0));
+      return fixEdges(mask, work.work, autoEdgeReach(mask.width, mask.height));
+    });
+    mask = f.mask;
+    if (f.matte) {
+      also = haloOn;
+      note = S.suggestNoteFixed;
+    }
+  }
+  useUi.setState({ wand: null, retune: null });
+  await commitShown(token.id, mask, also);
+  const label = suggestionLabel(s);
+  return { title: S.suggestApplied(label.name, label.kind), description: note, tone: 'success' };
 }
 
 /* ---------- 修邊 ---------- */
@@ -821,6 +915,7 @@ async function embedFor(
       popOn: token.popOn,
       adjust: token.adjust,
       ...(token.halo && token.mask ? { halo: token.halo } : {}),
+      ...(token.hide ? { hide: token.hide } : {}),
     },
     image: {
       name: token.image.name,

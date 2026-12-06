@@ -1,9 +1,11 @@
 /** VTT 棋子產生器的介面文字（台灣繁體中文） */
+import type { HideSideName } from './hide';
 import type { ColorSource, FrameId, GlowMode, LabelStyle, TextureId, ToneMode } from './model';
 import type { Guides, RefShape } from './reference';
+import type { SuggestKind, SuggestMethod, SuggestVariant } from './suggest';
 
 export type TabId = 'image' | 'popout' | 'frame' | 'text' | 'fx' | 'export';
-export type ToolId = 'move' | 'wand' | 'lasso' | 'brush';
+export type ToolId = 'move' | 'wand' | 'lasso' | 'magnet' | 'brush';
 
 export const S = {
   tabsLabel: '設定分類',
@@ -36,8 +38,6 @@ export const S = {
   rosterFull: (n: number) => `名單最多 60 個棋子，只加入了 ${n} 個`,
   embeddedOpened: (n: number) => `已開啟 ${n} 個嵌了設定的棋子`,
   embedBroken: (name: string) => `「${name}」嵌入的設定讀不出來，已當成一般圖片`,
-  twHideSkipped: (name: string) =>
-    `「${name}」用了本站沒有的「把一段出框藏到外框後面」（token-workshop 的 Hide a side），已經略過：那一段出框照樣畫出來，需要時用筆刷擦掉`,
   imageNotSaved: '這張圖存不進這個瀏覽器，重新整理之後就不見了。',
   autoDetectLabel: '讀入時自動選出主體',
   autoDetectHint:
@@ -186,24 +186,38 @@ export const S = {
 
   /* ---------- 工具列 ---------- */
   toolbarLabel: '預覽的工具',
-  tools: { move: '移動', wand: '魔術棒', lasso: '套索', brush: '筆刷' } satisfies Record<
-    ToolId,
-    string
-  >,
+  tools: {
+    move: '移動',
+    wand: '魔術棒',
+    lasso: '套索',
+    magnet: '磁性套索',
+    brush: '筆刷',
+  } satisfies Record<ToolId, string>,
   toolHints: {
     move: '拖曳平移圖片；滾輪縮放、Shift＋滾輪旋轉；兩指捏合縮放',
     wand: '點一下要出框的部分（同色的範圍）；按住 Alt 改成去掉',
     lasso: '按住拖曳圈出要出框的範圍，放開就選取；按住 Shift 或 Alt 改成去掉',
+    magnet:
+      '沿著邊緣描，線會吸到邊上：按住拖曳（放開就選取），或一下一下點出點再按「完成」；按住 Shift 或 Alt 改成去掉',
     brush: '塗抹要出框的部分；按住 Alt 改成擦掉',
   } satisfies Record<ToolId, string>,
   lassoHint: '按住拖曳圈出範圍，放開就選取（按住 Shift 或 Alt 去掉）',
+  magnetHint:
+    '沿著邊緣按住拖曳，放開就選取；或一下一下點出點（點回第一個點、按 Enter 或「完成」收起來）。',
+  magnetClickHint: '繼續點下一個點；點回第一個點、按 Enter 或「完成」選取。',
+  magnetFinish: '完成',
+  magnetFinishTitle: '收起來並選取（Enter）',
+  magnetBack: '退一點',
+  magnetBackTitle: '拿掉最後一個點（Backspace）',
+  magnetCancel: '取消',
+  magnetCancelTitle: '丟掉這條線（Esc）',
   lassoNothing: '圈的範圍太小，或裡面沒有新的範圍。',
   lassoAdded: (p: string) => `圈進了圖片的 ${p}`,
   lassoRemoved: (p: string) => `去掉了圖片的 ${p}`,
   keyCursorLabel:
     '棋子預覽。移動工具時方向鍵移動圖片；魔術棒、筆刷時方向鍵移動游標、Enter 套用（Shift＋Enter 去掉）。',
   auto: '自動',
-  autoTitle: '自動選出主體',
+  autoTitle: '自動找出四種出框，點一個套用',
   clear: '清除',
   clearTitle: '清除選取（Delete）',
   more: '更多',
@@ -258,6 +272,66 @@ export const S = {
   autoSoft:
     '已自動選出主體（邊緣是半透明的，髮絲留得住），可以在「出框」的「邊緣」微調，也可以復原。',
   autoFixed: '已自動選出主體並修好邊緣，可以在「出框」的「邊緣」微調，也可以復原。',
+
+  /* ---------- 自動的四個選項（token-workshop b922955，2026-12-06） ---------- */
+  suggestTitle: '自動：選一個出框',
+  suggestDesc: '點一個就套用（可以復原）；外框中心一帶當成主體，所以先把角色放進外框再按「自動」。',
+  suggestRunning: '正在找出框的選項…',
+  suggestListLabel: '出框的選項',
+  suggestBest: '最可能',
+  suggestOriginal: '原本的自動',
+  suggestOriginalTitle: '和以前的「自動」相同的結果',
+  suggestCancel: '不套用',
+  suggestCardTitle: (name: string, kind: string) => `${name}（${kind}）：點一下套用`,
+  suggestKinds: { whole: '全身', pop: '只有頭與頭髮' } satisfies Record<SuggestKind, string>,
+  suggestMethods: {
+    outline: '輪廓',
+    outlineNear: '外框附近的輪廓',
+    outlineNearColour: '外框附近的輪廓與顏色',
+    outlineColour: '輪廓與顏色',
+    colour: '顏色比對',
+    connected: '相連的背景',
+    plain: '單純的背景',
+    grow: '從中心長出',
+    growWide: '從中心長得寬一點',
+    light: '亮與暗',
+    unlike: '和四邊不同',
+    alpha: '圖片的透明度',
+    round: '圓形',
+    wideRound: '寬的圓形',
+    tallOval: '長的橢圓',
+    largeRound: '大的圓形',
+  } satisfies Record<SuggestMethod, string>,
+  suggestVariants: {
+    tighter: '緊一點',
+    tighter2: '再緊一點',
+    looser: '鬆一點',
+    looser2: '再鬆一點',
+    smoother: '平滑一點',
+    hair: '只有頭髮與帽子',
+    shoulders: '到肩膀',
+  } satisfies Record<SuggestVariant, string>,
+  suggestApplied: (name: string, kind: string) => `已套用「${name}」（${kind}）`,
+  suggestNoteAlpha: '邊緣用圖片本身的透明度；可以用魔術棒、套索或筆刷修改，也可以復原。',
+  suggestNoteSoft: '邊緣是半透明的，髮絲留得住；可以在「出框」的「邊緣」微調，也可以復原。',
+  suggestNoteFixed: '已順便修好邊緣；可以在「出框」的「邊緣」微調，也可以復原。',
+  suggestNoteFound: '可以用魔術棒、套索或筆刷修改，也可以復原。',
+
+  /* ---------- 把一段出框藏到外框後面（token-workshop 的 Hide a side，2026-12-06） ---------- */
+  hideSection: '把一段出框藏到外框後面',
+  hideIntro:
+    '例如全身立繪的身體：選了出框之後，下面那一段藏到外框後面，只露出頭和上半身。遮罩不會改掉，關掉就回來。',
+  hideSide: '藏起來的一邊',
+  hideSides: { none: '不藏', bottom: '下', left: '左', right: '右', top: '上' } satisfies Record<
+    HideSideName | 'none',
+    string
+  >,
+  hideWidth: '藏起來的弧',
+  hideWidthHint: '外框上多大的一段；也可以在預覽上拖外框上的兩個圓把手（在「出框」分頁時）。',
+  hideDepth: '蓋住外框',
+  hideDepthHint: '0% 整個藏到外框後面；越大，出框越能蓋到外框上。',
+  hideCustom: '自訂角度：在預覽上拖外框上的圓把手調整。',
+  hideNeedPop: '先選好出框，再決定要藏哪一邊。',
   wandAdded: (p: string) => `加入了圖片的 ${p}`,
   wandRemoved: (p: string) => `去掉了圖片的 ${p}`,
   wandNothing: '這裡沒有新的範圍：提高容許度或點別的地方。',
@@ -607,6 +681,8 @@ export const S = {
   shortcutWand: '魔術棒',
   shortcutBrush: '筆刷',
   shortcutLasso: '套索',
+  shortcutMagnet: '磁性套索',
+  shortcutMagnetKeys: '磁性套索點點的時候：Enter 完成、Backspace 拿掉最後一個點、Esc 取消',
   shortcutMaskView: '檢視遮罩（黑白）',
   shortcutKeyCursor: '預覽有焦點、魔術棒或筆刷時：方向鍵移動游標，Enter 套用（Shift＋Enter 去掉）',
   shortcutAlt: '按住：暫時改成去掉／擦掉',
@@ -620,7 +696,7 @@ export const S = {
   shortcutBracket: '筆刷工具：筆刷變小／變大；其他工具：向左／向右轉 1°（Shift 15°）',
   shortcutClear: '清除選取',
   shortcutDownload: '下載',
-  shortcutEsc: '魔術棒、套索、筆刷：回到移動工具',
+  shortcutEsc: '魔術棒、套索、磁性套索、筆刷：回到移動工具',
   previewLabel: '棋子預覽',
   busy: '處理中…',
   saveFailed: '設定無法自動儲存（瀏覽器的儲存空間已滿或被封鎖）。',
@@ -639,7 +715,7 @@ export const S = {
 
   usage: [
     '在「圖片」讀入角色圖（立繪、頭像；可以一次好幾張，每張是名單裡的一個棋子），在預覽上拖曳、滾輪縮放，把要露出來的部分放進外框裡。',
-    '在「出框」用魔術棒點一下、用套索圈、或用筆刷塗出要蓋在外框上面的部分（頭、角、武器）；「自動」會幫你選出主體，頭髮、毛邊用「一鍵修邊」變成半透明。',
+    '在「出框」用魔術棒點一下、用套索或磁性套索圈、或用筆刷塗出要蓋在外框上面的部分（頭、角、武器）；「自動」一次給四種出框讓你挑，頭髮、毛邊用「一鍵修邊」變成半透明；全身的身體可以「藏到外框後面」。',
     '在「外框」挑預設外觀，或自己調樣式、顏色、光照與質感；也可以讀入自訂外框。',
     '在「名字」加上名字牌或徽章（在預覽上拖曳換位置）；「效果」可以加色調、故障、掃描線。',
     '在「匯出」選尺寸（Roll20 280 px、Foundry 400 px…）下載透明背景的 PNG；名單可以全部打包，同一種敵人可以做成徽章 1～N 的編號組。',

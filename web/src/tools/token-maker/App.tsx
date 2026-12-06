@@ -28,7 +28,7 @@ import {
 import { FxTab } from './FxTab';
 import { initialState, popOverflow, RANGES } from './model';
 import { ExportTab, FrameTab, ImageTab, PopoutTab } from './Panels';
-import { Preview } from './Preview';
+import { magnetCommand, Preview } from './Preview';
 import { importProject, projectAssetIds } from './project';
 import { peekMask } from './sources';
 import {
@@ -292,6 +292,12 @@ function useTestHook() {
           partial: m.data.length - zero - full,
         };
       },
+      /** 目前棋子的遮罩（寬高與每個像素的值；e2e 量形狀用） */
+      mask: () => {
+        const t = currentToken();
+        const m = t?.mask ? peekMask(t.mask.id) : null;
+        return m ? { width: m.width, height: m.height, data: Array.from(m.data) } : null;
+      },
       canUndo: () => useDoc.temporal.getState().pastStates.length > 0,
     };
   }, []);
@@ -348,15 +354,33 @@ export function App() {
         keys: ['delete', 'backspace'],
         label: S.shortcutClear,
         group: S.groupEdit,
-        handler: () => void changeMask('clear').then(notify),
+        /* 磁性套索一下一下點的時候：拿掉最後一個點 */
+        handler: () => {
+          if (!magnetCommand('back')) void changeMask('clear').then(notify);
+        },
       },
       { keys: 'v', label: S.shortcutMove, group: S.groupTool, handler: () => setTool('move') },
       { keys: 'w', label: S.shortcutWand, group: S.groupTool, handler: () => setTool('wand') },
       { keys: 'l', label: S.shortcutLasso, group: S.groupTool, handler: () => setTool('lasso') },
+      { keys: 'e', label: S.shortcutMagnet, group: S.groupTool, handler: () => setTool('magnet') },
       { keys: 'b', label: S.shortcutBrush, group: S.groupTool, handler: () => setTool('brush') },
       { keys: 'm', label: S.shortcutMaskView, group: S.groupTool, handler: toggleMaskView },
       { keys: 'enter', label: S.shortcutKeyCursor, group: S.groupTool },
-      { keys: 'escape', label: S.shortcutEsc, group: S.groupTool, handler: () => setTool('move') },
+      /* 磁性套索描到一半：Enter 收起來（焦點不在預覽上時也可以）、Esc 丟掉 */
+      {
+        keys: 'enter',
+        label: S.shortcutMagnetKeys,
+        group: S.groupTool,
+        handler: () => void magnetCommand('finish'),
+      },
+      {
+        keys: 'escape',
+        label: S.shortcutEsc,
+        group: S.groupTool,
+        handler: () => {
+          if (!magnetCommand('cancel')) setTool('move');
+        },
+      },
       { keys: 'alt', label: S.shortcutAlt, group: S.groupTool },
       { keys: 'space', label: S.shortcutSpace, group: S.groupTool },
       { keys: '[', label: S.shortcutBracket, group: S.groupTool, handler: bracket(-1, false) },

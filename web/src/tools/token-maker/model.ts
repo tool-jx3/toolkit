@@ -9,6 +9,7 @@
 import { normalizeHex } from '@/core/color';
 import { safeFileName } from '@/core/files';
 import type { FontValue } from '@/core/fonts';
+import { bandFraction, type HideSide, isHidden, normalizeHide } from './hide';
 
 /* ---------- 外框 ---------- */
 
@@ -391,6 +392,11 @@ export interface TokenItem {
   adjust: Adjust;
   /** 去光暈（%）：出框半透明的邊緣扣掉背景色；沒有（或 0）＝關 */
   halo?: number;
+  /**
+   * 把一段出框藏到外框後面（token-workshop 的 Hide a side；2026-12-06 加，規格 F99）：有＝打開。
+   * 關著時不寫這個欄位（存檔和以前相同）。
+   */
+  hide?: HideSide;
 }
 
 export interface Adjust {
@@ -598,6 +604,7 @@ export function popBounds(
   size: { width: number; height: number },
   v: TokenView,
   maskScale = 1,
+  hidden?: HiddenTest | null,
 ): PopBounds | null {
   if (!boundary || boundary.length < 2) return null;
   const k = (2 / Math.max(1, Math.min(size.width, size.height))) * v.zoom;
@@ -614,13 +621,33 @@ export function popBounds(
     const y = boundary[i + 1] * k;
     const X = x * co - y * si + v.x;
     const Y = x * si + y * co + v.y;
+    if (hidden?.(X, Y)) continue;
     if (X < x0) x0 = X;
     if (X > x1) x1 = X;
     if (Y < y0) y0 = Y;
     if (Y > y1) y1 = Y;
   }
+  /* 全部都藏起來了：沒有看得到的出框 */
+  if (x0 > x1) return null;
   const h = 0.5 * maskScale * k * (Math.abs(co) + Math.abs(si));
   return { x0: x0 - h, x1: x1 + h, y0: y0 - h, y1: y1 + h };
+}
+
+/**
+ * 出框的一點（R 為單位，外框中心為原點）是不是藏到外框後面了（把一段出框藏到外框後面）：
+ * 自動邊距、畫布貼合、超出畫布都不算這些點（同原作）。
+ */
+export type HiddenTest = (X: number, Y: number) => boolean;
+
+/** 這個棋子（打開了把一段出框藏到外框後面時）的判斷；沒有打開時 null */
+export function hiddenTest(
+  token: Pick<TokenItem, 'hide'> | null | undefined,
+  look: Pick<Look, 'frame' | 'width' | 'customInner'>,
+): HiddenTest | null {
+  const h = token?.hide;
+  if (!h) return null;
+  const band = bandFraction(look);
+  return (X, Y) => isHidden(h, band, X, Y);
 }
 
 /**
@@ -636,13 +663,14 @@ export function autoPad(
   v: TokenView,
   look: Pick<Look, 'feather' | 'shadow' | 'glow'> & Partial<Pick<Look, 'tightFit'>>,
   maskScale = 1,
+  hidden?: HiddenTest | null,
 ): number {
   let d = 1;
   if (boundary?.length) {
     const k = (2 / Math.max(1, Math.min(size.width, size.height))) * v.zoom;
     const soft = look.feather > 0 ? look.feather * maskScale * k : 0;
     if (look.tightFit) {
-      const b = popBounds(boundary, size, v, maskScale);
+      const b = popBounds(boundary, size, v, maskScale, hidden);
       const far = b ? Math.max(-b.x0, b.x1, -b.y0, b.y1) : 0;
       if (far > 1) d = far + soft;
     } else {
@@ -654,7 +682,10 @@ export function autoPad(
       for (let i = 0; i + 1 < boundary.length; i += 2) {
         const x = boundary[i] * k * f;
         const y = boundary[i + 1] * k;
-        const r = Math.hypot(x * co - y * si + v.x, x * si + y * co + v.y);
+        const X = x * co - y * si + v.x;
+        const Y = x * si + y * co + v.y;
+        if (hidden?.(X, Y)) continue;
+        const r = Math.hypot(X, Y);
         if (r > far) far = r;
       }
       if (far > 1) {
@@ -1025,6 +1056,7 @@ export function normalizeToken(raw: unknown, used: Set<string>): TokenItem | nul
   const image = normalizeImage(raw.image);
   const mask = image ? normalizeMask(raw.mask) : null;
   const halo = mask ? Math.round(ranged(raw.halo, RANGES.halo, 0)) : 0;
+  const hide = normalizeHide(raw.hide);
   return {
     id,
     image,
@@ -1036,6 +1068,8 @@ export function normalizeToken(raw: unknown, used: Set<string>): TokenItem | nul
     adjust: normalizeAdjust(raw.adjust),
     /* 2026-11-05 加的欄位：關（0）時不寫，存檔和之前相同 */
     ...(halo ? { halo } : {}),
+    /* 2026-12-06 加的欄位（把一段出框藏到外框後面）：關著時沒有這個欄位 */
+    ...(hide ? { hide } : {}),
   };
 }
 

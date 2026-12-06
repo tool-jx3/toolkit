@@ -1,15 +1,18 @@
 /**
  * 把棋子的設定嵌進匯出的 PNG、之後再開來改（token-workshop 的「Keep editable」）：
  * - 本站：PNG 的 iTXt（共用的 setPngText，關鍵字 `trpg-toolkit`、壓縮），內容是 JSON：
- *   `{ format: 'trpg-toolkit-token', version: 1, look, token: { name, badge, view, popOn, adjust, halo? }, image: { name, type, data }, mask: { width, height, data } | null }`；
- *   圖片與遮罩（PNG）以 base64 放在裡面。沒用到新功能時（漸層的色彩平衡 50%、沒有去光暈）內容和 2026-11-05 之前逐位元組相同。
+ *   `{ format: 'trpg-toolkit-token', version: 1, look, token: { name, badge, view, popOn, adjust, halo?, hide? }, image: { name, type, data }, mask: { width, height, data } | null }`；
+ *   圖片與遮罩（PNG）以 base64 放在裡面。沒用到新功能時（漸層的色彩平衡 50%、沒有去光暈、沒有把出框藏到外框後面）
+ *   內容和 2026-11-05 之前逐位元組相同。
  * - token-workshop 匯出的 PNG（私有 chunk `tkWs`）與 WebP（RIFF chunk `TKWS`）：4 位元組的 JSON 長度＋JSON＋圖檔，
  *   遮罩是舊的 `rle`（交錯的 0／1 長度）或新的 `rle8`（32 階的軟遮罩，ce4c62b）；照原作檢查 CRC 與大小上限，
  *   對應到本站的設定（規格 F08、F78、3.8）。
  *   b922955（2026-11-25 起）只嵌看得到的部分（外框對回原圖的範圍＋10%）、圖檔可以是 WebP，擺放是裁過的圖的值
- *   （縮放可以小到 0.005）；本站沒有的「Hide a side」（`hideOn` 等）略過並在 unsupported 註明，編輯紀錄 `history` 不讀（規格 F96、D54～D56）。
+ *   （縮放可以小到 0.005）；「Hide a side」（`hideOn`、`hideA`、`hideW`、`hideD`）2026-12-06 起對應到本站的
+ *   「把一段出框藏到外框後面」（規格 F99、D55 修訂），編輯紀錄 `history` 不讀（規格 F96、D54～D56）。
  */
 import { crc32, readPngText, setPngText } from '@/core/encode';
+import { type HideSide, normalizeHide } from './hide';
 import {
   type Adjust,
   clamp,
@@ -35,6 +38,8 @@ export interface EmbeddedToken {
     adjust: Adjust;
     /** 去光暈（%；0 或沒有＝關） */
     halo?: number;
+    /** 把一段出框藏到外框後面（沒有＝關） */
+    hide?: HideSide;
   };
   image: { name: string; type: string; bytes: Uint8Array };
   /** 遮罩：本站是遮罩的 PNG；TW 是遮罩的像素（舊的 0／255，新的 32 階） */
@@ -43,12 +48,7 @@ export interface EmbeddedToken {
     | { kind: 'pixels'; width: number; height: number; data: Uint8Array }
     | null;
   source: 'toolkit' | 'token-workshop';
-  /** token-workshop 的檔案用了本站沒有的設定（讀的時候略過；通知寫出來） */
-  unsupported?: TwUnsupported[];
 }
-
-/** token-workshop 有、本站沒有的設定：hide＝Hide a side（把一段出框藏到外框後面，b922955） */
-export type TwUnsupported = 'hide';
 
 /* ---------- base64 ---------- */
 
@@ -88,12 +88,13 @@ function lookForEmbed(look: Look): Partial<Look> {
 }
 
 export function embedJson(e: EmbedInput): string {
-  const { halo, ...token } = e.token;
+  const { halo, hide, ...token } = e.token;
   return JSON.stringify({
     format: EMBED_FORMAT,
     version: EMBED_VERSION,
     look: lookForEmbed(e.look),
-    token: halo ? { ...token, halo } : token,
+    /* 去光暈、把一段出框藏到外框後面：用到時才寫（沒用到時和以前逐位元組相同） */
+    token: { ...token, ...(halo ? { halo } : {}), ...(hide ? { hide } : {}) },
     image: { name: e.image.name, type: e.image.type, data: toBase64(e.image.bytes) },
     mask: e.mask
       ? { width: e.mask.width, height: e.mask.height, data: toBase64(e.mask.bytes) }
@@ -125,6 +126,7 @@ function parseToolkit(text: string): EmbeddedToken | null {
   try {
     const m = isObj(d.mask) && typeof d.mask.data === 'string' ? d.mask : null;
     const halo = haloOf(t.halo);
+    const hide = normalizeHide(t.hide);
     return {
       look: normalizeLook(d.look),
       token: {
@@ -134,6 +136,7 @@ function parseToolkit(text: string): EmbeddedToken | null {
         popOn: t.popOn !== false,
         adjust: normalizeAdjust(t.adjust),
         ...(halo ? { halo } : {}),
+        ...(hide ? { hide } : {}),
       },
       image: {
         name: typeof d.image.name === 'string' ? d.image.name : 'token.png',
@@ -274,7 +277,14 @@ const adjOf = (v: unknown) =>
 export function fromTokenWorkshop(
   settings: Record<string, unknown>,
   base: Look,
-): { look: Look; view: TokenView; popOn: boolean; adjust: Adjust; halo: number } {
+): {
+  look: Look;
+  view: TokenView;
+  popOn: boolean;
+  adjust: Adjust;
+  halo: number;
+  hide: HideSide | null;
+} {
   const s = settings;
   const key = typeof s.colorKey === 'string' ? s.colorKey.toLowerCase() : '';
   const tex = s.tex === 'marble' ? 'stone' : s.tex;
@@ -339,7 +349,23 @@ export function fromTokenWorkshop(
     popOn: s.popOn !== false,
     adjust,
     halo: typeof s.defr === 'number' && Number.isFinite(s.defr) ? haloOf(s.defr * 100) : 0,
+    hide: twHide(s),
   };
+}
+
+/**
+ * TW 的 Hide a side（b922955：`hideOn` 開著才算；`hideA` 度、`hideW` 20～300 度、`hideD` 0～1）→ 本站的
+ * 「把一段出框藏到外框後面」（深換成 %）；沒有的欄位用原作的預設（90°、120°、0）。
+ */
+export function twHide(s: Record<string, unknown>): HideSide | null {
+  if (s.hideOn !== true) return null;
+  const num = (v: unknown, fallback: number) =>
+    typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+  return normalizeHide({
+    angle: num(s.hideA, 90),
+    width: num(s.hideW, 120),
+    depth: num(s.hideD, 0) * 100,
+  });
 }
 
 interface TwMeta {
@@ -397,12 +423,12 @@ function parseTwPayload(pl: Uint8Array, base: Look): EmbeddedToken | null {
         popOn: mapped.popOn,
         adjust: mapped.adjust,
         ...(mapped.halo ? { halo: mapped.halo } : {}),
+        /* Hide a side（b922955；2026-12-06 起照樣藏起來，規格 F99） */
+        ...(mapped.hide ? { hide: mapped.hide } : {}),
       },
       image: { name: 'token-workshop', type: meta.img.type, bytes: pl.slice(4 + jl) },
       mask: { kind: 'pixels', width: M.w, height: M.h, data },
       source: 'token-workshop',
-      /* Hide a side（b922955）：本站沒有，照樣畫出整個出框；原作的檢查是 boolean，開著才算用了 */
-      ...(meta.settings.hideOn === true ? { unsupported: ['hide' as const] } : {}),
     };
   } catch {
     return null;
