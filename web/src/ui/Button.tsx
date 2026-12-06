@@ -26,18 +26,32 @@ const SIZES: Record<ButtonSize, string> = {
   lg: 'h-10 px-4 text-base gap-2',
 };
 
+/** 可以換行（wrap）時：高度改成最小高度、上下留一點內距，文字多時長高 */
+const WRAP_SIZES: Record<ButtonSize, string> = {
+  sm: 'min-h-7 px-2.5 py-0.5 text-xs gap-1.5',
+  md: 'min-h-8 px-3 py-1 text-sm gap-2',
+  lg: 'min-h-10 px-4 py-1.5 text-base gap-2',
+};
+
+/**
+ * 按鈕的 class。wrap：放不下時文字換行（不換行時是固定高度、`whitespace-nowrap`；2026-12 共用層小修新增，
+ * 以前工具要自己加 `h-auto! whitespace-normal!`）。
+ */
 export function buttonClass(
   variant: ButtonVariant = 'secondary',
   size: ButtonSize = 'md',
   className?: string,
   pressed?: boolean,
+  wrap?: boolean,
 ) {
   return cn(
-    'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md font-medium',
+    wrap
+      ? 'inline-flex min-w-0 select-none items-center justify-center whitespace-normal rounded-md font-medium'
+      : 'inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-md font-medium',
     'transition-colors duration-(--duration-fast) disabled:cursor-not-allowed disabled:opacity-50',
     'aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
     pressed ? PRESSED : VARIANTS[variant],
-    SIZES[size],
+    wrap ? WRAP_SIZES[size] : SIZES[size],
     className,
   );
 }
@@ -49,6 +63,11 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   icon?: ReactNode;
   /** 顯示轉圈並停用 */
   loading?: boolean;
+  /**
+   * 窄畫面放不下時文字換行、按鈕長高（預設 false：不換行、固定高度）。
+   * 一排並列、文字長短不一的按鈕用（例：vhs-frame 的樣子按鈕）。2026-12 共用層小修新增。
+   */
+  wrap?: boolean;
 }
 
 export function Button({
@@ -56,6 +75,7 @@ export function Button({
   size = 'md',
   icon,
   loading,
+  wrap,
   disabled,
   className,
   children,
@@ -65,7 +85,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={buttonClass(variant, size, className)}
+      className={buttonClass(variant, size, className, undefined, wrap)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}
