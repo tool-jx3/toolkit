@@ -304,6 +304,8 @@ export const S = {
     audience: '觀眾',
     unplayed: '沒人演：',
     sep: '、',
+    /** 摘要裡各項之間（輸出的文字與圖片） */
+    summarySep: '｜',
   },
 
   image: {

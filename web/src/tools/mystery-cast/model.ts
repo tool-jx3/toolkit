@@ -259,7 +259,8 @@ export function normalizeData(raw: unknown): CastData {
     roles,
     players,
     method: pick(o.method, METHODS, 'optimal'),
-    seed: oneLine(o.seed, LIMITS.seed).trim(),
+    /* 空白的種子（舊的存檔、被改過的檔）補一個新的 */
+    seed: oneLine(o.seed, LIMITS.seed).trim() || newSeed(),
   };
 }
 

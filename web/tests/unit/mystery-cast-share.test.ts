@@ -277,6 +277,13 @@ describe('資料的整理（存檔、專案檔）', () => {
     expect(d.formId).toMatch(/^[a-z0-9]{6}$/);
   });
 
+  it('種子：空白（或只有空白）時補一個新的 6 字種子；有寫的照舊（去頭尾空白）', () => {
+    for (const seed of [undefined, '', '   ', 5]) {
+      expect(normalizeData({ seed }).seed).toMatch(/^[a-z2-9]{6}$/);
+    }
+    expect(normalizeData({ seed: '  abc ' }).seed).toBe('abc');
+  });
+
   it('上限：角色 30、玩家 30、字數', () => {
     const d = normalizeData({
       title: 't'.repeat(100),

@@ -93,7 +93,9 @@ export function layoutImage(
     kind: 'text',
     x: PAD,
     y: y + 18,
-    text: title ? `${S.image.head}・${S.image.methods[r.method]}` : S.image.methods[r.method],
+    text: title
+      ? `${S.image.head}${S.text.summarySep}${S.image.methods[r.method]}`
+      : S.image.methods[r.method],
     size: 14,
     bold: false,
     color: C.muted,

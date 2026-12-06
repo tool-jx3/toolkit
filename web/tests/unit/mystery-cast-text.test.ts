@@ -44,7 +44,7 @@ describe('結果的文字', () => {
         'Ana_2 → *女主人*（第 1 希望）',
         '玩家 3 → 園丁（沒排）',
         '沒人演：角色 3',
-        '第 1 希望 2／3 人・平均名次 1.0・沒排 1 人',
+        '第 1 希望 2／3 人｜平均名次 1.0｜沒排 1 人',
       ].join('\n'),
     );
     expect(resultText(d, r, { style: 'plain', showRank: false })).toBe(
@@ -67,8 +67,23 @@ describe('結果的文字', () => {
       '- Ana\\_2 → **\\*女主人\\***（第 1 希望）',
     ]);
     expect(escapeDiscord('<@123> [a](b) ~x~ |y| `z`')).toBe(
-      '\\<@123\\> \\[a\\](b) \\~x\\~ \\|y\\| \\`z\\`',
+      '\\<@\u200b123\\> \\[a\\](b) \\~x\\~ \\|y\\| \\`z\\`',
     );
+  });
+
+  it('Discord：@everyone、@here、@名字 不會真的提及（@ 後面插零寬空格）；純文字不變', () => {
+    const d = normalizeData({
+      title: '@everyone 開團',
+      roles: [{ id: 'a', name: '@here' }],
+      players: [{ id: 'x', name: '小林@家', prefs: ['a'] }],
+    });
+    const r = castResult(d);
+    const md = resultText(d, r, { style: 'discord', showRank: false });
+    expect(md).toBe('**【配役結果】@\u200beveryone 開團**\n- 小林@\u200b家 → **@\u200bhere**');
+    expect(md).not.toMatch(/@(?!\u200b)/);
+    const plain = resultText(d, r, { style: 'plain', showRank: false });
+    expect(plain).toBe('【配役結果】@everyone 開團\n小林@家 → @here');
+    expect(escapeDiscord('<@123> @everyone')).toBe('\\<@\u200b123\\> @\u200beveryone');
   });
 
   it('觀眾；沒有角色或玩家時是空字串', () => {
@@ -80,7 +95,8 @@ describe('結果的文字', () => {
       ],
     });
     const text = resultText(d, castResult(d), { style: 'plain', showRank: true });
-    expect(text).toContain('Y → 觀眾\n');
+    /* X 的第 1 希望和 Y 沒排的成本一樣（角色只有一個），誰當觀眾由種子決定 */
+    expect(text).toMatch(/^[XY] → 觀眾$/m);
     expect(
       resultText({ ...d, roles: [] }, castResult({ ...d, roles: [] }), {
         style: 'plain',
@@ -117,6 +133,28 @@ describe('玩家的回覆', () => {
       '希望：沒有排（哪個角色都可以）',
     );
   });
+
+  it('劇本名、名字、角色名、給 GM 的話裡的反引號換成「｀」，只剩包住回覆碼的兩個；回覆碼裡是原文', () => {
+    const form = formOf(
+      normalizeData({ title: '`劇本`', formId: 'form01', roles: [{ id: 'a', name: 'A`1' }] }),
+    );
+    const reply = {
+      formId: 'form01',
+      replyId: 'abcd1234',
+      name: '`小青',
+      prefs: ['a'],
+      ng: [],
+      message: '用 `code` 寫的``話',
+    };
+    const text = replyText(form, reply);
+    expect(text.split('`')).toHaveLength(3);
+    expect(text).toContain('【配役希望】｀劇本｀');
+    expect(text).toContain('名字：｀小青');
+    expect(text).toContain('第 1 希望：A｀1');
+    expect(text).toContain('給 GM 的話：用 ｀code｀ 寫的｀｀話');
+    const code = /`(MCR1-[^`]+)`/.exec(text)?.[1] ?? '';
+    expect(decodeReplyBody(code.slice(REPLY_PREFIX.length))).toEqual(reply);
+  });
 });
 
 describe('圖片的排版', () => {
@@ -129,7 +167,7 @@ describe('圖片的排版', () => {
     const l = layoutImage(d, r, { showRank: true }, measure);
     const texts = l.ops.flatMap((o) => (o.kind === 'text' ? [o.text] : []));
     expect(texts[0]).toBe('霧雨山莊的晚餐會');
-    expect(texts[1]).toBe('配役結果・總名次最小');
+    expect(texts[1]).toBe('配役結果｜總名次最小');
     expect(texts.filter((t) => /^第 \d 希望$/.test(t)).length).toBe(
       r.summary.playing - r.summary.unranked - r.summary.ng,
     );

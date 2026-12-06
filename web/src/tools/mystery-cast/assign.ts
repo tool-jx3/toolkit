@@ -315,35 +315,49 @@ function maxMatching(adj: readonly (readonly number[])[], rightCount: number) {
 }
 
 /**
- * 左邊沒辦法全部配到時的反例：從沒配到的左邊點沿交錯路徑走得到的左邊點 S 與右邊點 N(S)，|N(S)| < |S|。
- * 全部配得到時 null。
+ * 左邊沒辦法全部配到時的反例，分成互不相干的群組：從每個沒配到的左邊點沿交錯路徑走得到的左邊點 S 與右邊點 N(S)，
+ * 有共用的左邊點就併成一群。最大配對裡 N(S) 都配到了、配到的另一頭都在 S 裡，所以每一群都是 |N(S)| < |S| 的反例
+ * （|N(S)|＝|S|－這一群沒配到的點數）；群組之間沒有共用的點（共用右邊點就會共用它配到的左邊點）。全部配得到時空陣列。
  */
-function hallViolator(
+function hallGroups(
   adj: readonly (readonly number[])[],
   rightCount: number,
-): { left: number[]; right: number[] } | null {
+): { left: number[]; right: number[] }[] {
   const { matchL, matchR } = maxMatching(adj, rightCount);
-  const roots = matchL.flatMap((m, u) => (m < 0 ? [u] : []));
-  if (!roots.length) return null;
-  const seenL = new Set<number>(roots);
-  const seenR = new Set<number>();
-  const queue = roots.slice();
-  while (queue.length) {
-    const u = queue.shift() as number;
-    for (const v of adj[u]) {
-      if (seenR.has(v)) continue;
-      seenR.add(v);
-      const w = matchR[v];
-      if (w >= 0 && !seenL.has(w)) {
-        seenL.add(w);
-        queue.push(w);
+  const groups: { left: Set<number>; right: Set<number> }[] = [];
+  matchL.forEach((m, root) => {
+    if (m >= 0) return;
+    const left = new Set<number>([root]);
+    const right = new Set<number>();
+    const queue = [root];
+    while (queue.length) {
+      const u = queue.shift() as number;
+      for (const v of adj[u]) {
+        if (right.has(v)) continue;
+        right.add(v);
+        const w = matchR[v];
+        if (w >= 0 && !left.has(w)) {
+          left.add(w);
+          queue.push(w);
+        }
       }
     }
-  }
-  return {
-    left: [...seenL].sort((a, b) => a - b),
-    right: [...seenR].sort((a, b) => a - b),
-  };
+    /* 和之前的群組有共用的點：併成一群（之前的群組彼此不相交，所以只要看這次走到的點） */
+    for (let k = groups.length - 1; k >= 0; k--) {
+      const g = groups[k];
+      if (![...g.left].some((x) => left.has(x))) continue;
+      for (const x of g.left) left.add(x);
+      for (const x of g.right) right.add(x);
+      groups.splice(k, 1);
+    }
+    groups.push({ left, right });
+  });
+  return groups
+    .map((g) => ({
+      left: [...g.left].sort((x, y) => x - y),
+      right: [...g.right].sort((x, y) => x - y),
+    }))
+    .sort((x, y) => x.left[0] - y.left[0]);
 }
 
 function analyze(pr: Prepared): CastIssue[] {
@@ -351,50 +365,40 @@ function analyze(pr: Prepared): CastIssue[] {
   const P = players.length;
   const R = roles.length;
   const ok = (p: Player, r: Role) => !p.ng.includes(r.id);
-  const issues: CastIssue[] = [];
-  let playerSide: CastIssue | null = null;
-  let playerSize = 0;
+  let playerSide: CastIssue[] = [];
   if (P > 0 && P <= R) {
     const adj = players.map((p) => roles.flatMap((r, j) => (ok(p, r) ? [j] : [])));
-    const v = hallViolator(adj, R);
-    if (v) {
-      playerSide = {
-        kind: 'players-stuck',
-        players: v.left.map((i) => players[i].id),
-        roles: v.right.map((j) => roles[j].id),
-      };
-      playerSize = v.left.length;
-    }
+    playerSide = hallGroups(adj, R).map((g) => ({
+      kind: 'players-stuck',
+      players: g.left.map((i) => players[i].id),
+      roles: g.right.map((j) => roles[j].id),
+    }));
   }
-  let roleSide: CastIssue | null = null;
-  let roleSize = 0;
+  let roleSide: CastIssue[] = [];
   const mustFill = P >= R ? roles : roles.filter((r) => r.required);
   if (mustFill.length) {
     if (P < R && mustFill.length > P) {
-      roleSide = { kind: 'too-many-required', roles: mustFill.map((r) => r.id), players: P };
-      roleSize = mustFill.length;
+      roleSide = [{ kind: 'too-many-required', roles: mustFill.map((r) => r.id), players: P }];
     } else {
       const adj = mustFill.map((r) => players.flatMap((p, i) => (ok(p, r) ? [i] : [])));
-      const v = hallViolator(adj, P);
-      if (v) {
-        roleSide = {
-          kind: 'roles-stuck',
-          roles: v.left.map((i) => mustFill[i].id),
-          players: v.right.map((j) => players[j].id),
-          everyRole: P >= R,
-        };
-        roleSize = v.left.length;
-      }
+      roleSide = hallGroups(adj, P).map((g) => ({
+        kind: 'roles-stuck',
+        roles: g.left.map((i) => mustFill[i].id),
+        players: g.right.map((j) => players[j].id),
+        everyRole: P >= R,
+      }));
     }
   }
-  /* 人和角色一樣多時兩邊說的是同一件事：留範圍小的（比較好找到原因） */
-  if (P === R && playerSide && roleSide) {
-    issues.push(roleSize < playerSize ? roleSide : playerSide);
-  } else {
-    if (playerSide) issues.push(playerSide);
-    if (roleSide) issues.push(roleSide);
+  /*
+   * 人和角色一樣多時兩邊說的是同一件事，只留一邊：有「沒有人願意演」的角色時說角色那邊（最直接），
+   * 否則說玩家那邊（「這幾個人只能搶這幾個角色」；角色那邊常常只是它的結果，例如剩下的角色都只有某一個人能演）。
+   */
+  if (P === R && playerSide.length && roleSide.length) {
+    const nobody = roleSide.some((i) => i.kind === 'roles-stuck' && !i.players.length);
+    const nothing = playerSide.some((i) => i.kind === 'players-stuck' && !i.roles.length);
+    return nobody && !nothing ? roleSide : playerSide;
   }
-  return issues;
+  return [...playerSide, ...roleSide];
 }
 
 /* ---------- 結果 ---------- */

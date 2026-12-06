@@ -25,21 +25,22 @@ export function roleLabel(
 }
 
 /**
- * Discord 的 markdown：會改變顯示的符號前面加反斜線（粗體、斜體、底線、刪除線、程式碼、防雷、提及〈<@…>〉、連結〈[…](…)〉）。
+ * Discord 的 markdown：會改變顯示的符號前面加反斜線（粗體、斜體、底線、刪除線、程式碼、防雷、提及〈<@…>〉、連結〈[…](…)〉）；
+ * 「@」後面插一個零寬空格（U+200B），`@everyone`、`@here`、`@名字` 都不會真的提及（看起來一樣）。
  * 名字都不在行首，所以不必處理行首的「#」「-」「>」。
  */
 export function escapeDiscord(s: string): string {
-  return s.replace(/[\\*_~`|<>[\]]/g, (c) => `\\${c}`);
+  return s.replace(/[\\*_~`|<>[\]]/g, (c) => `\\${c}`).replace(/@/g, '@\u200b');
 }
 
-/** 摘要的一行：「第 1 希望 3／4 人・平均名次 1.3」 */
+/** 摘要的一行：「第 1 希望 3／4 人｜平均名次 1.3」 */
 export function summaryLine(r: CastResult): string {
   const s = r.summary;
   const parts = [S.result.first(s.first, s.playing)];
   if (s.average !== null) parts.push(S.result.average(s.average));
   if (s.unranked) parts.push(S.result.unrankedCount(s.unranked));
   if (s.ng) parts.push(S.result.ngCount(s.ng));
-  return parts.join('・');
+  return parts.join(S.text.summarySep);
 }
 
 export interface ResultTextOptions {
@@ -82,18 +83,21 @@ export function resultText(d: CastData, r: CastResult, o: ResultTextOptions): st
   return lines.join('\n');
 }
 
+/** 回覆裡看得懂的那一段不能有反引號：會和包住回覆碼的反引號配錯對，Discord 的顯示錯位（換成全形的「｀」；回覆碼裡的原文不變） */
+export const noBacktick = (s: string): string => s.replace(/`/g, '｀');
+
 /** 填寫頁：玩家傳給 GM 的整段文字（看得懂的內容＋回覆碼；回覆碼用反引號包起來，Discord 不會改它） */
 export function replyText(form: FormData, reply: ReplyData): string {
-  const name = (id: string) => roleLabel(form, id);
-  const lines: string[] = [`${S.replyText.head}${form.title.trim()}`];
-  lines.push(`${S.replyText.name}${reply.name}`);
+  const name = (id: string) => noBacktick(roleLabel(form, id));
+  const lines: string[] = [`${S.replyText.head}${noBacktick(form.title.trim())}`];
+  lines.push(`${S.replyText.name}${noBacktick(reply.name)}`);
   if (reply.prefs.length)
     for (const [i, id] of reply.prefs.entries())
       lines.push(`${S.replyText.rank(i + 1)}${name(id)}`);
   else lines.push(S.replyText.noPrefs);
   if (reply.ng.length) lines.push(`${S.replyText.ng}${reply.ng.map(name).join(S.text.sep)}`);
   const msg = reply.message.trim();
-  if (msg) lines.push(`${S.replyText.message}${msg.replace(/\n+/g, ' ')}`);
+  if (msg) lines.push(`${S.replyText.message}${noBacktick(msg.replace(/\n+/g, ' '))}`);
   lines.push(`${S.replyText.code}\`${encodeReply(reply)}\``);
   return lines.join('\n');
 }

@@ -132,6 +132,53 @@ function randomProblem(random: () => number) {
 
 const assignmentOf = (r: CastResult) => r.rows.map((x) => x.roleId);
 
+/**
+ * 說明都是真的 Hall 反例（鎖定的玩家與角色不算）：玩家那邊＝列出的角色正好是這幾個人沒標不想要的、而且比人少；
+ * 角色那邊＝列出的人正好是沒標不想要這幾個角色的、而且比角色少；同一邊的群組互不相交；必選比玩家多時數量對。
+ */
+function checkIssues(r: CastResult, roles: Role[], players: Player[]) {
+  const lockedRoles = new Set(players.flatMap((p) => (p.lock ? [p.lock] : [])));
+  const freeP = players.filter((p) => !p.lock);
+  const freeR = roles.filter((x) => !lockedRoles.has(x.id));
+  const accepts = (p: Player, id: string) => !p.ng.includes(id);
+  const seen = { players: new Set<string>(), roles: new Set<string>() };
+  for (const i of r.issues) {
+    if (i.kind === 'players-stuck') {
+      const S = freeP.filter((p) => i.players.includes(p.id));
+      expect(S).toHaveLength(i.players.length);
+      const N = freeR.filter((x) => S.some((p) => accepts(p, x.id))).map((x) => x.id);
+      expect([...i.roles].sort()).toEqual(N.sort());
+      expect(i.roles.length).toBeLessThan(i.players.length);
+      expect(freeP.length).toBeLessThanOrEqual(freeR.length);
+      for (const id of i.players) {
+        expect(seen.players.has(id)).toBe(false);
+        seen.players.add(id);
+      }
+    } else if (i.kind === 'roles-stuck') {
+      const T = freeR.filter((x) => i.roles.includes(x.id));
+      expect(T).toHaveLength(i.roles.length);
+      if (!i.everyRole) expect(T.every((x) => x.required)).toBe(true);
+      expect(i.everyRole).toBe(freeP.length >= freeR.length);
+      const N = freeP.filter((p) => T.some((x) => accepts(p, x.id))).map((p) => p.id);
+      expect([...i.players].sort()).toEqual(N.sort());
+      expect(i.players.length).toBeLessThan(i.roles.length);
+      for (const id of i.roles) {
+        expect(seen.roles.has(id)).toBe(false);
+        seen.roles.add(id);
+      }
+    } else if (i.kind === 'too-many-required') {
+      expect(i.players).toBe(freeP.length);
+      expect(i.roles.length).toBeGreaterThan(freeP.length);
+      expect([...i.roles].sort()).toEqual(
+        freeR
+          .filter((x) => x.required)
+          .map((x) => x.id)
+          .sort(),
+      );
+    }
+  }
+}
+
 describe('名次的成本', () => {
   it('第 i 希望＝2i，沒排的＝剩下名次的平均×2，不想要＝角色數×2', () => {
     const p = { prefs: ['a', 'b'], ng: ['c'] };
@@ -162,6 +209,7 @@ describe('總名次最小：和暴力法比對', () => {
       expect(r.ok).toBe(best.hard === 0 && best.ng === 0);
       const stuck = r.issues.filter((i) => i.kind !== 'lock-ng');
       expect(stuck.length > 0, `第 ${k} 個的說明`).toBe(!r.ok);
+      checkIssues(r, roles, players);
       if (!r.ok) infeasible++;
     }
     /* 配不出來的例子也要測到 */
@@ -279,6 +327,27 @@ describe('觀眾、沒人演、鎖定與不想要', () => {
     expect(r.summary.ng).toBe(1);
     expect(r.ok).toBe(false);
     expect(r.issues).toEqual([{ kind: 'roles-stuck', roles: ['c'], players: [], everyRole: true }]);
+  });
+
+  it('好幾個獨立卡住的群組各自說明；人和角色一樣多時先說「人多角色少」的那一邊', () => {
+    /* a、b 只能演 x，c、d 只能演 y，e 都可以：說 a、b 搶 x、c、d 搶 y（不是「其他角色只有 e 能演」） */
+    const roles = ['x', 'y', 'z', 'w', 'v'].map((id) => role(id));
+    const only = (id: string) => roles.map((r) => r.id).filter((x) => x !== id);
+    const players = [
+      player('a', [], only('x')),
+      player('b', [], only('x')),
+      player('c', [], only('y')),
+      player('d', [], only('y')),
+      player('e'),
+    ];
+    const r = castResult(data(roles, players));
+    expect(r.ok).toBe(false);
+    expect(r.issues).toEqual([
+      { kind: 'players-stuck', players: ['a', 'b'], roles: ['x'] },
+      { kind: 'players-stuck', players: ['c', 'd'], roles: ['y'] },
+    ]);
+    checkIssues(r, roles, players);
+    expect(r.summary.ng).toBe(2);
   });
 
   it('人比角色少、幾個人只剩一個角色能演：說明是哪幾個人', () => {

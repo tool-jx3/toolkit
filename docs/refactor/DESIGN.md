@@ -1030,7 +1030,7 @@ loading-maker 預設（透明）、不透明背景＋預設的結尾動作（最
   `@/core/share/react` 的 `useShareHash`、`@/core/names` 的 `seededRandom`、`@/core/fonts` 的 `ensureFont`、`@/core/storage` 的手勢與 `createPreviewStore`。
   沒有共用的：指派問題的匈牙利法（`web/src/tools/mystery-cast/hungarian.ts`：方陣、整數成本、O(n³)，單元測試和暴力法比對）、
   配對的規則與說明（`assign.ts`：三層權重〔沒人演的必選、不想要、名次〕、「沒人」與「觀眾」的虛擬列行、隨機順序輪流挑、
-  Hall 定理的反例〔`hallViolator`，二部圖的最大配對＋交錯路徑〕）、排希望的元件（`RankEditor.tsx`：希望順位／還沒排／不想要三區、動作後焦點交給同一區的按鈕）——
+  Hall 定理的反例〔`hallGroups`，二部圖的最大配對＋交錯路徑，互不相干的群組分開〕）、排希望的元件（`RankEditor.tsx`：希望順位／還沒排／不想要三區、動作後焦點交給同一區的按鈕）——
   別的工具要「依希望分配」（分組、分房、分 HO）時可以把 `hungarian.ts` 與 `assign.ts` 的規則搬進 `core/`，`RankEditor` 搬進 `ui/`。
 
 ## 5. 用詞表（台灣繁體中文）
