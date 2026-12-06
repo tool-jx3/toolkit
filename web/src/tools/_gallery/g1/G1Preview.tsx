@@ -2,7 +2,7 @@
  * 「文字演出」分頁的預覽欄：三種示範動畫（打字＝影格表、循環＝文字加工＋特效、卡拉 OK）＋Transport＋ExportPanel。
  * 示範 ExportPanel 的 G1 擴充：鎖定 FPS、影格表匯出、多檔結果、色數、用途上限與自動縮小、GIF 底色合成。
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EXPORT_TARGETS, nextShrinkStep } from '@/ccfolia';
 import {
   type AnimationExportFormat,
@@ -21,6 +21,7 @@ import {
   Stage,
   Transport,
   usePlayback,
+  usePlaybackFrame,
   useWebpSupport,
 } from '@/ui';
 import { createKaraokeSource, createLoopSource, createTypingSource, typingParts } from './scenes';
@@ -61,7 +62,7 @@ export function G1Preview() {
     if (s.mode === 'karaoke') return createKaraokeSource(s);
     return createLoopSource(s);
   }, [s]);
-  const playback = usePlayback({ duration: source.duration, loop: true });
+  const playback = usePlayback({ duration: source.duration, loop: true, renderEachFrame: false });
   const fps = s.mode === 'typing' ? s.typingFps : s.mode === 'loop' ? s.fps : 20;
 
   /* 字型載入完成時重畫 */
@@ -75,13 +76,17 @@ export function G1Preview() {
   }, [source]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick 只用來在字型載入後觸發重畫
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (!ctx) return;
-    /* 循環加工依影格跳（預覽＝匯出的影格） */
-    const t = s.mode === 'loop' ? Math.floor(playback.time * fps + 1e-6) / fps : playback.time;
-    void drawFrame(ctx, source, t);
-  }, [source, playback.time, fontTick, s.mode, fps]);
+  const draw = useCallback(
+    (time: number) => {
+      const ctx = canvas.current?.getContext('2d');
+      if (!ctx) return;
+      /* 循環加工依影格跳（預覽＝匯出的影格） */
+      const t = s.mode === 'loop' ? Math.floor(time * fps + 1e-6) / fps : time;
+      void drawFrame(ctx, source, t);
+    },
+    [source, fontTick, s.mode, fps],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   const exportTyping = async (
     fmt: AnimationExportFormat,

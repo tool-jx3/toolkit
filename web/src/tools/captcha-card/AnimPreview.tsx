@@ -3,9 +3,18 @@
  * 「放大預覽」打開對話框：較大的畫面（與 GIF 同樣 1.5 倍）＋播放列（播放、暫停、重播、拖曳、循環、逐格）＋「匯出 GIF」。
  */
 import { Expand, Pause, Play } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { frameIndexAt } from '@/core/timeline';
-import { Button, Dialog, DialogClose, IconButton, Transport, usePlayback } from '@/ui';
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  IconButton,
+  type PlaybackClock,
+  Transport,
+  usePlayback,
+  usePlaybackFrame,
+} from '@/ui';
 import { type CaptchaSource, createCaptchaSource } from './animation';
 import { gridCounts } from './model';
 import type { Ctx } from './render';
@@ -30,27 +39,39 @@ function useSource(scale: number, enabled: boolean): CaptchaSource | null {
   );
 }
 
-/** 依播放的時間把目前那一格畫到畫布上 */
+/**
+ * 依播放的時間把目前那一格畫到畫布上（播放中每格自己畫，元件不重新 render）；
+ * 畫布的 data-frame 是畫的那一格。
+ */
 function useDrawFrame(
   canvas: React.RefObject<HTMLCanvasElement | null>,
   source: CaptchaSource | null,
-  time: number,
+  clock: PlaybackClock,
 ) {
-  useEffect(() => {
-    const c = canvas.current;
-    const ctx = c?.getContext('2d') as Ctx | null | undefined;
-    if (!c || !ctx || !source) return;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.setTransform(c.width / source.width, 0, 0, c.height / source.height, 0, 0);
-    source.drawIndex(ctx, frameIndexAt(source.frames, time));
-  }, [canvas, source, time]);
+  const draw = useCallback(
+    (time: number) => {
+      const c = canvas.current;
+      if (c && source) c.dataset.frame = String(frameIndexAt(source.frames, time));
+      const ctx = c?.getContext('2d') as Ctx | null | undefined;
+      if (!c || !ctx || !source) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.setTransform(c.width / source.width, 0, 0, c.height / source.height, 0, 0);
+      source.drawIndex(ctx, frameIndexAt(source.frames, time));
+    },
+    [canvas, source],
+  );
+  usePlaybackFrame(clock, draw);
 }
 
 export function AnimPreview({ onExportGif }: { onExportGif: () => void }) {
   const [big, setBig] = useState(false);
   const source = useSource(MINI_SCALE, true);
-  const playback = usePlayback({ duration: source?.duration || 1, loop: true });
+  const playback = usePlayback({
+    duration: source?.duration || 1,
+    loop: true,
+    renderEachFrame: false,
+  });
   const pb = useRef(playback);
   pb.current = playback;
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -76,8 +97,7 @@ export function AnimPreview({ onExportGif }: { onExportGif: () => void }) {
     }
   }, [big]);
 
-  useDrawFrame(canvas, source, playback.time);
-  const frame = source ? frameIndexAt(source.frames, playback.time) : -1;
+  useDrawFrame(canvas, source, playback.clock);
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
@@ -95,7 +115,6 @@ export function AnimPreview({ onExportGif }: { onExportGif: () => void }) {
             role="img"
             className="block h-auto w-full max-w-60 rounded-sm shadow-1"
             data-testid="mini-canvas"
-            data-frame={frame}
             data-frames={source.frames.length}
           />
         ) : (
@@ -168,9 +187,9 @@ function BigPreview({
 }
 
 function BigPlayer({ source }: { source: CaptchaSource }) {
-  const playback = usePlayback({ duration: source.duration, loop: true });
+  const playback = usePlayback({ duration: source.duration, loop: true, renderEachFrame: false });
   const canvas = useRef<HTMLCanvasElement>(null);
-  useDrawFrame(canvas, source, playback.time);
+  useDrawFrame(canvas, source, playback.clock);
   return (
     <div className="flex min-w-0 flex-col items-center gap-3">
       <canvas
@@ -181,11 +200,10 @@ function BigPlayer({ source }: { source: CaptchaSource }) {
         role="img"
         className="block h-auto max-h-[calc(100dvh-16rem)] w-auto max-w-full rounded-sm shadow-1"
         data-testid="big-canvas"
-        data-frame={frameIndexAt(source.frames, playback.time)}
       />
       <Transport
         className="w-full"
-        time={playback.time}
+        clock={playback.clock}
         duration={playback.duration}
         playing={playback.playing}
         loop={playback.loop}

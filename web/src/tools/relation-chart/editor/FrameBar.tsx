@@ -23,7 +23,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { Popover } from 'radix-ui';
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   cn,
@@ -32,6 +32,7 @@ import {
   Transport,
   useConfirm,
   usePlayback,
+  usePlaybackFrame,
   useSortable,
 } from '@/ui';
 import { OptionalNumberInput } from '@/ui/OptionalNumberInput';
@@ -188,7 +189,8 @@ function Bar({ tl }: { tl: Timeline }) {
   const ro = useUi((u) => u.readonly);
   const mode = useUi((u) => u.tlMode);
   const zoom = useUi((u) => u.tlZoom);
-  const tlPos = useUi((u) => u.tlPos);
+  /* 預覽中的位置每格都變：這裡只看「是不是在預覽」與最近的一格（影格列不跟著每格重新 render） */
+  const previewing = useUi((u) => u.tlPos !== null);
   const tweenOff = usePrefs((p) => p.data.tweenOff);
   const confirm = useConfirm();
   const [durFor, setDurFor] = useState<number | null>(null);
@@ -202,7 +204,7 @@ function Bar({ tl }: { tl: Timeline }) {
   const multi = n >= 2;
   const markW = markWidth(n, zoom);
   const dur = tlDuration(tl);
-  const pb = usePlayback({ duration: dur, loop: false, autoPlay: false });
+  const pb = usePlayback({ duration: dur, loop: false, autoPlay: false, renderEachFrame: false });
   /** 預覽中（播放或拖過時間軸）：時間軸的時間 → 位置 → 畫布 */
   const preview = useRef(false);
   const pbRef = useRef(pb);
@@ -218,20 +220,25 @@ function Bar({ tl }: { tl: Timeline }) {
     if (!multi && mode === 'del') setUi({ tlMode: null });
   }, [multi, mode]);
 
-  /* 播放器的時間 → 預覽位置 */
-  useEffect(() => {
-    if (!preview.current) return;
-    setTlPos(posAt(tlRef.current, pb.time), pb.playing);
-  }, [pb.time, pb.playing]);
+  /* 播放器的時間 → 預覽位置（時間改變時由時鐘通知，播放／暫停時也寫一次） */
+  const playing = pb.playing;
+  const toPos = useCallback(
+    (t: number) => {
+      if (!preview.current) return;
+      setTlPos(posAt(tlRef.current, t), playing);
+    },
+    [playing],
+  );
+  usePlaybackFrame(pb.clock, toPos);
 
   /* 回到編輯（切影格、改影格、切分頁）：停下來，時間軸回到目前影格 */
   useEffect(() => {
-    if (tlPos !== null) return;
+    if (previewing) return;
     preview.current = false;
     const p = pbRef.current;
     if (p.playing) p.pause();
     p.onTimeChange(secondsAt(tlRef.current, tlRef.current.active));
-  }, [tlPos]);
+  }, [previewing]);
 
   /* 改了速度、秒數、格數：預覽位置不跳（同一個影格位置換算成新的時間） */
   const timing = `${tl.speed}|${tl.frames.map((f) => f.dur ?? 0).join(',')}`;
@@ -271,7 +278,7 @@ function Bar({ tl }: { tl: Timeline }) {
   });
 
   /* 目前位置最近的一格（預覽中跟著時間軸） */
-  const hl = Math.round(tlPos ?? tl.active);
+  const hl = useUi((u) => Math.round(u.tlPos ?? tl.active));
   const track = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = track.current?.querySelector<HTMLElement>(`[data-mark="${hl}"]`);
@@ -320,7 +327,7 @@ function Bar({ tl }: { tl: Timeline }) {
         tabIndex={0}
         title={tip}
         aria-label={tip}
-        aria-current={k === tl.active && tlPos === null ? 'true' : undefined}
+        aria-current={k === tl.active && !previewing ? 'true' : undefined}
         data-mark={k}
         className={cn(
           'grid h-7 shrink-0 cursor-pointer select-none place-items-center rounded-sm border text-xs tabular-nums',
@@ -429,13 +436,7 @@ function Bar({ tl }: { tl: Timeline }) {
           </>
         )}
         <span className="min-w-0 flex-1 truncate px-1 text-xs text-muted" aria-live="polite">
-          {mode === 'copy'
-            ? T.copyMode
-            : mode === 'del'
-              ? T.delMode
-              : tlPos !== null
-                ? T.preview
-                : ''}
+          {mode === 'copy' ? T.copyMode : mode === 'del' ? T.delMode : previewing ? T.preview : ''}
         </span>
         <IconButton
           size="sm"
@@ -520,7 +521,7 @@ function Bar({ tl }: { tl: Timeline }) {
         </div>
       </div>
       <Transport
-        time={pb.time}
+        clock={pb.clock}
         duration={dur}
         playing={pb.playing}
         disabled={!multi}

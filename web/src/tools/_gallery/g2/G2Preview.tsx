@@ -5,7 +5,7 @@
  * - 圖片動態：示意圖的動態＋濾鏡＋結尾消失演出。
  * - 版面吸附：LayoutEditor 的吸附（畫布與其他物件），點選範圍外擴。
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Box } from '@/core/layout';
 import {
   type AnimationExportFormat,
@@ -20,12 +20,15 @@ import {
   type ExportOutput,
   ExportPanel,
   Field,
+  type PlaybackClock,
   Segmented,
   Stage,
   type StageAnyBackgroundKind,
   Toggle,
   Transport,
   usePlayback,
+  usePlaybackFrame,
+  usePlaybackTime,
   useWebpSupport,
 } from '@/ui';
 import { LayoutEditor } from '@/ui/LayoutEditor';
@@ -64,6 +67,24 @@ const EXPORT_SIZES = [
 ] as const;
 type ExportSizeId = (typeof EXPORT_SIZES)[number]['value'];
 
+/** 第幾格、去程或回程、時間進度（只有它跟著時間重新 render，換格時才更新） */
+function TransitionFrameInfo({
+  source,
+  clock,
+}: {
+  source: ReturnType<typeof createTransitionSource>;
+  clock: PlaybackClock;
+}) {
+  const index = usePlaybackTime(clock, (t) => frameIndexAt(source.frameList, t));
+  return (
+    <p className="m-0 text-xs text-muted" data-testid="g2-frame-info">
+      第 {index + 1}／{source.frameList.length} 格・
+      {source.frameList[index]?.leg === 'back' ? '回程' : '去程'}・時間進度{' '}
+      {Math.round((source.frameList[index]?.progress ?? 0) * 100)}%
+    </p>
+  );
+}
+
 function TransitionView() {
   const s = useG2((st) => st.data);
   const webp = useWebpSupport();
@@ -77,17 +98,21 @@ function TransitionView() {
     loop: true,
     loopGap: s.loop ? 0 : 1.2,
     autoPlay: pauseAt === null ? undefined : false,
+    renderEachFrame: false,
   });
   const { onTimeChange } = playback;
   useEffect(() => {
     if (pauseAt !== null) onTimeChange(pauseAt);
   }, [onTimeChange]);
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (!ctx) return;
-    void drawFrame(ctx, source, playback.time);
-  }, [source, playback.time]);
-  const index = frameIndexAt(source.frameList, playback.time);
+  const draw = useCallback(
+    (t: number) => {
+      const ctx = canvas.current?.getContext('2d');
+      if (!ctx) return;
+      void drawFrame(ctx, source, t);
+    },
+    [source],
+  );
+  usePlaybackFrame(playback.clock, draw);
   return (
     <>
       <Stage<StageAnyBackgroundKind>
@@ -111,11 +136,7 @@ function TransitionView() {
         onRateChange={playback.setRate}
         onLoopChange={undefined}
       />
-      <p className="m-0 text-xs text-muted" data-testid="g2-frame-info">
-        第 {index + 1}／{source.frameList.length} 格・
-        {source.frameList[index]?.leg === 'back' ? '回程' : '去程'}・時間進度{' '}
-        {Math.round((source.frameList[index]?.progress ?? 0) * 100)}%
-      </p>
+      <TransitionFrameInfo source={source} clock={playback.clock} />
       <ExportPanel
         extra={
           <Field label="匯出尺寸">
@@ -176,12 +197,16 @@ function MotionView() {
   }, []);
   const source = useMemo(() => createMotionSource(s, image), [s, image]);
   /* 依循環設定：不循環時播完停在最後 */
-  const playback = usePlayback({ duration: source.duration, loop: s.loop });
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (!ctx) return;
-    void drawFrame(ctx, source, playback.time);
-  }, [source, playback.time]);
+  const playback = usePlayback({ duration: source.duration, loop: s.loop, renderEachFrame: false });
+  const draw = useCallback(
+    (t: number) => {
+      const ctx = canvas.current?.getContext('2d');
+      if (!ctx) return;
+      void drawFrame(ctx, source, t);
+    },
+    [source],
+  );
+  usePlaybackFrame(playback.clock, draw);
   const frames = sampledFrames({ duration: source.duration, fps: 24, delays: 'integer' });
   return (
     <>

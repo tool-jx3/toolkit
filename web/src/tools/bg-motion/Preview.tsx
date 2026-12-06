@@ -2,7 +2,15 @@
  * 預覽欄：舞台（輸出畫面的等比縮圖，依循環設定播放）、播放列、轉場／淡化的順序卡、狀態列、匯出區與兩個 PNG 下載。
  */
 import { FileImage, ImageDown } from 'lucide-react';
-import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import {
+  type Ref,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { downloadBlob } from '@/core/files';
 import { QUALITY_WEBP } from '@/core/image';
 import { type AnimationExportFormat, type ExportResult, exportAnimation } from '@/core/timeline';
@@ -20,6 +28,7 @@ import {
   ThumbnailList,
   Transport,
   usePlayback,
+  usePlaybackFrame,
   useWebpSupport,
 } from '@/ui';
 import {
@@ -122,7 +131,12 @@ export function Preview({
   );
 
   /* 預覽依循環設定：循環時一直重播，不循環時播完停在最後 */
-  const playback = usePlayback({ duration: seconds, loop: s.loop, autoPlay: false });
+  const playback = usePlayback({
+    duration: seconds,
+    loop: s.loop,
+    autoPlay: false,
+    renderEachFrame: false,
+  });
   const pb = useRef(playback);
   pb.current = playback;
   useEffect(() => pb.current.onLoopChange(s.loop), [s.loop]);
@@ -148,19 +162,27 @@ export function Preview({
     }
   }, [s.effect]);
 
-  /* 畫預覽 */
+  /* 畫預覽（播放中每格自己畫；進度〔0～1〕沒變時不重畫，和以前相同） */
   const canvas = useRef<HTMLCanvasElement>(null);
-  const progress = s.effect ? Math.min(1, playback.time / Math.max(1e-6, seconds)) : 0;
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return;
-    renderScene(ctx, scene, progress, {
-      width: size.width,
-      height: size.height,
-      pixelScale: ps,
-      frame: Math.floor(progress * seconds * 24),
-    });
-  }, [scene, progress, seconds, size.width, size.height, ps]);
+  const drawn = useRef<{ draw: unknown; progress: number } | null>(null);
+  const hasEffect = !!s.effect;
+  const draw = useCallback(
+    function draw(t: number) {
+      const ctx = canvas.current?.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return;
+      const progress = hasEffect ? Math.min(1, t / Math.max(1e-6, seconds)) : 0;
+      if (drawn.current?.draw === draw && drawn.current.progress === progress) return;
+      drawn.current = { draw, progress };
+      renderScene(ctx, scene, progress, {
+        width: size.width,
+        height: size.height,
+        pixelScale: ps,
+        frame: Math.floor(progress * seconds * 24),
+      });
+    },
+    [scene, hasEffect, seconds, size.width, size.height, ps],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   /* 下載作廢：圖片、順序、效果、濾鏡、淡化順序、秒數、畫質、尺寸、循環改了就清掉上次的結果 */
   const signature = [
@@ -218,7 +240,7 @@ export function Preview({
     },
     seek: (t: number) => pb.current.onTimeChange(t),
     get time() {
-      return pb.current.time;
+      return pb.current.clock.time;
     },
     get playing() {
       return pb.current.playing;

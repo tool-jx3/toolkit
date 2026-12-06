@@ -1,26 +1,31 @@
 /**
  * 預覽欄：預覽畫面（Stage＋canvas＋拖曳層）、播放列、目前影格 PNG、狀態列與進度、匯出區。
+ * 播放中只有畫布（每格自己畫）、拖曳層（範圍有變時）與播放列跟著時間更新，整個預覽欄不會每格重新 render。
  */
 import { ImageDown } from 'lucide-react';
-import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { downloadBlob } from '@/core/files';
 import { ensureFont } from '@/core/fonts';
 import { canvasToBlob } from '@/core/image';
 import type { Box } from '@/core/layout';
 import {
   Button,
+  type ClockPlayback,
   Notice,
   Stage,
   type StageAnyBackgroundKind,
   Transport,
   usePlayback,
+  usePlaybackFrame,
+  usePlaybackTime,
   useWebpSupport,
 } from '@/ui';
 import { LayoutEditor, type LayoutItem } from '@/ui/LayoutEditor';
 import { ExportArea } from './ExportArea';
 import { type ElementId, elementBounds, elementOrder, isFollowing } from './geometry';
-import { characterAspect, renderScene, Scratch, textMeasurer } from './render';
+import { characterAspect, renderScene, type SceneMedia, Scratch, textMeasurer } from './render';
 import { type Runtime, useRuntime } from './runtime';
+import type { LmSettings } from './settings';
 import { RANGE } from './settings';
 import { edit, settingsNow, useLm, usePreview } from './store';
 import { S } from './strings';
@@ -141,73 +146,30 @@ function StatusArea() {
   );
 }
 
-export function Preview({ handle }: { handle: RefObject<PreviewHandle | null> }) {
-  const s = useLm((st) => st.data);
-  const media = useRuntime((st) => st.media);
-  const rate = usePreview((st) => st.data.rate);
-  const patchPreview = usePreview((st) => st.patch);
-  const total = totalDuration(s);
-  const playback = usePlayback({ duration: total, loop: true, rate });
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const scratch = useMemo(() => new Scratch(), []);
-  const [fontTick, setFontTick] = useState(0);
+/**
+ * 拖曳層（F150）：各元素的範圍依目前的預覽時間。訂閱播放的時鐘，範圍有變時才重新 render
+ * （跟著進度條走的角色會每格動；其他元素不動時不重新 render）。
+ */
+function PreviewLayout({
+  s,
+  media,
+  fontTick,
+  playback,
+}: {
+  s: LmSettings;
+  media: SceneMedia;
+  fontTick: number;
+  playback: ClockPlayback;
+}) {
   const [selected, setSelected] = useState<string | null>(null);
-
-  /* 字型：用到的字型載入後重畫 */
-  const fontKey = `${s.text.top.font.family}|${s.text.top.font.weight}|${s.text.bottom.font.family}|${s.text.bottom.font.weight}|${s.text.top.text}${s.text.bottom.text}`;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 只在字型或文字改變時載入
-  useEffect(() => {
-    let alive = true;
-    const st = settingsNow();
-    Promise.all(
-      [st.text.top, st.text.bottom].map((b) => ensureFont(b.font.family, b.font.weight, b.text)),
-    ).then(() => {
-      if (alive) setFontTick((n) => n + 1);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [fontKey]);
-
-  /* 畫預覽 */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick 只用來在字型載入後重畫
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (!ctx) return;
-    renderScene(ctx, s, media, playback.time, scratch);
-  }, [s, media, playback.time, scratch, fontTick]);
-
-  /* 預覽開場／結尾、對齊整圈長度的跳轉 */
-  const seek = useRuntime((st: Runtime) => st.seek);
-  const { onTimeChange, play } = playback;
-  useEffect(() => {
-    if (!seek) return;
-    onTimeChange(seek.t);
-    if (seek.play) play();
-  }, [seek, onTimeChange, play]);
-
-  const state = useRef({ playback });
-  state.current = { playback };
-  useEffect(() => {
-    handle.current = {
-      get time() {
-        return state.current.playback.time;
-      },
-      get playing() {
-        return state.current.playback.playing;
-      },
-      seek: (t) => state.current.playback.onTimeChange(t),
-      setPlaying: (on) => state.current.playback.onPlayingChange(on),
-    };
-  }, [handle]);
-
-  /* 拖曳層：各元素的範圍（依目前的預覽時間） */
   const m = measurer();
+  const boundsKey = usePlaybackTime(playback.clock, (t) =>
+    JSON.stringify(m ? elementBounds(s, t, characterAspect(media), m.measure, m.measureLabel) : {}),
+  );
   // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick 讓字型載入後重新量字
   const bounds = useMemo(
-    () =>
-      m ? elementBounds(s, playback.time, characterAspect(media), m.measure, m.measureLabel) : {},
-    [s, playback.time, media, m, fontTick],
+    () => JSON.parse(boundsKey) as ReturnType<typeof elementBounds>,
+    [boundsKey, fontTick],
   );
   const following = isFollowing(s);
   const items: LayoutItem[] = elementOrder(s)
@@ -250,6 +212,84 @@ export function Preview({ handle }: { handle: RefObject<PreviewHandle | null> })
       if (d.resume) playback.play();
     }
   };
+  return (
+    <LayoutEditor
+      width={s.canvas.width}
+      height={s.canvas.height}
+      items={items}
+      selectedId={selected}
+      onSelect={setSelected}
+      onChange={onChange}
+      guides={false}
+      snap={{ canvas: s.canvas.snapCanvas, items: s.canvas.snapItems }}
+      hitPadding={5}
+      aria-label={S.preview.editor}
+    />
+  );
+}
+
+export function Preview({ handle }: { handle: RefObject<PreviewHandle | null> }) {
+  const s = useLm((st) => st.data);
+  const media = useRuntime((st) => st.media);
+  const rate = usePreview((st) => st.data.rate);
+  const patchPreview = usePreview((st) => st.patch);
+  const total = totalDuration(s);
+  const playback = usePlayback({ duration: total, loop: true, rate, renderEachFrame: false });
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const scratch = useMemo(() => new Scratch(), []);
+  const [fontTick, setFontTick] = useState(0);
+
+  /* 字型：用到的字型載入後重畫 */
+  const fontKey = `${s.text.top.font.family}|${s.text.top.font.weight}|${s.text.bottom.font.family}|${s.text.bottom.font.weight}|${s.text.top.text}${s.text.bottom.text}`;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 只在字型或文字改變時載入
+  useEffect(() => {
+    let alive = true;
+    const st = settingsNow();
+    Promise.all(
+      [st.text.top, st.text.bottom].map((b) => ensureFont(b.font.family, b.font.weight, b.text)),
+    ).then(() => {
+      if (alive) setFontTick((n) => n + 1);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [fontKey]);
+
+  /* 畫預覽（播放中每格自己畫） */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick 只用來在字型載入後重畫
+  const draw = useCallback(
+    (t: number) => {
+      const ctx = canvas.current?.getContext('2d');
+      if (!ctx) return;
+      renderScene(ctx, s, media, t, scratch);
+    },
+    [s, media, scratch, fontTick],
+  );
+  usePlaybackFrame(playback.clock, draw);
+
+  /* 預覽開場／結尾、對齊整圈長度的跳轉 */
+  const seek = useRuntime((st: Runtime) => st.seek);
+  const { onTimeChange, play } = playback;
+  useEffect(() => {
+    if (!seek) return;
+    onTimeChange(seek.t);
+    if (seek.play) play();
+  }, [seek, onTimeChange, play]);
+
+  const state = useRef({ playback });
+  state.current = { playback };
+  useEffect(() => {
+    handle.current = {
+      get time() {
+        return state.current.playback.clock.time;
+      },
+      get playing() {
+        return state.current.playback.playing;
+      },
+      seek: (t) => state.current.playback.onTimeChange(t),
+      setPlaying: (on) => state.current.playback.onPlayingChange(on),
+    };
+  }, [handle]);
 
   const W = s.canvas.width;
   const H = s.canvas.height;
@@ -284,18 +324,7 @@ export function Preview({ handle }: { handle: RefObject<PreviewHandle | null> })
           className="block size-full"
           data-testid="lm-canvas"
         />
-        <LayoutEditor
-          width={W}
-          height={H}
-          items={items}
-          selectedId={selected}
-          onSelect={setSelected}
-          onChange={onChange}
-          guides={false}
-          snap={{ canvas: s.canvas.snapCanvas, items: s.canvas.snapItems }}
-          hitPadding={5}
-          aria-label={S.preview.editor}
-        />
+        <PreviewLayout s={s} media={media} fontTick={fontTick} playback={playback} />
       </Stage>
       <Transport
         {...playback}

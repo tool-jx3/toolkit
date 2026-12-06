@@ -4,9 +4,17 @@
  * - 改設定時：播放中跳到 0.5 秒（停留的開頭，馬上看得到改了什麼）；暫停中停在進場或退場的話跳到 0.9 秒。換型時從頭播放。
  * - 立繪拖到預覽上放開＝加入演員。
  */
-import { type DragEvent, useEffect, useMemo, useRef, useState } from 'react';
+import { type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
-import { cn, Notice, type Playback, Stage, type StageAnyBackgroundKind, Transport } from '@/ui';
+import {
+  type ClockPlayback,
+  cn,
+  Notice,
+  Stage,
+  type StageAnyBackgroundKind,
+  Transport,
+  usePlaybackFrame,
+} from '@/ui';
 import { addFiles } from './actions';
 import { loadShotFonts } from './exporter';
 import { rivalActor } from './model';
@@ -62,7 +70,7 @@ function useShotFonts(shot: Shot): { state: FontState; tick: number } {
 
 const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
 
-export function PreviewPane({ playback }: { playback: Playback }) {
+export function PreviewPane({ playback }: { playback: ClockPlayback }) {
   const d = useDoc((s) => s.data);
   const selected = usePrefs((s) => s.data.selected);
   const hero = previewHero(d, selected);
@@ -90,19 +98,23 @@ export function PreviewPane({ playback }: { playback: Playback }) {
     if (last.current.kind !== d.kind) p.onRestart();
     else if (last.current.sig !== sig) {
       if (p.playing) p.onTimeChange(0.5);
-      else if (p.time < 0.35 || p.time > BEAT.leave) p.onTimeChange(0.9);
+      else if (p.clock.time < 0.35 || p.clock.time > BEAT.leave) p.onTimeChange(0.9);
     }
     last.current = { sig, kind: d.kind };
   }, [sig, d.kind]);
 
-  /* 畫目前的時間 */
+  /* 畫目前的時間（播放中每格自己畫，整個預覽不重新 render） */
   const canvas = useRef<HTMLCanvasElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: fonts.tick＝字型載好之後重畫
-  useEffect(() => {
-    const c2d = canvas.current?.getContext('2d');
-    if (!c2d) return;
-    paintFrame(c2d, W, H, compose(shot.kind, { ...shot.input, t: playback.time }), shot.crew);
-  }, [shot, playback.time, fonts.tick]);
+  const draw = useCallback(
+    (t: number) => {
+      const c2d = canvas.current?.getContext('2d');
+      if (!c2d) return;
+      paintFrame(c2d, W, H, compose(shot.kind, { ...shot.input, t }), shot.crew);
+    },
+    [shot, fonts.tick],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   /* 測試與對等驗證用 */
   const shotRef = useRef(shot);
@@ -115,7 +127,7 @@ export function PreviewPane({ playback }: { playback: Playback }) {
         pb.current.pause();
         pb.current.onTimeChange(t);
       },
-      time: () => pb.current.time,
+      time: () => pb.current.clock.time,
       layers: (t: number) => compose(shotRef.current.kind, { ...shotRef.current.input, t }),
       shot: () => ({ kind: shotRef.current.kind, input: shotRef.current.input }),
     };
@@ -161,7 +173,7 @@ export function PreviewPane({ playback }: { playback: Playback }) {
         ) : null}
       </div>
       <Transport
-        time={playback.time}
+        clock={playback.clock}
         duration={playback.duration}
         playing={playback.playing}
         loop={playback.loop}

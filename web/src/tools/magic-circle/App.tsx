@@ -1,12 +1,12 @@
 import { FileUp } from 'lucide-react';
-import { memo, useEffect, useMemo, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { downloadText, pickFiles, readAsText } from '@/core/files';
 import { ProjectFileError, serializeProject, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
+  type ClockPlayback,
   type ExportPanelHandle,
   isEditableTarget,
   isFormControlTarget,
-  type Playback,
   ProjectMenu,
   ProjectMenuItem,
   playbackShortcuts,
@@ -15,6 +15,7 @@ import {
   ToolShell,
   UsageSection,
   usePlayback,
+  usePlaybackFrame,
   useToast,
 } from '@/ui';
 import {
@@ -317,10 +318,11 @@ const EditorMemo = memo(Editor);
 
 function Preview({ exportRef }: { exportRef: React.RefObject<ExportPanelHandle | null> }) {
   const anim = useProject((s) => s.data.animation);
-  const playback: Playback = usePlayback({
+  const playback: ClockPlayback = usePlayback({
     duration: anim.duration,
     loop: anim.plays === 0,
     autoPlay: false,
+    renderEachFrame: false,
   });
   const state = useRef(playback);
   state.current = playback;
@@ -334,7 +336,7 @@ function Preview({ exportRef }: { exportRef: React.RefObject<ExportPanelHandle |
     bridge.seek = (t) => state.current.onTimeChange(t);
     bridge.pause = () => state.current.pause();
     bridge.toggle = () => state.current.toggle();
-    bridge.time = () => state.current.time;
+    bridge.time = () => state.current.clock.time;
     bridge.playing = () => state.current.playing;
   }, []);
   /* 開頁時回到上次的播放頭 */
@@ -342,21 +344,24 @@ function Preview({ exportRef }: { exportRef: React.RefObject<ExportPanelHandle |
   useEffect(() => {
     playback.onTimeChange(clamp(usePrefs.getState().data.playhead, 0, anim.duration));
   }, []);
-  /* 暫停時記住播放頭 */
-  useEffect(() => {
-    if (playback.playing) return;
-    const t = playback.time;
-    if (Math.abs(usePrefs.getState().data.playhead - t) > 1e-9)
-      usePrefs.getState().update((d) => {
-        d.playhead = t;
-      });
-  }, [playback.playing, playback.time]);
-  /* 播放中以 FPS 為單位重畫編輯畫面 */
+  /* 暫停時記住播放頭（暫停的那一刻、暫停中改時間） */
+  const playing = playback.playing;
+  const remember = useCallback(
+    (t: number) => {
+      if (playing) return;
+      if (Math.abs(usePrefs.getState().data.playhead - t) > 1e-9)
+        usePrefs.getState().update((d) => {
+          d.playhead = t;
+        });
+    },
+    [playing],
+  );
+  usePlaybackFrame(playback.clock, remember);
+  /* 播放中以 FPS 為單位重畫編輯畫面（編輯畫面自己訂閱時間） */
   const fps = clamp(Math.round(anim.fps) || 24, 1, 60);
-  const shown = playback.playing ? Math.floor(playback.time * fps + 1e-7) / fps : playback.time;
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <EditorMemo time={shown} />
+      <EditorMemo clock={playback.clock} playing={playback.playing} fps={fps} />
       <Timeline playback={playback} />
       <ExportArea exportRef={exportRef} />
     </div>

@@ -2,10 +2,18 @@
  * 預覽欄（規格 1.11）：舞台（點格子指定目標）、指定目標的玩家、播放列、儲存目前畫面、自己試著選選看、分頁提示卡。
  */
 import { ArrowRight, ExternalLink, ImageDown } from 'lucide-react';
-import { type Ref, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
+import { type Ref, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { downloadBlob } from '@/core/files';
 import { buildSegments } from '@/core/timeline';
-import { Button, cn, Stage, type StageBackgroundKind, Transport, usePlayback } from '@/ui';
+import {
+  Button,
+  cn,
+  Stage,
+  type StageBackgroundKind,
+  Transport,
+  usePlayback,
+  usePlaybackFrame,
+} from '@/ui';
 import { blockingIssue, notify, setPlayerTarget } from './actions';
 import { snapshotPng } from './exporter';
 import { openInteractivePreview } from './HtmlDialog';
@@ -89,7 +97,11 @@ export function Preview({ ref }: { ref?: Ref<PreviewHandle> }) {
   const tab = useSession((st) => st.tab);
   const durationMs = timelineDuration(s);
   const issue = selectionIssue(s);
-  const playback = usePlayback({ duration: durationMs / 1000, loop: s.animation.loop });
+  const playback = usePlayback({
+    duration: durationMs / 1000,
+    loop: s.animation.loop,
+    renderEachFrame: false,
+  });
   const pb = useRef(playback);
   pb.current = playback;
 
@@ -124,13 +136,17 @@ export function Preview({ ref }: { ref?: Ref<PreviewHandle> }) {
   const ph = Math.max(1, Math.round(H * k));
   const canvas = useRef<HTMLCanvasElement>(null);
   const assets = useMemo(() => previewAssets(s, images), [s, images]);
-  const timeMs = playback.time * 1000;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick：字型載入後重畫
-  useEffect(() => {
-    const c = canvas.current;
-    if (!c) return;
-    renderToCanvas(c, s, timeMs, assets, { guides: s.ui.showGuides, text: RENDER_TEXT });
-  }, [s, assets, timeMs, pw, ph, fontTick]);
+  /* 畫目前的時間（播放中每格自己畫） */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick：字型載入後重畫；pw、ph：畫布大小改變時重畫
+  const draw = useCallback(
+    (t: number) => {
+      const c = canvas.current;
+      if (!c) return;
+      renderToCanvas(c, s, t * 1000, assets, { guides: s.ui.showGuides, text: RENDER_TEXT });
+    },
+    [s, assets, pw, ph, fontTick],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   const guarded = (fn: () => void) => () => {
     const err = blockingIssue(settingsNow());
@@ -155,7 +171,7 @@ export function Preview({ ref }: { ref?: Ref<PreviewHandle> }) {
       pb.current.onTimeChange(ms / 1000);
     },
     get time() {
-      return pb.current.time * 1000;
+      return pb.current.clock.time * 1000;
     },
     get playing() {
       return pb.current.playing;
@@ -195,7 +211,7 @@ export function Preview({ ref }: { ref?: Ref<PreviewHandle> }) {
       const r = await snapshotPng(
         now,
         await resolveAssets(now),
-        pb.current.time * 1000,
+        pb.current.clock.time * 1000,
         now.export.scale,
       );
       downloadBlob(r.blob, r.fileName);

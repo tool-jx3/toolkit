@@ -5,12 +5,12 @@
  * - core/video 的 findAlphaWebmPlan／encodeAlphaWebm：逐格編成透明背景的 WebM（兩路 VP9）。
  */
 import { Clapperboard } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatBytes } from '@/core/files';
 import { buildLyricLines, createCanvasMeasure, scatterStyle } from '@/core/lyricfx';
 import type { ScatterSettings } from '@/core/lyricfx/styles/scatter';
 import { encodeAlphaWebm, findAlphaWebmPlan } from '@/core/video';
-import { Button, Section, Transport, usePlayback } from '@/ui';
+import { Button, Section, Transport, usePlayback, usePlaybackFrame } from '@/ui';
 import { LyricStyleControls } from '@/ui/LyricStyleControls';
 
 const LRC = [
@@ -36,17 +36,21 @@ export function LyricFxDemo() {
     () => scatterStyle.plan(lines, settings, 7, { width: W, height: H }, createCanvasMeasure()),
     [lines, settings],
   );
-  const playback = usePlayback({ duration: 8, loop: true });
+  const playback = usePlayback({ duration: 8, loop: true, renderEachFrame: false });
 
   useEffect(() => () => (movie ? URL.revokeObjectURL(movie.url) : undefined), [movie]);
 
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (!ctx) return;
-    ctx.fillStyle = '#1d2433';
-    ctx.fillRect(0, 0, W, H);
-    scatterStyle.draw(ctx, playback.time, plan, settings, { x: 0, y: 0, width: W, height: H });
-  }, [plan, settings, playback.time]);
+  const draw = useCallback(
+    (t: number) => {
+      const ctx = canvas.current?.getContext('2d');
+      if (!ctx) return;
+      ctx.fillStyle = '#1d2433';
+      ctx.fillRect(0, 0, W, H);
+      scatterStyle.draw(ctx, t, plan, settings, { x: 0, y: 0, width: W, height: H });
+    },
+    [plan, settings],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   const encode = async () => {
     setBusy(true);

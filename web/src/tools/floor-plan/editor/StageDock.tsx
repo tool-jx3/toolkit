@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, cn, IconButton, Select, Transport, usePlayback } from '@/ui';
+import { Button, cn, IconButton, Select, Transport, usePlayback, usePlaybackFrame } from '@/ui';
 import { revealText, roomName } from '../draw/stage';
 import { roomKey } from '../model/route';
 import { roomHasPointClosed } from '../model/shape';
@@ -112,7 +112,12 @@ function StageSteps({ p, tl }: { p: Project; tl: StageTimeline }) {
 
 /** 播放列（共用的 Transport＋usePlayback）與「下一步」「全部公開」；播放的控制掛到演出的狀態 */
 function StageTransport({ tl, closed }: { tl: StageTimeline; closed: boolean }) {
-  const playback = usePlayback({ duration: tl.total, loop: false, autoPlay: false });
+  const playback = usePlayback({
+    duration: tl.total,
+    loop: false,
+    autoPlay: false,
+    renderEachFrame: false,
+  });
   const stopAt = useRef<number | null>(null);
   const wasPlaying = useRef(false);
   const pb = useRef(playback);
@@ -120,24 +125,29 @@ function StageTransport({ tl, closed }: { tl: StageTimeline; closed: boolean }) 
   const tlRef = useRef(tl);
   tlRef.current = tl;
 
-  /* 播放的時間寫進演出的狀態（畫布、快捷鍵用） */
-  useEffect(() => {
-    setStage({ time: playback.time, playing: playback.playing });
-    if (stopAt.current !== null && playback.time >= stopAt.current - EPS) {
-      const t = stopAt.current;
-      stopAt.current = null;
-      pb.current.pause();
-      pb.current.onTimeChange(t);
-    }
-    if (
-      wasPlaying.current &&
-      !playback.playing &&
-      playback.time >= tlRef.current.total - EPS &&
-      tlRef.current.total > 0
-    )
-      notify(ST.finished, 'success', { replace: true });
-    wasPlaying.current = playback.playing;
-  }, [playback.time, playback.playing]);
+  /* 播放的時間寫進演出的狀態（畫布、快捷鍵用）：時間改變（訂閱，播放列以外不重新 render）或播放／暫停時 */
+  const playing = playback.playing;
+  const onTime = useCallback(
+    (time: number) => {
+      setStage({ time, playing });
+      if (stopAt.current !== null && time >= stopAt.current - EPS) {
+        const t = stopAt.current;
+        stopAt.current = null;
+        pb.current.pause();
+        pb.current.onTimeChange(t);
+      }
+      if (
+        wasPlaying.current &&
+        !playing &&
+        time >= tlRef.current.total - EPS &&
+        tlRef.current.total > 0
+      )
+        notify(ST.finished, 'success', { replace: true });
+      wasPlaying.current = playing;
+    },
+    [playing],
+  );
+  usePlaybackFrame(playback.clock, onTime);
 
   const ensure = useCallback((): boolean => {
     const t = tlRef.current;
@@ -185,7 +195,7 @@ function StageTransport({ tl, closed }: { tl: StageTimeline; closed: boolean }) 
         if (!ensure()) return;
         const t = tlRef.current;
         const st = useStage.getState();
-        const time = st.preview ? pb.current.time : 0;
+        const time = st.preview ? pb.current.clock.time : 0;
         let k = stepAt(t, time);
         if (!st.preview || time >= stepEnd(t.steps[k]) - 0.01) k += 1;
         if (k >= t.steps.length) {
@@ -205,8 +215,8 @@ function StageTransport({ tl, closed }: { tl: StageTimeline; closed: boolean }) 
         const t = tlRef.current;
         const st = useStage.getState();
         if (!st.preview) return;
-        const k = stepAt(t, pb.current.time);
-        const done = pb.current.time >= stepEnd(t.steps[k]) - 0.01;
+        const k = stepAt(t, pb.current.clock.time);
+        const done = pb.current.clock.time >= stepEnd(t.steps[k]) - 0.01;
         jump(Math.max(0, done ? k - 1 : k - 1));
       },
       rewind: () => {
@@ -260,7 +270,7 @@ function StageTransport({ tl, closed }: { tl: StageTimeline; closed: boolean }) 
     <div className="flex min-w-0 flex-wrap items-center gap-2">
       <Transport
         className="min-w-0 flex-1 basis-72"
-        time={playback.time}
+        clock={playback.clock}
         duration={tl.total}
         playing={playback.playing}
         onTimeChange={player.seek}
