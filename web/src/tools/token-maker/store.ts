@@ -9,6 +9,7 @@ import { create } from 'zustand';
 import { referencedAssetIds } from '@/core/assets';
 import { createPreviewStore, createToolStore, historyGesture } from '@/core/storage';
 import { frameDefaults } from './frames';
+import { DEFAULT_HIDE, type HideSide, type HideSideName, SIDE_ANGLES } from './hide';
 import { type Mask, POP_VISIBLE, type SelectMode } from './mask';
 import {
   autoPad,
@@ -20,6 +21,7 @@ import {
   type ExportFormat,
   type FrameId,
   flipView,
+  hiddenTest,
   type ImageRef,
   initialState,
   type Look,
@@ -249,7 +251,9 @@ export const usePrefs = createPreviewStore<Prefs>(TOOL_ID, initialPrefs());
   const d = initialPrefs();
   const fixed: Prefs = {
     tab: TAB_IDS.includes(p.tab) ? p.tab : d.tab,
-    tool: (['move', 'wand', 'lasso', 'brush'] as ToolId[]).includes(p.tool) ? p.tool : d.tool,
+    tool: (['move', 'wand', 'lasso', 'magnet', 'brush'] as ToolId[]).includes(p.tool)
+      ? p.tool
+      : d.tool,
     mode: p.mode === 'sub' ? 'sub' : 'add',
     tolerance: clamp(Math.round(Number(p.tolerance) || d.tolerance), 1, 100),
     contiguous: p.contiguous !== false,
@@ -319,6 +323,26 @@ export function setTool(tool: ToolId): void {
   useUi.setState({ wand: null, hint: null });
 }
 
+/* ---------- 把一段出框藏到外框後面（規格 F99） ---------- */
+
+/** 選一邊（或不藏）：已經打開時只換方向；關著時用預設的寬（120°）與深（0）。一步復原 */
+export function chooseHideSide(side: HideSideName | 'none'): void {
+  editCurrent((t) => {
+    if (side === 'none') {
+      delete t.hide;
+      return;
+    }
+    t.hide = { ...(t.hide ?? DEFAULT_HIDE), angle: SIDE_ANGLES[side] };
+  });
+}
+
+/** 改藏的寬或深（滑桿：拖曳中只換畫面、放開記一步） */
+export function patchHide(patch: Partial<HideSide>): void {
+  editCurrent((t) => {
+    if (t.hide) t.hide = { ...t.hide, ...patch };
+  });
+}
+
 /** 檢視遮罩（黑白）開關 */
 export function toggleMaskView(): void {
   useUi.setState((u) => ({ maskView: !u.maskView }));
@@ -361,6 +385,12 @@ export interface UiState {
   gap: number;
   /** 去掉小縫隙、自動的滑桿從哪一份遮罩重算（遮罩被別的動作改掉時作廢） */
   retune: RetuneSeed | null;
+  /** 磁性套索正在描（drag＝按著拖、click＝一下一下點；null＝沒有） */
+  magnet: 'drag' | 'click' | null;
+  /** 「自動」的四個選項（對話框開著） */
+  suggestOpen: boolean;
+  /** 正在拖外框上的把手（把一段出框藏到外框後面） */
+  hideDrag: boolean;
 }
 
 /** 滑桿重算的起點：哪個棋子、從哪一份遮罩（null＝空）、算完之後的遮罩 id */
@@ -384,6 +414,9 @@ export const useUi = create<UiState>(() => ({
   maskView: false,
   gap: 0,
   retune: null,
+  magnet: null,
+  suggestOpen: false,
+  hideDrag: false,
 }));
 
 /** 目前的模式（按住 Alt 時反過來） */
@@ -403,30 +436,44 @@ export function tokenPad(look: Look, token: TokenItem | null, maskOverride?: Mas
   if (!token?.image) return autoPad(null, { width: 1, height: 1 }, defaultView(), look);
   if (!token.popOn) return autoPad(null, token.image, token.view, look);
   const min = look.tightFit ? POP_VISIBLE : 1;
+  /* 藏到外框後面的那一段不算（把一段出框藏到外框後面） */
+  const hidden = hiddenTest(token, look);
   if (maskOverride !== undefined) {
     if (!maskOverride) return autoPad(null, token.image, token.view, look);
     const b = boundaryOf(maskOverride, token.image, min);
-    return autoPad(b, token.image, token.view, look, token.image.width / maskOverride.width);
+    return autoPad(
+      b,
+      token.image,
+      token.view,
+      look,
+      token.image.width / maskOverride.width,
+      hidden,
+    );
   }
   const b = token.mask ? boundaryFor(token.mask, token.image, min) : null;
   if (!b || !token.mask) return autoPad(null, token.image, token.view, look);
-  return autoPad(b, token.image, token.view, look, token.image.width / token.mask.width);
+  return autoPad(b, token.image, token.view, look, token.image.width / token.mask.width, hidden);
 }
 
 /**
  * 目前畫得出來的出框的上下左右範圍（R 為單位；讓出框配合畫布邊界、畫布邊界的紅色用）：
  * 要有圖片、打開顯示出框、有遮罩；只算看得到的出框（遮罩 ≥ 16）。遮罩還沒讀好時 null。
  */
-export function tokenPopBounds(token: TokenItem | null, mask?: Mask | null): PopBounds | null {
+export function tokenPopBounds(
+  token: TokenItem | null,
+  mask?: Mask | null,
+  look: Look = docNow().look,
+): PopBounds | null {
   if (!token?.image || !token.popOn) return null;
+  const hidden = hiddenTest(token, look);
   if (mask !== undefined) {
     if (!mask) return null;
     const b = boundaryOf(mask, token.image, POP_VISIBLE);
-    return popBounds(b, token.image, token.view, token.image.width / mask.width);
+    return popBounds(b, token.image, token.view, token.image.width / mask.width, hidden);
   }
   if (!token.mask) return null;
   const b = boundaryFor(token.mask, token.image, POP_VISIBLE);
-  return popBounds(b, token.image, token.view, token.image.width / token.mask.width);
+  return popBounds(b, token.image, token.view, token.image.width / token.mask.width, hidden);
 }
 
 /** 出框超出畫布的量（手動邊距時；自動邊距不會超出，null）；沒有出框時也是 null */
@@ -436,7 +483,7 @@ export function tokenOverflow(
   mask?: Mask | null,
 ): PopOverflow | null {
   if (look.autoMargin) return null;
-  const b = tokenPopBounds(token, mask);
+  const b = tokenPopBounds(token, mask, look);
   return b ? popOverflow(b, look.margin / 100) : null;
 }
 

@@ -25,6 +25,7 @@ import {
   textureHole,
 } from './frames';
 import { applyAdjust, overlayFx, portraitFx, portraitFxActive } from './fx';
+import { bandFraction, type HideSide, visibleMap } from './hide';
 import { badgeText, drawBadge, drawLabel, labelText, lookColors } from './labels';
 import {
   clamp,
@@ -66,7 +67,7 @@ export interface RenderOptions {
   look: Look;
   token:
     | (Pick<TokenItem, 'view' | 'popOn'> &
-        Partial<Pick<TokenItem, 'id' | 'name' | 'badge' | 'adjust'>>)
+        Partial<Pick<TokenItem, 'id' | 'name' | 'badge' | 'adjust' | 'hide'>>)
     | null;
   /** 外框層要不要快取（縮圖不要） */
   cacheFrame?: boolean;
@@ -574,6 +575,36 @@ function drawExtend(
   ctx.restore();
 }
 
+/* ---------- 把一段出框藏到外框後面 ---------- */
+
+const hideCache = new Map<string, AnyCanvas>();
+const HIDE_CACHE_MAX = 6;
+
+/**
+ * 棋子的 N × N 上「出框留下多少」的圖（白色＋不透明度）：只看外框的位置與藏的設定（和圖片的擺放無關），
+ * 拖曳圖片時不重算。
+ */
+export function hideLayer(h: HideSide, band: number, g: Geom): AnyCanvas {
+  const key = `${g.N}|${g.R}|${h.angle}|${h.width}|${h.depth}|${band}`;
+  const hit = hideCache.get(key);
+  if (hit) return hit;
+  const a = visibleMap(h, band, g.N, g.c, g.R);
+  const c = makeCanvas(g.N, g.N);
+  const x = ctx2d(c);
+  const img = x.createImageData(g.N, g.N);
+  for (let i = 0; i < a.length; i++) {
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = 255;
+    img.data[i * 4 + 3] = a[i];
+  }
+  x.putImageData(img, 0, 0);
+  hideCache.set(key, c);
+  if (hideCache.size > HIDE_CACHE_MAX) {
+    const first = hideCache.keys().next().value;
+    if (first !== undefined) hideCache.delete(first);
+  }
+  return c;
+}
+
 /* ---------- 整個棋子 ---------- */
 
 export interface RenderInfo {
@@ -651,6 +682,11 @@ export function renderToken(ctx: Ctx2D, opts: RenderOptions, src: RenderSources)
     });
     p.globalCompositeOperation = 'source-in';
     p.drawImage(popU, 0, 0);
+    /* 把一段出框藏到外框後面：那一段淡掉（陰影也跟著；沒有打開時不碰） */
+    if (token.hide) {
+      p.globalCompositeOperation = 'destination-in';
+      p.drawImage(hideLayer(token.hide, bandFraction(look), g), 0, 0);
+    }
     p.globalCompositeOperation = 'source-over';
     /* 暗角、掃描線也要蓋在出框的部分上，不然看起來像另外貼上去的 */
     overlayFx(p, look.fx, N, g.c, g.R);

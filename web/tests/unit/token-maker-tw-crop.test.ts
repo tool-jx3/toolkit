@@ -6,7 +6,7 @@
  * 擺放 → 匯出，再用原作重新開啟）：
  * - crop.webp：WebP、縮放 180%、手動邊距 10%、平移；原圖 1600 × 2000（原作的工作圖 1280 × 1600），只嵌外框附近 1067 × 1067；
  * - tiny.png：PNG（裡面的圖是 WebP）、縮放 10%、圖片幾乎移出畫布，存檔的縮放 0.035（舊的下限 0.1 以下）；
- * - hide.webp：Hide a side（下）；
+ * - hide.webp：Hide a side（下；2026-12-06 起讀進來，token-maker-hide.test.ts）；
  * - jpeg.png：模擬存不了 WebP 的瀏覽器（toBlob 退回 PNG）：嵌入的圖是 JPEG，旋轉 20°、鏡像、縮放 220%、平移。
  * `tw-b922955-samples.json` 是原作那邊記下的值：存檔前的擺放與裁切範圍、cropSettings、畫布上幾個點對回原圖的位置（toImg）、
  * 原作 rle8Dec 解出來的遮罩的雜湊與計數、原作重新開啟後的擺放。
@@ -165,13 +165,13 @@ describe('token-workshop b922955 的「Keep editable」（裁過的圖、WebP、
     }
   });
 
-  it('Hide a side：讀的時候略過並註明（unsupported），其他樣本沒有', async () => {
+  it('Hide a side：2026-12-06 起讀進來（把一段出框藏到外框後面，規格 F99），其他樣本沒有', async () => {
     const all = await samples();
     expect(all.hide.after.hide.hideOn).toBe(true);
     const hide = readEmbedded(await fixture(all.hide.file), look());
-    expect(hide?.unsupported).toEqual(['hide']);
+    expect(hide?.token.hide).toEqual({ angle: 90, width: 120, depth: 0 });
     for (const k of ['crop', 'tiny', 'jpeg'] as const)
-      expect(readEmbedded(await fixture(all[k].file), look())?.unsupported).toBeUndefined();
+      expect(readEmbedded(await fixture(all[k].file), look())?.token.hide).toBeUndefined();
   });
 });
 

@@ -2,13 +2,15 @@
  * 預覽上的提示層（只在預覽，不會匯出）：
  * - 魔術棒、筆刷工具時：外框開口外面被藏起來的圖片淡淡地顯示（看得出還有哪些部分可以出框）、選取範圍上淡紅色；
  * - 選取範圍的外框（黑白斜紋，可以關掉）；
- * - 筆刷的圓圈（畫是綠、擦是紅）、魔術棒上次點的位置、正在圈的套索、鍵盤的游標（十字）；
+ * - 筆刷的圓圈（畫是綠、擦是紅）、魔術棒上次點的位置、正在圈的套索與磁性套索（錨點）、鍵盤的游標（十字）；
+ * - 「出框」分頁、打開了把一段出框藏到外框後面時：藏起來的範圍（淡青色）、外框上的那一段弧與兩個圓把手；
  * - 檢視遮罩：整個預覽換成黑底、遮罩畫成白色（半透明＝灰）；
  * - 參考輪廓（剪影剪在開口裡、參考圖整張）與輔助線；
  * - 拖曳名字、徽章時可以吸附的位置。
  */
 import { makeCanvas } from '@/core/image';
 import type { Ctx2D } from './frames';
+import { type HideSide, handleAngles } from './hide';
 import { type OverlayKind, SNAPS } from './labels';
 import type { Geom, ImageTransform, LabelStyle, Look } from './model';
 import { drawGuides, drawRefShape, type Guides, type RefKind } from './reference';
@@ -25,7 +27,7 @@ export interface OverlayInput {
   image: Drawable | null;
   /** 選取範圍（遮罩 > 0 的地方不透明） */
   selection: Drawable | null;
-  tool: 'move' | 'wand' | 'lasso' | 'brush';
+  tool: 'move' | 'wand' | 'lasso' | 'magnet' | 'brush';
   showOutline: boolean;
   /** 魔術棒剛點過（淡紅色深一點） */
   wandActive: boolean;
@@ -34,6 +36,14 @@ export interface OverlayInput {
   cursor: { x: number; y: number; r: number; erase: boolean } | null;
   /** 正在圈的套索（棋子座標） */
   lasso?: { pts: readonly { x: number; y: number }[]; erase: boolean } | null;
+  /** 正在描的磁性套索（棋子座標）：線與錨點（第一個是起點） */
+  magnet?: {
+    pts: readonly { x: number; y: number }[];
+    anchors: readonly { x: number; y: number }[];
+    erase: boolean;
+  } | null;
+  /** 把一段出框藏到外框後面：設定與開始藏的半徑（R 為單位）；把手的大小依舞台的縮放（棋子的 px） */
+  hide?: { side: HideSide; start: number; handle: number } | null;
   /** 鍵盤的游標（棋子座標；魔術棒時畫十字） */
   keyCursor?: { x: number; y: number } | null;
   /** 檢視遮罩：打開時（maskViewOn）黑底＋這張遮罩（白色＋不透明度，柔邊後；沒有遮罩時 null＝全黑） */
@@ -202,24 +212,26 @@ export function drawOverlay(ctx: Ctx2D, o: OverlayInput): void {
     ctx.fillStyle = '#ffffff';
     ctx.fill();
   }
-  if (o.lasso && o.lasso.pts.length > 1 && o.tool === 'lasso') {
-    const L = o.lasso;
-    ctx.beginPath();
-    for (const [i, p] of L.pts.entries()) {
-      if (i) ctx.lineTo(p.x, p.y);
-      else ctx.moveTo(p.x, p.y);
-    }
-    ctx.closePath();
-    ctx.fillStyle = L.erase ? 'rgba(255,69,58,.18)' : 'rgba(48,209,88,.18)';
-    ctx.fill();
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = Math.max(2, N / 340);
-    ctx.strokeStyle = 'rgba(0,0,0,.65)';
-    ctx.stroke();
-    ctx.lineWidth = Math.max(1, N / 730);
-    ctx.strokeStyle = '#ffffff';
-    ctx.stroke();
+  if (o.lasso && o.lasso.pts.length > 1 && o.tool === 'lasso')
+    drawLoop(ctx, N, o.lasso.pts, o.lasso.erase, true);
+  if (o.magnet && o.tool === 'magnet') {
+    /* 磁性套索還沒收起來：線不畫回起點 */
+    if (o.magnet.pts.length > 1) drawLoop(ctx, N, o.magnet.pts, o.magnet.erase, false);
+    const dotUnit = (N / 1024) * 1.4;
+    const rim = Math.max(1, N / 850);
+    o.magnet.anchors.forEach((p, i) => {
+      const first = i === 0;
+      dot(
+        ctx,
+        p,
+        first ? 5.5 * dotUnit : 3.2 * dotUnit,
+        first ? START_DOT : '#ffffff',
+        DOT_RIM,
+        rim,
+      );
+    });
   }
+  if (o.hide) drawHide(ctx, o.geom, o.hide);
   if (o.keyCursor && o.tool === 'wand') {
     const k = o.keyCursor;
     const r = N / 45;
@@ -252,6 +264,100 @@ export function drawOverlay(ctx: Ctx2D, o: OverlayInput): void {
     ctx.strokeStyle = '#ffffff';
     ctx.stroke();
   }
+}
+
+/** 套索圈起來的範圍：加＝綠、減＝紅 */
+const LOOP_TINT = { add: 'rgba(48, 209, 88, 0.18)', erase: 'rgba(255, 69, 58, 0.18)' };
+/** 磁性套索的起點、錨點的外圈 */
+const START_DOT = '#30d158';
+const DOT_RIM = 'rgba(0, 0, 0, 0.7)';
+/** 藏起來的範圍與外框上那一段弧、把手 */
+const HIDE_TINT = 'rgba(13, 127, 120, 0.16)';
+const HIDE_ACCENT = '#3cc2b8';
+
+/** 點連成的路徑（還沒畫） */
+function pathThrough(ctx: Ctx2D, pts: readonly { x: number; y: number }[]): void {
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+}
+
+/** 正在圈的範圍（淡色）與線（黑邊＋白線）；closed＝線也畫回起點 */
+function drawLoop(
+  ctx: Ctx2D,
+  N: number,
+  pts: readonly { x: number; y: number }[],
+  erase: boolean,
+  closed: boolean,
+): void {
+  pathThrough(ctx, pts);
+  ctx.closePath();
+  ctx.fillStyle = erase ? LOOP_TINT.erase : LOOP_TINT.add;
+  ctx.fill();
+  if (!closed) pathThrough(ctx, pts);
+  ctx.lineJoin = 'round';
+  const passes: [number, string][] = [
+    [Math.max(2, N / 340), 'rgba(0, 0, 0, 0.65)'],
+    [Math.max(1, N / 730), '#ffffff'],
+  ];
+  for (const [width, colour] of passes) {
+    ctx.lineWidth = width;
+    ctx.strokeStyle = colour;
+    ctx.stroke();
+  }
+}
+
+/** 實心的圓點加一圈外框 */
+function dot(
+  ctx: Ctx2D,
+  at: { x: number; y: number },
+  r: number,
+  fill: string,
+  rim: string,
+  rimWidth: number,
+): void {
+  ctx.beginPath();
+  ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = rimWidth;
+  ctx.strokeStyle = rim;
+  ctx.stroke();
+}
+
+/**
+ * 把一段出框藏到外框後面：藏起來的範圍（開始藏的半徑到外框 1.9 倍之間的扇形，淡青色）、外框外緣上的那一段弧、
+ * 兩端的圓把手（拖曳改變弧的寬與方向）。
+ */
+function drawHide(ctx: Ctx2D, g: Geom, h: NonNullable<OverlayInput['hide']>): void {
+  const ends = handleAngles(h.side);
+  const from = (ends.start / 180) * Math.PI;
+  const to = (ends.end / 180) * Math.PI;
+  const scale = h.handle / 9;
+  const { c, R } = g;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(c, c, 1.9 * R, from, to);
+  ctx.arc(c, c, Math.max(0, h.start * R), to, from, true);
+  ctx.closePath();
+  ctx.fillStyle = HIDE_TINT;
+  ctx.fill();
+  /* 外框上的那一段：先粗的暗邊，再細的青色 */
+  ctx.beginPath();
+  ctx.arc(c, c, R, from, to);
+  ctx.lineWidth = 5 * scale;
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+  ctx.stroke();
+  ctx.lineWidth = 2.4 * scale;
+  ctx.strokeStyle = HIDE_ACCENT;
+  ctx.stroke();
+  for (const a of [from, to]) {
+    const at = { x: c + R * Math.cos(a), y: c + R * Math.sin(a) };
+    dot(ctx, at, h.handle, HIDE_ACCENT, '#ffffff', 2 * scale);
+  }
+  ctx.restore();
 }
 
 /** 拖曳名字、徽章時：可以吸附的位置（小圓圈）與目前的位置 */
