@@ -38,7 +38,8 @@ const g = historyGesture(useEdit);
 export function layerRole(info: LayerInfo): string {
   const parts: string[] = [];
   const role = S.roles[info.bn];
-  parts.push(role ?? (info.unknown ? S.unknown(info.group) : info.bn));
+  if (info.plain) parts.push(S.plainRole(S.roles[info.plain] ?? info.plain, info.group));
+  else parts.push(role ?? (info.unknown ? S.unknown(info.group) : info.bn));
   if (info.side) parts.push(info.side === 'L' ? S.sideL : S.sideR);
   if (info.strands)
     parts.push(info.phys === 'sway' ? S.sway(info.strands) : S.strands(info.strands));
@@ -88,7 +89,9 @@ function LayerRow({
           <span className="truncate text-sm text-fg" title={title}>
             {name}
           </span>
-          <span className={`truncate text-xs ${info.unknown ? 'text-warning' : 'text-muted'}`}>
+          <span
+            className={`truncate text-xs ${info.unknown && !info.plain ? 'text-warning' : 'text-muted'}`}
+          >
             {layerRole(info)}
           </span>
         </div>
@@ -158,7 +161,7 @@ function LayerRow({
 
 /** 部件在介面上的名稱（中文部位名＋編號＋左右；未分類的用原名） */
 export function partLabel(info: LayerInfo): string {
-  if (!S.roles[info.bn]) return info.source || info.name;
+  if (info.plain || !S.roles[info.bn]) return info.source || info.name;
   return stemLabel(info.name.replace(/_(l|r)$/, ''), info.side ?? '');
 }
 

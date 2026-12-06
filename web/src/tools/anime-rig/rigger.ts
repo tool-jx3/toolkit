@@ -200,7 +200,13 @@ export const ALIAS_GROUPS: Readonly<Record<string, string>> = {
   tail: 'tail しっぽ 尻尾 シッポ',
   wings: 'wings wing 羽 翼 羽根',
   objects: 'objects object 小物 持ち物',
-  /* still2rig-psd 的圖層（規格 F108～F110；名稱照原作，分隔符號、大小寫照上面的規則） */
+};
+
+/**
+ * still2rig-psd 新加的圖層名稱（規格 F108～F110；名稱照原作，分隔符號、大小寫照上面的規則）。
+ * 另外記一份：沒有表情的眼或嘴圖層的 PSD，單獨的眼淚、汗、生氣符號照舊用以前的名稱（D17）。
+ */
+export const STILL2RIG_ALIASES: Readonly<Record<string, string>> = {
   arm_right: 'armright',
   arm_left: 'armleft',
   arm_right_front: 'armrightfront',
@@ -228,11 +234,17 @@ export const ALIAS_GROUPS: Readonly<Record<string, string>> = {
 const squash = (s: string) => String(s).replace(/[\s_\-・･.]+/g, '');
 
 const ALIASES: Record<string, string> = Object.create(null);
-for (const canon of Object.keys(ALIAS_GROUPS)) {
-  for (const a of ALIAS_GROUPS[canon].split(' ')) ALIASES[squash(a)] = canon;
+for (const table of [ALIAS_GROUPS, STILL2RIG_ALIASES]) {
+  for (const [canon, list] of Object.entries(table))
+    for (const a of list.split(' ')) ALIASES[squash(a)] = canon;
 }
+const NEWER: ReadonlySet<string> = new Set(Object.keys(STILL2RIG_ALIASES));
 
-const canonical = (base: string): string | null => ALIASES[squash(base)] ?? null;
+/** 別名 → 正規名稱；older＝不認 still2rig-psd 新加的名稱 */
+const canonical = (base: string, older = false): string | null => {
+  const c = ALIASES[squash(base)] ?? null;
+  return older && c && NEWER.has(c) ? null : c;
+};
 
 export interface SlotInfo {
   depth: number;
@@ -306,26 +318,22 @@ export const SLOTS: Readonly<Record<string, SlotInfo>> = {
 };
 
 /**
- * still2rig-psd 的表情圖層（規格 F109）：PSD 裡有其中任何一個時，`blush` 也當表情的臉紅（強度預設 0，不去雜點）；
- * 沒有時 `blush` 照舊是臉部細節（一直顯示；D17）。
+ * 表情的「眼或嘴」：笑眼、畫好的眼睛、一般以外的嘴的畫。PSD 有其中任何一個時，`blush`、`tears`、`sweat`、`anger_mark`
+ * 才是由強度控制的表情圖層（blush 不去雜點）；沒有時照舊（blush＝臉部細節，其他未分類），一直顯示（規格 F109、D17）。
  */
-export const EXPRESSION_SLOTS: ReadonlySet<string> = new Set([
-  'eye_smile',
-  'eyes_angry',
-  'eyes_sad',
-  'eyes_half',
-  'eyes_surprised',
-  'eyes_shy',
-  'eyes_flustered',
-  'tears',
-  'sweat',
-  'anger_mark',
-  'mouth_laugh',
-  'mouth_round',
-  'mouth_frown_open',
-  'mouth_smile_close',
-  'mouth_frown',
-]);
+export function isExpressionCue(bn: string): boolean {
+  const f = hasSlot(bn) ? SLOTS[bn].fade : undefined;
+  if (f === 'eyeSmile' || f === 'eyeDrawn') return true;
+  return (f === 'mouthOpen' || f === 'mouthClose') && bn !== 'mouth_open' && bn !== 'mouth_close';
+}
+
+/** 疊上去的表情（強度＝不透明度）：眼淚、汗、生氣符號（blush 另外看原名） */
+export const isOverlaySlot = (bn: string): boolean => hasSlot(bn) && SLOTS[bn].fade === 'overlay';
+
+/** 表情圖層的部位名（眼或嘴、疊上去的表情；blush 另外看） */
+export const EXPRESSION_SLOTS: ReadonlySet<string> = new Set(
+  Object.keys(SLOTS).filter((bn) => isExpressionCue(bn) || isOverlaySlot(bn)),
+);
 
 /** 原名是 blush（不含別名的頬、チーク） */
 export const isBlushName = (raw: unknown): boolean =>
@@ -342,14 +350,17 @@ const isHiddenAlternate = (raw: unknown): boolean => {
   return n === 'arm_right_front' || n === 'arm_left_front';
 };
 
-/** PSD 裡有 still2rig-psd 的表情圖層（看得到的圖層） */
-export function hasExpressionSlots(psd: PsdRoot): boolean {
-  return imageLayersOf(psd).some((c) => EXPRESSION_SLOTS.has(baseName(normName(c.name))));
+/** PSD 裡有表情的眼或嘴圖層（看得到的圖層） */
+export function hasExpressionCues(psd: PsdRoot): boolean {
+  return imageLayersOf(psd).some((c) => isExpressionCue(baseName(normName(c.name))));
 }
 
 export const SLOT_NAMES = Object.keys(SLOTS);
 
-const hasSlot = (name: string) => Object.hasOwn(SLOTS, name);
+/** 部位表有這個名稱（older＝不算 still2rig-psd 新加的） */
+function hasSlot(name: string, older = false): boolean {
+  return Object.hasOwn(SLOTS, name) && !(older && NEWER.has(name));
+}
 
 /**
  * 名稱裡可以帶左右的部位（規格 F98）：see-through 的 `--tblr_split` 把 handwear、eyewhite、irides、eyelash、eyebrow、ears
@@ -382,6 +393,15 @@ function slotOf(head: string): { base: string; num: string } | null {
 
 /** 圖層名稱 → 正規名稱（規格 F13） */
 export function normName(raw: unknown): string {
+  return normalizeName(raw, false);
+}
+
+/** 不認 still2rig-psd 新加的名稱時的正規名稱（改版前的結果；單獨的眼淚、汗、生氣符號用，D17） */
+export function olderName(raw: unknown): string {
+  return normalizeName(raw, true);
+}
+
+function normalizeName(raw: unknown, older: boolean): string {
   const n = String(raw ?? '')
     .normalize('NFKC')
     .trim()
@@ -396,12 +416,12 @@ export function normName(raw: unknown): string {
   if (n === 'mouth' || /^mouth[ _-]?\d+$/.test(n)) return 'mouth_open'; /* see-through 的輸出 */
   /* 「eye_close2」「eyeclose2」「閉じ目2」是長閉眼；數字前有分隔符號（eye_close_2）是編號的部件 */
   if (/^(eye_?close|eye close|閉じ目)2$/.test(n)) return 'eye_close2';
-  const direct = canonical(n);
+  const direct = canonical(n, older);
   if (direct) return direct;
   const m = /^(.+?)[ _-]?(\d+)$/.exec(n);
   if (m) {
     const head = m[1].trim();
-    const base = canonical(head) ?? (hasSlot(head) ? head : null);
+    const base = canonical(head, older) ?? (hasSlot(head, older) ? head : null);
     if (base) return `${base}_${m[2]}`;
   }
   /*
@@ -956,14 +976,15 @@ function makePart(
   z: number,
   side: Side | null,
   strands: Strand[] | null,
-  thr = 8,
 ): RigPart | null {
   let eff = fullAlpha;
   if (mask) {
     eff = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) eff[i] = mask[i] ? fullAlpha[i] : 0;
   }
-  const bb = bboxOf(eff, W, H, thr);
+  /* 表情的臉紅很淡：外接框連透明度 1 的像素都算 */
+  const faint = slot.fade === 'blush' ? 0 : 8;
+  const bb = bboxOf(eff, W, H, faint);
   if (!bb) return null;
   const pad = 2;
   const x0 = Math.max(0, bb.x0 - pad);
@@ -1028,20 +1049,24 @@ export function buildRig(psd: PsdRoot, opts: BuildRigOptions = {}): Rig {
   if (!kids.length) throw new RigError('noLayers');
   if (kids.length * W * H > 128_000_000) throw new RigError('memory');
 
-  /* 整張畫布的透明度（去掉雜點）；有 still2rig-psd 的表情圖層時 blush 是表情的臉紅：淡淡的，不去雜點（規格 F109、D17） */
+  /*
+   * 整張畫布的透明度（去掉雜點）。PSD 有表情的眼或嘴圖層時，blush 是表情的臉紅（淡淡的，不去雜點）；
+   * 沒有時 blush、單獨的眼淚、汗、生氣符號照改版前的名稱與部位（規格 F109、D17）
+   */
   const names = kids.map((kid) => normName(kid.name));
-  const expressionMode = names.some((n) => EXPRESSION_SLOTS.has(baseName(n)));
+  const cued = names.some((n) => isExpressionCue(baseName(n)));
   const entries: Entry[] = [];
   kids.forEach((kid, src) => {
-    const soft = expressionMode && isBlushName(kid.name);
-    const name = soft ? 'blush' : names[src];
+    const soft = cued && isBlushName(kid.name);
+    const asBefore = !cued && isOverlaySlot(baseName(names[src]));
+    const name = soft ? 'blush' : asBefore ? olderName(kid.name) : names[src];
     const full = fullAlphaOf(kid, W, H);
     const fa = soft ? full : cleanAlpha(full, W, H, 40);
     if (!bboxOf(fa, W, H, soft ? 0 : 8)) {
       warnings.push({ code: 'emptyLayer', args: [name] });
       return;
     }
-    entries.push({ name, layer: kid, alpha: fa, src });
+    entries.push({ name, layer: kid, alpha: fa, src, ...(asBefore ? { asBefore } : {}) });
   });
   if (!entries.length) throw new RigError('noPixels');
   /* 單純的「hair」依繪製順序：在臉的上層＝瀏海、下層＝後髮（see-through 都叫 hair） */
@@ -1102,7 +1127,7 @@ export function buildRig(psd: PsdRoot, opts: BuildRigOptions = {}): Rig {
       continue;
     }
     const bn = baseName(e.name);
-    const known = hasSlot(bn) ? SLOTS[bn] : null;
+    const known = !e.asBefore && hasSlot(bn) ? SLOTS[bn] : null;
     let slot: {
       depth: number;
       group: PartGroup;
@@ -1190,8 +1215,7 @@ export function buildRig(psd: PsdRoot, opts: BuildRigOptions = {}): Rig {
         z++;
       }
     } else {
-      const thr = slot.fade === 'blush' ? 0 : 8;
-      const rec = makePart(e.name, e.layer, e.alpha, null, W, H, slot, z, null, null, thr);
+      const rec = makePart(e.name, e.layer, e.alpha, null, W, H, slot, z, null, null);
       if (rec) {
         if (slot.unknown) rec.unknown = true;
         if (known?.sideByPosition) {
@@ -1352,6 +1376,8 @@ interface Entry {
   /** 名稱已經分好左右時：哪一邊、去掉左右的名稱（`handwear_1`） */
   side?: Side;
   stem?: string;
+  /** 單獨的眼淚、汗、生氣符號：照改版前當未分類（D17） */
+  asBefore?: boolean;
 }
 
 /** 單層的部件：重心離臉中心在臉寬的這個比例以內時，左右照名稱（規格 F100） */
@@ -1419,7 +1445,7 @@ export function cleanPsdLayers(psd: PsdRoot): { noisy: number; layers: number } 
   validatePsd(psd);
   const stats = { noisy: 0, layers: 0 };
   /* 表情的臉紅（still2rig-psd）是淡淡的一片，不去雜點（只裁掉全透明的邊；規格 F109） */
-  const expressionMode = hasExpressionSlots(psd);
+  const expressionMode = hasExpressionCues(psd);
   for (const c of imageLayersOf(psd)) {
     const img = c.imageData as PsdImage;
     const W = img.width;

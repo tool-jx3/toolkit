@@ -9,27 +9,27 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  ACT_CHANNELS,
-  ACT_POSES,
-  ACT_TIMING,
+  ACT_KEYS,
+  ACT_LAG,
+  ACT_RETURN_CHANCE,
+  ACT_SCENES,
   type ActValues,
-  easeInOutCubic,
+  cubicGlide,
   IdleActing,
   zeroAct,
 } from '../../src/tools/anime-rig/acting';
 import {
-  ARM_BODY_COUNTER,
-  ARM_HANDOFF_SECONDS,
-  ARM_REST_MAX_DEGREES,
-  type ArmInput,
-  type ArmLayer,
-  ArmRig,
-  armBend,
-  armParameterDegrees,
-  locateArm,
-  raiseAngle,
-  stepArmSpring,
-  swingPoint,
+  LIMB,
+  type Limb,
+  type LimbDrive,
+  type LimbHost,
+  LimbSet,
+  limbWeight,
+  measureLimb,
+  Pendulum,
+  screenTurn,
+  sliderLift,
+  turnAbout,
 } from '../../src/tools/anime-rig/arms';
 import {
   chooseEye,
@@ -52,7 +52,9 @@ import { type AutoState, defaultParams } from '../../src/tools/anime-rig/params'
 import {
   ACT_SWAY,
   Animator,
+  applyAnchorOffsets,
   armAlpha,
+  deform,
   fadeAlpha,
   prepareLayer,
   stillFrame,
@@ -61,12 +63,13 @@ import {
   buildRig,
   cleanPsdLayers,
   normName,
+  olderName,
   type PsdRoot,
   type Rig,
 } from '../../src/tools/anime-rig/rigger';
 import { parseSettings } from '../../src/tools/anime-rig/runtime';
 import { clonePsd, rigTestPsd } from '../helpers/animeRig';
-import { S2_ORDER, still2rigPsd } from '../helpers/animeRigStill2rig';
+import { rigTestPsdWithOverlays, S2_ORDER, still2rigPsd } from '../helpers/animeRigStill2rig';
 
 function rigOf(opts: Parameters<typeof still2rigPsd>[0] = {}): Rig {
   const tree = clonePsd(still2rigPsd(opts)) as unknown as PsdRoot;
@@ -209,6 +212,47 @@ describe('圖層名稱（F108～F110）', () => {
     expect(part(plain, 'facedetail')).toMatchObject({ fade: null, depth: 1.02, source: 'blush' });
   });
 
+  it('單獨的 blush、tears、sweat、anger_mark（沒有表情的眼或嘴）：照改版前的名稱與部位、一直顯示（D17）', () => {
+    const tree = clonePsd(rigTestPsdWithOverlays()) as unknown as PsdRoot;
+    cleanPsdLayers(tree);
+    const rig = buildRig(tree, { generic: genericParts() });
+    for (const n of ['tears', 'sweat', 'anger-mark'])
+      expect(part(rig, n)).toMatchObject({ unknown: true, fade: null, depth: 1, side: null });
+    expect(part(rig, 'facedetail')).toMatchObject({ source: 'blush', fade: null, depth: 1.02 });
+    expect(rig.warnings.filter((w) => w.code === 'unknownLayer').map((w) => w.args[0])).toEqual([
+      'ribbon',
+      'tears',
+      'sweat',
+      'anger-mark',
+    ]);
+    expect(olderName('anger-mark')).toBe('anger-mark');
+    expect(normName('anger-mark')).toBe('anger_mark');
+    expect(olderName('Tears 2')).toBe('tears 2');
+    expect(normName('Tears 2')).toBe('tears_2');
+    const layers = rig.layers.map((p) => ({ ...prepareLayer(p, 512), unknown: p.unknown }));
+    const ex = expressionLayersOf(layers);
+    expect([...ex.parts]).toEqual([]);
+    const e = stillFrame(defaultParams());
+    for (const L of layers.filter((l) => /tears|sweat|anger/.test(l.bn)))
+      expect(fadeAlpha(L, e, { L: false, R: false }, 1)).toBe(1);
+  });
+
+  it('加了一個表情的眼（eye_smile）：同樣的 blush、tears、sweat、anger_mark 變成由強度控制的表情圖層', () => {
+    const tree = clonePsd(rigTestPsdWithOverlays(['eye_smile'])) as unknown as PsdRoot;
+    cleanPsdLayers(tree);
+    const rig = buildRig(tree, { generic: genericParts() });
+    expect(part(rig, 'blush')).toMatchObject({ fade: 'blush' });
+    expect(part(rig, 'sweat')).toMatchObject({ fade: 'overlay', depth: 1.3 });
+    expect(part(rig, 'anger_mark')).toMatchObject({ fade: 'overlay' });
+    expect(rig.layers.filter((l) => l.name.startsWith('tears_')).map((l) => l.fade)).toEqual([
+      'overlay',
+      'overlay',
+    ]);
+    expect(rig.warnings.filter((w) => w.code === 'unknownLayer').map((w) => w.args[0])).toEqual([
+      'ribbon',
+    ]);
+  });
+
   it('只有 still2rig-psd 的新名稱會改變綁定：測試用的人形不受影響（golden 另外比對）', () => {
     const tree = clonePsd(rigTestPsd()) as unknown as PsdRoot;
     cleanPsdLayers(tree);
@@ -239,111 +283,117 @@ function armImage(x0: number, y0: number, x1: number, y1: number, r: number) {
 }
 
 describe('手臂（F111、3.8）', () => {
+  const limbOf = (pic: ReturnType<typeof armImage>): Limb => {
+    const got = measureLimb(pic, 256);
+    if (typeof got === 'string') throw new Error(got);
+    return got;
+  };
+
   it('肩膀與手：最上面與最下面 12% 的中心，往內 6%；張開的角度收回一半、最多 14°', () => {
     /* 畫面左邊的手臂，肩膀 (184, 312)，手 (120, 470)：張開約 22° */
-    const a = armImage(184, 312, 120, 470, 14);
-    const s = locateArm(a, 256);
-    expect(s).not.toBeNull();
-    if (!s) return;
-    expect(s.outward).toBe(-1);
-    expect(s.pivotX).toBeGreaterThan(178);
-    expect(s.pivotX).toBeLessThan(192);
-    const spread = (Math.atan2(-(s.axisX * s.length), s.axisY * s.length) * 180) / Math.PI;
+    const s = limbOf(armImage(184, 312, 120, 470, 14));
+    expect(s.away).toBe(-1);
+    expect(s.hinge.x).toBeGreaterThan(178);
+    expect(s.hinge.x).toBeLessThan(192);
+    const spread = (Math.atan2(-(s.dir.x * s.reach), s.dir.y * s.reach) * 180) / Math.PI;
     expect(spread).toBeGreaterThan(18);
-    const beside = (Math.asin((0.1 * Math.abs(s.pivotX - 256)) / s.length) * 180) / Math.PI;
-    expect(s.rest).toBeCloseTo(0.5 * (spread - beside), 6);
+    const beside = (Math.asin((0.1 * Math.abs(s.hinge.x - 256)) / s.reach) * 180) / Math.PI;
+    expect(s.tuck).toBeCloseTo(0.5 * (spread - beside), 6);
     /* 張得很開的手臂最多收 14° */
-    const wide = locateArm(armImage(184, 312, 20, 400, 14), 256);
-    expect(wide?.rest).toBe(ARM_REST_MAX_DEGREES);
+    expect(limbOf(armImage(184, 312, 20, 400, 14)).tuck).toBe(LIMB.tuckCap);
     /* 垂直垂著的手臂（手在肩膀線外一點以內）不收 */
-    const hang = locateArm(armImage(184, 312, 186, 470, 14), 256);
-    expect(hang?.rest).toBe(0);
-    /* 太短 */
-    expect(locateArm(armImage(184, 312, 184, 316, 2), 256)).toBeNull();
+    expect(limbOf(armImage(184, 312, 186, 470, 14)).tuck).toBe(0);
+    /* 太短、太淡：量不到（不轉） */
+    expect(measureLimb(armImage(184, 312, 184, 316, 2), 256)).toBe('short');
+    const faint = armImage(184, 312, 120, 470, 14);
+    for (let i = 3; i < faint.img.data.length; i += 4)
+      faint.img.data[i] = Math.min(faint.img.data[i], 100);
+    expect(measureLimb(faint, 256)).toBe('faint');
   });
 
   it('頂點跟著轉的比例：肩膀以上 0、手臂長 32% 以後 1；轉的是角度（長度不變）', () => {
-    const s = locateArm(armImage(184, 312, 120, 470, 14), 256);
-    if (!s) throw new Error('no arm');
-    expect(armBend(s, s.pivotX, s.pivotY)).toBe(0);
-    expect(armBend(s, s.pivotX - s.axisX * 10, s.pivotY - s.axisY * 10)).toBe(0);
-    expect(
-      armBend(s, s.pivotX + s.axisX * s.length * 0.5, s.pivotY + s.axisY * s.length * 0.5),
-    ).toBe(1);
-    const hx = s.pivotX + s.axisX * s.length;
-    const hy = s.pivotY + s.axisY * s.length;
-    const out: [number, number] = [0, 0];
-    swingPoint(s, 1, hx, hy, 10, out);
-    expect(Math.hypot(out[0] - s.pivotX, out[1] - s.pivotY)).toBeCloseTo(s.length, 6);
+    const s = limbOf(armImage(184, 312, 120, 470, 14));
+    const at = (k: number) => [
+      s.hinge.x + s.dir.x * s.reach * k,
+      s.hinge.y + s.dir.y * s.reach * k,
+    ];
+    expect(limbWeight(s, s.hinge.x, s.hinge.y)).toBe(0);
+    expect(limbWeight(s, at(-0.05)[0], at(-0.05)[1])).toBe(0);
+    expect(limbWeight(s, at(0.5)[0], at(0.5)[1])).toBe(1);
+    expect(limbWeight(s, at(0.16)[0], at(0.16)[1])).toBeCloseTo(0.5, 6);
+    const [hx, hy] = at(1);
+    const out = { x: 0, y: 0 };
+    turnAbout(s, 1, hx, hy, 10, out);
+    expect(Math.hypot(out.x - s.hinge.x, out.y - s.hinge.y)).toBeCloseTo(s.reach, 6);
     /* 舉高（往外）：畫面左邊的手往左上 */
-    swingPoint(s, 1, hx, hy, raiseAngle(s, 10), out);
-    expect(out[0]).toBeLessThan(hx);
-    expect(out[1]).toBeLessThan(hy);
+    turnAbout(s, 1, hx, hy, screenTurn(s, 10, 0), out);
+    expect(out.x).toBeLessThan(hx);
+    expect(out.y).toBeLessThan(hy);
   });
 
-  it('手臂高度：0＝平常（收回 rest）、1＝比畫的高 10°、−1＝再往內 5°', () => {
-    expect(armParameterDegrees(0, 6)).toBe(-6);
-    expect(armParameterDegrees(1, 6)).toBe(10);
-    expect(armParameterDegrees(-1, 6)).toBe(-11);
-    expect(armParameterDegrees(0.5, 0)).toBe(5);
-    expect(armParameterDegrees(2, 6)).toBe(10);
+  it('手臂高度：0＝平常（收回）、1＝比畫的高 10°、−1＝再往內 5°', () => {
+    const s = { ...limbOf(armImage(184, 312, 120, 470, 14)), tuck: 6 };
+    expect(sliderLift(s, 0)).toBe(-6);
+    expect(sliderLift(s, 1)).toBe(10);
+    expect(sliderLift(s, -1)).toBe(-11);
+    expect(sliderLift({ ...s, tuck: 0 }, 0.5)).toBe(5);
+    expect(sliderLift(s, 2)).toBe(10);
   });
 
   it('彈簧：慢半拍、超過一點再回來（1.7 Hz、阻尼比 0.38）', () => {
-    const s = { angle: 0, velocity: 0 };
+    const p = new Pendulum();
     let max = 0;
-    let t = 0;
     for (let i = 0; i < 600; i++) {
-      stepArmSpring(s, 10, 1 / 60);
-      t += 1 / 60;
-      max = Math.max(max, s.angle);
-      if (t < 0.05) expect(s.angle).toBeLessThan(5);
+      p.pull(10, 1 / 60);
+      max = Math.max(max, p.ang);
+      if (i < 3) expect(p.ang).toBeLessThan(5);
     }
     expect(max).toBeGreaterThan(10.5);
     expect(max).toBeLessThan(15);
-    expect(s.angle).toBeCloseTo(10, 3);
+    expect(p.ang).toBeCloseTo(10, 3);
     /* 慢的畫面（dt 0.2 秒）也穩定 */
-    const slow = { angle: 0, velocity: 0 };
-    for (let i = 0; i < 100; i++) stepArmSpring(slow, 10, 0.2);
-    expect(slow.angle).toBeCloseTo(10, 2);
+    const slow = new Pendulum();
+    for (let i = 0; i < 100; i++) slow.pull(10, 0.2);
+    expect(slow.ang).toBeCloseTo(10, 2);
   });
 
-  function armRig() {
-    const rig = rigOf();
+  function limbSet(opts: Parameters<typeof still2rigPsd>[0] = {}) {
+    const rig = rigOf(opts);
     const layers = rig.layers.map((p) => prepareLayer(p, rig.canvas.w));
-    const items = layers.map((L, i) => ({ layer: L as ArmLayer, img: rig.layers[i].img }));
-    return { rig, layers, arms: new ArmRig(items, rig.anchors.neckPivot.cx) };
+    const items = layers.map((L, i) => ({ host: L as LimbHost, pic: rig.layers[i] }));
+    return { rig, layers, arms: new LimbSet(items, rig.anchors.neckPivot.cx) };
   }
-  const input = (o: Partial<ArmInput> = {}): ArmInput => ({
-    armY: 0,
-    body: 0,
+  const drive = (o: Partial<LimbDrive> = {}): LimbDrive => ({
+    slider: 0,
+    tilt: 0,
     breath: 0,
-    actArm: 0,
-    actFront: 0,
-    armFront: 0,
+    gesture: 0,
+    gestureFront: 0,
+    frontSwitch: 0,
     ...o,
   });
 
   it('身體傾斜時手臂往反方向轉 65%、慢半拍', () => {
-    const { layers, arms } = armRig();
-    expect(arms.count).toBe(4);
-    expect(arms.hasFront).toBe(true);
+    const { layers, arms } = limbSet();
+    expect(arms.size).toBe(4);
+    expect(arms.turning).toBe(2);
+    expect(arms.canSwap).toBe(true);
     const right = layers.find((L) => L.bn === 'arm_right');
-    if (!right?.arm) throw new Error('no arm');
-    arms.settle(input());
-    const rest = right.arm.angle;
-    expect(rest).toBeCloseTo(raiseAngle(right.arm.support, -right.arm.support.rest), 9);
-    arms.settle(input({ body: 1 }));
-    const tilted = right.arm.angle;
-    expect(tilted - rest).toBeCloseTo((-1 * 0.028 * 180 * ARM_BODY_COUNTER) / Math.PI, 9);
+    if (!right?.limb) throw new Error('no arm');
+    arms.settle(drive());
+    const rest = right.limb.swing.ang;
+    expect(rest).toBeCloseTo(screenTurn(right.limb.limb, -right.limb.limb.tuck, 0), 9);
+    arms.settle(drive({ tilt: 1 }));
+    const tilted = right.limb.swing.ang;
+    expect(tilted - rest).toBeCloseTo((-1 * 0.028 * 180 * LIMB.counter) / Math.PI, 9);
     /* 動起來：一開始還沒跟上 */
-    arms.settle(input());
-    arms.update(input({ body: 1 }), 0, 1 / 60);
-    expect(Math.abs(right.arm.angle - rest)).toBeLessThan(Math.abs(tilted - rest) * 0.2);
+    arms.settle(drive());
+    arms.update(drive({ tilt: 1 }), 0, 1 / 60);
+    expect(Math.abs(right.limb.swing.ang - rest)).toBeLessThan(Math.abs(tilted - rest) * 0.2);
   });
 
   it('「手放在身前」：先擺到交接的角度（最多 0.35 秒）再換圖；兩張圖每一格都不會同時出現', () => {
-    const { layers, arms } = armRig();
+    const { layers, arms } = limbSet();
     const hanging = layers.filter((L) => L.bn === 'arm_right' || L.bn === 'arm_left');
     const front = layers.filter((L) => L.bn.endsWith('_front'));
     arms.reset();
@@ -351,36 +401,53 @@ describe('手臂（F111、3.8）', () => {
     let switchedAt = -1;
     for (let i = 0; i < 120; i++) {
       t += 1 / 60;
-      arms.update(input({ armFront: 1 }), t, 1 / 60);
+      arms.update(drive({ frontSwitch: 1 }), t, 1 / 60);
       const h = hanging.map(armAlpha);
       const f = front.map(armAlpha);
       expect(h.every((v) => v === 1) !== f.every((v) => v === 1)).toBe(true);
       expect(h.some((v) => v === 1) && f.some((v) => v === 1)).toBe(false);
-      if (switchedAt < 0 && arms.front) switchedAt = t;
+      if (switchedAt < 0 && arms.inFront) switchedAt = t;
     }
     expect(switchedAt).toBeGreaterThan(0);
-    expect(switchedAt).toBeLessThanOrEqual(ARM_HANDOFF_SECONDS + 1 / 60 + 1e-9);
+    expect(switchedAt).toBeLessThanOrEqual(LIMB.swapWait + 1 / 60 + 1e-9);
     /* 回到一般的手臂 */
     for (let i = 0; i < 60; i++) {
       t += 1 / 60;
-      arms.update(input({ armFront: 0 }), t, 1 / 60);
+      arms.update(drive({ frontSwitch: 0 }), t, 1 / 60);
     }
-    expect(arms.front).toBe(false);
+    expect(arms.inFront).toBe(false);
     expect(hanging.every((L) => armAlpha(L) === 1)).toBe(true);
     expect(front.every((L) => armAlpha(L) === 0)).toBe(true);
+  });
+
+  it('只有一邊有「手放在身前」：換過去時另一邊的一般手臂照常顯示（D27）', () => {
+    const { layers, arms } = limbSet({ omit: ['arm_left_front'] });
+    const right = layers.find((L) => L.bn === 'arm_right');
+    const left = layers.find((L) => L.bn === 'arm_left');
+    const rf = layers.find((L) => L.bn === 'arm_right_front');
+    if (!right || !left || !rf) throw new Error('no arms');
+    expect(arms.canSwap).toBe(true);
+    let t = 0;
+    for (let i = 0; i < 60; i++) {
+      t += 1 / 60;
+      arms.update(drive({ frontSwitch: 1 }), t, 1 / 60);
+      expect(armAlpha(left)).toBe(1);
+      expect(armAlpha(right) + armAlpha(rf)).toBe(1);
+    }
+    expect(arms.inFront).toBe(true);
+    expect(armAlpha(rf)).toBe(1);
+    expect(armAlpha(right)).toBe(0);
+    arms.settle(drive({ frontSwitch: 1 }));
+    expect([armAlpha(left), armAlpha(right), armAlpha(rf)]).toEqual([1, 0, 1]);
   });
 
   it('沒有一般的手臂時「手放在身前」的圖不顯示；沒有手臂時其他部件不受影響', () => {
     expect(armAlpha({ bn: 'arm_right_front' })).toBe(0);
     expect(armAlpha({ bn: 'topwear' })).toBe(1);
-    const rig = rigOf({ omit: ['arm_right', 'arm_left'] });
-    const layers = rig.layers.map((p) => prepareLayer(p, rig.canvas.w));
-    const arms = new ArmRig(
-      layers.map((L, i) => ({ layer: L as ArmLayer, img: rig.layers[i].img })),
-      rig.anchors.neckPivot.cx,
-    );
-    arms.update(input({ armFront: 1 }), 1, 1 / 60);
-    expect(arms.hasFront).toBe(false);
+    const { layers, arms } = limbSet({ omit: ['arm_right', 'arm_left'] });
+    arms.update(drive({ frontSwitch: 1 }), 1, 1 / 60);
+    expect(arms.canSwap).toBe(false);
+    expect(arms.turning).toBe(0);
     for (const L of layers.filter((x) => x.bn.endsWith('_front'))) expect(armAlpha(L)).toBe(0);
   });
 });
@@ -389,44 +456,62 @@ describe('手臂（F111、3.8）', () => {
 
 describe('姿勢待機（F112、3.8）', () => {
   it('緩進緩出', () => {
-    expect(easeInOutCubic(0)).toBe(0);
-    expect(easeInOutCubic(0.5)).toBe(0.5);
-    expect(easeInOutCubic(1)).toBe(1);
-    expect(easeInOutCubic(0.25)).toBeCloseTo(0.0625, 9);
+    expect(cubicGlide(0)).toBe(0);
+    expect(cubicGlide(0.5)).toBe(0.5);
+    expect(cubicGlide(1)).toBe(1);
+    expect(cubicGlide(0.25)).toBeCloseTo(0.0625, 9);
+    expect(cubicGlide(0.75)).toBeCloseTo(0.9375, 9);
   });
 
-  it('停在一個姿勢，再依項目的延遲換到下一個；眼睛先動，手臂最後', () => {
+  it('停在一個姿勢，再依項目的延遲換到下一個；不連續兩次同一個姿勢、約 30% 回到正面', () => {
     const acting = new IdleActing();
     const out: ActValues = zeroAct();
     const random = seeded(3);
     const seen = new Set<string>();
-    let t = 0;
     let lastPose = '';
     let changes = 0;
     for (let i = 0; i < 60 * 60; i++) {
-      t = i / 60;
-      acting.advance(t, random, out);
-      const key = ACT_CHANNELS.map((k) => out[k].toFixed(3)).join(',');
+      acting.advance(i / 60, random, out);
+      const key = ACT_KEYS.map((k) => out[k].toFixed(3)).join(',');
       if (key !== lastPose) changes++;
       lastPose = key;
       seen.add(out.front.toFixed(0));
-      for (const k of ACT_CHANNELS) {
+      for (const k of ACT_KEYS) {
         expect(Number.isFinite(out[k])).toBe(true);
         expect(Math.abs(out[k])).toBeLessThanOrEqual(9.0001);
       }
     }
     expect(changes).toBeGreaterThan(30);
     expect(seen.has('1')).toBe(true);
-    expect(ACT_TIMING.ex[0]).toBeLessThan(ACT_TIMING.ax[0]);
-    expect(ACT_TIMING.ax[0]).toBeLessThan(ACT_TIMING.bd[0]);
-    expect(ACT_TIMING.bd[0]).toBeLessThan(ACT_TIMING.arm[0]);
-    expect(ACT_POSES).toHaveLength(7);
+    expect(ACT_LAG.ex[0]).toBeLessThan(ACT_LAG.ax[0]);
+    expect(ACT_LAG.ax[0]).toBeLessThan(ACT_LAG.bd[0]);
+    expect(ACT_LAG.bd[0]).toBeLessThan(ACT_LAG.arm[0]);
+    expect(ACT_SCENES).toHaveLength(7);
+    /* 選姿勢的統計：每次換的時候記下目標（手臂的角度＋左右以外的值當代號） */
+    const picks: string[] = [];
+    const probe = new IdleActing();
+    const r2 = seeded(11);
+    const o2 = zeroAct();
+    for (let i = 0; i < 4000; i++) {
+      probe.advance(i * 5, r2, o2);
+      probe.advance(i * 5 + 1, r2, o2);
+      picks.push([o2.ay, o2.ey, o2.arm, o2.front].map((v) => v.toFixed(2)).join(','));
+    }
+    const center = '0.00,0.00,0.00,0.00';
+    let repeats = 0;
+    for (let i = 1; i < picks.length; i++)
+      if (picks[i] === picks[i - 1] && picks[i] !== center) repeats++;
+    expect(repeats).toBe(0);
+    const rate = picks.filter((p) => p === center).length / picks.length;
+    /* 回到正面只在上一個不是正面時抽：1 − 1 ÷ (1＋0.3) ≈ 0.23 */
+    expect(rate).toBeGreaterThan(ACT_RETURN_CHANCE / (1 + ACT_RETURN_CHANCE) - 0.03);
+    expect(rate).toBeLessThan(ACT_RETURN_CHANCE / (1 + ACT_RETURN_CHANCE) + 0.03);
   });
 
   it('動作開始的那一格：視線立刻開始動，手臂 0.24 秒後才動；停的時間 1.1 秒以上', () => {
     const acting = new IdleActing();
     const out = zeroAct();
-    /* 第一個姿勢：random 依序給 0（第 0 個姿勢）、0.9（右邊）、0（停 1.1 秒） */
+    /* 第一個姿勢：random 依序給 0（第 0 個姿勢：往旁邊看）、0.9（往右）、0（停 1.1 秒） */
     const seq = [0, 0.9, 0];
     acting.advance(0, () => seq.shift() ?? 0, out);
     acting.advance(0.06, () => 0, out);
@@ -438,6 +523,12 @@ describe('姿勢待機（F112、3.8）', () => {
     /* 還在停 */
     acting.advance(0.66 + 1.0, () => 0.5, out);
     expect(out.ax).toBeCloseTo(0.85, 9);
+    /* 往左：左右對稱的項目反過來，其他不變 */
+    const left = new IdleActing();
+    const seq2 = [0, 0.1, 0];
+    left.advance(0, () => seq2.shift() ?? 0, out);
+    left.advance(1, () => 0, out);
+    expect(out).toMatchObject({ ax: -0.85, az: -0.38, bd: -0.42, ex: -0.8, ay: 0.05, arm: 2 });
   });
 
   it('Animator：開著時取代隨機動作、待機的搖擺剩 0.336 倍；關著時和以前相同', () => {
@@ -599,6 +690,49 @@ describe('表情（F109、F110、3.8）', () => {
     expect(fadeAlpha(L('tears_r'), e, alt, 1, xf)).toBe(0.6);
     expect(fadeAlpha(L('sweat'), e, alt, 1, xf)).toBe(1);
     expect(fadeAlpha(L('anger_mark'), e, alt, 1, xf)).toBe(0.2);
+  });
+
+  it('眼淚由上往下顯露、上緣跟著下眼瞼；汗淡入時滑下來；生氣符號從 0.75 倍放大（F109）', () => {
+    const P = applyAnchorOffsets(rig.anchors, {});
+    const prep = (n: string) => prepareLayer(part(rig, n), 512);
+    const e = stillFrame(defaultParams());
+    const base = { ...P, phys: false, bounceDy: 0 };
+    const tear = prep('tears_l');
+    expect(tear.vis).not.toBeNull();
+    const nx = Math.round(Math.sqrt(tear.base.length / 2)) - 1;
+    expect(nx).toBeGreaterThanOrEqual(40);
+    const visAt = (row: number) => (tear.vis as Float32Array)[row * (nx + 1)];
+    deform(tear, e, { ...base, extra: x({ tears: 0.5 }) });
+    expect(visAt(0)).toBe(1);
+    expect(visAt(nx)).toBe(0);
+    expect(visAt(Math.round(nx * 0.3))).toBe(1);
+    expect(visAt(Math.round(nx * 0.7))).toBe(0);
+    deform(tear, e, { ...base, extra: x({ tears: 1 }) });
+    /* 全部顯露（最下面一列是交界，淡化的寬度是高的 8%） */
+    expect(visAt(nx - 8)).toBe(1);
+    expect(visAt(nx)).toBe(0);
+    /* 閉眼時上緣往閉眼的位置移，下緣不動 */
+    const eye = rig.anchors.eyeL as NonNullable<typeof rig.anchors.eyeL>;
+    deform(tear, { ...e, eyeOpenL: 0 }, { ...base, extra: x({ tears: 1 }) });
+    expect(tear.cur[1] - tear.base[1]).toBeCloseTo(eye.closeY - eye.y1, 4);
+    const last = tear.base.length - 1;
+    expect(tear.cur[last]).toBeCloseTo(tear.base[last], 4);
+    /* 汗：強度 0 時往上 5 × 臉的比例，1 時在原位 */
+    const sweat = prep('sweat');
+    deform(sweat, e, { ...base, extra: x({ sweat: 0 }) });
+    expect(sweat.cur[1] - sweat.base[1]).toBeCloseTo(-5 * P.FS, 4);
+    deform(sweat, e, { ...base, extra: x({ sweat: 1 }) });
+    expect(sweat.cur[1]).toBeCloseTo(sweat.base[1], 4);
+    /* 生氣符號：強度 0 → 0.75 倍、1 → 1 倍（以部件中心） */
+    const mark = prep('anger_mark');
+    const cx = mark.x + mark.w / 2;
+    deform(mark, e, { ...base, extra: x({ angerMark: 0 }) });
+    expect(mark.cur[0] - cx).toBeCloseTo((mark.base[0] - cx) * 0.75, 4);
+    deform(mark, e, { ...base, extra: x({ angerMark: 1 }) });
+    expect(mark.cur[0]).toBeCloseTo(mark.base[0], 4);
+    /* 沒有表情的資料時不動 */
+    deform(mark, e, base);
+    expect(mark.cur[0]).toBeCloseTo(mark.base[0], 4);
   });
 
   it('成對的嘴：笑嘴 ≥ 0.5 時閉上的是 mouth_smile_close；嘴角下垂 ≥ 0.5 時是 mouth_frown；只顯示選到的', () => {

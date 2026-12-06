@@ -4,7 +4,8 @@
 import { CircleAlert, CircleCheck, Sparkles, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { depthMapOf } from './actions';
-import { baseName } from './rigger';
+import { isFrontArm } from './arms';
+import { baseName, isBlushName, isExpressionCue } from './rigger';
 import { warningText } from './rigText';
 import type { SeeThroughSetting } from './runtime';
 import { type ModelInfo, useEdit, useSession } from './store';
@@ -66,7 +67,7 @@ export function diagnose(m: ModelInfo, seeThrough: SeeThroughSetting | null = nu
       hair.map((bn) => S.diag.hairStrands(S.roles[bn] ?? bn, strands(bn))).join('、'),
     );
   else add('warn', S.diag.hair, S.diag.hairNone);
-  const unknown = m.layers.filter((l) => l.unknown);
+  const unknown = m.layers.filter((l) => l.unknown && !l.plain);
   if (unknown.length)
     add(
       'warn',
@@ -82,12 +83,7 @@ export function diagnose(m: ModelInfo, seeThrough: SeeThroughSetting | null = nu
     const [stem = '', actual = ''] = w.args;
     add('warn', S.diag.sideSwapped(stemLabel(stem, actual), actual));
   }
-  /* still2rig-psd 的手臂與表情圖層（規格 1.16；只有用到時才出現） */
-  if (m.arms) add('ok', S.diag.arms, S.diag.armsNote(m.arms, m.expr.parts.has('arm_front')));
-  else if (m.layers.some((l) => l.bn === 'arm_right_front' || l.bn === 'arm_left_front'))
-    add('warn', S.diag.frontOnly, S.diag.frontOnlyNote);
-  const expr = [...new Set(m.layers.map((l) => l.bn))].filter((bn) => m.expr.parts.has(bn));
-  if (expr.length) add('ok', S.diag.expression, expr.map((bn) => S.roles[bn] ?? bn).join('、'));
+  still2rigItems(m, add);
   if (seeThrough) {
     const map = depthMapOf(m, seeThrough);
     const n = Object.keys(seeThrough.values).length;
@@ -101,6 +97,45 @@ export function diagnose(m: ModelInfo, seeThrough: SeeThroughSetting | null = nu
       );
   }
   return out;
+}
+
+/**
+ * still2rig-psd 的手臂與表情圖層（規格 1.16、F115；只有用到時才出現）：會轉的手臂數、找不到肩膀的手臂、
+ * 只有一邊的「手放在身前」、表情圖層、照舊一直顯示的臉紅／眼淚／汗／生氣符號（D17）、會擺動的小物（D28）。
+ */
+function still2rigItems(
+  m: ModelInfo,
+  add: (level: DiagLevel, text: string, note?: string) => void,
+) {
+  const has = (bn: string) => m.layers.some((l) => l.bn === bn);
+  const hanging = has('arm_right') || has('arm_left');
+  const fronts = has('arm_right_front') || has('arm_left_front');
+  const r = m.limbs;
+  if (m.arms) add('ok', S.diag.arms, S.diag.armsNote(m.arms, m.expr.parts.has('arm_front')));
+  else if (hanging) add('warn', S.diag.arms, S.diag.armsNone);
+  else if (fronts) add('warn', S.diag.frontOnly, S.diag.frontOnlyNote);
+  for (const f of r.faults)
+    add('warn', S.diag.limbFault(stemLabel(f.bn, f.side ?? ''), f.fault, isFrontArm(f.bn)));
+  const frontSides = new Set(r.frontSides);
+  if (m.expr.parts.has('arm_front') && frontSides.size === 1) {
+    const [only] = frontSides;
+    if (r.hangSides.some((s) => s !== only)) add('warn', S.diag.frontOneSide(only));
+  }
+  const expr = [...new Set(m.layers.map((l) => l.bn))].filter((bn) => m.expr.parts.has(bn));
+  if (expr.length) add('ok', S.diag.expression, expr.map((bn) => S.roles[bn] ?? bn).join('、'));
+  /* 沒有表情的眼或嘴圖層時，單獨的 blush、tears、sweat、anger_mark 照舊一直顯示 */
+  const cued = [...m.expr.parts].some((p) => isExpressionCue(p));
+  if (!cued) {
+    const plain = new Set<string>();
+    for (const l of m.layers) {
+      if (l.bn === 'facedetail' && isBlushName(l.source)) plain.add('blush');
+      else if (l.plain) plain.add(l.plain);
+    }
+    for (const bn of ['blush', 'tears', 'sweat', 'anger_mark'])
+      if (plain.has(bn)) add('ok', S.diag.overlayPlain(S.roles[bn] ?? bn, bn));
+  }
+  const sways = ['sleeve', 'hair ribbon', 'neck ribbon'].filter(has);
+  if (sways.length) add('ok', S.diag.sways, sways.map((bn) => S.roles[bn]).join('、'));
 }
 
 /** 部位（`handwear_1` 等）在介面上的名稱：中文部位名＋編號（＋單層時的左右） */

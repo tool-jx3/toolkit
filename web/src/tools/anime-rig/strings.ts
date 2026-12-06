@@ -143,7 +143,7 @@ export const S = {
   expressionHint:
     'PSD 裡畫好的表情（笑眼、臉紅、成對的嘴…）。按表情就換成那一組；滑桿是每張畫的強度（0＝不用）。眨眼與說話照常。',
   expressionsLabel: '畫好的表情',
-  expressionMissing: '這個 PSD 沒有這個表情的畫',
+  expressionMissing: (names: string) => `${names}：這個 PSD 沒有這些表情的畫，不能按。`,
   expressions: {
     neutral: '一般',
     joy: '笑臉',
@@ -175,7 +175,7 @@ export const S = {
     armFront: '手放在身前',
   } satisfies Record<ExtraKey, string>,
   extraResetHint: '在滑桿上按兩下回到 0。',
-  armFrontHint: '換成 PSD 裡隱藏的「手放在身前」的圖（和一般的手臂不會同時出現）。',
+  armFrontHint: '換成 PSD 裡隱藏的「手放在身前」的圖（同一邊的一般的手臂會藏起來）。',
 
   paramSections: {
     head: '臉部朝向',
@@ -371,6 +371,8 @@ export const S = {
   sway: (n: number) => `擺動 ${n}`,
   synthetic: '自動產生',
   unknown: (group: PartGroup) => `未分類 → 跟著${group === 'head' ? '頭部' : '身體'}`,
+  plainRole: (role: string, group: PartGroup) =>
+    `${role} → 照舊一直顯示，跟著${group === 'head' ? '頭部' : '身體'}`,
   roles: {
     wings: '翅膀',
     tail: '尾巴',
@@ -556,9 +558,17 @@ export const S = {
     arms: '分開的手臂（arm_right／arm_left）',
     armsNote: (n: number, front: boolean) =>
       `${n} 隻，以肩膀為軸轉；手放在身前：${front ? '有' : '沒有'}`,
+    armsNone: '找不到肩膀，手臂不轉',
+    limbFault: (label: string, fault: 'faint' | 'short', front: boolean) =>
+      `「${label}」${fault === 'short' ? '太小' : '沒有夠不透明的像素'}，找不到肩膀：${front ? '不會用到' : '不轉，照畫的顯示'}。`,
+    frontOneSide: (side: 'L' | 'R') =>
+      `只有${side === 'L' ? '左' : '右'}邊有「手放在身前」的圖：換過去時${side === 'L' ? '右' : '左'}邊照常顯示一般的手臂。`,
     frontOnly: '手放在身前（arm_*_front）',
     frontOnlyNote: '沒有一般的手臂（arm_right／arm_left），不會用到',
     expression: '表情圖層（still2rig-psd）',
+    overlayPlain: (role: string, name: string) =>
+      `${role}（${name}）：照舊一直顯示（要用強度控制，PSD 需要有表情的眼或嘴圖層）`,
+    sways: '會擺動的小物',
   },
   diagLevels: { ok: '有', warn: '注意', bad: '缺少', auto: '自動' },
 
@@ -704,11 +714,11 @@ export const USAGE: {
       items: [
         'still2rig-psd 把一張插圖拆成這個工具讀得懂的分層 PSD，另外加上分開的手臂與表情的畫。拆圖要在自己的電腦上用程式助手（與 GPU）跑，不能在這個網頁裡執行；也可以照下面的圖層名稱自己畫。',
         '分開的手臂（arm_right、arm_left）以肩膀為軸轉：畫成張開的手臂平常往身體收一點，跟著身體慢半拍再回彈；「身體與物理」的「手臂高度」調高低。左右依位置判斷（名稱是角色的左右）。',
-        'PSD 裡隱藏的 arm_right_front、arm_left_front 是「手放在身前」的另一張圖：用「身體與物理」的「手放在身前」或姿勢待機的其中一個姿勢換過去，兩張手臂的圖不會同時出現。',
+        'PSD 裡隱藏的 arm_right_front、arm_left_front 是「手放在身前」的另一張圖：用「身體與物理」的「手放在身前」或姿勢待機的其中一個姿勢換過去，同一邊的兩張手臂的圖不會同時出現；只有一邊有時，另一邊照常顯示一般的手臂。',
         '「自動」的「姿勢待機」：停在一個姿勢，再緩進緩出換下一個（往旁邊看、歪頭、抬頭、手稍微舉起…），眼睛先動，頭、身體、手臂跟上。開著時取代隨機動作；有分開的手臂的 PSD 預設開。',
-        '表情圖層（eye_smile 笑眼、blush 臉紅、eyes_angry／eyes_sad／eyes_half／eyes_surprised／eyes_shy／eyes_flustered 畫好的眼睛、tears 眼淚、sweat 汗、anger_mark 生氣符號）：在「表情圖層」按表情，或用滑桿調每張畫的強度（0＝不用）。一邊的眼睛同時只顯示一張畫，強度過 0.5 就換過去（閉著眼時直接換，睜著眼時 0.25 秒淡過去）；笑眼眨眼時不變，畫好的眼睛眨眼時換成閉眼。',
+        '表情圖層（eye_smile 笑眼、blush 臉紅、eyes_angry／eyes_sad／eyes_half／eyes_surprised／eyes_shy／eyes_flustered 畫好的眼睛、tears 眼淚、sweat 汗、anger_mark 生氣符號）：在「表情圖層」按表情，或用滑桿調每張畫的強度（0＝不用）。一邊的眼睛同時只顯示一張畫，強度過 0.5 就換過去（閉著眼時直接換，睜著眼時 0.25 秒淡過去）；笑眼眨眼時不變，畫好的眼睛眨眼時換成閉眼。眼淚由上往下流出來、汗滑下來、生氣符號放大出現。',
         '成對的嘴：mouth_laugh＋mouth_smile_close（笑著說話）、mouth_frown＋mouth_frown_open（不高興地說話），還有 mouth_round（圓嘴）。說話時（隨機嘴型、麥克風、攝影機）在同一對裡開合；攝影機追蹤、沒有選表情時，嘴角上揚會換成笑嘴。',
-        '有上面這些表情圖層時，blush 是表情的臉紅（預設不顯示）；沒有時 blush 照舊是一直顯示的臉部細節。',
+        'PSD 有表情的眼或嘴（笑眼、畫好的眼睛、笑嘴等一般以外的嘴）時，blush、tears、sweat、anger_mark 才是表情圖層（預設不顯示）；沒有時照舊一直顯示（blush 是臉部細節）。',
         '袖子（sleeve）、髮帶（hair ribbon）、領結（neck ribbon）像耳飾一樣擺動（「小物擺動」調強度）；skirt、necktie、legwear、footwear 照舊是下身服裝、領口、腿、鞋子。',
         '表情的強度、手放在身前與姿勢待機也存進「儲存調整」與設定 JSON。',
       ],
@@ -789,7 +799,7 @@ export const USAGE: {
     [
       'blush／tears／sweat／anger_mark',
       '—',
-      '臉紅、眼淚、汗、生氣符號（有其他表情圖層時 blush 才是表情）',
+      '臉紅、眼淚、汗、生氣符號（PSD 有表情的眼或嘴時才是表情，否則照舊一直顯示）',
     ],
     ['sleeve／hair ribbon／neck ribbon', '—', '袖子、髮帶、領結（擺動）'],
   ],

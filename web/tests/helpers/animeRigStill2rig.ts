@@ -11,7 +11,16 @@
  * 512 × 512。各部件用不同的顏色（S2_COLORS），e2e 從匯出的 PNG 找部件。
  */
 import { writePsdUint8Array } from 'ag-psd';
-import { ellipse, type Rgba, rect, type TestLayer, type TestPsd, union } from './animeRig';
+import {
+  ellipse,
+  layer,
+  type Rgba,
+  rect,
+  rigTestPsd,
+  type TestLayer,
+  type TestPsd,
+  union,
+} from './animeRig';
 
 export const S2_SIZE = 512;
 
@@ -133,6 +142,8 @@ export interface Still2rigOptions {
   only?: readonly string[];
   /** 拿掉這些圖層 */
   omit?: readonly string[];
+  /** 換掉某些圖層的畫（例如畫一隻太小、找不到肩膀的手臂） */
+  paint?: Partial<Record<(typeof S2_ORDER)[number], Paint>>;
 }
 
 /** 每個圖層的畫 */
@@ -215,17 +226,46 @@ function fullLayer(name: string, W: number, H: number, paint: Paint, hidden: boo
 export function still2rigPsd(opts: Still2rigOptions = {}): TestPsd {
   const W = S2_SIZE;
   const H = S2_SIZE;
-  const P = paints();
+  const P = { ...paints(), ...opts.paint };
   const names = S2_ORDER.filter(
     (n) => (!opts.only || opts.only.includes(n)) && !opts.omit?.includes(n),
   );
   return {
     width: W,
     height: H,
-    children: names.map((n) => fullLayer(n, W, H, P[n], n.endsWith('_front'))),
+    children: names.map((n) => fullLayer(n, W, H, P[n] as Paint, n.endsWith('_front'))),
   };
 }
 
 export function still2rigPsdBytes(opts: Still2rigOptions = {}): Uint8Array {
   return writePsdUint8Array(still2rigPsd(opts) as never, { generateThumbnail: false });
+}
+
+/**
+ * 測試用的人形（tests/helpers/animeRig.ts）加上單獨的 blush、tears、sweat、anger_mark（沒有表情的眼或嘴圖層）：
+ * 這些照改版前的部位（臉部細節、未分類），綁定與輸出要和改版前逐位元組相同（規格 D17）。extra 另外加的圖層名稱。
+ */
+export function rigTestPsdWithOverlays(extra: readonly string[] = []): TestPsd {
+  const psd = rigTestPsd();
+  const W = psd.width;
+  const H = psd.height;
+  const C = S2_COLORS;
+  const add: TestLayer[] = [
+    layer(
+      'blush',
+      W,
+      H,
+      union(ellipse(205, 225, 16, 8, C.blush), ellipse(307, 225, 16, 8, C.blush)),
+    ),
+    layer('tears', W, H, union(ellipse(228, 222, 4, 7, C.tear), ellipse(294, 222, 4, 7, C.tear))),
+    layer('Sweat', W, H, ellipse(330, 150, 6, 9, C.sweat)),
+    layer(
+      'anger-mark',
+      W,
+      H,
+      union(rect(180, 92, 206, 96, C.anger), rect(191, 81, 195, 107, C.anger)),
+    ),
+    ...extra.map((n) => layer(n, W, H, ellipse(256, 300, 6, 6, C.smile))),
+  ];
+  return { ...psd, children: [...psd.children, ...add] };
 }

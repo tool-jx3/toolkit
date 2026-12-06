@@ -5,6 +5,7 @@
 import { downloadBlob, pickFiles } from '@/core/files';
 import { modelStatus } from '@/core/models';
 import { type CanvasRecording, recordingFormats, startCanvasRecording } from '@/core/video';
+import { isFrontArm, isHangingArm, measureLimb } from './arms';
 import { createCamera, createMic, createTicker, type Ticker } from './devices';
 import { getEngine } from './engine';
 import {
@@ -42,7 +43,7 @@ import {
 } from './params';
 import type { DepthInput, DepthResult } from './psd.worker';
 import { cancelPsd, cleanPsdBytes, loadPsd, measureDepthFiles } from './psdClient';
-import type { Rig } from './rigger';
+import { baseName, isOverlaySlot, normName, type Rig, type Side } from './rigger';
 import {
   type LayerSetting,
   mergeLayerOrder,
@@ -69,6 +70,7 @@ import {
   type EditState,
   edit,
   type LayerInfo,
+  type LimbReport,
   type ModelInfo,
   type StatusTone,
   setPrefs,
@@ -243,6 +245,7 @@ function modelInfo(
 ): ModelInfo {
   const layers: LayerInfo[] = rig.layers.map((p) => {
     const lid = `${p.z}:${p.name}`;
+    const plain = p.unknown ? baseName(normName(p.source)) : '';
     return {
       id: lid,
       name: p.name,
@@ -254,6 +257,7 @@ function modelInfo(
       strands: p.strands?.length ?? 0,
       synthetic: !!p.synthetic,
       unknown: !!p.unknown,
+      ...(isOverlaySlot(plain) ? { plain } : {}),
       x: p.x,
       y: p.y,
       w: p.w,
@@ -275,8 +279,33 @@ function modelInfo(
     hasTopwear: layers.some((l) => l.bn === 'topwear'),
     eyes: { L: !!rig.anchors.eyeL, R: !!rig.anchors.eyeR },
     presplit: rig.presplit,
-    expr: expressionLayersOf(layers),
-    arms: layers.filter((l) => l.bn === 'arm_right' || l.bn === 'arm_left').length,
+    ...limbsOf(rig, layers),
+  };
+}
+
+/** 分開的手臂：量肩膀（和 engine 同一個算法），會轉的數、找不到的原因、「手放在身前」換不換得了（規格 F111、F115） */
+function limbsOf(rig: Rig, layers: LayerInfo[]) {
+  const report: LimbReport = { faults: [], frontSides: [], hangSides: [] };
+  const front = new Set<string>();
+  rig.layers.forEach((p, i) => {
+    const bn = layers[i].bn;
+    if (!isHangingArm(bn) && !isFrontArm(bn)) return;
+    const got = measureLimb(p, rig.anchors.neckPivot.cx);
+    if (typeof got === 'string') {
+      report.faults.push({ name: p.name, bn, side: p.side, fault: got });
+      return;
+    }
+    const side: Side = got.away < 0 ? 'L' : 'R';
+    if (isFrontArm(bn)) {
+      report.frontSides.push(side);
+      front.add(side);
+    } else report.hangSides.push(side);
+  });
+  const turning = report.hangSides.length;
+  return {
+    expr: expressionLayersOf(layers, front.size > 0 && turning > 0),
+    arms: turning,
+    limbs: report,
   };
 }
 

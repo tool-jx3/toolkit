@@ -3,7 +3,7 @@
  * 參數、圖層設定、錨點位移從 store 讀；攝影機與麥克風的值由 devices 寫進來。
  */
 
-import { ArmRig } from './arms';
+import { LimbSet } from './arms';
 import {
   chooseEye,
   type ExpressionFrame,
@@ -107,7 +107,7 @@ export class RigEngine {
   private maskFailed = false;
   private hasEyeClose2 = false;
   /** 分開的手臂（still2rig-psd；沒有時 null，規格 F111） */
-  private arms: ArmRig | null = null;
+  private arms: LimbSet | null = null;
   /** 表情圖層（still2rig-psd；沒有時 null，畫面和以前相同，規格 1.16） */
   private expr: {
     layers: ExpressionLayers;
@@ -228,7 +228,8 @@ export class RigEngine {
     )
       throw new Error(S.errViewport(Math.min(maxViewport[0], maxTexture)));
     const prepared: EngineLayer[] = [];
-    const armItems: { layer: EngineLayer; img: RigPart['img'] }[] = [];
+    const armItems: { host: EngineLayer; pic: { x: number; y: number; img: RigPart['img'] } }[] =
+      [];
     const thumbs = new Map<string, string>();
     try {
       for (const part of rig.layers) {
@@ -249,10 +250,11 @@ export class RigEngine {
           uvs: L.uv,
           indices: L.indices,
           image,
+          reveal: L.vis ?? null,
         });
         const EL = Object.assign(L, { mesh });
         prepared.push(EL);
-        armItems.push({ layer: EL, img: part.img });
+        armItems.push({ host: EL, pic: { x: part.x, y: part.y, img: part.img } });
       }
     } catch (e) {
       for (const L of prepared) this.renderer.dispose(L.mesh);
@@ -270,8 +272,8 @@ export class RigEngine {
     this.animator.resetBlink();
     this.hasEyeClose2 = this.layers.some((L) => L.bn === 'eye_close2');
     /* still2rig-psd：分開的手臂、表情圖層（沒有時 null，和以前相同） */
-    const arms = new ArmRig(armItems, rig.anchors.neckPivot.cx);
-    this.arms = arms.count ? arms : null;
+    const arms = new LimbSet(armItems, rig.anchors.neckPivot.cx);
+    this.arms = arms.size ? arms : null;
     const layers = expressionLayersOf(this.layers);
     const has = new Set(this.layers.map((L) => L.bn));
     this.expr = hasExpressionLayers(layers)
@@ -306,12 +308,12 @@ export class RigEngine {
     const a = this.animator.act;
     this.arms.update(
       {
-        armY: e.armY,
-        body: e.body,
+        slider: e.armY,
+        tilt: e.body,
         breath: e.breath,
-        actArm: rest ? 0 : a.arm,
-        actFront: rest ? 0 : a.front,
-        armFront: this.animator.x.armFront,
+        gesture: rest ? 0 : a.arm,
+        gestureFront: rest ? 0 : a.front,
+        frontSwitch: this.animator.x.armFront,
       },
       this.simTime / 1000,
       dt,
@@ -321,12 +323,12 @@ export class RigEngine {
   /** 手臂直接停在目標（暫停中改數值、靜止的畫面） */
   private settleArms(e: Frame) {
     this.arms?.settle({
-      armY: e.armY,
-      body: e.body,
+      slider: e.armY,
+      tilt: e.body,
       breath: e.breath,
-      actArm: 0,
-      actFront: 0,
-      armFront: this.animator.x.armFront,
+      gesture: 0,
+      gestureFront: 0,
+      frontSwitch: this.animator.x.armFront,
     });
   }
 
@@ -374,6 +376,7 @@ export class RigEngine {
       phys: useAuto.getState().phys,
       bounceDy: this.bounce.dy,
       ...(mv ? { mouthBase: mv.base } : {}),
+      ...(this.expr ? { extra: this.animator.x } : {}),
     };
   }
 
@@ -475,6 +478,7 @@ export class RigEngine {
       if (alpha < 0.004 && !isMask) continue;
       deform(L, e, ctx);
       this.renderer.positions(L.mesh, L.cur);
+      if (L.vis) this.renderer.reveal(L.mesh, L.vis);
       if (isMask && L.side) masks.push({ mesh: L.mesh, side: L.side });
       if (alpha >= 0.004)
         items.push({ mesh: L.mesh, alpha, clip: L.bn === 'irides' && L.side ? L.side : null });

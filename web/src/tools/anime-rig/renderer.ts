@@ -4,20 +4,21 @@
  * 參考原作 Anime2.5DRig（MIT）的 renderer.js 改寫：先把眼白畫進畫面外的遮罩貼圖（左眼 → R、右眼 → G），
  * 瞳孔畫的時候取這張遮罩相乘——不論繪製順序、眼白的濃度或顯示與否，瞳孔都依眼白的形狀平滑裁切。
  * 顏色一律預乘透明度（貼圖上傳時預乘，混色 ONE／ONE_MINUS_SRC_ALPHA）。
+ * 每個頂點另有一個「顯露」的比例（aVis；眼淚由上往下顯露用，規格 F109）：沒有給的部件是常數 1，最後才乘，畫出來的和以前相同。
  */
 
 const VS =
-  'attribute vec2 aPos;attribute vec2 aUV;uniform vec2 uRes;varying vec2 vUV;' +
-  'void main(){vUV=aUV;vec2 c=aPos/uRes*2.0-1.0;gl_Position=vec4(c.x,-c.y,0.0,1.0);}';
+  'attribute vec2 aPos;attribute vec2 aUV;attribute float aVis;uniform vec2 uRes;varying vec2 vUV;varying float vVis;' +
+  'void main(){vUV=aUV;vVis=aVis;vec2 c=aPos/uRes*2.0-1.0;gl_Position=vec4(c.x,-c.y,0.0,1.0);}';
 
 const FS =
   '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n' +
-  'varying vec2 vUV;uniform sampler2D uTex;uniform sampler2D uMask;uniform vec2 uRes;uniform float uAlpha;' +
+  'varying vec2 vUV;varying float vVis;uniform sampler2D uTex;uniform sampler2D uMask;uniform vec2 uRes;uniform float uAlpha;' +
   'uniform vec2 uMaskCh;uniform float uUseMask;uniform float uMaskOut;' +
   'void main(){vec4 c=texture2D(uTex,vUV);' +
   'if(uMaskOut>0.5){gl_FragColor=vec4(c.a);return;}' +
   'float m=1.0;if(uUseMask>0.5){m=dot(texture2D(uMask,gl_FragCoord.xy/uRes).rg,uMaskCh);}' +
-  'gl_FragColor=c*(uAlpha*m);}';
+  'gl_FragColor=c*(uAlpha*m)*vVis;}';
 
 export const GL_ERRORS = {
   mask: '無法配置瞳孔遮罩用的記憶體，請縮小 PSD。',
@@ -31,6 +32,8 @@ export interface GlMesh {
   ibo: WebGLBuffer | null;
   tex: WebGLTexture | null;
   nIdx: number;
+  /** 每個頂點的顯露比例（只有眼淚；沒有時 null＝常數 1） */
+  vboVis: WebGLBuffer | null;
 }
 
 export interface MeshData {
@@ -38,6 +41,8 @@ export interface MeshData {
   uvs: Float32Array;
   indices: Uint16Array;
   image: ImageData | { width: number; height: number; data: Uint8ClampedArray };
+  /** 每個頂點的顯露比例（0～1）；沒有時不建 */
+  reveal?: Float32Array | null;
 }
 
 export type MaskSide = 'L' | 'R';
@@ -59,6 +64,7 @@ export class MeshRenderer {
   private prog: WebGLProgram | null = null;
   private pos = -1;
   private uv = -1;
+  private vis = -1;
   private u = {} as Record<Uniform, WebGLUniformLocation | null>;
   private maskTex: WebGLTexture | null = null;
   private maskFbo: WebGLFramebuffer | null = null;
@@ -100,6 +106,7 @@ export class MeshRenderer {
     gl.useProgram(prog);
     this.pos = gl.getAttribLocation(prog, 'aPos');
     this.uv = gl.getAttribLocation(prog, 'aUV');
+    this.vis = gl.getAttribLocation(prog, 'aVis');
     for (const name of [
       'uRes',
       'uAlpha',
@@ -112,6 +119,10 @@ export class MeshRenderer {
       this.u[name] = gl.getUniformLocation(prog, name);
     gl.enableVertexAttribArray(this.pos);
     gl.enableVertexAttribArray(this.uv);
+    if (this.vis >= 0) {
+      gl.disableVertexAttribArray(this.vis);
+      gl.vertexAttrib1f(this.vis, 1);
+    }
     gl.uniform1i(this.u.uTex, 0);
     gl.uniform1i(this.u.uMask, 1);
     gl.enable(gl.BLEND);
@@ -176,7 +187,12 @@ export class MeshRenderer {
       ibo: gl.createBuffer(),
       tex: null,
       nIdx: mesh.indices.length,
+      vboVis: mesh.reveal ? gl.createBuffer() : null,
     };
+    if (mesh.reveal) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, out.vboVis);
+      gl.bufferData(gl.ARRAY_BUFFER, mesh.reveal, gl.DYNAMIC_DRAW);
+    }
     gl.bindBuffer(gl.ARRAY_BUFFER, out.vboPos);
     gl.bufferData(gl.ARRAY_BUFFER, mesh.positions, gl.DYNAMIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, out.vboUV);
@@ -185,7 +201,15 @@ export class MeshRenderer {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW);
     gl.activeTexture(gl.TEXTURE0);
     out.tex = this.texture(mesh.image);
-    if (!out.vboPos || !out.vboUV || !out.ibo || !out.tex || gl.getError() !== gl.NO_ERROR) {
+    const lostVis = !!mesh.reveal && !out.vboVis;
+    if (
+      !out.vboPos ||
+      !out.vboUV ||
+      !out.ibo ||
+      !out.tex ||
+      lostVis ||
+      gl.getError() !== gl.NO_ERROR
+    ) {
       this.dispose(out);
       throw new Error(GL_ERRORS.memory);
     }
@@ -198,7 +222,8 @@ export class MeshRenderer {
     if (m.vboPos) gl.deleteBuffer(m.vboPos);
     if (m.vboUV) gl.deleteBuffer(m.vboUV);
     if (m.ibo) gl.deleteBuffer(m.ibo);
-    m.tex = m.vboPos = m.vboUV = m.ibo = null;
+    if (m.vboVis) gl.deleteBuffer(m.vboVis);
+    m.tex = m.vboPos = m.vboUV = m.ibo = m.vboVis = null;
   }
 
   /** 更新頂點位置 */
@@ -208,8 +233,26 @@ export class MeshRenderer {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
   }
 
+  /** 更新每個頂點的顯露比例（上傳時有給 reveal 的部件） */
+  reveal(m: GlMesh, data: Float32Array): void {
+    if (!m.vboVis) return;
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.vboVis);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+  }
+
   private bind(m: GlMesh) {
     const gl = this.gl;
+    if (this.vis >= 0) {
+      if (m.vboVis) {
+        gl.enableVertexAttribArray(this.vis);
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.vboVis);
+        gl.vertexAttribPointer(this.vis, 1, gl.FLOAT, false, 0, 0);
+      } else {
+        gl.disableVertexAttribArray(this.vis);
+        gl.vertexAttrib1f(this.vis, 1);
+      }
+    }
     gl.bindBuffer(gl.ARRAY_BUFFER, m.vboPos);
     gl.vertexAttribPointer(this.pos, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, m.vboUV);

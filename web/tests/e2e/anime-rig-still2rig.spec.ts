@@ -12,7 +12,7 @@ import { decodePng } from '../../src/core/decode/png';
 import { getTool, outputDir } from '../../src/registry';
 import { fingerprint } from '../../src/tools/anime-rig/runtime';
 import { rigTestPsdBytes } from '../helpers/animeRig';
-import { S2_COLORS, still2rigPsdBytes } from '../helpers/animeRigStill2rig';
+import { rigTestPsdWithOverlays, S2_COLORS, still2rigPsdBytes } from '../helpers/animeRigStill2rig';
 
 const URL = `/${outputDir(getTool('anime-rig') ?? { id: 'anime-rig', status: 'next' })}/`;
 const PSD = still2rigPsdBytes();
@@ -98,9 +98,16 @@ async function snapshot(page: Page) {
     }
     return n;
   };
+  /** 條件符合的像素數（不看透明度：半透明疊在臉上的眼淚用） */
+  const where = (f: (r: number, g: number, b: number) => boolean) => {
+    let n = 0;
+    for (let i = 0; i < img.rgba.length; i += 4)
+      if (img.rgba[i + 3] && f(img.rgba[i], img.rgba[i + 1], img.rgba[i + 2])) n++;
+    return n;
+  };
   const at = (x: number, y: number) =>
     Array.from(img.rgba.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 4));
-  return { count, at };
+  return { count, where, at };
 }
 
 async function setNumber(page: Page, selector: string, value: number) {
@@ -135,6 +142,16 @@ test('讀入 still2rig-psd 的 PSD：手臂、表情圖層、診斷、圖層清�
   await expect(expr.locator('[data-expression="joy"]')).toBeEnabled();
   await expect(expr.locator('[data-expression="angry"]')).toBeEnabled();
   await expect(expr.locator('[data-expression="sad"]')).toBeDisabled();
+  /* 停用的原因寫在區塊裡（看得到），按鈕以 aria-describedby 連過去 */
+  const missing = expr.getByTestId('expressions-missing');
+  await expect(missing).toHaveText(
+    '害羞、難過、驚訝、慌張、鄙視眼：這個 PSD 沒有這些表情的畫，不能按。',
+  );
+  await expect(expr.locator('[data-expression="sad"]')).toHaveAttribute(
+    'aria-describedby',
+    (await missing.getAttribute('id')) ?? '',
+  );
+  await expect(expr.locator('[data-expression="joy"]')).not.toHaveAttribute('aria-describedby');
   await expect(expr.locator('[data-expression="neutral"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(expr.locator('[data-extra="blush"]')).toBeVisible();
   await expect(expr.locator('[data-extra="eyeSad"]')).toHaveCount(0);
@@ -267,6 +284,74 @@ test('表情：生氣、笑臉、成對的嘴、臉紅的強度；一般', async
   await expr.locator('[data-expression="angry"]').click();
   await settings(page).getByRole('button', { name: '重設數值' }).click();
   expect((await state(page)).extra.eyeAngry).toBe(0);
+});
+
+test('眼淚：強度的一半時只顯露上半（汗、生氣符號的動態見單元測試）', async ({ page }) => {
+  await open(page);
+  await loadPsd(page);
+  const expr = settings(page).locator('[data-section="expression"]');
+  /* 眼淚是藍的、臉是膚色：藍比紅多的像素就是眼淚（半透明也算） */
+  const tearPixels = async (v: number) => {
+    await setNumber(page, '[data-extra="tears"]', v);
+    return (await snapshot(page)).where((r, _g, b) => b > r + 20);
+  };
+  const base = await tearPixels(0);
+  const full = (await tearPixels(1)) - base;
+  const half = (await tearPixels(0.5)) - base;
+  expect(full).toBeGreaterThan(60);
+  expect(half).toBeGreaterThan(full * 0.2);
+  expect(half).toBeLessThan(full * 0.75);
+  await expect(expr.locator('[data-extra="sweat"]')).toBeVisible();
+});
+
+test('診斷：只有一邊有「手放在身前」、找不到肩膀的手臂、照舊一直顯示的表情圖層、會擺動的小物', async ({
+  page,
+}) => {
+  await open(page);
+  const tiny = (x: number, y: number) =>
+    x >= 380 && x < 384 && y >= 300 && y < 304
+      ? ([235, 200, 180, 255] as [number, number, number, number])
+      : null;
+  await loadPsd(
+    page,
+    still2rigPsdBytes({ omit: ['arm_left_front'], paint: { arm_left: tiny } }),
+    'one-side.psd',
+  );
+  const info = page.getByTestId('rig-info');
+  await expect(info).toContainText(
+    '分開的手臂（arm_right／arm_left）：1 隻，以肩膀為軸轉；手放在身前：有',
+  );
+  await expect(info).toContainText('「手臂（分開） · 右」太小，找不到肩膀：不轉，照畫的顯示。');
+  await expect(info).toContainText('會擺動的小物：袖子、髮帶、領結');
+  /* 一般的 PSD 加上單獨的 blush、tears、sweat、anger_mark：照舊一直顯示 */
+  await loadPsd(page, rigTestPsdBytes(rigTestPsdWithOverlays()), 'overlays.psd');
+  await expect(info).toContainText(
+    '汗（sweat）：照舊一直顯示（要用強度控制，PSD 需要有表情的眼或嘴圖層）',
+  );
+  await expect(info).toContainText('臉紅（blush）：照舊一直顯示');
+  await expect(info).toContainText('眼淚（tears）：照舊一直顯示');
+  await expect(info).toContainText('生氣符號（anger_mark）：照舊一直顯示');
+  /* 照舊一直顯示的不算未分類（改名也不會變） */
+  await expect(info).toContainText('未分類的圖層 1 個：ribbon（');
+  const layers = page.getByRole('list', { name: '圖層（上面在後、下面在前）' });
+  await expect(layers.locator('[data-layer$=":anger-mark"]')).toContainText(
+    '生氣符號 → 照舊一直顯示，跟著頭部',
+  );
+  await expect(layers.locator('[data-layer$=":sweat"]')).toContainText('汗 → 照舊一直顯示');
+  await expect(layers.locator('[data-layer$=":ribbon"]')).toContainText('未分類 → 跟著頭部');
+  await expect(settings(page).locator('[data-section="expression"]')).toHaveCount(0);
+});
+
+test('只有一邊有「手放在身前」：換過去時另一邊照常顯示一般的手臂', async ({ page }) => {
+  await open(page);
+  await loadPsd(page, still2rigPsdBytes({ omit: ['arm_left_front'] }), 'one-side.psd');
+  await expect(page.getByTestId('rig-info')).toContainText(
+    '只有左邊有「手放在身前」的圖：換過去時右邊照常顯示一般的手臂。',
+  );
+  await settings(page).getByRole('switch', { name: '手放在身前' }).click();
+  const shot = await snapshot(page);
+  expect(shot.count(S2_COLORS.frontArm)).toBeGreaterThan(300);
+  expect(shot.count(S2_COLORS.arm)).toBeGreaterThan(300);
 });
 
 test('姿勢待機：開著時頭與手臂停一下再換姿勢；關掉後隨機動作照舊', async ({ page }) => {

@@ -3,7 +3,7 @@
  * 模型資訊與診斷、使用方式）。
  */
 import { Search } from 'lucide-react';
-import { Fragment, type ReactNode, useContext, useEffect, useMemo } from 'react';
+import { Fragment, type ReactNode, useContext, useEffect, useId, useMemo } from 'react';
 import { historyGesture } from '@/core/storage';
 import { recordingFormats } from '@/core/video';
 import {
@@ -345,8 +345,10 @@ function ExtraSlider({ k }: { k: ExtraKey }) {
 function ExpressionSection() {
   const m = useSession((s) => s.model);
   const extra = useEdit((s) => s.data.extra);
+  const missingId = useId();
   if (!m || !hasExpressionLayers(m.expr)) return null;
   const current = matchExpression(extra, m.expr);
+  const missing = EXPRESSION_IDS.filter((id) => !expressionAvailable(id, m.expr));
   return (
     <RigSection id="expression" description={S.expressionHint}>
       <div className="flex flex-col gap-1.5">
@@ -361,7 +363,7 @@ function ExpressionSection() {
                   variant={current === id ? 'primary' : 'secondary'}
                   aria-pressed={current === id}
                   disabled={!ok}
-                  title={ok ? undefined : S.expressionMissing}
+                  aria-describedby={ok ? undefined : missingId}
                   onClick={() => applyExpression(id)}
                   data-expression={id}
                 >
@@ -371,6 +373,11 @@ function ExpressionSection() {
             );
           })}
         </div>
+        {missing.length ? (
+          <p className="m-0 text-xs text-muted" id={missingId} data-testid="expressions-missing">
+            {S.expressionMissing(missing.map((id) => S.expressions[id]).join('、'))}
+          </p>
+        ) : null}
       </div>
       {EXPRESSION_KEYS.filter((k) => extraAvailable(k, m.expr)).map((k) => (
         <ExtraSlider key={k} k={k} />

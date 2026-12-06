@@ -90,14 +90,18 @@ export interface ExpressionLayers {
 
 /** 部件清單 → 有的表情圖層（arm_front：同時有一般與「手放在身前」的手臂） */
 export function expressionLayersOf(
-  parts: readonly { bn: string; side: 'L' | 'R' | null }[],
+  all: readonly { bn: string; side: 'L' | 'R' | null; unknown?: boolean }[],
+  /** 「手放在身前」換得了（量得到肩膀的一般手臂與身前的手臂都有）；沒給時只看部位名 */
+  frontSwap?: boolean,
 ): ExpressionLayers {
+  /* 照改版前當未分類的（單獨的眼淚、汗、生氣符號，D17）不算 */
+  const parts = all.filter((p) => !p.unknown);
   const bns = new Set(parts.map((p) => p.bn));
   const set = new Set<string>();
   for (const bn of bns) if (EXPRESSION_PARTS.has(bn) || bn === 'blush') set.add(bn);
   const hasArm = bns.has('arm_right') || bns.has('arm_left');
   const hasFront = bns.has('arm_right_front') || bns.has('arm_left_front');
-  if (hasArm && hasFront) set.add('arm_front');
+  if (frontSwap ?? (hasArm && hasFront)) set.add('arm_front');
   const eyes = { L: new Set<string>(), R: new Set<string>() };
   for (const p of parts) {
     if (!p.side) continue;
