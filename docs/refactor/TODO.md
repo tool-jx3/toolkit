@@ -12,6 +12,7 @@
 - **重構四項**（使用者 2026-12-05 從盤點的建議裡全選；12-06 四件新功能合併之後開始）：
   1. 每頁只載用到的元件：`@/ui`、`@/ccfolia` 的 barrel 標成沒有副作用並調整 chunk 切分（盤點的試算：平均每頁 974 → 798 kB、首頁 857 → 449 kB）。
   2. 動畫預覽不要每格重繪：共用的 `usePlayback` 每格 setState，18 個工具的整個 App 每格重新 render（char-cutin、magic-circle 最明顯）。
+     2026-12-06 實作完（`renderEachFrame: false`、`usePlaybackFrame`、`usePlaybackTime`、Transport 的 `clock`；18 個工具與元件展示頁），待驗證：紀錄 `internal/2026-12-play.md`。
   3. 工具清單單一來源＋文件自動產生：以 registry 為準產生 README、ATTRIBUTION 的工具表與工具數，CI 加開每一頁的 smoke。
   4. 共用層的小修一批：
      - 盤點列的：專案檔的版本檢查（較新版本的專案檔不開並說明）、Button 的換行、匯出的取消與進度；
@@ -167,6 +168,10 @@
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
 - cutin（切入素材產生器）的「匯出 APNG」「匯出 PNG」（`ExportArea.tsx`）在 320 寬時文字超出按鈕（2026-12-01 vhs-frame 驗證時順便量到；改版前就這樣）：照 vhs-frame 樣子按鈕的做法讓它換行或改短。
 - 共用頁首的「已自動儲存（HH:MM）」用比例寬度的數字，靠右排列時復原／重做圖示跟著時間左右移 2～11 px（2026-12-01 chat-window 驗證時查到；目前離視覺基準的門檻很遠，0.027% 對 2%）：狀態文字加 `font-variant-numeric: tabular-nums` 或固定最小寬度；改共用層，要跑所有視覺基準。
+
+- 動畫預覽不要每格重繪的後續（2026-12-06，`internal/2026-12-play.md`）：`usePlayback` 的 `renderEachFrame` 預設還是 true（舊的寫法，現在沒有工具用）；
+  驗證、合併之後可以把預設改成 false 或拿掉舊的寫法。`useAudioPlayback`（music-frame、lyric-fx 有音樂時）、`useVideoPlayback`（video-anim）
+  播放中仍然每格 setState，可以照同樣的作法給它們一個時鐘（`PlaybackClock`），Transport 已經會自己訂閱。
 
 ## 四、先觀察
 
