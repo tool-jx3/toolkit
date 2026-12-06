@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { type ChangeEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useAssetImage } from '@/core/assets';
 import {
   Button,
   ColorField,
@@ -24,6 +25,7 @@ import {
   FileDrop,
   GestureScope,
   IconButton,
+  QrEmbedFields,
   Section,
   Segmented,
   Slider,
@@ -45,18 +47,24 @@ import {
   INTERVAL_RANGE,
   LENGTH_RANGE,
   MESSAGE_MAX,
+  newLockQr,
   normalizeClock,
   OPACITY_RANGE,
   PHONE_SIDES,
   type PhoneSide,
+  QR_PLACES,
+  QR_SIZE_RANGE,
+  type QrPlace,
   RECEIVED_MAX,
   SENDER_MAX,
   tidyReceived,
   typeClock,
 } from './model';
 import { useCardLayouts } from './Preview';
+import { useQrCheck } from './qrcheck';
 import {
   addMessage,
+  assets,
   clearPhoto,
   docNow,
   edit,
@@ -584,6 +592,76 @@ export function PhoneSection() {
           fullWidth
         />
       </Field>
+    </Section>
+  );
+}
+
+/* ---------- QR 碼（2026-12-06，規格 1.11） ---------- */
+
+export function QrSection({ onIconFiles }: { onIconFiles: (files: File[]) => void }) {
+  const q = useDoc((s) => s.data.qr);
+  const check = useQrCheck((st) => st.check);
+  const icon = useAssetImage(assets, q?.on ? q.icon?.id : undefined);
+  const on = !!q?.on;
+  return (
+    <Section title={S.sectionQr}>
+      <Field label={S.qrOn} layout="inline" hint={S.qrOnHint}>
+        <Toggle
+          checked={on}
+          onCheckedChange={(v) =>
+            edit((d) => {
+              if (d.qr) d.qr.on = v;
+              else if (v) d.qr = newLockQr();
+            })
+          }
+        />
+      </Field>
+      {q && on ? (
+        <>
+          <QrEmbedFields
+            value={q}
+            gesture={gesture}
+            check={check ?? { state: 'pending' }}
+            iconMissing={icon.status === 'missing'}
+            onIconFiles={onIconFiles}
+            onChange={(next) =>
+              edit((d) => {
+                if (!d.qr) return;
+                d.qr.data = next.data;
+                d.qr.look = next.look;
+                d.qr.dots = next.dots;
+                d.qr.icon = next.icon;
+                d.qr.iconSize = next.iconSize;
+              })
+            }
+          />
+          <Field label={S.qrPlace}>
+            <Segmented<QrPlace>
+              value={q.place}
+              onValueChange={(v) =>
+                edit((d) => {
+                  if (d.qr) d.qr.place = v;
+                })
+              }
+              options={QR_PLACES.map((p) => ({ value: p, label: S.qrPlaces[p] }))}
+              fullWidth
+            />
+          </Field>
+          <Field label={S.qrSize} hint={S.qrSizeHint}>
+            <Slider
+              value={q.size}
+              min={QR_SIZE_RANGE.min}
+              max={QR_SIZE_RANGE.max}
+              onChange={gesture.live((v: number) =>
+                edit((d) => {
+                  if (d.qr) d.qr.size = Math.round(v);
+                }),
+              )}
+              onCommit={gesture.commit}
+            />
+          </Field>
+        </>
+      ) : null}
     </Section>
   );
 }

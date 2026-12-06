@@ -10,6 +10,7 @@ import {
   type FramePlacement,
   normalizePlacement,
 } from '@/core/image';
+import { normalizeQrEmbed, type QrEmbed, qrEmbedDefaults } from '@/core/qr';
 import { breakText } from '@/core/typeset';
 
 /* ---------- 尺寸 ---------- */
@@ -80,6 +81,49 @@ export interface Outer extends Photo {
   side: PhoneSide;
 }
 
+/* ---------- QR 碼（2026-12-06，規格 1.11） ---------- */
+
+/** QR 碼在手機畫面上的位置：下方置中（底部橫條上面）、正中央、左下、右下 */
+export type QrPlace = 'bottom' | 'center' | 'bottom-left' | 'bottom-right';
+export const QR_PLACES: readonly QrPlace[] = ['bottom', 'center', 'bottom-left', 'bottom-right'];
+/** 邊長（畫面單位） */
+export const QR_SIZE_RANGE = { min: 60, max: 300 } as const;
+export const QR_DEFAULT_SIZE = 120;
+/** 左右離邊緣、底下離 y 800（底部橫條上方）的距離（畫面單位） */
+export const QR_SIDE = 24;
+export const QR_BOTTOM = 800;
+
+/** 鎖定畫面的 QR 碼：內容與造型（core/qr 的 QrEmbed）＋開關、位置、大小 */
+export interface LockQr extends QrEmbed {
+  on: boolean;
+  place: QrPlace;
+  size: number;
+}
+
+export const newLockQr = (): LockQr => ({
+  ...qrEmbedDefaults(),
+  on: true,
+  place: 'bottom',
+  size: QR_DEFAULT_SIZE,
+});
+
+/** QR 碼的位置與邊長（畫面單位）；沒有打開時 null */
+export function lockQrBox(
+  s: Pick<LockScreenState, 'qr'>,
+): { x: number; y: number; size: number } | null {
+  const q = s.qr;
+  if (!q?.on) return null;
+  const size = Math.min(QR_SIZE_RANGE.max, Math.max(QR_SIZE_RANGE.min, q.size));
+  const x =
+    q.place === 'bottom-left'
+      ? QR_SIDE
+      : q.place === 'bottom-right'
+        ? SCREEN_W - QR_SIDE - size
+        : (SCREEN_W - size) / 2;
+  const y = q.place === 'center' ? (SCREEN_H - size) / 2 : QR_BOTTOM - size;
+  return { x, y, size };
+}
+
 export interface LockScreenState {
   /** HH:MM */
   time: string;
@@ -98,6 +142,8 @@ export interface LockScreenState {
   /** 依收到的順序（第一則最早；畫面上新的在上面） */
   messages: Message[];
   outer: Outer;
+  /** QR 碼（只在打開過時有；沒有＝不畫，存檔與輸出和以前相同） */
+  qr?: LockQr;
 }
 
 export const DEFAULT_TIME = '23:47';
@@ -504,6 +550,18 @@ export function normalizeState(raw: unknown): LockScreenState {
       },
       side: PHONE_SIDES.includes(oo.side as PhoneSide) ? (oo.side as PhoneSide) : d.outer.side,
     },
+    ...(o.qr && typeof o.qr === 'object' ? { qr: normalizeLockQr(o.qr) } : {}),
+  };
+}
+
+/** QR 碼的整理（缺欄位補預設、超出範圍夾回） */
+export function normalizeLockQr(raw: unknown): LockQr {
+  const o = obj(raw);
+  return {
+    ...normalizeQrEmbed(o),
+    on: o.on !== false,
+    place: QR_PLACES.includes(o.place as QrPlace) ? (o.place as QrPlace) : 'bottom',
+    size: Math.round(num(o.size, QR_DEFAULT_SIZE, QR_SIZE_RANGE.min, QR_SIZE_RANGE.max)),
   };
 }
 
@@ -511,4 +569,5 @@ export function normalizeState(raw: unknown): LockScreenState {
 export const stateAssetIds = (s: LockScreenState): string[] => [
   ...(s.wallpaper.image ? [s.wallpaper.image.id] : []),
   ...(s.outer.image ? [s.outer.image.id] : []),
+  ...(s.qr?.icon ? [s.qr.icon.id] : []),
 ];

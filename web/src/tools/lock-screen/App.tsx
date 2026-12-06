@@ -19,7 +19,14 @@ import {
   WindowDrop,
   withShortcut,
 } from '@/ui';
-import { appliedNotice, type BatchNotice, closeCrop, loadPhotoFiles, useCrop } from './media';
+import {
+  appliedNotice,
+  type BatchNotice,
+  closeCrop,
+  loadPhotoFiles,
+  loadQrIcon,
+  useCrop,
+} from './media';
 import { FULL_OUT, initialState, SCREEN_OUT, ZOOM_MAX } from './model';
 import {
   CardStyleSection,
@@ -28,6 +35,7 @@ import {
   MessagesSection,
   OuterSection,
   PhoneSection,
+  QrSection,
   WallpaperSection,
 } from './Panel';
 import { type PlayHandle, Preview } from './Preview';
@@ -116,6 +124,8 @@ function CropHost() {
 
 function Settings() {
   const load = usePhotoLoader();
+  const notify = useNotify();
+  const loadIcon = (files: File[]) => void loadQrIcon(files).then(notify);
   const tab = usePrefs((p) => p.data.tab);
   const items: { value: TabId; label: string; content: React.ReactNode }[] = [
     {
@@ -135,6 +145,7 @@ function Settings() {
         <div className="flex min-w-0 flex-col gap-3">
           <WallpaperSection onFiles={(f) => load('wallpaper', f)} paste={tab !== 'outer'} />
           <LockSection />
+          <QrSection onIconFiles={loadIcon} />
         </div>
       ),
     },

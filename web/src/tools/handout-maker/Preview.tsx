@@ -3,7 +3,7 @@
  * 共用的匯出區（PNG、倍率、這一張／清單裡全部）與「複製圖片」。
  */
 import { ClipboardCopy } from 'lucide-react';
-import { type Ref, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type Ref, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useAssetImage } from '@/core/assets';
 import { copyImage } from '@/core/files';
 import {
@@ -20,6 +20,7 @@ import {
 import { exportAll, exportOne, renderPng } from './exporter';
 import { useEnsureFonts, useFontTick } from './fonts';
 import { type ExportScale, SCALES } from './model';
+import { checkHandoutQr, useQrCheck } from './qrcheck';
 import { type Ctx, fontNeeds, paintHandout } from './render';
 import type { ImageCache } from './render/images';
 import {
@@ -46,6 +47,7 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
   const toast = useToast();
   const img = useAssetImage(assets, h.image?.id);
   const bg = useAssetImage(assets, h.bg.image?.id);
+  const qrIcon = useAssetImage(assets, h.qr?.icon?.id);
   const needs = useMemo(() => fontNeeds(h), [h]);
   useEnsureFonts(needs);
   const tick = useFontTick();
@@ -62,10 +64,29 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
       scale: PREVIEW_SCALE,
       image: img.bitmap,
       bgImage: bg.bitmap,
+      qrIcon: qrIcon.bitmap,
       cache: cache.current,
     });
     setOverflow(r.overflow);
-  }, [h, img.bitmap, bg.bitmap, tick]);
+  }, [h, img.bitmap, bg.bitmap, qrIcon.bitmap, tick]);
+
+  /* QR 碼讀得出來嗎：用匯出的倍率另外畫一張讀一次（停下 0.15 秒後；圖示還在讀時等它） */
+  const qrCheck = useQrCheck((st) => st.check);
+  useEffect(() => {
+    if (!h.qr?.on) {
+      useQrCheck.setState({ check: null });
+      return;
+    }
+    if (h.qr.icon && qrIcon.status === 'loading') {
+      useQrCheck.setState({ check: { state: 'pending' } });
+      return;
+    }
+    const t = setTimeout(
+      () => useQrCheck.setState({ check: checkHandoutQr(h, prefs.scale, qrIcon.bitmap) }),
+      150,
+    );
+    return () => clearTimeout(t);
+  }, [h, prefs.scale, qrIcon.bitmap, qrIcon.status]);
 
   const copy = async () => {
     const cur = activeNow();
@@ -89,7 +110,8 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
     () => ({ v: prefs.target === 'all' ? items : h, target: prefs.target }),
     [prefs.target, items, h],
   );
-  const missing = img.status === 'missing' || bg.status === 'missing';
+  const missing =
+    img.status === 'missing' || bg.status === 'missing' || qrIcon.status === 'missing';
 
   return (
     <>
@@ -113,6 +135,11 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
         </Notice>
       ) : null}
       {missing ? <Notice tone="warning">{S.imageMissing}</Notice> : null}
+      {qrCheck?.state === 'done' && !qrCheck.verdict.readable ? (
+        <Notice tone="danger">
+          <span data-testid="qr-unreadable">{S.qrUnreadable}</span>
+        </Notice>
+      ) : null}
       <ExportPanel
         ref={exportRef}
         title={S.exportTitle}

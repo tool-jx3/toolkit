@@ -166,6 +166,13 @@ export {
   type PointerGesture,
 } from './pointerGesture';
 export {
+  QR_DOT_LABELS,
+  QrEmbedCheck,
+  type QrEmbedCheckState,
+  QrEmbedFields,
+  type QrEmbedFieldsProps,
+} from './QrEmbedFields';
+export {
   type RevealInput,
   type RevealResult,
   type RevealSpan,

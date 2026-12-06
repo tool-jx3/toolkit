@@ -79,8 +79,9 @@ export function useThumbs(items: readonly Handout[], activeId: string): Map<stri
   useEffect(() => {
     const imgOf = (h: Handout) => (h.image ? (bitmaps.get(h.image.id) ?? null) : null);
     const bgOf = (h: Handout) => (h.bg.image ? (bitmaps.get(h.bg.image.id) ?? null) : null);
+    const qrOf = (h: Handout) => (h.qr?.icon ? (bitmaps.get(h.qr.icon.id) ?? null) : null);
     const keyOf = (h: Handout) =>
-      `${tick}|${imgOf(h) ? h.image?.id : ''}|${bgOf(h) ? h.bg.image?.id : ''}`;
+      `${tick}|${imgOf(h) ? h.image?.id : ''}|${bgOf(h) ? h.bg.image?.id : ''}${qrOf(h) ? `|${h.qr?.icon?.id}` : ''}`;
     /* 拿掉已經不在清單裡的 */
     const alive = new Set(items.map((h) => h.id));
     for (const id of cache.current.keys()) if (!alive.has(id)) cache.current.delete(id);
@@ -103,7 +104,7 @@ export function useThumbs(items: readonly Handout[], activeId: string): Map<stri
           cache.current.set(h.id, {
             h,
             key,
-            canvas: renderThumb(h, THUMB_SIDE, imgOf(h), bgOf(h)),
+            canvas: renderThumb(h, THUMB_SIDE, imgOf(h), bgOf(h), qrOf(h)),
           });
         } catch {
           /* 畫不出來時留著舊的縮圖（清單仍可操作） */
