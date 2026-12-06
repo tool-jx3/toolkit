@@ -434,6 +434,12 @@ test.describe('1280 寬', () => {
     await c2.setFiles(path);
     await expect(field(page, '名字')).toHaveValue('莉絲');
     await expect(btn(page, '調整位置')).toBeEnabled();
+    /* 立繪的位置：Esc 關閉後焦點回到「調整位置」（2026-12 共用的 ImageFrameDialog） */
+    await btn(page, '調整位置').click();
+    await expect(page.getByRole('dialog', { name: '立繪的位置' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: '立繪的位置' })).toBeHidden();
+    await expect(btn(page, '調整位置')).toBeFocused();
 
     /* 自動儲存 */
     await field(page, '名字').fill('莉絲二號');

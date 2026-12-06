@@ -218,6 +218,8 @@ test.describe('1280 寬', () => {
     const dialog = page.getByRole('dialog', { name: '頭像的範圍' });
     await dialog.getByRole('button', { name: '放大' }).click();
     await dialog.getByRole('button', { name: '套用' }).click();
+    /* 關閉後焦點回到打開它的按鈕（2026-12 共用的 ImageFrameDialog） */
+    await expect(btn(page, '調整範圍')).toBeFocused();
     await expect(page.getByTestId('avatar-preview')).toHaveAttribute('data-placement', /^1\.100,/);
     /* 匯出的圖：頭像圓心附近是圖片的顏色（左半紅、右半藍 → 放大 1.1 倍後中心偏左是紅） */
     const png = await pngOf(page, () => btn(page, '下載自介卡與地雷表').click());

@@ -213,6 +213,8 @@ export function ToolShell({
   const asideRef = useRef<HTMLElement>(null);
   const name = title ?? tool?.name ?? toolId;
   const [helpOpen, setHelpOpen] = useState(false);
+  /* 打開「說明」的按鈕：關閉後焦點回到它（沒有 trigger 的對話框，Radix 不會還焦點；2026-12 共用層小修） */
+  const [helpFrom, setHelpFrom] = useState<HTMLElement | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
 
   useEffect(() => {
@@ -246,7 +248,14 @@ export function ToolShell({
           toolId={toolId}
           title={name}
           actions={headerActions}
-          onHelp={usage ? () => setHelpOpen(true) : undefined}
+          onHelp={
+            usage
+              ? (e) => {
+                  setHelpFrom(e.currentTarget);
+                  setHelpOpen(true);
+                }
+              : undefined
+          }
           onShortcuts={all.length ? () => setKeysOpen(true) : undefined}
         />
         {body !== undefined ? (
@@ -306,6 +315,7 @@ export function ToolShell({
         <Dialog
           open={helpOpen}
           onOpenChange={setHelpOpen}
+          returnFocus={helpFrom}
           title={`${name}：使用方式`}
           footer={<DialogClose />}
         >

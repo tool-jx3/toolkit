@@ -19,6 +19,9 @@
  * - `outline="shape"`：虛線沿著形狀畫（`shape="circle"` 時畫圓、不畫方框，圓的下面先描一圈半透明的黑，淺色的圖上也看得到）；
  *   預設 `"frame"` 照舊畫方框。圓形頭像這種「只有圓裡面會用到」的框用它，對話框裡看得出圓形的範圍。
  *
+ * 關閉後的焦點（2026-12 共用層小修）：回到打開時有焦點的元素（通常是打開它的按鈕；Esc、取消、套用都一樣）。
+ * 那個元素已經不在頁面上（例如從選單項目打開）時，用 `returnFocus` 指定要回到哪裡。
+ *
  * color-palette 的色票櫃加的選填（2026-10，不給時行為不變）：
  * - `placementPresets`：工具列多幾個「套用某個位置」的按鈕（例：「同上一張的範圍」）；`placement` 為 null 時停用。
  * - `extraActions`：工具列最後多放的按鈕（例：「換一張圖」——換掉 `image` 時檢視區回到初始）。
@@ -103,6 +106,11 @@ export interface ImageFrameDialogProps {
   }[];
   /** 工具列最後多放的按鈕（color-palette 加的，例：「換一張圖」） */
   extraActions?: ReactNode;
+  /**
+   * 關閉後把焦點還給這個元素（不給時：打開時有焦點的元素，通常是打開它的按鈕）。
+   * 從選單打開、打開前焦點已經不在按鈕上時給（例如選單的觸發鈕）。2026-12 共用層小修新增。
+   */
+  returnFocus?: HTMLElement | null;
 }
 
 const ZOOM_STEP = 1.1;
@@ -223,7 +231,18 @@ export function ImageFrameDialog({
   note,
   placementPresets,
   extraActions,
+  returnFocus,
 }: ImageFrameDialogProps) {
+  /*
+   * 打開時有焦點的元素（關閉後還給它）：在 layout effect 裡記，Radix 把焦點移進對話框（effect）之前。
+   * 沒有觸發鈕（trigger）的對話框關閉時 Radix 不會把焦點還回去，會落到 body。
+   */
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const el = document.activeElement;
+    setOpener(el instanceof HTMLElement && el !== document.body ? el : null);
+  }, [open]);
   /*
    * 檢視區與畫布用 callback ref 存成 state：對話框的內容在打開後的下一次（或下下次）繪製才掛上，
    * 用 useRef 的話量大小、畫圖的 effect 跑的時候還拿不到元素，之後又沒有別的變化，畫布就一直是空的
@@ -526,6 +545,7 @@ export function ImageFrameDialog({
       title={title}
       size="lg"
       dismissOnOutside={false}
+      returnFocus={returnFocus !== undefined ? returnFocus : opener}
       footer={
         <>
           <DialogClose>取消</DialogClose>

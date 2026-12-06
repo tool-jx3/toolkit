@@ -302,6 +302,8 @@ test('圖片格：格式拒絕、裁切輸出＝格子大小、整張放入時�
   await dialog.getByRole('button', { name: '整張放入' }).click();
   await dialog.getByRole('button', { name: '套用' }).click();
   await expect(dialog).toBeHidden();
+  /* 關閉後焦點回到打開它的按鈕（2026-12 共用的 ImageFrameDialog） */
+  await expect(page.getByRole('button', { name: '頭像：選擇圖片' })).toBeFocused();
   await expect(page.locator('[data-slot="left.profile"] img')).toBeVisible();
   ({ png: out } = await downloadPng(page));
   /* 圓心是紅色；整張放入時上下是透明的（看得到底色） */

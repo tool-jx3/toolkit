@@ -233,6 +233,9 @@ test.describe('文字演出產生器', () => {
     await expect(help).toContainText('空一行就是換頁');
     await expect(help).toContainText('無塵室方式獨立撰寫');
     await page.keyboard.press('Escape');
+    /* 關閉後焦點回到「說明」鈕（2026-12 共用層小修） */
+    await expect(help).toBeHidden();
+    await expect(page.getByRole('button', { name: '說明' })).toBeFocused();
     expect(errors).toEqual([]);
   });
 
