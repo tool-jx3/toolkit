@@ -158,4 +158,32 @@ npm 上 `playwright-core` 各版本的 `browsers.json` 與 host platform 清單�
 
 ## 6. 驗證紀錄（驗證者填）
 
+獨立驗證者 2026-12-06：受測 `78e9502`（`f267b07` 之後 4 個 commit），只讀；這次不跑任何原作（和原作的比較用 e2e 的黃金值與讀程式）。
+腳本與輸出在 scratchpad 的 `up-1206b/verify-pw/`。沒有高、中；低 3。
+
+| 項目 | 結果 | 證據 |
+|---|---|---|
+| 版本 | ✅ | `package.json` 只改 `@playwright/test`；lock 只動 `@playwright/test`、`playwright`、`playwright-core`（fsevents 消失）；1.63.0 的 `browsers.json` 的 chromium 與 headless-shell 都是 1243 |
+| CI | ✅ | `deploy.yml` 只改 `runs-on: ubuntu-latest`；安裝 Chromium 在建置之後、`smoke:pages` 之前，順序不變（實際能不能在 26.04 裝好要在 PR 上看，見 7） |
+| 找得到瀏覽器 | ✅ | `playwright.config.ts`、`page-smoke.mjs` 沒設 `PLAYWRIGHT_BROWSERS_PATH` 時用 `/opt/pw-browsers`，e2e 與 smoke 都能跑 |
+| 9 項 | ✅ | 9 項所在的 7 個 spec（159 個測試）在 158 與 153 各跑一次，9 項本身都通過；讀完 `git diff f267b07..HEAD -- web/tests/e2e`，沒有 skip、`fixme`、放寬的門檻或吞掉的錯。music-frame 每一條都加了播放驗證，比以前強 |
+| 原因的重現 | ✅ | 陀螺儀：不給權限時 `requestPermission()` 回 `'prompt'`，工具說「存取被拒絕了」、不進沉浸模式、沒有 pageerror，給權限後 `'granted'` 進沉浸模式；158 的 `flex-start`／`flex-end` 計算值是 `flow-start`／`flow-end`（153 仍是原本的）；153、158 都是 H.264 有、AAC（`mp4a.40.2`）沒有。room-zip 的面板沒有另外重現 |
+| geo-bloom 的洗牌 | ✅ | 獨立比對：長度 1～15 各 400 組（種子 987001 起，和實作者不同）、每批換新頁，`Array.prototype.sort` 的每次比較（兩個參數與回傳值）和 `bridgeOrder` 在 158 與 153 都 0 組不同；同一頁連續跑 6 萬次時原生排序與 `bridgeOrder` 約一半不同（158：29,722，153：29,750），就是原作在 153 以後同一個種子不固定的現象 |
+| geo-bloom 的輸出 | ✅ | 「4000 × 3000」等於 141 的黃金值（`79a2e393…`）；連續匯出 3 次逐位元組相同（兩個瀏覽器）；摩斯橋關著時 80 組隨機設定和 `f267b07` 的 `generateBloom` 逐值相同；`shuffle.ts` 35 行，命名與註解是本站自己的；一個字母的長點一定 ≤ 15（讀 `morse.ts`）；規格 3.12、F73、第 5 節、D26 與程式一致 |
+| 沒有退步 | ✅ | lint（3,570 個檔）、typecheck、build（96 頁）、根目錄 `npm test`；vitest 13 檔 221 項；`smoke:pages` 96 頁；無關的 6 個工具（handout-maker、qr-maker、scene-transition、token-maker 3 檔、obs-tachie、gif-combiner）112 項在 158 全過 |
+
+- **低 1**：5.2 寫「記在 TODO」，TODO 只加了 room-zip 那一點（acrylic-goods 的 `'prompt'` 說法、CI 在 26.04 實際跑沒有進 TODO）。
+- **低 2**：`since153` 的值這次不能獨立驗證（不跑原作、沒有 Chromium 141）；只能確認本站在 153、158 等於它，限制已寫在測試的註解。
+- **低 3**：`scratch-card.spec.ts:678`（專案檔、Ctrl＋Z 後封面的字回到「專案」）整批跑時失敗一次，單獨重跑 158、153 各 3／3 通過，這次沒改到它；
+  153 下 F50、F51 失敗一次是彩帶與橫向捲動的舊問題（工作分支上已由小改進一批修好，這個分支從 `f267b07` 起還沒有）。
+
 ## 7. 主控裁定
+
+- D1～D4 同意（5.1）；geo-bloom 的排法照實測（5.3：長度 15 以下直接二分插入，不找連續段），和派工說明不同的地方同意。
+- 低 1：acrylic-goods 的 `'prompt'` 說法加進 TODO「內部改善」；CI 在 `ubuntu-latest` 實際跑在合併的 PR 上看，不進 TODO。
+- 低 2：接受；`since153` 只對 Chromium 153 以後，CI 與這個環境都是 153 以上。
+- 低 3：最後在合併後的工作分支跑整套 e2e 時再看一次；這次沒改到的測試，不在這裡處理。
+- room-zip 的批次面板記在 TODO（5.2）。geo-bloom 的修正記在規格 6.2、7.4。PLAN 6.1 改 ✅。
+- 本機：合併後 `toolkit/web` 重新 `npm ci`（1.63.0）；之後的派工說明不設 `PLAYWRIGHT_BROWSERS_PATH`（用 `/opt/pw-browsers`）。
+- 跑原作：實作者照當時的派工說明（`file://`、對外的請求全擋）在 Playwright 跑了 geo-bloom 的原作來量 `since153` 與排序，沒有被擋；
+  使用者決定要不要允許之前，之後的派工不跑原作。
