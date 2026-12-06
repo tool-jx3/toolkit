@@ -99,10 +99,11 @@ ATTRIBUTION「本站重寫的工具」表的 commit 取回——理解功能、�
    舊版拆成好幾個工具時（例如 trpg-lab），全部上線後把它從 `web/src/home/entries.ts` 的 `LEGACY` 移除。
 4. 文件才要的欄位寫在 `docs/tools.mjs`（以工具 id 對應，欄位見檔案開頭）：README 上半部的說明（`readme`）、README 與 ATTRIBUTION
    的靈感來源欄（`sources`、`attribution`，含原作的授權）、舊版所在的 `main` commit（`legacy`；刪除前最後一個含舊版的 commit。
-   本環境的 git 代理只允許推送工作分支，無法推送標籤，所以用 `main` 上的 commit 代替 `legacy/<id>` 標籤）；新的原作者加進
-   `README_INTRO.authors`。
-5. 在 repo 根目錄跑 `npm run sync-docs`：README 開頭的作者清單與工具數、README 的兩個工具表、ATTRIBUTION 的「本站重寫的工具
-   （靈感來源）」表、PLAN.md 第 3 節的群組表照 registry 與資料檔重新產生（只改 `<!-- tools:…:begin/end -->` 之間；
+   本環境的 git 代理只允許推送工作分支，無法推送標籤，所以用 `main` 上的 commit 代替 `legacy/<id>` 標籤）；作者不明的工具寫
+   `authorUnknown: true`。README、ATTRIBUTION 開頭的作者清單從 registry 的靈感來源推出，新的原作者自動接在後面；要改顯示名稱或連結時
+   加進 `AUTHORS`（`node scripts/sync-docs.mjs --authors` 看推出來的清單）。
+5. 在 repo 根目錄跑 `npm run sync-docs`：README、ATTRIBUTION 開頭的作者清單、工具數與作者不明的工具數，README 的兩個工具表、
+   ATTRIBUTION 的「本站重寫的工具（靈感來源）」表、PLAN.md 第 3 節的群組表照 registry 與資料檔重新產生（只改 `<!-- tools:…:begin/end -->` 之間；
    ATTRIBUTION 每個工具的說明段落等標記以外的段落照舊手寫）。根目錄的 `npm test`（CI 也跑）會跑 `--check`，忘了同步時失敗並印出差異。
    PLAN.md 進度表打勾。
 

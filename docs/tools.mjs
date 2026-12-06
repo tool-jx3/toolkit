@@ -3,7 +3,7 @@
  *
  * README.md、ATTRIBUTION.md、docs/refactor/PLAN.md 裡 `<!-- tools:…:begin -->`／`<!-- tools:…:end -->` 之間的工具表與工具數
  * 由 `scripts/sync-docs.mjs` 產生：名稱、群組、上線狀態、一句話說明、頁尾的靈感來源從 `web/src/registry.ts` 讀，
- * 只有文件才要的欄位（README 的長說明、授權、舊版的 commit、作者清單…）放在這裡，以工具 id 對應。
+ * 只有文件才要的欄位（README 的長說明、授權、舊版的 commit、作者的顯示名稱與順序…）放在這裡，以工具 id 對應。
  * registry 會打包進每一頁、`web/src` 底下的檔案也會被 Tailwind 掃描，所以這些不放進 `web/src`。
  *
  * 加工具、改名、改靈感來源：改 registry 與這個檔，在 repo 根目錄跑 `npm run sync-docs`。
@@ -23,6 +23,8 @@ export const NO_LEGACY = '—（新收錄，沒有舊版）';
  *   （`[名稱](網址)`，沒有網址時只有名稱）；原創工具（registry 沒有 `inspiration`）一定要寫。
  * - `attribution`：ATTRIBUTION「本站重寫的工具（靈感來源）」表的靈感來源欄（Markdown，通常再加上原作的授權）。省略時同 `sources`。
  * - `legacy`：ATTRIBUTION 的「舊版所在的 commit」欄（Markdown）。省略時是 `NO_LEGACY`。
+ * - `authorUnknown: true`：靈感來源的作者不明。不列進作者清單，算進「作者不明」的工具數（README、ATTRIBUTION 的開頭）。
+ *   registry 的靈感來源沒有網址的工具一定要寫（否則 sync-docs 找不到作者而失敗）。
  *
  * 順序不影響產生的表（見下面的 `ORDER`）；這裡照 registry 的順序排。
  */
@@ -38,6 +40,7 @@ export const TOOL_DOCS = {
     legacy: '`cb0c619`',
   },
   'apng-wipe': {
+    authorUnknown: true,
     readme:
       '做出 15×15 px 起跳、只有幾 KB 的透明轉場動畫：淡入淡出或 8 個方向的抹除，可選顏色、秒數、播一次或循環',
     attribution:
@@ -280,6 +283,7 @@ export const TOOL_DOCS = {
     legacy: '`83fd605`',
   },
   'coc-typesetter': {
+    authorUnknown: true,
     readme:
       '把克蘇魯神話 TRPG 劇本貼進來，排成書本般的紙面：章節自動編號、自動目錄，描述、檢定、KP 資訊、理智檢定各有樣式，印成 A5／B5／A4 的 PDF',
     sources:
@@ -495,6 +499,7 @@ export const TOOL_DOCS = {
       '[s2ndrome/4layout](https://github.com/s2ndrome/4layout)（未授權）',
   },
   'family-tree': {
+    authorUnknown: true,
     readme:
       '從始祖一路加上子女、配偶與兄弟姊妹，一代一列自動排好的家系圖：雙擊就地編輯、拖曳換順序或換父母、折疊子孫、色分類與圖例；過繼（出系／入系）、母系外孫、跨家系的婚姻、存歿與失蹤、頭像，GM 專用的人與欄位在 PL 版自動拿掉；匯出整張、某人以下或框選範圍的直式、橫式 PNG 與 SVG；舊家、遺產與血脈的劇本 handout',
     attribution:
@@ -741,64 +746,81 @@ export const ORDER = {
 };
 
 /**
- * README 開頭的一段：作者清單、工具數與附註。
- * - `authors`：作者（連結文字與網址），照列出的順序。不是 GitHub 帳號的也可以（BOOTH、itch.io、個人網站）。
+ * 作者清單（README 與 ATTRIBUTION 的開頭）。清單從 registry 推出來：每個已上線工具的靈感來源作者都會列出，一位只列一次。
+ * - 這裡寫的是顯示名稱、連結與順序，照列出的順序排在前面（不是 GitHub 帳號的也可以：BOOTH、itch.io、個人網站；
+ *   也可以列 registry 以外、只在說明段落提到的原作者）。
+ * - 工具的作者怎麼對到這裡的一位：靈感來源的網址同一個 GitHub 帳號（`github.com/<帳號>`、gist、`<帳號>.github.io`，不分大小寫）
+ *   或同一個主機名稱；或靈感來源的名稱「作者／作品」的「作者」和這裡的 `name` 相同（例如 KIIN 的幾個網站）。
+ * - 對不到的作者自動照 registry 的順序接在後面：名稱是「作者／作品」的「作者」，沒有「／」時是 GitHub 帳號或靈感來源的名稱；
+ *   連結是 GitHub 帳號的頁面，不是 GitHub 時是靈感來源的網址。要改顯示名稱、連結或順序，就把那一位寫進這裡。
+ * - `node scripts/sync-docs.mjs --authors` 印出推出來的清單與每一位對到的工具。
+ */
+export const AUTHORS = [
+  { name: 'sotsotssi', url: 'https://github.com/sotsotssi' },
+  { name: 'shiki365', url: 'https://github.com/shiki365' },
+  { name: 'Taku_Taku_Taku', url: 'https://github.com/Taku-Taku-Taku' },
+  { name: 'kimtaehee2018-maker', url: 'https://github.com/kimtaehee2018-maker' },
+  { name: '巡涯学派', url: 'https://github.com/organon-torah' },
+  { name: 'Wool&Wag', url: 'https://github.com/woolwag3338' },
+  { name: 'johnko00', url: 'https://github.com/johnko00' },
+  { name: 'baegop157902', url: 'https://github.com/baegop157902' },
+  { name: '違法建築', url: 'https://github.com/ihoukentiku' },
+  { name: 'hakoniwa', url: 'https://github.com/852wa' },
+  { name: 'max-enterme', url: 'https://github.com/max-enterme' },
+  { name: 'sedn14636361', url: 'https://github.com/sedn14636361' },
+  { name: 'くま。', url: 'https://github.com/kumachansteps' },
+  { name: 'Eon-00', url: 'https://github.com/Eon-00' },
+  { name: 'fyam-hamu', url: 'https://github.com/fyam-hamu' },
+  { name: 'usagineko7865-debug', url: 'https://github.com/usagineko7865-debug' },
+  { name: 'zznaptime', url: 'https://github.com/zznaptime' },
+  { name: 'swoonqx', url: 'https://github.com/swoonqx' },
+  { name: 'rebane2001', url: 'https://github.com/rebane2001' },
+  { name: 'dan0030', url: 'https://github.com/dan0030' },
+  { name: 'dearmysn1p3r', url: 'https://github.com/dearmysn1p3r' },
+  { name: 'aokmri', url: 'https://github.com/aokmri' },
+  { name: 'PaiTei4234', url: 'https://paitei4234.itch.io/' },
+  { name: 's2ndrome', url: 'https://github.com/s2ndrome' },
+  { name: 'al1scut', url: 'https://github.com/al1scut' },
+  { name: 'YouRanCoder', url: 'https://github.com/YouRanCoder' },
+  { name: 'momo102938', url: 'https://github.com/momo102938' },
+  { name: 'KIIN', url: 'https://kiin.booth.pm/' },
+  { name: 'あまやどり', url: 'https://nureenishi.booth.pm/' },
+  { name: 'Xelltis エノキ', url: 'https://www.xelltis.com/' },
+  { name: 'KKumuu', url: 'https://github.com/KKumuu' },
+  { name: 'utiyoso', url: 'https://github.com/utiyoso' },
+  { name: 'saturn97v', url: 'https://github.com/saturn97v' },
+  { name: 'mrflamingchad67', url: 'https://github.com/mrflamingchad67' },
+  { name: 'ECgear', url: 'https://github.com/ECgear' },
+  { name: 'arcana-hanna', url: 'https://github.com/arcana-hanna' },
+  { name: 'CyberDelaai', url: 'https://github.com/CyberDelaai' },
+  { name: 'Sectr99', url: 'https://github.com/Sectr99' },
+  { name: 'mrkb-fvtt-modules', url: 'https://github.com/mrkb-fvtt-modules' },
+  { name: 'ggbb0711', url: 'https://github.com/ggbb0711' },
+  { name: 'SkyTNT', url: 'https://github.com/SkyTNT' },
+];
+
+/**
+ * README 開頭的一段。
  * - `separators`：作者之間的分隔，第 1 個、第 2 個…，之後都用最後一個（`\n` 是換行）。
  * - `template`：`{authors}` 換成作者清單、`{count}` 換成已上線的工具數、`{notes}` 換成 `notes` 以「；」連接。
- * - `notes`：附註。原創工具（registry 沒有 `inspiration`）的名稱一定要出現在某一條裡（sync-docs 檢查）。
+ * - `notes`：附註；`{unknown}` 換成作者不明的工具數（中文數字）。原創工具（registry 沒有 `inspiration`）的名稱一定要出現在某一條裡（sync-docs 檢查）。
  */
 export const README_INTRO = {
-  authors: [
-    { name: 'sotsotssi', url: 'https://github.com/sotsotssi' },
-    { name: 'shiki365', url: 'https://github.com/shiki365' },
-    { name: 'Taku_Taku_Taku', url: 'https://github.com/Taku-Taku-Taku' },
-    { name: 'kimtaehee2018-maker', url: 'https://github.com/kimtaehee2018-maker' },
-    { name: '巡涯学派', url: 'https://github.com/organon-torah' },
-    { name: 'Wool&Wag', url: 'https://github.com/woolwag3338' },
-    { name: 'johnko00', url: 'https://github.com/johnko00' },
-    { name: 'baegop157902', url: 'https://github.com/baegop157902' },
-    { name: '違法建築', url: 'https://github.com/ihoukentiku' },
-    { name: 'hakoniwa', url: 'https://github.com/852wa' },
-    { name: 'max-enterme', url: 'https://github.com/max-enterme' },
-    { name: 'sedn14636361', url: 'https://github.com/sedn14636361' },
-    { name: 'くま。', url: 'https://github.com/kumachansteps' },
-    { name: 'Eon-00', url: 'https://github.com/Eon-00' },
-    { name: 'fyam-hamu', url: 'https://github.com/fyam-hamu' },
-    { name: 'usagineko7865-debug', url: 'https://github.com/usagineko7865-debug' },
-    { name: 'zznaptime', url: 'https://github.com/zznaptime' },
-    { name: 'swoonqx', url: 'https://github.com/swoonqx' },
-    { name: 'rebane2001', url: 'https://github.com/rebane2001' },
-    { name: 'dan0030', url: 'https://github.com/dan0030' },
-    { name: 'dearmysn1p3r', url: 'https://github.com/dearmysn1p3r' },
-    { name: 'aokmri', url: 'https://github.com/aokmri' },
-    { name: 'PaiTei4234', url: 'https://paitei4234.itch.io/' },
-    { name: 's2ndrome', url: 'https://github.com/s2ndrome' },
-    { name: 'al1scut', url: 'https://github.com/al1scut' },
-    { name: 'YouRanCoder', url: 'https://github.com/YouRanCoder' },
-    { name: 'momo102938', url: 'https://github.com/momo102938' },
-    { name: 'KIIN', url: 'https://kiin.booth.pm/' },
-    { name: 'あまやどり', url: 'https://nureenishi.booth.pm/' },
-    { name: 'Xelltis エノキ', url: 'https://www.xelltis.com/' },
-    { name: 'KKumuu', url: 'https://github.com/KKumuu' },
-    { name: 'utiyoso', url: 'https://github.com/utiyoso' },
-    { name: 'saturn97v', url: 'https://github.com/saturn97v' },
-    { name: 'mrflamingchad67', url: 'https://github.com/mrflamingchad67' },
-    { name: 'ECgear', url: 'https://github.com/ECgear' },
-    { name: 'arcana-hanna', url: 'https://github.com/arcana-hanna' },
-    { name: 'CyberDelaai', url: 'https://github.com/CyberDelaai' },
-    { name: 'Sectr99', url: 'https://github.com/Sectr99' },
-    { name: 'mrkb-fvtt-modules', url: 'https://github.com/mrkb-fvtt-modules' },
-    { name: 'ggbb0711', url: 'https://github.com/ggbb0711' },
-    { name: 'SkyTNT', url: 'https://github.com/SkyTNT' },
-  ],
   separators: ['、', '、\n', ' 與\n'],
   template:
     '{authors} 等人製作的網頁小工具與開源專案為靈感來源的 {count} 個 TRPG 工具合輯（{notes}），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。',
   notes: [
     'NPC 名字產生器由本站原創',
     '「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫',
-    '其中三個工具的作者不明',
+    '其中{unknown}個工具的作者不明',
   ],
+};
+
+/** ATTRIBUTION 開頭的一段：同一份作者清單；`separators`、`template` 同 README_INTRO（`{unknown}` 是作者不明的工具數） */
+export const ATTRIBUTION_INTRO = {
+  separators: ['、\n', '、\n', ' 與\n'],
+  template:
+    '本站的工具都以 {authors} 等人製作的網頁工具與開源專案，以及{unknown}個作者不明的工具為靈感來源，\n由本站以自己的框架（`web/`）重寫，\n只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。',
 };
 
 /**

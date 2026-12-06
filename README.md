@@ -40,7 +40,15 @@
 [Sectr99](https://github.com/Sectr99) 與
 [mrkb-fvtt-modules](https://github.com/mrkb-fvtt-modules) 與
 [ggbb0711](https://github.com/ggbb0711) 與
-[SkyTNT](https://github.com/SkyTNT) 等人製作的網頁小工具與開源專案為靈感來源的 95 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[SkyTNT](https://github.com/SkyTNT) 與
+[TEXTSCENE](https://textscene.netlify.app/) 與
+[kozakdenys](https://github.com/kozakdenys) 與
+[sonata9x](https://github.com/sonata9x) 與
+[visjs](https://github.com/visjs) 與
+[remvze](https://github.com/remvze) 與
+[deukrezia](https://github.com/deukrezia) 與
+[Sly Flourish](https://github.com/mshea) 與
+[Nuts-ABCd](https://github.com/Nuts-ABCd) 等人製作的網頁小工具與開源專案為靈感來源的 95 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
