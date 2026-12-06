@@ -91,7 +91,7 @@
 | `npc-names` | NPC 名字產生器 | 本站原創，沒有原作（名字資料的出處見下方；考據語料：[弄墨 Inknomu《角色姓名產生器》](https://inknomu.com/namegen/)，CC BY 4.0） | —（新收錄，沒有舊版） |
 | `grid-maker` | 網格產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格產生器合併） | `6957b28` |
 | `range-ruler` | 距離量尺產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格量尺合併） | `6957b28` |
-| `coc-sheet` | CoC 調查員角色卡 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板） | `6b497bd` |
+| `coc-sheet` | CoC 調查員角色卡 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板、6 版模式、多個傷害式、成長紀錄、PNG 嵌入、讀回 CCFOLIA） | `6b497bd` |
 | `map-editor` | 地圖編輯器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生） | `6b497bd`（eugea-map-maker 沒有舊版，參考的原作 commit `a46c068`） |
 | `ai-fail` | AI 誤判梗圖產生器 | [swoonqx/ai-fails-meme-maker](https://github.com/swoonqx/ai-fails-meme-maker)（未授權） | —（新收錄，沒有舊版） |
 | `discord-color` | Discord 彩色文字產生器 | [rebane2001／Discord Colored Text Generator](https://gist.github.com/rebane2001/07f2d8e80df053c70a1576d27eabe97c)（公有領域，Unlicense） | —（新收錄，沒有舊版） |
