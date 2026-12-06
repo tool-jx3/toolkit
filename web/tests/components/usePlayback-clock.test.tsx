@@ -176,6 +176,40 @@ describe('usePlayback（renderEachFrame: false）', () => {
     expect(seen.at(-1)).toEqual({ t: 3, playing: false });
   });
 
+  it('要求暫停之後、React 畫上去之前的幾格不再推進時間（不蓋掉暫停時設好的時間）', () => {
+    const clock = fakeFrames();
+    const { result, seen } = setup({ duration: 4, autoPlay: true });
+    clock.run(10, 20);
+    seen.length = 0;
+    act(() => {
+      result.current.pause();
+      result.current.onTimeChange(2.5);
+      /* 迴圈要等 React 畫上 playing: false 才收掉：這之間的 rAF 不可以把時間往前推 */
+      clock.frame(17);
+      clock.frame(17);
+      clock.frame(17);
+      expect(result.current.clock.time).toBe(2.5);
+    });
+    expect(seen).toEqual([{ t: 2.5, playing: false }]);
+    expect(clock.pending).toBe(0);
+  });
+
+  it('要求暫停、跑了一格、又要求播放（React 都還沒畫上去）：迴圈照常往前走', () => {
+    const clock = fakeFrames();
+    const { result } = setup({ duration: 4, autoPlay: true });
+    clock.run(5, 20);
+    const t0 = result.current.clock.time;
+    act(() => {
+      result.current.pause();
+      clock.frame(20);
+      expect(result.current.clock.time).toBe(t0);
+      result.current.play();
+    });
+    expect(result.current.playing).toBe(true);
+    clock.run(3, 20);
+    expect(result.current.clock.time).toBeCloseTo(t0 + 0.06, 6);
+  });
+
   it('從結尾再播、重播：通知時 playing 已經是 true；同一輪又改回原本的值時馬上通知', () => {
     const clock = fakeFrames();
     const { result, seen } = setup({ duration: 2, autoPlay: false, loop: false });

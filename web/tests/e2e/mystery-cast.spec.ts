@@ -1,5 +1,5 @@
 /**
- * 謀殺之謎配役（建置產物 next/mystery-cast/）的端對端測試：
+ * 謀殺之謎配役（建置產物 tools/mystery-cast/）的端對端測試：
  * - 開頁沒有錯誤、頁尾的靈感來源、空的時候的提示；範例的總名次最小（唯一的配法）、摘要、希望一覽；
  * - 角色：新增、介紹、性別、必選、貼上清單、上下移與 Alt＋↑／↓、刪除（有人排時確認）、復原；
  * - 排希望：按鈕（下移、移出、排進希望、不想要）、焦點跟著走、Alt＋↑／↓、拖曳把手（整次拖曳一步復原）；鎖定與結果表的鎖頭；
@@ -302,7 +302,8 @@ test('收集希望：填寫連結 → 填寫頁 → 回覆碼 → 貼回 GM', as
   await btn(page, '產生填寫連結').click();
   const dialog = page.getByTestId('form-link-dialog');
   const url = await dialog.getByRole('textbox', { name: '填寫連結' }).inputValue();
-  expect(url).toMatch(/\/next\/mystery-cast\/#f=[A-Za-z0-9_-]+$/);
+  expect(new URL(url).pathname).toBe(PAGE);
+  expect(new URL(url).hash).toMatch(/^#f=[A-Za-z0-9_-]+$/);
   expect(url.length).toBeLessThan(2000);
   await page.keyboard.press('Escape');
 
