@@ -1,0 +1,119 @@
+{
+ "_comment": "65256619ko-sudo/TRPG_Char_Maker（5115b47，MIT）在瀏覽器裡（file://，擋掉外部連線）產生的 CCFOLIA 角色資料：6 版、STR 12 CON 13 POW 14 DEX 11 APP 10 SIZ 15 INT 16 EDU 15；技能 目星 70、聞き耳 45、こぶし 50（1d3+DB）、ショットガン 30（4d6，另一個傷害式「中距離」2d6）；判定 CCB。產生方式：coc-sheet 規格 3.14。",
+ "clipboard": {
+  "kind": "character",
+  "data": {
+   "name": "",
+   "memo": "",
+   "initiative": 11,
+   "externalUrl": "",
+   "commands": "C({SAN}*0.8) 【一日の終わり】\nCCB<={目星} 【目星】\nCCB<={聞き耳} 【聞き耳】\nCCB<={こぶし} 【こぶし】\n1D3+{DB個数}D{DB面} 【こぶし】\nCCB<={回避} 【回避】\n1d100<={SAN} 【正気度ロール】\nCCB<={アイデア} 【アイデア】\nCCB<={幸運} 【幸運】\nCCB<={知識} 【知識】\nCCB<={ショットガン} 【ショットガン】\n4D6 【ショットガン】\n2D6 【ショットガン（中距離）】\nCCB<={STR}*5 【STR × 5】\nCCB<={CON}*5 【CON × 5】\nCCB<={POW}*5 【POW × 5】\nCCB<={DEX}*5 【DEX × 5】\nCCB<={APP}*5 【APP × 5】\nCCB<={SIZ}*5 【SIZ × 5】\nCCB<={INT}*5 【INT × 5】\nCCB<={EDU}*5 【EDU × 5】",
+   "status": [
+    {
+     "label": "HP",
+     "value": 14,
+     "max": 14
+    },
+    {
+     "label": "MP",
+     "value": 14,
+     "max": 14
+    },
+    {
+     "label": "SAN",
+     "value": 70,
+     "max": 70
+    },
+    {
+     "label": "アイデア",
+     "value": 80,
+     "max": 80
+    },
+    {
+     "label": "幸運",
+     "value": 70,
+     "max": 70
+    },
+    {
+     "label": "知識",
+     "value": 75,
+     "max": 75
+    },
+    {
+     "label": "回避",
+     "value": 22,
+     "max": 22
+    },
+    {
+     "label": "目星",
+     "value": 70,
+     "max": 70
+    },
+    {
+     "label": "聞き耳",
+     "value": 45,
+     "max": 45
+    },
+    {
+     "label": "こぶし",
+     "value": 50,
+     "max": 50
+    },
+    {
+     "label": "ショットガン",
+     "value": 30,
+     "max": 30
+    },
+    {
+     "label": "DB個数",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "DB面",
+     "value": 4,
+     "max": 4
+    },
+    {
+     "label": "DB符号",
+     "value": 1,
+     "max": 1
+    }
+   ],
+   "params": [
+    {
+     "label": "STR",
+     "value": "12"
+    },
+    {
+     "label": "CON",
+     "value": "13"
+    },
+    {
+     "label": "POW",
+     "value": "14"
+    },
+    {
+     "label": "DEX",
+     "value": "11"
+    },
+    {
+     "label": "APP",
+     "value": "10"
+    },
+    {
+     "label": "SIZ",
+     "value": "15"
+    },
+    {
+     "label": "INT",
+     "value": "16"
+    },
+    {
+     "label": "EDU",
+     "value": "15"
+    }
+   ]
+  }
+ }
+}

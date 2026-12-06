@@ -123,6 +123,8 @@ export interface ViewState {
   zoom: number | 'fit';
   pngPages: PngPages;
   pngScale: number;
+  /** 匯出的 PNG 嵌入角色卡（2026-12-05；只在開著時有這個欄位） */
+  pngEmbed?: true;
 }
 
 const viewSaved = readLocal(VIEW_KEY) !== null;

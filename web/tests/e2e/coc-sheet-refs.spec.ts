@@ -1,6 +1,6 @@
 /**
  * CoC 7 版調查員角色卡：CCFOLIA 的參照式聊天面板（2026-11-20，規格 1.12、3.9、F68～F73）。
- * 開關、只放有點數的技能、複製的角色資料、寫不進參數的說明、復原、新增的角色卡跟著目前的、專案檔版本 2。
+ * 開關、只放有點數的技能、複製的角色資料、寫不進參數的說明、復原、新增的角色卡跟著目前的、專案檔版本 2（2026-12-05 起 3）。
  */
 import { expect, type Page, test } from '@playwright/test';
 import { getTool, outputDir } from '../../src/registry';
@@ -129,7 +129,7 @@ test.describe('參照式聊天面板', () => {
     const saved = JSON.parse(
       (await page.evaluate(() => localStorage.getItem('trpg-toolkit:coc-sheet'))) as string,
     );
-    expect(saved.version).toBe(2);
+    expect(saved.version).toBe(3);
     expect(saved.state.data.sheets.map((s: { paletteRefs?: boolean }) => s.paletteRefs)).toEqual([
       true,
       true,
