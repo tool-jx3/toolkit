@@ -40,7 +40,7 @@ export const MAX_FILE_BYTES = Math.max(...Object.values(LEVEL_MAX_BYTES));
 /**
  * 記憶體小的裝置：`navigator.deviceMemory`（GB，Chrome 與 Android 有，最大回報 8）乘上這個比例當上限。
  * 實測（規格 §8）大檔流程的高峰約「頁面本身 0.4 GB ＋ 檔案大小的 2～3 倍」；讓分頁用不到裝置記憶體的 4 成：
- * 4 GB 的裝置約 245 MB、2 GB 約 120 MB、1 GB 約 60 MB。
+ * 4 GB 的裝置約 246 MB、2 GB 約 123 MB、1 GB 約 61 MB（1 MB＝10⁶ 位元組）。
  */
 export const DEVICE_MEMORY_RATIO = 0.06;
 

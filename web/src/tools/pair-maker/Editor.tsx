@@ -6,6 +6,7 @@ import { Archive, LayoutGrid, Redo2, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readAsBytes } from '@/core/files';
 import {
+  type ParsedProject,
   parseProjectBytes,
   type ToolStore,
   useSaveError,
@@ -157,6 +158,19 @@ function SettingsArea({
 
   /* 拖進視窗的 ZIP＝開啟專案檔 */
   const loadZip = async (file: File) => {
+    /*
+     * 先讀檔：不是專案檔、別的工具的、較新版本的網站存的（共用的說明）在確認之前就說明、不開
+     * （同「專案」選單；2026-12 共用層小修驗證後改，以前先問「開啟專案檔？」）
+     */
+    let project: ParsedProject<unknown>;
+    try {
+      project = parseProjectBytes<unknown>(await readAsBytes(file), TOOL_ID, {
+        maxVersion: PROJECT_VERSION,
+      });
+    } catch (e) {
+      toast({ title: e instanceof Error ? e.message : String(e), tone: 'danger' });
+      return;
+    }
     const ok = await confirm({
       title: S.openConfirmTitle,
       description: S.openConfirmDesc,
@@ -164,10 +178,6 @@ function SettingsArea({
     });
     if (!ok) return;
     try {
-      /* 較新版本的網站存的專案檔不開（共用的說明，同「專案」選單） */
-      const project = parseProjectBytes<unknown>(await readAsBytes(file), TOOL_ID, {
-        maxVersion: PROJECT_VERSION,
-      });
       const r = await importProject(def, project.data, project.files, file.size, project.version);
       store.getState().replace(r.draft);
       useUi.getState().setSticker(null);
