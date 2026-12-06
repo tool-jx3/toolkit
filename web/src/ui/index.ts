@@ -256,7 +256,16 @@ export { UsageSection, type UsageSectionProps } from './UsageSection';
 export { type AudioPlayback, useAudioPlayback } from './useAudioPlayback';
 export { useConfirmedReset } from './useConfirmedReset';
 export { COARSE_POINTER, useMediaQuery } from './useMediaQuery';
-export { type Playback, type PlaybackOptions, usePlayback } from './usePlayback';
+export {
+  type ClockPlayback,
+  type Playback,
+  type PlaybackClock,
+  type PlaybackControls,
+  type PlaybackOptions,
+  usePlayback,
+  usePlaybackFrame,
+  usePlaybackTime,
+} from './usePlayback';
 export { LONG_PRESS_SLOP, type SortableOptions, useSortable } from './useSortable';
 export { useVirtualRows, type VirtualRows, type VirtualRowsOptions } from './useVirtualRows';
 export { WindowDrop, type WindowDropProps } from './WindowDrop';
