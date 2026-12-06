@@ -113,6 +113,13 @@ async function expectError(page: Page, text: string) {
   expect((await session(page)).info).toBeNull();
 }
 
+/**
+ * 陀螺儀的權限（相當於使用者在權限提示裡按「允許」）：Chromium 153 起 `DeviceOrientationEvent.requestPermission()`
+ * 也有了（和 iOS 同一條路），無頭的 Chromium 沒給感測器權限時回 'prompt'，工具當成被拒。
+ * 沒有 requestPermission 的瀏覽器（Chromium 141 以前）不問，照舊直接進沉浸模式。
+ */
+const allowGyro = (page: Page) => page.context().grantPermissions(['accelerometer', 'gyroscope']);
+
 /** 測試用 PNG：fill(x, y) 回傳 [r, g, b, a] */
 async function png(
   w: number,
@@ -363,6 +370,7 @@ test('搖搖樂：零件、外框、物理、搖晃、陀螺儀、錯誤訊息',
   await ready(page, 'shaker');
 
   /* 陀螺儀：沉浸模式、手機傾斜 → 重力、Esc 返回 */
+  await allowGyro(page);
   await page.getByRole('button', { name: '開啟陀螺儀（手機）' }).click();
   await expect(page.locator('[data-immersive]')).toBeVisible();
   expect((await session(page)).immersive).toBe(true);
@@ -883,6 +891,7 @@ test.describe('對等驗證後的修正', () => {
     await page.getByRole('tab', { name: '壓克力搖搖樂' }).click();
     await ready(page, 'shaker');
     await page.evaluate(() => window.scrollTo(0, 300));
+    await allowGyro(page);
     await page.getByRole('button', { name: '開啟陀螺儀（手機）' }).click();
     await expect(page.locator('[data-immersive]')).toBeVisible();
     const r = await page.evaluate(() => {

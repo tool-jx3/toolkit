@@ -6,7 +6,8 @@
  *   拖放（圖片、音樂、歌詞檔、其他）；
  * - 歌詞（開關、文字、檔案〔含 Big5〕、狀態、打點〔按鈕與 Ctrl＋Enter〕、復原、偏移、位置、中央版面）；
  * - PNG（1920 × 1080、檔名、與預覽逐點相同）；
- * - 影片：無頭 Chromium 沒有 H.264，逐格編碼走 VP9＋Opus 的 MP4（解析 box、在頁面上播放驗證長度與畫面、聲音解得開），
+ * - 影片：逐格編碼依瀏覽器的編碼器走 H.264＋AAC 的 MP4、H.264＋PCM 的 MOV 或 VP9＋Opus 的 MP4（規格 3.7；
+ *   Chromium 141 的無頭版沒有 H.264 → VP9＋Opus，153 起有 H.264、沒有 AAC → MOV）：解析 box、在頁面上播放驗證長度與畫面、聲音解得開；
  *   沒有音樂的循環、區間太短、取消；即時錄影（強制）；完全不支援時停用；
  * - 自動保存（重新整理後封面與音樂還在）、復原／重做、專案檔（ZIP：設定＋封面＋音樂）、重設；
  * - 鍵盤（空白鍵、Alt＋Shift＋P）；390 寬沒有橫向捲動；1280／390 視覺基準圖。
@@ -16,6 +17,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { encodeWav } from '../../src/core/audio/pcm';
 import { encodePng } from '../../src/core/encode/png';
+import { mp4ConfigCandidates } from '../../src/core/video/encode';
 import { getTool, outputDir } from '../../src/registry';
 
 const URL = `/${outputDir(getTool('music-frame') ?? { id: 'music-frame', status: 'next' })}/`;
@@ -334,6 +336,71 @@ const child = (b: Box, ...path: string[]) => {
   for (const t of path) cur = cur?.children.find((x) => x.type === t);
   return cur;
 };
+
+/**
+ * 這個瀏覽器有音樂時逐格編碼該走哪一條（規格 3.7 的表）：直接問瀏覽器的編碼器，和工具的判斷無關。
+ * H.264 照工具試的設定（1920 × 1080、30 FPS、1,200 萬 bps；High、Main、Baseline）；AAC 照 WAV 的 44.1 kHz。
+ */
+async function expectedMovie(page: Page) {
+  const h264Configs = mp4ConfigCandidates({
+    width: 1920,
+    height: 1080,
+    fps: 30,
+    bitrate: 12_000_000,
+    profiles: ['high', 'main', 'baseline'],
+  });
+  const caps = await page.evaluate(async (configs) => {
+    const ok = async (check: () => Promise<{ supported?: boolean }>) => {
+      try {
+        return (await check()).supported === true;
+      } catch {
+        return false;
+      }
+    };
+    let h264 = false;
+    for (const c of configs) if (await ok(() => VideoEncoder.isConfigSupported(c))) h264 = true;
+    let aac = false;
+    for (const bitrate of [192_000, 160_000, 128_000, 256_000, undefined])
+      if (
+        await ok(() =>
+          AudioEncoder.isConfigSupported({
+            codec: 'mp4a.40.2',
+            sampleRate: 44100,
+            numberOfChannels: 2,
+            ...(bitrate ? { bitrate } : {}),
+          }),
+        )
+      )
+        aac = true;
+    return { h264, aac };
+  }, h264Configs);
+  if (caps.h264 && caps.aac)
+    return {
+      label: 'MP4',
+      ext: 'mp4',
+      brand: 'isom',
+      video: 'avc1',
+      audio: 'mp4a',
+      mime: 'video/mp4',
+    };
+  if (caps.h264)
+    return {
+      label: 'MOV',
+      ext: 'mov',
+      brand: 'qt  ',
+      video: 'avc1',
+      audio: 'sowt',
+      mime: 'video/quicktime',
+    };
+  return {
+    label: 'MP4',
+    ext: 'mp4',
+    brand: 'isom',
+    video: 'vp09',
+    audio: 'Opus',
+    mime: 'video/mp4',
+  };
+}
 
 /** 在頁面上播放影片：長度、尺寸、某個時間點的畫面與聲音 */
 const probeVideo = (page: Page, bytes: Uint8Array, type: string) =>
@@ -872,13 +939,16 @@ test.describe('音樂播放畫面產生器', () => {
     expect(errors).toEqual([]);
   });
 
-  test('影片（逐格）：有音樂的區間 → MP4（畫面＋聲音，可以播放）；區間太短', async ({ page }) => {
+  test('影片（逐格）：有音樂的區間 → MP4 或 MOV（依瀏覽器的編碼器；畫面＋聲音，可以播放）；區間太短', async ({
+    page,
+  }) => {
     test.setTimeout(150_000);
     const errors = await open(page);
     await loadAudio(page);
+    const want = await expectedMovie(page);
     await tab(page, '匯出').click();
     await expect(page.locator('[data-disabled-format]')).toHaveCount(0);
-    await expect(page.getByRole('radio', { name: 'MP4', exact: true })).toBeEnabled();
+    await expect(page.getByRole('radio', { name: want.label, exact: true })).toBeEnabled();
     await page.getByRole('radio', { name: '指定區間', exact: true }).click();
     const start = page.getByRole('textbox', { name: '開始' });
     const end = page.getByRole('textbox', { name: '結束' });
@@ -892,30 +962,29 @@ test.describe('音樂播放畫面產生器', () => {
     await end.press('Enter');
     await expect(page.getByTestId('range-error')).toHaveCount(0);
     const video = await exportVideo(page);
-    expect(video.name).toBe('星夜下的酒館 - 吟遊詩人樂團.mp4');
+    expect(video.name).toBe(`星夜下的酒館 - 吟遊詩人樂團.${want.ext}`);
     const b = video.bytes;
     const top = boxes(b);
     expect(top.map((x) => x.type)).toEqual(['ftyp', 'moov', 'mdat']);
+    expect(ascii(b, 8)).toBe(want.brand);
     const traks = top[1].children.filter((x) => x.type === 'trak');
     expect(traks).toHaveLength(2);
     const vStbl = child(traks[0], 'mdia', 'minf', 'stbl')!;
-    const vEntry = ascii(b, child(vStbl, 'stsd')!.start + 20);
-    expect(['avc1', 'vp09']).toContain(vEntry);
+    expect(ascii(b, child(vStbl, 'stsd')!.start + 20)).toBe(want.video);
     expect(u32(b, child(vStbl, 'stsz')!.start + 16)).toBe(60);
     /* 關鍵影格每 2 秒（60 格）一個 */
     expect(u32(b, child(vStbl, 'stss')!.start + 12)).toBe(1);
     const aEntry = ascii(b, child(traks[1], 'mdia', 'minf', 'stbl', 'stsd')!.start + 20);
-    expect(['mp4a', 'Opus', 'sowt']).toContain(aEntry);
-    if (vEntry === 'vp09') {
-      const info = await probeVideo(page, b, 'video/mp4');
-      expect(info.width).toBe(1920);
-      expect(info.height).toBe(1080);
-      expect(Math.abs(info.duration - 2)).toBeLessThan(0.1);
-      expect(info.meanLum).toBeGreaterThan(5);
-      expect(info.audio).not.toBeNull();
-      expect(Math.abs(info.audio!.duration - 2)).toBeLessThan(0.1);
-      expect(info.audio!.peak).toBeGreaterThan(0.1);
-    }
+    expect(aEntry).toBe(want.audio);
+    /* 在頁面上播放（以前只有 VP9 這一條在無頭 Chromium 上跑得到；H.264 的 MOV 也播放得了） */
+    const info = await probeVideo(page, b, want.mime);
+    expect(info.width).toBe(1920);
+    expect(info.height).toBe(1080);
+    expect(Math.abs(info.duration - 2)).toBeLessThan(0.1);
+    expect(info.meanLum).toBeGreaterThan(5);
+    expect(info.audio).not.toBeNull();
+    expect(Math.abs(info.audio!.duration - 2)).toBeLessThan(0.1);
+    expect(info.audio!.peak).toBeGreaterThan(0.1);
     await expect(page.getByTestId('export-result')).toContainText('30 FPS');
     expect(errors).toEqual([]);
   });

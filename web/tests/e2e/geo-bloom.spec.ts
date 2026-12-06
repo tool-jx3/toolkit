@@ -161,20 +161,48 @@ test('開頁：沒有錯誤、頁尾只有靈感來源、預設值、隨機種�
 });
 
 test(`和原作逐值相同：產生的資料（Worker 裡算）序列化後的雜湊和原作相同（${GOLDEN.length + 1} 組）`, async ({
-  page,
+  playwright,
+  baseURL,
 }) => {
   test.setTimeout(120_000);
-  const errors = await open(page);
-  const cases = [...GOLDEN, { name: '8000 × 8000', o: HUGE, counts: HUGE_COUNTS, hash: HUGE_HASH }];
-  for (const g of cases) {
-    const scene = await page.evaluate(
-      (s) => (window as unknown as { __geoBloom: Hook }).__geoBloom.sceneFor(s),
-      settingsWith(g.o),
-    );
-    expect([scene.shapes.length, scene.lines.length, scene.dots.length], g.name).toEqual(g.counts);
-    expect(sha(canon(scene)), g.name).toBe(g.hash);
+  /*
+   * 另開一個不讓 V8 的最佳化編譯器（Maglev、TurboFan）接手的瀏覽器：Chromium 153 起，摩斯橋打亂順序用的瀏覽器排序
+   * （比較函式回傳隨機值，照原作）在最佳化前後呼叫比較函式的次數不同，同一個種子在同一頁重算可能得到不同的橋
+   * （原作也一樣，2026-12-06 量的）。只用直譯器與基礎編譯器時每次都一樣，和原作在 Chromium 141 量到的值相同。
+   */
+  const browser = await playwright.chromium.launch({
+    args: ['--js-flags=--max-opt=0'],
+    env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' },
+  });
+  try {
+    const context = await browser.newContext({
+      baseURL,
+      locale: 'zh-TW',
+      timezoneId: 'Asia/Taipei',
+      colorScheme: 'dark',
+    });
+    const page = await context.newPage();
+    const errors = await open(page);
+    /* Chromium 153 以後 V8 算出來不同的那一組用那時原作的值（geoBloomCases 的 since153） */
+    const newV8 = Number(browser.version().split('.')[0]) >= 153;
+    const cases = [
+      ...GOLDEN,
+      { name: '8000 × 8000', o: HUGE, counts: HUGE_COUNTS, hash: HUGE_HASH, since153: undefined },
+    ];
+    for (const g of cases) {
+      const scene = await page.evaluate(
+        (s) => (window as unknown as { __geoBloom: Hook }).__geoBloom.sceneFor(s),
+        settingsWith(g.o),
+      );
+      expect([scene.shapes.length, scene.lines.length, scene.dots.length], g.name).toEqual(
+        g.counts,
+      );
+      expect(sha(canon(scene)), g.name).toBe((newV8 && g.since153) || g.hash);
+    }
+    expect(errors).toEqual([]);
+  } finally {
+    await browser.close();
   }
-  expect(errors).toEqual([]);
 });
 
 /* ---------- 種子與產生 ---------- */
