@@ -1,7 +1,8 @@
 /* 靜態 smoke 檢查。以 `npm test` 執行。
  * 全站已改寫到 web/ 新框架（P10）：repo 裡只剩新框架的程式、文件與舊網址的轉址頁。
  * 新框架本身的檢查在 web/（lint、typecheck、單元測試、端對端測試）；這裡檢查 repo 的組成與文件。 */
-import { check, section, summary, read, exists, listFiles } from './harness.mjs';
+import { spawnSync } from 'node:child_process';
+import { check, section, summary, read, exists, listFiles, root } from './harness.mjs';
 
 /* 日文只查平假名與片假名「字母」（漢字與中文重疊，不能當判準）。 */
 const KANA = /[ぁ-ゖァ-ヺｦ-ﾝ]/;
@@ -66,6 +67,9 @@ check('repo 裡沒有建置產物（首頁、assets/build、next、.nojekyll）'
   !exists('index.html') && !exists('assets/build') && !exists('next') && !exists('.nojekyll'));
 const deployYml = exists('.github/workflows/deploy.yml') ? read('.github/workflows/deploy.yml') : '';
 check('CI 建置並推到 gh-pages', deployYml.includes('npm run build') && /push[^\n]*gh-pages/.test(deployYml));
+check('CI 建置之後開每一頁的 smoke（web/scripts/page-smoke.mjs）',
+  /npm run build[\s\S]*playwright install --with-deps chromium[\s\S]*npm run smoke:pages[\s\S]*gh-pages/.test(deployYml)
+  && JSON.parse(read('web/package.json')).scripts['smoke:pages'] === 'node scripts/page-smoke.mjs');
 const buildPlugins = read('web/build/plugins.ts');
 check('建置時產生 THIRD_PARTY_NOTICES 與 .nojekyll', buildPlugins.includes("'THIRD_PARTY_NOTICES.md'") && buildPlugins.includes("'.nojekyll'"));
 check('網站只照原樣複製轉址頁（tools/trpg-lab、tools/jizura）',
@@ -109,6 +113,11 @@ for (const id of REWRITTEN) {
 
 /* ---- 文件 ---- */
 section('docs');
+/* README、ATTRIBUTION、PLAN 標記之間的工具表由 scripts/sync-docs.mjs 從 registry 與 docs/tools.mjs 產生；
+ * registry 或資料檔改了卻沒有同步時失敗（差異印在下面）。 */
+const sync = spawnSync(process.execPath, ['scripts/sync-docs.mjs', '--check'], { cwd: root, encoding: 'utf8' });
+check('文件的工具表和 registry 一致（node scripts/sync-docs.mjs --check；不一致時跑 npm run sync-docs）',
+  sync.status === 0, `${sync.stdout}${sync.stderr}`.trimEnd().replace(/\n/g, '\n       '));
 check('ATTRIBUTION.md、README.md、LICENSE 存在', exists('ATTRIBUTION.md') && exists('README.md') && exists('LICENSE'));
 const licence = read('LICENSE');
 check('LICENSE 涵蓋整個 repo（web/ 新框架、無塵室開發的 text-fx、文件、測試、轉址頁）',

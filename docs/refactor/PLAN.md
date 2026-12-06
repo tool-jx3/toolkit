@@ -79,18 +79,28 @@
 「合併」的做法是：同一群組的工具共用一個引擎與同一套介面外框，頁面上方有**群組分頁**可以互相切換；
 **每個工具仍保留原本的網址**（`tools/<id>/`），使用者的書籤不會失效。
 
+<!-- tools:groups:begin（npm run sync-docs 從 web/src/registry.ts 與 docs/tools.mjs 產生，不要直接改） -->
 | 群組 | 共用引擎 | 工具 |
 |---|---|---|
-| G1 文字演出 | 文字排版（直書、禁則、自動縮小）、逐字動畫時間軸、字型 | text-fx、typewriter、cutin、text-path、collage-letter、textbox |
-| G2 轉場與動態 | 時間軸、遮罩與轉場、圖片動態 | scene-transition、apng-wipe、bg-motion、loading-maker |
-| G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | ccfolia-cropper、portrait-size、icon-maker、variant-manager、height-board、color-palette、emotion-maker、bg-remover |
-| G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | status-bar、chat-window、message-box、obs-tachie、ui-frame（2026-10-27 另外加入） |
-| G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | character-editor、room-zip、psd-studio、foreground-frame、log-converter、scenario-cards |
-| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、coc-typesetter、session-log、session-report、handout-maker、session-calendar（2026-10-27 另外加入）、pdf-compress（2026-10-28 另外加入）、plot-deck（2026-11-15 另外加入） |
-| G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | pair-maker、character-select、magic-circle、acrylic-goods |
-| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame |
-| G9 跑團輔助（2026-11-06 由「CoC 跑團輔助」改名：收錄不限 CoC） | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet（由 trpg-lab 拆出）；combat-tracker、5e-calc、fantasy-gen（2026-11 另外加入；系統通用的先攻追蹤、5e 的速查與奇幻隨機產生器，共用 `core/srd5`、`core/combat`、`core/mirror`）；floria-veins（2026-11-10 另外加入；『翠緑のフローリア』的魔法脈繪圖板，用共用的 PanZoomViewport 盤面）；yuyake-sheet（2026-12-01 另外加入；『夕色染空』〔ゆうやけこやけ〕的角色卡，做法照 coc-sheet） |
-| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | map-editor、grid-maker、range-ruler（由 trpg-lab 拆出）、battlemap（從 G8 移來）、map-fx（2026-10-25 另外加入；和 screenshot-fx 共用 core/imagefx，進階 3D 用 three.js）；tile-map（2026-11-05 另外加入；點陣圖塊編輯器，共用 PanZoomViewport 盤面與 core/grid，不用 Fabric） |
+| G1 文字演出 | 文字排版（直書、禁則、自動縮小）、逐字動畫時間軸、字型 | textbox、text-fx、text-path、collage-letter、typewriter、cutin、discord-color、speech-bubble、lyric-fx、rpg-screenshot |
+| G2 轉場與動態 | 時間軸、遮罩與轉場、圖片動態 | apng-wipe、scene-transition、loading-maker、bg-motion、screenshot-fx、char-cutin |
+| G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker |
+| G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame |
+| G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch |
+| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck |
+| G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card |
+| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer |
+| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet |
+| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section |
+
+<!-- tools:groups:end -->
+
+上表的「工具」是各群組目前已上線的工具（registry 的順序）。以前寫在表裡的異動：
+
+- G4：ui-frame 2026-10-27 另外加入。
+- G6：session-calendar（2026-10-27）、pdf-compress（2026-10-28）、plot-deck（2026-11-15）另外加入。
+- G9：2026-11-06 由「CoC 跑團輔助」改名（收錄不限 CoC）。coc-dice、coc-npc、coc-sheet 由 trpg-lab 拆出；combat-tracker、5e-calc、fantasy-gen 2026-11 另外加入（系統通用的先攻追蹤、5e 的速查與奇幻隨機產生器，共用 `core/srd5`、`core/combat`、`core/mirror`）；floria-veins 2026-11-10 另外加入（『翠緑のフローリア』的魔法脈繪圖板，用共用的 PanZoomViewport 盤面）；yuyake-sheet 2026-12-01 另外加入（『夕色染空』〔ゆうやけこやけ〕的角色卡，做法照 coc-sheet）。
+- G10：map-editor、grid-maker、range-ruler 由 trpg-lab 拆出；battlemap 從 G8 移來；map-fx 2026-10-25 另外加入（和 screenshot-fx 共用 core/imagefx，進階 3D 用 three.js）；tile-map 2026-11-05 另外加入（點陣圖塊編輯器，共用 PanZoomViewport 盤面與 core/grid，不用 Fabric）。
 
 G9 的決定（2026-10-08，使用者裁定）：trpg-lab 拆成 6 個工具（擲骰＋傷害計算合成 coc-dice、方格＋六角格合成 grid-maker、兩個量尺合成 range-ruler）、
 實驗室首頁與共用頁首捨棄（舊網址轉址）；anime-rig 維持獨立工具、放 G3；地圖編輯器用 Fabric（從 npm 打包，舊地圖可以搬過來）；

@@ -4,7 +4,8 @@
   "private": true,
   "description": "TRPG 網頁工具合輯（繁體中文）；網站在 web/，這裡只有 repo 的靜態檢查",
   "scripts": {
-    "test": "node tests/smoke.mjs"
+    "test": "node tests/smoke.mjs",
+    "sync-docs": "node scripts/sync-docs.mjs"
   },
   "license": "MIT"
 }
