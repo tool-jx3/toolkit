@@ -79,10 +79,10 @@ function coverage(
 }
 
 describe('E54～E57：效果與分類', () => {
-  it('57 種效果；E54～E57 在新的「剪影」類，形狀是四種剪影', () => {
-    expect(EFFECTS).toHaveLength(57);
+  it('E54～E57 在「剪影」類，形狀是四種剪影（2026-12-05 起共 64 種、11 類）', () => {
+    expect(EFFECTS).toHaveLength(64);
     expect(CATEGORIES.map((c) => c.label)).toContain('剪影');
-    expect(CATEGORIES).toHaveLength(10);
+    expect(CATEGORIES).toHaveLength(11);
     for (const id of IDS) {
       const e = effectById(id);
       expect(e.category).toBe('silhouette');

@@ -720,9 +720,9 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'coc-sheet',
-    name: 'CoC 7 版調查員角色卡',
+    name: 'CoC 調查員角色卡',
     summary:
-      '在瀏覽器填好 CoC 7 版調查員角色卡：屬性的困難／極限、HP、SAN、DB、移動力與技能點數自動算，可以管理多張角色卡、裁切頭像，印成 A4 兩頁或存成 PDF、PNG，也能複製成 CCFOLIA 角色。',
+      '在瀏覽器填好 CoC 調查員角色卡（支援 7 版與 6 版）：屬性、HP、SAN、DB、移動力與技能點數自動算，可以管理多張角色卡、裁切頭像，印成 A4 兩頁或存成 PDF、PNG，也能複製成 CCFOLIA 角色。',
     group: 'G9',
     status: 'live',
     inspiration: {
@@ -1129,6 +1129,18 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: {
       name: 'mrkb-fvtt-modules/fvtt-gss',
       url: 'https://github.com/mrkb-fvtt-modules/fvtt-gss',
+    },
+  },
+  {
+    id: 'skill-card',
+    name: '技能卡產生器',
+    summary:
+      '把角色的技能排成一張卡：角色卡（立繪、稱號、稀有度、特徵、HP 與速度、三種攻擊類型的抗性）與奧義卡（等級、精神與各屬性的消耗、屬性抗性），技能有屬性、攻擊類型、硬幣、威力與等級，說明裡用 [名字] 插入帶圖示的關鍵字。7 個屬性與關鍵字都能自己改；也可以載入自己準備的素材包，改用那些圖畫。匯出 PNG（一張或全部）。',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'ggbb0711/limbus-id-creator',
+      url: 'https://github.com/ggbb0711/limbus-id-creator',
     },
   },
 ];

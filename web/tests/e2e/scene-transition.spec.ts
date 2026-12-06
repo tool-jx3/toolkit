@@ -7,11 +7,14 @@
  * - 匯出：WebP（解析 RIFF：VP8X、ANIM 播放次數、每格延遲）、APNG（acTL、fcTL 延遲）、檔名（倒著播放的後綴）、
  *   狀態列的完成訊息；不支援 WebP 的瀏覽器（模擬）；匯出錯誤（模擬）。
  * - 剪影 E54～E57（2026-11-20）：形狀設定、預覽的第一格與最後一格、APNG 的最後一格整片不透明。
+ * - 碎裂與燃燒 E58～E64（2026-12-05）：形狀設定、只有一種轉場方式時不顯示、頭尾的畫面、效果用的圖
+ *   （選圖、復原、匯出、重新整理後還在、拿掉）。
  * - 預覽的立繪（2026-11-20）：加入、疊的順序、拖曳、拖角、方向鍵、大小滑桿、拿掉；背景圖與立繪重新整理後還在；
  *   不進匯出（有沒有立繪匯出的檔案逐位元組相同）、不進復原。
  * - 390／360／320 寬沒有橫向捲動；1280／390 視覺基準圖。
  */
 import { readFileSync } from 'node:fs';
+import { crc32, deflateSync } from 'node:zlib';
 import { expect, type Page, test } from '@playwright/test';
 import { getTool, outputDir } from '../../src/registry';
 import { composeApng, parseApng } from '../helpers/png';
@@ -583,6 +586,142 @@ test.describe('剪影（E54～E57）', () => {
   });
 });
 
+/** 單色的 PNG（w × h，不透明） */
+function solidPng(w: number, h: number, [r, g, b]: [number, number, number]): Buffer {
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(crc32(body) >>> 0);
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  const raw = Buffer.alloc((w * 3 + 1) * h);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) raw.set([r, g, b], y * (w * 3 + 1) + 1 + x * 3);
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+test.describe('碎裂與燃燒（E58～E64）', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 1280, height: 900 } });
+
+  test('形狀設定依效果出現；只有一種轉場方式時不顯示；預覽的頭尾', async ({ page }) => {
+    const errors = await open(page);
+    await chooseEffect(page, '紙張燒盡');
+    await expect(page.getByTestId('st-effect-desc')).toContainText('燒');
+    await expect(page.getByRole('combobox', { name: '起火的位置' })).toHaveText('沿方向');
+    await expect(page.getByRole('combobox', { name: '方向' })).toHaveText('從下到上');
+    await expect(page.getByRole('slider', { name: '火星與灰' })).toHaveAttribute(
+      'aria-valuenow',
+      '50',
+    );
+    await expect(page.getByRole('button', { name: '選擇圖片' })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: '轉場方式' })).toBeVisible();
+    const frames = await hook<number>(page, '(t) => t.preview().frames');
+    /* 狀態列的影格數分段算（2026-12-06）：算完後和合併後的影格數一致 */
+    await expect.poll(() => hook<boolean>(page, '(t) => t.preview().pending')).toBe(false);
+    const merged = await hook<number>(page, '(t) => t.preview().merged');
+    await expect(status(page)).toHaveText(new RegExp(`^輸出 1280x720・${merged} 格・`));
+    await seekFrame(page, 0);
+    await expect.poll(async () => (await pixel(page, 240, 135))[3]).toBe(0);
+    await seekFrame(page, frames - 1);
+    await expect.poll(() => pixel(page, 5, 5)).toEqual([11, 8, 6, 255]);
+    await choose(page, '起火的位置', '從中心');
+    await expect(page.getByRole('slider', { name: '起火點（左右位置）' })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: '方向' })).toHaveCount(0);
+
+    await chooseEffect(page, '玻璃裂開');
+    await expect(page.getByRole('combobox', { name: '轉場方式' })).toHaveCount(0);
+    await expect(page.getByText('裂痕的顏色', { exact: true })).toBeVisible();
+    await expect(page.getByRole('slider', { name: '裂痕條數' })).toHaveAttribute(
+      'aria-valuenow',
+      '16',
+    );
+    await expect(page.getByRole('slider', { name: '震動' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '選擇圖片' })).toHaveCount(0);
+
+    await chooseEffect(page, '玻璃粉碎');
+    await expect(page.getByRole('combobox', { name: '碎法' })).toHaveText('從裂開的樣子碎掉');
+    await expect(page.getByRole('slider', { name: '震動' })).toHaveCount(0);
+    await choose(page, '碎法', '先裂開再碎掉');
+    await expect(page.getByRole('slider', { name: '震動' })).toBeVisible();
+    await page.getByRole('combobox', { name: '轉場方式' }).click();
+    await expect(page.getByRole('option')).toHaveText([/^蓋上/, /^揭開/]);
+    await page.keyboard.press('Escape');
+
+    await chooseEffect(page, '牆面崩塌');
+    await expect(page.getByRole('combobox', { name: '轉場方式' })).toHaveCount(0);
+    await expect(page.getByRole('combobox', { name: '崩塌前的裂痕' })).toHaveText('一擊');
+    await expect(page.getByRole('slider', { name: '碎塊數（約）' })).toHaveAttribute(
+      'aria-valuenow',
+      '70',
+    );
+    const wallFrames = await hook<number>(page, '(t) => t.preview().frames');
+    await seekFrame(page, 0);
+    await expect.poll(() => pixel(page, 240, 135)).toEqual([14, 14, 16, 255]);
+    await seekFrame(page, wallFrames - 1);
+    await expect.poll(async () => (await pixel(page, 240, 135))[3]).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('效果用的圖：選圖、復原與重做、匯出帶著圖、重新整理後還在、拿掉', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = await open(page);
+    await chooseEffect(page, '紙張燒盡');
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.getByRole('button', { name: '選擇圖片' }).click(),
+    ]);
+    await chooser.setFiles({
+      name: 'next.png',
+      mimeType: 'image/png',
+      buffer: solidPng(32, 18, [51, 102, 204]),
+    });
+    await expect(page.getByTestId('st-effect-image-thumb')).toBeVisible();
+    const id = await hook<string>(page, '(t) => t.data().image');
+    expect(id).toMatch(/^a[0-9a-f]{16,}$/);
+    /* 燒過的地方是圖：最後一格整片是圖的顏色（設定改了約 0.12 秒後預覽才重算並回到開頭，所以每次重新移到最後一格） */
+    const frames = await hook<number>(page, '(t) => t.preview().frames');
+    await expect
+      .poll(async () => {
+        await seekFrame(page, frames - 1);
+        return pixel(page, 5, 5);
+      })
+      .toEqual([51, 102, 204, 255]);
+    /* 選圖記一步復原 */
+    await page.getByRole('button', { name: '復原' }).click();
+    expect(await hook<string>(page, '(t) => t.data().image')).toBe('');
+    await expect(page.getByTestId('st-effect-image-thumb')).toHaveCount(0);
+    await page.getByRole('button', { name: '重做' }).click();
+    await expect(page.getByTestId('st-effect-image-thumb')).toBeVisible();
+    /* 匯出（APNG 640 × 360）：最後一格是圖 */
+    await choose(page, '輸出尺寸', '640 × 360');
+    await page.getByRole('radio', { name: 'APNG（.png）' }).click();
+    const file = await exportFile(page, /^匯出 APNG/);
+    const shown = composeApng(parseApng(new Uint8Array(file.bytes)));
+    const last = shown[shown.length - 1];
+    expect(Array.from(last.slice(0, 4))).toEqual([51, 102, 204, 255]);
+    /* 重新整理：圖還在（存在這個瀏覽器） */
+    await page.reload();
+    await expect(page.getByTestId('st-effect-image-thumb')).toBeVisible();
+    expect(await hook<string>(page, '(t) => t.data().image')).toBe(id);
+    await page.getByRole('button', { name: '拿掉圖片' }).click();
+    expect(await hook<string>(page, '(t) => t.data().image')).toBe('');
+    await expect(page.getByRole('button', { name: '選擇圖片' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('預覽的立繪', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 1280, height: 900 } });
 
@@ -844,7 +983,16 @@ test.describe('版面', () => {
   test('視覺回歸：390 寬（手機）沒有橫向捲動', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const errors = await open(page);
-    for (const name of ['方格斜向長出', '黑幕＋字幕', '旋轉夾合成光線', '花瓣飛舞', '蝙蝠群']) {
+    for (const name of [
+      '方格斜向長出',
+      '黑幕＋字幕',
+      '旋轉夾合成光線',
+      '花瓣飛舞',
+      '蝙蝠群',
+      '紙張燒盡',
+      '玻璃粉碎',
+      '牆面崩塌',
+    ]) {
       await chooseEffect(page, name);
       await noHorizontalScroll(page);
     }
@@ -872,6 +1020,9 @@ test.describe('版面', () => {
       await noHorizontalScroll(page);
       await chooseEffect(page, '蝙蝠群');
       await choose(page, '飛來的方式', '從四周合攏');
+      await noHorizontalScroll(page);
+      /* 碎裂與燃燒：效果用的圖那一列（按鈕＋說明） */
+      await chooseEffect(page, '玻璃粉碎');
       await noHorizontalScroll(page);
       expect(errors).toEqual([]);
     }

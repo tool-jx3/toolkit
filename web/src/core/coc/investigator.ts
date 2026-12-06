@@ -61,6 +61,21 @@ export function skillPointBudgets(values: { EDU?: number | null; INT?: number | 
   };
 }
 
+/**
+ * 6 版的技能點數（coc-sheet 的 6 版，2026-12-05）：職業 EDU×20、興趣 INT×10（屬性是 3～18 這種原始值；沒有值時 null）。
+ */
+export function skillPointBudgets6(values: { EDU?: number | null; INT?: number | null }): {
+  occupation: number | null;
+  interest: number | null;
+} {
+  const ok = (v: number | null | undefined): v is number =>
+    typeof v === 'number' && Number.isFinite(v);
+  return {
+    occupation: ok(values.EDU) ? values.EDU * 20 : null,
+    interest: ok(values.INT) ? values.INT * 10 : null,
+  };
+}
+
 /** 從自由輸入的年齡文字取出歲數（「42」「42 歲」「４２」→ 42；讀不到時 null） */
 export function parseAge(text: string): number | null {
   const m = text.normalize('NFKC').match(/\d+/);

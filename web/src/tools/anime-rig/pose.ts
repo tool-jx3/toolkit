@@ -4,6 +4,25 @@
  * 參考原作 Anime2.5DRig（MIT）app.js 的 prepareLayers、deform、updateSprings、animate 改寫，數值與順序相同：
  * 同一組參數畫出來的網格與原作一致（亂數由呼叫端給，測試可以固定）。
  */
+
+import { type ActValues, IdleActing, zeroAct } from './acting';
+import { isFrontArm, isHangingArm, type LimbSlot, turnAbout } from './arms';
+import {
+  defaultExtras,
+  EXPRESSION_KEYS,
+  EXTRA_KEYS,
+  type ExpressionFrame,
+  type Extras,
+  EYE_VIEW_PARTS,
+  eyeDrawingAlpha,
+  isMouthDrawing,
+  type MouthLayers,
+  type MouthView,
+  mouthRestWeight,
+  resolveMouth,
+  trackedLaugh,
+  viewAlpha,
+} from './expression';
 import {
   type AnchorOffsets,
   clamp,
@@ -12,7 +31,7 @@ import {
   type ParamKey,
   type Params,
 } from './params';
-import type { RigAnchors, RigPart } from './rigger';
+import type { RigAnchors, RigPart, Side } from './rigger';
 import { partBase } from './rigger';
 import { meshSize, type SpringState, spring } from './runtime';
 
@@ -52,12 +71,26 @@ export interface LayerRuntime extends Omit<RigPart, 'img' | 'opacity'> {
   spr: StrandSpring[] | null;
   /** 瀏海三區塊的權重（頂點數 × 3） */
   bw: Float32Array | null;
+  /** 分開的手臂（still2rig-psd；engine 建好網格後加上，規格 F111） */
+  limb?: LimbSlot;
+  /** 每個頂點的顯露比例（只有眼淚，由上往下顯露；其他 null，規格 F109） */
+  vis?: Float32Array | null;
 }
 
-/** 部件 → 網格（一格約 42 px，有物理的 30 px，依畫布寬比例放大，最小 0.6 倍）與髮束權重 */
+/** 眼淚的網格每邊至少這麼多格（由上往下顯露、跟著下眼瞼，要細一點） */
+const TEAR_GRID = 40;
+
+/** still2rig-psd 的擺動部位（袖子、髮帶、領結）：用耳飾、尾巴的鐘擺，但不加尾巴那樣 2.5 倍的風（規格 F113） */
+export const DETAIL_SWAY: ReadonlySet<string> = new Set(['sleeve', 'hair ribbon', 'neck ribbon']);
+
+/** 部件 → 網格（一格約 42 px，有物理的 30 px，分開的手臂 22 px〔肩膀附近要彎〕；依畫布寬比例放大，最小 0.6 倍）與髮束權重 */
 export function prepareLayer(part: RigPart, canvasW: number): LayerRuntime {
-  const cell = (part.phys ? 30 : 42) * Math.max(0.6, canvasW / 768);
-  const { nx, ny } = meshSize(part.w, part.h, cell);
+  const bn0 = partBase(part.name);
+  const cell = (part.phys ? 30 : isHangingArm(bn0) ? 22 : 42) * Math.max(0.6, canvasW / 768);
+  const tear = bn0 === 'tears' && part.fade === 'overlay';
+  const grid = meshSize(part.w, part.h, cell);
+  const nx = tear ? Math.max(grid.nx, TEAR_GRID) : grid.nx;
+  const ny = tear ? Math.max(grid.ny, TEAR_GRID) : grid.ny;
   const nv = (nx + 1) * (ny + 1);
   const base = new Float32Array(nv * 2);
   const uv = new Float32Array(nv * 2);
@@ -105,6 +138,7 @@ export function prepareLayer(part: RigPart, canvasW: number): LayerRuntime {
     spr: null,
     bw: null,
   };
+  if (tear) L.vis = new Float32Array(nv).fill(1);
   const S = part.strands;
   if (S?.length) {
     const nS = S.length;
@@ -251,9 +285,37 @@ export interface BlinkInfo {
   variant: 1 | 2;
 }
 
-/** 部件這一格的不透明度（閉眼／閉嘴的交叉淡化；規格 F46 眼睛、嘴巴） */
+/**
+ * 部件這一格的不透明度（閉眼／閉嘴的交叉淡化；規格 F46 眼睛、嘴巴）。
+ * 有表情圖層的模型給 xf（規格 1.16）：眼睛依那一邊的畫、嘴巴依選到的畫、臉紅與眼淚等依強度；沒給時和以前相同（表情圖層不顯示）。
+ */
 export function fadeAlpha(
-  L: Pick<LayerRuntime, 'fade' | 'side'>,
+  L: { fade: LayerRuntime['fade']; side: Side | null; bn?: string },
+  e: Frame,
+  alt: { L: boolean; R: boolean },
+  blinkVariant: 1 | 2,
+  xf?: ExpressionFrame | null,
+): number {
+  if (xf && L.bn) {
+    const bn = L.bn;
+    if (L.side && EYE_VIEW_PARTS.has(bn)) {
+      const neutral = baseFadeAlpha(L, e, alt, blinkVariant);
+      const open = L.side === 'L' ? e.eyeOpenL : e.eyeOpenR;
+      return viewAlpha(xf.eyes[L.side], (d) => eyeDrawingAlpha(bn, L.fade, d, open, neutral));
+    }
+    if (L.fade === 'mouthOpen')
+      return bn === xf.mouth.open ? baseFadeAlpha(L, e, alt, blinkVariant) : 0;
+    if (L.fade === 'mouthClose')
+      return bn === xf.mouth.close ? baseFadeAlpha(L, e, alt, blinkVariant) : 0;
+    if (L.fade === 'blush') return xf.x.blush;
+    if (L.fade === 'overlay')
+      return bn === 'tears' ? xf.x.tears : bn === 'sweat' ? xf.x.sweat : xf.x.angerMark;
+  }
+  return baseFadeAlpha(L, e, alt, blinkVariant);
+}
+
+function baseFadeAlpha(
+  L: { fade: LayerRuntime['fade']; side: Side | null },
   e: Frame,
   alt: { L: boolean; R: boolean },
   blinkVariant: 1 | 2,
@@ -272,7 +334,16 @@ export function fadeAlpha(
   if (L.fade === 'mouthOpen') return smooth((e.mouthOpen - (0.05 + e.mouthEase * 0.35)) / 0.12);
   if (L.fade === 'mouthClose')
     return 1 - smooth((e.mouthOpen - (0.05 + e.mouthEase * 0.35)) / 0.12);
+  /* 表情圖層沒有表情的資料時不顯示（強度預設 0） */
+  if (L.fade === 'eyeSmile' || L.fade === 'eyeDrawn' || L.fade === 'blush' || L.fade === 'overlay')
+    return 0;
   return 1;
+}
+
+/** 分開的手臂（still2rig-psd）這一格畫不畫：同一邊的「手放在身前」的圖和一般的不會同時出現（規格 F111、D27） */
+export function armAlpha(L: { bn: string; limb?: LimbSlot }): number {
+  if (L.limb) return L.limb.shown ? 1 : 0;
+  return isFrontArm(L.bn) ? 0 : 1;
 }
 
 const FRONTISH: Record<string, true> = { 'front hair': true, 'side hair': true, ahoge: true };
@@ -282,7 +353,61 @@ export interface DeformContext extends PoseAnchors {
   phys: boolean;
   /** 胸部晃動的位移 */
   bounceDy: number;
+  /** 一般的嘴在成對的嘴裡的比例（形狀（笑）的變形乘上這個；沒給＝1，規格 F110） */
+  mouthBase?: number;
+  /** 表情圖層的強度（眼淚、汗、生氣符號的動態用；沒有表情圖層時不給，規格 F109） */
+  extra?: Extras;
 }
+
+/**
+ * 疊上去的表情跟著強度動（規格 F109、3.8）：每個部件一組常數，頂點迴圈裡套用。
+ * - 眼淚：顯露到 上緣＋強度 × 高（交界淡化高的 8%）；上緣跟著下眼瞼（閉眼時往閉眼的位置），下緣不動。
+ * - 汗：淡入時從上面滑下來，差 (1 − 強度) × 5 × 臉的比例。
+ * - 生氣符號：從 0.75 倍放大到 1 倍（smoothstep）。
+ */
+interface OverlayMotion {
+  /** 顯露的交界（畫布 y；眼淚）與淡化的寬度 */
+  edge: number;
+  feather: number;
+  /** 上緣跟著下眼瞼移動的量（px；眼淚） */
+  lidShift: number;
+  /** 往上的位移（px；汗） */
+  rise: number;
+  /** 以部件中心縮放（生氣符號） */
+  scale: number;
+}
+
+function overlayMotion(
+  L: Pick<LayerRuntime, 'bn' | 'y' | 'h'>,
+  x: Extras,
+  eye: { y1: number; closeY: number } | undefined,
+  open: number,
+  FS: number,
+): OverlayMotion | null {
+  if (L.bn === 'tears') {
+    const lid = eye ? (eye.closeY - eye.y1) * (1 - open) : 0;
+    return {
+      edge: L.y + L.h * x.tears,
+      feather: Math.max(1, L.h * 0.08),
+      lidShift: lid,
+      rise: 0,
+      scale: 1,
+    };
+  }
+  if (L.bn === 'sweat')
+    return { edge: Infinity, feather: 1, lidShift: 0, rise: 5 * FS * (1 - x.sweat), scale: 1 };
+  if (L.bn === 'anger_mark')
+    return {
+      edge: Infinity,
+      feather: 1,
+      lidShift: 0,
+      rise: 0,
+      scale: 0.75 + 0.25 * smooth(x.angerMark),
+    };
+  return null;
+}
+
+const LIMB_PT = { x: 0, y: 0 };
 
 /** 部件的網格變形（寫進 L.cur） */
 export function deform(L: LayerRuntime, e: Frame, ctx: DeformContext): void {
@@ -311,12 +436,23 @@ export function deform(L: LayerRuntime, e: Frame, ctx: DeformContext): void {
   const ampK = kind === 'acc' ? e.accAmp * 1.4 : kind === 'fh' ? e.fhAmp : e.physAmp;
   const softK = kind === 'acc' ? 0.8 : kind === 'fh' ? e.fhSoft : e.soft;
   const powA = kind === 'acc' ? 1.2 : kind === 'fh' ? 1.8 : 2.1;
+  const limb = L.limb?.swing.ang ? L.limb : null;
+  const over =
+    L.fade === 'overlay' && ctx.extra ? overlayMotion(L, ctx.extra, EA, vOpen, FS) : null;
+  const mouthDrawing = isMouthDrawing(bn);
+  const form = ctx.mouthBase === undefined ? e.mouthForm : e.mouthForm * ctx.mouthBase;
   for (let k = 0; k < n; k += 2) {
     let x = b[k];
     let y = b[k + 1];
     const vi = k >> 1;
-    /* 閉眼／嘴巴的縮放 */
-    if (EA && (bn === 'eye_close' || bn === 'eye_close2')) {
+    /* 分開的手臂：先以肩膀為軸轉（規格 F111） */
+    if (limb) {
+      turnAbout(limb.limb, limb.weights[vi], x, y, limb.swing.ang, LIMB_PT);
+      x = LIMB_PT.x;
+      y = LIMB_PT.y;
+    }
+    /* 閉眼／笑眼／嘴巴的縮放 */
+    if (EA && (bn === 'eye_close' || bn === 'eye_close2' || bn === 'eye_smile')) {
       const sE = eyeSide === 'L' ? e.eyeScaleL : e.eyeScaleR;
       if (sE !== 1) {
         const cxE = (EA.x0 + EA.x1) / 2;
@@ -325,7 +461,15 @@ export function deform(L: LayerRuntime, e: Frame, ctx: DeformContext): void {
         y = cyE + (y - cyE) * sE;
       }
     }
-    if (bn === 'mouth_open' || bn === 'mouth_close') {
+    if (over) {
+      if (L.vis) L.vis[vi] = smooth((over.edge - y) / over.feather);
+      y += over.lidShift * Math.max(0, 1 - (y - L.y) / L.h) - over.rise;
+      if (over.scale !== 1) {
+        x = bcx + (x - bcx) * over.scale;
+        y = bcy + (y - bcy) * over.scale;
+      }
+    }
+    if (mouthDrawing) {
       const sM = e.mouthScale;
       if (sM !== 1) {
         x = A.mouth.cx + (x - A.mouth.cx) * sM;
@@ -376,7 +520,7 @@ export function deform(L: LayerRuntime, e: Frame, ctx: DeformContext): void {
     if (L.fade === 'mouthOpen') {
       y = A.mouth.y0 + (y - A.mouth.y0) * (0.5 + 0.5 * mo);
       const q = (Math.abs(x - A.mouth.cx) / (mHalfW + 4)) ** 1.5;
-      y -= e.mouthForm * 6 * FS * (q - 0.35);
+      y -= form * 6 * FS * (q - 0.35);
     }
     if (L.fade === 'mouthClose') {
       y += e.mouthCY * 14 * FS;
@@ -482,7 +626,7 @@ export function updateSprings(
   for (const L of layers) {
     if (!L.spr) continue;
     const base = L.group === 'head' ? headDX : bodyDX;
-    const windScale = L.phys === 'sway' && L.group !== 'head' ? 2.5 : 1;
+    const windScale = L.phys === 'sway' && L.group !== 'head' && !DETAIL_SWAY.has(L.bn) ? 2.5 : 1;
     for (const sp of L.spr) {
       const w = wind
         ? (1.8 * Math.sin(t * 0.8 + sp.phase) + 1.0 * Math.sin(t * 1.9 + sp.phase * 2.3)) *
@@ -546,7 +690,16 @@ export interface AnimateInput {
   mouse: { x: number; y: number } | null;
   /** 麥克風的音量（0～1），沒開時 null */
   mic: number | null;
+  /** 姿勢待機（規格 F112）；沒給＝關 */
+  act?: boolean;
+  /** 表情圖層的強度（滑桿；規格 1.16）；沒給＝全部 0 */
+  extra?: Extras;
+  /** 模型有的嘴巴的畫（成對的嘴、攝影機的笑臉選笑嘴；規格 F110）；沒給＝只有一般的嘴 */
+  mouth?: { layers: MouthLayers; has: ReadonlySet<string> } | null;
 }
+
+/** 姿勢待機開著時，待機動作的搖擺只剩 0.336 倍（原作：底下的搖擺 0.12 × 待機的 2.8 倍） */
+export const ACT_SWAY = 0.12 * 2.8;
 
 /**
  * 自動動作的狀態機（待機、眨眼、隨機動作、隨機嘴型、瞳孔彈跳、呼吸、平滑）。
@@ -567,6 +720,14 @@ export class Animator {
   private nextTalkState = 0;
   private nextSyl = 0;
   private camPhysScale = 1;
+  /** 表情圖層的強度（平滑之後；規格 1.16） */
+  readonly x: Extras = defaultExtras();
+  /** 姿勢待機的值（手臂、手放在身前給 engine 的手臂；規格 F112） */
+  act: ActValues = zeroAct();
+  private acting = new IdleActing();
+  private actOn = false;
+  /** 這一格的嘴巴的畫（有成對的嘴時） */
+  mouthView: (MouthView & { shape: 'base' | 'laugh' | 'round' | 'frown' }) | null = null;
 
   constructor(
     initial: Params,
@@ -585,8 +746,9 @@ export class Animator {
   }
 
   /** 參數直接跳到目標（不平滑；換模型、離開錨點編輯時） */
-  snap(target: Params): void {
+  snap(target: Params, extra?: Extras): void {
     Object.assign(this.cur, target);
+    if (extra) Object.assign(this.x, extra);
   }
 
   /** 一格（now：模擬時間 ms，dt：秒） */
@@ -617,13 +779,33 @@ export class Animator {
       tgt.eyeX = clamp(m.x * 1.2, -1, 1);
       tgt.eyeY = clamp(-m.y * 0.8, -1, 1);
     }
-    if (auto.idle && !camLive) {
+    /* 姿勢待機（規格 F112）：開著時取代隨機動作，待機的搖擺變小 */
+    const actOn = !!input.act && !camLive;
+    if (actOn && !this.actOn) this.acting.reset();
+    this.actOn = actOn;
+    if (auto.idle && !camLive && !actOn) {
       tgt.angleX += 0.13 * Math.sin(t * 0.42) + 0.05 * Math.sin(t * 1.13);
       tgt.angleY += 0.08 * Math.sin(t * 0.31 + 1.7);
       tgt.angleZ += 0.07 * Math.sin(t * 0.23 + 0.5);
       tgt.body += 0.1 * Math.sin(t * 0.19 + 2.1);
+    } else if (auto.idle && actOn) {
+      tgt.angleX += ACT_SWAY * (0.13 * Math.sin(t * 0.42) + 0.05 * Math.sin(t * 1.13));
+      tgt.angleY += ACT_SWAY * 0.08 * Math.sin(t * 0.31 + 1.7);
+      tgt.angleZ += ACT_SWAY * 0.07 * Math.sin(t * 0.23 + 0.5);
+      tgt.body += ACT_SWAY * 0.1 * Math.sin(t * 0.19 + 2.1);
     }
-    if (auto.rand && !camLive) {
+    if (actOn) {
+      const v = this.acting.advance(t, rand, this.act);
+      tgt.angleX = clamp(tgt.angleX + v.ax, -1, 1);
+      tgt.angleY = clamp(tgt.angleY + v.ay, -1, 1);
+      tgt.angleZ = clamp(tgt.angleZ + v.az, -1, 1);
+      tgt.body = clamp(tgt.body + v.bd, -1, 1);
+      tgt.eyeX = clamp(tgt.eyeX + v.ex, -1, 1);
+      tgt.eyeY = clamp(tgt.eyeY + v.ey, -1, 1);
+    } else {
+      for (const k of Object.keys(this.act) as (keyof ActValues)[]) this.act[k] = 0;
+    }
+    if (auto.rand && !camLive && !actOn) {
       const r = this.rnd;
       if (now > this.nextRnd) {
         this.nextRnd = now + 1400 + rand() * 2600;
@@ -695,7 +877,22 @@ export class Animator {
       tgt[k] = clamp(tgt[k], lo, hi);
       cur[k] += (tgt[k] - cur[k]) * kSmooth;
     }
+    if (input.extra) this.stepExtras(input, cam, kSmooth);
     const e: Frame = { ...cur, irisBounceX: 1, irisBounceY: 1, breath: 0, breathHead: 0 };
+    if (input.mouth) {
+      /* 成對的嘴（規格 F110）：選畫；沒有成對閉嘴的笑嘴與圓嘴在不說話時也微微張開 */
+      const voice = input.mic !== null ? Math.max(input.mic, cam?.mo ?? 0) : cam ? cam.mo : null;
+      this.mouthView = resolveMouth(
+        this.x,
+        input.mouth.layers,
+        input.mouth.has,
+        this.mouthView?.shape ?? 'base',
+      );
+      const rest = this.mouthView.restOpen * mouthRestWeight(voice);
+      if (rest > e.mouthOpen) e.mouthOpen = Math.min(1, rest);
+    } else {
+      this.mouthView = null;
+    }
     if (this.irisBounceT >= 0) {
       const p = this.irisBounceT / 0.52;
       const damp = Math.exp(-2.2 * p);
@@ -713,6 +910,25 @@ export class Animator {
     e.breath = 0.5 + 0.5 * Math.sin((t * 2 * Math.PI) / 3.4);
     e.breathHead = 0.5 + 0.5 * Math.sin((t * 2 * Math.PI) / 3.4 - 0.6); /* 頭比胸口慢一點 */
     return e;
+  }
+
+  /** 表情圖層的強度：和參數一樣平滑，差 0.001 以內直接採用（換畫的門檻要剛好到）；攝影機的笑臉選笑嘴 */
+  private stepExtras(input: AnimateInput, cam: CamValues | null, kSmooth: number): void {
+    const tx = { ...(input.extra as Extras) };
+    const m = input.mouth;
+    if (
+      cam &&
+      m?.layers.laugh &&
+      m.has.has('mouth_close') &&
+      m.has.has('mouth_open') &&
+      EXPRESSION_KEYS.every((k) => Math.abs(tx[k]) <= 0.001)
+    )
+      tx.mouthLaugh = trackedLaugh(cam.mf);
+    for (const k of EXTRA_KEYS) {
+      const v = clamp(tx[k], 0, 1);
+      this.x[k] += (v - this.x[k]) * kSmooth;
+      if (Math.abs(v - this.x[k]) < 0.001) this.x[k] = v;
+    }
   }
 }
 

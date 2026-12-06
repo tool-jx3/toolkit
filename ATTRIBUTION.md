@@ -63,7 +63,7 @@
 | `height-board` | 立繪身高比較板 | [woolwag3338/character-height-board](https://github.com/woolwag3338/character-height-board) | `b8a22a1` |
 | `emotion-maker` | 表情產生器 | [sotsotssi/emotion-maker](https://github.com/sotsotssi/emotion-maker) | `b8a22a1` |
 | `cutin` | 切入素材產生器 | [Taku-Taku-Taku/cutin-maker](https://github.com/Taku-Taku-Taku/cutin-maker) | `b8a22a1` |
-| `scene-transition` | 場景轉換素材產生器 | [shiki365/scene-transition-maker](https://github.com/shiki365/scene-transition-maker)、[くま。／演出APNGメーカー](https://github.com/KumachanSteps/trpg-web-tools)（`tools/effect-apng-maker/`，剪影轉場 4 種與預覽的立繪的功能參考，未授權） | `83fd605` |
+| `scene-transition` | 場景轉換素材產生器 | [shiki365/scene-transition-maker](https://github.com/shiki365/scene-transition-maker)、[くま。／演出APNGメーカー](https://github.com/KumachanSteps/trpg-web-tools)（`tools/effect-apng-maker/`，剪影轉場 4 種、碎裂與燃燒 7 種、預覽的立繪與效果用的圖的功能參考，未授權） | `83fd605` |
 | `loading-maker` | 讀取動畫產生器 | [sotsotssi/loading-maker](https://github.com/sotsotssi/loading-maker) | `83fd605` |
 | `bg-motion` | 動態背景產生器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`haikei-motion-maker`）、[utiyoso/kirikae-maker](https://github.com/utiyoso/kirikae-maker)（きりかえメーカー，圖片切換模式的功能參考，未授權） | `83fd605` |
 | `screenshot-fx` | 截圖演出產生器 | [KIIN／スクショ演出スタジオ](https://screenshot-studio-8n8.pages.dev/)（BOOTH 販售的付費工具，條款禁止再散布程式與工具固有的意匠，視同未授權） | —（新收錄，沒有舊版） |
@@ -91,7 +91,7 @@
 | `npc-names` | NPC 名字產生器 | 本站原創，沒有原作（名字資料的出處見下方；考據語料：[弄墨 Inknomu《角色姓名產生器》](https://inknomu.com/namegen/)，CC BY 4.0） | —（新收錄，沒有舊版） |
 | `grid-maker` | 網格產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格產生器合併） | `6957b28` |
 | `range-ruler` | 距離量尺產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格量尺合併） | `6957b28` |
-| `coc-sheet` | CoC 7 版調查員角色卡 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板） | `6b497bd` |
+| `coc-sheet` | CoC 調查員角色卡 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板、6 版模式、多個傷害式、成長紀錄、PNG 嵌入、讀回 CCFOLIA） | `6b497bd` |
 | `map-editor` | 地圖編輯器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生） | `6b497bd`（eugea-map-maker 沒有舊版，參考的原作 commit `a46c068`） |
 | `ai-fail` | AI 誤判梗圖產生器 | [swoonqx/ai-fails-meme-maker](https://github.com/swoonqx/ai-fails-meme-maker)（未授權） | —（新收錄，沒有舊版） |
 | `discord-color` | Discord 彩色文字產生器 | [rebane2001／Discord Colored Text Generator](https://gist.github.com/rebane2001/07f2d8e80df053c70a1576d27eabe97c)（公有領域，Unlicense） | —（新收錄，沒有舊版） |
@@ -135,7 +135,8 @@
 | `char-cutin` | 立繪切入產生器 | [あまやどり／カットインジェネレーター](https://nureenishi.booth.pm/)（BOOTH 販售的工具，使用者上傳的 v1.1.0 體驗版；未授權） | —（新收錄，沒有舊版） |
 | `cross-section` | 斷面圖產生器 | [KIIN／階層・連結マップ制作スタジオ](https://kiin.booth.pm/)（BOOTH 販售的工具，使用者上傳的 Pro v1.0；未授權） | —（新收錄，沒有舊版） |
 | `yuyake-sheet` | 夕色染空角色卡 | [mrkb-fvtt-modules/fvtt-gss](https://github.com/mrkb-fvtt-modules/fvtt-gss)（MIT；Foundry VTT 的ゆうやけこやけ系統） | —（新收錄，沒有舊版） |
-| `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT） | `6957b28` |
+| `skill-card` | 技能卡產生器 | [ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator)（未授權；另讀舊版的重新上傳 AnataAria/limbus-id-creator） | —（新收錄，沒有舊版） |
+| `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
 
 `music-frame` 是照 [docs/refactor/PROCESS.md](docs/refactor/PROCESS.md) 第 6 節「新工具引入流程」直接在新框架做的工具，沒有收錄過原作的副本（原作 commit `0c24db2`）。原作未附授權條款，預設封面、預設文字與說明都由本站自做，只照原作的功能、版面與數值。
 
@@ -231,7 +232,7 @@
 
 `chat-window` 2026-11-20 跟進 shiki365/chat-window-maker v1.12／v1.14（commit `157fcb6`；原作 2026-09-16 起 MIT，這次跟進的部分附 `UPSTREAM_LICENSE`），並參考 yudukiak/ccfoliaCSS（commit `a3e1365`，MIT）做「隱藏介面」分頁（隱藏 CCFOLIA 介面的房間 CSS；選擇器另參考 ngo1009db-hub/ccfolia-obs-css，未授權，只取 CCFOLIA 頁面結構的事實）。`coc-npc`、`coc-sheet` 的參照式聊天面板參考 65256619ko-sudo/TRPG_Char_Maker（commit `57d61bf`，MIT，`UPSTREAM_LICENSE` 加一段）。2026-12-01 跟進 chat-window-maker v1.15（commit `78f19ff`）的「隱藏擲骰訊息」（規格 7.x）。
 
-`scene-transition` 2026-11-20 參考くま。的「演出APNGメーカー」（KumachanSteps/trpg-web-tools 的 `tools/effect-apng-maker/`，v0.42，commit `1d84d98`，限定測試版）補了剪影轉場 4 種（花瓣飛舞、羽毛飄落、眨眼、蝙蝠群）與預覽的立繪。原作沒有授權條款，利用規約禁止轉載與二次利用，2026-11-19 起又請求不要用 AI 等工具複製程式；只參考功能、行為與數值，程式、剪影的外形（程式畫的多邊形）、介面文字都由本站自做，原作用的蝙蝠圖與花瓣、羽毛的曲線不用（規格 D101、6.1 節）。頁尾的靈感來源照舊只有 shiki365/scene-transition-maker。
+`scene-transition` 2026-11-20 參考くま。的「演出APNGメーカー」（KumachanSteps/trpg-web-tools 的 `tools/effect-apng-maker/`，v0.42，commit `1d84d98`，限定測試版）補了剪影轉場 4 種（花瓣飛舞、羽毛飄落、眨眼、蝙蝠群）與預覽的立繪。原作沒有授權條款，利用規約禁止轉載與二次利用，2026-11-19 起又請求不要用 AI 等工具複製程式；只參考功能、行為與數值，程式、剪影的外形（程式畫的多邊形）、介面文字都由本站自做，原作用的蝙蝠圖與花瓣、羽毛的曲線不用（規格 D101、6.1 節）。頁尾的靈感來源照舊只有 shiki365/scene-transition-maker。2026-12-06 照同樣的做法參考同一個工具 v0.57（commit `97cbb60`）補了「碎裂與燃燒」7 種（紙張燒盡、燒穿畫面、玻璃裂開、玻璃粉碎、白幕碎開、牆面龜裂、牆面崩塌）與效果用的圖：只讀原作的設定項目並在瀏覽器裡觀察行為，裂痕、碎片、焦痕與煙都由程式產生，沒有照描原作的圖（規格 D116～D129、6.2 節）。
 
 `char-cutin` 照新工具引入流程直接在新框架做：參考あまやどり的「カットインジェネレーター」（BOOTH 販售，使用者 2026-11-27 上傳的 v1.1.0 體驗版）。原作沒有開放授權，利用規約禁止再散布、轉賣、讓與與改作後散布；只參考功能、六種型的節奏與配置的數值、臉的自動對準的做法，程式、圖形、配色、說明與範例都由本站自做（規格 D18、6 節）。原作的圖示、樣式表與打包的字型檔、函式庫都不用；毛筆字型 Yuji Boku（SIL OFL 1.1）從 Google Fonts 載入，當成可選的字型之一。
 
@@ -239,9 +240,13 @@
 
 `yuyake-sheet` 照新工具引入流程直接在新框架做（2026-12-01，使用者要求找ゆうやけこやけ的開源工具之後選「做成新工具」）：參考 mrkb-fvtt-modules/fvtt-gss（commit `b04f1fb`，MIT，授權全文在 `UPSTREAM_LICENSE`）的資料欄位、奇妙與思念的公式、加強緣分的花費與「ドリームキャッチャー」（夢的分配），另參考 Roll20 的 Golden Sky Stories 角色卡（MIT）的欄位，以及 ggg123124/Yuyake-Koyake-Card-Worker（沒有授權條款，只參考功能：緊密的緣分、資源的紀錄）；程式照本站的結構自己寫。規則書（新紀元社）的特技、弱點清單與說明文不內建，使用者自己填；用詞照使用者自己的規則翻譯（書名「夕色染空」）的術語，規則翻譯的本文沒有放進本站；範例角色是本站自己編的。
 
+`skill-card` 照新工具引入流程直接在新框架做（2026-12-06，使用者問 limbus-id-creator 能不能收之後要求「做技能卡產生器，增加可以載入他們用的素材的功能」）：參考 ggbb0711/limbus-id-creator（commit `e78990b`）的功能、欄位與排版。原作沒有授權條款，只參考功能；程式、卡框、屬性與攻擊類型的圖形、範例卡與關鍵字都由本站自做，遊戲的專有名詞改成通用的說法（角色卡、奧義卡、屬性、精神消耗）。原作前端附的約 600 張圖（從《邊獄公司》〔Project Moon〕拆出或取得，權利在 Project Moon）**不在本 repo、也不由本站下載**：使用者可以自己準備那個圖片資料夾當成「素材包」載入，圖只存在自己的瀏覽器，不放進專案檔；測試用的素材包是程式畫的色塊。
+
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 
 `anime-rig` 參考 852wa/Anime2.5DRig（MIT，原作 commit `7ddbd99`，授權全文在通知檔）的程式改寫：自動綁定、物理與繪製的演算法和數值照原作，舊版與新版拿同一個 PSD 綁定的結果相同（單元測試並排比對過）。原作的範例 PSD（圖畫權利屬於各自的作者）不收，測試用的 PSD 由程式自己畫；原作需要本機 Python 中繼伺服器的 OBS 連動不移植，改成綠幕背景與透明影片的說明。臉部追蹤用 npm 的 @mediapipe/tasks-vision（Apache-2.0）；特徵點模型 `face_landmarker.task`（Apache-2.0，約 3.8 MB）**不在本 repo**：使用者第一次開攝影機追蹤時，瀏覽器從 Google 的 MediaPipe 官方模型網址下載，驗證 SHA-256 後存在瀏覽器裡。2026-10 起相容 [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through)（Apache-2.0）從單張插圖拆出來的 PSD：只照它的輸出格式（圖層名稱、左右分割、深度 PSD 與 `.psd.json`）對應，沒有使用它的程式或模型；測試用的 see-through 風格 PSD 由程式合成。
+
+`anime-rig` 2026-12-06 起認得 shinshin86/still2rig-psd（commit `2537dfc`，MIT，授權全文在 `UPSTREAM_LICENSE` 的第二段）做出的 PSD 圖層：分開的手臂與「手放在身前」、姿勢待機、表情圖層與畫好的表情、成對的嘴、袖子與髮帶的擺動。數值與規則照原作，程式照本站的結構改寫（驗證時手臂與姿勢待機的第一版太接近原作的寫法，重寫後對原作的相同片段在 2.2% 以下，規格 7.2）；原作打包的 ag-psd 與 Apache-2.0 的 JPEG 解碼器沒有帶進來，測試用的 PSD 由程式畫。
 
 `coc-dice`、`coc-npc`、`coc-sheet`、`map-editor`、`grid-maker`、`range-ruler` 由違法建築的 TRPG 實驗室拆開改寫，見下面「trpg-lab」一節。
 

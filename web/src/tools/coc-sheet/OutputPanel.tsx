@@ -2,16 +2,36 @@
  * 輸出（規格 F51～F55）：列印／存成 PDF、匯出 PNG（頁面、解析度）、複製 CCFOLIA 角色資料。
  * 放在預覽下方，一列按鈕＋PNG 的兩個選項（寬畫面時和預覽一起固定在畫面上）。
  */
-import { ClipboardCopy, ImageDown, Printer } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ClipboardCopy, ImageDown, Link2, Printer } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { copyText, downloadBlob } from '@/core/files';
-import { Button, Field, FieldRow, Select, Toggle, Tooltip, useToast } from '@/ui';
-import { setPaletteOption } from './actions';
+import { shareTooLong } from '@/core/share';
+import { Button, Field, FieldRow, Segmented, Select, Toggle, Tooltip, useToast } from '@/ui';
+import { ShareLinkDialog } from '@/ui/InteractiveHtmlDialog';
+import { setPaletteOption, setRollCommand } from './actions';
+import { embedSheetInPng } from './embed';
 import type { PngPages, Sheet } from './model';
-import { ccfoliaJson, pngFileName, printSheet, sheetPng, sheetSkillParams } from './output';
+import {
+  ccfoliaJson,
+  pngFileName,
+  printSheet,
+  rollCommandOf,
+  sheetPng,
+  sheetSkillParams,
+} from './output';
 import { previewApi } from './Preview';
+import { portraitForEmbed } from './portrait';
+import { SHARE_MAX_LENGTH, shareUrlFor } from './share';
+import { sheetCss } from './sheetCss';
 import { useView } from './store';
 import { S } from './strings';
+
+/** 匯出的 PNG 嵌入角色卡（規格 F84）：失敗時照原本的 PNG */
+async function withEmbedded(blob: Blob, sheet: Sheet): Promise<Blob> {
+  const portrait = await portraitForEmbed(sheet.portrait).catch(() => null);
+  const bytes = embedSheetInPng(new Uint8Array(await blob.arrayBuffer()), sheet, portrait);
+  return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' });
+}
 
 /** 列印（按鈕與 Ctrl＋P 共用） */
 export async function runPrint(sheet: Sheet, toast: ReturnType<typeof useToast>): Promise<void> {
@@ -26,19 +46,65 @@ export async function runPrint(sheet: Sheet, toast: ReturnType<typeof useToast>)
   }
 }
 
+/** 分享連結（規格 F87）：開著時才算網址 */
+function ShareDialog({
+  sheet,
+  open,
+  onOpenChange,
+  returnFocus,
+}: {
+  sheet: Sheet;
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  /** 關閉後焦點回到「分享連結…」鈕（沒有觸發元件的對話框要自己給，同 ambience-mixer） */
+  returnFocus: HTMLElement | null;
+}) {
+  const url = useMemo(() => {
+    if (!open) return null;
+    return shareUrlFor(sheet, `${location.origin}${location.pathname}${location.search}`);
+  }, [open, sheet]);
+  const H = S.share;
+  return (
+    <ShareLinkDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      strings={{
+        title: H.title,
+        lead: H.lead,
+        note: H.note,
+        generating: H.generating,
+        tooLong: H.tooLong,
+        link: H.link,
+        copy: H.copy,
+        copied: H.copied,
+        count: H.count,
+        open: H.open,
+      }}
+      url={url}
+      tooLong={url !== null && shareTooLong(new URL(url).hash, SHARE_MAX_LENGTH)}
+      maxLength={SHARE_MAX_LENGTH}
+      returnFocus={returnFocus}
+      data-testid="share-dialog"
+    />
+  );
+}
+
 export function OutputPanel({ sheet }: { sheet: Sheet }) {
   const toast = useToast();
   const pages = useView((v) => v.data.pngPages);
   const scale = useView((v) => v.data.pngScale);
+  const embed = useView((v) => !!v.data.pngEmbed);
   const [busy, setBusy] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const shareBtn = useRef<HTMLButtonElement>(null);
 
   const exportPng = async () => {
     if (busy) return;
     setBusy(true);
     try {
-      const out = await sheetPng(previewApi.pages(), pages, scale);
+      const out = await sheetPng(previewApi.pages(), pages, scale, sheetCss(sheet));
       const name = pngFileName(sheet, pages);
-      downloadBlob(out.blob, name);
+      downloadBlob(embed ? await withEmbedded(out.blob, sheet) : out.blob, name);
       toast({
         title: S.png.saved(name),
         description: S.png.size(out.width, out.height),
@@ -95,7 +161,16 @@ export function OutputPanel({ sheet }: { sheet: Sheet }) {
             {S.output.ccfolia}
           </Button>
         </Tooltip>
+        <Button ref={shareBtn} icon={<Link2 />} onClick={() => setSharing(true)}>
+          {S.share.button}
+        </Button>
       </div>
+      <ShareDialog
+        sheet={sheet}
+        open={sharing}
+        onOpenChange={setSharing}
+        returnFocus={shareBtn.current}
+      />
       <FieldRow columns={2}>
         <Field label={S.output.pngPages}>
           <Select<PngPages>
@@ -122,6 +197,28 @@ export function OutputPanel({ sheet }: { sheet: Sheet }) {
           />
         </Field>
       </FieldRow>
+      <Field label={S.output.pngEmbed} hint={S.output.pngEmbedHint} layout="inline">
+        <Toggle
+          checked={embed}
+          onCheckedChange={(on) =>
+            /* 關掉時拿掉欄位（預覽的存檔和以前相同） */
+            useView.getState().patch({ pngEmbed: on ? true : undefined })
+          }
+        />
+      </Field>
+      {sheet.edition === 6 ? (
+        <Field label={S.stats.rollCommand} hint={S.stats.rollCommandHint} layout="inline">
+          <Segmented<'CC' | 'CCB'>
+            size="sm"
+            value={rollCommandOf(sheet) as 'CC' | 'CCB'}
+            onValueChange={setRollCommand}
+            options={[
+              { value: 'CC', label: 'CC' },
+              { value: 'CCB', label: 'CCB' },
+            ]}
+          />
+        </Field>
+      ) : null}
       <Field label={S.output.refs} hint={S.output.refsHint} layout="inline">
         <Toggle
           checked={!!sheet.paletteRefs}

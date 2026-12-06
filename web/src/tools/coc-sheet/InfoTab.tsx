@@ -1,14 +1,32 @@
 /**
- * 基本資料分頁（規格 F09～F16）：姓名等 7 欄、頭像（選擇圖片 → 裁切；調整裁切、移除）、自訂欄。
+ * 基本資料分頁（規格 F09～F16、F74）：版本（7 版／6 版）、姓名等 7 欄、頭像（選擇圖片 → 裁切；調整裁切、移除）、自訂欄。
  */
 import { Crop, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { centeredCrop, type Rect } from '@/core/image';
-import { Button, Field, FieldRow, ImageDrop, Notice, Section, TextInput } from '@/ui';
+import {
+  Button,
+  Field,
+  FieldRow,
+  ImageDrop,
+  Notice,
+  Section,
+  Segmented,
+  TextInput,
+  useConfirm,
+} from '@/ui';
 import { CropDialog } from '@/ui/CropDialog';
-import { removePortrait, setPortrait, setPortraitCrop, updateSheet } from './actions';
+import { removePortrait, setEdition, setPortrait, setPortraitCrop, updateSheet } from './actions';
 import { TextAreaField, TextField } from './controls';
-import { CUSTOM_LINES, type InfoKey, PORTRAIT_ASPECT, type Sheet } from './model';
+import { skillsPristine } from './edition';
+import {
+  CUSTOM_LINES,
+  type InfoKey,
+  PORTRAIT_ASPECT,
+  type Sheet,
+  type SheetEdition,
+  sheetEdition,
+} from './model';
 import { usePortraitUrl } from './portrait';
 import { assets, usePortraitWarning } from './store';
 import { S, SHEET } from './strings';
@@ -106,6 +124,41 @@ function PortraitField({ sheet }: { sheet: Sheet }) {
   );
 }
 
+/** 版本（規格 F74）：技能表有填過時先確認 */
+function EditionField({ sheet }: { sheet: Sheet }) {
+  const confirm = useConfirm();
+  const ed = sheetEdition(sheet);
+  const E = S.edition;
+  const change = async (v: string) => {
+    const to: SheetEdition = v === '6' ? 6 : 7;
+    if (to === ed) return;
+    if (
+      !skillsPristine(sheet) &&
+      !(await confirm({
+        title: E.confirmTitle(to === 6 ? E.v6 : E.v7),
+        description: E.confirmDescription(to),
+        confirmLabel: E.confirmLabel,
+        danger: true,
+      }))
+    )
+      return;
+    setEdition(to);
+  };
+  return (
+    <Field label={E.label} hint={E.hint}>
+      <Segmented<string>
+        size="sm"
+        value={String(ed)}
+        onValueChange={(v) => void change(v)}
+        options={[
+          { value: '7', label: E.v7 },
+          { value: '6', label: E.v6 },
+        ]}
+      />
+    </Field>
+  );
+}
+
 export function InfoTab({ sheet }: { sheet: Sheet }) {
   const setInfo = (key: InfoKey) => (v: string) =>
     updateSheet((s) => {
@@ -115,6 +168,7 @@ export function InfoTab({ sheet }: { sheet: Sheet }) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <Section title={S.info.section} persistKey="coc-sheet:info" fixed>
+        <EditionField sheet={sheet} />
         <TextField label={I.name} value={sheet.info.name} onChange={setInfo('name')} />
         <TextField label={I.player} value={sheet.info.player} onChange={setInfo('player')} />
         <TextField

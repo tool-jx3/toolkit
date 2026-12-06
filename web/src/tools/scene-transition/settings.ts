@@ -3,6 +3,7 @@
  * 純資料與純函式（不依賴瀏覽器），單元測試直接引用。
  */
 import { DIRECTIONS, type Direction8, type TransitionShape } from '@/core/transition';
+import type { FxShape } from './fx';
 import type { SilhouetteShape } from './silhouette';
 
 export const TOOL_ID = 'scene-transition';
@@ -55,9 +56,10 @@ export type { Direction8 };
 export { DIRECTIONS };
 
 /**
- * 效果的畫法：core/transition 的 20 種形狀（到達先後圖）＋本工具的 4 種剪影（花瓣、羽毛、眨眼、蝙蝠群，2026-11-20）。
+ * 效果的畫法：core/transition 的 20 種形狀（到達先後圖）＋本工具的 4 種剪影（花瓣、羽毛、眨眼、蝙蝠群，2026-11-20）
+ * ＋ 5 種碎裂與燃燒（紙張燃燒、玻璃裂開、玻璃粉碎、牆面龜裂、牆面崩塌，2026-12-05）。
  */
-export type EffectShape = TransitionShape | SilhouetteShape;
+export type EffectShape = TransitionShape | SilhouetteShape | FxShape;
 
 /** 形狀選項（規格 F11）：只有八種形狀有，選項隨形狀改變（花瓣、眨眼、蝙蝠群 2026-11-20 加入） */
 export const SHAPE_OPTIONS: Partial<Record<EffectShape, readonly string[]>> = {
@@ -69,6 +71,10 @@ export const SHAPE_OPTIONS: Partial<Record<EffectShape, readonly string[]>> = {
   petals: ['sakura', 'round'],
   blink: ['flutter', 'once'],
   bats: ['rise', 'close', 'direction'],
+  burn: ['direction', 'center', 'spots'],
+  glass: ['cracked', 'shatter'],
+  wallCrack: ['bang', 'run'],
+  wallBreak: ['bang', 'run', 'none'],
 };
 
 /**
@@ -89,6 +95,10 @@ export const COUNT_RANGE: Partial<Record<EffectShape, readonly [number, number]>
   petals: [6, 30],
   feathers: [6, 30],
   bats: [8, 40],
+  glassCrack: [8, 32],
+  glass: [8, 32],
+  wallCrack: [24, 160],
+  wallBreak: [24, 160],
 };
 
 /** 有「強度」滑桿的形狀（規格 F16） */
@@ -100,6 +110,11 @@ export const STRENGTH_SHAPES: readonly EffectShape[] = [
   'petals',
   'feathers',
   'blink',
+  'burn',
+  'glassCrack',
+  'glass',
+  'wallCrack',
+  'wallBreak',
 ];
 
 /** 字型（規格 F31）：電腦字型＋Google Fonts。id 存進設定 */
@@ -132,6 +147,10 @@ export interface Look {
   reach: number;
   reverseOrder: boolean;
   reversePlay: boolean;
+  /** 裂痕的顏色（玻璃粉碎，2026-12-05） */
+  lineColor: string;
+  /** 使用者選的圖（資產庫的 id，空字串＝沒有；紙張燃燒、玻璃粉碎，2026-12-05） */
+  image: string;
 }
 
 /** 字幕（使用者自己打的字幕在切換效果時保留，規格 4.5） */
@@ -146,7 +165,7 @@ export interface Caption {
 }
 
 export interface Settings extends Look, Caption {
-  /** 效果編號（E01～E57） */
+  /** 效果編號（E01～E64） */
   effect: string;
   size: SizeId;
   fps: Fps;
@@ -181,6 +200,8 @@ export const BASE_LOOK: Look = {
   reach: 100,
   reverseOrder: false,
   reversePlay: false,
+  lineColor: '#ffffff',
+  image: '',
 };
 
 export const BASE_CAPTION: Omit<Caption, 'fontSize'> = {

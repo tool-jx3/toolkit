@@ -113,6 +113,35 @@ export const SHEET_CSS = `
 .cs-sheet .cs-flag{display:inline-flex;align-items:center;gap:.7mm}
 `;
 
+/**
+ * 6 版的紙面（2026-12-05）：只在 `.cs-6` 的頁面底下（7 版的列印、PNG 仍只用 SHEET_CSS，和以前逐字相同）。
+ * - 屬性：每格是值（大框）＋×5（小框）；INT、POW、EDU 的 ×5 是靈感、幸運、知識。
+ * - 魔法值橫跨第二排（沒有幸運的軌道）；技能 4 欄 × 18 列、每格只有技能值；武器沒有困難／極限；戰鬥欄沒有體格。
+ */
+export const SHEET6_CSS = `
+.cs-sheet .cs-6 .cs-roll6{display:grid;grid-template-columns:var(--rw) var(--sw);width:calc(var(--rw) + var(--sw));height:var(--rh);flex:none;font-variant-numeric:tabular-nums}
+.cs-sheet .cs-6 .cs-roll6>span{display:flex;align-items:center;justify-content:center;border:.25mm solid var(--line);line-height:1;overflow:hidden;white-space:nowrap}
+.cs-sheet .cs-6 .cs-roll6>.cs-r{border-radius:1.2mm 0 0 1.2mm;font-weight:700}
+.cs-sheet .cs-6 .cs-roll6>.cs-x5{border-left:0;border-radius:0 1.2mm 1.2mm 0;color:var(--muted);background:var(--soft2)}
+.cs-sheet .cs-6 .cs-stat .cs-roll6{--rw:9.6mm;--sw:8mm;--rh:10mm}
+.cs-sheet .cs-6 .cs-stat .cs-x5{font-size:8.5pt}.cs-sheet .cs-6 .cs-stat .cs-x5.n3{font-size:7pt}.cs-sheet .cs-6 .cs-stat .cs-x5.n4{font-size:5.6pt}
+.cs-sheet .cs-6 .cs-trow-2{grid-template-columns:1fr}
+.cs-sheet .cs-6 .cs-sgrid{grid-template-rows:repeat(18,1fr)}
+.cs-sheet .cs-6 .cs-sk:nth-child(-n+18){border-left:0}
+.cs-sheet .cs-6 .cs-sk .cs-v1{display:flex;align-items:center;justify-content:center;flex:none;width:8mm;height:4.9mm;border:.25mm solid var(--line);border-radius:1mm;background:#fff;font-weight:700;font-size:8.6pt;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap}
+.cs-sheet .cs-6 .cs-sk .cs-v1.n3{font-size:7.2pt}.cs-sheet .cs-6 .cs-sk .cs-v1.n4{font-size:6pt}
+.cs-sheet .cs-6 .cs-skl{font-size:6.4pt}
+.cs-sheet .cs-6 .cs-skl .cs-spec,.cs-sheet .cs-6 .cs-skl .cs-cus{min-height:3mm;font-size:6.4pt}
+.cs-sheet .cs-6 .cs-wrow{grid-template-columns:30fr 9fr 22fr 12fr 10fr 9fr 8fr}
+.cs-sheet .cs-6 .cs-combat .cs-v1{display:flex;align-items:center;justify-content:center;flex:none;border:.25mm solid var(--line);border-radius:1.2mm;width:13mm;height:9mm;font-size:11pt;font-weight:700;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap}
+.cs-sheet .cs-6 .cs-combat .cs-v1.n4{font-size:9pt}.cs-sheet .cs-6 .cs-combat .cs-v1.n5{font-size:7.5pt}
+`;
+
+/** 這張角色卡的紙面樣式（7 版＝SHEET_CSS；6 版另外加 SHEET6_CSS） */
+export function sheetCss(sheet: { edition?: 6 }): string {
+  return sheet.edition === 6 ? `${SHEET_CSS}${SHEET6_CSS}` : SHEET_CSS;
+}
+
 /** 畫面上的預覽：頁面陰影、兩頁之間的間隔（不印出來） */
 export const SCREEN_CSS = `
 .cs-screen .cs-page{box-shadow:0 1px 6px rgba(0,0,0,.35)}

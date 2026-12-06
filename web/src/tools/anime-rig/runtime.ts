@@ -2,6 +2,8 @@
  * 不依賴瀏覽器的檢查與計算：PSD 檔頭、模型指紋、網格大小、彈簧、錨點位移、設定 JSON（v1／v2）。
  * 參考原作 Anime2.5DRig（MIT）的 runtime.js 改寫，數值與規則相同。
  */
+
+import { defaultExtras, EXTRA_KEYS, type Extras } from './expression';
 import {
   ANCHOR_KEYS,
   type AnchorKey,
@@ -91,6 +93,7 @@ export const SETTINGS_ERRORS = {
   auto: '自動動作的設定不正確。',
   layers: '圖層設定不正確。',
   seeThrough: '深度的設定不正確。',
+  extra: '表情圖層的設定不正確。',
 } as const;
 
 /**
@@ -155,13 +158,16 @@ export interface SettingsFile {
   modelName?: string;
   params: Partial<Params>;
   preset: PresetId | null;
-  auto: Partial<AutoState>;
+  /** 自動動作；act（姿勢待機）是本站新增的，有分開的手臂或開著時才寫 */
+  auto: Partial<AutoState> & { act?: boolean };
   background: BackgroundId;
   /** 繪製順序（第一個在最後面） */
   layers: LayerSetting[];
   anchors?: AnchorOffsets;
   /** see-through 的深度（本站新增；沒有深度時不寫） */
   seeThrough?: SeeThroughSetting;
+  /** still2rig-psd 的表情圖層的強度與「手放在身前」（本站新增；模型有那些圖層時才寫，規格 3.3） */
+  extra?: Partial<Extras>;
 }
 
 export interface ParsedSettings {
@@ -177,6 +183,10 @@ export interface ParsedSettings {
   unknownLayers: number;
   /** see-through 的深度（沒有、或沒有一個圖層對得上時不寫） */
   seeThrough?: SeeThroughSetting;
+  /** 表情圖層的強度（沒寫的是 0）；設定裡沒有 `extra` 時不寫 */
+  extra?: Extras;
+  /** 姿勢待機（`auto.act`）；設定裡沒有時不寫（用模型的預設） */
+  act?: boolean;
 }
 
 export interface ParseSettingsOptions {
@@ -231,6 +241,10 @@ export function parseSettings(
     if (typeof a !== 'boolean') throw new Error(SETTINGS_ERRORS.auto);
     out.auto[key] = a;
   }
+  if (auto.act !== undefined) {
+    if (typeof auto.act !== 'boolean') throw new Error(SETTINGS_ERRORS.auto);
+    out.act = auto.act;
+  }
   const known = new Set(layerIds);
   const seen = new Set<string>();
   for (const raw of v.layers as unknown[]) {
@@ -261,6 +275,22 @@ export function parseSettings(
   out.anchors = sanitizeAnchors(v.anchors, options.anchorLimit);
   const st = parseSeeThrough(v.seeThrough, known);
   if (st) out.seeThrough = st;
+  const ex = parseExtra(v.extra);
+  if (ex) out.extra = ex;
+  return out;
+}
+
+/** 設定裡的表情圖層的強度：結構不對時丟 Error；認得的鍵夾 0～1，沒寫的是 0 */
+function parseExtra(value: unknown): Extras | null {
+  if (value == null) return null;
+  if (typeof value !== 'object' || Array.isArray(value)) throw new Error(SETTINGS_ERRORS.extra);
+  const src = value as Record<string, unknown>;
+  const out = defaultExtras();
+  for (const k of EXTRA_KEYS) {
+    if (src[k] === undefined) continue;
+    if (!isNum(src[k])) throw new Error(SETTINGS_ERRORS.extra);
+    out[k] = clamp(src[k] as number, 0, 1);
+  }
   return out;
 }
 
