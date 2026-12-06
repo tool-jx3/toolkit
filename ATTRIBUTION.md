@@ -49,7 +49,9 @@
 [remvze](https://github.com/remvze) 與
 [deukrezia](https://github.com/deukrezia) 與
 [Sly Flourish](https://github.com/mshea) 與
-[Nuts-ABCd](https://github.com/Nuts-ABCd) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[Nuts-ABCd](https://github.com/Nuts-ABCd) 與
+[azumay-ybk](https://github.com/azumay-ybk) 與
+[mephitrpg](https://github.com/mephitrpg) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -110,7 +112,7 @@
 | `psd-studio` | CCFOLIA & 圖片調色工作室 | [fyam-hamu/F_Ccfolia-PSD-Studio](https://github.com/fyam-hamu/F_Ccfolia-PSD-Studio) | `83fd605` |
 | `session-log` | 跑團紀錄簿 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`session-log-tool`） | `83fd605` |
 | `session-report` | 團報產生器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`session-report-generator`） | `83fd605` |
-| `coc-typesetter` | CoC 劇本排版工具 | [scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明） | `83fd605` |
+| `coc-typesetter` | CoC 劇本排版工具 | [scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明）、[G909G09/Cocofolia-Setter](https://github.com/G909G09/Cocofolia-Setter)（未授權，只參考功能；6 版 → 7 版的數值換算） | `83fd605` |
 | `scenario-editor` | 劇本排版台 | [sedn14636361/trpg-scenario-editor](https://github.com/sedn14636361/trpg-scenario-editor)（CC0） | `83fd605` |
 | `gif-combiner` | GIF 接合器 | [sotsotssi/GIF-Combiner](https://github.com/sotsotssi/GIF-Combiner) | `83fd605` |
 | `video-anim` | 影片轉動圖工具 | [sotsotssi/video-to-pic](https://github.com/sotsotssi/video-to-pic) | `83fd605` |
@@ -135,7 +137,7 @@
 | `floor-plan` | 室內平面圖產生器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`indoor-map-maker`，未授權）、[GMW／Maptsukuri](https://maptsukuri.pages.dev/)（分享連結與房間編號的功能參考，未授權）、[KIIN／マップ制作スタジオ](https://kiin.booth.pm/)（自動化、L 形房間、圖面風格與座標、VTT 匯出、v2.0 的光源、內裝預設、曲線的房間與甲板等、v3.0 的事件前後與和風素材的功能參考，未授權）、[KIIN／立体フロアガイド制作スタジオ](https://kiin-floor-guide.pages.dev/)（立體樓層圖、樓層總覽、快速建立樓層、祕密樓層、演出的功能參考，BOOTH 的商品，視同未授權） | —（新收錄，沒有舊版） |
 | `rank-chart` | 排行榜產生器 | [sotsotssi/would-you-rank](https://github.com/sotsotssi/would-you-rank)（MIT） | —（新收錄，沒有舊版） |
 | `char-chart` | 角色分析圖產生器 | [sotsotssi/char-quadrant](https://github.com/sotsotssi/char-quadrant)、[sotsotssi/visual-coupling-map](https://github.com/sotsotssi/visual-coupling-map)（都未授權） | —（新收錄，沒有舊版） |
-| `review-grid` | 劇本心得九宮格 | [sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)（未授權） | —（新收錄，沒有舊版） |
+| `review-grid` | 劇本心得九宮格 | [sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)（未授權）、[futakad/trpg-fullcourse](https://github.com/futakad/trpg-fullcourse)（作者條款，只取點子；「TRPG 人生全餐」的排列） | —（新收錄，沒有舊版） |
 | `polaroid` | 拍立得相框產生器 | [swoonqx/sw-polaroid](https://github.com/swoonqx/sw-polaroid)（未授權） | —（新收錄，沒有舊版） |
 | `crossword` | 填字遊戲產生器 | [sotsotssi/text2crossword](https://github.com/sotsotssi/text2crossword)（MIT） | —（新收錄，沒有舊版） |
 | `scratch-card` | 刮刮卡產生器 | [sotsotssi/Scratchcard](https://github.com/sotsotssi/Scratchcard)（未授權） | —（新收錄，沒有舊版） |
@@ -171,6 +173,8 @@
 | `yuyake-sheet` | 夕色染空角色卡 | [mrkb-fvtt-modules/fvtt-gss](https://github.com/mrkb-fvtt-modules/fvtt-gss)（MIT；Foundry VTT 的ゆうやけこやけ系統） | —（新收錄，沒有舊版） |
 | `skill-card` | 技能卡產生器 | [ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator)（未授權；另讀舊版的重新上傳 AnataAria/limbus-id-creator） | —（新收錄，沒有舊版） |
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
+| `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
+| `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -194,7 +198,7 @@
 
 `char-chart` 照新工具引入流程直接在新框架做，合併兩個原作（char-quadrant `d8d19d5`、visual-coupling-map `cdb093b`）：兩個都沒有授權條款，只照原作的功能、數值與畫法，程式、介面文字、說明、預設的頁面與線的種類都由本站自做；原作畫面上註明的梗圖格式出處不放；可以開啟原作的關係圖 JSON 與全部備份碼。
 
-`review-grid` 照新工具引入流程直接在新框架做：原作（commit `280a550`）沒有授權條款，只照原作的功能、版面數值與畫法，程式、介面文字、心得標籤與說明都由本站自做；可以開啟原作的資料備份（JSON）。
+`review-grid` 照新工具引入流程直接在新框架做：原作（commit `280a550`）沒有授權條款，只照原作的功能、版面數值與畫法，程式、介面文字、心得標籤與說明都由本站自做；可以開啟原作的資料備份（JSON）。2026-12-06 加了「TRPG 人生全餐」的排列：點子來自 futakad/trpg-fullcourse「TRPG人生のフルコース」（commit `08c7c76`；作者條款，程式與設計的著作權屬於作者、不是開放原始碼），只取「把跑過的 8 個劇本排成一份全餐的菜單（1200 × 1600）」的點子，版面、8 道的分類名、圖上的文字與配色都由本站自做。
 
 `polaroid` 照新工具引入流程直接在新框架做：原作沒有授權條款，只照原作的功能、版面數值與畫法，程式、介面文字與說明都由本站自做；英文字型照原作用 Poppins／Caveat（Google Fonts，SIL OFL）。
 
@@ -244,7 +248,7 @@
 
 `pdf-compress` 照新工具引入流程直接在新框架做，參考兩個 MIT 原作的程式改寫：mrflamingchad67/qcompress（commit `d60a155`）的 qpdf 結構整理、影像重新壓縮與候選比較，以及 ECgear/wise-pdf（commit `0fe3907`）的壓縮等級、依解析度縮小與整頁轉圖；兩份授權全文在 `web/src/tools/pdf-compress/UPSTREAM_LICENSE`。引擎用 npm 的 qpdf（Apache-2.0，`@neslinesli93/qpdf-wasm`）、mozjpeg（`@jsquash/jpeg`）、pdf.js（Apache-2.0）與 pdf-lib，都打包在本站、只在這個工具頁載入；WebAssembly 裡靜態連結的 zlib、libjpeg-turbo、Emscripten 執行環境，以及 pdf.js 的 CMap 與標準字型（含 GPL-2.0 with font exception 的 Liberation Sans，原樣單獨散布）的授權條文都整理在 THIRD_PARTY_NOTICES。壓縮效果最好的 Ghostscript、MuPDF 是 AGPL-3.0，和本站的 MIT 不相容，所以沒有使用。
 
-`token-maker` 照新工具引入流程直接在新框架做，參考三個 MIT 原作的程式改寫：arcana-hanna/token-workshop（commit `c27f41e`）的 16 種環形外框與 18 組外觀、金屬與石材的光照、程式產生的質感、魔術棒與自動偵測主體的出框、嵌進 PNG 的設定；CyberDelaai/eidolon-ui（commit `43c44b6`）的 12 種外框、自訂外框與遮罩、名單、名字牌與弧形文字、徽章、編號組 ZIP、色彩調整、效果與參考輪廓的剪影；Sectr99/TokenForge（commit `ff7ad73`）只參考自訂外框的開口半徑偵測，不用它的圖檔。外框、名字牌與剪影的畫法為了和原作逐像素相同，和原作的程式幾乎一對一（MIT 允許，見規格 7.1）；三份授權全文在 `web/src/tools/token-maker/UPSTREAM_LICENSE`、原作清單在 `UPSTREAM_SOURCES.json`。eidolon-ui 的範例圖（吉祥物）與預覽圖不拿；介面文字與說明由本站自己寫繁中。也讀得出 token-workshop 匯出、勾了「Keep editable」的 PNG。2026-11 跟進 token-workshop `ce4c62b`（規格 7.2）：rle8 的軟遮罩與 TW 的 WebP、自動選取改成軟的邊緣、一鍵修邊、去光暈、去掉小縫隙、去雜點與填洞、套索、檢視遮罩、鍵盤操作、桌面尺寸預覽、漸層的色彩平衡；遮罩的演算法為了和原作逐像素相同，寫法貼近原作（`edges.ts`，MIT 允許），套索與部分修邊是本站自己寫的。2026-11-12 跟進 token-workshop `70f1503`（規格 7.3）：預覽的畫布邊界、畫布貼合、讓出框配合畫布邊界（縮小到剛好、往上下左右推）、外框外緣的淡出、配合外框調整圖片的顏色；演算法與數值照原作改寫，新設定預設關，以前的棋子匯出逐位元組不變。2026-12-01 讀 token-workshop `b922955` 起的新存法（只嵌外框附近裁過的圖、WebP；規格 7.4），以前的棋子照讀、匯出逐位元組不變。
+`token-maker` 照新工具引入流程直接在新框架做，參考三個 MIT 原作的程式改寫：arcana-hanna/token-workshop（commit `c27f41e`）的 16 種環形外框與 18 組外觀、金屬與石材的光照、程式產生的質感、魔術棒與自動偵測主體的出框、嵌進 PNG 的設定；CyberDelaai/eidolon-ui（commit `43c44b6`）的 12 種外框、自訂外框與遮罩、名單、名字牌與弧形文字、徽章、編號組 ZIP、色彩調整、效果與參考輪廓的剪影；Sectr99/TokenForge（commit `ff7ad73`）只參考自訂外框的開口半徑偵測，不用它的圖檔。外框、名字牌與剪影的畫法為了和原作逐像素相同，和原作的程式幾乎一對一（MIT 允許，見規格 7.1）；三份授權全文在 `web/src/tools/token-maker/UPSTREAM_LICENSE`、原作清單在 `UPSTREAM_SOURCES.json`。eidolon-ui 的範例圖（吉祥物）與預覽圖不拿；介面文字與說明由本站自己寫繁中。也讀得出 token-workshop 匯出、勾了「Keep editable」的 PNG。2026-11 跟進 token-workshop `ce4c62b`（規格 7.2）：rle8 的軟遮罩與 TW 的 WebP、自動選取改成軟的邊緣、一鍵修邊、去光暈、去掉小縫隙、去雜點與填洞、套索、檢視遮罩、鍵盤操作、桌面尺寸預覽、漸層的色彩平衡；遮罩的演算法為了和原作逐像素相同，寫法貼近原作（`edges.ts`，MIT 允許），套索與部分修邊是本站自己寫的。2026-11-12 跟進 token-workshop `70f1503`（規格 7.3）：預覽的畫布邊界、畫布貼合、讓出框配合畫布邊界（縮小到剛好、往上下左右推）、外框外緣的淡出、配合外框調整圖片的顏色；演算法與數值照原作改寫，新設定預設關，以前的棋子匯出逐位元組不變。2026-12-01 讀 token-workshop `b922955` 起的新存法（只嵌外框附近裁過的圖、WebP；規格 7.4），以前的棋子照讀、匯出逐位元組不變。2026-12-06 跟進 token-workshop `b922955` 的新功能（規格 1.13）：「自動」一律給 4 個選項（多種方法、沿真的邊緣貼齊、四選一）、磁性套索、把一段出框藏到外框後面（也讀得出原作的 Hide a side）；演算法與數值照原作改寫成本站的模組（`suggest.ts`、`livewire.ts`、`magnet.ts`、`hide.ts`），本站原本的自動的結果一定是其中一個選項，沒用新功能時匯出與存檔逐位元組不變。
 
 `qr-maker` 照新工具引入流程直接在新框架做，參考 kozakdenys/qr-code-styling（MIT，commit `43d4171`＝npm 1.9.2，授權全文在 `web/src/tools/qr-maker/UPSTREAM_LICENSE`）的程式改寫：點、三個角的外框與中心的形狀、漸層、背景圓角、中間放圖、圓形的畫法照原作（對 1.9.2 並排 451 組 0 差異），QR 的編碼用本站原本就有的 qrcode-generator（id-ticket 的 QR 搬進共用的 `core/qr`，輸出不變）；讀得出來的檢查（解碼器與定位方框的判斷）、外觀預設、專案檔是本站加的。原作 README 的範例圖與預設配色不拿。
 
@@ -278,15 +282,22 @@
 
 `skill-card` 照新工具引入流程直接在新框架做（2026-12-06，使用者問 limbus-id-creator 能不能收之後要求「做技能卡產生器，增加可以載入他們用的素材的功能」）：參考 ggbb0711/limbus-id-creator（commit `e78990b`）的功能、欄位與排版。原作沒有授權條款，只參考功能；程式、卡框、屬性與攻擊類型的圖形、範例卡與關鍵字都由本站自做，遊戲的專有名詞改成通用的說法（角色卡、奧義卡、屬性、精神消耗）。原作前端附的約 600 張圖（從《邊獄公司》〔Project Moon〕拆出或取得，權利在 Project Moon）**不在本 repo、也不由本站下載**：使用者可以自己準備那個圖片資料夾當成「素材包」載入，圖只存在自己的瀏覽器，不放進專案檔；測試用的素材包是程式畫的色塊。
 
+`mystery-cast` 照新工具引入流程直接在新框架做（2026-12-06，使用者從推薦清單選定）：點子來自 azumay-ybk/Madamisu_haiyaku（commit `3fa61bc`），原作只有一行 README（PL 依希望的順序排角色的謀殺之謎配役工具），沒有程式也沒有授權條款，所以沒有沿用任何東西：配對的規則（匈牙利法的總名次最小、隨機順序輪流挑的公平隨機、鎖定、不想要、必選）、填寫連結與回覆碼、介面、說明文字與範例劇本「霧雨山莊的晚餐會」都是本站自己設計、自己寫的。
+`card-print` 照新工具引入流程直接在新框架做（2026-12-06）：卡牌分頁參考 [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（commit `2b9887f`，MIT），沿用卡片尺寸的預設集（數值）、每頁欄列、出血、卡片間距、頁邊裁切標記（離格子 1 mm、長 5 mm）與背面頁鏡射的排法；原作的卡片內容（D&D 的欄位、範本）與 game-icons 圖示字型（CC BY 3.0）不用。小冊子分頁參考 [lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（commit `1e7b3e6`，MIT），沿用騎馬釘與分台的頁序、補空白頁、中縫、爬移補償、雙面偏移與對位測試頁的做法和數值範圍；原作的騎馬釘頁序在 8 頁以上把第 s 張的背面印成第 n − 1 − s 張的裡面，本站照摺紙的順序更正。兩份授權全文在 `UPSTREAM_LICENSE`；程式照本站的結構自己寫，PDF 用 npm 的 pdf-lib 產生，預覽原稿的頁用本站共用的 pdf.js。
+
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 
 `anime-rig` 參考 852wa/Anime2.5DRig（MIT，原作 commit `7ddbd99`，授權全文在通知檔）的程式改寫：自動綁定、物理與繪製的演算法和數值照原作，舊版與新版拿同一個 PSD 綁定的結果相同（單元測試並排比對過）。原作的範例 PSD（圖畫權利屬於各自的作者）不收，測試用的 PSD 由程式自己畫；原作需要本機 Python 中繼伺服器的 OBS 連動不移植，改成綠幕背景與透明影片的說明。臉部追蹤用 npm 的 @mediapipe/tasks-vision（Apache-2.0）；特徵點模型 `face_landmarker.task`（Apache-2.0，約 3.8 MB）**不在本 repo**：使用者第一次開攝影機追蹤時，瀏覽器從 Google 的 MediaPipe 官方模型網址下載，驗證 SHA-256 後存在瀏覽器裡。2026-10 起相容 [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through)（Apache-2.0）從單張插圖拆出來的 PSD：只照它的輸出格式（圖層名稱、左右分割、深度 PSD 與 `.psd.json`）對應，沒有使用它的程式或模型；測試用的 see-through 風格 PSD 由程式合成。
 
 `anime-rig` 2026-12-06 起認得 shinshin86/still2rig-psd（commit `2537dfc`，MIT，授權全文在 `UPSTREAM_LICENSE` 的第二段）做出的 PSD 圖層：分開的手臂與「手放在身前」、姿勢待機、表情圖層與畫好的表情、成對的嘴、袖子與髮帶的擺動。數值與規則照原作，程式照本站的結構改寫（驗證時手臂與姿勢待機的第一版太接近原作的寫法，重寫後對原作的相同片段在 2.2% 以下，規格 7.2）；原作打包的 ag-psd 與 Apache-2.0 的 JPEG 解碼器沒有帶進來，測試用的 PSD 由程式畫。
 
+`obs-tachie` 2026-12-06 跟進 max-enterme/obs-tachie-generator 到 commit `c485811`（MIT；2026-10-01 的改寫照的是 `c4aca96`，照行為規格做）：嘴型（原作的口パク：預設集加一張張嘴的圖，說話時和立繪交替，次數與週期的算法照原作）與席位（原作的「席」：一個瀏覽器來源登記幾位候選人，通話中排最上面的那一位顯示），參考原作的程式照本站的結構改寫，這次跟進的部分附 `UPSTREAM_LICENSE`。原作的使用者指南頁不沿用（說明本站自寫，規格 D14）。
+
 `coc-dice`、`coc-npc`、`coc-sheet`、`map-editor`、`grid-maker`、`range-ruler` 由違法建築的 TRPG 實驗室拆開改寫，見下面「trpg-lab」一節。
 
 `battlemap` 的格局（2026-10）參考 ondras/rot.js（BSD-3-Clause，commit `46782e2`）的地圖產生器改寫：挖掘式（Digger）、均勻房間（Uniform）、格狀房間（Rogue）、天然洞窟（Cellular）、分割法／Eller／蜿蜒三種迷宮；沒有加 npm 相依，演算法用本站的種子亂數重寫（每種參考 rot.js 的哪個檔、刻意的差異寫在 [docs/refactor/specs/battlemap.md](docs/refactor/specs/battlemap.md)），rot.js 的著作權聲明與授權全文和原作 usagineko 的 MIT 一起放在 `web/src/tools/battlemap/UPSTREAM_LICENSE`。
+
+`coc-typesetter` 的 6 版 → 7 版的數值換算（2026-12-06）點子來自 G909G09/Cocofolia-Setter（commit `08e1358`，沒有授權條款：只參考功能），換算的規則照 CoC 7 版規則書的換算方式（只收規則與數值，不收規則書的說明文），程式、介面文字與做法都由本站自做。
 
 `map-editor` 的隨機產生（2026-12）參考 AlexisRodenas/eugea-map-maker（MIT，commit `a46c068`）的村鎮與城市產生器改寫：道路、建築的種類與大小、各種建築的隔間與擺設、城市的區、城牆與城門等規則與數值照原作，用本站的種子亂數與地圖編輯器的物件重寫；名字（建築、區、城市）是本站寫的繁中，平面擺設的 42 個圖章由本站自己畫（刻意的差異寫在 [docs/refactor/specs/map-editor.md](docs/refactor/specs/map-editor.md) 的 D37～D56）。原作的授權全文和 ihoukentiku 的 MIT 一起放在 `web/src/tools/map-editor/UPSTREAM_LICENSE`。
 

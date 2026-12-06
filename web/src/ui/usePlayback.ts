@@ -237,6 +237,15 @@ export function usePlayback({
     let last = performance.now();
     const tick = (now: number) => {
       const k = clock.current;
+      /*
+       * 已經要求暫停、React 還沒畫上去（這個迴圈要等那時才收掉）：不再推進時間，
+       * 否則會蓋掉暫停時設好的時間（例：播到某一步的結尾停下，多走了一兩格）。迴圈照排，又要求播放時從現在接著走。
+       */
+      if (!requested.current) {
+        last = now;
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       if (k.held) {
         k.held = false;
         last = now;

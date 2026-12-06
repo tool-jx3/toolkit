@@ -5,13 +5,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   buildQrScene,
+  checkQrEmbed,
   checkQrPixels,
   drawQrScene,
   encodeQr,
   QR_DOT_TYPES,
   type QrDotType,
+  type QrEmbed,
+  qrEmbedDefaults,
+  renderQrEmbed,
 } from '@/core/qr';
-import { Field, Section, Select, TextInput } from '@/ui';
+import { Field, type QrEmbedCheckState, QrEmbedFields, Section, Select, TextInput } from '@/ui';
 
 const SIZE = 200;
 
@@ -96,6 +100,63 @@ export function QrDemo() {
           <p className="m-0 text-sm" data-testid="qr-demo-result">
             {result}
           </p>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+const EMBED_SIZE = 160;
+
+/**
+ * 造型 QR 碼的設定欄（QrEmbedFields，2026-12-06；handout-maker、lock-screen 用）：外觀預設、點的形狀，
+ * 改了就畫一張、讀一次。展示頁不存圖示（選了檔案只用這一次）。
+ */
+export function QrEmbedDemo() {
+  const [value, setValue] = useState<QrEmbed>(() => ({ ...qrEmbedDefaults(), look: 'deep-sea' }));
+  const [icon, setIcon] = useState<ImageBitmap | null>(null);
+  const [check, setCheck] = useState<QrEmbedCheckState>({ state: 'pending' });
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = canvas.current?.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, EMBED_SIZE, EMBED_SIZE);
+    const r = renderQrEmbed(value, EMBED_SIZE, icon);
+    if (!r) {
+      setCheck({ state: 'error', error: value.data ? 'too-long' : 'empty' });
+      return;
+    }
+    ctx.drawImage(r.canvas, 0, 0);
+    setCheck({ state: 'done', verdict: checkQrEmbed(r, value.data) });
+  }, [value, icon]);
+  return (
+    <Section title="造型 QR 碼的設定欄（QrEmbedFields）">
+      <div className="flex flex-wrap items-start gap-3">
+        <canvas
+          ref={canvas}
+          width={EMBED_SIZE}
+          height={EMBED_SIZE}
+          className="rounded-md border border-border"
+          role="img"
+          aria-label="造型 QR 碼的預覽"
+        />
+        <div className="min-w-0 flex-1 basis-64">
+          <QrEmbedFields
+            value={value}
+            onChange={setValue}
+            check={check}
+            onIconFiles={(files) => {
+              const f = files[0];
+              if (!f) return;
+              void createImageBitmap(f).then((b) => {
+                setIcon(b);
+                setValue((v) => ({
+                  ...v,
+                  icon: { id: 'demo', name: f.name, width: b.width, height: b.height },
+                }));
+              });
+            }}
+          />
         </div>
       </div>
     </Section>

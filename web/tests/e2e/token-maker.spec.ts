@@ -429,7 +429,10 @@ test('出框：自動（透明背景用透明度）、讀入遮罩圖、更多�
     .getByRole('toolbar', { name: '預覽的工具' })
     .getByRole('button', { name: '自動' })
     .click();
-  await expect(page.getByText('已用圖片的透明度選出主體。').first()).toBeVisible();
+  /* 2026-12-06 起「自動」給四個選項；原本的結果（透明度）一定在裡面（規格 F97） */
+  const auto = page.getByRole('dialog', { name: '自動：選一個出框' });
+  await auto.locator('[data-original="true"]').click({ timeout: 30_000 });
+  await expect(page.getByText('已套用「圖片的透明度」（全身）').first()).toBeVisible();
   const area = ((Math.PI * 100 * 100 + 200 * 149) / (300 * 400)) * 100;
   await expect
     .poll(async () => Number((await ratio(page).textContent())?.match(/[\d.]+/)?.[0] ?? 0))

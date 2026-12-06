@@ -1,10 +1,13 @@
 /**
- * 這個工具專用的小元件：可個別切換的按鈕組、可留空的寬度欄、縮圖。
+ * 這個工具專用的小元件：可個別切換的按鈕組、可留空的寬度欄、縮圖、輸出 CSS 的大小。
  */
 import { Check } from 'lucide-react';
 import { useState } from 'react';
-import { Button, cn, TextInput, useFieldControl } from '@/ui';
+import { formatBytes } from '@/core/files';
+import { Button, cn, Notice, TextInput, useFieldControl } from '@/ui';
+import { CSS_SIZE_WARNING } from './logic';
 import { normalizeWidth } from './model';
+import { S } from './strings';
 
 export interface PressOption {
   key: string;
@@ -127,5 +130,25 @@ export function Thumb({
         </span>
       )}
     </span>
+  );
+}
+
+/** 輸出 CSS 的大小；超過 2 MB 時提醒縮小圖片（規格 F98、D19） */
+export function CssSizeNote({ bytes, seat = false }: { bytes: number; seat?: boolean }) {
+  const size = formatBytes(bytes);
+  const limit = formatBytes(CSS_SIZE_WARNING);
+  return (
+    <>
+      <p className="m-0 text-xs text-muted tabular-nums" data-testid="css-size">
+        {S.output.cssSize(size)}
+      </p>
+      {bytes > CSS_SIZE_WARNING ? (
+        <Notice tone="warning" className="text-xs">
+          <span data-testid="css-size-warning">
+            {seat ? S.output.seatSizeWarn(size, limit) : S.output.sizeWarn(size, limit)}
+          </span>
+        </Notice>
+      ) : null}
+    </>
   );
 }

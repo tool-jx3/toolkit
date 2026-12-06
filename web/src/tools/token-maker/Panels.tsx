@@ -59,7 +59,6 @@ import {
   renderTokenBlob,
   retuneAuto,
   retuneGap,
-  runAuto,
   selectionText,
   setJobs,
   setZipName,
@@ -68,6 +67,7 @@ import {
   zipTokens,
 } from './actions';
 import { FRAMES, type FrameDef, frameDef, metalStops } from './frames';
+import { DEFAULT_HIDE, HIDE_RANGES, type HideSideName, sideOf } from './hide';
 import {
   type Adjust,
   type BgMode,
@@ -100,8 +100,10 @@ import { PresetSection } from './Presets';
 import { RosterSection } from './Roster';
 import { type Guides, REF_SHAPES, type RefKind } from './reference';
 import { drawFrameThumb } from './render';
+import { openSuggestions } from './SuggestDialog';
 import { imageGradient, imagePalette, useCustomData, useTokenData } from './sources';
 import {
+  chooseHideSide,
   currentToken,
   docNow,
   editCurrent,
@@ -109,6 +111,7 @@ import {
   exportSizeOf,
   flipCurrent,
   gesture,
+  patchHide,
   patchView,
   resetView,
   setCustomFrame,
@@ -453,8 +456,10 @@ export function PopoutTab() {
           <Button
             size="sm"
             variant="secondary"
+            icon={<Sparkles />}
             disabled={disabled}
-            onClick={async () => notify(await runAuto())}
+            title={S.autoTitle}
+            onClick={openSuggestions}
           >
             {S.auto}
           </Button>
@@ -522,6 +527,7 @@ export function PopoutTab() {
         </Notice>
       </Section>
       <EdgeSection token={token} hasMask={!!token?.mask} />
+      <HideSection token={token} />
       <Section title={S.marginSection} persistKey="token-maker:margin">
         <Field label={S.autoMargin} hint={S.autoMarginHint} layout="inline">
           <Toggle
@@ -565,6 +571,66 @@ export function PopoutTab() {
       </Section>
       <FitSection token={token} />
     </div>
+  );
+}
+
+const HIDE_CHOICES: (HideSideName | 'none')[] = ['none', 'bottom', 'left', 'right', 'top'];
+
+/**
+ * 把一段出框藏到外框後面（token-workshop b922955 的 Hide a side；規格 F99）：不藏／下／左／右／上，
+ * 打開時可以調藏起來的弧與蓋住外框的深；在預覽上也可以拖外框上的兩個圓把手。每個棋子各自的設定，一步復原。
+ */
+function HideSection({ token }: { token: TokenItem | null }) {
+  const hide = token?.hide ?? null;
+  const side = hide ? sideOf(hide) : 'none';
+  const disabled = !token?.image;
+  return (
+    <Section title={S.hideSection} persistKey="token-maker:hide">
+      <p className="m-0 text-sm text-muted">{S.hideIntro}</p>
+      <Field label={S.hideSide}>
+        <Segmented
+          size="sm"
+          fullWidth
+          value={side ?? ('' as HideSideName)}
+          onValueChange={(v) => chooseHideSide(v)}
+          options={HIDE_CHOICES.map((v) => ({ value: v, label: S.hideSides[v] }))}
+          disabled={disabled}
+        />
+      </Field>
+      {hide && !side ? (
+        <p className="m-0 text-sm" data-testid="hide-custom">
+          {S.hideCustom}
+        </p>
+      ) : null}
+      {token?.image && !token.mask ? (
+        <p className="m-0 text-xs text-muted">{S.hideNeedPop}</p>
+      ) : null}
+      <Show when={!!hide}>
+        <Field label={S.hideWidth} hint={S.hideWidthHint}>
+          <Slider
+            value={hide?.width ?? DEFAULT_HIDE.width}
+            min={HIDE_RANGES.width.min}
+            max={HIDE_RANGES.width.max}
+            step={HIDE_RANGES.width.step}
+            unit="°"
+            disabled={disabled}
+            onChange={gesture.live((v: number) => patchHide({ width: v }))}
+            onCommit={gesture.commit}
+          />
+        </Field>
+        <Field label={S.hideDepth} hint={S.hideDepthHint}>
+          <Slider
+            value={hide?.depth ?? DEFAULT_HIDE.depth}
+            min={HIDE_RANGES.depth.min}
+            max={HIDE_RANGES.depth.max}
+            unit="%"
+            disabled={disabled}
+            onChange={gesture.live((v: number) => patchHide({ depth: v }))}
+            onCommit={gesture.commit}
+          />
+        </Field>
+      </Show>
+    </Section>
   );
 }
 

@@ -48,7 +48,9 @@
 [remvze](https://github.com/remvze) 與
 [deukrezia](https://github.com/deukrezia) 與
 [Sly Flourish](https://github.com/mshea) 與
-[Nuts-ABCd](https://github.com/Nuts-ABCd) 等人製作的網頁小工具與開源專案為靈感來源的 95 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[Nuts-ABCd](https://github.com/Nuts-ABCd) 與
+[azumay-ybk](https://github.com/azumay-ybk) 與
+[mephitrpg](https://github.com/mephitrpg) 等人製作的網頁小工具與開源專案為靈感來源的 97 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -87,6 +89,7 @@
 | [鎖定畫面訊息產生器](https://tool-jx3.github.io/toolkit/tools/lock-screen/) | 做一張角色手機的鎖定畫面當 handout：換上桌布、寫下最多 4 則訊息，存成 PNG 或訊息一則一則跳出來的 GIF，也能把手機放在外框照片上 |
 | [證件與票券產生器](https://tool-jx3.github.io/toolkit/tools/id-ticket/) | 做跑團用的證件與票券道具：員工證、學生證、記者證、刑警證、會員卡、偵探執照，SF 的活動證、公民 ID（含機讀區）、執照卡、操作員 ID、通行證，也可以自己排版面，電影票、登機證、車票、收據；正反面、照片（可加網點、抖色）、浮水印與裝飾圖、真的條碼與 QR code、離線的名字產生器、可以匯出的掛繩孔與掛繩，可匯出印刷尺寸（含出血、600 dpi）的 PNG、手機畫面用的數位證件或閃光 GIF |
 | [線索道具產生器](https://tool-jx3.github.io/toolkit/tools/handout-maker/) | 做線索 handout：報紙剪報、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、手機簡訊、電子郵件，部分文字塗黑、狀態印章、紙張質感、附圖濾鏡，匯出 PNG 或直接複製貼到 CCFOLIA |
+| [卡牌與小冊子列印](https://tool-jx3.github.io/toolkit/tools/card-print/) | 把卡片的圖排成在家印、裁的 PDF：常見卡片尺寸或自訂、每張設張數、背面共用或各自設定，每頁張數自動算，間距、出血、裁切線與角落標記，雙面長邊翻、短邊翻並校正偏移；也能把劇本 PDF 拼成騎馬釘或分台的小冊子 |
 | [角色介紹圖產生器](https://tool-jx3.github.io/toolkit/tools/pair-maker/) | 挑一種版型，填上名字、標語與立繪，做出雙人或多人的角色介紹圖、橫幅與置頂推文圖；也有會自動分頁、能匯出 PDF 的文字記錄版型；可存到存檔槽或匯出成編輯檔 |
 | [技能卡產生器](https://tool-jx3.github.io/toolkit/tools/skill-card/) | 把角色的技能排成一張卡：角色卡（立繪、稱號、稀有度、特徵、HP、速度與抗性）或奧義卡（等級、消耗與屬性抗性），每格技能有屬性、攻擊類型、硬幣與威力，說明裡用 [名字] 插入帶圖示的關鍵字；屬性與關鍵字都能自己改，也可以載入自己準備的素材包改用那些圖畫。匯出 PNG（一張或全部打包） |
 | [AI 誤判梗圖產生器](https://tool-jx3.github.io/toolkit/tools/ai-fail/) | 放一張照片，畫上 AI 物件辨識風格的綠框與標籤（例如把貓標成「object」），做成「AI 認錯了」的梗圖：可以多個框、改顏色與字級、調整前後，存成 PNG |
@@ -99,6 +102,7 @@
 | [驗證題梗圖產生器](https://tool-jx3.github.io/toolkit/tools/captcha-card/) | 做一張「請選出所有包含 ○○ 的圖片」的驗證題梗圖：放代表圖與 3 × 3／4 × 4 的圖片格、勾選答案，匯出 PNG，或游標一格一格點選、按下驗證的 GIF 動畫 |
 | [社群貼文產生器](https://tool-jx3.github.io/toolkit/tools/social-post/) | 做出相片社群 App 的首頁動態、貼文、留言、限時動態、個人頁與私訊畫面：照片輪播、按讚與留言、朋友的貼文與限時動態、限時動態的版面與貼紙、訊息列表與對話，存成 PNG，或從首頁動態與個人頁點進貼文、限時動態與私訊的 HTML 檔 |
 | [PL 自介卡與地雷表](https://tool-jx3.github.io/toolkit/tools/pl-profile/) | 揪團、開團前的自我介紹卡＋地雷表：玩過的系統、喜歡的風格、可以的時段，跑團常見的題材用「盡量來～地雷」五級標出來；存成圖片、純文字或分享連結，KP 可以把幾個 PL 的地雷表合成對照表 |
+| [謀殺之謎配役](https://tool-jx3.github.io/toolkit/tools/mystery-cast/) | 謀殺之謎與多角色劇本的配役：玩家把角色依想演的順序排好、標出不想要的，就得到配對結果——讓大家拿到的名次加起來最小（匈牙利法），或隨機排出順序公平地輪流挑；可以鎖定某人演某角，配不出來時說明卡在哪裡。不用註冊：產生填寫連結讓玩家自己排，回覆碼貼回來就加進清單；結果複製成文字（Discord）或下載圖片 |
 | [QR Code 產生器](https://tool-jx3.github.io/toolkit/tools/qr-maker/) | 把劇本販售頁、線索、角色卡的連結做成有樣式的 QR code：點與三個角的形狀和顏色、漸層、背景、中間放 Logo，產生後自動讀一次確認掃得出來，匯出 PNG、JPEG、WebP、SVG |
 | [角色配色條產生器](https://tool-jx3.github.io/toolkit/tools/color-palette/) | 整理角色的配色：配色條（從立繪滴管或自動取色）、色票櫃（圓形頭像與髮色瞳色的一覽，依亮度或色系排序、點色塊複製色碼、個人色碼表）、配色卡（照片或立繪自動取 4～6 色、繁中色名、混色帶），輸出 PNG／GIF |
 | [壓克力周邊工房](https://tool-jx3.github.io/toolkit/tools/acrylic-goods/) | 用立繪做出 3D 壓克力立牌、搖搖樂與立體透視，可轉動、打光、搖晃，匯出 APNG／GIF／WebP／PNG 或 .glb 模型 |
@@ -134,7 +138,7 @@
 | [CoC 劇本排版工具](https://tool-jx3.github.io/toolkit/tools/coc-typesetter/) | 把克蘇魯神話 TRPG 劇本貼進來，排成書本般的紙面：章節自動編號、自動目錄，描述、檢定、KP 資訊、理智檢定各有樣式，印成 A5／B5／A4 的 PDF |
 | [輕量轉場 APNG 產生器](https://tool-jx3.github.io/toolkit/tools/apng-wipe/) | 做出 15×15 px 起跳、只有幾 KB 的透明轉場動畫：淡入淡出或 8 個方向的抹除，可選顏色、秒數、播一次或循環 |
 | [劇本排版台](https://tool-jx3.github.io/toolkit/tools/scenario-editor/) | 左邊寫稿、右邊即時排成 A4 書頁的 TRPG 劇本排版工具：標題、對話、檢定框、表格、流程圖、NPC 卡、目錄，可以印成 PDF 或匯出閱覽用 HTML；原稿存在瀏覽器裡，也能存成 JSON 檔 |
-| [Discord 通話立繪產生器](https://tool-jx3.github.io/toolkit/tools/obs-tachie/) | 產生 OBS 瀏覽器來源用的 Discord Streamkit 自訂 CSS，把通話成員換成常駐顯示的立繪，說話時彈跳、發光，還能加上名字字幕條 |
+| [Discord 通話立繪產生器](https://tool-jx3.github.io/toolkit/tools/obs-tachie/) | 產生 OBS 瀏覽器來源用的 Discord Streamkit 自訂 CSS，把通話成員換成常駐顯示的立繪，說話時彈跳、發光、換成張嘴的圖，還能加上名字字幕條，或讓幾位候選人輪流出現在同一個席位 |
 | [動態背景產生器](https://tool-jx3.github.io/toolkit/tools/bg-motion/) | 讓背景圖搖晃、拉近拉遠、平移、淡入淡出或轉場，也能套上圖片處理，輸出成 CCFOLIA 可用的 WebP 動態背景；「圖片切換」模式把幾張圖接起來，每張各自設定顯示秒數與切到下一張的效果（約 25 種），匯出 WebP、APNG、GIF |
 | [截圖演出產生器](https://tool-jx3.github.io/toolkit/tools/screenshot-fx/) | 在截圖上畫放大框、螢光筆、塗黑：周圍變暗、框彈出放大、螢光筆畫出來、塗黑揭開或蓋上，背景可以模糊、單色或透明，加上出處，匯出 PNG、APNG 或影片 |
 | [地圖演出產生器](https://tool-jx3.github.io/toolkit/tools/map-fx/) | 在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片 |
@@ -233,7 +237,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `session-report` | [團報產生器](https://tool-jx3.github.io/toolkit/tools/session-report/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `session-calendar` | [團期行事曆](https://tool-jx3.github.io/toolkit/tools/session-calendar/) | [くま。／卓準備カレンダー](https://kumachansteps.github.io/trpg-web-tools/tools/session-check-calendar/)、[utiyoso/taku_calendar](https://github.com/utiyoso/taku_calendar) |
 | `pdf-compress` | [PDF 壓縮器](https://tool-jx3.github.io/toolkit/tools/pdf-compress/) | [mrflamingchad67/qcompress](https://github.com/mrflamingchad67/qcompress)、[ECgear/wise-pdf](https://github.com/ECgear/wise-pdf) |
-| `coc-typesetter` | [CoC 劇本排版工具](https://tool-jx3.github.io/toolkit/tools/coc-typesetter/) | [scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明） |
+| `coc-typesetter` | [CoC 劇本排版工具](https://tool-jx3.github.io/toolkit/tools/coc-typesetter/) | [scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明）、[G909G09/Cocofolia-Setter](https://github.com/G909G09/Cocofolia-Setter)（6 版 → 7 版的數值換算） |
 | `scenario-editor` | [劇本排版台](https://tool-jx3.github.io/toolkit/tools/scenario-editor/) | [sedn14636361/trpg-scenario-editor](https://github.com/sedn14636361/trpg-scenario-editor) |
 | `gif-combiner` | [GIF 接合器](https://tool-jx3.github.io/toolkit/tools/gif-combiner/) | [sotsotssi/GIF-Combiner](https://github.com/sotsotssi/GIF-Combiner) |
 | `video-anim` | [影片轉動圖工具](https://tool-jx3.github.io/toolkit/tools/video-anim/) | [sotsotssi/video-to-pic](https://github.com/sotsotssi/video-to-pic) |
@@ -261,7 +265,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `scratch-card` | [刮刮卡產生器](https://tool-jx3.github.io/toolkit/tools/scratch-card/) | [sotsotssi/Scratchcard](https://github.com/sotsotssi/Scratchcard) |
 | `clue-map` | [調查熱點圖](https://tool-jx3.github.io/toolkit/tools/clue-map/) | [momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕；本站自己的構想，只借「熱區＋解鎖」的想法） |
 | `crossword` | [填字遊戲產生器](https://tool-jx3.github.io/toolkit/tools/crossword/) | [sotsotssi/text2crossword](https://github.com/sotsotssi/text2crossword) |
-| `review-grid` | [劇本心得九宮格](https://tool-jx3.github.io/toolkit/tools/review-grid/) | [sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review) |
+| `review-grid` | [劇本心得九宮格](https://tool-jx3.github.io/toolkit/tools/review-grid/) | [sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)、[futakad/trpg-fullcourse](https://github.com/futakad/trpg-fullcourse)（「TRPG 人生全餐」的排列） |
 | `polaroid` | [拍立得相框產生器](https://tool-jx3.github.io/toolkit/tools/polaroid/) | [swoonqx/sw-polaroid](https://github.com/swoonqx/sw-polaroid) |
 | `char-chart` | [角色分析圖產生器](https://tool-jx3.github.io/toolkit/tools/char-chart/) | [sotsotssi/char-quadrant](https://github.com/sotsotssi/char-quadrant)、[sotsotssi/visual-coupling-map](https://github.com/sotsotssi/visual-coupling-map) |
 | `lock-screen` | [鎖定畫面訊息產生器](https://tool-jx3.github.io/toolkit/tools/lock-screen/) | [TEXTSCENE](https://textscene.netlify.app/) |
@@ -291,6 +295,8 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `cross-section` | [斷面圖產生器](https://tool-jx3.github.io/toolkit/tools/cross-section/) | [KIIN／階層・連結マップ制作スタジオ](https://kiin.booth.pm/) |
 | `yuyake-sheet` | [夕色染空角色卡](https://tool-jx3.github.io/toolkit/tools/yuyake-sheet/) | [mrkb-fvtt-modules/fvtt-gss](https://github.com/mrkb-fvtt-modules/fvtt-gss) |
 | `skill-card` | [技能卡產生器](https://tool-jx3.github.io/toolkit/tools/skill-card/) | [ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator) |
+| `mystery-cast` | [謀殺之謎配役](https://tool-jx3.github.io/toolkit/tools/mystery-cast/) | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku) |
+| `card-print` | [卡牌與小冊子列印](https://tool-jx3.github.io/toolkit/tools/card-print/) | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（小冊子拼版） |
 
 <!-- tools:rewritten:end -->
 

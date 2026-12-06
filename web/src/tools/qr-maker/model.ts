@@ -11,42 +11,31 @@ import {
   QR_CORNER_SQUARE_TYPES,
   QR_DOT_TYPES,
   QR_ECLS,
-  type QrCornerDotType,
-  type QrCornerSquareType,
+  type QrBackgroundState,
+  type QrCornerDotChoice,
+  type QrCornerPaintState,
+  type QrCornerSquareChoice,
   type QrDotType,
   type QrEcl,
   type QrModeChoice,
-  type QrPaint,
+  type QrPaintMode,
+  type QrPaintState,
   type QrShape,
   type QrStyle,
+  qrBackgroundPaint,
+  qrCornerPaint,
+  qrLookForeground,
+  qrLookStyle,
+  qrPaint,
 } from '@/core/qr';
 
-export type PaintMode = 'solid' | 'gradient';
-
-/** 單色與漸層都記著，切換時不會弄丟另一邊的設定 */
-export interface PaintState {
-  mode: PaintMode;
-  color: string;
-  gradient: Gradient;
-}
-
-/** 角：inherit＝跟著點（外框）或跟著外框（中心） */
-export interface CornerPaintState {
-  mode: 'inherit' | PaintMode;
-  color: string;
-  gradient: Gradient;
-}
-
-export interface BackgroundState {
-  mode: 'transparent' | PaintMode;
-  color: string;
-  gradient: Gradient;
-  /** 圓角 0～1（1＝圓形） */
-  round: number;
-}
-
-export type CornerSquareChoice = 'none' | QrCornerSquareType;
-export type CornerDotChoice = 'none' | QrCornerDotType;
+/* 點、角、背景的設定與換成畫法的函式在 core/qr 的 look.ts（2026-12-06 搬過去，handout-maker、lock-screen 也用；名稱照舊） */
+export type PaintMode = QrPaintMode;
+export type PaintState = QrPaintState;
+export type CornerPaintState = QrCornerPaintState;
+export type BackgroundState = QrBackgroundState;
+export type CornerSquareChoice = QrCornerSquareChoice;
+export type CornerDotChoice = QrCornerDotChoice;
 export const MODE_CHOICES: readonly QrModeChoice[] = [
   'auto',
   'numeric',
@@ -230,36 +219,15 @@ export function normalizeDoc(raw: unknown): DocState {
 
 /* ---------- 換成 core/qr 的樣式 ---------- */
 
-export function toPaint(p: { mode: string; color: string; gradient: Gradient }): QrPaint {
-  return p.mode === 'gradient'
-    ? { kind: 'gradient', gradient: p.gradient }
-    : { kind: 'solid', color: p.color };
-}
-
-/** 角的畫法：跟著（null）或自己的 */
-export const cornerPaint = (p: CornerPaintState): QrPaint | null =>
-  p.mode === 'inherit' ? null : toPaint(p);
-
-export const backgroundPaint = (b: BackgroundState): QrPaint | null =>
-  b.mode === 'transparent' ? null : toPaint(b);
+export const toPaint = qrPaint;
+export const cornerPaint = qrCornerPaint;
+export const backgroundPaint = qrBackgroundPaint;
 
 export function toStyle(d: DocState, image: { width: number; height: number } | null): QrStyle {
-  return {
-    width: d.width,
-    height: d.height,
-    margin: d.margin,
-    shape: d.shape,
-    dots: { type: d.dots.type, paint: toPaint(d.dots.paint), roundSize: d.dots.roundSize },
-    cornerSquare: {
-      type: d.cornerSquare.type === 'none' ? null : d.cornerSquare.type,
-      paint: cornerPaint(d.cornerSquare.paint),
-    },
-    cornerDot: {
-      type: d.cornerDot.type === 'none' ? null : d.cornerDot.type,
-      paint: cornerPaint(d.cornerDot.paint),
-    },
-    background: { paint: backgroundPaint(d.background), round: d.background.round },
-    image: image
+  return qrLookStyle(
+    d,
+    { width: d.width, height: d.height, margin: d.margin },
+    image
       ? {
           width: image.width,
           height: image.height,
@@ -268,16 +236,11 @@ export function toStyle(d: DocState, image: { width: number; height: number } | 
           hideBackgroundDots: d.imageOptions.hideBackgroundDots,
         }
       : null,
-  };
+  );
 }
 
 /** 畫面上看得到的前景（點、角）的畫法，對比檢查用 */
-export function foregroundPaints(d: DocState): QrPaint[] {
-  const dots = toPaint(d.dots.paint);
-  const square = cornerPaint(d.cornerSquare.paint) ?? dots;
-  const dot = cornerPaint(d.cornerDot.paint) ?? square;
-  return [dots, square, dot];
-}
+export const foregroundPaints = (d: DocState) => qrLookForeground(d);
 
 /** 專案檔、自動儲存用到的圖 */
 export const docAssetIds = (d: DocState): string[] => (d.image ? [d.image.id] : []);

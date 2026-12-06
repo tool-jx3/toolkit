@@ -7,6 +7,7 @@
  */
 import { FALLBACK_STACK } from '@/core/fonts';
 import { drawPlaced, makeCanvas, roundRectPath } from '@/core/image';
+import { renderQrEmbed } from '@/core/qr';
 import { blurCanvas } from '@/core/scene';
 import { createRandom } from '@/core/timeline';
 import {
@@ -20,6 +21,7 @@ import {
   gradientLine,
   type ImageRef,
   type LockScreenState,
+  lockQrBox,
   type Measure,
   type Outer,
   type PhoneSide,
@@ -395,6 +397,21 @@ function drawCard(
 export interface ScreenLayers {
   wallpaper: AnyCanvas;
   blurred: AnyCanvas | null;
+  /** QR 碼（buildQrLayer 畫好的；沒有打開時沒有） */
+  qr?: AnyCanvas | null;
+}
+
+/**
+ * QR 碼（2026-12-06，規格 1.11、3.9）：以手機畫面 PNG 的大小（1080 寬）另外畫一張（點的大小取整數），畫面上照位置貼上；
+ * 沒有打開或畫不出來時 null。
+ */
+export function buildQrLayer(
+  s: Pick<LockScreenState, 'qr'>,
+  icon: (CanvasImageSource & { width: number; height: number }) | null,
+): AnyCanvas | null {
+  const box = lockQrBox(s);
+  if (!box || !s.qr) return null;
+  return renderQrEmbed(s.qr, (box.size * SCREEN_OUT.width) / SCREEN_W, icon)?.canvas ?? null;
 }
 
 /**
@@ -428,6 +445,9 @@ export function drawScreen(
     '#ffffff',
     'center',
   );
+  /* QR 碼：時間與日期之後、通知卡片之前（卡片蓋得到它） */
+  const qrBox = layers.qr ? lockQrBox(s) : null;
+  if (qrBox && layers.qr) ctx.drawImage(layers.qr, qrBox.x, qrBox.y, qrBox.size, qrBox.size);
   for (const d of cardDraws(
     cards.map((c) => c.height),
     t,

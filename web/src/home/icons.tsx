@@ -68,6 +68,7 @@ import {
   Palette,
   PanelBottom,
   PlayingCardsFan,
+  PrinterCheck,
   Puzzle,
   QrCode,
   Route,
@@ -97,6 +98,7 @@ import {
   UserCog,
   Users,
   UsersRound,
+  VenetianMask,
   WandSparkles,
   Waves,
   Wrench,
@@ -165,6 +167,7 @@ const ICONS: Record<string, LucideIcon> = {
   'pdf-compress': FileArchive,
   'scenario-timeline': ChartGantt,
   'plot-deck': PlayingCardsFan,
+  'card-print': PrinterCheck,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
   'character-select': Users,
@@ -198,6 +201,7 @@ const ICONS: Record<string, LucideIcon> = {
   'fantasy-gen': WandSparkles,
   'floria-veins': Sprout,
   'yuyake-sheet': Sunset,
+  'mystery-cast': VenetianMask,
   'trpg-lab': FlaskConical,
   /* G10 地圖與網格 */
   battlemap: MapIcon,

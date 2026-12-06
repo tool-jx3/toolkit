@@ -182,4 +182,22 @@ export const S = {
     '匯出 PNG（全部的訊息都出現）或 GIF（訊息一則一則跳出來），範圍可以選只有手機畫面或完整構圖。',
     '內容與照片會自動儲存在這個瀏覽器；也可以從「專案」選單存成專案檔，帶到別台電腦。',
   ],
+
+  /* ---------- QR 碼（2026-12-06） ---------- */
+  sectionQr: 'QR 碼',
+  qrOn: '加 QR 碼',
+  qrOnHint:
+    '畫在鎖定畫面上（時間的下面、通知卡片的下面一層），掃了會打開網址或顯示文字；外觀、點的形狀、中間的圖示和「QR Code 產生器」相同，改了會自動檢查讀不讀得出來。',
+  qrPlace: '位置',
+  qrPlaces: {
+    bottom: '下方',
+    center: '正中央',
+    'bottom-left': '左下',
+    'bottom-right': '右下',
+  } as Record<'bottom' | 'center' | 'bottom-left' | 'bottom-right', string>,
+  qrSize: 'QR 碼的大小',
+  qrSizeHint: '畫面單位（手機畫面寬 390）；通知卡片疊到時會蓋住它。',
+  qrIconApplied: (name: string) => `已換上 QR 碼的圖示：${name}`,
+  qrIconFailed: '沒有換上 QR 碼的圖示',
+  qrUnreadable: 'QR 碼可能讀不出來：原因與建議在「手機畫面」分頁的「QR 碼」。',
 } as const;

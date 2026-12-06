@@ -26,6 +26,8 @@ export const S = {
     '① 登錄「誰」：Discord 使用者 ID 與畫面上要顯示的名字。',
     '② 製作「外觀」預設集：立繪圖片、位置與大小、說話效果、名字標籤。',
     '③ 選一組「人 × 外觀」，複製 CSS，貼到 OBS 瀏覽器來源的「自訂 CSS」。一組＝一個瀏覽器來源。',
+    '嘴型（選填）：在 ② 的預設集加一張「張嘴的圖」（和立繪同樣大小、同樣構圖），說話時立繪和它交替，開合的速度跟著說話效果的週期。',
+    '席位（選填，在 ③ 切到「席位（輪替）」）：像嘉賓席這種每次來的人不一樣的位置，把幾位候選人（人 × 外觀）排進一個席位：通話中的候選人裡排最上面的那一位顯示在席位的位置，沒有人在通話中時什麼都不顯示。一個席位＝一個瀏覽器來源。',
     '所有資料只存在這個瀏覽器裡（圖片存在 IndexedDB）；換電腦時用「專案」選單存成專案檔帶過去。',
   ],
 
@@ -68,6 +70,8 @@ export const S = {
   removeCombos: (list: string[]) =>
     `會一起刪除 ${list.length} 組已儲存的組合：${list.join('、')}。`,
   removeNoCombos: '沒有用到它的已儲存組合。',
+  removeSeats: (list: string[]) =>
+    `也會從席位${list.map((n) => `「${n}」`).join('')}的候選人中移除。`,
   removeConfirm: '刪除',
 
   /* ---------- ② 預設集 ---------- */
@@ -212,6 +216,34 @@ export const S = {
     glowOff: '外框光暈沒有開，這兩個設定不會用到。',
   },
 
+  /* ---------- 嘴型（2026-12-06） ---------- */
+  mouth: {
+    title: '嘴型（選填）',
+    description:
+      '加一張「張嘴的圖」，說話時立繪和它交替顯示。Streamkit 只知道有沒有在說話，所以嘴巴照固定的速度開合，跟聲音大小無關。',
+    needStand: '先在上面設定立繪圖片，才能加張嘴的圖。',
+    current: '張嘴的圖',
+    remove: '拿掉張嘴的圖',
+    dropLabel: '把張嘴的圖拖到這裡',
+    urlLabel: '張嘴的圖網址',
+    apply: '套用張嘴的圖',
+    sameShape:
+      '張嘴的圖要和立繪同樣大小、同樣構圖，只有嘴巴不同。立繪修過透明留白或裁切過的話，張嘴的圖也要照同樣的範圍裁好再設定（張嘴的圖不會跟著裁）。嵌入時的最大寬度與網址的處理方式跟上面的立繪圖片相同。',
+    done: (message: string) => `張嘴的圖${message}`,
+    missing: '張嘴的圖沒有存進這個瀏覽器（可能是容量不足），請重新設定。',
+    aspectWarn: (a: { width: number; height: number }, b: { width: number; height: number }) =>
+      `張嘴的圖的長寬比和立繪不一樣（立繪 ${a.width}×${a.height}、張嘴的圖 ${b.width}×${b.height}）：會縮放到立繪的範圍裡、置中顯示，嘴巴可能對不上。`,
+    standUnknown:
+      '量不到立繪的實際尺寸，嘴型不會寫進輸出。請確認立繪圖片讀得到（例如改用上傳或「轉成嵌入」）。',
+    count: '每個週期張嘴幾次',
+    countHint: (period: number, count: number, interval: number) =>
+      `跟著說話效果的週期 ${period}ms 開合：每 ${interval}ms 閉嘴→張嘴一次（週期內 ${count} 次）${
+        interval <= 50 && period / count < 50 ? '。最短 50ms，所以這時和說話效果對不齊' : ''
+      }。`,
+    countOff: '設定張嘴的圖之後才能選。',
+    times: (n: number) => `${n} 次`,
+  },
+
   /* ---------- 名字標籤 ---------- */
   label: {
     title: '名字標籤',
@@ -294,15 +326,18 @@ export const S = {
     overview: '流程',
     overviewSteps: [
       '登錄要顯示立繪的人（Discord 使用者 ID）。',
-      '做一套或多套外觀（立繪、位置、說話效果、名字）。',
+      '做一套或多套外觀（立繪、位置、說話效果、嘴型、名字）。',
       '選「人 × 外觀」，複製 CSS 貼到 OBS。一組＝一個瀏覽器來源。',
+      '（選用）在第 3 步切到「席位（輪替）」，把幾位候選人排進一個席位：誰在通話中就顯示誰。一個席位＝一個瀏覽器來源。',
     ],
-    counts: (u: number, p: number, c: number) =>
-      `目前：使用者 ${u} 人、預設集 ${p} 個、已儲存組合 ${c} 組。`,
+    counts: (u: number, p: number, c: number, s: number) =>
+      `目前：使用者 ${u} 人、預設集 ${p} 個、已儲存組合 ${c} 組、席位 ${s} 個。`,
   },
 
   /* ---------- ③ 組合與輸出 ---------- */
   output: {
+    modeLabel: '輸出方式',
+    modes: { combo: '一組（人 × 外觀）', seat: '席位（輪替）' },
     comboTitle: '目前的組合',
     user: '使用者',
     preset: '預設集',
@@ -328,6 +363,13 @@ export const S = {
     alignWarn:
       '名字的對齊沒有寫進輸出：沒有指定寬度、也量不到圖片的寬度。在第 2 步指定寬度就會寫進去。',
     noImageWarn: '這組預設集還沒有立繪圖片，輸出只會有名字。',
+    cssSize: (size: string) => `CSS 的大小：${size}`,
+    sizeWarn: (size: string, limit: string) =>
+      `CSS 有 ${size}，超過 ${limit}：圖片都嵌在 CSS 裡，太大時貼進 OBS 會很慢，也可能存不下。請在第 2 步把「嵌入時的最大寬度」設小一點（例如立繪在畫面上的寬度），再重新設定圖片（立繪與張嘴的圖都是）。`,
+    seatSizeWarn: (size: string, limit: string) =>
+      `CSS 有 ${size}，超過 ${limit}：每位候選人的立繪（與張嘴的圖）都嵌在同一份 CSS 裡，太大時貼進 OBS 會很慢，也可能存不下。請在第 2 步把「嵌入時的最大寬度」設小一點再重新設定圖片，或減少候選人。`,
+    mouthLostWarn:
+      '有設定張嘴的圖，但量不到立繪的實際尺寸，嘴型沒有寫進輸出。請確認立繪圖片讀得到（例如改用上傳或「轉成嵌入」）。',
     streamkitTitle: '先準備 Streamkit 的網址',
     streamkitSteps: [
       '開 Discord StreamKit Overlay 網站，選「Install for OBS」→ 語音小工具（Voice Widget），選伺服器與語音頻道，複製網站產生的網址。',
@@ -338,6 +380,70 @@ export const S = {
     obsSize: '與 OBS 畫布相同（例如 1920 × 1080），位置才會和預覽一致',
     obsFeatures: ['說話偵測', '安靜時變暗', '不在頻道時隱藏'],
     disclaimer: '本工具與 Discord 官方無關；Streamkit 改版時可能需要重新產生 CSS。',
+  },
+
+  /* ---------- ③ 的席位（輪替）（2026-12-06） ---------- */
+  seats: {
+    listTitle: '席位',
+    listLabel: '席位清單',
+    newSeat: '新增席位',
+    count: (n: number) => `候選人 ${n} 位`,
+    empty: '還沒有席位。像嘉賓席這種每次來的人不一樣的位置，按「新增席位」，再把候選人排進去。',
+    intro:
+      '一個瀏覽器來源當一個席位：登記幾位候選人（人 × 外觀），通話中的候選人裡排在最上面的那一位顯示在席位的位置，沒有人在通話中時什麼都不顯示。',
+    editEmpty: '從上面的清單選一個席位來編輯，或按「新增席位」。',
+    removeTitle: (name: string) => `刪除席位「${name}」？`,
+    removeDescription: (n: number) =>
+      n ? `席位裡的 ${n} 位候選人會一起拿掉（使用者與預設集不受影響）。` : '這個席位還沒有候選人。',
+    editing: (name: string) => `正在編輯席位：${name}`,
+    nameLabel: '席位名稱',
+    namePlaceholder: '例：嘉賓席',
+    nameHint: '備忘用（輸出的開頭說明與下載的檔名會用到）。',
+    positionTitle: '席位的位置',
+    positionHint:
+      '誰出現都在這個位置（候選人的預設集裡的位置不用）；立繪的寬度、說話效果、嘴型、名字照各自的預設集。',
+    candidatesTitle: '候選人',
+    candidatesLabel: '候選人（上面的優先）',
+    candidatesHint:
+      '通話中的候選人裡，排在最上面的那一位會顯示；沒有人在通話中時什麼都不顯示。拖曳左邊的把手或按箭頭調整順序。',
+    candidatesEmpty: '還沒有候選人。在下面選使用者與預設集後按「加入候選人」。',
+    candidatePreset: (k: number) => `候選人 ${k} 的預設集`,
+    moveUp: (k: number) => `候選人 ${k} 往上移`,
+    moveDown: (k: number) => `候選人 ${k} 往下移`,
+    candidateRemove: (k: number) => `移除候選人 ${k}`,
+    addUser: '要加入的使用者',
+    addPreset: '他用的預設集',
+    add: '加入候選人',
+    already: '這個人已經是候選人了（同一個人只能加一次）。',
+    needBoth: '先在第 1 步登錄使用者、第 2 步新增預設集，才能加入候選人。',
+    guideTitle: '席位怎麼運作',
+    guide: [
+      '一個席位＝一個瀏覽器來源。OBS 裡新增一個瀏覽器來源，網址填 Streamkit 的語音小工具網址，自訂 CSS 貼這個席位的 CSS。',
+      '候選人當中，在語音頻道裡、排在最上面的那一位會顯示在席位的位置；中途有人離開，就換下一位在頻道裡的人。沒有人在頻道裡時什麼都不顯示。',
+      '一次只顯示一位。要同時顯示好幾個人，請在第 3 步替每個人各做一個瀏覽器來源。',
+      '說話效果、嘴型、名字只跟著正在顯示的那一位：排在下面的人說話，上面那位不會動。',
+      '每位候選人的立繪都會嵌進同一份 CSS，候選人越多 CSS 越大；圖片很大時可以在第 2 步用「嵌入時的最大寬度」縮小。',
+      '候選人要設定自己的 Discord 頭像（沒有自訂頭像的人認不出來，永遠不會顯示）。需要 OBS 31 以上：較舊的 OBS 這個席位什麼都不會顯示。',
+    ],
+    noSeat: '新增席位並加入候選人後，這裡會顯示席位的預覽與 CSS。',
+    outputTitle: (name: string) => `席位「${name}」`,
+    cssNote:
+      '一個席位＝一個瀏覽器來源。候選人的位置一律是席位的位置；「不在頻道時隱藏」在席位裡不用（本來就只顯示通話中的人）。',
+    noCandidates: '這個席位還沒有候選人，輸出只有一行說明。',
+    noImageWarn: (label: string) =>
+      `「${label}」的預設集沒有立繪圖片：他在頻道裡時席位只會顯示名字（或什麼都沒有），排在下面的人也不會顯示。`,
+    mouthLostWarn: (label: string) => `「${label}」量不到立繪的實際尺寸，嘴型沒有寫進輸出。`,
+    alignWarn: (label: string) =>
+      `「${label}」的名字對齊沒有寫進輸出：沒有指定寬度、也量不到圖片的寬度。`,
+    previewShown: (label: string, speaking: boolean) =>
+      `顯示：${label}・${speaking ? '說話中' : '安靜'}`,
+    previewNobody: '沒有候選人在頻道裡（不顯示）',
+    previewEmpty: '還沒有候選人',
+    previewToggleAria: (status: string) =>
+      `預覽：${status}。按 Enter 或空白鍵切換正在顯示的人說話中／安靜。`,
+    previewListLabel: '預覽裡每位候選人的狀態',
+    presenceAria: (k: number, label: string) => `候選人 ${k}（${label}）在預覽裡的狀態`,
+    presence: { away: '不在頻道', quiet: '安靜', speaking: '說話中' },
   },
 
   /* ---------- 輸出 CSS 的說明註解 ---------- */
@@ -367,5 +473,23 @@ export const S = {
     nameBase: (w: number) => `名字的基準寬度 ${w}px。`,
     nameBaseActual: (w: number) =>
       `名字的基準寬度 ${w}px（圖片的實際寬度；換了圖片要重新產生 CSS）。`,
+    mouth: (interval: number, count: number, period: number) =>
+      `嘴型：說話時立繪與張嘴的圖交替，每 ${interval}ms 閉嘴→張嘴一次（每 ${period}ms 的週期 ${count} 次）。`,
+    /* ---- 席位 ---- */
+    seatUnnamed: '未命名',
+    seatEmpty: (name: string) =>
+      `席位「${name}」還沒有候選人：請在「Discord 通話立繪產生器」第 3 步的「席位（輪替）」加入候選人。`,
+    seatTitle: (name: string, n: number) => `Discord 通話立繪・席位「${name}」：候選人 ${n} 位`,
+    seatObs:
+      '需要 OBS 31 以上（用到 CSS 的 :has()）：較舊的 OBS 這個席位什麼都不會顯示。候選人要有自己的 Discord 頭像才認得出來。',
+    seatNote:
+      '一個瀏覽器來源＝一個席位：候選人當中，在語音頻道裡、排在最上面的那一位顯示在這個位置；沒有人在頻道裡時什麼都不顯示。',
+    hideStreamkitSeat:
+      'Streamkit 原本的頭像、名字與底框全部不顯示，只拿來判斷候選人在不在頻道、有沒有在說話。',
+    seatBase: '平常不顯示；下面每位候選人的條件是「他在頻道裡，而且排在他上面的候選人都不在」。',
+    candidate: (k: number, who: string, preset: string) =>
+      `候選人 ${k}：${who} × ${preset}。位置是席位的位置，大小、說話效果、名字照他的預設集。`,
+    candidateNoImage: (k: number, who: string, preset: string) =>
+      `候選人 ${k}：${who} × ${preset}。這個預設集還沒有立繪圖片：他在頻道裡時席位只有名字（或什麼都沒有），下面的候選人也不會顯示。`,
   },
 } as const;

@@ -3,9 +3,10 @@
  * 整張以畫面 px 排版，畫布大小＝寬高 × 倍率。
  */
 import { makeCanvas } from '@/core/image';
+import { renderQrEmbed } from '@/core/qr';
 import { DECOR_SANS, DECOR_SERIF, FONT_SPECS, type FontNeed } from '../fonts';
 import { parseSms, plainText } from '../markup';
-import { type Handout, resolveFontId, THEME_FIELDS } from '../model';
+import { type Handout, qrBox, resolveFontId, THEME_FIELDS } from '../model';
 import { S } from '../strings';
 import type { AnyCanvas, Ctx } from './canvas';
 import { type PaintEnv, Painter, type PaintResult } from './painter';
@@ -26,8 +27,21 @@ export function paintHandout(ctx: Ctx, h: Handout, env: PaintEnv): PaintResult {
   ctx.clip();
   const p = new Painter(ctx, h, env);
   painter.paint(p);
+  drawQr(ctx, h, env);
   ctx.restore();
   return { overflow: p.overflow };
+}
+
+/**
+ * QR 碼（2026-12-06，規格 1.7、3.10）：疊在最上面（外形的剪裁之內）。依輸出的像素大小另外畫一張（點的大小取整數、邊緣銳利），
+ * 再以畫面 px 的位置貼上（位置與邊長是整數，匯出 1／2／3 倍時一格對一格）。沒有打開時什麼都不做。
+ */
+function drawQr(ctx: Ctx, h: Handout, env: PaintEnv): void {
+  const box = qrBox(h);
+  if (!box || !h.qr) return;
+  const r = renderQrEmbed(h.qr, box.size * env.scale, env.qrIcon ?? null);
+  if (!r) return;
+  ctx.drawImage(r.canvas, box.x, box.y, box.size, box.size);
 }
 
 /** 輸出的像素大小 */
@@ -97,7 +111,8 @@ export function renderThumb(
   longSide: number,
   image: PaintEnv['image'] = null,
   bgImage: PaintEnv['bgImage'] = null,
+  qrIcon: PaintEnv['qrIcon'] = null,
 ): AnyCanvas {
   const scale = longSide / Math.max(h.width, h.height);
-  return renderHandout(h, { scale, image, bgImage }).canvas;
+  return renderHandout(h, { scale, image, bgImage, qrIcon }).canvas;
 }

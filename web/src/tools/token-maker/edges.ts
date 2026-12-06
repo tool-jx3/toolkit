@@ -5,6 +5,7 @@
  *
  * - softAuto：背景單純（紙、攝影棚、深色背景）的不透明圖，依每個像素和「附近的背景色」差多少給不透明度；
  *   深色背景用形狀補（實心的部分閉合成一個剪影再填滿）；有紋理的背景丟掉沒有碰到實心主體的淡塊。
+ *   softAutoSteps 是同一段計算的分段版（自動的四個選項用，每段之間讓出主執行緒；規格 D59），softAuto 一口氣做完。
  * - fixEdges（一鍵修邊）：選取邊緣一圈的像素依顏色和背景差多少變成半透明（matte）＋去雜點、填小洞。
  * - gapRemove（去掉小縫隙）：選取裡像背景色、寬度在指定以內的縫隙去掉（髮捲之間露出的紙）。
  * - unmix（去光暈）：半透明的邊緣像素扣掉背景色（出框蓋在外框上時不會有一圈舊背景的顏色）。
@@ -14,6 +15,7 @@
  * 遮罩才會和原作逐像素相同（規格 D44；MIT，授權全文在 UPSTREAM_LICENSE）；fixEdges、hardenMask、fillPolygon（套索）是本站自己寫的。
  */
 import type { Mask, Rgba } from './mask';
+import { inBands, runSteps, type Steps, untilDone } from './steps';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -43,75 +45,103 @@ export const toHex = (c: ArrayLike<number>): string =>
  * idx：同時記下最近的那個像素（沒有時 −1）。
  */
 export function chamfer(src: Uint8Array, W: number, H: number, idx?: Int32Array): Float32Array {
+  return runSteps(chamferSteps(src, W, H, idx));
+}
+
+/** 同 chamfer，分段算（每 32 列 yield；迴圈在一般的函式裡，速度和同步的一樣） */
+function* chamferSteps(
+  src: Uint8Array,
+  W: number,
+  H: number,
+  idx?: Int32Array,
+): Steps<Float32Array> {
   const INF = 1e9;
   const d = new Float32Array(W * H);
-  for (let i = 0; i < d.length; i++) {
-    d[i] = src[i] ? 0 : INF;
-    if (idx) idx[i] = src[i] ? i : -1;
-  }
+  yield* inBands(d.length, 1 << 18, (from, to) => {
+    for (let i = from; i < to; i++) {
+      d[i] = src[i] ? 0 : INF;
+      if (idx) idx[i] = src[i] ? i : -1;
+    }
+  });
   const upd = (i: number, j: number, c: number) => {
     if (d[j] + c < d[i]) {
       d[i] = d[j] + c;
       if (idx) idx[i] = idx[j];
     }
   };
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const i = y * W + x;
-      if (x > 0) upd(i, i - 1, 1);
-      if (y > 0) {
-        upd(i, i - W, 1);
-        if (x > 0) upd(i, i - W - 1, DIAG);
-        if (x < W - 1) upd(i, i - W + 1, DIAG);
+  yield* inBands(H, 32, (from, to) => {
+    for (let y = from; y < to; y++)
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (x > 0) upd(i, i - 1, 1);
+        if (y > 0) {
+          upd(i, i - W, 1);
+          if (x > 0) upd(i, i - W - 1, DIAG);
+          if (x < W - 1) upd(i, i - W + 1, DIAG);
+        }
       }
-    }
-  for (let y = H - 1; y >= 0; y--)
-    for (let x = W - 1; x >= 0; x--) {
-      const i = y * W + x;
-      if (x < W - 1) upd(i, i + 1, 1);
-      if (y < H - 1) {
-        upd(i, i + W, 1);
-        if (x < W - 1) upd(i, i + W + 1, DIAG);
-        if (x > 0) upd(i, i + W - 1, DIAG);
+  });
+  /* 第二趟由下往上：第 k 段是 H − 1 − k 那幾列 */
+  yield* inBands(H, 32, (from, to) => {
+    for (let y = H - 1 - from; y > H - 1 - to; y--)
+      for (let x = W - 1; x >= 0; x--) {
+        const i = y * W + x;
+        if (x < W - 1) upd(i, i + 1, 1);
+        if (y < H - 1) {
+          upd(i, i + W, 1);
+          if (x < W - 1) upd(i, i + W + 1, DIAG);
+          if (x > 0) upd(i, i + W - 1, DIAG);
+        }
       }
-    }
+  });
   return d;
 }
 
 /** 一維的最小／最大濾鏡（半徑 r，先橫後直）：erode＝全部都是 1 才是 1，否則只要有一個 1 */
 function boxMorph(src: Uint8Array, W: number, H: number, r: number, erode: boolean): Uint8Array {
-  const t = new Uint8Array(W * H);
-  const o = new Uint8Array(W * H);
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      let v = erode ? 1 : 0;
-      for (let q = Math.max(0, x - r); q <= Math.min(W - 1, x + r); q++) {
-        const s = src[y * W + q];
-        if (erode ? !s : s) {
-          v = erode ? 0 : 1;
-          break;
-        }
-      }
-      t[y * W + x] = v;
-    }
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      let v = erode ? 1 : 0;
-      for (let q = Math.max(0, y - r); q <= Math.min(H - 1, y + r); q++) {
-        const s = t[q * W + x];
-        if (erode ? !s : s) {
-          v = erode ? 0 : 1;
-          break;
-        }
-      }
-      o[y * W + x] = v;
-    }
-  return o;
+  return runSteps(boxMorphSteps(src, W, H, r, erode));
 }
 
-/** 斷開（先侵蝕再膨脹）：細的東西去掉，粗的留下 */
-const opening = (src: Uint8Array, W: number, H: number, r: number) =>
-  boxMorph(boxMorph(src, W, H, r, true), W, H, r, false);
+/** 同 boxMorph，分段算（每 32 列 yield） */
+function* boxMorphSteps(
+  src: Uint8Array,
+  W: number,
+  H: number,
+  r: number,
+  erode: boolean,
+): Steps<Uint8Array> {
+  const t = new Uint8Array(W * H);
+  const o = new Uint8Array(W * H);
+  yield* inBands(H, 32, (from, to) => {
+    for (let y = from; y < to; y++)
+      for (let x = 0; x < W; x++) {
+        let v = erode ? 1 : 0;
+        for (let q = Math.max(0, x - r); q <= Math.min(W - 1, x + r); q++) {
+          const s = src[y * W + q];
+          if (erode ? !s : s) {
+            v = erode ? 0 : 1;
+            break;
+          }
+        }
+        t[y * W + x] = v;
+      }
+  });
+  yield* inBands(H, 32, (from, to) => {
+    for (let y = from; y < to; y++)
+      for (let x = 0; x < W; x++) {
+        let v = erode ? 1 : 0;
+        for (let q = Math.max(0, y - r); q <= Math.min(H - 1, y + r); q++) {
+          const s = t[q * W + x];
+          if (erode ? !s : s) {
+            v = erode ? 0 : 1;
+            break;
+          }
+        }
+        o[y * W + x] = v;
+      }
+  });
+  return o;
+}
 
 /* ---------- 自動（軟選取） ---------- */
 
@@ -125,20 +155,28 @@ export interface SoftAutoOptions {
 export const AUTO_SENS_DEFAULT = 50;
 export const AUTO_SHRINK_RANGE = { min: -10, max: 10 } as const;
 
+export interface SoftAutoResult {
+  mask: Mask;
+  bg: string;
+}
+
 /**
  * 背景單純的不透明圖：每個像素依和背景色的差給不透明度（0～255），回傳遮罩與背景色；
  * 透明背景的圖、背景不單純（四邊的像素不到 6 成接近中位數）、主體太小或幾乎整張時 null。
  */
-export function softAuto(rgba: Rgba, opts: SoftAutoOptions): { mask: Mask; bg: string } | null {
+export function softAuto(rgba: Rgba, opts: SoftAutoOptions): SoftAutoResult | null {
+  return runSteps(softAutoSteps(rgba, opts));
+}
+
+/** 背景單純的不透明圖的背景色（四邊 3 px 寬的像素的中位數；六成以上要接近它）；透明背景、背景不單純時 null */
+function plainBackground(rgba: Rgba): number[] | null {
   const w = rgba.width;
   const h = rgba.height;
   const N = w * h;
   const d = rgba.data;
-  if (w < 8 || h < 8) return null;
   let tr = 0;
   for (let i = 0; i < N; i++) if (d[i * 4 + 3] < 16) tr++;
   if (tr > N * 0.03) return null;
-  /* 四邊 3 px 寬的像素：中位數＝背景色；六成以上要接近它 */
   const bp: number[] = [];
   for (let t = 0; t < 3; t++) {
     for (let x = 0; x < w; x++) bp.push(t * w + x, (h - 1 - t) * w + x);
@@ -154,7 +192,28 @@ export function softAuto(rgba: Rgba, opts: SoftAutoOptions): { mask: Mask; bg: s
     );
   let near = 0;
   for (const i of bp) if (mx(i) <= 28) near++;
-  if (near < bp.length * 0.6) return null;
+  return near < bp.length * 0.6 ? null : g;
+}
+
+/** 一次 untilDone 的一段做多少（像素） */
+const CHUNK = 1 << 15;
+
+/** 每個像素做一次 fn（分段；fn 是一般的函式，迴圈才快） */
+const eachPixel = (N: number, fn: (from: number, to: number) => void) => inBands(N, 1 << 18, fn);
+
+/**
+ * 同 softAuto，分段算（自動的選項用 Slicer 讓出主執行緒，結果相同）。
+ * 很重的迴圈都寫在一般的函式裡（inBands、untilDone），產生器本身只負責分段。
+ */
+export function* softAutoSteps(rgba: Rgba, opts: SoftAutoOptions): Steps<SoftAutoResult | null> {
+  const w = rgba.width;
+  const h = rgba.height;
+  const N = w * h;
+  const d = rgba.data;
+  if (w < 8 || h < 8) return null;
+  const g = plainBackground(rgba);
+  if (!g) return null;
+  yield;
 
   /* 附近的背景色：8 px 一格，像背景的像素在附近 15 × 15 格的平均（漸層、暗角也行）；兩趟，第二趟只看接近第一次估計的 */
   const CELL = 8;
@@ -171,49 +230,53 @@ export function softAuto(rgba: Rgba, opts: SoftAutoOptions): { mask: Mask; bg: s
     const sum = new Float32Array(cw * ch * 3);
     const cnt = new Float32Array(cw * ch);
     const lim = pass ? 7 : 14;
-    for (let y = 0; y < h; y++)
-      for (let x = 0; x < w; x++) {
-        const i = y * w + x;
-        const o = (((y / CELL) | 0) * cw + ((x / CELL) | 0)) * 3;
-        if (
-          Math.max(
-            Math.abs(d[i * 4] - fld[o]),
-            Math.abs(d[i * 4 + 1] - fld[o + 1]),
-            Math.abs(d[i * 4 + 2] - fld[o + 2]),
-          ) > lim
-        )
-          continue;
-        sum[o] += d[i * 4];
-        sum[o + 1] += d[i * 4 + 1];
-        sum[o + 2] += d[i * 4 + 2];
-        cnt[o / 3]++;
-      }
-    const nf = new Float32Array(cw * ch * 3);
-    for (let cy = 0; cy < ch; cy++)
-      for (let cx = 0; cx < cw; cx++) {
-        let a = 0;
-        let b = 0;
-        let c2 = 0;
-        let n = 0;
-        for (let yy = Math.max(0, cy - R); yy <= Math.min(ch - 1, cy + R); yy++)
-          for (let xx = Math.max(0, cx - R); xx <= Math.min(cw - 1, cx + R); xx++) {
-            const q = yy * cw + xx;
-            a += sum[q * 3];
-            b += sum[q * 3 + 1];
-            c2 += sum[q * 3 + 2];
-            n += cnt[q];
-          }
-        const o = (cy * cw + cx) * 3;
-        if (n > 20) {
-          nf[o] = a / n;
-          nf[o + 1] = b / n;
-          nf[o + 2] = c2 / n;
-        } else {
-          nf[o] = fld[o];
-          nf[o + 1] = fld[o + 1];
-          nf[o + 2] = fld[o + 2];
+    yield* inBands(h, 64, (from, to) => {
+      for (let y = from; y < to; y++)
+        for (let x = 0; x < w; x++) {
+          const i = y * w + x;
+          const o = (((y / CELL) | 0) * cw + ((x / CELL) | 0)) * 3;
+          if (
+            Math.max(
+              Math.abs(d[i * 4] - fld[o]),
+              Math.abs(d[i * 4 + 1] - fld[o + 1]),
+              Math.abs(d[i * 4 + 2] - fld[o + 2]),
+            ) > lim
+          )
+            continue;
+          sum[o] += d[i * 4];
+          sum[o + 1] += d[i * 4 + 1];
+          sum[o + 2] += d[i * 4 + 2];
+          cnt[o / 3]++;
         }
-      }
+    });
+    const nf = new Float32Array(cw * ch * 3);
+    yield* inBands(ch, 16, (from, to) => {
+      for (let cy = from; cy < to; cy++)
+        for (let cx = 0; cx < cw; cx++) {
+          let a = 0;
+          let b = 0;
+          let c2 = 0;
+          let n = 0;
+          for (let yy = Math.max(0, cy - R); yy <= Math.min(ch - 1, cy + R); yy++)
+            for (let xx = Math.max(0, cx - R); xx <= Math.min(cw - 1, cx + R); xx++) {
+              const q = yy * cw + xx;
+              a += sum[q * 3];
+              b += sum[q * 3 + 1];
+              c2 += sum[q * 3 + 2];
+              n += cnt[q];
+            }
+          const o = (cy * cw + cx) * 3;
+          if (n > 20) {
+            nf[o] = a / n;
+            nf[o + 1] = b / n;
+            nf[o + 2] = c2 / n;
+          } else {
+            nf[o] = fld[o];
+            nf[o + 1] = fld[o + 1];
+            nf[o + 2] = fld[o + 2];
+          }
+        }
+    });
     fld.set(nf);
   }
 
@@ -224,79 +287,106 @@ export function softAuto(rgba: Rgba, opts: SoftAutoOptions): { mask: Mask; bg: s
   const D0 = TOL + 39 * f;
   const al = new Float32Array(N);
   const lo = (c: number, b: number) => (c >= b ? (c - b) / (255.01 - b) : (b - c) / (b + 0.01));
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      const o = (((y / CELL) | 0) * cw + ((x / CELL) | 0)) * 3;
-      const B0 = fld[o];
-      const B1 = fld[o + 1];
-      const B2 = fld[o + 2];
-      const C0 = d[i * 4];
-      const C1 = d[i * 4 + 1];
-      const C2 = d[i * 4 + 2];
-      const dd = Math.sqrt(((C0 - B0) ** 2 + (C1 - B1) ** 2 + (C2 - B2) ** 2) / 3);
-      const key = clamp((dd - TOL) / (D0 - TOL), 0, 1);
-      /* 前景色還算合理的最小不透明度 */
-      const amin = Math.max(lo(C0, B0), lo(C1, B1), lo(C2, B2));
-      al[i] = dd < TOL ? 0 : Math.max(key, amin * 0.9);
-    }
+  yield* inBands(h, 64, (from, to) => {
+    for (let y = from; y < to; y++)
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        const o = (((y / CELL) | 0) * cw + ((x / CELL) | 0)) * 3;
+        const B0 = fld[o];
+        const B1 = fld[o + 1];
+        const B2 = fld[o + 2];
+        const C0 = d[i * 4];
+        const C1 = d[i * 4 + 1];
+        const C2 = d[i * 4 + 2];
+        const dd = Math.sqrt(((C0 - B0) ** 2 + (C1 - B1) ** 2 + (C2 - B2) ** 2) / 3);
+        const key = clamp((dd - TOL) / (D0 - TOL), 0, 1);
+        /* 前景色還算合理的最小不透明度 */
+        const amin = Math.max(lo(C0, B0), lo(C1, B1), lo(C2, B2));
+        al[i] = dd < TOL ? 0 : Math.max(key, amin * 0.9);
+      }
+  });
 
   /* 大片淡淡的地方（面紗、光暈）的紙紋閃爍：抹平（細的髮絲不動） */
   {
     const low = new Uint8Array(N);
-    for (let i = 0; i < N; i++) low[i] = al[i] > 0.04 && al[i] < 0.7 ? 1 : 0;
-    const wide = opening(low, w, h, 2);
+    yield* eachPixel(N, (from, to) => {
+      for (let i = from; i < to; i++) low[i] = al[i] > 0.04 && al[i] < 0.7 ? 1 : 0;
+    });
+    const eroded = yield* boxMorphSteps(low, w, h, 2, true);
+    const wide = yield* boxMorphSteps(eroded, w, h, 2, false);
     const sm = new Float32Array(al);
-    for (let y = 2; y < h - 2; y++)
-      for (let x = 2; x < w - 2; x++) {
-        const i = y * w + x;
-        if (!wide[i]) continue;
-        let s = 0;
-        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) s += al[i + dy * w + dx];
-        sm[i] = s / 25;
-      }
+    yield* inBands(h - 4, 64, (from, to) => {
+      for (let y = 2 + from; y < 2 + to; y++)
+        for (let x = 2; x < w - 2; x++) {
+          const i = y * w + x;
+          if (!wide[i]) continue;
+          let s = 0;
+          for (let dy = -2; dy <= 2; dy++)
+            for (let dx = -2; dx <= 2; dx++) s += al[i + dy * w + dx];
+          sm[i] = s / 25;
+        }
+    });
     al.set(sm);
   }
 
   const stack = new Int32Array(N);
-  /** 8 連通的塊（al ≥ lo）；visit 對每一塊呼叫一次 */
-  const blobs8 = (min: number, visit: (list: number[]) => void) => {
+  /**
+   * 8 連通的塊（al ≥ min）；visit 對每一塊呼叫一次。分段：一段做大約 CHUNK 個像素，
+   * 一塊可能很大（整個主體），淹到一半也可以停，所以這一塊的狀態放在外面。
+   */
+  function* blobs8(min: number, visit: (list: number[]) => void): Steps<void> {
     const seen = new Uint8Array(N);
-    for (let s0 = 0; s0 < N; s0++) {
-      if (seen[s0] || al[s0] < min) continue;
-      let sp = 0;
-      const list: number[] = [];
-      stack[sp++] = s0;
-      seen[s0] = 1;
-      while (sp) {
-        const i = stack[--sp];
-        const x = i % w;
-        const y = (i / w) | 0;
-        list.push(i);
-        for (let dy = -1; dy <= 1; dy++)
-          for (let dx = -1; dx <= 1; dx++) {
-            const xx = x + dx;
-            const yy = y + dy;
-            if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-            const q = yy * w + xx;
-            if (!seen[q] && al[q] >= min) {
-              seen[q] = 1;
-              stack[sp++] = q;
+    let s0 = 0;
+    let sp = 0;
+    let filling = false;
+    let list: number[] = [];
+    yield* untilDone(() => {
+      let left = CHUNK;
+      while (left > 0) {
+        if (!filling) {
+          while (s0 < N && (seen[s0] || al[s0] < min)) s0++;
+          if (s0 >= N) return false;
+          sp = 0;
+          list = [];
+          stack[sp++] = s0;
+          seen[s0] = 1;
+          s0++;
+          filling = true;
+        }
+        for (; sp && left > 0; left--) {
+          const i = stack[--sp];
+          const x = i % w;
+          const y = (i / w) | 0;
+          list.push(i);
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const xx = x + dx;
+              const yy = y + dy;
+              if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+              const q = yy * w + xx;
+              if (!seen[q] && al[q] >= min) {
+                seen[q] = 1;
+                stack[sp++] = q;
+              }
             }
-          }
+        }
+        if (!sp) {
+          filling = false;
+          visit(list);
+        }
       }
-      visit(list);
-    }
-  };
+      return true;
+    });
+  }
   /* 散開的小點（紙上的髒點）丟掉 */
   const minS = Math.max(14, Math.round(N * 0.00003));
-  blobs8(0.1, (list) => {
+  yield* blobs8(0.1, (list) => {
     if (list.length < minS) for (const i of list) al[i] = 0;
   });
   /* 沒有碰到實心主體的淡塊（紙的污漬、木紋的反光）丟掉 */
   {
     const comps: { list: number[]; solid: number }[] = [];
-    blobs8(0.1, (list) => {
+    yield* blobs8(0.1, (list) => {
       let solid = 0;
       for (const i of list) if (al[i] >= 0.6) solid++;
       comps.push({ list, solid });
@@ -306,22 +396,29 @@ export function softAuto(rgba: Rgba, opts: SoftAutoOptions): { mask: Mask; bg: s
     for (const c of comps)
       if (c.solid < Math.max(12, big * 0.02)) for (const i of c.list) al[i] = 0;
   }
+  yield;
 
   /* 深色背景：陰影、黑髮和背景一樣暗，只看顏色分不出來；用形狀：實心的部分閉合成一個剪影、填滿（剪影外面的髮絲照樣是半透明） */
   if (darkBg) {
     const RC = Math.max(6, Math.round(Math.max(w, h) * 0.045));
     const core = new Uint8Array(N);
-    for (let i = 0; i < N; i++) core[i] = al[i] >= 0.8 ? 1 : 0;
-    const d1 = chamfer(core, w, h);
+    yield* eachPixel(N, (from, to) => {
+      for (let i = from; i < to; i++) core[i] = al[i] >= 0.8 ? 1 : 0;
+    });
+    const d1 = yield* chamferSteps(core, w, h);
     const dil = new Uint8Array(N);
     const inv = new Uint8Array(N);
-    for (let i = 0; i < N; i++) {
-      dil[i] = d1[i] <= RC ? 1 : 0;
-      inv[i] = dil[i] ? 0 : 1;
-    }
-    const d2 = chamfer(inv, w, h);
+    yield* eachPixel(N, (from, to) => {
+      for (let i = from; i < to; i++) {
+        dil[i] = d1[i] <= RC ? 1 : 0;
+        inv[i] = dil[i] ? 0 : 1;
+      }
+    });
+    const d2 = yield* chamferSteps(inv, w, h);
     const sil = new Uint8Array(N);
-    for (let i = 0; i < N; i++) sil[i] = dil[i] && d2[i] > RC ? 1 : 0;
+    yield* eachPixel(N, (from, to) => {
+      for (let i = from; i < to; i++) sil[i] = dil[i] && d2[i] > RC ? 1 : 0;
+    });
     /* 剪影圍起來的都算 */
     const out = new Uint8Array(N);
     let sp = 0;
@@ -339,23 +436,30 @@ export function softAuto(rgba: Rgba, opts: SoftAutoOptions): { mask: Mask; bg: s
       seed(y * w);
       seed(y * w + w - 1);
     }
-    while (sp) {
-      const i = stack[--sp];
-      const x = i % w;
-      const y = (i / w) | 0;
-      if (x > 0) seed(i - 1);
-      if (x < w - 1) seed(i + 1);
-      if (y > 0) seed(i - w);
-      if (y < h - 1) seed(i + w);
-    }
+    yield* untilDone(() => {
+      for (let left = CHUNK; sp && left > 0; left--) {
+        const i = stack[--sp];
+        const x = i % w;
+        const y = (i / w) | 0;
+        if (x > 0) seed(i - 1);
+        if (x < w - 1) seed(i + 1);
+        if (y > 0) seed(i - w);
+        if (y < h - 1) seed(i + w);
+      }
+      return sp > 0;
+    });
     const ins = new Uint8Array(N);
-    for (let i = 0; i < N; i++) ins[i] = out[i] ? 0 : 1;
-    const d3 = chamfer(ins, w, h);
+    yield* eachPixel(N, (from, to) => {
+      for (let i = from; i < to; i++) ins[i] = out[i] ? 0 : 1;
+    });
+    const d3 = yield* chamferSteps(ins, w, h);
     const RS = Math.round(RC * 0.6);
-    for (let i = 0; i < N; i++) {
-      if (ins[i]) al[i] = 1;
-      else if (d3[i] > RS) al[i] = 0;
-    }
+    yield* eachPixel(N, (from, to) => {
+      for (let i = from; i < to; i++) {
+        if (ins[i]) al[i] = 1;
+        else if (d3[i] > RS) al[i] = 0;
+      }
+    });
   }
 
   /* 實心的內部：淺色的皮膚、銀色的反光和紙很像，但離「接到圖邊的背景」很遠就是主體 */
@@ -376,108 +480,104 @@ export function softAuto(rgba: Rgba, opts: SoftAutoOptions): { mask: Mask; bg: s
       seed(y * w);
       seed(y * w + w - 1);
     }
-    while (sp) {
-      const i = stack[--sp];
-      const x = i % w;
-      const y = (i / w) | 0;
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
-          const xx = x + dx;
-          const yy = y + dy;
-          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
-          const q = yy * w + xx;
-          if (!open[q] && al[q] < 0.5) {
-            open[q] = 1;
-            stack[sp++] = q;
-          }
-        }
-    }
-    /* 半透明的一塊，周圍大多是實心主體（不是背景）：算主體；光暈、面紗接著背景，留著半透明 */
-    const big2 = Math.round(N * 0.0008);
-    const lab = new Uint8Array(N);
-    for (let s0 = 0; s0 < N; s0++) {
-      if (lab[s0] || open[s0] || al[s0] < 0.05 || al[s0] >= 0.95) continue;
-      let sp2 = 0;
-      let so = 0;
-      let sd = 0;
-      const list: number[] = [];
-      stack[sp2++] = s0;
-      lab[s0] = 1;
-      while (sp2) {
-        const i = stack[--sp2];
+    yield* untilDone(() => {
+      for (let left = CHUNK; sp && left > 0; left--) {
+        const i = stack[--sp];
         const x = i % w;
         const y = (i / w) | 0;
-        list.push(i);
         for (let dy = -1; dy <= 1; dy++)
           for (let dx = -1; dx <= 1; dx++) {
-            if (!dx && !dy) continue;
             const xx = x + dx;
             const yy = y + dy;
             if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
             const q = yy * w + xx;
-            if (open[q]) so++;
-            else if (al[q] >= 0.95) sd++;
-            else if (!lab[q] && al[q] >= 0.05) {
-              lab[q] = 1;
-              stack[sp2++] = q;
+            if (!open[q] && al[q] < 0.5) {
+              open[q] = 1;
+              stack[sp++] = q;
             }
           }
       }
-      if ((so === 0 || list.length >= big2) && sd >= so * 2.5) for (const i of list) al[i] = 1;
-    }
+      return sp > 0;
+    });
+    /* 半透明的一塊，周圍大多是實心主體（不是背景）：算主體；光暈、面紗接著背景，留著半透明 */
+    const big2 = Math.round(N * 0.0008);
+    const lab = new Uint8Array(N);
+    /* 一塊淹到一半也可以停：這一塊的狀態放在外面 */
+    let s0 = 0;
+    let sp2 = 0;
+    let filling = false;
+    let so = 0;
+    let sd = 0;
+    let list: number[] = [];
+    yield* untilDone(() => {
+      let left = CHUNK;
+      while (left > 0) {
+        if (!filling) {
+          while (s0 < N && (lab[s0] || open[s0] || al[s0] < 0.05 || al[s0] >= 0.95)) s0++;
+          if (s0 >= N) return false;
+          sp2 = 0;
+          so = 0;
+          sd = 0;
+          list = [];
+          stack[sp2++] = s0;
+          lab[s0] = 1;
+          s0++;
+          filling = true;
+        }
+        for (; sp2 && left > 0; left--) {
+          const i = stack[--sp2];
+          const x = i % w;
+          const y = (i / w) | 0;
+          list.push(i);
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              if (!dx && !dy) continue;
+              const xx = x + dx;
+              const yy = y + dy;
+              if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+              const q = yy * w + xx;
+              if (open[q]) so++;
+              else if (al[q] >= 0.95) sd++;
+              else if (!lab[q] && al[q] >= 0.05) {
+                lab[q] = 1;
+                stack[sp2++] = q;
+              }
+            }
+        }
+        if (!sp2) {
+          filling = false;
+          if ((so === 0 || list.length >= big2) && sd >= so * 2.5) for (const i of list) al[i] = 1;
+        }
+      }
+      return true;
+    });
   }
 
   /* 粗的形狀圍起來的淺色（眼白、牙齒）是主體；細髮絲之間的縫不是 */
   {
     const fgb = new Uint8Array(N);
-    for (let i = 0; i < N; i++) fgb[i] = al[i] >= 0.6 ? 1 : 0;
-    const thick = opening(fgb, w, h, 3);
+    yield* eachPixel(N, (from, to) => {
+      for (let i = from; i < to; i++) fgb[i] = al[i] >= 0.6 ? 1 : 0;
+    });
+    const eroded = yield* boxMorphSteps(fgb, w, h, 3, true);
+    const thick = yield* boxMorphSteps(eroded, w, h, 3, false);
     const lab = new Uint8Array(N);
-    for (let s0 = 0; s0 < N; s0++) {
-      if (lab[s0] || al[s0] >= 0.5) continue;
-      let sp = 0;
-      let edge = false;
-      let bnd = 0;
-      let tk = 0;
-      let x0 = w;
-      let x1 = 0;
-      let y0 = h;
-      let y1 = 0;
-      const list: number[] = [];
-      stack[sp++] = s0;
-      lab[s0] = 1;
-      while (sp) {
-        const i = stack[--sp];
-        const x = i % w;
-        const y = (i / w) | 0;
-        list.push(i);
-        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) edge = true;
-        if (x < x0) x0 = x;
-        if (x > x1) x1 = x;
-        if (y < y0) y0 = y;
-        if (y > y1) y1 = y;
-        const nb = [
-          x > 0 ? i - 1 : -1,
-          x < w - 1 ? i + 1 : -1,
-          y > 0 ? i - w : -1,
-          y < h - 1 ? i + w : -1,
-        ];
-        for (const q of nb) {
-          if (q < 0) continue;
-          if (al[q] < 0.5) {
-            if (!lab[q]) {
-              lab[q] = 1;
-              stack[sp++] = q;
-            }
-          } else {
-            bnd++;
-            if (thick[q]) tk++;
-          }
-        }
-      }
+    /* 一塊可能很大（整片背景）：淹到一半也可以停，所以這一塊的狀態放在外面 */
+    let s0 = 0;
+    let sp = 0;
+    let filling = false;
+    let edge = false;
+    let bnd = 0;
+    let tk = 0;
+    let x0 = w;
+    let x1 = 0;
+    let y0 = h;
+    let y1 = 0;
+    let list: number[] = [];
+    /** 淹完一塊：眼睛是一團（中間有虹膜也一樣：每列、每欄的範圍跨過去填）；髮捲之間的縫是細長的月牙 */
+    const settle = () => {
       const bw = x1 - x0 + 1;
       const bh = y1 - y0 + 1;
-      /* 眼睛是一團（中間有虹膜也一樣：每列、每欄的範圍跨過去填）；髮捲之間的縫是細長的月牙 */
       if (
         !edge &&
         list.length >= 24 &&
@@ -510,7 +610,66 @@ export function softAuto(rgba: Rgba, opts: SoftAutoOptions): { mask: Mask; bg: s
               if (inside(x, y) && al[q] < 0.5) al[q] = 1;
             }
       }
-    }
+    };
+    yield* untilDone(() => {
+      let left = CHUNK;
+      while (left > 0) {
+        if (!filling) {
+          while (s0 < N && (lab[s0] || al[s0] >= 0.5)) {
+            s0++;
+            left--;
+          }
+          if (s0 >= N) return false;
+          sp = 0;
+          edge = false;
+          bnd = 0;
+          tk = 0;
+          x0 = w;
+          x1 = 0;
+          y0 = h;
+          y1 = 0;
+          list = [];
+          stack[sp++] = s0;
+          lab[s0] = 1;
+          s0++;
+          filling = true;
+        }
+        for (; sp && left > 0; left--) {
+          const i = stack[--sp];
+          const x = i % w;
+          const y = (i / w) | 0;
+          list.push(i);
+          if (x === 0 || y === 0 || x === w - 1 || y === h - 1) edge = true;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+          const nb = [
+            x > 0 ? i - 1 : -1,
+            x < w - 1 ? i + 1 : -1,
+            y > 0 ? i - w : -1,
+            y < h - 1 ? i + w : -1,
+          ];
+          for (const q of nb) {
+            if (q < 0) continue;
+            if (al[q] < 0.5) {
+              if (!lab[q]) {
+                lab[q] = 1;
+                stack[sp++] = q;
+              }
+            } else {
+              bnd++;
+              if (thick[q]) tk++;
+            }
+          }
+        }
+        if (!sp) {
+          filling = false;
+          settle();
+        }
+      }
+      return true;
+    });
   }
 
   /* 內縮／外擴整圈輪廓（遮罩的 px），像縮小魔術棒的選取 */
@@ -518,17 +677,31 @@ export function softAuto(rgba: Rgba, opts: SoftAutoOptions): { mask: Mask; bg: s
     const n = Math.abs(opts.shrink);
     const sub = new Uint8Array(N);
     if (opts.shrink > 0) {
-      for (let i = 0; i < N; i++) sub[i] = al[i] < 0.5 ? 1 : 0;
-      const dd = chamfer(sub, w, h);
-      for (let i = 0; i < N; i++)
-        if (al[i] > 0 && dd[i] < n) al[i] *= Math.max(0, (dd[i] - 0.5) / n);
+      yield* eachPixel(N, (from, to) => {
+        for (let i = from; i < to; i++) sub[i] = al[i] < 0.5 ? 1 : 0;
+      });
+      const dd = yield* chamferSteps(sub, w, h);
+      yield* eachPixel(N, (from, to) => {
+        for (let i = from; i < to; i++)
+          if (al[i] > 0 && dd[i] < n) al[i] *= Math.max(0, (dd[i] - 0.5) / n);
+      });
     } else {
-      for (let i = 0; i < N; i++) sub[i] = al[i] >= 0.5 ? 1 : 0;
-      const dd = chamfer(sub, w, h);
-      for (let i = 0; i < N; i++)
-        if (dd[i] > 0 && dd[i] <= n) al[i] = Math.max(al[i], 1 - (dd[i] - 0.5) / n);
+      yield* eachPixel(N, (from, to) => {
+        for (let i = from; i < to; i++) sub[i] = al[i] >= 0.5 ? 1 : 0;
+      });
+      const dd = yield* chamferSteps(sub, w, h);
+      yield* eachPixel(N, (from, to) => {
+        for (let i = from; i < to; i++)
+          if (dd[i] > 0 && dd[i] <= n) al[i] = Math.max(al[i], 1 - (dd[i] - 0.5) / n);
+      });
     }
   }
+  return finishSoft(al, w, h, g);
+}
+
+/** 不透明度 → 遮罩（主體太小〔< 1%〕或幾乎整張〔> 93%〕時 null） */
+function finishSoft(al: Float32Array, w: number, h: number, g: number[]): SoftAutoResult | null {
+  const N = w * h;
   let tot = 0;
   for (let i = 0; i < N; i++) if (al[i] >= 0.5) tot++;
   if (tot < N * 0.01 || tot > N * 0.93) return null;

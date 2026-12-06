@@ -7,7 +7,8 @@
 ## 需求
 
 - Node.js 22.12 以上（Vite 8、Vitest 5、jsdom 30 的要求）
-- 端對端測試用系統預裝的 Chromium（`/opt/pw-browsers`）；`@playwright/test` 鎖在 1.56.1 與之相容，**不要**執行 `playwright install`。
+- 端對端測試用系統預裝的 Chromium（`/opt/pw-browsers` 的 1243 版）：`@playwright/test` 鎖在 1.63.0，它要的 Chromium 剛好是 1243 版，`playwright.config.ts` 沒有指定位置時自動用 `/opt/pw-browsers`（不必設 `PLAYWRIGHT_BROWSERS_PATH`、不必 symlink）；**不要**執行 `playwright install`。
+  升級 Playwright 時選它的 `playwright-core/browsers.json` 裡 chromium 的 revision 和預裝的相同的版本；CI（Ubuntu 26.04）照 package-lock 的版本裝瀏覽器，1.61 以後才支援 26.04。
 
 ## 指令
 

@@ -11,10 +11,16 @@
  * - 安靜時變暗、不在頻道時隱藏：用 `:not(:has(…))`，較舊的 OBS 不認得 :has() 時整條規則失效，
  *   立繪照常常駐顯示（不會因此永遠消失）。
  * - 名字：body::after，位置相對於立繪（3.4.6）；不跟著彈跳、不變暗。
+ * - 嘴型（2026-12-06 跟進原作）：說話時另一組 keyframes 把 #root 的 content 換成張嘴的圖（前半週期立繪、後半張嘴，
+ *   steps 直接切換）；週期＝說話效果的週期 ÷ 張嘴次數，和說話效果同一條規則一起開始。content 不能加 !important
+ *   （important 的宣告動畫改不了）。只在量得到立繪尺寸（繪製尺寸寫死）時才加，換圖時大小才不會變。
+ * - 席位（2026-12-06 跟進原作的「席」）：#root 預設不顯示；每位候選人的規則都加上「他在頻道裡、上面的候選人都不在」
+ *   的條件（互斥），所以只會畫出通話中排在最上面的那一位，說話效果、嘴型、名字也只跟著他。
  */
 import { STREAMKIT, streamkitUserAvatar, streamkitUserSpeaking } from '@/ccfolia';
 import {
   type CssDecls,
+  type CssSheet,
   createCssSheet,
   cssComment,
   cssFontWeight,
@@ -36,6 +42,8 @@ import type { FontValue } from '@/core/fonts';
 import { alignLost, type Geometry, geometry, glowW, nameText, type Size } from './logic';
 import {
   axesOf,
+  mouthCountOf,
+  mouthStepMs,
   type NameLabel,
   type Preset,
   SOURCE_SIZE,
@@ -55,10 +63,14 @@ export interface TachieCssInput {
   presetLabel?: string;
   /** 預覽用：名字換成這個（例如暫定的「名字」） */
   nameOverride?: string | null;
+  /** 張嘴的圖（data URI 或網址；2026-12-06）；沒有時不換圖 */
+  mouth?: string | null;
 }
 
 /** 說話效果的 keyframes 名稱 */
 export const TALK_ANIMATION = 'tk-tachie-talk';
+/** 嘴型的 keyframes 名稱（2026-12-06） */
+export const MOUTH_ANIMATION = 'tk-tachie-mouth';
 
 /** 外框光暈的濾鏡：柔和光暈（模糊半徑 r）＋往右下、左上、左下、右上各錯開 w 的實心外框 */
 export function glowFilter(color: string, w: number, r: number): string {
@@ -230,67 +242,72 @@ function labelDecls(p: Preset, g: Geometry, text: string): CssDecls {
   };
 }
 
-/** 一組「人 × 預設集」的 CSS */
-export function buildTachieCss(input: TachieCssInput): string {
-  const { user, preset: p } = input;
-  if (!user) return `${cssComment(S.css.noUser)}\n`;
+/* ---------- 一個人的立繪、說話效果、變暗、名字（單人與席位共用） ---------- */
 
+/** 一個人（單人的輸出，或席位的一位候選人）要畫的東西 */
+interface Part {
+  who: string;
+  p: Preset;
+  image: string | null;
+  g: Geometry;
+  text: string;
+  showName: boolean;
+  fx: { bounce: boolean; glow: boolean; blink: boolean };
+  anyFx: boolean;
+  /** 張嘴的圖：有立繪、量得到尺寸（繪製尺寸寫死，換圖時大小不變）時才用 */
+  mouth: string | null;
+  avatar: string;
+  speaking: string;
+  font: FontValue;
+}
+
+function partOf(user: TachieUser, input: Omit<TachieCssInput, 'user'>): Part {
+  const p = input.preset;
   const g = geometry(p, input.image ? input.natural : null);
-  const who = userLabel(user);
   const text = input.nameOverride ?? nameText(user);
-  const showName = p.label.show && !!text;
-  const fx = {
-    bounce: p.bounce && p.bounceHeight > 0,
-    glow: p.glow,
-    blink: p.blink,
+  const fx = { bounce: p.bounce && p.bounceHeight > 0, glow: p.glow, blink: p.blink };
+  return {
+    who: userLabel(user),
+    p,
+    image: input.image,
+    g,
+    text,
+    showName: p.label.show && !!text,
+    fx,
+    anyFx: fx.bounce || fx.glow || fx.blink,
+    mouth: input.image && input.mouth && g.sized ? input.mouth : null,
+    avatar: streamkitUserAvatar(user.id),
+    speaking: streamkitUserSpeaking(user.id),
+    font: { ...p.label.font, weight: labelWeight(p.label) },
   };
-  const anyFx = fx.bounce || fx.glow || fx.blink;
-  const avatar = streamkitUserAvatar(user.id);
-  const speaking = streamkitUserSpeaking(user.id);
-  const font = { ...p.label.font, weight: labelWeight(p.label) };
+}
 
-  const css = createCssSheet({ animated: ['transform', 'filter', 'opacity'] });
-  const fxList = [
-    fx.bounce ? S.css.bounce(p.bounceHeight) : null,
-    fx.glow ? S.css.glow(glowW(p)) : null,
-    fx.blink ? S.css.blink : null,
-  ].filter((v): v is string => !!v);
-  const obsFeatures = [
-    anyFx ? '說話偵測' : null,
-    p.dim ? '安靜時變暗' : null,
-    p.hideAway ? '不在頻道時隱藏' : null,
-  ].filter((v): v is string => !!v);
-  css.header({
-    title: S.css.title(who, input.presetLabel ?? (p.name.trim() || '未命名')),
-    toolName: S.toolName,
-    exampleUrl: S.css.exampleUrl,
-    urlNote: S.css.urlNote,
-    size: { ...SOURCE_SIZE, note: S.css.sizeNote },
-    obs: obsFeatures.length ? { version: 31, features: obsFeatures } : null,
-    localFonts: showName ? localFontNames([font]) : [],
-    notes: [S.css.oneSource],
-  });
-  if (showName) for (const u of googleFontUrls([font])) css.import(u);
+/** 張嘴的圖有設定，但量不到立繪的尺寸，所以嘴型沒有寫進輸出（警告用） */
+export function cssMouthLost(
+  p: Pick<Preset, 'width'>,
+  image: string | null,
+  mouth: string | null | undefined,
+  natural: Size | null,
+): boolean {
+  return !!image && !!mouth && !geometry(p, natural).sized;
+}
 
-  css.rule('html, body', {
-    margin: 0,
-    padding: 0,
-    background: 'transparent',
-    overflow: 'hidden',
-  });
-  css.comment(S.css.hideStreamkit);
-  css.rule(STREAMKIT.container, { display: 'none' });
-
-  /* ---- 立繪 ---- */
-  if (input.image) {
-    css.comment([
-      S.css.layer(who),
-      g.sized && g.drawW !== null && g.drawH !== null
-        ? S.css.drawSize(Number(num(g.drawW, 2)), g.drawH)
-        : S.css.drawFallback,
-    ]);
-    css.rule('#root', {
-      content: cssUrl(input.image),
+/**
+ * 立繪（root＝選到 #root 的選擇器）、說話效果、嘴型、安靜時變暗。layer 是立繪規則前的說明。
+ * 有嘴型時 content 與 object-fit 不加 !important（動畫才換得了圖），也不提高權重（「不在頻道時隱藏」要蓋得過）。
+ */
+function portraitRules(css: CssSheet, t: Part, root: string, layer: string): void {
+  const { p, g, fx } = t;
+  css.comment([
+    layer,
+    g.sized && g.drawW !== null && g.drawH !== null
+      ? S.css.drawSize(Number(num(g.drawW, 2)), g.drawH)
+      : S.css.drawFallback,
+  ]);
+  css.rule(
+    root,
+    {
+      content: cssUrl(t.image ?? ''),
       display: 'block',
       position: 'fixed',
       'z-index': 1,
@@ -308,63 +325,189 @@ export function buildTachieCss(input: TachieCssInput): string {
       'object-fit': 'fill',
       visibility: 'visible',
       ...portraitPosition(p),
-    });
+    },
+    t.mouth ? { animated: ['content', 'object-fit'], noBoost: true } : undefined,
+  );
+
+  /* ---- 說話效果、嘴型 ---- */
+  if (t.anyFx || t.mouth) {
+    const animations: string[] = [];
+    const period = Math.round(p.period);
+    const fxList = [
+      fx.bounce ? S.css.bounce(p.bounceHeight) : null,
+      fx.glow ? S.css.glow(glowW(p)) : null,
+      fx.blink ? S.css.blink : null,
+    ].filter((v): v is string => !!v);
+    const interval = mouthStepMs(p);
+    css.comment(
+      [
+        t.anyFx ? S.css.effects(fxList.join('、'), period) : null,
+        t.mouth ? S.css.mouth(Number(num(interval, 3)), mouthCountOf(p), period) : null,
+      ].filter((v): v is string => !!v),
+    );
+    if (t.anyFx) {
+      const w = glowW(p);
+      const rest: CssDecls = {
+        transform: fx.bounce ? 'translateY(0)' : undefined,
+        filter: fx.glow ? glowFilter(p.glowColor, w, w) : undefined,
+        opacity: fx.blink ? 1 : undefined,
+      };
+      const peak: CssDecls = {
+        transform: fx.bounce ? `translateY(${px(-p.bounceHeight)})` : undefined,
+        filter: fx.glow ? glowFilter(p.glowColor, w, 4 * w) : undefined,
+        opacity: fx.blink ? 0.35 : undefined,
+      };
+      const name = css.keyframes(TALK_ANIMATION, { '0%, 100%': rest, '50%': peak });
+      animations.push(`${name} ${num(Math.max(1, p.period), 0)}ms ease-in-out infinite`);
+    }
+    if (t.mouth) {
+      /* 前半週期是立繪（沒寫的 0%、100% 用 #root 本來的圖），後半換成張嘴的圖；steps 讓它直接切換、不淡入淡出 */
+      const name = css.keyframes(MOUTH_ANIMATION, {
+        '50%': { content: cssUrl(t.mouth), 'object-fit': 'contain' },
+      });
+      animations.push(`${name} ${num(interval, 3)}ms steps(1, end) infinite`);
+    }
+    css.rule(`${root}:has(${t.speaking})`, { animation: animations.join(', ') });
+  }
+
+  /* ---- 安靜時變暗 ---- */
+  if (p.dim) {
+    css.comment(S.css.dim);
+    css.rule(`${root}:not(:has(${t.speaking}))`, { filter: 'brightness(0.5)' });
+  }
+}
+
+/** 名字（body＝選到 body 的選擇器；名字畫在它的 ::after） */
+function nameRules(css: CssSheet, t: Part, body: string): void {
+  const { g } = t;
+  css.comment(
+    [
+      S.css.name(t.text),
+      g.baseW !== null
+        ? g.baseFromActual
+          ? S.css.nameBaseActual(Number(num(g.baseW, 2)))
+          : S.css.nameBase(Number(num(g.baseW, 2)))
+        : null,
+    ].filter((v): v is string => !!v),
+  );
+  /* 不提高權重：「不在頻道時隱藏」的規則要蓋得過這條（名字沒有動畫，位移不必讓給動畫） */
+  css.rule(`${body}::after`, labelDecls(t.p, g, t.text), { noBoost: true });
+}
+
+/** 開頭與 Streamkit 的部分（單人與席位共用） */
+function pageRules(css: CssSheet, hideNote: string): void {
+  css.rule('html, body', {
+    margin: 0,
+    padding: 0,
+    background: 'transparent',
+    overflow: 'hidden',
+  });
+  css.comment(hideNote);
+  css.rule(STREAMKIT.container, { display: 'none' });
+}
+
+/** 一組「人 × 預設集」的 CSS */
+export function buildTachieCss(input: TachieCssInput): string {
+  const { user, preset: p } = input;
+  if (!user) return `${cssComment(S.css.noUser)}\n`;
+
+  const t = partOf(user, input);
+  const obsFeatures = [
+    t.anyFx || t.mouth ? '說話偵測' : null,
+    p.dim ? '安靜時變暗' : null,
+    p.hideAway ? '不在頻道時隱藏' : null,
+  ].filter((v): v is string => !!v);
+
+  const css = createCssSheet({ animated: ['transform', 'filter', 'opacity'] });
+  css.header({
+    title: S.css.title(t.who, input.presetLabel ?? (p.name.trim() || '未命名')),
+    toolName: S.toolName,
+    exampleUrl: S.css.exampleUrl,
+    urlNote: S.css.urlNote,
+    size: { ...SOURCE_SIZE, note: S.css.sizeNote },
+    obs: obsFeatures.length ? { version: 31, features: obsFeatures } : null,
+    localFonts: t.showName ? localFontNames([t.font]) : [],
+    notes: [S.css.oneSource],
+  });
+  if (t.showName) for (const u of googleFontUrls([t.font])) css.import(u);
+  pageRules(css, S.css.hideStreamkit);
+
+  /* ---- 立繪 ---- */
+  if (input.image) {
+    portraitRules(css, t, '#root', S.css.layer(t.who));
   } else {
     css.comment(S.css.noImage);
     css.rule('#root', { display: 'none' });
   }
 
-  /* ---- 說話效果 ---- */
-  if (input.image && anyFx) {
-    const w = glowW(p);
-    const rest: CssDecls = {
-      transform: fx.bounce ? 'translateY(0)' : undefined,
-      filter: fx.glow ? glowFilter(p.glowColor, w, w) : undefined,
-      opacity: fx.blink ? 1 : undefined,
-    };
-    const peak: CssDecls = {
-      transform: fx.bounce ? `translateY(${px(-p.bounceHeight)})` : undefined,
-      filter: fx.glow ? glowFilter(p.glowColor, w, 4 * w) : undefined,
-      opacity: fx.blink ? 0.35 : undefined,
-    };
-    css.comment(S.css.effects(fxList.join('、'), Math.round(p.period)));
-    const name = css.keyframes(TALK_ANIMATION, { '0%, 100%': rest, '50%': peak });
-    css.rule(`#root:has(${speaking})`, {
-      animation: `${name} ${num(Math.max(1, p.period), 0)}ms ease-in-out infinite`,
-    });
-  }
-
-  /* ---- 安靜時變暗 ---- */
-  if (input.image && p.dim) {
-    css.comment(S.css.dim);
-    css.rule(`#root:not(:has(${speaking}))`, { filter: 'brightness(0.5)' });
-  }
-
   /* ---- 不在頻道時隱藏 ---- */
   if (p.hideAway) {
-    css.comment(showName ? S.css.hideWithName : S.css.hide);
+    css.comment(t.showName ? S.css.hideWithName : S.css.hide);
     const sels = [
-      input.image ? `#root:not(:has(${avatar}))` : null,
-      showName ? `body:not(:has(${avatar}))::after` : null,
+      input.image ? `#root:not(:has(${t.avatar}))` : null,
+      t.showName ? `body:not(:has(${t.avatar}))::after` : null,
     ].filter((v): v is string => !!v);
     if (sels.length) css.rule(sels, { display: 'none' });
   }
 
   /* ---- 名字 ---- */
-  if (showName) {
-    css.comment(
-      [
-        S.css.name(text),
-        g.baseW !== null
-          ? g.baseFromActual
-            ? S.css.nameBaseActual(Number(num(g.baseW, 2)))
-            : S.css.nameBase(Number(num(g.baseW, 2)))
-          : null,
-      ].filter((v): v is string => !!v),
-    );
-    /* 不提高權重：「不在頻道時隱藏」的規則要蓋得過這條（名字沒有動畫，位移不必讓給動畫） */
-    css.rule('body::after', labelDecls(p, g, text), { noBoost: true });
-  }
+  if (t.showName) nameRules(css, t, 'body');
+  return css.toString();
+}
+
+/* ---------- 席位（2026-12-06 跟進原作的「席」） ---------- */
+
+export interface SeatCandidateInput extends Omit<TachieCssInput, 'user'> {
+  user: TachieUser;
+}
+
+export interface SeatCssInput {
+  /** 席位的名稱（空白時「未命名」） */
+  name: string;
+  /** 候選人，上面的優先；preset 已經換成席位的位置（presetInSeat） */
+  candidates: readonly SeatCandidateInput[];
+}
+
+/**
+ * 候選人 k（0 起算）顯示的條件：他在頻道裡，而且排在他上面的候選人都不在。
+ * 每一位的條件互斥，所以每一位的立繪、說話效果、名字可以各寫各的，不會互相蓋掉。
+ */
+export function seatActive(avatars: readonly string[], k: number): string {
+  return [`:has(${avatars[k]})`, ...avatars.slice(0, k).map((a) => `:not(:has(${a}))`)].join('');
+}
+
+/** 一個席位的 CSS（一個瀏覽器來源）：通話中的候選人裡排在最上面的那一位，畫在席位的位置；沒有人時什麼都不畫 */
+export function buildSeatCss(input: SeatCssInput): string {
+  const seatName = input.name.trim() || S.css.seatUnnamed;
+  if (!input.candidates.length) return `${cssComment(S.css.seatEmpty(seatName))}\n`;
+
+  const parts = input.candidates.map((c) => partOf(c.user, c));
+  const named = parts.filter((t) => t.showName);
+  /* 席位整個靠 :has()，較舊的 OBS 什麼都不顯示（不是「只有效果不會動」），所以 OBS 版本寫在說明裡 */
+  const css = createCssSheet({ animated: ['transform', 'filter', 'opacity'] });
+  css.header({
+    title: S.css.seatTitle(seatName, parts.length),
+    toolName: S.toolName,
+    exampleUrl: S.css.exampleUrl,
+    urlNote: S.css.urlNote,
+    size: { ...SOURCE_SIZE, note: S.css.sizeNote },
+    obs: null,
+    localFonts: localFontNames(named.map((t) => t.font)),
+    notes: [S.css.seatNote, S.css.seatObs],
+  });
+  for (const u of googleFontUrls(named.map((t) => t.font))) css.import(u);
+  pageRules(css, S.css.hideStreamkitSeat);
+  css.comment(S.css.seatBase);
+  css.rule('#root', { display: 'none' });
+
+  const avatars = parts.map((t) => t.avatar);
+  parts.forEach((t, k) => {
+    const active = seatActive(avatars, k);
+    const label = input.candidates[k].presetLabel ?? (t.p.name.trim() || '未命名');
+    if (t.image) portraitRules(css, t, `#root${active}`, S.css.candidate(k + 1, t.who, label));
+    else css.comment(S.css.candidateNoImage(k + 1, t.who, label));
+    if (t.showName) nameRules(css, t, `body${active}`);
+  });
   return css.toString();
 }
 

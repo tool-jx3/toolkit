@@ -87,7 +87,7 @@ export const TOOL_DOCS = {
   },
   'obs-tachie': {
     readme:
-      '產生 OBS 瀏覽器來源用的 Discord Streamkit 自訂 CSS，把通話成員換成常駐顯示的立繪，說話時彈跳、發光，還能加上名字字幕條',
+      '產生 OBS 瀏覽器來源用的 Discord Streamkit 自訂 CSS，把通話成員換成常駐顯示的立繪，說話時彈跳、發光、換成張嘴的圖，還能加上名字字幕條，或讓幾位候選人輪流出現在同一個席位',
     legacy: '`b8a22a1`',
   },
   'status-bar': {
@@ -293,14 +293,18 @@ export const TOOL_DOCS = {
     readme:
       '把克蘇魯神話 TRPG 劇本貼進來，排成書本般的紙面：章節自動編號、自動目錄，描述、檢定、KP 資訊、理智檢定各有樣式，印成 A5／B5／A4 的 PDF',
     sources:
-      '[scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明）',
+      '[scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明）、[G909G09/Cocofolia-Setter](https://github.com/G909G09/Cocofolia-Setter)（6 版 → 7 版的數值換算）',
+    attribution:
+      '[scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明）、[G909G09/Cocofolia-Setter](https://github.com/G909G09/Cocofolia-Setter)（未授權，只參考功能；6 版 → 7 版的數值換算）',
     legacy: '`83fd605`',
   },
   'review-grid': {
     readme:
       '把跑過的劇本做成心得卡片：每格放劇本圖、規則、名稱與作者，選幾個心得標籤，排成九宮格或清單存成 PNG，也能把多人的心得合成比較圖',
+    sources:
+      '[sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)、[futakad/trpg-fullcourse](https://github.com/futakad/trpg-fullcourse)（「TRPG 人生全餐」的排列）',
     attribution:
-      '[sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)（未授權）',
+      '[sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)（未授權）、[futakad/trpg-fullcourse](https://github.com/futakad/trpg-fullcourse)（作者條款，只取點子；「TRPG 人生全餐」的排列）',
   },
   crossword: {
     readme:
@@ -672,6 +676,20 @@ export const TOOL_DOCS = {
     attribution:
       '[ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator)（未授權；另讀舊版的重新上傳 AnataAria/limbus-id-creator）',
   },
+  'mystery-cast': {
+    readme:
+      '謀殺之謎與多角色劇本的配役：玩家把角色依想演的順序排好、標出不想要的，就得到配對結果——讓大家拿到的名次加起來最小（匈牙利法），或隨機排出順序公平地輪流挑；可以鎖定某人演某角，配不出來時說明卡在哪裡。不用註冊：產生填寫連結讓玩家自己排，回覆碼貼回來就加進清單；結果複製成文字（Discord）或下載圖片',
+    attribution:
+      '[azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做）',
+  },
+  'card-print': {
+    readme:
+      '把卡片的圖排成在家印、裁的 PDF：常見卡片尺寸或自訂、每張設張數、背面共用或各自設定，每頁張數自動算，間距、出血、裁切線與角落標記，雙面長邊翻、短邊翻並校正偏移；也能把劇本 PDF 拼成騎馬釘或分台的小冊子',
+    sources:
+      '[mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（小冊子拼版）',
+    attribution:
+      '[mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
@@ -704,9 +722,9 @@ export const ORDER = {
     'ccfolia-cropper', 'character-select', 'character-editor', 'chat-window', 'message-box',
     'ui-frame', 'portrait-size', 'bg-remover', 'height-board', 'room-zip', 'scenario-text',
     'review-grid', 'crossword', 'scratch-card', 'clue-map', 'lock-screen', 'id-ticket',
-    'handout-maker', 'pair-maker', 'skill-card', 'ai-fail', 'rank-chart', 'char-chart', 'polaroid',
+    'handout-maker', 'card-print', 'pair-maker', 'skill-card', 'ai-fail', 'rank-chart', 'char-chart', 'polaroid',
     'relation-chart', 'family-tree', 'prose-card', 'captcha-card', 'social-post', 'pl-profile',
-    'qr-maker', 'color-palette', 'acrylic-goods', 'video-anim', 'gif-combiner', 'music-frame',
+    'mystery-cast', 'qr-maker', 'color-palette', 'acrylic-goods', 'video-anim', 'gif-combiner', 'music-frame',
     'ambience-mixer', 'geo-bloom', 'vhs-frame', 'coc-dice', 'coc-sheet', 'coc-npc', 'npc-names',
     'house-rules', 'grid-maker', 'range-ruler', 'map-editor', 'floor-plan', 'world-map', 'tile-map',
     'combat-tracker', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',

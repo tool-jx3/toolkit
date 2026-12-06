@@ -18,6 +18,8 @@ export interface PaintEnv {
   image: Bitmap | null;
   /** 背景圖（原圖） */
   bgImage: Bitmap | null;
+  /** QR 碼中間的圖示（原圖；2026-12-06） */
+  qrIcon?: Bitmap | null;
   /** 濾鏡結果的快取（預覽用） */
   cache?: ImageCache;
 }

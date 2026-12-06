@@ -243,7 +243,7 @@ test('讀新版 token-workshop 的 PNG（rle8 軟遮罩）與 WebP：半透明�
   expect(errors).toEqual([]);
 });
 
-test('讀 token-workshop b922955 的棋子（裁過的圖）：WebP、縮放很小、Hide a side 的說明、JPEG；縮放 10% 以下照樣存', async ({
+test('讀 token-workshop b922955 的棋子（裁過的圖）：WebP、縮放很小、Hide a side、JPEG；縮放 10% 以下照樣存', async ({
   page,
 }) => {
   /* 測試檔是原作的程式在瀏覽器裡做的（tests/parity/token-maker/tw-b922955-samples.mjs；單元測試 token-maker-tw-crop） */
@@ -286,14 +286,11 @@ test('讀 token-workshop b922955 的棋子（裁過的圖）：WebP、縮放很�
   expect(embedded.token.view.zoom).toBeCloseTo(0.035078125, 9);
   await tab(page, '圖片').click();
 
-  /* Hide a side：讀進來，說明略過了 */
+  /* Hide a side：讀進來（2026-12-06 起照樣藏起來，規格 F99；token-maker-suggest.spec.ts） */
   await dropInput(page).setInputFiles(
     file('tw-hide.webp', fixture('tw-b922955-hide.webp'), 'image/webp'),
   );
   await page.getByRole('alertdialog').getByRole('button', { name: '開啟成棋子' }).click();
-  await expect(
-    page.getByText(/「tw-hide\.webp」用了本站沒有的「把一段出框藏到外框後面」/).first(),
-  ).toBeVisible();
   await expect.poll(async () => (await cur(page)).image?.name).toBe('tw-hide');
   expect((await cur(page)).mask).not.toBeNull();
 
@@ -524,7 +521,10 @@ test('不透明圖的自動（軟選取）、內縮／外擴與靈敏度的滑�
     .getByRole('toolbar', { name: '預覽的工具' })
     .getByRole('button', { name: '自動' })
     .click();
-  await expect(page.getByText(/已自動選出主體（邊緣是半透明的/).first()).toBeVisible();
+  /* 2026-12-06 起「自動」給四個選項；原本的結果（軟選取）一定在裡面（規格 F97） */
+  const chooser = page.getByRole('dialog', { name: '自動：選一個出框' });
+  await chooser.locator('[data-original="true"]').click({ timeout: 30_000 });
+  await expect(page.getByText('已套用「單純的背景」（全身）').first()).toBeVisible();
   /* 頭、帽子、身體 ≈ 42% */
   const auto = await ratioNum(page);
   expect(auto).toBeGreaterThan(38);
@@ -551,6 +551,7 @@ test('不透明圖的自動（軟選取）、內縮／外擴與靈敏度的滑�
     .getByRole('toolbar', { name: '預覽的工具' })
     .getByRole('button', { name: '自動' })
     .click();
+  await chooser.locator('[data-original="true"]').click({ timeout: 30_000 });
   await expect.poll(() => ratioNum(page)).toBeGreaterThan(38);
   await expect.poll(async () => (await stats(page))?.partial).toBe(0);
   expect((await cur(page)).halo).toBeUndefined();

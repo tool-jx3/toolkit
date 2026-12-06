@@ -207,6 +207,21 @@ async function pixel(target: Locator, x: number, y: number): Promise<Rgba> {
   );
 }
 
+/** 畫布上一塊範圍裡深色（RGB 都小於 128、不透明）的像素數 */
+async function darkPixels(target: Locator, x: number, y: number, w: number, h: number) {
+  return target.evaluate(
+    (el, [x, y, w, h]) => {
+      const d = (el as HTMLCanvasElement).getContext('2d')?.getImageData(x, y, w, h).data;
+      let n = 0;
+      if (d)
+        for (let i = 0; i < d.length; i += 4)
+          if (d[i] < 128 && d[i + 1] < 128 && d[i + 2] < 128 && d[i + 3] > 128) n++;
+      return n;
+    },
+    [x, y, w, h],
+  );
+}
+
 const near = (a: number[], b: number[], tol = 6) =>
   a.slice(0, 3).every((v, i) => Math.abs(v - b[i]) <= tol);
 
@@ -987,12 +1002,15 @@ test('連線清單（換種類、反轉、刪除）、隨機連線、刪除所�
   await page.getByRole('button', { name: '刪除所有連線' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: '全部刪除' }).click();
   expect((await state(page)).relation.links).toEqual([]);
-  /* 顯示名字：關掉時名字底下的白底不見（頭像下方 y＝中心 + 82） */
-  const nameBox = async () => pixel(rel(page), 500, 120 + 82 - 10);
-  const withName = await nameBox();
+  /*
+   * 顯示名字：關掉時頭像下方的名字（黑字）不見。名字框（y＝中心 ＋ 70～94）裡數深色的像素；
+   * 白底是 85% 的白、疊在白色的畫布上看不出來，所以看字本身（以前只看一點，字形的邊緣剛好落在那一點才分得出來，換字型就不準）
+   */
+  const nameInk = () => darkPixels(rel(page), 440, 120 + 70, 120, 24);
+  expect(await nameInk()).toBeGreaterThan(20);
   await page.getByRole('switch', { name: '顯示名字' }).click();
   expect((await state(page)).relation.showNames).toBe(false);
-  await expect.poll(async () => (await nameBox()).join()).not.toBe(withName.join());
+  await expect.poll(nameInk).toBe(0);
   /* 沒有圖片的人：角色顏色的圓 */
   expect(near(await pixel(rel(page), 500 + 40, 120), hex(PALETTE[0]))).toBe(true);
   /* 13 人以上 */

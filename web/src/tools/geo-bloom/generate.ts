@@ -24,6 +24,7 @@ import {
 } from './morse';
 import { seedRandom, subRandom } from './random';
 import type { BloomConfig, ShapeKind, TriKind } from './settings';
+import { bridgeOrder } from './shuffle';
 import {
   type CircleIndex,
   gridIndex,
@@ -261,7 +262,8 @@ function arcOverlap(a0: number, a1: number, b0: number, b1: number): [number, nu
 /**
  * 摩斯橋（3.12）：外圈是摩斯環時，每個有長點的字母以「架橋的機率」架一座橋，從那個字母的長點（隨機的順序）
  * 往內接到內圈：內圈是完整的實線圓時接在長點的中間；內圈也是摩斯環時，要和內圈的某個長點重疊，接在重疊的中間。
- * 三角環裡面的層不架。用摩斯橋自己的亂數；排順序用瀏覽器的排序（比較函式回傳隨機值，照原作）。
+ * 三角環裡面的層不架。用摩斯橋自己的亂數；打亂順序照原作用「回傳隨機值的比較函式」排，但不用瀏覽器的排序，
+ * 用固定的 `bridgeOrder`（D26：Chromium 153 起瀏覽器的排序在同一個種子也不固定；結果等於原作在 Chromium 141 的值）。
  */
 function buildBridges(s: BloomShape, gen: Gen) {
   s.bridges = [];
@@ -287,7 +289,7 @@ function buildBridges(s: BloomShape, gen: Gen) {
       }
     for (const dashes of byLetter.values()) {
       if (br.next() >= cfg.pBridge) continue;
-      const shuffled = dashes.slice().sort(() => br.next() - 0.5);
+      const shuffled = bridgeOrder(dashes, () => br.next() - 0.5);
       for (const d of shuffled) {
         if (!toMorse) {
           s.bridges.push({ a: (d.a0 + d.a1) / 2, r0: inner.r, r1: outer.r });

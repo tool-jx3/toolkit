@@ -79,6 +79,22 @@ const btn = (page: Page, name: string) => page.getByRole('button', { name, exact
 const toast = (page: Page, text: string | RegExp) =>
   page.getByRole('region', { name: /^通知/ }).getByText(text);
 
+/**
+ * 標題的字在標題層（＝刮開區，內距 16 px）裡的位置：字的框到上下左右的距離（版面的 px，不受預覽縮放影響）。
+ * 看實際的位置，不看 `align-items` 的計算值：Chromium 158 把 flex-start／flex-end 的計算值寫成 flow-start／flow-end。
+ */
+const titleGaps = (title: Locator) =>
+  title.evaluate((el) => {
+    const t = el as HTMLElement;
+    const text = t.firstElementChild as HTMLElement;
+    return {
+      top: text.offsetTop,
+      bottom: t.clientHeight - text.offsetTop - text.offsetHeight,
+      left: text.offsetLeft,
+      right: t.clientWidth - text.offsetLeft - text.offsetWidth,
+    };
+  });
+
 async function stored(page: Page): Promise<Record<string, unknown>> {
   await page.waitForFunction((k) => localStorage.getItem(k) !== null, KEY);
   return page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null')?.state?.data, KEY);
@@ -496,10 +512,19 @@ test('進階設定：底色、刮開區、標題（位置、在塗層下面）�
   const t = card(page).locator('.scx-title');
   await expect(t).toHaveText('<b>酒館</b>');
   await expect(t).toHaveCSS('justify-content', 'center');
-  await expect(t).toHaveCSS('align-items', 'flex-start');
+  /* 預設上方置中：貼著上面的內距、左右等距、離下面還遠 */
+  const top = await titleGaps(t);
+  expect(top.top).toBe(16);
+  expect(Math.abs(top.left - top.right)).toBeLessThanOrEqual(1);
+  expect(top.bottom).toBeGreaterThan(16);
   await page.getByRole('radio', { name: '右下' }).click();
-  await expect(t).toHaveCSS('justify-content', 'flex-end');
-  await expect(t).toHaveCSS('align-items', 'flex-end');
+  /* 右下：貼著下面與右邊的內距 */
+  await expect
+    .poll(async () => {
+      const g = await titleGaps(t);
+      return [g.bottom, g.right, g.top > 16, g.left > 16];
+    })
+    .toEqual([16, 16, true, true]);
   expect(await t.evaluate((e) => getComputedStyle(e).zIndex)).toBe('2');
   /* 句子顏色 */
   await expect(card(page).locator('.scx-text')).toHaveCSS('color', 'rgb(31, 41, 55)');

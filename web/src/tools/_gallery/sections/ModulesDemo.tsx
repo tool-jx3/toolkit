@@ -11,7 +11,7 @@ import { CorpusDemo, NamesDemo } from './NamesDemo';
 import { PagedDemo } from './PagedDemo';
 import { PostDemo } from './PostDemo';
 import { PrintDemo } from './PrintDemo';
-import { QrDemo } from './QrDemo';
+import { QrDemo, QrEmbedDemo } from './QrDemo';
 import { RichEditorDemo } from './RichEditorDemo';
 import { ThreeDemo } from './ThreeDemo';
 import { TypesetDemo } from './TypesetDemo';
@@ -97,6 +97,7 @@ export function ModulesDemo() {
       <MapGridDemo />
       <EdgeRunsDemo />
       <QrDemo />
+      <QrEmbedDemo />
     </div>
   );
 }

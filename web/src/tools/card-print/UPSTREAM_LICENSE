@@ -1,0 +1,59 @@
+這個檔案有兩份授權（各自的適用範圍寫在每一段的開頭）：mephitrpg/rpg-cards（MIT）與 lukaszlasek/imposition-imp（MIT）。
+
+----------------------------------------------------------------------
+
+mephitrpg/rpg-cards（https://github.com/mephitrpg/rpg-cards，commit 2b9887f，2026-10-20）
+
+適用於「卡牌」分頁參考原作改寫的部分：卡片尺寸的預設集（數值）、每頁欄列、出血、卡片間距、頁邊裁切標記（離格子 1 mm、長 5 mm）、
+背面頁左右鏡射的排法。原作的卡片內容（D&D 的欄位、範本、圖示字型 game-icons〔CC BY 3.0〕）沒有沿用。
+
+MIT License
+
+Copyright (c) 2017 Robert Autenrieth
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----------------------------------------------------------------------
+
+lukaszlasek/imposition-imp（https://github.com/lukaszlasek/imposition-imp，commit 1e7b3e6，2026-06-29）
+
+適用於「小冊子」分頁參考原作改寫的部分：騎馬釘與分台的頁序（外面的頁序相同；裡面依摺紙的順序更正，見規格 5 節）、
+補空白頁、中縫留白、爬移補償與雙面偏移的做法、對位測試頁的十字、紙張與數值的範圍。
+
+MIT License
+
+Copyright (c) 2026 Lukasz Lasek
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

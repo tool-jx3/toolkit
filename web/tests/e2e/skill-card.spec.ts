@@ -2,7 +2,7 @@
  * 技能卡產生器（建置產物 next/skill-card/）的端對端測試：
  * - 開頁沒有錯誤、頁尾只有靈感來源、範例卡；
  * - 填卡、加技能與硬幣（卡片的大小跟著變）、點卡上的技能選取；
- * - 插入關鍵字（對話框、找不到的提醒）；
+ * - 插入關鍵字（對話框、找不到的提醒）；打 [ 時的建議清單（F45：鍵盤、滑鼠、無障礙的屬性、不影響直接打字）；
  * - 載入假素材包（ZIP 與資料夾；本站自己產生的色塊圖），卡片換成素材包的圖、關掉時換回來、權利的說明；
  * - 我的圖示；
  * - 匯出 PNG（這張 1 倍、2 倍的尺寸；全部的卡打包成 ZIP）；
@@ -223,6 +223,143 @@ test.describe('1280 寬', () => {
     await field(page, '名字').press('Tab');
     await tab(page, '技能');
     await expect(page.getByText(/^找不到的關鍵字/)).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('打 [ 時的建議（F45）：↑↓ 選、Enter 插入、Esc 關；combobox 的屬性；不影響直接打字', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await tab(page, '技能');
+    const desc = page.getByTestId('skill-desc');
+    const list = page.getByRole('listbox', { name: '關鍵字的建議' });
+    const options = list.getByRole('option');
+    await desc.fill('給予 層');
+    await desc.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(3, 3));
+    await expect(desc).toHaveAttribute('aria-autocomplete', 'list');
+    await expect(desc).not.toHaveAttribute('aria-controls', /.+/);
+
+    /* 打 [：自己的關鍵字 → 硬幣 → （沒有素材包）；第一項選中 */
+    await page.keyboard.type('[');
+    await expect(list).toBeVisible();
+    await expect(desc).toHaveAttribute('aria-controls', (await list.getAttribute('id'))!);
+    await expect(options).toHaveCount(18);
+    await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+    await expect(options.first()).toContainText('使用時');
+    await expect(options.first()).toContainText('關鍵字');
+    await expect(options.nth(9)).toContainText('硬幣1');
+    await expect(desc).toHaveAttribute(
+      'aria-activedescendant',
+      (await options.first().getAttribute('id'))!,
+    );
+    await expect(page.getByRole('status').filter({ hasText: '18 個建議' })).toHaveCount(1);
+    await expect(desc).toBeFocused();
+
+    /* 繼續打字縮小範圍；Enter 插入，游標在 ] 後面 */
+    await page.keyboard.type('燃');
+    await expect(options).toHaveCount(1);
+    await expect(options.first()).toContainText('燃燒');
+    await page.keyboard.press('Enter');
+    await expect(desc).toHaveValue('給予 [燃燒]層');
+    await expect(list).toBeHidden();
+    expect(await desc.evaluate((el: HTMLTextAreaElement) => el.selectionStart)).toBe(7);
+    await expect(desc).not.toHaveAttribute('aria-activedescendant', /.+/);
+
+    /* ↓↓ 選第三個、↑ 從第一個繞到最後一個 */
+    await page.keyboard.type('[硬');
+    await expect(options).toHaveCount(9);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(options.nth(2)).toHaveAttribute('aria-selected', 'true');
+    await expect(desc).toHaveAttribute(
+      'aria-activedescendant',
+      (await options.nth(2).getAttribute('id'))!,
+    );
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(options.nth(8)).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(desc).toHaveValue('給予 [燃燒][硬幣3]層');
+
+    /* Esc 關閉；之後照常打字（打 ] 不會再打開）；Enter 是換行 */
+    await page.keyboard.type('[');
+    await expect(list).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(list).toBeHidden();
+    await page.keyboard.type('自訂]');
+    await expect(list).toBeHidden();
+    await page.keyboard.press('Enter');
+    await expect(desc).toHaveValue('給予 [燃燒][硬幣3][自訂]\n層');
+
+    /* 直接打完整的標記：清單跟著縮小，打 ] 就關閉，文字照打的 */
+    await page.keyboard.type('[流血]');
+    await expect(list).toBeHidden();
+    await expect(desc).toHaveValue('給予 [燃燒][硬幣3][自訂]\n[流血]層');
+
+    /* 沒有符合的：說明一句，Enter 照常換行並關閉 */
+    await page.keyboard.type('[zzz');
+    await expect(list).toContainText('沒有符合的關鍵字。');
+    await expect(options).toHaveCount(0);
+    await page.keyboard.press('Enter');
+    await expect(list).toBeHidden();
+    await expect(desc).toHaveValue('給予 [燃燒][硬幣3][自訂]\n[流血][zzz\n層');
+
+    /* 游標離開 [ 的後面就關閉；滑鼠點選項插入 */
+    await page.keyboard.type('[護');
+    await expect(options).toHaveCount(1);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(list).toBeHidden();
+    /* 游標回到查詢的字裡面不會自己打開；刪掉、改字也不會 */
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(list).toBeHidden();
+    await page.keyboard.press('Backspace');
+    await page.keyboard.type('力');
+    await expect(list).toBeHidden();
+    await desc.evaluate((el: HTMLTextAreaElement) =>
+      el.setSelectionRange(el.value.length, el.value.length),
+    );
+    await page.keyboard.type(' [力量');
+    await expect(options).toHaveCount(2);
+    await options.nth(1).click();
+    await expect(desc).toHaveValue('給予 [燃燒][硬幣3][自訂]\n[流血][zzz\n[力層 [力量下降]');
+    await expect(desc).toBeFocused();
+    await expect(page.getByText('找不到的關鍵字：[自訂]（照原樣顯示）')).toBeVisible();
+
+    /* 輸入法組字確定時的 Enter（Safari：keyCode 229，isComposing 是 false）不給清單吃掉 */
+    await page.keyboard.type('[');
+    await expect(list).toBeVisible();
+    const typed = await desc.inputValue();
+    const consumed = await desc.evaluate((el) => {
+      const ev = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { get: () => 229 });
+      el.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    });
+    expect(consumed).toBe(false);
+    await expect(desc).toHaveValue(typed);
+    await expect(list).toBeVisible();
+    /* 同樣的 Enter 不是組字（keyCode 13）時插入選中的那一項 */
+    const picked = await desc.evaluate((el) => {
+      const ev = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { get: () => 13 });
+      el.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    });
+    expect(picked).toBe(true);
+    await expect(desc).toHaveValue(`${typed}使用時]`);
+
+    /* 離開欄位就關閉；插入關鍵字的對話框照舊 */
+    await page.keyboard.type('[');
+    await expect(list).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(list).toBeHidden();
+    await expect(btn(page, '插入關鍵字')).toBeVisible();
     expect(errors).toEqual([]);
   });
 
@@ -581,7 +718,9 @@ test.describe('窄畫面', () => {
   });
 
   for (const width of [360, 320])
-    test(`${width} 寬：沒有橫向捲動（含選圖示、插入關鍵字的對話框）`, async ({ page }) => {
+    test(`${width} 寬：沒有橫向捲動（含選圖示、插入關鍵字的對話框、打 [ 的建議）`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 800 });
       const errors = await open(page);
       for (const name of ['技能', '關鍵字', '屬性', '素材', '卡片']) {
@@ -595,6 +734,11 @@ test.describe('窄畫面', () => {
       await btn(page, '技能圖：選擇…').click();
       await noHorizontalScroll(page);
       await page.keyboard.press('Escape');
+      /* 打 [ 的建議清單（F45） */
+      await page.getByTestId('skill-desc').click();
+      await page.keyboard.type('[');
+      await expect(page.getByRole('listbox', { name: '關鍵字的建議' })).toBeVisible();
+      await noHorizontalScroll(page);
       expect(errors).toEqual([]);
     });
 });

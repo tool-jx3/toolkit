@@ -25,6 +25,7 @@ export async function renderPng(
     scale,
     image: h.image ? (bitmaps.get(h.image.id) ?? null) : null,
     bgImage: h.bg.image ? (bitmaps.get(h.bg.image.id) ?? null) : null,
+    qrIcon: h.qr?.icon ? (bitmaps.get(h.qr.icon.id) ?? null) : null,
   });
   const blob = await canvasToBlob(canvas, 'image/png');
   return { blob, width: canvas.width, height: canvas.height };

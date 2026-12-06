@@ -2,22 +2,47 @@
  * ③ 組合與輸出（規格 F52～F60）：
  * - 設定欄：目前的組合（使用者、預設集）、儲存組合、已儲存的組合、說明、OBS 貼上步驟。
  * - 預覽欄（OutputPanel）：預覽、輸出 CSS（複製、下載）、警告。
+ * - 2026-12-06 起最上面可以切換輸出方式：一組（人 × 外觀）／席位（輪替，StepSeats；規格 F89）。
  */
 import { BookmarkCheck, BookmarkPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { STREAMKIT_OVERLAY_URL } from '@/ccfolia';
-import { Button, Field, Notice, Section, Select } from '@/ui';
+import { Button, Field, Notice, Section, Segmented, Select } from '@/ui';
 import { CssExportPanel, type CssExportStatus } from '@/ui/CssExport';
 import { ItemListEditor } from '@/ui/ItemListEditor';
 import { ObsGuide } from '@/ui/ObsGuide';
 import { removeCombo, saveCombo, setCurrent } from './actions';
+import { CssSizeNote } from './controls';
 import { type Combo, comboKey, effectiveCombo, memoOf, sameCombo, userLabel } from './model';
 import { PreviewNotes, TachiePreview } from './Preview';
-import { useTachie } from './store';
+import { SeatOutput, StepSeats } from './StepSeats';
+import { useTachie, useView } from './store';
 import { S } from './strings';
 import { useComboOutput } from './useCss';
 
+/** 第 3 步的輸出方式（沒選過時是「一組」） */
+export const useOutputMode = () => useView((s) => s.data.output ?? 'combo');
+
 export function StepOutput() {
+  const mode = useOutputMode();
+  return (
+    <>
+      <Segmented
+        aria-label={S.output.modeLabel}
+        value={mode}
+        onValueChange={(output) => useView.getState().patch({ output })}
+        options={[
+          { value: 'combo', label: S.output.modes.combo },
+          { value: 'seat', label: S.output.modes.seat },
+        ]}
+        fullWidth
+      />
+      {mode === 'seat' ? <StepSeats /> : <ComboSettings />}
+    </>
+  );
+}
+
+function ComboSettings() {
   const data = useTachie((s) => s.data);
   const { user, preset } = effectiveCombo(data);
   const current = user && preset ? { userId: user.id, presetId: preset.id } : null;
@@ -128,8 +153,12 @@ export function StepOutput() {
   );
 }
 
-/** 第 3 步的預覽欄：預覽＋輸出 CSS */
+/** 第 3 步的預覽欄：預覽＋輸出 CSS（席位時換成席位的） */
 export function OutputPanel() {
+  return useOutputMode() === 'seat' ? <SeatOutput /> : <ComboOutputPanel />;
+}
+
+function ComboOutputPanel() {
   const out = useComboOutput();
   const [status, setStatus] = useState<CssExportStatus | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -175,6 +204,7 @@ export function OutputPanel() {
           {title}
         </h2>
         <p className="m-0 text-xs text-muted">{S.output.cssNote}</p>
+        <CssSizeNote bytes={out.bytes} />
         {out.alignLost ? (
           <Notice tone="warning" className="text-xs">
             {S.output.alignWarn}
@@ -183,6 +213,11 @@ export function OutputPanel() {
         {out.noImage ? (
           <Notice tone="warning" className="text-xs">
             {S.output.noImageWarn}
+          </Notice>
+        ) : null}
+        {out.mouthLost ? (
+          <Notice tone="warning" className="text-xs">
+            <span data-testid="mouth-lost">{S.output.mouthLostWarn}</span>
           </Notice>
         ) : null}
         <CssExportPanel

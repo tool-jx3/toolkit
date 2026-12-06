@@ -1,0 +1,29 @@
+max-enterme/obs-tachie-generator（https://github.com/max-enterme/obs-tachie-generator，commit c485811，2026-11-02，MIT）
+
+Discord 通話立繪產生器（obs-tachie）2026-10-01 的改寫是照行為規格做的（無塵室，參考的是 c4aca96 以前的原作），那部分不適用這個檔案。
+適用於 2026-12-06 參考原作的程式改寫的部分：嘴型（原作 006 口パク：張嘴次數與週期的算法、最短 50ms、長寬比 1% 的提醒；
+`model.ts` 的 mouthCountOf、mouthStepMs，`logic.ts` 的 aspectMismatch，`css.ts` 的 portraitRules 裡的嘴型）與
+席位（原作 007 席：候選人互斥的顯示條件、位置用席位的、「不在頻道時隱藏」不用、沒有立繪的候選人照樣佔位；
+`css.ts` 的 seatActive、buildSeatCss，`model.ts` 的席位資料與 presetInSeat）。
+
+MIT License
+
+Copyright (c) 2026 max-enterme
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

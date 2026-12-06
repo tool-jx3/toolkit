@@ -135,7 +135,7 @@ export const TOOLS: readonly ToolEntry[] = [
     id: 'obs-tachie',
     name: 'Discord 通話立繪產生器',
     summary:
-      '用 Discord 語音跑團直播時，把 Streamkit 的小頭像換成常駐立繪：說話時彈跳、發光或閃爍，可附名字標籤，產生 OBS 瀏覽器來源的自訂 CSS。',
+      '用 Discord 語音跑團直播時，把 Streamkit 的小頭像換成常駐立繪：說話時彈跳、發光、閃爍或張嘴，可附名字標籤，也能讓幾位候選人輪流用同一個席位，產生 OBS 瀏覽器來源的自訂 CSS。',
     group: 'G4',
     status: 'live',
     inspiration: {
@@ -1142,6 +1142,30 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: {
       name: 'ggbb0711/limbus-id-creator',
       url: 'https://github.com/ggbb0711/limbus-id-creator',
+    },
+  },
+  {
+    id: 'mystery-cast',
+    name: '謀殺之謎配役',
+    summary:
+      '謀殺之謎與多角色劇本的配役：每位玩家把角色依想演的順序排好、標出不想要的，就得到配對結果——讓大家拿到的名次加起來最小，或公平地隨機輪流挑；可以鎖定某人演某角，配不出來時說明卡在哪裡。產生填寫連結讓玩家自己排、把回覆碼傳回來；結果複製成文字或下載圖片。',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: 'azumay-ybk/Madamisu_haiyaku',
+      url: 'https://github.com/azumay-ybk/Madamisu_haiyaku',
+    },
+  },
+  {
+    id: 'card-print',
+    name: '卡牌與小冊子列印',
+    summary:
+      '把卡片的圖排成可以在家印、裁的 PDF：撲克、橋牌、塔羅等常見尺寸或自訂，每張設張數、背面共用或各自設定，A4、A3、Letter 等紙張自動算每頁張數，加間距、出血、裁切線與角落標記，雙面長邊翻、短邊翻並能校正偏移。也能把劇本 PDF 拼成騎馬釘或分台的小冊子，自動補空白頁、爬移補償。',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'mephitrpg/rpg-cards',
+      url: 'https://github.com/mephitrpg/rpg-cards',
     },
   },
 ];

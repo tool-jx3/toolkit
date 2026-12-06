@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 
-/* 使用系統預裝的 Chromium（不執行 playwright install）；@playwright/test 版本鎖在 1.56.1 與之相容 */
+/* 使用系統預裝的 Chromium（不執行 playwright install）；@playwright/test 版本鎖在 1.63.0，它要的 Chromium 1243 版就是預裝的那一版 */
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync('/opt/pw-browsers')) {
   process.env.PLAYWRIGHT_BROWSERS_PATH = '/opt/pw-browsers';
 }

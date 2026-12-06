@@ -649,6 +649,8 @@ test('送到跑團紀錄簿：新分頁的紀錄簿問要不要加入；送到�
     context.waitForEvent('page'),
     rconfirm.getByRole('button', { name: '送出並開啟' }).click(),
   ]);
+  /* 同紀錄簿：等新分頁載入再看網址（noopener 開的分頁剛開時網址可能還是空的，機器忙時會讀到空字串） */
+  await rpopup.waitForLoadState();
   expect(rpopup.url()).toContain('/tools/session-report/');
   await rpopup.close();
   const report = await page.evaluate(

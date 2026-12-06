@@ -21,7 +21,12 @@ export function Player({ shared: { spec, crops } }: { shared: SharedCard }) {
       data-testid="player"
     >
       <p className="m-0 text-center text-sm text-muted">{S.player.lead}</p>
-      <div className="w-full min-w-0">
+      {/* 左右裁切（2026-12-06）：視窗剛變窄、等比縮小（ResizeObserver）還沒跟上的那一格，原尺寸的卡片不會撐出橫向捲動。
+          往外延伸到外框 main 的左右內距（p-3／lg:p-4），裁切的邊就是頁面的邊，卡片的陰影照舊 */}
+      <div
+        className="-mx-3 w-[calc(100%+1.5rem)] min-w-0 overflow-x-clip px-3 lg:-mx-4 lg:w-[calc(100%+2rem)] lg:px-4"
+        data-testid="player-card"
+      >
         <CardView
           card={card}
           fit

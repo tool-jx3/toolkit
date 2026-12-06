@@ -3,9 +3,10 @@
  * 同一批檔案的問題整理成一則通知（不是圖片、讀不到、第二張以後沒有用）。重新整理後從資產庫讀回（共用的 `useAssetImage`）；讀不到時回報。
  */
 import { create } from 'zustand';
+import { addImageFile, ImageLoadError, splitImageFiles } from '@/core/assets';
 import type { FramePlacement } from '@/core/image';
 import type { ImageRef } from './model';
-import { assets, docNow, type PhotoSlot } from './store';
+import { assets, docNow, edit, type PhotoSlot } from './store';
 import { S } from './strings';
 
 export const isImageFile = (f: File): boolean =>
@@ -103,4 +104,38 @@ export function appliedNotice(req: CropRequest): BatchNotice | null {
   if (!req.fresh.persisted) notes.push(S.photoNotSaved);
   if (!notes.length) return null;
   return { title: S.photoApplied(req.ref.name), description: notes.join('；'), tone: 'warning' };
+}
+
+/* ---------- QR 碼中間的圖示（2026-12-06） ---------- */
+
+/** 圖示的長邊上限（存進資產庫前縮小） */
+export const QR_ICON_MAX_SIDE = 1024;
+
+/** 用第一張圖片當 QR 碼中間的圖示（不裁切）；同一批的問題寫在同一則通知 */
+export async function loadQrIcon(files: readonly File[]): Promise<BatchNotice | null> {
+  if (!files.length) return null;
+  const { images, others } = await splitImageFiles(files);
+  const notes = others.map((f) => S.notImage(f.name));
+  const [first, ...rest] = images;
+  if (rest.length) notes.push(S.onlyFirst(rest.map((f) => f.name).join('」「')));
+  if (!first) return { title: S.qrIconFailed, description: notes.join('；'), tone: 'danger' };
+  try {
+    const { ref, persisted } = await addImageFile(assets, first, { maxSide: QR_ICON_MAX_SIDE });
+    edit((d) => {
+      if (d.qr) d.qr.icon = ref;
+    });
+    if (!persisted) notes.push(S.photoNotSaved);
+    return {
+      title: S.qrIconApplied(first.name || '—'),
+      description: notes.join('；') || undefined,
+      tone: notes.length ? 'warning' : 'success',
+    };
+  } catch (e) {
+    const name = e instanceof ImageLoadError ? e.fileName || first.name : first.name;
+    return {
+      title: S.qrIconFailed,
+      description: [S.decodeError(name), ...notes].join('；'),
+      tone: 'danger',
+    };
+  }
 }

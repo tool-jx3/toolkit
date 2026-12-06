@@ -6,11 +6,14 @@ import { historyGesture } from '@/core/storage';
 import {
   addUser as addUserTo,
   createPreset,
+  createSeat,
   type Preset,
   removePreset as removePresetFrom,
   removeUser as removeUserFrom,
   resetPresetOptions,
+  type Seat,
   saveCombo as saveComboIn,
+  seatHasUser,
   type TachieData,
 } from './model';
 import { useTachie, useView } from './store';
@@ -90,5 +93,88 @@ export const saveCombo = () => set(saveComboIn);
 export function removeCombo(userId: string, presetId: string) {
   useTachie.getState().update((d) => {
     d.saved = d.saved.filter((s) => !(s.userId === userId && s.presetId === presetId));
+  });
+}
+
+/* ---------- 嘴型（2026-12-06） ---------- */
+
+/** 拿掉張嘴的圖（張嘴次數一起回到預設） */
+export function removeMouth(id: string) {
+  updatePreset(id, (p) => {
+    delete p.mouth;
+    delete p.mouthCount;
+  });
+}
+
+/** 每個週期張嘴幾次（2＝預設，不留欄位） */
+export function setMouthCount(id: string, n: number) {
+  updatePreset(id, (p) => {
+    if (n === 2) delete p.mouthCount;
+    else p.mouthCount = n;
+  });
+}
+
+/* ---------- 席位（2026-12-06） ---------- */
+
+function updateSeat(id: string, recipe: (s: Draft<Seat>) => void) {
+  useTachie.getState().update((d) => {
+    const s = d.seats?.find((x) => x.id === id);
+    if (s) recipe(s);
+  });
+}
+
+export function appendSeat(): string {
+  const s = createSeat();
+  useTachie.getState().update((d) => {
+    d.seats = [...(d.seats ?? []), s];
+  });
+  useView.getState().patch({ seatId: s.id });
+  return s.id;
+}
+
+/** 刪除席位；最後一個也刪掉時拿掉整個欄位（和沒用過席位的存檔相同） */
+export function dropSeat(id: string) {
+  useTachie.getState().update((d) => {
+    const left = (d.seats ?? []).filter((s) => s.id !== id);
+    if (left.length) d.seats = left;
+    else delete d.seats;
+  });
+}
+
+export function setSeat(
+  id: string,
+  patch: Partial<Pick<Seat, 'name' | 'anchor' | 'offsetX' | 'offsetY'>>,
+) {
+  updateSeat(id, (s) => {
+    Object.assign(s, patch);
+  });
+}
+
+/** 加入候選人（同一個人已經在這個席位時不加） */
+export function enlistCandidate(seatId: string, userId: string, presetId: string) {
+  updateSeat(seatId, (s) => {
+    if (!seatHasUser(s, userId)) s.candidates.push({ userId, presetId });
+  });
+}
+
+export function reorderCandidate(seatId: string, from: number, to: number) {
+  updateSeat(seatId, (s) => {
+    if (from === to || from < 0 || to < 0 || from >= s.candidates.length) return;
+    const [c] = s.candidates.splice(from, 1);
+    s.candidates.splice(Math.min(to, s.candidates.length), 0, c);
+  });
+}
+
+export function dropCandidate(seatId: string, index: number) {
+  updateSeat(seatId, (s) => {
+    s.candidates.splice(index, 1);
+  });
+}
+
+/** 換一位候選人的預設集 */
+export function setCandidatePreset(seatId: string, index: number, presetId: string) {
+  updateSeat(seatId, (s) => {
+    const c = s.candidates[index];
+    if (c) c.presetId = presetId;
   });
 }

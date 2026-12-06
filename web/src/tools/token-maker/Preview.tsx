@@ -1,8 +1,8 @@
 /**
- * 預覽：工具列（移動、魔術棒、筆刷、自動、清除、更多）＋工具的選項＋Stage 裡的畫布（與匯出同一段繪圖程式，1024 px）、
- * 疊在上面的提示層（只在預覽）與操作層（拖曳、捏合、滾輪、點選、塗抹）。
+ * 預覽：工具列（移動、魔術棒、套索、磁性套索、筆刷、自動、清除、更多）＋工具的選項＋Stage 裡的畫布（與匯出同一段繪圖程式，1024 px）、
+ * 疊在上面的提示層（只在預覽）與操作層（拖曳、捏合、滾輪、點選、塗抹、描邊、拖外框上的把手）。
  */
-import { Brush, Eraser, ImagePlus, Lasso, Move, Sparkles, Wand2, X } from 'lucide-react';
+import { Brush, Eraser, ImagePlus, Lasso, Magnet, Move, Sparkles, Wand2, X } from 'lucide-react';
 import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
@@ -26,14 +26,17 @@ import {
   useStageScale,
   useToast,
 } from '@/ui';
-import { changeMask, lassoSelect, retuneWand, runAuto, selectionText, wandAt } from './actions';
+import { changeMask, lassoSelect, retuneWand, selectionText, wandAt } from './actions';
+import { bandFraction, dragHandle, handleAngles, hideStart } from './hide';
 import { badgeText, labelText, type OverlayKind, overlayAt, snapOverlay } from './labels';
+import { MagnetTrace, magnetScale } from './magnet';
 import { copyMask, emptyMask, type Mask, maskSizeFor, type SelectMode } from './mask';
 import {
   clamp,
   type Geom,
   geom,
   type ImageTransform,
+  imageToToken,
   OVERFLOW_EPS,
   overflowMax,
   PREVIEW_SIZE,
@@ -45,10 +48,12 @@ import {
 } from './model';
 import { drawOverlay, type OverlayInput } from './overlay';
 import { type Drawable, renderToken } from './render';
+import { openSuggestions, SuggestDialog } from './SuggestDialog';
 import {
   haloImage,
   hardMaskCanvas,
   peekHaloImage,
+  peekImageWork,
   peekMask,
   softMaskCanvas,
   useCustomData,
@@ -59,6 +64,7 @@ import {
   commitMask,
   currentToken,
   editLook,
+  editToken,
   effectiveMode,
   flushBurst,
   gesture,
@@ -96,6 +102,58 @@ interface LassoState {
   mode: SelectMode;
   pts: { x: number; y: number }[];
   screen: { x: number; y: number }[];
+}
+
+/* ---------- 磁性套索進行中的線（工具列的按鈕、快捷鍵也要用；一次只有一條） ---------- */
+
+interface MagnetSession {
+  trace: MagnetTrace;
+  tokenId: string;
+  /** 按著（還沒放開） */
+  pressed: boolean;
+  /** 按下之後移動超過 5 px（畫面上） */
+  moved: boolean;
+  down: { x: number; y: number };
+}
+
+let magnetNow: MagnetSession | null = null;
+/** 重畫提示層（Preview 掛上時設定） */
+let magnetRedraw: () => void = () => undefined;
+
+function setMagnet(m: MagnetSession | null): void {
+  magnetNow = m;
+  const state = m ? (m.trace.clicking ? 'click' : 'drag') : null;
+  if (useUi.getState().magnet !== state) useUi.setState({ magnet: state });
+  magnetRedraw();
+}
+
+/** 收起來、選取（圈起來的範圍加入或去掉，一步復原） */
+function finishMagnet(): void {
+  const m = magnetNow;
+  if (!m) return;
+  const pts = m.trace.close();
+  const mode = m.trace.mode;
+  setMagnet(null);
+  if (pts.length < 3) return;
+  void lassoSelect(pts, mode).then((n) => {
+    useUi.setState({ hint: n?.title ?? null });
+  });
+}
+
+/**
+ * 磁性套索的指令（工具列的「完成／退一點／取消」、Enter、Backspace、Esc）：有正在描的線時做了回傳 true
+ * （快捷鍵就不再做原本的事：Esc 回到移動工具、Backspace 清除選取）。「退一點」只在一下一下點的時候。
+ */
+export function magnetCommand(cmd: 'finish' | 'back' | 'cancel'): boolean {
+  const m = magnetNow;
+  if (!m) return false;
+  if (cmd === 'cancel') setMagnet(null);
+  else if (cmd === 'back') {
+    if (!m.trace.clicking) return false;
+    if (m.trace.back()) setMagnet(m);
+    else setMagnet(null);
+  } else finishMagnet();
+  return true;
 }
 
 /** 鍵盤的游標（棋子的 px）；focused＝預覽有焦點（才畫十字） */
@@ -305,6 +363,28 @@ export function Preview({ onPick }: { onPick: () => void }) {
     const kc = keyCursor.current;
     const ls = lasso.current && tk && lasso.current.tokenId === tk.id ? lasso.current : null;
     const seed = ui.wand && tk && ui.wand.tokenId === tk.id ? ui.wand : null;
+    /* 磁性套索：遮罩的 px → 棋子的 px */
+    const mg = magnetNow && tk && magnetNow.tokenId === tk.id ? magnetNow : null;
+    let magnet: OverlayInput['magnet'] = null;
+    if (mg && tk?.image && info.current.t) {
+      const img = tk.image;
+      const ms = maskSizeFor(img);
+      const t = info.current.t;
+      const toTok = (p: { x: number; y: number }) =>
+        imageToToken(t, img, (p.x * img.width) / ms.width, (p.y * img.height) / ms.height);
+      magnet = {
+        pts: mg.trace.points().map(toTok),
+        anchors: mg.trace.anchors.map(toTok),
+        erase: mg.trace.mode === 'sub',
+      };
+    }
+    /* 把一段出框藏到外框後面：「出框」分頁時畫範圍與把手（把手的大小是畫面上 9 px） */
+    const rect = over.current?.getBoundingClientRect();
+    const perCss = rect?.width ? N / rect.width : N / 600;
+    const hide =
+      prefs.tab === 'popout' && tk?.image && tk.hide
+        ? { side: tk.hide, start: hideStart(tk.hide, bandFraction(s.look)), handle: 9 * perCss }
+        : null;
     let wandPoint: { x: number; y: number } | null = null;
     if (seed && tk?.image && info.current.t) {
       const ms = maskSizeFor(tk.image);
@@ -340,6 +420,8 @@ export function Preview({ onPick }: { onPick: () => void }) {
             }
           : null,
       lasso: ls ? { pts: ls.screen, erase: ls.mode === 'sub' } : null,
+      magnet,
+      hide,
       keyCursor: kc.focused && kc.at && prefs.tool === 'wand' && !ui.space ? kc.at : null,
       maskView:
         ui.maskView && tk?.image
@@ -361,8 +443,20 @@ export function Preview({ onPick }: { onPick: () => void }) {
     });
   }, [data.work]);
 
-  /* 工具、外框顯示、Alt、空白鍵改變時重畫提示層 */
+  /* 工具、外框顯示、Alt、空白鍵、分頁改變時重畫提示層 */
   const alt = useUi((s) => s.alt);
+  const tab = usePrefs((s) => s.data.tab);
+  /* 磁性套索的線由模組層級的狀態畫（工具列的按鈕、快捷鍵也會改它） */
+  useEffect(() => {
+    magnetRedraw = drawHints;
+    return () => {
+      magnetRedraw = () => undefined;
+    };
+  }, [drawHints]);
+  /* 換工具、換棋子時丟掉描到一半的磁性套索 */
+  useEffect(() => {
+    if (magnetNow && (tool !== 'magnet' || magnetNow.tokenId !== token?.id)) setMagnet(null);
+  }, [tool, token?.id]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 這些改變時重畫提示層
   useEffect(() => {
     drawHints();
@@ -378,6 +472,7 @@ export function Preview({ onPick }: { onPick: () => void }) {
     guides,
     refImage,
     maskView,
+    tab,
   ]);
 
   return (
@@ -429,6 +524,7 @@ export function Preview({ onPick }: { onPick: () => void }) {
       </div>
       <StatusLine token={token} mask={mask} />
       {hasImage ? <TableStrip source={main} redraw={strip} /> : null}
+      <SuggestDialog />
       {data.status === 'missing' ? <Notice tone="warning">{S.imageMissing}</Notice> : null}
     </div>
   );
@@ -547,6 +643,7 @@ function ToolBar({ disabled }: { disabled: boolean }) {
   const showFrame = usePrefs((s) => s.data.showFrame);
   const maskView = useUi((s) => s.maskView);
   const busy = useUi((s) => s.busy);
+  const magnet = useUi((s) => s.magnet);
   const toast = useToast();
   const notify = (n: Awaited<ReturnType<typeof changeMask>>) => {
     if (n) toast({ title: n.title, description: n.description, tone: n.tone, replace: true });
@@ -583,6 +680,7 @@ function ToolBar({ disabled }: { disabled: boolean }) {
         {toolBtn('move', <Move aria-hidden className="size-4" />, 'V')}
         {toolBtn('wand', <Wand2 aria-hidden className="size-4" />, 'W')}
         {toolBtn('lasso', <Lasso aria-hidden className="size-4" />, 'L')}
+        {toolBtn('magnet', <Magnet aria-hidden className="size-4" />, 'E')}
         {toolBtn('brush', <Brush aria-hidden className="size-4" />, 'B')}
         <span className="mx-1 h-6 w-px bg-border" aria-hidden />
         <Button
@@ -591,7 +689,7 @@ function ToolBar({ disabled }: { disabled: boolean }) {
           icon={<Sparkles />}
           disabled={disabled || !!busy}
           title={S.autoTitle}
-          onClick={async () => notify(await runAuto())}
+          onClick={openSuggestions}
         >
           {S.auto}
         </Button>
@@ -676,6 +774,50 @@ function ToolBar({ disabled }: { disabled: boolean }) {
             ]}
           />
           <span className="text-xs text-muted">{S.lassoHint}</span>
+        </div>
+      ) : tool === 'magnet' ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="magnet-options">
+          <Segmented
+            size="sm"
+            aria-label={S.mode}
+            value={mode}
+            onValueChange={(v) => setPrefs({ mode: v })}
+            options={[
+              { value: 'add', label: S.modeAdd },
+              { value: 'sub', label: S.modeSub },
+            ]}
+          />
+          {magnet === 'click' ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="primary"
+                title={S.magnetFinishTitle}
+                onClick={() => magnetCommand('finish')}
+              >
+                {S.magnetFinish}
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                title={S.magnetBackTitle}
+                onClick={() => magnetCommand('back')}
+              >
+                {S.magnetBack}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                title={S.magnetCancelTitle}
+                onClick={() => magnetCommand('cancel')}
+              >
+                {S.magnetCancel}
+              </Button>
+              <span className="text-xs text-muted">{S.magnetClickHint}</span>
+            </div>
+          ) : (
+            <span className="text-xs text-muted">{S.magnetHint}</span>
+          )}
         </div>
       ) : tool === 'brush' ? (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-testid="brush-options">
@@ -763,12 +905,14 @@ function StatusLine({ token, mask }: { token: TokenItem | null; mask: Mask | nul
 /* ---------- 操作層 ---------- */
 
 interface DragState {
-  kind: 'pan' | 'pinch' | 'paint' | 'overlay' | 'lasso';
+  kind: 'pan' | 'pinch' | 'paint' | 'overlay' | 'lasso' | 'magnet' | 'hide';
   tokenId: string;
   start: TokenView;
   cur: TokenView;
   /** 拖曳的是名字或徽章 */
   which?: OverlayKind;
+  /** 拖曳的是外框上的哪一個把手（把一段出框藏到外框後面） */
+  handle?: 'start' | 'end';
   /** 捏合：這個棋子的縮放下限（tokenZoomFloor） */
   floor?: number;
 }
@@ -802,6 +946,43 @@ function InteractionLayer({
   const tool = usePrefs((s) => s.data.tool);
   const space = useUi((s) => s.space);
   const [overOverlay, setOverOverlay] = useState(false);
+  const [overHandle, setOverHandle] = useState(false);
+
+  /** 指標下是不是外框上的把手（「出框」分頁、打開了把一段出框藏到外框後面時） */
+  const handleHit = useCallback(
+    (px: number, py: number, k: number): 'start' | 'end' | null => {
+      if (usePrefs.getState().data.tab !== 'popout') return null;
+      const tk = useDoc.getState().data.tokens.find((t) => t.id === token.id);
+      if (!tk?.hide) return null;
+      const g0 = info.current.g;
+      const ends = handleAngles(tk.hide);
+      const tol = Math.max(20 * k, N / 40);
+      let best: 'start' | 'end' | null = null;
+      let bd = tol;
+      for (const which of ['start', 'end'] as const) {
+        const a = (ends[which] * Math.PI) / 180;
+        const d = Math.hypot(px - (g0.c + g0.R * Math.cos(a)), py - (g0.c + g0.R * Math.sin(a)));
+        if (d <= bd) {
+          bd = d;
+          best = which;
+        }
+      }
+      return best;
+    },
+    [info, token.id],
+  );
+
+  /** 磁性套索的大小（遮罩的 px）：依畫面上的大小 */
+  const magnetSizes = useCallback(
+    (k: number) => {
+      const img = token.image;
+      const t = info.current.t;
+      if (!img || !t) return magnetScale(1, N);
+      const perToken = maskSizeFor(img).width / img.width / t.scale;
+      return magnetScale(perToken * k, N * perToken);
+    },
+    [info, token.image],
+  );
 
   /** 指標下是名字還是徽章（移動工具時才拖得動） */
   const overlayHit = useCallback(
@@ -839,9 +1020,9 @@ function InteractionLayer({
     const d = drag.current;
     drag.current = null;
     if (!d) return;
-    if (d.kind === 'pan' || d.kind === 'pinch') {
+    if (d.kind === 'pan' || d.kind === 'pinch' || d.kind === 'hide') {
       gesture.commit();
-      useUi.setState({ lockedPad: null });
+      useUi.setState({ lockedPad: null, hideDrag: false });
     } else if (d.kind === 'overlay') {
       gesture.commit();
       snap.current = null;
@@ -935,6 +1116,15 @@ function InteractionLayer({
         drag.current = null;
         onHover();
       }
+      /* 描到一半的磁性套索作廢 */
+      if (magnetNow) setMagnet(null);
+      if (drag.current?.kind === 'magnet') drag.current = null;
+      if (drag.current?.kind === 'hide') {
+        /* 把手拖到哪就是哪一步（馬上結束，捏合是新的一步） */
+        useDoc.endGesture();
+        useUi.setState({ hideDrag: false });
+        drag.current = null;
+      }
       if (drag.current?.kind === 'overlay') {
         /* 名字拖到哪就是哪一步（馬上結束，捏合是新的一步） */
         useDoc.endGesture();
@@ -958,6 +1148,14 @@ function InteractionLayer({
     }
     const prefs = usePrefs.getState().data;
     const spaceDown = useUi.getState().space;
+    /* 外框上的把手（任何工具；「出框」分頁時才有）：拖曳改變藏起來的弧 */
+    const grab = !spaceDown && e.button === 0 ? handleHit(p.x, p.y, p.k) : null;
+    if (grab) {
+      beginDrag(blurred, () => !!drag.current);
+      useUi.setState({ lockedPad: pad, hideDrag: true });
+      drag.current = { kind: 'hide', tokenId: token.id, start: view, cur: view, handle: grab };
+      return;
+    }
     if (prefs.tool === 'move' && !spaceDown && e.button === 0) {
       const which = overlayHit(p.x, p.y);
       if (which) {
@@ -988,6 +1186,33 @@ function InteractionLayer({
       });
       return;
     }
+    if (prefs.tool === 'magnet') {
+      const m = toMask(p.x, p.y);
+      const work = token.image ? peekImageWork(token.image.id) : undefined;
+      if (!m || !work) return;
+      /* Shift 或 Alt：去掉 */
+      const mode: SelectMode = e.shiftKey || e.altKey ? 'sub' : effectiveMode();
+      const cur = magnetNow && magnetNow.tokenId === token.id ? magnetNow : null;
+      if (cur) {
+        /* 一下一下點的模式：按下（放開時才決定是點還是拖） */
+        cur.pressed = true;
+        cur.moved = false;
+        cur.down = { x: e.clientX, y: e.clientY };
+        cur.trace.mode = mode;
+      } else {
+        useUi.setState({ wand: null });
+        setMagnet({
+          trace: new MagnetTrace(work.work, m, mode, magnetSizes(p.k)),
+          tokenId: token.id,
+          pressed: true,
+          moved: false,
+          down: { x: e.clientX, y: e.clientY },
+        });
+      }
+      drag.current = { kind: 'magnet', tokenId: token.id, start: view, cur: view };
+      onHover();
+      return;
+    }
     if (prefs.tool === 'lasso') {
       const m = toMask(p.x, p.y);
       if (!m) return;
@@ -1012,6 +1237,30 @@ function InteractionLayer({
     cursor.current = { x: p.x, y: p.y };
     const s = g.current.move(e.pointerId, e.clientX, e.clientY);
     const d = drag.current;
+    /* 磁性套索：按著拖、或一下一下點的時候游標移動，線跟著走 */
+    const mg = magnetNow && magnetNow.tokenId === token.id ? magnetNow : null;
+    if (mg && (!d || d.kind === 'magnet')) {
+      if (mg.pressed && Math.hypot(e.clientX - mg.down.x, e.clientY - mg.down.y) > 5)
+        mg.moved = true;
+      if (mg.pressed || mg.trace.clicking) {
+        const m = toMask(p.x, p.y);
+        if (m) {
+          mg.trace.setScale(magnetSizes(p.k));
+          mg.trace.move(m, mg.pressed && mg.moved);
+          onHover();
+        }
+      }
+      return;
+    }
+    if (d?.kind === 'hide' && d.handle && s) {
+      const gm = info.current.g;
+      const angle = (Math.atan2(p.y - gm.c, p.x - gm.c) * 180) / Math.PI;
+      const which = d.handle;
+      editToken(d.tokenId, (t) => {
+        if (t.hide) t.hide = dragHandle(t.hide, which, angle);
+      });
+      return;
+    }
     if (!s || !d) {
       const t = usePrefs.getState().data.tool;
       if (t === 'brush') onHover();
@@ -1019,6 +1268,8 @@ function InteractionLayer({
         const hit = !!overlayHit(p.x, p.y);
         if (hit !== overOverlay) setOverOverlay(hit);
       }
+      const onHandle = !useUi.getState().space && !!handleHit(p.x, p.y, p.k);
+      if (onHandle !== overHandle) setOverHandle(onHandle);
       return;
     }
     if (d.kind === 'overlay' && d.which) {
@@ -1109,6 +1360,24 @@ function InteractionLayer({
       finishLasso();
       return;
     }
+    if (d?.kind === 'magnet') {
+      drag.current = null;
+      const mg = magnetNow && magnetNow.tokenId === token.id ? magnetNow : null;
+      if (!mg) return;
+      mg.pressed = false;
+      const p = local(e.clientX, e.clientY);
+      const m = toMask(p.x, p.y);
+      if (mg.moved) {
+        /* 拖曳：放開就收起來 */
+        if (m) mg.trace.move(m, !mg.trace.clicking);
+        finishMagnet();
+        return;
+      }
+      if (!m) return;
+      if (mg.trace.click(m) === 'close') finishMagnet();
+      else setMagnet(mg);
+      return;
+    }
     endDrag();
   };
 
@@ -1126,6 +1395,11 @@ function InteractionLayer({
       onHover();
       return;
     }
+    if (drag.current?.kind === 'magnet') {
+      drag.current = null;
+      setMagnet(null);
+      return;
+    }
     endDrag();
   };
 
@@ -1135,6 +1409,21 @@ function InteractionLayer({
    */
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const t = usePrefs.getState().data.tool;
+    /* 磁性套索描到一半：Enter 收起來、Backspace／Delete 拿掉最後一個點、Esc 丟掉 */
+    if (t === 'magnet' && magnetNow && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const cmd =
+        e.key === 'Enter'
+          ? 'finish'
+          : e.key === 'Backspace' || e.key === 'Delete'
+            ? 'back'
+            : e.key === 'Escape'
+              ? 'cancel'
+              : null;
+      if (cmd && magnetCommand(cmd)) {
+        e.preventDefault();
+        return;
+      }
+    }
     if ((t !== 'wand' && t !== 'brush') || useUi.getState().space) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const arrow = e.key.startsWith('Arrow');
@@ -1204,15 +1493,19 @@ function InteractionLayer({
   );
 
   const cursorStyle =
-    space || tool === 'move'
-      ? drag.current?.kind === 'overlay' || (!space && overOverlay)
-        ? 'move'
-        : drag.current
-          ? 'grabbing'
-          : 'grab'
-      : tool === 'brush'
-        ? 'none'
-        : 'crosshair';
+    drag.current?.kind === 'hide'
+      ? 'grabbing'
+      : overHandle && !space
+        ? 'grab'
+        : space || tool === 'move'
+          ? drag.current?.kind === 'overlay' || (!space && overOverlay)
+            ? 'move'
+            : drag.current
+              ? 'grabbing'
+              : 'grab'
+          : tool === 'brush'
+            ? 'none'
+            : 'crosshair';
 
   return (
     <div

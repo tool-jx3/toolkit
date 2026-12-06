@@ -5,6 +5,7 @@
  */
 import { colorRegion, growMask } from '@/core/image';
 import { MASK_MAX_SIDE } from './model';
+import { inBands, runSteps, type Steps } from './steps';
 
 export interface Mask {
   width: number;
@@ -173,6 +174,11 @@ export function resampleMask(m: Mask, width: number, height: number): Mask {
  * 輸入是遮罩大小的 RGBA，回傳同樣大小的遮罩（0／255）。
  */
 export function autoSubject(rgba: Rgba): Mask | null {
+  return runSteps(autoSubjectSteps(rgba));
+}
+
+/** 同 autoSubject，分段算（自動的選項用 Slicer 讓出主執行緒；結果相同） */
+export function* autoSubjectSteps(rgba: Rgba): Steps<Mask | null> {
   const W = rgba.width;
   const H = rgba.height;
   const k = Math.min(1, 360 / Math.max(W, H));
@@ -182,19 +188,52 @@ export function autoSubject(rgba: Rgba): Mask | null {
   /* 縮小（區塊平均） */
   const d = new Float32Array(N * 4);
   const cnt = new Float32Array(N);
-  for (let y = 0; y < H; y++) {
-    const sy = Math.min(h - 1, Math.floor((y * h) / H));
-    for (let x = 0; x < W; x++) {
-      const sx = Math.min(w - 1, Math.floor((x * w) / W));
-      const i = sy * w + sx;
-      const p = (y * W + x) * 4;
-      d[i * 4] += rgba.data[p];
-      d[i * 4 + 1] += rgba.data[p + 1];
-      d[i * 4 + 2] += rgba.data[p + 2];
-      d[i * 4 + 3] += rgba.data[p + 3];
-      cnt[i]++;
+  yield* inBands(H, 48, (from, to) => {
+    for (let y = from; y < to; y++) {
+      const sy = Math.min(h - 1, Math.floor((y * h) / H));
+      for (let x = 0; x < W; x++) {
+        const sx = Math.min(w - 1, Math.floor((x * w) / W));
+        const i = sy * w + sx;
+        const p = (y * W + x) * 4;
+        d[i * 4] += rgba.data[p];
+        d[i * 4 + 1] += rgba.data[p + 1];
+        d[i * 4 + 2] += rgba.data[p + 2];
+        d[i * 4 + 3] += rgba.data[p + 3];
+        cnt[i]++;
+      }
     }
-  }
+  });
+  const bg = backgroundOnGrid(d, cnt, w, h);
+  yield;
+  const small = keepBigBlobs(bg, w, h);
+  if (!small) return null;
+  yield;
+  /* 放大回遮罩大小（雙線性，> 0.5 算主體） */
+  const out = emptyMask(W, H);
+  yield* inBands(H, 48, (from, to) => {
+    for (let y = from; y < to; y++) {
+      const fy = Math.min(h - 1, Math.max(0, ((y + 0.5) * h) / H - 0.5));
+      const y0 = Math.floor(fy);
+      const y1 = Math.min(h - 1, y0 + 1);
+      const ty = fy - y0;
+      for (let x = 0; x < W; x++) {
+        const fx = Math.min(w - 1, Math.max(0, ((x + 0.5) * w) / W - 0.5));
+        const x0 = Math.floor(fx);
+        const x1 = Math.min(w - 1, x0 + 1);
+        const tx = fx - x0;
+        const v =
+          (small[y0 * w + x0] * (1 - tx) + small[y0 * w + x1] * tx) * (1 - ty) +
+          (small[y1 * w + x0] * (1 - tx) + small[y1 * w + x1] * tx) * ty;
+        out.data[y * W + x] = v > 0.5 ? 255 : 0;
+      }
+    }
+  });
+  return out;
+}
+
+/** autoSubject 在縮小的圖上：區塊平均（d 是總和，除以 cnt）之後從四邊往內淹背景（1＝背景） */
+function backgroundOnGrid(d: Float32Array, cnt: Float32Array, w: number, h: number): Uint8Array {
+  const N = w * h;
   for (let i = 0; i < N; i++) {
     const c = cnt[i] || 1;
     for (let j = 0; j < 4; j++) d[i * 4 + j] /= c;
@@ -264,6 +303,13 @@ export function autoSubject(rgba: Rgba): Mask | null {
       if (y < h - 1) tryN(i + w);
     }
   }
+  return bg;
+}
+
+/** 背景以外的像素分成相連的塊，留大的（≥ 最大塊的 12%）；1＝主體（太小或幾乎整張時 null） */
+function keepBigBlobs(bg: Uint8Array, w: number, h: number): Float32Array | null {
+  const N = w * h;
+  const stack = new Int32Array(N);
   /* 剩下的像素分成相連的塊 */
   const label = new Int32Array(N);
   const sizes = [0];
@@ -310,25 +356,7 @@ export function autoSubject(rgba: Rgba): Mask | null {
       total++;
     }
   if (total < N * 0.01 || total > N * 0.93) return null;
-  /* 放大回遮罩大小（雙線性，> 0.5 算主體） */
-  const out = emptyMask(W, H);
-  for (let y = 0; y < H; y++) {
-    const fy = Math.min(h - 1, Math.max(0, ((y + 0.5) * h) / H - 0.5));
-    const y0 = Math.floor(fy);
-    const y1 = Math.min(h - 1, y0 + 1);
-    const ty = fy - y0;
-    for (let x = 0; x < W; x++) {
-      const fx = Math.min(w - 1, Math.max(0, ((x + 0.5) * w) / W - 0.5));
-      const x0 = Math.floor(fx);
-      const x1 = Math.min(w - 1, x0 + 1);
-      const tx = fx - x0;
-      const v =
-        (small[y0 * w + x0] * (1 - tx) + small[y0 * w + x1] * tx) * (1 - ty) +
-        (small[y1 * w + x0] * (1 - tx) + small[y1 * w + x1] * tx) * ty;
-      out.data[y * W + x] = v > 0.5 ? 255 : 0;
-    }
-  }
-  return out;
+  return small;
 }
 
 /**

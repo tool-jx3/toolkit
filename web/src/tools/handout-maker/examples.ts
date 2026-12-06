@@ -190,6 +190,8 @@ export function applyExample(base: Handout, ex: Example): Handout {
     imageSize: base.imageSize,
     imageFilter: base.imageFilter,
     bg: { ...base.bg },
+    /* QR 碼和圖片一樣留著（2026-12-06） */
+    ...(base.qr ? { qr: { ...base.qr } } : {}),
   };
 }
 
