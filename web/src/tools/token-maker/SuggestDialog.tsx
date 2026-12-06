@@ -2,6 +2,7 @@
  * 「自動」的四個選項（規格 F97；token-workshop b922955 的 Auto suggestions）：按「自動」打開大的對話框，
  * 先找選項（可以取消），好了之後四張大卡片：外框附近的圖淡淡的、選到的部分照原樣、外框的位置畫一個圈；
  * 第一張標「最可能」，和本站以前的「自動」相同的那張標「原本的自動」。點一張就套用（一步復原）並關掉，什麼都沒點就不改。
+ * 原本的「自動」在這張圖什麼都沒找到（例如整張差不多是同一個顏色）時，卡片上面說明選項是其他方法找的。
  */
 import { useEffect, useRef, useState } from 'react';
 import { makeCanvas } from '@/core/image';
@@ -74,7 +75,14 @@ export function SuggestDialog() {
       }
     >
       {state?.status === 'ready' ? (
-        <SuggestCards outcome={state} onPick={apply} />
+        <div className="flex flex-col gap-3">
+          {state.noOriginal ? (
+            <div data-testid="suggest-no-original">
+              <Notice tone="info">{S.suggestNoOriginal}</Notice>
+            </div>
+          ) : null}
+          <SuggestCards outcome={state} onPick={apply} />
+        </div>
       ) : (
         <div data-testid="suggest-running">
           <Notice tone="progress">{S.suggestRunning}</Notice>
@@ -143,9 +151,31 @@ function SuggestCards({
 
 const THUMB = 440;
 
+/** 外框位置的圈：先白（粗）再暗（細） */
+const RING_STROKES: readonly [number, string][] = [
+  [3, 'rgba(255, 255, 255, 0.9)'],
+  [1.5, 'rgba(0, 0, 0, 0.55)'],
+];
+
+/** 縮圖的棋盤格底（8 × 8） */
+function paintChecker(ctx: CanvasRenderingContext2D, side: number): void {
+  const cell = side / 8;
+  ctx.fillStyle = '#d8d8de';
+  ctx.fillRect(0, 0, side, side);
+  ctx.fillStyle = '#ececf0';
+  for (let k = 0; k < 64; k++) {
+    const col = k % 8;
+    const row = (k - col) / 8;
+    if ((col + row) % 2 === 1) ctx.fillRect(col * cell, row * cell, cell, cell);
+  }
+}
+
+const smoothly = (c: CanvasRenderingContext2D) =>
+  Object.assign(c, { imageSmoothingEnabled: true, imageSmoothingQuality: 'high' });
+
 /**
  * 一個選項的縮圖：外框附近（外框中心 ± 1.8 R）的圖片，選到的部分照原樣、其他淡淡的（28%），
- * 棋盤格底，外框的位置畫一個白圈。
+ * 棋盤格底，外框的位置畫一個白圈。四張各自排一個工作畫（一張大圖的遮罩要轉一次，不擠在同一個長任務裡）。
  */
 function SuggestThumb({
   option,
@@ -158,61 +188,12 @@ function SuggestThumb({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext('2d');
-    const work = peekImageWork(imageId);
-    if (!canvas || !ctx || !work) return;
-    const P = THUMB;
-    const m = option.mask;
-    const bmp = work.bitmap;
-    /* 遮罩 px → 圖片（bitmap）px */
-    const kx = bmp.width / m.width;
-    const ky = bmp.height / m.height;
-    const half = spot.R * 1.8;
-    const sx = spot.cx - half;
-    const sy = spot.cy - half;
-    const side = half * 2;
-    ctx.clearRect(0, 0, P, P);
-    ctx.fillStyle = '#d8d8de';
-    ctx.fillRect(0, 0, P, P);
-    ctx.fillStyle = '#ececf0';
-    for (let i = 0; i < 8; i++)
-      for (let j = 0; j < 8; j++)
-        if ((i + j) % 2) ctx.fillRect((i * P) / 8, (j * P) / 8, P / 8, P / 8);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    const drawPicture = (c: CanvasRenderingContext2D) =>
-      c.drawImage(bmp, sx * kx, sy * ky, side * kx, side * ky, 0, 0, P, P);
-    ctx.globalAlpha = 0.28;
-    drawPicture(ctx);
-    ctx.globalAlpha = 1;
-    /* 選到的部分：圖片 × 遮罩 */
-    const maskCanvas = makeCanvas(m.width, m.height) as HTMLCanvasElement;
-    const mctx = maskCanvas.getContext('2d');
-    const layer = makeCanvas(P, P) as HTMLCanvasElement;
-    const lctx = layer.getContext('2d');
-    if (mctx && lctx) {
-      const img = mctx.createImageData(m.width, m.height);
-      for (let i = 0; i < m.data.length; i++) {
-        img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = 255;
-        img.data[i * 4 + 3] = m.data[i];
-      }
-      mctx.putImageData(img, 0, 0);
-      lctx.imageSmoothingEnabled = true;
-      lctx.imageSmoothingQuality = 'high';
-      drawPicture(lctx);
-      lctx.globalCompositeOperation = 'destination-in';
-      lctx.drawImage(maskCanvas, sx, sy, side, side, 0, 0, P, P);
-      ctx.drawImage(layer, 0, 0);
-    }
-    ctx.beginPath();
-    ctx.arc(P / 2, P / 2, P / 3.6, 0, Math.PI * 2);
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(255,255,255,.9)';
-    ctx.stroke();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = 'rgba(0,0,0,.55)';
-    ctx.stroke();
+    const later = setTimeout(() => {
+      const canvas = ref.current;
+      const bitmap = peekImageWork(imageId)?.bitmap;
+      if (canvas && bitmap) paintThumb(canvas, option.mask, bitmap, spot);
+    }, 0);
+    return () => clearTimeout(later);
   }, [option, imageId, spot]);
   return (
     <canvas
@@ -223,4 +204,52 @@ function SuggestThumb({
       className="block aspect-square w-full rounded-md"
     />
   );
+}
+
+function paintThumb(
+  canvas: HTMLCanvasElement,
+  m: Suggestion['mask'],
+  bmp: CanvasImageSource & { width: number; height: number },
+  spot: RingSpot,
+): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const P = THUMB;
+  /* 遮罩 px → 圖片（bitmap）px */
+  const kx = bmp.width / m.width;
+  const ky = bmp.height / m.height;
+  const half = spot.R * 1.8;
+  const sx = spot.cx - half;
+  const sy = spot.cy - half;
+  const side = half * 2;
+  ctx.clearRect(0, 0, P, P);
+  paintChecker(ctx, P);
+  smoothly(ctx);
+  const drawPicture = (c: CanvasRenderingContext2D) =>
+    c.drawImage(bmp, sx * kx, sy * ky, side * kx, side * ky, 0, 0, P, P);
+  ctx.globalAlpha = 0.28;
+  drawPicture(ctx);
+  ctx.globalAlpha = 1;
+  /* 選到的部分：圖片 × 遮罩（遮罩轉成白色＋不透明度；一個像素一個 32 位元，little-endian 是 ABGR） */
+  const maskCanvas = makeCanvas(m.width, m.height) as HTMLCanvasElement;
+  const mctx = maskCanvas.getContext('2d');
+  const layer = makeCanvas(P, P) as HTMLCanvasElement;
+  const lctx = layer.getContext('2d');
+  if (mctx && lctx) {
+    const img = mctx.createImageData(m.width, m.height);
+    const words = new Uint32Array(img.data.buffer);
+    for (let i = 0; i < m.data.length; i++) words[i] = (m.data[i] << 24) | 0xffffff;
+    mctx.putImageData(img, 0, 0);
+    drawPicture(smoothly(lctx));
+    lctx.globalCompositeOperation = 'destination-in';
+    lctx.drawImage(maskCanvas, sx, sy, side, side, 0, 0, P, P);
+    ctx.drawImage(layer, 0, 0);
+  }
+  ctx.beginPath();
+  ctx.arc(P / 2, P / 2, P / 3.6, 0, Math.PI * 2);
+  for (const [width, colour] of RING_STROKES) {
+    ctx.lineWidth = width;
+    ctx.strokeStyle = colour;
+    ctx.stroke();
+  }
 }

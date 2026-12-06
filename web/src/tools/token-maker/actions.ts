@@ -442,6 +442,8 @@ export interface SuggestOutcome {
   options: Suggestion[];
   /** 外框在遮罩 px 的位置（選項的縮圖用） */
   spot: RingSpot;
+  /** 原本的「自動」什麼都沒找到（選項都是其他方法的；對話框說明） */
+  noOriginal: boolean;
 }
 
 /** 一個選項的名稱（方法＋變化）與種類（全身／只有頭與頭髮） */
@@ -455,6 +457,23 @@ export function suggestionLabel(s: Pick<Suggestion, 'method' | 'variant' | 'kind
     kind: S.suggestKinds[s.kind],
   };
 }
+
+/**
+ * 讓出主執行緒一下（排一個新的工作：MessageChannel 沒有巢狀 setTimeout 的 4 ms 最短延遲，瀏覽器照樣可以畫面、處理輸入）
+ */
+const giveTurn = (): Promise<void> =>
+  new Promise((res) => {
+    if (typeof MessageChannel === 'undefined') {
+      setTimeout(res, 0);
+      return;
+    }
+    const ch = new MessageChannel();
+    ch.port1.onmessage = () => {
+      ch.port1.close();
+      res();
+    };
+    ch.port2.postMessage(null);
+  });
 
 /**
  * 目前的棋子找出框的選項（最多 4 個，什麼都不套用）：外框中心一帶當成主體，好幾種方法各做一個、貼齊邊緣，
@@ -478,14 +497,15 @@ export async function findSuggestions(
     work.work,
     spot,
     { sens: p.autoSens, shrink: p.autoShrink, fix: p.autoFix },
-    { pause: () => new Promise((res) => setTimeout(res, 0)), cancelled: stale },
+    { pause: giveTurn, cancelled: stale },
   );
   if (!r || stale()) return null;
+  /* 沒有選項（整張透明）：和改版前的「自動」一樣，通知找不到主體、切到魔術棒 */
   if (!r.options.length) {
     setTool('wand');
     return { title: S.autoNone, tone: 'warning' };
   }
-  return { tokenId: token.id, imageId, options: r.options, spot };
+  return { tokenId: token.id, imageId, options: r.options, spot, noOriginal: r.noOriginal };
 }
 
 /**

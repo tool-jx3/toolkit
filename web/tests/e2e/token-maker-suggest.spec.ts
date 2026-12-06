@@ -1,6 +1,7 @@
 /**
  * VTT 棋子產生器 2026-12-06 跟進 token-workshop b922955 的端對端測試（規格 F97～F99、D55 修訂、D57～）：
  * - 自動的四個選項：按「自動」先找（什麼都不套用）、四張卡片（最可能、原本的自動）、點一張套用＝一步復原、
+ *   原本的找不到東西時說明、整張透明時和以前一樣通知找不到並切到魔術棒、
  *   「不套用」與 Esc 不改；原本的那張和以前的「自動」結果相同；390 寬沒有橫向捲動；
  * - 磁性套索（E）：手抖地沿著頭描一圈也貼著邊（比套索準）；一下一下點、完成、退一點、取消、Esc；
  * - 把一段出框藏到外框後面：下／左／右／上、拖外框上的把手（一步復原）、匯出的 PNG 那一段透明、嵌入與自動儲存、
@@ -262,6 +263,44 @@ test('自動的四個選項：390 寬也排得下（沒有橫向捲動、卡片�
   const box = await cards(page).first().boundingBox();
   expect(box?.width ?? 0).toBeGreaterThan(120);
   await page.keyboard.press('Escape');
+  expect(errors).toEqual([]);
+});
+
+/** w × h 每個像素都是 rgba 的 PNG */
+async function solidPng(w: number, h: number, rgba: Rgba): Promise<Buffer> {
+  const px = new Uint8Array(w * h * 4);
+  for (let i = 0; i < w * h; i++) px.set(rgba, i * 4);
+  return Buffer.from(await encodePng(px, w, h));
+}
+
+test('自動：整張同一個顏色時說明原本的找不到（還是四個選項、沒有「原本的自動」）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await loadImage(page, await solidPng(300, 300, [120, 130, 140, 255]), 'flat.png');
+  await openAuto(page);
+  await expect(suggestDialog(page).getByTestId('suggest-no-original')).toContainText(
+    '原本的「自動」在這張圖找不到明顯的主體',
+  );
+  await expect(suggestDialog(page).locator('[data-original="true"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(suggestDialog(page)).toBeHidden();
+  expect((await cur(page)).mask).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+test('自動：整張透明時和改版前一樣通知「找不到明顯的主體」、切到魔術棒，沒有選項', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await loadImage(page, await solidPng(300, 300, [0, 0, 0, 0]), 'clear.png');
+  await toolbar(page).getByRole('button', { name: '自動' }).click();
+  await expect(
+    page.getByText('找不到明顯的主體：請用魔術棒點要出框的部分。').first(),
+  ).toBeVisible();
+  await expect(suggestDialog(page)).toBeHidden();
+  await expect(toolBtn(page, '魔術棒')).toHaveAttribute('aria-pressed', 'true');
+  expect((await cur(page)).mask).toBeNull();
   expect(errors).toEqual([]);
 });
 

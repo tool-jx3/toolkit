@@ -277,6 +277,8 @@ export const S = {
   suggestTitle: '自動：選一個出框',
   suggestDesc: '點一個就套用（可以復原）；外框中心一帶當成主體，所以先把角色放進外框再按「自動」。',
   suggestRunning: '正在找出框的選項…',
+  suggestNoOriginal:
+    '原本的「自動」在這張圖找不到明顯的主體（例如整張差不多是同一個顏色），下面的選項是其他方法找的或圓形，可能要再用魔術棒、套索或筆刷修。',
   suggestListLabel: '出框的選項',
   suggestBest: '最可能',
   suggestOriginal: '原本的自動',

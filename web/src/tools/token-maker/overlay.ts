@@ -212,58 +212,25 @@ export function drawOverlay(ctx: Ctx2D, o: OverlayInput): void {
     ctx.fillStyle = '#ffffff';
     ctx.fill();
   }
-  if (o.lasso && o.lasso.pts.length > 1 && o.tool === 'lasso') {
-    const L = o.lasso;
-    ctx.beginPath();
-    for (const [i, p] of L.pts.entries()) {
-      if (i) ctx.lineTo(p.x, p.y);
-      else ctx.moveTo(p.x, p.y);
-    }
-    ctx.closePath();
-    ctx.fillStyle = L.erase ? 'rgba(255,69,58,.18)' : 'rgba(48,209,88,.18)';
-    ctx.fill();
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = Math.max(2, N / 340);
-    ctx.strokeStyle = 'rgba(0,0,0,.65)';
-    ctx.stroke();
-    ctx.lineWidth = Math.max(1, N / 730);
-    ctx.strokeStyle = '#ffffff';
-    ctx.stroke();
+  if (o.lasso && o.lasso.pts.length > 1 && o.tool === 'lasso')
+    drawLoop(ctx, N, o.lasso.pts, o.lasso.erase, true);
+  if (o.magnet && o.tool === 'magnet') {
+    /* 磁性套索還沒收起來：線不畫回起點 */
+    if (o.magnet.pts.length > 1) drawLoop(ctx, N, o.magnet.pts, o.magnet.erase, false);
+    const dotUnit = (N / 1024) * 1.4;
+    const rim = Math.max(1, N / 850);
+    o.magnet.anchors.forEach((p, i) => {
+      const first = i === 0;
+      dot(
+        ctx,
+        p,
+        first ? 5.5 * dotUnit : 3.2 * dotUnit,
+        first ? START_DOT : '#ffffff',
+        DOT_RIM,
+        rim,
+      );
+    });
   }
-  if (o.magnet && o.magnet.pts.length > 1 && o.tool === 'magnet') {
-    const L = o.magnet;
-    ctx.beginPath();
-    for (const [i, p] of L.pts.entries()) {
-      if (i) ctx.lineTo(p.x, p.y);
-      else ctx.moveTo(p.x, p.y);
-    }
-    ctx.closePath();
-    ctx.fillStyle = L.erase ? 'rgba(255,69,58,.18)' : 'rgba(48,209,88,.18)';
-    ctx.fill();
-    /* 線本身不畫收起來的那一段（還沒收） */
-    ctx.beginPath();
-    for (const [i, p] of L.pts.entries()) {
-      if (i) ctx.lineTo(p.x, p.y);
-      else ctx.moveTo(p.x, p.y);
-    }
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = Math.max(2, N / 340);
-    ctx.strokeStyle = 'rgba(0,0,0,.65)';
-    ctx.stroke();
-    ctx.lineWidth = Math.max(1, N / 730);
-    ctx.strokeStyle = '#ffffff';
-    ctx.stroke();
-  }
-  if (o.magnet && o.tool === 'magnet')
-    for (const [i, p] of o.magnet.anchors.entries()) {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, (i ? 3.2 : 5.5) * (N / 1024) * 1.4, 0, Math.PI * 2);
-      ctx.fillStyle = i ? '#ffffff' : '#30d158';
-      ctx.fill();
-      ctx.lineWidth = Math.max(1, N / 850);
-      ctx.strokeStyle = 'rgba(0,0,0,.7)';
-      ctx.stroke();
-    }
   if (o.hide) drawHide(ctx, o.geom, o.hide);
   if (o.keyCursor && o.tool === 'wand') {
     const k = o.keyCursor;
@@ -299,40 +266,96 @@ export function drawOverlay(ctx: Ctx2D, o: OverlayInput): void {
   }
 }
 
+/** 套索圈起來的範圍：加＝綠、減＝紅 */
+const LOOP_TINT = { add: 'rgba(48, 209, 88, 0.18)', erase: 'rgba(255, 69, 58, 0.18)' };
+/** 磁性套索的起點、錨點的外圈 */
+const START_DOT = '#30d158';
+const DOT_RIM = 'rgba(0, 0, 0, 0.7)';
+/** 藏起來的範圍與外框上那一段弧、把手 */
+const HIDE_TINT = 'rgba(13, 127, 120, 0.16)';
+const HIDE_ACCENT = '#3cc2b8';
+
+/** 點連成的路徑（還沒畫） */
+function pathThrough(ctx: Ctx2D, pts: readonly { x: number; y: number }[]): void {
+  ctx.beginPath();
+  pts.forEach((p, i) => {
+    if (i === 0) ctx.moveTo(p.x, p.y);
+    else ctx.lineTo(p.x, p.y);
+  });
+}
+
+/** 正在圈的範圍（淡色）與線（黑邊＋白線）；closed＝線也畫回起點 */
+function drawLoop(
+  ctx: Ctx2D,
+  N: number,
+  pts: readonly { x: number; y: number }[],
+  erase: boolean,
+  closed: boolean,
+): void {
+  pathThrough(ctx, pts);
+  ctx.closePath();
+  ctx.fillStyle = erase ? LOOP_TINT.erase : LOOP_TINT.add;
+  ctx.fill();
+  if (!closed) pathThrough(ctx, pts);
+  ctx.lineJoin = 'round';
+  const passes: [number, string][] = [
+    [Math.max(2, N / 340), 'rgba(0, 0, 0, 0.65)'],
+    [Math.max(1, N / 730), '#ffffff'],
+  ];
+  for (const [width, colour] of passes) {
+    ctx.lineWidth = width;
+    ctx.strokeStyle = colour;
+    ctx.stroke();
+  }
+}
+
+/** 實心的圓點加一圈外框 */
+function dot(
+  ctx: Ctx2D,
+  at: { x: number; y: number },
+  r: number,
+  fill: string,
+  rim: string,
+  rimWidth: number,
+): void {
+  ctx.beginPath();
+  ctx.arc(at.x, at.y, r, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = rimWidth;
+  ctx.strokeStyle = rim;
+  ctx.stroke();
+}
+
 /**
  * 把一段出框藏到外框後面：藏起來的範圍（開始藏的半徑到外框 1.9 倍之間的扇形，淡青色）、外框外緣上的那一段弧、
  * 兩端的圓把手（拖曳改變弧的寬與方向）。
  */
 function drawHide(ctx: Ctx2D, g: Geom, h: NonNullable<OverlayInput['hide']>): void {
-  const { start, end } = handleAngles(h.side);
-  const a0 = (start * Math.PI) / 180;
-  const a1 = (end * Math.PI) / 180;
-  const u = h.handle / 9;
+  const ends = handleAngles(h.side);
+  const from = (ends.start / 180) * Math.PI;
+  const to = (ends.end / 180) * Math.PI;
+  const scale = h.handle / 9;
+  const { c, R } = g;
   ctx.save();
   ctx.beginPath();
-  ctx.arc(g.c, g.c, g.R * 1.9, a0, a1);
-  ctx.arc(g.c, g.c, Math.max(0, g.R * h.start), a1, a0, true);
+  ctx.arc(c, c, 1.9 * R, from, to);
+  ctx.arc(c, c, Math.max(0, h.start * R), to, from, true);
   ctx.closePath();
-  ctx.fillStyle = 'rgba(13,127,120,.16)';
+  ctx.fillStyle = HIDE_TINT;
   ctx.fill();
-  for (const [w, col] of [
-    [5 * u, 'rgba(0,0,0,.55)'],
-    [2.4 * u, '#3cc2b8'],
-  ] as const) {
-    ctx.lineWidth = w;
-    ctx.strokeStyle = col;
-    ctx.beginPath();
-    ctx.arc(g.c, g.c, g.R, a0, a1);
-    ctx.stroke();
-  }
-  for (const a of [a0, a1]) {
-    ctx.beginPath();
-    ctx.arc(g.c + g.R * Math.cos(a), g.c + g.R * Math.sin(a), h.handle, 0, Math.PI * 2);
-    ctx.fillStyle = '#3cc2b8';
-    ctx.fill();
-    ctx.lineWidth = 2 * u;
-    ctx.strokeStyle = '#ffffff';
-    ctx.stroke();
+  /* 外框上的那一段：先粗的暗邊，再細的青色 */
+  ctx.beginPath();
+  ctx.arc(c, c, R, from, to);
+  ctx.lineWidth = 5 * scale;
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+  ctx.stroke();
+  ctx.lineWidth = 2.4 * scale;
+  ctx.strokeStyle = HIDE_ACCENT;
+  ctx.stroke();
+  for (const a of [from, to]) {
+    const at = { x: c + R * Math.cos(a), y: c + R * Math.sin(a) };
+    dot(ctx, at, h.handle, HIDE_ACCENT, '#ffffff', 2 * scale);
   }
   ctx.restore();
 }

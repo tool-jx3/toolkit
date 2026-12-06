@@ -34,7 +34,7 @@ export function magnetScale(perScreenPx: number, span: number): MagnetScale {
 }
 
 const center = (p: Pt): Pt => ({ x: p.x + 0.5, y: p.y + 0.5 });
-const cell = (p: Pt): Pt => ({ x: Math.floor(p.x), y: Math.floor(p.y) });
+const pixelOf = (p: Pt): Pt => ({ x: Math.floor(p.x), y: Math.floor(p.y) });
 
 export class MagnetTrace {
   readonly map: EdgeMap;
@@ -75,7 +75,7 @@ export class MagnetTrace {
   private route(): Pt[] {
     const a = this.anchors[this.anchors.length - 1];
     const guide: Pt[] = [a, ...(this.clicking ? [] : this.trail), this.raw];
-    return wireRoute(this.map, cell(a), this.cursor, guide, this.scale.reach);
+    return wireRoute(this.map, pixelOf(a), this.cursor, guide, this.scale.reach);
   }
 
   /**
@@ -168,7 +168,7 @@ export class MagnetTrace {
     const end = pts[pts.length - 1];
     const a0 = this.anchors[0];
     if (end && Math.hypot(end.x - a0.x, end.y - a0.y) > 1) {
-      const back = wireRoute(this.map, cell(end), cell(a0), [end, a0], this.scale.reach);
+      const back = wireRoute(this.map, pixelOf(end), pixelOf(a0), [end, a0], this.scale.reach);
       pts = pts.concat(back.slice(1));
     }
     return pts.length >= 3 ? pts : [];
