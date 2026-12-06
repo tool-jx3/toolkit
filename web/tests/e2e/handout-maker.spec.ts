@@ -651,7 +651,7 @@ test('QR 碼：320 寬打開 QR 碼的設定沒有橫向捲動（F38）', async 
   expect(errors).toEqual([]);
 });
 
-test('QR 碼：一格小於 3 px 時提醒，照匯出的倍率算；只是提醒，照樣畫（F37、D29）', async ({
+test('QR 碼：一格小於 4 px 時提醒，照匯出的倍率算；只是提醒，照樣畫（F37、D29）', async ({
   page,
 }) => {
   const errors = await open(page);
@@ -662,7 +662,7 @@ test('QR 碼：一格小於 3 px 時提醒，照匯出的倍率算；只是提�
   const size = page.getByRole('spinbutton', { name: 'QR 碼的大小' });
   await size.fill('60');
   await size.press('Enter');
-  /* 2 倍（預設）：120 px，第 2 版連留白 29 格 → 一格 4 px */
+  /* 2 倍（預設）：120 px，第 2 版連留白 29 格 → 一格 4 px，剛好不提醒 */
   await expect(check).toHaveAttribute('data-state', 'ok');
   await expect(check).toContainText('讀得出來（第 2 版，一格約 4 px）。');
   /* 1 倍：60 px → 一格 2 px，提醒色 */
@@ -678,11 +678,11 @@ test('QR 碼：一格小於 3 px 時提醒，照匯出的倍率算；只是提�
   expect([png.width, png.height]).toEqual([384, 528]);
   const r = readQrIn(png, h.qr!, { x: 384 - 20 - 60, y: 528 - 20 - 60, size: 60 }, 1);
   expect(r.decoded.ok && r.decoded.text).toBe('https://example.com/');
-  /* 放大到 96（一格 3 px）就不提醒 */
-  await size.fill('96');
+  /* 放大到 120（一格 4 px）就不提醒 */
+  await size.fill('120');
   await size.press('Enter');
   await expect(check).toHaveAttribute('data-state', 'ok');
-  await expect(check).toContainText('讀得出來（第 2 版，一格約 3 px）。');
+  await expect(check).toContainText('讀得出來（第 2 版，一格約 4 px）。');
   await expect(page.getByTestId('qr-embed-small')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
