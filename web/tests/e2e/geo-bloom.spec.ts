@@ -2,6 +2,7 @@
  * 幾何花紋產生器（建置產物 tools/geo-bloom/）的端對端測試：
  * - 開頁沒有錯誤；頁尾只有靈感來源；預設值；第一次開頁的隨機種子；
  * - 和原作逐值相同：同樣的種子與設定，Worker 裡產生的資料序列化後的 SHA-256 和原作 edb6828（Chromium）相同（規格 3.10）；
+ *   摩斯橋開著時同一個種子連續匯出的 PNG 逐位元組相同（摩斯橋的洗牌不用瀏覽器的排序，D26）；
  * - 原作 2026-10 的新設定（三角形、同心圓、摩斯環、摩斯橋、貼著放、線的丟失、線不跨線）的操作；舊的專案檔、自動儲存（資料版本 1）；
  * - 種子、產生、固定種子、Space、統計；每個控制項的主要效果（數值欄夾到範圍、圖形種類、重疊、樣式）；
  * - 匯出：PNG（檔名、尺寸、8-bit RGBA、像素抽查、透明背景）、SVG（結構、數量、畫出來和 PNG 幾乎相同）；
@@ -161,48 +162,54 @@ test('開頁：沒有錯誤、頁尾只有靈感來源、預設值、隨機種�
 });
 
 test(`和原作逐值相同：產生的資料（Worker 裡算）序列化後的雜湊和原作相同（${GOLDEN.length + 1} 組）`, async ({
-  playwright,
-  baseURL,
+  page,
+  browser,
 }) => {
   test.setTimeout(120_000);
-  /*
-   * 另開一個不讓 V8 的最佳化編譯器（Maglev、TurboFan）接手的瀏覽器：Chromium 153 起，摩斯橋打亂順序用的瀏覽器排序
-   * （比較函式回傳隨機值，照原作）在最佳化前後呼叫比較函式的次數不同，同一個種子在同一頁重算可能得到不同的橋
-   * （原作也一樣，2026-12-06 量的）。只用直譯器與基礎編譯器時每次都一樣，和原作在 Chromium 141 量到的值相同。
-   */
-  const browser = await playwright.chromium.launch({
-    args: ['--js-flags=--max-opt=0'],
-    env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' },
-  });
-  try {
-    const context = await browser.newContext({
-      baseURL,
-      locale: 'zh-TW',
-      timezoneId: 'Asia/Taipei',
-      colorScheme: 'dark',
-    });
-    const page = await context.newPage();
-    const errors = await open(page);
-    /* Chromium 153 以後 V8 算出來不同的那一組用那時原作的值（geoBloomCases 的 since153） */
-    const newV8 = Number(browser.version().split('.')[0]) >= 153;
-    const cases = [
-      ...GOLDEN,
-      { name: '8000 × 8000', o: HUGE, counts: HUGE_COUNTS, hash: HUGE_HASH, since153: undefined },
-    ];
-    for (const g of cases) {
-      const scene = await page.evaluate(
-        (s) => (window as unknown as { __geoBloom: Hook }).__geoBloom.sceneFor(s),
-        settingsWith(g.o),
-      );
-      expect([scene.shapes.length, scene.lines.length, scene.dots.length], g.name).toEqual(
-        g.counts,
-      );
-      expect(sha(canon(scene)), g.name).toBe((newV8 && g.since153) || g.hash);
-    }
-    expect(errors).toEqual([]);
-  } finally {
-    await browser.close();
+  const errors = await open(page);
+  /* Chromium 153 以後 V8 算出來不同的那一組用那時原作的值（geoBloomCases 的 since153） */
+  const newV8 = Number(browser.version().split('.')[0]) >= 153;
+  const cases = [
+    ...GOLDEN,
+    { name: '8000 × 8000', o: HUGE, counts: HUGE_COUNTS, hash: HUGE_HASH, since153: undefined },
+  ];
+  for (const g of cases) {
+    const scene = await page.evaluate(
+      (s) => (window as unknown as { __geoBloom: Hook }).__geoBloom.sceneFor(s),
+      settingsWith(g.o),
+    );
+    expect([scene.shapes.length, scene.lines.length, scene.dots.length], g.name).toEqual(g.counts);
+    expect(sha(canon(scene)), g.name).toBe((newV8 && g.since153) || g.hash);
   }
+  expect(errors).toEqual([]);
+});
+
+test('摩斯橋開著：同一個種子連續匯出 3 次 PNG 逐位元組相同（D26：不用瀏覽器的排序）', async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  const errors = await open(page);
+  /* 4000 × 3000、摩斯橋開著的那一組：用瀏覽器的排序時，Chromium 153 起連續匯出幾乎每次都不同 */
+  const g = GOLDEN.find((x) => x.name === '4000 × 3000') as (typeof GOLDEN)[number];
+  expect(g.o.bridges).toBe(true);
+  await apply(page, g.o);
+  const files: Buffer[] = [];
+  let lastHref = '';
+  for (let i = 0; i < 3; i++) {
+    await radio(page, 'PNG').click();
+    await btn(page, '匯出 PNG').click();
+    const link = page.getByTestId('export-result').getByRole('link', { name: '下載' });
+    await expect(link).toBeVisible({ timeout: 120_000 });
+    /* 每次是新匯出的檔（新的 blob 網址），不是上一次的結果 */
+    await expect(link).not.toHaveAttribute('href', lastHref);
+    lastHref = (await link.getAttribute('href')) ?? '';
+    const [dl] = await Promise.all([page.waitForEvent('download'), link.click()]);
+    files.push(readFileSync((await dl.path()) as string));
+  }
+  expect(files[0].length).toBeGreaterThan(1000);
+  expect(files[1].equals(files[0]), '第 2 次和第 1 次逐位元組相同').toBe(true);
+  expect(files[2].equals(files[0]), '第 3 次和第 1 次逐位元組相同').toBe(true);
+  expect(errors).toEqual([]);
 });
 
 /* ---------- 種子與產生 ---------- */
