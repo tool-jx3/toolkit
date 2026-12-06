@@ -17,9 +17,10 @@
  * - board（G5）：盤面的格（24 px）、中心 ↔ 左上角、取整、前景的建議格數
  * - log（G5）：聊天日誌 HTML（舊格式／新格式）的解析與多檔合併
  * - mock/：依上述事實自己寫的模擬頁（預覽與測試用）
+ *
+ * 這個檔是總入口（barrel）：只放 re-export。建置時當成沒有副作用，每頁只打包它真正用到的檔案
+ * （DESIGN.md 4.0「每頁只載用到的元件」）；常數、函式、型別一律放在各自的檔案。
  */
-import { CHARACTER_PAGE, CHAT, MESSAGE_BOX, STREAMKIT } from './dom';
-
 export * from './board';
 export * from './character';
 export * from './characterData';
@@ -32,25 +33,3 @@ export * from './roomPage';
 export * from './roomZip';
 export * from './targets';
 export * from './urls';
-
-/** 房間 ZIP 內的檔案（P0 的空殼，向下相容；G5 的讀寫見 roomZip.ts） */
-export interface CcfoliaRoomZipEntry {
-  path: string;
-  data: Uint8Array | string;
-}
-
-/**
- * 常用選擇器的扁平清單（P0 的空殼，G4 填入；完整的結構見 dom.ts 的 CHARACTER_PAGE、MESSAGE_BOX、CHAT、STREAMKIT）
- */
-export const OBS_SELECTORS: Readonly<Record<string, string>> = Object.freeze({
-  characterBars: CHARACTER_PAGE.bars,
-  characterBar: CHARACTER_PAGE.bar,
-  characterBadge: CHARACTER_PAGE.badge,
-  messageBox: MESSAGE_BOX.root,
-  messageBoxBody: MESSAGE_BOX.box,
-  chatLog: CHAT.log,
-  chatItem: CHAT.item,
-  chatHeader: CHAT.header,
-  streamkitAvatar: STREAMKIT.avatar,
-  streamkitSpeaking: STREAMKIT.speaking,
-});

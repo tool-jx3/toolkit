@@ -163,6 +163,10 @@ assets/build/               共用程式與樣式、THIRD_PARTY_NOTICES.md
 - 工具清單與上線狀態集中在 `web/src/registry.ts`，建置設定與首頁卡片都從這裡讀；README、ATTRIBUTION 的工具表與工具數、
   本文件第 3 節的群組表由 `scripts/sync-docs.mjs` 從 registry 與 `docs/tools.mjs`（文件才要的欄位）產生（2026-12-06）。
 - CI 建置後開首頁與每一個工具頁（`web/scripts/page-smoke.mjs`）：沒有 pageerror 與 console.error、標題與靈感來源和 registry 相同。
+- 打包的切分（2026-12）：每頁只打包它用到的元件與模組（`ui`、`core`、`ccfolia` 底下的 `index.ts` 標成沒有副作用；
+  入口在 import 時不可以做事，建置時自動檢查），第一次載入的模組合成每一頁都用的 `shared`、多數頁用的小模組 `common`、
+  lucide 圖示 `icons-common`／`icons`，其他照用到的頁切；建置時檢查入口與首頁第一次載入的 JS（上限 500 kB）
+  （`web/build/chunks.ts`；DESIGN.md 4.0「每頁只載用到的元件」）。
 
 ## 5. 遷移階段
 
@@ -374,6 +378,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | scene-transition | 參考くま。「演出APNGメーカー」v0.57 第二批：新的「碎裂與燃燒」類 7 種（E58～E64：紙張燒盡、燒穿畫面、玻璃裂開、玻璃粉碎、白幕碎開、牆面龜裂、牆面崩塌；火線與火星、三段裂開與震動、碎片飛散、牆的縫與崩落、煙；程式自己點陣化）、玻璃粉碎的裂痕顏色、紙張燃燒與玻璃粉碎可以放一張圖（存在瀏覽器的資產庫、記復原、一起匯出）、只有一種轉場方式的效果不顯示轉場方式；既有 57 種的輸出逐位元組相同，自動儲存版本不變（多兩個欄位） | くま。（未授權，只參考行為與數值；在瀏覽器裡用 file:// 開原作操作觀察，程式與圖形自己做；使用者 2026-12-05「加 くま。的演出 APNG」） | ✅（2026-12-06；規格 6.2、7.4） |
 | 工具清單與文件 | 工具清單單一來源：README 開頭的作者清單與工具數、README 的兩個工具表、ATTRIBUTION 的靈感來源表、本文件第 3 節的群組表由 `scripts/sync-docs.mjs` 從 registry 與 `docs/tools.mjs`（文件才要的欄位）產生，第一次產生的 README、ATTRIBUTION 除了標記之外逐字相同；README 與 ATTRIBUTION 開頭的作者清單改成從 registry 的靈感來源推出（41 → 49 位）、作者不明的工具數從資料算（ATTRIBUTION 的「兩個」→「三個」）；第 2 節標題改成「重構開始時的盤點」；根目錄的 `npm test` 跑 `--check`；CI 建置後開首頁與每一個工具頁（`web/scripts/page-smoke.mjs`，96 頁本機約 50 秒）；網站的建置產物逐位元組不變（PROCESS.md 第 5 節、`docs/refactor/internal/2026-12-docs.md`） | 本站（內部改善，使用者 2026-12-05 選） | ✅（2026-12-06） |
 | 共用層 | 小修一批（重構 4）：專案檔的版本檢查（較新版本的專案檔在開啟的確認之前就不開並說明，所有用專案檔的工具接上；`ProjectMenu` 的 `maxVersion`、`core/storage` 的 `ProjectNewerError`）、`NumberInput` 吸附後夾回範圍、`MenuButton` 轉交 aria 屬性、`ImageFrameDialog` 與「說明」對話框關閉後焦點回到按鈕、大小的單位統一成 1 MB＝10⁶ 位元組、匯出的取消與進度的小工具（`core/encode/cancel`；scene-transition 取消後寫「已取消匯出。」）、`Button` 的 `wrap`、`ExportPanel` 換格式時的倍率（紀錄 [internal/2026-12-shared.md](internal/2026-12-shared.md)；DESIGN.md 4.1、4.2） | 本站（盤點 2026-12-05 與 12-06 驗證時發現；使用者 2026-12-05 選「共用層的小修一批」） | ✅（2026-12-06） |
+| 共用層（打包） | 每頁只載用到的元件：`ui`、`core`、`ccfolia` 的 63 個 `index.ts`（`@/ui`、`@/ccfolia` 等總入口與有自己程式的模組入口）標成沒有副作用——入口在 import 時不可以做事（頂層只有 re-export、import、宣告，初值只有字面值、函式、類別、`new Map／Set／RegExp`、zustand 的 `create()`），建置時自動檢查，不符就建置失敗；第一次載入的模組合成 `shared`、`common`、`icons-common`、`icons` 四類區塊；首頁的 JS 上限 500 kB。每頁平均 928.6 → 758.5 kB（gzip 317.8 → 269.2）、首頁 799.6 → 427.0 kB，每一頁都變小（少 52.0～372.6 kB；gzip 只有 speech-bubble 多 20 bytes），每頁平均 25.3 → 39.0 個檔；`@/ccfolia` 的 `OBS_SELECTORS`、`CcfoliaRoomZipEntry` 搬出總入口（import 寫法不變）；新元件改放總入口（DESIGN.md 4.0「每頁只載用到的元件」、[internal/2026-12-bundle.md](internal/2026-12-bundle.md)） | 本站（內部改善，使用者 2026-12-05；方案 B 主控 2026-12-06 裁定） | ✅（2026-12-06） |
 
 ## 7. 往後新增工具
 
