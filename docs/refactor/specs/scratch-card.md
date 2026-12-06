@@ -392,6 +392,17 @@ JSON 物件，有 `scratchText`、`imagePool`、`coverType`、`isExpertMode` 其
 
 小計：✅ 35、⚠️ 25（已核准 23、需裁定 2）、❌ 0（需裁定的 2 項見 7.1；修正後用驗證者的腳本重跑確認）
 
+### 6.1 分享連結頁的橫向捲動（2026-12-06，F50、F51 修訂）
+
+獨立驗證者 2026-12-06：受測 `543441a`（小改進一批的五個 commit，基準 `f267b07`），修正輪 `d19a434`、`85773c4` 由同一位驗證者複查通過。改版前對照用 `f267b07` 的建置；腳本在 scratchpad 的 `up-1206b/verify-small/`。整批：e2e 130 項 128 通過（2 項與本批無關：scratch-card「進階設定」是 Chromium 158 的 `flow-start`，見 `internal/2026-12-playwright.md`；qr-maker「複製圖片」是兩個 worker 搶系統剪貼簿，單獨跑 3／3 通過）、vitest 32 檔 515 項、typecheck、lint、smoke:pages 96 頁通過；沒用新功能時的輸出與改版前逐位元組相同 20 組（qr-maker 12、handout 2、lock-screen 2、九宮格與清單 3、CoC 列印 HTML 2、技能卡 PNG 1）；五個工具 × 淺色深色 × 1280／390／360／320 沒有橫向捲動、主控台沒有錯誤。複查：handout-maker、lock-screen、skill-card、coc-typesetter 的 e2e 67／67，vitest 11 檔 198 項通過。
+
+| 編號 | 結果 | 方法與證據（腳本在 `up-1206b/verify-small/`） | 備註 |
+|---|---|---|---|
+| F51 | ✅ 通過 | `ro.mjs`：分享連結頁從 1280 縮到 300，改版前 `resize` 當下與下一格 `scrollWidth` 是 366／300，第二格才回到 300，多出來的是 `.scx-card` 與卡內的畫布（等比縮小靠 ResizeObserver，晚一格）；彩帶是 `position: fixed` 的畫布，不算進去。改版後每個時刻都是 300／300；縮到 390、700 兩邊都沒有 | |
+| F50、F51 | ✅ 通過 | `-g "F50\|F51" --repeat-each=20`：40／40（改版前約三成失敗） | |
+| 外觀不變 | ✅ | `share-shots.mjs`：寬 350 與 1200 兩種卡 × 淺色深色 × 1280／390／320，固定 `Math.random` 後全頁截圖逐像素 0 差異 | |
+| 匯出的互動 HTML | ⚠️ 不改 | `exp-html.mjs`：獨立網頁 1280 縮到 300 時同樣有一兩格 `scrollWidth` 370／300；載入時 `fitToHost()` 同步呼叫，所以只在視窗正在縮窄時出現 | 低，記在 TODO「內部改善」（7.2） |
+
 ## 7. 主控裁定（2026-10-09）
 
 - **評估**：收錄（P11，使用者 2026-10-09 選定「Scratch-card handout」）。原作 sotsotssi/Scratchcard 沒有授權條款：只參考功能、數值與做法，
@@ -424,3 +435,9 @@ JSON 物件，有 `scratchText`、`imagePool`、`coverType`、`isExpertMode` 其
 - **修正後的確認**（主控用驗證者的腳本對修正後的建置重跑）：`t6-images.mjs` 網址的圖打開「去掉透明留白」後互動 HTML 照樣用網址、沒有 data URL，「待填的網址」只換上傳的圖；
   `t8-ui.mjs` 預覽背景重新整理後還在、不列入復原。
 - **上線**：`status: 'live'`。
+
+### 7.2 分享連結頁橫向捲動的裁定（受測 543441a；lead 2026-12-06）
+
+- F51 的修法同意：卡片那一列 `overflow-x: clip` 並左右延伸到頁面的邊，不改縮放的邏輯；改版前後的截圖逐像素相同。
+- **低 4**：匯出的互動 HTML 也有一兩格的橫向捲動，這次不改，記在 TODO「內部改善」（改的時候匯出檔的位元組會變，F49 的測試與視覺基準要一起看）。
+- PLAN 6.1 改 ✅，2026-12-06 上線。

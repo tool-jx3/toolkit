@@ -293,6 +293,18 @@
 | F80～F85 | ✅ 通過 | 預覽、點卡選取、超出提示、50%／100%／200% 實測尺寸、全部下載與 ZIP、檔名（`a7`、`t1`、`a11`） | |
 | D1～D14 | ✅ 同意 | 見 7 節 | |
 
+### 6.1 打 `[` 時的關鍵字建議（2026-12-06，F45；D7、D10 修訂）
+
+獨立驗證者 2026-12-06：受測 `543441a`（小改進一批的五個 commit，基準 `f267b07`），修正輪 `d19a434`、`85773c4` 由同一位驗證者複查通過。改版前對照用 `f267b07` 的建置；腳本在 scratchpad 的 `up-1206b/verify-small/`。整批：e2e 130 項 128 通過（2 項與本批無關：scratch-card「進階設定」是 Chromium 158 的 `flow-start`，見 `internal/2026-12-playwright.md`；qr-maker「複製圖片」是兩個 worker 搶系統剪貼簿，單獨跑 3／3 通過）、vitest 32 檔 515 項、typecheck、lint、smoke:pages 96 頁通過；沒用新功能時的輸出與改版前逐位元組相同 20 組（qr-maker 12、handout 2、lock-screen 2、九宮格與清單 3、CoC 列印 HTML 2、技能卡 PNG 1）；五個工具 × 淺色深色 × 1280／390／360／320 沒有橫向捲動、主控台沒有錯誤。複查：handout-maker、lock-screen、skill-card、coc-typesetter 的 e2e 67／67，vitest 11 檔 198 項通過。
+
+| 編號 | 結果 | 方法與證據（腳本在 `up-1206b/verify-small/`） | 備註 |
+|---|---|---|---|
+| F45 清單 | ✅ 通過 | `suggest.mjs`：55 個關鍵字加 3 個特殊名稱共 66 筆，自己的關鍵字在前、硬幣 1～9 其次、素材包的狀態效果在後；最多列 50，頁尾「顯示 50／66 個，多打幾個字縮小範圍」；和硬幣同名的關鍵字只列一次；全形「ａｂｃ」找到 `ABC火`、底線當空白 | |
+| F45 鍵盤 | ✅ 通過（7.1 修） | ↑ 從第一項繞到第 50 項並捲進可視範圍；Enter 把 `[x_y` 換成 `[x y]`、游標在 `]` 後；Esc 只關清單；Shift＋Enter 換行並關閉。組字：CDP `Input.imeSetComposition` 真的組字時 keydown 是 `isComposing: true`，清單不選。複查：keyCode 229 的 Enter 不被清單吃掉（內容不變、清單還在），keyCode 13 照常選第一項 | 第一次：只看 `isComposing`，Safari 組字確定的 Enter（`isComposing: false`、keyCode 229）會被當成選取（中，修）。Safari 實機這個環境沒有 |
+| F45 無障礙 | ✅ 通過 | `aria-autocomplete="list"`、`aria-haspopup="listbox"`、開啟時 `aria-controls` 指到 listbox、`aria-activedescendant` 指到選中的 option；`role="status"` 唸「66 個建議：↑↓ 選，Enter 插入，Esc 關閉。」 | |
+| 輸出不變 | ✅ | `sk.mjs`：用建議打出「先 [燃燒]後 [硬幣2]」與直接填同樣文字的範例卡 PNG 逐位元組相同；「插入關鍵字」對話框照舊；320 寬清單在欄位下方、沒有橫向捲動 | |
+| D7、D10 | ✅ 同意 | 見 7.1 | |
+
 ## 7. 主控裁定
 
 使用者 2026-12-05 問 limbus-id-creator（ggbb0711 與 AnataAria 兩個 repo）能不能收：兩個都沒有授權，不收程式與素材；使用者要「做技能卡產生器，增加可以載入他們用的素材的功能」。本站做通用的技能卡（角色卡、奧義卡），素材包由使用者自己載入，本站不提供、也不從網路下載。
@@ -305,3 +317,8 @@
 - **留到共用層小修**（不在這次處理）：較新版本的專案檔沒有提示（`core/storage/project.ts`，所有工具相同）；`NumberInput` 吸附後沒有夾回上限；`MenuButton` 不轉交 `aria-describedby`（新增選單的兩個項目第二行寫了同一句說明代替）；`ImageFrameDialog` 沒有 `returnFocus`（立繪「調整位置」關閉後焦點落到 body）。
 - **之後的候選**：打 `[` 時的關鍵字建議（D10）、拖曳排序（D12）。
 - D2～D7、D9～D14 同意。registry 改成 `live`，2026-12-06 上線。
+
+### 7.1 關鍵字建議的裁定（受測 543441a，修正 d19a434；lead 2026-12-06）
+
+- **中 2**：建議清單的 Enter 改成 `isComposing || keyCode === 229` 時不處理，同 `MessageComposer`；F45 的 e2e 補 keyCode 229 與 13 兩種。
+- D7、D10 同意（打 `[` 的建議與「插入關鍵字」對話框並存，清單放在欄位下方）。TODO 的「打 `[` 時的關鍵字建議」已移除。PLAN 6.1 改 ✅，2026-12-06 上線。
