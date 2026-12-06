@@ -96,6 +96,9 @@ export function App() {
 
 另外要：在 `web/src/registry.ts` 加一筆（id、名稱、說明、群組、`status: 'next'`、靈感來源），
 複製 `web/src/tools/_gallery/index.html` 改 `<title>`，介面文字放 `strings.ts`。
+上線時，文件才要的欄位（README 的說明、原作的授權、舊版的 commit）寫在 repo 的 `docs/tools.mjs`，在 repo 根目錄跑
+`npm run sync-docs` 產生 README、ATTRIBUTION 的工具表（PROCESS.md 第 5 節）。這些不放進 registry：registry 會打包進每一頁，
+`web/src` 底下的檔案也會被 Tailwind 掃描（`styles.css` 的 `@source`）。
 
 #### 分開的入口（2026-10-30）
 

@@ -1,5 +1,6 @@
 # 靈感來源與授權
 
+<!-- tools:intro:begin（npm run sync-docs 從 web/src/registry.ts 與 docs/tools.mjs 產生，不要直接改） -->
 本站的工具都以 [sotsotssi](https://github.com/sotsotssi)、
 [shiki365](https://github.com/shiki365)、
 [Taku_Taku_Taku](https://github.com/Taku-Taku-Taku) 與
@@ -18,9 +19,41 @@
 [usagineko7865-debug](https://github.com/usagineko7865-debug) 與
 [zznaptime](https://github.com/zznaptime) 與
 [swoonqx](https://github.com/swoonqx) 與
-[rebane2001](https://github.com/rebane2001) 製作的網頁工具、[SkyTNT](https://github.com/SkyTNT) 等人的開源專案，以及兩個作者不明的工具為靈感來源，
+[rebane2001](https://github.com/rebane2001) 與
+[dan0030](https://github.com/dan0030) 與
+[dearmysn1p3r](https://github.com/dearmysn1p3r) 與
+[aokmri](https://github.com/aokmri) 與
+[PaiTei4234](https://paitei4234.itch.io/) 與
+[s2ndrome](https://github.com/s2ndrome) 與
+[al1scut](https://github.com/al1scut) 與
+[YouRanCoder](https://github.com/YouRanCoder) 與
+[momo102938](https://github.com/momo102938) 與
+[KIIN](https://kiin.booth.pm/) 與
+[あまやどり](https://nureenishi.booth.pm/) 與
+[Xelltis エノキ](https://www.xelltis.com/) 與
+[KKumuu](https://github.com/KKumuu) 與
+[utiyoso](https://github.com/utiyoso) 與
+[saturn97v](https://github.com/saturn97v) 與
+[mrflamingchad67](https://github.com/mrflamingchad67) 與
+[ECgear](https://github.com/ECgear) 與
+[arcana-hanna](https://github.com/arcana-hanna) 與
+[CyberDelaai](https://github.com/CyberDelaai) 與
+[Sectr99](https://github.com/Sectr99) 與
+[mrkb-fvtt-modules](https://github.com/mrkb-fvtt-modules) 與
+[ggbb0711](https://github.com/ggbb0711) 與
+[SkyTNT](https://github.com/SkyTNT) 與
+[TEXTSCENE](https://textscene.netlify.app/) 與
+[kozakdenys](https://github.com/kozakdenys) 與
+[sonata9x](https://github.com/sonata9x) 與
+[visjs](https://github.com/visjs) 與
+[remvze](https://github.com/remvze) 與
+[deukrezia](https://github.com/deukrezia) 與
+[Sly Flourish](https://github.com/mshea) 與
+[Nuts-ABCd](https://github.com/Nuts-ABCd) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
+
+<!-- tools:intro:end -->
 
 - **參考開放授權（MIT、CC0、Unlicense、Apache-2.0）原作的程式改寫**的工具，原作的著作權聲明與授權全文放在
   `web/src/tools/<id>/UPSTREAM_LICENSE`，建置時連同 npm 套件的授權整理在網站的
@@ -40,6 +73,7 @@
 新版只有繁體中文介面，頁尾只保留靈感來源連結。以前收錄的副本都已移除，需要對照時可以從表中的 `main` commit 取回
 （例如 `git show cb0c619:tools/battlemap/app.js`、`git show 6b497bd:tools/trpg-lab/coc7_Investigator_sheet.js`）。
 
+<!-- tools:attribution:begin（npm run sync-docs 從 web/src/registry.ts 與 docs/tools.mjs 產生，不要直接改） -->
 | 工具 | 名稱 | 靈感來源 | 舊版所在的 commit |
 |---|---|---|---|
 | `battlemap` | 戰鬥地圖產生器 | [usagineko7865-debug/battlemap-generator](https://github.com/usagineko7865-debug/battlemap-generator)、[ondras/rot.js](https://github.com/ondras/rot.js)（2026-10 加的格局，BSD-3-Clause） | `cb0c619` |
@@ -137,6 +171,8 @@
 | `yuyake-sheet` | 夕色染空角色卡 | [mrkb-fvtt-modules/fvtt-gss](https://github.com/mrkb-fvtt-modules/fvtt-gss)（MIT；Foundry VTT 的ゆうやけこやけ系統） | —（新收錄，沒有舊版） |
 | `skill-card` | 技能卡產生器 | [ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator)（未授權；另讀舊版的重新上傳 AnataAria/limbus-id-creator） | —（新收錄，沒有舊版） |
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
+
+<!-- tools:attribution:end -->
 
 `music-frame` 是照 [docs/refactor/PROCESS.md](docs/refactor/PROCESS.md) 第 6 節「新工具引入流程」直接在新框架做的工具，沒有收錄過原作的副本（原作 commit `0c24db2`）。原作未附授權條款，預設封面、預設文字與說明都由本站自做，只照原作的功能、版面與數值。
 

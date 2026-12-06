@@ -15,7 +15,10 @@
 4. **功能對等**：每個重寫的工具在上線前，必須逐項通過「對等驗證」——原有的每個功能都要做到，並與舊版並排比對。
 5. **往後新增工具也走同一套流程**：讀原作程式 → 功能清單 → 用本專案元件改寫 → 對等驗證，不再「整份複製＋繁中化」。
 
-## 2. 現況盤點（43 個工具）
+## 2. 重構開始時的盤點（2026-09，之後不再補）
+
+目前的工具清單以 registry（`web/src/registry.ts`）為準，見第 3 節與 README。這張表是重構開始時的 43 個工具；
+最後 10 列（combat-tracker 以後）是 2026-11～12 新收錄時補的，之後新收錄的工具只記在 6.1。
 
 | 工具 id | 名稱 | 靈感來源 | 原授權 | 群組 |
 |---|---|---|---|---|
@@ -79,18 +82,28 @@
 「合併」的做法是：同一群組的工具共用一個引擎與同一套介面外框，頁面上方有**群組分頁**可以互相切換；
 **每個工具仍保留原本的網址**（`tools/<id>/`），使用者的書籤不會失效。
 
+<!-- tools:groups:begin（npm run sync-docs 從 web/src/registry.ts 與 docs/tools.mjs 產生，不要直接改） -->
 | 群組 | 共用引擎 | 工具 |
 |---|---|---|
-| G1 文字演出 | 文字排版（直書、禁則、自動縮小）、逐字動畫時間軸、字型 | text-fx、typewriter、cutin、text-path、collage-letter、textbox |
-| G2 轉場與動態 | 時間軸、遮罩與轉場、圖片動態 | scene-transition、apng-wipe、bg-motion、loading-maker |
-| G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | ccfolia-cropper、portrait-size、icon-maker、variant-manager、height-board、color-palette、emotion-maker、bg-remover |
-| G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | status-bar、chat-window、message-box、obs-tachie、ui-frame（2026-10-27 另外加入） |
-| G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | character-editor、room-zip、psd-studio、foreground-frame、log-converter、scenario-cards |
-| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、coc-typesetter、session-log、session-report、handout-maker、session-calendar（2026-10-27 另外加入）、pdf-compress（2026-10-28 另外加入）、plot-deck（2026-11-15 另外加入） |
-| G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | pair-maker、character-select、magic-circle、acrylic-goods |
-| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame |
-| G9 跑團輔助（2026-11-06 由「CoC 跑團輔助」改名：收錄不限 CoC） | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet（由 trpg-lab 拆出）；combat-tracker、5e-calc、fantasy-gen（2026-11 另外加入；系統通用的先攻追蹤、5e 的速查與奇幻隨機產生器，共用 `core/srd5`、`core/combat`、`core/mirror`）；floria-veins（2026-11-10 另外加入；『翠緑のフローリア』的魔法脈繪圖板，用共用的 PanZoomViewport 盤面）；yuyake-sheet（2026-12-01 另外加入；『夕色染空』〔ゆうやけこやけ〕的角色卡，做法照 coc-sheet） |
-| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | map-editor、grid-maker、range-ruler（由 trpg-lab 拆出）、battlemap（從 G8 移來）、map-fx（2026-10-25 另外加入；和 screenshot-fx 共用 core/imagefx，進階 3D 用 three.js）；tile-map（2026-11-05 另外加入；點陣圖塊編輯器，共用 PanZoomViewport 盤面與 core/grid，不用 Fabric） |
+| G1 文字演出 | 文字排版（直書、禁則、自動縮小）、逐字動畫時間軸、字型 | textbox、text-fx、text-path、collage-letter、typewriter、cutin、discord-color、speech-bubble、lyric-fx、rpg-screenshot |
+| G2 轉場與動態 | 時間軸、遮罩與轉場、圖片動態 | apng-wipe、scene-transition、loading-maker、bg-motion、screenshot-fx、char-cutin |
+| G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker |
+| G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame |
+| G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch |
+| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck |
+| G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card |
+| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer |
+| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet |
+| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section |
+
+<!-- tools:groups:end -->
+
+上表的「工具」是各群組目前已上線的工具（registry 的順序）。以前寫在表裡的異動：
+
+- G4：ui-frame 2026-10-27 另外加入。
+- G6：session-calendar（2026-10-27）、pdf-compress（2026-10-28）、plot-deck（2026-11-15）另外加入。
+- G9：2026-11-06 由「CoC 跑團輔助」改名（收錄不限 CoC）。coc-dice、coc-npc、coc-sheet 由 trpg-lab 拆出；combat-tracker、5e-calc、fantasy-gen 2026-11 另外加入（系統通用的先攻追蹤、5e 的速查與奇幻隨機產生器，共用 `core/srd5`、`core/combat`、`core/mirror`）；floria-veins 2026-11-10 另外加入（『翠緑のフローリア』的魔法脈繪圖板，用共用的 PanZoomViewport 盤面）；yuyake-sheet 2026-12-01 另外加入（『夕色染空』〔ゆうやけこやけ〕的角色卡，做法照 coc-sheet）。
+- G10：map-editor、grid-maker、range-ruler 由 trpg-lab 拆出；battlemap 從 G8 移來；map-fx 2026-10-25 另外加入（和 screenshot-fx 共用 core/imagefx，進階 3D 用 three.js）；tile-map 2026-11-05 另外加入（點陣圖塊編輯器，共用 PanZoomViewport 盤面與 core/grid，不用 Fabric）。
 
 G9 的決定（2026-10-08，使用者裁定）：trpg-lab 拆成 6 個工具（擲骰＋傷害計算合成 coc-dice、方格＋六角格合成 grid-maker、兩個量尺合成 range-ruler）、
 實驗室首頁與共用頁首捨棄（舊網址轉址）；anime-rig 維持獨立工具、放 G3；地圖編輯器用 Fabric（從 npm 打包，舊地圖可以搬過來）；
@@ -147,7 +160,9 @@ assets/build/               共用程式與樣式、THIRD_PARTY_NOTICES.md
   共用的程式與樣式在 `assets/build/`，舊網址的轉址頁（`tools/trpg-lab/`、`tools/jizura/`）從 repo 照原樣複製進去。
 - **建置產物不提交進 repo**（2026-10 起）：GitHub Actions 在 main 有新 commit 時檢查、建置，把 `web/dist/` 強制推到
   `gh-pages` 分支（orphan，只留最新一次部署）；GitHub Pages 從 `gh-pages` 的根目錄發布。
-- 工具清單與上線狀態集中在 `web/src/registry.ts`，建置設定與首頁卡片都從這裡讀。
+- 工具清單與上線狀態集中在 `web/src/registry.ts`，建置設定與首頁卡片都從這裡讀；README、ATTRIBUTION 的工具表與工具數、
+  本文件第 3 節的群組表由 `scripts/sync-docs.mjs` 從 registry 與 `docs/tools.mjs`（文件才要的欄位）產生（2026-12-06）。
+- CI 建置後開首頁與每一個工具頁（`web/scripts/page-smoke.mjs`）：沒有 pageerror 與 console.error、標題與靈感來源和 registry 相同。
 
 ## 5. 遷移階段
 
@@ -357,6 +372,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | anime-rig | 跟進 still2rig-psd `2537dfc`（12-05）：認得它的圖層名稱（分開的手臂與隱藏的「手放在身前」、笑眼、6 種畫好的眼睛、臉紅、眼淚、汗、生氣符號、成對的嘴、袖子、髮帶、領結）；手臂以肩膀為軸轉、平常收回一點、跟著身體慢半拍再回彈、「手放在身前」換圖（不會同時出現）；姿勢待機（停住再緩進緩出換姿勢，有分開的手臂時預設開）；「表情圖層」區塊（9 種畫好的表情、各圖層的強度）；成對的嘴依強度選畫、攝影機的笑臉選笑嘴；設定 JSON 加 `extra`、`auto.act`（用到時才寫）；沒有這些圖層的 PSD 綁定、畫面與匯出逐位元組不變 | shinshin86/still2rig-psd（MIT；使用者 2026-12-05） | ✅（2026-12-06；規格 1.16、6.4、7.2） |
 | coc-sheet | 跟進 TRPG_Char_Maker `5115b47`：6 版模式（每張角色卡選 7 版／6 版；能力值表〔基本、增加分、其他〕、6 版的 HP／MP／SAN／DB／技能點數、原作的 65 個基本技能、6 版的紙面、CCFOLIA 的 CC／CCB）、成長紀錄（套用到角色卡／取消套用）、一把武器好幾個有名稱的傷害式、PNG 嵌入角色資料與「讀入」、讀回 CCFOLIA 的角色資料（JSON、貼上、聊天面板；原作輸出的也讀得進來）、分享連結；沒用到時 7 版的輸出逐位元組不變；資料版本 3；共用 `core/coc` 加 `skillPointBudgets6`；工具改名「CoC 調查員角色卡」（使用者 2026-12-06） | 65256619ko-sudo/TRPG_Char_Maker（`5115b47`，MIT；使用者 2026-12-05「加 TRPG_Char_Maker」） | ✅（2026-12-06；規格 1.13、6.x、7.x） |
 | scene-transition | 參考くま。「演出APNGメーカー」v0.57 第二批：新的「碎裂與燃燒」類 7 種（E58～E64：紙張燒盡、燒穿畫面、玻璃裂開、玻璃粉碎、白幕碎開、牆面龜裂、牆面崩塌；火線與火星、三段裂開與震動、碎片飛散、牆的縫與崩落、煙；程式自己點陣化）、玻璃粉碎的裂痕顏色、紙張燃燒與玻璃粉碎可以放一張圖（存在瀏覽器的資產庫、記復原、一起匯出）、只有一種轉場方式的效果不顯示轉場方式；既有 57 種的輸出逐位元組相同，自動儲存版本不變（多兩個欄位） | くま。（未授權，只參考行為與數值；在瀏覽器裡用 file:// 開原作操作觀察，程式與圖形自己做；使用者 2026-12-05「加 くま。的演出 APNG」） | ✅（2026-12-06；規格 6.2、7.4） |
+| 工具清單與文件 | 工具清單單一來源：README 開頭的作者清單與工具數、README 的兩個工具表、ATTRIBUTION 的靈感來源表、本文件第 3 節的群組表由 `scripts/sync-docs.mjs` 從 registry 與 `docs/tools.mjs`（文件才要的欄位）產生，第一次產生的 README、ATTRIBUTION 除了標記之外逐字相同；README 與 ATTRIBUTION 開頭的作者清單改成從 registry 的靈感來源推出（41 → 49 位）、作者不明的工具數從資料算（ATTRIBUTION 的「兩個」→「三個」）；第 2 節標題改成「重構開始時的盤點」；根目錄的 `npm test` 跑 `--check`；CI 建置後開首頁與每一個工具頁（`web/scripts/page-smoke.mjs`，96 頁本機約 50 秒）；網站的建置產物逐位元組不變（PROCESS.md 第 5 節、`docs/refactor/internal/2026-12-docs.md`） | 本站（內部改善，使用者 2026-12-05 選） | ✅（2026-12-06） |
 
 ## 7. 往後新增工具
 

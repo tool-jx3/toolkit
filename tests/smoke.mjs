@@ -1,7 +1,8 @@
 /* 靜態 smoke 檢查。以 `npm test` 執行。
  * 全站已改寫到 web/ 新框架（P10）：repo 裡只剩新框架的程式、文件與舊網址的轉址頁。
  * 新框架本身的檢查在 web/（lint、typecheck、單元測試、端對端測試）；這裡檢查 repo 的組成與文件。 */
-import { check, section, summary, read, exists, listFiles } from './harness.mjs';
+import { spawnSync } from 'node:child_process';
+import { check, section, summary, read, exists, listFiles, root } from './harness.mjs';
 
 /* 日文只查平假名與片假名「字母」（漢字與中文重疊，不能當判準）。 */
 const KANA = /[ぁ-ゖァ-ヺｦ-ﾝ]/;
@@ -66,6 +67,9 @@ check('repo 裡沒有建置產物（首頁、assets/build、next、.nojekyll）'
   !exists('index.html') && !exists('assets/build') && !exists('next') && !exists('.nojekyll'));
 const deployYml = exists('.github/workflows/deploy.yml') ? read('.github/workflows/deploy.yml') : '';
 check('CI 建置並推到 gh-pages', deployYml.includes('npm run build') && /push[^\n]*gh-pages/.test(deployYml));
+check('CI 建置之後開每一頁的 smoke（web/scripts/page-smoke.mjs）',
+  /npm run build[\s\S]*playwright install --with-deps chromium[\s\S]*npm run smoke:pages[\s\S]*gh-pages/.test(deployYml)
+  && JSON.parse(read('web/package.json')).scripts['smoke:pages'] === 'node --experimental-strip-types scripts/page-smoke.mjs');
 const buildPlugins = read('web/build/plugins.ts');
 check('建置時產生 THIRD_PARTY_NOTICES 與 .nojekyll', buildPlugins.includes("'THIRD_PARTY_NOTICES.md'") && buildPlugins.includes("'.nojekyll'"));
 check('網站只照原樣複製轉址頁（tools/trpg-lab、tools/jizura）',
@@ -99,16 +103,49 @@ const readme = read('README.md');
 const attribution = read('ATTRIBUTION.md');
 for (const id of REWRITTEN) {
   check(`repo 裡沒有 tools/${id}/（舊版已刪、建置產物不提交）`, !exists(`tools/${id}`));
-  const page = read(`web/src/tools/${id}/index.html`);
-  check(`web/src/tools/${id}/index.html 只有繁中（沒有 i18n 引擎）`, /<html lang="zh-Hant-TW">/.test(page) && !page.includes('assets/i18n.js'));
+  /* registry 有、檔案卻不在時照一般的 FAIL 報出來（不要讀檔讀到 ENOENT 就整個停掉） */
+  const pagePath = `web/src/tools/${id}/index.html`;
+  const page = exists(pagePath) ? read(pagePath) : '';
+  check(`web/src/tools/${id}/index.html 只有繁中（沒有 i18n 引擎）`, /<html lang="zh-Hant-TW">/.test(page) && !page.includes('assets/i18n.js'),
+    page ? '' : `${pagePath} 不存在`);
   check(`web/src/tools/${id}/ 有原始碼與 strings.ts`, exists(`web/src/tools/${id}/App.tsx`) && exists(`web/src/tools/${id}/strings.ts`));
-  check(`docs/refactor/specs/${id}.md 有對等驗證紀錄`, /## 6\. 對等驗證紀錄[\s\S]*\| F0*1 \| (?:✅|⚠️|通過)/.test(read(`docs/refactor/specs/${id}.md`)));
+  const specPath = `docs/refactor/specs/${id}.md`;
+  check(`docs/refactor/specs/${id}.md 有對等驗證紀錄`,
+    exists(specPath) && /## 6\. 對等驗證紀錄[\s\S]*\| F0*1 \| (?:✅|⚠️|通過)/.test(read(specPath)), exists(specPath) ? '' : `${specPath} 不存在`);
   check(`README.md 把 ${id} 列在重寫的工具`, new RegExp(`\\| \`${id}\` \\|`).test(readme.split('## 本站重寫的工具')[1] || ''));
   check(`ATTRIBUTION.md 把 ${id} 列在靈感來源`, new RegExp(`\\| \`${id}\` \\|`).test(attribution.split('## 本站重寫的工具（靈感來源）')[1] || ''));
 }
 
 /* ---- 文件 ---- */
 section('docs');
+/* README、ATTRIBUTION、PLAN 標記之間的工具表由 scripts/sync-docs.mjs 從 registry 與 docs/tools.mjs 產生；
+ * registry 或資料檔改了卻沒有同步時失敗（差異印在下面）。 */
+const sync = spawnSync(process.execPath, ['scripts/sync-docs.mjs', '--check'], { cwd: root, encoding: 'utf8' });
+check('文件的工具表和 registry 一致（node scripts/sync-docs.mjs --check；不一致時跑 npm run sync-docs）',
+  sync.status === 0, `${sync.stdout}${sync.stderr}`.trimEnd().replace(/\n/g, '\n       '));
+/* sync-docs 的資料檢查（scripts/sync-docs-check.mjs）抓得到 registry 的靈感來源改了、但 docs/tools.mjs 自己寫的欄位沒跟著改 */
+{
+  const registry = await import('../web/src/registry.ts');
+  const data = await import('../docs/tools.mjs');
+  const { checkData } = await import('../scripts/sync-docs-check.mjs');
+  const patch = (id, change) => ({
+    GROUPS: registry.GROUPS,
+    TOOLS: registry.TOOLS.map(t => (t.id === id ? { ...t, inspiration: { ...t.inspiration, ...change(t.inspiration) } } : t)),
+  });
+  const errorsFor = (reg, id) => checkData(reg, data).filter(e => e.includes(`「${id}」`));
+  check('sync-docs 的資料檢查：現在的 registry 與 docs/tools.mjs 沒有錯', checkData(registry, data).length === 0,
+    checkData(registry, data).join('\n       '));
+  const urlErrors = errorsFor(patch('battlemap', i => ({ url: `${i.url}-OLD` })), 'battlemap');
+  check('sync-docs 的資料檢查：registry 改了靈感來源的網址、docs/tools.mjs 的 sources／attribution 沒改時失敗',
+    urlErrors.length === 2 && urlErrors.some(e => e.includes('的 sources')) && urlErrors.some(e => e.includes('的 attribution')),
+    urlErrors.join('\n       '));
+  const nameErrors = errorsFor(patch('battlemap', i => ({ name: `${i.name}-OLD` })), 'battlemap');
+  check('sync-docs 的資料檢查：registry 改了靈感來源的名稱、docs/tools.mjs 沒改時失敗', nameErrors.length === 2, nameErrors.join('\n       '));
+  const pagesErrors = errorsFor(patch('geo-bloom', i => ({ url: i.url.replace('tkmizGeo', 'tkmizGeo2') })), 'geo-bloom');
+  check('sync-docs 的資料檢查：GitHub Pages 的網址改了也抓得到（文件連的是 repo）', pagesErrors.length === 2, pagesErrors.join('\n       '));
+  const aliasErrors = errorsFor(patch('house-rules', i => ({ name: `${i.name}2` })), 'house-rules');
+  check('sync-docs 的資料檢查：寫了 inspirationName 的工具，registry 改了名稱時失敗', aliasErrors.length === 1, aliasErrors.join('\n       '));
+}
 check('ATTRIBUTION.md、README.md、LICENSE 存在', exists('ATTRIBUTION.md') && exists('README.md') && exists('LICENSE'));
 const licence = read('LICENSE');
 check('LICENSE 涵蓋整個 repo（web/ 新框架、無塵室開發的 text-fx、文件、測試、轉址頁）',

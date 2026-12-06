@@ -1,0 +1,853 @@
+/**
+ * 文件用的工具資料（不打包進網站）。
+ *
+ * README.md、ATTRIBUTION.md、docs/refactor/PLAN.md 裡 `<!-- tools:…:begin -->`／`<!-- tools:…:end -->` 之間的工具表與工具數
+ * 由 `scripts/sync-docs.mjs` 產生：名稱、群組、上線狀態、一句話說明、頁尾的靈感來源從 `web/src/registry.ts` 讀，
+ * 只有文件才要的欄位（README 的長說明、授權、舊版的 commit、作者的顯示名稱與順序…）放在這裡，以工具 id 對應。
+ * registry 會打包進每一頁、`web/src` 底下的檔案也會被 Tailwind 掃描，所以這些不放進 `web/src`。
+ *
+ * 加工具、改名、改靈感來源：改 registry 與這個檔，在 repo 根目錄跑 `npm run sync-docs`。
+ * `npm test`（CI 也跑）會跑 `node scripts/sync-docs.mjs --check`：文件和產生的內容不同時失敗，並印出差在哪裡。
+ */
+
+/** 網站的網址（README 的連結：`<SITE_URL>tools/<id>/`） */
+export const SITE_URL = 'https://tool-jx3.github.io/toolkit/';
+
+/** ATTRIBUTION「舊版所在的 commit」欄沒寫時用的文字 */
+export const NO_LEGACY = '—（新收錄，沒有舊版）';
+
+/**
+ * 每個已上線的工具一筆（registry 裡 `status: 'live'` 的工具都要有；沒有時 sync-docs 失敗）。欄位都可以省略：
+ * - `readme`：README 上半部工具表的說明。省略時用 registry 的 `summary`。
+ * - `sources`：README「本站重寫的工具」表的靈感來源欄（Markdown）。省略時用 registry 的 `inspiration`
+ *   （`[名稱](網址)`，沒有網址時只有名稱）；原創工具（registry 沒有 `inspiration`）一定要寫。
+ * - `attribution`：ATTRIBUTION「本站重寫的工具（靈感來源）」表的靈感來源欄（Markdown，通常再加上原作的授權）。省略時同 `sources`。
+ * - `legacy`：ATTRIBUTION 的「舊版所在的 commit」欄（Markdown）。省略時是 `NO_LEGACY`。
+ * - `inspirationName`：`sources`／`attribution` 刻意不用 registry 的靈感來源名稱時（例如寫原作者網站的名稱），記下 registry 的名稱。
+ * - `authorUnknown: true`：靈感來源的作者不明。不列進作者清單，算進「作者不明」的工具數（README、ATTRIBUTION 的開頭）。
+ *   registry 的靈感來源沒有網址的工具一定要寫（否則 sync-docs 找不到作者而失敗）。
+ *
+ * 自己寫了 `sources`／`attribution` 的工具，registry 的靈感來源改了也不會自動跟著變，所以 sync-docs 檢查（`scripts/sync-docs-check.mjs`）：
+ * 這兩欄要連到 registry 的靈感來源網址（GitHub Pages 的 `<帳號>.github.io/<repo>/` 也可以連那個 repo），也要寫到靈感來源的名稱
+ * （不看最後的（…）、全形與半形的斜線、大小寫）；寫了 `inspirationName` 的工具改成檢查它和 registry 的名稱相同。
+ * 對不上時 sync-docs 失敗，說是哪個工具、哪一欄。
+ *
+ * 順序不影響產生的表（見下面的 `ORDER`）；這裡照 registry 的順序排。
+ */
+export const TOOL_DOCS = {
+  textbox: {
+    readme:
+      '用框線字元和全形空白排出可以直接貼進聊天欄的文字方框與表格，自動補正全形字寬',
+    legacy: '`cb0c619`',
+  },
+  'portrait-size': {
+    readme:
+      '把同一角色的差分立繪裁掉透明邊並統一寬度，切換立繪時棋子圖就不會忽大忽小；也能單張拿來裁邊與轉 WebP',
+    legacy: '`cb0c619`',
+  },
+  'apng-wipe': {
+    authorUnknown: true,
+    readme:
+      '做出 15×15 px 起跳、只有幾 KB 的透明轉場動畫：淡入淡出或 8 個方向的抹除，可選顏色、秒數、播一次或循環',
+    attribution:
+      '出處不明的轉場 APNG 小工具（使用者提供的單檔 HTML，沒有可連結的網址）',
+    legacy: '`cb0c619`',
+  },
+  battlemap: {
+    readme:
+      '一鍵程序生成戰鬥地圖 PNG：房間與走道、挖掘式、天然洞窟、迷宮等 6 種格局 × 石砌地城、洞穴、墓室三種外觀，10～60 格、每格 50／70／100 px，可選格線與火把光暈',
+    sources:
+      '[usagineko7865-debug/battlemap-generator](https://github.com/usagineko7865-debug/battlemap-generator)、[ondras/rot.js](https://github.com/ondras/rot.js)（格局的演算法）',
+    attribution:
+      '[usagineko7865-debug/battlemap-generator](https://github.com/usagineko7865-debug/battlemap-generator)、[ondras/rot.js](https://github.com/ondras/rot.js)（2026-10 加的格局，BSD-3-Clause）',
+    legacy: '`cb0c619`',
+  },
+  'message-box': {
+    readme:
+      '做出自訂 CSS，把 CCFOLIA 發言時出現在畫面下方、附立繪的訊息框以喜歡的樣式顯示在 OBS 上；8 種範本可再細調，預覽中能送出範例訊息、一邊看一邊調整',
+    legacy: '`b8a22a1`',
+  },
+  'chat-window': {
+    readme:
+      '做出自訂 CSS，把 CCFOLIA 的骰子結果與秘匿聊天以喜歡的樣式顯示在 OBS 上，可在預覽中一邊送訊息一邊調整；訊息消失後整個視窗也能跟著淡出、長訊息可以只捲本文，另有「隱藏介面」分頁產生直播用、隱藏 CCFOLIA 介面的房間 CSS',
+    sources:
+      '[shiki365/chat-window-maker](https://github.com/shiki365/chat-window-maker)、[yudukiak/ccfoliaCSS](https://github.com/yudukiak/ccfoliaCSS)（隱藏介面）',
+    attribution:
+      '[shiki365/chat-window-maker](https://github.com/shiki365/chat-window-maker)（2026-09-16 起 MIT）、[yudukiak/ccfoliaCSS](https://github.com/yudukiak/ccfoliaCSS)（MIT；「隱藏介面」分頁）',
+    legacy: '`b8a22a1`',
+  },
+  'text-fx': {
+    readme:
+      '把文字做成透明背景的 APNG 動畫——「戰鬥開始」大字切入、逐字浮現的開場白、地點與時間字幕，二十多種登場與退場效果、停留效果、裝飾與範本，還有雷達、警報橫幅、指令視窗等 8 種 SF 風的 HUD 標題，支援直書，可輸出 APNG（含 256 色減色）、GIF、WebP、PNG 或連番 ZIP',
+    sources:
+      '[くま。／文字画像APNGメーカー](https://kumachansteps.github.io/trpg-web-tools/tools/text-apng-maker/)（無塵室開發）、[Mellow Noise／SF 타이틀 메이커](https://mellow-noise.naru.pub/#sf_title_maker)（SF 標題模式）',
+    attribution:
+      '[くま。／文字画像APNGメーカー](https://kumachansteps.github.io/trpg-web-tools/tools/text-apng-maker/)（無塵室開發，沒有使用原作的程式碼，見下節）、[Mellow Noise／SF 타이틀 메이커](https://mellow-noise.naru.pub/#sf_title_maker)（SF 標題模式，未授權）',
+    legacy: '`cb0c619`',
+  },
+  'obs-tachie': {
+    readme:
+      '產生 OBS 瀏覽器來源用的 Discord Streamkit 自訂 CSS，把通話成員換成常駐顯示的立繪，說話時彈跳、發光，還能加上名字字幕條',
+    legacy: '`b8a22a1`',
+  },
+  'status-bar': {
+    readme:
+      '產生自訂 CSS，把 CCFOLIA 角色的 HP、MP、SAN 以喜歡的樣式顯示在 OBS 上',
+    legacy: '`b8a22a1`',
+  },
+  'text-path': {
+    readme:
+      '讓文字沿著圓、螺旋、愛心或手繪的軌跡排列，輸出可以直接貼進聊天欄的純文字',
+    legacy: '`b8a22a1`',
+  },
+  'variant-manager': {
+    readme:
+      '一次檢查立繪與表情差分、整理好檔名打包成 ZIP，並產生 CCFOLIA 用的 @差分 聊天面板',
+    attribution:
+      '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`chara-sabun-kanri-tool`）',
+    legacy: '`b8a22a1`',
+  },
+  'collage-letter': {
+    readme:
+      '把一段文字做成剪報拼貼的匿名信，可下載圖片或複製成 HTML、Roll20 格式',
+    legacy: '`b8a22a1`',
+  },
+  typewriter: {
+    readme:
+      '輸入文字，產生逐字打出效果的 APNG／GIF／WebP 動畫圖',
+    legacy: '`b8a22a1`',
+  },
+  cutin: {
+    readme:
+      '把文字做成集中線、描邊字與彩虹漸層的循環動畫，輸出為 APNG／GIF／PNG',
+    legacy: '`b8a22a1`',
+  },
+  'discord-color': {
+    readme:
+      '選取文字套上粗體、底線、經典 8 色、自訂色或彩虹、漸層效果，預覽 Discord 四種主題，複製成 ANSI 程式碼區塊貼進 Discord 就是彩色訊息',
+    attribution:
+      '[rebane2001／Discord Colored Text Generator](https://gist.github.com/rebane2001/07f2d8e80df053c70a1576d27eabe97c)（公有領域，Unlicense）',
+  },
+  'speech-bubble': {
+    readme:
+      '選一個範本改文字、造型與配色，做出依序彈出、逐字打出、漂浮後退場的對話泡泡與訊息框，匯出透明背景的 APNG／GIF／WebP；也能把整段對話貼上，做成有說話者、日期與卡片底的對話卡片長圖',
+    sources:
+      '[sotsotssi/TextBubbleMaker-preview](https://github.com/sotsotssi/TextBubbleMaker-preview)、[aokmri/dp-cardmaker](https://github.com/aokmri/dp-cardmaker)（對話卡片）',
+    attribution:
+      '[sotsotssi/TextBubbleMaker-preview](https://github.com/sotsotssi/TextBubbleMaker-preview)（未授權）、[aokmri/dp-cardmaker](https://github.com/aokmri/dp-cardmaker)（對話卡片，未授權）',
+  },
+  'lyric-fx': {
+    readme:
+      '放進音樂與有時間標記的歌詞（LRC／SRT，也能邊聽邊打點），讓歌詞散落在畫面上逐字出現、抖動、發光，唱完往上飄著淡出；可以框出要避開的區域、預先暗顯下一句，匯出有聲影片或透明背景的 WebM，疊在直播或遊戲畫面上',
+    attribution:
+      '[YouRanCoder/LimbusLyricSimulator](https://github.com/YouRanCoder/LimbusLyricSimulator)（GPL-3.0，只參考效果與數值）',
+  },
+  'rpg-screenshot': {
+    readme:
+      '把一張圖做成老式 RPG 遊戲的截圖：像素化、抖色與色調濾鏡、掃描線，加上訊息視窗、名字、選項、演出文字與地點，台詞可以分頁、換說話者、換顏色，用繁中像素字型匯出 PNG，或逐字打出的 GIF、APNG、WebP',
+    sources:
+      '[dearmysn1p3r/DearMySn1p3r_43](https://github.com/dearmysn1p3r/DearMySn1p3r_43)（RPG Screenshot Maker）',
+    attribution:
+      '[dearmysn1p3r/DearMySn1p3r_43](https://github.com/dearmysn1p3r/DearMySn1p3r_43)（RPG Screenshot Maker，未授權）',
+  },
+  'ccfolia-cropper': {
+    readme:
+      '依 CCFOLIA 的版面比例自動對齊頭部或角色中央，批次裁切立繪',
+    legacy: '`b8a22a1`',
+  },
+  'icon-maker': {
+    readme:
+      '從 PNG 立繪做出 1:1 的 TRPG 角色頭像，可加外框、背景、名字（直書或橫書）與 HO 標籤',
+    attribution:
+      '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`kantan-icon-maker`）',
+    legacy: '`b8a22a1`',
+  },
+  'color-palette': {
+    readme:
+      '整理角色的配色：配色條（從立繪滴管或自動取色）、色票櫃（圓形頭像與髮色瞳色的一覽，依亮度或色系排序、點色塊複製色碼、個人色碼表）、配色卡（照片或立繪自動取 4～6 色、繁中色名、混色帶），輸出 PNG／GIF',
+    sources:
+      '[sotsotssi/CharColorPalette](https://github.com/sotsotssi/CharColorPalette)、[saturn97v/Color-shelf](https://github.com/saturn97v/Color-shelf)（色票櫃）、[dearmysn1p3r/Colorpalettecard_Maker](https://github.com/dearmysn1p3r/Colorpalettecard_Maker)（配色卡）',
+    attribution:
+      '[sotsotssi/CharColorPalette](https://github.com/sotsotssi/CharColorPalette)、[saturn97v/Color-shelf](https://github.com/saturn97v/Color-shelf)（캐릭터 컬러 정리함，色票櫃的功能參考；2026-11-15 加了 All rights reserved 的作者條款）、[dearmysn1p3r/Colorpalettecard_Maker](https://github.com/dearmysn1p3r/Colorpalettecard_Maker)（配色卡的功能參考，未授權）',
+    legacy: '`b8a22a1`',
+  },
+  'height-board': {
+    readme:
+      '填上身高就自動統一縮尺，把立繪並排比較高矮；可調頭頂與腳底線（蹲姿、半身可以拖到圖外）、匯出高解析 PNG、存成專案檔，也能開啟原作的 .hboard 檔；手機與平板可以兩指縮放，第一次開有操作導覽',
+    legacy: '`b8a22a1`',
+  },
+  'emotion-maker': {
+    readme:
+      '組合眼睛、眉毛、嘴巴與裝飾，製作表情差分與合本圖',
+    legacy: '`b8a22a1`',
+  },
+  'bg-remover': {
+    readme:
+      '去掉立繪的背景：AI 模型（第一次使用時下載約 176 MB，之後存在瀏覽器）認得動漫角色，白底與單色底也能依顏色去掉；用筆刷修邊，可以批次處理，存成透明 PNG／WebP 或 ZIP',
+    attribution:
+      '[SkyTNT/anime-segmentation](https://github.com/SkyTNT/anime-segmentation)（Apache-2.0）',
+  },
+  'anime-rig': {
+    readme:
+      '拖進分好部件的 PSD 就自動綁定、當場動起來：眨眼、嘴型、頭髮物理（直接接受 [see-through](https://github.com/shitagaki-lab/see-through) 從單張插圖拆出來的 PSD，連深度 PSD 一起給時轉頭更立體），可以用攝影機（臉部追蹤，模型第一次使用時下載約 3.8 MB）或麥克風帶動，匯出透明 PNG 或影片',
+    sources:
+      '[852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)、[shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（手臂與表情圖層）',
+    attribution:
+      '[852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT）',
+    legacy: '`6957b28`',
+  },
+  'scene-transition': {
+    readme:
+      '製作暗轉、抹除、光圈、故障風、花瓣、蝙蝠群等 57 種場景轉換動畫，輸出為透明背景的 WebP 或 APNG，可加字幕（字型可選 Google Fonts 或電腦上的字型）',
+    sources:
+      '[shiki365/scene-transition-maker](https://github.com/shiki365/scene-transition-maker)、[くま。／演出APNGメーカー](https://github.com/KumachanSteps/trpg-web-tools)（剪影轉場、碎裂與燃燒、預覽的立繪）',
+    attribution:
+      '[shiki365/scene-transition-maker](https://github.com/shiki365/scene-transition-maker)、[くま。／演出APNGメーカー](https://github.com/KumachanSteps/trpg-web-tools)（`tools/effect-apng-maker/`，剪影轉場 4 種、碎裂與燃燒 7 種、預覽的立繪與效果用的圖的功能參考，未授權）',
+    legacy: '`83fd605`',
+  },
+  'loading-maker': {
+    readme:
+      '把角色動畫、讀取條與上下文字合成一張畫布，輸出為 APNG／WebP／GIF',
+    legacy: '`83fd605`',
+  },
+  'bg-motion': {
+    readme:
+      '讓背景圖搖晃、拉近拉遠、平移、淡入淡出或轉場，也能套上圖片處理，輸出成 CCFOLIA 可用的 WebP 動態背景；「圖片切換」模式把幾張圖接起來，每張各自設定顯示秒數與切到下一張的效果（約 25 種），匯出 WebP、APNG、GIF',
+    sources:
+      '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)、[utiyoso/kirikae-maker](https://github.com/utiyoso/kirikae-maker)（圖片切換）',
+    attribution:
+      '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`haikei-motion-maker`）、[utiyoso/kirikae-maker](https://github.com/utiyoso/kirikae-maker)（きりかえメーカー，圖片切換模式的功能參考，未授權）',
+    legacy: '`83fd605`',
+  },
+  'screenshot-fx': {
+    readme:
+      '在截圖上畫放大框、螢光筆、塗黑：周圍變暗、框彈出放大、螢光筆畫出來、塗黑揭開或蓋上，背景可以模糊、單色或透明，加上出處，匯出 PNG、APNG 或影片',
+    attribution:
+      '[KIIN／スクショ演出スタジオ](https://screenshot-studio-8n8.pages.dev/)（BOOTH 販售的付費工具，條款禁止再散布程式與工具固有的意匠，視同未授權）',
+  },
+  'room-zip': {
+    readme:
+      '放入素材、排好場景、共用部件與棋子，直接產生 CCFOLIA 房間匯入用的 ZIP；也能讀入 CCFOLIA 匯出的房間 ZIP 再編輯；工作進度可存成 .rzproj 檔',
+    legacy: '`83fd605`',
+  },
+  'character-editor': {
+    readme:
+      '在 CCFOLIA 外編輯角色的 JSON：狀態、參數、聊天面板都能改，也能直接讀編輯畫面貼上的文字',
+    legacy: '`83fd605`',
+  },
+  'foreground-frame': {
+    readme:
+      '設計 CCFOLIA 前景用的外框，加上裝飾與天氣、時間帶差分，一次匯出',
+    legacy: '`83fd605`',
+  },
+  'log-converter': {
+    readme:
+      '把 CCFOLIA 匯出的日誌 HTML 轉成小說、時間軸或 CCFOLIA 風格的網頁；可指定旁白、插入插圖、依則數分割檔案，或轉成部落格貼文用的格式；也能匯出 EPUB 電子書',
+    sources:
+      '[Eon-00/eon-ccfolia-log-converter](https://github.com/Eon-00/eon-ccfolia-log-converter)、[sotsotssi/CcfoliaLogConverter](https://github.com/sotsotssi/CcfoliaLogConverter)（EPUB 匯出）',
+    attribution:
+      '[Eon-00/eon-ccfolia-log-converter](https://github.com/Eon-00/eon-ccfolia-log-converter)；EPUB 匯出參考 [sotsotssi/CcfoliaLogConverter](https://github.com/sotsotssi/CcfoliaLogConverter)（未授權）',
+    legacy: '`83fd605`',
+  },
+  'psd-studio': {
+    readme:
+      '把 CCFOLIA 房間 ZIP、PSD 或圖片一次統一調色（色相、曲線、漸層對應），APNG 自動壓到 5 MB 以下，再輸出成房間 ZIP',
+    legacy: '`83fd605`',
+  },
+  'scenario-cards': {
+    readme:
+      '把劇本內文裡的場景、探索地點、資料、技能成功等資訊做成卡片，複製成 CCFOLIA／Discord 用的文字或 CCFOLIA 的卡片 JSON',
+    attribution:
+      '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`scenario-snippet-builder`）',
+    legacy: '`83fd605`',
+  },
+  'scenario-text': {
+    readme:
+      '貼上台本或描寫，切成一則一則的 CCFOLIA 劇本文字（シナリオテキスト），台詞帶說話者的立繪與差分，匯出成可以直接讀入房間的 ZIP',
+    attribution:
+      '[shiki365/scenario-text-maker](https://github.com/shiki365/scenario-text-maker)（MIT）',
+  },
+  'scenario-editor': {
+    readme:
+      '左邊寫稿、右邊即時排成 A4 書頁的 TRPG 劇本排版工具：標題、對話、檢定框、表格、流程圖、NPC 卡、目錄，可以印成 PDF 或匯出閱覽用 HTML；原稿存在瀏覽器裡，也能存成 JSON 檔',
+    attribution:
+      '[sedn14636361/trpg-scenario-editor](https://github.com/sedn14636361/trpg-scenario-editor)（CC0）',
+    legacy: '`83fd605`',
+  },
+  'session-log': {
+    readme:
+      '記錄玩過的團，整理感想、團報與已通關劇本清單；可匯入試算表或團報文字，每一團都能直接送到團報產生器',
+    attribution:
+      '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`session-log-tool`）',
+    legacy: '`83fd605`',
+  },
+  'session-report': {
+    readme:
+      '填入劇本、KP／PL／PC 與結果，從 17 種範本產生可直接貼到 X 的團報文，能即時預覽、編輯',
+    attribution:
+      '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`session-report-generator`）',
+    legacy: '`83fd605`',
+  },
+  'coc-typesetter': {
+    authorUnknown: true,
+    readme:
+      '把克蘇魯神話 TRPG 劇本貼進來，排成書本般的紙面：章節自動編號、自動目錄，描述、檢定、KP 資訊、理智檢定各有樣式，印成 A5／B5／A4 的 PDF',
+    sources:
+      '[scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明）',
+    legacy: '`83fd605`',
+  },
+  'review-grid': {
+    readme:
+      '把跑過的劇本做成心得卡片：每格放劇本圖、規則、名稱與作者，選幾個心得標籤，排成九宮格或清單存成 PNG，也能把多人的心得合成比較圖',
+    attribution:
+      '[sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)（未授權）',
+  },
+  crossword: {
+    readme:
+      '從答案清單或一段文字自動排出填字遊戲，當作劇本的謎題道具；匯出題目與解答的 PNG、HTML，或印成一頁 A4',
+    attribution:
+      '[sotsotssi/text2crossword](https://github.com/sotsotssi/text2crossword)（MIT）',
+  },
+  'scratch-card': {
+    readme:
+      '做出可以用滑鼠或手指刮開的刮刮卡（隨機圖示、句子或圖片），當劇本的抽獎或謎題道具；輸出不連網也能用的互動網頁或分享連結',
+    attribution:
+      '[sotsotssi/Scratchcard](https://github.com/sotsotssi/Scratchcard)（未授權）',
+  },
+  'lock-screen': {
+    readme:
+      '做一張角色手機的鎖定畫面當 handout：換上桌布、寫下最多 4 則訊息，存成 PNG 或訊息一則一則跳出來的 GIF，也能把手機放在外框照片上',
+    attribution:
+      '[TEXTSCENE](https://textscene.netlify.app/)（未授權）',
+  },
+  'id-ticket': {
+    readme:
+      '做跑團用的證件與票券道具：員工證、學生證、記者證、刑警證、會員卡、偵探執照，SF 的活動證、公民 ID（含機讀區）、執照卡、操作員 ID、通行證，也可以自己排版面，電影票、登機證、車票、收據；正反面、照片（可加網點、抖色）、浮水印與裝飾圖、真的條碼與 QR code、離線的名字產生器、可以匯出的掛繩孔與掛繩，可匯出印刷尺寸（含出血、600 dpi）的 PNG、手機畫面用的數位證件或閃光 GIF',
+    sources:
+      '[dearmysn1p3r/DearMySn1p3r_20](https://github.com/dearmysn1p3r/DearMySn1p3r_20)（ID Studio）、[dearmysn1p3r/DearMySn1p3r_36](https://github.com/dearmysn1p3r/DearMySn1p3r_36)（Ticket Studio）、[CyberDelaai/sinforge-ui](https://github.com/CyberDelaai/sinforge-ui)（SF 證件）',
+    attribution:
+      '[dearmysn1p3r/DearMySn1p3r_20](https://github.com/dearmysn1p3r/DearMySn1p3r_20)（ID Studio，未授權）、[dearmysn1p3r/DearMySn1p3r_36](https://github.com/dearmysn1p3r/DearMySn1p3r_36)（Ticket Studio，未授權）、[CyberDelaai/sinforge-ui](https://github.com/CyberDelaai/sinforge-ui)（SF 證件，MIT，2026-10）',
+  },
+  'clue-map': {
+    readme:
+      '在場景圖上畫熱點，點開是線索卡：可以設「先找到某個線索才出現」與隱藏熱點，玩家有已找到清單與進度；存成離線也能玩的互動 HTML 或分享連結，另有攤開全部線索的總覽 PNG 給 KP',
+    sources:
+      '[momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕；本站自己的構想，只借「熱區＋解鎖」的想法）',
+    attribution:
+      '[momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕，未授權；只借想法）',
+  },
+  'video-anim': {
+    readme:
+      '把影片選定的區間轉成無損 APNG、Animated WebP 或 256 色 GIF，可裁切範圍、調影格率與逐格檢視',
+    legacy: '`83fd605`',
+  },
+  'gif-combiner': {
+    readme:
+      '把多張 GIF 的影格對齊時間軸排進同一張畫面，拖曳排版後合成一張 GIF',
+    legacy: '`83fd605`',
+  },
+  'music-frame': {
+    readme:
+      '放進封面與音樂，做出跑團 BGM、角色主題曲的「正在播放」畫面：三種版面、聲音視覺化、邊框與隨時間出現的歌詞（LRC／SRT），存成 1920 × 1080 的 PNG 或有聲音的影片',
+    sources:
+      '[zZnaptime／MVmaker](https://github.com/zZnaptime)（原作的 repo 2026-11 起不公開）',
+    attribution:
+      '[zZnaptime／MVmaker](https://github.com/zZnaptime)（未授權；原作的 repo 2026-11 起不公開，連到作者的 GitHub）',
+  },
+  'geo-bloom': {
+    readme:
+      '一鍵產生從中央的圓長出線條、圓、方形與三角形的幾何花紋，像星座圖、魔法陣或科幻介面：同一個種子畫出同一張，可以加摩斯電碼的環、把種子刻進圖裡再從圖片讀回；調數量、大小、重疊與配色，匯出 PNG 或 SVG',
+    sources:
+      '[al1scut/tkmizGeo](https://github.com/al1scut/tkmizGeo)',
+    attribution:
+      '[al1scut/tkmizGeo](https://github.com/al1scut/tkmizGeo)（未授權）',
+  },
+  'vhs-frame': {
+    readme:
+      '把照片做成 VHS 錄影帶或監視器畫面：磨損、掃描線、雜訊與偏色、色調與弧面，左上的 PLAY／REC、播放時間或日期時間碼、錄影機的日期戳記與頻道、兩行字幕（可以分成好幾個場景），映像管的螢光粉遮罩與光暈、更真實的 NTSC 訊號、網路攝影機、MiniDV 或早期 CD-ROM 影片轉錄的方塊雜訊、方塊色與 datamosh、攝影機拍電視的畫面隧道（Screen Loop），可以和原圖左右比較，存成 PNG，或字幕逐字打出、有開場雪花與關機的 GIF、APNG、WebP',
+    sources:
+      '[dearmysn1p3r/VHS_Maker](https://github.com/dearmysn1p3r/VHS_Maker)、[finnmckenty/NTSCRT](https://github.com/finnmckenty/NTSCRT)（映像管、數位攝影、Screen Loop、樣子）、[ntsc-rs](https://github.com/ntsc-rs/ntsc-rs)（NTSC 訊號）',
+    attribution:
+      '[dearmysn1p3r/VHS_Maker](https://github.com/dearmysn1p3r/VHS_Maker)（未授權）、[finnmckenty/NTSCRT](https://github.com/finnmckenty/NTSCRT)（2026-11-10 的 `2b41a5a` 起 MIT：2026-11-10 參考的 `2b3013d` 沒有授權檔，只參考了功能；2026-11-12 跟進 `352b4dc` 的方塊色、相機的新設定與樣子照 MIT 改寫）、[ntsc-rs](https://github.com/ntsc-rs/ntsc-rs)（`crates/ntscrs`，NTSC 訊號模擬，MIT）',
+  },
+  'magic-circle': {
+    readme:
+      '繪製魔法陣與簽名動態，支援對稱、貝茲曲線、時間軸與 GIF／APNG 匯出',
+    legacy: '`83fd605`',
+  },
+  'pair-maker': {
+    readme:
+      '挑一種版型，填上名字、標語與立繪，做出雙人或多人的角色介紹圖、橫幅與置頂推文圖；也有會自動分頁、能匯出 PDF 的文字記錄版型；可存到存檔槽或匯出成編輯檔',
+    legacy: '`83fd605`',
+  },
+  'character-select': {
+    readme:
+      '做出格鬥遊戲那樣的選角畫面，1P～4P 游標依序挑角色，輸出成動畫或可互動的 HTML',
+    legacy: '`83fd605`',
+  },
+  'acrylic-goods': {
+    readme:
+      '用立繪做出 3D 壓克力立牌、搖搖樂與立體透視，可轉動、打光、搖晃，匯出 APNG／GIF／WebP／PNG 或 .glb 模型',
+    legacy: '`83fd605`',
+  },
+  'coc-dice': {
+    readme:
+      'CoC 7 版的技能檢定（獎勵骰、懲罰骰、自動判定成功等級）與自訂算式擲骰，附擲骰紀錄；另有傷害計算：貼上 BCDice 的結果扣護甲後加總成「:HP-」指令',
+    attribution:
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的擲骰頁與 BCDice 傷害加總頁合併）',
+    legacy: '`6957b28`',
+  },
+  'coc-npc': {
+    readme:
+      '一次管理多個 CoC 7 版／6 版的 NPC：擲屬性、自動算衍生值、加技能與攻擊指令、隨機取名，輸出可以直接貼進 CCFOLIA 的角色 JSON 與聊天面板',
+    sources:
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（參照式聊天面板）',
+    attribution:
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的 NPC 頁）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板）',
+    legacy: '`6957b28`',
+  },
+  'coc-sheet': {
+    readme:
+      '在瀏覽器填好 CoC 調查員角色卡（支援 7 版與 6 版）：屬性、HP、SAN、DB、移動力與技能點數自動算，可以管理多張角色卡、裁切頭像，印成 A4 兩頁或存成 PDF、PNG，也能複製成 CCFOLIA 角色',
+    sources:
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（參照式聊天面板）',
+    attribution:
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板、6 版模式、多個傷害式、成長紀錄、PNG 嵌入、讀回 CCFOLIA）',
+    legacy: '`6b497bd`',
+  },
+  'house-rules': {
+    inspirationName: 'くま。／CoCハウスルール表メーカー',
+    readme:
+      '把 CoC 6 版／7 版團的房規整理成一張表：從常見的規則勾選、調整數值、寫注記，匯出 PNG、純文字或 Markdown',
+    attribution:
+      '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`house-rule-table`，未授權）',
+  },
+  'grid-maker': {
+    readme:
+      '產生透明背景的方格或六角格 PNG：格數、大小、線條與發光，可以加上 1-1、A1、流水號等座標；六角格能網格化成 CCFOLIA 對得齊的尺寸',
+    attribution:
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格產生器合併）',
+    legacy: '`6957b28`',
+  },
+  'range-ruler': {
+    readme:
+      '以中心格為起點，把每一格的距離寫在格子上、依距離上色，做成可以疊在地圖上的方格或六角格量尺 PNG',
+    attribution:
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格量尺合併）',
+    legacy: '`6957b28`',
+  },
+  'map-editor': {
+    readme:
+      '在方格或六角格上畫戰鬥地圖與平面圖：地面、牆壁、房間、家具與地圖符號、格子填色、手繪與文字，可以群組與布林運算；也能依種子隨機產生村鎮（建築的室內擺好家具）與城市平面圖再接著改；地圖自動存在瀏覽器，選範圍匯出 PNG、JPEG、SVG',
+    attribution:
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生）',
+    legacy: '`6b497bd`（eugea-map-maker 沒有舊版，參考的原作 commit `a46c068`）',
+  },
+  'ai-fail': {
+    readme:
+      '放一張照片，畫上 AI 物件辨識風格的綠框與標籤（例如把貓標成「object」），做成「AI 認錯了」的梗圖：可以多個框、改顏色與字級、調整前後，存成 PNG',
+    attribution:
+      '[swoonqx/ai-fails-meme-maker](https://github.com/swoonqx/ai-fails-meme-maker)（未授權）',
+  },
+  'char-chart': {
+    readme:
+      '一份角色清單做成兩張圖：性格四象限（拖曳角色、算契合度）與關係圖（頭像排成一圈、用不同的線連起來），存成 PNG',
+    sources:
+      '[sotsotssi/char-quadrant](https://github.com/sotsotssi/char-quadrant)、[sotsotssi/visual-coupling-map](https://github.com/sotsotssi/visual-coupling-map)',
+    attribution:
+      '[sotsotssi/char-quadrant](https://github.com/sotsotssi/char-quadrant)、[sotsotssi/visual-coupling-map](https://github.com/sotsotssi/visual-coupling-map)（都未授權）',
+  },
+  'floor-plan': {
+    inspirationName: 'くま。／TRPG室内図メーカー',
+    readme:
+      '探索場景用的室內平面圖：從住宅、洋館、飯店、醫院、廢墟等範本開始擺房間（牆自動產生）、門窗與家具（可以一鍵套用書房、臥室等內裝），圓形、八角形、船體等曲線的房間與船的甲板，夜裡只有燭台與窗邊亮著的光源，所有樓層疊起來的立體樓層圖與樓層總覽、PL 看不到的祕密樓層，把房間藏成「？？？」再沿著移動路線一步步公開的演出（影片、逐步公開 ZIP），事件前與事件後兩個狀態（血跡只在事件後、家具倒下、窗戶破掉、停電），和室的榻榻米與暖桌、屏風、石燈籠等和風素材，GM 用、PL 用與揭露用分開匯出 PNG',
+    sources:
+      '[くま。／TRPG室内図メーカー](https://kumachansteps.github.io/trpg-web-tools/)、[GMW／Maptsukuri](https://maptsukuri.pages.dev/)（分享連結、房間編號）、[KIIN／マップ制作スタジオ](https://kiin.booth.pm/)（自動化、L 形房間、圖面風格與座標、VTT 匯出；v2.0 的夜的光源、內裝預設、自由線、曲線的房間與甲板等；v3.0 的事件前後、和風素材與榻榻米的鋪法）、[KIIN／立体フロアガイド制作スタジオ](https://kiin-floor-guide.pages.dev/)（立體樓層圖、樓層總覽、快速建立樓層、祕密樓層、演出）',
+    attribution:
+      '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`indoor-map-maker`，未授權）、[GMW／Maptsukuri](https://maptsukuri.pages.dev/)（分享連結與房間編號的功能參考，未授權）、[KIIN／マップ制作スタジオ](https://kiin.booth.pm/)（自動化、L 形房間、圖面風格與座標、VTT 匯出、v2.0 的光源、內裝預設、曲線的房間與甲板等、v3.0 的事件前後與和風素材的功能參考，未授權）、[KIIN／立体フロアガイド制作スタジオ](https://kiin-floor-guide.pages.dev/)（立體樓層圖、樓層總覽、快速建立樓層、祕密樓層、演出的功能參考，BOOTH 的商品，視同未授權）',
+  },
+  'rank-chart': {
+    readme:
+      '盲選排行榜：一次揭曉一位、當場決定名次，名次確定後就不能改，排完存成 PNG 或 WebP',
+    attribution:
+      '[sotsotssi/would-you-rank](https://github.com/sotsotssi/would-you-rank)（MIT）',
+  },
+  polaroid: {
+    readme:
+      '把照片放進拍立得相框：縮放與拖曳照片、寫一行字、用筆在上面畫、貼最多 5 張貼紙，存成高解析度的 PNG',
+    attribution:
+      '[swoonqx/sw-polaroid](https://github.com/swoonqx/sw-polaroid)（未授權）',
+  },
+  'relation-chart': {
+    readme:
+      '在畫布上擺角色、定義關係的顏色與線型、點兩個人拉出關係線，用標籤框出陣營、整理角色庫與關係庫、加便利貼與世界觀，自動排列後匯出 PNG、分層 SVG／PSD、可以分享的互動網頁，或把分頁做成時間軸動畫（GIF／影片）',
+    sources:
+      '[PaiTei4234／Relationship Chart Maker](https://paitei4234.itch.io/relationshipchartmaker)（CC BY-NC-SA 4.0）',
+  },
+  'prose-card': {
+    readme:
+      '把台詞、後日談、劇本宣傳文句或心得排成 1200 × 1600 的直式圖片：封面、內文頁或照片＋文字三種版面，文字可以加粗、換色、螢光筆，放不下時自動接到下一頁，存成 PNG 或 ZIP',
+    attribution:
+      '[dan0030/writeediter2](https://github.com/dan0030/writeediter2)（未授權）',
+  },
+  'captcha-card': {
+    readme:
+      '做一張「請選出所有包含 ○○ 的圖片」的驗證題梗圖：放代表圖與 3 × 3／4 × 4 的圖片格、勾選答案，匯出 PNG，或游標一格一格點選、按下驗證的 GIF 動畫',
+    sources:
+      '[dearmysn1p3r/DearMySn1p3r_44](https://github.com/dearmysn1p3r/DearMySn1p3r_44)',
+    attribution:
+      '[dearmysn1p3r/DearMySn1p3r_44](https://github.com/dearmysn1p3r/DearMySn1p3r_44)（未授權）',
+  },
+  'social-post': {
+    readme:
+      '做出相片社群 App 的首頁動態、貼文、留言、限時動態、個人頁與私訊畫面：照片輪播、按讚與留言、朋友的貼文與限時動態、限時動態的版面與貼紙、訊息列表與對話，存成 PNG，或從首頁動態與個人頁點進貼文、限時動態與私訊的 HTML 檔',
+    sources:
+      '[s2ndrome/4layout](https://github.com/s2ndrome/4layout)',
+    attribution:
+      '[s2ndrome/4layout](https://github.com/s2ndrome/4layout)（未授權）',
+  },
+  'family-tree': {
+    authorUnknown: true,
+    readme:
+      '從始祖一路加上子女、配偶與兄弟姊妹，一代一列自動排好的家系圖：雙擊就地編輯、拖曳換順序或換父母、折疊子孫、色分類與圖例；過繼（出系／入系）、母系外孫、跨家系的婚姻、存歿與失蹤、頭像，GM 專用的人與欄位在 PL 版自動拿掉；匯出整張、某人以下或框選範圍的直式、橫式 PNG 與 SVG；舊家、遺產與血脈的劇本 handout',
+    attribution:
+      '[가계도 편집기](https://gagyedo.j-segrc.workers.dev)（作者不明、未授權）',
+  },
+  'qr-maker': {
+    readme:
+      '把劇本販售頁、線索、角色卡的連結做成有樣式的 QR code：點與三個角的形狀和顏色、漸層、背景、中間放 Logo，產生後自動讀一次確認掃得出來，匯出 PNG、JPEG、WebP、SVG',
+    attribution:
+      '[kozakdenys/qr-code-styling](https://github.com/kozakdenys/qr-code-styling)（MIT）',
+  },
+  'map-fx': {
+    readme:
+      '在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片',
+    attribution:
+      '[KIIN／マップ・見取り図 演出スタジオ](https://map-stage.pages.dev/)（BOOTH 販售的付費工具，條款禁止再散布程式與工具固有的意匠，視同未授權）',
+  },
+  'handout-maker': {
+    readme:
+      '做線索 handout：報紙剪報、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、手機簡訊、電子郵件，部分文字塗黑、狀態印章、紙張質感、附圖濾鏡，匯出 PNG 或直接複製貼到 CCFOLIA',
+    sources:
+      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`）',
+    attribution:
+      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權）',
+  },
+  'ui-frame': {
+    readme:
+      '選一組世界觀預設與主色，做出整套透明 PNG 的 UI 框：CCFOLIA 螢幕面板與 OBS 用的畫面外框、角色框、狀態徽章、骰子面板、留言板，或文字冒險遊戲的訊息框、名字框、四種狀態的選項與系統按鈕（附 TyranoScript 配置程式碼），一次打包 ZIP',
+    attribution:
+      '[KIIN／ノベワク STUDIO](https://novewaku-studio.pages.dev)（BOOTH 販售的工具，條款禁止再散布程式，視同未授權）',
+  },
+  'session-calendar': {
+    readme:
+      '把場次、準備事項和其他預定排在同一張月曆：台灣的國定假日與補假、拖曳新增多日預定、配色與 CP 色、輸出空檔日期揪團、整月或整年存成 PNG、JSON／iCal 匯出入（可讀 Google 日曆匯出的檔案），一團可以直接送到跑團紀錄簿',
+    sources:
+      '[くま。／卓準備カレンダー](https://kumachansteps.github.io/trpg-web-tools/tools/session-check-calendar/)、[utiyoso/taku_calendar](https://github.com/utiyoso/taku_calendar)',
+    attribution:
+      '[くま。／卓準備カレンダー](https://kumachansteps.github.io/trpg-web-tools/tools/session-check-calendar/)（未授權）、[utiyoso/taku_calendar](https://github.com/utiyoso/taku_calendar)（未授權）',
+  },
+  'pdf-compress': {
+    readme:
+      '在瀏覽器裡縮小劇本、手冊、角色卡的 PDF：無損整理結構、重新壓縮照片並依解析度縮小，或整頁轉成圖片；可以一次多個檔案、看前後比對、打包成 ZIP，檔案不會上傳',
+    sources:
+      '[mrflamingchad67/qcompress](https://github.com/mrflamingchad67/qcompress)、[ECgear/wise-pdf](https://github.com/ECgear/wise-pdf)',
+    attribution:
+      '[mrflamingchad67/qcompress](https://github.com/mrflamingchad67/qcompress)（MIT）、[ECgear/wise-pdf](https://github.com/ECgear/wise-pdf)（MIT）',
+  },
+  'npc-names': {
+    readme:
+      '臨時要幫 NPC 取名時一鍵產生一批：日本（現代、昭和、大正～昭和初期，附假名與羅馬拼音）、台灣、1920 年代的美國依實際的人數抽；另有弄墨 Inknomu 的考據語料（日本、台灣、韓國、英國、美國、俄羅斯、北歐、奇幻共 29 個年代與種族，每個姓與名附涵義；依人數抽到的姓或名若語料裡也有，同樣附上涵義），可以只要名或只要姓、在語料裡查名字；同一批不重複，點一下就複製',
+    sources:
+      '本站原創（名字資料：willnet/gimei、japanese-personal-name-dataset、內政部姓名統計、美國社會安全局與人口普查；考據語料：[弄墨 Inknomu《角色姓名產生器》](https://inknomu.com/namegen/)〔CC BY 4.0〕）',
+    attribution:
+      '本站原創，沒有原作（名字資料的出處見下方；考據語料：[弄墨 Inknomu《角色姓名產生器》](https://inknomu.com/namegen/)，CC BY 4.0）',
+  },
+  'token-maker': {
+    readme:
+      '把立繪、頭像做成 CCFOLIA、Roll20、Foundry 等 VTT 用的圓形棋子：28 種有花紋的外框，頭、角、武器可以出框蓋在外框上（髮絲的半透明邊緣也留得住），名字牌與徽章，畫布可以剛好貼合外框，敵人可以做成編號 1～N 的一組，存成透明背景的 PNG（設定嵌在圖裡，之後可以再開來改）',
+    sources:
+      '[arcana-hanna/token-workshop](https://github.com/arcana-hanna/token-workshop)、[CyberDelaai/eidolon-ui](https://github.com/CyberDelaai/eidolon-ui)、[Sectr99/TokenForge](https://github.com/Sectr99/TokenForge)（自訂外框的開口偵測）',
+    attribution:
+      '[arcana-hanna/token-workshop](https://github.com/arcana-hanna/token-workshop)（MIT）、[CyberDelaai/eidolon-ui](https://github.com/CyberDelaai/eidolon-ui)（MIT）、[Sectr99/TokenForge](https://github.com/Sectr99/TokenForge)（MIT，只參考開口偵測）',
+  },
+  'pl-profile': {
+    readme:
+      '揪團、開團前的自我介紹卡＋地雷表：玩過的系統、喜歡的風格、可以的時段，跑團常見的題材用「盡量來～地雷」五級標出來；存成圖片、純文字或分享連結，KP 可以把幾個 PL 的地雷表合成對照表',
+    sources:
+      '[sonata9x/trpg-profile-maker](https://github.com/sonata9x/trpg-profile-maker)、[Jara03mofu/trpg-jirai-check](https://github.com/Jara03mofu/trpg-jirai-check)、[Tetoriapot/sosaku-sheet-maker](https://github.com/Tetoriapot/sosaku-sheet-maker)、[dearmysn1p3r/DearMySn1p3r_25](https://github.com/dearmysn1p3r/DearMySn1p3r_25)、[OEC309/trpg-consensus](https://github.com/OEC309/trpg-consensus)（只參考功能）',
+    attribution:
+      '[sonata9x/trpg-profile-maker](https://github.com/sonata9x/trpg-profile-maker)、[Jara03mofu/trpg-jirai-check](https://github.com/Jara03mofu/trpg-jirai-check)、[Tetoriapot/sosaku-sheet-maker](https://github.com/Tetoriapot/sosaku-sheet-maker)、[dearmysn1p3r/DearMySn1p3r_25](https://github.com/dearmysn1p3r/DearMySn1p3r_25)、[OEC309/trpg-consensus](https://github.com/OEC309/trpg-consensus)（都未授權，只參考功能）',
+  },
+  'scenario-timeline': {
+    readme:
+      '把劇本的事件經過、NPC 的行動排在可以縮放的時間軸上（真實日期、「第 N 天 21:00」或架空曆的年月日），依角色、地點分泳道、拖曳改時間、畫事件之間的關聯線；轉成年表列印或複製，PL 檢視拿掉 GM 專用的事件；推理劇本用的證詞與真相（偽裝的不在場證明、伏字、完全保密、調查後公開）、人物別的視角與資料、退場時刻、時刻／日程／倒數／階段的標示、整段插入或縮短時間，自動列出不在場證明的空白與同席調書、某個時刻每個房間有誰、遊戲中一步步公開，匯出 PNG（紙的樣式、A4 自動分頁）、SVG、文字年表與 CSV',
+    sources:
+      '[visjs/vis-timeline](https://github.com/visjs/vis-timeline)、[KIIN／事件タイムライン・アリバイ図面スタジオ](https://kiin.booth.pm/)（證詞與真相、人物別、退場、時間的標示、不在場證明空白與同席調書、時間切片、段階公開、紙的樣式與分頁）',
+    attribution:
+      '[visjs/vis-timeline](https://github.com/visjs/vis-timeline)（Apache-2.0 或 MIT 二選一，本站選 MIT）、[KIIN／事件タイムライン・アリバイ図面スタジオ](https://kiin.booth.pm/)（證詞與真相、公開範圍、人物別、退場時刻、時間的標示、插入與縮短、不在場證明空白、同席調書、時間切片、聚光、段階公開、紙的樣式與分頁的功能參考；BOOTH 的商品，視同未授權）',
+  },
+  'ambience-mixer': {
+    readme:
+      '把雨聲、風、雷、海浪、營火、時鐘、心跳、遠方的人聲等程式合成的環境音疊成跑團場景的背景聲，也能加自己的音檔；預設組合、分享連結，匯出可以無縫循環的 MP3 或 WAV 放進 CCFOLIA 當 BGM',
+    sources:
+      '[remvze/moodist](https://github.com/remvze/moodist)（只參考程式，音效一個都沒收）',
+    attribution:
+      '[remvze/moodist](https://github.com/remvze/moodist)（程式 MIT；音效的授權分不清，一個都沒收）',
+  },
+  'world-map': {
+    readme:
+      '畫跑團用的奇幻世界地圖：陸地、森林、山脈、沙漠、雪原、濕地，圈出國家、畫川與街道、航路與城牆，擺上王都、港口、遺跡等 32 種素材與地名，也能一鍵自動產生整個世界；算得出街道與航路要走幾天，GM 專用的據點與路線不會出現在公開用的 PNG，還能直接送到地圖演出產生器',
+    attribution:
+      '[KIIN／ワールドマップ制作スタジオ](https://kiin.booth.pm/)（BOOTH 販售的工具，條款禁止再散布程式與工具固有的意匠，視同未授權）',
+  },
+  'tile-map': {
+    readme:
+      '用圖塊一格一格拼戰鬥地圖（每格一張圖，和畫向量圖形的「地圖編輯器」不同）：畫筆、填滿、圖形、選取後搬動與轉向，地面、牆壁、物件分圖層；內建簡易地形與 Kenney 的地城圖塊，也能匯入自己的圖塊表；匯出 VTT 用的 PNG，或照實際格子尺寸分頁的列印 PDF',
+    sources:
+      '[deukrezia/trials](https://github.com/deukrezia/trials)',
+    attribution:
+      '[deukrezia/trials](https://github.com/deukrezia/trials)（程式未授權；內建圖塊的 Kenney Scribble Dungeons、Tiny Dungeon 是 CC0 1.0）',
+  },
+  'combat-tracker': {
+    readme:
+      '跑團戰鬥時記先攻順序、輪數、HP 與狀態（CoC、5e、PF2e、DX3 等都能用）：同名的怪物自動編 A、B、C，HP 欄打「-8」就扣血、臨時 HP 先扣，狀態的持續回合自動倒數，5e 的死亡豁免與專注提醒可以關掉；另開視窗給玩家看（不顯示敵人的 HP）',
+    attribution:
+      '[Sly Flourish／Lazy GM Tools](https://github.com/mshea/lazy_gm_tools)（`5e_artisanal_database/tools/combat_tracker`，程式 CC0；規則 SRD 5.2.1，CC BY 4.0）',
+  },
+  '5e-calc': {
+    readme:
+      '相容 5e（SRD 5.2.1）的 GM 速查：遭遇的 XP 預算與難度、挑戰等級 0～30 的快速怪物數值、能力值的點數購買與標準數組；怪物與遭遇可以一鍵加進先攻與戰鬥追蹤',
+    attribution:
+      "[Sly Flourish／Lazy GM Tools](https://github.com/mshea/lazy_gm_tools)（`encounter_calculator`、`point_buy_calculator` 程式 CC0，`quick_monster_stats` 只參考功能；規則與數值 SRD 5.2.1、SRD 5.1、Lazy GM's 5e Monster Builder Resource Document，CC BY 4.0）",
+  },
+  'fantasy-gen': {
+    readme:
+      '跑 5e 等奇幻 TRPG 時臨時要的東西一鍵產生：NPC、委託、陷阱、地點與地名、地標、遺物、法術捲軸、法術書、獨特武器與護甲、寶藏，可以鎖定某一欄重抽，也能自己寫產生器',
+    attribution:
+      '[Sly Flourish／Lazy GM Tools](https://github.com/mshea/lazy_gm_tools)（`generators`，引擎 CC0；名稱 SRD 5.1、SRD 5.2.1、BFRD 1.0、5e Artisanal Database 的共用詞，CC BY 4.0）',
+  },
+  'floria-veins': {
+    readme:
+      '同人 TRPG『翠緑のフローリア』用的魔法脈繪圖板：在方格上畫直線與多角形、把線圍出來的範圍塗色、標傷害格，PC、BOSS、隨從好幾張畫布一起管理、全員一覽、匯出 PNG，也能讀寫原作工具的資料（只有繪圖功能，不含規則書的內容）',
+    attribution:
+      '[Nuts-ABCd／floria_canvas](https://github.com/Nuts-ABCd/floria_canvas)（MIT；作品『翠緑のフローリア』的權利屬於猫憑／六畳間幻想空間）',
+  },
+  'plot-deck': {
+    readme:
+      '用卡片拼出 TRPG 劇本的骨架（不限規則系統）：選題材與氣氛，抽餘韻、導入、障礙、真相、結局、舞台、焦點、線索、NPC 與每位 PC 的關係和秘密，卡會偏向彼此合得來的；可以重抽、鎖定、自己挑，回答卡上的提問、把線索放進場景並檢查每道推理題的線索夠不夠，排成一份成品（列印／PDF、HTML、純文字，或送去劇本排版台）；現代與奇幻兩套卡，全部本站自己寫',
+    sources:
+      '[Xelltis エノキ／Kadan](https://www.xelltis.com/)（只參考功能）',
+    attribution:
+      '[Xelltis エノキ／Kadan](https://www.xelltis.com/)（BOOTH 販售的工具，All rights reserved；條款禁止再散布、整批轉載收錄的卡文、用收錄的卡文做同目的的製品：只參考功能）',
+  },
+  'ccfolia-batch': {
+    inspirationName: 'shiki365／キャラクター一括メーカー',
+    readme:
+      '把劇本的 NPC 一次做成一批 CCFOLIA 棋子：幾行速記、直接貼上劇本的 NPC 資料（日文、繁中、簡中都讀得懂）、試算表或角色卡網站匯出的資料，狀態、參數、聊天面板、立繪與表情差分一起帶進去，「×3」一次做好幾個；匯出讀入房間就出現的 ZIP',
+    sources:
+      '[shiki365/character-batch-maker](https://github.com/shiki365/character-batch-maker)',
+    attribution:
+      '[shiki365/character-batch-maker](https://github.com/shiki365/character-batch-maker)（MIT）',
+  },
+  'char-cutin': {
+    readme:
+      '放進立繪與名字，做出跑團用的角色切入動畫：斬入、橫掠、眼部特寫、升起、重擊、VS 六種型，臉的位置自動對準、小標題自動編 ROUND；匯出 WebP／APNG（自動壓到 CCFOLIA 切入的 1 MB 以下）、影片、全員 ZIP 或登錄好切入的 CCFOLIA 房間 ZIP',
+    attribution:
+      '[あまやどり／カットインジェネレーター](https://nureenishi.booth.pm/)（BOOTH 販售的工具，使用者上傳的 v1.1.0 體驗版；未授權）',
+  },
+  'cross-section': {
+    readme:
+      '把建築或列車從側面切開畫成斷面圖：建築地上與地下最多 12 層（隔間與 13 種用途、電梯與樓梯等縱向通道），列車最多 10 節（機關車與 8 種車廂、兩段折返、車頂的路線與床下的祕密空間），36 種側面的設備，6 種圖面樣式、白天／夜雨／停電／事件後與淹水，GM 用與 PL 用（祕密區域偽裝），匯出可以對齊 VTT 格子的 PNG，或 CCFOLIA 房間 ZIP（每個區域的遮罩、切入、KP 準備包）',
+    attribution:
+      '[KIIN／階層・連結マップ制作スタジオ](https://kiin.booth.pm/)（BOOTH 販售的工具，使用者上傳的 Pro v1.0；未授權）',
+  },
+  'yuyake-sheet': {
+    attribution:
+      '[mrkb-fvtt-modules/fvtt-gss](https://github.com/mrkb-fvtt-modules/fvtt-gss)（MIT；Foundry VTT 的ゆうやけこやけ系統）',
+  },
+  'skill-card': {
+    readme:
+      '把角色的技能排成一張卡：角色卡（立繪、稱號、稀有度、特徵、HP、速度與抗性）或奧義卡（等級、消耗與屬性抗性），每格技能有屬性、攻擊類型、硬幣與威力，說明裡用 [名字] 插入帶圖示的關鍵字；屬性與關鍵字都能自己改，也可以載入自己準備的素材包改用那些圖畫。匯出 PNG（一張或全部打包）',
+    attribution:
+      '[ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator)（未授權；另讀舊版的重新上傳 AnataAria/limbus-id-creator）',
+  },
+};
+
+/** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
+export const EXTERNAL_DOCS = {
+  jizura: {
+    name: 'JIZURA 字面',
+    url: 'https://tool-jx3.github.io/toolkit/tools/jizura/',
+    readme:
+      '貼上歌詞、點按拍點，自動排出文字 PV（歌詞動態影片）：一鍵換方案，版面、登場、特效等可以逐段替換，匯出 MP4、綠幕、黑幕或 PNG 序列（連到原作者網站的官方繁中版）',
+  },
+  'fantasy-map': {
+    name: '奇幻世界地圖產生器',
+    url: 'https://azgaar.github.io/Fantasy-Map-Generator/',
+    readme:
+      '一鍵產生整片大陸的奇幻世界地圖：地形、氣候、河流、國家、城鎮、文化、宗教與道路都能逐項編輯，匯出 PNG、SVG 或存成地圖檔（連到 Azgaar 的 Fantasy Map Generator 原站，英文介面）',
+  },
+};
+
+/**
+ * 各個表的列的順序（照以前手寫的文件，三個表各不相同）。不在清單裡的工具依 registry 的順序排在後面，
+ * 所以新工具不用加進來；拿掉某個清單就整個表照 registry 的順序。
+ * - `readmeList`：README 上半部的工具表（含 `EXTERNAL_DOCS` 的其他網站）。
+ * - `readmeRewritten`：README「本站重寫的工具」表。
+ * - `attribution`：ATTRIBUTION「本站重寫的工具（靈感來源）」表。
+ */
+export const ORDER = {
+  readmeList: [
+    'magic-circle', 'typewriter', 'text-path', 'discord-color', 'speech-bubble', 'collage-letter',
+    'emotion-maker', 'loading-maker', 'foreground-frame', 'scene-transition', 'status-bar', 'cutin',
+    'ccfolia-cropper', 'character-select', 'character-editor', 'chat-window', 'message-box',
+    'ui-frame', 'portrait-size', 'bg-remover', 'height-board', 'room-zip', 'scenario-text',
+    'review-grid', 'crossword', 'scratch-card', 'clue-map', 'lock-screen', 'id-ticket',
+    'handout-maker', 'pair-maker', 'skill-card', 'ai-fail', 'rank-chart', 'char-chart', 'polaroid',
+    'relation-chart', 'family-tree', 'prose-card', 'captcha-card', 'social-post', 'pl-profile',
+    'qr-maker', 'color-palette', 'acrylic-goods', 'video-anim', 'gif-combiner', 'music-frame',
+    'ambience-mixer', 'geo-bloom', 'vhs-frame', 'coc-dice', 'coc-sheet', 'coc-npc', 'npc-names',
+    'house-rules', 'grid-maker', 'range-ruler', 'map-editor', 'floor-plan', 'world-map', 'tile-map',
+    'combat-tracker', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',
+    'ccfolia-batch', 'char-cutin', 'cross-section', 'jizura', 'fantasy-map', 'anime-rig',
+    'coc-typesetter', 'apng-wipe', 'scenario-editor', 'obs-tachie', 'bg-motion', 'screenshot-fx',
+    'map-fx', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',
+    'scenario-timeline', 'pdf-compress', 'variant-manager', 'scenario-cards', 'log-converter',
+    'psd-studio', 'textbox', 'battlemap', 'text-fx', 'lyric-fx', 'rpg-screenshot',
+  ],
+  readmeRewritten: [
+    'battlemap', 'apng-wipe', 'text-fx', 'lyric-fx', 'rpg-screenshot', 'textbox', 'portrait-size',
+    'text-path', 'collage-letter', 'status-bar', 'message-box', 'chat-window', 'obs-tachie',
+    'ccfolia-cropper', 'icon-maker', 'variant-manager', 'color-palette', 'typewriter',
+    'height-board', 'emotion-maker', 'cutin', 'scene-transition', 'loading-maker', 'bg-motion',
+    'screenshot-fx', 'map-fx', 'ui-frame', 'character-editor', 'foreground-frame', 'room-zip',
+    'log-converter', 'scenario-cards', 'psd-studio', 'session-log', 'session-report',
+    'session-calendar', 'pdf-compress', 'coc-typesetter', 'scenario-editor', 'gif-combiner',
+    'video-anim', 'magic-circle', 'pair-maker', 'character-select', 'acrylic-goods', 'music-frame',
+    'bg-remover', 'coc-dice', 'coc-npc', 'npc-names', 'grid-maker', 'range-ruler', 'anime-rig',
+    'coc-sheet', 'map-editor', 'ai-fail', 'discord-color', 'scenario-text', 'house-rules',
+    'speech-bubble', 'floor-plan', 'rank-chart', 'scratch-card', 'clue-map', 'crossword',
+    'review-grid', 'polaroid', 'char-chart', 'lock-screen', 'id-ticket', 'relation-chart',
+    'family-tree', 'prose-card', 'captcha-card', 'social-post', 'geo-bloom', 'vhs-frame',
+    'handout-maker', 'token-maker', 'qr-maker', 'pl-profile', 'scenario-timeline', 'ambience-mixer',
+    'world-map', 'tile-map', 'combat-tracker', '5e-calc', 'fantasy-gen', 'floria-veins',
+    'plot-deck', 'ccfolia-batch', 'char-cutin', 'cross-section', 'yuyake-sheet', 'skill-card',
+  ],
+  attribution: [
+    'battlemap', 'apng-wipe', 'text-fx', 'lyric-fx', 'rpg-screenshot', 'textbox', 'portrait-size',
+    'text-path', 'collage-letter', 'status-bar', 'message-box', 'chat-window', 'obs-tachie',
+    'ccfolia-cropper', 'icon-maker', 'variant-manager', 'color-palette', 'typewriter',
+    'height-board', 'emotion-maker', 'cutin', 'scene-transition', 'loading-maker', 'bg-motion',
+    'screenshot-fx', 'map-fx', 'character-editor', 'foreground-frame', 'room-zip', 'log-converter',
+    'scenario-cards', 'psd-studio', 'session-log', 'session-report', 'coc-typesetter',
+    'scenario-editor', 'gif-combiner', 'video-anim', 'magic-circle', 'pair-maker',
+    'character-select', 'acrylic-goods', 'music-frame', 'bg-remover', 'coc-dice', 'coc-npc',
+    'npc-names', 'grid-maker', 'range-ruler', 'coc-sheet', 'map-editor', 'ai-fail', 'discord-color',
+    'scenario-text', 'house-rules', 'speech-bubble', 'floor-plan', 'rank-chart', 'char-chart',
+    'review-grid', 'polaroid', 'crossword', 'scratch-card', 'clue-map', 'lock-screen', 'id-ticket',
+    'relation-chart', 'family-tree', 'prose-card', 'captcha-card', 'social-post', 'geo-bloom',
+    'vhs-frame', 'handout-maker', 'session-calendar', 'ui-frame', 'pdf-compress', 'token-maker',
+    'qr-maker', 'pl-profile', 'scenario-timeline', 'ambience-mixer', 'world-map', 'tile-map',
+    'combat-tracker', '5e-calc', 'fantasy-gen', 'floria-veins', 'plot-deck', 'ccfolia-batch',
+    'char-cutin', 'cross-section', 'yuyake-sheet', 'skill-card', 'anime-rig',
+  ],
+};
+
+/**
+ * 作者清單（README 與 ATTRIBUTION 的開頭）。清單從 registry 推出來：每個已上線工具的靈感來源作者都會列出，一位只列一次。
+ * - 這裡寫的是顯示名稱、連結與順序，照列出的順序排在前面（不是 GitHub 帳號的也可以：BOOTH、itch.io、個人網站；
+ *   也可以列 registry 以外、只在說明段落提到的原作者）。
+ * - 工具的作者怎麼對到這裡的一位：靈感來源的網址同一個 GitHub 帳號（`github.com/<帳號>`、gist、`<帳號>.github.io`，不分大小寫）
+ *   或同一個主機名稱；或靈感來源的名稱「作者／作品」的「作者」和這裡的 `name` 相同（例如 KIIN 的幾個網站）。
+ * - 對不到的作者自動照 registry 的順序接在後面：名稱是「作者／作品」的「作者」，沒有「／」時是 GitHub 帳號或靈感來源的名稱；
+ *   連結是 GitHub 帳號的頁面，不是 GitHub 時是靈感來源的網址。要改顯示名稱、連結或順序，就把那一位寫進這裡。
+ * - `node scripts/sync-docs.mjs --authors` 印出推出來的清單與每一位對到的工具。
+ */
+export const AUTHORS = [
+  { name: 'sotsotssi', url: 'https://github.com/sotsotssi' },
+  { name: 'shiki365', url: 'https://github.com/shiki365' },
+  { name: 'Taku_Taku_Taku', url: 'https://github.com/Taku-Taku-Taku' },
+  { name: 'kimtaehee2018-maker', url: 'https://github.com/kimtaehee2018-maker' },
+  { name: '巡涯学派', url: 'https://github.com/organon-torah' },
+  { name: 'Wool&Wag', url: 'https://github.com/woolwag3338' },
+  { name: 'johnko00', url: 'https://github.com/johnko00' },
+  { name: 'baegop157902', url: 'https://github.com/baegop157902' },
+  { name: '違法建築', url: 'https://github.com/ihoukentiku' },
+  { name: 'hakoniwa', url: 'https://github.com/852wa' },
+  { name: 'max-enterme', url: 'https://github.com/max-enterme' },
+  { name: 'sedn14636361', url: 'https://github.com/sedn14636361' },
+  { name: 'くま。', url: 'https://github.com/kumachansteps' },
+  { name: 'Eon-00', url: 'https://github.com/Eon-00' },
+  { name: 'fyam-hamu', url: 'https://github.com/fyam-hamu' },
+  { name: 'usagineko7865-debug', url: 'https://github.com/usagineko7865-debug' },
+  { name: 'zznaptime', url: 'https://github.com/zznaptime' },
+  { name: 'swoonqx', url: 'https://github.com/swoonqx' },
+  { name: 'rebane2001', url: 'https://github.com/rebane2001' },
+  { name: 'dan0030', url: 'https://github.com/dan0030' },
+  { name: 'dearmysn1p3r', url: 'https://github.com/dearmysn1p3r' },
+  { name: 'aokmri', url: 'https://github.com/aokmri' },
+  { name: 'PaiTei4234', url: 'https://paitei4234.itch.io/' },
+  { name: 's2ndrome', url: 'https://github.com/s2ndrome' },
+  { name: 'al1scut', url: 'https://github.com/al1scut' },
+  { name: 'YouRanCoder', url: 'https://github.com/YouRanCoder' },
+  { name: 'momo102938', url: 'https://github.com/momo102938' },
+  { name: 'KIIN', url: 'https://kiin.booth.pm/' },
+  { name: 'あまやどり', url: 'https://nureenishi.booth.pm/' },
+  { name: 'Xelltis エノキ', url: 'https://www.xelltis.com/' },
+  { name: 'KKumuu', url: 'https://github.com/KKumuu' },
+  { name: 'utiyoso', url: 'https://github.com/utiyoso' },
+  { name: 'saturn97v', url: 'https://github.com/saturn97v' },
+  { name: 'mrflamingchad67', url: 'https://github.com/mrflamingchad67' },
+  { name: 'ECgear', url: 'https://github.com/ECgear' },
+  { name: 'arcana-hanna', url: 'https://github.com/arcana-hanna' },
+  { name: 'CyberDelaai', url: 'https://github.com/CyberDelaai' },
+  { name: 'Sectr99', url: 'https://github.com/Sectr99' },
+  { name: 'mrkb-fvtt-modules', url: 'https://github.com/mrkb-fvtt-modules' },
+  { name: 'ggbb0711', url: 'https://github.com/ggbb0711' },
+  { name: 'SkyTNT', url: 'https://github.com/SkyTNT' },
+];
+
+/**
+ * README 開頭的一段。
+ * - `separators`：作者之間的分隔，第 1 個、第 2 個…，之後都用最後一個（`\n` 是換行）。
+ * - `template`：`{authors}` 換成作者清單、`{count}` 換成已上線的工具數、`{notes}` 換成 `notes` 以「；」連接。
+ * - `notes`：附註；`{unknown}` 換成作者不明的工具數（中文數字）。原創工具（registry 沒有 `inspiration`）的名稱一定要出現在某一條裡（sync-docs 檢查）。
+ */
+export const README_INTRO = {
+  separators: ['、', '、\n', ' 與\n'],
+  template:
+    '{authors} 等人製作的網頁小工具與開源專案為靈感來源的 {count} 個 TRPG 工具合輯（{notes}），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。',
+  notes: [
+    'NPC 名字產生器由本站原創',
+    '「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫',
+    '其中{unknown}個工具的作者不明',
+  ],
+};
+
+/** ATTRIBUTION 開頭的一段：同一份作者清單；`separators`、`template` 同 README_INTRO（`{unknown}` 是作者不明的工具數） */
+export const ATTRIBUTION_INTRO = {
+  separators: ['、\n', '、\n', ' 與\n'],
+  template:
+    '本站的工具都以 {authors} 等人製作的網頁工具與開源專案，以及{unknown}個作者不明的工具為靈感來源，\n由本站以自己的框架（`web/`）重寫，\n只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。',
+};
+
+/**
+ * docs/refactor/PLAN.md 第 3 節的群組表：每個群組的共用引擎（群組名稱與工具從 registry 讀）。
+ * 有已上線工具的群組都要有一筆；表照這裡的順序。
+ */
+export const PLAN_GROUPS = {
+  G1: { engine: '文字排版（直書、禁則、自動縮小）、逐字動畫時間軸、字型' },
+  G2: { engine: '時間軸、遮罩與轉場、圖片動態' },
+  G3: { engine: '圖片匯入、批次處理、裁切、透明邊偵測、取色' },
+  G4: { engine: 'CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽' },
+  G5: { engine: '房間 ZIP、角色 JSON、聊天面板、日誌解析' },
+  G6: { engine: '富文本與分頁排版、列印／PDF、紀錄資料庫' },
+  G7: { engine: '版型畫布（Konva）、3D（three.js）' },
+  G8: { engine: '影片解碼、動圖編碼、程序生成' },
+  G9: {
+    engine:
+      'CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤',
+  },
+  G10: { engine: '格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric）' },
+};

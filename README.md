@@ -1,5 +1,6 @@
 # TRPG Toolkit
 
+<!-- tools:intro:begin（npm run sync-docs 從 web/src/registry.ts 與 docs/tools.mjs 產生，不要直接改） -->
 [sotsotssi](https://github.com/sotsotssi)、[shiki365](https://github.com/shiki365)、
 [Taku_Taku_Taku](https://github.com/Taku-Taku-Taku) 與
 [kimtaehee2018-maker](https://github.com/kimtaehee2018-maker) 與
@@ -39,10 +40,21 @@
 [Sectr99](https://github.com/Sectr99) 與
 [mrkb-fvtt-modules](https://github.com/mrkb-fvtt-modules) 與
 [ggbb0711](https://github.com/ggbb0711) 與
-[SkyTNT](https://github.com/SkyTNT) 等人製作的網頁小工具與開源專案為靈感來源的 95 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[SkyTNT](https://github.com/SkyTNT) 與
+[TEXTSCENE](https://textscene.netlify.app/) 與
+[kozakdenys](https://github.com/kozakdenys) 與
+[sonata9x](https://github.com/sonata9x) 與
+[visjs](https://github.com/visjs) 與
+[remvze](https://github.com/remvze) 與
+[deukrezia](https://github.com/deukrezia) 與
+[Sly Flourish](https://github.com/mshea) 與
+[Nuts-ABCd](https://github.com/Nuts-ABCd) 等人製作的網頁小工具與開源專案為靈感來源的 95 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+
+<!-- tools:intro:end -->
 
 **https://tool-jx3.github.io/toolkit/**
 
+<!-- tools:list:begin（npm run sync-docs 從 web/src/registry.ts 與 docs/tools.mjs 產生，不要直接改） -->
 | 工具 | 說明 |
 |---|---|
 | [魔法陣製作器](https://tool-jx3.github.io/toolkit/tools/magic-circle/) | 繪製魔法陣與簽名動態，支援對稱、貝茲曲線、時間軸與 GIF／APNG 匯出 |
@@ -143,6 +155,8 @@
 | [歌詞演出產生器](https://tool-jx3.github.io/toolkit/tools/lyric-fx/) | 放進音樂與有時間標記的歌詞（LRC／SRT，也能邊聽邊打點），讓歌詞散落在畫面上逐字出現、抖動、發光，唱完往上飄著淡出；可以框出要避開的區域、預先暗顯下一句，匯出有聲影片或透明背景的 WebM，疊在直播或遊戲畫面上 |
 | [RPG 截圖產生器](https://tool-jx3.github.io/toolkit/tools/rpg-screenshot/) | 把一張圖做成老式 RPG 遊戲的截圖：像素化、抖色與色調濾鏡、掃描線，加上訊息視窗、名字、選項、演出文字與地點，台詞可以分頁、換說話者、換顏色，用繁中像素字型匯出 PNG，或逐字打出的 GIF、APNG、WebP |
 
+<!-- tools:list:end -->
+
 所有工具都在瀏覽器本機執行，不會上傳你建立的任何內容。字型從 Google Fonts 載入；用到 AI 模型的工具（立繪去背、2.5D 動態立繪的臉部追蹤）第一次使用時才下載模型，存在瀏覽器裡。
 
 ## 本機執行
@@ -161,15 +175,17 @@ npm run preview    # http://localhost:8123/
 ## 測試
 
 ```
-npm test           # repo 的靜態檢查：轉址頁、沒有建置產物與舊版檔案、每個上線工具的規格與文件（無外部相依）
+npm test           # repo 的靜態檢查：轉址頁、沒有建置產物與舊版檔案、每個上線工具的規格與文件、文件的工具表和 registry 一致（無外部相依）
+npm run sync-docs  # 從 web/src/registry.ts 與 docs/tools.mjs 重新產生 README、ATTRIBUTION、PLAN 的工具表與工具數（Node 22.18 以上）
 cd web
 npm run lint       # Biome
 npm run typecheck  # 兩個 tsconfig
 npm test           # 單元與元件測試（Vitest）
 npm run e2e        # 端對端測試（Playwright，先 npm run build）
+npm run smoke:pages  # 開首頁與每一個工具頁：沒有錯誤、標題與靈感來源和 registry 相同（先 npm run build）
 ```
 
-CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typecheck、單元測試與建置；端對端測試在本機跑。
+CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typecheck、單元測試、建置與開每一頁的 smoke；端對端測試在本機跑。
 
 ## 本站重寫的工具
 
@@ -177,6 +193,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 共用元件與設計、只有繁中介面、介面上原作者只列為靈感來源（參考原作的程式用本站元件改寫；開放授權原作的授權全文保留在
 網站的 [`assets/build/THIRD_PARTY_NOTICES.md`](https://tool-jx3.github.io/toolkit/assets/build/THIRD_PARTY_NOTICES.md)，未授權原作的素材與範本文字不沿用）。已上線的工具：
 
+<!-- tools:rewritten:begin（npm run sync-docs 從 web/src/registry.ts 與 docs/tools.mjs 產生，不要直接改） -->
 | 工具 | 名稱 | 靈感來源 |
 |---|---|---|
 | `battlemap` | [戰鬥地圖產生器](https://tool-jx3.github.io/toolkit/tools/battlemap/) | [usagineko7865-debug/battlemap-generator](https://github.com/usagineko7865-debug/battlemap-generator)、[ondras/rot.js](https://github.com/ondras/rot.js)（格局的演算法） |
@@ -274,6 +291,8 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `cross-section` | [斷面圖產生器](https://tool-jx3.github.io/toolkit/tools/cross-section/) | [KIIN／階層・連結マップ制作スタジオ](https://kiin.booth.pm/) |
 | `yuyake-sheet` | [夕色染空角色卡](https://tool-jx3.github.io/toolkit/tools/yuyake-sheet/) | [mrkb-fvtt-modules/fvtt-gss](https://github.com/mrkb-fvtt-modules/fvtt-gss) |
 | `skill-card` | [技能卡產生器](https://tool-jx3.github.io/toolkit/tools/skill-card/) | [ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator) |
+
+<!-- tools:rewritten:end -->
 
 開發與建置見 [web/README.md](web/README.md)；流程與規格見 [docs/refactor/](docs/refactor/PLAN.md)。
 
