@@ -2,6 +2,23 @@
  * 預覽的引擎（不依賴 React）：WebGL 畫布、部件、錨點、自動動作與物理的每一格、PNG 擷取、錄影用的重畫。
  * 參數、圖層設定、錨點位移從 store 讀；攝影機與麥克風的值由 devices 寫進來。
  */
+
+import { ArmRig } from './arms';
+import {
+  chooseEye,
+  type ExpressionFrame,
+  type ExpressionLayers,
+  type Extras,
+  type EyeView,
+  expressionLayersOf,
+  eyeWeights,
+  hasExpressionLayers,
+  MOUTH_ALT_PARTS,
+  type MouthLayers,
+  mouthLayersOf,
+  resolveMouth,
+  stepEye,
+} from './expression';
 import {
   type AnchorOffsets,
   AUTO_KEYS,
@@ -15,9 +32,11 @@ import {
 import {
   Animator,
   applyAnchorOffsets,
+  armAlpha,
   type Bounce,
   buildBangWeights,
   type CamValues,
+  type DeformContext,
   deform,
   type Frame,
   fadeAlpha,
@@ -30,7 +49,7 @@ import {
   updateSprings,
 } from './pose';
 import { type GlMesh, MeshRenderer } from './renderer';
-import type { Rig, RigAnchors } from './rigger';
+import type { Rig, RigAnchors, RigPart } from './rigger';
 import type { LayerSetting } from './runtime';
 import { useAuto, useEdit, useSession } from './store';
 import { S } from './strings';
@@ -87,6 +106,14 @@ export class RigEngine {
   private contextLost = false;
   private maskFailed = false;
   private hasEyeClose2 = false;
+  /** 分開的手臂（still2rig-psd；沒有時 null，規格 F111） */
+  private arms: ArmRig | null = null;
+  /** 表情圖層（still2rig-psd；沒有時 null，畫面和以前相同，規格 1.16） */
+  private expr: {
+    layers: ExpressionLayers;
+    mouth: { layers: MouthLayers; has: ReadonlySet<string> } | null;
+    eyes: { L: EyeView; R: EyeView };
+  } | null = null;
   private exportBg: ExportBackground | null = null;
   /** 錄影中：每一格都重畫 */
   recording = false;
@@ -128,6 +155,12 @@ export class RigEngine {
           for (const k of Object.keys(a.params) as ParamKey[]) {
             if (a.params[k] !== b.params[k]) this.lastFrame[k] = a.params[k];
           }
+          this.settleArms(this.lastFrame);
+        }
+        if (a.extra !== b.extra && this.lastFrame && useSession.getState().paused) {
+          this.animator.snap(this.animator.cur, a.extra);
+          this.settleExpression(this.lastFrame);
+          this.settleArms(this.lastFrame);
         }
         if (a.anchors !== b.anchors) this.applyAnchors(a.anchors);
         if (a.layers !== b.layers) this.syncLayers(a.layers);
@@ -139,7 +172,8 @@ export class RigEngine {
       }),
       useSession.subscribe((st, prev) => {
         if (st.anchorMode !== prev.anchorMode) {
-          if (!st.anchorMode) this.animator.snap(useEdit.getState().data.params);
+          if (!st.anchorMode)
+            this.animator.snap(useEdit.getState().data.params, useEdit.getState().data.extra);
           this.closeEye = null;
           this.dirty = true;
         }
@@ -194,6 +228,7 @@ export class RigEngine {
     )
       throw new Error(S.errViewport(Math.min(maxViewport[0], maxTexture)));
     const prepared: EngineLayer[] = [];
+    const armItems: { layer: EngineLayer; img: RigPart['img'] }[] = [];
     const thumbs = new Map<string, string>();
     try {
       for (const part of rig.layers) {
@@ -215,7 +250,9 @@ export class RigEngine {
           indices: L.indices,
           image,
         });
-        prepared.push(Object.assign(L, { mesh }));
+        const EL = Object.assign(L, { mesh });
+        prepared.push(EL);
+        armItems.push({ layer: EL, img: part.img });
       }
     } catch (e) {
       for (const L of prepared) this.renderer.dispose(L.mesh);
@@ -232,14 +269,117 @@ export class RigEngine {
     this.lastFrame = null;
     this.animator.resetBlink();
     this.hasEyeClose2 = this.layers.some((L) => L.bn === 'eye_close2');
+    /* still2rig-psd：分開的手臂、表情圖層（沒有時 null，和以前相同） */
+    const arms = new ArmRig(armItems, rig.anchors.neckPivot.cx);
+    this.arms = arms.count ? arms : null;
+    const layers = expressionLayersOf(this.layers);
+    const has = new Set(this.layers.map((L) => L.bn));
+    this.expr = hasExpressionLayers(layers)
+      ? {
+          layers,
+          mouth: MOUTH_ALT_PARTS.some((p) => has.has(p))
+            ? { layers: mouthLayersOf(has), has }
+            : null,
+          eyes: {
+            L: { drawing: 'neutral', from: null, t: 1 },
+            R: { drawing: 'neutral', from: null, t: 1 },
+          },
+        }
+      : null;
     this.maskFailed = false;
     this.dirty = true;
     return thumbs;
   }
 
+  /** 姿勢待機與手臂、表情圖層要用的輸入（沒有手臂、表情圖層時和以前相同） */
+  private extraInput(x: Extras) {
+    return {
+      act: useAuto.getState().act,
+      extra: this.expr || this.arms ? x : undefined,
+      mouth: this.expr?.mouth ?? null,
+    };
+  }
+
+  /** 這一格的手臂（姿勢待機的手臂、呼吸、身體傾斜、手臂高度、手放在身前） */
+  private stepArms(e: Frame, dt: number, rest = false) {
+    if (!this.arms) return;
+    const a = this.animator.act;
+    this.arms.update(
+      {
+        armY: e.armY,
+        body: e.body,
+        breath: e.breath,
+        actArm: rest ? 0 : a.arm,
+        actFront: rest ? 0 : a.front,
+        armFront: this.animator.x.armFront,
+      },
+      this.simTime / 1000,
+      dt,
+    );
+  }
+
+  /** 手臂直接停在目標（暫停中改數值、靜止的畫面） */
+  private settleArms(e: Frame) {
+    this.arms?.settle({
+      armY: e.armY,
+      body: e.body,
+      breath: e.breath,
+      actArm: 0,
+      actFront: 0,
+      armFront: this.animator.x.armFront,
+    });
+  }
+
+  /** 這一格的眼睛的畫（睜著眼 0.25 秒淡化、閉著眼直接換） */
+  private stepExpression(e: Frame, dt: number) {
+    const ex = this.expr;
+    if (!ex) return;
+    for (const side of ['L', 'R'] as const) {
+      const w = eyeWeights(this.animator.x, side, ex.layers.eyes[side]);
+      ex.eyes[side] = stepEye(ex.eyes[side], w, side === 'L' ? e.eyeOpenL : e.eyeOpenR, dt);
+    }
+  }
+
+  /** 表情直接換到目前的強度（暫停中改數值、靜止的畫面）：眼睛的畫不淡化、嘴巴的畫重選 */
+  private settleExpression(e: Frame) {
+    const ex = this.expr;
+    if (!ex) return;
+    for (const side of ['L', 'R'] as const) {
+      const w = eyeWeights(this.animator.x, side, ex.layers.eyes[side]);
+      ex.eyes[side] = { drawing: chooseEye('neutral', w), from: null, t: 1 };
+    }
+    if (ex.mouth) {
+      const view = resolveMouth(this.animator.x, ex.mouth.layers, ex.mouth.has, 'base');
+      this.animator.mouthView = view;
+      e.mouthOpen = Math.max(useEdit.getState().data.params.mouthOpen, Math.min(1, view.restOpen));
+    }
+  }
+
+  /** 這一格的表情（fadeAlpha 用；沒有表情圖層時 null） */
+  private expressionFrame(): ExpressionFrame | null {
+    const ex = this.expr;
+    if (!ex) return null;
+    const mv = this.animator.mouthView;
+    return {
+      eyes: ex.eyes,
+      mouth: mv ?? { open: 'mouth_open', close: 'mouth_close', base: 1, restOpen: 0 },
+      x: this.animator.x,
+    };
+  }
+
+  private deformContext(): DeformContext {
+    const mv = this.expr ? this.animator.mouthView : null;
+    return {
+      ...(this.pose as PoseAnchors),
+      phys: useAuto.getState().phys,
+      bounceDy: this.bounce.dy,
+      ...(mv ? { mouthBase: mv.base } : {}),
+    };
+  }
+
   /** 參數直接跳到目前的設定（讀入、套用設定時；規格 F40 的例外） */
   snap(): void {
-    this.animator.snap(useEdit.getState().data.params);
+    this.animator.snap(useEdit.getState().data.params, useEdit.getState().data.extra);
     if (this.lastFrame) Object.assign(this.lastFrame, useEdit.getState().data.params);
     this.dirty = true;
   }
@@ -288,7 +428,10 @@ export class RigEngine {
     const session = useSession.getState();
     if (session.anchorMode && this.pose) {
       const e = restFrame(edit.params, this.closeEye);
+      Object.assign(this.animator.x, edit.extra);
       updateSprings(this.layers, e, 0, dt, false, this.pose, this.bounce);
+      this.stepArms(e, dt, true);
+      this.stepExpression(e, dt);
       return e;
     }
     const auto = useAuto.getState();
@@ -303,10 +446,13 @@ export class RigEngine {
         cam: this.camValues(),
         mouse: this.mouse,
         mic: auto.mic ? (this.mic ?? 0) : null,
+        ...this.extraInput(edit.extra),
       },
       this.hasEyeClose2,
     );
     if (this.pose) updateSprings(this.layers, e, now / 1000, dt, auto.idle, this.pose, this.bounce);
+    this.stepArms(e, dt);
+    this.stepExpression(e, dt);
     return e;
   }
 
@@ -316,13 +462,16 @@ export class RigEngine {
     for (const L of this.layers) {
       if (L.fade === 'eyeClose2' && L.side && L.visible && L.opacity > 0) alt[L.side] = true;
     }
-    const ctx = { ...this.pose, phys: useAuto.getState().phys, bounceDy: this.bounce.dy };
+    const ctx = this.deformContext();
+    const xf = this.expressionFrame();
     const items: { mesh: GlMesh; alpha: number; clip: 'L' | 'R' | null }[] = [];
     const masks: { mesh: GlMesh; side: 'L' | 'R' }[] = [];
     const variant = this.animator.blinkVariant;
     for (const L of this.layers) {
       const isMask = L.bn === 'eyewhite' && !!L.side;
-      const alpha = L.visible ? fadeAlpha(L, e, alt, variant) * L.opacity : 0;
+      let alpha = L.visible ? fadeAlpha(L, e, alt, variant, xf) * L.opacity : 0;
+      if (this.arms || L.bn === 'arm_right_front' || L.bn === 'arm_left_front')
+        alpha *= armAlpha(L);
       if (alpha < 0.004 && !isMask) continue;
       deform(L, e, ctx);
       this.renderer.positions(L.mesh, L.cur);
@@ -407,7 +556,11 @@ export class RigEngine {
     useSession.setState({ paused: true });
     resetPhysics(this.layers, this.bounce);
     this.animator.resetBlink();
-    this.lastFrame = stillFrame(useEdit.getState().data.params);
+    const d = useEdit.getState().data;
+    this.animator.snap(this.animator.cur, d.extra);
+    this.lastFrame = stillFrame(d.params);
+    this.settleExpression(this.lastFrame);
+    this.settleArms(this.lastFrame);
     this.dirty = true;
   }
 
@@ -415,7 +568,7 @@ export class RigEngine {
   layerCenters(): Record<string, [number, number]> {
     const out: Record<string, [number, number]> = {};
     if (!this.lastFrame || !this.pose) return out;
-    const ctx = { ...this.pose, phys: useAuto.getState().phys, bounceDy: this.bounce.dy };
+    const ctx = this.deformContext();
     for (const L of this.layers) {
       deform(L, this.lastFrame, ctx);
       let sx = 0;

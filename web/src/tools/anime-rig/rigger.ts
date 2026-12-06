@@ -41,7 +41,20 @@ export interface PsdRoot {
 
 export type PartGroup = 'head' | 'body';
 export type PartPhys = 'hair' | 'sway';
-export type PartFade = 'eyeOpen' | 'eyeClose' | 'eyeClose2' | 'mouthOpen' | 'mouthClose';
+/**
+ * 淡入淡出的種類：睜眼／閉眼／長閉眼、張嘴／閉嘴（成對的嘴的各張畫也用這兩種，選哪一張見 expression.ts）、
+ * 笑眼、畫好的眼睛、臉紅、眼淚等疊上去的表情（強度就是不透明度；規格 1.16）
+ */
+export type PartFade =
+  | 'eyeOpen'
+  | 'eyeClose'
+  | 'eyeClose2'
+  | 'mouthOpen'
+  | 'mouthClose'
+  | 'eyeSmile'
+  | 'eyeDrawn'
+  | 'blush'
+  | 'overlay';
 export type Side = 'L' | 'R';
 
 export interface Strand {
@@ -187,6 +200,29 @@ export const ALIAS_GROUPS: Readonly<Record<string, string>> = {
   tail: 'tail しっぽ 尻尾 シッポ',
   wings: 'wings wing 羽 翼 羽根',
   objects: 'objects object 小物 持ち物',
+  /* still2rig-psd 的圖層（規格 F108～F110；名稱照原作，分隔符號、大小寫照上面的規則） */
+  arm_right: 'armright',
+  arm_left: 'armleft',
+  arm_right_front: 'armrightfront',
+  arm_left_front: 'armleftfront',
+  eye_smile: 'eyesmile',
+  eyes_angry: 'eyesangry',
+  eyes_sad: 'eyessad',
+  eyes_half: 'eyeshalf',
+  eyes_surprised: 'eyessurprised',
+  eyes_shy: 'eyesshy',
+  eyes_flustered: 'eyesflustered',
+  tears: 'tears',
+  sweat: 'sweat',
+  anger_mark: 'angermark',
+  mouth_laugh: 'mouthlaugh',
+  mouth_smile_close: 'mouthsmileclose',
+  mouth_frown: 'mouthfrown',
+  mouth_frown_open: 'mouthfrownopen',
+  mouth_round: 'mouthround',
+  sleeve: 'sleeve sleeves',
+  'hair ribbon': 'hairribbon',
+  'neck ribbon': 'neckribbon',
 };
 
 const squash = (s: string) => String(s).replace(/[\s_\-・･.]+/g, '');
@@ -202,8 +238,11 @@ export interface SlotInfo {
   depth: number;
   group: PartGroup | 'auto';
   phys?: PartPhys;
-  split?: boolean;
+  /** 分左右：true＝依區塊（F21）；'pixel'＝每個像素依在臉中心的哪一邊（畫好的眼睛，連著眉毛的線也分得開） */
+  split?: boolean | 'pixel';
   fade?: PartFade;
+  /** 依在臉中心的哪一邊標左右（不分開；手臂） */
+  sideByPosition?: boolean;
 }
 
 /** 部位表：深度（轉頭時的移動量）、跟隨頭部或身體、物理、左右分離、淡入淡出的種類 */
@@ -237,7 +276,76 @@ export const SLOTS: Readonly<Record<string, SlotInfo>> = {
   'side hair': { depth: 1.22, group: 'head', phys: 'hair' },
   'front hair': { depth: 1.28, group: 'head', phys: 'hair' },
   ahoge: { depth: 1.3, group: 'head', phys: 'hair' },
+  /*
+   * still2rig-psd 的圖層（規格 F108～F110、3.8）：深度照原作（手臂與擺動的小東西是原作沒列在部位表時的 1.0）。
+   * 舊的名稱（skirt、necktie、legwear、footwear、earwear、neckwear）照舊是上面的部位，綁定的結果不變。
+   */
+  arm_right: { depth: 1.0, group: 'body', sideByPosition: true },
+  arm_left: { depth: 1.0, group: 'body', sideByPosition: true },
+  arm_right_front: { depth: 1.0, group: 'body', sideByPosition: true },
+  arm_left_front: { depth: 1.0, group: 'body', sideByPosition: true },
+  eye_smile: { depth: 1.12, group: 'head', split: true, fade: 'eyeSmile' },
+  eyes_angry: { depth: 1.12, group: 'head', split: 'pixel', fade: 'eyeDrawn' },
+  eyes_sad: { depth: 1.12, group: 'head', split: 'pixel', fade: 'eyeDrawn' },
+  eyes_half: { depth: 1.12, group: 'head', split: 'pixel', fade: 'eyeDrawn' },
+  eyes_surprised: { depth: 1.12, group: 'head', split: 'pixel', fade: 'eyeDrawn' },
+  eyes_shy: { depth: 1.12, group: 'head', split: 'pixel', fade: 'eyeDrawn' },
+  eyes_flustered: { depth: 1.12, group: 'head', split: 'pixel', fade: 'eyeDrawn' },
+  blush: { depth: 1.03, group: 'head', fade: 'blush' },
+  tears: { depth: 1.12, group: 'head', split: true, fade: 'overlay' },
+  sweat: { depth: 1.3, group: 'head', fade: 'overlay' },
+  anger_mark: { depth: 1.3, group: 'head', fade: 'overlay' },
+  mouth_laugh: { depth: 1.08, group: 'head', fade: 'mouthOpen' },
+  mouth_round: { depth: 1.08, group: 'head', fade: 'mouthOpen' },
+  mouth_frown_open: { depth: 1.08, group: 'head', fade: 'mouthOpen' },
+  mouth_smile_close: { depth: 1.08, group: 'head', fade: 'mouthClose' },
+  mouth_frown: { depth: 1.08, group: 'head', fade: 'mouthClose' },
+  sleeve: { depth: 1.0, group: 'auto', phys: 'sway' },
+  'hair ribbon': { depth: 1.0, group: 'auto', phys: 'sway' },
+  'neck ribbon': { depth: 1.0, group: 'auto', phys: 'sway' },
 };
+
+/**
+ * still2rig-psd 的表情圖層（規格 F109）：PSD 裡有其中任何一個時，`blush` 也當表情的臉紅（強度預設 0，不去雜點）；
+ * 沒有時 `blush` 照舊是臉部細節（一直顯示；D17）。
+ */
+export const EXPRESSION_SLOTS: ReadonlySet<string> = new Set([
+  'eye_smile',
+  'eyes_angry',
+  'eyes_sad',
+  'eyes_half',
+  'eyes_surprised',
+  'eyes_shy',
+  'eyes_flustered',
+  'tears',
+  'sweat',
+  'anger_mark',
+  'mouth_laugh',
+  'mouth_round',
+  'mouth_frown_open',
+  'mouth_smile_close',
+  'mouth_frown',
+]);
+
+/** 原名是 blush（不含別名的頬、チーク） */
+export const isBlushName = (raw: unknown): boolean =>
+  String(raw ?? '')
+    .normalize('NFKC')
+    .trim()
+    .replace(/\s*のコピー\s*\d*$/, '')
+    .replace(/\s+copy(\s*\d+)?$/i, '')
+    .toLowerCase() === 'blush';
+
+/** 隱藏也要讀的圖層：still2rig-psd 把「手放在身前」的手臂存成隱藏的圖層（規格 F108） */
+const isHiddenAlternate = (raw: unknown): boolean => {
+  const n = normName(raw);
+  return n === 'arm_right_front' || n === 'arm_left_front';
+};
+
+/** PSD 裡有 still2rig-psd 的表情圖層（看得到的圖層） */
+export function hasExpressionSlots(psd: PsdRoot): boolean {
+  return imageLayersOf(psd).some((c) => EXPRESSION_SLOTS.has(baseName(normName(c.name))));
+}
 
 export const SLOT_NAMES = Object.keys(SLOTS);
 
@@ -319,13 +427,19 @@ export const partBase = (name: string): string => baseName(name.replace(/_(l|r)$
 
 /* ---------- 圖層樹 ---------- */
 
-/** 看得到的圖像圖層（資料夾攤平、隱藏的資料夾與圖層略過），依 PSD 的順序（下到上） */
+/**
+ * 看得到的圖像圖層（資料夾攤平、隱藏的資料夾與圖層略過），依 PSD 的順序（下到上）。
+ * 例外：still2rig-psd 隱藏的「手放在身前」的手臂（`arm_right_front`／`arm_left_front`，所在的資料夾看得到時）也讀（規格 F108）。
+ */
 export function imageLayersOf(psd: PsdRoot): PsdNode[] {
   const out: PsdNode[] = [];
   const visit = (nodes: PsdNode[] | undefined, parentVisible: boolean) => {
     for (const c of nodes ?? []) {
       const visible = parentVisible && c.hidden !== true;
-      if (!visible) continue;
+      if (!visible) {
+        if (parentVisible && !c.children && c.imageData && isHiddenAlternate(c.name)) out.push(c);
+        continue;
+      }
       if (c.children) visit(c.children, visible);
       else if (c.imageData) out.push(c);
     }
@@ -842,13 +956,14 @@ function makePart(
   z: number,
   side: Side | null,
   strands: Strand[] | null,
+  thr = 8,
 ): RigPart | null {
   let eff = fullAlpha;
   if (mask) {
     eff = new Uint8Array(W * H);
     for (let i = 0; i < W * H; i++) eff[i] = mask[i] ? fullAlpha[i] : 0;
   }
-  const bb = bboxOf(eff, W, H, 8);
+  const bb = bboxOf(eff, W, H, thr);
   if (!bb) return null;
   const pad = 2;
   const x0 = Math.max(0, bb.x0 - pad);
@@ -913,12 +1028,16 @@ export function buildRig(psd: PsdRoot, opts: BuildRigOptions = {}): Rig {
   if (!kids.length) throw new RigError('noLayers');
   if (kids.length * W * H > 128_000_000) throw new RigError('memory');
 
-  /* 整張畫布的透明度（去掉雜點） */
+  /* 整張畫布的透明度（去掉雜點）；有 still2rig-psd 的表情圖層時 blush 是表情的臉紅：淡淡的，不去雜點（規格 F109、D17） */
+  const names = kids.map((kid) => normName(kid.name));
+  const expressionMode = names.some((n) => EXPRESSION_SLOTS.has(baseName(n)));
   const entries: Entry[] = [];
   kids.forEach((kid, src) => {
-    const name = normName(kid.name);
-    const fa = cleanAlpha(fullAlphaOf(kid, W, H), W, H, 40);
-    if (!bboxOf(fa, W, H, 8)) {
+    const soft = expressionMode && isBlushName(kid.name);
+    const name = soft ? 'blush' : names[src];
+    const full = fullAlphaOf(kid, W, H);
+    const fa = soft ? full : cleanAlpha(full, W, H, 40);
+    if (!bboxOf(fa, W, H, soft ? 0 : 8)) {
       warnings.push({ code: 'emptyLayer', args: [name] });
       return;
     }
@@ -988,7 +1107,7 @@ export function buildRig(psd: PsdRoot, opts: BuildRigOptions = {}): Rig {
       depth: number;
       group: PartGroup;
       phys?: PartPhys;
-      split?: boolean;
+      split?: boolean | 'pixel';
       fade?: PartFade;
       unknown?: boolean;
     };
@@ -996,11 +1115,37 @@ export function buildRig(psd: PsdRoot, opts: BuildRigOptions = {}): Rig {
       const c0 = centroidOf(e.alpha, W, H);
       const guessed: PartGroup = c0 && c0.cy < FACE.y1 ? 'head' : 'body';
       if (!known) warnings.push({ code: 'unknownLayer', args: [e.name, guessed] });
-      slot = { depth: known ? known.depth : 1.0, group: guessed, unknown: !known };
+      /* 依位置跟著頭部或身體；部位表的物理（袖子、髮帶、領結的擺動）照留 */
+      slot = known?.phys
+        ? { depth: known.depth, group: guessed, phys: known.phys }
+        : { depth: known ? known.depth : 1.0, group: guessed, unknown: !known };
     } else {
       slot = known as typeof slot;
     }
-    if (slot.split) {
+    if (slot.split === 'pixel') {
+      /* 畫好的眼睛：每個像素依在臉中心的哪一邊分（原作的做法；不外擴） */
+      let got = false;
+      for (const s of ['l', 'r'] as const) {
+        const m = new Uint8Array(W * H);
+        let any = false;
+        for (let q = 0; q < W * H; q++) {
+          if (e.alpha[q] && q % W < FACE.cx === (s === 'l')) {
+            m[q] = 1;
+            any = true;
+          }
+        }
+        if (!any) continue;
+        const side = s.toUpperCase() as Side;
+        const rec = makePart(`${e.name}_${s}`, e.layer, e.alpha, m, W, H, slot, z, side, null);
+        if (rec) {
+          parts.push(rec);
+          srcOf.set(rec, e.src);
+          z++;
+          got = true;
+        }
+      }
+      if (!got) warnings.push({ code: 'splitFailed', args: [e.name] });
+    } else if (slot.split) {
       const masks = splitSides(e.alpha, W, H, FACE.cx);
       let got = false;
       for (const s of ['l', 'r'] as const) {
@@ -1045,9 +1190,15 @@ export function buildRig(psd: PsdRoot, opts: BuildRigOptions = {}): Rig {
         z++;
       }
     } else {
-      const rec = makePart(e.name, e.layer, e.alpha, null, W, H, slot, z, null, null);
+      const thr = slot.fade === 'blush' ? 0 : 8;
+      const rec = makePart(e.name, e.layer, e.alpha, null, W, H, slot, z, null, null, thr);
       if (rec) {
         if (slot.unknown) rec.unknown = true;
+        if (known?.sideByPosition) {
+          /* 手臂：依重心在臉中心的哪一邊標左右（L＝畫面左邊；動作不看這個） */
+          const c = centroidOf(e.alpha, W, H);
+          if (c) rec.side = c.cx < FACE.cx ? 'L' : 'R';
+        }
         parts.push(rec);
         srcOf.set(rec, e.src);
         z++;
@@ -1267,6 +1418,8 @@ function markPresplit(
 export function cleanPsdLayers(psd: PsdRoot): { noisy: number; layers: number } {
   validatePsd(psd);
   const stats = { noisy: 0, layers: 0 };
+  /* 表情的臉紅（still2rig-psd）是淡淡的一片，不去雜點（只裁掉全透明的邊；規格 F109） */
+  const expressionMode = hasExpressionSlots(psd);
   for (const c of imageLayersOf(psd)) {
     const img = c.imageData as PsdImage;
     const W = img.width;
@@ -1280,7 +1433,7 @@ export function cleanPsdLayers(psd: PsdRoot): { noisy: number; layers: number } 
       a[j] = d[j * 4 + 3];
       if (a[j]) before++;
     }
-    cleanAlpha(a, W, H, 40);
+    if (!(expressionMode && isBlushName(c.name))) cleanAlpha(a, W, H, 40);
     for (let j = 0; j < W * H; j++) {
       if (a[j]) after++;
       d[j * 4 + 3] = a[j];

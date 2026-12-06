@@ -7,6 +7,17 @@ import { modelStatus } from '@/core/models';
 import { type CanvasRecording, recordingFormats, startCanvasRecording } from '@/core/video';
 import { createCamera, createMic, createTicker, type Ticker } from './devices';
 import { getEngine } from './engine';
+import {
+  defaultExtras,
+  EXTRA_KEYS,
+  type ExpressionId,
+  type ExtraKey,
+  type Extras,
+  expressionAvailable,
+  expressionLayersOf,
+  expressionValues,
+  extraAvailable,
+} from './expression';
 import { type Landmark, type Neutral, Tracker, type TrackerOptions } from './faceFeatures';
 import type { FaceDetector } from './faceLandmarker';
 import { faceModelSpec } from './faceModel';
@@ -187,8 +198,10 @@ export async function loadPsdFile(file: File, extra?: DepthFiles): Promise<void>
       anchors: {},
       layers: defaultLayers(null),
       seeThrough: null,
+      extra: defaultExtras(),
     });
-    useAuto.setState({ ...AUTO_DEFAULTS });
+    /* 姿勢待機：有分開的手臂的模型預設開（規格 F112） */
+    useAuto.setState({ ...AUTO_DEFAULTS, act: defaultAct() });
     restoreSaved(true);
     /* 「未儲存」以已儲存的狀態為準：一起讀的深度和存過的不同時，標示有未儲存的變更（F104） */
     const baseline = comparableSettings();
@@ -262,7 +275,20 @@ function modelInfo(
     hasTopwear: layers.some((l) => l.bn === 'topwear'),
     eyes: { L: !!rig.anchors.eyeL, R: !!rig.anchors.eyeR },
     presplit: rig.presplit,
+    expr: expressionLayersOf(layers),
+    arms: layers.filter((l) => l.bn === 'arm_right' || l.bn === 'arm_left').length,
   };
+}
+
+/** 姿勢待機的預設：有分開的手臂（arm_right／arm_left）時開 */
+const defaultAct = (m: ModelInfo | null = model()) => !!m && m.arms > 0;
+
+/** 設定 JSON 寫不寫 `extra`：模型有表情圖層或「手放在身前」時寫（只寫有作用的鍵；規格 3.3） */
+function extraForSettings(m: ModelInfo | null, x: Extras): Partial<Extras> | null {
+  if (!m?.expr.parts.size) return null;
+  const out: Partial<Extras> = {};
+  for (const k of EXTRA_KEYS) if (extraAvailable(k, m.expr)) out[k] = x[k];
+  return out;
 }
 
 /** 綁定時的圖層設定（依繪製順序）；深度＝部位表，有 see-through 的深度時依開關與強度混合（規格 3.7） */
@@ -511,6 +537,7 @@ export function settingsSnapshot(): SettingsFile {
   const m = model();
   const d = useEdit.getState().data;
   const auto = useAuto.getState();
+  const extra = extraForSettings(m, d.extra);
   return {
     format: SETTINGS_FORMAT,
     version: SETTINGS_VERSION,
@@ -519,10 +546,16 @@ export function settingsSnapshot(): SettingsFile {
     modelName: m?.name ?? '',
     params: { ...d.params },
     preset: d.preset,
-    auto: Object.fromEntries(AUTO_KEYS.map((k) => [k, auto[k]])),
+    auto: {
+      ...Object.fromEntries(AUTO_KEYS.map((k) => [k, auto[k]])),
+      /* 姿勢待機：有分開的手臂、或開著時才寫（沒有時與以前的設定 JSON 相同） */
+      ...(auto.act || (m && m.arms > 0) ? { act: auto.act } : {}),
+    },
     background: d.background,
     layers: d.layers.map((l) => ({ ...l })),
     anchors: structuredClone(d.anchors),
+    /* 沒有表情圖層時不寫 */
+    ...(extra ? { extra } : {}),
     /* 沒有深度時不寫（與以前的設定 JSON 相同） */
     ...(d.seeThrough ? { seeThrough: structuredClone(d.seeThrough) } : {}),
   };
@@ -563,9 +596,11 @@ function applySettingsValue(value: unknown, options: { auto?: boolean } = {}): P
     anchors: data.anchors,
     layers,
     seeThrough,
+    extra: data.extra ?? defaultExtras(),
   };
   useEdit.getState().replace(next);
-  if (options.auto !== false) useAuto.setState({ ...data.auto });
+  /* 設定裡沒有姿勢待機時用模型的預設（有分開的手臂＝開） */
+  if (options.auto !== false) useAuto.setState({ ...data.auto, act: data.act ?? defaultAct() });
   getEngine()?.snap();
   return data;
 }
@@ -693,8 +728,31 @@ export function resetParams(): void {
   edit((d) => {
     d.params = defaultParams();
     d.preset = null;
+    d.extra = defaultExtras();
   });
   setStatus(S.resetDone, 'success');
+}
+
+/* ---------- 表情圖層（still2rig-psd；規格 1.16） ---------- */
+
+/** 表情圖層的強度、「手放在身前」（0～1） */
+export function setExtra(key: ExtraKey, value: number): void {
+  edit((d) => {
+    d.extra[key] = Math.max(0, Math.min(1, value));
+  });
+}
+
+export function resetExtra(key: ExtraKey): void {
+  setExtra(key, 0);
+}
+
+/** 套用一種畫好的表情（一步復原）：表情的強度全部換掉；沒有那張畫時不做事 */
+export function applyExpression(id: ExpressionId): void {
+  const m = model();
+  if (!m || !expressionAvailable(id, m.expr)) return;
+  edit((d) => {
+    d.extra = expressionValues(id, m.expr, d.extra);
+  });
 }
 
 /* ---------- 背景 ---------- */
@@ -960,7 +1018,7 @@ export async function saveCleanPsd(): Promise<void> {
 
 /* ---------- 自動動作 ---------- */
 
-export function setAuto(key: AutoKey, value: boolean): void {
+export function setAuto(key: AutoKey | 'act', value: boolean): void {
   useAuto.setState({ [key]: value });
 }
 
@@ -1181,6 +1239,7 @@ export function debugState() {
     anchors: structuredClone(useEdit.getState().data.anchors),
     layers: useEdit.getState().data.layers.map((l) => ({ ...l })),
     seeThrough: structuredClone(useEdit.getState().data.seeThrough),
+    extra: { ...useEdit.getState().data.extra },
     auto: { ...useAuto.getState() },
     unsaved: !!s.model && s.savedSnapshot !== comparableSettings(),
     cam: s.cam,

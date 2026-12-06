@@ -82,6 +82,12 @@ export function diagnose(m: ModelInfo, seeThrough: SeeThroughSetting | null = nu
     const [stem = '', actual = ''] = w.args;
     add('warn', S.diag.sideSwapped(stemLabel(stem, actual), actual));
   }
+  /* still2rig-psd 的手臂與表情圖層（規格 1.16；只有用到時才出現） */
+  if (m.arms) add('ok', S.diag.arms, S.diag.armsNote(m.arms, m.expr.parts.has('arm_front')));
+  else if (m.layers.some((l) => l.bn === 'arm_right_front' || l.bn === 'arm_left_front'))
+    add('warn', S.diag.frontOnly, S.diag.frontOnlyNote);
+  const expr = [...new Set(m.layers.map((l) => l.bn))].filter((bn) => m.expr.parts.has(bn));
+  if (expr.length) add('ok', S.diag.expression, expr.map((bn) => S.roles[bn] ?? bn).join('、'));
   if (seeThrough) {
     const map = depthMapOf(m, seeThrough);
     const n = Object.keys(seeThrough.values).length;

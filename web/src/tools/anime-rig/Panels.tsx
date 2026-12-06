@@ -3,7 +3,7 @@
  * 模型資訊與診斷、使用方式）。
  */
 import { Search } from 'lucide-react';
-import { type ReactNode, useContext, useEffect, useMemo } from 'react';
+import { Fragment, type ReactNode, useContext, useEffect, useMemo } from 'react';
 import { historyGesture } from '@/core/storage';
 import { recordingFormats } from '@/core/video';
 import {
@@ -21,12 +21,14 @@ import {
 } from '@/ui';
 import { type ModelCache, ModelDownloadPanel } from '@/ui/ModelDownload';
 import {
+  applyExpression,
   calibrate,
   canRecord,
   clearCalibration,
   exportSettingsJson,
   pickSettingsJson,
   resetAnchors,
+  resetExtra,
   resetParam,
   resetParams,
   restoreSaved,
@@ -35,6 +37,7 @@ import {
   saveSettings,
   setAuto,
   setCamera,
+  setExtra,
   setMicrophone,
   setParam,
   toggleAnchorMode,
@@ -42,6 +45,15 @@ import {
   toggleRecording,
 } from './actions';
 import { DiagnosticsPanel } from './Diagnostics';
+import {
+  EXPRESSION_IDS,
+  EXPRESSION_KEYS,
+  type ExtraKey,
+  expressionAvailable,
+  extraAvailable,
+  hasExpressionLayers,
+  matchExpression,
+} from './expression';
 import { faceModelSpec } from './faceModel';
 import { DEPTH_TEXTS, LayersPanel } from './LayersPanel';
 import { BackgroundPicker } from './Preview';
@@ -85,16 +97,27 @@ function sectionTexts(id: SectionId): string[] {
   const model = useSession.getState().model;
   switch (id) {
     case 'auto':
-      return [...AUTO_KEYS.map((k) => S.auto[k]), S.cam, S.mic];
+      return [...AUTO_KEYS.map((k) => S.auto[k]), S.act, S.cam, S.mic];
     case 'preset':
       return PRESET_IDS.map((p) => S.presets[p]);
+    case 'expression':
+      return model
+        ? [
+            ...EXPRESSION_IDS.map((id) => S.expressions[id]),
+            ...EXPRESSION_KEYS.filter((k) => extraAvailable(k, model.expr)).map((k) => S.extras[k]),
+          ]
+        : [];
     case 'head':
     case 'eyes':
     case 'brow':
     case 'mouth':
     case 'bangs':
-    case 'body':
       return paramKeysOf(id).map((k) => S.params[k]);
+    case 'body':
+      return [
+        ...paramKeysOf(id).map((k) => S.params[k]),
+        ...(model?.expr.parts.has('arm_front') ? [S.extras.armFront] : []),
+      ];
     case 'anchors':
       return [S.anchorEdit, S.anchorReset];
     case 'tracking':
@@ -132,6 +155,11 @@ function sectionTexts(id: SectionId): string[] {
 }
 
 export function sectionVisible(id: SectionId, q: string): boolean {
+  /* 表情圖層的區塊只在 PSD 有 still2rig-psd 的表情圖層時出現 */
+  if (id === 'expression') {
+    const m = useSession.getState().model;
+    if (!m || !hasExpressionLayers(m.expr)) return false;
+  }
   return !q || hit(q, S.sections[id]) || hit(q, ...sectionTexts(id));
 }
 
@@ -218,11 +246,20 @@ function AutoSection() {
   return (
     <RigSection id="auto">
       {AUTO_KEYS.map((k) => (
-        <Item key={k} text={S.auto[k]}>
-          <Field label={S.auto[k]} layout="inline" hint={S.autoHints[k]}>
-            <Toggle checked={auto[k]} onCheckedChange={(v) => setAuto(k, v)} />
-          </Field>
-        </Item>
+        <Fragment key={k}>
+          <Item text={S.auto[k]}>
+            <Field label={S.auto[k]} layout="inline" hint={S.autoHints[k]}>
+              <Toggle checked={auto[k]} onCheckedChange={(v) => setAuto(k, v)} />
+            </Field>
+          </Item>
+          {k === 'rand' ? (
+            <Item text={S.act}>
+              <Field label={S.act} layout="inline" hint={S.actHint}>
+                <Toggle checked={auto.act} onCheckedChange={(v) => setAuto('act', v)} />
+              </Field>
+            </Item>
+          ) : null}
+        </Fragment>
       ))}
       <Item text={S.cam}>
         <Field
@@ -274,6 +311,74 @@ function PresetSection() {
   );
 }
 
+/* ---------- 表情圖層（still2rig-psd；規格 1.16） ---------- */
+
+function ExtraSlider({ k }: { k: ExtraKey }) {
+  const v = useEdit((s) => s.data.extra[k]);
+  return (
+    <Item text={S.extras[k]}>
+      <Field label={S.extras[k]}>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: 在滑桿上按兩下回到 0（數值欄也可以直接輸入） */}
+        <div
+          title={S.extraResetHint}
+          data-extra={k}
+          onDoubleClick={(e) => {
+            if ((e.target as HTMLElement).closest('input')) return;
+            resetExtra(k);
+          }}
+        >
+          <Slider
+            value={v}
+            onChange={g.live((x: number) => setExtra(k, x))}
+            onCommit={g.commit}
+            min={0}
+            max={1}
+            step={0.01}
+            precision={2}
+          />
+        </div>
+      </Field>
+    </Item>
+  );
+}
+
+function ExpressionSection() {
+  const m = useSession((s) => s.model);
+  const extra = useEdit((s) => s.data.extra);
+  if (!m || !hasExpressionLayers(m.expr)) return null;
+  const current = matchExpression(extra, m.expr);
+  return (
+    <RigSection id="expression" description={S.expressionHint}>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-xs text-muted">{S.expressionsLabel}</span>
+        <div className="flex flex-wrap gap-1.5" data-testid="expressions">
+          {EXPRESSION_IDS.map((id) => {
+            const ok = expressionAvailable(id, m.expr);
+            return (
+              <Item key={id} text={S.expressions[id]}>
+                <Button
+                  size="sm"
+                  variant={current === id ? 'primary' : 'secondary'}
+                  aria-pressed={current === id}
+                  disabled={!ok}
+                  title={ok ? undefined : S.expressionMissing}
+                  onClick={() => applyExpression(id)}
+                  data-expression={id}
+                >
+                  {S.expressions[id]}
+                </Button>
+              </Item>
+            );
+          })}
+        </div>
+      </div>
+      {EXPRESSION_KEYS.filter((k) => extraAvailable(k, m.expr)).map((k) => (
+        <ExtraSlider key={k} k={k} />
+      ))}
+    </RigSection>
+  );
+}
+
 /* ---------- 參數 ---------- */
 
 function ParamSlider({ k, section }: { k: ParamKey; section: ParamSection }) {
@@ -313,7 +418,22 @@ function ParamSectionBlock({ section }: { section: ParamSection }) {
       {paramKeysOf(section).map((k) => (
         <ParamSlider key={k} k={k} section={section} />
       ))}
+      {section === 'body' ? <ArmFrontToggle /> : null}
     </RigSection>
+  );
+}
+
+/** 「手放在身前」：PSD 有隱藏的 arm_*_front 與一般的手臂時（規格 F111） */
+function ArmFrontToggle() {
+  const has = useSession((s) => !!s.model?.expr.parts.has('arm_front'));
+  const on = useEdit((s) => s.data.extra.armFront >= 0.5);
+  if (!has) return null;
+  return (
+    <Item text={S.extras.armFront}>
+      <Field label={S.extras.armFront} layout="inline" hint={S.armFrontHint}>
+        <Toggle checked={on} onCheckedChange={(v) => setExtra('armFront', v ? 1 : 0)} />
+      </Field>
+    </Item>
   );
 }
 
@@ -667,6 +787,7 @@ export function SettingsPanel({ faceModel }: { faceModel: ModelCache }) {
       <NoMatch />
       <AutoSection />
       <PresetSection />
+      <ExpressionSection />
       {PARAM_SECTIONS.map((s) => (
         <ParamSectionBlock key={s} section={s} />
       ))}

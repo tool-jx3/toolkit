@@ -1,6 +1,46 @@
+這個檔案有兩份授權（各自的適用範圍寫在每一段的開頭）：852wa/Anime2.5DRig（MIT）與 shinshin86/still2rig-psd（MIT）。
+
+----------------------------------------------------------------------
+
+852wa/Anime2.5DRig（https://github.com/852wa/Anime2.5DRig，commit 7ddbd99）
+
+適用於這個工具整體：自動綁定、物理、繪製、攝影機與麥克風、設定 JSON 等依原作改寫的部分，以及照原樣沿用的內建閉眼、閉嘴差分（genericParts.ts）。
+
 MIT License
 
 Copyright (c) 2026 hakoniwa
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----------------------------------------------------------------------
+
+shinshin86/still2rig-psd（https://github.com/shinshin86/still2rig-psd，commit 2537dfc，2026-12-05；still2rig-psd-runtime 0.1.0）
+
+適用於 2026-12-05 參考 webui 的 public/rigger.js、src/rig/armSwing.mjs、idleChoreography.mjs、eyeDrawing.mjs、eyeExpression.mjs、
+mouthExpression.mjs、extendedAvatarMotion.ts、anime25Renderer.ts（手臂與表情的段落）、src/expressionPresets.mjs、configs/expression-presets.json、
+configs/layer-map.json 改寫的部分：圖層名稱與部位表（rigger.ts 的 still2rig-psd 段落）、分開的手臂（arms.ts）、姿勢待機（acting.ts）、
+表情圖層與成對的嘴（expression.ts）、9 種畫好的表情的強度。原作的 rigger 與渲染器衍生自 Anime2.5DRig（上一段）。
+原作打包的 ag-psd 與其 JPEG 解碼器（Apache-2.0）沒有使用（本站讀 PSD 用自己的打包）。
+
+MIT License
+
+Copyright (c) 2026 Yuki Shindo
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
