@@ -1,5 +1,5 @@
 /**
- * CoC 7 版調查員角色卡的介面文字與角色卡上印出來的標籤（台灣繁中，用詞照 DESIGN.md 第 5 節）。
+ * CoC 調查員角色卡（7 版、6 版；2026-12-06 由「CoC 7 版調查員角色卡」改名）的介面文字與角色卡上印出來的標籤（台灣繁中，用詞照 DESIGN.md 第 5 節）。
  * 技能名稱與初始值沿用舊版 trpg-lab（MIT）的繁中翻譯。
  */
 
@@ -52,6 +52,78 @@ export const SKILL_NAMES: Readonly<Record<string, string>> = Object.freeze({
   charm: '魅惑',
   spotHidden: '偵查',
   history: '歷史',
+});
+
+/**
+ * 6 版的預設技能（2026-12-05；鍵與 model.ts 的 SKILL_CATALOG_6 相同）：技能與初始值照 TRPG_Char_Maker（MIT）的基本技能清單，
+ * 名稱用本站的繁中譯名（和 7 版相同的技能用同一個名稱）。
+ */
+export const SKILL_NAMES_6: Readonly<Record<string, string>> = Object.freeze({
+  fist: '拳擊',
+  kick: '踢擊',
+  headButt: '頭槌',
+  grapple: '擒抱',
+  martialArts: '武術',
+  dodge: '閃避',
+  throw: '投擲',
+  handgun: '手槍',
+  smg: '衝鋒槍',
+  shotgun: '霰彈槍',
+  machineGun: '機關槍',
+  rifle: '步槍',
+  bow: '弓',
+  flamethrower: '火焰噴射器',
+  spotHidden: '偵查',
+  listen: '聆聽',
+  libraryUse: '圖書館使用',
+  conceal: '隱藏',
+  hide: '躲藏',
+  sneak: '潛行',
+  jump: '跳躍',
+  climb: '攀爬',
+  swim: '游泳',
+  driveAuto: '汽車駕駛',
+  pilot: '駕駛',
+  navigate: '導航',
+  ride: '騎術',
+  survival: '生存',
+  heavyMachinery: '操作重型機械',
+  mechRepair: '機械維修',
+  elecRepair: '電氣維修',
+  locksmith: '鎖匠',
+  track: '追蹤',
+  persuade: '說服',
+  fastTalk: '話術',
+  creditRating: '信用評級',
+  bargain: '議價',
+  ownLanguage: '母語',
+  otherLanguage: '外語',
+  firstAid: '急救',
+  medicine: '醫學',
+  psychoanalysis: '精神分析',
+  pharmacy: '藥學',
+  psychology: '心理學',
+  occult: '神秘學',
+  history: '歷史',
+  cthulhuMythos: '克蘇魯神話',
+  biology: '生物學',
+  geology: '地質學',
+  chemistry: '化學',
+  physics: '物理學',
+  astronomy: '天文學',
+  naturalHistory: '博物學',
+  archaeology: '考古學',
+  anthropology: '人類學',
+  law: '法律',
+  accounting: '會計',
+  computerUse: '電腦使用',
+  electronics: '電子學',
+  appraise: '估價',
+  photography: '攝影',
+  craft: '手藝',
+  art: '藝術',
+  disguise: '喬裝',
+  linguistics: '語言學',
 });
 
 /** 角色卡（印出來的紙面）上的文字 */
@@ -127,6 +199,13 @@ export const SHEET = {
   weaponRow: (n: number) => `武器第 ${n} 列`,
   baseDexHalf: 'DEX×½',
   baseEdu: 'EDU%',
+  /** 6 版（2026-12-05） */
+  baseDexTwice: 'DEX×2',
+  baseEduFive: 'EDU×5',
+  edition6: '6 版',
+  luck6: '幸運',
+  times5: '×5',
+  value: '技能值',
 } as const;
 
 /** 新角色卡的預設內容（第一把武器「徒手」、自訂欄的標題） */
@@ -163,8 +242,77 @@ export const S = {
     '頭像：選擇圖片後裁切成角色卡上的頭像框比例；圖片存在這個瀏覽器裡，存成專案檔時會一起打包。',
     '「列印／存成 PDF」只印角色卡（在列印對話框選「另存為 PDF」即可存檔）；也可以匯出 PNG，或複製 CCFOLIA 角色資料貼進房間。',
     '複製 CCFOLIA 角色資料前打開「技能寫進參數」，技能值會放進 CCFOLIA 的參數、聊天面板用 {技能名} 參照：技能成長後只改參數，不必重貼聊天面板。',
+    '「基本資料」的「版本」可以改成 6 版：屬性填 3～18 的原始值（能力值表有基本、增加分、其他），HP、MP、理智、DB 與技能點數照 6 版的規則算，角色卡也換成 6 版的版面。',
+    '「技能」分頁最下面的「成長紀錄」：每次劇本結束記下技能、屬性、理智的增減，「套用到角色卡」才會改角色卡，套用過的可以取消。',
+    '武器可以有好幾個傷害式（例：霰彈槍的中距離、遠距離），聊天面板每個各一行。',
+    '打開「PNG 嵌入角色資料」再匯出 PNG，之後在「角色卡」清單按「讀入」選那張圖就能讀回來；「讀入」也能讀 CCFOLIA 的角色資料（JSON 或貼上）。「分享連結」把這張角色卡放進網址給別人。',
     '舊版角色卡（實驗室版）存在這個瀏覽器裡的角色卡與自動儲存的內容，第一次開啟時會自動搬過來。',
   ],
+  /** 版本（2026-12-05） */
+  edition: {
+    label: '版本',
+    v7: '7 版',
+    v6: '6 版',
+    hint: '每張角色卡各自選 7 版或 6 版；新增的角色卡跟著目前這張。換版本時屬性的值不換算。',
+    confirmTitle: (to: string) => `改成${to}的角色卡？`,
+    confirmDescription: (to: 6 | 7) =>
+      to === 6
+        ? '技能表會換成 6 版的預設技能，原本填的技能點數、技能值會清掉（可以用復原找回來）。屬性的值不換算：7 版的 STR 50 換成 6 版還是 50，請自己改成 6 版的值。基本資料、目前值、背景與物品照留。'
+        : '技能表會換成 7 版的預設技能，原本填的技能點數、技能值會清掉（可以用復原找回來）。屬性的值不換算：能力值表的合計直接當成 7 版的屬性（6 版的 STR 12 換成 7 版還是 12），請自己改成 7 版的值。基本資料、目前值、背景與物品照留。',
+    confirmLabel: '改版本',
+    badge6: '6 版',
+  },
+  /** 分享連結（2026-12-05） */
+  share: {
+    button: '分享連結…',
+    title: '分享連結',
+    lead: '把目前這張角色卡放進網址（不經過伺服器）。收到的人打開連結，就能把這張角色卡加到自己的角色卡清單。',
+    note: '頭像放不進連結。連結裡的內容任何人拿到都看得到，請注意不要放不想公開的資料。',
+    generating: '產生中…',
+    tooLong:
+      '內容太多，連結放不下（超過 8,000 字）：請縮短背景故事、備註等長的文字，或改用「PNG 嵌入角色資料」、專案檔。',
+    link: '連結',
+    copy: '複製連結',
+    copied: '已複製連結',
+    count: (n: number, max: number) =>
+      `內容 ${n.toLocaleString('en-US')} 字（上限 ${max.toLocaleString('en-US')} 字）`,
+    open: '開啟連結',
+    received: (name: string) => `這個連結裡有一張角色卡「${name}」`,
+    receivedHint: '加到角色卡清單後就能編輯；不會改到你原本的角色卡。',
+    add: '加到角色卡清單',
+    dismiss: '略過',
+    broken: '連結裡的角色卡讀不出來（連結可能不完整或太長）。',
+    added: (name: string) => `已加入「${name}」`,
+  },
+  /** 讀入（2026-12-05） */
+  importer: {
+    button: '讀入',
+    aria: '讀入角色卡（PNG 或 CCFOLIA 的角色 JSON）',
+    accept: '.png,image/png,.json,application/json,.txt,text/plain',
+    done: (name: string) => `已讀入「${name}」`,
+    doneHint: '加在目前的角色卡下面。',
+    noData: '這張圖片裡沒有角色卡的資料',
+    noDataHint:
+      '只有勾了「PNG 嵌入角色資料」匯出的角色卡 PNG 讀得回來；經過 LINE 等通訊軟體傳送的圖片，資料可能被拿掉。',
+    foreignHint:
+      '這張圖片裡的是別的工具（TRPG_Char_Maker）的角色資料，格式不同，本站讀不了；請在那個工具複製 CCFOLIA 的角色資料再貼過來。',
+    broken: '這張圖片裡的角色卡資料壞掉了',
+    brokenHint: '圖片裡有本站的角色卡資料，但內容讀不出來（檔案可能被改過或沒有下載完整）。',
+    newer: '這是較新版本的資料，有些內容可能讀不到。',
+    failed: '無法讀入',
+    notSheet: '這不是角色卡的 PNG，也不是 CCFOLIA 的角色資料。',
+    portraitLost: '頭像讀不出來，這張角色卡沒有頭像。',
+    dialogTitle: '讀入角色卡',
+    dialogLead:
+      '選擇本站匯出、勾了「PNG 嵌入角色資料」的角色卡 PNG，或 CCFOLIA 的角色資料（JSON）；也可以把在 CCFOLIA 複製的角色資料（選取棋子按 Ctrl＋C）或聊天面板貼在下面。讀進來的角色卡加在目前這張的下面。',
+    chooseFile: '選擇檔案',
+    pasteLabel: '貼上 CCFOLIA 的角色資料或聊天面板',
+    pastePlaceholder: '{"kind":"character","data":{…}}',
+    pasteRead: '讀入貼上的內容',
+    ccfoliaDone: (name: string, edition: string) => `已讀入「${name}」（${edition}）`,
+    unparsed: (n: number, sample: string) =>
+      `聊天面板有 ${n} 行沒有讀進來（例：${sample}），請自己補上。`,
+  },
   list: {
     title: '角色卡',
     aria: '角色卡清單',
@@ -239,6 +387,21 @@ export const S = {
     sanNow: '目前的理智',
     currentHint: '印在軌道上（圈起來）。',
     luckNow: '目前的幸運',
+    /** 6 版的能力值表（2026-12-05） */
+    table6: '能力值',
+    table6Hint:
+      '填 3～18 這種原始值；合計＝基本＋增加分＋其他，×5 是檢定用的值（INT×5 靈感、POW×5 幸運、EDU×5 知識）。',
+    col6: { stat: '能力值', base: '基本', add: '增加分', other: '其他', total: '合計' },
+    total6: (total: number | null) => (total === null ? '—' : String(total)),
+    x5: (v: number | null) => (v === null ? '×5 —' : `×5＝${v}`),
+    luck6Hint: '空白＝自動：POW×5。',
+    luck6Formula: 'POW×5',
+    movHint6: '6 版不自動算，有需要時直接填。',
+    hpFormula6: '(CON＋SIZ)÷2，無條件進位',
+    mpFormula6: '＝POW',
+    sanStartFormula6: '＝POW×5',
+    rollCommand: '檢定指令（CCFOLIA）',
+    rollCommandHint: 'CCFOLIA 的聊天面板用 CC 或 CCB（BCDice 的克蘇魯神話）。',
     status: '狀態',
     majorWound: '重傷',
     dying: '瀕死',
@@ -253,6 +416,8 @@ export const S = {
     interest: '興趣技能點數',
     occupationFormula: 'EDU×4',
     interestFormula: 'INT×2',
+    occupationFormula6: 'EDU×20',
+    interestFormula6: 'INT×10',
     budgetHint: '依職業不同時可以直接填總點數。',
     used: (used: number, total: number | null) =>
       total === null ? `已用 ${used}` : `已用 ${used}／${total}`,
@@ -286,7 +451,8 @@ export const S = {
     noCheck: '這個技能沒有成長勾選',
     rowLabel: (index: number) => `第 ${index} 列`,
     autoTotal: (v: number | null) => (v === null ? '—' : String(v)),
-    printLimit: (n: number) => `技能有 ${n} 列；角色卡只印得下 60 列，第 61 列以後不會印出來。`,
+    printLimit: (n: number, slots = 60) =>
+      `技能有 ${n} 列；角色卡只印得下 ${slots} 列，第 ${slots + 1} 列以後不會印出來。`,
     manual: '手動',
   },
   combat: {
@@ -313,6 +479,56 @@ export const S = {
     build: '體格',
     dodge: '閃避',
     dodgeHint: (v: string) => `跟著技能「閃避」：${v}`,
+    dbFormula6: '依 STR＋SIZ 查表（6 版）',
+    /** 其他的傷害式（2026-12-05） */
+    extraDamage: '其他傷害式',
+    extraDamageHint:
+      '例：霰彈槍的中距離、遠距離。聊天面板多一行「<傷害> <武器名>（<名稱>）（傷害）」；角色卡的傷害欄以「／」接在後面。',
+    extraDamageAdd: '新增傷害式',
+    extraDamageLabel: (n: number) => `傷害式 ${n} 的名稱`,
+    extraDamageLabelPlaceholder: '例：中距離',
+    extraDamageValue: (n: number) => `傷害式 ${n}`,
+    extraDamageValuePlaceholder: '例：2D6',
+    extraDamageRemove: (n: number) => `刪除傷害式 ${n}`,
+  },
+  /** 成長紀錄（2026-12-05） */
+  growth: {
+    section: '成長紀錄',
+    hint: '每次劇本結束後記下成長（技能、屬性、理智的增減），「套用到角色卡」才會改角色卡；套用過的可以「取消套用」。',
+    aria: '成長紀錄',
+    add: '新增紀錄',
+    scenario: '劇本名稱',
+    unnamed: '劇本名稱未填',
+    date: '日期',
+    items: '增減',
+    target: '對象',
+    targetPlaceholder: '（選擇技能、屬性或理智）',
+    delta: '增減',
+    deltaHint: '可以是負數（例：理智 −3）。',
+    addItem: '新增一項',
+    removeItem: (n: number) => `刪除第 ${n} 項`,
+    itemLabel: (n: number) => `第 ${n} 項`,
+    memo: '備註',
+    apply: '套用到角色卡',
+    revert: '取消套用',
+    applied: '已套用',
+    notApplied: '未套用',
+    lockedHint:
+      '已套用的紀錄不能修改（要改時先取消套用）；要刪除時會先確認，刪除不會退回角色卡上的變更。',
+    skillsGroup: '技能',
+    statsGroup: '屬性',
+    san: '理智（目前）',
+    stat6: (k: string) => `${k}（增加分）`,
+    missing: (n: number) => `有 ${n} 項的技能已經刪掉，沒有套用。`,
+    kept: (n: number) => `有 ${n} 項之後手動改過，照留沒有退回。`,
+    appliedToast: '已套用到角色卡',
+    revertedToast: '已取消套用',
+    summary: (items: string) => items,
+    removeTitle: (name: string) => `刪除成長紀錄「${name}」？`,
+    removeDescription: '刪除後可以用復原（Ctrl＋Z）找回來。',
+    removeAppliedDescription:
+      '這筆紀錄已經套用：刪除紀錄不會退回角色卡上的變更（要退回請先取消套用）。刪除後可以用復原（Ctrl＋Z）找回來。',
+    empty: '還沒有成長紀錄。',
   },
   story: {
     backstory: '背景故事',
@@ -367,6 +583,9 @@ export const S = {
     refsPointsOnly: '只放有點數的技能',
     refsPointsOnlyHint:
       '只把職業、興趣、成長有點數或直接填了技能值的技能寫進參數（CCFOLIA 的參數清單比較短）；其他技能在聊天面板照舊寫數字。',
+    pngEmbed: 'PNG 嵌入角色資料',
+    pngEmbedHint:
+      '匯出的 PNG 放進角色卡的資料（含縮小的頭像），之後用「讀入」選那張圖就能讀回來（經過 LINE 等傳送的圖片，資料可能被拿掉）。',
     refsSkipped: (items: readonly string[]) =>
       `這些技能沒寫進參數，聊天面板照舊寫數字：${items.join('、')}。`,
     refsReasons: {
@@ -422,6 +641,8 @@ export const S = {
     weapon: '武器',
     build: '體格',
     mov: 'MOV',
+    /** 6 版的移動力（參數名，同 coc-npc 的 6 版） */
+    mov6: '移動力',
     luck: '幸運',
     unnamed: '無名氏',
   },

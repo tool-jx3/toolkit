@@ -17,9 +17,16 @@ import {
   rasterizeElement,
   stackCanvases,
 } from '@/core/paged';
-import type { PngPages, Sheet, Skill } from './model';
-import { derived, skillDisplayName, skillValue, weaponValue } from './rules';
-import { SHEET_CSS, SHEET_ROOT_CLASS } from './sheetCss';
+import type { PngPages, Sheet, Skill, Weapon } from './model';
+import {
+  derived,
+  effectiveStats,
+  luckValue,
+  skillDisplayName,
+  skillValue,
+  weaponValue,
+} from './rules';
+import { SHEET_ROOT_CLASS, sheetCss } from './sheetCss';
 import { S, SHEET } from './strings';
 
 /** 檔名與列印標題：調查員姓名 → 角色卡名稱 →「調查員角色卡」 */
@@ -35,7 +42,7 @@ export function printSheet(
 ): Promise<HTMLIFrameElement> {
   return printPages({
     title: outputTitle(sheet),
-    css: SHEET_CSS,
+    css: sheetCss(sheet),
     pages: pages.map((p) => p.outerHTML),
     size: PAPER_SIZES.A4,
     bodyClass: SHEET_ROOT_CLASS,
@@ -54,13 +61,12 @@ export async function sheetPng(
   pages: readonly HTMLElement[],
   which: PngPages,
   scale: number,
+  css: string = sheetCss({}),
 ): Promise<{ blob: Blob; width: number; height: number }> {
   const chosen = which === 'both' ? pages : [pages[Number(which) - 1]].filter(Boolean);
   const canvases = [];
   for (const p of chosen)
-    canvases.push(
-      await rasterizeElement(p, { css: SHEET_CSS, rootClass: SHEET_ROOT_CLASS, scale }),
-    );
+    canvases.push(await rasterizeElement(p, { css, rootClass: SHEET_ROOT_CLASS, scale }));
   const canvas =
     canvases.length === 1
       ? canvases[0]
@@ -88,6 +94,22 @@ export function damageCommand(text: string): string {
 /** 傷害欄可以當指令嗎（有骰子或數字，不是「─」這類記號） */
 const isDamage = (t: string) => /\d/.test(t);
 
+/**
+ * 武器的傷害行（規格 3.7、3.11）：主要的傷害「<名稱>（傷害）」，其他的傷害式「<名稱>（<傷害式的名稱>）（傷害）」
+ * （傷害式的名稱空白時寫第幾個：2、3…）；算式沒有數字的不輸出。expr 把算式換成聊天面板的寫法。
+ */
+function damageLines(w: Weapon, name: string, expr: (t: string) => string): string[] {
+  const C = S.ccfolia;
+  const base = name || C.weapon;
+  const out: string[] = [];
+  if (isDamage(w.damage)) out.push(`${expr(w.damage)} ${C.damage(base)}`);
+  (w.damageMore ?? []).forEach((x, i) => {
+    if (isDamage(x.value))
+      out.push(`${expr(x.value)} ${C.damage(`${base}（${x.label.trim() || String(i + 2)}）`)}`);
+  });
+  return out;
+}
+
 /* ---------- 參照式聊天面板（2026-11-20，規格 1.12、3.9） ---------- */
 
 const C0 = S.ccfolia;
@@ -103,6 +125,16 @@ export const SHEET_RESERVED_LABELS: readonly string[] = [
   C0.luck,
 ];
 
+/** 6 版：參數是 STR…EDU、DB、移動力，狀態是 HP、MP、SAN（沒有幸運的狀態） */
+export const SHEET_RESERVED_LABELS_6: readonly string[] = [
+  ...CHARACTERISTICS,
+  'DB',
+  C0.mov6,
+  'HP',
+  'MP',
+  'SAN',
+];
+
 /** 有點數的技能：職業、興趣、成長有一個大於 0，或技能值是直接填的 */
 export const skillHasPoints = (skill: Skill): boolean =>
   [skill.occupation, skill.interest, skill.growth].some((v) => v !== null && v > 0) ||
@@ -113,19 +145,95 @@ export const skillHasPoints = (skill: Skill): boolean =>
  * （照舊寫數字，不算「寫不進參數」）。
  */
 export function sheetSkillParams(sheet: Sheet): ParamAssignment {
-  const st = sheet.stats;
+  const st = effectiveStats(sheet);
   return assignParamLabels(
     sheet.skills
       .filter((sk) => skillDisplayName(sk) && skillValue(sk, st) !== null)
       .filter((sk) => !sheet.paletteRefsPointsOnly || skillHasPoints(sk))
       .map((sk) => ({ id: sk.id, name: skillDisplayName(sk) })),
-    SHEET_RESERVED_LABELS,
+    sheet.edition === 6 ? SHEET_RESERVED_LABELS_6 : SHEET_RESERVED_LABELS,
   );
 }
 
 /** 聊天面板（每行一個） */
 export function chatPalette(sheet: Sheet): string {
+  if (sheet.edition === 6) return sheet.paletteRefs ? refPalette6(sheet) : plainPalette6(sheet);
   return sheet.paletteRefs ? refPalette(sheet) : plainPalette(sheet);
+}
+
+/** 傷害裡換成參照的屬性與狀態的名稱 */
+const DAMAGE_REFS = [...CHARACTERISTICS, 'HP', 'MP', 'SAN'];
+
+/** 技能與武器的行（7 版、6 版共用；ct＝檢定指令，params＝寫進參數的技能） */
+function skillAndWeaponLines(
+  sheet: Sheet,
+  ct: string,
+  params: ReadonlyMap<string, string> | null,
+): string[] {
+  const st = effectiveStats(sheet);
+  const lines: string[] = [];
+  for (const skill of sheet.skills) {
+    const name = skillDisplayName(skill);
+    const v = skillValue(skill, st);
+    if (!name || v === null) continue;
+    const label = params?.get(skill.id);
+    lines.push(label ? `${ct}<={${label}} ${name}` : `${ct}<=${v} ${name}`);
+  }
+  for (const w of sheet.weapons) {
+    const name = w.name.trim();
+    const v = weaponValue(w, sheet);
+    const label = w.skillId ? params?.get(w.skillId) : undefined;
+    if (name && v !== null) lines.push(label ? `${ct}<={${label}} ${name}` : `${ct}<=${v} ${name}`);
+    lines.push(
+      ...damageLines(w, name, (t) =>
+        params ? referenceNames(damageCommand(t), DAMAGE_REFS) : damageCommand(t),
+      ),
+    );
+  }
+  return lines;
+}
+
+/** 6 版的檢定指令（CC／CCB） */
+export const rollCommandOf = (sheet: Sheet): string =>
+  sheet.edition === 6 && sheet.rollCommand === 'CCB' ? 'CCB' : 'CC';
+
+/**
+ * 6 版（規格 3.11）：屬性是原始值，檢定寫 ×5（`CC<=60 STR`）；靈感＝INT×5、幸運（POW×5 或直接填的值）、知識＝EDU×5；
+ * 理智參照狀態 {SAN}；最後寫「//DB=」「//移動力=」「//STR=<原始值>」…。
+ */
+function plainPalette6(sheet: Sheet): string {
+  const d = derived(sheet);
+  const C = S.ccfolia;
+  const ct = rollCommandOf(sheet);
+  const st = effectiveStats(sheet);
+  const luck = luckValue(sheet);
+  const lines: string[] = [`${ct}<={SAN} ${C.sanRoll}`];
+  if (st.INT !== null) lines.push(`${ct}<=${st.INT * 5} ${C.idea}`);
+  if (luck !== null) lines.push(`${ct}<=${luck} ${C.luckRoll}`);
+  if (st.EDU !== null) lines.push(`${ct}<=${st.EDU * 5} ${C.know}`);
+  for (const k of CHARACTERISTICS)
+    if (st[k] !== null) lines.push(`${ct}<=${(st[k] as number) * 5} ${k}`);
+  lines.push(...skillAndWeaponLines(sheet, ct, null));
+  lines.push(`//DB=${d.db ?? '0'}`);
+  if (d.mov !== null) lines.push(`//${C.mov6}=${d.mov}`);
+  for (const k of CHARACTERISTICS) if (st[k] !== null) lines.push(`//${k}=${st[k]}`);
+  return lines.join('\n');
+}
+
+/** 6 版的參照式：屬性 `CC<={STR}*5`、靈感 `{INT}*5`、知識 `{EDU}*5`、自動的幸運 `{POW}*5`；不寫「//名稱=值」 */
+function refPalette6(sheet: Sheet): string {
+  const C = S.ccfolia;
+  const ct = rollCommandOf(sheet);
+  const st = effectiveStats(sheet);
+  const params = sheetSkillParams(sheet).labels;
+  const lines: string[] = [`${ct}<={SAN} ${C.sanRoll}`];
+  if (st.INT !== null) lines.push(`${ct}<={INT}*5 ${C.idea}`);
+  if (sheet.luck !== null) lines.push(`${ct}<=${sheet.luck} ${C.luckRoll}`);
+  else if (st.POW !== null) lines.push(`${ct}<={POW}*5 ${C.luckRoll}`);
+  if (st.EDU !== null) lines.push(`${ct}<={EDU}*5 ${C.know}`);
+  for (const k of CHARACTERISTICS) if (st[k] !== null) lines.push(`${ct}<={${k}}*5 ${k}`);
+  lines.push(...skillAndWeaponLines(sheet, ct, params));
+  return lines.join('\n');
 }
 
 /**
@@ -152,10 +260,7 @@ function refPalette(sheet: Sheet): string {
     const v = weaponValue(w, sheet);
     const label = w.skillId ? params.get(w.skillId) : undefined;
     if (name && v !== null) lines.push(label ? `CC<={${label}} ${name}` : `CC<=${v} ${name}`);
-    if (isDamage(w.damage))
-      lines.push(
-        `${referenceNames(damageCommand(w.damage), [...CHARACTERISTICS, 'HP', 'MP', 'SAN'])} ${C.damage(name || C.weapon)}`,
-      );
+    lines.push(...damageLines(w, name, (t) => referenceNames(damageCommand(t), DAMAGE_REFS)));
   }
   return lines.join('\n');
 }
@@ -178,7 +283,7 @@ function plainPalette(sheet: Sheet): string {
     const v = weaponValue(w, sheet);
     if (name && v !== null) lines.push(`CC<=${v} ${name}`);
     /* 沒有名稱的武器：傷害的標籤用「武器」（不會變成「2D6 （傷害）」，7.1） */
-    if (isDamage(w.damage)) lines.push(`${damageCommand(w.damage)} ${C.damage(name || C.weapon)}`);
+    lines.push(...damageLines(w, name, damageCommand));
   }
   lines.push(`//DB=${d.db ?? '0'}`);
   if (d.build !== null) lines.push(`//${C.build}=${d.build}`);
@@ -187,8 +292,59 @@ function plainPalette(sheet: Sheet): string {
   return lines.join('\n');
 }
 
+/** 備註：職業、年齡、性別、玩家（有填的才寫） */
+function ccfoliaMemo(sheet: Sheet): string {
+  const info = sheet.info;
+  return [
+    info.occupation && `${SHEET.info.occupation}：${info.occupation}`,
+    info.age && `${SHEET.info.age}：${info.age}`,
+    info.sex && `${SHEET.info.sex}：${info.sex}`,
+    info.player && `${SHEET.info.player}：${info.player}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+/**
+ * 6 版的 CCFOLIA 角色資料（規格 3.11）：狀態 HP、MP、SAN（沒有幸運）；參數 STR…EDU（能力值表的合計）、DB、移動力，
+ * 參照式時接寫進參數的技能。
+ */
+function ccfoliaData6(sheet: Sheet): CcfoliaCharacterData {
+  const d = derived(sheet);
+  const C = S.ccfolia;
+  const st = effectiveStats(sheet);
+  const params: { label: string; value: string }[] = CHARACTERISTICS.map((k) => ({
+    label: k,
+    value: s(st[k]),
+  }));
+  params.push({ label: 'DB', value: d.db ?? '0' });
+  params.push({ label: C.mov6, value: s(d.mov) });
+  if (sheet.paletteRefs) {
+    const labels = sheetSkillParams(sheet).labels;
+    for (const sk of sheet.skills) {
+      const label = labels.get(sk.id);
+      const v = skillValue(sk, st);
+      if (label && v !== null) params.push({ label, value: String(v) });
+    }
+  }
+  return {
+    name: sheet.info.name.trim() || sheet.title.trim() || C.unnamed,
+    initiative: n(st.DEX),
+    externalUrl: '',
+    status: [
+      { label: 'HP', value: n(sheet.hp.current ?? d.hpMax), max: n(d.hpMax) },
+      { label: 'MP', value: n(sheet.mp.current ?? d.mpMax), max: n(d.mpMax) },
+      { label: 'SAN', value: n(sheet.san.current ?? d.sanStart), max: n(d.sanMax) },
+    ],
+    params,
+    commands: chatPalette(sheet),
+    memo: ccfoliaMemo(sheet),
+  };
+}
+
 /** CCFOLIA 角色資料（剪貼簿 JSON 的 data） */
 export function ccfoliaData(sheet: Sheet): CcfoliaCharacterData {
+  if (sheet.edition === 6) return ccfoliaData6(sheet);
   const d = derived(sheet);
   const C = S.ccfolia;
   const st = sheet.stats;
@@ -209,14 +365,7 @@ export function ccfoliaData(sheet: Sheet): CcfoliaCharacterData {
     }
   }
   const info = sheet.info;
-  const memo = [
-    info.occupation && `${SHEET.info.occupation}：${info.occupation}`,
-    info.age && `${SHEET.info.age}：${info.age}`,
-    info.sex && `${SHEET.info.sex}：${info.sex}`,
-    info.player && `${SHEET.info.player}：${info.player}`,
-  ]
-    .filter(Boolean)
-    .join('\n');
+  const memo = ccfoliaMemo(sheet);
   return {
     name: info.name.trim() || sheet.title.trim() || C.unnamed,
     initiative: n(st.DEX),

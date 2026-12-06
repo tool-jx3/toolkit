@@ -1,19 +1,29 @@
 /**
- * 戰鬥分頁（規格 F38～F42）：武器清單（名稱、使用的技能或直接填技能值、傷害、射程、攻擊次數、裝彈數、故障；
- * 新增、刪除、上下移）、傷害加值、體格、閃避。
+ * 戰鬥分頁（規格 F38～F42、F76、F80）：武器清單（名稱、使用的技能或直接填技能值、傷害、其他傷害式、射程、攻擊次數、裝彈數、故障；
+ * 新增、刪除、上下移）、傷害加值、體格（7 版）、閃避。
  */
 
 import type { Draft } from 'immer';
-import { ArrowDown, ArrowUp } from 'lucide-react';
-import { Field, FieldRow, IconButton, Section, Select, TextInput } from '@/ui';
+import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { Button, Field, FieldRow, IconButton, Section, Select, TextInput } from '@/ui';
 import { ItemListEditor } from '@/ui/ItemListEditor';
 import { OptionalNumberInput } from '@/ui/OptionalNumberInput';
-import { addWeapon, moveWeapon, removeWeapon, step, updateSheet } from './actions';
+import {
+  addExtraDamage,
+  addWeapon,
+  moveWeapon,
+  removeExtraDamage,
+  removeWeapon,
+  step,
+  updateExtraDamage,
+  updateSheet,
+} from './actions';
 import { AutoNumberField, AutoTextField } from './controls';
 import { type Sheet, WEAPON_SLOTS, type Weapon } from './model';
 import {
   autoDerived,
   derived,
+  effectiveStats,
   skillDisplayName,
   skillValue,
   thresholds,
@@ -36,12 +46,13 @@ function WeaponDetails({ weapon, sheet }: { weapon: Weapon; sheet: Sheet }) {
   const options = sheet.skills
     .filter((s) => skillDisplayName(s))
     .map((s) => {
-      const v = skillValue(s, sheet.stats);
+      const v = skillValue(s, effectiveStats(sheet));
       return { value: s.id, label: `${skillDisplayName(s)}${v === null ? '' : `（${v}）`}` };
     });
   const linked = weapon.skillId && sheet.skills.some((s) => s.id === weapon.skillId);
   const v = weaponValue(weapon, sheet);
-  const t = thresholds(v);
+  const six = sheet.edition === 6;
+  const t = six ? { hard: null, extreme: null } : thresholds(v);
   const text = (key: 'damage' | 'range' | 'attacks' | 'ammo' | 'malfunction', label: string) => (
     <Field label={label}>
       <TextInput
@@ -103,6 +114,7 @@ function WeaponDetails({ weapon, sheet }: { weapon: Weapon; sheet: Sheet }) {
         {text('damage', W.damage)}
         {text('range', W.range)}
       </FieldRow>
+      <ExtraDamages weapon={weapon} name={name} />
       <FieldRow columns={3}>
         {text('attacks', W.attacks)}
         {text('ammo', W.ammo)}
@@ -112,11 +124,61 @@ function WeaponDetails({ weapon, sheet }: { weapon: Weapon; sheet: Sheet }) {
   );
 }
 
+/** 其他傷害式（規格 F80）：名稱＋算式，可以新增、刪除 */
+function ExtraDamages({ weapon, name }: { weapon: Weapon; name: string }) {
+  const W = S.combat;
+  const list = weapon.damageMore ?? [];
+  return (
+    <Field label={W.extraDamage} hint={W.extraDamageHint}>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        {list.map((x, i) => (
+          <div
+            // biome-ignore lint/suspicious/noArrayIndexKey: 傷害式沒有 id，依位置
+            key={i}
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-1.5"
+          >
+            <TextInput
+              aria-label={`${W.extraDamageLabel(i + 2)}（${name}）`}
+              value={x.label}
+              placeholder={W.extraDamageLabelPlaceholder}
+              onChange={(e) => updateExtraDamage(weapon.id, i, { label: e.target.value })}
+            />
+            <TextInput
+              aria-label={`${W.extraDamageValue(i + 2)}（${name}）`}
+              value={x.value}
+              placeholder={W.extraDamageValuePlaceholder}
+              onChange={(e) => updateExtraDamage(weapon.id, i, { value: e.target.value })}
+            />
+            <IconButton
+              size="sm"
+              label={`${W.extraDamageRemove(i + 2)}（${name}）`}
+              icon={<Trash2 />}
+              onClick={() => removeExtraDamage(weapon.id, i)}
+            />
+          </div>
+        ))}
+        <div>
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<Plus />}
+            onClick={() => addExtraDamage(weapon.id)}
+            aria-label={`${W.extraDamageAdd}（${name}）`}
+          >
+            {W.extraDamageAdd}
+          </Button>
+        </div>
+      </div>
+    </Field>
+  );
+}
+
 export function CombatTab({ sheet }: { sheet: Sheet }) {
   const W = S.combat;
   const a = autoDerived(sheet);
   const d = derived(sheet);
   const dodge = d.dodge;
+  const six = sheet.edition === 6;
   const dt = thresholds(dodge);
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -171,33 +233,39 @@ export function CombatTab({ sheet }: { sheet: Sheet }) {
             label={W.db}
             value={sheet.db}
             auto={a.db}
-            formula={W.dbFormula}
+            formula={six ? W.dbFormula6 : W.dbFormula}
             onChange={(v) =>
               updateSheet((s) => {
                 s.db = v;
               })
             }
           />
-          <AutoNumberField
-            label={W.build}
-            value={sheet.build}
-            auto={a.build}
-            formula={W.dbFormula}
-            min={-9}
-            max={99}
-            onChange={(v) =>
-              updateSheet((s) => {
-                s.build = v;
-              })
-            }
-          />
+          {six ? null : (
+            <AutoNumberField
+              label={W.build}
+              value={sheet.build}
+              auto={a.build}
+              formula={W.dbFormula}
+              min={-9}
+              max={99}
+              onChange={(v) =>
+                updateSheet((s) => {
+                  s.build = v;
+                })
+              }
+            />
+          )}
         </FieldRow>
         <Field label={W.dodge} hint={W.dodgeHint(dodge === null ? '—' : String(dodge))}>
           <span
             className="flex h-8 items-center rounded-md border border-border px-2.5 text-sm tabular-nums text-muted"
             data-testid="combat-dodge"
           >
-            {dodge === null ? '—' : `${dodge}（${S.stats.halfFifth(dt.hard, dt.extreme)}）`}
+            {dodge === null
+              ? '—'
+              : six
+                ? String(dodge)
+                : `${dodge}（${S.stats.halfFifth(dt.hard, dt.extreme)}）`}
           </span>
         </Field>
       </Section>

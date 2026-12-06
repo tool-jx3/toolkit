@@ -6,14 +6,24 @@
  */
 import type { Draft } from 'immer';
 import type { Rect } from '@/core/image';
+import { convertEdition } from './edition';
+import { applyGrowthEntry, revertGrowthEntry } from './growth';
 import {
   currentSheet,
   duplicateSheet,
+  emptyStats6,
+  type GrowthEntry,
+  type GrowthItem,
   newSheet,
   newSkill,
   newWeapon,
+  nid,
   type Sheet,
+  type SheetEdition,
   type Skill,
+  type StatKey,
+  sheetEdition,
+  type Weapon,
 } from './model';
 import { assets, useSheets, useView } from './store';
 
@@ -45,12 +55,13 @@ export function updateSheet(recipe: (s: Draft<Sheet>) => void, id: string = curr
 
 export function addSheet(): void {
   step(() => {
-    /* CCFOLIA 輸出的選項（參照式聊天面板）跟著目前的角色卡 */
+    /* 版本、CCFOLIA 輸出的選項（參照式聊天面板、6 版的檢定指令）跟著目前的角色卡 */
     const cur = currentSheet(useSheets.getState().data, useView.getState().data.currentId);
     const s: Sheet = {
-      ...newSheet(),
+      ...newSheet(undefined, sheetEdition(cur)),
       ...(cur.paletteRefs ? { paletteRefs: true as const } : {}),
       ...(cur.paletteRefsPointsOnly ? { paletteRefsPointsOnly: true as const } : {}),
+      ...(cur.edition === 6 && cur.rollCommand === 'CCB' ? { rollCommand: 'CCB' as const } : {}),
     };
     useSheets.getState().update((d) => {
       d.sheets.push(s);
@@ -83,6 +94,37 @@ export function setPaletteOption(key: 'paletteRefs' | 'paletteRefsPointsOnly', o
       else delete s[key];
     }),
   );
+}
+
+/* ---------- 版本（2026-12-05） ---------- */
+
+/** 目前的角色卡換版本（一步復原） */
+export function setEdition(edition: SheetEdition): void {
+  step(() => {
+    const id = currentId();
+    useSheets.getState().update((d) => {
+      const i = d.sheets.findIndex((x) => x.id === id);
+      if (i >= 0) d.sheets[i] = convertEdition(d.sheets[i] as Sheet, edition);
+    });
+  });
+}
+
+/** 6 版的檢定指令（CC 時拿掉欄位） */
+export function setRollCommand(cmd: 'CC' | 'CCB'): void {
+  step(() =>
+    updateSheet((s) => {
+      if (cmd === 'CCB') s.rollCommand = 'CCB';
+      else delete s.rollCommand;
+    }),
+  );
+}
+
+/** 6 版的增加分、其他 */
+export function setStat6(part: 'add' | 'other', key: StatKey, v: number | null): void {
+  updateSheet((s) => {
+    if (!s.stats6) s.stats6 = emptyStats6();
+    s.stats6[part][key] = v;
+  });
 }
 
 export function renameSheet(id: string, title: string): void {
@@ -175,6 +217,45 @@ export function removeWeapon(id: string): void {
   });
 }
 
+/* ---------- 武器的其他傷害式（2026-12-05） ---------- */
+
+function withWeapon(id: string, recipe: (w: Draft<Weapon>) => void): void {
+  updateSheet((s) => {
+    const w = s.weapons.find((x) => x.id === id);
+    if (w) recipe(w);
+  });
+}
+
+export function addExtraDamage(weaponId: string): void {
+  step(() =>
+    withWeapon(weaponId, (w) => {
+      w.damageMore = [...(w.damageMore ?? []), { label: '', value: '' }];
+    }),
+  );
+}
+
+export function updateExtraDamage(
+  weaponId: string,
+  index: number,
+  patch: Partial<{ label: string; value: string }>,
+): void {
+  withWeapon(weaponId, (w) => {
+    const x = w.damageMore?.[index];
+    if (x) Object.assign(x, patch);
+  });
+}
+
+/** 刪掉一個傷害式（最後一個刪掉時拿掉欄位） */
+export function removeExtraDamage(weaponId: string, index: number): void {
+  step(() =>
+    withWeapon(weaponId, (w) => {
+      const list = (w.damageMore ?? []).filter((_, i) => i !== index);
+      if (list.length) w.damageMore = list;
+      else delete w.damageMore;
+    }),
+  );
+}
+
 export function moveWeapon(id: string, dir: -1 | 1): void {
   step(() => {
     updateSheet((s) => {
@@ -217,5 +298,90 @@ export function removePortrait(): void {
     updateSheet((s) => {
       s.portrait = null;
     });
+  });
+}
+
+/* ---------- 成長紀錄（2026-12-05，規格 F81～F83） ---------- */
+
+/** 今天（本機時間）的 YYYY-MM-DD */
+export function today(now: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+}
+
+export function newGrowthItem(target = ''): GrowthItem {
+  return { id: nid('i'), target, delta: null };
+}
+
+export function addGrowthEntry(): string {
+  return step(() => {
+    const e: GrowthEntry = {
+      id: nid('g'),
+      scenario: '',
+      date: today(),
+      items: [newGrowthItem()],
+      memo: '',
+      applied: false,
+    };
+    updateSheet((s) => {
+      s.growthLog = [...(s.growthLog ?? []), e];
+    });
+    return e.id;
+  });
+}
+
+export function updateGrowthEntry(id: string, recipe: (e: Draft<GrowthEntry>) => void): void {
+  updateSheet((s) => {
+    const e = s.growthLog?.find((x) => x.id === id);
+    if (e) recipe(e);
+  });
+}
+
+/** 刪掉一筆（套用過的變更留在角色卡上）；最後一筆刪掉時拿掉欄位 */
+export function removeGrowthEntry(id: string): void {
+  step(() =>
+    updateSheet((s) => {
+      const list = (s.growthLog ?? []).filter((e) => e.id !== id);
+      if (list.length) s.growthLog = list;
+      else delete s.growthLog;
+    }),
+  );
+}
+
+/** 套用到角色卡（一步復原）：每一項加上增減，記下套用前後的值 */
+export function applyGrowth(id: string): { missing: number } {
+  let missing = 0;
+  step(() =>
+    updateSheet((s) => {
+      missing = applyGrowthEntry(s as Sheet, id).missing;
+    }),
+  );
+  return { missing };
+}
+
+/** 取消套用（一步復原）：之後手動改過的照留（回傳照留的項數） */
+export function revertGrowth(id: string): { kept: number } {
+  let kept = 0;
+  step(() =>
+    updateSheet((s) => {
+      kept = revertGrowthEntry(s as Sheet, id).kept;
+    }),
+  );
+  return { kept };
+}
+
+/* ---------- 讀入（PNG 嵌入的角色卡、CCFOLIA 的角色 JSON；2026-12-05） ---------- */
+
+/** 讀進來的角色卡加在目前的角色卡下面並切過去（一步復原）；回傳新的 id */
+export function insertSheet(sheet: Sheet): string {
+  return step(() => {
+    const s: Sheet = { ...sheet, id: nid('c') };
+    const cur = currentId();
+    useSheets.getState().update((d) => {
+      const i = d.sheets.findIndex((x) => x.id === cur);
+      d.sheets.splice(i < 0 ? d.sheets.length : i + 1, 0, s);
+    });
+    selectSheet(s.id);
+    return s.id;
   });
 }

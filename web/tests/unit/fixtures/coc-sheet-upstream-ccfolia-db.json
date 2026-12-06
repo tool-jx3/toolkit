@@ -1,0 +1,850 @@
+{
+ "_comment": "65256619ko-sudo/TRPG_Char_Maker（5115b47，MIT）在瀏覽器裡（file://，擋掉外部連線）產生的 CCFOLIA 角色資料（獨立驗證者 2026-12-06 產生，scratchpad 的 up-1205/verify-coc/orig/）。negDb：B2cc（STR 7＋SIZ 7，DB −1D4，狀態 DB符号 −1，判定 CC，日本刀等帶 DB 的傷害式）；posDb：B1shotgun（STR 12＋SIZ 15，DB +1D4，判定 CCB，ショットガン的其他傷害式「近距離」「中距離」與名稱空白的「ダメージ4」）。",
+ "negDb": {
+  "kind": "character",
+  "data": {
+   "name": "B2cc",
+   "memo": "職業：探偵\n年齢：31\n性別：男\n自由メモ",
+   "initiative": 16,
+   "externalUrl": "",
+   "commands": "C({SAN}*0.8) 【一日の終わり】\nCC<={目星} 【目星】\nCC<={聞き耳} 【聞き耳】\nCC<={図書館} 【図書館】\nCC<={こぶし} 【こぶし】\n1D3-{DB個数}D{DB面} 【こぶし】\nCC<={DEX}*2 【回避】\n1d100<={SAN} 【正気度ロール】\nCC<={アイデア} 【アイデア】\nCC<={幸運} 【幸運】\nCC<={知識} 【知識】\nCC<={キック} 【キック】\n1D6-{DB個数}D{DB面} 【キック】\nCC<={頭突き} 【頭突き】\n1D4-{DB個数}D{DB面} 【頭突き】\nCC<={組み付き} 【組み付き】\nCC<={マーシャルアーツ} 【マーシャルアーツ】\nCC<={投擲} 【投擲】\nCC<={拳銃} 【拳銃】\nCC<={サブマシンガン} 【サブマシンガン】\nCC<={ショットガン} 【ショットガン】\nCC<={マシンガン} 【マシンガン】\nCC<={ライフル} 【ライフル】\nCC<={弓} 【弓】\nCC<={火炎放射器} 【火炎放射器】\nCC<={隠す} 【隠す】\nCC<={隠れる} 【隠れる】\nCC<={忍び歩き} 【忍び歩き】\nCC<={跳躍} 【跳躍】\nCC<={登攀} 【登攀】\nCC<={水泳} 【水泳】\nCC<={運転} 【運転】\nCC<={操縦} 【操縦】\nCC<={ナビゲート} 【ナビゲート】\nCC<={乗馬} 【乗馬】\nCC<={サバイバル} 【サバイバル】\nCC<={重機械操作} 【重機械操作】\nCC<={機械修理} 【機械修理】\nCC<={電気修理} 【電気修理】\nCC<={鍵開け} 【鍵開け】\nCC<={追跡} 【追跡】\nCC<={説得} 【説得】\nCC<={言いくるめ} 【言いくるめ】\nCC<={信用} 【信用】\nCC<={値切り} 【値切り】\nCC<={EDU}*5 【母国語】\nCC<={他の言語} 【他の言語】\nCC<={応急手当} 【応急手当】\nCC<={医学} 【医学】\nCC<={精神分析} 【精神分析】\nCC<={薬学} 【薬学】\nCC<={心理学} 【心理学】\nCC<={オカルト} 【オカルト】\nCC<={歴史} 【歴史】\nCC<={クトゥルフ神話} 【クトゥルフ神話】\nCC<={生物学} 【生物学】\nCC<={地質学} 【地質学】\nCC<={化学} 【化学】\nCC<={物理学} 【物理学】\nCC<={天文学} 【天文学】\nCC<={博物学} 【博物学】\nCC<={考古学} 【考古学】\nCC<={人類学} 【人類学】\nCC<={法律} 【法律】\nCC<={経理} 【経理】\nCC<={コンピューター} 【コンピューター】\nCC<={電子工学} 【電子工学】\nCC<={鑑定} 【鑑定】\nCC<={写真術} 【写真術】\nCC<={製作} 【製作】\nCC<={芸術} 【芸術】\nCC<={変装} 【変装】\nCC<={言語学} 【言語学】\nCC<={日本刀} 【日本刀】\n1D10-{DB個数}D{DB面} 【日本刀】\nCC<={STR}*5 【STR × 5】\nCC<={CON}*5 【CON × 5】\nCC<={POW}*5 【POW × 5】\nCC<={DEX}*5 【DEX × 5】\nCC<={APP}*5 【APP × 5】\nCC<={SIZ}*5 【SIZ × 5】\nCC<={INT}*5 【INT × 5】\nCC<={EDU}*5 【EDU × 5】",
+   "status": [
+    {
+     "label": "HP",
+     "value": 8,
+     "max": 8
+    },
+    {
+     "label": "MP",
+     "value": 8,
+     "max": 8
+    },
+    {
+     "label": "SAN",
+     "value": 40,
+     "max": 40
+    },
+    {
+     "label": "アイデア",
+     "value": 55,
+     "max": 55
+    },
+    {
+     "label": "幸運",
+     "value": 40,
+     "max": 40
+    },
+    {
+     "label": "知識",
+     "value": 90,
+     "max": 90
+    },
+    {
+     "label": "こぶし",
+     "value": 50,
+     "max": 50
+    },
+    {
+     "label": "キック",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "頭突き",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "組み付き",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "マーシャルアーツ",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "回避",
+     "value": 32,
+     "max": 32
+    },
+    {
+     "label": "投擲",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "拳銃",
+     "value": 20,
+     "max": 20
+    },
+    {
+     "label": "サブマシンガン",
+     "value": 15,
+     "max": 15
+    },
+    {
+     "label": "ショットガン",
+     "value": 30,
+     "max": 30
+    },
+    {
+     "label": "マシンガン",
+     "value": 15,
+     "max": 15
+    },
+    {
+     "label": "ライフル",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "弓",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "火炎放射器",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "目星",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "聞き耳",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "図書館",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "隠す",
+     "value": 15,
+     "max": 15
+    },
+    {
+     "label": "隠れる",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "忍び歩き",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "跳躍",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "登攀",
+     "value": 40,
+     "max": 40
+    },
+    {
+     "label": "水泳",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "運転",
+     "value": 20,
+     "max": 20
+    },
+    {
+     "label": "操縦",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "ナビゲート",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "乗馬",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "サバイバル",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "重機械操作",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "機械修理",
+     "value": 20,
+     "max": 20
+    },
+    {
+     "label": "電気修理",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "鍵開け",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "追跡",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "説得",
+     "value": 15,
+     "max": 15
+    },
+    {
+     "label": "言いくるめ",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "信用",
+     "value": 15,
+     "max": 15
+    },
+    {
+     "label": "値切り",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "母国語",
+     "value": 90,
+     "max": 90
+    },
+    {
+     "label": "他の言語",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "応急手当",
+     "value": 30,
+     "max": 30
+    },
+    {
+     "label": "医学",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "精神分析",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "薬学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "心理学",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "オカルト",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "歴史",
+     "value": 20,
+     "max": 20
+    },
+    {
+     "label": "クトゥルフ神話",
+     "value": 0,
+     "max": 0
+    },
+    {
+     "label": "生物学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "地質学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "化学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "物理学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "天文学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "博物学",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "考古学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "人類学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "法律",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "経理",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "コンピューター",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "電子工学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "鑑定",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "写真術",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "製作",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "芸術",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "変装",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "言語学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "日本刀",
+     "value": 55,
+     "max": 55
+    },
+    {
+     "label": "DB個数",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "DB面",
+     "value": 4,
+     "max": 4
+    },
+    {
+     "label": "DB符号",
+     "value": -1,
+     "max": -1
+    }
+   ],
+   "params": [
+    {
+     "label": "STR",
+     "value": "7"
+    },
+    {
+     "label": "CON",
+     "value": "9"
+    },
+    {
+     "label": "POW",
+     "value": "8"
+    },
+    {
+     "label": "DEX",
+     "value": "16"
+    },
+    {
+     "label": "APP",
+     "value": "13"
+    },
+    {
+     "label": "SIZ",
+     "value": "7"
+    },
+    {
+     "label": "INT",
+     "value": "11"
+    },
+    {
+     "label": "EDU",
+     "value": "18"
+    }
+   ]
+  }
+ },
+ "posDb": {
+  "kind": "character",
+  "data": {
+   "name": "B1shotgun",
+   "memo": "",
+   "initiative": 11,
+   "externalUrl": "",
+   "commands": "C({SAN}*0.8) 【一日の終わり】\nCCB<={目星} 【目星】\nCCB<={聞き耳} 【聞き耳】\nCCB<={図書館} 【図書館】\nCCB<={こぶし} 【こぶし】\n1D3+{DB個数}D{DB面} 【こぶし】\nCCB<={DEX}*2 【回避】\n1d100<={SAN} 【正気度ロール】\nCCB<={アイデア} 【アイデア】\nCCB<={幸運} 【幸運】\nCCB<={知識} 【知識】\nCCB<={キック} 【キック】\n1D6+{DB個数}D{DB面} 【キック】\nCCB<={頭突き} 【頭突き】\n1D4+{DB個数}D{DB面} 【頭突き】\nCCB<={組み付き} 【組み付き】\nCCB<={マーシャルアーツ} 【マーシャルアーツ】\nCCB<={投擲} 【投擲】\nCCB<={拳銃} 【拳銃】\nCCB<={サブマシンガン} 【サブマシンガン】\nCCB<={ショットガン} 【ショットガン】\nCCB<={マシンガン} 【マシンガン】\nCCB<={ライフル} 【ライフル】\nCCB<={弓} 【弓】\nCCB<={火炎放射器} 【火炎放射器】\nCCB<={隠す} 【隠す】\nCCB<={隠れる} 【隠れる】\nCCB<={忍び歩き} 【忍び歩き】\nCCB<={跳躍} 【跳躍】\nCCB<={登攀} 【登攀】\nCCB<={水泳} 【水泳】\nCCB<={運転} 【運転】\nCCB<={操縦} 【操縦】\nCCB<={ナビゲート} 【ナビゲート】\nCCB<={乗馬} 【乗馬】\nCCB<={サバイバル} 【サバイバル】\nCCB<={重機械操作} 【重機械操作】\nCCB<={機械修理} 【機械修理】\nCCB<={電気修理} 【電気修理】\nCCB<={鍵開け} 【鍵開け】\nCCB<={追跡} 【追跡】\nCCB<={説得} 【説得】\nCCB<={言いくるめ} 【言いくるめ】\nCCB<={信用} 【信用】\nCCB<={値切り} 【値切り】\nCCB<={EDU}*5 【母国語】\nCCB<={他の言語} 【他の言語】\nCCB<={応急手当} 【応急手当】\nCCB<={医学} 【医学】\nCCB<={精神分析} 【精神分析】\nCCB<={薬学} 【薬学】\nCCB<={心理学} 【心理学】\nCCB<={オカルト} 【オカルト】\nCCB<={歴史} 【歴史】\nCCB<={クトゥルフ神話} 【クトゥルフ神話】\nCCB<={生物学} 【生物学】\nCCB<={地質学} 【地質学】\nCCB<={化学} 【化学】\nCCB<={物理学} 【物理学】\nCCB<={天文学} 【天文学】\nCCB<={博物学} 【博物学】\nCCB<={考古学} 【考古学】\nCCB<={人類学} 【人類学】\nCCB<={法律} 【法律】\nCCB<={経理} 【経理】\nCCB<={コンピューター} 【コンピューター】\nCCB<={電子工学} 【電子工学】\nCCB<={鑑定} 【鑑定】\nCCB<={写真術} 【写真術】\nCCB<={製作} 【製作】\nCCB<={芸術} 【芸術】\nCCB<={変装} 【変装】\nCCB<={言語学} 【言語学】\nCCB<={ショットガン} 【ショットガン】\n4D6 【ショットガン】\n4D6 【ショットガン（近距離）】\n2D6 【ショットガン（中距離）】\n1D6+{DB個数}D{DB面} 【ショットガン（ダメージ4）】\nCCB<={ナイフ} 【ナイフ】\n1D4+2+{DB個数}D{DB面} 【ナイフ】\nCCB<={STR}*5 【STR × 5】\nCCB<={CON}*5 【CON × 5】\nCCB<={POW}*5 【POW × 5】\nCCB<={DEX}*5 【DEX × 5】\nCCB<={APP}*5 【APP × 5】\nCCB<={SIZ}*5 【SIZ × 5】\nCCB<={INT}*5 【INT × 5】\nCCB<={EDU}*5 【EDU × 5】",
+   "status": [
+    {
+     "label": "HP",
+     "value": 14,
+     "max": 14
+    },
+    {
+     "label": "MP",
+     "value": 14,
+     "max": 14
+    },
+    {
+     "label": "SAN",
+     "value": 70,
+     "max": 70
+    },
+    {
+     "label": "アイデア",
+     "value": 80,
+     "max": 80
+    },
+    {
+     "label": "幸運",
+     "value": 70,
+     "max": 70
+    },
+    {
+     "label": "知識",
+     "value": 75,
+     "max": 75
+    },
+    {
+     "label": "こぶし",
+     "value": 50,
+     "max": 50
+    },
+    {
+     "label": "キック",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "頭突き",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "組み付き",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "マーシャルアーツ",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "回避",
+     "value": 22,
+     "max": 22
+    },
+    {
+     "label": "投擲",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "拳銃",
+     "value": 20,
+     "max": 20
+    },
+    {
+     "label": "サブマシンガン",
+     "value": 15,
+     "max": 15
+    },
+    {
+     "label": "ショットガン",
+     "value": 30,
+     "max": 30
+    },
+    {
+     "label": "マシンガン",
+     "value": 15,
+     "max": 15
+    },
+    {
+     "label": "ライフル",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "弓",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "火炎放射器",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "目星",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "聞き耳",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "図書館",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "隠す",
+     "value": 15,
+     "max": 15
+    },
+    {
+     "label": "隠れる",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "忍び歩き",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "跳躍",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "登攀",
+     "value": 40,
+     "max": 40
+    },
+    {
+     "label": "水泳",
+     "value": 25,
+     "max": 25
+    },
+    {
+     "label": "運転",
+     "value": 20,
+     "max": 20
+    },
+    {
+     "label": "操縦",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "ナビゲート",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "乗馬",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "サバイバル",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "重機械操作",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "機械修理",
+     "value": 20,
+     "max": 20
+    },
+    {
+     "label": "電気修理",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "鍵開け",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "追跡",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "説得",
+     "value": 15,
+     "max": 15
+    },
+    {
+     "label": "言いくるめ",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "信用",
+     "value": 15,
+     "max": 15
+    },
+    {
+     "label": "値切り",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "母国語",
+     "value": 75,
+     "max": 75
+    },
+    {
+     "label": "他の言語",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "応急手当",
+     "value": 30,
+     "max": 30
+    },
+    {
+     "label": "医学",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "精神分析",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "薬学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "心理学",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "オカルト",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "歴史",
+     "value": 20,
+     "max": 20
+    },
+    {
+     "label": "クトゥルフ神話",
+     "value": 0,
+     "max": 0
+    },
+    {
+     "label": "生物学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "地質学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "化学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "物理学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "天文学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "博物学",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "考古学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "人類学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "法律",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "経理",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "コンピューター",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "電子工学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "鑑定",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "写真術",
+     "value": 10,
+     "max": 10
+    },
+    {
+     "label": "製作",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "芸術",
+     "value": 5,
+     "max": 5
+    },
+    {
+     "label": "変装",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "言語学",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "ショットガン",
+     "value": 30,
+     "max": 30
+    },
+    {
+     "label": "ナイフ",
+     "value": 45,
+     "max": 45
+    },
+    {
+     "label": "DB個数",
+     "value": 1,
+     "max": 1
+    },
+    {
+     "label": "DB面",
+     "value": 4,
+     "max": 4
+    },
+    {
+     "label": "DB符号",
+     "value": 1,
+     "max": 1
+    }
+   ],
+   "params": [
+    {
+     "label": "STR",
+     "value": "12"
+    },
+    {
+     "label": "CON",
+     "value": "13"
+    },
+    {
+     "label": "POW",
+     "value": "14"
+    },
+    {
+     "label": "DEX",
+     "value": "11"
+    },
+    {
+     "label": "APP",
+     "value": "10"
+    },
+    {
+     "label": "SIZ",
+     "value": "15"
+    },
+    {
+     "label": "INT",
+     "value": "16"
+    },
+    {
+     "label": "EDU",
+     "value": "15"
+    }
+   ]
+  }
+ }
+}

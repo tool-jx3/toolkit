@@ -8,11 +8,11 @@ import { create } from 'zustand';
 import { mmToPx, stepZoom } from '@/core/paged';
 import { Button, IconButton, Notice } from '@/ui';
 import { PagedViewport, type PagedViewportHandle } from '@/ui/PagedViewport';
-import { ASSET_LINES, GEAR_LINES, type Sheet, SKILL_SLOTS, WEAPON_SLOTS } from './model';
+import { ASSET_LINES, GEAR_LINES, type Sheet, skillSlots, WEAPON_SLOTS } from './model';
 import { usePortraitUrl } from './portrait';
 import { usedLines } from './rules';
 import { SheetView } from './SheetView';
-import { SCREEN_CSS, SHEET_CSS } from './sheetCss';
+import { SCREEN_CSS, SHEET_CSS, SHEET6_CSS } from './sheetCss';
 import { useView } from './store';
 import { S } from './strings';
 
@@ -34,7 +34,7 @@ function useSheetStyle(): void {
       el.id = 'coc-sheet-style';
       document.head.appendChild(el);
     }
-    el.textContent = `${SHEET_CSS}\n${SCREEN_CSS}`;
+    el.textContent = `${SHEET_CSS}\n${SHEET6_CSS}\n${SCREEN_CSS}`;
   }, []);
 }
 
@@ -102,7 +102,8 @@ export function Preview({ sheet }: { sheet: Sheet }) {
   };
 
   const notices: string[] = [];
-  if (sheet.skills.length > SKILL_SLOTS) notices.push(S.skills.printLimit(sheet.skills.length));
+  const { slots } = skillSlots(sheet);
+  if (sheet.skills.length > slots) notices.push(S.skills.printLimit(sheet.skills.length, slots));
   if (sheet.weapons.length > WEAPON_SLOTS) notices.push(S.combat.printLimit(sheet.weapons.length));
   /* 裝備、資產的「其他」超過紙面的行數（舊版用 Enter 一直加行的存檔搬過來時會遇到，F52） */
   const gearLines = usedLines(sheet.gear);
@@ -112,7 +113,7 @@ export function Preview({ sheet }: { sheet: Sheet }) {
   if (overflow.length) notices.push(S.preview.overflow(overflow.join('、')));
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2 lg:min-h-[23rem] lg:flex-1">
       <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label={S.preview.zoom}>
         <IconButton
           label={S.preview.zoomOut}
@@ -161,7 +162,7 @@ export function Preview({ sheet }: { sheet: Sheet }) {
         maxZoom={ZOOM_MAX}
         padding={12}
         aria-label={S.preview.region}
-        className="h-[60dvh] rounded-md bg-surface-2 lg:h-[calc(100dvh-21rem)] lg:min-h-80"
+        className="h-[60dvh] rounded-md bg-surface-2 lg:h-auto lg:min-h-0 lg:flex-1"
       >
         <div ref={host} data-testid="sheet-paper">
           <SheetView sheet={sheet} portraitUrl={portraitUrl} screen />

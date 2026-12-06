@@ -1,5 +1,5 @@
 /**
- * 技能分頁（規格 F28～F37）：技能點數（職業 EDU×4、興趣 INT×2，已用／總數）、技能表
+ * 技能分頁（規格 F28～F37、F77、F81）：技能點數（職業 EDU×4、興趣 INT×2，已用／總數）、技能表
  * （成長勾選、名稱／專長、初始、職業、興趣、成長、技能值〔空白＝自動〕、困難／極限；插入、刪除、拖曳或 Alt＋↑／↓ 調整順序；搜尋）。
  */
 import { GripVertical, Plus, RotateCcw, Trash2 } from 'lucide-react';
@@ -28,12 +28,15 @@ import {
   updateSkill,
 } from './actions';
 import { AutoNumberField } from './controls';
-import { type Sheet, SKILL_SLOTS, type Skill } from './model';
+import { GrowthSection } from './GrowthSection';
+import { type Sheet, type Skill, type SkillBase, skillSlots } from './model';
 import {
   autoDerived,
   autoSkillValue,
   baseLabel,
   baseValue,
+  effectiveStats,
+  isFormulaBase,
   skillDisplayName,
   thresholds,
   usedPoints,
@@ -105,9 +108,15 @@ interface RowProps {
   index: number;
   stats: Sheet['stats'];
   dragging: boolean;
+  /** 6 版：沒有困難／極限 */
+  six?: boolean;
 }
 
-const SkillRow = memo(function SkillRow({ skill, index, stats }: RowProps) {
+/** 依屬性算的初始值還算不出來時的寫法 */
+const baseShort = (b: SkillBase): string =>
+  b === 'DEX/2' ? 'DEX½' : b === 'DEX*2' ? 'DEX×2' : b === 'EDU*5' ? 'EDU×5' : 'EDU';
+
+const SkillRow = memo(function SkillRow({ skill, index, stats, six }: RowProps) {
   const nameRef = useRef<HTMLInputElement>(null);
   const focusMe = useFocusRow((f) => f.id === skill.id);
   useEffect(() => {
@@ -120,7 +129,7 @@ const SkillRow = memo(function SkillRow({ skill, index, stats }: RowProps) {
   const total = skill.value ?? auto;
   const t = thresholds(total);
   const set = (recipe: (k: Skill) => void) => updateSkill(skill.id, recipe);
-  const formula = skill.base === 'DEX/2' || skill.base === 'EDU';
+  const formula = isFormulaBase(skill.base);
   const pts = (key: 'occupation' | 'interest' | 'growth', text: string) => (
     <div className="cs-pt">
       <span aria-hidden className="cs-nl">
@@ -211,7 +220,7 @@ const SkillRow = memo(function SkillRow({ skill, index, stats }: RowProps) {
               <span
                 title={S.skills.baseFormula(baseLabel(skill.base), baseValue(skill.base, stats))}
               >
-                {baseValue(skill.base, stats) ?? (skill.base === 'DEX/2' ? 'DEX½' : 'EDU')}
+                {baseValue(skill.base, stats) ?? baseShort(skill.base)}
               </span>
             </span>
           ) : (
@@ -253,15 +262,19 @@ const SkillRow = memo(function SkillRow({ skill, index, stats }: RowProps) {
           }
         />
       </span>
-      <span className="a-thr text-xs text-muted tabular-nums whitespace-nowrap">
-        <span aria-hidden className="cs-nl">
-          {C.thresholdsShort}
+      {six ? (
+        <span className="a-thr" />
+      ) : (
+        <span className="a-thr text-xs text-muted tabular-nums whitespace-nowrap">
+          <span aria-hidden className="cs-nl">
+            {C.thresholdsShort}
+          </span>
+          <span className="cs-tv" data-testid="skill-thresholds">
+            <span className="sr-only">{`${C.thresholds}（${label}）：`}</span>
+            {t.hard === null ? '—' : `${t.hard}／${t.extreme}`}
+          </span>
         </span>
-        <span className="cs-tv" data-testid="skill-thresholds">
-          <span className="sr-only">{`${C.thresholds}（${label}）：`}</span>
-          {t.hard === null ? '—' : `${t.hard}／${t.extreme}`}
-        </span>
-      </span>
+      )}
       <span className="a-act">
         {skill.value !== null ? (
           <IconButton
@@ -296,6 +309,7 @@ const SkillRow = memo(function SkillRow({ skill, index, stats }: RowProps) {
 
 function Budget({ sheet }: { sheet: Sheet }) {
   const a = autoDerived(sheet).budget;
+  const six = sheet.edition === 6;
   const used = usedPoints(sheet);
   const status = (u: number, total: number | null) => {
     const over = total !== null && u > total ? u - total : 0;
@@ -318,7 +332,7 @@ function Budget({ sheet }: { sheet: Sheet }) {
             label={S.skills.occupation}
             value={sheet.budget.occupation}
             auto={a.occupation}
-            formula={S.skills.occupationFormula}
+            formula={six ? S.skills.occupationFormula6 : S.skills.occupationFormula}
             max={9999}
             onChange={(v) =>
               updateSheet((s) => {
@@ -335,7 +349,7 @@ function Budget({ sheet }: { sheet: Sheet }) {
             label={S.skills.interest}
             value={sheet.budget.interest}
             auto={a.interest}
-            formula={S.skills.interestFormula}
+            formula={six ? S.skills.interestFormula6 : S.skills.interestFormula}
             max={9999}
             onChange={(v) =>
               updateSheet((s) => {
@@ -366,7 +380,15 @@ export function SkillsTab({ sheet }: { sheet: Sheet }) {
   const items = q
     ? sheet.skills.filter((s) => `${s.name} ${s.specialty}`.toLowerCase().includes(q))
     : sheet.skills;
-  const over = sheet.skills.length > SKILL_SLOTS;
+  const { slots } = skillSlots(sheet);
+  const over = sheet.skills.length > slots;
+  const { edition, stats: base, stats6 } = sheet;
+  const six = edition === 6;
+  /* 6 版是能力值表的合計（新的物件）：只在屬性改變時重算，技能列才不會每次都重畫 */
+  const stats = useMemo(
+    () => effectiveStats({ edition, stats: base, stats6 }),
+    [edition, base, stats6],
+  );
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <Budget sheet={sheet} />
@@ -388,7 +410,9 @@ export function SkillsTab({ sheet }: { sheet: Sheet }) {
           />
         </Field>
         {over ? (
-          <p className="m-0 text-sm text-warning">{S.skills.printLimit(sheet.skills.length)}</p>
+          <p className="m-0 text-sm text-warning">
+            {S.skills.printLimit(sheet.skills.length, slots)}
+          </p>
         ) : null}
         <div className="cs-skt">
           <div className="cs-skr cs-skh" aria-hidden>
@@ -402,7 +426,7 @@ export function SkillsTab({ sheet }: { sheet: Sheet }) {
               <span>{C.growth}</span>
             </span>
             <span className="a-total text-center">{C.total}</span>
-            <span className="a-thr text-center">{C.thresholds}</span>
+            <span className="a-thr text-center">{six ? '' : C.thresholds}</span>
             <span className="a-act" />
           </div>
           <SortableList<Skill>
@@ -417,15 +441,14 @@ export function SkillsTab({ sheet }: { sheet: Sheet }) {
             onMoveStart={gesture.begin}
             onMoveEnd={gesture.commit}
             empty={S.skills.filterEmpty}
-            itemClassName={(s) =>
-              sheet.skills.indexOf(s) >= SKILL_SLOTS ? 'opacity-60' : undefined
-            }
+            itemClassName={(s) => (sheet.skills.indexOf(s) >= slots ? 'opacity-60' : undefined)}
             renderItem={(s, st) => (
               <SkillRow
                 skill={s}
                 index={sheet.skills.indexOf(s)}
-                stats={sheet.stats}
+                stats={stats}
                 dragging={st.dragging}
+                six={six}
               />
             )}
           />
@@ -441,6 +464,7 @@ export function SkillsTab({ sheet }: { sheet: Sheet }) {
           </Button>
         </div>
       </Section>
+      <GrowthSection sheet={sheet} />
     </div>
   );
 }

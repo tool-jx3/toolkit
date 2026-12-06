@@ -16,6 +16,33 @@ export function portraitSize(crop: Rect): { width: number; height: number } {
   return { width, height: Math.max(1, Math.round(width / PORTRAIT_ASPECT)) };
 }
 
+/** PNG 嵌入角色卡時的頭像寬度上限（px；2026-12-05） */
+export const EMBED_PORTRAIT_WIDTH = 320;
+
+/**
+ * 嵌進 PNG 的頭像（規格 3.13）：裁好的範圍縮到寬最多 320 px，存成 WebP（品質 0.85；瀏覽器不能存 WebP 時是 PNG）。
+ * 沒有頭像、讀不到時 null。
+ */
+export async function portraitForEmbed(
+  portrait: Portrait | null,
+): Promise<{ type: string; bytes: Uint8Array } | null> {
+  if (!portrait) return null;
+  const bitmap = await assets.bitmap(portrait.assetId);
+  if (!bitmap) return null;
+  const { crop } = portrait;
+  const width = Math.max(1, Math.min(EMBED_PORTRAIT_WIDTH, Math.round(crop.width)));
+  const height = Math.max(1, Math.round(width / PORTRAIT_ASPECT));
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bitmap, crop.x, crop.y, crop.width, crop.height, 0, 0, width, height);
+  const blob = await canvasToBlob(canvas, 'image/webp', 0.85);
+  return { type: blob.type || 'image/png', bytes: new Uint8Array(await blob.arrayBuffer()) };
+}
+
 /** 裁好的頭像（物件網址；沒有頭像、圖片讀不到時 null） */
 export function usePortraitUrl(portrait: Portrait | null): string | null {
   const bitmap = useAssetBitmap(assets, portrait?.assetId ?? null);

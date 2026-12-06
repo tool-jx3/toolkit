@@ -30,10 +30,15 @@ SOFTWARE.
 
 ----------------------------------------------------------------------
 
-65256619ko-sudo/TRPG_Char_Maker（https://github.com/65256619ko-sudo/TRPG_Char_Maker，commit 57d61bf，2026-11-20）
+65256619ko-sudo/TRPG_Char_Maker（https://github.com/65256619ko-sudo/TRPG_Char_Maker，commit 57d61bf，2026-11-20；commit 5115b47，2026-12-05）
 
 適用於 2026-11-20 參考它的做法改寫的「參照式聊天面板」（技能寫進參數、聊天面板用 {技能名} 參照、算式裡的名稱換成參照）：
 `output.ts` 的 chatPalette（參照式）、ccfoliaData 的技能參數、sheetSkillParams，以及共用的 `web/src/core/coc/palette.ts`。
+
+以及 2026-12-05（commit 5115b47）參考它改寫的：6 版模式（`model.ts` 的 SKILL_CATALOG_6 與 `strings.ts` 的 SKILL_NAMES_6
+——6 版的基本技能清單與初始值照原作，名稱譯成繁中；能力值表的基本／增加分／其他；`rules.ts` 的 6 版計算）、成長紀錄（`growth.ts`、
+`GrowthSection.tsx`）、一把武器好幾個有名稱的傷害式（`output.ts` 的 damageLines）、PNG 嵌入角色資料（`embed.ts`）、
+讀回 CCFOLIA 的角色資料（`ccfoliaImport.ts`，含原作的日文技能名稱對照）、分享連結（`share.ts`）。
 
 MIT License
 
