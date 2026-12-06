@@ -9,9 +9,8 @@
 
 ## 進行中
 
-- **重構**（使用者 2026-12-05 從盤點的建議裡全選；12-06 四件新功能合併之後開始。「工具清單單一來源＋文件自動產生」與「共用層的小修一批」12-06 完成，紀錄在 `docs/refactor/internal/2026-12-docs.md`、`2026-12-shared.md`）：
-  1. 每頁只載用到的元件：`@/ui`、`@/ccfolia` 的 barrel 標成沒有副作用並調整 chunk 切分（盤點的試算：平均每頁 974 → 798 kB、首頁 857 → 449 kB）。
-  2. 動畫預覽不要每格重繪：共用的 `usePlayback` 每格 setState，18 個工具的整個 App 每格重新 render（char-cutin、magic-circle 最明顯）。
+- **重構**（使用者 2026-12-05 從盤點的建議裡全選；12-06 四件新功能合併之後開始。「工具清單單一來源＋文件自動產生」「共用層的小修一批」「每頁只載用到的元件」12-06 完成，紀錄在 `docs/refactor/internal/2026-12-docs.md`、`2026-12-shared.md`、`2026-12-bundle.md`）：
+  1. 動畫預覽不要每格重繪：共用的 `usePlayback` 每格 setState，18 個工具的整個 App 每格重新 render（char-cutin、magic-circle 最明顯）。
 
 ## 一、已收錄工具的原作更新
 
