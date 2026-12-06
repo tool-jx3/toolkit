@@ -447,3 +447,43 @@ export function mergeRuns(plan: Plan, caption: CaptionLayer | null): FrameRun[] 
     if (r.done) return r.value;
   }
 }
+
+/**
+ * 分段算合併結果（2026-12-06：碎裂與燃燒的預覽用）：每次 `run(done)` 畫幾格，`done()` 回傳 true 就先停，
+ * 下次接著算；全部算完時回傳合併結果（和 mergeRuns 相同），還沒算完回傳 null。
+ * 一格一格比較相鄰的影格（同 renderRuns 的規則），所以合併的結果、影格數、延遲都和一次算完相同。
+ */
+export function stepwiseRuns(plan: Plan, caption: CaptionLayer | null) {
+  const size = plan.width * plan.height * 4;
+  let prev = new Uint8ClampedArray(size);
+  let cur = new Uint8ClampedArray(size);
+  const runs: FrameRun[] = [];
+  let pending: FrameRun | null = null;
+  let i = 0;
+  return {
+    run(done: () => boolean): FrameRun[] | null {
+      while (i < plan.frames.length) {
+        const frame = plan.frames[i];
+        renderFrame(plan, frame, caption, cur);
+        if (pending && sameFrame(prev, cur)) {
+          pending.count++;
+          pending.ms += frame.ms;
+        } else {
+          if (pending) runs.push(pending);
+          pending = { first: i, count: 1, ms: frame.ms };
+          /* 這一格是下一段比較的基準 */
+          const t = prev;
+          prev = cur;
+          cur = t;
+        }
+        i++;
+        if (i < plan.frames.length && done()) return null;
+      }
+      if (pending) {
+        runs.push(pending);
+        pending = null;
+      }
+      return runs;
+    },
+  };
+}

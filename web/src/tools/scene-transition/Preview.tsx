@@ -29,10 +29,21 @@ import { useEffectImage } from './EffectImage';
 import { effectById } from './effects';
 import { exportTransition } from './exporter';
 import { ensureCaptionFont, isWebFont } from './fonts';
+import { isFxShape } from './fx';
 import { usesImage } from './model';
 import { PortraitControls, PortraitHandles, PortraitImage, useAssetUrl } from './Portrait';
 import { assets, BACKGROUNDS, keptAssetIds, usePreview } from './previewStore';
-import { mergeRuns, PREVIEW_SIZE, planOf, renderFrame, runDelayMs } from './render';
+import {
+  type CaptionLayer,
+  type FrameRun,
+  mergeRuns,
+  type Plan,
+  PREVIEW_SIZE,
+  planOf,
+  renderFrame,
+  runDelayMs,
+  stepwiseRuns,
+} from './render';
 import { type ExportFormatId, type Settings, sizeOf } from './settings';
 import { patch, setValue, takeImmediate, useSt } from './store';
 import { S } from './strings';
@@ -86,6 +97,36 @@ function useCaptionLayer(view: Settings, scale: number) {
   return { layer, font };
 }
 
+/**
+ * 合併後的影格（狀態列的影格數與秒數）。
+ * 碎裂與燃燒（2026-12-06）每一格都重，一次算完要 0.2～0.4 秒、拖滑桿會頓：改成分段算（每段約 12 ms，讓出主執行緒），
+ * 設定又改了就丟掉算到一半的、只算最新的；算完之前是 null。其他效果照舊一次算完（和以前相同）。
+ */
+function useMergedRuns(plan: Plan, layer: CaptionLayer | null): FrameRun[] | null {
+  const sliced = isFxShape(plan.shape);
+  const sync = useMemo(() => (sliced ? null : mergeRuns(plan, layer)), [plan, layer, sliced]);
+  const [done, setDone] = useState<{
+    plan: Plan;
+    layer: CaptionLayer | null;
+    runs: FrameRun[];
+  } | null>(null);
+  useEffect(() => {
+    if (!sliced) return;
+    const job = stepwiseRuns(plan, layer);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const step = () => {
+      const t0 = performance.now();
+      const runs = job.run(() => performance.now() - t0 > 12);
+      if (runs) setDone({ plan, layer, runs });
+      else timer = setTimeout(step, 0);
+    };
+    timer = setTimeout(step, 0);
+    return () => clearTimeout(timer);
+  }, [plan, layer, sliced]);
+  if (!sliced) return sync;
+  return done && done.plan === plan && done.layer === layer ? done.runs : null;
+}
+
 declare global {
   interface Window {
     __sceneTransition?: unknown;
@@ -107,9 +148,14 @@ export function PreviewPane() {
     [view, scale, effectImage],
   );
   const { layer, font } = useCaptionLayer(view, scale);
-  const runs = useMemo(() => mergeRuns(plan, layer), [plan, layer]);
+  const runs = useMergedRuns(plan, layer);
+  /* 分段算的時候：還沒算完就先顯示同一個效果上一次的結果（換了效果時顯示「計算影格中…」） */
+  const lastRuns = useRef<{ effect: string; runs: FrameRun[] } | null>(null);
+  if (runs) lastRuns.current = { effect: view.effect, runs };
+  const shownRuns =
+    runs ?? (lastRuns.current?.effect === view.effect ? lastRuns.current.runs : null);
   const duration = frameTableDuration(plan.frames);
-  const fileMs = runs.reduce((a, r) => a + runDelayMs(r), 0);
+  const fileMs = (shownRuns ?? []).reduce((a, r) => a + runDelayMs(r), 0);
 
   /* 預覽一律重複播放；檔案只播一次時每輪結尾多停 1.2 秒 */
   const playback = usePlayback({ duration, loop: true, loopGap: view.loop ? 0 : 1.2 });
@@ -149,10 +195,12 @@ export function PreviewPane() {
       patch: (p: Partial<Settings>) => patch(p),
       preview: () => ({
         frames: plan.frames.length,
-        merged: runs.length,
+        /* 碎裂與燃燒分段算完之前是 null（pending） */
+        merged: runs ? runs.length : null,
+        pending: !runs,
         fileMs,
         delays: plan.frames.map((f) => f.ms),
-        runs: runs.map((r) => ({ first: r.first, count: r.count, ms: r.ms })),
+        runs: (runs ?? []).map((r) => ({ first: r.first, count: r.count, ms: r.ms })),
       }),
       frame: () => index,
       previewState: () => usePreview.getState().data,
@@ -222,15 +270,19 @@ export function PreviewPane() {
   const [exportStatus, setExportStatus] = useState<{ tone: NoticeTone; text: string } | null>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 設定改變時回到輸出摘要
   useEffect(() => setExportStatus(null), [view]);
-  const summary = S.status.summary(view.size, runs.length, fileMs / 1000, view.loop);
+  const summary = shownRuns
+    ? S.status.summary(view.size, shownRuns.length, fileMs / 1000, view.loop)
+    : null;
   const status: { tone: NoticeTone; text: string } =
     exportStatus ??
     (font === 'loading'
       ? { tone: 'progress', text: S.status.fontLoading }
-      : {
-          tone: font === 'missing' ? 'warning' : 'info',
-          text: summary + (font === 'missing' ? S.status.fontMissing : ''),
-        });
+      : summary === null
+        ? { tone: 'progress', text: S.status.computing }
+        : {
+            tone: font === 'missing' ? 'warning' : 'info',
+            text: summary + (font === 'missing' ? S.status.fontMissing : ''),
+          });
 
   /* 匯出 */
   const webp = useWebpSupport();

@@ -136,6 +136,30 @@ function burnField(W: number, H: number, p: BurnParams): { T: Float32Array; G: F
   return { T, G };
 }
 
+/**
+ * 燒到的時間圖與斑點只跟尺寸、起火的位置、方向、中心、花紋、反向順序有關：記住最後一組，
+ * 改顏色、柔和度、火星與灰、時間等其他設定時不用重算（預覽改設定時的長任務，2026-12-06）。
+ */
+let lastField: { key: string; T: Float32Array; G: Float32Array; speck: Float32Array } | null = null;
+
+function cachedField(W: number, H: number, p: BurnParams) {
+  const key = JSON.stringify([W, H, p.spread, p.direction, p.center, p.seed, p.reverse]);
+  if (lastField?.key === key) return lastField;
+  const { T, G } = burnField(W, H, p);
+  /* 餘燼與焦痕的斑點（細的雜訊） */
+  const u = H / 360;
+  const speck = new Float32Array(W * H);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      speck[y * W + x] = hashUnit(
+        p.seed,
+        Math.floor(x / (1.6 * u)),
+        Math.floor(y / (1.6 * u)) + 7919,
+      );
+  lastField = { key, T, G, speck };
+  return lastField;
+}
+
 interface Particle {
   x: number;
   y: number;
@@ -173,7 +197,7 @@ export class BurnScene {
     this.height = H;
     this.p = p;
     this.image = image && image.width === W && image.height === H ? image : null;
-    const { T, G } = burnField(W, H, p);
+    const { T, G, speck } = cachedField(W, H, p);
     this.T = T;
     this.G = G;
     this.layer = new FxLayer(W, H);
@@ -190,15 +214,7 @@ export class BurnScene {
     this.gMin = (sample[Math.floor(sample.length * 0.02)] ?? 0) * 0.5 + 1e-7;
     this.mS = (this.wS + 3 * this.wL) * gHi;
     this.mE = (this.wE + 3 * this.wL) * gHi;
-    /* 餘燼與焦痕的斑點（細的雜訊） */
-    this.speck = new Float32Array(W * H);
-    for (let y = 0; y < H; y++)
-      for (let x = 0; x < W; x++)
-        this.speck[y * W + x] = hashUnit(
-          p.seed,
-          Math.floor(x / (1.6 * u)),
-          Math.floor(y / (1.6 * u)) + 7919,
-        );
+    this.speck = speck;
     /* 火星與灰：位置隨機，燒到那裡時冒出來 */
     const count = Math.round((Math.max(0, Math.min(100, p.sparks)) / 50) * 150);
     this.particles = [];

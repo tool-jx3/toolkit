@@ -628,6 +628,10 @@ test.describe('碎裂與燃燒（E58～E64）', () => {
     await expect(page.getByRole('button', { name: '選擇圖片' })).toBeVisible();
     await expect(page.getByRole('combobox', { name: '轉場方式' })).toBeVisible();
     const frames = await hook<number>(page, '(t) => t.preview().frames');
+    /* 狀態列的影格數分段算（2026-12-06）：算完後和合併後的影格數一致 */
+    await expect.poll(() => hook<boolean>(page, '(t) => t.preview().pending')).toBe(false);
+    const merged = await hook<number>(page, '(t) => t.preview().merged');
+    await expect(status(page)).toHaveText(new RegExp(`^輸出 1280x720・${merged} 格・`));
     await seekFrame(page, 0);
     await expect.poll(async () => (await pixel(page, 240, 135))[3]).toBe(0);
     await seekFrame(page, frames - 1);

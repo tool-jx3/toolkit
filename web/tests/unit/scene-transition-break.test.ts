@@ -20,7 +20,13 @@ import {
   usesImage,
   visibleFields,
 } from '@/tools/scene-transition/model';
-import { type PlanExtras, planOf, renderFrame } from '@/tools/scene-transition/render';
+import {
+  mergeRuns,
+  type PlanExtras,
+  planOf,
+  renderFrame,
+  stepwiseRuns,
+} from '@/tools/scene-transition/render';
 import type { Settings } from '@/tools/scene-transition/settings';
 
 const IDS = ['E58', 'E59', 'E60', 'E61', 'E62', 'E63', 'E64'] as const;
@@ -197,6 +203,25 @@ describe('E58～E64：效果與分類', () => {
     expect(normalizeSettings({ effect: 'E63', count: 999, option: 'x' })).toMatchObject({
       count: 160,
       option: 'bang',
+    });
+    /* 讀存檔時數值夾在介面的範圍內（2026-12-06 驗證後補測） */
+    const read = (effect: string, p: Record<string, unknown>) =>
+      normalizeSettings({ ...applyEffect(null, effect), ...p });
+    expect(read('E63', { count: 8 }).count).toBe(24);
+    expect(read('E64', { count: 1000 }).count).toBe(160);
+    expect(read('E64', { count: 70.6 }).count).toBe(71);
+    expect(read('E64', { count: Number.NaN }).count).toBe(24);
+    expect(read('E60', { count: 2 }).count).toBe(8);
+    expect(read('E61', { count: 99 }).count).toBe(32);
+    expect(read('E58', { strength: 500, softness: 0, centerX: 3, centerY: -1 })).toMatchObject({
+      strength: 100,
+      softness: 1,
+      centerX: 1,
+      centerY: 0,
+    });
+    expect(read('E62', { mode: 'roundtrip', option: 'cracked' })).toMatchObject({
+      mode: 'cover',
+      option: 'cracked',
     });
     /* 以前的存檔（沒有 lineColor、image）照讀 */
     expect(normalizeSettings({ effect: 'E09' })).toMatchObject({ lineColor: '#ffffff', image: '' });
@@ -419,6 +444,32 @@ describe('花紋與裂痕', () => {
     let holes = 0;
     for (let i = 0; i < layer.a.length; i++) if (layer.a[i] < 0.45) holes++;
     expect(holes / layer.a.length).toBeLessThan(0.002);
+  });
+});
+
+describe('預覽的分段合併（2026-12-06）', () => {
+  it('一格一格分段算的合併結果和一次算完（mergeRuns）相同', () => {
+    for (const [id, p] of [
+      ['E58', {}],
+      ['E60', {}],
+      ['E61', { mode: 'reveal' }],
+      ['E63', {}],
+      ['E64', { option: 'none' }],
+      ['E01', {}],
+      ['E07', {}],
+      ['E42', {}],
+    ] as const) {
+      const plan = planOf({ ...applyEffect(null, id), ...p }, 96, 54, 96 / 1280);
+      const job = stepwiseRuns(plan, null);
+      let calls = 0;
+      let runs = job.run(() => true);
+      while (!runs) {
+        calls++;
+        runs = job.run(() => true);
+      }
+      expect(runs, id).toEqual(mergeRuns(plan, null));
+      expect(calls, id).toBe(plan.frames.length - 1);
+    }
   });
 });
 
