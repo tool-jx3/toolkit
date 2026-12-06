@@ -127,6 +127,8 @@
 
 ## 內部改善
 
+- e2e 在這個雲端環境（Chromium 158）main 上也失敗的 9 項（2026-12-06 全部跑一次時發現，PR 之前的 main `4b7cda4` 同樣失敗；CI 不跑 e2e）：acrylic-goods 的 F28 沉浸模式與搖搖樂、char-chart 的連線清單、geo-bloom 和原作逐值相同（雜湊不同，可能是 Math 的差異）、music-frame 的 MP4、room-zip 的淡入淡出動態圖兩項、scratch-card 的進階設定（`align-items` 讀成 `flow-start`）、session-calendar 送到團報產生器。要分清楚是瀏覽器版本還是真的退步。
+- scratch-card 的分享連結頁「直接刮開」後的彩帶飛出右邊，300 px 寬時頁面可以橫向捲動（e2e `scratch-card.spec.ts` 的 F50、F51 約一半失敗，main 上一樣；2026-12-06）：彩帶的容器要裁切。
 - cross-section 拖曳設備時把不動的部分快取起來（規格 D26）：12 層、191 件的建築拖曳時約 18～20 fps；列車很輕（10 節 52 件重畫 3.4 ms）。
   要處理圖層順序（光與暗、PL 的偽裝、房間 ZIP 的偽裝色差），第一批與第二批都沒做（2026-11-27）。
 - cross-section 房間 ZIP 的三種遮罩（暗的鐵捲門、濃霧、禁止進入的牌子）與 map-fx 的房間遮罩樣式相近：第二個要用「靜態的一張遮罩圖」的工具出現時，
