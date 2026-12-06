@@ -12,8 +12,11 @@ import { describe, expect, it } from 'vitest';
 import {
   entryScanError,
   entrySideEffects,
+  IMPORT_TIME_WORK_ALLOWED,
   importTimeWork,
   initialChunks,
+  listModuleWork,
+  moduleWork,
   pageChunkGroups,
   scanEntries,
   unmarkedEntries,
@@ -21,6 +24,21 @@ import {
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src');
 const rel = (f: string) => path.relative(SRC, f).split(path.sep).join('/');
+
+/** 在暫存資料夾裡做一棵假的 src（相對路徑 → 內容），跑完刪掉 */
+function withTree(files: Record<string, string>, run: (dir: string) => void) {
+  const dir = mkdtempSync(path.join(tmpdir(), 'entries-'));
+  try {
+    for (const d of ['ui', 'core', 'ccfolia']) mkdirSync(path.join(dir, d), { recursive: true });
+    for (const [f, code] of Object.entries(files)) {
+      mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
+      writeFileSync(path.join(dir, f), code);
+    }
+    run(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 describe('importTimeWork：入口（index.ts）在 import 時會不會做事', () => {
   it('re-export、import、宣告、允許的初值：不做事', () => {
@@ -48,6 +66,9 @@ describe('importTimeWork：入口（index.ts）在 import 時會不會做事', (
       // biome-ignore lint/suspicious/noTemplateCurlyInString: 這是要解析的原始碼
       'const M = new Map<string, number>(), SET = new Set([1, 2]), R2 = new RegExp(`^${S}`);',
       'const store = create<Record<string, number>>(() => ({}));',
+      'const s2 = create((set) => ({ n: 0, list: [] as string[], inc: () => set({ n: compute() }) }));',
+      'const s3 = create(function () { return { m: new Map() }; });',
+      'const s4 = create();',
       'const fn = (x: number) => g(x);',
       'const fe = function () { return g(); };',
       'let cache: string[] | null = null;',
@@ -72,7 +93,9 @@ describe('importTimeWork：入口（index.ts）在 import 時會不會做事', (
       '執行 customElements',
     ],
     ['副作用 import', "import './polyfill';\nexport * from './a';", '第 1 行：副作用 import'],
-    ['CSS', "import './x.css';", '副作用 import'],
+    ['CSS', "import './x.css';", '樣式 import（./x.css）'],
+    ['帶名稱的 CSS', "import s from './a.module.css';", '樣式 import（./a.module.css）'],
+    ['帶查詢的 CSS', "import s from './a.css?inline';", '樣式 import'],
     ['new 其他類別', 'const W = new Worker(url);', 'new Worker()'],
     ['new 的參數有呼叫', 'const M = new Map(entries());', '呼叫 entries()'],
     [
@@ -83,7 +106,32 @@ describe('importTimeWork：入口（index.ts）在 import 時會不會做事', (
     [
       'create 的參數有呼叫',
       "import { create } from 'zustand';\nconst s = create(init());",
-      '呼叫 init()',
+      'create() 的參數不是初始化函式：init()',
+    ],
+    [
+      'create 的初始狀態有呼叫',
+      "import { create } from 'zustand';\nconst s = create(() => ({ a: compute() }));",
+      'create() 的初始狀態：呼叫 compute()',
+    ],
+    [
+      'create(persist(…))',
+      "import { create } from 'zustand';\nconst s = create(persist(() => ({}), { name: 'x' }));",
+      'create() 的參數不是初始化函式',
+    ],
+    [
+      'create(temporal(…))',
+      "import { create } from 'zustand';\nconst s = create(temporal((set) => ({ a: 1 })));",
+      'create() 的參數不是初始化函式',
+    ],
+    [
+      'create(變數)',
+      "import { create } from 'zustand';\nconst s = create(init);",
+      'create() 的參數不是初始化函式：init',
+    ],
+    [
+      'create 的初始化函式有別的程式',
+      "import { create } from 'zustand';\nconst s = create(() => { setup(); return {}; });",
+      '除了 return 還有別的程式',
     ],
     ['IIFE', 'const X = (() => 1)();', '呼叫'],
     ['標籤樣板', 'const C = css`a`;', '呼叫 css`…`'],
@@ -129,30 +177,181 @@ describe('scanEntries：src 底下的入口', () => {
   });
 
   it('入口加了會做事的程式：不標，並說明哪一行', () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'entries-'));
-    try {
-      for (const d of ['ui', 'core/a', 'core/b', 'ccfolia'])
-        mkdirSync(path.join(dir, d), { recursive: true });
-      writeFileSync(path.join(dir, 'ui/index.ts'), "export * from './Button';\n");
-      writeFileSync(path.join(dir, 'core/a/index.ts'), 'export const A = new Map();\n');
-      writeFileSync(path.join(dir, 'core/b/index.ts'), 'export const B = 1;\nregisterAll();\n');
-      writeFileSync(path.join(dir, 'ccfolia/index.ts'), "import './setup';\n");
-      writeFileSync(path.join(dir, 'ui/Button.tsx'), 'registerAll();\n');
-      const s = scanEntries(dir);
-      expect(s.marked.map((f) => path.relative(dir, f))).toEqual([
-        'core/a/index.ts',
-        'ui/index.ts',
-      ]);
-      expect(s.skipped.map((k) => [path.relative(dir, k.file), k.reason])).toEqual([
-        ['ccfolia/index.ts', '第 1 行：副作用 import'],
-        ['core/b/index.ts', '第 2 行：執行 registerAll();'],
-      ]);
-      const msg = entryScanError(s);
-      expect(msg).toContain('core/b/index.ts 第 2 行：執行 registerAll();');
-      expect(msg).toContain('不可以在 import 時做事');
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    withTree(
+      {
+        'ui/index.ts': "export * from './Button';\n",
+        'ui/Button.tsx': 'export const Button = () => null;\n',
+        'core/a/index.ts': 'export const A = new Map();\n',
+        'core/b/index.ts': 'export const B = 1;\nregisterAll();\n',
+        'ccfolia/index.ts': "import './setup';\n",
+      },
+      (dir) => {
+        const s = scanEntries(dir);
+        expect(s.marked.map((f) => path.relative(dir, f))).toEqual([
+          'core/a/index.ts',
+          'ui/index.ts',
+        ]);
+        expect(s.skipped.map((k) => [path.relative(dir, k.file), k.reason])).toEqual([
+          ['ccfolia/index.ts', '第 1 行：副作用 import'],
+          ['core/b/index.ts', '第 2 行：執行 registerAll();'],
+        ]);
+        expect(s.reached).toEqual([]);
+        const msg = entryScanError(s);
+        expect(msg).toContain('core/b/index.ts 第 2 行：執行 registerAll();');
+        expect(msg).toContain('不可以在 import 時做事');
+      },
+    );
+  });
+});
+
+describe('入口連帶的模組：re-export 與 import 的檔（一路往下）在 import 時做事就失敗', () => {
+  it('驗證者的重現：core/coc 的入口 re-export 一個改全域的檔', () => {
+    withTree(
+      {
+        'core/coc/index.ts': "export * from './rules';\nexport * from './zzreg';\n",
+        'core/coc/rules.ts': 'export const R = 1;\n',
+        'core/coc/zzreg.ts': "globalThis.__ZZ_REGISTERED = 'yes';\nexport const zzMarker = 1;\n",
+      },
+      (dir) => {
+        const s = scanEntries(dir);
+        expect(s.marked.map((f) => path.relative(dir, f))).toEqual(['core/coc/index.ts']);
+        expect(s.reached.map((r) => [r.chain.map((f) => path.relative(dir, f)), r.reason])).toEqual(
+          [
+            [
+              ['core/coc/index.ts', 'core/coc/zzreg.ts'],
+              "第 1 行：執行 globalThis.__ZZ_REGISTERED = 'yes';",
+            ],
+          ],
+        );
+        const msg = entryScanError(s) ?? '';
+        expect(msg).toContain('入口連帶的模組不可以在 import 時做事');
+        expect(msg).toMatch(
+          /core\/coc\/index\.ts → .*core\/coc\/zzreg\.ts 第 1 行：執行 globalThis/,
+        );
+      },
+    );
+  });
+
+  it('經過一般的 import 與別的入口也算；指出經過哪些檔', () => {
+    withTree(
+      {
+        'ui/index.ts': "export { Panel } from './Panel';\n",
+        'ui/Panel.tsx': "import { tone } from '@/core/color';\nexport const Panel = () => tone;\n",
+        'core/color/index.ts': "export * from './tone';\n",
+        'core/color/tone.ts': "import './register';\nexport const tone = 1;\n",
+        'core/color/register.ts': "customElements.define('x-a', class {});\n",
+      },
+      (dir) => {
+        const s = scanEntries(dir);
+        const got = s.reached.map((r) => [
+          r.chain.map((f) => path.relative(dir, f)).join(' → '),
+          r.reason,
+        ]);
+        expect(got).toEqual([
+          [
+            'core/color/index.ts → core/color/tone.ts → core/color/register.ts',
+            "第 1 行：執行 customElements.define('x-a', class {});",
+          ],
+          ['core/color/index.ts → core/color/tone.ts', '第 1 行：副作用 import（./register）'],
+        ]);
+      },
+    );
+  });
+
+  it('允許清單裡的不算；?raw、?url、套件、動態 import 不往下找', () => {
+    withTree(
+      {
+        'core/qr/index.ts': "export * from './rs';\nexport { load } from './lazy';\n",
+        'core/qr/rs.ts':
+          'const EXP: number[] = [];\n{ EXP[0] = 1; }\nexport const rs = () => EXP;\n',
+        'core/qr/lazy.ts': [
+          "import txt from './data.txt?raw';",
+          "import url from './w.ts?url';",
+          "import { x } from 'some-package';",
+          "export const load = () => import('./heavy');",
+          'export const T = [txt, url, x];',
+        ].join('\n'),
+        'core/qr/heavy.ts': 'registerHeavy();\n',
+        'core/qr/w.ts': 'registerWorker();\n',
+      },
+      (dir) => {
+        expect(scanEntries(dir, {}).reached.map((r) => path.relative(dir, r.file))).toEqual([
+          'core/qr/rs.ts',
+        ]);
+        const s = scanEntries(dir, { 'core/qr/rs.ts': '查表' });
+        expect(s.reached).toEqual([]);
+        expect(s.allowed).toEqual(['core/qr/rs.ts']);
+        expect(entryScanError(s)).toBeNull();
+      },
+    );
+  });
+
+  it('src：沒有入口連帶到會做事的模組；連帶到的只有允許清單裡的', () => {
+    const s = scanEntries(SRC);
+    expect(s.reached.map((r) => `${r.chain.map(rel).join(' → ')} ${r.reason}`)).toEqual([]);
+    expect(s.allowed).toEqual(['core/qr/rs.ts']);
+    for (const f of s.allowed) expect(IMPORT_TIME_WORK_ALLOWED[f]?.length).toBeGreaterThan(10);
+  });
+});
+
+describe('moduleWork：一般模組在 import 時有沒有做影響別人的事', () => {
+  it('只建立自己的值：不算', () => {
+    const code = [
+      "import { createContext, forwardRef, memo } from 'react';",
+      "import { cn } from './cn';",
+      'export const Ctx = createContext<number | null>(null);',
+      'export const Button = forwardRef<HTMLButtonElement>((props, ref) => null);',
+      'export const Memo = memo(() => null);',
+      'const cache = new Map();',
+      "const isBrowser = typeof window !== 'undefined';",
+      "export function setup() { window.addEventListener('x', () => {}); register(); }",
+      'export class Store { static empty = cn(); }',
+      'export default memo(Button);',
+      'export enum Mode { A }',
+    ].join('\n');
+    expect(moduleWork(code, 'a.tsx')).toBeNull();
+  });
+
+  it.each([
+    ['頂層呼叫', 'exposeApi(api);', '第 1 行：執行 exposeApi(api);'],
+    ['displayName', "Button.displayName = 'Button';", "執行 Button.displayName = 'Button';"],
+    ['改全域', "globalThis.__ZZ_REGISTERED = 'yes';", '執行 globalThis.__ZZ_REGISTERED'],
+    ['for', 'for (const c of [1]) T[c] = 1;', 'ForOfStatement'],
+    ['區塊', '{ EXP[0] = 1; }', 'BlockStatement'],
+    ['副作用 import', "import 'pdfjs-dist/build/pdf.worker.mjs';", '副作用 import（pdfjs-dist'],
+    ['CSS', "import './a.css';", '樣式 import（./a.css）'],
+    ['帶名稱的 CSS', "import s from './a.css';", '樣式 import（./a.css）'],
+    ['初值改全域', "const mq = window.matchMedia('(x)');", '呼叫 window.matchMedia()'],
+    ['初值註冊', 'const off = registerHandler(h);', '呼叫 registerHandler()'],
+    ['初值指派', 'let a; const b = (a = 1);', '指派 a = 1'],
+    ['await', 'const d = await load();', 'await load()'],
+    ['static 區塊', 'class A { static { init(); } }', 'static 區塊'],
+  ])('%s：算', (_label, code, reason) => {
+    expect(moduleWork(code)).toContain(reason);
+  });
+});
+
+/**
+ * ui、core、ccfolia 裡頂層會做事的非入口模組（2026-12 查過）。新增這種模組時這裡會失敗：
+ * 確認它不會只經由入口連帶執行（用到它的檔要直接 import），再加進清單並寫理由。
+ */
+const KNOWN_MODULE_WORK: Record<string, string> = {
+  'core/audio/ambience/ambience.worker.ts': 'Worker 的入口（exposeApi），自己是一個區塊',
+  'core/audio/mp3/mp3.worker.ts': 'Worker 的入口（exposeApi）',
+  'core/encode/encode.worker.ts': 'Worker 的入口（exposeApi）',
+  'core/models/hash.worker.ts': 'Worker 的入口（exposeApi）',
+  'core/onnx/onnx.worker.ts': 'Worker 的入口：設定 onnxruntime 再 exposeApi',
+  'core/pdf/content.ts': 'PDF 內容串流的字元分類表（只給自己用）；只有 pdf.worker 用到，不經過入口',
+  'core/pdf/pdf.worker.ts': 'Worker 的入口：設定 pdf.js 再 exposeApi',
+  'core/pdf/pdfjs.ts':
+    'import pdf.js 的 worker 程式（主執行緒模式）；只有 pdf.worker 用到，不經過入口',
+  'core/qr/rs.ts':
+    'Reed-Solomon 的查表（只給自己用）；經過 core/qr 的入口，列在 IMPORT_TIME_WORK_ALLOWED',
+};
+
+describe('listModuleWork：頂層會做事的非入口模組', () => {
+  it('和已知的清單相同（新增時要人工確認）', () => {
+    expect(listModuleWork(SRC).map((m) => m.file)).toEqual(Object.keys(KNOWN_MODULE_WORK).sort());
   });
 });
 

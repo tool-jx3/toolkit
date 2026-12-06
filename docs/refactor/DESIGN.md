@@ -109,18 +109,29 @@ export function App() {
   元件、CSS、其他模組照打包器自己的判斷。
 - **入口在 import 時不可以做事**（建置時自動檢查，`importTimeWork`；不符合的不標，而且**建置失敗**並說明是哪個檔的哪一行）。
   頂層只能有：
-  - re-export（`export … from`、`export * from`）、import（**不可以是副作用 import**：`import './x'`、`import './x.css'`）、
-    `export { 本地的名稱 }`；
+  - re-export（`export … from`、`export * from`）、import（**不可以是副作用 import 與樣式的 import**：`import './x'`、
+    `import './x.css'`、`import s from './x.css'`）、`export { 本地的名稱 }`；
   - 函式、型別（`interface`、`type`、`declare`）、類別的宣告——類別不可以有 `static { }` 區塊與裝飾器，靜態欄位的初值、
     計算的鍵、`extends` 的對象照下一條；不可以用 `enum`、`namespace`、解構；
-  - `const`／`let` 宣告，初值只能是：字面值（字串、數字、布林、`null`、正規表示式、樣板字串、`String.raw` 的樣板字串）、
+  - `const`／`let`／`var` 宣告，初值只能是：字面值（字串、數字、布林、`null`、正規表示式、樣板字串、`String.raw` 的樣板字串）、
     箭頭函式與函式運算式、物件與陣列、讀變數與屬性，以及它們的運算（`24 * 60`、`a ?? b`、`x as T`）；
-    `new Map()`、`new Set()`、`new RegExp()`；從 zustand import 的 `create()`。參數裡也只能是這些。
+    `new Map()`、`new Set()`、`new RegExp()`，參數裡也只能是這些；
+  - 從 zustand import 的 `create(初始化函式)`：建立 store 時就會呼叫初始化函式，所以它只能直接回傳初始狀態
+    （`() => ({…})` 或 `{ return {…}; }`），初始狀態照上一條的規則（`create(() => ({ a: compute() }))` 算做事；動作是函式，不在這時執行）。
+    `create(persist(…))`、`create(temporal(…))` 這類包了 middleware 的 store 不能放在入口，放在別的檔。
   - 其他的一律不行：頂層的呼叫與指派（`register()`、`window.x = …`、`addEventListener(…)`、`customElements.define(…)`）、
     初值裡的呼叫（`compute()`、`Object.freeze(…)`、`[…].map(…)`）、其他的 `new`、`await`、`if`／`for`。
-  要在 import 時做事（註冊、全域樣式、polyfill、查表的初始化）的程式放在別的檔，用到它的檔案直接 import 那個檔，入口只 re-export 它。
-  2026-12 查過 ui、core、ccfolia：import 時就做事的只有 Worker 的入口（自己是一個區塊）、`core/pdf/pdfjs.ts` 的 pdf.js Worker
-  （直接 import）與 `core/pdf/content.ts`、`core/qr/rs.ts` 的查表（只給自己用），都不是入口。
+- **入口連帶的模組也不可以在 import 時做事**：入口標成沒有副作用之後，沒有用到某個模組的頁不會經過入口執行它，所以
+  入口 re-export 與 import 的 src 裡的檔（一路往下）在 import 時做「影響別人」的事——頂層的呼叫與指派、`if`／`for`／區塊、
+  副作用與樣式的 import、`static { }` 區塊，以及初值裡的指派、`await`、改全域（`window`、`document`、`globalThis`…）或註冊
+  （`register…`、`define…`、`addEventListener…`）的呼叫——**建置失敗**，訊息指出是哪個入口、經過哪些檔、第幾行（`moduleWork`）。
+  元件常見的 `createContext()`、`forwardRef()`、`memo()` 只建立自己的值，不算。
+  **會做事的模組（註冊、全域樣式、polyfill）必須由用到它的檔直接 import**，不能只靠入口 re-export 或連帶。
+  只做純計算、結果只給自己用、沒用到時丟掉也無害的（例如查表），列在 `web/build/chunks.ts` 的 `IMPORT_TIME_WORK_ALLOWED`，
+  每一項寫理由；目前只有 `core/qr/rs.ts`（Reed-Solomon 的查表，經過 `@/core/qr`）。
+  ui、core、ccfolia 裡頂層會做事的非入口模組另有一份已知清單（`tests/unit/build-chunks.test.ts` 的 `KNOWN_MODULE_WORK`，
+  2026-12：5 個 Worker 的入口與 `core/pdf/pdf.worker.ts`、`core/pdf/pdfjs.ts`、`core/pdf/content.ts`、`core/qr/rs.ts`）；
+  新增這種模組時單元測試失敗，確認它由用到它的檔直接 import 之後再加進清單。
 - 2026-12 把 `@/ccfolia` 的 index.ts 原本寫的 `OBS_SELECTORS` 搬到 `dom.ts`、`CcfoliaRoomZipEntry` 搬到 `roomZip.ts`，
   總入口只放 re-export（從 `@/ccfolia` import 的寫法不變）。總入口 `@/ui`、`@/ccfolia` 照舊只放 re-export。
 - **新元件放總入口**（`web/src/ui/index.ts` 加一行 re-export），不必再看幾個工具用：沒用到的頁不會載入。2026-10-30 分出去的入口
@@ -135,9 +146,10 @@ export function App() {
   - `icons-common`、`icons`：lucide 圖示，6 成以上的頁用的、15% 以上的頁用的各一個檔；
   - `common`：8 成以上的頁都用的小模組（10 kB 以下：外框、設定面板的控制項、自動儲存…），連同它們用到的套件。
   合併的代價是有些頁多載入一點用不到的程式（多半是幾 kB 的圖示）。只有動態載入的模組照預設切。
-- **建置時的檢查**（`bundleBudget`，CI 會建置）：每個入口在 import 時都不做事、每個入口在打包設定裡都標成沒有副作用、
-  首頁第一次載入的 JS 不超過 500 kB（現在 427 kB；入口一退步就會到 800 kB），不符就讓建置失敗並說明原因。
-  判斷的規則有單元測試（`tests/unit/build-chunks.test.ts`：允許與不允許的寫法、入口加了會做事的程式時不標並指出哪一行）。
+- **建置時的檢查**（`bundleBudget`，CI 會建置）：每個入口在 import 時都不做事、入口連帶的模組在 import 時不做事（允許清單除外）、
+  每個入口在打包設定裡都標成沒有副作用、首頁第一次載入的 JS 不超過 500 kB（現在 427 kB；入口一退步就會到 800 kB），
+  不符就讓建置失敗並說明原因。判斷的規則有單元測試（`tests/unit/build-chunks.test.ts`：允許與不允許的寫法、入口加了會做事的程式時
+  不標並指出哪一行、入口 re-export 改全域的檔時指出經過哪些檔、已知的會做事的模組清單）。
 
 **載入量**（改版前 `bfc8fdd` 與改版後各 `npm run build` 一次；每頁第一次載入的 JS＝頁面的 script 加上它靜態 import 的全部區塊，
 和頁面的 `modulepreload` 一致；gzip 是每個檔各自壓縮的和；1 kB＝1000 bytes。不含元件展示頁，96 頁；每頁的數字在
