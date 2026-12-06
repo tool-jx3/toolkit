@@ -672,6 +672,15 @@ export const TOOL_DOCS = {
     attribution:
       '[ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator)（未授權；另讀舊版的重新上傳 AnataAria/limbus-id-creator）',
   },
+  /*
+   * mystery-cast（registry 還是 status: 'next'；sync-docs 只收已上線的工具，上線時取消註解）：
+   * 'mystery-cast': {
+   *   readme:
+   *     '謀殺之謎與多角色劇本的配役：玩家把角色依想演的順序排好、標出不想要的，就得到配對結果——讓大家拿到的名次加起來最小（匈牙利法），或隨機排出順序公平地輪流挑；可以鎖定某人演某角，配不出來時說明卡在哪裡。不用註冊：產生填寫連結讓玩家自己排，回覆碼貼回來就加進清單；結果複製成文字（Discord）或下載圖片',
+   *   attribution:
+   *     '[azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做）',
+   * },
+   */
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */

@@ -97,6 +97,7 @@ import {
   UserCog,
   Users,
   UsersRound,
+  VenetianMask,
   WandSparkles,
   Waves,
   Wrench,
@@ -198,6 +199,7 @@ const ICONS: Record<string, LucideIcon> = {
   'fantasy-gen': WandSparkles,
   'floria-veins': Sprout,
   'yuyake-sheet': Sunset,
+  'mystery-cast': VenetianMask,
   'trpg-lab': FlaskConical,
   /* G10 地圖與網格 */
   battlemap: MapIcon,
