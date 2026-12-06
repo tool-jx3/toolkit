@@ -8,6 +8,8 @@
  */
 import { create } from 'zustand';
 import { createPreviewStore, createToolStore } from '@/core/storage';
+import type { LimbFault } from './arms';
+import { defaultExtras, type ExpressionLayers, type Extras } from './expression';
 import {
   type AnchorOffsets,
   AUTO_DEFAULTS,
@@ -37,6 +39,8 @@ export interface EditState {
   layers: LayerSetting[];
   /** see-through 的深度（深度 PSD／.psd.json 讀進來的值與開關、強度；規格 1.15）；沒有時 null */
   seeThrough: SeeThroughSetting | null;
+  /** still2rig-psd 的表情圖層的強度與「手放在身前」（規格 1.16）；沒有那些圖層時全部 0、不寫進設定 */
+  extra: Extras;
 }
 
 export const initialEdit = (): EditState => ({
@@ -46,6 +50,7 @@ export const initialEdit = (): EditState => ({
   anchors: {},
   layers: [],
   seeThrough: null,
+  extra: defaultExtras(),
 });
 
 export const useEdit = createToolStore<EditState>(TOOL_ID, initialEdit(), {
@@ -64,9 +69,16 @@ export function edit(recipe: (d: EditState) => void): void {
 export interface AutoStore extends AutoState {
   cam: boolean;
   mic: boolean;
+  /** 姿勢待機（規格 F112；有分開的手臂的模型預設開，其他預設關） */
+  act: boolean;
 }
 
-export const useAuto = create<AutoStore>(() => ({ ...AUTO_DEFAULTS, cam: false, mic: false }));
+export const useAuto = create<AutoStore>(() => ({
+  ...AUTO_DEFAULTS,
+  cam: false,
+  mic: false,
+  act: false,
+}));
 
 /* ---------- 偏好設定 ---------- */
 
@@ -118,6 +130,8 @@ export interface LayerInfo {
   strands: number;
   synthetic: boolean;
   unknown: boolean;
+  /** 沒有表情的眼或嘴圖層時照舊一直顯示（照未分類跟著頭部或身體）的眼淚、汗、生氣符號：部位名（規格 D17） */
+  plain?: string;
   x: number;
   y: number;
   w: number;
@@ -144,6 +158,21 @@ export interface ModelInfo {
   eyes: { L: boolean; R: boolean };
   /** 名稱已經分好左右的部件數（規格 F99） */
   presplit: number;
+  /** still2rig-psd 的表情圖層與「手放在身前」（規格 1.16） */
+  expr: ExpressionLayers;
+  /** 量得到肩膀、會轉的一般手臂（arm_right／arm_left）數（規格 F111） */
+  arms: number;
+  /** 分開的手臂量肩膀的結果（診斷用，規格 F115） */
+  limbs: LimbReport;
+}
+
+/** 分開的手臂：找不到肩膀的部件、有「手放在身前」的圖的邊 */
+export interface LimbReport {
+  faults: { name: string; bn: string; side: Side | null; fault: LimbFault }[];
+  /** 量得到的「手放在身前」的圖在哪一邊（畫面上） */
+  frontSides: Side[];
+  /** 量得到的一般手臂在哪一邊 */
+  hangSides: Side[];
 }
 
 /** 這次讀的深度檔和彩色 PSD 的對應結果（畫面顯示用，不存） */
