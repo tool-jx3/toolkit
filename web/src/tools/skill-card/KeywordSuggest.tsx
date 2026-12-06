@@ -104,7 +104,8 @@ export function useKeywordSuggest({
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     const s = stateRef.current;
-    if (!s || e.nativeEvent.isComposing) return;
+    /* 輸入法組字中（Safari 在組字確定時的 Enter 只有 keyCode 229）不給清單吃掉，同 MessageComposer */
+    if (!s || e.nativeEvent.isComposing || e.keyCode === 229) return;
     const n = items.length;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (!n) return;

@@ -37,6 +37,12 @@ export const QR_EMBED_LIMITS = {
 /** 四周留白的格數 */
 export const QR_EMBED_QUIET = 2;
 
+/**
+ * 一格小於這麼多 px 時提醒（2026-12-06 驗證後補）：照像素讀得出來，但手機鏡頭拍螢幕或印出來的圖時，
+ * 一格 1～2 px 常常對不到焦、掃不到。
+ */
+export const QR_EMBED_SMALL_CELL = 3;
+
 export const qrEmbedDefaults = (): QrEmbed => ({
   data: 'https://example.com/',
   look: 'plain',

@@ -121,6 +121,7 @@
 
 - CI（`.github/workflows/deploy.yml`）固定在 `ubuntu-24.04`：`ubuntu-latest` 已經是 26.04，Playwright 1.56.1 不支援在那裡裝 Chromium（開每一頁的 smoke 要用）。升 Playwright 到支援 26.04 的版本時改回 `ubuntu-latest`，e2e 的本機環境也一起看（2026-12-06）。
 - e2e 在這個雲端環境（Chromium 158）main 上也失敗的 9 項（2026-12-06 全部跑一次時發現，PR 之前的 main `4b7cda4` 同樣失敗；CI 不跑 e2e）：acrylic-goods 的 F28 沉浸模式與搖搖樂、char-chart 的連線清單、geo-bloom 和原作逐值相同（雜湊不同，可能是 Math 的差異）、music-frame 的 MP4、room-zip 的淡入淡出動態圖兩項、scratch-card 的進階設定（`align-items` 讀成 `flow-start`）、session-calendar 送到團報產生器。要分清楚是瀏覽器版本還是真的退步。
+- scratch-card 匯出的互動 HTML 也有分享連結頁那種一兩格的橫向捲動（2026-12-06 驗證時發現，這次不改）：卡片的等比縮小同樣靠 ResizeObserver（`engine.ts` 的 `fitToHost`），視窗剛變窄到下一次畫面更新之間卡片還是原尺寸。分享連結頁的修法是卡片那一列左右裁切到頁面的邊（規格 F51、第 5 節），互動 HTML 的外框（`exportHtml.ts`、`markup.ts`）可以照做；改的時候匯出檔的位元組會變，F49 的測試與視覺基準一起看。
 - cross-section 拖曳設備時把不動的部分快取起來（規格 D26）：12 層、191 件的建築拖曳時約 18～20 fps；列車很輕（10 節 52 件重畫 3.4 ms）。
   要處理圖層順序（光與暗、PL 的偽裝、房間 ZIP 的偽裝色差），第一批與第二批都沒做（2026-11-27）。
 - cross-section 房間 ZIP 的三種遮罩（暗的鐵捲門、濃霧、禁止進入的牌子）與 map-fx 的房間遮罩樣式相近：第二個要用「靜態的一張遮罩圖」的工具出現時，

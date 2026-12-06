@@ -13,6 +13,7 @@ import { ImagePlus, QrCode, Trash2 } from 'lucide-react';
 import {
   QR_DOT_TYPES,
   QR_EMBED_LIMITS,
+  QR_EMBED_SMALL_CELL,
   QR_LOOKS,
   type QrDotType,
   type QrEmbed,
@@ -67,6 +68,7 @@ const T = {
     'too-small': 'QR 碼太小，放不下這麼多格；請放大 QR 碼或縮短內容。',
   } satisfies Record<QrEmbedError, string>,
   ok: (v: number, cell: string) => `讀得出來（第 ${v} 版，一格約 ${cell} px）。`,
+  smallCell: (cell: string) => `一格只有約 ${cell} px，手機鏡頭可能掃不到，建議放大或縮短內容。`,
   okCorrected: (n: number, pct: number) =>
     `讀得出來，但有 ${n} 個碼字靠錯誤更正修回來（最多用掉 ${pct}%）；建議把圖示縮小或換回標準的點。`,
   fail: {
@@ -96,6 +98,12 @@ export function QrEmbedCheck({ check }: { check: QrEmbedCheckState }) {
           {T.fail[v.reason ?? 'fail']}
           {T.failTips}
         </span>
+      </Notice>
+    );
+  if (v.cell < QR_EMBED_SMALL_CELL)
+    return (
+      <Notice tone="warning">
+        <span data-testid="qr-embed-small">{T.smallCell(fmt(v.cell))}</span>
       </Notice>
     );
   if (v.corrected > 0 && v.worst >= 0.5)
@@ -242,7 +250,15 @@ export function QrEmbedFields({
       <section
         aria-label={T.checkTitle}
         data-testid="qr-embed-check"
-        data-state={check.state === 'done' ? (check.verdict.readable ? 'ok' : 'fail') : check.state}
+        data-state={
+          check.state !== 'done'
+            ? check.state
+            : !check.verdict.readable
+              ? 'fail'
+              : check.verdict.cell < QR_EMBED_SMALL_CELL
+                ? 'small'
+                : 'ok'
+        }
         className="flex min-w-0 flex-col gap-1.5"
       >
         <h3 className="m-0 text-sm font-semibold">{T.checkTitle}</h3>

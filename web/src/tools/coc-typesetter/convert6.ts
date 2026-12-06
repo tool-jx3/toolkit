@@ -137,7 +137,7 @@ function inlineEdits(
   },
 ) {
   const stat = new RegExp(
-    `(?<![A-Za-z])(${ASCII_ALT})(?![A-Za-z])(\\s*[:：=]?\\s*)(${VALUE_SRC})|(${ZH_ALT})(\\s*[:：]\\s*)(${VALUE_SRC})`,
+    `(?<![A-Za-z])(${ASCII_ALT})(?![A-Za-z])(\\s*[:：=＝]?\\s*)(${VALUE_SRC})|(${ZH_ALT})(\\s*[:：]\\s*)(${VALUE_SRC})`,
     'g',
   );
   for (const m of text.matchAll(stat)) {
@@ -151,7 +151,7 @@ function inlineEdits(
     if (/^\d+$/.test(to)) out.values.set(key, Number(to));
   }
   const db = new RegExp(
-    `(?<![A-Za-z])(${DB_ALT})(?![A-Za-z])(\\s*[:：=]?\\s*)(${LOW_DB_SRC})`,
+    `(?<![A-Za-z])(${DB_ALT})(?![A-Za-z])(\\s*[:：=＝]?\\s*)(${LOW_DB_SRC})`,
     'g',
   );
   for (const m of text.matchAll(db)) {

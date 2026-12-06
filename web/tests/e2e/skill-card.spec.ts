@@ -331,6 +331,29 @@ test.describe('1280 寬', () => {
     await expect(desc).toBeFocused();
     await expect(page.getByText('找不到的關鍵字：[自訂]（照原樣顯示）')).toBeVisible();
 
+    /* 輸入法組字確定時的 Enter（Safari：keyCode 229，isComposing 是 false）不給清單吃掉 */
+    await page.keyboard.type('[');
+    await expect(list).toBeVisible();
+    const typed = await desc.inputValue();
+    const consumed = await desc.evaluate((el) => {
+      const ev = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { get: () => 229 });
+      el.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    });
+    expect(consumed).toBe(false);
+    await expect(desc).toHaveValue(typed);
+    await expect(list).toBeVisible();
+    /* 同樣的 Enter 不是組字（keyCode 13）時插入選中的那一項 */
+    const picked = await desc.evaluate((el) => {
+      const ev = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      Object.defineProperty(ev, 'keyCode', { get: () => 13 });
+      el.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    });
+    expect(picked).toBe(true);
+    await expect(desc).toHaveValue(`${typed}使用時]`);
+
     /* 離開欄位就關閉；插入關鍵字的對話框照舊 */
     await page.keyboard.type('[');
     await expect(list).toBeVisible();

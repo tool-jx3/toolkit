@@ -833,6 +833,30 @@ test('QR 碼：320 寬打開 QR 碼的設定沒有橫向捲動（F68）', async 
   expect(errors).toEqual([]);
 });
 
+test('QR 碼：一格小於 3 px 時提醒，照手機畫面 PNG 的 1080 寬算（F67、D17）', async ({ page }) => {
+  const errors = await open(page);
+  await tab(page, '手機畫面').click();
+  await page.getByRole('switch', { name: '加 QR 碼' }).click();
+  const check = page.getByTestId('qr-embed-check');
+  await expect(check).toHaveAttribute('data-state', 'ok');
+  /* 1,000 字、大小 120：1080 寬時約 332 px，第 31 版連留白 145 格 → 一格 2 px（照畫面的 390 寬算會放不下） */
+  const data = page.getByTestId('qr-embed-data');
+  await data.fill('a'.repeat(1000));
+  await data.blur();
+  await expect(check).toHaveAttribute('data-state', 'small');
+  await expect(page.getByTestId('qr-embed-small')).toHaveText(
+    '一格只有約 2 px，手機鏡頭可能掃不到，建議放大或縮短內容。',
+  );
+  await expect(check.locator('[data-tone="warning"]')).toBeVisible();
+  /* 放大到 200（約 554 px）→ 一格 3 px，不再提醒 */
+  const size = page.getByRole('spinbutton', { name: 'QR 碼的大小' });
+  await size.fill('200');
+  await size.press('Enter');
+  await expect(check).toHaveAttribute('data-state', 'ok');
+  await expect(check).toContainText('讀得出來（第 31 版，一格約 3 px）。');
+  expect(errors).toEqual([]);
+});
+
 test('QR 碼：打開、讀得出來的檢查、匯出的 PNG 掃得出來、外觀、位置與大小、關掉時輸出不變（F65～F70）', async ({
   page,
 }) => {

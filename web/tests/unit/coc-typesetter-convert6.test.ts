@@ -82,7 +82,7 @@ describe('convert6to7', () => {
     ].join('\n');
     const r = convert6to7(t);
     expect(r.text.split('\n')).toEqual([
-      'STR 65 CON:50 SIZ＝ 15 dex 12',
+      'STR 65 CON:50 SIZ＝ 75 dex 12',
       '力量：60、體質 10、精神：3D6×5、教育: (2D6+6)×5',
       '他的力量 10 倍於常人。手機 app 3 個。',
       'DB：-2，傷害加成 +1D4。',
@@ -91,13 +91,21 @@ describe('convert6to7', () => {
     expect(r.changes.map((c) => `${c.line}:${c.key}`)).toEqual([
       '0:STR',
       '0:CON',
+      '0:SIZ',
       '1:STR',
       '1:POW',
       '1:EDU',
       '3:DB',
     ]);
-    /* 「SIZ＝」的全形等號不是分隔：照原樣 */
-    expect(r.refs).toEqual([]);
+    /* 全形等號也是分隔（2026-12-06 驗證後修正）；STR＋SIZ＝140 → +1D4／1，沒有大寫的 DEX → 沒有移動力 */
+    expect(r.refs).toEqual([{ line: 0, db: '+1D4', build: 1, mov: null }]);
+  });
+
+  it('分隔：空白、半形與全形的冒號、半形與全形的等號；DB 也一樣（2026-12-06 驗證後修正）', () => {
+    const r = convert6to7('STR＝12、CON=10、POW：8、EDU:9、APP 7\nDB＝-1D4、DB = －1D6');
+    expect(r.text).toBe('STR＝60、CON=50、POW：40、EDU:45、APP 35\nDB＝-1、DB = －2');
+    /* 繁中的名稱還是要有冒號（等號不算） */
+    expect(convert6to7('力量＝12').text).toBe('力量＝12');
   });
 
   it('同一行有 STR、SIZ、DEX 時給 7 版的參考', () => {
