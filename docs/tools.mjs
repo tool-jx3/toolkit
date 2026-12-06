@@ -672,6 +672,18 @@ export const TOOL_DOCS = {
     attribution:
       '[ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator)（未授權；另讀舊版的重新上傳 AnataAria/limbus-id-creator）',
   },
+  /*
+   * card-print 還是 status: 'next'（sync-docs 的檢查不允許還沒上線的工具有一筆）：上線（registry 改 live）時取消註解，
+   * 再把 id 加進下面 ORDER 的 readmeList、attribution（G6 的位置）。
+   * 'card-print': {
+   *   readme:
+   *     '把卡片的圖排成在家印、裁的 PDF：常見卡片尺寸或自訂、每張設張數、背面共用或各自設定，每頁張數自動算，間距、出血、裁切線與角落標記，雙面長邊翻、短邊翻並校正偏移；也能把劇本 PDF 拼成騎馬釘或分台的小冊子',
+   *   sources:
+   *     '[mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（小冊子拼版）',
+   *   attribution:
+   *     '[mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版）',
+   * },
+   */
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
