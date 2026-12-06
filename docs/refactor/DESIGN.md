@@ -60,7 +60,7 @@ Tailwind 預設色票已清空，只能用下列類別：
 
 ### 4.0 引用方式
 
-- 路徑別名 `@` ＝ `web/src`。大多數工具都用的元件 `import { … } from '@/ui'`（總入口）；只有少數工具用的元件從各自的入口 import（`@/ui/<檔名>`、`@/ui/imagefx`；見下面「分開的入口」）；模組依資料夾 `import { … } from '@/core/<模組>'`。
+- 路徑別名 `@` ＝ `web/src`。元件 `import { … } from '@/ui'`（總入口）；2026-10-30 分出去的元件照舊從各自的入口 import（`@/ui/<檔名>`、`@/ui/imagefx`；見下面「分開的入口」）；模組依資料夾 `import { … } from '@/core/<模組>'`。每頁只打包它用到的元件與模組，不管從總入口還是分開的入口 import（見下面「每頁只載用到的元件」）。
 - 樣式入口：每個工具的 `main.tsx` 只寫一次 `import '@/ui/styles.css'`（含 Tailwind 與 token）。
 - 元件都是受控元件（`value`＋`onChange`），放在 `Field` 裡會自動關聯標籤與說明；需要的 Provider（提示、通知、確認）由
   `ToolShell` 包好，單獨使用時包 `UiProvider`。
@@ -97,11 +97,62 @@ export function App() {
 另外要：在 `web/src/registry.ts` 加一筆（id、名稱、說明、群組、`status: 'next'`、靈感來源），
 複製 `web/src/tools/_gallery/index.html` 改 `<title>`，介面文字放 `strings.ts`。
 
+#### 每頁只載用到的元件（2026-12）
+
+打包器預設把每個模組都當成「import 時可能做事」（有副作用），所以經過總入口 import 一個元件，總入口連帶的每個元件、模組與套件
+都會打包進那一頁。2026-12 起建置時把**總入口（barrel）標成沒有副作用**，打包器直接連到真正用到的檔案：
+`import { Button } from '@/ui'` 只打包 `Button` 和它用到的東西。做法在 `web/build/chunks.ts`（`vite.config.ts` 用它）。
+
+- **barrel**＝`web/src/ui`、`web/src/core`、`web/src/ccfolia` 底下**只有 re-export**（`export … from`、`export * from`，可以夾型別宣告）的
+  `index.ts`。建置時自動找出來（目前 21 個：`@/ui`、`@/ccfolia`、`@/ccfolia/mock`，與 `@/core/encode`、`@/core/timeline`、`@/core/video`
+  等 18 個）。有自己程式的 `index.ts`（例如 `@/core/files`、`@/core/storage`、`@/core/image`）不算，照打包器自己的判斷；元件、CSS、
+  其他模組也都照打包器的判斷。
+- **barrel 只放 re-export**：常數、函式、副作用（註冊、全域樣式、polyfill、`customElements.define`、改 `window`）都不可以寫在 barrel，
+  放在各自的檔案再從 barrel re-export。`@/ui`、`@/ccfolia` 放了別的程式時**建置會失敗**（它們就不再是 barrel，每頁又會載入整組元件）。
+  2026-12 把 `@/ccfolia` 的 index.ts 原本寫的 `OBS_SELECTORS` 搬到 `dom.ts`、`CcfoliaRoomZipEntry` 搬到 `roomZip.ts`（從 `@/ccfolia`
+  import 的寫法不變）。
+- **import 時會做事的模組**（註冊、全域樣式、polyfill）：用到它的檔案要直接 import 它（`import './x'`），不要靠 barrel 連帶執行——
+  沒有用到 barrel 裡其他名稱的頁，打包時不會經過 barrel。2026-12 查過 ui、core、ccfolia：沒有這種模組；import 時就執行的只有 Worker 的
+  入口（自己是一個區塊）、`core/pdf/pdfjs.ts` 的 pdf.js Worker（直接 import）與 `core/pdf/content.ts`、`core/qr/rs.ts` 的查表（只給自己用）。
+- **新元件放總入口**（`web/src/ui/index.ts` 加一行 re-export），不必再看幾個工具用：沒用到的頁不會載入。2026-10-30 分出去的入口
+  照舊能用（不必搬回，`tests/unit/ui-entries.test.ts` 檢查它們都在）；總入口的元件 import 分開的入口也可以，只影響用到那個元件的頁。
+  只用到型別時照舊寫 `import type { … }`（`import { type X } from './Y'` 打包後會留下 `import './Y'`）。
+- 樣式不受影響：Tailwind 掃描整個 `web/src`（`styles.css` 的 `@source`），每頁照樣只載入同一個 CSS（內容不變；檔名從 `ui-*.css`
+  變成 `shared-*.css`，見下面的區塊）。
+- **區塊的合併**（`pageChunkGroups`，rolldown 的 `output.codeSplitting.groups`）：只做上面那一步，每頁要載入平均 65 個檔
+  （一半以上是 0.2～0.7 kB 的 lucide 圖示，用到同一組頁面的圖示才會在同一個檔）。所以把第一次載入的模組合成四類區塊，門檻是頁數的比例
+  （頁數＝首頁＋registry 的工具頁，工具增加時跟著變）：
+  - `shared`：每一頁都用的（React、Radix 的對話框與提示、按鈕、文字欄、主題、registry、樣式）；
+  - `icons-common`、`icons`：lucide 圖示，6 成以上的頁用的、15% 以上的頁用的各一個檔；
+  - `common`：8 成以上的頁都用的小模組（10 kB 以下：外框、設定面板的控制項、自動儲存…），連同它們用到的套件。
+  合併的代價是有些頁多載入一點用不到的程式（多半是幾 kB 的圖示）。只有動態載入的模組照預設切。
+- **建置時的檢查**（`bundleBudget`，CI 會建置）：`@/ui`、`@/ccfolia` 是 barrel、每個 barrel 在打包設定裡都標成沒有副作用、
+  首頁第一次載入的 JS 不超過 500 kB（現在 427 kB；總入口一退步就會到 800 kB），不符就讓建置失敗並說明原因。
+  判斷的規則有單元測試（`tests/unit/build-chunks.test.ts`）。
+
+**載入量**（改版前 `bfc8fdd` 與改版後各 `npm run build` 一次；每頁第一次載入的 JS＝頁面的 script 加上它靜態 import 的全部區塊，
+和頁面的 `modulepreload` 一致；gzip 是每個檔各自壓縮的和；1 kB＝1000 bytes。不含元件展示頁；每頁的數字在
+[internal/2026-12-bundle.md](internal/2026-12-bundle.md)）：
+
+| | 改版前 | 改版後 |
+|---|---:|---:|
+| 首頁 kB（gzip） | 799.6（276.1） | 427.0（146.9） |
+| 每頁平均 kB（gzip） | 928.6（317.8） | 769.6（273.5） |
+| 中位數 kB | 904.2 | 747.9 |
+| 最大 kB（acrylic-goods） | 1578.7 | 1470.8 |
+| 每頁的檔案數：平均（最多） | 25.3（67） | 38.1（86） |
+
+- 每一頁都變小：少 36.9（speech-bubble）～372.6 kB（首頁）。gzip 有 3 頁多一點：speech-bubble +5.7 kB、text-fx +1.7 kB、
+  token-maker +1.4 kB（檔案多了，gzip 不能跨檔案共用字典）；其他頁 gzip 少 0.4～129.1 kB。
+- 以前「共用 ui 區塊」（`ui-*.js`，641 kB）每頁都載入；現在每頁都載入的只有 `shared`（374 kB），其他照用到的載入。沒有匯出面板的頁
+  不再載入 GIF／APNG 編碼器（以前 62 頁都載入，現在只有自己用到編碼器的 7 頁）。
+
 #### 分開的入口（2026-10-30）
 
-總入口 `@/ui`（`web/src/ui/index.ts`）連帶的每個元件——連同它用到的 `@/core` 模組與 npm 套件——都會打包進每一頁都載入的
-共用 ui 區塊（`assets/build/ui-*.js`），不管那一頁有沒有用到。所以總入口只收大多數工具都用的元件；只有少數工具用的元件
-不放進總入口，**直接從元件的檔案 import**（檔案本身就是入口，匯出的名稱和以前總入口的相同）：
+2026-12 以前，總入口 `@/ui`（`web/src/ui/index.ts`）連帶的每個元件——連同它用到的 `@/core` 模組與 npm 套件——都會打包進
+每一頁都載入的共用 ui 區塊（`assets/build/ui-*.js`），不管那一頁有沒有用到。所以 2026-10-30 把只有少數工具用的元件搬出總入口，
+**直接從元件的檔案 import**（檔案本身就是入口，匯出的名稱和以前總入口的相同）。2026-12 起每頁只打包用到的元件（見上面），
+這些入口照舊能用，新元件不必再做成分開的入口。下面是 2026-10-30 的紀錄：
 
 ```ts
 import { Button, Field, ToolShell } from '@/ui';
@@ -113,12 +164,10 @@ import { ImageFxPreview } from '@/ui/imagefx'; // 一組一起用的元件（4.1
   留在總入口：`AdvancedToggle`、`AnchorGrid`、`AnchorPicker`、`AudioDrop`／`AudioPlayer`、`ContextMenu`、`CopyDiagnostics`、
   `ErrorBoundary`、`IssueList`、`MenuButton`、`ProgressBar`、`createPointerGesture`、`useAudioPlayback`、`useConfirmedReset`、
   `useMediaQuery`、`useVirtualRows`。
-- **新元件**：只有一兩個工具用的先做成分開的入口（登記在下表與 `web/tests/unit/ui-entries.test.ts` 的清單）；用到的工具多了
-  （7 個以上）再放進總入口（從清單拿掉、改 import）。
-- **總入口裡的元件不可以 import 分開的入口**，否則又被併回共用區塊（`tests/unit/ui-entries.test.ts` 檢查）。只用到型別時要寫
-  `import type { … }`：`import { type X } from './Y'` 打包後會留下 `import './Y'`，整個檔案照樣被拉進來。分開的入口之間可以互相 import
+- 新元件（2026-12 以前的規則）：只有一兩個工具用的先做成分開的入口，用到的工具多了再放進總入口。2026-12 起新元件放總入口。
+- 總入口裡的元件不可以 import 分開的入口（2026-12 以前的規則；2026-12 拿掉這條與它的檢查）。分開的入口之間可以互相 import
   （`RichTextEditor` 用 `RichTextField`）。
-- 樣式不受影響：Tailwind 掃描整個 `web/src`（`styles.css` 的 `@source`），每頁照樣只載入同一個 `ui-*.css`。
+- 樣式不受影響：Tailwind 掃描整個 `web/src`（`styles.css` 的 `@source`），每頁照樣只載入同一個 `ui-*.css`（2026-12 起叫 `shared-*.css`）。
 - 元件展示頁照樣全部都有（它從各自的入口 import）。
 
 分開的入口（2026-10-30 搬出總入口的 36 個檔案；用到同一組工具的會打包在同一個區塊，合成一列）。「打包後」是建置後那個區塊的大小
@@ -158,7 +207,7 @@ import { ImageFxPreview } from '@/ui/imagefx'; // 一組一起用的元件（4.1
 | `useVideoPlayback` | `useVideoPlayback` | video-anim | 5.3 | 6.3 | 2.7 | `@/core/video` |
 | `Viewport3D` | `Viewport3D` | acrylic-goods、map-fx | 8.4 | 3.1 | 1.5 | — |
 
-**載入量**（搬家前後各 `npm run build` 一次；每頁第一次載入的 JS＝頁面的 script 加上它靜態 import 的全部區塊，含共用區塊，
+**載入量（2026-10-30）**（搬家前後各 `npm run build` 一次；每頁第一次載入的 JS＝頁面的 script 加上它靜態 import 的全部區塊，含共用區塊，
 和頁面的 `modulepreload` 一致；動態載入的不算）：
 
 - 共用 ui 區塊：869.9 kB → 651.0 kB（−218.9 kB，−25%）；gzip 285.2 → 211.3 kB（−73.9 kB）。
@@ -264,7 +313,7 @@ import { ImageFxPreview } from '@/ui/imagefx'; // 一組一起用的元件（4.1
 
 </details>
 
-### 4.1 元件（`@/ui`，原始碼 `web/src/ui/`；只有少數工具用的從各自的入口 import，見 4.0「分開的入口」）
+### 4.1 元件（`@/ui`，原始碼 `web/src/ui/`；2026-10-30 分出去的從各自的入口 import，見 4.0「分開的入口」）
 
 #### 外框
 
@@ -653,7 +702,7 @@ const model = useModelCache(ANIME_SEG_MODEL);
 
 截圖演出產生器（screenshot-fx）的引擎在地圖演出產生器（map-fx）引入時抽成共用層（2026-10-25）：邏輯在 `@/core/imagefx`（見 4.2），
 這裡是兩個工具共用的介面。**從 `@/ui/imagefx` 引用**（`import { ImageFxPreview, … } from '@/ui/imagefx'`；見 4.0「分開的入口」）：
-這些元件連帶 core/imagefx（編碼、影片），放進 `@/ui` 的總入口時，打包會把它們併進每個工具都載入的共用 ui 區塊（實測 +136 kB、gzip 48 kB）；
+這些元件連帶 core/imagefx（編碼、影片），放進 `@/ui` 的總入口時，打包會把它們併進每個工具都載入的共用 ui 區塊（實測 +136 kB、gzip 48 kB；2026-12 以前的打包方式）；
 分開之後只有這兩個工具載入（約 65 kB 的 imagefx 區塊）。都吃 `createFxStore` 做出來的 `fx`（狀態與動作）與工具的 `RenderKit`（框的種類與外觀），文字由工具的 strings.ts 傳入
 （同一個控制項在兩個工具裡可以叫不同的名字，例如「截圖大小」「地圖大小」）。抽出前後 screenshot-fx 的輸出逐像素相同
 （`tests/unit/screenshot-fx-golden.test.ts`：抽出前的程式畫的 138 格的 SHA-256 當基準）。
