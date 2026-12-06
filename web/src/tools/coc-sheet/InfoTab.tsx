@@ -136,7 +136,7 @@ function EditionField({ sheet }: { sheet: Sheet }) {
       !skillsPristine(sheet) &&
       !(await confirm({
         title: E.confirmTitle(to === 6 ? E.v6 : E.v7),
-        description: E.confirmDescription,
+        description: E.confirmDescription(to),
         confirmLabel: E.confirmLabel,
         danger: true,
       }))

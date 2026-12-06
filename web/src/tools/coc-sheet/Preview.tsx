@@ -113,7 +113,7 @@ export function Preview({ sheet }: { sheet: Sheet }) {
   if (overflow.length) notices.push(S.preview.overflow(overflow.join('、')));
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-2 lg:min-h-[23rem] lg:flex-1">
       <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label={S.preview.zoom}>
         <IconButton
           label={S.preview.zoomOut}
@@ -162,7 +162,7 @@ export function Preview({ sheet }: { sheet: Sheet }) {
         maxZoom={ZOOM_MAX}
         padding={12}
         aria-label={S.preview.region}
-        className="h-[60dvh] rounded-md bg-surface-2 lg:h-[calc(100dvh-25rem)] lg:min-h-80"
+        className="h-[60dvh] rounded-md bg-surface-2 lg:h-auto lg:min-h-0 lg:flex-1"
       >
         <div ref={host} data-testid="sheet-paper">
           <SheetView sheet={sheet} portraitUrl={portraitUrl} screen />

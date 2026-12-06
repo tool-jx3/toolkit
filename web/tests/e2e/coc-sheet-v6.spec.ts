@@ -127,6 +127,9 @@ test.describe('6 版與新的輸入輸出', () => {
     await field(page, '劇本名稱（劇本名稱未填）').fill('幽靈船');
     await page.getByRole('combobox', { name: '對象（第 1 項）' }).click();
     await page.getByRole('option', { name: '偵查' }).click();
+    /* 空白時按 ↑ 從 0 開始 */
+    await field(page, '增減（第 1 項）').press('ArrowUp');
+    await expect(field(page, '增減（第 1 項）')).toHaveValue('1');
     await field(page, '增減（第 1 項）').fill('5');
     await btn(page, '新增一項').click();
     await page.getByRole('combobox', { name: '對象（第 2 項）' }).click();
@@ -248,6 +251,10 @@ test.describe('6 版與新的輸入輸出', () => {
     const link = dialog.getByRole('textbox', { name: '連結' });
     await expect(link).toHaveValue(/#c=/);
     const url = await link.inputValue();
+    /* Esc 關掉後焦點回到「分享連結…」 */
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(btn(page, '分享連結…')).toBeFocused();
     const other = await context.newPage();
     const e2: string[] = [];
     other.on('pageerror', (e) => e2.push(e.message));
@@ -272,7 +279,7 @@ test.describe('6 版與新的輸入輸出', () => {
 test.describe('窄畫面', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('390／360／320：6 版的每個分頁、成長紀錄、其他傷害式、讀入對話框沒有橫向捲動', async ({
+  test('390／360／320 × 深色／淺色：6 版的每個分頁、成長紀錄、其他傷害式、讀入對話框沒有橫向捲動', async ({
     page,
   }) => {
     const errors = await open(page);
@@ -285,24 +292,58 @@ test.describe('窄畫面', () => {
       page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
-    for (const width of [390, 360, 320]) {
-      await page.setViewportSize({ width, height: 844 });
-      for (const t of ['基本資料', '屬性與狀態', '技能', '戰鬥', '背景與物品']) {
-        await tab(page, t);
-        expect(await overflow(), `${width} ${t}`).toBe(0);
+    for (const theme of ['深色', '淺色'])
+      for (const width of [390, 360, 320]) {
+        if (theme === '淺色' && width === 390)
+          await page.getByRole('button', { name: '切換成淺色' }).click();
+        await page.setViewportSize({ width, height: 844 });
+        for (const t of ['基本資料', '屬性與狀態', '技能', '戰鬥', '背景與物品']) {
+          await tab(page, t);
+          expect(await overflow(), `${theme} ${width} ${t}`).toBe(0);
+        }
+        /* 能力值表的欄位沒有被擠出畫面 */
+        await tab(page, '屬性與狀態');
+        const box = await page.getByLabel('STR 其他', { exact: true }).boundingBox();
+        expect((box?.x ?? 0) + (box?.width ?? 0), `${width}`).toBeLessThanOrEqual(width);
+        const importBtn = page.getByRole('button', {
+          name: '讀入角色卡（PNG 或 CCFOLIA 的角色 JSON）',
+        });
+        await importBtn.click();
+        await expect(page.getByRole('dialog', { name: '讀入角色卡' })).toBeVisible();
+        expect(await overflow(), `${width} 讀入`).toBe(0);
+        await page.keyboard.press('Escape');
       }
-      /* 能力值表的欄位沒有被擠出畫面 */
-      await tab(page, '屬性與狀態');
-      const box = await page.getByLabel('STR 其他', { exact: true }).boundingBox();
-      expect((box?.x ?? 0) + (box?.width ?? 0), `${width}`).toBeLessThanOrEqual(width);
-      const importBtn = page.getByRole('button', {
-        name: '讀入角色卡（PNG 或 CCFOLIA 的角色 JSON）',
-      });
-      await importBtn.click();
-      await expect(page.getByRole('dialog', { name: '讀入角色卡' })).toBeVisible();
-      expect(await overflow(), `${width} 讀入`).toBe(0);
-      await page.keyboard.press('Escape');
-    }
     expect(errors).toEqual([]);
   });
+});
+
+test.describe('寬畫面的固定欄', () => {
+  for (const [width, height] of [
+    [1280, 900],
+    [1920, 1080],
+  ])
+    test(`${width}×${height}：7 版、6 版的輸出區都不用捲（D40）`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const errors = await open(page);
+      const measure = () =>
+        page.evaluate(() => {
+          const pane = document.querySelector('[class*="sticky-pane"]') as HTMLElement;
+          const out = document.querySelector('section[aria-label="輸出"]') as HTMLElement;
+          return {
+            scroll: pane.scrollHeight - pane.clientHeight,
+            bottom: out.getBoundingClientRect().bottom,
+            preview: (
+              document.querySelector('[aria-label="角色卡預覽"]') as HTMLElement
+            ).getBoundingClientRect().height,
+          };
+        });
+      for (const ed of ['7 版', '6 版']) {
+        await page.getByRole('radio', { name: ed }).click();
+        const m = await measure();
+        expect(m.scroll, ed).toBe(0);
+        expect(m.bottom, ed).toBeLessThanOrEqual(height);
+        expect(m.preview, ed).toBeGreaterThanOrEqual(320);
+      }
+      expect(errors).toEqual([]);
+    });
 });

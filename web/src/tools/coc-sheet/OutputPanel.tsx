@@ -3,7 +3,7 @@
  * 放在預覽下方，一列按鈕＋PNG 的兩個選項（寬畫面時和預覽一起固定在畫面上）。
  */
 import { ClipboardCopy, ImageDown, Link2, Printer } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { copyText, downloadBlob } from '@/core/files';
 import { shareTooLong } from '@/core/share';
 import { Button, Field, FieldRow, Segmented, Select, Toggle, Tooltip, useToast } from '@/ui';
@@ -51,10 +51,13 @@ function ShareDialog({
   sheet,
   open,
   onOpenChange,
+  returnFocus,
 }: {
   sheet: Sheet;
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  /** 關閉後焦點回到「分享連結…」鈕（沒有觸發元件的對話框要自己給，同 ambience-mixer） */
+  returnFocus: HTMLElement | null;
 }) {
   const url = useMemo(() => {
     if (!open) return null;
@@ -80,6 +83,7 @@ function ShareDialog({
       url={url}
       tooLong={url !== null && shareTooLong(new URL(url).hash, SHARE_MAX_LENGTH)}
       maxLength={SHARE_MAX_LENGTH}
+      returnFocus={returnFocus}
       data-testid="share-dialog"
     />
   );
@@ -92,6 +96,7 @@ export function OutputPanel({ sheet }: { sheet: Sheet }) {
   const embed = useView((v) => !!v.data.pngEmbed);
   const [busy, setBusy] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const shareBtn = useRef<HTMLButtonElement>(null);
 
   const exportPng = async () => {
     if (busy) return;
@@ -156,11 +161,16 @@ export function OutputPanel({ sheet }: { sheet: Sheet }) {
             {S.output.ccfolia}
           </Button>
         </Tooltip>
-        <Button icon={<Link2 />} onClick={() => setSharing(true)}>
+        <Button ref={shareBtn} icon={<Link2 />} onClick={() => setSharing(true)}>
           {S.share.button}
         </Button>
       </div>
-      <ShareDialog sheet={sheet} open={sharing} onOpenChange={setSharing} />
+      <ShareDialog
+        sheet={sheet}
+        open={sharing}
+        onOpenChange={setSharing}
+        returnFocus={shareBtn.current}
+      />
       <FieldRow columns={2}>
         <Field label={S.output.pngPages}>
           <Select<PngPages>
@@ -197,7 +207,7 @@ export function OutputPanel({ sheet }: { sheet: Sheet }) {
         />
       </Field>
       {sheet.edition === 6 ? (
-        <Field label={S.stats.rollCommand} hint={S.stats.rollCommandHint}>
+        <Field label={S.stats.rollCommand} hint={S.stats.rollCommandHint} layout="inline">
           <Segmented<'CC' | 'CCB'>
             size="sm"
             value={rollCommandOf(sheet) as 'CC' | 'CCB'}

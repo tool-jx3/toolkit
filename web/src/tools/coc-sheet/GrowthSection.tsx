@@ -122,6 +122,7 @@ function GrowthDetails({ entry, sheet }: { entry: GrowthEntry; sheet: Sheet }) {
                 value={item.delta}
                 min={-999}
                 max={999}
+                fallback={0}
                 disabled={locked}
                 onChange={(v) =>
                   updateGrowthEntry(entry.id, (x) => {

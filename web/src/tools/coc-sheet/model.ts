@@ -558,6 +558,140 @@ export function reidSheet(
   return { ...sheet, skills, weapons, ...(growth ? { growthLog: growth } : {}) };
 }
 
+/* ---------- 讀入時的檢查（PNG、分享連結、CCFOLIA；2026-12-05 修正輪） ---------- */
+
+/** 讀入時文字欄的上限（字數，以碼位算）與列數的上限（規格 3.17） */
+export const IMPORT_LIMITS = Object.freeze({
+  /** 一行的欄位（名稱、基本資料、技能名、武器的每一格、傷害加值…） */
+  line: 200,
+  /** 多行的欄位（背景故事、裝備、資產的其他、備註、自訂欄、成長紀錄的備註） */
+  text: 20000,
+  skills: 300,
+  weapons: 100,
+  damages: 20,
+  growth: 200,
+  growthItems: 100,
+});
+
+/**
+ * 讀進來的角色卡（不是本站的存檔）有沒有角色卡的結構：基本資料、屬性是物件，技能、武器是陣列。
+ * 型別不對的整理成預設值會變成一張空白的新角色卡，所以讀入時先擋下來。
+ */
+export function isSheetShaped(raw: unknown): boolean {
+  return (
+    isRecord(raw) &&
+    isRecord(raw.info) &&
+    isRecord(raw.stats) &&
+    Array.isArray(raw.skills) &&
+    Array.isArray(raw.weapons)
+  );
+}
+
+const cut = (t: string, max: number): string => {
+  const chars = Array.from(t);
+  return chars.length > max ? chars.slice(0, max).join('') : t;
+};
+const clampN = (v: number | null, min: number, max: number): number | null =>
+  v === null ? null : Math.min(max, Math.max(min, Math.round(v)));
+
+/**
+ * 讀入的角色卡夾在表單的範圍內（規格第 2 節：屬性 0～999〔6 版的基本 0～99、增加分／其他 −99～99〕、幸運 0～99〔6 版 0～999〕、
+ * 移動力、HP／MP、理智、目前值 0～99、技能的各欄 0～999、體格 −9～99、技能點數 0～9999、武器的技能值 0～999），
+ * 文字欄與列數照 IMPORT_LIMITS 截掉。存檔、專案檔、舊版搬移不用（搬來的大數字照留，7.1 F14）。
+ */
+export function limitSheet(sheet: Sheet): Sheet {
+  const six = sheet.edition === 6;
+  const L = IMPORT_LIMITS;
+  const line = (t: string) => cut(t, L.line);
+  const text = (t: string) => cut(t, L.text);
+  const pct = (v: number | null) => clampN(v, 0, 99);
+  const rec = <K extends string>(r: Record<K, string>, f: (t: string) => string) =>
+    Object.fromEntries(Object.entries(r).map(([k, v]) => [k, f(v as string)])) as Record<K, string>;
+  const statsMax = six ? 99 : 999;
+  return {
+    ...sheet,
+    title: line(sheet.title),
+    info: rec(sheet.info, line),
+    stats: Object.fromEntries(
+      STAT_KEYS.map((k) => [k, clampN(sheet.stats[k], 0, statsMax)]),
+    ) as Sheet['stats'],
+    luck: clampN(sheet.luck, 0, six ? 999 : 99),
+    mov: pct(sheet.mov),
+    hp: { max: pct(sheet.hp.max), current: pct(sheet.hp.current) },
+    mp: { max: pct(sheet.mp.max), current: pct(sheet.mp.current) },
+    san: { start: pct(sheet.san.start), max: pct(sheet.san.max), current: pct(sheet.san.current) },
+    luckNow: pct(sheet.luckNow),
+    db: line(sheet.db),
+    build: clampN(sheet.build, -9, 99),
+    custom: { title: line(sheet.custom.title), text: text(sheet.custom.text) },
+    budget: {
+      occupation: clampN(sheet.budget.occupation, 0, 9999),
+      interest: clampN(sheet.budget.interest, 0, 9999),
+    },
+    skills: sheet.skills.slice(0, L.skills).map((k) => ({
+      ...k,
+      name: line(k.name),
+      specialty: line(k.specialty),
+      base: typeof k.base === 'number' ? clampN(k.base, 0, 999) : k.base,
+      occupation: clampN(k.occupation, 0, 999),
+      interest: clampN(k.interest, 0, 999),
+      growth: clampN(k.growth, 0, 999),
+      value: clampN(k.value, 0, 999),
+    })),
+    weapons: sheet.weapons.slice(0, L.weapons).map((w) => ({
+      ...w,
+      name: line(w.name),
+      value: clampN(w.value, 0, 999),
+      damage: line(w.damage),
+      range: line(w.range),
+      attacks: line(w.attacks),
+      ammo: line(w.ammo),
+      malfunction: line(w.malfunction),
+      ...(w.damageMore
+        ? {
+            damageMore: w.damageMore
+              .slice(0, L.damages)
+              .map((x) => ({ label: line(x.label), value: line(x.value) })),
+          }
+        : {}),
+    })),
+    story: rec(sheet.story, text),
+    gear: text(sheet.gear),
+    assets: {
+      spending: line(sheet.assets.spending),
+      cash: line(sheet.assets.cash),
+      assets: line(sheet.assets.assets),
+      other: text(sheet.assets.other),
+    },
+    memo: text(sheet.memo),
+    ...(sheet.stats6
+      ? {
+          stats6: {
+            add: Object.fromEntries(
+              STAT_KEYS.map((k) => [k, clampN(sheet.stats6?.add[k] ?? null, -99, 99)]),
+            ) as Stats6['add'],
+            other: Object.fromEntries(
+              STAT_KEYS.map((k) => [k, clampN(sheet.stats6?.other[k] ?? null, -99, 99)]),
+            ) as Stats6['other'],
+          },
+        }
+      : {}),
+    ...(sheet.growthLog
+      ? {
+          growthLog: sheet.growthLog.slice(0, L.growth).map((e) => ({
+            ...e,
+            scenario: line(e.scenario),
+            date: line(e.date),
+            memo: text(e.memo),
+            items: e.items
+              .slice(0, L.growthItems)
+              .map((it) => ({ ...it, delta: clampN(it.delta, -999, 999) })),
+          })),
+        }
+      : {}),
+  };
+}
+
 /* ---------- 讀存檔時的整理 ---------- */
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>

@@ -20,6 +20,7 @@ import {
 } from '@/ccfolia';
 import { CHARACTERISTICS } from '@/core/coc';
 import {
+  limitSheet,
   newSheet,
   newSkill,
   newWeapon,
@@ -31,6 +32,7 @@ import {
   UNARMED_SKILL_KEY,
   type Weapon,
 } from './model';
+import { chatPalette } from './output';
 import {
   autoDerived,
   autoLuck,
@@ -136,6 +138,9 @@ const UPSTREAM_NAMES_6: Readonly<Record<string, string>> = {
   言語学: 'linguistics',
 };
 
+/** 原作的名稱空白的技能（傷害行的標籤） */
+const UPSTREAM_UNNAMED = 'ダメージ判定';
+
 const trimLabel = (t: string) =>
   t
     .trim()
@@ -147,10 +152,23 @@ const toNum = (v: unknown): number | null => {
 };
 const noSpace = (t: string | null) => (t ?? '').replace(/\s+/g, '');
 
-/** 傷害算式寫回角色卡的寫法：{DB}、{DB個数}D{DB面} → DB；屬性與狀態的參照拿掉大括號 */
-export function damageFromCommand(expr: string): string {
-  return expr
-    .replace(/\{DB個数\}[dD]\{DB面\}/g, 'DB')
+const DB_PARTS = String.raw`\{DB個数\}[dD]\{DB面\}`;
+
+/**
+ * 傷害算式寫回角色卡的寫法：{DB}、{DB個数}D{DB面} → DB；屬性與狀態的參照拿掉大括號。
+ * 原作的 DB 是「個數」「面數」「符號」三個狀態：DB 是負的（DB符号 −1）時原作把前面的 + 寫成 -（`1D3-{DB個数}D{DB面}`），
+ * negDb 時照原作的規則反過來寫回「+DB」（開頭的 `-{DB個数}D{DB面}` 是「DB」）。
+ */
+export function damageFromCommand(expr: string, negDb = false): string {
+  let t = expr;
+  if (negDb)
+    t = t
+      .replace(new RegExp(`^-?${DB_PARTS}`), 'DB')
+      .replace(new RegExp(`([+-])\\s*${DB_PARTS}`, 'g'), (_, op: string) =>
+        op === '+' ? '-DB' : '+DB',
+      );
+  return t
+    .replace(new RegExp(DB_PARTS, 'g'), 'DB')
     .replace(/\{(DB|STR|CON|POW|DEX|APP|SIZ|INT|EDU|HP|MP|SAN)\}/gi, '$1');
 }
 
@@ -167,18 +185,28 @@ function parseInput(text: string): Parsed | null {
   if (!t) return null;
   if (t.startsWith('{')) {
     const r = parseCharacterClipboard(t);
-    let data: unknown = r.ok ? r.character : null;
+    let raw: unknown = r.ok ? r.raw : null;
     if (!r.ok) {
       if (r.error !== 'kind') return null;
       try {
-        data = JSON.parse(t);
+        raw = JSON.parse(t);
       } catch {
         return null;
       }
-      const d = data as Record<string, unknown>;
+      const d = raw as Record<string, unknown>;
       if (!('params' in d || 'commands' in d || 'status' in d)) return null;
     }
-    const c = normalizeCharacter(data);
+    /* 型別不對（params、status 不是陣列、commands 不是文字）的不是 CCFOLIA 的角色資料：不讀成空白的角色卡 */
+    const d = raw as Record<string, unknown>;
+    if (
+      ('params' in d && !Array.isArray(d.params)) ||
+      ('status' in d && !Array.isArray(d.status)) ||
+      ('commands' in d && typeof d.commands !== 'string') ||
+      ('name' in d && typeof d.name !== 'string') ||
+      ('memo' in d && typeof d.memo !== 'string')
+    )
+      return null;
+    const c = normalizeCharacter(raw);
     return { name: c.name, params: c.params, status: c.status, commands: c.commands, memo: c.memo };
   }
   /* 聊天面板的文字：至少要有一行檢定或傷害 */
@@ -260,6 +288,9 @@ export function sheetFromCcfolia(text: string): CcfoliaImport | null {
     };
   };
 
+  /* 原作的 DB 是負的（狀態「DB符号」−1）：傷害式裡的 DB 前面的正負號反過來寫的 */
+  const negDb = (toNum(statusOf('DB符号')?.value) ?? 1) < 0;
+
   /* 聊天面板：先分出傷害行（有傷害行的名稱是武器） */
   type Check = { name: string; value: number | null; ref: string | null; line: string };
   type Damage = { label: string; expr: string };
@@ -280,7 +311,7 @@ export function sheetFromCcfolia(text: string): CcfoliaImport | null {
     const sp = line.indexOf(' ');
     const head = sp > 0 ? line.slice(0, sp) : '';
     if (head && DICE.test(head)) {
-      damages.push({ label: line.slice(sp + 1).trim(), expr: damageFromCommand(head) });
+      damages.push({ label: line.slice(sp + 1).trim(), expr: damageFromCommand(head, negDb) });
       continue;
     }
     unparsed.push(line);
@@ -295,10 +326,14 @@ export function sheetFromCcfolia(text: string): CcfoliaImport | null {
     const ours = label.endsWith(suffix);
     if (ours) label = label.slice(0, -suffix.length);
     label = trimLabel(label);
-    const extra = /^(.+)（([^（）]*)）$/.exec(label);
-    if (!weaponByName.has(label) && extra && weaponByName.has(extra[1])) {
-      const w = weaponByName.get(extra[1]) as Weapon;
-      const tag = /^\d+$/.test(extra[2]) ? '' : extra[2];
+    /* 原作：名稱空白的技能的傷害是「ダメージ判定」 */
+    if (label === UPSTREAM_UNNAMED) label = '';
+    const extra = /^(.*)（([^（）]*)）$/.exec(label);
+    const base = extra ? (extra[1] === UPSTREAM_UNNAMED ? '' : extra[1]) : null;
+    if (!weaponByName.has(label) && extra && base !== null && weaponByName.has(base)) {
+      const w = weaponByName.get(base) as Weapon;
+      /* 名稱空白的傷害式：本站寫第幾個（2、3…），原作寫「ダメージ2」 */
+      const tag = /^(?:\d+|ダメージ\d+)$/.test(extra[2]) ? '' : extra[2];
       w.damageMore = [...(w.damageMore ?? []), { label: tag, value: d.expr }];
       continue;
     }
@@ -330,11 +365,24 @@ export function sheetFromCcfolia(text: string): CcfoliaImport | null {
     row.value = auto === v ? null : v;
   };
   const byLabel = new Map<string, Skill>();
+  /* 空白列的技能、檢定寫數字的（只放有點數時：沒有點數的技能） */
+  const numericCustom = new Set<string>();
   /* 預設技能的名稱（6 版另外認原作的日文名稱） */
   const isNamed = (k: Skill, name: string) =>
     !!k.key && (k.name === name || (edition === 6 && UPSTREAM_NAMES_6[name] === k.key));
+  /*
+   * 檢定的行是技能還是武器：沒有傷害行的名稱是技能。有傷害行（武器）的名稱和預設技能同名時（例：6 版的「霰彈槍」），
+   * 本站的輸出是技能的行在前、武器的行在後：只有一行時是技能的行（武器沒有填技能值），兩行時第二行是武器的。
+   */
+  const isWeaponCheck = new Set<Check>();
+  for (const name of weaponByName.keys()) {
+    const same = checks.filter((c) => c.name === name);
+    const skillNamed = sheet.skills.some((k) => k.key && skillDisplayName(k) === name);
+    const w = skillNamed ? same[1] : same[0];
+    if (w) isWeaponCheck.add(w);
+  }
   for (const c of checks) {
-    if (weaponByName.has(c.name)) continue;
+    if (isWeaponCheck.has(c)) continue;
     let row = sheet.skills.find(
       (k) =>
         !used.has(k.id) &&
@@ -361,6 +409,7 @@ export function sheetFromCcfolia(text: string): CcfoliaImport | null {
     }
     used.add(row.id);
     setValue(row, c.value as number);
+    if (!row.key && !c.ref && row.value !== null) numericCustom.add(row.id);
     if (c.ref && !byLabel.has(c.ref)) byLabel.set(c.ref, row);
     if (!byLabel.has(c.name)) byLabel.set(c.name, row);
   }
@@ -369,7 +418,7 @@ export function sheetFromCcfolia(text: string): CcfoliaImport | null {
   const stats = statsNow();
   const unarmedSkill = sheet.skills.find((k) => k.key === UNARMED_SKILL_KEY[edition]);
   for (const c of checks) {
-    const w = weaponByName.get(c.name);
+    const w = isWeaponCheck.has(c) ? weaponByName.get(c.name) : undefined;
     if (!w) continue;
     /* 參照到的技能（原作的日文名稱也認，值要相同） */
     let linked = c.ref ? byLabel.get(c.ref) : undefined;
@@ -430,5 +479,43 @@ export function sheetFromCcfolia(text: string): CcfoliaImport | null {
     const v = line ? evalTarget(line[2]).value : null;
     if (v !== null && v !== autoLuck(sheet)) sheet.luck = v;
   }
-  return { sheet, edition, unparsed };
+
+  /* 什麼都讀不到（屬性、狀態、檢定、傷害都沒有）：不讀成空白的角色卡 */
+  if (
+    CHARACTERISTICS.every((k) => sheet.stats[k as StatKey] === null) &&
+    !checks.length &&
+    !damages.length &&
+    !['HP', 'MP', 'SAN'].some((l) => statusOf(l))
+  )
+    return null;
+
+  /*
+   * 參照式（參數裡有技能）：打開「技能寫進參數」；「只放有點數的技能」選聊天面板和讀進來的一樣的那一個
+   * （讀回再輸出逐字相同）。
+   */
+  const reserved = new Set(
+    [...CHARACTERISTICS, 'DB', C.build, C.mov, C.mov6].map((l) => l.toUpperCase()),
+  );
+  if (p.params.some((x) => x.label.trim() && !reserved.has(x.label.trim().toUpperCase()))) {
+    const want = lines.join('\n');
+    const tries = [false, true].map((pointsOnly) => {
+      const t: Sheet = {
+        ...sheet,
+        /* 只放有點數時，檢定寫數字的空白列是沒有點數的技能：值當成初始值（不算點數） */
+        skills: pointsOnly
+          ? sheet.skills.map((k) =>
+              numericCustom.has(k.id) ? { ...k, base: k.value, value: null } : k,
+            )
+          : sheet.skills,
+        paletteRefs: true,
+        ...(pointsOnly ? { paletteRefsPointsOnly: true as const } : {}),
+      };
+      const got = chatPalette(t).split('\n');
+      const missing = lines.filter((l) => !got.includes(l)).length;
+      return { t, score: chatPalette(t) === want ? -1 : missing };
+    });
+    const best = tries[1].score < tries[0].score ? tries[1] : tries[0];
+    return { sheet: limitSheet(best.t), edition, unparsed };
+  }
+  return { sheet: limitSheet(sheet), edition, unparsed };
 }

@@ -3,17 +3,19 @@
  * 一把武器好幾個有名稱的傷害式、PNG 嵌入角色卡與讀回、讀回 CCFOLIA 的角色資料與聊天面板、分享連結。
  */
 import { describe, expect, it } from 'vitest';
-import { encodePng, readPngText, setPngText } from '@/core/encode';
-import { sheetFromCcfolia } from '@/tools/coc-sheet/ccfoliaImport';
+import { chunk, encodePng, readPngText, setPngText } from '@/core/encode';
+import { encodeShareHash } from '@/core/share';
+import { damageFromCommand, sheetFromCcfolia } from '@/tools/coc-sheet/ccfoliaImport';
 import {
   EMBED_FORMAT,
   EMBED_KEYWORD,
   embedJson,
   embedSheetInPng,
+  inspectEmbeddedSheet,
   isPngBytes,
   readEmbeddedSheet,
 } from '@/tools/coc-sheet/embed';
-import { newSheet, type Sheet, sanitizeSheet } from '@/tools/coc-sheet/model';
+import { IMPORT_LIMITS, newSheet, type Sheet, sanitizeSheet } from '@/tools/coc-sheet/model';
 import { ccfoliaJson, chatPalette } from '@/tools/coc-sheet/output';
 import { weaponDamageText } from '@/tools/coc-sheet/rules';
 import {
@@ -24,6 +26,7 @@ import {
   toSharePayload,
 } from '@/tools/coc-sheet/share';
 import upstream from './fixtures/coc-sheet-upstream-ccfolia.json';
+import upstreamDb from './fixtures/coc-sheet-upstream-ccfolia-db.json';
 
 const byKey = (s: Sheet, key: string) => {
   const k = s.skills.find((x) => x.key === key);
@@ -157,6 +160,38 @@ describe('PNG 嵌入角色卡', () => {
     );
     expect(readEmbeddedSheet(bad)?.portrait).toBeNull();
     expect(isPngBytes(new TextEncoder().encode('{"kind"'))).toBe(false);
+  });
+
+  it('分成：沒有資料、資料壞掉、結構不對、原作的格式、較新的版本；超出範圍的值夾回', async () => {
+    expect(inspectEmbeddedSheet(await png()).kind).toBe('none');
+    /* 壞掉的 iTXt：壓縮旗標開著但內容不是 zlib */
+    const enc = new TextEncoder();
+    const bad = new Uint8Array([...enc.encode(EMBED_KEYWORD), 0, 1, 0, 0, 0, 1, 2, 3, 4]);
+    const base = await png();
+    const iend = base.length - 12;
+    const corrupt = new Uint8Array([
+      ...base.subarray(0, iend),
+      ...chunk('iTXt', bad),
+      ...base.subarray(iend),
+    ]);
+    expect(inspectEmbeddedSheet(corrupt).kind).toBe('broken');
+    expect(inspectEmbeddedSheet(setPngText(base, EMBED_KEYWORD, '{壞掉')).kind).toBe('broken');
+    const shapeless = JSON.stringify({ format: EMBED_FORMAT, version: 3, sheet: { title: 'x' } });
+    expect(inspectEmbeddedSheet(setPngText(base, EMBED_KEYWORD, shapeless)).kind).toBe('broken');
+    /* 原作的 tEXt（TRPGChar） */
+    const foreign = new Uint8Array([
+      ...base.subarray(0, iend),
+      ...chunk('tEXt', new Uint8Array([...enc.encode('TRPGChar'), 0, ...enc.encode('abc')])),
+      ...base.subarray(iend),
+    ]);
+    expect(inspectEmbeddedSheet(foreign).kind).toBe('foreign');
+    /* 較新的版本：照讀、提醒；值夾回 */
+    const s = newSheet('新');
+    s.stats.STR = 5000;
+    const newer = JSON.stringify({ format: EMBED_FORMAT, version: 99, sheet: s, portrait: null });
+    const r = inspectEmbeddedSheet(setPngText(base, EMBED_KEYWORD, newer));
+    expect(r.kind === 'ok' && r.newer).toBe(true);
+    expect(r.kind === 'ok' && r.sheet.stats.STR).toBe(999);
   });
 });
 
@@ -297,8 +332,10 @@ describe('分享連結', () => {
     const hash = encodeShare(s);
     expect(hash.startsWith('#c=')).toBe(true);
     expect(hash.length).toBeLessThan(SHARE_MAX_LENGTH);
-    const back = readShare(hash);
-    if (typeof back !== 'object') throw new Error(String(back));
+    const read = readShare(hash);
+    if (typeof read !== 'object') throw new Error(String(read));
+    expect(read.newer).toBe(false);
+    const back = read.sheet;
     expect(back.id).not.toBe(s.id);
     expect(back.portrait).toBeNull();
     expect(ccfoliaJson(back)).toBe(ccfoliaJson(s));
@@ -310,14 +347,32 @@ describe('分享連結', () => {
     );
   });
 
-  it('沒有、壞掉、太長、版本不符', () => {
+  it('沒有、壞掉、太長、結構不對、較新的資料版本、超出範圍的值', () => {
     expect(readShare('')).toBe('none');
     expect(readShare('#x=1')).toBe('none');
     expect(readShare('#c=abc')).toBe('broken');
     expect(readShare(`#c=${'A'.repeat(9000)}`)).toBe('broken');
     const s6 = newSheet('六', 6);
     const back = readShare(encodeShare(s6));
-    expect(typeof back === 'object' && back.edition).toBe(6);
+    expect(typeof back === 'object' && back.sheet.edition).toBe(6);
+    const enc = (d: unknown) => encodeShareHash(d, { version: 1, key: 'c' });
+    /* 結構不對（技能不是陣列、沒有屬性）：不讀成空白的角色卡 */
+    expect(readShare(enc({ version: 3, sheet: { ...newSheet(), skills: 'x' } }))).toBe('broken');
+    expect(readShare(enc({ version: 3, sheet: { title: '只有名稱' } }))).toBe('broken');
+    expect(readShare(enc({ title: 'x' }))).toBe('broken');
+    /* 較新的資料版本：照讀、提醒 */
+    const newer = readShare(enc({ version: 99, sheet: newSheet('新') }));
+    expect(typeof newer === 'object' && newer.newer).toBe(true);
+    /* 超出範圍的值夾回、太長的名稱截掉 */
+    const big = newSheet('x');
+    big.stats.STR = 99999;
+    big.info.name = '長'.repeat(5000);
+    big.skills[0].value = -5;
+    const r = readShare(enc({ version: 3, sheet: big }));
+    if (typeof r !== 'object') throw new Error(String(r));
+    expect(r.sheet.stats.STR).toBe(999);
+    expect(r.sheet.info.name).toHaveLength(IMPORT_LIMITS.line);
+    expect(r.sheet.skills[0].value).toBe(0);
   });
 });
 
@@ -344,5 +399,126 @@ describe('原作（TRPG_Char_Maker）輸出的 CCFOLIA 角色資料', () => {
     expect(t.san).toEqual({ start: null, max: null, current: null });
     expect(t.luck).toBeNull();
     expect(r?.unparsed).toEqual(['C({SAN}*0.8) 【一日の終わり】']);
+  });
+});
+
+describe('讀回 CCFOLIA（修正輪）', () => {
+  it('原作的負 DB（DB符号 −1）：傷害式寫回「＋DB」，輸出 `1D3+{DB}`；正 DB 的對照', () => {
+    const neg = sheetFromCcfolia(JSON.stringify(upstreamDb.negDb)) as { sheet: Sheet };
+    const dmg = (t: Sheet) => Object.fromEntries(t.weapons.map((w) => [w.name, w.damage]));
+    expect(dmg(neg.sheet)).toEqual({
+      こぶし: '1D3+DB',
+      キック: '1D6+DB',
+      頭突き: '1D4+DB',
+      日本刀: '1D10+DB',
+    });
+    const json = JSON.parse(ccfoliaJson(neg.sheet)).data;
+    expect(json.params.find((p: { label: string }) => p.label === 'DB').value).toBe('-1D4');
+    expect(json.commands).toContain('1D3+{DB} こぶし（傷害）');
+    expect(json.commands).toContain('1D10+{DB} 日本刀（傷害）');
+    const pos = sheetFromCcfolia(JSON.stringify(upstreamDb.posDb)) as { sheet: Sheet };
+    expect(dmg(pos.sheet)).toMatchObject({ こぶし: '1D3+DB', ナイフ: '1D4+2+DB' });
+    /* 名稱空白的傷害式（原作「ダメージ4」）當成沒有名稱 */
+    expect(pos.sheet.weapons.find((w) => w.name === 'ショットガン')?.damageMore).toEqual([
+      { label: '近距離', value: '4D6' },
+      { label: '中距離', value: '2D6' },
+      { label: '', value: '1D6+DB' },
+    ]);
+    expect(JSON.stringify(pos.sheet)).not.toContain('ダメージ');
+  });
+
+  it('寫回 DB 的規則：開頭的 -{DB個数}D{DB面}、減號的 DB', () => {
+    expect(damageFromCommand('-{DB個数}D{DB面}', true)).toBe('DB');
+    expect(damageFromCommand('1D6+{DB個数}D{DB面}', true)).toBe('1D6-DB');
+    expect(damageFromCommand('1D6-{DB個数}D{DB面}', false)).toBe('1D6-DB');
+    expect(damageFromCommand('{DB個数}D{DB面}+1', false)).toBe('DB+1');
+  });
+
+  it('參照式的 JSON 讀回時自動打開「技能寫進參數」（只放有點數的也照原本）；7 版、6 版都逐字相同', () => {
+    const s7 = sample7();
+    const s6 = newSheet('六', 6);
+    Object.assign(s6.stats, {
+      STR: 12,
+      CON: 13,
+      POW: 14,
+      DEX: 11,
+      APP: 10,
+      SIZ: 15,
+      INT: 16,
+      EDU: 15,
+    });
+    byKey(s6, 'spotHidden').occupation = 40;
+    for (const base of [s7, s6])
+      for (const pointsOnly of [false, true]) {
+        const x: Sheet = {
+          ...JSON.parse(JSON.stringify(base)),
+          paletteRefs: true,
+          ...(pointsOnly ? { paletteRefsPointsOnly: true } : {}),
+        };
+        const json = ccfoliaJson(x);
+        const r = sheetFromCcfolia(json) as { sheet: Sheet };
+        expect(r.sheet.paletteRefs).toBe(true);
+        expect(!!r.sheet.paletteRefsPointsOnly).toBe(pointsOnly);
+        expect(ccfoliaJson(r.sheet)).toBe(json);
+      }
+    /* 沒開的不會打開 */
+    expect(sheetFromCcfolia(ccfoliaJson(s7))?.sheet.paletteRefs).toBeUndefined();
+  });
+
+  it('只有傷害行的武器（和技能同名）：不連到技能、不填技能值，往返逐字相同', () => {
+    const s = newSheet('六', 6);
+    Object.assign(s.stats, {
+      STR: 12,
+      CON: 13,
+      POW: 14,
+      DEX: 11,
+      APP: 10,
+      SIZ: 15,
+      INT: 16,
+      EDU: 15,
+    });
+    s.weapons.push({
+      ...s.weapons[0],
+      id: 'w2',
+      name: '霰彈槍',
+      skillId: null,
+      value: null,
+      damage: '4D6',
+      damageMore: [{ label: '中距離', value: '2D6' }],
+    });
+    for (const refs of [false, true]) {
+      const x: Sheet = { ...JSON.parse(JSON.stringify(s)), ...(refs ? { paletteRefs: true } : {}) };
+      const json = ccfoliaJson(x);
+      const t = (sheetFromCcfolia(json) as { sheet: Sheet }).sheet;
+      expect(t.weapons[1]).toMatchObject({ name: '霰彈槍', skillId: null, value: null });
+      expect(ccfoliaJson(t)).toBe(json);
+    }
+  });
+
+  it('型別不對、什麼都沒有的不讀；超出範圍的值夾回', () => {
+    expect(
+      sheetFromCcfolia('{"kind":"character","data":{"params":"x","commands":5,"status":{}}}'),
+    ).toBeNull();
+    expect(sheetFromCcfolia('{"kind":"character","data":{"name":"只有名字"}}')).toBeNull();
+    expect(sheetFromCcfolia('{"kind":"character"}')).toBeNull();
+    expect(sheetFromCcfolia('[]')).toBeNull();
+    const huge = sheetFromCcfolia(
+      JSON.stringify({
+        kind: 'character',
+        data: {
+          name: '長'.repeat(5000),
+          params: [
+            { label: 'STR', value: '99999999999999999999' },
+            { label: 'CON', value: '-5' },
+            { label: 'DEX', value: 'abc' },
+          ],
+          commands: 'CC<=99999 偵查\nCC<=-3 聆聽\n',
+        },
+      }),
+    ) as { sheet: Sheet; unparsed: string[] };
+    expect(huge.sheet.info.name).toHaveLength(IMPORT_LIMITS.line);
+    expect(huge.sheet.stats).toMatchObject({ STR: 999, CON: 0, DEX: null });
+    expect(byKey(huge.sheet, 'spotHidden').value).toBe(999);
+    expect(huge.unparsed).toEqual(['CC<=-3 聆聽']);
   });
 });

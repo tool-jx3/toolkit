@@ -35,7 +35,7 @@ import { ItemListEditor } from '@/ui/ItemListEditor';
 import { addSheet, copySheet, insertSheet, removeSheet, renameSheet, selectSheet } from './actions';
 import { CombatTab } from './CombatTab';
 import { sheetFromCcfolia } from './ccfoliaImport';
-import { isPngBytes, readEmbeddedSheet } from './embed';
+import { inspectEmbeddedSheet, isPngBytes } from './embed';
 import { InfoTab } from './InfoTab';
 import {
   currentSheet,
@@ -150,9 +150,17 @@ function readCcfoliaText(text: string, toast: ReturnType<typeof useToast>): bool
 async function readSheetFile(file: File, toast: ReturnType<typeof useToast>): Promise<boolean> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (!isPngBytes(bytes)) return readCcfoliaText(new TextDecoder().decode(bytes), toast);
-  const e = readEmbeddedSheet(bytes);
-  if (!e) {
-    toast({ title: S.importer.noData, description: S.importer.noDataHint, tone: 'warning' });
+  const e = inspectEmbeddedSheet(bytes);
+  if (e.kind === 'broken') {
+    toast({ title: S.importer.broken, description: S.importer.brokenHint, tone: 'danger' });
+    return false;
+  }
+  if (e.kind !== 'ok') {
+    toast({
+      title: S.importer.noData,
+      description: e.kind === 'foreign' ? S.importer.foreignHint : S.importer.noDataHint,
+      tone: 'warning',
+    });
     return false;
   }
   let sheet = e.sheet;
@@ -171,10 +179,11 @@ async function readSheetFile(file: File, toast: ReturnType<typeof useToast>): Pr
     }
   }
   insertSheet(sheet);
+  const notes = [lost && S.importer.portraitLost, e.newer && S.importer.newer].filter(Boolean);
   toast({
     title: S.importer.done(sheetPersonName(sheet)),
-    description: lost ? S.importer.portraitLost : S.importer.doneHint,
-    tone: lost ? 'warning' : 'success',
+    description: notes.length ? notes.join('') : S.importer.doneHint,
+    tone: notes.length ? 'warning' : 'success',
   });
   return true;
 }
@@ -284,8 +293,12 @@ function SharedSheetNotice() {
             size="sm"
             variant="primary"
             onClick={() => {
-              insertSheet(share);
-              toast({ title: H.added(sheetPersonName(share)), tone: 'success' });
+              insertSheet(share.sheet);
+              toast({
+                title: H.added(sheetPersonName(share.sheet)),
+                description: share.newer ? S.importer.newer : undefined,
+                tone: share.newer ? 'warning' : 'success',
+              });
               close();
             }}
           >
@@ -298,8 +311,9 @@ function SharedSheetNotice() {
       }
     >
       <span data-testid="share-notice" className="flex flex-col gap-1">
-        <strong>{H.received(sheetPersonName(share))}</strong>
+        <strong>{H.received(sheetPersonName(share.sheet))}</strong>
         <span>{H.receivedHint}</span>
+        {share.newer ? <span>{S.importer.newer}</span> : null}
       </span>
     </Notice>
   );
@@ -497,7 +511,8 @@ export function App() {
             <div className="min-w-0 lg:col-start-1 lg:row-start-1">
               <SheetList sheet={sheet} sheets={data.sheets} />
             </div>
-            <div className="flex min-w-0 flex-col gap-3 lg:sticky-pane lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            {/* 寬畫面：固定欄的高度就是可用的高度，預覽佔掉輸出區以外的空間（輸出區不用捲；D40） */}
+            <div className="flex min-w-0 flex-col gap-3 lg:sticky-pane lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-var(--sticky-top)-var(--sticky-bottom))]">
               <Preview sheet={sheet} />
               <OutputPanel sheet={sheet} />
             </div>
