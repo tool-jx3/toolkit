@@ -24,7 +24,7 @@ import {
   setFontAndSize,
 } from 'pdf-lib';
 import { getTool, outputDir } from '../../src/registry';
-import { at, readPdfDraws, rgbPng, solidPng, unitBounds } from '../helpers/cardPrintPdf';
+import { at, makePng, readPdfDraws, rgbPng, solidPng, unitBounds } from '../helpers/cardPrintPdf';
 
 const URL = `/${outputDir(getTool('card-print') ?? { id: 'card-print', status: 'next' })}/`;
 const mm = (pt: number) => Math.round(((pt * 25.4) / 72) * 100) / 100;
@@ -380,6 +380,52 @@ test.describe('1280 寬', () => {
     await expect(page.getByTestId('cards-summary')).toHaveText('1 種、合計 1 張');
     const d = await doc(page);
     expect(d.booklet.source).toMatchObject({ name: 'book.pdf', pages: 4 });
+  });
+
+  test('下載的卡牌 PDF 用 pdf.js 畫出來顏色與方向都對（不透明的 PNG 直接放、有透明的鋪白底）', async ({
+    page,
+  }) => {
+    await open(page);
+    await addCards(page, [
+      {
+        name: 'rgb.png',
+        buffer: Buffer.from(rgbPng(630, 880, (x) => (x < 315 ? [200, 30, 60] : [20, 160, 90]))),
+      },
+      {
+        name: 'rgba.png',
+        buffer: Buffer.from(
+          makePng(630, 880, (_x, y) => (y < 440 ? [10, 20, 200, 255] : [255, 0, 0, 0])),
+        ),
+      },
+    ]);
+    await expect(page.getByTestId('cards-summary')).toHaveText('2 種、合計 2 張');
+    const { bytes } = await download(page, () =>
+      page.getByRole('button', { name: '下載 PDF' }).click(),
+    );
+    /* 拿下載的 PDF 當小冊子的原稿：預覽用 pdf.js 畫，第 1 頁在外面的右半（縮成 210 ÷ 297） */
+    await tab(page, '小冊子');
+    await page
+      .getByLabel('選擇 PDF')
+      .setInputFiles({ name: 'cards.pdf', mimeType: 'application/pdf', buffer: bytes });
+    await expect(page.getByTestId('booklet-summary')).toBeVisible();
+    const sample = () =>
+      page.getByTestId('booklet-canvas').evaluate((c: HTMLCanvasElement) => {
+        const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+        const k = 6;
+        const s = 210 / 297;
+        const at = (x: number, y: number) =>
+          Array.from(
+            ctx.getImageData(Math.round((148.5 + x * s) * k), Math.round(y * s * k), 1, 1).data,
+          );
+        return [at(25.5, 56.5), at(60.5, 56.5), at(103.5, 36.5), at(103.5, 86.5), at(5, 5)];
+      });
+    await expect.poll(sample).toEqual([
+      [200, 30, 60, 255],
+      [20, 160, 90, 255],
+      [10, 20, 200, 255],
+      [255, 255, 255, 255],
+      [255, 255, 255, 255],
+    ]);
   });
 
   test('視覺基準 1280', async ({ page }) => {
