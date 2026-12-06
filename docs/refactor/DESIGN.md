@@ -127,6 +127,8 @@ export function App() {
   （`register…`、`define…`、`addEventListener…`）的呼叫——**建置失敗**，訊息指出是哪個入口、經過哪些檔、第幾行（`moduleWork`）。
   元件常見的 `createContext()`、`forwardRef()`、`memo()` 只建立自己的值，不算。
   **會做事的模組（註冊、全域樣式、polyfill）必須由用到它的檔直接 import**，不能只靠入口 re-export 或連帶。
+  這個檢查是啟發式的：初值裡的呼叫只認得名稱（`register…` 等）與改全域的寫法，`export const x = mutate()` 這種普通名稱的呼叫擋不住，
+  所以寫會註冊或改別人狀態的模組時，自己照上面那條直接 import。
   只做純計算、結果只給自己用、沒用到時丟掉也無害的（例如查表），列在 `web/build/chunks.ts` 的 `IMPORT_TIME_WORK_ALLOWED`，
   每一項寫理由；目前只有 `core/qr/rs.ts`（Reed-Solomon 的查表，經過 `@/core/qr`）。
   ui、core、ccfolia 裡頂層會做事的非入口模組另有一份已知清單（`tests/unit/build-chunks.test.ts` 的 `KNOWN_MODULE_WORK`，
