@@ -510,6 +510,8 @@ test.describe('1280 寬', () => {
       'aria-describedby',
       (await hint.getAttribute('id')) as string,
     );
+    /* 「新增」選單鈕也連到這一行（2026-12 共用的 MenuButton 轉交 aria 屬性） */
+    await expect(btn(page, '新增').first()).toHaveAccessibleDescription('最多 30 張卡。');
     await btn(page, '新增').first().click();
     await expect(page.getByRole('menuitem', { name: /新增角色卡/ })).toHaveAttribute(
       'aria-disabled',

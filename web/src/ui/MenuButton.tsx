@@ -11,7 +11,7 @@
  */
 import { ChevronDown } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
-import type { ReactNode } from 'react';
+import type { AriaAttributes, ReactNode } from 'react';
 import { type ButtonSize, type ButtonVariant, buttonClass } from './Button';
 import { comboText } from './shortcuts';
 
@@ -28,7 +28,11 @@ export interface MenuButtonItem {
   'data-testid'?: string;
 }
 
-export interface MenuButtonProps {
+/**
+ * aria 屬性（`aria-describedby` 等）轉交給按鈕（2026-12 共用層小修；例：停用時連到說明原因的那一行）。
+ * 選單開關的 `aria-haspopup`、`aria-expanded`、`aria-controls` 由 Radix 管，不要給。
+ */
+export interface MenuButtonProps extends AriaAttributes {
   /** 按鈕上的字 */
   label: ReactNode;
   icon?: ReactNode;
@@ -37,7 +41,6 @@ export interface MenuButtonProps {
   size?: ButtonSize;
   /** 按鈕的提示（title） */
   title?: string;
-  'aria-label'?: string;
   /** 選單的名稱（螢幕閱讀器念；預設同按鈕） */
   menuLabel?: string;
   /** 選單對齊按鈕的哪一邊（預設 start） */
@@ -63,14 +66,15 @@ export function MenuButton({
   className,
   ...rest
 }: MenuButtonProps) {
+  const { 'data-testid': testId, ...aria } = rest;
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
+        {...aria}
         className={buttonClass(variant, size, className)}
         disabled={disabled}
         title={title}
-        aria-label={rest['aria-label']}
-        data-testid={rest['data-testid']}
+        data-testid={testId}
       >
         {icon ? (
           <span aria-hidden className="inline-flex [&_svg]:size-4">
