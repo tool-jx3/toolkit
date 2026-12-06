@@ -216,6 +216,11 @@ export function ToolShell({
   /* 打開「說明」的按鈕：關閉後焦點回到它（沒有 trigger 的對話框，Radix 不會還焦點；2026-12 共用層小修） */
   const [helpFrom, setHelpFrom] = useState<HTMLElement | null>(null);
   const [keysOpen, setKeysOpen] = useState(false);
+  /*
+   * 打開「快捷鍵」的元素：「快捷鍵」鈕，或按 ? 時原本有焦點的元素（在 body 時沒有）；關閉後焦點回到它
+   * （同「說明」；2026-12 共用層小修的裁定 D7）
+   */
+  const [keysFrom, setKeysFrom] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     document.title = `${name}｜TRPG Toolkit`;
@@ -226,7 +231,16 @@ export function ToolShell({
       shortcuts.length
         ? [
             ...shortcuts,
-            { keys: '?', label: '顯示快捷鍵', group: '一般', handler: () => setKeysOpen(true) },
+            {
+              keys: '?',
+              label: '顯示快捷鍵',
+              group: '一般',
+              handler: () => {
+                const el = document.activeElement;
+                setKeysFrom(el instanceof HTMLElement && el !== document.body ? el : null);
+                setKeysOpen(true);
+              },
+            },
           ]
         : [],
     [shortcuts],
@@ -256,7 +270,14 @@ export function ToolShell({
                 }
               : undefined
           }
-          onShortcuts={all.length ? () => setKeysOpen(true) : undefined}
+          onShortcuts={
+            all.length
+              ? (e) => {
+                  setKeysFrom(e.currentTarget);
+                  setKeysOpen(true);
+                }
+              : undefined
+          }
         />
         {body !== undefined ? (
           <main className="mx-auto flex w-full max-w-[1600px] min-w-0 flex-1 flex-col gap-4 p-3 lg:p-4">
@@ -309,7 +330,12 @@ export function ToolShell({
         />
       </div>
       {all.length ? (
-        <ShortcutHelp shortcuts={all} open={keysOpen} onOpenChange={setKeysOpen} />
+        <ShortcutHelp
+          shortcuts={all}
+          open={keysOpen}
+          onOpenChange={setKeysOpen}
+          returnFocus={keysFrom}
+        />
       ) : null}
       {usage ? (
         <Dialog

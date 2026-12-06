@@ -48,6 +48,14 @@ const EPS = 1e-9;
 /** 圓角、倒角能設的最大值（外框短邊的一半，再留一點） */
 export const radiusMax = (w: number, h: number): number => Math.max(0, Math.min(w, h) / 2 - 0.02);
 
+/**
+ * 屬性面板半徑欄（NumberInput，step 0.5、一位小數）的上限：radiusMax 取到一位小數。
+ * 2026-12 起共用的 NumberInput 吸附時先取整再夾回範圍內的合法值，上限直接給 radiusMax（例 1.28）時
+ * 會變成 1.2、再由 setRoomRadius 四捨五入到 0.5 格變 1.0；給一位小數的 1.3，送出的值和以前
+ * （先夾到 1.28 再取到 1.3）逐值相同，setRoomRadius 再夾回 radiusMax（存成 1.28）。
+ */
+export const radiusInputMax = (w: number, h: number): number => Number(radiusMax(w, h).toFixed(1));
+
 /** 圓角的預設半徑：短邊 × 0.25，取到 0.5 格、至少 0.5 格、最多 2 格（1 m） */
 export const defaultRound = (w: number, h: number): number =>
   Math.min(2, Math.max(0.5, Math.round(Math.min(w, h) * 0.5) / 2));

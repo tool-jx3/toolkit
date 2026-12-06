@@ -25,4 +25,31 @@ describe('ToolShell 的說明對話框', () => {
       expect(document.activeElement).toBe(help);
     }
   });
+
+  it('「快捷鍵」對話框：關閉後焦點回到「快捷鍵」鈕；按 ? 打開時回到原本有焦點的元素（裁定 D7）', async () => {
+    const user = userEvent.setup();
+    render(
+      <ToolShell
+        toolId="demo"
+        title="示範"
+        shortcuts={[{ keys: 'g', label: '示範的快捷鍵', handler: () => {} }]}
+        settings={<button type="button">設定裡的按鈕</button>}
+        preview={null}
+      />,
+    );
+    const keysBtn = screen.getByRole('button', { name: '快捷鍵（?）' });
+    await user.click(keysBtn);
+    expect(await screen.findByRole('dialog', { name: '快捷鍵' })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(keysBtn);
+    /* 按 ?：回到原本有焦點的按鈕 */
+    const other = screen.getByRole('button', { name: '設定裡的按鈕' });
+    other.focus();
+    await user.keyboard('?');
+    expect(await screen.findByRole('dialog', { name: '快捷鍵' })).toBeTruthy();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(document.activeElement).toBe(other);
+  });
 });

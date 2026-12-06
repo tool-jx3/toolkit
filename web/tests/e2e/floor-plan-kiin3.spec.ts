@@ -186,6 +186,32 @@ test('曲線的房間（F289、F290）：屬性面板換成圓・橢圓、牆沿
   expect(errors).toEqual([]);
 });
 
+test('圓角的半徑：短邊不是 0.25 格的倍數（2.6 格）時輸入超過上限，存成上限 1.28（2026-12 共用層小修的裁定 D4：和以前相同）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await setFloor(page, { rooms: [room('r', 0, 0, 2.6, 8)] });
+  expect((await floor(page)).rooms[0].w).toBe(2.6);
+  await click(page, 1.3, 4);
+  const panel = page.getByTestId('props-panel');
+  await panel.getByRole('radio', { name: '曲線' }).click();
+  await panel.getByTestId('room-curve-shape').click();
+  await page.getByRole('option', { name: '圓角' }).click();
+  const radius = panel.getByLabel('圓角的半徑');
+  await radius.fill('5');
+  await radius.press('Enter');
+  const r = (await floor(page)).rooms[0];
+  expect(r.shape).toBe('round');
+  expect(r.radius).toBeCloseTo(1.28, 9);
+  /* 欄位照舊顯示一位小數 */
+  await expect(radius).toHaveValue('1.3');
+  /* 上限以內照常：1 格 */
+  await radius.fill('1');
+  await radius.press('Enter');
+  expect((await floor(page)).rooms[0].radius).toBe(1);
+  expect(errors).toEqual([]);
+});
+
 test('放在曲線上的門（F291）：拿著門點在曲線附近 → 門畫在曲線上；點選得到；PNG 的外框角落是背景、中間是地板', async ({
   page,
 }) => {

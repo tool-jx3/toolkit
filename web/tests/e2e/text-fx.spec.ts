@@ -236,6 +236,20 @@ test.describe('文字演出產生器', () => {
     /* 關閉後焦點回到「說明」鈕（2026-12 共用層小修） */
     await expect(help).toBeHidden();
     await expect(page.getByRole('button', { name: '說明' })).toBeFocused();
+    /* 「快捷鍵」對話框也一樣：按鈕打開回到按鈕、按 ? 打開回到原本有焦點的元素（裁定 D7） */
+    const keysBtn = page.getByRole('button', { name: '快捷鍵（?）' });
+    const keys = page.getByRole('dialog', { name: '快捷鍵' });
+    await keysBtn.click();
+    await expect(keys).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(keys).toBeHidden();
+    await expect(keysBtn).toBeFocused();
+    await page.getByRole('button', { name: '說明' }).focus();
+    await page.keyboard.press('?');
+    await expect(keys).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(keys).toBeHidden();
+    await expect(page.getByRole('button', { name: '說明' })).toBeFocused();
     expect(errors).toEqual([]);
   });
 

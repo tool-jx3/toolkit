@@ -15,7 +15,8 @@ export interface ToolHeaderProps {
   actions?: ReactNode;
   /** 「說明」鈕（收到按鈕的 click 事件：ToolShell 用它在關閉說明後把焦點還給這個按鈕） */
   onHelp?: (event: MouseEvent<HTMLButtonElement>) => void;
-  onShortcuts?: () => void;
+  /** 「快捷鍵」鈕（收到按鈕的 click 事件：ToolShell 用它在關閉後把焦點還給這個按鈕） */
+  onShortcuts?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** 首頁網址（預設 ../../，工具頁都在根目錄下兩層） */
   homeHref?: string;
   className?: string;
