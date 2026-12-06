@@ -188,6 +188,8 @@ function rewrite(file, regions) {
     const m = lines[i].match(BEGIN);
     if (!m) continue;
     const name = m[1];
+    if (seen.has(name)) errors.push(`${file}：tools:${name} 出現兩次`);
+    seen.add(name);
     const end = lines.findIndex((l, j) => j > i && END.test(l));
     if (end === -1 || lines[end].match(END)[1] !== name) {
       errors.push(`${file}：<!-- tools:${name}:begin --> 之後的第一個結束標記不是 <!-- tools:${name}:end -->`);
@@ -197,8 +199,6 @@ function rewrite(file, regions) {
       errors.push(`${file}：不認得的標記 tools:${name}`);
       continue;
     }
-    if (seen.has(name)) errors.push(`${file}：tools:${name} 出現兩次`);
-    seen.add(name);
     const before = lines.slice(i + 1, end);
     const after = regions[name]();
     out.push(...after);

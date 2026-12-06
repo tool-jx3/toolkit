@@ -167,15 +167,17 @@ npm run preview    # http://localhost:8123/
 ## 測試
 
 ```
-npm test           # repo 的靜態檢查：轉址頁、沒有建置產物與舊版檔案、每個上線工具的規格與文件（無外部相依）
+npm test           # repo 的靜態檢查：轉址頁、沒有建置產物與舊版檔案、每個上線工具的規格與文件、文件的工具表和 registry 一致（無外部相依）
+npm run sync-docs  # 從 web/src/registry.ts 與 docs/tools.mjs 重新產生 README、ATTRIBUTION、PLAN 的工具表與工具數
 cd web
 npm run lint       # Biome
 npm run typecheck  # 兩個 tsconfig
 npm test           # 單元與元件測試（Vitest）
 npm run e2e        # 端對端測試（Playwright，先 npm run build）
+npm run smoke:pages  # 開首頁與每一個工具頁：沒有錯誤、標題與靈感來源和 registry 相同（先 npm run build）
 ```
 
-CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typecheck、單元測試與建置；端對端測試在本機跑。
+CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typecheck、單元測試、建置與開每一頁的 smoke；端對端測試在本機跑。
 
 ## 本站重寫的工具
 

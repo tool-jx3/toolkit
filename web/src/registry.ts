@@ -2,8 +2,9 @@
  * 工具清單（單一來源）。
  *
  * - 建置設定（vite.config.ts）依 `status` 決定輸出位置：`next` → `next/<id>/`、`live` → `tools/<id>/`。
- * - ToolShell 的標題、群組分頁與靈感來源頁尾也從這裡讀。
- * - 之後首頁卡片也會改從這裡產生。
+ * - ToolShell 的標題、群組分頁與靈感來源頁尾、首頁卡片也從這裡讀。
+ * - README、ATTRIBUTION 的工具表與工具數也從這裡產生（repo 根目錄的 `npm run sync-docs`）：文件才要的欄位
+ *   （README 的說明、原作的授權、舊版的 commit）放在 `docs/tools.mjs`，不放這裡——這個檔案會打包進每一頁。
  *
  * 這個檔案同時被 Node（建置設定）與瀏覽器載入，不可以 import 任何只在瀏覽器存在的東西。
  */

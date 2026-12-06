@@ -20,6 +20,7 @@ npm test            # Vitest：核心模組單元測試＋元件測試
 npm run e2e         # 先 build，再用 Playwright 測建置產物（http-server 開 web/dist，port 8123）
 npm run e2e:run -- tests/e2e/<檔名>.spec.ts   # 不重新 build；可以只跑某些檔案，或加 -g <測試名稱>
 npm run e2e:update  # 同上，並重產視覺回歸基準圖（tests/__screenshots__/）
+npm run smoke:pages # 開首頁與每一個已上線的工具頁：沒有錯誤、標題與靈感來源和 registry 相同（先 build；CI 也跑）
 npm run lint        # Biome（格式＋檢查）；npm run format 自動修正
 npm run typecheck   # tsc（瀏覽器端與 Node 端兩份設定）
 ```
@@ -42,8 +43,9 @@ npm run typecheck   # tsc（瀏覽器端與 Node 端兩份設定）
 產生 `THIRD_PARTY_NOTICES.md`、複製舊版檔案、寫入 `.nojekyll`，`web/dist/` 就是整個網站；不會寫入 repo 的其他地方。
 頁面用相對路徑（`base: './'`）引用 `../../assets/build/…`，放在 GitHub Pages 的子路徑下也能運作。
 
-**建置產物不提交進 repo。** GitHub Actions（`.github/workflows/deploy.yml`）在 pull request 與 main 上跑舊版的靜態檢查、lint、
-typecheck、單元測試與建置；main 有新 commit 時把 `web/dist/` 強制推到 `gh-pages` 分支（orphan，只有最新一次部署的一個 commit），
+**建置產物不提交進 repo。** GitHub Actions（`.github/workflows/deploy.yml`）在 pull request 與 main 上跑 repo 的靜態檢查（含文件的
+工具表和 registry 一致）、lint、typecheck、單元測試、建置與開每一頁的 smoke（`npm run smoke:pages`，`scripts/page-smoke.mjs`）；
+main 有新 commit 時把 `web/dist/` 強制推到 `gh-pages` 分支（orphan，只有最新一次部署的一個 commit），
 GitHub Pages 從 `gh-pages` 的根目錄發布。端對端測試在本機跑（`npm run e2e`）。
 
 `THIRD_PARTY_NOTICES.md` 由實際打包進去的模組產生（含 Worker），列出套件、版本、授權與授權全文。
@@ -82,6 +84,8 @@ web/
 4. 設定要自動存檔就用 `createToolStore('<id>', 預設值)`；規格寫「不保留狀態」就加 `{ persist: false }`。
 5. 在 `tests/e2e/` 加該工具的 Playwright 測試；`npm run build` 後產物在 `web/dist/next/<id>/`。
 6. 在 `src/home/icons.tsx` 幫工具挑一個首頁卡片的圖示（單元測試會檢查每個工具都有）。上線（`status: 'live'`）後首頁自動多一張卡片。
+7. 上線時文件用的欄位（README 的說明、授權、舊版的 commit）寫在 repo 的 `docs/tools.mjs`，在 repo 根目錄跑 `npm run sync-docs`
+   產生 README、ATTRIBUTION 的工具表（PROCESS.md 第 5 節）；這些不放進 registry（registry 會打包進每一頁，`src/` 底下的檔案也會被 Tailwind 掃描）。
 
 缺少的元件先做成共用元件（`src/ui/` 或 `src/core/`），放進元件展示頁並登記在 DESIGN.md 第 4 節。
 
