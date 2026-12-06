@@ -506,11 +506,37 @@ test('CPU 減速 8 倍：連續匯出之後下載按鈕都恢復；取消時通�
     await expect(btn).toBeEnabled({ timeout: 10_000 });
     await expect(page.getByRole('progressbar')).toHaveCount(0);
   }
+
+  /*
+   * 取消：40 頁一下就做完，點下去時取消鈕可能已經拿掉（驗證時遇到）。CPU 減速只作用在頁面的主執行緒、不管 Worker，
+   * 減速時進度反而比較晚才顯示出來（顯示第 1 頁時 Worker 可能快做完了），所以這一步不減速，改用 8000 頁的原稿
+   * （2000 張紙、4000 頁的 PDF；這台機器不減速時第一頁的進度約 2 秒、做完約 12 秒），等進度真的開始（第 1 頁以後）才點取消。
+   */
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  await page
+    .getByLabel('選擇 PDF')
+    .setInputFiles({ name: 'big.pdf', mimeType: 'application/pdf', buffer: await sourcePdf(8000) });
+  await expect(page.getByTestId('booklet-summary')).toHaveText(
+    '原稿 8,000 頁 → 2,000 張紙、4,000 頁 PDF',
+    { timeout: 60_000 },
+  );
+  let downloads = 0;
+  page.on('download', () => downloads++);
   await btn.click();
+  const bar = page.getByRole('progressbar');
+  await expect(bar).toHaveAttribute('aria-valuetext', /^第 [1-9]/, { timeout: 60_000 });
+  const done = Number(
+    ((await bar.getAttribute('aria-valuetext')) ?? '')
+      .match(/^第 ([\d,]+)/)?.[1]
+      ?.replace(/,/g, ''),
+  );
+  expect(done).toBeLessThan(4000);
   await page.getByRole('button', { name: '取消', exact: true }).click();
   await expect(page.getByText('已取消匯出。').first()).toBeVisible();
   await expect(btn).toBeEnabled({ timeout: 10_000 });
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  await expect(bar).toHaveCount(0);
+  /* 取消走的是失敗的那一條（通知「已取消匯出。」），存檔在成功那一條：按鈕恢復時一定沒有下載 */
+  expect(downloads).toBe(0);
 });
 
 test('200 張卡：加入與匯出的時間', { tag: '@serial' }, async ({ page }, info) => {
