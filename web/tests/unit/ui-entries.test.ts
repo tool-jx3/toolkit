@@ -1,7 +1,9 @@
 /**
- * `@/ui` 的總入口（src/ui/index.ts）只收大多數工具都用的元件；只有少數工具用的元件從各自的入口引用
- * （`@/ui/<檔名>`、`@/ui/imagefx`；DESIGN.md 4.0「分開的入口」）。總入口只要連帶 import 到其中一個
- * （包括只 import 型別卻沒寫 `import type` 的 `import { type X }`），打包就會把它併回每頁都載入的共用 ui 區塊。
+ * `@/ui` 的分開的入口（`@/ui/<檔名>`、`@/ui/imagefx`；DESIGN.md 4.0「分開的入口」，2026-10-30 從總入口搬出去的元件）
+ * 照舊能 import。
+ *
+ * 2026-12 起總入口（src/ui/index.ts）在建置時當成沒有副作用，每頁只打包用到的元件（web/build/chunks.ts，
+ * tests/unit/build-chunks.test.ts），所以拿掉了「總入口不可以連帶載入分開的入口」的檢查：連帶載入只影響用到那個元件的頁。
  */
 import { describe, expect, it } from 'vitest';
 
@@ -16,7 +18,7 @@ const SOURCES = new Map(
   ).map(([file, src]) => [file.replace(/^.*\/|\.tsx?$/g, ''), src]),
 );
 
-/** 分開的入口（檔名，不含副檔名）；新增時一併登記在 DESIGN.md 4.0 的表 */
+/** 分開的入口（檔名，不含副檔名；DESIGN.md 4.0 的表）。2026-12 起新元件放總入口，不再新增 */
 const SEPARATE = [
   // 2026-10-25（map-fx）：圖片演出
   'imagefx',
@@ -94,15 +96,7 @@ describe('@/ui 的入口', () => {
     expect(SEPARATE.filter((n) => !SOURCES.has(n))).toEqual([]);
   });
 
-  it('總入口不會連帶載入分開的入口', () => {
-    expect([...closure('index')].filter((n) => SEPARATE.includes(n))).toEqual([]);
-  });
-
-  it('讀得到相依（防止上面的檢查因為讀不到 import 而白過）', () => {
-    const reached = closure('index');
-    for (const n of ['ToolShell', 'Dialog', 'Button', 'cn', 'shortcuts']) {
-      expect(reached).toContain(n);
-    }
+  it('分開的入口之間可以互相 import（RichTextEditor 用 RichTextField）', () => {
     const rich = closure('RichTextEditor');
     expect(rich).toContain('RichTextField');
     expect(rich).toContain('richDom');

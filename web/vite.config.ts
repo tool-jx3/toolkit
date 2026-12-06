@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { barrelSideEffects, bundleBudget, findBarrels, pageChunkGroups } from './build/chunks.ts';
 import { assembleSite, collectNotices, toolkitHtml } from './build/plugins.ts';
 import { TOOLS } from './src/registry.ts';
 
@@ -17,6 +18,13 @@ const ASSETS_DIR = 'assets/build';
  * TRPG 實驗室的各頁轉到改寫後的新工具、JIZURA 轉到原作者的網站。
  */
 const STATIC_PATHS = ['tools/trpg-lab', 'tools/jizura'];
+/**
+ * 總入口（barrel）：src/ui、src/core、src/ccfolia 底下只有 re-export 的 index.ts。建置時當成沒有副作用，
+ * 每頁只打包真正用到的元件與模組（build/chunks.ts；DESIGN.md 4.0「引用方式」）。
+ */
+const BARRELS = findBarrels(srcDir);
+/** 頁面數：首頁＋每個工具一頁（區塊合併的門檻依這個比例算） */
+const PAGE_COUNT = TOOLS.length + 1;
 
 export default defineConfig({
   root: srcDir,
@@ -37,6 +45,13 @@ export default defineConfig({
       assetsDir: ASSETS_DIR,
       tools: TOOLS,
       staticPaths: STATIC_PATHS,
+    }),
+    bundleBudget({
+      barrels: BARRELS,
+      required: [path.join(srcDir, 'ui', 'index.ts'), path.join(srcDir, 'ccfolia', 'index.ts')],
+      homeEntry: path.join(srcDir, 'index.html'),
+      /* 2026-12：首頁 427 kB（總入口標成沒有副作用以前是 800 kB） */
+      homeMaxBytes: 500_000,
     }),
   ],
   worker: {
@@ -64,6 +79,11 @@ export default defineConfig({
         ...Object.fromEntries(
           TOOLS.map((t) => [t.id, path.join(srcDir, 'tools', t.id, 'index.html')]),
         ),
+      },
+      treeshake: barrelSideEffects(BARRELS),
+      output: {
+        /* 太碎的小區塊合起來（每一頁都用的、多數頁用的小模組、lucide 圖示） */
+        codeSplitting: { groups: pageChunkGroups(PAGE_COUNT) },
       },
     },
   },
