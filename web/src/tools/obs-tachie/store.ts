@@ -29,7 +29,15 @@ export const useTachie = createToolStore<TachieData>(TOOL_ID, DEFAULT_DATA, {
   useTachie.temporal.getState().clear();
 }
 
-export const useView = createPreviewStore<{ editingId: string | null }>(TOOL_ID, {
+/**
+ * 編輯中的預設集。2026-12-06 起：output＝第 3 步的輸出方式、seatId＝編輯中的席位
+ * （都是用過才有這個欄位，沒用過席位時存的內容和以前相同）。
+ */
+export const useView = createPreviewStore<{
+  editingId: string | null;
+  output?: 'combo' | 'seat';
+  seatId?: string;
+}>(TOOL_ID, {
   editingId: null,
 });
 
@@ -50,9 +58,11 @@ export const useImages = create<ImageState>(() => ({ ready: false, map: {}, size
 
 export const imageDb = createImageStore(TOOL_ID);
 
-/** 預設集用到的圖片鍵 */
+/** 預設集用到的圖片鍵（立繪與張嘴的圖） */
 export function referencedImages(data: TachieData): string[] {
-  return [...new Set(data.presets.map((p) => p.image).filter((v): v is string => !!v))];
+  return [
+    ...new Set(data.presets.flatMap((p) => [p.image, p.mouth]).filter((v): v is string => !!v)),
+  ];
 }
 
 /** 量一張圖的實際尺寸（每個鍵只量一次；最多等 8 秒） */

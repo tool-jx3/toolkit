@@ -33,6 +33,41 @@ async function testPng(w = 300, h = 600, c = { x: 70, y: 40, width: 160, height:
   return Buffer.from(await encodePng(px, w, h));
 }
 
+/** 整張同一個顏色的 PNG（嘴型與席位的測試用） */
+async function solidPng(w: number, h: number, rgb: [number, number, number]) {
+  const px = new Uint8Array(w * h * 4);
+  for (let k = 0; k < w * h; k++) px.set([...rgb, 255], k * 4);
+  return Buffer.from(await encodePng(px, w, h));
+}
+
+/** 預覽 iframe 裡：說話時的動畫名稱，以及嘴型動畫停在 t 毫秒時 #root 的圖片（content） */
+async function previewMouth(page: Page, testId: string, t: number | null = null) {
+  return page.evaluate(
+    ({ id, t }) => {
+      const f = document.querySelector(`[data-testid="${id}"] iframe`) as HTMLIFrameElement;
+      const doc = f.contentDocument!;
+      const anims = doc.getAnimations() as CSSAnimation[];
+      if (t !== null)
+        for (const a of anims) {
+          a.pause();
+          a.currentTime = t;
+        }
+      const root = doc.getElementById('root')!;
+      const cs = doc.defaultView!.getComputedStyle(root);
+      return {
+        names: anims.map((a) => a.animationName).sort(),
+        content: cs.content.slice(0, 80),
+        display: cs.display,
+        rect: (() => {
+          const r = root.getBoundingClientRect();
+          return [r.x, r.y, r.width, r.height];
+        })(),
+      };
+    },
+    { id: testId, t },
+  );
+}
+
 async function open(page: Page, query = '') {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
@@ -710,6 +745,229 @@ test.describe('Discord 通話立繪產生器', () => {
     await other.close();
     expect(errors2).toEqual([]);
   });
+  test('② 嘴型：要先有立繪；張嘴的圖、長寬比提醒、張嘴次數、拿掉；恢復預設保留；預覽說話時換圖（F83～F88）', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await setup(page);
+    const drop = page
+      .getByRole('group', { name: '把張嘴的圖拖到這裡' })
+      .locator('input[type=file]');
+    const interval = page.getByTestId('mouth-interval');
+    const count = page.getByRole('radiogroup', { name: '每個週期張嘴幾次' });
+    await expect(interval).toHaveText('設定張嘴的圖之後才能選。');
+    await expect(count.getByRole('radio', { name: '2 次' })).toBeDisabled();
+    /* 同樣大小的張嘴的圖：不提醒；每 750 ÷ 2 ＝ 375ms 一次 */
+    await drop.setInputFiles({
+      name: 'open.png',
+      mimeType: 'image/png',
+      buffer: await solidPng(300, 600, [0, 0, 255]),
+    });
+    await expect(page.getByTestId('mouth-message')).toContainText(
+      '張嘴的圖已設定（上傳的圖片已嵌入：300×600px、',
+    );
+    await expect(interval).toContainText('每 375ms 閉嘴→張嘴一次（週期內 2 次）');
+    await expect(page.getByTestId('mouth-aspect')).toHaveCount(0);
+    await count.getByRole('radio', { name: '3 次' }).click();
+    await expect(interval).toContainText('每 250ms 閉嘴→張嘴一次（週期內 3 次）');
+    /* 預覽：安靜時沒有嘴型動畫；說話中前半週期是立繪、後半是張嘴的圖 */
+    let m = await previewMouth(page, 'look-preview');
+    expect(m.names).toEqual([]);
+    const stand = m.content;
+    await page.getByTestId('look-preview-toggle').click();
+    await expect
+      .poll(async () => (await previewMouth(page, 'look-preview')).names)
+      .toEqual(['tk-tachie-mouth', 'tk-tachie-talk']);
+    m = await previewMouth(page, 'look-preview', 100);
+    expect(m.content).toBe(stand);
+    m = await previewMouth(page, 'look-preview', 150);
+    expect(m.content).not.toBe(stand);
+    expect(m.content).toMatch(/^url\("data:image\/png;base64,/);
+    /* 換圖時大小不變（位置會跟著彈跳動） */
+    expect(m.rect.slice(2)).toEqual([300, 600]);
+    /* 長寬比不同：提醒（照原作 1%） */
+    await drop.setInputFiles({
+      name: 'square.png',
+      mimeType: 'image/png',
+      buffer: await solidPng(300, 300, [0, 0, 255]),
+    });
+    await expect(page.getByTestId('mouth-aspect')).toHaveText(
+      '張嘴的圖的長寬比和立繪不一樣（立繪 300×600、張嘴的圖 300×300）：會縮放到立繪的範圍裡、置中顯示，嘴巴可能對不上。',
+    );
+    /* 選項恢復預設：張嘴的圖保留、次數回到 2 */
+    await btn(page, '選項恢復預設').click();
+    await expect(interval).toContainText('每 375ms');
+    await expect(page.getByRole('img', { name: '張嘴的圖' })).toBeVisible();
+    /* 重新整理後還在（圖片存在瀏覽器裡） */
+    await page.reload();
+    await goStep(page, 2);
+    await expect(page.getByTestId('mouth-aspect')).toBeVisible();
+    /* 拿掉：次數停用 */
+    await btn(page, '拿掉張嘴的圖').click();
+    await expect(interval).toHaveText('設定張嘴的圖之後才能選。');
+    await expect(page.getByTestId('mouth-aspect')).toHaveCount(0);
+    /* 沒有立繪的預設集：提醒、不能設定 */
+    await btn(page, '新增預設集').click();
+    await expect(page.getByText('先在上面設定立繪圖片，才能加張嘴的圖。')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: '張嘴的圖網址' })).toBeDisabled();
+    await expect(btn(page, '套用張嘴的圖')).toBeDisabled();
+    expect(errors).toEqual([]);
+  });
+
+  test('③ 席位（輪替）：新增、位置、候選人的加入／排序／換預設集／移除、預覽的輪替、輸出、連帶刪除、存檔與專案檔（F89～F97）', async ({
+    page,
+    browser,
+  }) => {
+    const errors = await open(page);
+    const A = '111111111111111111';
+    const B = '222222222222222222';
+    await addUser(page, A, '阿明', '艾琳');
+    await addUser(page, B, '小華', '凱');
+    await goStep(page, 2);
+    for (const [name, rgb] of [
+      ['紅', [255, 0, 0]],
+      ['藍', [0, 0, 255]],
+    ] as const) {
+      await btn(page, '新增預設集').click();
+      await page.getByLabel('預設集名稱').fill(name);
+      await upload(page, await solidPng(300, 600, [...rgb]));
+      await expect(page.getByTestId('image-size')).toHaveText('300×600px');
+    }
+    await goStep(page, 3);
+    /* 輸出方式：一組（預設）／席位 */
+    const mode = page.getByRole('radiogroup', { name: '輸出方式' });
+    await expect(mode.getByRole('radio', { name: '一組（人 × 外觀）' })).toBeChecked();
+    await mode.getByRole('radio', { name: '席位（輪替）' }).click();
+    await expect(page.getByText('還沒有席位。')).toBeVisible();
+    await expect(page.getByTestId('seat-output-empty')).toBeVisible();
+    await btn(page, '新增席位').click();
+    await page.getByLabel('席位名稱').fill('嘉賓席');
+    const css = page.getByRole('textbox', { name: '目前的 CSS（唯讀）' });
+    await expect(css).toHaveValue(/^\/\* 席位「嘉賓席」還沒有候選人/);
+    /* 加入候選人：使用者預設是還不是候選人的第一位 */
+    await btn(page, '加入候選人').click();
+    await expect(page.getByRole('combobox', { name: '要加入的使用者' })).toContainText(B);
+    await page.getByRole('combobox', { name: '他用的預設集' }).click();
+    await page.getByRole('option', { name: '藍' }).click();
+    await btn(page, '加入候選人').click();
+    /* 同一個人只能加一次 */
+    await expect(btn(page, '加入候選人')).toBeDisabled();
+    await expect(page.getByText('這個人已經是候選人了')).toBeVisible();
+    await expect(page.getByText('候選人（2）')).toBeVisible();
+    const avatar = (id: string) => `img[class*="Voice_avatar__"][src*="/avatars/${id}/"]`;
+    await expect(css).toHaveValue(
+      new RegExp(
+        `#root:has\\(${avatar(B).replace(/[[\]*()/]/g, '\\$&')}\\):not\\(:has\\(${avatar(A).replace(/[[\]*()/]/g, '\\$&')}\\)\\)`,
+      ),
+    );
+    /* 預覽：兩人都在 → 上面的阿明；阿明不在 → 小華；都不在 → 不顯示 */
+    const status = page.getByTestId('seat-preview-status');
+    await expect(status).toHaveText('顯示：阿明 × 紅・安靜');
+    const presence = (k: number) =>
+      page.getByRole('radiogroup', { name: new RegExp(`^候選人 ${k}（`) });
+    await presence(1).getByRole('radio', { name: '不在頻道' }).click();
+    await expect(status).toHaveText('顯示：小華 × 藍・安靜');
+    await expect
+      .poll(async () => (await previewMouth(page, 'seat-preview')).rect)
+      .toEqual([0, 480, 300, 600]);
+    await presence(2).getByRole('radio', { name: '不在頻道' }).click();
+    await expect(status).toHaveText('沒有候選人在頻道裡（不顯示）');
+    await expect.poll(async () => (await previewMouth(page, 'seat-preview')).display).toBe('none');
+    /* 排在下面的人說話，上面的人不會動；上面的人說話才會動 */
+    await presence(1).getByRole('radio', { name: '安靜' }).click();
+    await presence(2).getByRole('radio', { name: '說話中' }).click();
+    await expect(status).toHaveText('顯示：阿明 × 紅・安靜');
+    expect((await previewMouth(page, 'seat-preview')).names).toEqual([]);
+    await page.getByTestId('seat-preview-toggle').click();
+    await expect(status).toHaveText('顯示：阿明 × 紅・說話中');
+    await expect
+      .poll(async () => (await previewMouth(page, 'seat-preview')).names)
+      .toEqual(['tk-tachie-talk']);
+    /* 席位的位置：右上、距右 40、距上 30（候選人的預設集的位置不用） */
+    await page.getByRole('radio', { name: '右上' }).click();
+    await page.getByLabel('距右緣').fill('40');
+    await page.getByLabel('距上緣').fill('30');
+    await page.getByLabel('席位名稱').click();
+    await page.getByTestId('seat-preview-toggle').click();
+    await expect
+      .poll(async () => (await previewMouth(page, 'seat-preview')).rect)
+      .toEqual([1580, 30, 300, 600]);
+    await expect(css).toHaveValue(/right: 40px !important;/);
+    /* 排序：往下移 → 小華在上 */
+    await btn(page, '候選人 1 往下移').click();
+    await expect(status).toHaveText('顯示：小華 × 藍・說話中');
+    await expect(btn(page, '候選人 1 往上移')).toBeDisabled();
+    await btn(page, '候選人 2 往上移').click();
+    await expect(status).toHaveText('顯示：阿明 × 紅・安靜');
+    /* 換候選人的預設集 */
+    await page.getByRole('combobox', { name: '候選人 1 的預設集' }).click();
+    await page.getByRole('option', { name: '藍' }).click();
+    await expect(status).toHaveText('顯示：阿明 × 藍・安靜');
+    /* 下載的檔名 */
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      btn(page, '儲存 .css').click(),
+    ]);
+    expect(download.suggestedFilename()).toBe('streamkit-席位-嘉賓席.css');
+    expect(readFileSync((await download.path())!, 'utf8')).toBe(await css.inputValue());
+
+    /* 重新整理：席位、候選人、輸出方式都還在 */
+    await page.reload();
+    await goStep(page, 3);
+    await expect(page.getByText('候選人（2）')).toBeVisible();
+    await expect(page.getByTestId('seat-output-title')).toHaveText('席位「嘉賓席」');
+
+    /* 專案檔：席位一起存；在新的瀏覽器環境開啟後輸出相同 */
+    await page.getByRole('button', { name: '專案' }).click();
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('menuitem', { name: '存成專案檔…' }).click(),
+    ]);
+    const path = (await file.path())!;
+    const json = JSON.parse(readFileSync(path, 'utf8'));
+    expect(json.data.data.seats).toHaveLength(1);
+    expect(json.data.data.seats[0]).toMatchObject({
+      name: '嘉賓席',
+      anchor: 'top-right',
+      offsetX: 40,
+      offsetY: 30,
+    });
+    const seatCss = await css.inputValue();
+    const other = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const p2 = await other.newPage();
+    const errors2 = await open(p2);
+    await p2.getByRole('button', { name: '專案' }).click();
+    const [chooser] = await Promise.all([
+      p2.waitForEvent('filechooser'),
+      p2.getByRole('menuitem', { name: '開啟專案檔…' }).click(),
+    ]);
+    await chooser.setFiles(path);
+    await p2.getByRole('alertdialog').getByRole('button', { name: '開啟' }).click();
+    await goStep(p2, 3);
+    await p2
+      .getByRole('radiogroup', { name: '輸出方式' })
+      .getByRole('radio', { name: '席位（輪替）' })
+      .click();
+    await expect(p2.getByRole('textbox', { name: '目前的 CSS（唯讀）' })).toHaveValue(seatCss);
+    await other.close();
+    expect(errors2).toEqual([]);
+
+    /* 刪除使用者：確認裡說明會從席位移除；刪了之後候選人少一位 */
+    await goStep(page, 1);
+    await page.getByRole('button', { name: '刪除「阿明」' }).click();
+    await expect(page.getByRole('alertdialog')).toContainText(
+      '也會從席位「嘉賓席」的候選人中移除。',
+    );
+    await page.getByRole('alertdialog').getByRole('button', { name: '刪除' }).click();
+    await goStep(page, 3);
+    await expect(page.getByText('候選人（1）')).toBeVisible();
+    await expect(css).not.toHaveValue(new RegExp(A));
+    /* 刪除席位（先確認） */
+    await page.getByRole('button', { name: '刪除「嘉賓席」' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: '刪除' }).click();
+    await expect(page.getByText('還沒有席位。')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
 });
 
 /* ---------- 輸出 CSS 套到 Streamkit 模擬 DOM（規格 3.1 的結構，雜湊故意用別的） ---------- */
@@ -959,6 +1217,257 @@ test.describe('輸出 CSS 的效果（3.4，模擬 DOM 1920 × 1080）', () => {
   });
 });
 
+test.describe('嘴型與席位的 CSS（模擬 DOM 1920 × 1080；2026-12-06）', () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+
+  test('嘴型：說話時前半週期立繪、後半張嘴的圖；席位：多人取最上面、一人、沒人', async ({
+    page,
+    browser,
+  }) => {
+    const errors = await open(page);
+    await page.waitForFunction(() => !!(window as unknown as { __obsTachie?: object }).__obsTachie);
+    const png = async (w: number, h: number, rgb: [number, number, number]) =>
+      `data:image/png;base64,${(await solidPng(w, h, rgb)).toString('base64')}`;
+    const RED = await png(300, 600, [255, 0, 0]);
+    const BLUE = await png(300, 600, [0, 0, 255]);
+    const BLUE_SQ = await png(300, 300, [0, 0, 255]);
+    const A = '111111111111111111';
+    const B = '222222222222222222';
+    type Cand = {
+      id: string;
+      patch?: Record<string, unknown>;
+      image?: string | null;
+      mouth?: string | null;
+    };
+    /** 一組的 CSS（嘴型） */
+    const single = (patch: Record<string, unknown>, mouth: string | null) =>
+      page.evaluate(
+        ({ patch, mouth, img, id }) => {
+          const api = (
+            window as never as { __obsTachie: Record<string, (...a: unknown[]) => unknown> }
+          ).__obsTachie;
+          const p = api.createPreset('t') as Record<string, unknown>;
+          Object.assign(p, patch);
+          return api.buildTachieCss({
+            user: { id, memo: '測試', name: '艾琳' },
+            preset: p,
+            image: img,
+            natural: { width: 300, height: 600 },
+            mouth,
+          }) as string;
+        },
+        { patch, mouth, img: RED, id: A },
+      );
+    /** 席位的 CSS：候選人 A（紅）、B（藍）；位置照席位（右下，距右 0、距下 0） */
+    const seat = (cands: Cand[]) =>
+      page.evaluate(
+        ({ cands }) => {
+          const api = (
+            window as never as { __obsTachie: Record<string, (...a: unknown[]) => unknown> }
+          ).__obsTachie;
+          return api.buildSeatCss({
+            name: '嘉賓席',
+            candidates: cands.map((c) => {
+              const p = api.createPreset(`p${c.id}`) as Record<string, unknown>;
+              Object.assign(p, c.patch ?? {});
+              Object.assign(p, { anchor: 'bottom-right', offsetX: 0, offsetY: 0, hideAway: false });
+              return {
+                user: { id: c.id, memo: c.id === '111111111111111111' ? '阿明' : '小華', name: '' },
+                preset: p,
+                image: c.image ?? null,
+                natural: { width: 300, height: 600 },
+                mouth: c.mouth ?? null,
+              };
+            }),
+          }) as string;
+        },
+        { cands },
+      );
+
+    const mock = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+    type MockUser = { id: string; speaking?: boolean };
+    const show = async (css: string, users: MockUser[]) => {
+      await mock.setContent(MOCK(users));
+      await mock.evaluate((c) => {
+        document.getElementById('tk')!.textContent = c;
+      }, css);
+      await mock.evaluate(() => document.fonts.ready);
+    };
+    const pause = (ms: number) =>
+      mock.evaluate((t) => {
+        for (const a of document.getAnimations()) {
+          a.pause();
+          a.currentTime = t;
+        }
+        return (document.getAnimations() as CSSAnimation[]).map((a) => a.animationName).sort();
+      }, ms);
+    /** 截圖後某一點的顏色（RGBA） */
+    const pixel = async (x: number, y: number) => {
+      const shot = await mock.screenshot({
+        omitBackground: true,
+        clip: { x, y, width: 1, height: 1 },
+      });
+      return page.evaluate(async (b64) => {
+        const im = new Image();
+        im.src = `data:image/png;base64,${b64}`;
+        await im.decode();
+        const c = document.createElement('canvas');
+        c.width = 1;
+        c.height = 1;
+        const x = c.getContext('2d')!;
+        x.drawImage(im, 0, 0);
+        return Array.from(x.getImageData(0, 0, 1, 1).data);
+      }, shot.toString('base64'));
+    };
+    const color = async (x: number, y: number) => {
+      const [r, g, b, a] = await pixel(x, y);
+      if (a < 10) return 'none';
+      if (r > 200 && g < 60 && b < 60) return 'red';
+      if (b > 200 && r < 60 && g < 60) return 'blue';
+      return `${r},${g},${b},${a}`;
+    };
+
+    /* ---- 嘴型：週期 750、每週期 2 次 → 每 375ms 閉嘴→張嘴一次 ---- */
+    const plain = { bounce: false, glow: false };
+    let css = await single(plain, BLUE);
+    await show(css, [{ id: A }]);
+    expect(await pause(0)).toEqual([]);
+    expect(await color(150, 780)).toBe('red');
+    await show(css, [{ id: A, speaking: true }]);
+    expect(await pause(40)).toEqual(['tk-tachie-mouth']);
+    expect(await color(150, 780)).toBe('red');
+    await pause(180);
+    expect(await color(150, 780)).toBe('red');
+    await pause(200);
+    expect(await color(150, 780)).toBe('blue');
+    await pause(370);
+    expect(await color(150, 780)).toBe('blue');
+    await pause(400);
+    expect(await color(150, 780)).toBe('red');
+    /* 每週期 3 次 → 250ms；開著彈跳與外框光暈也照樣換圖（兩組動畫一起開始） */
+    css = await single({ mouthCount: 3 }, BLUE);
+    await show(css, [{ id: A, speaking: true }]);
+    expect(await pause(100)).toEqual(['tk-tachie-mouth', 'tk-tachie-talk']);
+    expect(await color(150, 780)).toBe('red');
+    await pause(150);
+    expect(await color(150, 780)).toBe('blue');
+    await pause(260);
+    expect(await color(150, 780)).toBe('red');
+    /* 長寬比不同：縮放到立繪的範圍裡、置中（上下留空） */
+    css = await single(plain, BLUE_SQ);
+    await show(css, [{ id: A, speaking: true }]);
+    await pause(300);
+    expect(await color(150, 780)).toBe('blue');
+    expect(await color(150, 500)).toBe('none');
+    /* 量不到立繪的尺寸：不加嘴型 */
+    expect(
+      await page.evaluate(
+        ({ img, mouth }) => {
+          const api = (
+            window as never as { __obsTachie: Record<string, (...a: unknown[]) => unknown> }
+          ).__obsTachie;
+          return api.buildTachieCss({
+            user: { id: '1', memo: '', name: '' },
+            preset: api.createPreset('t'),
+            image: img,
+            natural: null,
+            mouth,
+          }) as string;
+        },
+        { img: RED, mouth: BLUE },
+      ),
+    ).not.toContain('tk-tachie-mouth');
+    /* 不在頻道時隱藏照樣有效（嘴型的 content 不提高權重） */
+    css = await single({ ...plain, hideAway: true }, BLUE);
+    await show(css, [{ id: '999' }]);
+    expect(await color(150, 780)).toBe('none');
+
+    /* ---- 席位：A（紅，上）、B（藍，下）；畫在席位的位置（右下：x 1620～1919） ---- */
+    css = await seat([
+      { id: A, image: RED, patch: { anchor: 'bottom-left' } },
+      { id: B, image: BLUE, patch: { anchor: 'center' } },
+    ]);
+    const at = () => color(1770, 780);
+    await show(css, [{ id: A }]);
+    expect(await at()).toBe('red');
+    expect(await color(150, 780)).toBe('none');
+    await show(css, [{ id: B }]);
+    expect(await at()).toBe('blue');
+    expect(await color(960, 540)).toBe('none');
+    /* 兩人都在（DOM 裡 B 在前）→ 上面的 A */
+    await show(css, [{ id: '999' }, { id: B }, { id: A }]);
+    expect(await at()).toBe('red');
+    /* 沒人 → 什麼都不畫 */
+    await show(css, [{ id: '999', speaking: true }]);
+    expect(await at()).toBe('none');
+    expect(
+      await mock.evaluate(() => getComputedStyle(document.getElementById('root')!).display),
+    ).toBe('none');
+    /* 下面的 B 說話：A 不動；A 說話：只有 A 的效果 */
+    await show(css, [{ id: A }, { id: B, speaking: true }]);
+    expect(await pause(0)).toEqual([]);
+    await show(css, [{ id: A, speaking: true }, { id: B }]);
+    expect(await pause(375)).toEqual(['tk-tachie-talk']);
+    /* 候選人各自的效果：B 的彈跳 40px 不會套到 A（keyframes 各自命名） */
+    css = await seat([
+      { id: A, image: RED, patch: { glow: false } },
+      { id: B, image: BLUE, patch: { glow: false, bounceHeight: 40 } },
+    ]);
+    await show(css, [{ id: A, speaking: true }, { id: B }]);
+    await pause(375);
+    expect(
+      await mock.evaluate(() => getComputedStyle(document.getElementById('root')!).transform),
+    ).toBe('matrix(1, 0, 0, 1, 0, -10)');
+    await show(css, [{ id: B, speaking: true }]);
+    await pause(375);
+    expect(
+      await mock.evaluate(() => getComputedStyle(document.getElementById('root')!).transform),
+    ).toBe('matrix(1, 0, 0, 1, 0, -40)');
+    /* 嘴型也只跟著正在顯示的那一位 */
+    css = await seat([
+      { id: A, image: RED, patch: plain, mouth: BLUE },
+      { id: B, image: BLUE, patch: plain },
+    ]);
+    await show(css, [{ id: A, speaking: true }, { id: B }]);
+    await pause(200);
+    expect(await at()).toBe('blue');
+    await pause(40);
+    expect(await at()).toBe('red');
+    /* 名字只顯示正在顯示的那一位的；預設集的「不在頻道時隱藏」在席位裡不用 */
+    const label = await page.evaluate(
+      () =>
+        (
+          (
+            window as never as { __obsTachie: Record<string, (...a: unknown[]) => unknown> }
+          ).__obsTachie.createPreset('x') as { label: object }
+        ).label,
+    );
+    css = await seat([
+      { id: A, image: RED, patch: { hideAway: true, label: { ...label, show: true } } },
+      { id: B, image: BLUE, patch: { label: { ...label, show: true } } },
+    ]);
+    const nameShown = () => mock.evaluate(() => getComputedStyle(document.body, '::after').content);
+    await show(css, [{ id: A }, { id: B }]);
+    expect(await at()).toBe('red');
+    expect(await nameShown()).toBe('"阿明"');
+    await show(css, [{ id: B }]);
+    expect(await nameShown()).toBe('"小華"');
+    await show(css, []);
+    expect(await nameShown()).toBe('none');
+    /* 沒有立繪的候選人在頻道裡時，席位不畫立繪，下面的人也不顯示 */
+    css = await seat([
+      { id: A, image: null },
+      { id: B, image: BLUE },
+    ]);
+    await show(css, [{ id: A }, { id: B }]);
+    expect(await at()).toBe('none');
+    await show(css, [{ id: B }]);
+    expect(await at()).toBe('blue');
+    await mock.close();
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('版面', () => {
   const masks = (page: Page) => [page.getByRole('status').filter({ hasText: '自動儲存' })];
 
@@ -996,6 +1505,18 @@ test.describe('版面', () => {
     });
     await goStep(page, 3);
     await noHorizontalScroll(page);
+    /* 席位（2026-12-06）：390／360／320 都沒有橫向捲動 */
+    await page.getByRole('radio', { name: '席位（輪替）' }).click();
+    await btn(page, '新增席位').click();
+    await btn(page, '加入候選人').click();
+    await expect(page.getByTestId('seat-preview-status')).toHaveText('顯示：阿明 × 平常 v2・安靜');
+    for (const width of [390, 360, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await noHorizontalScroll(page);
+      await goStep(page, 2);
+      await noHorizontalScroll(page);
+      await goStep(page, 3);
+    }
     expect(errors).toEqual([]);
   });
 });

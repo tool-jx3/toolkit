@@ -7,9 +7,9 @@ import { ItemListEditor } from '@/ui/ItemListEditor';
 import { addPreset, removePreset } from './actions';
 import { Thumb } from './controls';
 import type { ImageInputState } from './ImageSection';
-import { combosOfPreset, type Preset } from './model';
+import { combosOfPreset, type Preset, seatsOfPreset } from './model';
 import { PresetEditor } from './PresetEditor';
-import { comboNames } from './StepUsers';
+import { comboNames, removeDescription } from './StepUsers';
 import { useImages, useTachie, useView } from './store';
 import { S } from './strings';
 
@@ -67,7 +67,7 @@ export function StepLook({
             const combos = comboNames(data, combosOfPreset(data, p.id));
             return {
               title: S.presets.removeTitle(p.name.trim() || S.presets.unnamed),
-              description: combos.length ? S.removeCombos(combos) : S.removeNoCombos,
+              description: removeDescription(combos, seatsOfPreset(data, p.id)),
               confirmLabel: S.removeConfirm,
               danger: true,
             };
