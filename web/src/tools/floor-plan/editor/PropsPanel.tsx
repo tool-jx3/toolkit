@@ -55,7 +55,7 @@ import {
   WEAR_DEFAULT,
 } from '../model/catalog';
 import { RING_COUNTS, ringMembers } from '../model/circle';
-import { hasRadius, ROOM_SHAPES, radiusMax } from '../model/curve';
+import { hasRadius, ROOM_SHAPES, radiusInputMax } from '../model/curve';
 import { FURNISH_PRESETS, NO_FURNISH } from '../model/furnish';
 import { clamp, metersText, meterText, pingText, roomArea, round2 } from '../model/geometry';
 import { isLineKind, LINE_KINDS, LINE_W_MAX, LINE_W_MIN, lineLength } from '../model/lines';
@@ -720,7 +720,7 @@ function RoomShapeFields({ r }: { r: Room }) {
                   value={r.radius ?? 0}
                   step={0.5}
                   min={0}
-                  max={radiusMax(r.w, r.h)}
+                  max={radiusInputMax(r.w, r.h)}
                   unit={S.props.cells}
                   disabled={r.locked}
                   onChange={(v) => act.setRoomRadius(ref.id, v)}

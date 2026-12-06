@@ -7,6 +7,7 @@
  * downloadBlob(new Blob([bytes], { type: 'audio/mpeg' }), '環境音.mp3');
  * ```
  */
+import { abortError } from '@/core/encode/cancel';
 import {
   canUseWorker,
   proxy,
@@ -24,7 +25,6 @@ export interface Mp3EncodeRun {
   onProgress?: (fraction: number) => void;
 }
 
-const abortError = () => new DOMException('已取消', 'AbortError');
 const yieldToUi = () => new Promise<void>((r) => setTimeout(r, 0));
 
 /** 在主執行緒編（Worker 不能用時；結果和 Worker 一樣） */

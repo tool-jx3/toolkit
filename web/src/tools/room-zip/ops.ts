@@ -403,7 +403,10 @@ export async function openProjectFile(
   confirmReplace?: () => Promise<boolean>,
 ): Promise<boolean> {
   try {
-    const parsed = parseProjectBytes<Project>(await readAsBytes(file), TOOL_ID);
+    /* 較新版本的網站存的專案檔不開（共用的說明） */
+    const parsed = parseProjectBytes<Project>(await readAsBytes(file), TOOL_ID, {
+      maxVersion: PROJECT_VERSION,
+    });
     const p = normalizeProject(parsed.data);
     /* 檔案讀得進來才確認（壞檔只通知原因，不問） */
     if (confirmReplace && !(await confirmReplace())) return false;

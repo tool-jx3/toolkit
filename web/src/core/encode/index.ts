@@ -5,6 +5,15 @@
  */
 export { ApngEncoder, type ApngEncoderOptions, apngDelay } from './apng';
 export {
+  abortable,
+  abortError,
+  batchProgress,
+  isAbortError,
+  type ProgressFn,
+  progressRange,
+  throwIfAborted,
+} from './cancel';
+export {
   type CreateEncoderOptions,
   createEncoder,
   encodePngAsync,

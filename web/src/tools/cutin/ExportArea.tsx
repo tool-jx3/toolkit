@@ -31,9 +31,15 @@ export function ExportArea() {
                 aria-busy={busy || undefined}
                 data-format={f}
                 onClick={() => void exportAs(f)}
+                /* 窄畫面（320、360）放不下「匯出 APNG」時折成兩行（2026-12 共用 Button 的 wrap；以前被截成「匯出 …」）。
+                   390 以上放得下，和以前相同；匯出中的進度文字照舊截斷成一行 */
+                wrap
                 className="min-w-0 px-2"
               >
-                <span className="truncate" data-testid={busy ? 'export-progress' : undefined}>
+                <span
+                  className={busy && p ? 'truncate' : 'text-center'}
+                  data-testid={busy ? 'export-progress' : undefined}
+                >
                   {busy && p
                     ? p.phase === 'draw'
                       ? S.progressDraw(p.done, p.total)

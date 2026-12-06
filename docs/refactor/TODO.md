@@ -132,15 +132,12 @@
   要處理圖層順序（光與暗、PL 的偽裝、房間 ZIP 的偽裝色差），第一批與第二批都沒做（2026-11-27）。
 - cross-section 房間 ZIP 的三種遮罩（暗的鐵捲門、濃霧、禁止進入的牌子）與 map-fx 的房間遮罩樣式相近：第二個要用「靜態的一張遮罩圖」的工具出現時，
   把畫法搬進共用層（規格 D28；map-fx 是逐格動畫，接口不同，2026-11-27 沒搬）。
-- scene-transition 匯出中取消後，狀態列只回到輸出的摘要，沒有「已取消匯出。」，和 loading-maker、char-cutin 不一致（共用編碼器的取消修好時發現，2026-11-27）。
 - anime-rig 的 see-through 深度換算（規格 §3.7：倍率 0.5～20、太平門檻、換算與不換算的部位）是用合成資料調的；拿到真實的 see-through 輸出
   （PSD＋`_depth.psd`＋`.psd.json`，線上試用或本機 `--save_to_psd`）時看轉頭的觀感再校正（2026-10-27）。
 - 共用 ui 區塊（2026-10-30 把只有少數工具用的 36 個元件改成各自的入口之後是 651 kB，DESIGN.md 4.0「分開的入口」）還收著 `ExportPanel`（31 個工具用）連帶的編碼器：它從 `core/timeline/export` 拿 `EXPORT_FORMATS`，那個檔案 import 了 GIF、APNG、PNG 調色盤等編碼器。把格式的說明拆成不含編碼器的檔案（或把 ExportPanel 也改成分開的入口），沒有匯出面板的 53 頁（含首頁）每頁可以再少約 73～78 kB（gzip 27～29 kB）。試做過只把 ExportPanel 改成分開的入口：用到它的 31 頁每頁多 0.5～0.9 kB（gzip 約 +2.7 kB，多 7 個檔），所以這次沒做。另外留在總入口的 15 個小元件也搬出去的話，每頁再少 13～16 kB（gzip 3～5 kB）。
 - 共用的 `ImageFrameDialog` 的兩指縮放可以換成 `createPointerGesture`（`@/ui`，color-palette 的配色卡照片用的）：中點縮放、放開一指接著拖。
   換的時候要回歸測試所有用到它的工具（color-palette 併入配色卡時發現，2026-10-28）。
 - pdf-compress 打包的 pdf.js 標準字型裡，Helvetica 的後備是 Liberation Sans 1.07（GPL-2.0 with font exception，原樣單獨散布）；可以換成度量相容的 Arimo（Apache-2.0）或 Liberation 2.x（OFL），用同樣的檔名放進對照表（驗證者建議，2026-10-28）。
-- 共用 ExportPanel 換格式時把整組設定（含倍率）交回給工具：PNG 以外的格式不傳倍率的工具，切回 PNG 時倍率會變成 100%（social-post 已在工具裡修正，2026-10-28 驗證時發現）。查一遍用到 ExportPanel 的工具。
-- ToolShell 的「說明」對話框關閉後焦點沒有回到「說明」鈕（落在 body；height-board 驗證時發現，2026-10-28）。
 - 2026-10-31 全部 e2e（負載高）各失敗一次、單獨重跑 3／3 通過的兩個：`text-fx.spec.ts:961`（SF 標題匯出 APNG 的決定性：兩次匯出的位元組不同；ui 拆入口的驗證時也在負載下失敗過，像是兩次匯出之間有字型或資源載入完成），`floor-plan.spec.ts:1789`（分享連結與房間編號：`waitForTimeout(450)` 之後的點擊卡到 90 秒逾時）。要查兩次匯出之間有什麼狀態會變、把固定等待換成等狀態。
 - relation-chart 的 e2e「畫布：拖曳、碰撞推擠…」（Esc 後 focus-active 沒消）偶發失敗：main 35 次失敗 1 次；和 hover 重新設定有關，待查。
 - 2026-11-05 新容器（Playwright 1.56.1 預期 chromium 1194，這裡只有 1243，用 symlink 跑）的全部 e2e：下面 6 個在改版前的 `d2b20de` 也同樣失敗，和程式無關、待查（CI 不跑 e2e）：`acrylic-goods.spec.ts:880`（沉浸模式的 `[data-immersive]` 沒出現）與 `:294` 搖搖樂（serial）、`char-chart.spec.ts:957`（畫布像素還是白的）、`geo-bloom.spec.ts:163`（「只有正方形與雙正方形」那組的雜湊和原作不同，可能是新版 V8 的數學函式）、`music-frame.spec.ts:875`（沒有 MP4 的選項：這個 chromium 沒有 H.264 編碼器）、`room-zip.spec.ts:726`（素材頁的「加工」等不到，90 秒逾時）。`room-zip.spec.ts:293` 在負載下失敗一次，單獨重跑 3／3 通過。
@@ -164,8 +161,9 @@
 - room-zip 的 e2e「淡入淡出動態圖：從素材產生 APNG…」與「…產生中按 Esc 也關閉…（F285）」：2026-11-20 這個容器的 Chromium 153（headless）下兩項都在點「淡入淡出動態圖」時逾時——按鈕被頁首（sticky）與下方的「已選 1 張」批次面板（sticky）擋住，Playwright 捲動後仍被蓋住。main `a2223e0` 也一樣（不是 11-20 這批造成的）。修法：點之前把按鈕捲到畫面中間（`scrollIntoView({ block: 'center' })`），或檢查窄高度時批次面板是否該蓋住素材頁的按鈕（可能是真的版面問題）。（2026-11-20）
 - music-frame 的 e2e「影片（逐格）：有音樂的區間 → MP4」假設瀏覽器有 AAC 編碼器：2026-11-20 這個容器的 Chromium 153（headless）`AudioEncoder.isConfigSupported(mp4a.40.2)` 是 false，照規格 3.x 只給 MOV（H.264＋PCM），這一項找不到 MP4 而失敗（其餘 28 項通過；和當天的改動無關）。把斷言改成依瀏覽器的能力（有 AAC 驗 MP4、沒有驗 MOV 的封裝與聲音）。（2026-11-20）
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
-- cutin（切入素材產生器）的「匯出 APNG」「匯出 PNG」（`ExportArea.tsx`）在 320 寬時文字超出按鈕（2026-12-01 vhs-frame 驗證時順便量到；改版前就這樣）：照 vhs-frame 樣子按鈕的做法讓它換行或改短。
 - 共用頁首的「已自動儲存（HH:MM）」用比例寬度的數字，靠右排列時復原／重做圖示跟著時間左右移 2～11 px（2026-12-01 chat-window 驗證時查到；目前離視覺基準的門檻很遠，0.027% 對 2%）：狀態文字加 `font-variant-numeric: tabular-nums` 或固定最小寬度；改共用層，要跑所有視覺基準。
+- 共用層小修（2026-12）沒做的：工具自己寫的 1024 進位的大小（ccfolia-batch、scenario-text、room-zip、log-converter、video-anim、apng-wipe、bg-motion、foreground-frame、relation-chart、scenario-editor、psd-studio、rpg-screenshot 的字型大小；上限與顯示各自一致，要統一成 10⁶ 時上限也要跟著改；主控裁定 D5 照現在的做法）。紀錄見 [internal/2026-12-shared.md](internal/2026-12-shared.md)。
+- log-converter 混用兩套大小的單位：頭像合計自己以 1024 算（`panels.tsx` 的顏色門檻 5 MiB／1 MiB、分檔提示「目前頭像共 N KB」、`images.ts` 每張的 KB），合計的數字卻走共用的 `formatLimitBytes`（10⁶）；字型大小走共用的 `formatBytes`（10⁶）。統一時門檻與說明一起改（共用層小修 D5 的延伸，2026-12-06 驗證時發現）。
 
 ## 四、先觀察
 

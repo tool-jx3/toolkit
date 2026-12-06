@@ -5,6 +5,7 @@
  * - PNG 連番（ZIP）、目前這一格的 PNG。
  * 每一格都用 scene.ts 的 drawFrame（時間的函式），和預覽一樣。
  */
+import { abortError as abort } from '@/core/encode/cancel';
 import { downloadBlob, fileNameWithExt, sequenceName, zipFiles } from '@/core/files';
 import {
   type AlphaWebmPlan,
@@ -158,8 +159,6 @@ function newCanvas(s: Settings, readback = false) {
   if (!ctx) throw new Error('無法建立畫布');
   return { canvas: c, ctx, width, height };
 }
-
-const abort = () => new DOMException('已取消', 'AbortError');
 
 /** 匯出的時間範圍：有音樂時整首或區間；沒有音樂時 0 到最後一句打完再 3 秒 */
 export function timeRange(s: Settings): { start: number; end: number; withAudio: boolean } {

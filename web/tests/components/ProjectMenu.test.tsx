@@ -3,7 +3,7 @@
  * ProjectMenu 的選項：完整存檔檔名、開啟前不確認、結果改用 onNotify（工具寫進自己的狀態列）、重設的文字。
  * 不給這些選項時維持原本的行為（日期檔名、確認、toast）。
  */
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { serializeProject } from '@/core/storage';
@@ -262,6 +262,91 @@ describe('ProjectMenu', () => {
     await waitFor(() => expect(notices).toHaveLength(2));
     expect(notices[1].message).toBe('這是其他工具（other）的專案檔，無法在這裡開啟。');
     expect(files.pickFiles.mock.calls[1][0]).toMatchObject({ accept: '.json,application/json' });
+  });
+
+  it('較新版本的專案檔：確認之前就不開、說明（共用的文字），不交給 onForeignFile、不呼叫 onLoad（2026-12）', async () => {
+    const onLoad = vi.fn();
+    const onForeignFile = vi.fn(async () => true);
+    render(
+      <UiProvider>
+        <ProjectMenu
+          toolId="demo"
+          version={2}
+          getData={() => ({})}
+          onLoad={onLoad}
+          onReset={() => {}}
+          onForeignFile={onForeignFile}
+        />
+      </UiProvider>,
+    );
+    files.pickFiles.mockResolvedValueOnce([
+      file('new.json', serializeProject('demo', 3, { a: 1 })),
+    ]);
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: /開啟專案檔/ }));
+    expect(await screen.findByText('無法開啟專案檔')).toBeTruthy();
+    expect(
+      screen.getByText('這是較新版本的網站存的專案檔，請重新整理頁面或用最新版開啟。'),
+    ).toBeTruthy();
+    /* 沒有問「開啟專案檔？」 */
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(onLoad).not.toHaveBeenCalled();
+    expect(onForeignFile).not.toHaveBeenCalled();
+    /* 同版本：照常確認、開啟 */
+    files.pickFiles.mockResolvedValueOnce([
+      file('same.json', serializeProject('demo', 2, { a: 2 })),
+    ]);
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: /開啟專案檔/ }));
+    const dialog = await screen.findByRole('alertdialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: '開啟' }));
+    await waitFor(() => expect(onLoad).toHaveBeenCalledTimes(1));
+    expect(onLoad.mock.calls[0][0]).toEqual({ a: 2 });
+  });
+
+  it('maxVersion／newerMessage：工具自己的說明、能讀到比存的版本新；null＝不檢查（交給 onLoad）', async () => {
+    const notices: ProjectNotice[] = [];
+    const onLoad = vi.fn();
+    const menu = (props: { maxVersion?: number | null; newerMessage?: string }) => (
+      <UiProvider>
+        <ProjectMenu
+          toolId="demo"
+          getData={() => ({})}
+          onLoad={onLoad}
+          onReset={() => {}}
+          confirmOpen={false}
+          onNotify={(n) => notices.push(n)}
+          {...props}
+        />
+      </UiProvider>
+    );
+    const v3 = () => file('v3.json', serializeProject('demo', 3, { a: 3 }));
+    /* 預設的 version（1）就是上限 */
+    const { rerender } = render(menu({ newerMessage: '這個專案檔是較新版本的工具存的。' }));
+    files.pickFiles.mockResolvedValueOnce([v3()]);
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: /開啟專案檔/ }));
+    await waitFor(() => expect(notices.at(-1)?.kind).toBe('open-failed'));
+    expect(notices.at(-1)).toEqual({
+      kind: 'open-failed',
+      tone: 'danger',
+      fileName: 'v3.json',
+      message: '這個專案檔是較新版本的工具存的。',
+    });
+    expect(onLoad).not.toHaveBeenCalled();
+    /* maxVersion 3：開得了 */
+    rerender(menu({ maxVersion: 3 }));
+    files.pickFiles.mockResolvedValueOnce([v3()]);
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: /開啟專案檔/ }));
+    await waitFor(() => expect(onLoad).toHaveBeenCalledTimes(1));
+    /* null：不檢查，版本交給 onLoad */
+    rerender(menu({ maxVersion: null }));
+    files.pickFiles.mockResolvedValueOnce([file('v9.json', serializeProject('demo', 9, { a: 9 }))]);
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: /開啟專案檔/ }));
+    await waitFor(() => expect(onLoad).toHaveBeenCalledTimes(2));
+    expect(onLoad.mock.calls[1][1]).toMatchObject({ version: 9 });
   });
 
   it('onLoad 丟出的錯誤照原文顯示（不是「專案檔的內容無法使用」）', async () => {

@@ -6,6 +6,7 @@
  * - 一般：總長＋fps 均分影格（frameCount／frameTime）。
  * - 影格表：source.frames 給了每格各自的長度（毫秒），照表逐格輸出（打字機的停留格等），fps 不影響影格。
  */
+import { abortable, abortError } from '../encode/cancel';
 import { createEncoder, encodePngColorsAsync } from '../encode/client';
 import type { EncodedFile } from '../encode/frames';
 import { GIF_MAX_FPS, type GifDither } from '../encode/gif';
@@ -201,27 +202,6 @@ export interface ExportResult extends EncodedFile {
 }
 
 export const DEFAULT_MAX_FRAMES = 1800;
-
-const abortError = () => new DOMException('已取消', 'AbortError');
-
-function abortable<T>(p: Promise<T>, signal?: AbortSignal): Promise<T> {
-  if (!signal) return p;
-  if (signal.aborted) return Promise.reject(abortError());
-  return new Promise<T>((resolve, reject) => {
-    const onAbort = () => reject(abortError());
-    signal.addEventListener('abort', onAbort, { once: true });
-    p.then(
-      (v) => {
-        signal.removeEventListener('abort', onAbort);
-        resolve(v);
-      },
-      (e) => {
-        signal.removeEventListener('abort', onAbort);
-        reject(e);
-      },
-    );
-  });
-}
 
 /** 建立一個供逐格讀取像素的畫布（主執行緒，才能用頁面上載入的字型） */
 export function createFrameCanvas(

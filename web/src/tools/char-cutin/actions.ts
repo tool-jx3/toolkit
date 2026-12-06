@@ -2,7 +2,9 @@
  * 操作：加入與換掉立繪（自動對準臉）、清單的整理、型與樣式、專案檔、匯出。
  * 每個操作是一步復原（加入一批、換圖、拿掉、排序、ROUND 編號、換型、回到初始值、開專案檔）。
  */
+
 import { addImageFile, importAssetFiles, loadAssetBitmaps, splitImageFiles } from '@/core/assets';
+import { isAbortError } from '@/core/encode/cancel';
 import { downloadBlob, formatBytes, naturalSort } from '@/core/files';
 import { ProjectFileError } from '@/core/storage';
 import {
@@ -253,9 +255,6 @@ function progress(label: string, ratio: number): void {
   useUi.setState({ busy: { label, ratio: Math.max(0, Math.min(1, ratio)) } });
 }
 
-const isAbort = (e: unknown): boolean =>
-  e instanceof DOMException ? e.name === 'AbortError' : (e as Error)?.name === 'AbortError';
-
 function failText(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e);
   return m ? S.exp.failedWith(m) : S.exp.failed;
@@ -269,7 +268,7 @@ async function withExport(job: (signal: AbortSignal) => Promise<void>): Promise<
   try {
     await job(ctl.signal);
   } catch (e) {
-    if (isAbort(e)) say('status', S.exp.cancelled, 'info');
+    if (isAbortError(e)) say('status', S.exp.cancelled, 'info');
     else say('status', failText(e), 'danger');
   } finally {
     running = null;

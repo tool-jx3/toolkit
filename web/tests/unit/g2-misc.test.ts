@@ -382,7 +382,8 @@ describe('編碼選項', () => {
 
   it('資料量顯示', () => {
     expect(formatDataSize(512)).toBe('512 B');
-    expect(formatDataSize(43_000_000)).toBe('41.0 MB');
-    expect(formatDataSize(3 * 1024 ** 3)).toBe('3.00 GB');
+    expect(formatDataSize(43_000_000)).toBe('43.0 MB');
+    expect(formatDataSize(1500)).toBe('1.5 KB');
+    expect(formatDataSize(3_000_000_000)).toBe('3.00 GB');
   });
 });

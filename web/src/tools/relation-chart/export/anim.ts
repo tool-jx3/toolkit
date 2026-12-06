@@ -11,6 +11,7 @@
  * - 影片：預設 MP4（@/core/video 的 encodeMp4，逐格編碼、時長準確，寬高取偶數）；瀏覽器不能編 MP4 時
  *   退到即時錄影 WebM（原作的做法：照牆鐘時刻表送畫面，跟不上就丟過期的取樣點，最後停 1 秒）。7.4 第 5 項。
  */
+import { abortError as abortErr } from '@/core/encode/cancel';
 import { exportAnimation, type FrameSpec } from '@/core/timeline';
 import { canEncodeMp4, encodeMp4, pickRecordingType, startCanvasRecording } from '@/core/video';
 import { animFrameSvg } from '../engine/chart';
@@ -284,7 +285,6 @@ export async function videoMethod(): Promise<'mp4' | 'record' | null> {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
-const abortErr = () => new DOMException('已取消', 'AbortError');
 
 /** 影片：MP4 優先，不行就即時錄 WebM */
 export async function buildVideo(

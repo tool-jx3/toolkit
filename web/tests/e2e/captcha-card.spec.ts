@@ -460,6 +460,8 @@ test('格子：點一下勾選／取消、空格子選檔（多張）、換一�
   await page.mouse.up();
   await dialog(page).getByRole('button', { name: '套用' }).click();
   await expect(dialog(page)).toBeHidden();
+  /* 關閉後焦點回到打開它的按鈕（2026-12 共用的 ImageFrameDialog） */
+  await expect(page.getByRole('button', { name: '第 2 格：調整範圍' })).toBeFocused();
   s = await state(page);
   expect(s.cells[1].place.x).toBeLessThan(-0.05);
   const [cx, cy] = center3(1);
@@ -682,6 +684,7 @@ test('代表圖：放入、縮放 100～400%、回到初始、調整範圍、拿
   await dialog(page).getByRole('button', { name: '旋轉 90°' }).click();
   await dialog(page).getByRole('button', { name: '套用' }).click();
   await expect.poll(async () => (await state(page)).avatar.place.turns).toBe(1);
+  await expect(page.getByRole('button', { name: '代表圖：按一下放入或調整範圍' })).toBeFocused();
   await settle(page);
   await page.getByRole('button', { name: '拿掉代表圖' }).click();
   expect((await state(page)).avatar.image).toBeNull();

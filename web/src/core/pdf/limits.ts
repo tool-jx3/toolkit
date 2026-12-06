@@ -5,13 +5,18 @@ import { PdfError } from './errors';
 import type { PdfLevel } from './levels';
 import { type PdfSource, readHead, readTail, sourceSize } from './source';
 
-const MB = 1024 * 1024;
+/**
+ * 上限的 MB＝10⁶ 位元組（2026-12：顯示的大小統一成 10⁶，上限照樣顯示成「900 MB」；比以前的 1024² 小 4.6%，往安全的方向）。
+ */
+const MB = 1_000_000;
+const MIB = 1024 * 1024;
 
 /**
  * 大檔流程的門檻：這個大小以上走大檔流程（`pipeline.ts` 檔頭：使用者的 File 直接讀、少試候選、中間結果存成 Blob）。
  * 以下的檔案照原本的流程，結果和以前逐位元組相同。數值依規格「大檔實測」。
+ * （100 × 1024² 位元組：2026-12 統一顯示單位時不改，走哪一個流程、壓縮的結果都和以前相同）
  */
-export const BIG_FILE_BYTES = 100 * MB;
+export const BIG_FILE_BYTES = 100 * MIB;
 
 /** 走不走大檔流程 */
 export const isBigFile = (size: number, threshold = BIG_FILE_BYTES): boolean => size >= threshold;
@@ -35,7 +40,7 @@ export const MAX_FILE_BYTES = Math.max(...Object.values(LEVEL_MAX_BYTES));
 /**
  * 記憶體小的裝置：`navigator.deviceMemory`（GB，Chrome 與 Android 有，最大回報 8）乘上這個比例當上限。
  * 實測（規格 §8）大檔流程的高峰約「頁面本身 0.4 GB ＋ 檔案大小的 2～3 倍」；讓分頁用不到裝置記憶體的 4 成：
- * 4 GB 的裝置約 245 MB、2 GB 約 120 MB、1 GB 約 60 MB。
+ * 4 GB 的裝置約 246 MB、2 GB 約 123 MB、1 GB 約 61 MB（1 MB＝10⁶ 位元組）。
  */
 export const DEVICE_MEMORY_RATIO = 0.06;
 

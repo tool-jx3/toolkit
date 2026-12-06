@@ -240,6 +240,7 @@ export function App() {
       <ProjectMenu<unknown>
         toolId={TOOL_ID}
         version={PROJECT_VERSION}
+        newerMessage={S.project.newer}
         fileName={sc ? fileBase(sc) : TOOL_ID}
         getData={() => ({ scenario: currentNow() })}
         confirmOpen={false}

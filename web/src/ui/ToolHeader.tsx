@@ -2,7 +2,7 @@
  * 工具頁首：← TRPG Toolkit（回首頁）、工具名、群組分頁、右側動作（說明、快捷鍵、深淺色＋工具自己的按鈕）。
  */
 import { ArrowLeft, CircleHelp, Keyboard } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { IconButton } from './Button';
 import { cn } from './cn';
 import { GroupTabs } from './GroupTabs';
@@ -13,8 +13,10 @@ export interface ToolHeaderProps {
   title: string;
   /** 工具自己的按鈕（復原／重做、專案選單…） */
   actions?: ReactNode;
-  onHelp?: () => void;
-  onShortcuts?: () => void;
+  /** 「說明」鈕（收到按鈕的 click 事件：ToolShell 用它在關閉說明後把焦點還給這個按鈕） */
+  onHelp?: (event: MouseEvent<HTMLButtonElement>) => void;
+  /** 「快捷鍵」鈕（收到按鈕的 click 事件：ToolShell 用它在關閉後把焦點還給這個按鈕） */
+  onShortcuts?: (event: MouseEvent<HTMLButtonElement>) => void;
   /** 首頁網址（預設 ../../，工具頁都在根目錄下兩層） */
   homeHref?: string;
   className?: string;

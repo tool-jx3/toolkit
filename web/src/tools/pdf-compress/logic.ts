@@ -13,8 +13,11 @@ import type {
 } from '@/core/pdf';
 import { S } from './strings';
 
-/** Discord 免費帳號的上傳上限（10 MB；自訂，以 10 × 1024 × 1024 位元組計） */
-export const DISCORD_LIMIT = 10 * 1024 * 1024;
+/**
+ * Discord 免費帳號的上傳上限（10 MB；自訂，以 10⁶ 位元組為 1 MB：2026-12 和顯示的大小統一，
+ * 以前是 10 × 1024²，結果寫「10.3 MB」又說「10 MB 以下可以直接傳」）
+ */
+export const DISCORD_LIMIT = 10_000_000;
 
 /** 輸出的檔名最多幾個字（含「_壓縮.pdf」；自訂） */
 export const MAX_NAME_LENGTH = 160;

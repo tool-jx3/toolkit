@@ -2,7 +2,12 @@
  * 存成專案檔（Ctrl＋S；和「專案」選單同一種檔）、開啟檔案（本工具的專案檔或原作的專案檔，拖曳到視窗也可以）。
  */
 import { downloadBytes, readAsBytes } from '@/core/files';
-import { ProjectFileError, parseProjectBytes, serializeProjectZip } from '@/core/storage/project';
+import {
+  ProjectFileError,
+  ProjectNewerError,
+  parseProjectBytes,
+  serializeProjectZip,
+} from '@/core/storage/project';
 import type { useChoice, useConfirm, useToast } from '@/ui';
 import { LegacyFileError } from '../logic/legacy';
 import { initialProject, normalizeProject } from '../model/normalize';
@@ -128,7 +133,11 @@ export async function openOwnProject(
 export async function openDroppedFile(file: File): Promise<void> {
   const bytes = await readAsBytes(file);
   try {
-    const parsed = parseProjectBytes<unknown>(bytes, TOOL_ID);
+    /* 較新版本的工具存的專案檔：確認之前就說明、不開（同「專案」選單） */
+    const parsed = parseProjectBytes<unknown>(bytes, TOOL_ID, {
+      maxVersion: DATA_VERSION,
+      newerMessage: S.project.newer,
+    });
     const ok = await ui?.confirm({
       title: S.project.openTitle,
       description: S.project.openText,
@@ -145,6 +154,10 @@ export async function openDroppedFile(file: File): Promise<void> {
   } catch (e) {
     if (!(e instanceof ProjectFileError)) {
       ui?.toast({ title: S.project.unusable, tone: 'danger' });
+      return;
+    }
+    if (e instanceof ProjectNewerError) {
+      ui?.toast({ title: e.message, tone: 'danger' });
       return;
     }
     try {

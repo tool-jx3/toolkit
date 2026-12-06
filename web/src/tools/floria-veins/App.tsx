@@ -214,11 +214,11 @@ export function App() {
       <ProjectMenu<Doc>
         toolId={TOOL_ID}
         version={DATA_VERSION}
+        newerMessage={S.project.newer}
         getData={() => projectData(docNow())}
         saveFileName={fileName}
-        onLoad={(raw, file) => {
-          /* 較新版本的工具存的檔：不開（驗證後補） */
-          if ((file.version ?? 0) > DATA_VERSION) throw new Error(S.project.newer);
+        onLoad={(raw) => {
+          /* 較新版本的工具存的檔不開：專案選單在確認之前就擋下（newerMessage） */
           const d = sanitizeDoc(raw);
           if (!d) return false;
           replaceDoc(d, { clearHistory: true });

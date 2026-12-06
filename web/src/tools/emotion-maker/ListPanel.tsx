@@ -195,7 +195,10 @@ export function ListPanel() {
     const [file] = await pickFiles({ accept: '.zip,.json,application/zip,application/json' });
     if (!file) return;
     try {
-      const project = parseProjectBytes(await readAsBytes(file), TOOL_ID);
+      /* 較新版本的網站存的表情清單不讀（共用的說明） */
+      const project = parseProjectBytes(await readAsBytes(file), TOOL_ID, {
+        maxVersion: EXPORT_VERSION,
+      });
       const incoming = parseExportData(project.data);
       if (!incoming.expressions.length) {
         notify(S.importEmpty, 'warning');

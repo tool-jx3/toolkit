@@ -25,6 +25,8 @@ export function CardsPanel() {
           icon={<Plus />}
           size="sm"
           variant="secondary"
+          /* 滿了時按鈕連到清單下面的「最多 30 張卡。」（2026-12 共用的 MenuButton 轉交 aria 屬性） */
+          aria-describedby={full ? fullHint : undefined}
           items={[
             {
               label: S.cards.addCharacter,

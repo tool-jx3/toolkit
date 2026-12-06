@@ -66,6 +66,7 @@ function HeaderActions() {
       <ProjectMenu
         toolId={TOOL_ID}
         version={DOC_VERSION}
+        newerMessage={S.newerProject}
         getData={() => useDoc.getState().data}
         getFiles={projectFiles}
         openAccept=".zip,.json,application/zip,application/json"

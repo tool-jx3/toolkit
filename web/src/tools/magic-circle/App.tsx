@@ -1,7 +1,7 @@
 import { FileUp } from 'lucide-react';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { downloadText, pickFiles, readAsText } from '@/core/files';
-import { ProjectFileError, serializeProject, useSaveStatus, useUndoRedo } from '@/core/storage';
+import { serializeProject, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   type ExportPanelHandle,
   isEditableTarget,
@@ -477,11 +477,11 @@ export function App() {
         <ProjectMenu<McProject>
           toolId={TOOL_ID}
           version={PROJECT_VERSION}
+          newerMessage={S.project.newer}
           getData={projectNow}
           saveFileName={saveName}
           confirmOpen={false}
-          onLoad={(data, project) => {
-            if (project.version > PROJECT_VERSION) throw new ProjectFileError(S.project.newer);
+          onLoad={(data) => {
             openProjectData(data);
           }}
           onReset={newProject}

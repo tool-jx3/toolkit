@@ -2,7 +2,7 @@
  * 匯出區（F152～F166）：長度與總長的組成、格式、FPS、播放次數、WebP 品質、GIF 透明判定、檔名、預估、
  * 處理量上限；匯出後直接下載並在狀態列說明。下方是「專案檔含素材」（F04）。
  */
-import { gifAlphaThresholdInclusive, MAX_PLAYS } from '@/core/encode';
+import { gifAlphaThresholdInclusive, isAbortError, MAX_PLAYS } from '@/core/encode';
 import { downloadBlob, formatBytes } from '@/core/files';
 import { ensureFont } from '@/core/fonts';
 import { type AnimationSource, exportAnimation } from '@/core/timeline';
@@ -77,8 +77,7 @@ async function runExport(
       duration: r.duration,
     };
   } catch (e) {
-    if ((e instanceof DOMException && e.name === 'AbortError') || signal.aborted)
-      setStatus('warning', S.status.exportCancelled);
+    if (isAbortError(e, signal)) setStatus('warning', S.status.exportCancelled);
     else setStatus('danger', e instanceof Error ? e.message : String(e));
     throw e;
   } finally {

@@ -233,6 +233,23 @@ test.describe('文字演出產生器', () => {
     await expect(help).toContainText('空一行就是換頁');
     await expect(help).toContainText('無塵室方式獨立撰寫');
     await page.keyboard.press('Escape');
+    /* 關閉後焦點回到「說明」鈕（2026-12 共用層小修） */
+    await expect(help).toBeHidden();
+    await expect(page.getByRole('button', { name: '說明' })).toBeFocused();
+    /* 「快捷鍵」對話框也一樣：按鈕打開回到按鈕、按 ? 打開回到原本有焦點的元素（裁定 D7） */
+    const keysBtn = page.getByRole('button', { name: '快捷鍵（?）' });
+    const keys = page.getByRole('dialog', { name: '快捷鍵' });
+    await keysBtn.click();
+    await expect(keys).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(keys).toBeHidden();
+    await expect(keysBtn).toBeFocused();
+    await page.getByRole('button', { name: '說明' }).focus();
+    await page.keyboard.press('?');
+    await expect(keys).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(keys).toBeHidden();
+    await expect(page.getByRole('button', { name: '說明' })).toBeFocused();
     expect(errors).toEqual([]);
   });
 
@@ -986,8 +1003,8 @@ test.describe('SF 標題', () => {
       height: 214,
     });
     await expect(a1.card).toContainText('20 格');
-    /* 5,000,000 位元組（共用匯出區以 1024 進位顯示成 4.77 MB），沒超過＝綠色 */
-    await expect(a1.card.getByTestId('export-limit')).toContainText('／4.77 MB');
+    /* 5,000,000 位元組（共用匯出區以 1 MB＝10⁶ 位元組顯示成 5.00 MB；2026-12 以前是 1024 進位的 4.77 MB），沒超過＝綠色 */
+    await expect(a1.card.getByTestId('export-limit')).toContainText('／5.00 MB');
     await expect(a1.card.getByTestId('export-limit')).not.toHaveAttribute('data-over', '');
     /* 同樣的設定再匯出一次：逐位元組相同 */
     const a2 = await exportAs(page, 'APNG');

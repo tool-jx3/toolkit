@@ -352,7 +352,6 @@ export const S = {
     resetLabel: '全部重來',
     resetTitle: '刪除這一桌的所有角色、重新開始？',
     resetDescription: '所有角色與規則設定都會刪除，只留一個新的角色（可以復原）。',
-    newer: '這個專案檔是較新版本的工具存的，請更新頁面後再開。',
     example: '載入範例',
     exampleTitle: '載入範例？',
     exampleDescription: '目前的這一桌會換成範例的兩個角色（可以復原）。',

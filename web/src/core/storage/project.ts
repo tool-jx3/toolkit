@@ -5,6 +5,9 @@
  * { "format": "trpg-toolkit-project", "tool": "<id>", "version": 1, "savedAt": "<ISO 時間>", "data": { …工具自己的資料… } }
  *
  * 要夾帶圖片時存成 ZIP：`project.json`（同上）＋ `files/<名稱>`（serializeProjectZip／parseProjectBytes）。
+ *
+ * 版本：`version` 是工具的專案資料版本（資料結構改了就加 1）。讀的時候給 `maxVersion`（這一版能讀的最新版本），
+ * 比它新的檔案丟出 ProjectNewerError（「這是較新版本的網站存的專案檔…」），不開；ProjectMenu 預設用它的 version。
  */
 import { strFromU8, strToU8, unzipSync, type Zippable, zipSync } from 'fflate';
 
@@ -35,8 +38,58 @@ export class ProjectFileError extends Error {
   override name = 'ProjectFileError';
 }
 
-/** 解析專案檔；格式不對或不是這個工具的檔案時丟出 ProjectFileError（訊息可直接顯示給使用者） */
-export function parseProject<T = unknown>(text: string, tool: string): ProjectFile<T> {
+/** 較新版本的網站存的專案檔（這一版讀不懂新加的資料）不開時的說明（2026-12 共用層小修） */
+export const PROJECT_NEWER_MESSAGE = '這是較新版本的網站存的專案檔，請重新整理頁面或用最新版開啟。';
+
+/**
+ * 專案檔的版本比這一版能讀的新：不開（ProjectFileError 的一種，訊息可直接顯示）。
+ * 這是這個工具自己的檔案，ProjectMenu 不會把它交給 onForeignFile。
+ */
+export class ProjectNewerError extends ProjectFileError {
+  override name = 'ProjectNewerError';
+  constructor(
+    /** 檔案的版本 */
+    readonly version: number,
+    /** 這一版能讀的最新版本 */
+    readonly maxVersion: number,
+    message: string = PROJECT_NEWER_MESSAGE,
+  ) {
+    super(message);
+  }
+}
+
+export interface ParseProjectOptions {
+  /**
+   * 這一版能讀的最新版本：檔案的 version 比它大時丟出 ProjectNewerError（不開）。
+   * 不給或 null 時不檢查（和以前一樣；工具自己處理，例如開啟並提醒）。
+   */
+  maxVersion?: number | null;
+  /** 較新版本時的說明（預設 PROJECT_NEWER_MESSAGE；工具原本就有自己的說明時用） */
+  newerMessage?: string;
+}
+
+/**
+ * 版本比 maxVersion 新時丟出 ProjectNewerError（maxVersion 是 null／undefined 時不檢查）。
+ * 工具自己讀專案檔（拖放、Ctrl＋O）、或資料裡另外帶版本時用；parseProject 給了 maxVersion 會自動呼叫。
+ */
+export function checkProjectVersion(
+  version: number,
+  maxVersion: number | null | undefined,
+  newerMessage?: string,
+): void {
+  if (maxVersion == null || !(version > maxVersion)) return;
+  throw new ProjectNewerError(version, maxVersion, newerMessage);
+}
+
+/**
+ * 解析專案檔；格式不對或不是這個工具的檔案時丟出 ProjectFileError（訊息可直接顯示給使用者）。
+ * 給了 `maxVersion` 時，版本比它新的檔案丟出 ProjectNewerError（在檢查資料之前）。
+ */
+export function parseProject<T = unknown>(
+  text: string,
+  tool: string,
+  options: ParseProjectOptions = {},
+): ProjectFile<T> {
   let obj: unknown;
   try {
     obj = JSON.parse(text);
@@ -50,11 +103,13 @@ export function parseProject<T = unknown>(text: string, tool: string): ProjectFi
   if (p.tool !== tool) {
     throw new ProjectFileError(`這是其他工具（${p.tool}）的專案檔，無法在這裡開啟。`);
   }
+  const version = Number(p.version) || 1;
+  checkProjectVersion(version, options.maxVersion, options.newerMessage);
   if (!('data' in p)) throw new ProjectFileError('專案檔缺少資料。');
   return {
     format: PROJECT_FORMAT,
     tool: p.tool,
-    version: Number(p.version) || 1,
+    version,
     savedAt: String(p.savedAt ?? ''),
     data: p.data as T,
   };
@@ -119,14 +174,19 @@ export interface ParsedProject<T> extends ProjectFile<T> {
 /**
  * 讀專案檔：自動分辨 JSON 或 ZIP（看檔頭，不看副檔名）。錯誤丟 ProjectFileError（訊息可直接顯示）。
  * ```ts
- * const p = parseProjectBytes<BoardData>(await readAsBytes(file), 'height-board');
+ * const p = parseProjectBytes<BoardData>(await readAsBytes(file), 'height-board', { maxVersion: 3 });
  * await importAssetFiles(assets, p.files);
  * ```
+ * options 同 parseProject（`maxVersion`：版本比它新的檔案丟出 ProjectNewerError）。
  */
-export function parseProjectBytes<T = unknown>(bytes: Uint8Array, tool: string): ParsedProject<T> {
+export function parseProjectBytes<T = unknown>(
+  bytes: Uint8Array,
+  tool: string,
+  options: ParseProjectOptions = {},
+): ParsedProject<T> {
   if (!isZipBytes(bytes)) {
     const text = strFromU8(bytes).replace(/^﻿/, '');
-    return { ...parseProject<T>(text, tool), files: new Map(), container: 'json' };
+    return { ...parseProject<T>(text, tool, options), files: new Map(), container: 'json' };
   }
   let entries: Record<string, Uint8Array>;
   try {
@@ -136,7 +196,7 @@ export function parseProjectBytes<T = unknown>(bytes: Uint8Array, tool: string):
   }
   const json = entries[PROJECT_JSON_NAME];
   if (!json) throw new ProjectFileError('這不是 TRPG Toolkit 的專案檔（找不到 project.json）。');
-  const project = parseProject<T>(strFromU8(json).replace(/^﻿/, ''), tool);
+  const project = parseProject<T>(strFromU8(json).replace(/^﻿/, ''), tool, options);
   const files = new Map<string, Uint8Array>();
   for (const [name, data] of Object.entries(entries)) {
     if (name.endsWith('/') || !name.startsWith(PROJECT_FILES_DIR)) continue;

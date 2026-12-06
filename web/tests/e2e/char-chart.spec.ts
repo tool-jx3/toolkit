@@ -1748,6 +1748,8 @@ test('2026-10 頭像範圍：從角色清單打開（鍵盤也可以）、圓形
   /* Esc：不套用 */
   await page.keyboard.press('Escape');
   await expect(dlg).toBeHidden();
+  /* 關閉後焦點回到打開它的按鈕（2026-12 共用的 ImageFrameDialog） */
+  await expect(btn).toBeFocused();
   expect((await state(page)).characters[0].avatar).toBeNull();
 
   /* 再開一次（從選取的角色面板）：拖曳往右到底再套用 */
@@ -1762,6 +1764,7 @@ test('2026-10 頭像範圍：從角色清單打開（鍵盤也可以）、圓形
   await expect(view).toHaveAttribute('data-placement', '1.000,0.5000,0.0000,0');
   await dlg.getByRole('button', { name: '套用' }).click();
   await expect(dlg).toBeHidden();
+  await expect(panel(page).getByRole('button', { name: '調整頭像範圍' })).toBeFocused();
   await expect
     .poll(async () => (await state(page)).characters[0].avatar)
     .toEqual({ zoom: 1, x: 0.5, y: 0, turns: 0 });

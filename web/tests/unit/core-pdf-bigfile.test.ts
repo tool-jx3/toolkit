@@ -36,7 +36,9 @@ import { nodeCodec, nodeDeps } from '../helpers/pdfEngine';
 import { imagePdf, type JpegEncoder, rawPdf, textPdf } from '../helpers/pdfFixtures';
 import { nodeModulePath } from '../helpers/pdfQpdf';
 
-const MB = 1024 * 1024;
+/* 上限的 MB＝10⁶ 位元組（2026-12）；大檔流程的門檻照舊是 100 × 1024² */
+const MB = 1_000_000;
+const MIB = 1024 * 1024;
 const blobOf = (b: Uint8Array) => new Blob([b as BlobPart]);
 const sameBytes = (a: Uint8Array, b: Uint8Array) =>
   a.length === b.length && a.every((v, i) => v === b[i]);
@@ -54,9 +56,9 @@ async function signature(src: Uint8Array | Blob) {
 
 describe('門檻與上限', () => {
   it('100 MB 以上走大檔流程', () => {
-    expect(BIG_FILE_BYTES).toBe(100 * MB);
-    expect(isBigFile(100 * MB - 1)).toBe(false);
-    expect(isBigFile(100 * MB)).toBe(true);
+    expect(BIG_FILE_BYTES).toBe(100 * MIB);
+    expect(isBigFile(100 * MIB - 1)).toBe(false);
+    expect(isBigFile(100 * MIB)).toBe(true);
     expect(isBigFile(10, 5)).toBe(true);
   });
 

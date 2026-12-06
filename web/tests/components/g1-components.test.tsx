@@ -369,7 +369,8 @@ describe('ExportPanel（G1 擴充）', () => {
     render(<Demo />);
     await user.click(screen.getByRole('button', { name: '匯出 APNG' }));
     const limit = await screen.findByTestId('export-limit');
-    expect(limit).toHaveTextContent('3.5 KB／1000 B（360%）・超過上限');
+    /* 1 KB＝1,000 位元組（2026-12 統一；以前是「3.5 KB／1000 B」） */
+    expect(limit).toHaveTextContent('3.6 KB／1.0 KB（360%）・超過上限');
     expect(limit).toHaveAttribute('data-over');
     await user.click(screen.getByRole('button', { name: '自動縮小檔案' }));
     expect(await screen.findByText('f20.png')).toBeInTheDocument();

@@ -93,12 +93,12 @@ test.describe('範本一覽與範本', () => {
     /* 用途 */
     await expect(radio(page, '用途', 'CCFOLIA 切入演出')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByTestId('target-summary')).toContainText('APNG、GIF、PNG 靜態圖');
-    await expect(page.getByTestId('target-summary')).toContainText('976.6 KB');
+    await expect(page.getByTestId('target-summary')).toContainText('1.00 MB');
     await expect(page.getByTestId('target-summary')).toContainText('480 × 480');
     await radio(page, '用途', 'Discord 伺服器貼圖').hover();
     await expect(page.getByRole('tooltip')).toContainText('尺寸固定 320 × 320');
     await radio(page, '用途', 'Discord 伺服器貼圖').click();
-    await expect(page.getByTestId('target-summary')).toContainText('500.0 KB');
+    await expect(page.getByTestId('target-summary')).toContainText('512.0 KB');
     await expect(page.getByTestId('target-summary')).toContainText('320 × 320');
     await expect(page.getByTestId('target-summary')).toContainText('尺寸固定');
     /* 縮圖：停留時播放 */
@@ -110,7 +110,7 @@ test.describe('範本一覽與範本', () => {
     await expect(radio(page, '用途', 'Discord 伺服器貼圖')).toHaveAttribute('aria-checked', 'true');
     await tab(page, '匯出');
     await expect(summary(page)).toContainText(
-      '320 × 320・12 格・20 fps・一個循環 0.60 秒・上限 500.0 KB',
+      '320 × 320・12 格・20 fps・一個循環 0.60 秒・上限 512.0 KB',
     );
     await expect(page.getByTestId('fixed-size-note')).toContainText('320 × 320');
     /* 回到範本一覽：設定保留，可以繼續編輯 */
@@ -184,7 +184,7 @@ test.describe('用途、檢查清單與設定', () => {
     /* 附件：GIF、720 × 720、30 格 30 fps、Discord 暗色底 */
     await radio(page, '用途', 'Discord 訊息附件').click();
     await expect(summary(page)).toContainText(
-      '720 × 720・30 格・30 fps・一個循環 1.00 秒・上限 7.63 MB',
+      '720 × 720・30 格・30 fps・一個循環 1.00 秒・上限 8.00 MB',
     );
     await expect(radio(page, '格式', 'GIF')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByRole('radio', { name: 'APNG（此用途不能用）' })).toHaveAttribute(
@@ -392,7 +392,7 @@ test.describe('預覽與匯出', () => {
     const a = await exportAndDownload(page, '匯出 APNG');
     expect(a.name).toBe('大成功！_480x480.png');
     await expect(a.dialog.getByTestId('result-format')).toHaveText('APNG');
-    await expect(a.dialog.getByTestId('result-size')).toContainText('／976.6 KB（');
+    await expect(a.dialog.getByTestId('result-size')).toContainText('／1.00 MB（');
     await expect(a.dialog.getByTestId('result-size')).not.toHaveAttribute('data-over', '');
     await expect(a.dialog.getByTestId('result-filename')).toHaveText('大成功！_480x480.png');
     await expect(a.dialog).toContainText('CCFOLIA 切入演出的使用步驟');
@@ -427,7 +427,7 @@ test.describe('預覽與匯出', () => {
     const g = await exportAndDownload(page, '匯出 GIF');
     expect(g.name).toBe('大成功！_720x720.gif');
     await expect(g.dialog.getByTestId('result-format')).toHaveText('GIF');
-    await expect(g.dialog.getByTestId('result-size')).toContainText('／7.63 MB（');
+    await expect(g.dialog.getByTestId('result-size')).toContainText('／8.00 MB（');
     await expect(g.dialog).toContainText('Discord 訊息附件的使用步驟');
     const gif = parseGif(g.bytes);
     expect([gif.width, gif.height, gif.frames.length, gif.loopCount]).toEqual([720, 720, 30, 0]);

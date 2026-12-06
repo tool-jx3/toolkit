@@ -406,6 +406,8 @@ test('照片：放入、縮放、調整範圍、回到初始、拿掉；各款�
   await page.keyboard.press('+');
   await page.keyboard.press('ArrowLeft');
   await dlg.getByRole('button', { name: '套用' }).click();
+  /* 關閉後焦點回到打開它的按鈕（2026-12 共用的 ImageFrameDialog） */
+  await expect(region(page, 'photo:photo')).toBeFocused();
   await settle(page);
   const placed = (await state(page)).idPhoto?.place;
   expect(placed?.zoom).toBeGreaterThan(1);

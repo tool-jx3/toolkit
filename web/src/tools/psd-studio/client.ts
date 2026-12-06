@@ -2,6 +2,7 @@
  * 處理工作的執行者：環境支援就在 Worker 裡做（不卡畫面），不支援（或 Worker 開不起來）時在主執行緒做，結果相同。
  * cancel() 結束 Worker（耗時的匯出可以取消，第 5 節第 30 項），進行中的工作以 AbortError 結束，下次呼叫時重開。
  */
+import { abortError } from '@/core/encode/cancel';
 import { canUseWorker, proxy, type WorkerHandle, wrapWorker } from '@/core/worker';
 import {
   type AdjustInput,
@@ -56,8 +57,6 @@ export interface StudioRunner {
   cancel(): void;
   dispose(): void;
 }
-
-const abortError = () => new DOMException('已取消', 'AbortError');
 
 /**
  * 進度回呼的閘門（F89）：工作結束（成功、失敗或取消）後 close()，之後到的進度一律丟掉。

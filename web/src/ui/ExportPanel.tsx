@@ -16,6 +16,10 @@
  *   loading-maker 移植時新增。
  * - resetKey：值改變時清掉結果卡（工具的設定改了、上次的結果作廢；bg-motion 移植時新增）。進行中的匯出不受影響。
  *
+ * 受控（settings＋onSettingsChange）時的倍率：換格式時 onSettingsChange 收到整組設定（含倍率）。工具在沒有「尺寸」欄的格式
+ * （不傳 baseSize）也請照樣傳自己存的倍率（social-post 的做法）。傳了假的倍率（例如 1）時，ExportPanel 會在換格式時
+ * 交回尺寸欄藏起來之前的倍率，切回 PNG 不會變成 100%（2026-12 共用層小修；頁面重新載入後還沒看過尺寸欄時做不到）。
+ *
  * 實際的匯出由工具提供（onExport），通常就是呼叫 core/timeline 的 exportAnimation：
  *
  *   <ExportPanel
@@ -31,6 +35,7 @@ import {
   useEffect,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -316,8 +321,31 @@ export function ExportPanel({
     ...defaultSettings,
   }));
   const s = settings ?? inner;
+  /*
+   * 尺寸欄（倍率）藏起來的格式：工具可能傳假的倍率（例如 PNG 以外傳 1）。記住藏起來之前顯示的倍率（shown）與
+   * 藏起來時收到的倍率（hidden）；換格式時收到的還是 hidden（工具沒有真的改），就交回 shown，切回 PNG 不會變成 100%。
+   * 藏起來時工具真的改了倍率（開專案檔、重設），收到的不是 hidden，照收到的交回。
+   */
+  const scaleMemo = useRef<{ shown: number; hidden: number | null } | null>(null);
+  const scaleShown = !!baseSize;
+  useLayoutEffect(() => {
+    if (scaleShown) scaleMemo.current = { shown: s.scale, hidden: null };
+    else if (scaleMemo.current && scaleMemo.current.hidden === null)
+      scaleMemo.current = { ...scaleMemo.current, hidden: s.scale };
+  }, [scaleShown, s.scale]);
   const set = (patch: Partial<ExportSettings>) => {
     const next = { ...s, ...patch };
+    const memo = scaleMemo.current;
+    if (
+      settings &&
+      !scaleShown &&
+      !('scale' in patch) &&
+      memo &&
+      memo.hidden !== null &&
+      s.scale === memo.hidden &&
+      memo.shown !== s.scale
+    )
+      next.scale = memo.shown;
     if (!settings) setInner(next);
     onSettingsChange?.(next);
   };
