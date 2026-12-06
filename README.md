@@ -95,7 +95,7 @@
 | [幾何花紋產生器](https://tool-jx3.github.io/toolkit/tools/geo-bloom/) | 一鍵產生從中央的圓長出線條、圓、方形與三角形的幾何花紋，像星座圖、魔法陣或科幻介面：同一個種子畫出同一張，可以加摩斯電碼的環、把種子刻進圖裡再從圖片讀回；調數量、大小、重疊與配色，匯出 PNG 或 SVG |
 | [錄影帶畫面產生器](https://tool-jx3.github.io/toolkit/tools/vhs-frame/) | 把照片做成 VHS 錄影帶或監視器畫面：磨損、掃描線、雜訊與偏色、色調與弧面，左上的 PLAY／REC、播放時間或日期時間碼、錄影機的日期戳記與頻道、兩行字幕（可以分成好幾個場景），映像管的螢光粉遮罩與光暈、更真實的 NTSC 訊號、網路攝影機、MiniDV 或早期 CD-ROM 影片轉錄的方塊雜訊、方塊色與 datamosh、攝影機拍電視的畫面隧道（Screen Loop），可以和原圖左右比較，存成 PNG，或字幕逐字打出、有開場雪花與關機的 GIF、APNG、WebP |
 | [CoC 擲骰工具](https://tool-jx3.github.io/toolkit/tools/coc-dice/) | CoC 7 版的技能檢定（獎勵骰、懲罰骰、自動判定成功等級）與自訂算式擲骰，附擲骰紀錄；另有傷害計算：貼上 BCDice 的結果扣護甲後加總成「:HP-」指令 |
-| [CoC 7 版調查員角色卡](https://tool-jx3.github.io/toolkit/tools/coc-sheet/) | 在瀏覽器填好 CoC 7 版調查員角色卡：屬性的困難／極限、HP、SAN、DB、移動力與技能點數自動算，可以管理多張角色卡、裁切頭像，印成 A4 兩頁或存成 PDF、PNG，也能複製成 CCFOLIA 角色 |
+| [CoC 調查員角色卡](https://tool-jx3.github.io/toolkit/tools/coc-sheet/) | 在瀏覽器填好 CoC 調查員角色卡（支援 7 版與 6 版）：屬性、HP、SAN、DB、移動力與技能點數自動算，可以管理多張角色卡、裁切頭像，印成 A4 兩頁或存成 PDF、PNG，也能複製成 CCFOLIA 角色 |
 | [CoC NPC 產生器](https://tool-jx3.github.io/toolkit/tools/coc-npc/) | 一次管理多個 CoC 7 版／6 版的 NPC：擲屬性、自動算衍生值、加技能與攻擊指令、隨機取名，輸出可以直接貼進 CCFOLIA 的角色 JSON 與聊天面板 |
 | [NPC 名字產生器](https://tool-jx3.github.io/toolkit/tools/npc-names/) | 臨時要幫 NPC 取名時一鍵產生一批：日本（現代、昭和、大正～昭和初期，附假名與羅馬拼音）、台灣、1920 年代的美國依實際的人數抽；另有弄墨 Inknomu 的考據語料（日本、台灣、韓國、英國、美國、俄羅斯、北歐、奇幻共 29 個年代與種族，每個姓與名附涵義；依人數抽到的姓或名若語料裡也有，同樣附上涵義），可以只要名或只要姓、在語料裡查名字；同一批不重複，點一下就複製 |
 | [CoC 房規表產生器](https://tool-jx3.github.io/toolkit/tools/house-rules/) | 把 CoC 6 版／7 版團的房規整理成一張表：從常見的規則勾選、調整數值、寫注記，匯出 PNG、純文字或 Markdown |
@@ -230,7 +230,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `grid-maker` | [網格產生器](https://tool-jx3.github.io/toolkit/tools/grid-maker/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io) |
 | `range-ruler` | [距離量尺產生器](https://tool-jx3.github.io/toolkit/tools/range-ruler/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io) |
 | `anime-rig` | [2.5D 動態立繪](https://tool-jx3.github.io/toolkit/tools/anime-rig/) | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig) |
-| `coc-sheet` | [CoC 7 版調查員角色卡](https://tool-jx3.github.io/toolkit/tools/coc-sheet/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（參照式聊天面板） |
+| `coc-sheet` | [CoC 調查員角色卡](https://tool-jx3.github.io/toolkit/tools/coc-sheet/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（參照式聊天面板） |
 | `map-editor` | [地圖編輯器](https://tool-jx3.github.io/toolkit/tools/map-editor/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io) |
 | `ai-fail` | [AI 誤判梗圖產生器](https://tool-jx3.github.io/toolkit/tools/ai-fail/) | [swoonqx/ai-fails-meme-maker](https://github.com/swoonqx/ai-fails-meme-maker) |
 | `discord-color` | [Discord 彩色文字產生器](https://tool-jx3.github.io/toolkit/tools/discord-color/) | [rebane2001／Discord Colored Text Generator](https://gist.github.com/rebane2001/07f2d8e80df053c70a1576d27eabe97c) |

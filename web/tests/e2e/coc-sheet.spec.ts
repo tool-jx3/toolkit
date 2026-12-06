@@ -1,5 +1,5 @@
 /**
- * CoC 7 版調查員角色卡（建置產物 next/coc-sheet/）的端對端測試（規格 docs/refactor/specs/coc-sheet.md）：
+ * CoC 調查員角色卡（建置產物 next/coc-sheet/）的端對端測試（規格 docs/refactor/specs/coc-sheet.md）：
  * - 開頁沒有錯誤、預設的角色卡與 A4 兩頁的紙面；
  * - 屬性的困難／極限、自動計算（HP、MP、SAN、移動力、DB／體格）與手動值、目前值與狀態勾選；
  * - 技能：點數、技能值、Enter 插入／Backspace 刪除、超過 60 列、搜尋、成長勾選、Alt＋↓ 排序；
@@ -32,7 +32,7 @@ async function open(page: Page) {
     route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: 'CoC 7 版調查員角色卡' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'CoC 調查員角色卡' })).toBeVisible();
   return errors;
 }
 

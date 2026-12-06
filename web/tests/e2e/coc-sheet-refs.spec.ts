@@ -1,5 +1,5 @@
 /**
- * CoC 7 版調查員角色卡：CCFOLIA 的參照式聊天面板（2026-11-20，規格 1.12、3.9、F68～F73）。
+ * CoC 調查員角色卡：CCFOLIA 的參照式聊天面板（2026-11-20，規格 1.12、3.9、F68～F73）。
  * 開關、只放有點數的技能、複製的角色資料、寫不進參數的說明、復原、新增的角色卡跟著目前的、專案檔版本 2（2026-12-05 起 3）。
  */
 import { expect, type Page, test } from '@playwright/test';
@@ -17,7 +17,7 @@ async function open(page: Page) {
     route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: 'CoC 7 版調查員角色卡' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'CoC 調查員角色卡' })).toBeVisible();
   return errors;
 }
 
