@@ -1,12 +1,15 @@
 /**
- * 57 種效果（規格 1.11）。每個效果是一組「形狀＋初始設定」：形狀決定畫法（core/transition 的 20 種形狀之一，
- * 或本工具的 4 種剪影），初始設定只列出和 BASE_LOOK 不同的值。E01～E53 的數值沿用原作（MIT）的預設集
+ * 64 種效果（規格 1.11）。每個效果是一組「形狀＋初始設定」：形狀決定畫法（core/transition 的 20 種形狀之一，
+ * 本工具的 4 種剪影，或 5 種碎裂與燃燒），初始設定只列出和 BASE_LOOK 不同的值。E01～E53 的數值沿用原作（MIT）的預設集
  * （主控裁定：初始設定可以照用），名稱、分類、說明與範例字幕是本站自己寫的。
  *
  * 刻意差異（主控裁定）：E52 黑白輪閃改成交替閃爍後完全蓋上（推進比例 100%，舊版停在約 88%）。
  *
  * E54～E57「剪影」（2026-11-20）：參考くま。「演出APNGメーカー」的轉場（只參考功能與數值）；
  * 初始設定（秒數、顏色、數量）是本站自己定的，圖形是程式畫的（outlines.ts）。
+ *
+ * E58～E64「碎裂與燃燒」（2026-12-05）：參考くま。「演出APNGメーカー」的「紙が燃える」「ガラスが割れる」「ガラスが砕ける」
+ * 「壁にひびが入る」「壁が壊れる」（只參考行為與大約的數值）；初始設定本站自己定，裂痕、碎片、火線、煙都是程式畫的（cracks.ts、burn.ts、breakage.ts）。
  */
 import type { Caption, EffectShape, Look } from './settings';
 
@@ -20,7 +23,8 @@ export type CategoryId =
   | 'caption'
   | 'digital'
   | 'special'
-  | 'silhouette';
+  | 'silhouette'
+  | 'break';
 
 /** 分類（選單的分組標題，依這個順序） */
 export const CATEGORIES: readonly { id: CategoryId; label: string }[] = [
@@ -34,10 +38,11 @@ export const CATEGORIES: readonly { id: CategoryId; label: string }[] = [
   { id: 'digital', label: '數位風' },
   { id: 'special', label: '翻轉與特殊' },
   { id: 'silhouette', label: '剪影' },
+  { id: 'break', label: '碎裂與燃燒' },
 ];
 
 export interface EffectDef {
-  /** 編號（E01～E57，與規格相同） */
+  /** 編號（E01～E64，與規格相同） */
   id: string;
   name: string;
   category: CategoryId;
@@ -685,6 +690,133 @@ export const EFFECTS: readonly EffectDef[] = [
       count: 24,
     },
     description: '蝙蝠從畫面下方成群飛上來，聚成一片黑暗；改成「揭開」時，黑暗散成蝙蝠往上飛走。',
+  },
+  /* ---------- 碎裂與燃燒（2026-12-05） ---------- */
+  {
+    id: 'E58',
+    name: '紙張燒盡',
+    category: 'break',
+    shape: 'burn',
+    look: {
+      color: '#0b0806',
+      duration: 2,
+      hold: 0.5,
+      curve: 'linear',
+      glow: true,
+      glowColor: '#ff7a1a',
+      option: 'direction',
+      direction: 'up',
+    },
+    description:
+      '畫面像紙一樣從下方燒起來，火線一路往上燒，燒過的地方變成顏色（也可以換成一張圖），火星與灰往上飄。',
+  },
+  {
+    id: 'E59',
+    name: '燒穿畫面',
+    category: 'break',
+    shape: 'burn',
+    look: {
+      mode: 'reveal',
+      color: '#0b0806',
+      duration: 2,
+      curve: 'linear',
+      glow: true,
+      glowColor: '#ff7a1a',
+      option: 'center',
+    },
+    description:
+      '蓋住畫面的一片顏色從中間燒出一個洞，洞越燒越大，露出底下的場景；顏色改成紙色就像燒穿一張紙。',
+  },
+  {
+    id: 'E60',
+    name: '玻璃裂開',
+    category: 'break',
+    shape: 'glassCrack',
+    look: {
+      color: '#ffffff',
+      duration: 2,
+      curve: 'linear',
+      softness: 30,
+      count: 16,
+      centerY: 0.55,
+    },
+    description:
+      '畫面像玻璃一樣「砰、砰、砰」由外往內裂三次，畫面震動、碎屑往下掉，最後停在裂開的樣子（顏色是裂痕的顏色）。',
+  },
+  {
+    id: 'E61',
+    name: '玻璃粉碎',
+    category: 'break',
+    shape: 'glass',
+    look: {
+      color: '#000000',
+      lineColor: '#ffffff',
+      duration: 2,
+      hold: 0.5,
+      curve: 'linear',
+      softness: 30,
+      option: 'cracked',
+      count: 16,
+      centerY: 0.55,
+    },
+    description:
+      '裂開的玻璃（接在「玻璃裂開」後面）從撞擊點往外碎掉、飛散，後面露出一片顏色；碎片可以帶著一張圖。',
+  },
+  {
+    id: 'E62',
+    name: '白幕碎開',
+    category: 'break',
+    shape: 'glass',
+    look: {
+      mode: 'reveal',
+      color: '#f4f4f2',
+      lineColor: '#1a1a1e',
+      duration: 2,
+      curve: 'linear',
+      softness: 30,
+      option: 'shatter',
+      count: 16,
+      centerY: 0.55,
+    },
+    description: '蓋住畫面的白幕先裂開，再碎成玻璃片飛散，露出底下的場景。',
+  },
+  {
+    id: 'E63',
+    name: '牆面龜裂',
+    category: 'break',
+    shape: 'wallCrack',
+    look: {
+      color: '#0e0e10',
+      duration: 1.5,
+      hold: 0.5,
+      curve: 'linear',
+      softness: 1,
+      glow: true,
+      glowColor: '#ffffff',
+      option: 'bang',
+      count: 70,
+    },
+    description:
+      '蓋住畫面的一面牆「喀」地一下裂開，一道光沿著裂痕跑過，從裂縫透出底下的場景；最後停在裂開的牆。',
+  },
+  {
+    id: 'E64',
+    name: '牆面崩塌',
+    category: 'break',
+    shape: 'wallBreak',
+    look: {
+      mode: 'reveal',
+      color: '#0e0e10',
+      duration: 2,
+      curve: 'linear',
+      softness: 1,
+      glow: true,
+      glowColor: '#ffffff',
+      option: 'bang',
+      count: 70,
+    },
+    description:
+      '蓋住畫面的牆先裂開，再從中間崩落，碎塊往前飛散，煙積在下方慢慢散去，露出底下的場景；要讓牆出現就勾「倒著播放」。',
   },
 ];
 

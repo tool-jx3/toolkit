@@ -5,12 +5,13 @@
  *   圖片本身在 IndexedDB（`@/core/assets`，只存 id），重新整理後還在；
  * - 圖片讀不回來（被瀏覽器清掉）時背景回到示意場景、立繪拿掉。
  */
-import { createAssetStore } from '@/core/assets';
+import { createAssetStore, referencedAssetIds } from '@/core/assets';
 import { clampBoxPosition } from '@/core/layout';
 import { createPreviewStore } from '@/core/storage';
 import type { StageAnyBackgroundKind } from '@/ui';
 import { PREVIEW_SIZE } from './render';
 import { TOOL_ID } from './settings';
+import { useSt } from './store';
 
 /** 預覽背景的按鈕（順序即工具列順序） */
 export const BACKGROUNDS: readonly StageAnyBackgroundKind[] = [
@@ -134,7 +135,12 @@ export function replacePortraitImage(p: Portrait, id: string, aspect: number): P
   if (JSON.stringify(fixed) !== JSON.stringify(cur)) usePreview.getState().replace(fixed);
 }
 
-/** 目前用到的圖片 id（背景圖、立繪） */
+/**
+ * 目前用到的圖片 id：背景圖、立繪，以及設定裡的圖（紙張燃燒、玻璃粉碎用的圖，2026-12-05；
+ * 目前的設定與復原、重做的紀錄裡用到的都算，同一個資產庫）。
+ */
 export function keptAssetIds(d: PreviewState = usePreview.getState().data): string[] {
-  return [d.backgroundImage, d.portrait?.id].filter((v): v is string => !!v);
+  const ids = new Set([d.backgroundImage, d.portrait?.id].filter((v): v is string => !!v));
+  for (const id of referencedAssetIds(useSt, (s) => [s.image])) ids.add(id);
+  return [...ids];
 }

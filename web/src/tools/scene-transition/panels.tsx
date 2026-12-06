@@ -20,9 +20,10 @@ import {
   Toggle,
   Tooltip,
 } from '@/ui';
+import { EffectImageField } from './EffectImage';
 import { CATEGORIES, EFFECTS, effectById } from './effects';
 import { CAPTION_FONTS, CUSTOM_FONT, FONT_GROUPS } from './fonts';
-import { isSilhouetteEffect, showsReverseOrder, visibleFields } from './model';
+import { isSilhouetteEffect, modesOf, showsReverseOrder, visibleFields } from './model';
 import {
   COUNT_RANGE,
   CURVE_IDS,
@@ -79,7 +80,13 @@ function NumSlider({
 }
 
 /** 色彩欄：調色盤拖曳中的變更合成一步 */
-function Color({ k, label }: { k: 'color' | 'glowColor' | 'color2' | 'textColor'; label: string }) {
+function Color({
+  k,
+  label,
+}: {
+  k: 'color' | 'glowColor' | 'color2' | 'textColor' | 'lineColor';
+  label: string;
+}) {
   const value = useSt((st) => st.data[k]);
   return (
     <GestureScope gesture={gesture}>
@@ -112,10 +119,14 @@ export function EffectSection() {
 export function LookSection() {
   const s = useSt((st) => st.data);
   const show = visibleFields(s);
+  const colorLabel = S.colorLabel[effectById(s.effect).shape] ?? S.color;
   return (
     <Section title={S.lookSection} persistKey="scene-transition:look">
-      <Field label={S.color}>
-        <Color k="color" label={S.color} />
+      <Field label={colorLabel}>
+        <Color k="color" label={colorLabel} />
+      </Field>
+      <Field label={S.lineColor} hidden={!show.has('lineColor')}>
+        <Color k="lineColor" label={S.lineColor} />
       </Field>
       <Field label={S.glow} layout="inline" hint={S.glowHint}>
         <Toggle checked={s.glow} onCheckedChange={(v) => setValue('glow', v)} />
@@ -165,10 +176,13 @@ export function ShapeSection() {
   const s = useSt((st) => st.data);
   const shape = effectById(s.effect).shape;
   const show = visibleFields(s);
-  const shapeKeys = [...show].filter((k) => k !== 'glowColor' && k !== 'color2');
+  const shapeKeys = [...show].filter(
+    (k) => k !== 'glowColor' && k !== 'color2' && k !== 'lineColor',
+  );
   if (!shapeKeys.length) return null;
   const countRange = COUNT_RANGE[shape];
   const strengthLabel = S.strengthLabel[shape] ?? '強度';
+  const centerName = S.centerLabel[shape] ?? S.center;
   const pieces = isSilhouetteEffect(s.effect);
   const orderHint = pieces && s.order === 'alternate' ? S.orderHintPieces : S.orderHints[s.order];
   return (
@@ -261,25 +275,25 @@ export function ShapeSection() {
         </Field>
       ) : null}
       {show.has('center') ? (
-        <Field label={S.center}>
+        <Field label={centerName}>
           <div className="grid grid-cols-2 gap-3">
-            <Tooltip content={S.centerX}>
+            <Tooltip content={S.centerX(centerName)}>
               <div>
                 <NumSlider
                   k="centerX"
                   range={RANGES.center}
                   showInput={false}
-                  aria-label={S.centerX}
+                  aria-label={S.centerX(centerName)}
                 />
               </div>
             </Tooltip>
-            <Tooltip content={S.centerY}>
+            <Tooltip content={S.centerY(centerName)}>
               <div>
                 <NumSlider
                   k="centerY"
                   range={RANGES.center}
                   showInput={false}
-                  aria-label={S.centerY}
+                  aria-label={S.centerY(centerName)}
                 />
               </div>
             </Tooltip>
@@ -301,6 +315,11 @@ export function ShapeSection() {
               {S.reseed}
             </Button>
           </div>
+        </Field>
+      ) : null}
+      {show.has('image') ? (
+        <Field label={S.image.label}>
+          <EffectImageField />
         </Field>
       ) : null}
     </Section>
@@ -429,13 +448,19 @@ export function CaptionSection() {
 
 export function AdvancedSection() {
   const s = useSt((st) => st.data);
+  /* 只有一種轉場方式的效果（玻璃裂開、牆面龜裂、牆面崩塌）不顯示 */
+  const modes = modesOf(s.effect);
   return (
     <Section title={S.advancedSection} persistKey="scene-transition:advanced">
-      <Field label={S.mode}>
+      <Field label={S.mode} hidden={modes.length < 2}>
         <Select
           value={s.mode}
           onValueChange={(v) => setValue('mode', v)}
-          options={MODES.map((v) => ({ value: v, label: S.modes[v], description: S.modeNotes[v] }))}
+          options={MODES.filter((v) => modes.includes(v)).map((v) => ({
+            value: v,
+            label: S.modes[v],
+            description: S.modeNotes[v],
+          }))}
         />
       </Field>
       <Field label={S.reach} hint={S.reachHint}>

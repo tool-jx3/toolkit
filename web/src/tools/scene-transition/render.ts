@@ -9,6 +9,7 @@
  * - 相同影格合併（規格 3.2）：相鄰兩格完全相同時合併成一格、延遲相加，合併之後才四捨五入成整毫秒。
  * - 剪影（花瓣、羽毛、眨眼、蝙蝠群，2026-11-20）：每一格由 silhouette.ts 畫出覆蓋率，再依顏色、邊緣發光換成 RGBA；
  *   揭開是「最先蓋上的最先離開」，蓋上再揭開的回程也照揭開（眨眼照 3.2 倒回去）。
+ * - 碎裂與燃燒（紙張燃燒、玻璃、牆，2026-12-05）：每一格由 fx.ts 直接畫出 RGBA；紙張燃燒的揭開、回程是第二條火線把顏色燒掉。
  */
 import { parseColor } from '@/core/color';
 import { getCurve, type TransitionFrame, transitionFrames } from '@/core/timeline';
@@ -24,7 +25,9 @@ import {
   transitionLut,
 } from '@/core/transition';
 import { effectById } from './effects';
-import { arrivalParams, silhouetteParams } from './model';
+import { buildFxScene, type FxShape, isFxShape } from './fx';
+import type { PixelSource, Rgb } from './fxlayer';
+import { arrivalParams, fxParams, modeOf, rgbOf, silhouetteParams } from './model';
 import type { EffectShape, Settings } from './settings';
 import {
   buildSilhouetteScene,
@@ -82,14 +85,27 @@ export function framesOf(s: Pick<Settings, 'duration' | 'fps' | 'hold' | 'mode' 
   });
 }
 
+export interface PlanExtras {
+  /** 使用者選的圖（已經裁切填滿成畫面大小；紙張燃燒、玻璃粉碎用，s.image 有值時才用） */
+  image?: PixelSource | null;
+}
+
 /**
  * 設定 → 畫面的計畫。width／height 是畫面的解析度；scale 是方塊大小相對輸出尺寸的比例
  * （預覽 480 寬時為 480 ÷ 輸出寬；匯出為 1）。
  */
-export function planOf(s: Settings, width: number, height: number, scale = 1): Plan {
+export function planOf(
+  s: Settings,
+  width: number,
+  height: number,
+  scale = 1,
+  extras: PlanExtras = {},
+): Plan {
   const effect = effectById(s.effect);
   const shape = effect.shape;
   if (isSilhouetteShape(shape)) return silhouettePlan(s, shape, width, height);
+  if (isFxShape(shape))
+    return fxPlan(s, shape, width, height, s.image ? (extras.image ?? null) : null);
   const params = arrivalParams(s, shape, scale);
   const frames = framesOf(s);
   const curve = getCurve(s.curve);
@@ -247,6 +263,74 @@ function silhouettePlan(s: Settings, shape: SilhouetteShape, width: number, heig
   };
 }
 
+/* ---------- 碎裂與燃燒 ---------- */
+
+/**
+ * 碎裂與燃燒的計畫。畫面進度 e＝速度曲線(時間進度) × 推進比例；轉場方式先換成這個效果能用的（modeOf）。
+ * - 紙張燃燒：蓋上＝前緣 lead 走 e；揭開＝第二條前緣 trail 走 e（整片顏色被燒掉）；掃過＝兩條前緣相差帶寬；
+ *   蓋上再揭開的回程＝trail 從 0 走到去程停住的地方（同剪影 F80，不是去程倒過來）；最後回到 0 的速度曲線照 3.2 倒回去。
+ * - 玻璃、牆：進度就是時間表上的位置（breakage.ts）。
+ */
+function fxPlan(
+  s0: Settings,
+  shape: FxShape,
+  width: number,
+  height: number,
+  image: PixelSource | null,
+): Plan {
+  const mode = modeOf(s0);
+  const s = mode === s0.mode ? s0 : { ...s0, mode };
+  const frames = framesOf(s);
+  const curve = getCurve(s.curve);
+  const reach = s.reach / 100;
+  const turn = curve(1) * reach;
+  const scene = buildFxScene(shape, width, height, fxParams(s), image);
+  const glow = s.glow ? s.glowColor : null;
+  const band = s.bandWidth / 255;
+  const rgb = new Map<string, Rgb>();
+  const colorOf = (c: string): Rgb => {
+    const hit = rgb.get(c);
+    if (hit) return hit;
+    const v = rgbOf(c);
+    rgb.set(c, v);
+    return v;
+  };
+  const fronts = (frame: TransitionFrame): [number, number] => {
+    const e = curve(frame.progress) * reach;
+    if (shape !== 'burn') return [e, Number.NEGATIVE_INFINITY];
+    if (mode === 'reveal') return [Number.POSITIVE_INFINITY, e];
+    if (mode === 'sweep') {
+      const lead = e * (1 + band);
+      return [lead, lead - band];
+    }
+    if (frame.leg === 'back' && turn > 0) return [turn, Math.max(0, turn - e)];
+    return [e, Number.NEGATIVE_INFINITY];
+  };
+  const look = (frame: TransitionFrame): TransitionLook => ({
+    progress: curve(frame.progress) * reach,
+    mode: mode === 'roundtrip' ? 'cover' : mode,
+    softness: s.softness,
+    bandWidth: s.bandWidth,
+    reverse: s.reverseOrder,
+    color: alternatingColorIndex(frame.progress, s.strobe) ? s.color2 : s.color,
+    glow,
+  });
+  return {
+    width,
+    height,
+    shape,
+    params: {},
+    frames,
+    look,
+    paint(frame, out) {
+      const [lead, trail] = fronts(frame);
+      const color = colorOf(alternatingColorIndex(frame.progress, s.strobe) ? s.color2 : s.color);
+      scene.paint({ level: lead, lead, trail, color }, out);
+    },
+    captionAlpha: (frame) => captionAlpha(mode, frame),
+  };
+}
+
 /** 字幕圖層：RGBA（與畫面同尺寸）＋有內容的像素位置（疊合時只處理這些） */
 export interface CaptionLayer {
   rgba: Uint8ClampedArray;
@@ -362,4 +446,44 @@ export function mergeRuns(plan: Plan, caption: CaptionLayer | null): FrameRun[] 
     const r = it.next();
     if (r.done) return r.value;
   }
+}
+
+/**
+ * 分段算合併結果（2026-12-06：碎裂與燃燒的預覽用）：每次 `run(done)` 畫幾格，`done()` 回傳 true 就先停，
+ * 下次接著算；全部算完時回傳合併結果（和 mergeRuns 相同），還沒算完回傳 null。
+ * 一格一格比較相鄰的影格（同 renderRuns 的規則），所以合併的結果、影格數、延遲都和一次算完相同。
+ */
+export function stepwiseRuns(plan: Plan, caption: CaptionLayer | null) {
+  const size = plan.width * plan.height * 4;
+  let prev = new Uint8ClampedArray(size);
+  let cur = new Uint8ClampedArray(size);
+  const runs: FrameRun[] = [];
+  let pending: FrameRun | null = null;
+  let i = 0;
+  return {
+    run(done: () => boolean): FrameRun[] | null {
+      while (i < plan.frames.length) {
+        const frame = plan.frames[i];
+        renderFrame(plan, frame, caption, cur);
+        if (pending && sameFrame(prev, cur)) {
+          pending.count++;
+          pending.ms += frame.ms;
+        } else {
+          if (pending) runs.push(pending);
+          pending = { first: i, count: 1, ms: frame.ms };
+          /* 這一格是下一段比較的基準 */
+          const t = prev;
+          prev = cur;
+          cur = t;
+        }
+        i++;
+        if (i < plan.frames.length && done()) return null;
+      }
+      if (pending) {
+        runs.push(pending);
+        pending = null;
+      }
+      return runs;
+    },
+  };
 }
