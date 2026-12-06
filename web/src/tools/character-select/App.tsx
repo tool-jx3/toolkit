@@ -253,6 +253,7 @@ export function App() {
           <ProjectMenu<ProjectData>
             toolId={TOOL_ID}
             version={PROJECT_VERSION}
+            newerMessage={S.project.newer}
             getData={projectData}
             getFiles={projectFiles}
             fileNameFor={(now) => {

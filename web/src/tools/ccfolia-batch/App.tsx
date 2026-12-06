@@ -89,6 +89,7 @@ function HeaderActions() {
       <ProjectMenu
         toolId={TOOL_ID}
         version={PROJECT_VERSION}
+        newerMessage={S.newerProject}
         getData={currentDoc}
         getFiles={projectFiles}
         openAccept=".zip,.json,application/zip,application/json"

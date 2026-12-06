@@ -1,11 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  checkProjectVersion,
   createToolStore,
   getSaveTime,
+  PROJECT_NEWER_MESSAGE,
   ProjectFileError,
+  ProjectNewerError,
   parseProject,
+  parseProjectBytes,
   serializeProject,
+  serializeProjectZip,
 } from '@/core/storage';
 
 describe('createToolStore', () => {
@@ -88,5 +93,65 @@ describe('專案檔', () => {
     expect(() => parseProject(serializeProject('other', 1, {}), 'demo')).toThrow(
       /其他工具（other）/,
     );
+  });
+  it('maxVersion：版本比它新的檔案丟出 ProjectNewerError（共用的說明）；同版、舊版照讀；不給時不檢查（2026-12）', () => {
+    const v3 = serializeProject('demo', 3, { a: 1 });
+    let err: unknown;
+    try {
+      parseProject(v3, 'demo', { maxVersion: 2 });
+    } catch (e) {
+      err = e;
+    }
+    expect(err).toBeInstanceOf(ProjectNewerError);
+    expect(err).toBeInstanceOf(ProjectFileError);
+    expect((err as ProjectNewerError).message).toBe(PROJECT_NEWER_MESSAGE);
+    expect(PROJECT_NEWER_MESSAGE).toBe(
+      '這是較新版本的網站存的專案檔，請重新整理頁面或用最新版開啟。',
+    );
+    expect(err).toMatchObject({ version: 3, maxVersion: 2 });
+    expect(parseProject(v3, 'demo', { maxVersion: 3 }).version).toBe(3);
+    expect(parseProject(serializeProject('demo', 1, {}), 'demo', { maxVersion: 3 }).version).toBe(
+      1,
+    );
+    /* 不給、null：照舊不檢查 */
+    expect(parseProject(v3, 'demo').version).toBe(3);
+    expect(parseProject(v3, 'demo', { maxVersion: null }).version).toBe(3);
+    /* 工具自己的說明 */
+    expect(() => parseProject(v3, 'demo', { maxVersion: 1, newerMessage: '新的！' })).toThrow(
+      '新的！',
+    );
+    /* 版本寫壞（不是數字）當成 1，照讀 */
+    const bad = JSON.stringify({
+      format: 'trpg-toolkit-project',
+      tool: 'demo',
+      version: 'x',
+      data: {},
+    });
+    expect(parseProject(bad, 'demo', { maxVersion: 1 }).version).toBe(1);
+    /* 別的工具的檔案仍是原本的錯誤（不是較新版本） */
+    expect(() => parseProject(serializeProject('other', 9, {}), 'demo', { maxVersion: 1 })).toThrow(
+      /其他工具（other）/,
+    );
+    /* 較新版本先擋（資料缺了也一樣說明較新版本） */
+    const noData = JSON.stringify({ format: 'trpg-toolkit-project', tool: 'demo', version: 5 });
+    expect(() => parseProject(noData, 'demo', { maxVersion: 4 })).toThrow(ProjectNewerError);
+  });
+
+  it('parseProjectBytes 的 maxVersion：JSON 與 ZIP 一樣', () => {
+    const json = new TextEncoder().encode(serializeProject('demo', 4, { a: 1 }));
+    const zip = serializeProjectZip('demo', 4, { a: 1 }, [{ name: 'x.txt', data: 'hi' }]);
+    for (const bytes of [json, zip]) {
+      expect(() => parseProjectBytes(bytes, 'demo', { maxVersion: 3 })).toThrow(ProjectNewerError);
+      expect(parseProjectBytes(bytes, 'demo', { maxVersion: 4 }).data).toEqual({ a: 1 });
+      expect(parseProjectBytes(bytes, 'demo').version).toBe(4);
+    }
+  });
+
+  it('checkProjectVersion', () => {
+    expect(() => checkProjectVersion(2, 2)).not.toThrow();
+    expect(() => checkProjectVersion(3, null)).not.toThrow();
+    expect(() => checkProjectVersion(3, undefined)).not.toThrow();
+    expect(() => checkProjectVersion(3, 2)).toThrow(PROJECT_NEWER_MESSAGE);
+    expect(() => checkProjectVersion(3, 2, '自己的說明')).toThrow('自己的說明');
   });
 });

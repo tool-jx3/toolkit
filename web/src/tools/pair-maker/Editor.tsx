@@ -164,7 +164,10 @@ function SettingsArea({
     });
     if (!ok) return;
     try {
-      const project = parseProjectBytes<unknown>(await readAsBytes(file), TOOL_ID);
+      /* 較新版本的網站存的專案檔不開（共用的說明，同「專案」選單） */
+      const project = parseProjectBytes<unknown>(await readAsBytes(file), TOOL_ID, {
+        maxVersion: PROJECT_VERSION,
+      });
       const r = await importProject(def, project.data, project.files, file.size, project.version);
       store.getState().replace(r.draft);
       useUi.getState().setSticker(null);

@@ -1883,6 +1883,7 @@ export function App() {
     <ProjectMenu<BoardData>
       toolId={TOOL_ID}
       version={PROJECT_VERSION}
+      newerMessage={S.projectNewer}
       getData={projectData}
       getFiles={() => assets.exportFiles(projectData().characters.map((c) => c.imageId))}
       fileNameFor={fileStamp}

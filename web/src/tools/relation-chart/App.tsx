@@ -22,6 +22,7 @@ function Menu() {
     <ProjectMenu<unknown>
       toolId={TOOL_ID}
       version={DATA_VERSION}
+      newerMessage={S.project.newer}
       fileName={S.project.fileName}
       getData={projectDataForSave}
       getFiles={() => {

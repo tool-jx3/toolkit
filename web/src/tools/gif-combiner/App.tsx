@@ -130,6 +130,7 @@ export function App() {
         <ProjectMenu<CombinerData>
           toolId={TOOL_ID}
           version={PROJECT_VERSION}
+          newerMessage={S.project.newer}
           getData={dataNow}
           getFiles={() => assets.exportFiles(dataNow().items.map((it) => it.asset))}
           openAccept=".zip,.json,application/zip,application/json"

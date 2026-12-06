@@ -253,10 +253,11 @@ test.describe('1280 寬', () => {
         }),
       ),
     });
-    await page.getByRole('alertdialog').getByRole('button', { name: '開啟' }).click();
+    /* 共用的專案選單在確認之前就擋下（2026-12 改用共用的說明） */
     await expect(
-      page.getByText('這個專案檔是較新版本的工具存的，請更新頁面後再開。').first(),
+      page.getByText('這是較新版本的網站存的專案檔，請重新整理頁面或用最新版開啟。').first(),
     ).toBeVisible();
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
     await expect(characters(page)).toHaveCount(2);
 
     /* 縮放的下限 25% */

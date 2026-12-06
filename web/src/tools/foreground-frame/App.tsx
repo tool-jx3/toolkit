@@ -191,6 +191,7 @@ export function App() {
         <ProjectMenu<ProjectData>
           toolId={TOOL_ID}
           version={PROJECT_VERSION}
+          newerMessage={S.project.newer}
           getData={() => projectData(withFiles)}
           getFiles={withFiles ? projectFiles : undefined}
           saveFileName={projectFileName}

@@ -24,6 +24,7 @@ export function App() {
         <ProjectMenu
           toolId={TOOL_ID}
           version={DATA_VERSION}
+          newerMessage={S.project.newer}
           getData={docNow}
           saveFileName={projectFileName}
           confirmOpen={false}

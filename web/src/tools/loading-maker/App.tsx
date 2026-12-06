@@ -336,6 +336,7 @@ export function App() {
           <ProjectMenu<ProjectData>
             toolId={TOOL_ID}
             version={PROJECT_VERSION}
+            newerMessage={S.project.newer}
             getData={() => ({ settings: settingsNow(), fonts: withFiles ? pendingFonts : [] })}
             getFiles={withFiles ? projectFiles : undefined}
             saveFileName={() =>

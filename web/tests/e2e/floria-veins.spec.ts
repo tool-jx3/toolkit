@@ -447,7 +447,7 @@ test.describe('1280 寬', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(newer)),
     });
-    await page.getByRole('alertdialog').getByRole('button', { name: '開啟' }).click();
+    /* 確認之前就擋下（2026-12 共用的版本檢查） */
     await expect(
       page.getByText('這個專案檔是用較新版本的工具存的，請重新整理頁面後再開啟。', { exact: true }),
     ).toBeVisible();
