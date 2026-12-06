@@ -381,3 +381,22 @@ export const OBS = Object.freeze({
   chromium: 127,
   oldChromium: 103,
 });
+
+/* ---------- 常用選擇器的扁平清單 ---------- */
+
+/**
+ * 常用選擇器的扁平清單（P0 的空殼，G4 填入；完整的結構見上面的 CHARACTER_PAGE、MESSAGE_BOX、CHAT、STREAMKIT）。
+ * 原本寫在 index.ts，2026-12 搬到這裡（總入口只放 re-export）；從 `@/ccfolia` import 的寫法不變。
+ */
+export const OBS_SELECTORS: Readonly<Record<string, string>> = Object.freeze({
+  characterBars: CHARACTER_PAGE.bars,
+  characterBar: CHARACTER_PAGE.bar,
+  characterBadge: CHARACTER_PAGE.badge,
+  messageBox: MESSAGE_BOX.root,
+  messageBoxBody: MESSAGE_BOX.box,
+  chatLog: CHAT.log,
+  chatItem: CHAT.item,
+  chatHeader: CHAT.header,
+  streamkitAvatar: STREAMKIT.avatar,
+  streamkitSpeaking: STREAMKIT.speaking,
+});

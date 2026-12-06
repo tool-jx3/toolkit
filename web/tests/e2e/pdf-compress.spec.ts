@@ -454,10 +454,11 @@ test('超過上限：加入時拒絕並寫出上限（測試掛鉤把上限調�
     (globalThis as { __pdfCompressTest?: unknown }).__pdfCompressTest = { maxFileBytes: 1000 };
   });
   const errors = await open(page);
-  await expect(page.getByText('一個檔案最多 1000 B')).toBeVisible();
+  /* 1 KB＝1,000 位元組（2026-12 統一；以前是「1000 B」） */
+  await expect(page.getByText('一個檔案最多 1.0 KB')).toBeVisible();
   await fileInput(page).setInputFiles(pdfFile('huge.pdf', await textPdf()));
   await expect(page.getByTestId('note')).toContainText('「huge.pdf」：檔案太大');
-  await expect(page.getByTestId('note')).toContainText('上限 1000 B');
+  await expect(page.getByTestId('note')).toContainText('上限 1.0 KB');
   await expect(row(page, 'huge.pdf')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

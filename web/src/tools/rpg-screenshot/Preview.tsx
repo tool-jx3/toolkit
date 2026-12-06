@@ -744,7 +744,8 @@ export function Preview({
         }
         baseSize={light ? undefined : screen}
         scaleOptions={format === 'png' ? SCALES : SCALES.filter((k) => k <= ANIM_MAX_SCALE)}
-        sizeWarningBytes={15 * 1024 * 1024}
+        /* X 的 GIF 上限 15 MB（10⁶ 位元組；2026-12 和顯示的大小統一，以前 15 × 1024² 顯示成「超過 16 MB」） */
+        sizeWarningBytes={15_000_000}
         sizeWarningHint={S.sizeWarning}
         resetKey={resetKey}
         extra={

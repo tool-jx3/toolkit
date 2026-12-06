@@ -1101,6 +1101,8 @@ test('照片＋文字：放照片、照片高度、蓋滿／完整顯示、調�
   await dlg.getByRole('button', { name: '放大' }).click();
   await dlg.getByRole('button', { name: '套用' }).click();
   await expect(dlg).toBeHidden();
+  /* 關閉後焦點回到打開它的按鈕（2026-12 共用的 ImageFrameDialog） */
+  await expect(page.getByRole('button', { name: '調整位置與縮放…' })).toBeFocused();
   await expect.poll(async () => (await state(page)).photo.place.zoom).toBeCloseTo(1.1, 3);
   await page.waitForTimeout(450);
   await page.getByRole('button', { name: '回到置中' }).click();

@@ -9,7 +9,7 @@
 import { BookOpen, Copy, FileUp, Plus, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { pickFiles } from '@/core/files';
-import { ProjectFileError, resetToolStore, useSaveStatus, useUndoRedo } from '@/core/storage';
+import { resetToolStore, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   Button,
   IconButton,
@@ -236,9 +236,8 @@ function HeaderActions({ currentId }: { currentId: string }) {
         toolId={TOOL_ID}
         version={DATA_VERSION}
         getData={() => ({ ...useTable.getState().data, currentId })}
-        onLoad={(raw, file) => {
-          /* 較新版本的工具存的專案檔不開（說明的錯誤照原文顯示；cross-section 的做法） */
-          if (file.version > DATA_VERSION) throw new ProjectFileError(S.project.newer);
+        onLoad={(raw) => {
+          /* 較新版本的工具存的專案檔不開：共用的專案選單在確認之前就擋下、說明（2026-12 改用共用的） */
           const project = readProject(raw);
           if (!project) return false;
           useTable.getState().replace({ characters: project.characters, rules: project.rules });

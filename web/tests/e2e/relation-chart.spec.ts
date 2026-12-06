@@ -424,6 +424,8 @@ test('頭像：上傳、用檔名當角色名、調整範圍、圖示、清除�
   await drag(page, vc, { x: vc.x + 120, y: vc.y });
   await dlg.getByRole('button', { name: '套用' }).click();
   await expect(dlg).toBeHidden();
+  /* 關閉後焦點回到打開它的按鈕（2026-12 共用的 ImageFrameDialog） */
+  await expect(page.getByTestId('avatar-crop')).toBeFocused();
   await expect.poll(async () => (await sheet(page)).chars[0].avatar?.img).not.toBe(c1.avatar?.img);
   const c2 = (await sheet(page)).chars[0];
   expect(c2.avatar?.src).toBe(c1.avatar?.src);

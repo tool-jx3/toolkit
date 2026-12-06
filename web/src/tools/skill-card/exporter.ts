@@ -2,6 +2,7 @@
  * 畫成圖與匯出（規格 3.4）：PNG（這張卡、全部的卡），倍率 0.5／1／2。
  * 先等字型與用到的圖讀好再畫：先「試畫」一次記下用到哪些圖，讀好之後再正式畫。
  */
+import { abortError as aborted } from '@/core/encode/cancel';
 import { ensureFont } from '@/core/fonts';
 import { canvasToBlob, makeCanvas } from '@/core/image';
 import type { ExportBatchOutput, ExportContext, ExportOutput } from '@/ui';
@@ -72,8 +73,6 @@ export async function renderCard(
   drawCard(ctx, env, card);
   return canvas;
 }
-
-const aborted = () => new DOMException('已取消', 'AbortError');
 
 async function cardOutput(
   card: Card,

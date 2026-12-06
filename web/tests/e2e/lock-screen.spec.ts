@@ -496,6 +496,8 @@ test('桌布：選照片 → 裁切（9：19.5、滑桿、拖曳夾在範圍內�
   await page.mouse.up();
   const moved = await placementOf(page);
   await applyCrop(page);
+  /* 關閉後焦點回到打開它的按鈕（2026-12 共用的 ImageFrameDialog） */
+  await expect(page.getByRole('button', { name: '重新裁切' })).toBeFocused();
   s = await state(page);
   expect(s.wallpaper.place.x).toBeCloseTo(moved[1], 3);
   expect(near(await pixel(page, 300, 700), dimmed(GREEN, 12))).toBe(true);

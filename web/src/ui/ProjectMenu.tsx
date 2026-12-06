@@ -3,6 +3,7 @@
  * 專案檔格式見 core/storage/project.ts（開啟時自動分辨 JSON 或 ZIP）。
  * 檔名、確認與重設的文字可以換；存檔／開啟的結果也可以交給工具（onNotify、onSaved、onLoadError、
  * onLoad 的第四個參數），讓工具寫進自己的狀態列。不是這個工具的專案檔時可以先交給工具（onForeignFile，例如讀原作的檔案）。
+ * 版本比 maxVersion（預設＝version）新的專案檔不開、說明原因（讀檔後、確認之前；目前的內容不動）。
  */
 import { ChevronDown, FolderOpen, RotateCcw, Save } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
@@ -13,6 +14,7 @@ import {
   type ProjectBinary,
   type ProjectFile,
   ProjectFileError,
+  ProjectNewerError,
   parseProjectBytes,
   serializeProject,
   serializeProjectZip,
@@ -58,6 +60,14 @@ export interface ProjectMenuProps<T> {
   toolId: string;
   /** 專案資料的版本（資料結構改變時加 1） */
   version?: number;
+  /**
+   * 能開的最新版本（預設＝version）：專案檔的版本比它新時不開，說明「這是較新版本的網站存的專案檔…」
+   * （newerMessage 可換）；在讀檔之後、開啟的確認之前，目前的內容不動，也不交給 onForeignFile。
+   * null：不檢查，交給 onLoad（工具自己決定，例如 scenario-timeline 開啟並提醒）。2026-12 共用層小修新增。
+   */
+  maxVersion?: number | null;
+  /** 較新版本的專案檔的說明（預設 core/storage 的 PROJECT_NEWER_MESSAGE；工具原本就有自己的說明時用） */
+  newerMessage?: string;
   /** 取得要存的資料 */
   getData: () => T;
   /**
@@ -173,6 +183,8 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 export function ProjectMenu<T>({
   toolId,
   version = 1,
+  maxVersion,
+  newerMessage,
   getData,
   onLoad,
   onReset,
@@ -265,10 +277,18 @@ export function ProjectMenu<T>({
       const bytes = await readAsBytes(file);
       let project: ParsedProject<T>;
       try {
-        project = parseProjectBytes<T>(bytes, toolId);
+        project = parseProjectBytes<T>(bytes, toolId, {
+          maxVersion: maxVersion === undefined ? version : maxVersion,
+          newerMessage,
+        });
       } catch (e) {
-        /* 不是這個工具的專案檔：先交給工具（例如原作的檔案），工具處理了就到此為止 */
-        if (onForeignFile && e instanceof ProjectFileError && (await onForeignFile(file, bytes, e)))
+        /* 不是這個工具的專案檔：先交給工具（例如原作的檔案），工具處理了就到此為止（較新版本的是自己的檔案，不交） */
+        if (
+          onForeignFile &&
+          e instanceof ProjectFileError &&
+          !(e instanceof ProjectNewerError) &&
+          (await onForeignFile(file, bytes, e))
+        )
           return;
         throw e;
       }

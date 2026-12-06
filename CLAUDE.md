@@ -27,6 +27,7 @@
 ## 指令
 
 - 舊版的靜態檢查：`npm test`（根目錄，`tests/smoke.mjs`）
+- 文件的工具表：改了 `web/src/registry.ts` 或 `docs/tools.mjs` 之後在根目錄 `npm run sync-docs`（Node 22.18 以上；README、ATTRIBUTION、PLAN 標記之間的表；`npm test` 會檢查）
 - 新框架：`cd web && npm ci && npm run dev | build | test | e2e | lint`
 - 建置產物不提交：`web/dist/` 是整個網站，CI（`.github/workflows/deploy.yml`）建置後推到 `gh-pages` 分支
 - 本機看整個網站：`cd web && npm run build && npm run preview`（http-server 開 `web/dist`，port 8123）

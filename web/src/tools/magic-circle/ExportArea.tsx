@@ -2,7 +2,9 @@
  * 匯出區（規格 1.11、5. D9）：共用 ExportPanel。PNG／靜態 WebP＝播放頭的畫面；GIF、APNG、動態 WebP＝整段動畫。
  * 長度、FPS、循環、透明背景與時間軸／畫布分頁共用同一個設定。
  */
+
 import { type RefObject, useMemo } from 'react';
+import { abortError } from '@/core/encode/cancel';
 import { createFrameCanvas, drawFrame, exportAnimation, frameCount } from '@/core/timeline';
 import {
   type ExportFormatOption,
@@ -32,8 +34,6 @@ import { fileBase, type McProject, RANGE } from './model';
 import { renderScene } from './render';
 import { projectNow, usePrefs, useProject } from './store';
 import { S } from './strings';
-
-const abortError = () => new DOMException('已取消', 'AbortError');
 
 async function stillWebp(
   p: McProject,

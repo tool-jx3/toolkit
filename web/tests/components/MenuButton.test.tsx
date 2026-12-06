@@ -63,4 +63,34 @@ describe('MenuButton', () => {
     const off = screen.getByRole('button', { name: '停用' });
     expect((off as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it('aria 屬性轉交給按鈕（aria-describedby、aria-label；2026-12）；Radix 的 aria-haspopup 照舊', async () => {
+    render(
+      <>
+        <p id="why">最多 30 張卡。</p>
+        <MenuButton
+          label="新增"
+          aria-describedby="why"
+          aria-label="新增卡片"
+          items={[{ label: '新增角色卡', onSelect: vi.fn() }]}
+          data-testid="add"
+        />
+      </>,
+    );
+    const btn = screen.getByRole('button', { name: '新增卡片' });
+    expect(btn).toHaveAccessibleDescription('最多 30 張卡。');
+    expect(btn.getAttribute('aria-haspopup')).toBe('menu');
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.getByTestId('add')).toBe(btn);
+    await userEvent.click(btn);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    expect(btn).toHaveAccessibleDescription('最多 30 張卡。');
+  });
+
+  it('沒給 aria 屬性時和以前一樣（沒有 aria-describedby、aria-label）', () => {
+    render(<MenuButton label="儲存" items={[{ label: 'a', onSelect: vi.fn() }]} />);
+    const btn = screen.getByRole('button', { name: '儲存' });
+    expect(btn.hasAttribute('aria-describedby')).toBe(false);
+    expect(btn.hasAttribute('aria-label')).toBe(false);
+  });
 });

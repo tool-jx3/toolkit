@@ -1,11 +1,12 @@
 /**
- * web/src/ui：設計 token 與共用元件。大多數工具都用的元件從這裡 import：
+ * web/src/ui：設計 token 與共用元件。元件從這裡 import：
  *   import { ToolShell, Section, Field, Slider } from '@/ui';
  * 樣式入口：import '@/ui/styles.css'（每個工具的 main.tsx 一次）。
  *
- * 這個總入口連帶的每個元件都會打包進每頁都載入的共用 ui 區塊，所以只收大多數工具用的元件。
- * 只有少數工具用的元件不放這裡，從各自的入口 import（`@/ui/PostEditor`、`@/ui/imagefx`…；
- * DESIGN.md 4.0「分開的入口」，tests/unit/ui-entries.test.ts 檢查總入口沒有連帶載入它們）。
+ * 這個檔是總入口（barrel）：只放 re-export。建置時當成沒有副作用，每頁只打包它真正用到的元件
+ * （web/build/chunks.ts；DESIGN.md 4.0「每頁只載用到的元件」）。入口在 import 時不可以做事（呼叫、改全域、
+ * 副作用 import），否則建置失敗。2026-10-30 搬出去的元件從各自的入口 import（`@/ui/PostEditor`、`@/ui/imagefx`…；
+ * DESIGN.md 4.0「分開的入口」），照舊能用。
  */
 
 export {
@@ -256,7 +257,16 @@ export { UsageSection, type UsageSectionProps } from './UsageSection';
 export { type AudioPlayback, useAudioPlayback } from './useAudioPlayback';
 export { useConfirmedReset } from './useConfirmedReset';
 export { COARSE_POINTER, useMediaQuery } from './useMediaQuery';
-export { type Playback, type PlaybackOptions, usePlayback } from './usePlayback';
+export {
+  type ClockPlayback,
+  type Playback,
+  type PlaybackClock,
+  type PlaybackControls,
+  type PlaybackOptions,
+  usePlayback,
+  usePlaybackFrame,
+  usePlaybackTime,
+} from './usePlayback';
 export { LONG_PRESS_SLOP, type SortableOptions, useSortable } from './useSortable';
 export { useVirtualRows, type VirtualRows, type VirtualRowsOptions } from './useVirtualRows';
 export { WindowDrop, type WindowDropProps } from './WindowDrop';

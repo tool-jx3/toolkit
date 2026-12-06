@@ -1,6 +1,7 @@
 /**
  * 預覽（規格 F52～F56）：1920 × 1080 的畫布（每個畫面重畫；沒有變化時不重畫）、播放列（有音樂時控制音樂，
  * 沒有音樂時控制循環的預覽）、移除音樂、儲存 PNG。
+ * 循環預覽的時鐘不進 React 的 state：畫布每個畫面自己讀時鐘，播放中整個預覽不重新 render。
  */
 import { ImageDown, Music2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -35,7 +36,7 @@ export function Preview() {
   const hasAudio = useSession((st) => !!st.audio);
   const audioName = useSettings((st) => st.data.audio.name);
   const exporting = useSession((st) => st.exporting);
-  const loop = usePlayback({ duration: loopLength, loop: true });
+  const loop = usePlayback({ duration: loopLength, loop: true, renderEachFrame: false });
   const audio = useAudioPlayback(player);
   const loopRef = useRef(loop);
   loopRef.current = loop;
@@ -137,7 +138,7 @@ export function Preview() {
         clock = { t: player.time(), beat: player.playing, timeDomain: wave };
         animating = player.playing || vizSettling(liveViz, bars);
       } else {
-        clock = { t: loopRef.current.time, beat: false, timeDomain: null };
+        clock = { t: loopRef.current.clock.time, beat: false, timeDomain: null };
         animating = false;
       }
       lastClock.current = clock;

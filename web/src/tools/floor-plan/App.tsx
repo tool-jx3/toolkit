@@ -31,6 +31,7 @@ export function App() {
         <ProjectMenu
           toolId={TOOL_ID}
           version={DATA_VERSION}
+          newerMessage={S.project.newer}
           getData={() => useProject.getState().data}
           saveFileName={() => `${fileBase(useProject.getState().data.name)}.floor-plan.json`}
           confirmOpen={false}

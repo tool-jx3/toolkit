@@ -50,6 +50,18 @@ export function SlotField({
   const [img, setImg] = useState<ImageBitmap | HTMLCanvasElement | OffscreenCanvas | null>(null);
   const [busy, setBusy] = useState(false);
   const holder = useRef<HTMLDivElement>(null);
+  /*
+   * 裁切關閉後焦點回到「選擇圖片」（2026-12 共用的 ImageFrameDialog）：讀檔與套用時按鈕是轉圈（停用），
+   * 打開與關閉的當下焦點不在它身上，所以明確指定；套用後等按鈕恢復再還給它。
+   */
+  const chooseBtn = useRef<HTMLButtonElement>(null);
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (busy || img || !refocus.current) return;
+    refocus.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body) chooseBtn.current?.focus();
+  }, [busy, img]);
 
   const choose = async () => {
     const [file] = await pickFiles({ accept: IMAGE_TYPES.join(',') });
@@ -115,6 +127,7 @@ export function SlotField({
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap gap-1.5">
             <Button
+              ref={chooseBtn}
               size="sm"
               icon={<ImagePlus />}
               onClick={choose}
@@ -162,8 +175,12 @@ export function SlotField({
       <ImageFrameDialog
         open={!!img}
         onOpenChange={(o) => {
-          if (!o) setImg(null);
+          if (!o) {
+            refocus.current = true;
+            setImg(null);
+          }
         }}
+        returnFocus={chooseBtn.current}
         image={img}
         aspect={slot.free ? null : slot.width / slot.height}
         output={slot.free ? undefined : { width: slot.width, height: slot.height }}

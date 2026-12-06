@@ -2,7 +2,9 @@
  * 匯出（規格 3.4、3.5）：手機畫面 PNG（1080 × 2340）、完整構圖 PNG（1200 × 1200）、手機畫面 GIF（寬 540／720／1080）、
  * 完整構圖 GIF（1200 × 1200）。先等字型載好再排版；GIF 依影格表逐格畫，交給共用的 GIF 編碼器（Web Worker）。
  */
+
 import { createEncoder, type GifDither } from '@/core/encode';
+import { abortError as aborted } from '@/core/encode/cancel';
 import { ensureFonts } from '@/core/fonts';
 import { canvasToBlob, makeCanvas } from '@/core/image';
 import type { ExportOutput } from '@/ui';
@@ -55,8 +57,6 @@ const ctx2d = (c: AnyCanvas): Ctx => {
   if (!ctx) throw new Error('無法建立畫布');
   return ctx;
 };
-
-const aborted = () => new DOMException('已取消', 'AbortError');
 
 /** 取消時立刻結束等待（編碼器的 Worker 被結束後，還在等的呼叫不會自己結束） */
 function abortable<T>(p: Promise<T>, signal: AbortSignal): Promise<T> {

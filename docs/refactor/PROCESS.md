@@ -93,13 +93,21 @@ ATTRIBUTION「本站重寫的工具」表的 commit 取回——理解功能、�
 ## 5. 上線清單
 
 1. 規格的功能清單全部驗證通過（或差異已確認）。
-2. `web/` 的單元測試與該工具的 Playwright 測試通過；視覺回歸基準圖已更新。
-3. 記下舊版所在的 `main` commit（刪除前最後一個含舊版的 commit；寫進 ATTRIBUTION 的「本站重寫的工具」表）。
-   本環境的 git 代理只允許推送工作分支，無法推送標籤，所以用 `main` 上的 commit 代替 `legacy/<id>` 標籤。
-4. `web/src/registry.ts` 把該工具改成「已上線」，建置後產物寫到 `tools/<id>/`；刪除舊版檔案、字典、`vendor/` 原始碼、
-   舊的 smoke 測試段落。
-5. 首頁卡片從 registry 自動產生（名稱、說明、圖示在 `web/src/home/icons.tsx`）；舊版拆成好幾個工具時（例如 trpg-lab），
-   全部上線後把它從 `web/src/home/entries.ts` 的 `LEGACY` 移除。README 與 ATTRIBUTION（靈感來源清單）更新；PLAN.md 進度表打勾。
+2. `web/` 的單元測試與該工具的 Playwright 測試通過；視覺回歸基準圖已更新；建置後開每一頁的 smoke（`npm run smoke:pages`）通過。
+3. `web/src/registry.ts` 把該工具改成「已上線」（名稱、一句話說明、群組、頁尾的靈感來源都只寫在這裡），建置後產物寫到 `tools/<id>/`；
+   刪除舊版檔案、字典、`vendor/` 原始碼、舊的 smoke 測試段落。首頁卡片從 registry 自動產生（圖示在 `web/src/home/icons.tsx`）；
+   舊版拆成好幾個工具時（例如 trpg-lab），全部上線後把它從 `web/src/home/entries.ts` 的 `LEGACY` 移除。
+4. 文件才要的欄位寫在 `docs/tools.mjs`（以工具 id 對應，欄位見檔案開頭）：README 上半部的說明（`readme`）、README 與 ATTRIBUTION
+   的靈感來源欄（`sources`、`attribution`，含原作的授權）、舊版所在的 `main` commit（`legacy`；刪除前最後一個含舊版的 commit。
+   本環境的 git 代理只允許推送工作分支，無法推送標籤，所以用 `main` 上的 commit 代替 `legacy/<id>` 標籤）；作者不明的工具寫
+   `authorUnknown: true`。自己寫的 `sources`／`attribution` 要連到 registry 的靈感來源網址、寫到它的名稱（刻意用別的名稱時寫
+   `inspirationName`），registry 改了靈感來源而這兩欄沒跟著改時 sync-docs 失敗。README、ATTRIBUTION 開頭的作者清單從 registry 的靈感來源推出，新的原作者自動接在後面；要改顯示名稱或連結時
+   加進 `AUTHORS`（`node scripts/sync-docs.mjs --authors` 看推出來的清單）。
+5. 在 repo 根目錄跑 `npm run sync-docs`：README、ATTRIBUTION 開頭的作者清單、工具數與作者不明的工具數，README 的兩個工具表、
+   ATTRIBUTION 的「本站重寫的工具（靈感來源）」表、PLAN.md 第 3 節的群組表照 registry 與資料檔重新產生（只改 `<!-- tools:…:begin/end -->` 之間；
+   ATTRIBUTION 每個工具的說明段落等標記以外的段落照舊手寫）。根目錄的 `npm test`（CI 也跑）會跑 `--check`，忘了同步時失敗並印出差異。
+   **ATTRIBUTION 每個工具的說明段落（「`<id>` 照新工具引入流程直接在新框架做：…」，原作的 commit、授權與沿用了什麼）仍要手寫**，
+   sync-docs 不產生也不檢查。sync-docs 要 Node 22.18 以上。PLAN.md 進度表打勾。
 
 ## 6. 新工具引入流程（往後一律如此）
 
@@ -108,4 +116,4 @@ ATTRIBUTION「本站重寫的工具」表的 commit 取回——理解功能、�
 3. **差距分析**：列出需要的元件與模組，缺的先補進共用層。
 4. **實作**：照第 3 節。
 5. **對等驗證**：和原作並排比對（原作在本機跑起來比對；連不到時以規格的量測值為準）。
-6. **上線**：首頁卡片、README、靈感來源清單。
+6. **上線**：照第 5 節（registry 與 `docs/tools.mjs`，跑 `npm run sync-docs`；首頁卡片自動產生），ATTRIBUTION 加這個工具的說明段落。

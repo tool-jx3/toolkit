@@ -384,6 +384,23 @@ test.describe('一般操作', () => {
     expect(errors).toEqual([]);
   });
 
+  test('匯出中取消：狀態列寫「已取消匯出。」、沒有下載（2026-12 共用層小修）', async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = await open(page);
+    const downloads: string[] = [];
+    page.on('download', (d) => downloads.push(d.suggestedFilename()));
+    await choose(page, '輸出尺寸', '1920 × 1080');
+    await page.getByRole('radio', { name: 'APNG（.png）' }).click();
+    await page.getByRole('button', { name: /^匯出 APNG/ }).click();
+    /* 等到真的在匯出（狀態列寫到第幾格）才取消 */
+    await expect(status(page)).toHaveText(/^正在匯出… 第 \d+／\d+ 格$/);
+    await page.getByRole('button', { name: '取消' }).click();
+    await expect(status(page)).toHaveText('已取消匯出。');
+    await expect(page.getByRole('button', { name: /^匯出 APNG/ })).toBeEnabled();
+    expect(downloads).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
   test('不支援 WebP 的瀏覽器（模擬）：WebP 停用、存成 APNG、說明原因', async ({ page }) => {
     await page.addInitScript(() => {
       const oc = OffscreenCanvas.prototype.convertToBlob;

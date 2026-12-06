@@ -78,7 +78,8 @@ describe('ExportPanel', () => {
     });
     const card = await screen.findByTestId('export-result');
     expect(within(card).getByText('骰子判定.png')).toBeInTheDocument();
-    expect(within(card).getByText('5.7 MB')).toBeInTheDocument();
+    /* 1 MB＝10⁶ 位元組（2026-12 統一；以前是 1024² 的「5.7 MB」） */
+    expect(within(card).getByText('6.0 MB')).toBeInTheDocument();
     expect(within(card).getByText('480×270 px')).toBeInTheDocument();
     expect(within(card).getByText(/30 格（合併後 24 格）・1.00 秒/)).toBeInTheDocument();
     expect(within(card).getByText(/超過 5 MB/)).toBeInTheDocument();

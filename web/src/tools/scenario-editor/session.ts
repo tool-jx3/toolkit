@@ -528,7 +528,8 @@ export function docFromFileText(text: string): Doc {
     typeof obj === 'object' &&
     (obj as { format?: unknown }).format === 'trpg-toolkit-project'
   ) {
-    const p = parseProject<unknown>(t, TOOL_ID);
+    /* 較新版本的網站存的專案檔不開（共用的說明） */
+    const p = parseProject<unknown>(t, TOOL_ID, { maxVersion: DOC_FILE_VERSION });
     if (!looksLikeDoc(p.data)) throw new ProjectFileError(S.status.notDoc);
     return normalizeDoc(p.data);
   }

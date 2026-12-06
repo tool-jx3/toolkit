@@ -414,6 +414,8 @@ test('照片：加入（多張）、選取、拿掉、比例、在預覽上拖�
   await expect(dialog(page)).toBeVisible();
   await dialog(page).getByRole('button', { name: '放大' }).click();
   await dialog(page).getByRole('button', { name: '套用' }).click();
+  /* 關閉後焦點回到打開它的按鈕（2026-12 共用的 ImageFrameDialog） */
+  await expect(page.getByRole('button', { name: '調整範圍' })).toBeFocused();
   await settle(page);
   expect((await state(page)).posts[1].photos[2].place.zoom).toBeCloseTo(1.1, 2);
   /* 比例 4:5 */

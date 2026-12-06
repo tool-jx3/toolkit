@@ -5,7 +5,9 @@
  *   沒有 H.264 時 VP9＋Opus 的 MP4）；都不行時即時錄影（MediaRecorder 錄預覽的畫布＋播放的聲音）。
  *   有音樂：整首或指定區間；沒有音樂：一段循環（4～20 秒）。關鍵影格每 2 秒一個；位元率 30 FPS 1,200 萬、60 FPS 1,800 萬。
  */
+
 import { createOfflineAnalyser } from '@/core/audio';
+import { abortError as abort } from '@/core/encode/cancel';
 import { downloadBlob, fileNameWithExt } from '@/core/files';
 import {
   canRecordCanvas,
@@ -148,8 +150,6 @@ export async function savePng(): Promise<string> {
 }
 
 /* ---------- 影片 ---------- */
-
-const abort = () => new DOMException('已取消', 'AbortError');
 
 /** 匯出影片的時間範圍：有音樂時整首或區間（不到 1 秒丟錯）；沒有音樂時循環長度 */
 function videoRange(s: Settings): { start: number; end: number; withAudio: boolean } {

@@ -143,6 +143,7 @@ export function App() {
           <ProjectMenu
             toolId={TOOL_ID}
             version={PROJECT_VERSION}
+            newerMessage={S.project.newer}
             getData={projectData}
             getFiles={projectFiles}
             onLoad={async (data, project, files) => {

@@ -21,7 +21,16 @@ import {
 import { memo, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useUndoRedo } from '@/core/storage';
-import { Button, IconButton, NumberInput, Slider, TextInput, withShortcut } from '@/ui';
+import {
+  Button,
+  IconButton,
+  NumberInput,
+  type PlaybackClock,
+  Slider,
+  TextInput,
+  usePlaybackFrame,
+  withShortcut,
+} from '@/ui';
 import { PanZoomViewport, type PanZoomViewportHandle } from '@/ui/PanZoomViewport';
 import { bridge, copyStyle, notify, pasteStyle, setTool } from './actions';
 import { cursorFor, emptyClick, finishPen, pointerDown, pointerHover } from './drawing';
@@ -347,18 +356,40 @@ function StatusLine() {
   );
 }
 
-/** 編輯畫面本體（作品、時間、選取有變時重畫） */
+/** 播放中以 FPS 為單位重畫；暫停時照實際的時間 */
+const shownTime = (t: number, playing: boolean, fps: number) =>
+  playing ? Math.floor(t * fps + 1e-7) / fps : t;
+
+/**
+ * 編輯畫面本體（作品、選取有變時重新 render 並重畫）。時間改變時不重新 render：
+ * 訂閱播放的時鐘，顯示的時間（播放中以 FPS 為單位）變了才請盤面重畫。
+ */
 const Viewport = memo(function Viewport({
-  time,
+  clock,
+  playing,
+  fps,
   vpRef,
   zoom,
   onZoomChange,
 }: {
-  time: number;
+  clock: PlaybackClock;
+  playing: boolean;
+  fps: number;
   vpRef: React.RefObject<PanZoomViewportHandle | null>;
   zoom: number;
   onZoomChange: (z: number) => void;
 }) {
+  const shown = useRef(shownTime(clock.time, playing, fps));
+  const follow = useCallback(
+    (t: number) => {
+      const next = shownTime(t, playing, fps);
+      if (next === shown.current) return;
+      shown.current = next;
+      vpRef.current?.redraw();
+    },
+    [playing, fps, vpRef],
+  );
+  usePlaybackFrame(clock, follow);
   const project = useProject((s) => s.data);
   const ui = useUi(
     useShallow((s) => ({
@@ -409,7 +440,7 @@ const Viewport = memo(function Viewport({
               dpr: typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
             },
             project,
-            time,
+            shown.current,
             overlay,
           )
         }
@@ -434,7 +465,17 @@ const Viewport = memo(function Viewport({
   );
 });
 
-export function Editor({ time }: { time: number }) {
+export function Editor({
+  clock,
+  playing,
+  fps,
+}: {
+  /** 播放的時鐘（編輯畫面自己訂閱，播放中不重新 render 整個編輯區） */
+  clock: PlaybackClock;
+  playing: boolean;
+  /** 播放中以這個 FPS 為單位重畫 */
+  fps: number;
+}) {
   const vp = useRef<PanZoomViewportHandle | null>(null);
   const [zoom, setZoom] = useState(0.72);
 
@@ -488,7 +529,14 @@ export function Editor({ time }: { time: number }) {
         }}
       />
       <ContextBar />
-      <Viewport time={time} vpRef={vp} zoom={zoom} onZoomChange={setZoom} />
+      <Viewport
+        clock={clock}
+        playing={playing}
+        fps={fps}
+        vpRef={vp}
+        zoom={zoom}
+        onZoomChange={setZoom}
+      />
       <StatusLine />
     </div>
   );

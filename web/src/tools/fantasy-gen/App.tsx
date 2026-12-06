@@ -15,13 +15,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
-import {
-  historyGesture,
-  ProjectFileError,
-  resetToolStore,
-  useSaveStatus,
-  useUndoRedo,
-} from '@/core/storage';
+import { historyGesture, resetToolStore, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   Button,
   cn,
@@ -457,9 +451,9 @@ export function App() {
       <ProjectMenu<unknown>
         toolId={TOOL_ID}
         version={DATA_VERSION}
+        newerMessage={S.project.newer}
         getData={() => sanitizeState(useGen.getState().data)}
-        onLoad={(data, project) => {
-          if (project.version > DATA_VERSION) throw new ProjectFileError(S.project.newer);
+        onLoad={(data) => {
           useGen.getState().replace(sanitizeState(data));
           return true;
         }}

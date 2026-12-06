@@ -5,7 +5,7 @@
 import { Slider as S } from 'radix-ui';
 import { cn, fullWidthUnless } from './cn';
 import { useFieldControl } from './Field';
-import { decimalsOf, NumberInput } from './NumberInput';
+import { clampStep, decimalsOf, NumberInput } from './NumberInput';
 
 export interface SliderProps {
   value: number;
@@ -61,8 +61,9 @@ export function Slider({
         max={max}
         step={step}
         disabled={disabled}
-        onValueChange={([v]) => onChange(Number(v.toFixed(p)))}
-        onValueCommit={([v]) => onCommit?.(Number(v.toFixed(p)))}
+        /* 對齊小數位後仍在 min～max 裡（max 不是這個小數位數時不會超過，同 NumberInput 的 clampStep） */
+        onValueChange={([v]) => onChange(clampStep(v, { min, max, precision: p }))}
+        onValueCommit={([v]) => onCommit?.(clampStep(v, { min, max, precision: p }))}
         className="relative flex h-5 min-w-0 flex-1 touch-none select-none items-center data-disabled:opacity-50"
       >
         <S.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-surface-3">

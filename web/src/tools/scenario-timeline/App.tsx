@@ -128,6 +128,8 @@ function Project() {
     <ProjectMenu<unknown>
       toolId={TOOL_ID}
       version={DATA_VERSION}
+      /* 比較新的版本照開、提醒（規格 F77），不用共用的「較新版本不開」 */
+      maxVersion={null}
       getData={() => ({ ...docNow(), sample: false })}
       fileNameFor={(now) =>
         `${fileBase(docNow())}_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}`

@@ -76,7 +76,8 @@ export async function openDroppedFile(file: File): Promise<void> {
   }
   if (openForeign(new TextEncoder().encode(text))) return;
   try {
-    const p = parseProject(text, TOOL_ID);
+    /* 較新版本的網站存的專案檔不開（共用的說明，同「專案」選單） */
+    const p = parseProject(text, TOOL_ID, { maxVersion: DATA_VERSION });
     if (!openProject(p.data)) throw new ProjectFileError(S.project.badData);
     notify(S.project.opened, 'success');
   } catch (e) {

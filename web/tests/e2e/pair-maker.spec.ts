@@ -148,6 +148,24 @@ async function screenAt(page: Page, x: number, y: number) {
 const placement = async (page: Page) =>
   ((await stickerBtn(page).first().getAttribute('data-placement')) ?? '').split(',').map(Number);
 
+/** 把檔案拖放到視窗（WindowDrop：拖進視窗的 ZIP＝開啟專案檔） */
+async function dropFile(page: Page, name: string, bytes: Buffer) {
+  await page.evaluate(
+    ({ name, b64 }) => {
+      const bin = atob(b64);
+      const data = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) data[i] = bin.charCodeAt(i);
+      const dt = new DataTransfer();
+      dt.items.add(new File([data], name, { type: 'application/zip' }));
+      window.dispatchEvent(new DragEvent('dragenter', { dataTransfer: dt, bubbles: true }));
+      window.dispatchEvent(
+        new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }),
+      );
+    },
+    { name, b64: bytes.toString('base64') },
+  );
+}
+
 async function openProjectItem(page: Page, name: string | RegExp) {
   await page.getByRole('button', { name: '專案' }).click();
   await page.getByRole('menuitem', { name }).click();
@@ -302,6 +320,8 @@ test('圖片格：格式拒絕、裁切輸出＝格子大小、整張放入時�
   await dialog.getByRole('button', { name: '整張放入' }).click();
   await dialog.getByRole('button', { name: '套用' }).click();
   await expect(dialog).toBeHidden();
+  /* 關閉後焦點回到打開它的按鈕（2026-12 共用的 ImageFrameDialog） */
+  await expect(page.getByRole('button', { name: '頭像：選擇圖片' })).toBeFocused();
   await expect(page.locator('[data-slot="left.profile"] img')).toBeVisible();
   ({ png: out } = await downloadPng(page));
   /* 圓心是紅色；整張放入時上下是透明的（看得到底色） */
@@ -746,6 +766,22 @@ test('保存：自動保存與還原、存檔槽、專案檔 ZIP（匯出、重�
   const freshJson = strToU8(JSON.stringify(fresh));
   await openZip('missing.zip', Buffer.from(zipSync({ 'project.json': freshJson })));
   await expect(page.getByText('ZIP 裡少了需要的圖片。').first()).toBeVisible();
+  await region(page, 'left/name').click();
+  await expect(name).toHaveValue('保存測試');
+  /* 拖放較新版本的網站存的專案檔：不問「開啟專案檔？」，直接說明不能開（同「專案」選單；2026-12 共用層小修） */
+  await dropFile(
+    page,
+    'newer.zip',
+    Buffer.from(
+      zipSync({
+        'project.json': strToU8(JSON.stringify({ ...project, version: project.version + 1 })),
+      }),
+    ),
+  );
+  await expect(
+    page.getByText('這是較新版本的網站存的專案檔，請重新整理頁面或用最新版開啟。').first(),
+  ).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await region(page, 'left/name').click();
   await expect(name).toHaveValue('保存測試');
   await openZip(

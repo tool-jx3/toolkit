@@ -37,6 +37,12 @@ export function decimalsOf(step: number): number {
   return s.includes('.') ? s.split('.')[1].length : 0;
 }
 
+/**
+ * 夾到範圍內並對齊小數位（四捨五入到 precision，預設依 step）：先取整、再夾回範圍，結果一定在 min～max 裡。
+ * 範圍的兩端本身不是這個小數位數時（例 max 9.99、step 0.1），取範圍內最近的合法值（9.9），不會變成 10。
+ * 範圍內沒有這個小數位數的值時（例 0.01～0.04、precision 1），結果只夾在範圍內、不取整。
+ * 範圍兩端是這個小數位數時，結果和以前（先夾再取整）相同。
+ */
 export function clampStep(
   v: number,
   {
@@ -46,11 +52,25 @@ export function clampStep(
     precision,
   }: { min?: number; max?: number; step?: number; precision?: number },
 ): number {
-  let x = v;
-  if (min !== undefined) x = Math.max(min, x);
-  if (max !== undefined) x = Math.min(max, x);
   const p = precision ?? decimalsOf(step);
-  return Number(x.toFixed(p));
+  const round = (n: number) => Number(n.toFixed(p));
+  const unit = 10 ** -p;
+  let x = round(v);
+  if (max !== undefined && x > max) {
+    x = round(max);
+    if (x > max) x = round(x - unit);
+  }
+  if (min !== undefined && x < min) {
+    x = round(min);
+    if (x < min) x = round(x + unit);
+  }
+  /* 範圍太窄、沒有合法的小數位數：只夾在範圍內 */
+  if ((max !== undefined && x > max) || (min !== undefined && x < min)) {
+    x = v;
+    if (min !== undefined) x = Math.max(min, x);
+    if (max !== undefined) x = Math.min(max, x);
+  }
+  return x;
 }
 
 export function NumberInput({

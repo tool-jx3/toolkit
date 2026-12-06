@@ -2,7 +2,9 @@
  * 匯出（規格 3.7）：PNG（倍率 1／2／3，預設 2 倍；透明的地方保留透明）、清單裡全部（每張一個 PNG，可以打包成 ZIP）、
  * 複製到剪貼簿。先等字型與圖片載好再畫。
  */
+
 import { loadAssetBitmaps } from '@/core/assets';
+import { abortError as aborted } from '@/core/encode/cancel';
 import { safeFileName, uniqueFileName } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import type { ExportBatchOutput, ExportOutput } from '@/ui';
@@ -11,8 +13,6 @@ import { type Handout, handoutAssetIds, handoutName } from './model';
 import { fontNeeds, renderHandout } from './render';
 import { assets } from './store';
 import { S } from './strings';
-
-const aborted = () => new DOMException('已取消', 'AbortError');
 
 /** 畫成 PNG */
 export async function renderPng(

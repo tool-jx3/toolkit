@@ -3,7 +3,9 @@
  * GIF、APNG、WebP（每格 90 ms；預設 24 格，2026-11-05 起依長度、場景、開場、收尾決定，字幕逐字打出）。
  * 先等字型載好再畫；動畫逐格畫好交給共用的編碼器（Web Worker）。GIF 鋪黑底（四角黑色，同原作）、64 色（可以選 128、256）、不抖色。
  */
+
 import { createEncoder, type EncoderSpec } from '@/core/encode';
+import { abortError as aborted } from '@/core/encode/cancel';
 import { canvasToBlob, makeCanvas } from '@/core/image';
 import type { ExportOutput } from '@/ui';
 import { waitFonts } from './fonts';
@@ -68,8 +70,6 @@ const ctx2d = (c: AnyCanvas): Ctx => {
   if (!ctx) throw new Error('無法建立畫布');
   return ctx;
 };
-
-const aborted = () => new DOMException('已取消', 'AbortError');
 
 /** 取消時立刻結束等待（編碼器的 Worker 被結束後，還在等的呼叫不會自己結束） */
 function abortable<T>(p: Promise<T>, signal: AbortSignal): Promise<T> {

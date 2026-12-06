@@ -243,7 +243,7 @@ describe('ExportPanel（G2 加的）', () => {
       </UiProvider>,
     );
     expect(screen.getByTestId('export-estimate')).toHaveTextContent(
-      '1.00 秒 · 24 格 · 每格約 41.7 ms · 未壓縮 11.9 MB',
+      '1.00 秒 · 24 格 · 每格約 41.7 ms · 未壓縮 12.4 MB',
     );
     expect(screen.queryByTestId('export-over-budget')).toBeNull();
     expect(screen.getByRole('button', { name: '匯出 APNG' })).toBeEnabled();

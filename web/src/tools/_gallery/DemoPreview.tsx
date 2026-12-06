@@ -1,17 +1,28 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { type AnimationSource, drawFrame, exportAnimation } from '@/core/timeline';
 import {
   animationFormats,
+  type ClockPlayback,
   ExportPanel,
-  type Playback,
   Stage,
   Transport,
+  usePlaybackFrame,
   useWebpSupport,
 } from '@/ui';
 import { S } from './strings';
 
-/** 預覽：Stage 裡的 canvas＋Transport＋ExportPanel（實作者照這個組合寫動畫工具） */
-export function DemoPreview({ source, playback }: { source: AnimationSource; playback: Playback }) {
+/**
+ * 預覽：Stage 裡的 canvas＋Transport＋ExportPanel（實作者照這個組合寫動畫工具）。
+ * 播放用 `usePlayback({ …, renderEachFrame: false })`：畫布用 `usePlaybackFrame` 每格自己畫，Transport 自己訂閱時間，
+ * 播放中這個元件與整頁都不會重新 render。
+ */
+export function DemoPreview({
+  source,
+  playback,
+}: {
+  source: AnimationSource;
+  playback: ClockPlayback;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const webp = useWebpSupport();
   /* 字型載入完成時重畫 */
@@ -24,10 +35,14 @@ export function DemoPreview({ source, playback }: { source: AnimationSource; pla
   }, [source]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick 只用來在字型載入後觸發重畫
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (ctx) void drawFrame(ctx, source, playback.time);
-  }, [source, playback.time, fontTick]);
+  const draw = useCallback(
+    (t: number) => {
+      const ctx = canvas.current?.getContext('2d');
+      if (ctx) void drawFrame(ctx, source, t);
+    },
+    [source, fontTick],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   return (
     <>

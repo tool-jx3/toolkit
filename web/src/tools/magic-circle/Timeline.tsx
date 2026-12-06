@@ -6,7 +6,16 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { type PointerEvent as ReactPointerEvent, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { historyGesture } from '@/core/storage';
-import { Button, cn, IconButton, NumberInput, type Playback, Transport } from '@/ui';
+import {
+  Button,
+  type ClockPlayback,
+  cn,
+  IconButton,
+  NumberInput,
+  type PlaybackClock,
+  Transport,
+  usePlaybackTime,
+} from '@/ui';
 import {
   edit,
   reverseOrder,
@@ -77,7 +86,19 @@ type BarDrag = {
   duration: number;
 };
 
-function Tracks({ time, onSeek }: { time: number; onSeek: (t: number) => void }) {
+/** 每一列的播放頭（只有它跟著時間重新 render） */
+function Playhead({ clock, total }: { clock: PlaybackClock; total: number }) {
+  const left = usePlaybackTime(clock, (t) => `${clamp(t / Math.max(0.001, total), 0, 1) * 100}%`);
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-y-0 w-px bg-warning"
+      style={{ left }}
+    />
+  );
+}
+
+function Tracks({ clock, onSeek }: { clock: PlaybackClock; onSeek: (t: number) => void }) {
   const elements = useProject((s) => s.data.elements);
   const total = useProject((s) => s.data.animation.duration);
   const { selected, primary } = useUi(
@@ -85,7 +106,6 @@ function Tracks({ time, onSeek }: { time: number; onSeek: (t: number) => void })
   );
   const drag = useRef<BarDrag | { kind: 'seek'; rect: DOMRect } | null>(null);
   const rows = elements.slice().reverse();
-  const playPct = `${clamp(time / Math.max(0.001, total), 0, 1) * 100}%`;
 
   const seekFrom = (clientX: number, rect: DOMRect) =>
     onSeek(clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1) * total);
@@ -235,11 +255,7 @@ function Tracks({ time, onSeek }: { time: number; onSeek: (t: number) => void })
                   />
                 )}
               </div>
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 w-px bg-warning"
-                style={{ left: playPct }}
-              />
+              <Playhead clock={clock} total={total} />
             </div>
           </div>
         );
@@ -248,7 +264,7 @@ function Tracks({ time, onSeek }: { time: number; onSeek: (t: number) => void })
   );
 }
 
-export function Timeline({ playback }: { playback: Playback }) {
+export function Timeline({ playback }: { playback: ClockPlayback }) {
   const animation = useProject((s) => s.data.animation);
   const collapsed = useUi((s) => s.timelineCollapsed);
   const g = historyGesture(useProject);
@@ -324,7 +340,7 @@ export function Timeline({ playback }: { playback: Playback }) {
           onClick={() => useUi.setState({ timelineCollapsed: !collapsed })}
         />
       </div>
-      {collapsed ? null : <Tracks time={playback.time} onSeek={playback.onTimeChange} />}
+      {collapsed ? null : <Tracks clock={playback.clock} onSeek={playback.onTimeChange} />}
     </section>
   );
 }

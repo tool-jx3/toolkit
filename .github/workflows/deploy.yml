@@ -1,10 +1,11 @@
 # 檢查、建置網站，main 有新 commit 時推到 gh-pages 分支（GitHub Pages 從 gh-pages 的根目錄發布）。
 #
-# - pull request 與 main：舊版的靜態檢查（npm test）、web/ 的 lint、typecheck、單元測試、建置。
+# - pull request 與 main：repo 的靜態檢查（npm test；含文件的工具表和 registry 一致）、web/ 的 lint、typecheck、
+#   單元測試、建置，以及開每一頁的 smoke（首頁與每一個工具頁沒有錯誤、標題與靈感來源和 registry 相同）。
 # - 只有 main：把建置好的 web/dist（整個網站）推到 gh-pages。gh-pages 是 orphan 分支，
 #   每次部署都是一個沒有歷史的新 commit（強制推送），repo 不會因為建置產物越長越大。
 #   要退回舊版：在 Actions 頁面對舊的 main commit 重新執行這個 workflow（Re-run all jobs）。
-# - 端對端測試（Playwright）在本機跑：cd web && npm run e2e。
+# - 端對端測試（Playwright）在本機跑：cd web && npm run e2e。CI 只用 Playwright 的瀏覽器開每一頁（npm run smoke:pages）。
 name: 建置與部署
 
 on:
@@ -22,7 +23,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # 固定 Ubuntu 24.04：ubuntu-latest 2026-11 起是 26.04，package-lock 裡的 Playwright 1.56.1 不支援在 26.04 裝 Chromium
+    # （「Playwright does not support chromium on ubuntu26.04-x64」）。Playwright 升到支援 26.04 的版本時再改回 ubuntu-latest。
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
@@ -33,7 +36,7 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
-      - name: 舊版的靜態檢查
+      - name: 靜態檢查（repo 的組成、轉址頁、文件的工具表）
         run: npm test
 
       - name: 安裝套件
@@ -60,6 +63,17 @@ jobs:
       - name: 建置
         working-directory: web
         run: npm run build
+
+      # 開首頁與每一個已上線的工具頁（web/scripts/page-smoke.mjs）：沒有 pageerror 與 console.error、
+      # 頁首的 <h1> 與頁尾的靈感來源和 registry 相同、首頁的工具卡片數等於已上線的工具數。
+      # 瀏覽器照 package-lock 裡的 Playwright 版本裝。
+      - name: 安裝 Chromium（開每一頁的 smoke 用）
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+
+      - name: 開每一頁的 smoke
+        working-directory: web
+        run: npm run smoke:pages
 
       - name: 推到 gh-pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

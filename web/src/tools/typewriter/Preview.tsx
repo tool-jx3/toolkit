@@ -5,6 +5,7 @@
 import {
   type Ref,
   type RefObject,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useMemo,
@@ -29,10 +30,13 @@ import {
   Field,
   Notice,
   NumberInput,
+  type PlaybackClock,
   Stage,
   Toggle,
   Transport,
   usePlayback,
+  usePlaybackFrame,
+  usePlaybackTime,
   useWebpSupport,
 } from '@/ui';
 import { animationBaseName, segmentBaseName } from './filename';
@@ -175,6 +179,16 @@ function WebpFields() {
   );
 }
 
+/** 第幾格／共幾格（只有它跟著時間重新 render，換格時才更新） */
+function FrameCounter({ source, clock }: { source: TwSource; clock: PlaybackClock }) {
+  const frame = usePlaybackTime(clock, (t) => (source.empty ? -1 : frameIndexAt(source.frames, t)));
+  return (
+    <span data-testid="frame-counter" className="tabular-nums text-fg">
+      {S.frameCounter(frame + 1, source.frames.length)}
+    </span>
+  );
+}
+
 export function Preview({
   playRef,
   exportRef,
@@ -192,7 +206,7 @@ export function Preview({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick 只用來在字型載入後以新的量測重新排版
   const source = useMemo(() => sourceFor(mode, settings), [mode, settings, fontTick]);
-  const playback = usePlayback({ duration: source.duration, loop: true });
+  const playback = usePlayback({ duration: source.duration, loop: true, renderEachFrame: false });
   const state = useRef({ playback, source });
   state.current = { playback, source };
 
@@ -230,13 +244,16 @@ export function Preview({
     else p.onTimeChange(stillTimeOf(source));
   }, [source]);
 
-  /* 畫目前這一格 */
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (ctx) void drawFrame(ctx, source, playback.time);
-  }, [source, playback.time]);
+  /* 畫目前這一格（播放中每格自己畫） */
+  const draw = useCallback(
+    (t: number) => {
+      const ctx = canvas.current?.getContext('2d');
+      if (ctx) void drawFrame(ctx, source, t);
+    },
+    [source],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
-  const frame = source.empty ? -1 : frameIndexAt(source.frames, playback.time);
   useImperativeHandle(playRef, () => ({
     seek: (t: number) => {
       const p = state.current.playback;
@@ -247,14 +264,14 @@ export function Preview({
       on ? state.current.playback.play() : state.current.playback.pause(),
     restart: () => state.current.playback.onRestart(),
     get t() {
-      return state.current.playback.time;
+      return state.current.playback.clock.time;
     },
     get playing() {
       return state.current.playback.playing;
     },
     get frame() {
       const s = state.current.source;
-      return s.empty ? -1 : frameIndexAt(s.frames, state.current.playback.time);
+      return s.empty ? -1 : frameIndexAt(s.frames, state.current.playback.clock.time);
     },
     get source() {
       return state.current.source;
@@ -296,7 +313,7 @@ export function Preview({
         />
       </Stage>
       <Transport
-        time={playback.time}
+        clock={playback.clock}
         duration={playback.duration}
         playing={playback.playing}
         onTimeChange={playback.onTimeChange}
@@ -306,9 +323,7 @@ export function Preview({
         disabled={source.empty}
       />
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs text-muted">
-        <span data-testid="frame-counter" className="tabular-nums text-fg">
-          {S.frameCounter(frame + 1, n)}
-        </span>
+        <FrameCounter source={source} clock={playback.clock} />
         <span data-testid="meta-line" className="ml-auto tabular-nums">
           <b className="font-medium text-fg">{S.modes[mode]}</b>・{source.width}×{source.height}・
           {settings.fps} fps・{source.duration.toFixed(2)} 秒

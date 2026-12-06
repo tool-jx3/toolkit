@@ -116,10 +116,12 @@ describe('配布目標', () => {
     expect(attach.gifMatte).toBe(DISCORD_DARK_BG);
   });
 
-  it('容量顯示（規格 3.1.5）與百分比', () => {
-    expect(formatLimitBytes(1_000_000)).toBe('976.6 KB');
-    expect(formatLimitBytes(512_000)).toBe('500.0 KB');
-    expect(formatLimitBytes(8_000_000)).toBe('7.63 MB');
+  it('容量顯示（規格 3.1.5；2026-12 統一成 1 MB＝10⁶ 位元組）與百分比', () => {
+    expect(formatLimitBytes(1_000_000)).toBe('1.00 MB');
+    expect(formatLimitBytes(512_000)).toBe('512.0 KB');
+    expect(formatLimitBytes(8_000_000)).toBe('8.00 MB');
+    expect(formatLimitBytes(208_300)).toBe('208.3 KB');
+    expect(formatLimitBytes(999_960)).toBe('1.00 MB');
     expect(formatLimitBytes(900)).toBe('900 B');
     expect(usagePercent(274_000, 1_000_000)).toBe(27);
   });

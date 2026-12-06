@@ -19,6 +19,12 @@ import {
   ROOM_TOKEN_FILE,
 } from './room';
 
+/** 房間 ZIP 內的檔案（P0 的空殼，向下相容；原本寫在 index.ts，2026-12 搬到這裡） */
+export interface CcfoliaRoomZipEntry {
+  path: string;
+  data: Uint8Array | string;
+}
+
 /* ---------- 圖片檔名 ---------- */
 
 /** MIME → 房間 ZIP 的副檔名（`image/jpeg` 是 `jpeg`，不是 jpg） */

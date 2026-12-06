@@ -205,7 +205,7 @@ test.describe('文字演出分頁', () => {
     const card = page.getByTestId('export-result');
     await expect(card).toBeVisible({ timeout: 90_000 });
     const limit = card.getByTestId('export-limit');
-    await expect(limit).toContainText('500.0 KB');
+    await expect(limit).toContainText('512.0 KB');
     await expect(limit).toHaveAttribute('data-over', '');
     await card.getByRole('button', { name: '自動縮小檔案' }).click();
     await expect(page.getByTestId('export-shrink-note')).toHaveText('已降低：色數 無損 → 256 色');

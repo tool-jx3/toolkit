@@ -41,11 +41,21 @@ describe('檔名清理', () => {
 });
 
 describe('其他檔案工具', () => {
-  it('大小格式', () => {
+  it('大小格式（1 KB＝1,000、1 MB＝10⁶ 位元組；2026-12 統一）', () => {
     expect(formatBytes(500)).toBe('500 B');
+    expect(formatBytes(999)).toBe('999 B');
+    expect(formatBytes(1000)).toBe('1.0 KB');
     expect(formatBytes(1536)).toBe('1.5 KB');
-    expect(formatBytes(5 * 1024 * 1024)).toBe('5.0 MB');
-    expect(formatBytes(150 * 1024 * 1024)).toBe('150 MB');
+    expect(formatBytes(5_000_000)).toBe('5.0 MB');
+    /* 以前（1024²）是「4.8 MB」，和「超過 5 MB」的提醒（10⁶）兩套單位 */
+    expect(formatBytes(5 * 1024 * 1024)).toBe('5.2 MB');
+    expect(formatBytes(4_800_000)).toBe('4.8 MB');
+    expect(formatBytes(150_000_000)).toBe('150 MB');
+    /* 取整後到 1000 進位 */
+    expect(formatBytes(999_999)).toBe('1.0 MB');
+    expect(formatBytes(999_400)).toBe('999 KB');
+    expect(formatBytes(2_500_000_000)).toBe('2.5 GB');
+    expect(formatBytes(-1)).toBe('—');
   });
 
   it('accept 規則', () => {

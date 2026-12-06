@@ -66,6 +66,7 @@ function HeaderActions() {
       <ProjectMenu
         toolId={TOOL_ID}
         version={DOC_VERSION}
+        newerMessage={S.newerProject}
         getData={() => useDoc.getState().data}
         getFiles={projectFiles}
         openAccept=".zip,.json,application/zip,application/json"
@@ -90,7 +91,12 @@ function HeaderActions() {
 
 export function App() {
   const pace = useDoc((s) => s.data.styles[s.data.kind].pace);
-  const playback = usePlayback({ duration: BEAT.cycle, loop: true, rate: pace });
+  const playback = usePlayback({
+    duration: BEAT.cycle,
+    loop: true,
+    rate: pace,
+    renderEachFrame: false,
+  });
   const { undo, redo } = useUndoRedo(useDoc);
 
   useEffect(() => {
