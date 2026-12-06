@@ -24,6 +24,7 @@ import {
   buildBlurred,
   buildOuter,
   buildPhoneFrame,
+  buildQrLayer,
   buildWallpaper,
   type Ctx,
   drawComposition,
@@ -44,6 +45,8 @@ export interface ExportJob {
 export interface ExportImages {
   wallpaper: CanvasImageSource | null;
   outer: CanvasImageSource | null;
+  /** QR 碼中間的圖示（2026-12-06；沒有時不畫圖示） */
+  qrIcon?: (CanvasImageSource & { width: number; height: number }) | null;
 }
 
 /**
@@ -92,7 +95,11 @@ async function prepare(s: LockScreenState, images: ExportImages, job: ExportJob)
   await ensureFonts(fontLoads(s));
   const cards = layoutCards(s);
   const wallpaper = buildWallpaper(images.wallpaper, s.wallpaper.image, s.wallpaper);
-  const layers = { wallpaper, blurred: buildBlurred(wallpaper, s.blur) };
+  const layers = {
+    wallpaper,
+    blurred: buildBlurred(wallpaper, s.blur),
+    qr: s.qr?.on ? buildQrLayer(s, images.qrIcon ?? null) : null,
+  };
   const size = outputSize(job);
   if (job.target === 'screen') {
     const out = makeCanvas(size.width, size.height);

@@ -14,8 +14,10 @@
 export * from './canvas';
 export * from './check';
 export * from './decode';
+export * from './embed';
 export * from './encode';
 export * from './figures';
+export * from './look';
 export * from './style';
 export * from './svg';
 export { alignmentPositions, functionMask } from './tables';

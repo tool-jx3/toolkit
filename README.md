@@ -237,7 +237,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `session-report` | [團報產生器](https://tool-jx3.github.io/toolkit/tools/session-report/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `session-calendar` | [團期行事曆](https://tool-jx3.github.io/toolkit/tools/session-calendar/) | [くま。／卓準備カレンダー](https://kumachansteps.github.io/trpg-web-tools/tools/session-check-calendar/)、[utiyoso/taku_calendar](https://github.com/utiyoso/taku_calendar) |
 | `pdf-compress` | [PDF 壓縮器](https://tool-jx3.github.io/toolkit/tools/pdf-compress/) | [mrflamingchad67/qcompress](https://github.com/mrflamingchad67/qcompress)、[ECgear/wise-pdf](https://github.com/ECgear/wise-pdf) |
-| `coc-typesetter` | [CoC 劇本排版工具](https://tool-jx3.github.io/toolkit/tools/coc-typesetter/) | [scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明） |
+| `coc-typesetter` | [CoC 劇本排版工具](https://tool-jx3.github.io/toolkit/tools/coc-typesetter/) | [scenario-tool-jade.vercel.app](https://scenario-tool-jade.vercel.app/coc-typesetter.html)（作者不明）、[G909G09/Cocofolia-Setter](https://github.com/G909G09/Cocofolia-Setter)（6 版 → 7 版的數值換算） |
 | `scenario-editor` | [劇本排版台](https://tool-jx3.github.io/toolkit/tools/scenario-editor/) | [sedn14636361/trpg-scenario-editor](https://github.com/sedn14636361/trpg-scenario-editor) |
 | `gif-combiner` | [GIF 接合器](https://tool-jx3.github.io/toolkit/tools/gif-combiner/) | [sotsotssi/GIF-Combiner](https://github.com/sotsotssi/GIF-Combiner) |
 | `video-anim` | [影片轉動圖工具](https://tool-jx3.github.io/toolkit/tools/video-anim/) | [sotsotssi/video-to-pic](https://github.com/sotsotssi/video-to-pic) |
@@ -265,7 +265,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `scratch-card` | [刮刮卡產生器](https://tool-jx3.github.io/toolkit/tools/scratch-card/) | [sotsotssi/Scratchcard](https://github.com/sotsotssi/Scratchcard) |
 | `clue-map` | [調查熱點圖](https://tool-jx3.github.io/toolkit/tools/clue-map/) | [momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕；本站自己的構想，只借「熱區＋解鎖」的想法） |
 | `crossword` | [填字遊戲產生器](https://tool-jx3.github.io/toolkit/tools/crossword/) | [sotsotssi/text2crossword](https://github.com/sotsotssi/text2crossword) |
-| `review-grid` | [劇本心得九宮格](https://tool-jx3.github.io/toolkit/tools/review-grid/) | [sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review) |
+| `review-grid` | [劇本心得九宮格](https://tool-jx3.github.io/toolkit/tools/review-grid/) | [sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)、[futakad/trpg-fullcourse](https://github.com/futakad/trpg-fullcourse)（「TRPG 人生全餐」的排列） |
 | `polaroid` | [拍立得相框產生器](https://tool-jx3.github.io/toolkit/tools/polaroid/) | [swoonqx/sw-polaroid](https://github.com/swoonqx/sw-polaroid) |
 | `char-chart` | [角色分析圖產生器](https://tool-jx3.github.io/toolkit/tools/char-chart/) | [sotsotssi/char-quadrant](https://github.com/sotsotssi/char-quadrant)、[sotsotssi/visual-coupling-map](https://github.com/sotsotssi/visual-coupling-map) |
 | `lock-screen` | [鎖定畫面訊息產生器](https://tool-jx3.github.io/toolkit/tools/lock-screen/) | [TEXTSCENE](https://textscene.netlify.app/) |

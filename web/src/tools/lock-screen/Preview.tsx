@@ -33,11 +33,13 @@ import {
   SCREEN_OUT,
   screenHeightFor,
 } from './model';
+import { checkLockQr, useQrCheck } from './qrcheck';
 import {
   type AnyCanvas,
   buildBlurred,
   buildOuter,
   buildPhoneFrame,
+  buildQrLayer,
   buildWallpaper,
   type Ctx,
   drawComposition,
@@ -85,6 +87,7 @@ export function Preview({
   const prefs = usePrefs((p) => p.data);
   const wall = useAssetImage(assets, s.wallpaper.image?.id);
   const outerImg = useAssetImage(assets, s.outer.image?.id);
+  const qrIcon = useAssetImage(assets, s.qr?.icon?.id);
   const loads = useMemo(() => fontLoads(s), [s]);
   useEnsureFonts(loads);
   const cards = useCardLayouts();
@@ -96,6 +99,30 @@ export function Preview({
     [wall.bitmap, s.wallpaper],
   );
   const blurred = useMemo(() => buildBlurred(wallpaper, s.blur), [wallpaper, s.blur]);
+  const qr = s.qr;
+  const qrLayer = useMemo(
+    () => (qr?.on ? buildQrLayer({ qr }, qrIcon.bitmap) : null),
+    [qr, qrIcon.bitmap],
+  );
+
+  /* QR 碼讀得出來嗎：以手機畫面 PNG 的大小另外畫一張讀一次（停下 0.15 秒後；圖示還在讀時等它） */
+  const qrCheck = useQrCheck((st) => st.check);
+  useEffect(() => {
+    const q = s.qr;
+    if (!q?.on) {
+      useQrCheck.setState({ check: null });
+      return;
+    }
+    if (q.icon && qrIcon.status === 'loading') {
+      useQrCheck.setState({ check: { state: 'pending' } });
+      return;
+    }
+    const t = setTimeout(
+      () => useQrCheck.setState({ check: checkLockQr({ qr: q }, qrIcon.bitmap) }),
+      150,
+    );
+    return () => clearTimeout(t);
+  }, [s.qr, qrIcon.bitmap, qrIcon.status]);
   const outer = useMemo(
     () =>
       mode === 'full'
@@ -135,7 +162,7 @@ export function Preview({
       const ctx = c.getContext('2d') as Ctx | null;
       if (!ctx) return;
       const t = !playing && time >= duration - 1e-9 ? Number.POSITIVE_INFINITY : time;
-      const layers = { wallpaper, blurred };
+      const layers = { wallpaper, blurred, qr: qrLayer };
       if (mode === 'screen') {
         drawScreen(ctx, c.width, c.height, s, layers, cards, t);
         return;
@@ -145,7 +172,7 @@ export function Preview({
       drawScreen(sctx, screen.width, screen.height, s, layers, cards, t);
       drawComposition(ctx, outer, frame, screen, s.outer.side);
     },
-    [mode, s, cards, wallpaper, blurred, outer, frame, screen, duration, playing],
+    [mode, s, cards, wallpaper, blurred, qrLayer, outer, frame, screen, duration, playing],
   );
   usePlaybackFrame(playback.clock, draw);
 
@@ -266,6 +293,11 @@ export function Preview({
       {outerImg.status === 'missing' ? (
         <Notice tone="warning">{S.photoMissing.outer}</Notice>
       ) : null}
+      {qrCheck?.state === 'done' && !qrCheck.verdict.readable ? (
+        <Notice tone="danger">
+          <span data-testid="qr-unreadable">{S.qrUnreadable}</span>
+        </Notice>
+      ) : null}
       <ExportPanel
         ref={exportRef}
         title={S.exportTitle}
@@ -318,7 +350,7 @@ export function Preview({
           const st = useDoc.getState().data;
           return runExport(
             st,
-            { wallpaper: wall.bitmap, outer: outerImg.bitmap },
+            { wallpaper: wall.bitmap, outer: outerImg.bitmap, qrIcon: qrIcon.bitmap },
             {
               ...job,
               format: _settings.format as ExportFormat,

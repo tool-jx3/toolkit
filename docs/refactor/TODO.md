@@ -57,7 +57,7 @@
 
 | 併進 | 來源 | 授權 | 補什麼 | 工作量 |
 |---|---|---|---|---|
-| skill-card | 本站（2026-12-06 第一批沒做的；規格 1.8、D10、D12） | — | 打 `[` 時的關鍵字建議、說明文字的格式（粗體等）、特殊硬幣（不可破壞、切除）、點卡上的關鍵字看說明、卡片與技能格的拖曳排序 | 小～中 |
+| skill-card | 本站（2026-12-06 第一批沒做的；規格 1.8、D10、D12） | — | 說明文字的格式（粗體等）、特殊硬幣（不可破壞、切除）、點卡上的關鍵字看說明、卡片與技能格的拖曳排序 | 小～中 |
 | mystery-cast | 本站（2026-12-06 第一批沒做的；規格 1.7、D5） | — | 希望一覽的格子直接打數字改希望；依希望加權抽的第二種公平隨機；填寫連結的 QR code；把結果送去別的工具（劇本時間表的人物、房間 ZIP 的棋子）；玩家「當觀眾也可以」、一人演兩個角色 | 小～中 |
 | card-print | 本站（2026-12-06 引入時沒做的；規格 1.9、D5、D12、D13） | — | 其他工具的「送到卡牌列印」（技能卡的全部卡、線索道具的清單、證件與票券的正反面；`core/handoff` 要能一次交接一批檔或一個 ZIP，背面怎麼帶也要決定）；rpg-cards 的正背並排與交錯並排（印在同一面再對摺）；拼版也放進 PDF 壓縮器（把 `impose.ts`、`bookletPdf.ts` 搬進共用層） | 小～中 |
 | char-cutin | 本站（2026-11-27 引入時沒做的；規格 D13） | — | 和其他工具的連接：角色差分管理器、CCFOLIA 角色批次產生器「送到立繪切入產生器」一次帶進立繪與名字；做好的切入送到房間 ZIP 產生器；戰鬥追蹤器的行動順序拿來排 ROUND 編號 | 中 |
@@ -72,9 +72,7 @@
 | coc-sheet | 本站（原本參考的 QTR-Games/Eldritch-Ledger〔CC0〕2026-11 已經 404，組織沒有公開的 repo） | — | 幕間成長精靈：替勾選的技能一次擲骰、加上成長值（本站只有成長勾選框），照 CoC 7 版的成長規則自己做；可以和「CoC 日誌分析」共用規則（COC7e-Investigator 也有團後成長，未授權、只參考） | 小 |
 | char-chart | [utiyoso/cross-chart-maker](https://github.com/utiyoso/cross-chart-maker)（10-27～12-04，`5f4de9d`） | 未授權 | 四象限的外觀：依氣氛產生漸層背景加顆粒、標題與軸名的字型和描邊、自動配對比色、臉部圖示、對話框；10-29 文字預設改成白框黑字／黑框白字；11-01 加了臉部圖示的「指定色去背」（從外圍填滿、保留眼白）與「我的範本」（最多 10 組）；功能和本站重疊，優先度低；12-04 加「文字色をグラデーションに合わせる」：標題、軸名、十字線與沒有底板的文字依背景漸層的平均色相自動配色 | 小～中 |
 | anime-rig | [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（`2537dfc`，2026-12-05；同日已跟進圖層名稱、分開的手臂與「手放在身前」、姿勢待機、表情圖層與 9 種畫好的表情、成對的嘴、袖子／髮帶／領結的擺動，規格 1.16、F108～F115、D17～D28） | MIT | 還沒做的：原作「細かな動き」的其他部分（裙子的下擺、領帶、上衣與袖子的布料跟隨、胸口與肩膀的呼吸、頭飾的垂飾、雙腳著地與重心移動；本站 `skirt`、`necktie` 照舊是下身服裝、領口，D18、D25）；會話的動作（看旁邊時歪頭與聳肩、說話開頭點頭）與待機時的視線漂移；眼睛與嘴的輪廓變形（換畫時的變形、笑眼 < 0.5 時推下眼皮、困り眉等眼型參數、成對的嘴對齊唇線；本站是交叉淡化，D20、D21）；攝影機用嘴形係數選圓嘴（本站只用笑臉選笑嘴，D23）；播放頁的 iframe 嵌入（`embed.html`）；用真的 still2rig-psd 輸出驗證觀感（原作沒有樣本 PSD，D26）。和本站無關：拆圖層（See-through、Codex 的圖片生成、Python）、本機伺服器的 OBS 播放頁與外部程式切換表情 | 細部擺動與輪廓變形量大，要做另外評估；iframe 嵌入要先決定本站要不要做只有預覽的播放頁 | 中 |
-| handout-maker、lock-screen | 共用的 `core/qr`（qr-maker 的造型 QR 與讀得出來的檢查） | 本站 | 真的掃得出來的造型 QR 碼（點的形狀、中間放圖示），直接用 qr-maker 的設定 | 小 |
 | vhs-frame | [finnmckenty/NTSCRT](https://github.com/finnmckenty/NTSCRT)（`352b4dc`，2026-11-11；2026-11-10 收了 `2b3013d` 的螢光粉遮罩與光暈、比較原圖、數位攝影、Screen Loop，規格 1.11～1.17；2026-11-12 跟進 `352b4dc` 的方塊色〔Video 1〕、CD-ROM 格式、CCD 的反應、彩虹鋸齒、低光雜訊、銳利化的寬度、單場的掃描線、亮度鍵反過來與六組預設集，規格 1.18～1.21）＋ [ntsc-rs](https://github.com/ntsc-rs/ntsc-rs)（`8cfc510`） | NTSCRT **MIT**（2026-11-10 的 `2b41a5a` 起；它附的 RetroArch 著色器各有授權、大多 GPL，不讀；librashader MPL-2.0 不用）；ntsc-rs 的 crates/ntscrs MIT（crates/gui 是 GPL，不讀） | 還沒做的：影片輸入與影片匯出（使用者 2026-11-10 選的「5」不做）；NTSCRT 的關鍵影格時間軸（約 14 個預設集靠它：5 second glitch、Glitch pop、V Hold glitch…）與 Glitch 階段（電視與錄放影機的電路模擬，本站的撕裂、掉訊、追蹤條是另一種做法）；Screen Loop 的側角／上下角（透視）、消失點的漂移、色相漂移、自動曝光、延遲格數（規格 D38；播放中是最多 3 層的簡化預覽），以及靠這些的 4 個 Screen Loop 預設集；數位攝影的移動估計、固定位元率（D35、D43）、NTSCRT 新的畫質刻度（本站 DCT 照舊用 JPEG 的畫質，D44）、Downscale（數位攝影以外的縮小，Low Res 預設集）、預設集 Webcam (low quality)（和 Chunky webcam 幾乎一樣，D46）；NTSC 的其他解調濾波器（Box、梳形、2D）與 ntsc-rs 的其他約 50 個設定的介面（D37；Clean VHS、Medium VHS、Readable Text 等預設集要它們才換得準）；CRT 著色器的其他參數（D34，GPL 的著色器不讀，要自己設計） | 中～大 |
-| review-grid | [futakad/trpg-fullcourse](https://github.com/futakad/trpg-fullcourse) | 作者條款（只取點子） | 「TRPG 人生全餐」版型：把跑過的 8 個劇本排成一份菜單（1200×1600） | 小 |
 | session-calendar | [CyberDelaai/chronos-ui](https://github.com/CyberDelaai/chronos-ui) | MIT | 點日期輪流蓋上 5 種顏色的標記並畫進 PNG（其他功能本站大多已有；優先度低） | 小 |
 | lock-screen | [dearmysn1p3r/DearMySn1p3r_11](https://github.com/dearmysn1p3r/DearMySn1p3r_11) | 未授權 | 來電、視訊、簡訊對話、相簿四種畫面；通知的 App 類型 | 中 |
 | polaroid | [dearmysn1p3r/CHEKI_Maker](https://github.com/dearmysn1p3r/CHEKI_Maker) | 未授權 | cheki 尺寸、相框花紋、照片濾鏡與質感、多段文字、動態效果 GIF | 中 |
@@ -82,7 +80,7 @@
 | grid-maker 或 map-editor | [CyberDelaai/gridmap-ui](https://github.com/CyberDelaai/gridmap-ui) | MIT | 從地圖圖片偵測格線 | 小～中 |
 | character-editor | [756y/ccfolia_character_json_tool](https://github.com/756y/ccfolia_character_json_tool)（`289de62`，2026-12-04；11-19 看到 `cce18d6`）、[G909G09/Cocofolia-Setter](https://github.com/G909G09/Cocofolia-Setter) | 未授權 | 頭像（iconUrl）、表情差分（faces）。756y 11-19（`c9283b1`）加「匯入 ZIP」：讀立繪差分命名器（minyu3108/sprite-namer）輸出的 ZIP（根目錄的 `sprite-namer.json`：各組的 variant、各張的 path 與 desc），一次把 PNG 差分放進 faces、標籤自動寫成 `@差分-說明`；本站可以和 variant-manager 的匯出串起來。11-20～12-01（74 個 commit，多半是介面、主題、貓爪裝飾）：整頁拖放自動判斷房間 ZIP／差分 ZIP／圖片；圖片收 PNG、JPEG、GIF、WebP（每張 5 MB 以下）；差分名稱批次修改的「偵測共同前綴」；SAN 最大值自動配合（可關）；大成功、大失敗的差分名稱不加 @；房間 ZIP 的讀寫照舊（README 把房間 ZIP 列為第一推薦的匯入方式）；12-04 加了「清空全部差分」鈕（要確認），`index.html` 重新排版，其他功能沒變 | 中 |
 | scenario-text | [kanokanochan/scenario-to-ccfolia](https://github.com/kanokanochan/scenario-to-ccfolia)、[kai-maru9/ccfolia-paste](https://github.com/kai-maru9/ccfolia-paste) | 未授權（前者內含 AGPL 的 MuPDF，只參考功能，PDF 用 pdf.js） | PDF／TXT 匯入、整理貼上的文字；掃描檔（選不到文字的 PDF）之後可以接 [naptha/tesseract.js](https://github.com/naptha/tesseract.js)（Apache-2.0，語言模型第一次用時下載） | 中 |
-| cutin、coc-typesetter | [G909G09/Cocofolia-Setter](https://github.com/G909G09/Cocofolia-Setter) | 未授權 | 配合演出長度的無聲 MP3（cutin）；CoC 6 版 → 7 版數值換算（coc-typesetter） | 小 |
+| cutin | [G909G09/Cocofolia-Setter](https://github.com/G909G09/Cocofolia-Setter) | 未授權 | 配合演出長度的無聲 MP3（coc-typesetter 的 6 版 → 7 版數值換算 2026-12-06 做了） | 小 |
 | （簡轉繁） | [756y/TXT-](https://github.com/756y/TXT-) | 未授權 | 簡體轉繁體（scenario-text 或 log-converter）。`2343c89`（2026-12-01）起也讀 .html／.htm：只轉標籤之間的文字（含網頁標題），標籤、屬性、註解、`<script>`／`<style>` 照原樣，非 UTF-8 的 HTML 一併把編碼宣告改成 UTF-8；編碼依序判斷 BOM → UTF-8 → HTML 的宣告 → GB18030／Big5；左右並排的網頁預覽。字形用 OpenCC 的台灣正體字典（原作從 jsDelivr 載入 opencc-js 1.0.5；本站要做就從 npm 打包，npm 上 opencc-js 1.4.2 標「MIT AND Apache-2.0」），大陸→台灣用語是可選的對照表（作者自己的表）。CCFOLIA 的 HTML 日誌也能直接轉 | 小 |
 | pair-maker | [dearmysn1p3r/DearMySn1p3r_24](https://github.com/dearmysn1p3r/DearMySn1p3r_24)、[_25](https://github.com/dearmysn1p3r/DearMySn1p3r_25) | 未授權 | PC 設定資料表、自我介紹卡兩個版型 | 小～中 |
 | prose-card | [dearmysn1p3r/DearMySn1p3r_12](https://github.com/dearmysn1p3r/DearMySn1p3r_12)、[_47](https://github.com/dearmysn1p3r/DearMySn1p3r_47) | 未授權 | 尺寸、對話行樣式、筆記本橫線與裝飾、作品組；原作 10-24 加了自訂 HTML／CSS 裝飾層，之後只有 10-25 的小修，可以讀了 | 小～中 |
@@ -122,7 +120,7 @@
 
 - CI（`.github/workflows/deploy.yml`）固定在 `ubuntu-24.04`：`ubuntu-latest` 已經是 26.04，Playwright 1.56.1 不支援在那裡裝 Chromium（開每一頁的 smoke 要用）。升 Playwright 到支援 26.04 的版本時改回 `ubuntu-latest`，e2e 的本機環境也一起看（2026-12-06）。
 - e2e 在這個雲端環境（Chromium 158）main 上也失敗的 9 項（2026-12-06 全部跑一次時發現，PR 之前的 main `4b7cda4` 同樣失敗；CI 不跑 e2e）：acrylic-goods 的 F28 沉浸模式與搖搖樂、char-chart 的連線清單、geo-bloom 和原作逐值相同（雜湊不同，可能是 Math 的差異）、music-frame 的 MP4、room-zip 的淡入淡出動態圖兩項、scratch-card 的進階設定（`align-items` 讀成 `flow-start`）、session-calendar 送到團報產生器。要分清楚是瀏覽器版本還是真的退步。
-- scratch-card 的分享連結頁「直接刮開」後的彩帶飛出右邊，300 px 寬時頁面可以橫向捲動（e2e `scratch-card.spec.ts` 的 F50、F51 約一半失敗，main 上一樣；2026-12-06）：彩帶的容器要裁切。
+- scratch-card 匯出的互動 HTML 也有分享連結頁那種一兩格的橫向捲動（2026-12-06 驗證時發現，這次不改）：卡片的等比縮小同樣靠 ResizeObserver（`engine.ts` 的 `fitToHost`），視窗剛變窄到下一次畫面更新之間卡片還是原尺寸。分享連結頁的修法是卡片那一列左右裁切到頁面的邊（規格 F51、第 5 節），互動 HTML 的外框（`exportHtml.ts`、`markup.ts`）可以照做；改的時候匯出檔的位元組會變，F49 的測試與視覺基準一起看。
 - cross-section 拖曳設備時把不動的部分快取起來（規格 D26）：12 層、191 件的建築拖曳時約 18～20 fps；列車很輕（10 節 52 件重畫 3.4 ms）。
   要處理圖層順序（光與暗、PL 的偽裝、房間 ZIP 的偽裝色差），第一批與第二批都沒做（2026-11-27）。
 - cross-section 房間 ZIP 的三種遮罩（暗的鐵捲門、濃霧、禁止進入的牌子）與 map-fx 的房間遮罩樣式相近：第二個要用「靜態的一張遮罩圖」的工具出現時，

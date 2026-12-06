@@ -30,6 +30,7 @@ import {
 } from '@/ui';
 import {
   type Cell,
+  COURSES,
   cleanTag,
   IMAGE_RATIOS,
   type ImageRatio,
@@ -193,7 +194,7 @@ export function LayoutSection() {
           options={VIEW_MODES.map((v) => ({ value: v, label: S.views[v] }))}
         />
       </Field>
-      <Field label={S.ratio} hint={view === 'grid' ? S.ratioHint : S.ratioListHint}>
+      <Field label={S.ratio} hint={S.ratioHint[view]}>
         <Segmented<ImageRatio>
           value={ratio}
           onValueChange={setRatio}
@@ -259,6 +260,7 @@ export function CellsSection({ bitmaps }: { bitmaps: Bitmaps }) {
   const toast = useToast();
   const { place } = usePlaceImages();
   const full = cells.length >= LIMITS.cells;
+  const course = useReview((s) => s.data.view === 'course');
   return (
     <Section
       title={S.sectionCells}
@@ -297,6 +299,7 @@ export function CellsSection({ bitmaps }: { bitmaps: Bitmaps }) {
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="text-xs text-muted">
                   {label}
+                  {course ? S.courseOf(COURSES[index]) : ''}
                   {c.rule.trim() ? ` · ${c.rule.trim()}` : ''}
                 </span>
                 <span
@@ -367,7 +370,9 @@ export function CellEditor({ bitmaps }: { bitmaps: Bitmaps }) {
   const set = (key: CellText) => (v: string) => setCellText(cell.id, key, v);
   return (
     <div id="rg-cell-editor" className="scroll-mt-16">
-      <Section title={S.sectionCell(index + 1)}>
+      <Section
+        title={`${S.sectionCell(index + 1)}${view === 'course' ? S.courseOf(COURSES[index]) : ''}`}
+      >
         <div className="flex flex-col gap-3" data-testid="cell-editor" data-cell={cell.id}>
           <Field label={S.cellImage} hint={S.cellImageHint}>
             <ImageField
@@ -409,7 +414,7 @@ export function CellEditor({ bitmaps }: { bitmaps: Bitmaps }) {
           <TagPicker cell={cell} />
           <Field
             label={S.comment}
-            hint={view === 'list' ? S.commentHintList : S.commentHintGrid}
+            hint={S.commentHint[view]}
             labelSuffix={`${count(cell.comment)}／${LIMITS.comment}`}
           >
             <TextArea

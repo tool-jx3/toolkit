@@ -117,6 +117,84 @@ export function insertMark(
   return { text: text.slice(0, s) + mark + text.slice(e), caret: s + mark.length };
 }
 
+/* ---------- 打 `[` 時的建議（規格 F45） ---------- */
+
+/** 建議清單最多列幾個（多的請多打幾個字縮小範圍） */
+export const SUGGEST_MAX = 50;
+
+/** 游標前面還沒關上的 `[`：start＝`[` 的位置，query＝`[` 到游標之間的字 */
+export interface MarkQuery {
+  start: number;
+  query: string;
+}
+
+/**
+ * 游標是不是在「`[` 之後、還沒打 `]`」的地方：往前找同一行最近的 `[`，中間不能有 `]`，
+ * 查詢的字最長 MARK_MAX 個；不是時 null。
+ */
+export function markQueryAt(text: string, caret: number): MarkQuery | null {
+  const c = Math.max(0, Math.min(caret, text.length));
+  for (let i = c - 1; i >= 0 && c - 1 - i <= MARK_MAX; i--) {
+    const ch = text[i];
+    if (ch === '[') return { start: i, query: text.slice(i + 1, c) };
+    if (ch === ']' || ch === '\n') return null;
+  }
+  return null;
+}
+
+export type MarkSuggestion =
+  | { kind: 'keyword'; name: string; keyword: Keyword }
+  | { kind: 'coin'; name: string; n: number }
+  | { kind: 'pack'; name: string; status: PackStatus };
+
+const isCoinName = (name: string) => COIN.test(name.normalize('NFKC').trim());
+
+/**
+ * 建議清單：自己的關鍵字 → 硬幣1～9 → 素材包的狀態效果，名字包含查詢的字（比對方式同 markKey）；
+ * 每一組裡名字以查詢開頭的排前面，其他照原本的順序。一個名字只列一次，而且只列說明裡真的會那樣畫的
+ * （同名時硬幣 → 關鍵字 → 狀態效果，同 resolveMark）。最多 limit 個；total 是全部符合的數量。
+ */
+export function suggestMarks(
+  query: string,
+  ctx: MarkContext,
+  limit = SUGGEST_MAX,
+): { items: MarkSuggestion[]; total: number } {
+  const q = markKey(query);
+  const coins = Array.from(
+    { length: 9 },
+    (_, i): MarkSuggestion => ({ kind: 'coin', name: `硬幣${i + 1}`, n: i + 1 }),
+  );
+  const seen = new Set(coins.map((c) => markKey(c.name)));
+  const group = (list: MarkSuggestion[]): MarkSuggestion[] => {
+    const head: MarkSuggestion[] = [];
+    const rest: MarkSuggestion[] = [];
+    for (const it of list) {
+      const key = markKey(it.name);
+      if (!key || seen.has(key) || isCoinName(it.name) || !key.includes(q)) continue;
+      seen.add(key);
+      (key.startsWith(q) ? head : rest).push(it);
+    }
+    return [...head, ...rest];
+  };
+  const all = [
+    ...group(ctx.keywords.map((k) => ({ kind: 'keyword', name: k.name.trim(), keyword: k }))),
+    ...coins.filter((c) => markKey(c.name).includes(q)),
+    ...group([...ctx.packStatus.values()].map((s) => ({ kind: 'pack', name: s.name, status: s }))),
+  ];
+  return { items: all.slice(0, Math.max(0, limit)), total: all.length };
+}
+
+/** 選了建議：把 `[查詢`（連同游標後面緊接的 `]`）換成 `[名字]`，游標放在 `]` 後面 */
+export function completeMark(
+  text: string,
+  q: MarkQuery,
+  caret: number,
+  name: string,
+): { text: string; caret: number } {
+  const c = Math.max(q.start, Math.min(caret, text.length));
+  return insertMark(text, q.start, text[c] === ']' ? c + 1 : c, name);
+}
+
 /** 說明裡用到、但找不到的標記（給提醒用；不重複） */
 export function unknownMarks(text: string, ctx: MarkContext): string[] {
   const index = keywordIndex(ctx.keywords);

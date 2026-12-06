@@ -10,7 +10,8 @@ import { S } from './strings';
 /** 附圖與背景圖的長邊上限 */
 export const IMAGE_MAX_SIDE = 2048;
 
-export type ImageSlot = 'image' | 'bg';
+/** 附圖、背景圖、QR 碼中間的圖示（2026-12-06） */
+export type ImageSlot = 'image' | 'bg' | 'qr';
 
 export interface BatchNotice {
   title: string;
@@ -38,6 +39,8 @@ export async function loadImageFiles(
         h.image = ref;
         h.imageSize = DEFAULT_IMAGE_SIZE;
         h.imageFilter = 'none';
+      } else if (slot === 'qr') {
+        if (h.qr) h.qr.icon = ref;
       } else h.bg.image = ref;
     });
     if (!persisted) notes.push(S.imageNotSaved);
@@ -59,6 +62,8 @@ export async function loadImageFiles(
 export function clearImage(slot: ImageSlot): void {
   editActive((h) => {
     if (slot === 'image') h.image = null;
-    else h.bg.image = null;
+    else if (slot === 'qr') {
+      if (h.qr) h.qr.icon = null;
+    } else h.bg.image = null;
   });
 }

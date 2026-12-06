@@ -10,7 +10,8 @@ import {
   compareFontUses,
   layoutCompare,
 } from './compare';
-import { cardFontUses, type LayoutEnv, layoutCard } from './layout';
+import { layoutView, viewFontUses } from './course';
+import type { LayoutEnv } from './layout';
 import type { ReviewState } from './model';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -34,7 +35,7 @@ export function layoutEnv(
 }
 
 /** 載入卡片用到的字；有新載入的字時回傳 true（呼叫端重畫） */
-export const loadCardFonts = (d: ReviewState): Promise<boolean> => loadSceneFonts(cardFontUses(d));
+export const loadCardFonts = (d: ReviewState): Promise<boolean> => loadSceneFonts(viewFontUses(d));
 
 /** 輸出的倍率：想要的倍率，但超過瀏覽器能畫的大小時自動降低 */
 export function outputScale(width: number, height: number, desired: number): number {
@@ -49,16 +50,16 @@ export interface RenderResult {
   scale: number;
 }
 
-/** 心得卡片的 PNG */
+/** 心得卡片（九宮格、清單、全餐）的 PNG */
 export async function renderCardPng(
   d: ReviewState,
   images: ReadonlyMap<string, CanvasImageSource>,
   desired: number,
 ): Promise<RenderResult> {
   await loadCardFonts(d);
-  const base = layoutCard(d, layoutEnv(images));
+  const base = layoutView(d, layoutEnv(images));
   const scale = outputScale(base.width, base.height, desired);
-  const lay = layoutCard(d, layoutEnv(images, scale));
+  const lay = layoutView(d, layoutEnv(images, scale));
   const canvas = renderScene({ width: lay.width, height: lay.height }, lay.nodes, { scale });
   const blob = await canvasToBlob(canvas, 'image/png');
   return { blob, width: canvas.width, height: canvas.height, scale };

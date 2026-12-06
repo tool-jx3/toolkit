@@ -9,8 +9,8 @@ import { downloadBlob } from '@/core/files';
 import { drawScene, type HitRegion, hitRegionAt } from '@/core/scene';
 import { Button, isEditableTarget, Notice, Segmented, Stage, useToast, WindowDrop } from '@/ui';
 import { LayoutCanvas } from '@/ui/LayoutCanvas';
-import { cardFontUses, layoutCard } from './layout';
-import { imageIds } from './model';
+import { layoutView, viewFontUses } from './course';
+import { COURSES, imageIds } from './model';
 import { layoutEnv, loadCardFonts, outputScale, renderCardPng } from './render';
 import { revealSection } from './reveal';
 import {
@@ -42,7 +42,7 @@ export function PreviewArea() {
   const { place } = usePlaceImages();
 
   /* 字型：用到的字載入後重新排版（字寬會變） */
-  const fontsKey = useMemo(() => JSON.stringify(cardFontUses(d)), [d]);
+  const fontsKey = useMemo(() => JSON.stringify(viewFontUses(d)), [d]);
   const [fontTick, setFontTick] = useState(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: fontsKey 代表用到的字
   useEffect(() => {
@@ -56,7 +56,7 @@ export function PreviewArea() {
   }, [fontsKey]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick 在字型載好後重新排版
-  const layout = useMemo(() => layoutCard(d, layoutEnv(bitmaps)), [d, bitmaps, fontTick]);
+  const layout = useMemo(() => layoutView(d, layoutEnv(bitmaps)), [d, bitmaps, fontTick]);
 
   const canvas = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
@@ -78,7 +78,10 @@ export function PreviewArea() {
       const cell = d.cells.find((x) => x.id === c.id);
       out.push({
         key: `cell:${c.id}`,
-        label: S.regionCell(i + 1, cell?.title.trim() ?? ''),
+        label:
+          d.view === 'course'
+            ? S.regionCourse(i + 1, COURSES[i] ?? '', cell?.title.trim() ?? '')
+            : S.regionCell(i + 1, cell?.title.trim() ?? ''),
         box: c.box,
         radius: d.view === 'list' ? 24 : undefined,
       });
@@ -179,6 +182,7 @@ export function PreviewArea() {
 function ExportBar({ width: baseW, height: baseH }: { width: number; height: number }) {
   const toast = useToast();
   const scale = usePrefs((s) => s.data.scale);
+  const view = useReview((s) => s.data.view);
   const [busy, setBusy] = useState(false);
   /* 輸出大小：版面 × 倍率（太大時自動降低，見 outputScale） */
   const s = outputScale(baseW, baseH, scale);
@@ -191,7 +195,7 @@ function ExportBar({ width: baseW, height: baseH }: { width: number; height: num
       const images = await loadAssetBitmaps(assets, imageIds(now));
       const want = usePrefs.getState().data.scale;
       const r = await renderCardPng(now, images, want);
-      const name = `${now.view === 'grid' ? S.fileGrid : S.fileList}.png`;
+      const name = `${S.files[now.view]}.png`;
       downloadBlob(r.blob, name);
       toast({ title: S.downloadDone(name), tone: 'success' });
       if (r.scale < want - 1e-6)
@@ -232,7 +236,7 @@ function ExportBar({ width: baseW, height: baseH }: { width: number; height: num
           {S.exportSize(width, height)}
         </span>
       </div>
-      <p className="m-0 text-xs text-muted">{S.exportNote}</p>
+      <p className="m-0 text-xs text-muted">{S.exportNote[view]}</p>
     </section>
   );
 }

@@ -5,6 +5,7 @@
  *
  * 座標與大小一律以「畫面 px」計（＝匯出 1 倍的像素）；匯出 2 倍時整張乘 2。
  */
+import { normalizeQrEmbed, type QrEmbed, qrEmbedDefaults } from '@/core/qr';
 
 /* ---------- 主題 ---------- */
 
@@ -120,6 +121,31 @@ export const EXTRA_MAX = 80;
 /** 清單最多幾張（自訂的防呆） */
 export const HANDOUT_MAX = 60;
 
+/* ---------- QR 碼（2026-12-06，規格 1.7） ---------- */
+
+/** QR 碼放在哪個角：右下、左下、右上、左上 */
+export const QR_CORNERS = ['br', 'bl', 'tr', 'tl'] as const;
+export type QrCorner = (typeof QR_CORNERS)[number];
+/** QR 碼的邊長（畫面 px）；離邊緣的距離固定 QR_INSET */
+export const QR_SIZE_RANGE = { min: 48, max: 600 } as const;
+export const QR_DEFAULT_SIZE = 112;
+export const QR_INSET = 20;
+
+/** 一張的 QR 碼：內容與造型（core/qr 的 QrEmbed）＋開關、角、大小 */
+export interface HandoutQr extends QrEmbed {
+  on: boolean;
+  corner: QrCorner;
+  size: number;
+}
+
+/** 第一次打開 QR 碼時的設定 */
+export const newHandoutQr = (): HandoutQr => ({
+  ...qrEmbedDefaults(),
+  on: true,
+  corner: 'br',
+  size: QR_DEFAULT_SIZE,
+});
+
 /* ---------- 狀態 ---------- */
 
 /** 資產庫裡的一張圖 */
@@ -161,6 +187,8 @@ export interface Handout {
   /** 文字與框線的顏色（#rrggbb） */
   textColor: string;
   extra: Extras;
+  /** QR 碼（只在打開過時有；沒有＝不畫，存檔與輸出和以前相同） */
+  qr?: HandoutQr;
 }
 
 export interface HandoutState {
@@ -453,7 +481,38 @@ export function normalizeHandout(raw: unknown, id?: string): Handout {
     bgColor: normalizeColor(o.bgColor, d.bgColor, true),
     textColor: normalizeColor(o.textColor, d.textColor),
     extra,
+    ...(o.qr && typeof o.qr === 'object' ? { qr: normalizeHandoutQr(o.qr) } : {}),
   };
+}
+
+/** QR 碼的整理（缺欄位補預設、超出範圍夾回） */
+export function normalizeHandoutQr(raw: unknown): HandoutQr {
+  const o = obj(raw);
+  return {
+    ...normalizeQrEmbed(o),
+    on: o.on !== false,
+    corner: pick(QR_CORNERS, o.corner, 'br'),
+    size: Math.round(num(o.size, QR_DEFAULT_SIZE, QR_SIZE_RANGE.min, QR_SIZE_RANGE.max)),
+  };
+}
+
+/** QR 碼的最大邊長：不超過上限，也不超過這張的短邊扣掉兩邊的距離 */
+export const qrMaxSize = (h: Pick<Handout, 'width' | 'height'>): number =>
+  Math.max(
+    QR_SIZE_RANGE.min,
+    Math.min(QR_SIZE_RANGE.max, Math.min(h.width, h.height) - QR_INSET * 2),
+  );
+
+/** QR 碼的位置與邊長（畫面 px，整數）；沒有打開時 null */
+export function qrBox(
+  h: Pick<Handout, 'width' | 'height' | 'qr'>,
+): { x: number; y: number; size: number } | null {
+  const q = h.qr;
+  if (!q?.on) return null;
+  const size = Math.round(Math.min(q.size, qrMaxSize(h)));
+  const x = q.corner === 'br' || q.corner === 'tr' ? h.width - QR_INSET - size : QR_INSET;
+  const y = q.corner === 'br' || q.corner === 'bl' ? h.height - QR_INSET - size : QR_INSET;
+  return { x: Math.round(x), y: Math.round(y), size };
 }
 
 /** 整份的整理：至少一張、最多 HANDOUT_MAX 張、id 不重複 */
@@ -478,6 +537,7 @@ export function normalizeState(raw: unknown, fallback: () => HandoutState): Hand
 export const handoutAssetIds = (h: Handout): string[] => [
   ...(h.image ? [h.image.id] : []),
   ...(h.bg.image ? [h.bg.image.id] : []),
+  ...(h.qr?.icon ? [h.qr.icon.id] : []),
 ];
 
 /** 整份用到的圖 */

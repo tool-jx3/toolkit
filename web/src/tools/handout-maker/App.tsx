@@ -24,6 +24,7 @@ import {
   ColorSection,
   FontSection,
   ImageSection,
+  QrSection,
   SizeSection,
   TextSection,
   TextureSection,
@@ -102,6 +103,7 @@ function Settings() {
         <div className="flex min-w-0 flex-col gap-3">
           <ImageSection onFiles={(f) => load('image', f)} />
           <BgSection onFiles={(f) => load('bg', f)} />
+          <QrSection onIconFiles={(f) => load('qr', f)} />
         </div>
       ),
     },

@@ -12,6 +12,8 @@ import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
+import { checkQrPixels } from '../../src/core/qr/check';
+import { buildQrEmbed, type QrEmbed } from '../../src/core/qr/embed';
 import { getTool, outputDir } from '../../src/registry';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
@@ -46,6 +48,7 @@ interface Handout {
   bgColor: string;
   textColor: string;
   extra: Record<string, string>;
+  qr?: QrEmbed & { on: boolean; corner: string; size: number };
 }
 
 /* ---------- 共用 ---------- */
@@ -607,6 +610,176 @@ test('附圖：載入、大小、濾鏡（和 CSS 濾鏡同色）、拿掉；換
 });
 
 /* ---------- 尺寸、匯出、複製 ---------- */
+
+/* ---------- QR 碼（2026-12-06） ---------- */
+
+/** 匯出的 PNG 裡 QR 碼那一塊（box 是畫面 px）照每一格的顏色讀回來 */
+function readQrIn(
+  png: ReturnType<typeof readPng>,
+  qr: QrEmbed,
+  box: { x: number; y: number; size: number },
+  scale: number,
+  icon: { width: number; height: number } | null = null,
+) {
+  const px = box.size * scale;
+  const built = buildQrEmbed(qr, px, icon);
+  if (!built.ok) throw new Error(built.error);
+  const pixels = new Uint8ClampedArray(px * px * 4);
+  for (let y = 0; y < px; y++)
+    for (let x = 0; x < px; x++)
+      pixels.set(png.at(box.x * scale + x, box.y * scale + y), (y * px + x) * 4);
+  const hidden = built.scene.hidden;
+  return checkQrPixels({
+    pixels,
+    width: px,
+    height: px,
+    grid: built.scene.grid,
+    expected: built.code,
+    skip: hidden
+      ? (r, c) => r >= hidden.r0 && r < hidden.r1 && c >= hidden.c0 && c < hidden.c1
+      : undefined,
+  });
+}
+
+test('QR 碼：320 寬打開 QR 碼的設定沒有橫向捲動（F38）', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const errors = await open(page);
+  await tab(page, '圖片').click();
+  await page.getByRole('switch', { name: '加 QR 碼' }).click();
+  await expect(page.getByTestId('qr-embed-check')).toHaveAttribute('data-state', 'ok');
+  await noHorizontalScroll(page);
+  expect(errors).toEqual([]);
+});
+
+test('QR 碼：一格小於 4 px 時提醒，照匯出的倍率算；只是提醒，照樣畫（F37、D29）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await tab(page, '圖片').click();
+  await page.getByRole('switch', { name: '加 QR 碼' }).click();
+  const check = page.getByTestId('qr-embed-check');
+  await expect(check).toHaveAttribute('data-state', 'ok');
+  const size = page.getByRole('spinbutton', { name: 'QR 碼的大小' });
+  await size.fill('60');
+  await size.press('Enter');
+  /* 2 倍（預設）：120 px，第 2 版連留白 29 格 → 一格 4 px，剛好不提醒 */
+  await expect(check).toHaveAttribute('data-state', 'ok');
+  await expect(check).toContainText('讀得出來（第 2 版，一格約 4 px）。');
+  /* 1 倍：60 px → 一格 2 px，提醒色 */
+  await setScale(page, 100);
+  await expect(check).toHaveAttribute('data-state', 'small');
+  await expect(page.getByTestId('qr-embed-small')).toHaveText(
+    '一格只有約 2 px，手機鏡頭可能掃不到，建議放大或縮短內容。',
+  );
+  await expect(check.locator('[data-tone="warning"]')).toBeVisible();
+  /* 照樣畫：匯出的 PNG 照每一格讀得出來 */
+  const h = await active(page);
+  const png = readPng((await exportOne(page)).bytes);
+  expect([png.width, png.height]).toEqual([384, 528]);
+  const r = readQrIn(png, h.qr!, { x: 384 - 20 - 60, y: 528 - 20 - 60, size: 60 }, 1);
+  expect(r.decoded.ok && r.decoded.text).toBe('https://example.com/');
+  /* 放大到 120（一格 4 px）就不提醒 */
+  await size.fill('120');
+  await size.press('Enter');
+  await expect(check).toHaveAttribute('data-state', 'ok');
+  await expect(check).toContainText('讀得出來（第 2 版，一格約 4 px）。');
+  await expect(page.getByTestId('qr-embed-small')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('QR 碼：打開、讀得出來的檢查、匯出的 PNG 掃得出來、外觀與圖示、位置與大小、關掉時輸出不變（F33～F38）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  /* 打開之前先匯出一張（之後關掉時要逐位元組相同） */
+  const before = await exportOne(page);
+  await tab(page, '圖片').click();
+  const toggle = page.getByRole('switch', { name: '加 QR 碼' });
+  await expect(toggle).not.toBeChecked();
+  expect((await active(page)).qr).toBeUndefined();
+  await toggle.click();
+  const check = page.getByTestId('qr-embed-check');
+  await expect(check).toHaveAttribute('data-state', 'ok');
+  await expect(check).toContainText('讀得出來（第 2 版');
+  let h = await active(page);
+  expect(h.qr).toMatchObject({
+    on: true,
+    corner: 'br',
+    size: 112,
+    data: 'https://example.com/',
+    look: 'plain',
+    dots: 'look',
+    icon: null,
+  });
+
+  /* 匯出 2 倍：右下角（離邊 20 px、112 px）掃得出來 */
+  let out = await exportOne(page);
+  let png = readPng(out.bytes);
+  expect([png.width, png.height]).toEqual([768, 1056]);
+  let r = readQrIn(png, h.qr!, { x: 384 - 20 - 112, y: 528 - 20 - 112, size: 112 }, 2);
+  expect(r.decoded.ok && r.decoded.text).toBe('https://example.com/');
+  expect(r.finders).toEqual([true, true, true]);
+
+  /* 內容、外觀、點的形狀、位置、大小 */
+  const data = page.getByTestId('qr-embed-data');
+  await data.fill('線索：https://example.com/第二章');
+  await data.blur();
+  await choose(page, page.getByTestId('qr-embed-look'), '血書');
+  await choose(page, page.getByTestId('qr-embed-dots'), '圓葉形');
+  await page.getByRole('radio', { name: '左上' }).click();
+  const size = page.getByRole('spinbutton', { name: 'QR 碼的大小' });
+  await size.fill('160');
+  await size.press('Enter');
+  await expect(check).toHaveAttribute('data-state', 'ok');
+  h = await active(page);
+  expect(h.qr).toMatchObject({ look: 'blood', dots: 'classy-rounded', corner: 'tl', size: 160 });
+  await setScale(page, 100);
+  out = await exportOne(page);
+  png = readPng(out.bytes);
+  r = readQrIn(png, h.qr!, { x: 20, y: 20, size: 160 }, 1);
+  expect(r.decoded.ok && r.decoded.text).toBe('線索：https://example.com/第二章');
+  /* 血書的米白底 */
+  const bg = png.at(22, 22);
+  expect(Math.abs(bg[0] - 0xf6) + Math.abs(bg[1] - 0xef) + Math.abs(bg[2] - 0xe6)).toBeLessThan(8);
+
+  /* 中間的圖示：等級 H，照樣掃得出來 */
+  await page
+    .getByRole('group', { name: '中間的圖示' })
+    .locator('input[type=file]')
+    .setInputFiles(file('logo.png', await solidPng([200, 40, 40, 255], 64, 64)));
+  await expect(page.getByTestId('qr-embed-icon')).toHaveText('logo.png');
+  await expect(check).toHaveAttribute('data-state', 'ok');
+  h = await active(page);
+  expect(h.qr?.icon).toMatchObject({ name: 'logo.png', width: 64, height: 64 });
+  out = await exportOne(page);
+  png = readPng(out.bytes);
+  r = readQrIn(png, h.qr!, { x: 20, y: 20, size: 160 }, 1, { width: 64, height: 64 });
+  expect(r.decoded.ok && r.decoded.ecl).toBe('H');
+  expect(r.decoded.ok && r.decoded.text).toBe('線索：https://example.com/第二章');
+  /* 圖示在正中央 */
+  expect(png.at(20 + 80, 20 + 80)).toEqual([200, 40, 40, 255]);
+
+  /* 太小放不下：說明，不畫 */
+  await data.fill('a'.repeat(1000));
+  await data.blur();
+  await size.fill('48');
+  await size.press('Enter');
+  await expect(page.getByTestId('qr-embed-error')).toContainText('QR 碼太小');
+
+  /* 重新整理後還在；關掉之後匯出和打開之前逐位元組相同（設定留著） */
+  await page.reload();
+  await tab(page, '圖片').click();
+  await expect(page.getByRole('switch', { name: '加 QR 碼' })).toBeChecked();
+  await setScale(page, 200);
+  await page.getByRole('switch', { name: '加 QR 碼' }).click();
+  expect((await active(page)).qr).toMatchObject({ on: false, size: 48 });
+  const after = await exportOne(page);
+  expect(Buffer.from(after.bytes).equals(Buffer.from(before.bytes))).toBe(true);
+  /* 復原回到打開的狀態 */
+  await page.keyboard.press('Control+z');
+  await expect(page.getByRole('switch', { name: '加 QR 碼' })).toBeChecked();
+  expect(errors).toEqual([]);
+});
 
 test('對齊 24 px：寬高取 24 的倍數、顯示格數；不對齊時 ±10（F23、F24）', async ({ page }) => {
   const errors = await open(page);

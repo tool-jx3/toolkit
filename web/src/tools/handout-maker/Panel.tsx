@@ -2,11 +2,12 @@
  * 設定欄的三個分頁：
  * - 內容：主題（＋套用範例）、標題、主題專用的文字、本文、字級、對齊、狀態印章；
  * - 外觀：字型、背景色與文字顏色、紙張質感、大小（含對齊 24 px）；
- * - 圖片：附圖（大小、濾鏡）、背景圖（擺法、模糊、色調、不透明度）。
+ * - 圖片：附圖（大小、濾鏡）、背景圖（擺法、模糊、色調、不透明度）、QR 碼（2026-12-06）。
  * 只有這個主題用得到的欄位才出現（規格 F02）。
  */
 import { Image as ImageIcon, ImagePlus, LayoutTemplate, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useAssetImage } from '@/core/assets';
 import {
   Button,
   ColorField,
@@ -15,6 +16,7 @@ import {
   FileDrop,
   GestureScope,
   NumberInput,
+  QrEmbedFields,
   Section,
   Segmented,
   Select,
@@ -46,7 +48,12 @@ import {
   IMAGE_FILTER_IDS,
   IMAGE_SIZE_RANGE,
   type ImageFilterId,
+  newHandoutQr,
   normalizeColor,
+  QR_CORNERS,
+  QR_SIZE_RANGE,
+  type QrCorner,
+  qrMaxSize,
   SIZE_RANGE,
   SIZE_STEP,
   STAMP_IDS,
@@ -60,7 +67,9 @@ import {
   TITLE_MAX,
   unifyNewlines,
 } from './model';
+import { useQrCheck } from './qrcheck';
 import {
+  assets,
   editActive,
   gesture,
   resetColor,
@@ -609,6 +618,80 @@ export function BgSection({ onFiles }: { onFiles: (files: File[]) => void }) {
           onCommit={gesture.commit}
         />
       </Field>
+    </Section>
+  );
+}
+
+/* ---------- QR 碼（2026-12-06，規格 1.7） ---------- */
+
+export function QrSection({ onIconFiles }: { onIconFiles: (files: File[]) => void }) {
+  const h = useActiveSel((x) => ({ qr: x.qr, width: x.width, height: x.height }));
+  const check = useQrCheck((st) => st.check);
+  const icon = useAssetImage(assets, h.qr?.on ? h.qr.icon?.id : undefined);
+  const q = h.qr;
+  const on = !!q?.on;
+  const max = qrMaxSize(h);
+  return (
+    <Section title={S.secQr}>
+      <Field label={S.qrOn} layout="inline" hint={S.qrOnHint}>
+        <Toggle
+          checked={on}
+          data-testid="qr-toggle"
+          onCheckedChange={(v) =>
+            editActive((d) => {
+              if (d.qr) d.qr.on = v;
+              else if (v) d.qr = newHandoutQr();
+            })
+          }
+        />
+      </Field>
+      {q && on ? (
+        <>
+          <QrEmbedFields
+            value={q}
+            gesture={gesture}
+            check={check ?? { state: 'pending' }}
+            iconMissing={icon.status === 'missing'}
+            onIconFiles={onIconFiles}
+            onChange={(next) =>
+              editActive((d) => {
+                if (!d.qr) return;
+                d.qr.data = next.data;
+                d.qr.look = next.look;
+                d.qr.dots = next.dots;
+                d.qr.icon = next.icon;
+                d.qr.iconSize = next.iconSize;
+              })
+            }
+          />
+          <Field label={S.qrCorner}>
+            <Segmented<QrCorner>
+              value={q.corner}
+              onValueChange={(v) =>
+                editActive((d) => {
+                  if (d.qr) d.qr.corner = v;
+                })
+              }
+              options={QR_CORNERS.map((c) => ({ value: c, label: S.qrCorners[c] }))}
+              fullWidth
+            />
+          </Field>
+          <Field label={S.qrSize} hint={S.qrSizeHint(max)}>
+            <Slider
+              value={Math.min(q.size, max)}
+              min={QR_SIZE_RANGE.min}
+              max={max}
+              unit={S.pxUnit}
+              onChange={gesture.live((v: number) =>
+                editActive((d) => {
+                  if (d.qr) d.qr.size = Math.round(v);
+                }),
+              )}
+              onCommit={gesture.commit}
+            />
+          </Field>
+        </>
+      ) : null}
     </Section>
   );
 }

@@ -110,6 +110,38 @@ export const S = {
     sampleDesc: '範例劇本會取代目前的內文、封面與概要。',
     sampleOk: '讀入範例',
   },
+  /* 6 版 → 7 版的數值換算（F85～F89） */
+  convert: {
+    button: '6→7 版',
+    buttonHint: '把 6 版的數值換成 7 版（有選取時只換算選取的行）',
+    title: '6 版 → 7 版的數值換算',
+    scopeAll: '沒有選取文字：換算整份內文。',
+    scopeLines: (a: number, b: number) =>
+      a === b ? `換算選取的第 ${a} 行。` : `換算選取的第 ${a}～${b} 行。`,
+    rules: [
+      '屬性（STR、CON、SIZ、DEX、APP、INT、POW、EDU）×5；骰子算式寫成「3D6×5」。',
+      'DB 的 −1D6、−1D4 換成 −2、−1，其他的 DB 不變。',
+      'HP、MP、理智、幸運、技能值、武器傷害照原本的值。',
+    ],
+    rulesLabel: '換算的方式',
+    changes: (n: number) => `會換算的數值（${n} 個）`,
+    change: (line: number, key: string) => `第 ${line} 行・${key}`,
+    more: (n: number) => `還有 ${n} 個。`,
+    none: '範圍裡沒有找到 6 版的屬性數值（表格的屬性欄、「STR 12」「力量：12」這樣的寫法）或 DB 的 −1D6、−1D4。',
+    refs: '7 版才有的數值（參考，不會寫進內文）',
+    ref: (line: number) => `第 ${line} 行`,
+    refText: (db: string, build: number, mov: number | null) =>
+      `DB ${db}・體格 ${build}${mov == null ? '' : `・移動力 ${mov}（沒有算年齡）`}`,
+    notes: (n: number) => `沒有換算、要自己確認的（${n} 個）`,
+    noteKinds: {
+      roll: '6 版「屬性 ×N」的檢定：7 版改成屬性檢定，難度自己決定',
+      resist: '6 版的對抗表：7 版改成對抗檢定',
+      unknown: '認不得的寫法，沒有換算',
+    },
+    apply: '換算',
+    cancel: '取消',
+    done: (n: number) => `已換算 ${n} 個數值（可以用 Ctrl＋Z 復原）`,
+  },
   toast: {
     absorbed: '已把封面資訊讀進「封面與概要」分頁',
     newDone: '已建立新的劇本，可以從標題開始輸入',

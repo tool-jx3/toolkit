@@ -3,8 +3,23 @@
  * 心得標籤清單、排列與圖片比例；整理存檔、標籤的增刪改、一次放入多張圖片的分配。規格：docs/refactor/specs/review-grid.md。
  */
 
-export type ViewMode = 'grid' | 'list';
-export const VIEW_MODES: readonly ViewMode[] = ['grid', 'list'];
+/** 九宮格、清單、全餐（2026-12-06：「TRPG 人生全餐」的菜單，規格 1.10） */
+export type ViewMode = 'grid' | 'list' | 'course';
+export const VIEW_MODES: readonly ViewMode[] = ['grid', 'list', 'course'];
+
+/**
+ * 全餐的 8 道（本站自訂的分類名，台灣西餐套餐的說法與上菜順序；規格 D21）：前 8 格依序放進這 8 道，第 9 格以後不畫。
+ */
+export const COURSES: readonly string[] = [
+  '開胃菜',
+  '沙拉',
+  '湯品',
+  '海鮮料理',
+  '冰沙',
+  '肉類主菜',
+  '甜點',
+  '餐後飲品',
+];
 
 export type ImageRatio = 'square' | 'original';
 export const IMAGE_RATIOS: readonly ImageRatio[] = ['square', 'original'];
