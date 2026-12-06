@@ -7,8 +7,9 @@
  */
 import { createEncoder, type EncoderSpec } from '@/core/encode';
 import { captionSpecOf, drawCaption } from './caption';
+import { loadEffectImage } from './effectImageData';
 import { ensureCaptionFont } from './fonts';
-import { exportFileName } from './model';
+import { exportFileName, usesImage } from './model';
 import { planOf, renderRuns, runDelayMs } from './render';
 import { type ExportFormatId, type Settings, sizeOf } from './settings';
 
@@ -62,7 +63,10 @@ export async function exportTransition(
   const fontOk = await ensureCaptionFont(s.font, s.caption);
   if (signal?.aborted) throw abortError();
   const { width, height } = sizeOf(s.size);
-  const plan = planOf(s, width, height, 1);
+  /* 效果用的圖（紙張燃燒、玻璃粉碎；2026-12-05）：裁切填滿成輸出尺寸；讀不到時用顏色 */
+  const image = s.image && usesImage(s) ? await loadEffectImage(s.image, width, height) : null;
+  if (signal?.aborted) throw abortError();
+  const plan = planOf(s, width, height, 1, { image });
   const spec = captionSpecOf(s, width, height, 1);
   const caption = spec ? drawCaption(spec) : null;
   const total = plan.frames.length;

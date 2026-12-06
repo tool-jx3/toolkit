@@ -18,6 +18,9 @@ export const S = {
   /* ---------- 外觀 ---------- */
   lookSection: '外觀',
   color: '顏色',
+  /** 顏色欄依效果換名稱（2026-12-05：玻璃裂開沒有一片顏色，顏色就是裂痕的顏色） */
+  colorLabel: { glassCrack: '裂痕的顏色' } as Partial<Record<EffectShape, string>>,
+  lineColor: '裂痕的顏色',
   glow: '邊緣發光',
   glowHint: '推進中的邊界帶著另一種顏色的光。',
   glowColor: '發光顏色',
@@ -47,6 +50,10 @@ export const S = {
     petals: '花形',
     blink: '閉合方式',
     bats: '飛來的方式',
+    burn: '起火的位置',
+    glass: '碎法',
+    wallCrack: '裂法',
+    wallBreak: '崩塌前的裂痕',
   } as Partial<Record<EffectShape, string>>,
   optionNames: {
     figure: { star: '星形', heart: '心形', diamond: '菱形', square: '方形', hexagon: '六角形' },
@@ -57,11 +64,20 @@ export const S = {
     petals: { sakura: '櫻花瓣', round: '圓瓣' },
     blink: { flutter: '先眨一下', once: '直接閉上' },
     bats: { rise: '從下方湧上', close: '從四周合攏', direction: '沿方向' },
+    burn: { direction: '沿方向', center: '從中心', spots: '到處起火' },
+    glass: { cracked: '從裂開的樣子碎掉', shatter: '先裂開再碎掉' },
+    wallCrack: { bang: '一擊', run: '慢慢裂開' },
+    wallBreak: { bang: '一擊', run: '慢慢裂開', none: '不先裂開' },
   } as Partial<Record<EffectShape, Record<string, string>>>,
   /** 形狀選項的說明（選單下方；沒有的不顯示） */
   optionHints: {
     blink: '「先眨一下」：闔到一半先微微睜開再閉上（揭開時是醒來時眨一下才睜開）。',
     bats: '揭開時黑暗散成蝙蝠飛走：「從下方湧上」的往上飛，其他的照飛來的路飛回去。',
+    burn: '「到處起火」：畫面上幾個地方先後燒起來，燒開的洞連成一片（位置跟著花紋）。',
+    glass:
+      '「從裂開的樣子碎掉」第一格就是裂好的玻璃，接在「玻璃裂開」後面用（同一個撞擊點、裂痕條數、花紋編號，裂痕就一樣）。',
+    wallCrack: '「一擊」一下子整面裂開、一道光沿著裂痕跑過；「慢慢裂開」從撞擊點往外裂。',
+    wallBreak: '同一個撞擊點、碎塊數、花紋編號，裂痕和「牆面龜裂」一樣，可以接在它後面用。',
   } as Partial<Record<EffectShape, string>>,
   order: '出現順序',
   orders: {
@@ -105,12 +121,20 @@ export const S = {
     petals: '橫向片數',
     feathers: '橫向片數',
     bats: '橫向隻數',
+    glassCrack: '裂痕條數',
+    glass: '裂痕條數',
+    wallCrack: '碎塊數（約）',
+    wallBreak: '碎塊數（約）',
   } as Partial<Record<EffectShape, string>>,
   /** 數量的說明（沒有的不顯示） */
   countHints: {
     petals: '橫向排幾片；越多片越小。',
     feathers: '橫向排幾片；越多片越小。',
     bats: '橫向排幾隻；越多隻越小。',
+    glassCrack: '從撞擊點放射出去的裂痕有幾條；越多碎得越細。',
+    glass: '從撞擊點放射出去的裂痕有幾條；越多碎得越細。',
+    wallCrack: '越多裂得越細（撞擊點附近比較密）。',
+    wallBreak: '越多裂得越細（撞擊點附近比較密）。',
   } as Partial<Record<EffectShape, string>>,
   strengthLabel: {
     wave: '起伏高度',
@@ -120,12 +144,22 @@ export const S = {
     petals: '飄動幅度',
     feathers: '飄動幅度',
     blink: '眼皮弧度',
+    burn: '火星與灰',
+    glassCrack: '震動',
+    glass: '震動',
+    wallCrack: '震動',
+    wallBreak: '震動',
   } as Partial<Record<EffectShape, string>>,
   /** 強度的說明（沒有的不顯示） */
   strengthHints: {
     petals: '0：在原位長出來；越大飛得越遠、轉得越多。',
     feathers: '0：在原位長出來；越大飄得越遠、擺得越大。',
     blink: '0：眼皮是平直的；越大越彎，越像眼睛的形狀。',
+    burn: '0：沒有火星與灰；越大越多。關掉「邊緣發光」時沒有火線與火星，只剩焦痕與灰。',
+    glassCrack: '每次裂開時裂痕抖一下的幅度；0 不震動。',
+    glass: '裂開時裂痕抖一下的幅度；0 不震動。',
+    wallCrack: '裂開時裂痕抖一下的幅度；0 不震動。',
+    wallBreak: '裂開、崩落時抖一下的幅度；0 不震動。',
   } as Partial<Record<EffectShape, string>>,
   degrees: (v: number) => `${Math.round(v * 3.6 * 10) / 10}°`,
   blockSize: '方塊大小',
@@ -133,14 +167,40 @@ export const S = {
   ellipse: '圓的比例',
   ellipses: { circle: '正圓', ellipse: '橢圓（配合畫面長寬）' },
   center: '中心',
-  centerX: '中心（左右位置）',
-  centerY: '中心（上下位置）',
+  /** 中心欄依效果換名稱（2026-12-05） */
+  centerLabel: {
+    burn: '起火點',
+    glassCrack: '撞擊點',
+    glass: '撞擊點',
+    wallCrack: '撞擊點',
+    wallBreak: '撞擊點',
+  } as Partial<Record<EffectShape, string>>,
+  /** 中心的兩個滑桿（name：中心欄的名稱，碎裂與燃燒是「撞擊點」「起火點」） */
+  centerX: (name = '中心') => `${name}（左右位置）`,
+  centerY: (name = '中心') => `${name}（上下位置）`,
   bandWidth: '帶寬',
   bandHint: '「掃過」的帶有多寬（數字越大越寬）。',
   seed: '花紋',
   seedNo: (n: number) => `#${n}`,
   reseed: '換花紋',
   seedHint: '同一個編號每次產生一樣的花紋。',
+  /** 效果用的圖（紙張燃燒、玻璃粉碎，2026-12-05） */
+  image: {
+    label: '圖片（可以不放）',
+    pick: '選擇圖片',
+    replace: '換一張',
+    remove: '拿掉圖片',
+    none: '沒有圖片：用上面的顏色。',
+    hints: {
+      burn: '燒過的地方（蓋上）或被燒掉的那一片（揭開）用這張圖代替顏色，例如下一個場景的圖。圖會裁切填滿畫面、一起匯出，檔案會變大。',
+      glass:
+        '碎掉的那一片用這張圖：蓋上時放現在的場景圖，就像場景本身碎掉、後面露出顏色；揭開時代替顏色。圖會裁切填滿畫面、一起匯出，檔案會變大。',
+    } as Partial<Record<EffectShape, string>>,
+    unreadable: (name: string) => `讀不到這張圖片${name ? `（${name}）` : ''}。`,
+    missing: '這張圖已經從這個瀏覽器清掉了，匯出時改用顏色；要的話請重新選。',
+    notSaved: '瀏覽器的空間不足或不能保存圖片：這次可以用，重新整理後圖片會不見。',
+    alt: '效果用的圖片',
+  },
 
   /* ---------- 時間 ---------- */
   timeSection: '時間',
@@ -295,6 +355,7 @@ export const S = {
     '兩張一組最自然：先放「蓋上」的素材把畫面遮住、換掉場景，再放「揭開」的素材。同一個效果勾「倒著播放」再匯出一次，就是成對的另一張。',
     '預覽背景可以換成自己的圖片，也可以放一張立繪，看看疊在 CCFOLIA 畫面上的樣子（背景 → 立繪 → 轉場）；圖片只記在這個瀏覽器，不會上傳或匯出。',
     '素材是拉滿整個畫面使用的。單色的效果用 640 × 360 也不會失真，檔案小很多。',
+    '「碎裂與燃燒」：「玻璃裂開」「牆面龜裂」播完停在裂開的樣子，可以接著放「玻璃粉碎」「牆面崩塌」（撞擊點、條數、花紋編號相同，裂痕就一樣）；要牆出現，把「牆面崩塌」勾「倒著播放」。「紙張燒盡」「玻璃粉碎」可以放一張圖代替顏色（例如下一個場景），圖會一起匯出，檔案會變大。',
     '「邊緣柔和度」調邊界的軟硬；「停留時間」留出換場的空檔（蓋上再揭開時是完全蓋住的時間）；「推進比例」做只走一部分的效果；「邊緣發光」讓邊界帶光；隨機花紋的效果可以按「換花紋」。',
     '全部在瀏覽器裡完成，不需要伺服器，圖片不會離開你的電腦。',
   ],

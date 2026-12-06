@@ -19,6 +19,8 @@ import {
 } from '@/core/transition';
 import { DEFAULT_EFFECT, effectById, isEffectId, sampleCaption } from './effects';
 import { FONT_IDS } from './fonts';
+import { FX_MODES, type FxParams, IMAGE_SHAPES, isFxShape } from './fx';
+import type { Rgb } from './fxlayer';
 import {
   BASE_CAPTION,
   BASE_LOOK,
@@ -27,9 +29,11 @@ import {
   clampCount,
   DIRECTIONS,
   defaultFontSize,
+  type EffectShape,
   FPS_OPTIONS,
   type Look,
   MODES,
+  type Mode,
   normalizeOption,
   ORDERS,
   RANGES,
@@ -95,6 +99,24 @@ export function applyEffect(prev: Settings | null, id: string): Settings {
 export const DEFAULT_SETTINGS: Settings = applyEffect(null, DEFAULT_EFFECT);
 
 const isColor = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+/** 資產庫的 id（core/assets：a＋十六進位） */
+const isAssetId = (v: unknown): v is string =>
+  typeof v === 'string' && /^a[0-9a-f]{16,64}$/.test(v);
+
+/**
+ * 這個效果可以用的轉場方式（規格 F38；2026-12-05：碎裂類有的只有一兩種，見 fx.ts 的 FX_MODES）。
+ * 只有一種時介面上不顯示「轉場方式」。
+ */
+export function modesOf(effect: string): readonly Mode[] {
+  const shape = effectById(effect).shape;
+  return (isFxShape(shape) && FX_MODES[shape]) || MODES;
+}
+
+/** 這個效果實際用的轉場方式（不能用的方式改成第一個能用的） */
+export function modeOf(s: Pick<Settings, 'effect' | 'mode'>): Mode {
+  const list = modesOf(s.effect);
+  return list.includes(s.mode) ? s.mode : list[0];
+}
 const oneOf = <T>(list: readonly T[], v: unknown): T =>
   list.includes(v as T) ? (v as T) : list[0];
 
@@ -118,7 +140,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const count = typeof r.count === 'number' ? clampCount(shape, r.count) : base.count;
   return {
     effect: r.effect,
-    mode: oneOf(MODES, r.mode),
+    mode: oneOf(modesOf(r.effect), r.mode),
     color: color('color') as string,
     glow: bool('glow') as boolean,
     glowColor: color('glowColor') as string,
@@ -143,6 +165,8 @@ export function normalizeSettings(raw: unknown): Settings {
     reach: num('reach'),
     reverseOrder: bool('reverseOrder') as boolean,
     reversePlay: bool('reversePlay') as boolean,
+    lineColor: color('lineColor') as string,
+    image: isAssetId(r.image) ? r.image : base.image,
     caption: str('caption') as string,
     textColor: color('textColor') as string,
     fontSize: num('fontSize'),
@@ -211,7 +235,9 @@ export type ShapeField =
   | 'ellipse'
   | 'center'
   | 'bandWidth'
-  | 'seed';
+  | 'seed'
+  | 'lineColor'
+  | 'image';
 
 const PARAM_FIELD: Partial<Record<keyof ArrivalParams, ShapeField>> = {
   direction: 'direction',
@@ -240,6 +266,7 @@ export function visibleFields(s: Settings): Set<ShapeField> {
   if (s.glow) out.add('glowColor');
   if (s.strobe >= 2) out.add('color2');
   if (isSilhouetteShape(shape)) for (const f of silhouetteFields(shape, s)) out.add(f);
+  else if (isFxShape(shape)) for (const f of fxFields(shape, s)) out.add(f);
   else
     for (const k of shapeParams(shape, arrivalParams(s, shape))) {
       const f = PARAM_FIELD[k];
@@ -270,6 +297,63 @@ function silhouetteFields(shape: SilhouetteShape, s: Settings): ShapeField[] {
   else if (s.order === 'center') out.push('center');
   out.push('count', 'strength', 'seed');
   return out;
+}
+
+/**
+ * 碎裂與燃燒用到的設定（2026-12-05）：
+ * - 紙張燃燒：起火的位置（沿方向 → 方向、從中心 → 中心、到處起火）、火星與灰、花紋、圖片；
+ * - 玻璃裂開：撞擊點、裂痕條數、震動、花紋；
+ * - 玻璃粉碎：碎法、裂痕的顏色、撞擊點、裂痕條數、震動（先裂開再碎掉時）、花紋、圖片；
+ * - 牆面龜裂、牆面崩塌：裂法、撞擊點、碎塊數、震動、花紋。
+ */
+function fxFields(shape: string, s: Settings): ShapeField[] {
+  const option = normalizeOption(shape as EffectShape, s.option);
+  if (shape === 'burn') {
+    const out: ShapeField[] = ['option'];
+    if (option === 'direction') out.push('direction');
+    else if (option === 'center') out.push('center');
+    out.push('strength', 'seed', 'image');
+    return out;
+  }
+  if (shape === 'glassCrack') return ['center', 'count', 'strength', 'seed'];
+  if (shape === 'glass') {
+    const out: ShapeField[] = ['option', 'lineColor', 'center', 'count'];
+    if (option === 'shatter') out.push('strength');
+    out.push('seed', 'image');
+    return out;
+  }
+  return ['option', 'center', 'count', 'strength', 'seed'];
+}
+
+/** 會用到使用者選的圖的效果（紙張燃燒、玻璃粉碎） */
+export const usesImage = (s: Pick<Settings, 'effect'>): boolean =>
+  (IMAGE_SHAPES as readonly string[]).includes(effectById(s.effect).shape);
+
+/** #rrggbb → [r, g, b] */
+export const rgbOf = (c: string): Rgb => {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
+  return m
+    ? [Number.parseInt(m[1], 16), Number.parseInt(m[2], 16), Number.parseInt(m[3], 16)]
+    : [0, 0, 0];
+};
+
+/** 設定 → 碎裂與燃燒的參數（形狀選項不在清單裡時用第一個；數量夾在範圍內） */
+export function fxParams(s: Settings): FxParams {
+  const shape = effectById(s.effect).shape;
+  return {
+    option: normalizeOption(shape, s.option),
+    direction: s.direction,
+    center: [s.centerX, s.centerY],
+    count: clampCount(shape, s.count),
+    strength: s.strength,
+    seed: s.seed,
+    reverse: s.reverseOrder,
+    softness: s.softness,
+    glow: s.glow ? rgbOf(s.glowColor) : null,
+    line: rgbOf(s.lineColor),
+    duration: s.duration,
+    reveal: modeOf(s) === 'reveal',
+  };
 }
 
 /**

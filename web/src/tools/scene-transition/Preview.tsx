@@ -25,9 +25,11 @@ import {
   useWebpSupport,
 } from '@/ui';
 import { captionSpecOf, drawCaption } from './caption';
+import { useEffectImage } from './EffectImage';
 import { effectById } from './effects';
 import { exportTransition } from './exporter';
 import { ensureCaptionFont, isWebFont } from './fonts';
+import { usesImage } from './model';
 import { PortraitControls, PortraitHandles, PortraitImage, useAssetUrl } from './Portrait';
 import { assets, BACKGROUNDS, keptAssetIds, usePreview } from './previewStore';
 import { mergeRuns, PREVIEW_SIZE, planOf, renderFrame, runDelayMs } from './render';
@@ -94,9 +96,15 @@ export function PreviewPane() {
   const view = usePreviewSettings();
   const out = sizeOf(view.size);
   const scale = PREVIEW_SIZE.width / out.width;
+  /* 效果用的圖（紙張燃燒、玻璃粉碎；2026-12-05）：裁切填滿成預覽的大小 */
+  const { image: effectImage } = useEffectImage(
+    usesImage(view) ? view.image : '',
+    PREVIEW_SIZE.width,
+    PREVIEW_SIZE.height,
+  );
   const plan = useMemo(
-    () => planOf(view, PREVIEW_SIZE.width, PREVIEW_SIZE.height, scale),
-    [view, scale],
+    () => planOf(view, PREVIEW_SIZE.width, PREVIEW_SIZE.height, scale, { image: effectImage }),
+    [view, scale, effectImage],
   );
   const { layer, font } = useCaptionLayer(view, scale);
   const runs = useMemo(() => mergeRuns(plan, layer), [plan, layer]);

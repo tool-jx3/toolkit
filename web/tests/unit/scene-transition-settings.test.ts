@@ -127,8 +127,8 @@ function expected(e: Effect): Partial<Settings> {
 }
 
 describe('53 種效果（附件）', () => {
-  it('效果數、編號、分類（E54～E57 剪影是 2026-11-20 加的，不在附件裡，見 scene-transition-silhouette.test.ts）', () => {
-    expect(EFFECTS).toHaveLength(57);
+  it('效果數、編號、分類（E54～E57 剪影是 2026-11-20、E58～E64 碎裂與燃燒是 2026-12-05 加的，不在附件裡，見 scene-transition-silhouette／break.test.ts）', () => {
+    expect(EFFECTS).toHaveLength(64);
     expect(EFFECTS.slice(0, 53).map((e) => e.id)).toEqual(J.效果.map((e: Effect) => e.編號));
     const cats = new Map<string, string>();
     for (const e of J.效果 as Effect[]) cats.set(e.類別, effectById(e.編號).category);
