@@ -1150,7 +1150,7 @@ export const TOOLS: readonly ToolEntry[] = [
     summary:
       '謀殺之謎與多角色劇本的配役：每位玩家把角色依想演的順序排好、標出不想要的，就得到配對結果——讓大家拿到的名次加起來最小，或公平地隨機輪流挑；可以鎖定某人演某角，配不出來時說明卡在哪裡。產生填寫連結讓玩家自己排、把回覆碼傳回來；結果複製成文字或下載圖片。',
     group: 'G9',
-    status: 'next',
+    status: 'live',
     inspiration: {
       name: 'azumay-ybk/Madamisu_haiyaku',
       url: 'https://github.com/azumay-ybk/Madamisu_haiyaku',
