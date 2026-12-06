@@ -1150,7 +1150,7 @@ export const TOOLS: readonly ToolEntry[] = [
     summary:
       '把卡片的圖排成可以在家印、裁的 PDF：撲克、橋牌、塔羅等常見尺寸或自訂，每張設張數、背面共用或各自設定，A4、A3、Letter 等紙張自動算每頁張數，加間距、出血、裁切線與角落標記，雙面長邊翻、短邊翻並能校正偏移。也能把劇本 PDF 拼成騎馬釘或分台的小冊子，自動補空白頁、爬移補償。',
     group: 'G6',
-    status: 'next',
+    status: 'live',
     inspiration: {
       name: 'mephitrpg/rpg-cards',
       url: 'https://github.com/mephitrpg/rpg-cards',
