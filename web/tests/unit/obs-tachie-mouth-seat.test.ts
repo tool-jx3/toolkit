@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { streamkitUserAvatar, streamkitUserSpeaking } from '@/ccfolia';
 import { buildSeatCss, buildTachieCss, cssMouthLost, seatActive } from '@/tools/obs-tachie/css';
-import { aspectMismatch, seatFileName } from '@/tools/obs-tachie/logic';
+import { aspectMismatch, CSS_SIZE_WARNING, cssBytes, seatFileName } from '@/tools/obs-tachie/logic';
 import {
   createPreset,
   createSeat,
@@ -423,5 +423,13 @@ describe('席位的輸出 CSS（F93～F97）', () => {
     expect(t).not.toContain(`#root:has(${avA}) {`);
     expect(t).toContain(`#root:has(${avB}):not(:has(${avA})) {`);
     expect(t).toContain('席位「未命名」');
+  });
+});
+
+describe('CSS 的大小（F98、D19）', () => {
+  it('UTF-8 位元組；提醒的門檻 2 MB（1 MB＝10⁶）', () => {
+    expect(cssBytes('abc')).toBe(3);
+    expect(cssBytes('席位')).toBe(6);
+    expect(CSS_SIZE_WARNING).toBe(2_000_000);
   });
 });

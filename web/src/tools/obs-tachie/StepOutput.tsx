@@ -12,6 +12,7 @@ import { CssExportPanel, type CssExportStatus } from '@/ui/CssExport';
 import { ItemListEditor } from '@/ui/ItemListEditor';
 import { ObsGuide } from '@/ui/ObsGuide';
 import { removeCombo, saveCombo, setCurrent } from './actions';
+import { CssSizeNote } from './controls';
 import { type Combo, comboKey, effectiveCombo, memoOf, sameCombo, userLabel } from './model';
 import { PreviewNotes, TachiePreview } from './Preview';
 import { SeatOutput, StepSeats } from './StepSeats';
@@ -203,6 +204,7 @@ function ComboOutputPanel() {
           {title}
         </h2>
         <p className="m-0 text-xs text-muted">{S.output.cssNote}</p>
+        <CssSizeNote bytes={out.bytes} />
         {out.alignLost ? (
           <Notice tone="warning" className="text-xs">
             {S.output.alignWarn}

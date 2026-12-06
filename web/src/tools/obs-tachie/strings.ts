@@ -363,6 +363,11 @@ export const S = {
     alignWarn:
       '名字的對齊沒有寫進輸出：沒有指定寬度、也量不到圖片的寬度。在第 2 步指定寬度就會寫進去。',
     noImageWarn: '這組預設集還沒有立繪圖片，輸出只會有名字。',
+    cssSize: (size: string) => `CSS 的大小：${size}`,
+    sizeWarn: (size: string, limit: string) =>
+      `CSS 有 ${size}，超過 ${limit}：圖片都嵌在 CSS 裡，太大時貼進 OBS 會很慢，也可能存不下。請在第 2 步把「嵌入時的最大寬度」設小一點（例如立繪在畫面上的寬度），再重新設定圖片（立繪與張嘴的圖都是）。`,
+    seatSizeWarn: (size: string, limit: string) =>
+      `CSS 有 ${size}，超過 ${limit}：每位候選人的立繪（與張嘴的圖）都嵌在同一份 CSS 裡，太大時貼進 OBS 會很慢，也可能存不下。請在第 2 步把「嵌入時的最大寬度」設小一點再重新設定圖片，或減少候選人。`,
     mouthLostWarn:
       '有設定張嘴的圖，但量不到立繪的實際尺寸，嘴型沒有寫進輸出。請確認立繪圖片讀得到（例如改用上傳或「轉成嵌入」）。',
     streamkitTitle: '先準備 Streamkit 的網址',

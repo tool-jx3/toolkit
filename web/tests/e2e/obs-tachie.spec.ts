@@ -13,6 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { encodePng } from '../../src/core/encode/png';
+import { formatBytes } from '../../src/core/files';
 import { getTool, outputDir } from '../../src/registry';
 
 const URL = `/${outputDir(getTool('obs-tachie') ?? { id: 'obs-tachie', status: 'next' })}/`;
@@ -37,6 +38,17 @@ async function testPng(w = 300, h = 600, c = { x: 70, y: 40, width: 160, height:
 async function solidPng(w: number, h: number, rgb: [number, number, number]) {
   const px = new Uint8Array(w * h * 4);
   for (let k = 0; k < w * h; k++) px.set([...rgb, 255], k * 4);
+  return Buffer.from(await encodePng(px, w, h));
+}
+
+/** 每個像素都不一樣的 PNG（幾乎壓不小；CSS 大小的測試用） */
+async function noisyPng(w: number, h: number) {
+  const px = new Uint8Array(w * h * 4);
+  let x = 12345;
+  for (let k = 0; k < px.length; k++) {
+    x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+    px[k] = k % 4 === 3 ? 255 : x >>> 24;
+  }
   return Buffer.from(await encodePng(px, w, h));
 }
 
@@ -966,6 +978,46 @@ test.describe('Discord 通話立繪產生器', () => {
     await page.getByRole('button', { name: '刪除「嘉賓席」' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: '刪除' }).click();
     await expect(page.getByText('還沒有席位。')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+  test('③ CSS 的大小：顯示大小，超過 2 MB 時提醒用「嵌入時的最大寬度」縮小（F98、D19）', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await addUser(page, ID, '阿明', '艾琳');
+    await goStep(page, 2);
+    await btn(page, '新增預設集').click();
+    await upload(page, await noisyPng(800, 800));
+    await expect(page.getByTestId('image-size')).toHaveText('800×800px');
+    await goStep(page, 3);
+    const css = page.getByRole('textbox', { name: '目前的 CSS（唯讀）' });
+    const size = page.getByTestId('css-size');
+    const warning = page.getByTestId('css-size-warning');
+    /* 大小＝輸出的 UTF-8 位元組（1 MB＝10⁶），和「查看 CSS」的顯示相同 */
+    const shown = async () =>
+      `CSS 的大小：${formatBytes(Buffer.byteLength(await css.inputValue()))}`;
+    await expect(size).toHaveText(await shown());
+    expect(Buffer.byteLength(await css.inputValue())).toBeGreaterThan(2_000_000);
+    await expect(warning).toContainText('超過 2.0 MB');
+    await expect(warning).toContainText('嵌入時的最大寬度');
+    /* 席位也一樣（說明改成候選人的立繪都嵌在同一份 CSS 裡） */
+    await page.getByRole('radio', { name: '席位（輪替）' }).click();
+    await btn(page, '新增席位').click();
+    await btn(page, '加入候選人').click();
+    await expect(size).toHaveText(await shown());
+    await expect(warning).toContainText('每位候選人的立繪');
+    /* 縮小後重新設定圖片：低於 2 MB，不提醒 */
+    await goStep(page, 2);
+    await page.getByLabel('嵌入時的最大寬度').fill('200');
+    await upload(page, await noisyPng(800, 800));
+    await expect(page.getByTestId('image-size')).toHaveText('200×200px');
+    await goStep(page, 3);
+    await expect(size).toHaveText(await shown());
+    expect(Buffer.byteLength(await css.inputValue())).toBeLessThan(2_000_000);
+    await expect(warning).toHaveCount(0);
+    await page.getByRole('radio', { name: '一組（人 × 外觀）' }).click();
+    await expect(size).toHaveText(await shown());
+    await expect(warning).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });

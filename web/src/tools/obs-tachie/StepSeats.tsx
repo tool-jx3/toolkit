@@ -31,6 +31,7 @@ import {
   setCandidatePreset,
   setSeat,
 } from './actions';
+import { CssSizeNote } from './controls';
 import {
   axesOf,
   type Combo,
@@ -312,6 +313,7 @@ export function SeatOutput() {
           {title}
         </h2>
         <p className="m-0 text-xs text-muted">{S.seats.cssNote}</p>
+        <CssSizeNote bytes={out.bytes} seat />
         {out.rows.length === 0 ? (
           <Notice tone="info" className="text-xs">
             {S.seats.noCandidates}

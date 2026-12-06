@@ -12,7 +12,7 @@ import {
   cssMouthLost,
   type SeatCandidateInput,
 } from './css';
-import { cssFileName, nameText, type Size, seatFileName } from './logic';
+import { cssBytes, cssFileName, nameText, type Size, seatFileName } from './logic';
 import {
   effectiveCombo,
   memoOf,
@@ -144,16 +144,18 @@ export function useComboOutput() {
   return useMemo(() => {
     if (!user || !preset) return null;
     const text = nameText(user);
+    const css = buildTachieCss({
+      user,
+      preset,
+      image: img.src,
+      natural: img.natural,
+      mouth: img.mouth,
+    });
     return {
       user,
       preset,
-      css: buildTachieCss({
-        user,
-        preset,
-        image: img.src,
-        natural: img.natural,
-        mouth: img.mouth,
-      }),
+      css,
+      bytes: cssBytes(css),
       previewCss: previewCss(user, preset, img, null),
       fileName: cssFileName(user, preset.name),
       alignLost: cssAlignLost(preset, img.src, img.natural),
@@ -222,11 +224,13 @@ export function useSeatOutput(seat: Seat | null) {
         alignLost: cssAlignLost(preset, img.src, img.natural),
       });
     });
+    const css = buildSeatCss({ name: seat.name, candidates: out });
     return {
       rows,
       /** 席位預覽的模擬頁用 */
       previewRows: rows.map((r) => ({ userId: r.user.id, userName: r.userName, label: r.label })),
-      css: buildSeatCss({ name: seat.name, candidates: out }),
+      css,
+      bytes: cssBytes(css),
       previewCss: buildSeatCss({ name: seat.name, candidates: preview }),
       fileName: seatFileName(seat.name),
       loading,

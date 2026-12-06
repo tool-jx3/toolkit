@@ -117,6 +117,15 @@ export function cssFileStem(user: Pick<TachieUser, 'id' | 'memo'>, presetName: s
   return stem || 'streamkit';
 }
 
+/**
+ * 輸出的 CSS 超過這個大小（UTF-8 位元組，1 MB＝10⁶）就提醒用「嵌入時的最大寬度」縮小圖片。
+ * OBS 的自訂 CSS 欄沒有公開的上限（原作也只寫了要在 OBS 實機確認），所以先用 2 MB（規格 D19）。
+ */
+export const CSS_SIZE_WARNING = 2_000_000;
+
+/** CSS 的大小（UTF-8 位元組；和共用的 CSS 匯出區「查看 CSS」顯示的大小相同） */
+export const cssBytes = (css: string): number => new TextEncoder().encode(css).length;
+
 /** 席位的下載檔名：`streamkit-席位-<名稱>.css`（名稱空白時用「未命名」；字元的整理同上） */
 export function seatFileName(name: string): string {
   const stem = `席位-${name.trim() || '未命名'}`
