@@ -49,7 +49,8 @@
 [remvze](https://github.com/remvze) 與
 [deukrezia](https://github.com/deukrezia) 與
 [Sly Flourish](https://github.com/mshea) 與
-[Nuts-ABCd](https://github.com/Nuts-ABCd) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[Nuts-ABCd](https://github.com/Nuts-ABCd) 與
+[azumay-ybk](https://github.com/azumay-ybk) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -171,6 +172,7 @@
 | `yuyake-sheet` | 夕色染空角色卡 | [mrkb-fvtt-modules/fvtt-gss](https://github.com/mrkb-fvtt-modules/fvtt-gss)（MIT；Foundry VTT 的ゆうやけこやけ系統） | —（新收錄，沒有舊版） |
 | `skill-card` | 技能卡產生器 | [ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator)（未授權；另讀舊版的重新上傳 AnataAria/limbus-id-creator） | —（新收錄，沒有舊版） |
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
+| `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -277,6 +279,8 @@
 `yuyake-sheet` 照新工具引入流程直接在新框架做（2026-12-01，使用者要求找ゆうやけこやけ的開源工具之後選「做成新工具」）：參考 mrkb-fvtt-modules/fvtt-gss（commit `b04f1fb`，MIT，授權全文在 `UPSTREAM_LICENSE`）的資料欄位、奇妙與思念的公式、加強緣分的花費與「ドリームキャッチャー」（夢的分配），另參考 Roll20 的 Golden Sky Stories 角色卡（MIT）的欄位，以及 ggg123124/Yuyake-Koyake-Card-Worker（沒有授權條款，只參考功能：緊密的緣分、資源的紀錄）；程式照本站的結構自己寫。規則書（新紀元社）的特技、弱點清單與說明文不內建，使用者自己填；用詞照使用者自己的規則翻譯（書名「夕色染空」）的術語，規則翻譯的本文沒有放進本站；範例角色是本站自己編的。
 
 `skill-card` 照新工具引入流程直接在新框架做（2026-12-06，使用者問 limbus-id-creator 能不能收之後要求「做技能卡產生器，增加可以載入他們用的素材的功能」）：參考 ggbb0711/limbus-id-creator（commit `e78990b`）的功能、欄位與排版。原作沒有授權條款，只參考功能；程式、卡框、屬性與攻擊類型的圖形、範例卡與關鍵字都由本站自做，遊戲的專有名詞改成通用的說法（角色卡、奧義卡、屬性、精神消耗）。原作前端附的約 600 張圖（從《邊獄公司》〔Project Moon〕拆出或取得，權利在 Project Moon）**不在本 repo、也不由本站下載**：使用者可以自己準備那個圖片資料夾當成「素材包」載入，圖只存在自己的瀏覽器，不放進專案檔；測試用的素材包是程式畫的色塊。
+
+`mystery-cast` 照新工具引入流程直接在新框架做（2026-12-06，使用者從推薦清單選定）：點子來自 azumay-ybk/Madamisu_haiyaku（commit `3fa61bc`），原作只有一行 README（PL 依希望的順序排角色的謀殺之謎配役工具），沒有程式也沒有授權條款，所以沒有沿用任何東西：配對的規則（匈牙利法的總名次最小、隨機順序輪流挑的公平隨機、鎖定、不想要、必選）、填寫連結與回覆碼、介面、說明文字與範例劇本「霧雨山莊的晚餐會」都是本站自己設計、自己寫的。
 
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 

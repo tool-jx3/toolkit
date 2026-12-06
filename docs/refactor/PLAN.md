@@ -76,6 +76,7 @@
 | cross-section | 斷面圖產生器（2026-11-27 新收錄；建築從側面切開的斷面圖，分兩批：第一批＝縱向的建築斷面，第二批＝橫向的連結車廂與 CCFOLIA 房間 ZIP） | KIIN／階層・連結マップ制作スタジオ Pro v1.0（BOOTH 販售的工具，使用者 2026-11-27 上傳） | 未授權（ZIP 裡沒有條款，照 KIIN 一貫的處理：條款禁止再散布程式與固有意匠） | G10 |
 | yuyake-sheet | 夕色染空角色卡（2026-12-01 新收錄；TRPG『ゆうやけこやけ』〔使用者的規則翻譯『夕色染空』〕的角色卡與一桌的點數管理：緣分〔同桌的角色可以連結〕、奇妙・思念・夢・回憶的增減與紀錄、幕間結算、花費夢加強緣分、夢的分配、列印／PNG、CCFOLIA 棋子；規則書的特技、弱點與說明文不內建） | mrkb-fvtt-modules/fvtt-gss（另參考 Roll20 的 Golden Sky Stories 角色卡〔MIT，只對照欄位〕、ggg123124/Yuyake-Koyake-Card-Worker〔沒有授權，只參考功能〕） | MIT（作品：新紀元社〔TRPGライツ事務局〕，頁面內註明非官方） | G9 |
 | skill-card | 技能卡產生器（2026-12-05 新收錄；不綁遊戲的「角色卡／奧義卡」技能卡：技能、被動、關鍵字〔[名字] 插入帶圖示的關鍵字〕、7 個可以改的屬性、PNG；可以載入使用者自己下載的 limbus-id-creator 圖片資料夾〔素材包〕改用那些圖畫，本站不打包、不轉存、不下載那些圖） | ggbb0711/limbus-id-creator（另讀舊版的重新上傳 AnataAria/limbus-id-creator） | 未授權（沒有 LICENSE：只參考功能、欄位與排版；前端附的遊戲圖不收、測試用本站產生的假素材包） | G7 |
+| mystery-cast | 謀殺之謎配役（2026-12-06 新收錄；謀殺之謎與多角色劇本的配役：玩家依希望排序角色、標不想要，總名次最小〔匈牙利法〕或公平隨機〔隨機順序輪流挑〕、鎖定、配不出來時說明卡在哪裡；填寫連結與回覆碼收玩家的希望〔沒有後端〕；文字與 PNG） | azumay-ybk/Madamisu_haiyaku（只有一行 README 的點子，沒有程式） | 未授權（沒有 LICENSE；只有點子，功能、演算法與介面本站自己設計） | G9 |
 
 ## 3. 群組（共用引擎＋同一套外框）
 
@@ -93,7 +94,7 @@
 | G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck |
 | G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card |
 | G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer |
-| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet |
+| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast |
 | G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section |
 
 <!-- tools:groups:end -->
@@ -302,6 +303,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | cross-section | 斷面圖產生器（2026-11-27 另外加入；分兩批：第一批＝縱向的建築斷面〔地上與地下最多 12 層、每層最多 5 間的區域與拖曳的隔間、用途 13 種、內牆 7 種、祕密區域；電梯・折返樓梯・直樓梯・梯子・祕密通風管；30 種側面的設備與出現時機〔事件前／事件後〕、事件後倒下・破損；備註與編號；四種環境〔白天・平常、夜・雨、停電・緊急照明、事件後〕與淹水；GM 用／PL 用〔祕密區域偽裝成牆或地層〕；六種圖面樣式、紙的老舊、GL 標高；PNG〔整張／地圖本體／對齊 VTT 的格子、PL 用／公開差分用／GM 用、事件前後兩張〕；自動儲存、專案檔、原作的作業 JSON〕；第二批＝橫向的連結車廂、列車專用的 6 種設備、CCFOLIA 房間 ZIP；共用 core/paperWear 加 canvas 的畫法 drawPaperWear〔從 floor-plan 搬來，輸出逐指令相同〕） | KIIN／階層・連結マップ制作スタジオ Pro v1.0（BOOTH 販售的工具，使用者上傳） | 未授權（條款禁止再散布程式與固有意匠） | G10 | ✅ | ✅（第一批） | ⬜ | ⬜ |
 | yuyake-sheet | 夕色染空角色卡（2026-12-01 另外加入；一桌＝一份專案檔、好幾個角色；角色卡〔名字、真身、年齡、性別、PL、四個能力值、基本特技〔花費是數字時「使用」扣奇妙〕、追加特技與弱點、介紹、備忘〕；緣分〔小鎮固定第一列、內容 10 種的建議與提醒〔譯名照規則翻譯的本文：好感、家人、戀慕〕、連結同桌的角色時兩邊一起改、花費夢加強〔花費的表照 fvtt-gss、可以改〕〕；奇妙・思念・夢・回憶的 ±1、直接修改、照原因增減與紀錄；幕間結算〔緊密的緣分 +10；算不算小鎮與 NPC 在規則設定選，預設小鎮不算〕、夢的分配〔一次給予〕、全員幕間結算、同伴之間的緣分、新的場次、規則設定；A4 寬的角色卡〔列印／PNG〕、CCFOLIA 剪貼簿 JSON〔不做房間 ZIP〕；讀 fvtt-gss 的角色 JSON；範例自己編；用詞照使用者的 glossary.json） | mrkb-fvtt-modules/fvtt-gss | MIT（作品：新紀元社，頁面內註明非官方） | G9 | ✅ | ✅ | ✅ | ✅ |
 | skill-card | 技能卡產生器（2026-12-05 另外加入；第一批：角色卡〔立繪的位置、稱號、稀有度、特徵、速度・HP・防禦等級・失衡門檻、三種攻擊類型的抗性〕與奧義卡〔等級 I～V、精神消耗、7 個屬性的消耗與抗性〕；攻擊・防禦技能〔屬性、攻擊／防禦類型、技能框 1～3、硬幣、基礎威力與硬幣威力、技能等級、攻擊權重、數量、技能圖〕、被動〔兩列條件〕、關鍵字說明、說明；說明裡的 [名字] 與 [硬幣1]～[硬幣9]、插入關鍵字的對話框；關鍵字清單〔名字、顏色、內建圖形 16 種／上傳／我的圖示／素材包的圖示、說明〕、7 個屬性；橫式／直式；素材包〔ZIP 或資料夾、依資料夾結構與檔名對到卡上的位置、狀態效果依檔名成為關鍵字的圖示、存在這個瀏覽器、不放進專案檔〕與「我的圖示」；卡片清單、PNG〔這張 50／100／200%、全部的卡 ZIP〕、自動儲存、專案檔、復原；沒做的〔文字格式、特殊硬幣、打字時的建議〕見規格 1.8） | ggbb0711/limbus-id-creator | 未授權（只參考功能） | G7 | ✅ | ✅ | ✅ | ✅ |
+| mystery-cast | 謀殺之謎配役（2026-12-06 另外加入；角色〔名字、一句介紹、性別、難度、必選、GM 備註、貼上清單〕；玩家與希望〔希望順位：拖曳、↑↓ 按鈕、Alt＋↑／↓，依序點「排進希望」、不想要、鎖定〕；配對〔總名次最小＝匈牙利法，同分依種子、說明是不是唯一；公平隨機＝隨機順序輪流挑，限「挑了還配得完」；沒排的角色算剩下名次的平均；玩家多時觀眾、角色多時沒人演與必選；配不出來時最少的不想要並用 Hall 定理的反例說明卡在哪裡〕；結果表的鎖頭、滿意度摘要、希望一覽；收集希望〔填寫連結只有公開的資訊、填寫頁與草稿、回覆碼〔Discord 不會改的字母〕、貼上回覆碼新加或更新〕；文字〔純文字／Discord〕、PNG、專案檔；共用層沒有改） | azumay-ybk/Madamisu_haiyaku | 未授權（只有點子） | G9 | ✅ | ✅ | ✅ | ✅ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 
