@@ -118,8 +118,8 @@
 
 ## 內部改善
 
-- CI（`.github/workflows/deploy.yml`）固定在 `ubuntu-24.04`：`ubuntu-latest` 已經是 26.04，Playwright 1.56.1 不支援在那裡裝 Chromium（開每一頁的 smoke 要用）。升 Playwright 到支援 26.04 的版本時改回 `ubuntu-latest`，e2e 的本機環境也一起看（2026-12-06）。
-- e2e 在這個雲端環境（Chromium 158）main 上也失敗的 9 項（2026-12-06 全部跑一次時發現，PR 之前的 main `4b7cda4` 同樣失敗；CI 不跑 e2e）：acrylic-goods 的 F28 沉浸模式與搖搖樂、char-chart 的連線清單、geo-bloom 和原作逐值相同（雜湊不同，可能是 Math 的差異）、music-frame 的 MP4、room-zip 的淡入淡出動態圖兩項、scratch-card 的進階設定（`align-items` 讀成 `flow-start`）、session-calendar 送到團報產生器。要分清楚是瀏覽器版本還是真的退步。
+- room-zip 素材頁的使用者介面：選了素材之後，下方的「已選 N 張」批次面板（sticky，內容最高 45dvh）在 1280 × 900 高約 430 px，頁面捲在最上面時蓋住「淡入淡出動態圖」與素材卡的「加工」，要往下捲才點得到（2026-12-06 查 e2e 失敗時發現，e2e 改成先把按鈕捲到頁首下面再點；主控裁定這次不改工具）。可選的做法：面板預設收成一列，或限制高度。
+- acrylic-goods 的陀螺儀：`DeviceOrientationEvent.requestPermission()` 回 `'prompt'`（使用者關掉提示、沒有選）時說「陀螺儀的存取被拒絕了」，不夠準確；可以改成「沒有取得陀螺儀的權限」之類的說法（2026-12-06 Playwright 升級時發現，Chromium 153 起桌機也有這個函式；規格 F28）。
 - scratch-card 匯出的互動 HTML 也有分享連結頁那種一兩格的橫向捲動（2026-12-06 驗證時發現，這次不改）：卡片的等比縮小同樣靠 ResizeObserver（`engine.ts` 的 `fitToHost`），視窗剛變窄到下一次畫面更新之間卡片還是原尺寸。分享連結頁的修法是卡片那一列左右裁切到頁面的邊（規格 F51、第 5 節），互動 HTML 的外框（`exportHtml.ts`、`markup.ts`）可以照做；改的時候匯出檔的位元組會變，F49 的測試與視覺基準一起看。
 - cross-section 拖曳設備時把不動的部分快取起來（規格 D26）：12 層、191 件的建築拖曳時約 18～20 fps；列車很輕（10 節 52 件重畫 3.4 ms）。
   要處理圖層順序（光與暗、PL 的偽裝、房間 ZIP 的偽裝色差），第一批與第二批都沒做（2026-11-27）。
@@ -132,7 +132,6 @@
 - pdf-compress 打包的 pdf.js 標準字型裡，Helvetica 的後備是 Liberation Sans 1.07（GPL-2.0 with font exception，原樣單獨散布）；可以換成度量相容的 Arimo（Apache-2.0）或 Liberation 2.x（OFL），用同樣的檔名放進對照表（驗證者建議，2026-10-28）。
 - 2026-10-31 全部 e2e（負載高）各失敗一次、單獨重跑 3／3 通過的兩個：`text-fx.spec.ts:961`（SF 標題匯出 APNG 的決定性：兩次匯出的位元組不同；ui 拆入口的驗證時也在負載下失敗過，像是兩次匯出之間有字型或資源載入完成），`floor-plan.spec.ts:1789`（分享連結與房間編號：`waitForTimeout(450)` 之後的點擊卡到 90 秒逾時）。要查兩次匯出之間有什麼狀態會變、把固定等待換成等狀態。
 - relation-chart 的 e2e「畫布：拖曳、碰撞推擠…」（Esc 後 focus-active 沒消）偶發失敗：main 35 次失敗 1 次；和 hover 重新設定有關，待查。
-- 2026-11-05 新容器（Playwright 1.56.1 預期 chromium 1194，這裡只有 1243，用 symlink 跑）的全部 e2e：下面 6 個在改版前的 `d2b20de` 也同樣失敗，和程式無關、待查（CI 不跑 e2e）：`acrylic-goods.spec.ts:880`（沉浸模式的 `[data-immersive]` 沒出現）與 `:294` 搖搖樂（serial）、`char-chart.spec.ts:957`（畫布像素還是白的）、`geo-bloom.spec.ts:163`（「只有正方形與雙正方形」那組的雜湊和原作不同，可能是新版 V8 的數學函式）、`music-frame.spec.ts:875`（沒有 MP4 的選項：這個 chromium 沒有 H.264 編碼器）、`room-zip.spec.ts:726`（素材頁的「加工」等不到，90 秒逾時）。`room-zip.spec.ts:293` 在負載下失敗一次，單獨重跑 3／3 通過。
 - 離開頁面時寫 IndexedDB 可能丟（tile-map 實作時發現，2026-11-05）：`pagehide`／`visibilitychange` 時才寫的資料，idb-keyval 不呼叫 `transaction.commit()`，頁面拿掉時交易會被放棄；tile-map 在自己的 `persist.ts` 改成交易一開就 `commit()`。world-map、floor-plan、relation-chart 等也在 pagehide 時寫，要逐一查；可以在 `core/storage` 加一個會 commit 的寫入方式給大家用。
 - pdf-compress 的大檔結果打包 ZIP 時整份放在記憶體（`fflate` 的 zipSync）；大檔無損又沒變小時可能很吃記憶體，可以改成串流寫 ZIP。WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。
 - map-fx 的 e2e「進階 3D：…復原（F74～F76、F82）」（`map-fx.spec.ts:1108`）在 2026-10-28 的 main（838ddea）連續 3 次失敗：方向鍵連按 3 次後 Ctrl+Z 只復原最後一步（房間 x 是 98、應該是 96）。合併靠共用 store 的 `coalesceMs`（0.4 秒），按鍵間隔一超過就拆成兩步；前一次全部 e2e 時是通過的，像是跟機器速度有關。要查是預覽每次按鍵重畫太慢，還是測試要改成不受時間影響。
@@ -150,8 +149,6 @@
   補的時候標好題材、氣氛、舞台的種類、真相的相性（合不來只標說得通的）與餘韻合的真相與結局（`tests/unit/plot-deck-data.test.ts` 的張數表一起改）。
   原作的「傾向」（主題的釘選）與回答例子的通用「種類表」體驗版沒有資料、沒有做（規格 F94、F97），補卡之後再評估。
 - family-tree：Ctrl＋滾輪（含觸控板捏合）改成依位移量連續縮放（scenario-timeline 的做法）；SVG 嵌字改用共用的 `googleFontSubsetCss`（`@/core/fonts`，2026-10-29 新增）。
-- room-zip 的 e2e「淡入淡出動態圖：從素材產生 APNG…」與「…產生中按 Esc 也關閉…（F285）」：2026-11-20 這個容器的 Chromium 153（headless）下兩項都在點「淡入淡出動態圖」時逾時——按鈕被頁首（sticky）與下方的「已選 1 張」批次面板（sticky）擋住，Playwright 捲動後仍被蓋住。main `a2223e0` 也一樣（不是 11-20 這批造成的）。修法：點之前把按鈕捲到畫面中間（`scrollIntoView({ block: 'center' })`），或檢查窄高度時批次面板是否該蓋住素材頁的按鈕（可能是真的版面問題）。（2026-11-20）
-- music-frame 的 e2e「影片（逐格）：有音樂的區間 → MP4」假設瀏覽器有 AAC 編碼器：2026-11-20 這個容器的 Chromium 153（headless）`AudioEncoder.isConfigSupported(mp4a.40.2)` 是 false，照規格 3.x 只給 MOV（H.264＋PCM），這一項找不到 MP4 而失敗（其餘 28 項通過；和當天的改動無關）。把斷言改成依瀏覽器的能力（有 AAC 驗 MP4、沒有驗 MOV 的封裝與聲音）。（2026-11-20）
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
 - 共用頁首的「已自動儲存（HH:MM）」用比例寬度的數字，靠右排列時復原／重做圖示跟著時間左右移 2～11 px（2026-12-01 chat-window 驗證時查到；目前離視覺基準的門檻很遠，0.027% 對 2%）：狀態文字加 `font-variant-numeric: tabular-nums` 或固定最小寬度；改共用層，要跑所有視覺基準。
 - 共用層小修（2026-12）沒做的：工具自己寫的 1024 進位的大小（ccfolia-batch、scenario-text、room-zip、log-converter、video-anim、apng-wipe、bg-motion、foreground-frame、relation-chart、scenario-editor、psd-studio、rpg-screenshot 的字型大小；上限與顯示各自一致，要統一成 10⁶ 時上限也要跟著改；主控裁定 D5 照現在的做法）。紀錄見 [internal/2026-12-shared.md](internal/2026-12-shared.md)。

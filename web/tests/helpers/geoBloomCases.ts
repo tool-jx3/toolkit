@@ -69,12 +69,17 @@ export function canon(scene: BloomScene): string {
   });
 }
 
-/** 從原作量到的：名稱、設定、[圖形, 線, 點]、序列化的 SHA-256（Chromium 裡的值） */
+/**
+ * 從原作量到的：名稱、設定、[圖形, 線, 點]、序列化的 SHA-256（Chromium 141 裡的值）。
+ * `since153`：Chromium 153 以後原作產生的資料不同時，新的值（2026-12-06 在 153.0.8010.12 與 158.0.8127.36 把原作的產生函式包一層量的，
+ * 方法同規格 3.10；V8 在 141 與 153 之間有浮點計算的結果不同〔目前只有「只有正方形與雙正方形」一組；它沒有摩斯橋，不讓最佳化編譯器接手也一樣〕，原作與本站在同一個瀏覽器裡逐值相同）。
+ */
 export const GOLDEN: {
   name: string;
   o: Overrides;
   counts: [number, number, number];
   hash: string;
+  since153?: string;
 }[] = [
   {
     name: '預設',
@@ -174,6 +179,7 @@ export const GOLDEN: {
     },
     counts: [59, 86, 9],
     hash: 'e468dc890c68c50b781bb350d0de5776ef45e3db254e364e8691be638a056f14',
+    since153: 'a7f2eb18c2aff4d337aac3831e1ddfe1dfb19d210c872bd278b5cebdf0f72d6e',
   },
   {
     name: '空白種子、最小大於最大、一般的種類都沒勾',

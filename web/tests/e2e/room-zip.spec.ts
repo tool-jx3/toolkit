@@ -9,7 +9,7 @@
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { unzipSync, zipSync } from 'fflate';
 import { checkRoomZip } from '../../src/ccfolia';
 import { encodePng } from '../../src/core/encode/png';
@@ -60,6 +60,22 @@ async function go(page: Page, id: string) {
 async function importImages(page: Page, files: ReturnType<typeof file>[]) {
   await go(page, 'materials');
   await page.getByTestId('materials-page').locator('input[type=file]').first().setInputFiles(files);
+}
+
+/**
+ * 素材頁上方的按鈕捲到頁首下面再點（使用者會做的）：選了素材之後，下方的「已選 N 張」批次面板（sticky，最高約半個畫面）
+ * 會蓋住頁面最上面時的這些按鈕，頁首也是 sticky，Playwright 自己捲（置中、貼上緣、貼下緣）都還是被蓋住。
+ * 面板多高看字型與換行，在頁面最上面點不點得到不固定（2026-11-20 起這個容器的字型下點不到）。
+ */
+async function clickBelowHeader(target: Locator) {
+  await target.evaluate((el) => {
+    el.scrollIntoView({ block: 'start' });
+    window.scrollBy(
+      0,
+      -((document.querySelector('header')?.getBoundingClientRect().bottom ?? 0) + 16),
+    );
+  });
+  await target.click();
 }
 
 async function exportZip(page: Page) {
@@ -300,7 +316,7 @@ test('淡入淡出動態圖：從素材產生 APNG（格數、每格延遲、循
   const source = (await cards.first().getAttribute('data-material')) ?? '';
   await cards.first().locator('img').first().click();
   await expect(page.getByTestId('material-sel-count')).toContainText('1');
-  await page.getByRole('button', { name: '淡入淡出動態圖' }).click();
+  await clickBelowHeader(page.getByRole('button', { name: '淡入淡出動態圖' }));
   const dialog = page.getByRole('dialog', { name: '淡入淡出動態圖（APNG）' });
   await expect(dialog.getByTestId('fade-summary')).toContainText('約 0.5 秒・6 格');
   await expect(dialog.getByTestId('fade-summary')).toContainText('循環：無');
@@ -731,7 +747,7 @@ test('淡入淡出動態圖：產生中按 Esc 也關閉、背景做完照樣加
   const cards = page.getByTestId('materials-page').locator('[data-material]');
   await expect(cards).toHaveCount(1);
   await cards.first().locator('img').first().click();
-  await page.getByRole('button', { name: '淡入淡出動態圖' }).click();
+  await clickBelowHeader(page.getByRole('button', { name: '淡入淡出動態圖' }));
   const dialog = page.getByRole('dialog', { name: '淡入淡出動態圖（APNG）' });
   const seconds = dialog.getByRole('spinbutton').first();
   await seconds.fill('4');
@@ -742,7 +758,7 @@ test('淡入淡出動態圖：產生中按 Esc 也關閉、背景做完照樣加
   await expect(dialog).toHaveCount(0);
   await expect(cards).toHaveCount(2, { timeout: 60_000 });
   /* 加工 → 轉成動態圖 → Esc：不回到加工對話框 */
-  await cards.first().getByRole('button', { name: '加工' }).click();
+  await clickBelowHeader(cards.first().getByRole('button', { name: '加工' }));
   await page.getByTestId('edit-dialog').waitFor();
   await page.getByRole('button', { name: '轉成動態圖' }).click();
   await expect(dialog).toBeVisible();
