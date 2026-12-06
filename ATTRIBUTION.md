@@ -135,6 +135,7 @@
 | `char-cutin` | 立繪切入產生器 | [あまやどり／カットインジェネレーター](https://nureenishi.booth.pm/)（BOOTH 販售的工具，使用者上傳的 v1.1.0 體驗版；未授權） | —（新收錄，沒有舊版） |
 | `cross-section` | 斷面圖產生器 | [KIIN／階層・連結マップ制作スタジオ](https://kiin.booth.pm/)（BOOTH 販售的工具，使用者上傳的 Pro v1.0；未授權） | —（新收錄，沒有舊版） |
 | `yuyake-sheet` | 夕色染空角色卡 | [mrkb-fvtt-modules/fvtt-gss](https://github.com/mrkb-fvtt-modules/fvtt-gss)（MIT；Foundry VTT 的ゆうやけこやけ系統） | —（新收錄，沒有舊版） |
+| `skill-card` | 技能卡產生器 | [ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator)（未授權；另讀舊版的重新上傳 AnataAria/limbus-id-creator） | —（新收錄，沒有舊版） |
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT） | `6957b28` |
 
 `music-frame` 是照 [docs/refactor/PROCESS.md](docs/refactor/PROCESS.md) 第 6 節「新工具引入流程」直接在新框架做的工具，沒有收錄過原作的副本（原作 commit `0c24db2`）。原作未附授權條款，預設封面、預設文字與說明都由本站自做，只照原作的功能、版面與數值。
@@ -238,6 +239,8 @@
 `cross-section` 照新工具引入流程直接在新框架做，分兩批（第一批＝縱向的建築斷面，第二批＝橫向的連結車廂、列車專用設備與 CCFOLIA 房間 ZIP，都在 2026-11-27 上線）：參考 KIIN 的「階層・連結マップ制作スタジオ」（BOOTH 販售，使用者 2026-11-27 上傳的 Pro v1.0）。原作沒有授權條款，照本站對 KIIN 工具一貫的處理，只參考功能、規則與數值（區域整理的規則、上限、匯出尺寸、偽裝的規則、車廂的尺寸與排法、房間 ZIP 的構成）；程式、36 種設備與 9 種車廂的圖形與構成、車外的景色、遮罩的圖案、6 種樣式的配色、範例、KP 操作說明圖與說明文字都由本站自做（第一版驗證時配色與設備的構成太接近原作，整套重新設計，規格 D25、6 節；第二批把配色的比對擴大到原作所有的檔，3.7）。原作內建的切入動畫、無聲 MP3 與 KIIN 的標誌不用（房間 ZIP 的切入與無聲 MP3 由本站自己產生）；可以讀原作存的縱向與橫向作業 JSON。
 
 `yuyake-sheet` 照新工具引入流程直接在新框架做（2026-12-01，使用者要求找ゆうやけこやけ的開源工具之後選「做成新工具」）：參考 mrkb-fvtt-modules/fvtt-gss（commit `b04f1fb`，MIT，授權全文在 `UPSTREAM_LICENSE`）的資料欄位、奇妙與思念的公式、加強緣分的花費與「ドリームキャッチャー」（夢的分配），另參考 Roll20 的 Golden Sky Stories 角色卡（MIT）的欄位，以及 ggg123124/Yuyake-Koyake-Card-Worker（沒有授權條款，只參考功能：緊密的緣分、資源的紀錄）；程式照本站的結構自己寫。規則書（新紀元社）的特技、弱點清單與說明文不內建，使用者自己填；用詞照使用者自己的規則翻譯（書名「夕色染空」）的術語，規則翻譯的本文沒有放進本站；範例角色是本站自己編的。
+
+`skill-card` 照新工具引入流程直接在新框架做（2026-12-06，使用者問 limbus-id-creator 能不能收之後要求「做技能卡產生器，增加可以載入他們用的素材的功能」）：參考 ggbb0711/limbus-id-creator（commit `e78990b`）的功能、欄位與排版。原作沒有授權條款，只參考功能；程式、卡框、屬性與攻擊類型的圖形、範例卡與關鍵字都由本站自做，遊戲的專有名詞改成通用的說法（角色卡、奧義卡、屬性、精神消耗）。原作前端附的約 600 張圖（從《邊獄公司》〔Project Moon〕拆出或取得，權利在 Project Moon）**不在本 repo、也不由本站下載**：使用者可以自己準備那個圖片資料夾當成「素材包」載入，圖只存在自己的瀏覽器，不放進專案檔；測試用的素材包是程式畫的色塊。
 
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 
