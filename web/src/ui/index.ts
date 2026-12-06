@@ -4,8 +4,8 @@
  * 樣式入口：import '@/ui/styles.css'（每個工具的 main.tsx 一次）。
  *
  * 這個檔是總入口（barrel）：只放 re-export。建置時當成沒有副作用，每頁只打包它真正用到的元件
- * （web/build/chunks.ts；DESIGN.md 4.0「引用方式」）。放了 re-export 以外的程式（常數、函式、副作用），
- * 它就不再是 barrel，建置會失敗。2026-10-30 搬出去的元件從各自的入口 import（`@/ui/PostEditor`、`@/ui/imagefx`…；
+ * （web/build/chunks.ts；DESIGN.md 4.0「每頁只載用到的元件」）。入口在 import 時不可以做事（呼叫、改全域、
+ * 副作用 import），否則建置失敗。2026-10-30 搬出去的元件從各自的入口 import（`@/ui/PostEditor`、`@/ui/imagefx`…；
  * DESIGN.md 4.0「分開的入口」），照舊能用。
  */
 

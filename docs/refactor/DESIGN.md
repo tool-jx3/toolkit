@@ -100,50 +100,60 @@ export function App() {
 #### 每頁只載用到的元件（2026-12）
 
 打包器預設把每個模組都當成「import 時可能做事」（有副作用），所以經過總入口 import 一個元件，總入口連帶的每個元件、模組與套件
-都會打包進那一頁。2026-12 起建置時把**總入口（barrel）標成沒有副作用**，打包器直接連到真正用到的檔案：
-`import { Button } from '@/ui'` 只打包 `Button` 和它用到的東西。做法在 `web/build/chunks.ts`（`vite.config.ts` 用它）。
+都會打包進那一頁。2026-12 起建置時把**模組的入口（`index.ts`）標成沒有副作用**，打包器直接連到真正用到的檔案：
+`import { Button } from '@/ui'` 只打包 `Button` 和它用到的東西；沒有用到入口自己的任何名稱時，入口本身也不打包。
+做法在 `web/build/chunks.ts`（`vite.config.ts` 用它）。
 
-- **barrel**＝`web/src/ui`、`web/src/core`、`web/src/ccfolia` 底下**只有 re-export**（`export … from`、`export * from`，可以夾型別宣告）的
-  `index.ts`。建置時自動找出來（目前 21 個：`@/ui`、`@/ccfolia`、`@/ccfolia/mock`，與 `@/core/encode`、`@/core/timeline`、`@/core/video`
-  等 18 個）。有自己程式的 `index.ts`（例如 `@/core/files`、`@/core/storage`、`@/core/image`）不算，照打包器自己的判斷；元件、CSS、
-  其他模組也都照打包器的判斷。
-- **barrel 只放 re-export**：常數、函式、副作用（註冊、全域樣式、polyfill、`customElements.define`、改 `window`）都不可以寫在 barrel，
-  放在各自的檔案再從 barrel re-export。`@/ui`、`@/ccfolia` 放了別的程式時**建置會失敗**（它們就不再是 barrel，每頁又會載入整組元件）。
-  2026-12 把 `@/ccfolia` 的 index.ts 原本寫的 `OBS_SELECTORS` 搬到 `dom.ts`、`CcfoliaRoomZipEntry` 搬到 `roomZip.ts`（從 `@/ccfolia`
-  import 的寫法不變）。
-- **import 時會做事的模組**（註冊、全域樣式、polyfill）：用到它的檔案要直接 import 它（`import './x'`），不要靠 barrel 連帶執行——
-  沒有用到 barrel 裡其他名稱的頁，打包時不會經過 barrel。2026-12 查過 ui、core、ccfolia：沒有這種模組；import 時就執行的只有 Worker 的
-  入口（自己是一個區塊）、`core/pdf/pdfjs.ts` 的 pdf.js Worker（直接 import）與 `core/pdf/content.ts`、`core/qr/rs.ts` 的查表（只給自己用）。
+- **入口**＝`web/src/ui`、`web/src/core`、`web/src/ccfolia` 底下的每個 `index.ts`（目前 63 個：總入口 `@/ui`、`@/ccfolia`，
+  只有 re-export 的 `@/core/encode` 等 21 個，有自己程式的 `@/core/files`、`@/core/storage`、`@/core/image` 等 42 個）。
+  元件、CSS、其他模組照打包器自己的判斷。
+- **入口在 import 時不可以做事**（建置時自動檢查，`importTimeWork`；不符合的不標，而且**建置失敗**並說明是哪個檔的哪一行）。
+  頂層只能有：
+  - re-export（`export … from`、`export * from`）、import（**不可以是副作用 import**：`import './x'`、`import './x.css'`）、
+    `export { 本地的名稱 }`；
+  - 函式、型別（`interface`、`type`、`declare`）、類別的宣告——類別不可以有 `static { }` 區塊與裝飾器，靜態欄位的初值、
+    計算的鍵、`extends` 的對象照下一條；不可以用 `enum`、`namespace`、解構；
+  - `const`／`let` 宣告，初值只能是：字面值（字串、數字、布林、`null`、正規表示式、樣板字串、`String.raw` 的樣板字串）、
+    箭頭函式與函式運算式、物件與陣列、讀變數與屬性，以及它們的運算（`24 * 60`、`a ?? b`、`x as T`）；
+    `new Map()`、`new Set()`、`new RegExp()`；從 zustand import 的 `create()`。參數裡也只能是這些。
+  - 其他的一律不行：頂層的呼叫與指派（`register()`、`window.x = …`、`addEventListener(…)`、`customElements.define(…)`）、
+    初值裡的呼叫（`compute()`、`Object.freeze(…)`、`[…].map(…)`）、其他的 `new`、`await`、`if`／`for`。
+  要在 import 時做事（註冊、全域樣式、polyfill、查表的初始化）的程式放在別的檔，用到它的檔案直接 import 那個檔，入口只 re-export 它。
+  2026-12 查過 ui、core、ccfolia：import 時就做事的只有 Worker 的入口（自己是一個區塊）、`core/pdf/pdfjs.ts` 的 pdf.js Worker
+  （直接 import）與 `core/pdf/content.ts`、`core/qr/rs.ts` 的查表（只給自己用），都不是入口。
+- 2026-12 把 `@/ccfolia` 的 index.ts 原本寫的 `OBS_SELECTORS` 搬到 `dom.ts`、`CcfoliaRoomZipEntry` 搬到 `roomZip.ts`，
+  總入口只放 re-export（從 `@/ccfolia` import 的寫法不變）。總入口 `@/ui`、`@/ccfolia` 照舊只放 re-export。
 - **新元件放總入口**（`web/src/ui/index.ts` 加一行 re-export），不必再看幾個工具用：沒用到的頁不會載入。2026-10-30 分出去的入口
   照舊能用（不必搬回，`tests/unit/ui-entries.test.ts` 檢查它們都在）；總入口的元件 import 分開的入口也可以，只影響用到那個元件的頁。
   只用到型別時照舊寫 `import type { … }`（`import { type X } from './Y'` 打包後會留下 `import './Y'`）。
 - 樣式不受影響：Tailwind 掃描整個 `web/src`（`styles.css` 的 `@source`），每頁照樣只載入同一個 CSS（內容不變；檔名從 `ui-*.css`
   變成 `shared-*.css`，見下面的區塊）。
-- **區塊的合併**（`pageChunkGroups`，rolldown 的 `output.codeSplitting.groups`）：只做上面那一步，每頁要載入平均 65 個檔
+- **區塊的合併**（`pageChunkGroups`，rolldown 的 `output.codeSplitting.groups`）：只把入口標成沒有副作用時，每頁要載入平均 65 個檔
   （一半以上是 0.2～0.7 kB 的 lucide 圖示，用到同一組頁面的圖示才會在同一個檔）。所以把第一次載入的模組合成四類區塊，門檻是頁數的比例
   （頁數＝首頁＋registry 的工具頁，工具增加時跟著變）：
   - `shared`：每一頁都用的（React、Radix 的對話框與提示、按鈕、文字欄、主題、registry、樣式）；
   - `icons-common`、`icons`：lucide 圖示，6 成以上的頁用的、15% 以上的頁用的各一個檔；
   - `common`：8 成以上的頁都用的小模組（10 kB 以下：外框、設定面板的控制項、自動儲存…），連同它們用到的套件。
   合併的代價是有些頁多載入一點用不到的程式（多半是幾 kB 的圖示）。只有動態載入的模組照預設切。
-- **建置時的檢查**（`bundleBudget`，CI 會建置）：`@/ui`、`@/ccfolia` 是 barrel、每個 barrel 在打包設定裡都標成沒有副作用、
-  首頁第一次載入的 JS 不超過 500 kB（現在 427 kB；總入口一退步就會到 800 kB），不符就讓建置失敗並說明原因。
-  判斷的規則有單元測試（`tests/unit/build-chunks.test.ts`）。
+- **建置時的檢查**（`bundleBudget`，CI 會建置）：每個入口在 import 時都不做事、每個入口在打包設定裡都標成沒有副作用、
+  首頁第一次載入的 JS 不超過 500 kB（現在 427 kB；入口一退步就會到 800 kB），不符就讓建置失敗並說明原因。
+  判斷的規則有單元測試（`tests/unit/build-chunks.test.ts`：允許與不允許的寫法、入口加了會做事的程式時不標並指出哪一行）。
 
 **載入量**（改版前 `bfc8fdd` 與改版後各 `npm run build` 一次；每頁第一次載入的 JS＝頁面的 script 加上它靜態 import 的全部區塊，
-和頁面的 `modulepreload` 一致；gzip 是每個檔各自壓縮的和；1 kB＝1000 bytes。不含元件展示頁；每頁的數字在
+和頁面的 `modulepreload` 一致；gzip 是每個檔各自壓縮的和；1 kB＝1000 bytes。不含元件展示頁，96 頁；每頁的數字在
 [internal/2026-12-bundle.md](internal/2026-12-bundle.md)）：
 
-| | 改版前 | 改版後 |
+| | 改版前 kB（gzip） | 改版後 kB（gzip） |
 |---|---:|---:|
-| 首頁 kB（gzip） | 799.6（276.1） | 427.0（146.9） |
-| 每頁平均 kB（gzip） | 928.6（317.8） | 769.6（273.5） |
-| 中位數 kB | 904.2 | 747.9 |
-| 最大 kB（acrylic-goods） | 1578.7 | 1470.8 |
-| 每頁的檔案數：平均（最多） | 25.3（67） | 38.1（86） |
+| 首頁 | 799.6（276.1） | 427.0（146.9） |
+| 每頁平均 | 928.6（317.8） | 758.5（269.2） |
+| 中位數 | 904.2（312.5） | 736.3（266.0） |
+| 最大 | 1578.7（acrylic-goods；gzip 最大 511.4，floor-plan） | 1460.0（acrylic-goods；gzip 最大 460.3，relation-chart） |
+| 最小 | 765.1（portrait-size；gzip 258.5） | 427.0（首頁；gzip 146.9） |
+| 每頁的檔案數：平均（中位數、最多） | 25.3（24.5、67） | 39.0（37.5、85） |
 
-- 每一頁都變小：少 36.9（speech-bubble）～372.6 kB（首頁）。gzip 有 3 頁多一點：speech-bubble +5.7 kB、text-fx +1.7 kB、
-  token-maker +1.4 kB（檔案多了，gzip 不能跨檔案共用字典）；其他頁 gzip 少 0.4～129.1 kB。
+- 每一頁都變小：少 52.0（speech-bubble）～372.6 kB（首頁）。gzip 只有 speech-bubble 多 20 bytes（檔案 43 → 73 個，
+  gzip 不能跨檔案共用字典；raw 少 52.0 kB），其他頁 gzip 少 1.6～129.1 kB。元件展示頁 1563.0 → 1543.4 kB（gzip +20.2 kB，126 → 181 個檔：它用到全部元件）。
 - 以前「共用 ui 區塊」（`ui-*.js`，641 kB）每頁都載入；現在每頁都載入的只有 `shared`（374 kB），其他照用到的載入。沒有匯出面板的頁
   不再載入 GIF／APNG 編碼器（以前 62 頁都載入，現在只有自己用到編碼器的 7 頁）。
 

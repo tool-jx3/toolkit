@@ -148,9 +148,10 @@ assets/build/               共用程式與樣式、THIRD_PARTY_NOTICES.md
 - **建置產物不提交進 repo**（2026-10 起）：GitHub Actions 在 main 有新 commit 時檢查、建置，把 `web/dist/` 強制推到
   `gh-pages` 分支（orphan，只留最新一次部署）；GitHub Pages 從 `gh-pages` 的根目錄發布。
 - 工具清單與上線狀態集中在 `web/src/registry.ts`，建置設定與首頁卡片都從這裡讀。
-- 打包的切分（2026-12）：每頁只打包它用到的元件與模組（`ui`、`core`、`ccfolia` 底下只有 re-export 的 `index.ts` 標成沒有副作用），
-  第一次載入的模組合成每一頁都用的 `shared`、多數頁用的小模組 `common`、lucide 圖示 `icons-common`／`icons`，其他照用到的頁切；
-  建置時檢查總入口沒有退步、首頁第一次載入的 JS 不超過 500 kB（`web/build/chunks.ts`；DESIGN.md 4.0「每頁只載用到的元件」）。
+- 打包的切分（2026-12）：每頁只打包它用到的元件與模組（`ui`、`core`、`ccfolia` 底下的 `index.ts` 標成沒有副作用；
+  入口在 import 時不可以做事，建置時自動檢查），第一次載入的模組合成每一頁都用的 `shared`、多數頁用的小模組 `common`、
+  lucide 圖示 `icons-common`／`icons`，其他照用到的頁切；建置時檢查入口與首頁第一次載入的 JS（上限 500 kB）
+  （`web/build/chunks.ts`；DESIGN.md 4.0「每頁只載用到的元件」）。
 
 ## 5. 遷移階段
 
@@ -360,7 +361,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | anime-rig | 跟進 still2rig-psd `2537dfc`（12-05）：認得它的圖層名稱（分開的手臂與隱藏的「手放在身前」、笑眼、6 種畫好的眼睛、臉紅、眼淚、汗、生氣符號、成對的嘴、袖子、髮帶、領結）；手臂以肩膀為軸轉、平常收回一點、跟著身體慢半拍再回彈、「手放在身前」換圖（不會同時出現）；姿勢待機（停住再緩進緩出換姿勢，有分開的手臂時預設開）；「表情圖層」區塊（9 種畫好的表情、各圖層的強度）；成對的嘴依強度選畫、攝影機的笑臉選笑嘴；設定 JSON 加 `extra`、`auto.act`（用到時才寫）；沒有這些圖層的 PSD 綁定、畫面與匯出逐位元組不變 | shinshin86/still2rig-psd（MIT；使用者 2026-12-05） | ✅（2026-12-06；規格 1.16、6.4、7.2） |
 | coc-sheet | 跟進 TRPG_Char_Maker `5115b47`：6 版模式（每張角色卡選 7 版／6 版；能力值表〔基本、增加分、其他〕、6 版的 HP／MP／SAN／DB／技能點數、原作的 65 個基本技能、6 版的紙面、CCFOLIA 的 CC／CCB）、成長紀錄（套用到角色卡／取消套用）、一把武器好幾個有名稱的傷害式、PNG 嵌入角色資料與「讀入」、讀回 CCFOLIA 的角色資料（JSON、貼上、聊天面板；原作輸出的也讀得進來）、分享連結；沒用到時 7 版的輸出逐位元組不變；資料版本 3；共用 `core/coc` 加 `skillPointBudgets6`；工具改名「CoC 調查員角色卡」（使用者 2026-12-06） | 65256619ko-sudo/TRPG_Char_Maker（`5115b47`，MIT；使用者 2026-12-05「加 TRPG_Char_Maker」） | ✅（2026-12-06；規格 1.13、6.x、7.x） |
 | scene-transition | 參考くま。「演出APNGメーカー」v0.57 第二批：新的「碎裂與燃燒」類 7 種（E58～E64：紙張燒盡、燒穿畫面、玻璃裂開、玻璃粉碎、白幕碎開、牆面龜裂、牆面崩塌；火線與火星、三段裂開與震動、碎片飛散、牆的縫與崩落、煙；程式自己點陣化）、玻璃粉碎的裂痕顏色、紙張燃燒與玻璃粉碎可以放一張圖（存在瀏覽器的資產庫、記復原、一起匯出）、只有一種轉場方式的效果不顯示轉場方式；既有 57 種的輸出逐位元組相同，自動儲存版本不變（多兩個欄位） | くま。（未授權，只參考行為與數值；在瀏覽器裡用 file:// 開原作操作觀察，程式與圖形自己做；使用者 2026-12-05「加 くま。的演出 APNG」） | ✅（2026-12-06；規格 6.2、7.4） |
-| 共用層（打包） | 每頁只載用到的元件：`@/ui`、`@/ccfolia` 等 21 個只有 re-export 的總入口標成沒有副作用，第一次載入的模組合成 `shared`、`common`、`icons-common`、`icons` 四類區塊，建置時檢查總入口與首頁的 JS（上限 500 kB）：每頁平均 928.6 → 769.6 kB（gzip 317.8 → 273.5）、首頁 799.6 → 427.0 kB，每一頁都變小（少 36.9～372.6 kB；gzip 有 3 頁多 1.4～5.7 kB），每頁平均 25.3 → 38.1 個檔；`@/ccfolia` 的 `OBS_SELECTORS`、`CcfoliaRoomZipEntry` 搬出總入口（import 寫法不變）；新元件改放總入口（DESIGN.md 4.0「每頁只載用到的元件」、[internal/2026-12-bundle.md](internal/2026-12-bundle.md)） | 本站（內部改善，使用者 2026-12-05） | ⬜（待驗證） |
+| 共用層（打包） | 每頁只載用到的元件：`ui`、`core`、`ccfolia` 的 63 個 `index.ts`（`@/ui`、`@/ccfolia` 等總入口與有自己程式的模組入口）標成沒有副作用——入口在 import 時不可以做事（頂層只有 re-export、import、宣告，初值只有字面值、函式、類別、`new Map／Set／RegExp`、zustand 的 `create()`），建置時自動檢查，不符就建置失敗；第一次載入的模組合成 `shared`、`common`、`icons-common`、`icons` 四類區塊；首頁的 JS 上限 500 kB。每頁平均 928.6 → 758.5 kB（gzip 317.8 → 269.2）、首頁 799.6 → 427.0 kB，每一頁都變小（少 52.0～372.6 kB；gzip 只有 speech-bubble 多 20 bytes），每頁平均 25.3 → 39.0 個檔；`@/ccfolia` 的 `OBS_SELECTORS`、`CcfoliaRoomZipEntry` 搬出總入口（import 寫法不變）；新元件改放總入口（DESIGN.md 4.0「每頁只載用到的元件」、[internal/2026-12-bundle.md](internal/2026-12-bundle.md)） | 本站（內部改善，使用者 2026-12-05；方案 B 主控 2026-12-06 裁定） | ⬜（待驗證） |
 
 ## 7. 往後新增工具
 
