@@ -4,6 +4,7 @@
  * - 紙面設定：紙張、配色、封面、目錄、每章換頁、書眉、顯示比例（F10～F16）；
  * - 文字欄：打字後重新排版、格式按鈕（插入與包住、暫定文字）、「/」選單（篩選、↑↓、Enter、Esc、關閉條件）、復原、
  *   封面資訊自動讀入、游標與紙面同步、點紙面跳到內文（F20～F31）；
+ * - 6 版 → 7 版的數值換算（選取的行／整份、表格與行內、參考值、要自己確認的、復原、沒有可換的；F85～F89）；
  * - 封面與概要（F35～F41）、新建、讀入範例（F64、F65）、放不下的內容（F62）；
  * - 輸出：列印用文件（只有紙面；按鈕與 Ctrl＋P）、儲存列印用 HTML（解析下載檔）（F75、F76、F81）；
  * - 自動存檔、讀入舊版存檔（F67、F68）；
@@ -181,6 +182,91 @@ test.describe('CoC 劇本排版工具', () => {
     await expect(source(page)).toHaveValue('第一段SANc（1/1d6）\n\n## 新的章\n');
     await page.waitForTimeout(700);
     await expect(paper(page).locator('.san')).toHaveText('SANc（1/1d6）');
+  });
+
+  test('6 版 → 7 版的數值換算：選取的行、整份、參考值、要確認的、復原（F85～F89）', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    const v6 = [
+      '**老漁夫**　62 歲',
+      '',
+      '| STR | CON | SIZ | DEX | APP | INT | POW | EDU |',
+      '|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|',
+      '| 9 | 11 | 12 | 8 | 7 | 13 | 10 | 9 |',
+      '',
+      '| HP | MP | 理智 | DB | 主要技能 |',
+      '|:-:|:-:|:-:|:-:|---|',
+      '| 12 | 10 | 50 | -1D4 | 【導航】60％ |',
+      '',
+      '深潛者：STR 3D6+6、SIZ 2D6+6。進行 POW×3 的檢定。',
+    ].join('\n');
+    await setText(page, v6);
+    const convert = btn(page, '6→7 版');
+    await expect(convert).toHaveAttribute(
+      'title',
+      '把 6 版的數值換成 7 版（有選取時只換算選取的行）',
+    );
+
+    /* 選取第 5 行（屬性那一列）：只換那一行 */
+    await source(page).evaluate((el: HTMLTextAreaElement) => {
+      const start = el.value.indexOf('| 9 |');
+      el.setSelectionRange(start + 2, start + 5);
+    });
+    await convert.click();
+    const dlg = page.getByRole('dialog', { name: '6 版 → 7 版的數值換算' });
+    await expect(dlg).toBeVisible();
+    await expect(dlg).toContainText('換算選取的第 5 行。');
+    await expect(dlg.getByRole('region', { name: '會換算的數值（8 個）' })).toContainText(
+      '第 5 行・STR9 → 45',
+    );
+    await expect(dlg.getByRole('region', { name: /7 版才有的數值/ })).toContainText(
+      '第 5 行DB 0・體格 0・移動力 7（沒有算年齡）',
+    );
+    await dlg.getByRole('button', { name: '換算' }).click();
+    await expect(dlg).toBeHidden();
+    await expect(toast(page, '已換算 8 個數值（可以用 Ctrl＋Z 復原）')).toBeVisible();
+    const after = await source(page).inputValue();
+    expect(after.split('\n')[4]).toBe('| 45 | 55 | 60 | 40 | 35 | 65 | 50 | 45 |');
+    expect(after.split('\n')[8]).toBe('| 12 | 10 | 50 | -1D4 | 【導航】60％ |');
+    /* 換好的那一段呈選取狀態 */
+    expect(
+      await source(page).evaluate((el: HTMLTextAreaElement) =>
+        el.value.slice(el.selectionStart, el.selectionEnd),
+      ),
+    ).toBe('| 45 | 55 | 60 | 40 | 35 | 65 | 50 | 45 |');
+    await page.waitForTimeout(700);
+    await expect(paper(page).locator('td', { hasText: /^65$/ })).toHaveCount(1);
+
+    /* 瀏覽器的復原：一步回到換算前 */
+    await page.keyboard.press('Control+z');
+    await expect(source(page)).toHaveValue(v6);
+
+    /* 沒有選取：整份；DB −1D4 → −1、骰子算式、POW×3 列在要確認的 */
+    await source(page).evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(0, 0));
+    await convert.click();
+    await expect(dlg).toContainText('沒有選取文字：換算整份內文。');
+    await expect(dlg.getByRole('region', { name: '會換算的數值（11 個）' })).toBeVisible();
+    await expect(dlg.getByRole('region', { name: /要自己確認的（1 個）/ })).toContainText(
+      '「POW×3」：6 版「屬性 ×N」的檢定',
+    );
+    await dlg.getByRole('button', { name: '換算' }).click();
+    const all = (await source(page).inputValue()).split('\n');
+    expect(all[4]).toBe('| 45 | 55 | 60 | 40 | 35 | 65 | 50 | 45 |');
+    expect(all[8]).toBe('| 12 | 10 | 50 | -1 | 【導航】60％ |');
+    expect(all[10]).toBe('深潛者：STR (3D6+6)×5、SIZ (2D6+6)×5。進行 POW×3 的檢定。');
+
+    /* 沒有可換的：說明一句、「換算」停用；取消時焦點回到按鈕 */
+    await setText(page, '只有文字。');
+    await source(page).click();
+    await convert.click();
+    await expect(dlg.getByText(/範圍裡沒有找到 6 版的屬性數值/)).toBeVisible();
+    await expect(dlg.getByRole('button', { name: '換算' })).toBeDisabled();
+    await dlg.getByRole('button', { name: '取消' }).click();
+    await expect(dlg).toBeHidden();
+    await expect(convert).toBeFocused();
+    await expect(source(page)).toHaveValue('只有文字。');
+    expect(errors).toEqual([]);
   });
 
   test('「/」選單：篩選、↑↓、Enter 插入、Esc 與移動游標時關閉', async ({ page }) => {

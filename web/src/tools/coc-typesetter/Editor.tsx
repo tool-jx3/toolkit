@@ -1,6 +1,8 @@
 /**
  * 內文的文字欄（規格 1.3）：分色顯示、格式按鈕、「/」選單、封面資訊自動讀入、游標與紙面同步、跳到某一行。
  */
+
+import { ArrowRightLeft } from 'lucide-react';
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -19,6 +21,8 @@ import {
   HighlightTextArea,
   type HighlightTextAreaHandle,
 } from '@/ui/HighlightTextArea';
+import { Convert6Dialog, type ConvertRequest } from './Convert6Dialog';
+import { changedSpan, convert6to7 } from './convert6';
 import { absorbFrontMatter } from './model';
 import { updateDoc, useDoc, useUiPrefs } from './store';
 import { S } from './strings';
@@ -81,30 +85,49 @@ function highlightLines(text: string): HighlightLine[] {
 
 const FormatButtons = memo(function FormatButtons({
   onPick,
+  onConvert,
 }: {
   onPick: (key: FormatKey) => void;
+  /** 「6→7 版」（F85）：按鈕本身傳進來，對話框關閉後焦點回到它 */
+  onConvert: (button: HTMLButtonElement) => void;
 }) {
   return (
-    <div
-      role="toolbar"
-      aria-label={S.editor.buttons}
-      title={S.editor.buttonsHint}
-      className="flex flex-wrap gap-1 border-b border-border px-3 py-2"
-    >
-      {FORMATS.map((f) => (
-        <button
-          key={f.key}
-          type="button"
-          data-format={f.key}
-          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2 text-xs text-fg hover:border-border-strong hover:bg-surface-3"
-          /* 保留文字欄的選取範圍 */
-          onMouseDown={(e) => e.preventDefault()}
-          onClick={() => onPick(f.key)}
-        >
-          <span aria-hidden className="fmt-dot" style={fmtDot(f.key)} />
-          {f.button}
-        </button>
-      ))}
+    <div className="flex flex-wrap items-center gap-1 border-b border-border px-3 py-2">
+      {/* contents：格式按鈕與「6→7 版」排在同一列、一起換行 */}
+      <div
+        role="toolbar"
+        aria-label={S.editor.buttons}
+        title={S.editor.buttonsHint}
+        className="contents"
+      >
+        {FORMATS.map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            data-format={f.key}
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2 text-xs text-fg hover:border-border-strong hover:bg-surface-3"
+            /* 保留文字欄的選取範圍 */
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onPick(f.key)}
+          >
+            <span aria-hidden className="fmt-dot" style={fmtDot(f.key)} />
+            {f.button}
+          </button>
+        ))}
+      </div>
+      <span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
+      <button
+        type="button"
+        title={S.convert.buttonHint}
+        data-testid="coc-convert6"
+        className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-surface-2 px-2 text-xs text-fg hover:border-border-strong hover:bg-surface-3"
+        /* 保留文字欄的選取範圍 */
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={(e) => onConvert(e.currentTarget)}
+      >
+        <ArrowRightLeft aria-hidden className="size-3.5" />
+        {S.convert.button}
+      </button>
     </div>
   );
 });
@@ -157,6 +180,50 @@ export function Editor() {
     if (!t) return;
     const pos = t.selectionStart - 1;
     if (canOpenSlash(t.value, pos)) setSlash({ pos, q: '', idx: 0 });
+  };
+
+  /* ---------- 6 版 → 7 版（F85～F89） ---------- */
+  const [convert, setConvert] = useState<ConvertRequest | null>(null);
+  const convertButton = useRef<HTMLButtonElement | null>(null);
+  const openConvert = (button: HTMLButtonElement) => {
+    const t = ta();
+    if (!t) return;
+    convertButton.current = button;
+    const whole = t.selectionStart === t.selectionEnd;
+    setConvert({
+      source: t.value,
+      whole,
+      result: convert6to7(t.value, t.selectionStart, t.selectionEnd),
+    });
+  };
+  /** 按了「換算」：先關掉對話框（對話框開著時焦點出不去），關好之後才寫回文字欄 */
+  const pendingConvert = useRef<ConvertRequest | null>(null);
+  const applyConvert = (req: ConvertRequest) => {
+    pendingConvert.current = req;
+    setConvert(null);
+  };
+  useEffect(() => {
+    if (convert || !pendingConvert.current) return;
+    const id = requestAnimationFrame(() => {
+      const req = pendingConvert.current;
+      pendingConvert.current = null;
+      if (req) writeConvert(req);
+    });
+    return () => cancelAnimationFrame(id);
+  });
+  const writeConvert = (req: ConvertRequest) => {
+    const t = ta();
+    if (!t || !ed.current) return;
+    /* 對話框開著時內文不會變；萬一變了就用現在的內文重算同樣的範圍 */
+    const src = t.value;
+    const result = src === req.source ? req.result : convert6to7(src, ...lineRange(src, req));
+    const span = changedSpan(src, result);
+    if (!span) return;
+    t.focus({ preventScroll: true });
+    ed.current.insertText(span.text, span.start, span.end);
+    t.setSelectionRange(span.start, span.start + span.text.length);
+    ed.current.revealCaret();
+    toast({ title: S.convert.done(result.changes.length), tone: 'success' });
   };
 
   const apply = (key: FormatKey, range?: [number, number]) => {
@@ -305,7 +372,7 @@ export function Editor() {
   return (
     <div className="coc-ed flex h-full min-h-0 flex-col">
       <div className={foldIns ? 'max-lg:hidden' : undefined}>
-        <FormatButtons onPick={(k) => apply(k)} />
+        <FormatButtons onPick={(k) => apply(k)} onConvert={openConvert} />
       </div>
       <HighlightTextArea
         ref={ed}
@@ -370,8 +437,24 @@ export function Editor() {
           </div>
         ) : null}
       </HighlightTextArea>
+      <Convert6Dialog
+        request={convert}
+        onClose={() => setConvert(null)}
+        onApply={applyConvert}
+        returnFocus={convertButton.current}
+      />
     </div>
   );
+}
+
+/** 重算時用的範圍：整份內文，或原本選取的那幾行（行號換回位置） */
+function lineRange(text: string, req: ConvertRequest): [number, number] {
+  if (req.whole) return [0, 0];
+  const rows = text.split('\n');
+  const [a, b] = req.result.lines;
+  const start = rows.slice(0, a).join('\n').length + (a ? 1 : 0);
+  const end = rows.slice(0, Math.min(b + 1, rows.length)).join('\n').length;
+  return [start, Math.max(start + 1, end)];
 }
 
 /** 分頁列右邊的提示：「在行首按 / 開啟格式選單」 */
