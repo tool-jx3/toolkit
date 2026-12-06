@@ -989,8 +989,8 @@ test.describe('SF 標題', () => {
       height: 214,
     });
     await expect(a1.card).toContainText('20 格');
-    /* 5,000,000 位元組（共用匯出區以 1024 進位顯示成 4.77 MB），沒超過＝綠色 */
-    await expect(a1.card.getByTestId('export-limit')).toContainText('／4.77 MB');
+    /* 5,000,000 位元組（共用匯出區以 1 MB＝10⁶ 位元組顯示成 5.00 MB；2026-12 以前是 1024 進位的 4.77 MB），沒超過＝綠色 */
+    await expect(a1.card.getByTestId('export-limit')).toContainText('／5.00 MB');
     await expect(a1.card.getByTestId('export-limit')).not.toHaveAttribute('data-over', '');
     /* 同樣的設定再匯出一次：逐位元組相同 */
     const a2 = await exportAs(page, 'APNG');

@@ -38,9 +38,12 @@ import * as act from './actions';
 import { freshSetName, importTiles, newSet } from './libraryActions';
 import { setEditor, useEditor, useLibrary, usePrefs } from './store';
 
-/** 每張圖、一次合計的大小上限（位元組） */
-export const MAX_FILE_BYTES = 24 * 1024 * 1024;
-export const MAX_TOTAL_BYTES = Math.floor(48 * 1024 * 1024 * 0.7);
+/**
+ * 每張圖、一次合計的大小上限（位元組；1 MB＝10⁶，2026-12 和顯示的大小統一：照樣顯示成「24.0 MB」「33.6 MB」，
+ * 以前是 1024² 為 1 MB）
+ */
+export const MAX_FILE_BYTES = 24_000_000;
+export const MAX_TOTAL_BYTES = Math.floor(48_000_000 * 0.7);
 const NEW_SET = '__new';
 const PRESETS = ['16', '32', '48', '64', 'custom'] as const;
 type Preset = (typeof PRESETS)[number];

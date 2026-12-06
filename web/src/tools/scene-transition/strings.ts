@@ -4,10 +4,11 @@
 import type { Direction8 } from '@/core/transition';
 import type { CellOrderId, CurveId, EffectShape, Fps, Mode, SizeId, TextPos } from './settings';
 
+/** 檔案大小（1 MB＝10⁶ 位元組，和「超過 5 MB」的提醒同一種算法；2026-12 統一，以前是 1024²） */
 const kb = (bytes: number) =>
-  bytes >= 1024 * 1024
-    ? `${(bytes / 1024 / 1024).toFixed(1)} MB`
-    : `${(bytes / 1024).toFixed(1)} KB`;
+  Number((bytes / 1000).toFixed(1)) >= 1000
+    ? `${(bytes / 1_000_000).toFixed(1)} MB`
+    : `${(bytes / 1000).toFixed(1)} KB`;
 
 export const S = {
   /* ---------- 效果 ---------- */

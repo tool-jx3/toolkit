@@ -529,29 +529,39 @@ export function sequenceName(base: string, index: number, total: number, ext: st
 /** CCFOLIA 等平台常見的上傳上限，超過時在結果卡提醒（保守取 5,000,000 位元組） */
 export const SIZE_WARNING_BYTES = 5_000_000;
 
-/** 1536 → "1.5 KB"（以 1024 為單位） */
+/**
+ * 檔案大小的單位：1 KB＝1,000、1 MB＝10⁶、1 GB＝10⁹ 位元組（2026-12 統一；和 5 MB 的提醒〔SIZE_WARNING_BYTES〕、
+ * 模型下載的大小〔core/models〕同一種算法，同一行不會出現「4.8 MB」與「超過 5 MB」這種兩套單位）。
+ */
+const KB = 1000;
+
+/**
+ * 1500 → "1.5 KB"、4,800,000 → "4.8 MB"（1 MB＝10⁶ 位元組；100 以上取整數）。
+ * 取整後到 1000 時進位到下一個單位（999,999 → "1.0 MB"，不是 "1000 KB"）。
+ */
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '—';
-  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < KB) return `${bytes} B`;
   const units = ['KB', 'MB', 'GB'];
-  let v = bytes / 1024;
+  let v = bytes / KB;
   let u = 0;
-  while (v >= 1024 && u < units.length - 1) {
-    v /= 1024;
+  while (Math.round(v) >= KB && u < units.length - 1) {
+    v /= KB;
     u++;
   }
   return `${v >= 100 ? Math.round(v) : v.toFixed(1)} ${units[u]}`;
 }
 
 /**
- * 容量上限的顯示（匯出用途的「大小／上限」）：未滿 1,024 位元組「n B」；未滿 1,048,576「x.x KB」（一位小數）；
- * 其餘「x.xx MB」（兩位小數），以 1024 為單位。例：1,000,000 → 976.6 KB；8,000,000 → 7.63 MB。
+ * 容量上限的顯示（匯出用途的「大小／上限」）：未滿 1,000 位元組「n B」；未滿 10⁶「x.x KB」（一位小數）；
+ * 其餘「x.xx MB」（兩位小數），1 MB＝10⁶ 位元組（2026-12 統一）。例：1,000,000 → 1.00 MB；512,000 → 512.0 KB；
+ * 8,000,000 → 8.00 MB。
  */
 export function formatLimitBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '—';
-  if (bytes < 1024) return `${Math.round(bytes)} B`;
-  if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1048576).toFixed(2)} MB`;
+  if (bytes < KB) return `${Math.round(bytes)} B`;
+  if (Number((bytes / KB).toFixed(1)) < KB) return `${(bytes / KB).toFixed(1)} KB`;
+  return `${(bytes / KB ** 2).toFixed(2)} MB`;
 }
 
 /** 實際大小佔上限的百分比（四捨五入成整數） */
@@ -607,12 +617,12 @@ export function naturalSort<T>(list: readonly T[], key: (item: T) => string = St
 }
 
 /**
- * 資料量的顯示（未壓縮的影格資料等）：未滿 1 KB「n B」、未滿 1 MB「x.x KB」、未滿 1 GB「x.x MB」、其餘「x.xx GB」（以 1024 為單位）。
+ * 資料量的顯示（未壓縮的影格資料等）：未滿 1 KB「n B」、未滿 1 MB「x.x KB」、未滿 1 GB「x.x MB」、其餘「x.xx GB」（1 KB＝1,000 位元組，2026-12 統一成 10 的次方）。
  */
 export function formatDataSize(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '—';
-  if (bytes < 1024) return `${Math.round(bytes)} B`;
-  if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-  return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
+  if (bytes < KB) return `${Math.round(bytes)} B`;
+  if (Number((bytes / KB).toFixed(1)) < KB) return `${(bytes / KB).toFixed(1)} KB`;
+  if (Number((bytes / KB ** 2).toFixed(1)) < KB) return `${(bytes / KB ** 2).toFixed(1)} MB`;
+  return `${(bytes / KB ** 3).toFixed(2)} GB`;
 }

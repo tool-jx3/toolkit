@@ -5,13 +5,18 @@ import { PdfError } from './errors';
 import type { PdfLevel } from './levels';
 import { type PdfSource, readHead, readTail, sourceSize } from './source';
 
-const MB = 1024 * 1024;
+/**
+ * 上限的 MB＝10⁶ 位元組（2026-12：顯示的大小統一成 10⁶，上限照樣顯示成「900 MB」；比以前的 1024² 小 4.6%，往安全的方向）。
+ */
+const MB = 1_000_000;
+const MIB = 1024 * 1024;
 
 /**
  * 大檔流程的門檻：這個大小以上走大檔流程（`pipeline.ts` 檔頭：使用者的 File 直接讀、少試候選、中間結果存成 Blob）。
  * 以下的檔案照原本的流程，結果和以前逐位元組相同。數值依規格「大檔實測」。
+ * （100 × 1024² 位元組：2026-12 統一顯示單位時不改，走哪一個流程、壓縮的結果都和以前相同）
  */
-export const BIG_FILE_BYTES = 100 * MB;
+export const BIG_FILE_BYTES = 100 * MIB;
 
 /** 走不走大檔流程 */
 export const isBigFile = (size: number, threshold = BIG_FILE_BYTES): boolean => size >= threshold;

@@ -94,7 +94,8 @@ describe('大小', () => {
     expect(savedPercent(1000, 1000)).toBe(0);
     expect(savedPercent(1000, 1200)).toBe(0);
     expect(savedPercent(0, 0)).toBe(0);
-    expect(sizeLine(10 * 1024 * 1024, 3 * 1024 * 1024)).toBe('10.0 MB → 3.0 MB（減少 70%）');
+    /* 1 MB＝10⁶ 位元組（2026-12 統一） */
+    expect(sizeLine(10_000_000, 3_000_000)).toBe('10.0 MB → 3.0 MB（減少 70%）');
     expect(sizeLine(100_000, 99_900)).toContain('減少不到 1%');
   });
 });
@@ -144,7 +145,7 @@ describe('結果的說明', () => {
   });
 
   it('Discord：超過 10 MB 時提醒，等級不是最小／整頁轉圖時建議改用', () => {
-    expect(DISCORD_LIMIT).toBe(10 * 1024 * 1024);
+    expect(DISCORD_LIMIT).toBe(10_000_000);
     const big = report({ outputBytes: DISCORD_LIMIT + 1 });
     expect(resultLines(big, 'balanced')).toContain(
       '還超過 Discord 免費帳號的上限（10 MB），可以試「最小」或「整頁轉圖」。',
@@ -222,15 +223,16 @@ describe('結果的說明', () => {
 });
 
 describe('太大的錯誤訊息', () => {
-  const err = { kind: 'too-large' as const, detail: String(600 * 1024 * 1024) };
+  /* 上限的 MB＝10⁶ 位元組（2026-12 統一） */
+  const err = { kind: 'too-large' as const, detail: String(600_000_000) };
   it('寫出這個等級在這台裝置上的上限；無損放得下時才建議改用', () => {
-    expect(errorText(err, 700 * 1024 * 1024, 'raster', true)).toBe(
+    expect(errorText(err, 700_000_000, 'raster', true)).toBe(
       '檔案太大：「整頁轉圖」在這台裝置上最多處理 600 MB，這個檔案 700 MB。可以改用「無損」（上限比較高）。',
     );
-    expect(errorText(err, 700 * 1024 * 1024, 'raster', false)).toBe(
+    expect(errorText(err, 700_000_000, 'raster', false)).toBe(
       '檔案太大：「整頁轉圖」在這台裝置上最多處理 600 MB，這個檔案 700 MB。',
     );
-    expect(errorText(err, 700 * 1024 * 1024, 'lossless', true)).not.toContain('改用');
+    expect(errorText(err, 700_000_000, 'lossless', true)).not.toContain('改用');
     expect(errorText({ kind: 'broken', detail: 'x' }, 1, 'balanced')).toBe(
       '這個檔案打不開，可能壞掉了。',
     );
