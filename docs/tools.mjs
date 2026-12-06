@@ -87,7 +87,7 @@ export const TOOL_DOCS = {
   },
   'obs-tachie': {
     readme:
-      '產生 OBS 瀏覽器來源用的 Discord Streamkit 自訂 CSS，把通話成員換成常駐顯示的立繪，說話時彈跳、發光，還能加上名字字幕條',
+      '產生 OBS 瀏覽器來源用的 Discord Streamkit 自訂 CSS，把通話成員換成常駐顯示的立繪，說話時彈跳、發光、換成張嘴的圖，還能加上名字字幕條，或讓幾位候選人輪流出現在同一個席位',
     legacy: '`b8a22a1`',
   },
   'status-bar': {

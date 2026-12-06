@@ -284,6 +284,8 @@
 
 `anime-rig` 2026-12-06 起認得 shinshin86/still2rig-psd（commit `2537dfc`，MIT，授權全文在 `UPSTREAM_LICENSE` 的第二段）做出的 PSD 圖層：分開的手臂與「手放在身前」、姿勢待機、表情圖層與畫好的表情、成對的嘴、袖子與髮帶的擺動。數值與規則照原作，程式照本站的結構改寫（驗證時手臂與姿勢待機的第一版太接近原作的寫法，重寫後對原作的相同片段在 2.2% 以下，規格 7.2）；原作打包的 ag-psd 與 Apache-2.0 的 JPEG 解碼器沒有帶進來，測試用的 PSD 由程式畫。
 
+`obs-tachie` 2026-12-06 跟進 max-enterme/obs-tachie-generator 到 commit `c485811`（MIT；2026-10-01 的改寫照的是 `c4aca96`，照行為規格做）：嘴型（原作的口パク：預設集加一張張嘴的圖，說話時和立繪交替，次數與週期的算法照原作）與席位（原作的「席」：一個瀏覽器來源登記幾位候選人，通話中排最上面的那一位顯示），參考原作的程式照本站的結構改寫，這次跟進的部分附 `UPSTREAM_LICENSE`。原作的使用者指南頁不沿用（說明本站自寫，規格 D14）。
+
 `coc-dice`、`coc-npc`、`coc-sheet`、`map-editor`、`grid-maker`、`range-ruler` 由違法建築的 TRPG 實驗室拆開改寫，見下面「trpg-lab」一節。
 
 `battlemap` 的格局（2026-10）參考 ondras/rot.js（BSD-3-Clause，commit `46782e2`）的地圖產生器改寫：挖掘式（Digger）、均勻房間（Uniform）、格狀房間（Rogue）、天然洞窟（Cellular）、分割法／Eller／蜿蜒三種迷宮；沒有加 npm 相依，演算法用本站的種子亂數重寫（每種參考 rot.js 的哪個檔、刻意的差異寫在 [docs/refactor/specs/battlemap.md](docs/refactor/specs/battlemap.md)），rot.js 的著作權聲明與授權全文和原作 usagineko 的 MIT 一起放在 `web/src/tools/battlemap/UPSTREAM_LICENSE`。
