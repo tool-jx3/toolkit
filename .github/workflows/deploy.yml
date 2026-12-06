@@ -23,7 +23,9 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # 固定 Ubuntu 24.04：ubuntu-latest 2026-11 起是 26.04，package-lock 裡的 Playwright 1.56.1 不支援在 26.04 裝 Chromium
+    # （「Playwright does not support chromium on ubuntu26.04-x64」）。Playwright 升到支援 26.04 的版本時再改回 ubuntu-latest。
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
