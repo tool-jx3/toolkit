@@ -252,7 +252,7 @@ Letter 215.9 × 279.4、Legal 215.9 × 355.6。
 ### 刻意的做法與待裁定（D 項，需主控確認）
 
 - **D1 工具名稱與群組**：「卡牌與小冊子列印」，id `card-print`；群組 **G6 劇本與紀錄**（和線索道具、證件與票券、PDF 壓縮器同組：跑團道具與劇本的列印）。
-  首頁圖示 lucide 的 Printer。registry 的靈感來源寫 rpg-cards（卡牌是主要功能），兩個原作都列在 UPSTREAM_SOURCES 與 ATTRIBUTION。
+  首頁圖示 lucide 的 PrinterCheck（Printer 已經有 7 個工具用在列印按鈕上，首頁也用的話打包會把它切成另一個區塊、那幾頁多載一個檔）。registry 的靈感來源寫 rpg-cards（卡牌是主要功能），兩個原作都列在 UPSTREAM_SOURCES 與 ATTRIBUTION。
 - **D2 卡片內容不做**：rpg-cards 的卡片是 JSON 資料排成 HTML（D&D 的欄位、圖示字型、範本）；本站的卡片一律是圖，內容由本站其他工具做（技能卡、線索道具、證件與票券）或使用者自己準備。
   game-icons（CC BY 3.0）不用。背面也是圖（原作的背面顏色、圖示不做）。
 - **D3 紙張**：兩個原作的紙張合起來（A4、A3、Letter、Legal）加上台灣常用的 A5、B4、B5（JIS），拿掉 rpg-cards 的 PA4 與 2.5 × 3.5 吋（一頁一張卡，用自訂就好）。

@@ -68,7 +68,7 @@ import {
   Palette,
   PanelBottom,
   PlayingCardsFan,
-  Printer,
+  PrinterCheck,
   Puzzle,
   QrCode,
   Route,
@@ -166,7 +166,7 @@ const ICONS: Record<string, LucideIcon> = {
   'pdf-compress': FileArchive,
   'scenario-timeline': ChartGantt,
   'plot-deck': PlayingCardsFan,
-  'card-print': Printer,
+  'card-print': PrinterCheck,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
   'character-select': Users,
