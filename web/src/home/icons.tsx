@@ -87,6 +87,7 @@ import {
   Stamp,
   Subtitles,
   Sunset,
+  Sword,
   Swords,
   Table,
   TextQuote,
@@ -180,6 +181,7 @@ const ICONS: Record<string, LucideIcon> = {
   'family-tree': TreeDeciduous,
   'qr-maker': QrCode,
   'pl-profile': ShieldUser,
+  'skill-card': Sword,
   /* G8 影像與動圖 */
   'video-anim': Film,
   'gif-combiner': Images,
