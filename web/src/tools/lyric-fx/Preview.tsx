@@ -1,16 +1,19 @@
 /**
  * 預覽（規格 F17～F19）：輸出尺寸的畫布（播放中每個畫面重畫，暫停時只在時間或設定改變時重畫）、避開區域、
  * 播放列（有音樂時控制音樂，沒有音樂時控制循環的預覽時鐘）、儲存這一格 PNG。
+ * 沒有音樂時循環的預覽時鐘不進 React 的 state：畫布自己每個畫面讀時鐘，逐句操作的框只在暫停時跟著時間更新。
  */
 import { ImageDown, Music2 } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import {
   Button,
+  type PlaybackClock,
   Stage,
   type StageBackground,
   Transport,
   useAudioPlayback,
   usePlayback,
+  usePlaybackTime,
 } from '@/ui';
 import { currentRegion, notify, removeAudio } from './actions';
 import { savePng } from './exporter';
@@ -41,6 +44,45 @@ let previewCanvas: HTMLCanvasElement | null = null;
 /** 測試用：預覽的畫布 */
 export const previewCanvasEl = () => previewCanvas;
 
+/**
+ * 逐句操作用的時間：有音樂時是音樂的時間；沒有音樂時訂閱循環的預覽時鐘。
+ * 播放中逐句操作關著、不看時間（播放中不重新 render），暫停時跟著時間。
+ */
+function useLineTime(clock: PlaybackClock | null, time: number, playing: boolean): number {
+  const loopTime = usePlaybackTime(clock, (t) => (playing ? 0 : t));
+  return clock ? loopTime : time;
+}
+
+function LoopLineOverlay({
+  clock,
+  time,
+  playing,
+  width,
+  height,
+}: {
+  clock: PlaybackClock | null;
+  time: number;
+  playing: boolean;
+  width: number;
+  height: number;
+}) {
+  const t = useLineTime(clock, time, playing);
+  return <LineOverlay time={t} playing={playing} width={width} height={height} />;
+}
+
+function LoopLineToolbar({
+  clock,
+  time,
+  playing,
+}: {
+  clock: PlaybackClock | null;
+  time: number;
+  playing: boolean;
+}) {
+  const t = useLineTime(clock, time, playing);
+  return <LineToolbar time={t} playing={playing} />;
+}
+
 export function Preview() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const s = useSettings((st) => st.data);
@@ -51,14 +93,15 @@ export function Preview() {
   const stage = usePreview((st) => st.data.stage);
   const size = sizeOf(s.canvas.size);
   const length = loopLength(s, fontTick);
-  const loop = usePlayback({ duration: length, loop: true });
+  const loop = usePlayback({ duration: length, loop: true, renderEachFrame: false });
   const audio = useAudioPlayback(player);
   const loopRef = useRef(loop);
   loopRef.current = loop;
   /* 避開區域是工具層的共用設定；目前的風格不避開它時不畫框 */
   const region = usesRegion(styleOf(s)) ? s.region : null;
-  /* 預覽上的逐句操作（F76）：暫停時才能點選、拖曳 */
-  const time = hasAudio ? audio.time : loop.time;
+  /* 預覽上的逐句操作（F76）：暫停時才能點選、拖曳（沒有音樂時時間由下面的小元件訂閱） */
+  const lineClock = hasAudio ? null : loop.clock;
+  const time = hasAudio ? audio.time : 0;
   const playing = hasAudio ? audio.playing : loop.playing;
 
   useEffect(() => {
@@ -92,7 +135,7 @@ export function Preview() {
         if (!useSession.getState().exporting) seek(0);
       },
       seek,
-      time: () => (useSession.getState().audio ? player.time() : loopRef.current.time),
+      time: () => (useSession.getState().audio ? player.time() : loopRef.current.clock.time),
     };
     return () => {
       controls = null;
@@ -112,7 +155,7 @@ export function Preview() {
       const sess = useSession.getState();
       if (sess.exporting && !sess.recording) return;
       const st = useSettings.getState().data;
-      const t = sess.audio ? player.time() : loopRef.current.time;
+      const t = sess.audio ? player.time() : loopRef.current.clock.time;
       if (!sess.audio && sess.loopTime !== t) useSession.setState({ loopTime: t });
       const plan = planOf(st, sess.fontTick);
       const sig = [st, plan, sess.bg, t];
@@ -183,11 +226,17 @@ export function Preview() {
           data-testid="preview-canvas"
           aria-label={S.preview.aria}
         />
-        <LineOverlay time={time} playing={playing} width={size.width} height={size.height} />
+        <LoopLineOverlay
+          clock={lineClock}
+          time={time}
+          playing={playing}
+          width={size.width}
+          height={size.height}
+        />
         <RegionOverlay region={region} show={showRegion} />
       </Stage>
       <RegionToolbar />
-      <LineToolbar time={time} playing={playing} />
+      <LoopLineToolbar clock={lineClock} time={time} playing={playing} />
       {hasAudio ? (
         <div className="flex min-w-0 flex-col gap-2" data-testid="audio-transport">
           <Transport

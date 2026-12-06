@@ -3,7 +3,7 @@
  * 排版區就是輸出畫面（F41）：先塗背景色，再依影格率取格畫出每張動圖；在總播放時間結束時從頭循環。
  */
 import { X } from 'lucide-react';
-import { type RefObject, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { type RefObject, useCallback, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import type { Box } from '@/core/layout';
 import { historyGesture } from '@/core/storage';
 import { exportAnimation, type FrameSpec, frameIndexAt, frameTableDuration } from '@/core/timeline';
@@ -18,6 +18,7 @@ import {
   Stage,
   Transport,
   usePlayback,
+  usePlaybackFrame,
   useStageScale,
   useWebpSupport,
 } from '@/ui';
@@ -177,32 +178,42 @@ export function Preview({
     () => outputFrames(d.durationMs, d.fps),
     [d.durationMs, d.fps],
   );
-  const playback = usePlayback({ duration: frameTableDuration(frames) });
-  const index = Math.max(0, frameIndexAt(frames, playback.time));
-  const tMs = sampleTimeMs(frames[index]?.t ?? 0);
+  const playback = usePlayback({ duration: frameTableDuration(frames), renderEachFrame: false });
 
   /* 拖曳中的動圖（畫在最上面；見 onChange） */
   const [active, setActive] = useState<string | null>(null);
 
-  /* 畫預覽：背景色（不透明時）＋各動圖在 tMs 時的那一格 */
+  /*
+   * 畫預覽：背景色（不透明時）＋各動圖在 tMs 時的那一格。播放中每格自己畫（整個預覽欄不重新 render）；
+   * 取樣的時間 tMs 沒變時不重畫（和以前相同）。
+   */
   const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (!ctx) return;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    if (!d.transparent) {
-      ctx.fillStyle = d.background;
-      ctx.fillRect(0, 0, W, H);
-    }
-    renderComposite(ctx, d.items, media, tMs, active);
-  }, [d.items, d.transparent, d.background, media, tMs, W, H, active]);
+  const drawn = useRef<{ draw: unknown; tMs: number } | null>(null);
+  const draw = useCallback(
+    function draw(t: number) {
+      const index = Math.max(0, frameIndexAt(frames, t));
+      const tMs = sampleTimeMs(frames[index]?.t ?? 0);
+      if (drawn.current?.draw === draw && drawn.current.tMs === tMs) return;
+      const ctx = canvas.current?.getContext('2d');
+      if (!ctx) return;
+      drawn.current = { draw, tMs };
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      if (!d.transparent) {
+        ctx.fillStyle = d.background;
+        ctx.fillRect(0, 0, W, H);
+      }
+      renderComposite(ctx, d.items, media, tMs, active);
+    },
+    [frames, d.items, d.transparent, d.background, media, W, H, active],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   const state = useRef(playback);
   state.current = playback;
   useImperativeHandle(handle, () => ({
     get time() {
-      return state.current.time;
+      return state.current.clock.time;
     },
     get playing() {
       return state.current.playing;

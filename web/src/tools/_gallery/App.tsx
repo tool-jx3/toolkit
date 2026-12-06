@@ -36,7 +36,8 @@ export function App() {
   const savedAt = useSaveStatus('_gallery');
   const { undo, redo, canUndo, canRedo } = useUndoRedo(useDemo);
   const source = useMemo(() => createDemoSource(settings), [settings]);
-  const playback = usePlayback({ duration: source.duration });
+  /* 時間不進 React 的 state：整頁不會每格重新 render（預覽自己畫，見 DemoPreview） */
+  const playback = usePlayback({ duration: source.duration, renderEachFrame: false });
   /*
    * 「OBS 疊加」分頁時，預覽欄換成 CSS 預覽；「文字演出」分頁換成 G1 的示範動畫；
    * 「轉場與動態」分頁換成轉場／圖片動態／版面吸附；「立繪工作台」分頁換成版面編輯／身高板／裁切框

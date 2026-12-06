@@ -15,6 +15,7 @@ import {
   useImperativeHandle,
   useLayoutEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
 } from 'react';
@@ -34,6 +35,7 @@ import {
   Toggle,
   Transport,
   usePlayback,
+  usePlaybackFrame,
   useStageView,
   useWebpSupport,
 } from '@/ui';
@@ -191,14 +193,23 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
   const [shownWidth, setShownWidth] = useState(640);
   const onWidth = useCallback((v: number) => setShownWidth(v), []);
 
-  /* 播放：錄影帶與 GIF 動畫各一條時間軸；只有目前的模式在播 */
+  /*
+   * 播放：錄影帶與 GIF 動畫各一條時間軸；只有目前的模式在播。
+   * 時間不進 React 的 state：畫面訂閱目前模式的時鐘，換格時才畫（整個畫面不會每格重新 render）。
+   */
   const tapePrefs = useRef(prefsNow());
   const tape = usePlayback({
     duration: TAPE_LOOP,
     loop: true,
     autoPlay: tapePrefs.current.tapePaused ? false : undefined,
+    renderEachFrame: false,
   });
-  const gif = usePlayback({ duration: plan.total * GIF_STEP, loop: true, autoPlay: false });
+  const gif = usePlayback({
+    duration: plan.total * GIF_STEP,
+    loop: true,
+    autoPlay: false,
+    renderEachFrame: false,
+  });
   const pb = useRef({ tape, gif });
   pb.current = { tape, gif };
   const active = mode === 'tape' ? tape : gif;
@@ -265,7 +276,7 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
   const tapePlaying = (playing: boolean) => {
     if (playing) pb.current.tape.play();
     else pb.current.tape.pause();
-    setPrefs({ tapePaused: !playing, tapeTime: tapeFrameTime(pb.current.tape.time) });
+    setPrefs({ tapePaused: !playing, tapeTime: tapeFrameTime(pb.current.tape.clock.time) });
   };
   /* 播放列的拖曳、←／→：算操作中（以顯示的大小畫，停下來之後才畫全尺寸） */
   const tapeSeek = (t: number) => {
@@ -274,33 +285,51 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
     if (!pb.current.tape.playing) setPrefs({ tapeTime: tapeFrameTime(t) });
   };
   /* 關掉循環、播到最後停下來：記成暫停（之後畫全尺寸） */
-  useEffect(() => {
-    if (
-      mode === 'tape' &&
-      !tape.playing &&
-      !tape.loop &&
-      tape.time >= TAPE_LOOP - 1e-6 &&
-      !prefsNow().tapePaused
-    )
-      setPrefs({ tapePaused: true, tapeTime: tapeFrameTime(tape.time) });
-  }, [mode, tape.playing, tape.loop, tape.time]);
+  const stopAtEnd = useCallback(
+    (t: number) => {
+      if (
+        mode === 'tape' &&
+        !tape.playing &&
+        !tape.loop &&
+        t >= TAPE_LOOP - 1e-6 &&
+        !prefsNow().tapePaused
+      )
+        setPrefs({ tapePaused: true, tapeTime: tapeFrameTime(t) });
+    },
+    [mode, tape.playing, tape.loop],
+  );
+  usePlaybackFrame(tape.clock, stopAtEnd);
 
-  const frameKey = mode === 'tape' ? tapeFrameTime(tape.time) : gifFrameAt(gif.time, plan.total);
-  useEffect(() => {
-    useTapeClock.setState({ t: tapeFrameTime(tape.time), playing: tape.playing });
-  }, [tape.time, tape.playing]);
+  /* 目前要畫的那一格（錄影帶：1/24 秒一格；GIF 動畫：第幾格） */
+  const frameKeyOf = useCallback(
+    (t: number) => (mode === 'tape' ? tapeFrameTime(t) : gifFrameAt(t, plan.total)),
+    [mode, plan.total],
+  );
+  const tapePlayingNow = tape.playing;
+  const toTapeClock = useCallback(
+    (t: number) => useTapeClock.setState({ t: tapeFrameTime(t), playing: tapePlayingNow }),
+    [tapePlayingNow],
+  );
+  usePlaybackFrame(tape.clock, toTapeClock);
 
   /*
    * 畫：播放中、操作中畫一格比一格的時間（1/24 秒）還久時，休息同樣長的時間才畫下一格（主執行緒不被佔滿）；
-   * 停下來時一定畫到最新的狀態。在畫面更新之前畫（layout effect）：換大小時畫布會被清空，不會閃一下空白。
+   * 停下來時一定畫到最新的狀態。設定、大小改變時在畫面更新之前畫（layout effect）：換大小時畫布會被清空，不會閃一下空白。
+   * 播放中換格時由時鐘的訂閱直接畫（不重新 render）；暫停中改時間（拖時間軸、方向鍵）照以前重新 render 再畫
+   * （操作中、暫停的狀態和時間一起生效）。和以前一樣，每次重畫先取消還沒畫完的分段（Screen Loop）。
    */
   const canvas = useRef<HTMLCanvasElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const nextAllowed = useRef(0);
   const drawn = useRef(0);
+  /** 上一次要畫的那一格（換格才畫）與取消還沒畫完的分段 */
+  const lastKey = useRef<number | null>(null);
+  const cancelJob = useRef<(() => void) | null>(null);
   const moving = active.playing || interacting;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: tick 只用來在字型載好後重畫；masterFor 依 s、bitmap
-  useLayoutEffect(() => {
+  const paint = (frameKey: number) => {
+    cancelJob.current?.();
+    cancelJob.current = null;
+    lastKey.current = frameKey;
     const c = canvas.current;
     if (!c) return;
     if (moving && performance.now() < nextAllowed.current) return;
@@ -353,9 +382,10 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
         nextAllowed.current = 0;
         done();
       })();
-      return () => {
+      cancelJob.current = () => {
         cancelled = true;
       };
+      return;
     }
     if (mode === 'tape') renderInto(renderer, c, s, src, frameKey);
     else renderAnimFrame(renderer, c, s, src, plan, frameKey);
@@ -363,9 +393,26 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
     const cost = end - start;
     nextAllowed.current = cost > FRAME_MS ? end + cost : 0;
     done();
+  };
+  const paintNow = useRef(paint);
+  paintNow.current = paint;
+  const playingNow = useRef(active.playing);
+  playingNow.current = active.playing;
+  /** 暫停中換格：重新 render（layout effect 照目前的時間畫） */
+  const [seeks, bumpSeek] = useReducer((n: number) => n + 1, 0);
+  /* 設定、大小、播放／操作狀態改變時：照目前的時間畫 */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tick 只用來在字型載好後重畫；paint 依 s、bitmap 等（都列在這裡）
+  useLayoutEffect(() => {
+    paintNow.current(frameKeyOf(active.clock.time));
+    return () => {
+      cancelJob.current?.();
+      cancelJob.current = null;
+    };
   }, [
+    seeks,
     mode,
-    frameKey,
+    frameKeyOf,
+    active.clock,
     s,
     plan,
     bitmap,
@@ -379,6 +426,17 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
     compare,
     compareAt,
   ]);
+  /* 換格時才畫：播放中直接畫，暫停中重新 render 再畫（訂閱之前就改了時間的話〔開頁時回到上次的時間〕先補上） */
+  useEffect(() => {
+    const follow = (t: number) => {
+      const k = frameKeyOf(t);
+      if (k === lastKey.current) return;
+      if (playingNow.current) paintNow.current(k);
+      else bumpSeek();
+    };
+    follow(active.clock.time);
+    return active.clock.subscribe(follow);
+  }, [active.clock, frameKeyOf]);
 
   /* 暫停並停在某個時間（錄影帶的暫停與時間一併記進 prefs） */
   const seekPaused = (t: number, m: PreviewMode = mode) => {
@@ -399,13 +457,13 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
     },
     rewind: () => seekPaused(0),
     focus: () => surface.current?.focus(),
-    tapeT: () => tapeFrameTime(pb.current.tape.time),
+    tapeT: () => tapeFrameTime(pb.current.tape.clock.time),
     seek: seekPaused,
     state: () => {
       const p = mode === 'tape' ? pb.current.tape : pb.current.gif;
       return {
         mode,
-        t: p.time,
+        t: p.clock.time,
         playing: p.playing,
         drawn: drawn.current,
         composed: composed.current,
@@ -605,7 +663,7 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
       </Stage>
       {mode === 'tape' ? (
         <Transport
-          time={tape.time}
+          clock={tape.clock}
           duration={tape.duration}
           playing={tape.playing}
           loop={tape.loop}
@@ -622,7 +680,7 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
         />
       ) : (
         <Transport
-          time={gif.time}
+          clock={gif.clock}
           duration={gif.duration}
           playing={gif.playing}
           loop={gif.loop}

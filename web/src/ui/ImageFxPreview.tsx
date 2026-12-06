@@ -75,7 +75,7 @@ import { withShortcut } from './shortcuts';
 import { useToast } from './Toast';
 import { Tooltip } from './Tooltip';
 import { Transport } from './Transport';
-import { usePlayback } from './usePlayback';
+import { type PlaybackClock, usePlayback, usePlaybackFrame } from './usePlayback';
 
 export interface FxPlayerHandle {
   toggle: () => void;
@@ -301,10 +301,11 @@ function contentBox(vp: HTMLElement): { el: HTMLElement; rect: DOMRect } | null 
 
 /* ---------- 畫面 ---------- */
 
+/** 畫面：設定改了在畫面更新之前畫；播放中、拖時間軸時每格自己畫（不重新 render） */
 function Painter<F extends FrameBase>({
   s,
   image,
-  time,
+  clock,
   layout,
   tl,
   camera,
@@ -312,7 +313,7 @@ function Painter<F extends FrameBase>({
 }: {
   s: FxDoc<F>;
   image: ImageSource | null;
-  time: number;
+  clock: PlaybackClock;
   layout: Layout;
   tl: Timeline;
   camera: boolean;
@@ -322,14 +323,18 @@ function Painter<F extends FrameBase>({
   const cache = useMemo(() => new RenderCache(), []);
   const fontTick = useCreditFontTick(s, kit.fontText?.(s.frames) ?? '');
   const { width: W, height: H } = layout.canvas;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick 只用來在字型載入後重畫
-  useLayoutEffect(() => {
-    const g = ref.current?.getContext('2d');
-    if (!g) return;
-    renderFrame(g, { state: s, image }, time, cache, kit, {
-      view: camera ? cameraView(s, layout, tl, time) : null,
-    });
-  }, [s, image, time, cache, fontTick, W, H, camera, layout, tl, kit]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick 只用來在字型載入後重畫；W、H：畫布大小改了會被清空
+  const draw = useCallback(
+    (time: number) => {
+      const g = ref.current?.getContext('2d');
+      if (!g) return;
+      renderFrame(g, { state: s, image }, time, cache, kit, {
+        view: camera ? cameraView(s, layout, tl, time) : null,
+      });
+    },
+    [s, image, cache, fontTick, W, H, camera, layout, tl, kit],
+  );
+  usePlaybackFrame(clock, draw, { layout: true });
   return (
     <canvas
       ref={ref}
@@ -452,16 +457,16 @@ export function ImageFxPreview<F extends FrameBase, S extends FxDoc<F>>({
   const H = layout.canvas.height;
   const tl = useMemo(() => buildTimeline(s.timing, s.frames, kit, s.camera), [s, kit]);
   const total = tl.total;
-  const playback = usePlayback({ duration: total, loop, autoPlay: false });
-  const { onTimeChange, pause, onRestart } = playback;
+  const playback = usePlayback({ duration: total, loop, autoPlay: false, renderEachFrame: false });
+  const { onTimeChange, pause, onRestart, clock } = playback;
 
   /* 平常停在結尾：開頁時、停在結尾時總長變了 */
   const lastTotal = useRef<number | null>(null);
   useEffect(() => {
     const prev = lastTotal.current;
     lastTotal.current = total;
-    if (prev === null || (!playback.playing && playback.time >= prev - 1e-6)) onTimeChange(total);
-  }, [total, playback.playing, playback.time, onTimeChange]);
+    if (prev === null || (!playback.playing && clock.time >= prev - 1e-6)) onTimeChange(total);
+  }, [total, playback.playing, clock, onTimeChange]);
 
   /* 要求跳到某個時間（調整邊界演出時看動作到一半的樣子） */
   useEffect(() => {
@@ -564,7 +569,7 @@ export function ImageFxPreview<F extends FrameBase, S extends FxDoc<F>>({
     },
     seek: (t: number) => state.current.onTimeChange(t),
     get time() {
-      return state.current.time;
+      return state.current.clock.time;
     },
     get playing() {
       return state.current.playing;
@@ -668,7 +673,7 @@ export function ImageFxPreview<F extends FrameBase, S extends FxDoc<F>>({
               <Painter
                 s={s}
                 image={image}
-                time={playback.time}
+                clock={playback.clock}
                 layout={layout}
                 tl={tl}
                 camera={cameraPreview}

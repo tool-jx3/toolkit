@@ -2,7 +2,15 @@
  * 「圖片切換」模式的預覽欄（規格 F127～F133）：舞台（輸出畫面的等比縮圖，整段一直重播）、播放列、資訊列、匯出區
  * （格式、FPS、播放次數、畫質、容量上限與自動調整）。
  */
-import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import {
+  type Ref,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { loadAssetBitmaps, useAssetBitmaps } from '@/core/assets';
 import {
   animationFormats,
@@ -19,6 +27,7 @@ import {
   Toggle,
   Transport,
   usePlayback,
+  usePlaybackFrame,
   useWebpSupport,
 } from '@/ui';
 import { DECK_FPS, DECK_MANY_FRAMES, type DeckFormat, deckAssetIds, LIMITS } from './deck';
@@ -70,7 +79,11 @@ export function DeckPreview({
   );
 
   /* 預覽：整段一直重播（不看匯出的播放次數） */
-  const playback = usePlayback({ duration: Math.max(tl.total, 0.0001), loop: true });
+  const playback = usePlayback({
+    duration: Math.max(tl.total, 0.0001),
+    loop: true,
+    renderEachFrame: false,
+  });
   const pb = useRef(playback);
   pb.current = playback;
   /* 加入第一張圖：從頭播放 */
@@ -86,20 +99,26 @@ export function DeckPreview({
     lastCount.current = count;
   }, [count]);
 
-  /* 畫預覽 */
+  /* 畫預覽（播放中每格自己畫；畫布的 data-time 是畫的那一刻） */
   const painter = useRef<DeckPainter | null>(null);
   if (!painter.current) painter.current = new DeckPainter();
   const canvas = useRef<HTMLCanvasElement>(null);
   const ps = Math.min(1, PREVIEW_SIDE / Math.max(d.width, d.height));
   const pw = Math.max(1, Math.round(d.width * ps));
   const ph = Math.max(1, Math.round(d.height * ps));
-  const time = Math.min(playback.time, tl.total);
+  const total = tl.total;
   // biome-ignore lint/correctness/useExhaustiveDependencies: pw、ph 改變時畫布會被清空，要重畫
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d', { willReadFrequently: true });
-    if (!ctx || !painter.current) return;
-    painter.current.paint(ctx, scene, d.width, d.height, time);
-  }, [scene, time, d.width, d.height, pw, ph]);
+  const draw = useCallback(
+    (t: number) => {
+      const time = Math.min(t, total);
+      if (canvas.current) canvas.current.dataset.time = time.toFixed(3);
+      const ctx = canvas.current?.getContext('2d', { willReadFrequently: true });
+      if (!ctx || !painter.current) return;
+      painter.current.paint(ctx, scene, d.width, d.height, time);
+    },
+    [scene, total, d.width, d.height, pw, ph],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   /* 快捷鍵的匯出：先換成 WebP 與指定 FPS，等設定生效（下一次繪製）後才匯出 */
   const [pendingExport, setPendingExport] = useState(0);
@@ -126,7 +145,7 @@ export function DeckPreview({
     },
     seek: (t: number) => pb.current.onTimeChange(t),
     get time() {
-      return pb.current.time;
+      return pb.current.clock.time;
     },
     get playing() {
       return pb.current.playing;
@@ -246,7 +265,6 @@ export function DeckPreview({
           className="block size-full"
           data-testid="deck-preview"
           data-output={`${d.width}x${d.height}`}
-          data-time={time.toFixed(3)}
         />
         {!count ? (
           <div

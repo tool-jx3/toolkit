@@ -9,8 +9,7 @@
 
 ## 進行中
 
-- **重構**（使用者 2026-12-05 從盤點的建議裡全選；12-06 四件新功能合併之後開始。「工具清單單一來源＋文件自動產生」「共用層的小修一批」「每頁只載用到的元件」12-06 完成，紀錄在 `docs/refactor/internal/2026-12-docs.md`、`2026-12-shared.md`、`2026-12-bundle.md`）：
-  1. 動畫預覽不要每格重繪：共用的 `usePlayback` 每格 setState，18 個工具的整個 App 每格重新 render（char-cutin、magic-circle 最明顯）。
+（沒有）
 
 ## 一、已收錄工具的原作更新
 
@@ -159,6 +158,10 @@
 - 共用頁首的「已自動儲存（HH:MM）」用比例寬度的數字，靠右排列時復原／重做圖示跟著時間左右移 2～11 px（2026-12-01 chat-window 驗證時查到；目前離視覺基準的門檻很遠，0.027% 對 2%）：狀態文字加 `font-variant-numeric: tabular-nums` 或固定最小寬度；改共用層，要跑所有視覺基準。
 - 共用層小修（2026-12）沒做的：工具自己寫的 1024 進位的大小（ccfolia-batch、scenario-text、room-zip、log-converter、video-anim、apng-wipe、bg-motion、foreground-frame、relation-chart、scenario-editor、psd-studio、rpg-screenshot 的字型大小；上限與顯示各自一致，要統一成 10⁶ 時上限也要跟著改；主控裁定 D5 照現在的做法）。紀錄見 [internal/2026-12-shared.md](internal/2026-12-shared.md)。
 - log-converter 混用兩套大小的單位：頭像合計自己以 1024 算（`panels.tsx` 的顏色門檻 5 MiB／1 MiB、分檔提示「目前頭像共 N KB」、`images.ts` 每張的 KB），合計的數字卻走共用的 `formatLimitBytes`（10⁶）；字型大小走共用的 `formatBytes`（10⁶）。統一時門檻與說明一起改（共用層小修 D5 的延伸，2026-12-06 驗證時發現）。
+
+- 動畫預覽不要每格重繪的後續（2026-12-06，`internal/2026-12-play.md`）：`usePlayback` 的 `renderEachFrame` 預設還是 true（舊的寫法，現在沒有工具用）；
+  驗證、合併之後可以把預設改成 false 或拿掉舊的寫法。`useAudioPlayback`（music-frame、lyric-fx 有音樂時）、`useVideoPlayback`（video-anim）
+  播放中仍然每格 setState，可以照同樣的作法給它們一個時鐘（`PlaybackClock`），Transport 已經會自己訂閱。
 
 ## 四、先觀察
 
@@ -370,3 +373,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-01：完成並移出清單——新工具「夕色染空角色卡」（yuyake-sheet，G9；ゆうやけこやけ，參考 fvtt-gss，MIT）：角色卡、緣分、奇妙／思念／夢的增減與紀錄、幕間結算（緊密的緣分算哪些是規則設定）、夢的分配、CCFOLIA 棋子（剪貼簿 JSON）；用詞照使用者的規則翻譯（緣分的內容用「好感／家人／戀慕」，使用者決定）。沒做的（場次結束算回憶、緣分改寫成羈絆、頭像）在規格 D10、D14。
 - 2026-12-05：上游檢查（GitHub 來源 203 個；用 GitHub 的搜尋 API 查 push 時間，12-01 之後有 push 的 24 個逐個 clone 讀 diff；沒有改名、改寫歷史、改授權或改利用規約）。第一節沒有新的列：NTSCRT 只動了 Windows 版、FMG 只連原站、vis-timeline 與 clatter 只是相依或雜訊庫；shiki365 的入口頁 11-30 把公告改成過去式，くま。的音樂盒房間仍不公開，utiyoso 的 KPレスroomメーカー v1.1.0 照舊輸出房間 ZIP。第二、三節：更新 CoC 日誌分析（くま。成長チェッカー v2.74 的讀法修正）、papermini v0.9.0、TRPG_Char_Maker（PNG 嵌角色資料、分享連結、多個傷害式）、still2rig-psd（瀏覽器執行環境、手臂分開的圖層）、Freecell-log-studio v1.4.6（引號自動修正）、756y/TXT- 讀 HTML、756y 的差分清空、cross-chart-maker、mesh-avatar-studio。第四節：更新演出APNGメーカー v0.57（素材 95 個）、CoC GMセッションモニター v1.08、KPレスroomメーカー v1.1.0（旗標分歧從介紹頁拿掉）、tachie-display-maker（三種比例）、charashare-general、Armoria、Initiative-Tracker。其餘是相依、CI、文件或介面。
 - 2026-12-05：新 repo 搜尋（已收錄與追蹤的作者 127 個、GitHub 搜尋 60 組查詢、clone 讀過 31 個；這一週沒有大的新工具）。新增：第二節的古版畫風領地地圖（Pendrawn/pendrawn，MIT＋CC0 符號＋OFL 字型）；第三節 map-editor 的圖片轉格線與牆、`.dd2vtt`（Santoro-Capital-UG/gridwallvtt，MIT）、log-converter 的外觀（MaronKB/ccfolia-log-beautifier，未授權）；第四節 bi9dri/scenom。CCFOLIA 對外部工具產生房間資料仍沒有官方的明文。追蹤的新作者：Tontione、Santoro-Capital-UG、MaronKB。另外使用者問 limbus-id-creator 兩個 repo（不收，見「不收的」），之後要求做不綁遊戲的「技能卡產生器」（可以載入使用者自己的素材包）。
+- 2026-12-06：重構四項完成（使用者 2026-12-05 從盤點的建議裡全選）：每頁只載用到的元件、動畫預覽不要每格重繪、工具清單單一來源＋文件自動產生（`npm run sync-docs`、CI 開每一頁的 smoke）、共用層的小修一批；各有獨立驗證，紀錄在 `docs/refactor/internal/2026-12-bundle.md`、`2026-12-play.md`、`2026-12-docs.md`、`2026-12-shared.md`。

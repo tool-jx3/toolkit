@@ -6,6 +6,7 @@ import { ClipboardCopy, Move } from 'lucide-react';
 import {
   type Ref,
   type RefObject,
+  useCallback,
   useEffect,
   useImperativeHandle,
   useMemo,
@@ -35,6 +36,7 @@ import {
   Stage,
   Transport,
   usePlayback,
+  usePlaybackFrame,
   useToast,
   useWebpSupport,
 } from '@/ui';
@@ -139,7 +141,7 @@ export function Preview({
     [d, tick, image.bitmap, freeze],
   );
   useEnsureFonts(scene.fontLoads);
-  const playback = usePlayback({ duration: scene.duration, loop: true });
+  const playback = usePlayback({ duration: scene.duration, loop: true, renderEachFrame: false });
   const state = useRef({ playback, scene });
   state.current = { playback, scene };
 
@@ -191,11 +193,15 @@ export function Preview({
     p.onTimeChange(state.current.scene.stillTime);
   }, [dragMode]);
 
-  /* 畫目前這一格 */
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (ctx) void drawFrame(ctx, scene, Math.min(playback.time, scene.duration));
-  }, [scene, playback.time]);
+  /* 畫目前這一格（播放中每格自己畫） */
+  const draw = useCallback(
+    (t: number) => {
+      const ctx = canvas.current?.getContext('2d');
+      if (ctx) void drawFrame(ctx, scene, Math.min(t, scene.duration));
+    },
+    [scene],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   useImperativeHandle(playRef, () => ({
     seek: (t: number) => {
@@ -207,7 +213,7 @@ export function Preview({
       on ? state.current.playback.play() : state.current.playback.pause(),
     restart: () => state.current.playback.onRestart(),
     get t() {
-      return state.current.playback.time;
+      return state.current.playback.clock.time;
     },
     get playing() {
       return state.current.playback.playing;
@@ -319,7 +325,7 @@ export function Preview({
       </Stage>
       {dragMode ? <p className="m-0 px-1 text-xs text-muted">{S.dragHint}</p> : null}
       <Transport
-        time={playback.time}
+        clock={playback.clock}
         duration={playback.duration}
         playing={playback.playing}
         onTimeChange={playback.onTimeChange}

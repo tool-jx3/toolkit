@@ -16,7 +16,15 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { type Ref, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import {
+  type Ref,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { computeLayout, type ImageSource } from '@/core/imagefx';
 import {
   Button,
@@ -26,6 +34,7 @@ import {
   Segmented,
   Transport,
   usePlayback,
+  usePlaybackFrame,
 } from '@/ui';
 import { type FxPlayerHandle, useFxSourceImage, useFxVideoMode } from '@/ui/imagefx';
 import { Viewport3D } from '@/ui/Viewport3D';
@@ -184,8 +193,13 @@ function View3D({
     computeLayout(s, { width: image.width, height: image.height }).canvas,
   );
   const size = previewSize(video);
-  const playback = usePlayback({ duration: total, loop: true, autoPlay: false });
-  const { time, playing, pause } = playback;
+  const playback = usePlayback({
+    duration: total,
+    loop: true,
+    autoPlay: false,
+    renderEachFrame: false,
+  });
+  const { playing, pause } = playback;
 
   /*
    * 檢視：掛載時建立、卸載時放掉（連 WebGL 環境；StrictMode 立刻重新掛載同一張畫布時不放，見 releasePreviewView）。
@@ -258,9 +272,9 @@ function View3D({
     if (camera === 'orbit') pause();
     view?.setMode(camera);
   }, [view, camera, pause]);
-  useEffect(() => {
-    view?.setTime(time);
-  }, [view, time]);
+  /* 時間交給 3D 檢視（它自己每格畫；這裡不重新 render） */
+  const toView = useCallback((t: number) => view?.setTime(t), [view]);
+  usePlaybackFrame(playback.clock, toView);
 
   const state = useRef(playback);
   state.current = playback;
@@ -277,7 +291,7 @@ function View3D({
     },
     seek: (t: number) => state.current.onTimeChange(t),
     get time() {
-      return state.current.time;
+      return state.current.clock.time;
     },
     get playing() {
       return state.current.playing;

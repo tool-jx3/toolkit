@@ -2,7 +2,7 @@
  * 預覽區（規格 F36～F39、F57、F62）：預覽模式（手機畫面／完整構圖）、舞台、播放列、匯出。
  * 平常顯示全部的訊息都出現的畫面；點預覽或按播放才看訊息跳出來的動畫。改任何設定都停止播放、回到靜態畫面。
  */
-import { type Ref, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
+import { type Ref, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { useAssetImage } from '@/core/assets';
 import { makeCanvas } from '@/core/image';
 import type { TimelineSegment } from '@/core/timeline';
@@ -17,6 +17,7 @@ import {
   Stage,
   Transport,
   usePlayback,
+  usePlaybackFrame,
 } from '@/ui';
 import { type ExportJob, outputSize, runExport } from './exporter';
 import { useEnsureFonts, useFontTick } from './fonts';
@@ -106,7 +107,13 @@ export function Preview({
   const screen = useMemo<AnyCanvas>(() => makeCanvas(SCREEN_OUT.width, SCREEN_OUT.height), []);
 
   const duration = animationDuration(s.messages.length, s.interval);
-  const playback = usePlayback({ duration, loop: false, autoPlay: false, loopGap: 1.8 });
+  const playback = usePlayback({
+    duration,
+    loop: false,
+    autoPlay: false,
+    loopGap: 1.8,
+    renderEachFrame: false,
+  });
   const pb = useRef(playback);
   pb.current = playback;
 
@@ -119,23 +126,28 @@ export function Preview({
 
   const canvas = useRef<HTMLCanvasElement>(null);
   const size = mode === 'full' ? { width: FULL_OUT, height: FULL_OUT } : SCREEN_OUT;
-  const time = playback.time;
-  useEffect(() => {
-    const c = canvas.current;
-    if (!c) return;
-    const ctx = c.getContext('2d') as Ctx | null;
-    if (!ctx) return;
-    const t = !playback.playing && time >= duration - 1e-9 ? Number.POSITIVE_INFINITY : time;
-    const layers = { wallpaper, blurred };
-    if (mode === 'screen') {
-      drawScreen(ctx, c.width, c.height, s, layers, cards, t);
-      return;
-    }
-    if (!outer) return;
-    const sctx = screen.getContext('2d') as Ctx;
-    drawScreen(sctx, screen.width, screen.height, s, layers, cards, t);
-    drawComposition(ctx, outer, frame, screen, s.outer.side);
-  }, [mode, s, cards, wallpaper, blurred, outer, frame, screen, time, duration, playback.playing]);
+  /* 畫目前的時間（播放中每格自己畫） */
+  const playing = playback.playing;
+  const draw = useCallback(
+    (time: number) => {
+      const c = canvas.current;
+      if (!c) return;
+      const ctx = c.getContext('2d') as Ctx | null;
+      if (!ctx) return;
+      const t = !playing && time >= duration - 1e-9 ? Number.POSITIVE_INFINITY : time;
+      const layers = { wallpaper, blurred };
+      if (mode === 'screen') {
+        drawScreen(ctx, c.width, c.height, s, layers, cards, t);
+        return;
+      }
+      if (!outer) return;
+      const sctx = screen.getContext('2d') as Ctx;
+      drawScreen(sctx, screen.width, screen.height, s, layers, cards, t);
+      drawComposition(ctx, outer, frame, screen, s.outer.side);
+    },
+    [mode, s, cards, wallpaper, blurred, outer, frame, screen, duration, playing],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   useImperativeHandle(playRef, () => ({
     toggle: () => pb.current.toggle(),
@@ -149,7 +161,7 @@ export function Preview({
       pb.current.onTimeChange(t);
     },
     get t() {
-      return pb.current.time;
+      return pb.current.clock.time;
     },
     get playing() {
       return pb.current.playing;
@@ -236,7 +248,7 @@ export function Preview({
         </button>
       </Stage>
       <Transport
-        time={playback.time}
+        clock={playback.clock}
         duration={playback.duration}
         playing={playback.playing}
         loop={playback.loop}

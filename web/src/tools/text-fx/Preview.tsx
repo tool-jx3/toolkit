@@ -1,8 +1,16 @@
 /**
  * 預覽區：舞台（canvas）、播放列、提示、匯出。
- * 每一格的時間只在這個元件裡變動，設定面板不會跟著每格重繪。
+ * 播放中只有畫布（每格自己畫）、播放列與階段名稱跟著時間更新，預覽區與設定面板不會每格重新 render。
  */
-import { type Ref, type RefObject, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import {
+  type Ref,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
 import { SIZE_WARNING_BYTES } from '@/core/files';
 import type { AnimationExportFormat } from '@/core/timeline';
 import { frameCount } from '@/core/timeline';
@@ -14,6 +22,7 @@ import {
   type ExportSettings,
   Field,
   Notice,
+  type PlaybackClock,
   Slider,
   Stage,
   type StageBackground,
@@ -21,6 +30,8 @@ import {
   Toggle,
   Transport,
   usePlayback,
+  usePlaybackFrame,
+  usePlaybackTime,
   useWebpSupport,
 } from '@/ui';
 import { BatchField } from './BatchField';
@@ -152,6 +163,16 @@ function NameField({ cfg }: { cfg: Settings }) {
   );
 }
 
+/** 目前的階段名稱（只有它跟著時間重新 render） */
+function PhaseLabel({ scene, clock }: { scene: Scene; clock: PlaybackClock }) {
+  const label = usePlaybackTime(clock, (t) => phaseLabel(scene, t));
+  return (
+    <span data-testid="phase-label" className="text-fg">
+      {label || ' '}
+    </span>
+  );
+}
+
 export function Preview({
   scene,
   cfg,
@@ -170,7 +191,11 @@ export function Preview({
   const tplId = useTfx((st) => tplIdOf(st.data));
   const mineId = useTfx((st) => st.data.modes[st.data.mode].mine);
   const mineName = useMine((st) => st.data.items.find((t) => t.id === mineId)?.name);
-  const playback = usePlayback({ duration: scene.duration, loop: view.loop });
+  const playback = usePlayback({
+    duration: scene.duration,
+    loop: view.loop,
+    renderEachFrame: false,
+  });
   const canvas = useRef<HTMLCanvasElement>(null);
   const webp = useWebpSupport();
   const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
@@ -198,11 +223,14 @@ export function Preview({
       const p = state.current.playback;
       p.pause();
       p.onTimeChange(
-        Math.min(state.current.scene.duration, Math.max(0, p.time + dir / Math.max(1, cfg.fps))),
+        Math.min(
+          state.current.scene.duration,
+          Math.max(0, p.clock.time + dir / Math.max(1, cfg.fps)),
+        ),
       );
     },
     get t() {
-      return state.current.playback.time;
+      return state.current.playback.clock.time;
     },
     get playing() {
       return state.current.playback.playing;
@@ -224,16 +252,20 @@ export function Preview({
     const prev = prevScene.current;
     prevScene.current = scene;
     const p = state.current.playback;
-    const t = Math.min(p.time, scene.duration);
-    const wasBlank = prev ? prev.isBlankAt(p.time) : true;
+    const t = Math.min(p.clock.time, scene.duration);
+    const wasBlank = prev ? prev.isBlankAt(p.clock.time) : true;
     if (!p.playing && (scene.isBlankAt(t) || wasBlank)) p.onTimeChange(scene.repTime);
   }, [scene]);
 
-  /* 畫目前這一格 */
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (ctx) scene.draw(ctx, playback.time);
-  }, [scene, playback.time]);
+  /* 畫目前這一格（播放中每格自己畫） */
+  const draw = useCallback(
+    (t: number) => {
+      const ctx = canvas.current?.getContext('2d');
+      if (ctx) scene.draw(ctx, t);
+    },
+    [scene],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   const background: StageBackground =
     imageOn && imageUrl ? { kind: 'image', imageUrl } : { kind: view.bg, color: view.color };
@@ -324,9 +356,7 @@ export function Preview({
           onCheckedChange={(on) => setCfg('outroOn', on)}
           aria-label="退場（關掉時停在完成狀態）"
         />
-        <span data-testid="phase-label" className="text-fg">
-          {phaseLabel(scene, playback.time) || ' '}
-        </span>
+        <PhaseLabel scene={scene} clock={playback.clock} />
         <span data-testid="meta-line" className="ml-auto tabular-nums">
           <b className="font-medium text-fg">{modeName}</b>／{tplName}・{scene.W}×{scene.H}・
           {cfg.fps} fps・{scene.duration.toFixed(2)} 秒・{n} 格{pages}
@@ -441,7 +471,7 @@ export function Preview({
             scale: s.scale,
             quantize: s.quantize,
             name: baseName(c, d.names[d.mode]),
-            pausedAt: p.playing ? null : p.time,
+            pausedAt: p.playing ? null : p.clock.time,
             signal,
             onProgress,
           });

@@ -7,7 +7,7 @@
  * - 改設定約 0.12 秒後重算並從頭播放；換效果、復原、重做立即重算。
  * - 狀態列：輸出摘要（影格數與匯出相同；秒數是檔案實際的總長）、字型載入、匯出進度與結果。
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addImageFile } from '@/core/assets';
 import { isAbortError } from '@/core/encode/cancel';
 import { downloadBlob, SIZE_WARNING_BYTES } from '@/core/files';
@@ -23,6 +23,7 @@ import {
   Transport,
   UsageSection,
   usePlayback,
+  usePlaybackFrame,
   useWebpSupport,
 } from '@/ui';
 import { captionSpecOf, drawCaption } from './caption';
@@ -159,7 +160,12 @@ export function PreviewPane() {
   const fileMs = (shownRuns ?? []).reduce((a, r) => a + runDelayMs(r), 0);
 
   /* 預覽一律重複播放；檔案只播一次時每輪結尾多停 1.2 秒 */
-  const playback = usePlayback({ duration, loop: true, loopGap: view.loop ? 0 : 1.2 });
+  const playback = usePlayback({
+    duration,
+    loop: true,
+    loopGap: view.loop ? 0 : 1.2,
+    renderEachFrame: false,
+  });
   const { playing, onRestart, onTimeChange } = playback;
   const playingRef = useRef(playing);
   playingRef.current = playing;
@@ -169,7 +175,7 @@ export function PreviewPane() {
     else onTimeChange(0);
   }, [view]);
 
-  /* 畫目前這一格 */
+  /* 畫目前這一格（播放中換格時自己畫，整個預覽區不重新 render） */
   const canvas = useRef<HTMLCanvasElement>(null);
   const image = useRef<ImageData | null>(null);
   const drawn = useRef<{ plan: unknown; layer: unknown; index: number }>({
@@ -177,17 +183,22 @@ export function PreviewPane() {
     layer: null,
     index: -1,
   });
-  const index = Math.max(0, frameIndexAt(plan.frames, playback.time));
-  useEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (!ctx) return;
-    const d = drawn.current;
-    if (d.plan === plan && d.layer === layer && d.index === index) return;
-    image.current ??= new ImageData(PREVIEW_SIZE.width, PREVIEW_SIZE.height);
-    renderFrame(plan, plan.frames[index], layer, image.current.data);
-    ctx.putImageData(image.current, 0, 0);
-    drawn.current = { plan, layer, index };
-  }, [plan, layer, index]);
+  const indexAt = (t: number) => Math.max(0, frameIndexAt(plan.frames, t));
+  const draw = useCallback(
+    (t: number) => {
+      const ctx = canvas.current?.getContext('2d');
+      if (!ctx) return;
+      const index = Math.max(0, frameIndexAt(plan.frames, t));
+      const d = drawn.current;
+      if (d.plan === plan && d.layer === layer && d.index === index) return;
+      image.current ??= new ImageData(PREVIEW_SIZE.width, PREVIEW_SIZE.height);
+      renderFrame(plan, plan.frames[index], layer, image.current.data);
+      ctx.putImageData(image.current, 0, 0);
+      drawn.current = { plan, layer, index };
+    },
+    [plan, layer],
+  );
+  usePlaybackFrame(playback.clock, draw);
 
   /* 測試與對等驗證用 */
   useEffect(() => {
@@ -203,7 +214,7 @@ export function PreviewPane() {
         delays: plan.frames.map((f) => f.ms),
         runs: (runs ?? []).map((r) => ({ first: r.first, count: r.count, ms: r.ms })),
       }),
-      frame: () => index,
+      frame: () => indexAt(playback.clock.time),
       previewState: () => usePreview.getState().data,
       seekFrame: (i: number) => {
         playback.pause();
