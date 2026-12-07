@@ -7,6 +7,7 @@
 
 import { loadAssetBitmaps } from '@/core/assets';
 import { abortError as aborted } from '@/core/encode/cancel';
+import { encodePng } from '@/core/encode/png';
 import { safeFileName, uniqueFileName, zipFiles } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import type { ExportBatchOutput, ExportOutput } from '@/ui';
@@ -15,7 +16,7 @@ import { loadFonts } from './fonts';
 import { gmText } from './gmtext';
 import { type Handout, handoutAssetIds, handoutName } from './model';
 import { fontNeeds } from './render';
-import { pieceCanvas, piecesOf, renderView } from './render/compose';
+import { piecesOf, renderView } from './render/compose';
 import type { PaintEnv } from './render/painter';
 import { assets } from './store';
 import { S } from './strings';
@@ -117,7 +118,10 @@ export interface PiecesInfo {
   pieces: { file: string; x: number; y: number; width: number; height: number }[];
 }
 
-/** 碎片：每片一個透明 PNG（裁掉空白、不旋轉、不帶桌面）＋位置清單 */
+/**
+ * 碎片：每片一個透明 PNG（裁掉空白、不旋轉、不帶桌面）＋位置清單。PNG 直接從整張讀出來的像素編碼
+ * （不經過畫布：畫布存的是預乘的顏色，半透明的像素放回畫布再讀出來會差 1），拼回去和整張的 PNG 逐像素相同。
+ */
 export async function renderPieces(
   h: Handout,
   scale: number,
@@ -132,8 +136,8 @@ export async function renderPieces(
   const info: PiecesInfo = { width: canvas.width, height: canvas.height, scale, state, pieces: [] };
   for (const [i, p] of pieces.entries()) {
     const name = S.pieceFile(String(i + 1).padStart(digits, '0'));
-    const blob = await canvasToBlob(pieceCanvas(p), 'image/png');
-    files.push({ name: `${prefix}${name}`, bytes: new Uint8Array(await blob.arrayBuffer()) });
+    const bytes = await encodePng(p.data, p.width, p.height);
+    files.push({ name: `${prefix}${name}`, bytes: new Uint8Array(bytes) });
     info.pieces.push({ file: name, x: p.x, y: p.y, width: p.width, height: p.height });
   }
   return { files, info };
