@@ -5,10 +5,37 @@
  * - 附圖與背景圖存在 IndexedDB 的資產庫（core/assets），狀態只記 id。
  */
 
+import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 import { createAssetStore, referencedAssetIds } from '@/core/assets';
 import { createPreviewStore, createToolStore, historyGesture } from '@/core/storage';
+import {
+  type Aging,
+  CHAT_MSG_MAX,
+  type ChatMessage,
+  type ChatScreen,
+  type ChatSettings,
+  type DeskSettings,
+  type DocFields,
+  MARK_MAX,
+  type Mark,
+  type MarkAdd,
+  type NewsFields,
+  newAging,
+  newChatSettings,
+  newDesk,
+  newDocFields,
+  newMark,
+  newMarkId,
+  newMessage,
+  newMessageId,
+  newNewsFields,
+  newTear,
+  type TearSettings,
+  type ViewState,
+} from './evidence';
 import { EXAMPLES, exampleHandout } from './examples';
+import { parseSms } from './markup';
 import {
   blankHandout,
   colorsForTheme,
@@ -26,6 +53,8 @@ import {
   THEME_DEFAULTS,
   type ThemeId,
 } from './model';
+import { randomSeed } from './norm';
+import { CHAT_SCREEN_COLORS } from './render/chat';
 
 export const TOOL_ID = 'handout-maker';
 /** 專案檔與自動儲存的資料版本 */
@@ -64,8 +93,10 @@ export function historyStep(kind: 'undo' | 'redo'): void {
 
 /* ---------- 不列入復原的設定 ---------- */
 
-export type TabId = 'content' | 'look' | 'images';
-export type ExportTarget = 'one' | 'all';
+export type TabId = 'content' | 'look' | 'images' | 'evidence';
+export type ExportTarget = 'one' | 'all' | 'pack' | 'pieces';
+export const TAB_IDS: readonly TabId[] = ['content', 'look', 'images', 'evidence'];
+export const EXPORT_TARGETS: readonly ExportTarget[] = ['one', 'all', 'pack', 'pieces'];
 
 export interface Prefs {
   /** 目前編輯的那一張（找不到時用第一張） */
@@ -89,9 +120,9 @@ export const usePrefs = createPreviewStore<Prefs>(TOOL_ID, initialPrefs());
   const p = usePrefs.getState().data;
   const fixed: Prefs = {
     active: typeof p.active === 'string' ? p.active : '',
-    tab: (['content', 'look', 'images'] as const).includes(p.tab) ? p.tab : 'content',
+    tab: TAB_IDS.includes(p.tab) ? p.tab : 'content',
     scale: SCALES.includes(p.scale) ? p.scale : DEFAULT_SCALE,
-    target: p.target === 'all' ? 'all' : 'one',
+    target: EXPORT_TARGETS.includes(p.target) ? p.target : 'one',
   };
   if (JSON.stringify(fixed) !== JSON.stringify(p)) usePrefs.getState().replace(fixed);
 }
@@ -288,3 +319,228 @@ export function resetAll(next: HandoutState): void {
 
 /** 重設：只留一張空白的 */
 export const blankState = (): HandoutState => ({ items: [blankHandout('basic')] });
+
+/* ---------- 證據資料（2026-12-07，規格 1.8～1.16） ---------- */
+
+/** 預覽的狀態、比較、散開、選取中的證據小物（不存進專案、不列入復原；重新整理後回到發現時） */
+export interface ViewPrefs {
+  state: ViewState;
+  compare: boolean;
+  compareWith: Exclude<ViewState, 'found'>;
+  /** 比較的分割線（0～1，左邊的寬度比例） */
+  split: number;
+  /** 撕碎時散開確認 */
+  scatter: boolean;
+  /** 選取中的證據小物 */
+  mark: string | null;
+}
+
+export const initialView = (): ViewPrefs => ({
+  state: 'found',
+  compare: false,
+  compareWith: 'uv',
+  split: 0.5,
+  scatter: false,
+  mark: null,
+});
+
+export const useView = create<ViewPrefs>(() => initialView());
+export const viewNow = (): ViewPrefs => useView.getState();
+export const setView = (patch: Partial<ViewPrefs>): void => useView.setState(patch);
+
+/* 換了編輯的那一張：取消選取證據小物 */
+usePrefs.subscribe((s, prev) => {
+  if (s.data.active !== prev.data.active && viewNow().mark) setView({ mark: null });
+});
+
+/** 改目前這張的證據小物清單（沒有時建立） */
+function editMarks(recipe: (list: Mark[], h: Handout) => void): void {
+  editActive((h) => {
+    if (!h.marks) h.marks = [];
+    recipe(h.marks, h);
+  });
+}
+
+/** 加一個證據小物（滿了回傳 null） */
+export function addMark(add: MarkAdd): Mark | null {
+  const cur = activeNow();
+  const list = cur.marks ?? [];
+  if (list.length >= MARK_MAX) return null;
+  const m = newMark(add, cur, list, randomSeed());
+  editMarks((l) => {
+    l.push(m);
+  });
+  setView({ mark: m.id });
+  return m;
+}
+
+export function editMark(id: string, recipe: (m: Mark) => void): void {
+  editMarks((l) => {
+    const m = l.find((x) => x.id === id);
+    if (m) recipe(m);
+  });
+}
+
+export function removeMark(id: string): Mark | null {
+  const gone = activeNow().marks?.find((m) => m.id === id) ?? null;
+  if (!gone) return null;
+  editMarks((l) => {
+    const i = l.findIndex((x) => x.id === id);
+    if (i >= 0) l.splice(i, 1);
+  });
+  if (viewNow().mark === id) setView({ mark: null });
+  return gone;
+}
+
+/** 複製（往右下錯開 12 px，形狀相同） */
+export function duplicateMark(id: string): Mark | null {
+  const cur = activeNow();
+  const list = cur.marks ?? [];
+  const src = list.find((m) => m.id === id);
+  if (!src || list.length >= MARK_MAX) return null;
+  const copy: Mark = {
+    ...src,
+    id: newMarkId(list.map((m) => m.id)),
+    cx: src.cx + 12,
+    cy: src.cy + 12,
+  };
+  editMarks((l) => {
+    const i = l.findIndex((x) => x.id === id);
+    l.splice(i + 1, 0, copy);
+  });
+  setView({ mark: copy.id });
+  return copy;
+}
+
+/** 疊放順序：往上（後畫）或往下 */
+export function moveMark(id: string, dir: 1 | -1): void {
+  const list = activeNow().marks ?? [];
+  const i = list.findIndex((m) => m.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  editMarks((l) => {
+    const [m] = l.splice(i, 1);
+    l.splice(j, 0, m);
+  });
+}
+
+export function setKeepCensor(on: boolean): void {
+  editActive((h) => {
+    h.keepCensor = on;
+  });
+}
+
+export function editAging(recipe: (a: Aging) => void): void {
+  editActive((h) => {
+    if (!h.aging) h.aging = newAging();
+    recipe(h.aging);
+  });
+}
+
+export function editTear(recipe: (t: TearSettings) => void): void {
+  editActive((h) => {
+    if (!h.tear) h.tear = newTear();
+    recipe(h.tear);
+  });
+}
+
+export function editDesk(recipe: (d: DeskSettings) => void): void {
+  editActive((h) => {
+    if (!h.desk) h.desk = newDesk();
+    recipe(h.desk);
+  });
+}
+
+export function editDoc(recipe: (d: DocFields) => void): void {
+  editActive((h) => {
+    if (!h.doc) h.doc = newDocFields();
+    recipe(h.doc);
+  });
+}
+
+export function editNews(recipe: (n: NewsFields) => void): void {
+  editActive((h) => {
+    if (!h.news) h.news = newNewsFields();
+    recipe(h.news);
+  });
+}
+
+export function setVertical(on: boolean): void {
+  editActive((h) => {
+    h.vertical = on;
+  });
+}
+
+export function editChat(recipe: (c: ChatSettings, h: Handout) => void): void {
+  editActive((h) => {
+    if (!h.chat) h.chat = newChatSettings();
+    recipe(h.chat, h);
+  });
+}
+
+/** 本文的每一行轉成訊息（逐則編輯第一次打開時） */
+export function messagesFromBody(body: string): ChatMessage[] {
+  const used: string[] = [];
+  return parseSms(body)
+    .slice(0, CHAT_MSG_MAX)
+    .map((m) => {
+      const id = newMessageId(used);
+      used.push(id);
+      return newMessage(id, m.sent ? 'self' : 'other', m.text);
+    });
+}
+
+/** 逐則編輯的開關：第一次打開（清單是空的）時從本文轉 */
+export function setChatList(on: boolean): void {
+  editChat((c, h) => {
+    c.list = on;
+    if (on && !c.messages.length) c.messages = messagesFromBody(h.body);
+  });
+}
+
+/** 換畫面主題：背景與文字顏色還是預設（主題預設或某個畫面主題的預設）時一起換 */
+export function setChatScreen(screen: ChatScreen): void {
+  editChat((c, h) => {
+    const defaults = [
+      THEME_DEFAULTS.sms,
+      ...Object.values(CHAT_SCREEN_COLORS).map((x) => ({ bg: x.bg, text: x.text })),
+    ];
+    const isDefault = defaults.some((d) => d.bg === h.bgColor && d.text === h.textColor);
+    c.screen = screen;
+    if (isDefault) {
+      h.bgColor = CHAT_SCREEN_COLORS[screen].bg;
+      h.textColor = CHAT_SCREEN_COLORS[screen].text;
+    }
+  });
+}
+
+export function addMessage(): void {
+  editChat((c) => {
+    if (c.messages.length >= CHAT_MSG_MAX) return;
+    c.messages.push(newMessage(newMessageId(c.messages.map((m) => m.id))));
+  });
+}
+
+export function editMessage(id: string, recipe: (m: ChatMessage) => void): void {
+  editChat((c) => {
+    const m = c.messages.find((x) => x.id === id);
+    if (m) recipe(m);
+  });
+}
+
+export function moveMessage(id: string, dir: 1 | -1): void {
+  editChat((c) => {
+    const i = c.messages.findIndex((m) => m.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= c.messages.length) return;
+    const [m] = c.messages.splice(i, 1);
+    c.messages.splice(j, 0, m);
+  });
+}
+
+export function removeMessage(id: string): void {
+  editChat((c) => {
+    const i = c.messages.findIndex((m) => m.id === id);
+    if (i >= 0) c.messages.splice(i, 1);
+  });
+}

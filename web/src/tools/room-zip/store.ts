@@ -439,7 +439,10 @@ export interface Session {
   flash: string | null;
   /** 角色篩選（F228） */
   tachieGroup: string;
-  /** 素材頁：批次操作面板收起 */
+  /**
+   * 素材頁：批次操作面板收起（F057）。開頁時收起；使用者按了之後這次開頁都照最後一次的選擇
+   * （換頁、結束再選都一樣；不存進專案與瀏覽器，2026-12-07）
+   */
   batchCollapsed: boolean;
   /** 工具設定的分類 */
   settingsCat: 'display' | 'create' | 'templates' | 'save';
@@ -471,7 +474,7 @@ export const useSession = create<Session>(() => ({
   previewSel: null,
   flash: null,
   tachieGroup: '',
-  batchCollapsed: false,
+  batchCollapsed: true,
   settingsCat: 'display',
 }));
 

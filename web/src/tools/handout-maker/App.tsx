@@ -18,6 +18,13 @@ import {
   WindowDrop,
   withShortcut,
 } from '@/ui';
+import {
+  AgingSection,
+  DeskSection,
+  MarksSection,
+  StatesSection,
+  TearSection,
+} from './EvidencePanel';
 import { ListSection } from './ListSection';
 import {
   BgSection,
@@ -31,8 +38,9 @@ import {
   ThemeSection,
   useImageLoader,
 } from './Panel';
-import { Preview } from './Preview';
+import { PREVIEW_SCALE, Preview, underReuseCount } from './Preview';
 import { importProject, projectAssetIds } from './project';
+import { renderHandout } from './render';
 import {
   activeNow,
   assets,
@@ -44,10 +52,12 @@ import {
   referencedImages,
   resetAll,
   setPrefs,
+  setView,
   type TabId,
   TOOL_ID,
   useDoc,
   usePrefs,
+  viewNow,
 } from './store';
 import { S } from './strings';
 
@@ -104,6 +114,19 @@ function Settings() {
           <ImageSection onFiles={(f) => load('image', f)} />
           <BgSection onFiles={(f) => load('bg', f)} />
           <QrSection onIconFiles={(f) => load('qr', f)} />
+        </div>
+      ),
+    },
+    {
+      value: 'evidence',
+      label: S.tabs.evidence,
+      content: (
+        <div className="flex min-w-0 flex-col gap-3">
+          <StatesSection />
+          <MarksSection />
+          <AgingSection />
+          <TearSection />
+          <DeskSection />
         </div>
       ),
     },
@@ -212,6 +235,20 @@ function useTestHook() {
       doc: () => docNow(),
       prefs: () => prefsNow(),
       active: () => activeNow(),
+      view: () => viewNow(),
+      setView: (patch: Parameters<typeof setView>[0]) => setView(patch),
+      underReuses: () => underReuseCount(),
+      /* 目前這張以預覽的倍率與狀態整張重畫（不用預覽的快取；沒有圖片時和預覽比對用） */
+      fresh: () => {
+        const { canvas } = renderHandout(activeNow(), {
+          scale: PREVIEW_SCALE,
+          image: null,
+          bgImage: null,
+          qrIcon: null,
+          state: viewNow().state,
+        });
+        return (canvas as HTMLCanvasElement).toDataURL('image/png');
+      },
     };
   }, []);
 }
@@ -231,6 +268,22 @@ export function App() {
         group: S.groupEdit,
         handler: () => historyStep('redo'),
       },
+      /* 只列在說明裡（畫布上的小物、左右比較的分隔線自己處理按鍵） */
+      {
+        keys: ['arrowleft', 'arrowright', 'arrowup', 'arrowdown'],
+        label: S.keyMarkNudge,
+        group: S.groupMarks,
+      },
+      {
+        keys: ['shift+arrowleft', 'shift+arrowright', 'shift+arrowup', 'shift+arrowdown'],
+        label: S.keyMarkNudge10,
+        group: S.groupMarks,
+      },
+      { keys: ['delete', 'backspace'], label: S.keyMarkDelete, group: S.groupMarks },
+      { keys: 'escape', label: S.keyMarkDeselect, group: S.groupMarks },
+      { keys: 'shift', label: S.keyMarkRotate, group: S.groupMarks },
+      { keys: ['arrowleft', 'arrowright'], label: S.keyDivider, group: S.groupCompare },
+      { keys: ['home', 'end'], label: S.keyDividerEnds, group: S.groupCompare },
     ],
     [],
   );

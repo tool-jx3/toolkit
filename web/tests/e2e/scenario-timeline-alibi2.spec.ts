@@ -217,8 +217,8 @@ test('推理分頁：不在場證明空白、同席調書、時間切片（時�
   if (!box) throw new Error('no axis');
   await axis.click({ position: { x: box.width * 0.9, y: 30 } });
   await expect(tab.getByTestId('an-slice')).not.toContainText('21:20');
-  const at = await field(page, 'slice-time').inputValue();
-  expect(at).toMatch(/^2[23]:\d\d$/);
+  /* 時刻欄可能比上面的摘要晚一次畫面才更新：用會重試的斷言等它，不要只讀一次 */
+  await expect(field(page, 'slice-time')).toHaveValue(/^2[23]:\d\d$/);
   await axis.click({ position: { x: box.width * 0.9, y: 30 } });
   await expect(tl(page).getByTestId('slice-line')).toHaveCount(0);
   await expect(tl(page).locator('[data-flag="slice"]')).toHaveCount(0);

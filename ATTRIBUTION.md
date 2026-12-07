@@ -151,7 +151,7 @@
 | `social-post` | 社群貼文產生器 | [s2ndrome/4layout](https://github.com/s2ndrome/4layout)（未授權） | —（新收錄，沒有舊版） |
 | `geo-bloom` | 幾何花紋產生器 | [al1scut/tkmizGeo](https://github.com/al1scut/tkmizGeo)（未授權） | —（新收錄，沒有舊版） |
 | `vhs-frame` | 錄影帶畫面產生器 | [dearmysn1p3r/VHS_Maker](https://github.com/dearmysn1p3r/VHS_Maker)（未授權）、[finnmckenty/NTSCRT](https://github.com/finnmckenty/NTSCRT)（2026-11-10 的 `2b41a5a` 起 MIT：2026-11-10 參考的 `2b3013d` 沒有授權檔，只參考了功能；2026-11-12 跟進 `352b4dc` 的方塊色、相機的新設定與樣子照 MIT 改寫）、[ntsc-rs](https://github.com/ntsc-rs/ntsc-rs)（`crates/ntscrs`，NTSC 訊號模擬，MIT） | —（新收錄，沒有舊版） |
-| `handout-maker` | 線索道具產生器 | [KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權） | —（新收錄，沒有舊版） |
+| `handout-maker` | 線索道具產生器 | [KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權）、[KIIN／探索ハンドアウト・証拠資料制作スタジオ](https://kiin.booth.pm/items/9248030)（BOOTH 販售的付費工具 Pro v1.0.0，使用者上傳；作者條款，只參考功能：條款禁止再散布程式與內建素材，視同未授權） | —（新收錄，沒有舊版） |
 | `session-calendar` | 團期行事曆 | [くま。／卓準備カレンダー](https://kumachansteps.github.io/trpg-web-tools/tools/session-check-calendar/)（未授權）、[utiyoso/taku_calendar](https://github.com/utiyoso/taku_calendar)（未授權） | —（新收錄，沒有舊版） |
 | `ui-frame` | UI 框素材產生器 | [KIIN／ノベワク STUDIO](https://novewaku-studio.pages.dev)（BOOTH 販售的工具，條款禁止再散布程式，視同未授權） | —（新收錄，沒有舊版） |
 | `pdf-compress` | PDF 壓縮器 | [mrflamingchad67/qcompress](https://github.com/mrflamingchad67/qcompress)（MIT）、[ECgear/wise-pdf](https://github.com/ECgear/wise-pdf)（MIT） | —（新收錄，沒有舊版） |
@@ -240,7 +240,7 @@
 
 `map-fx` 照新工具引入流程直接在新框架做：原作同樣是 KIIN 在 BOOTH 販售的付費工具，條款禁止再散布程式與工具固有的意匠，視同未授權。本站只拿得到免費試用版 Lite 的 HTML（程式 `app.js`、進階 3D 的 `advanced3d.js` 與樣式都拿不到），所以只參考功能、選項與數值範圍（從頁面上各控制項的最小值、最大值、間隔、預設值、選單的選項與使用說明讀出）；程式、介面、框・路線・圖釘・遮罩與 3D 的外觀、範例地圖（虛構的霧澤療養院）與文字都由本站自做（繁中），不放 `UPSTREAM_LICENSE`。Lite 的浮水印與製品版才能用的限制都沒有，功能全部開放。和 `screenshot-fx` 是同一位作者、同一套做法，本站把兩者共用的部分抽成共用的圖片演出引擎（`core/imagefx`），兩個工具各自提供框的種類與外觀；進階 3D 用 npm 的 three.js（MIT）。
 
-`handout-maker` 照新工具引入流程直接在新框架做：原作 KKumuu/trpgforkk 的 `D.html`（핸드아웃 편집기，commit `10f7aca`）沒有授權條款，只參考功能、選項與數值範圍；11 個主題的畫法、紙張質感、印章圖示、範例文字（虛構的事件與人名）都由本站自做（繁中），不放 `UPSTREAM_LICENSE`。原作用 Tailwind 與 html2canvas 的 CDN，本站預覽與匯出用同一套 canvas 畫法，驗證時在本機把原作跑起來逐一並排比對（原作與本站的差異見 [docs/refactor/specs/handout-maker.md](docs/refactor/specs/handout-maker.md) 第 5 節）。
+`handout-maker` 照新工具引入流程直接在新框架做：原作 KKumuu/trpgforkk 的 `D.html`（핸드아웃 편집기，commit `10f7aca`）沒有授權條款，只參考功能、選項與數值範圍；11 個主題的畫法、紙張質感、印章圖示、範例文字（虛構的事件與人名）都由本站自做（繁中），不放 `UPSTREAM_LICENSE`。原作用 Tailwind 與 html2canvas 的 CDN，本站預覽與匯出用同一套 canvas 畫法，驗證時在本機把原作跑起來逐一並排比對（原作與本站的差異見 [docs/refactor/specs/handout-maker.md](docs/refactor/specs/handout-maker.md) 第 5 節）。2026-12-07 併進 KIIN「探索ハンドアウト・証拠資料制作スタジオ」（BOOTH 販售的付費工具，使用者上傳 Pro v1.0.0）的功能：發現時／UV・魯米諾／解讀後三種狀態與左右比較、證據小物、紙張老化、古文書・手記與直書（報紙的直書三段）、簡訊的演出（逐則編輯、損壞與收回、裂痕與雜訊）、撕碎與碎紙機拼圖、現場桌面、證據包與 GM 用文字。原作的利用規約禁止再散布本體（HTML／JS／CSS／標誌）與轉賣內建的範本、紙質、素材，視同未授權：只參考功能與操作，程式、介面文字、範例（事件、人名、地名）、預設文字、證據小物與紙質與桌面的畫法都是本站自做（繁中），不放 `UPSTREAM_LICENSE`；直書排版做在共用層 `core/richtext`（台灣的直排規則）。原作的 SVG 匯出、多語介面、起始畫面、Lite／Pro 的限制與其他工具的輪播沒有收（規格 D46、D47）。
 
 `session-calendar` 照新工具引入流程直接在新框架做，合併兩個原作的功能：くま。的「卓準備カレンダー」（v0.13，trpg-web-tools 的 `tools/session-check-calendar/`）與 utiyoso/taku_calendar（commit `8e852f3`），兩個都沒有授權條款，只參考功能；程式、版面、範例資料都由本站自做。原作是日本的祝日，本站改成台灣的國定假日：2017～2027 年用行政院人事行政總處的「中華民國政府行政機關辦公日曆表」（政府資料開放平台，政府資料開放授權條款－第 1 版），經 [ruyut/TaiwanCalendar](https://github.com/ruyut/TaiwanCalendar)（CC BY 4.0）整理後精簡成資料檔；2028 年以後依《紀念日及節日實施條例》推算，農曆節日的日期表由 lunar-javascript（MIT）在本機算好後只存日期（沒有把套件打包進來）。假日資料的出處與授權聲明另外列在網站的 `assets/build/THIRD_PARTY_NOTICES.md`。頁尾的靈感來源只放卓準備カレンダー。
 

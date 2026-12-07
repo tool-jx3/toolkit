@@ -845,7 +845,20 @@ test('縮放與捲動：按鈕 ×1.25、點倍率回 100%、範圍 20～400%、�
   await btn(page, '放大').click();
   await btn(page, '放大').click();
   await rows(page).nth(1).click();
+  /*
+   * 從清單點選時，盤面等兩個畫格（版面穩定）後才捲到選到的角色（App 的 pendingScroll）：
+   * 先等那次捲動做完再捲回左上角，否則它可能晚到、把盤面捲走，下面算的空白處就不在畫面裡。
+   */
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+      ),
+  );
   await scroller(page).evaluate((el) => el.scrollTo(0, 0));
+  await expect.poll(async () => (await view(page)).scrollY).toBe(0);
   const selected = await hb(page, 'selected');
   const v0 = await view(page);
   /* A（5～58.3 cm）與 B（63.3 cm～）之間、高 150 cm 的空白處 */

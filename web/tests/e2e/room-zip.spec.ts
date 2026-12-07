@@ -63,19 +63,17 @@ async function importImages(page: Page, files: ReturnType<typeof file>[]) {
 }
 
 /**
- * 素材頁上方的按鈕捲到頁首下面再點（使用者會做的）：選了素材之後，下方的「已選 N 張」批次面板（sticky，最高約半個畫面）
- * 會蓋住頁面最上面時的這些按鈕，頁首也是 sticky，Playwright 自己捲（置中、貼上緣、貼下緣）都還是被蓋住。
- * 面板多高看字型與換行，在頁面最上面點不點得到不固定（2026-11-20 起這個容器的字型下點不到）。
+ * 按鈕在畫面裡，而且中心點上就是它自己（沒有被批次面板、頁首、下方的工具列蓋住；圖示按鈕點到的是裡面的圖示）。
+ * 2026-12-07 以前素材頁要先把按鈕捲到頁首下面再點（`clickBelowHeader`）：批次面板預設展開、約半個畫面高，
+ * 頁面在最上面時蓋住「淡入淡出動態圖」；面板改成預設收成一列（F057）之後不需要了。
  */
-async function clickBelowHeader(target: Locator) {
-  await target.evaluate((el) => {
-    el.scrollIntoView({ block: 'start' });
-    window.scrollBy(
-      0,
-      -((document.querySelector('header')?.getBoundingClientRect().bottom ?? 0) + 16),
-    );
+async function hitsItself(target: Locator) {
+  return target.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > window.innerHeight) return false;
+    const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return at?.closest('button') === el;
   });
-  await target.click();
 }
 
 async function exportZip(page: Page) {
@@ -316,7 +314,7 @@ test('淡入淡出動態圖：從素材產生 APNG（格數、每格延遲、循
   const source = (await cards.first().getAttribute('data-material')) ?? '';
   await cards.first().locator('img').first().click();
   await expect(page.getByTestId('material-sel-count')).toContainText('1');
-  await clickBelowHeader(page.getByRole('button', { name: '淡入淡出動態圖' }));
+  await page.getByRole('button', { name: '淡入淡出動態圖' }).click();
   const dialog = page.getByRole('dialog', { name: '淡入淡出動態圖（APNG）' });
   await expect(dialog.getByTestId('fade-summary')).toContainText('約 0.5 秒・6 格');
   await expect(dialog.getByTestId('fade-summary')).toContainText('循環：無');
@@ -747,7 +745,7 @@ test('淡入淡出動態圖：產生中按 Esc 也關閉、背景做完照樣加
   const cards = page.getByTestId('materials-page').locator('[data-material]');
   await expect(cards).toHaveCount(1);
   await cards.first().locator('img').first().click();
-  await clickBelowHeader(page.getByRole('button', { name: '淡入淡出動態圖' }));
+  await page.getByRole('button', { name: '淡入淡出動態圖' }).click();
   const dialog = page.getByRole('dialog', { name: '淡入淡出動態圖（APNG）' });
   const seconds = dialog.getByRole('spinbutton').first();
   await seconds.fill('4');
@@ -758,13 +756,186 @@ test('淡入淡出動態圖：產生中按 Esc 也關閉、背景做完照樣加
   await expect(dialog).toHaveCount(0);
   await expect(cards).toHaveCount(2, { timeout: 60_000 });
   /* 加工 → 轉成動態圖 → Esc：不回到加工對話框 */
-  await clickBelowHeader(cards.first().getByRole('button', { name: '加工' }));
+  await cards.first().getByRole('button', { name: '加工' }).click();
   await page.getByTestId('edit-dialog').waitFor();
   await page.getByRole('button', { name: '轉成動態圖' }).click();
   await expect(dialog).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(page.getByTestId('edit-dialog')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+/** 素材頁放 n 張圖（每張不同），等匯入完成、關掉通知 */
+async function importMany(page: Page, n: number) {
+  const imgs = await Promise.all(
+    Array.from({ length: n }, (_, i) => png(160 + i * 8, 90, [40 + i * 25, 120, 200 - i * 20])),
+  );
+  await importImages(
+    page,
+    imgs.map((b, i) => file(`圖${i + 1}.png`, b)),
+  );
+  const cards = page.getByTestId('materials-page').locator('[data-material]');
+  await expect(cards).toHaveCount(n);
+  await expect(page.getByTestId('busy')).toHaveCount(0);
+  const toasts = page.getByRole('button', { name: '關閉通知' });
+  while ((await toasts.count()) > 0) await toasts.first().click();
+  return cards;
+}
+
+for (const [width, height] of [
+  [1280, 900],
+  [1280, 720],
+  [390, 844],
+] as const) {
+  test(`素材頁 ${width}×${height}：選了素材之後批次面板收成一列，頁面在最上面時「淡入淡出動態圖」點得到，卡片的「加工」停在面板上方（F057）`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const errors = await open(page);
+    const cards = await importMany(page, 7);
+    await cards.first().locator('img').first().click();
+    const panel = page.getByTestId('batch-panel');
+    await expect(panel).toContainText('已選 1 張');
+    const toggle = panel.getByRole('button', { name: '展開' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    /* 收成一列 */
+    expect((await panel.boundingBox())?.height ?? 999).toBeLessThan(70);
+    await noHorizontalScroll(page, `${width} 寬、選了素材時`);
+
+    /* 頁面在最上面：「淡入淡出動態圖」不用捲動，中心點就是按鈕本身，點了開啟對話框 */
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const fade = page.getByRole('button', { name: '淡入淡出動態圖' });
+    expect(await hitsItself(fade), '淡入淡出動態圖').toBe(true);
+    await fade.click();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    const fadeDialog = page.getByRole('dialog', { name: '淡入淡出動態圖（APNG）' });
+    await expect(fadeDialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(fadeDialog).toHaveCount(0);
+
+    /* 素材卡的「加工」（第一張與最後一張）：鍵盤移到它時瀏覽器自己捲，停在面板上方，中心點就是按鈕本身 */
+    for (const i of [0, 6]) {
+      const edit = cards.nth(i).getByRole('button', { name: '加工' });
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await edit.focus();
+      expect(await hitsItself(edit), `第 ${i + 1} 張的「加工」`).toBe(true);
+    }
+    /* 按鈕剛好在面板後面時，焦點移過去也會捲到面板上方（頁面的 scroll-padding-bottom＝面板的高度） */
+    const firstEdit = cards.first().getByRole('button', { name: '加工' });
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await firstEdit.evaluate((el) => {
+      window.scrollTo(0, 0);
+      const p = document.querySelector('[data-testid="batch-panel"]')?.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      if (p) window.scrollBy(0, r.top + r.height / 2 - (p.top + p.height / 2));
+    });
+    expect(await hitsItself(firstEdit), '面板後面的「加工」').toBe(false);
+    await firstEdit.focus();
+    expect(await hitsItself(firstEdit), '焦點移到面板後面的「加工」').toBe(true);
+    /* 捲到清單最下面時面板停在最後一張卡片下方（面板接在清單後面，不會一直蓋住最下面的卡片） */
+    await cards.last().evaluate((el) => el.scrollIntoView({ block: 'end' }));
+    const [cardBottom, panelTop] = await cards
+      .last()
+      .evaluate((el) => [
+        el.getBoundingClientRect().bottom,
+        document.querySelector('[data-testid="batch-panel"]')?.getBoundingClientRect().top ?? 0,
+      ]);
+    expect(cardBottom).toBeLessThanOrEqual(panelTop);
+    expect(await hitsItself(cards.last().getByRole('button', { name: '加工' }))).toBe(true);
+    /* Playwright 自己捲動再點（不必先捲到頁首下面） */
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await cards.first().getByRole('button', { name: '加工' }).click();
+    await page.getByTestId('edit-dialog').waitFor();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('edit-dialog')).toHaveCount(0);
+
+    /* 展開鈕：aria-expanded、aria-controls；用鍵盤切換時焦點留在鈕上；展開的內容最高約 3 成畫面、裡面捲動 */
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    const toggleOn = panel.getByRole('button', { name: '收起' });
+    await expect(toggleOn).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggleOn).toBeFocused();
+    const body = page.locator(`[id="${await toggleOn.getAttribute('aria-controls')}"]`);
+    await expect(body.getByRole('button', { name: '加上「前景」' })).toBeVisible();
+    const box = await body.evaluate((el) => ({ h: el.clientHeight, sh: el.scrollHeight }));
+    expect(box.h).toBeLessThanOrEqual(Math.ceil(height * 0.3) + 1);
+    expect(box.sh).toBeGreaterThan(box.h);
+    await noHorizontalScroll(page, `${width} 寬、批次面板展開時`);
+    await page.keyboard.press('Enter');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+    await expect(body).toBeHidden();
+    if (width < 400) {
+      /* 更窄的畫面也是一列，面板沒有超出畫面（頁首在 360、320 寬本來就多出幾 px，改版前就這樣，不在這裡檢查） */
+      for (const w of [360, 320]) {
+        await page.setViewportSize({ width: w, height: 640 });
+        await expect(panel).toBeVisible();
+        expect((await panel.boundingBox())?.height ?? 999).toBeLessThan(70);
+        expect(
+          await panel.evaluate(
+            (el) =>
+              el.scrollWidth <= el.clientWidth &&
+              el.getBoundingClientRect().right <= document.documentElement.clientWidth,
+          ),
+          `${w} 寬的批次面板`,
+        ).toBe(true);
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test('素材頁：批次面板的收起／展開在這次開頁之內記住（換頁、結束再選），重新整理回到收起；收起時那一列的「建成場景」（F057、F061）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  const cards = await importMany(page, 3);
+  const panel = page.getByTestId('batch-panel');
+  const toggle = panel.getByRole('button', { name: /^(展開|收起)$/ });
+  const end = panel.getByRole('button', { name: '結束' });
+  await cards.first().locator('img').first().click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  /* 換頁再回來：選取與展開都還在 */
+  await go(page, 'scenes');
+  await go(page, 'materials');
+  await expect(panel).toContainText('已選 1 張');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  /* 結束再選：照最後一次的選擇 */
+  await end.click();
+  await expect(panel).toHaveCount(0);
+  await cards.nth(1).locator('img').first().click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await end.click();
+  await cards.nth(2).locator('img').first().click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  /* 收起時那一列的「建成場景」：以選取的素材建立場景、跳到場景頁（同展開後的按鈕） */
+  await panel.getByRole('button', { name: '建成場景' }).click();
+  await expect(nav(page, 'scenes')).toHaveAttribute('aria-current', 'page');
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          JSON.parse(localStorage.getItem('trpg-toolkit:room-zip') ?? 'null')?.state?.data?.scenes
+            ?.length,
+      ),
+    )
+    .toBe(1);
+  /* 展開後重新整理：回到收起 */
+  await go(page, 'materials');
+  await cards.first().locator('img').first().click();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await page.reload();
+  await expect(nav(page, 'materials')).toContainText('3');
+  await go(page, 'materials');
+  await expect(cards).toHaveCount(3);
+  await cards.first().locator('img').first().click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   expect(errors).toEqual([]);
 });
 
@@ -1235,6 +1406,106 @@ test('390 寬：各頁沒有橫向捲動', async ({ page }) => {
     await go(page, id);
     await noHorizontalScroll(page, id);
   }
+  expect(errors).toEqual([]);
+});
+
+for (const width of [360, 320]) {
+  test(`${width} 寬：各頁沒有橫向捲動；頁首的按鈕都點得到，儲存、另存新檔、讀取收在「儲存與讀取」選單（D39）`, async ({
+    page,
+  }) => {
+    /* 沒有 File System Access API 的瀏覽器：「儲存」直接下載專案檔 */
+    await page.addInitScript(() =>
+      Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true }),
+    );
+    await page.setViewportSize({ width, height: 740 });
+    const errors = await open(page);
+    await noHorizontalScroll(page, '首頁');
+    await loadSample(page);
+    for (const id of PAGES) {
+      await go(page, id);
+      await noHorizontalScroll(page, id);
+    }
+    await go(page, 'home');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const header = page.locator('header');
+    /* 頁首右邊的按鈕：都在畫面裡、中心點就是按鈕本身；儲存、另存新檔、讀取的圖示鈕收起來 */
+    const fileMenu = header.getByRole('button', { name: '儲存與讀取' });
+    const zip = header.getByRole('button', { name: '匯出房間 ZIP' });
+    for (const b of [
+      header.getByRole('button', { name: /^復原/ }),
+      fileMenu,
+      zip,
+      header.getByRole('button', { name: '說明' }),
+      header.getByRole('button', { name: /^快捷鍵/ }),
+      header.getByRole('button', { name: /^切換成/ }),
+    ])
+      expect(await hitsItself(b), (await b.getAttribute('aria-label')) ?? '').toBe(true);
+    await expect(header.getByRole('button', { name: /^(儲存|另存新檔)（/ })).toHaveCount(0);
+    await expect(header.getByRole('button', { name: '讀取', exact: true })).toHaveCount(0);
+    /* 鍵盤順序：復原（範例載入後可以復原）→（重做停用，跳過）→ 儲存與讀取 → ZIP → 說明 → 快捷鍵 → 主題 */
+    await header.getByRole('button', { name: /^復原/ }).focus();
+    const order: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('Tab');
+      order.push(
+        await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? ''),
+      );
+    }
+    expect(order).toEqual(['儲存與讀取', '匯出房間 ZIP', '說明', '快捷鍵（?）', '切換成淺色']);
+    /* 選單：鍵盤打開、三個項目、Esc 關閉後焦點回到按鈕 */
+    await fileMenu.focus();
+    await page.keyboard.press('Enter');
+    const menu = page.getByRole('menu', { name: '儲存與讀取' });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('menuitem')).toHaveText([/^儲存Ctrl＋S$/, /^另存新檔/, /^讀取$/]);
+    const box = await menu.boundingBox();
+    expect((box?.x ?? -1) >= 0 && (box?.x ?? 0) + (box?.width ?? 0) <= width).toBe(true);
+    await noHorizontalScroll(page, '選單打開時');
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(fileMenu).toBeFocused();
+    /* 選單的「讀取」開檔案、「儲存」下載專案檔；ZIP 鈕匯出房間 ZIP */
+    await fileMenu.click();
+    await Promise.all([
+      page.waitForEvent('filechooser'),
+      menu.getByRole('menuitem', { name: '讀取' }).click(),
+    ]);
+    await fileMenu.click();
+    const [saved] = await Promise.all([
+      page.waitForEvent('download'),
+      menu.getByRole('menuitem', { name: /^儲存/ }).click(),
+    ]);
+    expect(saved.suggestedFilename()).toBe('範例房間.rzproj');
+    const [exported] = await Promise.all([
+      page.waitForEvent('download', { timeout: 60_000 }),
+      zip.click(),
+    ]);
+    expect(exported.suggestedFilename()).toBe('範例房間.zip');
+    expect(errors).toEqual([]);
+  });
+}
+
+test('記下的場景設定（ClipDock）只在場景頁、批次面板只在素材頁，兩個不會疊在一起（F057、F208）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await loadSample(page);
+  await go(page, 'scenes');
+  await page.getByRole('button', { name: '記下本場景設定' }).click();
+  const dock = page.getByTestId('clip-dock');
+  const panel = page.getByTestId('batch-panel');
+  await expect(dock).toBeVisible();
+  await go(page, 'materials');
+  await page.getByTestId('materials-page').locator('[data-material] img').first().click();
+  await expect(panel).toBeVisible();
+  await expect(dock).toHaveCount(0);
+  /* 選取留著回到場景頁：只有記下的設定 */
+  await go(page, 'scenes');
+  await expect(dock).toBeVisible();
+  await expect(panel).toHaveCount(0);
+  await go(page, 'materials');
+  await expect(panel).toContainText('已選 1 張');
+  await expect(dock).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

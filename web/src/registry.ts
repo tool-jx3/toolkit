@@ -924,7 +924,7 @@ export const TOOLS: readonly ToolEntry[] = [
     id: 'handout-maker',
     name: '線索道具產生器',
     summary:
-      '做跑團用的線索道具圖：報紙剪報、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、手機簡訊、電子郵件，可以塗黑、蓋狀態印章、換紙張質感，匯出 PNG 或直接複製貼到 CCFOLIA。',
+      '做跑團用的線索道具圖：報紙剪報、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、手機簡訊、電子郵件、古文書・手記，可以塗黑、蓋狀態印章、換紙張質感，匯出 PNG 或直接複製貼到 CCFOLIA；也能做證據資料：UV 下才發光的隱形墨水與血跡、解讀後的原文、證據小物、紙張老化、直書、撕碎的拼圖碎片。',
     group: 'G6',
     status: 'live',
     inspiration: { name: 'KKumuu/trpgforkk', url: 'https://github.com/KKumuu/trpgforkk' },
