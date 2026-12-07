@@ -150,7 +150,7 @@ export const S = {
   selectedHelp: '操作面板在畫面下方。',
   batchRename: '批次改名',
   batchTitle: (n: number) => `已選 ${n} 張`,
-  batchHide: '暫時收起',
+  batchHide: '收起',
   batchShow: '展開',
   batchEnd: '結束',
   addTag: (t: string) => `加上「${t}」`,
