@@ -145,14 +145,6 @@ check('文件的工具表和 registry 一致（node scripts/sync-docs.mjs --chec
   check('sync-docs 的資料檢查：GitHub Pages 的網址改了也抓得到（文件連的是 repo）', pagesErrors.length === 2, pagesErrors.join('\n       '));
   const aliasErrors = errorsFor(patch('house-rules', i => ({ name: `${i.name}2` })), 'house-rules');
   check('sync-docs 的資料檢查：寫了 inspirationName 的工具，registry 改了名稱時失敗', aliasErrors.length === 1, aliasErrors.join('\n       '));
-  /* 頁尾多列的靈感來源（registry 的 extraInspirations，2026-12-07）：網址改了、文件沒跟著改時失敗 */
-  const extraErrors = errorsFor({
-    GROUPS: registry.GROUPS,
-    TOOLS: registry.TOOLS.map(t => (t.id === 'handout-maker'
-      ? { ...t, extraInspirations: t.extraInspirations.map(x => ({ ...x, url: `${x.url}-OLD` })) } : t)),
-  }, 'handout-maker');
-  check('sync-docs 的資料檢查：頁尾多列的靈感來源改了網址、docs/tools.mjs 沒改時失敗',
-    extraErrors.length === 2 && extraErrors.every(e => e.includes('extraInspirations')), extraErrors.join('\n       '));
 }
 check('ATTRIBUTION.md、README.md、LICENSE 存在', exists('ATTRIBUTION.md') && exists('README.md') && exists('LICENSE'));
 const licence = read('LICENSE');

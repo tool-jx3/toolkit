@@ -151,7 +151,7 @@
 | `social-post` | 社群貼文產生器 | [s2ndrome/4layout](https://github.com/s2ndrome/4layout)（未授權） | —（新收錄，沒有舊版） |
 | `geo-bloom` | 幾何花紋產生器 | [al1scut/tkmizGeo](https://github.com/al1scut/tkmizGeo)（未授權） | —（新收錄，沒有舊版） |
 | `vhs-frame` | 錄影帶畫面產生器 | [dearmysn1p3r/VHS_Maker](https://github.com/dearmysn1p3r/VHS_Maker)（未授權）、[finnmckenty/NTSCRT](https://github.com/finnmckenty/NTSCRT)（2026-11-10 的 `2b41a5a` 起 MIT：2026-11-10 參考的 `2b3013d` 沒有授權檔，只參考了功能；2026-11-12 跟進 `352b4dc` 的方塊色、相機的新設定與樣子照 MIT 改寫）、[ntsc-rs](https://github.com/ntsc-rs/ntsc-rs)（`crates/ntscrs`，NTSC 訊號模擬，MIT） | —（新收錄，沒有舊版） |
-| `handout-maker` | 線索道具產生器 | [KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權）、[KIIN／探索ハンドアウト・証拠資料制作スタジオ](https://kiin.booth.pm/items/9248030)（BOOTH 販售的付費工具 Pro v1.0.0，使用者上傳；作者條款禁止再散布程式與內建素材，視同未授權，只參考功能） | —（新收錄，沒有舊版） |
+| `handout-maker` | 線索道具產生器 | [KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權）、[KIIN／探索ハンドアウト・証拠資料制作スタジオ](https://kiin.booth.pm/items/9248030)（BOOTH 販售的付費工具 Pro v1.0.0，使用者上傳；作者條款，只參考功能：條款禁止再散布程式與內建素材，視同未授權） | —（新收錄，沒有舊版） |
 | `session-calendar` | 團期行事曆 | [くま。／卓準備カレンダー](https://kumachansteps.github.io/trpg-web-tools/tools/session-check-calendar/)（未授權）、[utiyoso/taku_calendar](https://github.com/utiyoso/taku_calendar)（未授權） | —（新收錄，沒有舊版） |
 | `ui-frame` | UI 框素材產生器 | [KIIN／ノベワク STUDIO](https://novewaku-studio.pages.dev)（BOOTH 販售的工具，條款禁止再散布程式，視同未授權） | —（新收錄，沒有舊版） |
 | `pdf-compress` | PDF 壓縮器 | [mrflamingchad67/qcompress](https://github.com/mrflamingchad67/qcompress)（MIT）、[ECgear/wise-pdf](https://github.com/ECgear/wise-pdf)（MIT） | —（新收錄，沒有舊版） |

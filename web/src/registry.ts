@@ -31,19 +31,6 @@ export interface ToolEntry {
   status: ToolStatus;
   /** 原創工具不填 */
   inspiration?: Inspiration;
-  /**
-   * 頁尾在 inspiration 後面多列的靈感來源（2026-12-07，handout-maker 併進 KIIN 的功能時加的；選填）。
-   * 文件（README、ATTRIBUTION 的表、作者清單）照舊只用 inspiration；`docs/tools.mjs` 的 sources／attribution 要連到這些網址（sync-docs 檢查）。
-   */
-  extraInspirations?: Inspiration[];
-}
-
-/** 頁尾的靈感來源：inspiration ＋ extraInspirations（沒有額外的時候就是 inspiration 本身） */
-export function footerInspirations(
-  t: Pick<ToolEntry, 'inspiration' | 'extraInspirations'>,
-): Inspiration | Inspiration[] | undefined {
-  if (!t.inspiration) return undefined;
-  return t.extraInspirations?.length ? [t.inspiration, ...t.extraInspirations] : t.inspiration;
 }
 
 export const GROUPS: Record<GroupId, { name: string }> = {
@@ -941,12 +928,6 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G6',
     status: 'live',
     inspiration: { name: 'KKumuu/trpgforkk', url: 'https://github.com/KKumuu/trpgforkk' },
-    extraInspirations: [
-      {
-        name: 'KIIN／探索ハンドアウト・証拠資料制作スタジオ',
-        url: 'https://kiin.booth.pm/items/9248030',
-      },
-    ],
   },
   {
     id: 'ui-frame',

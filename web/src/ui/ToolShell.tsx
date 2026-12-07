@@ -15,7 +15,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { footerInspirations, getTool, type Inspiration } from '@/registry';
+import { getTool, type Inspiration } from '@/registry';
 import { Dialog, DialogClose } from './Dialog';
 import { InspirationFooter } from './InspirationFooter';
 import { ShortcutHelp } from './ShortcutHelp';
@@ -29,7 +29,7 @@ export interface ToolShellProps {
   /** 覆寫標題 */
   title?: string;
   /** 覆寫靈感來源（null 不顯示） */
-  inspiration?: Inspiration | readonly Inspiration[] | null;
+  inspiration?: Inspiration | null;
   /** 設定面板（Tabs／Section／Field） */
   settings?: ReactNode;
   /** 預覽區（Stage、Transport、ExportPanel） */
@@ -326,9 +326,7 @@ export function ToolShell({
           </main>
         )}
         <InspirationFooter
-          inspiration={
-            inspiration === undefined ? (tool ? footerInspirations(tool) : undefined) : inspiration
-          }
+          inspiration={inspiration === undefined ? tool?.inspiration : inspiration}
         />
       </div>
       {all.length ? (

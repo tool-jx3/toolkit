@@ -30,8 +30,7 @@ export const NO_LEGACY = '—（新收錄，沒有舊版）';
  * 自己寫了 `sources`／`attribution` 的工具，registry 的靈感來源改了也不會自動跟著變，所以 sync-docs 檢查（`scripts/sync-docs-check.mjs`）：
  * 這兩欄要連到 registry 的靈感來源網址（GitHub Pages 的 `<帳號>.github.io/<repo>/` 也可以連那個 repo），也要寫到靈感來源的名稱
  * （不看最後的（…）、全形與半形的斜線、大小寫）；寫了 `inspirationName` 的工具改成檢查它和 registry 的名稱相同。
- * 對不上時 sync-docs 失敗，說是哪個工具、哪一欄。registry 的 `extraInspirations`（頁尾多列的靈感來源，2026-12-07）也一樣：
- * 寫了的話 `sources`、`attribution` 都要連到它的網址。
+ * 對不上時 sync-docs 失敗，說是哪個工具、哪一欄。
  *
  * 順序不影響產生的表（見下面的 `ORDER`）；這裡照 registry 的順序排。
  */
@@ -536,7 +535,7 @@ export const TOOL_DOCS = {
     sources:
       '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`）、[KIIN／探索ハンドアウト・証拠資料制作スタジオ](https://kiin.booth.pm/items/9248030)（三種狀態、證據小物、紙張老化、古文書與直書、簡訊的演出、撕碎、現場桌面、證據包）',
     attribution:
-      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權）、[KIIN／探索ハンドアウト・証拠資料制作スタジオ](https://kiin.booth.pm/items/9248030)（BOOTH 販售的付費工具 Pro v1.0.0，使用者上傳；作者條款禁止再散布程式與內建素材，視同未授權，只參考功能）',
+      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權）、[KIIN／探索ハンドアウト・証拠資料制作スタジオ](https://kiin.booth.pm/items/9248030)（BOOTH 販售的付費工具 Pro v1.0.0，使用者上傳；作者條款，只參考功能：條款禁止再散布程式與內建素材，視同未授權）',
   },
   'ui-frame': {
     readme:
