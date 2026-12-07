@@ -32,6 +32,12 @@ export function paintTexture(ctx: Ctx, id: TextureId, w: number, h: number, ink:
     case 'fine':
       fine(ctx, w, h, ink);
       break;
+    case 'washi':
+      washi(ctx, w, h);
+      break;
+    case 'report':
+      report(ctx, w, h);
+      break;
   }
   ctx.restore();
 }
@@ -179,4 +185,61 @@ function fine(ctx: Ctx, w: number, h: number, ink: string): void {
     );
     ctx.stroke();
   }
+}
+
+/** 和紙（2026-12-07）：透光的濃淡（大片的明暗）＋長長的纖維（淡褐與白） */
+function washi(ctx: Ctx, w: number, h: number): void {
+  const rnd = createRandom('handout-washi');
+  const blots = Math.max(8, Math.round((w * h) / 18000));
+  for (let i = 0; i < blots; i++) {
+    const x = rnd.next() * w;
+    const y = rnd.next() * h;
+    const r = 40 + rnd.next() * 110;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    const light = rnd.next() < 0.5;
+    const a = 0.04 + rnd.next() * 0.05;
+    g.addColorStop(0, light ? `rgba(255, 255, 250, ${a})` : `rgba(150, 125, 90, ${a})`);
+    g.addColorStop(1, light ? 'rgba(255, 255, 250, 0)' : 'rgba(150, 125, 90, 0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const fibers = Math.round((w * h) / 1400);
+  for (let i = 0; i < fibers; i++) {
+    const x = rnd.next() * w;
+    const y = rnd.next() * h;
+    const a = rnd.next() * Math.PI * 2;
+    const l = 8 + rnd.next() * 26;
+    const bend = (rnd.next() - 0.5) * 1.4;
+    const white = rnd.next() < 0.45;
+    ctx.strokeStyle = white
+      ? `rgba(255, 255, 255, ${0.25 + rnd.next() * 0.3})`
+      : `rgba(120, 95, 60, ${0.06 + rnd.next() * 0.08})`;
+    ctx.lineWidth = 0.4 + rnd.next() * 0.6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(
+      x + Math.cos(a + bend) * l * 0.5,
+      y + Math.sin(a + bend) * l * 0.5,
+      x + Math.cos(a) * l,
+      y + Math.sin(a) * l,
+    );
+    ctx.stroke();
+  }
+}
+
+/** 打字報告紙（2026-12-07）：細小的灰點、淡藍的橫線、紅色的雙線邊界 */
+function report(ctx: Ctx, w: number, h: number): void {
+  const rnd = createRandom('handout-report');
+  const n = Math.round((w * h) / 260);
+  for (let i = 0; i < n; i++) {
+    ctx.fillStyle = `rgba(60, 60, 60, ${0.04 + rnd.next() * 0.08})`;
+    ctx.fillRect(rnd.next() * w, rnd.next() * h, 0.8, 0.8);
+  }
+  ctx.fillStyle = 'rgba(80, 120, 170, 0.32)';
+  ctx.fillRect(0, 40, w, 1);
+  ctx.fillStyle = 'rgba(80, 120, 170, 0.16)';
+  for (let y = 64; y < h - 8; y += 24) ctx.fillRect(0, y, w, 1);
+  ctx.fillStyle = 'rgba(200, 70, 60, 0.35)';
+  ctx.fillRect(44, 0, 1, h);
+  ctx.fillRect(47, 0, 1, h);
 }

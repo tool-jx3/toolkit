@@ -18,6 +18,11 @@
  * （`rangeMarks` 只有範圍全部有底線時才多出 `underline: true`）。
  */
 
+import { type BreakItem, isBreakSpace, NO_LINE_START, WORD_CHAR, wordBreaks } from './breaks';
+
+export { NO_LINE_END, NO_LINE_START } from './breaks';
+export * from './vertical';
+
 export interface RichRun {
   text: string;
   bold: boolean;
@@ -300,9 +305,6 @@ export function recolorLines(
 
 /* ---------- 排版 ---------- */
 
-/** 不放在行首的字（句讀、右括號）：遇到時連同前一個字一起換到下一行 */
-export const NO_LINE_START = new Set([...'.,!?…:;)]〉》」』】、。，！？：；）．']);
-
 export interface RichRowRun extends RichRun {
   /** 這一段的寬度（未壓縮） */
   width: number;
@@ -349,18 +351,12 @@ export interface RichLayoutOptions {
 /** 字串拆成字（以 code point 為單位；組合字也會被拆開，與舊版逐字量相同） */
 const chars = (s: string): string[] => Array.from(s);
 
-/** 英數字詞的字（拉丁、希臘、西里爾字母、數字，以及字詞裡的撇號、連字號） */
-const WORD_CHAR = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Nd}'’\-_]/u;
-const isSpace = (ch: string) => ch === ' ' || ch === '\t' || ch === ' ';
+const isSpace = isBreakSpace;
 
-interface Item {
+interface Item extends BreakItem {
   run: RichRun;
-  ch: string;
   w: number;
 }
-
-/** 不放在行尾的字（左括號、左引號；'word' 規則用）：後面不換行 */
-export const NO_LINE_END = new Set([...'([（【〈《「『“‘']);
 
 /** ASCII 的標點與符號（撇號、連字號、底線已經算英數字詞的字） */
 const ASCII_PUNCT = /^[!-/:-@[-`{-~]$/;
@@ -377,52 +373,6 @@ export function justifyOpportunity(prev: string, cur: string): boolean {
   const pp = ASCII_PUNCT.test(prev);
   const cp = ASCII_PUNCT.test(cur);
   return !((pw && cp) || (pp && cw) || (pp && cp));
-}
-
-/** 'word' 規則下，第 i 個字前面可不可以換行 */
-function canBreakBefore(items: readonly Item[], i: number): boolean {
-  if (i <= 0 || i >= items.length) return false;
-  const cur = items[i].ch;
-  const prev = items[i - 1].ch;
-  if (isSpace(cur)) return false;
-  if (NO_LINE_START.has(cur) || NO_LINE_END.has(prev)) return false;
-  if (isSpace(prev)) return true;
-  return !(WORD_CHAR.test(prev) && WORD_CHAR.test(cur));
-}
-
-/**
- * 一段（'word' 規則）的換行位置：回傳每一行第一個字的索引（第一行是 0）。
- * fits(from, to, rowIndex) 回答 items[from..to) 放不放得下一行（含縮排）。
- */
-function wordBreaks(
-  items: readonly Item[],
-  fits: (from: number, to: number, row: number) => boolean,
-) {
-  const starts = [0];
-  let from = 0;
-  for (let i = 0; i < items.length; i++) {
-    if (i === from) continue;
-    if (isSpace(items[i].ch)) continue;
-    if (fits(from, i + 1, starts.length - 1)) continue;
-    /* 放不下：往前找最後一個可以換行的地方（這一行至少留一個字） */
-    let cut = -1;
-    for (let j = i; j > from; j--) {
-      if (canBreakBefore(items, j)) {
-        cut = j;
-        break;
-      }
-    }
-    if (cut < 0) {
-      /* 一個字詞比整行還寬：逐字切（不把句讀放在行首時，帶前一個字下去） */
-      cut = i;
-      while (cut > from + 1 && NO_LINE_START.has(items[cut].ch)) cut--;
-    }
-    starts.push(cut);
-    from = cut;
-    /* 從新的一行重新檢查 cut..i */
-    i = cut;
-  }
-  return starts;
 }
 
 /**

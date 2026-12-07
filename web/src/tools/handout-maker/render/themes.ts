@@ -8,7 +8,7 @@ import { measureWidth } from '@/core/scene';
 import { DECOR_SANS, DECOR_SERIF } from '../fonts';
 import { bubbleLayout, newspaperColumns } from '../layout';
 import { parseSms } from '../markup';
-import type { ThemeId } from '../model';
+import { type Handout, type ThemeId, writesVertically } from '../model';
 import { S } from '../strings';
 import {
   type Ctx,
@@ -22,43 +22,12 @@ import {
   rowHeight,
   type TextStyle,
 } from './canvas';
-import { backgroundLayer } from './images';
+import { chatPhone, chatShape } from './chat';
+import { manuscript } from './manuscript';
+import { newspaperVertical } from './newsv';
 import type { Painter } from './painter';
 import { drawStatusIcons } from './stamps';
-import { paintTexture } from './textures';
-
-interface Region {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
-
-/** 鋪底：背景色 → 質感 → 背景圖（不透明度） */
-function surface(p: Painter, r: Region): void {
-  const { ctx, h, env } = p;
-  ctx.save();
-  ctx.fillStyle = rgba(h.bgColor);
-  ctx.fillRect(r.x, r.y, r.w, r.h);
-  ctx.translate(r.x, r.y);
-  paintTexture(ctx, h.texture, r.w, r.h, h.textColor);
-  ctx.restore();
-  if (env.bgImage && h.bg.image) {
-    const layer = backgroundLayer(env.bgImage, h.bg.image.id, h.bg, r.w, r.h, env.scale, env.cache);
-    ctx.save();
-    ctx.globalAlpha = h.bg.opacity / 100;
-    ctx.drawImage(layer, r.x, r.y, r.w, r.h);
-    ctx.restore();
-  }
-}
-
-const whole = (p: Painter): Region => ({ x: 0, y: 0, w: p.W, h: p.H });
-
-/** 細線（水平） */
-function hline(ctx: Ctx, x: number, y: number, w: number, thick: number, color: string): void {
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y, w, thick);
-}
+import { hline, type Region, surface, whole } from './surface';
 
 /* ---------- 基本 ---------- */
 
@@ -294,6 +263,12 @@ function newspaper(p: Painter): void {
   } else y += 2;
   hline(ctx, x, y, w, 1, ink);
   y += 1 + 16;
+  /* 直書三段（2026-12-07，規格 F56）：印章放在報頭的右上 */
+  if (writesVertically(h)) {
+    if (p.hasStamp) p.stamp(x + w - 40, pad);
+    newspaperVertical(p, x, y, w, bottom);
+    return;
+  }
   if (h.title.trim() || p.hasStamp) {
     y += p.headerRow(h.title, x, y, w, p.titleStyle(24, { weight: 900 }), 'center');
     y += 14;
@@ -583,6 +558,11 @@ export const SMS_COLORS = {
 } as const;
 
 function sms(p: Painter): void {
+  /* 2026-12-07：動過「手機畫面」的設定（有 chat）時用新的畫法；沒有的照舊（輸出不變） */
+  if (p.h.chat) {
+    chatPhone(p, p.h.chat);
+    return;
+  }
   const { ctx, W, H, h } = p;
   ctx.fillStyle = '#1a1a1a';
   ctx.fillRect(0, 0, W, H);
@@ -726,7 +706,7 @@ function email(p: Painter): void {
 
 export interface ThemePainter {
   /** 外形（剪裁的路徑；透明的地方匯出時是透明的） */
-  shape: (ctx: Ctx, W: number, H: number) => void;
+  shape: (ctx: Ctx, W: number, H: number, h?: Handout) => void;
   paint: (p: Painter) => void;
 }
 
@@ -742,6 +722,11 @@ export const THEME_PAINTERS: Record<ThemeId, ThemePainter> = {
   window: { shape: (ctx, W, H) => roundRectPath(ctx, 0, 0, W, H, 10), paint: windowTheme },
   status: { shape: (ctx, W, H) => roundRectPath(ctx, 0, 0, W, H, STATUS_RADIUS), paint: status },
   terminal: { shape: rect, paint: terminal },
-  sms: { shape: (ctx, W, H) => roundRectPath(ctx, 0, 0, W, H, PHONE_RADIUS), paint: sms },
+  sms: {
+    shape: (ctx, W, H, h) =>
+      h?.chat ? chatShape(ctx, W, H, h.chat) : roundRectPath(ctx, 0, 0, W, H, PHONE_RADIUS),
+    paint: sms,
+  },
   email: { shape: rect, paint: email },
+  manuscript: { shape: rect, paint: manuscript },
 };

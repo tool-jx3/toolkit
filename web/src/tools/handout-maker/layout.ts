@@ -15,9 +15,9 @@ const CEN_L = 'censor-l';
 const CEN_R = 'censor-r';
 const CEN_LR = 'censor-lr';
 
-const isCensor = (h: string | undefined): boolean => !!h?.startsWith(CEN);
-const padLeft = (h: string | undefined) => h === CEN_L || h === CEN_LR;
-const padRight = (h: string | undefined) => h === CEN_R || h === CEN_LR;
+export const isCensor = (h: string | undefined): boolean => !!h?.startsWith(CEN);
+export const padLeft = (h: string | undefined) => h === CEN_L || h === CEN_LR;
+export const padRight = (h: string | undefined) => h === CEN_R || h === CEN_LR;
 
 export interface FlowOptions {
   /** 欄寬 */
@@ -57,8 +57,8 @@ export interface FlowRow {
   last: boolean;
 }
 
-/** 片段 → richtext 的片段（塗黑的第一個字、最後一個字各自一段，排版時多留白） */
-function runsOf(segs: readonly Segment[]): RichRun[] {
+/** 片段 → richtext 的片段（塗黑的第一個字、最後一個字各自一段，排版時多留白；直書也用，2026-12-07） */
+export function runsOf(segs: readonly Segment[]): RichRun[] {
   const out: RichRun[] = [];
   for (const s of segs) {
     if (!s.censored) {

@@ -10,6 +10,7 @@ import { useAssetBitmaps } from '@/core/assets';
 import { bumpFontTick, type FontNeed, loadFonts, useFontTick } from './fonts';
 import { type Handout, handoutAssetIds } from './model';
 import { type AnyCanvas, fontNeeds, renderThumb } from './render';
+import type { ImageCache } from './render/images';
 import { assets } from './store';
 
 /** 縮圖的長邊（px） */
@@ -38,6 +39,9 @@ const whenIdle: Idle = (cb) => {
   const id = setTimeout(cb, 16);
   return () => clearTimeout(id);
 };
+
+/** 縮圖共用的圖層快取（焦邊、濾鏡；2026-12-07 修正輪：大張加老化時拖曳小物，目前這張的縮圖重畫不必每次重算焦邊） */
+const layerCache: ImageCache = new Map();
 
 const needsCache = new WeakMap<Handout, FontNeed[]>();
 /** 一張要的字（依內容快取：沒改的那幾張不必每一鍵都重算） */
@@ -104,7 +108,7 @@ export function useThumbs(items: readonly Handout[], activeId: string): Map<stri
           cache.current.set(h.id, {
             h,
             key,
-            canvas: renderThumb(h, THUMB_SIDE, imgOf(h), bgOf(h), qrOf(h)),
+            canvas: renderThumb(h, THUMB_SIDE, imgOf(h), bgOf(h), qrOf(h), layerCache),
           });
         } catch {
           /* 畫不出來時留著舊的縮圖（清單仍可操作） */

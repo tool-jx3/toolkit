@@ -299,9 +299,11 @@ const THEMES: [string, string][] = [
   ['終端機', 'terminal'],
   ['簡訊', 'sms'],
   ['電子郵件', 'email'],
+  /* 2026-12-07 第 12 種 */
+  ['古文書・手記', 'manuscript'],
 ];
 
-test('11 種主題都畫得出來：外形、主題專用的欄位、換主題時的配色（F02、F07、F20、F21）', async ({
+test('12 種主題都畫得出來：外形、主題專用的欄位、換主題時的配色（F02、F07、F20、F21）', async ({
   page,
 }) => {
   const errors = await open(page);
@@ -389,7 +391,8 @@ test('範例：加成新的一張、取代目前這張（可以復原）（F03�
   const errors = await open(page);
   await page.getByTestId('examples-open').click();
   const gallery = page.getByTestId('examples');
-  await expect(gallery.getByRole('button')).toHaveCount(11);
+  /* 12 個主題各一張＋示範證據資料的 3 張（2026-12-07） */
+  await expect(gallery.getByRole('button')).toHaveCount(15);
   await gallery.getByRole('button', { name: /^報紙/ }).click();
   await page.getByRole('button', { name: '加成新的一張' }).click();
   await expect(toast(page, '已套用「報紙」的範例')).toBeVisible();

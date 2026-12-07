@@ -531,11 +531,11 @@ export const TOOL_DOCS = {
   },
   'handout-maker': {
     readme:
-      '做線索 handout：報紙剪報、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、手機簡訊、電子郵件，部分文字塗黑、狀態印章、紙張質感、附圖濾鏡，匯出 PNG 或直接複製貼到 CCFOLIA',
+      '做線索 handout：報紙剪報、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、手機簡訊、電子郵件、古文書・手記，部分文字塗黑、狀態印章、紙張質感、附圖濾鏡；證據資料的演出：發現時／UV・魯米諾／解讀後三種狀態與左右比較、可以拖曳旋轉的證據小物（塗黑條、紅圈、印章、便利貼、血跡、擦掉的血跡、隱形墨水、UV 魔法陣…）、紙張老化、直書（古文書、報紙三段）、簡訊的損壞與收回、撕碎與碎紙機拼圖（VTT 用的透明碎片 ZIP）、現場桌面，匯出 PNG、證據包 ZIP（含 GM 用文字）或直接複製貼到 CCFOLIA',
     sources:
-      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`）',
+      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`）、[KIIN／探索ハンドアウト・証拠資料制作スタジオ](https://kiin.booth.pm/items/9248030)（三種狀態、證據小物、紙張老化、古文書與直書、簡訊的演出、撕碎、現場桌面、證據包）',
     attribution:
-      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權）',
+      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權）、[KIIN／探索ハンドアウト・証拠資料制作スタジオ](https://kiin.booth.pm/items/9248030)（BOOTH 販售的付費工具 Pro v1.0.0，使用者上傳；作者條款，只參考功能：條款禁止再散布程式與內建素材，視同未授權）',
   },
   'ui-frame': {
     readme:

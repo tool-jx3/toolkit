@@ -4,11 +4,15 @@
  */
 import { makeCanvas } from '@/core/image';
 import { renderQrEmbed } from '@/core/qr';
+import { agingActive } from '../evidence';
 import { DECOR_SANS, DECOR_SERIF, FONT_SPECS, type FontNeed } from '../fonts';
 import { parseSms, plainText } from '../markup';
-import { type Handout, qrBox, resolveFontId, THEME_FIELDS } from '../model';
+import { type Handout, PAPER_THEMES, qrBox, resolveFontId, THEME_FIELDS } from '../model';
 import { S } from '../strings';
+import { paintAging } from './aging';
 import type { AnyCanvas, Ctx } from './canvas';
+import { chatFontNeeds } from './chat';
+import { drawMarks, markFontNeeds, uvOverlay } from './marks';
 import { type PaintEnv, Painter, type PaintResult } from './painter';
 import { THEME_PAINTERS, terminalHeader } from './themes';
 
@@ -19,17 +23,79 @@ export { terminalHeader } from './themes';
 /** 畫在 ctx 上（ctx 已經是 W × scale、H × scale 的畫布；這裡會清空並設定倍率） */
 export function paintHandout(ctx: Ctx, h: Handout, env: PaintEnv): PaintResult {
   const painter = THEME_PAINTERS[h.theme];
-  ctx.save();
+  let overflow: boolean;
+  let reused = false;
+  if (env.under) {
+    /* 預覽有證據小物時：小物底下那一層畫在另一張畫布（key 相同時不重畫），整塊貼上來，剪裁照舊 */
+    const under = underLayer(ctx, h, env, env.under);
+    if (!under) return { overflow: false };
+    reused = under.reused;
+    overflow = env.under.layer.overflow;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'copy';
+    ctx.drawImage(under.canvas, 0, 0);
+    ctx.restore();
+    ctx.save();
+    ctx.setTransform(env.scale, 0, 0, env.scale, 0, 0);
+    ctx.beginPath();
+    painter.shape(ctx, h.width, h.height, h);
+    ctx.clip();
+  } else {
+    ctx.save();
+    overflow = paintBase(ctx, h, env);
+  }
+  /* 2026-12-07：證據小物；UV・魯米諾時整張暗下來再畫發光的東西。沒有時和以前相同 */
+  const state = env.state ?? 'found';
+  if (h.marks?.length) drawMarks(ctx, h, env.scale, state, 'normal');
+  drawQr(ctx, h, env);
+  if (state === 'uv') {
+    uvOverlay(ctx, h.width, h.height);
+    drawMarks(ctx, h, env.scale, state, 'glow');
+  }
+  ctx.restore();
+  return reused ? { overflow, reused } : { overflow };
+}
+
+/**
+ * 小物底下的那一層：設定倍率、清空、剪出外形，畫主題的內容與紙張老化（紙類的主題）。
+ * 剪裁與倍率留著（呼叫端接著畫小物，最後 restore）。
+ */
+function paintBase(ctx: Ctx, h: Handout, env: PaintEnv): boolean {
+  const painter = THEME_PAINTERS[h.theme];
   ctx.setTransform(env.scale, 0, 0, env.scale, 0, 0);
   ctx.clearRect(0, 0, h.width, h.height);
   ctx.beginPath();
-  painter.shape(ctx, h.width, h.height);
+  painter.shape(ctx, h.width, h.height, h);
   ctx.clip();
   const p = new Painter(ctx, h, env);
   painter.paint(p);
-  drawQr(ctx, h, env);
-  ctx.restore();
-  return { overflow: p.overflow };
+  if (agingActive(h.aging) && PAPER_THEMES.has(h.theme))
+    paintAging(ctx, h.aging, h.width, h.height, h.bgColor, env.cache);
+  return p.overflow;
+}
+
+/** 存著的那一層（key 與大小相同時直接用；不同時在同一張畫布上重畫） */
+function underLayer(
+  ctx: Ctx,
+  h: Handout,
+  env: PaintEnv,
+  under: NonNullable<PaintEnv['under']>,
+): { canvas: AnyCanvas; reused: boolean } | null {
+  const { width, height } = ctx.canvas;
+  const { layer } = under;
+  const sized = layer.canvas?.width === width && layer.canvas.height === height;
+  if (layer.canvas && sized && layer.key === under.key)
+    return { canvas: layer.canvas, reused: true };
+  const c = layer.canvas && sized ? layer.canvas : makeCanvas(width, height);
+  const g = c.getContext('2d') as Ctx | null;
+  if (!g) return null;
+  g.save();
+  layer.overflow = paintBase(g, h, env);
+  g.restore();
+  layer.canvas = c;
+  layer.key = under.key;
+  return { canvas: c, reused: false };
 }
 
 /**
@@ -102,17 +168,52 @@ export function fontNeeds(h: Handout): FontNeed[] {
     needs.push({ family: DECOR_SERIF, weight: 900, text: h.extra.heading });
   if (h.theme === 'polaroid' && !h.image)
     needs.push({ family: DECOR_SANS, weight: 400, text: S.noPhoto });
+  /* 2026-12-07：證據小物、古文書・手記、報紙直書、簡訊的演出用到的字 */
+  if (h.marks?.length) needs.push(...markFontNeeds(h));
+  needs.push(...evidenceTextNeeds(h, spec));
   return needs;
 }
 
-/** 縮圖：長邊 longSide px 的畫布（清單、範例用） */
+/** 古文書・手記、報紙直書、簡訊的演出多出來的字（沒用到時什麼都不加） */
+function evidenceTextNeeds(
+  h: Handout,
+  spec: (typeof FONT_SPECS)[keyof typeof FONT_SPECS],
+): FontNeed[] {
+  const out: FontNeed[] = [];
+  if (h.theme === 'manuscript' && h.doc) {
+    const d = h.doc;
+    if (d.tag.trim()) out.push({ family: spec.family, weight: spec.bold, text: d.tag });
+    const reg = `${d.date}${d.signature}`;
+    if (reg.trim()) out.push({ family: spec.family, weight: spec.regular, text: reg });
+    if (d.rubric && d.signature.trim())
+      out.push({ family: spec.family, weight: spec.bold, text: Array.from(d.signature.trim())[0] });
+  }
+  if (h.theme === 'manuscript' && h.doc?.rubric !== false && h.body.trim()) {
+    const first = Array.from(plainText(h.body))[0] ?? '';
+    if (first.trim()) out.push({ family: spec.family, weight: spec.bold, text: first });
+  }
+  if (h.theme === 'newspaper' && h.vertical && h.news) {
+    if (h.news.subhead.trim())
+      out.push({ family: spec.family, weight: spec.bold, text: h.news.subhead });
+    if (h.news.caption.trim())
+      out.push({ family: spec.family, weight: spec.regular, text: h.news.caption });
+  }
+  if (h.theme === 'sms' && h.chat) out.push(...chatFontNeeds(h, spec));
+  return out;
+}
+
+/** 縮圖：長邊 longSide px 的畫布（清單、範例用；cache＝焦邊等圖層的快取，2026-12-07 修正輪） */
 export function renderThumb(
   h: Handout,
   longSide: number,
   image: PaintEnv['image'] = null,
   bgImage: PaintEnv['bgImage'] = null,
   qrIcon: PaintEnv['qrIcon'] = null,
+  cache?: PaintEnv['cache'],
 ): AnyCanvas {
   const scale = longSide / Math.max(h.width, h.height);
-  return renderHandout(h, { scale, image, bgImage, qrIcon }).canvas;
+  return renderHandout(
+    h,
+    cache ? { scale, image, bgImage, qrIcon, cache } : { scale, image, bgImage, qrIcon },
+  ).canvas;
 }

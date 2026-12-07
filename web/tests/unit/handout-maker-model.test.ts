@@ -185,14 +185,25 @@ describe('存檔的整理', () => {
     const once = normalizeState(state, () => state);
     expect(once).toEqual(state);
     expect(normalizeState(JSON.parse(JSON.stringify(once)), () => state)).toEqual(once);
-    expect(stateAssetIds(once)).toEqual(['img1', 'img3', 'img5', 'img7', 'img9']);
+    /* 2026-12-07 範例多了古文書・手記與 3 張示範（15 張）：奇數張有附圖 */
+    expect(stateAssetIds(once)).toEqual(
+      EXAMPLE_LIST.map((_, i) => i)
+        .filter((i) => i % 2)
+        .map((i) => `img${i}`),
+    );
   });
 });
 
 describe('範例（F03）', () => {
   it('每個主題一個範例，主題與鍵相同', () => {
     for (const t of THEME_IDS) expect(EXAMPLES[t].theme).toBe(t);
-    expect(EXAMPLE_LIST.map((e) => e.theme)).toEqual([...THEME_IDS]);
+    /* 主題的範例照主題的順序，後面是示範證據資料的 3 張（2026-12-07） */
+    expect(EXAMPLE_LIST.slice(0, THEME_IDS.length).map((e) => e.theme)).toEqual([...THEME_IDS]);
+    expect(EXAMPLE_LIST.slice(THEME_IDS.length).map((e) => e.id)).toEqual([
+      'news-uv',
+      'diary-vertical',
+      'chat-restore',
+    ]);
   });
 
   it('範例的大小都在範圍內；勾了對齊的都是 24 的倍數', () => {

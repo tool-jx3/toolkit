@@ -77,6 +77,7 @@ export const rowHeight = (s: Pick<TextStyle, 'size' | 'lineHeight'>): number =>
 /**
  * 逐字畫排好的行（從 (x, y) 開始，一行 rowHeight）：先畫塗黑條（字身框高、圓角 2），再畫字。
  * 塗黑條的顏色＝文字顏色（同原作：文字與底同色）。scale 是畫布的倍率（陰影用）。
+ * censorFill（2026-12-07，解讀後）：塗黑條改用這個顏色（淡淡的底），字照樣畫出來；不給時和以前相同。
  */
 export function drawRows(
   ctx: Ctx,
@@ -85,6 +86,7 @@ export function drawRows(
   y: number,
   s: TextStyle,
   scale: number,
+  censorFill?: string,
 ): void {
   const font = fontOf(s);
   const lh = rowHeight(s);
@@ -100,11 +102,13 @@ export function drawRows(
   }
   rows.forEach((row, i) => {
     const base = baselineIn(y + i * lh, lh, m);
+    if (censorFill && row.bars.length) ctx.fillStyle = censorFill;
     for (const b of row.bars) {
       ctx.beginPath();
       roundRectPath(ctx, x + b.x, base - m.ascent, b.w, m.ascent + m.descent, 2);
       ctx.fill();
     }
+    if (censorFill && row.bars.length) ctx.fillStyle = s.color;
     for (const c of row.cells) {
       if (c.ch === ' ' || c.ch === '\t') continue;
       ctx.fillText(c.ch, x + c.x + c.padL, base);
