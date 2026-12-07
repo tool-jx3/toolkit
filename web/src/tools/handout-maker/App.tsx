@@ -6,7 +6,7 @@
 import { Redo2, Undo2 } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef } from 'react';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
-import { getTool, hrefToTool, type Inspiration } from '@/registry';
+import { getTool, hrefToTool } from '@/registry';
 import {
   type ExportPanelHandle,
   IconButton,
@@ -221,12 +221,6 @@ function Usage() {
   );
 }
 
-/** 頁尾的靈感來源：registry 的一項＋KIIN（2026-12-07，證據資料的功能參考；規格 D48） */
-const INSPIRATIONS = [
-  ...(getTool(TOOL_ID)?.inspiration ? [getTool(TOOL_ID)?.inspiration as Inspiration] : []),
-  { name: S.kiinName, url: S.kiinUrl },
-];
-
 declare global {
   interface Window {
     __handoutMaker?: unknown;
@@ -268,7 +262,6 @@ export function App() {
   return (
     <ToolShell
       toolId={TOOL_ID}
-      inspiration={INSPIRATIONS}
       usage={<Usage />}
       shortcuts={shortcuts}
       headerActions={

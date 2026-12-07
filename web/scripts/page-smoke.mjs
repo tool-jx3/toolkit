@@ -3,7 +3,7 @@
  * - 開頁到網路靜下來（連續 0.5 秒沒有進行中的請求，含 iframe）之前沒有 pageerror 與 console.error；
  * - 工具頁的頁首（<header>）只有一個 <h1>，文字等於 registry 的名稱（預覽裡的文件自己的 <h1>，例如 coc-typesetter
  *   書頁的標題，不算；有的話列在結果後面）；
- * - 頁尾的靈感來源（名稱與連結）和 registry 相同；原創工具（沒有 inspiration）沒有靈感來源頁尾；
+ * - 頁尾的靈感來源（名稱與連結）和 registry 相同（inspiration ＋ extraInspirations）；原創工具（沒有 inspiration）沒有靈感來源頁尾；
  * - 首頁的工具卡片：每個已上線的工具剛好一張（連到 ./tools/<id>/），其他卡片都是其他網站（另開分頁）。
  *
  * 用法（web/ 底下）：npm run build && npm run smoke:pages
@@ -97,17 +97,19 @@ async function checkTool(page, tool) {
         })),
       })),
   );
-  const want = tool.inspiration;
+  /* registry 的 inspiration ＋ extraInspirations（2026-12-07：頁尾可以列好幾個，用頓號分開） */
+  const want = tool.inspiration ? [tool.inspiration, ...(tool.extraInspirations ?? [])] : null;
   if (!want) {
     if (footers.length) problems.push(`原創工具不應該有靈感來源頁尾：${footers[0].text}`);
   } else if (footers.length !== 1) {
     problems.push(`靈感來源頁尾 ${footers.length} 個（應該 1 個）`);
   } else {
     const [f] = footers;
-    if (f.text !== `靈感來源：${want.name}`) {
-      problems.push(`頁尾是「${f.text}」，registry 是「靈感來源：${want.name}」`);
+    const wantText = `靈感來源：${want.map((w) => w.name).join('、')}`;
+    if (f.text !== wantText) {
+      problems.push(`頁尾是「${f.text}」，registry 是「${wantText}」`);
     }
-    const wantLinks = want.url ? [{ href: want.url, text: want.name }] : [];
+    const wantLinks = want.filter((w) => w.url).map((w) => ({ href: w.url, text: w.name }));
     if (JSON.stringify(f.links) !== JSON.stringify(wantLinks)) {
       problems.push(
         `頁尾的連結是 ${JSON.stringify(f.links)}，registry 是 ${JSON.stringify(wantLinks)}`,

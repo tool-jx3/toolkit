@@ -15,7 +15,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { getTool, type Inspiration } from '@/registry';
+import { footerInspirations, getTool, type Inspiration } from '@/registry';
 import { Dialog, DialogClose } from './Dialog';
 import { InspirationFooter } from './InspirationFooter';
 import { ShortcutHelp } from './ShortcutHelp';
@@ -326,7 +326,9 @@ export function ToolShell({
           </main>
         )}
         <InspirationFooter
-          inspiration={inspiration === undefined ? tool?.inspiration : inspiration}
+          inspiration={
+            inspiration === undefined ? (tool ? footerInspirations(tool) : undefined) : inspiration
+          }
         />
       </div>
       {all.length ? (

@@ -14,9 +14,6 @@ import type {
 
 export const S = {
   toolName: '線索道具產生器',
-  /** 頁尾的第二個靈感來源（2026-12-07，只參考功能） */
-  kiinName: 'KIIN／探索ハンドアウト・証拠資料制作スタジオ',
-  kiinUrl: 'https://kiin.booth.pm/items/9248030',
 
   /* ---------- 主題 ---------- */
   themes: {

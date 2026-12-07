@@ -30,7 +30,8 @@ export const NO_LEGACY = '—（新收錄，沒有舊版）';
  * 自己寫了 `sources`／`attribution` 的工具，registry 的靈感來源改了也不會自動跟著變，所以 sync-docs 檢查（`scripts/sync-docs-check.mjs`）：
  * 這兩欄要連到 registry 的靈感來源網址（GitHub Pages 的 `<帳號>.github.io/<repo>/` 也可以連那個 repo），也要寫到靈感來源的名稱
  * （不看最後的（…）、全形與半形的斜線、大小寫）；寫了 `inspirationName` 的工具改成檢查它和 registry 的名稱相同。
- * 對不上時 sync-docs 失敗，說是哪個工具、哪一欄。
+ * 對不上時 sync-docs 失敗，說是哪個工具、哪一欄。registry 的 `extraInspirations`（頁尾多列的靈感來源，2026-12-07）也一樣：
+ * 寫了的話 `sources`、`attribution` 都要連到它的網址。
  *
  * 順序不影響產生的表（見下面的 `ORDER`）；這裡照 registry 的順序排。
  */
@@ -531,11 +532,11 @@ export const TOOL_DOCS = {
   },
   'handout-maker': {
     readme:
-      '做線索 handout：報紙剪報、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、手機簡訊、電子郵件，部分文字塗黑、狀態印章、紙張質感、附圖濾鏡，匯出 PNG 或直接複製貼到 CCFOLIA',
+      '做線索 handout：報紙剪報、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、手機簡訊、電子郵件、古文書・手記，部分文字塗黑、狀態印章、紙張質感、附圖濾鏡；證據資料的演出：發現時／UV・魯米諾／解讀後三種狀態與左右比較、可以拖曳旋轉的證據小物（塗黑條、紅圈、印章、便利貼、血跡、擦掉的血跡、隱形墨水、UV 魔法陣…）、紙張老化、直書（古文書、報紙三段）、簡訊的損壞與收回、撕碎與碎紙機拼圖（VTT 用的透明碎片 ZIP）、現場桌面，匯出 PNG、證據包 ZIP（含 GM 用文字）或直接複製貼到 CCFOLIA',
     sources:
-      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`）',
+      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`）、[KIIN／探索ハンドアウト・証拠資料制作スタジオ](https://kiin.booth.pm/items/9248030)（三種狀態、證據小物、紙張老化、古文書與直書、簡訊的演出、撕碎、現場桌面、證據包）',
     attribution:
-      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權）',
+      '[KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權）、[KIIN／探索ハンドアウト・証拠資料制作スタジオ](https://kiin.booth.pm/items/9248030)（BOOTH 販售的付費工具 Pro v1.0.0，使用者上傳；作者條款禁止再散布程式與內建素材，視同未授權，只參考功能）',
   },
   'ui-frame': {
     readme:

@@ -55,6 +55,14 @@ export function checkData({ TOOLS, GROUPS }, data) {
     }
     for (const field of ['sources', 'attribution']) {
       const md = d?.[field];
+      /* 頁尾多列的靈感來源（registry 的 extraInspirations，2026-12-07）：文件也要寫到 */
+      for (const extra of t.extraInspirations ?? []) {
+        if (extra.url && !(md !== undefined && linksTo(md, extra.url))) {
+          errors.push(
+            `「${t.id}」的頁尾多列了 ${extra.name}（registry 的 extraInspirations）：docs/tools.mjs 的 ${field} 要連到 ${extra.url}`,
+          );
+        }
+      }
       if (md === undefined) continue;
       if (insp.url && !linksTo(md, insp.url)) {
         errors.push(
