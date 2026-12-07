@@ -4,6 +4,8 @@
  */
 import {
   Brush,
+  ChevronDown,
+  ChevronUp,
   FileArchive,
   Info,
   Palette,
@@ -14,7 +16,7 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { type RefObject, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Checkbox,
@@ -385,16 +387,46 @@ export function MaterialsPage() {
           })}
         </ul>
       </Card>
+      {/* 緊接在素材清單後面：捲到清單最下面時面板停在最後一張卡片下方，不會一直蓋住它（F057，2026-12-07） */}
+      {sess.imgSel.length ? <BatchPanel selectedInOrder={selectedInOrder} /> : null}
 
       <SearchCard />
       <FavoritesCard />
       <TemplateMediaCard />
-      {sess.imgSel.length ? <BatchPanel selectedInOrder={selectedInOrder} /> : null}
     </div>
   );
 }
 
 /* ---------- 批次操作面板（F057～F062） ---------- */
+
+/** 以選取的素材建立（F061）的五種，依面板上的順序 */
+const CREATE_KINDS = ['tachie', 'marker', 'panel', 'scene', 'cutin'] as const;
+/** 收起時那一列也放的建立按鈕（F057，2026-12-07；窄畫面不放） */
+const QUICK_CREATE_KINDS = ['scene', 'tachie'] as const;
+
+/**
+ * 面板在畫面下方時，捲到某個元素（鍵盤移動焦點、`scrollIntoView`）要停在面板上方（F057，2026-12-07）：
+ * 面板顯示的期間，頁面的 scroll-padding-bottom＝面板的高度＋面板離畫面底的距離＋8 px，面板拿掉時還原。
+ */
+function useScrollPaddingAbove(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const before = root.style.scrollPaddingBottom;
+    const update = () => {
+      const offset = Number.parseFloat(getComputedStyle(el).bottom) || 0;
+      root.style.scrollPaddingBottom = `${Math.ceil(el.offsetHeight + offset + 8)}px`;
+    };
+    update();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    ro?.observe(el);
+    return () => {
+      ro?.disconnect();
+      root.style.scrollPaddingBottom = before;
+    };
+  }, [ref]);
+}
 
 function BatchPanel({
   selectedInOrder,
@@ -407,7 +439,12 @@ function BatchPanel({
   const p = useProject((s) => s.data);
   const [seq, setSeq] = useState({ prefix: '', start: 1, digits: 2 });
   const [rep, setRep] = useState({ from: '', to: '' });
+  const panel = useRef<HTMLElement>(null);
+  const bodyId = useId();
+  useScrollPaddingAbove(panel);
   const sel = selectedInOrder();
+  /* 收起是預設（剛選取時只有一列）；按了之後這次開頁都照最後一次的選擇（換頁、結束再選都一樣，F057，2026-12-07） */
+  const collapsed = sess.batchCollapsed;
   const tag = (t: Tag, on: boolean) => {
     commit((d) => {
       for (const m of sel) {
@@ -417,21 +454,43 @@ function BatchPanel({
     });
     n(S.tagChanged(sel.length), 'success');
   };
+  const create = (k: (typeof CREATE_KINDS)[number]) => {
+    createFrom(
+      k,
+      sel.map((m) => m.name),
+      n,
+    );
+    setSession({ imgSel: [] });
+  };
   return (
     <section
+      ref={panel}
       aria-label={S.batchTitle(sel.length)}
       data-testid="batch-panel"
+      data-collapsed={collapsed || undefined}
       className="sticky bottom-10 z-10 flex flex-col gap-2 rounded-lg border border-accent bg-surface p-3 shadow-2"
     >
       <Row>
-        <b>{S.batchTitle(sel.length)}</b>
+        <b className="text-sm">{S.batchTitle(sel.length)}</b>
+        {collapsed ? (
+          <span className="hidden gap-2 sm:flex">
+            {QUICK_CREATE_KINDS.map((k) => (
+              <Button key={k} size="sm" variant="primary" onClick={() => create(k)}>
+                {S.createAs[k]}
+              </Button>
+            ))}
+          </span>
+        ) : null}
         <span className="flex-1" />
         <Button
           size="sm"
           variant="ghost"
-          onClick={() => setSession({ batchCollapsed: !sess.batchCollapsed })}
+          icon={collapsed ? <ChevronUp /> : <ChevronDown />}
+          aria-expanded={!collapsed}
+          aria-controls={bodyId}
+          onClick={() => setSession({ batchCollapsed: !collapsed })}
         >
-          {sess.batchCollapsed ? S.batchShow : S.batchHide}
+          {collapsed ? S.batchShow : S.batchHide}
         </Button>
         <IconButton
           size="sm"
@@ -440,146 +499,136 @@ function BatchPanel({
           onClick={() => setSession({ imgSel: [], imgAnchor: null })}
         />
       </Row>
-      {sess.batchCollapsed ? null : (
-        <div className="flex max-h-[45dvh] flex-col gap-2 overflow-y-auto">
-          <Row>
-            {TAGS.map((t) => (
-              <Button key={t} size="sm" variant="ghost" onClick={() => tag(t, true)}>
-                {S.addTag(TAG_LABELS[t])}
-              </Button>
-            ))}
-          </Row>
-          <Row>
-            {TAGS.map((t) => (
-              <Button key={t} size="sm" variant="ghost" onClick={() => tag(t, false)}>
-                {S.removeTag(TAG_LABELS[t])}
-              </Button>
-            ))}
-          </Row>
-          <Row>
-            <b className="text-xs">{S.seqTitle}</b>
-            <Labeled label={S.seqPrefix}>
-              <TextInput
-                value={seq.prefix}
-                onChange={(e) => setSeq({ ...seq, prefix: e.target.value })}
-                className="w-28"
-              />
-            </Labeled>
-            <Labeled label={S.seqStart}>
-              <NumberInput
-                value={seq.start}
-                min={0}
-                max={99999}
-                onChange={(v) => setSeq({ ...seq, start: v })}
-              />
-            </Labeled>
-            <Labeled label={S.seqDigits}>
-              <NumberInput
-                value={seq.digits}
-                min={1}
-                max={4}
-                onChange={(v) => setSeq({ ...seq, digits: v })}
-              />
-            </Labeled>
-            <Button
-              size="sm"
-              onClick={() => {
-                commit((d) => {
-                  sel.forEach((m, i) => {
-                    const x = d.materials.find((y) => y.name === m.name);
-                    if (x) x.label = sequenceLabel(seq.prefix, seq.start, seq.digits, i);
-                  });
+      <div
+        id={bodyId}
+        hidden={collapsed}
+        className="flex max-h-[30dvh] flex-col gap-2 overflow-y-auto overscroll-contain"
+      >
+        <Row>
+          {TAGS.map((t) => (
+            <Button key={t} size="sm" variant="ghost" onClick={() => tag(t, true)}>
+              {S.addTag(TAG_LABELS[t])}
+            </Button>
+          ))}
+        </Row>
+        <Row>
+          {TAGS.map((t) => (
+            <Button key={t} size="sm" variant="ghost" onClick={() => tag(t, false)}>
+              {S.removeTag(TAG_LABELS[t])}
+            </Button>
+          ))}
+        </Row>
+        <Row>
+          <b className="text-xs">{S.seqTitle}</b>
+          <Labeled label={S.seqPrefix}>
+            <TextInput
+              value={seq.prefix}
+              onChange={(e) => setSeq({ ...seq, prefix: e.target.value })}
+              className="w-28"
+            />
+          </Labeled>
+          <Labeled label={S.seqStart}>
+            <NumberInput
+              value={seq.start}
+              min={0}
+              max={99999}
+              onChange={(v) => setSeq({ ...seq, start: v })}
+            />
+          </Labeled>
+          <Labeled label={S.seqDigits}>
+            <NumberInput
+              value={seq.digits}
+              min={1}
+              max={4}
+              onChange={(v) => setSeq({ ...seq, digits: v })}
+            />
+          </Labeled>
+          <Button
+            size="sm"
+            onClick={() => {
+              commit((d) => {
+                sel.forEach((m, i) => {
+                  const x = d.materials.find((y) => y.name === m.name);
+                  if (x) x.label = sequenceLabel(seq.prefix, seq.start, seq.digits, i);
                 });
-                n(S.seqDone(sel.length), 'success');
-              }}
-            >
-              {S.seqGo}
+              });
+              n(S.seqDone(sel.length), 'success');
+            }}
+          >
+            {S.seqGo}
+          </Button>
+        </Row>
+        <Row>
+          <b className="text-xs">{S.replaceTitle}</b>
+          <Labeled label={S.replaceFind}>
+            <TextInput
+              value={rep.from}
+              onChange={(e) => setRep({ ...rep, from: e.target.value })}
+              className="w-28"
+            />
+          </Labeled>
+          <Labeled label={S.replaceWith}>
+            <TextInput
+              value={rep.to}
+              onChange={(e) => setRep({ ...rep, to: e.target.value })}
+              className="w-28"
+            />
+          </Labeled>
+          <Button
+            size="sm"
+            onClick={() => {
+              if (!rep.from) return n(S.replaceEmpty, 'warning');
+              const hit = sel.filter((m) => m.label.includes(rep.from));
+              if (!hit.length) return n(S.replaceNone, 'warning');
+              commit((d) => {
+                for (const m of hit) {
+                  const x = d.materials.find((y) => y.name === m.name);
+                  if (x) x.label = x.label.split(rep.from).join(rep.to);
+                }
+              });
+              n(S.replaceDone(hit.length), 'success');
+            }}
+          >
+            {S.replaceGo}
+          </Button>
+        </Row>
+        <Row>
+          <b className="text-xs">{S.createTitle}</b>
+          {CREATE_KINDS.map((k) => (
+            <Button key={k} size="sm" variant="primary" onClick={() => create(k)}>
+              {S.createAs[k]}
             </Button>
-          </Row>
-          <Row>
-            <b className="text-xs">{S.replaceTitle}</b>
-            <Labeled label={S.replaceFind}>
-              <TextInput
-                value={rep.from}
-                onChange={(e) => setRep({ ...rep, from: e.target.value })}
-                className="w-28"
-              />
-            </Labeled>
-            <Labeled label={S.replaceWith}>
-              <TextInput
-                value={rep.to}
-                onChange={(e) => setRep({ ...rep, to: e.target.value })}
-                className="w-28"
-              />
-            </Labeled>
-            <Button
-              size="sm"
-              onClick={() => {
-                if (!rep.from) return n(S.replaceEmpty, 'warning');
-                const hit = sel.filter((m) => m.label.includes(rep.from));
-                if (!hit.length) return n(S.replaceNone, 'warning');
-                commit((d) => {
-                  for (const m of hit) {
-                    const x = d.materials.find((y) => y.name === m.name);
-                    if (x) x.label = x.label.split(rep.from).join(rep.to);
-                  }
-                });
-                n(S.replaceDone(hit.length), 'success');
-              }}
-            >
-              {S.replaceGo}
-            </Button>
-          </Row>
-          <Row>
-            <b className="text-xs">{S.createTitle}</b>
-            {(['tachie', 'marker', 'panel', 'scene', 'cutin'] as const).map((k) => (
-              <Button
-                key={k}
-                size="sm"
-                variant="primary"
-                onClick={() => {
-                  createFrom(
-                    k,
-                    sel.map((m) => m.name),
-                    n,
-                  );
-                  setSession({ imgSel: [] });
-                }}
-              >
-                {S.createAs[k]}
-              </Button>
-            ))}
-          </Row>
-          <Row>
-            <Button
-              size="sm"
-              variant="danger"
-              icon={<Trash2 />}
-              onClick={async () => {
-                const used = sel.filter((m) => isMaterialUsed(p, m.name)).length;
-                if (
-                  !(await confirm({
-                    title: S.deleteSelected,
-                    description: S.deleteConfirm(sel.length, used),
-                    danger: true,
-                  }))
-                )
-                  return;
-                commit((d) =>
-                  deleteMaterials(
-                    d,
-                    sel.map((m) => m.name),
-                  ),
-                );
-                setSession({ imgSel: [], imgAnchor: null });
-                n(S.deleted(sel.length), 'success');
-              }}
-            >
-              {S.deleteSelected}
-            </Button>
-          </Row>
-        </div>
-      )}
+          ))}
+        </Row>
+        <Row>
+          <Button
+            size="sm"
+            variant="danger"
+            icon={<Trash2 />}
+            onClick={async () => {
+              const used = sel.filter((m) => isMaterialUsed(p, m.name)).length;
+              if (
+                !(await confirm({
+                  title: S.deleteSelected,
+                  description: S.deleteConfirm(sel.length, used),
+                  danger: true,
+                }))
+              )
+                return;
+              commit((d) =>
+                deleteMaterials(
+                  d,
+                  sel.map((m) => m.name),
+                ),
+              );
+              setSession({ imgSel: [], imgAnchor: null });
+              n(S.deleted(sel.length), 'success');
+            }}
+          >
+            {S.deleteSelected}
+          </Button>
+        </Row>
+      </div>
     </section>
   );
 }
