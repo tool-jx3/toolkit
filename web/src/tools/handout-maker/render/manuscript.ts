@@ -7,7 +7,7 @@ import { measureWidth } from '@/core/scene';
 import { type DocFields, newDocFields } from '../evidence';
 import type { FlowRow } from '../layout';
 import type { Segment } from '../markup';
-import { isVertical } from '../model';
+import { writesVertically } from '../model';
 import { type Ctx, fontOf, rgba, rowHeight, type TextStyle } from './canvas';
 import type { Painter } from './painter';
 import { hline, surface, vline, whole } from './surface';
@@ -32,7 +32,7 @@ export function manuscript(p: Painter): void {
   const bottom = H - PAD;
   let y = TOP;
   y = metaRow(p, d, x, y, w);
-  if (isVertical(h)) vertical(p, d, x, y, w, bottom);
+  if (writesVertically(h)) vertical(p, d, x, y, w, bottom);
   else horizontal(p, d, x, y, w, bottom);
   /* 細細的內框 */
   ctx.strokeStyle = rgba(h.textColor, 0.22);
@@ -155,8 +155,8 @@ function horizontal(p: Painter, d: DocFields, x: number, y0: number, w: number, 
   if (!p.check(y, bodyBottom)) return;
   const s = p.style({ size: h.fontSize, lineHeight: BODY_LH });
   const lh = rowHeight(s);
-  const maxRows = Math.max(0, Math.floor((bodyBottom - y) / lh + 1e-6));
-  ruleHorizontal(ctx, d, x, y, w, maxRows, lh, ink);
+  const rowCap = Math.max(0, Math.floor((bodyBottom - y) / lh + 1e-6));
+  ruleHorizontal(ctx, d, x, y, w, rowCap, lh, ink);
   const lines = p.bodyLines();
   if (!lines.length) return;
   /* 朱色的首字：佔兩行的大字（第一個字不是塗黑、不是空白時） */
@@ -183,18 +183,18 @@ function horizontal(p: Painter, d: DocFields, x: number, y0: number, w: number, 
       else queue.shift();
     }
     for (const r of p.flowBody(queue, w, s, h.align)) placed.push({ row: r, x });
-    if (maxRows >= 1) {
+    if (rowCap >= 1) {
       ctx.save();
       ctx.font = dfont;
       ctx.fillStyle = RUBRIC;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(firstCh, x, y + Math.min(DROP_ROWS, maxRows) * lh * 0.5 + 1);
+      ctx.fillText(firstCh, x, y + Math.min(DROP_ROWS, rowCap) * lh * 0.5 + 1);
       ctx.restore();
     }
   } else for (const r of p.flowBody(lines, w, s, h.align)) placed.push({ row: r, x });
-  if (placed.length > maxRows) p.overflow = true;
-  placed.slice(0, maxRows).forEach((it, i) => {
+  if (placed.length > rowCap) p.overflow = true;
+  placed.slice(0, rowCap).forEach((it, i) => {
     p.drawRows([it.row], it.x, y + i * lh, s);
   });
 }

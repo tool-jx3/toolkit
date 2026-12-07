@@ -8,7 +8,7 @@ import { measureWidth } from '@/core/scene';
 import { DECOR_SANS, DECOR_SERIF } from '../fonts';
 import { bubbleLayout, newspaperColumns } from '../layout';
 import { parseSms } from '../markup';
-import { type Handout, isVertical, type ThemeId } from '../model';
+import { type Handout, type ThemeId, writesVertically } from '../model';
 import { S } from '../strings';
 import {
   type Ctx,
@@ -264,7 +264,7 @@ function newspaper(p: Painter): void {
   hline(ctx, x, y, w, 1, ink);
   y += 1 + 16;
   /* 直書三段（2026-12-07，規格 F56）：印章放在報頭的右上 */
-  if (isVertical(h)) {
+  if (writesVertically(h)) {
     if (p.hasStamp) p.stamp(x + w - 40, pad);
     newspaperVertical(p, x, y, w, bottom);
     return;

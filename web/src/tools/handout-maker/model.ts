@@ -365,7 +365,7 @@ export const PAPER_THEMES: ReadonlySet<ThemeId> = new Set([
 export const VERTICAL_THEMES: ReadonlySet<ThemeId> = new Set(['newspaper', 'manuscript']);
 
 /** 這張是直書嗎 */
-export const isVertical = (h: Pick<Handout, 'theme' | 'vertical'>): boolean =>
+export const writesVertically = (h: Pick<Handout, 'theme' | 'vertical'>): boolean =>
   !!h.vertical && VERTICAL_THEMES.has(h.theme);
 
 /** 主題專用文字欄的預設（新的一張） */

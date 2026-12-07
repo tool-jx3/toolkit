@@ -87,9 +87,8 @@ export function gmText(h: Handout): string {
   );
   if (others.length) {
     out.push('', S.gm.marks);
-    const redacts = others.filter((m) => m.kind === 'redact');
-    if (redacts.length)
-      out.push(`- ${S.gm.redacts(redacts.length, redacts.filter((m) => !m.keep).length)}`);
+    const bars = others.filter((m) => m.kind === 'redact');
+    if (bars.length) out.push(`- ${S.gm.redacts(bars.length, bars.filter((m) => !m.keep).length)}`);
     for (const m of others) {
       if (m.kind === 'stamp' && m.text.trim()) out.push(`- ${S.gm.stampText(clean(m.text))}`);
       if (m.kind === 'note' && m.text.trim()) out.push(`- ${S.gm.noteText(clean(m.text))}`);

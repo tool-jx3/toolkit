@@ -77,13 +77,13 @@ function paintView(
   canvas: HTMLCanvasElement,
   h: Handout,
   env: PaintEnv,
-  scatter: boolean,
+  loose: boolean,
 ): { overflow: boolean } {
   const ctx = canvas.getContext('2d') as Ctx | null;
   if (!ctx) return { overflow: false };
-  const layout = viewLayout(h, { scatter, desk: true });
+  const layout = viewLayout(h, { scatter: loose, desk: true });
   if (!layout.scattered && !layout.desk) return paintHandout(ctx, h, env);
-  const r = renderView(h, env, { scatter, desk: true });
+  const r = renderView(h, env, { scatter: loose, desk: true });
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -109,8 +109,8 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
   const right = useRef<HTMLCanvasElement>(null);
   const [overflow, setOverflow] = useState(false);
   const torn = tearActive(h.tear);
-  const scatter = torn && view.scatter;
-  const layout = viewLayout(h, { scatter, desk: true });
+  const loose = torn && view.scatter;
+  const layout = viewLayout(h, { scatter: loose, desk: true });
   const leftState: ViewState = view.compare ? 'found' : view.state;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: tick 是字型載好後重畫
@@ -125,10 +125,10 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
       cache: cache.current,
       state: leftState,
     };
-    const r = paintView(c, h, env, scatter);
+    const r = paintView(c, h, env, loose);
     setOverflow(r.overflow);
     const rc = right.current;
-    if (view.compare && rc) paintView(rc, h, { ...env, state: view.compareWith }, scatter);
+    if (view.compare && rc) paintView(rc, h, { ...env, state: view.compareWith }, loose);
   }, [
     h,
     img.bitmap,
@@ -138,7 +138,7 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
     leftState,
     view.compare,
     view.compareWith,
-    scatter,
+    loose,
   ]);
 
   /* QR 碼讀得出來嗎：用匯出的倍率另外畫一張讀一次（停下 0.15 秒後；圖示還在讀時等它） */
@@ -162,7 +162,7 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
   const copy = async () => {
     const cur = activeNow();
     const r = await copyImage(
-      renderPng(cur, prefs.scale, { state: viewNow().state, scatter }).then((x) => x.blob),
+      renderPng(cur, prefs.scale, { state: viewNow().state, scatter: loose }).then((x) => x.blob),
     );
     toast(r.ok ? { title: S.copied, tone: 'success' } : { title: S.copyFailed, tone: 'warning' });
   };
@@ -187,8 +187,8 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
   const items = useDoc((s) => s.data.items);
   const target: ExportTarget = prefs.target === 'pieces' && !torn ? 'one' : prefs.target;
   const resetKey = useMemo(
-    () => ({ v: target === 'all' ? items : h, target, state: view.state, scatter }),
-    [target, items, h, view.state, scatter],
+    () => ({ v: target === 'all' ? items : h, target, state: view.state, scatter: loose }),
+    [target, items, h, view.state, loose],
   );
   const missing =
     img.status === 'missing' || bg.status === 'missing' || qrIcon.status === 'missing';
@@ -328,7 +328,7 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
           if (target === 'all') return exportAll(docNow().items, st.scale, ctx);
           if (target === 'pack') return exportPack(cur, st.scale, ctx);
           if (target === 'pieces') return exportPieces(cur, st.scale, viewNow().state);
-          return exportOne(cur, st.scale, { state: viewNow().state, scatter });
+          return exportOne(cur, st.scale, { state: viewNow().state, scatter: loose });
         }}
       />
     </>

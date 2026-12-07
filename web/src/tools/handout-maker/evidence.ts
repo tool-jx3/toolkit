@@ -399,7 +399,7 @@ export const newMessage = (id: string, side: ChatSide = 'other', text = ''): Cha
   garbled: '',
 });
 
-export function normalizeMessage(raw: unknown, id: string): ChatMessage {
+export function cleanMessage(raw: unknown, id: string): ChatMessage {
   const o = obj(raw);
   return {
     id,
@@ -426,7 +426,7 @@ export function normalizeChat(raw: unknown): ChatSettings {
         ? rid
         : newMessageId(used);
     used.add(id);
-    messages.push(normalizeMessage(it, id));
+    messages.push(cleanMessage(it, id));
   }
   return {
     sub: oneLine(o.sub, CHAT_TEXT_MAX),

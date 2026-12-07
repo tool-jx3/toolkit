@@ -38,10 +38,10 @@ export function newspaperVertical(p: Painter, x: number, y: number, w: number, b
   const right = x + w;
   const total = bottom - y;
   if (!p.check(y + 40, bottom)) return;
-  const tierH = (total - TIER_GAP * (NEWS_TIERS - 1)) / NEWS_TIERS;
-  const tierTop = (i: number) => y + i * (tierH + TIER_GAP);
+  const bandH = (total - TIER_GAP * (NEWS_TIERS - 1)) / NEWS_TIERS;
+  const bandTop = (i: number) => y + i * (bandH + TIER_GAP);
   /* 大標與小標：右邊、上兩段的高度 */
-  const blockH = tierH * 2 + TIER_GAP;
+  const blockH = bandH * 2 + TIER_GAP;
   let blockW = 0;
   const heads = splitHeadline(h.title);
   if (heads.length) {
@@ -75,7 +75,7 @@ export function newspaperVertical(p: Painter, x: number, y: number, w: number, b
     blockW += 16;
   }
   /* 照片與說明：左上（第一段） */
-  let photoW = 0;
+  let picW = 0;
   const img = p.env.image && h.image ? p.env.image : null;
   if (img) {
     const cap = news.caption.trim();
@@ -83,7 +83,7 @@ export function newspaperVertical(p: Painter, x: number, y: number, w: number, b
     const capRows = cap ? p.flowPlain(cap, cs, 9999).length : 0;
     const maxW = Math.max(40, (w - blockW) * 0.46 * (h.imageSize / 90));
     const capH = cap ? Math.min(2, capRows) * cs.size * cs.lineHeight + 4 : 0;
-    const maxH = Math.max(24, tierH - capH);
+    const maxH = Math.max(24, bandH - capH);
     let pw = Math.min(maxW, img.width);
     let ph = (pw * img.height) / img.width;
     if (ph > maxH) {
@@ -95,19 +95,19 @@ export function newspaperVertical(p: Painter, x: number, y: number, w: number, b
       const rows = p.flowPlain(cap, cs, Math.max(20, pw)).slice(0, 2);
       p.drawRows(rows, x, y + ph + 4, cs);
     }
-    photoW = pw + 12;
+    picW = pw + 12;
   }
   /* 段與段之間的線 */
   for (let i = 1; i < NEWS_TIERS; i++) {
-    const ly = Math.round(tierTop(i) - TIER_GAP / 2);
+    const ly = Math.round(bandTop(i) - TIER_GAP / 2);
     const r = i < 2 && blockW ? right - blockW : right;
     hline(ctx, x, ly, r - x, 1, rgba(ink, 0.35));
   }
   const regions: VRegion[] = [];
   for (let i = 0; i < NEWS_TIERS; i++) {
     const r = i < 2 ? right - blockW : right;
-    const l = i === 0 ? x + photoW : x;
-    regions.push({ left: l, right: r, top: tierTop(i) });
+    const l = i === 0 ? x + picW : x;
+    regions.push({ left: l, right: r, top: bandTop(i) });
   }
-  verticalBody(p, regions, tierH, p.style({ size: h.fontSize, lineHeight: 1.65 }));
+  verticalBody(p, regions, bandH, p.style({ size: h.fontSize, lineHeight: 1.65 }));
 }

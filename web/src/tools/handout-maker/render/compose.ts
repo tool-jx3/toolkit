@@ -107,13 +107,13 @@ export function renderView(
   o: ViewOptions,
 ): { canvas: AnyCanvas; result: PaintResult; layout: ViewLayout } {
   const base = renderHandout(h, env);
-  const layout = viewLayout(h, o);
-  if (!layout.scattered && !layout.desk) return { ...base, layout };
+  const frame = viewLayout(h, o);
+  if (!frame.scattered && !frame.desk) return { ...base, layout: frame };
   const scale = env.scale;
   let content: AnyCanvas = base.canvas;
   let cw = h.width;
   let ch = h.height;
-  if (layout.scattered && h.tear) {
+  if (frame.scattered && h.tear) {
     const pad = scatterPadOf(h);
     cw = h.width + pad.x * 2;
     ch = h.height + pad.y * 2;
@@ -145,15 +145,15 @@ export function renderView(
     }
     content = sc;
   }
-  if (layout.desk && h.desk) {
+  if (frame.desk && h.desk) {
     const m = deskMargin(cw, ch);
-    const size = outputSize({ width: layout.width, height: layout.height }, scale);
+    const size = outputSize({ width: frame.width, height: frame.height }, scale);
     const dc = makeCanvas(size.width, size.height);
     const ctx = ctx2d(dc);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    drawDesk(ctx, h.desk.kind, layout.width, layout.height, h.desk.seed, scale);
+    drawDesk(ctx, h.desk.kind, frame.width, frame.height, h.desk.seed, scale);
     ctx.save();
-    if (!layout.scattered) {
+    if (!frame.scattered) {
       ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
       ctx.shadowBlur = 14 * scale;
       ctx.shadowOffsetX = 3 * scale;
@@ -164,12 +164,12 @@ export function renderView(
     if (h.desk.props)
       drawDeskProps(
         ctx,
-        { x: layout.ox, y: layout.oy, w: h.width, h: h.height },
+        { x: frame.ox, y: frame.oy, w: h.width, h: h.height },
         m,
         h.desk.seed,
         scale,
       );
     content = dc;
   }
-  return { canvas: content, result: base.result, layout };
+  return { canvas: content, result: base.result, layout: frame };
 }

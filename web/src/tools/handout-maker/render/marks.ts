@@ -106,10 +106,10 @@ function circle(ctx: Ctx, m: Mark): void {
   const start = -Math.PI * 0.6 + r.signed() * 0.3;
   const turn = Math.PI * 2 * (1.08 + r.next() * 0.08);
   const ph = r.next() * Math.PI * 2;
-  const steps = 72;
+  const facets = 72;
   ctx.beginPath();
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
+  for (let i = 0; i <= facets; i++) {
+    const t = i / facets;
     const a = start + turn * t;
     const k = 1 + 0.035 * Math.sin(a * 3 + ph) + (t > 0.85 ? (t - 0.85) * 0.25 : 0);
     const x = Math.cos(a) * rx * k;
@@ -249,13 +249,13 @@ function bloodPath(ctx: Ctx, m: Mark): void {
   const ry = m.h / 2;
   const n = 28;
   const base = 0.5 + r.next() * 0.08;
-  const spikes = new Set<number>();
-  for (let i = 0; i < 4; i++) spikes.add(r.int(0, n - 1));
+  const bumps = new Set<number>();
+  for (let i = 0; i < 4; i++) bumps.add(r.int(0, n - 1));
   ctx.beginPath();
   for (let i = 0; i <= n; i++) {
     const a = (i / n) * Math.PI * 2;
     let k = base * (0.82 + r.next() * 0.3);
-    if (spikes.has(i % n)) k = Math.min(0.95, k * (1.45 + r.next() * 0.3));
+    if (bumps.has(i % n)) k = Math.min(0.95, k * (1.45 + r.next() * 0.3));
     const x = Math.cos(a) * rx * k;
     const y = Math.sin(a) * ry * k;
     if (i) ctx.lineTo(x, y);

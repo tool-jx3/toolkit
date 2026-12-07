@@ -101,7 +101,7 @@ export async function exportAll(
 /* ---------- 碎片、證據包（2026-12-07） ---------- */
 
 /** 這一張有 UV 下才看得到的東西嗎（證據包要不要加 UV） */
-export const hasUvContent = (h: Handout): boolean =>
+export const hasUvMarks = (h: Handout): boolean =>
   (h.marks ?? []).some((m) => MARK_UV_ONLY.has(m.kind) || (m.kind === 'blood' && m.wiped));
 
 export interface PieceFile {
@@ -177,14 +177,14 @@ export async function exportPack(
     onProgress,
   }: { signal: AbortSignal; onProgress: (ratio: number, label?: string) => void },
 ): Promise<ExportOutput> {
-  const states: ViewState[] = hasUvContent(h) ? ['found', 'decoded', 'uv'] : ['found', 'decoded'];
+  const states: ViewState[] = hasUvMarks(h) ? ['found', 'decoded', 'uv'] : ['found', 'decoded'];
   const entries: { name: string; data: Uint8Array | string }[] = [];
   const base = baseName(h);
   let size = { width: 0, height: 0 };
-  const steps = states.length + (tearActive(h.tear) ? 1 : 0);
+  const stepCount = states.length + (tearActive(h.tear) ? 1 : 0);
   for (const [i, st] of states.entries()) {
     if (signal.aborted) throw aborted();
-    onProgress(i / steps, S.rendering(i + 1, steps));
+    onProgress(i / stepCount, S.rendering(i + 1, stepCount));
     const r = await renderPng(h, scale, { state: st, scatter: false });
     if (!size.width) size = { width: r.width, height: r.height };
     entries.push({
@@ -194,7 +194,7 @@ export async function exportPack(
   }
   if (tearActive(h.tear)) {
     if (signal.aborted) throw aborted();
-    onProgress(states.length / steps, S.renderingPieces);
+    onProgress(states.length / stepCount, S.renderingPieces);
     const { files, info } = await renderPieces(h, scale, 'found', `${S.piecesDir}/`);
     for (const f of files) entries.push({ name: f.name, data: f.bytes });
     entries.push({ name: `${S.piecesDir}/${S.piecesJson}`, data: json(info) });

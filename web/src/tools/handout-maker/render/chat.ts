@@ -48,7 +48,7 @@ export interface ChatPalette {
   /** 時間、已讀、名字 */
   meta: string;
   input: string;
-  badge: string;
+  flag: string;
 }
 
 /** 三種畫面主題的配色（亮＝以前的樣子） */
@@ -62,7 +62,7 @@ export const CHAT_PALETTES: Record<ChatScreen, ChatPalette> = {
     systemText: 'rgba(0, 0, 0, 0.55)',
     meta: 'rgba(0, 0, 0, 0.45)',
     input: 'rgba(0, 0, 0, 0.06)',
-    badge: '#d93025',
+    flag: '#d93025',
   },
   dark: {
     sent: '#2f6fde',
@@ -73,7 +73,7 @@ export const CHAT_PALETTES: Record<ChatScreen, ChatPalette> = {
     systemText: 'rgba(255, 255, 255, 0.6)',
     meta: 'rgba(255, 255, 255, 0.45)',
     input: 'rgba(255, 255, 255, 0.08)',
-    badge: '#ff6b5e',
+    flag: '#ff6b5e',
   },
   cipher: {
     sent: '#0e3a1c',
@@ -85,7 +85,7 @@ export const CHAT_PALETTES: Record<ChatScreen, ChatPalette> = {
     systemText: 'rgba(76, 255, 122, 0.7)',
     meta: 'rgba(76, 255, 122, 0.55)',
     input: 'rgba(76, 255, 122, 0.08)',
-    badge: '#ffd84c',
+    flag: '#ffd84c',
   },
 };
 
@@ -308,7 +308,7 @@ function messages(
       c.list &&
       !!m.name.trim() &&
       !(prev && prev.side === 'other' && prev.name === m.name);
-    const badge =
+    const tagText =
       shown.kind === 'decoded'
         ? S.chatBadgeDecoded
         : shown.kind === 'restored'
@@ -316,7 +316,7 @@ function messages(
           : '';
     const top0 = y;
     const nameH = showName ? rowHeight(meta) + 2 : 0;
-    const badgeH = badge ? rowHeight(meta) + 2 : 0;
+    const tagH = tagText ? rowHeight(meta) + 2 : 0;
     const b = bubbleLayout(shown.text, {
       maxWidth: (w - indent) * 0.8,
       padX: 16,
@@ -324,7 +324,7 @@ function messages(
       lineHeight: rowHeight(s),
       measure,
     });
-    if (y + nameH + badgeH + b.height > bottom + 0.5) {
+    if (y + nameH + tagH + b.height > bottom + 0.5) {
       p.overflow = true;
       return;
     }
@@ -332,11 +332,11 @@ function messages(
       p.drawRows(p.flowPlain(m.name, meta, w - indent).slice(0, 1), x + indent + 4, y, meta);
       y += nameH;
     }
-    if (badge) {
-      const bs = { ...meta, color: pal.badge, weight: p.font.bold };
-      const bw = Math.min(w, Math.max(...Array.from(badge).map(() => 0), measurer(ctx, bs)(badge)));
-      p.drawRows(p.flowPlain(badge, bs, w), sent ? x + w - bw - 4 : x + indent + 4, y, bs);
-      y += badgeH;
+    if (tagText) {
+      const bs = { ...meta, color: pal.flag, weight: p.font.bold };
+      const bw = Math.min(w, measurer(ctx, bs)(tagText));
+      p.drawRows(p.flowPlain(tagText, bs, w), sent ? x + w - bw - 4 : x + indent + 4, y, bs);
+      y += tagH;
     }
     const bx = sent ? x + w - b.width : x + indent;
     ctx.save();
@@ -359,7 +359,7 @@ function messages(
         b.height - 1,
         sent ? [17.5, 17.5, 2, 17.5] : [17.5, 17.5, 17.5, 2],
       );
-      ctx.strokeStyle = shown.kind === 'normal' ? (pal.border ?? '') : pal.badge;
+      ctx.strokeStyle = shown.kind === 'normal' ? (pal.border ?? '') : pal.flag;
       ctx.lineWidth = 1;
       if (shown.kind === 'decoded' || shown.kind === 'restored') ctx.setLineDash([4, 3]);
       ctx.stroke();
@@ -397,13 +397,13 @@ function avatar(p: Painter, m: ChatMessage, x: number, y: number): void {
   ctx.arc(x + AVATAR / 2, y + AVATAR / 2, AVATAR / 2, 0, Math.PI * 2);
   ctx.fillStyle = m.color;
   ctx.fill();
-  const initial = Array.from(m.name.trim())[0] ?? '';
-  if (initial) {
+  const glyph = Array.from(m.name.trim())[0] ?? '';
+  if (glyph) {
     ctx.font = fontOf({ family: p.font.family, weight: p.font.bold, size: 13 });
     ctx.fillStyle = luminance(m.color) > 0.6 ? '#000000' : '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(initial.toUpperCase(), x + AVATAR / 2, y + AVATAR / 2 + 0.5);
+    ctx.fillText(glyph.toUpperCase(), x + AVATAR / 2, y + AVATAR / 2 + 0.5);
   }
   ctx.restore();
 }
@@ -508,8 +508,8 @@ function crack(ctx: Ctx, c: ChatSettings, inner: Region, scale: number): void {
         else ctx.moveTo(x, y);
       });
     /* 蛛網 */
-    const rings = 1 + Math.round(k * 2);
-    for (let j = 1; j <= rings; j++) {
+    const webRings = 1 + Math.round(k * 2);
+    for (let j = 1; j <= webRings; j++) {
       const rad = 8 + j * (8 + k * 10);
       ctx.moveTo(ix + rad, iy);
       for (let a = 0; a <= 12; a++) {
