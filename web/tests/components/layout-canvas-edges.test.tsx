@@ -68,7 +68,72 @@ describe('LayoutCanvas：stickerEdges', () => {
     fireEvent.pointerDown(s, { button: 0, pointerId: 2, clientX: 200, clientY: 230 });
     fireEvent.pointerMove(s, { pointerId: 2, clientX: 230, clientY: 200 });
     /* 上邊（y＝170）不動：高 30、中心 185；寬不變 */
-    expect(onChange.mock.calls[1][1]).toMatchObject({ width: 100, height: 30, cx: 200, cy: 185 });
+    const sp = onChange.mock.calls[1][1];
+    expect(sp.width).toBe(100);
+    expect(sp.height).toBeCloseTo(30, 9);
+    expect(sp.cy).toBeCloseTo(185, 9);
+    expect(sp.cx).toBe(200);
+  });
+
+  it('外側的控點：按下之後從按下的地方起算，拖 30 px 寬就多 30（驗證後修正：以前一按就跳約 12.6 px）', () => {
+    const onChange = vi.fn();
+    render(
+      <LayoutCanvas
+        width={400}
+        height={400}
+        stickers={[sticker(140, 10)]}
+        selectedSticker="s1"
+        onStickerChange={onChange}
+        stickerEdges
+      />,
+    );
+    layout(document.querySelector('[data-testid="layout-canvas"]') as HTMLElement);
+    const e = document.querySelector('[data-sticker-edge="e"]') as HTMLElement;
+    expect(e.hasAttribute('data-outside')).toBe(true);
+    /* 外側的控點在右邊外面 12.6 px（0.9 個 14 px 的控點）：在那裡按下 */
+    const x0 = 270 + 12.6;
+    fireEvent.pointerDown(e, { button: 0, pointerId: 1, clientX: x0, clientY: 200 });
+    fireEvent.pointerMove(e, { pointerId: 1, clientX: x0 + 1, clientY: 200 });
+    expect(onChange.mock.calls[1][1].width).toBeCloseTo(141, 5);
+    fireEvent.pointerMove(e, { pointerId: 1, clientX: x0 + 30, clientY: 200 });
+    expect(onChange.mock.calls[2][1].width).toBeCloseTo(170, 5);
+    expect(onChange.mock.calls[2][1].cx - 85).toBeCloseTo(130, 5);
+  });
+
+  it('工具列放在所有控點的外面（細長的貼紙轉 90° 時，外側的邊控點在下方，工具列不蓋住它）', () => {
+    const tall = {
+      ...sticker(140, 10),
+      placement: { cx: 200, cy: 150, width: 140, height: 10, rotation: 90 },
+    };
+    const { container } = render(
+      <LayoutCanvas
+        width={400}
+        height={400}
+        stickers={[tall]}
+        selectedSticker="s1"
+        stickerEdges
+        stickerToolbar={() => <span>工具</span>}
+      />,
+    );
+    const bar = container.querySelector('[data-testid="sticker-toolbar"]') as HTMLElement;
+    const top = Number(/translate\([^,]+,\s*([-\d.]+)px\)/.exec(bar.style.transform)?.[1]);
+    /* 轉 90° 時右邊（外側的控點）在下方：外接框的底 220，控點的中心離邊 0.9 × 14、厚 0.7 × 14 → 到 237.5，工具列再往下 10 */
+    expect(top).toBeCloseTo(247.5, 5);
+    /* 沒開 stickerEdges 時照舊：外接框的底 ＋ 10 */
+    const plain = render(
+      <LayoutCanvas
+        width={400}
+        height={400}
+        stickers={[{ ...tall, id: 's2' }]}
+        selectedSticker="s2"
+        stickerToolbar={() => <span>工具</span>}
+      />,
+    );
+    const bar2 = plain.container.querySelector('[data-testid="sticker-toolbar"]') as HTMLElement;
+    expect(Number(/translate\([^,]+,\s*([-\d.]+)px\)/.exec(bar2.style.transform)?.[1])).toBeCloseTo(
+      230,
+      5,
+    );
   });
 
   it('邊太短（細長的貼紙）時，左右的控點放在外側；上邊那時不放', () => {

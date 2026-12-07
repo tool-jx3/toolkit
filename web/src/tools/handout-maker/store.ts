@@ -531,10 +531,25 @@ export function editDoc(recipe: (d: DocFields) => void): void {
   });
 }
 
+/**
+ * 改報紙的欄位。號數・版面清空、剪影回到「不畫」時拿掉那個欄位（2026-12-07 補充，驗證後修正）；
+ * 拿掉之後 news 只剩空白的小標與照片說明時整個拿掉，回到沒有動過的樣子（存檔和以前相同）。
+ */
 export function editNews(recipe: (n: NewsFields) => void): void {
   editActive((h) => {
     if (!h.news) h.news = newNewsFields();
     recipe(h.news);
+    const n = h.news;
+    let dropped = false;
+    if (n.issue === '') {
+      delete n.issue;
+      dropped = true;
+    }
+    if (n.figure === 'none') {
+      delete n.figure;
+      dropped = true;
+    }
+    if (dropped && !n.subhead && !n.caption && !('issue' in n) && !('figure' in n)) delete h.news;
   });
 }
 

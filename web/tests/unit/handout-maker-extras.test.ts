@@ -88,6 +88,27 @@ describe('拖過的碎片（tear.moved）', () => {
     expect(normalizeMoved(undefined)).toEqual([]);
   });
 
+  it('不撕、或超過這種撕法的片數的拖過的位置，讀檔時丟掉（驗證後修正）', () => {
+    expect('moved' in normalizeTear({ mode: 'none', moved: [{ index: 0, dx: 5, dy: 5 }] })).toBe(
+      false,
+    );
+    expect(
+      normalizeTear({
+        mode: 'v2',
+        moved: [
+          { index: 1, dx: 5, dy: 5 },
+          { index: 2, dx: 5, dy: 5 },
+        ],
+      }).moved,
+    ).toEqual([{ index: 1, dx: 5, dy: 5 }]);
+    expect(
+      normalizeTear({ mode: 'shred', strips: 4, moved: [{ index: 4, dx: 1, dy: 1 }] }).moved,
+    ).toBeUndefined();
+    expect(
+      normalizeTear({ mode: 'shred', strips: 8, moved: [{ index: 7, dx: 1, dy: 1 }] }).moved,
+    ).toEqual([{ index: 7, dx: 1, dy: 1 }]);
+  });
+
   it('沒拖過的撕碎設定沒有 moved 欄位（存檔和以前相同）；有效的照留', () => {
     expect('moved' in normalizeTear({ mode: 'h2' })).toBe(false);
     expect('moved' in normalizeTear({ mode: 'h2', moved: [{ index: 0, dx: 0, dy: 0 }] })).toBe(
@@ -299,13 +320,55 @@ describe('報紙的號數・版面與剪影', () => {
     expect(
       normalizeNews({ subhead: '', caption: '', issue: '第 1 號\n第 2 版', figure: 'scene' }),
     ).toEqual({ subhead: '', caption: '', issue: '第 1 號 第 2 版', figure: 'scene' });
-    expect(normalizeNews({ subhead: '', caption: '', figure: 'cat' }).figure).toBe('none');
+    expect('figure' in normalizeNews({ subhead: '', caption: '', figure: 'cat' })).toBe(false);
+    /* 預設值（空白、不畫）不留 */
+    expect(normalizeNews({ subhead: '', caption: '', issue: '', figure: 'none' })).toEqual({
+      subhead: '',
+      caption: '',
+    });
     for (const ex of [...Object.values(EXAMPLES), ...SHOWCASES]) {
       const h = exampleHandout(ex, 'x');
       expect(h.news?.issue).toBeUndefined();
       expect(h.news?.figure).toBeUndefined();
       expect(normalizeHandout(JSON.parse(JSON.stringify(h)), 'x')).toEqual(h);
     }
+  });
+
+  it('號數清空、剪影回到不畫：拿掉欄位；news 只剩空白時整個拿掉，回到沒動過的樣子（驗證後修正）', () => {
+    editActive((h) => {
+      h.theme = 'newspaper';
+    });
+    const before = JSON.stringify(activeNow());
+    editNews((n) => {
+      n.issue = '第 1 號';
+    });
+    editNews((n) => {
+      n.figure = 'scene';
+    });
+    expect(activeNow().news).toEqual({
+      subhead: '',
+      caption: '',
+      issue: '第 1 號',
+      figure: 'scene',
+    });
+    editNews((n) => {
+      n.issue = '';
+    });
+    expect(activeNow().news).toEqual({ subhead: '', caption: '', figure: 'scene' });
+    editNews((n) => {
+      n.figure = 'none';
+    });
+    expect('news' in activeNow()).toBe(false);
+    expect(JSON.stringify(activeNow())).toBe(before);
+    /* 有小標的（直書用過的）照留 news，只拿掉那兩欄 */
+    editNews((n) => {
+      n.subhead = '小標';
+      n.issue = 'x';
+    });
+    editNews((n) => {
+      n.issue = '';
+    });
+    expect(activeNow().news).toEqual({ subhead: '小標', caption: '' });
   });
 
   it('填了號數：GM 用文字多一行；沒填時和以前相同', () => {

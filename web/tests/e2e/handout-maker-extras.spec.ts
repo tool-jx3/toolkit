@@ -213,10 +213,15 @@ test('證據小物四邊的控點：只改寬或只改高、對邊不動、一�
   /* 四角＋四邊；四角照舊維持比例 */
   await expect(page.locator('[data-sticker-corner]')).toHaveCount(4);
   await expect(page.locator('[data-sticker-edge]')).toHaveCount(4);
-  /* 右邊往右：寬變大、高不變、左邊不動 */
+  /* 預覽的顯示倍率（螢幕 px ÷ 畫面 px） */
+  const box = await canvas(page).boundingBox();
+  if (!box) throw new Error('no canvas');
+  const scale = box.width / 384;
+  /* 右邊（細長的塗黑條：放在外側）往右拖 50：寬剛好多 50 螢幕 px（按下時不跳）、高不變、左邊不動 */
+  await expect(page.locator('[data-sticker-edge="e"]')).toHaveAttribute('data-outside', 'true');
   await drag(page, page.locator('[data-sticker-edge="e"]'), 50, 30);
   let m = (await active(page)).marks?.[0] as Mark;
-  expect(m.w).toBeGreaterThan(before.w + 30);
+  expect(m.w).toBeCloseTo(before.w + 50 / scale, 0);
   expect(m.h).toBe(before.h);
   expect(m.cx - m.w / 2).toBeCloseTo(before.cx - before.w / 2, 0);
   expect(m.cy).toBe(before.cy);
@@ -224,7 +229,7 @@ test('證據小物四邊的控點：只改寬或只改高、對邊不動、一�
   const mid = m;
   await drag(page, page.locator('[data-sticker-edge="s"]'), 10, 40);
   m = (await active(page)).marks?.[0] as Mark;
-  expect(m.h).toBeGreaterThan(mid.h + 20);
+  expect(m.h).toBeCloseTo(mid.h + 40 / scale, 0);
   expect(m.w).toBe(mid.w);
   expect(m.cy - m.h / 2).toBeCloseTo(mid.cy - mid.h / 2, 0);
   /* 一次拖曳一步復原 */
@@ -237,6 +242,66 @@ test('證據小物四邊的控點：只改寬或只改高、對邊不動、一�
   await page.keyboard.press('Shift+ArrowUp');
   m = (await active(page)).marks?.[0] as Mark;
   expect([m.w, m.h]).toEqual([Math.round((mid.w + 11) * 10) / 10, mid.h]);
+  expect(errors).toEqual([]);
+});
+
+test('細長的小物轉到各種角度：四角、四邊、旋轉的控點都在最上面（點得到），四角與四邊拖得動（D49 驗證後修正）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await tab(page, '證據').click();
+  await page.locator('[data-add="redact"]').click();
+  await expect(page.getByTestId('sticker-toolbar')).toBeVisible();
+  const rot = page.getByTestId('mark-props').getByRole('spinbutton', { name: '角度' });
+  const handles = page.locator('[data-sticker-corner], [data-sticker-edge]');
+  for (const angle of [0, 30, 60, 90, -90, 150, 180]) {
+    await rot.fill(String(angle));
+    await rot.press('Enter');
+    expect((await active(page)).marks?.[0].rot).toBe(angle);
+    await expect(page.getByTestId('sticker-toolbar')).toBeVisible();
+    /* 每一個控點（含旋轉）的中心點拿到的都是控點本身（沒有被工具列或別的東西蓋住） */
+    const all = page.locator('[data-sticker-corner], [data-sticker-edge], [data-sticker-rotate]');
+    const n = await all.count();
+    expect(n).toBe(9);
+    for (let i = 0; i < n; i++) {
+      const top = await all.nth(i).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        /* 旋轉控點裡面是圖示（svg），點到它照樣是那顆按鈕 */
+        return !!hit && (hit === el || el.contains(hit));
+      });
+      expect(
+        top,
+        `${angle}°：${await all.nth(i).getAttribute('aria-label')} 的中心點應該是控點本身`,
+      ).toBe(true);
+    }
+    /* 四角與四邊都拖得動：往外拖（中心 → 控點的方向）就變大；一次一步，復原回到原樣 */
+    const m0 = (await active(page)).marks?.[0] as Mark;
+    const frame = await page.getByTestId('sticker-frame').boundingBox();
+    if (!frame) throw new Error('no frame');
+    const [fx, fy] = [frame.x + frame.width / 2, frame.y + frame.height / 2];
+    for (let i = 0; i < (await handles.count()); i++) {
+      const hb = await handles.nth(i).boundingBox();
+      if (!hb) throw new Error('no handle');
+      const [hx, hy] = [hb.x + hb.width / 2, hb.y + hb.height / 2];
+      const d = Math.hypot(hx - fx, hy - fy) || 1;
+      await page.mouse.move(hx, hy);
+      await page.mouse.down();
+      await page.mouse.move(hx + ((hx - fx) / d) * 20, hy + ((hy - fy) / d) * 20, { steps: 3 });
+      await page.mouse.up();
+      const m1 = (await active(page)).marks?.[0] as Mark;
+      const what = `${angle}°：${await handles.nth(i).getAttribute('aria-label')}`;
+      expect(m1.w * m1.h, `${what} 拖了沒有變大`).toBeGreaterThan(m0.w * m0.h + 50);
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await page.keyboard.press('Control+z');
+      expect((await active(page)).marks?.[0], `${what} 復原`).toMatchObject({
+        w: m0.w,
+        h: m0.h,
+        cx: m0.cx,
+        cy: m0.cy,
+      });
+    }
+  }
   expect(errors).toEqual([]);
 });
 
@@ -569,6 +634,8 @@ test('報紙的號數・版面與剪影：橫書與直書都畫，拿掉之後�
   expect((await active(page)).news?.figure).toBe('scene');
   await fig.click();
   await expect.poll(() => settled(page)).toBe(base);
+  /* 清空、關掉之後存檔裡也回到沒動過的樣子（沒有 news 欄位） */
+  expect((await active(page)).news).toBeUndefined();
   /* 直書（新聞與 UV）：號數與剪影都畫；照片說明跟著剪影出現 */
   await example(page, '新聞與 UV');
   await tab(page, '內容').click();

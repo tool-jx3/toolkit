@@ -40,6 +40,7 @@ import {
   type Edge,
   type HitRegion,
   keepInside,
+  localToWorld,
   type Placement,
   type Point,
   pixelHex,
@@ -194,6 +195,83 @@ const EDGE_LABEL: Record<Edge, string> = {
   s: '下邊：只改高',
   w: '左邊：只改寬',
 };
+/** 一個邊的控點（選取框裡的座標：左上角是原點、沒有旋轉） */
+interface EdgeHandle {
+  edge: Edge;
+  outside: boolean;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * 四邊的控點放在哪裡：長條形（沿著邊），長度最多 1.6 個角的控點，邊短時縮短（扣掉兩角的控點之後的 8 成）；
+ * 短到放不下（不到 0.6 個控點，例如細長的塗黑條的左右兩邊）時改放在那一邊的外側（不和四角重疊）；
+ * 上邊的外側是旋轉控點，所以那時只放下邊。
+ */
+function edgeHandles(p: Placement, handle: number): EdgeHandle[] {
+  const out: EdgeHandle[] = [];
+  for (const ed of EDGES) {
+    const [ax, ay] = EDGE_AT[ed];
+    const long = ed === 'n' || ed === 's';
+    const fit = Math.min(handle * 1.6, ((long ? p.width : p.height) - handle) * 0.8);
+    const outside = fit < handle * 0.6;
+    if (outside && ed === 'n') continue;
+    const len = outside ? handle : fit;
+    const w = long ? len : handle * 0.7;
+    const h = long ? handle * 0.7 : len;
+    const [ox, oy] = outside ? EDGE_OUT[ed] : [0, 0];
+    const gap = handle * 0.9;
+    out.push({
+      edge: ed,
+      outside,
+      left: p.width * ax - w / 2 + ox * gap,
+      top: p.height * ay - h / 2 + oy * gap,
+      width: w,
+      height: h,
+    });
+  }
+  return out;
+}
+
+/**
+ * 選取框連同所有控點（四角、四邊、旋轉）的外接範圍（畫布座標）：開了四邊的控點時，工具列放在這個範圍的外面，
+ * 才不會蓋住轉到下方的控點（驗證後修正：細長的小物轉 ±90° 時，外側的邊控點被工具列蓋住）。
+ */
+function handlesBounds(p: Placement, k: number): Rect {
+  const handle = 14 * k;
+  const stem = 26 * k;
+  const rects: [number, number, number, number][] = [
+    [-handle / 2, -handle / 2, p.width + handle, p.height + handle],
+    [p.width / 2 - 12 * k, -stem - 24 * k, 24 * k, 24 * k],
+    ...edgeHandles(p, handle).map((e): [number, number, number, number] => [
+      e.left,
+      e.top,
+      e.width,
+      e.height,
+    ]),
+  ];
+  let x0 = Number.POSITIVE_INFINITY;
+  let y0 = Number.POSITIVE_INFINITY;
+  let x1 = Number.NEGATIVE_INFINITY;
+  let y1 = Number.NEGATIVE_INFINITY;
+  for (const [l, t, w, h] of rects)
+    for (const [lx, ly] of [
+      [l, t],
+      [l + w, t],
+      [l, t + h],
+      [l + w, t + h],
+    ]) {
+      const q = localToWorld(p, lx - p.width / 2, ly - p.height / 2);
+      x0 = Math.min(x0, q.x);
+      y0 = Math.min(y0, q.y);
+      x1 = Math.max(x1, q.x);
+      y1 = Math.max(y1, q.y);
+    }
+  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+}
+
 /* 游標跟著貼紙的角度（每 45° 一種）：上下的邊在 0° 是 ns，左右的邊是 ew */
 const EDGE_CURSORS = [
   'cursor-ns-resize',
@@ -458,7 +536,7 @@ export function LayoutCanvas({
     if (d.op === 'move')
       next = { ...d.start, cx: d.start.cx + p.x - d.from.x, cy: d.start.cy + p.y - d.from.y };
     else if (d.op === 'resize' && d.corner) next = resizeFromCorner(d.start, d.corner, p, range);
-    else if (d.op === 'edge' && d.edge) next = resizeFromEdge(d.start, d.edge, p, range);
+    else if (d.op === 'edge' && d.edge) next = resizeFromEdge(d.start, d.edge, p, range, d.from);
     else next = rotateTo(d.start, d.from, p, e.shiftKey ? 15 : 0);
     d.moved = true;
     d.cur = next;
@@ -645,8 +723,17 @@ function Frame({
   const stem = 26 * k;
   const b = placementBounds(p);
   /* 工具列：外接框下方置中；放不下時放上方（固定螢幕大小） */
-  const below = b.y + b.height + 10 * k;
-  const toolbarTop = below + 44 * k > canvas.height ? Math.max(0, b.y - 54 * k) : below;
+  let toolbarTop: number;
+  if (!edges) {
+    const below = b.y + b.height + 10 * k;
+    toolbarTop = below + 44 * k > canvas.height ? Math.max(0, b.y - 54 * k) : below;
+  } else {
+    /* 開了四邊的控點：避開所有控點（含轉到下方的旋轉控點）；上下都放不下時放下方 */
+    const hb = handlesBounds(p, k);
+    const below = hb.y + hb.height + 10 * k;
+    const above = hb.y - 54 * k;
+    toolbarTop = below + 44 * k > canvas.height && above >= 0 ? above : below;
+  }
   return (
     <>
       <div
@@ -724,49 +811,32 @@ function Frame({
           );
         })}
         {edges
-          ? EDGES.map((ed) => {
-              const [ax, ay] = EDGE_AT[ed];
-              /*
-               * 長條形的控點（沿著邊），一眼看得出和四角不同。長度最多 1.6 個角的控點，邊短時縮短
-               * （扣掉兩角的控點之後的 8 成）。短到放不下（不到 0.6 個控點，例如細長的塗黑條的左右兩邊）時，
-               * 改放在那一邊的外側（不和四角重疊）；上邊的外側是旋轉控點，所以那時只放下邊。
-               */
-              const long = ed === 'n' || ed === 's';
-              const fit = Math.min(handle * 1.6, ((long ? p.width : p.height) - handle) * 0.8);
-              const outside = fit < handle * 0.6;
-              if (outside && ed === 'n') return null;
-              const len = outside ? handle : fit;
-              const hw = long ? len : handle * 0.7;
-              const hh = long ? handle * 0.7 : len;
-              const [ox, oy] = outside ? EDGE_OUT[ed] : [0, 0];
-              const gap = handle * 0.9;
-              return (
-                <button
-                  key={ed}
-                  type="button"
-                  tabIndex={-1}
-                  aria-label={`縮放「${s.label}」（${EDGE_LABEL[ed]}）`}
-                  data-sticker-edge={ed}
-                  onPointerDown={(e) => begin(e, s, 'edge', undefined, ed)}
-                  onPointerMove={move}
-                  onPointerUp={end}
-                  onPointerCancel={end}
-                  className={cn(
-                    'pointer-events-auto absolute touch-none rounded-sm border-accent bg-surface shadow-1',
-                    edgeCursor(ed, p.rotation),
-                  )}
-                  data-outside={outside || undefined}
-                  style={{
-                    left: p.width * ax - hw / 2 + ox * gap,
-                    top: p.height * ay - hh / 2 + oy * gap,
-                    width: hw,
-                    height: hh,
-                    borderWidth: 2 * k,
-                    borderStyle: 'solid',
-                  }}
-                />
-              );
-            })
+          ? edgeHandles(p, handle).map((eh) => (
+              <button
+                key={eh.edge}
+                type="button"
+                tabIndex={-1}
+                aria-label={`縮放「${s.label}」（${EDGE_LABEL[eh.edge]}）`}
+                data-sticker-edge={eh.edge}
+                onPointerDown={(e) => begin(e, s, 'edge', undefined, eh.edge)}
+                onPointerMove={move}
+                onPointerUp={end}
+                onPointerCancel={end}
+                className={cn(
+                  'pointer-events-auto absolute touch-none rounded-sm border-accent bg-surface shadow-1',
+                  edgeCursor(eh.edge, p.rotation),
+                )}
+                data-outside={eh.outside || undefined}
+                style={{
+                  left: eh.left,
+                  top: eh.top,
+                  width: eh.width,
+                  height: eh.height,
+                  borderWidth: 2 * k,
+                  borderStyle: 'solid',
+                }}
+              />
+            ))
           : null}
       </div>
       {toolbar && showToolbar ? (

@@ -307,12 +307,14 @@ export const newNewsFields = (): NewsFields => ({ subhead: '', caption: '' });
 
 export function normalizeNews(raw: unknown): NewsFields {
   const o = obj(raw);
+  /* 2026-12-07 補充的兩欄：存檔裡有、而且不是預設（空白、不畫）才有（沒有的那一張和以前逐位元組相同） */
+  const issue = typeof o.issue === 'string' ? oneLine(o.issue, NEWS_TEXT_MAX) : '';
+  const figure = pick(NEWS_FIGURES, o.figure, 'none');
   return {
     subhead: oneLine(o.subhead, NEWS_TEXT_MAX),
     caption: oneLine(o.caption, NEWS_TEXT_MAX),
-    /* 2026-12-07 補充的兩欄：存檔裡有才有（沒有的那一張和以前逐位元組相同） */
-    ...(typeof o.issue === 'string' ? { issue: oneLine(o.issue, NEWS_TEXT_MAX) } : {}),
-    ...(typeof o.figure === 'string' ? { figure: pick(NEWS_FIGURES, o.figure, 'none') } : {}),
+    ...(issue ? { issue } : {}),
+    ...(figure !== 'none' ? { figure } : {}),
   };
 }
 
@@ -541,17 +543,32 @@ export const newTear = (): TearSettings => ({
   seed: 1,
 });
 
+/** 這種撕法有幾片（不撕＝0；碎紙機＝條數） */
+export const tearCount = (mode: TearMode, strips: number): number =>
+  mode === 'none'
+    ? 0
+    : mode === 'h2' || mode === 'v2'
+      ? 2
+      : mode === 'diag3'
+        ? 3
+        : mode === 'cross4'
+          ? 4
+          : strips;
+
 export function normalizeTear(raw: unknown): TearSettings {
   const o = obj(raw);
-  const moved = normalizeMoved(o.moved);
+  const mode = pick(TEAR_MODES, o.mode, 'none');
+  const strips = Math.round(num(o.strips, 6, STRIPS_RANGE.min, STRIPS_RANGE.max));
+  /* 2026-12-07 補充：拖過的碎片（沒拖過的沒有這個欄位）；不撕時、超過這種撕法的片數的丟掉（驗證後修正） */
+  const count = tearCount(mode, strips);
+  const moved = normalizeMoved(o.moved).filter((m) => m.index < count);
   return {
-    mode: pick(TEAR_MODES, o.mode, 'none'),
-    strips: Math.round(num(o.strips, 6, STRIPS_RANGE.min, STRIPS_RANGE.max)),
+    mode,
+    strips,
     rough: Math.round(num(o.rough, 50, 0, 100)),
     gap: Math.round(num(o.gap, 28, GAP_RANGE.min, GAP_RANGE.max)),
     tilt: o.tilt !== false,
     seed: normalizeSeed(o.seed),
-    /* 2026-12-07 補充：拖過的碎片（沒拖過的沒有這個欄位） */
     ...(moved.length ? { moved } : {}),
   };
 }

@@ -216,6 +216,16 @@ describe('貼紙的幾何', () => {
     const rr = resizeFromEdge(r, 'e', { x: 5, y: 80 }, { min: 12, max: 4000 });
     close(rr.width, 130);
     expect(rr.height).toBe(40);
+    /* 給了按下的點：從按下的地方起算（按在離邊 12.6 px 的控點上，往外拖 30 就只多 30，不會一按就跳） */
+    const grab = { x: 150 + 12.6, y: 100 };
+    const g0 = resizeFromEdge(p, 'e', { x: grab.x + 1, y: 100 }, { min: 12, max: 4000 }, grab);
+    close(g0.width, 101);
+    const g30 = resizeFromEdge(p, 'e', { x: grab.x + 30, y: 120 }, { min: 12, max: 4000 }, grab);
+    close(g30.width, 130);
+    close(g30.cx - g30.width / 2, 50);
+    /* 旋轉時沿著貼紙的方向算 */
+    const rg = resizeFromEdge(r, 'e', { x: 0, y: 70 }, { min: 12, max: 4000 }, { x: 0, y: 40 });
+    close(rg.width, 130);
     /* 對邊（左邊，在畫面的上方）的兩角不動 */
     const a2 = placementCorners(rr);
     close(a2.nw.x, anchor.nw.x);
