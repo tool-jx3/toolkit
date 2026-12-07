@@ -23,6 +23,7 @@ import {
   DeskSection,
   MarksSection,
   StatesSection,
+  SummarySection,
   TearSection,
 } from './EvidencePanel';
 import { ListSection } from './ListSection';
@@ -47,6 +48,7 @@ import {
   blankState,
   DATA_VERSION,
   docNow,
+  fitView,
   historyStep,
   prefsNow,
   referencedImages,
@@ -122,6 +124,7 @@ function Settings() {
       label: S.tabs.evidence,
       content: (
         <div className="flex min-w-0 flex-col gap-3">
+          <SummarySection />
           <StatesSection />
           <MarksSection />
           <AgingSection />
@@ -284,6 +287,14 @@ export function App() {
       { keys: 'shift', label: S.keyMarkRotate, group: S.groupMarks },
       { keys: ['arrowleft', 'arrowright'], label: S.keyDivider, group: S.groupCompare },
       { keys: ['home', 'end'], label: S.keyDividerEnds, group: S.groupCompare },
+      /* 2026-12-07 補充：散開的碎片（碎片自己處理方向鍵）、預覽的平移（空白鍵由預覽處理）與看全部 */
+      {
+        keys: ['arrowleft', 'arrowright', 'arrowup', 'arrowdown'],
+        label: S.keyPieceNudge,
+        group: S.groupPieces,
+      },
+      { keys: 'space', label: S.keyPan, group: S.groupPreview },
+      { keys: '0', label: S.keyFit, group: S.groupPreview, handler: fitView },
     ],
     [],
   );

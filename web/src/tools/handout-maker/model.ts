@@ -135,8 +135,11 @@ export const DEFAULT_IMAGE_SIZE = 90;
 export const BG_BLUR_RANGE = { min: 0, max: 20 } as const;
 export const BG_HUE_RANGE = { min: 0, max: 360 } as const;
 export const BG_OPACITY_RANGE = { min: 10, max: 100 } as const;
-/** 匯出倍率（原作固定 2 倍） */
-export const SCALES = [1, 2, 3] as const;
+/**
+ * 匯出倍率（原作固定 2 倍；2026-12-07 加 1.5 倍，參考 KIIN）。1.5 倍的輸出像素＝寬高 × 1.5 四捨五入（outputSize），
+ * QR 碼、桌面上的道具等「整塊貼上」的東西對齊輸出的像素（規格 3.7）。
+ */
+export const SCALES = [1, 1.5, 2, 3] as const;
 export type ExportScale = (typeof SCALES)[number];
 export const DEFAULT_SCALE: ExportScale = 2;
 /** 文字長度上限（以字元計；自訂的防呆） */

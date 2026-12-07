@@ -151,6 +151,48 @@ export function resizeFromCorner(
   };
 }
 
+/** 四邊的中點（只改寬或只改高的控點）：上、右、下、左 */
+export type Edge = 'n' | 'e' | 's' | 'w';
+
+const EDGE_SIGN: Record<Edge, [number, number]> = {
+  n: [0, -1],
+  e: [1, 0],
+  s: [0, 1],
+  w: [-1, 0],
+};
+
+/**
+ * 拖曳一邊中點的控點：左右的邊只改寬、上下的邊只改高，對邊固定（2026-12-07 線索道具產生器加的）。
+ * 長度＝指標在這個方向（跟著貼紙旋轉）上離對邊的投影，夾在 range 內；另一個方向的長度不變。
+ * 給了 `from`（按下的點）時改成「原本的長度＋指標從按下的點沿這個方向移動的距離」：按在離邊有一段距離的控點上，
+ * 長度也不會一按就跳（驗證後修正）。
+ */
+export function resizeFromEdge(
+  start: Placement,
+  edge: Edge,
+  pointer: Point,
+  range: SizeRange,
+  from?: Point,
+): Placement {
+  const [sx, sy] = EDGE_SIGN[edge];
+  const along = sx !== 0 ? start.width : start.height;
+  /* 對邊的中點（固定），與往拖曳的那一邊的單位向量（畫布座標） */
+  const anchor = localToWorld(start, (-sx * start.width) / 2, (-sy * start.height) / 2);
+  const tip = localToWorld(start, (sx * start.width) / 2, (sy * start.height) / 2);
+  const ux = (tip.x - anchor.x) / (along || 1);
+  const uy = (tip.y - anchor.y) / (along || 1);
+  const len = from
+    ? along + (pointer.x - from.x) * ux + (pointer.y - from.y) * uy
+    : (pointer.x - anchor.x) * ux + (pointer.y - anchor.y) * uy;
+  const size = Math.max(range.min, Math.min(range.max, len));
+  return {
+    ...start,
+    ...(sx !== 0 ? { width: size } : { height: size }),
+    cx: anchor.x + (ux * size) / 2,
+    cy: anchor.y + (uy * size) / 2,
+  };
+}
+
 /** 角度正規化到 (−180, 180] */
 export function normalizeAngle(deg: number): number {
   let a = deg % 360;

@@ -17,6 +17,7 @@ import {
   placementCorners,
   pointInPlacement,
   resizeFromCorner,
+  resizeFromEdge,
   rotateTo,
   type SceneNode,
   wrapPlain,
@@ -194,6 +195,43 @@ describe('貼紙的幾何', () => {
     close(small.width, 24);
     const big = resizeFromCorner(p, 'se', { x: 1e6, y: 1e6 }, { min: 12, max: 400 });
     close(big.width, 400);
+  });
+
+  it('四邊縮放（2026-12-07）：只改寬或只改高、對邊不動、跟著旋轉、夾在上下限', () => {
+    const p: Placement = { cx: 100, cy: 100, width: 100, height: 50, rotation: 0 };
+    /* 右邊往右拖 30：寬 130、左邊（x＝50）不動、高不變 */
+    const e = resizeFromEdge(p, 'e', { x: 180, y: 140 }, { min: 12, max: 4000 });
+    expect([e.width, e.height, e.cx - e.width / 2, e.cy]).toEqual([130, 50, 50, 100]);
+    /* 上邊往上拖 10：高 60、下邊（y＝125）不動、寬不變 */
+    const n = resizeFromEdge(p, 'n', { x: 0, y: 65 }, { min: 12, max: 4000 });
+    expect([n.width, n.height, n.cx, n.cy + n.height / 2]).toEqual([100, 60, 100, 125]);
+    /* 左邊拖過右邊：夾在最小 12，右邊不動 */
+    const w = resizeFromEdge(p, 'w', { x: 400, y: 100 }, { min: 12, max: 4000 });
+    expect([w.width, w.cx + w.width / 2]).toEqual([12, 150]);
+    /* 下邊拖很遠：夾在最大 */
+    expect(resizeFromEdge(p, 's', { x: 100, y: 1e6 }, { min: 12, max: 300 }).height).toBe(300);
+    /* 旋轉 90°：「右邊」在畫面的下方，往下拖改的是寬 */
+    const r: Placement = { cx: 0, cy: 0, width: 100, height: 40, rotation: 90 };
+    const anchor = placementCorners(r);
+    const rr = resizeFromEdge(r, 'e', { x: 5, y: 80 }, { min: 12, max: 4000 });
+    close(rr.width, 130);
+    expect(rr.height).toBe(40);
+    /* 給了按下的點：從按下的地方起算（按在離邊 12.6 px 的控點上，往外拖 30 就只多 30，不會一按就跳） */
+    const grab = { x: 150 + 12.6, y: 100 };
+    const g0 = resizeFromEdge(p, 'e', { x: grab.x + 1, y: 100 }, { min: 12, max: 4000 }, grab);
+    close(g0.width, 101);
+    const g30 = resizeFromEdge(p, 'e', { x: grab.x + 30, y: 120 }, { min: 12, max: 4000 }, grab);
+    close(g30.width, 130);
+    close(g30.cx - g30.width / 2, 50);
+    /* 旋轉時沿著貼紙的方向算 */
+    const rg = resizeFromEdge(r, 'e', { x: 0, y: 70 }, { min: 12, max: 4000 }, { x: 0, y: 40 });
+    close(rg.width, 130);
+    /* 對邊（左邊，在畫面的上方）的兩角不動 */
+    const a2 = placementCorners(rr);
+    close(a2.nw.x, anchor.nw.x);
+    close(a2.nw.y, anchor.nw.y);
+    close(a2.sw.x, anchor.sw.x);
+    close(a2.sw.y, anchor.sw.y);
   });
 
   it('旋轉：依指標相對中心的角度變化；Shift 時吸附到 15°', () => {

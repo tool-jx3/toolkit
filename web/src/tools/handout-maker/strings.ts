@@ -218,7 +218,7 @@ export const S = {
   snapHint: '寬、高都取 24 px 的倍數（CCFOLIA 的一格），放進房間時剛好佔整數格。',
   cells: (w: number, h: number) => `${w} × ${h} 格`,
   sizeNote: (w: number, h: number, scale: number) =>
-    `匯出 ${scale} 倍：${(w * scale).toLocaleString('en-US')} × ${(h * scale).toLocaleString('en-US')} px`,
+    `匯出 ${scale} 倍：${Math.round(w * scale).toLocaleString('en-US')} × ${Math.round(h * scale).toLocaleString('en-US')} px`,
   sizeStepUp: (what: string) => `${what}：增加`,
   sizeStepDown: (what: string) => `${what}：減少`,
 
@@ -312,6 +312,13 @@ export const S = {
   groupCompare: '左右比較的分隔線',
   keyDivider: '往左／往右 5%',
   keyDividerEnds: '移到最左／最右',
+  /* 預覽的平移（2026-12-07 補充） */
+  groupPreview: '預覽',
+  keyPan: '按住：拖曳平移預覽（游標在預覽上時）',
+  keyFit: '看全部（符合畫面）',
+  groupPieces: '散開的碎片（選取時）',
+  keyPieceNudge: '移動 1 px（Shift 10 px）',
+  handTool: '手形：拖曳平移預覽（按住空白鍵也可以）',
 
   /* ---------- 專案 ---------- */
   projectOpened: '已開啟專案檔',
@@ -374,9 +381,32 @@ export const S = {
   compareLeft: '發現時',
   scatterLabel: '碎片',
   scatterViews: { assembled: '合起來編輯', scattered: '散開確認' },
-  scatterNote: '散開確認時不能編輯證據小物，切回「合起來編輯」再改。',
+  scatterNote:
+    '散開確認時不能編輯證據小物，切回「合起來編輯」再改。可以拖曳每一片（點一下選取後方向鍵移動 1 px、Shift 10 px），散開的 PNG 照拖過的位置；碎片 ZIP 不受影響。',
+  piecesReset: '排回原位',
+  piecesResetHint: '拖過的碎片回到照間距排的位置。',
+  pieceLayer: '散開的碎片（可以拖曳）',
+  pieceLabel: (n: number) => `碎片 ${n}（拖曳或方向鍵移動）`,
   markLayer: '證據小物的操作層',
   markToolbar: '證據小物的工具',
+
+  /* 資料摘要（2026-12-07 補充，規格 F79） */
+  secSummary: '資料摘要',
+  sumTheme: '主題',
+  sumMarks: '證據小物',
+  sumBars: '塗黑條',
+  sumCensor: '本文塗黑',
+  sumUv: 'UV 才看得到',
+  sumTear: '撕碎',
+  sumCount: (n: number, unit: string) => `${n} ${unit}`,
+  sumNoCensorSms: '—（簡訊）',
+  sumNoTear: '不撕',
+  sumDecoded: '解讀後',
+  sumDecodedNone: '解讀後沒有變化。',
+  sumDecodedCensor: (n: number) => `本文的塗黑 ${n} 段顯示原文`,
+  sumDecodedBars: (n: number) => `拿掉塗黑條 ${n} 條`,
+  sumDecodedCorrupt: (n: number) => `損壞的訊息 ${n} 則還原`,
+  sumDecodedRecalled: (n: number) => `收回的訊息 ${n} 則還原`,
 
   secStates: '三種狀態',
   statesHint:
@@ -386,7 +416,7 @@ export const S = {
 
   secMarks: '證據小物',
   marksHint:
-    '加在畫面中央；在預覽上拖曳移動、拉四角縮放、拉上面的圓鈕旋轉（Shift 每 15°）。選取後方向鍵移動（Shift 10 px）、Delete 刪除、Esc 取消選取。',
+    '加在畫面中央；在預覽上拖曳移動、拉四角縮放（比例不變）、拉四邊只改寬或高、拉上面的圓鈕旋轉（Shift 每 15°）。選取後方向鍵移動（Shift 10 px）、Delete 刪除、Esc 取消選取；鍵盤改寬高用下面的「寬」「高」（↑↓ 1 px、Shift 10 px）。',
   markNames: {
     redact: '塗黑條',
     circle: '手寫紅圈',
@@ -474,6 +504,14 @@ export const S = {
     '字從上往下、行從右往左；句讀在字格正中央，括號與破折號轉向，一兩位的半形數字橫排在一格。',
   newsVerticalHint:
     '直書三段：大標兩行（標題在第一個空白處分行）、小標、照片與說明、本文排成上中下三段。',
+  /* 號數・版面與預設剪影（2026-12-07 補充） */
+  newsIssue: '號數・版面',
+  newsIssuePlaceholder: '例：第 12345 號　第 3 版',
+  newsIssueHint: '寫在日期列：放得下時號數靠左、日期靠右；空白時不畫。',
+  newsFigure: '沒有附圖時畫剪影',
+  newsFigureHint: '在照片的位置畫一張本站畫的佔位剪影；放了附圖就畫附圖。',
+  newsFigureKind: '剪影',
+  newsFigures: { person: '人形', scene: '現場' },
   newsSubhead: '小標',
   newsSubheadPlaceholder: '例：碼頭再傳鐘聲　居民徹夜難眠',
   newsCaption: '照片說明',
@@ -530,6 +568,15 @@ export const S = {
   exportStateHint: '和預覽上方的「狀態」是同一個設定。',
   packHint:
     '發現時與解讀後的 PNG（有 UV 的東西時加 UV・魯米諾）、撕碎時加碎片，再加 GM 用文字，打包成一個 ZIP。',
+  /* 證據包的內容勾選（2026-12-07 補充） */
+  packParts: '證據包的內容',
+  packPartsHint:
+    '發現時與解讀後的 PNG 一定有。這些勾選會記住，套用到每一張（記在這個瀏覽器，不存進專案檔）。',
+  packUv: 'UV・魯米諾版',
+  packUvNone: 'UV・魯米諾版（這一張沒有 UV 下才看得到的東西）',
+  packGm: 'GM 用文字',
+  packPieces: '碎片（發現時）與位置清單',
+  packPiecesNone: '碎片（這一張沒有撕碎）',
   piecesHint:
     '每片一個透明 PNG（裁掉空白、不旋轉、不帶桌面）＋位置清單（碎片位置.json），照上面的狀態。',
   piecesOff: '「證據」分頁的撕法選了之後才有碎片。',

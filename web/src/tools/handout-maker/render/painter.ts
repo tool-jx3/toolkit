@@ -36,6 +36,11 @@ export interface PaintEnv {
   state?: ViewState;
   /** 小物底下那一層的快取（預覽拖曳證據小物時用；匯出不給）：見 `UnderLayer` */
   under?: { layer: UnderLayer; key: string };
+  /**
+   * 整塊貼上的東西（QR 碼、桌面上的道具、不傾斜的散開碎片）對齊輸出的像素（2026-12-07 補充：匯出 1.5 倍時給 true）。
+   * 只在倍率不是整數時有作用；縮圖不給，照以前的畫法。
+   */
+  pixelSnap?: boolean;
 }
 
 /**

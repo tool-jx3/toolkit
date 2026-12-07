@@ -331,7 +331,14 @@ test('元件展示頁：格子幾何（core/grid）的示範', async ({ page }) 
   await expect(info).toContainText('起點 (0, 0)');
   await expect(info).toContainText('距離 0 格');
   await page.getByRole('radio', { name: '方格', exact: true }).click();
-  await page.mouse.move(box.x + (100 * box.width) / 320, box.y + (40 * box.height) / 200);
+  /*
+   * 點選項時 Playwright 先把它捲進畫面（設定欄是自己捲動的區塊），畫布可能被推到視窗外：
+   * 移滑鼠之前把畫布捲回畫面裡、重新量位置（視窗外的座標收不到滑鼠事件）
+   */
+  await demo.scrollIntoViewIfNeeded();
+  const box2 = await demo.boundingBox();
+  if (!box2) throw new Error('沒有示範畫布');
+  await page.mouse.move(box2.x + (100 * box2.width) / 320, box2.y + (40 * box2.height) / 200);
   await expect(info).toContainText('滑鼠所在 (3, 1)');
   expect(errors).toEqual([]);
 });

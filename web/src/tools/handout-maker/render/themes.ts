@@ -5,6 +5,7 @@
  * 每個主題先決定外形（剪裁）、鋪底（背景色→質感→背景圖），再畫內容與框。座標是畫面 px。
  */
 import { measureWidth } from '@/core/scene';
+import { newsFigure } from '../evidence';
 import { DECOR_SANS, DECOR_SERIF } from '../fonts';
 import { bubbleLayout, newspaperColumns } from '../layout';
 import { parseSms } from '../markup';
@@ -23,6 +24,7 @@ import {
   type TextStyle,
 } from './canvas';
 import { chatPhone, chatShape } from './chat';
+import { drawFigure, FIGURE_RATIO } from './figure';
 import { manuscript } from './manuscript';
 import { newspaperVertical } from './newsv';
 import type { Painter } from './painter';
@@ -255,7 +257,14 @@ function newspaper(p: Painter): void {
   hline(ctx, x, y, w, 3, ink);
   y += 3;
   const date = h.extra.dateline.trim();
-  if (date) {
+  const issue = (h.news?.issue ?? '').trim();
+  if (issue) {
+    /* 號數・版面（2026-12-07 補充，規格 F80）：和日期列同一列（號數靠左、日期靠右），放不下時分兩列置中 */
+    const ds = p.style({ size: 11, lineHeight: 1.5, letterSpacing: 2 });
+    y += 5;
+    y += issueRow(p, issue, date, x, y, w, ds);
+    y += 5;
+  } else if (date) {
     const ds = p.style({ size: 11, lineHeight: 1.5, letterSpacing: 2 });
     y += 5;
     y += p.title(date, x, y, w, ds, 'center');
@@ -275,12 +284,43 @@ function newspaper(p: Painter): void {
   }
   const ih = p.imageBlock(x, y, w, { radius: 2 });
   if (ih) y += ih + 16;
+  /* 沒有附圖時的剪影（2026-12-07 補充，規格 F80）：附圖的寬（大小 %）、高＝寬 × 0.6 */
+  const fig = h.image ? null : newsFigure(h.news);
+  if (fig) {
+    const fw = Math.round((w * h.imageSize) / 100);
+    const fh = Math.round(fw * FIGURE_RATIO.horizontal);
+    drawFigure(ctx, x + Math.round((w - fw) / 2), y, fw, fh, fig, ink);
+    y += fh + 16;
+  }
   if (p.check(y, bottom))
     p.body(x, y, w, bottom, p.style({ size: h.fontSize, lineHeight: 1.65 }), h.align, {
       columns: newspaperColumns(W),
       gap: 24,
       rule: rgba(ink, 0.35),
     });
+}
+
+/** 號數・版面與日期列：一列放得下時號數靠左、日期靠右，否則日期、號數各一列置中；回傳高度 */
+function issueRow(
+  p: Painter,
+  issue: string,
+  date: string,
+  x: number,
+  y: number,
+  w: number,
+  s: TextStyle,
+): number {
+  const left = p.flowPlain(issue, s, w);
+  const right = date ? p.flowPlain(date, s, w, 'right') : [];
+  const gap = 16;
+  if (left.length === 1 && right.length <= 1 && left[0].width + (right[0]?.width ?? 0) + gap <= w) {
+    p.drawRows(left, x, y, s);
+    p.drawRows(right, x, y, s);
+    return rowHeight(s);
+  }
+  let hgt = date ? p.title(date, x, y, w, s, 'center') : 0;
+  hgt += p.title(issue, x, y + hgt, w, s, 'center');
+  return hgt;
 }
 
 /* ---------- 通緝令 ---------- */
