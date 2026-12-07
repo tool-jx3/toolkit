@@ -251,6 +251,9 @@ test.describe('CoC 劇本排版工具', () => {
       '「POW×3」：6 版「屬性 ×N」的檢定',
     );
     await dlg.getByRole('button', { name: '換算' }).click();
+    /* 換算在對話框關掉後的下一個畫格才寫進內文：等完成的通知再讀（同上面選取一行的那次） */
+    await expect(dlg).toBeHidden();
+    await expect(toast(page, '已換算 11 個數值（可以用 Ctrl＋Z 復原）')).toBeVisible();
     const all = (await source(page).inputValue()).split('\n');
     expect(all[4]).toBe('| 45 | 55 | 60 | 40 | 35 | 65 | 50 | 45 |');
     expect(all[8]).toBe('| 12 | 10 | 50 | -1 | 【導航】60％ |');
