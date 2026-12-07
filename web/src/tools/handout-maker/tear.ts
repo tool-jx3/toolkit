@@ -296,6 +296,59 @@ export function scatterPlaces(t: TearSettings, g: TearGeometry): ScatterPlace[] 
   });
 }
 
+/** 一片的範圍（畫面 px） */
+export interface Bounds {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/**
+ * 每一片在整張裡的範圍（畫面 px；依切線算，不看像素，所以和倍率無關）：沿著切線每 1 px 取一次位置，
+ * 再各往外多 1 px（取樣之間的起伏、像素的邊）。比實際的碎片大一點，散開時拖過的碎片要多大的畫面用它算（2026-12-07 補充）。
+ */
+export function pieceBounds(g: TearGeometry, W: number, H: number): Bounds[] {
+  const span = (c: Cut) => {
+    const len = c.dir === 'v' ? H : W;
+    let lo = Number.POSITIVE_INFINITY;
+    let hi = Number.NEGATIVE_INFINITY;
+    for (let t = 0; t <= len; t++) {
+      const v = cutAt(c, t, len);
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
+    }
+    return { lo: lo - 1, hi: hi + 1 };
+  };
+  const clip = (b: Bounds): Bounds => ({
+    x0: Math.max(0, b.x0),
+    y0: Math.max(0, b.y0),
+    x1: Math.min(W, b.x1),
+    y1: Math.min(H, b.y1),
+  });
+  if (g.layout === 'grid') {
+    const hs = span(g.cuts[0]);
+    const vs = span(g.cuts[1]);
+    return [0, 1, 2, 3].map((k) => {
+      const right = k % 2 === 1;
+      const below = k >= 2;
+      return clip({
+        x0: right ? vs.lo : 0,
+        x1: right ? W : vs.hi,
+        y0: below ? hs.lo : 0,
+        y1: below ? H : hs.hi,
+      });
+    });
+  }
+  const spans = g.cuts.map(span);
+  const horizontal = g.cuts[0]?.dir === 'h';
+  return Array.from({ length: g.count }, (_, k) => {
+    const lo = k > 0 ? spans[k - 1].lo : 0;
+    const hi = k < spans.length ? spans[k].hi : horizontal ? H : W;
+    return clip(horizontal ? { x0: 0, x1: W, y0: lo, y1: hi } : { x0: lo, x1: hi, y0: 0, y1: H });
+  });
+}
+
 /** 散開時整張要多留的邊（畫面 px）：左右、上下 */
 export function scatterPad(
   t: TearSettings,
@@ -311,4 +364,53 @@ export function scatterPad(
     x: ((cols - 1) * t.gap) / 2 + tilt + shadow,
     y: ((rows - 1) * t.gap) / 2 + tilt + shadow,
   };
+}
+
+/** 散開時四周多留的邊（畫面 px）：左、上、右、下；拖過的碎片超出照間距排的範圍時，那一邊再加大 */
+export interface ScatterBox {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/** 碎片的影子與留白（模糊 6＋往下 2） */
+const SHADOW_ROOM = 8;
+
+/**
+ * 散開時的四邊留白（2026-12-07 補充，規格 F76、3.17）：沒拖過時左右都是 ceil(scatterPad.x)、上下都是 ceil(scatterPad.y)（同以前）；
+ * 拖過的碎片（依它的範圍、傾斜、位移，加影子的 8 px）超出時，超出的那一邊加大到放得下（取整數），其他邊不變。
+ */
+export function scatterBox(
+  t: TearSettings,
+  g: TearGeometry,
+  W: number,
+  H: number,
+  moved: readonly { index: number; dx: number; dy: number }[] = t.moved ?? [],
+): ScatterBox {
+  const pad = scatterPad(t, g, W, H);
+  const px = Math.ceil(pad.x);
+  const py = Math.ceil(pad.y);
+  const box: ScatterBox = { left: px, top: py, right: px, bottom: py };
+  if (!moved.length) return box;
+  const places = scatterPlaces(t, g);
+  const bounds = pieceBounds(g, W, H);
+  for (const m of moved) {
+    const b = bounds[m.index];
+    const pl = places[m.index];
+    if (!b || !pl) continue;
+    const sin = Math.abs(Math.sin((pl.rot * Math.PI) / 180));
+    /* 繞碎片自己的中心轉：x 方向最多多出 高 × sin ÷ 2，y 方向 寬 × sin ÷ 2 */
+    const ex = ((b.y1 - b.y0) * sin) / 2 + SHADOW_ROOM;
+    const ey = ((b.x1 - b.x0) * sin) / 2 + SHADOW_ROOM;
+    const x0 = b.x0 + pl.dx + m.dx - ex;
+    const x1 = b.x1 + pl.dx + m.dx + ex;
+    const y0 = b.y0 + pl.dy + m.dy - ey;
+    const y1 = b.y1 + pl.dy + m.dy + ey;
+    box.left = Math.max(box.left, Math.ceil(-x0));
+    box.right = Math.max(box.right, Math.ceil(x1 - W));
+    box.top = Math.max(box.top, Math.ceil(-y0));
+    box.bottom = Math.max(box.bottom, Math.ceil(y1 - H));
+  }
+  return box;
 }

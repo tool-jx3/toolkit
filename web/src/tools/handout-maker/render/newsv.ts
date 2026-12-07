@@ -2,8 +2,9 @@
  * 報紙直書（2026-12-07，規格 F56、3.15；版面本站自己設計）：報頭與日期列照橫書，下面分上中下三段：
  * 右邊上兩段是大標兩行（字級配合高度）與小標，左上是照片與照片說明，本文直書依段由右往左排、排滿一段換下一段。
  */
-import { newNewsFields } from '../evidence';
+import { newNewsFields, newsFigure } from '../evidence';
 import { rgba, type TextStyle } from './canvas';
+import { drawFigure, FIGURE_RATIO } from './figure';
 import type { Painter } from './painter';
 import { hline, vline } from './surface';
 import { columnPitch, drawColumn, flowVerticalPlain, type VRegion, verticalBody } from './vertical';
@@ -74,23 +75,28 @@ export function newspaperVertical(p: Painter, x: number, y: number, w: number, b
     vline(ctx, Math.round(right - blockW - 8), y, blockH, 1, rgba(ink, 0.35));
     blockW += 16;
   }
-  /* 照片與說明：左上（第一段） */
+  /* 照片與說明：左上（第一段）；沒有附圖時的剪影（2026-12-07 補充，規格 F80）也放在這裡，寬高比 4：3 */
   let picW = 0;
   const img = p.env.image && h.image ? p.env.image : null;
-  if (img) {
+  const fig = h.image ? null : newsFigure(news);
+  if (img || fig) {
     const cap = news.caption.trim();
     const cs = p.style({ size: 11, lineHeight: 1.45, color: rgba(ink, 0.85) });
     const capRows = cap ? p.flowPlain(cap, cs, 9999).length : 0;
     const maxW = Math.max(40, (w - blockW) * 0.46 * (h.imageSize / 90));
     const capH = cap ? Math.min(2, capRows) * cs.size * cs.lineHeight + 4 : 0;
     const maxH = Math.max(24, bandH - capH);
-    let pw = Math.min(maxW, img.width);
-    let ph = (pw * img.height) / img.width;
+    const nat = img
+      ? { width: img.width, height: img.height }
+      : { width: maxW, height: maxW * FIGURE_RATIO.vertical };
+    let pw = Math.min(maxW, nat.width);
+    let ph = (pw * nat.height) / nat.width;
     if (ph > maxH) {
       ph = maxH;
-      pw = (ph * img.width) / img.height;
+      pw = (ph * nat.width) / nat.height;
     }
-    p.drawImage(x, y, pw, ph, { radius: 0, border: rgba(ink, 0.5) });
+    if (img) p.drawImage(x, y, pw, ph, { radius: 0, border: rgba(ink, 0.5) });
+    else if (fig) drawFigure(ctx, x, y, Math.round(pw), Math.round(ph), fig, ink);
     if (cap) {
       const rows = p.flowPlain(cap, cs, Math.max(20, pw)).slice(0, 2);
       p.drawRows(rows, x, y + ph + 4, cs);

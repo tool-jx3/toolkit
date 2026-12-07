@@ -286,11 +286,19 @@ export function normalizeDoc(raw: unknown): DocFields {
 
 /* ---------- 報紙直書 ---------- */
 
+/** 沒有附圖時照片位置的剪影（2026-12-07 補充，規格 F80）：不畫、人形、現場 */
+export const NEWS_FIGURES = ['none', 'person', 'scene'] as const;
+export type NewsFigure = (typeof NEWS_FIGURES)[number];
+
 export interface NewsFields {
   /** 小標 */
   subhead: string;
   /** 照片說明 */
   caption: string;
+  /** 號數・版面（2026-12-07 補充；只在填過時有，橫書與直書都畫在日期列） */
+  issue?: string;
+  /** 沒有附圖時照片位置的剪影（2026-12-07 補充；只在動過時有，沒有＝不畫） */
+  figure?: NewsFigure;
 }
 
 export const NEWS_TEXT_MAX = 120;
@@ -299,8 +307,18 @@ export const newNewsFields = (): NewsFields => ({ subhead: '', caption: '' });
 
 export function normalizeNews(raw: unknown): NewsFields {
   const o = obj(raw);
-  return { subhead: oneLine(o.subhead, NEWS_TEXT_MAX), caption: oneLine(o.caption, NEWS_TEXT_MAX) };
+  return {
+    subhead: oneLine(o.subhead, NEWS_TEXT_MAX),
+    caption: oneLine(o.caption, NEWS_TEXT_MAX),
+    /* 2026-12-07 補充的兩欄：存檔裡有才有（沒有的那一張和以前逐位元組相同） */
+    ...(typeof o.issue === 'string' ? { issue: oneLine(o.issue, NEWS_TEXT_MAX) } : {}),
+    ...(typeof o.figure === 'string' ? { figure: pick(NEWS_FIGURES, o.figure, 'none') } : {}),
+  };
 }
+
+/** 這一張的剪影（沒有附圖、而且打開剪影時；不畫時 null） */
+export const newsFigure = (n: NewsFields | undefined): Exclude<NewsFigure, 'none'> | null =>
+  n?.figure && n.figure !== 'none' ? n.figure : null;
 
 /* ---------- 簡訊的演出 ---------- */
 
@@ -449,6 +467,13 @@ export function normalizeChat(raw: unknown): ChatSettings {
 export const TEAR_MODES = ['none', 'h2', 'v2', 'diag3', 'cross4', 'shred'] as const;
 export type TearMode = (typeof TEAR_MODES)[number];
 
+/** 散開時拖過的一片（2026-12-07 補充，規格 F76）：第幾片（0 起）、從照間距排好的位置再挪多少（畫面 px，整數） */
+export interface PieceOffset {
+  index: number;
+  dx: number;
+  dy: number;
+}
+
 export interface TearSettings {
   mode: TearMode;
   /** 碎紙機的條數 */
@@ -460,10 +485,52 @@ export interface TearSettings {
   /** 散開時隨機傾斜 */
   tilt: boolean;
   seed: number;
+  /** 散開時拖過的碎片（只在拖過時有；依 index 排序，沒挪的不記） */
+  moved?: PieceOffset[];
 }
 
 export const STRIPS_RANGE = { min: 4, max: 8 } as const;
 export const GAP_RANGE = { min: 8, max: 72 } as const;
+/** 拖過的位移的範圍（畫面 px；介面上再夾在 ±寬、±高） */
+export const PIECE_OFFSET_MAX = 2400;
+/** 最多幾片（碎紙機 8 條） */
+export const PIECES_MAX = 8;
+
+/** 拖過的碎片的整理：index 0～7 的整數、位移取整數夾在 ±2400、同一片只留第一筆、(0, 0) 不記；依 index 排序 */
+export function normalizeMoved(raw: unknown): PieceOffset[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<number>();
+  const out: PieceOffset[] = [];
+  for (const it of raw.slice(0, 64)) {
+    const o = obj(it);
+    const index =
+      typeof o.index === 'number' && Number.isFinite(o.index) ? Math.round(o.index) : -1;
+    if (index < 0 || index >= PIECES_MAX || seen.has(index)) continue;
+    const dx = Math.round(num(o.dx, 0, -PIECE_OFFSET_MAX, PIECE_OFFSET_MAX));
+    const dy = Math.round(num(o.dy, 0, -PIECE_OFFSET_MAX, PIECE_OFFSET_MAX));
+    seen.add(index);
+    if (dx || dy) out.push({ index, dx, dy });
+  }
+  return out.sort((a, b) => a.index - b.index);
+}
+
+/** 第 index 片拖過的位移（沒拖過時 0, 0） */
+export const pieceOffset = (
+  t: TearSettings | undefined,
+  index: number,
+): { dx: number; dy: number } => {
+  const m = t?.moved?.find((x) => x.index === index);
+  return m ? { dx: m.dx, dy: m.dy } : { dx: 0, dy: 0 };
+};
+
+/** 設定第 index 片的位移（(0, 0) 時拿掉；清單空了就拿掉整個欄位） */
+export function setPieceOffset(t: TearSettings, index: number, dx: number, dy: number): void {
+  const list = (t.moved ?? []).filter((x) => x.index !== index);
+  if (dx || dy) list.push({ index, dx: Math.round(dx), dy: Math.round(dy) });
+  list.sort((a, b) => a.index - b.index);
+  if (list.length) t.moved = list;
+  else delete t.moved;
+}
 
 export const newTear = (): TearSettings => ({
   mode: 'none',
@@ -476,6 +543,7 @@ export const newTear = (): TearSettings => ({
 
 export function normalizeTear(raw: unknown): TearSettings {
   const o = obj(raw);
+  const moved = normalizeMoved(o.moved);
   return {
     mode: pick(TEAR_MODES, o.mode, 'none'),
     strips: Math.round(num(o.strips, 6, STRIPS_RANGE.min, STRIPS_RANGE.max)),
@@ -483,6 +551,8 @@ export function normalizeTear(raw: unknown): TearSettings {
     gap: Math.round(num(o.gap, 28, GAP_RANGE.min, GAP_RANGE.max)),
     tilt: o.tilt !== false,
     seed: normalizeSeed(o.seed),
+    /* 2026-12-07 補充：拖過的碎片（沒拖過的沒有這個欄位） */
+    ...(moved.length ? { moved } : {}),
   };
 }
 

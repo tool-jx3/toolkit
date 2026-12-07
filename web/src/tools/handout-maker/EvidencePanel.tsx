@@ -1,6 +1,6 @@
 /**
  * 「證據」分頁（2026-12-07，規格 1.8～1.15）：三種狀態（解讀後保留本文的塗黑）、證據小物（加、清單、屬性欄）、
- * 紙張老化、撕碎與碎紙、現場桌面。
+ * 紙張老化、撕碎與碎紙、現場桌面。2026-12-07 補充：最上面的資料摘要（F79）、撕碎的「排回原位」（F76）。
  */
 import {
   ArrowDown,
@@ -75,12 +75,14 @@ import {
   gesture,
   moveMark,
   removeMark,
+  resetPieces,
   setKeepCensor,
   setView,
   useActiveSel,
   useView,
 } from './store';
 import { S } from './strings';
+import { evidenceSummary } from './summary';
 import { tearGeometry } from './tear';
 
 const textGesture = { onFocus: gesture.begin, onBlur: gesture.commit };
@@ -98,6 +100,59 @@ const ADD_ICONS: Record<MarkAdd, ReactNode> = {
   uvink: <Sparkles />,
   uvseal: <Hexagon />,
 };
+
+/* ---------- 資料摘要（2026-12-07 補充） ---------- */
+
+export function SummarySection() {
+  const h = useActiveSel((x) => ({
+    theme: x.theme,
+    body: x.body,
+    marks: x.marks,
+    keepCensor: x.keepCensor,
+    chat: x.chat,
+    tear: x.tear,
+    width: x.width,
+    height: x.height,
+  }));
+  const sum = evidenceSummary(h);
+  const cells: [string, string, string][] = [
+    ['theme', S.sumTheme, S.themes[sum.theme]],
+    ['marks', S.sumMarks, S.sumCount(sum.marks, '個')],
+    ['bars', S.sumBars, S.sumCount(sum.bars, '條')],
+    ['censor', S.sumCensor, sum.censor === null ? S.sumNoCensorSms : S.sumCount(sum.censor, '段')],
+    ['uv', S.sumUv, S.sumCount(sum.uv, '個')],
+    ['tear', S.sumTear, sum.pieces ? S.sumCount(sum.pieces, '片') : S.sumNoTear],
+  ];
+  const d = sum.decoded;
+  const changes = [
+    d.censor ? S.sumDecodedCensor(d.censor) : '',
+    d.bars ? S.sumDecodedBars(d.bars) : '',
+    d.corrupt ? S.sumDecodedCorrupt(d.corrupt) : '',
+    d.recalled ? S.sumDecodedRecalled(d.recalled) : '',
+  ].filter(Boolean);
+  return (
+    <Section title={S.secSummary}>
+      <dl
+        className="m-0 grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-1.5"
+        data-testid="evidence-summary"
+      >
+        {cells.map(([k, label, value]) => (
+          <div
+            key={k}
+            className="flex min-w-0 flex-col rounded-md border border-border px-2 py-1"
+            data-sum={k}
+          >
+            <dt className="text-xs text-muted">{label}</dt>
+            <dd className="m-0 text-sm font-medium break-words tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="m-0 text-xs text-muted" data-testid="summary-decoded">
+        {changes.length ? `${S.sumDecoded}：${changes.join('、')}。` : S.sumDecodedNone}
+      </p>
+    </Section>
+  );
+}
 
 /* ---------- 三種狀態 ---------- */
 
@@ -537,6 +592,18 @@ export function TearSection() {
           })
         }
       />
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          size="sm"
+          icon={<RotateCcw />}
+          disabled={!on || !t.moved}
+          data-testid="tear-pieces-reset"
+          onClick={resetPieces}
+        >
+          {S.piecesReset}
+        </Button>
+        <span className="text-xs text-muted">{S.piecesResetHint}</span>
+      </div>
     </Section>
   );
 }
