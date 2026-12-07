@@ -6,6 +6,26 @@
  * 座標與大小一律以「畫面 px」計（＝匯出 1 倍的像素）；匯出 2 倍時整張乘 2。
  */
 import { normalizeQrEmbed, type QrEmbed, qrEmbedDefaults } from '@/core/qr';
+import {
+  type Aging,
+  type ChatSettings,
+  type DeskSettings,
+  type DocFields,
+  type Mark,
+  type NewsFields,
+  newDocFields,
+  normalizeAging,
+  normalizeChat,
+  normalizeDesk,
+  normalizeDoc,
+  normalizeMarks,
+  normalizeNews,
+  normalizeTear,
+  type TearSettings,
+} from './evidence';
+import { clipChars, normalizeColor, num, obj, pick, str, unifyNewlines } from './norm';
+
+export { clipChars, normalizeColor, unifyNewlines } from './norm';
 
 /* ---------- 主題 ---------- */
 
@@ -21,6 +41,8 @@ export const THEME_IDS = [
   'terminal',
   'sms',
   'email',
+  /* 2026-12-07：古文書・手記（規格 F52） */
+  'manuscript',
 ] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
@@ -69,6 +91,9 @@ export const TEXTURE_IDS = [
   'dot',
   'noise',
   'fine',
+  /* 2026-12-07：和紙、打字報告紙（規格 F53） */
+  'washi',
+  'report',
 ] as const;
 export type TextureId = (typeof TEXTURE_IDS)[number];
 
@@ -189,6 +214,27 @@ export interface Handout {
   extra: Extras;
   /** QR 碼（只在打開過時有；沒有＝不畫，存檔與輸出和以前相同） */
   qr?: HandoutQr;
+  /*
+   * 2026-12-07 證據資料（規格 1.8～1.16）：下面的欄位都只在用過時有；沒有＝和以前相同。
+   */
+  /** 證據小物 */
+  marks?: Mark[];
+  /** 解讀後保留本文的塗黑（預設解讀後顯示原文） */
+  keepCensor?: boolean;
+  /** 紙張老化 */
+  aging?: Aging;
+  /** 直書（古文書・手記、報紙） */
+  vertical?: boolean;
+  /** 古文書・手記的欄位 */
+  doc?: DocFields;
+  /** 報紙直書的小標、照片說明 */
+  news?: NewsFields;
+  /** 簡訊的演出 */
+  chat?: ChatSettings;
+  /** 撕碎與碎紙 */
+  tear?: TearSettings;
+  /** 現場桌面 */
+  desk?: DeskSettings;
 }
 
 export interface HandoutState {
@@ -216,6 +262,7 @@ export const THEME_DEFAULTS: Record<ThemeId, ThemeDefaults> = {
   terminal: { bg: '#000000', text: '#00ff00', font: 'cubic' },
   sms: { bg: '#ffffff', text: '#333333', font: 'noto-sans' },
   email: { bg: '#ffffff', text: '#333333', font: 'noto-sans' },
+  manuscript: { bg: '#efe4cb', text: '#2f2419', font: 'cactus' },
 };
 
 const DEFAULT_BGS = new Set(Object.values(THEME_DEFAULTS).map((d) => d.bg));
@@ -293,7 +340,33 @@ export const THEME_FIELDS: Record<ThemeId, ThemeFields> = {
     extras: ['from', 'to', 'date'],
     marker: 'censor',
   },
+  manuscript: {
+    title: true,
+    stamp: true,
+    align: true,
+    imageSize: true,
+    extras: [],
+    marker: 'censor',
+  },
 };
+
+/** 紙類的主題（紙張老化只用在這些，規格 F50） */
+export const PAPER_THEMES: ReadonlySet<ThemeId> = new Set([
+  'basic',
+  'memo',
+  'sticky',
+  'polaroid',
+  'newspaper',
+  'wanted',
+  'manuscript',
+]);
+
+/** 可以直書的主題（規格 F54） */
+export const VERTICAL_THEMES: ReadonlySet<ThemeId> = new Set(['newspaper', 'manuscript']);
+
+/** 這張是直書嗎 */
+export const isVertical = (h: Pick<Handout, 'theme' | 'vertical'>): boolean =>
+  !!h.vertical && VERTICAL_THEMES.has(h.theme);
 
 /** 主題專用文字欄的預設（新的一張） */
 export const DEFAULT_EXTRAS: Extras = {
@@ -338,19 +411,6 @@ export function stepSize(v: number, dir: 1 | -1, snap: boolean): number {
 export const gridCells = (px: number): number => px / GRID_PX;
 
 /* ---------- 配色 ---------- */
-
-const HEX6 = /^#[0-9a-f]{6}$/;
-const HEX8 = /^#[0-9a-f]{8}$/;
-
-/** 顏色整理：#rgb、#rrggbb、#rrggbbaa（alpha 時）轉小寫；看不懂的用預設 */
-export function normalizeColor(v: unknown, fallback: string, alpha = false): string {
-  if (typeof v !== 'string') return fallback;
-  let s = v.trim().toLowerCase();
-  if (/^#[0-9a-f]{3}$/.test(s)) s = `#${[...s.slice(1)].map((c) => c + c).join('')}`;
-  if (HEX6.test(s)) return s;
-  if (alpha && HEX8.test(s)) return s.endsWith('ff') ? s.slice(0, 7) : s;
-  return fallback;
-}
 
 /**
  * 換主題時的配色：目前的背景色與文字色都還是「某個主題的預設」時，換成新主題的預設（同原作）；
@@ -403,29 +463,12 @@ export function blankHandout(theme: ThemeId = 'basic', id = newHandoutId()): Han
     bgColor: d.bg,
     textColor: d.text,
     extra: { ...DEFAULT_EXTRAS },
+    /* 古文書・手記（2026-12-07）：羊皮紙、欄位的預設；其他主題的新的一張和以前相同 */
+    ...(theme === 'manuscript' ? { texture: 'parchment' as const, doc: newDocFields() } : {}),
   };
 }
 
 /* ---------- 整理存檔 ---------- */
-
-const obj = (v: unknown): Record<string, unknown> =>
-  v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
-const str = (v: unknown): string => (typeof v === 'string' ? v : '');
-const num = (v: unknown, fallback: number, min: number, max: number): number => {
-  const n = typeof v === 'number' && Number.isFinite(v) ? v : fallback;
-  return Math.min(max, Math.max(min, n));
-};
-const pick = <T extends string>(list: readonly T[], v: unknown, fallback: T): T =>
-  list.includes(v as T) ? (v as T) : fallback;
-
-/** 依字元（不是 UTF-16）截斷 */
-export const clipChars = (s: string, max: number): string => {
-  const chars = Array.from(s);
-  return chars.length > max ? chars.slice(0, max).join('') : s;
-};
-
-/** 換行統一成 \n */
-export const unifyNewlines = (s: string): string => s.replace(/\r\n?/g, '\n');
 
 function normalizeImage(v: unknown): ImageRef | null {
   const o = obj(v);
@@ -482,7 +525,23 @@ export function normalizeHandout(raw: unknown, id?: string): Handout {
     textColor: normalizeColor(o.textColor, d.textColor),
     extra,
     ...(o.qr && typeof o.qr === 'object' ? { qr: normalizeHandoutQr(o.qr) } : {}),
+    ...normalizeEvidence(o),
   };
+}
+
+/** 2026-12-07 的選填欄位：存檔裡有才有（沒有的那一張和以前逐位元組相同） */
+function normalizeEvidence(o: Record<string, unknown>): Partial<Handout> {
+  const out: Partial<Handout> = {};
+  if (Array.isArray(o.marks)) out.marks = normalizeMarks(o.marks);
+  if (typeof o.keepCensor === 'boolean') out.keepCensor = o.keepCensor;
+  if (o.aging && typeof o.aging === 'object') out.aging = normalizeAging(o.aging);
+  if (typeof o.vertical === 'boolean') out.vertical = o.vertical;
+  if (o.doc && typeof o.doc === 'object') out.doc = normalizeDoc(o.doc);
+  if (o.news && typeof o.news === 'object') out.news = normalizeNews(o.news);
+  if (o.chat && typeof o.chat === 'object') out.chat = normalizeChat(o.chat);
+  if (o.tear && typeof o.tear === 'object') out.tear = normalizeTear(o.tear);
+  if (o.desk && typeof o.desk === 'object') out.desk = normalizeDesk(o.desk);
+  return out;
 }
 
 /** QR 碼的整理（缺欄位補預設、超出範圍夾回） */

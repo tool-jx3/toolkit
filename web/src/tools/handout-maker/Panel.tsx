@@ -80,6 +80,7 @@ import {
   usePrefs,
 } from './store';
 import { S } from './strings';
+import { ManuscriptFields, NewsFields, PhoneSection } from './ThemeExtras';
 
 /** 文字欄：聚焦到離開算一步復原 */
 const textGesture = { onFocus: gesture.begin, onBlur: gesture.commit };
@@ -172,8 +173,15 @@ function TitleField() {
 
 /** 本文（打字時只有這一塊重畫） */
 function BodyField() {
-  const h = useActiveSel((x) => ({ theme: x.theme, body: x.body }));
+  const h = useActiveSel((x) => ({ theme: x.theme, body: x.body, list: !!x.chat?.list }));
   const sms = THEME_FIELDS[h.theme].marker === 'sent';
+  /* 簡訊逐則編輯中（2026-12-07）：本文不使用，訊息在「手機畫面」的清單 */
+  if (sms && h.list)
+    return (
+      <p className="m-0 text-xs text-muted" data-testid="body-list-note">
+        {S.bodyListNote}
+      </p>
+    );
   const count = Array.from(h.body).length;
   return (
     <Field
@@ -275,14 +283,19 @@ function SizeStampAlign() {
 export function TextSection() {
   const theme = useActiveSel((x) => x.theme);
   return (
-    <Section title={S.secText}>
-      <TitleField />
-      {THEME_FIELDS[theme].extras.map((k) => (
-        <ExtraField key={k} k={k} />
-      ))}
-      <BodyField />
-      <SizeStampAlign />
-    </Section>
+    <>
+      <Section title={S.secText}>
+        <TitleField />
+        {THEME_FIELDS[theme].extras.map((k) => (
+          <ExtraField key={k} k={k} />
+        ))}
+        {theme === 'manuscript' ? <ManuscriptFields /> : null}
+        {theme === 'newspaper' ? <NewsFields /> : null}
+        <BodyField />
+        <SizeStampAlign />
+      </Section>
+      {theme === 'sms' ? <PhoneSection /> : null}
+    </>
   );
 }
 

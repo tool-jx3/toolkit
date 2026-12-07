@@ -6,7 +6,7 @@
 import { Redo2, Undo2 } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef } from 'react';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
-import { getTool, hrefToTool } from '@/registry';
+import { getTool, hrefToTool, type Inspiration } from '@/registry';
 import {
   type ExportPanelHandle,
   IconButton,
@@ -18,6 +18,13 @@ import {
   WindowDrop,
   withShortcut,
 } from '@/ui';
+import {
+  AgingSection,
+  DeskSection,
+  MarksSection,
+  StatesSection,
+  TearSection,
+} from './EvidencePanel';
 import { ListSection } from './ListSection';
 import {
   BgSection,
@@ -44,10 +51,12 @@ import {
   referencedImages,
   resetAll,
   setPrefs,
+  setView,
   type TabId,
   TOOL_ID,
   useDoc,
   usePrefs,
+  viewNow,
 } from './store';
 import { S } from './strings';
 
@@ -104,6 +113,19 @@ function Settings() {
           <ImageSection onFiles={(f) => load('image', f)} />
           <BgSection onFiles={(f) => load('bg', f)} />
           <QrSection onIconFiles={(f) => load('qr', f)} />
+        </div>
+      ),
+    },
+    {
+      value: 'evidence',
+      label: S.tabs.evidence,
+      content: (
+        <div className="flex min-w-0 flex-col gap-3">
+          <StatesSection />
+          <MarksSection />
+          <AgingSection />
+          <TearSection />
+          <DeskSection />
         </div>
       ),
     },
@@ -199,6 +221,12 @@ function Usage() {
   );
 }
 
+/** 頁尾的靈感來源：registry 的一項＋KIIN（2026-12-07，證據資料的功能參考；規格 D48） */
+const INSPIRATIONS = [
+  ...(getTool(TOOL_ID)?.inspiration ? [getTool(TOOL_ID)?.inspiration as Inspiration] : []),
+  { name: S.kiinName, url: S.kiinUrl },
+];
+
 declare global {
   interface Window {
     __handoutMaker?: unknown;
@@ -212,6 +240,8 @@ function useTestHook() {
       doc: () => docNow(),
       prefs: () => prefsNow(),
       active: () => activeNow(),
+      view: () => viewNow(),
+      setView: (patch: Parameters<typeof setView>[0]) => setView(patch),
     };
   }, []);
 }
@@ -238,6 +268,7 @@ export function App() {
   return (
     <ToolShell
       toolId={TOOL_ID}
+      inspiration={INSPIRATIONS}
       usage={<Usage />}
       shortcuts={shortcuts}
       headerActions={

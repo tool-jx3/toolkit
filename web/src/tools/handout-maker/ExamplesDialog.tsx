@@ -4,14 +4,16 @@
  */
 import { useMemo } from 'react';
 import { Dialog, TemplateGallery, type TemplateItem, useChoice, useToast } from '@/ui';
-import { applyExample, EXAMPLE_LIST, type Example, exampleHandout } from './examples';
+import { applyExample, EXAMPLE_LIST, type Example, exampleHandout, exampleId } from './examples';
 import { useEnsureFonts, useFontTick } from './fonts';
 import { HANDOUT_MAX } from './model';
 import { fontNeeds, renderThumb } from './render';
 import { activeNow, addHandout, replaceActive } from './store';
 import { S } from './strings';
 
-const EXAMPLE_HANDOUTS = EXAMPLE_LIST.map((ex) => exampleHandout(ex, `example-${ex.theme}`));
+const EXAMPLE_HANDOUTS = EXAMPLE_LIST.map((ex) => exampleHandout(ex, `example-${exampleId(ex)}`));
+/** 範例卡的名稱：主題名稱（示範新功能的範例用自己的名稱） */
+const nameOf = (ex: Example): string => ex.name ?? S.themes[ex.theme];
 const EXAMPLE_NEEDS = EXAMPLE_HANDOUTS.flatMap(fontNeeds);
 
 function Thumbs({ open }: { open: boolean }) {
@@ -41,8 +43,8 @@ export function ExamplesDialog({
         thumbnail = undefined;
       }
       return {
-        id: ex.theme,
-        name: S.themes[ex.theme],
+        id: exampleId(ex),
+        name: nameOf(ex),
         description: ex.title || ex.extra?.contact || '',
         thumbnail,
         data: ex,
@@ -65,7 +67,7 @@ export function ExamplesDialog({
           templates={templates}
           confirm={false}
           onApply={async (t) => {
-            const name = S.themes[t.data.theme];
+            const name = nameOf(t.data);
             const how = await choose({
               title: S.exampleChoiceTitle(name),
               description: S.exampleChoiceDesc,

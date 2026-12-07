@@ -1,11 +1,20 @@
 /**
  * 主題共用的畫法：標題、印章、附圖、本文（含塗黑、分欄）。各主題（themes.ts）用它們排出自己的版面。
  */
+import type { ViewState } from '../evidence';
 import { FONT_SPECS, type FontSpec } from '../fonts';
 import { type FlowRow, flowPlain, flowText, imageBox, splitColumns } from '../layout';
 import { parseBody, type Segment } from '../markup';
 import { type Align, type Handout, resolveFontId, type StampId } from '../model';
-import { type Ctx, drawRows, measurer, roundRectPath, rowHeight, type TextStyle } from './canvas';
+import {
+  type Ctx,
+  drawRows,
+  measurer,
+  rgba,
+  roundRectPath,
+  rowHeight,
+  type TextStyle,
+} from './canvas';
 import { filteredImage, type ImageCache } from './images';
 import { drawStamp } from './stamps';
 
@@ -22,6 +31,8 @@ export interface PaintEnv {
   qrIcon?: Bitmap | null;
   /** 濾鏡結果的快取（預覽用） */
   cache?: ImageCache;
+  /** 狀態（2026-12-07：發現時、UV・魯米諾、解讀後；預設發現時） */
+  state?: ViewState;
 }
 
 export interface PaintResult {
@@ -31,6 +42,9 @@ export interface PaintResult {
 
 /** 印章的大小（同原作 2.5rem） */
 export const STAMP_SIZE = 40;
+
+/** 解讀後，原本塗黑的地方的底色（文字顏色的不透明度；2026-12-07） */
+export const REVEAL_ALPHA = 0.14;
 
 export class Painter {
   readonly font: FontSpec;
@@ -50,6 +64,21 @@ export class Painter {
 
   get ink(): string {
     return this.h.textColor;
+  }
+
+  /** 狀態（預設發現時） */
+  get state(): ViewState {
+    return this.env.state ?? 'found';
+  }
+
+  /** 解讀後顯示本文塗黑的原文（每張的開關可以保留塗黑） */
+  get reveal(): boolean {
+    return this.state === 'decoded' && !this.h.keepCensor;
+  }
+
+  /** 解讀後的塗黑：淡淡的文字顏色底（看得出原本塗黑的範圍） */
+  get censorFill(): string | undefined {
+    return this.reveal ? rgba(this.h.textColor, REVEAL_ALPHA) : undefined;
   }
 
   /** 這張的字型（字重預設 regular） */
@@ -80,7 +109,7 @@ export class Painter {
 
   /** 畫一段排好的行；回傳高度 */
   drawRows(rows: readonly FlowRow[], x: number, y: number, s: TextStyle): number {
-    if (rows.length) drawRows(this.ctx, rows, x, y, s, this.env.scale);
+    if (rows.length) drawRows(this.ctx, rows, x, y, s, this.env.scale, this.censorFill);
     return rows.length * rowHeight(s);
   }
 

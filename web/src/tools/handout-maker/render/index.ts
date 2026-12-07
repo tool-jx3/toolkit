@@ -4,11 +4,15 @@
  */
 import { makeCanvas } from '@/core/image';
 import { renderQrEmbed } from '@/core/qr';
+import { agingActive } from '../evidence';
 import { DECOR_SANS, DECOR_SERIF, FONT_SPECS, type FontNeed } from '../fonts';
 import { parseSms, plainText } from '../markup';
-import { type Handout, qrBox, resolveFontId, THEME_FIELDS } from '../model';
+import { type Handout, PAPER_THEMES, qrBox, resolveFontId, THEME_FIELDS } from '../model';
 import { S } from '../strings';
+import { paintAging } from './aging';
 import type { AnyCanvas, Ctx } from './canvas';
+import { chatFontNeeds } from './chat';
+import { drawMarks, markFontNeeds, uvOverlay } from './marks';
 import { type PaintEnv, Painter, type PaintResult } from './painter';
 import { THEME_PAINTERS, terminalHeader } from './themes';
 
@@ -23,11 +27,20 @@ export function paintHandout(ctx: Ctx, h: Handout, env: PaintEnv): PaintResult {
   ctx.setTransform(env.scale, 0, 0, env.scale, 0, 0);
   ctx.clearRect(0, 0, h.width, h.height);
   ctx.beginPath();
-  painter.shape(ctx, h.width, h.height);
+  painter.shape(ctx, h.width, h.height, h);
   ctx.clip();
   const p = new Painter(ctx, h, env);
   painter.paint(p);
+  /* 2026-12-07：紙張老化（紙類的主題）、證據小物；UV・魯米諾時整張暗下來再畫發光的東西。都沒有時和以前相同 */
+  const state = env.state ?? 'found';
+  if (agingActive(h.aging) && PAPER_THEMES.has(h.theme))
+    paintAging(ctx, h.aging, h.width, h.height, h.bgColor, env.cache);
+  if (h.marks?.length) drawMarks(ctx, h, env.scale, state, 'normal');
   drawQr(ctx, h, env);
+  if (state === 'uv') {
+    uvOverlay(ctx, h.width, h.height);
+    drawMarks(ctx, h, env.scale, state, 'glow');
+  }
   ctx.restore();
   return { overflow: p.overflow };
 }
@@ -102,7 +115,38 @@ export function fontNeeds(h: Handout): FontNeed[] {
     needs.push({ family: DECOR_SERIF, weight: 900, text: h.extra.heading });
   if (h.theme === 'polaroid' && !h.image)
     needs.push({ family: DECOR_SANS, weight: 400, text: S.noPhoto });
+  /* 2026-12-07：證據小物、古文書・手記、報紙直書、簡訊的演出用到的字 */
+  if (h.marks?.length) needs.push(...markFontNeeds(h));
+  needs.push(...evidenceTextNeeds(h, spec));
   return needs;
+}
+
+/** 古文書・手記、報紙直書、簡訊的演出多出來的字（沒用到時什麼都不加） */
+function evidenceTextNeeds(
+  h: Handout,
+  spec: (typeof FONT_SPECS)[keyof typeof FONT_SPECS],
+): FontNeed[] {
+  const out: FontNeed[] = [];
+  if (h.theme === 'manuscript' && h.doc) {
+    const d = h.doc;
+    if (d.tag.trim()) out.push({ family: spec.family, weight: spec.bold, text: d.tag });
+    const reg = `${d.date}${d.signature}`;
+    if (reg.trim()) out.push({ family: spec.family, weight: spec.regular, text: reg });
+    if (d.rubric && d.signature.trim())
+      out.push({ family: spec.family, weight: spec.bold, text: Array.from(d.signature.trim())[0] });
+  }
+  if (h.theme === 'manuscript' && h.doc?.rubric !== false && h.body.trim()) {
+    const first = Array.from(plainText(h.body))[0] ?? '';
+    if (first.trim()) out.push({ family: spec.family, weight: spec.bold, text: first });
+  }
+  if (h.theme === 'newspaper' && h.vertical && h.news) {
+    if (h.news.subhead.trim())
+      out.push({ family: spec.family, weight: spec.bold, text: h.news.subhead });
+    if (h.news.caption.trim())
+      out.push({ family: spec.family, weight: spec.regular, text: h.news.caption });
+  }
+  if (h.theme === 'sms' && h.chat) out.push(...chatFontNeeds(h, spec));
+  return out;
 }
 
 /** 縮圖：長邊 longSide px 的畫布（清單、範例用） */

@@ -29,7 +29,7 @@ export interface ToolShellProps {
   /** 覆寫標題 */
   title?: string;
   /** 覆寫靈感來源（null 不顯示） */
-  inspiration?: Inspiration | null;
+  inspiration?: Inspiration | readonly Inspiration[] | null;
   /** 設定面板（Tabs／Section／Field） */
   settings?: ReactNode;
   /** 預覽區（Stage、Transport、ExportPanel） */
