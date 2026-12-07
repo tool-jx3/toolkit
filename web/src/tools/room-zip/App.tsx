@@ -33,6 +33,7 @@ import {
   cn,
   getTheme,
   IconButton,
+  MenuButton,
   type Shortcut,
   setTheme,
   ToolShell,
@@ -126,6 +127,9 @@ function HeaderActions() {
   const keys = useSettings((s) => s.data.keys);
   const k = (id: string) => keyOf(id, keys);
   const label = (text: string, id: string) => (k(id) ? withShortcut(text, k(id)) : text);
+  const save = () => void saveProject('overwrite', n);
+  const saveAs = () => void saveProject('saveAs', n);
+  const open = () => void pickAny();
   return (
     <div className="flex flex-wrap items-center gap-1">
       <IconButton
@@ -140,25 +144,40 @@ function HeaderActions() {
         disabled={!canRedo}
         onClick={() => redoAny(n)}
       />
-      <IconButton
-        label={label(S.save, 'save')}
+      {/* 窄畫面（< 640 px）把儲存、另存新檔、讀取收進一個選單，頁首的按鈕才放得下（320 寬不橫向捲動，D39） */}
+      <span className="hidden sm:contents">
+        <IconButton label={label(S.save, 'save')} icon={<Save />} onClick={save} />
+        <IconButton label={label(S.saveAs, 'saveAs')} icon={<SaveAll />} onClick={saveAs} />
+        <IconButton label={S.open} icon={<FolderOpen />} onClick={open} />
+      </span>
+      <MenuButton
+        label=""
+        aria-label={S.fileMenu}
+        menuLabel={S.fileMenu}
         icon={<Save />}
-        onClick={() => void saveProject('overwrite', n)}
+        variant="ghost"
+        align="end"
+        className="sm:hidden"
+        data-testid="file-menu"
+        items={[
+          { label: S.save, icon: <Save />, shortcut: k('save') || undefined, onSelect: save },
+          {
+            label: S.saveAs,
+            icon: <SaveAll />,
+            shortcut: k('saveAs') || undefined,
+            onSelect: saveAs,
+          },
+          { label: S.open, icon: <FolderOpen />, onSelect: open },
+        ]}
       />
-      <IconButton
-        label={label(S.saveAs, 'saveAs')}
-        icon={<SaveAll />}
-        onClick={() => void saveProject('saveAs', n)}
-      />
-      <IconButton label={S.open} icon={<FolderOpen />} onClick={() => void pickAny()} />
       <Button
         variant="primary"
         size="sm"
-        icon={<Download />}
         aria-label={S.exportZip}
         onClick={() => void exportRoom(n)}
       >
-        {/* 窄畫面只留短字，頁首的按鈕才放得下 */}
+        {/* 窄畫面只留短字、不放圖示，頁首的按鈕才放得下 */}
+        <Download aria-hidden className="hidden size-4 sm:block" />
         <span className="sm:hidden">ZIP</span>
         <span className="hidden sm:inline">{S.exportZip}</span>
       </Button>

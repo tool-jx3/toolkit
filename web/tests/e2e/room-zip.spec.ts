@@ -1409,6 +1409,106 @@ test('390 寬：各頁沒有橫向捲動', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+for (const width of [360, 320]) {
+  test(`${width} 寬：各頁沒有橫向捲動；頁首的按鈕都點得到，儲存、另存新檔、讀取收在「儲存與讀取」選單（D39）`, async ({
+    page,
+  }) => {
+    /* 沒有 File System Access API 的瀏覽器：「儲存」直接下載專案檔 */
+    await page.addInitScript(() =>
+      Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true }),
+    );
+    await page.setViewportSize({ width, height: 740 });
+    const errors = await open(page);
+    await noHorizontalScroll(page, '首頁');
+    await loadSample(page);
+    for (const id of PAGES) {
+      await go(page, id);
+      await noHorizontalScroll(page, id);
+    }
+    await go(page, 'home');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const header = page.locator('header');
+    /* 頁首右邊的按鈕：都在畫面裡、中心點就是按鈕本身；儲存、另存新檔、讀取的圖示鈕收起來 */
+    const fileMenu = header.getByRole('button', { name: '儲存與讀取' });
+    const zip = header.getByRole('button', { name: '匯出房間 ZIP' });
+    for (const b of [
+      header.getByRole('button', { name: /^復原/ }),
+      fileMenu,
+      zip,
+      header.getByRole('button', { name: '說明' }),
+      header.getByRole('button', { name: /^快捷鍵/ }),
+      header.getByRole('button', { name: /^切換成/ }),
+    ])
+      expect(await hitsItself(b), (await b.getAttribute('aria-label')) ?? '').toBe(true);
+    await expect(header.getByRole('button', { name: /^(儲存|另存新檔)（/ })).toHaveCount(0);
+    await expect(header.getByRole('button', { name: '讀取', exact: true })).toHaveCount(0);
+    /* 鍵盤順序：復原（範例載入後可以復原）→（重做停用，跳過）→ 儲存與讀取 → ZIP → 說明 → 快捷鍵 → 主題 */
+    await header.getByRole('button', { name: /^復原/ }).focus();
+    const order: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press('Tab');
+      order.push(
+        await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? ''),
+      );
+    }
+    expect(order).toEqual(['儲存與讀取', '匯出房間 ZIP', '說明', '快捷鍵（?）', '切換成淺色']);
+    /* 選單：鍵盤打開、三個項目、Esc 關閉後焦點回到按鈕 */
+    await fileMenu.focus();
+    await page.keyboard.press('Enter');
+    const menu = page.getByRole('menu', { name: '儲存與讀取' });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole('menuitem')).toHaveText([/^儲存Ctrl＋S$/, /^另存新檔/, /^讀取$/]);
+    const box = await menu.boundingBox();
+    expect((box?.x ?? -1) >= 0 && (box?.x ?? 0) + (box?.width ?? 0) <= width).toBe(true);
+    await noHorizontalScroll(page, '選單打開時');
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(fileMenu).toBeFocused();
+    /* 選單的「讀取」開檔案、「儲存」下載專案檔；ZIP 鈕匯出房間 ZIP */
+    await fileMenu.click();
+    await Promise.all([
+      page.waitForEvent('filechooser'),
+      menu.getByRole('menuitem', { name: '讀取' }).click(),
+    ]);
+    await fileMenu.click();
+    const [saved] = await Promise.all([
+      page.waitForEvent('download'),
+      menu.getByRole('menuitem', { name: /^儲存/ }).click(),
+    ]);
+    expect(saved.suggestedFilename()).toBe('範例房間.rzproj');
+    const [exported] = await Promise.all([
+      page.waitForEvent('download', { timeout: 60_000 }),
+      zip.click(),
+    ]);
+    expect(exported.suggestedFilename()).toBe('範例房間.zip');
+    expect(errors).toEqual([]);
+  });
+}
+
+test('記下的場景設定（ClipDock）只在場景頁、批次面板只在素材頁，兩個不會疊在一起（F057、F208）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await loadSample(page);
+  await go(page, 'scenes');
+  await page.getByRole('button', { name: '記下本場景設定' }).click();
+  const dock = page.getByTestId('clip-dock');
+  const panel = page.getByTestId('batch-panel');
+  await expect(dock).toBeVisible();
+  await go(page, 'materials');
+  await page.getByTestId('materials-page').locator('[data-material] img').first().click();
+  await expect(panel).toBeVisible();
+  await expect(dock).toHaveCount(0);
+  /* 選取留著回到場景頁：只有記下的設定 */
+  await go(page, 'scenes');
+  await expect(dock).toBeVisible();
+  await expect(panel).toHaveCount(0);
+  await go(page, 'materials');
+  await expect(panel).toContainText('已選 1 張');
+  await expect(dock).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test.describe('視覺基準圖', () => {
   for (const width of [1280, 390]) {
     test(`場景頁（範例專案）${width}`, async ({ page }) => {

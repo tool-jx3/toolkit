@@ -17,6 +17,8 @@ export const S = {
   save: '儲存',
   saveAs: '另存新檔',
   open: '讀取',
+  /** 窄畫面頁首的選單（儲存、另存新檔、讀取；D39） */
+  fileMenu: '儲存與讀取',
   exportZip: '匯出房間 ZIP',
   exporting: '製作中…',
   navLabel: '頁面',
