@@ -48,7 +48,7 @@ import { checkHandoutQr, useQrCheck } from './qrcheck';
 import { type Ctx, fontNeeds, paintHandout } from './render';
 import { renderView, viewLayout } from './render/compose';
 import type { ImageCache } from './render/images';
-import type { PaintEnv } from './render/painter';
+import type { PaintEnv, PaintResult, UnderLayer } from './render/painter';
 import {
   activeNow,
   assets,
@@ -72,13 +72,52 @@ import { S } from './strings';
 /** 預覽畫布的倍率（＝匯出 2 倍） */
 export const PREVIEW_SCALE = 2;
 
+/**
+ * 小物底下那一層（內容＋老化）的重用（2026-12-07 修正輪，`UnderLayer`）：拖曳證據小物（按下控點到放開）時，
+ * 按下的那一刻把這一層畫在另一張畫布，之後每一步整塊貼回去、只重畫小物以上的東西，大張加老化也很快。
+ * 不拖曳時（打字、改設定）照舊整張重畫，不另外存；放開時先關掉再套用最後的位置，最後一次也是整張重畫。匯出不用這個。
+ */
+const dragging = { on: false };
+/** 預覽貼回底層的次數（測試用：確認拖曳時真的走重用的那一條） */
+let underReuses = 0;
+export const underReuseCount = (): number => underReuses;
+
+/** 碎片 ZIP、撕碎的證據包的輸出超過這麼多像素時提醒會比較久（約 4096 × 4096） */
+const BIG_EXPORT_PX = 4096 * 4096;
+
+/** 圖片的編號（底層快取的 key 用：同一張圖同一個編號） */
+const bitmapIds = new WeakMap<object, number>();
+let nextBitmapId = 1;
+function bitmapId(b: object | null | undefined): number {
+  if (!b) return 0;
+  let id = bitmapIds.get(b);
+  if (!id) {
+    id = nextBitmapId++;
+    bitmapIds.set(b, id);
+  }
+  return id;
+}
+
+/** 小物底下那一層的 key：小物與 QR 碼以外的內容、倍率、狀態、圖片、字型 */
+export function underKey(h: Handout, env: PaintEnv, fontTick: number): string {
+  const { marks: _m, qr: _q, ...rest } = h;
+  return [
+    env.scale,
+    env.state ?? 'found',
+    bitmapId(env.image),
+    bitmapId(env.bgImage),
+    fontTick,
+    JSON.stringify(rest),
+  ].join('|');
+}
+
 /** 畫一個狀態到預覽的畫布上：沒有散開、沒有桌面時直接畫（和以前同一段），否則先組好再貼上 */
 function paintView(
   canvas: HTMLCanvasElement,
   h: Handout,
   env: PaintEnv,
   loose: boolean,
-): { overflow: boolean } {
+): PaintResult {
   const ctx = canvas.getContext('2d') as Ctx | null;
   if (!ctx) return { overflow: false };
   const layout = viewLayout(h, { scatter: loose, desk: true });
@@ -105,15 +144,21 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
   useEnsureFonts(needs);
   const tick = useFontTick();
   const cache = useRef<ImageCache>(new Map());
+  const under = useRef<UnderLayer[]>([
+    { key: '', canvas: null, overflow: false },
+    { key: '', canvas: null, overflow: false },
+  ]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const right = useRef<HTMLCanvasElement>(null);
   const [overflow, setOverflow] = useState(false);
+  /* 按下小物：重畫一次、把小物底下那一層存起來（之後每一步都用它） */
+  const [grab, setGrab] = useState(0);
   const torn = tearActive(h.tear);
   const loose = torn && view.scatter;
   const layout = viewLayout(h, { scatter: loose, desk: true });
   const leftState: ViewState = view.compare ? 'found' : view.state;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: tick 是字型載好後重畫
+  // biome-ignore lint/correctness/useExhaustiveDependencies: grab 是按下小物時重畫一次（存起小物底下那一層）
   useLayoutEffect(() => {
     const c = canvas.current;
     if (!c) return;
@@ -125,10 +170,22 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
       cache: cache.current,
       state: leftState,
     };
-    const r = paintView(c, h, env, loose);
+    /* 拖曳小物時重用小物底下那一層；不拖曳時放掉存著的畫布 */
+    const keep = !!h.marks?.length && dragging.on;
+    const layered = (e: PaintEnv, i: number): PaintEnv =>
+      keep ? { ...e, under: { layer: under.current[i], key: underKey(h, e, tick) } } : e;
+    const r = paintView(c, h, layered(env, 0), loose);
+    if (r.reused) underReuses++;
     setOverflow(r.overflow);
     const rc = right.current;
-    if (view.compare && rc) paintView(rc, h, { ...env, state: view.compareWith }, loose);
+    if (view.compare && rc)
+      paintView(rc, h, layered({ ...env, state: view.compareWith }, 1), loose);
+    if (!keep || !view.compare) under.current[1].canvas = null;
+    if (!keep)
+      for (const l of under.current) {
+        l.key = '';
+        l.canvas = null;
+      }
   }, [
     h,
     img.bitmap,
@@ -139,6 +196,7 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
     view.compare,
     view.compareWith,
     loose,
+    grab,
   ]);
 
   /* QR 碼讀得出來嗎：用匯出的倍率另外畫一張讀一次（停下 0.15 秒後；圖示還在讀時等它） */
@@ -196,6 +254,12 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
     target === 'one'
       ? { width: layout.width, height: layout.height }
       : { width: h.width, height: h.height };
+  /* 碎片 ZIP、撕碎的證據包輸出很大時先提醒（要切、要存的像素多，會花十幾秒） */
+  const out = { width: h.width * prefs.scale, height: h.height * prefs.scale };
+  const big =
+    torn && (target === 'pieces' || target === 'pack') && out.width * out.height > BIG_EXPORT_PX
+      ? out
+      : null;
 
   return (
     <>
@@ -237,7 +301,11 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
             className="absolute"
             style={{ left: layout.ox, top: layout.oy, width: h.width, height: h.height }}
           >
-            <MarksLayer h={h} state={view.compare ? view.compareWith : view.state} />
+            <MarksLayer
+              h={h}
+              state={view.compare ? view.compareWith : view.state}
+              onGrab={() => setGrab((n) => n + 1)}
+            />
           </div>
         )}
         {view.compare ? <Divider width={layout.width} /> : null}
@@ -283,6 +351,11 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
               />
             </Field>
             {torn ? null : <p className="m-0 text-xs text-muted">{S.piecesOff}</p>}
+            {big ? (
+              <Notice tone="warning">
+                <span data-testid="big-export">{S.bigExport(big.width, big.height)}</span>
+              </Notice>
+            ) : null}
             {target === 'one' || target === 'pieces' ? (
               <Field label={S.viewLabel} hint={S.exportStateHint}>
                 <Segmented<ViewState>
@@ -327,7 +400,7 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
           const cur = activeNow();
           if (target === 'all') return exportAll(docNow().items, st.scale, ctx);
           if (target === 'pack') return exportPack(cur, st.scale, ctx);
-          if (target === 'pieces') return exportPieces(cur, st.scale, viewNow().state);
+          if (target === 'pieces') return exportPieces(cur, st.scale, viewNow().state, ctx);
           return exportOne(cur, st.scale, { state: viewNow().state, scatter: loose });
         }}
       />
@@ -458,7 +531,7 @@ const visibleIn = (m: Mark, state: ViewState) =>
 export const markLabel = (m: Pick<Mark, 'kind' | 'wiped'>): string =>
   S.markNames[m.kind === 'blood' && m.wiped ? 'wiped' : m.kind];
 
-function MarksLayer({ h, state }: { h: Handout; state: ViewState }) {
+function MarksLayer({ h, state, onGrab }: { h: Handout; state: ViewState; onGrab: () => void }) {
   const selected = useView((v) => v.mark);
   const toast = useToast();
   const marks = h.marks ?? [];
@@ -478,9 +551,12 @@ function MarksLayer({ h, state }: { h: Handout; state: ViewState }) {
     });
   const onChange = (id: string, p: Placement, phase: StickerPhase) => {
     if (phase === 'start') {
+      dragging.on = true;
       gesture.begin();
+      onGrab();
       return;
     }
+    if (phase === 'end') dragging.on = false;
     apply(id, p);
     if (phase === 'end') gesture.commit();
   };

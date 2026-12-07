@@ -6,7 +6,13 @@
  */
 
 import { loadAssetBitmaps } from '@/core/assets';
-import { abortError as aborted } from '@/core/encode/cancel';
+import {
+  abortError as aborted,
+  type ProgressFn,
+  progressRange,
+  throwIfAborted,
+} from '@/core/encode/cancel';
+import { yieldToEventLoop } from '@/core/encode/frames';
 import { encodePng } from '@/core/encode/png';
 import { safeFileName, uniqueFileName, zipFiles } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
@@ -16,7 +22,7 @@ import { loadFonts } from './fonts';
 import { gmText } from './gmtext';
 import { type Handout, handoutAssetIds, handoutName } from './model';
 import { fontNeeds } from './render';
-import { piecesOf, renderView } from './render/compose';
+import { piecesInSteps, renderView } from './render/compose';
 import type { PaintEnv } from './render/painter';
 import { assets } from './store';
 import { S } from './strings';
@@ -118,28 +124,51 @@ export interface PiecesInfo {
   pieces: { file: string; x: number; y: number; width: number; height: number }[];
 }
 
+/** 匯出的取消與進度（碎片、證據包；2026-12-07 修正輪） */
+export interface ExportControl {
+  signal?: AbortSignal;
+  onProgress?: ProgressFn;
+}
+
 /**
  * 碎片：每片一個透明 PNG（裁掉空白、不旋轉、不帶桌面）＋位置清單。PNG 直接從整張讀出來的像素編碼
  * （不經過畫布：畫布存的是預乘的顏色，半透明的像素放回畫布再讀出來會差 1），拼回去和整張的 PNG 逐像素相同。
+ * 大張時要好幾秒：分成「畫整張 → 切開 → 一片一片存」，每一步回報進度（0～1）、檢查取消。
  */
 export async function renderPieces(
   h: Handout,
   scale: number,
   state: ViewState,
   prefix = '',
+  ctl: ExportControl = {},
 ): Promise<{ files: PieceFile[]; info: PiecesInfo }> {
+  const { signal } = ctl;
+  const report = progressRange(ctl.onProgress, 0, 1);
+  report(0, S.progressPrepare);
   const env = await prepare(h, scale, state);
+  throwIfAborted(signal);
+  report(0.04, S.progressDraw);
+  await yieldToEventLoop();
   const { canvas } = renderView(h, env, { scatter: false, desk: false });
-  const pieces = piecesOf(h, canvas, scale);
+  throwIfAborted(signal);
+  const pieces = await piecesInSteps(h, canvas, scale, {
+    signal,
+    onProgress: progressRange(report, 0.12, 0.4),
+    label: S.renderingPieces,
+  });
   const digits = Math.max(2, String(pieces.length).length);
   const files: PieceFile[] = [];
   const info: PiecesInfo = { width: canvas.width, height: canvas.height, scale, state, pieces: [] };
   for (const [i, p] of pieces.entries()) {
+    throwIfAborted(signal);
+    report(0.4 + (0.6 * i) / pieces.length, S.progressPiece(i + 1, pieces.length));
     const name = S.pieceFile(String(i + 1).padStart(digits, '0'));
     const bytes = await encodePng(p.data, p.width, p.height);
     files.push({ name: `${prefix}${name}`, bytes: new Uint8Array(bytes) });
     info.pieces.push({ file: name, x: p.x, y: p.y, width: p.width, height: p.height });
   }
+  throwIfAborted(signal);
+  report(1);
   return { files, info };
 }
 
@@ -150,8 +179,15 @@ export async function exportPieces(
   h: Handout,
   scale: number,
   state: ViewState,
+  ctl: ExportControl = {},
 ): Promise<ExportOutput> {
-  const { files, info } = await renderPieces(h, scale, state);
+  const { files, info } = await renderPieces(h, scale, state, '', {
+    signal: ctl.signal,
+    onProgress: progressRange(ctl.onProgress, 0, 0.97),
+  });
+  ctl.onProgress?.(0.97, S.progressZip);
+  await yieldToEventLoop();
+  throwIfAborted(ctl.signal);
   const zip = zipFiles(
     [
       ...files.map((f) => ({ name: f.name, data: f.bytes })),
@@ -159,6 +195,7 @@ export async function exportPieces(
     ],
     { level: 0 },
   );
+  ctl.onProgress?.(1);
   return {
     blob: new Blob([zip], { type: 'application/zip' }),
     fileName: `${baseName(h)}${S.filePieces}${S.fileState[state]}.zip`,
@@ -181,10 +218,13 @@ export async function exportPack(
   const entries: { name: string; data: Uint8Array | string }[] = [];
   const base = baseName(h);
   let size = { width: 0, height: 0 };
-  const stepCount = states.length + (tearActive(h.tear) ? 1 : 0);
+  /* 進度：每個狀態一份，碎片佔三份（切開與存檔比畫一張久） */
+  const torn = tearActive(h.tear);
+  const total = states.length + (torn ? 3 : 0);
   for (const [i, st] of states.entries()) {
     if (signal.aborted) throw aborted();
-    onProgress(i / stepCount, S.rendering(i + 1, stepCount));
+    onProgress(i / total, S.progressState(S.views[st], i + 1, states.length));
+    await yieldToEventLoop();
     const r = await renderPng(h, scale, { state: st, scatter: false });
     if (!size.width) size = { width: r.width, height: r.height };
     entries.push({
@@ -192,17 +232,22 @@ export async function exportPack(
       data: new Uint8Array(await r.blob.arrayBuffer()),
     });
   }
-  if (tearActive(h.tear)) {
+  if (torn) {
     if (signal.aborted) throw aborted();
-    onProgress(states.length / stepCount, S.renderingPieces);
-    const { files, info } = await renderPieces(h, scale, 'found', `${S.piecesDir}/`);
+    const { files, info } = await renderPieces(h, scale, 'found', `${S.piecesDir}/`, {
+      signal,
+      onProgress: progressRange(onProgress, states.length / total, 0.98),
+    });
     for (const f of files) entries.push({ name: f.name, data: f.bytes });
     entries.push({ name: `${S.piecesDir}/${S.piecesJson}`, data: json(info) });
   }
   entries.push({ name: S.gmFile, data: gmText(h) });
   if (signal.aborted) throw aborted();
-  onProgress(1);
+  onProgress(0.98, S.progressZip);
+  await yieldToEventLoop();
+  if (signal.aborted) throw aborted();
   const zip = zipFiles(entries, { level: 0 });
+  onProgress(1);
   return {
     blob: new Blob([zip], { type: 'application/zip' }),
     fileName: `${base}${S.filePack}.zip`,

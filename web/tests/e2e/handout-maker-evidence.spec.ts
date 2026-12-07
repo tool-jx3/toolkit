@@ -242,7 +242,17 @@ test('三種狀態：UV 下整張暗、隱形墨水與擦掉的血跡發光；�
     m.cx + m.w / 2,
     m.cy + m.h / 2,
   ];
-  /* 發現時：隱形墨水、擦掉的血跡看不到 */
+  /* 塗黑條（轉 90°、解讀後拿掉）：中間那一段 */
+  const bar = h.marks?.find((m) => m.kind === 'redact') as Mark;
+  expect(bar.keep).toBeUndefined();
+  const barCore: [number, number, number, number] = [
+    bar.cx - 4,
+    bar.cy - bar.w / 2 + 6,
+    bar.cx + 4,
+    bar.cy + bar.w / 2 - 6,
+  ];
+  /* 發現時：塗黑條是黑的；隱形墨水、擦掉的血跡看不到 */
+  expect(await mean(page, barCore)).toBeLessThan(60);
   expect(await share(page, box(ink), 'cyan')).toBe(0);
   expect(await share(page, box(blood), 'luminol')).toBe(0);
   const found = await hash(page);
@@ -251,16 +261,20 @@ test('三種狀態：UV 下整張暗、隱形墨水與擦掉的血跡發光；�
   expect(await share(page, box(ink), 'cyan')).toBeGreaterThan(0.03);
   expect(await share(page, box(blood), 'luminol')).toBeGreaterThan(0.1);
   expect(await mean(page, [40, 40, 560, 180])).toBeLessThan(90);
-  /* 解讀後：和發現時不同（塗黑的原文出現）、看不到隱形墨水 */
+  /* 解讀後：和發現時不同（塗黑的原文出現、塗黑條拿掉）、看不到隱形墨水 */
   await viewRadio(page, DECODED).click();
   await expect(canvas(page)).toHaveAttribute('data-state', 'decoded');
   expect(await hash(page)).not.toBe(found);
+  expect(await mean(page, barCore)).toBeGreaterThan(120);
   expect(await share(page, box(ink), 'cyan')).toBe(0);
-  /* 保留本文的塗黑：解讀後和發現時相同（這一張沒有塗黑條） */
+  const decoded = await hash(page);
+  /* 保留本文的塗黑：本文的塗黑回來，塗黑條照樣拿掉（各自設定） */
   await tab(page, '證據').click();
   await page.getByRole('switch', { name: '解讀後保留本文的塗黑' }).click();
   expect((await active(page)).keepCensor).toBe(true);
-  await expect.poll(() => hash(page)).toBe(found);
+  await expect.poll(() => hash(page)).not.toBe(decoded);
+  expect(await hash(page)).not.toBe(found);
+  expect(await mean(page, barCore)).toBeGreaterThan(120);
   /* 左右比較：左邊發現時、右邊 UV；分割線可以用鍵盤 */
   await viewRadio(page, FOUND).click();
   await page.getByRole('switch', { name: '左右比較' }).click();
@@ -721,5 +735,153 @@ test('範例 15 張（含 3 張示範）；窄畫面沒有橫向捲動；自動�
   );
   const saved = project.data.items.find((x: Handout) => x.id === before.id);
   expect(saved).toEqual(before);
+  expect(errors).toEqual([]);
+});
+
+/* ---------- 修正輪（2026-12-07）：拖曳時重用底層、大的匯出的進度與取消 ---------- */
+
+const hook = <T>(page: Page, name: string) =>
+  page.evaluate(
+    (n) =>
+      (window as unknown as { __handoutMaker: Record<string, () => unknown> }).__handoutMaker[n](),
+    name,
+  ) as Promise<T>;
+
+/** 下一個畫面之後 */
+const frames = (page: Page) =>
+  page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))),
+  );
+
+test('拖曳證據小物：預覽重用小物底下那一層，拖曳中與放開後都和整張重畫逐像素相同；快捷鍵說明列出按鍵（F44、F51）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await example(page, '古文書・手記');
+  await tab(page, '證據').click();
+  await page.getByTestId('mark-adds').getByRole('button', { name: '文字印章' }).click();
+  await settled(page);
+  const before = await hook<number>(page, 'underReuses');
+  const added = (await active(page)).marks?.at(-1) as Mark;
+  const sticker = page.locator(`[data-sticker="${added.id}"]`);
+  const drag = async () => {
+    const b = await sticker.boundingBox();
+    if (!b) throw new Error('no sticker');
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 6; i++) {
+      await page.mouse.move(b.x + b.width / 2 - i * 9, b.y + b.height / 2 - i * 7);
+      await frames(page);
+    }
+    /* 還按著：拖曳中的預覽 */
+    await expect.poll(() => hash(page)).toBe(await hook<string>(page, 'fresh'));
+    await page.mouse.up();
+    await frames(page);
+    await expect.poll(() => hash(page)).toBe(await hook<string>(page, 'fresh'));
+  };
+  await drag();
+  expect(await hook<number>(page, 'underReuses')).toBeGreaterThan(before + 3);
+  expect((await active(page)).marks?.at(-1)?.cx).toBeLessThan(added.cx - 40);
+  /* UV・魯米諾：整張暗下來、發光的東西在小物之上，也和整張重畫相同 */
+  await viewRadio(page, UV).click();
+  await expect(canvas(page)).toHaveAttribute('data-state', 'uv');
+  await drag();
+  /* 改小物以外的東西（老化）之後不能用舊的底層 */
+  await page.getByRole('slider', { name: '焦邊' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await frames(page);
+  await expect.poll(() => hash(page)).toBe(await hook<string>(page, 'fresh'));
+  /* 快捷鍵說明也列出小物與分隔線的按鍵 */
+  await page.getByRole('heading', { level: 1 }).click();
+  await page.keyboard.press('Shift+Slash');
+  const help = page.getByRole('dialog', { name: '快捷鍵' });
+  await expect(help).toContainText('證據小物（選取時）');
+  await expect(help).toContainText('按住：旋轉時每 15°');
+  await expect(help).toContainText('左右比較的分隔線');
+  await page.keyboard.press('Escape');
+  expect(errors).toEqual([]);
+});
+
+async function setScale(page: Page, percent: 100 | 200 | 300) {
+  await exportPanel(page).getByRole('combobox', { name: '尺寸' }).click();
+  await page.getByRole('option', { name: new RegExp(`^${percent}%`) }).click();
+}
+
+/** 匯出時進度列出現過的文字（依序、不重複） */
+async function watchProgress(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __labels: string[]; __watch?: MutationObserver };
+    w.__labels = [];
+    w.__watch?.disconnect();
+    const grab = () => {
+      const bar = document.querySelector('[role="progressbar"]');
+      const id = bar?.getAttribute('aria-labelledby');
+      const t = id ? document.getElementById(id)?.textContent : null;
+      if (t && w.__labels.at(-1) !== t) w.__labels.push(t);
+    };
+    w.__watch = new MutationObserver(grab);
+    w.__watch.observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
+  return () => page.evaluate(() => (window as unknown as { __labels: string[] }).__labels.slice());
+}
+
+test('大的匯出：碎片 ZIP 與證據包顯示進度（第幾片）、可以取消；輸出很大時先提醒（F67、F72）', {
+  tag: '@serial',
+}, async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors = await open(page);
+  await example(page, '古文書・手記');
+  await tab(page, '外觀').click();
+  for (const name of ['寬', '高']) {
+    const input = page.getByRole('spinbutton', { name });
+    await input.fill('2400');
+    await input.press('Enter');
+  }
+  expect([(await active(page)).width, (await active(page)).height]).toEqual([2400, 2400]);
+  await tab(page, '證據').click();
+  await choose(page, page.getByTestId('tear-select'), '十字四片');
+  await setTarget(page, '把這一張的碎片存成 ZIP（VTT 用）');
+  /* 2 倍：4,800 × 4,800 px，超過約 4,096 × 4,096 時提醒 */
+  await expect(page.getByTestId('big-export')).toContainText('4,800 × 4,800 px');
+  await setScale(page, 100);
+  await expect(page.getByTestId('big-export')).toHaveCount(0);
+  /* 1 倍整個跑完：進度依序是準備、畫整張、切開、一片一片存、打包 */
+  const labels = await watchProgress(page);
+  const zip = await exportFile(page);
+  expect(zip.name).toMatch(/_碎片\.zip$/);
+  const seen = await labels();
+  expect(seen).toEqual(
+    expect.arrayContaining(['畫整張…', '切碎片…', '存第 1 / 4 片…', '存第 4 / 4 片…', '打包 ZIP…']),
+  );
+  expect(seen.indexOf('切碎片…')).toBeLessThan(seen.indexOf('存第 1 / 4 片…'));
+  /* 3 倍（7,200 × 7,200 px）：開始之後取消，回到可以匯出、沒有結果 */
+  await setScale(page, 300);
+  await expect(page.getByTestId('big-export')).toContainText('7,200 × 7,200 px');
+  await exportPanel(page).getByRole('button', { name: /^匯出/ }).click();
+  const bar = exportPanel(page).getByRole('progressbar');
+  await expect(bar).toBeVisible();
+  await expect
+    .poll(async () => (await labels()).some((t) => t === '切碎片…' || t.startsWith('存第')), {
+      timeout: 60_000,
+    })
+    .toBe(true);
+  await exportPanel(page).getByRole('button', { name: '取消' }).click();
+  await expect(bar).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.getByTestId('export-result')).toHaveCount(0);
+  await expect(exportPanel(page).getByRole('button', { name: /^匯出/ })).toBeEnabled();
+  /* 證據包（1 倍）：每個狀態一步，再切碎片 */
+  await setScale(page, 100);
+  await setTarget(page, '把這一張存成證據包（ZIP）');
+  const labels2 = await watchProgress(page);
+  const pack = await exportFile(page);
+  expect(pack.name).toMatch(/_證據包\.zip$/);
+  expect(await labels2()).toEqual(
+    expect.arrayContaining([
+      '發現時：畫第 1 / 3 張…',
+      '解讀後：畫第 2 / 3 張…',
+      'UV・魯米諾：畫第 3 / 3 張…',
+      '存第 4 / 4 片…',
+    ]),
+  );
   expect(errors).toEqual([]);
 });

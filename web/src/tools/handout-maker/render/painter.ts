@@ -7,6 +7,7 @@ import { type FlowRow, flowPlain, flowText, imageBox, splitColumns } from '../la
 import { parseBody, type Segment } from '../markup';
 import { type Align, type Handout, resolveFontId, type StampId } from '../model';
 import {
+  type AnyCanvas,
   type Ctx,
   drawRows,
   measurer,
@@ -33,11 +34,26 @@ export interface PaintEnv {
   cache?: ImageCache;
   /** 狀態（2026-12-07：發現時、UV・魯米諾、解讀後；預設發現時） */
   state?: ViewState;
+  /** 小物底下那一層的快取（預覽拖曳證據小物時用；匯出不給）：見 `UnderLayer` */
+  under?: { layer: UnderLayer; key: string };
+}
+
+/**
+ * 小物底下那一層（主題的內容＋紙張老化，2026-12-07 修正輪）：預覽拖曳證據小物時，這一層和小物無關，
+ * 畫一次存起來，之後 `key` 相同（呼叫端把小物以外的內容、倍率、狀態、圖片、字型算進 key）就整塊貼回去，只重畫小物以上的東西。
+ * 貼回去是畫素原樣複製，畫面和整張重畫相同。
+ */
+export interface UnderLayer {
+  key: string;
+  canvas: AnyCanvas | null;
+  overflow: boolean;
 }
 
 export interface PaintResult {
   /** 內容超出畫面（有字或圖沒有畫出來） */
   overflow: boolean;
+  /** 這次貼回了存著的小物底下那一層（`env.under`；只有預覽會有） */
+  reused?: boolean;
 }
 
 /** 印章的大小（同原作 2.5rem） */

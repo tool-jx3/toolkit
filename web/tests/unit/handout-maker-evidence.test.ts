@@ -40,8 +40,12 @@ import {
   viewNow,
 } from '@/tools/handout-maker/store';
 import {
+  cutPiece,
   cutPieces,
+  growBoxes,
+  labelJob,
   labelPixels,
+  pieceBoxes,
   scatterPad,
   scatterPlaces,
   tearGeometry,
@@ -238,6 +242,23 @@ describe('撕碎與碎紙（F63～F67）', () => {
       });
     }
   }
+
+  it('分批做（大的匯出用：每批幾列）和一次做完的結果相同', () => {
+    for (const mode of ['diag3', 'cross4', 'shred'] as const) {
+      const t = tear({ mode, strips: 6 });
+      const g = tearGeometry(t, W, H);
+      const [pw, ph] = [W * 2, H * 2];
+      const whole = labelPixels(g, W, H, pw, ph, 2);
+      const job = labelJob(g, W, H, pw, ph, 2);
+      for (let j = 0; j < ph; j += 7) job.rows(j, j + 7);
+      expect(Buffer.from(job.out).equals(Buffer.from(whole))).toBe(true);
+      const rgba = fakeImage(pw, ph);
+      const box = pieceBoxes(g.count, pw, ph);
+      for (let j = 0; j < ph; j += 11) growBoxes(box, rgba, job.out, pw, j, Math.min(ph, j + 11));
+      const parts = box.flatMap((b, k) => cutPiece(rgba, job.out, pw, b, k) ?? []);
+      expect(parts).toEqual(cutPieces(rgba, whole, pw, ph, g.count));
+    }
+  });
 
   it('同一組設定每次一樣；換種子裂口就不同', () => {
     const a = labelPixels(tearGeometry(tear({}), W, H), W, H, W, H, 1);

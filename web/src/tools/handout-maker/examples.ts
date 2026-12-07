@@ -266,6 +266,7 @@ export const SHOWCASES: readonly Example[] = [
       },
       aging: { burn: 30, stains: 25, edges: 35, wear: 0, curl: 0, fold: 'cross', seed: 518 },
       marks: [
+        mk('ex-bar', 'redact', 247.5, 202.5, 58, 18, { rot: 90, seed: 21 }),
         mk('ex-stamp', 'stamp', 470, 640, 150, 58, { text: '證物', rot: -10, seed: 5 }),
         mk('ex-circle', 'circle', 386, 272, 46, 86, { seed: 12, rot: 3 }),
         mk('ex-blood', 'blood', 110, 600, 130, 120, { wiped: true, seed: 44, rot: 14 }),

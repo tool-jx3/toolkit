@@ -124,6 +124,25 @@ export function labelPixels(
   ph: number,
   scale: number,
 ): Uint8Array {
+  const job = labelJob(g, W, H, pw, ph, scale);
+  job.rows(0, ph);
+  return job.out;
+}
+
+/** 分段標記（2026-12-07 修正輪：大張的碎片 ZIP 可以分批做、顯示進度、取消）：`rows(j0, j1)` 標記第 j0～j1 − 1 列 */
+export interface LabelJob {
+  out: Uint8Array;
+  rows: (j0: number, j1: number) => void;
+}
+
+export function labelJob(
+  g: TearGeometry,
+  W: number,
+  H: number,
+  pw: number,
+  ph: number,
+  scale: number,
+): LabelJob {
   const out = new Uint8Array(pw * ph);
   /* 直的裂口：每一列（y）一個位置；橫的：每一行（x）一個位置 */
   const rowPos = g.cuts.map((c) =>
@@ -136,25 +155,27 @@ export function labelPixels(
       ? Float64Array.from({ length: pw }, (_, i) => cutAt(c, (i + 0.5) / scale, W))
       : null,
   );
-  for (let j = 0; j < ph; j++) {
-    const y = (j + 0.5) / scale;
-    for (let i = 0; i < pw; i++) {
-      const x = (i + 0.5) / scale;
-      let k = 0;
-      if (g.layout === 'grid') {
-        const below = y >= (colPos[0] as Float64Array)[i] ? 1 : 0;
-        const right = x >= (rowPos[1] as Float64Array)[j] ? 1 : 0;
-        k = below * 2 + right;
-      } else
-        for (let c = 0; c < g.cuts.length; c++) {
-          const rp = rowPos[c];
-          const cp = colPos[c];
-          if (rp ? x >= rp[j] : y >= (cp as Float64Array)[i]) k++;
-        }
-      out[j * pw + i] = k;
+  const rows = (j0: number, j1: number): void => {
+    for (let j = j0; j < Math.min(j1, ph); j++) {
+      const y = (j + 0.5) / scale;
+      for (let i = 0; i < pw; i++) {
+        const x = (i + 0.5) / scale;
+        let k = 0;
+        if (g.layout === 'grid') {
+          const below = y >= (colPos[0] as Float64Array)[i] ? 1 : 0;
+          const right = x >= (rowPos[1] as Float64Array)[j] ? 1 : 0;
+          k = below * 2 + right;
+        } else
+          for (let c = 0; c < g.cuts.length; c++) {
+            const rp = rowPos[c];
+            const cp = colPos[c];
+            if (rp ? x >= rp[j] : y >= (cp as Float64Array)[i]) k++;
+          }
+        out[j * pw + i] = k;
+      }
     }
-  }
-  return out;
+  };
+  return { out, rows };
 }
 
 export interface Piece {
@@ -179,8 +200,37 @@ export function cutPieces(
   ph: number,
   count: number,
 ): Piece[] {
-  const box = Array.from({ length: count }, () => ({ x0: pw, y0: ph, x1: -1, y1: -1 }));
-  for (let j = 0; j < ph; j++)
+  const box = pieceBoxes(count, pw, ph);
+  growBoxes(box, rgba, labels, pw, 0, ph);
+  const out: Piece[] = [];
+  box.forEach((b, k) => {
+    const p = cutPiece(rgba, labels, pw, b, k);
+    if (p) out.push(p);
+  });
+  return out;
+}
+
+/** 每片的範圍（還沒有像素時 x1 < 0） */
+export interface PieceBox {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+export const pieceBoxes = (count: number, pw: number, ph: number): PieceBox[] =>
+  Array.from({ length: count }, () => ({ x0: pw, y0: ph, x1: -1, y1: -1 }));
+
+/** 第 j0～j1 − 1 列不透明的像素撐開所屬那片的範圍 */
+export function growBoxes(
+  box: PieceBox[],
+  rgba: Uint8ClampedArray,
+  labels: Uint8Array,
+  pw: number,
+  j0: number,
+  j1: number,
+): void {
+  for (let j = j0; j < j1; j++)
     for (let i = 0; i < pw; i++) {
       const p = j * pw + i;
       if (!rgba[p * 4 + 3]) continue;
@@ -191,26 +241,32 @@ export function cutPieces(
       if (j < b.y0) b.y0 = j;
       if (j > b.y1) b.y1 = j;
     }
-  const out: Piece[] = [];
-  box.forEach((b, k) => {
-    if (b.x1 < 0) return;
-    const w = b.x1 - b.x0 + 1;
-    const h = b.y1 - b.y0 + 1;
-    const data = new Uint8ClampedArray(w * h * 4);
-    for (let j = 0; j < h; j++)
-      for (let i = 0; i < w; i++) {
-        const p = (b.y0 + j) * pw + (b.x0 + i);
-        if (labels[p] !== k) continue;
-        const s = p * 4;
-        const d = (j * w + i) * 4;
-        data[d] = rgba[s];
-        data[d + 1] = rgba[s + 1];
-        data[d + 2] = rgba[s + 2];
-        data[d + 3] = rgba[s + 3];
-      }
-    out.push({ index: k, x: b.x0, y: b.y0, width: w, height: h, data });
-  });
-  return out;
+}
+
+/** 第 k 片：範圍裡屬於這片的像素（別片的地方透明）；沒有像素時 null */
+export function cutPiece(
+  rgba: Uint8ClampedArray,
+  labels: Uint8Array,
+  pw: number,
+  b: PieceBox,
+  k: number,
+): Piece | null {
+  if (b.x1 < 0) return null;
+  const w = b.x1 - b.x0 + 1;
+  const h = b.y1 - b.y0 + 1;
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let j = 0; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      const p = (b.y0 + j) * pw + (b.x0 + i);
+      if (labels[p] !== k) continue;
+      const s = p * 4;
+      const d = (j * w + i) * 4;
+      data[d] = rgba[s];
+      data[d + 1] = rgba[s + 1];
+      data[d + 2] = rgba[s + 2];
+      data[d + 3] = rgba[s + 3];
+    }
+  return { index: k, x: b.x0, y: b.y0, width: w, height: h, data };
 }
 
 export interface ScatterPlace {

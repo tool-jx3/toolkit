@@ -302,6 +302,16 @@ export const S = {
   undo: '復原',
   redo: '重做',
   groupEdit: '編輯',
+  /* 快捷鍵說明裡的證據小物與左右比較（2026-12-07 修正輪；按鍵由畫布與分隔線自己處理） */
+  groupMarks: '證據小物（選取時）',
+  keyMarkNudge: '移動 1 px',
+  keyMarkNudge10: '移動 10 px',
+  keyMarkDelete: '刪除',
+  keyMarkDeselect: '取消選取',
+  keyMarkRotate: '按住：旋轉時每 15°',
+  groupCompare: '左右比較的分隔線',
+  keyDivider: '往左／往右 5%',
+  keyDividerEnds: '移到最左／最右',
 
   /* ---------- 專案 ---------- */
   projectOpened: '已開啟專案檔',
@@ -537,6 +547,14 @@ export const S = {
   piecesDir: '碎片',
   pieceFile: (n: string) => `碎片${n}.png`,
   renderingPieces: '切碎片…',
+  /* 大的匯出的進度與提醒（2026-12-07 修正輪） */
+  progressPrepare: '準備字型與圖片…',
+  progressDraw: '畫整張…',
+  progressState: (state: string, i: number, n: number) => `${state}：畫第 ${i} / ${n} 張…`,
+  progressPiece: (i: number, n: number) => `存第 ${i} / ${n} 片…`,
+  progressZip: '打包 ZIP…',
+  bigExport: (w: number, h: number) =>
+    `輸出 ${w.toLocaleString('en-US')} × ${h.toLocaleString('en-US')} px：要切、要存的像素很多，可能要十幾秒，匯出時可以取消。`,
 
   /* ---------- GM 用文字（2026-12-07，規格 F73、3.18） ---------- */
   gm: {

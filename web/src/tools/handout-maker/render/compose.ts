@@ -2,13 +2,19 @@
  * 畫面的組合（2026-12-07）：一張線索道具（狀態照 env.state）→ 撕碎時「散開」→ 現場桌面。
  * 預覽、匯出這一張、證據包都走這裡；沒有散開、沒有桌面時就是 renderHandout 本身（和以前相同）。
  */
+import { type ProgressFn, throwIfAborted } from '@/core/encode/cancel';
+import { yieldToEventLoop } from '@/core/encode/frames';
 import { makeCanvas } from '@/core/image';
 import { deskActive, deskMargin, tearActive } from '../evidence';
 import type { Handout } from '../model';
 import {
+  cutPiece,
   cutPieces,
+  growBoxes,
+  labelJob,
   labelPixels,
   type Piece,
+  pieceBoxes,
   scatterPad,
   scatterPlaces,
   tearGeometry,
@@ -88,6 +94,52 @@ export function piecesOf(h: Handout, canvas: AnyCanvas, scale: number): Piece[] 
   const data = ctx2d(canvas).getImageData(0, 0, pw, ph).data;
   const labels = labelPixels(g, h.width, h.height, pw, ph, scale);
   return cutPieces(data, labels, pw, ph, g.count);
+}
+
+/** 分批切的時候一批大約多少像素（約幾十 ms） */
+const STEP_PX = 1 << 21;
+
+/**
+ * 碎片的像素，分批做（2026-12-07 修正輪：大張的碎片 ZIP 與證據包）：每一批之間讓出主執行緒、回報進度（0～1）、
+ * 檢查取消。結果和 piecesOf 相同。
+ */
+export async function piecesInSteps(
+  h: Handout,
+  canvas: AnyCanvas,
+  scale: number,
+  o: { signal?: AbortSignal; onProgress?: ProgressFn; label?: string } = {},
+): Promise<Piece[]> {
+  if (!h.tear || !tearActive(h.tear)) return [];
+  const report = o.onProgress ?? (() => undefined);
+  const g = tearGeometry(h.tear, h.width, h.height);
+  const pw = canvas.width;
+  const ph = canvas.height;
+  const data = ctx2d(canvas).getImageData(0, 0, pw, ph).data;
+  const job = labelJob(g, h.width, h.height, pw, ph, scale);
+  const rowsPer = Math.max(1, Math.floor(STEP_PX / pw));
+  for (let j = 0; j < ph; j += rowsPer) {
+    throwIfAborted(o.signal);
+    report((0.6 * j) / ph, o.label);
+    job.rows(j, j + rowsPer);
+    await yieldToEventLoop();
+  }
+  const box = pieceBoxes(g.count, pw, ph);
+  for (let j = 0; j < ph; j += rowsPer) {
+    throwIfAborted(o.signal);
+    report(0.6 + (0.3 * j) / ph, o.label);
+    growBoxes(box, data, job.out, pw, j, Math.min(ph, j + rowsPer));
+    await yieldToEventLoop();
+  }
+  const out: Piece[] = [];
+  for (const [k, b] of box.entries()) {
+    throwIfAborted(o.signal);
+    report(0.9 + (0.1 * k) / box.length, o.label);
+    const p = cutPiece(data, job.out, pw, b, k);
+    if (p) out.push(p);
+    await yieldToEventLoop();
+  }
+  report(1, o.label);
+  return out;
 }
 
 /** 一片畫成畫布 */
