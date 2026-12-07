@@ -105,9 +105,39 @@ function underLayer(
 function drawQr(ctx: Ctx, h: Handout, env: PaintEnv): void {
   const box = qrBox(h);
   if (!box || !h.qr) return;
-  const r = renderQrEmbed(h.qr, box.size * env.scale, env.qrIcon ?? null);
+  const px = qrPixelBox(box, env.scale);
+  const r = renderQrEmbed(h.qr, px.size, env.qrIcon ?? null);
   if (!r) return;
-  ctx.drawImage(r.canvas, box.x, box.y, box.size, box.size);
+  if (!snapsPixels(env)) {
+    ctx.drawImage(r.canvas, box.x, box.y, box.size, box.size);
+    return;
+  }
+  /* 匯出 1.5 倍（2026-12-07 補充）：位置與邊長對齊輸出的像素，一格對一格貼上（不重新取樣） */
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(r.canvas, px.x, px.y);
+  ctx.restore();
+}
+
+/** 這次要不要對齊輸出的像素：匯出非整數倍（1.5 倍）時；整數倍與縮圖照以前 */
+export const snapsPixels = (env: Pick<PaintEnv, 'scale' | 'pixelSnap'>): boolean =>
+  !!env.pixelSnap && !Number.isInteger(env.scale);
+
+/**
+ * QR 碼在輸出的像素裡的位置與邊長：整數倍時就是畫面 px × 倍率；1.5 倍這種非整數倍時各自四捨五入
+ * （QR 碼依這個邊長另外畫，貼上時一格對一格）。讀得出來的檢查（qrcheck）用同一個邊長。
+ */
+export function qrPixelBox(
+  box: { x: number; y: number; size: number },
+  scale: number,
+): { x: number; y: number; size: number } {
+  if (Number.isInteger(scale))
+    return { x: box.x * scale, y: box.y * scale, size: box.size * scale };
+  return {
+    x: Math.round(box.x * scale),
+    y: Math.round(box.y * scale),
+    size: Math.max(1, Math.round(box.size * scale)),
+  };
 }
 
 /** 輸出的像素大小 */
@@ -144,6 +174,8 @@ export function fontNeeds(h: Handout): FontNeed[] {
     boldBody ? '' : body,
     h.theme === 'terminal' ? `${terminalHeader(h.extra.prompt, h.title)}> _` : '',
     h.theme === 'newspaper' ? h.extra.dateline : '',
+    /* 號數・版面（2026-12-07 補充；沒有時是空字串，字型的請求和以前相同） */
+    h.theme === 'newspaper' ? (h.news?.issue ?? '') : '',
     h.theme === 'status' ? h.extra.label : '',
     h.theme === 'email'
       ? `${h.extra.from}${h.extra.to}${h.extra.date}${S.mailFrom}${S.mailTo}${S.mailDate}`

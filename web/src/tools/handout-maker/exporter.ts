@@ -46,6 +46,8 @@ async function prepare(h: Handout, scale: number, state: ViewState): Promise<Pai
     bgImage: h.bg.image ? (bitmaps.get(h.bg.image.id) ?? null) : null,
     qrIcon: h.qr?.icon ? (bitmaps.get(h.qr.icon.id) ?? null) : null,
     state,
+    /* 1.5 倍（2026-12-07 補充）：整塊貼上的東西對齊輸出的像素 */
+    ...(Number.isInteger(scale) ? {} : { pixelSnap: true }),
   };
 }
 
@@ -205,7 +207,17 @@ export async function exportPieces(
   };
 }
 
-/** 證據包：發現時＋解讀後（＋UV）的 PNG、碎片、GM 用文字 */
+/** 證據包要含哪些（2026-12-07 補充：匯出區的勾選；發現時與解讀後一定含） */
+export interface PackOptions {
+  /** UV・魯米諾版（這一張有 UV 才看得到的東西時） */
+  uv: boolean;
+  /** GM 用文字 */
+  gm: boolean;
+  /** 碎片（撕碎時） */
+  pieces: boolean;
+}
+
+/** 證據包：發現時＋解讀後（＋UV）的 PNG、碎片、GM 用文字；沒有勾的不放（預設全勾＝以前的證據包） */
 export async function exportPack(
   h: Handout,
   scale: number,
@@ -213,13 +225,15 @@ export async function exportPack(
     signal,
     onProgress,
   }: { signal: AbortSignal; onProgress: (ratio: number, label?: string) => void },
+  parts: PackOptions = { uv: true, gm: true, pieces: true },
 ): Promise<ExportOutput> {
-  const states: ViewState[] = hasUvMarks(h) ? ['found', 'decoded', 'uv'] : ['found', 'decoded'];
+  const states: ViewState[] =
+    parts.uv && hasUvMarks(h) ? ['found', 'decoded', 'uv'] : ['found', 'decoded'];
   const entries: { name: string; data: Uint8Array | string }[] = [];
   const base = baseName(h);
   let size = { width: 0, height: 0 };
   /* 進度：每個狀態一份，碎片佔三份（切開與存檔比畫一張久） */
-  const torn = tearActive(h.tear);
+  const torn = parts.pieces && tearActive(h.tear);
   const total = states.length + (torn ? 3 : 0);
   for (const [i, st] of states.entries()) {
     if (signal.aborted) throw aborted();
@@ -241,7 +255,7 @@ export async function exportPack(
     for (const f of files) entries.push({ name: f.name, data: f.bytes });
     entries.push({ name: `${S.piecesDir}/${S.piecesJson}`, data: json(info) });
   }
-  entries.push({ name: S.gmFile, data: gmText(h) });
+  if (parts.gm) entries.push({ name: S.gmFile, data: gmText(h) });
   if (signal.aborted) throw aborted();
   onProgress(0.98, S.progressZip);
   await yieldToEventLoop();

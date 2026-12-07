@@ -28,6 +28,9 @@ export function gmText(h: Handout): string {
     const v = h.extra[k].trim();
     if (v) out.push(`${S.extras[k]}：${v}`);
   }
+  /* 號數・版面（2026-12-07 補充；填了才有這一行） */
+  if (h.theme === 'newspaper' && h.news?.issue?.trim())
+    out.push(`${S.newsIssue}：${h.news.issue.trim()}`);
   if (h.theme === 'manuscript' && h.doc) {
     if (h.doc.tag.trim()) out.push(`${S.docTag}：${h.doc.tag.trim()}`);
     if (h.doc.date.trim()) out.push(`${S.docDate}：${h.doc.date.trim()}`);

@@ -9,6 +9,7 @@ import { create } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 import { createAssetStore, referencedAssetIds } from '@/core/assets';
 import { createPreviewStore, createToolStore, historyGesture } from '@/core/storage';
+import type { StagePan, StageZoom } from '@/ui';
 import {
   type Aging,
   CHAT_MSG_MAX,
@@ -31,6 +32,7 @@ import {
   newMessageId,
   newNewsFields,
   newTear,
+  setPieceOffset,
   type TearSettings,
   type ViewState,
 } from './evidence';
@@ -98,12 +100,24 @@ export type ExportTarget = 'one' | 'all' | 'pack' | 'pieces';
 export const TAB_IDS: readonly TabId[] = ['content', 'look', 'images', 'evidence'];
 export const EXPORT_TARGETS: readonly ExportTarget[] = ['one', 'all', 'pack', 'pieces'];
 
+/** 證據包要不要含 UV・魯米諾版、GM 用文字、碎片（2026-12-07 補充，規格 F78；發現時與解讀後一定含） */
+export interface PackParts {
+  uv: boolean;
+  gm: boolean;
+  pieces: boolean;
+}
+
+/** 預設：UV 有東西時含、GM 用文字含、撕碎時含碎片（＝以前的證據包） */
+export const PACK_DEFAULT: PackParts = { uv: true, gm: true, pieces: true };
+
 export interface Prefs {
   /** 目前編輯的那一張（找不到時用第一張） */
   active: string;
   tab: TabId;
   scale: ExportScale;
   target: ExportTarget;
+  /** 證據包的內容（只在改過勾選時有；沒有＝PACK_DEFAULT，預覽設定的存檔和以前相同） */
+  pack?: PackParts;
 }
 
 export const initialPrefs = (): Prefs => ({
@@ -118,17 +132,29 @@ export const usePrefs = createPreviewStore<Prefs>(TOOL_ID, initialPrefs());
 /* 存下來的設定可能被改壞：開頁時整理一次 */
 {
   const p = usePrefs.getState().data;
+  const pack = p.pack && typeof p.pack === 'object' ? p.pack : null;
   const fixed: Prefs = {
     active: typeof p.active === 'string' ? p.active : '',
     tab: TAB_IDS.includes(p.tab) ? p.tab : 'content',
     scale: SCALES.includes(p.scale) ? p.scale : DEFAULT_SCALE,
     target: EXPORT_TARGETS.includes(p.target) ? p.target : 'one',
+    ...(pack
+      ? { pack: { uv: pack.uv !== false, gm: pack.gm !== false, pieces: pack.pieces !== false } }
+      : {}),
   };
   if (JSON.stringify(fixed) !== JSON.stringify(p)) usePrefs.getState().replace(fixed);
 }
 
 export const prefsNow = (): Prefs => usePrefs.getState().data;
 export const setPrefs = (patch: Partial<Prefs>): void => usePrefs.getState().patch(patch);
+
+/** 證據包的內容（沒改過時是預設） */
+export const packParts = (p: Prefs): PackParts => p.pack ?? PACK_DEFAULT;
+
+/** 勾或不勾證據包的一項（第一次改時才存進預覽設定） */
+export function setPackPart(k: keyof PackParts, on: boolean): void {
+  setPrefs({ pack: { ...packParts(prefsNow()), [k]: on } });
+}
 
 /* ---------- 目前這一張 ---------- */
 
@@ -333,6 +359,18 @@ export interface ViewPrefs {
   scatter: boolean;
   /** 選取中的證據小物 */
   mark: string | null;
+  /* 2026-12-07 補充（規格 F77）：預覽的倍率、平移、手形 */
+  /** 預覽的倍率（'fit'＝符合畫面） */
+  zoom: StageZoom;
+  /** 預覽的平移（螢幕 px） */
+  pan: StagePan;
+  /** 手形：在預覽上拖曳＝平移 */
+  hand: boolean;
+  /* 2026-12-07 補充（規格 F76）：散開時拖曳碎片 */
+  /** 選取中的碎片（第幾片） */
+  piece: number | null;
+  /** 拖曳碎片時，按下的那一刻的這一張（散開的範圍照它算，放開才重算） */
+  pieceFrame: Handout | null;
 }
 
 export const initialView = (): ViewPrefs => ({
@@ -342,15 +380,24 @@ export const initialView = (): ViewPrefs => ({
   split: 0.5,
   scatter: false,
   mark: null,
+  zoom: 'fit',
+  pan: { x: 0, y: 0 },
+  hand: false,
+  piece: null,
+  pieceFrame: null,
 });
+
+/** 預覽看全部：符合畫面、平移歸零（快捷鍵 0、舞台的「符合畫面」） */
+export const fitView = (): void => setView({ zoom: 'fit', pan: { x: 0, y: 0 } });
 
 export const useView = create<ViewPrefs>(() => initialView());
 export const viewNow = (): ViewPrefs => useView.getState();
 export const setView = (patch: Partial<ViewPrefs>): void => useView.setState(patch);
 
-/* 換了編輯的那一張：取消選取證據小物 */
+/* 換了編輯的那一張：取消選取證據小物與碎片 */
 usePrefs.subscribe((s, prev) => {
-  if (s.data.active !== prev.data.active && viewNow().mark) setView({ mark: null });
+  if (s.data.active !== prev.data.active && (viewNow().mark || viewNow().piece !== null))
+    setView({ mark: null, piece: null });
 });
 
 /** 改目前這張的證據小物清單（沒有時建立） */
@@ -437,10 +484,36 @@ export function editAging(recipe: (a: Aging) => void): void {
   });
 }
 
+/**
+ * 改撕碎的設定。換了撕法、碎紙機的條數或種子時，碎片的形狀與片數都變了，拖過的位置拿掉（回到照間距排；規格 D50）；
+ * 寬高、粗糙度、間距、傾斜改了時留著（位移是相對照間距排好的位置）。
+ */
 export function editTear(recipe: (t: TearSettings) => void): void {
   editActive((h) => {
     if (!h.tear) h.tear = newTear();
+    const before = { mode: h.tear.mode, strips: h.tear.strips, seed: h.tear.seed };
     recipe(h.tear);
+    const t = h.tear;
+    if (t.moved && (t.mode !== before.mode || t.strips !== before.strips || t.seed !== before.seed))
+      delete t.moved;
+  });
+}
+
+/** 散開時挪一片（位移是畫面 px，夾在 ±寬、±高；(0, 0)＝回到照間距排的位置） */
+export function movePiece(index: number, dx: number, dy: number): void {
+  editActive((h) => {
+    if (!h.tear) return;
+    const x = Math.max(-h.width, Math.min(h.width, Math.round(dx)));
+    const y = Math.max(-h.height, Math.min(h.height, Math.round(dy)));
+    setPieceOffset(h.tear, index, x, y);
+  });
+}
+
+/** 排回原位：拿掉拖過的位置（一步復原） */
+export function resetPieces(): void {
+  if (!activeNow().tear?.moved) return;
+  editActive((h) => {
+    if (h.tear) delete h.tear.moved;
   });
 }
 
@@ -458,10 +531,25 @@ export function editDoc(recipe: (d: DocFields) => void): void {
   });
 }
 
+/**
+ * 改報紙的欄位。號數・版面清空、剪影回到「不畫」時拿掉那個欄位（2026-12-07 補充，驗證後修正）；
+ * 拿掉之後 news 只剩空白的小標與照片說明時整個拿掉，回到沒有動過的樣子（存檔和以前相同）。
+ */
 export function editNews(recipe: (n: NewsFields) => void): void {
   editActive((h) => {
     if (!h.news) h.news = newNewsFields();
     recipe(h.news);
+    const n = h.news;
+    let dropped = false;
+    if (n.issue === '') {
+      delete n.issue;
+      dropped = true;
+    }
+    if (n.figure === 'none') {
+      delete n.figure;
+      dropped = true;
+    }
+    if (dropped && !n.subhead && !n.caption && !('issue' in n) && !('figure' in n)) delete h.news;
   });
 }
 

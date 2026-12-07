@@ -37,6 +37,7 @@ import {
   DOC_TEXT_MAX,
   type DocRule,
   NEWS_TEXT_MAX,
+  type NewsFigure,
   newChatSettings,
   newDocFields,
   newNewsFields,
@@ -117,13 +118,54 @@ export function ManuscriptFields() {
   );
 }
 
-/* ---------- 報紙直書 ---------- */
+/* ---------- 報紙：號數・版面、剪影（2026-12-07 補充）、直書 ---------- */
 
 export function NewsFields() {
   const h = useActiveSel((x) => ({ news: x.news, vertical: !!x.vertical }));
   const n = h.news ?? newNewsFields();
+  const fig = n.figure ?? 'none';
   return (
     <>
+      <Field label={S.newsIssue} hint={S.newsIssueHint}>
+        <TextInput
+          value={n.issue ?? ''}
+          placeholder={S.newsIssuePlaceholder}
+          data-field="news-issue"
+          {...textGesture}
+          onChange={(e) =>
+            editNews((x) => {
+              x.issue = oneLine(e.target.value, NEWS_TEXT_MAX);
+            })
+          }
+        />
+      </Field>
+      <Field label={S.newsFigure} layout="inline" hint={S.newsFigureHint}>
+        <Toggle
+          checked={fig !== 'none'}
+          onCheckedChange={(v) =>
+            editNews((x) => {
+              x.figure = v ? 'person' : 'none';
+            })
+          }
+        />
+      </Field>
+      {fig !== 'none' ? (
+        <Field label={S.newsFigureKind}>
+          <Segmented<Exclude<NewsFigure, 'none'>>
+            value={fig}
+            onValueChange={(v) =>
+              editNews((x) => {
+                x.figure = v;
+              })
+            }
+            options={(['person', 'scene'] as const).map((k) => ({
+              value: k,
+              label: S.newsFigures[k],
+            }))}
+            fullWidth
+          />
+        </Field>
+      ) : null}
       <Field label={S.vertical} layout="inline" hint={S.newsVerticalHint}>
         <Toggle checked={h.vertical} onCheckedChange={setVertical} />
       </Field>

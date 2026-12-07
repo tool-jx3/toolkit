@@ -3,8 +3,10 @@
  * 共用的匯出區（PNG、倍率、這一張／清單裡全部）與「複製圖片」。
  * 2026-12-07（規格 F39～F45、F65、F71～F73）：上方的狀態（發現時、UV・魯米諾、解讀後）、左右比較、撕碎時的散開確認；
  * 疊在畫布上的證據小物操作層（共用的 LayoutCanvas）；匯出區多「證據包」「碎片 ZIP」、狀態、複製 GM 用文字。
+ * 2026-12-07 補充（規格 F76～F79）：小物四邊的控點（只改寬或高）、散開時拖曳碎片與「排回原位」、
+ * 預覽的手形與空白鍵平移（共用 Stage 的 dragPan）、證據包的內容勾選、1.5 倍。
  */
-import { ClipboardCopy, Copy, FileText, Trash2 } from 'lucide-react';
+import { ClipboardCopy, Copy, FileText, Hand, RotateCcw, Trash2 } from 'lucide-react';
 import {
   type PointerEvent as ReactPointerEvent,
   type Ref,
@@ -19,10 +21,15 @@ import { copyImage, copyText } from '@/core/files';
 import type { Placement } from '@/core/scene';
 import {
   Button,
+  Checkbox,
+  cn,
   ExportPanel,
   type ExportPanelHandle,
   type ExportSettings,
   Field,
+  IconButton,
+  isEditableTarget,
+  isFormControlTarget,
   Notice,
   Segmented,
   Stage,
@@ -40,13 +47,20 @@ import {
   VIEW_STATES,
   type ViewState,
 } from './evidence';
-import { exportAll, exportOne, exportPack, exportPieces, renderPng } from './exporter';
+import { exportAll, exportOne, exportPack, exportPieces, hasUvMarks, renderPng } from './exporter';
 import { useEnsureFonts, useFontTick } from './fonts';
 import { gmText } from './gmtext';
 import { type ExportScale, type Handout, SCALES } from './model';
+import { PiecesLayer } from './PiecesLayer';
 import { checkHandoutQr, useQrCheck } from './qrcheck';
 import { type Ctx, fontNeeds, paintHandout } from './render';
-import { renderView, viewLayout } from './render/compose';
+import {
+  emptyPieceCache,
+  type PieceCache,
+  type PiecePlace,
+  renderView,
+  viewLayout,
+} from './render/compose';
 import type { ImageCache } from './render/images';
 import type { PaintEnv, PaintResult, UnderLayer } from './render/painter';
 import {
@@ -58,7 +72,12 @@ import {
   type ExportTarget,
   editMark,
   gesture,
+  type PackParts,
+  packParts,
+  prefsNow,
   removeMark,
+  resetPieces,
+  setPackPart,
   setPrefs,
   setView,
   useActive,
@@ -68,6 +87,7 @@ import {
   viewNow,
 } from './store';
 import { S } from './strings';
+import type { Piece } from './tear';
 
 /** 預覽畫布的倍率（＝匯出 2 倍） */
 export const PREVIEW_SCALE = 2;
@@ -111,24 +131,83 @@ export function underKey(h: Handout, env: PaintEnv, fontTick: number): string {
   ].join('|');
 }
 
+/**
+ * 切好的碎片的 key（2026-12-07 補充）：碎片的位移以外的內容、倍率、狀態、圖片、字型。拖曳碎片時只有位移變，
+ * 預覽重用切好的碎片、只重新排。
+ */
+export function pieceKey(h: Handout, env: PaintEnv, fontTick: number): string {
+  const { tear, ...rest } = h;
+  const { moved: _m, ...shape } = tear ?? { moved: undefined };
+  return [
+    env.scale,
+    env.state ?? 'found',
+    bitmapId(env.image),
+    bitmapId(env.bgImage),
+    bitmapId(env.qrIcon),
+    fontTick,
+    JSON.stringify(rest),
+    JSON.stringify(shape),
+  ].join('|');
+}
+
 /** 畫一個狀態到預覽的畫布上：沒有散開、沒有桌面時直接畫（和以前同一段），否則先組好再貼上 */
 function paintView(
   canvas: HTMLCanvasElement,
   h: Handout,
   env: PaintEnv,
   loose: boolean,
-): PaintResult {
+  extra: { frameOf?: Handout; pieces?: { holder: PieceCache; key: string } } = {},
+): PaintResult & { places?: PiecePlace[] } {
   const ctx = canvas.getContext('2d') as Ctx | null;
   if (!ctx) return { overflow: false };
-  const layout = viewLayout(h, { scatter: loose, desk: true });
+  const layout = viewLayout(h, { scatter: loose, desk: true, frameOf: extra.frameOf });
   if (!layout.scattered && !layout.desk) return paintHandout(ctx, h, env);
-  const r = renderView(h, env, { scatter: loose, desk: true });
+  const r = renderView(h, env, { scatter: loose, desk: true, ...extra });
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(r.canvas, 0, 0);
   ctx.restore();
-  return r.result;
+  return r.places ? { ...r.result, places: r.places } : r.result;
+}
+
+/** 空白鍵＋拖曳＝平移（游標在預覽上、焦點不在文字欄與開關、選單、滑桿時；規格 F77） */
+function useSpacePan(): [boolean, (inside: boolean) => void] {
+  const [down, setDown] = useState(false);
+  const inside = useRef(false);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' && e.key !== ' ') return false;
+      return true;
+    };
+    const onDown = (e: KeyboardEvent) => {
+      if (!key(e) || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (!inside.current || isEditableTarget(e.target) || isFormControlTarget(e.target)) return;
+      const t = e.target;
+      if (t instanceof Element && t.closest('[role="dialog"],[role="alertdialog"],[role="menu"]'))
+        return;
+      e.preventDefault();
+      if (!e.repeat) setDown(true);
+    };
+    const onUp = (e: KeyboardEvent) => {
+      if (key(e)) setDown(false);
+    };
+    const onBlur = () => setDown(false);
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, []);
+  return [
+    down,
+    (v: boolean) => {
+      inside.current = v;
+    },
+  ];
 }
 
 export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
@@ -150,13 +229,20 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
   ]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const right = useRef<HTMLCanvasElement>(null);
+  /* 散開時切好的碎片（左、右各一份；拖曳碎片時重用）與每一片畫在哪裡（碎片的操作層用） */
+  const cut = useRef<PieceCache[]>([emptyPieceCache(), emptyPieceCache()]);
+  const [places, setPlaces] = useState<{ list: PiecePlace[]; pieces: Piece[] } | null>(null);
   const [overflow, setOverflow] = useState(false);
   /* 按下小物：重畫一次、把小物底下那一層存起來（之後每一步都用它） */
   const [grab, setGrab] = useState(0);
   const torn = tearActive(h.tear);
   const loose = torn && view.scatter;
-  const layout = viewLayout(h, { scatter: loose, desk: true });
+  /* 拖曳碎片時散開的範圍照按下時的那一張（放開才加大） */
+  const frameOf = loose && view.pieceFrame ? view.pieceFrame : undefined;
+  const layout = viewLayout(h, { scatter: loose, desk: true, frameOf });
   const leftState: ViewState = view.compare ? 'found' : view.state;
+  const [spaceDown, setInside] = useSpacePan();
+  const panMode = view.hand || spaceDown;
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: grab 是按下小物時重畫一次（存起小物底下那一層）
   useLayoutEffect(() => {
@@ -174,12 +260,22 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
     const keep = !!h.marks?.length && dragging.on;
     const layered = (e: PaintEnv, i: number): PaintEnv =>
       keep ? { ...e, under: { layer: under.current[i], key: underKey(h, e, tick) } } : e;
-    const r = paintView(c, h, layered(env, 0), loose);
+    /* 散開時：切好的碎片重用（key 相同時）、範圍照拖曳開始時的那一張 */
+    const scatterExtra = (e: PaintEnv, i: number) =>
+      loose ? { frameOf, pieces: { holder: cut.current[i], key: pieceKey(h, e, tick) } } : {};
+    const r = paintView(c, h, layered(env, 0), loose, scatterExtra(env, 0));
     if (r.reused) underReuses++;
     setOverflow(r.overflow);
+    const holder = cut.current[0];
+    setPlaces(
+      loose && r.places && holder.pieces ? { list: r.places, pieces: holder.pieces } : null,
+    );
+    if (!loose) for (const k of cut.current) Object.assign(k, emptyPieceCache());
     const rc = right.current;
-    if (view.compare && rc)
-      paintView(rc, h, layered({ ...env, state: view.compareWith }, 1), loose);
+    if (view.compare && rc) {
+      const re = { ...env, state: view.compareWith };
+      paintView(rc, h, layered(re, 1), loose, scatterExtra(re, 1));
+    } else Object.assign(cut.current[1], emptyPieceCache());
     if (!keep || !view.compare) under.current[1].canvas = null;
     if (!keep)
       for (const l of under.current) {
@@ -196,6 +292,7 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
     view.compare,
     view.compareWith,
     loose,
+    frameOf,
     grab,
   ]);
 
@@ -244,9 +341,16 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
   );
   const items = useDoc((s) => s.data.items);
   const target: ExportTarget = prefs.target === 'pieces' && !torn ? 'one' : prefs.target;
+  const parts = packParts(prefs);
   const resetKey = useMemo(
-    () => ({ v: target === 'all' ? items : h, target, state: view.state, scatter: loose }),
-    [target, items, h, view.state, loose],
+    () => ({
+      v: target === 'all' ? items : h,
+      target,
+      state: view.state,
+      scatter: loose,
+      pack: target === 'pack' ? prefs.pack : undefined,
+    }),
+    [target, items, h, view.state, loose, prefs.pack],
   );
   const missing =
     img.status === 'missing' || bg.status === 'missing' || qrIcon.status === 'missing';
@@ -254,62 +358,106 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
     target === 'one'
       ? { width: layout.width, height: layout.height }
       : { width: h.width, height: h.height };
-  /* 碎片 ZIP、撕碎的證據包輸出很大時先提醒（要切、要存的像素多，會花十幾秒） */
-  const out = { width: h.width * prefs.scale, height: h.height * prefs.scale };
-  const big =
-    torn && (target === 'pieces' || target === 'pack') && out.width * out.height > BIG_EXPORT_PX
-      ? out
-      : null;
+  /* 碎片 ZIP、撕碎的證據包（含碎片時）輸出很大時先提醒（要切、要存的像素多，會花十幾秒） */
+  const out = {
+    width: Math.round(h.width * prefs.scale),
+    height: Math.round(h.height * prefs.scale),
+  };
+  const cuts = target === 'pieces' || (target === 'pack' && parts.pieces);
+  const big = torn && cuts && out.width * out.height > BIG_EXPORT_PX ? out : null;
 
   return (
     <>
-      <ViewBar torn={torn} />
-      <Stage
-        width={layout.width}
-        height={layout.height}
-        aria-label={S.previewLabel}
-        className="shrink-0"
+      <ViewBar torn={torn} moved={!!h.tear?.moved} />
+      {/* 只記游標在不在預覽上（空白鍵平移用） */}
+      <div
+        className="contents"
+        onPointerEnter={() => setInside(true)}
+        onPointerLeave={() => setInside(false)}
+        data-pan={panMode ? 'on' : undefined}
       >
-        <canvas
-          ref={canvas}
-          width={Math.round(layout.width * PREVIEW_SCALE)}
-          height={Math.round(layout.height * PREVIEW_SCALE)}
-          className="block size-full"
-          role="img"
+        <Stage
+          width={layout.width}
+          height={layout.height}
           aria-label={S.previewLabel}
-          data-testid="handout-canvas"
-          data-theme={h.theme}
-          data-size={`${h.width}x${h.height}`}
-          data-overflow={overflow ? 'true' : 'false'}
-          data-state={leftState}
-          data-view={`${layout.width}x${layout.height}`}
-        />
-        {view.compare ? (
+          className="shrink-0"
+          zoom={view.zoom}
+          onZoomChange={(z) =>
+            setView(z === 'fit' ? { zoom: z, pan: { x: 0, y: 0 } } : { zoom: z })
+          }
+          dragPan={panMode}
+          pan={view.pan}
+          onPanChange={(p) => setView({ pan: p })}
+          toolbarExtra={
+            <IconButton
+              label={S.handTool}
+              icon={<Hand />}
+              size="sm"
+              pressed={view.hand}
+              data-testid="hand-tool"
+              onClick={() => setView({ hand: !view.hand })}
+            />
+          }
+        >
           <canvas
-            ref={right}
+            ref={canvas}
             width={Math.round(layout.width * PREVIEW_SCALE)}
             height={Math.round(layout.height * PREVIEW_SCALE)}
-            className="pointer-events-none absolute inset-0 block size-full"
-            style={{ clipPath: `inset(0 0 0 ${(view.split * 100).toFixed(2)}%)` }}
-            aria-hidden
-            data-testid="compare-canvas"
-            data-state={view.compareWith}
+            className="block size-full"
+            role="img"
+            aria-label={S.previewLabel}
+            data-testid="handout-canvas"
+            data-theme={h.theme}
+            data-size={`${h.width}x${h.height}`}
+            data-overflow={overflow ? 'true' : 'false'}
+            data-state={leftState}
+            data-view={`${layout.width}x${layout.height}`}
           />
-        ) : null}
-        {layout.scattered ? null : (
-          <div
-            className="absolute"
-            style={{ left: layout.ox, top: layout.oy, width: h.width, height: h.height }}
-          >
-            <MarksLayer
-              h={h}
-              state={view.compare ? view.compareWith : view.state}
-              onGrab={() => setGrab((n) => n + 1)}
+          {view.compare ? (
+            <canvas
+              ref={right}
+              width={Math.round(layout.width * PREVIEW_SCALE)}
+              height={Math.round(layout.height * PREVIEW_SCALE)}
+              className="pointer-events-none absolute inset-0 block size-full"
+              style={{ clipPath: `inset(0 0 0 ${(view.split * 100).toFixed(2)}%)` }}
+              aria-hidden
+              data-testid="compare-canvas"
+              data-state={view.compareWith}
             />
+          ) : null}
+          {/* 平移中（手形、按住空白鍵）：上面的操作層都不接指標，拖曳交給舞台平移 */}
+          <div
+            className={cn(
+              'absolute inset-0',
+              panMode && 'pointer-events-none [&_*]:pointer-events-none!',
+            )}
+            data-testid="preview-overlays"
+          >
+            {layout.scattered ? (
+              places ? (
+                <PiecesLayer
+                  width={layout.width}
+                  height={layout.height}
+                  places={places.list}
+                  pieces={places.pieces}
+                />
+              ) : null
+            ) : (
+              <div
+                className="absolute"
+                style={{ left: layout.ox, top: layout.oy, width: h.width, height: h.height }}
+              >
+                <MarksLayer
+                  h={h}
+                  state={view.compare ? view.compareWith : view.state}
+                  onGrab={() => setGrab((n) => n + 1)}
+                />
+              </div>
+            )}
+            {view.compare ? <Divider width={layout.width} /> : null}
           </div>
-        )}
-        {view.compare ? <Divider width={layout.width} /> : null}
-      </Stage>
+        </Stage>
+      </div>
       {layout.scattered ? <p className="m-0 text-xs text-muted">{S.scatterNote}</p> : null}
       {overflow ? (
         <Notice tone="warning">
@@ -351,6 +499,7 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
               />
             </Field>
             {torn ? null : <p className="m-0 text-xs text-muted">{S.piecesOff}</p>}
+            {target === 'pack' ? <PackPartsField h={h} torn={torn} parts={parts} /> : null}
             {big ? (
               <Notice tone="warning">
                 <span data-testid="big-export">{S.bigExport(big.width, big.height)}</span>
@@ -399,12 +548,40 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
         onExport={(st, ctx) => {
           const cur = activeNow();
           if (target === 'all') return exportAll(docNow().items, st.scale, ctx);
-          if (target === 'pack') return exportPack(cur, st.scale, ctx);
+          if (target === 'pack') return exportPack(cur, st.scale, ctx, packParts(prefsNow()));
           if (target === 'pieces') return exportPieces(cur, st.scale, viewNow().state, ctx);
           return exportOne(cur, st.scale, { state: viewNow().state, scatter: loose });
         }}
       />
     </>
+  );
+}
+
+/** 證據包的內容（2026-12-07 補充，規格 F78）：UV・魯米諾版、GM 用文字、碎片；發現時與解讀後一定含 */
+function PackPartsField({ h, torn, parts }: { h: Handout; torn: boolean; parts: PackParts }) {
+  const uv = hasUvMarks(h);
+  return (
+    <Field label={S.packParts} hint={S.packPartsHint}>
+      <div className="flex min-w-0 flex-col gap-1.5" data-testid="pack-parts">
+        <Checkbox
+          label={uv ? S.packUv : S.packUvNone}
+          checked={uv && parts.uv}
+          disabled={!uv}
+          onCheckedChange={(v) => setPackPart('uv', v)}
+        />
+        <Checkbox
+          label={S.packGm}
+          checked={parts.gm}
+          onCheckedChange={(v) => setPackPart('gm', v)}
+        />
+        <Checkbox
+          label={torn ? S.packPieces : S.packPiecesNone}
+          checked={torn && parts.pieces}
+          disabled={!torn}
+          onCheckedChange={(v) => setPackPart('pieces', v)}
+        />
+      </div>
+    </Field>
   );
 }
 
@@ -417,7 +594,7 @@ function targetHint(target: ExportTarget, count: number): string | undefined {
 
 /* ---------- 狀態、比較、散開 ---------- */
 
-function ViewBar({ torn }: { torn: boolean }) {
+function ViewBar({ torn, moved }: { torn: boolean; moved: boolean }) {
   const view = useView();
   return (
     <div className="flex min-w-0 flex-wrap items-end gap-x-4 gap-y-2" data-testid="view-bar">
@@ -466,6 +643,18 @@ function ViewBar({ torn }: { torn: boolean }) {
             size="sm"
           />
         </div>
+      ) : null}
+      {torn && view.scatter ? (
+        <Button
+          size="sm"
+          variant="secondary"
+          icon={<RotateCcw />}
+          disabled={!moved}
+          data-testid="pieces-reset"
+          onClick={resetPieces}
+        >
+          {S.piecesReset}
+        </Button>
       ) : null}
       {view.compare ? <p className="m-0 w-full text-xs text-muted">{S.compareHint}</p> : null}
     </div>
@@ -574,6 +763,7 @@ function MarksLayer({ h, state, onGrab }: { h: Handout; state: ViewState; onGrab
       onStickerChange={onChange}
       onStickerDelete={remove}
       stickerRange={MARK_SIZE_RANGE}
+      stickerEdges
       stickerToolbar={(id) => (
         <div className="flex gap-1">
           <Button size="sm" icon={<Copy />} onClick={() => duplicateMark(id)}>
