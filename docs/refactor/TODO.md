@@ -9,7 +9,7 @@
 
 ## 進行中
 
-- 新工具：CCFOLIA 隨機表按鈕（參考 Tetoriapot/scenebutton-maker，只參考功能）、大圖分割（參考 chirorutyoco/split-compress-tool，只參考功能）（使用者 2026-12-09 選）。
+- 新工具：大圖分割（參考 chirorutyoco/split-compress-tool，只參考功能）（使用者 2026-12-09 選）。
 - map-editor：從地圖圖片求格線、自動牆、`.dd2vtt`（參考 Santoro-Capital-UG/gridwallvtt，MIT）。
 - 內部改善：離開頁面時寫 IndexedDB 可能遺失（`core/storage`）、小毛病一批（status-bar 頁首、LayoutCanvas 工具列、陀螺儀提示、刮刮卡匯出 HTML、分享對話框的焦點、CSV 公式注入）、播放元件的後續（`renderEachFrame`、音樂與影片的時鐘）、e2e 偶發失敗（relation-chart、map-fx、text-fx）。
 
@@ -383,3 +383,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-07：完成並移出清單——線索道具產生器補上 KIIN 證據資料剩下的七個小功能（使用者「全部補上」）：小物的寬高分開拉（共用 `LayoutCanvas` 的選填 `stickerEdges`）、散開時拖動單片碎片（原作沒有，本站加的）、預覽的手形平移與 0 符合畫面、資料摘要、證據包內容勾選、1.5 倍、報紙的號數・版面與剪影（規格 1.17、3.19、6.3、7.4）。
 - 2026-12-09：上游檢查（GitHub 來源 204 個，7 個查不到〔已刪、不公開或 gist〕；用搜尋 API 查 push 時間，12-05 之後有 push 的 20 個逐個 clone 讀 diff；沒有改名、改寫歷史、改授權或改利用規約，くま。的 `terms.html` 不變）。第一節沒有新的列。更新：演出APNGメーカー v0.59（打擊的衝擊 7 種）、CoC GMセッションモニター v1.10（2015 版武器資料）、still2rig-psd `60aecc2`（表情反應、鏡頭預設、球面臉部透視、母音嘴型、循環動作）、mesh-avatar-studio（母音嘴型）、TRPG_Char_Maker（復原與重做、捨棄變更、成長紀錄的別名）、tachie-display-maker（背景圖、平滑描邊、前後層）、scenom（決定性的劇本檢查器，仍沒有授權）、charashare-general（輸出到ユドナリウム）、Pendrawn（繪圖、吸管、山與懸崖；**「山（平面）」是 CC BY 4.0**）、Freecell-log-studio。shiki365 的房間 ZIP 工具與くま。的音樂盒房間沒有新消息（音樂盒房間仍 noindex，v0.55）。
 - 2026-12-09：新 repo 搜尋（已收錄與追蹤的作者 130 個、GitHub 搜尋約 59 組查詢、clone 讀過 15 個；這一週沒有大的新工具）。新增：第三節 coc-sheet 的いあきゃら聊天面板整形（curryudondon/trpg-palette-format、Ndo-trpg/CoC6-，未授權）、portrait-size 的臉部對齊裁切（retzrs-ops/portrait-cutter，MIT）；第二節 CoC 日誌分析加 curryudondon/trpg-growth-check；第四節 jkfrydendahl/Hex-Atlas（MIT，戰爭迷霧）。CCFOLIA 對外部工具產生房間資料仍沒有找到官方明文（搜尋摘要，證據等級低）；KIIN 沒有查到 12 月的新作。
+- 2026-12-09：完成並移出清單——新工具「隨機表按鈕產生器」（table-buttons，G5；參考 Tetoriapot/scenebutton-maker，未授權，只參考功能）：隨機表（骰子算式 NDM 與 D66 系列、骰值可以寫範圍、缺少與重複的檢查、讀入指令或文字）、試擲與機率、按鈕圖、盤面配置，匯出點一下就送出 `/roll-table` 的螢幕面板房間 ZIP 或加進既有的房間 ZIP；範圍展開成每個骰值一行（BCDice 的自訂表不收 `1-3:`）；面板預設不鎖定，等使用者在 CCFOLIA 實機確認（第二節「隨機表按鈕的後續」）。
