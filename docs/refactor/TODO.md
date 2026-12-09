@@ -132,11 +132,12 @@
 - 共用的 `ImageFrameDialog` 的兩指縮放可以換成 `createPointerGesture`（`@/ui`，color-palette 的配色卡照片用的）：中點縮放、放開一指接著拖。
   換的時候要回歸測試所有用到它的工具（color-palette 併入配色卡時發現，2026-10-28）。
 - pdf-compress 打包的 pdf.js 標準字型裡，Helvetica 的後備是 Liberation Sans 1.07（GPL-2.0 with font exception，原樣單獨散布）；可以換成度量相容的 Arimo（Apache-2.0）或 Liberation 2.x（OFL），用同樣的檔名放進對照表（驗證者建議，2026-10-28）。
-- 2026-10-31 全部 e2e（負載高）各失敗一次、單獨重跑 3／3 通過的兩個：`text-fx.spec.ts:961`（SF 標題匯出 APNG 的決定性：兩次匯出的位元組不同；ui 拆入口的驗證時也在負載下失敗過，像是兩次匯出之間有字型或資源載入完成），`floor-plan.spec.ts:1789`（分享連結與房間編號：`waitForTimeout(450)` 之後的點擊卡到 90 秒逾時）。要查兩次匯出之間有什麼狀態會變、把固定等待換成等狀態。
-- relation-chart 的 e2e「畫布：拖曳、碰撞推擠…」（Esc 後 focus-active 沒消）偶發失敗：main 35 次失敗 1 次；和 hover 重新設定有關，待查。
+- 2026-10-31 全部 e2e（負載高）失敗一次、單獨重跑 3／3 通過：`floor-plan.spec.ts:1789`（分享連結與房間編號：`waitForTimeout(450)` 之後的點擊卡到 90 秒逾時）。要把固定等待換成等狀態。
+- text-fx 的 e2e「匯出 APNG 與 WebP：…決定性」（SF 標題兩次匯出的位元組不同；2026-10-31 全部 e2e 負載高時失敗一次，ui 拆入口的驗證時也在負載下失敗過）：2026-12-09 查過，**重現不出來**——原檔 6＋40 次（負載 17～45）、CPU 降速 4 倍 8 次、整份 spec 3＋4 輪、同一頁連續匯出 12＋18 次（含降速 6 倍、記憶體壓力通知前後）、2026-10 的 Chromium 1194 16 次，位元組都相同。e2e 擋掉 Google Fonts（沒有任何網頁字型）、這個環境的 2D canvas 全是軟體繪圖（新舊 Chromium 都是 `2d_canvas: unavailable_software`），SF 標題的畫法（每格清空、固定種子）與編碼（單一 Worker、CompressionStream）是設定的純函式、兩次之間設定沒有變，「兩次之間字型或資源載入完成」在 e2e 裡找不到來源。測試在兩次不同時把兩個檔、逐格不同的範圍、當時的字型與字型資源附在報告裡（`attachApngDiff`），下次發生時照附件查。
 - 離開頁面時寫 IndexedDB 可能丟（tile-map 實作時發現，2026-11-05）：`pagehide`／`visibilitychange` 時才寫的資料，idb-keyval 不呼叫 `transaction.commit()`，頁面拿掉時交易會被放棄；tile-map 在自己的 `persist.ts` 改成交易一開就 `commit()`。world-map、floor-plan、relation-chart 等也在 pagehide 時寫，要逐一查；可以在 `core/storage` 加一個會 commit 的寫入方式給大家用。
 - pdf-compress 的大檔結果打包 ZIP 時整份放在記憶體（`fflate` 的 zipSync）；大檔無損又沒變小時可能很吃記憶體，可以改成串流寫 ZIP。WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。
-- map-fx 的 e2e「進階 3D：…復原（F74～F76、F82）」（`map-fx.spec.ts:1108`）在 2026-10-28 的 main（838ddea）連續 3 次失敗：方向鍵連按 3 次後 Ctrl+Z 只復原最後一步（房間 x 是 98、應該是 96）。合併靠共用 store 的 `coalesceMs`（0.4 秒），按鍵間隔一超過就拆成兩步；前一次全部 e2e 時是通過的，像是跟機器速度有關。要查是預覽每次按鍵重畫太慢，還是測試要改成不受時間影響。
+- 裁切、加圖的對話框按下就關、存圖在背景跑（`onConfirm={(r) => void apply(r)}`）：pair-maker 2026-12-09 改成下載 PNG／PDF 前先等（規格 D26，e2e 偶發失敗）；obs-tachie（`ImageSection`）、coc-sheet（`InfoTab`）、height-board（`commitAdd`）也是這樣，套用後馬上匯出或存檔會不會拿到舊的內容還沒查。
+- 方向鍵「連按併成一步」多半用處理的時間（共用 fx store 的 `editMerged`＝`coalesceMs`：screenshot-fx、map-fx 的 2D 演出框）或計時器（char-chart、ai-fail、polaroid、token-maker、relation-chart 等停 0.5～0.6 秒才記）判斷：畫面重畫慢、主執行緒卡住時，按住方向鍵送來的按鍵處理得晚，可能一下變成一步（計時器和排隊的按鍵誰先跑不一定）。map-fx 的進階 3D 改成看鍵盤事件的 `timeStamp`（2026-12-09，規格 D30）；其他的可以照做，共用的做法可以放進 `core/storage`（例如變更時帶上輸入的時間）。
 - 分享連結對話框（`ShareLinkDialog`）關閉後焦點落在 body：2026-10-29 加了選填的 `returnFocus`（ambience-mixer 用），scratch-card、clue-map 還沒傳（ambience-mixer 驗證時發現）。
 - CSV 匯出的公式注入防護：`core/csv` 2026-10-29 加了選填的 `guard`／`guardFormula`（scenario-timeline 用），session-log、npc-names 等其他匯出 CSV 的工具還沒用。
 - PL 檢視時專案選單的一致性：scenario-timeline 的 PL 檢視停用「開啟、重設、載入範例」，family-tree 的 PL 檢視可以開啟與重設；之後統一（scenario-timeline 驗證時發現）。
