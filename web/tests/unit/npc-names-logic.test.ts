@@ -3,6 +3,7 @@
  * 2026-10：弄墨 Inknomu 的考據語料（8 個地區、年代選項分兩組、中性、階級、國家、涵義、CSV 的新欄位、舊存檔）。
  */
 import { describe, expect, it } from 'vitest';
+import { parseDelimited, toCsv } from '@/core/csv';
 import { type GeneratedName, NAME_REGIONS, type NameData, parseNameData } from '@/core/names';
 import { type CorpusData, type CorpusName, generateCorpusNames } from '@/core/names/corpus';
 import * as jpCorpus from '@/core/names/inknomu/inknomu-jp';
@@ -21,6 +22,7 @@ import {
   corpusDetails,
   countMeanings,
   csvRows,
+  csvText,
   currentEra,
   effectiveConditions,
   eraOptions,
@@ -311,6 +313,34 @@ describe('匯出', () => {
         '',
       ],
     ]);
+  });
+
+  it("CSV 的公式注入防護（2026-12-09）：危險開頭的格加 '；沒有危險開頭時和以前（不防護）逐位元組相同", () => {
+    const plain = toCsv(csvRows([jp, us]), { bom: true });
+    expect(csvText([jp, us])).toBe(plain);
+    expect(csvText([jp, us]).charCodeAt(0)).toBe(0xfeff);
+    /* 讀回存檔（或改過的專案）可能帶著任何文字：=、+、-、@、Tab、CR 開頭的都加 ' */
+    const evil: GeneratedName = {
+      ...us,
+      family: '=HYPERLINK("http://x","y")',
+      given: '+1',
+      middle: '-ovich',
+      text: '@SUM(A1)',
+    };
+    /* 開頭的 BOM 拿掉再讀 */
+    const rows = parseDelimited(csvText([evil]).slice(1));
+    expect(rows[1].slice(0, 4)).toEqual([
+      "'@SUM(A1)",
+      '\'=HYPERLINK("http://x","y")',
+      "'+1",
+      "'-ovich",
+    ]);
+    /* 標題列與其他格不變 */
+    expect(rows[0]).toEqual([...CSV_HEADER]);
+    expect(rows[1].slice(4, 7)).toEqual(['男', '美國', '1920 年代']);
+    /* Tab 開頭（CSV 不切 Tab，照樣是一格） */
+    const tab = { ...jp, text: '\t佐藤' };
+    expect(parseDelimited(csvText([tab]).slice(1))[1][0]).toBe("'\t佐藤");
   });
 });
 

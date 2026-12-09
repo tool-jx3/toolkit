@@ -656,4 +656,68 @@ test.describe('版面與視覺基準', () => {
     await expect(page).toHaveScreenshot('status-bar-390.png', { fullPage: true });
     expect(errors).toEqual([]);
   });
+
+  test('窄畫面的頁首（< 640 px）：「全部重來」收進「專案」選單，320／360／390 沒有橫向捲動；640 以上照舊（F117，2026-12-09）', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    const errors = await open(page);
+    const resetBtn = page.getByRole('button', { name: '全部重來', exact: true });
+    const projectMenu = page.getByRole('button', { name: '專案' });
+    const resetItem = page.getByRole('menuitem', { name: '全部重來…' });
+    const headerButtons = page
+      .getByRole('banner')
+      .getByRole('button', { name: /^(復原|重做|專案|說明|快捷鍵|切換成)/ });
+    for (const width of [320, 360, 390]) {
+      await page.setViewportSize({ width, height: 700 });
+      await expect(resetBtn).toBeHidden();
+      for (const name of ['排列', '條', '名稱', '演出', '裝飾', '角色']) {
+        await tab(page, name);
+        const [sw, cw] = await page.evaluate(() => [
+          document.documentElement.scrollWidth,
+          document.documentElement.clientWidth,
+        ]);
+        expect(sw, `${width} 寬、${name}：不應出現橫向捲動`).toBeLessThanOrEqual(cw);
+      }
+      /* 頁首的按鈕（復原、重做、專案、說明、快捷鍵、主題）都在視窗裡 */
+      await expect(headerButtons).toHaveCount(6);
+      for (const b of await headerButtons.all()) {
+        const r = (await b.boundingBox()) as { x: number; width: number };
+        expect(r.x + r.width, `${width} 寬`).toBeLessThanOrEqual(width);
+      }
+    }
+    /* 選單裡的「全部重來…」：同一個確認對話框，取消則不變、確認後回到初始狀態 */
+    await tab(page, '排列');
+    const hide = page.getByRole('switch', { name: '隱藏多餘的條' });
+    await hide.click();
+    await expect(hide).not.toBeChecked();
+    await projectMenu.click();
+    await resetItem.click();
+    await expect(page.getByRole('alertdialog')).toContainText('全部重來？');
+    await page.getByRole('button', { name: '取消' }).click();
+    await expect(hide).not.toBeChecked();
+    /* 確認對話框關閉後焦點回到「專案」鈕（選單項目已經不在頁面上；以前落在 body）：取消、Esc、確認都一樣 */
+    await expect(projectMenu).toBeFocused();
+    await projectMenu.click();
+    await resetItem.click();
+    await expect(page.getByRole('alertdialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(projectMenu).toBeFocused();
+    await projectMenu.click();
+    await resetItem.click();
+    await page.getByRole('alertdialog').getByRole('button', { name: '全部重來' }).click();
+    await expect(hide).toBeChecked();
+    await expect(projectMenu).toBeFocused();
+    await expect(undoBtn(page)).toBeDisabled();
+    await expect(status(page)).toContainText('已全部重來。');
+    /* 640 以上：「全部重來」鈕在頁首，選單裡沒有這一項 */
+    await page.setViewportSize({ width: 640, height: 700 });
+    await expect(resetBtn).toBeVisible();
+    await projectMenu.click();
+    await expect(page.getByRole('menuitem', { name: '存成專案檔…' })).toBeVisible();
+    await expect(resetItem).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    expect(errors).toEqual([]);
+  });
 });

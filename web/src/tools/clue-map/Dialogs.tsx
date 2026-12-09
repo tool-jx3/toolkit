@@ -14,10 +14,13 @@ export function HtmlDialog({
   open,
   onOpenChange,
   data,
+  returnFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   data: ClueMapState;
+  /** 關閉後焦點回到「互動 HTML…」鈕（2026-12-09） */
+  returnFocus: HTMLElement | null;
 }) {
   const build = useCallback(
     () => resolveExportSources(refsOf(data)).then((src) => buildInteractiveHtml(data, src)),
@@ -45,6 +48,7 @@ export function HtmlDialog({
       build={build}
       fileName={htmlFileName(data)}
       data-testid="html-dialog"
+      returnFocus={returnFocus}
     />
   );
 }
@@ -57,10 +61,13 @@ export function ShareDialog({
   open,
   onOpenChange,
   data,
+  returnFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   data: ClueMapState;
+  /** 關閉後焦點回到「分享連結…」鈕（2026-12-09） */
+  returnFocus: HTMLElement | null;
 }) {
   const url = useMemo(() => (open ? shareUrlFor(data, location.href) : null), [open, data]);
   return (
@@ -83,6 +90,7 @@ export function ShareDialog({
       tooLong={url !== null && shareTooLong(new URL(url).hash, SHARE_MAX_LENGTH)}
       maxLength={SHARE_MAX_LENGTH}
       data-testid="share-dialog"
+      returnFocus={returnFocus}
     />
   );
 }

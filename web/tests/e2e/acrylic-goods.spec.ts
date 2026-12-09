@@ -115,7 +115,7 @@ async function expectError(page: Page, text: string) {
 
 /**
  * 陀螺儀的權限（相當於使用者在權限提示裡按「允許」）：Chromium 153 起 `DeviceOrientationEvent.requestPermission()`
- * 也有了（和 iOS 同一條路），無頭的 Chromium 沒給感測器權限時回 'prompt'，工具當成被拒。
+ * 也有了（和 iOS 同一條路），無頭的 Chromium 沒給感測器權限時回 'prompt'，工具說「沒有取得陀螺儀的權限」（2026-12-09 起；以前當成被拒）。
  * 沒有 requestPermission 的瀏覽器（Chromium 141 以前）不問，照舊直接進沉浸模式。
  */
 const allowGyro = (page: Page) => page.context().grantPermissions(['accelerometer', 'gyroscope']);
@@ -388,16 +388,21 @@ test('搖搖樂：零件、外框、物理、搖晃、陀螺儀、錯誤訊息',
   expect(errors).toEqual([]);
 });
 
-test('陀螺儀：權限被拒、無法請求權限、沒有感測器', async ({ page }) => {
+test('陀螺儀：權限被拒、提示被關掉（prompt；模擬與真的 Chromium）、無法請求權限、沒有感測器', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     const mode = sessionStorage.getItem('gyro-mode') ?? 'denied';
+    /* real：不模擬（Chromium 153 起真的有 requestPermission，沒給感測器權限時回 'prompt'） */
+    if (mode === 'real') return;
     // biome-ignore lint/suspicious/noExplicitAny: 模擬 iOS 的權限 API
     const w = window as any;
     if (mode === 'none') delete w.DeviceOrientationEvent;
     else
       w.DeviceOrientationEvent.requestPermission = async () => {
         if (mode === 'throw') throw new Error('not https');
-        return 'denied';
+        /* Chromium 153 起：關掉提示、沒有選時回 'prompt'（2026-12-09 起和「拒絕」分開說明） */
+        return mode === 'prompt' ? 'prompt' : 'denied';
       };
   });
   const errors = await open(page);
@@ -413,6 +418,9 @@ test('陀螺儀：權限被拒、無法請求權限、沒有感測器', async ({
     expect((await session(page)).immersive).toBe(false);
   };
   await tryGyro('denied', '陀螺儀的存取被拒絕了。請到瀏覽器設定裡允許權限。');
+  await tryGyro('prompt', '沒有取得陀螺儀的權限。請再按一次，在提示裡選「允許」。');
+  await expect(page.getByText('陀螺儀的存取被拒絕了', { exact: false })).toHaveCount(0);
+  await tryGyro('real', '沒有取得陀螺儀的權限。請再按一次，在提示裡選「允許」。');
   await tryGyro('throw', '沒辦法請求陀螺儀權限。這個功能只在 HTTPS 環境下能用。');
   await tryGyro('none', '這台裝置沒有陀螺儀感測器。');
   expect(errors).toEqual([]);

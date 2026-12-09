@@ -245,6 +245,49 @@ test('證據小物四邊的控點：只改寬或只改高、對邊不動、一�
   expect(errors).toEqual([]);
 });
 
+test('小物拖到預覽的邊緣：浮動工具列（複製、刪除）夾在舞台裡面、按鈕點得到；不在邊緣時位置不變（共用 LayoutCanvas，2026-12-09）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await tab(page, '證據').click();
+  await page.locator('[data-add="redact"]').click();
+  const bar = page.getByTestId('sticker-toolbar');
+  const stage = page.getByTestId('layout-canvas');
+  const mark = page.locator('[data-sticker]').first();
+  await expect(bar).toBeVisible();
+  /* 不在邊緣：照以前以中心置中（transform 的寫法沒變） */
+  expect(await bar.evaluate((el) => el.style.transform)).toMatch(
+    /^translate\([\d.]+px, [\d.]+px\) scale\([\d.]+\) translateX\(-50%\)$/,
+  );
+  /* 工具列與舞台四邊的距離（負的＝被切掉） */
+  const gaps = async () => {
+    const b = (await bar.boundingBox()) as { x: number; y: number; width: number; height: number };
+    const c = (await stage.boundingBox()) as {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
+    return [b.x - c.x, c.x + c.width - b.x - b.width, b.y - c.y, c.y + c.height - b.y - b.height];
+  };
+  for (const [where, dx, dy] of [
+    ['左邊', -2000, 0],
+    ['右邊', 4000, 0],
+    ['左下', -4000, 3000],
+  ] as const) {
+    await drag(page, mark, dx, dy);
+    await expect(bar).toBeVisible();
+    await expect
+      .poll(async () => Math.min(...(await gaps())), { message: `${where}：工具列在舞台裡面` })
+      .toBeGreaterThanOrEqual(-0.5);
+  }
+  /* 夾回來之後按鈕照樣點得到：複製多一個 */
+  const before = (await active(page)).marks?.length ?? 0;
+  await bar.getByRole('button', { name: '複製' }).click();
+  await expect.poll(async () => (await active(page)).marks?.length ?? 0).toBe(before + 1);
+  expect(errors).toEqual([]);
+});
+
 test('細長的小物轉到各種角度：四角、四邊、旋轉的控點都在最上面（點得到），四角與四邊拖得動（D49 驗證後修正）', async ({
   page,
 }) => {

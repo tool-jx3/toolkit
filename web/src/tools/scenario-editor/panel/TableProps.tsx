@@ -7,6 +7,7 @@ import { CELL_ADD, typeName } from '../model/blocks';
 import {
   cellHead,
   cellWrite,
+  defaultRollDice,
   setLook,
   tblAddCol,
   tblAddRow,
@@ -218,7 +219,7 @@ export function TableProps({ b }: { b: Block }) {
             <Field label="骰子算式">
               <TextInput
                 value={String(t.dice ?? '')}
-                placeholder={`1D${Math.max(1, R - (t.head ? 1 : 0))}`}
+                placeholder={defaultRollDice(t)}
                 onChange={(e) => setT(b, (x) => (x.dice = e.target.value))}
               />
             </Field>

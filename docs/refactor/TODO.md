@@ -9,7 +9,7 @@
 
 ## 進行中
 
-- 內部改善：小毛病一批（status-bar 頁首、LayoutCanvas 工具列、陀螺儀提示、刮刮卡匯出 HTML、分享對話框的焦點、CSV 公式注入）、e2e 偶發失敗（relation-chart、map-fx、text-fx）。
+- 內部改善：e2e 偶發失敗（relation-chart、map-fx、text-fx、pair-maker、scenario-editor 的狀態列）。
 
 ## 一、已收錄工具的原作更新
 
@@ -89,6 +89,7 @@
 | anime-rig | [sayaka-aiart/StandRig](https://github.com/sayaka-aiart/StandRig)（`6938a2d`，0.2.0，2026-10-31；之後加了角度曲面、三軸關鍵形與大模型的效能，11-11 的 `c3166aa` 又加了依關鍵形改變的繪製順序、混合色、反向裁切、鐘擺物理、眼睛與眉毛跟著物理動，仍是 0.2.0；11-23 的 8 個 commit〔`10b2a65`，仍是 0.2.0〕：預覽的 XY 板、新做的模型改用 Live2D Cubism 的標準參數名稱與方向、Live2D MotionSync 口形檔 `.motionsync3.json` 的讀寫、預覽縮放與平移） | Apache-2.0（另有 NOTICE；依賴 ag-psd、pako 等 MIT） | 讀入 StandRig 的 `.srig`（內含圖片的模型 JSON）播放：變形器（warp、shared warp、glue）、混合形狀、物理、表情與「あいうえお・無音」的口形、`.exp3.json` 表情、動作 JSON；接本站的攝影機追蹤、麥克風嘴型、透明匯出（等於 Windows 版 StandRig Connect 的網頁版）。不當新工具：做模型要在本機跑 Node 服務、由支援 MCP 的 AI 助手編網格與變形器，只讀 PSD 不會動，靜態網頁做不到。使用者 2026-10-30 決定先不做：`.srig` 只有用過 StandRig＋AI 的人才有，格式還在 0.x（0.3.0 才定 `runtimeCompatibility`）；原作的播放與求值約 4,000～6,000 行 | 中～大 |
 | npc-names | 內政部《全國姓名統計分析》PDF 的「各出生年代常見名字」與名字字數統計（ris.gov.tw 在這個環境連不到） | 政府資料開放授權條款第 1 版 | 台灣的名字依年代分、加單名（規格 D1）；另外日本 2000 年後出生的名字（需要授權清楚的資料，D2）、英國 1920 年代的名字（D5） | 小～中 |
 | scenario-editor | [sedn14636361/trpg-scenario-editor](https://github.com/sedn14636361/trpg-scenario-editor) | CC0 | 原作的 `/` 斜線候選清單（規格 D46；跟進 v3.26 時決定先不做） | 小 |
+| scenario-editor | 本站（2026-12-09 小毛病一批驗證時發現；規格 3.6.4、D48） | — | roll-table 的骰子算式空白時預設「1D 最大的骰值」，骰值不從 1 開始的表（例如只有 `3-5`）這個預設 BCDice 不收（1D5 要 1～5 都有）。BCDice 的自訂表只收 `nDm` 與 D66 系列、骰值要從 n 到 n×m 一個不少，加減的寫法不收，所以這種表本來就擲不出結果；可以在輸出欄下方提示（骰值缺了哪些、和骰子算式對不上） | 小 |
 | music-frame | [dearmysn1p3r/MOMO_MusicCloud](https://github.com/dearmysn1p3r/MOMO_MusicCloud)（取代 _16／_27／_54；`a89363e`，2026-11-26；11-18 看到 `096cd5f`） | 未授權 | 黑膠、CD、卡帶、串流的樣品圖、播放清單影片。**11-17～18 又大改**（7 個 commit，約 +700 行）：「概念」範本 9 種（一張背景圖鋪滿＋外框、不放專輯封面：檔案、鉻、電影〔2.39:1〕、夢幻、底片捲、玻璃、直播、訊號、家用錄影〔REC、時間碼〕）、照片版型 3 種、背景可選封面／原圖／另外的圖（可以模糊、變暗）、畫面效果（顆粒、刮痕、放映機閃爍、漏光、晃動、色偏、追蹤雜訊、跟著拍子亮）、物件（四角括號、條碼、曲目編號、圓形印章、Explicit 徽章）、文字的外光暈與混合模式、長曲名換兩行。11-18 之後只有 11-26 一個修正（離開「概念」範本時，背景、效果、標題回到進入前的樣子），看起來穩定了 | 中 |
 | floor-plan | Maptsukuri（maptsukuri.pages.dev，不在 GitHub） | 未授權 | .dd2vtt 匯出、隨機配置 | 中 |
 | ui-frame | [knightleft/trpg-overlay](https://github.com/knightleft/trpg-overlay)（原本列為新工具候選「直播版面產生器」） | 未授權 | OBS 直播版面（作者寫繁中）：和 ui-frame 的 TRPG・直播模式重疊，可以補整面版面配置 | 中 |
@@ -121,10 +122,6 @@
 
 ## 內部改善
 
-- 共用 `LayoutCanvas` 的浮動工具列（複製、刪除）：貼紙或小物放在畫布最邊緣時，按鈕會被舞台切掉一部分（2026-12-07 線索道具產生器複查時發現，改版前就有；可以用 Delete 鍵與屬性欄）。工具列的位置可以夾在舞台裡面。
-- status-bar 的頁首在 320 寬多 34 px、頁面可以橫向捲動（2026-12-07 room-zip 驗證時量所有工具頁發現；360 寬以上沒有）：頁首右邊的按鈕區不縮小、不換行（共用 `ToolHeader` 的 `shrink-0`），可以照 room-zip 的 D39 把次要的按鈕收進選單。
-- acrylic-goods 的陀螺儀：`DeviceOrientationEvent.requestPermission()` 回 `'prompt'`（使用者關掉提示、沒有選）時說「陀螺儀的存取被拒絕了」，不夠準確；可以改成「沒有取得陀螺儀的權限」之類的說法（2026-12-06 Playwright 升級時發現，Chromium 153 起桌機也有這個函式；規格 F28）。
-- scratch-card 匯出的互動 HTML 也有分享連結頁那種一兩格的橫向捲動（2026-12-06 驗證時發現，這次不改）：卡片的等比縮小同樣靠 ResizeObserver（`engine.ts` 的 `fitToHost`），視窗剛變窄到下一次畫面更新之間卡片還是原尺寸。分享連結頁的修法是卡片那一列左右裁切到頁面的邊（規格 F51、第 5 節），互動 HTML 的外框（`exportHtml.ts`、`markup.ts`）可以照做；改的時候匯出檔的位元組會變，F49 的測試與視覺基準一起看。
 - cross-section 拖曳設備時把不動的部分快取起來（規格 D26）：12 層、191 件的建築拖曳時約 18～20 fps；列車很輕（10 節 52 件重畫 3.4 ms）。
   要處理圖層順序（光與暗、PL 的偽裝、房間 ZIP 的偽裝色差），第一批與第二批都沒做（2026-11-27）。
 - cross-section 房間 ZIP 的三種遮罩（暗的鐵捲門、濃霧、禁止進入的牌子）與 map-fx 的房間遮罩樣式相近：第二個要用「靜態的一張遮罩圖」的工具出現時，
@@ -138,8 +135,7 @@
 - relation-chart 的 e2e「畫布：拖曳、碰撞推擠…」（Esc 後 focus-active 沒消）偶發失敗：main 35 次失敗 1 次；和 hover 重新設定有關，待查。
 - pdf-compress 的大檔結果打包 ZIP 時整份放在記憶體（`fflate` 的 zipSync）；大檔無損又沒變小時可能很吃記憶體，可以改成串流寫 ZIP。WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。
 - map-fx 的 e2e「進階 3D：…復原（F74～F76、F82）」（`map-fx.spec.ts:1108`）在 2026-10-28 的 main（838ddea）連續 3 次失敗：方向鍵連按 3 次後 Ctrl+Z 只復原最後一步（房間 x 是 98、應該是 96）。合併靠共用 store 的 `coalesceMs`（0.4 秒），按鍵間隔一超過就拆成兩步；前一次全部 e2e 時是通過的，像是跟機器速度有關。要查是預覽每次按鍵重畫太慢，還是測試要改成不受時間影響。
-- 分享連結對話框（`ShareLinkDialog`）關閉後焦點落在 body：2026-10-29 加了選填的 `returnFocus`（ambience-mixer 用），scratch-card、clue-map 還沒傳（ambience-mixer 驗證時發現）。
-- CSV 匯出的公式注入防護：`core/csv` 2026-10-29 加了選填的 `guard`／`guardFormula`（scenario-timeline 用），session-log、npc-names 等其他匯出 CSV 的工具還沒用。
+- 試算表用的「複製」也可以防公式注入（2026-12-09 盤點 CSV 時發現，CSV 檔都已經防了）：relation-chart 的「複製關係表」（TSV 到剪貼簿，人物名、關係、備註是使用者輸入）以 `=`、`+`、`-`、`@` 開頭時，貼進試算表會被當成公式；要防的話「讀入關係表」也要拿掉 `'`（同 scenario-timeline 的 `unguardFormula`），而且要先確認 Google 試算表、Excel 貼上純文字時 `'` 開頭會不會當成文字標記（沒有實測）。
 - PL 檢視時專案選單的一致性：scenario-timeline 的 PL 檢視停用「開啟、重設、載入範例」，family-tree 的 PL 檢視可以開啟與重設；之後統一（scenario-timeline 驗證時發現）。
 - floor-plan 的 PL 用分享連結：非祕密樓層的 GM 專用房間還留著精確的種類（`cat`，例如「特殊・儀式」），PL 的牆框依種類畫（有沒有牆、外牆或內牆、欄杆、甲板的疊放、屋頂）；可以收斂成「室內、戶外、甲板、屋頂」各一個中性的種類，PL 看到的牆不變、種類名不洩漏（2026-11-09 驗證時發現，規格 7.26；改版前就有的行為）。
 - floor-plan 匯出對話框「對象」的三個選項（PL 用、GM 用、揭露用）在左欄被截斷（有省略號，1280 與 390 寬都是；改版前就這樣，2026-11-09 驗證時發現）：縮短標籤或放不下時換行（範圍的選項 2026-11-09 已改成換行）。
@@ -381,3 +377,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-09：完成並移出清單——map-editor 的地圖圖片與 VTT 的牆與光源（gridwallvtt `42e9119`＋gridmap-ui `a26c788`，規格 1.20、3.8、D57～D70）：第三節 gridwallvtt、gridmap-ui 兩列改寫成還沒做的部分，eugea-map-maker 那一列拿掉 `.dd2vtt`。
 - 2026-12-09：完成並移出清單——離開頁面時寫 IndexedDB 不丟（`core/storage` 的 `idbWriteNow`／`idbSetNow` 寫完就提交；tile-map、map-editor、psd-studio；`internal/2026-12-idb.md`）：改了東西馬上關分頁、重新整理、換網址，驗證者加負載 360 次改版前丟 166 次、改版後 0 次；平常存檔的內容與鍵不變。上一頁快取的實機確認在第一節。
 - 2026-12-09：完成並移出清單——播放元件的後續（`internal/2026-12-play.md` 7.2）：`usePlayback` 收掉每格重新 render 的舊寫法（27 個呼叫都已是時鐘），`Transport` 只收 `clock`；音樂與影片的播放也改用時鐘（新的 `createPlaybackClock`），播放中每次 commit render 的元件數 music-frame 62 → 1、lyric-fx 171 → 1、video-anim 188 → 5；匯出逐位元組相同。
+- 2026-12-09：完成並移出清單——小毛病一批（內部改善，使用者 2026-12-09 選）：status-bar 窄畫面的頁首（640 px 以下「全部重來」收進「專案」選單，320 寬不再橫向捲動；規格 F117）、共用 `LayoutCanvas` 的浮動工具列夾在舞台裡面（開不開 `stickerEdges` 都是；不在邊緣時位置逐字不變）、acrylic-goods 的陀螺儀權限 `'prompt'` 時說「沒有取得陀螺儀的權限」（規格 F27）、scratch-card 互動 HTML 的元件左右裁切（規格 F49、3.7、D21）、scratch-card／clue-map／pl-profile 的分享連結與互動 HTML 對話框關閉後焦點回到按鈕（共用 `InteractiveHtmlDialog` 也有 `returnFocus`）、npc-names 的 CSV 防公式注入（規格 F32；session-log 只有固定的範本）；scenario-editor 的 roll-table 輸出把骰值的範圍展開成每個骰值一行、BCDice 會切行的字元寫成 `\n`、骰子算式空白時「1D 最大的骰值」、單一骰值拿掉補零（BCDice 的自訂表要每個骰值一行；規格 3.6.4、D48）。

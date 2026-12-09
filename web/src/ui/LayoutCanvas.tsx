@@ -3,7 +3,8 @@
  * 圖本身由工具用 `@/core/scene` 畫在 canvas 上（預覽與匯出同一段程式），這一層負責：
  * - **點選區**：每個可編輯的元素一個透明按鈕（滑過、聚焦時淡色外框；點一下或 Enter 呼叫 onPick）；
  * - **貼紙**：點選、拖曳移動、四角縮放（維持比例）、旋轉控點（Shift 每 15°），放開時拉回範圍內（keepInside）；
- *   選取中的貼紙下方可以放一排工具按鈕（stickerToolbar）；鍵盤：方向鍵移動 1 px（Shift 10 px）、Delete／Backspace 刪除、Esc 取消選取；
+ *   選取中的貼紙下方可以放一排工具按鈕（stickerToolbar；貼紙在畫布邊緣時工具列夾在舞台裡面，2026-12-09）；
+ *   鍵盤：方向鍵移動 1 px（Shift 10 px）、Delete／Backspace 刪除、Esc 取消選取；
  * - **從畫布取色**：picker 啟動時整個畫布變成取色區，游標旁顯示放大鏡（15 × 15 像素放大 8 倍）與色碼，點一下取色、Esc 取消。
  * - 社群貼文產生器加的（選填，不給時行為不變）：`children`＝疊在點選區與貼紙下面的操作層（例如拖曳格子裡的照片；
  *   點了不會取消選取貼紙）；`stickerGestures`＝貼紙的滾輪縮放、Shift＋滾輪旋轉（phase 'nudge'）、兩指捏合縮放＋旋轉
@@ -30,6 +31,7 @@ import {
   type PointerEvent,
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -722,8 +724,19 @@ function Frame({
   const handle = 14 * k;
   const stem = 26 * k;
   const b = placementBounds(p);
+  /* 工具列的實際大小（CSS px，還沒縮放）：量到之後才把位置夾在舞台裡面（2026-12-09） */
+  const bar = useRef<HTMLDivElement>(null);
+  const [barSize, setBarSize] = useState<ToolbarSize | null>(null);
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    setBarSize((prev) => (prev && prev.w === w && prev.h === h ? prev : { w, h }));
+  });
   /* 工具列：外接框下方置中；放不下時放上方（固定螢幕大小） */
   let toolbarTop: number;
+  let avoid: Rect | null = null;
   if (!edges) {
     const below = b.y + b.height + 10 * k;
     toolbarTop = below + 44 * k > canvas.height ? Math.max(0, b.y - 54 * k) : below;
@@ -733,7 +746,9 @@ function Frame({
     const below = hb.y + hb.height + 10 * k;
     const above = hb.y - 54 * k;
     toolbarTop = below + 44 * k > canvas.height && above >= 0 ? above : below;
+    avoid = hb;
   }
+  const toolbarTransform = placeToolbar(b.x + b.width / 2, toolbarTop, k, barSize, canvas, avoid);
   return (
     <>
       <div
@@ -841,12 +856,10 @@ function Frame({
       </div>
       {toolbar && showToolbar ? (
         <div
+          ref={bar}
           className="pointer-events-auto absolute top-0 left-0 flex items-center gap-1 rounded-md border border-border bg-surface p-1 shadow-2"
           data-testid="sticker-toolbar"
-          style={{
-            transform: `translate(${b.x + b.width / 2}px, ${toolbarTop}px) scale(${k}) translateX(-50%)`,
-            transformOrigin: '0 0',
-          }}
+          style={{ transform: toolbarTransform, transformOrigin: '0 0' }}
           onPointerDown={(e) => e.stopPropagation()}
         >
           {toolbar}
@@ -855,6 +868,48 @@ function Frame({
     </>
   );
 }
+
+interface ToolbarSize {
+  /** offsetWidth／offsetHeight（CSS px，還沒乘上 k） */
+  w: number;
+  h: number;
+}
+
+/**
+ * 工具列的位置（2026-12-09：夾在舞台裡面）：中心在 cx、上緣在 top（內容座標），畫面上固定大小（scale(k)）。
+ * 量到大小之後，左右超出舞台時推回來（比舞台寬時對齊左邊），上下超出時推回來；
+ * 沒有超出時（或還沒量到）照舊寫成以中心置中的寫法，位置和改版前逐字相同。
+ * avoid（開了 stickerEdges 時是所有控點的外接範圍）：上下推回來之後蓋到控點時，改放在控點範圍的右邊或左邊（同一個高度）；
+ * 兩邊都放不下時上下不推（照以前放在下方），控點不被蓋住（規格的「任何角度都不蓋住控點」）。
+ */
+function placeToolbar(
+  cx: number,
+  top: number,
+  k: number,
+  size: ToolbarSize | null,
+  canvas: { width: number; height: number },
+  avoid: Rect | null,
+): string {
+  const centered = (y: number) => `translate(${cx}px, ${y}px) scale(${k}) translateX(-50%)`;
+  if (!size) return centered(top);
+  const w = size.w * k;
+  const h = size.h * k;
+  const left = cx - w / 2;
+  let x = Math.max(0, Math.min(left, canvas.width - w));
+  let y = Math.max(0, Math.min(top, canvas.height - h));
+  if (avoid && y !== top && overlaps({ x, y, width: w, height: h }, avoid)) {
+    const right = avoid.x + avoid.width + 10 * k;
+    const leftSide = avoid.x - 10 * k - w;
+    if (right + w <= canvas.width) x = right;
+    else if (leftSide >= 0) x = leftSide;
+    else y = top;
+  }
+  if (x === left) return centered(y);
+  return `translate(${x}px, ${y}px) scale(${k})`;
+}
+
+const overlaps = (a: Rect, b: Rect): boolean =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /* ---------- 取色 ---------- */
 

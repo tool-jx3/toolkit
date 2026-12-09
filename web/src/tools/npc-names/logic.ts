@@ -2,6 +2,7 @@
  * NPC 名字產生器的純邏輯（不依賴 React）：地區與「年代」的選項（兩種資料）、設定、鎖定後再產生的合併、複製的文字、
  * 讀回存檔時的整理。抽籤本身在 core/names（依人數的名單）與 core/names/corpus（弄墨 Inknomu 的考據語料）。
  */
+import { toCsv } from '@/core/csv';
 import {
   type GeneratedName,
   generateNames,
@@ -730,6 +731,17 @@ export function csvRows(
       ];
     }),
   ];
+}
+
+/**
+ * 匯出的 CSV（UTF-8 BOM、CRLF）。每一格都防公式注入（2026-12-09）：以 `=`、`+`、`-`、`@`、Tab、CR 開頭的格前面加 `'`
+ * （共用的 `guard`，同 scenario-timeline）；這張表沒有數字欄，沒有危險開頭的格和以前逐位元組相同。
+ */
+export function csvText(
+  names: readonly NpcName[],
+  corpusOf: (region: CorpusRegion) => CorpusData | null = () => null,
+): string {
+  return toCsv(csvRows(names, corpusOf), { bom: true, guard: true });
 }
 
 /* ---------- 查名字（考據語料的搜尋） ---------- */

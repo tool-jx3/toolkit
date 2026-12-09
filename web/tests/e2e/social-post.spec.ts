@@ -674,6 +674,48 @@ test('限時動態：版面、點空格子放入照片、拖曳格子的照片�
   expect(errors).toEqual([]);
 });
 
+test('貼紙拖到畫面邊緣（大半出畫面）：浮動工具列夾在舞台裡面、按鈕點得到；不在邊緣時位置不變（F65，共用 LayoutCanvas，2026-12-09）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await tab(page, '限時動態').click();
+  const first = page.locator('[data-sticker="k1"]');
+  await first.click();
+  const bar = page.getByTestId('sticker-toolbar');
+  const stage = page.getByTestId('layout-canvas');
+  await expect(bar).toBeVisible();
+  /* 不在邊緣：照以前以中心置中（transform 的寫法沒變；舞台縮小顯示，scale 不是 1） */
+  expect(await bar.evaluate((el) => el.style.transform)).toMatch(
+    /^translate\([\d.]+px, [\d.]+px\) scale\([\d.]+\) translateX\(-50%\)$/,
+  );
+  const gaps = async () => {
+    const b = (await bar.boundingBox()) as { x: number; y: number; width: number; height: number };
+    const c = (await stage.boundingBox()) as {
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    };
+    return [b.x - c.x, c.x + c.width - b.x - b.width, b.y - c.y, c.y + c.height - b.y - b.height];
+  };
+  /* 貼紙的中心可以拖到畫面的 −10%～110%（同原作）：工具列以前在左右切掉約 80 px、下方約 17 px */
+  for (const [where, dx, dy] of [
+    ['左邊', -2000, 0],
+    ['右邊', 4000, 0],
+    ['左下', -4000, 3000],
+  ] as const) {
+    await drag(page, first, dx, dy);
+    await expect(bar).toBeVisible();
+    await expect
+      .poll(async () => Math.min(...(await gaps())), { message: `${where}：工具列在舞台裡面` })
+      .toBeGreaterThanOrEqual(-0.5);
+  }
+  const before = (await state(page)).stories[0].stickers.length;
+  await bar.getByRole('button', { name: '複製' }).click();
+  await expect.poll(async () => (await state(page)).stories[0].stickers.length).toBe(before + 1);
+  expect(errors).toEqual([]);
+});
+
 test('貼紙：選取、拖曳、滾輪縮放、Shift＋滾輪旋轉、字型、移到中央、Delete；加入每一種（F56～F65）', async ({
   page,
 }) => {
