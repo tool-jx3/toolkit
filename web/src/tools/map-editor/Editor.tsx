@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, ContextMenu, type ContextMenuState, Notice, WindowDrop } from '@/ui';
-import { addImageFile, cancelExport } from './actions';
+import { addImageFile, cancelExport, placeMapImage } from './actions';
 import { ActionBar } from './editor/ActionBar';
 import { EditorBar } from './editor/EditorBar';
 import { ExportDialog } from './editor/ExportDialog';
@@ -16,7 +16,7 @@ import { renderRegion } from './engine/export';
 import { toggleTextStyle } from './engine/ops';
 import { LayersPanel } from './panels/LayersPanel';
 import { SidePanel } from './panels/SidePanel';
-import { getEngine, setRuntime, takePendingFit, useRuntime } from './runtime';
+import { getEngine, setRuntime, takePendingFit, takePendingImage, useRuntime } from './runtime';
 import { MapSession } from './session';
 import { ensureLegacyMigrated, getMapData, getMeta } from './storage';
 import { INITIAL_EDITOR, setEditor, useEditor } from './stores';
@@ -100,6 +100,8 @@ export function Editor({ id, onBack, onMissing }: EditorProps) {
         if (disposed) return;
         const fit = takePendingFit(id);
         if (fit) eng.fitWorld(0, 0, fit.w, fit.h);
+        const pending = takePendingImage(id);
+        if (pending) await placeMapImage(pending);
         session = new MapSession(meta, eng);
         setRuntime({ session });
         window.__mapEditor = testHook(eng, session);

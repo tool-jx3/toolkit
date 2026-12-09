@@ -128,7 +128,7 @@
 | `grid-maker` | 網格產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格產生器合併） | `6957b28` |
 | `range-ruler` | 距離量尺產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格量尺合併） | `6957b28` |
 | `coc-sheet` | CoC 調查員角色卡 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板、6 版模式、多個傷害式、成長紀錄、PNG 嵌入、讀回 CCFOLIA） | `6b497bd` |
-| `map-editor` | 地圖編輯器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生） | `6b497bd`（eugea-map-maker 沒有舊版，參考的原作 commit `a46c068`） |
+| `map-editor` | 地圖編輯器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生）、[Santoro-Capital-UG/gridwallvtt](https://github.com/Santoro-Capital-UG/gridwallvtt)（MIT；2026-12 的地圖圖片對齊格線、VTT 的牆與光源、.dd2vtt 匯出）、[CyberDelaai/gridmap-ui](https://github.com/CyberDelaai/gridmap-ui)（MIT；格線的自動偵測） | `6b497bd`（eugea-map-maker、gridwallvtt、gridmap-ui 沒有舊版，參考的原作 commit `a46c068`、`42e9119`、`a26c788`） |
 | `ai-fail` | AI 誤判梗圖產生器 | [swoonqx/ai-fails-meme-maker](https://github.com/swoonqx/ai-fails-meme-maker)（未授權） | —（新收錄，沒有舊版） |
 | `discord-color` | Discord 彩色文字產生器 | [rebane2001／Discord Colored Text Generator](https://gist.github.com/rebane2001/07f2d8e80df053c70a1576d27eabe97c)（公有領域，Unlicense） | —（新收錄，沒有舊版） |
 | `scenario-text` | 劇本文字產生器 | [shiki365/scenario-text-maker](https://github.com/shiki365/scenario-text-maker)（MIT） | —（新收錄，沒有舊版） |
@@ -300,6 +300,8 @@
 `coc-typesetter` 的 6 版 → 7 版的數值換算（2026-12-06）點子來自 G909G09/Cocofolia-Setter（commit `08e1358`，沒有授權條款：只參考功能），換算的規則照 CoC 7 版規則書的換算方式（只收規則與數值，不收規則書的說明文），程式、介面文字與做法都由本站自做。
 
 `map-editor` 的隨機產生（2026-12）參考 AlexisRodenas/eugea-map-maker（MIT，commit `a46c068`）的村鎮與城市產生器改寫：道路、建築的種類與大小、各種建築的隔間與擺設、城市的區、城牆與城門等規則與數值照原作，用本站的種子亂數與地圖編輯器的物件重寫；名字（建築、區、城市）是本站寫的繁中，平面擺設的 42 個圖章由本站自己畫（刻意的差異寫在 [docs/refactor/specs/map-editor.md](docs/refactor/specs/map-editor.md) 的 D37～D56）。原作的授權全文和 ihoukentiku 的 MIT 一起放在 `web/src/tools/map-editor/UPSTREAM_LICENSE`。
+
+`map-editor` 的地圖圖片與 VTT 的牆與光源（2026-12-09）參考 Santoro-Capital-UG/gridwallvtt（MIT，commit `42e9119`）改寫：兩個參考點求格線與重取樣成整數格、黑白地城的自動牆（門檻、簡化等預設值照原作）、點房間地板產生周圍的牆、牆／門／窗的一鍵切換、光源與試光的視線、`.dd2vtt`（Universal VTT）匯出的做法；格線的自動偵測參考 CyberDelaai/gridmap-ui（MIT，commit `a26c788`）的細線曲線與自相關。程式是本站自己的結構（共用的 `web/src/core/vtt/`：外框、簡化、形態學、視線、牆的網路、`.dd2vtt` 都重寫），原作的 Pro 分級與授權檢查、Foundry 場景 JSON、PDF 擷取、範例圖不收；介面文字是本站寫的繁中（刻意的差異寫在規格的 D57～D70）。兩份授權全文一起放在 `web/src/tools/map-editor/UPSTREAM_LICENSE`。
 
 新版用到的 npm 套件與授權，建置時自動整理在網站的 [assets/build/THIRD_PARTY_NOTICES.md](https://tool-jx3.github.io/toolkit/assets/build/THIRD_PARTY_NOTICES.md)（建置產物，不在 repo 裡）。
 
