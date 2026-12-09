@@ -23,7 +23,7 @@ import { collectHitRegions, drawScene, loadSceneFonts } from '@/core/scene';
 import type { ToolStore } from '@/core/storage';
 import { Button, IconButton, Notice, Segmented, Stage, useToast } from '@/ui';
 import { type CanvasPicker, LayoutCanvas, type LayoutSticker } from '@/ui/LayoutCanvas';
-import { paginateNow } from './autoPaginate';
+import { outputDraft } from './autoPaginate';
 import { type Draft, draftAssets, parseHitKey, stickerMax, type TemplateDef } from './model';
 import { addMemberTo, addPageTo, chooseSide } from './Panel';
 import {
@@ -393,11 +393,8 @@ function ExportBar({
   const abort = useRef<AbortController | null>(null);
   const isLog = def.kind === 'textlog';
 
-  /* 下載前先分頁一次（本文欄剛貼上、還沒分頁的字也要在輸出裡；同舊版按 PDF 時的 scene.paginate()） */
-  const latest = async (): Promise<Draft> => {
-    await paginateNow(def, store);
-    return store.getState().data;
-  };
+  /* 下載前先等正在存的圖、再分頁一次（outputDraft） */
+  const latest = (): Promise<Draft> => outputDraft(def, store);
 
   const png = async () => {
     setBusy('png');
