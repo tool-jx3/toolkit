@@ -119,10 +119,6 @@
 
 ## 內部改善
 
-- 共用 `LayoutCanvas` 的浮動工具列（複製、刪除）：貼紙或小物放在畫布最邊緣時，按鈕會被舞台切掉一部分（2026-12-07 線索道具產生器複查時發現，改版前就有；可以用 Delete 鍵與屬性欄）。工具列的位置可以夾在舞台裡面。
-- status-bar 的頁首在 320 寬多 34 px、頁面可以橫向捲動（2026-12-07 room-zip 驗證時量所有工具頁發現；360 寬以上沒有）：頁首右邊的按鈕區不縮小、不換行（共用 `ToolHeader` 的 `shrink-0`），可以照 room-zip 的 D39 把次要的按鈕收進選單。
-- acrylic-goods 的陀螺儀：`DeviceOrientationEvent.requestPermission()` 回 `'prompt'`（使用者關掉提示、沒有選）時說「陀螺儀的存取被拒絕了」，不夠準確；可以改成「沒有取得陀螺儀的權限」之類的說法（2026-12-06 Playwright 升級時發現，Chromium 153 起桌機也有這個函式；規格 F28）。
-- scratch-card 匯出的互動 HTML 也有分享連結頁那種一兩格的橫向捲動（2026-12-06 驗證時發現，這次不改）：卡片的等比縮小同樣靠 ResizeObserver（`engine.ts` 的 `fitToHost`），視窗剛變窄到下一次畫面更新之間卡片還是原尺寸。分享連結頁的修法是卡片那一列左右裁切到頁面的邊（規格 F51、第 5 節），互動 HTML 的外框（`exportHtml.ts`、`markup.ts`）可以照做；改的時候匯出檔的位元組會變，F49 的測試與視覺基準一起看。
 - cross-section 拖曳設備時把不動的部分快取起來（規格 D26）：12 層、191 件的建築拖曳時約 18～20 fps；列車很輕（10 節 52 件重畫 3.4 ms）。
   要處理圖層順序（光與暗、PL 的偽裝、房間 ZIP 的偽裝色差），第一批與第二批都沒做（2026-11-27）。
 - cross-section 房間 ZIP 的三種遮罩（暗的鐵捲門、濃霧、禁止進入的牌子）與 map-fx 的房間遮罩樣式相近：第二個要用「靜態的一張遮罩圖」的工具出現時，
@@ -137,8 +133,7 @@
 - 離開頁面時寫 IndexedDB 可能丟（tile-map 實作時發現，2026-11-05）：`pagehide`／`visibilitychange` 時才寫的資料，idb-keyval 不呼叫 `transaction.commit()`，頁面拿掉時交易會被放棄；tile-map 在自己的 `persist.ts` 改成交易一開就 `commit()`。world-map、floor-plan、relation-chart 等也在 pagehide 時寫，要逐一查；可以在 `core/storage` 加一個會 commit 的寫入方式給大家用。
 - pdf-compress 的大檔結果打包 ZIP 時整份放在記憶體（`fflate` 的 zipSync）；大檔無損又沒變小時可能很吃記憶體，可以改成串流寫 ZIP。WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。
 - map-fx 的 e2e「進階 3D：…復原（F74～F76、F82）」（`map-fx.spec.ts:1108`）在 2026-10-28 的 main（838ddea）連續 3 次失敗：方向鍵連按 3 次後 Ctrl+Z 只復原最後一步（房間 x 是 98、應該是 96）。合併靠共用 store 的 `coalesceMs`（0.4 秒），按鍵間隔一超過就拆成兩步；前一次全部 e2e 時是通過的，像是跟機器速度有關。要查是預覽每次按鍵重畫太慢，還是測試要改成不受時間影響。
-- 分享連結對話框（`ShareLinkDialog`）關閉後焦點落在 body：2026-10-29 加了選填的 `returnFocus`（ambience-mixer 用），scratch-card、clue-map 還沒傳（ambience-mixer 驗證時發現）。
-- CSV 匯出的公式注入防護：`core/csv` 2026-10-29 加了選填的 `guard`／`guardFormula`（scenario-timeline 用），session-log、npc-names 等其他匯出 CSV 的工具還沒用。
+- 試算表用的「複製」也可以防公式注入（2026-12-09 盤點 CSV 時發現，CSV 檔都已經防了）：relation-chart 的「複製關係表」（TSV 到剪貼簿，人物名、關係、備註是使用者輸入）以 `=`、`+`、`-`、`@` 開頭時，貼進試算表會被當成公式；要防的話「讀入關係表」也要拿掉 `'`（同 scenario-timeline 的 `unguardFormula`），而且要先確認 Google 試算表、Excel 貼上純文字時 `'` 開頭會不會當成文字標記（沒有實測）。
 - PL 檢視時專案選單的一致性：scenario-timeline 的 PL 檢視停用「開啟、重設、載入範例」，family-tree 的 PL 檢視可以開啟與重設；之後統一（scenario-timeline 驗證時發現）。
 - floor-plan 的 PL 用分享連結：非祕密樓層的 GM 專用房間還留著精確的種類（`cat`，例如「特殊・儀式」），PL 的牆框依種類畫（有沒有牆、外牆或內牆、欄杆、甲板的疊放、屋頂）；可以收斂成「室內、戶外、甲板、屋頂」各一個中性的種類，PL 看到的牆不變、種類名不洩漏（2026-11-09 驗證時發現，規格 7.26；改版前就有的行為）。
 - floor-plan 匯出對話框「對象」的三個選項（PL 用、GM 用、揭露用）在左欄被截斷（有省略號，1280 與 390 寬都是；改版前就這樣，2026-11-09 驗證時發現）：縮短標籤或放不下時換行（範圍的選項 2026-11-09 已改成換行）。
@@ -374,3 +369,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-06：完成並移出清單——新工具「卡牌與小冊子列印」（card-print，G6；參考 mephitrpg/rpg-cards 與 lukaszlasek/imposition-imp，都是 MIT）：卡片的圖排成可以雙面列印、裁切的 PDF（27 種尺寸、出血、裁切線與角落標記、長邊翻／短邊翻、偏移校正與對位測試頁），PDF 拼成騎馬釘或分台的小冊子。imposition-imp 的騎馬釘頁序 8 頁以上是錯的（第 s 張的背面印成第 n − 1 − s 張的裡面），本站照摺紙的順序更正（規格 5 節）。沒做的（送到卡牌列印、正背並排、拼版放進 PDF 壓縮器）在第三節。
 - 2026-12-07：完成並移出清單——線索道具產生器（handout-maker）併進 KIIN「探索ハンドアウト・証拠資料制作スタジオ」Pro v1.0.0 的功能（使用者上傳、選「併進線索道具產生器、一批做完」；作者條款，只參考功能）：三種狀態與比較、證據小物、紙張老化、古文書・手記與直書（`core/richtext` 的直書排版）、報紙直書、簡訊的損壞與還原、撕碎與碎紙機的碎片 ZIP、現場桌面、證據包與 GM 用文字（規格 6.2、7.3；沒做的在第三節）；room-zip 素材頁的批次面板收成一列、窄畫面的頁首（規格 6.2、7.3）。
 - 2026-12-07：完成並移出清單——線索道具產生器補上 KIIN 證據資料剩下的七個小功能（使用者「全部補上」）：小物的寬高分開拉（共用 `LayoutCanvas` 的選填 `stickerEdges`）、散開時拖動單片碎片（原作沒有，本站加的）、預覽的手形平移與 0 符合畫面、資料摘要、證據包內容勾選、1.5 倍、報紙的號數・版面與剪影（規格 1.17、3.19、6.3、7.4）。
+- 2026-12-09：完成並移出清單——小毛病一批（內部改善，使用者 2026-12-09 選）：status-bar 窄畫面的頁首（640 px 以下「全部重來」收進「專案」選單，320 寬不再橫向捲動；規格 F117）、共用 `LayoutCanvas` 的浮動工具列夾在舞台裡面（開不開 `stickerEdges` 都是；不在邊緣時位置逐字不變）、acrylic-goods 的陀螺儀權限 `'prompt'` 時說「沒有取得陀螺儀的權限」（規格 F27）、scratch-card 互動 HTML 的元件左右裁切（規格 F49、3.7、D21）、scratch-card／clue-map／pl-profile 的分享連結與互動 HTML 對話框關閉後焦點回到按鈕（共用 `InteractiveHtmlDialog` 也有 `returnFocus`）、npc-names 的 CSV 防公式注入（規格 F32；session-log 只有固定的範本）。
