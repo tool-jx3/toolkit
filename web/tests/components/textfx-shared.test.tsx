@@ -8,6 +8,7 @@ import {
   AnchorPicker,
   type AnchorValue,
   animationFormats,
+  createPlaybackClock,
   ExportPanel,
   type ExportPanelHandle,
   Field,
@@ -94,7 +95,7 @@ describe('Transport 的標記與圖例', () => {
     const { container } = render(
       <UiProvider>
         <Transport
-          time={1}
+          clock={createPlaybackClock(1).clock}
           duration={4}
           playing={false}
           onTimeChange={noop}

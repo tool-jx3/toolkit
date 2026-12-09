@@ -2,7 +2,7 @@
  * 預覽欄：編輯／試玩切換、工具（選取／畫矩形／畫橢圓）、編輯舞台或遊玩畫面、輸出（互動 HTML、分享連結、總覽 PNG）。
  */
 import { Circle, Code2, Download, MousePointer2, Share2, Square } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { downloadBlob, safeFileName } from '@/core/files';
 import { Button, Notice, Segmented, useToast } from '@/ui';
 import { HtmlDialog, isShareTooLong, ShareDialog } from './Dialogs';
@@ -30,6 +30,9 @@ function OutputSection() {
   const scale = usePrefs((s) => s.data.scale);
   const [htmlOpen, setHtmlOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  /* 關閉對話框後焦點回到打開它的按鈕（沒有 trigger 的對話框，2026-12-09） */
+  const htmlBtn = useRef<HTMLButtonElement>(null);
+  const shareBtn = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
 
   const shareBlock = usesUploadedImages(d)
@@ -76,10 +79,16 @@ function OutputSection() {
       </h2>
       <p className="m-0 text-xs text-muted">{S.outputHint}</p>
       <div className="flex flex-wrap gap-2">
-        <Button icon={<Code2 />} onClick={() => setHtmlOpen(true)} data-testid="export-html">
+        <Button
+          ref={htmlBtn}
+          icon={<Code2 />}
+          onClick={() => setHtmlOpen(true)}
+          data-testid="export-html"
+        >
           {S.exportHtml}
         </Button>
         <Button
+          ref={shareBtn}
           icon={<Share2 />}
           disabled={!!shareBlock}
           onClick={() => setShareOpen(true)}
@@ -118,8 +127,18 @@ function OutputSection() {
           {S.overviewSize(width, height)}
         </span>
       </div>
-      <HtmlDialog open={htmlOpen} onOpenChange={setHtmlOpen} data={d} />
-      <ShareDialog open={shareOpen} onOpenChange={setShareOpen} data={d} />
+      <HtmlDialog
+        open={htmlOpen}
+        onOpenChange={setHtmlOpen}
+        data={d}
+        returnFocus={htmlBtn.current}
+      />
+      <ShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        data={d}
+        returnFocus={shareBtn.current}
+      />
     </section>
   );
 }

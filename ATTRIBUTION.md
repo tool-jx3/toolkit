@@ -51,7 +51,9 @@
 [Sly Flourish](https://github.com/mshea) 與
 [Nuts-ABCd](https://github.com/Nuts-ABCd) 與
 [azumay-ybk](https://github.com/azumay-ybk) 與
-[mephitrpg](https://github.com/mephitrpg) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[mephitrpg](https://github.com/mephitrpg) 與
+[Tetoriapot](https://github.com/Tetoriapot) 與
+[chirorutyoco](https://github.com/chirorutyoco) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -128,7 +130,7 @@
 | `grid-maker` | 網格產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格產生器合併） | `6957b28` |
 | `range-ruler` | 距離量尺產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格量尺合併） | `6957b28` |
 | `coc-sheet` | CoC 調查員角色卡 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板、6 版模式、多個傷害式、成長紀錄、PNG 嵌入、讀回 CCFOLIA） | `6b497bd` |
-| `map-editor` | 地圖編輯器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生） | `6b497bd`（eugea-map-maker 沒有舊版，參考的原作 commit `a46c068`） |
+| `map-editor` | 地圖編輯器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生）、[Santoro-Capital-UG/gridwallvtt](https://github.com/Santoro-Capital-UG/gridwallvtt)（MIT；2026-12 的地圖圖片對齊格線、VTT 的牆與光源、.dd2vtt 匯出）、[CyberDelaai/gridmap-ui](https://github.com/CyberDelaai/gridmap-ui)（MIT；格線的自動偵測） | `6b497bd`（eugea-map-maker、gridwallvtt、gridmap-ui 沒有舊版，參考的原作 commit `a46c068`、`42e9119`、`a26c788`） |
 | `ai-fail` | AI 誤判梗圖產生器 | [swoonqx/ai-fails-meme-maker](https://github.com/swoonqx/ai-fails-meme-maker)（未授權） | —（新收錄，沒有舊版） |
 | `discord-color` | Discord 彩色文字產生器 | [rebane2001／Discord Colored Text Generator](https://gist.github.com/rebane2001/07f2d8e80df053c70a1576d27eabe97c)（公有領域，Unlicense） | —（新收錄，沒有舊版） |
 | `scenario-text` | 劇本文字產生器 | [shiki365/scenario-text-maker](https://github.com/shiki365/scenario-text-maker)（MIT） | —（新收錄，沒有舊版） |
@@ -175,6 +177,8 @@
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
 | `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
+| `table-buttons` | 隨機表按鈕產生器 | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做） | —（新收錄，沒有舊版） |
+| `image-split` | 大圖分割器 | [chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool)（repo 只有 README，程式是 Windows 的 exe，沒有授權條款：只參考 README 寫的功能） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -284,6 +288,7 @@
 
 `mystery-cast` 照新工具引入流程直接在新框架做（2026-12-06，使用者從推薦清單選定）：點子來自 azumay-ybk/Madamisu_haiyaku（commit `3fa61bc`），原作只有一行 README（PL 依希望的順序排角色的謀殺之謎配役工具），沒有程式也沒有授權條款，所以沒有沿用任何東西：配對的規則（匈牙利法的總名次最小、隨機順序輪流挑的公平隨機、鎖定、不想要、必選）、填寫連結與回覆碼、介面、說明文字與範例劇本「霧雨山莊的晚餐會」都是本站自己設計、自己寫的。
 `card-print` 照新工具引入流程直接在新框架做（2026-12-06）：卡牌分頁參考 [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（commit `2b9887f`，MIT），沿用卡片尺寸的預設集（數值）、每頁欄列、出血、卡片間距、頁邊裁切標記（離格子 1 mm、長 5 mm）與背面頁鏡射的排法；原作的卡片內容（D&D 的欄位、範本）與 game-icons 圖示字型（CC BY 3.0）不用。小冊子分頁參考 [lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（commit `1e7b3e6`，MIT），沿用騎馬釘與分台的頁序、補空白頁、中縫、爬移補償、雙面偏移與對位測試頁的做法和數值範圍；原作的騎馬釘頁序在 8 頁以上把第 s 張的背面印成第 n − 1 − s 張的裡面，本站照摺紙的順序更正。兩份授權全文在 `UPSTREAM_LICENSE`；程式照本站的結構自己寫，PDF 用 npm 的 pdf-lib 產生，預覽原稿的頁用本站共用的 pdf.js。
+`table-buttons` 照新工具引入流程直接在新框架做（2026-12-09，使用者選定）：功能參考 [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（v0.2.1，commit `692b7a2`）。原作的 repo 只有建置後的網站，沒有原始碼也沒有授權條款，所以只參考功能：隨機表的檢查與指令、按鈕圖的畫法、盤面配置、房間 ZIP 的寫法、介面文字、8 組範本與 4 張範例表都是本站自己做的；按鈕的圖示用本站介面已經在用的 lucide 圖示組（ISC），沒有沿用原作的圖案。CCFOLIA 的點擊動作（`clickAction`）與 `/roll-table` 的格式是外部事實，另外以 BCDice 的自訂表程式（BSD-3-Clause，只讀程式當事實，沒有沿用程式碼）與 KumachanSteps 的 ccfolia-jukebox-maker 的實測紀錄核對（規格 D2～D4）。
 
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 
@@ -300,6 +305,8 @@
 `coc-typesetter` 的 6 版 → 7 版的數值換算（2026-12-06）點子來自 G909G09/Cocofolia-Setter（commit `08e1358`，沒有授權條款：只參考功能），換算的規則照 CoC 7 版規則書的換算方式（只收規則與數值，不收規則書的說明文），程式、介面文字與做法都由本站自做。
 
 `map-editor` 的隨機產生（2026-12）參考 AlexisRodenas/eugea-map-maker（MIT，commit `a46c068`）的村鎮與城市產生器改寫：道路、建築的種類與大小、各種建築的隔間與擺設、城市的區、城牆與城門等規則與數值照原作，用本站的種子亂數與地圖編輯器的物件重寫；名字（建築、區、城市）是本站寫的繁中，平面擺設的 42 個圖章由本站自己畫（刻意的差異寫在 [docs/refactor/specs/map-editor.md](docs/refactor/specs/map-editor.md) 的 D37～D56）。原作的授權全文和 ihoukentiku 的 MIT 一起放在 `web/src/tools/map-editor/UPSTREAM_LICENSE`。
+
+`map-editor` 的地圖圖片與 VTT 的牆與光源（2026-12-09）參考 Santoro-Capital-UG/gridwallvtt（MIT，commit `42e9119`）改寫：兩個參考點求格線與重取樣成整數格、黑白地城的自動牆（門檻、簡化等預設值照原作）、點房間地板產生周圍的牆、牆／門／窗的一鍵切換、光源與試光的視線、`.dd2vtt`（Universal VTT）匯出的做法；格線的自動偵測參考 CyberDelaai/gridmap-ui（MIT，commit `a26c788`）的細線曲線與自相關。程式是本站自己的結構（共用的 `web/src/core/vtt/`：外框、簡化、形態學、視線、牆的網路、`.dd2vtt` 都重寫），原作的 Pro 分級與授權檢查、Foundry 場景 JSON、PDF 擷取、範例圖不收；介面文字是本站寫的繁中（刻意的差異寫在規格的 D57～D70）。兩份授權全文一起放在 `web/src/tools/map-editor/UPSTREAM_LICENSE`。
 
 新版用到的 npm 套件與授權，建置時自動整理在網站的 [assets/build/THIRD_PARTY_NOTICES.md](https://tool-jx3.github.io/toolkit/assets/build/THIRD_PARTY_NOTICES.md)（建置產物，不在 repo 裡）。
 

@@ -3,6 +3,7 @@
  * 這個檔案不 import Fabric（純資料，單元測試可以直接用）。
  */
 import { isMapGridType, type MapGridType } from '@/core/grid';
+import { sanitizeVtt, type VttData } from './vttData';
 
 export const TOOL_ID = 'map-editor';
 /** 新版的地圖資料版本（舊版 1） */
@@ -172,6 +173,8 @@ export interface MapData extends MapPrefs {
   layerCounters: Record<string, number>;
   viewportTransform: number[] | null;
   canvas: CanvasJson;
+  /** VTT 的牆與光源（2026-12-09，規格 1.20）；沒有時不存這個欄位 */
+  vtt?: VttData;
 }
 
 /** 一覽用的資訊（IndexedDB 的 meta:<id>） */
@@ -481,6 +484,7 @@ export function sanitizeMapData(raw: Record<string, unknown>): MapData {
   if (raw.layerCounters && typeof raw.layerCounters === 'object')
     for (const [k, v] of Object.entries(raw.layerCounters as Record<string, unknown>))
       if (typeof v === 'number' && Number.isFinite(v)) counters[k] = v;
+  const vtt = sanitizeVtt(raw.vtt);
   return {
     ...sanitizeMapPrefs(raw as Partial<Record<keyof MapPrefs, unknown>>),
     version: MAP_DATA_VERSION,
@@ -490,6 +494,8 @@ export function sanitizeMapData(raw: Record<string, unknown>): MapData {
     layerCounters: counters,
     viewportTransform: vpt && vpt[0] > 0 && vpt[3] > 0 ? vpt : null,
     canvas: { ...canvas, objects: Array.isArray(canvas.objects) ? canvas.objects : [] },
+    /* 沒有牆與光源時不加這個欄位（既有的地圖資料不變） */
+    ...(vtt ? { vtt } : {}),
   };
 }
 

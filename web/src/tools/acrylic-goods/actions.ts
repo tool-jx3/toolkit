@@ -49,7 +49,7 @@ function enterGyro(): void {
   useSession.setState({ immersive: true });
 }
 
-/** 「開啟陀螺儀」：iOS 先要求權限；不支援時通知 */
+/** 「開啟陀螺儀」：iOS（與 Chromium 153 起）先要求權限；不支援時通知 */
 export async function enableGyro(): Promise<void> {
   const DOE = (globalThis as { DeviceOrientationEvent?: unknown }).DeviceOrientationEvent as
     | (typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> })
@@ -57,8 +57,10 @@ export async function enableGyro(): Promise<void> {
   if (DOE && typeof DOE.requestPermission === 'function') {
     try {
       const state = await DOE.requestPermission();
+      /* 'denied'＝使用者拒絕；其他（Chromium 的 'prompt'：關掉提示、沒有選）＝沒有取得權限（2026-12-09） */
       if (state === 'granted') enterGyro();
-      else notify({ title: S.gyro.denied, tone: 'danger' });
+      else if (state === 'denied') notify({ title: S.gyro.denied, tone: 'danger' });
+      else notify({ title: S.gyro.notGranted, tone: 'danger' });
     } catch {
       notify({ title: S.gyro.noRequest, tone: 'danger' });
     }

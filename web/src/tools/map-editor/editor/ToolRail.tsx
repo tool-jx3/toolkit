@@ -1,5 +1,5 @@
 /**
- * 工具列（F023）：基本圖形／地圖／共通三組。寬畫面直排、窄畫面橫排（可以橫向捲動）。
+ * 工具列（F023）：基本圖形／地圖／共通三組，2026-12-09 加「VTT」一組（VTT 牆與光源，F216）。寬畫面直排、窄畫面橫排（可以橫向捲動）。
  */
 import {
   Armchair,
@@ -9,6 +9,7 @@ import {
   Grid3x3,
   House,
   Image as ImageIcon,
+  LampWallUp,
   MousePointer2,
   PaintRoller,
   PenLine,
@@ -62,6 +63,10 @@ const GROUPS: { id: keyof typeof S.toolGroups; items: RailItem[] }[] = [
       { tool: 'text', icon: <Type />, key: 't' },
       { tool: 'image', icon: <ImageIcon />, key: 'i' },
     ],
+  },
+  {
+    id: 'vtt',
+    items: [{ tool: 'vtt', icon: <LampWallUp /> }],
   },
 ];
 

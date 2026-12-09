@@ -1,0 +1,61 @@
+/**
+ * 「按鈕圖」分頁的預覽欄（規格 F20、F32）：這張表的按鈕（匯出的畫質，預覽背景可換），下面是全部的按鈕（點一下換表）。
+ */
+import { useMemo } from 'react';
+import { cn, Stage } from '@/ui';
+import { ButtonCanvas } from './ButtonCanvas';
+import { useBaseImages } from './images';
+import { buttonPixelSize } from './render';
+import { selectTable, useCurrentTable, useDoc } from './store';
+import { S } from './strings';
+import { commandName } from './table';
+
+export function ButtonPreview() {
+  const t = useCurrentTable();
+  const tables = useDoc((s) => s.data.tables);
+  const quality = useDoc((s) => s.data.output.quality);
+  const { bitmaps } = useBaseImages(tables);
+  const size = useMemo(
+    () => (t ? buttonPixelSize(t.style, quality) : { width: 1, height: 1 }),
+    [t, quality],
+  );
+  if (!t) return <p className="p-4 text-sm text-muted">{S.list.empty}</p>;
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <Stage
+        width={size.width}
+        height={size.height}
+        backgrounds={['color', 'checker', 'dark', 'light', 'image']}
+        defaultBackground={{ kind: 'color', color: '#2a2f3a' }}
+      >
+        <ButtonCanvas
+          table={t}
+          cellPx={quality}
+          bitmaps={bitmaps}
+          aria-label={S.style.previewAria(commandName(t.name))}
+          data-testid="button-preview"
+        />
+      </Stage>
+      {tables.length > 1 && (
+        <ul className="flex flex-wrap gap-2" aria-label={S.style.stripAria}>
+          {tables.map((x) => (
+            <li key={x.id}>
+              <button
+                type="button"
+                onClick={() => selectTable(x.id)}
+                aria-label={S.style.stripPick(commandName(x.name))}
+                aria-current={x.id === t.id ? 'true' : undefined}
+                className={cn(
+                  'focus-ring rounded-md border bg-surface-2 p-1',
+                  x.id === t.id ? 'border-accent' : 'border-border',
+                )}
+              >
+                <ButtonCanvas table={x} cellPx={12} bitmaps={bitmaps} className="h-12 w-auto" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

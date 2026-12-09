@@ -11,9 +11,10 @@
  * music-frame 加的選填（不給時行為不變）：
  * - `formatTime`：時間的寫法（例如音樂的「分:秒」）；給了就顯示「目前／總長」不加「秒」，螢幕閱讀器也念這個寫法。
  *
- * 2026-12「動畫預覽不要每格重繪」加的選填：
- * - `clock`（usePlayback 的時鐘）：沒給 `time` 時，播放列自己訂閱時間；播放中只有時間軸（滑塊、進度、目前階段）
- *   與目前秒數跟著重新 render，按鈕與速度欄不動。給了 `time` 時照舊用 `time`（和以前相同）。
+ * 2026-12「動畫預覽不要每格重繪」：
+ * - 時間從 `clock`（usePlayback、useAudioPlayback、useVideoPlayback 的時鐘）讀，播放列自己訂閱；播放中只有時間軸
+ *   （滑塊、進度、目前階段）與目前秒數跟著重新 render，按鈕與速度欄不動。
+ * - 2026-12-09：拿掉 `time`（時間從 props 傳入、整個播放列每格重新 render 的舊寫法），`clock` 改成必填。
  */
 import { Pause, Play, Repeat, RotateCcw, SkipBack } from 'lucide-react';
 import { type KeyboardEvent, type PointerEvent, useMemo, useRef } from 'react';
@@ -35,10 +36,11 @@ export const SEGMENT_COLORS = [
 ] as const;
 
 export interface TransportProps {
-  /** 目前時間（秒）。給了就用這個（舊的寫法）；沒給時從 `clock` 讀 */
-  time?: number;
-  /** 播放的時鐘（`usePlayback` 回傳的 `clock`）：沒給 `time` 時自己訂閱，只有時間軸與秒數跟著時間重新 render */
-  clock?: PlaybackClock;
+  /**
+   * 播放的時鐘（`usePlayback`、`useAudioPlayback`、`useVideoPlayback` 回傳的 `clock`）：
+   * 播放列自己訂閱，只有時間軸、秒數與目前的階段跟著時間重新 render
+   */
+  clock: PlaybackClock;
   duration: number;
   playing: boolean;
   onTimeChange: (t: number) => void;
@@ -82,20 +84,7 @@ export const REWIND_LABEL = '回到開頭';
 const segmentIndexAt = (segments: readonly TimelineSegment[] | undefined, t: number) =>
   segments?.findIndex((s, i) => t >= s.start && (t < s.end || i === segments.length - 1)) ?? -1;
 
-/** 給了 time 就用 time（舊的寫法），否則訂閱 clock */
-function useShown<T>(
-  time: number | undefined,
-  clock: PlaybackClock | undefined,
-  select: (t: number) => T,
-): T {
-  const live = usePlaybackTime(time === undefined ? clock : undefined, select);
-  return time === undefined ? live : select(time);
-}
-
-const same = (t: number) => t;
-
 export function Transport({
-  time,
   clock,
   duration,
   playing,
@@ -119,7 +108,6 @@ export function Transport({
   disabled,
   className,
 }: TransportProps) {
-  const live = time === undefined ? clock : undefined;
   return (
     <fieldset
       aria-label="播放控制"
@@ -170,8 +158,7 @@ export function Transport({
           onClick={() => onPlayingChange(!playing)}
         />
         <TimelineTrack
-          time={time}
-          clock={live}
+          clock={clock}
           duration={duration}
           playing={playing}
           onTimeChange={onTimeChange}
@@ -183,7 +170,7 @@ export function Transport({
           formatTime={formatTime}
           disabled={disabled}
         />
-        <TimeText time={time} clock={live} duration={duration} formatTime={formatTime} />
+        <TimeText clock={clock} duration={duration} formatTime={formatTime} />
         {onLoopChange ? (
           <IconButton
             label="循環播放"
@@ -213,7 +200,7 @@ export function Transport({
         </div>
       ) : null}
       {legend && segments?.length ? (
-        <Legend segments={segments} time={time} clock={live} rewind={rewind} />
+        <Legend segments={segments} clock={clock} rewind={rewind} />
       ) : null}
     </fieldset>
   );
@@ -222,7 +209,6 @@ export function Transport({
 interface TrackProps
   extends Pick<
     TransportProps,
-    | 'time'
     | 'clock'
     | 'duration'
     | 'playing'
@@ -239,7 +225,6 @@ interface TrackProps
 
 /** 可拖曳的時間軸（跟著時間重新 render 的部分） */
 function TimelineTrack({
-  time: timeProp,
   clock,
   duration,
   playing,
@@ -253,9 +238,9 @@ function TimelineTrack({
   disabled,
 }: TrackProps) {
   const track = useRef<HTMLDivElement>(null);
-  const time = useShown(timeProp, clock, same);
-  /** 事件當下的時間（訂閱時鐘時讀最新的值） */
-  const now = () => (timeProp === undefined && clock ? clock.time : time);
+  const time = usePlaybackTime(clock);
+  /** 事件當下的時間（時鐘最新的值） */
+  const now = () => clock.time;
   const resume = useRef(false);
   const d = Math.max(duration, 1e-6);
   const pct = (t: number) => `${(Math.min(d, Math.max(0, t)) / d) * 100}%`;
@@ -390,12 +375,11 @@ function TimelineTrack({
 
 /** 目前時間／總長 */
 function TimeText({
-  time: timeProp,
   clock,
   duration,
   formatTime,
-}: Pick<TransportProps, 'time' | 'clock' | 'duration' | 'formatTime'>) {
-  const text = useShown(timeProp, clock, (t) => (formatTime ? formatTime(t) : fmt(t)));
+}: Pick<TransportProps, 'clock' | 'duration' | 'formatTime'>) {
+  const text = usePlaybackTime(clock, (t) => (formatTime ? formatTime(t) : fmt(t)));
   return (
     <span
       className="shrink-0 font-mono text-xs tabular-nums text-muted"
@@ -409,16 +393,14 @@ function TimeText({
 /** 階段圖例（目前的階段加粗；只在換階段時重新 render） */
 function Legend({
   segments,
-  time,
   clock,
   rewind,
 }: {
   segments: readonly TimelineSegment[];
-  time: number | undefined;
-  clock: PlaybackClock | undefined;
+  clock: PlaybackClock;
   rewind: boolean;
 }) {
-  const index = useShown(time, clock, (t) => segmentIndexAt(segments, t));
+  const index = usePlaybackTime(clock, (t) => segmentIndexAt(segments, t));
   const current = segments[index];
   return (
     <ul

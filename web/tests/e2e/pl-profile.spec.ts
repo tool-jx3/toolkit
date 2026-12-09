@@ -112,6 +112,8 @@ async function shareLink(page: Page): Promise<string> {
   const url = await dialog.getByRole('textbox', { name: '連結' }).inputValue();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
+  /* 關閉後焦點回到「分享連結…」鈕（2026-12-09；以前落在 body） */
+  await expect(btn(page, '分享連結…')).toBeFocused();
   return url;
 }
 

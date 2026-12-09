@@ -4,8 +4,10 @@
  * - `map:<id>`：地圖資料（3.1）
  * - `legacy-imported`：已經從舊版（IndexedDB `trpg-mapper`）搬過的地圖 id
  * 沒有 IndexedDB 時（少數瀏覽器的隱私模式）改存在記憶體：照常使用、重新整理後消失。
+ * 地圖（`map:` 與 `meta:`）一起寫在一個交易、寫完就提交（`idbWriteNow`）：離開頁面時的儲存不會因為頁面被拿掉而丟掉，
+ * 也不會只寫進其中一筆。
  */
-import { hasIndexedDb, toolDb, type UseStore } from '@/core/storage';
+import { hasIndexedDb, idbWriteNow, toolDb, type UseStore } from '@/core/storage';
 import { convertMapData } from './legacy';
 import {
   generateMapId,
@@ -25,6 +27,8 @@ const LEGACY_KEY = 'legacy-imported';
 interface Kv {
   get<T>(key: string): Promise<T | undefined>;
   set(key: string, value: unknown): Promise<void>;
+  /** 好幾筆一起寫（IndexedDB：一個交易、寫完就提交） */
+  setMany(entries: [string, unknown][]): Promise<void>;
   del(key: string): Promise<void>;
   keys(): Promise<string[]>;
 }
@@ -40,6 +44,7 @@ function idbKv(store: UseStore): Kv {
   return {
     get: <T>(key: string) => store('readonly', (s) => req(s.get(key))) as Promise<T | undefined>,
     set: (key, value) => store('readwrite', (s) => req(s.put(value, key))).then(() => undefined),
+    setMany: (entries) => idbWriteNow({ set: entries }, store),
     del: (key) => store('readwrite', (s) => req(s.delete(key))).then(() => undefined),
     keys: () =>
       store('readonly', (s) => req(s.getAllKeys())).then((ks) =>
@@ -53,6 +58,10 @@ function memoryKv(): Kv {
   return {
     get: async <T>(key: string) => structuredClone(m.get(key)) as T | undefined,
     set: async (key, value) => void m.set(key, structuredClone(value)),
+    setMany: async (entries) => {
+      const copies = entries.map(([key, value]) => [key, structuredClone(value)] as const);
+      for (const [key, value] of copies) m.set(key, value);
+    },
     del: async (key) => void m.delete(key),
     keys: async () => [...m.keys()],
   };
@@ -111,9 +120,10 @@ export async function getMapData(id: string): Promise<MapData | null> {
 }
 
 export async function putMap(meta: MapMeta, data: MapData): Promise<void> {
-  const k = await kv();
-  await k.set(MAP(meta.id), data);
-  await k.set(META(meta.id), meta);
+  await (await kv()).setMany([
+    [MAP(meta.id), data],
+    [META(meta.id), meta],
+  ]);
 }
 
 export async function putMeta(meta: MapMeta): Promise<void> {

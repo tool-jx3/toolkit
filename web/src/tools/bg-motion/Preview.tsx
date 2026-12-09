@@ -135,7 +135,6 @@ export function Preview({
     duration: seconds,
     loop: s.loop,
     autoPlay: false,
-    renderEachFrame: false,
   });
   const pb = useRef(playback);
   pb.current = playback;

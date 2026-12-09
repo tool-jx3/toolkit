@@ -569,6 +569,8 @@ test('互動 HTML：程式碼、下載的獨立網頁照樣能刮、再蓋一次
   await expect(code).toHaveValue(/請換成第1張圖片的網址/);
   expect(await code.inputValue()).not.toContain('data:image/png');
   await page.keyboard.press('Escape');
+  /* 關閉後焦點回到「互動 HTML…」鈕（2026-12-09；以前落在 body） */
+  await expect(btn(page, '互動 HTML…')).toBeFocused();
 
   /* 獨立網頁：手機寬度、能刮、再蓋一次 */
   const p2 = await context.newPage();
@@ -591,6 +593,55 @@ test('互動 HTML：程式碼、下載的獨立網頁照樣能刮、再蓋一次
   expect(errors).toEqual([]);
 });
 
+test('互動 HTML 的左右裁切：等比縮小還沒跟上時，原尺寸的卡片也不撐出橫向捲動；陰影與卡片寬不變（F49，2026-12-09）', async ({
+  page,
+  context,
+}) => {
+  const errors = await open(page);
+  await seed(page, { width: 600, height: 300 });
+  await btn(page, '互動 HTML…').click();
+  const dialog = page.getByTestId('html-dialog');
+  await expect(dialog.getByRole('textbox', { name: '程式碼' })).toHaveValue(/^<!--/);
+  const [dl] = await Promise.all([page.waitForEvent('download'), btn(page, '下載 HTML').click()]);
+  const html = readFileSync((await dl.path()) as string, 'utf8');
+  await page.keyboard.press('Escape');
+
+  const p2 = await context.newPage();
+  await p2.setViewportSize({ width: 1280, height: 700 });
+  await p2.setContent(html);
+  const cardEl = p2.locator('[data-scx="card"]');
+  /* 寬畫面：原尺寸、置中 */
+  expect((await cardEl.boundingBox())?.width).toBe(604);
+  /* 視窗縮到 390：卡片可以用的寬照舊是 390 − 32（左右各 16 px 留白），縮成 358 ÷ 604 倍 */
+  await p2.setViewportSize({ width: 390, height: 700 });
+  await expect.poll(async () => Math.round((await cardEl.boundingBox())?.width ?? 0)).toBe(358);
+  expect((await cardEl.boundingBox())?.x).toBeCloseTo(16, 0);
+  const sizes = await p2.evaluate(() => {
+    const root = document.querySelector('.scx') as HTMLElement;
+    const card = root.querySelector('[data-scx="card"]') as HTMLElement;
+    const doc = document.documentElement;
+    const settled = [doc.scrollWidth, doc.clientWidth];
+    /* 等比縮小（ResizeObserver）還沒跟上的那一格：拿掉縮放、同步量 */
+    const scale = card.style.transform;
+    card.style.transform = '';
+    const unscaled = [doc.scrollWidth, doc.clientWidth];
+    card.style.transform = scale;
+    return { settled, unscaled, clip: getComputedStyle(root).overflowX };
+  });
+  expect(sizes.clip).toBe('clip');
+  expect(sizes.settled[0]).toBeLessThanOrEqual(sizes.settled[1]);
+  expect(sizes.unscaled[0], '原尺寸的卡片也不撐出橫向捲動').toBeLessThanOrEqual(sizes.unscaled[1]);
+  /* 卡片的陰影照舊畫在頁面左右的留白裡：留白在元件裡面（裁切的邊是頁面的邊），卡片左邊 8 px 點到的是元件本身、不是 body */
+  const shadow = await p2.evaluate(() => {
+    const card = document.querySelector('[data-scx="card"]') as HTMLElement;
+    const r = card.getBoundingClientRect();
+    return document.elementFromPoint(r.left - 8, r.top + r.height / 2)?.className ?? null;
+  });
+  expect(shadow).toContain('scx');
+  await p2.close();
+  expect(errors).toEqual([]);
+});
+
 /* ---------- 分享連結 ---------- */
 
 test('分享連結：畫面只有卡片、能刮、不動到自己存的內容；上傳的圖片時停用；壞掉的連結（F50、F51）', async ({
@@ -609,6 +660,8 @@ test('分享連結：畫面只有卡片、能刮、不動到自己存的內容�
     `內容 ${hashLen.toLocaleString('en-US')} 字（上限 8,000 字）`,
   );
   await page.keyboard.press('Escape');
+  /* 關閉後焦點回到「分享連結…」鈕（2026-12-09；以前落在 body） */
+  await expect(btn(page, '分享連結…')).toBeFocused();
   const before = await stored(page);
 
   await page.goto(url);

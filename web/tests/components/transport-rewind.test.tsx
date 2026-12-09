@@ -7,6 +7,7 @@ import { act, fireEvent, render, renderHook, screen } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  createPlaybackClock,
   playbackShortcuts,
   ShortcutHelp,
   Transport,
@@ -16,7 +17,7 @@ import {
 } from '@/ui';
 
 const base = {
-  time: 1.5,
+  clock: createPlaybackClock(1.5).clock,
   duration: 3,
   playing: true,
   onTimeChange: vi.fn(),
@@ -221,12 +222,12 @@ describe('usePlayback 配合回到開頭', () => {
   it('暫停再 onTimeChange(0)：時間 0、不在播放', () => {
     const { result } = renderHook(() => usePlayback({ duration: 3, autoPlay: false }));
     act(() => result.current.onTimeChange(2));
-    expect(result.current.time).toBe(2);
+    expect(result.current.clock.time).toBe(2);
     act(() => {
       result.current.onPlayingChange(false);
       result.current.onTimeChange(0);
     });
-    expect(result.current.time).toBe(0);
+    expect(result.current.clock.time).toBe(0);
     expect(result.current.playing).toBe(false);
   });
 });

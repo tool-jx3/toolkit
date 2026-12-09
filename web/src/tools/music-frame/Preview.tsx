@@ -36,7 +36,7 @@ export function Preview() {
   const hasAudio = useSession((st) => !!st.audio);
   const audioName = useSettings((st) => st.data.audio.name);
   const exporting = useSession((st) => st.exporting);
-  const loop = usePlayback({ duration: loopLength, loop: true, renderEachFrame: false });
+  const loop = usePlayback({ duration: loopLength, loop: true });
   const audio = useAudioPlayback(player);
   const loopRef = useRef(loop);
   loopRef.current = loop;

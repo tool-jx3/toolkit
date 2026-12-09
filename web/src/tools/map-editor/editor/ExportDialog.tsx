@@ -1,18 +1,20 @@
 /**
  * 匯出圖片的對話框（F181～F183、3.3）：格式、背景、網格、每格解析度、尺寸、預覽、下載、其他工具的連結。
+ * 2026-12-09：格式多一個 `.dd2vtt`（Universal VTT，F225）：範圍裡的圖＋VTT 的牆、門、窗與光源（只有方格）。
  */
 import { ExternalLink } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { downloadBlob, downloadText } from '@/core/files';
 import { exceedsCanvasLimit } from '@/core/grid';
 import { canvasToBlob } from '@/core/image';
+import { buildUvtt, cropScene } from '@/core/vtt';
 import { getTool, hrefToTool } from '@/registry';
 import { Button, Dialog, Field, Notice, NumberInput, Segmented, Toggle, useToast } from '@/ui';
 import { renderRegion, renderSvg } from '../engine/export';
 import { exportFileName } from '../geometry';
 import { CELL_SIZE } from '../model';
 import { getEngine } from '../runtime';
-import { setEditor, useEditor, useMapPrefs, usePrefs } from '../stores';
+import { setEditor, useEditor, useMapPrefs, usePrefs, useVttPrefs, useVttStatus } from '../stores';
 import { S } from '../strings';
 
 /** 每格解析度：同一頁改過之後記住（F181） */
@@ -22,7 +24,10 @@ export function ExportDialog() {
   const mode = useEditor((s) => s.exportMode);
   const rect = useEditor((s) => s.exportRect);
   const gridType = useEditor((s) => s.gridType);
-  const format = usePrefs((s) => s.data.exportFormat);
+  const savedFormat = usePrefs((s) => s.data.exportFormat);
+  const uvttImage = useVttPrefs((s) => s.data.uvttImage);
+  /* VTT 的牆與光源改了也要重算範圍裡的數量 */
+  const vttStat = useVttStatus();
   const bgPref = usePrefs((s) => s.data.exportBg);
   const gridPref = usePrefs((s) => s.data.exportGrid);
   const gridVisible = useMapPrefs((s) => s.gridVisible);
@@ -31,6 +36,9 @@ export function ExportDialog() {
   const [busy, setBusy] = useState(false);
   const toast = useToast();
   const open = mode === 'dialog' && !!rect;
+  const isHex = gridType.startsWith('hex');
+  /* .dd2vtt 只有方格：六角格的地圖選到時當成 PNG */
+  const format = savedFormat === 'dd2vtt' && isHex ? 'png' : savedFormat;
   const bg = format === 'jpeg' ? 'white' : bgPref;
   const withGrid = format !== 'svg' && gridPref && gridVisible;
 
@@ -61,7 +69,14 @@ export function ExportDialog() {
   const outW = rect ? Math.round(rect.w * scale) : 0;
   const outH = rect ? Math.round(rect.h * scale) : 0;
   const tooLarge = exceedsCanvasLimit(outW, outH);
-  const isHex = gridType.startsWith('hex');
+  const uvttCounts = useMemo(() => {
+    const eng = getEngine();
+    if (!open || !rect || !eng || format !== 'dd2vtt') return null;
+    void vttStat;
+    const c = cropScene(eng.vtt.walls, eng.vtt.lights, rect, 1);
+    const portals = c.barriers.filter((b) => b.kind !== 'wall').length;
+    return { walls: c.barriers.length - portals, portals, lights: c.lamps.length };
+  }, [open, rect, format, vttStat]);
   const kind = S.exportDialog.kinds[isHex ? 'hex' : 'square'];
   const links = useMemo(() => {
     const g = getTool('grid-maker');
@@ -79,6 +94,30 @@ export function ExportDialog() {
       if (format === 'svg') {
         const svg = renderSvg(eng.canvas, rect, scale, bg);
         downloadText(svg, exportFileName(rect, gridType, CELL_SIZE, 'svg'), 'image/svg+xml');
+      } else if (format === 'dd2vtt') {
+        const el = renderRegion(eng.canvas, rect, {
+          scale,
+          background: bg,
+          grid: withGrid,
+          setExporting: (v) => eng.setExporting(v),
+        });
+        const k = el.width / rect.w;
+        const image =
+          uvttImage === 'webp' ? el.toDataURL('image/webp', 0.9) : el.toDataURL('image/png');
+        const scene = cropScene(eng.vtt.walls, eng.vtt.lights, rect, k);
+        const file = buildUvtt({
+          width: el.width,
+          height: el.height,
+          pixelsPerGrid: cellPx,
+          barriers: scene.barriers,
+          lamps: scene.lamps,
+          image,
+        });
+        downloadText(
+          JSON.stringify(file),
+          exportFileName(rect, gridType, CELL_SIZE, 'dd2vtt'),
+          'application/octet-stream',
+        );
       } else {
         const el = renderRegion(eng.canvas, rect, {
           scale,
@@ -151,9 +190,10 @@ export function ExportDialog() {
               <Segmented
                 value={format}
                 onValueChange={(v) => usePrefs.getState().patch({ exportFormat: v })}
-                options={(['png', 'jpeg', 'svg'] as const).map((v) => ({
+                options={(['png', 'jpeg', 'svg', 'dd2vtt'] as const).map((v) => ({
                   value: v,
                   label: S.exportDialog.formats[v],
+                  disabled: v === 'dd2vtt' && isHex,
                 }))}
                 fullWidth
               />
@@ -204,6 +244,38 @@ export function ExportDialog() {
               />
             </Field>
           </div>
+          {format === 'dd2vtt' || isHex ? (
+            <p className="text-xs text-muted" data-testid="export-dd2vtt-note">
+              {isHex ? S.exportDialog.dd2vttHex : S.exportDialog.dd2vttNote}
+            </p>
+          ) : null}
+          {format === 'dd2vtt' ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={S.exportDialog.dd2vttImage}>
+                <Segmented
+                  value={uvttImage}
+                  onValueChange={(v) => useVttPrefs.getState().patch({ uvttImage: v })}
+                  options={(['png', 'webp'] as const).map((v) => ({
+                    value: v,
+                    label: S.exportDialog.dd2vttImages[v],
+                  }))}
+                  fullWidth
+                />
+              </Field>
+              {uvttCounts ? (
+                <p className="self-end text-sm" data-testid="export-dd2vtt-counts">
+                  {S.exportDialog.dd2vttCounts(
+                    uvttCounts.walls,
+                    uvttCounts.portals,
+                    uvttCounts.lights,
+                  )}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {uvttCounts && !uvttCounts.walls && !uvttCounts.portals && !uvttCounts.lights ? (
+            <Notice tone="info">{S.exportDialog.dd2vttEmpty}</Notice>
+          ) : null}
           <p className="text-sm font-medium" data-testid="export-size">
             {S.exportDialog.size(outW, outH)}
           </p>

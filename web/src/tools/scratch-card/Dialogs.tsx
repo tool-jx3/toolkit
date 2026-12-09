@@ -19,11 +19,14 @@ export function HtmlDialog({
   onOpenChange,
   card,
   pool,
+  returnFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   card: Card;
   pool: readonly ImageRef[];
+  /** 關閉後焦點回到「互動 HTML…」鈕（2026-12-09） */
+  returnFocus: HTMLElement | null;
 }) {
   const placeholders = usePrefs((s) => s.data.placeholders);
   const build = useCallback(
@@ -61,6 +64,7 @@ export function HtmlDialog({
         </Field>
       }
       data-testid="html-dialog"
+      returnFocus={returnFocus}
     />
   );
 }
@@ -69,10 +73,13 @@ export function ShareDialog({
   open,
   onOpenChange,
   spec,
+  returnFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   spec: CardSpec;
+  /** 關閉後焦點回到「分享連結…」鈕（2026-12-09） */
+  returnFocus: HTMLElement | null;
 }) {
   /* 網址圖片要裁時先算裁切範圍（讀圖片的像素），再組連結 */
   const [url, setUrl] = useState<string | null>(null);
@@ -108,6 +115,7 @@ export function ShareDialog({
       tooLong={url !== null && shareTooLong(new URL(url).hash, SHARE_MAX_LENGTH)}
       maxLength={SHARE_MAX_LENGTH}
       data-testid="share-dialog"
+      returnFocus={returnFocus}
     />
   );
 }

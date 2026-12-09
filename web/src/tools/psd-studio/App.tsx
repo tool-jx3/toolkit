@@ -344,31 +344,52 @@ function useAutosave(onSaved: (t: number) => void, onError: () => void) {
   const revision = useWorkspace((s) => s.revision);
   const pending = useRef<number | null>(null);
   const saving = useRef<Promise<unknown> | null>(null);
-  const flush = useCallback(() => {
-    if (pending.current !== null) {
-      window.clearTimeout(pending.current);
-      pending.current = null;
-    }
-    const w = useWorkspace.getState();
-    if (!w.assets.length) return;
-    const run = async () => {
-      await saving.current;
-      try {
-        if (await saveSession(useWorkspace.getState())) onSaved(Date.now());
-      } catch {
-        onError();
+  /** 排著或寫入中的存檔數（離開頁面時有存檔還沒寫完，就馬上再存一次） */
+  const inflight = useRef(0);
+  /** 最後一次要求的存檔是離開頁面時的那次（它存的就是最新的作業，beforeunload 之後接著 pagehide 不用再存） */
+  const covered = useRef(false);
+  /**
+   * leaving（離開頁面）：不等進行中的那次，馬上存成一個交易、寫完就提交（頁面接著可能被拿掉，排在後面的就來不及了）；
+   * 進行中的那次看到有新的存檔就停下。
+   */
+  const flush = useCallback(
+    (leaving = false) => {
+      if (pending.current !== null) {
+        window.clearTimeout(pending.current);
+        pending.current = null;
       }
-    };
-    saving.current = run();
-  }, [onSaved, onError]);
+      const w = useWorkspace.getState();
+      if (!w.assets.length) return;
+      inflight.current++;
+      covered.current = leaving;
+      const write = async () => {
+        try {
+          if (await saveSession(useWorkspace.getState(), { leaving })) onSaved(Date.now());
+        } catch {
+          onError();
+        } finally {
+          inflight.current--;
+        }
+      };
+      const prev = saving.current;
+      saving.current = leaving
+        ? write()
+        : (async () => {
+            await prev;
+            await write();
+          })();
+    },
+    [onSaved, onError],
+  );
   useEffect(() => {
     if (!revision || !useWorkspace.getState().assets.length) return;
     if (pending.current !== null) window.clearTimeout(pending.current);
-    pending.current = window.setTimeout(flush, AUTOSAVE_MS);
+    pending.current = window.setTimeout(() => flush(), AUTOSAVE_MS);
   }, [revision, flush]);
   useEffect(() => {
+    /* 還沒存的、或存檔還沒寫完 */
     const onHide = () => {
-      if (pending.current !== null) flush();
+      if (pending.current !== null || (inflight.current > 0 && !covered.current)) flush(true);
     };
     window.addEventListener('pagehide', onHide);
     window.addEventListener('beforeunload', onHide);

@@ -215,6 +215,17 @@ describe('互動 HTML（3.7）', () => {
     expect(standalone).toContain(snippet);
   });
 
+  it('左右裁切（2026-12-09，同分享連結 F51）：元件本身 overflow-x:clip；獨立網頁的左右留白放在元件裡（裁切的邊＝頁面的邊）', () => {
+    const card = buildCard(specOf(state()));
+    const { snippet, standalone } = buildInteractiveHtml(card, src, { id: 'scx-abc12345' });
+    expect(snippet).toContain(
+      '#scx-abc12345{box-sizing:border-box;width:100%;max-width:100%;margin:0 auto;overflow-x:clip;',
+    );
+    /* 上下的留白照舊在 body、左右的移到元件裡：卡片可以用的寬（視窗寬 − 32）不變 */
+    expect(standalone).toContain('box-sizing:border-box;padding:16px 0;background:#f3f4f6}');
+    expect(standalone).toContain('body>.scx{width:100%;padding:0 16px}');
+  });
+
   it('塗層文字有 </script> 也不會提早結束', () => {
     const card = buildCard(specOf(state({ coverText: '</script><b>x' })));
     const { snippet } = buildInteractiveHtml(card, src, { id: 'scx-x' });

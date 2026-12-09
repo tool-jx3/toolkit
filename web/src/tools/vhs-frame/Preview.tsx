@@ -202,13 +202,11 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
     duration: TAPE_LOOP,
     loop: true,
     autoPlay: tapePrefs.current.tapePaused ? false : undefined,
-    renderEachFrame: false,
   });
   const gif = usePlayback({
     duration: plan.total * GIF_STEP,
     loop: true,
     autoPlay: false,
-    renderEachFrame: false,
   });
   const pb = useRef({ tape, gif });
   pb.current = { tape, gif };

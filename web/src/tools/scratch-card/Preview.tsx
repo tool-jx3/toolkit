@@ -2,7 +2,7 @@
  * 預覽欄：說明與張數、可以刮的卡片（共用舞台）、再蓋一次／直接刮開／抽新的一張、輸出（互動 HTML、分享連結）。
  */
 import { Code2, Eraser, RotateCcw, Share2, Sparkles } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { shareTooLong } from '@/core/share';
 import { Button, Notice, Stage } from '@/ui';
 import { CardView } from './CardView';
@@ -35,6 +35,9 @@ export function PreviewArea() {
   const [images, setImages] = useState({ pending: 0, missing: 0 });
   const [htmlOpen, setHtmlOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  /* 關閉對話框後焦點回到打開它的按鈕（沒有 trigger 的對話框，2026-12-09） */
+  const htmlBtn = useRef<HTMLButtonElement>(null);
+  const shareBtn = useRef<HTMLButtonElement>(null);
 
   const shareBlock = usesUploadedImages(spec)
     ? S.shareUploaded
@@ -96,10 +99,15 @@ export function PreviewArea() {
         </h2>
         <p className="m-0 text-xs text-muted">{S.outputHint}</p>
         <div className="flex flex-wrap gap-2">
-          <Button icon={<Code2 />} onClick={() => setHtmlOpen(true)}>
+          <Button ref={htmlBtn} icon={<Code2 />} onClick={() => setHtmlOpen(true)}>
             {S.exportHtml}
           </Button>
-          <Button icon={<Share2 />} disabled={!!shareBlock} onClick={() => setShareOpen(true)}>
+          <Button
+            ref={shareBtn}
+            icon={<Share2 />}
+            disabled={!!shareBlock}
+            onClick={() => setShareOpen(true)}
+          >
             {S.shareLink}
           </Button>
         </div>
@@ -109,8 +117,19 @@ export function PreviewArea() {
           </p>
         ) : null}
       </section>
-      <HtmlDialog open={htmlOpen} onOpenChange={setHtmlOpen} card={card} pool={data.images} />
-      <ShareDialog open={shareOpen} onOpenChange={setShareOpen} spec={spec} />
+      <HtmlDialog
+        open={htmlOpen}
+        onOpenChange={setHtmlOpen}
+        card={card}
+        pool={data.images}
+        returnFocus={htmlBtn.current}
+      />
+      <ShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        spec={spec}
+        returnFocus={shareBtn.current}
+      />
     </div>
   );
 }

@@ -442,10 +442,10 @@ export const TOOL_DOCS = {
   },
   'map-editor': {
     readme:
-      '在方格或六角格上畫戰鬥地圖與平面圖：地面、牆壁、房間、家具與地圖符號、格子填色、手繪與文字，可以群組與布林運算；也能依種子隨機產生村鎮（建築的室內擺好家具）與城市平面圖再接著改；地圖自動存在瀏覽器，選範圍匯出 PNG、JPEG、SVG',
+      '在方格或六角格上畫戰鬥地圖與平面圖：地面、牆壁、房間、家具與地圖符號、格子填色、手繪與文字，可以群組與布林運算；也能依種子隨機產生村鎮（建築的室內擺好家具）與城市平面圖再接著改；現成的戰鬥地圖圖片可以對齊格線，自動產生 VTT 用的牆、門、窗與光源；地圖自動存在瀏覽器，選範圍匯出 PNG、JPEG、SVG 或 .dd2vtt',
     attribution:
-      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生）',
-    legacy: '`6b497bd`（eugea-map-maker 沒有舊版，參考的原作 commit `a46c068`）',
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生）、[Santoro-Capital-UG/gridwallvtt](https://github.com/Santoro-Capital-UG/gridwallvtt)（MIT；2026-12 的地圖圖片對齊格線、VTT 的牆與光源、.dd2vtt 匯出）、[CyberDelaai/gridmap-ui](https://github.com/CyberDelaai/gridmap-ui)（MIT；格線的自動偵測）',
+    legacy: '`6b497bd`（eugea-map-maker、gridwallvtt、gridmap-ui 沒有舊版，參考的原作 commit `a46c068`、`42e9119`、`a26c788`）',
   },
   'ai-fail': {
     readme:
@@ -690,6 +690,18 @@ export const TOOL_DOCS = {
     attribution:
       '[mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版）',
   },
+  'table-buttons': {
+    readme:
+      '把隨機表做成 CCFOLIA 的螢幕面板按鈕：表名、骰子算式與每個骰值的結果（可以寫範圍，缺少、重複的骰值會提醒），試擲、看機率；按鈕圖的字型、圖示、背景、邊框、圓角與底圖；在盤面上對齊、等間隔、自動排列，匯出點一下就送出 /roll-table 的房間 ZIP，或加進自己的房間 ZIP',
+    attribution:
+      '[Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做）',
+  },
+  'image-split': {
+    readme:
+      '把大地圖、全景背景切成 CCFOLIA 上傳得了的塊（預設每塊 1280 × 720 以內、未滿 1 MB，可以改）：原解析度、拼回去無縫，太大的塊自動切得更細；PNG、JPG、WebP 與 APNG、動態 WebP、GIF 動圖都能切，切之前可以縮放；塊的邊界對齊盤面的格子，列出每塊在盤面上的位置，匯出 ZIP，或讀進房間就拼好的 CCFOLIA 房間 ZIP',
+    attribution:
+      '[chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool)（repo 只有 README，程式是 Windows 的 exe，沒有授權條款：只參考 README 寫的功能）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
@@ -721,7 +733,8 @@ export const ORDER = {
     'emotion-maker', 'loading-maker', 'foreground-frame', 'scene-transition', 'status-bar', 'cutin',
     'ccfolia-cropper', 'character-select', 'character-editor', 'chat-window', 'message-box',
     'ui-frame', 'portrait-size', 'bg-remover', 'height-board', 'room-zip', 'scenario-text',
-    'review-grid', 'crossword', 'scratch-card', 'clue-map', 'lock-screen', 'id-ticket',
+    'table-buttons', 'image-split', 'review-grid', 'crossword', 'scratch-card', 'clue-map',
+    'lock-screen', 'id-ticket',
     'handout-maker', 'card-print', 'pair-maker', 'skill-card', 'ai-fail', 'rank-chart', 'char-chart', 'polaroid',
     'relation-chart', 'family-tree', 'prose-card', 'captcha-card', 'social-post', 'pl-profile',
     'mystery-cast', 'qr-maker', 'color-palette', 'acrylic-goods', 'video-anim', 'gif-combiner', 'music-frame',

@@ -141,7 +141,7 @@ export function Preview({
     [d, tick, image.bitmap, freeze],
   );
   useEnsureFonts(scene.fontLoads);
-  const playback = usePlayback({ duration: scene.duration, loop: true, renderEachFrame: false });
+  const playback = usePlayback({ duration: scene.duration, loop: true });
   const state = useRef({ playback, scene });
   state.current = { playback, scene };
 

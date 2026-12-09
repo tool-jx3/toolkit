@@ -192,7 +192,7 @@ export interface SequenceSourceOptions<F extends FrameSpec> {
 
 /**
  * 把影格表包成 AnimationSource：duration＝各格延遲的總和，render(ctx, t) 畫「t 秒時正在顯示的那一格」。
- * 預覽直接 drawFrame(ctx, source, playback.time)；匯出照表逐格輸出（每格的 t＝開始時間）。
+ * 預覽在 usePlaybackFrame 裡 drawFrame(ctx, source, t)；匯出照表逐格輸出（每格的 t＝開始時間）。
  */
 export function sequenceSource<F extends FrameSpec>({
   width,

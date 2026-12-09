@@ -100,7 +100,6 @@ export function Preview({ ref }: { ref?: Ref<PreviewHandle> }) {
   const playback = usePlayback({
     duration: durationMs / 1000,
     loop: s.animation.loop,
-    renderEachFrame: false,
   });
   const pb = useRef(playback);
   pb.current = playback;

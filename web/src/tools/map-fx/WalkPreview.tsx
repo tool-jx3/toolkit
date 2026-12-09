@@ -158,7 +158,8 @@ function useWalkKeys(active: boolean) {
         const step = e.shiftKey ? 10 : 1;
         const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
         const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
-        if (nudgeWalkSelected(dx, dy)) e.preventDefault();
+        /* 連按看按鍵的時間（timeStamp），不是處理的時間：3D 預覽重畫慢時按住方向鍵照樣併成一步 */
+        if (nudgeWalkSelected(dx, dy, e.timeStamp)) e.preventDefault();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -197,7 +198,6 @@ function View3D({
     duration: total,
     loop: true,
     autoPlay: false,
-    renderEachFrame: false,
   });
   const { playing, pause } = playback;
 

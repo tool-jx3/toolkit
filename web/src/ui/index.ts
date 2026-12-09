@@ -265,10 +265,10 @@ export { type AudioPlayback, useAudioPlayback } from './useAudioPlayback';
 export { useConfirmedReset } from './useConfirmedReset';
 export { COARSE_POINTER, useMediaQuery } from './useMediaQuery';
 export {
-  type ClockPlayback,
+  createPlaybackClock,
   type Playback,
   type PlaybackClock,
-  type PlaybackControls,
+  type PlaybackClockSource,
   type PlaybackOptions,
   usePlayback,
   usePlaybackFrame,

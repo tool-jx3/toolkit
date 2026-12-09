@@ -8,7 +8,8 @@
  * - 線：點一下＝編輯；線上的標籤拖曳＝沿線移動；自我關係的縮小頭貼拖曳＝繞著角色轉。
  * - 圖例：點一項＝只看這種關係／聚焦這個標籤的成員／聚焦這個角色（再點取消）。
  * - 空白處：滑鼠拖曳＝框選、右鍵或中鍵拖曳＝平移；觸控拖曳＝平移、雙指＝捏合縮放；點一下＝取消聚焦與選取。
- * - 滾輪＝以游標為中心縮放；滑過角色、線、標籤節點＝暫時聚焦。
+ * - 滾輪＝以游標為中心縮放；滑過角色、線、標籤節點＝暫時聚焦（指標真的移動才算：放開時解除捕捉、整張重畫時
+ *   瀏覽器在原地補發的 pointerover／pointerout 不算，Esc 與點一下清掉的暫時聚焦不會自己回來）。
  * - 第二批：標籤節點拖曳＝移動（存位置）、點一下＝聚焦；陣營名稱拖曳＝改方向、點一下＝收合；
  *   收合節點拖曳＝整組搬移、點一下＝展開；點群體關係線／聚合線＝打開它的面板；
  *   建立關係模式中點標籤節點或陣營框＝群體關係的端點。
@@ -180,6 +181,8 @@ export class CanvasInput {
   private longTimer: ReturnType<typeof setTimeout> | null = null;
   private ringTimer: ReturnType<typeof setTimeout> | null = null;
   private hoverTimer: ReturnType<typeof setTimeout> | null = null;
+  /** 指標最後的位置（pointerdown／pointermove／pointerup；離開畫布時是外面的位置）：和它同一個位置的 pointerover／pointerout 是瀏覽器在原地補發的 */
+  private at: Pt | null = null;
   private lastTap = { id: -1, t: 0 };
   private off: (() => void)[] = [];
   /** 便利貼的拖曳一格只改一次專案（整張重畫） */
@@ -198,14 +201,23 @@ export class CanvasInput {
       host.addEventListener(type, fn as EventListener, opts);
       this.off.push(() => host.removeEventListener(type, fn as EventListener, opts));
     };
-    on('pointerdown', (e) => this.down(e));
-    on('pointermove', (e) => this.move(e));
-    on('pointerup', (e) => this.up(e));
+    on('pointerdown', (e) => {
+      this.at = { x: e.clientX, y: e.clientY };
+      this.down(e);
+    });
+    on('pointermove', (e) => {
+      this.at = { x: e.clientX, y: e.clientY };
+      this.move(e);
+    });
+    on('pointerup', (e) => {
+      this.at = { x: e.clientX, y: e.clientY };
+      this.up(e);
+    });
     on('pointercancel', (e) => this.cancel(e));
     on('wheel', (e) => this.wheel(e), { passive: false });
     on('contextmenu', (e) => e.preventDefault());
-    on('pointerover', (e) => this.over(e));
-    on('pointerout', (e) => this.out(e));
+    on('pointerover', (e) => this.boundary(e, () => this.over(e)));
+    on('pointerout', (e) => this.boundary(e, () => this.out(e)));
   }
 
   dispose(): void {
@@ -943,6 +955,24 @@ export class CanvasInput {
   private cancelHover(): void {
     if (this.hoverTimer) clearTimeout(this.hoverTimer);
     this.hoverTimer = null;
+  }
+
+  /**
+   * 滑進、滑出只看指標真的移動時的 pointerover／pointerout：拿事件的位置和上一次 pointerdown／pointermove／pointerup 比，
+   * 一樣＝指標停著沒動，是瀏覽器在原地補發的——按下時設了指標捕捉、放開時解除捕捉（點一下角色之後）、整張 SVG 重畫換掉游標下的元素。
+   * 這些不算滑進來，不然 Esc、點一下清掉的暫時聚焦 0.15 秒後會自己回來（e2e 的偶發失敗：點角色聚焦之後 0.15 秒內按 Esc，
+   * 淡化先消失又回來；Shift＋點之後稍晚按 Esc，先清掉的是補回來的暫時聚焦、選取還在）。
+   * 真的跨過元素的邊界時，瀏覽器先送 pointerout、pointerover，最後才是同一個位置的 pointermove，所以這裡不更新位置
+   * （更新的話 pointerout 先記下新位置，接著的 pointerover 就被當成原地補發）。
+   * 只有指標離開畫布（relatedTarget 不在畫布裡）時記下外面的位置：畫布收不到外面的 pointermove，回到同一個點時照常算滑進來。
+   */
+  private boundary(e: PointerEvent, handle: () => void): void {
+    const a = this.at;
+    const still = !!a && a.x === e.clientX && a.y === e.clientY;
+    const to = e.relatedTarget;
+    if (e.type === 'pointerout' && !(to instanceof Node && this.host.contains(to)))
+      this.at = { x: e.clientX, y: e.clientY };
+    if (!still) handle();
   }
 
   private over(e: PointerEvent): void {

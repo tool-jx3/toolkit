@@ -70,7 +70,6 @@ export function AnimPreview({ onExportGif }: { onExportGif: () => void }) {
   const playback = usePlayback({
     duration: source?.duration || 1,
     loop: true,
-    renderEachFrame: false,
   });
   const pb = useRef(playback);
   pb.current = playback;
@@ -187,7 +186,7 @@ function BigPreview({
 }
 
 function BigPlayer({ source }: { source: CaptchaSource }) {
-  const playback = usePlayback({ duration: source.duration, loop: true, renderEachFrame: false });
+  const playback = usePlayback({ duration: source.duration, loop: true });
   const canvas = useRef<HTMLCanvasElement>(null);
   useDrawFrame(canvas, source, playback.clock);
   return (

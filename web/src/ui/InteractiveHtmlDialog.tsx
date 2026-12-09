@@ -7,6 +7,7 @@
  * - `ShareLinkDialog`：分享連結（呼叫端算好 `url`，算的過程中是 null）→ 可複製的連結、「開啟連結」；
  *   `tooLong` 時只顯示說明（連結超過上限，讀回時會被忽略）。標題旁的字數是 `#` 後面的字數（和上限同一個量法），
  *   寫成 `strings.count(n, maxLength)`，例如「內容 7,998 字（上限 8,000 字）」。
+ * - 兩個都有選填的 `returnFocus`：沒有 trigger、由別的按鈕打開時傳那顆按鈕，關閉後焦點回到它（不給時落在 body）。
  *
  * 文字全部由呼叫端用 `strings` 帶入（各工具自己的用詞）。核心零件在 `@/core/interactive`、`@/core/share`。
  *
@@ -58,6 +59,8 @@ export interface InteractiveHtmlDialogProps {
   /** 說明和程式碼之間的其他控制項 */
   extra?: ReactNode;
   'data-testid'?: string;
+  /** 關閉後把焦點還給這個元素（選填，見 Dialog 的 returnFocus；2026-12-09 新增，不給時行為不變） */
+  returnFocus?: HTMLElement | null;
 }
 
 type HtmlState =
@@ -73,6 +76,7 @@ export function InteractiveHtmlDialog({
   fileName,
   extra,
   'data-testid': testId,
+  returnFocus,
 }: InteractiveHtmlDialogProps) {
   const toast = useToast();
   const [state, setState] = useState<HtmlState>({ kind: 'busy' });
@@ -99,7 +103,14 @@ export function InteractiveHtmlDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title={s.title} description={s.lead} size="lg">
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={s.title}
+      description={s.lead}
+      size="lg"
+      returnFocus={returnFocus}
+    >
       <div className="flex min-w-0 flex-col gap-3" data-testid={testId}>
         <p className="m-0 text-sm text-muted">{s.note}</p>
         {extra}

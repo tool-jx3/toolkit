@@ -18,6 +18,7 @@ import {
   TextPanel,
   WallPanel,
 } from './ToolPanels';
+import { VttPanel } from './VttPanel';
 
 const WIDE = '(min-width: 1280px)';
 
@@ -54,6 +55,8 @@ function PropsContent() {
       return <FreehandPanel />;
     case 'text':
       return <TextPanel />;
+    case 'vtt':
+      return <VttPanel />;
     default:
       return <DrawPanel sub={sub} />;
   }

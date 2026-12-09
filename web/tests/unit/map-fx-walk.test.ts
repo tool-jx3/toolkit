@@ -3,7 +3,7 @@
  * 整理存檔、房間遮罩當草稿、牆與入口（開口、共用牆、夾在牆上）、找最近的牆、路線與鏡頭（停留、緩起緩停、停在目的地前、
  * 往前看）、影片大小、狀態與動作（框出房間、入口、路線、刪除連帶入口、換圖清空、示範演出、復原）。
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { initialState, type RedactFrame } from '@/tools/map-fx/model';
 import { demoWalk, GRID, ROOMS, roomRect } from '@/tools/map-fx/sample';
 import {
@@ -485,6 +485,46 @@ describe('狀態與動作（F74～F76、F80、F82）', () => {
     expect(walkNow().path).toEqual([]);
     selectWalk(null);
     expect(nudgeWalkSelected(1, 0)).toBe(false);
+  });
+
+  it('按住方向鍵：每一下處理得慢（0.7 秒）也照按鍵的時間併成一步；停頓超過 0.4 秒、中間有別的變更另算一步（N6，2026-12-09）', () => {
+    addRoom('room', { x: 100, y: 100, w: 200, h: 100 });
+    /* 3D 預覽每一下重畫 0.7 秒：處理的時間（Date.now）一下差 0.7 秒；按鍵（作業系統的自動重複）每 33 ms 一下 */
+    let now = Date.now();
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const press = (dx: number, dy: number, at: number) => {
+      now += 700;
+      expect(nudgeWalkSelected(dx, dy, at)).toBe(true);
+    };
+    for (let i = 0; i < 12; i++) press(1, 0, 1000 + i * 33);
+    expect(walkNow().rooms[0]).toMatchObject({ x: 112, y: 100 });
+    /* 停頓 0.5 秒再按：另一步 */
+    press(0, 10, 1363 + 500);
+    expect(walkNow().rooms[0]).toMatchObject({ x: 112, y: 110 });
+    historyStep('undo');
+    expect(walkNow().rooms[0]).toMatchObject({ x: 112, y: 100 });
+    historyStep('undo');
+    expect(walkNow().rooms[0]).toMatchObject({ x: 100, y: 100 });
+    /* 中間有別的變更（牆高）：之後 0.4 秒內的按鍵也另算一步，不會併進牆高那一步 */
+    press(1, 0, 5000);
+    setWalkOptions({ wall: 96 });
+    press(1, 0, 5033);
+    historyStep('undo');
+    expect(walkNow()).toMatchObject({ wall: 96, rooms: [{ x: 101 }] });
+    historyStep('undo');
+    expect(walkNow().wall).toBe(48);
+    /* 復原之後再按：新的一串 */
+    press(1, 0, 5066);
+    expect(walkNow().rooms[0].x).toBe(102);
+    historyStep('undo');
+    expect(walkNow().rooms[0].x).toBe(101);
+    /* 夾在邊上沒有移動的那一下不開始一串（不會併進前面別的步驟） */
+    resetAll({ ...initialState(), image: { id: 'img', name: 'm.png', ...IMG } });
+    addRoom('room', { x: 0, y: 0, w: 200, h: 100 });
+    press(-1, 0, 9000);
+    press(1, 0, 9033);
+    historyStep('undo');
+    expect(walkNow().rooms).toEqual([expect.objectContaining({ x: 0 })]);
   });
 
   it('換圖：房間、入口、路線清空（牆高等設定留著）；示範演出一起換上範例的 3D 設定；都可以復原', () => {

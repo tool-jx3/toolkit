@@ -1128,6 +1128,8 @@ test('互動 HTML：程式碼、下載的檔案離線也能玩、記住進度、
   const dialog = page.getByTestId('html-dialog');
   await expect(dialog.getByText(/^約 [\d.]+ (KB|MB)$/)).toBeVisible();
   await page.keyboard.press('Escape');
+  /* 關閉後焦點回到「互動 HTML…」鈕（2026-12-09；以前落在 body） */
+  await expect(page.getByTestId('export-html')).toBeFocused();
   const { name, html, code } = await downloadHtml(page);
   expect(name).toBe('調查熱點圖_舊書房的調查.html');
   expect(html).toContain(code);
@@ -1290,6 +1292,8 @@ test('分享連結：畫面只有遊玩畫面、能玩、不含 KP 備註、不�
   );
   await expect(dialog.getByRole('link', { name: '開啟連結' })).toHaveAttribute('href', url);
   await page.keyboard.press('Escape');
+  /* 關閉後焦點回到「分享連結…」鈕（2026-12-09；以前落在 body） */
+  await expect(page.getByTestId('export-share')).toBeFocused();
 
   const p2 = await context.newPage();
   await p2.route(/fonts\.(googleapis|gstatic)\.com/, (r) =>

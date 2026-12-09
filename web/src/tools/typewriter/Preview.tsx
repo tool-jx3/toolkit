@@ -206,7 +206,7 @@ export function Preview({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick 只用來在字型載入後以新的量測重新排版
   const source = useMemo(() => sourceFor(mode, settings), [mode, settings, fontTick]);
-  const playback = usePlayback({ duration: source.duration, loop: true, renderEachFrame: false });
+  const playback = usePlayback({ duration: source.duration, loop: true });
   const state = useRef({ playback, source });
   state.current = { playback, source };
 

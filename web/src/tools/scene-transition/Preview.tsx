@@ -164,7 +164,6 @@ export function PreviewPane() {
     duration,
     loop: true,
     loopGap: view.loop ? 0 : 1.2,
-    renderEachFrame: false,
   });
   const { playing, onRestart, onTimeChange } = playback;
   const playingRef = useRef(playing);

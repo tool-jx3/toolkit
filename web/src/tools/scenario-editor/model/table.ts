@@ -211,23 +211,94 @@ export function ensureTable(b: Block, fix?: (x: Block) => Block): Table {
 /* ---------- 輸出文字（3.6.4） ---------- */
 
 const ROLL_NUM = /^\d+(\s*[-–〜～]\s*\d+)?$/;
+const ROLL_RANGE = /^(\d+)\s*[-–〜～]\s*(\d+)$/;
+/** 一個範圍最多展開幾個骰值（再多照原樣寫範圍；同 table-buttons 的上限） */
+export const ROLL_RANGE_MAX = 1000;
+/** D66 系列的骰子：範圍裡只展開擲得出來的骰值（十位、個位都是 1～6；A／S 十位 ≤ 個位、D 十位 ≥ 個位） */
+const D66 = /^D66([NASD]?)$/;
 
-export function rollTableText(t: Table): string {
-  const rows = cellsRead(t)
+/** 這個骰子擲得出 v 嗎（D66 系列以外一律算擲得出） */
+function d66Outcome(kind: string | null, v: number): boolean {
+  if (kind === null) return true;
+  const tens = Math.floor(v / 10);
+  const ones = v % 10;
+  if (tens < 1 || tens > 6 || ones < 1 || ones > 6) return false;
+  if (kind === 'A' || kind === 'S') return tens <= ones;
+  if (kind === 'D') return tens >= ones;
+  return true;
+}
+
+/** 單一的骰值：拿掉前面的零（BCDice 用「骰值:」比對開頭，`01:` 對不到 1；2026-12-09） */
+const plainNumber = (v: string): string => v.replace(/^0+(?=\d)/, '');
+
+/**
+ * 骰值欄的文字 → 這一列要寫的骰值（2026-12-09，規格 3.6.4、D48）：範圍「a-b」展開成 a、a+1…b 每個骰值各一行
+ * （CCFOLIA 的骰子是 BCDice，自訂表要每個骰值一行、從最小到最大一個都不能少，寫成範圍的表擲了沒有結果）；
+ * 反過來寫的照小到大；D66 系列只展開擲得出來的骰值；數字一律拿掉前面的零。
+ */
+function rollValues(first: string, dice: string): string[] {
+  const m = ROLL_RANGE.exec(first);
+  if (!m) return [plainNumber(first.replace(/\s+/g, ''))];
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  if (!Number.isSafeInteger(lo) || !Number.isSafeInteger(hi) || hi - lo >= ROLL_RANGE_MAX)
+    return [first.replace(/\s+/g, '')];
+  const kind = D66.exec(dice.toUpperCase())?.[1] ?? null;
+  const out: string[] = [];
+  for (let v = lo; v <= hi; v++) if (d66Outcome(kind, v)) out.push(String(v));
+  return out;
+}
+
+/**
+ * BCDice 切行用的換行（Ruby 的 `\R`：CRLF、LF、VT、FF、CR、NEL、U+2028、U+2029）：結果裡的都寫成 `\n`、表名裡的換成空白，
+ * 不然一張表會被切成好幾行而無效（2026-12-09，規格 3.6.4、D48）。CRLF 算一個換行。
+ */
+const BCDICE_BREAK = /\r\n|[\n\v\f\r\u0085\u2028\u2029]/g;
+
+/** roll-table 的每一行（骰值、結果）；dice＝使用者填的骰子算式（D66 系列時範圍只展開擲得出來的骰值；空白時不看） */
+function rollLines(t: Table, dice: string): { val: string; rest: string }[] {
+  return cellsRead(t)
     .slice(t.head ? 1 : 0)
-    .filter((r) => r.some((c) => String(c).trim()));
-  const name = String(t.name ?? '').trim() || '表';
-  const dice = String(t.dice ?? '').trim() || `1D${Math.max(1, rows.length)}`;
-  const body = rows
-    .map((r, i) => {
+    .filter((r) => r.some((c) => String(c).trim()))
+    .flatMap((r, i) => {
       const first = String(r[0] ?? '').trim();
       const isNum = ROLL_NUM.test(first);
-      const val = isNum ? first.replace(/\s+/g, '') : String(i + 1);
+      const vals = isNum ? rollValues(first, dice) : [String(i + 1)];
       const parts = (isNum ? r.slice(1) : r).map((c) => String(c).trim()).filter(Boolean);
-      const rest = parts.join(t.look === 'list' ? '\n' : '　');
-      return `${val}:${rest.replace(/\n/g, '\\n')}`;
-    })
-    .join('\n');
+      const rest = parts.join(t.look === 'list' ? '\n' : '　').replace(BCDICE_BREAK, '\\n');
+      return vals.map((val) => ({ val, rest }));
+    });
+}
+
+/**
+ * 骰子算式空白時的預設（2026-12-09，規格 3.6.4、D48）：「1D 最大的骰值」——範圍展開之後的最大值，沒有數字骰值的列算列號；
+ * 太大而照原樣寫的範圍算它的上限。骰值是 1～n 的表就是以前的「1D 列數」。沒有列時 1D1。
+ */
+function defaultDiceOf(lines: readonly { val: string }[]): string {
+  let max = 1;
+  for (const { val } of lines) {
+    const range = ROLL_RANGE.exec(val);
+    const top = range ? Math.max(Number(range[1]), Number(range[2])) : Number(val);
+    if (/^\d+$/.test(val) || range) max = Math.max(max, top);
+  }
+  return `1D${max}`;
+}
+
+/** 骰子算式欄空白時用的預設（輸出與欄位的提示文字同一個） */
+export const defaultRollDice = (t: Table): string => defaultDiceOf(rollLines(t, ''));
+
+export function rollTableText(t: Table): string {
+  const name =
+    String(t.name ?? '')
+      .trim()
+      .replace(BCDICE_BREAK, ' ')
+      .trim() || '表';
+  const given = String(t.dice ?? '').trim();
+  const lines = rollLines(t, given);
+  const dice = given || defaultDiceOf(lines);
+  const body = lines.map(({ val, rest }) => `${val}:${rest}`).join('\n');
   return `/roll-table\n${name}\n${dice}\n${body}`;
 }
 
