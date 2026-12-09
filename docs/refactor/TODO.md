@@ -9,7 +9,9 @@
 
 ## 進行中
 
-（沒有）
+- 新工具：探索回合與隨機遭遇（參考 Sectr99/DungeonTracker，MIT；遭遇表不沿用）（使用者 2026-12-09 選）。
+- 立繪依臉部對齊裁切（參考 retzrs-ops/portrait-cutter，MIT；portrait-size 或 ccfolia-cropper）。
+- 內部改善：套用後馬上匯出的同類問題（obs-tachie、coc-sheet、height-board）、方向鍵連按併成一步（看按鍵的時間）、floor-plan 的小毛病（PL 分享連結的種類、匯出對話框的截斷、兩個 e2e）、vhs-frame 數位攝影不卡主執行緒。
 
 ## 一、已收錄工具的原作更新
 
