@@ -51,7 +51,8 @@
 [Sly Flourish](https://github.com/mshea) 與
 [Nuts-ABCd](https://github.com/Nuts-ABCd) 與
 [azumay-ybk](https://github.com/azumay-ybk) 與
-[mephitrpg](https://github.com/mephitrpg) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[mephitrpg](https://github.com/mephitrpg) 與
+[chirorutyoco](https://github.com/chirorutyoco) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -175,6 +176,7 @@
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
 | `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
+| `image-split` | 大圖分割器 | [chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool)（repo 只有 README，程式是 Windows 的 exe，沒有授權條款：只參考 README 寫的功能） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 

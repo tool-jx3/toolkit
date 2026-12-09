@@ -50,7 +50,8 @@
 [Sly Flourish](https://github.com/mshea) 與
 [Nuts-ABCd](https://github.com/Nuts-ABCd) 與
 [azumay-ybk](https://github.com/azumay-ybk) 與
-[mephitrpg](https://github.com/mephitrpg) 等人製作的網頁小工具與開源專案為靈感來源的 97 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[mephitrpg](https://github.com/mephitrpg) 與
+[chirorutyoco](https://github.com/chirorutyoco) 等人製作的網頁小工具與開源專案為靈感來源的 98 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -82,6 +83,7 @@
 | [立繪身高比較板](https://tool-jx3.github.io/toolkit/tools/height-board/) | 填上身高就自動統一縮尺，把立繪並排比較高矮；可調頭頂與腳底線（蹲姿、半身可以拖到圖外）、匯出高解析 PNG、存成專案檔，也能開啟原作的 .hboard 檔；手機與平板可以兩指縮放，第一次開有操作導覽 |
 | [房間 ZIP 產生器](https://tool-jx3.github.io/toolkit/tools/room-zip/) | 放入素材、排好場景、共用部件與棋子，直接產生 CCFOLIA 房間匯入用的 ZIP；也能讀入 CCFOLIA 匯出的房間 ZIP 再編輯；工作進度可存成 .rzproj 檔 |
 | [劇本文字產生器](https://tool-jx3.github.io/toolkit/tools/scenario-text/) | 貼上台本或描寫，切成一則一則的 CCFOLIA 劇本文字（シナリオテキスト），台詞帶說話者的立繪與差分，匯出成可以直接讀入房間的 ZIP |
+| [大圖分割器](https://tool-jx3.github.io/toolkit/tools/image-split/) | 把大地圖、全景背景切成 CCFOLIA 上傳得了的塊（預設每塊 1280 × 720 以內、未滿 1 MB，可以改）：原解析度、拼回去無縫，太大的塊自動切得更細；PNG、JPG、WebP 與 APNG、動態 WebP、GIF 動圖都能切，切之前可以縮放；塊的邊界對齊盤面的格子，列出每塊在盤面上的位置，匯出 ZIP，或讀進房間就拼好的 CCFOLIA 房間 ZIP |
 | [劇本心得九宮格](https://tool-jx3.github.io/toolkit/tools/review-grid/) | 把跑過的劇本做成心得卡片：每格放劇本圖、規則、名稱與作者，選幾個心得標籤，排成九宮格或清單存成 PNG，也能把多人的心得合成比較圖 |
 | [填字遊戲產生器](https://tool-jx3.github.io/toolkit/tools/crossword/) | 從答案清單或一段文字自動排出填字遊戲，當作劇本的謎題道具；匯出題目與解答的 PNG、HTML，或印成一頁 A4 |
 | [刮刮卡產生器](https://tool-jx3.github.io/toolkit/tools/scratch-card/) | 做出可以用滑鼠或手指刮開的刮刮卡（隨機圖示、句子或圖片），當劇本的抽獎或謎題道具；輸出不連網也能用的互動網頁或分享連結 |
@@ -297,6 +299,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `skill-card` | [技能卡產生器](https://tool-jx3.github.io/toolkit/tools/skill-card/) | [ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator) |
 | `mystery-cast` | [謀殺之謎配役](https://tool-jx3.github.io/toolkit/tools/mystery-cast/) | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku) |
 | `card-print` | [卡牌與小冊子列印](https://tool-jx3.github.io/toolkit/tools/card-print/) | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（小冊子拼版） |
+| `image-split` | [大圖分割器](https://tool-jx3.github.io/toolkit/tools/image-split/) | [chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool) |
 
 <!-- tools:rewritten:end -->
 

@@ -690,15 +690,12 @@ export const TOOL_DOCS = {
     attribution:
       '[mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版）',
   },
-  /*
-   * image-split 還沒上線（registry 是 status: 'next'，TOOL_DOCS 只能有已上線的工具，sync-docs 會檢查）：上線時取消註解。
   'image-split': {
     readme:
       '把大地圖、全景背景切成 CCFOLIA 上傳得了的塊（預設每塊 1280 × 720 以內、未滿 1 MB，可以改）：原解析度、拼回去無縫，太大的塊自動切得更細；PNG、JPG、WebP 與 APNG、動態 WebP、GIF 動圖都能切，切之前可以縮放；塊的邊界對齊盤面的格子，列出每塊在盤面上的位置，匯出 ZIP，或讀進房間就拼好的 CCFOLIA 房間 ZIP',
     attribution:
       '[chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool)（repo 只有 README，程式是 Windows 的 exe，沒有授權條款：只參考 README 寫的功能）',
   },
-   */
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
@@ -730,7 +727,7 @@ export const ORDER = {
     'emotion-maker', 'loading-maker', 'foreground-frame', 'scene-transition', 'status-bar', 'cutin',
     'ccfolia-cropper', 'character-select', 'character-editor', 'chat-window', 'message-box',
     'ui-frame', 'portrait-size', 'bg-remover', 'height-board', 'room-zip', 'scenario-text',
-    'review-grid', 'crossword', 'scratch-card', 'clue-map', 'lock-screen', 'id-ticket',
+    'image-split', 'review-grid', 'crossword', 'scratch-card', 'clue-map', 'lock-screen', 'id-ticket',
     'handout-maker', 'card-print', 'pair-maker', 'skill-card', 'ai-fail', 'rank-chart', 'char-chart', 'polaroid',
     'relation-chart', 'family-tree', 'prose-card', 'captcha-card', 'social-post', 'pl-profile',
     'mystery-cast', 'qr-maker', 'color-palette', 'acrylic-goods', 'video-anim', 'gif-combiner', 'music-frame',
