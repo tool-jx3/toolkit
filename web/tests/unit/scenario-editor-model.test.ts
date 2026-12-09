@@ -346,6 +346,21 @@ describe('表格的輸出文字（3.6.4）', () => {
     expect(rollTableText(wide).split('\n')).toHaveLength(3 + 1000);
     const tooWide = table([['1 - 1001', '戊']], { head: false, dice: '1D1001' });
     expect(rollTableText(tooWide)).toBe('/roll-table\n表\n1D1001\n1-1001:戊');
+    /* 骰子算式空白時：照原樣寫的範圍算它的上限（反過來寫的也是），不是 1D1 */
+    expect(rollTableText(table([['1 - 1001', '戊']], { head: false })).split('\n')[2]).toBe(
+      '1D1001',
+    );
+    expect(
+      rollTableText(
+        table(
+          [
+            ['2000-1', '己'],
+            ['5', '庚'],
+          ],
+          { head: false },
+        ),
+      ).split('\n')[2],
+    ).toBe('1D2000');
   });
   it('roll-table：BCDice 會切行的字元（U+2028、U+2029、FF、VT、NEL、CR、CRLF）在結果裡寫成 \\n、在表名裡換成空白（2026-12-09）', () => {
     const t = table(

@@ -252,6 +252,11 @@ export interface ConfirmOptions {
   cancelLabel?: string;
   /** 會刪除或覆蓋資料的操作：確定按鈕用紅色 */
   danger?: boolean;
+  /**
+   * 關閉後把焦點還給這個元素（選填，2026-12-09 status-bar 新增）：useConfirm 不給時是呼叫當下有焦點的元素（原本的行為）。
+   * 從選單項目問的時候用：項目會隨選單關閉而不在頁面上，傳選單鈕才回得去。
+   */
+  returnFocus?: HTMLElement | null;
 }
 
 export interface ConfirmDialogProps extends ConfirmOptions {
@@ -357,7 +362,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   const resolver = useRef<((ok: boolean) => void) | null>(null);
   const confirm = useCallback<ConfirmFn>((options) => {
     resolver.current?.(false);
-    setState({ ...options, open: true, returnFocus: focusedElement() });
+    setState({
+      ...options,
+      open: true,
+      returnFocus: options.returnFocus !== undefined ? options.returnFocus : focusedElement(),
+    });
     return new Promise<boolean>((resolve) => {
       resolver.current = resolve;
     });

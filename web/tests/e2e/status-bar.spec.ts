@@ -696,10 +696,19 @@ test.describe('版面與視覺基準', () => {
     await expect(page.getByRole('alertdialog')).toContainText('全部重來？');
     await page.getByRole('button', { name: '取消' }).click();
     await expect(hide).not.toBeChecked();
+    /* 確認對話框關閉後焦點回到「專案」鈕（選單項目已經不在頁面上；以前落在 body）：取消、Esc、確認都一樣 */
+    await expect(projectMenu).toBeFocused();
+    await projectMenu.click();
+    await resetItem.click();
+    await expect(page.getByRole('alertdialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(projectMenu).toBeFocused();
     await projectMenu.click();
     await resetItem.click();
     await page.getByRole('alertdialog').getByRole('button', { name: '全部重來' }).click();
     await expect(hide).toBeChecked();
+    await expect(projectMenu).toBeFocused();
     await expect(undoBtn(page)).toBeDisabled();
     await expect(status(page)).toContainText('已全部重來。');
     /* 640 以上：「全部重來」鈕在頁首，選單裡沒有這一項 */

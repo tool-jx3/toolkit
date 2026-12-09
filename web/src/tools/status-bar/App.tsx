@@ -106,29 +106,45 @@ declare global {
 }
 
 /** 全部重來（F117）：確認後回到初始狀態並清空復原紀錄（要在 ToolShell 裡面才拿得到確認對話框） */
-function useResetAll(): () => void {
+function useResetAll(): (returnFocus?: HTMLElement | null) => void {
   const confirmReset = useConfirmedReset(S.resetConfirm);
-  return () =>
-    confirmReset(() => {
-      resetEverything();
-      setStatus(S.status.reset, 'info');
-    });
+  return (returnFocus) =>
+    void confirmReset(
+      () => {
+        resetEverything();
+        setStatus(S.status.reset, 'info');
+      },
+      returnFocus === undefined ? {} : { returnFocus },
+    );
 }
 
 function ResetAllButton() {
   const resetAll = useResetAll();
   return (
-    <Button size="sm" variant="ghost" icon={<RotateCcw />} onClick={resetAll}>
+    <Button size="sm" variant="ghost" icon={<RotateCcw />} onClick={() => resetAll()}>
       {S.resetAll}
     </Button>
   );
 }
 
-/** 窄畫面（< 640 px）「專案」選單裡的「全部重來…」（2026-12-09，F117） */
+/**
+ * 選單項目所在選單的選單鈕（Radix 的選單以 aria-labelledby 連到它）：項目會隨選單關閉而不在頁面上，
+ * 確認對話框關閉後焦點要回到選單鈕（2026-12-09）。找不到時 undefined（照共用確認對話框原本的做法）。
+ */
+function menuTrigger(item: Element | null): HTMLElement | undefined {
+  const id = item?.closest('[role="menu"]')?.getAttribute('aria-labelledby');
+  const el = id ? document.getElementById(id) : null;
+  return el instanceof HTMLElement ? el : undefined;
+}
+
+/** 窄畫面（< 640 px）「專案」選單裡的「全部重來…」（2026-12-09，F117）；確認對話框關閉後焦點回到「專案」鈕 */
 function ResetAllItem() {
   const resetAll = useResetAll();
   return (
-    <ProjectMenuItem icon={<RotateCcw aria-hidden />} onSelect={resetAll}>
+    <ProjectMenuItem
+      icon={<RotateCcw aria-hidden />}
+      onSelect={() => resetAll(menuTrigger(document.activeElement))}
+    >
       {S.resetAllItem}
     </ProjectMenuItem>
   );

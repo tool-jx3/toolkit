@@ -274,11 +274,15 @@ function rollLines(t: Table, dice: string): { val: string; rest: string }[] {
 
 /**
  * 骰子算式空白時的預設（2026-12-09，規格 3.6.4、D48）：「1D 最大的骰值」——範圍展開之後的最大值，沒有數字骰值的列算列號；
- * 骰值是 1～n 的表就是以前的「1D 列數」。沒有列時 1D1。
+ * 太大而照原樣寫的範圍算它的上限。骰值是 1～n 的表就是以前的「1D 列數」。沒有列時 1D1。
  */
 function defaultDiceOf(lines: readonly { val: string }[]): string {
   let max = 1;
-  for (const { val } of lines) if (/^\d+$/.test(val)) max = Math.max(max, Number(val));
+  for (const { val } of lines) {
+    const range = ROLL_RANGE.exec(val);
+    const top = range ? Math.max(Number(range[1]), Number(range[2])) : Number(val);
+    if (/^\d+$/.test(val) || range) max = Math.max(max, top);
+  }
   return `1D${max}`;
 }
 
