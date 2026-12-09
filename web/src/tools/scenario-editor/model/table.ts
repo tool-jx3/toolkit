@@ -211,6 +211,42 @@ export function ensureTable(b: Block, fix?: (x: Block) => Block): Table {
 /* ---------- 輸出文字（3.6.4） ---------- */
 
 const ROLL_NUM = /^\d+(\s*[-–〜～]\s*\d+)?$/;
+const ROLL_RANGE = /^(\d+)\s*[-–〜～]\s*(\d+)$/;
+/** 一個範圍最多展開幾個骰值（再多照原樣寫範圍；同 table-buttons 的上限） */
+export const ROLL_RANGE_MAX = 1000;
+/** D66 系列的骰子：範圍裡只展開擲得出來的骰值（十位、個位都是 1～6；A／S 十位 ≤ 個位、D 十位 ≥ 個位） */
+const D66 = /^D66([NASD]?)$/;
+
+/** 這個骰子擲得出 v 嗎（D66 系列以外一律算擲得出） */
+function d66Outcome(kind: string | null, v: number): boolean {
+  if (kind === null) return true;
+  const tens = Math.floor(v / 10);
+  const ones = v % 10;
+  if (tens < 1 || tens > 6 || ones < 1 || ones > 6) return false;
+  if (kind === 'A' || kind === 'S') return tens <= ones;
+  if (kind === 'D') return tens >= ones;
+  return true;
+}
+
+/**
+ * 骰值欄的文字 → 這一列要寫的骰值（2026-12-09，規格 3.6.4、D48）：範圍「a-b」展開成 a、a+1…b 每個骰值各一行
+ * （CCFOLIA 的骰子是 BCDice，自訂表要每個骰值一行、從最小到最大一個都不能少，寫成範圍的表擲了沒有結果）；
+ * 反過來寫的照小到大；D66 系列只展開擲得出來的骰值。單一的數字照舊（原文拿掉空白）。
+ */
+function rollValues(first: string, dice: string): string[] {
+  const m = ROLL_RANGE.exec(first);
+  if (!m) return [first.replace(/\s+/g, '')];
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  if (!Number.isSafeInteger(lo) || !Number.isSafeInteger(hi) || hi - lo >= ROLL_RANGE_MAX)
+    return [first.replace(/\s+/g, '')];
+  const kind = D66.exec(dice.toUpperCase())?.[1] ?? null;
+  const out: string[] = [];
+  for (let v = lo; v <= hi; v++) if (d66Outcome(kind, v)) out.push(String(v));
+  return out;
+}
 
 export function rollTableText(t: Table): string {
   const rows = cellsRead(t)
@@ -219,13 +255,13 @@ export function rollTableText(t: Table): string {
   const name = String(t.name ?? '').trim() || '表';
   const dice = String(t.dice ?? '').trim() || `1D${Math.max(1, rows.length)}`;
   const body = rows
-    .map((r, i) => {
+    .flatMap((r, i) => {
       const first = String(r[0] ?? '').trim();
       const isNum = ROLL_NUM.test(first);
-      const val = isNum ? first.replace(/\s+/g, '') : String(i + 1);
+      const vals = isNum ? rollValues(first, dice) : [String(i + 1)];
       const parts = (isNum ? r.slice(1) : r).map((c) => String(c).trim()).filter(Boolean);
-      const rest = parts.join(t.look === 'list' ? '\n' : '　');
-      return `${val}:${rest.replace(/\n/g, '\\n')}`;
+      const rest = parts.join(t.look === 'list' ? '\n' : '　').replace(/\n/g, '\\n');
+      return vals.map((val) => `${val}:${rest}`);
     })
     .join('\n');
   return `/roll-table\n${name}\n${dice}\n${body}`;

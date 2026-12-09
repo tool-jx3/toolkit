@@ -278,7 +278,119 @@ describe('表格的輸出文字（3.6.4）', () => {
       ['3 〜 4', '乙\n丙'],
       ['', ''],
     ]);
-    expect(rollTableText(t)).toBe('/roll-table\n表\n1D2\n1-2:甲\n3〜4:乙\\n丙');
+    /* 2026-12-09：範圍展開成每個骰值一行（BCDice 的自訂表要每個骰值一行；D48）；骰子算式的預設照舊（1D 列數） */
+    expect(rollTableText(t)).toBe('/roll-table\n表\n1D2\n1:甲\n2:甲\n3:乙\\n丙\n4:乙\\n丙');
+  });
+  it('roll-table 的範圍（2026-12-09，D48）：展開成每個骰值一行、反過來寫的照小到大、四種連接號', () => {
+    const t = table(
+      [
+        ['骰值', '結果'],
+        ['1–2', '平安無事'],
+        ['5-3', '遇到\n巡邏'],
+        ['6～6', '迷路'],
+        ['7〜8', '找到捷徑'],
+        ['9', '寶箱'],
+        ['10 - 10', '陷阱'],
+      ],
+      { name: '移動表', dice: '1D10' },
+    );
+    expect(rollTableText(t)).toBe(
+      [
+        '/roll-table',
+        '移動表',
+        '1D10',
+        '1:平安無事',
+        '2:平安無事',
+        '3:遇到\\n巡邏',
+        '4:遇到\\n巡邏',
+        '5:遇到\\n巡邏',
+        '6:迷路',
+        '7:找到捷徑',
+        '8:找到捷徑',
+        '9:寶箱',
+        '10:陷阱',
+      ].join('\n'),
+    );
+    /* 條列外觀：結果的欄以換行接起來，展開的每一行相同 */
+    const list = table(
+      [
+        ['骰值', '標題', '內容'],
+        ['1-2', '雨', '視線不好'],
+      ],
+      { look: 'list', dice: '1D2' },
+    );
+    expect(rollTableText(list)).toBe('/roll-table\n表\n1D2\n1:雨\\n視線不好\n2:雨\\n視線不好');
+    /* 開頭補零的範圍寫成一般的數字（BCDice 用「骰值:」找那一行） */
+    expect(rollTableText(table([['01-02', 'x']], { head: false, dice: '1D2' }))).toBe(
+      '/roll-table\n表\n1D2\n1:x\n2:x',
+    );
+  });
+  it('roll-table 的範圍：D66 系列只展開擲得出來的骰值；太大的範圍（超過 1000 個）照原樣', () => {
+    const d66 = table([['15-22', '甲']], { head: false, dice: 'd66' });
+    expect(rollTableText(d66)).toBe('/roll-table\n表\nd66\n15:甲\n16:甲\n21:甲\n22:甲');
+    const asc = table([['11-23', '乙']], { head: false, dice: 'D66S' });
+    expect(rollTableText(asc).split('\n').slice(3)).toEqual([
+      '11:乙',
+      '12:乙',
+      '13:乙',
+      '14:乙',
+      '15:乙',
+      '16:乙',
+      '22:乙',
+      '23:乙',
+    ]);
+    const desc = table([['11-23', '丙']], { head: false, dice: 'D66D' });
+    expect(rollTableText(desc).split('\n').slice(3)).toEqual(['11:丙', '21:丙', '22:丙']);
+    const wide = table([['1-1000', '丁']], { head: false, dice: '1D1000' });
+    expect(rollTableText(wide).split('\n')).toHaveLength(3 + 1000);
+    const tooWide = table([['1 - 1001', '戊']], { head: false, dice: '1D1001' });
+    expect(rollTableText(tooWide)).toBe('/roll-table\n表\n1D1001\n1-1001:戊');
+  });
+  it('roll-table：沒有範圍的表和改版前逐字相同（單一的骰值、依序編號、空白拿掉）', () => {
+    /* 改版前（133ceaf）的寫法：一列一行、骰值是原文拿掉空白 */
+    const legacy = (t: Table) => {
+      const rows = cellsRead(t)
+        .slice(t.head ? 1 : 0)
+        .filter((r) => r.some((c) => String(c).trim()));
+      const name = String(t.name ?? '').trim() || '表';
+      const dice = String(t.dice ?? '').trim() || `1D${Math.max(1, rows.length)}`;
+      const body = rows
+        .map((r, i) => {
+          const first = String(r[0] ?? '').trim();
+          const isNum = /^\d+(\s*[-–〜～]\s*\d+)?$/.test(first);
+          const val = isNum ? first.replace(/\s+/g, '') : String(i + 1);
+          const parts = (isNum ? r.slice(1) : r).map((c) => String(c).trim()).filter(Boolean);
+          return `${val}:${parts.join(t.look === 'list' ? '\n' : '　').replace(/\n/g, '\\n')}`;
+        })
+        .join('\n');
+      return `/roll-table\n${name}\n${dice}\n${body}`;
+    };
+    const cases = [
+      table([
+        ['骰值', '結果'],
+        ['1', '甲'],
+        [' 02 ', '乙\n丙'],
+        ['3', ''],
+      ]),
+      table(
+        [
+          ['項目', '內容'],
+          ['刀', '銳利'],
+          ['', ''],
+          ['盾', '堅固\n厚重'],
+        ],
+        { look: 'list', name: '裝備', dice: '1D2' },
+      ),
+      table([['1-2是寫在句子裡', '不是骰值']], { head: false }),
+      table(
+        [
+          ['１-２', '全形數字不是骰值'],
+          ['3', 'c'],
+        ],
+        { head: false, look: 'card' },
+      ),
+    ];
+    for (const t of cases) expect(rollTableText(t)).toBe(legacy(t));
   });
   it('roll-table：第 1 欄不是數字時依序編號、全部欄是結果（全形空白接起來）', () => {
     const t = table([
