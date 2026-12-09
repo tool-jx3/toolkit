@@ -33,13 +33,7 @@ import { problemText, S } from './strings';
 
 /* ---------- 圖片 ---------- */
 
-export function ImageSection({
-  onFiles,
-  onPick,
-}: {
-  onFiles: (files: File[]) => void;
-  onPick: () => void;
-}) {
+export function ImageSection({ onFiles }: { onFiles: (files: File[]) => void }) {
   const image = useSplit((s) => s.data.image);
   const status = useSource((s) => s.status);
   const pending = useSource((s) => s.pending);
@@ -55,41 +49,37 @@ export function ImageSection({
         data-testid="image-area"
         data-state={image ? 'loaded' : 'empty'}
       >
-        {image ? (
+        {image && (
           <div className="flex min-w-0 flex-col gap-1 text-sm" data-testid="image-info">
             <div className="flex min-w-0 items-center gap-2">
               <ImageIcon aria-hidden className="size-4 shrink-0 text-muted" />
-              <span className="truncate font-semibold" title={image.name}>
+              <span className="min-w-0 flex-1 truncate font-semibold" title={image.name}>
                 {image.name || '—'}
               </span>
+              <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => setImage(null)}>
+                {S.remove}
+              </Button>
             </div>
             <div className="text-muted">
               {S.sizePx(image.width, image.height)}｜{formatLabel(image)}｜
               {formatBytes(image.bytes)}
             </div>
             {status === 'loading' && <div className="text-muted">{S.reading}</div>}
-            <div className="mt-1 flex flex-wrap gap-2">
-              <Button size="sm" icon={<RefreshCw />} onClick={onPick}>
-                {S.replace}
-              </Button>
-              <Button size="sm" variant="ghost" icon={<Trash2 />} onClick={() => setImage(null)}>
-                {S.remove}
-              </Button>
-            </div>
           </div>
-        ) : (
-          <FileDrop
-            aria-label={S.dropAreaLabel}
-            accept="image/*"
-            filterByAccept={false}
-            paste="document"
-            icon={<ImagePlus />}
-            label={S.dropLabel}
-            buttonLabel={S.pickButton}
-            hint={S.dropHint}
-            onFiles={onFiles}
-          />
         )}
+        {/* 有圖時也留著（小一點）：拖放、選檔、Ctrl＋V 貼上都能換圖；輸入框裡的貼上照舊是文字（共用 FileDrop 的規則） */}
+        <FileDrop
+          aria-label={S.dropAreaLabel}
+          accept="image/*"
+          filterByAccept={false}
+          paste="document"
+          compact={!!image}
+          icon={image ? <RefreshCw /> : <ImagePlus />}
+          label={image ? S.dropReplaceLabel : S.dropLabel}
+          buttonLabel={image ? S.replace : S.pickButton}
+          hint={image ? undefined : S.dropHint}
+          onFiles={onFiles}
+        />
       </div>
     </Section>
   );

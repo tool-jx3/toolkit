@@ -8,11 +8,14 @@
 import { describe, expect, it } from 'vitest';
 import { checkRoomZip, listRoomImageRefs, readRoomZip } from '@/ccfolia';
 import { decodeApng, parseWebpInfo } from '@/core/decode';
+import { ApngEncoder } from '@/core/encode';
 import {
   apngTimebase,
   countColorsUpTo,
   encodeTile,
   type Rgba,
+  readApngFractions,
+  setApngFractions,
   type TileJob,
 } from '@/tools/image-split/encodeTile';
 import { gridTiles, initialGrid, originCells, placeTiles } from '@/tools/image-split/grid';
@@ -165,10 +168,80 @@ describe('編一塊', () => {
   });
 
   it('APNG 的時間單位', () => {
-    expect(apngTimebase([100, 200])).toEqual({ fps: 10, ticks: [1, 2] });
-    expect(apngTimebase([1000 / 30, 2000 / 30])).toEqual({ fps: 30, ticks: [1, 2] });
-    expect(apngTimebase([0, 40])).toEqual({ fps: 25, ticks: [0, 1] });
-    expect(apngTimebase([1000 / 7919])).toEqual({ fps: 1000, ticks: [0] });
+    expect(apngTimebase([100, 200])).toEqual({ fps: 10, ticks: [1, 2], exact: true });
+    expect(apngTimebase([1000 / 30, 2000 / 30])).toEqual({ fps: 30, ticks: [1, 2], exact: true });
+    expect(apngTimebase([0, 40])).toEqual({ fps: 25, ticks: [0, 1], exact: true });
+    expect(apngTimebase([1000 / 7919])).toEqual({ fps: 1000, ticks: [0], exact: false });
+    expect(apngTimebase([1000 / 997, 1000 / 991]).exact).toBe(false);
+  });
+
+  it('APNG：沒有共同的時間單位時，每格照原檔的分子分母寫回（驗證後修正）', async () => {
+    const frames = [gradient(30, 20, 0), gradient(30, 20, 7), gradient(30, 20, 14)];
+    const fractions = [
+      { num: 1, den: 997 },
+      { num: 3, den: 991 },
+      { num: 7, den: 0 },
+    ];
+    /* 原圖的延遲（毫秒）：den 0 照 APNG 規範當成 100 */
+    const delays = [1000 / 997, 3000 / 991, 70];
+    const r = await encodeTile(pngJob(frames, 30, 20, { delays, fractions }));
+    if (!r.ok) throw new Error('should fit');
+    expect(readApngFractions(r.bytes)).toEqual(fractions);
+    const d = decodeApng(r.bytes, { minDelayMs: 0, defaultDelayMs: 0 });
+    expect(d.frames.map((f) => f.delayMs)).toEqual(delays);
+    d.frames.forEach((f, i) => {
+      expect(Buffer.from(f.rgba).equals(Buffer.from(frames[i]))).toBe(true);
+    });
+    /* 沒有給原檔的分數（例如原圖不是 APNG）：照舊千分之一秒四捨五入 */
+    const rounded = await encodeTile(pngJob(frames, 30, 20, { delays }));
+    if (!rounded.ok) throw new Error('should fit');
+    expect(readApngFractions(rounded.bytes)).toEqual([
+      { num: 1, den: 1000 },
+      { num: 3, den: 1000 },
+      { num: 70, den: 1000 },
+    ]);
+    /* 有共同的單位時照舊（不用原檔的分數） */
+    const common = await encodeTile(
+      pngJob(frames, 30, 20, {
+        delays: [1000 / 30, 2000 / 30, 100],
+        fractions: [
+          { num: 2, den: 60 },
+          { num: 4, den: 60 },
+          { num: 6, den: 60 },
+        ],
+      }),
+    );
+    if (!common.ok) throw new Error('should fit');
+    expect(readApngFractions(common.bytes)).toEqual([
+      { num: 1, den: 30 },
+      { num: 2, den: 30 },
+      { num: 3, den: 30 },
+    ]);
+  });
+
+  it('APNG 的分數：讀原檔、寫回（只改延遲，CRC 正確，格數不同時原樣）', async () => {
+    const enc = new ApngEncoder({ width: 4, height: 4, fps: 1000, mergeIdentical: false });
+    await enc.addFrame(gradient(4, 4, 0), 10);
+    await enc.addFrame(gradient(4, 4, 3), 20);
+    const png = (await enc.finish()).bytes;
+    expect(readApngFractions(png)).toEqual([
+      { num: 10, den: 1000 },
+      { num: 20, den: 1000 },
+    ]);
+    const set = setApngFractions(png, [
+      { num: 5, den: 7 },
+      { num: 65535, den: 65535 },
+    ]);
+    expect(set.length).toBe(png.length);
+    expect(readApngFractions(set)).toEqual([
+      { num: 5, den: 7 },
+      { num: 65535, den: 65535 },
+    ]);
+    /* decodeApng 會驗 CRC 以外的結構；改過的檔照樣解得開、畫面不變 */
+    const d = decodeApng(set, { minDelayMs: 0 });
+    expect(d.frames.map((f) => f.delayMs)).toEqual([5000 / 7, 1000]);
+    expect(Buffer.from(d.frames[1].rgba).equals(Buffer.from(gradient(4, 4, 3)))).toBe(true);
+    expect(setApngFractions(png, [{ num: 1, den: 1 }])).toBe(png);
   });
 
   it('動態 WebP：每一格都留下（沒變的格存 1 × 1），毫秒數與播放次數照原檔', async () => {
@@ -298,7 +371,38 @@ describe('切割（依大小多切）', () => {
         pool: mainThreadPool(1),
         maxTiles: 400,
       }),
-    ).rejects.toBeInstanceOf(SplitError);
+    ).rejects.toMatchObject({ name: 'SplitError', code: 'impossible' });
+    /* 塊數的上限先到：too-many */
+    await expect(
+      runSplit({
+        src: { width: 96, height: 96, frames: [rgba], delays: [0], loops: 0 },
+        grid: { width: 96, height: 96, unit: 24, pad: true, maxWidth: 1280, maxHeight: 720 },
+        format: { format: 'png', quality: 1 },
+        background: [0, 0, 0],
+        limit: 1_000,
+        pool: mainThreadPool(1),
+        maxTiles: 6,
+      }),
+    ).rejects.toMatchObject({ name: 'SplitError', code: 'too-many' });
+    expect(new SplitError('passes')).toBeInstanceOf(SplitError);
+  });
+
+  it('APNG 原圖的分數一路傳到每一塊', async () => {
+    const frames = [gradient(60, 30, 0), gradient(60, 30, 5)];
+    const fractions = [
+      { num: 1, den: 997 },
+      { num: 2, den: 991 },
+    ];
+    const res = await runSplit({
+      src: { width: 60, height: 30, frames, delays: [1000 / 997, 2000 / 991], loops: 0, fractions },
+      grid: { width: 60, height: 30, unit: 1, pad: false, maxWidth: 30, maxHeight: 30 },
+      format: { format: 'apng', quality: 1 },
+      background: [0, 0, 0],
+      limit: 1_000_000,
+      pool: mainThreadPool(1),
+    });
+    expect(res.tiles).toHaveLength(2);
+    for (const t of res.tiles) expect(readApngFractions(t.bytes)).toEqual(fractions);
   });
 
   it('取消', async () => {

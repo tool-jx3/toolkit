@@ -29,7 +29,7 @@ export interface Plan {
   scaled: Size;
   problem: SizeProblem | null;
   input: GridInput;
-  /** 1 格比上限大，切不了 */
+  /** 1 格比上限大，切不了（grid、count、totalCells 沒有意義，畫面不顯示） */
   impossible: boolean;
   /** 依尺寸的切法 */
   grid: Grid;
@@ -92,7 +92,7 @@ export function makePlan(state: SplitState, webpOk: boolean): Plan | null {
     impossible,
     grid,
     count,
-    tooMany: count > MAX_TILES,
+    tooMany: !impossible && count > MAX_TILES,
     format,
     cellPx: s.board.cellPx,
     totalCells,

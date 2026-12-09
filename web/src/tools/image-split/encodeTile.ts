@@ -9,6 +9,7 @@ import {
   assembleAnimatedWebp,
   canvasWebpEncoder,
   copyRect,
+  crc32,
   diffRect,
   EncodeLimitError,
   encodePng,
@@ -30,6 +31,8 @@ export interface TileJob {
   delays: number[];
   /** 播放次數（0＝無限） */
   loops: number;
+  /** 原圖是 APNG 時每格 fcTL 的延遲分數（沒有共同的時間單位時照這個寫回） */
+  fractions?: readonly ApngFraction[];
   format: TileFormat;
   /** 0～1（JPG、WebP；WebP 的 1＝無損） */
   quality: number;
@@ -80,11 +83,21 @@ export function countColorsUpTo(frames: readonly Rgba[], cap: number): number {
   return seen.size;
 }
 
+/** APNG 一格的延遲：delay_num ÷ delay_den 秒（den 0 照 APNG 規範當成 100） */
+export interface ApngFraction {
+  num: number;
+  den: number;
+}
+
 /**
- * APNG 的時間單位：1～1,000 分之一秒裡最小的、能讓每格的延遲（毫秒，可以有小數）都是整數個單位的；
- * 找不到時千分之一秒（四捨五入）。每格的單位數不超過 65535。
+ * APNG 的時間單位：1～1,000 分之一秒裡最小的、能讓每格的延遲（毫秒，可以有小數）都是整數個單位的（exact）；
+ * 找不到時千分之一秒（四捨五入，exact false）。每格的單位數不超過 65535。
  */
-export function apngTimebase(delays: readonly number[]): { fps: number; ticks: number[] } {
+export function apngTimebase(delays: readonly number[]): {
+  fps: number;
+  ticks: number[];
+  exact: boolean;
+} {
   for (let fps = 1; fps <= 1000; fps++) {
     const ticks: number[] = [];
     let ok = true;
@@ -97,9 +110,57 @@ export function apngTimebase(delays: readonly number[]): { fps: number; ticks: n
       }
       ticks.push(r);
     }
-    if (ok) return { fps, ticks };
+    if (ok) return { fps, ticks, exact: true };
   }
-  return { fps: 1000, ticks: delays.map((d) => Math.min(65535, Math.max(0, Math.round(d)))) };
+  return {
+    fps: 1000,
+    ticks: delays.map((d) => Math.min(65535, Math.max(0, Math.round(d)))),
+    exact: false,
+  };
+}
+
+/** 從 PNG 檔讀每個 fcTL 的延遲分數（依出現的順序；不是 APNG 時空陣列） */
+export function readApngFractions(png: Uint8Array): ApngFraction[] {
+  const out: ApngFraction[] = [];
+  const dv = new DataView(png.buffer, png.byteOffset, png.byteLength);
+  let o = 8;
+  while (o + 12 <= png.length) {
+    const len = dv.getUint32(o);
+    const type = String.fromCharCode(png[o + 4], png[o + 5], png[o + 6], png[o + 7]);
+    if (type === 'fcTL' && len >= 26 && o + 8 + 26 <= png.length)
+      out.push({ num: dv.getUint16(o + 8 + 20), den: dv.getUint16(o + 8 + 22) });
+    if (type === 'IEND') break;
+    o += 12 + len;
+  }
+  return out;
+}
+
+/**
+ * 把 APNG 每個 fcTL 的延遲換成 fractions（依順序；CRC 重算）。fcTL 的數量和 fractions 不同時原樣回傳。
+ * 只改延遲的 4 個位元組，其他 chunk 與影像資料原封不動。
+ */
+export function setApngFractions(
+  png: Uint8Array<ArrayBuffer>,
+  fractions: readonly ApngFraction[],
+): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(png);
+  const dv = new DataView(out.buffer);
+  const spots: number[] = [];
+  let o = 8;
+  while (o + 12 <= out.length) {
+    const len = dv.getUint32(o);
+    const type = String.fromCharCode(out[o + 4], out[o + 5], out[o + 6], out[o + 7]);
+    if (type === 'fcTL' && len >= 26) spots.push(o);
+    if (type === 'IEND') break;
+    o += 12 + len;
+  }
+  if (spots.length !== fractions.length) return png;
+  spots.forEach((at, i) => {
+    dv.setUint16(at + 8 + 20, fractions[i].num);
+    dv.setUint16(at + 8 + 22, fractions[i].den);
+    dv.setUint32(at + 8 + 26, crc32(out, at + 4, at + 8 + 26));
+  });
+  return out;
 }
 
 const plays = (n: number) => Math.max(0, Math.min(MAX_PLAYS, Math.round(n) || 0));
@@ -126,7 +187,10 @@ async function encodeStillPng(job: TileJob): Promise<TileResult> {
 async function encodeApng(job: TileJob): Promise<TileResult> {
   const { width, height, frames, limit } = job;
   const quantize = countColorsUpTo(frames, 257) <= 256;
-  const { fps, ticks } = apngTimebase(job.delays);
+  /* 沒有共同的時間單位時先以千分之一秒編，編好之後每格照原檔的分數寫回（原圖是 APNG 時） */
+  const { fps, ticks, exact } = apngTimebase(job.delays);
+  const restore =
+    !exact && job.fractions && job.fractions.length === frames.length ? job.fractions : null;
   const enc = new ApngEncoder({
     width,
     height,
@@ -142,7 +206,8 @@ async function encodeApng(job: TileJob): Promise<TileResult> {
   let i = 0;
   try {
     for (; i < frames.length; i++) await enc.addFrame(frames[i], ticks[i] ?? 0);
-    const { bytes } = await enc.finish();
+    const encoded = (await enc.finish()).bytes;
+    const bytes = restore ? setApngFractions(encoded, restore) : encoded;
     return bytes.length < limit ? { ok: true, bytes } : { ok: false, size: bytes.length };
   } catch (e) {
     if (e instanceof EncodeLimitError) {

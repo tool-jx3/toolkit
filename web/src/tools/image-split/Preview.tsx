@@ -397,25 +397,34 @@ export function Preview({ plan }: { plan: Plan | null }) {
           aria-label={S.previewLabel}
         >
           <PreviewCanvas bitmap={bitmap} total={total} scaled={plan.scaled} />
-          <GridOverlay
-            grid={grid}
-            unit={plan.input.unit}
-            scaled={plan.scaled}
-            selected={result ? run.selected : null}
-          />
+          {/* 1 格比上限大時切不了：不畫切線（格子沒有意義） */}
+          {!plan.impossible && (
+            <GridOverlay
+              grid={grid}
+              unit={plan.input.unit}
+              scaled={plan.scaled}
+              selected={result ? run.selected : null}
+            />
+          )}
         </div>
       </Stage>
       {sourceStatus === 'missing' && <Notice tone="warning">{S.imageMissing}</Notice>}
       {sourceStatus === 'error' && <Notice tone="danger">{S.decodeError(plan.image.name)}</Notice>}
-      <p className="text-sm" data-testid="plan-summary">
-        {S.planSummary(
-          plan.grid.y.count,
-          plan.grid.x.count,
-          cellText(plan.totalCells.w),
-          cellText(plan.totalCells.h),
-        )}
-        {plan.image.animated ? `；${S.firstFrame}` : ''}
-      </p>
+      {plan.impossible ? (
+        <p className="text-danger text-sm" data-testid="plan-summary">
+          {S.unitTooBig}
+        </p>
+      ) : (
+        <p className="text-sm" data-testid="plan-summary">
+          {S.planSummary(
+            plan.grid.y.count,
+            plan.grid.x.count,
+            cellText(plan.totalCells.w),
+            cellText(plan.totalCells.h),
+          )}
+          {plan.image.animated ? `；${S.firstFrame}` : ''}
+        </p>
+      )}
       {plan.tooMany && (
         <p className="text-danger text-sm" role="alert">
           {S.tooManyTiles(plan.count, MAX_TILES)}

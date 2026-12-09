@@ -31,6 +31,7 @@ import {
   scaledSize,
   sizeProblem,
 } from '@/tools/image-split/model';
+import { makePlan } from '@/tools/image-split/plan';
 import { filePrefix, positionsText, tileFileName, tileNumber } from '@/tools/image-split/text';
 
 const g = (o: Partial<GridInput> = {}): GridInput => ({
@@ -272,6 +273,35 @@ describe('狀態與格式', () => {
         true,
       ),
     ).toMatchObject({ quality: 0.9 });
+  });
+});
+
+describe('切法（plan.ts）', () => {
+  const image = {
+    id: 'a',
+    name: 'm.png',
+    width: 2000,
+    height: 1000,
+    kind: 'png' as const,
+    animated: false,
+    frames: 1,
+    durationMs: 0,
+    bytes: 1,
+    lossless: false,
+  };
+  it('1 格比每塊的上限大：切不了，不算塊數（驗證後修正）', () => {
+    const st = initialState();
+    st.image = image;
+    st.settings.limit.width = 64;
+    st.settings.board.cellPx = 100;
+    const p = makePlan(st, true);
+    expect(p).toMatchObject({ impossible: true, tooMany: false, ready: false });
+    st.settings.board.cellPx = 64;
+    expect(makePlan(st, true)).toMatchObject({ impossible: false, ready: true });
+    /* 關掉對齊整格時單位是 1 px，不會切不了 */
+    st.settings.board.cellPx = 512;
+    st.settings.board.align = false;
+    expect(makePlan(st, true)).toMatchObject({ impossible: false });
   });
 });
 

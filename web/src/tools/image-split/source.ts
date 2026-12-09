@@ -15,7 +15,7 @@ import {
 } from '@/core/decode';
 import { parseWebp } from '@/core/encode';
 import { detectImageType, resizeImage } from '@/core/image';
-import type { Rgba } from './encodeTile';
+import { type ApngFraction, type Rgba, readApngFractions } from './encodeTile';
 import type { TileRect } from './grid';
 import { MAX_FRAMES, type Size, type SizeProblem, type SourceKind, sizeProblem } from './model';
 
@@ -32,6 +32,8 @@ export interface SourceImage {
   animated: boolean;
   /** WebP 是不是無損 */
   lossless: boolean;
+  /** 原圖是 APNG 時每格的延遲分數（照原檔寫回用；其他 undefined） */
+  fractions?: ApngFraction[];
 }
 
 export class SourceError extends Error {
@@ -129,11 +131,14 @@ export async function decodeSource(bytes: Uint8Array, kind: SourceKind): Promise
   if (!(decoded.width > 0 && decoded.height > 0)) throw new SourceError('decode');
   const problem = sizeProblem(decoded, decoded.frames.length);
   if (problem) throw new SourceError('too-large', problem);
+  const animated = decoded.frames.length > 1;
+  const fractions = animated && isPng(bytes) ? readApngFractions(bytes) : [];
   return {
     ...decoded,
     kind,
-    animated: decoded.frames.length > 1,
+    animated,
     lossless: kind === 'webp' && webpLossless(bytes),
+    ...(fractions.length === decoded.frames.length ? { fractions } : {}),
   };
 }
 

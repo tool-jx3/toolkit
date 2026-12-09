@@ -4,7 +4,6 @@
  */
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
-import { pickFiles } from '@/core/files';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   IconButton,
@@ -80,11 +79,7 @@ function Usage() {
 function useImageLoader() {
   const toast = useToast();
   const load = (files: File[]) => void loadImageFile(files, (n) => toast(n));
-  const pick = async () => {
-    const files = await pickFiles({ accept: 'image/*' });
-    if (files.length) load(files);
-  };
-  return { load, pick };
+  return { load };
 }
 
 function Settings({ plan, webpOk }: { plan: Plan | null; webpOk: boolean }) {
@@ -99,7 +94,7 @@ function Settings({ plan, webpOk }: { plan: Plan | null; webpOk: boolean }) {
       <UsageSection persistKey="image-split:usage">
         <Usage />
       </UsageSection>
-      <ImageSection onFiles={loader.load} onPick={() => void loader.pick()} />
+      <ImageSection onFiles={loader.load} />
       <ResizeSection plan={plan} />
       <LimitSection />
       <BoardSection plan={plan} />

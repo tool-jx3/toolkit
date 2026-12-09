@@ -22,7 +22,7 @@ import { cropTile, type SourceImage } from './source';
 
 export interface RunInput {
   /** 縮放後的圖 */
-  src: Pick<SourceImage, 'width' | 'height' | 'frames' | 'delays' | 'loops'>;
+  src: Pick<SourceImage, 'width' | 'height' | 'frames' | 'delays' | 'loops' | 'fractions'>;
   grid: GridInput;
   format: Pick<ResolvedFormat, 'format' | 'quality'>;
   background: [number, number, number];
@@ -100,6 +100,7 @@ export async function runSplit(o: RunInput): Promise<RunResult> {
     frames: cropTile(o.src, t),
     delays: o.src.delays,
     loops: o.src.loops,
+    ...(o.src.fractions ? { fractions: o.src.fractions } : {}),
     format: o.format.format,
     quality: o.format.quality,
     background: o.background,
@@ -150,8 +151,11 @@ export async function runSplit(o: RunInput): Promise<RunResult> {
     }));
     largest = Math.max(...sizes.map((s) => s.bytes));
     const next = nextGrid(o.grid, grid, sizes, o.limit, maxTiles);
-    if (!next)
-      throw new SplitError(tileCount(grid) >= maxTiles ? 'too-many' : 'impossible', largest);
+    if (!next) {
+      /* 每塊只剩 1 個單位、再也切不細：impossible；否則是塊數到了上限 */
+      const finest = grid.x.per === 1 && grid.y.per === 1;
+      throw new SplitError(finest ? 'impossible' : 'too-many', largest);
+    }
     grid = next;
   }
   throw new SplitError('passes', largest);

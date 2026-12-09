@@ -15,7 +15,7 @@ export const S = {
   usageNotes: [
     'CCFOLIA 沒有公開確定的上限：1 MB 是官方建議與上傳時的提醒，1280 × 720 是原作的說明；三個上限都可以改。',
     '每一塊各自壓縮，合計的大小可能比原圖大。',
-    'PNG 是無損的：拼回去和原圖逐像素相同。照片類的大圖存 PNG 容易超過 1 MB，改用 JPG 或 WebP 會少很多塊。',
+    'PNG 是無損的：拼回去和原圖相同。照片類的大圖存 PNG 容易超過 1 MB，改用 JPG 或 WebP 會少很多塊。',
     '動圖（APNG、動態 WebP、GIF）每一格照同樣的塊切，每一塊是同樣格數、同樣延遲的動圖。',
   ],
   usageNotesTitle: '說明',
@@ -39,6 +39,7 @@ export const S = {
   /* 圖片（F10～F14） */
   sectionImage: '圖片',
   dropLabel: '把大圖拖到這裡',
+  dropReplaceLabel: '拖進另一張圖就換掉（可以復原）',
   dropHint: 'PNG、JPG、WebP、GIF、BMP；APNG、動態 WebP、GIF 動圖也可以',
   dropAreaLabel: '放進圖片',
   pickButton: '選擇圖片',
@@ -114,9 +115,9 @@ export const S = {
   formats: { auto: '照原檔', png: 'PNG', jpeg: 'JPG', webp: 'WebP' },
   formatHint: {
     auto: 'JPG → JPG、WebP → WebP、其他 → PNG（動圖 → APNG）。',
-    png: '無損，拼回去和原圖逐像素相同；用到 256 色以內時自動存成調色盤 PNG（仍然無損）。',
+    png: '無損，拼回去和原圖逐像素相同；用到 256 色以內時自動存成調色盤 PNG（只有完全透明的地方顏色值變成 0，看起來一樣）。',
     jpeg: '有損，檔案小；透明處與補邊鋪底色。',
-    webp: '無損或有損；瀏覽器編碼，半透明的像素顏色可能差 1～2 階。',
+    webp: '無損或有損，瀏覽器編碼。無損時不透明的地方逐像素相同；半透明的地方越透明，顏色的誤差越大（透明度本身不變）。',
   },
   animatedNoJpeg: '動圖不能存成 JPG，會存成 APNG。',
   noWebp: '這個瀏覽器不能編碼 WebP（例如 Safari），會存成 PNG。',
@@ -155,8 +156,14 @@ export const S = {
   stale: '設定改了，請重新切割。',
   tooManyTiles: (count: number, max: number) =>
     `依尺寸就要 ${n(count)} 塊，超過 ${n(max)} 塊：請縮小或把上限改大。`,
-  splitFailed: (max: number) =>
-    `切到 ${n(max)} 塊還是有塊超過大小上限：可以改用 JPG 或 WebP（有損）、先縮小，或把上限改大。`,
+  splitFailed: {
+    'too-many': (max: number) =>
+      `切到 ${n(max)} 塊（塊數的上限）還是有塊超過大小上限，停下來了：可以改用 JPG 或 WebP（有損）、先縮小，或把上限改大。`,
+    passes: (passes: number) =>
+      `試了 ${n(passes)} 輪還是有塊超過大小上限，停下來了：可以改用 JPG 或 WebP（有損）、先縮小，或把上限改大。`,
+    impossible: () =>
+      '每塊已經只剩 1 格還是超過大小上限：可以改用 JPG 或 WebP（有損）、先縮小、把 1 格改小，或把上限改大。',
+  },
   splitError: '切割失敗',
   refined: (kb: number, rows: number, cols: number, r0: number, c0: number) =>
     `有塊超過 ${n(kb)} KB，自動多切成 ${n(rows)} × ${n(cols)}（依尺寸是 ${n(r0)} × ${n(c0)}）。`,

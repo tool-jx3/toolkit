@@ -40,15 +40,9 @@ const toast = (page: Page, text: string | RegExp) =>
   page.getByRole('region', { name: /^通知/ }).getByText(text);
 const file = (name: string, buffer: Buffer, mimeType = 'image/png') => ({ name, mimeType, buffer });
 
+/** 放進圖片：沒有圖時是「選擇圖片」，有圖時是縮小的拖放區上的「換一張」（都是同一個選檔欄） */
 async function setImage(page: Page, f: { name: string; mimeType: string; buffer: Buffer }) {
-  const input = page.getByLabel('選擇圖片');
-  if ((await input.count()) > 0) await input.setInputFiles(f);
-  else {
-    const chooser = page.waitForEvent('filechooser');
-    await page.evaluate(() => 0);
-    await page.getByRole('button', { name: '換一張' }).click();
-    await (await chooser).setFiles(f);
-  }
+  await page.getByLabel(/^(選擇圖片|換一張)$/).setInputFiles(f);
 }
 
 /** 放進圖片並等它讀好 */
@@ -541,6 +535,68 @@ test('專案檔：存成 ZIP（設定＋圖片）、重設、開啟還原；缺�
   await openZip('missing.zip', zipSync({ 'project.json': strToU8(JSON.stringify(missing)) }));
   await expect(page.getByText('專案檔裡沒有圖片，或圖片讀不了。').first()).toBeVisible();
   expect((await stored(page)).image.id).toBe(id);
+  expect(errors).toEqual([]);
+});
+
+/* ---------- 驗證後的修正 ---------- */
+
+test('驗證後的修正：有圖時 Ctrl＋V 貼上換圖（可以復原、文字欄裡不搶）；1 格比上限大時不畫切線、沒有錯誤', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await loadImage(page, file('第一張.png', await png(300, 200, mapRgba(300, 200))));
+  const second = await png(120, 90, mapRgba(120, 90, false));
+  /** 在 target（null＝整頁）送出一個帶圖片檔的貼上事件，回傳有沒有被攔下 */
+  const pasteFile = (selector: string | null) =>
+    page.evaluate(
+      ({ bytes, selector }) => {
+        const dt = new DataTransfer();
+        dt.items.add(new File([new Uint8Array(bytes)], '貼上的.png', { type: 'image/png' }));
+        dt.setData('text/plain', '文字');
+        const ev = new ClipboardEvent('paste', {
+          clipboardData: dt,
+          bubbles: true,
+          cancelable: true,
+        });
+        (selector ? document.querySelector(selector) : document.body)?.dispatchEvent(ev);
+        return ev.defaultPrevented;
+      },
+      { bytes: Array.from(second), selector },
+    );
+  /* 焦點在文字欄：貼上照舊是文字，不換圖 */
+  const prefix = page.getByRole('textbox', { name: '檔名開頭' });
+  await prefix.focus();
+  await prefix.evaluate((el) => el.setAttribute('data-paste-target', ''));
+  expect(await pasteFile('[data-paste-target]')).toBe(false);
+  await prefix.blur();
+  /* 整頁的貼上：換圖，可以復原 */
+  expect(await pasteFile(null)).toBe(true);
+  await expect(page.getByTestId('image-info')).toContainText('貼上的.png', { timeout: 30_000 });
+  await expect(page.getByTestId('image-info')).toContainText('120 × 90 px');
+  await page.keyboard.press('Control+z');
+  await expect(page.getByTestId('image-info')).toContainText('第一張.png');
+  await expect(page.getByTestId('image-info')).toContainText('300 × 200 px');
+  /* 1 格比每塊的上限大 */
+  await page.getByRole('spinbutton', { name: '寬', exact: true }).fill('64');
+  await page.getByRole('spinbutton', { name: '寬', exact: true }).blur();
+  const cell = page.getByRole('spinbutton', { name: '1 格＝' });
+  await cell.fill('100');
+  await cell.blur();
+  await expect(page.getByTestId('plan-summary')).toHaveText(
+    '1 格比每塊的上限還大，切不了：請把 1 格改小或把上限改大。',
+  );
+  await expect(page.getByTestId('split')).toBeDisabled();
+  await expect(page.getByTestId('preview').locator('svg')).toHaveCount(0);
+  await cell.fill('512');
+  await cell.blur();
+  await page.getByRole('spinbutton', { name: '高', exact: true }).fill('64');
+  await page.getByRole('spinbutton', { name: '高', exact: true }).blur();
+  await expect(page.getByTestId('split')).toBeDisabled();
+  /* 改回來：切線又出現 */
+  await cell.fill('24');
+  await cell.blur();
+  await expect(page.getByTestId('split')).toBeEnabled();
+  await expect(page.getByTestId('preview').locator('svg')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

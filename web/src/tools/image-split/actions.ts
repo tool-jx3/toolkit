@@ -5,8 +5,8 @@
 import { errorText } from '@/core/diagnostics';
 import { abortError, isAbortError } from '@/core/encode';
 import { downloadBytes, zipFiles } from '@/core/files';
-import { type PlacedTile, placeTiles } from './grid';
-import { hexRgb, INPUT_MAX_BYTES, type SplitImageRef } from './model';
+import { MAX_PASSES, type PlacedTile, placeTiles } from './grid';
+import { hexRgb, INPUT_MAX_BYTES, MAX_TILES, type SplitImageRef } from './model';
 import type { Plan } from './plan';
 import { openPool, readSourceOffThread } from './pool';
 import { buildSplitRoomZip } from './room';
@@ -161,9 +161,11 @@ export async function startSplit(plan: Plan): Promise<void> {
         status: 'error',
         progress: null,
         error:
-          e.code === 'too-many' || e.code === 'passes' || e.code === 'impossible'
-            ? S.splitFailed(400)
-            : S.splitError,
+          e.code === 'too-many'
+            ? S.splitFailed['too-many'](MAX_TILES)
+            : e.code === 'passes'
+              ? S.splitFailed.passes(MAX_PASSES)
+              : S.splitFailed.impossible(),
       });
     } else {
       useRun.setState({
