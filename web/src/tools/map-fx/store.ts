@@ -337,18 +337,17 @@ export function addRoom(kind: WalkKind, rect: { x: number; y: number; w: number;
   return id;
 }
 
-/** 改房間的範圍（拖曳中在手勢裡；merge：方向鍵連按） */
+/** 改房間的範圍（拖曳中在手勢裡；方向鍵連按見 nudgeWalkSelected） */
 export function setRoomRect(
   id: string,
   rect: { x: number; y: number; w: number; h: number },
-  merge = false,
 ): void {
   const s = docNow();
   const room = s.walk.rooms.find((r) => r.id === id);
   if (!room || !s.image) return;
   const r = clampRoomRect(rect, s.image);
   if (r.x === room.x && r.y === room.y && r.w === room.w && r.h === room.h) return;
-  (merge ? editMerged : edit)((d) => {
+  edit((d) => {
     const x = d.walk.rooms.find((y) => y.id === id);
     if (x) Object.assign(x, r);
   });
@@ -391,14 +390,14 @@ export function addDoor(room: string, side: Side, at: number): string | null {
 }
 
 /** 移動入口（可以換到別的牆；拖曳中在手勢裡） */
-export function moveDoor(id: string, room: string, side: Side, at: number, merge = false): void {
+export function moveDoor(id: string, room: string, side: Side, at: number): void {
   const w = walkNow();
   const r = w.rooms.find((x) => x.id === room);
   const cur = w.doors.find((x) => x.id === id);
   if (!r || !cur) return;
   const a = Math.round(clampDoorAt(wallOf(r, side), at, w.door) * 10000) / 10000;
   if (cur.room === room && cur.side === side && cur.at === a) return;
-  (merge ? editMerged : edit)((d) => {
+  edit((d) => {
     const x = d.walk.doors.find((y) => y.id === id);
     if (x) Object.assign(x, { room, side, at: a });
   });
@@ -447,12 +446,12 @@ export function addPathPoint(p: { x: number; y: number }): void {
 }
 
 /** 移動路線上的一點（拖曳中在手勢裡） */
-export function setPathPoint(i: number, p: { x: number; y: number }, merge = false): void {
+export function setPathPoint(i: number, p: { x: number; y: number }): void {
   const s = docNow();
   if (!s.image || !s.walk.path[i]) return;
   const x = Math.round(Math.min(s.image.width, Math.max(0, p.x)) * 10) / 10;
   const y = Math.round(Math.min(s.image.height, Math.max(0, p.y)) * 10) / 10;
-  (merge ? editMerged : edit)((d) => {
+  edit((d) => {
     d.walk.path[i] = { x, y };
   });
 }
@@ -485,24 +484,53 @@ export function setWalkOptions(
   });
 }
 
+/** 方向鍵連按：和上一次按鍵相隔這麼久以內（按鍵的時間，毫秒）併成一步 */
+export const NUDGE_MERGE_MS = 400;
+
+/** 這一串方向鍵：最後一次按鍵的時間、按完之後的內容（中間有別的變更、復原就不再併） */
+let nudgeRun: { at: number; data: MapState } | null = null;
+
 /**
- * 方向鍵移動選取的房間、入口（沿牆）或路線的點：1 px（Shift 10 px）；0.4 秒內連按併成一步復原。
+ * 方向鍵移動選取的房間、入口（沿牆）或路線的點：1 px（Shift 10 px）；連按（和上一次按鍵相隔 0.4 秒以內）併成一步復原。
+ * at＝按鍵的時間（鍵盤事件的 timeStamp，和 performance.now() 同一個基準）。
+ * 2026-12-09：以前用處理的時間判斷（共用 store 的 coalesceMs），3D 預覽每一下重畫很慢（軟體繪圖、機器忙）時，
+ * 按住方向鍵送來的按鍵排在後面、處理的間隔超過 0.4 秒，一下變成一步；改成看按鍵本身的時間。
  * 回傳有沒有東西可以移。
  */
-export function nudgeWalkSelected(dx: number, dy: number): boolean {
+export function nudgeWalkSelected(dx: number, dy: number, at = performance.now()): boolean {
   const w = walkNow();
   const sel = walkSelected(w, useWalk.getState().selected);
   if (!sel) return false;
-  if (sel.kind === 'room') {
-    const r = sel.room;
-    setRoomRect(r.id, { x: r.x + dx, y: r.y + dy, w: r.w, h: r.h }, true);
-  } else if (sel.kind === 'door') {
-    const room = w.rooms.find((x) => x.id === sel.door.room);
-    if (!room) return false;
-    const along = sel.door.side === 'n' || sel.door.side === 's' ? dx : dy;
-    if (!along) return true;
-    moveDoor(sel.door.id, room.id, sel.door.side, nudgeDoorAt(room, sel.door, along, w.door), true);
-  } else setPathPoint(sel.index, { x: sel.point.x + dx, y: sel.point.y + dy }, true);
+  const move = () => {
+    if (sel.kind === 'room') {
+      const r = sel.room;
+      setRoomRect(r.id, { x: r.x + dx, y: r.y + dy, w: r.w, h: r.h });
+    } else if (sel.kind === 'door') {
+      const room = w.rooms.find((x) => x.id === sel.door.room);
+      if (!room) return;
+      const along = sel.door.side === 'n' || sel.door.side === 's' ? dx : dy;
+      if (along)
+        moveDoor(sel.door.id, room.id, sel.door.side, nudgeDoorAt(room, sel.door, along, w.door));
+    } else setPathPoint(sel.index, { x: sel.point.x + dx, y: sel.point.y + dy });
+  };
+  if (sel.kind === 'door' && !w.rooms.some((x) => x.id === sel.door.room)) return false;
+  const run = nudgeRun;
+  const before = docNow();
+  if (run && run.data === before && at >= run.at && at - run.at <= NUDGE_MERGE_MS) {
+    /* 接著上一下：不記新的一步（併進這一串的第一步） */
+    const t = useDoc.temporal.getState();
+    t.pause();
+    try {
+      move();
+    } finally {
+      t.resume();
+    }
+    nudgeRun = { at, data: docNow() };
+  } else {
+    /* 新的一串：第一下記一步；沒有移動（夾在邊上）時還沒開始 */
+    move();
+    nudgeRun = docNow() === before ? null : { at, data: docNow() };
+  }
   return true;
 }
 
