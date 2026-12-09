@@ -9,7 +9,8 @@
  * 一、滑過＝暫時聚焦（F070）：只有指標真的移動時的 pointerover／pointerout 才算滑進、滑出。
  * 指標停著不動時瀏覽器在原地補發的（按下時設了指標捕捉、放開時解除捕捉；整張 SVG 重畫、游標下的元素換掉）不算——
  * 以前補發的 pointerover 會在 0.15 秒後把 Esc、點一下清掉的暫時聚焦設回來（e2e「畫布：拖曳、碰撞推擠…」的偶發失敗）。
- * 事件的順序照 Chromium 實際送的（e2e 的暫時複本記下來的）：滑進＝pointerover 再 pointermove；
+ * 事件的順序照 Chromium 實際送的（e2e 的暫時複本與驗證者記下來的）：跨過元素的邊界＝舊元素的 pointerout、新元素的 pointerover、
+ * 再 pointermove，三個都在新的位置；
  * 點一下＝pointerdown、（捕捉）pointerout 舊元素＋pointerover 畫布、pointerup、（解除捕捉）pointerout 畫布＋pointerover 游標下的元素，
  * 後面這幾個都在同一個位置。
  *
@@ -29,17 +30,30 @@ const SVG = 'http://www.w3.org/2000/svg';
 let host: HTMLDivElement;
 let input: CanvasInput;
 let nodeEl: SVGGElement;
+/** 空白處（背景）、第二位角色、一條關係線 */
+let bgEl: SVGRectElement;
+let node2El: SVGGElement;
+let edgeEl: SVGGElement;
 
-/** 畫布：host > svg > g.node[data-id=1] > circle */
+const group = (cls: string, attr: string, id: string) => {
+  const g = document.createElementNS(SVG, 'g');
+  g.setAttribute('class', cls);
+  g.setAttribute(attr, id);
+  g.appendChild(document.createElementNS(SVG, cls === 'edge' ? 'path' : 'circle'));
+  return g;
+};
+
+/** 畫布：host > svg > rect.layer-bg、g.edge[data-relid=20]、g.node[data-id=1]、g.node[data-id=2] */
 function mount(): void {
   host = document.createElement('div');
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('class', 'rc-chart');
-  nodeEl = document.createElementNS(SVG, 'g');
-  nodeEl.setAttribute('class', 'node');
-  nodeEl.setAttribute('data-id', '1');
-  nodeEl.appendChild(document.createElementNS(SVG, 'circle'));
-  svg.appendChild(nodeEl);
+  bgEl = document.createElementNS(SVG, 'rect');
+  bgEl.setAttribute('class', 'layer-bg');
+  edgeEl = group('edge', 'data-relid', '20');
+  nodeEl = group('node', 'data-id', '1');
+  node2El = group('node', 'data-id', '2');
+  svg.append(bgEl, edgeEl, nodeEl, node2El);
   host.appendChild(svg);
   document.body.appendChild(host);
   input = new CanvasInput(host, { onBox: () => {} });
@@ -74,9 +88,13 @@ function fire(
   target.dispatchEvent(new PointerEvent(type, { ...at(x, y), ...extra }));
 }
 
-/** 滑鼠從畫布外移到角色上（真的移動：先 pointerover 再 pointermove） */
-function moveOnto(el: Element, x: number, y: number) {
-  fire(el, 'pointerover', x, y, { relatedTarget: host });
+/**
+ * 滑鼠從 from 移到 el 上（真的移動）：Chromium 依序送 from 的 pointerout、el 的 pointerover、el 的 pointermove，位置都是新的。
+ * from 預設是空白處（背景）；null＝從畫布外面進來（畫布收不到外面那個元素的 pointerout）。
+ */
+function moveOnto(el: Element, x: number, y: number, from: Element | null = bgEl) {
+  if (from) fire(from, 'pointerout', x, y, { relatedTarget: el });
+  fire(el, 'pointerover', x, y, { relatedTarget: from ?? document.body });
   fire(el, 'pointermove', x, y);
 }
 
@@ -110,6 +128,31 @@ describe('滑過＝暫時聚焦：只看指標真的移動（F070）', () => {
     fire(host, 'pointermove', 10, 10);
     moveOnto(nodeEl, 100, 100);
     expect(useUi.getState().hover).toBeNull();
+    vi.advanceTimersByTime(200);
+    expect(useUi.getState().hover).toEqual({ kind: 'node', id: 1 });
+  });
+
+  it('從空白處移到角色、角色移到角色、角色移到關係線：都算滑進來（2026-12-09 修正輪：跨界的 pointerout 不能吃掉 pointerover）', () => {
+    fire(bgEl, 'pointermove', 10, 10);
+    vi.advanceTimersByTime(200);
+    moveOnto(nodeEl, 100, 100);
+    vi.advanceTimersByTime(200);
+    expect(useUi.getState().hover).toEqual({ kind: 'node', id: 1 });
+    /* 角色 → 角色（已經在暫時聚焦：換人不用再等） */
+    moveOnto(node2El, 300, 100, nodeEl);
+    vi.advanceTimersByTime(50);
+    expect(useUi.getState().hover).toEqual({ kind: 'node', id: 2 });
+    /* 角色 → 關係線 */
+    moveOnto(edgeEl, 200, 140, node2El);
+    vi.advanceTimersByTime(50);
+    expect(useUi.getState().hover).toEqual({ kind: 'edge', id: 20 });
+    /* 移到空白處：暫時聚焦消失；再回到角色上照常 */
+    fire(edgeEl, 'pointerout', 200, 300, { relatedTarget: bgEl });
+    fire(bgEl, 'pointerover', 200, 300, { relatedTarget: edgeEl });
+    fire(bgEl, 'pointermove', 200, 300);
+    vi.advanceTimersByTime(200);
+    expect(useUi.getState().hover).toBeNull();
+    moveOnto(nodeEl, 100, 100);
     vi.advanceTimersByTime(200);
     expect(useUi.getState().hover).toEqual({ kind: 'node', id: 1 });
   });
@@ -184,7 +227,7 @@ describe('滑過＝暫時聚焦：只看指標真的移動（F070）', () => {
     fire(nodeEl, 'pointerout', 900, 50, { relatedTarget: document.body });
     vi.advanceTimersByTime(200);
     expect(useUi.getState().hover).toBeNull();
-    moveOnto(nodeEl, 100, 100);
+    moveOnto(nodeEl, 100, 100, null);
     vi.advanceTimersByTime(200);
     expect(useUi.getState().hover).toEqual({ kind: 'node', id: 1 });
   });

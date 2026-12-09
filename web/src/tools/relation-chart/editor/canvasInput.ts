@@ -181,7 +181,7 @@ export class CanvasInput {
   private longTimer: ReturnType<typeof setTimeout> | null = null;
   private ringTimer: ReturnType<typeof setTimeout> | null = null;
   private hoverTimer: ReturnType<typeof setTimeout> | null = null;
-  /** 指標最後的位置（滑過的判斷用：同一個位置上的 pointerover／pointerout 是瀏覽器補發的，指標沒有移動） */
+  /** 指標最後的位置（pointerdown／pointermove／pointerup；離開畫布時是外面的位置）：和它同一個位置的 pointerover／pointerout 是瀏覽器在原地補發的 */
   private at: Pt | null = null;
   private lastTap = { id: -1, t: 0 };
   private off: (() => void)[] = [];
@@ -958,17 +958,21 @@ export class CanvasInput {
   }
 
   /**
-   * 滑進、滑出只看指標真的移動時的 pointerover／pointerout。指標停著不動時瀏覽器也會在原地補發：
-   * 按下時設了指標捕捉、放開時解除捕捉（點一下角色之後），整張 SVG 重畫、游標下的元素換掉時——
-   * 這些不算滑進來，不然 Esc、點一下清掉的暫時聚焦 0.15 秒後會自己回來（e2e 的偶發失敗：
-   * 點角色聚焦之後 0.15 秒內按 Esc，聚焦淡化先消失又回來；Shift＋點之後稍晚按 Esc，先清掉的是補回來的暫時聚焦、選取還在）。
-   * 位置也記下來：滑出畫布再回到同一個點時照常算滑進來。
+   * 滑進、滑出只看指標真的移動時的 pointerover／pointerout：拿事件的位置和上一次 pointerdown／pointermove／pointerup 比，
+   * 一樣＝指標停著沒動，是瀏覽器在原地補發的——按下時設了指標捕捉、放開時解除捕捉（點一下角色之後）、整張 SVG 重畫換掉游標下的元素。
+   * 這些不算滑進來，不然 Esc、點一下清掉的暫時聚焦 0.15 秒後會自己回來（e2e 的偶發失敗：點角色聚焦之後 0.15 秒內按 Esc，
+   * 淡化先消失又回來；Shift＋點之後稍晚按 Esc，先清掉的是補回來的暫時聚焦、選取還在）。
+   * 真的跨過元素的邊界時，瀏覽器先送 pointerout、pointerover，最後才是同一個位置的 pointermove，所以這裡不更新位置
+   * （更新的話 pointerout 先記下新位置，接著的 pointerover 就被當成原地補發）。
+   * 只有指標離開畫布（relatedTarget 不在畫布裡）時記下外面的位置：畫布收不到外面的 pointermove，回到同一個點時照常算滑進來。
    */
   private boundary(e: PointerEvent, handle: () => void): void {
     const a = this.at;
-    this.at = { x: e.clientX, y: e.clientY };
-    if (a && a.x === e.clientX && a.y === e.clientY) return;
-    handle();
+    const still = !!a && a.x === e.clientX && a.y === e.clientY;
+    const to = e.relatedTarget;
+    if (e.type === 'pointerout' && !(to instanceof Node && this.host.contains(to)))
+      this.at = { x: e.clientX, y: e.clientY };
+    if (!still) handle();
   }
 
   private over(e: PointerEvent): void {
