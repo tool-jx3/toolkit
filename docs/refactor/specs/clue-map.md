@@ -421,6 +421,14 @@ div.cm[data-cm=root][data-theme][data-marker][data-found-mark]
 
 小計：67 列中 ✅ 65、⚠️ 已核准 2（F10、F17，7.1）、❌ 0（F71、F72 在 7.1 修好、主控複查通過）。
 
+### 6.1 小毛病一批：對話框關閉後的焦點（2026-12-09，F90、F91 修訂）
+
+獨立驗證者 2026-12-09：受測 `8e6de92`（`133ceaf` 之後 11 個 commit，小毛病一批七項），修正輪 `5edfb75` 由同一位驗證者複查通過；對照 `133ceaf` 的建置。腳本在 scratchpad 的 `up-1209/verify-fixes/`。整批沒有高、中，沒有退步。
+
+| 編號 | 結果 | 方法與證據（腳本在 `up-1209/verify-fixes/`） | 備註 |
+|---|---|---|---|
+| F90、F91 | ✅ 通過 | 互動 HTML、分享連結對話框用 Esc、關閉鈕、點背景關閉，焦點回到 `export-html`、`export-share` 鈕（改版前落在 body，`fo`） | |
+
 ## 7. 主控裁定（2026-10-23）
 
 - **評估**：收錄（使用者 2026-10-23 選定）。這是本站自己的構想：靈感來源 momo102938/MUNgs_click（콕콕，未授權）是戀愛養成式的觸碰玩具，本工具只借「圖上的熱區＋點了有反應＋達成條件才解鎖」的想法，做成跑團用的調查 handout；程式、文字、範例、內建場景都是本站自己的，不放 `UPSTREAM_LICENSE`。第 1 節的功能都是「新」，對等驗證照規格驗（沒有原作要對齊）。G6「劇本與紀錄」。主控看過編輯、試玩、匯出的互動 HTML、總覽 PNG 與 390 寬的截圖。
@@ -447,3 +455,7 @@ div.cm[data-cm=root][data-theme][data-marker][data-found-mark]
 
 - 7.1 的修正在 `aafb062`：F72 焦點、F71 小熱點的輪廓與點擊範圍、F04 網址欄、F91 分享對話框的字數（共用 `ShareLinkDialog`，scratch-card 一起改）、還沒解鎖的熱點讓點擊穿過、手機聚焦不捲動、呼吸不透明度 0.65、專案檔的通知統一。主控複查：驗證者的 `v07-play2.mjs`、`v05b.mjs`（F71、F72 符合；F66 的舊期待照新規格改）；clue-map、scratch-card、gallery 的 e2e 74 項通過。第 6 節記錄。
 - **上線**：`status: 'live'`，README、ATTRIBUTION、PLAN 6.1 跟著改。
+
+### 7.3 小毛病一批的裁定（受測 8e6de92，修正 5edfb75；lead 2026-12-09）
+
+- 互動 HTML 與分享連結對話框關閉後焦點回到打開它的按鈕（共用 `InteractiveHtmlDialog` 的選填 `returnFocus`）。
