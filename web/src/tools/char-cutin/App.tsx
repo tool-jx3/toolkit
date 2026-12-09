@@ -95,7 +95,6 @@ export function App() {
     duration: BEAT.cycle,
     loop: true,
     rate: pace,
-    renderEachFrame: false,
   });
   const { undo, redo } = useUndoRedo(useDoc);
 

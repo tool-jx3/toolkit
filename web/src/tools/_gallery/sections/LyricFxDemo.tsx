@@ -36,7 +36,7 @@ export function LyricFxDemo() {
     () => scatterStyle.plan(lines, settings, 7, { width: W, height: H }, createCanvasMeasure()),
     [lines, settings],
   );
-  const playback = usePlayback({ duration: 8, loop: true, renderEachFrame: false });
+  const playback = usePlayback({ duration: 8, loop: true });
 
   useEffect(() => () => (movie ? URL.revokeObjectURL(movie.url) : undefined), [movie]);
 

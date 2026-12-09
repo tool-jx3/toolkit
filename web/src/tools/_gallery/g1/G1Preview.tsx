@@ -62,7 +62,7 @@ export function G1Preview() {
     if (s.mode === 'karaoke') return createKaraokeSource(s);
     return createLoopSource(s);
   }, [s]);
-  const playback = usePlayback({ duration: source.duration, loop: true, renderEachFrame: false });
+  const playback = usePlayback({ duration: source.duration, loop: true });
   const fps = s.mode === 'typing' ? s.typingFps : s.mode === 'loop' ? s.fps : 20;
 
   /* 字型載入完成時重畫 */

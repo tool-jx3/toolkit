@@ -7,9 +7,9 @@
 import { type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import {
-  type ClockPlayback,
   cn,
   Notice,
+  type Playback,
   Stage,
   type StageAnyBackgroundKind,
   Transport,
@@ -70,7 +70,7 @@ function useShotFonts(shot: Shot): { state: FontState; tick: number } {
 
 const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
 
-export function PreviewPane({ playback }: { playback: ClockPlayback }) {
+export function PreviewPane({ playback }: { playback: Playback }) {
   const d = useDoc((s) => s.data);
   const selected = usePrefs((s) => s.data.selected);
   const hero = previewHero(d, selected);

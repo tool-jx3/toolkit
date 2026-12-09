@@ -10,8 +10,8 @@ import { canvasToBlob } from '@/core/image';
 import type { Box } from '@/core/layout';
 import {
   Button,
-  type ClockPlayback,
   Notice,
+  type Playback,
   Stage,
   type StageAnyBackgroundKind,
   Transport,
@@ -159,7 +159,7 @@ function PreviewLayout({
   s: LmSettings;
   media: SceneMedia;
   fontTick: number;
-  playback: ClockPlayback;
+  playback: Playback;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const m = measurer();
@@ -234,7 +234,7 @@ export function Preview({ handle }: { handle: RefObject<PreviewHandle | null> })
   const rate = usePreview((st) => st.data.rate);
   const patchPreview = usePreview((st) => st.patch);
   const total = totalDuration(s);
-  const playback = usePlayback({ duration: total, loop: true, rate, renderEachFrame: false });
+  const playback = usePlayback({ duration: total, loop: true, rate });
   const canvas = useRef<HTMLCanvasElement>(null);
   const scratch = useMemo(() => new Scratch(), []);
   const [fontTick, setFontTick] = useState(0);

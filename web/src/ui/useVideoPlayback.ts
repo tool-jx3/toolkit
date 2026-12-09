@@ -1,11 +1,14 @@
 /**
  * 用 <video> 驅動共用播放列（Transport）：回傳值直接展開給 Transport。
  *
- * - 播放中每個畫面更新目前時間；給了 `range` 時播放中到了 range.end 就立刻跳回 range.start 繼續播放（循環播放選取區間），
+ * - 播放中每個畫面把目前時間（`video.currentTime`）寫進時鐘 `clock`；給了 `range` 時播放中到了 range.end 就立刻跳回 range.start 繼續播放（循環播放選取區間），
  *   影片播到結尾（ended）也跳回 range.start 繼續。暫停時可以停在任何位置（不會被拉回範圍內）。
  * - `duration` 由呼叫端給（瀏覽器錄的 WebM 的 video.duration 可能是 Infinity，用 core/video 的 probeVideo 先算出來）。
  * - `rate` 套到影片的播放速度。
  * - `onRewind`（Transport 的「回到開頭」）：暫停並停在範圍的起點，和 `onRestart` 的起點一致。
+ * - 2026-12-09（「動畫預覽不要每格重繪」的後續）：時間不進 React 的 state，播放中呼叫的元件**不會**每格重新 render；
+ *   時間從 `clock`（`PlaybackClock`，同 usePlayback）讀：Transport 自己訂閱，小元件用 `usePlaybackTime`。
+ *   只有播放／暫停改變時重新 render。
  *
  * ```tsx
  * const [video, setVideo] = useState<HTMLVideoElement | null>(null);
@@ -16,6 +19,7 @@
  * （video-anim 移植時新增）
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPlaybackClock, type PlaybackClock } from './usePlayback';
 
 export interface UseVideoPlaybackOptions {
   /** 預覽用的影片元素（用 callback ref 存成 state，元素換了會重新綁定） */
@@ -29,7 +33,8 @@ export interface UseVideoPlaybackOptions {
 }
 
 export interface VideoPlayback {
-  time: number;
+  /** 影片的時鐘（`clock.time` 是目前的時間；播放中每個畫面更新，不會讓元件重新 render） */
+  clock: PlaybackClock;
   duration: number;
   playing: boolean;
   onTimeChange: (t: number) => void;
@@ -52,7 +57,7 @@ export function useVideoPlayback({
   range = null,
   rate = 1,
 }: UseVideoPlaybackOptions): VideoPlayback {
-  const [time, setTime] = useState(0);
+  const [src] = useState(() => createPlaybackClock());
   const [playing, setPlaying] = useState(false);
   const rangeRef = useRef(range);
   rangeRef.current = range;
@@ -60,13 +65,13 @@ export function useVideoPlayback({
   useEffect(() => {
     if (!video) return;
     let raf = 0;
-    const sync = () => setTime(video.currentTime);
+    const sync = () => src.set(video.currentTime);
     const frame = () => {
       const r = rangeRef.current;
       if (r && !video.paused && !video.seeking && video.currentTime >= r.end) {
         video.currentTime = r.start;
       }
-      setTime(video.currentTime);
+      src.set(video.currentTime);
       raf = requestAnimationFrame(frame);
     };
     const onPlay = () => {
@@ -106,7 +111,7 @@ export function useVideoPlayback({
       video.removeEventListener('timeupdate', onTime);
       video.removeEventListener('loadedmetadata', sync);
     };
-  }, [video]);
+  }, [video, src]);
 
   useEffect(() => {
     if (!video) return;
@@ -120,9 +125,9 @@ export function useVideoPlayback({
       const d = Number.isFinite(duration) && duration > 0 ? duration : Number.POSITIVE_INFINITY;
       const c = Math.min(d, Math.max(0, t));
       video.currentTime = c;
-      setTime(c);
+      src.set(c);
     },
-    [video, duration],
+    [video, duration, src],
   );
 
   const onPlayingChange = useCallback(
@@ -151,12 +156,21 @@ export function useVideoPlayback({
     const t = rangeRef.current?.start ?? 0;
     video.pause();
     video.currentTime = t;
-    setTime(t);
-  }, [video]);
+    src.set(t);
+  }, [video, src]);
 
   const toggle = useCallback(() => {
     if (video) onPlayingChange(video.paused);
   }, [video, onPlayingChange]);
 
-  return { time, duration, playing, onTimeChange, onPlayingChange, onRestart, onRewind, toggle };
+  return {
+    clock: src.clock,
+    duration,
+    playing,
+    onTimeChange,
+    onPlayingChange,
+    onRestart,
+    onRewind,
+    toggle,
+  };
 }

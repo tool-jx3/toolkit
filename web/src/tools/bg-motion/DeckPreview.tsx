@@ -82,7 +82,6 @@ export function DeckPreview({
   const playback = usePlayback({
     duration: Math.max(tl.total, 0.0001),
     loop: true,
-    renderEachFrame: false,
   });
   const pb = useRef(playback);
   pb.current = playback;

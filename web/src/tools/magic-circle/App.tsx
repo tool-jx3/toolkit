@@ -3,10 +3,10 @@ import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { downloadText, pickFiles, readAsText } from '@/core/files';
 import { serializeProject, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
-  type ClockPlayback,
   type ExportPanelHandle,
   isEditableTarget,
   isFormControlTarget,
+  type Playback,
   ProjectMenu,
   ProjectMenuItem,
   playbackShortcuts,
@@ -318,11 +318,10 @@ const EditorMemo = memo(Editor);
 
 function Preview({ exportRef }: { exportRef: React.RefObject<ExportPanelHandle | null> }) {
   const anim = useProject((s) => s.data.animation);
-  const playback: ClockPlayback = usePlayback({
+  const playback: Playback = usePlayback({
     duration: anim.duration,
     loop: anim.plays === 0,
     autoPlay: false,
-    renderEachFrame: false,
   });
   const state = useRef(playback);
   state.current = playback;

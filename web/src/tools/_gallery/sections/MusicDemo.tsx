@@ -15,9 +15,17 @@ import {
   wavBlob,
 } from '@/core/audio';
 import { formatBytes } from '@/core/files';
-import { lyricAt, parseLyrics, stampLyrics } from '@/core/lyrics';
+import { type LyricLine, lyricAt, parseLyrics, stampLyrics } from '@/core/lyrics';
 import { encodeMovie, findMoviePlan } from '@/core/video';
-import { Button, Section, TextArea, Transport, useAudioPlayback } from '@/ui';
+import {
+  Button,
+  type PlaybackClock,
+  Section,
+  TextArea,
+  Transport,
+  useAudioPlayback,
+  usePlaybackTime,
+} from '@/ui';
 
 const clock = (t: number) => {
   const s = Math.max(0, Math.floor(t));
@@ -40,6 +48,21 @@ function demoSong(sr = 44100): PcmAudio {
   return { sampleRate: sr, channels: [a, a.slice()] };
 }
 
+/** 目前這一句與下一句（訂閱音樂的時鐘：播放中只有這一行在換句時重新 render） */
+function LyricNow({ clock, lines }: { clock: PlaybackClock; lines: readonly LyricLine[] }) {
+  const key = usePlaybackTime(clock, (t) => {
+    const { current, next } = lyricAt(lines, t);
+    return `${current ? lines.indexOf(current) : -1},${next ? lines.indexOf(next) : -1}`;
+  });
+  const [ci, ni] = key.split(',').map(Number);
+  return (
+    <p className="m-0 text-sm" data-testid="music-demo-line">
+      目前：{lines[ci]?.text ?? '—'}
+      <span className="text-muted">　下一句：{lines[ni]?.text ?? '—'}</span>
+    </p>
+  );
+}
+
 const SAMPLE_LYRICS =
   '[00:00.20] 擲出骰子\n[00:01.20] 命運開始轉動\n[00:02.40] 大成功！\n第四句還沒有時間';
 
@@ -54,7 +77,6 @@ export function MusicDemo() {
   const bars = useRef<HTMLCanvasElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
   const parsed = useMemo(() => parseLyrics(lyrics), [lyrics]);
-  const { current, next } = lyricAt(parsed.lines, playback.time);
 
   useEffect(() => () => (movie ? URL.revokeObjectURL(movie.url) : undefined), [movie]);
 
@@ -182,10 +204,7 @@ export function MusicDemo() {
           className="font-mono text-xs"
           onChange={(e) => setLyrics(e.target.value)}
         />
-        <p className="m-0 text-sm" data-testid="music-demo-line">
-          目前：{current?.text ?? '—'}
-          <span className="text-muted">　下一句：{next?.text ?? '—'}</span>
-        </p>
+        <LyricNow clock={playback.clock} lines={parsed.lines} />
         <p className="m-0 text-xs text-muted">
           讀到 {parsed.lines.length} 句、沒有時間的 {parsed.untimed} 行。
         </p>

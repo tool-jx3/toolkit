@@ -116,7 +116,6 @@ function StageTransport({ tl, closed }: { tl: StageTimeline; closed: boolean }) 
     duration: tl.total,
     loop: false,
     autoPlay: false,
-    renderEachFrame: false,
   });
   const stopAt = useRef<number | null>(null);
   const wasPlaying = useRef(false);
