@@ -52,8 +52,10 @@ import {
   useEditor,
   useMapPrefs,
   usePrefs,
+  useVttPrefs,
 } from '../stores';
 import { S } from '../strings';
+import { sanitizeVtt, type VttData } from '../vttData';
 import {
   addCell,
   commitCellLayer,
@@ -63,6 +65,7 @@ import {
   syncCellEntries,
 } from './cells';
 import { createDecorInstance, decorName, setDecorLoadedHandler, setUserDecors } from './decor';
+import { renderRegion } from './export';
 import { History, type Snapshot } from './history';
 import { asPreview, Hud } from './hud';
 import { type MapObj, mapLayers, setupFabric, snapshotWorldPosition } from './objects';
@@ -76,6 +79,7 @@ import {
   wallStroke,
 } from './patterns';
 import { computeSelection, layerRows, textStyleOf } from './sync';
+import { type ScanRaster, VttLayer } from './vtt';
 
 export type Category = 'simple' | 'ground' | 'wall' | 'room';
 
@@ -100,6 +104,8 @@ interface TwoPoint {
 }
 
 const DRAG_THRESHOLD = 6;
+/** 自動牆的點陣最多幾像素（大的地圖縮小畫） */
+const SCAN_MAX_PIXELS = 4_000_000;
 
 /** 觸控的指標事件（Fabric 預設用 pointer events；舊式的 TouchEvent 也算） */
 function isTouch(e: TPointerEvent): boolean {
@@ -128,6 +134,8 @@ export class MapEngine {
   cellSize = CELL_SIZE;
   nextLayerId = 10;
   layerCounters: Record<string, number> = {};
+  /** VTT 的牆與光源（規格 1.20） */
+  readonly vtt: VttLayer;
 
   private host: HTMLElement;
   private box: HTMLDivElement;
@@ -157,6 +165,10 @@ export class MapEngine {
   private fontsReady = new Set<string>();
   /** 文字編輯前的內容（編輯完比較有沒有改） */
   private textBefore: string | null = null;
+  /** 物件改了就加一（自動牆的點陣快取；VTT 的牆與光源改了不算） */
+  private contentRev = 0;
+  private vttPushing = false;
+  private scanCache: { rev: number; raster: ScanRaster } | null = null;
   /** 存檔、狀態列的通知 */
   onDirty: (() => void) | null = null;
   /** 在物件上按右鍵（已經選取它；視窗座標） */
@@ -196,6 +208,7 @@ export class MapEngine {
     });
     setPatternLoadedHandler(() => this.canvas.requestRenderAll());
     setDecorLoadedHandler(() => this.canvas.requestRenderAll());
+    this.vtt = new VttLayer(this);
     this.bindCanvasEvents();
     this.bindDomEvents();
     this.unsubs.push(
@@ -228,6 +241,11 @@ export class MapEngine {
       }),
       usePrefs.subscribe((s, prev) => {
         if (s.data.textFont !== prev.data.textFont) this.canvas.requestRenderAll();
+      }),
+      useVttPrefs.subscribe((s, prev) => {
+        if (this.tool !== 'vtt') return;
+        if (s.data.mode !== prev.data.mode) this.vtt.modeChanged();
+        else this.canvas.requestRenderAll();
       }),
       useEditor.subscribe((s, prev) => {
         if (s.exportMode === prev.exportMode) return;
@@ -269,7 +287,7 @@ export class MapEngine {
       this.gridType = data.gridType;
       this.cellSize = data.cellSize || CELL_SIZE;
       this.grid = mapGrid(this.gridType, this.cellSize);
-      const { canvas: json, viewportTransform, nextLayerId, layerCounters, ...rest } = data;
+      const { canvas: json, viewportTransform, nextLayerId, layerCounters, vtt, ...rest } = data;
       const prefs: MapPrefs = { ...mapPrefsNow(), ...rest } as MapPrefs;
       useMapPrefs.getState().replace(prefs);
       setUserPatterns(prefs.userPatterns);
@@ -282,6 +300,8 @@ export class MapEngine {
       if (viewportTransform) this.canvas.setViewportTransform(viewportTransform as TMat2D);
       else this.resetView();
       this.afterLoad();
+      this.vtt.load(vtt);
+      this.contentRev++;
       this.setTool('select');
     } finally {
       this.loading = false;
@@ -354,6 +374,8 @@ export class MapEngine {
       layerCounters: { ...this.layerCounters },
       viewportTransform: [...this.canvas.viewportTransform],
       canvas,
+      /* VTT 的牆與光源：沒有時不加這個欄位（既有的地圖資料逐位元組不變） */
+      ...(this.vtt.isEmpty() ? {} : { vtt: this.vtt.data() }),
     };
   }
 
@@ -392,6 +414,8 @@ export class MapEngine {
         canvas: rest,
         nextLayerId: this.nextLayerId,
         layerCounters: this.layerCounters,
+        /* VTT 的牆與光源：沒有時不加（既有的快照不變） */
+        ...(this.vtt.isEmpty() ? {} : { vtt: this.vtt.data() }),
       }),
       parts: (objects ?? []).map((o) => JSON.stringify(o)),
     };
@@ -402,9 +426,27 @@ export class MapEngine {
       canvas: object;
       nextLayerId: number;
       layerCounters: Record<string, number>;
+      vtt?: VttData;
     };
     this.nextLayerId = data.nextLayerId;
     this.layerCounters = { ...(data.layerCounters ?? {}) };
+    /*
+     * 物件都沒變（只有 VTT 的牆與光源改了）時不重新載入畫布：大的地圖圖片不必重新解碼，畫面也不會閃。
+     */
+    const now = this.snapshot();
+    const nowCanvas = (JSON.parse(now.head) as { canvas: unknown }).canvas;
+    if (
+      now.parts.length === s.parts.length &&
+      now.parts.every((p, i) => p === s.parts[i]) &&
+      JSON.stringify(nowCanvas) === JSON.stringify(data.canvas)
+    ) {
+      this.vtt.load(sanitizeVtt(data.vtt));
+      this.canvas.requestRenderAll();
+      this.sync();
+      return;
+    }
+    this.contentRev++;
+    this.vtt.load(sanitizeVtt(data.vtt));
     this.resetDraw();
     const vpt = [...this.canvas.viewportTransform] as TMat2D;
     this.canvas.discardActiveObject();
@@ -416,6 +458,7 @@ export class MapEngine {
   }
 
   private historyChanged(kind: 'push' | 'undo' | 'redo' | 'clear', name: string): void {
+    if (!this.vttPushing) this.contentRev++;
     const last =
       kind === 'undo'
         ? S.hist.undo(name)
@@ -436,6 +479,17 @@ export class MapEngine {
 
   push(name: string): void {
     this.history.push(name);
+  }
+
+  /** VTT 的牆與光源改了：記一步（自動牆的點陣不必重畫） */
+  pushVtt(name: string): void {
+    this.history.flush();
+    this.vttPushing = true;
+    try {
+      this.history.push(name);
+    } finally {
+      this.vttPushing = false;
+    }
   }
 
   pushDebounced(name: string): void {
@@ -863,6 +917,8 @@ export class MapEngine {
       ctx.strokeRect(this.snapPt.x - sz / 2, this.snapPt.y - sz / 2, sz, sz);
       ctx.restore();
     }
+    /* VTT 的牆與光源：只在 VTT 工具時畫（匯出圖片、縮圖不含） */
+    if (this.tool === 'vtt' && ed.exportMode !== 'pick') this.vtt.draw(ctx, v);
   }
 
   setExporting(v: { grid: boolean } | null): void {
@@ -910,6 +966,7 @@ export class MapEngine {
   /** 切換工具（F024）：取消進行中的作圖、物件能不能點、取消選取、格子／手繪對準最上面的圖層 */
   setTool(tool: ToolName): void {
     this.resetDraw();
+    this.vtt.reset();
     if (useEditor.getState().exportMode === 'pick')
       setEditor({ exportMode: 'off', exportRect: null });
     const c = this.canvas;
@@ -941,12 +998,17 @@ export class MapEngine {
     }
     c.defaultCursor = this.cursorFor(tool);
     setEditor({ tool });
+    if (tool === 'vtt') this.vtt.modeChanged();
     c.requestRenderAll();
     this.sync();
   }
 
   private cursorFor(tool: ToolName): string {
-    return tool === 'text' ? 'text' : tool === 'freehand' ? 'crosshair' : 'default';
+    return tool === 'text'
+      ? 'text'
+      : tool === 'freehand' || tool === 'vtt'
+        ? 'crosshair'
+        : 'default';
   }
 
   /** 物件能不能點（選取工具：全部；文字工具：只有文字） */
@@ -1250,6 +1312,10 @@ export class MapEngine {
       this.twoPointDown('export', p, e);
       return;
     }
+    if (this.tool === 'vtt') {
+      this.vtt.down(p, e);
+      return;
+    }
     if (this.tool === 'decor') {
       void this.placeDecor(p, e);
       return;
@@ -1289,6 +1355,10 @@ export class MapEngine {
     const cell = this.grid.cellAt(p.x, p.y);
     const cur = useEditor.getState().pointer;
     if (!cur || cur.col !== cell.col || cur.row !== cell.row) setEditor({ pointer: cell });
+    if (this.tool === 'vtt' && useEditor.getState().exportMode !== 'pick') {
+      this.vtt.move(p, e);
+      return;
+    }
     if (this.tool === 'decor' && useEditor.getState().exportMode !== 'pick') {
       void this.updateDecorPreview(p, e);
       return;
@@ -1325,6 +1395,10 @@ export class MapEngine {
   private onUp(e: TPointerEvent, sp: Point): void {
     if (this.pan || this.touch) return;
     const p = { x: sp.x, y: sp.y };
+    if (this.tool === 'vtt' && useEditor.getState().exportMode !== 'pick') {
+      this.vtt.up(p, e);
+      return;
+    }
     if (this.two?.pressed) {
       this.two.pressed = false;
       if (this.two.dragged) this.twoPointFinish(this.snap(p, e) ?? p);
@@ -1564,6 +1638,7 @@ export class MapEngine {
 
   /** 完成折線類的作圖（Enter、確定；F077）；沒有可以完成的時 false */
   finishDraw(): boolean {
+    if (this.tool === 'vtt') return this.vtt.endChain();
     const sub = this.subtool();
     const pts = this.points.map((p) => ({ x: p.x, y: p.y }));
     const n = pts.length;
@@ -1651,6 +1726,8 @@ export class MapEngine {
 
   /** 取消作圖（Esc、取消；匯出範圍也離開） */
   cancelDraw(): boolean {
+    if (this.tool === 'vtt' && useEditor.getState().exportMode !== 'pick')
+      return this.vtt.endChain();
     const had = !!this.two || this.points.length > 0 || !!this.cellStroke;
     if (useEditor.getState().exportMode === 'pick') {
       setEditor({ exportMode: 'off', exportRect: null });
@@ -2040,6 +2117,88 @@ export class MapEngine {
     } catch {
       return false;
     }
+  }
+
+  /**
+   * 對齊格線的地圖圖片（F214）：重取樣好的圖放在格子上（左上角＝第一條格線，或往左上偏移不完整的那一格），
+   * 縮放＝格子大小 ÷ 每格 px；放在最下層（底圖），不加陰影；縮放、平移到看得到整張。
+   */
+  async addMapImage(
+    dataUrl: string,
+    opts: { cellPx: number; left: number; top: number },
+  ): Promise<boolean> {
+    try {
+      const img = (await FabricImage.fromURL(dataUrl)) as unknown as MapObj;
+      const k = this.cellSize / Math.max(1, opts.cellPx);
+      img.set({
+        left: opts.left,
+        top: opts.top,
+        originX: 'left',
+        originY: 'top',
+        scaleX: k,
+        scaleY: k,
+        objectCaching: false,
+      });
+      this.addLayerObject(S.vtt.mapImage, img, { index: 0, plain: true });
+      const w = (img.width ?? 0) * k;
+      const h = (img.height ?? 0) * k;
+      this.fitWorld(opts.left, opts.top, w, h);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** 畫面中央的世界座標 */
+  viewCenter(): Pt {
+    const v = this.canvas.viewportTransform;
+    return { x: (this.canvas.width / 2 - v[4]) / v[0], y: (this.canvas.height / 2 - v[5]) / v[3] };
+  }
+
+  /**
+   * 自動牆用的點陣（F218、F219）：所有看得到的物件的範圍畫成一張圖（不含網格、選取框、VTT 的牆），
+   * 最多 400 萬像素（大的地圖縮小畫）。物件沒改時沿用上一次的。沒有物件時 null。
+   */
+  scanRaster(): ScanRaster | null {
+    if (this.scanCache && this.scanCache.rev === this.contentRev) return this.scanCache.raster;
+    let left = Number.POSITIVE_INFINITY;
+    let top = Number.POSITIVE_INFINITY;
+    let right = Number.NEGATIVE_INFINITY;
+    let bottom = Number.NEGATIVE_INFINITY;
+    for (const o of mapLayers(this.canvas)) {
+      if (!o.visible) continue;
+      const r = o.getBoundingRect();
+      left = Math.min(left, r.left);
+      top = Math.min(top, r.top);
+      right = Math.max(right, r.left + r.width);
+      bottom = Math.max(bottom, r.top + r.height);
+    }
+    if (!(right > left && bottom > top)) return null;
+    const rect = {
+      x: Math.floor(left),
+      y: Math.floor(top),
+      w: Math.ceil(right) - Math.floor(left),
+      h: Math.ceil(bottom) - Math.floor(top),
+    };
+    const scale = Math.min(1, Math.sqrt(SCAN_MAX_PIXELS / (rect.w * rect.h)));
+    const el = renderRegion(this.canvas, rect, {
+      scale,
+      background: 'transparent',
+      grid: false,
+      setExporting: (v) => this.setExporting(v),
+    });
+    const ctx = el.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+    const raster: ScanRaster = {
+      rgba: ctx.getImageData(0, 0, el.width, el.height).data,
+      w: el.width,
+      h: el.height,
+      rect,
+      sx: el.width / rect.w,
+      sy: el.height / rect.h,
+    };
+    this.scanCache = { rev: this.contentRev, raster };
+    return raster;
   }
 
   /* ================= 選取、移動 ================= */

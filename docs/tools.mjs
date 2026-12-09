@@ -442,10 +442,10 @@ export const TOOL_DOCS = {
   },
   'map-editor': {
     readme:
-      '在方格或六角格上畫戰鬥地圖與平面圖：地面、牆壁、房間、家具與地圖符號、格子填色、手繪與文字，可以群組與布林運算；也能依種子隨機產生村鎮（建築的室內擺好家具）與城市平面圖再接著改；地圖自動存在瀏覽器，選範圍匯出 PNG、JPEG、SVG',
+      '在方格或六角格上畫戰鬥地圖與平面圖：地面、牆壁、房間、家具與地圖符號、格子填色、手繪與文字，可以群組與布林運算；也能依種子隨機產生村鎮（建築的室內擺好家具）與城市平面圖再接著改；現成的戰鬥地圖圖片可以對齊格線，自動產生 VTT 用的牆、門、窗與光源；地圖自動存在瀏覽器，選範圍匯出 PNG、JPEG、SVG 或 .dd2vtt',
     attribution:
-      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生）',
-    legacy: '`6b497bd`（eugea-map-maker 沒有舊版，參考的原作 commit `a46c068`）',
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生）、[Santoro-Capital-UG/gridwallvtt](https://github.com/Santoro-Capital-UG/gridwallvtt)（MIT；2026-12 的地圖圖片對齊格線、VTT 的牆與光源、.dd2vtt 匯出）、[CyberDelaai/gridmap-ui](https://github.com/CyberDelaai/gridmap-ui)（MIT；格線的自動偵測）',
+    legacy: '`6b497bd`（eugea-map-maker、gridwallvtt、gridmap-ui 沒有舊版，參考的原作 commit `a46c068`、`42e9119`、`a26c788`）',
   },
   'ai-fail': {
     readme:

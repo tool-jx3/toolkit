@@ -186,7 +186,7 @@ export function exportFileName(
   r: { w: number; h: number },
   gridType: MapGridType,
   cellSize: number,
-  ext: 'png' | 'jpg' | 'svg',
+  ext: 'png' | 'jpg' | 'svg' | 'dd2vtt',
 ): string {
   const d = exportCellDims(r, gridType, cellSize);
   const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(1));

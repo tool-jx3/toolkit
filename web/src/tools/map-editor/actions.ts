@@ -53,6 +53,25 @@ export async function addImageFile(file: File, at?: { x: number; y: number }): P
   }
 }
 
+/** 對齊格線的地圖圖片放進地圖（F214、F215） */
+export async function placeMapImage(r: {
+  dataUrl: string;
+  cellPx: number;
+  place: { x: number; y: number };
+  cols: number;
+  rows: number;
+}): Promise<boolean> {
+  const eng = getEngine();
+  if (!eng) return false;
+  const ok = await eng.addMapImage(r.dataUrl, {
+    cellPx: r.cellPx,
+    left: r.place.x * eng.cellSize,
+    top: r.place.y * eng.cellSize,
+  });
+  flashStatus(ok ? S.calib.done(Math.round(r.cols), Math.round(r.rows)) : S.vtt.status.imageFailed);
+  return ok;
+}
+
 export function undo(): void {
   void getEngine()?.undo();
 }

@@ -33,7 +33,8 @@ export type ToolName =
   | 'room'
   | 'decor'
   | 'freehand'
-  | 'text';
+  | 'text'
+  | 'vtt';
 
 export const TOOL_NAMES: readonly ToolName[] = [
   'select',
@@ -51,6 +52,7 @@ export const TOOL_NAMES: readonly ToolName[] = [
   'decor',
   'freehand',
   'text',
+  'vtt',
 ];
 
 /** 實際的作圖種類（地面、牆壁、房間的子工具） */
@@ -66,7 +68,8 @@ export type Subtool =
   | 'curve-closed'
   | 'decor'
   | 'freehand'
-  | 'text';
+  | 'text'
+  | 'vtt';
 
 export type CellMode = 'pen' | 'eraser' | 'fill';
 
@@ -95,7 +98,8 @@ export interface Prefs {
   textFont: string;
   textSize: number;
   cellMode: CellMode;
-  exportFormat: 'png' | 'jpeg' | 'svg';
+  /** 2026-12-09：加 dd2vtt（Universal VTT，F225） */
+  exportFormat: 'png' | 'jpeg' | 'svg' | 'dd2vtt';
   exportBg: 'transparent' | 'white';
   exportGrid: boolean;
   /** 屬性面板的分頁 */
@@ -132,6 +136,65 @@ export const DEFAULT_PREFS: Prefs = {
 };
 
 export const usePrefs = createPreviewStore<Prefs>('map-editor', DEFAULT_PREFS);
+
+/* ---------- VTT 的牆與光源（2026-12-09，規格 1.20）：工具的設定，所有地圖共用，另一個鍵 ---------- */
+
+/** 畫牆、門窗（點一下切換、沿著牆拖曳開門）、點房間、光源、看視線、擦掉 */
+export type VttMode = 'draw' | 'portal' | 'room' | 'light' | 'sight' | 'erase';
+export const VTT_MODES: readonly VttMode[] = ['draw', 'portal', 'room', 'light', 'sight', 'erase'];
+
+export interface VttPrefs {
+  mode: VttMode;
+  /** 自動牆：暗的門檻（亮度 0～255） */
+  threshold: number;
+  /** 簡化（世界座標 px） */
+  simplify: number;
+  /** 點房間：顏色的容許度（0～100） */
+  tolerance: number;
+  /** 新的光源：半徑（格）、顏色 */
+  lampRange: number;
+  lampColor: string;
+  /** 試光的半徑（格） */
+  torchRange: number;
+  /** 視線預覽（光源與看視線時，看不到的地方變暗） */
+  fog: boolean;
+  /** .dd2vtt 裡的圖的格式 */
+  uvttImage: 'png' | 'webp';
+}
+
+export const DEFAULT_VTT_PREFS: VttPrefs = {
+  mode: 'draw',
+  threshold: 105,
+  simplify: 6.5,
+  tolerance: 16,
+  lampRange: 4,
+  lampColor: '#f5a623',
+  torchRange: 6,
+  fog: true,
+  uvttImage: 'png',
+};
+
+/** localStorage `trpg-toolkit:map-editor:vtt:preview`（F089 的作圖設定以外另一個鍵，既有的鍵不變） */
+export const useVttPrefs = createPreviewStore<VttPrefs>('map-editor:vtt', DEFAULT_VTT_PREFS);
+
+/** 面板的統計（牆、門、窗、光源、可能漏光的縫）與處理中 */
+export interface VttStatus {
+  walls: number;
+  doors: number;
+  windows: number;
+  lights: number;
+  gaps: number;
+  busy: boolean;
+}
+
+export const useVttStatus = create<VttStatus>(() => ({
+  walls: 0,
+  doors: 0,
+  windows: 0,
+  lights: 0,
+  gaps: 0,
+  busy: false,
+}));
 
 /* ---------- 自動儲存的開關（沿用舊版的鍵 trpg_autoSaveEnabled；F173） ---------- */
 

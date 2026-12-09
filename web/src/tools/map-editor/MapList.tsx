@@ -7,6 +7,7 @@ import {
   Dices,
   Download,
   FileJson,
+  ImageUp,
   Map as MapIcon,
   Pencil,
   Plus,
@@ -27,9 +28,11 @@ import {
   useToast,
   WindowDrop,
 } from '@/ui';
+import { CalibrateDialog } from './CalibrateDialog';
 import { GenerateDialog } from './GenerateDialog';
 import { formatMapDate, type MapMeta, mapJsonFileName } from './model';
 import { NewMapDialog, todayLabel } from './NewMapDialog';
+import { setPendingImage } from './runtime';
 import {
   createMap,
   deleteMap,
@@ -61,6 +64,8 @@ export function MapList({ onOpen, flash, onFlashShown }: MapListProps) {
   const [migrated, setMigrated] = useState(0);
   const [creating, setCreating] = useState(false);
   const [generating, setGenerating] = useState(false);
+  /* 從地圖圖片（F215）：選好的圖 */
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [renaming, setRenaming] = useState<MapMeta | null>(null);
   const toast = useToast();
   const confirm = useConfirm();
@@ -174,6 +179,17 @@ export function MapList({ onOpen, flash, onFlashShown }: MapListProps) {
         </Button>
         <Button icon={<Dices />} onClick={() => setGenerating(true)} title={S.gen.dialog.openHint}>
           {S.gen.dialog.open}
+        </Button>
+        <Button
+          icon={<ImageUp />}
+          onClick={async () => {
+            const [f] = await pickFiles({ accept: 'image/*' });
+            if (f) setImageFile(f);
+          }}
+          title={S.list.fromImageHint}
+          data-testid="list-from-image"
+        >
+          {S.list.fromImage}
         </Button>
         <Button icon={<FileJson />} onClick={() => void pickJson()}>
           {S.list.importJson}
@@ -290,6 +306,18 @@ export function MapList({ onOpen, flash, onFlashShown }: MapListProps) {
         }}
       />
       <GenerateDialog open={generating} onOpenChange={setGenerating} onCreated={onOpen} />
+      <CalibrateDialog
+        file={imageFile}
+        create
+        onClose={() => setImageFile(null)}
+        onPickAnother={setImageFile}
+        onConfirm={async (r) => {
+          const meta = await createMap(r.name, 'square');
+          setPendingImage(meta.id, r);
+          setImageFile(null);
+          onOpen(meta.id);
+        }}
+      />
       <RenameDialog
         target={renaming}
         onClose={() => setRenaming(null)}
