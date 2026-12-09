@@ -9,7 +9,7 @@
 
 ## 進行中
 
-- 內部改善：小毛病一批（status-bar 頁首、LayoutCanvas 工具列、陀螺儀提示、刮刮卡匯出 HTML、分享對話框的焦點、CSV 公式注入）、播放元件的後續（`renderEachFrame`、音樂與影片的時鐘）、e2e 偶發失敗（relation-chart、map-fx、text-fx）。
+- 內部改善：小毛病一批（status-bar 頁首、LayoutCanvas 工具列、陀螺儀提示、刮刮卡匯出 HTML、分享對話框的焦點、CSV 公式注入）、e2e 偶發失敗（relation-chart、map-fx、text-fx）。
 
 ## 一、已收錄工具的原作更新
 
@@ -380,3 +380,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-09：完成並移出清單——新工具「大圖分割器」（image-split，G5；參考 chirorutyoco/split-compress-tool，repo 只有 README 與 exe，未授權，只參考 README 寫的功能）：大地圖、全景背景切成 CCFOLIA 上傳得了的塊（預設每塊 1280 × 720 以內、未滿 1,000,000 位元組，可以改），原解析度、拼回去逐像素相同，太大的塊整張圖換更細的格子；PNG／JPG／WebP、APNG、動態 WebP、GIF；塊的邊界對齊盤面的格子、位置清單、ZIP 與 CCFOLIA 房間 ZIP（新的場景或螢幕面板）。還沒做的在第三節。
 - 2026-12-09：完成並移出清單——map-editor 的地圖圖片與 VTT 的牆與光源（gridwallvtt `42e9119`＋gridmap-ui `a26c788`，規格 1.20、3.8、D57～D70）：第三節 gridwallvtt、gridmap-ui 兩列改寫成還沒做的部分，eugea-map-maker 那一列拿掉 `.dd2vtt`。
 - 2026-12-09：完成並移出清單——離開頁面時寫 IndexedDB 不丟（`core/storage` 的 `idbWriteNow`／`idbSetNow` 寫完就提交；tile-map、map-editor、psd-studio；`internal/2026-12-idb.md`）：改了東西馬上關分頁、重新整理、換網址，驗證者加負載 360 次改版前丟 166 次、改版後 0 次；平常存檔的內容與鍵不變。上一頁快取的實機確認在第一節。
+- 2026-12-09：完成並移出清單——播放元件的後續（`internal/2026-12-play.md` 7.2）：`usePlayback` 收掉每格重新 render 的舊寫法（27 個呼叫都已是時鐘），`Transport` 只收 `clock`；音樂與影片的播放也改用時鐘（新的 `createPlaybackClock`），播放中每次 commit render 的元件數 music-frame 62 → 1、lyric-fx 171 → 1、video-anim 188 → 5；匯出逐位元組相同。
