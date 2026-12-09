@@ -504,6 +504,8 @@ export const S = {
   undo: '復原',
   redo: '重做',
   resetAll: '全部重來',
+  /** 窄畫面時「專案」選單裡的項目（F117，2026-12-09） */
+  resetAllItem: '全部重來…',
   resetConfirm: {
     title: '全部重來？',
     description:
