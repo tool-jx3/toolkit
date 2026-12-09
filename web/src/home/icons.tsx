@@ -34,6 +34,7 @@ import {
   Frame,
   Gamepad2,
   Gauge,
+  Grid2x2,
   Grid2x2Check,
   Grid3x3,
   Headphones,
@@ -153,6 +154,7 @@ const ICONS: Record<string, LucideIcon> = {
   'scenario-text': TextQuote,
   'ccfolia-batch': UsersRound,
   'table-buttons': SquareMousePointer,
+  'image-split': Grid2x2,
   /* G6 劇本與紀錄 */
   'scenario-editor': BookOpen,
   'coc-typesetter': Newspaper,

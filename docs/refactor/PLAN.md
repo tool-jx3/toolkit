@@ -18,7 +18,7 @@
 ## 2. 重構開始時的盤點（2026-09，之後不再補）
 
 目前的工具清單以 registry（`web/src/registry.ts`）為準，見第 3 節與 README。這張表是重構開始時的 43 個工具；
-最後 10 列（combat-tracker 以後）是 2026-11～12 新收錄時補的，之後新收錄的工具只記在 6.1。
+最後 12 列（combat-tracker 以後）是 2026-11～12 新收錄時補的，之後新收錄的工具只記在 6.1。
 
 | 工具 id | 名稱 | 靈感來源 | 原授權 | 群組 |
 |---|---|---|---|---|
@@ -91,7 +91,7 @@
 | G2 轉場與動態 | 時間軸、遮罩與轉場、圖片動態 | apng-wipe、scene-transition、loading-maker、bg-motion、screenshot-fx、char-cutin |
 | G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker |
 | G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame |
-| G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons |
+| G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split |
 | G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print |
 | G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card |
 | G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer |
@@ -307,6 +307,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | mystery-cast | 謀殺之謎配役（2026-12-06 另外加入；角色〔名字、一句介紹、性別、難度、必選、GM 備註、貼上清單〕；玩家與希望〔希望順位：拖曳、↑↓ 按鈕、Alt＋↑／↓，依序點「排進希望」、不想要、鎖定〕；配對〔總名次最小＝匈牙利法，同分依種子、說明是不是唯一；公平隨機＝隨機順序輪流挑，限「挑了還配得完」；沒排的角色算剩下名次的平均；玩家多時觀眾、角色多時沒人演與必選；配不出來時最少的不想要並用 Hall 定理的反例說明卡在哪裡〕；結果表的鎖頭、滿意度摘要、希望一覽；收集希望〔填寫連結只有公開的資訊、填寫頁與草稿、回覆碼〔Discord 不會改的字母〕、貼上回覆碼新加或更新〕；文字〔純文字／Discord〕、PNG、專案檔；共用層沒有改） | azumay-ybk/Madamisu_haiyaku | 未授權（只有點子） | G9 | ✅ | ✅ | ✅ | ✅ |
 | card-print | 卡牌與小冊子列印（2026-12-06 另外加入；卡牌：圖片與 ZIP、張數、共用與各自的背面、27 種尺寸與自訂、填滿／完整放進／拉伸與自動轉向、7 種紙與自訂、留白、間距、出血〔延伸邊緣／圖片已含出血〕、自動或自訂每頁張數、直放／橫放、頁邊短線／整條細線／角落標記、長邊翻／短邊翻／只印正面、偏移校正與對位測試頁、預覽、PDF〔原圖直接嵌入〕；小冊子：騎馬釘／分台、空白頁〔最後／封底之前〕、放進半張／實際大小、中縫、爬移、短邊翻／長邊翻、偏移、預覽與頁序表、PDF〔原稿的頁向量嵌入〕；頁序照摺紙的順序更正原作 8 頁以上的錯誤；自動儲存、專案檔〔附圖與 PDF〕、復原） | mephitrpg/rpg-cards＋lukaszlasek/imposition-imp | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
 | table-buttons | 隨機表按鈕產生器（2026-12-09 另外加入；CCFOLIA 的螢幕面板＋點擊動作送出 `/roll-table`：隨機表〔表名、骰子算式 NDM／D66、骰值可寫範圍、缺少／重複／超出的檢查、補上缺的骰值、讀入指令／TXT／choice〕、試擲與機率、指令與 TXT；按鈕圖〔8 組範本、大小〔格〕、字型、文字外框、39 個圖示、純色／漸層／透明、實線／雙線／虛線邊框、圓角、底圖〕、PNG 與 ZIP；盤面〔拖曳吸附、方向鍵、對齊、等間隔、自動排列〕；只有面板的房間 ZIP、加進既有的房間 ZIP〔房間資料只插入、其他原本的檔逐位元組相同、原本沒有 `.token` 時加一個〕；自動儲存、專案檔、復原） | Tetoriapot/scenebutton-maker | 未授權 | G5 | ✅ | ✅ | ✅ | ✅ |
+| image-split | 大圖分割器（2026-12-09 另外加入；切法〔均分、對齊整格〔1 格＝N px〕、右下補邊到整格〕、每塊的上限〔寬高、檔案大小未滿，預設照原作 README〕、依實際編出來的大小整張圖換更細的格子〔最多 400 塊〕；縮放〔比例、指定寬度〕；格式〔照原檔、PNG〔≤ 256 色自動調色盤，逐像素無損〕、JPG〔品質、底色〕、WebP〔無損／品質〕〕；動圖〔APNG、動態 WebP、GIF：每一塊同樣格數、延遲、播放次數〕；位置清單〔每塊左上角的格座標、相鄰的塊相差幾格〕、ZIP、單塊下載；CCFOLIA 房間 ZIP〔只追加：新的場景〔共用標記、盤面大小配合〕或螢幕面板〕；解碼與編碼在 Worker；自動儲存、專案檔〔附原圖〕、復原；共用層沒有改） | chirorutyoco／ココフォリア用 分割圧縮ツール | 未授權（只參考 README） | G5 | ✅ | ✅ | ✅ | ✅ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 

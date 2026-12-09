@@ -1180,6 +1180,18 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/Tetoriapot/scenebutton-maker',
     },
   },
+  {
+    id: 'image-split',
+    name: '大圖分割器',
+    summary:
+      '把大地圖、全景背景切成 CCFOLIA 上傳得了的塊（預設每塊 1280 × 720 以內、未滿 1 MB，可以改）：原解析度、拼回去無縫，太大的塊自動切得更細；PNG、JPG、WebP 與 APNG、動態 WebP、GIF 動圖都能切，切之前可以縮放。塊的邊界對齊盤面的格子，列出每塊在盤面上的位置，匯出 ZIP，或讀進房間就拼好的 CCFOLIA 房間 ZIP。',
+    group: 'G5',
+    status: 'live',
+    inspiration: {
+      name: 'chirorutyoco／ココフォリア用 分割圧縮ツール',
+      url: 'https://github.com/chirorutyoco/split-compress-tool',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
