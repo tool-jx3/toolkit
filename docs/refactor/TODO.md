@@ -157,10 +157,6 @@
 - 共用層小修（2026-12）沒做的：工具自己寫的 1024 進位的大小（ccfolia-batch、scenario-text、room-zip、log-converter、video-anim、apng-wipe、bg-motion、foreground-frame、relation-chart、scenario-editor、psd-studio、rpg-screenshot 的字型大小；上限與顯示各自一致，要統一成 10⁶ 時上限也要跟著改；主控裁定 D5 照現在的做法）。紀錄見 [internal/2026-12-shared.md](internal/2026-12-shared.md)。
 - log-converter 混用兩套大小的單位：頭像合計自己以 1024 算（`panels.tsx` 的顏色門檻 5 MiB／1 MiB、分檔提示「目前頭像共 N KB」、`images.ts` 每張的 KB），合計的數字卻走共用的 `formatLimitBytes`（10⁶）；字型大小走共用的 `formatBytes`（10⁶）。統一時門檻與說明一起改（共用層小修 D5 的延伸，2026-12-06 驗證時發現）。
 
-- 動畫預覽不要每格重繪的後續（2026-12-06，`internal/2026-12-play.md`）：`usePlayback` 的 `renderEachFrame` 預設還是 true（舊的寫法，現在沒有工具用）；
-  驗證、合併之後可以把預設改成 false 或拿掉舊的寫法。`useAudioPlayback`（music-frame、lyric-fx 有音樂時）、`useVideoPlayback`（video-anim）
-  播放中仍然每格 setState，可以照同樣的作法給它們一個時鐘（`PlaybackClock`），Transport 已經會自己訂閱。
-
 ## 四、先觀察
 
 - HTML-in-Canvas（`<canvas layoutsubtree>`＋`drawElementImage`，Chrome 的 origin trial）：可以把真的 HTML／CSS 畫進 canvas，

@@ -204,7 +204,7 @@ function Bar({ tl }: { tl: Timeline }) {
   const multi = n >= 2;
   const markW = markWidth(n, zoom);
   const dur = tlDuration(tl);
-  const pb = usePlayback({ duration: dur, loop: false, autoPlay: false, renderEachFrame: false });
+  const pb = usePlayback({ duration: dur, loop: false, autoPlay: false });
   /** 預覽中（播放或拖過時間軸）：時間軸的時間 → 位置 → 畫布 */
   const preview = useRef(false);
   const pbRef = useRef(pb);

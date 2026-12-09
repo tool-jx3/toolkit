@@ -1,16 +1,17 @@
 // @vitest-environment jsdom
 /**
- * usePlayback 的「不每格重繪」寫法（2026-12，renderEachFrame: false）：
+ * usePlayback 的「不每格重繪」（2026-12；2026-12-09 起只有這一種寫法）：
  * - 播放中、拖時間軸時呼叫 usePlayback 的元件不重新 render；時間從 clock 讀、訂閱。
- * - usePlaybackFrame（每格自己畫）、usePlaybackTime（小元件訂閱）、Transport 的 clock。
+ * - usePlaybackFrame（每格自己畫）、usePlaybackTime（小元件訂閱）、Transport 的 clock、createPlaybackClock。
  * - 改時間的同時播放／暫停時，訂閱者讀到的 playing 和時間一致（等 React 畫上去才通知）。
- * - clock／held 的競態（usePlayback.test.tsx 的舊寫法測試）同樣成立。
+ * - clock／held 的競態另見 usePlayback.test.tsx。
  */
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { useCallback, useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  type ClockPlayback,
+  createPlaybackClock,
+  type Playback,
   type PlaybackClock,
   type PlaybackOptions,
   Transport,
@@ -75,16 +76,14 @@ function fakeFrames() {
   };
 }
 
-type Opts = Omit<PlaybackOptions, 'renderEachFrame'>;
-
-/** 呼叫 usePlayback（不每格重繪）的元件：記下 render 次數；訂閱者記下通知的時間與當時畫上去的 playing */
-function setup(opts: Opts) {
+/** 呼叫 usePlayback 的元件：記下 render 次數；訂閱者記下通知的時間與當時畫上去的 playing */
+function setup(opts: PlaybackOptions) {
   const renders = { n: 0 };
   const seen: { t: number; playing: boolean }[] = [];
   const hook = renderHook(
-    (o: Opts) => {
+    (o: PlaybackOptions) => {
       renders.n++;
-      const pb = usePlayback({ ...o, renderEachFrame: false });
+      const pb = usePlayback(o);
       const playing = useRef(pb.playing);
       playing.current = pb.playing;
       const draw = useCallback((t: number) => seen.push({ t, playing: playing.current }), []);
@@ -100,7 +99,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('usePlayback（renderEachFrame: false）', () => {
+describe('usePlayback（時間在時鐘、不每格重繪）', () => {
   it('播放中不重新 render；clock.time 每格前進、訂閱者每格收到；回傳值沒有 time', () => {
     const clock = fakeFrames();
     const { result, renders, seen } = setup({ duration: 3, autoPlay: true });
@@ -126,21 +125,6 @@ describe('usePlayback（renderEachFrame: false）', () => {
     act(() => clock.frame(20));
     expect(seen.length).toBe(n + 1);
     expect(seen.at(-1)?.t).toBeCloseTo(0.14, 6);
-  });
-
-  it('從頭播放：迴圈在 React 重新繪製前先跑一格，也不會用舊的時間蓋掉歸零', () => {
-    const clock = fakeFrames();
-    const { result } = setup({ duration: 3, autoPlay: true });
-    clock.run(60, 20);
-    expect(result.current.clock.time).toBeCloseTo(1.2, 6);
-    act(() => {
-      result.current.onRestart();
-      clock.frame(20);
-    });
-    expect(result.current.clock.time).toBe(0);
-    expect(result.current.playing).toBe(true);
-    clock.run(5, 20);
-    expect(result.current.clock.time).toBeCloseTo(0.1, 6);
   });
 
   it('改時間（onTimeChange）同樣不會被迴圈蓋掉；單純改時間立刻通知（拖時間軸跟手）', () => {
@@ -277,9 +261,7 @@ describe('usePlayback（renderEachFrame: false）', () => {
         thrown.push(e);
       }
     });
-    const { result } = renderHook(() =>
-      usePlayback({ duration: 3, autoPlay: true, renderEachFrame: false }),
-    );
+    const { result } = renderHook(() => usePlayback({ duration: 3, autoPlay: true }));
     const got: number[] = [];
     const off1 = result.current.clock.subscribe(() => {
       throw new Error('壞掉的訂閱者');
@@ -291,14 +273,6 @@ describe('usePlayback（renderEachFrame: false）', () => {
     expect(result.current.clock.time).toBeCloseTo(0.1, 6);
     off1();
     off2();
-  });
-
-  it('舊的寫法（預設）照舊每格更新 time，也有 clock', () => {
-    const clock = fakeFrames();
-    const { result } = renderHook(() => usePlayback({ duration: 3, autoPlay: true }));
-    clock.run(10, 20);
-    expect(result.current.time).toBeCloseTo(0.2, 6);
-    expect(result.current.clock.time).toBeCloseTo(0.2, 6);
   });
 });
 
@@ -358,7 +332,7 @@ describe('usePlaybackFrame', () => {
 });
 
 describe('usePlaybackTime 與 Transport 的 clock', () => {
-  function Bar({ playback }: { playback: ClockPlayback }) {
+  function Bar({ playback }: { playback: Playback }) {
     return (
       <UiProvider>
         <Transport
@@ -377,7 +351,7 @@ describe('usePlaybackTime 與 Transport 的 clock', () => {
     let parentRenders = 0;
     function Host() {
       parentRenders++;
-      const pb = usePlayback({ duration: 3, autoPlay: true, renderEachFrame: false });
+      const pb = usePlayback({ duration: 3, autoPlay: true });
       return <Bar playback={pb} />;
     }
     render(<Host />);
@@ -395,26 +369,6 @@ describe('usePlaybackTime 與 Transport 的 clock', () => {
     expect(screen.getByTestId('transport-time')).toHaveTextContent('1.23／3.00 秒');
   });
 
-  it('給了 time 時照舊用 time（舊的寫法），不訂閱時鐘', () => {
-    const onTime = vi.fn();
-    const clockLike: PlaybackClock = { time: 2.5, subscribe: () => () => {} };
-    render(
-      <UiProvider>
-        <Transport
-          time={0.5}
-          clock={clockLike}
-          duration={3}
-          playing={false}
-          onTimeChange={onTime}
-          onPlayingChange={() => {}}
-        />
-      </UiProvider>,
-    );
-    expect(screen.getByTestId('transport-time')).toHaveTextContent('0.50／3.00 秒');
-    fireEvent.keyDown(screen.getByRole('slider', { name: '時間軸' }), { key: 'PageUp' });
-    expect(onTime).toHaveBeenLastCalledWith(1.5);
-  });
-
   it('select：選出的值沒變就不重新 render', () => {
     const clock = fakeFrames();
     let inner = 0;
@@ -424,7 +378,7 @@ describe('usePlaybackTime 與 Transport 的 clock', () => {
       return <span data-testid="sec">{s}</span>;
     }
     function Host() {
-      const pb = usePlayback({ duration: 5, autoPlay: true, renderEachFrame: false });
+      const pb = usePlayback({ duration: 5, autoPlay: true });
       return <Seconds c={pb.clock} />;
     }
     render(<Host />);
@@ -435,5 +389,49 @@ describe('usePlaybackTime 與 Transport 的 clock', () => {
     /* clock 是 null 時以 0 秒計 */
     const { result } = renderHook(() => usePlaybackTime(null, (t) => t + 1));
     expect(result.current).toBe(1);
+  });
+});
+
+describe('createPlaybackClock', () => {
+  it('set：寫入並通知，時間沒變時不通知；直接寫 time 不通知，notify() 才送出；取消訂閱', () => {
+    const src = createPlaybackClock(1);
+    const got: number[] = [];
+    const off = src.clock.subscribe((t) => got.push(t));
+    expect(src.clock.time).toBe(1);
+    src.set(1);
+    expect(got).toEqual([]);
+    src.set(2);
+    src.set(2);
+    expect(got).toEqual([2]);
+    src.time = 3;
+    expect(src.clock.time).toBe(3);
+    expect(got).toEqual([2]);
+    src.notify();
+    src.notify();
+    expect(got).toEqual([2, 3]);
+    off();
+    src.set(4);
+    expect(got).toEqual([2, 3]);
+  });
+
+  it('訂閱者出錯不會中斷寫入的一方與其他訂閱者（錯誤延到之後丟出）', () => {
+    const thrown: unknown[] = [];
+    vi.stubGlobal('queueMicrotask', (fn: () => void) => {
+      try {
+        fn();
+      } catch (e) {
+        thrown.push(e);
+      }
+    });
+    const src = createPlaybackClock();
+    const got: number[] = [];
+    src.clock.subscribe(() => {
+      throw new Error('壞掉的訂閱者');
+    });
+    src.clock.subscribe((t) => got.push(t));
+    src.set(0.5);
+    src.set(0.75);
+    expect(got).toEqual([0.5, 0.75]);
+    expect(thrown).toHaveLength(2);
   });
 });

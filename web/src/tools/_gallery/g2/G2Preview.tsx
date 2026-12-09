@@ -98,7 +98,6 @@ function TransitionView() {
     loop: true,
     loopGap: s.loop ? 0 : 1.2,
     autoPlay: pauseAt === null ? undefined : false,
-    renderEachFrame: false,
   });
   const { onTimeChange } = playback;
   useEffect(() => {
@@ -197,7 +196,7 @@ function MotionView() {
   }, []);
   const source = useMemo(() => createMotionSource(s, image), [s, image]);
   /* 依循環設定：不循環時播完停在最後 */
-  const playback = usePlayback({ duration: source.duration, loop: s.loop, renderEachFrame: false });
+  const playback = usePlayback({ duration: source.duration, loop: s.loop });
   const draw = useCallback(
     (t: number) => {
       const ctx = canvas.current?.getContext('2d');

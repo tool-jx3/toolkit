@@ -11,12 +11,14 @@ import {
   type ExportSettings,
   Field,
   FieldRow,
+  type PlaybackClock,
   Select,
   Slider,
   Stage,
   Toggle,
   Tooltip,
   Transport,
+  usePlaybackTime,
   useWebpSupport,
   withShortcut,
 } from '@/ui';
@@ -126,7 +128,12 @@ function FormatOptions({ format, disabled }: { format: OutputFormat; disabled: b
   return null;
 }
 
-/** 影片預覽＋播放列＋選取區間（播放中每個畫面更新，所以和匯出區分開） */
+/** 目前的時間（訂閱影片的時鐘：播放中只有這一小塊跟著時間重新 render） */
+function CurrentSeconds({ clock }: { clock: PlaybackClock }) {
+  return usePlaybackTime(clock, S.seconds2);
+}
+
+/** 影片預覽＋播放列＋選取區間（時間不進 state：播放中只有播放列的時間軸與「目前」跟著時間更新） */
 function Player() {
   const video = useSession((s) => s.video);
   const start = useSession((s) => s.start);
@@ -204,7 +211,7 @@ function Player() {
           {(
             [
               [S.startLabel, start, 'start'],
-              [S.currentLabel, playback.time, 'current'],
+              [S.currentLabel, null, 'current'],
               [S.endLabel, end, 'end'],
               [S.lengthLabel, Math.max(0, end - start), 'length'],
             ] as const
@@ -212,7 +219,7 @@ function Player() {
             <div key={id} className="flex gap-1">
               <dt>{label}</dt>
               <dd className="m-0 font-medium text-fg" data-testid={`range-${id}`}>
-                {S.seconds2(v)}
+                {v === null ? <CurrentSeconds clock={playback.clock} /> : S.seconds2(v)}
               </dd>
             </div>
           ))}

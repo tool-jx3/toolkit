@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Keyframe } from '@/core/timeline';
 import {
   animationFormats,
+  createPlaybackClock,
   ExportPanel,
   Stage,
   type StageAnyBackgroundKind,
@@ -183,8 +184,9 @@ describe('Transport（G2 加的）', () => {
   it('有 onRateChange 才顯示預覽速度；影格表時 ←／→ 跳到每格開頭', () => {
     const onTime = vi.fn();
     const onRate = vi.fn();
+    const time = createPlaybackClock(0.05);
     const props = {
-      time: 0.05,
+      clock: time.clock,
       duration: 1,
       playing: false,
       onTimeChange: onTime,
@@ -210,11 +212,11 @@ describe('Transport（G2 加的）', () => {
     const slider = screen.getByRole('slider', { name: '時間軸' });
     fireEvent.keyDown(slider, { key: 'ArrowRight' });
     expect(onTime).toHaveBeenLastCalledWith(0.1);
+    act(() => time.set(0.4));
     rerender(
       <UiProvider>
         <Transport
           {...props}
-          time={0.4}
           rate={1.5}
           onRateChange={onRate}
           frames={[{ ms: 100 }, { ms: 300 }, { ms: 600 }]}

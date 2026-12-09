@@ -8,10 +8,10 @@ import { useShallow } from 'zustand/react/shallow';
 import { historyGesture } from '@/core/storage';
 import {
   Button,
-  type ClockPlayback,
   cn,
   IconButton,
   NumberInput,
+  type Playback,
   type PlaybackClock,
   Transport,
   usePlaybackTime,
@@ -264,7 +264,7 @@ function Tracks({ clock, onSeek }: { clock: PlaybackClock; onSeek: (t: number) =
   );
 }
 
-export function Timeline({ playback }: { playback: ClockPlayback }) {
+export function Timeline({ playback }: { playback: Playback }) {
   const animation = useProject((s) => s.data.animation);
   const collapsed = useUi((s) => s.timelineCollapsed);
   const g = historyGesture(useProject);

@@ -457,7 +457,7 @@ export function ImageFxPreview<F extends FrameBase, S extends FxDoc<F>>({
   const H = layout.canvas.height;
   const tl = useMemo(() => buildTimeline(s.timing, s.frames, kit, s.camera), [s, kit]);
   const total = tl.total;
-  const playback = usePlayback({ duration: total, loop, autoPlay: false, renderEachFrame: false });
+  const playback = usePlayback({ duration: total, loop, autoPlay: false });
   const { onTimeChange, pause, onRestart, clock } = playback;
 
   /* 平常停在結尾：開頁時、停在結尾時總長變了 */

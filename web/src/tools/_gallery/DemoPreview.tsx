@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { type AnimationSource, drawFrame, exportAnimation } from '@/core/timeline';
 import {
   animationFormats,
-  type ClockPlayback,
   ExportPanel,
+  type Playback,
   Stage,
   Transport,
   usePlaybackFrame,
@@ -13,16 +13,10 @@ import { S } from './strings';
 
 /**
  * 預覽：Stage 裡的 canvas＋Transport＋ExportPanel（實作者照這個組合寫動畫工具）。
- * 播放用 `usePlayback({ …, renderEachFrame: false })`：畫布用 `usePlaybackFrame` 每格自己畫，Transport 自己訂閱時間，
+ * 播放用 `usePlayback({ … })`：畫布用 `usePlaybackFrame` 每格自己畫，Transport 自己訂閱時間，
  * 播放中這個元件與整頁都不會重新 render。
  */
-export function DemoPreview({
-  source,
-  playback,
-}: {
-  source: AnimationSource;
-  playback: ClockPlayback;
-}) {
+export function DemoPreview({ source, playback }: { source: AnimationSource; playback: Playback }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const webp = useWebpSupport();
   /* 字型載入完成時重畫 */

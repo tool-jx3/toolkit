@@ -197,7 +197,6 @@ function View3D({
     duration: total,
     loop: true,
     autoPlay: false,
-    renderEachFrame: false,
   });
   const { playing, pause } = playback;
 

@@ -1,7 +1,8 @@
 /**
  * 預覽（規格 F17～F19）：輸出尺寸的畫布（播放中每個畫面重畫，暫停時只在時間或設定改變時重畫）、避開區域、
  * 播放列（有音樂時控制音樂，沒有音樂時控制循環的預覽時鐘）、儲存這一格 PNG。
- * 沒有音樂時循環的預覽時鐘不進 React 的 state：畫布自己每個畫面讀時鐘，逐句操作的框只在暫停時跟著時間更新。
+ * 時間不進 React 的 state（音樂的時鐘、循環的預覽時鐘都是）：畫布自己每個畫面讀時間，逐句操作的框只在暫停時跟著時間更新，
+ * 播放中整個預覽不重新 render。
  */
 import { ImageDown, Music2 } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
@@ -45,41 +46,29 @@ let previewCanvas: HTMLCanvasElement | null = null;
 export const previewCanvasEl = () => previewCanvas;
 
 /**
- * 逐句操作用的時間：有音樂時是音樂的時間；沒有音樂時訂閱循環的預覽時鐘。
+ * 逐句操作用的時間：訂閱目前的時鐘（有音樂時是音樂的時鐘，沒有音樂時是循環的預覽時鐘）。
  * 播放中逐句操作關著、不看時間（播放中不重新 render），暫停時跟著時間。
  */
-function useLineTime(clock: PlaybackClock | null, time: number, playing: boolean): number {
-  const loopTime = usePlaybackTime(clock, (t) => (playing ? 0 : t));
-  return clock ? loopTime : time;
-}
+const useLineTime = (clock: PlaybackClock, playing: boolean): number =>
+  usePlaybackTime(clock, (t) => (playing ? 0 : t));
 
 function LoopLineOverlay({
   clock,
-  time,
   playing,
   width,
   height,
 }: {
-  clock: PlaybackClock | null;
-  time: number;
+  clock: PlaybackClock;
   playing: boolean;
   width: number;
   height: number;
 }) {
-  const t = useLineTime(clock, time, playing);
+  const t = useLineTime(clock, playing);
   return <LineOverlay time={t} playing={playing} width={width} height={height} />;
 }
 
-function LoopLineToolbar({
-  clock,
-  time,
-  playing,
-}: {
-  clock: PlaybackClock | null;
-  time: number;
-  playing: boolean;
-}) {
-  const t = useLineTime(clock, time, playing);
+function LoopLineToolbar({ clock, playing }: { clock: PlaybackClock; playing: boolean }) {
+  const t = useLineTime(clock, playing);
   return <LineToolbar time={t} playing={playing} />;
 }
 
@@ -93,15 +82,14 @@ export function Preview() {
   const stage = usePreview((st) => st.data.stage);
   const size = sizeOf(s.canvas.size);
   const length = loopLength(s, fontTick);
-  const loop = usePlayback({ duration: length, loop: true, renderEachFrame: false });
+  const loop = usePlayback({ duration: length, loop: true });
   const audio = useAudioPlayback(player);
   const loopRef = useRef(loop);
   loopRef.current = loop;
   /* 避開區域是工具層的共用設定；目前的風格不避開它時不畫框 */
   const region = usesRegion(styleOf(s)) ? s.region : null;
-  /* 預覽上的逐句操作（F76）：暫停時才能點選、拖曳（沒有音樂時時間由下面的小元件訂閱） */
-  const lineClock = hasAudio ? null : loop.clock;
-  const time = hasAudio ? audio.time : 0;
+  /* 預覽上的逐句操作（F76）：暫停時才能點選、拖曳（時間由下面的小元件訂閱） */
+  const lineClock = hasAudio ? audio.clock : loop.clock;
   const playing = hasAudio ? audio.playing : loop.playing;
 
   useEffect(() => {
@@ -228,7 +216,6 @@ export function Preview() {
         />
         <LoopLineOverlay
           clock={lineClock}
-          time={time}
           playing={playing}
           width={size.width}
           height={size.height}
@@ -236,7 +223,7 @@ export function Preview() {
         <RegionOverlay region={region} show={showRegion} />
       </Stage>
       <RegionToolbar />
-      <LoopLineToolbar clock={lineClock} time={time} playing={playing} />
+      <LoopLineToolbar clock={lineClock} playing={playing} />
       {hasAudio ? (
         <div className="flex min-w-0 flex-col gap-2" data-testid="audio-transport">
           <Transport

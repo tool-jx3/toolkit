@@ -178,7 +178,7 @@ export function Preview({
     () => outputFrames(d.durationMs, d.fps),
     [d.durationMs, d.fps],
   );
-  const playback = usePlayback({ duration: frameTableDuration(frames), renderEachFrame: false });
+  const playback = usePlayback({ duration: frameTableDuration(frames) });
 
   /* 拖曳中的動圖（畫在最上面；見 onChange） */
   const [active, setActive] = useState<string | null>(null);

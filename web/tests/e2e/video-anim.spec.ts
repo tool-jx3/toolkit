@@ -291,7 +291,8 @@ test.describe('開頁與載入', () => {
     const errors = await open(page);
     await page.getByRole('button', { name: '產生範例影片' }).click();
     await expect(toast(page, '正在產生範例影片')).toBeVisible();
-    await expect(dims(page)).toHaveText(/^640x360（3\.\d 秒）$/, { timeout: 30_000 });
+    // 範例影片是 MediaRecorder 依實際時間錄 3 秒，機器很忙時錄到的長度可能是 2.9 秒
+    await expect(dims(page)).toHaveText(/^640x360（(?:2\.9|3\.\d) 秒）$/, { timeout: 30_000 });
     await expect(page.getByTestId('video-info')).toContainText('sample_motion.webm');
     expect(errors).toEqual([]);
   });

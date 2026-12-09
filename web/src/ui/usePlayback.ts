@@ -1,6 +1,6 @@
 /**
  * 動畫播放狀態（requestAnimationFrame 驅動）。回傳值可直接展開給 Transport：
- *   const playback = usePlayback({ duration: 3, renderEachFrame: false });
+ *   const playback = usePlayback({ duration: 3 });
  *   usePlaybackFrame(playback.clock, draw);       // 預覽的畫布每格自己畫
  *   <Transport {...playback} segments={segments} />
  * 使用者設定「減少動態效果」時預設不自動播放。
@@ -13,15 +13,14 @@
  *   （`<Transport {...playback} onRateChange={playback.setRate} />`；不給 onRateChange 時 Transport 不顯示速度欄）。
  *
  * 2026-12「動畫預覽不要每格重繪」：
- * - 回傳多了 `clock`（`PlaybackClock`）：`clock.time` 是目前的時間，`clock.subscribe` 在時間改變時通知
- *   （播放中每格、拖時間軸、從頭播放…）；兩種寫法都有。
- * - 選項 `renderEachFrame: false`：時間不進 React 的 state，播放中、拖時間軸時整個元件**不會**重新 render；
- *   回傳值沒有 `time`（型別是 `ClockPlayback`）。預覽的畫布用 `usePlaybackFrame` 每格自己畫，要顯示時間的小元件用
- *   `usePlaybackTime` 自己訂閱，Transport 收到 `clock`（沒有 `time`）時自己訂閱。不給時（預設 true）和以前相同。
- * - 通知的時機（renderEachFrame: false）：播放中每格在這一格畫完之後（和以前重新繪製的時機相同）、單純改時間（拖時間軸）
- *   立刻通知；改時間的同時要播放或暫停
+ * - 時間不進 React 的 state：回傳的 `clock`（`PlaybackClock`）的 `clock.time` 是目前的時間，`clock.subscribe` 在時間改變時通知
+ *   （播放中每格、拖時間軸、從頭播放…）。播放中、拖時間軸時呼叫 usePlayback 的元件**不會**重新 render；
+ *   預覽的畫布用 `usePlaybackFrame` 每格自己畫，要顯示時間的小元件用 `usePlaybackTime` 自己訂閱，Transport 收到 `clock` 自己訂閱。
+ * - 通知的時機：播放中每格在這一格畫完之後（和以前重新繪製的時機相同）、單純改時間（拖時間軸）立刻通知；改時間的同時要播放或暫停
  *   （從頭播放、從結尾再播、暫停並停在某個時間、不循環播到最後停下）時，等 React 把新的 playing 畫上去之後才通知，
  *   訂閱者讀到的 playing 和時間一致（和以前「時間與 playing 同一次重新繪製」相同）。
+ * - 2026-12-09：拿掉「時間進 state、每格重新 render」的舊寫法（選項 `renderEachFrame`、回傳的 `time`）；
+ *   時鐘本身（`createPlaybackClock`）和 `useAudioPlayback`、`useVideoPlayback` 共用。
  */
 import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 
@@ -35,12 +34,6 @@ export interface PlaybackOptions {
   rate?: number;
   /** 循環時每輪結尾多停幾秒（預設 0） */
   loopGap?: number;
-  /**
-   * 時間改變時更新回傳的 `time`，讓整個元件重新 render（預設 true，舊的寫法）。
-   * 給 false：時間只從 `clock` 讀（`usePlaybackFrame`、`usePlaybackTime`、Transport 的 `clock`），回傳值沒有 `time`。
-   * 元件存在期間不要切換。
-   */
-  renderEachFrame?: boolean;
 }
 
 /** 播放的時鐘：讀目前的時間、訂閱時間的改變（不經過 React 的 state） */
@@ -51,8 +44,20 @@ export interface PlaybackClock {
   subscribe(listener: (time: number) => void): () => void;
 }
 
-/** 兩種寫法共同的部分 */
-export interface PlaybackControls {
+/** 寫得進時間的時鐘（播放的來源用；對外只給 `clock`） */
+export interface PlaybackClockSource {
+  /** 對外的時鐘（物件與 `subscribe` 固定不變） */
+  readonly clock: PlaybackClock;
+  /** 目前的時間；直接寫入時不通知（之後再 `notify()`） */
+  time: number;
+  /** 把目前的時間通知訂閱者（和上次通知的時間一樣時不通知，同 React 的 state） */
+  notify(): void;
+  /** 寫入時間並通知 */
+  set(time: number): void;
+}
+
+/** usePlayback 的回傳值 */
+export interface Playback {
   duration: number;
   playing: boolean;
   loop: boolean;
@@ -71,44 +76,67 @@ export interface PlaybackControls {
   setRate: (rate: number) => void;
 }
 
-/** 舊的寫法（`renderEachFrame` 不給或 true）：`time` 每格更新，整個元件跟著重新 render */
-export interface Playback extends PlaybackControls {
-  time: number;
-}
-
-/** `renderEachFrame: false`：沒有 `time`，時間從 `clock` 讀 */
-export type ClockPlayback = PlaybackControls;
-
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   !!window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** 通知訂閱者；某個訂閱者出錯不會中斷播放迴圈或其他訂閱者（錯誤照樣丟出來，只是延到之後） */
-const emit = (listeners: Set<(t: number) => void>, t: number) => {
-  for (const l of [...listeners]) {
-    try {
-      l(t);
-    } catch (err) {
-      queueMicrotask(() => {
-        throw err;
-      });
+/**
+ * 建一個時鐘（播放的來源各自一個：usePlayback 的播放迴圈、音樂、影片）。
+ * 某個訂閱者出錯不會中斷寫入的一方或其他訂閱者（錯誤照樣丟出來，只是延到之後）。
+ */
+export function createPlaybackClock(initial = 0): PlaybackClockSource {
+  const listeners = new Set<(t: number) => void>();
+  let time = initial;
+  let emitted = initial;
+  const clock: PlaybackClock = {
+    get time() {
+      return time;
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+  const notify = () => {
+    const t = time;
+    if (Object.is(emitted, t)) return;
+    emitted = t;
+    for (const l of [...listeners]) {
+      try {
+        l(t);
+      } catch (err) {
+        queueMicrotask(() => {
+          throw err;
+        });
+      }
     }
-  }
-};
+  };
+  return {
+    clock,
+    get time() {
+      return time;
+    },
+    set time(t: number) {
+      time = t;
+    },
+    notify,
+    set(t) {
+      time = t;
+      notify();
+    },
+  };
+}
 
-export function usePlayback(options: PlaybackOptions & { renderEachFrame: false }): ClockPlayback;
-export function usePlayback(options: PlaybackOptions): Playback;
 export function usePlayback({
   duration,
   loop: initialLoop = true,
   autoPlay,
   rate: rateOption = 1,
   loopGap = 0,
-  renderEachFrame = true,
-}: PlaybackOptions): Playback | ClockPlayback {
-  /* renderEachFrame: false 時不會更新（一直是 0） */
-  const [time, setTimeState] = useState(0);
+}: PlaybackOptions): Playback {
   const [playing, setPlaying] = useState(() => autoPlay ?? !prefersReducedMotion());
   /* 要求的 playing 與 React 已經畫上去的 playing（不一樣＝還在等重新繪製） */
   const requested = useRef(playing);
@@ -117,39 +145,19 @@ export function usePlayback({
   const [rate, setRateState] = useState(rateOption);
   /* 外部改了 rate 選項時跟著改 */
   useEffect(() => setRateState(rateOption), [rateOption]);
-  const opts = useRef({ duration, loop, rate, loopGap, renderEachFrame });
-  opts.current = { duration, loop, rate, loopGap, renderEachFrame };
+  const opts = useRef({ duration, loop, rate, loopGap });
+  opts.current = { duration, loop, rate, loopGap };
+  /* 對外的時鐘：顯示的時間（＝min(迴圈的時間, duration)）；物件與 subscribe 都固定不變 */
+  const [src] = useState(() => createPlaybackClock());
   /*
-   * 播放迴圈讀的時鐘。所有改時間的地方都同步寫進這裡（不等 React 重新繪製），
+   * 播放迴圈讀的時間。所有改時間的地方都同步寫進這裡與 src（不等 React 重新繪製），
    * 否則「從頭播放」之後、重新繪製之前跑到的那一格會用舊的時間把歸零蓋掉。
    * clock 含循環結尾的停留（顯示的時間＝min(clock, duration)）。
    * held：外部要求的時間，迴圈的下一格先照原樣顯示（不往前推），保證看得到要求的那一格。
    */
-  const clock = useRef({ clock: 0, time: 0, held: false });
-  /* 對外的時鐘（物件與 subscribe 都固定不變，可以直接給 useSyncExternalStore） */
-  const [pub] = useState(() => {
-    const listeners = new Set<(t: number) => void>();
-    const api: PlaybackClock = {
-      get time() {
-        return clock.current.time;
-      },
-      subscribe(listener) {
-        listeners.add(listener);
-        return () => {
-          listeners.delete(listener);
-        };
-      },
-    };
-    /* emitted：上次通知的時間；deferred：等 playing 畫上去之後才通知 */
-    return { api, listeners, emitted: 0, deferred: false };
-  });
-  /** 通知訂閱者（和上次通知的時間一樣時不通知，和 React 的 state 一樣） */
-  const notify = useCallback(() => {
-    const t = clock.current.time;
-    if (Object.is(pub.emitted, t)) return;
-    pub.emitted = t;
-    emit(pub.listeners, t);
-  }, [pub]);
+  const loopState = useRef({ clock: 0, held: false });
+  /* 等 playing 畫上去之後才通知 */
+  const deferred = useRef(false);
   /*
    * 播放中每格的通知排在這一格畫完之後的工作（MessageChannel，和以前 React 重新繪製的時機相同），不在 rAF 裡：
    * 2D 畫布在 rAF 裡畫，這一格的合成要等畫布點陣化完（軟體畫布〔willReadFrequently、沒有 GPU〕時主執行緒的時間多一倍以上），
@@ -162,8 +170,8 @@ export function usePlayback({
     const ch = new MessageChannel();
     ch.port1.onmessage = () => {
       queued.current = false;
-      if (requested.current !== committed.current) pub.deferred = true;
-      else notify();
+      if (requested.current !== committed.current) deferred.current = true;
+      else src.notify();
     };
     channel.current = ch;
     return () => {
@@ -173,23 +181,20 @@ export function usePlayback({
       channel.current = null;
       queued.current = false;
     };
-  }, [pub, notify]);
-  /** 寫進時鐘並通知訂閱者（播放迴圈的每一格排在這一格之後）；舊的寫法另外更新 state */
+  }, [src]);
+  /** 寫進時鐘並通知訂閱者（播放迴圈的每一格排在這一格之後） */
   const setTime = useCallback(
     (t: number, fromTick = false) => {
-      clock.current.time = t;
-      if (opts.current.renderEachFrame) {
-        notify();
-        setTimeState(t);
-      } else if (requested.current !== committed.current) pub.deferred = true;
+      src.time = t;
+      if (requested.current !== committed.current) deferred.current = true;
       else if (fromTick && channel.current) {
         if (!queued.current) {
           queued.current = true;
           channel.current.port2.postMessage(0);
         }
-      } else notify();
+      } else src.notify();
     },
-    [pub, notify],
+    [src],
   );
   /** 播放／暫停（記下要求的值；時間的通知等它畫上去） */
   const changePlaying = useCallback(
@@ -197,26 +202,26 @@ export function usePlayback({
       requested.current = p;
       setPlaying(p);
       /* 又改回已經畫上去的值（不會重新繪製）：等著的通知馬上送出 */
-      if (p === committed.current && pub.deferred) {
-        pub.deferred = false;
-        notify();
+      if (p === committed.current && deferred.current) {
+        deferred.current = false;
+        src.notify();
       }
     },
-    [pub, notify],
+    [src],
   );
   useLayoutEffect(() => {
     committed.current = playing;
   });
   useEffect(() => {
-    if (!pub.deferred || requested.current !== playing) return;
-    pub.deferred = false;
-    notify();
-  }, [playing, pub, notify]);
+    if (!deferred.current || requested.current !== playing) return;
+    deferred.current = false;
+    src.notify();
+  }, [playing, src]);
 
   /** 迴圈自己推進時間 */
   const advance = useCallback(
     (c: number, t: number) => {
-      clock.current.clock = c;
+      loopState.current.clock = c;
       setTime(t, true);
     },
     [setTime],
@@ -224,8 +229,8 @@ export function usePlayback({
   /** 外部要求的時間（重播、拖時間軸、改設定後從頭播放…） */
   const seek = useCallback(
     (t: number) => {
-      clock.current.clock = t;
-      clock.current.held = true;
+      loopState.current.clock = t;
+      loopState.current.held = true;
       setTime(t);
     },
     [setTime],
@@ -236,7 +241,7 @@ export function usePlayback({
     let raf = 0;
     let last = performance.now();
     const tick = (now: number) => {
-      const k = clock.current;
+      const k = loopState.current;
       /*
        * 已經要求暫停、React 還沒畫上去（這個迴圈要等那時才收掉）：不再推進時間，
        * 否則會蓋掉暫停時設好的時間（例：播到某一步的結尾停下，多走了一兩格）。迴圈照排，又要求播放時從現在接著走。
@@ -278,11 +283,10 @@ export function usePlayback({
     return () => cancelAnimationFrame(raf);
   }, [playing, advance, changePlaying]);
 
-  /* 總長變短時把時間夾回範圍內（舊的寫法看 state，和以前相同；不 render 時看時鐘） */
+  /* 總長變短時把時間夾回範圍內 */
   useEffect(() => {
-    const now = renderEachFrame ? time : clock.current.time;
-    if (now > duration) seek(duration);
-  }, [duration, time, renderEachFrame, seek]);
+    if (src.time > duration) seek(duration);
+  }, [duration, src, seek]);
 
   const onTimeChange = useCallback(
     (t: number) => seek(Math.max(0, Math.min(opts.current.duration, t))),
@@ -290,18 +294,18 @@ export function usePlayback({
   );
   const play = useCallback(() => {
     changePlaying(true);
-    if (clock.current.time >= opts.current.duration) seek(0);
-  }, [seek, changePlaying]);
+    if (src.time >= opts.current.duration) seek(0);
+  }, [src, seek, changePlaying]);
   const pause = useCallback(() => changePlaying(false), [changePlaying]);
   const setRate = useCallback((r: number) => {
     if (Number.isFinite(r) && r > 0) setRateState(r);
   }, []);
-  const controls: PlaybackControls = {
+  return {
     duration,
     playing,
     loop,
     rate,
-    clock: pub.api,
+    clock: src.clock,
     onTimeChange,
     onPlayingChange: (p) => (p ? play() : pause()),
     onLoopChange: setLoop,
@@ -314,7 +318,6 @@ export function usePlayback({
     toggle: () => (playing ? pause() : play()),
     setRate,
   };
-  return renderEachFrame ? { time, ...controls } : controls;
 }
 
 const NO_CLOCK: PlaybackClock = { time: 0, subscribe: () => () => {} };

@@ -194,7 +194,6 @@ export function Preview({
   const playback = usePlayback({
     duration: scene.duration,
     loop: view.loop,
-    renderEachFrame: false,
   });
   const canvas = useRef<HTMLCanvasElement>(null);
   const webp = useWebpSupport();
