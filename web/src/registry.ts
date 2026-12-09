@@ -1174,7 +1174,7 @@ export const TOOLS: readonly ToolEntry[] = [
     summary:
       '把隨機表做成 CCFOLIA 的按鈕：編好表名、骰子算式與每個骰值的結果（可以寫範圍，缺少、重複的骰值會提醒），試擲、看機率；按鈕圖可以調字型、圖示、背景、邊框、圓角與底圖，排在盤面上對齊、等間隔，匯出成點一下就送出 /roll-table 的螢幕面板房間 ZIP，也能加進自己的房間 ZIP。',
     group: 'G5',
-    status: 'next',
+    status: 'live',
     inspiration: {
       name: 'Tetoriapot/scenebutton-maker',
       url: 'https://github.com/Tetoriapot/scenebutton-maker',

@@ -315,10 +315,10 @@ test('匯出：指令、TXT、PNG、ZIP、只有面板的房間 ZIP @serial', as
   ]);
   expect(items[0].clickAction).toEqual({ type: 'message', text: await cmd.inputValue() });
   expect(items.map((i) => [i.x, i.y, i.width, i.height, i.locked])).toEqual([
-    [-13, -5, 12, 4, true],
-    [0, -5, 12, 4, true],
-    [-13, 0, 12, 4, true],
-    [0, 0, 12, 4, true],
+    [-13, -5, 12, 4, false],
+    [0, -5, 12, 4, false],
+    [-13, 0, 12, 4, false],
+    [0, 0, 12, 4, false],
   ]);
   for (const name of Object.keys(data.resources)) {
     expect(sha(files[name])).toBe(name.replace('.png', ''));

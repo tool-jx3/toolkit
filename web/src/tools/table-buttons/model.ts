@@ -247,7 +247,7 @@ export function initialDoc(): Doc {
     tables: [],
     panels: [],
     board: { width: 40, height: 30, snap: true, grid: 1, columns: 2, gap: 1 },
-    output: { quality: 48, locked: true, memo: true },
+    output: { quality: 48, locked: false, memo: true },
   };
 }
 
@@ -422,7 +422,7 @@ export function normalizeDoc(v: unknown): Doc {
       quality: QUALITY_CHOICES.includes(Number(o.quality) as Quality)
         ? (Number(o.quality) as Quality)
         : d.output.quality,
-      locked: o.locked !== false,
+      locked: o.locked === true,
       memo: o.memo !== false,
     },
   };
