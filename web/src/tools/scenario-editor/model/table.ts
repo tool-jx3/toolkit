@@ -248,11 +248,21 @@ function rollValues(first: string, dice: string): string[] {
   return out;
 }
 
+/**
+ * BCDice 切行用的換行（Ruby 的 `\R`：CRLF、LF、VT、FF、CR、NEL、U+2028、U+2029）：結果裡的都寫成 `\n`、表名裡的換成空白，
+ * 不然一張表會被切成好幾行而無效（2026-12-09，規格 3.6.4、D48）。CRLF 算一個換行。
+ */
+const BCDICE_BREAK = /\r\n|[\n\v\f\r\u0085\u2028\u2029]/g;
+
 export function rollTableText(t: Table): string {
   const rows = cellsRead(t)
     .slice(t.head ? 1 : 0)
     .filter((r) => r.some((c) => String(c).trim()));
-  const name = String(t.name ?? '').trim() || '表';
+  const name =
+    String(t.name ?? '')
+      .trim()
+      .replace(BCDICE_BREAK, ' ')
+      .trim() || '表';
   const dice = String(t.dice ?? '').trim() || `1D${Math.max(1, rows.length)}`;
   const body = rows
     .flatMap((r, i) => {
@@ -260,7 +270,7 @@ export function rollTableText(t: Table): string {
       const isNum = ROLL_NUM.test(first);
       const vals = isNum ? rollValues(first, dice) : [String(i + 1)];
       const parts = (isNum ? r.slice(1) : r).map((c) => String(c).trim()).filter(Boolean);
-      const rest = parts.join(t.look === 'list' ? '\n' : '　').replace(/\n/g, '\\n');
+      const rest = parts.join(t.look === 'list' ? '\n' : '　').replace(BCDICE_BREAK, '\\n');
       return vals.map((val) => `${val}:${rest}`);
     })
     .join('\n');

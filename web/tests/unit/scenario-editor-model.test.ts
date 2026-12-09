@@ -346,6 +346,42 @@ describe('表格的輸出文字（3.6.4）', () => {
     const tooWide = table([['1 - 1001', '戊']], { head: false, dice: '1D1001' });
     expect(rollTableText(tooWide)).toBe('/roll-table\n表\n1D1001\n1-1001:戊');
   });
+  it('roll-table：BCDice 會切行的字元（U+2028、U+2029、FF、VT、NEL、CR、CRLF）在結果裡寫成 \\n、在表名裡換成空白（2026-12-09）', () => {
+    const t = table(
+      [
+        ['骰值', '結果'],
+        ['1', 'a\u2028b\u2029c'],
+        ['2', 'd\fe\vf'],
+        ['3', 'g\u0085h'],
+        ['4', 'i\rj\r\nk'],
+      ],
+      { name: '天氣\u2028表\r\n（夜）', dice: '1D4' },
+    );
+    expect(rollTableText(t)).toBe(
+      [
+        '/roll-table',
+        '天氣 表 （夜）',
+        '1D4',
+        '1:a\\nb\\nc',
+        '2:d\\ne\\nf',
+        '3:g\\nh',
+        '4:i\\nj\\nk',
+      ].join('\n'),
+    );
+    /* 每一行都是「數字:」開頭（BCDice 用 \R 切行，Ruby 的 \R 包含這些字元） */
+    const lines = rollTableText(t).split(/\r\n|[\n\v\f\r\u0085\u2028\u2029]/);
+    expect(lines).toHaveLength(3 + 4);
+    expect(lines.slice(3).every((l) => /^\d+:/.test(l))).toBe(true);
+    /* 條列外觀的欄與欄之間（換行接起來）也一樣；表名只有這些字元時是「表」 */
+    const list = table(
+      [
+        ['骰值', '標題', '內容'],
+        ['1', '雨\u2029', '視線\u0085不好'],
+      ],
+      { look: 'list', dice: '1D1', name: '\u0085' },
+    );
+    expect(rollTableText(list)).toBe('/roll-table\n表\n1D1\n1:雨\\n視線\\n不好');
+  });
   it('roll-table：沒有範圍的表和改版前逐字相同（單一的骰值、依序編號、空白拿掉）', () => {
     /* 改版前（133ceaf）的寫法：一列一行、骰值是原文拿掉空白 */
     const legacy = (t: Table) => {
@@ -382,6 +418,7 @@ describe('表格的輸出文字（3.6.4）', () => {
         { look: 'list', name: '裝備', dice: '1D2' },
       ),
       table([['1-2是寫在句子裡', '不是骰值']], { head: false }),
+      table([['5', 'Tab\t與\u00a0不換行空白、全形　空白']], { head: false, name: '名\t稱' }),
       table(
         [
           ['１-２', '全形數字不是骰值'],
