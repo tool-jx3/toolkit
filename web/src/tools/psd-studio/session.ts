@@ -3,6 +3,7 @@
  *
  * - 自動存檔：IndexedDB（`trpg-toolkit:tool:psd-studio`）：`session`（JSON）、每張圖片（沒改過的 ZIP 素材不另存，從 ZIP 取）、
  *   原 ZIP、PSD 圖層的遮色片縮圖。整體調色、匯出選項在 localStorage（store.ts 的設定）。
+ *   離開頁面時的存檔（`leaving`）是一個交易、寫完就提交（`idbWriteNow`），不等進行中的那次。
  * - 專案檔（專案選單）：同一份 JSON＋附加檔案。
  */
 import { readRoomZip } from '@/ccfolia';
@@ -13,6 +14,7 @@ import {
   idbGet,
   idbKeys,
   idbSet,
+  idbWriteNow,
   toolDb,
   type UseStore,
 } from '@/core/storage';
@@ -258,20 +260,51 @@ const store = (): UseStore | null => {
 
 /** 已經寫進 IndexedDB 的檔案（同名的不重寫；檔名含素材版本） */
 let written: Set<string> | null = null;
+/** 第幾次存檔：離開頁面時的存檔不等進行中的那次，進行中的那次看到有新的就停下（不會用舊的作業蓋過新的） */
+let generation = 0;
 
-export async function saveSession(w: Workspace): Promise<boolean> {
+/**
+ * 存檔；被後來的存檔接手時停下、回傳 false。
+ * leaving（離開頁面）：還沒寫過的檔案、作業、要刪的舊檔放進一個交易、寫完就提交（頁面接著可能被拿掉，
+ * 一個一個等著寫就來不及了）；不知道已經寫過哪些時（第一次存檔還在讀）檔案全部寫、舊檔留到下次。
+ */
+export async function saveSession(
+  w: Workspace,
+  { leaving = false }: { leaving?: boolean } = {},
+): Promise<boolean> {
   const s = store();
   if (!s) return false;
+  const gen = ++generation;
   const { session, files } = serializeWorkspace(w);
+  const keep = new Set([SESSION_KEY, ...files.map((f) => f.name)]);
+  if (leaving) {
+    const known = written;
+    const fresh = files.filter((f) => !known?.has(f.name));
+    const stale = known ? [...known].filter((k) => !keep.has(k)) : [];
+    await idbWriteNow(
+      {
+        set: [...fresh.map((f) => [f.name, f.data] as const), [SESSION_KEY, session]],
+        del: stale,
+      },
+      s,
+    );
+    if (known && written === known) {
+      for (const f of fresh) known.add(f.name);
+      for (const k of stale) known.delete(k);
+    }
+    return true;
+  }
   written ??= new Set((await idbKeys(s)).map(String));
   for (const f of files) {
+    if (gen !== generation) return false;
     if (written.has(f.name)) continue;
     await idbSet(f.name, f.data, s);
     written.add(f.name);
   }
+  if (gen !== generation) return false;
   await idbSet(SESSION_KEY, session, s);
-  const keep = new Set([SESSION_KEY, ...files.map((f) => f.name)]);
   for (const k of [...written]) {
+    if (gen !== generation) return false;
     if (keep.has(k)) continue;
     await idbDel(k, s);
     written.delete(k);

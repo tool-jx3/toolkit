@@ -1,6 +1,8 @@
 /**
  * 編輯中的地圖的儲存（規格 1.15、3.2）：每次修改後約 2.5 秒自動儲存（含縮圖）、立即儲存（Ctrl＋S）、
  * 頁面隱藏時把未儲存的存起來；自動儲存關著時只標「未儲存」，離開頁面前由瀏覽器詢問。
+ * 離開頁面、切到背景時的儲存不等進行中的那次（頁面接著可能被拿掉，排在後面的就來不及了）；
+ * 寫入是一個交易、寫完就提交（storage.ts 的 putMap）。
  */
 import { isQuotaError } from '@/core/image';
 import type { MapEngine } from './engine/engine';
@@ -33,12 +35,12 @@ export class MapSession {
     );
     const onHidden = () => {
       if (document.visibilityState === 'hidden' && this.dirty && useAutoSave.getState().enabled)
-        void this.save();
+        void this.save({ leaving: true });
     };
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       if (!this.dirty) return;
       if (useAutoSave.getState().enabled) {
-        void this.save();
+        void this.save({ leaving: true });
         return;
       }
       e.preventDefault();
@@ -70,24 +72,34 @@ export class MapSession {
     }, AUTOSAVE_DELAY_MS);
   }
 
-  /** 儲存（含縮圖）；儲存中再叫一次時等這次完成後再存一次 */
-  async save(): Promise<boolean> {
+  /**
+   * 儲存（含縮圖）；儲存中再叫一次時等這次完成後再存一次。
+   * leaving（離開頁面、切到背景）：不等進行中的那次，馬上存目前的地圖——同一個資料庫的寫入照開始的順序完成，
+   * 後開始的這次蓋過前一次。
+   */
+  async save({ leaving = false }: { leaving?: boolean } = {}): Promise<boolean> {
     if (this.timer) {
       clearTimeout(this.timer);
       this.timer = null;
     }
-    if (this.saving) {
+    if (this.saving && !leaving) {
       this.again = true;
       return this.saving;
     }
-    this.saving = this.doSave();
+    /* 這次存的是目前的地圖，之前排著要再存的不用了 */
+    if (leaving) this.again = false;
+    const run = this.doSave();
+    this.saving = run;
     try {
-      return await this.saving;
+      return await run;
     } finally {
-      this.saving = null;
-      if (this.again && !this.disposed) {
-        this.again = false;
-        void this.save();
+      /* 被離開頁面時的那次接手了：由那次收尾 */
+      if (this.saving === run) {
+        this.saving = null;
+        if (this.again && !this.disposed) {
+          this.again = false;
+          void this.save();
+        }
       }
     }
   }
