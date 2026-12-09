@@ -9,7 +9,10 @@
 
 ## 進行中
 
-（沒有）
+- 新工具：CCFOLIA 隨機表按鈕（參考 Tetoriapot/scenebutton-maker，只參考功能）、大圖分割（參考 chirorutyoco/split-compress-tool，只參考功能）（使用者 2026-12-09 選）。
+- map-editor：從地圖圖片求格線、自動牆、`.dd2vtt`（參考 Santoro-Capital-UG/gridwallvtt，MIT）。
+- 內部改善：離開頁面時寫 IndexedDB 可能遺失（`core/storage`）、小毛病一批（status-bar 頁首、LayoutCanvas 工具列、陀螺儀提示、刮刮卡匯出 HTML、分享對話框的焦點、CSV 公式注入）、播放元件的後續（`renderEachFrame`、音樂與影片的時鐘）、e2e 偶發失敗（relation-chart、map-fx、text-fx）。
+- 上游檢查與新 repo 搜尋（上次 2026-12-05）。
 
 ## 一、已收錄工具的原作更新
 
