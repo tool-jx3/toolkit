@@ -2,7 +2,7 @@
  * 跑團紀錄簿的匯入：試算表（3.8.1～3.8.4）、範本 CSV（3.11）、團報文字與清單文字（3.8.5）。
  */
 import { describe, expect, it } from 'vitest';
-import { parseDelimited } from '@/core/csv';
+import { guardFormula, parseDelimited } from '@/core/csv';
 import { type SessionRow, selfNameSet } from '@/core/sessions';
 import {
   parseListExport,
@@ -226,6 +226,12 @@ describe('範本 CSV（3.11）', () => {
       campaign: '範本長團',
       role: 'KP',
     });
+  });
+
+  it('公式注入（2026-12-09 盤點）：範本是固定的範例文字、沒有使用者輸入，沒有一格以 =、+、-、@、Tab、CR 開頭', () => {
+    /* 本工具匯出的 CSV 只有這份範本；改了範例時這裡會提醒要不要加 guard（`toCsv` 的 guard，同 scenario-timeline） */
+    const grid = parseDelimited(templateCsv().slice(1));
+    for (const row of grid) for (const cell of row) expect(guardFormula(cell)).toBe(cell);
   });
 
   it('單一列的轉換與格線一致', () => {

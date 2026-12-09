@@ -2,7 +2,6 @@
  * 動作：產生一批（用到才載入那個地區的資料）、改條件（改了就換一批，鎖定的留著）、鎖定、複製。
  */
 import { create } from 'zustand';
-import { toCsv } from '@/core/csv';
 import { copyText, downloadText } from '@/core/files';
 import { loadedNameData, loadNameData, type NameData } from '@/core/names';
 import {
@@ -17,7 +16,7 @@ import {
 import {
   copyAllText,
   copyLine,
-  csvRows,
+  csvText,
   currentEra,
   effectiveConditions,
   eraOption,
@@ -206,11 +205,7 @@ export async function exportCsv(): Promise<void> {
   for (const region of regions) {
     if (!loadedCorpus(region)) await loadCorpus(region).catch(() => null);
   }
-  downloadText(
-    toCsv(csvRows(state.names, loadedCorpus), { bom: true }),
-    exportFileName('csv'),
-    'text/csv;charset=utf-8',
-  );
+  downloadText(csvText(state.names, loadedCorpus), exportFileName('csv'), 'text/csv;charset=utf-8');
 }
 
 /** 改條件（地區、年代、性別、階級、國家、輸出、數量、中間名縮寫）：改了就換一批（條件與新的一批算一步） */
