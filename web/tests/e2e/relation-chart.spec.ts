@@ -683,10 +683,11 @@ test('畫布：拖曳、碰撞推擠、點選聚焦、框選與群組拖曳、Sh
   await expect(node(page, 1)).toHaveClass(/focusedV/);
   await expect(node(page, 3)).toHaveClass(/focusedV/);
   await expect(node(page, 2)).not.toHaveClass(/focusedV/);
-  /* Esc 取消聚焦（還開著的按鈕提示會先吃掉一次 Esc） */
+  /*
+   * Esc 取消聚焦：按一次就好。游標停在角色上，放開時瀏覽器在原地補發的 pointerover 不算滑進來，
+   * 清掉的聚焦不會在 0.15 秒後變成暫時聚焦回來（以前這裡按兩次是在補這個；單元測試 relation-chart-hover）
+   */
   await page.keyboard.press('Escape');
-  if (await svg.evaluate((el) => el.classList.contains('focus-active')))
-    await page.keyboard.press('Escape');
   await expect(svg).not.toHaveClass(/focus-active/);
   /* 框選 */
   const box = await page.getByTestId('canvas').boundingBox();
@@ -709,7 +710,7 @@ test('畫布：拖曳、碰撞推擠、點選聚焦、框選與群組拖曳、Sh
   s = await sheet(page);
   expect(s.chars[0].x).toBe(before[0] + 11);
   expect(s.chars[1].x).toBe(before[1]);
-  await page.waitForTimeout(600);
+  /* 不用等連按的 0.5 秒過去：復原會先把這一串結束成一步（單元測試 relation-chart-input） */
   await page.getByTestId('undo').click();
   expect((await sheet(page)).chars[0].x).toBe(before[0]);
   /* Shift＋點加入、Esc 取消選取 */
