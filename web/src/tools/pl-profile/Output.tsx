@@ -309,9 +309,12 @@ export function TextOutput({ data }: { data: ProfileData }) {
 function ShareDialog({
   open,
   onOpenChange,
+  returnFocus,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
+  /** 關閉後焦點回到「分享連結…」鈕（沒有 trigger 的對話框，2026-12-09） */
+  returnFocus: HTMLElement | null;
 }) {
   const data = useProfile((s) => s.data);
   const url = useMemo(() => {
@@ -339,6 +342,7 @@ function ShareDialog({
       tooLong={url !== null && shareTooLong(new URL(url).hash, SHARE_MAX_LENGTH)}
       maxLength={SHARE_MAX_LENGTH}
       data-testid="share-dialog"
+      returnFocus={returnFocus}
     />
   );
 }
@@ -351,6 +355,7 @@ export function OutputPanel() {
   const avatar = useAvatarSource(data);
   const [share, setShare] = useState(false);
   const openShare = useCallback(() => setShare(true), []);
+  const shareBtn = useRef<HTMLButtonElement>(null);
   return (
     <section aria-label={S.output.title} className="flex flex-col gap-3" data-testid="output">
       <div className="flex flex-wrap items-center gap-2">
@@ -364,7 +369,7 @@ export function OutputPanel() {
           ]}
           size="sm"
         />
-        <Button size="sm" icon={<Link2 />} onClick={openShare} className="ml-auto">
+        <Button ref={shareBtn} size="sm" icon={<Link2 />} onClick={openShare} className="ml-auto">
           {S.output.share}
         </Button>
       </div>
@@ -373,7 +378,7 @@ export function OutputPanel() {
       ) : (
         <TextOutput data={data} />
       )}
-      <ShareDialog open={share} onOpenChange={setShare} />
+      <ShareDialog open={share} onOpenChange={setShare} returnFocus={shareBtn.current} />
     </section>
   );
 }

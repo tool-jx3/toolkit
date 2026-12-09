@@ -1,5 +1,5 @@
 import { Copy, Info, Lock, Pencil, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { diagnosticText } from '@/core/diagnostics';
 import { copyText } from '@/core/files';
 import {
@@ -128,12 +128,19 @@ function InteractiveDemo() {
   const [htmlOpen, setHtmlOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const build = useCallback(buildDemoHtml, []);
+  /* 沒有 trigger：關閉後焦點回到打開它的按鈕（returnFocus） */
+  const htmlBtn = useRef<HTMLButtonElement>(null);
+  const shareBtn = useRef<HTMLButtonElement>(null);
   const url = `${location.origin}${location.pathname}${encodeShareHash({ demo: 'x'.repeat(40) }, { version: 1, key: 'demo' })}`;
   return (
     <Section title="互動 HTML／分享連結 InteractiveHtmlDialog／ShareLinkDialog">
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => setHtmlOpen(true)}>互動 HTML</Button>
-        <Button onClick={() => setShareOpen(true)}>分享連結</Button>
+        <Button ref={htmlBtn} onClick={() => setHtmlOpen(true)}>
+          互動 HTML
+        </Button>
+        <Button ref={shareBtn} onClick={() => setShareOpen(true)}>
+          分享連結
+        </Button>
       </div>
       <InteractiveHtmlDialog
         open={htmlOpen}
@@ -142,6 +149,7 @@ function InteractiveDemo() {
         build={build}
         fileName={interactiveFileName('示範', '')}
         data-testid="interactive-demo"
+        returnFocus={htmlBtn.current}
       />
       <ShareLinkDialog
         open={shareOpen}
@@ -151,6 +159,7 @@ function InteractiveDemo() {
         tooLong={shareTooLong(url.slice(url.indexOf('#')), 8000)}
         maxLength={8000}
         data-testid="share-demo"
+        returnFocus={shareBtn.current}
       />
     </Section>
   );

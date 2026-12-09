@@ -42,7 +42,9 @@ export function buildInteractiveHtml(
   const scope = `#${id}`;
   const outerW = card.width + CARD_BORDER * 2;
   const css = [
-    `${scope}{box-sizing:border-box;width:100%;max-width:100%;margin:0 auto;font-family:${CARD_FONT}}`,
+    /* 左右裁切（2026-12-09，同分享連結的畫面 F51）：視窗剛變窄、等比縮小（ResizeObserver）還沒跟上的那一格，
+       原尺寸的卡片不會撐出頁面的橫向捲動 */
+    `${scope}{box-sizing:border-box;width:100%;max-width:100%;margin:0 auto;overflow-x:clip;font-family:${CARD_FONT}}`,
     `${scope} .scx-fit{width:100%;max-width:${outerW}px;margin:0 auto}`,
     cardCss(scope, `${id}-pop`),
     `${scope} .scx-actions{margin:15px 0 0;text-align:center}`,
@@ -81,7 +83,8 @@ ${script}
   const title = card.title?.text.trim() || S.html.docTitle;
   const standalone = standaloneDocument({
     title,
-    css: 'html,body{margin:0}body{display:flex;align-items:center;justify-content:center;min-height:100vh;box-sizing:border-box;padding:16px;background:#f3f4f6}body>.scx{width:100%}',
+    /* 左右的 16 px 留白放在元件裡面（裁切的邊就是頁面的邊，卡片的陰影照舊；卡片的寬與改版前相同） */
+    css: 'html,body{margin:0}body{display:flex;align-items:center;justify-content:center;min-height:100vh;box-sizing:border-box;padding:16px 0;background:#f3f4f6}body>.scx{width:100%;padding:0 16px}',
     body: snippet,
   });
   return { snippet, standalone };
