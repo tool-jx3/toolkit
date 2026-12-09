@@ -17,7 +17,7 @@ export const LAMP_RANGE = { min: 0.5, max: 60 } as const;
 const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
-/** 讀進來的 `vtt` 整理（型別不對的項目拿掉）；沒有內容時 undefined */
+/** 讀進來的 `vtt` 整理（型別不對的項目拿掉，種類不是牆、門、窗的也拿掉）；沒有內容時 undefined */
 export function sanitizeVtt(raw: unknown): VttData | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const o = raw as Record<string, unknown>;
@@ -27,9 +27,9 @@ export function sanitizeVtt(raw: unknown): VttData | undefined {
       if (!w || typeof w !== 'object') continue;
       const b = w as Record<string, unknown>;
       if (!fin(b.x1) || !fin(b.y1) || !fin(b.x2) || !fin(b.y2)) continue;
-      const kind = (BARRIER_KINDS as readonly unknown[]).includes(b.kind)
-        ? (b.kind as Barrier['kind'])
-        : 'wall';
+      /* 不認得的種類（不是牆、門、窗）也是型別不對：拿掉 */
+      if (!(BARRIER_KINDS as readonly unknown[]).includes(b.kind)) continue;
+      const kind = b.kind as Barrier['kind'];
       const out: Barrier = { x1: r2(b.x1), y1: r2(b.y1), x2: r2(b.x2), y2: r2(b.y2), kind };
       if (kind === 'door' && b.open === true) out.open = true;
       if (out.x1 === out.x2 && out.y1 === out.y2) continue;

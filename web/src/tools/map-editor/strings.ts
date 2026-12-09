@@ -726,7 +726,7 @@ export const S = {
     format: '格式',
     formats: { png: 'PNG', jpeg: 'JPEG', svg: 'SVG', dd2vtt: '.dd2vtt' },
     dd2vttNote:
-      'Universal VTT（Foundry VTT 的 Universal Battlemap Importer 等）：範圍裡的圖、VTT 的牆、門、窗與光源，每格解析度＝pixels_per_grid。',
+      'Universal VTT（Foundry VTT 的 Universal Battlemap Importer 等）：範圍裡的圖、VTT 的牆、門、窗與光源，每格解析度＝pixels_per_grid。窗與開著的門寫成「沒關的門窗」，在某些平台會變成開著的門（可以穿過）。',
     dd2vttHex: '.dd2vtt 只有方格：六角格的地圖不能匯出。',
     dd2vttImage: '.dd2vtt 裡的圖',
     dd2vttImages: { png: 'PNG', webp: 'WebP（檔案小）' },

@@ -66,6 +66,7 @@ import {
   usedPatternIds,
 } from '@/tools/map-editor/model';
 import { unwrapMapJson } from '@/tools/map-editor/storage';
+import { sanitizeVtt } from '@/tools/map-editor/vttData';
 import HEX_FIX from '../e2e/fixtures/map-editor/legacy-hex-flat.json';
 import SQUARE_FIX from '../e2e/fixtures/map-editor/legacy-square.json';
 import { legacySource } from '../helpers/legacySource';
@@ -546,6 +547,45 @@ describe('地圖資料', () => {
     expect(d.viewportTransform).toBeNull();
     expect(d.gridType).toBe('square');
     expect(d.canvas.objects).toEqual([]);
+  });
+
+  it('VTT 的牆與光源（3.1 的 vtt）：型別不對、種類不認得、長度 0 的拿掉；沒有內容時沒有這個欄位', () => {
+    const v = sanitizeVtt({
+      walls: [
+        { x1: 0, y1: 0, x2: 72.004, y2: 0, kind: 'wall' },
+        { x1: 72, y1: 0, x2: 144, y2: 0, kind: 'door', open: true },
+        { x1: 144, y1: 0, x2: 216, y2: 0, kind: 'window', open: true },
+        { x1: 0, y1: 0, x2: 0, y2: 72, kind: 'zzz' },
+        { x1: 0, y1: 72, x2: 72, y2: 72 },
+        { x1: 0, y1: 0, x2: 0, y2: 72, kind: 3 },
+        { x1: 'a', y1: 0, x2: 0, y2: 72, kind: 'wall' },
+        { x1: 5, y1: 5, x2: 5, y2: 5, kind: 'wall' },
+        null,
+      ],
+      lights: [
+        { x: 10, y: 20, range: 99, color: '#ABCDEF' },
+        { x: 'x', y: 0 },
+      ],
+    });
+    expect(v).toEqual({
+      walls: [
+        { x1: 0, y1: 0, x2: 72, y2: 0, kind: 'wall' },
+        { x1: 72, y1: 0, x2: 144, y2: 0, kind: 'door', open: true },
+        { x1: 144, y1: 0, x2: 216, y2: 0, kind: 'window' },
+      ],
+      lights: [{ x: 10, y: 20, range: 60, color: '#abcdef' }],
+    });
+    expect(sanitizeVtt({ walls: [{ x1: 0, y1: 0, x2: 9, y2: 9, kind: 'zzz' }] })).toBeUndefined();
+    expect(sanitizeVtt('x')).toBeUndefined();
+    expect(
+      'vtt' in sanitizeMapData({ vtt: { walls: [{ x1: 0, y1: 0, x2: 9, y2: 9, kind: 'zzz' }] } }),
+    ).toBe(false);
+    expect(
+      sanitizeMapData({ vtt: { walls: [{ x1: 0, y1: 0, x2: 9, y2: 9, kind: 'door' }] } }).vtt,
+    ).toEqual({
+      walls: [{ x1: 0, y1: 0, x2: 9, y2: 9, kind: 'door' }],
+      lights: [],
+    });
   });
 
   it('id、日期、檔名', () => {

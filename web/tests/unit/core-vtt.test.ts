@@ -98,6 +98,63 @@ function griddedMap(w: number, h: number, cell: number, ox: number, oy: number) 
   return c;
 }
 
+/**
+ * 像原作的酒館範例（tavern_drift_71_3.png）：暗的草地、兩間房（木地板的縫、磁磚的縫都對齊格子）、粗的牆壓在格線上、
+ * 家具；格線是 1 px 的淺色線（亞像素位置依覆蓋比例分攤），畫在最上面。
+ */
+function tavernLike(cell: number, ox: number, oy: number) {
+  const w = 1168;
+  const h = 875;
+  const c = canvasOf(w, h, [36, 44, 36]);
+  /* 木地板：每格三條橫的縫（線下 9 px、格子中間、線上 8 px），只在左邊的房間 */
+  c.rect(77, 73, 720, 803, [168, 120, 80]);
+  for (let y = 73; y < 803; y++) {
+    const d = (((y - oy) % cell) + cell) % cell;
+    if (Math.abs(d - 9) < 0.5 || Math.abs(d - cell / 2) < 0.5 || Math.abs(d - (cell - 8)) < 0.5)
+      c.rect(77, y, 720, y + 1, [118, 82, 50]);
+  }
+  /* 右邊兩間：磁磚（半格一塊，縫在線右、線下 10 px） */
+  c.rect(720, 73, 1090, 440, [130, 140, 150]);
+  c.rect(720, 440, 1090, 803, [168, 104, 92]);
+  for (let k = 0; ox + k * (cell / 2) < 1090; k++) {
+    const x = Math.round(ox + k * (cell / 2) + 10);
+    if (x > 720) c.rect(x, 73, x + 1, 803, [100, 108, 118]);
+  }
+  for (let k = 0; oy + k * (cell / 2) < 803; k++) {
+    const y = Math.round(oy + k * (cell / 2) + 10);
+    if (y > 73) c.rect(720, y, 1090, y + 1, [100, 108, 118]);
+  }
+  /* 牆（16 px）與家具 */
+  const WALL: Rgb = [40, 40, 46];
+  c.rect(77, 73, 1090, 89, WALL);
+  c.rect(77, 787, 1090, 803, WALL);
+  c.rect(77, 73, 93, 803, WALL);
+  c.rect(1074, 73, 1090, 803, WALL);
+  c.rect(718, 73, 734, 803, WALL);
+  c.rect(718, 432, 1090, 446, WALL);
+  c.rect(170, 160, 640, 212, [92, 58, 32]);
+  c.rect(242, 310, 568, 564, [134, 36, 44]);
+  c.rect(826, 552, 996, 664, [138, 96, 60]);
+  /* 格線：淺色、不透明度 0.35 */
+  const line = (pos: number, vertical: boolean) => {
+    const n = vertical ? w : h;
+    const len = vertical ? h : w;
+    for (let i = Math.floor(pos - 0.5); i <= Math.ceil(pos + 0.5); i++) {
+      if (i < 0 || i >= n) continue;
+      const a = Math.max(0, Math.min(i + 1, pos + 0.5) - Math.max(i, pos - 0.5)) * 0.35;
+      if (a <= 0) continue;
+      for (let k = 0; k < len; k++) {
+        const p = vertical ? (k * w + i) * 4 : (i * w + k) * 4;
+        for (let ch = 0; ch < 3; ch++)
+          c.rgba[p + ch] = Math.round(c.rgba[p + ch] * (1 - a) + 255 * a);
+      }
+    }
+  };
+  for (let x = ox; x < w; x += cell) line(x, true);
+  for (let y = oy; y < h; y += cell) line(y, false);
+  return c;
+}
+
 const DARK: Rgb = [20, 20, 24];
 const FLOOR: Rgb = [240, 236, 224];
 
@@ -204,6 +261,24 @@ describe('從圖片找格線', () => {
     const img2 = griddedMap(900, 700, 60.4, 5, 0);
     const g2 = refineGrid(img2.gray(), { cellW: 61, cellH: 61, offsetX: 0, offsetY: 0 });
     expect(Math.abs(g2.cellW - 60.4)).toBeLessThan(0.02);
+  });
+
+  it('地板的縫、磁磚對齊格子、牆壓在線上（像原作的酒館範例）：偏移不被拉走，誤差 < 0.15 px；從差 1 px 的值對準也回到對的值', () => {
+    const img = tavernLike(71.3, 13.4, 9.7).gray();
+    const g = detectGrid(img);
+    expect(g).not.toBeNull();
+    expect(Math.abs((g?.cellW ?? 0) - 71.3)).toBeLessThan(0.02);
+    expect(Math.abs((g?.offsetX ?? 0) - 13.4)).toBeLessThan(0.15);
+    expect(Math.abs((g?.offsetY ?? 0) - 9.7)).toBeLessThan(0.15);
+    for (const start of [
+      { cellW: 71.3, cellH: 71.3, offsetX: 13.4, offsetY: 10.7 },
+      { cellW: 71, cellH: 71, offsetX: 12.6, offsetY: 8.9 },
+    ]) {
+      const r = refineGrid(img, start, { square: true });
+      expect(Math.abs(r.cellW - 71.3)).toBeLessThan(0.02);
+      expect(Math.abs(r.offsetX - 13.4)).toBeLessThan(0.15);
+      expect(Math.abs(r.offsetY - 9.7)).toBeLessThan(0.15);
+    }
   });
 
   it('沒有格線的圖：null', () => {

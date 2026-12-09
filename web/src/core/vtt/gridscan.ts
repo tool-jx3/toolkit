@@ -8,8 +8,10 @@
  *    再往小的找「也夠高的峰」（避開整數倍），最後看一半的位置是不是也是峰（避開兩格才一條粗線的圖）。
  * 3. 對準（細調）：在大約的格寬附近以 0.02 px 為單位試，每個格寬試所有的偏移，
  *    取「等距的線落在高峰上」最高的一組（曲線在小數位置線性內插）。
- * 4. 最後在細線強度的總和（強度夾在上限，`strengthProfiles`）上，每條線在預測的位置附近取高峰的重心（像素 i 的中心是 i＋0.5），依強度加權做最小平方的直線擬合：
- *    斜率＝格寬、截距＝偏移（正方形時兩個方向共用斜率）。粗的線、兩個像素寬的線也能對到小數 px。
+ * 4. 最後在細線強度（`strengthProfiles`：強度夾在上限、沿著線分段取低的值，地板的紋路壓下去）上，
+ *    每條線在預測的位置附近取高峰的重心（像素 i 的中心是 i＋0.5；範圍只有線的寬度＋2 px，線的寬度從所有線的中位數形狀量），
+ *    做最小平方的直線擬合，拿掉離直線太遠的線再擬合：斜率＝格寬、截距＝偏移（正方形時兩個方向共用斜率）。
+ *    粗的線、兩個像素寬的線也能對到小數 px。
  *
  * 都是純函式（灰階陣列進、數字出），Node 可以直接測。
  */
@@ -93,9 +95,31 @@ export function lineProfiles(g: GrayImage): { col: Float64Array; row: Float64Arr
   return { col: smooth(col), row: smooth(row) };
 }
 
+/** 分段數與取第幾低（約 1/5 的位置）：只在一部分的段裡有的邊（地板的木紋、磁磚、家具）會被壓下去 */
+const STRIPS = 12;
+
+function stripCount(len: number): number {
+  return Math.max(1, Math.min(STRIPS, Math.floor(len / 24)));
+}
+
+/** 每個位置在各段的值裡取第 q 低的（q＝段數的 1/5，無條件捨去） */
+function lowQuantile(strips: Float64Array[], n: number): Float64Array {
+  const out = new Float64Array(n);
+  const q = Math.floor(strips.length / 5);
+  const v = new Float64Array(strips.length);
+  for (let i = 0; i < n; i++) {
+    for (let s = 0; s < strips.length; s++) v[s] = strips[s][i];
+    v.sort();
+    out[i] = v[q];
+  }
+  return out;
+}
+
 /**
- * 每一欄、每一列的細線強度的總和（已平滑；最後的重心擬合用，保留小數 px 的位置）。每個像素的強度先夾在
+ * 每一欄、每一列的細線強度（已平滑；最後的重心擬合用，保留小數 px 的位置）。每個像素的強度先夾在
  * 上限（整張圖強度中位數的 4 倍，至少 4），牆、家具的粗邊不會蓋過淡的格線。
+ * 沿著線的方向切成最多 12 段，各段分別加總，每個位置取各段裡約 1/5 低的值：格線貫穿整張圖，每一段都有；
+ * 地板的木紋、磁磚的縫、家具的邊只在一部分的段裡，會被壓下去，不會把線的重心拉走。
  */
 export function strengthProfiles(g: GrayImage): { col: Float64Array; row: Float64Array } {
   const { data, width: w, height: h } = g;
@@ -118,27 +142,35 @@ export function strengthProfiles(g: GrayImage): { col: Float64Array; row: Float6
     }
   }
   const cap = Math.max(4, median * 4);
-  const col = new Float64Array(w);
-  const row = new Float64Array(h);
+  /* 直的線：上下切段 */
+  const sy = stripCount(h);
+  const colStrips = Array.from({ length: sy }, () => new Float64Array(w));
   for (let y = 0; y < h; y++) {
+    const strip = colStrips[Math.min(sy - 1, Math.floor((y * sy) / h))];
     const o = y * w;
     for (let x = GAP; x < w - GAP; x++) {
       const r = Math.abs(2 * data[o + x] - data[o + x - GAP] - data[o + x + GAP]);
-      col[x] += r < cap ? r : cap;
+      strip[x] += r < cap ? r : cap;
     }
   }
+  /* 橫的線：左右切段 */
+  const sx = stripCount(w);
+  const rowStrips = Array.from({ length: sx }, () => new Float64Array(h));
+  const bounds = Array.from({ length: sx + 1 }, (_, i) => Math.round((i * w) / sx));
   for (let y = GAP; y < h - GAP; y++) {
     const o = y * w;
     const up = o - GAP * w;
     const dn = o + GAP * w;
-    let sum = 0;
-    for (let x = 0; x < w; x++) {
-      const r = Math.abs(2 * data[o + x] - data[up + x] - data[dn + x]);
-      sum += r < cap ? r : cap;
+    for (let s = 0; s < sx; s++) {
+      let sum = 0;
+      for (let x = bounds[s]; x < bounds[s + 1]; x++) {
+        const r = Math.abs(2 * data[o + x] - data[up + x] - data[dn + x]);
+        sum += r < cap ? r : cap;
+      }
+      rowStrips[s][y] = sum;
     }
-    row[y] = sum;
   }
-  return { col: smooth(col), row: smooth(row) };
+  return { col: smooth(lowQuantile(colStrips, w)), row: smooth(lowQuantile(rowStrips, h)) };
 }
 
 /** 去掉平均後的自相關（除以 0 位移的值，−1～1） */
@@ -293,34 +325,98 @@ interface LineHit {
   k: number;
   /** 重心（連續座標） */
   c: number;
-  /** 強度 */
+  /** 權重 */
   w: number;
 }
 
-/** 每條線在預測位置（off＋k × cell，索引座標）附近的重心與強度；太弱、被圖邊切到的不算 */
-function lineHits(p: Float64Array, cell: number, off: number): LineHit[] {
-  const r = Math.max(2, cell * 0.2);
-  const out: LineHit[] = [];
+/** 中位數（會排序傳進來的陣列） */
+function midValue(v: number[]): number {
+  v.sort((a, b) => a - b);
+  const n = v.length;
+  return n % 2 ? v[n >> 1] : (v[n / 2 - 1] + v[n / 2]) / 2;
+}
+
+/**
+ * 線在曲線上的樣子：每條線在預測位置（off＋k × cell，索引座標）前後 r 的曲線取中位數。家具、牆的邊只在幾條線旁邊，
+ * 中位數不受影響。回傳中心的修正與半寬：從第一個到最後一個高過一半（底到峰）的位置，裡面高出底的部分的重心。
+ */
+function lineShape(
+  p: Float64Array,
+  cell: number,
+  off: number,
+): { shift: number; half: number } | null {
+  const r = Math.max(4, Math.min(Math.floor(cell * 0.3), 40));
+  const cols: number[][] = [];
+  for (let d = -r; d <= r; d++) cols.push([]);
   for (let k = 0; off + k * cell <= p.length; k++) {
     const at = off + k * cell;
     if (at - r < 0 || at + r > p.length - 1) continue;
-    const lo = Math.floor(at - r);
-    const hi = Math.ceil(at + r);
-    let base = Number.POSITIVE_INFINITY;
-    for (let i = lo; i <= hi; i++) base = Math.min(base, p[i]);
-    let sw = 0;
-    let sx = 0;
-    for (let i = lo; i <= hi; i++) {
-      const w = p[i] - base;
-      sw += w;
-      sx += w * i;
-    }
-    if (sw > 0) out.push({ k, c: sx / sw + 0.5, w: sw });
+    for (let d = -r; d <= r; d++) cols[d + r].push(sampleAt(p, at + d));
+  }
+  if (cols[0].length < 3) return null;
+  const shape = cols.map(midValue);
+  let lo = Number.POSITIVE_INFINITY;
+  let top = 0;
+  for (let i = 0; i < shape.length; i++) {
+    lo = Math.min(lo, shape[i]);
+    if (shape[i] > shape[top]) top = i;
+  }
+  if (!(shape[top] > lo)) return null;
+  const cut = lo + (shape[top] - lo) * 0.5;
+  /* 粗的線是兩個邊各一個峰：從第一個到最後一個高過一半的位置 */
+  let a = top;
+  let b = top;
+  for (let i = 0; i < shape.length; i++) {
+    if (shape[i] <= cut) continue;
+    a = Math.min(a, i);
+    b = Math.max(b, i);
+  }
+  let sw = 0;
+  let sx = 0;
+  for (let i = a; i <= b; i++) {
+    const w = shape[i] - lo;
+    sw += w;
+    sx += w * (i - r);
+  }
+  const shift = sw > 0 ? sx / sw : 0;
+  return { shift, half: Math.max(b - r - shift, shift - (a - r), 1) };
+}
+
+/** 在 c 前後 span 的範圍（索引座標）裡，高出最低點的部分的重心；沒有時 null */
+function centroidNear(p: Float64Array, c: number, span: number): { c: number; w: number } | null {
+  const lo = Math.max(0, Math.floor(c - span));
+  const hi = Math.min(p.length - 1, Math.ceil(c + span));
+  let base = Number.POSITIVE_INFINITY;
+  for (let i = lo; i <= hi; i++) base = Math.min(base, p[i]);
+  let sw = 0;
+  let sx = 0;
+  for (let i = lo; i <= hi; i++) {
+    const w = p[i] - base;
+    sw += w;
+    sx += w * i;
+  }
+  return sw > 0 ? { c: sx / sw, w: sw } : null;
+}
+
+/**
+ * 每條線的位置（連續座標）：先用所有線的中位數形狀修正中心，再在線的寬度＋2 px 的範圍裡取重心（重新置中再算一次）。
+ * 範圍窄，旁邊的牆、家具的邊進不來；太弱、被圖邊切到的不算。權重是高出底的量，夾在中位數（邊多的線不會比較重）。
+ */
+function lineHits(p: Float64Array, cell: number, off: number): LineHit[] {
+  const shape = lineShape(p, cell, off);
+  const shift = shape?.shift ?? 0;
+  const span = (shape?.half ?? Math.max(2, cell * 0.2)) + 2;
+  const out: LineHit[] = [];
+  for (let k = 0; off + k * cell <= p.length; k++) {
+    const at = off + k * cell + shift;
+    if (at - span < 0 || at + span > p.length - 1) continue;
+    let hit = centroidNear(p, at, span);
+    if (hit && Math.abs(hit.c - at) < span) hit = centroidNear(p, hit.c, span) ?? hit;
+    if (hit && Math.abs(hit.c - at) <= span) out.push({ k, c: hit.c + 0.5, w: hit.w });
   }
   if (out.length < 3) return out;
-  const ws = out.map((h) => h.w).sort((a, b) => a - b);
-  const med = ws[ws.length >> 1];
-  return out.filter((h) => h.w >= med * 0.35);
+  const med = midValue(out.map((h) => h.w));
+  return out.filter((h) => h.w >= med * 0.35).map((h) => ({ ...h, w: Math.min(h.w, med) }));
 }
 
 /** 共用斜率的加權最小平方：每組（方向）自己的截距；回傳斜率與各組的截距。點不夠時 null */
@@ -350,6 +446,31 @@ function sharedLine(groups: LineHit[][]): { slope: number; icepts: number[] } | 
   return { slope, icepts: means.map((m) => m.c - slope * m.k) };
 }
 
+/**
+ * 擬合，再拿掉離直線太遠的線（中位數絕對偏差的 3 倍、至少 0.35 px；被旁邊的邊拉走的線）重新擬合，最多三輪。
+ * 每組至少留 3 條。
+ */
+function robustLine(groups: LineHit[][]): { slope: number; icepts: number[] } | null {
+  let cur = groups;
+  let fit = sharedLine(cur);
+  for (let round = 0; round < 3 && fit; round++) {
+    const f = fit;
+    let changed = false;
+    cur = cur.map((g, i) => {
+      const res = g.map((h) => Math.abs(h.c - (f.icepts[i] + f.slope * h.k)));
+      const mad = midValue([...res]);
+      const limit = Math.max(0.35, mad * 3 * 1.4826);
+      const kept = g.filter((_, j) => res[j] <= limit);
+      if (kept.length < 3 || kept.length === g.length) return g;
+      changed = true;
+      return kept;
+    });
+    if (!changed) break;
+    fit = sharedLine(cur) ?? fit;
+  }
+  return fit;
+}
+
 /** 擬合後的格線（找不到足夠的線時用梳子的結果，索引座標＋0.5） */
 function polish(col: Float64Array, row: Float64Array, comb: GridFit, square: boolean): GridFit {
   let fit: GridFit = {
@@ -363,7 +484,7 @@ function polish(col: Float64Array, row: Float64Array, comb: GridFit, square: boo
     const hy = lineHits(row, fit.cellH, fit.offsetY - 0.5);
     if (hx.length < 3 || hy.length < 3) break;
     if (square) {
-      const r = sharedLine([hx, hy]);
+      const r = robustLine([hx, hy]);
       if (!r || !(r.slope > 2)) break;
       fit = {
         cellW: r.slope,
@@ -372,8 +493,8 @@ function polish(col: Float64Array, row: Float64Array, comb: GridFit, square: boo
         offsetY: wrap(r.icepts[1], r.slope),
       };
     } else {
-      const rx = sharedLine([hx]);
-      const ry = sharedLine([hy]);
+      const rx = robustLine([hx]);
+      const ry = robustLine([hy]);
       if (!rx || !ry || !(rx.slope > 2) || !(ry.slope > 2)) break;
       fit = {
         cellW: rx.slope,
