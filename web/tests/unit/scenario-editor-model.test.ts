@@ -38,6 +38,7 @@ import {
   cellHead,
   cellsRead,
   cellWrite,
+  defaultRollDice,
   exportOutText,
   newTable,
   rollTableText,
@@ -278,8 +279,8 @@ describe('表格的輸出文字（3.6.4）', () => {
       ['3 〜 4', '乙\n丙'],
       ['', ''],
     ]);
-    /* 2026-12-09：範圍展開成每個骰值一行（BCDice 的自訂表要每個骰值一行；D48）；骰子算式的預設照舊（1D 列數） */
-    expect(rollTableText(t)).toBe('/roll-table\n表\n1D2\n1:甲\n2:甲\n3:乙\\n丙\n4:乙\\n丙');
+    /* 2026-12-09：範圍展開成每個骰值一行（BCDice 的自訂表要每個骰值一行；D48）；骰子算式空白時「1D 最大的骰值」 */
+    expect(rollTableText(t)).toBe('/roll-table\n表\n1D4\n1:甲\n2:甲\n3:乙\\n丙\n4:乙\\n丙');
   });
   it('roll-table 的範圍（2026-12-09，D48）：展開成每個骰值一行、反過來寫的照小到大、四種連接號', () => {
     const t = table(
@@ -382,7 +383,64 @@ describe('表格的輸出文字（3.6.4）', () => {
     );
     expect(rollTableText(list)).toBe('/roll-table\n表\n1D1\n1:雨\\n視線\\n不好');
   });
-  it('roll-table：沒有範圍的表和改版前逐字相同（單一的骰值、依序編號、空白拿掉）', () => {
+  it('roll-table 的骰子算式空白時（2026-12-09，D48）：1D 最大的骰值（範圍展開後；沒有數字骰值的列算列號）', () => {
+    const rows = (dice = '') =>
+      table(
+        [
+          ['骰值', '結果'],
+          ['1-3', '甲'],
+          ['4–6', '乙'],
+        ],
+        { dice },
+      );
+    expect(rollTableText(rows()).split('\n')[2]).toBe('1D6');
+    expect(defaultRollDice(rows())).toBe('1D6');
+    /* 有填就照填的 */
+    expect(rollTableText(rows('2D6')).split('\n')[2]).toBe('2D6');
+    /* 跳號的單一骰值：最大的那個；數字骰值與列號混在一起時取最大 */
+    expect(
+      rollTableText(
+        table(
+          [
+            ['2', 'a'],
+            ['5', 'b'],
+          ],
+          { head: false },
+        ),
+      ).split('\n')[2],
+    ).toBe('1D5');
+    const mixed = table(
+      [
+        ['1', 'a'],
+        ['刀', 'b'],
+        ['盾', 'c'],
+      ],
+      { head: false },
+    );
+    expect(rollTableText(mixed)).toBe('/roll-table\n表\n1D3\n1:a\n2:刀　b\n3:盾　c');
+    /* 骰值是 1～n 的表：照舊是 1D 列數；沒有列時 1D1 */
+    const plain = table([
+      ['骰值', '結果'],
+      ['1', 'a'],
+      ['2', 'b'],
+      ['3', 'c'],
+    ]);
+    expect(rollTableText(plain).split('\n')[2]).toBe('1D3');
+    expect(rollTableText(table([['骰值', '結果']]))).toBe('/roll-table\n表\n1D1\n');
+  });
+  it('roll-table 的單一骰值拿掉前面的零（2026-12-09，D48；BCDice 用「骰值:」比對開頭）', () => {
+    const t = table(
+      [
+        ['01', 'a'],
+        [' 002 ', 'b'],
+        ['10', 'c'],
+        ['0', 'd'],
+      ],
+      { head: false, dice: '1D10' },
+    );
+    expect(rollTableText(t)).toBe('/roll-table\n表\n1D10\n1:a\n2:b\n10:c\n0:d');
+  });
+  it('roll-table：沒有範圍、骰值是 1～n 的表和改版前逐字相同（單一的骰值、依序編號、空白拿掉）', () => {
     /* 改版前（133ceaf）的寫法：一列一行、骰值是原文拿掉空白 */
     const legacy = (t: Table) => {
       const rows = cellsRead(t)
@@ -405,7 +463,7 @@ describe('表格的輸出文字（3.6.4）', () => {
       table([
         ['骰值', '結果'],
         ['1', '甲'],
-        [' 02 ', '乙\n丙'],
+        [' 2 ', '乙\n丙'],
         ['3', ''],
       ]),
       table(
@@ -418,11 +476,11 @@ describe('表格的輸出文字（3.6.4）', () => {
         { look: 'list', name: '裝備', dice: '1D2' },
       ),
       table([['1-2是寫在句子裡', '不是骰值']], { head: false }),
-      table([['5', 'Tab\t與\u00a0不換行空白、全形　空白']], { head: false, name: '名\t稱' }),
+      table([['1', 'Tab\t與\u00a0不換行空白、全形　空白']], { head: false, name: '名\t稱' }),
       table(
         [
           ['１-２', '全形數字不是骰值'],
-          ['3', 'c'],
+          ['2', 'c'],
         ],
         { head: false, look: 'card' },
       ),

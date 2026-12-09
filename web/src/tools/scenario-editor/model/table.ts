@@ -228,14 +228,17 @@ function d66Outcome(kind: string | null, v: number): boolean {
   return true;
 }
 
+/** 單一的骰值：拿掉前面的零（BCDice 用「骰值:」比對開頭，`01:` 對不到 1；2026-12-09） */
+const plainNumber = (v: string): string => v.replace(/^0+(?=\d)/, '');
+
 /**
  * 骰值欄的文字 → 這一列要寫的骰值（2026-12-09，規格 3.6.4、D48）：範圍「a-b」展開成 a、a+1…b 每個骰值各一行
  * （CCFOLIA 的骰子是 BCDice，自訂表要每個骰值一行、從最小到最大一個都不能少，寫成範圍的表擲了沒有結果）；
- * 反過來寫的照小到大；D66 系列只展開擲得出來的骰值。單一的數字照舊（原文拿掉空白）。
+ * 反過來寫的照小到大；D66 系列只展開擲得出來的骰值；數字一律拿掉前面的零。
  */
 function rollValues(first: string, dice: string): string[] {
   const m = ROLL_RANGE.exec(first);
-  if (!m) return [first.replace(/\s+/g, '')];
+  if (!m) return [plainNumber(first.replace(/\s+/g, ''))];
   const a = Number(m[1]);
   const b = Number(m[2]);
   const lo = Math.min(a, b);
@@ -254,26 +257,44 @@ function rollValues(first: string, dice: string): string[] {
  */
 const BCDICE_BREAK = /\r\n|[\n\v\f\r\u0085\u2028\u2029]/g;
 
-export function rollTableText(t: Table): string {
-  const rows = cellsRead(t)
+/** roll-table 的每一行（骰值、結果）；dice＝使用者填的骰子算式（D66 系列時範圍只展開擲得出來的骰值；空白時不看） */
+function rollLines(t: Table, dice: string): { val: string; rest: string }[] {
+  return cellsRead(t)
     .slice(t.head ? 1 : 0)
-    .filter((r) => r.some((c) => String(c).trim()));
-  const name =
-    String(t.name ?? '')
-      .trim()
-      .replace(BCDICE_BREAK, ' ')
-      .trim() || '表';
-  const dice = String(t.dice ?? '').trim() || `1D${Math.max(1, rows.length)}`;
-  const body = rows
+    .filter((r) => r.some((c) => String(c).trim()))
     .flatMap((r, i) => {
       const first = String(r[0] ?? '').trim();
       const isNum = ROLL_NUM.test(first);
       const vals = isNum ? rollValues(first, dice) : [String(i + 1)];
       const parts = (isNum ? r.slice(1) : r).map((c) => String(c).trim()).filter(Boolean);
       const rest = parts.join(t.look === 'list' ? '\n' : '　').replace(BCDICE_BREAK, '\\n');
-      return vals.map((val) => `${val}:${rest}`);
-    })
-    .join('\n');
+      return vals.map((val) => ({ val, rest }));
+    });
+}
+
+/**
+ * 骰子算式空白時的預設（2026-12-09，規格 3.6.4、D48）：「1D 最大的骰值」——範圍展開之後的最大值，沒有數字骰值的列算列號；
+ * 骰值是 1～n 的表就是以前的「1D 列數」。沒有列時 1D1。
+ */
+function defaultDiceOf(lines: readonly { val: string }[]): string {
+  let max = 1;
+  for (const { val } of lines) if (/^\d+$/.test(val)) max = Math.max(max, Number(val));
+  return `1D${max}`;
+}
+
+/** 骰子算式欄空白時用的預設（輸出與欄位的提示文字同一個） */
+export const defaultRollDice = (t: Table): string => defaultDiceOf(rollLines(t, ''));
+
+export function rollTableText(t: Table): string {
+  const name =
+    String(t.name ?? '')
+      .trim()
+      .replace(BCDICE_BREAK, ' ')
+      .trim() || '表';
+  const given = String(t.dice ?? '').trim();
+  const lines = rollLines(t, given);
+  const dice = given || defaultDiceOf(lines);
+  const body = lines.map(({ val, rest }) => `${val}:${rest}`).join('\n');
   return `/roll-table\n${name}\n${dice}\n${body}`;
 }
 
