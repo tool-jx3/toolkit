@@ -11,6 +11,7 @@
  * 結構照本站 scenario-editor 的 roll-table 輸出（規格 3.6.4）；範圍展開是刻意的差異（規格 D2）。
  */
 import { type DiceSpec, isOutcome, outcomeProbabilities, parseDice } from './dice';
+import { LINE_BREAK, normalizeLineBreaks, oneLine } from './lines';
 import type { RollRow, RollTable } from './model';
 
 /* ---------- 骰值的範圍 ---------- */
@@ -192,21 +193,17 @@ export const COMMAND_HEAD = '/roll-table';
 /** 表名空白時指令裡寫的名稱（同 scenario-editor） */
 export const FALLBACK_NAME = '表';
 
-/** 結果寫進指令：換行統一成 \n、去頭尾空白、換行寫成「\n」兩個字 */
+/**
+ * 結果寫進指令：各種換行（CR、VT、FF、U+0085、U+2028、U+2029…，lines.ts）統一成 LF、去頭尾空白、
+ * 換行寫成「\n」兩個字（BCDice 會在這些字元切行，留著的話整張表無效）
+ */
 export function escapeResult(text: string): string {
-  return String(text ?? '')
-    .replace(/\r\n?/g, '\n')
-    .trim()
-    .replace(/\n/g, '\\n');
+  return normalizeLineBreaks(text).trim().replace(/\n/g, '\\n');
 }
 
-/** 指令裡的表名：一行、去頭尾空白；空白時「表」 */
+/** 指令裡的表名：一行（各種換行換成空白）、去頭尾空白；空白時「表」 */
 export function commandName(name: string): string {
-  return (
-    String(name ?? '')
-      .replace(/[\r\n]+/g, ' ')
-      .trim() || FALLBACK_NAME
-  );
+  return oneLine(name).trim() || FALLBACK_NAME;
 }
 
 /** `/roll-table` 指令（有錯誤時 null） */
@@ -364,7 +361,7 @@ function parseBlock(
 export function parseImport(text: string, fallbackName: string, rowMax = 1000): ImportResult {
   const all = String(text ?? '')
     .replace(/^﻿/, '')
-    .replace(/\r\n?/g, '\n')
+    .replace(LINE_BREAK, '\n')
     .split('\n')
     .map((t, i) => ({ text: t.replace(/\s+$/, ''), no: i + 1 }));
   const errors: ImportResult['errors'] = [];

@@ -47,6 +47,7 @@ import {
   updateTable,
 } from './actions';
 import { DICE_PRESETS } from './dice';
+import { oneLine } from './lines';
 import { LIMITS, ROW_MAX, type RollRow, type RollTable, TABLE_MAX } from './model';
 import { docNow, gesture, selectTable, useCurrentTable, useDoc, useView } from './store';
 import { S } from './strings';
@@ -434,7 +435,7 @@ function TableEditor({ t }: { t: RollTable }) {
               onBlur={gesture.commit}
               onChange={(e) =>
                 updateTable(t.id, (x) => {
-                  x.name = e.target.value.replace(/[\r\n]+/g, ' ');
+                  x.name = oneLine(e.target.value);
                 })
               }
             />

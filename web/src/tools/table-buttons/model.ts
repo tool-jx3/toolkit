@@ -7,6 +7,7 @@
 import type { FontValue } from '@/core/fonts';
 import { DEFAULT_GRADIENT, type Gradient } from '@/core/gradient';
 import { ICON_IDS, type IconId } from './icons';
+import { normalizeLineBreaks, oneLine as toOneLine } from './lines';
 
 export const TOOL_ID = 'table-buttons';
 /** 專案檔與自動存檔的資料版本 */
@@ -257,8 +258,7 @@ const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !
 
 function str(v: unknown, max: number, oneLine = false): string {
   let s = typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '';
-  if (oneLine) s = s.replace(/[\r\n]+/g, ' ');
-  else s = s.replace(/\r\n?/g, '\n');
+  s = oneLine ? toOneLine(s) : normalizeLineBreaks(s);
   const chars = Array.from(s);
   return chars.length > max ? chars.slice(0, max).join('') : s;
 }

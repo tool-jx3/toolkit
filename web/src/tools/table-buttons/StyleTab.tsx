@@ -30,6 +30,7 @@ import { applyStylePreset, applyStyleToAll, patchStyle, updateTable } from './ac
 import { ButtonCanvas } from './ButtonCanvas';
 import { ICON_IDS, ICONS, type IconId } from './icons';
 import { BASE_IMAGE_MAX_SIDE, envFor, useBaseImages, useFontTick } from './images';
+import { oneLine } from './lines';
 import { type ButtonStyle, LIMITS, RANGES, type RollTable } from './model';
 import { applyPreset, STYLE_PRESETS, type StylePreset } from './presets';
 import { buttonPixelSize, drawButton } from './render';
@@ -143,7 +144,7 @@ function TextSection({ t }: { t: RollTable }) {
   }, [t, tick]);
   const textEdit = (key: 'label' | 'sub') => (e: React.ChangeEvent<HTMLInputElement>) =>
     updateTable(t.id, (x) => {
-      x[key] = e.target.value.replace(/[\r\n]+/g, ' ');
+      x[key] = oneLine(e.target.value);
     });
   return (
     <Section title={S.style.textSection} persistKey="table-buttons:text">

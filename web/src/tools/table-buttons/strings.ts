@@ -33,7 +33,7 @@ export const S = {
     notesTitle: '注意',
     notes: [
       '指令裡的範圍會展開成每個骰值一行（CCFOLIA 的隨機表每一行要是「數字:結果」）。',
-      '結果裡的換行在指令裡寫成 \\n，CCFOLIA 顯示時會換行。',
+      '結果裡的換行在指令裡寫成 \\n，CCFOLIA 顯示時會換行；結果裡自己打的 \\n（反斜線加 n）也一樣會變成換行。',
       '只有面板的房間 ZIP 不會改房間的設定，讀進任何房間都只多出面板。讀進去之前建議先在測試用的房間試一次。',
       '所有處理都在瀏覽器裡完成，不會上傳。',
     ],
@@ -365,7 +365,7 @@ export const S = {
     blockedTables: (names: string) => `這些表有錯誤，改好才能匯出：${names}`,
     appendTitle: '加進既有的房間 ZIP',
     appendLead:
-      '選一個 CCFOLIA 匯出的房間 ZIP：原本的檔案一個位元組都不改，只在房間資料裡加上這些面板與按鈕圖，另存成新的 ZIP。',
+      '選一個 CCFOLIA 匯出的房間 ZIP，另存成新的 ZIP：房間資料（__data.json）只在最後加上這些面板與按鈕圖，其他原本的檔案一個位元組都不改；原本沒有 .token 時加一個。',
     appendPick: '選擇房間 ZIP',
     appendDrop: '把房間 ZIP 拖到這裡',
     appendName: (base: string) => `${base}_加上按鈕.zip`,
@@ -400,7 +400,7 @@ export const S = {
       'missing-image': '資料裡列了、ZIP 裡沒有的圖',
       'orphan-image': 'ZIP 裡有、資料裡沒列的圖',
       'hash-mismatch': '檔名不是內容的 SHA-256 的圖',
-      'dangling-ref': '引用了、ZIP 裡沒有的圖',
+      'dangling-ref': '資料裡用到、ZIP 裡沒有的圖',
     } as Record<string, string>,
     summary: (panels: number, tables: number) => `盤面上有 ${panels} 個面板（${tables} 張表）。`,
     sizeEstimate: (bytes: number) => `約 ${formatBytes(bytes)}`,

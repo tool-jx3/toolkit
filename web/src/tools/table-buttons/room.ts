@@ -5,7 +5,7 @@
  * - **加進既有的房間 ZIP**：原本的每個檔（`__data.json` 以外）原封不動；`__data.json` 只在 `entities.items` 與
  *   `resources` 的物件最後**插入**新的項目，其他每一個位元組照舊（3.9）。插入後再解析一次，確認原本的資料逐欄相同。
  *
- * 螢幕面板（スクリーンパネル）的欄位照 room-zip（`createItem`）；點擊動作 `clickAction` 是 `{ type: 'message', text }`
+ * 螢幕面板的欄位照 room-zip（`createItem`）；點擊動作 `clickAction` 是 `{ type: 'message', text }`
  * （原作 scenebutton-maker 與 KumachanSteps 的 jukebox-maker 都寫這個形狀，兩者都在 CCFOLIA 實測點擊送出；規格 D4）。
  */
 import {

@@ -1,5 +1,5 @@
 /**
- * 按鈕圖的準備與輸出：字型載好後重畫、底圖從資產庫讀回、畫成 PNG（規格 3.5、3.6）。
+ * 按鈕圖的準備與匯出：字型載好後重畫、底圖從資產庫讀回、畫成 PNG（規格 3.5、3.6）。
  */
 import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';

@@ -9,9 +9,10 @@ import {
   parseDice,
   rollDice,
 } from '@/tools/table-buttons/dice';
-import type { RollRow } from '@/tools/table-buttons/model';
+import { normalizeDoc, type RollRow } from '@/tools/table-buttons/model';
 import {
   checkTable,
+  commandName,
   commandText,
   escapeResult,
   formatValues,
@@ -249,6 +250,92 @@ describe('指令（3.2）', () => {
   it('試擲的結果文字', () => {
     expect(rollResultText('天氣', 4, '雨\n大雨')).toBe('天氣(4) ＞ 雨\n大雨');
     expect(escapeResult(' a\nb ')).toBe('a\\nb');
+  });
+});
+
+describe('換行字元（3.2，BCDice 的 /R/）', () => {
+  const BREAKS = ['\r\n', '\r', '\n', '\v', '\f', '\u0085', '\u2028', '\u2029'];
+
+  it('結果裡的每一種換行都寫成 \\n；表名的換成空白（連續的算一個）', () => {
+    for (const br of BREAKS) {
+      expect(escapeResult(`甲${br}乙`), JSON.stringify(br)).toBe('甲\\n乙');
+      expect(commandName(`天${br}氣`), JSON.stringify(br)).toBe('天 氣');
+    }
+    expect(escapeResult('a\u2028b\u2029c\vd\fe\u0085f\rg')).toBe('a\\nb\\nc\\nd\\ne\\nf\\ng');
+    expect(commandName('A\u2029\r\nB')).toBe('A B');
+    expect(escapeResult('\u2028前後\u2029')).toBe('前後');
+  });
+
+  it('指令裡沒有任何換行字元留在一行之內；讀入再產生一致', () => {
+    const t = table(
+      '1D3',
+      [
+        ['1', '一\u2028二'],
+        ['2', '三\u2029四\v五'],
+        ['3', '六\u0085七\f八\r九'],
+      ],
+      '表\u2028名',
+    );
+    const cmd = commandText(t) as string;
+    for (const line of cmd.split('\n')) expect(line).not.toMatch(/[\r\v\f\u0085\u2028\u2029]/);
+    expect(cmd.split('\n').slice(0, 3)).toEqual(['/roll-table', '表 名', '1D3']);
+    expect(cmd).toContain('2:三\\n四\\n五');
+    const back = parseImport(cmd, '讀入').tables[0];
+    expect(back.name).toBe('表 名');
+    expect(back.rows[1].text).toBe('三\n四\n五');
+    const again = commandText({
+      name: back.name,
+      dice: back.dice,
+      rows: rows(back.rows.map((r) => [r.range, r.text])),
+    });
+    expect(again).toBe(cmd);
+  });
+
+  it('貼上的文字用這些字元分行時也照 BCDice 切行', () => {
+    const r = parseImport('/roll-table\u2028A\u20291D2\u00851:x\v2:y', '讀入');
+    expect(r.errors).toEqual([]);
+    expect(r.tables[0]).toMatchObject({ name: 'A', dice: '1D2' });
+    expect(r.tables[0].rows).toEqual([
+      { range: '1', text: 'x' },
+      { range: '2', text: 'y' },
+    ]);
+  });
+
+  it('自己打的 \\n（反斜線加 n）在指令裡照舊，讀入時變成換行，往返一致', () => {
+    const t = table('1D2', [
+      ['1', '甲\\n乙'],
+      ['2', '丙'],
+    ]);
+    const cmd = commandText(t) as string;
+    expect(cmd).toContain('1:甲\\n乙');
+    const back = parseImport(cmd, '讀入').tables[0];
+    expect(back.rows[0].text).toBe('甲\n乙');
+    expect(
+      commandText({
+        name: back.name,
+        dice: back.dice,
+        rows: rows(back.rows.map((r) => [r.range, r.text])),
+      }),
+    ).toBe(cmd);
+  });
+
+  it('存檔整理：表名、按鈕上的字、副標的換行換成空白；結果的換行統一成 LF', () => {
+    const d = normalizeDoc({
+      tables: [
+        {
+          id: 'a',
+          name: '天\u2028氣',
+          label: 'x\u2029y',
+          sub: 'p\vq',
+          dice: '1D2',
+          rows: [{ id: 'r', range: '1-2', text: 'm\u2028n\r\no' }],
+        },
+      ],
+    });
+    expect(d.tables[0].name).toBe('天 氣');
+    expect(d.tables[0].label).toBe('x y');
+    expect(d.tables[0].sub).toBe('p q');
+    expect(d.tables[0].rows[0].text).toBe('m\nn\no');
   });
 });
 
