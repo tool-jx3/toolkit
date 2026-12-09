@@ -683,10 +683,11 @@ test('畫布：拖曳、碰撞推擠、點選聚焦、框選與群組拖曳、Sh
   await expect(node(page, 1)).toHaveClass(/focusedV/);
   await expect(node(page, 3)).toHaveClass(/focusedV/);
   await expect(node(page, 2)).not.toHaveClass(/focusedV/);
-  /* Esc 取消聚焦（還開著的按鈕提示會先吃掉一次 Esc） */
+  /*
+   * Esc 取消聚焦：按一次就好。游標停在角色上，放開時瀏覽器在原地補發的 pointerover 不算滑進來，
+   * 清掉的聚焦不會在 0.15 秒後變成暫時聚焦回來（以前這裡按兩次是在補這個；單元測試 relation-chart-input）
+   */
   await page.keyboard.press('Escape');
-  if (await svg.evaluate((el) => el.classList.contains('focus-active')))
-    await page.keyboard.press('Escape');
   await expect(svg).not.toHaveClass(/focus-active/);
   /* 框選 */
   const box = await page.getByTestId('canvas').boundingBox();
@@ -709,7 +710,7 @@ test('畫布：拖曳、碰撞推擠、點選聚焦、框選與群組拖曳、Sh
   s = await sheet(page);
   expect(s.chars[0].x).toBe(before[0] + 11);
   expect(s.chars[1].x).toBe(before[1]);
-  await page.waitForTimeout(600);
+  /* 不用等連按的 0.5 秒過去：復原會先把這一串結束成一步（單元測試 relation-chart-input） */
   await page.getByTestId('undo').click();
   expect((await sheet(page)).chars[0].x).toBe(before[0]);
   /* Shift＋點加入、Esc 取消選取 */
@@ -4015,6 +4016,34 @@ test('滑過聚焦（7.11）：淡化程度與 0.2 秒轉場照舊，但轉場�
   expect(await op(edge(farRel.id))).toBe('1');
   expect(await op(free)).toBe('0.72');
   expect(maxLayers - before).toBeLessThanOrEqual(2);
+  /*
+   * 從畫布裡的空白處移到角色上（不是從畫布外面進來）：瀏覽器先送空白處的 pointerout，再送角色的 pointerover，
+   * 兩個位置一樣，也要算滑進來（2026-12-09 修正輪）；角色移到另一位角色也換人
+   */
+  const blank = await page.evaluate(() => {
+    const host = document.querySelector('[data-testid=chart]') as HTMLElement;
+    const b = host.getBoundingClientRect();
+    for (let y = b.top + 8; y < b.bottom - 8; y += 12)
+      for (let x = b.left + 8; x < b.right - 8; x += 12) {
+        const el = document.elementFromPoint(x, y);
+        if (
+          el &&
+          host.contains(el) &&
+          !el.closest('.node,.edge,.lbl-node,.legend-item,[data-rc-overlay]')
+        )
+          return { x, y };
+      }
+    return null;
+  });
+  if (!blank) throw new Error('畫布上找不到空白處');
+  await page.mouse.move(blank.x, blank.y);
+  await expect(svg).not.toHaveClass(/focus-active/);
+  await page.mouse.move(p.x, p.y);
+  await expect(svg).toHaveClass(/focus-active/);
+  await expect(node(page, far.id)).not.toHaveClass(/focusedV/);
+  const q = await nodeCenter(page, far.id);
+  await page.mouse.move(q.x, q.y);
+  await expect(node(page, far.id)).toHaveClass(/focusedV/);
   expect(errors).toEqual([]);
 });
 

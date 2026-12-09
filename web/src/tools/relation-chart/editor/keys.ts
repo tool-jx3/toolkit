@@ -47,7 +47,7 @@ const inDialog = (t: EventTarget | null) =>
 const dialogOpen = () =>
   !!useUi.getState().dialog || !!document.querySelector('[role="dialog"],[role="alertdialog"]');
 
-/** 連續方向鍵算一步：停 0.5 秒才記 */
+/** 連續方向鍵算一步：停 0.5 秒才記（還沒停就按復原、重做時，undo.ts 先結束這一串） */
 let nudgeTimer: ReturnType<typeof setTimeout> | null = null;
 function nudge(dx: number, dy: number): void {
   const sel = new Set(useUi.getState().sel);

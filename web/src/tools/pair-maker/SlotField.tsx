@@ -10,7 +10,7 @@ import type { ToolStore } from '@/core/storage';
 import { Button, Field, ImageFrameDialog, TextInput, useToast } from '@/ui';
 import { CITE_MAX, citeId, type Draft, IMAGE_TYPES, type SlotDef, str } from './model';
 import { ImageInputError, readImageFile } from './render';
-import { assets } from './store';
+import { assets, trackImageSave } from './store';
 import { S } from './strings';
 
 /** 圖片庫裡的圖的網址（給 <img>） */
@@ -186,7 +186,7 @@ export function SlotField({
         output={slot.free ? undefined : { width: slot.width, height: slot.height }}
         shape={slot.shape === 'circle' ? 'circle' : 'rect'}
         title={slot.free ? S.freeCropTitle : S.cropTitle}
-        onConfirm={(c) => void apply(c)}
+        onConfirm={(c) => void trackImageSave(apply(c))}
       />
     </div>
   );

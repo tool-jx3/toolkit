@@ -9,7 +9,7 @@
 
 ## 進行中
 
-- 內部改善：e2e 偶發失敗（relation-chart、map-fx、text-fx、pair-maker、scenario-editor 的狀態列）。
+（沒有）
 
 ## 一、已收錄工具的原作更新
 
@@ -131,10 +131,11 @@
 - 共用的 `ImageFrameDialog` 的兩指縮放可以換成 `createPointerGesture`（`@/ui`，color-palette 的配色卡照片用的）：中點縮放、放開一指接著拖。
   換的時候要回歸測試所有用到它的工具（color-palette 併入配色卡時發現，2026-10-28）。
 - pdf-compress 打包的 pdf.js 標準字型裡，Helvetica 的後備是 Liberation Sans 1.07（GPL-2.0 with font exception，原樣單獨散布）；可以換成度量相容的 Arimo（Apache-2.0）或 Liberation 2.x（OFL），用同樣的檔名放進對照表（驗證者建議，2026-10-28）。
-- 2026-10-31 全部 e2e（負載高）各失敗一次、單獨重跑 3／3 通過的兩個：`text-fx.spec.ts:961`（SF 標題匯出 APNG 的決定性：兩次匯出的位元組不同；ui 拆入口的驗證時也在負載下失敗過，像是兩次匯出之間有字型或資源載入完成），`floor-plan.spec.ts:1789`（分享連結與房間編號：`waitForTimeout(450)` 之後的點擊卡到 90 秒逾時）。要查兩次匯出之間有什麼狀態會變、把固定等待換成等狀態。
-- relation-chart 的 e2e「畫布：拖曳、碰撞推擠…」（Esc 後 focus-active 沒消）偶發失敗：main 35 次失敗 1 次；和 hover 重新設定有關，待查。
+- 2026-10-31 全部 e2e（負載高）失敗一次、單獨重跑 3／3 通過：`floor-plan.spec.ts:1789`（分享連結與房間編號：`waitForTimeout(450)` 之後的點擊卡到 90 秒逾時）。要把固定等待換成等狀態。
+- text-fx 的 e2e「匯出 APNG 與 WebP：…決定性」（SF 標題兩次匯出的位元組不同；2026-10-31 全部 e2e 負載高時失敗一次，ui 拆入口的驗證時也在負載下失敗過）：2026-12-09 查過，**重現不出來**——原檔 6＋40 次（負載 17～45）、CPU 降速 4 倍 8 次、整份 spec 3＋4 輪、同一頁連續匯出 12＋18 次（含降速 6 倍、記憶體壓力通知前後）、2026-10 的 Chromium 1194 16 次，位元組都相同。e2e 擋掉 Google Fonts（沒有任何網頁字型）、這個環境的 2D canvas 全是軟體繪圖（新舊 Chromium 都是 `2d_canvas: unavailable_software`），SF 標題的畫法（每格清空、固定種子）與編碼（單一 Worker、CompressionStream）是設定的純函式、兩次之間設定沒有變，「兩次之間字型或資源載入完成」在 e2e 裡找不到來源。測試在兩次不同時把兩個檔、逐格不同的範圍、當時的字型與字型資源附在報告裡（`attachApngDiff`），下次發生時照附件查。
 - pdf-compress 的大檔結果打包 ZIP 時整份放在記憶體（`fflate` 的 zipSync）；大檔無損又沒變小時可能很吃記憶體，可以改成串流寫 ZIP。WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。
-- map-fx 的 e2e「進階 3D：…復原（F74～F76、F82）」（`map-fx.spec.ts:1108`）在 2026-10-28 的 main（838ddea）連續 3 次失敗：方向鍵連按 3 次後 Ctrl+Z 只復原最後一步（房間 x 是 98、應該是 96）。合併靠共用 store 的 `coalesceMs`（0.4 秒），按鍵間隔一超過就拆成兩步；前一次全部 e2e 時是通過的，像是跟機器速度有關。要查是預覽每次按鍵重畫太慢，還是測試要改成不受時間影響。
+- 裁切、加圖的對話框按下就關、存圖在背景跑（`onConfirm={(r) => void apply(r)}`）：pair-maker 2026-12-09 改成下載 PNG／PDF 前先等（規格 D26，e2e 偶發失敗）；obs-tachie（`ImageSection`）、coc-sheet（`InfoTab`）、height-board（`commitAdd`）也是這樣，套用後馬上匯出或存檔會不會拿到舊的內容還沒查。
+- 方向鍵「連按併成一步」多半用處理的時間（共用 fx store 的 `editMerged`＝`coalesceMs`：screenshot-fx、map-fx 的 2D 演出框）或計時器（char-chart、ai-fail、polaroid、token-maker、relation-chart 等停 0.5～0.6 秒才記）判斷：畫面重畫慢、主執行緒卡住時，按住方向鍵送來的按鍵處理得晚，可能一下變成一步（計時器和排隊的按鍵誰先跑不一定）。map-fx 的進階 3D 改成看鍵盤事件的 `timeStamp`（2026-12-09，規格 D30）；其他的可以照做，共用的做法可以放進 `core/storage`（例如變更時帶上輸入的時間）。
 - 試算表用的「複製」也可以防公式注入（2026-12-09 盤點 CSV 時發現，CSV 檔都已經防了）：relation-chart 的「複製關係表」（TSV 到剪貼簿，人物名、關係、備註是使用者輸入）以 `=`、`+`、`-`、`@` 開頭時，貼進試算表會被當成公式；要防的話「讀入關係表」也要拿掉 `'`（同 scenario-timeline 的 `unguardFormula`），而且要先確認 Google 試算表、Excel 貼上純文字時 `'` 開頭會不會當成文字標記（沒有實測）。
 - PL 檢視時專案選單的一致性：scenario-timeline 的 PL 檢視停用「開啟、重設、載入範例」，family-tree 的 PL 檢視可以開啟與重設；之後統一（scenario-timeline 驗證時發現）。
 - floor-plan 的 PL 用分享連結：非祕密樓層的 GM 專用房間還留著精確的種類（`cat`，例如「特殊・儀式」），PL 的牆框依種類畫（有沒有牆、外牆或內牆、欄杆、甲板的疊放、屋頂）；可以收斂成「室內、戶外、甲板、屋頂」各一個中性的種類，PL 看到的牆不變、種類名不洩漏（2026-11-09 驗證時發現，規格 7.26；改版前就有的行為）。
@@ -378,3 +379,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-09：完成並移出清單——離開頁面時寫 IndexedDB 不丟（`core/storage` 的 `idbWriteNow`／`idbSetNow` 寫完就提交；tile-map、map-editor、psd-studio；`internal/2026-12-idb.md`）：改了東西馬上關分頁、重新整理、換網址，驗證者加負載 360 次改版前丟 166 次、改版後 0 次；平常存檔的內容與鍵不變。上一頁快取的實機確認在第一節。
 - 2026-12-09：完成並移出清單——播放元件的後續（`internal/2026-12-play.md` 7.2）：`usePlayback` 收掉每格重新 render 的舊寫法（27 個呼叫都已是時鐘），`Transport` 只收 `clock`；音樂與影片的播放也改用時鐘（新的 `createPlaybackClock`），播放中每次 commit render 的元件數 music-frame 62 → 1、lyric-fx 171 → 1、video-anim 188 → 5；匯出逐位元組相同。
 - 2026-12-09：完成並移出清單——小毛病一批（內部改善，使用者 2026-12-09 選）：status-bar 窄畫面的頁首（640 px 以下「全部重來」收進「專案」選單，320 寬不再橫向捲動；規格 F117）、共用 `LayoutCanvas` 的浮動工具列夾在舞台裡面（開不開 `stickerEdges` 都是；不在邊緣時位置逐字不變）、acrylic-goods 的陀螺儀權限 `'prompt'` 時說「沒有取得陀螺儀的權限」（規格 F27）、scratch-card 互動 HTML 的元件左右裁切（規格 F49、3.7、D21）、scratch-card／clue-map／pl-profile 的分享連結與互動 HTML 對話框關閉後焦點回到按鈕（共用 `InteractiveHtmlDialog` 也有 `returnFocus`）、npc-names 的 CSV 防公式注入（規格 F32；session-log 只有固定的範本）；scenario-editor 的 roll-table 輸出把骰值的範圍展開成每個骰值一行、BCDice 會切行的字元寫成 `\n`、骰子算式空白時「1D 最大的骰值」、單一骰值拿掉補零（BCDice 的自訂表要每個骰值一行；規格 3.6.4、D48）。
+- 2026-12-09：完成並移出清單——e2e 偶發失敗一批（使用者 2026-12-09 選；中途加了 pair-maker 與 scenario-editor 狀態列）：五項裡四項其實是工具本身的錯、都修了——relation-chart（點完角色瀏覽器原地補發的 pointerover 被當成滑進，0.15 秒後暫時聚焦回來；方向鍵連按還沒停就按復原會退錯一步；規格 D83、D84）、map-fx（進階 3D 的方向鍵連按改看按鍵的時間，重畫慢時不再一下一步；D30）、pair-maker（套用裁切或加入貼紙後立刻下載，拿到套用前的內容；下載前先等，D26）、scenario-editor（晚到的「已自動儲存」蓋掉操作結果；操作結果至少留 2 秒，D49）；text-fx 的 APNG 決定性重現不出來，測試失敗時附上兩個檔與逐格差異。跟進記在上面（裁切後馬上匯出、連按用處理時間的其他工具）。

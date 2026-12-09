@@ -135,9 +135,33 @@ function schedule(): void {
   );
 }
 
-function savedMessage(): void {
+/** 操作的結果（刪除了幾段、複製了什麼…）至少留這麼久，「已自動儲存」才換上去（毫秒；2026-12-09） */
+export const STATUS_MIN_MS = 2000;
+let savedLater: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * 寫完時的「已自動儲存」（2026-12-09 改，規格 D49）：
+ * - snapAt＝這次寫的原稿是哪一刻的（flush 的時候）。在那之後才出現的訊息（刪除了幾段、寫入失敗…）講的是更新的操作，
+ *   這次寫完不蓋掉它——以前上一個變更寫得比較慢（機器忙）時，新的操作的結果零點幾秒就被換掉，那時新的變更其實還沒存。
+ * - 狀態列上的操作結果出現還不到 STATUS_MIN_MS：等到了再換（那之前換成別的訊息就不換）。以前最快幾十毫秒就被換掉，看不到。
+ */
+function savedMessage(snapAt: number): void {
+  if (savedLater) clearTimeout(savedLater);
+  savedLater = null;
   /* 欄位還錯著時的錯誤訊息不蓋掉（7.3） */
   if (statusHeld()) return;
+  const cur = ui().status;
+  if (cur && cur.text !== S.status.saved && cur.text !== S.status.savedUnsaved) {
+    if (cur.at > snapAt) return;
+    const left = cur.at + STATUS_MIN_MS - Date.now();
+    if (left > 0) {
+      savedLater = setTimeout(() => {
+        savedLater = null;
+        if (ui().status === cur) savedMessage(snapAt);
+      }, left);
+      return;
+    }
+  }
   const u = ses().unsaved;
   say(u ? S.status.savedUnsaved : S.status.saved, u ? 'warn' : 'ok');
 }
@@ -151,6 +175,7 @@ export function flush(): Promise<unknown> {
   const id = ses().id;
   const d = doc();
   const json = JSON.stringify(d);
+  const snapAt = Date.now();
   inflight = json;
   queue = queue.then(async () => {
     if (!ses().idb) {
@@ -158,7 +183,7 @@ export function flush(): Promise<unknown> {
       if (inflight === json) inflight = null;
       if (r === 'ok') {
         useSession.setState({ tooBig: false, error: false });
-        savedMessage();
+        savedMessage(snapAt);
       } else if (r === 'big') {
         useSession.setState({ tooBig: true });
         say(S.status.tooBig, 'err');
@@ -193,7 +218,7 @@ export function flush(): Promise<unknown> {
         /* 下次再留 */
       }
     }
-    if (id === ses().id) savedMessage();
+    if (id === ses().id) savedMessage(snapAt);
   });
   return queue;
 }

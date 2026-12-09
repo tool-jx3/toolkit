@@ -773,6 +773,71 @@ test.describe('SF 標題', () => {
     return out;
   }
 
+  /**
+   * 兩次匯出的 APNG 不同時（2026-10-31 在負載高的全部 e2e 失敗過一次、之後重現不出來）：逐格比對像素，
+   * 把兩個檔、不同的影格與範圍、當時的字型與字型資源附在測試報告裡，下次發生時看得出是哪裡變了。相同時不做事。
+   */
+  async function attachApngDiff(page: Page, a: Buffer, b: Buffer) {
+    if (a.equals(b)) return;
+    const info = await page.evaluate(
+      async ({ a64, b64 }) => {
+        const frames = async (src: string) => {
+          const data = Uint8Array.from(atob(src), (c) => c.charCodeAt(0));
+          // biome-ignore lint/suspicious/noExplicitAny: ImageDecoder 還沒有型別
+          const d = new (window as any).ImageDecoder({ data, type: 'image/png' });
+          await d.tracks.ready;
+          await d.completed;
+          const out: { w: number; px: Uint8ClampedArray }[] = [];
+          for (let i = 0; i < d.tracks.selectedTrack.frameCount; i++) {
+            const { image } = await d.decode({ frameIndex: i });
+            const c = new OffscreenCanvas(image.displayWidth, image.displayHeight);
+            const x = c.getContext('2d') as OffscreenCanvasRenderingContext2D;
+            x.drawImage(image, 0, 0);
+            out.push({ w: c.width, px: x.getImageData(0, 0, c.width, c.height).data });
+            image.close();
+          }
+          return out;
+        };
+        const fa = await frames(a64);
+        const fb = await frames(b64);
+        const diff: { frame: number; pixels: number; box: number[] }[] = [];
+        for (let i = 0; i < Math.min(fa.length, fb.length); i++) {
+          const { w, px } = fa[i];
+          const q = fb[i].px;
+          const box = [w, Number.POSITIVE_INFINITY, -1, -1];
+          let pixels = 0;
+          for (let k = 0; k < px.length; k += 4) {
+            if (px[k] === q[k] && px[k + 1] === q[k + 1] && px[k + 2] === q[k + 2])
+              if (px[k + 3] === q[k + 3]) continue;
+            const p = k / 4;
+            pixels++;
+            box[0] = Math.min(box[0], p % w);
+            box[1] = Math.min(box[1], Math.floor(p / w));
+            box[2] = Math.max(box[2], p % w);
+            box[3] = Math.max(box[3], Math.floor(p / w));
+          }
+          if (pixels) diff.push({ frame: i, pixels, box });
+        }
+        return {
+          frames: [fa.length, fb.length],
+          diff,
+          fonts: [...document.fonts].map((f) => `${f.family} ${f.weight} ${f.status}`),
+          resources: performance
+            .getEntriesByType('resource')
+            .map((e) => e.name)
+            .filter((n) => /font|\.css|woff/.test(n)),
+        };
+      },
+      { a64: a.toString('base64'), b64: b.toString('base64') },
+    );
+    await test.info().attach('apng-1.png', { body: a, contentType: 'image/png' });
+    await test.info().attach('apng-2.png', { body: b, contentType: 'image/png' });
+    await test.info().attach('apng-diff.json', {
+      body: JSON.stringify(info, null, 1),
+      contentType: 'application/json',
+    });
+  }
+
   async function decodeFrames(page: Page, bytes: Buffer, type: string) {
     return page.evaluate(
       async ({ b64, type }) => {
@@ -1008,6 +1073,7 @@ test.describe('SF 標題', () => {
     await expect(a1.card.getByTestId('export-limit')).not.toHaveAttribute('data-over', '');
     /* 同樣的設定再匯出一次：逐位元組相同 */
     const a2 = await exportAs(page, 'APNG');
+    await attachApngDiff(page, a1.bytes, a2.bytes);
     expect(a2.bytes.equals(a1.bytes)).toBe(true);
 
     /* 播放一次（沒有退場）：APNG 播放 1 次 */

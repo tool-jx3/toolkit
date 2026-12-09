@@ -1209,19 +1209,28 @@ test('進階 3D：在平面圖上框出房間與走廊、改房名、放入口�
     });
   /*
    * 方向鍵移動選取的房間：1 px、Shift 10 px；一連串算一步復原（N6）。
-   * 0.4 秒內連按才併成一步：三下在同一個工作裡送出，機器忙的時候也不會超過。
+   * 連按看按鍵的時間（2026-12-09）：三下的按鍵時間（CDP 的 timestamp）每 33 ms 一下；
+   * 每一下都等頁面處理完才送下一下（3D 預覽在這個環境一下要重畫 0.6 秒以上），處理的間隔超過 0.4 秒也要併成一步。
    */
-  await page.evaluate(() => {
-    const t = document.activeElement ?? document.body;
-    for (const [key, shiftKey] of [
-      ['ArrowRight', false],
-      ['ArrowRight', false],
-      ['ArrowDown', true],
-    ] as const)
-      t.dispatchEvent(
-        new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true }),
-      );
-  });
+  const cdp = await page.context().newCDPSession(page);
+  const t0 = Date.now() / 1000;
+  for (const [i, [key, code, vk, shift]] of (
+    [
+      ['ArrowRight', 'ArrowRight', 39, false],
+      ['ArrowRight', 'ArrowRight', 39, false],
+      ['ArrowDown', 'ArrowDown', 40, true],
+    ] as const
+  ).entries())
+    for (const type of ['rawKeyDown', 'keyUp'] as const)
+      await cdp.send('Input.dispatchKeyEvent', {
+        type,
+        key,
+        code,
+        windowsVirtualKeyCode: vk,
+        modifiers: shift ? 8 : 0,
+        timestamp: t0 + i * 0.033 + (type === 'keyUp' ? 0.01 : 0),
+      });
+  await cdp.detach();
   await expect.poll(async () => (await walk(page)).rooms[0].x).toBe(r.x + 2);
   expect((await walk(page)).rooms[0].y).toBe(r.y + 10);
   await page.keyboard.press('Control+z');

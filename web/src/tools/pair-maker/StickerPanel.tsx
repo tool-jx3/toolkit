@@ -16,7 +16,7 @@ import {
 } from './model';
 import { ImageInputError, readImageFile } from './render';
 import { addSticker, moveSticker, patchSticker, removeSticker, stepSticker } from './stickers';
-import { assets, useUi } from './store';
+import { assets, trackImageSave, useUi } from './store';
 import { S } from './strings';
 import { activeOf, pagesOf } from './templates/textlog';
 
@@ -24,14 +24,7 @@ import { activeOf, pagesOf } from './templates/textlog';
 export function useAddSticker(def: TemplateDef, store: ToolStore<Draft>) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const run = async () => {
-    if (store.getState().data.stickers.length >= MAX_STICKERS) {
-      toast({ title: S.stickerLimit(MAX_STICKERS), tone: 'warning' });
-      return;
-    }
-    const [file] = await pickFiles({ accept: IMAGE_TYPES.join(',') });
-    if (!file) return;
-    setBusy(true);
+  const save = async (file: File) => {
     try {
       const r = await readImageFile(file);
       const saved = await assets.add(r.blob);
@@ -56,6 +49,17 @@ export function useAddSticker(def: TemplateDef, store: ToolStore<Draft>) {
     } finally {
       setBusy(false);
     }
+  };
+  const run = async () => {
+    if (store.getState().data.stickers.length >= MAX_STICKERS) {
+      toast({ title: S.stickerLimit(MAX_STICKERS), tone: 'warning' });
+      return;
+    }
+    const [file] = await pickFiles({ accept: IMAGE_TYPES.join(',') });
+    if (!file) return;
+    setBusy(true);
+    /* 存圖、放上畫面的這段登記起來：下載前會等它（store 的 trackImageSave） */
+    await trackImageSave(save(file));
   };
   return { run, busy };
 }
