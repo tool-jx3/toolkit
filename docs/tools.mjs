@@ -690,6 +690,17 @@ export const TOOL_DOCS = {
     attribution:
       '[mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版）',
   },
+  /*
+   * table-buttons（2026-12-09，registry 還是 status: 'next'）：sync-docs 只收已上線的工具（sync-docs-check），
+   * 上線（registry 改成 live）時把下面這筆取消註解。
+   *
+   * 'table-buttons': {
+   *   readme:
+   *     '把隨機表做成 CCFOLIA 的螢幕面板按鈕：表名、骰子算式與每個骰值的結果（可以寫範圍，缺少、重複的骰值會提醒），試擲、看機率；按鈕圖的字型、圖示、背景、邊框、圓角與底圖；在盤面上對齊、等間隔、自動排列，匯出點一下就送出 /roll-table 的房間 ZIP，或加進自己的房間 ZIP',
+   *   attribution:
+   *     '[Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做）',
+   * },
+   */
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
