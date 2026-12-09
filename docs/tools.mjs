@@ -690,6 +690,12 @@ export const TOOL_DOCS = {
     attribution:
       '[mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版）',
   },
+  'table-buttons': {
+    readme:
+      '把隨機表做成 CCFOLIA 的螢幕面板按鈕：表名、骰子算式與每個骰值的結果（可以寫範圍，缺少、重複的骰值會提醒），試擲、看機率；按鈕圖的字型、圖示、背景、邊框、圓角與底圖；在盤面上對齊、等間隔、自動排列，匯出點一下就送出 /roll-table 的房間 ZIP，或加進自己的房間 ZIP',
+    attribution:
+      '[Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
@@ -721,7 +727,7 @@ export const ORDER = {
     'emotion-maker', 'loading-maker', 'foreground-frame', 'scene-transition', 'status-bar', 'cutin',
     'ccfolia-cropper', 'character-select', 'character-editor', 'chat-window', 'message-box',
     'ui-frame', 'portrait-size', 'bg-remover', 'height-board', 'room-zip', 'scenario-text',
-    'review-grid', 'crossword', 'scratch-card', 'clue-map', 'lock-screen', 'id-ticket',
+    'table-buttons', 'review-grid', 'crossword', 'scratch-card', 'clue-map', 'lock-screen', 'id-ticket',
     'handout-maker', 'card-print', 'pair-maker', 'skill-card', 'ai-fail', 'rank-chart', 'char-chart', 'polaroid',
     'relation-chart', 'family-tree', 'prose-card', 'captcha-card', 'social-post', 'pl-profile',
     'mystery-cast', 'qr-maker', 'color-palette', 'acrylic-goods', 'video-anim', 'gif-combiner', 'music-frame',

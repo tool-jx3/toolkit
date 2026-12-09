@@ -84,6 +84,7 @@ import {
   Sparkles,
   Spline,
   Sprout,
+  SquareMousePointer,
   SquareUser,
   Stamp,
   Subtitles,
@@ -151,6 +152,7 @@ const ICONS: Record<string, LucideIcon> = {
   'scenario-cards': LayoutGrid,
   'scenario-text': TextQuote,
   'ccfolia-batch': UsersRound,
+  'table-buttons': SquareMousePointer,
   /* G6 劇本與紀錄 */
   'scenario-editor': BookOpen,
   'coc-typesetter': Newspaper,
