@@ -9,7 +9,10 @@
 
 ## 進行中
 
-（沒有）
+- 新工具：CoC 追逐面板（規則引擎參考 mkapornaky/coc-chase-manager，MIT；簡易規則參考 ModifyGG-cyber/coc7-mvp-chase，MIT；規則文字自己寫）（使用者 2026-12-10 選）。
+- coc-sheet：いあきゃら CoC 6 版聊天面板整形（參考 curryudondon/trpg-palette-format、Ndo-trpg/CoC6-，都未授權，只參考功能）。
+- 內部改善：滾輪的連續縮放旋轉看輸入的時間、沒有對話框的加圖也先等再匯出、共用層小修一批（頁首時間的等寬數字、1024 進位的大小、複製關係表防公式、PL 檢視的專案選單）、`ImageFrameDialog` 的兩指縮放換成 `createPointerGesture`。
+- 上游檢查與新 repo 搜尋（2026-12-09 之後）。
 
 ## 一、已收錄工具的原作更新
 
