@@ -65,22 +65,27 @@ function setPreviewShown(key: string | null): void {
 /** 預覽的頭像最多等多久（毫秒；正常不會等到，只是保險） */
 const PREVIEW_WAIT_MS = 10_000;
 
+/** 預覽已經換上這個頭像了嗎（沒有預覽時也算；同步的檢查，要不要顯示「準備中」用） */
+export function previewPortraitShown(portrait: Portrait | null): boolean {
+  return previewShown === null || previewShown === portraitKey(portrait);
+}
+
 /**
  * 等預覽換上這個頭像（列印、匯出 PNG 前；2026-12-09）。已經是這張、沒有預覽時馬上結束。
+ * 回傳 false＝等了 PREVIEW_WAIT_MS 還沒換上（照常輸出，呼叫的人提示頭像可能是舊的）。
  */
-export async function previewPortraitReady(portrait: Portrait | null): Promise<void> {
-  const want = portraitKey(portrait);
-  if (previewShown === null || previewShown === want) return;
-  await new Promise<void>((resolve) => {
-    const finish = () => {
+export async function previewPortraitReady(portrait: Portrait | null): Promise<boolean> {
+  if (previewPortraitShown(portrait)) return true;
+  return new Promise<boolean>((resolve) => {
+    const finish = (ok: boolean) => {
       window.clearTimeout(timer);
       previewListeners.delete(check);
-      resolve();
+      resolve(ok);
     };
     const check = () => {
-      if (previewShown === null || previewShown === want) finish();
+      if (previewPortraitShown(portrait)) finish(true);
     };
-    const timer = window.setTimeout(finish, PREVIEW_WAIT_MS);
+    const timer = window.setTimeout(() => finish(false), PREVIEW_WAIT_MS);
     previewListeners.add(check);
   });
 }

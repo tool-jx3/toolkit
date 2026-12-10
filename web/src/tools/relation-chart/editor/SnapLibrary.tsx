@@ -9,6 +9,7 @@
 import { ArrowLeft, Bookmark, Camera, Clock, Download, Upload } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { downloadBytes, pickFiles } from '@/core/files';
+import { PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Button, Notice, TextInput, useConfirm, useToast } from '@/ui';
 import {
   deleteSnapshot,
@@ -45,8 +46,9 @@ export async function takeSnapshotNow(
   name: string,
   notify: (m: string, warn?: boolean) => void,
 ): Promise<boolean> {
-  /* 剛套用、還在背景重做的頭像先寫進專案（2026-12-09） */
-  await imageSaves.settled();
+  /* 剛套用、還在背景重做的頭像先寫進專案（2026-12-09）；等到上限還沒好就照常建立並提示 */
+  if (!(await imageSaves.settled()))
+    notify(`${PENDING_STALLED_NOTICE.title}：${PENDING_STALLED_NOTICE.description}`, true);
   const ok = await takeSnapshot(name, false);
   if (ok) notify(T.taken);
   else notify(useSnaps.getState().fail === 'quota' ? T.failFull : T.fail, true);

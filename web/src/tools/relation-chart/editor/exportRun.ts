@@ -23,6 +23,7 @@ import {
   syncProject,
   usePrefs,
 } from '../state/store';
+import { notifyImagesStalled } from './files';
 import { flushRichEditors } from './RichEditor';
 
 /** 這次要匯出的分頁索引（沒有角色的不匯出） */
@@ -55,8 +56,8 @@ export function exportAssetIds(p: Project, idx: readonly number[]): Set<string> 
 }
 
 export async function prepare(idx: readonly number[], transparent: boolean) {
-  /* 剛按「套用」、還在背景重做的頭像先寫進專案（沒有時不等；2026-12-09） */
-  await imageSaves.settled();
+  /* 剛按「套用」、還在背景重做的頭像先寫進專案（沒有時不等；等到上限還沒好就照常匯出並提示；2026-12-09） */
+  if (!(await imageSaves.settled())) notifyImagesStalled();
   flushRichEditors();
   syncProject();
   const p = projectNow();

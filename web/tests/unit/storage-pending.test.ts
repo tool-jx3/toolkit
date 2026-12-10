@@ -2,11 +2,17 @@
 /**
  * `@/core/storage` 的 createPendingWork（2026-12-09，套用後馬上匯出的同類問題）：
  * 登記的工作結束（成功或失敗）之前 settled() 不結束；等的期間又登記的也一起等；沒有工作時馬上結束；
- * busy() 與 subscribe（usePendingBusy）在「沒事 ↔ 有事」時通知。
+ * busy() 與 subscribe（usePendingBusy）在「沒事 ↔ 有事」時通知；
+ * 上限（驗證後追加）：永遠不結束的工作等到 timeoutMs 就不再等（settled() 回傳 false、status 'stalled'），做完後回到 idle。
  */
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { createPendingWork, usePendingBusy } from '@/core/storage';
+import {
+  createPendingWork,
+  PENDING_TIMEOUT_MS,
+  usePendingBusy,
+  usePendingStatus,
+} from '@/core/storage';
 
 function deferred<T = void>() {
   let resolve: (v: T) => void = () => {};
@@ -105,5 +111,64 @@ describe('createPendingWork', () => {
       await flush();
     });
     expect(result.current).toBe(false);
+  });
+  it('上限：工作永遠不結束時等到 timeoutMs 就照常結束（回傳 false、stalled），做完後回到 idle', async () => {
+    expect(PENDING_TIMEOUT_MS).toBe(30_000);
+    const p = createPendingWork({ timeoutMs: 40 });
+    const never = deferred();
+    const f = vi.fn();
+    p.subscribe(f);
+    void p.track(never.promise);
+    expect(p.status()).toBe('busy');
+    const t0 = Date.now();
+    expect(await p.settled()).toBe(false);
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(30);
+    expect(p.busy()).toBe(false);
+    expect(p.status()).toBe('stalled');
+    /* 超過上限的還沒結束：之後的 settled() 馬上回傳 false（輸出照常、再提示一次） */
+    expect(await p.settled()).toBe(false);
+    /* 上限內的新工作照樣等 */
+    const ok = deferred();
+    void p.track(ok.promise);
+    expect(p.status()).toBe('busy');
+    setTimeout(() => ok.resolve(), 5);
+    expect(await p.settled()).toBe(false);
+    /* 卡住的那段終於做完 */
+    never.resolve();
+    await flush();
+    expect(p.status()).toBe('idle');
+    expect(await p.settled()).toBe(true);
+    /* idle → busy → stalled → busy → stalled → idle */
+    expect(f).toHaveBeenCalledTimes(5);
+  });
+
+  it('上限前做完的工作：計時器取消、不算 stalled；usePendingStatus 跟著變', async () => {
+    const p = createPendingWork({ timeoutMs: 40 });
+    const { result } = renderHook(() => usePendingStatus(p));
+    const a = deferred();
+    act(() => {
+      void p.track(a.promise);
+    });
+    expect(result.current).toBe('busy');
+    await act(async () => {
+      a.resolve();
+      await flush();
+    });
+    expect(result.current).toBe('idle');
+    await new Promise((r) => setTimeout(r, 60));
+    expect(p.status()).toBe('idle');
+    const b = deferred();
+    act(() => {
+      void p.track(b.promise);
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 60));
+    });
+    expect(result.current).toBe('stalled');
+    await act(async () => {
+      b.reject(new Error('存不進去'));
+      await flush();
+    });
+    expect(result.current).toBe('idle');
   });
 });

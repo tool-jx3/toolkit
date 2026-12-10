@@ -109,12 +109,16 @@ test.describe('CoC 調查員角色卡（coc-sheet）', () => {
     await expect(portrait(page)).toBeVisible();
     const old = await exportPng(page);
 
-    /* 換一張（藍）：馬上匯出 PNG，和等一下再匯出的相同 */
+    /* 換一張（藍）：馬上匯出 PNG（等的時候按鈕寫「準備匯出中…」），和等一下再匯出的相同 */
     const before = await portrait(page).getAttribute('src');
     dialog = await upload(page, [40, 60, 200]);
     await slowSave(page, SLOW);
     await dialog.getByRole('button', { name: '套用' }).click();
-    const now = await exportPng(page);
+    const now = await downloaded(page, async () => {
+      await btn(page, '匯出 PNG').click();
+      await expect(btn(page, '準備匯出中…')).toBeDisabled();
+    });
+    await expect(btn(page, '匯出 PNG')).toBeEnabled();
     await slowSave(page, 0);
     await expect(portrait(page)).not.toHaveAttribute('src', before ?? '');
     const later = await exportPng(page);
@@ -149,10 +153,12 @@ test.describe('CoC 調查員角色卡（coc-sheet）', () => {
     expect(later.equals(old), '範圍改了，PNG 應該不同').toBe(false);
     expect(now.equals(later)).toBe(true);
 
-    /* Ctrl＋P：列印的頁面用的是新的頭像（舊的網址已經收回） */
+    /* Ctrl＋P：等的時候列印鈕停用、寫「準備列印中…」；列印的頁面用的是新的頭像（舊的網址已經收回） */
     const shown = await portrait(page).getAttribute('src');
     await move('0');
     await page.keyboard.press('Control+p');
+    await expect(btn(page, '準備列印中…')).toBeDisabled();
+    await expect(btn(page, '列印／存成 PDF')).toBeEnabled();
     const frame = page.frameLocator('iframe[data-paged-print]');
     await expect(frame.locator('.cs-portrait-frame img')).toHaveCount(1);
     const printed = await frame.locator('.cs-portrait-frame img').getAttribute('src');
@@ -419,8 +425,8 @@ test.describe('角色介紹圖產生器（pair-maker）', () => {
 /* ---------------- map-editor ---------------- */
 
 test.describe('地圖編輯器（map-editor）', () => {
-  test('地圖圖片「放進地圖」：放好才關對話框，馬上「自動牆」時地圖上已經有圖', async ({ page }) => {
-    const errors = await open(page, 'map-editor');
+  /** 開一張新的方格地圖 */
+  async function newMap(page: Page) {
     await expect(page.getByTestId('map-list')).toBeVisible();
     await expect(page.getByTestId('map-list').getByText('讀取中…')).toHaveCount(0);
     if (!(await page.getByTestId('new-map-dialog').isVisible()))
@@ -430,8 +436,10 @@ test.describe('地圖編輯器（map-editor）', () => {
     await page.waitForFunction(
       () => !!(window as unknown as { __mapEditor?: { session?: unknown } }).__mapEditor?.session,
     );
-    /* 白底、每 72 px 一條黑線的格子圖，中間一道粗牆 */
-    const grid = await page.evaluate(() => {
+  }
+  /** 白底、每 72 px 一條黑線的格子圖，中間一道粗牆 */
+  async function gridPng(page: Page): Promise<Buffer> {
+    const data = await page.evaluate(() => {
       const c = document.createElement('canvas');
       c.width = 720;
       c.height = 576;
@@ -445,12 +453,18 @@ test.describe('地圖編輯器（map-editor）', () => {
       g.fillRect(144, 144, 12, 216);
       return c.toDataURL('image/png').split(',')[1];
     });
+    return Buffer.from(data, 'base64');
+  }
+
+  test('地圖圖片「放進地圖」：放好才關對話框，馬上「自動牆」時地圖上已經有圖', async ({ page }) => {
+    const errors = await open(page, 'map-editor');
+    await newMap(page);
     await page.locator('[data-testid="tool-rail"] [data-tool="vtt"]').click();
     const [fc] = await Promise.all([
       page.waitForEvent('filechooser'),
       page.getByTestId('vtt-pick-image').click(),
     ]);
-    await fc.setFiles(file('grid.png', Buffer.from(grid, 'base64')));
+    await fc.setFiles(file('grid.png', await gridPng(page)));
     const dlg = page.getByTestId('calib-dialog');
     await expect(dlg).toBeVisible();
     await expect(page.getByTestId('calib-confirm')).toBeEnabled();
@@ -471,5 +485,52 @@ test.describe('地圖編輯器（map-editor）', () => {
     await slowSave(page, 0);
     await expect(page.getByText('地圖上沒有東西可以找牆')).toHaveCount(0);
     expect(errors).toEqual([]);
+  });
+  test('「放進地圖」放不進去（圖讀不出來）：對話框留著、提示讀不到', async ({ page }) => {
+    /* 開了之後 data URL 的圖一律讀不出來（模擬重取樣後的圖太大、壞掉） */
+    await page.addInitScript(() => {
+      const w = window as unknown as { __breakDataImages: boolean };
+      w.__breakDataImages = false;
+      const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+      if (!src?.set) return;
+      const set = src.set;
+      Object.defineProperty(HTMLImageElement.prototype, 'src', {
+        ...src,
+        set(this: HTMLImageElement, v: string) {
+          set.call(
+            this,
+            w.__breakDataImages && typeof v === 'string' && v.startsWith('data:image')
+              ? 'data:image/png;base64,AAAA'
+              : v,
+          );
+        },
+      });
+    });
+    const errors = await open(page, 'map-editor');
+    await newMap(page);
+    await page.locator('[data-testid="tool-rail"] [data-tool="vtt"]').click();
+    const [fc] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.getByTestId('vtt-pick-image').click(),
+    ]);
+    await fc.setFiles(file('grid.png', await gridPng(page)));
+    const dlg = page.getByTestId('calib-dialog');
+    await expect(page.getByTestId('calib-confirm')).toBeEnabled();
+    await page.evaluate(() => {
+      (window as unknown as { __breakDataImages: boolean }).__breakDataImages = true;
+    });
+    await page.getByTestId('calib-confirm').click();
+    await expect(page.getByTestId('calib-place-failed')).toHaveText(
+      '放進地圖失敗：讀不到重取樣後的圖片。請調低每格 px 或換一張圖再試。',
+    );
+    await expect(dlg).toBeVisible();
+    await expect(page.getByTestId('calib-confirm')).toBeEnabled();
+    await page.evaluate(() => {
+      (window as unknown as { __breakDataImages: boolean }).__breakDataImages = false;
+    });
+    /* 再按一次就放得進去 */
+    await page.getByTestId('calib-confirm').click();
+    await expect(dlg).toBeHidden();
+    expect(errors.filter((e) => !e.includes('ERR_INVALID_URL'))).toEqual([]);
   });
 });

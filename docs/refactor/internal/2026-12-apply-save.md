@@ -67,7 +67,12 @@ obs-tachie、coc-sheet、height-board 也是同樣的寫法、還沒查）。
   - 工具在 store 建一個 `imageSaves`，對話框的套用寫成 `void imageSaves.track(apply(r))`，匯出前 `await imageSaves.settled()`，**等完才讀內容**。
   - 沒有登記中的工作時 `settled()` 在同一輪的微任務就結束：輸出和以前相同；剪貼簿這類要使用者手勢的動作也不受影響。
   - 工作失敗也算結束（不卡住匯出）；等的期間又登記的也一起等。
-  - pair-maker 原本在工具裡的 `trackImageSave`／`imagesSaved` 改成呼叫它（名稱、行為不變）。
+  - **上限（驗證後追加）**：每段工作從登記起最多等 30 秒（`timeoutMs`），過了就不再等它：`settled()` 回傳 false、`status()` 是 `'stalled'`、
+    `busy()` 變 false；呼叫的人照常輸出並提示 `PENDING_STALLED_NOTICE`（「有圖片還沒存好」）。驗證者把 `SubtleCrypto.digest` 換成永不回傳時，
+    以前匯出與專案選單會一直停用。各工具的處理：專案選單（obs-tachie、coc-sheet、height-board、rank-chart、pair-maker、relation-chart）跳提示後照存；
+    height-board 的匯出 PNG 與提示上的存檔、pair-maker 的下載與存檔槽、relation-chart 的 Ctrl＋S／匯出／快照、coc-sheet 的列印與 PNG 都提示後照常輸出；
+    obs-tachie 第 3 步的輸出解除停用、改成提醒（`usePendingStatus`）。
+  - pair-maker 原本在工具裡的 `trackImageSave`／`imagesSaved` 改成呼叫它（名稱不變；`imagesSaved()` 回傳 true／false）。
   - 入口只多了 re-export，`pending.ts` 只有宣告（建置的 import 時不做事的檢查通過）。
 - **`ProjectMenu` 的 `pending`**（選填）：有還沒結束的工作時，存專案檔前先等（旁邊顯示「準備專案檔中…」、選單鈕停用），再做 `beforeSave`、`getFiles`、`getData`；
   不給、或沒有工作時和以前一樣。
@@ -79,13 +84,18 @@ obs-tachie、coc-sheet、height-board 也是同樣的寫法、還沒查）。
 - `portrait.ts` 的 `usePortraitUrl` 改成自己讀圖（以前用 `useAssetBitmap`，看不出「還在讀」和「讀不到」），預覽那一份在畫面換好之後（同一次 commit 的 layout effect）
   記下目前顯示的頭像（資產 id＋範圍；讀不到、畫不出來也算換好）；`previewPortraitReady(portrait)` 等它變成這張角色卡的頭像（沒有預覽時不等，最多 10 秒）。
 - 列印與匯出 PNG 都經過 `sheetForOutput()`：等 `imageSaves`、等預覽的頭像，再讀目前的角色卡（PNG 嵌入的角色卡也是新的）。`runPrint` 不再收角色卡參數。
+- 要等的時候（驗證後追加）那個按鈕停用、文字換成「準備列印中…」「準備匯出中…」，等完恢復（Ctrl＋P 在等的期間再按不會印兩次）；
+  預覽的頭像等了 10 秒還沒換上時照常輸出、提示「頭像還沒換好」。
+
+map-editor 另外（驗證後順手）：「放進地圖」放不進去（重取樣後的圖讀不出來）時對話框留著、提示讀不到（`CalibrateDialog` 的 `onConfirm` 回傳 false；以前對話框照樣關）。
 - 預覽的顯示不變：換一張還沒讀進來的圖時先不顯示（同以前）、改範圍時舊的圖留到新的做好。
 
 ## 4. 測試
 
-- 單元：`tests/unit/storage-pending.test.ts`（5 項：不等、等完、一起等與失敗、通知、hook）；`tests/components/ProjectMenu.test.tsx` 加一項（`pending`：等的時候顯示準備中、等完才讀 getData、沒有工作時不等、失敗照存）。
+- 單元：`tests/unit/storage-pending.test.ts`（7 項：不等、等完、一起等與失敗、通知、hook；驗證後加上限的 2 項）；`tests/components/ProjectMenu.test.tsx` 加兩項（`pending`：等的時候顯示準備中、等完才讀 getData、沒有工作時不等、失敗照存；等到上限照存並提示）。
 - e2e：`tests/e2e/apply-save.spec.ts`（8 項；`tests/helpers/slowSave.ts` 讓 canvas 轉成檔案、雜湊、data URL 的圖片各多等 1.5 秒）。
-  **改版前的建置跑 8 項全部失敗**（每一項都拿到套用前的內容），改版後全過。
+  **改版前的建置跑 8 項全部失敗**（每一項都拿到套用前的內容），改版後全過。驗證後加第 9 項（map-editor 放不進去時對話框留著），
+  coc-sheet 兩項加上「準備匯出中…」「準備列印中…」的檢查。上限（30 秒）用單元測試與 ProjectMenu 的元件測試驗（timeoutMs 調小）。
 - 輸出不變：見 5。
 
 ## 5. 沒有在存的圖時輸出不變

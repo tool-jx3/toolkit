@@ -11,7 +11,7 @@ import { SHORTCUT_HELP } from './editor/keys';
 import { flushRichEditors } from './editor/RichEditor';
 import { takeSnapshotNow } from './editor/SnapLibrary';
 import { collectProjectFiles, projectDataForSave, takeSaveDropped } from './state/project';
-import { DATA_VERSION, setUi, TOOL_ID } from './state/store';
+import { DATA_VERSION, imageSaves, setUi, TOOL_ID } from './state/store';
 import { S } from './strings';
 import { Usage } from './Usage';
 
@@ -25,6 +25,7 @@ function Menu() {
       newerMessage={S.project.newer}
       fileName={S.project.fileName}
       getData={projectDataForSave}
+      pending={imageSaves}
       getFiles={() => {
         /* 角色資訊還在等寫入的內容先落地 */
         flushRichEditors();

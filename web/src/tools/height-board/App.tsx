@@ -43,6 +43,7 @@ import { canvasToBlob } from '@/core/image';
 import { type Box, hitTest } from '@/core/layout';
 import {
   historyGesture,
+  PENDING_STALLED_NOTICE,
   type ProjectFile,
   ProjectFileError,
   parseProjectBytes,
@@ -955,7 +956,7 @@ export function App() {
 
   /** 存成專案檔（自動保存無法使用時的提示上的按鈕；內容同「專案 → 存成專案檔」） */
   const saveProjectNow = async () => {
-    await imageSaves.settled();
+    if (!(await imageSaves.settled())) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
     const blocked = saveBlocked();
     if (blocked) {
       toast({ title: blocked, tone: 'warning' });
@@ -985,10 +986,10 @@ export function App() {
 
   const exportPng = async () => {
     if (exporting) return;
-    /* 剛按「加入」、還在背景存的圖先放上盤面（沒有時不等；2026-12-09） */
-    if (imageSaves.busy()) {
+    /* 剛按「加入」、還在背景存的圖先放上盤面（沒有時不等；等到上限還沒好就照常匯出並提示；2026-12-09） */
+    if (imageSaves.status() !== 'idle') {
       setExporting(true);
-      await imageSaves.settled();
+      if (!(await imageSaves.settled())) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
       setExporting(false);
     }
     const list = board();

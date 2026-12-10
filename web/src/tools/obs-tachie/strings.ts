@@ -359,6 +359,8 @@ export const S = {
     imagesLoading: '圖片讀取中…',
     /** 剛按「套用」的裁切還在處理（2026-12-09） */
     imagesSaving: '圖片處理中…',
+    /** 等了 30 秒還沒處理完（照常輸出） */
+    imagesStalled: '剛套用的裁切等了 30 秒還沒存好，這裡的 CSS 可能還是裁切前的圖。',
     copied: '已複製',
     copyFailed: '無法自動複製。已展開「查看 CSS」並選取全文，請按 Ctrl＋C（Mac：⌘＋C）手動複製。',
     savedFile: (name: string) => `已儲存「${name}」。`,

@@ -7,7 +7,7 @@
 import { BookmarkCheck, BookmarkPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { STREAMKIT_OVERLAY_URL } from '@/ccfolia';
-import { usePendingBusy } from '@/core/storage';
+import { usePendingStatus } from '@/core/storage';
 import { Button, Field, Notice, Section, Segmented, Select } from '@/ui';
 import { CssExportPanel, type CssExportStatus } from '@/ui/CssExport';
 import { ItemListEditor } from '@/ui/ItemListEditor';
@@ -161,8 +161,8 @@ export function OutputPanel() {
 
 function ComboOutputPanel() {
   const out = useComboOutput();
-  /* 剛套用的裁切還在處理：輸出先停用（2026-12-09） */
-  const saving = usePendingBusy(imageSaves);
+  /* 剛套用的裁切還在處理：輸出先停用；等到上限（30 秒）還沒好就解除停用、提示可能不含它（2026-12-09） */
+  const saving = usePendingStatus(imageSaves);
   const [status, setStatus] = useState<CssExportStatus | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -223,12 +223,21 @@ function ComboOutputPanel() {
             <span data-testid="mouth-lost">{S.output.mouthLostWarn}</span>
           </Notice>
         ) : null}
+        {saving === 'stalled' ? (
+          <Notice tone="warning" className="text-xs">
+            <span data-testid="images-stalled">{S.output.imagesStalled}</span>
+          </Notice>
+        ) : null}
         <CssExportPanel
           css={out.css}
           fileName={out.fileName.replace(/\.css$/, '')}
           fallbackFileName="streamkit"
           disabledReason={
-            out.loading ? S.output.imagesLoading : saving ? S.output.imagesSaving : undefined
+            out.loading
+              ? S.output.imagesLoading
+              : saving === 'busy'
+                ? S.output.imagesSaving
+                : undefined
           }
           defaultViewerOpen
           status={status}

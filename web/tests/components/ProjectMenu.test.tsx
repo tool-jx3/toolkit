@@ -480,4 +480,25 @@ describe('ProjectMenu', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: /存成專案檔/ }));
     await waitFor(() => expect(files.downloadText).toHaveBeenCalledTimes(3));
   });
+  it('pending 等到上限還沒好：照存，跳「有圖片還沒存好」的提示（驗證後追加）', async () => {
+    const pending = createPendingWork({ timeoutMs: 60 });
+    void pending.track(new Promise(() => {}));
+    render(
+      <UiProvider>
+        <ProjectMenu
+          toolId="demo"
+          getData={() => ({ a: 1 })}
+          onLoad={() => {}}
+          onReset={() => {}}
+          pending={pending}
+        />
+      </UiProvider>,
+    );
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: /存成專案檔/ }));
+    await waitFor(() => expect(files.downloadText).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText('有圖片還沒存好')).toBeTruthy();
+    expect(screen.getByText(/這次輸出的內容可能不含剛套用的圖/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '專案' }).hasAttribute('disabled')).toBe(false);
+  });
 });

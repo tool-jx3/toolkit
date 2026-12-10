@@ -10,7 +10,7 @@ import { ChevronDown, FolderOpen, RotateCcw, Save } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { type ReactNode, useState } from 'react';
 import { downloadBytes, downloadText, fileNameWithExt, pickFiles, readAsBytes } from '@/core/files';
-import type { PendingWork } from '@/core/storage/pending';
+import { PENDING_STALLED_NOTICE, type PendingWork } from '@/core/storage/pending';
 import {
   type ParsedProject,
   type ProjectBinary,
@@ -150,6 +150,7 @@ export interface ProjectMenuProps<T> {
   /**
    * 存專案檔前要等的背景工作（`@/core/storage` 的 createPendingWork；例如裁切對話框按「套用」就關、圖還在存）：
    * 有還沒結束的工作時先等它（旁邊顯示「準備專案檔中…」），再做 beforeSave、getFiles、getData；沒有時和以前一樣。
+   * 等到上限（createPendingWork 的 timeoutMs，預設 30 秒）還沒好時照存，跳一則提示（PENDING_STALLED_NOTICE）。
    * 2026-12-09 新增（套用後馬上存檔拿到套用前的內容），不給時行為不變。
    */
   pending?: PendingWork;
@@ -225,11 +226,11 @@ export function ProjectMenu<T>({
   const [busy, setBusy] = useState<'save' | 'open' | null>(null);
 
   const save = async () => {
-    /* 剛套用、還在背景存的圖先寫進內容（沒有時不等） */
-    if (pending?.busy()) {
+    /* 剛套用、還在背景存的圖先寫進內容（沒有時不等）；等到上限還沒好就照存、提示可能不含它 */
+    if (pending && pending.status() !== 'idle') {
       setBusy('save');
       try {
-        await pending.settled();
+        if (!(await pending.settled())) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
       } finally {
         setBusy(null);
       }

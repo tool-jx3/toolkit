@@ -39,8 +39,8 @@ export function trackImageSave<T>(work: Promise<T>): Promise<T> {
   return imageSaves.track(work);
 }
 
-/** 等正在存的圖都寫進內容（等的期間又開始的也一起等） */
-export function imagesSaved(): Promise<void> {
+/** 等正在存的圖都寫進內容（等的期間又開始的也一起等）；false＝等到上限還沒存好（照常輸出、提示） */
+export function imagesSaved(): Promise<boolean> {
   return imageSaves.settled();
 }
 

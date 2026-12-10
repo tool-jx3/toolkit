@@ -62,7 +62,8 @@ export interface CalibrateDialogProps {
   onClose: () => void;
   /** 「換一張」 */
   onPickAnother?: (file: File) => void;
-  onConfirm: (r: CalibrateResult) => void | Promise<void>;
+  /** 回傳（或 resolve 成）false＝沒放成功：對話框留著、提示讀不到（2026-12-09）；其他值照常 */
+  onConfirm: (r: CalibrateResult) => unknown;
   /** 建立新地圖（一覽）：有地圖名稱欄，按鈕是「建立並開啟」 */
   create?: boolean;
 }
@@ -133,6 +134,8 @@ export function CalibrateDialog({
 }: CalibrateDialogProps) {
   const [img, setImg] = useState<ImageBitmap | null>(null);
   const [error, setError] = useState(false);
+  /** 放進地圖失敗（重取樣後的圖讀不出來） */
+  const [placeFailed, setPlaceFailed] = useState(false);
   const [mode, setMode] = useState<Mode>('corners');
   const [a, setA] = useState<Vec>({ x: 0, y: 0 });
   const [b, setB] = useState<Vec>({ x: 0, y: 0 });
@@ -204,6 +207,7 @@ export function CalibrateDialog({
     }
     let live = true;
     setError(false);
+    setPlaceFailed(false);
     setMessage(null);
     setNext('A');
     setName(file.name.replace(/\.[^.]+$/, '').slice(0, 60));
@@ -410,7 +414,8 @@ export function CalibrateDialog({
       const mime =
         file.type === 'image/jpeg' || file.type === 'image/webp' ? file.type : 'image/png';
       const dataUrl = resampleToDataUrl(img, plan, mime);
-      await onConfirm({
+      setPlaceFailed(false);
+      const ok = await onConfirm({
         dataUrl,
         cellPx: plan.cellPx,
         cols: plan.cols,
@@ -418,6 +423,7 @@ export function CalibrateDialog({
         place: plan.place,
         name: name.trim().slice(0, 60) || file.name,
       });
+      if (ok === false) setPlaceFailed(true);
     } finally {
       setBusy(false);
     }
@@ -467,6 +473,11 @@ export function CalibrateDialog({
       >
         <div className="order-2 flex min-w-0 flex-col gap-3 md:order-1">
           {error ? <Notice tone="danger">{T.loadFailed}</Notice> : null}
+          {placeFailed ? (
+            <Notice tone="danger">
+              <span data-testid="calib-place-failed">{T.placeFailed}</span>
+            </Notice>
+          ) : null}
           {message ? (
             <p
               className={message.tone === 'warning' ? 'text-sm text-warning' : 'text-sm text-muted'}
