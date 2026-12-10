@@ -4,7 +4,7 @@
 import { useEffect } from 'react';
 import { useConfirm, useToast, WindowDrop } from '@/ui';
 import { S } from '../strings';
-import { bindUi, notify } from './actions';
+import { bindUi, locked, notify } from './actions';
 import { CanvasArea } from './CanvasArea';
 import { EditorBar } from './EditorBar';
 import { ExportDialog } from './ExportDialog';
@@ -44,7 +44,8 @@ export function Editor() {
         accept={PROJECT_ACCEPT}
         label={S.project.dropHint}
         onDrop={(files) => {
-          if (files[0]) void openFile(files[0]);
+          /* PL 用時不換掉內容（全站的 PL 檢視規則，2026-12-10） */
+          if (files[0] && !locked()) void openFile(files[0]);
         }}
       />
       <EditorBar />

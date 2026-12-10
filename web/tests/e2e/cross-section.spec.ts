@@ -294,9 +294,50 @@ test('環境（1～4）、淹水、GM 用／PL 用（G）：PL 用時不能編�
   await click(page, 8, 3);
   expect(await sel(page)).toBeNull();
   await expect(page.getByText('PL 用只能看；切回 GM 用才能編輯', { exact: true })).toBeVisible();
+  /* 會換掉內容的入口（全站的 PL 檢視規則，2026-12-10）：專案選單的開啟、重設停用（存檔照常）；
+     「範例與新的」、拖放專案檔都只提示、內容不變 */
+  await page.getByRole('button', { name: /^專案/ }).click();
+  for (const name of [/開啟專案檔/, /新的空白斷面圖/])
+    await expect(page.getByRole('menuitem', { name })).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByRole('menuitem', { name: /^存成專案檔/ })).not.toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  const title = (await doc(page)).title;
+  await page.getByTestId('open-start').click();
+  await expect(page.getByRole('dialog', { name: '從哪個舞台開始' })).toHaveCount(0);
+  const dropProject = (t: string) =>
+    page.evaluate((t) => {
+      const h = (window as unknown as { __crossSection: Hook }).__crossSection;
+      const data = { ...h.useDoc.getState().data, title: t };
+      const json = JSON.stringify({
+        format: 'trpg-toolkit-project',
+        tool: 'cross-section',
+        version: 1,
+        data,
+      });
+      const dt = new DataTransfer();
+      dt.items.add(new File([json], 'other.json', { type: 'application/json' }));
+      window.dispatchEvent(new DragEvent('dragenter', { dataTransfer: dt, bubbles: true }));
+      window.dispatchEvent(
+        new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }),
+      );
+    }, t);
+  await dropProject('拖放的建築');
   await page.keyboard.press('g');
   await click(page, 8, 3);
   expect((await sel(page))?.kind).toBe('room');
+  expect((await doc(page)).title).toBe(title);
+  /* GM 用：開啟、重設可以用；拖放的專案檔會開 */
+  await page.getByRole('button', { name: /^專案/ }).click();
+  await expect(page.getByRole('menuitem', { name: /開啟專案檔/ })).not.toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await dropProject('拖放的建築');
+  await expect.poll(async () => (await doc(page)).title).toBe('拖放的建築');
   expect(errors).toEqual([]);
 });
 

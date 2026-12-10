@@ -53,6 +53,7 @@ import {
   TOOL_ID,
   treeNow,
   useBoard,
+  usePlView,
   usePrefs,
   useTree,
   useUi,
@@ -159,6 +160,8 @@ function Project() {
   /* 有頭像時存成 ZIP（project.json＋files/<資產 id>.<副檔名>）；沒有時照舊是 JSON */
   const data = useTree((s) => s.data);
   const withFiles = boardAvatarIds(data.boards).length > 0;
+  /* PL 檢視（不能改資料）：會換掉內容的開啟、重設停用，存檔照常（全站的規則，2026-12-10；同劇本時間表） */
+  const pl = usePlView();
 
   /** 讀到的圖板：問「加成新的圖板」或「取代全部」；取消時 false */
   const place = async (boards: Board[]): Promise<boolean> => {
@@ -225,6 +228,8 @@ function Project() {
         resetUi();
       }}
       resetText={{ title: S.resetTitle, description: S.resetDesc }}
+      openDisabled={pl}
+      resetDisabled={pl}
       extraItems={
         <ProjectMenuItem
           onSelect={async () => {

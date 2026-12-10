@@ -308,7 +308,48 @@ test('路線、素材、地名：川、連續放素材、骰子、反轉、複�
   await click(page, 500, 600);
   await expect(page.getByText('切回「編輯用」才能編輯。').first()).toBeVisible();
   expect(await sel(page)).toBeNull();
+  /* 會換掉內容的入口（全站的 PL 檢視規則，2026-12-10）：專案選單的開啟、重設停用（存檔照常）；
+     「範本與自動產生」、拖放專案檔都只提示、內容不變 */
+  await page.getByRole('button', { name: /^專案/ }).click();
+  for (const name of [/開啟專案檔/, /新的空白地圖/])
+    await expect(page.getByRole('menuitem', { name })).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.getByRole('menuitem', { name: /^存成專案檔/ })).not.toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await page.getByTestId('open-samples').click();
+  await expect(page.getByTestId('samples')).toHaveCount(0);
+  const before = (await doc(page)).title;
+  const dropProject = (t: string) =>
+    page.evaluate((t) => {
+      const h = (window as unknown as { __worldMap: Hook }).__worldMap;
+      const data = { ...h.useDoc.getState().data, title: t };
+      const json = JSON.stringify({
+        format: 'trpg-toolkit-project',
+        tool: 'world-map',
+        version: 2,
+        data,
+      });
+      const dt = new DataTransfer();
+      dt.items.add(new File([json], 'other.json', { type: 'application/json' }));
+      window.dispatchEvent(new DragEvent('dragenter', { dataTransfer: dt, bubbles: true }));
+      window.dispatchEvent(
+        new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }),
+      );
+    }, t);
+  await dropProject('拖放的地圖');
   await page.getByRole('radio', { name: '編輯用' }).click();
+  expect((await doc(page)).title).toBe(before);
+  /* 編輯用：開啟可以用；拖放的專案檔會開 */
+  await page.getByRole('button', { name: /^專案/ }).click();
+  await expect(page.getByRole('menuitem', { name: /開啟專案檔/ })).not.toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  await page.keyboard.press('Escape');
+  await dropProject('拖放的地圖');
+  await expect.poll(async () => (await doc(page)).title).toBe('拖放的地圖');
   expect(errors).toEqual([]);
 });
 
