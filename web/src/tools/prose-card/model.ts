@@ -45,10 +45,10 @@ export const ICON_MAX = 8;
 export const TEXT_MAX = 120;
 /** 照片、背景圖片的縮放上限（以蓋滿或完整顯示為 1） */
 export const ZOOM_MAX = 4;
-/** 圖片檔的大小上限（MB）與存進資產庫時的長邊上限（px） */
+/** 圖片檔的大小上限（MB；1 MB＝10⁶，2026-12-10 以前 1024²）與存進資產庫時的長邊上限（px） */
 export const IMAGE_MAX_MB = 40;
 export const IMAGE_MAX_SIDE = 3200;
-/** 字型檔的大小上限（MB） */
+/** 字型檔的大小上限（MB；1 MB＝10⁶，2026-12-10 以前 1024²） */
 export const FONT_MAX_MB = 40;
 
 /**

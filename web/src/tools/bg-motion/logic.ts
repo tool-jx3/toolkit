@@ -2,6 +2,8 @@
  * 動態背景產生器的數值規則（純函式，單元測試逐條驗證）：
  * 秒數的解讀、輸出尺寸（畫質 × 比例）、載入時自動選畫質與尺寸、匯出的影格時間軸、檔名、大小的顯示。
  */
+
+import { formatBytes, formatLimitBytes, SIZE_WARNING_BYTES } from '@/core/files';
 import {
   ASPECT_IDS,
   type AspectId,
@@ -14,13 +16,16 @@ import { EFFECTS, type EffectId } from './effects';
 
 export type SizeChoice = 'original' | AspectId;
 
-export const MIB = 1024 * 1024;
-/** 建議的檔案大小上限（5 MB＝5,242,880 位元組） */
-export const SIZE_LIMIT_BYTES = 5 * MIB;
-/** 載入時自動選畫質的門檻（這一批裡最大的檔案） */
-export const AUTO_LIGHT_BYTES = 1 * MIB;
-export const AUTO_PRESET_BYTES = 3 * MIB;
-export const AUTO_MINIMUM_BYTES = 6 * MIB;
+/** 1 MB＝10⁶ 位元組（2026-12-10 和全站的大小統一；以前這個工具以 1,048,576 為 1 MB） */
+export const MB = 1_000_000;
+/** 建議的檔案大小上限（5 MB＝5,000,000 位元組，同共用的 SIZE_WARNING_BYTES；以前 5,242,880） */
+export const SIZE_LIMIT_BYTES = SIZE_WARNING_BYTES;
+/** 載入時自動選畫質的門檻（這一批裡最大的檔案；說明寫「超過 1／3／6 MB」） */
+export const AUTO_LIGHT_BYTES = 1 * MB;
+export const AUTO_PRESET_BYTES = 3 * MB;
+export const AUTO_MINIMUM_BYTES = 6 * MB;
+/** 自動挑比例的面積上限（像素，1024 × 1024；不是檔案大小，照原作） */
+const AREA_CAP = 1024 * 1024;
 
 export const SECONDS_MIN = 0.5;
 export const SECONDS_MAX = 12;
@@ -62,7 +67,7 @@ export interface AutoOutput {
 }
 
 /**
- * 自動挑比例：與第一張圖長寬比最接近、面積接近（以 1 MiB 像素為上限比較）、而且不放大的那一個。
+ * 自動挑比例：與第一張圖長寬比最接近、面積接近（以 1024 × 1024 像素為上限比較）、而且不放大的那一個。
  * 分數＝長寬比差 × 10 ＋ 面積差 ÷ 1,048,576 ＋（比原圖大時）5；同分取前面的。
  * 例：1240 × 900 → 4:3；1280 × 720 → 16:9。
  */
@@ -76,7 +81,7 @@ export function recommendedAspect(quality: QualityLevel, width: number, height: 
     const a = s.width * s.height;
     const score =
       Math.abs(s.width / s.height - ratio) * 10 +
-      Math.abs(a - Math.min(area, MIB)) / MIB +
+      Math.abs(a - Math.min(area, AREA_CAP)) / AREA_CAP +
       (a > area ? 5 : 0);
     if (score < bestScore) {
       bestScore = score;
@@ -193,12 +198,11 @@ export const sequenceBase = (base: string) => base.replace(/_+$/, '') || base;
 
 /* ---------- 顯示 ---------- */
 
-/** 檔案大小（MB，兩位小數；10 MB 以上一位） */
-export function formatMb(bytes: number): string {
-  const mb = bytes / MIB;
-  return `${mb.toFixed(mb >= 9.95 ? 1 : 2)} MB`;
-}
+/**
+ * 檔案大小：共用的 `formatLimitBytes`（MB 兩位小數，未滿 1 MB 時 KB 一位小數；1 MB＝10⁶ 位元組）。
+ * 2026-12-10 以前自己以 1,048,576 算，10 MB 以上一位小數。
+ */
+export const formatMb = (bytes: number): string => formatLimitBytes(bytes);
 
-/** 約幾 KB（四捨五入、千分位、至少 1） */
-export const approxKb = (bytes: number) =>
-  Math.max(1, Math.round(bytes / 1024)).toLocaleString('en-US');
+/** 載入的圖的大小（「約」接在前面）：共用的 `formatBytes`（2026-12-10 以前是「N KB」，1 KB＝1024、千分位） */
+export const approxSize = (bytes: number): string => formatBytes(bytes);

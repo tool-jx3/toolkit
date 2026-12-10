@@ -25,12 +25,12 @@ export const S = {
   cancelExport: '取消',
   clearHint: '清掉圖片與濾鏡；效果與輸出設定不變。',
   emptyInfo: '還沒有載入圖片。',
-  singleInfo: (name: string, w: number, h: number, kb: string) => ({
+  singleInfo: (name: string, w: number, h: number, size: string) => ({
     name,
-    lines: [`${w} × ${h} px`, `約 ${kb} KB`],
+    lines: [`${w} × ${h} px`, `約 ${size}`],
   }),
-  multiInfo: (n: number, w: number, h: number, kb: string) =>
-    `共 ${n} 張・第一張 ${w} × ${h} px・合計約 ${kb} KB`,
+  multiInfo: (n: number, w: number, h: number, size: string) =>
+    `共 ${n} 張・第一張 ${w} × ${h} px・合計約 ${size}`,
   moreImages: (n: number) => `…還有 ${n} 張`,
   sampleName: 'sample_night.jpg',
 

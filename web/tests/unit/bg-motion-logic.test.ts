@@ -8,7 +8,7 @@ import { ASPECT_IDS, FILTER_PRESET_IDS, FILTER_PRESETS, QUALITY_WEBP } from '@/c
 import { frameTableTicks } from '@/core/timeline';
 import { EFFECT_IDS, EFFECTS } from '@/tools/bg-motion/effects';
 import {
-  approxKb,
+  approxSize,
   autoFileBase,
   autoOutput,
   cleanName,
@@ -16,7 +16,7 @@ import {
   effectiveFileBase,
   exportFrames,
   formatMb,
-  MIB,
+  MB,
   outputSize,
   parseSeconds,
   pngSequenceFrames,
@@ -81,42 +81,42 @@ describe('輸出尺寸（規格 3.2）', () => {
 describe('載入時自動選畫質與尺寸（F06）', () => {
   it('依最大的檔案：< 1 MB 標準、≥ 1 MB 輕量、≥ 3 MB 輕量＋比例、≥ 6 MB 最小＋比例', () => {
     const img = { width: 1240, height: 900 };
-    expect(autoOutput(MIB - 1, img)).toEqual({
+    expect(autoOutput(MB - 1, img)).toEqual({
       tier: 'standard',
       quality: 'standard',
       size: 'original',
     });
-    expect(autoOutput(MIB, img)).toEqual({ tier: 'light', quality: 'light', size: 'original' });
-    expect(autoOutput(3 * MIB - 1, img).tier).toBe('light');
-    expect(autoOutput(3 * MIB, img)).toEqual({
+    expect(autoOutput(MB, img)).toEqual({ tier: 'light', quality: 'light', size: 'original' });
+    expect(autoOutput(3 * MB - 1, img).tier).toBe('light');
+    expect(autoOutput(3 * MB, img)).toEqual({
       tier: 'lightPreset',
       quality: 'light',
       size: '4:3',
     });
-    expect(autoOutput(6 * MIB - 1, img).tier).toBe('lightPreset');
-    expect(autoOutput(6 * MIB, img)).toEqual({ tier: 'minimum', quality: 'minimum', size: '4:3' });
-    expect(autoOutput(6 * MIB, { width: 1280, height: 720 }).size).toBe('16:9');
+    expect(autoOutput(6 * MB - 1, img).tier).toBe('lightPreset');
+    expect(autoOutput(6 * MB, img)).toEqual({ tier: 'minimum', quality: 'minimum', size: '4:3' });
+    expect(autoOutput(6 * MB, { width: 1280, height: 720 }).size).toBe('16:9');
   });
   it('自動比例用「改畫質之前」的尺寸表打分（原作的做法）', () => {
     const img = { width: 1199, height: 1020 };
     /* 之前是標準（開頁預設）：標準那一表 1:1（1024 × 1024）分數較低；改成輕量後顯示 800 × 800 */
-    expect(autoOutput(3 * MIB, img, 'standard')).toEqual({
+    expect(autoOutput(3 * MB, img, 'standard')).toEqual({
       tier: 'lightPreset',
       quality: 'light',
       size: '1:1',
     });
-    expect(autoOutput(3 * MIB, img)).toMatchObject({ size: '1:1' });
+    expect(autoOutput(3 * MB, img)).toMatchObject({ size: '1:1' });
     /* 之前已經是輕量：輕量那一表 4:3 較好 */
-    expect(autoOutput(3 * MIB, img, 'light')).toMatchObject({ size: '4:3' });
-    expect(autoOutput(6 * MIB, img, 'standard')).toEqual({
+    expect(autoOutput(3 * MB, img, 'light')).toMatchObject({ size: '4:3' });
+    expect(autoOutput(6 * MB, img, 'standard')).toEqual({
       tier: 'minimum',
       quality: 'minimum',
       size: '1:1',
     });
     expect(outputSize('light', '1:1', img)).toEqual({ width: 800, height: 800 });
     /* 驗證紀錄的例子：之前是高畫質時 1240 × 900 → 4:3、1280 × 720 → 16:9 */
-    expect(autoOutput(3 * MIB, { width: 1240, height: 900 }, 'high').size).toBe('4:3');
-    expect(autoOutput(3 * MIB, { width: 1280, height: 720 }, 'high').size).toBe('16:9');
+    expect(autoOutput(3 * MB, { width: 1240, height: 900 }, 'high').size).toBe('4:3');
+    expect(autoOutput(3 * MB, { width: 1280, height: 720 }, 'high').size).toBe('16:9');
   });
   it('自動比例：長寬比最接近、面積接近、不放大', () => {
     expect(recommendedAspect('light', 1240, 900)).toBe('4:3');
@@ -251,17 +251,20 @@ describe('檔名（規格 3.9）', () => {
 });
 
 describe('顯示', () => {
-  it('大小：MB 兩位小數，10 MB 以上一位', () => {
-    expect(formatMb(1.29 * MIB)).toBe('1.29 MB');
-    expect(formatMb(5 * MIB)).toBe('5.00 MB');
-    expect(formatMb(9.96 * MIB)).toBe('10.0 MB');
-    expect(formatMb(12.34 * MIB)).toBe('12.3 MB');
-    expect(SIZE_LIMIT_BYTES).toBe(5_242_880);
+  it('大小：共用的 formatLimitBytes（MB 兩位小數、1 MB＝10⁶；2026-12-10 以前 ÷ 1,048,576、10 MB 以上一位）', () => {
+    expect(formatMb(1_290_000)).toBe('1.29 MB');
+    expect(formatMb(5_000_000)).toBe('5.00 MB');
+    expect(formatMb(9_960_000)).toBe('9.96 MB');
+    expect(formatMb(12_340_000)).toBe('12.34 MB');
+    expect(formatMb(5 * 1024 * 1024)).toBe('5.24 MB');
+    expect(formatMb(850_000)).toBe('850.0 KB');
+    /* 5 MB 的提醒：剛好 5,000,000 不提醒、多 1 位元組提醒（以前 5,242,880） */
+    expect(SIZE_LIMIT_BYTES).toBe(5_000_000);
   });
-  it('約幾 KB：四捨五入、千分位、至少 1', () => {
-    expect(approxKb(1_234_567)).toBe('1,206');
-    expect(approxKb(100)).toBe('1');
-    expect(approxKb(2_560)).toBe('3');
+  it('載入的圖的大小：共用的 formatBytes（以前「N KB」、1 KB＝1024、千分位）', () => {
+    expect(approxSize(1_234_567)).toBe('1.2 MB');
+    expect(approxSize(100)).toBe('100 B');
+    expect(approxSize(2_560)).toBe('2.6 KB');
   });
 });
 

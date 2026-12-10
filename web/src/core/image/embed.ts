@@ -2,7 +2,7 @@
  * 把圖片嵌進 CSS（data URI）：檔案／網址轉 data URI（大小上限、縮到指定寬度）、量原始尺寸（含逾時）、
  * 修掉透明邊、數值範圍裁切的修正規則。Discord 通話立繪等「圖片寫進 OBS 自訂 CSS」的工具用。
  */
-import { readAsDataUrl } from '../files';
+import { formatLimitBytes, readAsDataUrl } from '../files';
 import {
   canvasToBlob,
   cropImage,
@@ -67,12 +67,12 @@ const MIME: Record<string, string> = {
   bmp: 'image/bmp',
 };
 
-/** B／KB（一位小數）／MB（兩位小數） */
+/**
+ * B／KB（一位小數）／MB（兩位小數）。1 KB＝1,000、1 MB＝10⁶ 位元組（＝`@/core/files` 的 `formatLimitBytes`；
+ * 2026-12-10 統一，以前是 1024 進位）。
+ */
 export function formatEmbedBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes < 0) return '—';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+  return formatLimitBytes(bytes);
 }
 
 /** data URI 解碼後的位元組數（base64 時扣掉補位） */

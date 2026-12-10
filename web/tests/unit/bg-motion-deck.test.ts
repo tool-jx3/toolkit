@@ -459,9 +459,9 @@ describe('影格表（3.11.3、F132）', () => {
 describe('容量上限的調整步驟（3.11.8、F131）', () => {
   const start: CapState = { q: 0.9, fps: 15, width: 1280, height: 720 };
 
-  it('上限＝MB × 1,048,576', () => {
-    expect(capLimitBytes(5)).toBe(5 * 1024 * 1024);
-    expect(capLimitBytes(0.1)).toBeCloseTo(104857.6, 6);
+  it('上限＝MB × 10⁶（2026-12-10；以前 × 1,048,576）', () => {
+    expect(capLimitBytes(5)).toBe(5_000_000);
+    expect(capLimitBytes(0.1)).toBeCloseTo(100_000, 6);
   });
 
   it('WebP：先降畫質——倍率 < 0.5 乘 0.6、否則乘 0.8，最低 0.4', () => {

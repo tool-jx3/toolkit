@@ -103,7 +103,8 @@ export const S = {
     `GIF（最多 ${colors} 色・${dither === 'none' ? '不抖色' : 'Floyd–Steinberg 抖色'}）`,
   samplingText: (fps: number, speed: number, frames: number) =>
     `${fps} FPS・${speed.toFixed(1)} 倍速・${frames} 格`,
-  mb: (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(2)} MB`,
+  /** MB 兩位小數（1 MB＝10⁶ 位元組，和結果卡的大小同一種算法；2026-12-10 以前 ÷ 1,048,576） */
+  mb: (bytes: number) => `${(bytes / 1_000_000).toFixed(2)} MB`,
   timeText: (ms: number) => `${(ms / 1000).toFixed(1)} 秒`,
 
   /* ---- 逐格檢視 ---- */

@@ -560,10 +560,7 @@ function ImageEmbedDemo() {
         hint="上限 8 MB；會轉成 data URI"
         onFiles={async (files) => {
           try {
-            await adopt(
-              await fileToDataUri(files[0], { maxBytes: 8 * 1024 * 1024, maxWidth }),
-              '已嵌入',
-            );
+            await adopt(await fileToDataUri(files[0], { maxBytes: 8_000_000, maxWidth }), '已嵌入');
           } catch (e) {
             setMsg({ tone: 'danger', text: e instanceof Error ? e.message : String(e) });
           }

@@ -4,8 +4,8 @@
 
 export const TOOL_ID = 'anime-rig';
 
-/** PSD 檔案大小上限（128 MB） */
-export const MAX_FILE_BYTES = 128 * 1024 * 1024;
+/** PSD 檔案大小上限（128 MB（1 MB＝10⁶；2026-12-10 和全站的大小統一，以前 × 1024²）） */
+export const MAX_FILE_BYTES = 128_000_000;
 
 /* ---------- 參數 ---------- */
 

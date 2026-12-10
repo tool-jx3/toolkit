@@ -153,9 +153,11 @@ test.describe('一般操作', () => {
     const first = await exportFile(page);
     expect(first.name).toBe('transition-square-normal-cover-0deg.png');
     expect(first.info).toMatchObject({ width: 15, height: 15, frames: 20, plays: 1 });
-    const kb = (first.bytes.length / 1024).toFixed(1);
+    /* 共用的 formatBytes（1 KB＝1,000 位元組；2026-12-10 以前 ÷ 1024） */
+    const size = (n: number) => (n < 1000 ? `${n} B` : `${(n / 1000).toFixed(1)} KB`);
+    expect(first.bytes.length).toBeLessThan(100_000);
     await expect(page.getByTestId('export-status')).toHaveText(
-      `已匯出 transition-square-normal-cover-0deg.png：20 格、${kb} KB`,
+      `已匯出 transition-square-normal-cover-0deg.png：20 格、${size(first.bytes.length)}`,
     );
 
     await page.getByRole('radio', { name: '方向擦除' }).click();
@@ -170,7 +172,7 @@ test.describe('一般操作', () => {
     expect(second.name).toBe('transition-portrait-wipe-reveal-45deg.png');
     expect(second.info).toMatchObject({ width: 15, height: 30, plays: 0 });
     await expect(page.getByTestId('export-status')).toHaveText(
-      `已匯出 transition-portrait-wipe-reveal-45deg.png：${second.info.frames} 格、${(second.bytes.length / 1024).toFixed(1)} KB`,
+      `已匯出 transition-portrait-wipe-reveal-45deg.png：${second.info.frames} 格、${size(second.bytes.length)}`,
     );
 
     /* 淡變時檔名也帶目前的角度；時長滑桿 */
@@ -200,7 +202,9 @@ test.describe('一般操作', () => {
     const big = await downloadPromise;
     expect(big.suggestedFilename()).toBe('transition-free-wipe-reveal-45deg.png');
     await expect(button).toBeEnabled();
-    await expect(page.getByTestId('export-status')).toHaveText(/^已匯出 .+：\d+ 格、[\d.]+ KB$/);
+    await expect(page.getByTestId('export-status')).toHaveText(
+      /^已匯出 .+：\d+ 格、[\d.]+ (B|KB|MB)$/,
+    );
     expect(errors).toEqual([]);
   });
 

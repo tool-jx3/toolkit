@@ -205,7 +205,7 @@ test.describe('一般操作', () => {
     await fileInput(page).setInputFiles([file('m1280.png', await pngOf(1280, 720, [40, 80, 160]))]);
     await expect(info(page)).toContainText('m1280.png');
     await expect(info(page)).toContainText('1280 × 720 px');
-    await expect(info(page)).toContainText(/約 \d+ KB/);
+    await expect(info(page)).toContainText(/約 [\d.]+ KB/);
     await expect(status(page)).toContainText('已載入圖片。畫質設為「標準」、原始尺寸。');
     await expect(page.getByTestId('preview-empty')).toHaveCount(0);
     expect(await isPlaying(page)).toBe(false);
@@ -1460,7 +1460,8 @@ test.describe('圖片切換模式', () => {
     await expect(capMb).toHaveValue('0.1');
     await exportAs(page, 'WebP');
     const log = await page.evaluate(() => (window as unknown as DW).__bgMotion.deckLastExport());
-    const limit = 0.1 * 1024 * 1024;
+    /* 1 MB＝10⁶ 位元組（2026-12-10；以前 1,048,576） */
+    const limit = 0.1 * 1_000_000;
     expect(log.length).toBeGreaterThanOrEqual(4);
     expect(log.length).toBeLessThanOrEqual(8);
     expect(log[0]).toMatchObject({ fps: 15, width: 320, height: 180 });

@@ -1,6 +1,7 @@
 /**
  * 嵌入原稿的字型（F224～F226、2.3）：讀字型檔、TTC 選一個字體、取名稱、嵌入權限（fsType）的提醒。
  */
+import { formatBytes } from '@/core/files';
 import {
   extractTtcFace,
   fsTypeRestriction,
@@ -11,8 +12,12 @@ import {
 } from '@/core/fonts';
 import type { EmbeddedFont } from './model/types';
 
-export const FONT_FILE_MAX = 40 * 1024 * 1024;
-export const FONT_DATA_MAX = 24 * 1024 * 1024;
+/**
+ * 字型檔的上限 40 MB、嵌入的資料（data URI 的字數）上限 24 MB：1 MB＝10⁶（2026-12-10 和全站的大小統一；
+ * 以前 1,048,576，說明照樣寫「40 MB」「24 MB」）
+ */
+export const FONT_FILE_MAX = 40_000_000;
+export const FONT_DATA_MAX = 24_000_000;
 export const FONT_ACCEPT = '.ttf,.otf,.ttc,.otc,.woff,.woff2';
 
 export class FontAddError extends Error {
@@ -68,7 +73,8 @@ export interface AddedFont {
   font: EmbeddedFont;
   /** 嵌入權限的提醒（沒有限制時空字串） */
   warn: string;
-  sizeMb: number;
+  /** 嵌入的大小（共用的 formatBytes，例「5.2 MB」） */
+  size: string;
 }
 
 /**
@@ -90,13 +96,14 @@ export function fontFromBytes(
   const nm = readFontNames(face)?.family || fallbackName;
   const r = fsTypeRestriction(readFsType(face));
   const data = `data:font/otf;base64,${base64(face)}`;
-  const sizeMb = Math.round((data.length / 1024 / 1024) * 10) / 10;
+  /* 大小：共用的 formatBytes（2026-12-10 以前「x.x MB」、÷ 1,048,576） */
+  const size = formatBytes(data.length);
   if (data.length > FONT_DATA_MAX)
-    throw new FontAddError(`字型太大（${sizeMb} MB），無法嵌入。請改用較小的字型（24 MB 以內）。`);
+    throw new FontAddError(`字型太大（${size}），無法嵌入。請改用較小的字型（24 MB 以內）。`);
   return {
     font: { name: uniqueFontName(nm, used), data },
     warn: r ? RESTRICTION_TEXT[r] : '',
-    sizeMb,
+    size,
   };
 }
 
