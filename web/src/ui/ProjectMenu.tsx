@@ -373,7 +373,9 @@ export function ProjectMenu<T>({
 
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <span role="status" className="hidden text-xs text-muted sm:inline">
+      {/* 等寬數字：時間變了寬度也不變，左邊的復原／重做不會跟著左右移（網站用的 Noto Sans TC 數字本來就等寬，
+          Inter 這類數字不等寬的後備字型才看得出差別；2026-12-10） */}
+      <span role="status" className="hidden text-xs text-muted tabular-nums sm:inline">
         {busy === 'open'
           ? '讀取專案檔中…'
           : busy === 'save'

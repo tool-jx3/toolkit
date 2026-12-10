@@ -67,4 +67,5 @@ export async function pickRawImage(): Promise<File | null> {
   return file ?? null;
 }
 
-export const BG_WARN_BYTES = 2.5 * 1024 * 1024;
+/** 背景圖超過 2.5 MB 時先確認（1 MB＝10⁶；2026-12-10 以前 2.5 × 1024²） */
+export const BG_WARN_BYTES = 2_500_000;

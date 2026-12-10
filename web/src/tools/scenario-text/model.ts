@@ -6,6 +6,8 @@
  * - 一則記的是說話者 id 與差分名稱，不是圖：換立繪後所有用到的劇本文字一起換（規格 1.8 F56）。
  * - `edited` 是 null 時清單跟著文字重建；第一次手動修改時把清單複製到這裡固定下來。
  */
+import { CCFOLIA_IMAGE_MAX_BYTES } from '@/ccfolia';
+import { formatBytes } from '@/core/files';
 
 /** 圖片庫的一張圖 */
 export type ShelfImage =
@@ -98,8 +100,8 @@ export interface Doc {
   confirmed: Batch[];
 }
 
-/** CCFOLIA 的圖片上限（5 MB） */
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** CCFOLIA 的圖片上限（5 MB＝5,000,000 位元組，`@/ccfolia`；2026-12-10 以前 5 × 1024²） */
+export const MAX_IMAGE_BYTES = CCFOLIA_IMAGE_MAX_BYTES;
 
 /** 清單的「確定」摘要長度、已確定清單裡每則本文的長度 */
 export const BATCH_LABEL_CHARS = 28;
@@ -289,12 +291,8 @@ export function urlImageName(url: string, fallback = '網址的圖片'): string 
 /** 網址的格式：https:// 開頭、沒有空白字元 */
 export const isImageUrl = (url: string): boolean => /^https:\/\/\S+$/.test(url);
 
-/** 大小的寫法：未滿 1 MiB「n KB」（至少 1），其餘「x.x MB」 */
-export function sizeText(bytes: number): string {
-  return bytes < 1024 * 1024
-    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-}
+/** 大小的寫法：共用的 `formatBytes`（1 MB＝10⁶ 位元組；2026-12-10 以前自己以 1024 算「n KB」「x.x MB」） */
+export const sizeText = (bytes: number): string => formatBytes(bytes);
 
 /** 摘要：連續空白換成一個、去頭尾，超過 n 字時切掉加「…」 */
 export function snippet(s: string, n: number): string {

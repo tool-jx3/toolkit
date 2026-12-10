@@ -8,6 +8,7 @@ import {
   ILLUSTRATION_MAX_SIDE,
   ILLUSTRATION_QUALITY,
   type ImageMime,
+  KB_BYTES,
   type QualitySpec,
 } from './settings';
 
@@ -125,9 +126,9 @@ export function dataUrlBytes(url: string | null | undefined): number {
   return Math.max(0, Math.floor((body.length * 3) / 4) - pad);
 }
 
-/** 大圖警告用的約略 KB（F70） */
+/** 大圖警告用的約略 KB（F70；1 KB＝1,000 位元組，2026-12-10 以前 1024） */
 export const dataUrlKb = (url: string | null | undefined): number =>
-  Math.round(dataUrlBytes(url) / 1024);
+  Math.round(dataUrlBytes(url) / KB_BYTES);
 
 /** data URL 的格式（顯示用） */
 export function dataUrlMime(url: string): string | null {

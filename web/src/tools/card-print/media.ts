@@ -293,8 +293,9 @@ export function previewImage(id: string): Promise<HTMLCanvasElement | null> {
 
 /* ---------- 小冊子的 PDF ---------- */
 
-export const PDF_MAX_BYTES = 200 * 1024 * 1024;
-export const PDF_LARGE_BYTES = 50 * 1024 * 1024;
+/** PDF 的上限 200 MB、超過 50 MB 時提醒（1 MB＝10⁶；2026-12-10 和全站的大小統一，以前 × 1024²） */
+export const PDF_MAX_BYTES = 200_000_000;
+export const PDF_LARGE_BYTES = 50_000_000;
 
 const isPdfHead = (b: Uint8Array) => {
   /* %PDF- 可以不在最前面（前面有雜訊的檔），找前 1 KB */

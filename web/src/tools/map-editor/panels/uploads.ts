@@ -14,7 +14,7 @@ import type { UserDecor, UserPattern } from '../model';
 import { flashStatus, setMapPrefs, useMapPrefs } from '../stores';
 import { S } from '../strings';
 
-const MB = USER_ASSET_MAX_BYTES / 1024 / 1024;
+const MB = USER_ASSET_MAX_BYTES / 1_000_000;
 
 export async function addPatternFiles(files: readonly File[]): Promise<UserPattern[]> {
   const added: UserPattern[] = [];

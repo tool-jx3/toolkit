@@ -432,7 +432,8 @@ describe('分割（3.9）、預覽區段（F74）', () => {
 
   it('依大小：每檔不超過上限（單則超過除外）、下一則放不進去才換檔、順序與內容完整', () => {
     const list = entries(300);
-    const limit = 12 * 1024;
+    /* 1 KB＝1,000 位元組（2026-12-10；以前 1024） */
+    const limit = 12 * 1000;
     const parts = splitEntries(list, { method: 'size', value: 12 }, o);
     expect(parts.length).toBeGreaterThan(2);
     expect(parts.flat().map((x) => x.num)).toEqual(list.map((x) => x.num));

@@ -9,7 +9,7 @@
 
 ## 進行中
 
-- 內部改善：沒有對話框的加圖也先等再匯出、共用層小修一批（頁首時間的等寬數字、1024 進位的大小、複製關係表防公式、PL 檢視的專案選單）、`ImageFrameDialog` 的兩指縮放換成 `createPointerGesture`。
+- 內部改善：沒有對話框的加圖也先等再匯出、`ImageFrameDialog` 的兩指縮放換成 `createPointerGesture`。
 
 ## 一、已收錄工具的原作更新
 
@@ -134,8 +134,7 @@
 - pdf-compress 的大檔結果打包 ZIP 時整份放在記憶體（`fflate` 的 zipSync）；大檔無損又沒變小時可能很吃記憶體，可以改成串流寫 ZIP。WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。
 - 套用後馬上匯出的同類問題（2026-12-09 做了對話框的部分，見 [internal/2026-12-apply-save.md](internal/2026-12-apply-save.md)）還沒做的：**沒有對話框的加圖**——選檔、拖放、貼上之後直接存進圖片庫再寫進內容（很多工具的 `ImageDrop`／`WindowDrop`、obs-tachie 的上傳與網址、relation-chart 的上傳頭像），存的期間原處顯示處理中、沒有「已套用」的假象，所以這次沒有登記；要做的話照 `createPendingWork` 的做法逐一登記、匯出前等。
 - 連續的修改用計時器記的，還剩 map-editor 的屬性欄（填色、線色、線寬、線的樣式、圓角、不透明度、陰影、花紋…：`History.pushDebounced`，同名的修改停 0.5 秒才記，規格 F186）：拖滑桿、色盤時中途停超過 0.5 秒（或重畫慢、事件處理得晚）就拆成好幾步；可以改成放開才記一步（共用的 `historyGesture` 那種做法）。滾輪與方向鍵的連按都已看輸入的時間（2026-12-09 方向鍵、2026-12-10 滾輪與 psd-studio 色調曲線的點，見 [internal/2026-12-wheel.md](internal/2026-12-wheel.md)）。
-- 試算表用的「複製」也可以防公式注入（2026-12-09 盤點 CSV 時發現，CSV 檔都已經防了）：relation-chart 的「複製關係表」（TSV 到剪貼簿，人物名、關係、備註是使用者輸入）以 `=`、`+`、`-`、`@` 開頭時，貼進試算表會被當成公式；要防的話「讀入關係表」也要拿掉 `'`（同 scenario-timeline 的 `unguardFormula`），而且要先確認 Google 試算表、Excel 貼上純文字時 `'` 開頭會不會當成文字標記（沒有實測）。
-- PL 檢視時專案選單的一致性：scenario-timeline 的 PL 檢視停用「開啟、重設、載入範例」，family-tree 的 PL 檢視可以開啟與重設；之後統一（scenario-timeline 驗證時發現）。
+- 共用層小修第二批（2026-12-10）還沒做的：①「複製關係表」加的 `'` 在真的試算表裡會不會留著，沒有實測（Google 試算表、Excel、LibreOffice 各貼一次；留著的話照 relation-chart 規格 D87 改成只提醒）；② relation-chart 的「唯讀瀏覽」不是 PL 檢視，專案選單照舊（要不要也套 PL 檢視的規則，見 [internal/2026-12-shared.md](internal/2026-12-shared.md) 第二批的 D 項）。
 - vhs-frame 映像管的光暈開著、數位攝影關著時，暫停的預覽和匯出的 PNG 差 1～2 階（樣子「乾淨的 CRT」〔光柵＋光暈〕停在 4.9 秒：約 8 萬個值；只有遮罩時沒有量；改版前就這樣，2026-12-09 數位攝影的內部改善時發現）：
   暫停的預覽直接畫在看得到的那張畫布上（光暈每一格都把它整張畫到別張），匯出與測試入口是新的畫布；推測是規格第 5 節的那個 Chromium 的差（畫布被整張畫到別張之後，再畫上去會差 1～3 階）。數位攝影開著時 2026-12-09 起在另一張新的畫布上分段畫，已經和 PNG 相同（規格 D55）；
   沒開數位攝影的也照這樣畫就會相同，但暫停的預覽會和改版前不同（要主控同意），e2e 的「暫停的預覽＝PNG」加映像管的情境。
@@ -146,9 +145,6 @@
   原作的「傾向」（主題的釘選）與回答例子的通用「種類表」體驗版沒有資料、沒有做（規格 F94、F97），補卡之後再評估。
 - family-tree：Ctrl＋滾輪（含觸控板捏合）改成依位移量連續縮放（scenario-timeline 的做法）；SVG 嵌字改用共用的 `googleFontSubsetCss`（`@/core/fonts`，2026-10-29 新增）。
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
-- 共用頁首的「已自動儲存（HH:MM）」用比例寬度的數字，靠右排列時復原／重做圖示跟著時間左右移 2～11 px（2026-12-01 chat-window 驗證時查到；目前離視覺基準的門檻很遠，0.027% 對 2%）：狀態文字加 `font-variant-numeric: tabular-nums` 或固定最小寬度；改共用層，要跑所有視覺基準。
-- 共用層小修（2026-12）沒做的：工具自己寫的 1024 進位的大小（ccfolia-batch、scenario-text、room-zip、log-converter、video-anim、apng-wipe、bg-motion、foreground-frame、relation-chart、scenario-editor、psd-studio、rpg-screenshot 的字型大小；上限與顯示各自一致，要統一成 10⁶ 時上限也要跟著改；主控裁定 D5 照現在的做法）。紀錄見 [internal/2026-12-shared.md](internal/2026-12-shared.md)。
-- log-converter 混用兩套大小的單位：頭像合計自己以 1024 算（`panels.tsx` 的顏色門檻 5 MiB／1 MiB、分檔提示「目前頭像共 N KB」、`images.ts` 每張的 KB），合計的數字卻走共用的 `formatLimitBytes`（10⁶）；字型大小走共用的 `formatBytes`（10⁶）。統一時門檻與說明一起改（共用層小修 D5 的延伸，2026-12-06 驗證時發現）。
 
 ## 四、先觀察
 
@@ -378,6 +374,7 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-10：完成並移出清單——新工具「CoC 追逐面板」（coc-chase，G9；使用者 2026-12-10 選）：《克蘇魯的呼喚》7 版追逐的 KP 面板，標準規則照 mkapornaky/coc-chase-manager（MIT）、《Keeper Companion》的簡易規則照 ModifyGG-cyber/coc7-mvp-chase（MIT）改寫，規則速查與範例自己寫；面板內擲骰或複製 CCFOLIA 指令再填回骰值、卡庫（可以貼上 CCFOLIA 角色，追逐常用的技能優先）、準備檔與隊伍名單（讀得懂原作 v1～v3）。驗證紀錄與裁定見規格 6、7 節；沒做的（躲藏、載具事故表、地形預設、分岔地點軌等）記在第三節 coc-chase。
 - 2026-12-10：完成並移出清單——coc-sheet 的整形聊天面板（使用者 2026-12-10 選；參考 curryudondon/trpg-palette-format、Ndo-trpg/CoC6- ver.1.0，都未授權，只參考功能）：貼上いあきゃら的 CoC 6 版聊天面板、本站 6 版的聊天面板或 CCFOLIA 角色 JSON（也能直接用目前的 6 版角色卡），依固定項目、變更過的技能、戰鬥、能力值、初期值的技能、通用傷害分段；十個開關、段落標題、MA／武道、加的武器；按下才載入。規格 coc-sheet 1.14、3.18、D44～D53、6.x、7.x；沒做的（裝彈數、連射、武器的 MA 組合）留在第三節。
 - 2026-12-10：完成並移出清單——滾輪的連續縮放旋轉看輸入事件的時間（內部改善，使用者 2026-12-10 選；`internal/2026-12-wheel.md`）：polaroid、token-maker、rpg-screenshot、vhs-frame、color-palette 配色卡照片的滾輪與 psd-studio 曲線控制點的連按改用共用 `repeatStep` 帶事件時間（改版前最多要復原 20 次，改版後 1 次）；共用層修了「內容沒變的那一下也開始一串」的舊錯。map-editor 屬性欄的計時器留在內部改善。
+- 2026-12-10：完成並移出清單——共用層小修第二批（內部改善，使用者 2026-12-10 選；`internal/2026-12-shared.md` 第二批）：頁首的自動存檔狀態用等寬數字；25 個工具自己寫的 1024 進位大小統一成 10⁶（上限改成顯示的數字 × 10⁶，CCFOLIA 圖片上限 5,000,000、影片匯出上限 10⁹）；relation-chart「複製關係表」防公式（加 `'`、讀入時拿掉）；PL 檢視停用開啟、重設、範例（family-tree、cross-section、world-map）。真的試算表貼上 `'` 的實測留在內部改善。
 - 2026-12-09：完成並移出清單——新工具「隨機表按鈕產生器」（table-buttons，G5；參考 Tetoriapot/scenebutton-maker，未授權，只參考功能）：隨機表（骰子算式 NDM 與 D66 系列、骰值可以寫範圍、缺少與重複的檢查、讀入指令或文字）、試擲與機率、按鈕圖、盤面配置，匯出點一下就送出 `/roll-table` 的螢幕面板房間 ZIP 或加進既有的房間 ZIP；範圍展開成每個骰值一行（BCDice 的自訂表不收 `1-3:`）；面板預設不鎖定，等使用者在 CCFOLIA 實機確認（第二節「隨機表按鈕的後續」）。
 - 2026-12-09：完成並移出清單——新工具「大圖分割器」（image-split，G5；參考 chirorutyoco/split-compress-tool，repo 只有 README 與 exe，未授權，只參考 README 寫的功能）：大地圖、全景背景切成 CCFOLIA 上傳得了的塊（預設每塊 1280 × 720 以內、未滿 1,000,000 位元組，可以改），原解析度、拼回去逐像素相同，太大的塊整張圖換更細的格子；PNG／JPG／WebP、APNG、動態 WebP、GIF；塊的邊界對齊盤面的格子、位置清單、ZIP 與 CCFOLIA 房間 ZIP（新的場景或螢幕面板）。還沒做的在第三節。
 - 2026-12-09：完成並移出清單——map-editor 的地圖圖片與 VTT 的牆與光源（gridwallvtt `42e9119`＋gridmap-ui `a26c788`，規格 1.20、3.8、D57～D70）：第三節 gridwallvtt、gridmap-ui 兩列改寫成還沒做的部分，eugea-map-maker 那一列拿掉 `.dd2vtt`。

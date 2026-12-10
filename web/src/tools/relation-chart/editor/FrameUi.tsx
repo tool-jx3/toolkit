@@ -6,7 +6,7 @@
  */
 import { Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { downloadBlob, pickFiles } from '@/core/files';
+import { downloadBlob, formatBytes, pickFiles } from '@/core/files';
 import { canvasToBlob, makeCanvas } from '@/core/image';
 import { Dialog, IconButton, Select, TextInput, useConfirm } from '@/ui';
 import { FRAME_SCALE, frameRefSource, frameSource, type SheetCtx, sheetCtx } from '../engine/geom';
@@ -116,8 +116,8 @@ export function frameIsAnimated(b: Uint8Array): boolean {
   return false;
 }
 
-const MB = 1024 * 1024;
-const mb = (n: number) => (n / MB).toFixed(1);
+/** 1 MB＝10⁶ 位元組（2026-12-10 和全站的大小統一；以前 1,048,576） */
+const MB = 1_000_000;
 
 async function frameBytes(frames: readonly FrameItem[]): Promise<number> {
   let n = 0;
@@ -155,7 +155,10 @@ export async function uploadFrames(
       dup++;
       continue;
     }
-    if ((f.size > MB || total + f.size > 10 * MB) && !(await ask(T.bigWarn(f.name, mb(f.size)))))
+    if (
+      (f.size > MB || total + f.size > 10 * MB) &&
+      !(await ask(T.bigWarn(f.name, formatBytes(f.size))))
+    )
       continue;
     have.add(id);
     total += f.size;
@@ -225,8 +228,8 @@ export function frameUsage(p: Project): Map<string, number> {
   return out;
 }
 
-const sizeText = (n: number) =>
-  n >= MB ? `${(n / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+/** 大小：共用的 `formatBytes`（2026-12-10 以前自己以 1024 算「n KB」「x.x MB」） */
+const sizeText = (n: number) => formatBytes(n);
 
 function FrameRow({ f, url, used }: { f: FrameItem; url?: string; used: number }) {
   const confirm = useConfirm();

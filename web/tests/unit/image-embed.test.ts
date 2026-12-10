@@ -66,8 +66,12 @@ describe('data URI', () => {
     expect(blob.type).toBe('image/png');
     expect(blob.size).toBe(3);
     expect(formatEmbedBytes(900)).toBe('900 B');
-    expect(formatEmbedBytes(9318)).toBe('9.1 KB');
-    expect(formatEmbedBytes(3 * 1024 * 1024 + 50000)).toBe('3.05 MB');
+    /* 1 KB＝1,000、1 MB＝10⁶（2026-12-10；以前 1024 進位：9.1 KB、3.05 MB） */
+    expect(formatEmbedBytes(9318)).toBe('9.3 KB');
+    expect(formatEmbedBytes(3 * 1024 * 1024 + 50000)).toBe('3.20 MB');
+    expect(formatEmbedBytes(999_999)).toBe('1.00 MB');
+    expect(formatEmbedBytes(8_000_000)).toBe('8.00 MB');
+    expect(formatEmbedBytes(8 * 1024 * 1024)).toBe('8.39 MB');
   });
 });
 

@@ -46,7 +46,7 @@ import { ImagePicker } from './ImagePicker';
 import { importFiles, importMessage } from './importer';
 import { ACTIONS, keyOf } from './keys';
 import { Modals } from './Modals';
-import { formatMb } from './materials';
+import { formatKb } from './materials';
 import { TOOL_ID } from './model';
 import { exportRoom, isZipFile, redoAny, restoreBlobs, saveProject, undoAny } from './ops';
 import { HomePage } from './pages/Home';
@@ -562,7 +562,7 @@ function Workspace() {
             n(
               S.importHeavyTitle,
               'warning',
-              S.importHeavy(r.heavy.map((m) => `・${m.label}（${formatMb(m.after)}）`).join('\n')),
+              S.importHeavy(r.heavy.map((m) => `・${m.label}（${formatKb(m.after)}）`).join('\n')),
             );
           if (r.added) goPage('materials');
         }}

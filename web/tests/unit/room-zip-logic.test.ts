@@ -47,6 +47,8 @@ import {
   formatKb,
   guessTag,
   isAnimatedImage,
+  LARGE_ANIMATION_BYTES,
+  LARGE_FADE_BYTES,
   materialUsages,
   sizeTotals,
   toggleTag,
@@ -143,9 +145,14 @@ describe('匯入：用途推測（F042）與動態圖判斷（2.）', () => {
   });
 
   it('容量顯示與合計（F046）', () => {
-    expect(formatKb(1023)).toBe('1023 B');
-    expect(formatKb(5752)).toBe('6 KB');
+    /* 共用的 formatBytes：1 KB＝1,000、1 MB＝10⁶（2026-12-10；以前 1024 進位：1023 B、6 KB、1.1 MB） */
+    expect(formatKb(999)).toBe('999 B');
+    expect(formatKb(1023)).toBe('1.0 KB');
+    expect(formatKb(5752)).toBe('5.8 KB');
     expect(formatKb(1109008)).toBe('1.1 MB');
+    /* 門檻：剛好在上限不算超過（> 才提醒），上限 ±1 位元組 */
+    expect(LARGE_ANIMATION_BYTES).toBe(2_000_000);
+    expect(LARGE_FADE_BYTES).toBe(1_000_000);
     expect(sizeTotals([{ ...mat('a', 'a', 1, 1), before: 1000, after: 250 }])).toEqual({
       before: 1000,
       after: 250,

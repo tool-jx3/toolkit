@@ -133,8 +133,8 @@ export interface TachieData {
 
 export const MIN_PERIOD = 50;
 export const MIN_GLOW_WIDTH = 1;
-/** 上傳上限 8 MB */
-export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
+/** 上傳上限 8 MB（1 MB＝10⁶；2026-12-10 和全站的大小統一，以前 × 1024²） */
+export const MAX_UPLOAD_BYTES = 8_000_000;
 /** 預覽在量到圖片尺寸前暫用的寬度（1920 的 1/5） */
 export const PROVISIONAL_WIDTH = 384;
 /** 來源（預覽）的基準尺寸 */

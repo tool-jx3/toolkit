@@ -240,7 +240,8 @@ describe('附件 36 組', () => {
             { method: 'size', value: kb },
             result.fileBase,
           );
-          const limit = kb * 1024;
+          /* 1 KB＝1,000 位元組（2026-12-10；以前 1024） */
+          const limit = kb * 1000;
           const n = r.pages.length;
           expect(r.parts.flat().map((e) => e.num)).toEqual(p.entries.map((e) => e.num));
           r.pages.forEach((html, i) => {

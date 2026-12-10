@@ -25,7 +25,13 @@ import {
   warningsOf,
 } from '@/tools/ccfolia-batch/actions';
 import { piecesOf, viewsOf } from '@/tools/ccfolia-batch/derived';
-import { defaultDoc } from '@/tools/ccfolia-batch/model';
+import {
+  bytesLabel,
+  defaultDoc,
+  isTooBig,
+  MAX_IMAGE_BYTES,
+  type ShelfImage,
+} from '@/tools/ccfolia-batch/model';
 import { HISTORY_LIMIT, PROJECT_VERSION, useDoc, useUi } from '@/tools/ccfolia-batch/store';
 import { S } from '@/tools/ccfolia-batch/strings';
 import { wordKey } from '@/tools/ccfolia-batch/words';
@@ -189,5 +195,30 @@ describe('專案檔', () => {
     expect(doc().memo).toBe('A\nHP 1');
     await loadProject(saved, PROJECT_VERSION, new Map());
     expect(doc().memo).toBe('B\nHP 2');
+  });
+});
+
+describe('圖片的大小（F06、F07；2026-12-10 統一成 1 MB＝10⁶）', () => {
+  const img = (size: number): ShelfImage => ({
+    id: 'a',
+    name: 'a',
+    asset: 'x',
+    type: 'image/png',
+    size,
+  });
+  it('CCFOLIA 的圖片上限 5 MB＝5,000,000 位元組：剛好不算超過，多 1 位元組才提醒', () => {
+    expect(MAX_IMAGE_BYTES).toBe(5_000_000);
+    expect(isTooBig(img(4_999_999))).toBe(false);
+    expect(isTooBig(img(5_000_000))).toBe(false);
+    expect(isTooBig(img(5_000_001))).toBe(true);
+    /* 以前 5 × 1024²＝5,242,880 才提醒 */
+    expect(isTooBig(img(5_242_880))).toBe(true);
+  });
+  it('大小的寫法：共用的 formatBytes（以前未滿 1 MiB「n KB」、其餘「x.x MB」，1024 進位）', () => {
+    expect(bytesLabel(100)).toBe('100 B');
+    expect(bytesLabel(12_345)).toBe('12.3 KB');
+    expect(bytesLabel(999_999)).toBe('1.0 MB');
+    expect(bytesLabel(5_000_001)).toBe('5.0 MB');
+    expect(bytesLabel(6_400_000)).toBe('6.4 MB');
   });
 });

@@ -109,7 +109,7 @@ async function addFontBytes(bytes: Uint8Array, fallback: string): Promise<void> 
     if (!d.fontBody) d.fontBody = r.font.name;
   });
   say(
-    `${S.status.fontAdded(r.font.name)}（${r.sizeMb} MB）${r.warn ? `／${r.warn}` : ''}`,
+    `${S.status.fontAdded(r.font.name)}（${r.size}）${r.warn ? `／${r.warn}` : ''}`,
     r.warn ? 'warn' : 'ok',
   );
   if (r.warn)

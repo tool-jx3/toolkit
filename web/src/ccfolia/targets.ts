@@ -276,3 +276,10 @@ export function nextShrinkStep(target: ExportTarget, s: ShrinkState): ShrinkStep
  * 不確定是 10,000,000 還是 10 × 1024 × 1024 位元組，以較小的 10,000,000 計（觀察日期 2026-10-29；ambience-mixer 引入時新增）。
  */
 export const CCFOLIA_AUDIO_MAX_BYTES = 10_000_000;
+
+/**
+ * CCFOLIA 的圖片每個檔案的容量上限：同一則官方帳號 2019 年的說明「画像が5mb 音源が10mbです」。
+ * 同音源，不確定是 5,000,000 還是 5 × 1024 × 1024 位元組，以較小的 5,000,000 計（和共用的 5 MB 提醒
+ * `SIZE_WARNING_BYTES` 相同）。2026-12-10 共用層小修第二批新增（ccfolia-batch、scenario-text 以前各自用 5 × 1024²）。
+ */
+export const CCFOLIA_IMAGE_MAX_BYTES = 5_000_000;

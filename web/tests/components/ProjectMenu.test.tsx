@@ -502,4 +502,21 @@ describe('ProjectMenu', () => {
     expect(screen.getByText(PENDING_STALLED_NOTICE.description)).toBeTruthy();
     expect(screen.getByRole('button', { name: '專案' }).hasAttribute('disabled')).toBe(false);
   });
+
+  it('自動存檔狀態用等寬數字（時間變了，左邊的按鈕不跟著移；2026-12-10）', () => {
+    render(
+      <UiProvider>
+        <ProjectMenu
+          toolId="demo"
+          getData={() => ({})}
+          onLoad={() => {}}
+          onReset={() => {}}
+          savedAt={Date.UTC(2026, 11, 10, 3, 11)}
+        />
+      </UiProvider>,
+    );
+    const status = screen.getByText(/^已自動儲存（\d\d:\d\d）$/);
+    expect(status.getAttribute('role')).toBe('status');
+    expect(status.className.split(' ')).toContain('tabular-nums');
+  });
 });

@@ -3,7 +3,7 @@
  * 部落格貼文版（3.10），預覽（3.11）。
  */
 import type { LogEntry } from '../classify';
-import type { SplitRule } from '../settings';
+import { KB_BYTES, type SplitRule } from '../settings';
 import { ccfoliaBody, ccfoliaRules } from './ccfolia';
 import {
   AvatarRegistry,
@@ -210,7 +210,7 @@ export function splitEntries(
   }
   if (rule.method === 'size') {
     const big = Math.max(2, entries.length);
-    return splitBySize(entries, rule.value * 1024, (slice) =>
+    return splitBySize(entries, rule.value * KB_BYTES, (slice) =>
       utf8Length(renderDocument(slice, o, { mode: 'page', part: big, total: big })),
     );
   }

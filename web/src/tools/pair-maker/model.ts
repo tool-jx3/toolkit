@@ -288,8 +288,8 @@ export function parseHitKey(key: string): { side: string; group: string } | null
 /* ---------- 限制 ---------- */
 
 export const MAX_STICKERS = 30;
-/** 圖片：檔案大小、像素數、長邊 */
-export const IMAGE_MAX_BYTES = 15 * 1024 * 1024;
+/** 圖片：檔案大小（15 MB（1 MB＝10⁶；2026-12-10 和全站的大小統一，以前 × 1024²））、像素數、長邊 */
+export const IMAGE_MAX_BYTES = 15_000_000;
 export const IMAGE_MAX_PIXELS = 40_000_000;
 export const IMAGE_MAX_SIDE = 2048;
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
@@ -301,8 +301,8 @@ export const STICKER_MIN = 12;
 export const STICKER_MARGIN = 16;
 /** 出處的字數上限 */
 export const CITE_MAX = 100;
-/** 專案檔：檔案大小、解壓後大小、檔案數 */
-export const ARCHIVE_MAX_BYTES = 80 * 1024 * 1024;
+/** 專案檔：檔案大小、解壓後大小（80 MB（1 MB＝10⁶；2026-12-10 和全站的大小統一，以前 × 1024²））、檔案數 */
+export const ARCHIVE_MAX_BYTES = 80_000_000;
 export const ARCHIVE_MAX_FILES = 100;
 
 /** 圖片的檔案類型可以用嗎（PNG、JPEG、WebP） */
