@@ -13,6 +13,7 @@ import type { PixelBuffer } from '../../src/core/image';
 import { getTool, outputDir } from '../../src/registry';
 import { ASSETS } from '../../src/tools/floor-plan/model/assets';
 import type { Floor, Project, Rect, TextLabel } from '../../src/tools/floor-plan/model/types';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('floor-plan') ?? { id: 'floor-plan', status: 'next' })}/`;
@@ -467,7 +468,7 @@ test.describe('選取與編輯', () => {
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Shift+ArrowDown');
     expect((await floor(page)).rooms[0]).toMatchObject({ x: 3, y: 4 });
-    await page.waitForTimeout(800);
+    /* 不用等連按停下來：第一下就記好一步（2026-12-09） */
     await page.keyboard.press('Control+z');
     expect((await floor(page)).rooms[0]).toMatchObject({ x: 0, y: 0 });
     /* 方向鍵之後馬上做別的變更（0.7 秒內）：各算一步，不會併在一起 */
@@ -480,6 +481,14 @@ test.describe('選取與編輯', () => {
     await page.keyboard.press('Control+z');
     f = await floor(page);
     expect([f.rooms.length, f.rooms[0].x]).toEqual([5, 0]);
+    /*
+     * 按住方向鍵（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.8 秒才送到＝按鍵排隊、處理得晚，停 0.7 秒的計時器先跑）：
+     * 照按鍵的時間併成一步復原（2026-12-09）
+     */
+    await click(page, 5, 5);
+    const n = await holdKey(page, 'ArrowRight', { gapMs: 800 });
+    await expect.poll(async () => (await floor(page)).rooms[0].x).toBe(n);
+    expect(await undoCount(page, async () => (await floor(page)).rooms[0].x === 0)).toBe(1);
     await click(page, 5, 5);
     await page.keyboard.press('Delete');
     expect((await floor(page)).rooms).toHaveLength(4);

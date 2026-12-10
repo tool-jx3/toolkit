@@ -18,6 +18,7 @@ import { encodePng } from '../../src/core/encode/png';
 import type { PixelBuffer } from '../../src/core/image';
 import { getTool, outputDir } from '../../src/registry';
 import type { Settings } from '../../src/tools/color-palette/logic';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('color-palette') ?? { id: 'color-palette', status: 'next' })}/`;
@@ -572,6 +573,16 @@ test('畫布把手：拖動 30 px 的比例變化、依預覽倍率換算、0.05
   await handle(page, 0, 0).focus();
   await page.keyboard.press('Shift+ArrowDown');
   expect(await ratios(page)).toEqual([1.7, 0.3, 1]);
+  /*
+   * 按住 ↓（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.5 秒才送到＝按鍵排隊、處理得晚，處理的間隔超過 0.4 秒）：
+   * 照按鍵的時間併成一步復原（2026-12-09）
+   */
+  await page.keyboard.press('Control+z');
+  await expect.poll(() => ratios(page)).toEqual([1.6, 0.4, 1]);
+  const n = await holdKey(page, 'ArrowDown', { gapMs: 500 });
+  await expect.poll(async () => (await ratios(page))[0]).toBeCloseTo(1.6 + n * 0.01, 6);
+  expect(await undoCount(page, async () => (await ratios(page))[0] === 1.6)).toBe(1);
+  expect(await ratios(page)).toEqual([1.6, 0.4, 1]);
 
   /* 一段的條、沒有段的條都沒有把手 */
   await btn(page, '新增一條').click();

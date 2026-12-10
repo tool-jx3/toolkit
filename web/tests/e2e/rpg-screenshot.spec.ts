@@ -18,6 +18,7 @@ import { encodePng } from '../../src/core/encode/png';
 import { parseWebp } from '../../src/core/encode/webp';
 import { getTool, outputDir } from '../../src/registry';
 import { composeGif, parseGif } from '../helpers/gif';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseApng, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('rpg-screenshot') ?? { id: 'rpg-screenshot', status: 'next' })}/`;
@@ -343,6 +344,18 @@ test('位置：拖曳（夾住）、滾輪、方向鍵、＋／－、放大滑�
   await expect.poll(async () => (await view()).zoom).toBeCloseTo(1.12 * 1.12, 6);
   await page.keyboard.press('-');
   await expect.poll(async () => (await view()).zoom).toBeCloseTo(1.12, 6);
+  /*
+   * 按住 ←（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.5 秒才送到＝按鍵排隊、處理得晚，處理的間隔超過 0.4 秒）：
+   * 照按鍵的時間併成一步復原（2026-12-09）。先復原、重做一次：結束上面那一串
+   */
+  const v3 = await view();
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+Shift+z');
+  await expect.poll(view).toEqual(v3);
+  await holdKey(page, 'ArrowLeft', { gapMs: 500 });
+  await expect.poll(async () => (await view()).x).toBeGreaterThan(v3.x);
+  expect(await undoCount(page, async () => (await view()).x === v3.x)).toBe(1);
+  expect(await view()).toEqual(v3);
   /* 放大滑桿 */
   await tab(page, '圖片');
   const slider = page.getByRole('spinbutton', { name: '放大' });

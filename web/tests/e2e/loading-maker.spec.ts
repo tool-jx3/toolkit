@@ -14,6 +14,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { getTool, outputDir } from '../../src/registry';
 import { parseGif } from '../helpers/gif';
 import { expectSameGifFrames, exportGifBeforeAfter } from '../helpers/gifCrop';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { composeApng, parseApng } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('loading-maker') ?? { id: 'loading-maker', status: 'next' })}/`;
@@ -495,6 +496,15 @@ test('拖曳與吸附：拖曳期間暫停、放開後繼續；靠近中線就�
   await page.mouse.up();
   const after = await hook<{ character: { x: number } }>(page, '(lm) => lm.settings()');
   expect(after.character.x).toBeLessThan(47);
+  /*
+   * 方向鍵：按住（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.5 秒才送到＝按鍵排隊、處理得晚，處理的間隔超過 0.4 秒）
+   * 照按鍵的時間併成一步復原（2026-12-09）
+   */
+  const charX = async () =>
+    (await hook<{ character: { x: number } }>(page, '(lm) => lm.settings()')).character.x;
+  await holdKey(page, 'ArrowRight', { gapMs: 500 });
+  await expect.poll(charX).toBeGreaterThan(after.character.x);
+  expect(await undoCount(page, async () => (await charX()) === after.character.x)).toBe(1);
 
   /* 跟著進度條：中心＝條左端＋條寬 × 進度；拖曳改的是微調值 */
   await set(page, 'character.follow', true);

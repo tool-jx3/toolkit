@@ -15,6 +15,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseApng, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('screenshot-fx') ?? { id: 'screenshot-fx', status: 'next' })}/`;
@@ -477,6 +478,18 @@ test('編輯：拖曳移動、控點縮放、方向鍵 1／10 px、Ctrl＋D 複�
   await expect.poll(async () => (await frames(page))[0].x).toBe(f2.x - 1);
   await page.keyboard.press('Shift+ArrowDown');
   await expect.poll(async () => (await frames(page))[0].y).toBe(f2.y + 10);
+  /*
+   * 按住方向鍵（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.5 秒才送到＝按鍵排隊、處理得晚）：照按鍵的時間併成一步復原（2026-12-09）。
+   * 先復原、重做一次：結束上面那一串
+   */
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+Shift+z');
+  await expect.poll(async () => (await frames(page))[0].x).toBe(f2.x - 1);
+  expect((await frames(page))[0].y).toBe(f2.y + 10);
+  const n = await holdKey(page, 'ArrowRight', { gapMs: 500 });
+  await expect.poll(async () => (await frames(page))[0].x).toBe(f2.x - 1 + n);
+  expect(await undoCount(page, async () => (await frames(page))[0].x === f2.x - 1)).toBe(1);
+  expect((await frames(page))[0].y).toBe(f2.y + 10);
   /* 點了框（焦點在框的按鈕上）之後，空白鍵照樣播放／暫停 */
   const mid = await screenOf(page, f2.x + 10, f2.y + 10);
   await page.mouse.click(mid.x, mid.y);

@@ -14,6 +14,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { encodePng, setPngText } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('token-maker') ?? { id: 'token-maker', status: 'next' })}/`;
@@ -320,6 +321,16 @@ test('擺放：拖曳平移、滾輪縮放、Shift＋滾輪旋轉、方向鍵、
   expect(v.rotate).toBe(1);
   await page.keyboard.press('0');
   expect((await cur(page)).view).toEqual({ x: 0, y: 0, zoom: 1, rotate: 0, flip: false });
+  /*
+   * 按住方向鍵、＝（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.7 秒才送到＝按鍵排隊、處理得晚，停 0.6 秒的計時器先跑）：
+   * 照按鍵的時間併成一步復原（2026-12-09）
+   */
+  const n = await holdKey(page, 'ArrowRight', { gapMs: 700 });
+  await expect.poll(async () => (await cur(page)).view.x).toBeCloseTo(n * 0.01);
+  expect(await undoCount(page, async () => Math.abs((await cur(page)).view.x) < 1e-9)).toBe(1);
+  const z = await holdKey(page, '=', { gapMs: 700 });
+  await expect.poll(async () => (await cur(page)).view.zoom).toBeCloseTo(1 + z * 0.02);
+  expect(await undoCount(page, async () => (await cur(page)).view.zoom === 1)).toBe(1);
   /* 縮放滑桿 */
   await page.getByRole('spinbutton', { name: '縮放' }).fill('150');
   await page.getByRole('spinbutton', { name: '縮放' }).press('Enter');

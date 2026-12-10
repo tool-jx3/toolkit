@@ -414,10 +414,8 @@ export function App() {
           items={items}
           selectedId={selected}
           onSelect={(id) => setSelected(id as ItemId | null)}
-          onChange={(id, box, { phase, at }) => {
-            /* 方向鍵（nudge）的連按看按鍵的時間（at）併成一步；拖曳照舊 */
-            if (phase === 'move' || phase === 'nudge')
-              useIcon.repeatStep(() => setBox(id, box), { at, key: id });
+          onChange={(id, box, { phase }) => {
+            if (phase === 'move' || phase === 'nudge') setBox(id, box);
           }}
           nudgeStep={0.2}
           nudgeShiftStep={2}

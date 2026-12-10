@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { getTool, outputDir } from '../../src/registry';
 import { waitForFileChooser } from '../helpers/fileChooser';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const TOOL_URL = `/${outputDir(getTool('map-editor') ?? { id: 'map-editor', status: 'next' })}/`;
@@ -1090,6 +1091,18 @@ test.describe('選取與圖層', () => {
     expect((await detail(page, '矩形1')).angle).toBe(30);
     await page.keyboard.press('Shift+r');
     expect((await detail(page, '矩形1')).angle).toBe(0);
+    /*
+     * 按住方向鍵（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.6 秒才送到＝按鍵排隊、處理得晚，停 0.5 秒的計時器先跑、已經記了一步）：
+     * 照按鍵的時間併成一步復原（改寫那一步；2026-12-09）
+     */
+    const n = await holdKey(page, 'ArrowRight', { gapMs: 600 });
+    await expect.poll(async () => (await objects(page))[0]).toMatchObject({ cx: 175 + n, cy: 46 });
+    expect(await undoCount(page, async () => (await objects(page))[0].cx === 175)).toBe(1);
+    expect((await objects(page))[0]).toMatchObject({ cx: 175, cy: 46 });
+    expect((await detail(page, '矩形1')).angle).toBe(0);
+    /* 復原會重建畫布（取消選取）：再選一次 */
+    await clickAt(page, 175, 46);
+    await expect(panel).toContainText('矩形1');
     /* 樣式：填色、描邊、線寬、線型 */
     await setColor(page, '填色', '#00ff00');
     await setNumber(page, '線寬', 8, panel);

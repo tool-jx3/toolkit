@@ -142,14 +142,14 @@ export function createFxStore<
   /**
    * 連續的變更（方向鍵連按、顏色拖曳）：0.4 秒內連續的合成一步。
    * at＝按鍵的時間（鍵盤事件的 timeStamp）：給了時看按鍵的時間（和上一下相隔 0.4 秒以內、中間沒有別的變更就併成一步，
-   * 處理得多慢都一樣；2026-12-09）；不給（顏色拖曳、打字）時照舊看處理的時間。
+   * 處理得多慢都一樣；2026-12-09）；不給（顏色拖曳、打字）時照舊看處理的時間。key：改的對象（換了另算一串）。
    */
-  function editMerged(recipe: (d: S) => void, at?: number): void {
+  function editMerged(recipe: (d: S) => void, at?: number, key?: string): void {
     const apply = () =>
       useDoc.getState().update((d) => {
         recipe(d as S);
       });
-    useDoc.repeatStep(apply, { at });
+    useDoc.repeatStep(apply, { at, key });
   }
 
   /* ---------- 選取（不儲存） ---------- */
@@ -300,7 +300,7 @@ export function createFxStore<
       const f = d.frames.find((x) => x.id === id);
       if (f) recipe(f);
     };
-    if (merge) editMerged(change, at);
+    if (merge) editMerged(change, at, id);
     else edit(change);
   }
 

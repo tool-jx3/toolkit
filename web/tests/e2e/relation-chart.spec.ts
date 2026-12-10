@@ -32,6 +32,7 @@ import {
 } from '../../src/tools/relation-chart/model/factory';
 import { emptySheet } from '../../src/tools/relation-chart/model/normalize';
 import type { Project, Sheet } from '../../src/tools/relation-chart/model/types';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('relation-chart') ?? { id: 'relation-chart', status: 'next' })}/`;
@@ -713,6 +714,17 @@ test('畫布：拖曳、碰撞推擠、點選聚焦、框選與群組拖曳、Sh
   /* 不用等連按的 0.5 秒過去：復原會先把這一串結束成一步（單元測試 relation-chart-input） */
   await page.getByTestId('undo').click();
   expect((await sheet(page)).chars[0].x).toBe(before[0]);
+  /*
+   * 按住方向鍵（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.6 秒才送到＝按鍵排隊、處理得晚，停 0.5 秒的計時器先跑）：
+   * 照按鍵的時間併成一步復原（2026-12-09）
+   */
+  const n = await holdKey(page, 'ArrowRight', { gapMs: 600 });
+  await expect.poll(async () => (await sheet(page)).chars[0].x).toBe(before[0] + n);
+  expect(
+    await undoCount(page, async () => (await sheet(page)).chars[0].x === before[0], {
+      undo: () => page.getByTestId('undo').click(),
+    }),
+  ).toBe(1);
   /* Shift＋點加入、Esc 取消選取 */
   await node(page, 2).click({ modifiers: ['Shift'] });
   await expect(title(page)).toHaveText('已選 3 位');

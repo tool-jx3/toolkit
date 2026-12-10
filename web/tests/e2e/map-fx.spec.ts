@@ -19,6 +19,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseApng, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('map-fx') ?? { id: 'map-fx', status: 'next' })}/`;
@@ -485,6 +486,16 @@ test('L 字與 Z 字從拖曳的起點那一角出發，直線照選的方向（
   const lp = await call<{ x: number; y: number }[]>(page, 'path', line.id);
   expect(lp[0].x).toBe(line.x);
   expect(lp[1].x).toBe(line.x + line.w);
+  /*
+   * 2D 演出框的方向鍵：按住（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.5 秒才送到＝按鍵排隊、處理得晚）
+   * 照按鍵的時間併成一步復原（共用的 fx store，2026-12-09）
+   */
+  await page.locator('body').click({ position: { x: 5, y: 880 } });
+  await call(page, 'select', line.id);
+  const n = await holdKey(page, 'ArrowDown', { gapMs: 500 });
+  await expect.poll(async () => (await frames(page))[1].y).toBe(line.y + n);
+  expect(await undoCount(page, async () => (await frames(page))[1].y === line.y)).toBe(1);
+  expect(await frames(page)).toHaveLength(2);
   expect(errors).toEqual([]);
 });
 
