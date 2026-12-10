@@ -307,6 +307,9 @@ text-fx、crossword、explore-turns、house-rules、combat-tracker、magic-circl
 - 回歸（2026-12-10，`3aaf1fb` 的建置）：vitest 全部（unit＋components）11,634 項通過，2 項在負載下撞逾時（char-cutin-render 的 APNG 降級、screenshot-fx-golden），
   單獨重跑通過；改到的 52 個工具＋展示頁的 e2e（80 個檔）1,402 項通過、2 項略過，rank-chart `:457`（套用裁切後 5 秒內等裁切圖）負載下失敗一次，
   單獨重跑 3/3 通過（這次沒有改那條路）；drop-wait＋apply-save 16 項通過；`smoke:pages` 101 頁通過；lint、typecheck、根目錄 `npm test` 通過。
+- 合併主線 `697778b`（滾輪的 `repeatStep`、共用層小修）之後（`1f119bd` 的建置）：lint、typecheck、根目錄 `npm test` 通過；vitest 全部 11,801 項通過、11 項略過，
+  1 項失敗是主線本身的（`tests/components/obs.test.tsx` 的裁切確認仍寫 1024 進位的「9.1 KB → 6.4 KB」，主線把 `formatEmbedBytes` 改成 1000 進位後顯示「9.3 KB → 6.6 KB」；
+  `697778b` 原樣也失敗）；drop-wait＋apply-save 16 項、和主線重疊的 13 個工具（26 個檔）434 項、兩邊都改到的另外 8 個（12 個檔）221 項通過；`smoke:pages` 102 頁通過。
 
 ### 8.7 沒有在存的圖時輸出不變
 
