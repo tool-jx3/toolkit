@@ -99,11 +99,10 @@ import {
   centerView,
   clampZoom,
   fitView,
-  isMouseWheel,
   isOffscreen,
   toCanvas,
   type View,
-  WHEEL_STEP,
+  wheelZoomFactor,
   zoomAt,
 } from './view';
 
@@ -749,26 +748,20 @@ export function TreeCanvas() {
     }
   };
 
-  /* 滾輪：滑鼠滾輪與 Ctrl＋滾輪縮放、觸控板平移 */
+  /* 滾輪：滑鼠滾輪與 Ctrl＋滾輪（含觸控板捏合）依位移量縮放、觸控板平移（縮放只是視角，不進復原） */
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       if ((e.target as Element).closest('[data-overlay]')) return;
       e.preventDefault();
-      const r = el.getBoundingClientRect();
-      if (e.ctrlKey || e.metaKey || isMouseWheel(e))
-        applyView(
-          zoomAt(
-            view.current,
-            e.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP,
-            e.clientX - r.left,
-            e.clientY - r.top,
-          ),
-        );
-      else {
+      const f = wheelZoomFactor(e, el.clientHeight);
+      if (f === null) {
         const v = view.current;
         applyView({ s: v.s, tx: v.tx - e.deltaX, ty: v.ty - e.deltaY });
+      } else if (f !== 1) {
+        const r = el.getBoundingClientRect();
+        applyView(zoomAt(view.current, f, e.clientX - r.left, e.clientY - r.top));
       }
     };
     el.addEventListener('wheel', onWheel, { passive: false });

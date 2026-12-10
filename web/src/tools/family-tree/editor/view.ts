@@ -13,9 +13,19 @@ export const ZOOM_MIN = 0.12;
 export const ZOOM_MAX = 2.5;
 /** 全覽的最大倍率 */
 export const FIT_MAX = 1.15;
-/** 滾輪一格、按鈕一下的倍率 */
+/** 滑鼠滾輪一格、按鈕一下的倍率 */
 export const WHEEL_STEP = 1.1;
 export const BUTTON_STEP = 1.2;
+/** 滑鼠滾輪一格的位移（px；Chromium 的一格）；以「行」計時一行的 px（3 行＝一格） */
+export const WHEEL_NOTCH_PX = 100;
+export const WHEEL_LINE_PX = WHEEL_NOTCH_PX / 3;
+/**
+ * 觸控板捏合（Ctrl＋滾輪的小位移）：倍率 ＝ e^(−px × 0.01)。
+ * Chromium 把捏合的倍率寫成 deltaY ＝ −100 × ln(倍率)，所以畫面跟著手指縮放（每 100 px 約 × 2.7）。
+ */
+export const PINCH_PER_PX = 0.01;
+/** 一個滾輪事件最多縮放幾格（1.1³ ≈ × 1.33） */
+export const WHEEL_MAX_STEPS = 3;
 
 export const clampZoom = (s: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, s));
 
@@ -73,4 +83,39 @@ export function isMouseWheel(e: {
   shiftKey: boolean;
 }): boolean {
   return e.deltaMode !== 0 || (Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) >= 50 && !e.shiftKey);
+}
+
+/** 滾輪的直向位移換成 px：以「行」計 × 33⅓、以「頁」計 × 畫面高 */
+export function wheelPixels(deltaY: number, deltaMode: number, pageHeight: number): number {
+  return deltaY * (deltaMode === 1 ? WHEEL_LINE_PX : deltaMode === 2 ? pageHeight : 1);
+}
+
+/**
+ * 滾輪事件的縮放倍率（> 1 放大，以指標為中心；規格 F52）；觸控板的雙指捲動（平移）時 null。
+ * - 滑鼠滾輪（`isMouseWheel`，有沒有按 Ctrl 都一樣）：依位移量算格數（100 px＝3 行＝一格 × 1.1），
+ *   一個事件至少一格——一格不到 100 px 的環境（一次 ≥ 50 px 才算滑鼠）和以前一樣 × 1.1。
+ * - 其他的 Ctrl／⌘＋滾輪（觸控板捏合、按著 Ctrl 的觸控板捲動）：e^(−px × 0.01)，連續的小變化。
+ * 一個事件最多 1.1³ 倍；沒有直向的位移時 1（不縮放、也不平移）。
+ */
+export function wheelZoomFactor(
+  e: {
+    deltaMode: number;
+    deltaX: number;
+    deltaY: number;
+    shiftKey: boolean;
+    ctrlKey: boolean;
+    metaKey: boolean;
+  },
+  pageHeight: number,
+): number | null {
+  const mouse = isMouseWheel(e);
+  if (!mouse && !e.ctrlKey && !e.metaKey) return null;
+  const px = wheelPixels(e.deltaY, e.deltaMode, pageHeight);
+  if (!px) return 1;
+  const within = (v: number, m: number) => Math.min(m, Math.max(-m, v));
+  if (mouse) {
+    const steps = -Math.sign(px) * Math.max(1, Math.abs(px) / WHEEL_NOTCH_PX);
+    return WHEEL_STEP ** within(steps, WHEEL_MAX_STEPS);
+  }
+  return Math.exp(within(-px * PINCH_PER_PX, WHEEL_MAX_STEPS * Math.log(WHEEL_STEP)));
 }
