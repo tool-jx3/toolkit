@@ -121,6 +121,11 @@ function CopyBody() {
         {C.stat(t.lines)}
         {t.both ? C.both(t.both) : ''}
       </p>
+      {t.guarded ? (
+        <p className="text-xs text-muted" data-testid="copy-guarded">
+          {C.guarded(t.guarded)}
+        </p>
+      ) : null}
       {manual ? <p className="text-xs text-warning">{C.manual}</p> : null}
       <div className="flex justify-end">
         <Button

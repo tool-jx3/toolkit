@@ -1335,6 +1335,8 @@ test('貼上關係表：標題列、新角色與新關係類型、沿用既有�
     '來源\t目標\t關係\t備註\n甲\t小美\t喜歡\t從小認識\n小美\t甲\tＦｒｉｅｎｄ\t\n乙\t丙\tFriend\t',
   );
   await expect(cp).toContainText('共 3 列。');
+  /* 沒有 =、+、-、@ 開頭的格：沒有防公式的說明（2026-12-10） */
+  await expect(cp.getByTestId('copy-guarded')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -1348,6 +1350,35 @@ test('貼上關係表到空分頁：整批排成目前的陣型', async ({ page 
   expect(s.chars.map((c) => c.name)).toEqual(['A', 'B', 'C', 'D']);
   expect(s.types.map((t) => t.label)).toEqual(['友', '敵']);
   expect(new Set(s.chars.map((c) => `${Math.round(c.x)},${Math.round(c.y)}`)).size).toBe(4);
+  expect(errors).toEqual([]);
+});
+
+test("複製關係表防公式：=、+、-、@ 開頭的格加 '、對話框說明；貼回來拿掉，沿用同樣的角色（2026-12-10）", async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await page.getByTestId('open-paste').click();
+  const dlg = page.getByRole('dialog', { name: '貼上關係表' });
+  await dlg.getByTestId('paste-text').fill('=甲\t+乙\t@友\t-備註\n丙\t=甲\t敵\t');
+  await dlg.getByTestId('paste-apply').click();
+  await expect(toast(page, '已建立 2 條關係')).toBeVisible();
+  expect((await sheet(page)).chars.map((c) => c.name)).toEqual(['=甲', '+乙', '丙']);
+  await more(page, 'menu-copy-table');
+  const cp = page.getByRole('dialog', { name: '複製關係表' });
+  const text = "來源\t目標\t關係\t備註\n'=甲\t'+乙\t'@友\t'-備註\n丙\t'=甲\t敵\t";
+  await expect(cp.getByTestId('copy-text')).toHaveValue(text);
+  await expect(cp.getByTestId('copy-guarded')).toHaveText(
+    "5 格以 =、+、-、@ 開頭，前面加了「'」，貼進試算表才不會被當成公式；貼回本工具時會拿掉。",
+  );
+  await page.keyboard.press('Escape');
+  /* 貼回來：名字、關係逐字相同（沒有新角色、沒有新關係） */
+  await page.getByTestId('open-paste').click();
+  await dlg.getByTestId('paste-text').fill(text);
+  await expect(dlg.getByTestId('paste-preview')).toHaveText(
+    '將建立 2 條關係、0 位新角色、0 種新關係（沿用畫布上 3 位既有角色）（第 1 列看起來是標題，已略過）',
+  );
+  await page.keyboard.press('Escape');
+  /* 沒有危險開頭時沒有說明（和改版前相同） */
   expect(errors).toEqual([]);
 });
 

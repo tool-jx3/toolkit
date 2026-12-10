@@ -238,7 +238,7 @@ export const S = {
     failFull: '快照建立失敗：瀏覽器儲存空間可能已滿',
     failHelp:
       '存底沒有寫進去。建議先刪掉幾份舊快照，或用「專案 → 存成專案檔」把專案存成檔案再繼續。',
-    usage: (n: number, mb: string) => `${n} 份快照・約 ${mb} MB`,
+    usage: (n: number, size: string) => `${n} 份快照・約 ${size}`,
     exportAll: '匯出全部',
     importZip: '匯入備份',
     expName: '快照備份',
@@ -769,8 +769,8 @@ export const S = {
     template: '下載範本',
     note: '透明底 PNG；框會疊在頭像上、可以畫到圓框外。',
     usage: (n: number) => `${n} 位角色`,
-    bigWarn: (name: string, mb: string) =>
-      `「${name}」有 ${mb} MB。框會原封存進專案檔與分享檔，太大會讓存檔變慢、手機載入變重。仍要使用嗎？`,
+    bigWarn: (name: string, size: string) =>
+      `「${name}」有 ${size}。框會原封存進專案檔與分享檔，太大會讓存檔變慢、手機載入變重。仍要使用嗎？`,
     animNote: (name: string) =>
       `「${name}」是動態圖。編輯畫面與匯出的互動網頁會播放動畫，PNG、分層 SVG、PSD 等靜態匯出只會取第一格。`,
     dupNote: '這些框已經在庫裡了（同樣的圖只會存一份）。',
@@ -796,8 +796,8 @@ export const S = {
     import: '匯入字型…',
     manage: '管理字型',
     tooBig: (name: string) => `「${name}」超過 30 MB，不匯入。`,
-    bigWarn: (name: string, mb: string) =>
-      `「${name}」有 ${mb} MB，會原封嵌進匯出的網頁與圖檔。仍要匯入嗎？`,
+    bigWarn: (name: string, size: string) =>
+      `「${name}」有 ${size}，會原封嵌進匯出的網頁與圖檔。仍要匯入嗎？`,
     dupNote: '選的字型都已經在庫裡了（同內容只存一份）。',
     added: (n: number) => `已匯入 ${n} 套字型`,
     license: '匯入的字型會嵌進分享檔，授權請自行確認。',
@@ -1294,6 +1294,9 @@ export const S = {
     hint: '這張分頁的關係，一列一條，可以直接貼進試算表、筆記軟體，或貼回本工具。',
     stat: (n: number) => `共 ${n} 列。`,
     both: (n: number) => `其中 ${n} 條雙向關係各輸出成「去」「回」兩列：關係表的一列代表一個方向。`,
+    /** 防公式加了 ' 的格（2026-12-10） */
+    guarded: (n: number) =>
+      `${n} 格以 =、+、-、@ 開頭，前面加了「'」，貼進試算表才不會被當成公式；貼回本工具時會拿掉。`,
     empty: '這張分頁還沒有任何關係。',
     copy: '複製',
     copied: '已複製到剪貼簿',
