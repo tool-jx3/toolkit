@@ -165,6 +165,37 @@ describe('復原', () => {
     }
   });
 
+  it('按住方向鍵：每一下處理得慢也照按鍵的時間併成一步；0.5 秒的邊界、中間有別的變更另算一步（2026-12-09）', () => {
+    applyPhoto(PHOTO);
+    addBox({ x: 100, y: 100, width: 50, height: 50 });
+    const before = steps();
+    /* 重畫慢：每一下之間計時器都先跑完（改版前停 0.5 秒才記＝一下一步）；按鍵的時間每 33 ms 一下 */
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      for (let i = 0; i < 12; i++) {
+        nudgeSelected(1, 0, 1000 + i * 33);
+        vi.advanceTimersByTime(700);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(memeNow().boxes[0]).toMatchObject({ x: 112, y: 100 });
+    expect(steps()).toBe(before + 1);
+    nudgeSelected(0, 1, 1363 + 500);
+    expect(steps()).toBe(before + 1);
+    nudgeSelected(0, 1, 1863 + 501);
+    expect(steps()).toBe(before + 2);
+    setAspect('1:1');
+    nudgeSelected(0, 1, 2400);
+    expect(steps()).toBe(before + 4);
+    undo();
+    undo();
+    expect(memeNow().aspect).not.toBe('1:1');
+    undo();
+    undo();
+    expect(memeNow().boxes[0]).toMatchObject({ x: 100, y: 100 });
+  });
+
   it('拖曳手勢放開才算一步；沒有變更時不記', async () => {
     applyPhoto(PHOTO);
     addBox({ x: 100, y: 100, width: 50, height: 50 });

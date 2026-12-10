@@ -16,6 +16,7 @@ import { strFromU8, unzipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { encodeShareHash } from '../../src/core/share';
 import { getTool, outputDir } from '../../src/registry';
+import { holdKey, undoCount } from '../helpers/holdKey';
 
 const URL = `/${outputDir(getTool('clue-map') ?? { id: 'clue-map', status: 'next' })}/`;
 const KEY = 'trpg-toolkit:clue-map';
@@ -602,6 +603,15 @@ test('選取、移動、控點調整大小、夾在場景內、方向鍵、數�
   w = (await storedSpots(page))[3];
   expect(w.x).toBeCloseTo(0.5, 5);
   expect(w.y).toBeCloseTo(5, 5);
+  /*
+   * 連按算一步復原。按住方向鍵（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.5 秒才送到＝按鍵排隊、處理得晚，處理的間隔超過 0.4 秒）
+   * 也照按鍵的時間併成一步（2026-12-09）
+   */
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await storedSpots(page))[3].x).toBeCloseTo(0, 5);
+  const n = await holdKey(page, 'ArrowRight', { gapMs: 500 });
+  await expect.poll(async () => (await storedSpots(page))[3].x).toBeCloseTo(n * 0.5, 5);
+  expect(await undoCount(page, async () => (await storedSpots(page))[3].x < 1e-6)).toBe(1);
   /* 數值欄：夾在場景內（X ＋ 寬 ≤ 100）、寬高至少 1.5 */
   await num(page, 'X').fill('90');
   await num(page, 'X').press('Enter');

@@ -249,7 +249,7 @@ export function Preview({
    * 按下就移到最上層（F14）。疊放順序要到放開時才寫進資料：版面編輯層的點選範圍依疊放順序排列，
    * 拖曳中改順序會讓瀏覽器重排按鈕、拖曳中斷；拖曳中先把它畫在最上面，看起來與舊版相同。
    */
-  const onChange = (id: string, box: Box, change: { phase: string; op?: string }) => {
+  const onChange = (id: string, box: Box, change: { phase: string; op?: string; at?: number }) => {
     if (change.phase === 'start') {
       useCombiner.beginGesture();
       setActive(id);
@@ -262,7 +262,8 @@ export function Preview({
       setActive(null);
       return;
     }
-    setBox(id, box);
+    /* 方向鍵（nudge）的連按看按鍵的時間（at）併成一步；拖曳在手勢裡 */
+    useCombiner.repeatStep(() => setBox(id, box), { at: change.at, key: id });
   };
 
   const selectedItem = d.items.find((it) => it.id === selected) ?? null;

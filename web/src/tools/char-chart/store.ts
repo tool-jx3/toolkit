@@ -159,16 +159,15 @@ export const closeAvatar = (): void => useUi.setState({ avatarFor: null });
 
 /* ---------- 編輯與復原 ---------- */
 
-/** 一次變更＝一步復原（手勢中除外）；方向鍵的連按還沒結束時先結束（不和方向鍵併成同一步） */
+/** 一次變更＝一步復原（手勢中除外；方向鍵的連按另算，中間有別的變更就不再併進去） */
 export function edit(recipe: (d: ChartState) => void): void {
-  if (!nudging) flushNudge();
   useChart.getState().update((d) => {
     recipe(d as ChartState);
   });
 }
 
 /**
- * 復原／重做（快捷鍵與頁首按鈕）：方向鍵的連按還沒結束時先結束成一步再復原；
+ * 復原／重做（快捷鍵與頁首按鈕）：方向鍵的連按在第一下就記好一步，復原退的就是這一串（之後的按鍵另算一串）；
  * 拖曳中（還沒放開）不做事，免得跳過上一步。
  */
 export function historyStep(kind: 'undo' | 'redo'): void {
@@ -319,31 +318,29 @@ export function setPosition(id: string, pageIndex: number, at: Point): void {
   });
 }
 
-/* 方向鍵：連按（停頓 0.5 秒以內）算一步復原 */
-let nudgeTimer: ReturnType<typeof setTimeout> | undefined;
-let nudging = false;
-export function nudgeSelected(dx: number, dy: number): void {
+/** 方向鍵連按：和上一下相隔這麼久以內（按鍵的時間，毫秒）算一步復原 */
+export const NUDGE_MERGE_MS = 500;
+
+/**
+ * 方向鍵移動選取的角色：連按（和上一下相隔 0.5 秒以內、同一位角色、同一頁、中間沒有別的變更）算一步復原。
+ * at＝按鍵的時間（鍵盤事件的 timeStamp）。2026-12-09：以前停 0.5 秒才記（計時器），重畫慢時按鍵處理得晚，
+ * 計時器先跑就一下變成一步；改成看按鍵的時間（共用 store 的 repeatStep，第一下就記好一步）。
+ */
+export function nudgeSelected(dx: number, dy: number, at = performance.now()): void {
   const id = useUi.getState().selectedId;
   const i = currentPageIndex();
   const pos = id ? chartNow().pages[i]?.positions[id] : undefined;
   if (!id || !pos) return;
-  useChart.beginGesture();
-  nudging = true;
-  try {
-    setPosition(id, i, { x: pos.x + dx, y: pos.y + dy });
-  } finally {
-    nudging = false;
-  }
-  clearTimeout(nudgeTimer);
-  nudgeTimer = setTimeout(flushNudge, 500);
+  useChart.repeatStep(() => setPosition(id, i, { x: pos.x + dx, y: pos.y + dy }), {
+    at,
+    ms: NUDGE_MERGE_MS,
+    key: `${i}:${id}`,
+  });
 }
 
-/** 結束方向鍵的連按（開始別的手勢、復原、換頁之前呼叫，兩者不會併成一步） */
+/** 結束方向鍵的連按（開始拖曳、復原、換頁之前呼叫：之後的按鍵另算一步） */
 export function flushNudge(): void {
-  if (nudgeTimer === undefined) return;
-  clearTimeout(nudgeTimer);
-  nudgeTimer = undefined;
-  useChart.endGesture();
+  useChart.endRepeat();
 }
 
 /* ---------- 四象限：頁面 ---------- */

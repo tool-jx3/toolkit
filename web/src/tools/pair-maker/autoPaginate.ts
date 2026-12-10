@@ -35,8 +35,13 @@ export async function paginateNow(
  * 輸出（下載 PNG／PDF）用的內容：先等正在存的圖寫進內容（剛按「套用」的裁切、剛加入的貼紙，2026-12-09），
  * 再分頁一次（本文欄剛貼上、還沒分頁的字也要在輸出裡；同舊版按 PDF 時的 scene.paginate()）。
  */
-export async function outputDraft(def: TemplateDef, store: ToolStore<Draft>): Promise<Draft> {
-  await imagesSaved();
+export async function outputDraft(
+  def: TemplateDef,
+  store: ToolStore<Draft>,
+  /** 等到上限還沒存好時（照常輸出；呼叫的人提示可能不含那張圖） */
+  onStalled?: () => void,
+): Promise<Draft> {
+  if (!(await imagesSaved())) onStalled?.();
   await paginateNow(def, store);
   return store.getState().data;
 }

@@ -93,7 +93,7 @@
 | `message-box` | 訊息框產生器 | [shiki365/message-box-maker](https://github.com/shiki365/message-box-maker) | `b8a22a1` |
 | `chat-window` | 聊天視窗產生器 | [shiki365/chat-window-maker](https://github.com/shiki365/chat-window-maker)（2026-09-16 起 MIT）、[yudukiak/ccfoliaCSS](https://github.com/yudukiak/ccfoliaCSS)（MIT；「隱藏介面」分頁） | `b8a22a1` |
 | `obs-tachie` | Discord 通話立繪產生器 | [max-enterme/obs-tachie-generator](https://github.com/max-enterme/obs-tachie-generator) | `b8a22a1` |
-| `ccfolia-cropper` | 立繪裁切器 | [kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper) | `b8a22a1` |
+| `ccfolia-cropper` | 立繪裁切器 | [kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（MIT；2026-12 的臉部對齊） | `b8a22a1`（portrait-cutter 沒有舊版，參考的原作 commit `c198848`） |
 | `icon-maker` | 簡易頭像產生器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`kantan-icon-maker`） | `b8a22a1` |
 | `variant-manager` | 角色差分管理器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`chara-sabun-kanri-tool`） | `b8a22a1` |
 | `color-palette` | 角色配色條產生器 | [sotsotssi/CharColorPalette](https://github.com/sotsotssi/CharColorPalette)、[saturn97v/Color-shelf](https://github.com/saturn97v/Color-shelf)（캐릭터 컬러 정리함，色票櫃的功能參考；2026-11-15 加了 All rights reserved 的作者條款）、[dearmysn1p3r/Colorpalettecard_Maker](https://github.com/dearmysn1p3r/Colorpalettecard_Maker)（配色卡的功能參考，未授權） | `b8a22a1` |
@@ -179,6 +179,7 @@
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
 | `table-buttons` | 隨機表按鈕產生器 | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做） | —（新收錄，沒有舊版） |
 | `image-split` | 大圖分割器 | [chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool)（repo 只有 README，程式是 Windows 的 exe，沒有授權條款：只參考 README 寫的功能） | —（新收錄，沒有舊版） |
+| `explore-turns` | 探索回合與隨機遭遇 | [Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker)（MIT；內建的遭遇表等「All non-SRD content reserved」的內容不沿用；5e 的 XP 數值取自 SRD 5.2.1，CC BY 4.0） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -290,6 +291,8 @@
 `card-print` 照新工具引入流程直接在新框架做（2026-12-06）：卡牌分頁參考 [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（commit `2b9887f`，MIT），沿用卡片尺寸的預設集（數值）、每頁欄列、出血、卡片間距、頁邊裁切標記（離格子 1 mm、長 5 mm）與背面頁鏡射的排法；原作的卡片內容（D&D 的欄位、範本）與 game-icons 圖示字型（CC BY 3.0）不用。小冊子分頁參考 [lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（commit `1e7b3e6`，MIT），沿用騎馬釘與分台的頁序、補空白頁、中縫、爬移補償、雙面偏移與對位測試頁的做法和數值範圍；原作的騎馬釘頁序在 8 頁以上把第 s 張的背面印成第 n − 1 − s 張的裡面，本站照摺紙的順序更正。兩份授權全文在 `UPSTREAM_LICENSE`；程式照本站的結構自己寫，PDF 用 npm 的 pdf-lib 產生，預覽原稿的頁用本站共用的 pdf.js。
 `table-buttons` 照新工具引入流程直接在新框架做（2026-12-09，使用者選定）：功能參考 [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（v0.2.1，commit `692b7a2`）。原作的 repo 只有建置後的網站，沒有原始碼也沒有授權條款，所以只參考功能：隨機表的檢查與指令、按鈕圖的畫法、盤面配置、房間 ZIP 的寫法、介面文字、8 組範本與 4 張範例表都是本站自己做的；按鈕的圖示用本站介面已經在用的 lucide 圖示組（ISC），沒有沿用原作的圖案。CCFOLIA 的點擊動作（`clickAction`）與 `/roll-table` 的格式是外部事實，另外以 BCDice 的自訂表程式（BSD-3-Clause，只讀程式當事實，沒有沿用程式碼）與 KumachanSteps 的 ccfolia-jukebox-maker 的實測紀錄核對（規格 D2～D4）。
 
+`explore-turns` 照新工具引入流程直接在新框架做（2026-12-09，使用者選定）：參考 [Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker)（commit `4851b98`，MIT，Copyright 2025 Sectr99，授權全文在 `UPSTREAM_LICENSE`）的功能、規則與數值——推進一個回合就擲遭遇檢定、命中時從遭遇表抽一列並擲好數量、遭遇處理完之前鎖住、六回合一小時的時間軌、關頁後照樣燒的真實時間火把、CSV／JSON 遭遇表的欄位與上限（1 MB、100 列）、撤回時退回 XP——程式照本站的結構改寫，並做成不限系統的「時間經過＋隨機事件」（回合長度、每 N 回合、自訂骰子與 BCDice 的寫法、好幾張遭遇表、遊戲時間的計時器）。原作頁尾寫「All non-SRD content reserved」：內建的三組遭遇表（怪物名、描述、lore、tactics、habitat、數值卡）、平靜時的描述與升級卡片的文字都不沿用，五張範例遭遇表與五個範例情境是本站自己寫的；原作的 3D 骰子與合成音效不做。5e 的 XP 只用 SRD 5.2.1（Wizards of the Coast，CC BY 4.0）的挑戰等級經驗值、Character Advancement 的經驗值與 XP 預算（`web/src/core/srd5/srd52/`，頁面裡「關於規則內容」放原文的署名）；原作的遭遇倍率出自 2014 年城主指南、不在 SRD，不收。
+
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 
 `anime-rig` 參考 852wa/Anime2.5DRig（MIT，原作 commit `7ddbd99`，授權全文在通知檔）的程式改寫：自動綁定、物理與繪製的演算法和數值照原作，舊版與新版拿同一個 PSD 綁定的結果相同（單元測試並排比對過）。原作的範例 PSD（圖畫權利屬於各自的作者）不收，測試用的 PSD 由程式自己畫；原作需要本機 Python 中繼伺服器的 OBS 連動不移植，改成綠幕背景與透明影片的說明。臉部追蹤用 npm 的 @mediapipe/tasks-vision（Apache-2.0）；特徵點模型 `face_landmarker.task`（Apache-2.0，約 3.8 MB）**不在本 repo**：使用者第一次開攝影機追蹤時，瀏覽器從 Google 的 MediaPipe 官方模型網址下載，驗證 SHA-256 後存在瀏覽器裡。2026-10 起相容 [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through)（Apache-2.0）從單張插圖拆出來的 PSD：只照它的輸出格式（圖層名稱、左右分割、深度 PSD 與 `.psd.json`）對應，沒有使用它的程式或模型；測試用的 see-through 風格 PSD 由程式合成。
@@ -297,6 +300,8 @@
 `anime-rig` 2026-12-06 起認得 shinshin86/still2rig-psd（commit `2537dfc`，MIT，授權全文在 `UPSTREAM_LICENSE` 的第二段）做出的 PSD 圖層：分開的手臂與「手放在身前」、姿勢待機、表情圖層與畫好的表情、成對的嘴、袖子與髮帶的擺動。數值與規則照原作，程式照本站的結構改寫（驗證時手臂與姿勢待機的第一版太接近原作的寫法，重寫後對原作的相同片段在 2.2% 以下，規格 7.2）；原作打包的 ag-psd 與 Apache-2.0 的 JPEG 解碼器沒有帶進來，測試用的 PSD 由程式畫。
 
 `obs-tachie` 2026-12-06 跟進 max-enterme/obs-tachie-generator 到 commit `c485811`（MIT；2026-10-01 的改寫照的是 `c4aca96`，照行為規格做）：嘴型（原作的口パク：預設集加一張張嘴的圖，說話時和立繪交替，次數與週期的算法照原作）與席位（原作的「席」：一個瀏覽器來源登記幾位候選人，通話中排最上面的那一位顯示），參考原作的程式照本站的結構改寫，這次跟進的部分附 `UPSTREAM_LICENSE`。原作的使用者指南頁不沿用（說明本站自寫，規格 D14）。
+
+`ccfolia-cropper` 的臉部對齊（2026-12-09）參考 [retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（MIT，commit `c198848`；Python 的桌面程式，只讀了 README.md、core.py 與 app.py，沒有執行）改寫：輸出尺寸的預設集與各尺寸的頭頂／下巴比例、臉部導引（頭頂、眼睛、下巴的線與橢圓，眼睛在頭頂到下巴的 45%）、圖與框的換算與以一點為中心的縮放、超出原圖的地方填透明或顏色、放大的提醒、倍率滑桿的對數刻度與範圍，照原作的做法與數值用本站的元件與結構重寫；縮放照原作用的 Pillow 的 LANCZOS（透明處預乘），由本站共用的 `web/src/core/image/lanczos.ts` 自己寫（縮放的算法照 Pillow〔HPND〕的 Resample.c，沒有複製程式碼；以本站自己的腳本用 Pillow 13.0 產生的參考值逐值比對）。每張記住臉的位置（改導引、換尺寸時一起重新對準）、點頭頂與下巴的「標出臉的位置」、「同尺寸的圖都用這個位置」、描邊與光暈是本站加的；刻意的差異寫在 [docs/refactor/specs/ccfolia-cropper.md](docs/refactor/specs/ccfolia-cropper.md) 的 D1～D18。授權全文在 `web/src/tools/ccfolia-cropper/UPSTREAM_LICENSE`，併入通知檔；頁尾的靈感來源仍是 kimtaehee2018-maker/ccfolia-cropper。
 
 `coc-dice`、`coc-npc`、`coc-sheet`、`map-editor`、`grid-maker`、`range-ruler` 由違法建築的 TRPG 實驗室拆開改寫，見下面「trpg-lab」一節。
 

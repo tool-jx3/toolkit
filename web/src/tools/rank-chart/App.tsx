@@ -30,6 +30,7 @@ import {
   configNow,
   DATA_VERSION,
   ensureImages,
+  imageSaves,
   initialConfig,
   referencedImages,
   runNow,
@@ -214,6 +215,7 @@ function HeaderActions() {
         version={DATA_VERSION}
         getData={() => configNow()}
         getFiles={() => assets.exportFiles(projectAssetIds(configNow()))}
+        pending={imageSaves}
         fileNameFor={(now) => `${fileNamePart(configNow().subject)}_${ymd(now)}`}
         confirmOpen={() => S.openConfirm(runNow() !== null)}
         openedMessage={S.projectOpened}

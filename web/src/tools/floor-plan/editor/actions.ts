@@ -157,8 +157,8 @@ const undoAction = () => ({ label: S.undo, onClick: undo });
 export const floorBox = (f: Floor): Rect | null => floorBounds(f);
 
 /**
- * 改地圖（一步復原）。方向鍵移動的那一步還沒結束時先結束它，
- * 不然 0.7 秒內做的其他變更（例如 Ctrl＋D）會被併進方向鍵的那一步。
+ * 改地圖（一步復原）。方向鍵的連按到這裡結束：之後的按鍵另算一步，這個變更也不會被併進方向鍵的那一步
+ * （例如 0.7 秒內按 Ctrl＋D；2026-12-09 起方向鍵的連按在第一下就記好一步，見 nudge）。
  */
 export function updateProject(fn: (p: Project) => void): void {
   flushNudge();
@@ -243,15 +243,43 @@ export function dropMissingSelection(): void {
   if (next.length !== sel.length) setEditor({ sel: next });
 }
 
+/** 還在等下一個畫面的欄位焦點（focusField） */
+let pendingField: { name: string } | null = null;
+
+function focusFieldNow(name: string): void {
+  const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+    `[data-focus="${name}"]`,
+  );
+  if (!el) return;
+  el.focus();
+  if ('select' in el) el.select();
+}
+
+/**
+ * 把焦點放到屬性面板的欄位（放下文字、按兩下）。等下一個畫面：按下滑鼠時畫布會拿焦點，等點擊做完、面板換好再放。
+ * 2026-12-09：那個畫面還沒到（電腦很忙、地圖很大時會晚）就按了鍵時，按鍵交給 `takePendingField`（keys.ts）——
+ * 原本 Esc 會變成「取消選取」（剛放下的文字就不是選著的了）、字會被當成快捷鍵（例如 B 換成房間工具）。
+ */
 export function focusField(name: string): void {
+  const req = { name };
+  pendingField = req;
   requestAnimationFrame(() => {
-    const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(
-      `[data-focus="${name}"]`,
-    );
-    if (!el) return;
-    el.focus();
-    if ('select' in el) el.select();
+    if (pendingField !== req) return;
+    pendingField = null;
+    focusFieldNow(name);
   });
+}
+
+/**
+ * 欄位還沒拿到焦點就按的鍵（2026-12-09）：`cancel`＝不放焦點了（Esc：和在欄位裡按 Esc 一樣離開欄位，選取留著）；
+ * `focus`＝現在就放（這一鍵與之後打的字進欄位）。沒有在等的時候 false。
+ */
+export function takePendingField(how: 'cancel' | 'focus'): boolean {
+  const req = pendingField;
+  if (!req) return false;
+  pendingField = null;
+  if (how === 'focus') focusFieldNow(req.name);
+  return true;
 }
 
 /** PL 檢視的祕密樓層是唯讀的（2026-11-09 驗證後修訂）：要改時提醒、回傳 true */
@@ -717,9 +745,15 @@ export function editObj<T extends AnyObj>(ref: SelRef, recipe: (o: T) => void): 
 
 /* ---------- 方向鍵（連按算一步） ---------- */
 
-let nudgeTimer: ReturnType<typeof setTimeout> | null = null;
+/** 方向鍵連按：和上一下相隔這麼久以內（按鍵的時間，毫秒）算一步 */
+export const NUDGE_MERGE_MS = 700;
 
-export function nudge(dx: number, dy: number, big: boolean): boolean {
+/**
+ * 方向鍵移動選取的東西：連按（和上一下相隔 0.7 秒以內、同一層同樣的選取、中間沒有別的變更）算一步復原。
+ * at＝按鍵的時間（鍵盤事件的 timeStamp）。2026-12-09：以前停 0.7 秒才記（計時器），重畫慢時按鍵處理得晚，
+ * 計時器先跑就一下變成一步；改成看按鍵的時間（共用 store 的 repeatStep，第一下就記好一步）。
+ */
+export function nudge(dx: number, dy: number, big: boolean, at = performance.now()): boolean {
   const { sel } = useEditor.getState();
   if (!sel.length) return false;
   const f = currentFloor();
@@ -730,25 +764,27 @@ export function nudge(dx: number, dy: number, big: boolean): boolean {
   }
   const hasRoom = refs.some((s) => s.type === 'room');
   const step = hasRoom ? (big ? 4 : 1) : big ? 1 : 0.25;
-  useProject.beginGesture();
-  useProject.getState().update((p) => {
-    for (const r of refs) {
-      const o = getObj(cur(p), r.type, r.id);
-      if (o) translateObj(r.type, o, dx * step, dy * step);
-    }
-    detachMovedRings(cur(p), new Set(refs.filter((r) => r.type === 'item').map((r) => r.id)));
-  });
-  if (nudgeTimer) clearTimeout(nudgeTimer);
-  nudgeTimer = setTimeout(flushNudge, 700);
+  useProject.repeatStep(
+    () =>
+      useProject.getState().update((p) => {
+        for (const r of refs) {
+          const o = getObj(cur(p), r.type, r.id);
+          if (o) translateObj(r.type, o, dx * step, dy * step);
+        }
+        detachMovedRings(cur(p), new Set(refs.filter((r) => r.type === 'item').map((r) => r.id)));
+      }),
+    {
+      at,
+      ms: NUDGE_MERGE_MS,
+      key: `${useProject.getState().data.active}|${sel.map((r) => `${r.type}:${r.id}`).join(',')}`,
+    },
+  );
   return true;
 }
 
-/** 結束方向鍵移動的那一步（沒有在移動時不動別的手勢，例如正在打字） */
+/** 結束方向鍵的連按：之後的按鍵另算一步（不動別的手勢，例如正在打字） */
 export function flushNudge(): void {
-  if (!nudgeTimer) return;
-  clearTimeout(nudgeTimer);
-  nudgeTimer = null;
-  useProject.endGesture();
+  useProject.endRepeat();
 }
 
 /* ---------- 復原 ---------- */

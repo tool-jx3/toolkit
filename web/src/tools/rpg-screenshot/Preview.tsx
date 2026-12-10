@@ -482,7 +482,9 @@ function Screen({ ref }: { ref: Ref<ScreenHandle> }) {
     else if (e.key === '-' || e.key === '_') next = zoomView(d.view, d.view.zoom / WHEEL_ZOOM);
     if (!next) return;
     e.preventDefault();
-    setView(next, !!mv);
+    const view = next;
+    /* 連按（方向鍵、+／-）看按鍵的時間（timeStamp）併成一步，不是處理的時間 */
+    useDoc.repeatStep(() => setView(view, !!mv), { at: e.timeStamp });
   };
 
   const hasBg = !!s.bg;

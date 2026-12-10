@@ -267,7 +267,7 @@ export const TOOLS: readonly ToolEntry[] = [
     id: 'ccfolia-cropper',
     name: '立繪裁切器',
     summary:
-      '把去背的全身立繪裁成 3:4 或 1:1 的上半身頭像：自動對準頭部，左右拖曳微調，可加描邊、光暈或陰影，逐張或整批下載 PNG。',
+      '把去背的全身立繪裁成 3:4 或 1:1 的上半身頭像：自動對準頭部，左右拖曳微調；或像證件照一樣把每一張的臉對到導引、裁成固定尺寸。可加描邊、光暈或陰影，逐張或整批下載 PNG。',
     group: 'G3',
     status: 'live',
     inspiration: {
@@ -1190,6 +1190,18 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: {
       name: 'chirorutyoco／ココフォリア用 分割圧縮ツール',
       url: 'https://github.com/chirorutyoco/split-compress-tool',
+    },
+  },
+  {
+    id: 'explore-turns',
+    name: '探索回合與隨機遭遇',
+    summary:
+      '跑團時推進時間、擲隨機遭遇的 GM 工具（不限系統）：每按一次推進一個回合（長度自訂，時間軌與遊戲內的時刻），每 N 回合擲遭遇檢定（也收 BCDice 的寫法），命中時從遭遇表抽一列、數量先擲好；遭遇表可以自己編、讀入 CSV／JSON，依區域切換；火把、法術等計時器照真實時間或遊戲時間倒數，關掉頁面也照樣算。5e 的 XP 分配可以打開，遭遇能一鍵送到先攻與戰鬥追蹤。',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: 'Sectr99/DungeonTracker',
+      url: 'https://github.com/Sectr99/DungeonTracker',
     },
   },
 ];

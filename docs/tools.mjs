@@ -152,8 +152,12 @@ export const TOOL_DOCS = {
   },
   'ccfolia-cropper': {
     readme:
-      '依 CCFOLIA 的版面比例自動對齊頭部或角色中央，批次裁切立繪',
-    legacy: '`b8a22a1`',
+      '依 CCFOLIA 的版面比例自動對齊頭部或角色中央，批次裁切立繪；也能像證件照一樣把每一張的臉對到導引，裁成固定尺寸（臉一樣大、位置一致）',
+    sources:
+      '[kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（臉部對齊）',
+    attribution:
+      '[kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（MIT；2026-12 的臉部對齊）',
+    legacy: '`b8a22a1`（portrait-cutter 沒有舊版，參考的原作 commit `c198848`）',
   },
   'icon-maker': {
     readme:
@@ -702,6 +706,12 @@ export const TOOL_DOCS = {
     attribution:
       '[chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool)（repo 只有 README，程式是 Windows 的 exe，沒有授權條款：只參考 README 寫的功能）',
   },
+  'explore-turns': {
+    readme:
+      '跑團時推進時間、擲隨機遭遇的 GM 工具（不限系統：地城探索、荒野旅行、恐怖劇本的廢屋與山中）：每按一次推進一個回合（長度自訂，時間軌與遊戲內的時刻），每 N 回合擲遭遇檢定（1D100／1D20／1D12／1D6 或自訂算式，也收 BCDice 的寫法），命中時從遭遇表抽一列、數量先擲好，處理完之前鎖住下一回合；遭遇表可以有好幾張、自己編、讀入 CSV／JSON；火把、法術等計時器照真實時間或遊戲時間倒數，關掉頁面也照樣算；5e 的 XP 分配（SRD 5.2.1）可以打開，遭遇能一鍵送到先攻與戰鬥追蹤',
+    attribution:
+      '[Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker)（MIT；內建的遭遇表等「All non-SRD content reserved」的內容不沿用；5e 的 XP 數值取自 SRD 5.2.1，CC BY 4.0）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
@@ -740,7 +750,7 @@ export const ORDER = {
     'mystery-cast', 'qr-maker', 'color-palette', 'acrylic-goods', 'video-anim', 'gif-combiner', 'music-frame',
     'ambience-mixer', 'geo-bloom', 'vhs-frame', 'coc-dice', 'coc-sheet', 'coc-npc', 'npc-names',
     'house-rules', 'grid-maker', 'range-ruler', 'map-editor', 'floor-plan', 'world-map', 'tile-map',
-    'combat-tracker', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',
+    'combat-tracker', 'explore-turns', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',
     'ccfolia-batch', 'char-cutin', 'cross-section', 'jizura', 'fantasy-map', 'anime-rig',
     'coc-typesetter', 'apng-wipe', 'scenario-editor', 'obs-tachie', 'bg-motion', 'screenshot-fx',
     'map-fx', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',

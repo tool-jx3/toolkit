@@ -21,8 +21,11 @@ export interface PanZoneProps {
   onEnd?: () => void;
   /** 拖曳、捏合中 */
   onChange: (place: PhotoPlace) => void;
-  /** 滾輪、鍵盤（不在手勢裡；連續的變更合成一步） */
-  onStep: (place: PhotoPlace) => void;
+  /**
+   * 滾輪、鍵盤（不在手勢裡；連續的變更合成一步）。at＝那一下輸入的時間（事件的 timeStamp）：
+   * 連按要不要併成一步看它（`store.repeatStep`），不看處理的時間（2026-12-09）
+   */
+  onStep: (place: PhotoPlace, at: number) => void;
   onTap?: () => void;
   selected?: boolean;
   testId?: string;
@@ -62,7 +65,10 @@ export function PanZone({
       const l = latest.current;
       if (!l.size) return;
       e.preventDefault();
-      l.onStep(zoomPlace(l.size, l.box, l.place, l.place.zoom * Math.exp(-e.deltaY * WHEEL_ZOOM)));
+      l.onStep(
+        zoomPlace(l.size, l.box, l.place, l.place.zoom * Math.exp(-e.deltaY * WHEEL_ZOOM)),
+        e.timeStamp,
+      );
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -139,7 +145,7 @@ export function PanZone({
     else if (e.key === '-') next = zoomPlace(size, box, place, place.zoom / 1.1);
     if (!next) return;
     e.preventDefault();
-    onStep(next);
+    onStep(next, e.timeStamp);
   };
 
   return (

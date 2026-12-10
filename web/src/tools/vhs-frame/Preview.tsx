@@ -6,6 +6,8 @@
  * 合成好的照片層依「照片、位置、比例、寬度、調色」快取（最近 4 份），切換預覽模式、播放與暫停不重新縮照片。
  * 畫一格比一格的時間還久時少畫幾格（播放的時間照走），主執行緒不被佔滿；停下來時一定畫到最新的狀態。
  */
+
+import { Loader2 } from 'lucide-react';
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -39,13 +41,15 @@ import {
   useStageView,
   useWebpSupport,
 } from '@/ui';
+import type { Shot } from './camera';
 import { digitalFrameAt } from './digital';
+import { type DigitalCamera, openDigitalCamera } from './digitalClient';
 import {
   composeLook,
   masterFor as composeMaster,
+  digitalTimes,
   type ExportJob,
   type FrameSource,
-  nextTask,
   outputSize,
   renderAnimFrame,
   renderInto,
@@ -63,6 +67,7 @@ import {
   GIF_COLORS,
   GIF_STEP,
   gifFrameAt,
+  gifFrameTime,
   heightFor,
   KEY_STEP,
   KEY_STEP_BIG,
@@ -98,6 +103,7 @@ import {
   usePrefs,
 } from './store';
 import { S } from './strings';
+import { nextTask } from './tasks';
 
 const PREVIEW_MODES: readonly PreviewMode[] = ['tape', 'gif'];
 
@@ -107,6 +113,10 @@ const MASTER_CACHE = 4;
 const SETTLE_MS = 250;
 /** 一格的時間（毫秒）：畫一格比這個久時少畫幾格 */
 const FRAME_MS = 1000 / TAPE_FPS;
+/** 數位攝影等了多久才顯示「處理中」（毫秒；很快就算好時不閃一下） */
+const BUSY_DELAY_MS = 200;
+/** 播放中數位攝影多要後面幾格（約 1/3 秒；Worker 先算起來） */
+const lookahead = (fps: number) => Math.max(2, Math.ceil(fps / 3));
 
 /** 回報畫面在螢幕上的寬（CSS px＝內容寬 × 顯示倍率；錄影帶與 GIF 動畫都是填滿同一個舞台，換模式時差不多） */
 function ScaleProbe({ onWidth }: { onWidth: (cssWidth: number) => void }) {
@@ -120,6 +130,13 @@ function ScaleProbe({ onWidth }: { onWidth: (cssWidth: number) => void }) {
 
 /** 「錄影帶」目前的那一格與是否在播（PNG 的說明用；每 1/24 秒更新一次） */
 const useTapeClock = create<{ t: number; playing: boolean }>(() => ({ t: 0, playing: false }));
+
+/** 數位攝影在 Worker 裡算、預覽還沒有這一格（2026-12-09）：on＝在等；done／total＝這一段算到第幾格 */
+const useDigitalBusy = create<{ on: boolean; done: number; total: number }>(() => ({
+  on: false,
+  done: 0,
+  total: 0,
+}));
 
 const reducedMotion = () =>
   typeof window !== 'undefined' &&
@@ -135,6 +152,8 @@ export interface ScreenHandle {
   focus: () => void;
   /** 「錄影帶」目前這一格的 t（PNG 用） */
   tapeT: () => number;
+  /** 預覽已經算好的數位攝影的格（匯出 PNG 時先拿來用，不必再算；2026-12-09） */
+  cachedShot: (key: string, n: number) => Shot | undefined;
   /** 停在某個時間（測試、對等驗證用）；mode 不給時是目前的預覽 */
   seek: (t: number, mode?: PreviewMode) => void;
   state: () => {
@@ -230,14 +249,20 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
    */
   const masters = useRef(new Map<string, Master>());
   const composed = useRef(0);
-  const masterFor = (res: number, t: number): Master | null => {
+  /** 這一次畫的數位攝影是不是要的那一格（播放中、操作中先用最近算好的格時 false：照片層不放進快取） */
+  const exactShots = useRef(true);
+  const masterKey = (res: number, t: number): string | null => {
     if (!bitmap || !s.photo) return null;
     const v = s.view;
     const look = composeLook(s);
     const dg = s.digital.on
       ? `|${JSON.stringify(s.digital)}|${digitalFrameAt(t, s.digital.fps)}`
       : '';
-    const key = `${s.photo.id}|${s.aspect}|${v.zoom}|${v.x}|${v.y}|${res}|${look.tone}|${look.brightness}|${look.saturation}|${look.flip}${dg}`;
+    return `${s.photo.id}|${s.aspect}|${v.zoom}|${v.x}|${v.y}|${res}|${look.tone}|${look.brightness}|${look.saturation}|${look.flip}${dg}`;
+  };
+  const masterFor = (res: number, t: number): Master | null => {
+    const key = masterKey(res, t);
+    if (!key || !bitmap) return null;
     const cache = masters.current;
     const hit = cache.get(key);
     if (hit) {
@@ -248,9 +273,96 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
     const m = composeMaster(renderer, s, bitmap, res, t);
     if (!m) return null;
     composed.current++;
+    if (!exactShots.current) return m;
     cache.set(key, m);
     while (cache.size > MASTER_CACHE) cache.delete(cache.keys().next().value as string);
     return m;
+  };
+
+  /*
+   * 數位攝影在 Worker 裡算（2026-12-09，規格 F114、D55）：要用時才開 Worker（離開頁面時結束）。
+   * 暫停時等要的格算好才畫（保留上一張、顯示「處理中」）；播放中、操作中先用最近算好的格畫（簡化的預覽），算好了再畫。
+   * 改了設定、時間就換成新的要求（Worker 在格與格之間停下舊的；舊的結果不會畫上去：畫的永遠是目前的設定與時間）。
+   */
+  const cameraBox = useRef<DigitalCamera | null>(null);
+  /** 目前在等的格（攝影機的鍵、第幾格；draft＝播放中、操作中） */
+  const digitalWait = useRef<{ key: string; ns: number[]; draft: boolean } | null>(null);
+  const onDigital = useRef(() => {});
+  const digitalCamera = (): DigitalCamera | null => {
+    let cam = cameraBox.current;
+    if (!cam) {
+      cam = openDigitalCamera();
+      cameraBox.current = cam;
+      cam.subscribe(() => onDigital.current());
+    }
+    return cam.broken ? null : cam;
+  };
+  useEffect(
+    () => () => {
+      cameraBox.current?.close();
+      cameraBox.current = null;
+      useDigitalBusy.setState({ on: false, done: 0, total: 0 });
+    },
+    [],
+  );
+  const showBusy = () => {
+    const w = digitalWait.current;
+    const cam = cameraBox.current;
+    const on = !!w && !!cam && !cam.broken && !w.ns.every((n) => cam.has(w.key, n));
+    const p = on ? cam?.progress : null;
+    useDigitalBusy.setState({ on, done: p?.done ?? 0, total: p?.total ?? 0 });
+  };
+  /**
+   * 這一格（時間 t）要用的數位攝影的格：'ready'＝都有了（或不用數位攝影、Worker 不能用：在主執行緒算）；
+   * 'draft'＝播放中、操作中還沒算好，先用最近算好的格；'wait'＝還沒有可以畫的（保留上一張，算好再畫）。
+   */
+  const prepareDigital = (t: number, draft: boolean): 'ready' | 'draft' | 'wait' => {
+    renderer.setShots(null);
+    jobRenderer.setShots(null);
+    exactShots.current = true;
+    digitalWait.current = null;
+    if (!s.digital.on || !bitmap || !s.photo) {
+      showBusy();
+      return 'ready';
+    }
+    const cam = digitalCamera();
+    if (!cam) {
+      showBusy();
+      return 'ready';
+    }
+    const ref = renderer.cameraRef(bitmap, s.photo, s.view, s.aspect, s.flip, s.digital);
+    /* 照片層已經在快取裡的不必再要 */
+    const ns = [
+      ...new Set(
+        digitalTimes(s, t, draft)
+          .filter((x) => !(x.master && masters.current.has(masterKey(masterRes, x.t) ?? '')))
+          .map((x) => digitalFrameAt(x.t, s.digital.fps)),
+      ),
+    ];
+    if (!ns.length) {
+      showBusy();
+      return 'ready';
+    }
+    const all = cam.request(ref, ns, {
+      ahead: active.playing ? lookahead(s.digital.fps) : 0,
+    });
+    /* 畫的這一次用的格先拿出來（之後被快取丟掉也不影響；Screen Loop 分段畫的途中也是這幾格） */
+    const shots = new Map<number, Shot>();
+    for (const n of ns) {
+      const shot = cam.frame(ref.key, n) ?? (draft ? cam.nearest(ref.key, n) : undefined);
+      if (shot) shots.set(n, shot);
+    }
+    let result: 'ready' | 'draft' | 'wait' = 'wait';
+    if (shots.size === ns.length) {
+      const lookup = (key: string, n: number) => (key === ref.key ? shots.get(n) : undefined);
+      renderer.setShots(lookup);
+      jobRenderer.setShots(lookup);
+      result = all ? 'ready' : 'draft';
+      exactShots.current = all;
+    }
+    if (result !== 'ready') digitalWait.current = { key: ref.key, ns, draft };
+    showBusy();
+    return result;
   };
 
   /* 開頁：回到上次的時間 */
@@ -340,18 +452,40 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
       draft: live || (mode === 'gif' && moving),
     };
     const loopOn = s.loop.on && !!bitmap && !!s.photo;
-    /* 畫好之後：比較原圖（只在預覽上，匯出不經過這裡）、記下畫了哪一格；Screen Loop 時留一份（換大小時先拿它蓋上） */
+    const digitalOn = s.digital.on && !!bitmap && !!s.photo;
+    /*
+     * 畫好之後：比較原圖（只在預覽上，匯出不經過這裡）、記下畫了哪一格；留一份（Screen Loop 分段畫、數位攝影等算好時，
+     * 換了大小的畫布會被清空，先拿它放大蓋上；2026-12-09 起每次都留，打開 Screen Loop、數位攝影時不會拿到很久以前的那一張）
+     */
     const done = () => {
       if (compare && bitmap && s.photo) paintOriginal(c, bitmap, s, compareAt);
       drawn.current++;
       c.dataset.frame = String(frameKey);
       c.dataset.busy = 'false';
-      if (loopOn) keepFrame(lastFrame, c);
+      c.removeAttribute('aria-busy');
+      keepFrame(lastFrame, c);
     };
-    if (loopOn && !src.draft) {
+    /* 數位攝影的格還沒算好（暫停）：保留上一張（換了大小時畫布被清空，先拿上一張放大蓋上），算好再畫 */
+    const shotState = prepareDigital(
+      mode === 'tape' ? frameKey : gifFrameTime(frameKey),
+      !!src.draft,
+    );
+    if (shotState === 'wait') {
+      const g = c.getContext('2d');
+      const kept = lastFrame.current;
+      if (g && kept && (kept.width !== c.width || kept.height !== c.height))
+        g.drawImage(kept, 0, 0, c.width, c.height);
+      delete c.dataset.frame;
+      c.dataset.busy = 'true';
+      c.setAttribute('aria-busy', 'true');
+      nextAllowed.current = 0;
+      return;
+    }
+    if ((loopOn || digitalOn) && !src.draft) {
       /*
        * Screen Loop 照設定的層數（暫停、停止操作之後）：一格要好幾百毫秒，在另一張畫布上分段畫、每一段之間讓出主執行緒，
        * 畫好才換上（先把上一張放大蓋上：換大小時畫布會被清空）。改了設定、時間就取消重畫。
+       * 數位攝影（2026-12-09）也這樣畫：照片層（每一格重做）和這一格分成兩段。
        */
       const g = c.getContext('2d');
       if (g && lastFrame.current) g.drawImage(lastFrame.current, 0, 0, c.width, c.height);
@@ -368,6 +502,8 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
       );
       let cancelled = false;
       c.dataset.busy = 'true';
+      /* 數位攝影：畫好之前不說畫好了哪一格（改了設定、時間還是同一格時，等的人才不會拿到上一張） */
+      if (digitalOn) delete c.dataset.frame;
       void (async () => {
         for (;;) {
           if (cancelled) return;
@@ -396,6 +532,18 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
   paintNow.current = paint;
   const playingNow = useRef(active.playing);
   playingNow.current = active.playing;
+  /* 數位攝影：Worker 送來要的格（或 Worker 出錯，改在主執行緒算）就照目前的設定與時間重畫；播放中的簡化預覽交給下一格 */
+  onDigital.current = () => {
+    showBusy();
+    const w = digitalWait.current;
+    const cam = cameraBox.current;
+    if (!w || !cam || lastKey.current === null) return;
+    const ready = cam.broken || w.ns.every((n) => cam.has(w.key, n));
+    const something = w.draft && !ready && w.ns.every((n) => !!cam.nearest(w.key, n));
+    if (w.draft && playingNow.current) return;
+    if (ready || (something && canvas.current?.dataset.busy === 'true'))
+      paintNow.current(lastKey.current);
+  };
   /** 暫停中換格：重新 render（layout effect 照目前的時間畫） */
   const [seeks, bumpSeek] = useReducer((n: number) => n + 1, 0);
   /* 設定、大小、播放／操作狀態改變時：照目前的時間畫 */
@@ -456,6 +604,7 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
     rewind: () => seekPaused(0),
     focus: () => surface.current?.focus(),
     tapeT: () => tapeFrameTime(pb.current.tape.clock.time),
+    cachedShot: (key, n) => cameraBox.current?.frame(key, n),
     seek: seekPaused,
     state: () => {
       const p = mode === 'tape' ? pb.current.tape : pb.current.gif;
@@ -607,7 +756,9 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
     if (!next) return;
     e.preventDefault();
     poke();
-    setView(next);
+    const view = next;
+    /* 連按（方向鍵、+／-）看按鍵的時間（timeStamp）併成一步，不是處理的時間 */
+    useDoc.repeatStep(() => setView(view), { at: e.timeStamp });
   };
 
   /* GIF 動畫的影格表（播放列的 ←／→ 逐格） */
@@ -657,6 +808,7 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
           />
           {compare && s.photo ? <CompareLine at={compareAt} surface={surface} /> : null}
           {s.loop.on && s.photo ? <VanishDot surface={surface} onActive={poke} /> : null}
+          {s.digital.on && s.photo ? <DigitalBusy /> : null}
         </div>
       </Stage>
       {mode === 'tape' ? (
@@ -908,6 +1060,46 @@ function VanishDot({
   );
 }
 
+/**
+ * 數位攝影在背景算、預覽還沒有這一格時（2026-12-09）：畫面左下角「數位攝影處理中（i／n 格）」。
+ * 等超過 BUSY_DELAY_MS 才出現（很快就算好時不閃一下）；畫面上是上一張或最近算好的格。
+ */
+function DigitalBusy() {
+  const on = useDigitalBusy((b) => b.on);
+  const done = useDigitalBusy((b) => b.done);
+  const total = useDigitalBusy((b) => b.total);
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!on) {
+      setShown(false);
+      return;
+    }
+    const id = setTimeout(() => setShown(true), BUSY_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [on]);
+  if (!on || !shown) return null;
+  return (
+    <div
+      role="status"
+      data-testid="digital-busy"
+      className="pointer-events-none absolute bottom-0 left-0 flex items-center rounded-sm bg-[rgba(0,0,0,0.6)] text-white tabular-nums"
+      style={{
+        margin: screenPx(6),
+        padding: `${screenPx(2)} ${screenPx(8)}`,
+        gap: screenPx(6),
+        fontSize: screenPx(12),
+      }}
+    >
+      <Loader2
+        aria-hidden
+        className="shrink-0 animate-spin"
+        style={{ width: screenPx(12), height: screenPx(12) }}
+      />
+      {S.digitalBusy(done, total)}
+    </div>
+  );
+}
+
 /** PNG 存哪一格的說明（播放中／暫停在幾秒） */
 function PngFrameNote() {
   const t = useTapeClock((c) => c.t);
@@ -945,6 +1137,7 @@ export function Preview({
     rewind: () => handle.current?.rewind(),
     focus: () => handle.current?.focus(),
     tapeT: () => handle.current?.tapeT() ?? 0,
+    cachedShot: (key, n) => handle.current?.cachedShot(key, n),
     seek: (t: number, m?: PreviewMode) => handle.current?.seek(t, m),
     state: () =>
       handle.current?.state() ?? {
@@ -1119,7 +1312,11 @@ export function Preview({
             pngSize: prefsNow().pngSize,
             gifColors: prefsNow().gifColors,
           };
-          return runExport(docNow(), photo.bitmap, job, { signal, onProgress });
+          return runExport(docNow(), photo.bitmap, job, {
+            signal,
+            onProgress,
+            shots: (key, n) => handle.current?.cachedShot(key, n),
+          });
         }}
       />
     </>

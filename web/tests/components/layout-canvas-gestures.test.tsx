@@ -78,12 +78,14 @@ describe('LayoutCanvas：stickerGestures', () => {
         height: expect.closeTo(20 * k, 5),
       }),
       'nudge',
+      expect.any(Number),
     );
     fireEvent.wheel(el, { deltaY: 50, shiftKey: true });
     expect(onChange).toHaveBeenLastCalledWith(
       's1',
       expect.objectContaining({ rotation: 10, width: 40 }),
       'nudge',
+      expect.any(Number),
     );
   });
 

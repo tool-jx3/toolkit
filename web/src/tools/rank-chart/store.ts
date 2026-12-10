@@ -6,7 +6,12 @@
  */
 import { create } from 'zustand';
 import { createAssetStore, referencedAssetIds } from '@/core/assets';
-import { createPreviewStore, createToolStore, historyGesture } from '@/core/storage';
+import {
+  createPendingWork,
+  createPreviewStore,
+  createToolStore,
+  historyGesture,
+} from '@/core/storage';
 import {
   type Config,
   configAssetIds,
@@ -63,6 +68,12 @@ export function edit(recipe: (d: Config) => void): void {
 }
 
 export const assets = createAssetStore(TOOL_ID);
+
+/**
+ * 正在做的裁切圖（2026-12-09）：裁切對話框按「套用」就關，做裁切圖、存進資產庫、寫進名單這一段在背景跑。
+ * 存專案檔前先等它（拿到的才是剛套用的範圍）。
+ */
+export const imageSaves = createPendingWork();
 
 /**
  * 目前的設定與復原紀錄用到的圖片（開頁的整理時保留）。這次開頁才放進資產庫的圖（例如裁切視窗開著、

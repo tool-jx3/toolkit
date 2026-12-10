@@ -52,7 +52,7 @@
 [azumay-ybk](https://github.com/azumay-ybk) 與
 [mephitrpg](https://github.com/mephitrpg) 與
 [Tetoriapot](https://github.com/Tetoriapot) 與
-[chirorutyoco](https://github.com/chirorutyoco) 等人製作的網頁小工具與開源專案為靈感來源的 99 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[chirorutyoco](https://github.com/chirorutyoco) 等人製作的網頁小工具與開源專案為靈感來源的 100 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -73,7 +73,7 @@
 | [場景轉換素材產生器](https://tool-jx3.github.io/toolkit/tools/scene-transition/) | 製作暗轉、抹除、光圈、故障風、花瓣、蝙蝠群等 57 種場景轉換動畫，輸出為透明背景的 WebP 或 APNG，可加字幕（字型可選 Google Fonts 或電腦上的字型） |
 | [狀態條產生器](https://tool-jx3.github.io/toolkit/tools/status-bar/) | 產生自訂 CSS，把 CCFOLIA 角色的 HP、MP、SAN 以喜歡的樣式顯示在 OBS 上 |
 | [切入素材產生器](https://tool-jx3.github.io/toolkit/tools/cutin/) | 把文字做成集中線、描邊字與彩虹漸層的循環動畫，輸出為 APNG／GIF／PNG |
-| [立繪裁切器](https://tool-jx3.github.io/toolkit/tools/ccfolia-cropper/) | 依 CCFOLIA 的版面比例自動對齊頭部或角色中央，批次裁切立繪 |
+| [立繪裁切器](https://tool-jx3.github.io/toolkit/tools/ccfolia-cropper/) | 依 CCFOLIA 的版面比例自動對齊頭部或角色中央，批次裁切立繪；也能像證件照一樣把每一張的臉對到導引，裁成固定尺寸（臉一樣大、位置一致） |
 | [選角畫面產生器](https://tool-jx3.github.io/toolkit/tools/character-select/) | 做出格鬥遊戲那樣的選角畫面，1P～4P 游標依序挑角色，輸出成動畫或可互動的 HTML |
 | [角色資料編輯器](https://tool-jx3.github.io/toolkit/tools/character-editor/) | 在 CCFOLIA 外編輯角色的 JSON：狀態、參數、聊天面板都能改，也能直接讀編輯畫面貼上的文字 |
 | [聊天視窗產生器](https://tool-jx3.github.io/toolkit/tools/chat-window/) | 做出自訂 CSS，把 CCFOLIA 的骰子結果與秘匿聊天以喜歡的樣式顯示在 OBS 上，可在預覽中一邊送訊息一邊調整；訊息消失後整個視窗也能跟著淡出、長訊息可以只捲本文，另有「隱藏介面」分頁產生直播用、隱藏 CCFOLIA 介面的房間 CSS |
@@ -128,6 +128,7 @@
 | [世界地圖產生器](https://tool-jx3.github.io/toolkit/tools/world-map/) | 畫跑團用的奇幻世界地圖：陸地、森林、山脈、沙漠、雪原、濕地，圈出國家、畫川與街道、航路與城牆，擺上王都、港口、遺跡等 32 種素材與地名，也能一鍵自動產生整個世界；算得出街道與航路要走幾天，GM 專用的據點與路線不會出現在公開用的 PNG，還能直接送到地圖演出產生器 |
 | [圖塊地圖編輯器](https://tool-jx3.github.io/toolkit/tools/tile-map/) | 用圖塊一格一格拼戰鬥地圖（每格一張圖，和畫向量圖形的「地圖編輯器」不同）：畫筆、填滿、圖形、選取後搬動與轉向，地面、牆壁、物件分圖層；內建簡易地形與 Kenney 的地城圖塊，也能匯入自己的圖塊表；匯出 VTT 用的 PNG，或照實際格子尺寸分頁的列印 PDF |
 | [先攻與戰鬥追蹤](https://tool-jx3.github.io/toolkit/tools/combat-tracker/) | 跑團戰鬥時記先攻順序、輪數、HP 與狀態（CoC、5e、PF2e、DX3 等都能用）：同名的怪物自動編 A、B、C，HP 欄打「-8」就扣血、臨時 HP 先扣，狀態的持續回合自動倒數，5e 的死亡豁免與專注提醒可以關掉；另開視窗給玩家看（不顯示敵人的 HP） |
+| [探索回合與隨機遭遇](https://tool-jx3.github.io/toolkit/tools/explore-turns/) | 跑團時推進時間、擲隨機遭遇的 GM 工具（不限系統：地城探索、荒野旅行、恐怖劇本的廢屋與山中）：每按一次推進一個回合（長度自訂，時間軌與遊戲內的時刻），每 N 回合擲遭遇檢定（1D100／1D20／1D12／1D6 或自訂算式，也收 BCDice 的寫法），命中時從遭遇表抽一列、數量先擲好，處理完之前鎖住下一回合；遭遇表可以有好幾張、自己編、讀入 CSV／JSON；火把、法術等計時器照真實時間或遊戲時間倒數，關掉頁面也照樣算；5e 的 XP 分配（SRD 5.2.1）可以打開，遭遇能一鍵送到先攻與戰鬥追蹤 |
 | [5e 速查計算](https://tool-jx3.github.io/toolkit/tools/5e-calc/) | 相容 5e（SRD 5.2.1）的 GM 速查：遭遇的 XP 預算與難度、挑戰等級 0～30 的快速怪物數值、能力值的點數購買與標準數組；怪物與遭遇可以一鍵加進先攻與戰鬥追蹤 |
 | [奇幻隨機產生器](https://tool-jx3.github.io/toolkit/tools/fantasy-gen/) | 跑 5e 等奇幻 TRPG 時臨時要的東西一鍵產生：NPC、委託、陷阱、地點與地名、地標、遺物、法術捲軸、法術書、獨特武器與護甲、寶藏，可以鎖定某一欄重抽，也能自己寫產生器 |
 | [魔法脈繪製工具（翠緑のフローリア）](https://tool-jx3.github.io/toolkit/tools/floria-veins/) | 同人 TRPG『翠緑のフローリア』用的魔法脈繪圖板：在方格上畫直線與多角形、把線圍出來的範圍塗色、標傷害格，PC、BOSS、隨從好幾張畫布一起管理、全員一覽、匯出 PNG，也能讀寫原作工具的資料（只有繪圖功能，不含規則書的內容） |
@@ -217,7 +218,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `message-box` | [訊息框產生器](https://tool-jx3.github.io/toolkit/tools/message-box/) | [shiki365/message-box-maker](https://github.com/shiki365/message-box-maker) |
 | `chat-window` | [聊天視窗產生器](https://tool-jx3.github.io/toolkit/tools/chat-window/) | [shiki365/chat-window-maker](https://github.com/shiki365/chat-window-maker)、[yudukiak/ccfoliaCSS](https://github.com/yudukiak/ccfoliaCSS)（隱藏介面） |
 | `obs-tachie` | [Discord 通話立繪產生器](https://tool-jx3.github.io/toolkit/tools/obs-tachie/) | [max-enterme/obs-tachie-generator](https://github.com/max-enterme/obs-tachie-generator) |
-| `ccfolia-cropper` | [立繪裁切器](https://tool-jx3.github.io/toolkit/tools/ccfolia-cropper/) | [kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper) |
+| `ccfolia-cropper` | [立繪裁切器](https://tool-jx3.github.io/toolkit/tools/ccfolia-cropper/) | [kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（臉部對齊） |
 | `icon-maker` | [簡易頭像產生器](https://tool-jx3.github.io/toolkit/tools/icon-maker/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `variant-manager` | [角色差分管理器](https://tool-jx3.github.io/toolkit/tools/variant-manager/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `color-palette` | [角色配色條產生器](https://tool-jx3.github.io/toolkit/tools/color-palette/) | [sotsotssi/CharColorPalette](https://github.com/sotsotssi/CharColorPalette)、[saturn97v/Color-shelf](https://github.com/saturn97v/Color-shelf)（色票櫃）、[dearmysn1p3r/Colorpalettecard_Maker](https://github.com/dearmysn1p3r/Colorpalettecard_Maker)（配色卡） |
@@ -303,6 +304,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `card-print` | [卡牌與小冊子列印](https://tool-jx3.github.io/toolkit/tools/card-print/) | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（小冊子拼版） |
 | `table-buttons` | [隨機表按鈕產生器](https://tool-jx3.github.io/toolkit/tools/table-buttons/) | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker) |
 | `image-split` | [大圖分割器](https://tool-jx3.github.io/toolkit/tools/image-split/) | [chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool) |
+| `explore-turns` | [探索回合與隨機遭遇](https://tool-jx3.github.io/toolkit/tools/explore-turns/) | [Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker) |
 
 <!-- tools:rewritten:end -->
 

@@ -16,6 +16,7 @@ import { strFromU8, unzipSync, unzlibSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
 import type { BoardData, BoardRange, Geometry } from '../../src/tools/height-board/logic';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('height-board') ?? { id: 'height-board', status: 'next' })}/`;
@@ -754,6 +755,14 @@ test('方向鍵：螢幕 1 px／Shift 10 px、0.8 秒內合併成一步、輸入
   expect((await chars(page))[0].x).toBeCloseTo(x0 + 12 / scale, 6);
   await page.keyboard.press('Control+z');
   expect((await chars(page))[0].x).toBeCloseTo(x0, 6);
+  /*
+   * 按住方向鍵（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.9 秒才送到＝按鍵排隊、處理得晚，處理的間隔超過 0.8 秒）：
+   * 照按鍵的時間併成一步復原（2026-12-09）
+   */
+  const n = await holdKey(page, 'ArrowRight', { gapMs: 900 });
+  await expect.poll(async () => (await chars(page))[0].x).toBeCloseTo(x0 + n / scale, 6);
+  expect((await history(page)).past).toBe(past + 1);
+  expect(await undoCount(page, async () => Math.abs((await chars(page))[0].x - x0) < 1e-6)).toBe(1);
   /* 倍率 200% 時 1 px 是一半的 cm */
   await btn(page, '放大').click();
   await btn(page, '放大').click();

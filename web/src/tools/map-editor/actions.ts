@@ -124,10 +124,11 @@ export function deleteKey(): void {
   deleteSelected(eng);
 }
 
-export function nudgeKey(dx: number, dy: number, big: boolean): void {
+/** 方向鍵（at＝按鍵的時間，鍵盤事件的 timeStamp：連按看它併成一步） */
+export function nudgeKey(dx: number, dy: number, big: boolean, at?: number): void {
   const eng = getEngine();
   if (eng?.activeTool !== 'select') return;
-  nudgeSelected(eng, dx, dy, big);
+  nudgeSelected(eng, dx, dy, big, at);
 }
 
 export function finishKey(): void {

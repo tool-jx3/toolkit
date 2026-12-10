@@ -133,7 +133,11 @@ export interface LayoutCanvasProps {
   stickers?: readonly LayoutSticker[];
   selectedSticker?: string | null;
   onSelectSticker?: (id: string | null) => void;
-  onStickerChange?: (id: string, placement: Placement, phase: StickerPhase) => void;
+  /**
+   * at：'nudge'（方向鍵、滾輪）那一下輸入的時間（事件的 timeStamp）。連按要不要併成一步看它（`store.repeatStep`），
+   * 不要用處理的時間：重畫慢時按鍵處理得晚（2026-12-09）。
+   */
+  onStickerChange?: (id: string, placement: Placement, phase: StickerPhase, at?: number) => void;
   onStickerDelete?: (id: string) => void;
   /** 貼紙寬高的範圍（預設 12～畫布長邊 × 2） */
   stickerRange?: { min: number; max: number };
@@ -403,7 +407,7 @@ export function LayoutCanvas({
       const next = e.shiftKey
         ? { ...p, rotation: p.rotation + (e.deltaY || e.deltaX) * WHEEL_TURN }
         : scaleWithin(p, Math.exp(-e.deltaY * WHEEL_ZOOM), l.range);
-      l.onStickerChange?.(s.id, next, 'nudge');
+      l.onStickerChange?.(s.id, next, 'nudge', e.timeStamp);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -450,6 +454,7 @@ export function LayoutCanvas({
         s.id,
         { ...s.placement, cx: s.placement.cx + d[0], cy: s.placement.cy + d[1] },
         'nudge',
+        e.timeStamp,
       );
     };
     window.addEventListener('keydown', onKey);

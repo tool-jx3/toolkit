@@ -20,6 +20,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('ai-fail') ?? { id: 'ai-fail', status: 'next' })}/`;
@@ -707,11 +708,18 @@ test('鍵盤：方向鍵 1／10 px、［］調整上下層、Delete 與 Backspac
   let b = await b1();
   expect(b.x - start.x).toBeCloseTo(-7, 5);
   expect(b.y - start.y).toBeCloseTo(1, 5);
-  /* 連按算一步復原 */
-  await page.waitForTimeout(700);
+  /* 連按算一步復原（不用等連按停下來：第一下就記好一步，2026-12-09） */
   await page.keyboard.press('Control+z');
   b = await b1();
   expect(b.x).toBeCloseTo(start.x, 5);
+  /*
+   * 按住方向鍵（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.6 秒才送到＝按鍵排隊、處理得晚，停 0.5 秒的計時器先跑）：
+   * 照按鍵的時間併成一步復原（2026-12-09）
+   */
+  const n = await holdKey(page, 'ArrowRight', { gapMs: 600 });
+  await expect.poll(async () => (await b1()).x - start.x).toBeCloseTo(n, 5);
+  expect(await undoCount(page, async () => Math.abs((await b1()).x - start.x) < 1e-6)).toBe(1);
+  expect((await b1()).y).toBeCloseTo(start.y, 5);
   /* ］往前、［往後 */
   await page.keyboard.press(']');
   expect((await state(page)).boxes.map((x) => x.id)).toEqual(['b2', 'b1']);

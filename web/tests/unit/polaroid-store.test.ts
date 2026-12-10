@@ -222,6 +222,30 @@ describe('貼紙（F33～F39、F54）', () => {
     expect(docNow().stickers[0].cx).toBe(12);
   });
 
+  it('按住方向鍵：每一下處理得慢也照按鍵的時間併成一步；0.5 秒的邊界、換貼紙、中間有別的變更另算一步（2026-12-09）', () => {
+    addStickers([sticker('s1'), sticker('s2')]);
+    const before = steps();
+    /* 重畫慢：每一下之間計時器都先跑完（改版前停 0.5 秒才記＝一下一步）；按鍵的時間每 33 ms 一下 */
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    for (let i = 0; i < 12; i++) {
+      nudgeSticker('s1', 100 + i, 100, 1000 + i * 33);
+      vi.advanceTimersByTime(700);
+    }
+    expect(steps()).toBe(before + 1);
+    expect(docNow().stickers[0].cx).toBe(111);
+    nudgeSticker('s1', 120, 100, 1363 + 500);
+    expect(steps()).toBe(before + 1);
+    nudgeSticker('s1', 121, 100, 1863 + 501);
+    expect(steps()).toBe(before + 2);
+    nudgeSticker('s2', 50, 50, 2400);
+    expect(steps()).toBe(before + 3);
+    patchSticker('s2', { rotation: 30 });
+    nudgeSticker('s2', 51, 50, 2433);
+    expect(steps()).toBe(before + 5);
+    for (let i = 0; i < 5; i++) undo();
+    expect(docNow().stickers.map((s) => s.cx)).toEqual([344, 344]);
+  });
+
   it('上下（清單上層在前）', () => {
     addStickers([sticker('s1'), sticker('s2'), sticker('s3')]);
     /* 清單第 0 列（s3，最上面）往下一層 */

@@ -2,6 +2,7 @@
  * 存成專案檔（Ctrl＋S；和「專案」選單同一種檔）、開啟檔案（本工具的專案檔或原作的專案檔，拖曳到視窗也可以）。
  */
 import { downloadBytes, readAsBytes } from '@/core/files';
+import { PENDING_STALLED_NOTICE } from '@/core/storage';
 import {
   ProjectFileError,
   ProjectNewerError,
@@ -23,7 +24,7 @@ import {
   replaceProject,
   takeSaveDropped,
 } from '../state/project';
-import { DATA_VERSION, projectNow, TOOL_ID } from '../state/store';
+import { DATA_VERSION, imageSaves, projectNow, TOOL_ID } from '../state/store';
 import { S } from '../strings';
 
 export const OPEN_ACCEPT = '.zip,.json,application/zip,application/json';
@@ -42,7 +43,13 @@ export function bindFileUi(u: Ui | null): void {
   ui = u;
 }
 
+/** 剛套用的頭像等到上限還沒存好（照常存檔、匯出時的提示；2026-12-09） */
+export function notifyImagesStalled(): void {
+  ui?.toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+}
+
 export async function saveProjectFile(): Promise<void> {
+  if (!(await imageSaves.settled())) notifyImagesStalled();
   const files = await collectProjectFiles();
   const data = projectDataForSave();
   const name = `${projectFileBase()}.zip`;

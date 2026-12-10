@@ -36,7 +36,7 @@ import type {
 import { S } from '../strings';
 import { insertSheet, type SheetMaps, TL_UI_RESET } from './actions';
 import { avatarFromBlob, backgroundFromBlob, renderAvatar } from './images';
-import { assets, projectNow, setUi, syncProject, updateProject, useUi } from './store';
+import { assets, imageSaves, projectNow, setUi, syncProject, updateProject, useUi } from './store';
 
 /* ---------- 本工具的專案檔 ---------- */
 
@@ -99,6 +99,8 @@ let saving: { data: Project; dropped: number } | null = null;
 
 /** ProjectMenu 的 getFiles：收圖片，讀不到的記下來（getData 在這之後呼叫） */
 export async function collectProjectFiles(): Promise<{ name: string; data: Uint8Array }[]> {
+  /* 剛按「套用」、還在背景重做的頭像先寫進專案（沒有時不等；2026-12-09） */
+  await imageSaves.settled();
   syncProject();
   const p = projectNow();
   const ids = projectAssetIds(p);

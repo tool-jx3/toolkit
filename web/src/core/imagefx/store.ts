@@ -139,11 +139,17 @@ export function createFxStore<
     }
   }
 
-  /** 連續的變更（方向鍵連按、顏色拖曳）：0.4 秒內連續的合成一步 */
-  function editMerged(recipe: (d: S) => void): void {
-    useDoc.getState().update((d) => {
-      recipe(d as S);
-    });
+  /**
+   * 連續的變更（方向鍵連按、顏色拖曳）：0.4 秒內連續的合成一步。
+   * at＝按鍵的時間（鍵盤事件的 timeStamp）：給了時看按鍵的時間（和上一下相隔 0.4 秒以內、中間沒有別的變更就併成一步，
+   * 處理得多慢都一樣；2026-12-09）；不給（顏色拖曳、打字）時照舊看處理的時間。key：改的對象（換了另算一串）。
+   */
+  function editMerged(recipe: (d: S) => void, at?: number, key?: string): void {
+    const apply = () =>
+      useDoc.getState().update((d) => {
+        recipe(d as S);
+      });
+    useDoc.repeatStep(apply, { at, key });
   }
 
   /* ---------- 選取（不儲存） ---------- */
@@ -288,16 +294,18 @@ export function createFxStore<
     return insertFrame(frame);
   }
 
-  /** 改一個框的設定（一步復原；merge：連續的變更，0.4 秒內的合成一步） */
-  function updateFrame(id: string, recipe: (f: F) => void, merge = false): void {
-    (merge ? editMerged : edit)((d) => {
+  /** 改一個框的設定（一步復原；merge：連續的變更，0.4 秒內的合成一步；at：按鍵的時間，見 editMerged） */
+  function updateFrame(id: string, recipe: (f: F) => void, merge = false, at?: number): void {
+    const change = (d: S) => {
       const f = d.frames.find((x) => x.id === id);
       if (f) recipe(f);
-    });
+    };
+    if (merge) editMerged(change, at, id);
+    else edit(change);
   }
 
-  /** 改一個框的範圍（夾在圖裡；沒有變化時不記；merge：方向鍵連按） */
-  function setFrameRect(id: string, rect: Rect, merge = false): void {
+  /** 改一個框的範圍（夾在圖裡；沒有變化時不記；merge：方向鍵連按，at：按鍵的時間） */
+  function setFrameRect(id: string, rect: Rect, merge = false, at?: number): void {
     const s = docNow();
     const f = s.frames.find((x) => x.id === id);
     if (!f || !s.image) return;
@@ -310,6 +318,7 @@ export function createFxStore<
         else Object.assign(x, r);
       },
       merge,
+      at,
     );
   }
 

@@ -20,6 +20,8 @@ export interface BoundaryChange {
   /** 交界上下兩段在 bar.segments 裡的索引（沒有標「無」的段時是 [k, k＋1]） */
   pair: [number, number];
   ratios: [number, number];
+  /** 方向鍵：那一下按鍵的時間（鍵盤事件的 timeStamp；連按要不要併成一步看它，2026-12-09） */
+  at?: number;
 }
 
 export interface HandlesProps {
@@ -101,7 +103,7 @@ export function Handles({
       bar.segments[pair[1]].ratio,
       pxToRatio(px, layout.total, layout.length),
     );
-    if (ratios) onChange({ barId: bar.id, pair, ratios });
+    if (ratios) onChange({ barId: bar.id, pair, ratios, at: e.timeStamp });
   };
 
   return (

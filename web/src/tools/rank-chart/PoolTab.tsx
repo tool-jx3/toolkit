@@ -48,7 +48,7 @@ import {
   type RankCharacter,
 } from './model';
 import { placeholderThumb } from './render';
-import { configNow, useConfig, useGame, useSession } from './store';
+import { configNow, imageSaves, useConfig, useGame, useSession } from './store';
 import { S } from './strings';
 import { LimitedInput, NextStep } from './widgets';
 
@@ -411,7 +411,8 @@ export function PoolTab() {
         target={crop}
         onClose={() => setCrop(null)}
         onApply={(t, c) => {
-          void applyCrop(t, c).then((persisted) => {
+          /* 對話框按下就關，裁切圖在背景做（登記在 imageSaves：存專案檔前會等它） */
+          void imageSaves.track(applyCrop(t, c)).then((persisted) => {
             if (!persisted) toast({ title: S.notPersisted, tone: 'warning' });
           });
         }}

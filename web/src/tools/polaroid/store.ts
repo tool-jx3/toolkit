@@ -61,7 +61,7 @@ export const gesture = historyGesture(useDoc);
 
 export const docNow = (): PolaroidState => useDoc.getState().data;
 
-/** 一次變更＝一步復原（手勢中除外）；連按方向鍵、連續滾輪還沒結束時先結束成一步 */
+/** 一次變更＝一步復原（手勢中除外）；連續滾輪還沒結束時先結束成一步（方向鍵的連按見 nudgeSticker） */
 export function edit(recipe: (d: PolaroidState) => void): void {
   if (!burst) flushBurst();
   useDoc.getState().update((d) => {
@@ -69,7 +69,7 @@ export function edit(recipe: (d: PolaroidState) => void): void {
   });
 }
 
-/** 復原／重做：連續的滾輪或方向鍵先結束成一步；拖曳中（還沒放開）不做事 */
+/** 復原／重做：連續的滾輪先結束成一步（方向鍵的連按在第一下就記好一步）；拖曳中（還沒放開）不做事 */
 export function historyStep(kind: 'undo' | 'redo'): void {
   flushBurst();
   if (useDoc.inGesture() || useUi.getState().drawing) return;
@@ -306,14 +306,19 @@ export function moveStickerInList(from: number, to: number): void {
   });
 }
 
-/** 方向鍵移動貼紙：連按（停頓 0.5 秒以內）算一步 */
-export function nudgeSticker(id: string, cx: number, cy: number): void {
-  startBurst();
-  patchSticker(id, { cx, cy });
-  scheduleBurstEnd(500);
+/** 方向鍵連按：和上一下相隔這麼久以內（按鍵的時間，毫秒）算一步復原 */
+export const NUDGE_MERGE_MS = 500;
+
+/**
+ * 方向鍵移動貼紙：連按（和上一下相隔 0.5 秒以內、同一張貼紙、中間沒有別的變更）算一步。
+ * at＝按鍵的時間（鍵盤事件的 timeStamp）。2026-12-09：以前停 0.5 秒才記（計時器），重畫慢時按鍵處理得晚，
+ * 計時器先跑就一下變成一步；改成看按鍵的時間（共用 store 的 repeatStep，第一下就記好一步）。
+ */
+export function nudgeSticker(id: string, cx: number, cy: number, at = performance.now()): void {
+  useDoc.repeatStep(() => patchSticker(id, { cx, cy }), { at, ms: NUDGE_MERGE_MS, key: id });
 }
 
-/* ---------- 連續動作（滾輪、方向鍵）合成一步 ---------- */
+/* ---------- 連續的滾輪合成一步（方向鍵見 nudgeSticker） ---------- */
 
 let burstTimer: ReturnType<typeof setTimeout> | undefined;
 let burst = false;

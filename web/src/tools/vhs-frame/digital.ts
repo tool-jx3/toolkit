@@ -786,21 +786,40 @@ function smoothBlockEdges(p: Planes, amount: number): void {
 export const keyframeKept = (g: number, mosh: number): boolean =>
   g % 3 === 0 || hash01(g, 0, 21) >= mosh;
 
-/** 一種編碼的編碼器＋解碼器：decode(n) 回傳第 n 格解碼後的畫面（BlockCodec＝DCT、ColorBlockCodec＝方塊色） */
+/**
+ * 一種編碼的編碼器＋解碼器（BlockCodec＝DCT、ColorBlockCodec＝方塊色）。記著算到哪一格：依序往後要時接著算（播放、匯出動畫不必從頭算）。
+ * - decode(n)：第 n 格解碼後的畫面（一次算完）；
+ * - walk(n)（2026-12-09）：同樣往第 n 格算，但每算好一格就交出 [第幾格, 那一格的畫面]（從關鍵影格或上次停下來的地方起，最後一定是 n），
+ *   呼叫端可以在格與格之間讓出執行緒、停下來不算（Worker 收到新的要求時），已經算好的留著、下次接著算。交出的畫面之後不會再被改，
+ *   要畫出來的樣子用 output(畫面)（DCT 的柔化方塊的邊在這一步做）。decode(n) 就是 walk(n) 的最後一格的 output，兩種算法結果逐位元相同。
+ */
 export interface FrameCodec {
   decode(n: number): Planes;
+  walk(n: number): Generator<[number, Planes], void, void>;
+  output(p: Planes): Planes;
 }
 
-/**
- * 一台數位攝影機的編碼器＋解碼器：記著上一次解到哪一格（依序往後要時接著算，播放、匯出動畫不必從頭算）。
- * decode(n) 回傳第 n 格解碼後的畫面。
- */
+/** walk 走完、取最後一格（decode 的共用寫法） */
+export function lastOf(codec: FrameCodec, n: number): Planes {
+  let last: Planes | null = null;
+  for (const [, p] of codec.walk(n)) last = p;
+  return codec.output(last as Planes);
+}
+
+/** 依序算的狀態：從哪一個留下來的關鍵影格開始、算到第幾格、編碼器與解碼器各自的參考畫面、是不是已經在 datamosh */
+interface BlockChain {
+  start: number;
+  n: number;
+  enc: Planes;
+  dec: Planes;
+  moshed: boolean;
+}
+
+/** 一台數位攝影機的編碼器＋解碼器（DCT）。 */
 export class BlockCodec implements FrameCodec {
   private readonly base: Planes;
   private readonly c: CodecSettings;
-  /** 依序算的狀態：從哪一個留下來的關鍵影格開始、算到第幾格、編碼器與解碼器各自的參考畫面、是不是已經在 datamosh */
-  private chain: { start: number; n: number; enc: Planes; dec: Planes; moshed: boolean } | null =
-    null;
+  private chain: BlockChain | null = null;
 
   constructor(base: Planes, settings: CodecSettings) {
     this.base = base;
@@ -830,54 +849,69 @@ export class BlockCodec implements FrameCodec {
     return { enc, dec };
   }
 
-  decode(n: number): Planes {
+  /** 接著算第 m 格（ch 停在 m − 1） */
+  private step(ch: BlockChain, m: number): void {
     const K = this.c.gop;
-    let out: Planes;
-    if (K <= 0) out = this.keyframe(n).dec;
-    else {
-      const start = this.chainStart(n);
-      let ch = this.chain;
-      if (!ch || ch.start !== start || ch.n > n) {
-        const first = this.keyframe(start);
-        ch = { start, n: start, enc: first.enc, dec: first.dec, moshed: false };
-      }
-      for (let m = ch.n + 1; m <= n; m++) {
-        if (m % K === 0) {
-          /* 被丟掉的關鍵影格（留下來的不會在這段的中間）：編碼器照樣更新，解碼器沒收到 */
-          ch.enc = intraFrame(sourceFrame(this.base, this.c, m), this.c);
-          ch.moshed = true;
-          continue;
-        }
-        if (ch.moshed) {
-          ch.dec = dragFrame(ch.dec, moshFlow(ch.dec, this.c, m, 7));
-          continue;
-        }
-        const enc = interFrame(sourceFrame(this.base, this.c, m), ch.enc, this.c, m % K);
-        const dec = clonePlanes(enc);
-        /* 解碼器的參考和編碼器不同的地方（之前遺失的）照樣錯下去：殘差加在解碼器自己的參考上 */
-        for (const k of ['y', 'cb', 'cr'] as const) {
-          const e = enc[k];
-          const d = dec[k];
-          const re = ch.enc[k];
-          const rd = ch.dec[k];
-          for (let i = 0; i < d.length; i++) d[i] = rd[i] + (e[i] - re[i]);
-        }
-        const ref = ch.dec;
-        eachMacroblock(enc, dropBlocks(enc, this.c, m), (plane, x, y, bw, bh) =>
-          copyBlock(ref, dec, plane, x, y, bw, bh, 0, 0),
-        );
-        ch.enc = enc;
-        ch.dec = dec;
-      }
-      ch.n = n;
+    if (m % K === 0) {
+      /* 被丟掉的關鍵影格（留下來的不會在這段的中間）：編碼器照樣更新，解碼器沒收到 */
+      ch.enc = intraFrame(sourceFrame(this.base, this.c, m), this.c);
+      ch.moshed = true;
+      return;
+    }
+    if (ch.moshed) {
+      ch.dec = dragFrame(ch.dec, moshFlow(ch.dec, this.c, m, 7));
+      return;
+    }
+    const enc = interFrame(sourceFrame(this.base, this.c, m), ch.enc, this.c, m % K);
+    const dec = clonePlanes(enc);
+    /* 解碼器的參考和編碼器不同的地方（之前遺失的）照樣錯下去：殘差加在解碼器自己的參考上 */
+    for (const k of ['y', 'cb', 'cr'] as const) {
+      const e = enc[k];
+      const d = dec[k];
+      const re = ch.enc[k];
+      const rd = ch.dec[k];
+      for (let i = 0; i < d.length; i++) d[i] = rd[i] + (e[i] - re[i]);
+    }
+    const ref = ch.dec;
+    eachMacroblock(enc, dropBlocks(enc, this.c, m), (plane, x, y, bw, bh) =>
+      copyBlock(ref, dec, plane, x, y, bw, bh, 0, 0),
+    );
+    ch.enc = enc;
+    ch.dec = dec;
+  }
+
+  *walk(n: number): Generator<[number, Planes], void, void> {
+    const K = this.c.gop;
+    if (K <= 0) {
+      yield [n, this.keyframe(n).dec];
+      return;
+    }
+    const start = this.chainStart(n);
+    let ch = this.chain;
+    if (!ch || ch.start !== start || ch.n > n) {
+      const first = this.keyframe(start);
+      ch = { start, n: start, enc: first.enc, dec: first.dec, moshed: false };
       this.chain = ch;
-      out = ch.dec;
+      if (start < n) yield [start, ch.dec];
     }
-    if (this.c.smoothing > 0) {
-      out = clonePlanes(out);
-      smoothBlockEdges(out, this.c.smoothing);
+    /* 每一格算完才記下停在哪裡：在格與格之間停下來時，下次從這裡接著算 */
+    for (let m = ch.n + 1; m <= n; m++) {
+      this.step(ch, m);
+      ch.n = m;
+      if (m < n) yield [m, ch.dec];
     }
+    yield [n, ch.dec];
+  }
+
+  output(p: Planes): Planes {
+    if (!(this.c.smoothing > 0)) return p;
+    const out = clonePlanes(p);
+    smoothBlockEdges(out, this.c.smoothing);
     return out;
+  }
+
+  decode(n: number): Planes {
+    return lastOf(this, n);
   }
 }
 

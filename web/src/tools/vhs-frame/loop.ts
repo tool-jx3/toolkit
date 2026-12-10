@@ -92,6 +92,19 @@ export interface LoopInput {
 /** 播放中、拖曳消失點時預覽最多畫幾層（暫停與匯出照設定的層數） */
 export const LOOP_DRAFT_DEPTH = 3;
 
+/** 實際畫幾層（設定的層數取整，至少 1） */
+export const loopDepth = (l: Pick<Loop, 'depth'>): number => Math.max(1, Math.round(l.depth));
+
+/**
+ * 第 i 層（0＝最裡面）的時間：每往裡一層早 LOOP_DELAY 秒；早於 0 的從動畫的最後接回來（時間一定 ≥ 0，GIF 的第一格接得上最後一格）。
+ * period＝動畫的長度。數位攝影在 Worker 裡算時，先用這個算出這一格要哪幾格（exporter 的 digitalTimes）。
+ */
+export function layerTime(t: number, i: number, depth: number, period: number): number {
+  const L = Math.max(LOOP_DELAY, period);
+  const ti = t - (depth - i) * LOOP_DELAY;
+  return ti >= 0 ? ti : ((ti % L) + L) % L;
+}
+
 /**
  * 畫一格 Screen Loop 到 out。t＝這一格的時間、period＝動畫的長度。回傳畫了幾層（測試用）。
  */
@@ -124,19 +137,15 @@ export function* loopSteps(
 ): Generator<void, number, void> {
   const W = out.width;
   const H = out.height;
-  const depth = Math.max(1, Math.round(l.depth));
+  const depth = loopDepth(l);
   const { res, scene } = input;
   /* 每往裡一層用 bufs 的另一張（第 0 層 bufs[0]、第 1 層 bufs[1]…） */
   const camW = scene.width;
   const camH = scene.height;
   /* 兩張輪流用的輸出（最外面一層畫到 out） */
   const bufs = [r.canvas('loop-a', W, H), r.canvas('loop-b', W, H)];
-  /* 裡面的層比較早；早於 0 的從動畫的最後接回來（時間一定 ≥ 0，GIF 的第一格接得上最後一格） */
-  const L = Math.max(LOOP_DELAY, period);
-  const timeOf = (i: number) => {
-    const ti = t - (depth - i) * LOOP_DELAY;
-    return ti >= 0 ? ti : ((ti % L) + L) % L;
-  };
+  /* 裡面的層比較早（layerTime） */
+  const timeOf = (i: number) => layerTime(t, i, depth, period);
   let prev: AnyCanvas = bufs[0];
   yield* r.frameSteps(prev, input.params(timeOf(0), input.inner(timeOf(0)), false));
   yield;

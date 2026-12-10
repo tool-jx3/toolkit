@@ -15,6 +15,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('social-post') ?? { id: 'social-post', status: 'next' })}/`;
@@ -409,6 +410,17 @@ test('照片：加入（多張）、選取、拿掉、比例、在預覽上拖�
   await page.getByRole('button', { name: '回到預設' }).first().click();
   await settle(page);
   expect((await state(page)).posts[1].photos[2].place).toEqual({ zoom: 1, x: 0, y: 0, turns: 0 });
+  /*
+   * 方向鍵移動照片：按住（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.5 秒才送到＝按鍵排隊、處理得晚，處理的間隔超過 0.4 秒）
+   * 照按鍵的時間併成一步復原（2026-12-09）
+   */
+  await zone.focus();
+  await holdKey(page, 'ArrowRight', { gapMs: 500 });
+  await expect.poll(async () => (await state(page)).posts[1].photos[2].place.x).not.toBe(0);
+  expect(
+    await undoCount(page, async () => (await state(page)).posts[1].photos[2].place.x === 0),
+  ).toBe(1);
+  expect((await state(page)).posts[1].photos[2].place).toEqual({ zoom: 1, x: 0, y: 0, turns: 0 });
   /* 調整範圍（共用的圖片放進框）：放大後套用 */
   await page.getByRole('button', { name: '調整範圍' }).click();
   await expect(dialog(page)).toBeVisible();
@@ -768,6 +780,14 @@ test('貼紙：選取、拖曳、滾輪縮放、Shift＋滾輪旋轉、字型、
     await page.getByRole('button', { name: '移到中央' }).click();
     await settle(page);
   }
+  /* 方向鍵：按住（同上，每一下過 0.5 秒才送到）照按鍵的時間併成一步復原（2026-12-09） */
+  await first.click();
+  await holdKey(page, 'ArrowRight', { gapMs: 500 });
+  await expect.poll(async () => (await state(page)).stories[0].stickers[0].x).toBeGreaterThan(50);
+  expect(
+    await undoCount(page, async () => (await state(page)).stories[0].stickers[0].x === 50),
+  ).toBe(1);
+  expect((await state(page)).stories[0].stickers[0]).toMatchObject({ x: 50, y: 50 });
   /* Delete 刪除選取中的貼紙（焦點不在輸入欄） */
   await first.click();
   await page.keyboard.press('Delete');

@@ -141,7 +141,7 @@ function PostOverlay({ post, layout }: { post: Post; layout: ScreenLayout }) {
         onBegin={gesture.begin}
         onEnd={gesture.commit}
         onChange={set}
-        onStep={set}
+        onStep={(p, at) => useDoc.repeatStep(() => set(p), { at, key: 'media' })}
       />
       {n > 1 && post.current > 0 ? nav(-1) : null}
       {n > 1 && post.current < n - 1 ? nav(1) : null}
@@ -293,12 +293,13 @@ function StoryOverlay({
         cx: (clampStickerPos((p.cx / W) * 100) / 100) * W,
         cy: (clampStickerPos((p.cy / H) * 100) / 100) * H,
       })}
-      onStickerChange={(id, p, phase) => {
+      onStickerChange={(id, p, phase, at) => {
         if (phase === 'start') {
           gesture.begin();
           return;
         }
-        apply(id, p);
+        /* 方向鍵、滾輪（nudge）的連按看輸入的時間（at）併成一步；拖曳在手勢裡 */
+        useDoc.repeatStep(() => apply(id, p), { at: phase === 'nudge' ? at : undefined, key: id });
         if (phase === 'end') gesture.commit();
       }}
       onStickerDelete={(id) => act(id, 'delete')}
@@ -346,7 +347,7 @@ function StoryOverlay({
             onBegin={gesture.begin}
             onEnd={gesture.commit}
             onChange={set}
-            onStep={set}
+            onStep={(p, at) => useDoc.repeatStep(() => set(p), { at, key: `cell:${i}` })}
             onTap={() => {
               setPrefs({ cell: i, sticker: null });
               if (!c?.image)

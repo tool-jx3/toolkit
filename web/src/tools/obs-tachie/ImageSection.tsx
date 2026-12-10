@@ -31,7 +31,7 @@ import { Thumb } from './controls';
 import { imageFromFile, imageFromUrl, UrlInputError } from './images';
 import type { UrlMode } from './logic';
 import type { Preset } from './model';
-import { addImage, useImageSize, useImageSrc, useImages } from './store';
+import { addImage, imageSaves, useImageSize, useImageSrc, useImages } from './store';
 import { S } from './strings';
 
 type Msg = { tone: NoticeTone; text: string } | null;
@@ -269,6 +269,7 @@ function CropArea({
     return b;
   };
 
+  /* 確認按下就關，裁切在背景跑：登記在 imageSaves（存專案檔前等它、第 3 步的輸出在它結束前停用） */
   const apply = async (rect: Rect) => {
     setBusy(true);
     setMsg({ tone: 'progress', text: S.image.processing });
@@ -388,7 +389,7 @@ function CropArea({
               onClick={() => {
                 const r = pending.rect;
                 setPending(null);
-                void apply(r);
+                void imageSaves.track(apply(r));
               }}
             >
               {S.crop.apply}
@@ -421,7 +422,7 @@ function CropArea({
           warning: S.crop.warning,
           applyLabel: S.crop.apply,
         }}
-        onConfirm={(r) => void apply(r)}
+        onConfirm={(r) => void imageSaves.track(apply(r))}
       />
     </div>
   );

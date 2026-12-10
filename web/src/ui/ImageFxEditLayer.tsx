@@ -163,8 +163,8 @@ export interface ImageFxEditLayerProps<F extends FrameBase> {
   onDraw: (r: Rect, from: DragCorner) => void;
   /** 選取（reveal：從預覽選的，設定欄換到框的分頁） */
   onSelect: (id: string | null, reveal: boolean) => void;
-  /** 框的範圍改了（原圖 px，未取整；merge：方向鍵連按） */
-  onRectChange: (id: string, r: Rect, merge: boolean) => void;
+  /** 框的範圍改了（原圖 px，未取整；merge：方向鍵連按，at：那一下按鍵的時間〔鍵盤事件的 timeStamp〕） */
+  onRectChange: (id: string, r: Rect, merge: boolean, at?: number) => void;
   /** 拖曳、控點的開始與結束（記成一步復原） */
   onGestureStart: () => void;
   onGestureEnd: () => void;
@@ -306,7 +306,7 @@ export function ImageFxEditLayer<F extends FrameBase>({
   });
 
   const toSrc = (b: Box): Rect => toSourceRect(shot, { x: b.x, y: b.y, w: b.width, h: b.height });
-  const onChange = (id: string, box: Box, change: { phase: string }) => {
+  const onChange = (id: string, box: Box, change: { phase: string; at?: number }) => {
     if (change.phase === 'start') {
       onBeginEdit();
       onGestureStart();
@@ -316,8 +316,8 @@ export function ImageFxEditLayer<F extends FrameBase>({
       onGestureEnd();
       return;
     }
-    /* 方向鍵連按（nudge）0.4 秒內的合成一步；拖曳在手勢裡 */
-    onRectChange(id, toSrc(box), change.phase === 'nudge');
+    /* 方向鍵連按（nudge）：按鍵的時間相隔 0.4 秒內的合成一步；拖曳在手勢裡 */
+    onRectChange(id, toSrc(box), change.phase === 'nudge', change.at);
   };
 
   let draft: Rect | null = null;

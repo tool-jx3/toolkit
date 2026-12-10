@@ -22,6 +22,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { pdfPageTexts } from '../helpers/pdf';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
@@ -420,6 +421,16 @@ test('貼紙：加入、拖曳、拉回、縮放下限、旋轉、陰影、順�
   /* 方向鍵微調 */
   await page.keyboard.press('ArrowLeft');
   expect((await placement(page))[0]).toBe(p[0] - 1);
+  /*
+   * 按住方向鍵（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.6 秒才送到＝按鍵排隊、處理得晚，處理的間隔超過 0.5 秒）：
+   * 照按鍵的時間併成一步復原（2026-12-09）
+   */
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await placement(page))[0]).toBe(p[0]);
+  const n = await holdKey(page, 'ArrowLeft', { gapMs: 600 });
+  await expect.poll(async () => (await placement(page))[0]).toBe(p[0] - n);
+  expect(await undoCount(page, async () => (await placement(page))[0] === p[0])).toBe(1);
+  expect((await placement(page))[4]).toBe(90);
   /* 陰影、外框線、出處（設定欄） */
   await expect(page.getByTestId('sticker-detail')).toBeVisible();
   await page.getByTestId('sticker-detail').getByRole('switch', { name: '陰影' }).click();

@@ -189,7 +189,7 @@ function PreviewLayout({
     start: ReturnType<typeof settingsNow>;
     resume: boolean;
   } | null>(null);
-  const onChange = (id: string, box: Box, change: { phase: string }) => {
+  const onChange = (id: string, box: Box, change: { phase: string; at?: number }) => {
     const eid = id as ElementId;
     if (change.phase === 'start') {
       const resume = playback.playing;
@@ -200,7 +200,12 @@ function PreviewLayout({
     }
     if (change.phase === 'nudge') {
       const cur = items.find((it) => it.id === id)?.box;
-      if (cur) applyDrag(eid, settingsNow(), box.x - cur.x, box.y - cur.y);
+      /* 連按看按鍵的時間（at）併成一步，不是處理的時間 */
+      if (cur)
+        useLm.repeatStep(() => applyDrag(eid, settingsNow(), box.x - cur.x, box.y - cur.y), {
+          at: change.at,
+          key: id,
+        });
       return;
     }
     const d = drag.current;

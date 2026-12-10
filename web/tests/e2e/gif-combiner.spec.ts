@@ -16,6 +16,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { getTool, outputDir } from '../../src/registry';
 import { type GifInfo, parseGif } from '../helpers/gif';
 import { writeGif } from '../helpers/gifWriter';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { composeApng, parseApng } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('gif-combiner') ?? { id: 'gif-combiner', status: 'next' })}/`;
@@ -357,6 +358,21 @@ test('拖曳與吸附、點選移到最上層、復原、調整大小、刪除',
   await page.keyboard.press('Shift+ArrowDown');
   d = await data(page);
   expect(d.items[0].x).toBeCloseTo(x0 + 1, 5);
+  /*
+   * 連按算一步復原。按住方向鍵（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.5 秒才送到＝按鍵排隊、處理得晚，處理的間隔超過 0.4 秒）
+   * 也照按鍵的時間併成一步（2026-12-09）
+   */
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await data(page)).items[0].x).toBeCloseTo(x0, 5);
+  const n = await holdKey(page, 'ArrowRight', { gapMs: 500 });
+  await expect.poll(async () => (await data(page)).items[0].x).toBeCloseTo(x0 + n, 5);
+  expect(
+    await undoCount(
+      page,
+      async () => Math.abs(((await data(page)).items[0]?.x ?? Number.NaN) - x0) < 1e-6,
+    ),
+  ).toBe(1);
+  expect((await data(page)).items[0].y).toBe(348);
   /* 調整大小：選 B，拖右下角：右邊吸到畫布右邊 800 */
   await drag(page, 400, 300, 0, 0);
   const handle = page.locator('[data-layout-handle="se"]');

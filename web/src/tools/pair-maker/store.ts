@@ -7,7 +7,7 @@
 import { create } from 'zustand';
 import { createAssetStore } from '@/core/assets';
 import { makeCanvas } from '@/core/image';
-import { createToolStore, type ToolStore } from '@/core/storage';
+import { createPendingWork, createToolStore, type ToolStore } from '@/core/storage';
 import {
   DRAFT_VERSION,
   type Draft,
@@ -30,22 +30,18 @@ const stores = new Map<string, ToolStore<Draft>>();
  * 正在存的圖（2026-12-09）：格子的裁切按「套用」、加入貼紙之後，存進圖片庫、解碼、寫進編輯內容這一段在背景跑
  * （裁切對話框按下就關了）。下載 PNG／PDF 前先等它們（outputDraft），下載的才是剛套用的圖——
  * 以前套用後馬上按下載（機器忙時一兩秒內都算），輸出的還是套用前的內容（e2e 偶發失敗）。
+ * 存專案檔（專案選單的 pending）、存進存檔槽前也等（2026-12-09 同類問題一批）。做法搬到共用的 createPendingWork。
  */
-const pendingImages = new Set<Promise<unknown>>();
+export const imageSaves = createPendingWork();
 
 /** 登記一段「存圖、寫進內容」的工作（回傳原本的 promise） */
 export function trackImageSave<T>(work: Promise<T>): Promise<T> {
-  pendingImages.add(work);
-  const done = () => {
-    pendingImages.delete(work);
-  };
-  work.then(done, done);
-  return work;
+  return imageSaves.track(work);
 }
 
-/** 等正在存的圖都寫進內容（等的期間又開始的也一起等） */
-export async function imagesSaved(): Promise<void> {
-  while (pendingImages.size) await Promise.allSettled([...pendingImages]);
+/** 等正在存的圖都寫進內容（等的期間又開始的也一起等）；false＝等到上限還沒存好（照常輸出、提示） */
+export function imagesSaved(): Promise<boolean> {
+  return imageSaves.settled();
 }
 
 /** 自動保存的鍵名（工具 id） */

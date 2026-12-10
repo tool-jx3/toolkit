@@ -12,21 +12,11 @@
 import { makeCanvas } from '@/core/image';
 import { canvasFilterSupported } from '@/core/scene';
 import { createRandom } from '@/core/timeline';
-import { ColorBlockCodec } from './colorblock';
+import { buildCodec, type CameraGrab, type CameraRef, cameraKeys, type Shot } from './camera';
 import { type CanvasPool, glowSource, paintGlow, paintMask } from './crt';
-import {
-  BlockCodec,
-  cameraSample,
-  cameraTone,
-  codecSettings,
-  digitalFrameAt,
-  type FrameCodec,
-  fromPlanes,
-  lowLightNoise,
-  toPlanes,
-} from './digital';
+import { digitalFrameAt, type FrameCodec, fromPlanes } from './digital';
 import { captionFont, NO_SIGNAL, OSD_FONT_SPEC, osdFontCss } from './fonts';
-import { type Crt, type Digital, effectiveDigital } from './look';
+import type { Crt, Digital } from './look';
 import {
   type Aspect,
   type CaptionStyle,
@@ -1103,11 +1093,70 @@ export class VhsRenderer implements CanvasPool {
 
   /* ---------- 數位攝影（2026-11-10） ---------- */
 
-  private camera: { key: string; photo: CanvasImageSource; codec: FrameCodec } | null = null;
+  private camera: { key: string; codec: FrameCodec } | null = null;
+  /** 已經算好的格（2026-12-09：Worker 算的；鍵、第幾格 → 那一格），沒有的才在這裡算 */
+  private shots: ((key: string, n: number) => Shot | undefined) | null = null;
+
+  /** 換上已經算好的格的查法（null：全部在這裡算）；digitalShot 先查這裡 */
+  setShots(lookup: ((key: string, n: number) => Shot | undefined) | null): void {
+    this.shots = lookup;
+  }
 
   /**
-   * 數位攝影拍的第 t 秒那一格（擷取的大小；照片已依位置畫好、可以左右反轉）：相機的固定部分與編碼器依「照片、位置、比例、設定」留著，
-   * 依序往後要的影格接著算。回傳的畫布每次都會被下一格蓋掉。
+   * 擷取：照片依位置（可以左右反轉）畫成擷取的大小——高品質（smooth）、最近點（sharp，鋸齒用）、3 × 3 倍的最近點（thirds，彩虹鋸齒用）。
+   * 只有這一步要畫布（主執行緒）；之後的相機與編碼在 camera.ts（Worker 也用同一段）。
+   */
+  grabCamera(
+    photo: CanvasImageSource,
+    img: Size,
+    view: PhotoView,
+    aspect: Aspect,
+    flip: boolean,
+    d: Digital,
+  ): CameraGrab {
+    const cw = d.width;
+    const ch = heightFor(cw, aspect);
+    /* scale＝1：擷取的大小（smooth＝高品質、否則最近點）；3：彩虹鋸齒用的 3 × 3 倍最近點 */
+    const grab = (smooth: boolean, scale = 1) => {
+      const w = cw * scale;
+      const h = ch * scale;
+      const c = this.canvas(smooth ? 'cam-s' : scale === 1 ? 'cam-n' : 'cam-3', w, h);
+      const g = ctx2d(c);
+      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#000';
+      g.fillRect(0, 0, w, h);
+      g.imageSmoothingEnabled = smooth;
+      if (smooth) g.imageSmoothingQuality = 'high';
+      placePhoto(g, photo, img, view, aspect, w, flip);
+      return g.getImageData(0, 0, w, h).data;
+    };
+    const smooth = grab(true);
+    const sharp = d.alias > 0 ? grab(false) : null;
+    const thirds = d.rainbow > 0 ? grab(false, 3) : null;
+    return { w: cw, h: ch, smooth, sharp, thirds };
+  }
+
+  /** 給 Worker 用（digitalClient.ts）：這一台攝影機的鍵、擷取的大小、設定，與要的時候才做的擷取 */
+  cameraRef(
+    photo: CanvasImageSource,
+    img: Size,
+    view: PhotoView,
+    aspect: Aspect,
+    flip: boolean,
+    d: Digital,
+  ): CameraRef {
+    return {
+      ...cameraKeys(photo as object, img, view, aspect, flip, d),
+      w: d.width,
+      h: heightFor(d.width, aspect),
+      d,
+      grab: () => this.grabCamera(photo, img, view, aspect, flip, d),
+    };
+  }
+
+  /**
+   * 數位攝影拍的第 t 秒那一格（擷取的大小；照片已依位置畫好、可以左右反轉）：setShots 給的查法有這一格（Worker 算好的）就直接用；
+   * 沒有的在這裡算——相機的固定部分與編碼器依「照片、位置、比例、設定」留著，依序往後要的影格接著算。回傳的畫布每次都會被下一格蓋掉。
    */
   digitalShot(
     photo: CanvasImageSource,
@@ -1118,44 +1167,25 @@ export class VhsRenderer implements CanvasPool {
     d: Digital,
     t: number,
   ): AnyCanvas {
+    const n = digitalFrameAt(t, d.fps);
+    const { key } = cameraKeys(photo as object, img, view, aspect, flip, d);
+    const ready = this.shots?.(key, n);
+    if (ready) {
+      const out = this.canvas('cam-out', ready.width, ready.height);
+      const g = ctx2d(out);
+      const data = g.createImageData(ready.width, ready.height);
+      data.data.set(ready.data);
+      g.putImageData(data, 0, 0);
+      return out;
+    }
     const cw = d.width;
     const ch = heightFor(cw, aspect);
-    const key = JSON.stringify([img.width, img.height, view, aspect, flip, d]);
-    if (!this.camera || this.camera.key !== key || this.camera.photo !== photo) {
-      /* scale＝1：擷取的大小（smooth＝高品質、否則最近點）；3：彩虹鋸齒用的 3 × 3 倍最近點 */
-      const grab = (smooth: boolean, scale = 1) => {
-        const w = cw * scale;
-        const h = ch * scale;
-        const c = this.canvas(smooth ? 'cam-s' : scale === 1 ? 'cam-n' : 'cam-3', w, h);
-        const g = ctx2d(c);
-        g.globalCompositeOperation = 'source-over';
-        g.fillStyle = '#000';
-        g.fillRect(0, 0, w, h);
-        g.imageSmoothingEnabled = smooth;
-        if (smooth) g.imageSmoothingQuality = 'high';
-        placePhoto(g, photo, img, view, aspect, w, flip);
-        return g.getImageData(0, 0, w, h).data;
-      };
-      const smooth = grab(true);
-      const sharp = d.alias > 0 ? grab(false) : null;
-      const thirds = d.rainbow > 0 ? grab(false, 3) : null;
-      const sampled = cameraSample(smooth, sharp, cw, ch, d, thirds);
-      /* 低光雜訊看感光元件讀到的亮度（調色之前） */
-      const noiseGain = lowLightNoise(sampled, cw, ch, d);
-      const base = cameraTone(sampled, cw, ch, d);
-      const e = effectiveDigital(d);
-      const planes = toPlanes(base, cw, ch, e.chroma);
-      const settings = codecSettings(e, noiseGain);
+    if (!this.camera || this.camera.key !== key)
       this.camera = {
         key,
-        photo,
-        codec:
-          d.codec === 'video1'
-            ? new ColorBlockCodec(planes, settings, d.quality)
-            : new BlockCodec(planes, settings),
+        codec: buildCodec(this.grabCamera(photo, img, view, aspect, flip, d), d),
       };
-    }
-    const planes = this.camera.codec.decode(digitalFrameAt(t, d.fps));
+    const planes = this.camera.codec.decode(n);
     const out = this.canvas('cam-out', cw, ch);
     const g = ctx2d(out);
     const data = g.createImageData(cw, ch);

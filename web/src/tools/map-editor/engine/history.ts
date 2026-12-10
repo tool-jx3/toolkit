@@ -1,6 +1,8 @@
 /**
  * 復原／重做（規格 F185、F186）：每一步存「操作之後」整個畫布的快照，最多 50 步。
  * 同名的連續修改（拖滑桿、打字）停 0.5 秒才記成一步。做法與舊版相同（A 方式：全狀態快照）。
+ * 方向鍵的連按（pushRepeat，2026-12-09）看按鍵的時間：和上一下相隔 0.5 秒以內就併進同一步，
+ * 重畫慢、按鍵處理得晚（計時器先跑、已經記了一步）時改寫那一步，不會一下變成一步。
  *
  * 記憶體（3.6）：快照分成「表頭（物件以外）＋每個最上層物件各自的 JSON 字串」。
  * 和上一步相同的物件沿用上一步的同一個字串（不另外佔記憶體），所以每一步只多佔改到的物件。
@@ -70,6 +72,10 @@ export class History {
   private current: Snapshot | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private pending = '';
+  /** 等待中的是方向鍵的連按（pushRepeat）；amend：計時到了改寫這一串已經記的那一步，不是新的一步 */
+  private pendingRepeat: { amend: boolean } | null = null;
+  /** 方向鍵的連按：名稱、最後一下按鍵的時間、記下的那一步（之後有別的步驟、復原、重做就不再併） */
+  private repeat: { name: string; at: number; step: Step | null } | null = null;
   /** 還原中（不記錄） */
   restoring = false;
 
@@ -96,6 +102,7 @@ export class History {
   /** 開啟地圖時：清空，目前的狀態當作最早的狀態 */
   clear(): void {
     this.cancelPending();
+    this.repeat = null;
     this.stack = [];
     this.redoStack = [];
     this.initial = this.host.snapshot();
@@ -134,14 +141,39 @@ export class History {
   /** 連續修改：同名的在 0.5 秒內合成一步；不同名的先把前一個記下來 */
   pushDebounced(name: string): void {
     if (this.restoring) return;
-    if (this.timer && this.pending !== name) this.flush();
+    /* 等待中的是方向鍵的連按（pushRepeat）時也先記下來：不和別的連續修改併在一起 */
+    if (this.timer && (this.pending !== name || this.pendingRepeat)) this.flush();
     this.pending = name;
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       this.timer = null;
-      const n = this.pending;
-      this.pending = '';
-      this.push(n);
+      this.fire();
+    }, HISTORY_DEBOUNCE_MS);
+  }
+
+  /**
+   * 方向鍵的連按：at＝按鍵的時間（鍵盤事件的 timeStamp）。和上一下相隔 ms 以內、同名、中間沒有別的步驟就併進同一步
+   * （還沒記時照舊等；已經記了〔計時器先跑〕時，計時到了改寫那一步）。快照照舊在停 0.5 秒時才拍。
+   */
+  pushRepeat(name: string, at: number, ms = HISTORY_DEBOUNCE_MS): void {
+    if (this.restoring) return;
+    const run = this.repeat;
+    const chained = !!run && run.name === name && at >= run.at && at - run.at <= ms;
+    let amend = false;
+    if (chained && run && this.timer && this.pendingRepeat && this.pending === name) {
+      amend = this.pendingRepeat.amend;
+    } else {
+      this.flush();
+      amend = chained && !!run?.step && this.stack.at(-1) === run.step && !this.redoStack.length;
+      if (!amend) this.repeat = { name, at, step: null };
+    }
+    if (this.repeat) this.repeat.at = at;
+    this.pending = name;
+    this.pendingRepeat = { amend };
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      this.fire();
     }, HISTORY_DEBOUNCE_MS);
   }
 
@@ -150,19 +182,40 @@ export class History {
     if (!this.timer) return;
     clearTimeout(this.timer);
     this.timer = null;
+    this.fire();
+  }
+
+  /** 記下等待中的修改（方向鍵的連按：新的一步，或改寫這一串已經記的那一步） */
+  private fire(): void {
     const n = this.pending;
+    const rep = this.pendingRepeat;
     this.pending = '';
+    this.pendingRepeat = null;
+    if (rep?.amend && this.repeat?.step && this.stack.at(-1) === this.repeat.step) {
+      const base = this.stack.at(-2)?.snap ?? this.initial;
+      const { snap, own } = shareSnapshot(this.host.snapshot(), base);
+      const step = { snap, own, name: n };
+      this.stack[this.stack.length - 1] = step;
+      this.current = snap;
+      this.repeat.step = step;
+      this.trim();
+      this.host.changed('push', n);
+      return;
+    }
     this.push(n);
+    if (rep && this.repeat && this.repeat.name === n) this.repeat.step = this.stack.at(-1) ?? null;
   }
 
   private cancelPending(): void {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     this.pending = '';
+    this.pendingRepeat = null;
   }
 
   async undo(): Promise<string | null> {
     this.flush();
+    this.repeat = null;
     const top = this.stack.pop();
     if (!top) return null;
     this.redoStack.push(top);
@@ -173,6 +226,7 @@ export class History {
 
   async redo(): Promise<string | null> {
     this.flush();
+    this.repeat = null;
     const step = this.redoStack.pop();
     if (!step) return null;
     this.stack.push(step);

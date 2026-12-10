@@ -20,7 +20,7 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { downloadBlob, downloadBytes } from '@/core/files';
 import { collectHitRegions, drawScene, loadSceneFonts } from '@/core/scene';
-import type { ToolStore } from '@/core/storage';
+import { PENDING_STALLED_NOTICE, type ToolStore } from '@/core/storage';
 import { Button, IconButton, Notice, Segmented, Stage, useToast } from '@/ui';
 import { type CanvasPicker, LayoutCanvas, type LayoutSticker } from '@/ui/LayoutCanvas';
 import { outputDraft } from './autoPaginate';
@@ -235,7 +235,7 @@ export function Preview({ def, store, d, picker }: PreviewProps) {
             selectSticker(def, store, s);
             if (s) ui.setSide(def.id, STICKER_SIDE);
           }}
-          onStickerChange={(id, p, phase) => {
+          onStickerChange={(id, p, phase, at) => {
             const st = store.getState();
             if (phase === 'start') {
               store.beginGesture();
@@ -243,7 +243,11 @@ export function Preview({ def, store, d, picker }: PreviewProps) {
             }
             const cur = st.data.stickers.find((x) => x.id === id);
             if (!cur) return;
-            st.replace(patchSticker(st.data, id, placementToSticker(def, st.data, cur, p)));
+            /* 方向鍵（nudge）的連按看按鍵的時間（at）併成一步；拖曳在手勢裡 */
+            store.repeatStep(
+              () => st.replace(patchSticker(st.data, id, placementToSticker(def, st.data, cur, p))),
+              { at: phase === 'nudge' ? at : undefined, key: id },
+            );
             if (phase === 'end') store.endGesture();
           }}
           onStickerDelete={(id) => {
@@ -393,8 +397,9 @@ function ExportBar({
   const abort = useRef<AbortController | null>(null);
   const isLog = def.kind === 'textlog';
 
-  /* 下載前先等正在存的圖、再分頁一次（outputDraft） */
-  const latest = (): Promise<Draft> => outputDraft(def, store);
+  /* 下載前先等正在存的圖、再分頁一次（outputDraft）；等到上限還沒存好時照常下載並提示 */
+  const latest = (): Promise<Draft> =>
+    outputDraft(def, store, () => toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' }));
 
   const png = async () => {
     setBusy('png');

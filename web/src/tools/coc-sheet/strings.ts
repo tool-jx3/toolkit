@@ -560,6 +560,13 @@ export const S = {
   output: {
     section: '輸出',
     print: '列印／存成 PDF',
+    /** 列印、匯出 PNG 在等剛套用的頭像（2026-12-09） */
+    printWaiting: '準備列印中…',
+    pngWaiting: '準備匯出中…',
+    portraitLate: {
+      title: '頭像還沒換好',
+      description: '等了 10 秒預覽的頭像還沒換上，這次輸出的頭像可能是舊的。',
+    },
     printHint: '只印角色卡兩頁（A4、無邊界）；在列印對話框選「另存為 PDF」就能存成 PDF。',
     printKey: '列印',
     png: '匯出 PNG',
