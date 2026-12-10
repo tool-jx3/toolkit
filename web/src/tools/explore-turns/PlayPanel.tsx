@@ -21,7 +21,7 @@ function TurnHeader({ d }: { d: ExploreData }) {
   const s = d.settings;
   const { index, filled, marks } = trackState(d);
   const span = s.track * s.turnMinutes;
-  const encCount = d.log.filter((e) => e.enc).length;
+  const encounters = d.log.filter((e) => e.enc).length;
   return (
     <section
       aria-label={S.play.turn}
@@ -46,7 +46,9 @@ function TurnHeader({ d }: { d: ExploreData }) {
             <span data-testid="elapsed">
               {d.turn ? S.play.elapsed(duration(d.minute)) : S.play.notStarted}
             </span>
-            {encCount ? <span data-testid="enc-total">・{S.play.encounters(encCount)}</span> : null}
+            {encounters ? (
+              <span data-testid="enc-total">・{S.play.encounters(encounters)}</span>
+            ) : null}
           </div>
         </div>
       </div>

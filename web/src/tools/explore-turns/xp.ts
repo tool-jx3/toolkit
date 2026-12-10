@@ -20,7 +20,7 @@ export function crXp(cr: string): number | null {
 }
 
 /** 這場遭遇的 XP 總和（CR 看不懂時 null） */
-export function encounterXp(cr: string, count: number): number | null {
+export function xpForEncounter(cr: string, count: number): number | null {
   const one = crXp(cr);
   return one === null ? null : one * Math.max(0, Math.round(count));
 }
@@ -35,17 +35,20 @@ export interface LevelUp {
 }
 
 /** 分配給隊伍的每一個人（改 players；回傳分配前的紀錄與升級的人） */
-export function awardXp(players: Player[], total: number): { award: XpAward; levelUps: LevelUp[] } {
+export function distributeXp(
+  players: Player[],
+  total: number,
+): { award: XpAward; promoted: LevelUp[] } {
   const each = shareXp(total, players.length);
   const before = players.map((p) => ({ id: p.id, xp: p.xp, level: p.level }));
-  const levelUps: LevelUp[] = [];
+  const promoted: LevelUp[] = [];
   for (const p of players) {
     p.xp = Math.min(1e9, p.xp + each);
     const level = Math.max(p.level, levelForXp(p.xp));
-    if (level > p.level) levelUps.push({ name: p.name, level });
+    if (level > p.level) promoted.push({ name: p.name, level });
     p.level = Math.min(MAX_LEVEL, level);
   }
-  return { award: { total, each, players: before }, levelUps };
+  return { award: { total, each, players: before }, promoted };
 }
 
 /** 撤回：照分配前的紀錄還原（之後加入的人不動；刪掉的人略過） */

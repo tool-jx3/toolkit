@@ -219,18 +219,18 @@ export function newId(prefix: string): string {
 export const cut = (s: unknown, n: number): string =>
   typeof s === 'string' ? Array.from(s).slice(0, n).join('') : '';
 
-const int = (v: unknown, lo: number, hi: number, d: number): number =>
+const clampInt = (v: unknown, lo: number, hi: number, d: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d;
 
 const intOrNull = (v: unknown, [lo, hi]: readonly [number, number]): number | null =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : null;
 
-const bool = (v: unknown, d: boolean): boolean => (typeof v === 'boolean' ? v : d);
+const boolOr = (v: unknown, d: boolean): boolean => (typeof v === 'boolean' ? v : d);
 
 const obj = (v: unknown): Record<string, unknown> | null =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const listOf = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 /* ---------- 預設值 ---------- */
 
@@ -283,7 +283,7 @@ export function exampleTables(): Table[] {
   }));
 }
 
-export const defaultPlayer = (i: number): Player => ({
+export const newPlayer = (i: number): Player => ({
   id: newId('p'),
   name: S.xp.defaultName(i + 1),
   level: 1,
@@ -310,7 +310,7 @@ export function initialData(): ExploreData {
     tables: exampleTables(),
     active: scene.table,
     timers: [torchTimer()],
-    party: [0, 1, 2, 3].map(defaultPlayer),
+    party: [0, 1, 2, 3].map(newPlayer),
     settings: { ...DEFAULT_SETTINGS, ...scene.settings },
   };
 }
@@ -326,21 +326,21 @@ function cleanSettings(v: unknown): Settings {
   const checkDice = shape?.code ?? d.checkDice;
   const op: CompareOp = o.op === 'ge' ? 'ge' : o.op === 'le' ? 'le' : d.op;
   const target = shape
-    ? int(o.target, shape.min, shape.max, Math.min(shape.max, d.target))
+    ? clampInt(o.target, shape.min, shape.max, Math.min(shape.max, d.target))
     : d.target;
   return {
-    turnMinutes: int(o.turnMinutes, 1, 7 * 1440, d.turnMinutes),
+    turnMinutes: clampInt(o.turnMinutes, 1, 7 * 1440, d.turnMinutes),
     turnUnit: unit,
-    track: int(o.track, ...LIMITS.track, d.track),
-    startDay: int(o.startDay, ...LIMITS.day, d.startDay),
-    startMinute: int(o.startMinute, 0, 1439, d.startMinute),
-    every: int(o.every, ...LIMITS.every, d.every),
+    track: clampInt(o.track, ...LIMITS.track, d.track),
+    startDay: clampInt(o.startDay, ...LIMITS.day, d.startDay),
+    startMinute: clampInt(o.startMinute, 0, 1439, d.startMinute),
+    every: clampInt(o.every, ...LIMITS.every, d.every),
     checkDice,
     op,
     target,
-    lock: bool(o.lock, d.lock),
-    anim: bool(o.anim, d.anim),
-    xp: bool(o.xp, d.xp),
+    lock: boolOr(o.lock, d.lock),
+    anim: boolOr(o.anim, d.anim),
+    xp: boolOr(o.xp, d.xp),
   };
 }
 
@@ -370,7 +370,7 @@ function cleanTable(v: unknown, used: Set<string>): Table | null {
   if (used.has(id)) id = newId('tb');
   used.add(id);
   const rowIds = new Set<string>();
-  const rows = arr(o.rows)
+  const rows = listOf(o.rows)
     .slice(0, LIMITS.rows)
     .map((r) => cleanRow(r, rowIds))
     .filter((r): r is Row => !!r);
@@ -380,14 +380,14 @@ function cleanTable(v: unknown, used: Set<string>): Table | null {
 function cleanXp(v: unknown): XpAward | null {
   const o = obj(v);
   if (!o) return null;
-  const players = arr(o.players)
+  const players = listOf(o.players)
     .map((p) => {
       const q = obj(p);
       if (!q || typeof q.id !== 'string') return null;
-      return { id: q.id, xp: int(q.xp, 0, 1e9, 0), level: int(q.level, 1, 20, 1) };
+      return { id: q.id, xp: clampInt(q.xp, 0, 1e9, 0), level: clampInt(q.level, 1, 20, 1) };
     })
     .filter((p): p is XpAward['players'][number] => !!p);
-  return { total: int(o.total, 0, 1e9, 0), each: int(o.each, 0, 1e9, 0), players };
+  return { total: clampInt(o.total, 0, 1e9, 0), each: clampInt(o.each, 0, 1e9, 0), players };
 }
 
 const ENC_STATES: readonly EncState[] = ['open', 'done', 'defeated', 'skipped'];
@@ -402,15 +402,15 @@ function cleanEncounter(v: unknown): Encounter | null {
     tableDice: cut(o.tableDice, LIMITS.tableDice),
     roll: typeof o.roll === 'number' && Number.isFinite(o.roll) ? Math.round(o.roll) : null,
     rollDetail: cut(o.rollDetail, 200),
-    missed: bool(o.missed, false),
-    noRow: bool(o.noRow, false),
+    missed: boolOr(o.missed, false),
+    noRow: boolOr(o.noRow, false),
     name: cut(o.name, LIMITS.rowName),
     note: cut(o.note, LIMITS.note),
     detail: cut(o.detail, LIMITS.detail),
     cr: cut(o.cr, LIMITS.cr),
     hp: intOrNull(o.hp, LIMITS.hp),
     ac: intOrNull(o.ac, LIMITS.ac),
-    count: int(o.count, 1, 999, 1),
+    count: clampInt(o.count, 1, 999, 1),
     countExpr: typeof o.countExpr === 'string' && o.countExpr ? cut(o.countExpr, 40) : null,
     countDetail: cut(o.countDetail, 200),
     state: ENC_STATES.includes(o.state as EncState) ? (o.state as EncState) : 'done',
@@ -426,8 +426,8 @@ function cleanCheck(v: unknown): CheckRoll | null {
     value: Math.round(o.value),
     detail: cut(o.detail, 200),
     op: o.op === 'ge' ? 'ge' : 'le',
-    target: int(o.target, -1e6, 1e6, 0),
-    hit: bool(o.hit, false),
+    target: clampInt(o.target, -1e6, 1e6, 0),
+    hit: boolOr(o.hit, false),
   };
 }
 
@@ -440,12 +440,12 @@ function cleanEntry(v: unknown, used: Set<string>): Entry | null {
   return {
     id,
     kind: o.kind === 'check' ? 'check' : 'turn',
-    turn: int(o.turn, 0, 1e6, 0),
-    minute: int(o.minute, 0, 1e9, 0),
-    len: int(o.len, 0, 7 * 1440, 0),
+    turn: clampInt(o.turn, 0, 1e6, 0),
+    minute: clampInt(o.minute, 0, 1e9, 0),
+    len: clampInt(o.len, 0, 7 * 1440, 0),
     check: cleanCheck(o.check),
     enc: cleanEncounter(o.enc),
-    ended: arr(o.ended)
+    ended: listOf(o.ended)
       .filter((s): s is string => typeof s === 'string')
       .slice(0, LIMITS.timers)
       .map((s) => cut(s, LIMITS.timerName)),
@@ -458,7 +458,7 @@ function cleanTimer(v: unknown, used: Set<string>): Timer | null {
   if (!o) return null;
   const mode: TimerMode = o.mode === 'game' ? 'game' : 'real';
   const range = mode === 'real' ? LIMITS.realMs : LIMITS.gameMin;
-  const total = int(o.total, range[0], range[1], mode === 'real' ? 3600_000 : 60);
+  const total = clampInt(o.total, range[0], range[1], mode === 'real' ? 3600_000 : 60);
   let id = typeof o.id === 'string' && o.id ? cut(o.id, 40) : newId('t');
   if (used.has(id)) id = newId('t');
   used.add(id);
@@ -467,7 +467,7 @@ function cleanTimer(v: unknown, used: Set<string>): Timer | null {
     name: cut(o.name, LIMITS.timerName),
     mode,
     total,
-    left: int(o.left, 0, total, total),
+    left: clampInt(o.left, 0, total, total),
     endsAt: typeof o.endsAt === 'number' && Number.isFinite(o.endsAt) ? o.endsAt : null,
   };
 }
@@ -481,8 +481,8 @@ function cleanPlayer(v: unknown, used: Set<string>, i: number): Player | null {
   return {
     id,
     name: cut(o.name, LIMITS.playerName) || S.xp.defaultName(i + 1),
-    level: int(o.level, 1, 20, 1),
-    xp: int(o.xp, 0, 1e9, 0),
+    level: clampInt(o.level, 1, 20, 1),
+    xp: clampInt(o.xp, 0, 1e9, 0),
   };
 }
 
@@ -491,26 +491,26 @@ export function sanitizeData(raw: unknown): ExploreData | null {
   const o = obj(raw);
   if (!o) return null;
   const tableIds = new Set<string>();
-  const tables = arr(o.tables)
+  const tables = listOf(o.tables)
     .slice(0, LIMITS.tables)
     .map((t) => cleanTable(t, tableIds))
     .filter((t): t is Table => !!t);
   const entryIds = new Set<string>();
-  const log = arr(o.log)
+  const log = listOf(o.log)
     .slice(-LIMITS.log)
     .map((e) => cleanEntry(e, entryIds))
     .filter((e): e is Entry => !!e);
   const timerIds = new Set<string>();
-  const timers = arr(o.timers)
+  const timers = listOf(o.timers)
     .slice(0, LIMITS.timers)
     .map((t) => cleanTimer(t, timerIds))
     .filter((t): t is Timer => !!t);
   const playerIds = new Set<string>();
-  let party = arr(o.party)
+  let party = listOf(o.party)
     .slice(0, LIMITS.party)
     .map((p, i) => cleanPlayer(p, playerIds, i))
     .filter((p): p is Player => !!p);
-  if (!party.length) party = [defaultPlayer(0)];
+  if (!party.length) party = [newPlayer(0)];
   const active =
     typeof o.active === 'string' && tables.some((t) => t.id === o.active)
       ? o.active
@@ -521,8 +521,8 @@ export function sanitizeData(raw: unknown): ExploreData | null {
   /* 其他「處理中」的遭遇（例如存檔壞掉）當作處理完畢 */
   for (const e of log) if (e.enc?.state === 'open' && e !== pendingEntry) e.enc.state = 'done';
   return {
-    turn: int(o.turn, 0, 1e6, 0),
-    minute: int(o.minute, 0, 1e9, 0),
+    turn: clampInt(o.turn, 0, 1e6, 0),
+    minute: clampInt(o.minute, 0, 1e9, 0),
     log,
     pending: pendingEntry?.id ?? null,
     tables,
@@ -534,7 +534,7 @@ export function sanitizeData(raw: unknown): ExploreData | null {
 }
 
 /** 目前用的遭遇表 */
-export const activeTable = (d: ExploreData): Table | undefined =>
+export const currentTable = (d: ExploreData): Table | undefined =>
   d.tables.find((t) => t.id === d.active) ?? d.tables[0];
 
 /** 還沒處理完的遭遇 */

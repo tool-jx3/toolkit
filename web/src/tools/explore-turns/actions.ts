@@ -16,7 +16,7 @@ import {
 } from './model';
 import { data, step, useUi } from './store';
 import { clockText, duration, hhmm, S } from './strings';
-import { inferDice, parseTableFile, tableToCsv, tableToJson } from './tables';
+import { inferDice, readTableFile, tableToCsv, tableToJson } from './tables';
 import { advance, checkNow, reroll, resolve, undoLast } from './turns';
 
 type Toast = (o: ToastOptions) => void;
@@ -89,7 +89,7 @@ export function doResolve(how: 'done' | 'defeated', toast: Toast): void {
     return;
   }
   toast({ title: S.toast.xp(res.xp.each), tone: 'success' });
-  for (const u of res.levelUps) toast({ title: S.toast.levelUp(u.name, u.level), tone: 'success' });
+  for (const u of res.promoted) toast({ title: S.toast.levelUp(u.name, u.level), tone: 'success' });
 }
 
 export function doReroll(): void {
@@ -263,7 +263,7 @@ export async function importTableFile(file: File, choose: Choose, toast: Toast):
   } catch {
     return fail(S.tables.errors.read);
   }
-  const r = parseTableFile(file.name, source);
+  const r = readTableFile(file.name, source);
   if (!r.ok) return fail(importError(r));
   const base = file.name.replace(/\.[^.]*$/, '');
   const name =

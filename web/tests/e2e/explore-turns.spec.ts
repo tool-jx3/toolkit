@@ -262,6 +262,14 @@ test.describe('1280 寬', () => {
     await expect(p3.getByTestId('log-entry').first()).toContainText('「法術」結束');
     await p3.getByTestId('undo-last').click();
     await expect(spell.getByTestId('timer-left')).toHaveText('還有 10 分（約 1 回合）');
+
+    /* 開著的時候到時間：通知一次、記成結束 */
+    const torch = p3.locator('[data-testid="timer"][data-name="火把"]');
+    await p3.getByRole('button', { name: '重新開始：火把' }).click();
+    await expect(torch).toHaveAttribute('data-status', 'running');
+    await p3.clock.fastForward('01:00:02');
+    await expect(toastText(p3, '「火把」結束了')).toBeVisible();
+    await expect(torch).toHaveAttribute('data-status', 'ended');
     expect(errors).toEqual([]);
     await context.close();
 

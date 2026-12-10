@@ -16,7 +16,7 @@ import {
 } from './model';
 import { drawRow } from './tables';
 import { gameTimersEnded, rebaseGameTimers } from './timers';
-import { awardXp, encounterXp, type LevelUp, restoreXp } from './xp';
+import { distributeXp, type LevelUp, restoreXp, xpForEncounter } from './xp';
 
 /** 這一回合要不要檢定（每 N 回合一次：第 N、2N… 回合） */
 export const isCheckTurn = (turn: number, every: number): boolean =>
@@ -189,7 +189,7 @@ export interface ResolveResult {
   name: string;
   /** 分配的 XP（沒有分配時 null；CR 看不懂時 total 是 null） */
   xp: { total: number | null; each: number } | null;
-  levelUps: LevelUp[];
+  promoted: LevelUp[];
 }
 
 /**
@@ -201,19 +201,19 @@ export function resolve(d: ExploreData, how: 'done' | 'defeated'): ResolveResult
   if (!e?.enc) return null;
   const enc = e.enc;
   let xp: ResolveResult['xp'] = null;
-  let levelUps: LevelUp[] = [];
+  let promoted: LevelUp[] = [];
   if (how === 'defeated' && d.settings.xp) {
-    const total = encounterXp(enc.cr, enc.count);
+    const total = xpForEncounter(enc.cr, enc.count);
     if (total !== null && total > 0 && d.party.length) {
-      const r = awardXp(d.party, total);
+      const r = distributeXp(d.party, total);
       enc.xp = r.award;
-      levelUps = r.levelUps;
+      promoted = r.promoted;
       xp = { total, each: r.award.each };
     } else xp = { total: null, each: 0 };
   }
   enc.state = how === 'defeated' && d.settings.xp ? 'defeated' : 'done';
   d.pending = null;
-  return { name: enc.name, xp, levelUps };
+  return { name: enc.name, xp, promoted };
 }
 
 /** 重擲遭遇表（處理中的遭遇換成同一張表的另一列，數量也重擲）；回傳新的名稱 */

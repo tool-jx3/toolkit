@@ -10,7 +10,7 @@ import {
   drawRow,
   findRow,
   inferDice,
-  parseTableFile,
+  readTableFile,
   tableIssues,
   tableToCsv,
   tableToJson,
@@ -130,7 +130,7 @@ describe('讀入 CSV（原作的格式）', () => {
     '2,"Ghoul","CR 1","1","A hunched figure, feeding"',
   ].join('\n');
   it('標題列、引號、逗號；CR 前綴去掉', () => {
-    const r = parseTableFile('table.csv', upstream);
+    const r = readTableFile('table.csv', upstream);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.dice).toBeNull();
@@ -159,14 +159,14 @@ describe('讀入 CSV（原作的格式）', () => {
     ]);
   });
   it('沒有標題列時照原作的欄位順序；空行略過', () => {
-    const r = parseTableFile('t.txt', '1,甲,,1D3,說明一\n\n2-3,乙\n');
+    const r = readTableFile('t.txt', '1,甲,,1D3,說明一\n\n2-3,乙\n');
     expect(r.ok && strip(r.rows).map((x) => [x.roll, x.name, x.count, x.note])).toEqual([
       ['1', '甲', '1D3', '說明一'],
       ['2-3', '乙', '', ''],
     ]);
   });
   it('中文標題、欄位順序不同、TSV、BOM', () => {
-    const r = parseTableFile(
+    const r = readTableFile(
       't.tsv',
       '﻿名稱\t骰值\t數量\t描述\tHP\tAC\n老鼠\t1-2\t2D6\t吱吱叫\t4 (1d8)\t12\n',
     );
@@ -184,7 +184,7 @@ describe('讀入 CSV（原作的格式）', () => {
     ]);
   });
   it('缺名稱：補「未命名」並算有幾列（原作補 Monster N）；缺骰值：照順序編號', () => {
-    const r = parseTableFile('t.csv', 'roll,name,desc\n1,,沒有名字\n,乙,沒有骰值\n');
+    const r = readTableFile('t.csv', 'roll,name,desc\n1,,沒有名字\n,乙,沒有骰值\n');
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.unnamed).toBe(1);
@@ -194,21 +194,21 @@ describe('讀入 CSV（原作的格式）', () => {
     ]);
   });
   it('壞檔：空的、只有標題、超過 100 列、有標題卻沒有名稱欄', () => {
-    expect(parseTableFile('t.csv', '')).toEqual({ ok: false, error: 'empty' });
-    expect(parseTableFile('t.csv', '\n\n')).toEqual({ ok: false, error: 'empty' });
-    expect(parseTableFile('t.csv', 'roll,name,cr,count,desc\n')).toEqual({
+    expect(readTableFile('t.csv', '')).toEqual({ ok: false, error: 'empty' });
+    expect(readTableFile('t.csv', '\n\n')).toEqual({ ok: false, error: 'empty' });
+    expect(readTableFile('t.csv', 'roll,name,cr,count,desc\n')).toEqual({
       ok: false,
       error: 'header-only',
     });
     const many = ['roll,name', ...Array.from({ length: 101 }, (_, i) => `${i + 1},x${i}`)].join(
       '\n',
     );
-    expect(parseTableFile('t.csv', many)).toEqual({ ok: false, error: 'too-many', count: 101 });
+    expect(readTableFile('t.csv', many)).toEqual({ ok: false, error: 'too-many', count: 101 });
     const hundred = ['roll,name', ...Array.from({ length: 100 }, (_, i) => `${i + 1},x${i}`)].join(
       '\n',
     );
-    expect(parseTableFile('t.csv', hundred).ok).toBe(true);
-    expect(parseTableFile('t.csv', 'roll,cr\n1,2\n')).toEqual({
+    expect(readTableFile('t.csv', hundred).ok).toBe(true);
+    expect(readTableFile('t.csv', 'roll,cr\n1,2\n')).toEqual({
       ok: false,
       error: 'no-name-column',
     });
@@ -231,7 +231,7 @@ describe('讀入 JSON', () => {
       },
       { name: 'Rats', count: 3 },
     ]);
-    const r = parseTableFile('t.json', src);
+    const r = readTableFile('t.json', src);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(strip(r.rows)).toEqual([
@@ -249,24 +249,24 @@ describe('讀入 JSON', () => {
     ]);
   });
   it('壞檔：不是 JSON、形狀不對、某一列不是物件、空的、超過 100 列', () => {
-    expect(parseTableFile('t.json', '{ not json')).toEqual({ ok: false, error: 'bad-json' });
-    expect(parseTableFile('t.json', '{"name":"x"}')).toEqual({ ok: false, error: 'json-shape' });
-    expect(parseTableFile('t.json', '"abc"')).toEqual({ ok: false, error: 'json-shape' });
-    expect(parseTableFile('t.json', '[{"name":"a"}, 3]')).toEqual({
+    expect(readTableFile('t.json', '{ not json')).toEqual({ ok: false, error: 'bad-json' });
+    expect(readTableFile('t.json', '{"name":"x"}')).toEqual({ ok: false, error: 'json-shape' });
+    expect(readTableFile('t.json', '"abc"')).toEqual({ ok: false, error: 'json-shape' });
+    expect(readTableFile('t.json', '[{"name":"a"}, 3]')).toEqual({
       ok: false,
       error: 'bad-row',
       row: 2,
     });
-    expect(parseTableFile('t.json', '[]')).toEqual({ ok: false, error: 'empty' });
+    expect(readTableFile('t.json', '[]')).toEqual({ ok: false, error: 'empty' });
     const many = JSON.stringify(Array.from({ length: 101 }, (_, i) => ({ name: `x${i}` })));
-    expect(parseTableFile('t.json', many)).toEqual({ ok: false, error: 'too-many', count: 101 });
+    expect(readTableFile('t.json', many)).toEqual({ ok: false, error: 'too-many', count: 101 });
   });
 });
 
 describe('匯出再讀入', () => {
   const ex = exampleTables()[0];
   it('JSON：表名、骰子、每一欄都相同', () => {
-    const r = parseTableFile('x.json', tableToJson(ex));
+    const r = readTableFile('x.json', tableToJson(ex));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.name).toBe(ex.name);
@@ -289,12 +289,12 @@ describe('匯出再讀入', () => {
     expect(csv.startsWith('﻿roll,name,cr,count,desc,detail,hp,ac\r\n')).toBe(true);
     expect(csv).toContain("'=SUM(A1)");
     expect(csv).toContain("'-- 寂靜 --");
-    const r = parseTableFile('x.csv', csv);
+    const r = readTableFile('x.csv', csv);
     expect(r.ok && strip(r.rows)).toEqual(strip(t.rows));
   });
   it('範例表全部讀得回來', () => {
     for (const t of exampleTables()) {
-      const r = parseTableFile('x.csv', tableToCsv(t));
+      const r = readTableFile('x.csv', tableToCsv(t));
       expect(r.ok && strip(r.rows), t.name).toEqual(strip(t.rows));
       expect(r.ok && inferDice(r.rows), t.name).toBe(t.dice);
     }

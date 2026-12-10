@@ -249,15 +249,15 @@ function toRows(raw: RawRow[]): { rows: Row[]; unnamed: number } {
 }
 
 function parseCsvTable(source: string): ImportResult {
-  const lines = parseDelimited(source.replace(/^\uFEFF/, ''), { quotes: true }).filter((cells) =>
+  const records = parseDelimited(source.replace(/^\uFEFF/, ''), { quotes: true }).filter((cells) =>
     cells.some((c) => c.trim()),
   );
-  if (!lines.length) return { ok: false, error: 'empty' };
-  const keys = lines[0].map(headerKey);
-  const hasHeader = keys.some((k) => k !== null);
-  const map: (Field | null)[] = hasHeader ? keys : CSV_FIELDS.slice();
-  if (hasHeader && !map.includes('name')) return { ok: false, error: 'no-name-column' };
-  const data = hasHeader ? lines.slice(1) : lines;
+  if (!records.length) return { ok: false, error: 'empty' };
+  const keys = records[0].map(headerKey);
+  const headed = keys.some((k) => k !== null);
+  const map: (Field | null)[] = headed ? keys : CSV_FIELDS.slice();
+  if (headed && !map.includes('name')) return { ok: false, error: 'no-name-column' };
+  const data = headed ? records.slice(1) : records;
   if (!data.length) return { ok: false, error: 'header-only' };
   if (data.length > LIMITS.rows) return { ok: false, error: 'too-many', count: data.length };
   const raw = data.map((cells) => {
@@ -343,7 +343,7 @@ function parseJsonTable(source: string): ImportResult {
 }
 
 /** 讀入遭遇表的檔案內容（副檔名 .json 照 JSON 讀，其他照 CSV／TSV 讀；同原作） */
-export function parseTableFile(fileName: string, source: string): ImportResult {
+export function readTableFile(fileName: string, source: string): ImportResult {
   const ext = fileName.split('.').pop()?.toLowerCase() ?? '';
   return ext === 'json' ? parseJsonTable(source) : parseCsvTable(source);
 }

@@ -18,7 +18,7 @@ import {
   Toggle,
   useConfirm,
 } from '@/ui';
-import { defaultPlayer, LIMITS } from './model';
+import { LIMITS, newPlayer } from './model';
 import { edit, step, useExplore } from './store';
 import { S } from './strings';
 import { setLevel } from './xp';
@@ -187,7 +187,7 @@ function Party() {
             title={full ? S.xp.full(LIMITS.party) : undefined}
             onClick={() =>
               step((d) => {
-                if (d.party.length < LIMITS.party) d.party.push(defaultPlayer(d.party.length));
+                if (d.party.length < LIMITS.party) d.party.push(newPlayer(d.party.length));
               })
             }
           >

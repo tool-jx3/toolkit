@@ -39,14 +39,14 @@ import {
   undoLast,
 } from '@/tools/explore-turns/turns';
 import {
-  awardXp,
   crXp,
   difficultyOf,
-  encounterXp,
+  distributeXp,
   partyBudget,
   restoreXp,
   setLevel,
   shareXp,
+  xpForEncounter,
 } from '@/tools/explore-turns/xp';
 
 /** d100 擲出 v、遭遇表（地城 1D12）擲出 t、數量的骰子都擲 1 */
@@ -164,7 +164,7 @@ describe('處理遭遇', () => {
     expect(d.log[0].enc?.name).toBe('拾荒者');
     expect(reroll(d, rolls([9, 12]))).toBe('地底商人');
     expect(d.log[0].enc).toMatchObject({ roll: 9, state: 'open', count: 1 });
-    expect(resolve(d, 'done')).toMatchObject({ name: '地底商人', xp: null, levelUps: [] });
+    expect(resolve(d, 'done')).toMatchObject({ name: '地底商人', xp: null, promoted: [] });
     expect([d.log[0].enc?.state, d.pending]).toEqual(['done', null]);
     expect(resolve(d, 'done')).toBeNull();
   });
@@ -177,7 +177,7 @@ describe('處理遭遇', () => {
     expect(d.log[0].enc).toMatchObject({ name: '骨窩蜘蛛', count: 2, cr: '1/2' });
     const r = resolve(d, 'defeated');
     expect(r?.xp).toEqual({ total: 200, each: 50 });
-    expect(r?.levelUps).toEqual([{ name: '角色 1', level: 2 }]);
+    expect(r?.promoted).toEqual([{ name: '角色 1', level: 2 }]);
     expect(d.party.map((p) => [p.level, p.xp])).toEqual([
       [2, 300],
       [1, 50],
@@ -318,8 +318,8 @@ describe('5e 的 XP（SRD 5.2.1）', () => {
       crXp('31'),
       crXp(''),
     ]).toEqual([10, 25, 100, 450, 155000, null, null]);
-    expect(encounterXp('1/4', 6)).toBe(300);
-    expect(encounterXp('abc', 2)).toBeNull();
+    expect(xpForEncounter('1/4', 6)).toBe(300);
+    expect(xpForEncounter('abc', 2)).toBeNull();
   });
   it('平分（無條件捨去）、一次升好幾級、20 級封頂、還原', () => {
     expect(shareXp(450, 4)).toBe(112);
@@ -328,7 +328,7 @@ describe('5e 的 XP（SRD 5.2.1）', () => {
       { id: 'a', name: '甲', level: 1, xp: 0 },
       { id: 'b', name: '乙', level: 19, xp: 354000 },
     ];
-    const r = awardXp(party, 5400);
+    const r = distributeXp(party, 5400);
     expect(r.award).toEqual({
       total: 5400,
       each: 2700,
@@ -337,7 +337,7 @@ describe('5e 的 XP（SRD 5.2.1）', () => {
         { id: 'b', xp: 354000, level: 19 },
       ],
     });
-    expect(r.levelUps).toEqual([
+    expect(r.promoted).toEqual([
       { name: '甲', level: 4 },
       { name: '乙', level: 20 },
     ]);
