@@ -233,12 +233,23 @@ test('停在關鍵影格間隔的後段：主執行緒不卡、左下角「處�
   const longest = await watchLongTasks(page);
   const t0 = Date.now();
   await seek(page, 3.4, false);
-  /* 算的時候：保留上一張、畫布 aria-busy、左下角寫算到哪一格；頁面照樣可以操作 */
+  /* 算的時候：保留上一張、畫布 aria-busy、左下角寫算到哪一格（同一個時間點一起看）；頁面照樣可以操作 */
+  const seen = await (
+    await page.waitForFunction(() => {
+      const b = document.querySelector('[data-testid="digital-busy"]');
+      const c = document.querySelector('[data-testid="vhs-canvas"]');
+      if (!b || !c) return null;
+      return {
+        text: b.textContent ?? '',
+        ariaBusy: c.getAttribute('aria-busy'),
+        frame: c.getAttribute('data-frame'),
+      };
+    })
+  ).jsonValue();
+  expect(seen?.text).toMatch(/^數位攝影處理中/);
+  expect(seen?.ariaBusy).toBe('true');
+  expect(seen?.frame).toBeNull();
   const busy = page.getByTestId('digital-busy');
-  await expect(busy).toBeVisible();
-  await expect(busy).toHaveText(/數位攝影處理中/);
-  await expect(canvas(page)).toHaveAttribute('aria-busy', 'true');
-  await expect(canvas(page)).not.toHaveAttribute('data-frame');
   await openSection(page, '日期戳記');
   await expect(page.getByRole('switch', { name: /日期戳記/ }).first()).toBeVisible();
   await settled(page, 3.4);
