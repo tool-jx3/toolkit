@@ -129,8 +129,6 @@
   把畫法搬進共用層（規格 D28；map-fx 是逐格動畫，接口不同，2026-11-27 沒搬）。
 - anime-rig 的 see-through 深度換算（規格 §3.7：倍率 0.5～20、太平門檻、換算與不換算的部位）是用合成資料調的；拿到真實的 see-through 輸出
   （PSD＋`_depth.psd`＋`.psd.json`，線上試用或本機 `--save_to_psd`）時看轉頭的觀感再校正（2026-10-27）。
-- 共用的 `ImageFrameDialog` 的兩指縮放可以換成 `createPointerGesture`（`@/ui`，color-palette 的配色卡照片用的）：中點縮放、放開一指接著拖。
-  換的時候要回歸測試所有用到它的工具（color-palette 併入配色卡時發現，2026-10-28）。
 - pdf-compress 打包的 pdf.js 標準字型裡，Helvetica 的後備是 Liberation Sans 1.07（GPL-2.0 with font exception，原樣單獨散布）；可以換成度量相容的 Arimo（Apache-2.0）或 Liberation 2.x（OFL），用同樣的檔名放進對照表（驗證者建議，2026-10-28）。
 - text-fx 的 e2e「匯出 APNG 與 WebP：…決定性」（SF 標題兩次匯出的位元組不同；2026-10-31 全部 e2e 負載高時失敗一次，ui 拆入口的驗證時也在負載下失敗過）：2026-12-09 查過，**重現不出來**——原檔 6＋40 次（負載 17～45）、CPU 降速 4 倍 8 次、整份 spec 3＋4 輪、同一頁連續匯出 12＋18 次（含降速 6 倍、記憶體壓力通知前後）、2026-10 的 Chromium 1194 16 次，位元組都相同。e2e 擋掉 Google Fonts（沒有任何網頁字型）、這個環境的 2D canvas 全是軟體繪圖（新舊 Chromium 都是 `2d_canvas: unavailable_software`），SF 標題的畫法（每格清空、固定種子）與編碼（單一 Worker、CompressionStream）是設定的純函式、兩次之間設定沒有變，「兩次之間字型或資源載入完成」在 e2e 裡找不到來源。測試在兩次不同時把兩個檔、逐格不同的範圍、當時的字型與字型資源附在報告裡（`attachApngDiff`），下次發生時照附件查。
 - pdf-compress 的大檔結果打包 ZIP 時整份放在記憶體（`fflate` 的 zipSync）；大檔無損又沒變小時可能很吃記憶體，可以改成串流寫 ZIP。WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。

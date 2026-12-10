@@ -7,6 +7,9 @@
  *   scale＝兩指距離÷開始時的距離，origin＝開始時兩指的中點，dx／dy＝中點的位移（跟著中點平移）。
  * - 第三根以後的手指不理。放開一指時剩下的那一指從目前的位置接著拖。
  * - `down`／`up` 回傳 true 表示「起點換了」：呼叫端要把目前的狀態記成新的起點（之後的 move 都相對於它）。
+ * - 兩種都另外給起點與現在的位置（2026-12 ImageFrameDialog 換用時加，只是多給、原本的欄位不變）：
+ *   `originX／Y`＝起點（一指：開始拖的位置；兩指：開始時的中點）、`x／y`＝現在的位置（一指：手指；兩指：中點），
+ *   `dx＝x − originX`。要和「(起點 + 現在) − 開始」這種算法逐位元相同時用 x 與 origin（浮點數的加減順序不同，最後一位會差）。
  *
  * ```ts
  * const g = createPointerGesture();
@@ -17,8 +20,17 @@
  */
 
 export type GestureSample =
-  | { kind: 'pan'; dx: number; dy: number }
-  | { kind: 'pinch'; scale: number; originX: number; originY: number; dx: number; dy: number };
+  | { kind: 'pan'; dx: number; dy: number; originX: number; originY: number; x: number; y: number }
+  | {
+      kind: 'pinch';
+      scale: number;
+      originX: number;
+      originY: number;
+      dx: number;
+      dy: number;
+      x: number;
+      y: number;
+    };
 
 export interface PointerGesture {
   /** 按下；回傳 true＝起點換了（開始拖曳、或改成捏合） */
@@ -68,7 +80,17 @@ export function createPointerGesture(): PointerGesture {
       if (!points.has(id) || !base) return null;
       points.set(id, { x, y });
       if (base.kind === 'pan')
-        return base.id === id ? { kind: 'pan', dx: x - base.x, dy: y - base.y } : null;
+        return base.id === id
+          ? {
+              kind: 'pan',
+              dx: x - base.x,
+              dy: y - base.y,
+              originX: base.x,
+              originY: base.y,
+              x,
+              y,
+            }
+          : null;
       const now = pair();
       return {
         kind: 'pinch',
@@ -77,6 +99,8 @@ export function createPointerGesture(): PointerGesture {
         originY: base.my,
         dx: now.mx - base.mx,
         dy: now.my - base.my,
+        x: now.mx,
+        y: now.my,
       };
     },
     up(id) {

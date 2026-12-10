@@ -163,11 +163,11 @@ export function zoomAt(t: FrameTransform, factor: number, px: number, py: number
 /**
  * 手勢（`createPointerGesture` 的 move）之後的位置：一指＝從起點平移；
  * 兩指＝以開始時的兩指中點為中心縮放、再跟著中點平移。
+ * 平移照換用前的算法 (起點 + 現在) − 開始（不用 dx），同樣的手勢算出來的位置逐位元相同。
  */
 export function applyGesture(start: FrameTransform, s: GestureSample): FrameTransform {
-  if (s.kind === 'pan') return { ...start, cx: start.cx + s.dx, cy: start.cy + s.dy };
-  const z = zoomAt(start, s.scale, s.originX, s.originY);
-  return { ...z, cx: z.cx + s.dx, cy: z.cy + s.dy };
+  const z = s.kind === 'pinch' ? zoomAt(start, s.scale, s.originX, s.originY) : start;
+  return { ...z, cx: z.cx + s.x - s.originX, cy: z.cy + s.y - s.originY };
 }
 
 /** 以某一點為中心順時針轉 90° */
@@ -274,7 +274,9 @@ export function ImageFrameDialog({
   const gesture = useRef(createPointerGesture());
   const gestureFrom = useRef(t);
   const latest = useRef(t);
-  latest.current = t;
+  useLayoutEffect(() => {
+    latest.current = t;
+  }, [t]);
   /* 拖曳框的邊角（自由比例時） */
   const resizing = useRef<{
     id: number;

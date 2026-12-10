@@ -9,7 +9,15 @@ describe('createPointerGesture', () => {
   it('一指：從起點算的位移；不是追蹤中的指標不理', () => {
     const g = createPointerGesture();
     expect(g.down(1, 100, 100)).toBe(true);
-    expect(g.move(1, 130, 90)).toEqual({ kind: 'pan', dx: 30, dy: -10 });
+    expect(g.move(1, 130, 90)).toEqual({
+      kind: 'pan',
+      dx: 30,
+      dy: -10,
+      originX: 100,
+      originY: 100,
+      x: 130,
+      y: 90,
+    });
     expect(g.move(9, 0, 0)).toBeNull();
     expect(g.up(1)).toBe(false);
     expect(g.active()).toBe(false);
@@ -28,6 +36,9 @@ describe('createPointerGesture', () => {
     expect(s.scale).toBeCloseTo(Math.hypot(200, 10) / 100, 9);
     expect(s.dx).toBe(50);
     expect(s.dy).toBe(5);
+    /* 現在的中點（2026-12 加） */
+    expect(s.x).toBe(200);
+    expect(s.y).toBe(105);
   });
 
   it('放開一指：剩下的那一指從目前的位置接著拖（起點換了）', () => {
@@ -36,7 +47,13 @@ describe('createPointerGesture', () => {
     g.down(2, 200, 100);
     g.move(1, 90, 100);
     expect(g.up(2)).toBe(true);
-    expect(g.move(1, 100, 120)).toEqual({ kind: 'pan', dx: 10, dy: 20 });
+    expect(g.move(1, 100, 120)).toMatchObject({
+      kind: 'pan',
+      dx: 10,
+      dy: 20,
+      originX: 90,
+      originY: 100,
+    });
     expect(g.up(1)).toBe(false);
     expect(g.active()).toBe(false);
   });
