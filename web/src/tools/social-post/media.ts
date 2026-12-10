@@ -3,6 +3,7 @@
  * 同一批的結果合成一則通知（加了幾張、哪些讀不到、存不進瀏覽器、超過上限沒加的）。
  */
 import { addImageFile, ImageLoadError, splitImageFiles } from '@/core/assets';
+import { pageImageSaves } from '@/core/storage';
 import {
   type AssetImage,
   addMessage,
@@ -197,8 +198,18 @@ function summarize(
   return { title: S.imagesAdded(added), description: notes.join('；'), tone: 'warning' };
 }
 
-/** 選檔、拖放、貼上：讀進資產庫並放到 target；回傳一則通知 */
-export async function addImageFiles(
+/**
+ * 選檔、拖放、貼上：讀進資產庫並放到 target；回傳一則通知。
+ * 選檔、拖放、貼上都走這裡（頭像、貼文圖片、格子、限動）：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function addImageFiles(
+  files: readonly File[],
+  target: ImageTarget,
+): Promise<BatchNotice | null> {
+  return pageImageSaves().track(addImageFilesNow(files, target));
+}
+
+async function addImageFilesNow(
   files: readonly File[],
   target: ImageTarget,
 ): Promise<BatchNotice | null> {

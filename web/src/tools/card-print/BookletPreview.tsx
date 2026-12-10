@@ -3,8 +3,9 @@
  * 頁序表、下載 PDF。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { isAbortError } from '@/core/encode/cancel';
+import { isAbortError, throwIfAborted } from '@/core/encode/cancel';
 import { createPdfClient, type PdfClient } from '@/core/pdf';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Notice, Segmented, Stage, useToast } from '@/ui';
 import { bookletPaper } from './bookletPdf';
 import { exportBooklet, MissingImagesError, savePdf } from './exporter';
@@ -245,6 +246,10 @@ export function BookletPreview() {
     abort.current = ac;
     setExportState({ running: true, done: 0, total: plan.sheets.length * 2 });
     try {
+      /* 剛放進來、還在讀的 PDF 先換上（沒有時不等；2026-12-10） */
+      const wait = imageSavesToWait();
+      if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+      throwIfAborted(ac.signal);
       const r = await exportBooklet(docNow(), {
         signal: ac.signal,
         onProgress: (done, total) => {

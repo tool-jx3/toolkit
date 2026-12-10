@@ -12,6 +12,8 @@ import { downloadBytes, downloadText } from '@/core/files';
 import { clearShareHash } from '@/core/share';
 import { useShareHash } from '@/core/share/react';
 import {
+  imageSavesToWait,
+  PENDING_STALLED_NOTICE,
   resetToolStore,
   serializeProject,
   serializeProjectZip,
@@ -82,6 +84,9 @@ function ToastBridge() {
 /** Ctrl＋S：存成專案檔（與「專案」選單的「存成專案檔」相同的檔案） */
 async function saveProjectNow() {
   try {
+    /* 剛換的頭像還在存時先寫進內容（沒有時不等；2026-12-10） */
+    const wait = imageSavesToWait();
+    if (wait && !(await wait)) toastRef.current?.({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
     const d = profileNow();
     const now = new Date();
     const base = projectFileBase(d, now);

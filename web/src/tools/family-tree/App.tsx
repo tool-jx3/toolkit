@@ -8,6 +8,8 @@ import { useEffect, useRef } from 'react';
 import { importAssetFiles } from '@/core/assets';
 import { downloadBytes, downloadText } from '@/core/files';
 import {
+  imageSavesToWait,
+  PENDING_STALLED_NOTICE,
   type ProjectBinary,
   serializeProject,
   serializeProjectZip,
@@ -228,6 +230,9 @@ function Project() {
       extraItems={
         <ProjectMenuItem
           onSelect={async () => {
+            /* 剛換的頭像還在存時先寫進盤面（沒有時不等；2026-12-10） */
+            const wait = imageSavesToWait();
+            if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
             const b = boardNow();
             const base = `${b.title || S.untitledBoard} ${stamp()}`;
             try {

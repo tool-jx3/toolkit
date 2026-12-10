@@ -11,7 +11,7 @@ import { create } from 'zustand';
 import type { StateStorage } from 'zustand/middleware';
 import { createAssetStore, referencedAssetIds } from '@/core/assets';
 import { type ImageSaveFailure, imageOpaqueBounds, isQuotaError } from '@/core/image';
-import { createPendingWork, createToolStore } from '@/core/storage';
+import { createToolStore, pageImageSaves } from '@/core/storage';
 import {
   AUTOSAVE_DELAY_MS,
   type BoardData,
@@ -125,8 +125,9 @@ export const assets = createAssetStore(TOOL_ID);
 /**
  * 正在加入的圖（2026-12-09）：「加入角色」的對話框按「加入」就關，存進資產庫、解碼、放上盤面這一段在背景跑。
  * 匯出 PNG、存專案檔前先等它（拿到的才有剛加入的角色）。
+ * 2026-12-10 起就是這一頁共用的 `pageImageSaves()`：選檔、拖放、貼上之後還在存的圖也一起等（沒有對話框的加圖）。
  */
-export const imageSaves = createPendingWork();
+export const imageSaves = pageImageSaves();
 
 export interface PreparedImage {
   imageId: string;

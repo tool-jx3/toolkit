@@ -16,7 +16,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { downloadBlob, downloadSequentially, readAsBytes } from '@/core/files';
 import { detectImageType } from '@/core/image';
 import { lanczosWindow } from '@/core/image/lanczos';
-import { createPreviewStore, createToolStore } from '@/core/storage';
+import { createPreviewStore, createToolStore, pageImageSaves } from '@/core/storage';
 import {
   Button,
   Checkbox,
@@ -38,6 +38,7 @@ import {
   Toggle,
   ToolShell,
   UsageSection,
+  useAfterImageSaves,
 } from '@/ui';
 import { CropFrame } from '@/ui/CropFrame';
 import { createEffectsRunner, latestQueue } from './effects-client';
@@ -319,7 +320,9 @@ export function App() {
 
   /* ---------- 載入（F01～F05） ---------- */
 
-  const load = async (files: File[], pasted: boolean) => {
+  /* 解碼、換上清單的這段登記在 pageImageSaves：下載前會等它（2026-12-10） */
+  const load = (files: File[], pasted: boolean) => pageImageSaves().track(loadNow(files, pasted));
+  const loadNow = async (files: File[], pasted: boolean) => {
     const checked = pasted
       ? files
       : (
@@ -594,12 +597,14 @@ export function App() {
       setSaving(false);
     }
   };
-  const downloadRef = useRef(downloadCurrent);
-  downloadRef.current = downloadCurrent;
+  /* 剛選的圖還在解碼時先等它換上，再下載新的那一張（2026-12-10） */
+  const [downloadCurrentNow] = useAfterImageSaves(downloadCurrent);
+  const downloadRef = useRef(downloadCurrentNow);
+  downloadRef.current = downloadCurrentNow;
 
   /** 臉部對齊：下載並到下一張（F59） */
   const downloadAndNext = async () => {
-    if (!(await downloadCurrent())) return;
+    if (!(await downloadCurrentNow())) return;
     if (indexRef.current < itemsRef.current.length - 1) go(1);
   };
 
@@ -651,6 +656,7 @@ export function App() {
       }
     }
   };
+  const [downloadAllNow] = useAfterImageSaves(downloadAll);
 
   /* Ctrl／⌘＋S：擋掉瀏覽器的另存網頁；焦點在表單控制項時不作用（F39） */
   useEffect(() => {
@@ -988,7 +994,7 @@ export function App() {
             aria-keyshortcuts="Control+S"
             loading={saving}
             disabled={!current || batching}
-            onClick={() => void downloadCurrent()}
+            onClick={() => void downloadCurrentNow()}
           >
             {S.download}
           </Button>
@@ -1004,7 +1010,7 @@ export function App() {
           <Button
             icon={<Files />}
             disabled={n < 2 || batching || saving}
-            onClick={() => void downloadAll()}
+            onClick={() => void downloadAllNow()}
           >
             {batching ? S.downloadAllBusy : S.downloadAll}
           </Button>

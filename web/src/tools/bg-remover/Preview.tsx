@@ -22,6 +22,7 @@ import { create } from 'zustand';
 import { parseColor } from '@/core/color';
 import { applyMask, type BrushRect, maskToRgba } from '@/core/image';
 import { clientToLocal } from '@/core/layout';
+import { pageImageSaves } from '@/core/storage';
 import {
   Button,
   ColorField,
@@ -129,9 +130,12 @@ export async function addAndReport(files: readonly File[], model: ModelCache | n
   useAdding.setState({ adding: true });
   let r: Awaited<ReturnType<typeof addFiles>>;
   try {
-    r = await addFiles(files, (i, n) => {
-      if (n > 1) setNote({ tone: 'progress', text: S.adding(i + 1, n) });
-    });
+    /* 讀圖、存圖、加進清單的這段登記在 pageImageSaves（匯出、存專案檔前會等它；之後的自動去背不算） */
+    r = await pageImageSaves().track(
+      addFiles(files, (i, n) => {
+        if (n > 1) setNote({ tone: 'progress', text: S.adding(i + 1, n) });
+      }),
+    );
   } finally {
     useAdding.setState({ adding: false });
   }

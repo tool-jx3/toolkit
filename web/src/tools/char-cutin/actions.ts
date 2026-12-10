@@ -4,9 +4,14 @@
  */
 
 import { addImageFile, importAssetFiles, loadAssetBitmaps, splitImageFiles } from '@/core/assets';
-import { isAbortError } from '@/core/encode/cancel';
+import { isAbortError, throwIfAborted } from '@/core/encode/cancel';
 import { downloadBlob, formatBytes, naturalSort } from '@/core/files';
-import { ProjectFileError } from '@/core/storage';
+import {
+  imageSavesToWait,
+  PENDING_STALLED_NOTICE,
+  ProjectFileError,
+  pageImageSaves,
+} from '@/core/storage';
 import {
   buildCutinRoom,
   CUTIN_LIMIT,
@@ -65,8 +70,15 @@ export const selectedActor = (): Actor | null => {
 
 /* ---------- 加入與換圖 ---------- */
 
-/** 放進立繪（依檔名自然排序；一批算一步復原）；選取中沒有人時選第一個加入的人 */
-export async function addFiles(files: readonly File[]): Promise<void> {
+/**
+ * 放進立繪（依檔名自然排序；一批算一步復原）；選取中沒有人時選第一個加入的人。
+ * 選檔、拖放、貼上都走這裡（一批）：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function addFiles(files: readonly File[]): Promise<void> {
+  return pageImageSaves().track(addFilesNow(files));
+}
+
+async function addFilesNow(files: readonly File[]): Promise<void> {
   const { images, others } = await splitImageFiles(files);
   const list = naturalSort(
     images.filter((f) => !f.type || ACCEPT.test(f.type)),
@@ -113,8 +125,15 @@ export async function addFiles(files: readonly File[]): Promise<void> {
   );
 }
 
-/** 換掉某個人的圖（臉的位置重新對準；名字、台詞不變） */
-export async function replaceImage(actorId: string, file: File): Promise<void> {
+/**
+ * 換掉某個人的圖（臉的位置重新對準；名字、台詞不變）
+ * 換圖：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function replaceImage(actorId: string, file: File): Promise<void> {
+  return pageImageSaves().track(replaceImageNow(actorId, file));
+}
+
+async function replaceImageNow(actorId: string, file: File): Promise<void> {
   const a = doc().actors.find((x) => x.id === actorId);
   if (!a) return;
   try {
@@ -266,6 +285,10 @@ async function withExport(job: (signal: AbortSignal) => Promise<void>): Promise<
   running = ctl;
   progress(S.exp.working, 0);
   try {
+    /* 剛加進來、換掉的圖還在存時先寫進內容（沒有時不等；2026-12-10） */
+    const wait = imageSavesToWait();
+    if (wait && !(await wait)) say('status', PENDING_STALLED_NOTICE.description, 'warning');
+    throwIfAborted(ctl.signal);
     await job(ctl.signal);
   } catch (e) {
     if (isAbortError(e)) say('status', S.exp.cancelled, 'info');

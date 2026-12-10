@@ -245,3 +245,8 @@ export function useToast(): ToastFn {
   if (!fn) throw new Error('useToast 必須在 UiProvider（或 ToolShell）裡使用');
   return fn;
 }
+
+/** 有 UiProvider 時同 useToast，沒有時 null（可以單獨使用的共用元件用，例如匯出面板的「有圖片還沒存好」；2026-12-10） */
+export function useToastIfProvided(): ToastFn | null {
+  return useContext(ToastContext);
+}

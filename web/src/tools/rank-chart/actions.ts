@@ -1,6 +1,7 @@
 /**
  * 設定與名單的動作（每個動作＝一步復原）。遊戲進行中設定鎖住：這裡的動作一律不做事（畫面上的控制項也停用）。
  */
+import { pageImageSaves } from '@/core/storage';
 import type { CropTarget } from './CropEditor';
 import { storePhoto, storeThumb } from './images';
 import {
@@ -52,8 +53,15 @@ export interface AddPhotosResult {
   notPersisted: boolean;
 }
 
-/** 一次加很多張照片（檔名當名稱、裁切置中）；全部處理完才一起放進名單（一步復原） */
-export async function addPhotos(files: readonly File[]): Promise<AddPhotosResult> {
+/**
+ * 一次加很多張照片（檔名當名稱、裁切置中）；全部處理完才一起放進名單（一步復原）
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function addPhotos(files: readonly File[]): Promise<AddPhotosResult> {
+  return pageImageSaves().track(addPhotosNow(files));
+}
+
+async function addPhotosNow(files: readonly File[]): Promise<AddPhotosResult> {
   const out: AddPhotosResult = { added: 0, errors: [], notPersisted: false };
   if (isLocked() || !files.length) return out;
   const list: RankCharacter[] = [];
@@ -138,8 +146,15 @@ export function removePhoto(id: string): void {
   });
 }
 
-/** 放排名者的照片：填滿、放大 1、置中，並進入擺放模式 */
-export async function setPortrait(file: File): Promise<{ persisted: boolean }> {
+/**
+ * 放排名者的照片：填滿、放大 1、置中，並進入擺放模式。
+ * 選檔：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function setPortrait(file: File): Promise<{ persisted: boolean }> {
+  return pageImageSaves().track(setPortraitNow(file));
+}
+
+async function setPortraitNow(file: File): Promise<{ persisted: boolean }> {
   const p = await storePhoto(file, PORTRAIT_MAX_SIDE);
   if (isLocked()) return { persisted: p.persisted };
   edit((d) => {

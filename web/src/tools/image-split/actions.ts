@@ -5,6 +5,7 @@
 import { errorText } from '@/core/diagnostics';
 import { abortError, isAbortError } from '@/core/encode';
 import { downloadBytes, zipFiles } from '@/core/files';
+import { pageImageSaves } from '@/core/storage';
 import { MAX_PASSES, type PlacedTile, placeTiles } from './grid';
 import { hexRgb, INPUT_MAX_BYTES, MAX_TILES, type SplitImageRef } from './model';
 import type { Plan } from './plan';
@@ -54,8 +55,15 @@ export function imageRef(
 
 let loadToken = 0;
 
-/** 放進圖片（第一張）：先解碼確認，再存進資產庫、換上（一步復原）。失敗時原本的圖片不變 */
-export async function loadImageFile(files: File[], notify: Notify): Promise<void> {
+/**
+ * 放進圖片（第一張）：先解碼確認，再存進資產庫、換上（一步復原）。失敗時原本的圖片不變。
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function loadImageFile(files: File[], notify: Notify): Promise<void> {
+  return pageImageSaves().track(loadImageFileNow(files, notify));
+}
+
+async function loadImageFileNow(files: File[], notify: Notify): Promise<void> {
   const file = files[0];
   if (!file) return;
   if (files.length > 1) notify({ title: S.onlyFirst(file.name), tone: 'info' });

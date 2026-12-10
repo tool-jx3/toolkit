@@ -154,7 +154,7 @@ export function onWindowKey(e: KeyboardEvent): void {
   if (mod && !e.shiftKey && !e.altKey) {
     if (k === 'S') {
       e.preventDefault();
-      saveFile();
+      void saveFile();
       return;
     }
     if (k === 'Z') {

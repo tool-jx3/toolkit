@@ -20,6 +20,10 @@
  * （不傳 baseSize）也請照樣傳自己存的倍率（social-post 的做法）。傳了假的倍率（例如 1）時，ExportPanel 會在換格式時
  * 交回尺寸欄藏起來之前的倍率，切回 PNG 不會變成 100%（2026-12 共用層小修；頁面重新載入後還沒看過尺寸欄時做不到）。
  *
+ * 這一頁還有剛加進來、還在背景存的圖時（`@/core/storage` 的 `pageImageSaves()`：選檔、拖放、貼上、套用裁切之後），
+ * 匯出前先等它（進度顯示「圖片處理中」），等完用下一次畫面更新的 onExport（工具的閉包換成加圖後的那一份）；
+ * 等到上限還沒好時照常匯出、提示 PENDING_STALLED_NOTICE。沒有時和以前一樣（2026-12-10）。
+ *
  * 實際的匯出由工具提供（onExport），通常就是呼叫 core/timeline 的 exportAnimation：
  *
  *   <ExportPanel
@@ -52,6 +56,7 @@ import {
   usagePercent,
   zipFiles,
 } from '@/core/files';
+import { PENDING_STALLED_NOTICE, pageImageSaves } from '@/core/storage/pending';
 import { type AnimationExportFormat, EXPORT_FORMATS } from '@/core/timeline/export';
 import { estimateExport } from '@/core/timeline/sampling';
 import { Button, buttonClass, IconButton } from './Button';
@@ -60,7 +65,9 @@ import { Field } from './Field';
 import { NumberInput } from './NumberInput';
 import { Segmented } from './Segmented';
 import { Select } from './Select';
+import { useToastIfProvided } from './Toast';
 import { Toggle } from './Toggle';
+import { useNextCommit } from './useNextCommit';
 
 export interface ExportFormatOption {
   id: string;
@@ -371,6 +378,11 @@ export function ExportPanel({
   );
   const [rerun, setRerun] = useState<{ format: string; n: number } | null>(null);
   const [batchBusy, setBatchBusy] = useState(false);
+  /* 等過還在存的圖之後，用下一次畫面更新的 onExport（2026-12-10） */
+  const liveExport = useRef(onExport);
+  liveExport.current = onExport;
+  const nextCommit = useNextCommit();
+  const toast = useToastIfProvided();
 
   const clearResult = () => {
     for (const u of urlRef.current) URL.revokeObjectURL(u);
@@ -416,7 +428,16 @@ export function ExportPanel({
     abort.current = ctrl;
     setStatus({ kind: 'running', ratio: 0, label: '準備中' });
     try {
-      const output = await onExport(
+      /* 剛加進來、還在背景存的圖先寫進內容（沒有時不等，和以前一樣） */
+      const saves = pageImageSaves();
+      if (saves.status() !== 'idle') {
+        setStatus({ kind: 'running', ratio: 0, label: '圖片處理中' });
+        if (!(await saves.settled())) toast?.({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+        await nextCommit();
+        if (ctrl.signal.aborted) throw new DOMException('已取消', 'AbortError');
+        setStatus({ kind: 'running', ratio: 0, label: '準備中' });
+      }
+      const output = await liveExport.current(
         { ...s, format: f.id, fps: fpsFor },
         {
           signal: ctrl.signal,

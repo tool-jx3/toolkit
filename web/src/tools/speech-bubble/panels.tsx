@@ -803,7 +803,7 @@ function CardSection() {
               compact
               paste="focus"
               label={S.cardImageDrop}
-              onFiles={(files) => void addImage(files)}
+              onFiles={(files) => addImage(files)}
             />
           )}
         </Field>

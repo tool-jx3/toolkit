@@ -3,6 +3,7 @@
  */
 import { addImageFile, assetFileInfo, ImageLoadError } from '@/core/assets';
 import { copyImage, readAsBytes } from '@/core/files';
+import { imageSavesToWait, pageImageSaves } from '@/core/storage';
 import { buildQr, exportFileName, renderQrBlob } from './render';
 import { assets, docNow, type ExportFormat, edit, prefsNow } from './store';
 import { S } from './strings';
@@ -16,8 +17,15 @@ export interface Notice {
   tone: 'success' | 'warning' | 'danger' | 'info';
 }
 
-/** 讀一張圖放到中間（第一張；讀不了時回傳錯誤的通知） */
-export async function setImageFile(file: File): Promise<Notice | null> {
+/**
+ * 讀一張圖放到中間（第一張；讀不了時回傳錯誤的通知）
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function setImageFile(file: File): Promise<Notice | null> {
+  return pageImageSaves().track(setImageFileNow(file));
+}
+
+async function setImageFileNow(file: File): Promise<Notice | null> {
   try {
     const added = await addImageFile(assets, file, { maxSide: IMAGE_MAX_SIDE });
     edit((d) => {
@@ -56,6 +64,9 @@ export async function exportCurrent(
   format: ExportFormat = prefsNow().format,
   scale: number = prefsNow().scale,
 ): Promise<{ blob: Blob; width: number; height: number; fileName: string }> {
+  /* 剛換的圖片還在存時先寫進內容（匯出、Ctrl＋S、複製都經過這裡；沒有時不等；2026-12-10） */
+  const wait = imageSavesToWait();
+  if (wait) await wait;
   const d = docNow();
   const image = await exportImage(d.image?.id);
   const dims = d.image && image.bitmap ? { width: d.image.width, height: d.image.height } : null;

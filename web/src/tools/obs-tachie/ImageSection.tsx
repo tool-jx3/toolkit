@@ -75,7 +75,12 @@ export function ImageSection({
     setSaveWarn(!saved);
   };
 
-  const run = async (task: () => Promise<void>) => {
+  /*
+   * 讀圖（上傳、網址）、存進 IndexedDB、換上的這段登記在 imageSaves（＝pageImageSaves）：存專案檔前等它、
+   * 第 3 步的輸出在它結束前停用（2026-12-10，同裁切的套用）
+   */
+  const run = (task: () => Promise<void>) => imageSaves.track(runNow(task));
+  const runNow = async (task: () => Promise<void>) => {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);

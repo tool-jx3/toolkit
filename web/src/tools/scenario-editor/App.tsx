@@ -90,7 +90,7 @@ function Toolbar() {
             description: S.toolbar.saveFileHint,
             icon: <FileJson />,
             shortcut: 'mod+s',
-            onSelect: saveFile,
+            onSelect: () => void saveFile(),
           },
         ]}
       />

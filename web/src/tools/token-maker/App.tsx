@@ -5,7 +5,13 @@
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { downloadBlob, pickFiles } from '@/core/files';
-import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
+import {
+  imageSavesToWait,
+  PENDING_STALLED_NOTICE,
+  useSaveError,
+  useSaveStatus,
+  useUndoRedo,
+} from '@/core/storage';
 import {
   IconButton,
   ProjectMenu,
@@ -307,6 +313,9 @@ function useTestHook() {
 function useQuickDownload() {
   const notify = useNotify();
   return async () => {
+    /* 剛讀進來、換掉的圖還在存時先寫進名單（沒有時不等；2026-12-10） */
+    const wait = imageSavesToWait();
+    if (wait && !(await wait)) notify({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
     const token = currentToken();
     if (!token?.image) return;
     const p = prefsNow();

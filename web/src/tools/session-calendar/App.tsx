@@ -9,7 +9,12 @@
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { downloadBlob, downloadText } from '@/core/files';
-import { useSaveError, useUndoRedo } from '@/core/storage';
+import {
+  imageSavesToWait,
+  PENDING_STALLED_NOTICE,
+  useSaveError,
+  useUndoRedo,
+} from '@/core/storage';
 import { IconButton, type Shortcut, ToolShell, useConfirm, WindowDrop, withShortcut } from '@/ui';
 import { type CalendarActions, CalendarArea } from './CalendarArea';
 import { EntryDialog } from './EntryDialog';
@@ -100,6 +105,9 @@ const fileBase = () =>
 
 async function shot(kind: 'month' | 'year') {
   try {
+    /* 剛換的背景圖還在存時先寫進外觀（沒有時不等；2026-12-10） */
+    const wait = imageSavesToWait();
+    if (wait && !(await wait)) notify({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
     const data = calNow();
     const { cursor } = useUi.getState();
     const image = await backgroundImage();

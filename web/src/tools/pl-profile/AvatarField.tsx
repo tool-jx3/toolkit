@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { addImageFile, splitImageFiles, useAssetImage } from '@/core/assets';
 import { pickFiles } from '@/core/files';
 import { DEFAULT_PLACEMENT, drawPlacedCrop } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import { Button, ImageDrop, ImageFrameDialog, Notice, useToast } from '@/ui';
 import { setAvatar, setAvatarPlacement } from './actions';
 import { AVATAR_MAX_SIDE, AVATAR_MAX_ZOOM, type AvatarRef } from './model';
@@ -58,10 +59,13 @@ function AvatarPreview({ bitmap, avatar }: { bitmap: ImageBitmap; avatar: Avatar
   );
 }
 
-/** 讀一張圖當頭像（要在 ToolShell 裡面用：通知） */
+/**
+ * 讀一張圖當頭像（要在 ToolShell 裡面用：通知）。存圖、換上的這段登記在 pageImageSaves（下載、複製、存專案檔前會等它；
+ * 2026-12-10）
+ */
 export function useAvatarLoader() {
   const toast = useToast();
-  return async (files: File[]) => {
+  const load = async (files: File[]) => {
     const { images, others } = await splitImageFiles(files);
     const file = images[0];
     if (!file) {
@@ -93,6 +97,7 @@ export function useAvatarLoader() {
       });
     }
   };
+  return (files: File[]) => pageImageSaves().track(load(files));
 }
 
 export function AvatarField() {
@@ -114,7 +119,7 @@ export function AvatarField() {
           compact
           label={S.profile.avatarDrop}
           hint={S.profile.avatarHint}
-          onFiles={(files) => void load(files)}
+          onFiles={(files) => load(files)}
         />
       </div>
     );

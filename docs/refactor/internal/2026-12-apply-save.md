@@ -54,7 +54,7 @@ obs-tachie、coc-sheet、height-board 也是同樣的寫法、還沒查）。
 
 畫預覽頁面的匯出（`core/paged` 的 `rasterizeElement`）只有 coc-sheet 與 yuyake-sheet 用；yuyake-sheet 沒有圖片。這幾個工具都沒有「複製圖片」或「送到別的工具」。
 
-### 2.3 沒有對話框的加圖（這次不做，留在 TODO）
+### 2.3 沒有對話框的加圖（這次不做，留在 TODO；2026-12-10 第二批做了，見第 8 節）
 
 選檔、拖放、貼上之後直接存進圖片庫再寫進內容（很多工具的 `ImageDrop`／`WindowDrop`，obs-tachie 的上傳與網址，relation-chart 的上傳頭像…）：
 存的期間原處顯示處理中、沒有「已經套用了」的樣子，結構上一樣有空窗，但不是這次的範圍（pair-maker 的「加入貼紙」D26 已經登記）。
@@ -122,6 +122,10 @@ rank-chart、pair-maker、relation-chart 的專案檔（`savedAt` 以外）與�
 | 測試 | ✅ | e2e（apply-save、coc-sheet、map-editor、obs-tachie、height-board、pair-maker、relation-chart）247 項；單元 683 項。relation-chart `:2383`（拖曳計時）在負載下偶爾超過 100 ms，改版前也一樣、這次沒碰到它；ProjectMenu 的上限測試並行跑時偶發「找到多個元素」——Radix 的通知另外放一份給螢幕閱讀器，部分比對同時對到兩個，主控改成整句比對（連跑 3 次通過） |
 | D 項 | ✅ 同意 | 見 7 |
 
+### 6.1 第二批：沒有對話框的加圖（2026-12-10；驗證者填）
+
+（留給驗證者）
+
 ## 7. 主控裁定
 
 - **來源**：使用者 2026-12-09 從內部改善的候選選了「套用後馬上匯出的同類問題」（pair-maker 的 D26 之後，obs-tachie、coc-sheet、height-board 還沒查）。
@@ -131,3 +135,188 @@ rank-chart、pair-maker、relation-chart 的專案檔（`savedAt` 以外）與�
 - **還沒做的**：沒有對話框的加圖（選檔、拖放、貼上後直接存再寫進內容）留在 TODO。
 - PLAN 6.1 改 ✅，併入主線。
 
+### 7.1 第二批：沒有對話框的加圖（2026-12-10；主控填）
+
+（留給主控）
+
+## 8. 第二批：沒有對話框的加圖（2026-12-10）
+
+分支 `wip/drop-wait`（從 `8c08ecc`）。使用者 2026-12-10 選的第三批內部改善之一（TODO「內部改善」：2.3 留下的「沒有對話框的加圖」）。
+
+### 8.1 問題
+
+選檔、拖放、貼上之後，讀檔、解碼、存進圖片庫（雜湊、IndexedDB）、寫進內容這一段在背景跑；原處顯示處理中，沒有「已經套用」的樣子，
+但這時按匯出、下載、存專案檔、Ctrl＋S、複製，輸出拿到的是加圖前的內容（加圖時少那張，換圖時是舊的那張）。
+
+### 8.2 盤點
+
+範圍：`web/src` 的 `ImageDrop`（23 個檔）、`FileDrop`（54）、`WindowDrop`（42）、`<input type="file">`（5 個檔）、工具自己接的 `paste`（9 個工具）、
+`pickFiles`（110 處，收圖片的約 60 處）、網址讀圖（obs-tachie、relation-chart；social-post 的網址對話框讀完才關）。
+
+重現（不提交的 `up-1210/impl-dropwait/scan/scan.cjs`）：每個有專案選單的工具，對每個收圖片的 `<input type=file>`（另跑視窗拖放、貼上），
+把雜湊、解碼（`createImageBitmap`、`img.decode`）、`Blob.arrayBuffer`、canvas 轉檔各拉長 0.9 秒，加圖後**馬上**存專案檔，
+和等 8 秒再存的比（`savedAt` 以外）。表裡「改版前」是這個結果（漏＝馬上存的少那張圖；—＝沒有專案選單或不是那種輸出，看程式與 e2e）。
+匯出、下載、複製這些輸出的重現與驗證見 8.6 的 e2e。
+
+#### 8.2.1 會漏圖（這次修）
+
+| 工具 | 入口 | 存到哪 | 之後的輸出 | 改版前（存專案檔） | 處理 |
+|---|---|---|---|---|---|
+| acrylic-goods | 圖片欄 FileDrop（正面、背面、底座…；onFiles 本來就是 async） | 資產庫 → 設定 | 專案選單、匯出面板（`whenBuilt`）、GLB | 漏（3/3 個欄） | 共用拖放區自動登記；GLB 先等 |
+| ai-fail | 照片 FileDrop、視窗拖放、預覽空白處 pickFiles | 資產庫 add → 解碼 → 換上 | 專案選單、下載 PNG（用畫面上讀好的照片） | 漏；拖放也漏 | 回呼回傳 promise、pickFiles 登記；下載等完用新照片（`useAfterImageSaves`） |
+| bg-motion | 主模式 FileDrop、Ctrl＋Shift＋O；圖片切換 FileDrop、視窗拖放、Ctrl＋Shift＋O、範例圖 | 主模式：記憶體（解碼）；切換：資產庫 | 匯出面板、只套濾鏡的靜態 PNG、圖片切換的專案選單 | （主模式沒有專案選單） | `loadFiles`、`addDeckImages` 自己登記；靜態 PNG 等完用新畫面 |
+| bg-remover | FileDrop（多張）、示範圖 | 資產庫＋清單 | 專案選單、匯出面板 | 漏 | `addFiles` 那段登記（之後的自動 AI 去背不算） |
+| captcha-card | 代表圖 FileDrop、視窗拖放（格子、代表圖）、自己接的貼上、「填入」與點空格 pickFiles | 資產庫 → 格子／代表圖 | 專案選單、匯出面板 | 漏；貼上也漏 | `placeFiles` 自己登記 |
+| card-print | 卡片 FileDrop＋視窗拖放、每張卡的背面 pickFiles、共用背面 FileDrop；小冊子 PDF | 資產庫（圖）、PDF 庫 | 專案選單（有附檔才給 getFiles）、卡片 PDF、小冊子 PDF | 漏（2/2）；拖放也漏 | `addCardFiles`、`loadBackFile`、`loadPdfFile` 自己登記；兩個 PDF 先等 |
+| ccfolia-batch | 圖片庫 FileDrop、棋子圖片格的拖放（自己的 onDrop）、圖片選單「加圖片」pickFiles | 圖片庫 → 棋子 | 專案選單、房間 ZIP、素材 ZIP | （輸入不在預設畫面） | `addShelfFiles` 自己登記；格子拖放與「加圖片」**連放上棋子**一起登記（`pickOneImage(area, apply)`）；兩個 ZIP 先等 |
+| ccfolia-cropper | FileDrop（多張）、自己接的貼上 | 記憶體（換掉整份清單） | 下載這張（Ctrl＋S）、下載並到下一張、全部下載 | — | `load` 登記；三種下載等完用新清單 |
+| char-chart | 「從圖片加入角色」FileDrop＋視窗拖放、選取角色的換圖 | 資產庫 → 加角色 | 專案選單、下載 PNG | 漏；拖放也漏 | 回呼回傳 promise；下載先等 |
+| char-cutin | 名單 FileDrop、預覽的拖放（自己的 onDrop）、每人「換圖」pickFiles | 資產庫 → 加人 | 專案選單、匯出選取的人、全員 ZIP、房間 ZIP | 漏 | `addFiles`、`replaceImage` 自己登記；三種匯出（`withExport`）先等 |
+| character-select | 角色 FileDrop、每列「替換圖片」、背景 pickFiles | 資產庫 → 設定 | 專案選單、匯出面板、目前畫面 PNG、互動 HTML | 漏 | `addFiles`、`replaceImage`、`setBackgroundFile` 自己登記；PNG、互動 HTML 先等 |
+| clue-map | 場景圖 FileDrop、自己接的貼上（場景圖）、熱點圖片 FileDrop | 資產庫 → 內容 | 專案選單、總覽 PNG、互動 HTML | 漏；貼上也漏 | 回呼回傳 promise、貼上整段登記；總覽 PNG 先等；互動 HTML 由共用對話框等 |
+| color-palette | 視窗拖放、自己接的貼上（配色卡畫面：直接放進空欄）、配色卡「選擇照片」pickFiles | 資產庫 → 配色卡 | 專案選單、配色卡 PNG／GIF | （輸入不在預設畫面） | 拖放與貼上的 `take` 登記、選照片登記；PNG／GIF 等完用新畫面（自動取色見 8.5 D-g） |
+| family-tree | 人物頭像 ImageDrop | 資產庫 → 人物 | 專案選單、「只存這張盤」、匯出面板 | （輸入在人物面板） | 回呼回傳 promise；只存這張盤先等 |
+| foreground-frame | 視窗拖放、自己接的貼上（字型、圖片）、圖層／差分圖示／預覽背景 pickFiles | 資產庫 → 圖層、差分、預覽背景 | 專案選單、PNG、ZIP | 拖放、貼上漏 | 四個加入函式自己登記、讀檔登記（開專案檔不算）；PNG／ZIP 先等 |
+| gif-combiner | FileDrop、Ctrl＋Shift＋O | 資產庫 → 畫布 | 專案選單、匯出面板 | 漏 | `addFiles` 自己登記 |
+| handout-maker | 附圖、背景 ImageDrop、QR 碼圖示、視窗拖放 | 資產庫 → 這一張 | 專案選單、匯出面板、複製圖片 | 漏（2/2）；拖放也漏 | `loadImageFiles` 自己登記；複製在交給剪貼簿的 promise 裡等 |
+| id-ticket | 照片 FileDrop＋視窗拖放＋pickFiles；SF 的元素、浮水印、執照圖示 | 資產庫 → 內容 | 專案選單、匯出面板、複製圖片（SF） | 漏；拖放也漏 | 四個載入函式自己登記；複製在 promise 裡等 |
+| image-split | FileDrop、視窗拖放 | 資產庫 → 原圖 | 專案選單（分割結果的下載見 8.2.2） | 漏；拖放也漏 | `loadImageFile` 自己登記 |
+| loading-maker | 角色上傳、起點／終點的換圖 FileDrop | 資產庫＋解碼好的圖 | 專案選單、匯出面板 | 漏 | 三個回呼回傳 promise |
+| lock-screen | QR 碼圖示（桌布、外框照片走裁切對話框＝不會壞） | 資產庫 | 專案選單、匯出面板 | （照片：讀好才開裁切） | `loadQrIcon` 自己登記 |
+| log-converter | 頭像、插圖、EPUB 封面 pickFiles | data URL | 「轉換」（之後的下載是那份結果） | — | 三個上傳函式自己登記；轉換前先等 |
+| lyric-fx | 背景圖 FileDrop、視窗拖放 | 資產庫 → 設定；畫面用的背景圖以前等 effect 才換 | 專案選單、匯出面板 | 拖放漏 | `addBackground` 自己登記，寫進設定前先換好畫面用的背景圖（8.5 D-h） |
+| map-editor | 編輯畫面的視窗拖放、「圖片」pickFiles | data URL → Fabric 物件 | 存檔（Ctrl＋S）、匯出圖片（選範圍後的對話框） | — | `addImageFile` 自己登記、拖放回傳整批；存檔與匯出對話框的下載先等 |
+| map-fx、screenshot-fx | FileDrop、視窗拖放、貼上（共用 `core/imagefx` 的 `loadImageFiles`） | 資產庫 → 換上 | 匯出面板（ImageFxExport） | — | 共用的 `loadImageFiles` 自己登記 |
+| music-frame | 封面 FileDrop、視窗拖放 | 資產庫 → 設定 | 專案選單、匯出面板 | 漏；拖放也漏 | `addCover` 自己登記 |
+| obs-tachie | 立繪、嘴型的 ImageDrop 與網址 | IndexedDB（data URI）→ 預設集 | 專案選單、第 3 步 CSS（停用＝第一批的做法） | — | 兩個 `run` 登記在 `imageSaves`（＝pageImageSaves）；規格 D21 |
+| pl-profile | 頭像 ImageDrop、pickFiles | 資產庫 → 頭像 | 專案選單、Ctrl＋S、圖片下載、全部下載、複製圖片 | 漏 | 載入函式登記；Ctrl＋S 先等；下載與複製等完用新內容 |
+| polaroid | 照片 FileDrop（貼上）＋預覽 pickFiles＋視窗拖放；貼紙 FileDrop、拖到預覽、視窗拖放 | 資產庫 → 內容 | 專案選單、下載 PNG（用畫面讀好的圖） | 漏；拖放也漏 | `loadPhotoFiles`、`addStickerFiles` 自己登記；下載等完用新圖 |
+| portrait-size | FileDrop | 記憶體（只讀檔頭就放進清單） | 處理後的下載（加圖會把結果作廢） | — | 回呼回傳 promise |
+| prose-card | 照片、背景 FileDrop、視窗拖放 | 資產庫 → 內容 | 專案選單、匯出面板、單頁下載、分享 | 拖放漏 | `loadImageFiles` 自己登記；單頁下載與分享先等 |
+| psd-studio | 載入區的 `<input type=file>`（檔案、資料夾）、視窗拖放 | 記憶體（工作區）＋自動保存 | 專案選單、匯出 ZIP、單張下載（讀取中全頁「處理中」） | 漏讀檔那段 | `handleFiles` 整段登記 |
+| qr-maker | 中間圖片 ImageDrop、視窗拖放 | 資產庫 → 內容 | 專案選單（有圖才給 getFiles）、匯出面板、Ctrl＋S、複製圖片 | 漏；拖放也漏 | `setImageFile` 自己登記；`exportCurrent`（三種輸出都經過）先等 |
+| rank-chart | 名單 FileDrop＋視窗拖放、排名者照片 pickFiles | 資產庫 → 名單 | 專案選單 | 拖放漏（名單在別的分頁，選檔沒掃到） | `addPhotos`、`setPortrait` 自己登記 |
+| relation-chart | 頭像上傳、角色欄的貼上、網址；背景圖、頭像框 pickFiles；格式化文字插圖（pickFiles、貼上） | 資產庫 → 專案 | Ctrl＋S、專案選單、各種匯出、快照（等 imageSaves＝第一批） | — | `setAvatarFromBlob` 自己登記、網址整段登記；背景、頭像框、插圖選好之後登記 |
+| review-grid | 頭像、格子 FileDrop、預覽的視窗拖放、自己接的貼上 | 資產庫 → 內容 | 專案選單、下載 PNG | 漏（3/3）；拖放也漏 | `place` 自己登記；下載先等 |
+| room-zip | 素材 FileDrop、視窗拖放（圖片） | 資產庫＋素材清單 | 房間 ZIP、專案檔（存、另存、下載） | — | `importFiles` 自己登記；視窗拖放的圖片那段回傳（開 ZIP 不算）；房間 ZIP 與存專案先等 |
+| rpg-screenshot | 背景、臉圖 FileDrop、視窗拖放 | 資產庫 → 內容 | 專案選單、匯出面板、複製圖片（用畫面讀好的圖） | 漏（2/2）；拖放也漏 | `loadBackgroundFiles`、`loadFaceFiles` 自己登記；複製在 promise 裡等完、等畫面拿到新圖再畫 |
+| scenario-editor | 圖片段落、表格內圖片、換圖、頁面圖片、NPC 立繪 pickFiles（`pickImage`） | 文件內容（data URL） | 存成檔案（Ctrl＋S） | — | `pickImage` 登記到下一輪（8.5 D-i）；存成檔案先等 |
+| scenario-text | 圖片庫 FileDrop、條目圖片格的拖放、圖片選單「＋圖片」 | 圖片庫 → 條目 | 專案選單、房間 ZIP、圖片包 | （輸入不在預設畫面） | 同 ccfolia-batch |
+| scene-transition | 效果圖片、立繪的 `<input type=file>` | 資產庫 → 設定 | 匯出面板（讀 store） | — | 兩個 `pick` 登記 |
+| scratch-card | 圖片 FileDrop（多張、貼上）、背景 FileDrop | 資產庫 → 內容 | 專案選單、互動 HTML | （預設沒有效果） | 兩個回呼回傳 promise |
+| session-calendar | 外觀的背景圖 ImageDrop | 資產庫 → 外觀 | 專案選單、月／年 PNG | （輸入不在預設畫面） | 回呼回傳 promise；PNG 先等 |
+| skill-card | 立繪、上傳圖示 ImageDrop（onFiles 本來就是 async） | 資產庫 → 卡片 | 專案選單、匯出面板 | 漏 | 共用 ImageDrop 自動登記，不用改 |
+| social-post | 視窗拖放、自己接的貼上、頭像／貼文／格子 FileDrop、預覽與限動 pickFiles | 資產庫 → 內容 | 專案選單、匯出面板 | 漏；拖放也漏 | `addImageFiles` 自己登記；貼上的讀檔也登記 |
+| speech-bubble | 卡片圖片 ImageDrop | 資產庫 → 設定 | 專案選單、匯出面板、複製 PNG | （輸入不在預設畫面） | 回呼回傳 promise；複製在 promise 裡等 |
+| table-buttons | 按鈕底圖 ImageDrop（onFiles 是 async） | 資產庫 → 樣式 | 專案選單、單表 PNG、全部 ZIP、房間 ZIP、接到房間 ZIP | （輸入不在預設畫面） | PNG／ZIP 等完用新內容；房間 ZIP 與接上去先等；「接到房間 ZIP」的 FileDrop 不回傳 promise（8.5 D-a） |
+| token-maker | 圖片 ImageDrop、視窗拖放、讀圖 pickFiles；換圖、遮罩、自訂外框、自訂遮罩 | 資產庫 → 名單、外觀 | 專案選單、下載、複製、Ctrl＋S、全部／一組 ZIP | 漏；拖放也漏 | 五個讀圖函式自己登記；下載等完用新棋子、複製在 promise 裡等、Ctrl＋S 與 ZIP 先等 |
+| ui-frame | 試看的背景圖、角色圖 pickFiles（只用在預覽與畫面截圖） | 資產庫 → 偏好 | 畫面截圖 PNG | — | 選好之後那段登記；畫面截圖等完用新畫面 |
+| vhs-frame | 照片 ImageDrop、視窗拖放 | 資產庫 → 換上 | 專案選單、匯出面板 | 漏；拖放也漏 | `loadPhotoFiles` 自己登記 |
+| icon-maker | 圖片 FileDrop | 記憶體（解碼後換上） | 下載 PNG、複製圖片 | — | 回呼回傳 promise；下載等完用新圖、複製在 promise 裡等 |
+| 第一批的 6 個 | coc-sheet、height-board（換圖 pickFiles）、pair-maker、rank-chart、relation-chart、obs-tachie | — | — | — | 各自的 `imageSaves` 改成 `= pageImageSaves()`（共用拖放區登記的也一起等）；height-board 的「換圖」登記 |
+
+掃描的結果：改版前 **29 個工具的 67 個入口**（選檔 33、視窗拖放 19、工具或共用拖放區接的貼上 15）馬上存專案檔少那張圖，改版後全部和等 8 秒再存的相同
+（psd-studio 的專案檔有 `session.savedAt`，兩次一定不同，看其他欄位相同）。
+
+#### 8.2.2 不會漏、或不影響輸出（不改）
+
+| 工具 | 入口 | 理由 |
+|---|---|---|
+| coc-sheet、lock-screen（照片）、height-board（加入）、pair-maker（格子）、rank-chart（每人的照片）、tile-map、color-palette（新增角色、換立繪）、relation-chart（用圖片批次建立角色）、social-post（網址） | 選檔、拖放之後開對話框 | 對話框按套用才寫進內容（第一批 2.1、2.2 已處理或同步寫入）；拖放區解碼的那段也登記了 |
+| image-split | 分割結果的 ZIP、房間 ZIP、單格下載 | 下載的是畫面上那份結果；換圖之後結果標成過期，不會拿到半套 |
+| portrait-size、variant-manager | 結果、清單的下載 | 加圖同步放進清單（物件網址），處理是另一步 |
+| loading-maker | 「目前畫面 PNG」 | 擷取畫面上的畫布（看到什麼存什麼） |
+| scenario-editor | PDF、列印、閱覽 HTML | 要先開輸出對話框選範圍，依排好的頁；加圖那段在開對話框之前就做完 |
+| floor-plan | 描圖用的底圖 | 只在畫面上，不存、不匯出 |
+| message-box | 自訂立繪 | 只用在預覽，不寫進 CSS 與專案檔 |
+| status-bar | 預覽用頭像 | 物件網址、同步，只在預覽 |
+| geo-bloom | 讀種子 | 開「讀種子」對話框，不寫進內容 |
+| emotion-maker | 自訂部件 | 加進部件庫，選用之後才進表情 |
+| ui-frame | 我的樣式（JSON） | 不是圖 |
+
+#### 8.2.3 不是加圖（不改）
+
+拖放、選檔的是專案檔、JSON、文字、表格、PDF、音訊、影片、字型：anime-rig、ambience-mixer、cross-section、world-map、scenario-timeline、session-log、
+text-fx、crossword、explore-turns、house-rules、combat-tracker、magic-circle、yuyake-sheet、scenario-cards、pdf-compress、video-anim、character-editor、floria-veins，
+各工具的「開啟專案檔」拖放。共用拖放區照樣登記讀檔那段（很短）；回呼不回傳 promise，所以處理本身不登記。
+
+### 8.3 做法
+
+#### 8.3.1 共用層（DESIGN.md 4.1、4.2 已登記）
+
+- **`pageImageSaves()`**（`core/storage/pending.ts`）：這一頁共用的一份 `PendingWork`（第一次呼叫時建立，入口在 import 時不做事）。
+  第一批各工具的 `imageSaves` 改成 `= pageImageSaves()`，所以只有一份、只等一次。
+- **`imageSavesToWait()`**：有還在存的圖時回傳 `settled()` 的 promise，沒有時 **null**——工具自己的輸出寫成
+  `const wait = imageSavesToWait(); if (wait && !(await wait)) toast(PENDING_STALLED_NOTICE…)`，沒有在存的圖時整段照舊同步（不多等一輪）。
+- **共用拖放區自動登記**：`FileDrop`（含 `ImageDrop`）、`WindowDrop` 把讀檔（`readNow`）、解碼（ImageDrop），和回呼**回傳的 promise**
+  （`isPromiseLike`）一起登記；回呼型別改成 `(…) => unknown`。回呼沒有回傳 promise 時只登記讀檔與解碼，`readNow={false}` 又同步處理時不登記、同一輪交出。
+  登記用 `trackDropWork`：失敗時照舊成為未處理的錯誤（主控台看得到），不因為登記就被吞掉。
+- **共用的輸出自動等**：
+  - `ProjectMenu`：不必給 `pending`，一律先等（給了就兩個都等），等完**用下一次畫面更新的** `getData`、`getFiles`、`beforeSave`、檔名
+    （card-print、qr-maker、table-buttons、pl-profile 有圖時才給 `getFiles`：按下時那一份是 undefined，加圖後要存成 ZIP）。
+  - `ExportPanel`：按匯出（含 `exportNow`、快捷鍵）先等（進度「圖片處理中」，可以取消），等完用下一次畫面更新的 `onExport`；
+    等到上限照常匯出、跳 `PENDING_STALLED_NOTICE`（`useToastIfProvided`：沒有 UiProvider 時不跳）。
+  - `InteractiveHtmlDialog`：打開時先等再 `build`（內容一變 build 也變，本來就會再產生一次）。
+  - 新的 `useNextCommit()`：等這個元件的下一次畫面更新（在那次的 useEffect 裡結束，別的元件依新內容開始的 effect——例如 acrylic-goods 開始重組場景——都跑過）。
+  - 新的 `useAfterImageSaves(handler)` → `[run, waiting]`：工具自己的輸出鈕；有在存的圖時先等、再等一次畫面更新，用最新的 handler 跑（`waiting` 讓按鈕轉圈）。
+- `core/imagefx` 的 `loadImageFiles` 自己登記（map-fx、screenshot-fx）。
+- `PENDING_STALLED_NOTICE` 的說明改成「…可能不含剛加入或剛套用的圖」。
+
+#### 8.3.2 各工具（登記的工作要包含寫進內容那一步）
+
+- **加圖函式自己登記**（大部分）：`export function addFiles(f) { return pageImageSaves().track(addFilesNow(f)); }`，選檔、拖放、貼上、範例都經過它。
+- **拖放區的回呼回傳 promise**：`onFiles={(f) => load(f)}`（不要 `void`）。
+- **pickFiles**：選檔視窗開著的時間不登記，選好之後那段（含寫進內容）才登記；回傳 id 給呼叫的人寫進內容的改成把「寫進去」也放進登記的那段
+  （ccfolia-batch、scenario-text 的 `pickOneImage(area, apply)`）。
+- **工具自己的輸出**：讀 store 的在讀之前 `imageSavesToWait()`；讀畫面上的值（閉包、hook 讀好的圖）的用 `useAfterImageSaves`；
+  複製圖片（剪貼簿收 `Promise<Blob>`）在交出去的 promise 裡等（等的期間不會失去按鍵的手勢），要讀畫面上的值時再 `useNextCommit`。
+
+### 8.4 沒修的與限制
+
+- 8.2.2、8.2.3 的入口。
+- 工具的「範例圖」按鈕沒有一一盤點：和選檔共用加圖函式的（bg-motion 的圖片切換、bg-remover、card-print…）跟著登記，其他的沒有。
+- 字型、音訊的拖放區也經過共用拖放區（只登記讀檔，FontPicker、AudioFile 的回呼本來就回傳 promise 的會登記），等到上限的提示字是「圖片」。
+- color-palette 配色卡的自動取色在照片換上之後 0.15 秒才算（防抖），等完存的 PNG／GIF 照片是新的、顏色可能還是舊的；和以前「換上之後馬上存」一樣，這次沒改。
+
+### 8.5 D 項（需主控確認）
+
+| D | 項目 | 做法 |
+|---|---|---|
+| D-a | 共用拖放區自動登記回呼回傳的 promise | 不另外加 prop：回呼回傳 promise 就登記（本來就是 async 的 acrylic-goods、skill-card、table-buttons 的底圖、id-ticket 的 SF、message-box、FontPicker 不用改就會等）。代價：回傳的 promise 不可以包含等使用者回答、或自己會等 `pageImageSaves` 的輸出——table-buttons「接到房間 ZIP」的 FileDrop（拖的是要接上去的 ZIP，處理本身是輸出）改成不回傳，不然自己等自己到上限；room-zip 的視窗拖放開 ZIP 的那條不回傳。 |
+| D-b | 共用的專案選單、匯出面板一律等這一頁的加圖 | 不必每個工具給 `pending`；沒有在存的圖時和以前一樣同一輪就輸出。 |
+| D-c | 等過之後用下一次畫面更新的 props | ProjectMenu 的 getData／getFiles／beforeSave／檔名、ExportPanel 的 onExport 換成等完那次畫面更新的一份；沒有等的時候就是按下時那一份（和以前相同）。 |
+| D-d | 第一批的 `imageSaves` 合併 | coc-sheet、obs-tachie、height-board、rank-chart、relation-chart、pair-maker 的 `imageSaves` 就是 `pageImageSaves()`：obs-tachie 第 3 步的停用也涵蓋上傳與網址（規格 D21，提醒的字改成也適用加圖）。 |
+| D-e | 等待時的樣子 | 匯出面板的進度「圖片處理中」；專案選單照舊「準備專案檔中…」；工具自己的下載鈕在按下之後等的期間轉圈（ai-fail、bg-motion、color-palette、polaroid、table-buttons、token-maker、icon-maker：規格各加一項）；沒有轉圈的輸出只是晚一點才下載。 |
+| D-f | `PENDING_STALLED_NOTICE` 的說明 | 「等了 30 秒還沒存好，這次輸出的內容可能不含剛加入或剛套用的圖。」（以前是「剛套用的圖」）。 |
+| D-g | color-palette 的自動取色 | 不等防抖（見 8.4）。要等的話得把取色移出 effect，留給主控決定。 |
+| D-h | lyric-fx 背景圖的換上 | 以前寫進設定之後，畫面用的背景圖由 effect 換（`syncBackground`）；等完匯出時可能還是舊圖。改成加入時先換好畫面用的背景圖（同 music-frame 的封面）再寫進設定，同一張 `syncBackground` 不重做。 |
+| D-i | scenario-editor 的 `pickImage` | 呼叫的地方（7 處）拿到圖之後同步寫進文件：登記到下一輪（`setTimeout` 0）才結束，存檔不會插在讀好與寫進去之間，不用改 7 個呼叫的地方。 |
+| D-j | 會問使用者的加圖 | relation-chart 的頭像框上傳（大檔會問）、token-maker 讀圖（嵌了設定的 PNG 會問）整段登記：問的對話框開著時擋住畫面不能輸出；超過 30 秒才回答時狀態是 stalled，回答完做完就回到 idle。 |
+| D-k | `useAfterImageSaves`、`useNextCommit` 放總入口 | 新元件一律放總入口（DESIGN 4.0）。 |
+| D-l | 工具的加圖函式自己登記時的錯誤 | `track` 回傳原本的 promise，同第一批；呼叫的人 `void` 它時，登記用的 `then` 已經接住失敗，沒料到的例外不再是主控台的「未處理的錯誤」（加圖函式本來都自己接住、通知）。共用拖放區那條路照舊丟出（`trackDropWork`）。 |
+
+### 8.6 測試
+
+- 單元：`tests/unit/storage-pending.test.ts` 加 3 項（`pageImageSaves` 同一份、`imageSavesToWait` 沒事時 null、等到上限回傳 false 之後回到 idle、`isPromiseLike`）。
+- 元件：`tests/components/image-saves-wait.test.tsx`（8 項：FileDrop 回呼回傳 promise 時等到結束、同步回呼只登記讀檔、`readNow={false}` 同步時不登記；ImageDrop、WindowDrop；
+  ProjectMenu 不給 pending 也等、等完用新的 getFiles 存成 ZIP；ExportPanel「圖片處理中」、等完用新的 onExport；`useAfterImageSaves`；InteractiveHtmlDialog）。
+- e2e：`tests/e2e/drop-wait.spec.ts`（7 項；`tests/helpers/slowSave.ts` 加 `installSlowRead`／`slowRead`：讀檔、解碼多等 0.5 秒）。
+  ai-fail 選照片 → 存專案檔、id-ticket 選照片 → 匯出面板 PNG、polaroid 換照片 → 下載 PNG、char-chart 視窗拖放 → 下載 PNG、captcha-card 貼上 → 存專案檔、
+  qr-maker 換圖 → Ctrl＋S：**改版前的建置 6 項全部失敗**（拿到加圖前的內容），改版後全過；第 7 項（讀不了的檔馬上存專案檔不會卡住、不提示）改版前後都過。
+- 上限（30 秒）用單元測試驗（假的計時器）。
+
+### 8.7 沒有在存的圖時輸出不變
+
+改版前（`8c08ecc` 的建置）與改版後各做一次同樣的操作（選一張圖、等存好再輸出），逐位元組比（不提交的 `up-1210/impl-dropwait/scan/dump.cjs`）：
+ai-fail、polaroid、char-chart、qr-maker、id-ticket、review-grid、handout-maker、token-maker、clue-map、card-print、gif-combiner、social-post、vhs-frame、
+character-select、pl-profile 的專案檔（`savedAt` 以外），ai-fail、polaroid、char-chart、review-grid 的下載 PNG，qr-maker 的 Ctrl＋S，id-ticket、handout-maker、vhs-frame
+的匯出面板 PNG。23 個檔案裡 **18 個逐位元組相同**；card-print、character-select、gif-combiner、handout-maker 的 `project.json` 只差每次新產生的卡片、角色、圖層的 id；
+vhs-frame 的 PNG 同一份建置跑兩次也不同（畫面上的時間），不比。共用拖放區、專案選單、匯出面板在沒有工作時走的是和以前相同的同步路徑
+（元件測試：沒有在存的圖時同一輪就存、就呼叫 `onExport`；`useAfterImageSaves` 同步回傳）。
+
+### 8.8 驗證重點（給驗證者）
+
+- 改版前後：存圖拉長時每一處馬上輸出有沒有那張圖（掃描與 e2e 的做法見 8.2、8.6）。
+- 沒有在存的圖時輸出逐位元組相同、不多等（8.7）。
+- 存圖失敗、壞圖不卡（e2e 第 7 項）；永遠不結束時 30 秒照常輸出並提示（單元測試）。
+- 共用拖放區自動登記回呼回傳的 promise（D-a）有沒有把等使用者回答、或輸出本身也算進去。

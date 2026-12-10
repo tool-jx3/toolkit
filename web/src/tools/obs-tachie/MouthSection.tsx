@@ -21,7 +21,7 @@ import type { ImageInputState } from './ImageSection';
 import { type ImageResult, imageFromFile, imageFromUrl } from './images';
 import { aspectMismatch } from './logic';
 import { MOUTH_COUNTS, mouthCountOf, mouthStepMs, type Preset } from './model';
-import { addImage, useImageSize, useImageSrc, useImages } from './store';
+import { addImage, imageSaves, useImageSize, useImageSrc, useImages } from './store';
 import { S } from './strings';
 
 type Msg = { tone: NoticeTone; text: string } | null;
@@ -38,7 +38,9 @@ export function MouthSection({ preset, input }: { preset: Preset; input: ImageIn
   const [saveWarn, setSaveWarn] = useState(false);
   const busyRef = useRef(false);
 
-  const run = async (task: () => Promise<ImageResult>) => {
+  /* 讀圖、存進 IndexedDB、換上的這段登記在 imageSaves（存專案檔前等它、第 3 步的輸出停用；2026-12-10） */
+  const run = (task: () => Promise<ImageResult>) => imageSaves.track(runNow(task));
+  const runNow = async (task: () => Promise<ImageResult>) => {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);

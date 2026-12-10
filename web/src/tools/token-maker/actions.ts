@@ -7,6 +7,7 @@ import { ImageLoadError, splitImageFiles } from '@/core/assets';
 import { uniqueFileName, zipFiles } from '@/core/files';
 import { ensureFont } from '@/core/fonts';
 import { canvasToBlob } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import { autoColor } from './autocolor';
 import { detectInner } from './custom';
 import {
@@ -213,8 +214,16 @@ async function restoreEmbedded(
 /**
  * 讀圖（選檔、拖放、貼上）：每張圖一個新的棋子（名單），選取第一個新的；嵌了設定的 PNG 先問要不要開成可以再編輯的棋子。
  * 讀不了的、不是圖片的列在同一則通知裡。打開「讀入時自動選出主體」時接著自動選。
+ * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
  */
-export async function loadImageFiles(
+export function loadImageFiles(
+  files: readonly File[],
+  ask: (count: number) => Promise<EmbedChoice> = async () => 'open',
+): Promise<BatchNotice | null> {
+  return pageImageSaves().track(loadImageFilesNow(files, ask));
+}
+
+async function loadImageFilesNow(
   files: readonly File[],
   ask: (count: number) => Promise<EmbedChoice> = async () => 'open',
 ): Promise<BatchNotice | null> {
@@ -305,8 +314,15 @@ export async function loadImageFiles(
   };
 }
 
-/** 換掉目前棋子的圖片 */
-export async function replaceCurrentImage(file: File): Promise<BatchNotice | null> {
+/**
+ * 換掉目前棋子的圖片。
+ * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function replaceCurrentImage(file: File): Promise<BatchNotice | null> {
+  return pageImageSaves().track(replaceCurrentImageNow(file));
+}
+
+async function replaceCurrentImageNow(file: File): Promise<BatchNotice | null> {
   const token = currentToken();
   if (!token) return loadImageFiles([file]);
   try {
@@ -843,8 +859,15 @@ export async function changeMask(
   return null;
 }
 
-/** 讀入遮罩圖（拉伸到圖片的範圍；有透明的用透明度、否則用亮度） */
-export async function loadMaskFile(file: File): Promise<BatchNotice> {
+/**
+ * 讀入遮罩圖（拉伸到圖片的範圍；有透明的用透明度、否則用亮度）
+ * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function loadMaskFile(file: File): Promise<BatchNotice> {
+  return pageImageSaves().track(loadMaskFileNow(file));
+}
+
+async function loadMaskFileNow(file: File): Promise<BatchNotice> {
   const token = currentToken();
   if (!token?.image) return { title: S.noImageYet, tone: 'warning' };
   const size = maskSizeFor(token.image);
@@ -1010,9 +1033,15 @@ export async function zipTokens(
   return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/zip' });
 }
 
-/* ---------- 自訂外框、自訂遮罩、自動配色 ---------- */
+/* ---------- 自訂外框、自訂遮罩、自動配色 ----------。
+ * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
 
-export async function loadCustomFrame(file: File): Promise<BatchNotice> {
+export function loadCustomFrame(file: File): Promise<BatchNotice> {
+  return pageImageSaves().track(loadCustomFrameNow(file));
+}
+
+async function loadCustomFrameNow(file: File): Promise<BatchNotice> {
   try {
     const r = await storeImage(file);
     const bmp = await assets.bitmap(r.ref.id);
@@ -1029,7 +1058,11 @@ export async function loadCustomFrame(file: File): Promise<BatchNotice> {
   }
 }
 
-export async function loadCustomMaskFile(file: File): Promise<BatchNotice> {
+export function loadCustomMaskFile(file: File): Promise<BatchNotice> {
+  return pageImageSaves().track(loadCustomMaskFileNow(file));
+}
+
+async function loadCustomMaskFileNow(file: File): Promise<BatchNotice> {
   try {
     const r = await storeImage(file);
     const c = await loadCustomMask(r.ref.id);

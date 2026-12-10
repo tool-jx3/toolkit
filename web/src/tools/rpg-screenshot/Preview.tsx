@@ -20,6 +20,7 @@ import {
 } from 'react';
 import { useAssetImage } from '@/core/assets';
 import { copyImage } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import {
   Button,
   cn,
@@ -30,6 +31,7 @@ import {
   IconButton,
   Stage,
   Toggle,
+  useNextCommit,
   useToast,
   useWebpSupport,
 } from '@/ui';
@@ -635,6 +637,7 @@ export function Preview({
   onSample: () => void;
 }) {
   const toast = useToast();
+  const nextCommit = useNextCommit();
   const prefs = usePrefs((p) => p.data);
   const doc = useDoc((st) => st.data);
   const page = useLive((l) => l.page);
@@ -699,6 +702,27 @@ export function Preview({
   );
 
   const copy = async () => {
+    /*
+     * 剛換的背景、臉圖還在存時：先等它換上、畫面拿到新圖再做（剪貼簿收的是 promise，等的期間不會失去手勢；2026-12-10）
+     */
+    const wait = imageSavesToWait();
+    if (wait) {
+      const r = await copyImage(
+        (async () => {
+          if (!(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+          await nextCommit();
+          const now = handle.current?.images();
+          if (!now?.bg) throw new Error(S.needBackground);
+          return pngBlob(docNow(), useLive.getState().page, now, Math.min(3, prefsNow().scale));
+        })(),
+      );
+      toast(
+        r.ok
+          ? { title: S.copied, tone: 'success', replace: true }
+          : { title: S.copyFailed, tone: 'warning', replace: true },
+      );
+      return;
+    }
     const imgs = handle.current?.images();
     if (!imgs?.bg) {
       toast({ title: S.needBackground, tone: 'warning', replace: true });

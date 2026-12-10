@@ -3,7 +3,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import { copyImage, downloadBlob } from '@/core/files';
 import { canvasToBlob, loadImage } from '@/core/image';
 import type { Box } from '@/core/layout';
-import { createToolStore } from '@/core/storage';
+import { createToolStore, imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import {
   Button,
   Field,
@@ -16,6 +16,8 @@ import {
   TextInput,
   ThumbChoice,
   ToolShell,
+  useAfterImageSaves,
+  useNextCommit,
   useToast,
 } from '@/ui';
 import { LayoutEditor, type LayoutItem } from '@/ui/LayoutEditor';
@@ -145,6 +147,9 @@ function Summary({ s, selected }: { s: IconSettings; selected: ItemId | null }) 
 /** 下載 PNG 與複製圖片（規格 F29～F31）：另開一張 1024 畫布，用同一段繪圖程式畫 */
 function OutputButtons({ image }: { image: IconImage | null }) {
   const toast = useToast();
+  const nextCommit = useNextCommit();
+  const latestImage = useRef(image);
+  latestImage.current = image;
   const download = async () => {
     try {
       const c = await renderIcon(useIcon.getState().data, image);
@@ -159,7 +164,16 @@ function OutputButtons({ image }: { image: IconImage | null }) {
   };
   const copy = async () => {
     /* Safari 要在點擊當下呼叫剪貼簿：直接把產生中的 Promise 交出去 */
-    const blob = renderIcon(useIcon.getState().data, image).then((c) => canvasToBlob(c));
+    const wait = imageSavesToWait();
+    const blob = wait
+      ? /* 剛選的圖還在讀：在交出去的 Promise 裡等它換上、畫面拿到新圖再畫（2026-12-10） */
+        (async () => {
+          if (!(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+          await nextCommit();
+          const c = await renderIcon(useIcon.getState().data, latestImage.current);
+          return canvasToBlob(c);
+        })()
+      : renderIcon(useIcon.getState().data, image).then((c) => canvasToBlob(c));
     const r = await copyImage(blob);
     toast(
       r.ok
@@ -167,12 +181,19 @@ function OutputButtons({ image }: { image: IconImage | null }) {
         : { title: S.copyFailed, description: S.copyFailedHint, tone: 'warning' },
     );
   };
+  /* 剛選的圖還在讀時先等它換上，再用新的圖下載（2026-12-10） */
+  const [downloadNow, waiting] = useAfterImageSaves(download);
   return (
     <div className="ml-auto flex flex-wrap gap-2">
       <Button icon={<Copy />} onClick={() => void copy()}>
         {S.copy}
       </Button>
-      <Button variant="primary" icon={<Download />} onClick={() => void download()}>
+      <Button
+        variant="primary"
+        icon={<Download />}
+        loading={waiting}
+        onClick={() => void downloadNow()}
+      >
         {S.download}
       </Button>
     </div>

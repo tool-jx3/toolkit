@@ -15,6 +15,7 @@ import {
   Field,
   Segmented,
   TextOutputPanel,
+  useAfterImageSaves,
   useToast,
 } from '@/ui';
 import { ShareLinkDialog } from '@/ui/InteractiveHtmlDialog';
@@ -147,9 +148,11 @@ export function ImagesPreview({
       image;
     return renderImage(fresh, scale, avatar);
   };
+  /* 剛換的頭像還在存時先等它換上，再用新的內容畫（下載、複製都是；2026-12-10） */
+  const [renderLatest] = useAfterImageSaves(render);
   const save = async (image: CardImage) => {
     try {
-      const canvas = await render(image);
+      const canvas = await renderLatest(image);
       const name = imageFileName(data, image.kind);
       downloadBlob(await canvasToBlob(canvas), name);
       toast({ title: S.toast.downloaded, description: name, tone: 'success' });
@@ -168,7 +171,7 @@ export function ImagesPreview({
     }
   };
   const copy = async (image: CardImage) => {
-    const r = await copyImage(render(image).then((c) => canvasToBlob(c)));
+    const r = await copyImage(Promise.resolve(renderLatest(image)).then((c) => canvasToBlob(c)));
     toast(
       r.ok
         ? { title: S.toast.copiedImage, tone: 'success' }

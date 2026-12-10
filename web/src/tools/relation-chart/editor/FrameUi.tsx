@@ -8,6 +8,7 @@ import { Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { downloadBlob, pickFiles } from '@/core/files';
 import { canvasToBlob, makeCanvas } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import { Dialog, IconButton, Select, TextInput, useConfirm } from '@/ui';
 import { FRAME_SCALE, frameRefSource, frameSource, type SheetCtx, sheetCtx } from '../engine/geom';
 import { allChars } from '../model/timeline';
@@ -135,6 +136,15 @@ export async function uploadFrames(
 ): Promise<void> {
   const files = await pickFiles({ accept: 'image/*', multiple: true });
   if (!files.length) return;
+  /* 選好之後存圖、加進框清單的這段登記在 pageImageSaves（匯出、存檔前會等它；2026-12-10） */
+  await pageImageSaves().track(addFrameFiles(files, notify, ask));
+}
+
+async function addFrameFiles(
+  files: readonly File[],
+  notify: (m: string, warn?: boolean) => void,
+  ask: (m: string) => Promise<boolean>,
+): Promise<void> {
   let total = await frameBytes(projectNow().frames);
   const have = new Set(projectNow().frames.map((f) => f.id));
   const items: FrameItem[] = [];

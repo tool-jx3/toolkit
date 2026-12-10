@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { copyImage, downloadBlob, pickFiles } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { getTool, hrefToTool } from '@/registry';
 import {
   Button,
@@ -38,6 +39,7 @@ import {
   Show,
   Slider,
   Toggle,
+  useAfterImageSaves,
   useToast,
   useWebpSupport,
 } from '@/ui';
@@ -1451,9 +1453,22 @@ export function ExportTab() {
       setBusy(false);
     }
   };
+  /* 剛換的圖還在存時先等它換上，再用新的棋子畫（2026-12-10） */
+  const [downloadNow, waiting] = useAfterImageSaves(download);
   const copy = async () => {
     if (!token?.image) return;
-    const r = await copyImage(renderTokenBlob(token, look, N, 'png'));
+    /* 複製：剪貼簿收的是 promise，在裡面等（等的期間不會失去手勢）、等完讀目前的棋子 */
+    const wait = imageSavesToWait();
+    const r = await copyImage(
+      wait
+        ? wait.then((done) => {
+            if (!done) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+            const now = currentToken();
+            if (!now?.image) throw new Error(S.exportFailed);
+            return renderTokenBlob(now, docNow().look, N, 'png');
+          })
+        : renderTokenBlob(token, look, N, 'png'),
+    );
     toast(
       r.ok
         ? { title: S.copied, tone: 'success', replace: true }
@@ -1517,9 +1532,9 @@ export function ExportTab() {
         <Button
           variant="primary"
           icon={<Download />}
-          loading={busy}
+          loading={busy || waiting}
           disabled={!token?.image}
-          onClick={download}
+          onClick={() => void downloadNow()}
         >
           {format === 'webp' ? S.downloadWebp : S.download}
         </Button>
@@ -1550,6 +1565,9 @@ function BatchExport({ N, format, embed }: { N: number; format: 'png' | 'webp'; 
   const ready = tokens.filter((t) => t.image).length;
   const run = async (kind: 'all' | 'set') => {
     if (progress) return;
+    /* 剛讀進來的圖還在存時先寫進名單（沒有時不等；2026-12-10） */
+    const wait = imageSavesToWait();
+    if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
     const look = docNow().look;
     const list = docNow().tokens;
     const cur = currentToken();

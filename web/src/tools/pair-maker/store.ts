@@ -7,7 +7,7 @@
 import { create } from 'zustand';
 import { createAssetStore } from '@/core/assets';
 import { makeCanvas } from '@/core/image';
-import { createPendingWork, createToolStore, type ToolStore } from '@/core/storage';
+import { createToolStore, pageImageSaves, type ToolStore } from '@/core/storage';
 import {
   DRAFT_VERSION,
   type Draft,
@@ -31,8 +31,9 @@ const stores = new Map<string, ToolStore<Draft>>();
  * （裁切對話框按下就關了）。下載 PNG／PDF 前先等它們（outputDraft），下載的才是剛套用的圖——
  * 以前套用後馬上按下載（機器忙時一兩秒內都算），輸出的還是套用前的內容（e2e 偶發失敗）。
  * 存專案檔（專案選單的 pending）、存進存檔槽前也等（2026-12-09 同類問題一批）。做法搬到共用的 createPendingWork。
+ * 2026-12-10 起就是這一頁共用的 `pageImageSaves()`：選檔、拖放、貼上之後還在存的圖也一起等（沒有對話框的加圖）。
  */
-export const imageSaves = createPendingWork();
+export const imageSaves = pageImageSaves();
 
 /** 登記一段「存圖、寫進內容」的工作（回傳原本的 promise） */
 export function trackImageSave<T>(work: Promise<T>): Promise<T> {

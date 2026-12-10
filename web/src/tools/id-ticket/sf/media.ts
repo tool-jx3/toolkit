@@ -5,6 +5,7 @@
  */
 import { addImageFile, addImageFiles, splitImageFiles } from '@/core/assets';
 import type { Rect } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import { PHOTO_MAX_SIDE } from '../media';
 import {
   addElement,
@@ -65,8 +66,18 @@ export function closeCrop(): void {
 /** 打開裝飾圖的裁切（從目前的裁切開始） */
 export const cropElement = (id: string): Promise<boolean> => openElementCrop(id, false);
 
-/** 放入裝飾圖（一次好幾張；放在這一款的標誌位置或卡片中央，依序打開裁切） */
-export async function loadElementFiles(
+/**
+ * 放入裝飾圖（一次好幾張；放在這一款的標誌位置或卡片中央，依序打開裁切）
+ * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function loadElementFiles(
+  files: readonly File[],
+  spot: { x: number; y: number; size: number } | null,
+): Promise<Notice | null> {
+  return pageImageSaves().track(loadElementFilesNow(files, spot));
+}
+
+async function loadElementFilesNow(
   files: readonly File[],
   spot: { x: number; y: number; size: number } | null,
 ): Promise<Notice | null> {
@@ -142,8 +153,15 @@ export function applyElementCrop(id: string, crop: CropFrac, fresh: boolean): vo
 
 /* ---------- 執照的自訂圖示 ---------- */
 
-/** 選一張圖當執照的圖示：放進資產庫，打開方形裁切（從中央的正方形開始） */
-export async function loadLicenseIcon(key: string, file: File): Promise<Notice | null> {
+/**
+ * 選一張圖當執照的圖示：放進資產庫，打開方形裁切（從中央的正方形開始）
+ * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function loadLicenseIcon(key: string, file: File): Promise<Notice | null> {
+  return pageImageSaves().track(loadLicenseIconNow(key, file));
+}
+
+async function loadLicenseIconNow(key: string, file: File): Promise<Notice | null> {
   try {
     const added = await addImageFile(assets, file, { maxSide: PHOTO_MAX_SIDE });
     const { width: w, height: h } = added.ref;
@@ -173,9 +191,18 @@ export async function cropLicenseIcon(key: string): Promise<boolean> {
 export const applyLicenseCrop = (key: string, crop: CropFrac): void =>
   setLicenseIconCrop(key, crop);
 
-/* ---------- 浮水印的圖片 ---------- */
+/* ---------- 浮水印的圖片 ----------。
+ * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
 
-export async function loadWatermarkImage(
+export function loadWatermarkImage(
+  file: File,
+  set: (patch: Partial<SfWatermark>) => void = setWatermark,
+): Promise<Notice | null> {
+  return pageImageSaves().track(loadWatermarkImageNow(file, set));
+}
+
+async function loadWatermarkImageNow(
   file: File,
   set: (patch: Partial<SfWatermark>) => void = setWatermark,
 ): Promise<Notice | null> {

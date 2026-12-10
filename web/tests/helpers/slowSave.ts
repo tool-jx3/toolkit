@@ -69,6 +69,43 @@ export async function installSlowSave(page: Page): Promise<void> {
   });
 }
 
+/**
+ * 讀檔、解碼也變慢（「沒有對話框的加圖」的 e2e，2026-12-10）：拖放、選檔、貼上之後的讀檔（`Blob.arrayBuffer`，
+ * 拖放區的 filesInMemory、資產庫的 add）與解碼（`createImageBitmap`）各多等 ms 毫秒。installSlowSave 之後再裝；
+ * slowRead(page, ms) 打開、0 關掉。
+ */
+export async function installSlowRead(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __slowReadMs: number };
+    w.__slowReadMs = 0;
+    const later = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    const arrayBuffer = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = async function (this: Blob) {
+      const ms = w.__slowReadMs;
+      const r = await arrayBuffer.call(this);
+      if (ms) await later(ms);
+      return r;
+    };
+    const decode = window.createImageBitmap;
+    window.createImageBitmap = async function (
+      this: unknown,
+      ...args: Parameters<typeof createImageBitmap>
+    ) {
+      const ms = w.__slowReadMs;
+      const r = await (decode as (...a: unknown[]) => Promise<ImageBitmap>).apply(window, args);
+      if (ms) await later(ms);
+      return r;
+    } as typeof createImageBitmap;
+  });
+}
+
+/** 打開（ms > 0）或關掉（0）讀檔、解碼變慢 */
+export async function slowRead(page: Page, ms: number): Promise<void> {
+  await page.evaluate((v) => {
+    (window as unknown as { __slowReadMs: number }).__slowReadMs = v;
+  }, ms);
+}
+
 /** 打開（ms > 0）或關掉（0）存圖變慢 */
 export async function slowSave(page: Page, ms: number): Promise<void> {
   await page.evaluate((v) => {

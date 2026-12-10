@@ -381,7 +381,7 @@ export function SceneTab() {
           buttonLabel={S.scene.choose}
           hint={S.scene.dropHint}
           filterByAccept={false}
-          onFiles={(files) => void addFiles(files)}
+          onFiles={(files) => addFiles(files)}
         />
         <UrlField
           label={S.scene.urlLabel}
@@ -607,7 +607,7 @@ function ClueImageField({ spot }: { spot: Spot }) {
             label={S.spot.imageDrop}
             buttonLabel={S.spot.imageChoose}
             filterByAccept={false}
-            onFiles={(files) => void addFiles(files)}
+            onFiles={(files) => addFiles(files)}
           />
           <UrlField
             label={S.spot.imageUrlLabel}

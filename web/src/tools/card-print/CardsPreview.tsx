@@ -2,7 +2,8 @@
  * 卡牌的預覽：一張紙的正面或背面（和 PDF 同一份版面計畫，用縮小的圖畫在 canvas 上）＋換張紙＋下載 PDF。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { isAbortError } from '@/core/encode/cancel';
+import { isAbortError, throwIfAborted } from '@/core/encode/cancel';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Notice, Segmented, Stage, useToast } from '@/ui';
 import { CardsPdfError } from './cardsPdf';
 import { exportCards, MissingImagesError, savePdf } from './exporter';
@@ -177,6 +178,10 @@ export function CardsPreview() {
     abort.current = ac;
     setExportState({ running: true, done: 0, total: pages });
     try {
+      /* 剛加進來、還在存的圖先寫進卡片清單（沒有時不等；2026-12-10） */
+      const wait = imageSavesToWait();
+      if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+      throwIfAborted(ac.signal);
       const r = await exportCards(
         { ...docNow() },
         {

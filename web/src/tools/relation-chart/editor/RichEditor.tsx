@@ -30,6 +30,7 @@ import {
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { addImageFile } from '@/core/assets';
 import { pickFiles } from '@/core/files';
+import { pageImageSaves } from '@/core/storage';
 import { Button, TextInput, useToast } from '@/ui';
 import { richDocCss, richIsEmpty, sanitizeRichHtml } from '../logic/rich';
 import { richImageIds } from '../model/normalize';
@@ -415,7 +416,9 @@ export function RichEditor({
     } else tbl.remove();
     queue();
   };
-  const insertImage = async (blob: Blob) => {
+  /* 存圖、插進內文的這段登記在 pageImageSaves（匯出、存檔前會等它；2026-12-10） */
+  const insertImage = (blob: Blob) => pageImageSaves().track(insertImageNow(blob));
+  const insertImageNow = async (blob: Blob) => {
     try {
       const r = await addImageFile(assets, blob, { maxSide: IMG_MAX });
       const u = await assets.url(r.ref.id);
