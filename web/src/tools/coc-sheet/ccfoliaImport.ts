@@ -70,7 +70,7 @@ const DERIVED_CHECKS = new Set<string>([
 /**
  * 6 版：原作（TRPG_Char_Maker，MIT）的基本技能名稱（日文）→ 本站 6 版的預設技能（鍵）。原作輸出的角色資料讀進來時填進同一列。
  */
-const UPSTREAM_NAMES_6: Readonly<Record<string, string>> = {
+export const UPSTREAM_NAMES_6: Readonly<Record<string, string>> = {
   こぶし: 'fist',
   キック: 'kick',
   頭突き: 'headButt',
@@ -172,7 +172,7 @@ export function damageFromCommand(expr: string, negDb = false): string {
     .replace(/\{(DB|STR|CON|POW|DEX|APP|SIZ|INT|EDU|HP|MP|SAN)\}/gi, '$1');
 }
 
-interface Parsed {
+export interface Parsed {
   name: string;
   params: CcfoliaParam[];
   status: CcfoliaStatus[];
@@ -180,7 +180,8 @@ interface Parsed {
   memo: string;
 }
 
-function parseInput(text: string): Parsed | null {
+/** 讀入的文字：剪貼簿 JSON、只有 data 的 JSON 或聊天面板的文字（整形聊天面板也用；讀不懂時 null） */
+export function parseInput(text: string): Parsed | null {
   const t = text.trim();
   if (!t) return null;
   if (t.startsWith('{')) {

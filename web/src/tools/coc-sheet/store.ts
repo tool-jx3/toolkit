@@ -131,6 +131,8 @@ export interface ViewState {
   pngScale: number;
   /** 匯出的 PNG 嵌入角色卡（2026-12-05；只在開著時有這個欄位） */
   pngEmbed?: true;
+  /** 整形聊天面板的選項（2026-12-10；只在和預設不同時有這個欄位，讀的時候用 sanitizeFormatOptions 整理） */
+  paletteFormat?: unknown;
 }
 
 const viewSaved = readLocal(VIEW_KEY) !== null;
