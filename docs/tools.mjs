@@ -712,6 +712,16 @@ export const TOOL_DOCS = {
     attribution:
       '[Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker)（MIT；內建的遭遇表等「All non-SRD content reserved」的內容不沿用；5e 的 XP 數值取自 SRD 5.2.1，CC BY 4.0）',
   },
+  /* coc-chase 還沒上線（registry 是 next）：上線時取消註解，並在 ORDER.readmeList 的 'explore-turns' 後面加上 'coc-chase'。
+  'coc-chase': {
+    readme:
+      '《克蘇魯的呼喚》7 版追逐的 KP 面板：速度檢定與開始前的逃脫、地點軌（朗讀文字、地點之間的險境與障礙、隨機險境）、依 DEX 的行動順序與對抗 DEX、移動行動與欠下的行動、謹慎的獎勵骰、衝突、載具的全速前進與衝撞、乘客導航、中途加入；另有《Keeper Companion》的移動點數簡易規則（失去 1D6、花幸運、孤注一擲）。面板內擲骰，或複製 CCFOLIA 的擲骰指令讓玩家擲、再填回骰值；每一步寫進日誌、都能復原；常用的人物與載具存進卡庫（也能貼上 CCFOLIA 的角色資料），地點與 NPC 存成準備檔，讀得懂 coc-chase-manager 的檔案',
+    sources:
+      '[mkapornaky/coc-chase-manager](https://github.com/mkapornaky/coc-chase-manager)、[ModifyGG-cyber/coc7-mvp-chase](https://github.com/ModifyGG-cyber/coc7-mvp-chase)（簡易規則）',
+    attribution:
+      '[mkapornaky/coc-chase-manager](https://github.com/mkapornaky/coc-chase-manager)（MIT；標準規則）、[ModifyGG-cyber/coc7-mvp-chase](https://github.com/ModifyGG-cyber/coc7-mvp-chase)（MIT；簡易規則）；規則速查與範例本站自己寫',
+  },
+  */
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
