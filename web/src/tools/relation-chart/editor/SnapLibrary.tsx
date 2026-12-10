@@ -260,7 +260,7 @@ export function SnapSide() {
           </div>
           <p className="text-xs text-muted">{T.backupHint}</p>
           <p className="text-xs text-muted" data-testid="snap-usage">
-            {T.usage(usage.n, usage.mb)}
+            {T.usage(usage.n, usage.size)}
           </p>
         </>
       ) : (

@@ -1,7 +1,7 @@
 /**
  * 角色配色條產生器：配色卡（規格 1.2；參考 dearmysn1p3r/Colorpalettecard_Maker 的功能，2026-10）。
  * - 角色（立繪）與照片當來源；k-means 自動取 4～6 色（同一張圖同樣的 N 結果相同）；用角色的顏色；
- * - 點色塊設代表色（角色的代表色一起改）；照片上拖曳、滾輪縮放 → 重新取色；
+ * - 點色塊設代表色（角色的代表色一起改）；照片上拖曳、滾輪縮放 → 重新取色；連續的滾輪看滾輪的時間算一步；
  * - 匯出 PNG（兩倍）、GIF（無限循環、色票一列一列出現）、複製 HEX（色名與綜合色）；
  * - 配色條的圖片取色多一個「依顏色分群」（k-means）；
  * - 專案檔（含照片）的存讀；390 寬沒有橫向捲動；1280 與 390 的視覺基準。
@@ -12,6 +12,7 @@ import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
 import type { Bar, Settings } from '../../src/tools/color-palette/logic';
 import { parseGif } from '../helpers/gif';
+import { rollWheel, undoCount } from '../helpers/holdKey';
 import { parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('color-palette') ?? { id: 'color-palette', status: 'next' })}/`;
@@ -151,6 +152,37 @@ test('照片當來源：取出照片裡的顏色與占比；拖曳、滾輪縮�
   expect((await state(page)).card?.columns[0].key).toBe(
     await swatches(page, 1).first().getAttribute('data-hex'),
   );
+  expect(errors).toEqual([]);
+});
+
+test('照片的位置：連續的滾輪看滾輪事件的時間併成一步；兩串之間停頓是兩步（F79、D32）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await mode(page, '配色卡');
+  await column(page, 1).getByRole('radio', { name: '照片' }).click();
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    btn(column(page, 1), '選擇照片').click(),
+  ]);
+  await chooser.setFiles([file('三色.png', await bands())]);
+  const area = page.getByRole('application', { name: '第 1 張照片（拖曳移動、滾輪或兩指縮放）' });
+  await expect(area).toHaveAttribute('data-placement', /^1\.000,/);
+  const zoom = async () => (await state(page)).card?.columns[0].placement.zoom ?? 0;
+  const b = (await area.boundingBox())!;
+  const x = b.x + b.width / 2;
+  const y = b.y + b.height / 2;
+  /*
+   * CDP 帶滾輪的時間每 33 ms 一下、12 下；每一下過 0.5 秒才送到（滾輪排隊、處理得晚，處理的間隔超過 0.4 秒）：
+   * 照滾輪的時間是一串，一步復原（2026-12-10；改版前 12 步）
+   */
+  const n = await rollWheel(page, x, y, { deltaY: -50, gapMs: 500 });
+  await expect.poll(zoom).toBeCloseTo(Math.exp(0.08 * n), 6);
+  expect(await undoCount(page, async () => (await zoom()) === 1)).toBe(1);
+  /* 兩串之間停 0.6 秒（滾輪的時間）：兩步 */
+  await rollWheel(page, x, y, { deltaY: -50, times: [0, 33, 66, 700, 733, 766] });
+  await expect.poll(zoom).toBeCloseTo(Math.exp(0.48), 6);
+  expect(await undoCount(page, async () => (await zoom()) === 1)).toBe(2);
   expect(errors).toEqual([]);
 });
 

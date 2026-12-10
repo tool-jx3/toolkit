@@ -52,7 +52,8 @@
 [azumay-ybk](https://github.com/azumay-ybk) 與
 [mephitrpg](https://github.com/mephitrpg) 與
 [Tetoriapot](https://github.com/Tetoriapot) 與
-[chirorutyoco](https://github.com/chirorutyoco) 等人製作的網頁小工具與開源專案為靈感來源的 100 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[chirorutyoco](https://github.com/chirorutyoco) 與
+[mkapornaky](https://github.com/mkapornaky) 等人製作的網頁小工具與開源專案為靈感來源的 101 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -129,6 +130,7 @@
 | [圖塊地圖編輯器](https://tool-jx3.github.io/toolkit/tools/tile-map/) | 用圖塊一格一格拼戰鬥地圖（每格一張圖，和畫向量圖形的「地圖編輯器」不同）：畫筆、填滿、圖形、選取後搬動與轉向，地面、牆壁、物件分圖層；內建簡易地形與 Kenney 的地城圖塊，也能匯入自己的圖塊表；匯出 VTT 用的 PNG，或照實際格子尺寸分頁的列印 PDF |
 | [先攻與戰鬥追蹤](https://tool-jx3.github.io/toolkit/tools/combat-tracker/) | 跑團戰鬥時記先攻順序、輪數、HP 與狀態（CoC、5e、PF2e、DX3 等都能用）：同名的怪物自動編 A、B、C，HP 欄打「-8」就扣血、臨時 HP 先扣，狀態的持續回合自動倒數，5e 的死亡豁免與專注提醒可以關掉；另開視窗給玩家看（不顯示敵人的 HP） |
 | [探索回合與隨機遭遇](https://tool-jx3.github.io/toolkit/tools/explore-turns/) | 跑團時推進時間、擲隨機遭遇的 GM 工具（不限系統：地城探索、荒野旅行、恐怖劇本的廢屋與山中）：每按一次推進一個回合（長度自訂，時間軌與遊戲內的時刻），每 N 回合擲遭遇檢定（1D100／1D20／1D12／1D6 或自訂算式，也收 BCDice 的寫法），命中時從遭遇表抽一列、數量先擲好，處理完之前鎖住下一回合；遭遇表可以有好幾張、自己編、讀入 CSV／JSON；火把、法術等計時器照真實時間或遊戲時間倒數，關掉頁面也照樣算；5e 的 XP 分配（SRD 5.2.1）可以打開，遭遇能一鍵送到先攻與戰鬥追蹤 |
+| [CoC 追逐面板](https://tool-jx3.github.io/toolkit/tools/coc-chase/) | 《克蘇魯的呼喚》7 版追逐的 KP 面板：速度檢定與開始前的逃脫、地點軌（朗讀文字、地點之間的險境與障礙、隨機險境）、依 DEX 的行動順序與對抗 DEX、移動行動與欠下的行動、謹慎的獎勵骰、衝突、載具的全速前進與衝撞、乘客導航、中途加入；另有《Keeper Companion》的移動點數簡易規則（失去 1D6、花幸運、孤注一擲）。面板內擲骰，或複製 CCFOLIA 的擲骰指令讓玩家擲、再填回骰值；每一步寫進日誌、都能復原；常用的人物與載具存進卡庫（也能貼上 CCFOLIA 的角色資料），地點與 NPC 存成準備檔，讀得懂 coc-chase-manager 的檔案 |
 | [5e 速查計算](https://tool-jx3.github.io/toolkit/tools/5e-calc/) | 相容 5e（SRD 5.2.1）的 GM 速查：遭遇的 XP 預算與難度、挑戰等級 0～30 的快速怪物數值、能力值的點數購買與標準數組；怪物與遭遇可以一鍵加進先攻與戰鬥追蹤 |
 | [奇幻隨機產生器](https://tool-jx3.github.io/toolkit/tools/fantasy-gen/) | 跑 5e 等奇幻 TRPG 時臨時要的東西一鍵產生：NPC、委託、陷阱、地點與地名、地標、遺物、法術捲軸、法術書、獨特武器與護甲、寶藏，可以鎖定某一欄重抽，也能自己寫產生器 |
 | [魔法脈繪製工具（翠緑のフローリア）](https://tool-jx3.github.io/toolkit/tools/floria-veins/) | 同人 TRPG『翠緑のフローリア』用的魔法脈繪圖板：在方格上畫直線與多角形、把線圍出來的範圍塗色、標傷害格，PC、BOSS、隨從好幾張畫布一起管理、全員一覽、匯出 PNG，也能讀寫原作工具的資料（只有繪圖功能，不含規則書的內容） |
@@ -258,7 +260,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `grid-maker` | [網格產生器](https://tool-jx3.github.io/toolkit/tools/grid-maker/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io) |
 | `range-ruler` | [距離量尺產生器](https://tool-jx3.github.io/toolkit/tools/range-ruler/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io) |
 | `anime-rig` | [2.5D 動態立繪](https://tool-jx3.github.io/toolkit/tools/anime-rig/) | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)、[shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（手臂與表情圖層） |
-| `coc-sheet` | [CoC 調查員角色卡](https://tool-jx3.github.io/toolkit/tools/coc-sheet/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（參照式聊天面板） |
+| `coc-sheet` | [CoC 調查員角色卡](https://tool-jx3.github.io/toolkit/tools/coc-sheet/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（參照式聊天面板）、[curryudondon/trpg-palette-format](https://github.com/curryudondon/trpg-palette-format)、[Ndo-trpg/CoC6-](https://github.com/Ndo-trpg/CoC6-)（整形聊天面板） |
 | `map-editor` | [地圖編輯器](https://tool-jx3.github.io/toolkit/tools/map-editor/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io) |
 | `ai-fail` | [AI 誤判梗圖產生器](https://tool-jx3.github.io/toolkit/tools/ai-fail/) | [swoonqx/ai-fails-meme-maker](https://github.com/swoonqx/ai-fails-meme-maker) |
 | `discord-color` | [Discord 彩色文字產生器](https://tool-jx3.github.io/toolkit/tools/discord-color/) | [rebane2001／Discord Colored Text Generator](https://gist.github.com/rebane2001/07f2d8e80df053c70a1576d27eabe97c) |
@@ -305,6 +307,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `table-buttons` | [隨機表按鈕產生器](https://tool-jx3.github.io/toolkit/tools/table-buttons/) | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker) |
 | `image-split` | [大圖分割器](https://tool-jx3.github.io/toolkit/tools/image-split/) | [chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool) |
 | `explore-turns` | [探索回合與隨機遭遇](https://tool-jx3.github.io/toolkit/tools/explore-turns/) | [Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker) |
+| `coc-chase` | [CoC 追逐面板](https://tool-jx3.github.io/toolkit/tools/coc-chase/) | [mkapornaky/coc-chase-manager](https://github.com/mkapornaky/coc-chase-manager)、[ModifyGG-cyber/coc7-mvp-chase](https://github.com/ModifyGG-cyber/coc7-mvp-chase)（簡易規則） |
 
 <!-- tools:rewritten:end -->
 

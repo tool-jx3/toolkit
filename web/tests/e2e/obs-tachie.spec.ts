@@ -333,9 +333,12 @@ test.describe('Discord 通話立繪產生器', () => {
     await expect(msg).toHaveText('已設定（已嵌入）。');
     await expect(page.getByTestId('image-size')).toHaveText('10×20px');
 
-    /* 上傳：超過 8 MB、讀不出來 → 錯誤，不改圖片 */
-    await upload(page, Buffer.alloc(8 * 1024 * 1024 + 1), 'big.png');
-    await expect(msg).toContainText('圖片太大');
+    /* 上傳：超過 8 MB（8,000,000 位元組，1 MB＝10⁶；2026-12-10 以前 8 × 1024²）、讀不出來 → 錯誤，不改圖片 */
+    await upload(page, Buffer.alloc(8_000_001), 'big.png');
+    await expect(msg).toHaveText('圖片太大（8.00 MB），上限是 8.00 MB。');
+    /* 剛好 8,000,000：大小過關（內容不是圖，換成讀不出來的錯誤） */
+    await upload(page, Buffer.alloc(8_000_000), 'just.png');
+    await expect(msg).toContainText('讀不出這張圖片');
     await upload(page, Buffer.from('not an image'), 'bad.png');
     await expect(msg).toContainText('讀不出這張圖片');
     await expect(page.getByTestId('image-size')).toHaveText('10×20px');

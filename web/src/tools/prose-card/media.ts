@@ -38,7 +38,7 @@ async function loadImageFilesNow(slot: ImageSlot, files: readonly File[]): Promi
       description: notes.slice(1).join('；') || undefined,
       tone: 'danger',
     };
-  if (first.size > IMAGE_MAX_MB * 1024 * 1024)
+  if (first.size > IMAGE_MAX_MB * 1_000_000)
     return {
       title: S.imageTooBig(first.name),
       description: notes.join('；') || undefined,

@@ -7,7 +7,13 @@
  *   顯示與匯出時才依名稱找圖，之後才放進圖片庫的圖照樣對得上。
  * - `edited` 是 null 時清單跟著輸入重建；第一次手動修改時把整份清單複製到這裡固定下來。
  */
-import { CHARACTER_DEFAULT_COLOR, CHARACTER_DEFAULT_SIZE, isCharacterColor } from '@/ccfolia';
+import {
+  CCFOLIA_IMAGE_MAX_BYTES,
+  CHARACTER_DEFAULT_COLOR,
+  CHARACTER_DEFAULT_SIZE,
+  isCharacterColor,
+} from '@/ccfolia';
+import { formatBytes } from '@/core/files';
 import type { ColumnKind } from './words';
 
 /** 狀態（CCFOLIA 的ステータス）：目前值／最大值 */
@@ -131,8 +137,8 @@ export interface Doc {
   edited: Piece[] | null;
 }
 
-/** CCFOLIA 的圖片上限（5 MB） */
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** CCFOLIA 的圖片上限（5 MB＝5,000,000 位元組，`@/ccfolia`；2026-12-10 以前 5 × 1024²） */
+export const MAX_IMAGE_BYTES = CCFOLIA_IMAGE_MAX_BYTES;
 /** 一個房間 ZIP 最多幾個棋子（CCFOLIA 讀入時一次寫入；原作的觀察） */
 export const MAX_PIECES = 500;
 /** ×N 最多幾個 */
@@ -356,12 +362,8 @@ export function fileStem(fileName: string, fallback: string): string {
   return stem === '' ? fallback : stem;
 }
 
-const MIB = 1024 ** 2;
-/** 大小的寫法：未滿 1 MiB「n KB」（至少 1），其餘「x.x MB」 */
-export function bytesLabel(bytes: number): string {
-  if (bytes >= MIB) return `${(bytes / MIB).toFixed(1)} MB`;
-  return `${Math.round(bytes / 1024) || 1} KB`;
-}
+/** 大小的寫法：共用的 `formatBytes`（1 MB＝10⁶ 位元組；2026-12-10 以前自己以 1024 算「n KB」「x.x MB」） */
+export const bytesLabel = (bytes: number): string => formatBytes(bytes);
 
 /** 檔名用的時間：YYYYMMDD-HHMM（當地時間） */
 export function fileStamp(at = new Date()): string {

@@ -335,11 +335,12 @@ describe('容量壓縮的搜尋（3.6、3.7；第 7 節裁定）', () => {
   });
 
   it('大檔：預估連 32 色都放不下時先試 32 色，放不下就換尺寸（1000×1000 → 80%、32 色只要 5 次）', async () => {
-    /* 雜訊的大小模型：像素數 × log2(色數)；無損約 17.5 MB */
+    /* 雜訊的大小模型：像素數 × log2(色數)；無損約 16.7 MB（2026-12-10 目標改成 10⁶ 為 1 MB，模型跟著 × 10⁶ ÷ 1,048,576，
+       每個組合和目標的比較與以前相同） */
     const size = (a: Attempt) =>
       a.colors === null
-        ? 17_500_000
-        : Math.round(5_100_000 * a.scale ** 2 * (Math.log2(a.colors) / 8));
+        ? 16_689_300
+        : Math.round(4_863_739 * a.scale ** 2 * (Math.log2(a.colors) / 8));
     const tried: string[] = [];
     const r = await searchCompression({
       target: targetBytes(2),
@@ -416,9 +417,13 @@ describe('容量壓縮的搜尋（3.6、3.7；第 7 節裁定）', () => {
     });
   });
 
-  it('1 MB＝1,048,576 位元組；試算卡的格式（F81）', () => {
-    expect(targetBytes(4.8)).toBeCloseTo(5033164.8, 1);
-    expect(formatMb(803672)).toBe('0.77 MB');
+  it('1 MB＝10⁶ 位元組（2026-12-10；以前 1,048,576）；試算卡的格式（F81）', () => {
+    expect(targetBytes(4.8)).toBeCloseTo(4_800_000, 6);
+    expect(targetBytes(2)).toBe(2_000_000);
+    expect(targetBytes(10)).toBe(10_000_000);
+    /* 共用的 formatLimitBytes：MB 兩位小數，未滿 1 MB 時 KB 一位小數（以前一律 MB：「0.77 MB」） */
+    expect(formatMb(803672)).toBe('803.7 KB');
+    expect(formatMb(2_747_000)).toBe('2.75 MB');
     expect(savingPercent(2_747_000, 803_672)).toBe('70.7');
     expect(savingPercent(700, 900)).toBe('0.0');
   });

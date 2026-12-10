@@ -2,7 +2,7 @@
  * 拍立得相框產生器（polaroid）的動作與復原：
  * - 換尺寸：清掉所有筆畫、位移夾回、跑到相框外的貼紙拉回（D12），一步復原；選目前的尺寸不做事；
  * - 換照片：筆畫、貼紙、文字保留，放大回 1、置中；
- * - 放大、拖曳取景、重設位置；連續的滾輪算一步；
+ * - 放大、拖曳取景、重設位置；連續的滾輪看滾輪事件的時間算一步（2026-12-10）；
  * - 筆畫：一筆一步；清除這個圖層、全部清除；顯示／隱藏；上下（清單上層在前）；
  * - 貼紙：加入後選取最後一張並切到移動工具；刪除選取的那張改選最上面的；方向鍵連按算一步；中心夾在相框內。
  */
@@ -16,7 +16,6 @@ import {
   clearLayer,
   commitStroke,
   docNow,
-  flushBurst,
   historyStep,
   initialPen,
   moveLayerInList,
@@ -69,7 +68,6 @@ beforeEach(() => {
     t += 10;
     return t;
   });
-  flushBurst();
   useDoc.getState().replace(initialState());
   useDoc.temporal.getState().clear();
   usePen.getState().replace(initialPen());
@@ -146,17 +144,56 @@ describe('照片（F07～F12）', () => {
     expect(docNow().view).toEqual({ zoom: 1, ox: 0, oy: 0 });
   });
 
-  it('連續的滾輪算一步', () => {
+  it('連續的滾輪：每一下處理得慢也照滾輪的時間併成一步；0.4 秒的邊界、兩串之間停頓是兩步（2026-12-10）', () => {
     applyPhoto(PHOTO);
     const before = steps();
-    wheelPhoto(-100);
-    wheelPhoto(-100);
-    wheelPhoto(-100);
-    expect(docNow().view.zoom).toBeCloseTo(Math.exp(0.45), 10);
-    flushBurst();
+    /* 重畫慢：每一下之間計時器都先跑完（改版前停 0.4 秒才記＝一下一步）；滾輪的時間每 33 ms 一下 */
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    for (let i = 0; i < 12; i++) {
+      wheelPhoto(-10, 1000 + i * 33);
+      vi.advanceTimersByTime(700);
+    }
+    expect(docNow().view.zoom).toBeCloseTo(Math.exp(0.18), 10);
     expect(steps()).toBe(before + 1);
+    /* 和上一下相隔 0.4 秒：還是同一串；0.401 秒：新的一步 */
+    wheelPhoto(-10, 1363 + 400);
+    expect(steps()).toBe(before + 1);
+    wheelPhoto(-10, 1763 + 401);
+    expect(steps()).toBe(before + 2);
+    undo();
+    expect(docNow().view.zoom).toBeCloseTo(Math.exp(0.195), 10);
     undo();
     expect(docNow().view.zoom).toBe(1);
+  });
+
+  it('連續的滾輪：中間有別的變更、復原另算一步；at 沒給時一下一步；夾在上限沒有變化的那一下不開始一串', () => {
+    applyPhoto(PHOTO);
+    const before = steps();
+    wheelPhoto(-10, 1000);
+    /* 中間有別的變更（換文字顏色以外的任何變更都算；這裡是加一筆） */
+    commitStroke('l1', stroke());
+    wheelPhoto(-10, 1033);
+    expect(steps()).toBe(before + 3);
+    /* 還沒停就按復原：退的是這一串（第一下就記好了），之後的滾動另算一串 */
+    undo();
+    expect(docNow().view.zoom).toBeCloseTo(Math.exp(0.015), 10);
+    wheelPhoto(-10, 1066);
+    expect(steps()).toBe(before + 3);
+    undo();
+    expect(docNow().view.zoom).toBeCloseTo(Math.exp(0.015), 10);
+    /* at 沒給（程式）：一下一步 */
+    wheelPhoto(-10);
+    wheelPhoto(-10);
+    expect(steps()).toBe(before + 4);
+    /* 放大到上限（4 倍）：再往上滾沒有變化，不開始一串；接著往下滾是自己一步 */
+    setZoom(4);
+    const top = steps();
+    wheelPhoto(-100, 5000);
+    expect(steps()).toBe(top);
+    wheelPhoto(100, 5033);
+    expect(steps()).toBe(top + 1);
+    undo();
+    expect(docNow().view.zoom).toBe(4);
   });
 });
 
@@ -217,7 +254,6 @@ describe('貼紙（F33～F39、F54）', () => {
     nudgeSticker('s1', 10, 800);
     nudgeSticker('s1', 11, 800);
     nudgeSticker('s1', 12, 800);
-    flushBurst();
     expect(steps()).toBe(before + 1);
     expect(docNow().stickers[0].cx).toBe(12);
   });

@@ -895,7 +895,8 @@ test.describe('地圖工具', () => {
     await (await big).setFiles({
       name: 'big.png',
       mimeType: 'image/png',
-      buffer: Buffer.alloc(4 * 1024 * 1024 + 10),
+      /* 上限 4 MB＝4,000,000 位元組（1 MB＝10⁶；邊界見下一個測試） */
+      buffer: Buffer.alloc(4_000_001),
     });
     await expect(statusMsg(page)).toHaveText('檔案太大（上限 4 MB）');
     /* 牆壁也能用 */
@@ -940,6 +941,34 @@ test.describe('地圖工具', () => {
     await expect(
       page.getByTestId('ground-pattern').getByRole('button', { name: '石板', exact: true }),
     ).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('自訂圖樣的大小上限：剛好 4,000,000 位元組照收、多 1 位元組就擋（1 MB＝10⁶；2026-12-10 以前 4 × 1024²）', async ({
+    page,
+  }) => {
+    const errors = await openList(page);
+    await createMap(page);
+    await tool(page, 'ground').click();
+    await pickOption(page, '形狀', '矩形');
+    const png = PNG_FILE();
+    /* PNG 後面補 0 到指定的大小（讀得出圖） */
+    const add = async (name: string, size: number) => {
+      const chooser = page.waitForEvent('filechooser');
+      await page.getByTestId('ground-pattern').getByTestId('pattern-add').click();
+      await (await chooser).setFiles({
+        name,
+        mimeType: 'image/png',
+        buffer: Buffer.concat([png, Buffer.alloc(size - png.length)]),
+      });
+    };
+    const tile = (name: string) =>
+      page.getByTestId('ground-pattern').getByRole('button', { name, exact: true });
+    await add('多一.png', 4_000_001);
+    await expect(statusMsg(page)).toHaveText('檔案太大（上限 4 MB）');
+    await expect(tile('多一')).toHaveCount(0);
+    await add('剛好.png', 4_000_000);
+    await expect(tile('剛好')).toHaveAttribute('aria-pressed', 'true');
     expect(errors).toEqual([]);
   });
 

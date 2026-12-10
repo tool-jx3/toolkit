@@ -1,7 +1,7 @@
 /**
  * 拍立得相框產生器（建置產物 next/polaroid/）的端對端測試（規格 docs/refactor/specs/polaroid.md）：
  * - 開頁沒有錯誤、空白預覽（點一下選照片）、裝飾分頁鎖住、頁尾只有靈感來源；
- * - 照片：鋪滿、放大不改位移、拖曳取景夾值、滾輪放大、重設位置；
+ * - 照片：鋪滿、放大不改位移、拖曳取景夾值、滾輪放大（連續的滾動看滾輪的時間算一步）、重設位置；
  * - 載入：全視窗拖放、貼上、不是圖片、壞檔；一批檔案的結果合成一則通知；換照片保留筆畫與貼紙；
  * - 尺寸：三種相框與輸出尺寸；有筆畫時先確認（取消不換、確定清掉筆畫、貼紙保留、可以復原）；
  * - 文字：40 字、自動縮小、字型、顏色、字級；相框顏色；
@@ -25,7 +25,7 @@ import {
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
-import { holdKey, undoCount } from '../helpers/holdKey';
+import { holdKey, rollWheel, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('polaroid') ?? { id: 'polaroid', status: 'next' })}/`;
@@ -392,6 +392,27 @@ test('照片：放大不改位移、拖曳取景夾在蓋滿的範圍、滾輪�
   /* 重設位置 */
   await page.getByRole('button', { name: '重設位置' }).click();
   expect((await state(page)).view).toEqual({ zoom: 1, ox: 0, oy: 0 });
+  expect(errors).toEqual([]);
+});
+
+test('照片：連續的滾輪看滾輪事件的時間併成一步；兩串之間停頓是兩步（F11、F52、D22）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await loadPhoto(page);
+  const zoom = async () => (await state(page)).view.zoom;
+  const p = await at(page, 344, 300);
+  /*
+   * CDP 帶滾輪的時間每 33 ms 一下、12 下；每一下過 0.5 秒才送到（滾輪排隊、處理得晚，停 0.4 秒才記的計時器先跑）：
+   * 照滾輪的時間是一串，一步復原（2026-12-10；改版前 12 步）
+   */
+  const n = await rollWheel(page, p.x, p.y, { deltaY: -10, gapMs: 500 });
+  await expect.poll(zoom).toBeCloseTo(Math.exp(0.015 * n), 6);
+  expect(await undoCount(page, async () => (await zoom()) === 1)).toBe(1);
+  /* 兩串之間停 0.6 秒（滾輪的時間）：兩步 */
+  await rollWheel(page, p.x, p.y, { deltaY: -10, times: [0, 33, 66, 700, 733, 766] });
+  await expect.poll(zoom).toBeCloseTo(Math.exp(0.09), 6);
+  expect(await undoCount(page, async () => (await zoom()) === 1)).toBe(2);
   expect(errors).toEqual([]);
 });
 

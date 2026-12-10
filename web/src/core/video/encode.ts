@@ -19,8 +19,11 @@
 import { abortError } from '../encode/cancel';
 import { movieLayout } from './mp4';
 
-/** 檔案大小上限（1 GiB） */
-export const VIDEO_MAX_BYTES = 1024 * 1024 * 1024;
+/**
+ * 檔案大小上限（1 GB＝10⁹ 位元組，說明寫「影片超過 1 GB」；2026-12-10 和顯示的大小統一成 10⁶ 為 1 MB，
+ * 以前是 1 GiB＝1,073,741,824，小 6.9%，往安全的方向）
+ */
+export const VIDEO_MAX_BYTES = 1_000_000_000;
 
 export type VideoEncodeErrorCode =
   | 'unsupported'
@@ -73,7 +76,7 @@ export interface VideoEncodeOptions {
   signal?: AbortSignal;
   /** 已完成幾格 */
   onProgress?: (done: number, total: number) => void;
-  /** 檔案大小上限（預設 1 GiB） */
+  /** 檔案大小上限（預設 `VIDEO_MAX_BYTES`＝10⁹ 位元組＝1 GB） */
   maxBytes?: number;
 }
 

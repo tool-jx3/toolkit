@@ -85,7 +85,8 @@ import { S, type SectionId } from './strings';
 export const APP_NAME = 'TRPG Toolkit 2.5D 動態立繪';
 const SETTINGS_KEY = (id: string) => `trpg-toolkit:${TOOL_ID}:model:${id}`;
 const LEGACY_SETTINGS_KEY = (id: string) => `anime25d.settings.${id}`;
-const JSON_MAX_BYTES = 1024 * 1024;
+/** 設定 JSON 的上限 1 MB（1 MB＝10⁶；2026-12-10 和全站的大小統一，以前 1024²） */
+const JSON_MAX_BYTES = 1_000_000;
 
 const model = () => useSession.getState().model;
 const baseFileName = () => safeFileName(model()?.name ?? '', 'avatar');

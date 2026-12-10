@@ -430,7 +430,8 @@ function StageView({ images }: { images: ReturnType<typeof usePreviewImages> }) 
 
 /* ---------- 預覽背景與試看的圖 ---------- */
 
-const MAX_BYTES = 30 * 1024 * 1024;
+/** 30 MB＝3 × 10⁷ 位元組（2026-12-10 和全站的大小統一；以前 30 × 1024²） */
+const MAX_BYTES = 30_000_000;
 const MAX_PIXELS = 50_000_000;
 const ACCEPT = 'image/png,image/jpeg,image/webp';
 

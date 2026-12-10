@@ -14,7 +14,7 @@ import {
   roomImageExt,
 } from '@/ccfolia';
 import { zipFiles } from '@/core/files';
-import { sizeText } from './model';
+import { MAX_IMAGE_BYTES, sizeText } from './model';
 
 /** 一則劇本文字的圖：網址、或檔案（同一個 key 只算一次雜湊、只放一個檔） */
 export type NoteImage =
@@ -183,7 +183,7 @@ export function buildImageBundle(
     lines.push(
       `[${n}] images/${name}.${ext}`,
       T.size(sizeText(im.file.size), im.file.type) +
-        (im.file.size > 5 * 1024 * 1024 ? T.tooBig : ''),
+        (im.file.size > MAX_IMAGE_BYTES ? T.tooBig : ''),
     );
     if (im.file.hash) lines.push(T.hash(`${im.file.hash}.${ext}`));
     lines.push(credit, where, '');

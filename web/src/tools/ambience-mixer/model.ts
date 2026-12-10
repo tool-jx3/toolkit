@@ -104,8 +104,8 @@ export interface MixState {
 export const MAX_TRACKS = 12;
 /** 自己的音檔最多幾軌 */
 export const MAX_FILE_TRACKS = 6;
-/** 自己的音檔的大小上限（位元組） */
-export const MAX_FILE_BYTES = 60 * 1024 * 1024;
+/** 自己的音檔的大小上限（位元組；60 MB（1 MB＝10⁶；2026-12-10 和全站的大小統一，以前 × 1024²）） */
+export const MAX_FILE_BYTES = 60_000_000;
 /**
  * 自己的音檔解碼後的長度上限（秒）：解碼後是 44.1 kHz 的浮點數，每分鐘的立體聲約 21 MB，15 分鐘約 318 MB；
  * 再長的話一個分頁就要好幾 GB 的記憶體（驗證時 64 分鐘的檔案讓分頁到 2.75 GB）。

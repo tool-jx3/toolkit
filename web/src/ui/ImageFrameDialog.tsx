@@ -6,7 +6,8 @@
  * 操作：拖曳圖片移動、滾輪以游標為中心縮放；「縮小／放大」每次 ÷1.1／×1.1、「整張放入」、「旋轉 90°」、「回到初始」。
  * 鍵盤：檢視區聚焦時方向鍵移動（Shift 10 px）、+／- 縮放。
  * 初始：圖片蓋滿框、置中（框裡沒有透明）。
- * 觸控：兩指捏合以兩指中點縮放（同時可以平移；lock-screen 移植時加入，所有用法都有）。
+ * 觸控：兩指捏合以兩指中點縮放（同時可以平移；lock-screen 移植時加入，所有用法都有）。放開一指時剩下的那一指接著拖，
+ * 第三指以後不理。2026-12 換成共用的 `createPointerGesture`（`./pointerGesture`），算法不變。
  *
  * lock-screen 移植時加的選填（不給時行為不變）：
  * - `initialPlacement`：打開時的位置（重新裁切時還原上次的位置；`@/core/image` 的 `FramePlacement`，和檢視區大小無關）。
@@ -56,6 +57,7 @@ import { type Box, type BoxHandle, resizeBox } from '@/core/layout';
 import { Button } from './Button';
 import { cn } from './cn';
 import { Dialog, DialogClose } from './Dialog';
+import { createPointerGesture, type GestureSample } from './pointerGesture';
 import { Slider } from './Slider';
 
 export interface FrameTransform {
@@ -158,6 +160,16 @@ export function zoomAt(t: FrameTransform, factor: number, px: number, py: number
   };
 }
 
+/**
+ * 手勢（`createPointerGesture` 的 move）之後的位置：一指＝從起點平移；
+ * 兩指＝以開始時的兩指中點為中心縮放、再跟著中點平移。
+ * 平移照換用前的算法 (起點 + 現在) − 開始（不用 dx），同樣的手勢算出來的位置逐位元相同。
+ */
+export function applyGesture(start: FrameTransform, s: GestureSample): FrameTransform {
+  const z = s.kind === 'pinch' ? zoomAt(start, s.scale, s.originX, s.originY) : start;
+  return { ...z, cx: z.cx + s.x - s.originX, cy: z.cy + s.y - s.originY };
+}
+
 /** 以某一點為中心順時針轉 90° */
 export function turnAt(t: FrameTransform, px: number, py: number): FrameTransform {
   const dx = t.cx - px;
@@ -255,19 +267,24 @@ export function ImageFrameDialog({
   const [view, setView] = useState({ width: 480, height: 360 });
   const [frame, setFrame] = useState<Box>({ x: 0, y: 0, width: 1, height: 1 });
   const [t, setTRaw] = useState<FrameTransform>({ cx: 0, cy: 0, scale: 1, turns: 0 });
-  const drag = useRef<{
+  /*
+   * 檢視區上的一指拖曳、兩指捏合（共用的手勢，座標用檢視區座標）；gestureFrom＝手勢的起點。
+   * latest＝目前的位置：手勢算出來、畫面還沒更新時就是新的，放開一指換起點時用它（不用上一次繪製的 t）。
+   */
+  const gesture = useRef(createPointerGesture());
+  const gestureFrom = useRef(t);
+  const latest = useRef(t);
+  useLayoutEffect(() => {
+    latest.current = t;
+  }, [t]);
+  /* 拖曳框的邊角（自由比例時） */
+  const resizing = useRef<{
     id: number;
     x: number;
     y: number;
-    t: FrameTransform;
     frame: Box;
-    handle: BoxHandle | null;
+    handle: BoxHandle;
   } | null>(null);
-  /* 按著的指標（兩指捏合用）與捏合開始時的狀態 */
-  const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const pinch = useRef<{ dist: number; mid: { x: number; y: number }; t: FrameTransform } | null>(
-    null,
-  );
   const sized = sizeOf(image);
   const iw = sized.width;
   const ih = sized.height;
@@ -332,9 +349,8 @@ export function ImageFrameDialog({
           )
         : Math.round(Math.min(Math.max(220, w * 0.7), window.innerHeight * 0.55)),
     };
-    pointers.current.clear();
-    pinch.current = null;
-    drag.current = null;
+    gesture.current.reset();
+    resizing.current = null;
     setView(v);
     reset(v, true);
   }, [open, image, host]);
@@ -422,48 +438,28 @@ export function ImageFrameDialog({
     };
   };
 
-  /** 兩指的距離與中點 */
-  const twoFingers = () => {
-    const [a, b] = [...pointers.current.values()];
-    return {
-      dist: Math.hypot(a.x - b.x, a.y - b.y),
-      mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
-    };
-  };
-
   const onDown = (e: PointerEvent<HTMLElement>, handle: BoxHandle | null = null) => {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     const p = local(e);
-    if (!handle) {
-      pointers.current.set(e.pointerId, p);
-      if (pointers.current.size === 2) {
-        /* 第二根手指：改成捏合（以兩指中點縮放、跟著中點平移） */
-        const f = twoFingers();
-        pinch.current = { dist: Math.max(1, f.dist), mid: f.mid, t };
-        drag.current = null;
-        return;
-      }
-      if (pointers.current.size > 2) return;
+    if (handle) {
+      /* 拖框的邊角：檢視區上的手勢停下來 */
+      gesture.current.reset();
+      resizing.current = { id: e.pointerId, x: p.x, y: p.y, frame, handle };
+      return;
     }
-    drag.current = { id: e.pointerId, x: p.x, y: p.y, t, frame, handle };
+    resizing.current = null;
+    /* 第一指開始拖曳、第二指改成捏合：都從目前的位置算起（第三指以後不理） */
+    if (gesture.current.down(e.pointerId, p.x, p.y)) gestureFrom.current = latest.current;
   };
   const onMove = (e: PointerEvent<HTMLElement>) => {
     const p = local(e);
-    if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, p);
-    const pz = pinch.current;
-    if (pz && pointers.current.size >= 2) {
-      const f = twoFingers();
-      const z = zoomAt(pz.t, f.dist / pz.dist, pz.mid.x, pz.mid.y);
-      setT({ ...z, cx: z.cx + f.mid.x - pz.mid.x, cy: z.cy + f.mid.y - pz.mid.y });
-      return;
-    }
-    const d = drag.current;
-    if (!d || d.id !== e.pointerId) return;
-    if (d.handle) {
-      const next = resizeBox(d.frame, d.handle, p.x - d.x, p.y - d.y, {
+    const r = resizing.current;
+    if (r) {
+      if (r.id !== e.pointerId) return;
+      const next = resizeBox(r.frame, r.handle, p.x - r.x, p.y - r.y, {
         minWidth: 16,
         minHeight: 16,
         maxWidth: view.width,
@@ -472,20 +468,18 @@ export function ImageFrameDialog({
       const x = Math.max(0, Math.min(next.x, view.width - next.width));
       const y = Math.max(0, Math.min(next.y, view.height - next.height));
       setFrame({ ...next, x, y });
-    } else setT({ ...d.t, cx: d.t.cx + p.x - d.x, cy: d.t.cy + p.y - d.y });
-  };
-  const onUp = (e: PointerEvent<HTMLElement>) => {
-    const had = pointers.current.delete(e.pointerId);
-    if (had && pinch.current) {
-      pinch.current = null;
-      /* 放開一指：剩下的那一指接著拖曳（從目前的位置開始） */
-      const rest = [...pointers.current.entries()][0];
-      drag.current = rest
-        ? { id: rest[0], x: rest[1].x, y: rest[1].y, t, frame, handle: null }
-        : null;
       return;
     }
-    if (drag.current?.id === e.pointerId) drag.current = null;
+    const s = gesture.current.move(e.pointerId, p.x, p.y);
+    if (!s) return;
+    const next = fix(applyGesture(gestureFrom.current, s));
+    latest.current = next;
+    setTRaw(next);
+  };
+  const onUp = (e: PointerEvent<HTMLElement>) => {
+    if (resizing.current?.id === e.pointerId) resizing.current = null;
+    /* 放開一指：剩下的那一指從目前的位置接著拖 */
+    if (gesture.current.up(e.pointerId)) gestureFrom.current = latest.current;
   };
   const onWheel = (e: WheelEvent<HTMLElement>) => {
     const p = local(e);

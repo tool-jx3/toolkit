@@ -121,6 +121,7 @@ export {
   type ImageDropProps,
 } from './ImageDrop';
 export {
+  applyGesture,
   type FrameTransform,
   fitTransform,
   frameIn,

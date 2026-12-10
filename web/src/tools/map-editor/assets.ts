@@ -6,7 +6,8 @@ import DOMPurify from 'dompurify';
 import { readAsDataUrl } from '@/core/files';
 import type { UserDecor, UserPattern } from './model';
 
-export const USER_ASSET_MAX_BYTES = 4 * 1024 * 1024;
+/** 自訂圖樣、裝飾每個檔案的上限 4 MB（1 MB＝10⁶；2026-12-10 和全站的大小統一，以前 4 × 1024²） */
+export const USER_ASSET_MAX_BYTES = 4_000_000;
 export const USER_ASSET_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg';
 
 export class AssetError extends Error {

@@ -7,6 +7,7 @@
  * - 關閉瞬間的備份寫在 localStorage（journal）。
  */
 import type { UseStore } from 'idb-keyval';
+import { formatBytes } from '@/core/files';
 import { hasIndexedDb, toolDb } from '@/core/storage';
 
 export const TOOL = 'scenario-editor';
@@ -344,11 +345,8 @@ export async function readGen(id: string, t: number): Promise<string | undefined
 
 /* ---------- 大小、日期的顯示 ---------- */
 
-export function sizeText(n: number): string {
-  return n >= 1024 * 1024
-    ? `${Math.round((n / 1024 / 1024) * 10) / 10} MB`
-    : `${Math.max(1, Math.round(n / 1024))} KB`;
-}
+/** 大小：共用的 `formatBytes`（2026-12-10 以前自己以 1024 算「n KB」「x.x MB」） */
+export const sizeText = (n: number): string => formatBytes(n);
 
 export function whenText(t: number | null | undefined): string {
   if (!t) return '';

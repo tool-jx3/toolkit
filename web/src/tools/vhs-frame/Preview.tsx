@@ -101,6 +101,7 @@ import {
   useDoc,
   useMissingPhoto,
   usePrefs,
+  WHEEL_MERGE_MS,
 } from './store';
 import { S } from './strings';
 import { nextTask } from './tasks';
@@ -645,7 +646,11 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
     const d = docNow();
     if (!d.photo || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
-    if (!pointers.current.size) gesture.begin();
+    /* 還沒套用的滾輪先套用：不併進這次拖曳 */
+    if (!pointers.current.size) {
+      flushView();
+      gesture.begin();
+    }
     poke(true);
     pointers.current.set(e.pointerId, toScreen(e.clientX, e.clientY));
     const pts = [...pointers.current.values()];
@@ -660,14 +665,30 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
    * 還沒套用的位置記在 pendingView，接著的變更以它為準；放開、按鍵之前先套用。
    */
   const pendingView = useRef<PhotoView | null>(null);
+  /* 還沒套用的滾輪：第一下與最後一下的時間（事件的 timeStamp） */
+  const pendingWheel = useRef<{ from: number; at: number } | null>(null);
   const viewRaf = useRef(0);
   const currentView = (): PhotoView => pendingView.current ?? docNow().view;
   const flushView = () => {
     if (viewRaf.current) cancelAnimationFrame(viewRaf.current);
     viewRaf.current = 0;
     const v = pendingView.current;
+    const w = pendingWheel.current;
     pendingView.current = null;
-    if (v) setView(v);
+    pendingWheel.current = null;
+    if (!v) return;
+    /* 滾輪：連續的滾動看事件的時間併成一步（同一個畫面更新裡的好幾下一起套用：第一下和上一下比）；拖曳、捏合在手勢裡 */
+    if (w) useDoc.repeatStep(() => setView(v), { at: w.at, from: w.from, ms: WHEEL_MERGE_MS });
+    else setView(v);
+  };
+  /*
+   * 滾輪的一下：連續的滾動看滾輪事件的時間（timeStamp）併成一步，不是處理的時間（2026-12-10）。
+   * 還沒套用的那幾下和這一下相隔超過 0.4 秒（主執行緒卡住、排在同一個畫面更新）：先把前面的套用掉，這一下另算
+   */
+  const noteWheel = (t: number) => {
+    const w = pendingWheel.current;
+    if (w && t - w.at > WHEEL_MERGE_MS) flushView();
+    pendingWheel.current = { from: pendingWheel.current?.from ?? t, at: t };
   };
   const queueView = (v: PhotoView) => {
     pendingView.current = v;
@@ -713,8 +734,8 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
   const boxRef = useRef(box);
   boxRef.current = box;
   /* 滾輪的監聽只掛一次：用到的函式從這裡拿最新的 */
-  const wheelOps = useRef({ poke, queueView, currentView });
-  wheelOps.current = { poke, queueView, currentView };
+  const wheelOps = useRef({ poke, queueView, currentView, noteWheel });
+  wheelOps.current = { poke, queueView, currentView, noteWheel };
   useEffect(() => {
     const el = surface.current;
     if (!el) return;
@@ -729,6 +750,7 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
       const dy = wheelPixels(e.deltaY, e.deltaMode, window.innerHeight);
       const ops = wheelOps.current;
       ops.poke();
+      ops.noteWheel(e.timeStamp);
       ops.queueView(zoomViewAt(d.photo, b, ops.currentView(), px, py, Math.exp(-dy * WHEEL_ZOOM)));
     };
     el.addEventListener('wheel', onWheel, { passive: false });

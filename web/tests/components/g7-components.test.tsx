@@ -5,13 +5,23 @@
  *   粗體按鈕套用到記下的選取範圍、超過字數上限時不接受；
  * - LayoutCanvas：點選區按鈕（名稱、點了呼叫 onPick、空白處取消選取）、貼紙（選取、Delete 刪除、方向鍵移動、Esc 取消選取）、
  *   取色控制器（pick → finish 回傳色碼、cancel 回傳 null）；
- * - ImageFrameDialog 的純計算（框、蓋滿／放入、以一點縮放、旋轉 90°）。
+ * - ImageFrameDialog 的純計算（框、蓋滿／放入、以一點縮放、旋轉 90°）；手勢（共用的 createPointerGesture＋applyGesture，
+ *   2026-12）：一指平移、兩指以開始時的中點縮放並跟著中點平移、放開一指接著拖、第三指不理。
  */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { docText, plainDoc, type RichDoc } from '@/core/richtext';
-import { fitTransform, frameIn, turnAt, UiProvider, zoomAt } from '@/ui';
+import {
+  applyGesture,
+  createPointerGesture,
+  type FrameTransform,
+  fitTransform,
+  frameIn,
+  turnAt,
+  UiProvider,
+  zoomAt,
+} from '@/ui';
 import { createCanvasPicker, LayoutCanvas } from '@/ui/LayoutCanvas';
 import {
   domToOffset,
@@ -233,5 +243,87 @@ describe('ImageFrameDialog 的計算', () => {
     const t = { cx: 60, cy: 50, scale: 1, turns: 0 };
     expect(zoomAt(t, 2, 50, 50)).toEqual({ cx: 70, cy: 50, scale: 2, turns: 0 });
     expect(turnAt(t, 50, 50)).toEqual({ cx: 50, cy: 60, scale: 1, turns: 1 });
+  });
+
+  /** 圖片上的點（以圖片中心為原點、原圖 px）在檢視區的位置 */
+  const onView = (t: FrameTransform, ix: number, iy: number) => ({
+    x: t.cx + ix * t.scale,
+    y: t.cy + iy * t.scale,
+  });
+  /** 檢視區的點 → 圖片上的點 */
+  const onImage = (t: FrameTransform, x: number, y: number) => ({
+    x: (x - t.cx) / t.scale,
+    y: (y - t.cy) / t.scale,
+  });
+
+  it('手勢：一指從起點平移；兩指以開始時的中點縮放，中點下的那一點跟著中點走', () => {
+    const t0: FrameTransform = { cx: 200, cy: 150, scale: 0.5, turns: 0 };
+    const g = createPointerGesture();
+    g.down(1, 100, 100);
+    const pan = g.move(1, 130, 80);
+    if (!pan) throw new Error('應該有位移');
+    expect(applyGesture(t0, pan)).toEqual({ cx: 230, cy: 130, scale: 0.5, turns: 0 });
+    g.up(1);
+
+    /* 中點（300, 120）不在圖片中心；兩指的距離 80 → 160、中點不動：中點下的那一點不動、倍率 ×2 */
+    g.down(1, 260, 120);
+    g.down(2, 340, 120);
+    const under = onImage(t0, 300, 120);
+    g.move(1, 220, 120);
+    const s = g.move(2, 380, 120);
+    if (s?.kind !== 'pinch') throw new Error('應該是捏合');
+    const t1 = applyGesture(t0, s);
+    expect(t1.scale).toBeCloseTo(1, 12);
+    expect(onView(t1, under.x, under.y).x).toBeCloseTo(300, 9);
+    expect(onView(t1, under.x, under.y).y).toBeCloseTo(120, 9);
+    /* 和「以中點縮放 ×2」相同（滾輪、按鈕用的 zoomAt） */
+    const z = zoomAt(t0, 2, 300, 120);
+    expect(t1.cx).toBeCloseTo(z.cx, 9);
+    expect(t1.cy).toBeCloseTo(z.cy, 9);
+
+    /* 兩指一起往右下 (10, 15)：中點下的那一點跟著中點走 */
+    g.move(1, 230, 135);
+    const s2 = g.move(2, 390, 135);
+    if (s2?.kind !== 'pinch') throw new Error('應該是捏合');
+    const t2 = applyGesture(t0, s2);
+    expect(onView(t2, under.x, under.y).x).toBeCloseTo(310, 9);
+    expect(onView(t2, under.x, under.y).y).toBeCloseTo(135, 9);
+  });
+
+  it('手勢：放開一指時剩下的那一指從目前的位置接著拖；第三指放上、放開都不影響捏合', () => {
+    const t0: FrameTransform = { cx: 0, cy: 0, scale: 1, turns: 1 };
+    const g = createPointerGesture();
+    let from = t0;
+    let cur = t0;
+    const down = (id: number, x: number, y: number) => {
+      if (g.down(id, x, y)) from = cur;
+    };
+    const move = (id: number, x: number, y: number) => {
+      const s = g.move(id, x, y);
+      if (s) cur = applyGesture(from, s);
+    };
+    const up = (id: number) => {
+      if (g.up(id)) from = cur;
+    };
+    down(1, 0, 0);
+    down(2, 100, 0);
+    /* 第三指：不理（放上、移動、放開都一樣） */
+    down(3, 50, 50);
+    move(3, 500, 500);
+    up(3);
+    expect(g.count()).toBe(2);
+    move(2, 200, 0);
+    expect(cur.scale).toBeCloseTo(2, 12);
+    expect(cur.turns).toBe(1);
+    const pinched = cur;
+    /* 放開第二指：第一指從目前的位置接著拖，倍率不變 */
+    up(2);
+    move(1, 7, -3);
+    expect(cur).toEqual({ ...pinched, cx: pinched.cx + 7, cy: pinched.cy - 3 });
+    /* 再放上一指：從目前的位置重新捏合 */
+    const dragged = cur;
+    down(4, 107, -3);
+    move(4, 57, -3);
+    expect(cur.scale).toBeCloseTo(dragged.scale / 2, 12);
   });
 });

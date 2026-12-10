@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { type ReactNode, useCallback, useMemo, useRef } from 'react';
 import { useAssetImage } from '@/core/assets';
+import { formatBytes } from '@/core/files';
 import { pixelateImage } from '@/core/image';
 import {
   Button,
@@ -778,9 +779,8 @@ function FontField() {
         options={FONT_IDS.map((f) => ({
           value: f,
           label: S.fonts[f],
-          description: fontBytes(f)
-            ? `${Math.round((fontBytes(f) as number) / 1024)} KB`
-            : undefined,
+          /* 下載的大小：共用的 formatBytes（1 KB＝1,000；2026-12-10 以前 ÷ 1024，391／400 KB） */
+          description: fontBytes(f) ? formatBytes(fontBytes(f) as number) : undefined,
         }))}
       />
     </Field>

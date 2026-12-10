@@ -9,6 +9,9 @@ import {
   cleanDoc,
   defaultDoc,
   isImageUrl,
+  isTooBig,
+  MAX_IMAGE_BYTES,
+  type ShelfImage,
   sizeText,
   snippet,
   stamp,
@@ -30,9 +33,25 @@ describe('小工具', () => {
     expect(isImageUrl('https://a.b/c.png')).toBe(true);
     expect(isImageUrl('http://a.b/c.png')).toBe(false);
     expect(isImageUrl('https://a.b/c d.png')).toBe(false);
-    expect(sizeText(100)).toBe('1 KB');
-    expect(sizeText(1536)).toBe('2 KB');
-    expect(sizeText(5 * 1024 * 1024 + 1)).toBe('5.0 MB');
+    /* 共用的 formatBytes（1 KB＝1,000；2026-12-10 以前 1024 進位：1 KB、2 KB、5.0 MB） */
+    expect(sizeText(100)).toBe('100 B');
+    expect(sizeText(1536)).toBe('1.5 KB');
+    expect(sizeText(5 * 1024 * 1024 + 1)).toBe('5.2 MB');
+    /* CCFOLIA 的圖片上限 5 MB＝5,000,000 位元組：剛好不算超過，多 1 位元組才提醒 */
+    expect(MAX_IMAGE_BYTES).toBe(5_000_000);
+    const img = (size: number) =>
+      ({
+        id: 'a',
+        kind: 'file',
+        name: 'a',
+        credit: '',
+        asset: 'x',
+        type: 'image/png',
+        size,
+      }) as ShelfImage;
+    expect(isTooBig(img(4_999_999))).toBe(false);
+    expect(isTooBig(img(5_000_000))).toBe(false);
+    expect(isTooBig(img(5_000_001))).toBe(true);
     expect(snippet('  a\n\nb  ', 28)).toBe('a b');
     expect(snippet('一二三四五', 3)).toBe('一二三…');
     expect(stamp(new Date(2026, 0, 2, 3, 4))).toBe('20260102-0304');

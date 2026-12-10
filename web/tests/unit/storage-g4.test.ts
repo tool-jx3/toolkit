@@ -443,6 +443,44 @@ describe('連續的輸入看輸入的時間：repeatStep（2026-12-09）', () =>
     expect(s.temporal.getState().pastStates).toHaveLength(5);
   });
 
+  it('內容一樣、只換了參照的那一下（夾值後的新物件）也不開始一串：下一下自己記一步（2026-12-10）', () => {
+    const s = store(400);
+    s.getState().patch({ name: 'c' });
+    /* patch 一定換參照；內容沒變：不記、不開始一串 */
+    s.repeatStep(() => s.getState().patch({ x: 0 }), { at: 1000 });
+    expect(s.temporal.getState().pastStates).toHaveLength(1);
+    /* 下一下有變化：自己一步（以前被當成接著那一串、暫停記錄，這一下沒有自己的復原） */
+    s.repeatStep(() => s.getState().patch({ x: 1 }), { at: 1033 });
+    expect(s.temporal.getState().pastStates).toHaveLength(2);
+    s.temporal.getState().undo();
+    expect(s.getState().data).toMatchObject({ x: 0, name: 'c' });
+  });
+
+  it('好幾下合在一起套用（from＝第一下、at＝最後一下）：第一下和上一下比，記下最後一下（2026-12-10）', () => {
+    const s = store(400);
+    const batch = (from: number, at: number) =>
+      s.repeatStep(
+        () =>
+          s.getState().update((d) => {
+            d.x += 1;
+          }),
+        { from, at },
+      );
+    /* 主執行緒卡住：第二批的好幾下跨了 0.6 秒，第一下和上一下只隔 33 ms：同一串 */
+    batch(1000, 1000);
+    batch(1033, 1633);
+    expect(s.temporal.getState().pastStates).toHaveLength(1);
+    /* 下一批和上一批的最後一下（1633）比：0.4 秒以內同一串、超過另一步 */
+    batch(2033, 2100);
+    expect(s.temporal.getState().pastStates).toHaveLength(1);
+    batch(2501, 2501);
+    expect(s.temporal.getState().pastStates).toHaveLength(2);
+    /* from 比 at 晚（不合理）時用 at */
+    batch(9999, 2900);
+    expect(s.temporal.getState().pastStates).toHaveLength(2);
+    expect(s.getState().data.x).toBe(5);
+  });
+
   it('呼叫端已經暫停記錄（untracked）時：照樣不記、結束後不會被打開', () => {
     const s = store(0);
     press(s, 1, 1000, 400);

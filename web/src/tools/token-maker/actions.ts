@@ -106,7 +106,6 @@ import {
   edit,
   editToken,
   effectiveMode,
-  flushBurst,
   prefsNow,
   replaceImage,
   setCustomFrame,
@@ -280,7 +279,6 @@ async function loadImageFilesNow(
     return { title: S.noneLoaded, description: notes.join('；') || undefined, tone: 'danger' };
   /* 換外觀＋加入棋子＝一步復原 */
   const restoredLook = look as Look | null;
-  flushBurst();
   useDoc.beginGesture();
   let ids: string[] = [];
   try {

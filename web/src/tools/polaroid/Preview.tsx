@@ -55,7 +55,6 @@ import {
   assets,
   commitStroke,
   docNow,
-  flushBurst,
   gesture,
   nudgeSticker,
   panPhoto,
@@ -327,7 +326,8 @@ function MoveLayer({ card }: { card: Size }) {
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.metaKey || !docNow().photo) return;
       e.preventDefault();
-      wheelPhoto(e.deltaY);
+      /* 連續的滾動看滾輪事件的時間（timeStamp）併成一步，不是處理的時間 */
+      wheelPhoto(e.deltaY, e.timeStamp);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -338,7 +338,6 @@ function MoveLayer({ card }: { card: Size }) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     releaseFocus();
-    flushBurst();
     selectSticker(null);
     e.currentTarget.setPointerCapture?.(e.pointerId);
     gesture.begin();
@@ -374,7 +373,6 @@ function MoveLayer({ card }: { card: Size }) {
     }
     if (phase === 'start') {
       releaseFocus();
-      flushBurst();
       gesture.begin();
       return;
     }
@@ -451,7 +449,6 @@ function DrawLayer({ card, tool }: { card: Size; tool: Exclude<ToolId, 'move'> }
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     releaseFocus();
-    flushBurst();
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const p = toCard(e);
     const pressure = pointerPressure(e.pointerType, e.pressure);

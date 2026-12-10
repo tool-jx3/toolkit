@@ -7,7 +7,7 @@
 import { Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { FONT_FILE_INFO } from '@/core/assets';
-import { pickFiles } from '@/core/files';
+import { formatBytes, pickFiles } from '@/core/files';
 import { Dialog, IconButton, useConfirm } from '@/ui';
 import { FONT_STACKS, importedFamily } from '../engine/geom';
 import { FONT_FORMATS, FONT_KEYS } from '../model/normalize';
@@ -17,7 +17,8 @@ import { assets, projectNow, setUi, useProject, useUi } from '../state/store';
 import { S } from '../strings';
 
 const T = S.font;
-const MB = 1024 * 1024;
+/** 1 MB＝10⁶ 位元組（2026-12-10 和全站的大小統一；以前 1,048,576） */
+const MB = 1_000_000;
 
 /** 字型下拉的選項：內建五種（用各自的字型組顯示）＋匯入的（用自己的字型顯示） */
 export function fontOptions(fonts: readonly FontItem[]) {
@@ -65,7 +66,7 @@ export async function importFonts(
       dup++;
       continue;
     }
-    if (f.size > 5 * MB && !(await ask(T.bigWarn(f.name, (f.size / MB).toFixed(1))))) continue;
+    if (f.size > 5 * MB && !(await ask(T.bigWarn(f.name, formatBytes(f.size))))) continue;
     have.add(id);
     items.push({
       id,
@@ -84,8 +85,8 @@ export function fontInUse(p: Pick<Project, 'font' | 'library'>, id: string): boo
   return p.font === ref || p.library.some((e) => e.font === ref);
 }
 
-const sizeText = (n: number) =>
-  n >= MB ? `${(n / MB).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+/** 大小：共用的 `formatBytes`（2026-12-10 以前自己以 1024 算「n KB」「x.x MB」） */
+const sizeText = (n: number) => formatBytes(n);
 
 function FontRow({ f, used }: { f: FontItem; used: boolean }) {
   const confirm = useConfirm();

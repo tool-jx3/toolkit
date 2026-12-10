@@ -24,7 +24,7 @@ import {
   resolveRoomData,
   sniffImageMime,
 } from '@/ccfolia';
-import { zipUncompressedSize } from '@/core/files';
+import { formatBytes, zipUncompressedSize } from '@/core/files';
 import { isZipBytes, type ToolStore } from '@/core/storage';
 import { imageInfo } from './imageInfo';
 import { baseName, guessTag } from './materials';
@@ -66,11 +66,14 @@ export type RoomImportErrorCode =
   | 'not-room'
   | 'version';
 
-/** 讀得進來的房間 ZIP 大小上限（位元組）：整份讀進記憶體再解開，太大的瀏覽器可能撐不住 */
-export const ROOM_ZIP_MAX_BYTES = 400 * 1024 * 1024;
+/**
+ * 讀得進來的房間 ZIP 大小上限（位元組）：整份讀進記憶體再解開，太大的瀏覽器可能撐不住。
+ * 400 MB＝4 × 10⁸（2026-12-10 和顯示的大小統一成 10⁶ 為 1 MB；以前 400 × 1024²）
+ */
+export const ROOM_ZIP_MAX_BYTES = 400_000_000;
 
-/** 解開後的總大小上限（位元組）：擋掉解壓炸彈（檔案很小、解開來好幾 GB） */
-export const ROOM_ZIP_MAX_UNZIPPED_BYTES = 1024 * 1024 * 1024;
+/** 解開後的總大小上限（位元組）：擋掉解壓炸彈（檔案很小、解開來好幾 GB）。1 GB＝10⁹（2026-12-10 以前 1024³，顯示「1024 MB」） */
+export const ROOM_ZIP_MAX_UNZIPPED_BYTES = 1_000_000_000;
 
 /** 讀不了房間 ZIP（訊息可直接顯示給使用者） */
 export class RoomImportError extends Error {
@@ -83,9 +86,9 @@ export class RoomImportError extends Error {
       code === 'version'
         ? S.roomImport.errors.version(detail)
         : code === 'too-large'
-          ? S.roomImport.errors['too-large'](ROOM_ZIP_MAX_BYTES / 1024 / 1024)
+          ? S.roomImport.errors['too-large'](formatBytes(ROOM_ZIP_MAX_BYTES))
           : code === 'too-large-unzipped'
-            ? S.roomImport.errors['too-large-unzipped'](ROOM_ZIP_MAX_UNZIPPED_BYTES / 1024 / 1024)
+            ? S.roomImport.errors['too-large-unzipped'](formatBytes(ROOM_ZIP_MAX_UNZIPPED_BYTES))
             : S.roomImport.errors[code],
     );
   }

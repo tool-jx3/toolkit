@@ -1,5 +1,5 @@
 /**
- * 輸出（規格 F51～F55）：列印／存成 PDF、匯出 PNG（頁面、解析度）、複製 CCFOLIA 角色資料。
+ * 輸出（規格 F51～F55）：列印／存成 PDF、匯出 PNG（頁面、解析度）、複製 CCFOLIA 角色資料、分享連結、整形聊天面板（F89）。
  * 放在預覽下方，一列按鈕＋PNG 的兩個選項（寬畫面時和預覽一起固定在畫面上）。
  */
 import { ClipboardCopy, ImageDown, Link2, Printer } from 'lucide-react';
@@ -21,6 +21,7 @@ import {
   sheetPng,
   sheetSkillParams,
 } from './output';
+import { PaletteFormatEntry } from './PaletteFormatEntry';
 import { previewApi } from './Preview';
 import { portraitForEmbed, previewPortraitReady, previewPortraitShown } from './portrait';
 import { SHARE_MAX_LENGTH, shareUrlFor } from './share';
@@ -254,7 +255,13 @@ export function OutputPanel({ sheet }: { sheet: Sheet }) {
           />
         </Field>
       ) : null}
-      <Field label={S.output.refs} hint={S.output.refsHint} layout="inline">
+      {/* 整形聊天面板的入口放在標籤右邊（連結式，不另外佔一列；D44） */}
+      <Field
+        label={S.output.refs}
+        hint={S.output.refsHint}
+        layout="inline"
+        labelSuffix={<PaletteFormatEntry sheet={sheet} />}
+      >
         <Toggle
           checked={!!sheet.paletteRefs}
           onCheckedChange={(on) => setPaletteOption('paletteRefs', on)}

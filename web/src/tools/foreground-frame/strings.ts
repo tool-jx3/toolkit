@@ -2,8 +2,10 @@
  * 前景框產生器的介面文字（台灣繁體中文）。範本、差分、裝飾的名稱與說明依 id 查。
  */
 
-const kb = (n: number): string =>
-  n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+import { formatBytes } from '@/core/files';
+
+/** 檔案大小：共用的 `formatBytes`（1 MB＝10⁶ 位元組；2026-12-10 以前自己以 1024 算「n KB」「x.x MB」） */
+const kb = (n: number): string => formatBytes(n);
 
 export const S = {
   tabsAria: '設定分類',

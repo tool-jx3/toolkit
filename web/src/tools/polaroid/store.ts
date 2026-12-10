@@ -61,17 +61,15 @@ export const gesture = historyGesture(useDoc);
 
 export const docNow = (): PolaroidState => useDoc.getState().data;
 
-/** 一次變更＝一步復原（手勢中除外）；連續滾輪還沒結束時先結束成一步（方向鍵的連按見 nudgeSticker） */
+/** 一次變更＝一步復原（手勢中除外；方向鍵、滾輪的連按見 nudgeSticker、wheelPhoto） */
 export function edit(recipe: (d: PolaroidState) => void): void {
-  if (!burst) flushBurst();
   useDoc.getState().update((d) => {
     recipe(d as PolaroidState);
   });
 }
 
-/** 復原／重做：連續的滾輪先結束成一步（方向鍵的連按在第一下就記好一步）；拖曳中（還沒放開）不做事 */
+/** 復原／重做（方向鍵、滾輪的連按在第一下就記好一步，復原退的就是那一串）；拖曳中（還沒放開）不做事 */
 export function historyStep(kind: 'undo' | 'redo'): void {
-  flushBurst();
   if (useDoc.inGesture() || useUi.getState().drawing) return;
   const t = useDoc.temporal.getState();
   if (kind === 'undo') t.undo();
@@ -217,16 +215,24 @@ export function panPhoto(start: PhotoView, dx: number, dy: number): void {
   });
 }
 
-/** 滾輪放大（連續的滾動算一步） */
-export function wheelPhoto(deltaY: number): void {
-  const d = docNow();
-  if (!d.photo) return;
-  startBurst();
-  edit((x) => {
-    if (!x.photo) return;
-    x.view = zoomView(photoArea(x.aspect), x.photo, x.view, wheelZoom(x.view.zoom, deltaY));
-  });
-  scheduleBurstEnd(400);
+/** 滾輪連續放大：和上一下相隔這麼久以內（滾輪事件的時間，毫秒）算一步復原 */
+export const WHEEL_MERGE_MS = 400;
+
+/**
+ * 滾輪放大：連續的滾動（和上一下相隔 0.4 秒以內、中間沒有別的變更）算一步。at＝滾輪事件的時間（timeStamp）。
+ * 2026-12-10：以前停 0.4 秒才記（計時器），重畫慢時滾輪處理得晚，計時器先跑就一下變成一步；
+ * 改成看事件的時間（共用 store 的 repeatStep，第一下就記好一步）。at 沒給時一下一步。
+ */
+export function wheelPhoto(deltaY: number, at?: number): void {
+  if (!docNow().photo) return;
+  useDoc.repeatStep(
+    () =>
+      edit((x) => {
+        if (!x.photo) return;
+        x.view = zoomView(photoArea(x.aspect), x.photo, x.view, wheelZoom(x.view.zoom, deltaY));
+      }),
+    { at, ms: WHEEL_MERGE_MS, key: 'photo' },
+  );
 }
 
 /* ---------- 筆畫 ---------- */
@@ -318,41 +324,9 @@ export function nudgeSticker(id: string, cx: number, cy: number, at = performanc
   useDoc.repeatStep(() => patchSticker(id, { cx, cy }), { at, ms: NUDGE_MERGE_MS, key: id });
 }
 
-/* ---------- 連續的滾輪合成一步（方向鍵見 nudgeSticker） ---------- */
-
-let burstTimer: ReturnType<typeof setTimeout> | undefined;
-let burst = false;
-let burstOpen = false;
-
-function startBurst(): void {
-  if (!burstOpen) {
-    useDoc.beginGesture();
-    burstOpen = true;
-  }
-  burst = true;
-  queueMicrotask(() => {
-    burst = false;
-  });
-}
-
-function scheduleBurstEnd(ms: number): void {
-  clearTimeout(burstTimer);
-  burstTimer = setTimeout(flushBurst, ms);
-}
-
-/** 結束連續動作（開始別的動作之前呼叫，兩者不會併成同一步） */
-export function flushBurst(): void {
-  if (!burstOpen) return;
-  clearTimeout(burstTimer);
-  burstTimer = undefined;
-  burstOpen = false;
-  useDoc.endGesture();
-}
-
 /* ---------- 重設 ---------- */
 
 export function resetAll(next: PolaroidState = initialState()): void {
-  flushBurst();
   useDoc.getState().replace(next);
   useUi.setState({ selectedSticker: null, drawing: null, dropOnSticker: false });
 }

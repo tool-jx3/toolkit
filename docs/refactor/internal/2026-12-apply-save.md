@@ -286,7 +286,7 @@ text-fx、crossword、explore-turns、house-rules、combat-tracker、magic-circl
 | D-b | 共用的專案選單、匯出面板一律等這一頁的加圖 | 不必每個工具給 `pending`；沒有在存的圖時和以前一樣同一輪就輸出。 |
 | D-c | 等過之後用下一次畫面更新的 props | ProjectMenu 的 getData／getFiles／beforeSave／檔名、ExportPanel 的 onExport 換成等完那次畫面更新的一份；沒有等的時候就是按下時那一份（和以前相同）。 |
 | D-d | 第一批的 `imageSaves` 合併 | coc-sheet、obs-tachie、height-board、rank-chart、relation-chart、pair-maker 的 `imageSaves` 就是 `pageImageSaves()`：obs-tachie 第 3 步的停用也涵蓋上傳與網址（規格 D21，提醒的字改成也適用加圖）。 |
-| D-e | 等待時的樣子 | 匯出面板的進度「圖片處理中」；專案選單照舊「準備專案檔中…」；工具自己的下載鈕在按下之後等的期間轉圈（ai-fail、bg-motion、color-palette、polaroid、table-buttons、token-maker、icon-maker：規格各加一項）；沒有轉圈的輸出只是晚一點才下載。 |
+| D-e | 等待時的樣子 | 匯出面板的進度「圖片處理中」；專案選單照舊「準備專案檔中…」；工具自己的下載鈕在按下之後等的期間轉圈（規格各加一項：ai-fail D16、bg-motion D11、color-palette D33、polaroid D23、table-buttons D25、token-maker D68、icon-maker 第 14 項）；沒有轉圈的輸出只是晚一點才下載。 |
 | D-f | `PENDING_STALLED_NOTICE` 的說明 | 「等了 30 秒還沒存好，這次輸出的內容可能不含剛加入或剛套用的圖。」（以前是「剛套用的圖」）。 |
 | D-g | color-palette 的自動取色 | 不等防抖（見 8.4）。要等的話得把取色移出 effect，留給主控決定。 |
 | D-h | lyric-fx 背景圖的換上 | 以前寫進設定之後，畫面用的背景圖由 effect 換（`syncBackground`）；等完匯出時可能還是舊圖。改成加入時先換好畫面用的背景圖（同 music-frame 的封面）再寫進設定，同一張 `syncBackground` 不重做。 |
