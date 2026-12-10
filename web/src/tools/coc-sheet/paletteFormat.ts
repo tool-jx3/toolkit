@@ -12,8 +12,9 @@
 import { CHARACTERISTICS } from '@/core/coc';
 import { parseInput, UPSTREAM_NAMES_6 } from './ccfoliaImport';
 import { SKILL_CATALOG_6, type SkillBase, type StatKey } from './model';
+import { PALETTE_TEXT } from './paletteStrings';
 import { baseValue } from './rules';
-import { PALETTE_TEXT, SKILL_NAMES_6 } from './strings';
+import { SKILL_NAMES_6 } from './strings';
 
 export type PaletteLang = 'zh' | 'ja';
 export type PaletteSectionId =
@@ -321,6 +322,8 @@ export interface ParsedPalette {
   damage: string[];
   other: string[];
   vars: string[];
+  /** 丟掉的行由哪個開關控制（一行一個；開關關著時提醒「由開關決定」） */
+  toggled: ToggledBy[];
   /** 看起來是 7 版的聊天面板 */
   edition7: boolean;
 }
@@ -336,6 +339,26 @@ const CHECK_HEAD = /^(S?)(CCB|CC|1D100)(?:\((-?\d+)\))?<=(.+)$/i;
 const DICE = /\d*[dD](?:\d+|\{[^{}]+\})/;
 /** 工具產生的狀態指令（開關控制，讀的時候丟掉） */
 const STATUS_CMD = /^:(?:SAN|HP)[-+]$|^:SAN\.max=\{SAN\}(?:[\s【〖]|$)/i;
+
+/** 丟掉的行由哪個開關控制（'martial'＝MA／武道） */
+export type ToggledBy =
+  | 'read'
+  | 'sanLoss'
+  | 'sanGain'
+  | 'indefinite'
+  | 'hpLoss'
+  | 'hpGain'
+  | 'opposed'
+  | 'martial';
+
+function statusToggle(nf: string): ToggledBy | null {
+  if (!STATUS_CMD.test(nf)) return null;
+  const n = nf.trim().toUpperCase();
+  if (n.startsWith(':SAN.MAX')) return 'indefinite';
+  return ({ ':SAN-': 'sanLoss', ':SAN+': 'sanGain', ':HP-': 'hpLoss', ':HP+': 'hpGain' } as const)[
+    n as ':SAN-'
+  ];
+}
 
 function parseTarget(t: string): Target | null {
   let m = /^(\d+)$/.exec(t);
@@ -473,6 +496,7 @@ export function readPalette(src: PaletteSource): ParsedPalette {
     other: [],
     vars: [],
     edition7: false,
+    toggled: [],
   };
 
   /* 第一輪：分類 */
@@ -489,7 +513,11 @@ export function readPalette(src: PaletteSource): ParsedPalette {
     if (/\{DB\}/i.test(raw)) dbRef = true;
     const nf = raw.normalize('NFKC');
     if (HEADING.test(nf)) return;
-    if (STATUS_CMD.test(nf)) return;
+    const st = statusToggle(nf);
+    if (st) {
+      out.toggled.push(st);
+      return;
+    }
     const c = parseCheck(raw, index);
     if (c) {
       if (/^CCB$/i.test(c.cmd)) out.command = 'CCB';
@@ -500,13 +528,20 @@ export function readPalette(src: PaletteSource): ParsedPalette {
     const head = sp > 0 ? fold(raw.slice(0, sp)) : '';
     const tail = sp > 0 ? raw.slice(sp).trim() : '';
     if (head && tail && DICE.test(head) && !/<=|[<>]/.test(head)) {
-      if (MARTIAL_LABEL.test(damageOwner(tail) ?? labelName(tail))) return;
+      if (MARTIAL_LABEL.test(damageOwner(tail) ?? labelName(tail))) {
+        out.toggled.push('martial');
+        return;
+      }
       diceSeen ??= /d/.test(head) ? 'd' : 'D';
       damages.push({ index, raw, owner: damageOwner(tail) });
       return;
     }
     /* 工具自己產生的行（已讀、對抗擲骰、MA 的組合）：開關控制，丟掉 */
-    if (isGeneratedLine(raw)) return;
+    const g = generatedBy(raw);
+    if (g) {
+      out.toggled.push(g);
+      return;
+    }
     out.other.push(raw);
   });
   if (diceSeen) out.dice = diceSeen;
@@ -635,14 +670,21 @@ export function readPalette(src: PaletteSource): ParsedPalette {
 }
 
 /** 工具自己產生的行（兩種語言）：已讀、對抗擲骰、MA／武道的組合 */
-function isGeneratedLine(raw: string): boolean {
+/**
+ * 工具自己產生的行（兩種語言）：已讀、本站寫法的對抗擲骰（`RES(B)(自分-相手)`、`RES(B)(自己-對方)`；使用者自己寫了數字的照留）、
+ * MA／武道的組合；回傳控制它的開關，不是時 null。
+ */
+function generatedBy(raw: string): ToggledBy | null {
   const n = fold(raw);
   for (const lang of ['zh', 'ja'] as const) {
     const T = PALETTE_TEXT[lang];
-    if (n === fold(T.label(T.read))) return true;
-    if (/^RESB?\(/i.test(n) && n.endsWith(fold(T.label(T.opposed)))) return true;
+    if (n === fold(T.label(T.read))) return 'read';
+    for (const b of ['', 'B'])
+      if (n === fold(`RES${b}(${T.opposedArgs}) ${T.label(T.opposed)}`)) return 'opposed';
   }
-  return /^CBRB?\(/i.test(n) && MARTIAL_LABEL.test(labelName(raw.replace(/^\S+\s*/, '')));
+  if (/^CBRB?\(/i.test(n) && MARTIAL_LABEL.test(labelName(raw.replace(/^\S+\s*/, ''))))
+    return 'martial';
+  return null;
 }
 
 /* ---------- 整形 ---------- */
@@ -677,7 +719,9 @@ export type PaletteWarning =
   | { kind: 'dbUnknown' }
   | { kind: 'martialLow' }
   | { kind: 'martialNoTarget' }
-  | { kind: 'other'; count: number };
+  | { kind: 'other'; count: number }
+  | { kind: 'capped'; count: number }
+  | { kind: 'toggled'; count: number };
 
 export interface FormatResult {
   text: string;
@@ -732,8 +776,14 @@ export function arrangePalette(
     if (t.t === 'refMul') return `{${t.name}}*${t.mul}`;
     return `${t.n}*${t.mul}`;
   };
+  /* 「100 以上寫成 99」改到的檢定（每一行算一次） */
+  const capped = new Set<CheckLine>();
+  const tgt = (c: CheckLine): string => {
+    if (options.cap99 && c.target.t === 'num' && c.target.n >= 100) capped.add(c);
+    return targetText(c.target);
+  };
   const lineOf = (c: CheckLine) =>
-    `${c.secret}${c.cmd}${c.mal === null ? '' : `(${c.mal})`}<=${targetText(c.target)} ${c.label}`;
+    `${c.secret}${c.cmd}${c.mal === null ? '' : `(${c.mal})`}<=${tgt(c)} ${c.label}`;
   const B = parsed.command === 'CCB' ? 'B' : '';
 
   const martial = resolveMartial(parsed, martialSetting);
@@ -760,9 +810,7 @@ export function arrangePalette(
   const martialLines = (s: PaletteSkill): string[] => {
     if (!martialOn || !s.key || !targets.has(s.key)) return [];
     const combo = `${s.name}＋${martialName}`;
-    const extra = [
-      `CBR${B}(${targetText(s.line.target)},${cap(mValue as number)}) ${T.label(combo)}`,
-    ];
+    const extra = [`CBR${B}(${tgt(s.line)},${cap(mValue as number)}) ${T.label(combo)}`];
     const faces = BARE_FACES[s.key];
     if (faces) {
       if (parsed.db === null) alerts.push({ kind: 'dbUnknown' });
@@ -820,12 +868,11 @@ export function arrangePalette(
     if (!name) continue;
     if (skill) {
       const mal = w.malfunction === null ? '' : `(${w.malfunction})`;
-      C.push(
-        `${skill.line.secret}${skill.line.cmd}${mal}<=${targetText(skill.line.target)} ${T.label(name)}`,
-      );
+      C.push(`${skill.line.secret}${skill.line.cmd}${mal}<=${tgt(skill.line)} ${T.label(name)}`);
     }
-    if (/\d/.test(w.damage)) {
-      let dmg = w.damage.replace(/\s+/g, '');
+    /* 傷害先轉半形、拿掉空白（和讀聊天面板同一個 fold；１ｄ４＋１、1D4＋2 都行） */
+    let dmg = fold(w.damage);
+    if (/\d/.test(dmg)) {
       if (w.db) {
         if (parsed.db === null) alerts.push({ kind: 'dbUnknown' });
         else dmg += parsed.db;
@@ -882,6 +929,9 @@ export function arrangePalette(
   }
   if (dup.size) alerts.push({ kind: 'duplicate', names: [...dup] });
   if (parsed.other.length) alerts.push({ kind: 'other', count: parsed.other.length });
+  if (any && capped.size) alerts.push({ kind: 'capped', count: capped.size });
+  const off = parsed.toggled.filter((k) => (k === 'martial' ? !martialOn : !options[k])).length;
+  if (any && off) alerts.push({ kind: 'toggled', count: off });
   return {
     text: text.join('\n'),
     warnings: dedupeWarnings(alerts),

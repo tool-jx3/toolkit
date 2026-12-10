@@ -1,9 +1,10 @@
 /**
  * 整形聊天面板（2026-12-10，規格 F89～F96）：貼上いあきゃら（或本站 6 版角色卡）的全技能聊天面板 → 預覽分段後的結果 → 複製。
  * 不改角色卡；選項（開關、語言、段落標題）記在瀏覽器（預覽的設定，和預設不同時才寫），貼上的內容、MA／武道、武器只在這次開啟時有效。
+ * 這個檔（連同 paletteFormat.ts、paletteStrings.ts）在按下「整形聊天面板…」時才載入（PaletteFormatEntry.tsx 的 import()，D44）。
  */
-import { ClipboardCopy, ListTree, Plus, RotateCcw, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ClipboardCopy, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { useDeferredValue, useMemo } from 'react';
 import { create } from 'zustand';
 import { serializeCharacterClipboard } from '@/ccfolia';
 import { copyText } from '@/core/files';
@@ -13,7 +14,6 @@ import {
   Dialog,
   DialogClose,
   Field,
-  FieldRow,
   IconButton,
   Notice,
   Segmented,
@@ -40,10 +40,10 @@ import {
   sanitizeFormatOptions,
   sourceFromText,
 } from './paletteFormat';
+import { PF as P, PALETTE_TEXT } from './paletteStrings';
 import { useView } from './store';
-import { PALETTE_TEXT, S } from './strings';
+import { S } from './strings';
 
-const P = S.paletteFormat;
 const NONE = '__none__';
 
 /** 這次開啟時的內容（不存檔） */
@@ -98,6 +98,10 @@ function warningText(w: PaletteWarning): string {
       return W.martialNoTarget;
     case 'other':
       return W.other(w.count);
+    case 'capped':
+      return W.capped(w.count);
+    case 'toggled':
+      return W.toggled(w.count);
   }
 }
 
@@ -121,6 +125,8 @@ function Body({ sheet }: { sheet: Sheet }) {
   const options = useMemo(() => sanitizeFormatOptions(stored), [stored]);
   const six = sheet.edition === 6;
   const source = session.source === 'sheet' && six ? 'sheet' : 'paste';
+  /* 很長的聊天面板：打字時貼上欄先更新，整形與結果晚一步（不卡住輸入） */
+  const text = useDeferredValue(session.text);
 
   /* 來源 → 讀 → 整形 */
   const input = useMemo(() => {
@@ -131,10 +137,10 @@ function Body({ sheet }: { sheet: Sheet }) {
         json: null,
       };
     }
-    if (!session.text.trim()) return null;
-    const src = sourceFromText(session.text);
+    if (!text.trim()) return null;
+    const src = sourceFromText(text);
     return src ? { src, json: src.json } : 'bad';
-  }, [source, sheet, session.text]);
+  }, [source, sheet, text]);
   const parsed = useMemo(() => (input && input !== 'bad' ? readPalette(input.src) : null), [input]);
   const result = useMemo(
     () => (parsed ? arrangePalette(parsed, options, session.martial, session.weapons) : null),
@@ -293,7 +299,7 @@ function Body({ sheet }: { sheet: Sheet }) {
           </Field>
         </fieldset>
 
-        <FieldRow columns={2}>
+        <div className="grid min-w-0 grid-cols-1 items-start gap-3 sm:grid-cols-2">
           <Field label={P.martial} hint={P.martialHint}>
             <Select<MartialSetting['mode']>
               value={session.martial.mode}
@@ -318,7 +324,7 @@ function Body({ sheet }: { sheet: Sheet }) {
               }
             />
           </Field>
-        </FieldRow>
+        </div>
 
         <fieldset
           className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
@@ -338,7 +344,7 @@ function Body({ sheet }: { sheet: Sheet }) {
                 className="flex min-w-0 flex-col gap-2 rounded-md border border-border p-2"
                 data-testid="palette-weapon"
               >
-                <FieldRow columns={2}>
+                <div className="grid min-w-0 grid-cols-1 items-start gap-3 sm:grid-cols-2">
                   <Field label={P.weaponName}>
                     <TextInput
                       aria-label={`${P.weaponName}（${P.weaponLabel(i + 1)}）`}
@@ -355,7 +361,7 @@ function Body({ sheet }: { sheet: Sheet }) {
                       options={skillOptions}
                     />
                   </Field>
-                </FieldRow>
+                </div>
                 <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,6rem)_auto] items-end gap-2">
                   <Field label={P.weaponDamage}>
                     <TextInput
@@ -466,18 +472,27 @@ function Body({ sheet }: { sheet: Sheet }) {
   );
 }
 
-/** 輸出區的「整形聊天面板…」與對話框 */
-export function PaletteFormatDialog({ sheet }: { sheet: Sheet }) {
-  const [open, setOpen] = useState(false);
+/** 對話框（受控；入口在輸出區的「整形聊天面板…」，關閉後焦點回到入口） */
+export function PaletteFormatDialog({
+  sheet,
+  open,
+  onOpenChange,
+  returnFocus,
+}: {
+  sheet: Sheet;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  returnFocus: HTMLElement | null;
+}) {
   return (
     <Dialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={onOpenChange}
       size="xl"
       title={P.title}
       description={P.lead}
-      trigger={<Button icon={<ListTree />}>{P.button}</Button>}
       footer={<DialogClose />}
+      returnFocus={returnFocus}
     >
       {open ? <Body sheet={sheet} /> : null}
     </Dialog>

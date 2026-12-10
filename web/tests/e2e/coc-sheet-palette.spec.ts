@@ -68,8 +68,14 @@ test.describe('整形聊天面板', () => {
   test('貼上 → 預覽 → 複製；開關、語言、段落標題、MA、武器；選項記在瀏覽器；角色卡不變', async ({
     page,
   }) => {
+    /* 對話框的程式按下入口才載入（D44） */
+    const chunks: string[] = [];
+    page.on('request', (r) => {
+      if (/PaletteFormatDialog-[^/]*\.js$/.test(r.url())) chunks.push(r.url());
+    });
     const errors = await open(page);
     const sheetsBefore = await page.evaluate(() => localStorage.getItem('trpg-toolkit:coc-sheet'));
+    expect(chunks).toEqual([]);
     await openDialog(page);
     await dialog(page).getByLabel('聊天面板', { exact: true }).fill(IA);
     /* 預覽：日文的標題（跟著輸入）、全形數字讀得懂、100 以上寫成 99、看不懂的行在「その他」 */
@@ -84,7 +90,11 @@ test.describe('整形聊天面板', () => {
     expect(lines.slice(lines.indexOf('──── その他 ────') + 1)).toEqual([
       'CBR(75,60) 【目星&聞き耳】',
     ]);
+    expect(chunks).toHaveLength(1);
     await expect(dialog(page).getByTestId('palette-warnings')).toContainText('有 1 行看不懂');
+    await expect(dialog(page).getByTestId('palette-warnings')).toContainText(
+      '1 個技能值由 100 以上寫成 99。',
+    );
     await expect(dialog(page).getByRole('radio', { name: '跟著輸入（日文）' })).toBeChecked();
 
     /* 複製 */

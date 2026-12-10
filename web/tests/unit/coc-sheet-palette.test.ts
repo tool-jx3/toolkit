@@ -109,7 +109,8 @@ describe('いあきゃら的聊天面板', () => {
     const r = fmt(IA);
     expect(r.lang).toBe('ja');
     expect(r.martial).toBe('ma');
-    expect(r.warnings).toEqual([]);
+    /* 説得 105 → 99 */
+    expect(r.warnings).toEqual([{ kind: 'capped', count: 1 }]);
     expect(section(r.text, '固定')).toEqual([
       '1d100<={SAN} 【正気度ロール】',
       ':SAN-',
@@ -316,6 +317,76 @@ describe('開關與段落標題', () => {
         titles: { fixed: 'x'.repeat(200), y: 'z', damage: 3 },
       }),
     ).toEqual({ ...DEFAULT_FORMAT_OPTIONS, read: true, titles: { fixed: 'x'.repeat(100) } });
+  });
+});
+
+describe('修正輪（2026-12-10）：提醒、對抗擲骰、開關控制的行', () => {
+  it('「100 以上寫成 99」改到時提醒改了幾個（每一行算一次；關掉時不提醒）', () => {
+    const t =
+      'CCB<=105 【説得】\nCCB<=100 【目星】\nCCB<=99 【聞き耳】\nCCB<=150 【こぶし（パンチ）】\nCCB<=31 【マーシャルアーツ】';
+    expect(fmt(t).warnings).toContainEqual({ kind: 'capped', count: 3 });
+    expect(fmt(t, { cap99: false }).warnings.find((w) => w.kind === 'capped')).toBeUndefined();
+  });
+
+  it('對抗擲骰：只拿掉本站寫法的（兩種語言、RES／RESB），使用者自己寫數字的照原樣放在「其他」', () => {
+    const t = [
+      'CCB<=75 【目星】',
+      'RESB(自分-相手) 【対抗ロール】',
+      'RES(自己-對方) 對抗擲骰',
+      'RESB(15-50) 【対抗ロール】',
+      'resb(x-y) 【対抗ロール】',
+    ].join('\n');
+    const r = fmt(t);
+    expect(section(r.text, 'その他')).toEqual([
+      'RESB(15-50) 【対抗ロール】',
+      'resb(x-y) 【対抗ロール】',
+    ]);
+    expect(r.text).not.toContain('自分-相手');
+    expect(r.warnings).toContainEqual({ kind: 'toggled', count: 2 });
+  });
+
+  it('開關控制的行：開關關著而輸入裡有時提醒（開著時重新產生、不提醒）；寫了數字的指令照留', () => {
+    const t = [
+      'CCB<=75 【目星】',
+      ':SAN-',
+      ':HP-',
+      ':HP+',
+      '【既読】',
+      ':SAN.max={SAN} 【不定リセット】',
+      ':SAN-1 【減少】',
+    ].join('\n');
+    const r = fmt(t);
+    /* 預設：SAN 減少、不定的狂氣開著（重新產生），HP 的兩行與已讀關著 */
+    expect(r.warnings).toContainEqual({ kind: 'toggled', count: 3 });
+    expect(section(r.text, 'その他')).toEqual([':SAN-1 【減少】']);
+    const on = fmt(t, { read: true, hpLoss: true, hpGain: true });
+    expect(on.warnings.find((w) => w.kind === 'toggled')).toBeUndefined();
+    /* MA 的組合：MA 不用時也算 */
+    const once = fmt(IA).text;
+    expect(fmt(once, {}, { mode: 'none', value: null }).warnings).toContainEqual({
+      kind: 'toggled',
+      count: 7,
+    });
+  });
+
+  it('武器的傷害先轉半形（１ｄ４＋１、1D4＋2）', () => {
+    const p = readPalette({ commands: IA });
+    const knife = p.skills.find((s) => s.name === 'キック') ?? null;
+    const r = arrangePalette(p, opts(), undefined, [
+      {
+        id: 'a',
+        name: 'ナイフ',
+        skillId: knife?.id ?? null,
+        damage: '１ｄ４＋１',
+        db: true,
+        malfunction: null,
+      },
+      { id: 'b', name: '鉈', skillId: null, damage: '1D4＋2', db: false, malfunction: null },
+    ]);
+    expect(section(r.text, '戦闘').slice(-2)).toEqual([
+      '1d4+1+1d4 【ナイフダメージ】',
+      '1D4+2 【鉈ダメージ】',
+    ]);
   });
 });
 
