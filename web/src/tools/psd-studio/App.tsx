@@ -597,8 +597,12 @@ export function App() {
           curves={st.global.curves}
           channel={st.curveChannel}
           onChannel={(curveChannel) => patch({ curveChannel })}
-          onChange={(ch, pts) =>
-            updateGlobal((g) => ({ ...g, curves: { ...g.curves, [ch]: pts } }))
+          onChange={(ch, pts, nudge) =>
+            /* 方向鍵移動控制點：連按（0.4 秒內）看按鍵的時間併成一步，同一個控制點才併（2026-12-10） */
+            useSettings.repeatStep(
+              () => updateGlobal((g) => ({ ...g, curves: { ...g.curves, [ch]: pts } })),
+              { at: nudge?.at, key: nudge ? `curve:${ch}:${nudge.point}` : undefined },
+            )
           }
         />
       </Section>

@@ -19,7 +19,7 @@ import {
   type ToneRange,
   type ToneValues,
 } from './adjust';
-import { CurveEditor } from './CurveEditor';
+import { CurveEditor, type CurveNudge } from './CurveEditor';
 import { S } from './strings';
 
 /* ---------- 色調 ---------- */
@@ -171,7 +171,8 @@ export function CurveControls({
   curves: Adjust['curves'];
   channel: CurveChannel;
   onChannel: (ch: CurveChannel) => void;
-  onChange: (ch: CurveChannel, pts: CurvePoint[]) => void;
+  /** nudge：用鍵盤移動控制點的那一下（見 CurveEditor） */
+  onChange: (ch: CurveChannel, pts: CurvePoint[], nudge?: CurveNudge) => void;
   name: string;
 }) {
   return (
@@ -190,7 +191,7 @@ export function CurveControls({
           aria-label={S.curveEditor(`${name}${S.curveChannels[channel]}`)}
           points={curves[channel]}
           channel={channel}
-          onChange={(pts) => onChange(channel, pts)}
+          onChange={(pts, nudge) => onChange(channel, pts, nudge)}
         />
       </Field>
       <Field label={S.curvePresets} hint={S.curvePresetHint}>
