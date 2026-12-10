@@ -335,12 +335,14 @@ export function App() {
   useHeldKeys();
 
   const shortcuts = useMemo<Shortcut[]>(() => {
-    const nudge = (dx: number, dy: number) => () => nudgeView(dx, dy);
-    const bracket = (dir: 1 | -1, big: boolean) => () => {
+    /* 鍵盤連按看按鍵的時間（timeStamp），不是處理的時間 */
+    const nudge = (dx: number, dy: number) => (e: KeyboardEvent) => nudgeView(dx, dy, e.timeStamp);
+    const zoom = (delta: number) => (e: KeyboardEvent) => stepZoom(delta, e.timeStamp);
+    const bracket = (dir: 1 | -1, big: boolean) => (e: KeyboardEvent) => {
       if (prefsNow().tool === 'brush') {
         const b = prefsNow().brush + dir * 2;
         setPrefs({ brush: Math.max(RANGES.brush.min, Math.min(RANGES.brush.max, b)) });
-      } else keyRotate(dir * (big ? 15 : 1));
+      } else keyRotate(dir * (big ? 15 : 1), e.timeStamp);
     };
     return [
       { keys: 'mod+z', label: S.undo, group: S.groupEdit, handler: () => historyStep('undo') },
@@ -415,10 +417,10 @@ export function App() {
         group: S.groupView,
         handler: nudge(0, 0.05),
       },
-      { keys: '=', label: S.shortcutZoomIn, group: S.groupView, handler: () => stepZoom(0.02) },
-      { keys: '+', label: S.shortcutZoomInBig, group: S.groupView, handler: () => stepZoom(0.1) },
-      { keys: '-', label: S.shortcutZoomOut, group: S.groupView, handler: () => stepZoom(-0.02) },
-      { keys: '_', label: S.shortcutZoomOutBig, group: S.groupView, handler: () => stepZoom(-0.1) },
+      { keys: '=', label: S.shortcutZoomIn, group: S.groupView, handler: zoom(0.02) },
+      { keys: '+', label: S.shortcutZoomInBig, group: S.groupView, handler: zoom(0.1) },
+      { keys: '-', label: S.shortcutZoomOut, group: S.groupView, handler: zoom(-0.02) },
+      { keys: '_', label: S.shortcutZoomOutBig, group: S.groupView, handler: zoom(-0.1) },
       { keys: '0', label: S.shortcutReset, group: S.groupView, handler: resetView },
       {
         keys: 'mod+s',

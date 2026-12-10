@@ -21,6 +21,7 @@ import { encodePng } from '../../src/core/encode/png';
 import { parseWebp } from '../../src/core/encode/webp';
 import { getTool, outputDir } from '../../src/registry';
 import { composeGif, parseGif } from '../helpers/gif';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseApng, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('vhs-frame') ?? { id: 'vhs-frame', status: 'next' })}/`;
@@ -452,6 +453,19 @@ test('照片的位置：拖曳（夾住、拖過頭再拖回）、滾輪、方�
   expect((await state(page)).view.zoom).toBeCloseTo(1, 10);
   await page.keyboard.press('ArrowDown');
   expect((await state(page)).view.y).toBe(0);
+  /*
+   * 按住 →（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.5 秒才送到＝按鍵排隊、處理得晚，處理的間隔超過 0.4 秒）：
+   * 照按鍵的時間併成一步復原（2026-12-09）。先復原回到重設位置之後（上面那幾下之間有讀狀態，按鍵的間隔可能超過 0.4 秒）
+   */
+  await undoCount(page, async () => {
+    const v = (await state(page)).view;
+    return v.x === 0 && v.y === 0 && v.zoom === 1;
+  });
+  expect((await state(page)).view).toEqual({ zoom: 1, x: 0, y: 0 });
+  const n = await holdKey(page, 'ArrowRight', { gapMs: 500 });
+  await expect.poll(async () => (await state(page)).view.x).toBeCloseTo((n * 30) / 1280, 10);
+  expect(await undoCount(page, async () => (await state(page)).view.x === 0)).toBe(1);
+  expect((await state(page)).view).toEqual({ zoom: 1, x: 0, y: 0 });
   /* 滾輪：以指標為中心放大 e^(0.0016 × 100)；指標下的照片位置不動 */
   await page.waitForTimeout(450);
   await page.getByRole('button', { name: '重設位置' }).click();

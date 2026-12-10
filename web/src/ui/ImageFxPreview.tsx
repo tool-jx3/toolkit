@@ -703,7 +703,7 @@ export function ImageFxPreview<F extends FrameBase, S extends FxDoc<F>>({
                     fx.addFrame(r, undefined, from);
                   }}
                   onSelect={(id, reveal) => fx.select(id, reveal)}
-                  onRectChange={(id, r, merge) => fx.setFrameRect(id, r, merge)}
+                  onRectChange={(id, r, merge, at) => fx.setFrameRect(id, r, merge, at)}
                   onGestureStart={() => fx.useDoc.beginGesture()}
                   onGestureEnd={() => fx.useDoc.endGesture()}
                   onDelete={(id) => fx.removeFrame(id)}

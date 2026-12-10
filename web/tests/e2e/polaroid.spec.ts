@@ -25,6 +25,7 @@ import {
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('polaroid') ?? { id: 'polaroid', status: 'next' })}/`;
@@ -797,6 +798,17 @@ test('貼紙：加入、白邊、筆畫在上面、拖曳（中心夾在相框�
   await page.keyboard.press('ArrowDown');
   await expect.poll(async () => (await state(page)).stickers[0].cx).toBe(11);
   expect((await state(page)).stickers[0].cy).toBeCloseTo(540.5, 0);
+  /* 連按算一步復原 */
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => (await state(page)).stickers[0].cx).toBe(0);
+  expect((await state(page)).stickers[0].cy).toBeCloseTo(539.5, 0);
+  /*
+   * 按住方向鍵（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.6 秒才送到＝按鍵排隊、處理得晚，停 0.5 秒的計時器先跑）：
+   * 照按鍵的時間併成一步復原（2026-12-09）
+   */
+  const n = await holdKey(page, 'ArrowRight', { gapMs: 600 });
+  await expect.poll(async () => (await state(page)).stickers[0].cx).toBe(n);
+  expect(await undoCount(page, async () => (await state(page)).stickers[0].cx === 0)).toBe(1);
   /* 縮放（維持比例）、旋轉（Shift 每 15°） */
   const corner = page.locator('[data-sticker-corner="se"]');
   const c = await corner.boundingBox();

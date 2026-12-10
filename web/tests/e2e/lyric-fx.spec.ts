@@ -18,6 +18,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { encodeWav } from '../../src/core/audio/pcm';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
+import { holdKey, undoCount } from '../helpers/holdKey';
 
 const PAGE_URL = `/${outputDir(getTool('lyric-fx') ?? { id: 'lyric-fx', status: 'next' })}/`;
 
@@ -1037,6 +1038,16 @@ test.describe('歌詞演出產生器', () => {
     await page.keyboard.press('Shift+ArrowUp');
     await expect.poll(async () => (await plan(page)).lines[1].x).toBe(before.x + 3);
     expect((await plan(page)).lines[1].y).toBe(before.y - 10);
+    /*
+     * 連按算一步復原。按住 →（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.5 秒才送到＝按鍵排隊、處理得晚，
+     * 處理的間隔超過 0.4 秒）也照按鍵的時間併成一步（2026-12-09）
+     */
+    await page.keyboard.press('Control+z');
+    await expect.poll(async () => (await plan(page)).lines[1].x).toBe(before.x);
+    const n = await holdKey(page, 'ArrowRight', { gapMs: 500 });
+    await expect.poll(async () => (await plan(page)).lines[1].x).toBe(before.x + n);
+    expect(await undoCount(page, async () => (await plan(page)).lines[1].x === before.x)).toBe(1);
+    expect((await plan(page)).lines[1].y).toBe(before.y);
     /* Delete 不刪句 */
     await page.keyboard.press('Delete');
     expect((await hook(page, (h) => h.lines())).length).toBe(3);

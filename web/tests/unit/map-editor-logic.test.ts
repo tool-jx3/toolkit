@@ -688,6 +688,67 @@ describe('復原的步驟（F185、F186）', () => {
     expect(u.get()).toBe(0);
   });
 
+  it('方向鍵的連按看按鍵的時間（2026-12-09）：重畫慢（計時器先跑、已經記了一步）也併成一步；0.5 秒的邊界、中間有別的步驟另算', async () => {
+    const t = setup();
+    /* 每一下處理 0.7 秒：計時器（0.5 秒）每一下之間都先跑完；按鍵的時間每 33 ms 一下 */
+    for (let i = 1; i <= 12; i++) {
+      t.set(i);
+      t.h.pushRepeat('移動', 1000 + (i - 1) * 33);
+      vi.advanceTimersByTime(700);
+    }
+    expect(t.h.size).toBe(1);
+    /* 改版前的寫法（同名的連續修改，停 0.5 秒才記）：12 下 12 步 */
+    const old = setup();
+    for (let i = 1; i <= 12; i++) {
+      old.set(i);
+      old.h.pushDebounced('移動');
+      vi.advanceTimersByTime(700);
+    }
+    expect(old.h.size).toBe(12);
+    /* 0.5 秒以內併（改寫那一步）、超過另一步 */
+    t.set(13);
+    t.h.pushRepeat('移動', 1363 + 500);
+    vi.advanceTimersByTime(700);
+    expect(t.h.size).toBe(1);
+    t.set(14);
+    t.h.pushRepeat('移動', 1863 + 501);
+    vi.advanceTimersByTime(700);
+    expect(t.h.size).toBe(2);
+    /* 中間有別的步驟：另算一步（別的步驟也不會被改寫） */
+    t.set(20);
+    t.h.push('改名');
+    t.set(21);
+    t.h.pushRepeat('移動', 2364 + 33);
+    vi.advanceTimersByTime(700);
+    expect(t.h.size).toBe(4);
+    expect(await t.h.undo()).toBe('移動');
+    expect(t.get()).toBe(20);
+    expect(await t.h.undo()).toBe('改名');
+    expect(t.get()).toBe(14);
+    expect(await t.h.undo()).toBe('移動');
+    expect(t.get()).toBe(13);
+    expect(await t.h.undo()).toBe('移動');
+    expect(t.get()).toBe(0);
+    /* 復原之後再按：新的一串（不改寫復原後的那一步） */
+    await t.h.redo();
+    t.set(2);
+    t.h.pushRepeat('移動', 2430);
+    vi.advanceTimersByTime(100);
+    /* 計時還沒到就按復原：先記下這一步再退 */
+    expect(await t.h.undo()).toBe('移動');
+    expect(t.get()).toBe(13);
+    /* 還沒記時接著按（處理得快）：照舊等到停 0.5 秒才記成一步；換成別的連續修改時先記下來 */
+    const u = setup();
+    u.set(1);
+    u.h.pushRepeat('移動', 100);
+    u.set(2);
+    u.h.pushRepeat('移動', 133);
+    u.set(3);
+    u.h.pushDebounced('移動');
+    vi.advanceTimersByTime(600);
+    expect(u.h.size).toBe(2);
+  });
+
   it('快照共用沒改到的物件：每一步只多算改到的那一個；順序變了也認得出來', () => {
     const big = (k: number) => `{"id":${k},"data":"${'x'.repeat(1000)}"}`;
     const base: Snapshot = { head: '{"v":1}', parts: [big(1), big(2), big(3)] };

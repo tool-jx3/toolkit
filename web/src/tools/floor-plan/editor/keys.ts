@@ -268,7 +268,8 @@ export function handleKeyDown(e: KeyboardEvent): void {
   if (arrow) {
     if (!ed.sel.length) return;
     e.preventDefault();
-    act.nudge(arrow[0], arrow[1], e.shiftKey);
+    /* 連按看按鍵的時間（timeStamp），不是處理的時間 */
+    act.nudge(arrow[0], arrow[1], e.shiftKey, e.timeStamp);
     return;
   }
   /* 家具轉 15°（2026-11-05，F277）：Shift＋R、Shift＋E 順時針，Shift＋Q 逆時針 */

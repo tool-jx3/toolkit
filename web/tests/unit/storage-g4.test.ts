@@ -306,3 +306,152 @@ describe('清空復原紀錄後的第一個變更', () => {
     expect(s.getState().data.v).toBe(2);
   });
 });
+
+describe('連續的輸入看輸入的時間：repeatStep（2026-12-09）', () => {
+  /* 處理的時間（Date.now）一下差 0.7 秒（重畫慢）；按鍵的時間（timeStamp）每 33 ms 一下 */
+  let now = 0;
+  beforeEach(() => {
+    now = Date.now();
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+  });
+  const store = (coalesceMs?: number) =>
+    createToolStore('repeat', { x: 0, y: 0, name: '' }, { persist: false, coalesceMs });
+  const press = (
+    s: ReturnType<typeof store>,
+    dx: number,
+    at: number,
+    ms?: number,
+    key?: string,
+  ) => {
+    now += 700;
+    s.repeatStep(
+      () =>
+        s.getState().update((d) => {
+          d.x = Math.max(0, d.x + dx);
+        }),
+      { at, ms, key },
+    );
+  };
+  const undoAll = (s: ReturnType<typeof store>) => {
+    let n = 0;
+    while (s.temporal.getState().pastStates.length) {
+      s.temporal.getState().undo();
+      n++;
+    }
+    return n;
+  };
+
+  it('按住 12 下：每一下處理得慢也照按鍵的時間併成一步；coalesceMs 400（處理的時間）與 0 的 store 都一樣', () => {
+    for (const cm of [400, 0]) {
+      const s = store(cm);
+      for (let i = 0; i < 12; i++) press(s, 1, 1000 + i * 33, 400);
+      expect(s.getState().data.x).toBe(12);
+      expect(undoAll(s)).toBe(1);
+      expect(s.getState().data.x).toBe(0);
+    }
+    /* 改版前的寫法（只靠 coalesceMs 看處理的時間）：12 下 12 步 */
+    const old = store(400);
+    for (let i = 0; i < 12; i++) {
+      now += 700;
+      old.getState().update((d) => {
+        d.x += 1;
+      });
+    }
+    expect(undoAll(old)).toBe(12);
+  });
+
+  it('間隔的邊界：相隔 ms 以內併、超過另一步；ms 不給時用 store 的 coalesceMs', () => {
+    const s = store(400);
+    press(s, 1, 1000);
+    press(s, 1, 1400);
+    press(s, 1, 1801);
+    expect(undoAll(s)).toBe(2);
+    const t = store(0);
+    press(t, 1, 1000, 500);
+    press(t, 1, 1500, 500);
+    press(t, 1, 2001, 500);
+    expect(undoAll(t)).toBe(2);
+  });
+
+  it('兩串之間停頓是兩步；中間有別的變更（含復原、重做）不併，也不併進前後的變更', () => {
+    const s = store(400);
+    for (let i = 0; i < 3; i++) press(s, 1, 1000 + i * 33);
+    for (let i = 0; i < 4; i++) press(s, 1, 1066 + 550 + i * 33);
+    expect(s.getState().data.x).toBe(7);
+    s.temporal.getState().undo();
+    expect(s.getState().data.x).toBe(3);
+    s.temporal.getState().redo();
+    /* 中間有別的變更：之後 0.4 秒內的按鍵另算一步；別的變更也不會併進按鍵那一步（處理的時間在 0.4 秒內也一樣） */
+    press(s, 1, 5000);
+    now += 10;
+    s.getState().patch({ name: 'a' });
+    now += 10;
+    press(s, 1, 5033);
+    expect(s.getState().data).toMatchObject({ x: 9, name: 'a' });
+    s.temporal.getState().undo();
+    expect(s.getState().data).toMatchObject({ x: 8, name: 'a' });
+    s.temporal.getState().undo();
+    expect(s.getState().data).toMatchObject({ x: 8, name: '' });
+    s.temporal.getState().undo();
+    expect(s.getState().data.x).toBe(7);
+    /* 復原、重做之後再按：新的一串（重做回到同一份內容也不接著併） */
+    s.temporal.getState().redo();
+    press(s, 1, 5066);
+    s.temporal.getState().undo();
+    expect(s.getState().data.x).toBe(8);
+    s.temporal.getState().redo();
+    press(s, 1, 5099);
+    s.temporal.getState().undo();
+    expect(s.getState().data.x).toBe(9);
+  });
+
+  it('沒有變化的那一下不開始一串；key 不同、endRepeat 之後另算一串；手勢中併進手勢', () => {
+    const s = store(400);
+    s.getState().patch({ name: 'b' });
+    /* 夾在 0 沒有移動：不記一步、不開始一串（下一下不會併進 name 那一步） */
+    press(s, -1, 1000);
+    press(s, 1, 1033);
+    expect(s.temporal.getState().pastStates).toHaveLength(2);
+    press(s, 1, 1066, undefined, 'other');
+    expect(s.temporal.getState().pastStates).toHaveLength(3);
+    s.endRepeat();
+    press(s, 1, 1099, undefined, 'other');
+    expect(s.temporal.getState().pastStates).toHaveLength(4);
+    s.beginGesture();
+    press(s, 1, 1132);
+    press(s, 1, 1165);
+    s.getState().patch({ y: 5 });
+    s.endGesture();
+    expect(s.temporal.getState().pastStates).toHaveLength(5);
+    s.temporal.getState().undo();
+    expect(s.getState().data).toMatchObject({ x: 3, y: 0 });
+  });
+
+  it('at 沒給（滑鼠、按鈕、程式）：直接做，照 coalesceMs 看處理的時間（和沒用 repeatStep 一樣）', () => {
+    const s = store(400);
+    s.repeatStep(() => s.getState().patch({ x: 1 }), {});
+    now += 100;
+    s.repeatStep(() => s.getState().patch({ x: 2 }), {});
+    expect(s.temporal.getState().pastStates).toHaveLength(1);
+    now += 500;
+    s.repeatStep(() => s.getState().patch({ x: 3 }), {});
+    expect(s.temporal.getState().pastStates).toHaveLength(2);
+    /* 按鍵那一串接著沒有 at 的變更：不併進那一串 */
+    press(s, 1, 9000);
+    s.repeatStep(() => s.getState().patch({ y: 1 }), {});
+    press(s, 1, 9033);
+    expect(s.temporal.getState().pastStates).toHaveLength(5);
+  });
+
+  it('呼叫端已經暫停記錄（untracked）時：照樣不記、結束後不會被打開', () => {
+    const s = store(0);
+    press(s, 1, 1000, 400);
+    const t = s.temporal.getState();
+    t.pause();
+    press(s, 1, 1033, 400);
+    expect(s.temporal.getState().isTracking).toBe(false);
+    s.temporal.getState().resume();
+    expect(undoAll(s)).toBe(1);
+    expect(s.getState().data.x).toBe(0);
+  });
+});

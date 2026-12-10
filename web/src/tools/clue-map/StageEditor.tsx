@@ -227,7 +227,7 @@ export function StageEditor({
     },
   }));
 
-  const onChange = (id: string, box: Box, change: { phase: string }) => {
+  const onChange = (id: string, box: Box, change: { phase: string; at?: number }) => {
     if (change.phase === 'start') {
       useClue.beginGesture();
       return;
@@ -236,7 +236,11 @@ export function StageEditor({
       useClue.endGesture();
       return;
     }
-    setSpotBox(id, { x: box.x, y: box.y, w: box.width, h: box.height });
+    /* 方向鍵（nudge）的連按看按鍵的時間（at）併成一步；拖曳在手勢裡 */
+    useClue.repeatStep(() => setSpotBox(id, { x: box.x, y: box.y, w: box.width, h: box.height }), {
+      at: change.at,
+      key: id,
+    });
   };
 
   return (

@@ -603,7 +603,13 @@ export function App() {
               bars={s.bars}
               layouts={layout.bars}
               thickness={s.thickness}
-              onChange={({ barId, pair, ratios }) => actions.setPair(barId, pair, ratios)}
+              onChange={({ barId, pair, ratios, at }) =>
+                /* 方向鍵的連按看按鍵的時間（at）併成一步；拖曳在手勢裡 */
+                useSettings.repeatStep(() => actions.setPair(barId, pair, ratios), {
+                  at,
+                  key: `${barId}:${pair.join('-')}`,
+                })
+              }
               onDragStart={useSettings.beginGesture}
               onDragEnd={useSettings.endGesture}
             />

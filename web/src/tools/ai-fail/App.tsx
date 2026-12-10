@@ -150,7 +150,8 @@ export function App() {
   const when = <T,>(on: boolean, fn: T) => (on ? fn : undefined);
   const nudge = (step: number) => (e: KeyboardEvent) => {
     const d = arrowDelta(e.key, step);
-    if (d) nudgeSelected(d.dx, d.dy);
+    /* 連按看按鍵的時間（timeStamp），不是處理的時間 */
+    if (d) nudgeSelected(d.dx, d.dy, e.timeStamp);
   };
   const canEscape = !!ui.drawing || ui.mode === 'draw' || hasSelection;
   const shortcuts: Shortcut[] = [

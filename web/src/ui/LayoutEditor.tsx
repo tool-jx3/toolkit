@@ -88,6 +88,11 @@ export interface LayoutChange {
   /** start／move／end：拖曳或調整大小的過程；nudge：方向鍵（單次） */
   phase: 'start' | 'move' | 'end' | 'nudge';
   op: 'move' | 'resize';
+  /**
+   * nudge：那一下按鍵的時間（鍵盤事件的 timeStamp）。連按要併成一步時用它判斷（`store.repeatStep`），
+   * 不要用處理的時間：重畫慢時按鍵處理得晚（2026-12-09）。
+   */
+  at?: number;
 }
 
 export interface LayoutEditorProps {
@@ -298,7 +303,11 @@ export function LayoutEditor({
       const d = arrowDelta(e.key, step);
       if (!d || item.locked) return;
       e.preventDefault();
-      l.onChange(item.id, moveBox(item.box, d.dx, d.dy), { phase: 'nudge', op: 'move' });
+      l.onChange(item.id, moveBox(item.box, d.dx, d.dy), {
+        phase: 'nudge',
+        op: 'move',
+        at: e.timeStamp,
+      });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

@@ -28,6 +28,7 @@ import {
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('char-chart') ?? { id: 'char-chart', status: 'next' })}/`;
@@ -559,6 +560,15 @@ test('四象限：拖曳（保持位置差、夾在畫布、後面的優先）�
   /* 一次復原＝連按的方向鍵 */
   await page.keyboard.press('Control+z');
   await expect.poll(async () => (await state(page)).pages[0].positions.c1).toEqual({ x: 0, y: 0 });
+  /*
+   * 按住方向鍵（CDP 帶按鍵時間每 33 ms 一下；每一下過 0.6 秒才送到＝按鍵排隊、處理得晚，停 0.5 秒的計時器先跑）：
+   * 照按鍵的時間併成一步復原（2026-12-09）
+   */
+  const n = await holdKey(page, 'ArrowRight', { gapMs: 600 });
+  await expect.poll(async () => (await state(page)).pages[0].positions.c1).toEqual({ x: n, y: 0 });
+  expect(
+    await undoCount(page, async () => (await state(page)).pages[0].positions.c1?.x === 0),
+  ).toBe(1);
   /* Delete：從這一頁拿掉（角色留著） */
   await page.keyboard.press('Delete');
   s = await state(page);

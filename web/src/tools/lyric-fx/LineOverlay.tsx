@@ -113,10 +113,15 @@ export function LineOverlay({
       if (!pl) return;
       e.preventDefault();
       const step = e.shiftKey ? 10 : 1;
-      pinLine(
-        selected,
-        { x: pl.x + (d[0] * step) / width, y: pl.y + (d[1] * step) / height },
-        'edit',
+      /* 連按看按鍵的時間（timeStamp）併成一步，不是處理的時間 */
+      useSettings.repeatStep(
+        () =>
+          pinLine(
+            selected,
+            { x: pl.x + (d[0] * step) / width, y: pl.y + (d[1] * step) / height },
+            'edit',
+          ),
+        { at: e.timeStamp, key: selected },
       );
     };
     window.addEventListener('keydown', onKey);

@@ -498,6 +498,13 @@ export class MapEngine {
     this.onDirty?.();
   }
 
+  /** 方向鍵的連按：看按鍵的時間（at＝鍵盤事件的 timeStamp）併成一步（History.pushRepeat） */
+  pushRepeat(name: string, at: number): void {
+    this.history.pushRepeat(name, at);
+    setEditor({ canUndo: true });
+    this.onDirty?.();
+  }
+
   async undo(): Promise<void> {
     await this.history.undo();
   }

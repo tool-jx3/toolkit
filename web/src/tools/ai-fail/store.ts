@@ -71,16 +71,15 @@ export const setMode = (mode: Mode): void => useUi.setState({ mode, drawing: nul
 
 export const memeNow = (): MemeState => useMeme.getState().data;
 
-/** 一次變更＝一步復原（手勢中除外）；方向鍵的連按還沒結束時先結束（F50：不和方向鍵併成同一步） */
+/** 一次變更＝一步復原（手勢中除外；方向鍵的連按另算，中間有別的變更就不再併進去，F50） */
 export function edit(recipe: (d: MemeState) => void): void {
-  if (!nudging) flushNudge();
   useMeme.getState().update((d) => {
     recipe(d as MemeState);
   });
 }
 
 /**
- * 復原／重做（快捷鍵與頁首按鈕）：方向鍵的連按還沒結束時先結束成一步再復原（F50）；
+ * 復原／重做（快捷鍵與頁首按鈕）：方向鍵的連按在第一下就記好一步，復原退的就是這一串（F50）；
  * 拖曳中（滑鼠還沒放開）不做事，免得跳過上一步。
  */
 export function historyStep(kind: 'undo' | 'redo'): void {
@@ -181,30 +180,28 @@ export function stepLayer(dir: 1 | -1): void {
   moveBoxLayer(i, i + dir);
 }
 
-/* 方向鍵：連按（停頓 0.5 秒以內）算一步復原 */
-let nudgeTimer: ReturnType<typeof setTimeout> | undefined;
-let nudging = false;
-export function nudgeSelected(dx: number, dy: number): void {
+/** 方向鍵連按：和上一下相隔這麼久以內（按鍵的時間，毫秒）算一步復原 */
+export const NUDGE_MERGE_MS = 500;
+
+/**
+ * 方向鍵移動選取的框：連按（和上一下相隔 0.5 秒以內、同一個框、中間沒有別的變更）算一步復原。
+ * at＝按鍵的時間（鍵盤事件的 timeStamp）。2026-12-09：以前停 0.5 秒才記（計時器），重畫慢時按鍵處理得晚，
+ * 計時器先跑就一下變成一步；改成看按鍵的時間（共用 store 的 repeatStep，第一下就記好一步）。
+ */
+export function nudgeSelected(dx: number, dy: number, at = performance.now()): void {
   const id = useUi.getState().selectedId;
   const b = memeNow().boxes.find((x) => x.id === id);
   if (!b) return;
-  useMeme.beginGesture();
-  nudging = true;
-  try {
-    patchBox(b.id, { x: b.x + dx, y: b.y + dy });
-  } finally {
-    nudging = false;
-  }
-  clearTimeout(nudgeTimer);
-  nudgeTimer = setTimeout(flushNudge, 500);
+  useMeme.repeatStep(() => patchBox(b.id, { x: b.x + dx, y: b.y + dy }), {
+    at,
+    ms: NUDGE_MERGE_MS,
+    key: b.id,
+  });
 }
 
-/** 結束方向鍵的連按（開始拖曳等別的手勢之前呼叫，兩者不會併成一步） */
+/** 結束方向鍵的連按（開始拖曳等別的動作之前呼叫：之後的按鍵另算一步） */
 export function flushNudge(): void {
-  if (nudgeTimer === undefined) return;
-  clearTimeout(nudgeTimer);
-  nudgeTimer = undefined;
-  useMeme.endGesture();
+  useMeme.endRepeat();
 }
 
 /** 選取的框（找不到時 null；例如復原之後） */
