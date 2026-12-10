@@ -9,7 +9,6 @@
 
 ## 進行中
 
-- coc-sheet：いあきゃら CoC 6 版聊天面板整形（參考 curryudondon/trpg-palette-format、Ndo-trpg/CoC6-，都未授權，只參考功能）。
 - 內部改善：滾輪的連續縮放旋轉看輸入的時間、沒有對話框的加圖也先等再匯出、共用層小修一批（頁首時間的等寬數字、1024 進位的大小、複製關係表防公式、PL 檢視的專案選單）、`ImageFrameDialog` 的兩指縮放換成 `createPointerGesture`。
 
 ## 一、已收錄工具的原作更新
@@ -377,6 +376,7 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-10：上游檢查（GitHub 來源 212 個，8 個查不到〔已刪、不公開或 gist；新列入的 zznaptime/1007mv 也查不到〕；用搜尋 API 查 push 時間，12-09 之後有 push 的 11 個逐個 clone 讀 diff；沒有改名、改寫歷史、改授權或改利用規約，くま。的 `terms.html` 不變）。第一節沒有新的列。更新：Pendrawn 1.0.2（`f74f086`）、card-print 那一列補 rpg-cards 的「Gutter fold」（`5e5c190`）、CoC GMセッションモニター v1.11；Ndo-trpg/CoC6- 到 ver.1.0（`333aa3f`：SAN 回復、HP 增減、對抗、連發武器的 2 發）由這一批的聊天面板整形一起看。shiki365 的房間 ZIP 工具與くま。的音樂盒房間沒有新消息（音樂盒房間仍是 v0.55）。
 - 2026-12-10：新 repo 搜尋（已收錄與追蹤的作者 134 個、GitHub 搜尋 44＋144 次〔作者 11 批、關鍵字 48 組，各查 12-09 當天與之後〕、clone 讀過 30 個；這一週沒有大的新工具）。新增：第三節 review-grid 的「年度想通過的劇本」範本（sayukana/trpg-generator，未授權）；第二節直播小道具補 myuudon 的計時器疊加層（CC0）；第四節 deiongaton/battle-wizard-dm-desk（MIT，GM 螢幕與怪物卡，下週再看）、dearmysn1p3r/Retrotext_Maker。CCFOLIA 對外部工具產生房間資料仍沒有找到官方明文（搜尋摘要，證據等級低）；KIIN、くま。沒有查到新作。追蹤的新作者：deiongaton、myuudon、sayukana。
 - 2026-12-10：完成並移出清單——新工具「CoC 追逐面板」（coc-chase，G9；使用者 2026-12-10 選）：《克蘇魯的呼喚》7 版追逐的 KP 面板，標準規則照 mkapornaky/coc-chase-manager（MIT）、《Keeper Companion》的簡易規則照 ModifyGG-cyber/coc7-mvp-chase（MIT）改寫，規則速查與範例自己寫；面板內擲骰或複製 CCFOLIA 指令再填回骰值、卡庫（可以貼上 CCFOLIA 角色，追逐常用的技能優先）、準備檔與隊伍名單（讀得懂原作 v1～v3）。驗證紀錄與裁定見規格 6、7 節；沒做的（躲藏、載具事故表、地形預設、分岔地點軌等）記在第三節 coc-chase。
+- 2026-12-10：完成並移出清單——coc-sheet 的整形聊天面板（使用者 2026-12-10 選；參考 curryudondon/trpg-palette-format、Ndo-trpg/CoC6- ver.1.0，都未授權，只參考功能）：貼上いあきゃら的 CoC 6 版聊天面板、本站 6 版的聊天面板或 CCFOLIA 角色 JSON（也能直接用目前的 6 版角色卡），依固定項目、變更過的技能、戰鬥、能力值、初期值的技能、通用傷害分段；十個開關、段落標題、MA／武道、加的武器；按下才載入。規格 coc-sheet 1.14、3.18、D44～D53、6.x、7.x；沒做的（裝彈數、連射、武器的 MA 組合）留在第三節。
 - 2026-12-09：完成並移出清單——新工具「隨機表按鈕產生器」（table-buttons，G5；參考 Tetoriapot/scenebutton-maker，未授權，只參考功能）：隨機表（骰子算式 NDM 與 D66 系列、骰值可以寫範圍、缺少與重複的檢查、讀入指令或文字）、試擲與機率、按鈕圖、盤面配置，匯出點一下就送出 `/roll-table` 的螢幕面板房間 ZIP 或加進既有的房間 ZIP；範圍展開成每個骰值一行（BCDice 的自訂表不收 `1-3:`）；面板預設不鎖定，等使用者在 CCFOLIA 實機確認（第二節「隨機表按鈕的後續」）。
 - 2026-12-09：完成並移出清單——新工具「大圖分割器」（image-split，G5；參考 chirorutyoco/split-compress-tool，repo 只有 README 與 exe，未授權，只參考 README 寫的功能）：大地圖、全景背景切成 CCFOLIA 上傳得了的塊（預設每塊 1280 × 720 以內、未滿 1,000,000 位元組，可以改），原解析度、拼回去逐像素相同，太大的塊整張圖換更細的格子；PNG／JPG／WebP、APNG、動態 WebP、GIF；塊的邊界對齊盤面的格子、位置清單、ZIP 與 CCFOLIA 房間 ZIP（新的場景或螢幕面板）。還沒做的在第三節。
 - 2026-12-09：完成並移出清單——map-editor 的地圖圖片與 VTT 的牆與光源（gridwallvtt `42e9119`＋gridmap-ui `a26c788`，規格 1.20、3.8、D57～D70）：第三節 gridwallvtt、gridmap-ui 兩列改寫成還沒做的部分，eugea-map-maker 那一列拿掉 `.dd2vtt`。
