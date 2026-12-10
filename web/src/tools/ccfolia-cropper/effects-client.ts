@@ -5,13 +5,24 @@
 import { canUseWorker, type WorkerHandle, wrapWorker } from '@/core/worker';
 import type { EffectsWorkerApi } from './effects.worker';
 import type { RgbaBuffer } from './logic';
-import { applyEffects, type EffectParams, encodeOutput } from './process';
+import {
+  applyEffects,
+  type EffectParams,
+  encodeFaceOutput,
+  encodeOutput,
+  type FaceJob,
+  renderFaceOutput,
+} from './process';
 
 export interface EffectsRunner {
   /** 加效果（預覽用） */
   apply(rgba: RgbaBuffer, p: EffectParams): Promise<RgbaBuffer>;
   /** 加效果（p 為 null 時不加）並編成 PNG（下載用） */
   encode(rgba: RgbaBuffer, p: EffectParams | null): Promise<Uint8Array<ArrayBuffer>>;
+  /** 臉部對齊的輸出（預覽用的像素） */
+  face(job: FaceJob): Promise<RgbaBuffer>;
+  /** 臉部對齊的輸出（下載用的 PNG） */
+  faceEncode(job: FaceJob): Promise<Uint8Array<ArrayBuffer>>;
   dispose(): void;
 }
 
@@ -75,6 +86,16 @@ export function createEffectsRunner({ worker = true }: { worker?: boolean } = {}
       call(
         (api) => api.encode(rgba, p) as Promise<Uint8Array<ArrayBuffer>>,
         () => encodeOutput(rgba, p),
+      ),
+    face: (job) =>
+      call(
+        (api) => api.face(job) as Promise<RgbaBuffer>,
+        () => renderFaceOutput(job),
+      ),
+    faceEncode: (job) =>
+      call(
+        (api) => api.faceEncode(job) as Promise<Uint8Array<ArrayBuffer>>,
+        () => encodeFaceOutput(job),
       ),
     dispose() {
       handle?.terminate();

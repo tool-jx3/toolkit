@@ -1,0 +1,37 @@
+這個檔案是 retzrs-ops/portrait-cutter 的授權（MIT）。
+立繪裁切器（ccfolia-cropper）的靈感來源 kimtaehee2018-maker/ccfolia-cropper 沒有授權（只參考功能與數值），不適用這個檔案。
+
+----------------------------------------------------------------------
+
+retzrs-ops/portrait-cutter（https://github.com/retzrs-ops/portrait-cutter，commit c198848，2026-12-06，「立ち絵カッター」v0.1.0）
+
+適用於 2026-12-09 參考 portrait-cutter 的 core.py、app.py、README.md 改寫的「臉部對齊」（裁切方式的第二個選項）：
+- `face.ts`：輸出尺寸的預設集與各尺寸的頭頂／下巴比例（數值照原作）、臉部導引（眼睛在頭頂到下巴的 45%）、
+  導引的範圍、圖與框的換算（框的中心對到原圖的哪一點、以框裡的一點為中心縮放、臉的位置對到導引）、
+  輸出的配置與取整、空白處的顏色、放大的判斷、縮放滑桿的對數刻度；
+- `process.ts` 的臉部對齊輸出、`FacePreview.tsx`（拖曳、滾輪縮放、導引的畫法）、`FacePanel.tsx` 的設定項目；
+- 縮放的做法（Lanczos，透明處預乘）照原作用的 Pillow 的 LANCZOS，程式在本站共用的 `web/src/core/image/lanczos.ts` 自己寫
+  （沒有複製 Pillow 的程式；以本站自己的腳本用 Pillow 產生的參考值逐值比對）。
+本站原本的「依角色高度」裁切、描邊與光暈不適用這個檔案。
+
+MIT License
+
+Copyright (c) 2026 retzrs-ops
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

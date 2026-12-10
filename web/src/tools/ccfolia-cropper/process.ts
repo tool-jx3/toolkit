@@ -10,6 +10,8 @@
  */
 import { encodePng } from '@/core/encode/png';
 import { applySilhouetteEffects, outlineLayers, type SilhouetteLayer } from '@/core/image/effects';
+import { type LanczosSource, resizeLanczos } from '@/core/image/lanczos';
+import { type FacePlan, fillBehind, placePiece } from './face';
 import type { EffectStyle, RgbaBuffer, Settings } from './logic';
 
 export interface EffectParams {
@@ -70,5 +72,39 @@ export async function encodeOutput(
   p: EffectParams | null,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const out = p ? applyEffects(rgba, p) : rgba;
+  return encodePng(out.data, out.width, out.height);
+}
+
+/* ---------- 臉部對齊的輸出（2026-12-09） ---------- */
+
+/** 臉部對齊的一張輸出：原圖用到的那一塊、配置、輸出尺寸、效果與空白處的顏色 */
+export interface FaceJob {
+  /** 原圖用到的那一塊（`lanczosWindow` 的範圍；x、y 是它在原圖的位置） */
+  source: LanczosSource & { data: Uint8ClampedArray<ArrayBuffer> };
+  plan: FacePlan | null;
+  width: number;
+  height: number;
+  effects: EffectParams | null;
+  /** 空白處的顏色；null＝透明 */
+  background: readonly [number, number, number] | null;
+}
+
+/**
+ * 臉部對齊的輸出：Lanczos-3 縮放（透明處預乘）→ 貼到框裡（其他地方透明）→ 效果（畫在角色後面）→ 空白處的顏色。
+ */
+export function renderFaceOutput(job: FaceJob): RgbaBuffer {
+  const { plan } = job;
+  const piece = plan
+    ? resizeLanczos(job.source, plan.dw, plan.dh, plan.box)
+    : new Uint8ClampedArray(0);
+  let out: RgbaBuffer = placePiece(piece, plan, { width: job.width, height: job.height });
+  if (job.effects) out = applyEffects(out, job.effects);
+  if (job.background) out = fillBehind(out, job.background);
+  return out;
+}
+
+/** 臉部對齊的 PNG（8-bit RGBA） */
+export async function encodeFaceOutput(job: FaceJob): Promise<Uint8Array<ArrayBuffer>> {
+  const out = renderFaceOutput(job);
   return encodePng(out.data, out.width, out.height);
 }

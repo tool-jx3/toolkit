@@ -1,16 +1,21 @@
 import {
   ChevronLeft,
   ChevronRight,
+  Copy,
   Crosshair,
   Download,
   Files,
   ImagePlus,
+  Maximize,
   RotateCcw,
+  ScanFace,
+  StepForward,
+  X,
 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { downloadBlob, downloadSequentially, readAsBytes } from '@/core/files';
 import { detectImageType } from '@/core/image';
-import { createToolStore } from '@/core/storage';
+import { createPreviewStore, createToolStore } from '@/core/storage';
 import {
   Button,
   Checkbox,
@@ -35,6 +40,29 @@ import {
 } from '@/ui';
 import { CropFrame } from '@/ui/CropFrame';
 import { createEffectsRunner, latestQueue } from './effects-client';
+import { FacePanel } from './FacePanel';
+import { FacePreview } from './FacePreview';
+import {
+  CROP_MODES,
+  type CropMode,
+  DEFAULT_FACE_SETTINGS,
+  type FaceGuide,
+  type FaceMark,
+  type FaceSettings,
+  type FaceView,
+  faceFromView,
+  facePlan,
+  faceStageLayout,
+  guideOf,
+  hexRgb,
+  markFromPoints,
+  outputSize,
+  type Size,
+  sanitizeFaceSettings,
+  setGuideValue,
+  viewOf,
+  zoomViewAt,
+} from './face';
 import {
   ANCHORS,
   type Anchor,
@@ -60,20 +88,59 @@ import {
   sourceKind,
   syncAnchors,
 } from './logic';
-import { type EffectParams, effectKey, effectParams } from './process';
-import { cropRgba, decodeImage, drawPreview, type EffectLayer, rgbaToCanvas } from './render';
+import { type EffectParams, effectKey, effectParams, type FaceJob } from './process';
+import {
+  cropRgba,
+  decodeImage,
+  drawPreview,
+  type EffectLayer,
+  faceSource,
+  rgbaToCanvas,
+} from './render';
 import { S } from './strings';
 
 const TOOL_ID = 'ccfolia-cropper';
 
 /** 比例、範圍、基準與效果設定自動存檔（主控裁定：效果設定也記住）；圖片清單不在 store 裡 */
 const useSettings = createToolStore<Settings>(TOOL_ID, DEFAULT_SETTINGS, { version: 1 });
+/**
+ * 臉部對齊（2026-12-09）的設定：裁切方式、輸出尺寸、各尺寸的導引、空白處、滾輪；
+ * 另一個鍵（`trpg-toolkit:ccfolia-cropper:face:preview`），不動上面的設定（沒用臉部對齊時逐位元組不變）。
+ */
+const useFace = createPreviewStore<FaceSettings>(`${TOOL_ID}:face`, DEFAULT_FACE_SETTINGS);
 
 interface Item extends Slot {
   id: string;
   name: string;
   bitmap: ImageBitmap;
   figure: Figure;
+  /** 臉部對齊：臉在原圖的哪裡（null＝還沒對齊，整張放進框） */
+  face: FaceMark | null;
+}
+
+/** 下載當下的臉部對齊設定 */
+interface FaceSnapshot {
+  out: Size;
+  guide: FaceGuide;
+  background: string | null;
+}
+
+/** 圖完全在框外時給 Worker 的空來源 */
+const NO_SOURCE = { data: new Uint8ClampedArray(0), width: 0, height: 0 };
+
+/** 臉部對齊的一張輸出要交給 Worker 的資料（原圖用到的那一塊在這裡讀） */
+function faceJobOf(it: Item, snap: FaceSnapshot, effects: EffectParams | null): FaceJob {
+  const view = viewOf(it.face, it.figure, snap.guide, snap.out);
+  const plan = facePlan(it.figure, snap.out, view);
+  const source = faceSource(it.bitmap, it.figure, plan);
+  return {
+    source: source ?? NO_SOURCE,
+    plan: source ? plan : null,
+    width: snap.out.width,
+    height: snap.out.height,
+    effects,
+    background: snap.background ? hexRgb(snap.background) : null,
+  };
 }
 
 interface Status {
@@ -129,6 +196,10 @@ export function App() {
   const stored = useSettings((st) => st.data);
   const s = useMemo(() => sanitizeSettings(stored), [stored]);
   const patch = useSettings((st) => st.patch);
+  const storedFace = useFace((st) => st.data);
+  const fs = useMemo(() => sanitizeFaceSettings(storedFace), [storedFace]);
+  const patchFaceStore = useFace((st) => st.patch);
+  const faceMode = fs.mode === 'face';
 
   /* 圖片清單與目前這張（不存檔） */
   const [items, setItemsState] = useState<Item[]>([]);
@@ -156,6 +227,15 @@ export function App() {
   const current = items[index] ?? null;
   const geo = current ? geometryOf(current, s) : null;
   const params = effectParams(s);
+
+  /* 臉部對齊：輸出尺寸、導引、預覽的版面、目前這張的位置 */
+  const outSize = outputSize(fs);
+  const guide = guideOf(fs);
+  const faceLayout = faceStageLayout(outSize);
+  const faceView = current ? viewOf(current.face, current.figure, guide, outSize) : null;
+  const faceBackground = fs.transparent ? null : fs.background;
+  /** 「標出臉的位置」：first＝已經點了頭頂（原圖 px） */
+  const [marking, setMarking] = useState<{ first: { x: number; y: number } | null } | null>(null);
   /** 選單上顯示的基準：目前這張自己的；沒有圖時是最後一次選的 */
   const menuAnchor: Anchor = current?.anchor ?? s.anchor;
 
@@ -181,7 +261,7 @@ export function App() {
   const fxRef = useRef(fx);
   fxRef.current = fx;
   const wantKey =
-    current && geo && params
+    !faceMode && current && geo && params
       ? `${current.id}|${geo.x},${geo.y},${geo.width},${geo.height}|${effectKey(params)}`
       : null;
 
@@ -202,6 +282,31 @@ export function App() {
     });
   }, [wantKey]);
 
+  /* 臉部對齊的效果預覽：整張輸出（縮放＋效果＋空白處）在 Worker 算，算好之前框裡先畫沒有效果的樣子 */
+  const [faceFx, setFaceFx] = useState<{ key: string; canvas: HTMLCanvasElement } | null>(null);
+  const faceFxRef = useRef(faceFx);
+  faceFxRef.current = faceFx;
+  const faceKey =
+    faceMode && current && faceView && params
+      ? `${current.id}|${outSize.width}x${outSize.height}|${faceView.scale},${faceView.cx},${faceView.cy}|${faceBackground}|${effectKey(params)}`
+      : null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: faceKey 已包含目前這張、位置、尺寸、空白處與效果參數
+  useEffect(() => {
+    if (!faceKey || !current || !params) return;
+    if (faceFxRef.current?.key === faceKey) return;
+    const item = current;
+    const snap: FaceSnapshot = { out: outSize, guide, background: faceBackground };
+    const p = params;
+    const key = faceKey;
+    queue(async () => {
+      if (!itemsRef.current.some((it) => it.id === item.id)) return;
+      const out = await runner.face(faceJobOf(item, snap, p));
+      if (!itemsRef.current.some((it) => it.id === item.id)) return;
+      setFaceFx({ key, canvas: rgbaToCanvas(out) });
+    });
+  }, [faceKey]);
+  const faceFxState = !faceKey ? 'off' : faceFx?.key === faceKey ? 'ready' : 'pending';
+
   /* ---------- 預覽畫布 ---------- */
 
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -214,7 +319,7 @@ export function App() {
     const c = canvas.current;
     if (!c) return;
     drawPreview(c, current?.bitmap ?? null, geo, fxShown);
-  }, [current, geo?.x, geo?.y, geo?.width, geo?.height, fxShown, stageW, stageH]);
+  }, [current, geo?.x, geo?.y, geo?.width, geo?.height, fxShown, stageW, stageH, faceMode]);
 
   /* ---------- 載入（F01～F05） ---------- */
 
@@ -253,7 +358,15 @@ export function App() {
           bitmap.close();
           return drop();
         }
-        loaded.push({ id: nextId(), name: file.name, bitmap, figure, anchor: 'head', offset: 0 });
+        loaded.push({
+          id: nextId(),
+          name: file.name,
+          bitmap,
+          figure,
+          anchor: 'head',
+          offset: 0,
+          face: null,
+        });
       } catch {
         if (loadGen.current !== my) return drop();
         failed.push(file.name);
@@ -275,6 +388,8 @@ export function App() {
     setIndex(0);
     resetView();
     setFx(null);
+    setFaceFx(null);
+    setMarking(null);
     setTimeout(() => {
       for (const it of old) it.bitmap.close();
     }, 0);
@@ -318,6 +433,7 @@ export function App() {
     if (i < 0 || i >= n) return;
     setIndex(i);
     resetView();
+    setMarking(null);
   };
 
   /* ---------- 裁切框（F08～F20） ---------- */
@@ -363,23 +479,121 @@ export function App() {
     updateCurrent((list, i) => list.map((it, k) => (k === i ? { ...it, offset } : it)));
   };
 
+  /* ---------- 臉部對齊（規格 1.7：F44～F62） ---------- */
+
+  const patchFace = (partial: Partial<FaceSettings>) => patchFaceStore({ ...fs, ...partial });
+  const setMode = (mode: CropMode) => {
+    if (mode === fs.mode) return;
+    setMarking(null);
+    patchFace({ mode });
+  };
+  const setCurrentFace = (face: FaceMark | null) =>
+    updateCurrent((list, i) => list.map((it, k) => (k === i ? { ...it, face } : it)));
+  /** 圖在框裡的位置改了（拖曳、縮放、方向鍵）：記成這張的臉的位置 */
+  const onFaceView = (view: FaceView) => setCurrentFace(faceFromView(view, guide, outSize));
+  const zoomFace = (scale: number) => {
+    if (!faceView) return;
+    onFaceView(zoomViewAt(faceView, scale, outSize, outSize.width / 2, outSize.height / 2));
+  };
+  const fitWhole = () => {
+    setMarking(null);
+    if (itemsRef.current[indexRef.current]?.face) setCurrentFace(null);
+  };
+  const setGuide = (key: keyof FaceGuide, value: number) =>
+    patchFace({ guides: { ...fs.guides, [fs.preset]: setGuideValue(guide, key, value) } });
+  const resetGuide = () => {
+    const { [fs.preset]: _drop, ...rest } = fs.guides;
+    patchFace({ guides: rest });
+  };
+  const toggleMarking = () => {
+    if (marking) {
+      setMarking(null);
+      setStatus({ tone: 'info', text: S.markCanceled });
+    } else if (current) setMarking({ first: null });
+  };
+  const onMarkPoint = (pt: { x: number; y: number }) => {
+    if (!marking) return;
+    if (!marking.first) {
+      setMarking({ first: pt });
+      return;
+    }
+    const mark = markFromPoints(marking.first, pt);
+    if (!mark) {
+      setStatus({ tone: 'warning', text: S.markTooClose });
+      return;
+    }
+    setCurrentFace(mark);
+    setMarking(null);
+    setStatus({ tone: 'success', text: S.marked });
+  };
+  /* Esc 取消標出 */
+  useEffect(() => {
+    if (!marking) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (e.target instanceof Element && e.target.closest('[role="dialog"],[role="alertdialog"]'))
+        return;
+      e.preventDefault();
+      setMarking(null);
+      setStatus({ tone: 'info', text: S.markCanceled });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [marking]);
+  const sameSize = (a: Item, b: Item) =>
+    a.figure.width === b.figure.width && a.figure.height === b.figure.height;
+  const canApplySameSize = current
+    ? items.some((it) => it.id !== current.id && sameSize(it, current))
+    : false;
+  const applySameSize = () => {
+    const cur = itemsRef.current[indexRef.current];
+    if (!cur?.face) return;
+    let count = 0;
+    setItems(
+      itemsRef.current.map((it) => {
+        if (it.id === cur.id || !sameSize(it, cur)) return it;
+        count++;
+        return { ...it, face: cur.face };
+      }),
+    );
+    setStatus({ tone: count ? 'success' : 'info', text: S.appliedSameSize(count) });
+  };
+  const faceSnapshot = (): FaceSnapshot => ({
+    out: outSize,
+    guide,
+    background: faceBackground,
+  });
+
   /* ---------- 下載（F35～F38） ---------- */
 
   const renderBlob = async (it: Item, g: CropGeometry, p: EffectParams | null) => {
     const bytes = await runner.encode(cropRgba(it.bitmap, g), p);
     return new Blob([bytes], { type: 'image/png' });
   };
+  /** 臉部對齊的下載（F58） */
+  const renderFaceBlob = async (it: Item, snap: FaceSnapshot, p: EffectParams | null) => {
+    const bytes = await runner.faceEncode(faceJobOf(it, snap, p));
+    return new Blob([bytes], { type: 'image/png' });
+  };
 
-  const downloadCurrent = async () => {
+  /** 下載目前這張；成功時回傳 true */
+  const downloadCurrent = async (): Promise<boolean> => {
     const it = itemsRef.current[indexRef.current];
-    if (!it || batching || saving) return;
+    if (!it || batching || saving) return false;
     const name = outputFileName(it.name);
     setSaving(true);
     try {
-      downloadBlob(await renderBlob(it, geometryOf(it, s), params), name);
+      downloadBlob(
+        faceMode
+          ? await renderFaceBlob(it, faceSnapshot(), params)
+          : await renderBlob(it, geometryOf(it, s), params),
+        name,
+      );
       setStatus({ tone: 'success', text: S.downloaded(name) });
+      return true;
     } catch {
       setStatus({ tone: 'danger', text: S.downloadError });
+      return false;
     } finally {
       setSaving(false);
     }
@@ -387,10 +601,18 @@ export function App() {
   const downloadRef = useRef(downloadCurrent);
   downloadRef.current = downloadCurrent;
 
+  /** 臉部對齊：下載並到下一張（F59） */
+  const downloadAndNext = async () => {
+    if (!(await downloadCurrent())) return;
+    if (indexRef.current < itemsRef.current.length - 1) go(1);
+  };
+
   const downloadAll = async () => {
     const list = itemsRef.current;
     if (list.length < 2 || batching) return;
     const snapshot = { aspect: s.aspect, range: s.range };
+    const faceSnap = faceMode ? faceSnapshot() : null;
+    const notAligned = faceSnap ? list.filter((it) => !it.face).length : 0;
     const p = params;
     const ac = new AbortController();
     batchAbort.current = ac;
@@ -399,7 +621,10 @@ export function App() {
       await downloadSequentially(
         list.map((it) => ({
           name: outputFileName(it.name),
-          blob: () => renderBlob(it, geometryOf(it, snapshot), p),
+          blob: () =>
+            faceSnap
+              ? renderFaceBlob(it, faceSnap, p)
+              : renderBlob(it, geometryOf(it, snapshot), p),
         })),
         {
           intervalMs: BATCH_INTERVAL_MS,
@@ -412,7 +637,14 @@ export function App() {
             }),
         },
       );
-      setStatus({ tone: 'success', text: S.downloadedAll(list.length) });
+      setStatus(
+        faceSnap
+          ? {
+              tone: notAligned ? 'warning' : 'success',
+              text: S.downloadedAllFace(list.length, notAligned),
+            }
+          : { tone: 'success', text: S.downloadedAll(list.length) },
+      );
     } catch {
       /* 重新載入而取消時不顯示錯誤（狀態已換成載入的結果） */
       if (!ac.signal.aborted) setStatus({ tone: 'danger', text: S.downloadError });
@@ -440,23 +672,40 @@ export function App() {
 
   /* ---------- 快捷鍵（F07、F10、F20、F24；帶 Ctrl／⌘／Alt 時不觸發） ---------- */
 
+  /* 臉部對齊時 [ ／ ] 是圖的縮放、C 是整張放進框（F60） */
   const shortcuts: Shortcut[] = [
     { keys: ['a', 'shift+a'], label: S.prev, group: S.keysImages, handler: () => go(-1) },
     { keys: ['d', 'shift+d'], label: S.next, group: S.keysImages, handler: () => go(1) },
     { keys: 'mod+v', label: S.keyPaste, group: S.keysImages },
-    {
-      keys: '[',
-      label: S.keyRangeDown,
-      group: S.keysFrame,
-      handler: () => setRange(s.range - RANGE.keyStep),
-    },
-    {
-      keys: ']',
-      label: S.keyRangeUp,
-      group: S.keysFrame,
-      handler: () => setRange(s.range + RANGE.keyStep),
-    },
-    { keys: ['c', 'shift+c'], label: S.resetOffset, group: S.keysFrame, handler: backToBase },
+    faceMode
+      ? {
+          keys: '[',
+          label: S.keyZoomOut,
+          group: S.keysFrame,
+          handler: () => faceView && zoomFace(faceView.scale / 1.1),
+        }
+      : {
+          keys: '[',
+          label: S.keyRangeDown,
+          group: S.keysFrame,
+          handler: () => setRange(s.range - RANGE.keyStep),
+        },
+    faceMode
+      ? {
+          keys: ']',
+          label: S.keyZoomIn,
+          group: S.keysFrame,
+          handler: () => faceView && zoomFace(faceView.scale * 1.1),
+        }
+      : {
+          keys: ']',
+          label: S.keyRangeUp,
+          group: S.keysFrame,
+          handler: () => setRange(s.range + RANGE.keyStep),
+        },
+    faceMode
+      ? { keys: ['c', 'shift+c'], label: S.fitWhole, group: S.keysFrame, handler: fitWhole }
+      : { keys: ['c', 'shift+c'], label: S.resetOffset, group: S.keysFrame, handler: backToBase },
     { keys: ['r', 'shift+r'], label: S.resetView, group: S.keysView, handler: resetView },
     { keys: 'mod+s', label: S.download, group: S.keysDownload },
   ];
@@ -469,40 +718,61 @@ export function App() {
 
   const settings = (
     <>
-      <Section title={S.sectionFrame} fixed>
-        <Field label={S.aspect} hint={S.aspectHint}>
-          <Segmented<Aspect>
-            value={s.aspect}
-            onValueChange={setAspect}
-            fullWidth
-            options={ASPECTS.map((a) => ({ value: a, label: S.aspectLabels[a] }))}
-          />
-        </Field>
-        <Field label={S.range} hint={S.rangeHint}>
-          <Slider
-            value={s.range}
-            onChange={setRange}
-            min={RANGE.min}
-            max={RANGE.max}
-            step={RANGE.step}
-            unit="%"
-          />
-        </Field>
-        <Field label={S.anchor} hint={`${S.anchorDescriptions[menuAnchor]}${S.anchorHint}`}>
-          <Select<Anchor>
-            value={menuAnchor}
-            onValueChange={setAnchor}
-            options={ANCHORS.map((a) => ({
-              value: a,
-              label: S.anchorLabels[a],
-              description: S.anchorDescriptions[a],
-            }))}
-          />
-        </Field>
-        <Field label={S.applyAll} hint={S.applyAllHint} layout="inline">
-          <Checkbox checked={applyAll} onCheckedChange={toggleApplyAll} />
-        </Field>
+      <Section title={S.sectionMode} fixed description={S.modeHints[fs.mode]}>
+        <Segmented<CropMode>
+          aria-label={S.sectionMode}
+          value={fs.mode}
+          onValueChange={setMode}
+          fullWidth
+          options={CROP_MODES.map((m) => ({ value: m, label: S.modeLabels[m] }))}
+        />
       </Section>
+      {faceMode ? (
+        <FacePanel
+          settings={fs}
+          guide={guide}
+          view={faceView}
+          onSettings={patchFace}
+          onGuide={setGuide}
+          onGuideReset={resetGuide}
+          onScale={zoomFace}
+        />
+      ) : (
+        <Section title={S.sectionFrame} fixed>
+          <Field label={S.aspect} hint={S.aspectHint}>
+            <Segmented<Aspect>
+              value={s.aspect}
+              onValueChange={setAspect}
+              fullWidth
+              options={ASPECTS.map((a) => ({ value: a, label: S.aspectLabels[a] }))}
+            />
+          </Field>
+          <Field label={S.range} hint={S.rangeHint}>
+            <Slider
+              value={s.range}
+              onChange={setRange}
+              min={RANGE.min}
+              max={RANGE.max}
+              step={RANGE.step}
+              unit="%"
+            />
+          </Field>
+          <Field label={S.anchor} hint={`${S.anchorDescriptions[menuAnchor]}${S.anchorHint}`}>
+            <Select<Anchor>
+              value={menuAnchor}
+              onValueChange={setAnchor}
+              options={ANCHORS.map((a) => ({
+                value: a,
+                label: S.anchorLabels[a],
+                description: S.anchorDescriptions[a],
+              }))}
+            />
+          </Field>
+          <Field label={S.applyAll} hint={S.applyAllHint} layout="inline">
+            <Checkbox checked={applyAll} onCheckedChange={toggleApplyAll} />
+          </Field>
+        </Section>
+      )}
       <Section title={S.sectionEffect} fixed>
         <Field label={S.effectOn} hint={S.effectOnHint} layout="inline">
           <Toggle checked={s.effectOn} onCheckedChange={(effectOn) => patch({ effectOn })} />
@@ -561,6 +831,8 @@ export function App() {
   );
 
   const fxState = !params || !current ? 'off' : fx?.key === wantKey ? 'ready' : 'pending';
+  const enlargedPct =
+    faceMode && faceView && faceView.scale > 1 + 1e-9 ? Math.round(faceView.scale * 100) : 0;
 
   /*
    * 版面：窄畫面由上而下（載入、清單、預覽、下載）；≥ 1280 px 時預覽在左、其他控制項排在右側一欄，
@@ -620,11 +892,12 @@ export function App() {
       </div>
       <div className="relative min-w-0 xl:col-start-1 xl:row-span-2 xl:row-start-1">
         <Stage
-          width={stageW}
-          height={stageH}
+          width={faceMode ? faceLayout.width : stageW}
+          height={faceMode ? faceLayout.height : stageH}
           aria-label={S.stageLabel}
-          dragPan
-          wheelZoom="plain"
+          /* 臉部對齊時拖曳與滾輪是移動、縮放圖（FacePreview）；Ctrl＋滾輪與工具列才是預覽本身的縮放 */
+          dragPan={!faceMode}
+          wheelZoom={faceMode ? 'ctrl' : 'plain'}
           zoomBase="fit"
           zoomRange={[0.2, 5]}
           wheelFactors={[1.1, 0.9]}
@@ -645,39 +918,72 @@ export function App() {
             </Button>
           }
         >
-          <canvas
-            ref={canvas}
-            width={stageW}
-            height={stageH}
-            className="block size-full"
-            data-testid="preview-canvas"
-            data-fx={fxState}
-          />
-          {current && geo ? (
-            <CropFrame
-              width={stageW}
-              height={stageH}
-              rect={{ x: geo.x, y: geo.y, width: geo.width, height: geo.height }}
-              label={S.frameLabel}
-              aria-label={S.frameAria}
-              onMove={onFrameMove}
+          {faceMode ? (
+            <FacePreview
+              out={outSize}
+              layout={faceLayout}
+              image={current?.bitmap ?? null}
+              view={faceView}
+              guide={guide}
+              background={faceBackground}
+              result={faceFx && faceFx.key === faceKey ? faceFx.canvas : null}
+              fxState={faceFxState}
+              wheelAtCursor={fs.wheelAtCursor}
+              marking={current ? marking : null}
+              aligned={!!current?.face}
+              onView={onFaceView}
+              onMarkPoint={onMarkPoint}
             />
-          ) : null}
+          ) : (
+            <>
+              <canvas
+                ref={canvas}
+                width={stageW}
+                height={stageH}
+                className="block size-full"
+                data-testid="preview-canvas"
+                data-fx={fxState}
+              />
+              {current && geo ? (
+                <CropFrame
+                  width={stageW}
+                  height={stageH}
+                  rect={{ x: geo.x, y: geo.y, width: geo.width, height: geo.height }}
+                  label={S.frameLabel}
+                  aria-label={S.frameAria}
+                  onMove={onFrameMove}
+                />
+              ) : null}
+            </>
+          )}
         </Stage>
         {!current ? (
           <p className="pointer-events-none absolute inset-x-4 top-1/2 m-0 -translate-y-1/2 pt-8 text-center text-sm text-muted">
-            {S.empty}
+            {faceMode ? S.faceEmpty : S.empty}
           </p>
         ) : null}
       </div>
       <div className="flex min-w-0 flex-col gap-3 xl:col-start-2 xl:row-start-2">
-        {current && geo ? (
+        {current && faceMode ? (
+          <p className="m-0 flex flex-wrap gap-x-3 text-xs text-muted tabular-nums">
+            <span data-testid="output-size">{S.outputInfo(outSize.width, outSize.height)}</span>
+            <span className="min-w-0 truncate" data-testid="output-name">
+              {outputFileName(current.name)}
+            </span>
+            <span data-testid="face-state">{current.face ? S.faceAligned : S.faceNotAligned}</span>
+          </p>
+        ) : current && geo ? (
           <p className="m-0 flex flex-wrap gap-x-3 text-xs text-muted tabular-nums">
             <span data-testid="output-size">{S.outputInfo(geo.width, geo.height)}</span>
             <span className="min-w-0 truncate" data-testid="output-name">
               {outputFileName(current.name)}
             </span>
           </p>
+        ) : null}
+        {enlargedPct ? (
+          <Notice tone="warning">
+            <span data-testid="enlarge-warning">{S.enlarged(enlargedPct)}</span>
+          </Notice>
         ) : null}
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -690,6 +996,15 @@ export function App() {
           >
             {S.download}
           </Button>
+          {faceMode ? (
+            <Button
+              icon={<StepForward />}
+              disabled={!current || batching || saving || index >= n - 1}
+              onClick={() => void downloadAndNext()}
+            >
+              {S.downloadNext}
+            </Button>
+          ) : null}
           <Button
             icon={<Files />}
             disabled={n < 2 || batching || saving}
@@ -697,16 +1012,56 @@ export function App() {
           >
             {batching ? S.downloadAllBusy : S.downloadAll}
           </Button>
-          <Button
-            variant="ghost"
-            icon={<Crosshair />}
-            aria-keyshortcuts="C"
-            disabled={!current}
-            onClick={backToBase}
-          >
-            {S.resetOffset}
-          </Button>
+          {faceMode ? null : (
+            <Button
+              variant="ghost"
+              icon={<Crosshair />}
+              aria-keyshortcuts="C"
+              disabled={!current}
+              onClick={backToBase}
+            >
+              {S.resetOffset}
+            </Button>
+          )}
         </div>
+        {faceMode ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              icon={marking ? <X /> : <ScanFace />}
+              aria-pressed={!!marking}
+              disabled={!current}
+              onClick={toggleMarking}
+            >
+              {marking ? S.markCancel : S.markFace}
+            </Button>
+            <Button
+              variant="ghost"
+              icon={<Maximize />}
+              aria-keyshortcuts="C"
+              title={S.fitWholeHint}
+              disabled={!current?.face}
+              onClick={fitWhole}
+            >
+              {S.fitWhole}
+            </Button>
+            <Button
+              variant="ghost"
+              icon={<Copy />}
+              title={S.applySameSizeHint}
+              disabled={!current?.face || !canApplySameSize}
+              onClick={applySameSize}
+            >
+              {S.applySameSize}
+            </Button>
+          </div>
+        ) : null}
+        {faceMode && current && marking ? (
+          <Notice tone="info">
+            <span data-testid="mark-prompt">
+              {marking.first ? S.markChinPrompt : S.markTopPrompt}
+            </span>
+          </Notice>
+        ) : null}
         {status ? (
           <Notice tone={status.tone}>
             <span data-testid="status-text">{status.text}</span>
