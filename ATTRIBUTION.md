@@ -179,6 +179,7 @@
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
 | `table-buttons` | 隨機表按鈕產生器 | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做） | —（新收錄，沒有舊版） |
 | `image-split` | 大圖分割器 | [chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool)（repo 只有 README，程式是 Windows 的 exe，沒有授權條款：只參考 README 寫的功能） | —（新收錄，沒有舊版） |
+| `explore-turns` | 探索回合與隨機遭遇 | [Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker)（MIT；內建的遭遇表等「All non-SRD content reserved」的內容不沿用；5e 的 XP 數值取自 SRD 5.2.1，CC BY 4.0） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 

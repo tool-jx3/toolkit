@@ -1198,7 +1198,7 @@ export const TOOLS: readonly ToolEntry[] = [
     summary:
       '跑團時推進時間、擲隨機遭遇的 GM 工具（不限系統）：每按一次推進一個回合（長度自訂，時間軌與遊戲內的時刻），每 N 回合擲遭遇檢定（也收 BCDice 的寫法），命中時從遭遇表抽一列、數量先擲好；遭遇表可以自己編、讀入 CSV／JSON，依區域切換；火把、法術等計時器照真實時間或遊戲時間倒數，關掉頁面也照樣算。5e 的 XP 分配可以打開，遭遇能一鍵送到先攻與戰鬥追蹤。',
     group: 'G9',
-    status: 'next',
+    status: 'live',
     inspiration: {
       name: 'Sectr99/DungeonTracker',
       url: 'https://github.com/Sectr99/DungeonTracker',
