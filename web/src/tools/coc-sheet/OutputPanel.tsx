@@ -4,11 +4,13 @@
  */
 import { ClipboardCopy, ImageDown, Link2, Printer } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
+import { create } from 'zustand';
 import { copyText, downloadBlob } from '@/core/files';
 import { shareTooLong } from '@/core/share';
+import { PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Button, Field, FieldRow, Segmented, Select, Toggle, Tooltip, useToast } from '@/ui';
 import { ShareLinkDialog } from '@/ui/InteractiveHtmlDialog';
-import { setPaletteOption, setRollCommand } from './actions';
+import { setPaletteOption, setRollCommand, sheetNow } from './actions';
 import { embedSheetInPng } from './embed';
 import type { PngPages, Sheet } from './model';
 import {
@@ -20,10 +22,10 @@ import {
   sheetSkillParams,
 } from './output';
 import { previewApi } from './Preview';
-import { portraitForEmbed } from './portrait';
+import { portraitForEmbed, previewPortraitReady, previewPortraitShown } from './portrait';
 import { SHARE_MAX_LENGTH, shareUrlFor } from './share';
 import { sheetCss } from './sheetCss';
-import { useView } from './store';
+import { imageSaves, useView } from './store';
 import { S } from './strings';
 
 /** 匯出的 PNG 嵌入角色卡（規格 F84）：失敗時照原本的 PNG */
@@ -33,9 +35,35 @@ async function withEmbedded(blob: Blob, sheet: Sheet): Promise<Blob> {
   return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' });
 }
 
-/** 列印（按鈕與 Ctrl＋P 共用） */
-export async function runPrint(sheet: Sheet, toast: ReturnType<typeof useToast>): Promise<void> {
+/** 列印、匯出 PNG 正在等頭像（等的時候那個按鈕停用、文字換成「準備列印中…」「準備匯出中…」；2026-12-09） */
+const useOutputWait = create<{ wait: 'print' | 'png' | null }>(() => ({ wait: null }));
+
+/**
+ * 列印、匯出 PNG 前（2026-12-09）：剛按「套用」的頭像還在背景存時先等它寫進角色卡，再等預覽換上新的頭像
+ * （兩種輸出畫的都是預覽的頁面）；回傳等完之後的角色卡。沒有在存的圖、預覽已經是這張時不等。
+ * 等到上限（存圖 30 秒、預覽 10 秒）還沒好就照常輸出並提示。
+ */
+async function sheetForOutput(
+  kind: 'print' | 'png',
+  toast: ReturnType<typeof useToast>,
+): Promise<Sheet> {
+  const wait = imageSaves.status() !== 'idle' || !previewPortraitShown(sheetNow().portrait);
+  if (wait) useOutputWait.setState({ wait: kind });
   try {
+    if (!(await imageSaves.settled())) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+    if (!(await previewPortraitReady(sheetNow().portrait)))
+      toast({ ...S.output.portraitLate, tone: 'warning' });
+    return sheetNow();
+  } finally {
+    if (wait) useOutputWait.setState({ wait: null });
+  }
+}
+
+/** 列印（按鈕與 Ctrl＋P 共用） */
+export async function runPrint(toast: ReturnType<typeof useToast>): Promise<void> {
+  if (useOutputWait.getState().wait === 'print') return;
+  try {
+    const sheet = await sheetForOutput('print', toast);
     await printSheet(sheet, previewApi.pages());
   } catch (e) {
     toast({
@@ -95,6 +123,7 @@ export function OutputPanel({ sheet }: { sheet: Sheet }) {
   const scale = useView((v) => v.data.pngScale);
   const embed = useView((v) => !!v.data.pngEmbed);
   const [busy, setBusy] = useState(false);
+  const wait = useOutputWait((w) => w.wait);
   const [sharing, setSharing] = useState(false);
   const shareBtn = useRef<HTMLButtonElement>(null);
 
@@ -102,6 +131,7 @@ export function OutputPanel({ sheet }: { sheet: Sheet }) {
     if (busy) return;
     setBusy(true);
     try {
+      const sheet = await sheetForOutput('png', toast);
       const out = await sheetPng(previewApi.pages(), pages, scale, sheetCss(sheet));
       const name = pngFileName(sheet, pages);
       downloadBlob(embed ? await withEmbedded(out.blob, sheet) : out.blob, name);
@@ -147,13 +177,18 @@ export function OutputPanel({ sheet }: { sheet: Sheet }) {
     >
       <div className="flex flex-wrap gap-2">
         <Tooltip content={S.output.printHint}>
-          <Button variant="primary" icon={<Printer />} onClick={() => void runPrint(sheet, toast)}>
-            {S.output.print}
+          <Button
+            variant="primary"
+            icon={<Printer />}
+            loading={wait === 'print'}
+            onClick={() => void runPrint(toast)}
+          >
+            {wait === 'print' ? S.output.printWaiting : S.output.print}
           </Button>
         </Tooltip>
         <Tooltip content={S.output.pngHint}>
           <Button icon={<ImageDown />} loading={busy} onClick={() => void exportPng()}>
-            {S.output.png}
+            {wait === 'png' ? S.output.pngWaiting : S.output.png}
           </Button>
         </Tooltip>
         <Tooltip content={S.output.ccfoliaHint}>

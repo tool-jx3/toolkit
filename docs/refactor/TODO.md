@@ -9,7 +9,7 @@
 
 ## 進行中
 
-- 內部改善：套用後馬上匯出的同類問題（obs-tachie、coc-sheet、height-board）、方向鍵連按併成一步（看按鍵的時間）、vhs-frame 數位攝影不卡主執行緒。
+- 內部改善：方向鍵連按併成一步（看按鍵的時間）、vhs-frame 數位攝影不卡主執行緒。
 
 ## 一、已收錄工具的原作更新
 
@@ -131,7 +131,7 @@
 - pdf-compress 打包的 pdf.js 標準字型裡，Helvetica 的後備是 Liberation Sans 1.07（GPL-2.0 with font exception，原樣單獨散布）；可以換成度量相容的 Arimo（Apache-2.0）或 Liberation 2.x（OFL），用同樣的檔名放進對照表（驗證者建議，2026-10-28）。
 - text-fx 的 e2e「匯出 APNG 與 WebP：…決定性」（SF 標題兩次匯出的位元組不同；2026-10-31 全部 e2e 負載高時失敗一次，ui 拆入口的驗證時也在負載下失敗過）：2026-12-09 查過，**重現不出來**——原檔 6＋40 次（負載 17～45）、CPU 降速 4 倍 8 次、整份 spec 3＋4 輪、同一頁連續匯出 12＋18 次（含降速 6 倍、記憶體壓力通知前後）、2026-10 的 Chromium 1194 16 次，位元組都相同。e2e 擋掉 Google Fonts（沒有任何網頁字型）、這個環境的 2D canvas 全是軟體繪圖（新舊 Chromium 都是 `2d_canvas: unavailable_software`），SF 標題的畫法（每格清空、固定種子）與編碼（單一 Worker、CompressionStream）是設定的純函式、兩次之間設定沒有變，「兩次之間字型或資源載入完成」在 e2e 裡找不到來源。測試在兩次不同時把兩個檔、逐格不同的範圍、當時的字型與字型資源附在報告裡（`attachApngDiff`），下次發生時照附件查。
 - pdf-compress 的大檔結果打包 ZIP 時整份放在記憶體（`fflate` 的 zipSync）；大檔無損又沒變小時可能很吃記憶體，可以改成串流寫 ZIP。WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。
-- 裁切、加圖的對話框按下就關、存圖在背景跑（`onConfirm={(r) => void apply(r)}`）：pair-maker 2026-12-09 改成下載 PNG／PDF 前先等（規格 D26，e2e 偶發失敗）；obs-tachie（`ImageSection`）、coc-sheet（`InfoTab`）、height-board（`commitAdd`）也是這樣，套用後馬上匯出或存檔會不會拿到舊的內容還沒查。
+- 套用後馬上匯出的同類問題（2026-12-09 做了對話框的部分，見 [internal/2026-12-apply-save.md](internal/2026-12-apply-save.md)）還沒做的：**沒有對話框的加圖**——選檔、拖放、貼上之後直接存進圖片庫再寫進內容（很多工具的 `ImageDrop`／`WindowDrop`、obs-tachie 的上傳與網址、relation-chart 的上傳頭像），存的期間原處顯示處理中、沒有「已套用」的假象，所以這次沒有登記；要做的話照 `createPendingWork` 的做法逐一登記、匯出前等。
 - 方向鍵「連按併成一步」多半用處理的時間（共用 fx store 的 `editMerged`＝`coalesceMs`：screenshot-fx、map-fx 的 2D 演出框）或計時器（char-chart、ai-fail、polaroid、token-maker、relation-chart 等停 0.5～0.6 秒才記）判斷：畫面重畫慢、主執行緒卡住時，按住方向鍵送來的按鍵處理得晚，可能一下變成一步（計時器和排隊的按鍵誰先跑不一定）。map-fx 的進階 3D 改成看鍵盤事件的 `timeStamp`（2026-12-09，規格 D30）；其他的可以照做，共用的做法可以放進 `core/storage`（例如變更時帶上輸入的時間）。
 - 試算表用的「複製」也可以防公式注入（2026-12-09 盤點 CSV 時發現，CSV 檔都已經防了）：relation-chart 的「複製關係表」（TSV 到剪貼簿，人物名、關係、備註是使用者輸入）以 `=`、`+`、`-`、`@` 開頭時，貼進試算表會被當成公式；要防的話「讀入關係表」也要拿掉 `'`（同 scenario-timeline 的 `unguardFormula`），而且要先確認 Google 試算表、Excel 貼上純文字時 `'` 開頭會不會當成文字標記（沒有實測）。
 - PL 檢視時專案選單的一致性：scenario-timeline 的 PL 檢視停用「開啟、重設、載入範例」，family-tree 的 PL 檢視可以開啟與重設；之後統一（scenario-timeline 驗證時發現）。
@@ -377,3 +377,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-10：完成並移出清單——新工具「探索回合與隨機遭遇」（explore-turns，G9；參考 Sectr99/DungeonTracker，MIT；原作的遭遇表等「All non-SRD content reserved」的內容不沿用）：系統通用的回合推進、時間軌、每 N 回合的遭遇檢定（也收 BCDice 的寫法）、遭遇表（自己編、讀入 CSV／JSON、和原作互通）、真實時間與遊戲時間的計時器、5e 的 XP（SRD 5.2.1；不收城主指南的遭遇倍率）、送到先攻與戰鬥追蹤。
 - 2026-12-10：完成並移出清單——立繪裁切器的臉部對齊（ccfolia-cropper F44～F62；參考 retzrs-ops/portrait-cutter，MIT）：像證件照一樣依頭頂、眼睛、下巴的導引裁成固定尺寸，每張記住臉在原圖的位置、改導引或尺寸時一起重新對準、同尺寸的差分共用位置；新的共用 `core/image/lanczos.ts`（照 Pillow 13.0 的 Lanczos 自己寫，逐值相同）。
 - 2026-12-09：完成並移出清單——floor-plan 的小毛病四件（內部改善，使用者 2026-12-09 選；規格 F93、F62、F201、F216 修訂，D146～D148）：PL 用分享連結裡 GM 專用房間（牆框）的種類換成同一類的中性種類（室內、戶外、甲板類、岩壁、建物外觀；PL 看到的牆與畫面不變，60 個範本的 PL 用圖與打開連結後的畫布和改版前逐位元組相同）；匯出對話框「對象」的選項放不下時換行；e2e「圓標樣式、依序編號、匯出 PNG」偶發卡住 90 秒（10-31 的 `:1789` 與 11-12 的 `:1842` 是同一個測試）的原因是工具的錯——放下文字之後文字欄等下一個畫面才拿到焦點，畫面比 Esc 晚到時 Esc 變成取消選取（打字會變成快捷鍵），改成焦點到之前的鍵照「已經在文字欄」處理，測試拿掉三個固定等待；`floor-plan-stage.spec.ts` 一個通知文字的檢查改成 exact（Radix 給螢幕閱讀器的那一份也對到，負載高時偶發）。
+- 2026-12-09：完成並移出清單——套用後馬上匯出的同類問題（內部改善，使用者 2026-12-09 選；`internal/2026-12-apply-save.md`）：盤點全站「對話框按下就關、圖還在背景存」的地方，共用的 `createPendingWork`（`@/core/storage`）與專案選單的 `pending`；coc-sheet（列印、PNG 也等預覽換上新頭像；D43）、height-board（D17）、relation-chart（D85）、rank-chart（D19）、obs-tachie（D20）、map-editor（地圖圖片放好才關對話框；D71）修好，pair-maker（D26）改用共用的、存專案檔與存檔槽也等。沒有對話框的加圖留在「內部改善」。

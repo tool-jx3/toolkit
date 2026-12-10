@@ -24,7 +24,15 @@ import { PreviewNotes, TachiePreview } from './Preview';
 import { StepLook, useEditingPreset } from './StepLook';
 import { OutputPanel, StepOutput } from './StepOutput';
 import { StepUsers } from './StepUsers';
-import { importImages, loadImages, referencedImages, TOOL_ID, useImages, useTachie } from './store';
+import {
+  imageSaves,
+  importImages,
+  loadImages,
+  referencedImages,
+  TOOL_ID,
+  useImages,
+  useTachie,
+} from './store';
 import { S } from './strings';
 import { usePresetPreview } from './useCss';
 
@@ -150,6 +158,7 @@ export function App() {
             toolId={TOOL_ID}
             fileName={S.projectFileName}
             savedAt={savedAt}
+            pending={imageSaves}
             getData={() => {
               const data = useTachie.getState().data;
               const map = useImages.getState().map;

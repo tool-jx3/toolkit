@@ -20,7 +20,7 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { downloadBlob, downloadBytes } from '@/core/files';
 import { collectHitRegions, drawScene, loadSceneFonts } from '@/core/scene';
-import type { ToolStore } from '@/core/storage';
+import { PENDING_STALLED_NOTICE, type ToolStore } from '@/core/storage';
 import { Button, IconButton, Notice, Segmented, Stage, useToast } from '@/ui';
 import { type CanvasPicker, LayoutCanvas, type LayoutSticker } from '@/ui/LayoutCanvas';
 import { outputDraft } from './autoPaginate';
@@ -393,8 +393,9 @@ function ExportBar({
   const abort = useRef<AbortController | null>(null);
   const isLog = def.kind === 'textlog';
 
-  /* 下載前先等正在存的圖、再分頁一次（outputDraft） */
-  const latest = (): Promise<Draft> => outputDraft(def, store);
+  /* 下載前先等正在存的圖、再分頁一次（outputDraft）；等到上限還沒存好時照常下載並提示 */
+  const latest = (): Promise<Draft> =>
+    outputDraft(def, store, () => toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' }));
 
   const png = async () => {
     setBusy('png');

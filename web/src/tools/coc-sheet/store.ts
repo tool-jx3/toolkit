@@ -3,13 +3,13 @@
  * - useSheets：所有角色卡（自動存檔 `trpg-toolkit:coc-sheet`、復原／重做）。新版還沒有存檔時讀舊版的
  *   `coc7_charasheet`、`coc7_autosave`（舊的不刪），搬來的內容立刻寫進新版的存檔。
  * - useView：目前的角色卡、分頁、顯示比例、PNG 的頁面（`trpg-toolkit:coc-sheet:preview`，不列入復原）。
- * - assets：頭像圖片（IndexedDB `trpg-toolkit:tool:coc-sheet:assets`），角色卡只存 id。
+ * - assets：頭像圖片（IndexedDB `trpg-toolkit:tool:coc-sheet:assets`），角色卡只存 id；imageSaves：正在背景存的頭像。
  */
 import { create } from 'zustand';
 import type { StateStorage } from 'zustand/middleware';
 import { createAssetStore, referencedAssetIds } from '@/core/assets';
 import type { ImageSaveFailure } from '@/core/image';
-import { createPreviewStore, createToolStore } from '@/core/storage';
+import { createPendingWork, createPreviewStore, createToolStore } from '@/core/storage';
 import {
   LEGACY_AUTOSAVE_KEY,
   LEGACY_SAVES_KEY,
@@ -46,6 +46,12 @@ export function readLocal(key: string): string | null {
 }
 
 export const assets = createAssetStore(TOOL_ID);
+
+/**
+ * 正在背景存的頭像（2026-12-09）：裁切對話框按「套用」就關，新頭像存進資產庫、寫進角色卡這一段在背景跑。
+ * 列印、匯出 PNG、存專案檔前先等它（拿到的才是剛套用的頭像）。
+ */
+export const imageSaves = createPendingWork();
 
 /** 頭像存不進瀏覽器（只在這次開啟時有效）的原因 */
 export const usePortraitWarning = create<{ reason: ImageSaveFailure | null }>(() => ({

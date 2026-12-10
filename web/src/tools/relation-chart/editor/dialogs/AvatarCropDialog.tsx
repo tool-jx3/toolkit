@@ -1,13 +1,13 @@
 /**
  * 頭像的調整範圍（共用的 ImageFrameDialog：1:1、蓋滿；圓形頭像時圓以外變暗並沿著圓畫虛線）。
- * 套用後依位置重做 256 × 256 的頭像並記住位置（下次打開還原）。
+ * 套用後依位置重做 256 × 256 的頭像並記住位置（下次打開還原）。重做在背景跑（登記在 imageSaves，匯出與存檔前先等）。
  */
 import { useEffect, useState } from 'react';
 import { ImageFrameDialog, useToast } from '@/ui';
 import { charIsSquare, displayName, sheetCtx } from '../../engine/geom';
 import { updateChar } from '../../state/actions';
 import { AVATAR_SIZE, renderAvatar } from '../../state/images';
-import { activeSheet, assets, setUi, useUi } from '../../state/store';
+import { activeSheet, assets, imageSaves, setUi, useUi } from '../../state/store';
 import { S } from '../../strings';
 
 export function AvatarCropDialog() {
@@ -48,13 +48,16 @@ export function AvatarCropDialog() {
       title={`${S.char.crop}：${displayName(c)}`}
       onApply={(place) => {
         const id = c.id;
-        void renderAvatar(src, place)
-          .then((img) => {
-            updateChar(id, (d) => {
-              if (d.avatar && d.avatar.src === src) d.avatar = { img, src, place };
-            });
-          })
-          .catch(() => toast({ title: S.char.imageFail, tone: 'danger' }));
+        /* 對話框馬上關，頭像在背景重做；匯出與存檔前會等它（imageSaves） */
+        void imageSaves.track(
+          renderAvatar(src, place)
+            .then((img) => {
+              updateChar(id, (d) => {
+                if (d.avatar && d.avatar.src === src) d.avatar = { img, src, place };
+              });
+            })
+            .catch(() => toast({ title: S.char.imageFail, tone: 'danger' })),
+        );
         close();
       }}
     />

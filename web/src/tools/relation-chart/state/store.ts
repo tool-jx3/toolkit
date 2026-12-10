@@ -8,7 +8,12 @@ import type { Draft } from 'immer';
 import { create } from 'zustand';
 import type { StateStorage } from 'zustand/middleware';
 import { createAssetStore, referencedAssetIds } from '@/core/assets';
-import { createPreviewStore, createToolStore, historyGesture } from '@/core/storage';
+import {
+  createPendingWork,
+  createPreviewStore,
+  createToolStore,
+  historyGesture,
+} from '@/core/storage';
 import { sanitizeProjectRich } from '../logic/rich';
 import { syncLibrary } from '../model/library';
 import { initialProject, normalizeProject, projectAssetIds } from '../model/normalize';
@@ -159,6 +164,12 @@ export function releaseHistory(key: string): void {
 }
 
 export const assets = createAssetStore(TOOL_ID);
+
+/**
+ * 正在背景做、還沒寫進專案的圖（2026-12-09）：頭像的「調整範圍」按「套用」就關，重做 256 × 256 的頭像、存進資產庫、
+ * 寫進角色這一段在背景跑。匯出（prepare）、存專案檔（collectProjectFiles）、建立快照前先等它，拿到的才是剛套用的頭像。
+ */
+export const imageSaves = createPendingWork();
 
 /** 狀態與復原紀錄裡用到的圖 */
 export const referencedImages = (): Set<string> => referencedAssetIds(useProject, projectAssetIds);

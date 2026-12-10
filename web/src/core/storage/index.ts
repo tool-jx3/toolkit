@@ -1,6 +1,6 @@
 /**
  * core/storage：工具設定的自動存檔（Zustand persist → localStorage）、復原／重做（zundo）、
- * IndexedDB 小工具、專案檔。
+ * IndexedDB 小工具、專案檔、匯出與存檔前要等的背景工作（`createPendingWork`，見 pending.ts）。
  *
  * ```ts
  * const useSettings = createToolStore('battlemap', { cols: 20, rows: 15 });
@@ -15,6 +15,7 @@ import { create, type StoreApi, type UseBoundStore, useStore } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
 export * from './idb';
+export * from './pending';
 export * from './project';
 
 export interface ToolState<T> {
