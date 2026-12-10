@@ -267,7 +267,7 @@ export const TOOLS: readonly ToolEntry[] = [
     id: 'ccfolia-cropper',
     name: '立繪裁切器',
     summary:
-      '把去背的全身立繪裁成 3:4 或 1:1 的上半身頭像：自動對準頭部，左右拖曳微調，可加描邊、光暈或陰影，逐張或整批下載 PNG。',
+      '把去背的全身立繪裁成 3:4 或 1:1 的上半身頭像：自動對準頭部，左右拖曳微調；或像證件照一樣把每一張的臉對到導引、裁成固定尺寸。可加描邊、光暈或陰影，逐張或整批下載 PNG。',
     group: 'G3',
     status: 'live',
     inspiration: {

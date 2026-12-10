@@ -73,7 +73,7 @@
 | [場景轉換素材產生器](https://tool-jx3.github.io/toolkit/tools/scene-transition/) | 製作暗轉、抹除、光圈、故障風、花瓣、蝙蝠群等 57 種場景轉換動畫，輸出為透明背景的 WebP 或 APNG，可加字幕（字型可選 Google Fonts 或電腦上的字型） |
 | [狀態條產生器](https://tool-jx3.github.io/toolkit/tools/status-bar/) | 產生自訂 CSS，把 CCFOLIA 角色的 HP、MP、SAN 以喜歡的樣式顯示在 OBS 上 |
 | [切入素材產生器](https://tool-jx3.github.io/toolkit/tools/cutin/) | 把文字做成集中線、描邊字與彩虹漸層的循環動畫，輸出為 APNG／GIF／PNG |
-| [立繪裁切器](https://tool-jx3.github.io/toolkit/tools/ccfolia-cropper/) | 依 CCFOLIA 的版面比例自動對齊頭部或角色中央，批次裁切立繪 |
+| [立繪裁切器](https://tool-jx3.github.io/toolkit/tools/ccfolia-cropper/) | 依 CCFOLIA 的版面比例自動對齊頭部或角色中央，批次裁切立繪；也能像證件照一樣把每一張的臉對到導引，裁成固定尺寸（臉一樣大、位置一致） |
 | [選角畫面產生器](https://tool-jx3.github.io/toolkit/tools/character-select/) | 做出格鬥遊戲那樣的選角畫面，1P～4P 游標依序挑角色，輸出成動畫或可互動的 HTML |
 | [角色資料編輯器](https://tool-jx3.github.io/toolkit/tools/character-editor/) | 在 CCFOLIA 外編輯角色的 JSON：狀態、參數、聊天面板都能改，也能直接讀編輯畫面貼上的文字 |
 | [聊天視窗產生器](https://tool-jx3.github.io/toolkit/tools/chat-window/) | 做出自訂 CSS，把 CCFOLIA 的骰子結果與秘匿聊天以喜歡的樣式顯示在 OBS 上，可在預覽中一邊送訊息一邊調整；訊息消失後整個視窗也能跟著淡出、長訊息可以只捲本文，另有「隱藏介面」分頁產生直播用、隱藏 CCFOLIA 介面的房間 CSS |
@@ -218,7 +218,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `message-box` | [訊息框產生器](https://tool-jx3.github.io/toolkit/tools/message-box/) | [shiki365/message-box-maker](https://github.com/shiki365/message-box-maker) |
 | `chat-window` | [聊天視窗產生器](https://tool-jx3.github.io/toolkit/tools/chat-window/) | [shiki365/chat-window-maker](https://github.com/shiki365/chat-window-maker)、[yudukiak/ccfoliaCSS](https://github.com/yudukiak/ccfoliaCSS)（隱藏介面） |
 | `obs-tachie` | [Discord 通話立繪產生器](https://tool-jx3.github.io/toolkit/tools/obs-tachie/) | [max-enterme/obs-tachie-generator](https://github.com/max-enterme/obs-tachie-generator) |
-| `ccfolia-cropper` | [立繪裁切器](https://tool-jx3.github.io/toolkit/tools/ccfolia-cropper/) | [kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper) |
+| `ccfolia-cropper` | [立繪裁切器](https://tool-jx3.github.io/toolkit/tools/ccfolia-cropper/) | [kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（臉部對齊） |
 | `icon-maker` | [簡易頭像產生器](https://tool-jx3.github.io/toolkit/tools/icon-maker/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `variant-manager` | [角色差分管理器](https://tool-jx3.github.io/toolkit/tools/variant-manager/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `color-palette` | [角色配色條產生器](https://tool-jx3.github.io/toolkit/tools/color-palette/) | [sotsotssi/CharColorPalette](https://github.com/sotsotssi/CharColorPalette)、[saturn97v/Color-shelf](https://github.com/saturn97v/Color-shelf)（色票櫃）、[dearmysn1p3r/Colorpalettecard_Maker](https://github.com/dearmysn1p3r/Colorpalettecard_Maker)（配色卡） |
