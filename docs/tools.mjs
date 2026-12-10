@@ -152,8 +152,12 @@ export const TOOL_DOCS = {
   },
   'ccfolia-cropper': {
     readme:
-      '依 CCFOLIA 的版面比例自動對齊頭部或角色中央，批次裁切立繪',
-    legacy: '`b8a22a1`',
+      '依 CCFOLIA 的版面比例自動對齊頭部或角色中央，批次裁切立繪；也能像證件照一樣把每一張的臉對到導引，裁成固定尺寸（臉一樣大、位置一致）',
+    sources:
+      '[kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（臉部對齊）',
+    attribution:
+      '[kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（MIT；2026-12 的臉部對齊）',
+    legacy: '`b8a22a1`（portrait-cutter 沒有舊版，參考的原作 commit `c198848`）',
   },
   'icon-maker': {
     readme:

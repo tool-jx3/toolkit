@@ -93,7 +93,7 @@
 | `message-box` | 訊息框產生器 | [shiki365/message-box-maker](https://github.com/shiki365/message-box-maker) | `b8a22a1` |
 | `chat-window` | 聊天視窗產生器 | [shiki365/chat-window-maker](https://github.com/shiki365/chat-window-maker)（2026-09-16 起 MIT）、[yudukiak/ccfoliaCSS](https://github.com/yudukiak/ccfoliaCSS)（MIT；「隱藏介面」分頁） | `b8a22a1` |
 | `obs-tachie` | Discord 通話立繪產生器 | [max-enterme/obs-tachie-generator](https://github.com/max-enterme/obs-tachie-generator) | `b8a22a1` |
-| `ccfolia-cropper` | 立繪裁切器 | [kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper) | `b8a22a1` |
+| `ccfolia-cropper` | 立繪裁切器 | [kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（MIT；2026-12 的臉部對齊） | `b8a22a1`（portrait-cutter 沒有舊版，參考的原作 commit `c198848`） |
 | `icon-maker` | 簡易頭像產生器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`kantan-icon-maker`） | `b8a22a1` |
 | `variant-manager` | 角色差分管理器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`chara-sabun-kanri-tool`） | `b8a22a1` |
 | `color-palette` | 角色配色條產生器 | [sotsotssi/CharColorPalette](https://github.com/sotsotssi/CharColorPalette)、[saturn97v/Color-shelf](https://github.com/saturn97v/Color-shelf)（캐릭터 컬러 정리함，色票櫃的功能參考；2026-11-15 加了 All rights reserved 的作者條款）、[dearmysn1p3r/Colorpalettecard_Maker](https://github.com/dearmysn1p3r/Colorpalettecard_Maker)（配色卡的功能參考，未授權） | `b8a22a1` |
@@ -297,6 +297,8 @@
 `anime-rig` 2026-12-06 起認得 shinshin86/still2rig-psd（commit `2537dfc`，MIT，授權全文在 `UPSTREAM_LICENSE` 的第二段）做出的 PSD 圖層：分開的手臂與「手放在身前」、姿勢待機、表情圖層與畫好的表情、成對的嘴、袖子與髮帶的擺動。數值與規則照原作，程式照本站的結構改寫（驗證時手臂與姿勢待機的第一版太接近原作的寫法，重寫後對原作的相同片段在 2.2% 以下，規格 7.2）；原作打包的 ag-psd 與 Apache-2.0 的 JPEG 解碼器沒有帶進來，測試用的 PSD 由程式畫。
 
 `obs-tachie` 2026-12-06 跟進 max-enterme/obs-tachie-generator 到 commit `c485811`（MIT；2026-10-01 的改寫照的是 `c4aca96`，照行為規格做）：嘴型（原作的口パク：預設集加一張張嘴的圖，說話時和立繪交替，次數與週期的算法照原作）與席位（原作的「席」：一個瀏覽器來源登記幾位候選人，通話中排最上面的那一位顯示），參考原作的程式照本站的結構改寫，這次跟進的部分附 `UPSTREAM_LICENSE`。原作的使用者指南頁不沿用（說明本站自寫，規格 D14）。
+
+`ccfolia-cropper` 的臉部對齊（2026-12-09）參考 [retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（MIT，commit `c198848`；Python 的桌面程式，只讀了 README.md、core.py 與 app.py，沒有執行）改寫：輸出尺寸的預設集與各尺寸的頭頂／下巴比例、臉部導引（頭頂、眼睛、下巴的線與橢圓，眼睛在頭頂到下巴的 45%）、圖與框的換算與以一點為中心的縮放、超出原圖的地方填透明或顏色、放大的提醒、倍率滑桿的對數刻度與範圍，照原作的做法與數值用本站的元件與結構重寫；縮放照原作用的 Pillow 的 LANCZOS（透明處預乘），由本站共用的 `web/src/core/image/lanczos.ts` 自己寫（沒有複製 Pillow 的程式，以本站自己的腳本用 Pillow 產生的參考值逐值比對）。每張記住臉的位置（改導引、換尺寸時一起重新對準）、點頭頂與下巴的「標出臉的位置」、「同尺寸的圖都用這個位置」、描邊與光暈是本站加的；刻意的差異寫在 [docs/refactor/specs/ccfolia-cropper.md](docs/refactor/specs/ccfolia-cropper.md) 的 D1～D18。授權全文在 `web/src/tools/ccfolia-cropper/UPSTREAM_LICENSE`，併入通知檔；頁尾的靈感來源仍是 kimtaehee2018-maker/ccfolia-cropper。
 
 `coc-dice`、`coc-npc`、`coc-sheet`、`map-editor`、`grid-maker`、`range-ruler` 由違法建築的 TRPG 實驗室拆開改寫，見下面「trpg-lab」一節。
 
