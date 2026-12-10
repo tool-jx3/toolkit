@@ -136,8 +136,7 @@
 - pdf-compress 的大檔結果打包 ZIP 時整份放在記憶體（`fflate` 的 zipSync）；大檔無損又沒變小時可能很吃記憶體，可以改成串流寫 ZIP。WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。
 - 套用後馬上匯出的同類問題（2026-12-09 做了對話框的部分，見 [internal/2026-12-apply-save.md](internal/2026-12-apply-save.md)）還沒做的：**沒有對話框的加圖**——選檔、拖放、貼上之後直接存進圖片庫再寫進內容（很多工具的 `ImageDrop`／`WindowDrop`、obs-tachie 的上傳與網址、relation-chart 的上傳頭像），存的期間原處顯示處理中、沒有「已套用」的假象，所以這次沒有登記；要做的話照 `createPendingWork` 的做法逐一登記、匯出前等。
 - 連續的輸入看輸入的時間，還沒做的（2026-12-09 方向鍵連按已改：19 個工具，共用 store 的 `repeatStep`〔map-editor 是自己的 `History.pushRepeat`〕，見 DESIGN.md 4.2 `@/core/storage`）：滾輪的連續縮放、旋轉——polaroid（照片）、token-maker 用計時器（停 0.4 秒才記），rpg-screenshot、vhs-frame 看處理的時間——可以照方向鍵改看滾輪事件的時間；psd-studio 色調曲線的點（方向鍵移動，`coalesceMs` 0.4 秒看處理的時間）；icon-maker 沒有復原，不必改。
-- 試算表用的「複製」也可以防公式注入（2026-12-09 盤點 CSV 時發現，CSV 檔都已經防了）：relation-chart 的「複製關係表」（TSV 到剪貼簿，人物名、關係、備註是使用者輸入）以 `=`、`+`、`-`、`@` 開頭時，貼進試算表會被當成公式；要防的話「讀入關係表」也要拿掉 `'`（同 scenario-timeline 的 `unguardFormula`），而且要先確認 Google 試算表、Excel 貼上純文字時 `'` 開頭會不會當成文字標記（沒有實測）。
-- PL 檢視時專案選單的一致性：scenario-timeline 的 PL 檢視停用「開啟、重設、載入範例」，family-tree 的 PL 檢視可以開啟與重設；之後統一（scenario-timeline 驗證時發現）。
+- 共用層小修第二批（2026-12-10）還沒做的：①「複製關係表」加的 `'` 在真的試算表裡會不會留著，沒有實測（Google 試算表、Excel、LibreOffice 各貼一次；留著的話照 relation-chart 規格 D87 改成只提醒）；② relation-chart 的「唯讀瀏覽」不是 PL 檢視，專案選單照舊（要不要也套 PL 檢視的規則，見 [internal/2026-12-shared.md](internal/2026-12-shared.md) 第二批的 D 項）。
 - vhs-frame 映像管的光暈開著、數位攝影關著時，暫停的預覽和匯出的 PNG 差 1～2 階（樣子「乾淨的 CRT」〔光柵＋光暈〕停在 4.9 秒：約 8 萬個值；只有遮罩時沒有量；改版前就這樣，2026-12-09 數位攝影的內部改善時發現）：
   暫停的預覽直接畫在看得到的那張畫布上（光暈每一格都把它整張畫到別張），匯出與測試入口是新的畫布；推測是規格第 5 節的那個 Chromium 的差（畫布被整張畫到別張之後，再畫上去會差 1～3 階）。數位攝影開著時 2026-12-09 起在另一張新的畫布上分段畫，已經和 PNG 相同（規格 D55）；
   沒開數位攝影的也照這樣畫就會相同，但暫停的預覽會和改版前不同（要主控同意），e2e 的「暫停的預覽＝PNG」加映像管的情境。
@@ -148,9 +147,6 @@
   原作的「傾向」（主題的釘選）與回答例子的通用「種類表」體驗版沒有資料、沒有做（規格 F94、F97），補卡之後再評估。
 - family-tree：Ctrl＋滾輪（含觸控板捏合）改成依位移量連續縮放（scenario-timeline 的做法）；SVG 嵌字改用共用的 `googleFontSubsetCss`（`@/core/fonts`，2026-10-29 新增）。
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
-- 共用頁首的「已自動儲存（HH:MM）」用比例寬度的數字，靠右排列時復原／重做圖示跟著時間左右移 2～11 px（2026-12-01 chat-window 驗證時查到；目前離視覺基準的門檻很遠，0.027% 對 2%）：狀態文字加 `font-variant-numeric: tabular-nums` 或固定最小寬度；改共用層，要跑所有視覺基準。
-- 共用層小修（2026-12）沒做的：工具自己寫的 1024 進位的大小（ccfolia-batch、scenario-text、room-zip、log-converter、video-anim、apng-wipe、bg-motion、foreground-frame、relation-chart、scenario-editor、psd-studio、rpg-screenshot 的字型大小；上限與顯示各自一致，要統一成 10⁶ 時上限也要跟著改；主控裁定 D5 照現在的做法）。紀錄見 [internal/2026-12-shared.md](internal/2026-12-shared.md)。
-- log-converter 混用兩套大小的單位：頭像合計自己以 1024 算（`panels.tsx` 的顏色門檻 5 MiB／1 MiB、分檔提示「目前頭像共 N KB」、`images.ts` 每張的 KB），合計的數字卻走共用的 `formatLimitBytes`（10⁶）；字型大小走共用的 `formatBytes`（10⁶）。統一時門檻與說明一起改（共用層小修 D5 的延伸，2026-12-06 驗證時發現）。
 
 ## 四、先觀察
 
