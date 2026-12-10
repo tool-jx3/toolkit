@@ -45,7 +45,27 @@ export type ToolStore<T> = UseBoundStore<StoreApi<ToolState<T>>> & {
   endGesture: () => void;
   /** 目前是不是在手勢中 */
   inGesture: () => boolean;
+  /**
+   * 連續的輸入（按住方向鍵的自動重複、連續滾輪）併成一步復原，看**輸入的時間**（事件的 `timeStamp`），不看處理的時間：
+   * 和上一下相隔 `ms` 以內、`key` 相同、中間沒有別的變更（含復原、重做）時併進這一串的第一步（不記新的一步）；
+   * 不然記成新的一步（不和前後的變更合併）。沒有變化的那一下（例如夾在邊上）不開始一串。手勢中（拖曳、滑桿）併進手勢。
+   * 畫面重畫慢、主執行緒卡住時按鍵處理得晚，處理的間隔可能超過 `ms`；照按鍵的節奏算就不會一下變成一步（2026-12-09）。
+   * `at` 沒給（滑鼠拖曳、按鈕、程式）時直接做，和沒有用 repeatStep 一樣（照 coalesceMs 看處理的時間）。
+   */
+  repeatStep: (change: () => void, input: RepeatInput) => void;
+  /** 結束這一串連續的輸入（換頁、換選取之後的下一下另算一步） */
+  endRepeat: () => void;
 };
+
+/** repeatStep 的輸入 */
+export interface RepeatInput {
+  /** 輸入的時間：事件的 `timeStamp`（和 `performance.now()` 同一個基準，毫秒）；沒給時直接做 */
+  at?: number;
+  /** 和上一下相隔這麼久以內併成一步（毫秒；不給時用 store 的 `coalesceMs`） */
+  ms?: number;
+  /** 改的對象（換了對象另算一串；不給時不分） */
+  key?: string;
+}
 
 export interface ToolStoreOptions<T> {
   /** 存檔格式版本；改變資料結構時加 1 並提供 migrate */
@@ -303,15 +323,61 @@ export function createToolStore<T extends object>(
     last = 0;
   };
   out.inGesture = () => gesture.active;
+  /* 連續的輸入（repeatStep）：這一串最後一下的時間、對象、做完之後的內容（內容不同＝中間有別的變更） */
+  let repeat: { at: number; key: string | undefined; data: T } | null = null;
+  out.repeatStep = (change, { at, ms = coalesceMs, key }) => {
+    const run = repeat;
+    repeat = null;
+    if (at === undefined || gesture.active) {
+      change();
+      return;
+    }
+    const before = out.getState().data;
+    if (run && run.data === before && run.key === key && at >= run.at && at - run.at <= ms) {
+      /* 接著上一下：不記新的一步（併進這一串的第一步）；已經暫停記錄（呼叫端的 untracked）時照舊 */
+      const t = out.temporal.getState();
+      const tracking = t.isTracking;
+      if (tracking) t.pause();
+      try {
+        change();
+      } finally {
+        if (tracking) out.temporal.getState().resume();
+      }
+      repeat = { at, key, data: out.getState().data };
+      return;
+    }
+    /* 新的一串：第一下自己記一步 */
+    out.beginGesture();
+    try {
+      change();
+    } finally {
+      out.endGesture();
+    }
+    const after = out.getState().data;
+    if (after !== before) repeat = { at, key, data: after };
+  };
+  out.endRepeat = () => {
+    repeat = null;
+  };
   /*
    * 清空復原紀錄時，連續變更的計時也重來：開頁整理、開專案檔、重設都是「取代內容再清空」，
    * 沒重來時 0.4 秒內的下一個變更會併進已經清掉的那一步，不能復原（scratch-card 的 E2E 偶發失敗發現）。
+   * 復原、重做、清空都結束連續的輸入（repeatStep）：重做回到同一份內容時也不會接著併。
    */
-  const clearHistory = out.temporal.getState().clear;
+  const { clear: clearHistory, undo: undoStep, redo: redoStep } = out.temporal.getState();
   out.temporal.setState({
     clear: () => {
       clearHistory();
       last = 0;
+      repeat = null;
+    },
+    undo: (steps) => {
+      repeat = null;
+      undoStep(steps);
+    },
+    redo: (steps) => {
+      repeat = null;
+      redoStep(steps);
     },
   });
   return out;

@@ -112,7 +112,7 @@ export function currentToken(d: DocState = docNow()): TokenItem | null {
   return d.tokens.find((t) => t.id === d.current) ?? null;
 }
 
-/** 一次變更＝一步復原（手勢中除外）；連按方向鍵、連續滾輪還沒結束時先結束成一步 */
+/** 一次變更＝一步復原（手勢中除外）；連續滾輪還沒結束時先結束成一步（鍵盤連按見 nudgeView） */
 export function edit(recipe: (d: DocState) => void): void {
   if (!burst) flushBurst();
   useDoc.getState().update((d) => {
@@ -626,27 +626,42 @@ export function flipCurrent(): void {
   });
 }
 
-/** 方向鍵：連按（停頓 0.6 秒以內）算一步 */
-export function nudgeView(dx: number, dy: number): void {
+/** 方向鍵、縮放鍵連按：和上一下相隔這麼久以內（按鍵的時間，毫秒）算一步 */
+export const NUDGE_MERGE_MS = 600;
+/** 旋轉鍵（[ ]）連按：同上（和滾輪的「連續滾動」一樣 0.4 秒） */
+export const KEY_ROTATE_MERGE_MS = 400;
+
+/*
+ * 鍵盤連按（方向鍵、縮放鍵、旋轉鍵）看按鍵的時間（鍵盤事件的 timeStamp）：和上一下相隔多久以內、中間沒有別的變更就併成一步
+ * （共用 store 的 repeatStep，第一下就記好一步；三種鍵接著按也併在一起，同以前）。
+ * 2026-12-09：以前停 0.6 秒才記（計時器），重畫慢時按鍵處理得晚，計時器先跑就一下變成一步。滾輪照舊用計時器（下面的 burst）。
+ */
+
+/** 方向鍵：連按（和上一下相隔 0.6 秒以內）算一步；at＝按鍵的時間 */
+export function nudgeView(dx: number, dy: number, at = performance.now()): void {
   const t = currentToken();
   if (!t?.image) return;
-  startBurst();
-  editCurrent((x) => {
-    x.view = { ...x.view, x: clamp(x.view.x + dx, -20, 20), y: clamp(x.view.y + dy, -20, 20) };
-  });
-  scheduleBurstEnd(600);
+  useDoc.repeatStep(
+    () =>
+      editCurrent((x) => {
+        x.view = { ...x.view, x: clamp(x.view.x + dx, -20, 20), y: clamp(x.view.y + dy, -20, 20) };
+      }),
+    { at, ms: NUDGE_MERGE_MS },
+  );
 }
 
-/** 縮放（±，以中心）：連按算一步 */
-export function stepZoom(delta: number): void {
+/** 縮放（±，以中心）：連按（和上一下相隔 0.6 秒以內）算一步；at＝按鍵的時間 */
+export function stepZoom(delta: number, at = performance.now()): void {
   const t = currentToken();
   if (!t?.image) return;
   const floor = tokenZoomFloor(t);
-  startBurst();
-  editCurrent((x) => {
-    x.view = zoomViewAt(x.view, x.view.zoom + delta, 0, 0, floor);
-  });
-  scheduleBurstEnd(600);
+  useDoc.repeatStep(
+    () =>
+      editCurrent((x) => {
+        x.view = zoomViewAt(x.view, x.view.zoom + delta, 0, 0, floor);
+      }),
+    { at, ms: NUDGE_MERGE_MS },
+  );
 }
 
 /** 滾輪：以指標下的點（R 為單位、相對中心）縮放；連續滾動算一步 */
@@ -671,8 +686,17 @@ export function wheelRotate(delta: number): void {
   scheduleBurstEnd(400);
 }
 
-export function keyRotate(delta: number): void {
-  wheelRotate(delta);
+/** 旋轉鍵（[ ]）：連按（和上一下相隔 0.4 秒以內）算一步；at＝按鍵的時間 */
+export function keyRotate(delta: number, at = performance.now()): void {
+  const t = currentToken();
+  if (!t?.image) return;
+  useDoc.repeatStep(
+    () =>
+      editCurrent((x) => {
+        x.view = rotateView(x.view, delta);
+      }),
+    { at, ms: KEY_ROTATE_MERGE_MS },
+  );
 }
 
 /* ---------- 遮罩 ---------- */
@@ -711,7 +735,7 @@ export function commitMask(
 let pendingMasks = 0;
 let maskSaved: Promise<unknown> = Promise.resolve();
 
-/* ---------- 連續動作（滾輪、方向鍵）合成一步 ---------- */
+/* ---------- 連續的滾輪合成一步（鍵盤連按見 nudgeView） ---------- */
 
 let burstTimer: ReturnType<typeof setTimeout> | undefined;
 let burst = false;

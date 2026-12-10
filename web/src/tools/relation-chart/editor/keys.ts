@@ -5,14 +5,7 @@ import { isEditableTarget, isFormControlTarget, type Shortcut } from '@/ui';
 import { clampToCanvas, sheetCtx } from '../engine/geom';
 import type { Sheet } from '../model/types';
 import { deleteChars, endLink } from '../state/actions';
-import {
-  activeSheet,
-  holdHistory,
-  releaseHistory,
-  setUi,
-  updateProject,
-  useUi,
-} from '../state/store';
+import { activeSheet, setUi, updateProject, useProject, useUi } from '../state/store';
 import { S } from '../strings';
 import { saveProjectFile } from './files';
 import { setReadonly } from './readonly';
@@ -47,27 +40,32 @@ const inDialog = (t: EventTarget | null) =>
 const dialogOpen = () =>
   !!useUi.getState().dialog || !!document.querySelector('[role="dialog"],[role="alertdialog"]');
 
-/** 連續方向鍵算一步：停 0.5 秒才記（還沒停就按復原、重做時，undo.ts 先結束這一串） */
-let nudgeTimer: ReturnType<typeof setTimeout> | null = null;
-function nudge(dx: number, dy: number): void {
-  const sel = new Set(useUi.getState().sel);
-  if (!sel.size) return;
-  holdHistory('nudge');
-  updateProject((p) => {
-    const s = p.sheets[Math.min(p.sheets.length - 1, Math.max(0, p.active))] as Sheet;
-    const ctx = sheetCtx(s);
-    for (const c of s.chars) {
-      if (!sel.has(c.id)) continue;
-      c.x += dx;
-      c.y += dy;
-      clampToCanvas(ctx, c);
-    }
-  });
-  if (nudgeTimer) clearTimeout(nudgeTimer);
-  nudgeTimer = setTimeout(() => {
-    nudgeTimer = null;
-    releaseHistory('nudge');
-  }, 500);
+/** 方向鍵連按：和上一下相隔這麼久以內（按鍵的時間，毫秒）算一步 */
+export const NUDGE_MERGE_MS = 500;
+
+/**
+ * 連續方向鍵算一步：和上一下相隔 0.5 秒以內（看按鍵的時間，鍵盤事件的 timeStamp）、選取相同、中間沒有別的變更就併成一步
+ * （共用 store 的 repeatStep：第一下就記好一步，還沒停就按復原、重做時退的就是這一串，D84；復原、重做之後的按鍵另算一串）。
+ * 2026-12-09 以前停 0.5 秒才記（計時器）：重畫慢時按鍵處理得晚，計時器先跑就一下變成一步。
+ */
+export function nudge(dx: number, dy: number, at = performance.now()): void {
+  const ids = useUi.getState().sel;
+  if (!ids.length) return;
+  const sel = new Set(ids);
+  useProject.repeatStep(
+    () =>
+      updateProject((p) => {
+        const s = p.sheets[Math.min(p.sheets.length - 1, Math.max(0, p.active))] as Sheet;
+        const ctx = sheetCtx(s);
+        for (const c of s.chars) {
+          if (!sel.has(c.id)) continue;
+          c.x += dx;
+          c.y += dy;
+          clampToCanvas(ctx, c);
+        }
+      }),
+    { at, ms: NUDGE_MERGE_MS, key: ids.join(',') },
+  );
 }
 
 /** Esc：結束建立關係 → 退出唯讀瀏覽 → 關掉編輯面板 → 取消聚焦 → 結束交換位置、檔案庫的模式 → 取消選取 */
@@ -134,7 +132,8 @@ export function handleKeyDown(e: KeyboardEvent): void {
     if (!useUi.getState().sel.length) return;
     e.preventDefault();
     const k = e.shiftKey ? 10 : 1;
-    nudge(arrow[0] * k, arrow[1] * k);
+    /* 連按看按鍵的時間（timeStamp），不是處理的時間 */
+    nudge(arrow[0] * k, arrow[1] * k, e.timeStamp);
     return;
   }
   if (e.key === '+' || e.key === '=') {

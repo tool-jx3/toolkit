@@ -183,7 +183,13 @@ describe('LayoutCanvas', () => {
     );
     expect(screen.getByTestId('sticker-frame')).toBeTruthy();
     fireEvent.keyDown(window, { key: 'ArrowRight', shiftKey: true });
-    expect(onChange).toHaveBeenCalledWith('s1', { ...sticker.placement, cx: 60 }, 'nudge');
+    /* 第四個參數＝按鍵的時間（鍵盤事件的 timeStamp；連按併成一步看它，2026-12-09） */
+    expect(onChange).toHaveBeenCalledWith(
+      's1',
+      { ...sticker.placement, cx: 60 },
+      'nudge',
+      expect.any(Number),
+    );
     fireEvent.keyDown(window, { key: 'Delete' });
     expect(onDelete).toHaveBeenCalledWith('s1');
     fireEvent.keyDown(window, { key: 'Escape' });

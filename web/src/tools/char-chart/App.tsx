@@ -169,7 +169,8 @@ export function App() {
       if (e.target instanceof Element && e.target.closest('[role="dialog"],[role="alertdialog"]'))
         return;
       e.preventDefault();
-      nudgeSelected(dd.dx, dd.dy);
+      /* 連按看按鍵的時間（timeStamp），不是處理的時間 */
+      nudgeSelected(dd.dx, dd.dy, e.timeStamp);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

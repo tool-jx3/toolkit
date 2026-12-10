@@ -410,11 +410,13 @@ describe('LayoutEditor', () => {
         />
       </>,
     );
-    fireEvent.keyDown(document.body, { key: 'ArrowRight' });
+    const key = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true });
+    fireEvent(document.body, key);
+    /* 帶著按鍵的時間（鍵盤事件的 timeStamp）：連按要不要併成一步看它（2026-12-09） */
     expect(onChange).toHaveBeenLastCalledWith(
       'name',
       { x: 60.2, y: 10, width: 20, height: 50 },
-      { phase: 'nudge', op: 'move' },
+      { phase: 'nudge', op: 'move', at: key.timeStamp },
     );
     fireEvent.keyDown(document.body, { key: 'ArrowUp', shiftKey: true });
     expect(onChange.mock.calls[1][1]).toEqual({ x: 60, y: 8, width: 20, height: 50 });
@@ -447,7 +449,7 @@ describe('LayoutEditor', () => {
     expect(onChange).toHaveBeenLastCalledWith(
       'name',
       { x: 60.2, y: 10, width: 20, height: 50 },
-      { phase: 'nudge', op: 'move' },
+      { phase: 'nudge', op: 'move', at: expect.any(Number) },
     );
     fireEvent.keyDown(document.body, { key: 'ArrowDown', ctrlKey: true, shiftKey: true });
     expect(onChange.mock.calls[1][1]).toEqual({ x: 60, y: 12, width: 20, height: 50 });

@@ -400,8 +400,17 @@ export function rotateSelected(eng: MapEngine, reverse: boolean): boolean {
   return true;
 }
 
-/** 方向鍵微調（F052）：1 px、Shift 10 px；格子圖層一次一格 */
-export function nudgeSelected(eng: MapEngine, dx: number, dy: number, big: boolean): boolean {
+/**
+ * 方向鍵微調（F052）：1 px、Shift 10 px；格子圖層一次一格。連按算一步：看按鍵的時間（at＝鍵盤事件的 timeStamp，
+ * 和上一下相隔 0.5 秒以內；2026-12-09 以前停 0.5 秒才記，重畫慢時一下變成一步）
+ */
+export function nudgeSelected(
+  eng: MapEngine,
+  dx: number,
+  dy: number,
+  big: boolean,
+  at = performance.now(),
+): boolean {
   const c = eng.canvas;
   const ao = c.getActiveObject() as MapObj | undefined;
   if (!ao || ao.lockMovementX) return false;
@@ -426,7 +435,7 @@ export function nudgeSelected(eng: MapEngine, dx: number, dy: number, big: boole
   }
   c.requestRenderAll();
   eng.queueSync();
-  eng.pushDebounced(S.hist.modify((ao as MapObj)._layerName || S.layer.object));
+  eng.pushRepeat(S.hist.modify((ao as MapObj)._layerName || S.layer.object), at);
   return true;
 }
 

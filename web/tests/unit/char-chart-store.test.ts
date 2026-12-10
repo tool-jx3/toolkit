@@ -261,6 +261,47 @@ describe('復原', () => {
     expect(chartNow().pages[0].positions.c1).toEqual({ x: 12, y: 20 });
   });
 
+  it('按住方向鍵：每一下處理得慢也照按鍵的時間併成一步；停頓超過 0.5 秒、換角色、中間有別的變更另算一步（2026-12-09）', () => {
+    addCharacter({ name: 'a' }, 0);
+    addCharacter({ name: 'b' }, 0);
+    setPosition('c1', 0, { x: 10, y: 10 });
+    select('c1');
+    const before = steps();
+    /* 重畫慢：每一下之間計時器都先跑完（改版前停 0.5 秒才記＝一下一步）；按鍵的時間每 33 ms 一下 */
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      for (let i = 0; i < 12; i++) {
+        nudgeSelected(1, 0, 1000 + i * 33);
+        vi.advanceTimersByTime(700);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(chartNow().pages[0].positions.c1).toEqual({ x: 22, y: 10 });
+    expect(steps()).toBe(before + 1);
+    /* 0.5 秒以內併、超過另一步 */
+    nudgeSelected(0, 1, 1363 + 500);
+    expect(steps()).toBe(before + 1);
+    nudgeSelected(0, 1, 1863 + 501);
+    expect(steps()).toBe(before + 2);
+    /* 換了角色：另一串 */
+    select('c2');
+    nudgeSelected(1, 0, 2400);
+    expect(steps()).toBe(before + 3);
+    /* 中間有別的變更：之後的按鍵另算一步 */
+    patchCharacter('c2', { name: 'bb' });
+    nudgeSelected(1, 0, 2433);
+    expect(steps()).toBe(before + 5);
+    historyStep('undo');
+    historyStep('undo');
+    expect(chartNow().characters.find((c) => c.id === 'c2')?.name).toBe('b');
+    historyStep('undo');
+    historyStep('undo');
+    expect(chartNow().pages[0].positions.c1).toEqual({ x: 22, y: 11 });
+    historyStep('undo');
+    expect(chartNow().pages[0].positions.c1).toEqual({ x: 10, y: 10 });
+  });
+
   it('拖曳（手勢）放開才算一步；手勢中復原不做事', () => {
     addCharacter({ name: 'a' }, 0);
     const before = steps();

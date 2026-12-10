@@ -607,7 +607,9 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
     if (!next) return;
     e.preventDefault();
     poke();
-    setView(next);
+    const view = next;
+    /* 連按（方向鍵、+／-）看按鍵的時間（timeStamp）併成一步，不是處理的時間 */
+    useDoc.repeatStep(() => setView(view), { at: e.timeStamp });
   };
 
   /* GIF 動畫的影格表（播放列的 ←／→ 逐格） */

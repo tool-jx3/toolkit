@@ -19,7 +19,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CanvasInput } from '@/tools/relation-chart/editor/canvasInput';
-import { handleKeyDown } from '@/tools/relation-chart/editor/keys';
+import { handleKeyDown, nudge } from '@/tools/relation-chart/editor/keys';
 import { redo, undo } from '@/tools/relation-chart/editor/undo';
 import { makeChar } from '@/tools/relation-chart/model/factory';
 import { emptySheet, initialProject } from '@/tools/relation-chart/model/normalize';
@@ -262,6 +262,31 @@ describe('方向鍵連按還沒結束就復原（2026-12-09）', () => {
     redo();
     redo();
     expect(x()).toBe(311);
+  });
+
+  it('看按鍵的時間：每一下處理得慢（計時器先跑完）也併成一步；0.5 秒的邊界、換選取、中間有別的變更另算一步', () => {
+    const steps = () => useProject.temporal.getState().pastStates.length;
+    const before = steps();
+    for (let i = 0; i < 12; i++) {
+      nudge(1, 0, 1000 + i * 33);
+      vi.advanceTimersByTime(700);
+    }
+    expect(x()).toBe(312);
+    expect(steps()).toBe(before + 1);
+    nudge(1, 0, 1363 + 500);
+    expect(steps()).toBe(before + 1);
+    nudge(1, 0, 1863 + 501);
+    expect(steps()).toBe(before + 2);
+    setUi({ sel: [1, 2] });
+    nudge(0, 1, 2400);
+    expect(steps()).toBe(before + 3);
+    updateProject((p) => {
+      p.sheets[0].chars[0].x = 400;
+    });
+    nudge(1, 0, 2433);
+    expect(steps()).toBe(before + 5);
+    for (let i = 0; i < 5; i++) undo();
+    expect(x()).toBe(300);
   });
 
   it('停了 0.5 秒之後照舊：一串一步', () => {

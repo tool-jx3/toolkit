@@ -235,7 +235,7 @@ export function Preview({ def, store, d, picker }: PreviewProps) {
             selectSticker(def, store, s);
             if (s) ui.setSide(def.id, STICKER_SIDE);
           }}
-          onStickerChange={(id, p, phase) => {
+          onStickerChange={(id, p, phase, at) => {
             const st = store.getState();
             if (phase === 'start') {
               store.beginGesture();
@@ -243,7 +243,11 @@ export function Preview({ def, store, d, picker }: PreviewProps) {
             }
             const cur = st.data.stickers.find((x) => x.id === id);
             if (!cur) return;
-            st.replace(patchSticker(st.data, id, placementToSticker(def, st.data, cur, p)));
+            /* 方向鍵（nudge）的連按看按鍵的時間（at）併成一步；拖曳在手勢裡 */
+            store.repeatStep(
+              () => st.replace(patchSticker(st.data, id, placementToSticker(def, st.data, cur, p))),
+              { at: phase === 'nudge' ? at : undefined, key: id },
+            );
             if (phase === 'end') store.endGesture();
           }}
           onStickerDelete={(id) => {

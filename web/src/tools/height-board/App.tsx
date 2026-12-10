@@ -670,7 +670,6 @@ export function App() {
 
   /* ---------- 鍵盤：方向鍵（F45）、Esc（F46） ---------- */
 
-  const nudge = useRef({ t: 0, id: '', data: null as BoardData | null });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing) return;
@@ -688,21 +687,18 @@ export function App() {
       if (!v) return;
       e.preventDefault();
       const dx = ((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 10 : 1)) / v.scale;
-      const now = performance.now();
-      const before = useBoard.getState().data;
-      const last = nudge.current;
-      /* 兩次間隔 0.8 秒內、中間沒有別的變更：併進同一步復原 */
-      const chain = last.data === before && last.id === id && now - last.t <= NUDGE_MERGE_MS;
-      const t = useBoard.temporal.getState();
       useBoard.endGesture();
-      if (chain) t.pause();
-      editCharacter(id, (d) => {
-        d.x = Math.max(0, d.x + dx);
-      });
-      if (chain) t.resume();
-      const after = useBoard.getState().data;
-      nudge.current =
-        chain || after !== before ? { t: now, id, data: after } : { t: 0, id: '', data: null };
+      /*
+       * 兩下的按鍵相隔 0.8 秒內、同一位角色、中間沒有別的變更：併進同一步復原。看按鍵的時間（timeStamp），
+       * 不是處理的時間（2026-12-09：重畫慢時按鍵處理得晚，處理的間隔會超過 0.8 秒；共用 store 的 repeatStep）
+       */
+      useBoard.repeatStep(
+        () =>
+          editCharacter(id, (d) => {
+            d.x = Math.max(0, d.x + dx);
+          }),
+        { at: e.timeStamp, ms: NUDGE_MERGE_MS, key: id },
+      );
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

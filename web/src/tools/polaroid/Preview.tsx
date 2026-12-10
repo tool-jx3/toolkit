@@ -365,10 +365,11 @@ function MoveLayer({ card }: { card: Size }) {
     placement: { cx: s.cx, cy: s.cy, width: s.width, height: s.height, rotation: s.rotation },
   }));
 
-  const onStickerChange = (id: string, p: Placement, phase: StickerPhase) => {
+  const onStickerChange = (id: string, p: Placement, phase: StickerPhase, at?: number) => {
     const patch = { cx: p.cx, cy: p.cy, width: p.width, height: p.height, rotation: p.rotation };
     if (phase === 'nudge') {
-      nudgeSticker(id, p.cx, p.cy);
+      /* 連按看按鍵的時間（timeStamp），不是處理的時間 */
+      nudgeSticker(id, p.cx, p.cy, at);
       return;
     }
     if (phase === 'start') {
