@@ -9,7 +9,7 @@
 
 ## 進行中
 
-- 內部改善：滾輪的連續縮放旋轉看輸入的時間、沒有對話框的加圖也先等再匯出、共用層小修一批（頁首時間的等寬數字、1024 進位的大小、複製關係表防公式、PL 檢視的專案選單）、`ImageFrameDialog` 的兩指縮放換成 `createPointerGesture`。
+- 內部改善：沒有對話框的加圖也先等再匯出、共用層小修一批（頁首時間的等寬數字、1024 進位的大小、複製關係表防公式、PL 檢視的專案選單）、`ImageFrameDialog` 的兩指縮放換成 `createPointerGesture`。
 
 ## 一、已收錄工具的原作更新
 
@@ -133,7 +133,7 @@
 - text-fx 的 e2e「匯出 APNG 與 WebP：…決定性」（SF 標題兩次匯出的位元組不同；2026-10-31 全部 e2e 負載高時失敗一次，ui 拆入口的驗證時也在負載下失敗過）：2026-12-09 查過，**重現不出來**——原檔 6＋40 次（負載 17～45）、CPU 降速 4 倍 8 次、整份 spec 3＋4 輪、同一頁連續匯出 12＋18 次（含降速 6 倍、記憶體壓力通知前後）、2026-10 的 Chromium 1194 16 次，位元組都相同。e2e 擋掉 Google Fonts（沒有任何網頁字型）、這個環境的 2D canvas 全是軟體繪圖（新舊 Chromium 都是 `2d_canvas: unavailable_software`），SF 標題的畫法（每格清空、固定種子）與編碼（單一 Worker、CompressionStream）是設定的純函式、兩次之間設定沒有變，「兩次之間字型或資源載入完成」在 e2e 裡找不到來源。測試在兩次不同時把兩個檔、逐格不同的範圍、當時的字型與字型資源附在報告裡（`attachApngDiff`），下次發生時照附件查。
 - pdf-compress 的大檔結果打包 ZIP 時整份放在記憶體（`fflate` 的 zipSync）；大檔無損又沒變小時可能很吃記憶體，可以改成串流寫 ZIP。WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。
 - 套用後馬上匯出的同類問題（2026-12-09 做了對話框的部分，見 [internal/2026-12-apply-save.md](internal/2026-12-apply-save.md)）還沒做的：**沒有對話框的加圖**——選檔、拖放、貼上之後直接存進圖片庫再寫進內容（很多工具的 `ImageDrop`／`WindowDrop`、obs-tachie 的上傳與網址、relation-chart 的上傳頭像），存的期間原處顯示處理中、沒有「已套用」的假象，所以這次沒有登記；要做的話照 `createPendingWork` 的做法逐一登記、匯出前等。
-- 連續的輸入看輸入的時間，還沒做的（2026-12-09 方向鍵連按已改：19 個工具，共用 store 的 `repeatStep`〔map-editor 是自己的 `History.pushRepeat`〕，見 DESIGN.md 4.2 `@/core/storage`）：滾輪的連續縮放、旋轉——polaroid（照片）、token-maker 用計時器（停 0.4 秒才記），rpg-screenshot、vhs-frame 看處理的時間——可以照方向鍵改看滾輪事件的時間；psd-studio 色調曲線的點（方向鍵移動，`coalesceMs` 0.4 秒看處理的時間）；icon-maker 沒有復原，不必改。
+- 連續的修改用計時器記的，還剩 map-editor 的屬性欄（填色、線色、線寬、線的樣式、圓角、不透明度、陰影、花紋…：`History.pushDebounced`，同名的修改停 0.5 秒才記，規格 F186）：拖滑桿、色盤時中途停超過 0.5 秒（或重畫慢、事件處理得晚）就拆成好幾步；可以改成放開才記一步（共用的 `historyGesture` 那種做法）。滾輪與方向鍵的連按都已看輸入的時間（2026-12-09 方向鍵、2026-12-10 滾輪與 psd-studio 色調曲線的點，見 [internal/2026-12-wheel.md](internal/2026-12-wheel.md)）。
 - 試算表用的「複製」也可以防公式注入（2026-12-09 盤點 CSV 時發現，CSV 檔都已經防了）：relation-chart 的「複製關係表」（TSV 到剪貼簿，人物名、關係、備註是使用者輸入）以 `=`、`+`、`-`、`@` 開頭時，貼進試算表會被當成公式；要防的話「讀入關係表」也要拿掉 `'`（同 scenario-timeline 的 `unguardFormula`），而且要先確認 Google 試算表、Excel 貼上純文字時 `'` 開頭會不會當成文字標記（沒有實測）。
 - PL 檢視時專案選單的一致性：scenario-timeline 的 PL 檢視停用「開啟、重設、載入範例」，family-tree 的 PL 檢視可以開啟與重設；之後統一（scenario-timeline 驗證時發現）。
 - vhs-frame 映像管的光暈開著、數位攝影關著時，暫停的預覽和匯出的 PNG 差 1～2 階（樣子「乾淨的 CRT」〔光柵＋光暈〕停在 4.9 秒：約 8 萬個值；只有遮罩時沒有量；改版前就這樣，2026-12-09 數位攝影的內部改善時發現）：
@@ -377,6 +377,7 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-10：新 repo 搜尋（已收錄與追蹤的作者 134 個、GitHub 搜尋 44＋144 次〔作者 11 批、關鍵字 48 組，各查 12-09 當天與之後〕、clone 讀過 30 個；這一週沒有大的新工具）。新增：第三節 review-grid 的「年度想通過的劇本」範本（sayukana/trpg-generator，未授權）；第二節直播小道具補 myuudon 的計時器疊加層（CC0）；第四節 deiongaton/battle-wizard-dm-desk（MIT，GM 螢幕與怪物卡，下週再看）、dearmysn1p3r/Retrotext_Maker。CCFOLIA 對外部工具產生房間資料仍沒有找到官方明文（搜尋摘要，證據等級低）；KIIN、くま。沒有查到新作。追蹤的新作者：deiongaton、myuudon、sayukana。
 - 2026-12-10：完成並移出清單——新工具「CoC 追逐面板」（coc-chase，G9；使用者 2026-12-10 選）：《克蘇魯的呼喚》7 版追逐的 KP 面板，標準規則照 mkapornaky/coc-chase-manager（MIT）、《Keeper Companion》的簡易規則照 ModifyGG-cyber/coc7-mvp-chase（MIT）改寫，規則速查與範例自己寫；面板內擲骰或複製 CCFOLIA 指令再填回骰值、卡庫（可以貼上 CCFOLIA 角色，追逐常用的技能優先）、準備檔與隊伍名單（讀得懂原作 v1～v3）。驗證紀錄與裁定見規格 6、7 節；沒做的（躲藏、載具事故表、地形預設、分岔地點軌等）記在第三節 coc-chase。
 - 2026-12-10：完成並移出清單——coc-sheet 的整形聊天面板（使用者 2026-12-10 選；參考 curryudondon/trpg-palette-format、Ndo-trpg/CoC6- ver.1.0，都未授權，只參考功能）：貼上いあきゃら的 CoC 6 版聊天面板、本站 6 版的聊天面板或 CCFOLIA 角色 JSON（也能直接用目前的 6 版角色卡），依固定項目、變更過的技能、戰鬥、能力值、初期值的技能、通用傷害分段；十個開關、段落標題、MA／武道、加的武器；按下才載入。規格 coc-sheet 1.14、3.18、D44～D53、6.x、7.x；沒做的（裝彈數、連射、武器的 MA 組合）留在第三節。
+- 2026-12-10：完成並移出清單——滾輪的連續縮放旋轉看輸入事件的時間（內部改善，使用者 2026-12-10 選；`internal/2026-12-wheel.md`）：polaroid、token-maker、rpg-screenshot、vhs-frame、color-palette 配色卡照片的滾輪與 psd-studio 曲線控制點的連按改用共用 `repeatStep` 帶事件時間（改版前最多要復原 20 次，改版後 1 次）；共用層修了「內容沒變的那一下也開始一串」的舊錯。map-editor 屬性欄的計時器留在內部改善。
 - 2026-12-09：完成並移出清單——新工具「隨機表按鈕產生器」（table-buttons，G5；參考 Tetoriapot/scenebutton-maker，未授權，只參考功能）：隨機表（骰子算式 NDM 與 D66 系列、骰值可以寫範圍、缺少與重複的檢查、讀入指令或文字）、試擲與機率、按鈕圖、盤面配置，匯出點一下就送出 `/roll-table` 的螢幕面板房間 ZIP 或加進既有的房間 ZIP；範圍展開成每個骰值一行（BCDice 的自訂表不收 `1-3:`）；面板預設不鎖定，等使用者在 CCFOLIA 實機確認（第二節「隨機表按鈕的後續」）。
 - 2026-12-09：完成並移出清單——新工具「大圖分割器」（image-split，G5；參考 chirorutyoco/split-compress-tool，repo 只有 README 與 exe，未授權，只參考 README 寫的功能）：大地圖、全景背景切成 CCFOLIA 上傳得了的塊（預設每塊 1280 × 720 以內、未滿 1,000,000 位元組，可以改），原解析度、拼回去逐像素相同，太大的塊整張圖換更細的格子；PNG／JPG／WebP、APNG、動態 WebP、GIF；塊的邊界對齊盤面的格子、位置清單、ZIP 與 CCFOLIA 房間 ZIP（新的場景或螢幕面板）。還沒做的在第三節。
 - 2026-12-09：完成並移出清單——map-editor 的地圖圖片與 VTT 的牆與光源（gridwallvtt `42e9119`＋gridmap-ui `a26c788`，規格 1.20、3.8、D57～D70）：第三節 gridwallvtt、gridmap-ui 兩列改寫成還沒做的部分，eugea-map-maker 那一列拿掉 `.dd2vtt`。

@@ -18,7 +18,7 @@ import { encodePng } from '../../src/core/encode/png';
 import { parseWebp } from '../../src/core/encode/webp';
 import { getTool, outputDir } from '../../src/registry';
 import { composeGif, parseGif } from '../helpers/gif';
-import { holdKey, undoCount } from '../helpers/holdKey';
+import { holdKey, rollWheel, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseApng, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('rpg-screenshot') ?? { id: 'rpg-screenshot', status: 'next' })}/`;
@@ -380,6 +380,27 @@ test('位置：拖曳（夾住）、滾輪、方向鍵、＋／－、放大滑�
   await expect(page.getByRole('button', { name: '重設位置' })).toBeDisabled();
   await page.getByRole('button', { name: '解除鎖定' }).click();
   await expect(page.getByRole('slider', { name: '放大' })).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
+test('位置：連續的滾輪看滾輪事件的時間併成一步；兩串之間停頓是兩步（F08、F67、D19）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await loadBg(page);
+  const zoom = async () => (await state(page)).view.zoom;
+  const a = await screenPoint(page, 400, 300);
+  /*
+   * CDP 帶滾輪的時間每 33 ms 一下、12 下；每一下過 0.5 秒才送到（滾輪排隊、處理得晚，處理的間隔超過 0.4 秒）：
+   * 照滾輪的時間是一串，一步復原（2026-12-10；改版前 12 步）
+   */
+  const n = await rollWheel(page, a.x, a.y, { gapMs: 500 });
+  await expect.poll(zoom).toBeCloseTo(1.12 ** n, 6);
+  expect(await undoCount(page, async () => (await zoom()) === 1)).toBe(1);
+  /* 兩串之間停 0.6 秒（滾輪的時間）：兩步 */
+  await rollWheel(page, a.x, a.y, { times: [0, 33, 66, 700, 733, 766] });
+  await expect.poll(zoom).toBeCloseTo(1.12 ** 6, 6);
+  expect(await undoCount(page, async () => (await zoom()) === 1)).toBe(2);
   expect(errors).toEqual([]);
 });
 

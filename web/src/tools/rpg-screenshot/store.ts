@@ -219,6 +219,12 @@ export function clearFace(): void {
   });
 }
 
+/**
+ * 連續的滾輪：和上一下相隔這麼久以內（滾輪事件的時間，毫秒）算一步復原（和方向鍵、＋／－的連按同一串、同樣 0.4 秒）。
+ * 2026-12-10：以前靠 store 的 coalesceMs 看處理的時間，重畫慢時滾輪處理得晚、一下變成一步。
+ */
+export const WHEEL_MERGE_MS = 400;
+
 /** 改位置（夾回範圍；沒有背景圖時不做事；沒有變化時不記） */
 export function setView(view: BgView, clamp = true): void {
   const s = docNow();

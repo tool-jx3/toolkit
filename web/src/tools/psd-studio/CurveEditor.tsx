@@ -2,7 +2,7 @@
  * RGB 曲線編輯（F51、F74；第 5 節第 7 項修正）：
  * - 點空白處新增控制點（按住可以直接拖）；拖曳控制點（兩端點只能上下、中間的點可以上下左右，可以拖過相鄰的點），拖曳時夾在圖的範圍內；
  * - 中間的控制點拖出圖外放開＝刪除；選取後按 Delete／Backspace 也能刪除；
- * - 控制點是可以聚焦的滑桿：方向鍵移動 1（Shift 10），Home／End 到兩端；
+ * - 控制點是可以聚焦的滑桿：方向鍵移動 1（Shift 10），Home／End 到兩端（連按看按鍵的時間併成一步，見 onChange 的 nudge）；
  * - 指標位置依實際顯示大小換算（不會因為圖被拉寬而偏差）。
  * 控制點之間以直線相連（折線），兩端以外照端點延伸（adjust.ts 的 buildCurveLut）。
  */
@@ -30,9 +30,21 @@ const STROKE: Record<CurveChannel, string> = {
 const REMOVE_MARGIN = 28;
 const PAD = 8;
 
+/** 用鍵盤移動控制點的那一下（方向鍵、Home／End） */
+export interface CurveNudge {
+  /** 按鍵的時間（鍵盤事件的 timeStamp） */
+  at: number;
+  /** 哪一個控制點（位置） */
+  point: number;
+}
+
 export interface CurveEditorProps {
   points: CurvePoint[];
-  onChange: (points: CurvePoint[]) => void;
+  /**
+   * nudge：用鍵盤移動控制點時才有（拖曳、新增、刪除時沒有）。連按要不要併成一步看按鍵的時間（`store.repeatStep`），
+   * 不看處理的時間（2026-12-10）
+   */
+  onChange: (points: CurvePoint[], nudge?: CurveNudge) => void;
   channel: CurveChannel;
   'aria-label': string;
   disabled?: boolean;
@@ -82,13 +94,13 @@ export function CurveEditor({ points, onChange, channel, disabled, ...rest }: Cu
   };
   const isEnd = (i: number, len: number) => i === 0 || i === len - 1;
 
-  const moveTo = (i: number, x: number, y: number) => {
+  const moveTo = (i: number, x: number, y: number, at?: number) => {
     const pts = live.current.map((p) => ({ ...p }));
     const p = pts[i];
     if (!p) return;
     if (!isEnd(i, pts.length)) p.x = clamp(x);
     p.y = clamp(y);
-    onChange(pts);
+    onChange(pts, at === undefined ? undefined : { at, point: i });
   };
 
   const remove = (i: number) => {
@@ -163,12 +175,14 @@ export function CurveEditor({ points, onChange, channel, disabled, ...rest }: Cu
     if (!p) return;
     const step = e.shiftKey ? 10 : 1;
     const end = isEnd(i, live.current.length);
-    if (e.key === 'ArrowUp') moveTo(i, p.x, p.y + step);
-    else if (e.key === 'ArrowDown') moveTo(i, p.x, p.y - step);
-    else if (e.key === 'ArrowLeft' && !end) moveTo(i, p.x - step, p.y);
-    else if (e.key === 'ArrowRight' && !end) moveTo(i, p.x + step, p.y);
-    else if (e.key === 'Home') moveTo(i, p.x, 0);
-    else if (e.key === 'End') moveTo(i, p.x, 255);
+    /* 連按看按鍵的時間（timeStamp）併成一步，不是處理的時間 */
+    const at = e.timeStamp;
+    if (e.key === 'ArrowUp') moveTo(i, p.x, p.y + step, at);
+    else if (e.key === 'ArrowDown') moveTo(i, p.x, p.y - step, at);
+    else if (e.key === 'ArrowLeft' && !end) moveTo(i, p.x - step, p.y, at);
+    else if (e.key === 'ArrowRight' && !end) moveTo(i, p.x + step, p.y, at);
+    else if (e.key === 'Home') moveTo(i, p.x, 0, at);
+    else if (e.key === 'End') moveTo(i, p.x, 255, at);
     else if (e.key === 'Delete' || e.key === 'Backspace') remove(i);
     else return;
     e.preventDefault();

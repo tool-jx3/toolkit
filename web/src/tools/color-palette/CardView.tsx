@@ -582,8 +582,11 @@ function PhotoAreas({
           const p = col.placement;
           const z = Math.min(LIMITS.cardZoom, Math.max(1, p.zoom * Math.exp(-e.deltaY * 0.0016)));
           const k = z / p.zoom;
-          actions.patchColumn(col.id, {
-            placement: fitCover({ ...p, zoom: z, x: u - (u - p.x) * k, y: v - (v - p.y) * k }),
+          const placement = fitCover({ ...p, zoom: z, x: u - (u - p.x) * k, y: v - (v - p.y) * k });
+          /* 連續的滾動（0.4 秒內）看滾輪事件的時間（timeStamp）併成一步，不是處理的時間（2026-12-10） */
+          useSettings.repeatStep(() => actions.patchColumn(col.id, { placement }), {
+            at: e.timeStamp,
+            key: `card-photo:${col.id}`,
           });
         };
         return (
