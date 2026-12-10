@@ -318,7 +318,10 @@ test('路線、素材、地名：川、連續放素材、骰子、反轉、複�
     'true',
   );
   await page.keyboard.press('Escape');
+  const locked = page.getByText('切回「編輯用」才能編輯。', { exact: true });
+  await expect(locked).toHaveCount(0, { timeout: 15_000 });
   await page.getByTestId('open-samples').click();
+  await expect(locked).toBeVisible();
   await expect(page.getByTestId('samples')).toHaveCount(0);
   const before = (await doc(page)).title;
   const dropProject = (t: string) =>
@@ -338,7 +341,10 @@ test('路線、素材、地名：川、連續放素材、骰子、反轉、複�
         new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }),
       );
     }, t);
+  /* 拖放：檔案讀進記憶體之後才交給工具，等通知出現（確定擋下了）再切回編輯用 */
+  await expect(locked).toHaveCount(0, { timeout: 15_000 });
   await dropProject('拖放的地圖');
+  await expect(locked).toBeVisible();
   await page.getByRole('radio', { name: '編輯用' }).click();
   expect((await doc(page)).title).toBe(before);
   /* 編輯用：開啟可以用；拖放的專案檔會開 */

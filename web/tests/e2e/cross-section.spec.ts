@@ -305,7 +305,10 @@ test('環境（1～4）、淹水、GM 用／PL 用（G）：PL 用時不能編�
   );
   await page.keyboard.press('Escape');
   const title = (await doc(page)).title;
+  const locked = page.getByText('PL 用只能看；切回 GM 用才能編輯', { exact: true });
+  await expect(locked).toHaveCount(0, { timeout: 15_000 });
   await page.getByTestId('open-start').click();
+  await expect(locked).toBeVisible();
   await expect(page.getByRole('dialog', { name: '從哪個舞台開始' })).toHaveCount(0);
   const dropProject = (t: string) =>
     page.evaluate((t) => {
@@ -324,7 +327,10 @@ test('環境（1～4）、淹水、GM 用／PL 用（G）：PL 用時不能編�
         new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }),
       );
     }, t);
+  /* 拖放：檔案讀進記憶體之後才交給工具，等「只能看」的通知出現（確定擋下了）再切回 GM 用 */
+  await expect(locked).toHaveCount(0, { timeout: 15_000 });
   await dropProject('拖放的建築');
+  await expect(locked).toBeVisible();
   await page.keyboard.press('g');
   await click(page, 8, 3);
   expect((await sel(page))?.kind).toBe('room');
