@@ -4,7 +4,7 @@
  */
 
 import { addImageFile, importAssetFiles, loadAssetBitmaps, splitImageFiles } from '@/core/assets';
-import { isAbortError, throwIfAborted } from '@/core/encode/cancel';
+import { abortable, isAbortError, throwIfAborted } from '@/core/encode/cancel';
 import { downloadBlob, formatBytes, naturalSort } from '@/core/files';
 import {
   imageSavesToWait,
@@ -285,10 +285,11 @@ async function withExport(job: (signal: AbortSignal) => Promise<void>): Promise<
   running = ctl;
   progress(S.exp.working, 0);
   try {
-    /* 剛加進來、換掉的圖還在存時先寫進內容（沒有時不等；2026-12-10） */
+    /* 剛加進來、換掉的圖還在存時先寫進內容（沒有時不等；等的時候按「取消」立刻結束；2026-12-10） */
     const wait = imageSavesToWait();
-    if (wait && !(await wait)) say('status', PENDING_STALLED_NOTICE.description, 'warning');
+    const done = wait ? await abortable(wait, ctl.signal) : true;
     throwIfAborted(ctl.signal);
+    if (!done) say('status', PENDING_STALLED_NOTICE.description, 'warning');
     await job(ctl.signal);
   } catch (e) {
     if (isAbortError(e)) say('status', S.exp.cancelled, 'info');

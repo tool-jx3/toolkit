@@ -254,9 +254,9 @@ text-fx、crossword、explore-turns、house-rules、combat-tracker、magic-circl
 - **共用的輸出自動等**：
   - `ProjectMenu`：不必給 `pending`，一律先等（給了就兩個都等），等完**用下一次畫面更新的** `getData`、`getFiles`、`beforeSave`、檔名
     （card-print、qr-maker、table-buttons、pl-profile 有圖時才給 `getFiles`：按下時那一份是 undefined，加圖後要存成 ZIP）。
-  - `ExportPanel`：按匯出（含 `exportNow`、快捷鍵）先等（進度「圖片處理中」，可以取消），等完用下一次畫面更新的 `onExport`；
+  - `ExportPanel`：按匯出（含 `exportNow`、快捷鍵）先等（進度「圖片處理中」，可以取消：見 8.9），等完用下一次畫面更新的 `onExport`；
     等到上限照常匯出、跳 `PENDING_STALLED_NOTICE`（`useToastIfProvided`：沒有 UiProvider 時不跳）。
-  - `InteractiveHtmlDialog`：打開時先等再 `build`（內容一變 build 也變，本來就會再產生一次）。
+  - `InteractiveHtmlDialog`：打開時先等再 `build`（內容一變 build 也變，本來就會再產生一次；等的時候關掉或內容又變了，那一次不產生）。
   - 新的 `useNextCommit()`：等這個元件的下一次畫面更新（在那次的 useEffect 裡結束，別的元件依新內容開始的 effect——例如 acrylic-goods 開始重組場景——都跑過）。
   - 新的 `useAfterImageSaves(handler)` → `[run, waiting]`：工具自己的輸出鈕；有在存的圖時先等、再等一次畫面更新，用最新的 handler 跑（`waiting` 讓按鈕轉圈）。
 - `core/imagefx` 的 `loadImageFiles` 自己登記（map-fx、screenshot-fx）。
@@ -298,9 +298,9 @@ text-fx、crossword、explore-turns、house-rules、combat-tracker、magic-circl
 ### 8.6 測試
 
 - 單元：`tests/unit/storage-pending.test.ts` 加 3 項（`pageImageSaves` 同一份、`imageSavesToWait` 沒事時 null、等到上限回傳 false 之後回到 idle、`isPromiseLike`）。
-- 元件：`tests/components/image-saves-wait.test.tsx`（8 項：FileDrop 回呼回傳 promise 時等到結束、同步回呼只登記讀檔、`readNow={false}` 同步時不登記；ImageDrop、WindowDrop；
+- 元件：`tests/components/image-saves-wait.test.tsx`（11 項：8.9 的 3 項，和以下 8 項：FileDrop 回呼回傳 promise 時等到結束、同步回呼只登記讀檔、`readNow={false}` 同步時不登記；ImageDrop、WindowDrop；
   ProjectMenu 不給 pending 也等、等完用新的 getFiles 存成 ZIP；ExportPanel「圖片處理中」、等完用新的 onExport；`useAfterImageSaves`；InteractiveHtmlDialog）。
-- e2e：`tests/e2e/drop-wait.spec.ts`（7 項；`tests/helpers/slowSave.ts` 加 `installSlowRead`／`slowRead`：讀檔、解碼多等 0.5 秒）。
+- e2e：`tests/e2e/drop-wait.spec.ts`（8 項，第 8 項見 8.9；`tests/helpers/slowSave.ts` 加 `installSlowRead`／`slowRead`：讀檔、解碼多等 0.5 秒）。
   ai-fail 選照片 → 存專案檔、id-ticket 選照片 → 匯出面板 PNG、polaroid 換照片 → 下載 PNG、char-chart 視窗拖放 → 下載 PNG、captcha-card 貼上 → 存專案檔、
   qr-maker 換圖 → Ctrl＋S：**改版前的建置 6 項全部失敗**（拿到加圖前的內容），改版後全過；第 7 項（讀不了的檔馬上存專案檔不會卡住、不提示）改版前後都過。
 - 上限（30 秒）用單元測試驗（假的計時器）。
@@ -326,3 +326,16 @@ vhs-frame 的 PNG 同一份建置跑兩次也不同（畫面上的時間），�
 - 沒有在存的圖時輸出逐位元組相同、不多等（8.7）。
 - 存圖失敗、壞圖不卡（e2e 第 7 項）；永遠不結束時 30 秒照常輸出並提示（單元測試）。
 - 共用拖放區自動登記回呼回傳的 promise（D-a）有沒有把等使用者回答、或輸出本身也算進去。
+
+### 8.9 驗證後的修正（2026-12-10）
+
+- **匯出面板等圖時的「取消」**：以前取消要等圖存完（或 30 秒上限）才生效（social-post 存圖每步多等 3 秒時約 15 秒才回到「匯出 PNG」）。
+  `ExportPanel` 等 `pageImageSaves().settled()` 與下一次畫面更新時都和取消競賽（`@/core/encode/cancel` 的 `abortable`，結束時移除 listener）：
+  按下取消立刻回到可以匯出；存圖照樣在背景做完，那一次之後不跳 `PENDING_STALLED_NOTICE`、不呼叫 `onExport`、不改狀態（取消後又開始的那一次不受影響）；
+  沒有在存的圖時不經過這段，和以前相同。
+- 同樣有取消鈕、等的期間就看得到的工具自己的匯出也一起改：card-print 的卡片 PDF、小冊子 PDF，char-cutin 的三種匯出（`withExport`）。
+  ProjectMenu、`useAfterImageSaves`、其他工具自己的輸出等的期間沒有取消鈕，不動；`InteractiveHtmlDialog` 等的時候關掉對話框就不產生。
+- 測試：元件 3 項（等圖時取消立刻回到可以匯出、之後存好不輸出、取消後重新匯出的那一次照常；取消之後到 30 秒上限也不提示、不輸出、不改狀態〔假的計時器〕；
+  InteractiveHtmlDialog 等的時候關掉不產生），改版前的 ExportPanel 前 2 項失敗；e2e 1 項（social-post：存圖每步多等 3 秒，「圖片處理中」時取消
+  1 秒內回到「匯出 PNG」、存好之後沒有結果卡也沒有提示、之後照常匯出），改版前的建置失敗。
+  card-print 的卡片 PDF 用不提交的腳本確認（雜湊多等 8 秒時加第二張、馬上下載 PDF 再取消）：0.1 秒內回到「下載 PDF」、提示「已取消匯出。」，存好之後沒有下載、沒有「有圖片還沒存好」。

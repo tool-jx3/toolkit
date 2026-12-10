@@ -7,12 +7,13 @@
  *   沒有在存的圖時和以前一樣（同一輪就輸出）。
  * - 工具自己的輸出鈕用 useAfterImageSaves：沒事時同步呼叫，有事時等完用最新的 handler。
  * - InteractiveHtmlDialog 等完才產生。
+ * - 匯出面板等的時候按「取消」立刻回到可以匯出；之後存好（或到上限）也不輸出、不提示，不蓋掉取消後重新開始的那一次。
  */
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { pageImageSaves } from '@/core/storage';
+import { PENDING_STALLED_NOTICE, pageImageSaves } from '@/core/storage';
 import {
   animationFormats,
   type DroppedImage,
@@ -61,6 +62,22 @@ function deferred<T = void>() {
 
 const png = () => new File(['x'], 'a.png', { type: 'image/png' });
 const flush = () => new Promise<void>((r) => setTimeout(r, 0));
+
+const htmlStrings = {
+  title: '互動 HTML',
+  lead: '說明',
+  note: '說明',
+  generating: '產生中…',
+  failed: '失敗',
+  code: '程式碼',
+  copy: '複製',
+  copied: '已複製',
+  size: (b: string) => b,
+  download: '下載 HTML',
+  open: '開新視窗',
+  popupBlocked: '被擋',
+  popupBlockedHint: '允許彈出視窗',
+};
 
 function pickInto(input: HTMLInputElement, list: File[]) {
   Object.defineProperty(input, 'files', { value: list, configurable: true });
@@ -234,6 +251,79 @@ describe('輸出前等 pageImageSaves', () => {
     await waitFor(() => expect(calls).toEqual(['舊', '新']));
   });
 
+  it('ExportPanel：等的時候按「取消」立刻回到可以匯出；之後存好也不輸出；取消後重新匯出的那一次照常', async () => {
+    const user = userEvent.setup();
+    const onExport = vi.fn(
+      (): Promise<ExportOutput> =>
+        Promise.resolve({
+          blob: new Blob([new Uint8Array(4)], { type: 'image/png' }),
+          fileName: 'a.png',
+          width: 1,
+          height: 1,
+          frames: 1,
+          duration: 0,
+        }),
+    );
+    render(
+      <UiProvider>
+        <ExportPanel formats={animationFormats(['png'])} onExport={onExport} />
+      </UiProvider>,
+    );
+    const work = deferred();
+    void pageImageSaves().track(work.promise);
+    await user.click(screen.getByRole('button', { name: '匯出 PNG' }));
+    expect(await screen.findByRole('progressbar', { name: '圖片處理中' })).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: '取消' }));
+    /* 立刻（不等存圖）回到可以匯出 */
+    expect(screen.getByRole('button', { name: '匯出 PNG' })).toBeTruthy();
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(pageImageSaves().status()).toBe('busy');
+    /* 還在存的時候再按一次：等的是新的一次 */
+    await user.click(screen.getByRole('button', { name: '匯出 PNG' }));
+    expect(await screen.findByRole('progressbar', { name: '圖片處理中' })).toBeTruthy();
+    work.resolve();
+    await waitFor(() => expect(onExport).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByRole('progressbar')).toBeNull());
+    await flush();
+    expect(onExport).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(PENDING_STALLED_NOTICE.title)).toBeNull();
+  });
+
+  it('ExportPanel：等的時候取消，之後到上限（30 秒）也不提示、不輸出、不改狀態', async () => {
+    vi.useFakeTimers();
+    const work = deferred();
+    try {
+      const onExport = vi.fn();
+      render(
+        <UiProvider>
+          <ExportPanel formats={animationFormats(['png'])} onExport={onExport} />
+        </UiProvider>,
+      );
+      void pageImageSaves().track(work.promise);
+      const tick = (ms: number) =>
+        act(async () => {
+          await vi.advanceTimersByTimeAsync(ms);
+        });
+      fireEvent.click(screen.getByRole('button', { name: '匯出 PNG' }));
+      await tick(0);
+      expect(screen.getByRole('progressbar', { name: '圖片處理中' })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: '取消' }));
+      await tick(0);
+      expect(screen.getByRole('button', { name: '匯出 PNG' })).toBeTruthy();
+      await tick(31_000);
+      expect(pageImageSaves().status()).toBe('stalled');
+      expect(screen.getByRole('button', { name: '匯出 PNG' })).toBeTruthy();
+      expect(screen.queryByRole('progressbar')).toBeNull();
+      expect(screen.queryByText(PENDING_STALLED_NOTICE.title)).toBeNull();
+      expect(onExport).not.toHaveBeenCalled();
+    } finally {
+      work.resolve();
+      vi.useRealTimers();
+    }
+    await flush();
+    expect(pageImageSaves().status()).toBe('idle');
+  });
+
   it('useAfterImageSaves：沒事時同步呼叫；有事時等完（waiting 為 true）用最新的 handler', async () => {
     const seen: string[] = [];
     let setValue: (v: string) => void = () => {};
@@ -287,21 +377,7 @@ describe('輸出前等 pageImageSaves', () => {
           onOpenChange={() => {}}
           build={build}
           fileName="a.html"
-          strings={{
-            title: '互動 HTML',
-            lead: '說明',
-            note: '說明',
-            generating: '產生中…',
-            failed: '失敗',
-            code: '程式碼',
-            copy: '複製',
-            copied: '已複製',
-            size: (b) => b,
-            download: '下載 HTML',
-            open: '開新視窗',
-            popupBlocked: '被擋',
-            popupBlockedHint: '允許彈出視窗',
-          }}
+          strings={htmlStrings}
         />
       </UiProvider>,
     );
@@ -309,5 +385,29 @@ describe('輸出前等 pageImageSaves', () => {
     expect(build).not.toHaveBeenCalled();
     work.resolve();
     await waitFor(() => expect(build).toHaveBeenCalledTimes(1));
+  });
+
+  it('InteractiveHtmlDialog：等的時候關掉對話框，存好之後不產生', async () => {
+    const work = deferred();
+    void pageImageSaves().track(work.promise);
+    const build = vi.fn(async () => ({ snippet: '<p>x</p>', standalone: '<html></html>' }));
+    const view = (open: boolean) => (
+      <UiProvider>
+        <InteractiveHtmlDialog
+          open={open}
+          onOpenChange={() => {}}
+          build={build}
+          fileName="a.html"
+          strings={htmlStrings}
+        />
+      </UiProvider>
+    );
+    const { rerender } = render(view(true));
+    await flush();
+    rerender(view(false));
+    work.resolve();
+    await pageImageSaves().settled();
+    await flush();
+    expect(build).not.toHaveBeenCalled();
   });
 });

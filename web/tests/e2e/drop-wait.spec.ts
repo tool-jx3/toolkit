@@ -12,7 +12,8 @@
  * - char-chart：拖進視窗（WindowDrop）→ 馬上下載 PNG（imageSavesToWait）；
  * - captcha-card：貼上（工具自己接的貼上）→ 馬上存專案檔；
  * - qr-maker：換中間的圖 → 馬上 Ctrl＋S；
- * - 讀不了的檔：馬上存專案檔不會卡住（不等、不提示）。
+ * - 讀不了的檔：馬上存專案檔不會卡住（不等、不提示）；
+ * - social-post：等的時候按匯出面板的「取消」馬上回到可以匯出，存好之後也不輸出（驗證後的修正）。
  */
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
@@ -235,5 +236,36 @@ test('讀不了的檔：選了之後馬上存專案檔不會卡住、不提示�
   expect(Date.now() - t0).toBeLessThan(10_000);
   expect(unzipProject(after)).toEqual(unzipProject(before));
   await expect(page.getByText('有圖片還沒存好')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('social-post：選照片之後馬上匯出、在「圖片處理中」時取消，馬上回到可以匯出；存好之後不會自己輸出', async ({
+  page,
+}) => {
+  const errors = await open(page, 'social-post', '社群貼文產生器');
+  const panel = page.getByRole('region', { name: '匯出' });
+  /* 存圖每一步多等 3 秒：改版前取消要等存完（十幾秒）才回到可以匯出 */
+  await slowSave(page, 3000);
+  await slowRead(page, SLOW_READ);
+  await page
+    .getByRole('group', { name: '加入照片' })
+    .locator('input[type=file]')
+    .setInputFiles(file('photo.png', await png(200, 200, [220, 60, 60], [60, 160, 220])));
+  await panel.getByRole('button', { name: '匯出 PNG' }).click();
+  await expect(panel.getByRole('progressbar', { name: '圖片處理中' })).toBeVisible();
+  await panel.getByRole('button', { name: '取消' }).click();
+  await expect(panel.getByRole('button', { name: '匯出 PNG' })).toBeVisible({ timeout: 1000 });
+  await expect(panel.getByRole('progressbar')).toHaveCount(0);
+  /* 存好之後：取消的那一次不輸出、不提示、不改狀態 */
+  await expect(
+    page.getByRole('region', { name: /^通知/ }).getByText('已加入 1 張圖片'),
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(panel.getByRole('progressbar')).toHaveCount(0);
+  await expect(page.getByTestId('export-result')).toHaveCount(0);
+  await expect(page.getByText('有圖片還沒存好')).toHaveCount(0);
+  /* 之後照常匯出 */
+  await slow(page, false);
+  await panel.getByRole('button', { name: '匯出 PNG' }).click();
+  await expect(page.getByTestId('export-result')).toBeVisible({ timeout: 30_000 });
   expect(errors).toEqual([]);
 });

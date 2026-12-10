@@ -44,6 +44,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { abortable, throwIfAborted } from '@/core/encode/cancel';
 import { supportsWebpEncoding } from '@/core/encode/webp';
 import {
   downloadSequentially,
@@ -428,13 +429,18 @@ export function ExportPanel({
     abort.current = ctrl;
     setStatus({ kind: 'running', ratio: 0, label: '準備中' });
     try {
-      /* 剛加進來、還在背景存的圖先寫進內容（沒有時不等，和以前一樣） */
+      /*
+       * 剛加進來、還在背景存的圖先寫進內容（沒有時不等，和以前一樣）。
+       * 等的時候按「取消」立刻結束（`abortable`）：存圖照樣在背景跑完，這一次不再提示、不輸出、不改狀態
+       */
       const saves = pageImageSaves();
       if (saves.status() !== 'idle') {
         setStatus({ kind: 'running', ratio: 0, label: '圖片處理中' });
-        if (!(await saves.settled())) toast?.({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
-        await nextCommit();
-        if (ctrl.signal.aborted) throw new DOMException('已取消', 'AbortError');
+        const done = await abortable(saves.settled(), ctrl.signal);
+        throwIfAborted(ctrl.signal);
+        if (!done) toast?.({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+        await abortable(nextCommit(), ctrl.signal);
+        throwIfAborted(ctrl.signal);
         setStatus({ kind: 'running', ratio: 0, label: '準備中' });
       }
       const output = await liveExport.current(

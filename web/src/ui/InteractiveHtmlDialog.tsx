@@ -87,13 +87,22 @@ export function InteractiveHtmlDialog({
     if (!open) return;
     let alive = true;
     setState({ kind: 'busy' });
-    /* 剛加進來、還在存的圖先寫進內容再產生（沒有時照舊馬上產生；內容一變 build 也變，會再產生一次；2026-12-10） */
+    /*
+     * 剛加進來、還在存的圖先寫進內容再產生（沒有時照舊馬上產生；內容一變 build 也變，會再產生一次；2026-12-10）。
+     * 等的時候關掉對話框（或內容又變了）：這一次不產生
+     */
+    const produce = () =>
+      build().then(
+        (r) => alive && setState({ kind: 'done', ...r }),
+        (e) =>
+          alive && setState({ kind: 'error', message: e instanceof Error ? e.message : String(e) }),
+      );
     const wait = imageSavesToWait();
-    (wait ? wait.then(() => build()) : build()).then(
-      (r) => alive && setState({ kind: 'done', ...r }),
-      (e) =>
-        alive && setState({ kind: 'error', message: e instanceof Error ? e.message : String(e) }),
-    );
+    if (!wait) void produce();
+    else
+      void wait.then(() => {
+        if (alive) void produce();
+      });
     return () => {
       alive = false;
     };
