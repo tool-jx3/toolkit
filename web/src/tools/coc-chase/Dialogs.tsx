@@ -574,7 +574,12 @@ function CcfoliaDialog() {
     doStep((x) => {
       if (x.library.length < LIMITS.library) x.library.push({ ...p, id: makeId('c') });
     });
-    toast({ title: L.ccfoliaDone(p.name, p.skills.length), tone: 'success' });
+    toast({
+      title: L.ccfoliaDone(p.name, p.skills.length),
+      description: r.total > p.skills.length ? L.ccfoliaCut(r.total, p.skills.length) : undefined,
+      tone: r.total > p.skills.length ? 'warning' : 'success',
+      replace: true,
+    });
     close();
   };
   return (

@@ -621,6 +621,8 @@ export function cleanCard(v: unknown, used: Set<string>): Card | null {
 export function sanitizeData(raw: unknown): ChaseData | null {
   const o = obj(raw);
   if (!o) return null;
+  /* 參與者與地點都不是清單、或清單裡有東西卻一個都讀不出來：當成壞檔（不讀；自動存檔回到範例） */
+  if (!Array.isArray(o.members) || !Array.isArray(o.spots)) return null;
   const spotIds = new Set<string>();
   const spots = listOf(o.spots)
     .slice(0, LIMITS.spots)
@@ -631,6 +633,7 @@ export function sanitizeData(raw: unknown): ChaseData | null {
     .slice(0, LIMITS.members)
     .map((m) => cleanMember(m, memberIds, spots.length))
     .filter((m): m is Member => !!m);
+  if (!members.length && !spots.length && (o.members.length || o.spots.length)) return null;
   /* 乘客搭的載具要在、而且是載具 */
   for (const m of members) {
     const car = m.rider ? members.find((x) => x.id === m.rider) : undefined;

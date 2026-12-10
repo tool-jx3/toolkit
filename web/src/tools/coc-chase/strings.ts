@@ -154,7 +154,8 @@ export const S = {
     fileName: 'CoC追逐面板',
     resetLabel: '全部重來',
     resetTitle: '全部重來？',
-    resetDescription: '參與者、地點、日誌與卡庫都會清空，回到剛打開的樣子（可以復原）。',
+    resetDescription:
+      '回到剛打開的樣子：範例的追逐「夜市巷弄的追逐」，卡庫也變回範例的三張卡（目前的參與者、地點、日誌與卡庫都會換掉；可以復原）。',
   },
   toast: {
     saved: '已存成專案檔',
@@ -602,11 +603,14 @@ export const S = {
     ccfoliaOk: '讀進卡庫',
     ccfoliaErrors: {
       syntax: '不是 JSON：請貼上整段複製的內容。',
+      empty: '讀不到角色：名字、狀態、參數與聊天面板都是空的。',
       root: '看不懂：不是 CCFOLIA 的角色資料。',
       kind: '看不懂：不是 CCFOLIA 的角色資料（kind 不是 character）。',
       data: '看不懂：角色資料是空的。',
     } as Record<string, string>,
     ccfoliaDone: (name: string, skills: number) => `已把 ${name} 存進卡庫（技能 ${skills} 項）`,
+    ccfoliaCut: (total: number, kept: number) =>
+      `技能共 ${total} 項，讀了 ${kept} 項（追逐常用的優先，其餘依技能值高到低）。`,
   },
   rules: {
     title: '規則速查',

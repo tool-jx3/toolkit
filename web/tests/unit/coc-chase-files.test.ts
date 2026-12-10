@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { logText } from '@/tools/coc-chase/actions';
 import { exampleChase, exampleLibrary } from '@/tools/coc-chase/examples';
 import {
+  chaseSkillRank,
   partyFile,
   prepFile,
   prepMembers,
@@ -402,6 +403,50 @@ describe('CCFOLIA 的角色資料（規格 3.10）', () => {
     ]);
   });
 
+  it('技能超過上限：追逐常用的優先（依組的順序），其餘依技能值高到低；Intimidate 之類不當成屬性', () => {
+    const filler = Array.from({ length: 26 }, (_, i) => `CC<=${10 + i} 雜項${i + 1}`);
+    const r = readCcfolia(
+      clip({
+        name: '長長的角色卡',
+        commands: [
+          ...filler,
+          'CC<=30 游泳',
+          'CC<=25 跳躍',
+          'CC<=20 攀爬',
+          'CC<=40 閃避',
+          'CC<=15 Intimidate',
+          'CC<=15 Appraise',
+          'CC<=15 Conceal',
+          'CC<=50 POW（意志）',
+          'CC<=45 DEX×5',
+          'CC<=60 SAN値',
+        ].join('\n'),
+      }),
+    );
+    if (!r.ok) throw new Error(r.error);
+    expect(r.total).toBe(33);
+    expect(r.profile.skills).toHaveLength(24);
+    expect(r.profile.skills.slice(0, 5).map((s) => s.name)).toEqual([
+      '閃避',
+      '攀爬',
+      '跳躍',
+      '游泳',
+      'Intimidate',
+    ]);
+    expect(r.profile.skills[5]).toEqual({ name: '雜項26', value: 35 });
+    expect(r.profile.skills.at(-1)).toEqual({ name: '雜項8', value: 17 });
+    expect(r.profile.skills.some((s) => s.name === 'Appraise' || s.name === 'Conceal')).toBe(false);
+    expect(chaseSkillRank('駕駛（飛機）')).toBe(chaseSkillRank('操縦'));
+    expect(chaseSkillRank('格鬥（鬥毆）')).toBeGreaterThan(-1);
+    expect(chaseSkillRank('雜項1')).toBe(-1);
+  });
+
+  it('沒有名字也沒有內容的角色不讀', () => {
+    expect(readCcfolia(j({ kind: 'character', data: {} }))).toEqual({ ok: false, error: 'empty' });
+    const r = readCcfolia(j({ kind: 'character', data: { commands: 'CC<=40 閃避' } }));
+    expect(r.ok && r.profile.name).toBe('無名氏');
+  });
+
   it('有 MOV 參數時照參數；壞的資料回傳原因', () => {
     const r = readCcfolia(clip({ name: 'x', params: [{ label: 'MOV', value: '6' }] }));
     expect(r.ok && r.profile.mov).toBe(6);
@@ -430,11 +475,15 @@ describe('存檔、日誌、範例', () => {
     expect(sanitizeData(JSON.parse(JSON.stringify(d)))).toEqual(d);
   });
 
-  it('壞掉的存檔整理掉：不是物件時 null；欄位型別不對用預設值', () => {
+  it('壞掉的存檔整理掉：不是物件、參與者或地點不是清單、清單裡一個都讀不出來時 null；欄位型別不對用預設值', () => {
     expect(sanitizeData(null)).toBeNull();
+    expect(sanitizeData({ members: 5 })).toBeNull();
+    expect(sanitizeData({ members: [], spots: 'x' })).toBeNull();
+    expect(sanitizeData({ members: [5, 'x'], spots: [null] })).toBeNull();
+    expect(sanitizeData({ members: [], spots: [] })).not.toBeNull();
     const d = sanitizeData({
       members: [{ name: 'A', dex: 'x', mov: 300, side: 'nope' }],
-      spots: 'x',
+      spots: [],
       log: [{ text: 1 }, { text: 'ok' }],
     });
     expect(d?.members[0]).toMatchObject({ name: 'A', dex: 50, mov: 99, side: 'pursuer' });

@@ -120,6 +120,37 @@ test.describe('1280 寬', () => {
     expect(errors).toEqual([]);
   });
 
+  test('壞掉的自動存檔回到範例；全部重來的說明和結果一致', async ({ page }) => {
+    await page.addInitScript((key) => {
+      if (!sessionStorage.getItem('seeded')) {
+        sessionStorage.setItem('seeded', '1');
+        localStorage.setItem(key, JSON.stringify({ state: { data: { members: 5 } }, version: 1 }));
+      }
+    }, STORE_KEY);
+    const errors = await open(page);
+    await expect(page.getByTestId('member')).toHaveCount(5);
+    await expect(page.getByTestId('spot')).toHaveCount(6);
+    /* 改一點再全部重來：說明寫卡庫變回範例的卡 */
+    await page.getByRole('tab', { name: '準備檔' }).click();
+    await page.getByTestId('new-chase').click();
+    await page.getByRole('alertdialog').getByRole('button', { name: '新的追逐' }).click();
+    await page.getByRole('tab', { name: '卡庫' }).click();
+    await page
+      .locator('[data-testid="card"][data-name="計程車"]')
+      .getByRole('button', { name: '計程車 的選單' })
+      .click();
+    await page.getByRole('menuitem', { name: '刪除' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: '刪除' }).click();
+    await expect(page.getByTestId('card')).toHaveCount(2);
+    await btn(page, '專案').click();
+    await page.getByRole('menuitem', { name: /全部重來/ }).click();
+    await expect(page.getByRole('alertdialog')).toContainText('卡庫也變回範例的三張卡');
+    await page.getByRole('alertdialog').getByRole('button', { name: '重設' }).click();
+    await expect(page.getByTestId('member')).toHaveCount(5);
+    await expect(page.getByTestId('card')).toHaveCount(3);
+    expect(errors).toEqual([]);
+  });
+
   test('標準規則：速度檢定、開始、對抗 DEX、險境、快捷鍵、復原、重新整理', async ({ page }) => {
     const errors = await open(page);
     /* 調查員：玩家在房間擲 30（填入）；NPC 甲：面板內擲 05（極限成功）；其他直接選 */
@@ -502,6 +533,31 @@ test.describe('1280 寬', () => {
     await expect(toastText(page, '已把 測試員 存進卡庫（技能 2 項）')).toBeVisible();
     const card = page.locator('[data-testid="card"][data-name="測試員"]');
     await expect(card).toContainText('DEX 70・MOV 9・速度檢定 55');
+    /* 第二張：技能太多（追逐常用的優先），通知只留最新一則；沒有內容的角色不存 */
+    await btn(page, '貼上 CCFOLIA 的角色資料…').click();
+    const many = [
+      ...Array.from({ length: 30 }, (_, i) => `CC<=${20 + i} 雜項${i + 1}`),
+      'CC<=25 跳躍',
+    ];
+    await page
+      .getByTestId('ccfolia-text')
+      .fill(
+        JSON.stringify({ kind: 'character', data: { name: '長卡', commands: many.join('\n') } }),
+      );
+    await page.getByTestId('ccfolia-ok').click();
+    await expect(toastText(page, '已把 長卡 存進卡庫（技能 24 項）')).toBeVisible();
+    await expect(
+      toastText(page, '技能共 31 項，讀了 24 項（追逐常用的優先，其餘依技能值高到低）。'),
+    ).toBeVisible();
+    await expect(toastText(page, '已把 測試員 存進卡庫（技能 2 項）')).toBeHidden();
+    await btn(page, '貼上 CCFOLIA 的角色資料…').click();
+    await page.getByTestId('ccfolia-text').fill('{"kind":"character","data":{}}');
+    await page.getByTestId('ccfolia-ok').click();
+    await expect(page.getByRole('dialog')).toContainText(
+      '讀不到角色：名字、狀態、參數與聊天面板都是空的。',
+    );
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('card')).toHaveCount(5);
     await btn(page, '測試員 加入逃的一方').click();
     await expect(member(page, '測試員')).toContainText('閃避 35・攀爬 40');
     await expect(member(page, '測試員').getByTestId('stat-hp')).toHaveText('10／12');

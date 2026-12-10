@@ -31,6 +31,7 @@ import {
   type SkillEntry,
   type Spot,
 } from './model';
+import { S } from './strings';
 
 export const FILE_APP = 'trpg-toolkit/coc-chase';
 export const FILE_VERSION = 1;
@@ -413,7 +414,7 @@ export function prepMembers(list: readonly PrepNpc[]): Member[] {
 
 /* ---------- CCFOLIA 的角色資料 ---------- */
 
-export type CcfoliaError = 'syntax' | 'root' | 'kind' | 'data';
+export type CcfoliaError = 'syntax' | 'root' | 'kind' | 'data' | 'empty';
 
 const NFKC = (s: string) => s.normalize('NFKC').trim();
 const numberOf = (s: unknown): number | null => {
@@ -430,27 +431,102 @@ const CHAR_ALIASES: Readonly<Record<string, CharKey | 'DEX'>> = {
   POW: 'POW',
   EDU: 'EDU',
 };
-/** 由屬性算的檢定，不當成技能 */
-const SKIP_CHECKS =
-  /^(理智檢定|SAN|正気度|幸運|靈感|知識|アイデア|幸運値|STR|CON|SIZ|DEX|APP|INT|POW|EDU)/i;
+/** 由屬性算的檢定，不當成技能：整個名稱比對（理智、幸運、靈感、知識…） */
+const DERIVED_CHECKS = new Set([
+  '理智檢定',
+  '理智',
+  '幸運',
+  '靈感',
+  '知識',
+  'アイデア',
+  '幸運値',
+  '正気度ロール',
+  '正気度',
+  'SANチェック',
+  'SAN値',
+  'SAN',
+  'SANITY',
+  'SANITY ROLL',
+  'LUCK',
+  'IDEA',
+  'KNOW',
+  'KNOWLEDGE',
+]);
+/** 屬性的檢定：屬性名後面不接英文字母（STR、DEX×5、POW（意志）；Intimidate、Appraise、Conceal 不算） */
+const CHAR_CHECK = /^(STR|CON|SIZ|DEX|APP|INT|POW|EDU)(?![A-Z])/i;
+
+/**
+ * 追逐常用的技能（讀 CCFOLIA 的角色資料時優先，規格 3.10）：一組一組依重要的順序，每組是繁中、日文、英文的常見名稱；
+ * 名稱相同或以它開頭（「駕駛（飛機）」「格鬥（鬥毆）」）都算。
+ */
+export const CHASE_SKILL_GROUPS: readonly (readonly string[])[] = [
+  ['閃避', '回避', 'Dodge'],
+  ['攀爬', '登攀', 'Climb'],
+  ['跳躍', 'Jump'],
+  ['游泳', '水泳', 'Swim'],
+  ['投擲', 'Throw'],
+  ['汽車駕駛', '運転', 'Drive'],
+  ['駕駛', '操縦', 'Pilot'],
+  ['騎術', '乗馬', 'Ride'],
+  ['導航', 'ナビゲート', 'Navigate'],
+  ['偵查', '目星', 'Spot Hidden'],
+  ['聆聽', '聞き耳', 'Listen'],
+  ['潛行', '隠密', 'Stealth'],
+  ['追蹤', '追跡', 'Track'],
+  ['格鬥', '近接戦闘', 'Fighting'],
+  ['射擊', '射撃', 'Firearms'],
+  ['鎖匠', '鍵開け', 'Locksmith'],
+  ['急救', '応急手当', 'First Aid'],
+  ['機械維修', '機械修理', 'Mechanical Repair'],
+  ['操作重型機械', '重機械操作', 'Operate Heavy Machinery'],
+  ['心理學', '心理学', 'Psychology'],
+  ['說服', '説得', 'Persuade'],
+  ['恐嚇', '威圧', 'Intimidate'],
+  ['話術', '言いくるめ', 'Fast Talk'],
+  ['魅惑', 'Charm'],
+];
+
+/** 追逐常用的第幾組（不是時 -1） */
+export function chaseSkillRank(name: string): number {
+  const n = NFKC(name).toLowerCase();
+  return CHASE_SKILL_GROUPS.findIndex((g) =>
+    g.some((alias) => {
+      const a = alias.toLowerCase();
+      return n === a || n.startsWith(a);
+    }),
+  );
+}
+
+/** 技能超過上限時：追逐常用的優先（依組的順序，同組依技能值），其餘依技能值高到低 */
+export function pickChaseSkills(all: readonly SkillEntry[], limit = LIMITS.skills): SkillEntry[] {
+  const ranked = all.map((s, i) => ({ s, i, r: chaseSkillRank(s.name) }));
+  const key = (x: (typeof ranked)[number]) => (x.r < 0 ? CHASE_SKILL_GROUPS.length : x.r);
+  return ranked
+    .sort((a, b) => key(a) - key(b) || b.s.value - a.s.value || a.i - b.i)
+    .slice(0, limit)
+    .map((x) => x.s);
+}
 
 /**
  * CCFOLIA 的角色資料（剪貼簿 JSON：coc-sheet、coc-npc 的「複製 CCFOLIA 角色」）→ 一張卡：
  * 名字、狀態的 HP 與幸運、參數的屬性與 MOV（沒有時由 STR、DEX、SIZ 算）、體格以外不讀；
  * 聊天面板的 `CC<=值 名稱`（值可以是 `{名稱}`，從參數找）→ 技能（屬性、理智、幸運、靈感、知識除外）。
+ * 技能超過上限時追逐常用的優先（`pickChaseSkills`）；`total` 是讀到的技能數。名字與內容都是空的時不讀（`empty`）。
  */
 export function readCcfolia(
   text: string,
-): { ok: true; profile: Profile } | { ok: false; error: CcfoliaError } {
+): { ok: true; profile: Profile; total: number } | { ok: false; error: CcfoliaError } {
   const r = parseCharacterClipboard(text.trim());
   if (!r.ok) return r;
   const c = r.character;
+  if (!c.name.trim() && !c.status.length && !c.params.length && !c.commands.trim())
+    return { ok: false, error: 'empty' };
   const params = new Map<string, string>();
   for (const p of c.params) params.set(NFKC(p.label).toUpperCase(), String(p.value));
   const status = new Map<string, { value: number; max: number }>();
   for (const s of c.status) status.set(NFKC(s.label).toUpperCase(), { value: s.value, max: s.max });
   const p = blankProfile();
-  p.name = cut(c.name, LIMITS.name).trim() || p.name;
+  p.name = cut(c.name, LIMITS.name).trim() || S.member.unnamed;
   const chars: Partial<Record<CharKey, number>> = {};
   for (const [label, key] of Object.entries(CHAR_ALIASES)) {
     const v = numberOf(params.get(label));
@@ -483,19 +559,19 @@ export function readCcfolia(
   for (const line of c.commands.split(/\r?\n/)) {
     const m = /^S?CC(?:\(-?\d+\))?\s*<=\s*(\S+)\s+(.+)$/i.exec(NFKC(line));
     if (!m) continue;
-    const name = m[2].replace(/^【(.+)】$/, '$1').trim();
-    if (!name || SKIP_CHECKS.test(name) || /^.+[×*]\s*\d/.test(name)) continue;
+    const name = cut(m[2].replace(/^【(.+)】$/, '$1').trim(), LIMITS.skillName);
+    if (!name || DERIVED_CHECKS.has(name.toUpperCase()) || CHAR_CHECK.test(name)) continue;
+    if (/^.+[×*]\s*\d/.test(name)) continue;
     let value = numberOf(
       /^\{(.+)\}$/.test(m[1]) ? params.get(NFKC(m[1].slice(1, -1)).toUpperCase()) : m[1],
     );
     if (value === null) continue;
     value = Math.max(0, Math.min(999, value));
     if (skills.some((s) => s.name === name)) continue;
-    skills.push({ name: cut(name, LIMITS.skillName), value });
-    if (skills.length >= LIMITS.skills) break;
+    skills.push({ name, value });
   }
-  p.skills = skills;
-  return { ok: true, profile: p };
+  p.skills = pickChaseSkills(skills);
+  return { ok: true, profile: p, total: skills.length };
 }
 
 /** 屬性的鍵（給介面列欄位用） */
