@@ -124,7 +124,27 @@ rank-chart、pair-maker、relation-chart 的專案檔（`savedAt` 以外）與�
 
 ### 6.1 第二批：沒有對話框的加圖（2026-12-10；驗證者填）
 
-（留給驗證者）
+獨立驗證者 2026-12-10：受測 `9d7e891`（合併主線 `697778b` 之後），對照 `697778b` 的建置；修正輪 `1d7a55b` 由同一位驗證者複查通過。
+腳本在 scratchpad 的 `up-1210/verify-dropwait/`（`h.cjs`、`cases.cjs`、`run.cjs`、`nochange.cjs`、`fail.cjs`、`dj.cjs`、`layout.cjs`、`audio.cjs`）。
+延遲用自己的一套（攔 `Blob.arrayBuffer`、`FileReader`、`createImageBitmap`、`decode`、`digest`），和實作者的 `slowRead` 不同。沒有高；中 1（修）、低 2（不修，記在 8.4）。
+
+| 項目 | 結果 | 證據 |
+|---|---|---|
+| 重現與修好（自選 16 個入口，和 e2e 的 6 個不重複） | ✅ | 改版前 16 個全部漏圖（加圖後馬上輸出和等存好再輸出不同），改版後 16 個都和存好之後的輸出逐位元組相同。入口：選檔（clue-map 總覽 PNG、card-print／pl-profile／vhs-frame／music-frame 封面／table-buttons 底圖的專案檔、qr-maker／icon-maker 複製圖片、review-grid 下載 PNG、gif-combiner 匯出面板 GIF）、視窗拖放（social-post 匯出面板、handout-maker 專案檔、review-grid 下載 PNG）、貼上（review-grid 專案檔、clue-map 總覽 PNG、social-post 專案檔） |
+| 改版前本來就不漏的 | — | map-fx 視窗拖放（匯出本來就等到載入完）、token-maker 選檔與 ccfolia-cropper 貼上（下載、複製鈕在載入好之前停用）：改版後也沒有問題。rpg-screenshot、foreground-frame 在驗證者的設定下找不到匯出鈕，沒有結論、不拿來判定 |
+| 沒有加圖時不變 | ✅ | 抽 16 個輸出，15 個逐位元組相同；card-print、gif-combiner 的專案檔只差隨機 id（改版前跑兩次也不同）。下載鈕的 `anchor.click` 改版前後都在下一輪，複製圖片的 `clipboard.write` 改版前後都在同一輪（按鍵的手勢沒丟），lyric-fx 存專案檔前後都在同一輪 |
+| 不會卡住 | ✅ | 壞圖 192 ms 存好並提示「無法讀取 bad.png」；一次 20 張超過上限 309 ms 完成（加 17 張、3 張沒加，提示正確）；IndexedDB 開不了 470 ms 完成並提示「存不進這個瀏覽器」；卡住時等 29.8 秒照常輸出並跳 `PENDING_STALLED_NOTICE`（「…剛加入或剛套用的圖」），之後第二次存 150 ms 不再等 |
+| 匯出面板的取消 | ⚠️ → ✅（修正後） | 中 1：social-post 存圖拉長時，在「圖片處理中」按取消要約 15 秒（等圖存完）才回到「匯出 PNG」；`await saves.settled()` 沒有跟取消競賽。修正後見下 |
+| D-a：回呼回傳的 promise 等使用者回答或等自己 | ✅ | grep 所有傳給 `FileDrop`／`ImageDrop`／`WindowDrop` 的回呼與 `settled()`／`imageSavesToWait` 的呼叫點：等使用者回答的只有 relation-chart 頭像框上傳、token-maker 讀嵌了設定的 PNG（D-j 的設計）；table-buttons「接到房間 ZIP」、room-zip 開 ZIP 不回傳；height-board、relation-chart 開專案檔是 `void`。實測 relation-chart 上傳 1.4 MB 的 PNG：確認對話框開著時專案選單點不到，放 32 秒後按確定，之後存專案檔 157 ms 完成、回到 idle。token-maker 那條沒有另外實測 |
+| D-c：專案選單等完用新資料 | ✅ | card-print、pl-profile、table-buttons、qr-maker 加圖後立刻存，專案檔有那張圖 |
+| 低 1：不影響輸出的檔案也等 | 低，不修 | music-frame 加音訊檔（拉長）後馬上存專案檔：內容和改版前相同（音訊本來就不在專案檔），多等讀檔的時間（8.4 的限制） |
+| 第一批沒退步 | ✅ | `apply-save` e2e 全過（coc-sheet、height-board、relation-chart、rank-chart、obs-tachie、pair-maker、map-editor） |
+| 版面 | ✅ | icon-maker、social-post、pl-profile 的等待中狀態 × 1280／390／360／320 × 淺深：沒有橫向捲動、按鈕沒被擋；「圖片處理中」「準備專案檔中…」正常 |
+| 測試 | ✅ | drop-wait＋apply-save e2e 16/16；改到的 28 個工具 spec 檔 711/711（19.3 分鐘，沒有要重跑的）；vitest storage-pending、image-saves-wait、ProjectMenu、ExportPanel 37/37；主控台錯誤全部 0 |
+| 範圍、用詞 | ✅ | 沒有動 `UPSTREAM_LICENSE` 或 THIRD_PARTY_NOTICES；新增的字串是繁中 |
+| D 項 | ✅ 同意 | D-h、D-i 沒有實測；建議把 D-a 的規則與 D-l 的差異寫進 DESIGN.md（已補） |
+
+修正輪 `1d7a55b` 複查：a～g 全部通過。social-post 等圖時取消：改版前 15,069 ms、改版後 53 ms 回到「匯出 PNG」；取消後馬上再匯出只有 1 張結果卡，PNG 和存好後匯出的逐位元組相同，沒有提示、主控台 0 錯誤、0 個未處理的 rejection。card-print 卡片 PDF 與 char-cutin「匯出選取的一人」取消 31／37 ms，事後 25 秒沒有下載、再匯出只下載一份（這兩個改版前取消就已立刻生效，這次只是寫法和匯出面板一致）。clue-map 互動 HTML 存圖時關掉：產生次數改版前 1、改版後 0；開著時改版前產生 2 次、改版後 1 次。沒有在存的圖時，social-post PNG、map-fx PNG、gif-combiner GIF、char-cutin 單人匯出和 `9d7e891` 逐位元組相同，card-print PDF 只差 PDF 的隨機識別碼 4 位元組（改版前跑兩次也是）；卡住 30 秒、存圖失敗、壞圖、超過上限照舊；DESIGN.md 新增的文字和程式一致；e2e drop-wait、apply-save、card-print、char-cutin 42/42，vitest image-saves-wait、storage-pending 21/21。
 
 ## 7. 主控裁定
 
@@ -137,7 +157,20 @@ rank-chart、pair-maker、relation-chart 的專案檔（`savedAt` 以外）與�
 
 ### 7.1 第二批：沒有對話框的加圖（2026-12-10；主控填）
 
-（留給主控）
+- **來源**：使用者 2026-12-10 選的第三批內部改善之一（第 2.3 節留下的「沒有對話框的加圖」）。
+- **做法同意**：
+  - 共用拖放區（`FileDrop`／`ImageDrop`／`WindowDrop`）自動登記回呼回傳的 promise。
+  - 專案選單、匯出面板一律先等這一頁的加圖，等完用下一次畫面更新的資料（D-a～D-c）。
+  - 第一批的 `imageSaves` 合併成 `pageImageSaves()`（D-d）。
+  - 各工具自己的輸出在讀之前等（`imageSavesToWait`、`useAfterImageSaves`、`useNextCommit`）。
+- **中 1，修**（`1d7a55b`，8.9）：匯出面板等圖時按取消要立刻回到原狀，之後那次等待結束時不輸出、不提示；card-print 的兩種 PDF、char-cutin 的 `withExport` 照同樣寫法改，`InteractiveHtmlDialog` 等的時候關掉就不產生。
+- **低，不修**（記在 8.4）：
+  - 字型、音訊的拖放也算進等待，等到上限時提示字寫「圖片」。實際只多等讀檔的時間。
+  - color-palette 自動取色晚 0.15 秒（D-g）。
+  - 範例圖按鈕沒有一一盤點，放進 TODO 的候選。
+- **D 項**：D-a～D-l 同意。各工具的規格項：ai-fail D16、bg-motion D11、color-palette D33、polaroid D23、table-buttons D25、token-maker D68、icon-maker 第 14 項。
+  D-a 的規則（回呼回傳的 promise 不可以等 `pageImageSaves()`；不是加圖的動作不回傳）與 D-l 的差異寫進 DESIGN.md。
+- PLAN 的這一列改 ✅，併入主線。
 
 ## 8. 第二批：沒有對話框的加圖（2026-12-10）
 
