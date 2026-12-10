@@ -356,6 +356,65 @@ test.describe('家具與文字', () => {
     expect(errors).toEqual([]);
   });
 
+  test('文字工具：文字欄還沒拿到焦點（下一個畫面還沒到）就按 Esc＝選取留著；就打字＝字進文字欄，不當成快捷鍵（2026-12-09）', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await blank(page);
+    /* 把下一個畫面（requestAnimationFrame）扣住，等於電腦很忙、畫面很晚才到：放下文字之後、焦點到文字欄之前就按鍵 */
+    const hold = () =>
+      page.evaluate(() => {
+        const w = window as unknown as {
+          requestAnimationFrame: (cb: FrameRequestCallback) => number;
+          __held?: FrameRequestCallback[];
+          __release?: () => void;
+        };
+        const raf = w.requestAnimationFrame.bind(window);
+        const held: FrameRequestCallback[] = [];
+        w.requestAnimationFrame = (cb) => {
+          held.push(cb);
+          return 0;
+        };
+        w.__release = () => {
+          w.requestAnimationFrame = raf;
+          for (const cb of held.splice(0)) raf(cb);
+        };
+      });
+    const release = () =>
+      page.evaluate(() => (window as unknown as { __release: () => void }).__release());
+    const box = page.locator('[data-focus="text"]');
+
+    /* Esc：剛放下的文字還是選著的（改版前變成取消選取，屬性面板沒有文字的欄位） */
+    await page.keyboard.press('t');
+    await hold();
+    await click(page, 5, 5);
+    await page.keyboard.press('Escape');
+    await release();
+    let f = await floor(page);
+    expect(f.texts).toHaveLength(1);
+    expect((await editorState(page)).sel).toEqual([{ type: 'text', id: f.texts[0].id }]);
+    await expect(page.getByRole('radiogroup', { name: '樣式', exact: true })).toBeVisible();
+    /* 等的焦點取消了：畫面到了之後也不會跑到文字欄 */
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
+    await expect(box).not.toBeFocused();
+
+    /* 打字：B（房間工具）、C（隱藏線索）不當成快捷鍵，整串打進文字欄 */
+    await page.getByTestId('map-canvas').focus();
+    await page.keyboard.press('t');
+    await hold();
+    await click(page, 9, 5);
+    await page.keyboard.type('abc');
+    await release();
+    await expect(box).toBeFocused();
+    await box.blur();
+    f = await floor(page);
+    expect(f.texts.map((t) => t.text)).toEqual(['文字', 'abc']);
+    expect((await editorState(page)).tool).toBe('select');
+    expect(errors).toEqual([]);
+  });
+
   test('橡皮擦：點一下刪掉，拖曳連續刪家具（房間不會被拖曳刪掉），整次拖曳算一步', async ({
     page,
   }) => {
@@ -1266,6 +1325,51 @@ test.describe('匯出', () => {
     await expect(page.getByTestId('export-download')).toBeDisabled();
     expect(errors).toEqual([]);
   });
+
+  test('範圍與對象的選項放不下時換行：1280／390 寬都沒有被截斷、都在對話框裡（F200、F201，2026-12-09）', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await run(page, 'loadTemplate', 'hotel', { structureOnly: false, clues: false });
+    for (const [width, height] of [
+      [1280, 900],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.getByTestId('export-open').click();
+      const dialog = page.getByTestId('export-dialog');
+      await expect(dialog).toBeVisible();
+      const box = await dialog.boundingBox();
+      for (const [group, count] of [
+        ['範圍', 5],
+        ['對象', 3],
+      ] as const) {
+        const radios = dialog
+          .getByRole('radiogroup', { name: group, exact: true })
+          .getByRole('radio');
+        await expect(radios).toHaveCount(count);
+        for (const r of await radios.all()) {
+          const name = `${width} ${group} ${await r.innerText()}`;
+          /* 字在 span.truncate 裡：被截斷時 scrollWidth 比 clientWidth 大（有省略號） */
+          expect(
+            await r
+              .locator('span')
+              .last()
+              .evaluate((el) => el.scrollWidth <= el.clientWidth),
+            name,
+          ).toBe(true);
+          const b = await r.boundingBox();
+          expect(b && box && b.x >= box.x && b.x + b.width <= box.x + box.width + 0.5, name).toBe(
+            true,
+          );
+        }
+      }
+      if (width === 390) await noHorizontalScroll(page);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+    }
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('存檔', () => {
@@ -1765,6 +1869,12 @@ test.describe('分享連結與房間編號（2026-10，參考 Maptsukuri）', ()
     for (const n of gmNames) expect(all).not.toContain(`"${n}"`);
     expect(all).not.toContain('"note"');
     expect(all).not.toContain('"plName"');
+    /* GM 專用房間的種類換成同一類的中性種類（2026-12-09，D146）：地下祭室的「特殊・儀式」、祕密通道的「石造」都不留 */
+    const gmCats = original.floors.flatMap((f) => f.rooms.filter((r) => r.gm).map((r) => r.cat));
+    expect(gmCats).toEqual(expect.arrayContaining(['special', 'stone', 'garage']));
+    const plCats = got.floors.flatMap((f) => f.rooms.filter((r) => r.gm).map((r) => r.cat));
+    expect(plCats).toHaveLength(gmCats.length);
+    expect(new Set(plCats)).toEqual(new Set(['living']));
     /* 換到 GM 檢視也拿不到 */
     await other.getByRole('radio', { name: 'GM 檢視' }).click();
     expect(JSON.stringify(await project(other))).toBe(all);
@@ -1873,13 +1983,11 @@ test.describe('分享連結與房間編號（2026-10，參考 Maptsukuri）', ()
       ['2', 8.7, 0.7, true, false],
       ['3', 0.7, 6.7, true, true],
     ]);
-    /* 再按一次：重新編號（不會多出一份） */
-    await page.waitForTimeout(450);
+    /* 再按一次：重新編號（不會多出一份）。每次變更各算一步（復原不依時間合併），不必等 */
     await page.getByTestId('number-rooms').click();
     f = await floor(page);
     expect(f.texts).toHaveLength(3);
     /* 一步復原：回到第一次編號後 */
-    await page.waitForTimeout(450);
     await page.keyboard.press('Control+z');
     expect((await floor(page)).texts).toHaveLength(3);
     await page.keyboard.press('Control+z');
@@ -1894,10 +2002,14 @@ test.describe('分享連結與房間編號（2026-10，參考 Maptsukuri）', ()
     await page.keyboard.press('Escape');
     const plain = (await floor(page)).texts.at(-1) as TextLabel;
     expect(plain.badge).toBeUndefined();
+    /*
+     * Esc 之後剛放下的文字還是選著的（2026-12-09：負載高時下一個畫面比 Esc 晚到，文字欄還沒拿到焦點，Esc 原本變成
+     * 取消選取，屬性面板沒有「樣式」，下一行的點擊等到 90 秒逾時；工具已修，見「文字欄還沒拿到焦點」的測試）
+     */
+    expect((await editorState(page)).sel).toEqual([{ type: 'text', id: plain.id }]);
     const style = page.getByRole('radiogroup', { name: '樣式', exact: true });
     await style.getByRole('radio', { name: '圓標' }).click();
     expect((await floor(page)).texts.at(-1)?.badge).toBe(true);
-    await page.waitForTimeout(450);
     await style.getByRole('radio', { name: '一般文字' }).click();
     expect((await floor(page)).texts.at(-1)?.badge).toBeUndefined();
     await run(page, 'deleteSelection');

@@ -243,15 +243,43 @@ export function dropMissingSelection(): void {
   if (next.length !== sel.length) setEditor({ sel: next });
 }
 
+/** 還在等下一個畫面的欄位焦點（focusField） */
+let pendingField: { name: string } | null = null;
+
+function focusFieldNow(name: string): void {
+  const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+    `[data-focus="${name}"]`,
+  );
+  if (!el) return;
+  el.focus();
+  if ('select' in el) el.select();
+}
+
+/**
+ * 把焦點放到屬性面板的欄位（放下文字、按兩下）。等下一個畫面：按下滑鼠時畫布會拿焦點，等點擊做完、面板換好再放。
+ * 2026-12-09：那個畫面還沒到（電腦很忙、地圖很大時會晚）就按了鍵時，按鍵交給 `takePendingField`（keys.ts）——
+ * 原本 Esc 會變成「取消選取」（剛放下的文字就不是選著的了）、字會被當成快捷鍵（例如 B 換成房間工具）。
+ */
 export function focusField(name: string): void {
+  const req = { name };
+  pendingField = req;
   requestAnimationFrame(() => {
-    const el = document.querySelector<HTMLInputElement | HTMLTextAreaElement>(
-      `[data-focus="${name}"]`,
-    );
-    if (!el) return;
-    el.focus();
-    if ('select' in el) el.select();
+    if (pendingField !== req) return;
+    pendingField = null;
+    focusFieldNow(name);
   });
+}
+
+/**
+ * 欄位還沒拿到焦點就按的鍵（2026-12-09）：`cancel`＝不放焦點了（Esc：和在欄位裡按 Esc 一樣離開欄位，選取留著）；
+ * `focus`＝現在就放（這一鍵與之後打的字進欄位）。沒有在等的時候 false。
+ */
+export function takePendingField(how: 'cancel' | 'focus'): boolean {
+  const req = pendingField;
+  if (!req) return false;
+  pendingField = null;
+  if (how === 'focus') focusFieldNow(req.name);
+  return true;
 }
 
 /** PL 檢視的祕密樓層是唯讀的（2026-11-09 驗證後修訂）：要改時提醒、回傳 true */

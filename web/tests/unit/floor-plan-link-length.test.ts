@@ -140,15 +140,15 @@ describe('分享連結的長度（3.7、D41）', () => {
     expect(by((r) => r.pl, Math.min)).toBe('konbini');
   });
 
-  it('完整連結 944～4,213 字（放入隱藏線索 1,196～4,568；2026-10-22 依 7.19 換了線索文字，最短的套房 1,182 → 1,196）；PL 用連結 942～3,421 字', () => {
+  it('完整連結 944～4,213 字（放入隱藏線索 1,196～4,568；2026-10-22 依 7.19 換了線索文字，最短的套房 1,182 → 1,196）；PL 用連結 938～3,409 字（2026-12-09 GM 專用房間的種類換成中性的種類之前 942～3,421）', () => {
     expect(range((r) => r.full)).toEqual([944, 4213]);
     expect(range((r) => r.fullClues)).toEqual([1196, 4568]);
-    expect(range((r) => r.pl)).toEqual([942, 3421]);
+    expect(range((r) => r.pl)).toEqual([938, 3409]);
   });
 
-  it('放入隱藏線索後每一層都「依序編號」：完整 1,274～4,882（7.19 之前 1,258）、PL 用 1,012～3,684 字；上限 8,000 字約是最長的 1.6 倍', () => {
+  it('放入隱藏線索後每一層都「依序編號」：完整 1,274～4,882（7.19 之前 1,258）、PL 用 1,008～3,673 字（2026-12-09 之前 1,012～3,684）；上限 8,000 字約是最長的 1.6 倍', () => {
     expect(range((r) => r.fullNumbered)).toEqual([1274, 4882]);
-    expect(range((r) => r.plNumbered)).toEqual([1012, 3684]);
+    expect(range((r) => r.plNumbered)).toEqual([1008, 3673]);
     for (const r of rows)
       for (const n of [r.full, r.fullClues, r.pl, r.fullNumbered, r.plNumbered])
         expect(n, r.id).toBeLessThan(SHARE_MAX_LENGTH);

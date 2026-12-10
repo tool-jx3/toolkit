@@ -28,7 +28,7 @@ import {
   sheetEdition,
 } from './model';
 import { usePortraitUrl } from './portrait';
-import { assets, usePortraitWarning } from './store';
+import { assets, imageSaves, usePortraitWarning } from './store';
 import { S, SHEET } from './strings';
 
 interface Pending {
@@ -51,6 +51,7 @@ function PortraitField({ sheet }: { sheet: Sheet }) {
     else setError(S.info.readFailed);
   };
 
+  /* 對話框按下就關，新頭像在背景存進資產庫、寫進角色卡（登記在 imageSaves：列印、匯出、存專案檔前會等它） */
   const confirm = async (rect: Rect) => {
     const p = pending;
     setPending(null);
@@ -118,7 +119,7 @@ function PortraitField({ sheet }: { sheet: Sheet }) {
         initialRect={pending?.rect}
         title={S.info.cropTitle}
         confirmLabel={S.info.cropApply}
-        onConfirm={(rect) => void confirm(rect)}
+        onConfirm={(rect) => void imageSaves.track(confirm(rect))}
       />
     </Field>
   );

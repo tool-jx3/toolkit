@@ -37,6 +37,7 @@ import { SlotsDialog } from './SlotsDialog';
 import {
   assets,
   draftToolId,
+  imageSaves,
   type OpenResult,
   openDraft,
   PROJECT_VERSION,
@@ -261,6 +262,7 @@ export function Editor({
             version={PROJECT_VERSION}
             getData={() => projectData(def, store.getState().data)}
             getFiles={() => assets.exportFiles(draftAssets(store.getState().data))}
+            pending={imageSaves}
             fileNameFor={(t) => outputName(def, 'zip', t).replace(/\.zip$/, '')}
             confirmOpen={{
               title: S.openConfirmTitle,

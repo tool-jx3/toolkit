@@ -4,11 +4,13 @@
  * 檔名、確認與重設的文字可以換；存檔／開啟的結果也可以交給工具（onNotify、onSaved、onLoadError、
  * onLoad 的第四個參數），讓工具寫進自己的狀態列。不是這個工具的專案檔時可以先交給工具（onForeignFile，例如讀原作的檔案）。
  * 版本比 maxVersion（預設＝version）新的專案檔不開、說明原因（讀檔後、確認之前；目前的內容不動）。
+ * 剛套用、還在背景存的圖：給 pending 時存檔前先等它（2026-12-09）。
  */
 import { ChevronDown, FolderOpen, RotateCcw, Save } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import { type ReactNode, useState } from 'react';
 import { downloadBytes, downloadText, fileNameWithExt, pickFiles, readAsBytes } from '@/core/files';
+import { PENDING_STALLED_NOTICE, type PendingWork } from '@/core/storage/pending';
 import {
   type ParsedProject,
   type ProjectBinary,
@@ -145,6 +147,13 @@ export interface ProjectMenuProps<T> {
     bytes: Uint8Array,
     error: ProjectFileError,
   ) => boolean | Promise<boolean>;
+  /**
+   * 存專案檔前要等的背景工作（`@/core/storage` 的 createPendingWork；例如裁切對話框按「套用」就關、圖還在存）：
+   * 有還沒結束的工作時先等它（旁邊顯示「準備專案檔中…」），再做 beforeSave、getFiles、getData；沒有時和以前一樣。
+   * 等到上限（createPendingWork 的 timeoutMs，預設 30 秒）還沒好時照存，跳一則提示（PENDING_STALLED_NOTICE）。
+   * 2026-12-09 新增（套用後馬上存檔拿到套用前的內容），不給時行為不變。
+   */
+  pending?: PendingWork;
   className?: string;
 }
 
@@ -209,6 +218,7 @@ export function ProjectMenu<T>({
   statusText,
   openAccept,
   onForeignFile,
+  pending,
   className,
 }: ProjectMenuProps<T>) {
   const confirm = useConfirm();
@@ -216,6 +226,15 @@ export function ProjectMenu<T>({
   const [busy, setBusy] = useState<'save' | 'open' | null>(null);
 
   const save = async () => {
+    /* 剛套用、還在背景存的圖先寫進內容（沒有時不等）；等到上限還沒好就照存、提示可能不含它 */
+    if (pending && pending.status() !== 'idle') {
+      setBusy('save');
+      try {
+        if (!(await pending.settled())) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+      } finally {
+        setBusy(null);
+      }
+    }
     const blocked = beforeSave?.();
     if (blocked) {
       toast({ title: blocked, tone: 'warning' });

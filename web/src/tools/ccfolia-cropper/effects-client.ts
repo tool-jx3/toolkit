@@ -2,16 +2,29 @@
  * 效果與 PNG 編碼的執行者：環境支援就在 Worker 裡做，不支援（或 Worker 開不起來）時改在主執行緒做，結果相同。
  * 另外提供「只算最新一筆」的排程，給預覽用（拖曳時不會累積一長串過時的工作）。
  */
-import { canUseWorker, type WorkerHandle, wrapWorker } from '@/core/worker';
+import { canUseWorker, transfer, type WorkerHandle, wrapWorker } from '@/core/worker';
 import type { EffectsWorkerApi } from './effects.worker';
 import type { RgbaBuffer } from './logic';
-import { applyEffects, type EffectParams, encodeOutput } from './process';
+import {
+  applyEffects,
+  type EffectParams,
+  encodeFaceOutput,
+  encodeOutput,
+  type FaceRequest,
+  faceJobFrom,
+  renderFaceOutput,
+} from './process';
+import { cropRgba } from './render';
 
 export interface EffectsRunner {
   /** 加效果（預覽用） */
   apply(rgba: RgbaBuffer, p: EffectParams): Promise<RgbaBuffer>;
   /** 加效果（p 為 null 時不加）並編成 PNG（下載用） */
   encode(rgba: RgbaBuffer, p: EffectParams | null): Promise<Uint8Array<ArrayBuffer>>;
+  /** 臉部對齊的輸出（預覽用的像素）；image 是原圖 */
+  face(image: ImageBitmap, req: FaceRequest): Promise<RgbaBuffer>;
+  /** 臉部對齊的輸出（下載用的 PNG） */
+  faceEncode(image: ImageBitmap, req: FaceRequest): Promise<Uint8Array<ArrayBuffer>>;
   dispose(): void;
 }
 
@@ -76,12 +89,38 @@ export function createEffectsRunner({ worker = true }: { worker?: boolean } = {}
         (api) => api.encode(rgba, p) as Promise<Uint8Array<ArrayBuffer>>,
         () => encodeOutput(rgba, p),
       ),
+    face: (image, req) =>
+      call(
+        async (api) => (await api.face(await faceMessage(image, req))) as RgbaBuffer,
+        () => renderFaceOutput(localFaceJob(image, req)),
+      ),
+    faceEncode: (image, req) =>
+      call(
+        async (api) =>
+          (await api.faceEncode(await faceMessage(image, req))) as Uint8Array<ArrayBuffer>,
+        () => encodeFaceOutput(localFaceJob(image, req)),
+      ),
     dispose() {
       handle?.terminate();
       handle = null;
       pending.clear();
     },
   };
+}
+
+/**
+ * 臉部對齊交給 Worker 的資料：主執行緒只把原圖要讀的那一塊裁成 ImageBitmap（非同步、不讀像素）轉移過去，
+ * 讀像素（getImageData）在 Worker 裡做。原圖本身留在主執行緒（Worker 失敗時改在主執行緒讀）。
+ */
+async function faceMessage(image: ImageBitmap, req: FaceRequest) {
+  const w = req.window;
+  const bitmap = w ? await createImageBitmap(image, w.x, w.y, w.width, w.height) : null;
+  return transfer({ req, bitmap }, bitmap ? [bitmap] : []);
+}
+
+/** Worker 不能用時：在主執行緒讀那一塊的像素 */
+function localFaceJob(image: ImageBitmap, req: FaceRequest) {
+  return faceJobFrom(req, req.window ? cropRgba(image, req.window).data : null);
 }
 
 /**

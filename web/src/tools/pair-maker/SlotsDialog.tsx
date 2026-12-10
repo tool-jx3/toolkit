@@ -5,7 +5,7 @@
 import { Plus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { canvasToBlob } from '@/core/image';
-import type { ToolStore } from '@/core/storage';
+import { PENDING_STALLED_NOTICE, type ToolStore } from '@/core/storage';
 import { Button, Dialog, Notice, TextInput, useConfirm, useToast } from '@/ui';
 import {
   DRAFT_VERSION,
@@ -27,7 +27,7 @@ import {
   type SlotRecord,
   slotName,
 } from './slots';
-import { assets, useUi } from './store';
+import { assets, imagesSaved, useUi } from './store';
 import { S } from './strings';
 
 const PREVIEW_SCALE = 0.2;
@@ -158,6 +158,8 @@ export function SlotsDialog({
   }, [open, refresh]);
 
   const snapshot = async (): Promise<{ data: Draft; preview: Blob | null; version: number }> => {
+    /* 剛套用、還在背景存的圖先寫進內容（沒有時不等；2026-12-09） */
+    if (!(await imagesSaved())) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
     const data = structuredClone(store.getState().data);
     let preview: Blob | null = null;
     try {

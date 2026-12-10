@@ -16,6 +16,7 @@ import {
   eachMacroblock,
   type FrameCodec,
   hash01,
+  lastOf,
   type Planes,
   pixelRgb,
   setPixelRgb,
@@ -251,8 +252,8 @@ function encodeFrame(
 }
 
 /**
- * 方塊色的編碼器＋解碼器（介面同 BlockCodec）：關鍵影格每 K 格一個（K＝0：每一格都是關鍵影格）；沒有 datamosh，關鍵影格一定留著。
- * 記著上一次解到哪一格，依序往後要時接著算。平面一律 4:4:4（toPlanes 的 chroma 0）。
+ * 方塊色的編碼器＋解碼器（介面同 BlockCodec：decode、walk、output）：關鍵影格每 K 格一個（K＝0：每一格都是關鍵影格）；
+ * 沒有 datamosh，關鍵影格一定留著。記著上一次解到哪一格，依序往後要時接著算。平面一律 4:4:4（toPlanes 的 chroma 0）。
  */
 export class ColorBlockCodec implements FrameCodec {
   private readonly base: Planes;
@@ -280,29 +281,49 @@ export class ColorBlockCodec implements FrameCodec {
     return { enc, dec };
   }
 
-  decode(n: number): Planes {
+  /** 接著算第 m 格（ch 停在 m − 1）：編碼器以上一張為參考重畫；解碼器從自己的上一張開始，只換上重新畫、而且有收到的方塊 */
+  private step(ch: { enc: Planes; dec: Planes }, m: number): void {
+    const { enc, painted } = encodeFrame(sourceFrame(this.base, this.c, m), ch.enc, this.budget);
+    /* 遺失的巨集區塊整塊沒收到 */
+    const dec = clonePlanes(ch.dec);
+    const lost = dropBlocks(enc, this.c, m);
+    const mw = enc.w / 16;
+    eachTile(enc, (bx, by, t) => {
+      if (painted[t] && !lost[(by >> 4) * mw + (bx >> 4)]) moveBlock(enc, dec, bx, by);
+    });
+    ch.enc = enc;
+    ch.dec = dec;
+  }
+
+  /** 同 BlockCodec.walk：每算好一格交出 [第幾格, 畫面]（之後不會再被改），最後一定是 n；格與格之間停下來時，下次接著算 */
+  *walk(n: number): Generator<[number, Planes], void, void> {
     const K = this.c.gop;
-    if (K <= 0) return this.keyframe(n).dec;
+    if (K <= 0) {
+      yield [n, this.keyframe(n).dec];
+      return;
+    }
     const start = Math.floor(n / K) * K;
     let ch = this.chain;
     if (!ch || ch.start !== start || ch.n > n) {
       const first = this.keyframe(start);
       ch = { start, n: start, enc: first.enc, dec: first.dec };
+      this.chain = ch;
+      if (start < n) yield [start, ch.dec];
     }
     for (let m = ch.n + 1; m <= n; m++) {
-      const { enc, painted } = encodeFrame(sourceFrame(this.base, this.c, m), ch.enc, this.budget);
-      /* 解碼器從自己的上一張開始，只換上這一格重新畫、而且有收到的方塊（遺失的巨集區塊整塊沒收到） */
-      const dec = clonePlanes(ch.dec);
-      const lost = dropBlocks(enc, this.c, m);
-      const mw = enc.w / 16;
-      eachTile(enc, (bx, by, t) => {
-        if (painted[t] && !lost[(by >> 4) * mw + (bx >> 4)]) moveBlock(enc, dec, bx, by);
-      });
-      ch.enc = enc;
-      ch.dec = dec;
+      this.step(ch, m);
+      ch.n = m;
+      if (m < n) yield [m, ch.dec];
     }
-    ch.n = n;
-    this.chain = ch;
-    return ch.dec;
+    yield [n, ch.dec];
+  }
+
+  /** 方塊色沒有柔化方塊的邊：解碼器的畫面就是輸出 */
+  output(p: Planes): Planes {
+    return p;
+  }
+
+  decode(n: number): Planes {
+    return lastOf(this, n);
   }
 }

@@ -58,6 +58,7 @@ import {
   assets,
   collectPortraits,
   type EditorTab,
+  imageSaves,
   useMigrationNotice,
   usePortraitWarning,
   useSheets,
@@ -402,11 +403,11 @@ const printRef: { run: () => void } = { run: () => {} };
 const useNotify = create<{ queue: ToastOptions[] }>(() => ({ queue: [] }));
 const notify = (t: ToastOptions) => useNotify.setState((s) => ({ queue: [...s.queue, t] }));
 
-function Bridge({ sheet }: { sheet: Sheet }) {
+function Bridge() {
   const toast = useToast();
   const queue = useNotify((s) => s.queue);
   useEffect(() => {
-    printRef.run = () => void runPrint(sheet, toast);
+    printRef.run = () => void runPrint(toast);
   });
   useEffect(() => {
     if (!queue.length) return;
@@ -463,6 +464,7 @@ export function App() {
         version={DATA_VERSION}
         getData={() => ({ ...useSheets.getState().data, currentId: sheet.id })}
         getFiles={() => assets.exportFiles(portraitIds(useSheets.getState().data))}
+        pending={imageSaves}
         onLoad={async (raw, _project, files) => {
           const project = readProject(raw);
           if (!project) throw new Error(S.project.invalid);
@@ -501,7 +503,7 @@ export function App() {
       headerActions={headerActions}
       body={
         <>
-          <Bridge sheet={sheet} />
+          <Bridge />
           <UsageSection persistKey={`${TOOL_ID}:usage`}>
             <Usage />
           </UsageSection>

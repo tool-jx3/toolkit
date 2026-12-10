@@ -557,6 +557,8 @@ export * from './filters';
 export * from './islands';
 /* ---------- k-means 取主要的 N 色、代表色（color-palette 的配色卡，2026-10） ---------- */
 export * from './kmeans';
+/* ---------- 高品質縮放：Lanczos-3，和 Pillow 的 LANCZOS 逐值相同（立繪裁切器的臉部對齊，2026-12-09） ---------- */
+export * from './lanczos';
 export * from './mask';
 /* ---------- 圖片在框裡的位置（lock-screen：可以存起來、重新裁切時還原） ---------- */
 export * from './placement';

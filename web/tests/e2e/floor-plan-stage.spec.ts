@@ -262,7 +262,11 @@ test.describe('藏起來與公開（F314、F315）', () => {
     await expect.poll(() => hiddenRooms(page)).toEqual([]);
     /* 走廊・樓梯可以藏、地面（騎樓）不行 */
     await clickAt(page, 4, 18);
-    await expect(page.getByText('庭院、道路等地面不能藏，請點房間')).toBeVisible();
+    /*
+     * exact：通知出現後的下一個畫面起約 1 秒，Radix 另外放一份給螢幕閱讀器念的「通知 …」（role=status），
+     * 不加 exact 時兩個都對到、嚴格模式失敗（負載高時偶發，2026-12-09）
+     */
+    await expect(page.getByText('庭院、道路等地面不能藏，請點房間', { exact: true })).toBeVisible();
     await expect.poll(() => hiddenRooms(page)).toEqual([]);
     /* 這一層全部藏起來（店面、樓梯間、修理工房） */
     await page.getByTestId('stage-hide-floor').click();

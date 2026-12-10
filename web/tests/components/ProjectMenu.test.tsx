@@ -6,7 +6,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { serializeProject } from '@/core/storage';
+import { createPendingWork, PENDING_STALLED_NOTICE, serializeProject } from '@/core/storage';
 import { ProjectMenu, type ProjectNotice, UiProvider } from '@/ui';
 
 const files = vi.hoisted(() => ({
@@ -427,5 +427,79 @@ describe('ProjectMenu', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: /開啟專案檔/ }));
     await waitFor(() => expect(notices).toHaveLength(2));
     expect(notices[1]).toStrictEqual({ kind: 'opened', tone: 'success', fileName: 'b.json' });
+  });
+  it('pending：存檔前先等背景工作（「準備專案檔中…」、等完才讀 getData／beforeSave）；沒有工作時不等；工作失敗也照存（2026-12-09）', async () => {
+    const pending = createPendingWork();
+    let value = 'old';
+    const getData = vi.fn(() => ({ value }));
+    const beforeSave = vi.fn(() => (value === '' ? '還沒有內容' : null));
+    render(
+      <UiProvider>
+        <ProjectMenu
+          toolId="demo"
+          getData={getData}
+          beforeSave={beforeSave}
+          onLoad={() => {}}
+          onReset={() => {}}
+          pending={pending}
+        />
+      </UiProvider>,
+    );
+    /* 沒有工作：和以前一樣，馬上存 */
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: /存成專案檔/ }));
+    await waitFor(() => expect(files.downloadText).toHaveBeenCalledTimes(1));
+    expect(JSON.parse(files.downloadText.mock.calls[0][0] as string).data).toEqual({
+      value: 'old',
+    });
+    /* 有工作：等它寫完內容才存（等的時候顯示「準備專案檔中…」、選單鈕停用） */
+    let finish: () => void = () => {};
+    void pending.track(
+      new Promise<void>((resolve) => {
+        finish = () => {
+          value = 'new';
+          resolve();
+        };
+      }),
+    );
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: /存成專案檔/ }));
+    expect(await screen.findByText('準備專案檔中…')).toBeTruthy();
+    expect(screen.getByRole('button', { name: '專案' }).hasAttribute('disabled')).toBe(true);
+    expect(files.downloadText).toHaveBeenCalledTimes(1);
+    expect(beforeSave).toHaveBeenCalledTimes(1);
+    finish();
+    await waitFor(() => expect(files.downloadText).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(files.downloadText.mock.calls[1][0] as string).data).toEqual({
+      value: 'new',
+    });
+    expect(screen.queryByText('準備專案檔中…')).toBeNull();
+    /* 工作失敗：不卡住，照樣存 */
+    void pending.track(Promise.reject(new Error('存不進去'))).catch(() => {});
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: /存成專案檔/ }));
+    await waitFor(() => expect(files.downloadText).toHaveBeenCalledTimes(3));
+  });
+  it('pending 等到上限還沒好：照存，跳「有圖片還沒存好」的提示（驗證後追加）', async () => {
+    const pending = createPendingWork({ timeoutMs: 60 });
+    void pending.track(new Promise(() => {}));
+    render(
+      <UiProvider>
+        <ProjectMenu
+          toolId="demo"
+          getData={() => ({ a: 1 })}
+          onLoad={() => {}}
+          onReset={() => {}}
+          pending={pending}
+        />
+      </UiProvider>,
+    );
+    await openMenu();
+    await userEvent.click(screen.getByRole('menuitem', { name: /存成專案檔/ }));
+    await waitFor(() => expect(files.downloadText).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText('有圖片還沒存好')).toBeTruthy();
+    // 用整句比對：Radix 的通知出現後約 1 秒，另外放一份「通知 標題 說明」給螢幕閱讀器，部分比對會同時對到兩個
+    expect(screen.getByText(PENDING_STALLED_NOTICE.description)).toBeTruthy();
+    expect(screen.getByRole('button', { name: '專案' }).hasAttribute('disabled')).toBe(false);
   });
 });

@@ -1,4 +1,5 @@
 /** 立繪裁切器的介面文字（只有台灣繁體中文；用詞照 DESIGN.md 第 5 節） */
+import type { CropMode, FacePresetKey } from './face';
 import type { Anchor, Aspect, EffectStyle } from './logic';
 
 export const S = {
@@ -93,6 +94,93 @@ export const S = {
   effectOffsetHint: '影子往右、往下各偏移這麼多。',
   effectOpacity: '不透明度',
 
+  /* 裁切方式（2026-12-09） */
+  sectionMode: '裁切方式',
+  modeLabels: { frame: '依角色高度', face: '臉部對齊' } satisfies Record<CropMode, string>,
+  modeHints: {
+    frame: '自動找頭部放好裁切框，一比一複製原圖的像素；輸出的大小跟著圖。',
+    face: '像證件照一樣把臉對到框裡的導引，縮放成固定的尺寸：一批立繪的臉一樣大、位置一致。',
+  } satisfies Record<CropMode, string>,
+
+  /* 臉部對齊：輸出尺寸 */
+  sectionFaceSize: '輸出尺寸',
+  facePreset: '尺寸',
+  facePresetLabels: {
+    'icon-256': '頭像 256 × 256',
+    'square-512': '正方形 512 × 512',
+    'square-1024': '正方形 1024 × 1024',
+    'portrait-3-4': '直式 3:4（768 × 1024）',
+    'portrait-2-3': '直式 2:3（800 × 1200）',
+    'portrait-9-16': '直式 9:16（720 × 1280）',
+    'landscape-4-3': '橫式 4:3（1024 × 768）',
+    custom: '自訂尺寸',
+  } satisfies Record<FacePresetKey, string>,
+  facePresetHint: '直式預設放上半身，正方形預設是臉部特寫。導引依尺寸各自記住。',
+  customWidth: '寬',
+  customHeight: '高',
+
+  /* 臉部對齊：導引 */
+  sectionGuide: '臉部導引',
+  guideIntro:
+    '框裡的頭頂、眼睛、下巴的線與臉的橢圓。對齊過的每一張都把臉放在這裡，改了導引會一起重新對準。',
+  guideTop: '頭頂的高度',
+  guideChin: '下巴的高度',
+  guideCx: '橫向位置',
+  guideWidth: '臉寬',
+  guideTopHint: '從框的上緣算起，框高的 %。',
+  guideChinHint: '從框的上緣算起，至少在頭頂下方 5%。頭頂到下巴越長，臉越大。',
+  guideCxHint: '臉的中心從框的左緣算起，框寬的 %。',
+  guideWidthHint: '橢圓的寬（臉高的 %），只是對齊時的參考，不影響輸出。',
+  guideReset: '回到預設',
+  guideLineTop: '頭頂',
+  guideLineEye: '眼睛',
+  guideLineChin: '下巴',
+
+  /* 臉部對齊：這張圖的位置 */
+  sectionPlace: '對齊這張圖',
+  placeIntro:
+    '在預覽上拖曳圖、用滾輪縮放，讓臉對到導引；或按預覽下方的「標出臉的位置」，再依序點頭頂與下巴。差分的立繪尺寸相同、臉在同一個地方時，對好一張再按「同尺寸的圖都用這個位置」。',
+  zoom: '放大倍率',
+  zoomHint: '原圖的 1 px 在輸出是多少（%）。滑桿以框的中心縮放。',
+  zoomInput: '放大倍率（%）',
+  wheelAtCursor: '滾輪以游標為中心縮放',
+  wheelAtCursorHint: '關掉時以框的中心縮放。',
+  markFace: '標出臉的位置',
+  markCancel: '取消標出',
+  markTopPrompt: '在預覽上點頭頂（頭髮最上面的地方）。按 Esc 取消。',
+  markChinPrompt: '再點下巴。按 Esc 取消。',
+  markTooClose: '頭頂和下巴太近了，請再點一次下巴。',
+  marked: '已對齊：頭頂與下巴對到導引了。',
+  markCanceled: '已取消標出。',
+  fitWhole: '整張放進框',
+  fitWholeHint: '取消這張的對齊，整張圖放進框裡。',
+  applySameSize: '同尺寸的圖都用這個位置',
+  applySameSizeHint:
+    '差分的立繪通常尺寸相同、臉在同一個地方：把這張的對齊套用到清單裡同尺寸的每一張。',
+  appliedSameSize: (n: number) =>
+    n ? `已套用到 ${n} 張同尺寸的圖。` : '清單裡沒有其他同尺寸的圖。',
+  enlarged: (pct: number) => `放大到原圖的 ${pct}%，圖可能會變得模糊或粗糙。`,
+  faceAligned: '已對齊',
+  faceNotAligned: '還沒對齊（整張放進框）',
+  faceLayerAria: '臉部對齊的預覽：拖曳移動圖、滾輪縮放；聚焦時方向鍵移動、＋／− 縮放',
+  faceEmpty: '載入立繪後，在這裡把臉對到導引',
+
+  /* 臉部對齊：空白處 */
+  sectionFill: '超出原圖的地方',
+  fill: '填法',
+  fillLabels: { transparent: '透明', color: '顏色' },
+  fillHint: '圖比框小、或移出框時露出來的地方。',
+  fillColor: '空白處的顏色',
+
+  /* 臉部對齊：下載 */
+  downloadNext: '下載並到下一張',
+  downloadedAllFace: (n: number, notAligned: number) =>
+    notAligned
+      ? `下載完成：共 ${n} 張；其中 ${notAligned} 張還沒對齊，是整張放進框的樣子。`
+      : `下載完成：共 ${n} 張。`,
+  keyZoomOut: '圖縮小（÷1.1）',
+  keyZoomIn: '圖放大（×1.1）',
+
   /* 快捷鍵 */
   keysImages: '圖片',
   keysFrame: '裁切框',
@@ -105,13 +193,14 @@ export const S = {
   disclaimer: '本工具與 CCFOLIA 官方無關。所有圖片都在瀏覽器裡處理，不會上傳。',
 
   usageIntro:
-    '把去背的全身立繪裁成固定比例的上半身頭像，給 CCFOLIA 的棋子、聊天頭像這類只露出上半身的地方用。工具會自動找出角色的範圍與頭部的位置、放好裁切框，你只要左右微調。',
+    '把去背的全身立繪裁成固定比例的上半身頭像，給 CCFOLIA 的棋子、聊天頭像這類只露出上半身的地方用。工具會自動找出角色的範圍與頭部的位置、放好裁切框，你只要左右微調。也可以換成「臉部對齊」：像證件照一樣把每一張的臉對到同一個導引，裁成固定的尺寸，一批立繪的臉一樣大、位置一致。',
   usageSteps: [
     '把去背的 PNG 或 WebP 立繪拖進來、按「選擇圖片」，或直接貼上（Ctrl＋V）；可以一次多張，每次載入都會換掉目前的清單。',
     '選比例（3:4 或 1:1）與裁切範圍。裁切範圍是「角色高度」的百分比，透明留白多的圖也不會因此變小。',
     '需要時換裁切基準，或在預覽上左右拖曳裁切框；按「回到基準位置」（C）還原。用上一張／下一張（A／D）切換時，每張各自記住自己的位置。',
+    '「臉部對齊」時：選輸出尺寸（或自訂），需要時調整臉部導引；每一張在預覽上拖曳、用滾輪縮放，讓臉對到導引的頭頂與下巴，或按「標出臉的位置」再依序點頭頂與下巴。差分可以按「同尺寸的圖都用這個位置」一次對好。',
     '想要外框線、光暈或陰影就開啟「套用效果」，預覽上看到的就是下載的結果。',
-    '按「下載這張」（Ctrl＋S），或「全部下載」把清單裡的每一張依序存下來。',
+    '按「下載這張」（Ctrl＋S），或「全部下載」把清單裡的每一張依序存下來。臉部對齊時另有「下載並到下一張」：一張一張對齊、下載、往下；不要的那張按「下一張」（D）跳過。',
   ],
   usageNotesTitle: '注意事項',
   usageNotes: [
@@ -120,6 +209,7 @@ export const S = {
     '輸出一比一複製原圖的像素、不縮放；框比圖寬時，右側超出的部分是透明的。',
     '在預覽上直接滾動滑鼠滾輪可以縮放（20%～500%），在框外拖曳可以平移；按「縮放歸位」（R）回到 100%。',
     '比例、裁切範圍、裁切基準與效果設定會記在這個瀏覽器；圖片不會儲存，重新整理後要重新載入。',
+    '臉部對齊用 Lanczos 縮放（高品質，透明的地方保持透明）；放大超過原圖時會提醒，圖可能變得模糊。超出原圖的地方可以透明或填一個顏色。裁切方式、輸出尺寸、各尺寸的導引與空白處的顏色也會記住。',
     '焦點在文字欄、選單、滑桿、勾選框等控制項上時，快捷鍵不會作用。',
   ],
 } as const;

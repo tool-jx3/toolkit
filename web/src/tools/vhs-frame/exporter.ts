@@ -7,10 +7,14 @@
 import { createEncoder, type EncoderSpec } from '@/core/encode';
 import { abortError as aborted } from '@/core/encode/cancel';
 import { canvasToBlob, makeCanvas } from '@/core/image';
+import { WorkerFailedError } from '@/core/worker';
 import type { ExportOutput } from '@/ui';
+import type { Shot } from './camera';
+import { digitalFrameAt } from './digital';
+import { type DigitalCamera, openDigitalCamera } from './digitalClient';
 import { waitFonts } from './fonts';
 import { crtActive, fieldScanOn, ntscParams } from './look';
-import { LOOP_DRAFT_DEPTH, loopSteps } from './loop';
+import { LOOP_DRAFT_DEPTH, layerTime, loopDepth, loopSteps } from './loop';
 import {
   type AnimFrameInfo,
   type AnimPlan,
@@ -45,6 +49,7 @@ import {
   VhsRenderer,
 } from './render';
 import { S } from './strings';
+import { nextTask } from './tasks';
 
 export interface ExportJob {
   format: ExportFormat;
@@ -194,7 +199,10 @@ function* frameSteps(
     ...(outer && s.ntsc.on ? { ntsc: ntscOf(s, tt, !!src.draft) } : {}),
   });
   if (!(s.loop.on && src.photo && s.photo)) {
-    yield* r.frameSteps(out, base(t, src.master(t), true));
+    const master = src.master(t);
+    /* 數位攝影開著時照片層每一格重做：和這一格分開（匯出時中間讓出主執行緒；2026-12-09） */
+    if (s.digital.on && master) yield;
+    yield* r.frameSteps(out, base(t, master, true));
     return;
   }
   const res = src.res;
@@ -227,17 +235,6 @@ function* frameSteps(
 function drain(steps: Generator<void, unknown, void>): void {
   while (!steps.next().done);
 }
-
-/** 讓出主執行緒（一個新的工作；不像 setTimeout 連續呼叫時會被拉長到 4 ms） */
-export const nextTask = (): Promise<void> =>
-  new Promise((resolve) => {
-    const ch = new MessageChannel();
-    ch.port1.onmessage = () => {
-      ch.port1.close();
-      resolve();
-    };
-    ch.port2.postMessage(null);
-  });
 
 /** 分段畫、每一段之間讓出主執行緒（匯出用；取消時在段與段之間停下來） */
 async function drainAsync(
@@ -309,6 +306,84 @@ export function renderAnimFrame(
   drain(frameSteps(r, out, s, src, gifFrameTime(f), animTextOf(s, info)));
 }
 
+/**
+ * 數位攝影在時間 t 的一格（2026-12-09）會用到它拍的哪幾個時間：照片層（master＝true，經過照片層的快取），
+ * Screen Loop 開著時另外有場景（t，直接用）與最裡面一層的照片層（早 層數 × 0.09 秒）。和 frameSteps、loopSteps 實際呼叫 digitalShot 的時間相同
+ * （單元測試核對）；Worker 先把這幾格算好，畫的時候就不必在主執行緒算。數位攝影關著或沒有照片時是空的。
+ */
+export function digitalTimes(
+  s: VhsState,
+  t: number,
+  draft = false,
+): { t: number; master: boolean }[] {
+  if (!s.digital.on || !s.photo) return [];
+  if (!s.loop.on) return [{ t, master: true }];
+  const depth = loopDepth(draft ? { depth: Math.min(s.loop.depth, LOOP_DRAFT_DEPTH) } : s.loop);
+  return [
+    { t, master: false },
+    { t: layerTime(t, 0, depth, animPlan(s).total * GIF_STEP), master: true },
+  ];
+}
+
+/** 這幾個時間要的數位攝影的格（第幾格，不重複） */
+export const digitalFrames = (s: VhsState, times: readonly number[]): number[] => [
+  ...new Set(
+    times.flatMap((t) => digitalTimes(s, t).map((x) => digitalFrameAt(x.t, s.digital.fps))),
+  ),
+];
+
+/**
+ * 匯出時請 Worker 算好這幾個時間要的數位攝影的格，交給 r（之後畫的時候直接用）。Worker 出錯時改在主執行緒算（r 不給查法，結果相同），
+ * 回傳 false 之後就不再用 Worker。
+ */
+async function prepareShots(
+  cam: DigitalCamera,
+  r: VhsRenderer,
+  s: VhsState,
+  photo: CanvasImageSource,
+  times: readonly number[],
+  signal: AbortSignal,
+  onWait?: () => void,
+): Promise<boolean> {
+  if (!s.photo) return true;
+  const ref = r.cameraRef(photo, s.photo, s.view, s.aspect, s.flip, s.digital);
+  let shots: Map<number, Shot>;
+  const off = onWait ? cam.subscribe(onWait) : null;
+  try {
+    shots = await cam.fetch(ref, digitalFrames(s, times), signal);
+  } catch (e) {
+    if (!(e instanceof WorkerFailedError)) throw e;
+    r.setShots(null);
+    return false;
+  } finally {
+    off?.();
+  }
+  r.setShots((key, n) => (key === ref.key ? shots.get(n) : undefined));
+  return true;
+}
+
+/** 這幾個時間要的格都在 lookup（預覽的快取）裡時，回傳給 r 的查法（拿出來的格之後被快取丟掉也不影響）；缺一格就 null */
+function cachedShots(
+  r: VhsRenderer,
+  s: VhsState,
+  photo: CanvasImageSource,
+  times: readonly number[],
+  lookup: (key: string, n: number) => Shot | undefined,
+): ((key: string, n: number) => Shot | undefined) | null {
+  if (!s.digital.on || !s.photo) return null;
+  const { key } = r.cameraRef(photo, s.photo, s.view, s.aspect, s.flip, s.digital);
+  const got = new Map<number, Shot>();
+  for (const n of digitalFrames(s, times)) {
+    const shot = lookup(key, n);
+    if (!shot) return null;
+    got.set(n, shot);
+  }
+  return (k, n) => (k === key ? got.get(n) : undefined);
+}
+
+/** 動畫匯出時一次請 Worker 算幾格動畫要的數位攝影（算下一批的同時，主執行緒畫這一批） */
+const SHOT_BATCH = 6;
+
 /** GIF：鋪黑底（四角的透明變成黑色，同原作） */
 function fillBlack(c: AnyCanvas): void {
   const ctx = ctx2d(c);
@@ -346,7 +421,13 @@ export async function runExport(
   {
     signal,
     onProgress,
-  }: { signal: AbortSignal; onProgress: (ratio: number, label?: string) => void },
+    shots,
+  }: {
+    signal: AbortSignal;
+    onProgress: (ratio: number, label?: string) => void;
+    /** 預覽已經算好的數位攝影的格（PNG 要的都有時直接用，不另外開 Worker） */
+    shots?: (key: string, n: number) => Shot | undefined;
+  },
 ): Promise<ExportOutput> {
   await waitFonts(s);
   if (signal.aborted) throw aborted();
@@ -354,7 +435,29 @@ export async function runExport(
   const size = outputSize(s, job);
   const fileName = exportFileName(s.photo?.name, job.format);
   const out = makeCanvas(size.width, size.height);
+  /* 2026-12-09：數位攝影在 Worker 裡算（Worker 不能用時 null：在主執行緒算，結果相同）；PNG 要的格預覽都已經算好時直接用 */
+  const ready =
+    job.format === 'png' && shots && photo && s.photo
+      ? cachedShots(r, s, photo, [job.tapeTime], shots)
+      : null;
+  if (ready) r.setShots(ready);
+  let cam: DigitalCamera | null =
+    s.digital.on && photo && s.photo && !ready ? openDigitalCamera() : null;
+  if (cam?.broken) {
+    cam.close();
+    cam = null;
+  }
   if (job.format === 'png') {
+    try {
+      if (cam && photo)
+        await prepareShots(cam, r, s, photo, [job.tapeTime], signal, () => {
+          const p = cam?.progress;
+          if (p && p.total > 1)
+            onProgress((p.done / p.total) * 0.9, S.digitalBusy(p.done, p.total));
+        });
+    } finally {
+      cam?.close();
+    }
     /* 照片層以 PNG 的寬合成 */
     await drainAsync(
       frameSteps(r, out, s, frameSource(r, s, photo, size.width), job.tapeTime, tapeText(s)),
@@ -380,9 +483,38 @@ export async function runExport(
   const enc = createEncoder(encoderSpec(job.format, size, job));
   const stop = () => enc.abort();
   signal.addEventListener('abort', stop);
+  /* 數位攝影：一批一批請 Worker 算（算下一批的同時畫這一批） */
+  const batchTimes = (from: number) =>
+    Array.from({ length: Math.max(0, Math.min(SHOT_BATCH, plan.total - from)) }, (_, k) =>
+      gifFrameTime(from + k),
+    );
+  const fetchBatch = (from: number): Promise<Map<number, Shot>> | null => {
+    if (!cam || !photo || !s.photo || from >= plan.total) return null;
+    const ref = r.cameraRef(photo, s.photo, s.view, s.aspect, s.flip, s.digital);
+    const p = cam.fetch(ref, digitalFrames(s, batchTimes(from)), signal);
+    /* 還沒等到就結束（取消、出錯）時不算沒處理的 Promise */
+    p.catch(() => undefined);
+    return p;
+  };
+  let nextBatch: Promise<Map<number, Shot>> | null = null;
   try {
+    nextBatch = fetchBatch(0);
     for (let f = 0; f < plan.total; f++) {
       if (signal.aborted) throw aborted();
+      if (cam && f % SHOT_BATCH === 0 && nextBatch && photo && s.photo) {
+        const ref = r.cameraRef(photo, s.photo, s.view, s.aspect, s.flip, s.digital);
+        try {
+          const shots = await nextBatch;
+          r.setShots((key, n) => (key === ref.key ? shots.get(n) : undefined));
+          nextBatch = fetchBatch(f + SHOT_BATCH);
+        } catch (e) {
+          if (!(e instanceof WorkerFailedError)) throw e;
+          /* Worker 出錯：之後在主執行緒算（結果相同） */
+          r.setShots(null);
+          cam.close();
+          cam = null;
+        }
+      }
       const t = gifFrameTime(f);
       await drainAsync(
         frameSteps(r, out, s, src, t, animTextOf(s, animFrameInfo(s, plan, f))),
@@ -421,5 +553,6 @@ export async function runExport(
     throw e;
   } finally {
     signal.removeEventListener('abort', stop);
+    cam?.close();
   }
 }
