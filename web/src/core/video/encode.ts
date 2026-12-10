@@ -76,7 +76,7 @@ export interface VideoEncodeOptions {
   signal?: AbortSignal;
   /** 已完成幾格 */
   onProgress?: (done: number, total: number) => void;
-  /** 檔案大小上限（預設 1 GiB） */
+  /** 檔案大小上限（預設 `VIDEO_MAX_BYTES`＝10⁹ 位元組＝1 GB） */
   maxBytes?: number;
 }
 

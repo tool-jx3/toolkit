@@ -1368,7 +1368,7 @@ test("複製關係表防公式：=、+、-、@ 開頭的格加 '、對話框說�
   const text = "來源\t目標\t關係\t備註\n'=甲\t'+乙\t'@友\t'-備註\n丙\t'=甲\t敵\t";
   await expect(cp.getByTestId('copy-text')).toHaveValue(text);
   await expect(cp.getByTestId('copy-guarded')).toHaveText(
-    "5 格以 =、+、-、@ 開頭，前面加了「'」，貼進試算表才不會被當成公式；貼回本工具時會拿掉。",
+    "5 格以 =、+、-、@ 開頭，前面加了「'」，貼進試算表才不會被當成公式（貼進 Excel 時「'」可能會留在格子裡）；貼回本工具時會拿掉。",
   );
   await page.keyboard.press('Escape');
   /* 貼回來：名字、關係逐字相同（沒有新角色、沒有新關係） */

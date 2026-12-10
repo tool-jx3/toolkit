@@ -226,7 +226,8 @@ test.describe('一般操作', () => {
 
   test('自動畫質與尺寸：依最大的檔案（狀態列與選單寫改畫質之後的像素）', async ({ page }) => {
     const errors = await open(page);
-    const mb = 1024 * 1024;
+    /* 1 MB＝10⁶ 位元組（自動畫質的門檻 1、3、6 MB；2026-12-10 以前 1024²） */
+    const mb = 1_000_000;
     const base = await pngOf(1240, 900, [90, 90, 90]);
     await fileInput(page).setInputFiles([
       file('big.png', await pngOf(1240, 900, [90, 90, 90], 1.2 * mb - base.length)),
@@ -556,7 +557,8 @@ test.describe('匯出', () => {
   }) => {
     const errors = await open(page);
     /* 自動比例照原作用「改畫質之前」（標準）的尺寸表打分：1199 × 1020 → 1:1（輕量的 800 × 800） */
-    const mb = 1024 * 1024;
+    /* 1 MB＝10⁶ 位元組（自動畫質的門檻 1、3、6 MB；2026-12-10 以前 1024²） */
+    const mb = 1_000_000;
     const base = await pngOf(1199, 1020, [90, 90, 90]);
     await fileInput(page).setInputFiles([
       file('big3.png', await pngOf(1199, 1020, [90, 90, 90], 3.1 * mb - base.length)),
