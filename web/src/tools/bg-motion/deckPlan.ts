@@ -14,7 +14,7 @@ import {
   RANDOM_POOL,
   type TransKind,
 } from './deck';
-import { cleanName, DEFAULT_BASE_NAME, MIB, sourceBaseName } from './logic';
+import { cleanName, DEFAULT_BASE_NAME, MB, sourceBaseName } from './logic';
 
 /* ---------- 抽籤（3.11.7） ---------- */
 
@@ -185,8 +185,8 @@ export interface CapState {
   height: number;
 }
 
-/** 上限（位元組）：MB × 1,048,576 */
-export const capLimitBytes = (mb: number): number => mb * MIB;
+/** 上限（位元組）：MB × 10⁶（結果卡的「大小／上限」也以 10⁶ 顯示；2026-12-10 以前 × 1,048,576，顯示成「5.24 MB」） */
+export const capLimitBytes = (mb: number): number => mb * MB;
 
 /** 容量調整最多匯出幾次 */
 export const CAP_MAX_ATTEMPTS = 8;

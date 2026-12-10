@@ -18,6 +18,7 @@ import { decodeApng } from '../../src/core/decode/png';
 import { zipFiles } from '../../src/core/files';
 import { getTool, outputDir } from '../../src/registry';
 import { waitForFileChooser } from '../helpers/fileChooser';
+import { holdKey, undoCount } from '../helpers/holdKey';
 import {
   ballApng,
   loop0Apng,
@@ -858,6 +859,53 @@ test('自訂組合、漸層預設、曲線編輯', async ({ page }) => {
   /* 自訂組合重新整理後還在 */
   await page.reload();
   await expect(pane.getByRole('button', { name: '套用「冷色」' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('曲線的控制點：按住方向鍵看按鍵的時間併成一步；換一個點另算一步（F51、D1）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await load(page, [file('measure.png', await measurePng())]);
+  const pane = settingsPane(page);
+  const editor = pane.getByTestId('curve-editor');
+  const curve = () =>
+    page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('trpg-toolkit:psd-studio') ?? 'null')?.state?.data?.global
+          ?.curves?.all as { x: number; y: number }[],
+    );
+  await editor.scrollIntoViewIfNeeded();
+  const eb = (await editor.boundingBox())!;
+  await page.mouse.click(eb.x + eb.width * 0.5, eb.y + eb.height * 0.5);
+  await expect(editor.getByRole('slider')).toHaveCount(3);
+  const mid = (await curve())[1];
+  const undoBtn = page.getByRole('button', { name: /^復原/ });
+  const point = editor.getByRole('slider').nth(1);
+  /*
+   * 按住 ↑（CDP 帶按鍵的時間每 33 ms 一下、12 下；每一下過 0.5 秒才送到＝按鍵排隊、處理得晚，處理的間隔超過 0.4 秒）：
+   * 照按鍵的時間是一串，一步復原（2026-12-10；改版前 12 步）
+   */
+  await point.focus();
+  const n = await holdKey(page, 'ArrowUp', { n: 12, gapMs: 500 });
+  await expect.poll(async () => (await curve())[1].y).toBe(mid.y + n);
+  /* 退到按之前（新增的控制點還在）；改版前第一下可能和新增控制點併成一步，退過頭時也停 */
+  const back = async () => {
+    const c = await curve();
+    return c.length < 3 || c[1].y === mid.y;
+  };
+  expect(await undoCount(page, back, { undo: () => undoBtn.click() })).toBe(1);
+  expect((await curve())[1]).toEqual(mid);
+  /* 換一個控制點（端點）接著按：另算一步 */
+  await point.focus();
+  await holdKey(page, 'ArrowUp', { n: 3 });
+  await editor.getByRole('slider').nth(0).focus();
+  await holdKey(page, 'ArrowUp', { n: 3 });
+  await expect.poll(async () => (await curve())[0].y).toBe(3);
+  expect((await curve())[1].y).toBe(mid.y + 3);
+  expect(await undoCount(page, back, { undo: () => undoBtn.click() })).toBe(2);
+  expect((await curve())[1]).toEqual(mid);
+  expect((await curve())[0].y).toBe(0);
   expect(errors).toEqual([]);
 });
 

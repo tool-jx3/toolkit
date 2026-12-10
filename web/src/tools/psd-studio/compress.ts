@@ -17,6 +17,7 @@
  *   放得下之後，再試「多一級色數」確認放不下，邊界就確定了。
  * 預估只影響試的順序，不影響結果。超過目標的組合呼叫端可以提早放棄（attempt 的 limit），回傳估計的大小。
  */
+import { formatLimitBytes } from '@/core/files';
 
 export const SCALE_STEPS: readonly number[] = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4];
 export const COLOR_STEPS: readonly number[] = [256, 192, 128, 96, 64, 48, 32];
@@ -30,8 +31,11 @@ export const SKIP_MIN_FRAMES = 6;
  */
 export const PALETTE_PER_LOSSLESS = 0.4;
 
-/** 1 MB＝1,048,576 位元組（F85） */
-export const MB = 1024 * 1024;
+/**
+ * 1 MB＝10⁶ 位元組（F85；2026-12-10 和全站的大小統一，以前 1,048,576）。4.8 MB＝4,800,000，
+ * 在 CCFOLIA 的圖片上限 5 MB（`@/ccfolia` 的 CCFOLIA_IMAGE_MAX_BYTES＝5,000,000）以內（以前 5,033,164.8 超過它）。
+ */
+export const MB = 1_000_000;
 export const TARGET_CHOICES: readonly number[] = [4.8, 2, 10];
 export const targetBytes = (mb: number): number => mb * MB;
 
@@ -216,5 +220,5 @@ export const scaledSize = (w: number, h: number, scale: number) => ({
 export const savingPercent = (orig: number, out: number): string =>
   Math.max(0, (1 - out / (orig || out || 1)) * 100).toFixed(1);
 
-/** MB，兩位小數（F81） */
-export const formatMb = (bytes: number): string => `${(bytes / MB).toFixed(2)} MB`;
+/** 大小（F81）：共用的 `formatLimitBytes`（MB 兩位小數、未滿 1 MB 時 KB 一位小數；2026-12-10 以前一律 MB、÷ 1,048,576） */
+export const formatMb = (bytes: number): string => formatLimitBytes(bytes);

@@ -16,7 +16,7 @@ import {
   normalizeRegion,
 } from '@/core/lyricfx';
 import { isLyricFileName, parseLyrics, stampLyrics } from '@/core/lyrics';
-import { ProjectFileError, resetToolStore } from '@/core/storage';
+import { ProjectFileError, pageImageSaves, resetToolStore } from '@/core/storage';
 import type { ToastOptions } from '@/ui';
 import { normalizeSettings, PROJECT_VERSION, type Settings } from './model';
 import { fontsToLoad, placementOf, planOf, styleOf } from './scene';
@@ -134,11 +134,24 @@ export async function syncBackground(id: string | null): Promise<void> {
   useSession.setState({ bg: bmp, bgId: id, bgState: 'ready' });
 }
 
-export async function addBackground(file: File): Promise<void> {
+export function addBackground(file: File): Promise<void> {
+  return pageImageSaves().track(addBackgroundNow(file));
+}
+
+async function addBackgroundNow(file: File): Promise<void> {
   if (busy()) return;
   try {
     const { ref, persisted } = await addImageFile(assets, file, { maxSide: 3840 });
     if (!persisted) notify({ title: S.toast.notPersisted, tone: 'warning' });
+    /*
+     * 畫面用的背景圖先換好（addImageFile 已經解碼過，這裡拿快取）再寫進設定：這段結束時匯出拿得到新背景
+     * （以前等設定改了之後的 effect 才換；同一張 syncBackground 不重做；2026-12-10）
+     */
+    const bmp = await assets.bitmap(ref.id).catch(() => undefined);
+    if (bmp) {
+      ++bgJob;
+      useSession.setState({ bg: bmp, bgId: ref.id, bgState: 'ready' });
+    }
     step((d) => {
       d.background.image = { id: ref.id, name: file.name || ref.name };
       d.background.kind = 'image';

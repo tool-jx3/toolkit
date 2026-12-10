@@ -1129,10 +1129,10 @@ export const S = {
     busyApply: '換成新的專案',
     defaultName: '讀入的房間',
     errors: {
-      'too-large': (mb: number) =>
-        `這個檔案超過 ${mb} MB，瀏覽器可能處理不了。請先在 CCFOLIA 把不用的圖片整理掉再匯出。`,
-      'too-large-unzipped': (mb: number) =>
-        `這個 ZIP 解開後超過 ${mb} MB，瀏覽器撐不住（也可能是刻意壓縮得很小的檔案），所以沒有解開。`,
+      'too-large': (size: string) =>
+        `這個檔案超過 ${size}，瀏覽器可能處理不了。請先在 CCFOLIA 把不用的圖片整理掉再匯出。`,
+      'too-large-unzipped': (size: string) =>
+        `這個 ZIP 解開後超過 ${size}，瀏覽器撐不住（也可能是刻意壓縮得很小的檔案），所以沒有解開。`,
       'not-zip': '這個檔案不是 ZIP，或檔案已經損壞。CCFOLIA 的房間資料要在房間設定裡匯出成 ZIP。',
       'project-file':
         '這是本工具的專案檔，不是 CCFOLIA 的房間 ZIP。請用「開啟專案檔」或「讀取」開啟。',

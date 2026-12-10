@@ -15,6 +15,7 @@ import {
   placedCrop,
   regionPixels,
 } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import {
   Button,
   cn,
@@ -29,6 +30,7 @@ import {
   Stage,
   TextInput,
   Toggle,
+  useAfterImageSaves,
   useStageScale,
   useToast,
 } from '@/ui';
@@ -81,16 +83,21 @@ const visibleRect = (
 async function choosePhotoFor(col: CardColumn, toast: ReturnType<typeof useToast>): Promise<void> {
   const [f] = await pickFiles({ accept: 'image/*' });
   if (!f) return;
-  try {
-    const { ref, persisted } = await addImageFile(assets, f, { maxSide: LIMITS.imageSide });
-    if (!persisted) toast({ title: S.imageNotSaved, tone: 'warning' });
-    actions.patchColumn(
-      col.id,
-      photoPatch(col, { id: ref.id, width: ref.width, height: ref.height }, f.name),
-    );
-  } catch {
-    toast({ title: S.decodeError(f.name), tone: 'danger' });
-  }
+  /* 選好之後存圖、放進欄的這段登記在 pageImageSaves（下載前會等它；2026-12-10） */
+  await pageImageSaves().track(
+    (async () => {
+      try {
+        const { ref, persisted } = await addImageFile(assets, f, { maxSide: LIMITS.imageSide });
+        if (!persisted) toast({ title: S.imageNotSaved, tone: 'warning' });
+        actions.patchColumn(
+          col.id,
+          photoPatch(col, { id: ref.id, width: ref.width, height: ref.height }, f.name),
+        );
+      } catch {
+        toast({ title: S.decodeError(f.name), tone: 'danger' });
+      }
+    })(),
+  );
 }
 
 /**
@@ -582,8 +589,11 @@ function PhotoAreas({
           const p = col.placement;
           const z = Math.min(LIMITS.cardZoom, Math.max(1, p.zoom * Math.exp(-e.deltaY * 0.0016)));
           const k = z / p.zoom;
-          actions.patchColumn(col.id, {
-            placement: fitCover({ ...p, zoom: z, x: u - (u - p.x) * k, y: v - (v - p.y) * k }),
+          const placement = fitCover({ ...p, zoom: z, x: u - (u - p.x) * k, y: v - (v - p.y) * k });
+          /* 連續的滾動（0.4 秒內）看滾輪事件的時間（timeStamp）併成一步，不是處理的時間（2026-12-10） */
+          useSettings.repeatStep(() => actions.patchColumn(col.id, { placement }), {
+            at: e.timeStamp,
+            key: `card-photo:${col.id}`,
           });
         };
         return (
@@ -695,6 +705,9 @@ export function CardPreview({
       setBusy(null);
     }
   };
+  /* 剛放進來的照片還在存時先等它換上，再用新的畫面下載（2026-12-10） */
+  const [savePngNow, pngWaiting] = useAfterImageSaves(savePng);
+  const [saveGifNow, gifWaiting] = useAfterImageSaves(saveGif);
   const copy = async () => {
     if (!anyColor) {
       setStatus({ tone: 'warning', text: S.cardNothing });
@@ -728,17 +741,17 @@ export function CardPreview({
         <Button
           variant="primary"
           icon={<Download />}
-          loading={busy === 'png'}
+          loading={busy === 'png' || pngWaiting}
           disabled={!!busy}
-          onClick={() => void savePng()}
+          onClick={() => void savePngNow()}
         >
           {S.cardSavePng}
         </Button>
         <Button
           icon={<Film />}
-          loading={busy === 'gif'}
+          loading={busy === 'gif' || gifWaiting}
           disabled={!!busy}
-          onClick={() => void saveGif()}
+          onClick={() => void saveGifNow()}
         >
           {S.cardSaveGif}
         </Button>

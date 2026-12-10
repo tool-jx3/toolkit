@@ -788,21 +788,26 @@ export function App() {
     const [file] = await pickFiles({ accept: 'image/*' });
     if (!file) return;
     setReplacing(true);
-    try {
-      if (!file.type.startsWith('image/')) throw new Error('not image');
-      const p = await prepareImage(file);
-      if (!p.persisted) disableAutosave(p.reason);
-      useBoard.endGesture();
-      editCharacter(id, (d) => {
-        d.imageId = p.imageId;
-        d.crop = p.crop;
-      });
-      setMessage(null);
-    } catch {
-      setMessage({ tone: 'danger', text: S.replaceFailed });
-    } finally {
-      setReplacing(false);
-    }
+    /* 選好之後存圖、換上的這段登記在 imageSaves：匯出 PNG、存專案檔前會等它（2026-12-10） */
+    await imageSaves.track(
+      (async () => {
+        try {
+          if (!file.type.startsWith('image/')) throw new Error('not image');
+          const p = await prepareImage(file);
+          if (!p.persisted) disableAutosave(p.reason);
+          useBoard.endGesture();
+          editCharacter(id, (d) => {
+            d.imageId = p.imageId;
+            d.crop = p.crop;
+          });
+          setMessage(null);
+        } catch {
+          setMessage({ tone: 'danger', text: S.replaceFailed });
+        } finally {
+          setReplacing(false);
+        }
+      })(),
+    );
   };
 
   /* ---------- 全部刪除（F47）、專案檔（F49、F50） ---------- */

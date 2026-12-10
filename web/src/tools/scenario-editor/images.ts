@@ -2,6 +2,7 @@
  * 圖片檔的讀入（F150、F165、F213）。
  */
 import { pickFiles, readAsDataUrl } from '@/core/files';
+import { pageImageSaves } from '@/core/storage';
 import { IMAGE_MAX_SIDE } from './model/image';
 
 export interface ReadImage {
@@ -54,11 +55,18 @@ export async function readImageFile(file: File): Promise<ReadImage> {
   }
 }
 
-/** 選一張圖片（取消時 null） */
+/**
+ * 選一張圖片（取消時 null）。選好之後讀圖、縮小的這段登記在 pageImageSaves（存檔前會等它；2026-12-10）：
+ * 呼叫的人拿到圖之後同步寫進內容，所以登記到下一輪（setTimeout 0）才結束，存檔不會插在讀好和寫進去之間。
+ */
 export async function pickImage(): Promise<ReadImage | null> {
   const [file] = await pickFiles({ accept: 'image/*' });
   if (!file) return null;
-  return readImageFile(file);
+  const read = readImageFile(file);
+  void pageImageSaves().track(
+    read.then((img) => new Promise<ReadImage>((done) => setTimeout(() => done(img), 0))),
+  );
+  return read;
 }
 
 /** 背景圖：不縮小（大小交給呼叫端確認） */
@@ -67,4 +75,5 @@ export async function pickRawImage(): Promise<File | null> {
   return file ?? null;
 }
 
-export const BG_WARN_BYTES = 2.5 * 1024 * 1024;
+/** 背景圖超過 2.5 MB 時先確認（1 MB＝10⁶；2026-12-10 以前 2.5 × 1024²） */
+export const BG_WARN_BYTES = 2_500_000;

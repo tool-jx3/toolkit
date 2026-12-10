@@ -50,6 +50,7 @@ import {
   EPUB_CHAPTER_SIZE_MAX,
   EPUB_CHAPTER_SIZE_MIN,
   FONT_SIZES,
+  KB_BYTES,
   type LcSettings,
   LINE_HEIGHTS,
   PAGE_WIDTHS,
@@ -397,8 +398,9 @@ function AvatarSection() {
   const custom = useS('customQuality');
   if (!source) return null;
   const total = totalAvatarBytes();
+  /* 1 MB 以上警告色、5 MB 以上錯誤色（1 MB＝10⁶，同顯示的 formatLimitBytes；2026-12-10 以前 1024²） */
   const tone =
-    total > 5 * 1024 * 1024 ? 'text-danger' : total > 1024 * 1024 ? 'text-warning' : 'text-success';
+    total > 5_000_000 ? 'text-danger' : total > 1_000_000 ? 'text-warning' : 'text-success';
   return (
     <Section
       title={S.avatar.title}
@@ -1104,7 +1106,7 @@ function SplitSection() {
       </FieldRow>
       {total > 0 && (
         <p className="m-0 text-xs text-warning" data-testid="split-warn">
-          {S.adv.splitWarn(Math.ceil(total / 1024))}
+          {S.adv.splitWarn(Math.ceil(total / KB_BYTES))}
         </p>
       )}
     </Section>

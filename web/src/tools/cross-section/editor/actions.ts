@@ -113,7 +113,11 @@ const editTrain = (fn: (t: Draft<Train>, d: Draft<SectionDoc>) => void): void =>
 
 /* ---------- 工具、檢視 ---------- */
 
-const locked = (): boolean => {
+/**
+ * PL 用（只能看）時通知「PL 用只能看」並回傳 true（呼叫端就不動作）。範例與新的、拖放開啟專案檔也走這裡
+ * （全站的 PL 檢視規則：會換掉內容的入口停用，2026-12-10）。
+ */
+export const locked = (): boolean => {
   if (useEditor.getState().audience !== 'player') return false;
   notify(S.msg.playerLocked, 'warning');
   return true;

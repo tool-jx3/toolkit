@@ -3,6 +3,7 @@
  * 同一批檔案的問題整理成一則通知（不是圖片、讀不出來、第二張以後沒有用、存不進瀏覽器）。
  */
 import { addImageFile, ImageLoadError, splitImageFiles } from '@/core/assets';
+import { pageImageSaves } from '@/core/storage';
 import { DEFAULT_IMAGE_SIZE } from './model';
 import { activeNow, assets, editActive, editHandout } from './store';
 import { S } from './strings';
@@ -19,8 +20,18 @@ export interface BatchNotice {
   tone: 'success' | 'warning' | 'danger' | 'info';
 }
 
-/** 用第一張圖片換上；附圖換上新的時大小回到 90 %、濾鏡回到原圖（同原作） */
-export async function loadImageFiles(
+/**
+ * 用第一張圖片換上；附圖換上新的時大小回到 90 %、濾鏡回到原圖（同原作）
+ * 選檔、拖放、貼上都走這裡（附圖、背景、QR 碼圖示）：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function loadImageFiles(
+  slot: ImageSlot,
+  files: readonly File[],
+): Promise<BatchNotice | null> {
+  return pageImageSaves().track(loadImageFilesNow(slot, files));
+}
+
+async function loadImageFilesNow(
   slot: ImageSlot,
   files: readonly File[],
 ): Promise<BatchNotice | null> {

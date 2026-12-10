@@ -164,7 +164,7 @@
 
 - **文字**：貼上或打字（換行 CR、CRLF 都當 LF）。
 - **圖片**：PNG（含 APNG）、JPEG、GIF、WebP，依檔頭判斷（副檔名、MIME 不對也收；AVIF、BMP 等不收，5. D3）。
-  大小不限，但超過 **5 MB（5 × 1024 × 1024 位元組）** 的會一直警告（CCFOLIA 的圖片上限）。
+  大小不限，但超過 **5 MB（5,000,000 位元組；**2026-12-10 共用層小修第二批**，以前 5 × 1024 × 1024）** 的會一直警告（CCFOLIA 的圖片上限，`@/ccfolia` 的 `CCFOLIA_IMAGE_MAX_BYTES`）。
 - **網址的圖**：`https://` 開頭、沒有空白字元。只記網址（瀏覽器不能讀別的網站的圖片內容），預覽用 `<img>` 顯示。
 - **專案檔**：本站的專案檔（ZIP：`project.json`＋`files/<資產 id（內容雜湊）>.<副檔名>`；3.8）；原作的專案檔（JSON：
   `{ tool: "scenario-text-maker", version: 2, state: { images: [{ id, kind, name, type, size, hash, credit, dataUrl | url }], speakers, script, opts, edited, confirmed } }`，
@@ -315,7 +315,7 @@ __data.json   {"meta":{"version":"1.1.0"},
     用在：…
 ```
 
-- 大小：未滿 1 MiB「round(位元組 ÷ 1024) KB」（至少 1），其餘「x.x MB」（÷ 1048576、一位小數）。
+- 大小：共用的 `formatBytes`（未滿 1,000「n B」、其餘 1 KB＝1,000、1 MB＝10⁶，100 以下一位小數；**2026-12-10 共用層小修第二批**，以前未滿 1 MiB「round(位元組 ÷ 1024) KB」〔至少 1〕、其餘「x.x MB」〔÷ 1048576〕）。圖片庫的資訊、說話者的警告與打包的「圖片清單.txt」同一種寫法（清單文字的大小那一行因此和原作不同）。
 - 檔名 3.8。
 
 ### 3.8 檔名與專案檔

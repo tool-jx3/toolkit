@@ -66,7 +66,6 @@ import {
   editLook,
   editToken,
   effectiveMode,
-  flushBurst,
   gesture,
   setPrefs,
   setTool,
@@ -1095,8 +1094,6 @@ function InteractionLayer({
     if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 1) return;
     if (!ready) return;
     e.preventDefault();
-    /* 剛滾過輪（還沒停下來算一步）：先結束那一步，這次拖曳才是新的一步 */
-    flushBurst();
     const blurred = releaseFocus();
     el.current?.focus({ preventScroll: true });
     try {
@@ -1465,13 +1462,15 @@ function InteractionLayer({
       e.preventDefault();
       const dy = e.deltaY || e.deltaX;
       const p = local(e.clientX, e.clientY);
+      /* 連續的滾動看滾輪事件的時間（timeStamp）併成一步，不是處理的時間 */
+      const at = e.timeStamp;
       const apply = () => {
         if (e.shiftKey) {
-          wheelRotate(Math.sign(dy) * (e.altKey ? 1 : 5));
+          wheelRotate(Math.sign(dy) * (e.altKey ? 1 : 5), at);
           return;
         }
         const factor = Math.exp(-dy * (e.altKey ? 0.0006 : Math.abs(dy) < 30 ? 0.01 : 0.0025));
-        wheelZoom(factor, (p.x - N / 2) / info.current.R, (p.y - N / 2) / info.current.R);
+        wheelZoom(factor, (p.x - N / 2) / info.current.R, (p.y - N / 2) / info.current.R, at);
       };
       /* 文字欄有焦點時：先讓它提交（它的手勢在 microtask 結束），再算這一次滾動，不會併成同一步 */
       if (releaseFocus()) queueMicrotask(apply);

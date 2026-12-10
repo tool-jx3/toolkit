@@ -5,6 +5,7 @@
  */
 import { packRoomImage, roomImageExt } from '@/ccfolia';
 import { filesInMemory } from '@/core/files';
+import { pageImageSaves } from '@/core/storage';
 import { addMaterial, autoRoomBackground } from './actions';
 import {
   ANIMATION_SCAN_BYTES,
@@ -141,8 +142,18 @@ export interface ImportOptions {
   busyTitle?: string;
 }
 
-/** 匯入檔案到素材一覽；結束時房間背景是空的就自動設定（F043） */
-export async function importFiles(
+/**
+ * 匯入檔案到素材一覽；結束時房間背景是空的就自動設定（F043）
+ * 素材區的拖放與選檔、視窗拖放、圖片選擇器的上傳都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function importFiles(
+  picked: readonly File[],
+  opts: ImportOptions = {},
+): Promise<ImportResult> {
+  return pageImageSaves().track(importFilesNow(picked, opts));
+}
+
+async function importFilesNow(
   picked: readonly File[],
   opts: ImportOptions = {},
 ): Promise<ImportResult> {

@@ -9,6 +9,7 @@ import { Copy, Crop, Link2, Minus, Plus, Smile, Trash2, Upload, X } from 'lucide
 import { Popover } from 'radix-ui';
 import { useState } from 'react';
 import { pickFiles } from '@/core/files';
+import { pageImageSaves } from '@/core/storage';
 import { Button, Field, IconButton, Section, Segmented, TextInput, Toggle, useToast } from '@/ui';
 import {
   borderFlags,
@@ -51,12 +52,15 @@ import { AutoNumber, Block, ColorPair, LiveText } from './widgets';
 
 const baseName = (name: string) => name.replace(/\.[^.]+$/, '').trim();
 
-/** 頭像換成一張圖（上傳、貼上、網址）；回傳錯誤訊息 */
-export async function setAvatarFromBlob(
-  id: number,
-  blob: Blob,
-  name?: string,
-): Promise<string | null> {
+/**
+ * 頭像換成一張圖（上傳、貼上、網址）；回傳錯誤訊息。
+ * 上傳、貼上、網址都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function setAvatarFromBlob(id: number, blob: Blob, name?: string): Promise<string | null> {
+  return pageImageSaves().track(setAvatarFromBlobNow(id, blob, name));
+}
+
+async function setAvatarFromBlobNow(id: number, blob: Blob, name?: string): Promise<string | null> {
   try {
     const { avatar, persisted } = await avatarFromBlob(blob, name);
     const useName = usePrefs.getState().data.nameFromFile && name ? baseName(name) : '';
@@ -155,8 +159,12 @@ function AvatarBlock({ c, ctx, sheet }: { c: Char; ctx: SheetCtx; sheet: Sheet }
     setBusy(true);
     setErr(null);
     try {
-      const blob = await fetchImage(u);
-      const m = await setAvatarFromBlob(c.id, blob, u.split(/[?#]/)[0].split('/').pop());
+      /* 讀網址、存圖、換上的這段一起登記在 pageImageSaves（匯出、存檔前會等它；2026-12-10） */
+      const m = await pageImageSaves().track(
+        fetchImage(u).then((blob) =>
+          setAvatarFromBlob(c.id, blob, u.split(/[?#]/)[0].split('/').pop()),
+        ),
+      );
       if (m === S.char.imageFail) setErr(S.char.urlFail);
       else {
         notify(m);

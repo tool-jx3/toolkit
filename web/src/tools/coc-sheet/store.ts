@@ -9,7 +9,7 @@ import { create } from 'zustand';
 import type { StateStorage } from 'zustand/middleware';
 import { createAssetStore, referencedAssetIds } from '@/core/assets';
 import type { ImageSaveFailure } from '@/core/image';
-import { createPendingWork, createPreviewStore, createToolStore } from '@/core/storage';
+import { createPreviewStore, createToolStore, pageImageSaves } from '@/core/storage';
 import {
   LEGACY_AUTOSAVE_KEY,
   LEGACY_SAVES_KEY,
@@ -50,8 +50,9 @@ export const assets = createAssetStore(TOOL_ID);
 /**
  * 正在背景存的頭像（2026-12-09）：裁切對話框按「套用」就關，新頭像存進資產庫、寫進角色卡這一段在背景跑。
  * 列印、匯出 PNG、存專案檔前先等它（拿到的才是剛套用的頭像）。
+ * 2026-12-10 起就是這一頁共用的 `pageImageSaves()`：選檔、拖放、貼上之後還在存的圖也一起等（沒有對話框的加圖）。
  */
-export const imageSaves = createPendingWork();
+export const imageSaves = pageImageSaves();
 
 /** 頭像存不進瀏覽器（只在這次開啟時有效）的原因 */
 export const usePortraitWarning = create<{ reason: ImageSaveFailure | null }>(() => ({
@@ -131,6 +132,8 @@ export interface ViewState {
   pngScale: number;
   /** 匯出的 PNG 嵌入角色卡（2026-12-05；只在開著時有這個欄位） */
   pngEmbed?: true;
+  /** 整形聊天面板的選項（2026-12-10；只在和預設不同時有這個欄位，讀的時候用 sanitizeFormatOptions 整理） */
+  paletteFormat?: unknown;
 }
 
 const viewSaved = readLocal(VIEW_KEY) !== null;

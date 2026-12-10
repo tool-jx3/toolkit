@@ -418,9 +418,9 @@ export const TOOL_DOCS = {
     readme:
       '在瀏覽器填好 CoC 調查員角色卡（支援 7 版與 6 版）：屬性、HP、SAN、DB、移動力與技能點數自動算，可以管理多張角色卡、裁切頭像，印成 A4 兩頁或存成 PDF、PNG，也能複製成 CCFOLIA 角色',
     sources:
-      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（參照式聊天面板）',
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（參照式聊天面板）、[curryudondon/trpg-palette-format](https://github.com/curryudondon/trpg-palette-format)、[Ndo-trpg/CoC6-](https://github.com/Ndo-trpg/CoC6-)（整形聊天面板）',
     attribution:
-      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板、6 版模式、多個傷害式、成長紀錄、PNG 嵌入、讀回 CCFOLIA）',
+      '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板、6 版模式、多個傷害式、成長紀錄、PNG 嵌入、讀回 CCFOLIA）、[curryudondon/trpg-palette-format](https://github.com/curryudondon/trpg-palette-format)、[Ndo-trpg/CoC6-](https://github.com/Ndo-trpg/CoC6-)（都未授權；整形聊天面板的功能參考）',
     legacy: '`6b497bd`',
   },
   'house-rules': {
@@ -712,6 +712,14 @@ export const TOOL_DOCS = {
     attribution:
       '[Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker)（MIT；內建的遭遇表等「All non-SRD content reserved」的內容不沿用；5e 的 XP 數值取自 SRD 5.2.1，CC BY 4.0）',
   },
+  'coc-chase': {
+    readme:
+      '《克蘇魯的呼喚》7 版追逐的 KP 面板：速度檢定與開始前的逃脫、地點軌（朗讀文字、地點之間的險境與障礙、隨機險境）、依 DEX 的行動順序與對抗 DEX、移動行動與欠下的行動、謹慎的獎勵骰、衝突、載具的全速前進與衝撞、乘客導航、中途加入；另有《Keeper Companion》的移動點數簡易規則（失去 1D6、花幸運、孤注一擲）。面板內擲骰，或複製 CCFOLIA 的擲骰指令讓玩家擲、再填回骰值；每一步寫進日誌、都能復原；常用的人物與載具存進卡庫（也能貼上 CCFOLIA 的角色資料），地點與 NPC 存成準備檔，讀得懂 coc-chase-manager 的檔案',
+    sources:
+      '[mkapornaky/coc-chase-manager](https://github.com/mkapornaky/coc-chase-manager)、[ModifyGG-cyber/coc7-mvp-chase](https://github.com/ModifyGG-cyber/coc7-mvp-chase)（簡易規則）',
+    attribution:
+      '[mkapornaky/coc-chase-manager](https://github.com/mkapornaky/coc-chase-manager)（MIT；標準規則）、[ModifyGG-cyber/coc7-mvp-chase](https://github.com/ModifyGG-cyber/coc7-mvp-chase)（MIT；簡易規則）；規則速查與範例本站自己寫',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
@@ -750,7 +758,7 @@ export const ORDER = {
     'mystery-cast', 'qr-maker', 'color-palette', 'acrylic-goods', 'video-anim', 'gif-combiner', 'music-frame',
     'ambience-mixer', 'geo-bloom', 'vhs-frame', 'coc-dice', 'coc-sheet', 'coc-npc', 'npc-names',
     'house-rules', 'grid-maker', 'range-ruler', 'map-editor', 'floor-plan', 'world-map', 'tile-map',
-    'combat-tracker', 'explore-turns', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',
+    'combat-tracker', 'explore-turns', 'coc-chase', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',
     'ccfolia-batch', 'char-cutin', 'cross-section', 'jizura', 'fantasy-map', 'anime-rig',
     'coc-typesetter', 'apng-wipe', 'scenario-editor', 'obs-tachie', 'bg-motion', 'screenshot-fx',
     'map-fx', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',

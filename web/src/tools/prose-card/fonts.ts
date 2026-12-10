@@ -67,7 +67,7 @@ export class FontFileError extends Error {}
 
 /** 加入字型檔（大小上限 40 MB）；回傳字型的名稱 */
 export async function addFontFile(file: File): Promise<string> {
-  if (file.size > FONT_MAX_MB * 1024 * 1024) throw new FontFileError(S.fontTooBig(FONT_MAX_MB));
+  if (file.size > FONT_MAX_MB * 1_000_000) throw new FontFileError(S.fontTooBig(FONT_MAX_MB));
   let meta: UploadedFont;
   try {
     meta = await uploadFont(file);

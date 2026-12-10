@@ -20,6 +20,7 @@ import {
 } from 'react';
 import { useAssetImage } from '@/core/assets';
 import { copyImage } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import {
   Button,
   cn,
@@ -30,6 +31,7 @@ import {
   IconButton,
   Stage,
   Toggle,
+  useNextCommit,
   useToast,
   useWebpSupport,
 } from '@/ui';
@@ -82,6 +84,7 @@ import {
   useDoc,
   useLive,
   usePrefs,
+  WHEEL_MERGE_MS,
 } from './store';
 import { S } from './strings';
 import { THEMES } from './themes';
@@ -392,13 +395,20 @@ function Screen({ ref }: { ref: Ref<ScreenHandle> }) {
   const drag = useRef<{ x: number; y: number; view: BgView; id: number } | null>(null);
   const [grabbing, setGrabbing] = useState(false);
   const pendingView = useRef<BgView | null>(null);
+  /* 還沒套用的滾輪：第一下與最後一下的時間（事件的 timeStamp） */
+  const pendingWheel = useRef<{ from: number; at: number } | null>(null);
   const viewRaf = useRef(0);
   const flushView = () => {
     if (viewRaf.current) cancelAnimationFrame(viewRaf.current);
     viewRaf.current = 0;
     const v = pendingView.current;
+    const w = pendingWheel.current;
     pendingView.current = null;
-    if (v) setView(v);
+    pendingWheel.current = null;
+    if (!v) return;
+    /* 滾輪：連續的滾動看事件的時間併成一步（同一個畫面更新裡的好幾下一起套用：第一下和上一下比）；拖曳在手勢裡 */
+    if (w) useDoc.repeatStep(() => setView(v), { at: w.at, from: w.from, ms: WHEEL_MERGE_MS });
+    else setView(v);
   };
   const queueView = (v: BgView) => {
     pendingView.current = v;
@@ -421,6 +431,8 @@ function Screen({ ref }: { ref: Ref<ScreenHandle> }) {
     const d = docNow();
     if (!d.bg || prefsNow().locked || (e.pointerType === 'mouse' && e.button !== 0)) return;
     if (drag.current) return;
+    /* 還沒套用的滾輪先套用：不併進這次拖曳 */
+    flushView();
     e.currentTarget.setPointerCapture?.(e.pointerId);
     gesture.begin();
     drag.current = {
@@ -454,10 +466,17 @@ function Screen({ ref }: { ref: Ref<ScreenHandle> }) {
     const el = surface.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      const d = docNow();
-      if (!d.bg || prefsNow().locked || e.ctrlKey || e.metaKey) return;
+      if (!docNow().bg || prefsNow().locked || e.ctrlKey || e.metaKey) return;
       e.preventDefault();
-      const v = pendingView.current ?? d.view;
+      /*
+       * 連續的滾動看滾輪事件的時間（timeStamp）併成一步，不是處理的時間（2026-12-10）。
+       * 還沒套用的那幾下和這一下相隔超過 0.4 秒（主執行緒卡住、排在同一個畫面更新）：先把前面的套用掉，這一下另算
+       */
+      const t = e.timeStamp;
+      const w = pendingWheel.current;
+      if (w && t - w.at > WHEEL_MERGE_MS) flushView();
+      pendingWheel.current = { from: pendingWheel.current?.from ?? t, at: t };
+      const v = pendingView.current ?? docNow().view;
       queueView(zoomView(v, v.zoom * (e.deltaY < 0 ? WHEEL_ZOOM : 1 / WHEEL_ZOOM)));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
@@ -465,6 +484,8 @@ function Screen({ ref }: { ref: Ref<ScreenHandle> }) {
   }, []);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    /* 還沒套用的滾輪先套用（按鍵從套用後的位置算，不會被晚到的滾輪蓋掉） */
+    flushView();
     const d = docNow();
     if (!d.bg || prefsNow().locked || e.ctrlKey || e.metaKey || e.altKey) return;
     const step = e.shiftKey ? KEY_STEP_BIG : KEY_STEP;
@@ -635,6 +656,7 @@ export function Preview({
   onSample: () => void;
 }) {
   const toast = useToast();
+  const nextCommit = useNextCommit();
   const prefs = usePrefs((p) => p.data);
   const doc = useDoc((st) => st.data);
   const page = useLive((l) => l.page);
@@ -699,6 +721,27 @@ export function Preview({
   );
 
   const copy = async () => {
+    /*
+     * 剛換的背景、臉圖還在存時：先等它換上、畫面拿到新圖再做（剪貼簿收的是 promise，等的期間不會失去手勢；2026-12-10）
+     */
+    const wait = imageSavesToWait();
+    if (wait) {
+      const r = await copyImage(
+        (async () => {
+          if (!(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+          await nextCommit();
+          const now = handle.current?.images();
+          if (!now?.bg) throw new Error(S.needBackground);
+          return pngBlob(docNow(), useLive.getState().page, now, Math.min(3, prefsNow().scale));
+        })(),
+      );
+      toast(
+        r.ok
+          ? { title: S.copied, tone: 'success', replace: true }
+          : { title: S.copyFailed, tone: 'warning', replace: true },
+      );
+      return;
+    }
     const imgs = handle.current?.images();
     if (!imgs?.bg) {
       toast({ title: S.needBackground, tone: 'warning', replace: true });

@@ -26,7 +26,9 @@ export function EditorBar() {
         size="sm"
         variant="primary"
         icon={<LayoutTemplate />}
-        onClick={() => setEditor({ startOpen: true })}
+        onClick={() => {
+          if (!act.locked()) setEditor({ startOpen: true });
+        }}
         data-testid="open-start"
       >
         {S.bar.start}

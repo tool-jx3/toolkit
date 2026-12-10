@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { loadAssetBitmaps, useAssetBitmaps } from '@/core/assets';
 import { downloadBlob } from '@/core/files';
 import { drawScene, type HitRegion, hitRegionAt } from '@/core/scene';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Button, isEditableTarget, Notice, Segmented, Stage, useToast, WindowDrop } from '@/ui';
 import { LayoutCanvas } from '@/ui/LayoutCanvas';
 import { layoutView, viewFontUses } from './course';
@@ -191,6 +192,9 @@ function ExportBar({ width: baseW, height: baseH }: { width: number; height: num
   const download = async () => {
     setBusy(true);
     try {
+      /* 剛放進來、還在存的圖先寫進內容（沒有時不等；2026-12-10） */
+      const wait = imageSavesToWait();
+      if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
       const now = reviewNow();
       const images = await loadAssetBitmaps(assets, imageIds(now));
       const want = usePrefs.getState().data.scale;

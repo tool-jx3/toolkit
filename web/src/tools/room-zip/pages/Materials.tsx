@@ -36,7 +36,7 @@ import { addFavorite, ensureMaterial, removeFavorite, takeFavorite } from '../li
 import {
   brokenImages,
   filterMaterials,
-  formatMb,
+  formatKb,
   isMaterialUsed,
   sizeTotals,
   TAG_LABELS,
@@ -97,7 +97,7 @@ export function MaterialsPage() {
       n(
         S.importHeavyTitle,
         'warning',
-        S.importHeavy(r.heavy.map((m) => `・${m.label}（${formatMb(m.after)}）`).join('\n')),
+        S.importHeavy(r.heavy.map((m) => `・${m.label}（${formatKb(m.after)}）`).join('\n')),
       );
   };
 

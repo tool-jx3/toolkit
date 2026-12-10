@@ -3,6 +3,7 @@
  * 使用處清單（F063）、引用的取代與清除（F128、D2）、遺失圖片（3.2.12、F279、F280）。
  */
 import { isRoomImageName } from '@/ccfolia';
+import { formatBytes } from '@/core/files';
 import { type Material, NAMES, type Project, TAGS, type Tag } from './model';
 import { isExternalUrl, isImageKey } from './roomFields';
 
@@ -67,15 +68,11 @@ export function isAnimatedImage(head: Uint8Array, mime: string, fileName = ''): 
   return false;
 }
 
-/** 容量（F046）：未滿 1 KB「n B」、KB 不帶小數、MB 一位小數（1 KB＝1024 B） */
-export function formatKb(n: number): string {
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(0)} KB`;
-  return `${(n / 1024 / 1024).toFixed(1)} MB`;
-}
-
-/** MB，一位小數（F044 的大型動態圖提醒） */
-export const formatMb = (n: number): string => `${Math.round((n / 1048576) * 10) / 10} MB`;
+/**
+ * 容量（F046、F044 的大型動態圖提醒）：共用的 `formatBytes`（1 KB＝1,000、1 MB＝10⁶ 位元組；2026-12-10 以前自己以 1024 算，
+ * 「n B」、KB 不帶小數、MB 一位小數）
+ */
+export const formatKb = (n: number): string => formatBytes(n);
 
 /** 容量合計（F046）：原始合計 → 處理後合計（減少 N%） */
 export function sizeTotals(materials: readonly Material[]) {
@@ -85,10 +82,10 @@ export function sizeTotals(materials: readonly Material[]) {
   return { before, after, saved };
 }
 
-/** 大型動態圖（F044：> 2 MiB） */
-export const LARGE_ANIMATION_BYTES = 2 * 1024 * 1024;
-/** 淡入淡出動態圖的結果提示（F102：> 1 MiB） */
-export const LARGE_FADE_BYTES = 1024 * 1024;
+/** 大型動態圖（F044：> 2 MB＝2,000,000 位元組；2026-12-10 以前 2 × 1024²） */
+export const LARGE_ANIMATION_BYTES = 2_000_000;
+/** 淡入淡出動態圖的結果提示（F102：> 1 MB＝1,000,000 位元組，同 CCFOLIA 切入的上限；2026-12-10 以前 1024²） */
+export const LARGE_FADE_BYTES = 1_000_000;
 
 export const tagsLabel = (m: Material): string => m.tags.map((t) => TAG_LABELS[t]).join('・');
 

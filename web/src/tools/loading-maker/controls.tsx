@@ -184,7 +184,7 @@ export function ImageSetDrop({
 }: {
   label: string;
   set: ImageSet | null;
-  onFiles: (files: File[]) => void;
+  onFiles: (files: File[]) => unknown;
   onRemove: () => void;
   emptyHint: string;
   testId: string;

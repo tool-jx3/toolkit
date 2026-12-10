@@ -205,7 +205,7 @@ test.describe('一般操作', () => {
     await fileInput(page).setInputFiles([file('m1280.png', await pngOf(1280, 720, [40, 80, 160]))]);
     await expect(info(page)).toContainText('m1280.png');
     await expect(info(page)).toContainText('1280 × 720 px');
-    await expect(info(page)).toContainText(/約 \d+ KB/);
+    await expect(info(page)).toContainText(/約 [\d.]+ KB/);
     await expect(status(page)).toContainText('已載入圖片。畫質設為「標準」、原始尺寸。');
     await expect(page.getByTestId('preview-empty')).toHaveCount(0);
     expect(await isPlaying(page)).toBe(false);
@@ -226,7 +226,8 @@ test.describe('一般操作', () => {
 
   test('自動畫質與尺寸：依最大的檔案（狀態列與選單寫改畫質之後的像素）', async ({ page }) => {
     const errors = await open(page);
-    const mb = 1024 * 1024;
+    /* 1 MB＝10⁶ 位元組（自動畫質的門檻 1、3、6 MB；2026-12-10 以前 1024²） */
+    const mb = 1_000_000;
     const base = await pngOf(1240, 900, [90, 90, 90]);
     await fileInput(page).setInputFiles([
       file('big.png', await pngOf(1240, 900, [90, 90, 90], 1.2 * mb - base.length)),
@@ -556,7 +557,8 @@ test.describe('匯出', () => {
   }) => {
     const errors = await open(page);
     /* 自動比例照原作用「改畫質之前」（標準）的尺寸表打分：1199 × 1020 → 1:1（輕量的 800 × 800） */
-    const mb = 1024 * 1024;
+    /* 1 MB＝10⁶ 位元組（自動畫質的門檻 1、3、6 MB；2026-12-10 以前 1024²） */
+    const mb = 1_000_000;
     const base = await pngOf(1199, 1020, [90, 90, 90]);
     await fileInput(page).setInputFiles([
       file('big3.png', await pngOf(1199, 1020, [90, 90, 90], 3.1 * mb - base.length)),
@@ -1460,7 +1462,8 @@ test.describe('圖片切換模式', () => {
     await expect(capMb).toHaveValue('0.1');
     await exportAs(page, 'WebP');
     const log = await page.evaluate(() => (window as unknown as DW).__bgMotion.deckLastExport());
-    const limit = 0.1 * 1024 * 1024;
+    /* 1 MB＝10⁶ 位元組（2026-12-10；以前 1,048,576） */
+    const limit = 0.1 * 1_000_000;
     expect(log.length).toBeGreaterThanOrEqual(4);
     expect(log.length).toBeLessThanOrEqual(8);
     expect(log[0]).toMatchObject({ fps: 15, width: 320, height: 180 });

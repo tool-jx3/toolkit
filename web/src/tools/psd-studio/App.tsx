@@ -27,7 +27,7 @@ import {
 } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { naturalCompare } from '@/core/files';
-import { resetToolStore, useSaveStatus, useUndoRedo } from '@/core/storage';
+import { pageImageSaves, resetToolStore, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   Button,
   cn,
@@ -536,7 +536,8 @@ export function App() {
   };
   const updateGlobal = (fn: (g: GlobalAdjust) => GlobalAdjust) =>
     patch({ global: fn(sanitizeSettings(useSettings.getState().data).global) });
-  const onFiles = (files: File[]) => void handleFiles(ctx(), files);
+  /* 讀檔、放進工作區的這段登記在 pageImageSaves：存專案檔、匯出前會等它（2026-12-10） */
+  const onFiles = (files: File[]) => void pageImageSaves().track(handleFiles(ctx(), files));
 
   const tabLabel =
     w.mode === 'room' ? S.tabLayout.room : w.mode === 'psd' ? S.tabLayout.psd : S.tabLayout.other;
@@ -597,8 +598,12 @@ export function App() {
           curves={st.global.curves}
           channel={st.curveChannel}
           onChannel={(curveChannel) => patch({ curveChannel })}
-          onChange={(ch, pts) =>
-            updateGlobal((g) => ({ ...g, curves: { ...g.curves, [ch]: pts } }))
+          onChange={(ch, pts, nudge) =>
+            /* 方向鍵移動控制點：連按（0.4 秒內）看按鍵的時間併成一步，同一個控制點才併（2026-12-10） */
+            useSettings.repeatStep(
+              () => updateGlobal((g) => ({ ...g, curves: { ...g.curves, [ch]: pts } })),
+              { at: nudge?.at, key: nudge ? `curve:${ch}:${nudge.point}` : undefined },
+            )
           }
         />
       </Section>

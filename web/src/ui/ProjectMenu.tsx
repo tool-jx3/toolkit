@@ -4,13 +4,14 @@
  * 檔名、確認與重設的文字可以換；存檔／開啟的結果也可以交給工具（onNotify、onSaved、onLoadError、
  * onLoad 的第四個參數），讓工具寫進自己的狀態列。不是這個工具的專案檔時可以先交給工具（onForeignFile，例如讀原作的檔案）。
  * 版本比 maxVersion（預設＝version）新的專案檔不開、說明原因（讀檔後、確認之前；目前的內容不動）。
- * 剛套用、還在背景存的圖：給 pending 時存檔前先等它（2026-12-09）。
+ * 剛套用、還在背景存的圖：給 pending 時存檔前先等它（2026-12-09）；這一頁的加圖（`pageImageSaves()`：選檔、拖放、貼上
+ * 之後還在存的圖）一律先等（2026-12-10），等完用最新的 getData／getFiles（有圖時才給 getFiles 的工具也存得到圖）。
  */
 import { ChevronDown, FolderOpen, RotateCcw, Save } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 import { downloadBytes, downloadText, fileNameWithExt, pickFiles, readAsBytes } from '@/core/files';
-import { PENDING_STALLED_NOTICE, type PendingWork } from '@/core/storage/pending';
+import { PENDING_STALLED_NOTICE, type PendingWork, pageImageSaves } from '@/core/storage/pending';
 import {
   type ParsedProject,
   type ProjectBinary,
@@ -25,6 +26,7 @@ import { buttonClass } from './Button';
 import { cn } from './cn';
 import { type ConfirmOptions, useConfirm } from './Dialog';
 import { useToast } from './Toast';
+import { useNextCommit } from './useNextCommit';
 
 /** 專案選單的結果通知（給了 onNotify 時改用它，不跳通知；工具可以寫進自己的狀態列） */
 export interface ProjectNotice {
@@ -152,6 +154,8 @@ export interface ProjectMenuProps<T> {
    * 有還沒結束的工作時先等它（旁邊顯示「準備專案檔中…」），再做 beforeSave、getFiles、getData；沒有時和以前一樣。
    * 等到上限（createPendingWork 的 timeoutMs，預設 30 秒）還沒好時照存，跳一則提示（PENDING_STALLED_NOTICE）。
    * 2026-12-09 新增（套用後馬上存檔拿到套用前的內容），不給時行為不變。
+   * 這一頁的加圖（`pageImageSaves()`，共用拖放區自動登記）不必給，一律先等（2026-12-10）；等過之後用下一次畫面更新的
+   * getData、getFiles、beforeSave、檔名（工具的閉包換成加圖後的那一份）。
    */
   pending?: PendingWork;
   className?: string;
@@ -224,17 +228,31 @@ export function ProjectMenu<T>({
   const confirm = useConfirm();
   const toast = useToast();
   const [busy, setBusy] = useState<'save' | 'open' | null>(null);
+  /* 存檔用的工具回呼：等過背景工作之後讀最新的一份（下一次畫面更新傳下來的） */
+  const live = useRef({ getData, getFiles, beforeSave, exactFileName, saveFileName, fileNameFor });
+  live.current = { getData, getFiles, beforeSave, exactFileName, saveFileName, fileNameFor };
+  const nextCommit = useNextCommit();
 
   const save = async () => {
-    /* 剛套用、還在背景存的圖先寫進內容（沒有時不等）；等到上限還沒好就照存、提示可能不含它 */
-    if (pending && pending.status() !== 'idle') {
+    /*
+     * 剛套用、剛加進來還在背景存的圖先寫進內容（沒有時不等，和以前一樣在同一輪存檔）；
+     * 等到上限還沒好就照存、提示可能不含它
+     */
+    const works = [...new Set([pending, pageImageSaves()])].filter(
+      (w): w is PendingWork => !!w && w.status() !== 'idle',
+    );
+    if (works.length) {
       setBusy('save');
       try {
-        if (!(await pending.settled())) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+        const done = await Promise.all(works.map((w) => w.settled()));
+        if (done.includes(false)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+        await nextCommit();
       } finally {
         setBusy(null);
       }
     }
+    const { getData, getFiles, beforeSave, exactFileName, saveFileName, fileNameFor } =
+      live.current;
     const blocked = beforeSave?.();
     if (blocked) {
       toast({ title: blocked, tone: 'warning' });
@@ -373,7 +391,9 @@ export function ProjectMenu<T>({
 
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <span role="status" className="hidden text-xs text-muted sm:inline">
+      {/* 等寬數字：時間變了寬度也不變，左邊的復原／重做不會跟著左右移（網站用的 Noto Sans TC 數字本來就等寬，
+          Inter 這類數字不等寬的後備字型才看得出差別；2026-12-10） */}
+      <span role="status" className="hidden text-xs text-muted tabular-nums sm:inline">
         {busy === 'open'
           ? '讀取專案檔中…'
           : busy === 'save'

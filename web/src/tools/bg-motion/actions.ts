@@ -4,6 +4,7 @@
  */
 import { moveItem } from '@/core/compose';
 import { canvasToBlob, loadImage } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import type { ToastOptions } from '@/ui';
 import { EFFECTS, type EffectId, isFade, isSwitch } from './effects';
 import { autoFileBase, autoOutput, effectiveFileBase, outputSize, sourceBaseName } from './logic';
@@ -67,8 +68,15 @@ function switchHint(effect: EffectId, count: number, filter: FilterChoice): stri
 
 let seq = 0;
 
-/** 載入一批圖片（取代原本的整組）；有任何一張讀不到就整批不載入 */
-export async function loadFiles(files: readonly File[]): Promise<boolean> {
+/**
+ * 載入一批圖片（取代原本的整組）；有任何一張讀不到就整批不載入。
+ * 解碼、換上的這段登記在 pageImageSaves（匯出前會等它；2026-12-10）。
+ */
+export function loadFiles(files: readonly File[]): Promise<boolean> {
+  return pageImageSaves().track(loadFilesNow(files));
+}
+
+async function loadFilesNow(files: readonly File[]): Promise<boolean> {
   const list = files.filter((f) => String(f.type || '').startsWith('image/'));
   if (!list.length) {
     setStatus('warning', S.status.selectImage);

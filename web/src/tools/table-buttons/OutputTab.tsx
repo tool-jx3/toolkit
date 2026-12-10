@@ -6,6 +6,7 @@ import { Download, FileArchive, FileText, FolderInput, Image as ImageIcon } from
 import { useMemo, useState } from 'react';
 import type { RoomZipProblem } from '@/ccfolia';
 import { downloadBlob, downloadText, readAsBytes } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import {
   Button,
   Field,
@@ -17,6 +18,7 @@ import {
   Segmented,
   TextOutputPanel,
   Toggle,
+  useAfterImageSaves,
   useToast,
 } from '@/ui';
 import {
@@ -105,6 +107,19 @@ function ImagesSection() {
       setBusy(false);
     }
   };
+  /* 剛換的按鈕圖片還在存時先等它換上，再用新的內容畫（2026-12-10） */
+  const [downloadPngNow, pngWaiting] = useAfterImageSaves(() =>
+    t
+      ? run(async () => {
+          downloadBlob(await renderTablePng(t, quality), `${fileBase(t)}.png`);
+        })
+      : undefined,
+  );
+  const [downloadZipNow, zipWaiting] = useAfterImageSaves(() =>
+    run(async () => {
+      downloadBlob(await tablesPngZip(tables, quality), S.output.zipName);
+    }),
+  );
   return (
     <Section title={S.output.imagesSection} persistKey="table-buttons:out-images">
       <div className="flex flex-col gap-3">
@@ -127,12 +142,8 @@ function ImagesSection() {
             variant="secondary"
             icon={<ImageIcon />}
             disabled={!t || busy}
-            onClick={() =>
-              t &&
-              run(async () => {
-                downloadBlob(await renderTablePng(t, quality), `${fileBase(t)}.png`);
-              })
-            }
+            loading={pngWaiting}
+            onClick={() => void downloadPngNow()}
           >
             {S.output.downloadPng}
           </Button>
@@ -140,12 +151,8 @@ function ImagesSection() {
             variant="secondary"
             icon={<FileArchive />}
             disabled={!tables.length || busy}
-            loading={busy}
-            onClick={() =>
-              run(async () => {
-                downloadBlob(await tablesPngZip(tables, quality), S.output.zipName);
-              })
-            }
+            loading={busy || zipWaiting}
+            onClick={() => void downloadZipNow()}
           >
             {S.output.downloadZip}
           </Button>
@@ -179,6 +186,9 @@ function RoomSection() {
     setBusy('room');
     setError('');
     try {
+      /* 剛換的按鈕圖片還在存時先寫進內容（沒有時不等；2026-12-10） */
+      const wait = imageSavesToWait();
+      if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
       const d = docNow();
       const out = await buildPanelRoomZip(await panelExports(d, d.output.quality), panelOptions(d));
       downloadBlob(new Blob([out.bytes], { type: 'application/zip' }), S.output.roomName);
@@ -200,6 +210,9 @@ function RoomSection() {
     setBusy('append');
     setError('');
     try {
+      /* 同上（拖放的是要接上去的房間 ZIP，不是加圖：拖放區不登記這段，見下面的 onFiles） */
+      const wait = imageSavesToWait();
+      if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
       const d = docNow();
       const list = await panelExports(d, d.output.quality);
       const r = await appendPanelsToRoomZip(await readAsBytes(file), list, panelOptions(d));
@@ -266,7 +279,7 @@ function RoomSection() {
           <h3 className="text-sm font-semibold">{S.output.appendTitle}</h3>
           <p className="text-xs text-muted">{S.output.appendLead}</p>
           <FileDrop
-            onFiles={onAppend}
+            onFiles={(f) => void onAppend(f)}
             accept=".zip,application/zip"
             label={S.output.appendDrop}
             buttonLabel={S.output.appendPick}

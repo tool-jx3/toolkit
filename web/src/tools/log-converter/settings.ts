@@ -431,6 +431,12 @@ export const ILLUSTRATION_QUALITY = 0.9;
 
 /* ---------- 分割（3.9） ---------- */
 
+/**
+ * 「每檔 N KB」與頭像大小的 1 KB（位元組）：1,000（2026-12-10 和全站的大小統一成 10⁶ 為 1 MB；以前 1024，
+ * 同樣的設定切點會稍微提早）
+ */
+export const KB_BYTES = 1000;
+
 export interface SplitRule {
   method: SplitMethod;
   value: number;

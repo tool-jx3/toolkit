@@ -52,6 +52,7 @@ export type ToolStore<T> = UseBoundStore<StoreApi<ToolState<T>>> & {
    * 不然記成新的一步（不和前後的變更合併）。沒有變化的那一下（例如夾在邊上）不開始一串。手勢中（拖曳、滑桿）併進手勢。
    * 畫面重畫慢、主執行緒卡住時按鍵處理得晚，處理的間隔可能超過 `ms`；照按鍵的節奏算就不會一下變成一步（2026-12-09）。
    * `at` 沒給（滑鼠拖曳、按鈕、程式）時直接做，和沒有用 repeatStep 一樣（照 coalesceMs 看處理的時間）。
+   * 好幾下合在一起套用（同一個畫面更新裡的連續滾輪）時，`from` 給第一下、`at` 給最後一下的時間（2026-12-10）。
    */
   repeatStep: (change: () => void, input: RepeatInput) => void;
   /** 結束這一串連續的輸入（換頁、換選取之後的下一下另算一步） */
@@ -62,6 +63,11 @@ export type ToolStore<T> = UseBoundStore<StoreApi<ToolState<T>>> & {
 export interface RepeatInput {
   /** 輸入的時間：事件的 `timeStamp`（和 `performance.now()` 同一個基準，毫秒）；沒給時直接做 */
   at?: number;
+  /**
+   * 好幾下合在一起套用時（例：同一個畫面更新裡的連續滾輪只套用一次）第一下的時間：和這一串的上一下比的是它，
+   * 記下來給下一下比的是 `at`（最後一下）。不給時＝`at`（2026-12-10）
+   */
+  from?: number;
   /** 和上一下相隔這麼久以內併成一步（毫秒；不給時用 store 的 `coalesceMs`） */
   ms?: number;
   /** 改的對象（換了對象另算一串；不給時不分） */
@@ -312,21 +318,29 @@ export function createToolStore<T extends object>(
     gesture.active = true;
     gesture.past = null;
   };
-  out.endGesture = () => {
-    if (!gesture.active) return;
+  /** 結束手勢；回傳有沒有記成一步 */
+  const closeGesture = (): boolean => {
+    if (!gesture.active) return false;
     gesture.active = false;
     const past = gesture.past;
     gesture.past = null;
     const current = { data: out.getState().data };
+    let saved = false;
     /* 內容相同（例：打字之後用瀏覽器原生的復原改回原樣）時不記這一步，不會留下一步沒有變化的復原 */
-    if (past && !sameData(past.data, current.data) && out.temporal.getState().isTracking)
+    if (past && !sameData(past.data, current.data) && out.temporal.getState().isTracking) {
       saveStep?.(past, undefined, current, undefined);
+      saved = true;
+    }
     last = 0;
+    return saved;
+  };
+  out.endGesture = () => {
+    closeGesture();
   };
   out.inGesture = () => gesture.active;
   /* 連續的輸入（repeatStep）：這一串最後一下的時間、對象、做完之後的內容（內容不同＝中間有別的變更） */
   let repeat: { at: number; key: string | undefined; data: T } | null = null;
-  out.repeatStep = (change, { at, ms = coalesceMs, key }) => {
+  out.repeatStep = (change, { at, from, ms = coalesceMs, key }) => {
     const run = repeat;
     repeat = null;
     if (at === undefined || gesture.active) {
@@ -334,7 +348,9 @@ export function createToolStore<T extends object>(
       return;
     }
     const before = out.getState().data;
-    if (run && run.data === before && run.key === key && at >= run.at && at - run.at <= ms) {
+    /* 合在一起套用的好幾下：拿第一下和上一下比 */
+    const first = from === undefined ? at : Math.min(from, at);
+    if (run && run.data === before && run.key === key && first >= run.at && first - run.at <= ms) {
       /* 接著上一下：不記新的一步（併進這一串的第一步）；已經暫停記錄（呼叫端的 untracked）時照舊 */
       const t = out.temporal.getState();
       const tracking = t.isTracking;
@@ -349,13 +365,17 @@ export function createToolStore<T extends object>(
     }
     /* 新的一串：第一下自己記一步 */
     out.beginGesture();
+    let saved = false;
     try {
       change();
     } finally {
-      out.endGesture();
+      saved = closeGesture();
     }
-    const after = out.getState().data;
-    if (after !== before) repeat = { at, key, data: after };
+    /*
+     * 記了一步才開始一串：沒有變化的那一下（夾在邊上）不開始——內容一樣、只換了參照（例：夾值後的新物件）也算沒有變化，
+     * 不然下一下會被當成接著這一串、暫停記錄，那一下的變更就沒有自己的復原（2026-12-10）
+     */
+    if (saved) repeat = { at, key, data: out.getState().data };
   };
   out.endRepeat = () => {
     repeat = null;

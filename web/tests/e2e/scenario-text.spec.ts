@@ -61,6 +61,8 @@ const figure = (rgb: number[]) => (x: number, y: number) =>
   (x - 30) ** 2 + (y - 25) ** 2 < 225 || (y > 38 && y < 118 && Math.abs(x - 30) < 8 + (y - 38) / 5)
     ? [...rgb, 255]
     : [0, 0, 0, 0];
+/** 大小的寫法（共用的 formatBytes：1 KB＝1,000，100 KB 以下一位小數；2026-12-10 以前「n KB」、1024 進位） */
+const sizeText = (n: number) => (n < 1000 ? `${n} B` : `${(n / 1000).toFixed(1)} KB`);
 const ALICE = png(60, 120, figure([220, 120, 160]));
 const ALICE_SMILE = png(60, 120, figure([250, 190, 80]));
 const KEY = png(100, 50, (_x, y) =>
@@ -233,7 +235,8 @@ test('圖片庫：加入、同內容、格式不符、自動對應、網址、�
     .setInputFiles([file('另一個名字.png', KEY)]);
   await expect(status(page, 'shelf')).toHaveText('1 張和圖片庫裡的圖片相同，沿用原本那張。');
   await expect(page.getByTestId('shelf-image')).toHaveCount(2);
-  await expect(page.getByTestId('image-info').first()).toHaveText('1 KB');
+  expect(ALICE.length).toBeLessThan(100_000);
+  await expect(page.getByTestId('image-info').first()).toHaveText(sizeText(ALICE.length));
   /* 名稱與小標同名 → 自動用上 */
   await setScript(page, '■鑰匙\n舊鑰匙\n■地圖\n地圖');
   await page.getByRole('radio', { name: '依小標分段' }).click();
@@ -558,7 +561,7 @@ test('打包圖片：用到的與全部、清單文字', async ({ page }) => {
     '「房間 ZIP 裡的檔名」是這張圖片在匯出的房間 ZIP 裡的檔名。',
     '',
     '[1] images/艾莉絲.png',
-    '    大小：1 KB（image/png）',
+    `    大小：${sizeText(ALICE.length)}（image/png）`,
     `    房間 ZIP 裡的檔名：${sha(ALICE)}.png`,
     '    出處／作者：畫師 A',
     '    用在：艾莉絲 ×2',
@@ -625,7 +628,7 @@ test('專案檔：存、重來、開啟（圖片庫合併、可以復原）、�
   await expect(page.getByTestId('batch')).toHaveCount(1);
   await tab(page, /^圖片庫/).click();
   await expect(page.getByRole('textbox', { name: '圖片「艾莉絲」的名稱' })).toBeVisible();
-  await expect(page.getByTestId('image-info').first()).toHaveText('1 KB');
+  await expect(page.getByTestId('image-info').first()).toHaveText(sizeText(ALICE.length));
   /* 原作的專案檔 */
   const legacy = {
     tool: 'scenario-text-maker',

@@ -4,6 +4,7 @@
  * 關係表（規格 3.6；原作的 parseRelTableText、buildRelTableText、planRelTableImport、relLabelNorm、
  * 批次建立的 parseBatchPasteCells）。純函式。
  */
+import { guardFormula, unguardFormula } from '@/core/csv';
 import { displayName } from '../engine/geom';
 import type { Char, Rel, RelType } from '../model/types';
 
@@ -86,7 +87,13 @@ export function parseRelTable(text: string): ParsedTable {
       bad.push(i + 1 + (header ? 1 : 0));
       return;
     }
-    rows.push({ from, to, rel: r[2] || '', note: r[3] || '' });
+    /* 「複製關係表」防公式加的 `'` 拿掉（複製 → 讀入逐字相同；2026-12-10） */
+    rows.push({
+      from: unguardFormula(from),
+      to: unguardFormula(to),
+      rel: unguardFormula(r[2] || ''),
+      note: unguardFormula(r[3] || ''),
+    });
   });
   return { rows, bad, header, sep };
 }
@@ -174,16 +181,23 @@ export function planImport(
   };
 }
 
-/** 複製關係表（TSV）：雙向輸出成「去」「回」兩列；隱藏的關係類型照樣輸出 */
+/**
+ * 複製關係表（TSV）：雙向輸出成「去」「回」兩列；隱藏的關係類型照樣輸出。
+ * 以 `=`、`+`、`-`、`@` 開頭的格前面加 `'`（貼進試算表才不會當成公式；`@/core/csv` 的 `guardFormula`，
+ * 「讀入關係表」拿掉；2026-12-10）。Tab、換行在 clean 時已經換成空白。
+ */
 export function buildRelTable(
   chars: readonly Char[],
   rels: readonly Rel[],
   types: readonly RelType[],
-): { text: string; lines: number; both: number } {
+): { text: string; lines: number; both: number; guarded: number } {
   const clean = (s: string | undefined | null) =>
     String(s ?? '')
       .replace(/[\t\r\n]+/g, ' ')
       .trim();
+  /** 加了 ' 的格數（「去」「回」兩列各算） */
+  let guarded = 0;
+  const cell = (s: string | undefined | null) => guardFormula(clean(s));
   const byId = new Map(chars.map((c) => [c.id, c]));
   const typeById = new Map(types.map((t) => [t.id, t]));
   const rows: string[][] = [['來源', '目標', '關係', '備註']];
@@ -193,15 +207,23 @@ export function buildRelTable(
     const b = byId.get(r.to);
     if (!a || !b) continue;
     const t = typeById.get(r.type);
-    const nm = [clean(displayName(a)), clean(displayName(b))];
-    const cells = [nm[0], nm[1], clean(t?.label), clean(r.note)];
+    const raw = [displayName(a), displayName(b), t?.label, r.note];
+    const cells = raw.map(cell);
+    const g = cells.filter((c, i) => c !== clean(raw[i])).length;
     rows.push(cells);
+    guarded += g;
     if (r.both && r.from !== r.to) {
       both++;
-      rows.push([nm[1], nm[0], cells[2], cells[3]]);
+      rows.push([cells[1], cells[0], cells[2], cells[3]]);
+      guarded += g;
     }
   }
-  return { text: rows.map((r) => r.join('\t')).join('\n'), lines: rows.length - 1, both };
+  return {
+    text: rows.map((r) => r.join('\t')).join('\n'),
+    lines: rows.length - 1,
+    both,
+    guarded,
+  };
 }
 
 /**

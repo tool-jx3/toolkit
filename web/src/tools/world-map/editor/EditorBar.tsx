@@ -23,7 +23,9 @@ export function EditorBar() {
         size="sm"
         variant="primary"
         icon={<LayoutTemplate />}
-        onClick={() => setEditor({ samplesOpen: true })}
+        onClick={() => {
+          if (!act.playerLocked()) setEditor({ samplesOpen: true });
+        }}
         data-testid="open-samples"
       >
         {S.bar.samples}

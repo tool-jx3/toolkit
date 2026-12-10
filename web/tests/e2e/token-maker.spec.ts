@@ -14,7 +14,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { encodePng, setPngText } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
-import { holdKey, undoCount } from '../helpers/holdKey';
+import { holdKey, rollWheel, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('token-maker') ?? { id: 'token-maker', status: 'next' })}/`;
@@ -335,6 +335,31 @@ test('擺放：拖曳平移、滾輪縮放、Shift＋滾輪旋轉、方向鍵、
   await page.getByRole('spinbutton', { name: '縮放' }).fill('150');
   await page.getByRole('spinbutton', { name: '縮放' }).press('Enter');
   await expect.poll(async () => (await cur(page)).view.zoom).toBeCloseTo(1.5);
+  expect(errors).toEqual([]);
+});
+
+test('擺放：滾輪的連續縮放、Shift＋滾輪旋轉看滾輪事件的時間併成一步；兩串之間停頓是兩步（F10、F11、D67）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await loadImage(page, await heroPng());
+  const view = async () => (await cur(page)).view;
+  const c = await tokenToScreen(page, 512, 512);
+  /*
+   * CDP 帶滾輪的時間每 33 ms 一下、12 下；每一下過 0.5 秒才送到（滾輪排隊、處理得晚，停 0.4 秒才記的計時器先跑）：
+   * 照滾輪的時間是一串，一步復原（2026-12-10；改版前 12 步）
+   */
+  const n = await rollWheel(page, c.x, c.y, { deltaY: -40, gapMs: 500 });
+  await expect.poll(async () => (await view()).zoom).toBeCloseTo(Math.exp(0.1 * n), 4);
+  expect(await undoCount(page, async () => (await view()).zoom === 1)).toBe(1);
+  const r = await rollWheel(page, c.x, c.y, { deltaY: 100, shift: true, gapMs: 500 });
+  await expect.poll(async () => (await view()).rotate).toBe(5 * r);
+  expect(await undoCount(page, async () => (await view()).rotate === 0)).toBe(1);
+  /* 兩串之間停 0.6 秒（滾輪的時間）：兩步 */
+  await rollWheel(page, c.x, c.y, { deltaY: -40, times: [0, 33, 66, 700, 733, 766] });
+  await expect.poll(async () => (await view()).zoom).toBeCloseTo(Math.exp(0.6), 4);
+  expect(await undoCount(page, async () => (await view()).zoom === 1)).toBe(2);
+  expect(await view()).toEqual({ x: 0, y: 0, zoom: 1, rotate: 0, flip: false });
   expect(errors).toEqual([]);
 });
 

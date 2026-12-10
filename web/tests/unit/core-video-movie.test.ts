@@ -606,8 +606,8 @@ describe('encodeMovie（模擬的編碼器）', () => {
     expect(table(r.bytes, child(stblOf(video), 'stss')!, 1, 1).flat()).toEqual([1, 6]);
   });
 
-  it('超過檔案大小上限（預設 1 GiB）：畫面或聲音的資料一超過就丟 too-large', async () => {
-    expect(VIDEO_MAX_BYTES).toBe(1024 ** 3);
+  it('超過檔案大小上限（預設 1 GB＝10⁹；2026-12-10 以前 1 GiB）：畫面或聲音的資料一超過就丟 too-large', async () => {
+    expect(VIDEO_MAX_BYTES).toBe(1_000_000_000);
     installCodecs({ avc: () => true, aac: true });
     const plan = (await findMoviePlan({
       width: 64,

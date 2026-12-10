@@ -57,6 +57,7 @@ import {
   keptCounts,
   looksLikeRoomZip,
   ROOM_ZIP_MAX_BYTES,
+  ROOM_ZIP_MAX_UNZIPPED_BYTES,
   RoomImportError,
   type RoomImportResult,
   replaceUndoable,
@@ -1034,6 +1035,10 @@ describe('讀入的容錯（5. 容易做壞的地方）', () => {
       expect((e as RoomImportError).code).toBe('too-large');
       expect((e as Error).message).toContain('400 MB');
     }
+    /* 400 MB＝4 × 10⁸（2026-12-10；以前 400 × 1024²） */
+    expect(ROOM_ZIP_MAX_BYTES).toBe(400_000_000);
+    expect(ROOM_ZIP_MAX_UNZIPPED_BYTES).toBe(1_000_000_000);
+    expect(new RoomImportError('too-large-unzipped').message).toContain('解開後超過 1.0 GB');
   });
 
   it('__proto__ 之類的鍵不會污染物件、也不會丟錯', async () => {

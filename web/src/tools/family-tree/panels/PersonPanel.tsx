@@ -353,9 +353,7 @@ function AvatarSection({ person }: { person: Person }) {
             paste="focus"
             label={S.avatarDrop}
             disabled={busy}
-            onFiles={(files) => {
-              if (files[0]) void add(files[0]);
-            }}
+            onFiles={(files) => (files[0] ? add(files[0]) : undefined)}
           />
           {person.avatar ? (
             <div className="flex flex-wrap gap-1.5">

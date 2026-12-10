@@ -1204,6 +1204,18 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/Sectr99/DungeonTracker',
     },
   },
+  {
+    id: 'coc-chase',
+    name: 'CoC 追逐面板',
+    summary:
+      '《克蘇魯的呼喚》7 版追逐的 KP 面板：速度檢定與開始前的逃脫、地點軌與地點之間的險境與障礙（也能擲隨機險境）、依 DEX 的行動順序、移動行動與欠下的行動、衝突、載具的全速前進與衝撞、中途加入；另有《Keeper Companion》的移動點數簡易規則。面板內擲骰或複製 CCFOLIA 指令讓玩家擲、再填回骰值，每一步寫進日誌、都能復原；地點與 NPC 存成準備檔，讀得懂 coc-chase-manager 的檔案。',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: 'mkapornaky/coc-chase-manager',
+      url: 'https://github.com/mkapornaky/coc-chase-manager',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

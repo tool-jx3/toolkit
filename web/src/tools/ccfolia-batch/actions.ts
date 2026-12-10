@@ -5,7 +5,12 @@
 import { checkRoomZip, sniffImageMime } from '@/ccfolia';
 import { importAssetFiles } from '@/core/assets';
 import { downloadBlob } from '@/core/files';
-import { ProjectFileError } from '@/core/storage';
+import {
+  imageSavesToWait,
+  PENDING_STALLED_NOTICE,
+  ProjectFileError,
+  pageImageSaves,
+} from '@/core/storage';
 import {
   freezeList,
   matchesOf,
@@ -109,8 +114,16 @@ function shelfMessage(t: ShelfTally): { text: string; tone: 'warning' | 'success
 /**
  * 把檔案放進圖片庫（規格 F05、F06）：依檔頭認格式，同內容已經在圖片庫的沿用原本那張。
  * 回傳每個可用檔案的圖片庫 id（依順序；格式不符的不在裡面）。
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
  */
-export async function addShelfFiles(
+export function addShelfFiles(
+  files: readonly File[],
+  area: StatusArea = 'shelf',
+): Promise<string[]> {
+  return pageImageSaves().track(addShelfFilesNow(files, area));
+}
+
+async function addShelfFilesNow(
   files: readonly File[],
   area: StatusArea = 'shelf',
 ): Promise<string[]> {
@@ -431,6 +444,9 @@ async function outPiece(v: PieceView, read: ReturnType<typeof imageReader>): Pro
 
 /** 匯出房間 ZIP（F46） */
 export async function exportRoomZip(): Promise<void> {
+  /* 剛加進來、還在存的圖先寫進內容（沒有時不等；等到上限照常匯出並說明；2026-12-10） */
+  const wait = imageSavesToWait();
+  if (wait && !(await wait)) say('export', PENDING_STALLED_NOTICE.description, 'warning');
   const d0 = doc();
   const views = viewsOf(d0);
   if (!views.length || useUi.getState().busy.room) return;
@@ -474,6 +490,9 @@ export async function exportRoomZip(): Promise<void> {
 
 /** 匯出素材 ZIP（F47） */
 export async function exportAssetsZip(): Promise<void> {
+  /* 剛加進來、還在存的圖先寫進圖片庫（同房間 ZIP） */
+  const wait = imageSavesToWait();
+  if (wait && !(await wait)) say('export', PENDING_STALLED_NOTICE.description, 'warning');
   const d0 = doc();
   if (useUi.getState().busy.assets) return;
   if (!d0.images.length) {

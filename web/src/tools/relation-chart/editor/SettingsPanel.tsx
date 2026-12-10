@@ -5,6 +5,7 @@
  */
 import { Download, FileType, ImageOff, ImagePlus, ListChecks, Ruler, Upload } from 'lucide-react';
 import { pickFiles } from '@/core/files';
+import { pageImageSaves } from '@/core/storage';
 import {
   Button,
   Field,
@@ -48,15 +49,20 @@ const liveSet = <K extends keyof SheetSettings>(key: K) =>
 export async function importBackground(notify: (m: string, warn?: boolean) => void): Promise<void> {
   const [f] = await pickFiles({ accept: 'image/*' });
   if (!f) return;
-  try {
-    const r = await backgroundFromBlob(f, f.name);
-    editSheet((s) => {
-      s.bg = r.id;
-    });
-    if (!r.persisted) notify(S.msg.imageNotSaved, true);
-  } catch {
-    notify(S.msg.bgFail, true);
-  }
+  /* 選好之後存圖、換上背景的這段登記在 pageImageSaves（匯出、存檔前會等它；2026-12-10） */
+  await pageImageSaves().track(
+    (async () => {
+      try {
+        const r = await backgroundFromBlob(f, f.name);
+        editSheet((s) => {
+          s.bg = r.id;
+        });
+        if (!r.persisted) notify(S.msg.imageNotSaved, true);
+      } catch {
+        notify(S.msg.bgFail, true);
+      }
+    })(),
+  );
 }
 
 export function SettingsPanel() {

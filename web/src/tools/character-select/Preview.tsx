@@ -4,6 +4,7 @@
 import { ArrowRight, ExternalLink, ImageDown } from 'lucide-react';
 import { type Ref, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { downloadBlob } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { buildSegments } from '@/core/timeline';
 import {
   Button,
@@ -201,6 +202,9 @@ export function Preview({ ref }: { ref?: Ref<PreviewHandle> }) {
   }, [s]);
 
   const savePng = async () => {
+    /* 剛加進來、換掉的圖還在存時先寫進設定（沒有時不等；2026-12-10） */
+    const wait = imageSavesToWait();
+    if (wait && !(await wait)) notify({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
     const now = settingsNow();
     if (!now.characters.length) {
       notify({ title: S.toast.needCharacters, tone: 'danger' });

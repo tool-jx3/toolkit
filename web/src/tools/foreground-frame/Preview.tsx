@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { suggestGridCells } from '@/ccfolia';
 import { downloadBlob, pickFiles } from '@/core/files';
-import { useUndoRedo } from '@/core/storage';
+import { imageSavesToWait, PENDING_STALLED_NOTICE, useUndoRedo } from '@/core/storage';
 import {
   Button,
   Checkbox,
@@ -339,6 +339,9 @@ function ExportRow() {
     useSession.setState({ exporting: true });
     setStatus(S.status.exporting, 'progress');
     try {
+      /* 剛加進來、還在存的圖先寫進內容（沒有時不等；2026-12-10） */
+      const wait = imageSavesToWait();
+      if (wait && !(await wait)) setStatus(PENDING_STALLED_NOTICE.description, 'warning');
       const state = frameNow();
       await prepareExport(state);
       if (kind === 'png') {

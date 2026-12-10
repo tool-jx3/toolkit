@@ -6,7 +6,13 @@
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import { downloadBlob } from '@/core/files';
-import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
+import {
+  imageSavesToWait,
+  PENDING_STALLED_NOTICE,
+  useSaveError,
+  useSaveStatus,
+  useUndoRedo,
+} from '@/core/storage';
 import {
   type ExportPanelHandle,
   IconButton,
@@ -194,6 +200,9 @@ function useTestHook() {
 /** Ctrl＋S：用目前的格式與倍率直接下載 */
 async function quickDownload() {
   try {
+    /* 剛換的圖片等到上限還沒存好時照常下載並提示（2026-12-10） */
+    const wait = imageSavesToWait();
+    if (wait && !(await wait)) notify({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
     const out = await exportCurrent();
     downloadBlob(out.blob, out.fileName);
     notify({ title: S.downloaded(out.fileName), tone: 'success' });

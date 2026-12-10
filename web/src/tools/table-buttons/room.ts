@@ -122,8 +122,9 @@ export class AppendError extends Error {
 }
 
 /** 讀得進來的大小上限（同 room-zip：400 MB；解開後 1 GB） */
-export const APPEND_MAX_BYTES = 400 * 1024 * 1024;
-export const APPEND_MAX_UNZIPPED = 1024 * 1024 * 1024;
+/** 房間 ZIP 最多 400 MB、解開後 1 GB（1 MB＝10⁶；2026-12-10 和全站的大小統一，以前 400 × 1024²、1024³） */
+export const APPEND_MAX_BYTES = 400_000_000;
+export const APPEND_MAX_UNZIPPED = 1_000_000_000;
 
 /* JSON 文字裡找位置（原檔已經確定是合法的 JSON） */
 

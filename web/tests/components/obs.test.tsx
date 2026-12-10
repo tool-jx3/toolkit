@@ -664,7 +664,7 @@ describe('CropDialog（數值範圍＋兩段式確認）', () => {
     await user.click(screen.getByRole('button', { name: '確定' }));
     const summary = await screen.findByTestId('crop-summary');
     expect(summary).toHaveTextContent('原尺寸 300×600px → 裁切後 160×600px');
-    await waitFor(() => expect(summary).toHaveTextContent('嵌入大小 9.1 KB → 6.4 KB'));
+    await waitFor(() => expect(summary).toHaveTextContent('嵌入大小 9.3 KB → 6.6 KB'));
     expect(summary).toHaveTextContent('無法復原');
     await act(async () => {
       await user.click(screen.getByRole('button', { name: '套用' }));

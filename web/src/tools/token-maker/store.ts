@@ -112,9 +112,8 @@ export function currentToken(d: DocState = docNow()): TokenItem | null {
   return d.tokens.find((t) => t.id === d.current) ?? null;
 }
 
-/** 一次變更＝一步復原（手勢中除外）；連續滾輪還沒結束時先結束成一步（鍵盤連按見 nudgeView） */
+/** 一次變更＝一步復原（手勢中除外；鍵盤與滾輪的連按見 nudgeView、wheelZoom） */
 export function edit(recipe: (d: DocState) => void): void {
-  if (!burst) flushBurst();
   useDoc.getState().update((d) => {
     recipe(d as DocState);
   });
@@ -137,7 +136,6 @@ export function editCurrent(recipe: (t: TokenItem) => void): void {
 }
 
 export function historyStep(kind: 'undo' | 'redo'): void {
-  flushBurst();
   if (useDoc.inGesture() || useUi.getState().painting) return;
   /* 遮罩還在存（剛畫完一筆、剛點完魔術棒）：存好再復原，不然會復原到前一步 */
   if (pendingMasks > 0) {
@@ -539,7 +537,6 @@ export function addTokens(list: readonly Partial<TokenItem>[]): string[] {
 
 export function selectToken(id: string | null): void {
   if (docNow().current === id) return;
-  flushBurst();
   /* 切換棋子不算一步復原 */
   useDoc.temporal.getState().pause();
   useDoc.getState().update((d) => {
@@ -630,11 +627,14 @@ export function flipCurrent(): void {
 export const NUDGE_MERGE_MS = 600;
 /** 旋轉鍵（[ ]）連按：同上（和滾輪的「連續滾動」一樣 0.4 秒） */
 export const KEY_ROTATE_MERGE_MS = 400;
+/** 滾輪連續縮放、旋轉：和上一下相隔這麼久以內（滾輪事件的時間，毫秒）算一步 */
+export const WHEEL_MERGE_MS = 400;
 
 /*
  * 鍵盤連按（方向鍵、縮放鍵、旋轉鍵）看按鍵的時間（鍵盤事件的 timeStamp）：和上一下相隔多久以內、中間沒有別的變更就併成一步
  * （共用 store 的 repeatStep，第一下就記好一步；三種鍵接著按也併在一起，同以前）。
- * 2026-12-09：以前停 0.6 秒才記（計時器），重畫慢時按鍵處理得晚，計時器先跑就一下變成一步。滾輪照舊用計時器（下面的 burst）。
+ * 2026-12-09：以前停 0.6 秒才記（計時器），重畫慢時按鍵處理得晚，計時器先跑就一下變成一步。
+ * 滾輪（2026-12-10）同樣看滾輪事件的時間：縮放、Shift＋滾輪旋轉接著滾併在一起（同以前），和鍵盤的連按分開算（key 'wheel'）。
  */
 
 /** 方向鍵：連按（和上一下相隔 0.6 秒以內）算一步；at＝按鍵的時間 */
@@ -664,26 +664,34 @@ export function stepZoom(delta: number, at = performance.now()): void {
   );
 }
 
-/** 滾輪：以指標下的點（R 為單位、相對中心）縮放；連續滾動算一步 */
-export function wheelZoom(factor: number, ax: number, ay: number): void {
+/**
+ * 滾輪：以指標下的點（R 為單位、相對中心）縮放；連續滾動（和上一下相隔 0.4 秒以內）算一步。at＝滾輪事件的時間（timeStamp）；
+ * 沒給時一下一步。2026-12-10：以前停 0.4 秒才記（計時器），重畫慢時計時器先跑就一下變成一步。
+ */
+export function wheelZoom(factor: number, ax: number, ay: number, at?: number): void {
   const t = currentToken();
   if (!t?.image) return;
   const floor = tokenZoomFloor(t);
-  startBurst();
-  editCurrent((x) => {
-    x.view = zoomViewAt(x.view, x.view.zoom * factor, ax, ay, floor);
-  });
-  scheduleBurstEnd(400);
+  useDoc.repeatStep(
+    () =>
+      editCurrent((x) => {
+        x.view = zoomViewAt(x.view, x.view.zoom * factor, ax, ay, floor);
+      }),
+    { at, ms: WHEEL_MERGE_MS, key: 'wheel' },
+  );
 }
 
-export function wheelRotate(delta: number): void {
+/** Shift＋滾輪旋轉：和滾輪縮放同一串（連續滾動算一步）；at＝滾輪事件的時間 */
+export function wheelRotate(delta: number, at?: number): void {
   const t = currentToken();
   if (!t?.image) return;
-  startBurst();
-  editCurrent((x) => {
-    x.view = rotateView(x.view, delta);
-  });
-  scheduleBurstEnd(400);
+  useDoc.repeatStep(
+    () =>
+      editCurrent((x) => {
+        x.view = rotateView(x.view, delta);
+      }),
+    { at, ms: WHEEL_MERGE_MS, key: 'wheel' },
+  );
 }
 
 /** 旋轉鍵（[ ]）：連按（和上一下相隔 0.4 秒以內）算一步；at＝按鍵的時間 */
@@ -735,36 +743,6 @@ export function commitMask(
 let pendingMasks = 0;
 let maskSaved: Promise<unknown> = Promise.resolve();
 
-/* ---------- 連續的滾輪合成一步（鍵盤連按見 nudgeView） ---------- */
-
-let burstTimer: ReturnType<typeof setTimeout> | undefined;
-let burst = false;
-let burstOpen = false;
-
-function startBurst(): void {
-  if (!burstOpen) {
-    useDoc.beginGesture();
-    burstOpen = true;
-  }
-  burst = true;
-  queueMicrotask(() => {
-    burst = false;
-  });
-}
-
-function scheduleBurstEnd(ms: number): void {
-  clearTimeout(burstTimer);
-  burstTimer = setTimeout(flushBurst, ms);
-}
-
-export function flushBurst(): void {
-  if (!burstOpen) return;
-  clearTimeout(burstTimer);
-  burstTimer = undefined;
-  burstOpen = false;
-  useDoc.endGesture();
-}
-
 /* ---------- 資產 ---------- */
 
 export const docAssetIds = (d: DocState): string[] => [
@@ -785,7 +763,6 @@ export { assets };
 /* ---------- 重設 ---------- */
 
 export function resetAll(next: DocState = initialState()): void {
-  flushBurst();
   noteZoomFloors(next);
   useDoc.getState().replace(next);
   useUi.setState({ wand: null, liveMask: null, painting: false, lockedPad: null });

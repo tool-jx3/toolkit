@@ -9,12 +9,14 @@ import { notify } from './editor/actions';
 import { Editor } from './editor/Editor';
 import { openForeign, openProject, PROJECT_ACCEPT, projectFileName } from './editor/files';
 import { SHORTCUT_HELP } from './editor/keys';
-import { DATA_VERSION, docNow, TOOL_ID } from './editor/store';
+import { DATA_VERSION, docNow, TOOL_ID, useEditor } from './editor/store';
 import { S } from './strings';
 import { Usage } from './Usage';
 
 export function App() {
   const savedAt = useSaveStatus(TOOL_ID);
+  /* PL 用（只能看）：會換掉內容的開啟、重設停用，存檔照常（全站的 PL 檢視規則，2026-12-10；同劇本時間表、家系圖） */
+  const player = useEditor((s) => s.audience === 'player');
   return (
     <ToolShell
       toolId={TOOL_ID}
@@ -38,6 +40,8 @@ export function App() {
           onLoad={(data, file) => openProject(data, file.version)}
           onForeignFile={(_file, bytes) => openForeign(bytes)}
           onReset={act.newBlank}
+          openDisabled={player}
+          resetDisabled={player}
           savedAt={savedAt}
           resetText={{
             label: S.project.resetLabel,

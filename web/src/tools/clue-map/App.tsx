@@ -7,7 +7,7 @@ import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect } from 'react';
 import { clearShareHash } from '@/core/share';
 import { useShareHash } from '@/core/share/react';
-import { useSaveError, useUndoRedo } from '@/core/storage';
+import { pageImageSaves, useSaveError, useUndoRedo } from '@/core/storage';
 import {
   IconButton,
   isEditableTarget,
@@ -60,7 +60,8 @@ function useScenePaste() {
       if (isEditableTarget(t)) return;
       if (t instanceof Element && t.closest('[data-clue-drop]')) return;
       e.preventDefault();
-      void loadSceneFiles(files).then(({ loaded, notImages, failed }) => {
+      /* 存圖、換上場景圖的這段登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10） */
+      const work = loadSceneFiles(files).then(({ loaded, notImages, failed }) => {
         const first = loaded[0];
         if (first) setScene(first.ref);
         const n = addNotice({
@@ -72,6 +73,7 @@ function useScenePaste() {
         });
         if (n) toast(n);
       });
+      void pageImageSaves().track(work);
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);

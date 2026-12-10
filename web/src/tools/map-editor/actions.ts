@@ -2,6 +2,7 @@
  * 工具列、快捷鍵、動作列共用的操作（引擎從 runtime 拿）。
  */
 import { pickFiles, readAsDataUrl } from '@/core/files';
+import { imageSavesToWait, pageImageSaves } from '@/core/storage';
 import {
   bringSelectedToFront,
   deleteSelected,
@@ -40,7 +41,11 @@ export async function pickImage(): Promise<void> {
   await addImageFile(file);
 }
 
-export async function addImageFile(file: File, at?: { x: number; y: number }): Promise<boolean> {
+export function addImageFile(file: File, at?: { x: number; y: number }): Promise<boolean> {
+  return pageImageSaves().track(addImageFileNow(file, at));
+}
+
+async function addImageFileNow(file: File, at?: { x: number; y: number }): Promise<boolean> {
   const eng = getEngine();
   if (!eng) return false;
   try {
@@ -81,7 +86,10 @@ export function redo(): void {
 }
 
 export function saveNow(): void {
-  void getSession()?.save();
+  /* 剛放上去、還在讀的圖片先放好再存（沒有時照舊；2026-12-10） */
+  const wait = imageSavesToWait();
+  if (wait) void wait.then(() => getSession()?.save());
+  else void getSession()?.save();
 }
 
 /** 匯出圖片（F180）：選範圍 */

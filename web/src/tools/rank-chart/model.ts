@@ -29,8 +29,8 @@ export const PHOTO_MAX_SIDE = 1500;
 export const PORTRAIT_MAX_SIDE = 1800;
 /** 角色照片裁切後的大小 */
 export const THUMB_SIZE = 512;
-/** 照片檔的上限 */
-export const PHOTO_MAX_BYTES = 25 * 1024 * 1024;
+/** 照片檔的上限（25 MB（1 MB＝10⁶；2026-12-10 和全站的大小統一，以前 × 1024²）） */
+export const PHOTO_MAX_BYTES = 25_000_000;
 export const PHOTO_MAX_PIXELS = 64_000_000;
 /** 匯出圖片的像素上限 */
 export const EXPORT_MAX_PIXELS = 65_000_000;

@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import { type AssetImageRef, splitImageFiles } from '@/core/assets';
 import { unzipFiles, zipUncompressedSize } from '@/core/files';
+import { pageImageSaves } from '@/core/storage';
 import { loadSource, sourceInfo } from './bookletPdf';
 import { CARDS_MAX, type CardItem, nameFromFile, newId, type PrintDoc } from './model';
 import { jpegOrientation, pngPassthrough } from './pngImage';
@@ -142,8 +143,15 @@ async function storeOne(file: File): Promise<{ ref: AssetImageRef; persisted: bo
   };
 }
 
-/** 加入卡片（每張圖一張卡） */
-export async function addCardFiles(files: readonly File[]): Promise<BatchNotice | null> {
+/**
+ * 加入卡片（每張圖一張卡）。
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function addCardFiles(files: readonly File[]): Promise<BatchNotice | null> {
+  return pageImageSaves().track(addCardFilesNow(files));
+}
+
+async function addCardFilesNow(files: readonly File[]): Promise<BatchNotice | null> {
   if (!files.length) return null;
   const notes: string[] = [];
   const images = await collectImages(files, notes);
@@ -171,8 +179,18 @@ export async function addCardFiles(files: readonly File[]): Promise<BatchNotice 
   };
 }
 
-/** 一張背面（共用的或某一張卡的）；回傳圖或通知 */
-export async function loadBackFile(
+/**
+ * 一張背面（共用的或某一張卡的）；回傳圖或通知。
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function loadBackFile(
+  files: readonly File[],
+  apply: (ref: CardItem['front']) => void,
+): Promise<BatchNotice | null> {
+  return pageImageSaves().track(loadBackFileNow(files, apply));
+}
+
+async function loadBackFileNow(
   files: readonly File[],
   apply: (ref: CardItem['front']) => void,
 ): Promise<BatchNotice | null> {
@@ -293,8 +311,9 @@ export function previewImage(id: string): Promise<HTMLCanvasElement | null> {
 
 /* ---------- 小冊子的 PDF ---------- */
 
-export const PDF_MAX_BYTES = 200 * 1024 * 1024;
-export const PDF_LARGE_BYTES = 50 * 1024 * 1024;
+/** PDF 的上限 200 MB、超過 50 MB 時提醒（1 MB＝10⁶；2026-12-10 和全站的大小統一，以前 × 1024²） */
+export const PDF_MAX_BYTES = 200_000_000;
+export const PDF_LARGE_BYTES = 50_000_000;
 
 const isPdfHead = (b: Uint8Array) => {
   /* %PDF- 可以不在最前面（前面有雜訊的檔），找前 1 KB */
@@ -316,8 +335,15 @@ export async function readPdfInfo(bytes: Uint8Array) {
   return sourceInfo(doc);
 }
 
-/** 放進一份 PDF（換掉原本的） */
-export async function loadPdfFile(files: readonly File[]): Promise<BatchNotice | null> {
+/**
+ * 放進一份 PDF（換掉原本的）。
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function loadPdfFile(files: readonly File[]): Promise<BatchNotice | null> {
+  return pageImageSaves().track(loadPdfFileNow(files));
+}
+
+async function loadPdfFileNow(files: readonly File[]): Promise<BatchNotice | null> {
   const file = files[0];
   if (!file) return null;
   if (file.size > PDF_MAX_BYTES)

@@ -10,7 +10,7 @@
  * - 匯出全部／匯入備份：ZIP。讀得進原作「匯出全部」的備份（原作自動存檔的格式；當成手動快照，還原時走讀原作檔的路徑）。
  */
 import { create } from 'zustand';
-import { unzipFiles, zipFiles } from '@/core/files';
+import { formatBytes, unzipFiles, zipFiles } from '@/core/files';
 import {
   hasIndexedDb,
   idbDel,
@@ -562,10 +562,13 @@ export async function importSnapshots(
   return { added, skipped };
 }
 
-/** 用量（份數、MB；資料字元數＋圖的大小的粗估，原作也是粗估） */
-export function snapUsage(list: readonly SnapMeta[]): { n: number; mb: string } {
+/**
+ * 用量（份數、大小；資料字元數＋圖的大小的粗估，原作也是粗估）。大小走共用的 `formatBytes`
+ * （2026-12-10 以前一律「x.x MB」、÷ 1,048,576）
+ */
+export function snapUsage(list: readonly SnapMeta[]): { n: number; size: string } {
   const bytes = list.reduce((s, e) => s + (e.bytes || 0), 0);
-  return { n: list.length, mb: (bytes / 1048576).toFixed(1) };
+  return { n: list.length, size: formatBytes(bytes) };
 }
 
 /** 測試用：清掉記憶體裡的索引（下次重新讀） */

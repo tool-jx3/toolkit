@@ -27,6 +27,7 @@ import {
   type StageAnyBackgroundKind,
   ThumbnailList,
   Transport,
+  useAfterImageSaves,
   usePlayback,
   usePlaybackFrame,
   useWebpSupport,
@@ -393,6 +394,9 @@ export function Preview({
     notify({ title: S.toast.downloaded, tone: 'success', duration: 3200 });
   };
 
+  /* 剛載入的圖還在解碼時先等它換上，再用新的畫面下載（2026-12-10） */
+  const [downloadStillNow, stillWaiting] = useAfterImageSaves(downloadStill);
+
   /* 順序卡 */
   const showSwitchOrder = isSwitch(s.effect) && images.length >= 2;
   const showFadeOrder = isFade(s.effect) && images.length >= 1;
@@ -543,7 +547,8 @@ export function Preview({
             <Button
               icon={<ImageDown />}
               variant="primary"
-              onClick={() => void downloadStill()}
+              onClick={() => void downloadStillNow()}
+              loading={stillWaiting}
               data-testid="download-still"
             >
               {S.stillPng}

@@ -893,7 +893,8 @@ test.describe('匯出', () => {
     expect([png.width, png.height, png.bitDepth, png.colorType]).toEqual([1920, 1080, 8, 6]);
     expect(at(png, 960, 540)[3]).toBe(0);
     expect(at(png, 10, 10)[3]).toBe(255);
-    await expect(status(page)).toHaveText(/^已儲存 前景框\.png（\d+ KB）。$/);
+    /* 共用的 formatBytes（1 KB＝1,000；100 KB 以下一位小數；2026-12-10 以前一律整數 KB） */
+    await expect(status(page)).toHaveText(/^已儲存 前景框\.png（[\d.]+ (KB|MB)）。$/);
     /* 與畫面上的設計相同（不含範例風景） */
     const same = await hook<boolean>(
       page,

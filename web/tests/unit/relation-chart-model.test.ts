@@ -212,6 +212,43 @@ describe('關係表（3.6）', () => {
     ]);
     expect(t.lines).toBe(3);
     expect(t.both).toBe(1);
+    expect(t.guarded).toBe(0);
+  });
+
+  it("複製防公式：=、+、-、@ 開頭（含換行收成空白後、已有 ' 的）加 '；讀入拿掉，來回逐字相同（2026-12-10）", () => {
+    const names = ['=1+1', '+甲', '-乙', '@丙', "'=丁", "'戊", '己-', ' =庚'];
+    const chars = names.map((n, i) => makeChar(i + 1, n, 0, 0));
+    const types = [makeType(5, '=HYPERLINK("x")'), makeType(6, '友情')];
+    const rels = [
+      makeRel(1, 1, 2, 5, { note: '-1' }),
+      makeRel(2, 3, 4, 6, { both: true, note: '@me' }),
+      makeRel(3, 5, 6, 6, { note: "'+x" }),
+      makeRel(4, 7, 8, 6, { note: '\n=換行之後' }),
+    ];
+    const t = buildRelTable(chars, rels, types);
+    expect(t.text.split('\n')).toEqual([
+      '來源\t目標\t關係\t備註',
+      "'=1+1\t'+甲\t'=HYPERLINK(\"x\")\t'-1",
+      "'-乙\t'@丙\t友情\t'@me",
+      "'@丙\t'-乙\t友情\t'@me",
+      "''=丁\t'戊\t友情\t''+x",
+      "己-\t'=庚\t友情\t'=換行之後",
+    ]);
+    expect(t.guarded).toBe(14);
+    /* 讀回：拿掉加上的 ' 之後和原本的文字相同（名字、備註照 clean 的結果：去頭尾空白） */
+    const back = parseRelTable(t.text);
+    expect(back.header).toBe(true);
+    expect(back.rows).toEqual([
+      { from: '=1+1', to: '+甲', rel: '=HYPERLINK("x")', note: '-1' },
+      { from: '-乙', to: '@丙', rel: '友情', note: '@me' },
+      { from: '@丙', to: '-乙', rel: '友情', note: '@me' },
+      { from: "'=丁", to: "'戊", rel: '友情', note: "'+x" },
+      { from: '己-', to: '=庚', rel: '友情', note: '=換行之後' },
+    ]);
+    /* 一般的 ' 開頭不動 */
+    expect(parseRelTable("甲\t'乙\t友\t'備註").rows).toEqual([
+      { from: '甲', to: "'乙", rel: '友', note: "'備註" },
+    ]);
   });
 
   it('批次建立的貼上：試算表一欄、多欄取第一欄、頓號與換行', () => {

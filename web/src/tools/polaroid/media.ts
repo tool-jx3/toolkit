@@ -3,7 +3,9 @@
  * 同一批檔案的結果整理成一則通知（加入了哪些、哪些沒有加入與原因）。
  * 重新整理後從資產庫讀回（照片用共用的 `useAssetImage`，貼紙用這裡的 `useAssetImages`）；讀不到時回報。
  */
+
 import { useEffect, useState } from 'react';
+import { pageImageSaves } from '@/core/storage';
 import { nextStickerId, STICKER_MAX, type Sticker, stickerBaseSize, stickerStart } from './model';
 import { addStickers, applyPhoto, assets, docNow } from './store';
 import { S } from './strings';
@@ -50,8 +52,13 @@ async function storeImage(
 /**
  * 照片（選檔、拖放、貼上）：用第一張圖片；其餘的檔案（不是圖片、第二張以後）列在同一則通知裡。
  * 沒有問題時不通知（回傳 null）。
+ * 選檔、拖放、貼上都走這裡（照片）：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
  */
-export async function loadPhotoFiles(files: readonly File[]): Promise<BatchNotice | null> {
+export function loadPhotoFiles(files: readonly File[]): Promise<BatchNotice | null> {
+  return pageImageSaves().track(loadPhotoFilesNow(files));
+}
+
+async function loadPhotoFilesNow(files: readonly File[]): Promise<BatchNotice | null> {
   if (!files.length) return null;
   const notes: string[] = [];
   const first = files.find(isImageFile);
@@ -74,8 +81,13 @@ export async function loadPhotoFiles(files: readonly File[]): Promise<BatchNotic
 
 /**
  * 貼紙（可以多張）：依序加到滿 5 張（新的一張比前一張往右上錯開一點）；不是圖片、讀不到、超過上限的列在同一則通知裡。
+ * 選檔、拖放都走這裡（貼紙）：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
  */
-export async function addStickerFiles(files: readonly File[]): Promise<BatchNotice | null> {
+export function addStickerFiles(files: readonly File[]): Promise<BatchNotice | null> {
+  return pageImageSaves().track(addStickerFilesNow(files));
+}
+
+async function addStickerFilesNow(files: readonly File[]): Promise<BatchNotice | null> {
   if (!files.length) return null;
   const d = docNow();
   const room = Math.max(0, STICKER_MAX - d.stickers.length);

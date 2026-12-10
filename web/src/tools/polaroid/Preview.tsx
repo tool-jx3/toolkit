@@ -18,7 +18,7 @@ import { useAssetImage } from '@/core/assets';
 import { downloadBlob } from '@/core/files';
 import { clientToLocal } from '@/core/layout';
 import type { Placement } from '@/core/scene';
-import { Button, Notice, Segmented, Stage, useToast } from '@/ui';
+import { Button, Notice, Segmented, Stage, useAfterImageSaves, useToast } from '@/ui';
 import { LayoutCanvas, type LayoutSticker, type StickerPhase } from '@/ui/LayoutCanvas';
 import { useAssetImages } from './media';
 import {
@@ -55,7 +55,6 @@ import {
   assets,
   commitStroke,
   docNow,
-  flushBurst,
   gesture,
   nudgeSticker,
   panPhoto,
@@ -327,7 +326,8 @@ function MoveLayer({ card }: { card: Size }) {
     const onWheel = (e: WheelEvent) => {
       if (e.ctrlKey || e.metaKey || !docNow().photo) return;
       e.preventDefault();
-      wheelPhoto(e.deltaY);
+      /* 連續的滾動看滾輪事件的時間（timeStamp）併成一步，不是處理的時間 */
+      wheelPhoto(e.deltaY, e.timeStamp);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -338,7 +338,6 @@ function MoveLayer({ card }: { card: Size }) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     releaseFocus();
-    flushBurst();
     selectSticker(null);
     e.currentTarget.setPointerCapture?.(e.pointerId);
     gesture.begin();
@@ -374,7 +373,6 @@ function MoveLayer({ card }: { card: Size }) {
     }
     if (phase === 'start') {
       releaseFocus();
-      flushBurst();
       gesture.begin();
       return;
     }
@@ -451,7 +449,6 @@ function DrawLayer({ card, tool }: { card: Size; tool: Exclude<ToolId, 'move'> }
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     releaseFocus();
-    flushBurst();
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const p = toCard(e);
     const pressure = pointerPressure(e.pointerType, e.pressure);
@@ -556,6 +553,8 @@ function ExportBar({ images }: { images: Images }) {
       setBusy(false);
     }
   };
+  /* 剛換的照片、貼紙還在存時先等它換上，再用新的圖下載（2026-12-10） */
+  const [downloadNow, waiting] = useAfterImageSaves(download);
   return (
     <section
       aria-label={S.exportTitle}
@@ -566,8 +565,8 @@ function ExportBar({ images }: { images: Images }) {
         <Button
           variant="primary"
           icon={<Download />}
-          onClick={() => void download()}
-          loading={busy}
+          onClick={() => void downloadNow()}
+          loading={busy || waiting}
           disabled={busy}
         >
           {S.downloadPng}

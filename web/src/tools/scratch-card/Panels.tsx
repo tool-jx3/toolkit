@@ -363,7 +363,7 @@ export function ImagesSection() {
         buttonLabel={S.imagesChoose}
         hint={S.imagesDropHint}
         filterByAccept={false}
-        onFiles={(files) => void addFiles(files)}
+        onFiles={(files) => addFiles(files)}
       />
       <Field label={S.urlLabel} error={urlError ?? undefined}>
         <div className="flex min-w-0 gap-2">
@@ -592,7 +592,7 @@ export function BackgroundSection() {
             label={bgImage ? S.bgChange : S.bgDrop}
             buttonLabel={S.bgChoose}
             filterByAccept={false}
-            onFiles={(files) => void pickBg(files)}
+            onFiles={(files) => pickBg(files)}
           />
         </div>
       </Field>

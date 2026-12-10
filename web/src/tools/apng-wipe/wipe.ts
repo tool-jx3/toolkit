@@ -5,6 +5,7 @@
  * 規格：docs/refactor/specs/apng-wipe.md（3.2 時間軸、3.3 淡變、3.4 擦除、3.5 檔名、4.2 預覽倍率）。
  */
 import { createEncoder, type EncodedFile } from '@/core/encode';
+import { formatBytes } from '@/core/files';
 
 export type SizeKind = 'square' | 'portrait' | 'landscape' | 'free';
 export type WipeMode = 'normal' | 'wipe';
@@ -431,5 +432,5 @@ const pick = ({ mode, angle, duration, direction }: WipeSettings) => ({
   direction,
 });
 
-/** 檔案大小：KB（1 KB＝1024 位元組），一位小數 */
-export const formatKb = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`;
+/** 檔案大小：共用的 `formatBytes`（1 KB＝1,000 位元組；2026-12-10 以前自己以 1024 算、一律「x.x KB」） */
+export const formatKb = (bytes: number): string => formatBytes(bytes);

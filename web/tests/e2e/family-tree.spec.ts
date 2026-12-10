@@ -1527,6 +1527,13 @@ test('PL 檢視：復原、重做、圖板的改名／新增／刪除都不作�
   await page.getByRole('button', { name: '新增圖板' }).click({ force: true });
   await page.waitForTimeout(200);
   expect(await boards()).toEqual(before);
+  /* 專案選單（全站的 PL 檢視規則，2026-12-10）：開啟、重設停用；存檔照常 */
+  await page.getByRole('button', { name: /^專案/ }).click();
+  for (const name of [/開啟專案檔/, /重設/])
+    await expect(page.getByRole('menuitem', { name })).toHaveAttribute('aria-disabled', 'true');
+  for (const name of [/^存成專案檔/, /只把這張圖板存成專案檔/])
+    await expect(page.getByRole('menuitem', { name })).not.toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Escape');
   /* 匯出的「對象」照樣可以選（那是匯出設定） */
   await tab(page, '匯出');
   await page.getByRole('radio', { name: 'GM 用（全部）' }).click();
@@ -1534,6 +1541,11 @@ test('PL 檢視：復原、重做、圖板的改名／新增／刪除都不作�
   await page.getByRole('radio', { name: 'PL 用（拿掉 GM 專用）' }).click();
   /* 切回 GM 檢視：圖板可以改名、Ctrl＋Z 復原改名那一步 */
   await toGm(page);
+  /* GM 檢視：開啟、重設可以用 */
+  await page.getByRole('button', { name: /^專案/ }).click();
+  for (const name of [/開啟專案檔/, /重設/])
+    await expect(page.getByRole('menuitem', { name })).not.toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Escape');
   await tab(page, '圖板');
   await page.locator('[data-field="board-title"]').fill('改過的名稱');
   await page.locator('[data-field="board-title"]').blur();

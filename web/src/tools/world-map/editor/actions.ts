@@ -96,6 +96,16 @@ export function armAsset(kind: string): void {
   setEditor({ tool: 'asset', asset: kind });
 }
 
+/**
+ * 公開預覽（只能看）時通知「切回「編輯用」才能編輯。」並回傳 true（呼叫端就不動作）。範本與自動產生、拖放開啟專案檔用
+ * （全站的 PL 檢視規則：會換掉內容的入口停用，2026-12-10）。
+ */
+export function playerLocked(): boolean {
+  if (useEditor.getState().audience !== 'player') return false;
+  notify(S.msg.playerLocked, 'warning');
+  return true;
+}
+
 export function setAudience(a: Audience): void {
   editor.cancelDraft();
   setEditor({ audience: a, sel: null });

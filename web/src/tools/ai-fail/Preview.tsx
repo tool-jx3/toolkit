@@ -5,7 +5,7 @@ import { Download, MousePointer2, SquareDashedMousePointer } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react';
 import type { AssetImageStatus } from '@/core/assets';
 import { downloadBlob } from '@/core/files';
-import { Button, Notice, Segmented, Stage, useToast } from '@/ui';
+import { Button, Notice, Segmented, Stage, useAfterImageSaves, useToast } from '@/ui';
 import { EditLayer } from './EditLayer';
 import { canvasSize, photoRect } from './model';
 import { drawMeme, ensureLabelFont, labelText, renderPng } from './render';
@@ -116,6 +116,8 @@ function ExportBar({
       setBusy(false);
     }
   };
+  /* 剛換的照片還在存時先等它換上，再用新的照片下載 */
+  const [downloadNow, waiting] = useAfterImageSaves(download);
   return (
     <section
       aria-label={S.exportTitle}
@@ -126,8 +128,8 @@ function ExportBar({
         <Button
           variant="primary"
           icon={<Download />}
-          onClick={() => void download()}
-          loading={busy}
+          onClick={() => void downloadNow()}
+          loading={busy || waiting}
           disabled={!bitmap || busy}
         >
           {S.downloadPng}

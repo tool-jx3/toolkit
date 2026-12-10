@@ -5,7 +5,7 @@
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { filesInMemory } from '@/core/files';
-import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
+import { pageImageSaves, useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   IconButton,
   isEditableTarget,
@@ -95,7 +95,10 @@ function usePasteImages() {
       const files = Array.from(e.clipboardData?.files ?? []);
       if (!files.length || isEditableTarget(e.target)) return;
       e.preventDefault();
-      void filesInMemory(files).then((list) => addImageFiles(list, dropTarget()).then(notify));
+      /* 讀檔也登記在 pageImageSaves（存圖那段 addImageFiles 自己登記；2026-12-10） */
+      void pageImageSaves().track(
+        filesInMemory(files).then((list) => addImageFiles(list, dropTarget()).then(notify)),
+      );
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);

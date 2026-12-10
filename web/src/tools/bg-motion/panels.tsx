@@ -35,7 +35,7 @@ import {
   setLoop,
 } from './actions';
 import { EFFECT_IDS, EFFECTS, type EffectId } from './effects';
-import { approxKb, outputSize, SECONDS_MAX, SECONDS_MIN, type SizeChoice } from './logic';
+import { approxSize, outputSize, SECONDS_MAX, SECONDS_MIN, type SizeChoice } from './logic';
 import { drawEffectThumb, drawFilterThumb } from './render';
 import { patchSettings, useSession, useSettings } from './store';
 import { EFFECT_TEXT, FILTER_TEXT, type FilterChoice, S } from './strings';
@@ -53,7 +53,7 @@ function ImageInfo() {
       </p>
     );
   const first = images[0];
-  const kb = approxKb(images.reduce((a, i) => a + i.bytes, 0));
+  const size = approxSize(images.reduce((a, i) => a + i.bytes, 0));
   if (images.length === 1)
     return (
       <div className="flex min-w-0 flex-col text-sm" data-testid="image-info">
@@ -61,14 +61,14 @@ function ImageInfo() {
           {first.name}
         </strong>
         <span className="text-muted tabular-nums">
-          {first.width} × {first.height} px・約 {kb} KB
+          {first.width} × {first.height} px・約 {size}
         </span>
       </div>
     );
   return (
     <div className="flex min-w-0 flex-col text-sm" data-testid="image-info">
       <span className="tabular-nums">
-        {S.multiInfo(images.length, first.width, first.height, kb)}
+        {S.multiInfo(images.length, first.width, first.height, size)}
       </span>
       <ul className="m-0 list-none p-0 text-muted">
         {images.slice(0, 3).map((i) => (
