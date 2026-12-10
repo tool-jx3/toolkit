@@ -95,7 +95,7 @@
 | G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print |
 | G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card |
 | G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer |
-| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast |
+| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast、explore-turns |
 | G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section |
 
 <!-- tools:groups:end -->
@@ -308,6 +308,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | card-print | 卡牌與小冊子列印（2026-12-06 另外加入；卡牌：圖片與 ZIP、張數、共用與各自的背面、27 種尺寸與自訂、填滿／完整放進／拉伸與自動轉向、7 種紙與自訂、留白、間距、出血〔延伸邊緣／圖片已含出血〕、自動或自訂每頁張數、直放／橫放、頁邊短線／整條細線／角落標記、長邊翻／短邊翻／只印正面、偏移校正與對位測試頁、預覽、PDF〔原圖直接嵌入〕；小冊子：騎馬釘／分台、空白頁〔最後／封底之前〕、放進半張／實際大小、中縫、爬移、短邊翻／長邊翻、偏移、預覽與頁序表、PDF〔原稿的頁向量嵌入〕；頁序照摺紙的順序更正原作 8 頁以上的錯誤；自動儲存、專案檔〔附圖與 PDF〕、復原） | mephitrpg/rpg-cards＋lukaszlasek/imposition-imp | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
 | table-buttons | 隨機表按鈕產生器（2026-12-09 另外加入；CCFOLIA 的螢幕面板＋點擊動作送出 `/roll-table`：隨機表〔表名、骰子算式 NDM／D66、骰值可寫範圍、缺少／重複／超出的檢查、補上缺的骰值、讀入指令／TXT／choice〕、試擲與機率、指令與 TXT；按鈕圖〔8 組範本、大小〔格〕、字型、文字外框、39 個圖示、純色／漸層／透明、實線／雙線／虛線邊框、圓角、底圖〕、PNG 與 ZIP；盤面〔拖曳吸附、方向鍵、對齊、等間隔、自動排列〕；只有面板的房間 ZIP、加進既有的房間 ZIP〔房間資料只插入、其他原本的檔逐位元組相同、原本沒有 `.token` 時加一個〕；自動儲存、專案檔、復原） | Tetoriapot/scenebutton-maker | 未授權 | G5 | ✅ | ✅ | ✅ | ✅ |
 | image-split | 大圖分割器（2026-12-09 另外加入；切法〔均分、對齊整格〔1 格＝N px〕、右下補邊到整格〕、每塊的上限〔寬高、檔案大小未滿，預設照原作 README〕、依實際編出來的大小整張圖換更細的格子〔最多 400 塊〕；縮放〔比例、指定寬度〕；格式〔照原檔、PNG〔≤ 256 色自動調色盤，逐像素無損〕、JPG〔品質、底色〕、WebP〔無損／品質〕〕；動圖〔APNG、動態 WebP、GIF：每一塊同樣格數、延遲、播放次數〕；位置清單〔每塊左上角的格座標、相鄰的塊相差幾格〕、ZIP、單塊下載；CCFOLIA 房間 ZIP〔只追加：新的場景〔共用標記、盤面大小配合〕或螢幕面板〕；解碼與編碼在 Worker；自動儲存、專案檔〔附原圖〕、復原；共用層沒有改） | chirorutyoco／ココフォリア用 分割圧縮ツール | 未授權（只參考 README） | G5 | ✅ | ✅ | ✅ | ✅ |
+| explore-turns | 探索回合與隨機遭遇（2026-12-09 另外加入；系統通用的時間經過＋隨機事件：推進回合〔回合長度、時間軌、遊戲內的時刻〕、遭遇檢定〔每 N 回合、1D100／1D20／1D12／1D6 或自訂算式、門檻以下／以上、BCDice 風的寫法、逐值算的機率〕、鎖住、只檢定、撤回、新的探索；遭遇表〔好幾張、骰子＋範圍／D66／每列機率相同、數量的骰子、檢查、讀入原作的 CSV／JSON、匯出〕、本站自己寫的五張範例表與五個範例情境；計時器〔真實時間關頁照算、遊戲時間跟著回合〕；5e 的 XP〔SRD 5.2.1，不收 2014 DMG 的遭遇倍率〕；送到先攻與戰鬥追蹤；共用 core/srd5/srd52 加 advancement.ts） | Sectr99/DungeonTracker | 程式 MIT（內建遭遇表等非 SRD 內容不沿用）；規則 SRD 5.2.1（CC BY 4.0） | G9 | ✅ | ✅ | ✅ | ✅ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 

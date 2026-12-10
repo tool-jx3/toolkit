@@ -179,6 +179,7 @@
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
 | `table-buttons` | 隨機表按鈕產生器 | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做） | —（新收錄，沒有舊版） |
 | `image-split` | 大圖分割器 | [chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool)（repo 只有 README，程式是 Windows 的 exe，沒有授權條款：只參考 README 寫的功能） | —（新收錄，沒有舊版） |
+| `explore-turns` | 探索回合與隨機遭遇 | [Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker)（MIT；內建的遭遇表等「All non-SRD content reserved」的內容不沿用；5e 的 XP 數值取自 SRD 5.2.1，CC BY 4.0） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -289,6 +290,8 @@
 `mystery-cast` 照新工具引入流程直接在新框架做（2026-12-06，使用者從推薦清單選定）：點子來自 azumay-ybk/Madamisu_haiyaku（commit `3fa61bc`），原作只有一行 README（PL 依希望的順序排角色的謀殺之謎配役工具），沒有程式也沒有授權條款，所以沒有沿用任何東西：配對的規則（匈牙利法的總名次最小、隨機順序輪流挑的公平隨機、鎖定、不想要、必選）、填寫連結與回覆碼、介面、說明文字與範例劇本「霧雨山莊的晚餐會」都是本站自己設計、自己寫的。
 `card-print` 照新工具引入流程直接在新框架做（2026-12-06）：卡牌分頁參考 [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（commit `2b9887f`，MIT），沿用卡片尺寸的預設集（數值）、每頁欄列、出血、卡片間距、頁邊裁切標記（離格子 1 mm、長 5 mm）與背面頁鏡射的排法；原作的卡片內容（D&D 的欄位、範本）與 game-icons 圖示字型（CC BY 3.0）不用。小冊子分頁參考 [lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（commit `1e7b3e6`，MIT），沿用騎馬釘與分台的頁序、補空白頁、中縫、爬移補償、雙面偏移與對位測試頁的做法和數值範圍；原作的騎馬釘頁序在 8 頁以上把第 s 張的背面印成第 n − 1 − s 張的裡面，本站照摺紙的順序更正。兩份授權全文在 `UPSTREAM_LICENSE`；程式照本站的結構自己寫，PDF 用 npm 的 pdf-lib 產生，預覽原稿的頁用本站共用的 pdf.js。
 `table-buttons` 照新工具引入流程直接在新框架做（2026-12-09，使用者選定）：功能參考 [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（v0.2.1，commit `692b7a2`）。原作的 repo 只有建置後的網站，沒有原始碼也沒有授權條款，所以只參考功能：隨機表的檢查與指令、按鈕圖的畫法、盤面配置、房間 ZIP 的寫法、介面文字、8 組範本與 4 張範例表都是本站自己做的；按鈕的圖示用本站介面已經在用的 lucide 圖示組（ISC），沒有沿用原作的圖案。CCFOLIA 的點擊動作（`clickAction`）與 `/roll-table` 的格式是外部事實，另外以 BCDice 的自訂表程式（BSD-3-Clause，只讀程式當事實，沒有沿用程式碼）與 KumachanSteps 的 ccfolia-jukebox-maker 的實測紀錄核對（規格 D2～D4）。
+
+`explore-turns` 照新工具引入流程直接在新框架做（2026-12-09，使用者選定）：參考 [Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker)（commit `4851b98`，MIT，Copyright 2025 Sectr99，授權全文在 `UPSTREAM_LICENSE`）的功能、規則與數值——推進一個回合就擲遭遇檢定、命中時從遭遇表抽一列並擲好數量、遭遇處理完之前鎖住、六回合一小時的時間軌、關頁後照樣燒的真實時間火把、CSV／JSON 遭遇表的欄位與上限（1 MB、100 列）、撤回時退回 XP——程式照本站的結構改寫，並做成不限系統的「時間經過＋隨機事件」（回合長度、每 N 回合、自訂骰子與 BCDice 的寫法、好幾張遭遇表、遊戲時間的計時器）。原作頁尾寫「All non-SRD content reserved」：內建的三組遭遇表（怪物名、描述、lore、tactics、habitat、數值卡）、平靜時的描述與升級卡片的文字都不沿用，五張範例遭遇表與五個範例情境是本站自己寫的；原作的 3D 骰子與合成音效不做。5e 的 XP 只用 SRD 5.2.1（Wizards of the Coast，CC BY 4.0）的挑戰等級經驗值、Character Advancement 的經驗值與 XP 預算（`web/src/core/srd5/srd52/`，頁面裡「關於規則內容」放原文的署名）；原作的遭遇倍率出自 2014 年城主指南、不在 SRD，不收。
 
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 

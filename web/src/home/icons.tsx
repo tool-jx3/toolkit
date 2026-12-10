@@ -31,6 +31,7 @@ import {
   FlaskConical,
   Flower,
   FolderArchive,
+  Footprints,
   Frame,
   Gamepad2,
   Gauge,
@@ -206,6 +207,7 @@ const ICONS: Record<string, LucideIcon> = {
   'floria-veins': Sprout,
   'yuyake-sheet': Sunset,
   'mystery-cast': VenetianMask,
+  'explore-turns': Footprints,
   'trpg-lab': FlaskConical,
   /* G10 地圖與網格 */
   battlemap: MapIcon,
