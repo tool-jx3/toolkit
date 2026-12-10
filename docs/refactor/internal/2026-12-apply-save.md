@@ -304,6 +304,9 @@ text-fx、crossword、explore-turns、house-rules、combat-tracker、magic-circl
   ai-fail 選照片 → 存專案檔、id-ticket 選照片 → 匯出面板 PNG、polaroid 換照片 → 下載 PNG、char-chart 視窗拖放 → 下載 PNG、captcha-card 貼上 → 存專案檔、
   qr-maker 換圖 → Ctrl＋S：**改版前的建置 6 項全部失敗**（拿到加圖前的內容），改版後全過；第 7 項（讀不了的檔馬上存專案檔不會卡住、不提示）改版前後都過。
 - 上限（30 秒）用單元測試驗（假的計時器）。
+- 回歸（2026-12-10，`3aaf1fb` 的建置）：vitest 全部（unit＋components）11,634 項通過，2 項在負載下撞逾時（char-cutin-render 的 APNG 降級、screenshot-fx-golden），
+  單獨重跑通過；改到的 52 個工具＋展示頁的 e2e（80 個檔）1,402 項通過、2 項略過，rank-chart `:457`（套用裁切後 5 秒內等裁切圖）負載下失敗一次，
+  單獨重跑 3/3 通過（這次沒有改那條路）；drop-wait＋apply-save 16 項通過；`smoke:pages` 101 頁通過；lint、typecheck、根目錄 `npm test` 通過。
 
 ### 8.7 沒有在存的圖時輸出不變
 
