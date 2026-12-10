@@ -339,6 +339,7 @@ export const S = {
     fileName: (name: string) => `遭遇表_${name}`,
     examples: '加回範例的表',
     examplesHint: '本站自己寫的五張範例表（地城、荒野、都市夜晚、廢屋、山中）；已經有的不重複加。',
+    examplesNote: '範例的 CR、HP、AC 只是示範用的估計，不是官方數值。',
     examplesAdded: (count: number) => (count ? `加回了 ${count} 張範例表` : '範例表都還在'),
     unnamedRow: (roll: string) => `未命名 ${roll}`,
     tactics: '戰術：',

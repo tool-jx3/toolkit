@@ -91,6 +91,36 @@ test.describe('1280 寬', () => {
     expect(errors).toEqual([]);
   });
 
+  test('存檔的 tables 不是陣列：用範例的表（驗證 L2）；範例數值的提示', async ({ page }) => {
+    const errors = await open(page);
+    await page.evaluate((key) => {
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          state: {
+            data: {
+              turn: 'x',
+              tables: 'no',
+              party: [],
+              settings: { checkDice: '1D20', target: 7 },
+            },
+          },
+          version: 1,
+        }),
+      );
+    }, KEY);
+    await page.reload();
+    await expect(turn(page)).toHaveText('0');
+    await expect(page.getByTestId('active-table')).toContainText('地城（淺層）');
+    await expect(page.getByTestId('check-summary')).toContainText('1D20<=7');
+    await page.getByRole('tab', { name: '遭遇表' }).click();
+    await expect(page.getByTestId('table-item')).toHaveCount(5);
+    await expect(page.getByTestId('examples-note')).toHaveText(
+      '範例的 CR、HP、AC 只是示範用的估計，不是官方數值。',
+    );
+    expect(errors).toEqual([]);
+  });
+
   test('空白鍵推進、遭遇卡與鎖住、處理完畢、復原／重做、撤回、重新整理後還原', async ({ page }) => {
     const errors = await open(page);
     await page.keyboard.press('Space');

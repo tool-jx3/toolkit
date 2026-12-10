@@ -10,6 +10,7 @@ import { readDice } from '@/tools/explore-turns/dice';
 import { SCENES } from '@/tools/explore-turns/examples';
 import {
   type ExploreData,
+  exampleTables,
   initialData,
   LIMITS,
   type Player,
@@ -377,9 +378,29 @@ describe('整理讀進來的資料', () => {
     expect(sanitizeData('x')).toBeNull();
     expect(sanitizeData([])).toBeNull();
     const d = sanitizeData({}) as ExploreData;
-    expect(d).toMatchObject({ turn: 0, minute: 0, log: [], pending: null, tables: [], timers: [] });
+    expect(d).toMatchObject({ turn: 0, minute: 0, log: [], pending: null, timers: [] });
+    expect(d.tables.map((t) => t.id)).toEqual(exampleTables().map((t) => t.id));
+    expect(d.active).toBe('ex-dungeon');
     expect(d.party).toHaveLength(1);
     expect(d.settings.checkDice).toBe('1D100');
+  });
+  it('tables 不是陣列時當作沒有這個欄位：用範例的表；空的陣列照舊是沒有表（驗證 L2）', () => {
+    const d = sanitizeData({
+      turn: 'x',
+      tables: 'no',
+      party: [],
+      settings: { checkDice: '1D20', target: 7 },
+    }) as ExploreData;
+    expect(d.turn).toBe(0);
+    expect(d.tables).toEqual(exampleTables());
+    expect(d.active).toBe('ex-dungeon');
+    expect(d.party).toHaveLength(1);
+    expect(d.settings).toMatchObject({ checkDice: '1D20', target: 7 });
+    for (const bad of [null, 5, { a: 1 }]) {
+      expect((sanitizeData({ tables: bad }) as ExploreData).tables).toHaveLength(5);
+    }
+    const empty = sanitizeData({ tables: [], active: 'ex-dungeon' }) as ExploreData;
+    expect([empty.tables, empty.active]).toEqual([[], '']);
   });
   it('剛打開的資料讀回來不變', () => {
     const d = initialData();

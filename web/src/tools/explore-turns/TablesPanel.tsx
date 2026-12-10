@@ -146,6 +146,9 @@ export function TablesPanel() {
             {S.tables.examples}
           </Button>
         </div>
+        <p className="m-0 text-xs text-muted" data-testid="examples-note">
+          {S.tables.examplesNote}
+        </p>
       </Section>
       <Section title={S.tables.importTitle} persistKey="explore-turns:import">
         <FileDrop

@@ -491,10 +491,13 @@ export function sanitizeData(raw: unknown): ExploreData | null {
   const o = obj(raw);
   if (!o) return null;
   const tableIds = new Set<string>();
-  const tables = listOf(o.tables)
-    .slice(0, LIMITS.tables)
-    .map((t) => cleanTable(t, tableIds))
-    .filter((t): t is Table => !!t);
+  /* 沒有 tables 或型別不對（不是陣列）：當作沒有這個欄位，用範例的表（和整份壞掉時一樣）；空的陣列照舊是沒有表 */
+  const tables = Array.isArray(o.tables)
+    ? o.tables
+        .slice(0, LIMITS.tables)
+        .map((t) => cleanTable(t, tableIds))
+        .filter((t): t is Table => !!t)
+    : exampleTables();
   const entryIds = new Set<string>();
   const log = listOf(o.log)
     .slice(-LIMITS.log)
