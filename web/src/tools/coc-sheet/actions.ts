@@ -41,6 +41,10 @@ export function step<T>(fn: () => T): T {
 export const currentId = (): string =>
   currentSheet(useSheets.getState().data, useView.getState().data.currentId).id;
 
+/** 目前的角色卡（輸出時等完背景工作再讀） */
+export const sheetNow = (): Sheet =>
+  currentSheet(useSheets.getState().data, useView.getState().data.currentId);
+
 export function selectSheet(id: string): void {
   useView.getState().patch({ currentId: id });
 }

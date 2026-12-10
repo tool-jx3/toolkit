@@ -7,6 +7,7 @@
 import { BookmarkCheck, BookmarkPlus } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { STREAMKIT_OVERLAY_URL } from '@/ccfolia';
+import { usePendingBusy } from '@/core/storage';
 import { Button, Field, Notice, Section, Segmented, Select } from '@/ui';
 import { CssExportPanel, type CssExportStatus } from '@/ui/CssExport';
 import { ItemListEditor } from '@/ui/ItemListEditor';
@@ -16,7 +17,7 @@ import { CssSizeNote } from './controls';
 import { type Combo, comboKey, effectiveCombo, memoOf, sameCombo, userLabel } from './model';
 import { PreviewNotes, TachiePreview } from './Preview';
 import { SeatOutput, StepSeats } from './StepSeats';
-import { useTachie, useView } from './store';
+import { imageSaves, useTachie, useView } from './store';
 import { S } from './strings';
 import { useComboOutput } from './useCss';
 
@@ -160,6 +161,8 @@ export function OutputPanel() {
 
 function ComboOutputPanel() {
   const out = useComboOutput();
+  /* 剛套用的裁切還在處理：輸出先停用（2026-12-09） */
+  const saving = usePendingBusy(imageSaves);
   const [status, setStatus] = useState<CssExportStatus | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -224,7 +227,9 @@ function ComboOutputPanel() {
           css={out.css}
           fileName={out.fileName.replace(/\.css$/, '')}
           fallbackFileName="streamkit"
-          disabledReason={out.loading ? S.output.imagesLoading : undefined}
+          disabledReason={
+            out.loading ? S.output.imagesLoading : saving ? S.output.imagesSaving : undefined
+          }
           defaultViewerOpen
           status={status}
           onCopy={(ok) => {

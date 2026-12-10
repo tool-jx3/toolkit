@@ -5,6 +5,7 @@
  */
 import { ArrowDown, ArrowUp, GripVertical, UserPlus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { usePendingBusy } from '@/core/storage';
 import {
   AnchorGrid,
   Button,
@@ -43,7 +44,7 @@ import {
   userLabel,
 } from './model';
 import { PreviewNotes, SeatPreview } from './Preview';
-import { useTachie, useView } from './store';
+import { imageSaves, useTachie, useView } from './store';
 import { S } from './strings';
 import { useSeatOutput } from './useCss';
 
@@ -283,6 +284,8 @@ export function StepSeats() {
 export function SeatOutput() {
   const seat = useEditingSeat();
   const out = useSeatOutput(seat);
+  /* 剛套用的裁切還在處理：輸出先停用（2026-12-09） */
+  const saving = usePendingBusy(imageSaves);
   const [status, setStatus] = useState<CssExportStatus | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -338,7 +341,9 @@ export function SeatOutput() {
           css={out.css}
           fileName={out.fileName.replace(/\.css$/, '')}
           fallbackFileName="streamkit"
-          disabledReason={out.loading ? S.output.imagesLoading : undefined}
+          disabledReason={
+            out.loading ? S.output.imagesLoading : saving ? S.output.imagesSaving : undefined
+          }
           defaultViewerOpen
           status={status}
           onCopy={(ok) => {

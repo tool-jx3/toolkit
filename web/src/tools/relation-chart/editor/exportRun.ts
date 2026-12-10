@@ -16,6 +16,7 @@ import { dataUris, drawnImageIds } from '../state/images';
 import {
   activeIndex,
   type ExportScope,
+  imageSaves,
   type LastExport,
   projectNow,
   setPrefs,
@@ -54,6 +55,8 @@ export function exportAssetIds(p: Project, idx: readonly number[]): Set<string> 
 }
 
 export async function prepare(idx: readonly number[], transparent: boolean) {
+  /* 剛按「套用」、還在背景重做的頭像先寫進專案（沒有時不等；2026-12-09） */
+  await imageSaves.settled();
   flushRichEditors();
   syncProject();
   const p = projectNow();

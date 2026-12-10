@@ -244,8 +244,12 @@ export function VttPanel() {
         onClose={() => setFile(null)}
         onPickAnother={(f) => setFile(f)}
         onConfirm={async (r) => {
-          setFile(null);
+          /*
+           * 放上地圖之後才關（2026-12-09）：以前先關對話框、圖在背景放，馬上按「自動牆」時地圖上還沒有圖
+           * （「地圖上沒有東西可以找牆」），存檔、匯出也少了這張。放的期間「放進地圖」鈕轉圈（同一覽的「從地圖圖片」）。
+           */
           await placeMapImage(r);
+          setFile(null);
         }}
       />
     </div>

@@ -59,7 +59,8 @@ export function Preview({ sheet }: { sheet: Sheet }) {
   const vp = useRef<PagedViewportHandle>(null);
   const host = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
-  const portraitUrl = usePortraitUrl(sheet.portrait);
+  /* 列印、匯出 PNG 畫的就是這裡的頁面：記下預覽換好的頭像（previewPortraitReady 等它） */
+  const portraitUrl = usePortraitUrl(sheet.portrait, true);
   const overflow = useOverflow((s) => s.fields);
 
   useEffect(() => {

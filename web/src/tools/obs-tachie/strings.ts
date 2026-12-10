@@ -357,6 +357,8 @@ export const S = {
       '一組「人 × 外觀」＝一個瀏覽器來源。立繪常駐在同一個位置，不在頻道時也一樣（除非開了「不在頻道時隱藏」）。',
     cssDisabled: '先選好使用者與預設集。',
     imagesLoading: '圖片讀取中…',
+    /** 剛按「套用」的裁切還在處理（2026-12-09） */
+    imagesSaving: '圖片處理中…',
     copied: '已複製',
     copyFailed: '無法自動複製。已展開「查看 CSS」並選取全文，請按 Ctrl＋C（Mac：⌘＋C）手動複製。',
     savedFile: (name: string) => `已儲存「${name}」。`,

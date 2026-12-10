@@ -440,6 +440,7 @@ export function CalibrateDialog({
         <>
           {onPickAnother ? (
             <Button
+              disabled={busy}
               onClick={async () => {
                 const [f] = await pickFiles({ accept: 'image/*' });
                 if (f) onPickAnother(f);

@@ -8,7 +8,7 @@ import { copyText, downloadBlob } from '@/core/files';
 import { shareTooLong } from '@/core/share';
 import { Button, Field, FieldRow, Segmented, Select, Toggle, Tooltip, useToast } from '@/ui';
 import { ShareLinkDialog } from '@/ui/InteractiveHtmlDialog';
-import { setPaletteOption, setRollCommand } from './actions';
+import { setPaletteOption, setRollCommand, sheetNow } from './actions';
 import { embedSheetInPng } from './embed';
 import type { PngPages, Sheet } from './model';
 import {
@@ -20,10 +20,10 @@ import {
   sheetSkillParams,
 } from './output';
 import { previewApi } from './Preview';
-import { portraitForEmbed } from './portrait';
+import { portraitForEmbed, previewPortraitReady } from './portrait';
 import { SHARE_MAX_LENGTH, shareUrlFor } from './share';
 import { sheetCss } from './sheetCss';
-import { useView } from './store';
+import { imageSaves, useView } from './store';
 import { S } from './strings';
 
 /** 匯出的 PNG 嵌入角色卡（規格 F84）：失敗時照原本的 PNG */
@@ -33,9 +33,20 @@ async function withEmbedded(blob: Blob, sheet: Sheet): Promise<Blob> {
   return new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' });
 }
 
+/**
+ * 列印、匯出 PNG 前（2026-12-09）：剛按「套用」的頭像還在背景存時先等它寫進角色卡，再等預覽換上新的頭像
+ * （兩種輸出畫的都是預覽的頁面）；回傳等完之後的角色卡。沒有在存的圖、預覽已經是這張時不等。
+ */
+async function sheetForOutput(): Promise<Sheet> {
+  await imageSaves.settled();
+  await previewPortraitReady(sheetNow().portrait);
+  return sheetNow();
+}
+
 /** 列印（按鈕與 Ctrl＋P 共用） */
-export async function runPrint(sheet: Sheet, toast: ReturnType<typeof useToast>): Promise<void> {
+export async function runPrint(toast: ReturnType<typeof useToast>): Promise<void> {
   try {
+    const sheet = await sheetForOutput();
     await printSheet(sheet, previewApi.pages());
   } catch (e) {
     toast({
@@ -102,6 +113,7 @@ export function OutputPanel({ sheet }: { sheet: Sheet }) {
     if (busy) return;
     setBusy(true);
     try {
+      const sheet = await sheetForOutput();
       const out = await sheetPng(previewApi.pages(), pages, scale, sheetCss(sheet));
       const name = pngFileName(sheet, pages);
       downloadBlob(embed ? await withEmbedded(out.blob, sheet) : out.blob, name);
@@ -147,7 +159,7 @@ export function OutputPanel({ sheet }: { sheet: Sheet }) {
     >
       <div className="flex flex-wrap gap-2">
         <Tooltip content={S.output.printHint}>
-          <Button variant="primary" icon={<Printer />} onClick={() => void runPrint(sheet, toast)}>
+          <Button variant="primary" icon={<Printer />} onClick={() => void runPrint(toast)}>
             {S.output.print}
           </Button>
         </Tooltip>

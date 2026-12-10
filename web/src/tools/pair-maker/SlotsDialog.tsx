@@ -27,7 +27,7 @@ import {
   type SlotRecord,
   slotName,
 } from './slots';
-import { assets, useUi } from './store';
+import { assets, imagesSaved, useUi } from './store';
 import { S } from './strings';
 
 const PREVIEW_SCALE = 0.2;
@@ -158,6 +158,8 @@ export function SlotsDialog({
   }, [open, refresh]);
 
   const snapshot = async (): Promise<{ data: Draft; preview: Blob | null; version: number }> => {
+    /* 剛套用、還在背景存的圖先寫進內容（沒有時不等；2026-12-09） */
+    await imagesSaved();
     const data = structuredClone(store.getState().data);
     let preview: Blob | null = null;
     try {

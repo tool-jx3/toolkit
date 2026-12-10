@@ -25,7 +25,7 @@ import {
   takeSnapshot,
   useSnaps,
 } from '../state/snapshots';
-import { setUi, useUi } from '../state/store';
+import { imageSaves, setUi, useUi } from '../state/store';
 import { S } from '../strings';
 import { EntryList, type EntryRow, useThumbSize } from './LibEntries';
 import { shortTime } from './SheetLibrary';
@@ -45,6 +45,8 @@ export async function takeSnapshotNow(
   name: string,
   notify: (m: string, warn?: boolean) => void,
 ): Promise<boolean> {
+  /* 剛套用、還在背景重做的頭像先寫進專案（2026-12-09） */
+  await imageSaves.settled();
   const ok = await takeSnapshot(name, false);
   if (ok) notify(T.taken);
   else notify(useSnaps.getState().fail === 'quota' ? T.failFull : T.fail, true);

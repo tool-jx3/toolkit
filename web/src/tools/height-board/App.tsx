@@ -143,6 +143,7 @@ import {
   disableAutosave,
   flushAutosave,
   getBitmapVersion,
+  imageSaves,
   isUnreadable,
   markUnreadable,
   PROJECT_VERSION,
@@ -954,6 +955,7 @@ export function App() {
 
   /** 存成專案檔（自動保存無法使用時的提示上的按鈕；內容同「專案 → 存成專案檔」） */
   const saveProjectNow = async () => {
+    await imageSaves.settled();
     const blocked = saveBlocked();
     if (blocked) {
       toast({ title: blocked, tone: 'warning' });
@@ -983,6 +985,12 @@ export function App() {
 
   const exportPng = async () => {
     if (exporting) return;
+    /* 剛按「加入」、還在背景存的圖先放上盤面（沒有時不等；2026-12-09） */
+    if (imageSaves.busy()) {
+      setExporting(true);
+      await imageSaves.settled();
+      setExporting(false);
+    }
     const list = board();
     if (!list.length) {
       toast({ title: S.noCharacters, tone: 'warning' });
@@ -1886,6 +1894,7 @@ export function App() {
       newerMessage={S.projectNewer}
       getData={projectData}
       getFiles={() => assets.exportFiles(projectData().characters.map((c) => c.imageId))}
+      pending={imageSaves}
       fileNameFor={fileStamp}
       beforeSave={saveBlocked}
       confirmOpen={() =>
@@ -1967,14 +1976,14 @@ export function App() {
         <SingleAddDialog
           file={pending.files[0]}
           onCancel={() => setPending(null)}
-          onConfirm={(entry) => void commitAdd([entry], pending.dropX, false)}
+          onConfirm={(entry) => void imageSaves.track(commitAdd([entry], pending.dropX, false))}
         />
       ) : null}
       {pending && pending.files.length > 1 ? (
         <BatchAddDialog
           files={pending.files}
           onCancel={() => setPending(null)}
-          onConfirm={(entries) => void commitAdd(entries, pending.dropX, true)}
+          onConfirm={(entries) => void imageSaves.track(commitAdd(entries, pending.dropX, true))}
         />
       ) : null}
     </>
