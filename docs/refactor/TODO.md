@@ -9,7 +9,6 @@
 
 ## 進行中
 
-- 新工具：探索回合與隨機遭遇（參考 Sectr99/DungeonTracker，MIT；遭遇表不沿用）（使用者 2026-12-09 選）。
 - 立繪依臉部對齊裁切（參考 retzrs-ops/portrait-cutter，MIT；portrait-size 或 ccfolia-cropper）。
 - 內部改善：套用後馬上匯出的同類問題（obs-tachie、coc-sheet、height-board）、方向鍵連按併成一步（看按鍵的時間）、floor-plan 的小毛病（PL 分享連結的種類、匯出對話框的截斷、兩個 e2e）、vhs-frame 數位攝影不卡主執行緒。
 
@@ -381,3 +380,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-09：完成並移出清單——播放元件的後續（`internal/2026-12-play.md` 7.2）：`usePlayback` 收掉每格重新 render 的舊寫法（27 個呼叫都已是時鐘），`Transport` 只收 `clock`；音樂與影片的播放也改用時鐘（新的 `createPlaybackClock`），播放中每次 commit render 的元件數 music-frame 62 → 1、lyric-fx 171 → 1、video-anim 188 → 5；匯出逐位元組相同。
 - 2026-12-09：完成並移出清單——小毛病一批（內部改善，使用者 2026-12-09 選）：status-bar 窄畫面的頁首（640 px 以下「全部重來」收進「專案」選單，320 寬不再橫向捲動；規格 F117）、共用 `LayoutCanvas` 的浮動工具列夾在舞台裡面（開不開 `stickerEdges` 都是；不在邊緣時位置逐字不變）、acrylic-goods 的陀螺儀權限 `'prompt'` 時說「沒有取得陀螺儀的權限」（規格 F27）、scratch-card 互動 HTML 的元件左右裁切（規格 F49、3.7、D21）、scratch-card／clue-map／pl-profile 的分享連結與互動 HTML 對話框關閉後焦點回到按鈕（共用 `InteractiveHtmlDialog` 也有 `returnFocus`）、npc-names 的 CSV 防公式注入（規格 F32；session-log 只有固定的範本）；scenario-editor 的 roll-table 輸出把骰值的範圍展開成每個骰值一行、BCDice 會切行的字元寫成 `\n`、骰子算式空白時「1D 最大的骰值」、單一骰值拿掉補零（BCDice 的自訂表要每個骰值一行；規格 3.6.4、D48）。
 - 2026-12-09：完成並移出清單——e2e 偶發失敗一批（使用者 2026-12-09 選；中途加了 pair-maker 與 scenario-editor 狀態列）：五項裡四項其實是工具本身的錯、都修了——relation-chart（點完角色瀏覽器原地補發的 pointerover 被當成滑進，0.15 秒後暫時聚焦回來；方向鍵連按還沒停就按復原會退錯一步；規格 D83、D84）、map-fx（進階 3D 的方向鍵連按改看按鍵的時間，重畫慢時不再一下一步；D30）、pair-maker（套用裁切或加入貼紙後立刻下載，拿到套用前的內容；下載前先等，D26）、scenario-editor（晚到的「已自動儲存」蓋掉操作結果；操作結果至少留 2 秒，D49）；text-fx 的 APNG 決定性重現不出來，測試失敗時附上兩個檔與逐格差異。跟進記在上面（裁切後馬上匯出、連按用處理時間的其他工具）。
+- 2026-12-10：完成並移出清單——新工具「探索回合與隨機遭遇」（explore-turns，G9；參考 Sectr99/DungeonTracker，MIT；原作的遭遇表等「All non-SRD content reserved」的內容不沿用）：系統通用的回合推進、時間軌、每 N 回合的遭遇檢定（也收 BCDice 的寫法）、遭遇表（自己編、讀入 CSV／JSON、和原作互通）、真實時間與遊戲時間的計時器、5e 的 XP（SRD 5.2.1；不收城主指南的遭遇倍率）、送到先攻與戰鬥追蹤。
