@@ -1,14 +1,17 @@
 /**
- * 高品質縮放：Lanczos-3，做法與數值和 Pillow 的 `Image.resize(…, Image.LANCZOS, box=…)` 相同
+ * 高品質縮放：Lanczos-3，結果和 Pillow 的 `Image.resize(…, Image.LANCZOS, box=…)` 逐值相同
  * （立繪裁切器的臉部對齊 2026-12-09 新增：原作 retzrs-ops/portrait-cutter 用 Pillow 的 LANCZOS，透明處先預乘再縮）。
+ * 縮放的算法照 Pillow（HPND 授權）的 Resample.c，本站自己寫，沒有複製程式碼；以 Pillow 13.0 產生的參考值逐值比對
+ * （Pillow 10 以前一律先橫向；原作的 requirements.txt 沒有鎖版本，照現在的 Pillow）。
  *
  * 規則（Pillow 的 8 位元路徑）：
  * - 核心：sinc(x) × sinc(x ÷ 3)，|x| < 3（−3 算、3 不算）。縮小時核心依比例放寬（support ＝ 3 × 比例），放大時不變。
  * - 來源範圍 box 可以是小數（左上角、右下角，以 float32 計）；比例 ＝ (x1 − x0) ÷ 輸出寬（float32 相減後以 double 除）。
  *   第 i 個輸出像素的中心 ＝ x0 ＋ (i ＋ 0.5) × 比例；用到的來源像素 ＝ [trunc(中心 − support ＋ 0.5), trunc(中心 ＋ support ＋ 0.5))，
  *   夾在圖內；權重 ＝ 核心((x − 中心 ＋ 0.5) ÷ max(1, 比例))，總和正規化成 1，再換成 22 位元的定點數（四捨五入，負數往負的方向）。
- * - 先橫向、再縱向；兩個方向各自判斷要不要做（尺寸相同而且 box 是整張時不做）。每一步的結果捨入成 0～255
- *   （累加從 2²¹ 開始、右移 22 位元、夾在 0～255）。橫向只做縱向會用到的那幾列。
+ * - 順序：整張圖的高度縮小的量大於寬度縮小的量的兩倍時（高 − 輸出高 > 0 而且 > (寬 − 輸出寬) × 2）先縱向、再橫向，
+ *   其他時候先橫向、再縱向；兩個方向各自判斷要不要做（尺寸相同而且 box 是整張時不做）。每一步的結果捨入成 0～255
+ *   （累加從 2²¹ 開始、右移 22 位元、夾在 0～255）。只做會用到的那幾列、那幾欄。
  * - 透明度：先預乘（`(c × a ＋ 128)` 的 ÷255 捨入），縮完再還原（a 是 0 或 255 時照原值，否則 floor(255 × c ÷ a)、夾到 255）。
  *   透明處的顏色不會滲進邊緣。
  *
@@ -183,96 +186,130 @@ export function resizeLanczos(
 
   const src = source.data;
   const rows = Math.max(0, yLast - yFirst);
-  /** 預乘一列（這一塊的第 y 列，整張圖的座標）到 line */
-  const premultiplyRow = (y: number, line: Uint8Array, at: number) => {
-    const base = (y - oy) * sw * 4;
+  /* 預乘用到的那幾列（第 0 列＝整張圖的 yFirst、第 0 欄＝整張圖的 ox） */
+  const pm = new Uint8Array(sw * rows * 4);
+  for (let r = 0; r < rows; r++) {
+    const from = (yFirst + r - oy) * sw * 4;
+    const to = r * sw * 4;
     for (let x = 0; x < sw * 4; x += 4) {
-      const a = src[base + x + 3];
-      line[at + x] = mulDiv255(src[base + x], a);
-      line[at + x + 1] = mulDiv255(src[base + x + 1], a);
-      line[at + x + 2] = mulDiv255(src[base + x + 2], a);
-      line[at + x + 3] = a;
+      const a = src[from + x + 3];
+      pm[to + x] = mulDiv255(src[from + x], a);
+      pm[to + x + 1] = mulDiv255(src[from + x + 1], a);
+      pm[to + x + 2] = mulDiv255(src[from + x + 2], a);
+      pm[to + x + 3] = a;
     }
+  }
+  const sameWidth = () => {
+    if (ox !== 0 || sw !== dstW) throw new RangeError('來源範圍要包含整個寬度');
   };
 
-  /* 橫向：用到的列 [yFirst, yLast) → temp（寬 dstW）；不必橫向縮時 temp 就是預乘過的那幾列 */
-  let temp: Uint8Array;
-  if (need.horizontal) {
-    const h = lanczosAxis(fullW, b.x0, b.x1, dstW);
-    temp = new Uint8Array(dstW * rows * 4);
-    const line = new Uint8Array(sw * 4);
-    for (let r = 0; r < rows; r++) {
-      premultiplyRow(yFirst + r, line, 0);
-      const out = r * dstW * 4;
-      for (let xx = 0; xx < dstW; xx++) {
-        let s0 = HALF;
-        let s1 = HALF;
-        let s2 = HALF;
-        let s3 = HALF;
-        const n = h.count[xx];
-        const k0 = xx * h.ksize;
-        let p = (h.start[xx] - ox) * 4;
-        for (let k = 0; k < n; k++, p += 4) {
-          const w = h.weights[k0 + k];
-          s0 += line[p] * w;
-          s1 += line[p + 1] * w;
-          s2 += line[p + 2] * w;
-          s3 += line[p + 3] * w;
-        }
-        const o = out + xx * 4;
-        temp[o] = clip8(s0);
-        temp[o + 1] = clip8(s1);
-        temp[o + 2] = clip8(s2);
-        temp[o + 3] = clip8(s3);
-      }
-    }
+  /* Pillow 的順序：高度縮小得比寬度多兩倍以上時先縱向再橫向（比較的是整張圖，不是 box），其他時候先橫向 */
+  const horizontalFirst = !(fullH - dstH > 0 && fullH - dstH > (fullW - dstW) * 2);
+  let out: Uint8Array<ArrayBuffer>;
+  if (horizontalFirst) {
+    let cur = pm;
+    if (need.horizontal)
+      cur = horizontalPass(pm, sw, rows, ox, lanczosAxis(fullW, b.x0, b.x1, dstW), dstW);
+    else sameWidth();
+    out = need.vertical ? verticalPass(cur, dstW, yFirst, v, dstH) : cur;
   } else {
-    if (ox !== 0 || sw !== dstW) throw new RangeError('來源範圍要包含整個寬度');
-    temp = new Uint8Array(sw * rows * 4);
-    for (let r = 0; r < rows; r++) premultiplyRow(yFirst + r, temp, r * sw * 4);
-  }
-
-  /* 縱向：temp 的列（第 0 列＝整張圖的 yFirst）→ 輸出；不必縱向縮時 temp 的列就是輸出的列 */
-  const rowLen = dstW * 4;
-  let out: Uint8ClampedArray<ArrayBuffer>;
-  if (need.vertical) {
-    out = new Uint8ClampedArray(dstW * dstH * 4);
-    for (let yy = 0; yy < dstH; yy++) {
-      const n = v.count[yy];
-      const k0 = yy * v.ksize;
-      const top = (v.start[yy] - yFirst) * rowLen;
-      const o = yy * rowLen;
-      for (let xx = 0; xx < dstW; xx++) {
-        let s0 = HALF;
-        let s1 = HALF;
-        let s2 = HALF;
-        let s3 = HALF;
-        let p = top + xx * 4;
-        for (let k = 0; k < n; k++, p += rowLen) {
-          const w = v.weights[k0 + k];
-          s0 += temp[p] * w;
-          s1 += temp[p + 1] * w;
-          s2 += temp[p + 2] * w;
-          s3 += temp[p + 3] * w;
-        }
-        const q = o + xx * 4;
-        out[q] = clip8(s0);
-        out[q + 1] = clip8(s1);
-        out[q + 2] = clip8(s2);
-        out[q + 3] = clip8(s3);
-      }
+    /* 這時一定要縱向縮（高度不同） */
+    const cur = verticalPass(pm, sw, yFirst, v, dstH);
+    if (need.horizontal)
+      out = horizontalPass(cur, sw, dstH, ox, lanczosAxis(fullW, b.x0, b.x1, dstW), dstW);
+    else {
+      sameWidth();
+      out = cur;
     }
-  } else {
-    out = new Uint8ClampedArray(temp.buffer as ArrayBuffer, 0, dstW * dstH * 4);
   }
 
   /* 還原預乘 */
-  for (let i = 0; i < out.length; i += 4) {
-    const a = out[i + 3];
+  const res = new Uint8ClampedArray(out.buffer, out.byteOffset, dstW * dstH * 4);
+  for (let i = 0; i < res.length; i += 4) {
+    const a = res[i + 3];
     if (a === 0 || a === 255) continue;
-    out[i] = Math.min(255, Math.floor((255 * out[i]) / a));
-    out[i + 1] = Math.min(255, Math.floor((255 * out[i + 1]) / a));
-    out[i + 2] = Math.min(255, Math.floor((255 * out[i + 2]) / a));
+    res[i] = Math.min(255, Math.floor((255 * res[i]) / a));
+    res[i + 1] = Math.min(255, Math.floor((255 * res[i + 1]) / a));
+    res[i + 2] = Math.min(255, Math.floor((255 * res[i + 2]) / a));
+  }
+  return res;
+}
+
+/**
+ * 橫向一次：src 寬 sw、rows 列（第 0 欄＝整張圖的 ox）→ 寬 dstW、rows 列。每一步捨入到 0～255。
+ */
+function horizontalPass(
+  src: Uint8Array<ArrayBuffer>,
+  sw: number,
+  rows: number,
+  ox: number,
+  h: LanczosAxis,
+  dstW: number,
+): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(dstW * rows * 4);
+  for (let r = 0; r < rows; r++) {
+    const line = r * sw * 4;
+    const o = r * dstW * 4;
+    for (let xx = 0; xx < dstW; xx++) {
+      let s0 = HALF;
+      let s1 = HALF;
+      let s2 = HALF;
+      let s3 = HALF;
+      const n = h.count[xx];
+      const k0 = xx * h.ksize;
+      let p = line + (h.start[xx] - ox) * 4;
+      for (let k = 0; k < n; k++, p += 4) {
+        const w = h.weights[k0 + k];
+        s0 += src[p] * w;
+        s1 += src[p + 1] * w;
+        s2 += src[p + 2] * w;
+        s3 += src[p + 3] * w;
+      }
+      const q = o + xx * 4;
+      out[q] = clip8(s0);
+      out[q + 1] = clip8(s1);
+      out[q + 2] = clip8(s2);
+      out[q + 3] = clip8(s3);
+    }
+  }
+  return out;
+}
+
+/**
+ * 縱向一次：src 寬 w（第 0 列＝整張圖的 oy）→ 寬 w、dstH 列。
+ */
+function verticalPass(
+  src: Uint8Array<ArrayBuffer>,
+  w: number,
+  oy: number,
+  v: LanczosAxis,
+  dstH: number,
+): Uint8Array<ArrayBuffer> {
+  const rowLen = w * 4;
+  const out = new Uint8Array(rowLen * dstH);
+  for (let yy = 0; yy < dstH; yy++) {
+    const n = v.count[yy];
+    const k0 = yy * v.ksize;
+    const top = (v.start[yy] - oy) * rowLen;
+    const o = yy * rowLen;
+    for (let x = 0; x < rowLen; x += 4) {
+      let s0 = HALF;
+      let s1 = HALF;
+      let s2 = HALF;
+      let s3 = HALF;
+      let p = top + x;
+      for (let k = 0; k < n; k++, p += rowLen) {
+        const wt = v.weights[k0 + k];
+        s0 += src[p] * wt;
+        s1 += src[p + 1] * wt;
+        s2 += src[p + 2] * wt;
+        s3 += src[p + 3] * wt;
+      }
+      out[o + x] = clip8(s0);
+      out[o + x + 1] = clip8(s1);
+      out[o + x + 2] = clip8(s2);
+      out[o + x + 3] = clip8(s3);
+    }
   }
   return out;
 }

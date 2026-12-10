@@ -1,10 +1,9 @@
 /**
- * 立繪裁切器的畫布處理（瀏覽器內）：解碼、量角色、取裁切範圍的像素、畫預覽；臉部對齊的原圖範圍與預覽（2026-12-09）。
+ * 立繪裁切器的畫布處理（瀏覽器內）：解碼、量角色、取裁切範圍的像素、畫預覽；臉部對齊的預覽（2026-12-09）。
  * 像素一比一搬移（整數位移、不縮放），結果與 logic.ts 的 cropPixels 相同。
  */
 import { imageOpaqueBounds, imageOpaqueSpanInRows, loadImage } from '@/core/image';
-import { type LanczosSource, lanczosWindow } from '@/core/image/lanczos';
-import type { FacePlan, FaceStageLayout, FaceView } from './face';
+import type { FaceStageLayout, FaceView } from './face';
 import { type CropGeometry, type Figure, measureFigure, type RgbaBuffer } from './logic';
 
 type Ctx2D = CanvasRenderingContext2D;
@@ -93,30 +92,6 @@ export function drawPreview(
 }
 
 /* ---------- 臉部對齊（2026-12-09） ---------- */
-
-/**
- * 臉部對齊的輸出要用到的原圖那一塊（Lanczos 的核心碰得到的範圍；`lanczosWindow`），讀成 RGBA 交給 Worker。
- * 圖完全在框外時 null。
- */
-export function faceSource(
-  image: CanvasImageSource,
-  size: { width: number; height: number },
-  plan: FacePlan | null,
-): (LanczosSource & { data: Uint8ClampedArray<ArrayBuffer> }) | null {
-  if (!plan) return null;
-  const win = lanczosWindow(size.width, size.height, plan.dw, plan.dh, plan.box);
-  if (win.width < 1 || win.height < 1) return null;
-  const px = cropRgba(image, win);
-  return {
-    data: px.data,
-    width: px.width,
-    height: px.height,
-    x: win.x,
-    y: win.y,
-    fullWidth: size.width,
-    fullHeight: size.height,
-  };
-}
 
 /** 臉部對齊的預覽要畫的東西 */
 export interface FacePaint {

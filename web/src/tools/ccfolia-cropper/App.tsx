@@ -15,6 +15,7 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { downloadBlob, downloadSequentially, readAsBytes } from '@/core/files';
 import { detectImageType } from '@/core/image';
+import { lanczosWindow } from '@/core/image/lanczos';
 import { createPreviewStore, createToolStore } from '@/core/storage';
 import {
   Button,
@@ -88,15 +89,8 @@ import {
   sourceKind,
   syncAnchors,
 } from './logic';
-import { type EffectParams, effectKey, effectParams, type FaceJob } from './process';
-import {
-  cropRgba,
-  decodeImage,
-  drawPreview,
-  type EffectLayer,
-  faceSource,
-  rgbaToCanvas,
-} from './render';
+import { type EffectParams, effectKey, effectParams, type FaceRequest } from './process';
+import { cropRgba, decodeImage, drawPreview, type EffectLayer, rgbaToCanvas } from './render';
 import { S } from './strings';
 
 const TOOL_ID = 'ccfolia-cropper';
@@ -125,17 +119,19 @@ interface FaceSnapshot {
   background: string | null;
 }
 
-/** 圖完全在框外時給 Worker 的空來源 */
-const NO_SOURCE = { data: new Uint8ClampedArray(0), width: 0, height: 0 };
-
-/** 臉部對齊的一張輸出要交給 Worker 的資料（原圖用到的那一塊在這裡讀） */
-function faceJobOf(it: Item, snap: FaceSnapshot, effects: EffectParams | null): FaceJob {
+/** 臉部對齊的一張輸出要交給 Worker 的資料（原圖要讀的那一塊；像素在 Worker 裡讀） */
+function faceRequestOf(it: Item, snap: FaceSnapshot, effects: EffectParams | null): FaceRequest {
   const view = viewOf(it.face, it.figure, snap.guide, snap.out);
   const plan = facePlan(it.figure, snap.out, view);
-  const source = faceSource(it.bitmap, it.figure, plan);
+  const win = plan
+    ? lanczosWindow(it.figure.width, it.figure.height, plan.dw, plan.dh, plan.box)
+    : null;
+  const ok = !!win && win.width > 0 && win.height > 0;
   return {
-    source: source ?? NO_SOURCE,
-    plan: source ? plan : null,
+    window: ok ? win : null,
+    fullWidth: it.figure.width,
+    fullHeight: it.figure.height,
+    plan: ok ? plan : null,
     width: snap.out.width,
     height: snap.out.height,
     effects,
@@ -300,7 +296,7 @@ export function App() {
     const key = faceKey;
     queue(async () => {
       if (!itemsRef.current.some((it) => it.id === item.id)) return;
-      const out = await runner.face(faceJobOf(item, snap, p));
+      const out = await runner.face(item.bitmap, faceRequestOf(item, snap, p));
       if (!itemsRef.current.some((it) => it.id === item.id)) return;
       setFaceFx({ key, canvas: rgbaToCanvas(out) });
     });
@@ -572,7 +568,7 @@ export function App() {
   };
   /** 臉部對齊的下載（F58） */
   const renderFaceBlob = async (it: Item, snap: FaceSnapshot, p: EffectParams | null) => {
-    const bytes = await runner.faceEncode(faceJobOf(it, snap, p));
+    const bytes = await runner.faceEncode(it.bitmap, faceRequestOf(it, snap, p));
     return new Blob([bytes], { type: 'image/png' });
   };
 

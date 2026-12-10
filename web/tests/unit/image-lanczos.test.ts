@@ -1,7 +1,8 @@
 /**
  * core/image 的 Lanczos-3 縮放（resizeLanczos）：和 Pillow 的 `Image.resize(…, Image.LANCZOS, box=…)`（在預乘的 RGBa 上縮，
- * 再轉回 RGBA）逐值相同。參考值 fixtures/lanczos-pillow.json 由本站自己寫的 Python 腳本用 Pillow 10.2 產生
- * （三張 23×17、40×9、6×31 的雜訊圖，含透明、半透明；12 組 box 與輸出尺寸：縮小、放大、小數的 box、只縮一個方向）。
+ * 再轉回 RGBA）逐值相同。參考值 fixtures/lanczos-pillow.json 由本站自己寫的 Python 腳本用 Pillow 13.0 產生
+ * （四張 23×17、40×9、6×31、12×47 的雜訊圖，含透明、半透明；18 組 box 與輸出尺寸：縮小、放大、小數的 box、只縮一個方向、
+ * 先縱向再橫向）。Pillow 10 以前一律先橫向；原作的 requirements.txt 沒有鎖版本，照現在的 Pillow。
  */
 import { describe, expect, it } from 'vitest';
 import { lanczosAxis, lanczosKernel, lanczosWindow, resizeLanczos } from '@/core/image/lanczos';
@@ -55,6 +56,14 @@ describe('core/image：Lanczos-3（Pillow 的 LANCZOS）', () => {
     const box = boxOf(c.box);
     const got = resizeLanczos({ data: u8(img.rgba), width: img.w, height: img.h }, c.w, c.h, box);
     expect(firstDiff(got, u8(c.rgba))).toBeNull();
+  });
+
+  it('順序：整張圖的高度縮小量 > 寬度縮小量 × 2 時先縱向（參考值裡有這種情形，而且兩個方向都要縮）', () => {
+    const vf = fixture.cases.filter((c) => {
+      const img = fixture.images[c.image];
+      return img.h - c.h > 0 && img.h - c.h > (img.w - c.w) * 2 && img.w !== c.w;
+    });
+    expect(vf.length).toBeGreaterThanOrEqual(6);
   });
 
   it('只給用到的那一塊（lanczosWindow）結果相同', () => {

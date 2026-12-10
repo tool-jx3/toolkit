@@ -11,7 +11,7 @@ retzrs-ops/portrait-cutter（https://github.com/retzrs-ops/portrait-cutter，com
   輸出的配置與取整、空白處的顏色、放大的判斷、縮放滑桿的對數刻度；
 - `process.ts` 的臉部對齊輸出、`FacePreview.tsx`（拖曳、滾輪縮放、導引的畫法）、`FacePanel.tsx` 的設定項目；
 - 縮放的做法（Lanczos，透明處預乘）照原作用的 Pillow 的 LANCZOS，程式在本站共用的 `web/src/core/image/lanczos.ts` 自己寫
-  （沒有複製 Pillow 的程式；以本站自己的腳本用 Pillow 產生的參考值逐值比對）。
+  （縮放的算法照 Pillow〔HPND〕的 Resample.c，沒有複製程式碼；以本站自己的腳本用 Pillow 13.0 產生的參考值逐值比對）。
 本站原本的「依角色高度」裁切、描邊與光暈不適用這個檔案。
 
 MIT License

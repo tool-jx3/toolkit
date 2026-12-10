@@ -3,6 +3,7 @@
  * - 切換裁切方式；輸出尺寸的預設集與自訂尺寸；導引的滑桿、推擠與回到預設；設定記在另一個鍵（原本的設定不變）、重新整理後恢復；
  * - 下載的 PNG 和參考做法（瀏覽器讀到的原圖像素 → face.ts＋process.ts）逐像素相同：整張放進框、倍率的數字欄、方向鍵；
  *   透明保持透明、空白處的顏色；效果開著時預覽與下載相同；
+ * - 和 Pillow 13 的參考輸出逐像素相同（直長的圖放進頭像會先縱向再橫向；含半透明；2026-12-10 修正輪）；
  * - 標出臉的位置：頭頂與下巴落在導引的 %；拖曳、滾輪（以游標／框的中心）、Ctrl＋滾輪是預覽本身的縮放；
  *   [ ／ ]、C、＋／−；放大的提醒；
  * - 批次：同尺寸的圖都用這個位置、下載並到下一張、全部下載——每一張的臉一樣大、位置一致；
@@ -15,11 +16,14 @@ import { encodePng } from '../../src/core/encode/png';
 import type { PixelBuffer } from '../../src/core/image';
 import { getTool, outputDir } from '../../src/registry';
 import {
+  type FaceGuide,
   type FaceView,
+  faceFromView,
   facePlan,
   faceStageLayout,
   hexRgb,
   panView,
+  viewFromFace,
   wholeImageView,
   zoomViewAt,
 } from '../../src/tools/ccfolia-cropper/face';
@@ -261,6 +265,7 @@ async function noHorizontalScroll(page: Page) {
 }
 
 const ICON = { width: 256, height: 256 };
+const ICON_GUIDE: FaceGuide = { top: 10, chin: 75, cx: 50, width: 78 };
 
 test.use({ contextOptions: { reducedMotion: 'reduce' }, viewport: { width: 1280, height: 900 } });
 
@@ -454,6 +459,28 @@ test('臉部對齊：下載和參考做法逐像素相同（整張放進框、�
   expect(errors).toEqual([]);
 });
 
+test('臉部對齊：和 Pillow 13 的參考輸出逐像素相同（直長的圖放進頭像：先縱向再橫向；含半透明）', async ({
+  page,
+}) => {
+  /* 參考圖由本站自己的腳本用 Pillow 13.0 產生（tests/fixtures/ccfolia-cropper-face-tall*.png；150 × 400 → 256 × 256，整張放進框） */
+  const errors = await open(page);
+  await faceMode(page);
+  for (const name of ['tall', 'tall-semi']) {
+    const src = readFileSync(
+      new globalThis.URL(`../fixtures/ccfolia-cropper-face-${name}.png`, import.meta.url),
+    );
+    const want = pngPixels(
+      readFileSync(
+        new globalThis.URL(`../fixtures/ccfolia-cropper-face-${name}-256.png`, import.meta.url),
+      ),
+    );
+    await load(page, [file(`${name}.png`, src)], '已載入 1 張。');
+    const got = pngPixels((await downloadCurrent(page)).bytes);
+    expect(diffCount(got, want), name).toBe(0);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('臉部對齊：標出臉的位置、拖曳、滾輪（游標／框的中心）、Ctrl＋滾輪、[ ／ ]、C；頭頂與下巴落在導引', async ({
   page,
 }) => {
@@ -476,21 +503,30 @@ test('臉部對齊：標出臉的位置、拖曳、滾輪（游標／框的中�
   let v = await viewOfLayer(page);
   /* 臉高 140 px → 導引的 65%（166.4 px） */
   expect(v.scale).toBeCloseTo(166.4 / 140, 1);
+  /* 點的位置差 1 螢幕 px 時輸出差 unit px（輸出 px ÷ 螢幕 px） */
+  const tol = faceStageLayout(ICON).width / (await layer(page).boundingBox())!.width + 1;
   let out = pngPixels((await downloadCurrent(page)).bytes);
   let b = skinBounds(out);
-  expect(Math.abs(b.y0 - 25.6)).toBeLessThanOrEqual(1.5);
-  expect(Math.abs(b.y1 - 192)).toBeLessThanOrEqual(1.5);
-  expect(Math.abs((b.x0 + b.x1) / 2 - 128)).toBeLessThanOrEqual(1.5);
+  expect(Math.abs(b.y0 - 25.6)).toBeLessThanOrEqual(tol);
+  expect(Math.abs(b.y1 - 192)).toBeLessThanOrEqual(tol);
+  expect(Math.abs((b.x0 + b.x1) / 2 - 128)).toBeLessThanOrEqual(tol);
+  /* 點到的臉的位置（原圖 px） */
+  const mark = faceFromView(v, ICON_GUIDE, ICON);
 
-  /* 改導引：臉跟著到新的位置（頭頂 20%、下巴 60%、橫向 40%） */
+  /* 改導引：臉跟著到新的位置（頭頂 20%、下巴 60%、橫向 40%），位置照臉的位置重算 */
   await fillNumber(page, '頭頂的高度', 20);
   await fillNumber(page, '下巴的高度', 60);
   await fillNumber(page, '橫向位置', 40);
+  const moved = viewFromFace(mark, { top: 20, chin: 60, cx: 40, width: 78 }, ICON);
+  const now = await viewOfLayer(page);
+  expect(now.scale).toBeCloseTo(moved.scale, 9);
+  expect(now.cx).toBeCloseTo(moved.cx, 6);
+  expect(now.cy).toBeCloseTo(moved.cy, 6);
   out = pngPixels((await downloadCurrent(page)).bytes);
   b = skinBounds(out);
-  expect(Math.abs(b.y0 - 51.2)).toBeLessThanOrEqual(1.5);
-  expect(Math.abs(b.y1 - 153.6)).toBeLessThanOrEqual(1.5);
-  expect(Math.abs((b.x0 + b.x1) / 2 - 102.4)).toBeLessThanOrEqual(1.5);
+  expect(Math.abs(b.y0 - 51.2)).toBeLessThanOrEqual(tol);
+  expect(Math.abs(b.y1 - 153.6)).toBeLessThanOrEqual(tol);
+  expect(Math.abs((b.x0 + b.x1) / 2 - 102.4)).toBeLessThanOrEqual(tol);
   await btn(page, '回到預設').click();
 
   /* 拖曳：螢幕上移動多少，圖就在框裡移動多少 */
