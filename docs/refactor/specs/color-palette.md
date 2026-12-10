@@ -580,6 +580,7 @@ golden e2e 記下的雜湊在修正後照舊通過。共用的 `ImageFrameDialog
 - **測試圖**：k-means 的單元測試用驗證者以程式畫的立繪（portrait-d，縮成長邊 150 px）當 fixture，不是原作的素材。核准。
 - **編輯視窗一次拖進多張圖**：只用第一張，其他的通知「一次只能換一張」。核准。
 - **共用的 `createPointerGesture`**：這次只用在配色卡；`ImageFrameDialog` 原本的兩指縮放不換（避免動到其他工具），記在 TODO 的內部改善。
+  （2026-12-10 補記：`ImageFrameDialog` 已換用 `createPointerGesture`，內部改善，算法與輸出不變；見 DESIGN.md 4.1 與 [internal/2026-12-frame-pinch.md](../internal/2026-12-frame-pinch.md)。）
 - **其他**（M1、M4、M6、L1～L3、L5～L11、規格完整度 6 項）：照驗證報告修正，主控複驗見 6.1。
 
 ### 7.3 方向鍵連按的裁定（受測 525b66d，主線合併後 4cb2fc4；lead 2026-12-10）
