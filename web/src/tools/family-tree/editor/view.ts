@@ -16,7 +16,7 @@ export const FIT_MAX = 1.15;
 /** 滑鼠滾輪一格、按鈕一下的倍率 */
 export const WHEEL_STEP = 1.1;
 export const BUTTON_STEP = 1.2;
-/** 滑鼠滾輪一格的位移（px；Chromium 的一格）；以「行」計時一行的 px（3 行＝一格） */
+/** 滑鼠滾輪一格的位移（px；Chromium 的一格）；以「行」計時一行的 px（3 行＝一格；以「頁」計時一頁＝一格） */
 export const WHEEL_NOTCH_PX = 100;
 export const WHEEL_LINE_PX = WHEEL_NOTCH_PX / 3;
 /**
@@ -85,32 +85,29 @@ export function isMouseWheel(e: {
   return e.deltaMode !== 0 || (Math.abs(e.deltaX) < 1 && Math.abs(e.deltaY) >= 50 && !e.shiftKey);
 }
 
-/** 滾輪的直向位移換成 px：以「行」計 × 33⅓、以「頁」計 × 畫面高 */
-export function wheelPixels(deltaY: number, deltaMode: number, pageHeight: number): number {
-  return deltaY * (deltaMode === 1 ? WHEEL_LINE_PX : deltaMode === 2 ? pageHeight : 1);
+/** 滾輪的直向位移換成 px：以「行」計 × 33⅓、以「頁」計一頁算一格（× 100） */
+export function wheelPixels(deltaY: number, deltaMode: number): number {
+  return deltaY * (deltaMode === 1 ? WHEEL_LINE_PX : deltaMode === 2 ? WHEEL_NOTCH_PX : 1);
 }
 
 /**
  * 滾輪事件的縮放倍率（> 1 放大，以指標為中心；規格 F52）；觸控板的雙指捲動（平移）時 null。
- * - 滑鼠滾輪（`isMouseWheel`，有沒有按 Ctrl 都一樣）：依位移量算格數（100 px＝3 行＝一格 × 1.1），
+ * - 滑鼠滾輪（`isMouseWheel`，有沒有按 Ctrl 都一樣）：依位移量算格數（100 px＝3 行＝一頁＝一格 × 1.1），
  *   一個事件至少一格——一格不到 100 px 的環境（一次 ≥ 50 px 才算滑鼠）和以前一樣 × 1.1。
  * - 其他的 Ctrl／⌘＋滾輪（觸控板捏合、按著 Ctrl 的觸控板捲動）：e^(−px × 0.01)，連續的小變化。
  * 一個事件最多 1.1³ 倍；沒有直向的位移時 1（不縮放、也不平移）。
  */
-export function wheelZoomFactor(
-  e: {
-    deltaMode: number;
-    deltaX: number;
-    deltaY: number;
-    shiftKey: boolean;
-    ctrlKey: boolean;
-    metaKey: boolean;
-  },
-  pageHeight: number,
-): number | null {
+export function wheelZoomFactor(e: {
+  deltaMode: number;
+  deltaX: number;
+  deltaY: number;
+  shiftKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+}): number | null {
   const mouse = isMouseWheel(e);
   if (!mouse && !e.ctrlKey && !e.metaKey) return null;
-  const px = wheelPixels(e.deltaY, e.deltaMode, pageHeight);
+  const px = wheelPixels(e.deltaY, e.deltaMode);
   if (!px) return 1;
   const within = (v: number, m: number) => Math.min(m, Math.max(-m, v));
   if (mouse) {

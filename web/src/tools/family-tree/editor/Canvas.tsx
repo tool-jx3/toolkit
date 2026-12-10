@@ -755,7 +755,7 @@ export function TreeCanvas() {
     const onWheel = (e: WheelEvent) => {
       if ((e.target as Element).closest('[data-overlay]')) return;
       e.preventDefault();
-      const f = wheelZoomFactor(e, el.clientHeight);
+      const f = wheelZoomFactor(e);
       if (f === null) {
         const v = view.current;
         applyView({ s: v.s, tx: v.tx - e.deltaX, ty: v.ty - e.deltaY });

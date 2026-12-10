@@ -295,15 +295,20 @@ describe('畫布的平移縮放', () => {
 
   /* 2026-12-10：依位移量連續縮放（規格 F52、D37） */
   const wheel = (o: Partial<Parameters<typeof wheelZoomFactor>[0]>) =>
-    wheelZoomFactor(
-      { deltaMode: 0, deltaX: 0, deltaY: 0, shiftKey: false, ctrlKey: false, metaKey: false, ...o },
-      600,
-    );
+    wheelZoomFactor({
+      deltaMode: 0,
+      deltaX: 0,
+      deltaY: 0,
+      shiftKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      ...o,
+    });
 
-  it('滾輪的位移換成 px：以行計 3 行＝100 px、以頁計＝畫面高', () => {
-    expect(wheelPixels(3, 1, 600)).toBeCloseTo(100, 10);
-    expect(wheelPixels(-1, 2, 600)).toBe(-600);
-    expect(wheelPixels(-7.5, 0, 600)).toBe(-7.5);
+  it('滾輪的位移換成 px：以行計 3 行＝100 px、以頁計一頁＝一格 100 px', () => {
+    expect(wheelPixels(3, 1)).toBeCloseTo(100, 10);
+    expect(wheelPixels(-1, 2)).toBe(-100);
+    expect(wheelPixels(-7.5, 0)).toBe(-7.5);
   });
 
   it('滑鼠滾輪：一格（100 px、3 行）× 1.1，依位移量算格數、至少一格、最多三格；有沒有按 Ctrl 都一樣', () => {
@@ -319,9 +324,12 @@ describe('畫布的平移縮放', () => {
     /* 一次兩格（120 px、合併的 200 px）照位移量 */
     expect(wheel({ deltaY: -120 })).toBeCloseTo(1.1 ** 1.2, 12);
     expect(wheel({ deltaY: 200 })).toBeCloseTo(1.1 ** -2, 12);
-    /* 以頁計（一頁 600 px）最多三格 */
-    expect(wheel({ deltaY: -1, deltaMode: 2 })).toBeCloseTo(1.1 ** 3, 12);
+    /* 以頁計（Windows 的「一次捲動一個畫面」）：一頁一格，和以前相同（主控 2026-12-10 裁定） */
+    expect(wheel({ deltaY: -1, deltaMode: 2 })).toBe(1.1);
+    expect(wheel({ deltaY: 1, deltaMode: 2, ctrlKey: true })).toBe(1 / 1.1);
+    /* 一個事件最多三格 */
     expect(wheel({ deltaY: 1000 })).toBeCloseTo(1.1 ** -3, 12);
+    expect(wheel({ deltaY: -5, deltaMode: 2 })).toBeCloseTo(1.1 ** 3, 12);
   });
 
   it('觸控板捏合（Ctrl＋小位移）：e^(−px × 0.01) 連續，一次最多 1.1³；觸控板捲動是平移', () => {
