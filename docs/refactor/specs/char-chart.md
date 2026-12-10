@@ -436,6 +436,14 @@ JSON 陣列，每個在這一頁的角色一項（清單順序）：`{"n": 名�
 | F80 | ✅ 通過 | E2E：自動儲存、重新整理、復原／重做、專案檔版本 2 來回、舊存檔與舊專案檔讀成取中央、換圖或拿掉圖片時回到中央；單元測試 8＋4＋5 項（整理規則、夾住、剛好中央存成 null）。 | 資料版本 1 → 2 |
 | F14、F52（2026-10 改） | ✅ 通過 | 圖片的加入改用共用的 `@/core/assets`（`addImageFiles`、`splitImageFiles`、`useAssetBitmaps`）：單元 11＋3 項（縮到長邊 1024、JPEG 0.92／PNG、小圖照原檔、錯誤訊息帶檔名、解碼失敗時移除）；char-chart、review-grid、scratch-card、polaroid、lock-screen、ai-fail 的 E2E 113 項通過。 | |
 
+### 6.1 方向鍵連按併成一步看按鍵的時間（2026-12-10，內部改善）
+
+獨立驗證者 2026-12-10：受測 `525b66d`（`0cab12b` 程式、`e0d7e0d` e2e／規格），對照 `0af2eee`；主線合併後（`c29ec2c`、`4cb2fc4`，對照 `3adc725`）由同一位驗證者複查通過。用 CDP `Input.dispatchKeyEvent` 帶 `timestamp` 自己寫的腳本（`up-1209b/verify-nudge/pw/tests/helpers/holdKey.ts`、`bound.ts`、`parity.ts`）。整批沒有高、中。
+
+| 編號 | 結果 | 方法與證據（腳本在 `up-1209b/verify-nudge/`） | 備註 |
+|---|---|---|---|
+| F31、D24 | ✅ 通過 | 按住方向鍵 12 下、每一下晚「間隔＋0.1 秒」送到（重畫慢、按鍵排隊時的情形）：改版前要復原 12 次，改版後 1 次；CPU 降速 6 倍與 20 倍、每 33 ms 一下也都是 1 次。沒用方向鍵時（滑鼠拖曳、數值欄、按鈕）復原的步數與存檔、匯出和改版前相同。間隔照原值：0.5 秒。 |  |
+
 ## 7. 主控裁定（2026-10-09）
 
 - **評估**：收錄（P11，使用者 2026-10-09 選定「Character charts」）。兩個原作（sotsotssi/char-quadrant `d8d19d5`、sotsotssi/visual-coupling-map `cdb093b`）都沒有授權條款：
@@ -480,3 +488,7 @@ JSON 陣列，每個在這一頁的角色一項（清單順序）：`{"n": 名�
 - **D21～D23 照建議做法核准**：四象限不共用頭像範圍（標記是整張圖，裁切會改變大小與按到的範圍）；最多 8 倍、可以旋轉（團體照裡的小臉要 5～6 倍）；從清單列（只在關係圖）與選取面板打開，關係圖上的頭像保留給連線。
 - 共用層：`@/core/assets` 的圖片加入與讀回（char-chart、review-grid、scratch-card 的加入，polaroid、lock-screen、ai-fail 的單張讀回改用它）；照片存原檔、規則不同的工具（pair-maker、rank-chart、character-select 等）不換，理由見 DESIGN.md 4.2。
   `ImageFrameDialog` 的 `outline: 'shape'`、`core/image` 的 `placedCrop`／`drawPlacedCrop`（預設照舊）——核准。元件展示頁不加 `outline` 的示範。
+
+### 7.3 方向鍵連按的裁定（受測 525b66d，主線合併後 4cb2fc4；lead 2026-12-10）
+
+- D24 同意：連按改看鍵盤事件的 `timeStamp`（共用的 `store.repeatStep`），間隔照原值；連按的第一下自己記一步、換對象另算一串、中間有別的變更或復原／重做時結束這一串；不是鍵盤的呼叫照舊。重現要靠「按鍵晚到」，單純 CPU 降速不一定重現（D 項已寫）。併入主線。
