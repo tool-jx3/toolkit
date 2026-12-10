@@ -73,6 +73,7 @@ import {
   PrinterCheck,
   Puzzle,
   QrCode,
+  Rabbit,
   Route,
   Ruler,
   Scaling,
@@ -208,6 +209,7 @@ const ICONS: Record<string, LucideIcon> = {
   'yuyake-sheet': Sunset,
   'mystery-cast': VenetianMask,
   'explore-turns': Footprints,
+  'coc-chase': Rabbit,
   'trpg-lab': FlaskConical,
   /* G10 地圖與網格 */
   battlemap: MapIcon,
