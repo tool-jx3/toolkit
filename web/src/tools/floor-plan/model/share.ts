@@ -3,11 +3,12 @@
  *
  * - 為了變短：不放 id（讀回時給新的）；門窗 side＝1、hinge＝0，家具 rot＝0、大小＝那種家具的預設大小時不寫。
  *   外觀層「顯示內部」疊上來的樓層（`inside`）寫成樓層的順序（從 0 起；2026-10 第二批），讀回時換成新的 id。
- * - PL 用連結：照 PL 檢視＋藏起隱藏線索另外做一份地圖（GM 專用的房間只留牆框），GM 的資料根本不在連結裡。
+ * - PL 用連結：照 PL 檢視＋藏起隱藏線索另外做一份地圖（GM 專用的房間只留牆框，種類換成同一類的中性種類），GM 的資料根本不在連結裡。
  * - 讀回來的內容是任何人都能編的輸入：補回省略的欄位之後一律交給 normalizeProject 整理（呼叫端做）。
  */
 import { encodeShareHash, readShareHash } from '@/core/share';
 import { ASSET, assetDims } from './assets';
+import { CAT, ROOF_CATEGORY } from './catalog';
 import { clueCount, visibleFloor } from './geometry';
 import { momentOf, singleMomentProject } from './moment';
 import type { Floor, Item, Moment, Opening, Project, Room } from './types';
@@ -54,6 +55,21 @@ const EMPTY_REMOVED: PlRemoved = {
 
 /** PL 用連結裡祕密樓層的房間的種類（中性：祕密樓層的 PL 畫法不看種類） */
 export const VEILED_CAT: Room['cat'] = 'living';
+
+/**
+ * PL 用連結裡 GM 專用房間（牆框）的種類（2026-12-09，F216 修訂）：PL 的牆框只看種類的「類」——室內／戶外、戶外的外圍
+ * （欄杆、岩壁、不畫；外圍是欄杆的是甲板類，疊放時畫欄杆或段差線）、建物外觀（外觀層「顯示內部」時拿掉）——精確的種類
+ * （「特殊・儀式」…）是劇透，換成同一類的中性種類：室內＝客廳・起居室（同祕密樓層）、戶外＝庭院・戶外、甲板類＝陽台・露台、
+ * 岩壁＝洞窟・岩地、建物外觀照舊。PL 看到的牆、畫面不變。
+ */
+export function maskedCat(cat: Room['cat']): Room['cat'] {
+  if (cat === ROOF_CATEGORY) return cat;
+  const info = CAT[cat];
+  if (!info?.outdoor) return VEILED_CAT;
+  if (info.edge === 'rail') return 'balcony';
+  if (info.edge === 'rock') return 'cave';
+  return 'garden';
+}
 
 /**
  * PL 用的地圖：每一層照 PL 檢視＋藏起隱藏線索；原本的地圖不動。
@@ -110,7 +126,15 @@ export function playerProject(
       ((f.lines?.length ?? 0) - (v.lines?.length ?? 0));
     const rooms = v.rooms.map((r): Room => {
       if (r.masked) {
-        const out: Room = { id: r.id, x: r.x, y: r.y, w: r.w, h: r.h, name: '', cat: r.cat };
+        const out: Room = {
+          id: r.id,
+          x: r.x,
+          y: r.y,
+          w: r.w,
+          h: r.h,
+          name: '',
+          cat: maskedCat(r.cat),
+        };
         out.gm = true;
         if (r.noWall) out.noWall = true;
         /* 房間的牆種類決定牆框的樣子（PL 檢視也看得到），留著（2026-10 第二批） */

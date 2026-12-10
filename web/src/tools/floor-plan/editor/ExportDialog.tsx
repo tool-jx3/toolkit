@@ -425,8 +425,10 @@ export function ExportDialog() {
             </div>
           ) : null}
           <Field label={S.exp.view}>
+            {/* 放不下時換行（同範圍；2026-12-09：原本三個選項在左欄被截斷） */}
             <Segmented
               size="sm"
+              fullWidth
               value={exp.view}
               onValueChange={(v) => setExp({ view: v })}
               options={[
