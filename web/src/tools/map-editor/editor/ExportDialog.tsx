@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { downloadBlob, downloadText } from '@/core/files';
 import { exceedsCanvasLimit } from '@/core/grid';
 import { canvasToBlob } from '@/core/image';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { buildUvtt, cropScene } from '@/core/vtt';
 import { getTool, hrefToTool } from '@/registry';
 import { Button, Dialog, Field, Notice, NumberInput, Segmented, Toggle, useToast } from '@/ui';
@@ -91,6 +92,9 @@ export function ExportDialog() {
     if (!eng || !rect || tooLarge) return;
     setBusy(true);
     try {
+      /* 剛放上去、還在讀的圖片先放好（沒有時不等；2026-12-10） */
+      const wait = imageSavesToWait();
+      if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
       if (format === 'svg') {
         const svg = renderSvg(eng.canvas, rect, scale, bg);
         downloadText(svg, exportFileName(rect, gridType, CELL_SIZE, 'svg'), 'image/svg+xml');

@@ -3,7 +3,7 @@
  */
 import { type FontValue, uploadFont } from '@/core/fonts';
 import { loadImage } from '@/core/image';
-import { resetToolStore } from '@/core/storage';
+import { pageImageSaves, resetToolStore } from '@/core/storage';
 import {
   applyDesign,
   autoPlaceImage,
@@ -224,8 +224,15 @@ export function mergeReports(reports: readonly (FileReport | null)[]): FileRepor
   };
 }
 
-/** F30：每張圖片成為一個圖層（名稱＝檔名去掉副檔名），比例接近畫布且夠大時拉伸鋪滿，否則縮到 40% 以內 */
-export async function addImageFiles(files: File[]): Promise<void> {
+/**
+ * F30：每張圖片成為一個圖層（名稱＝檔名去掉副檔名），比例接近畫布且夠大時拉伸鋪滿，否則縮到 40% 以內。
+ * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function addImageFiles(files: File[]): Promise<void> {
+  return pageImageSaves().track(addImageFilesNow(files));
+}
+
+async function addImageFilesNow(files: File[]): Promise<void> {
   const r = await loadImageFiles(files);
   if (r) setStatus(r.text, r.tone);
 }
@@ -411,7 +418,11 @@ export function copyColorsToAll(): void {
   setStatus(S.status.colorsCopied(cur.name || S.variant.noName), 'success');
 }
 
-export async function setVariantIconImage(id: string, file: File): Promise<void> {
+export function setVariantIconImage(id: string, file: File): Promise<void> {
+  return pageImageSaves().track(setVariantIconImageNow(id, file));
+}
+
+async function setVariantIconImageNow(id: string, file: File): Promise<void> {
   const r = await addImageAsset(file);
   if (!r) {
     setStatus(S.status.imageFailed(file.name || 'image'), 'danger');
@@ -424,9 +435,15 @@ export async function setVariantIconImage(id: string, file: File): Promise<void>
   bump();
 }
 
-/* ---------- 預覽背景圖（不列入復原、不畫進輸出） ---------- */
+/* ---------- 預覽背景圖（不列入復原、不畫進輸出） ----------。
+ * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
 
-export async function setPreviewBgImage(file: File): Promise<void> {
+export function setPreviewBgImage(file: File): Promise<void> {
+  return pageImageSaves().track(setPreviewBgImageNow(file));
+}
+
+async function setPreviewBgImageNow(file: File): Promise<void> {
   const r = await addImageAsset(file);
   if (!r) {
     setStatus(S.status.imageFailed(file.name || 'image'), 'danger');
@@ -478,8 +495,13 @@ async function loadFontFiles(
 /**
  * 拖放、貼上的一批檔案（F31）：字型與圖片一起處理，結果合成狀態列的一則
  * （字型讀不了的訊息不會被之後「已新增 N 張圖片」蓋掉）。
+ * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
  */
-export async function addDroppedFiles(fonts: File[], images: File[]): Promise<void> {
+export function addDroppedFiles(fonts: File[], images: File[]): Promise<void> {
+  return pageImageSaves().track(addDroppedFilesNow(fonts, images));
+}
+
+async function addDroppedFilesNow(fonts: File[], images: File[]): Promise<void> {
   const font = fonts.length ? (await loadFontFiles(fonts)).report : null;
   const image = images.length ? await loadImageFiles(images) : null;
   const r = mergeReports([font, image]);

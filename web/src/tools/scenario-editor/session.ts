@@ -4,7 +4,13 @@
 import { create } from 'zustand';
 import { downloadText, pickFiles, readAsText } from '@/core/files';
 import { paperFileName } from '@/core/paged';
-import { ProjectFileError, parseProject, serializeProject } from '@/core/storage';
+import {
+  imageSavesToWait,
+  PENDING_STALLED_NOTICE,
+  ProjectFileError,
+  parseProject,
+  serializeProject,
+} from '@/core/storage';
 import { bridge } from './bridge';
 import {
   busyIds,
@@ -529,7 +535,10 @@ export async function saveToBrowser(): Promise<void> {
 
 /* ---------- 檔案（F013、F015） ---------- */
 
-export function saveFile(): void {
+export async function saveFile(): Promise<void> {
+  /* 剛選的圖片還在讀時先寫進內容（沒有時照舊馬上存；2026-12-10） */
+  const wait = imageSavesToWait();
+  if (wait && !(await wait)) say(PENDING_STALLED_NOTICE.description, 'warn');
   const d = doc();
   const name = paperFileName(d.title, 'json');
   downloadText(serializeProject(TOOL_ID, DOC_FILE_VERSION, d), name, 'application/json');

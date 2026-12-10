@@ -6,7 +6,7 @@ import { waveformPeaks } from '@/core/audio';
 import { decodeText, readAsBytes } from '@/core/files';
 import { loadImage } from '@/core/image';
 import { isLyricFileName, parseLyrics, stampLyrics } from '@/core/lyrics';
-import { ProjectFileError, resetToolStore } from '@/core/storage';
+import { ProjectFileError, pageImageSaves, resetToolStore } from '@/core/storage';
 import type { ToastOptions } from '@/ui';
 import { loadFrameFonts } from './fonts';
 import { coverFromImage, demoCover } from './media';
@@ -70,7 +70,11 @@ export async function syncCover(id: string | null): Promise<void> {
   useSession.setState({ art: coverFromImage(bmp), artId: id, coverState: 'ready' });
 }
 
-export async function addCover(file: File): Promise<void> {
+export function addCover(file: File): Promise<void> {
+  return pageImageSaves().track(addCoverNow(file));
+}
+
+async function addCoverNow(file: File): Promise<void> {
   if (busy()) return;
   let bmp: ImageBitmap;
   try {

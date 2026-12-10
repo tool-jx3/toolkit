@@ -4,6 +4,7 @@
 import { ImagePlus } from 'lucide-react';
 import { type DragEvent, type ReactNode, useEffect, useState } from 'react';
 import { filesInMemory, pickFiles } from '@/core/files';
+import { pageImageSaves } from '@/core/storage';
 import { Button, cn, Notice, Select, ThumbnailImage } from '@/ui';
 import { addShelfFiles } from './actions';
 import type { ShelfImage } from './model';
@@ -89,22 +90,31 @@ export function useImageDrop(onImage: (id: string) => void, area: StatusArea) {
         e.preventDefault();
         setOver(false);
         const files = Array.from(e.dataTransfer.files);
-        void filesInMemory(files)
-          .then((list) => addShelfFiles(list, area))
-          .then((ids) => {
-            if (ids[0]) onImage(ids[0]);
-          });
+        /* 讀檔、存進圖片庫、放上棋子的這段登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10） */
+        void pageImageSaves().track(
+          filesInMemory(files)
+            .then((list) => addShelfFiles(list, area))
+            .then((ids) => {
+              if (ids[0]) onImage(ids[0]);
+            }),
+        );
       },
     },
   };
 }
 
-/** 選一個檔案加進圖片庫，回傳 id（取消、格式不符時 null） */
-export async function pickOneImage(area: StatusArea): Promise<string | null> {
+/**
+ * 選一個檔案加進圖片庫，交給 apply（取消、格式不符時不呼叫）。選好之後存圖、apply 的這段登記在 pageImageSaves
+ * （選檔視窗開著的時間不算；2026-12-10）。
+ */
+export async function pickOneImage(area: StatusArea, apply: (id: string) => void): Promise<void> {
   const files = await pickFiles({ accept: IMAGE_ACCEPT });
-  if (!files.length) return null;
-  const [id] = await addShelfFiles(files, area);
-  return id ?? null;
+  if (!files.length) return;
+  await pageImageSaves().track(
+    addShelfFiles(files, area).then(([id]) => {
+      if (id) apply(id);
+    }),
+  );
 }
 
 /** 圖片庫的圖片選單（前置選項＋每張圖）＋「加圖片」 */
@@ -148,10 +158,7 @@ export function ImageSelect({
         size="sm"
         icon={<ImagePlus />}
         aria-label={S.addImageFor(label)}
-        onClick={async () => {
-          const id = await pickOneImage(area);
-          if (id) onChange(id);
-        }}
+        onClick={() => void pickOneImage(area, onChange)}
       >
         {S.addImage}
       </Button>

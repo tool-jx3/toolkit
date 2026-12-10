@@ -8,7 +8,7 @@
  */
 import { create } from 'zustand';
 import { createImageStore, measureImageUrl } from '@/core/image';
-import { createPendingWork, createPreviewStore, createToolStore } from '@/core/storage';
+import { createPreviewStore, createToolStore, pageImageSaves } from '@/core/storage';
 import type { Size } from './logic';
 import { DEFAULT_DATA, newId, normalizeData, type TachieData } from './model';
 
@@ -61,8 +61,9 @@ export const imageDb = createImageStore(TOOL_ID);
 /**
  * 正在套用的裁切（2026-12-09）：「指定範圍裁切」的對話框、「修掉透明留白」的確認按「套用」就關，
  * 裁好、存進 IndexedDB、換上預設集這一段在背景跑。存專案檔前先等它；第 3 步的輸出在它結束前停用（「圖片處理中…」）。
+ * 2026-12-10 起就是這一頁共用的 `pageImageSaves()`：選檔、拖放、貼上之後還在存的圖也一起等（沒有對話框的加圖）。
  */
-export const imageSaves = createPendingWork();
+export const imageSaves = pageImageSaves();
 
 /** 預設集用到的圖片鍵（立繪與張嘴的圖） */
 export function referencedImages(data: TachieData): string[] {

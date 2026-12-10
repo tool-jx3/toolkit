@@ -2,7 +2,7 @@
  * 需要非同步處理的動作：加入檔案、開頁還原、開啟專案檔。通知交給呼叫端（toast）。
  */
 import { importAssetFiles } from '@/core/assets';
-import { type ProjectFile, ProjectFileError } from '@/core/storage';
+import { type ProjectFile, ProjectFileError, pageImageSaves } from '@/core/storage';
 import {
   type CombinerData,
   centeredBox,
@@ -30,8 +30,16 @@ export function setNotifier(fn: Notify | null): void {
 /**
  * 加入檔案（F01、F39、F40）：依順序一個接一個解碼，成功的放到畫布正中央；失敗的通知檔名，其餘照常加入。
  * 整批算一步復原。
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
  */
-export async function addFiles(
+export function addFiles(
+  files: readonly File[],
+  notify: Notify = (n) => notifier(n),
+): Promise<number> {
+  return pageImageSaves().track(addFilesNow(files, notify));
+}
+
+async function addFilesNow(
   files: readonly File[],
   notify: Notify = (n) => notifier(n),
 ): Promise<number> {

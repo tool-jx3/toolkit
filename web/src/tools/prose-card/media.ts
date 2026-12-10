@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 import { addImageFile, ImageLoadError, splitImageFiles } from '@/core/assets';
 import { DEFAULT_PLACEMENT, type FramePlacement } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import { IMAGE_MAX_MB, IMAGE_MAX_SIDE, type ImageRef } from './model';
 import { assets, docNow, edit } from './store';
 import { S } from './strings';
@@ -20,11 +21,13 @@ export interface Notice {
 
 /**
  * 選檔、拖放、貼上：用第一張圖片換上（位置回到預設）。其他檔案與讀不到的原因合成一則通知。
+ * 選檔、拖放、貼上都走這裡（照片、背景）：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
  */
-export async function loadImageFiles(
-  slot: ImageSlot,
-  files: readonly File[],
-): Promise<Notice | null> {
+export function loadImageFiles(slot: ImageSlot, files: readonly File[]): Promise<Notice | null> {
+  return pageImageSaves().track(loadImageFilesNow(slot, files));
+}
+
+async function loadImageFilesNow(slot: ImageSlot, files: readonly File[]): Promise<Notice | null> {
   if (!files.length) return null;
   const { images, others } = await splitImageFiles([...files]);
   const notes = others.map((f) => S.imageNotImage(f.name));

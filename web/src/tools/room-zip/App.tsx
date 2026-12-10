@@ -526,6 +526,19 @@ function Workspace() {
   const n = useNotify();
   const { openAnyFile } = useRoomZipOpener();
   const showRight = page !== 'room';
+  /* 拖進視窗的圖片：存進素材、通知（拖放區登記在 pageImageSaves：匯出、存專案檔前會等它；2026-12-10） */
+  const importDropped = async (files: File[]) => {
+    const r = await importFiles(files);
+    const msg = importMessage(r);
+    n(msg.text, msg.ok ? 'success' : 'warning');
+    if (r.heavy.length)
+      n(
+        S.importHeavyTitle,
+        'warning',
+        S.importHeavy(r.heavy.map((m) => `・${m.label}（${formatKb(m.after)}）`).join('\n')),
+      );
+    if (r.added) goPage('materials');
+  };
   return (
     <div className={'flex min-w-0 flex-1 flex-col gap-3'} data-page={page}>
       <Startup />
@@ -546,25 +559,17 @@ function Workspace() {
       <WindowDrop
         label={S.materialsDrop}
         hint={S.roomImport.dropHint}
-        onDrop={async (files) => {
+        onDrop={(files) => {
           if (useSession.getState().picker) return;
           /* ZIP（房間 ZIP 或專案檔，和拖放圖片分開）：一次一個，其他檔案不處理（F288） */
           const zip = files.find(isZipFile);
           if (zip) {
             if (files.length > 1) n(S.roomImport.droppedOthers(files.length - 1), 'warning');
-            await openAnyFile(zip);
+            void openAnyFile(zip);
             return;
           }
-          const r = await importFiles(files);
-          const msg = importMessage(r);
-          n(msg.text, msg.ok ? 'success' : 'warning');
-          if (r.heavy.length)
-            n(
-              S.importHeavyTitle,
-              'warning',
-              S.importHeavy(r.heavy.map((m) => `・${m.label}（${formatKb(m.after)}）`).join('\n')),
-            );
-          if (r.added) goPage('materials');
+          /* 圖片：存進素材的這段回傳給拖放區（登記在 pageImageSaves；開檔不算；2026-12-10） */
+          return importDropped(files);
         }}
       />
     </div>

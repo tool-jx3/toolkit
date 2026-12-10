@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { downloadBlob, downloadText, pickFiles } from '@/core/files';
 import { loadImage } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import {
   Button,
   Dialog,
@@ -29,6 +30,7 @@ import {
   Stage,
   TextOutputPanel,
   Toggle,
+  useAfterImageSaves,
   useToast,
 } from '@/ui';
 import {
@@ -336,6 +338,8 @@ function StageView({ images }: { images: ReturnType<typeof usePreviewImages> }) 
     downloadBlob(blob, name);
     toast({ title: S.snapshotDone(name), tone: 'success' });
   };
+  /* 剛選的試看圖還在存時先等它換上，再用新的畫面截圖（2026-12-10） */
+  const [snapshotNow] = useAfterImageSaves(snapshot);
 
   const status = pressed
     ? S.pressing
@@ -383,7 +387,7 @@ function StageView({ images }: { images: ReturnType<typeof usePreviewImages> }) 
               size="sm"
               icon={<Camera />}
               label={S.snapshot}
-              onClick={() => void snapshot()}
+              onClick={() => void snapshotNow()}
             />
           </div>
         }
@@ -431,9 +435,7 @@ const MAX_BYTES = 30_000_000;
 const MAX_PIXELS = 50_000_000;
 const ACCEPT = 'image/png,image/jpeg,image/webp';
 
-async function pickPreviewImage(): Promise<{ ref: ImageRef } | { error: string } | null> {
-  const [file] = await pickFiles({ accept: ACCEPT, multiple: false });
-  if (!file) return null;
+async function readPreviewImage(file: File): Promise<{ ref: ImageRef } | { error: string }> {
   if (file.type && !ACCEPT.split(',').includes(file.type))
     return { error: S.imageFailed(file.name) };
   if (file.size > MAX_BYTES) return { error: S.imageTooLarge };
@@ -467,8 +469,13 @@ function StagingBar() {
   const prefs = usePrefs((s) => s.data);
   const toast = useToast();
   const choose = async (kind: 'bg' | 'char') => {
-    const r = await pickPreviewImage();
-    if (!r) return;
+    const [file] = await pickFiles({ accept: ACCEPT, multiple: false });
+    if (!file) return;
+    /* 選好之後讀圖、存圖、換上的這段登記在 pageImageSaves（畫面截圖前會等它；2026-12-10） */
+    await pageImageSaves().track(apply(kind, file));
+  };
+  const apply = async (kind: 'bg' | 'char', file: File) => {
+    const r = await readPreviewImage(file);
     if ('error' in r) {
       toast({ title: r.error, tone: 'danger' });
       return;

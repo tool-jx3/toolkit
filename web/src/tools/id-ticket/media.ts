@@ -3,6 +3,7 @@
  * 換到目前範本的照片格（蓋滿、置中）；同一批檔案的問題合成一則通知。
  */
 import { addImageFile, ImageLoadError, splitImageFiles } from '@/core/assets';
+import { pageImageSaves } from '@/core/storage';
 import { applyPhoto, assets, currentPhoto, docNow, photoSlot, useUi } from './store';
 import { S } from './strings';
 
@@ -15,8 +16,15 @@ export interface BatchNotice {
   tone: 'success' | 'warning' | 'danger' | 'info';
 }
 
-/** 放入照片（用第一張圖片）；回傳一則通知（沒有照片格時說明） */
-export async function loadPhotoFiles(files: readonly File[]): Promise<BatchNotice | null> {
+/**
+ * 放入照片（用第一張圖片）；回傳一則通知（沒有照片格時說明）
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function loadPhotoFiles(files: readonly File[]): Promise<BatchNotice | null> {
+  return pageImageSaves().track(loadPhotoFilesNow(files));
+}
+
+async function loadPhotoFilesNow(files: readonly File[]): Promise<BatchNotice | null> {
   if (!files.length) return null;
   if (!photoSlot(docNow()))
     return { title: S.photoFailed, description: S.noPhotoSlot, tone: 'warning' };

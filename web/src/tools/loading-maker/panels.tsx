@@ -72,8 +72,8 @@ const clampTo = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi,
 
 /* ---------- 角色 ---------- */
 
-/** 上傳角色（F13～F16） */
-export async function loadCharacterFiles(files: File[]) {
+/** 上傳角色（F13～F16；回傳的工作由拖放區登記在 pageImageSaves，2026-12-10） */
+export async function loadCharacterFiles(files: File[]): Promise<void> {
   try {
     const r = await withBusy(S.busy.image, (progress) => addCharacterFiles(files, progress));
     edit((d) => {
@@ -112,7 +112,7 @@ function CharacterSource() {
         clickable
         paste="off"
         filterByAccept={false}
-        onFiles={(files) => void loadCharacterFiles(files)}
+        onFiles={(files) => loadCharacterFiles(files)}
       />
       <div className="text-xs" data-testid="character-info">
         {up ? (
@@ -904,7 +904,8 @@ function LoopPanel() {
 }
 
 /** 換圖列的圖片組（F119、F122） */
-async function loadRowImages(which: 'start' | 'target', files: File[]) {
+/** 換圖用的圖片（回傳的工作由拖放區登記在 pageImageSaves：匯出、存專案檔前會等它；2026-12-10） */
+async function loadRowImages(which: 'start' | 'target', files: File[]): Promise<void> {
   const label = which === 'start' ? S.row.startImages : S.row.targetImages;
   try {
     const r = await withBusy(S.busy.image, (progress) => addImageSet(files, progress));
@@ -976,7 +977,7 @@ function RowPanel() {
               label={S.row.startImages}
               set={r.startImages}
               emptyHint={S.row.startEmptyHint}
-              onFiles={(files) => void loadRowImages('start', files)}
+              onFiles={(files) => loadRowImages('start', files)}
               onRemove={() => removeRowImages('start')}
             />
             <FieldRow>
@@ -1004,7 +1005,7 @@ function RowPanel() {
           label={S.row.targetImages}
           set={r.targetImages}
           emptyHint={S.row.targetEmptyHint}
-          onFiles={(files) => void loadRowImages('target', files)}
+          onFiles={(files) => loadRowImages('target', files)}
           onRemove={() => removeRowImages('target')}
         />
         <FieldRow>

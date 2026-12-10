@@ -7,6 +7,7 @@
  * - `ShareLinkDialog`：分享連結（呼叫端算好 `url`，算的過程中是 null）→ 可複製的連結、「開啟連結」；
  *   `tooLong` 時只顯示說明（連結超過上限，讀回時會被忽略）。標題旁的字數是 `#` 後面的字數（和上限同一個量法），
  *   寫成 `strings.count(n, maxLength)`，例如「內容 7,998 字（上限 8,000 字）」。
+ *   這一頁有剛加進來、還在存的圖（`pageImageSaves()`）時先等它再產生（2026-12-10）。
  * - 兩個都有選填的 `returnFocus`：沒有 trigger、由別的按鈕打開時傳那顆按鈕，關閉後焦點回到它（不給時落在 body）。
  *
  * 文字全部由呼叫端用 `strings` 帶入（各工具自己的用詞）。核心零件在 `@/core/interactive`、`@/core/share`。
@@ -22,6 +23,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { downloadText, formatBytes } from '@/core/files';
 import { type InteractiveHtml, openHtmlWindow } from '@/core/interactive';
 import { shareHashLength } from '@/core/share';
+import { imageSavesToWait } from '@/core/storage/pending';
 import { Button, buttonClass } from './Button';
 import { Dialog } from './Dialog';
 import { Notice } from './Notice';
@@ -85,11 +87,22 @@ export function InteractiveHtmlDialog({
     if (!open) return;
     let alive = true;
     setState({ kind: 'busy' });
-    build().then(
-      (r) => alive && setState({ kind: 'done', ...r }),
-      (e) =>
-        alive && setState({ kind: 'error', message: e instanceof Error ? e.message : String(e) }),
-    );
+    /*
+     * 剛加進來、還在存的圖先寫進內容再產生（沒有時照舊馬上產生；內容一變 build 也變，會再產生一次；2026-12-10）。
+     * 等的時候關掉對話框（或內容又變了）：這一次不產生
+     */
+    const produce = () =>
+      build().then(
+        (r) => alive && setState({ kind: 'done', ...r }),
+        (e) =>
+          alive && setState({ kind: 'error', message: e instanceof Error ? e.message : String(e) }),
+      );
+    const wait = imageSavesToWait();
+    if (!wait) void produce();
+    else
+      void wait.then(() => {
+        if (alive) void produce();
+      });
     return () => {
       alive = false;
     };

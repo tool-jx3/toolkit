@@ -4,6 +4,7 @@
 import { Circle, Code2, Download, MousePointer2, Share2, Square } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { downloadBlob, safeFileName } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Button, Notice, Segmented, useToast } from '@/ui';
 import { HtmlDialog, isShareTooLong, ShareDialog } from './Dialogs';
 import { refsOf, usePreviewSources } from './images';
@@ -50,6 +51,9 @@ function OutputSection() {
   const download = async () => {
     setBusy(true);
     try {
+      /* 剛加進來、還在存的圖先寫進內容（沒有時不等；2026-12-10） */
+      const wait = imageSavesToWait();
+      if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
       const now = clueNow();
       const want = usePrefs.getState().data.scale;
       const r = await renderOverviewPng(now, want);

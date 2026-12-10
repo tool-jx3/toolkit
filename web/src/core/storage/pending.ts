@@ -23,6 +23,14 @@
  *   `status()` 是 'stalled'），`settled()` 回傳 false——照常輸出，並用 `PENDING_STALLED_NOTICE` 提示「輸出的內容可能不含它」。
  *   之後那段工作做完了就回到 'idle'。存圖永遠不結束（例如 IndexedDB 卡住）時匯出與專案選單不會一直停用。
  * pair-maker 2026-12-09 先在工具裡做了一份（`trackImageSave`／`imagesSaved`，規格 D26），之後搬到這裡共用。
+ *
+ * **這一頁的加圖**（2026-12-10，沒有對話框的加圖）：選檔、拖放、貼上之後讀檔、解碼、存進圖片庫、寫進內容也在背景跑，
+ * 這時按匯出、存專案檔一樣拿到加圖前的內容。`pageImageSaves()` 是這一頁共用的一份（第一次用到時建立）：
+ * - 共用的 `FileDrop`／`ImageDrop`／`WindowDrop` 自動登記（讀檔、解碼，和 onFiles／onImages／onDrop 回傳的 promise）；
+ * - 共用的 `ProjectMenu`、`ExportPanel` 輸出前自動等它（沒有工作時不等，和以前一樣）；
+ * - 工具自己的入口（`pickFiles` 的按鈕、自己接的貼上、網址讀圖）用 `pageImageSaves().track(…)` 登記，
+ *   自己的輸出鈕（下載、複製、列印…）前 `await pageImageSaves().settled()`，**等完才讀內容**；
+ * - 工具原本的 `imageSaves`（裁切對話框的套用）就是這一份（`export const imageSaves = pageImageSaves()`），只等一次。
  */
 import { useSyncExternalStore } from 'react';
 
@@ -35,7 +43,7 @@ export const PENDING_TIMEOUT_MS = 30_000;
 /** 等到上限還沒存好、照常輸出時的提示（toast 的 title、description） */
 export const PENDING_STALLED_NOTICE = {
   title: '有圖片還沒存好',
-  description: '等了 30 秒還沒存好，這次輸出的內容可能不含剛套用的圖。',
+  description: '等了 30 秒還沒存好，這次輸出的內容可能不含剛加入或剛套用的圖。',
 };
 
 export interface PendingWork {
@@ -121,4 +129,51 @@ export function usePendingBusy(work: PendingWork): boolean {
 /** React：idle／busy／stalled（超過上限時解除停用、改成提示） */
 export function usePendingStatus(work: PendingWork): PendingStatus {
   return useSyncExternalStore(work.subscribe, work.status, work.status);
+}
+
+let pageSaves: PendingWork | undefined;
+
+/**
+ * 這一頁共用的「還在存的圖」（加圖、套用裁切之後在背景跑的工作；見檔頭）。第一次呼叫時建立，之後同一份。
+ * 共用的拖放區自動登記、專案選單與匯出面板自動等它；工具自己的入口與輸出照檔頭的寫法。
+ */
+export function pageImageSaves(): PendingWork {
+  pageSaves ??= createPendingWork();
+  return pageSaves;
+}
+
+/**
+ * 輸出前（工具自己的下載、複製、列印鈕）：這一頁有還在存的圖時回傳等它的 promise（結果同 `settled()`：true＝做完、
+ * false＝等到上限），沒有時回傳 null——呼叫的人照舊同步輸出（不多等一輪）：
+ *
+ * ```ts
+ * const wait = imageSavesToWait();
+ * if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+ * const data = useStore.getState().data; // 等完才讀內容
+ * ```
+ */
+export function imageSavesToWait(): Promise<boolean> | null {
+  const saves = pageImageSaves();
+  return saves.status() === 'idle' ? null : saves.settled();
+}
+
+/**
+ * 共用拖放區用：把收到檔案之後的工作登記在 pageImageSaves；失敗時照舊成為未處理的錯誤（主控台看得到，
+ * 和沒登記時一樣，不因為登記就被吞掉）。
+ */
+export function trackDropWork(work: Promise<unknown>): void {
+  void pageImageSaves()
+    .track(work)
+    .then(undefined, (e: unknown) => {
+      throw e;
+    });
+}
+
+/** 回呼的回傳值是不是 promise（拖放區登記 onFiles 回傳的工作用） */
+export function isPromiseLike(v: unknown): v is PromiseLike<unknown> {
+  return (
+    !!v &&
+    (typeof v === 'object' || typeof v === 'function') &&
+    typeof (v as { then?: unknown }).then === 'function'
+  );
 }

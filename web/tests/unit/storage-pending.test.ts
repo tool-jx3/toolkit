@@ -9,7 +9,10 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createPendingWork,
+  imageSavesToWait,
+  isPromiseLike,
   PENDING_TIMEOUT_MS,
+  pageImageSaves,
   usePendingBusy,
   usePendingStatus,
 } from '@/core/storage';
@@ -170,5 +173,57 @@ describe('createPendingWork', () => {
       await flush();
     });
     expect(result.current).toBe('idle');
+  });
+});
+
+describe('pageImageSaves、imageSavesToWait（沒有對話框的加圖，2026-12-10）', () => {
+  it('這一頁共用同一份；沒有工作時 imageSavesToWait 回傳 null（呼叫的人照舊同步輸出）', async () => {
+    expect(pageImageSaves()).toBe(pageImageSaves());
+    expect(imageSavesToWait()).toBeNull();
+    const a = deferred();
+    void pageImageSaves().track(a.promise);
+    const wait = imageSavesToWait();
+    expect(wait).toBeInstanceOf(Promise);
+    let done: boolean | null = null;
+    void wait?.then((v) => {
+      done = v;
+    });
+    await flush();
+    expect(done).toBeNull();
+    a.resolve();
+    await flush();
+    expect(done).toBe(true);
+    expect(imageSavesToWait()).toBeNull();
+  });
+
+  it('等到上限（30 秒）還沒存好：imageSavesToWait 回傳 false，之後只要那段還沒結束就馬上回傳 false', async () => {
+    vi.useFakeTimers();
+    try {
+      const never = deferred();
+      void pageImageSaves().track(never.promise);
+      const wait = imageSavesToWait();
+      expect(wait).not.toBeNull();
+      await vi.advanceTimersByTimeAsync(PENDING_TIMEOUT_MS);
+      expect(await wait).toBe(false);
+      expect(pageImageSaves().status()).toBe('stalled');
+      expect(await imageSavesToWait()).toBe(false);
+      never.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(pageImageSaves().status()).toBe('idle');
+      expect(imageSavesToWait()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('isPromiseLike：拖放區只登記回呼回傳的 promise（undefined、一般的值不算）', () => {
+    expect(isPromiseLike(Promise.resolve())).toBe(true);
+    // biome-ignore lint/suspicious/noThenProperty: 測試「有 then 的物件」也算 promise
+    expect(isPromiseLike({ then: () => {} })).toBe(true);
+    expect(isPromiseLike(undefined)).toBe(false);
+    expect(isPromiseLike(null)).toBe(false);
+    expect(isPromiseLike(3)).toBe(false);
+    // biome-ignore lint/suspicious/noThenProperty: then 不是函式的不算
+    expect(isPromiseLike({ then: 1 })).toBe(false);
   });
 });

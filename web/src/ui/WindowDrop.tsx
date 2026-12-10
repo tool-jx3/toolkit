@@ -7,14 +7,20 @@
  * <WindowDrop accept="image/*" onDrop={(files, at) => addFiles(files, viewport.current?.clientToWorld(at.clientX, at.clientY))}
  *   hint="建議用透明背景的 PNG／WebP" />
  * ```
+ *
+ * 放開之後的背景工作（讀進記憶體，和 onDrop 回傳的 promise：存進圖片庫、寫進內容）自動登記在這一頁的
+ * `pageImageSaves()`（`@/core/storage`，2026-12-10）：共用的專案選單、匯出面板輸出前會等它。onDrop 要回傳
+ * 「存好、寫進內容」的 promise（不要 `void`），不要把等使用者回答（確認、加入對話框）的時間算進去。
  */
 import { ImagePlus } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { filesInMemory, matchesAccept } from '@/core/files';
+import { isPromiseLike, trackDropWork } from '@/core/storage/pending';
 import { cn } from './cn';
 
 export interface WindowDropProps {
-  onDrop: (files: File[], at: { clientX: number; clientY: number }) => void;
+  /** 回傳 promise 時（存進圖片庫、寫進內容），輸出前會等它（`pageImageSaves`，2026-12-10） */
+  onDrop: (files: File[], at: { clientX: number; clientY: number }) => unknown;
   /** 同 <input accept>；不符合的檔案交給 onReject */
   accept?: string;
   onReject?: (files: File[]) => void;
@@ -93,8 +99,11 @@ export function WindowDrop({
       if (bad.length) cb.current.onReject?.(bad);
       if (!ok.length) return;
       const at = { clientX: e.clientX, clientY: e.clientY };
-      if (!cb.current.readNow) cb.current.onDrop(ok, at);
-      else void filesInMemory(ok).then((list) => cb.current.onDrop(list, at));
+      /* 讀檔與 onDrop 回傳的工作登記在這一頁的 pageImageSaves：匯出、存專案檔前會等它 */
+      if (!cb.current.readNow) {
+        const work = cb.current.onDrop(ok, at);
+        if (isPromiseLike(work)) trackDropWork(Promise.resolve(work));
+      } else trackDropWork(filesInMemory(ok).then((list) => cb.current.onDrop(list, at)));
     };
     window.addEventListener('dragenter', enter);
     window.addEventListener('dragleave', leave);

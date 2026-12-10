@@ -19,7 +19,13 @@ import {
 } from 'react';
 import { addImageFiles, splitImageFiles } from '@/core/assets';
 import { downloadBlob } from '@/core/files';
-import { resetToolStore, useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
+import {
+  pageImageSaves,
+  resetToolStore,
+  useSaveError,
+  useSaveStatus,
+  useUndoRedo,
+} from '@/core/storage';
 import {
   Button,
   ColorField,
@@ -209,7 +215,8 @@ function Incoming({ target }: { target: IncomingTarget }) {
       const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/'));
       if (!files.length) return;
       e.preventDefault();
-      void take(files);
+      /* 配色卡的照片：存圖、放進欄的這段登記在 pageImageSaves（下載前會等它；2026-12-10） */
+      void pageImageSaves().track(take(files));
     };
     document.addEventListener('paste', onPaste);
     return () => document.removeEventListener('paste', onPaste);
@@ -226,7 +233,7 @@ function Incoming({ target }: { target: IncomingTarget }) {
             : S.windowDrop
       }
       hint={target === 'shelf' || target === 'card' ? S.windowDropHint : undefined}
-      onDrop={(files) => void take(files)}
+      onDrop={(files) => take(files)}
     />
   );
 }

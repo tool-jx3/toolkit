@@ -13,6 +13,8 @@ import {
 import { downloadBlob, readAsBytes, safeFileName } from '@/core/files';
 import {
   getSaveError,
+  imageSavesToWait,
+  PENDING_STALLED_NOTICE,
   ProjectFileError,
   parseProjectBytes,
   serializeProjectZip,
@@ -216,6 +218,16 @@ let exporting = false;
 
 export async function exportRoom(notify: Notify): Promise<void> {
   if (exporting) return;
+  /* 剛加進來、還在存的素材先寫進專案（沒有時不等；2026-12-10） */
+  const wait = imageSavesToWait();
+  if (wait) {
+    exporting = true;
+    try {
+      if (!(await wait)) notify(PENDING_STALLED_NOTICE.description, 'warning');
+    } finally {
+      exporting = false;
+    }
+  }
   const p0 = useProject.getState().data;
   if (!p0.scenes.length && !p0.materials.length) {
     notify(S.exportNothing, 'warning');
@@ -367,6 +379,9 @@ export async function saveProject(
 ): Promise<void> {
   notify(S.saving);
   try {
+    /* 剛加進來、還在存的素材先寫進專案（沒有時不等；2026-12-10） */
+    const wait = imageSavesToWait();
+    if (wait && !(await wait)) notify(PENDING_STALLED_NOTICE.description, 'warning');
     const { blob, name } = await projectBlob();
     const snapshot = JSON.stringify(useProject.getState().data);
     let written = false;

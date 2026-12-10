@@ -167,11 +167,7 @@ export function Editor({ id, onBack, onMissing }: EditorProps) {
 
   return (
     <div className="flex min-w-0 flex-col gap-2" data-testid="map-editor">
-      <WindowDrop
-        accept="image/*"
-        onDrop={(f, at) => void onDropFiles(f, at)}
-        label={S.image.pick}
-      />
+      <WindowDrop accept="image/*" onDrop={(f, at) => onDropFiles(f, at)} label={S.image.pick} />
       <EditorBar onBack={() => void back()} />
       {state === 'error' ? <Notice tone="danger">{S.editor.loadFailed}</Notice> : null}
       <div

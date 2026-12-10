@@ -3,6 +3,7 @@
  * 同一批檔案的問題整理成一則通知（不是圖片、讀不到、第二張以後沒有用、存不進瀏覽器）。
  */
 import { splitImageFiles } from '@/core/assets';
+import { pageImageSaves } from '@/core/storage';
 import { assets, setPhoto } from './store';
 import { S } from './strings';
 
@@ -38,8 +39,15 @@ async function storeImage(
   return { ok: true, id: added.id, bitmap, persisted: added.persisted };
 }
 
-/** 選檔、拖放、貼上：用第一張圖片換上照片；回傳要顯示的通知（沒有要說的時 null） */
-export async function loadPhotoFiles(files: readonly File[]): Promise<BatchNotice | null> {
+/**
+ * 選檔、拖放、貼上：用第一張圖片換上照片；回傳要顯示的通知（沒有要說的時 null）
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function loadPhotoFiles(files: readonly File[]): Promise<BatchNotice | null> {
+  return pageImageSaves().track(loadPhotoFilesNow(files));
+}
+
+async function loadPhotoFilesNow(files: readonly File[]): Promise<BatchNotice | null> {
   if (!files.length) return null;
   const notes: string[] = [];
   const { images, others } = await splitImageFiles(files);

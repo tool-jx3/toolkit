@@ -17,6 +17,7 @@ import {
 import { useAssetImage } from '@/core/assets';
 import { downloadBlob } from '@/core/files';
 import { loadSceneFonts, type SceneNode } from '@/core/scene';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import {
   Button,
   ExportPanel,
@@ -204,6 +205,9 @@ export function Preview({
     async (index: number) => {
       setBusy(true);
       try {
+        /* 剛換的照片、背景還在存時先寫進內容（沒有時不等；2026-12-10） */
+        const wait = imageSavesToWait();
+        if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
         const [p] = await renderPages(docNow(), scale, { indices: [index] });
         if (p) downloadBlob(p.blob, p.name);
       } catch {
@@ -217,6 +221,9 @@ export function Preview({
   const onDownload = useCallback((k: number) => void downloadPage(k), [downloadPage]);
 
   const share = async () => {
+    /* 剛換的照片、背景還在存時先寫進內容再做圖（等過就要再按一次分享，同「不是在點擊當下」；2026-12-10） */
+    const wait = imageSavesToWait();
+    if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
     const cur = docNow();
     try {
       setSharing(true);

@@ -4,14 +4,22 @@
  */
 import { addImageFiles, splitImageFiles } from '@/core/assets';
 import { canvasToBlob } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import { notify } from './actions';
 import { DECK_IMAGE_MAX_SIDE, fitFirstSize, LIMITS, newUid } from './deck';
 import { appendSlides, assets, deckNow, duplicateSlide, edit } from './deckStore';
 import { drawMiniScene, type MiniScene } from './sample';
 import { DECK } from './strings';
 
-/** 加入一批圖片（接在清單最後面）；清單原本是空的時，輸出尺寸改成照第一張 */
-export async function addDeckImages(files: readonly File[]): Promise<number> {
+/**
+ * 加入一批圖片（接在清單最後面）；清單原本是空的時，輸出尺寸改成照第一張。
+ * 存圖、接上清單的這段登記在 pageImageSaves（存專案檔、匯出前會等它；2026-12-10）。
+ */
+export function addDeckImages(files: readonly File[]): Promise<number> {
+  return pageImageSaves().track(addDeckImagesNow(files));
+}
+
+async function addDeckImagesNow(files: readonly File[]): Promise<number> {
   if (!files.length) return 0;
   const { images, others } = await splitImageFiles(files);
   const { loaded, failed } = await addImageFiles(assets, images, { maxSide: DECK_IMAGE_MAX_SIDE });

@@ -85,7 +85,7 @@ export function PhotoSection({
   onFiles,
   onReject,
 }: {
-  onFiles: (files: File[]) => void;
+  onFiles: (files: File[]) => unknown;
   onReject: (files: File[]) => void;
 }) {
   const photo = useMeme((s) => s.data.photo);

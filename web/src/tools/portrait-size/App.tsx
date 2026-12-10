@@ -334,7 +334,7 @@ export function App() {
         label={S.dropLabel}
         buttonLabel={S.dropButton}
         hint={S.dropHint}
-        onFiles={(files) => void addFiles(files)}
+        onFiles={(files) => addFiles(files)}
       />
       <div className="flex flex-wrap items-center gap-2">
         <Button

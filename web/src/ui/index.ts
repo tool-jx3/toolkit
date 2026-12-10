@@ -262,9 +262,11 @@ export {
 export { getTheme, setTheme, type Theme, useTheme } from './theme';
 export { UiProvider } from './UiProvider';
 export { UsageSection, type UsageSectionProps } from './UsageSection';
+export { useAfterImageSaves } from './useAfterImageSaves';
 export { type AudioPlayback, useAudioPlayback } from './useAudioPlayback';
 export { useConfirmedReset } from './useConfirmedReset';
 export { COARSE_POINTER, useMediaQuery } from './useMediaQuery';
+export { useNextCommit } from './useNextCommit';
 export {
   createPlaybackClock,
   type Playback,

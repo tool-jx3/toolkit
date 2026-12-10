@@ -5,6 +5,7 @@
 import { create } from 'zustand';
 import { addImageFile, ImageLoadError, splitImageFiles } from '@/core/assets';
 import type { FramePlacement } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import type { ImageRef } from './model';
 import { assets, docNow, edit, type PhotoSlot } from './store';
 import { S } from './strings';
@@ -111,8 +112,15 @@ export function appliedNotice(req: CropRequest): BatchNotice | null {
 /** 圖示的長邊上限（存進資產庫前縮小） */
 export const QR_ICON_MAX_SIDE = 1024;
 
-/** 用第一張圖片當 QR 碼中間的圖示（不裁切）；同一批的問題寫在同一則通知 */
-export async function loadQrIcon(files: readonly File[]): Promise<BatchNotice | null> {
+/**
+ * 用第一張圖片當 QR 碼中間的圖示（不裁切）；同一批的問題寫在同一則通知。
+ * 選檔、拖放：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function loadQrIcon(files: readonly File[]): Promise<BatchNotice | null> {
+  return pageImageSaves().track(loadQrIconNow(files));
+}
+
+async function loadQrIconNow(files: readonly File[]): Promise<BatchNotice | null> {
   if (!files.length) return null;
   const { images, others } = await splitImageFiles(files);
   const notes = others.map((f) => S.notImage(f.name));

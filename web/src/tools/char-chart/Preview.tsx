@@ -14,6 +14,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { loadAssetBitmaps, useAssetBitmaps } from '@/core/assets';
 import { downloadBlob, safeFileName } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Button, IconButton, Notice, Segmented, Stage, useConfirm, useToast } from '@/ui';
 import {
   type ChartKind,
@@ -266,6 +267,9 @@ function ExportBar({ chart, d }: { chart: ChartKind; d: ChartState }) {
   const download = async () => {
     setBusy(true);
     try {
+      /* 剛加進來、還在存的圖先寫進內容（沒有時不等；2026-12-10） */
+      const wait = imageSavesToWait();
+      if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
       const now = chartNow();
       const bitmaps = await loadAssetBitmaps(assets, imageIds(now));
       const s = usePrefs.getState().data.scale;

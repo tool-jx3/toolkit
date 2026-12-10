@@ -5,6 +5,7 @@
 import { Box } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { downloadBlob, formatBytes } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { type AnimationSource, exportAnimation } from '@/core/timeline';
 import {
   animationFormats,
@@ -125,6 +126,14 @@ export function ExportArea({ kind }: { kind: Kind }) {
   };
 
   const glb = async () => {
+    /* 剛加進來、還在存的圖先寫進設定（共用的匯出面板也一樣） */
+    const wait = imageSavesToWait();
+    if (wait) {
+      setGlbBusy(true);
+      const done = await wait;
+      setGlbBusy(false);
+      if (!done) notify({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+    }
     await whenBuilt();
     const engine = getEngine();
     if (!engine?.build) {

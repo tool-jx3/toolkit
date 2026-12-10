@@ -18,7 +18,7 @@ import { useAssetImage } from '@/core/assets';
 import { downloadBlob } from '@/core/files';
 import { clientToLocal } from '@/core/layout';
 import type { Placement } from '@/core/scene';
-import { Button, Notice, Segmented, Stage, useToast } from '@/ui';
+import { Button, Notice, Segmented, Stage, useAfterImageSaves, useToast } from '@/ui';
 import { LayoutCanvas, type LayoutSticker, type StickerPhase } from '@/ui/LayoutCanvas';
 import { useAssetImages } from './media';
 import {
@@ -553,6 +553,8 @@ function ExportBar({ images }: { images: Images }) {
       setBusy(false);
     }
   };
+  /* 剛換的照片、貼紙還在存時先等它換上，再用新的圖下載（2026-12-10） */
+  const [downloadNow, waiting] = useAfterImageSaves(download);
   return (
     <section
       aria-label={S.exportTitle}
@@ -563,8 +565,8 @@ function ExportBar({ images }: { images: Images }) {
         <Button
           variant="primary"
           icon={<Download />}
-          onClick={() => void download()}
-          loading={busy}
+          onClick={() => void downloadNow()}
+          loading={busy || waiting}
           disabled={busy}
         >
           {S.downloadPng}

@@ -76,7 +76,8 @@ export function LoadArea({
           const f = files[0];
           /* 只取第一個；不是圖片就什麼都不做 */
           if (!f || !isImageFile(f)) return;
-          onFile(f).then(
+          /* 回傳讀圖的工作：拖放區登記在 pageImageSaves，下載、複製前會等它（2026-12-10） */
+          return onFile(f).then(
             () => setExpanded(false),
             () => toast({ title: S.decodeError(f.name), tone: 'danger' }),
           );

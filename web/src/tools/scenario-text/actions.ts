@@ -5,6 +5,7 @@
 import { checkRoomZip, sniffImageMime } from '@/ccfolia';
 import { importAssetFiles } from '@/core/assets';
 import { downloadBlob, sha256Hex } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE, pageImageSaves } from '@/core/storage';
 import { allEntries, ensureEdited, entriesOf, type ListEntry, lookupOf } from './derived';
 import { type Effect, EffectError, renderEffect } from './effects';
 import { readLegacyProject } from './legacy';
@@ -61,11 +62,20 @@ export interface AddFilesOptions {
 /**
  * 把檔案放進圖片庫（規格 F18）：依檔頭認格式，同內容已經在圖片庫的沿用原本那張。
  * 回傳每個可用檔案的圖片庫 id（依順序；格式不符的不在裡面）。
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
  */
-export async function addFiles(
+export function addFiles(
   files: readonly File[],
   area: StatusArea = 'shelf',
-  { quiet = false }: AddFilesOptions = {},
+  options: AddFilesOptions = {},
+): Promise<string[]> {
+  return pageImageSaves().track(addFilesNow(files, area, options));
+}
+
+async function addFilesNow(
+  files: readonly File[],
+  area: StatusArea,
+  { quiet = false }: AddFilesOptions,
 ): Promise<string[]> {
   const ids: string[] = [];
   const fresh: ShelfImage[] = [];
@@ -546,6 +556,9 @@ class UserError extends Error {}
 
 /** 匯出房間 ZIP（F60） */
 export async function exportRoomZip(): Promise<void> {
+  /* 剛加進來、還在存的圖先寫進內容（沒有時不等；等到上限照常匯出並說明；2026-12-10） */
+  const wait = imageSavesToWait();
+  if (wait && !(await wait)) say('export', PENDING_STALLED_NOTICE.description, 'warning');
   const d0 = doc();
   const list = allEntries(d0);
   if (!list.length || useUi.getState().busy.export) return;
@@ -618,6 +631,9 @@ export function bundleTargets(d0: Doc, all: boolean): ShelfImage[] {
 
 /** 打包用到的圖片（F61） */
 export async function exportImages(): Promise<void> {
+  /* 剛加進來、還在存的圖先寫進內容（同房間 ZIP） */
+  const wait = imageSavesToWait();
+  if (wait && !(await wait)) say('export', PENDING_STALLED_NOTICE.description, 'warning');
   const d0 = doc();
   if (useUi.getState().busy.bundle) return;
   const all = useUi.getState().bundleAll;

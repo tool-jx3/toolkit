@@ -8,6 +8,7 @@ import { Copy } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useAssetBitmaps, useAssetImage } from '@/core/assets';
 import { copyImage } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import {
   Button,
   ExportPanel,
@@ -193,8 +194,15 @@ function SfExport() {
   const dense = sfCodeDensity(s.sf, codeBox, prefs.sfScale);
   const toast = useToast();
   const copy = async () => {
+    /* 剛加進來、還在存的圖先寫進內容再畫（剪貼簿收的是 promise，等的期間不會失去手勢；沒有時照舊；2026-12-10） */
+    const wait = imageSavesToWait();
     const r = await copyImage(
-      sfPngBlob(docNow(), { scale: prefs.sfScale, lanyard: prefs.lanyard }),
+      wait
+        ? wait.then((done) => {
+            if (!done) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+            return sfPngBlob(docNow(), { scale: prefs.sfScale, lanyard: prefs.lanyard });
+          })
+        : sfPngBlob(docNow(), { scale: prefs.sfScale, lanyard: prefs.lanyard }),
     );
     toast(
       r.ok

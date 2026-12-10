@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { splitImageFiles } from '@/core/assets';
 import { canvasToBlob, loadImage, makeCanvas } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import { STAGE_SCENE_SVG } from '@/ui';
 import type { ImageRef } from './model';
 import { assets, setBackground, setFace } from './store';
@@ -73,11 +74,12 @@ async function loadFiles(
   return { title: appliedTitle(name), description: notes.join('；'), tone: 'warning' };
 }
 
+/* 存圖、換上的這段登記在 pageImageSaves：匯出、複製、存專案檔前會等它（2026-12-10） */
 export const loadBackgroundFiles = (files: readonly File[]) =>
-  loadFiles(files, setBackground, S.bgFailed, S.bgApplied);
+  pageImageSaves().track(loadFiles(files, setBackground, S.bgFailed, S.bgApplied));
 
 export const loadFaceFiles = (files: readonly File[]) =>
-  loadFiles(files, setFace, S.faceFailed, S.faceApplied);
+  pageImageSaves().track(loadFiles(files, setFace, S.faceFailed, S.faceApplied));
 
 /** 範例圖：示意場景畫成 960 × 540 的 PNG，當背景圖 */
 export async function loadSampleBackground(): Promise<BatchNotice | null> {

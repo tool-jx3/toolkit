@@ -19,6 +19,7 @@ import {
 import { useAssetImage } from '@/core/assets';
 import { copyImage, copyText } from '@/core/files';
 import type { Placement } from '@/core/scene';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import {
   Button,
   Checkbox,
@@ -315,9 +316,21 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
   }, [h, prefs.scale, qrIcon.bitmap, qrIcon.status]);
 
   const copy = async () => {
-    const cur = activeNow();
+    /*
+     * 剛加進來、還在存的圖先寫進內容再畫（沒有時照舊；剪貼簿收的是 promise，等的期間不會失去按鍵的手勢；2026-12-10）
+     */
+    const wait = imageSavesToWait();
+    const png = async () => {
+      if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+      const cur = activeNow();
+      return (await renderPng(cur, prefs.scale, { state: viewNow().state, scatter: loose })).blob;
+    };
     const r = await copyImage(
-      renderPng(cur, prefs.scale, { state: viewNow().state, scatter: loose }).then((x) => x.blob),
+      wait
+        ? png()
+        : renderPng(activeNow(), prefs.scale, { state: viewNow().state, scatter: loose }).then(
+            (x) => x.blob,
+          ),
     );
     toast(r.ok ? { title: S.copied, tone: 'success' } : { title: S.copyFailed, tone: 'warning' });
   };

@@ -4,8 +4,10 @@
  * - 目標是某一格：第一張放那一格，其餘依序放進後面沒有圖片的格子；
  * - 沒有目標：從頭依序放進沒有圖片的格子；不夠時在最後加格子（到上限）。
  * 不是圖片的檔也交進來（拖放區不先濾掉），同一批的結果合成一則通知（notices.ts）。
+ * 存圖、放進格子的這段登記在 pageImageSaves：下載、存專案檔前會等它（2026-12-10）。
  */
 import { addImageFile, addImageFiles } from '@/core/assets';
+import { pageImageSaves } from '@/core/storage';
 import { useToast } from '@/ui';
 import { IMAGE_MAX_SIDE, LIMITS } from './model';
 import { placeNotice } from './notices';
@@ -19,7 +21,12 @@ export function usePlaceImages() {
   /**
    * @param max 最多用幾張（單一格的圖片欄、頭像：1；多的不用）
    */
-  const place = async (
+  const place = (
+    files: readonly File[],
+    target: Target | null,
+    options: { max?: number } = {},
+  ): Promise<void> => pageImageSaves().track(placeNow(files, target, options));
+  const placeNow = async (
     files: readonly File[],
     target: Target | null,
     { max }: { max?: number } = {},

@@ -15,6 +15,7 @@ import {
 } from 'react';
 import { useAssetImage } from '@/core/assets';
 import { copyImage } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import {
   type AnimationExportFormat,
   DEFAULT_MAX_FRAMES,
@@ -247,7 +248,10 @@ export function Preview({
   const capped = d.canvasMode !== 'fixed' && scene.overflow;
 
   const copyPng = async () => {
+    /* 剛換的卡片圖片還在存時先寫進內容（剪貼簿收的是 promise，等的期間不會失去手勢；沒有時照舊；2026-12-10） */
+    const wait = imageSavesToWait();
     const make = async (): Promise<Blob> => {
+      if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
       const sc = await readyScene(useSb.getState().data);
       const k = usePrefs.getState().data.scale;
       const c = document.createElement('canvas');

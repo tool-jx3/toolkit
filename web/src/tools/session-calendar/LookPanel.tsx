@@ -191,7 +191,7 @@ export function LookPanel() {
         </Show>
         <Show when={look.bg === 'image'}>
           <Field label={S.look.image} hint={S.look.imageHint}>
-            <ImageDrop onFiles={(f) => void loadImage(f)} compact paste="off" />
+            <ImageDrop onFiles={(f) => loadImage(f)} compact paste="off" />
           </Field>
           {look.image.id ? (
             <Button

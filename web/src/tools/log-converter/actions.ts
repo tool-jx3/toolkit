@@ -5,6 +5,7 @@
 
 import { diagnosticText, errorText } from '@/core/diagnostics';
 import { downloadBytes, formatBytes } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE, pageImageSaves } from '@/core/storage';
 /*
  * 產生 EPUB 的程式跟頁面一起載入（約 17 KB）：按下載時才動態載入的話，載入失敗後瀏覽器會記住失敗，
  * 同一頁再按也不會重新載入（驗證 F112）。Worker 每次匯出重新開；Worker 載不到時同一份程式在主執行緒跑。
@@ -296,8 +297,19 @@ async function processProfileSource(source: Exclude<ProfileState['source'], null
   return processAvatar(source.data, spec, s.resizeImages);
 }
 
-/** 上傳頭像（F24） */
-export async function uploadProfile(
+/**
+ * 上傳頭像（F24）
+ * 選檔：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function uploadProfile(
+  speaker: string,
+  file: File,
+  onError: (msg: string) => void,
+): Promise<void> {
+  return pageImageSaves().track(uploadProfileNow(speaker, file, onError));
+}
+
+async function uploadProfileNow(
   speaker: string,
   file: File,
   onError: (msg: string) => void,
@@ -452,7 +464,15 @@ export function removeIllustration(id: string): void {
   setSession({ illustrations: session().illustrations.filter((it) => it.id !== id) });
 }
 
-export async function uploadIllustration(
+export function uploadIllustration(
+  id: string,
+  file: File,
+  onError: (msg: string) => void,
+): Promise<void> {
+  return pageImageSaves().track(uploadIllustrationNow(id, file, onError));
+}
+
+async function uploadIllustrationNow(
   id: string,
   file: File,
   onError: (msg: string) => void,
@@ -497,6 +517,10 @@ const nextFrame = () => new Promise<void>((r) => setTimeout(r, 0));
 export async function convert(
   confirmBig: (list: string[], limitKb: number) => Promise<boolean>,
 ): Promise<boolean> {
+  /* 剛選的頭像、插圖、封面還在處理時先等它（沒有時不等；2026-12-10） */
+  const wait = imageSavesToWait();
+  if (wait && !(await wait))
+    setSession({ status: { text: PENDING_STALLED_NOTICE.description, tone: 'warning' } });
   const { source } = session();
   if (!source) {
     setSession({ status: { text: S.result.selectFirst, tone: 'warning' } });
@@ -568,8 +592,15 @@ export function refreshPreview(start?: number, limit?: number): void {
 
 /* ---------- EPUB 電子書（F104～F113） ---------- */
 
-/** 封面圖片（F111）：長邊 2560 以內，轉成 JPEG／PNG */
-export async function setEpubCover(file: File, onError: (msg: string) => void): Promise<void> {
+/**
+ * 封面圖片（F111）：長邊 2560 以內，轉成 JPEG／PNG。
+ * 選檔：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function setEpubCover(file: File, onError: (msg: string) => void): Promise<void> {
+  return pageImageSaves().track(setEpubCoverNow(file, onError));
+}
+
+async function setEpubCoverNow(file: File, onError: (msg: string) => void): Promise<void> {
   try {
     const src = await fileToDataUrl(file);
     const img = await toEpubImage(src, EPUB_COVER_MAX_SIDE);

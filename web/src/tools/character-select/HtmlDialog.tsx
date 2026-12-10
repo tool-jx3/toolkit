@@ -5,6 +5,7 @@
 import { Download, ExternalLink } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { downloadText, formatBytes } from '@/core/files';
+import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Button, Dialog, Notice, TextOutputPanel } from '@/ui';
 import { notify } from './actions';
 import { fileNameOf } from './exporter';
@@ -26,6 +27,9 @@ export async function openInteractivePreview(): Promise<void> {
     /* 有些瀏覽器不讓寫空白視窗，照樣往下 */
   }
   try {
+    /* 剛加進來的圖還在存時先寫進設定（沒有時不等；2026-12-10） */
+    const wait = imageSavesToWait();
+    if (wait && !(await wait)) notify({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
     const { standalone } = await generateHtml(settingsNow());
     const url = URL.createObjectURL(new Blob([standalone], { type: 'text/html;charset=utf-8' }));
     win.opener = null;
@@ -54,7 +58,15 @@ export function HtmlDialog({
     if (!open) return;
     let alive = true;
     setState({ kind: 'busy' });
-    generateHtml(settingsNow()).then(
+    /* 剛加進來的圖還在存時先寫進設定再產生（沒有時不等；2026-12-10） */
+    const wait = imageSavesToWait();
+    const html = wait
+      ? wait.then((done) => {
+          if (!done && alive) notify({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
+          return generateHtml(settingsNow());
+        })
+      : generateHtml(settingsNow());
+    html.then(
       (r) => alive && setState({ kind: 'done', ...r }),
       (e) =>
         alive && setState({ kind: 'error', message: e instanceof Error ? e.message : String(e) }),

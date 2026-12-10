@@ -95,7 +95,7 @@ function Settings() {
   }, [saveError, toast]);
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <CharactersSection bitmaps={bitmaps} onBatch={(f) => void batchAdd(f)} />
+      <CharactersSection bitmaps={bitmaps} onBatch={(f) => batchAdd(f)} />
       <SelectedSection bitmaps={bitmaps} />
       {chart === 'quadrant' ? (
         <>
@@ -113,7 +113,7 @@ function Settings() {
       <WindowDrop
         label={S.windowDrop}
         hint={S.windowDropHint}
-        onDrop={(files) => void batchAdd(files)}
+        onDrop={(files) => batchAdd(files)}
       />
       <AvatarDialog bitmaps={bitmaps} />
     </div>

@@ -27,7 +27,7 @@ import {
 } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { naturalCompare } from '@/core/files';
-import { resetToolStore, useSaveStatus, useUndoRedo } from '@/core/storage';
+import { pageImageSaves, resetToolStore, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   Button,
   cn,
@@ -536,7 +536,8 @@ export function App() {
   };
   const updateGlobal = (fn: (g: GlobalAdjust) => GlobalAdjust) =>
     patch({ global: fn(sanitizeSettings(useSettings.getState().data).global) });
-  const onFiles = (files: File[]) => void handleFiles(ctx(), files);
+  /* 讀檔、放進工作區的這段登記在 pageImageSaves：存專案檔、匯出前會等它（2026-12-10） */
+  const onFiles = (files: File[]) => void pageImageSaves().track(handleFiles(ctx(), files));
 
   const tabLabel =
     w.mode === 'room' ? S.tabLayout.room : w.mode === 'psd' ? S.tabLayout.psd : S.tabLayout.other;

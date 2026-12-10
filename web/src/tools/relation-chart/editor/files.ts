@@ -43,7 +43,7 @@ export function bindFileUi(u: Ui | null): void {
   ui = u;
 }
 
-/** 剛套用的頭像等到上限還沒存好（照常存檔、匯出時的提示；2026-12-09） */
+/** 剛套用的頭像、剛加入的圖等到上限還沒存好（照常存檔、匯出時的提示；2026-12-09，加圖 2026-12-10） */
 export function notifyImagesStalled(): void {
   ui?.toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
 }

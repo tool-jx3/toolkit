@@ -7,7 +7,7 @@ import { useEffect } from 'react';
 import { useAssetImage } from '@/core/assets';
 import { pickFiles } from '@/core/files';
 import { arrowDelta } from '@/core/layout';
-import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
+import { pageImageSaves, useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   IconButton,
   ProjectMenu,
@@ -70,8 +70,9 @@ function usePhotoLoader() {
   const pick = async () => {
     const files = await pickFiles({ accept: 'image/*' });
     const images = files.filter((f) => f.type.startsWith('image/'));
+    /* 存圖、換上的這段登記在 pageImageSaves：下載、存專案檔前會等它（拖放區自動登記） */
     if (files.length && !images.length) reject(files);
-    else void load(images);
+    else void pageImageSaves().track(load(images));
   };
   return { load, reject, pick };
 }
@@ -87,7 +88,7 @@ function Settings() {
   const hasBoxes = useMeme((s) => s.data.boxes.length > 0);
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <PhotoSection onFiles={(f) => void loader.load(f)} onReject={loader.reject} />
+      <PhotoSection onFiles={(f) => loader.load(f)} onReject={loader.reject} />
       <AspectSection />
       <SelectedSection />
       <ListSection />
@@ -96,7 +97,7 @@ function Settings() {
         accept="image/*"
         label={S.windowDrop}
         hint={hasBoxes ? S.windowDropHint : undefined}
-        onDrop={(files) => void loader.load(files)}
+        onDrop={(files) => loader.load(files)}
         onReject={loader.reject}
       />
     </div>

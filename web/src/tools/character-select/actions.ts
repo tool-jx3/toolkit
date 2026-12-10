@@ -3,6 +3,7 @@
  * 通知透過 ToastBridge（ToolShell 裡面）取得的 toast 函式。
  */
 import { detectImageType, loadImage } from '@/core/image';
+import { pageImageSaves } from '@/core/storage';
 import { clamp } from '@/core/timeline';
 import type { ToastOptions } from '@/ui';
 import { demoCharacters, demoIndexOf, demoSvg, isDemoImage } from './demo';
@@ -145,8 +146,15 @@ async function storeImage(file: Blob): Promise<{ id: string; bitmap: ImageBitmap
   return { id: r.id, bitmap };
 }
 
-/** 新增角色圖片（規格 F20） */
-export async function addFiles(files: readonly File[]): Promise<void> {
+/**
+ * 新增角色圖片（規格 F20）
+ * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function addFiles(files: readonly File[]): Promise<void> {
+  return pageImageSaves().track(addFilesNow(files));
+}
+
+async function addFilesNow(files: readonly File[]): Promise<void> {
   if (!files.length) return;
   const list = files.filter(isImageFile);
   if (!list.length) {
@@ -187,8 +195,15 @@ export async function addFiles(files: readonly File[]): Promise<void> {
   notify({ title: S.toast.added(added.length), tone: 'success' });
 }
 
-/** 替換圖片（規格 F23）：名稱與玩家設定保留，縮放、位置、裁切回到預設 */
-export async function replaceImage(characterId: string, file: File): Promise<void> {
+/**
+ * 替換圖片（規格 F23）：名稱與玩家設定保留，縮放、位置、裁切回到預設。
+ * 換圖：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function replaceImage(characterId: string, file: File): Promise<void> {
+  return pageImageSaves().track(replaceImageNow(characterId, file));
+}
+
+async function replaceImageNow(characterId: string, file: File): Promise<void> {
   if (!isImageFile(file)) {
     notify({ title: S.toast.noImage, description: S.toast.noImageHint, tone: 'danger' });
     return;
@@ -342,7 +357,15 @@ export function clearCharacters() {
 
 /* ---------- 背景 ---------- */
 
-export async function setBackgroundFile(file: File) {
+/**
+ * 背景圖片。
+ * 選檔：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function setBackgroundFile(file: File): Promise<void> {
+  return pageImageSaves().track(setBackgroundFileNow(file));
+}
+
+async function setBackgroundFileNow(file: File): Promise<void> {
   if (!isImageFile(file)) {
     notify({ title: S.toast.noImage, description: S.toast.noImageHint, tone: 'danger' });
     return;

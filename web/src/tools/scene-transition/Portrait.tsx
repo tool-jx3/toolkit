@@ -9,6 +9,7 @@
 import { ImagePlus, Move, Trash2, UserRound } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { addImageFile } from '@/core/assets';
+import { pageImageSaves } from '@/core/storage';
 import { Button, IconButton, Slider } from '@/ui';
 import { LayoutEditor } from '@/ui/LayoutEditor';
 import {
@@ -192,7 +193,8 @@ export function PortraitControls({
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = '';
-          if (f) void pick(f);
+          /* 存圖、換上的這段登記在 pageImageSaves：匯出前會等它（2026-12-10） */
+          if (f) void pageImageSaves().track(pick(f));
         }}
       />
       {portrait ? (

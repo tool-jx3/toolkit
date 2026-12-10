@@ -8,6 +8,7 @@
  * （讀不回來時說明「這張圖片讀不回來，請重新放入」）。
  */
 import { addImageFile, addImageFiles, splitImageFiles } from '@/core/assets';
+import { pageImageSaves } from '@/core/storage';
 import type { CardImage } from './model';
 import { IMAGE_MAX_SIDE, planFill } from './model';
 import { sampleCanvas } from './samples';
@@ -22,8 +23,18 @@ export interface BatchNotice {
 
 const names = (list: readonly string[]) => list.join('」「');
 
-/** 放入一批檔案；回傳要顯示的通知（沒有要說的時 null） */
-export async function placeFiles(
+/**
+ * 放入一批檔案；回傳要顯示的通知（沒有要說的時 null）。
+ * 選檔、拖放、貼上都走這裡：存圖、放進格子的這段登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ */
+export function placeFiles(
+  files: readonly File[],
+  target: Target | null,
+): Promise<BatchNotice | null> {
+  return pageImageSaves().track(placeFilesNow(files, target));
+}
+
+async function placeFilesNow(
   files: readonly File[],
   target: Target | null,
 ): Promise<BatchNotice | null> {

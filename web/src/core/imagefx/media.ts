@@ -6,6 +6,7 @@
  *   （或這個瀏覽器已經有）而且能解碼，才換掉目前的內容。
  */
 import { type AssetStore, importAssetFiles, splitImageFiles } from '@/core/assets';
+import { pageImageSaves } from '@/core/storage/pending';
 import type { FrameBase, FxDoc, ImageRef } from './types';
 
 export interface BatchNotice {
@@ -58,8 +59,20 @@ export async function storeImage(
   };
 }
 
-/** 選檔、拖放、貼上：用第一張圖片、換上；回傳要顯示的通知（沒有要說的時 null） */
-export async function loadImageFiles(
+/**
+ * 選檔、拖放、貼上：用第一張圖片、換上；回傳要顯示的通知（沒有要說的時 null）。
+ * 讀圖、存圖、換上的這段登記在 pageImageSaves（匯出前會等它；map-fx、screenshot-fx；2026-12-10）。
+ */
+export function loadImageFiles(
+  files: readonly File[],
+  assets: AssetStore,
+  apply: (ref: ImageRef) => void,
+  text: FxMediaText,
+): Promise<BatchNotice | null> {
+  return pageImageSaves().track(loadImageFilesNow(files, assets, apply, text));
+}
+
+async function loadImageFilesNow(
   files: readonly File[],
   assets: AssetStore,
   apply: (ref: ImageRef) => void,

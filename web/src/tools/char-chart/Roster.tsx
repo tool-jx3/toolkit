@@ -129,7 +129,7 @@ export function CharactersSection({
 }: {
   bitmaps: Bitmaps;
   /** 一次加入的檔案（不先依類型過濾：沒有副檔名的圖片看檔頭，不是圖片的在同一則通知裡說明） */
-  onBatch: (files: File[]) => void;
+  onBatch: (files: File[]) => unknown;
 }) {
   const characters = useChart((s) => s.data.characters);
   const chart = usePrefs((s) => s.data.chart);
@@ -495,7 +495,7 @@ export function SelectedSection({ bitmaps }: { bitmaps: Bitmaps }) {
               label={c.image ? S.changeImage : S.addImage}
               buttonLabel={S.imageChoose}
               filterByAccept={false}
-              onFiles={(f) => void changeImage(f)}
+              onFiles={(f) => changeImage(f)}
             />
           </div>
         </Field>
