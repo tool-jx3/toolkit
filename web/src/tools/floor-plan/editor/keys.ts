@@ -180,6 +180,19 @@ export function handleKeyDown(e: KeyboardEvent): void {
     return;
   if (modalOpen()) return;
   if (useStage.getState().on && handleStageKey(e)) return;
+  /*
+   * 放下文字、按兩下之後，屬性面板的欄位等下一個畫面才拿到焦點（act.focusField）。在那之前按的鍵照「欄位已經拿到焦點」
+   * 處理（2026-12-09）：Esc＝離開欄位（選取留著，不是取消選取）；沒有 Ctrl、⌘、Alt 的鍵＝現在就把焦點放到欄位，
+   * 這一鍵打進欄位、不當成快捷鍵。組合鍵（例如馬上 Ctrl＋Z）照常。
+   */
+  if (
+    !isEditableTarget(target) &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    act.takePendingField(e.key === 'Escape' ? 'cancel' : 'focus')
+  )
+    return;
   const ed = useEditor.getState();
   if (e.key === 'Escape') {
     if (isEditableTarget(target)) return;
