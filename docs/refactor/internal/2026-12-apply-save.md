@@ -104,3 +104,30 @@ map-editor 另外（驗證後順手）：「放進地圖」放不進去（重取
 coc-sheet 的 PNG（沒有頭像、有頭像、調整裁切後）、列印頁面的頭像數、專案檔的頭像檔；height-board 的 PNG、專案檔（角色 id 含時間，拿掉 id 比）與圖；
 rank-chart、pair-maker、relation-chart 的專案檔（`savedAt` 以外）與圖、pair-maker 的 PNG；obs-tachie 的 CSS 與專案檔的圖。
 21 個檔案裡 **19 個逐位元組相同**；另外 2 個（coc-sheet、rank-chart 的 `project.json`）只差每次開頁新產生的 id（角色卡、技能、角色的 id，與武器指到的技能 id），其他欄位相同。
+
+## 6. 驗證紀錄（驗證者填）
+
+獨立驗證者 2026-12-10：受測 `e4a0758`（`e7302af` 共用層之後），對照 `0af2eee` 的建置；修正輪 `27c55a9` 由同一位驗證者複查通過。腳本在 scratchpad 的 `up-1209b/verify-applysave/`（`repro`、`scen`、`fail`、`nochg`、`rt`、`slot`、`layout`、`pm`、`stall`、`cocwait`、`mapfail2`）。沒有高、中；低 2、資訊 1。
+
+| 項目 | 結果 | 證據 |
+|---|---|---|
+| 盤點有沒有漏 | ✅ | 自己 grep `ImageFrameDialog`、`CropDialog`、`SfCropDialog`、`onConfirm=`、`onApply=`、`void apply`、`void save`，盤點表的 20 處都對得上，沒有漏；「不會壞」的 skill-card 動態驗證（套用後立刻與等 2.5 秒匯出，6 次位元組相同），char-chart、character-select、social-post 讀程式確認是同步寫入 |
+| 重現（自己的流程，延遲 `digest`／`toBlob`／`convertToBlob`／data URL 讀圖 0.45～0.9 秒＋CPU 降速 3 倍，各 10 次） | ✅ | 改版前 10 項裡 9 項拿到套用前的內容（coc-sheet 列印 10/10、存專案檔 8/10；height-board 9～10/10；rank-chart 10/10；obs-tachie 存專案檔 10/10、第 3 步 CSS 4/10；pair-maker 存專案檔與存檔槽 10/10；relation-chart 手動快照 10/10；map-editor 放進地圖 10/10），改版後全部 0/10 |
+| 不多等、不卡住 | ✅（修正後） | 沒有在存的圖時匯出、存檔的時間和改版前差不多；存圖失敗時 5 個工具都照常輸出並提示；第一輪背景工作永遠不結束時輸出會一直停住（低，修：上限 30 秒，照常輸出並提示「有圖片還沒存好」，實測 coc-sheet PNG、rank-chart 專案選單、relation-chart Ctrl＋S、obs-tachie 第 3 步） |
+| coc-sheet 列印等頭像（D43） | ✅（修正後） | 讀不到時最多等 10 秒照印；第一輪等的期間沒有提示（資訊，修：「準備列印中…」「準備匯出中…」，等待中重按不會印兩次） |
+| `ProjectMenu` 的 `pending` | ✅ | 沒給的工具（qr-maker、status-bar、skill-card、color-palette、handout-maker）存專案檔和改版前相同；1280 寬顯示「準備專案檔中…」，寬 640 以下只有按鈕停用（和既有的「讀取專案檔中…」一樣，低，不改） |
+| map-editor 放進地圖遇到壞圖 | ✅（修正後） | 改版前後都是對話框關掉、沒有提示；修正後對話框留著並說明，好圖照舊放進去 |
+| 沒有退步 | ✅ | 等存好再輸出時，coc-sheet、height-board、pair-maker、obs-tachie、rank-chart、relation-chart 的輸出和改版前逐位元組相同（project.json 只差隨機 id、座標、`savedAt`）；map-editor 自動牆都是 5 段；復原／重做／自動儲存相同；舊的專案檔照讀、壞檔與較新版本照舊有提示 |
+| 範圍 | ✅ | relation-chart 的改動只在它自己的目錄與規格；`core/storage/pending.ts` 是本站自己的程式（從 pair-maker 的 `trackImageSave` 搬出來） |
+| 測試 | ✅ | e2e（apply-save、coc-sheet、map-editor、obs-tachie、height-board、pair-maker、relation-chart）247 項；單元 683 項。relation-chart `:2383`（拖曳計時）在負載下偶爾超過 100 ms，改版前也一樣、這次沒碰到它；ProjectMenu 的上限測試並行跑時偶發「找到多個元素」——Radix 的通知另外放一份給螢幕閱讀器，部分比對同時對到兩個，主控改成整句比對（連跑 3 次通過） |
+| D 項 | ✅ 同意 | 見 7 |
+
+## 7. 主控裁定
+
+- **來源**：使用者 2026-12-09 從內部改善的候選選了「套用後馬上匯出的同類問題」（pair-maker 的 D26 之後，obs-tachie、coc-sheet、height-board 還沒查）。
+- **做法同意**：共用的 `createPendingWork`（`track`、`settled`、`busy`、`subscribe`、`usePendingBusy`、`usePendingStatus`）登記背景存圖，匯出、存檔、列印、快照前先等；`ProjectMenu` 的選填 `pending`；map-editor 等圖放好才關對話框；obs-tachie 第 3 步要使用者手勢，改成處理中停用。
+- **低**：等待加上限 30 秒（`PENDING_STALLED_NOTICE`），到了照常輸出並提示；coc-sheet 列印與 PNG 等待時換字；map-editor 放不進地圖時留在對話框。寬 640 以下看不到「準備專案檔中…」不改。
+- **D 項**：obs-tachie D20、coc-sheet D43（列印與 PNG 會等頭像，最多 10 秒）、height-board D17、relation-chart D85、rank-chart D19、map-editor D71、pair-maker D26 補的那句同意。
+- **還沒做的**：沒有對話框的加圖（選檔、拖放、貼上後直接存再寫進內容）留在 TODO。
+- PLAN 6.1 改 ✅，併入主線。
+

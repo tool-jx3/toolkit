@@ -6,7 +6,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createPendingWork, serializeProject } from '@/core/storage';
+import { createPendingWork, PENDING_STALLED_NOTICE, serializeProject } from '@/core/storage';
 import { ProjectMenu, type ProjectNotice, UiProvider } from '@/ui';
 
 const files = vi.hoisted(() => ({
@@ -498,7 +498,8 @@ describe('ProjectMenu', () => {
     await userEvent.click(screen.getByRole('menuitem', { name: /存成專案檔/ }));
     await waitFor(() => expect(files.downloadText).toHaveBeenCalledTimes(1));
     expect(await screen.findByText('有圖片還沒存好')).toBeTruthy();
-    expect(screen.getByText(/這次輸出的內容可能不含剛套用的圖/)).toBeTruthy();
+    // 用整句比對：Radix 的通知出現後約 1 秒，另外放一份「通知 標題 說明」給螢幕閱讀器，部分比對會同時對到兩個
+    expect(screen.getByText(PENDING_STALLED_NOTICE.description)).toBeTruthy();
     expect(screen.getByRole('button', { name: '專案' }).hasAttribute('disabled')).toBe(false);
   });
 });
