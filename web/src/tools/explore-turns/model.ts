@@ -109,6 +109,8 @@ export interface XpAward {
 /** 抽到的遭遇（抽到當時的內容；之後改表不影響紀錄） */
 export interface Encounter {
   tableId: string;
+  /** 抽到的列（表是空的時空字串） */
+  rowId: string;
   tableName: string;
   /** 表的骰子（平均抽一列時空字串） */
   tableDice: string;
@@ -395,6 +397,7 @@ function cleanEncounter(v: unknown): Encounter | null {
   if (!o) return null;
   return {
     tableId: cut(o.tableId, 40),
+    rowId: cut(o.rowId, 40),
     tableName: cut(o.tableName, LIMITS.tableName),
     tableDice: cut(o.tableDice, LIMITS.tableDice),
     roll: typeof o.roll === 'number' && Number.isFinite(o.roll) ? Math.round(o.roll) : null,

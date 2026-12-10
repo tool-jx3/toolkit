@@ -1,7 +1,7 @@
 /**
  * 進行的區域（預覽欄）：目前的回合與時間軌、推進與檢定、這一回合的結果（遭遇卡或平安無事）、計時器、紀錄。
  */
-import { Dices, Footprints, RefreshCw, Swords } from 'lucide-react';
+import { ChevronRight, Dices, Footprints, RefreshCw, Swords } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Button, cn, Kbd, Select, useToast } from '@/ui';
 import { doAdvance, doCheck, doReroll, doResolve, sendPending } from './actions';
@@ -10,6 +10,7 @@ import { LogPanel } from './LogPanel';
 import { type Entry, type ExploreData, pendingEntry } from './model';
 import { edit, useExplore, useUi } from './store';
 import { clockText, duration, S, trackLabel } from './strings';
+import { summaryKeys } from './summaryKeys';
 import { TimersPanel } from './TimersPanel';
 import { isLocked, nextCheckTurn, trackState } from './turns';
 import { crXp, difficultyOf, partyBudget } from './xp';
@@ -20,6 +21,7 @@ function TurnHeader({ d }: { d: ExploreData }) {
   const s = d.settings;
   const { index, filled, marks } = trackState(d);
   const span = s.track * s.turnMinutes;
+  const encCount = d.log.filter((e) => e.enc).length;
   return (
     <section
       aria-label={S.play.turn}
@@ -40,8 +42,11 @@ function TurnHeader({ d }: { d: ExploreData }) {
           <div className="font-semibold tabular-nums" data-testid="clock">
             {clockText(s.startDay, s.startMinute, d.minute)}
           </div>
-          <div className="text-muted" data-testid="elapsed">
-            {d.turn ? S.play.elapsed(duration(d.minute)) : S.play.notStarted}
+          <div className="text-muted">
+            <span data-testid="elapsed">
+              {d.turn ? S.play.elapsed(duration(d.minute)) : S.play.notStarted}
+            </span>
+            {encCount ? <span data-testid="enc-total">・{S.play.encounters(encCount)}</span> : null}
           </div>
         </div>
       </div>
@@ -143,7 +148,65 @@ function ActionBar({ d }: { d: ExploreData }) {
           {S.play.lockedNote}
         </p>
       ) : null}
+      <TableView d={d} />
     </section>
+  );
+}
+
+/** 目前的遭遇表一覽（可展開）；處理中的遭遇抽到的那一列標出來 */
+function TableView({ d }: { d: ExploreData }) {
+  const t = d.tables.find((x) => x.id === d.active) ?? d.tables[0];
+  if (!t) return null;
+  const enc = pendingEntry(d)?.enc;
+  const hit = enc && enc.tableId === t.id ? enc.rowId : '';
+  const uniform = !t.dice;
+  return (
+    <details className="group" data-testid="table-view">
+      <summary
+        {...summaryKeys}
+        className="flex cursor-pointer list-none items-center gap-1 text-sm text-muted"
+      >
+        <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
+        {S.play.tableView(t.name || S.tables.untitled, t.dice)}
+      </summary>
+      {t.rows.length ? (
+        <div className="mt-2 max-h-80 overflow-auto rounded-md border border-border">
+          <table className="w-full border-collapse text-sm">
+            <thead className="sticky top-0 bg-surface-2 text-left text-xs text-muted">
+              <tr>
+                {uniform ? null : <th className="px-2 py-1 font-normal">{S.editor.roll}</th>}
+                <th className="px-2 py-1 font-normal">{S.editor.rowName}</th>
+                <th className="px-2 py-1 font-normal">{S.editor.count}</th>
+                <th className="px-2 py-1 font-normal">{S.editor.note}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.rows.map((r) => (
+                <tr
+                  key={r.id}
+                  className={cn(
+                    'border-t border-border align-top',
+                    r.id === hit && 'bg-danger-soft',
+                  )}
+                  aria-current={r.id === hit ? 'true' : undefined}
+                  title={r.id === hit ? S.play.rolledRow : undefined}
+                  data-hit={r.id === hit || undefined}
+                >
+                  {uniform ? null : (
+                    <td className="whitespace-nowrap px-2 py-1 tabular-nums">{r.roll}</td>
+                  )}
+                  <td className="break-words px-2 py-1 font-semibold">{r.name}</td>
+                  <td className="whitespace-nowrap px-2 py-1">{r.count}</td>
+                  <td className="break-words px-2 py-1 text-muted">{r.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="m-0 mt-2 text-sm text-muted">{S.play.tableEmpty}</p>
+      )}
+    </details>
   );
 }
 

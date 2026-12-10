@@ -22,6 +22,7 @@ import { parseRange, readTableDice } from './dice';
 import { blankRow, LIMITS, type Row, type Table } from './model';
 import { edit, step, useExplore, useUi } from './store';
 import { S } from './strings';
+import { summaryKeys } from './summaryKeys';
 import { compactValues, tableIssues } from './tables';
 
 const g = historyGesture(useExplore);
@@ -225,7 +226,10 @@ function RowEditor({
         />
       </div>
       <details className="group text-sm">
-        <summary className="flex cursor-pointer list-none items-center gap-1 text-xs text-muted">
+        <summary
+          {...summaryKeys}
+          className="flex cursor-pointer list-none items-center gap-1 text-xs text-muted"
+        >
           <ChevronRight
             aria-hidden
             className="size-3.5 transition-transform group-open:rotate-90"

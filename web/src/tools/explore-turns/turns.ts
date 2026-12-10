@@ -54,6 +54,7 @@ export function drawEncounter(
 ): Encounter {
   const base: Encounter = {
     tableId: table?.id ?? '',
+    rowId: '',
     tableName: table?.name ?? '',
     tableDice: '',
     roll: null,
@@ -83,6 +84,7 @@ export function drawEncounter(
   return {
     ...base,
     noRow: false,
+    rowId: draw.row.id,
     name: draw.row.name,
     note: draw.row.note,
     detail: draw.row.detail,

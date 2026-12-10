@@ -359,7 +359,7 @@ test.describe('1280 寬', () => {
     expect(o).toMatchObject({
       format: 'trpg-toolkit:encounter-table',
       name: 'tier1',
-      dice: '1D20',
+      dice: '1D4',
     });
     expect(o.rows).toHaveLength(2);
     expect(errors).toEqual([]);
@@ -424,6 +424,60 @@ test.describe('1280 寬', () => {
     expect(errors).toEqual([]);
   });
 
+  test('專案檔：存了再開逐欄相同、全部重來；遭遇表一覽標出抽到的列；Ctrl＋S', async ({ page }) => {
+    const errors = await open(page);
+    await queue(page, [12, 100], [6, 12], [2, 2]);
+    await page.keyboard.press('Space');
+    /* summary 上的空白鍵是開合，不是推進 */
+    await page.getByTestId('table-view').locator('summary').focus();
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('table-view')).toHaveAttribute('open', '');
+    await expect(turn(page)).toHaveText('1');
+    const hit = page.getByTestId('table-view').locator('tr[data-hit]');
+    await expect(hit).toHaveCount(1);
+    await expect(hit).toContainText('骨窩蜘蛛');
+    await saved(page, 1);
+    const before = await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key) as string).state.data,
+      KEY,
+    );
+
+    const [dl] = await Promise.all([
+      page.waitForEvent('download'),
+      page.keyboard.press('Control+s'),
+    ]);
+    expect(dl.suggestedFilename()).toMatch(/^探索回合與隨機遭遇_\d{8}\.json$/);
+    const path = (await dl.path()) as string;
+    const file = JSON.parse(readFileSync(path, 'utf8'));
+    expect(file).toMatchObject({
+      format: 'trpg-toolkit-project',
+      tool: 'explore-turns',
+      version: 1,
+    });
+    expect(file.data).toEqual(before);
+
+    await btn(page, '專案').click();
+    await page.getByRole('menuitem', { name: /全部重來/ }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: '重設' }).click();
+    await expect(turn(page)).toHaveText('0');
+    await btn(page, '專案').click();
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.getByRole('menuitem', { name: '開啟專案檔…' }).click(),
+    ]);
+    await chooser.setFiles(path);
+    await page.getByRole('alertdialog').getByRole('button', { name: '開啟' }).click();
+    await expect(turn(page)).toHaveText('1');
+    await expect(page.getByTestId('encounter')).toHaveAttribute('data-name', '骨窩蜘蛛');
+    await saved(page, 1);
+    const after = await page.evaluate(
+      (key) => JSON.parse(localStorage.getItem(key) as string).state.data,
+      KEY,
+    );
+    expect(after).toEqual(before);
+    expect(errors).toEqual([]);
+  });
+
   test('視覺回歸：1280 寬', async ({ page }) => {
     const errors = await open(page);
     await page.keyboard.press('Space');
@@ -438,6 +492,25 @@ test.describe('1280 寬', () => {
       mask: [page.getByRole('status').filter({ hasText: '自動儲存' })],
     });
     await noHorizontalScroll(page);
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('擲骰的演出', () => {
+  test.use({ viewport: { width: 1280, height: 900 } });
+
+  test('跳動的數字約 0.65 秒後出現結果；演出中不能再推進；關掉演出時直接顯示', async ({ page }) => {
+    const errors = await open(page);
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('rolling')).toBeVisible();
+    await expect(page.getByTestId('advance')).toBeDisabled();
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('quiet')).toContainText('平安無事');
+    await expect(turn(page)).toHaveText('1');
+    await page.getByRole('switch', { name: '擲骰的演出' }).click();
+    await page.getByTestId('advance').click();
+    await expect(turn(page)).toHaveText('2');
+    await expect(page.getByTestId('rolling')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 });
