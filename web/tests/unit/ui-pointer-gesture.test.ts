@@ -1,5 +1,6 @@
 /**
- * ui/pointerGesture：一指拖曳、兩指捏合的追蹤（color-palette 的配色卡照片加雙指縮放時新增，2026-10）。
+ * ui/pointerGesture：一指拖曳、兩指捏合的追蹤（color-palette 的配色卡照片加雙指縮放時新增，2026-10；
+ * 2026-12 ImageFrameDialog 也換用：第三指放開不影響捏合、兩指碰在一起時距離算 1 px）。
  */
 import { describe, expect, it } from 'vitest';
 import { createPointerGesture } from '@/ui/pointerGesture';
@@ -38,6 +39,21 @@ describe('createPointerGesture', () => {
     expect(g.move(1, 100, 120)).toEqual({ kind: 'pan', dx: 10, dy: 20 });
     expect(g.up(1)).toBe(false);
     expect(g.active()).toBe(false);
+  });
+
+  it('第三指放開、移動都不影響捏合；兩指碰在一起時距離算 1 px（倍率不會是 0）', () => {
+    const g = createPointerGesture();
+    g.down(1, 0, 0);
+    g.down(2, 80, 0);
+    expect(g.down(3, 40, 40)).toBe(false);
+    expect(g.move(3, 0, 0)).toBeNull();
+    expect(g.up(3)).toBe(false);
+    expect(g.count()).toBe(2);
+    g.move(1, 40, 0);
+    const s = g.move(2, 40, 0);
+    if (s?.kind !== 'pinch') throw new Error('應該還是捏合');
+    expect(s.scale).toBe(1 / 80);
+    expect(s).toMatchObject({ originX: 40, originY: 0, dx: 0, dy: 0 });
   });
 
   it('reset 清掉全部', () => {
