@@ -1014,6 +1014,11 @@ loading-maker 預設（透明）、不透明背景＋預設的結尾動作（最
   把分開的地板接起來的隧道 `connect.ts`、散布火光的交點 `lights.ts`）、分階段快取的繪圖器（`mapRenderer.ts`，主執行緒與 `render.worker.ts` 共用）、大地圖的繪製排程（`renderQueue.ts`：Worker 一次畫一張，畫的途中又換了設定時只保留最新的一筆、過期的結果丟掉；2026-10-30 驗證後）——別的工具把重的繪製丟給 Worker、使用者又會連續換設定時可以照這個做法（或搬進 `core/worker`）。
   別的工具（map-editor 的隨機地城、grid-maker 的底圖）要程序生成的格局時可以把 `gen/` 搬進 `core/`——rot.js 是 BSD-3-Clause，搬的時候著作權聲明要跟著（目前在工具的 `UPSTREAM_LICENSE`）。
 
+- G8 vhs-frame（錄影帶畫面產生器，2026-12-09 數位攝影在 Worker 裡算）：沒有改共用層（Worker 用 `@/core/worker` 的 `wrapWorker`、`exposeApi`、`proxy`、`transfer`）。
+  沒有共用的：一格一格算、可以停在中間的 Worker 排程（`web/src/tools/vhs-frame/digitalEngine.ts`：編碼器的 `walk` 每算好一格交出一格、格與格之間讓出執行緒，新的要求取代舊的、
+  編碼器停在算好的那一格接著算；算好的格以 proxy 的回呼一格一格送回來）與主執行緒那一端（`digitalClient.ts`：有上限的快取〔目前要的、正在等的不丟〕、
+  正在算的已經包含要的格時不再送、`fetch`／`wait` 可以取消、Worker 出錯時改在主執行緒算）——別的工具有「依序算、使用者會跳著要」的重工作（例如影格依賴前一格的模擬）時可以照這個做法（或搬進 `core/worker`）。
+
 - G10 floor-plan（室內平面圖產生器，2026-10-29 參考 KIIN マップ制作スタジオ）：交接用的 `@/core/handoff` 已補進共用層（見 4.2）。沒有共用的：L 形房間的幾何（外框＋缺角、格子、包含、多邊形；`web/src/tools/floor-plan/model/shape.ts`）、連接兩個房間（共用的牆放門、直的或 L 形的走廊；`connect.ts`）、整理家具（`arrange.ts`）、家具跟著房間縮放（`follow.ts`）、桌上的小物（`tabletop.ts`）、格局的規則（門的開門範圍與門前、窗前；`layoutRules.ts`，範本的測試輔助也用它）、座標標示（`coords.ts`：欄名 A～Z、AA… 的 `columnName`）、樣式的畫面效果與紙的污漬與摺痕（`draw/effects.ts`：雜訊圖、掃描線、暗角、水漬、摺痕）——別的地圖類工具（battlemap、map-fx）要座標標示、紙的質感時可以把 `columnName`、`drawWear`、`drawThemeEffect` 搬進 `core/`。
   2026-11-05（跟進 KIIN v2.0 第二批）：曲線的房間的外形（`web/src/tools/floor-plan/model/curve.ts`：15 種形狀的折線、凸多邊形的包含與分離軸、最大的內接長方形）、照點算的自動牆與放在曲線上的門窗（`model/walls.ts` 的 `curvedWalls`、`openingPoses`、`curveSnapLines`）、家具的「在房間裡」（`model/region.ts`）都留在工具裡；共用層只改 `@/core/handoff` 的選填 `HandoffRoom.poly`（4.2）。map-fx 的曲線遮罩（`poly`：外框的比例、`normalizePoly`／`polyFromPx`／`polyMainRect`）在 `web/src/tools/map-fx/model.ts`，引擎照舊用 `RenderKit.redactShape`（`core/imagefx` 不改，截圖演出產生器的建置檔逐位元組相同）。
   2026-10-29（之後）：範本的組裝工具（`templates/builder.ts` 的 `RoomExtra.cut`、`fillYard`、`Frame` 翻轉）、找線索的空位、弄舊的處理認得 L 形；送給 map-fx 的房間範圍是 `handoffRoomsOf`（`model/exportPlan.ts`，第 i 層在圖上的位置 `floorOffset` 和畫圖共用），資料格式是共用的 `HandoffRooms`（4.2 `@/core/handoff`）。map-fx 的 L 形房間遮罩（缺角存外框的比例、`maskPolygon`／`maskMainRect`／`maskPieces`）在 `web/src/tools/map-fx/model.ts`，引擎的剪裁用 `RenderKit.redactShape`。
