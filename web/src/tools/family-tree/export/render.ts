@@ -4,7 +4,7 @@
  * 第二批：「出」字小卡與紅色虛線、「入」與狀態的印記、說明行（過繼、外孫、婚姻）、女兒的寫法、婚姻連線、
  * 框選範圍、PL 用／GM 用（PL 用拿掉 GM 專用的人與欄位；GM 用標題列寫「GM 用」、GM 專用的人畫斜線）、頭像。
  */
-import { ensureFont, fetchGoogleFontSubset } from '@/core/fonts';
+import { ensureFont, googleFontSubsetCss } from '@/core/fonts';
 import { DEFAULT_PLACEMENT, drawPlacedCrop, roundRectPath } from '@/core/image';
 import { hasSecrets, hiddenIds, plPeople } from '../model/gm';
 import {
@@ -1159,54 +1159,6 @@ export async function renderExportPng(
   return blob;
 }
 
-const toBase64 = (bytes: Uint8Array) => {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-};
-
-const uRange = (chars: string[]) =>
-  chars.map((c) => `U+${(c.codePointAt(0) ?? 0).toString(16).toUpperCase()}`).join(',');
-
-/**
- * 嵌入字型：每種粗細下載只含用到的字的子集（Google Fonts），寫成 @font-face（每批字一條，附 unicode-range）。
- * 下載不到時 null（SVG 用看的人電腦上的字型）。
- */
-async function embedFonts(
-  chars: Map<string, Set<string>>,
-  timeoutMs = 12000,
-): Promise<string | null> {
-  const work = (async () => {
-    const rules: string[] = [];
-    for (const [weight, set] of chars) {
-      const list = [...set].filter((c) => c.trim());
-      for (let i = 0; i < list.length; i += 200) {
-        const part = list.slice(i, i + 200);
-        const files = await fetchGoogleFontSubset(
-          EXPORT_FONT,
-          Number(weight) || 400,
-          part.join(''),
-          {
-            maxChars: 200,
-          },
-        );
-        for (const f of files)
-          rules.push(
-            `@font-face{font-family:"${EXPORT_FONT}";font-weight:${weight};src:url(data:font/woff2;base64,${toBase64(f)}) format("woff2");unicode-range:${uRange(part)};}`,
-          );
-      }
-    }
-    return rules.join('\n');
-  })();
-  const timeout = new Promise<null>((r) => setTimeout(() => r(null), timeoutMs));
-  try {
-    return await Promise.race([work, timeout]);
-  } catch {
-    return null;
-  }
-}
-
 /** 畫成 SVG（向量；倍率 1）。fontEmbedded：字型有沒有嵌進去 */
 export async function renderExportSvg(
   plan: ExportPlan,
@@ -1221,7 +1173,8 @@ export async function renderExportSvg(
   const size = plan.mode === 'full' ? AVATAR.full.size : AVATAR.compact.size;
   const avatars = prepareAvatars(plan.people, plan.avatars, bitmaps, size, 2);
   drawExport(svg as unknown as Ctx, flat, board, avatars);
-  const css = await embedFonts(svg.chars);
+  /* 嵌入字型：每種字重只含用到的字的子集（共用的 googleFontSubsetCss；12 秒內下載不到時 null，用看的人電腦上的字型） */
+  const css = await googleFontSubsetCss(EXPORT_FONT, svg.chars);
   const text = svg.toSvg(plan.width, plan.height, css ?? '', plan.title ?? '');
   return { blob: new Blob([text], { type: 'image/svg+xml' }), fontEmbedded: !!css };
 }

@@ -17,7 +17,6 @@
 - map-editor 屬性欄的連續修改改成放開才記一步。
 - vhs-frame 映像管光暈開著時，暫停的預覽和匯出的 PNG 相同。
 - plot-deck 的卡再補（寫完要和原作比對，原作的體驗版要使用者再上傳一次）。
-- family-tree 的 Ctrl＋滾輪連續縮放、SVG 嵌字改用共用的 `googleFontSubsetCss`。
 
 ## 一、已收錄工具的原作更新
 
@@ -149,7 +148,6 @@
   寫法照規格 D2：先寫主題清單（不看原作）、寫完才和原作的全部資料逐張比對，主題相近的改到不同為止（同修正第 1 輪），
   補的時候標好題材、氣氛、舞台的種類、真相的相性（合不來只標說得通的）與餘韻合的真相與結局（`tests/unit/plot-deck-data.test.ts` 的張數表一起改）。
   原作的「傾向」（主題的釘選）與回答例子的通用「種類表」體驗版沒有資料、沒有做（規格 F94、F97），補卡之後再評估。
-- family-tree：Ctrl＋滾輪（含觸控板捏合）改成依位移量連續縮放（scenario-timeline 的做法）；SVG 嵌字改用共用的 `googleFontSubsetCss`（`@/core/fonts`，2026-10-29 新增）。
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
 
 ## 四、先觀察

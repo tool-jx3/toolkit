@@ -701,6 +701,115 @@ test('縮放、全覽、平移、滾輪（F51～F53）', async ({ page }) => {
   expect((b0?.x ?? 0) - (b1?.x ?? 0)).toBeCloseTo(20, 0);
 });
 
+/** 畫布目前的平移縮放（tree-content 的 transform） */
+async function viewOf(page: Page) {
+  const t = (await page.getByTestId('tree-content').getAttribute('style')) ?? '';
+  const m = /translate\(([-\d.e]+)px, ([-\d.e]+)px\) scale\(([-\d.e]+)\)/.exec(t);
+  return { tx: Number(m?.[1]), ty: Number(m?.[2]), s: Number(m?.[3]) };
+}
+
+test('滾輪依位移量連續縮放：滑鼠一格 × 1.1、捏合是連續的小變化、指標下的點不動、不進復原（F52，2026-12-10）', async ({
+  page,
+}) => {
+  await open(page);
+  const undo = page.getByRole('button', { name: '復原' }).first();
+  await expect(undo).toBeDisabled();
+  const saved = () =>
+    page.evaluate(
+      (key) => [localStorage.getItem(key), localStorage.getItem(`${key}:preview`)],
+      STORAGE_KEY,
+    );
+  const before = await saved();
+  const c = await canvas(page).boundingBox();
+  const px = (c?.x ?? 0) + 420;
+  const py = (c?.y ?? 0) + 260;
+  /* 指標下的點（排版座標） */
+  const under = async () => {
+    const v = await viewOf(page);
+    return { x: (px - (c?.x ?? 0) - v.tx) / v.s, y: (py - (c?.y ?? 0) - v.ty) / v.s, s: v.s };
+  };
+  await page.mouse.move(px, py);
+  const p0 = await under();
+  const waitScale = async (prev: number) => {
+    await expect.poll(() => scale(page)).not.toBe(prev);
+    return scale(page);
+  };
+  /* 滑鼠滾輪一格（100 px）：× 1.1、÷ 1.1；按著 Ctrl 也一樣 */
+  let s = await scale(page);
+  await page.mouse.wheel(0, -100);
+  let s1 = await waitScale(s);
+  expect(s1 / s).toBeCloseTo(1.1, 10);
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -100);
+  s = await waitScale(s1);
+  expect(s / s1).toBeCloseTo(1.1, 10);
+  await page.mouse.wheel(0, 100);
+  s1 = await waitScale(s);
+  expect(s1 / s).toBeCloseTo(1 / 1.1, 10);
+  /* 觸控板捏合（Ctrl＋小位移，每次 −2 px）：每次 × e^0.02（約 2%），十次 × e^0.2；以前每次都是 × 1.1 */
+  const ratios: number[] = [];
+  let prev = s1;
+  for (let i = 0; i < 10; i++) {
+    await page.mouse.wheel(0, -2);
+    const cur = await waitScale(prev);
+    ratios.push(cur / prev);
+    prev = cur;
+  }
+  await page.keyboard.up('Control');
+  for (const r of ratios) expect(r).toBeCloseTo(Math.exp(0.02), 6);
+  expect(prev / s1).toBeCloseTo(Math.exp(0.2), 6);
+  /* 以「行」計的滾輪（Firefox）：3 行＝一格 × 1.1；以「頁」計一頁＝一格 × 1.1；
+     Ctrl＋大的直向位移（滑鼠）一次最多 × 1.1³，斜的（照捏合算）一次最多一格 × 1.1 */
+  const wheel = (init: {
+    deltaX?: number;
+    deltaY: number;
+    deltaMode?: number;
+    ctrlKey?: boolean;
+  }) =>
+    canvas(page).evaluate((el, o) => {
+      const r = el.getBoundingClientRect();
+      el.dispatchEvent(
+        new WheelEvent('wheel', {
+          bubbles: true,
+          cancelable: true,
+          clientX: r.left + 420,
+          clientY: r.top + 260,
+          ...o,
+        }),
+      );
+    }, init);
+  s = await scale(page);
+  await wheel({ deltaY: 3, deltaMode: 1 });
+  s1 = await waitScale(s);
+  expect(s1 / s).toBeCloseTo(1 / 1.1, 10);
+  await wheel({ deltaY: -1, deltaMode: 2 });
+  s = await waitScale(s1);
+  expect(s / s1).toBeCloseTo(1.1, 10);
+  await wheel({ deltaY: 1, deltaMode: 2 });
+  s1 = await waitScale(s);
+  expect(s1 / s).toBeCloseTo(1 / 1.1, 10);
+  await wheel({ deltaY: -400, ctrlKey: true });
+  s = await waitScale(s1);
+  expect(s / s1).toBeCloseTo(1.1 ** 3, 10);
+  await wheel({ deltaX: 4, deltaY: -400, ctrlKey: true });
+  s1 = await waitScale(s);
+  expect(s1 / s).toBeCloseTo(1.1, 10);
+  /* 全部做完，指標下的點還是同一點 */
+  const p1 = await under();
+  expect(p1.s).not.toBeCloseTo(p0.s, 3);
+  expect(p1.x).toBeCloseTo(p0.x, 2);
+  expect(p1.y).toBeCloseTo(p0.y, 2);
+  /* 縮放只是視角：不進復原、不存 */
+  await expect(undo).toBeDisabled();
+  expect(await saved()).toEqual(before);
+  /* 上下限照舊：一直放大停在 250%、一直縮小停在 12% */
+  for (let i = 0; i < 12; i++) await wheel({ deltaY: -300 });
+  await expect.poll(() => scale(page)).toBe(2.5);
+  for (let i = 0; i < 25; i++) await wheel({ deltaY: 300, deltaMode: 0 });
+  await expect.poll(() => scale(page)).toBe(0.12);
+  await expect(page.getByTestId('zoom-level')).toHaveText('12%');
+});
+
 /* ---------- 父母、位置、刪除 ---------- */
 
 test('父母的下拉、和左右交換、刪除（有子孫時不能刪、復原）（F39～F42）', async ({ page }) => {
@@ -1390,6 +1499,80 @@ test('SVG 匯出：向量、版面和 PNG 一樣、文字可以選取（F88）',
   expect(text).toContain('>綾瀬 宗一郎<');
   expect(text).toContain('>第 1 代<');
   await expect(page.getByTestId('export-result')).toContainText('字型');
+});
+
+test('SVG 嵌字：共用的 googleFontSubsetCss，每種字重只要用到的字、附 unicode-range（F88，2026-12-10）', async ({
+  page,
+}) => {
+  await open(page);
+  /* 假的 Google Fonts：子集的樣式表（fetch、有 text=）回一個字型檔網址，字型檔回固定的位元組；其他（頁面的樣式表）照舊空白 */
+  const asked: { weight: number; text: string }[] = [];
+  await page.route(/fonts\.googleapis\.com\/css2/, (r) => {
+    const u = new globalThis.URL(r.request().url());
+    const text = u.searchParams.get('text');
+    if (r.request().resourceType() !== 'fetch' || !text)
+      return r.fulfill({ status: 200, contentType: 'text/css', body: '' });
+    const weight = Number(/wght@(\d+)/.exec(u.searchParams.get('family') ?? '')?.[1]);
+    asked.push({ weight, text });
+    return r.fulfill({
+      status: 200,
+      contentType: 'text/css',
+      body: `@font-face{font-family:'Noto Sans TC';font-weight:${weight};src:url(https://fonts.gstatic.com/fake/${weight}-${asked.length}.woff2) format('woff2');}`,
+    });
+  });
+  await page.route(/fonts\.gstatic\.com\/fake\//, (r) =>
+    r.fulfill({
+      status: 200,
+      contentType: 'font/woff2',
+      body: Buffer.from(`wOF2 ${new globalThis.URL(r.request().url()).pathname}`),
+    }),
+  );
+  const svg = await exportFile(page, 'SVG 向量圖');
+  const text = new TextDecoder().decode(svg.bytes);
+  await expect(page.getByTestId('export-result')).toContainText('已嵌入');
+  /* SVG 裡每種字重實際畫的字 */
+  const drawn = new Map<number, Set<string>>();
+  const unesc = (t: string) =>
+    t
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, '&');
+  for (const m of text.matchAll(/<text [^>]*font-weight="(\d+)"[^>]*>([^<]*)<\/text>/g)) {
+    const set = drawn.get(Number(m[1])) ?? new Set<string>();
+    for (const ch of unesc(m[2])) if (ch.trim()) set.add(ch);
+    drawn.set(Number(m[1]), set);
+  }
+  expect([...drawn.keys()].sort()).toEqual([400, 600, 700]);
+  /* 下載的子集＝畫的字（每種字重一次；範例的字都在 200 字以內） */
+  expect(asked.map((a) => a.weight).sort()).toEqual([400, 600, 700]);
+  for (const a of asked)
+    expect([...a.text].sort()).toEqual([...(drawn.get(a.weight) ?? [])].sort());
+  /* 嵌進去的 @font-face：每種字重一條，unicode-range 是同樣的字，字型檔照原樣以 data URL 內嵌 */
+  const faces = [
+    ...text.matchAll(
+      /@font-face\{font-family:"Noto Sans TC";font-weight:(\d+);src:url\(data:font\/woff2;base64,([^)]+)\) format\("woff2"\);unicode-range:([^;]+);\}/g,
+    ),
+  ];
+  expect(faces).toHaveLength(3);
+  for (const [, w, b64, range] of faces) {
+    const set = drawn.get(Number(w)) ?? new Set<string>();
+    expect(range.split(',').sort()).toEqual(
+      [...set].map((ch) => `U+${(ch.codePointAt(0) ?? 0).toString(16).toUpperCase()}`).sort(),
+    );
+    expect(Buffer.from(b64, 'base64').toString()).toMatch(
+      new RegExp(`^wOF2 /fake/${w}-\\d\\.woff2$`),
+    );
+  }
+});
+
+test('SVG 嵌字：連不到字型服務時不嵌，結果卡寫明（F88）', async ({ page }) => {
+  await open(page);
+  const svg = await exportFile(page, 'SVG 向量圖');
+  const text = new TextDecoder().decode(svg.bytes);
+  expect(text).not.toContain('@font-face');
+  expect(text).not.toContain('<style>');
+  await expect(page.getByTestId('export-result')).toContainText('沒有嵌入（連不到字型服務）');
 });
 
 test('資料版本 1 的自動儲存照讀', async ({ page }) => {

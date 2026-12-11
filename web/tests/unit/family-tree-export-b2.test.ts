@@ -229,7 +229,15 @@ describe('SVG 記錄器', () => {
     );
     /* restore 之後不再剪裁 */
     expect(svg).toMatch(/<text x="10" y="20"[^>]*>外<\/text>/);
-    expect(c.chars.get('700')?.has('綾')).toBe(true);
+    /* 用到的字依字重的數字分組（嵌入字型的子集用；2026-12-10 改用共用的 googleFontSubsetCss） */
+    expect(c.chars.get(700)?.has('綾')).toBe(true);
+    c.font = 'bold 12px sans-serif';
+    c.fillText('粗', 0, 0);
+    c.font = '12px sans-serif';
+    c.fillText('細', 0, 0);
+    expect([...(c.chars.get(700) ?? [])]).toEqual(['綾', '瀬', ' ', '<', '家', '>', '粗']);
+    expect([...c.chars.keys()]).toEqual([700, 400]);
+    expect([...(c.chars.get(400) ?? [])]).toEqual(['外', '細']);
     expect(c.measureText('abc').width).toBe(30);
   });
 });
