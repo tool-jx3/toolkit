@@ -347,6 +347,224 @@ test('環境（1～4）、淹水、GM 用／PL 用（G）：PL 用時不能編�
   expect(errors).toEqual([]);
 });
 
+/* ---------- 拖曳設備時的快取（D26 2026-12-10） ---------- */
+
+type CacheHook = Omit<Hook, 'useDoc' | 'editor'> & {
+  useDoc: {
+    getState: () => { data: SectionDoc; update: (fn: (d: SectionDoc) => void) => void };
+  };
+  act: Record<string, (...a: unknown[]) => unknown>;
+  editor: {
+    fitView: () => void;
+    hitTest: (p: { x: number; y: number }) => { kind: string; id?: string } | null;
+  };
+  frameDiff: () => { diff: number; max: number; builds: number; frames: number } | null;
+  fixtureReach: () => Promise<{
+    worst: number;
+    at: string;
+    cases: number;
+    stateful: string[];
+    limit: number;
+  }>;
+};
+const cacheHook = (page: Page) =>
+  page.evaluate(() => {
+    const d = (window as unknown as { __crossSection: CacheHook }).__crossSection.frameDiff();
+    if (!d) throw new Error('frameDiff');
+    return d;
+  });
+const rendered = (page: Page) =>
+  page.evaluate(() =>
+    Number(
+      (window as unknown as { __crossSection: { editor: { canvas: HTMLCanvasElement } } })
+        .__crossSection.editor.canvas.dataset.rendered,
+    ),
+  );
+/** 做 fn（滑鼠移動、按鍵）之後等畫面重畫一次 */
+async function afterRender(page: Page, fn: () => Promise<unknown>) {
+  const n = await rendered(page);
+  await fn();
+  await page.waitForFunction(
+    (n) =>
+      Number(
+        (window as unknown as { __crossSection: { editor: { canvas: HTMLCanvasElement } } })
+          .__crossSection.editor.canvas.dataset.rendered,
+      ) > n,
+    n,
+  );
+}
+/** 這件設備在畫布上點得到的一點（建築的座標） */
+const grabPoint = (page: Page, id: string) =>
+  page.evaluate((id) => {
+    const h = (window as unknown as { __crossSection: CacheHook }).__crossSection;
+    const it = h.useDoc.getState().data.items.find((v) => v.id === id);
+    const r = h.layout().rooms.find((v) => v.room.id === it?.room);
+    if (!r) return null;
+    for (let fy = 0.92; fy > 0.1; fy -= 0.03)
+      for (let fx = 0.04; fx < 0.97; fx += 0.01) {
+        const p = { x: r.x + r.w * fx, y: r.y + r.h * fy };
+        const hit = h.editor.hitTest(p);
+        if (hit?.kind === 'item' && hit.id === id) return p;
+      }
+    return null;
+  }, id);
+
+/**
+ * 拖一件設備：每移動一步等畫面重畫，比對畫面和整張重畫（不用快取）逐像素相同；
+ * mid 在第 3 步之後做（拖曳中改設定、切 PL 用…）。放開之後也比一次。
+ */
+async function dragExact(
+  page: Page,
+  id: string,
+  steps: [number, number][],
+  mid?: () => Promise<unknown>,
+) {
+  const p = await grabPoint(page, id);
+  if (!p) throw new Error(`grab ${id}`);
+  const a = await at(page, p.x, p.y);
+  const s0 = await cacheHook(page);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  for (const [i, [dx, dy]] of steps.entries()) {
+    await afterRender(page, () => page.mouse.move(a.x + dx, a.y + dy));
+    const d = await cacheHook(page);
+    expect(d.diff, `${id} 第 ${i + 1} 步（最多差 ${d.max} 階）`).toBe(0);
+    if (i === 2 && mid) await afterRender(page, mid);
+    if (i === 2 && mid) expect((await cacheHook(page)).diff, `${id} 改了之後`).toBe(0);
+  }
+  const s1 = await cacheHook(page);
+  await afterRender(page, () => page.mouse.up());
+  expect((await cacheHook(page)).diff, `${id} 放開`).toBe(0);
+  return { builds: s1.builds - s0.builds, frames: s1.frames - s0.frames };
+}
+
+const SWAY: [number, number][] = [
+  [18, 0],
+  [40, 0],
+  [62, 0],
+  [30, 0],
+  [-24, 0],
+  [-60, 0],
+];
+const UPDOWN: [number, number][] = [
+  [0, -20],
+  [12, -40],
+  [0, 30],
+  [-10, 50],
+];
+
+test('拖曳設備時的快取：每一格和整張重畫逐像素相同（GM 用／PL 用、光與暗、淹水、偽裝、備註、牆上的）', {
+  tag: '@serial',
+}, async ({ page }) => {
+  const errors = await open(page);
+  /* 霧丘洋館：一樓的餐廳改成祕密區域（PL 用時偽裝成牆）、大廳加一則備註、格線、樓層標示；畫面放大一點 */
+  const ids = await page.evaluate(() => {
+    const h = (window as unknown as { __crossSection: CacheHook }).__crossSection;
+    h.act.applySample('manor');
+    const d = h.useDoc.getState().data;
+    const rooms = d.building.floors.flatMap((f) => f.rooms);
+    const byUse = (use: string) => rooms.find((r) => r.use === use);
+    const hall = byUse('lobby');
+    const dining = byUse('kitchen');
+    const study = byUse('library');
+    const master = byUse('ward');
+    if (!hall || !dining || !study || !master) throw new Error('rooms');
+    h.act.setRoomSecret(dining.id, true);
+    const items = h.useDoc.getState().data.items;
+    const pick = (room: string, kind?: string) =>
+      items.find((v) => v.room === room && (!kind || v.kind === kind))?.id ?? '';
+    h.useDoc.getState().update((x) => {
+      x.grid = true;
+      x.elevation = true;
+      x.notes.push({
+        id: 'note-hall',
+        text: '大廳的備註',
+        style: 'box',
+        size: 0.46,
+        room: hall.id,
+        rx: 0.5,
+        ry: 0.62,
+        x: 0,
+        y: 0,
+      });
+    });
+    return {
+      hallLamp: pick(hall.id, 'lamp'),
+      hallAny: pick(hall.id, 'counter'),
+      dining: pick(dining.id, 'desk'),
+      diningLamp: pick(dining.id, 'lamp'),
+      shelf: pick(study.id, 'shelf'),
+      window: pick(hall.id, 'window'),
+      blood: pick(master.id, 'bloodwall'),
+    };
+  });
+  for (const [k, v] of Object.entries(ids)) expect(v, k).not.toBe('');
+  await page.evaluate(() => {
+    const h = (window as unknown as { __crossSection: CacheHook }).__crossSection;
+    h.editor.fitView();
+  });
+  await page.getByTestId('section-canvas').scrollIntoViewIfNeeded();
+  const press = (k: string) => afterRender(page, () => page.keyboard.press(k));
+
+  /* 夜：大廳的吊燈（光跟著動、備註蓋在上面） */
+  await press('2');
+  let r = await dragExact(page, ids.hallLamp, SWAY);
+  expect(r.builds).toBe(1);
+  expect(r.frames).toBe(SWAY.length);
+  /* 停電＋淹水：祕密區域（GM 用照常畫、虛線框）裡的書桌 */
+  await press('3');
+  await afterRender(page, () => page.getByTestId('flood-toggle').click());
+  r = await dragExact(page, ids.dining, SWAY);
+  expect(r.builds).toBe(1);
+  /* 事件後：倒下的書架（斜的，會超出區域） */
+  await press('4');
+  r = await dragExact(page, ids.shelf, SWAY);
+  expect(r.builds).toBe(1);
+  /* 牆上的窗與血跡（上下也動） */
+  r = await dragExact(page, ids.window, UPDOWN);
+  expect(r.builds).toBe(1);
+  r = await dragExact(page, ids.blood, UPDOWN);
+  expect(r.builds).toBe(1);
+  /* 拖曳中切 PL 用（G）：祕密的餐廳偽裝成牆；大廳的設備在偽裝的旁邊 */
+  await afterRender(page, () => page.getByTestId('flood-toggle').click());
+  await press('2');
+  r = await dragExact(page, ids.hallAny, SWAY, () => page.keyboard.press('g'));
+  expect(r.builds).toBe(2);
+  /* PL 用時拖曳中的那件在偽裝的區域裡（看不到） */
+  await press('g');
+  r = await dragExact(page, ids.diningLamp, SWAY, () => page.keyboard.press('g'));
+  expect(r.builds).toBe(2);
+  await press('g');
+  /* 拖曳中改環境、改設定（格線）：快取作廢、重建 */
+  r = await dragExact(page, ids.hallLamp, SWAY, () => page.keyboard.press('3'));
+  expect(r.builds).toBe(2);
+  r = await dragExact(page, ids.hallLamp, SWAY, () =>
+    page.evaluate(() =>
+      (window as unknown as { __crossSection: CacheHook }).__crossSection.useDoc
+        .getState()
+        .update((x) => {
+          x.grid = false;
+        }),
+    ),
+  );
+  expect(r.builds).toBe(2);
+  expect(errors).toEqual([]);
+});
+
+test('拖曳設備時的快取：每種設備畫出去最多超出區域 FIXTURE_REACH 以內、不靠畫布原本的狀態', {
+  tag: '@serial',
+}, async ({ page }) => {
+  const errors = await open(page);
+  const r = await page.evaluate(() =>
+    (window as unknown as { __crossSection: CacheHook }).__crossSection.fixtureReach(),
+  );
+  expect(r.cases).toBeGreaterThan(1000);
+  /* 量的解析度是每格 16 px：留 0.25 格 */
+  expect(r.worst, r.at).toBeLessThanOrEqual(r.limit - 0.25);
+  expect(r.stateful).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test('匯出 PNG：尺寸、透明、VTT 的格子、事件前後兩張', { tag: '@serial' }, async ({ page }) => {
   const errors = await open(page);
   await page.evaluate(() => {
