@@ -1,6 +1,7 @@
 /**
- * 復原／重做（規格 F185、F186）：每一步存「操作之後」整個畫布的快照，最多 50 步。
- * 同名的連續修改（拖滑桿、打字）停 0.5 秒才記成一步。做法與舊版相同（A 方式：全狀態快照）。
+ * 復原／重做（規格 F185、F186）：每一步存「操作之後」整個畫布的快照，最多 50 步。做法與舊版相同（A 方式：全狀態快照）。
+ * 屬性欄的連續修改（拖滑桿、色盤、打字；2026-12-10，D73）用「手勢」記：手勢裡的修改（pushLive）先不記，
+ * 手勢結束（放開、離開欄位、Enter）時記成一步，和中間停多久、事件處理得多晚無關。舊版（與 2026-12-09 以前）是停 0.5 秒才記的計時器。
  * 方向鍵的連按（pushRepeat，2026-12-09）看按鍵的時間：和上一下相隔 0.5 秒以內就併進同一步，
  * 重畫慢、按鍵處理得晚（計時器先跑、已經記了一步）時改寫那一步，不會一下變成一步。
  *
@@ -20,6 +21,9 @@ export interface Snapshot {
   head: string;
   parts: readonly string[];
 }
+
+/** 手勢的種類：pointer＝按下到放開；key＝鍵盤在輸入欄、滑桿上（到離開那個控制項或按 Enter） */
+export type GestureKind = 'pointer' | 'key';
 
 interface Step {
   snap: Snapshot;
@@ -76,13 +80,20 @@ export class History {
   private pendingRepeat: { amend: boolean } | null = null;
   /** 方向鍵的連按：名稱、最後一下按鍵的時間、記下的那一步（之後有別的步驟、復原、重做就不再併） */
   private repeat: { name: string; at: number; step: Step | null } | null = null;
+  /** 開著的手勢：種類與這個手勢裡最後一個修改的名稱（'' ＝還沒有修改） */
+  private gesture: { kind: GestureKind; name: string } | null = null;
   /** 還原中（不記錄） */
   restoring = false;
 
   constructor(private host: HistoryHost) {}
 
   get canUndo(): boolean {
-    return this.stack.length > 0 || this.timer !== null;
+    return this.stack.length > 0 || this.timer !== null || !!this.gesture?.name;
+  }
+
+  /** 開著的手勢的種類（沒有時 null） */
+  get gestureKind(): GestureKind | null {
+    return this.gesture?.kind ?? null;
   }
 
   get canRedo(): boolean {
@@ -102,6 +113,7 @@ export class History {
   /** 開啟地圖時：清空，目前的狀態當作最早的狀態 */
   clear(): void {
     this.cancelPending();
+    this.gesture = null;
     this.repeat = null;
     this.stack = [];
     this.redoStack = [];
@@ -113,13 +125,71 @@ export class History {
 
   push(name: string): void {
     if (this.restoring) return;
+    /* 開著的手勢先記下來（不和這一步併在一起） */
+    this.closeGesture();
     this.flush();
-    const { snap, own } = shareSnapshot(this.host.snapshot(), this.current);
+    this.record(name, false);
+  }
+
+  /** 記一步；skipSame＝內容和目前這一步相同時不記（回傳有沒有記） */
+  private record(name: string, skipSame: boolean): boolean {
+    const next = this.host.snapshot();
+    const cur = this.current;
+    if (
+      skipSame &&
+      cur &&
+      next.head === cur.head &&
+      next.parts.length === cur.parts.length &&
+      next.parts.every((p, i) => p === cur.parts[i])
+    )
+      return false;
+    const { snap, own } = shareSnapshot(next, cur);
     this.stack.push({ snap, own, name });
     this.current = snap;
     this.redoStack = [];
     this.trim();
     this.host.changed('push', name);
+    return true;
+  }
+
+  /**
+   * 開始一個手勢（2026-12-10，D73）：之後的 pushLive 先不記，endGesture 時記成一步。
+   * 開著別的手勢時先把它結束（記下來）；等待中的方向鍵連按也先記下來。
+   */
+  beginGesture(kind: GestureKind): void {
+    this.closeGesture();
+    this.flush();
+    this.gesture = { kind, name: '' };
+  }
+
+  /**
+   * 結束手勢：手勢裡有修改、內容和上一步不同時記成一步（名稱是最後一個修改的）。
+   * 給 kind 時只結束那一種（例：放開滑鼠不結束鍵盤的手勢）。回傳有沒有記。
+   */
+  endGesture(kind?: GestureKind): boolean {
+    if (!this.gesture || (kind && this.gesture.kind !== kind)) return false;
+    return this.closeGesture();
+  }
+
+  /**
+   * 結束開著的手勢、記成一步。內容和上一步相同時不記（例：拖回原位、打了原本的值）；
+   * 復原時 skipSame＝false：一定記，復原退的就是這個手勢，不會退到更早的步驟。
+   */
+  private closeGesture(skipSame = true): boolean {
+    const g = this.gesture;
+    this.gesture = null;
+    if (!g?.name || this.restoring) return false;
+    return this.record(g.name, skipSame);
+  }
+
+  /**
+   * 屬性欄的修改（已經改好了）：手勢開著時併進手勢（一個手勢一步，名稱用最後一個修改的）；沒有手勢時直接記一步。
+   * 取代以前的 pushDebounced（同名的停 0.5 秒才記；換了名稱時先記前一個，但那時快照已經含新的修改）。
+   */
+  pushLive(name: string): void {
+    if (this.restoring) return;
+    if (this.gesture) this.gesture.name = name;
+    else this.push(name);
   }
 
   /** 超過 50 步、或合計超過上限：最舊的一步變成最早的狀態 */
@@ -138,25 +208,14 @@ export class History {
     }
   }
 
-  /** 連續修改：同名的在 0.5 秒內合成一步；不同名的先把前一個記下來 */
-  pushDebounced(name: string): void {
-    if (this.restoring) return;
-    /* 等待中的是方向鍵的連按（pushRepeat）時也先記下來：不和別的連續修改併在一起 */
-    if (this.timer && (this.pending !== name || this.pendingRepeat)) this.flush();
-    this.pending = name;
-    if (this.timer) clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      this.fire();
-    }, HISTORY_DEBOUNCE_MS);
-  }
-
   /**
    * 方向鍵的連按：at＝按鍵的時間（鍵盤事件的 timeStamp）。和上一下相隔 ms 以內、同名、中間沒有別的步驟就併進同一步
    * （還沒記時照舊等；已經記了〔計時器先跑〕時，計時到了改寫那一步）。快照照舊在停 0.5 秒時才拍。
    */
   pushRepeat(name: string, at: number, ms = HISTORY_DEBOUNCE_MS): void {
     if (this.restoring) return;
+    /* 開著的手勢（屬性欄）先記下來（2026-12-10）；記了的話上面多了一步，這一下不會再改寫連按的那一步 */
+    this.closeGesture();
     const run = this.repeat;
     const chained = !!run && run.name === name && at >= run.at && at - run.at <= ms;
     let amend = false;
@@ -214,6 +273,8 @@ export class History {
   }
 
   async undo(): Promise<string | null> {
+    /* 手勢還開著（還沒放開、還在欄位裡）：手勢裡的修改先記成一步，復原退的就是它——一次回到手勢之前 */
+    this.closeGesture(false);
     this.flush();
     this.repeat = null;
     const top = this.stack.pop();
@@ -225,6 +286,7 @@ export class History {
   }
 
   async redo(): Promise<string | null> {
+    this.closeGesture();
     this.flush();
     this.repeat = null;
     const step = this.redoStack.pop();
@@ -247,5 +309,6 @@ export class History {
 
   dispose(): void {
     this.cancelPending();
+    this.gesture = null;
   }
 }
