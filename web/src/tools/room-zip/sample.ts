@@ -3,6 +3,7 @@
  * 載入＝整個專案換掉（可以復原），圖片照一般匯入規則處理後存進這個工具的圖片庫。
  */
 import { packRoomImage } from '@/ccfolia';
+import { pageImageSaves } from '@/core/storage';
 import {
   addPart,
   addPiece,
@@ -295,8 +296,15 @@ export function buildSampleProject(
   return p;
 }
 
-/** 載入範例（整個專案換掉；可以復原） */
-export async function loadSample(): Promise<void> {
+/**
+ * 載入範例（整個專案換掉；可以復原）。準備的期間畫面有忙碌遮罩，但快捷鍵（Ctrl＋S、匯出）照樣按得到：
+ * 畫圖、存圖、換掉專案的這段登記在 pageImageSaves，存專案檔、匯出房間 ZIP 會等它（2026-12-10，第三批）。
+ */
+export function loadSample(): Promise<void> {
+  return pageImageSaves().track(loadSampleNow());
+}
+
+async function loadSampleNow(): Promise<void> {
   setSession({ busy: { title: '準備範例中', detail: '', done: 0, total: IMAGES.length } });
   try {
     const materials: Material[] = [];

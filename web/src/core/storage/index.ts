@@ -16,6 +16,7 @@ import { createJSONStorage, persist, type StateStorage } from 'zustand/middlewar
 
 export * from './idb';
 export * from './pending';
+export * from './pendingHooks';
 export * from './project';
 
 export interface ToolState<T> {

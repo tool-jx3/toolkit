@@ -3,6 +3,7 @@
  */
 import { useState } from 'react';
 import { pickFiles, readAsArrayBuffer } from '@/core/files';
+import { pageImageSaves } from '@/core/storage';
 import {
   Button,
   Field,
@@ -82,7 +83,11 @@ function DraftNumber({
   );
 }
 
-async function addFontBytes(bytes: Uint8Array, fallback: string): Promise<void> {
+/** 字型的授權提醒（加進文件之後才顯示，不算在登記的工作裡） */
+type LicenseNote = { name: string; warn: string } | null;
+
+/** 加進文件（TTC 先問用哪一個字體）；有授權提醒時回傳它，由呼叫的人在登記的工作結束之後顯示 */
+async function addFontBytes(bytes: Uint8Array, fallback: string): Promise<LicenseNote> {
   const used = doc().fonts.map((f) => f.name);
   let faceIndex: number | undefined;
   const faces = ttcFaces(bytes);
@@ -93,7 +98,7 @@ async function addFontBytes(bytes: Uint8Array, fallback: string): Promise<void> 
     });
     if (v == null) {
       say('已取消新增字型。', 'info');
-      return;
+      return null;
     }
     faceIndex = Number(v);
   }
@@ -102,7 +107,7 @@ async function addFontBytes(bytes: Uint8Array, fallback: string): Promise<void> 
     r = fontFromBytes(bytes, fallback, used, faceIndex);
   } catch (e) {
     say(e instanceof Error ? e.message : '無法新增這個字型。', 'err');
-    return;
+    return null;
   }
   edit((d) => {
     d.fonts.push(r.font);
@@ -112,32 +117,50 @@ async function addFontBytes(bytes: Uint8Array, fallback: string): Promise<void> 
     `${S.status.fontAdded(r.font.name)}（${r.size}）${r.warn ? `／${r.warn}` : ''}`,
     r.warn ? 'warn' : 'ok',
   );
-  if (r.warn)
-    await bridge.confirm({
-      title: `「${r.font.name}」的授權`,
-      description: r.warn,
-      confirmLabel: '我知道了',
-    });
+  return r.warn ? { name: r.font.name, warn: r.warn } : null;
 }
 
+async function showLicense(note: LicenseNote): Promise<void> {
+  if (!note) return;
+  await bridge.confirm({
+    title: `「${note.name}」的授權`,
+    description: note.warn,
+    confirmLabel: '我知道了',
+  });
+}
+
+/*
+ * 讀檔、（TTC 問用哪一個字體）、寫進文件的這段登記在 pageImageSaves（種類「字型」；存成檔案、Ctrl＋S 前會等它；
+ * 問的對話框開著時擋住輸出，同 D-j；2026-12-10 第三批）。之後的授權提醒不算（內容已經寫進去了）
+ */
 export async function addFontFromFile(file?: File): Promise<void> {
   const f = file ?? (await pickFiles({ accept: FONT_ACCEPT }))[0];
   if (!f) return;
+  await showLicense(await pageImageSaves().track(addFontFileNow(f), 'font'));
+}
+
+async function addFontFileNow(f: File): Promise<LicenseNote> {
   if (f.size > FONT_FILE_MAX) {
     say('字型檔超過 40 MB，無法新增。', 'err');
-    return;
+    return null;
   }
   say('正在讀取字型…', 'info');
   const bytes = new Uint8Array(await readAsArrayBuffer(f));
-  await addFontBytes(bytes, f.name.replace(/\.[^.]+$/, ''));
+  return addFontBytes(bytes, f.name.replace(/\.[^.]+$/, ''));
 }
 
+/** 電腦上的字型（同「從檔案新增」，讀字型、寫進文件的這段登記） */
 export async function addLocalFont(family: string): Promise<void> {
+  await showLicense(await pageImageSaves().track(addLocalFontNow(family), 'font'));
+}
+
+async function addLocalFontNow(family: string): Promise<LicenseNote> {
   say(`正在讀取「${family}」…`, 'info');
   try {
-    await addFontBytes(await localFontBytes(family), family);
+    return await addFontBytes(await localFontBytes(family), family);
   } catch (e) {
     say(e instanceof FontAddError ? e.message : '無法讀取這個字型。', 'err');
+    return null;
   }
 }
 

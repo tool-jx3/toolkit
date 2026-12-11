@@ -2,6 +2,7 @@
  * 檔案：下載、讀檔、選檔、ZIP（fflate；不壓縮、內容不複製的大檔 ZIP 見 zipBlobs.ts）、檔名規則、大小格式、內容雜湊（SHA-256，見 hash.ts）。
  */
 import { strToU8, unzipSync, type Zippable, zipSync } from 'fflate';
+import { fileKinds, pageImageSaves } from '@/core/storage/pending';
 
 export { bytesToHex, type HashInput, sha256, sha256Hex, sha256Sync, subtleSha256 } from './hash';
 export { type DecodedText, type DecodeTextOptions, decodeText } from './text';
@@ -142,6 +143,10 @@ export interface PickFilesOptions {
 /**
  * 開啟選檔視窗。使用者取消時回傳空陣列。必須在使用者操作（點擊）的事件裡呼叫。
  * 預設交出的是讀進記憶體的複本（readNow），之後什麼時候讀都可以。
+ *
+ * 選好之後讀進記憶體的那段登記在這一頁的 `pageImageSaves()`（`@/core/storage`，2026-12-10 第三批；種類照 `fileKinds`）：
+ * 讀的期間按匯出、存專案檔會等它（同共用拖放區登記讀檔）。只登記讀檔：選檔視窗開著的時間、交出之後工具的處理都不算，
+ * 工具照舊在拿到檔案之後自己登記「存圖、寫進內容」那段（`pageImageSaves().track(…)`）。讀完才交出，所以拿到檔案的時候讀檔那段已經結束。
  */
 export function pickFiles({
   accept,
@@ -162,8 +167,14 @@ export function pickFiles({
       'change',
       () => {
         const picked = Array.from(input.files ?? []);
-        if (readNow) void filesInMemory(picked).then(done);
-        else done(picked);
+        if (!readNow || !picked.length) {
+          done(picked);
+          return;
+        }
+        /* 讀檔登記在 pageImageSaves（filesInMemory 不會失敗：讀不到的照原樣交出） */
+        const read = filesInMemory(picked);
+        void pageImageSaves().track(read, fileKinds(picked, accept));
+        void read.then(done);
       },
       { once: true },
     );

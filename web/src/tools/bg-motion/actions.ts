@@ -126,8 +126,15 @@ async function loadFilesNow(files: readonly File[]): Promise<boolean> {
   return true;
 }
 
-/** 範例圖：本站畫的夜景，轉成 JPEG 檔後走和使用者上傳相同的流程 */
-export async function loadSample(): Promise<void> {
+/**
+ * 範例圖：本站畫的夜景，轉成 JPEG 檔後走和使用者上傳相同的流程。
+ * 畫圖、轉檔也登記在 pageImageSaves（按下之後馬上匯出時等它換上；2026-12-10，第三批）。
+ */
+export function loadSample(): Promise<void> {
+  return pageImageSaves().track(loadSampleNow());
+}
+
+async function loadSampleNow(): Promise<void> {
   try {
     const blob = await canvasToBlob(createSampleCanvas(), 'image/jpeg', 0.9);
     const ok = await loadFiles([new File([blob], S.sampleName, { type: 'image/jpeg' })]);

@@ -42,8 +42,15 @@ async function addDeckImagesNow(files: readonly File[]): Promise<number> {
   return loaded.length;
 }
 
-/** 範例圖：4 張 16:9 的小風景（白天、黃昏、夜晚、清晨），轉成 PNG 檔後走和使用者上傳相同的流程 */
-export async function addDeckSamples(): Promise<number> {
+/**
+ * 範例圖：4 張 16:9 的小風景（白天、黃昏、夜晚、清晨），轉成 PNG 檔後走和使用者上傳相同的流程。
+ * 畫圖、轉檔也登記在 pageImageSaves（按下之後馬上存專案檔、匯出時等它接上清單；2026-12-10，第三批）。
+ */
+export function addDeckSamples(): Promise<number> {
+  return pageImageSaves().track(addDeckSamplesNow());
+}
+
+async function addDeckSamplesNow(): Promise<number> {
   const kinds: MiniScene[] = ['day', 'dusk', 'night', 'dawn'];
   const files: File[] = [];
   for (let i = 0; i < kinds.length; i++) {

@@ -5,13 +5,14 @@
  * 收到檔案之後的背景工作（讀進記憶體、解碼，和 onFiles／onImages 回傳的 promise：存進圖片庫、寫進內容）
  * 自動登記在這一頁的 `pageImageSaves()`（`@/core/storage`，2026-12-10）：共用的專案選單、匯出面板輸出前會等它。
  * 工具的回呼要回傳「存好、寫進內容」的 promise（`onFiles={(files) => addFiles(files)}`，不要 `void`）；
- * 不要把等使用者回答（確認、裁切對話框）的時間算進去。
+ * 不要把等使用者回答（確認、裁切對話框）的時間算進去。登記時帶上檔案的種類（`fileKinds`：圖片、字型、音檔、其他），
+ * 等到上限時的提示照它寫（只有圖片時「有圖片還沒存好」，和以前相同）。
  */
 import { ImagePlus, Upload } from 'lucide-react';
 import { type DragEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { filesInMemory, matchesAccept } from '@/core/files';
 import { loadImage } from '@/core/image';
-import { isPromiseLike, trackDropWork } from '@/core/storage/pending';
+import { fileKinds, isPromiseLike, trackDropWork } from '@/core/storage/pending';
 import { buttonClass } from './Button';
 import { cn } from './cn';
 import { isEditableTarget } from './shortcuts';
@@ -95,14 +96,21 @@ export function FileDrop({
     if (bad.length) handlers.current.onReject?.(bad);
     if (!ok.length) return;
     const picked = multiple ? ok : ok.slice(0, 1);
-    /* 讀檔與回呼回傳的工作登記在這一頁的 pageImageSaves：匯出、存專案檔前會等它（2026-12-10） */
+    /*
+     * 讀檔與回呼回傳的工作登記在這一頁的 pageImageSaves：匯出、存專案檔前會等它（2026-12-10）。
+     * 帶上檔案的種類（圖片、字型、音檔…）：等到上限時的提示照它寫
+     */
+    const kinds = fileKinds(picked, accept);
     if (!handlers.current.readNow) {
       const work = handlers.current.onFiles(picked);
-      if (isPromiseLike(work)) trackDropWork(Promise.resolve(work));
+      if (isPromiseLike(work)) trackDropWork(Promise.resolve(work), kinds);
       return;
     }
     /* 在拖放、貼上、選檔的當下就開始讀（filesInMemory 同步開始每個檔案的讀取） */
-    trackDropWork(filesInMemory(picked).then((files) => handlers.current.onFiles(files)));
+    trackDropWork(
+      filesInMemory(picked).then((files) => handlers.current.onFiles(files)),
+      kinds,
+    );
   };
   const deliverRef = useRef(deliver);
   deliverRef.current = deliver;

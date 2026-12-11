@@ -462,8 +462,15 @@ export function removePreviewBgImage(): void {
 
 /* ---------- 字型（不列入復原；存在共用字型庫） ---------- */
 
-/** F72：讀不到的字型顯示錯誤、不加入清單（第 7 節裁定修正） */
-export async function addFontFiles(files: File[]): Promise<FontValue['family'][]> {
+/**
+ * F72：讀不到的字型顯示錯誤、不加入清單（第 7 節裁定修正）。
+ * 「加入字型」選好之後存進字型庫、註冊字型的這段登記在 pageImageSaves（種類「字型」；和拖放、貼上的 addDroppedFiles 一致；2026-12-10 第三批）。
+ */
+export function addFontFiles(files: File[]): Promise<FontValue['family'][]> {
+  return pageImageSaves().track(addFontFilesNow(files), 'font');
+}
+
+async function addFontFilesNow(files: File[]): Promise<FontValue['family'][]> {
   const r = await loadFontFiles(files);
   if (r.report) setStatus(r.report.text, r.report.tone);
   return r.families;
@@ -498,7 +505,12 @@ async function loadFontFiles(
  * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
  */
 export function addDroppedFiles(fonts: File[], images: File[]): Promise<void> {
-  return pageImageSaves().track(addDroppedFilesNow(fonts, images));
+  /* 種類照這一批裡有的（字型、圖片）：等到上限時的提示照它寫（2026-12-10，第三批） */
+  const kinds = [
+    ...(fonts.length ? (['font'] as const) : []),
+    ...(images.length ? (['image'] as const) : []),
+  ];
+  return pageImageSaves().track(addDroppedFilesNow(fonts, images), kinds);
 }
 
 async function addDroppedFilesNow(fonts: File[], images: File[]): Promise<void> {
