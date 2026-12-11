@@ -82,6 +82,11 @@ export class History {
   private repeat: { name: string; at: number; step: Step | null } | null = null;
   /** 開著的手勢：種類與這個手勢裡最後一個修改的名稱（'' ＝還沒有修改） */
   private gesture: { kind: GestureKind; name: string } | null = null;
+  /**
+   * 還按著（beginGesture('pointer') 到 endGesture('pointer')）：按著的時候別的步驟插進來、先把手勢記下來之後，
+   * 同一次按住的後半段照樣是按下的手勢（放開時記一步），不會因為焦點在滑桿上變成鍵盤的手勢。
+   */
+  private held = false;
   /** 還原中（不記錄） */
   restoring = false;
 
@@ -94,6 +99,11 @@ export class History {
   /** 開著的手勢的種類（沒有時 null） */
   get gestureKind(): GestureKind | null {
     return this.gesture?.kind ?? null;
+  }
+
+  /** 還按著（按下的手勢還沒結束；中間被別的步驟記下來也算） */
+  get pointerHeld(): boolean {
+    return this.held;
   }
 
   get canRedo(): boolean {
@@ -114,6 +124,7 @@ export class History {
   clear(): void {
     this.cancelPending();
     this.gesture = null;
+    this.held = false;
     this.repeat = null;
     this.stack = [];
     this.redoStack = [];
@@ -160,13 +171,15 @@ export class History {
     this.closeGesture();
     this.flush();
     this.gesture = { kind, name: '' };
+    if (kind === 'pointer') this.held = true;
   }
 
   /**
    * 結束手勢：手勢裡有修改、內容和上一步不同時記成一步（名稱是最後一個修改的）。
-   * 給 kind 時只結束那一種（例：放開滑鼠不結束鍵盤的手勢）。回傳有沒有記。
+   * 給 kind 時只結束那一種（例：放開滑鼠不結束鍵盤的手勢）。'pointer' 或不給＝放開了。回傳有沒有記。
    */
   endGesture(kind?: GestureKind): boolean {
+    if (kind !== 'key') this.held = false;
     if (!this.gesture || (kind && this.gesture.kind !== kind)) return false;
     return this.closeGesture();
   }
@@ -188,7 +201,12 @@ export class History {
    */
   pushLive(name: string): void {
     if (this.restoring) return;
-    if (this.gesture) this.gesture.name = name;
+    if (this.gesture) {
+      this.gesture.name = name;
+      return;
+    }
+    /* 還按著，但手勢被別的步驟先記下來了：後半段重開一個按下的手勢 */
+    if (this.held) this.gesture = { kind: 'pointer', name };
     else this.push(name);
   }
 
@@ -310,5 +328,6 @@ export class History {
   dispose(): void {
     this.cancelPending();
     this.gesture = null;
+    this.held = false;
   }
 }

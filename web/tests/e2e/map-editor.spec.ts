@@ -1625,6 +1625,8 @@ test.describe('屬性欄的連續修改（F186、D73）', () => {
     await clickAt(page, 72, 36);
     await panel.getByRole('button', { name: '陰影' }).click();
     await panel.getByRole('switch', { name: '加上陰影' }).click();
+    /* 面板的陰影欄位照選取資訊（下一個畫面才更新）組出新的陰影：開關還沒顯示打開就打字的話，會用舊的「沒有陰影」 */
+    await expect(panel.getByRole('switch', { name: '加上陰影' })).toBeChecked();
     await setNumber(page, '模糊', 20, panel);
     expect(await rectProp(page, 'shadow')).toMatchObject({ blur: 20 });
     await page.getByTestId('undo').click();
@@ -1633,6 +1635,47 @@ test.describe('屬性欄的連續修改（F186、D73）', () => {
       .toMatchObject({ blur: 8 });
     await page.getByTestId('undo').click();
     await expect.poll(() => rectProp(page, 'shadow')).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  test('點了常用色之後馬上在欄位打字（同一個工作裡，點的手勢還沒結束）：兩步分開', async ({
+    page,
+  }) => {
+    const errors = await openList(page);
+    await rectForProps(page);
+    const panel = page.getByTestId('select-panel');
+    await panel
+      .getByRole('button', { name: /^選擇顏色/ })
+      .first()
+      .click();
+    await expect(page.getByRole('button', { name: '套用 #c0392b' })).toBeVisible();
+    /*
+     * 按下、放開、click 常用色，接著焦點移到線寬、輸入 9——全部在同一個工作裡（點的手勢要等這個工作之後的計時器才結束）。
+     * 以前輸入會併進點色的手勢，一次復原兩個一起退。
+     */
+    await page.evaluate(() => {
+      const sw = document.querySelector<HTMLElement>('[aria-label="套用 #c0392b"]');
+      const input = document.querySelector<HTMLInputElement>(
+        '[data-testid="select-panel"] input[aria-label="線寬"]',
+      );
+      if (!sw || !input) throw new Error('找不到常用色或線寬');
+      const opts = { bubbles: true, pointerId: 1, isPrimary: true, pointerType: 'mouse' };
+      sw.dispatchEvent(new PointerEvent('pointerdown', opts));
+      sw.dispatchEvent(new PointerEvent('pointerup', opts));
+      sw.click();
+      input.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(input, '9');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(await rectProp(page, 'fill')).toBe('rgba(192,57,43,1)');
+    expect(await rectProp(page, 'strokeWidth')).toBe(9);
+    await page.keyboard.press('Enter');
+    await expect(statusMsg(page)).toHaveText('變更線寬');
+    await page.getByTestId('undo').click();
+    await expect.poll(() => rectProp(page, 'strokeWidth')).toBe(4);
+    expect(await rectProp(page, 'fill')).toBe('rgba(192,57,43,1)');
+    await page.getByTestId('undo').click();
+    await expect.poll(() => rectProp(page, 'fill')).toBe('rgba(74,144,196,1)');
     expect(errors).toEqual([]);
   });
 
@@ -1711,20 +1754,197 @@ test.describe('屬性欄的連續修改（F186、D73）', () => {
     expect(errors).toEqual([]);
   });
 
-  test('CPU 降速 20 倍時拖滑桿也只記一步', { tag: '@serial' }, async ({ page }) => {
+  /*
+   * 單純 CPU 降速時，以前的計時器要看負載才會拆（同一個設定量到 1～10 步，改版前的建置也常常通過），抓不到回歸；
+   * 所以降速之外再讓每一下晚 0.6 秒才送到（重畫慢、事件又排隊），改版前一定拆、改版後一步。
+   */
+  test('CPU 降速 20 倍、每一下晚 0.6 秒才送到時拖滑桿也只記一步', { tag: '@serial' }, async ({
+    page,
+  }) => {
     const errors = await openList(page);
     await rectForProps(page);
     const cdp = await page.context().newCDPSession(page);
     const t = await center(opacityThumb(page));
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 20 });
     try {
-      await slowDrag(page, t, { x: t.x - 120, y: t.y }, { steps: 12 });
+      await slowDrag(page, t, { x: t.x - 120, y: t.y }, { steps: 8, gapMs: 600 });
     } finally {
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       await cdp.detach();
     }
     expect(await rectProp(page, 'opacity')).toBeLessThan(0.2);
     expect(await undoCount(page, async () => (await rectProp(page, 'opacity')) === 1)).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('拖到一半有別的步驟插進來：同一次按住的後半段照樣放開才記（不變成鍵盤的手勢）', async ({
+    page,
+  }) => {
+    const errors = await openList(page);
+    await rectForProps(page);
+    const hist = () =>
+      page.evaluate(() => {
+        const h = (
+          window as unknown as {
+            __mapEditor: { engine: { history: { size: number; gestureKind: string | null } } };
+          }
+        ).__mapEditor.engine.history;
+        return { size: h.size, kind: h.gestureKind };
+      });
+    const before = await hist();
+    const t = await center(opacityThumb(page));
+    await page.mouse.move(t.x, t.y);
+    await page.mouse.down();
+    for (let i = 1; i <= 3; i++) await page.mouse.move(t.x - i * 20, t.y);
+    /* 按著的時候插進一步：開著的手勢先記下來 */
+    await page.evaluate(() =>
+      (
+        window as unknown as { __mapEditor: { engine: { push(name: string): void } } }
+      ).__mapEditor.engine.push('其他步驟'),
+    );
+    expect(await hist()).toEqual({ size: before.size + 2, kind: null });
+    /* 後半段：還是按下的手勢（焦點在滑桿上，以前會變成鍵盤的手勢、要離開滑桿才記） */
+    for (let i = 4; i <= 6; i++) await page.mouse.move(t.x - i * 20, t.y);
+    expect(await hist()).toEqual({ size: before.size + 2, kind: 'pointer' });
+    const end = Number(await rectProp(page, 'opacity'));
+    await page.mouse.up();
+    await expect.poll(hist).toEqual({ size: before.size + 3, kind: null });
+    await expect(statusMsg(page)).toHaveText('變更不透明度');
+    await expect(opacityThumb(page)).toBeFocused();
+    /* 復原：後半段、插進來的那一步、前半段，一次一步 */
+    await page.keyboard.press('Control+z');
+    await expect(statusMsg(page)).toHaveText('復原：變更不透明度');
+    expect(Number(await rectProp(page, 'opacity'))).toBeGreaterThan(end);
+    expect(errors).toEqual([]);
+  });
+
+  test('觸控按著滑桿時用滑鼠點另一個物件，之後繼續拖：放開手指時才記一步', async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 720 },
+      hasTouch: true,
+      locale: 'zh-TW',
+      colorScheme: 'dark',
+    });
+    const page = await context.newPage();
+    const errors = await openList(page);
+    await createMap(page);
+    await drawRect(page, [0, 0], [144, 72]);
+    await drawRect(page, [0, 144], [144, 216]);
+    await page.keyboard.press('v');
+    await clickAt(page, 72, 36);
+    await expect(page.getByTestId('select-panel')).toContainText('矩形1');
+    const opacity = (name: string) =>
+      page.evaluate((n) => {
+        const e = (
+          window as unknown as {
+            __mapEditor: { engine: { canvas: { getObjects(): Record<string, unknown>[] } } };
+          }
+        ).__mapEditor.engine;
+        return Number(e.canvas.getObjects().find((o) => o._layerName === n)?.opacity);
+      }, name);
+    const cdp = await context.newCDPSession(page);
+    const t = await center(opacityThumb(page));
+    const touchAt = (x: number) => [{ x, y: t.y, id: 7 }];
+    /* 每一下晚 0.6 秒才送到（以前停 0.5 秒就記：一下一步） */
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touchAt(t.x) });
+    for (let i = 1; i <= 3; i++) {
+      await sleep(600);
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: touchAt(t.x - i * 20),
+      });
+    }
+    expect(await opacity('矩形1')).toBeLessThan(1);
+    /* 手指還按著：滑鼠點矩形2（選取換成矩形2，放開滑鼠不結束手指的手勢） */
+    await clickAt(page, 72, 180);
+    await expect(page.getByTestId('select-panel')).toContainText('矩形2');
+    for (let i = 4; i <= 6; i++) {
+      await sleep(600);
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: touchAt(t.x - i * 20),
+      });
+    }
+    await expect.poll(() => opacity('矩形2')).toBeLessThan(1);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect(statusMsg(page)).toHaveText('變更不透明度');
+    /* 一次復原：兩個矩形都回到 1 */
+    await page.getByTestId('undo').click();
+    await expect.poll(async () => [await opacity('矩形1'), await opacity('矩形2')]).toEqual([1, 1]);
+    expect(await names(page)).toEqual(['矩形1', '矩形2']);
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  test('鍵盤切換轉角、吸管取色：一下一步、名稱照舊', async ({ page }) => {
+    /* 無頭瀏覽器沒有 EyeDropper：假的，0.3 秒後回傳紅色（按下的手勢已經結束之後才改色） */
+    await page.addInitScript(() => {
+      (window as unknown as { EyeDropper: unknown }).EyeDropper = class {
+        open() {
+          return new Promise((resolve) => setTimeout(() => resolve({ sRGBHex: '#ff0000' }), 300));
+        }
+      };
+    });
+    const errors = await openList(page);
+    await rectForProps(page);
+    const panel = page.getByTestId('select-panel');
+    const size = () =>
+      page.evaluate(
+        () =>
+          (window as unknown as { __mapEditor: { engine: { history: { size: number } } } })
+            .__mapEditor.engine.history.size,
+      );
+    /* 轉角：選單用鍵盤打開、↓、Enter（尖角 → 圓角 → 斜角），連著兩次各一步，選了就記（以前停 0.5 秒才記） */
+    const join = panel.getByRole('combobox', { name: '轉角', exact: true });
+    for (const [want, label] of [
+      ['round', '圓角'],
+      ['bevel', '斜角'],
+    ]) {
+      await join.focus();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('listbox')).toBeVisible();
+      /* Radix 打開後在下一個畫面才把焦點放到選著的選項：放好之前按 ↓ 會落空 */
+      await expect(page.getByRole('option', { selected: true })).toBeFocused();
+      await page.keyboard.press('ArrowDown');
+      await expect(page.getByRole('option', { name: label, exact: true })).toBeFocused();
+      const n = await size();
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('listbox')).toHaveCount(0);
+      expect(await rectProp(page, 'strokeLineJoin')).toBe(want);
+      expect(await size()).toBe(n + 1);
+      await expect(statusMsg(page)).toHaveText('變更轉角');
+    }
+    await expect(join).toBeFocused();
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => rectProp(page, 'strokeLineJoin')).toBe('round');
+    await expect(statusMsg(page)).toHaveText('復原：變更轉角');
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => rectProp(page, 'strokeLineJoin')).toBe('miter');
+    /* 吸管：取到的顏色一下一步「變更填色」，不留著開著的手勢 */
+    await clickAt(page, 72, 36);
+    const fill0 = await rectProp(page, 'fill');
+    await panel
+      .getByRole('button', { name: /^選擇顏色/ })
+      .first()
+      .click();
+    const n0 = await size();
+    await page.getByRole('button', { name: '從畫面取色' }).click();
+    await expect.poll(() => rectProp(page, 'fill')).toBe('rgba(255,0,0,1)');
+    expect(await size()).toBe(n0 + 1);
+    await expect(statusMsg(page)).toHaveText('變更填色');
+    expect(
+      await page.evaluate(
+        () =>
+          (window as unknown as { __mapEditor: { engine: { history: { gestureKind: unknown } } } })
+            .__mapEditor.engine.history.gestureKind,
+      ),
+    ).toBeNull();
+    await page.keyboard.press('Escape');
+    expect(
+      await undoCount(page, async () => (await rectProp(page, 'fill')) === fill0, {
+        undo: undoButton(page),
+      }),
+    ).toBe(1);
     expect(errors).toEqual([]);
   });
 });

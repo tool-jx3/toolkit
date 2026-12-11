@@ -797,6 +797,53 @@ describe('復原的步驟（F185、F186）', () => {
     expect(t.h.size).toBe(0);
   });
 
+  it('還按著時別的步驟插進來：後半段照樣是按下的手勢，放開才記；放開之後一下一步', async () => {
+    const t = setup();
+    t.h.beginGesture('pointer');
+    expect(t.h.pointerHeld).toBe(true);
+    t.set(1);
+    t.h.pushLive('變更不透明度');
+    t.set(2);
+    t.h.push('其他步驟');
+    expect(t.h.size).toBe(2);
+    expect(t.h.gestureKind).toBeNull();
+    /* 還按著：重開按下的手勢（不是一下一步） */
+    for (let v = 3; v <= 6; v++) {
+      t.set(v);
+      t.h.pushLive('變更不透明度');
+      vi.advanceTimersByTime(700);
+    }
+    expect(t.h.gestureKind).toBe('pointer');
+    expect(t.h.size).toBe(2);
+    /* 鍵盤的結束不結束它 */
+    expect(t.h.endGesture('key')).toBe(false);
+    expect(t.h.pointerHeld).toBe(true);
+    /* 放開 */
+    expect(t.h.endGesture('pointer')).toBe(true);
+    expect(t.h.size).toBe(3);
+    expect(t.h.pointerHeld).toBe(false);
+    /* 放開之後：一下一步 */
+    t.set(7);
+    t.h.pushLive('變更不透明度');
+    expect(t.h.size).toBe(4);
+    expect(t.h.gestureKind).toBeNull();
+    /* 復原（還按著時按 Ctrl＋Z）之後還按著：後半段也是按下的手勢 */
+    t.h.beginGesture('pointer');
+    t.set(8);
+    t.h.pushLive('變更填色');
+    expect(await t.h.undo()).toBe('變更填色');
+    expect(t.get()).toBe(7);
+    t.set(9);
+    t.h.pushLive('變更填色');
+    expect(t.h.gestureKind).toBe('pointer');
+    expect(t.h.endGesture('pointer')).toBe(true);
+    expect(t.log.at(-1)).toBe('push:變更填色');
+    /* 開啟地圖（清空）時也放開 */
+    t.h.beginGesture('pointer');
+    t.h.clear();
+    expect(t.h.pointerHeld).toBe(false);
+  });
+
   it('還沒放開就按復原：一次回到手勢之前（拖回原位也是），不被之後的放開蓋掉；重做回到復原前', async () => {
     const t = setup();
     t.set(1);

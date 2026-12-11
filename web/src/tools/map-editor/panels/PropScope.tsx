@@ -1,7 +1,8 @@
 /**
  * 屬性欄的修改怎麼算一步（規格 F186；2026-12-10 內部改善，D73）：
- * - 按下（滑鼠、觸控）到放開算一步：共用的 GestureScope（拖滑桿、拖色盤、點選項、點開關）。
- *   中間停多久、事件處理得多晚都一樣（以前是同名的修改停 0.5 秒才記，重畫慢時會拆成好幾步）。
+ * - 按下（滑鼠、觸控）到放開算一步（拖滑桿、拖色盤、點選項、點開關）：做法同共用的 GestureScope
+ *   （放開之後等這次放開引起的 click 處理完才結束），另外認 pointerId——屬性欄以外的指標（例：觸控按著滑桿時用滑鼠點畫布）
+ *   放開時不結束。中間停多久、事件處理得多晚都一樣（以前是同名的修改停 0.5 秒才記，重畫慢時會拆成好幾步）。
  * - 鍵盤：焦點在輸入欄（數字欄、色碼）或滑桿（含色盤的平面）上時，從第一個修改到離開那個控制項或按 Enter 算一步。
  * - 其他（吸管取的色、上傳的圖樣、用鍵盤切開關與選單）一下一步（MapEngine.pushLive）。
  *
@@ -9,13 +10,8 @@
  * 不會併進這次按下的手勢（瀏覽器在 pointerdown 之後、mousedown 時才移動焦點）。
  */
 import type { PointerEvent, ReactNode } from 'react';
-import { GestureScope, isEditableTarget } from '@/ui';
+import { isEditableTarget } from '@/ui';
 import { getEngine } from '../runtime';
-
-const pointerGesture = {
-  begin: () => getEngine()?.beginGesture('pointer'),
-  commit: () => getEngine()?.endGesture('pointer'),
-};
 
 /** 鍵盤的手勢的對象：輸入欄（文字、數字欄）與滑桿（色盤的飽和度／亮度平面也是 role=slider） */
 function isKeyTarget(t: EventTarget | null): t is HTMLElement {
@@ -40,28 +36,37 @@ function blurField(e: PointerEvent) {
     a.blur();
 }
 
-/** 屬性欄裡按下、還沒放開（多個 PropScope 共用：按著一個面板的滑桿時，鍵盤可能在另一個面板） */
-let pointerHeld = false;
+/** 在屬性欄裡按下、還沒放開的指標（多個 PropScope 共用：按著一個面板的滑桿時，鍵盤可能在另一個面板） */
+const held = new Set<number>();
 
 function onPointerDown(e: PointerEvent) {
   blurField(e);
-  pointerHeld = true;
-  const up = () => {
-    pointerHeld = false;
+  /* 主要的指標（滑鼠、第一根手指）按下時，以前按著的都已經放開了（放開沒收到時也從這裡重來） */
+  if (e.isPrimary) held.clear();
+  if (!held.size) getEngine()?.beginGesture('pointer');
+  const id = e.pointerId;
+  held.add(id);
+  const up = (ev: globalThis.PointerEvent) => {
+    if (ev.pointerId !== id) return;
     window.removeEventListener('pointerup', up, true);
     window.removeEventListener('pointercancel', up, true);
+    if (!held.delete(id) || held.size) return;
+    /* 等這次放開引起的事件（含之後的 click）都處理完再結束：點色票、選選項的變更也算在這一步 */
+    setTimeout(() => {
+      if (!held.size) getEngine()?.endGesture('pointer');
+    }, 0);
   };
   window.addEventListener('pointerup', up, true);
   window.addEventListener('pointercancel', up, true);
 }
 
 /**
- * 放開之後、按下的手勢還沒結束（GestureScope 等這次放開引起的 click 處理完才結束）時就按了鍵：先結束按下的手勢。
- * 瀏覽器先處理輸入、後處理計時器，點一下數字欄馬上打字時，第一個字會被算進點那一下的手勢、自己記成一步。
- * 還按著時不結束（拖到一半按 Ctrl＋Z：復原退的是這個手勢）。
+ * 放開之後、按下的手勢還沒結束（等這次放開的 click）時就有了鍵盤的輸入（按鍵、焦點移到欄位、輸入）：先結束按下的手勢。
+ * 瀏覽器先處理輸入、後處理計時器——點一下開關馬上在欄位裡打字（或 Playwright 的 fill：只有 focus 與 input，沒有按鍵）時，
+ * 打的字會被算進點那一下的手勢、和開關併成一步。還按著時不結束（拖到一半按 Ctrl＋Z：復原退的是這個手勢）。
  */
-function onKeyDownCapture() {
-  if (!pointerHeld) getEngine()?.endGesture('pointer');
+function endReleasedPointer() {
+  if (!held.size) getEngine()?.endGesture('pointer');
 }
 
 export function PropScope({ children }: { children: ReactNode }) {
@@ -70,14 +75,18 @@ export function PropScope({ children }: { children: ReactNode }) {
     <div
       className="contents"
       onPointerDownCapture={onPointerDown}
-      onKeyDownCapture={onKeyDownCapture}
-      onFocus={(e) => getEngine()?.setKeyTarget(isKeyTarget(e.target) ? e.target : null)}
+      onKeyDownCapture={endReleasedPointer}
+      onInputCapture={endReleasedPointer}
+      onFocus={(e) => {
+        endReleasedPointer();
+        getEngine()?.setKeyTarget(isKeyTarget(e.target) ? e.target : null);
+      }}
       onBlur={() => getEngine()?.setKeyTarget(null)}
       onKeyDown={(e) => {
         if (e.key === 'Enter') getEngine()?.endGesture('key');
       }}
     >
-      <GestureScope gesture={pointerGesture}>{children}</GestureScope>
+      {children}
     </div>
   );
 }

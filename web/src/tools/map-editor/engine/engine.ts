@@ -504,9 +504,11 @@ export class MapEngine {
    */
   pushLive(name: string): void {
     const t = this.keyTarget;
-    if (!this.history.gestureKind && t?.isConnected) this.history.beginGesture('key');
-    this.history.pushLive(name);
-    setEditor({ canUndo: this.history.canUndo });
+    /* 還按著時（手勢被別的步驟先記下來了）History 重開按下的手勢，不當成鍵盤的 */
+    const h = this.history;
+    if (!h.gestureKind && !h.pointerHeld && t?.isConnected) h.beginGesture('key');
+    h.pushLive(name);
+    setEditor({ canUndo: h.canUndo });
     this.onDirty?.();
   }
 
