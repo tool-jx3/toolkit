@@ -5,9 +5,17 @@
  * 操作：點選區域、通道、設備、備註；拖曳隔間的把手（整數格）、設備（左右；牆上的也上下）、備註、通道（整數格）；
  * 拖曳空白處、區域、Space＋拖曳、中鍵、「移動畫面」工具都是移動畫面；滾輪以游標為中心縮放；觸控兩指縮放。
  * 拖曳用 store 的手勢：拖曳中即時更新，放開才記成一步復原。
+ * 拖曳建築的設備時，不動的部分用快取（draw/dragCache.ts，規格 D26）：每一格和整張重畫逐像素相同，放開後整張重畫。
  */
+import { DragCache } from '../draw/dragCache';
 import { ensureDocFonts } from '../draw/export';
-import { dividerHandles, noteShape, placeFixture } from '../draw/render';
+import {
+  dividerHandles,
+  noteShape,
+  placeFixture,
+  primeBatch,
+  type SceneOpts,
+} from '../draw/render';
 import { docRect, drawDoc, planOf } from '../draw/scene';
 import { carDividers, trainBoxes } from '../draw/train';
 import { fixtureDef } from '../model/catalog';
@@ -71,6 +79,8 @@ export class SectionController {
   private didFit = false;
   /** 使用者自己縮放或移動過畫面（沒有時畫布大小改變就重新全體顯示） */
   private moved = false;
+  /** 拖曳設備時不動的部分（D26） */
+  readonly dragCache = new DragCache();
 
   attach(canvas: HTMLCanvasElement, wrap: HTMLElement): void {
     this.detach();
@@ -99,13 +109,17 @@ export class SectionController {
     this.unsubs.push(() => window.removeEventListener('blur', blur));
     this.unsubs.push(useDoc.subscribe(() => this.dirty()));
     this.unsubs.push(useEditor.subscribe(() => this.dirty()));
-    const fonts = () => this.dirty();
+    /* 字型載好之後字的樣子會變：快取丟掉 */
+    const fonts = () => {
+      this.dragCache.drop();
+      this.dirty();
+    };
     document.fonts?.addEventListener?.('loadingdone', fonts);
     this.unsubs.push(() => document.fonts?.removeEventListener?.('loadingdone', fonts));
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(wrap);
     this.resize();
-    void ensureDocFonts(docNow()).then(() => this.dirty());
+    void ensureDocFonts(docNow()).then(fonts);
   }
 
   detach(): void {
@@ -115,6 +129,7 @@ export class SectionController {
     this.ro = null;
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
+    this.dragCache.drop();
     this.canvas = null;
     this.ctx = null;
     this.wrap = null;
@@ -528,6 +543,7 @@ export class SectionController {
   private finishDrag(): void {
     const drag = this.drag;
     this.drag = null;
+    this.dragCache.drop();
     if (drag && drag.mode !== 'pan' && drag.mode !== 'pinch') useDoc.endGesture();
     this.dirty();
   }
@@ -577,24 +593,51 @@ export class SectionController {
     if (!c || !cv) return;
     const doc = docNow();
     const plan = planOf(doc);
-    const st = useEditor.getState();
     const { zoom, ox, oy, dpr } = this.view;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, cv.width, cv.height);
     c.setTransform(zoom * dpr, 0, 0, zoom * dpr, ox * dpr, oy * dpr);
-    drawDoc(
-      c,
-      doc,
-      {
-        audience: st.audience,
-        env: doc.env,
-        flood: doc.flood ? doc.floodLevel || RANGES.flood.def : 0,
-        crop: 'sheet',
-        edit: { sel: st.audience === 'player' ? null : st.sel, handles: st.tool === 'select' },
-      },
-      plan,
-    );
+    const o = this.sceneOpts(doc);
+    const drag = this.drag;
+    const cached =
+      drag?.mode === 'item' &&
+      drag.started &&
+      plan.kind === 'building' &&
+      this.dragCache.draw(c, doc, plan.L, o, drag.id);
+    if (!cached) {
+      primeBatch(c);
+      drawDoc(c, doc, o, plan);
+    }
     cv.dataset.rendered = String(Number(cv.dataset.rendered ?? 0) + 1);
+  }
+
+  /** 測試用：現在的畫面整張重畫（不用快取）到另一張同樣大小的畫布 */
+  renderFull(): HTMLCanvasElement | null {
+    const cv = this.canvas;
+    if (!cv) return null;
+    const out = document.createElement('canvas');
+    out.width = cv.width;
+    out.height = cv.height;
+    const c = out.getContext('2d');
+    if (!c) return null;
+    const doc = docNow();
+    const { zoom, ox, oy, dpr } = this.view;
+    c.setTransform(zoom * dpr, 0, 0, zoom * dpr, ox * dpr, oy * dpr);
+    primeBatch(c);
+    drawDoc(c, doc, this.sceneOpts(doc));
+    return out;
+  }
+
+  /** 編輯畫面的畫法選項 */
+  private sceneOpts(doc: SectionDoc): SceneOpts {
+    const st = useEditor.getState();
+    return {
+      audience: st.audience,
+      env: doc.env,
+      flood: doc.flood ? doc.floodLevel || RANGES.flood.def : 0,
+      crop: 'sheet',
+      edit: { sel: st.audience === 'player' ? null : st.sel, handles: st.tool === 'select' },
+    };
   }
 }
 

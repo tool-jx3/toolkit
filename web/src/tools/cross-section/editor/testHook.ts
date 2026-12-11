@@ -2,6 +2,7 @@
  * 測試與對等驗證用的窗口：`window.__crossSection`（狀態、視角、匯出、範例、讀入）。
  */
 import { renderPng } from '../draw/export';
+import { FIXTURE_REACH } from '../draw/render';
 import { planOf, worldOf } from '../draw/scene';
 import { blankTrainDoc } from '../model/factory';
 import { layoutOf } from '../model/layout';
@@ -84,5 +85,31 @@ export function installTestHook(): void {
       const c = renderPng(docNow(), e);
       return { width: c.width, height: c.height, url: c.toDataURL('image/png') };
     },
+    /**
+     * 拖曳設備時的快取（D26）：畫面上現在這一格和整張重畫（不用快取）差幾個值（0＝逐像素相同），
+     * 與快取重建、用快取畫的次數
+     */
+    frameDiff: () => {
+      const cv = editor.canvas;
+      const full = editor.renderFull();
+      const a = cv?.getContext('2d')?.getImageData(0, 0, cv.width, cv.height).data;
+      const b = full?.getContext('2d')?.getImageData(0, 0, full.width, full.height).data;
+      if (!a || !b) return null;
+      let diff = 0;
+      let max = 0;
+      for (let i = 0; i < a.length; i++) {
+        const d = Math.abs(a[i] - b[i]);
+        if (d) {
+          diff++;
+          if (d > max) max = d;
+        }
+      }
+      return { diff, max, ...editor.dragCache.stats };
+    },
+    /** 每種設備畫出去超出區域幾格（D26 的 FIXTURE_REACH 夠不夠；只有測試會載入） */
+    fixtureReach: async () => ({
+      ...(await import('./testReach')).measureReach(),
+      limit: FIXTURE_REACH,
+    }),
   };
 }
