@@ -13,6 +13,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { pickFiles } from '@/core/files';
 import { PENDING_STALLED_NOTICE, pageImageSaves } from '@/core/storage';
 import {
   animationFormats,
@@ -512,5 +513,81 @@ describe('字型、音檔的拖放：等的時候與等到上限時的字照檔�
       vi.useRealTimers();
     }
     await flush();
+  });
+});
+
+describe('pickFiles：選好之後的讀檔登記在 pageImageSaves（2026-12-10，第三批）', () => {
+  /** 選檔視窗：click 時直接「選好」這些檔案（null＝取消） */
+  function chooser(list: File[] | null) {
+    return vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (
+      this: HTMLInputElement,
+    ) {
+      if (!list) {
+        this.dispatchEvent(new Event('cancel'));
+        return;
+      }
+      Object.defineProperty(this, 'files', { value: list, configurable: true });
+      this.dispatchEvent(new Event('change'));
+    });
+  }
+
+  it('讀的期間 busy（種類照檔案），讀完才交出；交出的時候讀檔那段已經結束（只登記讀檔）', async () => {
+    const slow = deferred<ArrayBuffer>();
+    const f = new File(['x'], 'a.png', { type: 'image/png' });
+    f.arrayBuffer = () => slow.promise;
+    const spy = chooser([f]);
+    try {
+      let statusAtHandOff: string | null = null;
+      const p = pickFiles({ accept: 'image/*' }).then((files) => {
+        statusAtHandOff = pageImageSaves().status();
+        return files;
+      });
+      expect(pageImageSaves().status()).toBe('busy');
+      expect(pageImageSaves().busyKinds()).toEqual(['image']);
+      await flush();
+      expect(statusAtHandOff).toBeNull();
+      expect(pageImageSaves().busy()).toBe(true);
+      slow.resolve(new Uint8Array([7]).buffer);
+      const files = await p;
+      expect(files.map((x) => x.name)).toEqual(['a.png']);
+      expect(files[0]).not.toBe(f);
+      expect(statusAtHandOff).toBe('idle');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('讀不了的檔不會卡住：照原樣交出、回到 idle；字型的種類是字型；取消時不登記', async () => {
+    const bad = new File(['x'], 'b.ttf', { type: 'font/ttf' });
+    bad.arrayBuffer = () => Promise.reject(new DOMException('gone', 'NotReadableError'));
+    let spy = chooser([bad]);
+    try {
+      const p = pickFiles({ accept: '.ttf,.otf' });
+      expect(pageImageSaves().busyKinds()).toEqual(['font']);
+      expect(await p).toEqual([bad]);
+      expect(pageImageSaves().status()).toBe('idle');
+    } finally {
+      spy.mockRestore();
+    }
+    spy = chooser(null);
+    try {
+      const p = pickFiles({ accept: 'image/*' });
+      expect(pageImageSaves().status()).toBe('idle');
+      expect(await p).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('readNow: false：不讀、不登記，同一輪交出原本的檔', async () => {
+    const f = new File(['x'], 'big.zip', { type: 'application/zip' });
+    const spy = chooser([f]);
+    try {
+      const p = pickFiles({ accept: '.zip', readNow: false });
+      expect(pageImageSaves().status()).toBe('idle');
+      expect(await p).toEqual([f]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

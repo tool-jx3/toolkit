@@ -6,7 +6,7 @@
 import { Clipboard, Download, Film, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { type PointerEvent, useEffect, useMemo, useRef, useState, type WheelEvent } from 'react';
 import { addImageFile, loadAssetBitmaps, useAssetBitmaps } from '@/core/assets';
-import { copyText, downloadBlob, fileNameWithExt, filesInMemory, pickFiles } from '@/core/files';
+import { copyText, downloadBlob, fileNameWithExt, pickFiles } from '@/core/files';
 import {
   clampPlacement,
   type FramePlacement,
@@ -81,16 +81,12 @@ const visibleRect = (
 
 /** 選一張照片放進這一欄（照片欄的「選擇照片」、預覽上空的照片框） */
 async function choosePhotoFor(col: CardColumn, toast: ReturnType<typeof useToast>): Promise<void> {
-  const picked = await pickFiles({ accept: 'image/*', readNow: false });
-  if (!picked.length) return;
-  /*
-   * 選好之後讀檔、存圖、放進欄的這段登記在 pageImageSaves（下載前會等它；2026-12-10）。
-   * 讀進記憶體（filesInMemory）也算在裡面：選檔視窗一關就開始讀，讀的期間按「存成 PNG」也會等（第三批）
-   */
+  /* 選好之後的讀檔由共用的 pickFiles 登記（2026-12-10 第三批），交出時已經讀完 */
+  const [f] = await pickFiles({ accept: 'image/*' });
+  if (!f) return;
+  /* 選好之後存圖、放進欄的這段登記在 pageImageSaves（下載前會等它；2026-12-10）：拿到檔案的同一輪就登記，和讀檔那段之間不會空出來 */
   await pageImageSaves().track(
     (async () => {
-      const [f] = await filesInMemory(picked);
-      if (!f) return;
       try {
         const { ref, persisted } = await addImageFile(assets, f, { maxSide: LIMITS.imageSide });
         if (!persisted) toast({ title: S.imageNotSaved, tone: 'warning' });

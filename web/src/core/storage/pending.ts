@@ -37,7 +37,10 @@
  * 等到上限時的提示（`PENDING_STALLED_NOTICE`）與匯出面板等的時候的字（`pendingWaitLabel`）照種類寫：
  * 只有圖片時和以前完全相同；字型、音檔、其他檔案（或混在一起）寫成那一種（見 `stalledNotice`）。
  */
-import { useSyncExternalStore } from 'react';
+/*
+ * 這個檔不 import React（2026-12-10 第三批）：`@/core/files` 的 pickFiles 也用它登記讀檔，Worker 會連帶載到 `@/core/files`，
+ * 不要把 React 帶進 Worker。React 的 usePendingBusy、usePendingStatus 在 pendingHooks.ts（`@/core/storage` 照樣匯出）。
+ */
 
 /** idle：沒有工作；busy：有還在等的工作；stalled：只剩超過上限、還沒結束的工作（不再等它） */
 export type PendingStatus = 'idle' | 'busy' | 'stalled';
@@ -202,16 +205,6 @@ export function createPendingWork({
       };
     },
   };
-}
-
-/** React：有沒有還在等的工作（例如存圖時把輸出鈕停用、說明「處理中」） */
-export function usePendingBusy(work: PendingWork): boolean {
-  return useSyncExternalStore(work.subscribe, work.busy, work.busy);
-}
-
-/** React：idle／busy／stalled（超過上限時解除停用、改成提示） */
-export function usePendingStatus(work: PendingWork): PendingStatus {
-  return useSyncExternalStore(work.subscribe, work.status, work.status);
 }
 
 let pageSaves: PendingWork | undefined;
