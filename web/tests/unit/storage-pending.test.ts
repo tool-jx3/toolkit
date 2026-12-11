@@ -9,10 +9,14 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createPendingWork,
+  fileKinds,
   imageSavesToWait,
   isPromiseLike,
+  PENDING_STALLED_NOTICE,
   PENDING_TIMEOUT_MS,
   pageImageSaves,
+  pendingWaitLabel,
+  stalledNotice,
   usePendingBusy,
   usePendingStatus,
 } from '@/core/storage';
@@ -225,5 +229,115 @@ describe('pageImageSaves、imageSavesToWait（沒有對話框的加圖，2026-12
     expect(isPromiseLike(3)).toBe(false);
     // biome-ignore lint/suspicious/noThenProperty: then 不是函式的不算
     expect(isPromiseLike({ then: 1 })).toBe(false);
+  });
+});
+
+describe('工作的種類：等到上限時的提示字（2026-12-10，第三批）', () => {
+  const IMAGE = {
+    title: '有圖片還沒存好',
+    description: '等了 30 秒還沒存好，這次輸出的內容可能不含剛加入或剛套用的圖。',
+  };
+
+  it('stalledNotice、pendingWaitLabel：沒有或只有圖片時和以前完全相同；字型、音檔、其他檔案寫那一種；混在一起寫「檔案」', () => {
+    expect(stalledNotice([])).toEqual(IMAGE);
+    expect(stalledNotice(['image', 'image'])).toEqual(IMAGE);
+    expect(stalledNotice(['font'])).toEqual({
+      title: '有字型還沒處理好',
+      description: '等了 30 秒還沒處理好，這次輸出的內容可能不含剛加入的字型。',
+    });
+    expect(stalledNotice(['audio'])).toEqual({
+      title: '有音檔還沒處理好',
+      description: '等了 30 秒還沒處理好，這次輸出的內容可能不含剛加入的音檔。',
+    });
+    expect(stalledNotice(['file']).title).toBe('有檔案還沒處理好');
+    expect(stalledNotice(['image', 'font'])).toEqual({
+      title: '有檔案還沒處理好',
+      description: '等了 30 秒還沒處理好，這次輸出的內容可能不含剛加入的檔案。',
+    });
+    expect(pendingWaitLabel([])).toBe('圖片處理中');
+    expect(pendingWaitLabel(['image'])).toBe('圖片處理中');
+    expect(pendingWaitLabel(['font'])).toBe('字型處理中');
+    expect(pendingWaitLabel(['audio'])).toBe('音檔處理中');
+    expect(pendingWaitLabel(['font', 'audio'])).toBe('檔案處理中');
+  });
+
+  it('fileKinds：看 MIME，沒有時看副檔名，都看不出來時看 accept（只收一種時），還是看不出來算「檔案」', () => {
+    const f = (name: string, type = '') => ({ name, type });
+    expect(fileKinds([f('a.png', 'image/png')])).toEqual(['image']);
+    expect(fileKinds([f('a.ttf', 'font/ttf'), f('b.otf', 'application/vnd.ms-opentype')])).toEqual([
+      'font',
+    ]);
+    expect(fileKinds([f('c.woff2'), f('d.TTC', 'application/octet-stream')])).toEqual(['font']);
+    expect(fileKinds([f('e.mp3', 'audio/mpeg'), f('g.flac')])).toEqual(['audio']);
+    expect(fileKinds([f('h.json', 'application/json')])).toEqual(['file']);
+    expect(fileKinds([f('i.mp4', 'video/mp4')])).toEqual(['file']);
+    /* 沒有副檔名、沒有 MIME：ImageDrop（image/*）算圖片；收好幾種的拖放區算「檔案」 */
+    expect(fileKinds([f('photo')], 'image/*')).toEqual(['image']);
+    expect(fileKinds([f('noext')], '.ttf,.otf,font/ttf')).toEqual(['font']);
+    expect(fileKinds([f('noext')], 'image/*,.json')).toEqual(['file']);
+    /* 有 MIME 或副檔名、只是不是這三種：算「檔案」，不看 accept（圖片拖放區收到的專案檔） */
+    expect(fileKinds([f('a.json', 'application/json')], 'image/*')).toEqual(['file']);
+    expect(fileKinds([f('b.zip')], 'image/*')).toEqual(['file']);
+    expect(fileKinds([f('photo', 'application/octet-stream')], 'image/*')).toEqual(['image']);
+    expect(fileKinds([f('a.png', 'image/png'), f('b.ttf')])).toEqual(['image', 'font']);
+  });
+
+  it('track 帶種類：busyKinds 是還在等的；settled() 回傳 false 時記下超過上限的種類（stalledKinds）', async () => {
+    const p = createPendingWork({ timeoutMs: 40 });
+    expect(p.busyKinds()).toEqual([]);
+    expect(p.stalledKinds()).toEqual([]);
+    const font = deferred();
+    const img = deferred();
+    void p.track(font.promise, 'font');
+    void p.track(img.promise);
+    expect(p.busyKinds()).toEqual(['font', 'image']);
+    img.resolve();
+    await flush();
+    expect(p.busyKinds()).toEqual(['font']);
+    expect(await p.settled()).toBe(false);
+    expect(p.stalledKinds()).toEqual(['font']);
+    /* 做完之後 late 清掉，但上一次的提示照舊是字型（下一次等到上限時才換） */
+    font.resolve();
+    await flush();
+    expect(p.status()).toBe('idle');
+    expect(await p.settled()).toBe(true);
+    expect(p.stalledKinds()).toEqual(['font']);
+    const both = deferred();
+    void p.track(both.promise, ['image', 'audio']);
+    expect(await p.settled()).toBe(false);
+    expect(p.stalledKinds()).toEqual(['image', 'audio']);
+    both.resolve();
+    await flush();
+  });
+
+  it('PENDING_STALLED_NOTICE：照這一頁最近一次等到上限的種類寫（只有圖片時和以前相同）；用法（展開、.description）不變', async () => {
+    vi.useFakeTimers();
+    try {
+      expect({ ...PENDING_STALLED_NOTICE }).toEqual(IMAGE);
+      const font = deferred();
+      void pageImageSaves().track(font.promise, 'font');
+      const wait = imageSavesToWait();
+      await vi.advanceTimersByTimeAsync(PENDING_TIMEOUT_MS);
+      expect(await wait).toBe(false);
+      expect({ ...PENDING_STALLED_NOTICE, tone: 'warning' }).toEqual({
+        title: '有字型還沒處理好',
+        description: '等了 30 秒還沒處理好，這次輸出的內容可能不含剛加入的字型。',
+        tone: 'warning',
+      });
+      font.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      const img = deferred();
+      void pageImageSaves().track(img.promise);
+      const wait2 = imageSavesToWait();
+      await vi.advanceTimersByTimeAsync(PENDING_TIMEOUT_MS);
+      expect(await wait2).toBe(false);
+      expect(PENDING_STALLED_NOTICE.title).toBe(IMAGE.title);
+      expect(PENDING_STALLED_NOTICE.description).toBe(IMAGE.description);
+      img.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(pageImageSaves().status()).toBe('idle');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

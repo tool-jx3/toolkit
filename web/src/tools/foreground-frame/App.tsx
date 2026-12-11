@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { GRID_PX } from '@/ccfolia';
 import { referencedAssetIds } from '@/core/assets';
 import { filesInMemory } from '@/core/files';
-import { pageImageSaves, useSaveStatus } from '@/core/storage';
+import { fileKinds, pageImageSaves, useSaveStatus } from '@/core/storage';
 import {
   ProjectMenu,
   type ProjectNotice,
@@ -131,7 +131,7 @@ async function handleFiles(picked: File[]): Promise<void> {
    * 先全部讀進記憶體（貼上是自己接的；字型、圖片是依序處理，Android 的相片挑選器給的檔案之後會讀不到）。
    * 讀檔與之後的加入（addDroppedFiles）登記在 pageImageSaves（匯出、存專案檔前會等它；開專案檔不算；2026-12-10）
    */
-  const files = await pageImageSaves().track(filesInMemory(picked));
+  const files = await pageImageSaves().track(filesInMemory(picked), fileKinds(picked));
   const project = files.find((f) => /\.(json|zip)$/i.test(f.name));
   if (project) {
     await openProjectFile(project);

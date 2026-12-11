@@ -498,7 +498,12 @@ async function loadFontFiles(
  * 選檔、拖放、貼上：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
  */
 export function addDroppedFiles(fonts: File[], images: File[]): Promise<void> {
-  return pageImageSaves().track(addDroppedFilesNow(fonts, images));
+  /* 種類照這一批裡有的（字型、圖片）：等到上限時的提示照它寫（2026-12-10，第三批） */
+  const kinds = [
+    ...(fonts.length ? (['font'] as const) : []),
+    ...(images.length ? (['image'] as const) : []),
+  ];
+  return pageImageSaves().track(addDroppedFilesNow(fonts, images), kinds);
 }
 
 async function addDroppedFilesNow(fonts: File[], images: File[]): Promise<void> {

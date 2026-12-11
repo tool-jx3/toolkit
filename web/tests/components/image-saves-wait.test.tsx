@@ -411,3 +411,106 @@ describe('輸出前等 pageImageSaves', () => {
     expect(build).not.toHaveBeenCalled();
   });
 });
+
+describe('字型、音檔的拖放：等的時候與等到上限時的字照檔案的種類（2026-12-10，第三批）', () => {
+  const font = () => new File(['x'], 'a.ttf', { type: 'font/ttf' });
+  const audio = () => new File(['x'], 'b.mp3', { type: 'audio/mpeg' });
+
+  it('FileDrop 收字型：匯出面板等的時候寫「字型處理中」，到上限時提示「有字型還沒處理好」後照常匯出', async () => {
+    vi.useFakeTimers();
+    const work = deferred();
+    try {
+      const onExport = vi.fn(
+        (): Promise<ExportOutput> =>
+          Promise.resolve({
+            blob: new Blob([new Uint8Array(4)], { type: 'image/png' }),
+            fileName: 'a.png',
+            width: 1,
+            height: 1,
+            frames: 1,
+            duration: 0,
+          }),
+      );
+      const { container } = render(
+        <UiProvider>
+          <FileDrop onFiles={() => work.promise} accept=".ttf,.otf,font/ttf" />
+          <ExportPanel formats={animationFormats(['png'])} onExport={onExport} />
+        </UiProvider>,
+      );
+      const tick = (ms: number) =>
+        act(async () => {
+          await vi.advanceTimersByTimeAsync(ms);
+        });
+      pickInto(container.querySelector('input[type="file"]') as HTMLInputElement, [font()]);
+      expect(pageImageSaves().busyKinds()).toEqual(['font']);
+      fireEvent.click(screen.getByRole('button', { name: '匯出 PNG' }));
+      await tick(0);
+      expect(screen.getByRole('progressbar', { name: '字型處理中' })).toBeTruthy();
+      await tick(31_000);
+      expect(screen.getByText('有字型還沒處理好')).toBeTruthy();
+      expect(
+        screen.getByText('等了 30 秒還沒處理好，這次輸出的內容可能不含剛加入的字型。'),
+      ).toBeTruthy();
+      expect(screen.queryByText('有圖片還沒存好')).toBeNull();
+      expect(onExport).toHaveBeenCalledTimes(1);
+    } finally {
+      work.resolve();
+      vi.useRealTimers();
+    }
+    await flush();
+    expect(pageImageSaves().status()).toBe('idle');
+  });
+
+  it('WindowDrop 收音檔：專案選單等到上限時提示「有音檔還沒處理好」；只有圖片時照舊是「有圖片還沒存好」', async () => {
+    const work = deferred();
+    render(
+      <UiProvider>
+        <WindowDrop accept="audio/*" onDrop={() => work.promise} />
+        <ProjectMenu toolId="demo" getData={() => ({})} onLoad={() => {}} onReset={() => {}} />
+      </UiProvider>,
+    );
+    /* 選單先打開（真的計時器），之後的拖放與上限用假的計時器 */
+    await userEvent.click(screen.getByRole('button', { name: '專案' }));
+    const item = await screen.findByRole('menuitem', { name: /存成專案檔/ });
+    vi.useFakeTimers();
+    try {
+      const tick = (ms: number) =>
+        act(async () => {
+          await vi.advanceTimersByTimeAsync(ms);
+        });
+      const e = new Event('drop', { bubbles: true, cancelable: true });
+      Object.defineProperty(e, 'dataTransfer', {
+        value: { types: ['Files'], files: [audio()], dropEffect: 'none' },
+      });
+      act(() => {
+        window.dispatchEvent(e);
+      });
+      expect(pageImageSaves().busyKinds()).toEqual(['audio']);
+      fireEvent.click(item);
+      await tick(31_000);
+      expect(screen.getByText('有音檔還沒處理好')).toBeTruthy();
+      expect(files.downloadText).toHaveBeenCalledTimes(1);
+    } finally {
+      work.resolve();
+      vi.useRealTimers();
+    }
+    await flush();
+    /* 之後只有圖片等到上限：字和以前完全相同 */
+    vi.useFakeTimers();
+    const img = deferred();
+    try {
+      void pageImageSaves().track(img.promise);
+      const wait = pageImageSaves().settled();
+      await vi.advanceTimersByTimeAsync(31_000);
+      expect(await wait).toBe(false);
+      expect({ ...PENDING_STALLED_NOTICE }).toEqual({
+        title: '有圖片還沒存好',
+        description: '等了 30 秒還沒存好，這次輸出的內容可能不含剛加入或剛套用的圖。',
+      });
+    } finally {
+      img.resolve();
+      vi.useRealTimers();
+    }
+    await flush();
+  });
+});

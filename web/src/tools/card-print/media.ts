@@ -338,9 +338,10 @@ export async function readPdfInfo(bytes: Uint8Array) {
 /**
  * 放進一份 PDF（換掉原本的）。
  * 選檔、拖放、貼上都走這裡：這段工作登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10）。
+ * 種類是「檔案」：等到上限時提示「有檔案還沒處理好」，不寫「圖片」（2026-12-10，第三批）。
  */
 export function loadPdfFile(files: readonly File[]): Promise<BatchNotice | null> {
-  return pageImageSaves().track(loadPdfFileNow(files));
+  return pageImageSaves().track(loadPdfFileNow(files), 'file');
 }
 
 async function loadPdfFileNow(files: readonly File[]): Promise<BatchNotice | null> {
