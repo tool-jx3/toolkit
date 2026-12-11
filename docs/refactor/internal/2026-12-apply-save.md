@@ -430,7 +430,7 @@ vhs-frame 的 PNG 同一份建置跑兩次也不同（畫面上的時間），�
 
 **另外發現**：color-palette 配色卡的「選擇照片」用 `pickFiles`，`pickFiles` 預設在交出檔案**之前**讀進記憶體（`readNow`），這段讀檔不在登記裡
 （8.3.2 的「選好之後那段才登記」從 `pickFiles` 回傳之後才開始）。讀檔多等 0.5 秒時，選好照片馬上存 PNG 拿到的是換之前的卡（9.3.1 的 e2e 因此一開始過不了）。
-這次只改配色卡的「選擇照片」（D-r）；其他工具的 `pickFiles` 見 9.4。
+一開始只改配色卡的「選擇照片」（D-r）；主控 2026-12-10 裁定全站補：改共用的 `pickFiles`（9.3.4、D-t），配色卡改回一般的寫法。
 
 #### 9.2.2 字型、音檔與其他檔案
 
@@ -449,7 +449,8 @@ vhs-frame 的 PNG 同一份建置跑兩次也不同（畫面上的時間），�
   只改了位置、張數、比例、色票來源時照舊在 effect 裡防抖 0.15 秒，拖曳中不算。
 - 所以「等照片存好、換上」（`useAfterImageSaves` 等完 `pageImageSaves()` 再等一次畫面更新）的那次畫面已經是新照片的顏色，存 PNG／GIF 用的就是它。
 - 取色的算法、數值、輸入不變；防抖的那條路只差在「結果相同時不再重算」（拖曳放開但沒移動、以前會多算一次同樣的結果）。開頁、開專案檔、照片從瀏覽器讀好時也是馬上算（以前晚 0.15 秒）。
-- 「選擇照片」改成 `pickFiles({ readNow: false })`，選好之後在登記的那段裡讀進記憶體（`filesInMemory`）再存圖、放進欄（D-r）：讀的期間按「存成 PNG」也會等。讀進記憶體的時間點和以前一樣是選檔視窗一關就開始。
+- 「選擇照片」選好之後的讀檔：一開始在配色卡自己補（`pickFiles({ readNow: false })`＋登記的那段裡 `filesInMemory`，D-r），
+  共用的 `pickFiles` 補上之後（9.3.4）改回一般的寫法（`const [f] = await pickFiles(…)`，拿到檔案的同一輪登記存圖那段）。
 - 色票櫃的「載入範例」整段登記（9.3.2）。
 
 #### 9.3.2 範例圖按鈕
@@ -460,7 +461,7 @@ color-palette 的「載入範例」在元件裡整段包起來；bg-remover 的�
 畫好之後 `addAndReport` 在同一輪的微任務裡接著登記加進清單那段：`settled()` 要多等兩三個微任務才回頭檢查，那時新的已經登記，中間不會空出來。
 room-zip 的確認對話框在登記之前（不算等使用者回答的時間）。
 
-#### 9.3.3 字型、音檔的提示字（共用層；DESIGN.md 4.1、4.2 已登記）
+#### 9.3.3 字型、音檔的提示字（共用層；DESIGN.md 4.1、4.2、第 5 節已登記）
 
 - **工作帶種類**：`PendingKind`＝`'image' | 'font' | 'audio' | 'file'`。`PendingWork.track(work, kind?)`（不給是 `'image'`，一段裡有好幾種給陣列）、
   `busyKinds()`（還在等的）、`stalledKinds()`（最近一次 `settled()` 回傳 false 時超過上限、還沒結束的）。
@@ -472,13 +473,28 @@ room-zip 的確認對話框在登記之前（不算等使用者回答的時間�
   只有字型「有字型還沒處理好／等了 30 秒還沒處理好，這次輸出的內容可能不含剛加入的字型。」；只有音檔寫「音檔」；其他檔案或混在一起寫「檔案」。
   匯出面板等的時候的字（`pendingWaitLabel`）：「圖片處理中」（只有圖片，不變）、「字型處理中」、「音檔處理中」、「檔案處理中」。
 - **`PENDING_STALLED_NOTICE` 讀的當下才決定字**（`title`、`description` 是 getter，照 `pageImageSaves().stalledKinds()`）：各工具的輸出（39 個檔、約 45 處）都寫成
-  `settled()` 回傳 false 之後展開或讀 `.description`，不必一處一處改；共用的專案選單、匯出面板、`useAfterImageSaves` 也是。用詞照 DESIGN.md 第 5 節（字型、檔案；音檔照各工具的寫法）。
+  `settled()` 回傳 false 之後展開或讀 `.description`，不必一處一處改；共用的專案選單、匯出面板、`useAfterImageSaves` 也是。
+  不要在模組載入時、或等到上限之前就把它展開或存起來（拿到的是當時的字；全站沒有這種寫法，DESIGN.md 4.2 寫明）。
+- 用詞照 DESIGN.md 第 5 節：字型、檔案；「音檔」照各工具的寫法，第 5 節登記一筆（音檔＝聲音的檔案；「音訊」只用在訊號、軌道的說法）。
+
+#### 9.3.4 共用的 `pickFiles` 也登記讀檔（主控 2026-12-10 裁定；DESIGN.md 4.2 已登記）
+
+- `pickFiles`（`@/core/files`）預設在交出檔案之前讀進記憶體（`readNow`，Android 的相片挑選器）；這段讀檔現在登記在 `pageImageSaves()`，種類照 `fileKinds(檔案, accept)`
+  （做法同 D-a：共用拖放區自動登記讀檔）。**只登記讀檔**：選檔視窗開著的時間、交出之後工具的處理（回呼、存圖、寫進內容）都不算，所以不會自己等自己；
+  `readNow: false`（skill-card 的素材包 ZIP）、取消、沒有選檔案時不登記。
+- 讀完才交出，而且登記（`track` 的 `then`）排在交出（`read.then(done)`）之前：工具拿到檔案的那一輪，讀檔那段已經結束；工具在同一輪登記存圖那段時，
+  正在等的 `settled()` 回頭檢查之前就看得到（和 9.3.2 bg-remover 同樣的微任務順序），中間不會空出來。
+- 盤點（112 處呼叫）：沒有工具在 `pickFiles` 回傳之前就等 `pageImageSaves`、或在讀檔那段裡呼叫輸出（`pickFiles` 回傳之後才登記或輸出的都在外面：
+  ai-fail、ccfolia-batch、scenario-text、height-board、map-editor、pl-profile、rank-chart、relation-chart〔頭像框、背景、插圖、快照 ZIP〕、scenario-editor、token-maker、ui-frame、
+  foreground-frame、color-palette、專案選單的開啟專案檔）。專案選單的「開啟專案檔」也經過 `pickFiles`：讀專案檔的那一下這一頁算 busy（種類「檔案」），訂閱 `usePendingStatus` 的 obs-tachie 第 3 步在那一下顯示處理中（以前沒有；讀完就回來）。
+- `pending.ts` 原本 import React（`usePendingBusy`、`usePendingStatus`）；`@/core/files` import 它之後，有 7 個 Worker（連帶載到 `@/core/files`）被打包進一小段 React（約 1.2 kB）。
+  兩個 hook 搬到 `pendingHooks.ts`（`@/core/storage` 照樣匯出，用法不變），`pending.ts` 不 import React：17 個 Worker 的建置產物和改之前逐位元組相同（檔名的雜湊相同）。
 
 ### 9.4 沒修的與限制
 
-- **`pickFiles` 的讀檔**（9.2.1 的另外發現）：只改了 color-palette 配色卡的「選擇照片」。其他用 `pickFiles` 加圖的入口（約 60 處）選好之後的讀進記憶體（平常幾毫秒到幾十毫秒，Android 的相片挑選器可能更久）
-  還是不在登記裡：讀完之前按輸出拿到的是加圖前的。要全部補的話改共用的 `pickFiles`（讀檔那段登記在 `pageImageSaves()`，帶 `fileKinds`），會動到所有用 `pickFiles` 的工具，留給主控決定（TODO）。
-- 用 `pickFiles` 上傳字型的（prose-card、loading-maker、foreground-frame 的「加入字型」、relation-chart、scenario-editor）本來就沒有登記（8.2.3），輸出不等字型；這次沒改。
+- 用 `pickFiles` 上傳字型的（prose-card、loading-maker、foreground-frame 的「加入字型」、relation-chart、scenario-editor）：讀檔那段現在登記了（9.3.4），
+  之後的處理（存進字型庫、註冊字型、寫進設定）照舊不登記（8.2.3），輸出不等它（TODO）。
+- `pickFiles` 回傳之後、工具登記存圖之前又 `await` 別的東西的入口，那一下仍可能空出來（工具自己的寫法；第 8 節盤點過的加圖入口都是拿到檔案的同一輪就登記）。
 - 匯出面板等的時候的字在開始等的時候決定；等的期間又登記了別種的不會改字。
 - 提示字照「最近一次等到上限」的種類：`settled()` 回傳 false 之後到讀字之前（同一輪的微任務），那段工作剛好做完也照它寫；還沒等到上限過時是圖片的字。
 - color-palette 的「複製 HEX」是文字、要使用者手勢，換照片還在存的時候不等（以前也不等）。
@@ -489,11 +505,13 @@ room-zip 的確認對話框在登記之前（不算等使用者回答的時間�
 |---|---|---|
 | D-m | color-palette 自動取色的時間（規格 D34、D33 修訂） | 照片換了在同一次畫面更新裡算好；位置、張數、比例、色票來源照舊防抖 0.15 秒。開頁、開專案檔、照片讀好時也馬上算（以前晚 0.15 秒）。 |
 | D-n | 範例圖按鈕整段登記（bg-motion D11 修訂、color-palette D33 修訂） | 畫圖、轉檔、存圖、寫進內容都算；確認對話框不算。room-zip 的忙碌遮罩擋不住快捷鍵，Ctrl＋S、匯出房間 ZIP 改成等範例做完。 |
-| D-o | 工作的種類與提示字 | 登記時帶種類，共用拖放區看 MIME、副檔名、accept 自己判斷；提示字照最近一次等到上限的種類，只有圖片時和以前完全相同；音訊用「音檔」（各工具介面的寫法，DESIGN.md 第 5 節沒有登記這個詞）。 |
+| D-o | 工作的種類與提示字 | 登記時帶種類，共用拖放區看 MIME、副檔名、accept 自己判斷；提示字照最近一次等到上限的種類，只有圖片時和以前完全相同；音訊用「音檔」（各工具介面的寫法；主控裁定後 DESIGN.md 第 5 節登記一筆）。 |
 | D-p | 匯出面板等的時候的字 | 「圖片處理中」以外多「字型處理中」「音檔處理中」「檔案處理中」（只有圖片時不變）。 |
 | D-q | `PENDING_STALLED_NOTICE` 改成讀的時候決定字 | getter，不改 39 個檔的呼叫；常數的形狀（`title`、`description`）與用法不變。另給 `stalledNotice(kinds)` 讓要自己決定種類的地方用。 |
-| D-r | color-palette「選擇照片」的讀檔也登記 | `pickFiles({ readNow: false })`，選好之後在登記的那段裡 `filesInMemory`；讀進記憶體的時間點不變（選檔視窗一關就開始）。其他工具的 `pickFiles` 見 9.4。 |
+| D-r | color-palette「選擇照片」的讀檔也登記 | 一開始在工具裡補（`readNow: false`＋登記的那段裡 `filesInMemory`）；D-t 之後改回一般的寫法，由共用的 `pickFiles` 登記。 |
 | D-s | card-print 的小冊子 PDF、foreground-frame 的字型給種類 | 等到上限時寫「有檔案還沒處理好」「有字型還沒處理好」（混著圖片時「檔案」）。 |
+| D-t | 共用的 `pickFiles` 登記讀檔（主控 2026-12-10 裁定） | 只登記讀檔（種類照 `fileKinds`），不登記之後的處理；`readNow: false`、取消時不登記。112 處呼叫不用改；沒有在讀檔時和以前相同。 |
+| D-u | `usePendingBusy`、`usePendingStatus` 搬到 `pendingHooks.ts` | 讓 `pending.ts` 不 import React（Worker 連帶載到 `@/core/files`）；`@/core/storage` 照樣匯出，Worker 的建置產物不變。 |
 
 ### 9.6 測試
 
@@ -515,6 +533,17 @@ room-zip 的確認對話框在登記之前（不算等使用者回答的時間�
   e2e 20 個檔（drop-wait、apply-save、color-palette 4 個、bg-motion、bg-remover、map-fx、map-fx-handoff、screenshot-fx、rpg-screenshot、room-zip、card-print、
   foreground-frame，和收字型、音檔的 music-frame、ambience-mixer、lyric-fx、typewriter、元件展示頁 G1）381 項通過、2 項略過（bg-remover 要真模型或 WebGPU 的）；
   `smoke:pages` 102 頁通過。
+- **共用 `pickFiles` 的讀檔（9.3.4，主控裁定後追加）**：
+  - 元件 3 項（`image-saves-wait.test.tsx`）：讀的期間 busy、種類照檔案，讀完才交出，交出那一輪已經是 idle；讀不了的檔照原樣交出、回到 idle，字型的種類是字型，取消時不登記；
+    `readNow: false` 不讀、不登記、同一輪交出。
+  - e2e 3 項（`drop-wait.spec.ts`；讀檔多等 0.5 秒、存圖多等 1.5 秒）：ai-fail 點空白預覽、token-maker 點空白預覽、pl-profile「換一張」選圖之後馬上存專案檔。
+    **改版前（`543d9b4`）的建置 3 項全部失敗**（專案檔裡沒有那張圖，或是選之前的頭像），改版後通過。color-palette 配色卡換照片那一項在改回一般寫法之後照樣通過（drop-wait 14 項）。
+  - 回歸（`160bd4c` 的建置）：lint、typecheck、根目錄 `npm test` 通過；用到 `@/core/files`、`@/core/storage`、拖放區、匯出面板的 69 個 vitest 檔 1,235 項通過；
+    vitest 全部 11,813 項通過、11 項略過，1 項在負載下撞 20 秒逾時（char-cutin-render 的 APNG 降級），單獨重跑 10／10 通過；
+    用 `pickFiles` 的工具的代表性 e2e 30 個檔（drop-wait、apply-save、color-palette-card、ai-fail、token-maker、pl-profile、polaroid、char-cutin、character-select、height-board、map-editor、
+    rank-chart、scenario-editor、ccfolia-batch、scenario-text、ui-frame、obs-tachie、prose-card、loading-maker、skill-card、coc-sheet、pair-maker、social-post、captcha-card、tile-map、
+    session-log、variant-manager、gif-combiner、id-ticket、table-buttons）531 項全部通過，另外 card-print、foreground-frame、room-zip、color-palette-shelf、元件展示頁、bg-motion
+    146 項通過；`smoke:pages` 102 頁通過。
 
 ### 9.7 沒有在換照片、沒有在存的圖時輸出不變
 
@@ -524,6 +553,8 @@ room-zip 的確認對話框在登記之前（不算等使用者回答的時間�
 - **範例圖按鈕**：等好再存的專案檔，改版前後內容雜湊相同（id、`savedAt` 以外；color-palette、bg-remover、map-fx 兩個、screenshot-fx 兩個、rpg-screenshot、bg-motion 圖片切換），
   bg-motion 主模式的靜態 PNG（118,210 B）逐位元組相同；room-zip 的 7 個素材檔逐位元組相同（project.json 每次都有新的 id）。
 - **字型、音檔**：只多帶種類、改提示字；共用拖放區登記的時間點與等的對象不變。只有圖片時的提示字、「圖片處理中」和以前完全相同（單元、元件測試）。
+- **`pickFiles`**：沒有在讀檔時走的路和以前相同（讀完才交出，交出的檔案不變）。改版前（`543d9b4`）與改版後各跑一次（不提交的 `scan/dump-pick.cjs`）：ai-fail、token-maker
+  點空白預覽選一張圖、等好之後存專案檔，project.json（`savedAt` 以外）與附的圖逐位元組相同。17 個 Worker 的建置產物和改之前逐位元組相同（9.3.4）。
 
 ### 9.8 驗證重點（給驗證者）
 
@@ -531,4 +562,4 @@ room-zip 的確認對話框在登記之前（不算等使用者回答的時間�
   沒換照片時輸出逐位元組相同。
 - 範例圖按鈕：9.2.1 的表有沒有漏掉會載入圖的；每一個按下之後馬上輸出都有範例圖；room-zip 的確認對話框開著的時間不算等待。
 - 提示字：只有圖片時完全相同；FontPicker 上傳字型、AudioDrop／music-frame／ambience-mixer 的音檔卡住 30 秒時的字；混在一起時「檔案」。
-- `PENDING_STALLED_NOTICE` 改成讀的時候決定字（D-q）的做法可不可以接受；`pickFiles` 的讀檔（9.4）要不要全站補。
+- `pickFiles`：用它加圖的入口選好之後馬上輸出，有那張圖；沒有在讀檔時行為不變；專案選單「開啟專案檔」、`readNow: false`（skill-card 的素材包）、取消選檔不卡住。
