@@ -106,6 +106,7 @@ import {
   downloadZip,
   finishedItems,
   levelLimit,
+  removeItem,
   startAll,
 } from '@/tools/pdf-compress/actions';
 import { zipEntryNames } from '@/tools/pdf-compress/logic';
@@ -352,23 +353,91 @@ describe('全部下載（ZIP）', () => {
     expect(useQueue.getState().zipping).toBe(false);
   });
 
-  it('結果讀不到（大檔保留原檔＝使用者的檔案，權限過期）：不下載，提示', async () => {
-    fake.state.kept = true;
-    const f = new File([PDF], 'big.pdf', { type: 'application/pdf' });
+  /** 保留原檔的大檔（結果就是這個 File）；`state.broken` 時讀不到（手機的檔案權限過期） */
+  function flakyBig(name: string) {
+    const f = new File([PDF], name, { type: 'application/pdf' });
     Object.defineProperty(f, 'size', { value: BIG_FILE_BYTES + 1 });
-    await addFiles([f]);
-    await startAll();
-    expect(item().result).toBe(f);
+    const state = { broken: false };
     const gone = () => new DOMException('gone', 'NotReadableError');
+    const stream = f.stream.bind(f);
+    const slice = f.slice.bind(f);
     Object.defineProperty(f, 'stream', {
-      value: () => new ReadableStream({ start: (c) => c.error(gone()) }),
+      configurable: true,
+      value: () =>
+        state.broken ? new ReadableStream({ start: (c) => c.error(gone()) }) : stream(),
     });
     Object.defineProperty(f, 'slice', {
-      value: () => ({ arrayBuffer: () => Promise.reject(gone()) }),
+      value: (...args: Parameters<Blob['slice']>) =>
+        state.broken ? { arrayBuffer: () => Promise.reject(gone()) } : slice(...args),
     });
+    return { f, state };
+  }
+
+  it('結果讀不到：不下載，提示寫出是哪幾列（最多 3 個，多的寫「等 N 個」），讀得到的不列', async () => {
+    await addFiles([pdfNamed('ok.pdf', 'a')]);
+    await startAll();
+    fake.state.kept = true;
+    const big = ['b1.pdf', 'b2.pdf', 'b3.pdf', 'b4.pdf'].map(flakyBig);
+    await addFiles(big.map((b) => b.f));
+    await startAll();
+    expect(
+      useQueue
+        .getState()
+        .items.slice(1)
+        .map((it) => it.result),
+    ).toEqual(big.map((b) => b.f));
+    for (const b of big) b.state.broken = true;
     await downloadZip();
     expect(saved.downloads).toHaveLength(0);
-    expect(useQueue.getState().note).toEqual({ tone: 'danger', text: S.zipFailed });
+    const note = useQueue.getState().note;
+    expect(note?.tone).toBe('danger');
+    expect(note?.text).toBe(
+      S.zipUnreadable(S.zipUnreadableNames(['b1.pdf', 'b2.pdf', 'b3.pdf'], 4)),
+    );
+    expect(note?.text).toContain('讀不到「b1.pdf」、「b2.pdf」、「b3.pdf」 等 4 個（');
+    expect(note?.text).not.toContain('ok.pdf');
     expect(useQueue.getState().zipping).toBe(false);
+  });
+
+  it('打包失敗之後再打包成功：拿掉失敗的提示（只有一列時不寫「等」）', async () => {
+    fake.state.kept = true;
+    const b = flakyBig('big.pdf');
+    await addFiles([b.f]);
+    await startAll();
+    b.state.broken = true;
+    await downloadZip();
+    expect(useQueue.getState().note?.text).toBe(S.zipUnreadable('「big.pdf」'));
+    b.state.broken = false;
+    await downloadZip();
+    expect(saved.downloads).toHaveLength(1);
+    expect(useQueue.getState().note).toBeNull();
+  });
+
+  it('打包成功時不動別的狀態列（批次的結果）；每一列都讀得到但打包失敗時是一般的提示', async () => {
+    fake.state.kept = true;
+    const b = flakyBig('big.pdf');
+    await addFiles([b.f]);
+    await startAll();
+    const batch = useQueue.getState().note;
+    expect(batch?.text).toContain('保留原檔');
+    await downloadZip();
+    expect(useQueue.getState().note).toBe(batch);
+    Object.defineProperty(b.f, 'stream', {
+      value: () => new ReadableStream({ start: (c) => c.error(new Error('boom')) }),
+    });
+    await downloadZip();
+    expect(useQueue.getState().note).toEqual({ tone: 'danger', text: S.zipFailed });
+  });
+
+  it('要打包的列在按下時就定下來：打包中移除的列仍在這一份 ZIP 裡', async () => {
+    await addFiles([pdfNamed('a.pdf', 'a'), pdfNamed('b.pdf', 'b')]);
+    await startAll();
+    const run = downloadZip();
+    expect(useQueue.getState().zipping).toBe(true);
+    removeItem(useQueue.getState().items[0].id);
+    await run;
+    expect(useQueue.getState().items.map((it) => it.name)).toEqual(['b.pdf']);
+    const zip = unzipSync(await readAsBytes(saved.downloads[0].blob));
+    expect(Object.keys(zip)).toEqual(['a_壓縮.pdf', 'b_壓縮.pdf']);
   });
 });

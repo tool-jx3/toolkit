@@ -225,8 +225,12 @@ export const S = {
   totals: (count: number, from: string, to: string, pct: string) =>
     `${n(count)} 個檔案：${from} → ${to}（${pct}）`,
   zipName: '壓縮後的PDF.zip',
-  zipFailed:
-    '打包 ZIP 時有檔案讀不到（手機的相簿、雲端硬碟給的檔案，過一陣子可能就讀不到）。可以一個一個下載，讀不到的那一列請移除、重新選檔。',
+  zipUnreadable: (names: string) =>
+    `打包 ZIP 時讀不到${names}（手機的相簿、雲端硬碟給的檔案，過一陣子可能就讀不到）。請移除讀不到的列、重新選檔；其他的檔案可以一個一個下載。`,
+  /** 讀不到的列的名稱：最多列 3 個，多的寫「等 N 個」 */
+  zipUnreadableNames: (shown: readonly string[], total: number) =>
+    `${shown.map((x) => `「${x}」`).join('、')}${total > shown.length ? ` 等 ${n(total)} 個` : ''}`,
+  zipFailed: '打包 ZIP 時發生錯誤。可以再試一次，或一個一個下載。',
   outputSuffix: '_壓縮',
 
   /* 瀏覽器不支援 */
