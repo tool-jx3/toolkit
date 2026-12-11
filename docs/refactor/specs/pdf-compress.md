@@ -557,3 +557,47 @@ Node 裡逐步量（照片 145 MiB、平衡；每一步結束時的 RSS 與這�
   檔案本身 4 GB 以上的 ZIP64 用調低門檻的小檔案檢查（同樣兩個程式與 fflate 都讀得出來）。瀏覽器沒有實測（要五個 900 MB 的結果）。
   Debian 的 `unzip` 6.0 把版本 2.0 的項目的中文檔名當成 CP437 顯示（以前的 ZIP 也一樣；Windows、macOS、7-Zip 照 UTF-8 旗標讀），
   所以目錄寫 ZIP64（版本 4.5）的中文檔名項目會多一行「本地檔頭的檔名不一樣」的警告，內容照常解開。
+
+## 9. Helvetica 的後備字型（2026-12-10 調查，實作者；**等主控決定字型檔的來源，還沒換**）
+
+**現況**：pdf.js 畫沒有內嵌的 Helvetica（含對到 Helvetica 的 Arial、ArialMT 等）時用 `standard_fonts/LiberationSans-{Regular,Bold,Italic,BoldItalic}.ttf`
+（Liberation Sans 1.07，GPL-2.0 with font exception）的字形。檔名是 pdf.js 固定的對照表（`getFontNameToFileMap`），格式是 TrueType（pdf.js 不解 WOFF）。
+字的寬與位置用 PDF 的 /Widths 或 pdf.js 內建的 Helvetica 寬，不看字型檔的寬，所以換字型檔只改字形。
+用到的地方：pdf-compress 的清單縮圖、前後比對、整頁轉圖；card-print 的小冊子預覽。Calibri 這類「非標準名稱」pdf.js 不用這個檔（量過，像素不變）。
+pdfjs-dist 6.4.299 與目前最新的 6.5.438 附的是同一個 1.07；pdf.js 的 master 已經把標準字型改成自己的字形格式（`external/hellbox/*.hbgd`），不是 TTF，升級 pdfjs-dist 時再看。
+
+| | Liberation Sans 1.07（現在） | Liberation Sans 2.1.5 | Arimo 1.33 |
+|---|---|---|---|
+| 授權 | GPL-2.0 with font exception | OFL-1.1 | OFL-1.1 |
+| 四個檔合計 | 574 KB | 1,650 KB | 1,975 KB |
+| PDF 標準編碼的 246 個字（WinAnsi、MacRoman、Standard、PDFDoc） | 缺 U+F8FF（Apple 標誌） | 同左 | 同左 |
+| 寬和 1.07 不同的（這 246 個字裡） | — | 「·」U+00B7：278 → 333（四個字重） | 「·」；「ƒ」556 → 279～333；粗體「µ」576 → 600；「ˆ」差 0.5 |
+| 字形 | — | 同一個設計（只有筆畫邊緣的細節） | 「ƒ」是直立的另一個樣子 |
+
+點陣化的差異（四個字重各一頁，8～30 pt 的英數、Latin-1 與 WinAnsi 的符號；「有差」＝任一色版不同，百分比以有墨水的像素為分母）：
+
+| 量的地方 | Liberation 2.1.5 | Arimo 1.33 |
+|---|---|---|
+| Node 的 pdf.js（Skia），150 DPI | 有差 20.7～29.2%，差超過 32/255 的 1.9～2.6%，超過 128 的每頁 6～49 個像素 | 有差 21～30%，超過 32 的 2.2～3.1%，超過 128 的每頁 425～605 個 |
+| 同上，300 DPI | 11.2～16.7%；1.2～1.8%；81～342 個 | 11.6～17.2%；1.5～2.2%；1,908～2,584 個 |
+| 瀏覽器（Chromium）整頁轉圖的 JPEG（992 × 1404） | 8.6～9.7%；0.13～0.18%；0～6 個；JPEG 小 31～123 位元組 | 8.8～10.3%；0.23～0.27%；219～323 個 |
+| 瀏覽器：前後比對、card-print 小冊子的預覽 | 5.0～6.6%；0.22～0.28%；0～6 個 | 5.2～6.7%；0.30～0.37%；40～430 個 |
+
+- 墨水的量（深色像素）是 1.07 的 99.7～100%。放大看 2.1.5 和 1.07 分不出來，「·」往右約 0.03 em；Arimo 的「ƒ」看得出不同。
+- 不受影響的輸出：平衡、無損的結果（/ID 以外逐位元組相同）、card-print 下載的小冊子 PDF（建立時間以外相同）。
+- 量法：換掉建置裡的四個字型檔（同檔名）比較；Node 的量測用 `configurePdfjs` 指到放不同字型的資料夾。測試檔與腳本在 `scratchpad/up-1210b/impl-pdfc/`。
+
+**建議**：Liberation Sans 2.1.5（同家族、OFL、和 1.07 只差「·」的寬）。**字型檔的來源要主控決定**（實作者沒有放進 repo）：
+1. 上游 GitHub release 的 `liberation-fonts-ttf-2.1.5.tar.gz`：這個環境下載不到（release 附件的網址被代理擋下，`releases/download/2.1.5/` 是 404）；
+   repo 裡只有 FontForge 的原始檔（.sfd），自己建置不在允許的範圍。
+2. Debian 的 `fonts-liberation` 1:2.1.5-3（這個容器已經裝了，`/usr/share/fonts/truetype/liberation/`；Debian 從上游原始檔建置，copyright 寫 OFL-1.1）。
+   上面量的就是這四個檔（SHA-256 前 16 碼：Regular `4659bc0c58c5028d`、Bold `3973aa5054fb467d`、Italic `830c5fa600505fb4`、BoldItalic `c80fa7f2ffa0e01d`）。
+3. Arimo 1.33：googlefonts/Arimo `22e482e`（2026-11-04）的 `fonts/ttf/`，附 OFL.txt。
+4. npm 上有第三方重新打包的（`@formepdf/fonts-standard`、`@universal-office/font-files`，OFL），維護者與字型版本的來源不清楚，不建議。
+
+**換的做法**（程式的修改已經寫好、`git apply --check` 過：`scratchpad/up-1210b/impl-pdfc/font-swap-code.diff`，字型檔不在裡面）：
+- 四個 TTF 原樣放 `web/src/core/pdf/fonts/liberation-sans/`，同一個資料夾放 `LICENSE.txt`（上游 2.1.5 的 LICENSE：OFL 全文與版權）、`meta.json`、`index.ts`（「使用的程式庫」的一行），
+  建置時自動列進 THIRD_PARTY_NOTICES。不做子集（OFL 的保留名稱：改過的字型不能再叫 Liberation）。
+- `pdf.worker.ts`：pdfjs-dist 的 `standard_fonts/` 只打包 `*.pfb`（Foxit），四個 `LiberationSans-*.ttf` 從上面的資料夾打包（同檔名）。
+- `notices/pdfjs-fonts/` 改成只有 Foxit（BSD-3-Clause）；`libraries.ts` 加 Liberation Sans 2.1.5。
+- 另外要改：ATTRIBUTION 的 pdf-compress 段落（現在寫「含 GPL-2.0 with font exception 的 Liberation Sans」）、F32 的程式庫清單、這一節與 D 項。
