@@ -103,6 +103,8 @@ export interface Queue {
   note: { tone: 'info' | 'success' | 'warning' | 'danger' | 'progress'; text: string } | null;
   /** 給螢幕閱讀器的完成訊息 */
   announce: string;
+  /** 正在打包 ZIP（算各檔的 CRC；大檔要幾秒） */
+  zipping: boolean;
 }
 
 export const useQueue = create<Queue>(() => ({
@@ -111,6 +113,7 @@ export const useQueue = create<Queue>(() => ({
   batch: null,
   note: null,
   announce: '',
+  zipping: false,
 }));
 
 export function patchItem(id: string, patch: Partial<Item>): void {

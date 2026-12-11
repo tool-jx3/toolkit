@@ -1,10 +1,16 @@
 /**
- * 檔案：下載、讀檔、選檔、ZIP（fflate）、檔名規則、大小格式、內容雜湊（SHA-256，見 hash.ts）。
+ * 檔案：下載、讀檔、選檔、ZIP（fflate；不壓縮、內容不複製的大檔 ZIP 見 zipBlobs.ts）、檔名規則、大小格式、內容雜湊（SHA-256，見 hash.ts）。
  */
 import { strToU8, unzipSync, type Zippable, zipSync } from 'fflate';
 
 export { bytesToHex, type HashInput, sha256, sha256Hex, sha256Sync, subtleSha256 } from './hash';
 export { type DecodedText, type DecodeTextOptions, decodeText } from './text';
+export {
+  ZIP_READ_CHUNK_BYTES,
+  type ZipBlobEntry,
+  type ZipBlobsOptions,
+  zipBlobs,
+} from './zipBlobs';
 
 /* ---------- 下載 ---------- */
 

@@ -8,7 +8,7 @@
  * 大檔（BIG_FILE_BYTES 以上）：不在主執行緒讀，把 File 本身交給 Worker（qpdf 用 WORKERFS 直接讀、pdf.js 分段讀），
  * 結果是 Blob；沒有變小時結果就是原本的 File（不複製）。上限依等級與裝置記憶體（`maxFileBytes`）。
  */
-import { downloadBlob, formatBytes, readAsBytes, zipFiles } from '@/core/files';
+import { downloadBlob, formatBytes, readAsBytes, zipBlobs } from '@/core/files';
 import {
   BIG_FILE_BYTES,
   createPdfClient,
@@ -25,7 +25,7 @@ import {
   revivePdfError,
 } from '@/core/pdf';
 import { needsWork, outputName, settingsKey, summarize, zipEntryNames } from './logic';
-import { currentSettings, getItem, type Item, patchItem, useQueue } from './store';
+import { currentSettings, getItem, type Item, patchItem, type Queue, useQueue } from './store';
 import { S } from './strings';
 
 /** 清單縮圖的寬（px） */
@@ -389,17 +389,59 @@ export function finishedItems(items: readonly Item[]): Item[] {
   return items.filter((it) => (it.state === 'done' || it.state === 'kept') && it.result);
 }
 
+/**
+ * 打包失敗時的狀態列，與它蓋掉的狀態列（批次的結果等）：下一次打包時，狀態列還是這個失敗提示的話換回被蓋掉的那一個
+ * （中間有別的動作改過狀態列就不動）。
+ */
+let zipNote: Queue['note'] = null;
+let zipCovered: Queue['note'] = null;
+
+/** 讀得到嗎（讀第一個位元組；手機的檔案權限過期時連這個也讀不到） */
+async function readable(blob: Blob): Promise<boolean> {
+  try {
+    await blob.slice(0, 1).arrayBuffer();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** 列進提示的讀不到的列（最多 3 個） */
+const ZIP_UNREADABLE_SHOWN = 3;
+
+/**
+ * 全部下載（ZIP）：不壓縮，結果不複製（ZIP 的 Blob 直接接上各列的結果，`zipBlobs`），只把每個結果讀一遍算 CRC；
+ * 打包幾百 MB、幾 GB 的結果也只多用一小段記憶體（2026-12-10 以前整份讀進來再組一份 ZIP，約是結果總和的三倍）。
+ * 要打包的列在按下時就定下來：打包中移除的列仍在這一份 ZIP 裡。
+ */
 export async function downloadZip(): Promise<void> {
-  const list = finishedItems(useQueue.getState().items);
+  const q = useQueue.getState();
+  if (q.zipping) return;
+  const list = finishedItems(q.items);
   if (!list.length) return;
   const names = zipEntryNames(list.map((it) => ({ name: it.name, kept: it.state === 'kept' })));
-  const entries = await Promise.all(
-    list.map(async (it, i) => ({
-      name: names[i],
-      data: await readAsBytes(it.result!),
-      level: 0 as const,
-    })),
-  );
-  const zip = zipFiles(entries, { level: 0 });
-  downloadBlob(new Blob([zip], { type: 'application/zip' }), S.zipName);
+  useQueue.setState((s) => ({
+    zipping: true,
+    note: zipNote && s.note === zipNote ? zipCovered : s.note,
+  }));
+  zipNote = null;
+  zipCovered = null;
+  try {
+    const zip = await zipBlobs(list.map((it, i) => ({ name: names[i], data: it.result! })));
+    downloadBlob(zip, S.zipName);
+  } catch {
+    /* 保留原檔的大檔，結果就是使用者的檔案：手機上過一陣子可能讀不到。逐列試讀，寫出讀不到的是哪幾列 */
+    const bad: string[] = [];
+    for (const it of list) if (!(await readable(it.result!))) bad.push(it.name);
+    zipNote = {
+      tone: 'danger',
+      text: bad.length
+        ? S.zipUnreadable(S.zipUnreadableNames(bad.slice(0, ZIP_UNREADABLE_SHOWN), bad.length))
+        : S.zipFailed,
+    };
+    zipCovered = useQueue.getState().note;
+    useQueue.setState({ note: zipNote });
+  } finally {
+    useQueue.setState({ zipping: false });
+  }
 }
