@@ -146,6 +146,24 @@ rank-chart、pair-maker、relation-chart 的專案檔（`savedAt` 以外）與�
 
 修正輪 `1d7a55b` 複查：a～g 全部通過。social-post 等圖時取消：改版前 15,069 ms、改版後 53 ms 回到「匯出 PNG」；取消後馬上再匯出只有 1 張結果卡，PNG 和存好後匯出的逐位元組相同，沒有提示、主控台 0 錯誤、0 個未處理的 rejection。card-print 卡片 PDF 與 char-cutin「匯出選取的一人」取消 31／37 ms，事後 25 秒沒有下載、再匯出只下載一份（這兩個改版前取消就已立刻生效，這次只是寫法和匯出面板一致）。clue-map 互動 HTML 存圖時關掉：產生次數改版前 1、改版後 0；開著時改版前產生 2 次、改版後 1 次。沒有在存的圖時，social-post PNG、map-fx PNG、gif-combiner GIF、char-cutin 單人匯出和 `9d7e891` 逐位元組相同，card-print PDF 只差 PDF 的隨機識別碼 4 位元組（改版前跑兩次也是）；卡住 30 秒、存圖失敗、壞圖、超過上限照舊；DESIGN.md 新增的文字和程式一致；e2e drop-wait、apply-save、card-print、char-cutin 42/42，vitest image-saves-wait、storage-pending 21/21。
 
+### 6.2 第三批：自動取色、範例圖按鈕、提示字照種類、pickFiles 讀檔、字型工具（2026-12-10；驗證者填）
+
+獨立驗證者 2026-12-10：受測 `b90714c`，對照 `45f2025`。腳本在 scratchpad 的 `up-1210b/verify-dropwait2/`（`cp*.cjs`、`bgm.cjs`、`nohang.cjs` 等）。沒有高、中；低 3（資訊與邊界，不修）。
+
+| 項目 | 結果 | 證據 |
+|---|---|---|
+| 重現與修好（自選 20 個入口，除 loading-maker 外和 e2e 不重複） | ✅ | 改版前馬上輸出都不含新內容，改版後和等好之後的輸出相同：配色卡換角色、加一張再換角色、貼上換照片（PNG 不同 → 逐位元組相同）；範例圖 bg-motion 兩個（專案檔 0／4 → 4／4、靜態 PNG 1,754 B 單色 → 118,210 B）、bg-remover、screenshot-fx 兩個、rpg-screenshot、room-zip（素材 0／7 → 7／7）；`pickFiles` 讀檔 id-ticket、polaroid、captcha-card；字型 relation-chart 大檔、scenario-editor TTC、loading-maker、foreground-frame、prose-card |
+| 防抖手感（D-m） | ✅ | 滾輪停下到取色 156～159 → 157～170 ms，拖曳中不變色、放開後 165～192 → 167～212 ms；沒換照片時整櫃與配色卡的 PNG、GIF、專案檔附的 7 個檔和改版前相同 |
+| 提示字照種類（D-o～D-q） | ✅ | 只有圖片時和改版前一字不差；只有字型「有字型還沒處理好」、只有音檔「有音檔還沒處理好」、混在一起「有檔案還沒處理好」；匯出面板「字型處理中」，按取消立刻回到可匯出、之後不輸出 |
+| 不會卡住 | ✅ | 壞字型、取消選檔、讀檔被拒絕、存圖失敗：存檔都在 1 秒內完成，沒有未處理的錯誤 |
+| 自己等自己 | ✅ | grep 新登記的範圍與 `imageSavesToWait`、`settled()` 的呼叫端，沒有在登記的工作裡等或輸出；會問使用者的兩條（relation-chart 5.7 MB 字型、scenario-editor TTC）詢問開著時擋住輸出，回答後存到含字型的檔；room-zip 的確認對話框開著時 Ctrl＋S 不被擋 |
+| `pickFiles` 的副作用（D-t） | ✅ | ai-fail、id-ticket、polaroid 開專案檔並把讀檔拉長：停用的按鈕、「處理中」、`aria-busy` 每 100 ms 的序列和改版前完全相同 |
+| Worker 產物（D-u） | ✅ | 17 個 Worker 檔和 `45f2025` 逐位元組相同，沒有帶 React |
+| 測試 | ✅ | e2e 18 組 545 項：543 通過、2 略過（bg-remover 要真的模型或 WebGPU）；vitest 全部 11,814 項通過、11 項略過；建置後的 THIRD_PARTY_NOTICES 相同 |
+| 版面、用詞 | ✅ | 等待中的匯出面板與 30 秒的提示 × 1280／390／360／320 × 淺深沒有橫向捲動、主控台沒有錯誤；「音檔」已登記在 DESIGN.md 第 5 節 |
+| 低（不修） | — | L1：不少 `pickFiles` 的呼叫端拿到檔案之後自己處理（例如 emotion-maker 的 `addImages` 自己解碼）沒有登記，這一段和改版前一樣不等，記在 TODO。L2：提示字取自「最近一次等到上限」的種類，字型卡死之後別的圖片也到上限時寫「檔案」，可以接受。L3：開專案檔後立刻存 PNG 兩邊都提示「還沒有顏色」（專案還在載入，不在範圍） |
+| D 項 | ✅ 同意 | D-m～D-v；建議 DESIGN 寫明 `PENDING_STALLED_NOTICE` 要在 `settled()` 回傳 false 之後讀（已補） |
+
 ## 7. 主控裁定
 
 - **來源**：使用者 2026-12-09 從內部改善的候選選了「套用後馬上匯出的同類問題」（pair-maker 的 D26 之後，obs-tachie、coc-sheet、height-board 還沒查）。
@@ -170,6 +188,24 @@ rank-chart、pair-maker、relation-chart 的專案檔（`savedAt` 以外）與�
   - 範例圖按鈕沒有一一盤點，放進 TODO 的候選。
 - **D 項**：D-a～D-l 同意。各工具的規格項：ai-fail D16、bg-motion D11、color-palette D33、polaroid D23、table-buttons D25、token-maker D68、icon-maker 第 14 項。
   D-a 的規則（回呼回傳的 promise 不可以等 `pageImageSaves()`；不是加圖的動作不回傳）與 D-l 的差異寫進 DESIGN.md。
+- PLAN 的這一列改 ✅，併入主線。
+
+### 7.2 第三批：自動取色、範例圖按鈕、提示字照種類、pickFiles 讀檔、字型工具（2026-12-10；主控填）
+
+- **來源**：使用者 2026-12-10 要把 TODO「內部改善」能做的全部做完，這是第 8.4 節留下的三點。
+- **做法同意**：
+  - color-palette 換照片時在同一次畫面更新裡取色（D-m）；
+  - 範例圖按鈕整段登記（D-n）；
+  - 登記的工作帶種類，提示字照種類寫，`PENDING_STALLED_NOTICE` 改成 getter（D-o～D-q）。
+- **主控追加，同意**：
+  - 全站的 `pickFiles` 登記讀檔（D-r、D-t）；
+  - `usePendingBusy`／`usePendingStatus` 搬到 `pendingHooks.ts`，Worker 不帶 React（D-u）；
+  - 用 `pickFiles` 上傳字型的 5 個工具整段登記（D-v）；
+  - 「音檔」登記在用詞表。
+- **低，不修**：
+  - `pickFiles` 的呼叫端自己處理的那段沒有登記的，記在 TODO（L1）；
+  - 提示字取最近一次的種類（L2）。
+- obs-tachie 開專案檔時第 3 步短暫「處理中」：主控接受（9.3.4），驗證者量到看得到的序列和改版前相同。
 - PLAN 的這一列改 ✅，併入主線。
 
 ## 8. 第二批：沒有對話框的加圖（2026-12-10）
