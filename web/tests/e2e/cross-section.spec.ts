@@ -457,7 +457,7 @@ test('拖曳設備時的快取：每一格和整張重畫逐像素相同（GM �
   tag: '@serial',
 }, async ({ page }) => {
   const errors = await open(page);
-  /* 霧丘洋館：一樓的餐廳改成祕密區域（PL 用時偽裝成牆）、大廳加一則備註、格線、樓層標示；畫面放大一點 */
+  /* 霧丘洋館：一樓的餐廳改成祕密區域（PL 用時偽裝成牆）、大廳加一則備註、格線、樓層標示 */
   const ids = await page.evaluate(() => {
     const h = (window as unknown as { __crossSection: CacheHook }).__crossSection;
     h.act.applySample('manor');
