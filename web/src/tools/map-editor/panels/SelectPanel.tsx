@@ -21,6 +21,7 @@ import { useEditor, usePrefs } from '../stores';
 import { S } from '../strings';
 import { PatternDetailFields, ShadowFields, StyleFields } from './fields';
 import { PatternPicker } from './PatternPicker';
+import { PropScope } from './PropScope';
 
 function Readout({ label, value }: { label: string; value: string }) {
   return (
@@ -70,95 +71,98 @@ export function SelectPanel() {
       </p>
     );
   const single = sel.count === 1;
+  /* 拖滑桿、色盤：按下到放開算一步；數字欄、色碼：到離開或 Enter 算一步（PropScope，F186） */
   return (
-    <div className="flex flex-col gap-3" data-testid="select-panel">
-      {single ? (
-        <>
-          <Readout label={S.sel.name} value={sel.name} />
-          <FieldRow columns={2}>
-            <Field label="X">
-              <NumberInput
-                value={sel.left}
-                onChange={() => {}}
-                onCommit={(v) => setSelectedPosition(eng, 'x', v)}
-                unit="px"
-                size="sm"
-              />
-            </Field>
-            <Field label="Y">
-              <NumberInput
-                value={sel.top}
-                onChange={() => {}}
-                onCommit={(v) => setSelectedPosition(eng, 'y', v)}
-                unit="px"
-                size="sm"
-              />
-            </Field>
-          </FieldRow>
-          <div className="grid grid-cols-3 gap-2">
-            <Readout label={S.sel.width} value={`${sel.width}`} />
-            <Readout label={S.sel.height} value={`${sel.height}`} />
-            <Readout label={S.sel.rotation} value={`${sel.angle}°`} />
-          </div>
-        </>
-      ) : (
-        <p className="text-sm text-muted" data-testid="sel-count">
-          {S.sel.count(sel.count)}
-        </p>
-      )}
-      {sel.styleable ? (
-        <Section title={S.sel.style} persistKey="map-editor:sel-style">
-          <StyleFields
-            values={{
-              fill: sel.fill,
-              stroke: sel.stroke,
-              strokeWidth: sel.strokeWidth,
-              strokeStyle: sel.strokeStyle,
-              lineJoin: sel.lineJoin,
-              lineCap: sel.lineCap,
-              cornerRadius: sel.cornerRadius,
-            }}
-            show={{
-              fill: true,
-              stroke: true,
-              width: true,
-              style: true,
-              joinCap: true,
-              radius: sel.hasRect,
-            }}
-            onFill={(v) => setSelectedFill(eng, v)}
-            onStroke={(v) => setSelectedStroke(eng, v)}
-            onStrokeWidth={(v) => setSelectedStrokeWidth(eng, v)}
-            onStrokeStyle={(v) => setSelectedStrokeStyle(eng, v)}
-            onJoin={(v) => setSelectedJoinCap(eng, 'strokeLineJoin', v)}
-            onCap={(v) => setSelectedJoinCap(eng, 'strokeLineCap', v)}
-            onRadius={(v) => setSelectedCornerRadius(eng, v)}
-          />
-        </Section>
-      ) : null}
-      {sel.patternKinds.map((k) => (
-        <PatternSection key={k} kind={k} />
-      ))}
-      <ShadowFields
-        value={{
-          enabled: !!sel.shadow,
-          color: sel.shadow?.color ?? pr.shadowColor,
-          blur: sel.shadow?.blur ?? pr.shadowBlur,
-          offsetX: sel.shadow?.offsetX ?? pr.shadowOffsetX,
-          offsetY: sel.shadow?.offsetY ?? pr.shadowOffsetY,
-        }}
-        onChange={(p) => {
-          const cur = {
+    <PropScope>
+      <div className="flex flex-col gap-3" data-testid="select-panel">
+        {single ? (
+          <>
+            <Readout label={S.sel.name} value={sel.name} />
+            <FieldRow columns={2}>
+              <Field label="X">
+                <NumberInput
+                  value={sel.left}
+                  onChange={() => {}}
+                  onCommit={(v) => setSelectedPosition(eng, 'x', v)}
+                  unit="px"
+                  size="sm"
+                />
+              </Field>
+              <Field label="Y">
+                <NumberInput
+                  value={sel.top}
+                  onChange={() => {}}
+                  onCommit={(v) => setSelectedPosition(eng, 'y', v)}
+                  unit="px"
+                  size="sm"
+                />
+              </Field>
+            </FieldRow>
+            <div className="grid grid-cols-3 gap-2">
+              <Readout label={S.sel.width} value={`${sel.width}`} />
+              <Readout label={S.sel.height} value={`${sel.height}`} />
+              <Readout label={S.sel.rotation} value={`${sel.angle}°`} />
+            </div>
+          </>
+        ) : (
+          <p className="text-sm text-muted" data-testid="sel-count">
+            {S.sel.count(sel.count)}
+          </p>
+        )}
+        {sel.styleable ? (
+          <Section title={S.sel.style} persistKey="map-editor:sel-style">
+            <StyleFields
+              values={{
+                fill: sel.fill,
+                stroke: sel.stroke,
+                strokeWidth: sel.strokeWidth,
+                strokeStyle: sel.strokeStyle,
+                lineJoin: sel.lineJoin,
+                lineCap: sel.lineCap,
+                cornerRadius: sel.cornerRadius,
+              }}
+              show={{
+                fill: true,
+                stroke: true,
+                width: true,
+                style: true,
+                joinCap: true,
+                radius: sel.hasRect,
+              }}
+              onFill={(v) => setSelectedFill(eng, v)}
+              onStroke={(v) => setSelectedStroke(eng, v)}
+              onStrokeWidth={(v) => setSelectedStrokeWidth(eng, v)}
+              onStrokeStyle={(v) => setSelectedStrokeStyle(eng, v)}
+              onJoin={(v) => setSelectedJoinCap(eng, 'strokeLineJoin', v)}
+              onCap={(v) => setSelectedJoinCap(eng, 'strokeLineCap', v)}
+              onRadius={(v) => setSelectedCornerRadius(eng, v)}
+            />
+          </Section>
+        ) : null}
+        {sel.patternKinds.map((k) => (
+          <PatternSection key={k} kind={k} />
+        ))}
+        <ShadowFields
+          value={{
             enabled: !!sel.shadow,
             color: sel.shadow?.color ?? pr.shadowColor,
             blur: sel.shadow?.blur ?? pr.shadowBlur,
             offsetX: sel.shadow?.offsetX ?? pr.shadowOffsetX,
             offsetY: sel.shadow?.offsetY ?? pr.shadowOffsetY,
-          };
-          setSelectedShadow(eng, { ...cur, ...p });
-        }}
-        persistKey="map-editor:sel-shadow"
-      />
-    </div>
+          }}
+          onChange={(p) => {
+            const cur = {
+              enabled: !!sel.shadow,
+              color: sel.shadow?.color ?? pr.shadowColor,
+              blur: sel.shadow?.blur ?? pr.shadowBlur,
+              offsetX: sel.shadow?.offsetX ?? pr.shadowOffsetX,
+              offsetY: sel.shadow?.offsetY ?? pr.shadowOffsetY,
+            };
+            setSelectedShadow(eng, { ...cur, ...p });
+          }}
+          persistKey="map-editor:sel-shadow"
+        />
+      </div>
+    </PropScope>
   );
 }

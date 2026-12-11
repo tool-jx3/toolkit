@@ -66,7 +66,7 @@ import {
 } from './cells';
 import { createDecorInstance, decorName, setDecorLoadedHandler, setUserDecors } from './decor';
 import { renderRegion } from './export';
-import { History, type Snapshot } from './history';
+import { type GestureKind, History, type Snapshot } from './history';
 import { asPreview, Hud } from './hud';
 import { type MapObj, mapLayers, setupFabric, snapshotWorldPosition } from './objects';
 import {
@@ -168,6 +168,11 @@ export class MapEngine {
   /** 物件改了就加一（自動牆的點陣快取；VTT 的牆與光源改了不算） */
   private contentRev = 0;
   private vttPushing = false;
+  /**
+   * 屬性欄裡有焦點的輸入欄或滑桿（PropScope 設定；2026-12-10，D73）：這時的修改從第一個開始算一個鍵盤的手勢，
+   * 離開那個控制項或按 Enter 時記成一步。
+   */
+  private keyTarget: Element | null = null;
   private scanCache: { rev: number; raster: ScanRaster } | null = null;
   /** 存檔、狀態列的通知 */
   onDirty: (() => void) | null = null;
@@ -264,6 +269,7 @@ export class MapEngine {
     if (this.disposed) return;
     this.disposed = true;
     this.history.dispose();
+    this.keyTarget = null;
     for (const u of this.unsubs) u();
     setPatternLoadedHandler(null);
     setDecorLoadedHandler(null);
@@ -492,10 +498,39 @@ export class MapEngine {
     }
   }
 
-  pushDebounced(name: string): void {
-    this.history.pushDebounced(name);
-    setEditor({ canUndo: true });
+  /**
+   * 屬性欄的修改（規格 F186，2026-12-10 D73）：按下到放開（滑鼠、觸控）、或在輸入欄與滑桿上用鍵盤（到離開那個控制項或按 Enter）
+   * 算一步；都不是時（吸管取的色、上傳的圖樣、鍵盤操作開關與選單、Ctrl＋B）一下一步。以前是同名的停 0.5 秒才記（pushDebounced）。
+   */
+  pushLive(name: string): void {
+    const t = this.keyTarget;
+    /* 還按著時（手勢被別的步驟先記下來了）History 重開按下的手勢，不當成鍵盤的 */
+    const h = this.history;
+    if (!h.gestureKind && !h.pointerHeld && t?.isConnected) h.beginGesture('key');
+    h.pushLive(name);
+    setEditor({ canUndo: h.canUndo });
     this.onDirty?.();
+  }
+
+  /** 手勢開始（PropScope：在屬性欄按下）；開著的手勢先記下來 */
+  beginGesture(kind: GestureKind): void {
+    this.history.beginGesture(kind);
+    setEditor({ canUndo: this.history.canUndo });
+  }
+
+  /** 手勢結束（放開、離開欄位、Enter）：有修改時記成一步；給 kind 時只結束那一種 */
+  endGesture(kind?: GestureKind): void {
+    this.history.endGesture(kind);
+    setEditor({ canUndo: this.history.canUndo });
+  }
+
+  /**
+   * 屬性欄裡有焦點的輸入欄或滑桿（沒有時 null）。換了（離開、焦點移到別的控制項）時結束鍵盤的手勢——
+   * 有焦點的元素被拿掉時瀏覽器不送 blur（例：Esc 關掉調色盤），焦點回到色塊時也在這裡結束。
+   */
+  setKeyTarget(el: Element | null): void {
+    if (el !== this.keyTarget) this.endGesture('key');
+    this.keyTarget = el;
   }
 
   /** 方向鍵的連按：看按鍵的時間（at＝鍵盤事件的 timeStamp）併成一步（History.pushRepeat） */

@@ -1,7 +1,7 @@
 /**
  * 選取物件與圖層的操作（規格 1.4、1.12、1.13）：群組、解散、布林運算、複製、顯示、鎖定、疊放順序、刪除、
  * 重新命名、圖層的選取與排序，以及選取工具時改樣式、陰影、圖樣、不透明度、混合模式、文字樣式。
- * 每個操作記一步復原（連續的修改用 pushDebounced）。
+ * 每個操作記一步復原（屬性欄的修改用 pushLive：按下到放開、或在輸入欄裡到離開或 Enter 算一步）。
  */
 import {
   ActiveSelection,
@@ -450,7 +450,8 @@ export function setSelectedPosition(eng: MapEngine, axis: 'x' | 'y', value: numb
   applyPatternOrigin(o);
   eng.canvas.requestRenderAll();
   eng.queueSync();
-  eng.push(axis === 'x' ? S.hist.moveX(o._layerName ?? '') : S.hist.moveY(o._layerName ?? ''));
+  /* 數字欄的確定（Enter、離開、↑↓）：在欄裡連按 ↑↓ 到離開或 Enter 才記一步（2026-12-10，D74 ⑤） */
+  eng.pushLive(axis === 'x' ? S.hist.moveX(o._layerName ?? '') : S.hist.moveY(o._layerName ?? ''));
 }
 
 /* ---------- 圖層面板（F160～F167） ---------- */
@@ -561,7 +562,7 @@ export function setSelectedFill(eng: MapEngine, hex8: string): void {
   if (!targets.length) return;
   for (const o of targets) o.set({ fill: rgbaOf(hex, alpha), dirty: true });
   eng.canvas.requestRenderAll();
-  eng.pushDebounced(S.hist.fillColor);
+  eng.pushLive(S.hist.fillColor);
 }
 
 export function setSelectedStroke(eng: MapEngine, hex8: string): void {
@@ -570,7 +571,7 @@ export function setSelectedStroke(eng: MapEngine, hex8: string): void {
   if (!targets.length) return;
   for (const o of targets) o.set({ stroke: rgbaOf(hex, alpha), dirty: true });
   eng.canvas.requestRenderAll();
-  eng.pushDebounced(S.hist.strokeColor);
+  eng.pushLive(S.hist.strokeColor);
 }
 
 export function setSelectedStrokeWidth(eng: MapEngine, w: number): void {
@@ -582,7 +583,7 @@ export function setSelectedStrokeWidth(eng: MapEngine, w: number): void {
   }
   eng.canvas.requestRenderAll();
   eng.queueSync();
-  eng.pushDebounced(S.hist.strokeWidth);
+  eng.pushLive(S.hist.strokeWidth);
 }
 
 export function setSelectedStrokeStyle(eng: MapEngine, style: StrokeStyle): void {
@@ -605,7 +606,7 @@ export function setSelectedJoinCap(
   for (const o of targets) o.set({ [prop]: v, dirty: true });
   eng.canvas.requestRenderAll();
   eng.queueSync();
-  eng.pushDebounced(prop === 'strokeLineJoin' ? S.hist.lineJoin : S.hist.lineCap);
+  eng.pushLive(prop === 'strokeLineJoin' ? S.hist.lineJoin : S.hist.lineCap);
 }
 
 export function setSelectedCornerRadius(eng: MapEngine, r: number): void {
@@ -614,7 +615,7 @@ export function setSelectedCornerRadius(eng: MapEngine, r: number): void {
   for (const o of targets) o.set({ rx: r, ry: r, dirty: true });
   eng.canvas.requestRenderAll();
   eng.queueSync();
-  eng.pushDebounced(S.hist.cornerRadius);
+  eng.pushLive(S.hist.cornerRadius);
 }
 
 export function setSelectedOpacity(eng: MapEngine, v: number): void {
@@ -623,7 +624,7 @@ export function setSelectedOpacity(eng: MapEngine, v: number): void {
   for (const o of targets) o.set({ opacity: v });
   eng.canvas.requestRenderAll();
   eng.queueSync();
-  eng.pushDebounced(S.hist.opacity);
+  eng.pushLive(S.hist.opacity);
 }
 
 export function setSelectedBlend(eng: MapEngine, v: string): void {
@@ -666,7 +667,7 @@ export function setSelectedShadow(eng: MapEngine, v: ShadowValue): void {
   }
   eng.canvas.requestRenderAll();
   eng.queueSync();
-  eng.pushDebounced(S.hist.shadow);
+  eng.pushLive(S.hist.shadow);
 }
 
 export function selectedShadowSource(eng: MapEngine): MapObj | null {
@@ -721,7 +722,7 @@ export function setSelectedPattern(
   if (!entries.length) return;
   for (const t of entries) applyPatternStateToTarget(t, isFillKind(kind), state);
   eng.canvas.requestRenderAll();
-  eng.pushDebounced(S.hist.selPattern(label));
+  eng.pushLive(S.hist.selPattern(label));
 }
 
 export function setSelectedPatternDetail(
@@ -756,7 +757,7 @@ export function setSelectedPatternDetail(
         : field === 'rot'
           ? S.hist.selRotation(label)
           : S.hist.selScale(label);
-  eng.pushDebounced(name);
+  eng.pushLive(name);
 }
 
 /* ---------- 文字（F151～F154） ---------- */
@@ -784,7 +785,7 @@ function applyText(eng: MapEngine, style: Record<string, unknown>, hist: string)
   void eng.ensureTextFonts(t.obj);
   setEditor({ textStyle: textStyleOf(t.obj) });
   eng.queueSync();
-  eng.pushDebounced(hist);
+  eng.pushLive(hist);
   return true;
 }
 

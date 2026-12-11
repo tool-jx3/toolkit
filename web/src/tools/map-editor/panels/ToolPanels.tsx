@@ -47,6 +47,7 @@ import {
 import { S } from '../strings';
 import { PatternDetailFields, ShadowFields, type ShadowValues, StyleFields } from './fields';
 import { PatternPicker } from './PatternPicker';
+import { PropScope } from './PropScope';
 
 const patch = (p: Partial<Prefs>) => usePrefs.getState().patch(p);
 
@@ -585,69 +586,71 @@ export function TextPanel() {
     />
   );
   return (
-    <div className="flex flex-col gap-3" data-testid="text-panel">
-      <p className="text-xs text-muted">{S.text.hint}</p>
-      <Field label={S.text.font}>
-        <Select
-          value={fontValue}
-          onValueChange={(f) => {
-            patch({ textFont: f });
-            if (eng) setTextFont(eng, f);
-          }}
-          options={FONT_OPTIONS}
-          size="sm"
-        />
-      </Field>
-      <Field label={S.text.size}>
-        <NumberInput
-          value={Math.round(ts?.fontSize ?? pr.textSize)}
-          onChange={(v) => {
-            patch({ textSize: v });
-            if (eng) setTextSize(eng, v);
-          }}
-          min={6}
-          max={500}
-          unit="px"
-        />
-      </Field>
-      <Field label={S.text.style}>
-        <div className="flex gap-1">
-          {styleBtn('bold', <Bold />, `${S.text.bold}（Ctrl＋B）`)}
-          {styleBtn('italic', <Italic />, `${S.text.italic}（Ctrl＋I）`)}
-          {styleBtn('underline', <Underline />, `${S.text.underline}（Ctrl＋U）`)}
-          {styleBtn('linethrough', <Strikethrough />, S.text.linethrough)}
-        </div>
-      </Field>
-      <Field label={S.text.fill}>
-        <ColorField
-          value={joinAlpha(look.fill, look.fillOpacity)}
-          onChange={(v) => {
-            const { hex, alpha } = splitAlpha(v);
-            setLook({ fill: hex, fillOpacity: alpha });
-          }}
-          alpha
-          eyedropper
-        />
-      </Field>
-      <Field label={S.text.stroke}>
-        <ColorField
-          value={joinAlpha(look.stroke, look.strokeOpacity)}
-          onChange={(v) => {
-            const { hex, alpha } = splitAlpha(v);
-            setLook({ stroke: hex, strokeOpacity: alpha });
-          }}
-          alpha
-        />
-      </Field>
-      <Field label={S.text.strokeWidth}>
-        <NumberInput
-          value={look.strokeWidth}
-          onChange={(strokeWidth) => setLook({ strokeWidth })}
-          min={0}
-          max={100}
-          unit="px"
-        />
-      </Field>
-    </div>
+    <PropScope>
+      <div className="flex flex-col gap-3" data-testid="text-panel">
+        <p className="text-xs text-muted">{S.text.hint}</p>
+        <Field label={S.text.font}>
+          <Select
+            value={fontValue}
+            onValueChange={(f) => {
+              patch({ textFont: f });
+              if (eng) setTextFont(eng, f);
+            }}
+            options={FONT_OPTIONS}
+            size="sm"
+          />
+        </Field>
+        <Field label={S.text.size}>
+          <NumberInput
+            value={Math.round(ts?.fontSize ?? pr.textSize)}
+            onChange={(v) => {
+              patch({ textSize: v });
+              if (eng) setTextSize(eng, v);
+            }}
+            min={6}
+            max={500}
+            unit="px"
+          />
+        </Field>
+        <Field label={S.text.style}>
+          <div className="flex gap-1">
+            {styleBtn('bold', <Bold />, `${S.text.bold}（Ctrl＋B）`)}
+            {styleBtn('italic', <Italic />, `${S.text.italic}（Ctrl＋I）`)}
+            {styleBtn('underline', <Underline />, `${S.text.underline}（Ctrl＋U）`)}
+            {styleBtn('linethrough', <Strikethrough />, S.text.linethrough)}
+          </div>
+        </Field>
+        <Field label={S.text.fill}>
+          <ColorField
+            value={joinAlpha(look.fill, look.fillOpacity)}
+            onChange={(v) => {
+              const { hex, alpha } = splitAlpha(v);
+              setLook({ fill: hex, fillOpacity: alpha });
+            }}
+            alpha
+            eyedropper
+          />
+        </Field>
+        <Field label={S.text.stroke}>
+          <ColorField
+            value={joinAlpha(look.stroke, look.strokeOpacity)}
+            onChange={(v) => {
+              const { hex, alpha } = splitAlpha(v);
+              setLook({ stroke: hex, strokeOpacity: alpha });
+            }}
+            alpha
+          />
+        </Field>
+        <Field label={S.text.strokeWidth}>
+          <NumberInput
+            value={look.strokeWidth}
+            onChange={(strokeWidth) => setLook({ strokeWidth })}
+            min={0}
+            max={100}
+            unit="px"
+          />
+        </Field>
+      </div>
+    </PropScope>
   );
 }

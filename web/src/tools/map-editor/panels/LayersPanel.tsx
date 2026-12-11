@@ -56,6 +56,7 @@ import {
 import { getEngine } from '../runtime';
 import { type LayerRow, setEditor, useEditor } from '../stores';
 import { S } from '../strings';
+import { PropScope } from './PropScope';
 
 const KIND_ICONS: Record<LayerRow['kind'], ReactNode> = {
   cell: <Grid3x3 />,
@@ -354,27 +355,29 @@ export function LayersPanel({ className }: { className?: string }) {
           <p className="px-2 py-4 text-center text-sm text-muted">{S.layers.empty}</p>
         )}
       </div>
-      <div className="flex flex-col gap-2 border-t border-border pt-2">
-        <Field label={S.layers.opacity}>
-          <Slider
-            value={Math.round((sel?.opacity ?? 1) * 100)}
-            onChange={(v) => eng && setSelectedOpacity(eng, v / 100)}
-            min={0}
-            max={100}
-            unit="%"
-            disabled={!sel}
-          />
-        </Field>
-        <Field label={S.layers.blend}>
-          <Select
-            value={sel?.blend ?? 'source-over'}
-            onValueChange={(v) => eng && setSelectedBlend(eng, v)}
-            options={BLEND_OPTIONS}
-            size="sm"
-            disabled={!sel}
-          />
-        </Field>
-      </div>
+      <PropScope>
+        <div className="flex flex-col gap-2 border-t border-border pt-2">
+          <Field label={S.layers.opacity}>
+            <Slider
+              value={Math.round((sel?.opacity ?? 1) * 100)}
+              onChange={(v) => eng && setSelectedOpacity(eng, v / 100)}
+              min={0}
+              max={100}
+              unit="%"
+              disabled={!sel}
+            />
+          </Field>
+          <Field label={S.layers.blend}>
+            <Select
+              value={sel?.blend ?? 'source-over'}
+              onValueChange={(v) => eng && setSelectedBlend(eng, v)}
+              options={BLEND_OPTIONS}
+              size="sm"
+              disabled={!sel}
+            />
+          </Field>
+        </div>
+      </PropScope>
       <ContextMenu state={menu} onClose={() => setMenu(null)} aria-label={S.context.label} />
     </aside>
   );
