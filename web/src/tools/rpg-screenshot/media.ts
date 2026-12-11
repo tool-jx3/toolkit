@@ -81,8 +81,15 @@ export const loadBackgroundFiles = (files: readonly File[]) =>
 export const loadFaceFiles = (files: readonly File[]) =>
   pageImageSaves().track(loadFiles(files, setFace, S.faceFailed, S.faceApplied));
 
-/** 範例圖：示意場景畫成 960 × 540 的 PNG，當背景圖 */
-export async function loadSampleBackground(): Promise<BatchNotice | null> {
+/**
+ * 範例圖：示意場景畫成 960 × 540 的 PNG，當背景圖。畫圖、存圖、換上的這段登記在 pageImageSaves
+ * （按下之後馬上匯出、複製、存專案檔時等它；2026-12-10，第三批）。
+ */
+export function loadSampleBackground(): Promise<BatchNotice | null> {
+  return pageImageSaves().track(loadSampleBackgroundNow());
+}
+
+async function loadSampleBackgroundNow(): Promise<BatchNotice | null> {
   try {
     const svg = STAGE_SCENE_SVG.replace('<svg ', '<svg width="960" height="540" ');
     const bmp = await loadImage(new Blob([svg], { type: 'image/svg+xml' }));

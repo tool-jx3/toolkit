@@ -14,6 +14,10 @@
  * - qr-maker：換中間的圖 → 馬上 Ctrl＋S；
  * - 讀不了的檔：馬上存專案檔不會卡住（不等、不提示）；
  * - social-post：等的時候按匯出面板的「取消」馬上回到可以匯出，存好之後也不輸出（驗證後的修正）。
+ *
+ * 第三批（2026-12-10）：
+ * - color-palette：配色卡換照片 → 馬上存 PNG，自動取色也是新照片的（以前取色晚 0.15 秒，存的圖照片新、顏色舊）；
+ * - 範例圖按鈕：color-palette「載入範例」、map-fx「範例地圖」→ 馬上存專案檔（以前畫圖、轉檔那段沒有登記，存到的沒有範例圖）。
  */
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
@@ -267,5 +271,68 @@ test('social-post：選照片之後馬上匯出、在「圖片處理中」時取
   await slow(page, false);
   await panel.getByRole('button', { name: '匯出 PNG' }).click();
   await expect(page.getByTestId('export-result')).toBeVisible({ timeout: 30_000 });
+  expect(errors).toEqual([]);
+});
+
+/* ---------- 第三批（2026-12-10）：配色卡的自動取色、範例圖按鈕 ---------- */
+
+test('color-palette：配色卡換照片之後馬上存 PNG，照片與自動取的顏色都是新照片的', async ({
+  page,
+}) => {
+  const errors = await open(page, 'color-palette', '角色配色條產生器');
+  await page.getByRole('radio', { name: /^配色卡/ }).click();
+  const col = page.getByRole('region', { name: '第 1 張' });
+  await col.getByRole('radio', { name: '照片' }).click();
+  const hexes = () =>
+    page
+      .getByTestId('card-swatches-0')
+      .locator('button')
+      .evaluateAll((els) => els.map((e) => e.getAttribute('data-hex')));
+  const choose = async (name: string, buffer: Buffer) => {
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      col.getByRole('button', { name: '選擇照片', exact: true }).click(),
+    ]);
+    await chooser.setFiles([file(name, buffer)]);
+  };
+  const savePng = () =>
+    downloaded(page, () => page.getByRole('button', { name: '存成 PNG', exact: true }).click());
+  /* 第一張：紅、藍兩半（150 × 150：取色時不必縮小，只有兩色） */
+  await choose('red-blue.png', await png(150, 150, [224, 48, 48], [48, 80, 224]));
+  await expect.poll(hexes).toEqual(['#3050e0', '#e03030']);
+  const first = await savePng();
+  /* 存圖拉長時換成黃、綠兩半，馬上存 PNG */
+  await slow(page, true);
+  await choose('yellow-green.png', await png(150, 150, [230, 200, 40], [40, 160, 70]));
+  const now = await savePng();
+  await slow(page, false);
+  await expect.poll(hexes).toEqual(['#28a046', '#e6c828']);
+  const later = await savePng();
+  expect(same(first, later)).toBe(false);
+  expect(same(now, later)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('範例圖按鈕：color-palette「載入範例」之後馬上存專案檔，專案檔裡有範例角色與立繪', async ({
+  page,
+}) => {
+  const errors = await open(page, 'color-palette', '角色配色條產生器');
+  await page.getByRole('radio', { name: /^色票櫃/ }).click();
+  await slow(page, true);
+  await page.getByRole('button', { name: '載入範例', exact: true }).click();
+  const zip = unzipProject(await saveProject(page));
+  const images = zip.data.bars.filter((b: { image: unknown }) => b.image);
+  expect(images).toHaveLength(6);
+  expect(zip.files).toHaveLength(6);
+  expect(errors).toEqual([]);
+});
+
+test('範例圖按鈕：map-fx「範例地圖」之後馬上存專案檔，專案檔裡有範例地圖', async ({ page }) => {
+  const errors = await open(page, 'map-fx', '地圖演出產生器');
+  await slow(page, true);
+  await page.getByRole('button', { name: '範例地圖', exact: true }).first().click();
+  const zip = unzipProject(await saveProject(page));
+  expect(zip.files).toHaveLength(1);
+  expect(JSON.stringify(zip.data)).toContain('範例：霧澤療養院一樓');
   expect(errors).toEqual([]);
 });

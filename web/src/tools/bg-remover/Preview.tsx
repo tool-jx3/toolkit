@@ -218,7 +218,11 @@ function LoadArea({ model }: { model: ModelCache }) {
         onClick={async () => {
           setBusy(true);
           try {
-            await addAndReport(await demoFiles(S.demoNames), model);
+            /*
+             * 畫範例圖、轉檔也登記在 pageImageSaves（按下之後馬上存專案檔、匯出時等它；2026-12-10，第三批）。
+             * 畫好之後 addAndReport 在同一輪接著登記加進清單的那段，中間不會空出來
+             */
+            await addAndReport(await pageImageSaves().track(demoFiles(S.demoNames)), model);
           } finally {
             setBusy(false);
           }
