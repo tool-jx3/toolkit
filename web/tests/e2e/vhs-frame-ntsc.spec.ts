@@ -4,6 +4,7 @@
  * - 比較原圖：預覽右邊是原圖、分割線可以拖曳與用鍵盤移動、匯出的 PNG 和沒開比較時逐位元組相同、沒有照片時停用；
  * - 樣子：套用後按鈕按下、一步復原；
  * - 螢光粉遮罩：匯出的 PNG 每 3 px 一組紅綠藍；光暈；
+ * - 2026-12-10：映像管開著（數位攝影關著）時暫停的預覽＝匯出的 PNG（乾淨的 CRT、輕微的錄影帶、CRT 光柵）、GIF 動畫模式暫停的那一格＝匯出的 APNG 的那一格（@serial）；
  * - 數位攝影、NTSC 訊號：打開後匯出的 PNG 和沒開時不同、兩次匯出逐位元組相同；GIF 照樣 24 格（@serial）；
  * - Screen Loop：綠點拖曳與方向鍵移動消失點（拖曳一次算一步復原）、GIF 24 格（@serial）；
  * - 第 2 版的自動儲存與專案檔照讀（新的設定是預設）；
@@ -15,7 +16,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
 import { parseGif } from '../helpers/gif';
-import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
+import { composeApng, decodePixels, parseApng, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('vhs-frame') ?? { id: 'vhs-frame', status: 'next' })}/`;
 const STORAGE_KEY = 'trpg-toolkit:vhs-frame';
@@ -101,7 +102,7 @@ async function openSection(page: Page, title: string) {
   if ((await btn.getAttribute('aria-expanded')) === 'false') await btn.click();
 }
 
-async function exportFile(page: Page, format: 'PNG' | 'GIF') {
+async function exportFile(page: Page, format: 'PNG' | 'GIF' | 'APNG') {
   const panel = exportPanel(page);
   await panel.getByRole('radio', { name: format, exact: true }).click();
   await panel.getByRole('button', { name: `匯出 ${format}` }).click();
@@ -276,6 +277,81 @@ test('螢光粉遮罩：PNG 每 3 px 一組紅綠藍；光暈讓亮塊旁邊變�
   };
   /* 白塊（x 768～1024、y 192～384）左邊外面 */
   expect(lum(after, 740, 290)).toBeGreaterThan(lum(before, 740, 290));
+  expect(errors).toEqual([]);
+});
+
+/** 畫面上的畫布（暫停的預覽）的 RGBA */
+async function shownRgba(page: Page): Promise<Uint8Array> {
+  const b64 = await canvas(page).evaluate((el) => {
+    const c = el as HTMLCanvasElement;
+    const d = c.getContext('2d')?.getImageData(0, 0, c.width, c.height).data;
+    if (!d) return '';
+    let bin = '';
+    for (let i = 0; i < d.length; i += 0x8000)
+      bin += String.fromCharCode(...d.subarray(i, i + 0x8000));
+    return btoa(bin);
+  });
+  return new Uint8Array(Buffer.from(b64, 'base64'));
+}
+
+/** 不同的值有幾個（長度不同時 -1） */
+const differing = (a: Uint8Array, b: Uint8Array) => {
+  if (a.length !== b.length) return -1;
+  let n = 0;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n++;
+  return n;
+};
+
+test('暫停的預覽＝匯出的 PNG：映像管的遮罩與光暈開著、數位攝影關著（F44、D58）', {
+  tag: '@serial',
+}, async ({ page }) => {
+  test.setTimeout(240_000);
+  const errors = await open(page);
+  await loadPhoto(page);
+  /* 改版前看得到的畫布畫過前幾格之後（暗角、玻璃反光的漸層），遮罩與光暈差 1～2 階：每個樣子都先停在別的時間再停到 t */
+  for (const [name, t] of [
+    ['乾淨的 CRT', 4.9],
+    ['輕微的錄影帶', 2.5],
+    ['CRT 光柵（EP 錄影帶）', 7.25],
+  ] as const) {
+    await looks(page).getByRole('button', { name, exact: true }).click();
+    await expect(looks(page).getByRole('button', { name, exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect((await doc(page)).crt.glow).toBeGreaterThan(0);
+    await seek(page, 1);
+    await seek(page, t);
+    const shown = await shownRgba(page);
+    const png = readPng(await exportFile(page, 'PNG'));
+    expect(differing(shown, png.data), `${name} ${t} 秒`).toBe(0);
+  }
+  /*
+   * GIF 動畫模式照舊直接畫在看得到的畫布上（F40）：動畫的匯出整段重用一張畫布，第 2 格以後畫在畫過前一格的畫布上，
+   * 暫停在第 7 格的預覽＝匯出的 APNG 的第 7 格（改成新的畫布的話會差 1～2 階）
+   */
+  const apng = composeApng(parseApng(await exportFile(page, 'APNG')));
+  await page.getByRole('radio', { name: /^GIF 動畫/ }).click();
+  await expect(canvas(page)).toHaveAttribute('data-mode', 'gif');
+  await page.evaluate(() =>
+    (window as unknown as { __vhsFrame: { seek: (t: number, m: string) => void } }).__vhsFrame.seek(
+      0.09 * 7,
+      'gif',
+    ),
+  );
+  await expect(canvas(page)).toHaveAttribute('data-frame', '7');
+  /* 播放中（自動播）畫的那一張也可能是第 7 格：等暫停生效（暫停的那一次重畫和它在同一次更新裡） */
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (
+            window as unknown as { __vhsFrame: { screen: () => { playing: boolean } } }
+          ).__vhsFrame.screen().playing,
+      ),
+    )
+    .toBe(false);
+  expect(differing(await shownRgba(page), apng[7])).toBe(0);
   expect(errors).toEqual([]);
 });
 

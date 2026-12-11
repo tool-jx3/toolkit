@@ -8,6 +8,10 @@ import {
   isMouseWheel,
   isOffscreen,
   toCanvas,
+  wheelPixels,
+  wheelZoomFactor,
+  ZOOM_MAX,
+  ZOOM_MIN,
   zoomAt,
 } from '@/tools/family-tree/editor/view';
 import { exampleBoard } from '@/tools/family-tree/model/example';
@@ -287,5 +291,99 @@ describe('畫布的平移縮放', () => {
     expect(isMouseWheel({ deltaMode: 0, deltaX: 0, deltaY: 100, shiftKey: false })).toBe(true);
     expect(isMouseWheel({ deltaMode: 0, deltaX: 0, deltaY: 100, shiftKey: true })).toBe(false);
     expect(isMouseWheel({ deltaMode: 0, deltaX: 2, deltaY: 30, shiftKey: false })).toBe(false);
+  });
+
+  /* 2026-12-10：依位移量連續縮放（規格 F52、D37） */
+  const wheel = (o: Partial<Parameters<typeof wheelZoomFactor>[0]>) =>
+    wheelZoomFactor({
+      deltaMode: 0,
+      deltaX: 0,
+      deltaY: 0,
+      shiftKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      ...o,
+    });
+
+  it('滾輪的位移換成 px：以行計 3 行＝100 px、以頁計一頁＝一格 100 px', () => {
+    expect(wheelPixels(3, 1)).toBeCloseTo(100, 10);
+    expect(wheelPixels(-1, 2)).toBe(-100);
+    expect(wheelPixels(-7.5, 0)).toBe(-7.5);
+  });
+
+  it('滑鼠滾輪：一格（100 px、3 行）× 1.1，依位移量算格數、至少一格、最多三格；有沒有按 Ctrl 都一樣', () => {
+    expect(wheel({ deltaY: -100 })).toBe(1.1);
+    expect(wheel({ deltaY: 100 })).toBe(1 / 1.1);
+    expect(wheel({ deltaY: -100, ctrlKey: true })).toBe(1.1);
+    expect(wheel({ deltaY: -100, metaKey: true })).toBe(1.1);
+    expect(wheel({ deltaY: -3, deltaMode: 1 })).toBeCloseTo(1.1, 12);
+    expect(wheel({ deltaY: -3, deltaMode: 1, ctrlKey: true })).toBeCloseTo(1.1, 12);
+    /* 一格不到 100 px 的環境（一次 53 px）照舊一格 */
+    expect(wheel({ deltaY: -53 })).toBe(1.1);
+    expect(wheel({ deltaY: -1, deltaMode: 1 })).toBe(1.1);
+    /* 一次兩格（120 px、合併的 200 px）照位移量 */
+    expect(wheel({ deltaY: -120 })).toBeCloseTo(1.1 ** 1.2, 12);
+    expect(wheel({ deltaY: 200 })).toBeCloseTo(1.1 ** -2, 12);
+    /* 以頁計（Windows 的「一次捲動一個畫面」）：一頁一格，和以前相同（主控 2026-12-10 裁定） */
+    expect(wheel({ deltaY: -1, deltaMode: 2 })).toBe(1.1);
+    expect(wheel({ deltaY: 1, deltaMode: 2, ctrlKey: true })).toBe(1 / 1.1);
+    /* 一個事件最多三格 */
+    expect(wheel({ deltaY: 1000 })).toBeCloseTo(1.1 ** -3, 12);
+    expect(wheel({ deltaY: -5, deltaMode: 2 })).toBeCloseTo(1.1 ** 3, 12);
+  });
+
+  it('觸控板捏合（Ctrl＋小位移）：e^(−px × 0.01) 連續，一次最多一格；觸控板捲動是平移', () => {
+    expect(wheel({ deltaY: -2, ctrlKey: true })).toBeCloseTo(Math.exp(0.02), 12);
+    expect(wheel({ deltaY: 7.5, ctrlKey: true })).toBeCloseTo(Math.exp(-0.075), 12);
+    expect(wheel({ deltaY: -0.5, metaKey: true })).toBeCloseTo(Math.exp(0.005), 12);
+    /* 捏合 10 次（每次 −2）＝ e^0.2，每次的變化 < 2.1% */
+    let s = 1;
+    for (let i = 0; i < 10; i++) {
+      const f = wheel({ deltaY: -2, ctrlKey: true }) ?? 0;
+      expect(f - 1).toBeLessThan(0.021);
+      s *= f;
+    }
+    expect(s).toBeCloseTo(Math.exp(0.2), 10);
+    /* 捏合一次最多一格（約 9.5 px 起）；按著 Ctrl 的大位移（觸控板斜著捲）也是 */
+    expect(wheel({ deltaY: -9, ctrlKey: true })).toBeCloseTo(Math.exp(0.09), 12);
+    expect(wheel({ deltaY: -9.6, ctrlKey: true })).toBe(1.1);
+    expect(wheel({ deltaY: -49.9, ctrlKey: true })).toBe(1.1);
+    expect(wheel({ deltaY: 30, ctrlKey: true })).toBe(1 / 1.1);
+    expect(wheel({ deltaX: 5, deltaY: -400, ctrlKey: true })).toBe(1.1);
+    /* 沒有直向位移：不縮放 */
+    expect(wheel({ deltaX: 30, ctrlKey: true })).toBe(1);
+    expect(wheel({ deltaX: 3, deltaMode: 1 })).toBe(1);
+    /* 不是縮放（平移） */
+    expect(wheel({ deltaX: 20, deltaY: 10 })).toBeNull();
+    expect(wheel({ deltaY: 30 })).toBeNull();
+    expect(wheel({ deltaY: 100, shiftKey: true })).toBeNull();
+  });
+
+  it('按著 Ctrl 時倍率對位移量單調：−0.5～−1000 px 不減、＋0.5～＋1000 px 不增；捏合與滑鼠的交界（50 px）都是一格', () => {
+    for (const sign of [-1, 1]) {
+      let prev = 1;
+      for (let a = 0.5; a <= 1000; a += 0.5) {
+        const f = wheel({ deltaY: sign * a, ctrlKey: true }) ?? 0;
+        if (sign < 0) expect(f).toBeGreaterThanOrEqual(prev);
+        else expect(f).toBeLessThanOrEqual(prev);
+        prev = f;
+      }
+      expect(prev).toBeCloseTo(1.1 ** (-sign * 3), 12);
+    }
+    expect(wheel({ deltaY: -49.9, ctrlKey: true })).toBe(wheel({ deltaY: -50, ctrlKey: true }));
+    expect(wheel({ deltaY: 49.9, ctrlKey: true })).toBe(wheel({ deltaY: 50, ctrlKey: true }));
+  });
+
+  it('連續縮放的上下限照舊（12%～250%），指標下的點不動', () => {
+    let v = { s: 1, tx: 30, ty: 40 };
+    const at = toCanvas(v, 300, 200);
+    for (let i = 0; i < 200; i++)
+      v = zoomAt(v, wheel({ deltaY: -3, ctrlKey: true }) ?? 1, 300, 200);
+    expect(v.s).toBe(ZOOM_MAX);
+    const p = toCanvas(v, 300, 200);
+    expect(p.x).toBeCloseTo(at.x, 9);
+    expect(p.y).toBeCloseTo(at.y, 9);
+    for (let i = 0; i < 200; i++) v = zoomAt(v, wheel({ deltaY: 100 }) ?? 1, 300, 200);
+    expect(v.s).toBe(ZOOM_MIN);
   });
 });

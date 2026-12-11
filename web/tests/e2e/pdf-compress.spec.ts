@@ -269,6 +269,11 @@ test('沒有變小時保留原檔：下載的是原檔本身（原檔名）', as
   const kept = await download(page, r.getByRole('button', { name: '下載原檔' }));
   expect(kept.name).toBe('again.pdf');
   expect(Buffer.from(kept.bytes).equals(Buffer.from(first.bytes))).toBe(true);
+  /* ZIP（2026-12-10 起結果不複製、直接接上）：保留原檔的也是原檔本身 */
+  const zip = unzipSync((await download(page, page.getByTestId('zip'))).bytes);
+  expect(Object.keys(zip)).toEqual(['scenario_壓縮.pdf', 'again.pdf']);
+  expect(Buffer.from(zip['again.pdf']).equals(Buffer.from(first.bytes))).toBe(true);
+  expect(Buffer.from(zip['scenario_壓縮.pdf']).equals(Buffer.from(first.bytes))).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -434,6 +439,10 @@ test('大檔流程（測試掛鉤把門檻調低，用小檔走一遍）：結�
     await expect(r.getByTestId('item-result')).toBeVisible();
     await expect(r.getByText('大檔：用了省記憶體的做法')).toBeVisible();
     const { name, bytes } = await download(page, r.getByTestId('download'));
+    /* ZIP 裡是同一份結果（Worker 存成的 Blob 直接接上） */
+    const zip = unzipSync((await download(page, page.getByTestId('zip'))).bytes);
+    expect(Object.keys(zip), level).toEqual(['big_壓縮.pdf']);
+    expect(Buffer.from(zip['big_壓縮.pdf']).equals(Buffer.from(bytes)), level).toBe(true);
     expect(name, level).toBe('big_壓縮.pdf');
     expect(bytes.length, level).toBeLessThan(src.length);
     const after = await signature(bytes);

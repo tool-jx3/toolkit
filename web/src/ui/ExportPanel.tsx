@@ -21,7 +21,8 @@
  * 交回尺寸欄藏起來之前的倍率，切回 PNG 不會變成 100%（2026-12 共用層小修；頁面重新載入後還沒看過尺寸欄時做不到）。
  *
  * 這一頁還有剛加進來、還在背景存的圖時（`@/core/storage` 的 `pageImageSaves()`：選檔、拖放、貼上、套用裁切之後），
- * 匯出前先等它（進度顯示「圖片處理中」），等完用下一次畫面更新的 onExport（工具的閉包換成加圖後的那一份）；
+ * 匯出前先等它（進度顯示「圖片處理中」；等的是拖放區收的字型、音檔時寫「字型處理中」「音檔處理中」，`pendingWaitLabel`），
+ * 等完用下一次畫面更新的 onExport（工具的閉包換成加圖後的那一份）；
  * 等到上限還沒好時照常匯出、提示 PENDING_STALLED_NOTICE。沒有時和以前一樣（2026-12-10）。
  *
  * 實際的匯出由工具提供（onExport），通常就是呼叫 core/timeline 的 exportAnimation：
@@ -57,7 +58,7 @@ import {
   usagePercent,
   zipFiles,
 } from '@/core/files';
-import { PENDING_STALLED_NOTICE, pageImageSaves } from '@/core/storage/pending';
+import { PENDING_STALLED_NOTICE, pageImageSaves, pendingWaitLabel } from '@/core/storage/pending';
 import { type AnimationExportFormat, EXPORT_FORMATS } from '@/core/timeline/export';
 import { estimateExport } from '@/core/timeline/sampling';
 import { Button, buttonClass, IconButton } from './Button';
@@ -435,7 +436,8 @@ export function ExportPanel({
        */
       const saves = pageImageSaves();
       if (saves.status() !== 'idle') {
-        setStatus({ kind: 'running', ratio: 0, label: '圖片處理中' });
+        /* 等的是字型、音檔時寫那一種（只有圖片時「圖片處理中」） */
+        setStatus({ kind: 'running', ratio: 0, label: pendingWaitLabel(saves.busyKinds()) });
         const done = await abortable(saves.settled(), ctrl.signal);
         throwIfAborted(ctrl.signal);
         if (!done) toast?.({ ...PENDING_STALLED_NOTICE, tone: 'warning' });

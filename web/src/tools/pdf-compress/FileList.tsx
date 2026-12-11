@@ -286,6 +286,7 @@ export function MainColumn({ onCompare }: { onCompare: (id: string) => void }) {
   const batch = useQueue((q) => q.batch);
   const note = useQueue((q) => q.note);
   const announce = useQueue((q) => q.announce);
+  const zipping = useQueue((q) => q.zipping);
   /* 設定改了要重算哪些列要壓 */
   useSettings((st) => st.data);
   const keyNow = settingsKey(currentSettings());
@@ -336,6 +337,7 @@ export function MainColumn({ onCompare }: { onCompare: (id: string) => void }) {
           variant="secondary"
           icon={<Download />}
           disabled={!finished.length}
+          loading={zipping}
           onClick={() => void downloadZip()}
           data-testid="zip"
         >

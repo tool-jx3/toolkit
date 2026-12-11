@@ -81,9 +81,10 @@ const visibleRect = (
 
 /** 選一張照片放進這一欄（照片欄的「選擇照片」、預覽上空的照片框） */
 async function choosePhotoFor(col: CardColumn, toast: ReturnType<typeof useToast>): Promise<void> {
+  /* 選好之後的讀檔由共用的 pickFiles 登記（2026-12-10 第三批），交出時已經讀完 */
   const [f] = await pickFiles({ accept: 'image/*' });
   if (!f) return;
-  /* 選好之後存圖、放進欄的這段登記在 pageImageSaves（下載前會等它；2026-12-10） */
+  /* 選好之後存圖、放進欄的這段登記在 pageImageSaves（下載前會等它；2026-12-10）：拿到檔案的同一輪就登記，和讀檔那段之間不會空出來 */
   await pageImageSaves().track(
     (async () => {
       try {
@@ -101,7 +102,10 @@ async function choosePhotoFor(col: CardColumn, toast: ReturnType<typeof useToast
 }
 
 /**
- * 每一欄自動取的顏色（k-means）：照片或位置變了之後才重算（拖曳中不算，放開後 150 ms 再算）。
+ * 每一欄自動取的顏色（k-means）：
+ * - **照片換了**（換照片、換角色或立繪、照片讀好了、開專案檔）：在同一次畫面更新裡就算好，不等防抖
+ *   （2026-12-10，內部改善第三批）——加圖之後馬上存 PNG／GIF 時，「等照片存好、換上」的那次畫面已經是新照片的顏色；
+ * - 只改了位置、張數、比例、色票來源：拖曳中不算，放開後 150 ms 再算（防抖，和以前相同）。
  */
 function useAutoColors(
   card: CardSettings,
@@ -109,38 +113,46 @@ function useAutoColors(
   bitmaps: ReadonlyMap<string, ImageBitmap>,
   dragging: boolean,
 ): Map<string, PaletteColor[]> {
-  const [out, setOut] = useState<Map<string, PaletteColor[]>>(() => new Map());
-  const first = useRef(true);
-  const key = card.columns
+  /* 每一欄用哪一張照片（讀好了沒有）；變了就馬上重算 */
+  const photos = card.columns
     .map((c) => {
       const img = columnImage(c, bars);
-      const mode = columnColorsMode(c, bars.find((b) => b.id === c.characterId) ?? null);
-      return `${c.id}:${img?.id ?? ''}:${bitmaps.has(img?.id ?? '') ? 1 : 0}:${mode}:${c.placement.zoom},${c.placement.x},${c.placement.y},${c.placement.turns}`;
+      return `${c.id}:${img?.id ?? ''}:${bitmaps.has(img?.id ?? '') ? 1 : 0}`;
     })
     .join('|');
+  /* 會影響顏色的全部內容；只有這個變了（位置、張數、比例…）時防抖 */
+  const key = `${card.columns
+    .map((c) => {
+      const mode = columnColorsMode(c, bars.find((b) => b.id === c.characterId) ?? null);
+      return `${mode}:${c.placement.zoom},${c.placement.x},${c.placement.y},${c.placement.turns}`;
+    })
+    .join('|')}#${photos}#${card.count}#${card.ratio}`;
+  const compute = () => {
+    const m = new Map<string, PaletteColor[]>();
+    for (const c of card.columns) {
+      const img = columnImage(c, bars);
+      const bmp = img ? bitmaps.get(img.id) : undefined;
+      if (!img || !bmp) continue;
+      const px = regionPixels(bmp, img, visibleRect(img, card.ratio, c.placement), 150);
+      m.set(c.id, kmeansPalette(px, card.count));
+    }
+    return m;
+  };
+  const [done, setDone] = useState(() => ({ photos, key, colors: compute() }));
+  let now = done;
+  if (!dragging && done.photos !== photos) {
+    /* 照片換了：這次畫面就用新照片的顏色（React 的「依 props 調整 state」：同一次更新裡重新畫一次，不會先畫出舊的） */
+    now = { photos, key, colors: compute() };
+    setDone(now);
+  }
+  const stale = !dragging && now.key !== key;
   // biome-ignore lint/correctness/useExhaustiveDependencies: key 已經包含用到的內容
   useEffect(() => {
-    if (dragging) return;
-    const run = () => {
-      const m = new Map<string, PaletteColor[]>();
-      for (const c of card.columns) {
-        const img = columnImage(c, bars);
-        const bmp = img ? bitmaps.get(img.id) : undefined;
-        if (!img || !bmp) continue;
-        const px = regionPixels(bmp, img, visibleRect(img, card.ratio, c.placement), 150);
-        m.set(c.id, kmeansPalette(px, card.count));
-      }
-      setOut(m);
-    };
-    if (first.current) {
-      first.current = false;
-      run();
-      return;
-    }
-    const t = setTimeout(run, 150);
+    if (!stale) return;
+    const t = setTimeout(() => setDone({ photos, key, colors: compute() }), 150);
     return () => clearTimeout(t);
-  }, [key, card.count, card.ratio, dragging]);
-  return out;
+  }, [key, stale]);
+  return now.colors;
 }
 
 /** 預覽要用的全部內容（解析過的每一欄、版面、色名） */

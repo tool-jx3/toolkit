@@ -245,7 +245,7 @@ export interface FontSubsetCssOptions {
  * 嵌進獨立文件（SVG 等）的字型：每種粗細下載只含用到的字的子集（Google Fonts，`fetchGoogleFontSubset`），
  * 寫成 `@font-face`（每批字一條，`font-family` 是 family、附 unicode-range、WOFF2 以 data URL 內嵌）。
  * 沒有字時回傳空字串；下載不到、逾時時回傳 null（文件改用看的人電腦上的字型，由呼叫端說明）。
- * 劇本時間表引入時新增（家系圖的 SVG 匯出原本自己寫的那一段的共用版；家系圖沒有改）。
+ * 劇本時間表引入時新增（家系圖的 SVG 匯出原本自己寫的那一段的共用版；家系圖 2026-12-10 改用）。
  */
 export async function googleFontSubsetCss(
   family: string,

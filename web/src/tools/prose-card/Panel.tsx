@@ -22,6 +22,7 @@ import { parseColor, relativeLuminance } from '@/core/color';
 import { pickFiles } from '@/core/files';
 import { FONT_FILE_ACCEPT, fontFamilyCss } from '@/core/fonts';
 import type { RichAlign } from '@/core/richtext';
+import { pageImageSaves } from '@/core/storage';
 import {
   Button,
   ColorField,
@@ -324,18 +325,25 @@ function FontsSection() {
   const confirm = useConfirm();
   const add = async () => {
     const files = await pickFiles({ accept: FONT_FILE_ACCEPT, multiple: true });
-    for (const f of files) {
-      try {
-        const name = await addFontFile(f);
-        toast({ title: S.fontAdded(name), tone: 'success' });
-      } catch (e) {
-        toast({
-          title: e instanceof FontFileError ? e.message : S.fontFailed,
-          description: f.name,
-          tone: 'danger',
-        });
-      }
-    }
+    if (!files.length) return;
+    /* 存進字型庫、註冊字型、更新清單的這段登記在 pageImageSaves（種類「字型」；輸出前會等它；2026-12-10 第三批） */
+    await pageImageSaves().track(
+      (async () => {
+        for (const f of files) {
+          try {
+            const name = await addFontFile(f);
+            toast({ title: S.fontAdded(name), tone: 'success' });
+          } catch (e) {
+            toast({
+              title: e instanceof FontFileError ? e.message : S.fontFailed,
+              description: f.name,
+              tone: 'danger',
+            });
+          }
+        }
+      })(),
+      'font',
+    );
   };
   return (
     <Section title={S.secFonts} persistKey="prose-card:fonts" defaultOpen={false}>

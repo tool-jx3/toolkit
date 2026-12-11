@@ -666,7 +666,7 @@ describe('復原的步驟（F185、F186）', () => {
     expect(t.h.canRedo).toBe(false);
   });
 
-  it('最多 50 步；連續的同名修改 0.5 秒合成一步', async () => {
+  it('最多 50 步', async () => {
     const t = setup();
     for (let i = 1; i <= 60; i++) {
       t.set(i);
@@ -675,17 +675,209 @@ describe('復原的步驟（F185、F186）', () => {
     expect(t.h.size).toBe(HISTORY_MAX);
     for (let i = 0; i < 50; i++) await t.h.undo();
     expect(t.get()).toBe(10);
-    const u = setup();
-    for (let i = 1; i <= 5; i++) {
-      u.set(i);
-      u.h.pushDebounced('拖滑桿');
-      vi.advanceTimersByTime(100);
+  });
+
+  it('屬性欄的手勢（2026-12-10，D73）：按下到放開算一步——每一下處理得慢、中途停 1 秒都一樣；名稱照舊', async () => {
+    const t = setup();
+    t.h.beginGesture('pointer');
+    for (let i = 1; i <= 8; i++) {
+      t.set(i);
+      t.h.pushLive('變更不透明度');
+      /* 每一下處理 0.7 秒（以前停 0.5 秒就記的計時器每一下之間都會跑完）；第 4 下之後停 1 秒 */
+      vi.advanceTimersByTime(i === 4 ? 1000 : 700);
     }
-    expect(u.h.size).toBe(0);
-    vi.advanceTimersByTime(500);
-    expect(u.h.size).toBe(1);
-    expect(await u.h.undo()).toBe('拖滑桿');
-    expect(u.get()).toBe(0);
+    expect(t.h.size).toBe(0);
+    expect(t.h.canUndo).toBe(true);
+    expect(t.h.gestureKind).toBe('pointer');
+    /* 放開才記 */
+    expect(t.h.endGesture('pointer')).toBe(true);
+    expect(t.h.size).toBe(1);
+    expect(t.log.at(-1)).toBe('push:變更不透明度');
+    vi.advanceTimersByTime(2000);
+    expect(t.h.size).toBe(1);
+    expect(await t.h.undo()).toBe('變更不透明度');
+    expect(t.get()).toBe(0);
+    expect(await t.h.redo()).toBe('變更不透明度');
+    expect(t.get()).toBe(8);
+    /* 鍵盤的手勢（數字欄：到離開或 Enter）：放開滑鼠不結束它；停多久都一樣 */
+    t.h.beginGesture('key');
+    t.set(1);
+    t.h.pushLive('變更線寬');
+    vi.advanceTimersByTime(1500);
+    t.set(12);
+    t.h.pushLive('變更線寬');
+    expect(t.h.endGesture('pointer')).toBe(false);
+    expect(t.h.gestureKind).toBe('key');
+    expect(t.h.endGesture('key')).toBe(true);
+    expect(t.h.size).toBe(2);
+    expect(await t.h.undo()).toBe('變更線寬');
+    expect(t.get()).toBe(8);
+  });
+
+  it('手勢的邊界：內容沒變不記；沒有修改不記；沒有手勢時一下一步；別的步驟、方向鍵、下一個手勢之前先記下來', async () => {
+    const t = setup();
+    /* 拖回原位：不記一步（也不留可以復原的狀態） */
+    t.h.beginGesture('pointer');
+    t.set(3);
+    t.h.pushLive('變更填色');
+    t.set(0);
+    t.h.pushLive('變更填色');
+    expect(t.h.endGesture()).toBe(false);
+    expect(t.h.size).toBe(0);
+    expect(t.h.canUndo).toBe(false);
+    /* 只有按下、放開，沒有修改 */
+    t.h.beginGesture('pointer');
+    expect(t.h.canUndo).toBe(false);
+    expect(t.h.endGesture('pointer')).toBe(false);
+    /* 沒有手勢（吸管、上傳的圖樣、鍵盤切開關）：一下一步 */
+    t.set(1);
+    t.h.pushLive('變更陰影');
+    t.set(2);
+    t.h.pushLive('變更陰影');
+    expect(t.h.size).toBe(2);
+    /* 手勢中有別的步驟（push）：先記下手勢，再記那一步 */
+    t.h.beginGesture('key');
+    t.set(3);
+    t.h.pushLive('變更線寬');
+    t.set(4);
+    t.h.push('刪除 矩形1');
+    expect(t.h.size).toBe(4);
+    expect(t.h.gestureKind).toBeNull();
+    expect(t.log.slice(-2)).toEqual(['push:變更線寬', 'push:刪除 矩形1']);
+    /* 下一個手勢開始時，開著的先記下來（不會併在一起） */
+    t.h.beginGesture('key');
+    t.set(5);
+    t.h.pushLive('變更線寬');
+    t.h.beginGesture('pointer');
+    t.set(6);
+    t.h.pushLive('變更不透明度');
+    t.h.endGesture('pointer');
+    expect(t.h.size).toBe(6);
+    /* 方向鍵的連按：手勢先記下來，連按另算一步 */
+    t.h.beginGesture('key');
+    t.set(7);
+    t.h.pushLive('變更圓角');
+    t.set(8);
+    t.h.pushRepeat('移動', 100);
+    expect(t.h.size).toBe(7);
+    vi.advanceTimersByTime(600);
+    expect(t.h.size).toBe(8);
+    /* 連按還在等（快照 0.5 秒後才拍）時開始手勢：連按先記下來 */
+    t.set(9);
+    t.h.pushRepeat('移動', 2000);
+    t.h.beginGesture('pointer');
+    expect(t.h.size).toBe(9);
+    t.set(10);
+    t.h.pushLive('變更填色');
+    t.h.endGesture();
+    expect(t.h.size).toBe(10);
+    const names: string[] = [];
+    for (let v = 10; v > 0; ) {
+      names.push((await t.h.undo()) ?? '');
+      v = t.get();
+    }
+    expect(names).toEqual([
+      '變更填色',
+      '移動',
+      '移動',
+      '變更圓角',
+      '變更不透明度',
+      '變更線寬',
+      '刪除 矩形1',
+      '變更線寬',
+      '變更陰影',
+      '變更陰影',
+    ]);
+    /* 開啟地圖（清空）時開著的手勢丟掉 */
+    t.h.beginGesture('pointer');
+    t.set(11);
+    t.h.pushLive('變更填色');
+    t.h.clear();
+    expect(t.h.endGesture()).toBe(false);
+    expect(t.h.size).toBe(0);
+  });
+
+  it('還按著時別的步驟插進來：後半段照樣是按下的手勢，放開才記；放開之後一下一步', async () => {
+    const t = setup();
+    t.h.beginGesture('pointer');
+    expect(t.h.pointerHeld).toBe(true);
+    t.set(1);
+    t.h.pushLive('變更不透明度');
+    t.set(2);
+    t.h.push('其他步驟');
+    expect(t.h.size).toBe(2);
+    expect(t.h.gestureKind).toBeNull();
+    /* 還按著：重開按下的手勢（不是一下一步） */
+    for (let v = 3; v <= 6; v++) {
+      t.set(v);
+      t.h.pushLive('變更不透明度');
+      vi.advanceTimersByTime(700);
+    }
+    expect(t.h.gestureKind).toBe('pointer');
+    expect(t.h.size).toBe(2);
+    /* 鍵盤的結束不結束它 */
+    expect(t.h.endGesture('key')).toBe(false);
+    expect(t.h.pointerHeld).toBe(true);
+    /* 放開 */
+    expect(t.h.endGesture('pointer')).toBe(true);
+    expect(t.h.size).toBe(3);
+    expect(t.h.pointerHeld).toBe(false);
+    /* 放開之後：一下一步 */
+    t.set(7);
+    t.h.pushLive('變更不透明度');
+    expect(t.h.size).toBe(4);
+    expect(t.h.gestureKind).toBeNull();
+    /* 復原（還按著時按 Ctrl＋Z）之後還按著：後半段也是按下的手勢 */
+    t.h.beginGesture('pointer');
+    t.set(8);
+    t.h.pushLive('變更填色');
+    expect(await t.h.undo()).toBe('變更填色');
+    expect(t.get()).toBe(7);
+    t.set(9);
+    t.h.pushLive('變更填色');
+    expect(t.h.gestureKind).toBe('pointer');
+    expect(t.h.endGesture('pointer')).toBe(true);
+    expect(t.log.at(-1)).toBe('push:變更填色');
+    /* 開啟地圖（清空）時也放開 */
+    t.h.beginGesture('pointer');
+    t.h.clear();
+    expect(t.h.pointerHeld).toBe(false);
+  });
+
+  it('還沒放開就按復原：一次回到手勢之前（拖回原位也是），不被之後的放開蓋掉；重做回到復原前', async () => {
+    const t = setup();
+    t.set(1);
+    t.h.push('新增 矩形1');
+    t.h.beginGesture('pointer');
+    for (let i = 2; i <= 5; i++) {
+      t.set(i * 10);
+      t.h.pushLive('變更不透明度');
+      vi.advanceTimersByTime(300);
+    }
+    expect(await t.h.undo()).toBe('變更不透明度');
+    expect(t.get()).toBe(1);
+    expect(t.h.gestureKind).toBeNull();
+    /* 之後才放開：不會再記一步，也不會改掉復原的結果 */
+    expect(t.h.endGesture('pointer')).toBe(false);
+    vi.advanceTimersByTime(1400);
+    expect(t.get()).toBe(1);
+    expect(t.h.size).toBe(1);
+    expect(t.h.canRedo).toBe(true);
+    expect(await t.h.redo()).toBe('變更不透明度');
+    expect(t.get()).toBe(50);
+    /* 拖回原位時按復原：退的是這個手勢（看不出變化），不是更早的「新增」 */
+    t.h.beginGesture('pointer');
+    t.set(60);
+    t.h.pushLive('變更不透明度');
+    t.set(50);
+    t.h.pushLive('變更不透明度');
+    expect(await t.h.undo()).toBe('變更不透明度');
+    expect(t.get()).toBe(50);
+    expect(t.h.size).toBe(2);
+    /* 重做時開著的手勢沒有改變內容：照常重做 */
+    t.h.beginGesture('pointer');
+    expect(await t.h.redo()).toBe('變更不透明度');
+    expect(t.h.size).toBe(3);
   });
 
   it('方向鍵的連按看按鍵的時間（2026-12-09）：重畫慢（計時器先跑、已經記了一步）也併成一步；0.5 秒的邊界、中間有別的步驟另算', async () => {
@@ -697,14 +889,6 @@ describe('復原的步驟（F185、F186）', () => {
       vi.advanceTimersByTime(700);
     }
     expect(t.h.size).toBe(1);
-    /* 改版前的寫法（同名的連續修改，停 0.5 秒才記）：12 下 12 步 */
-    const old = setup();
-    for (let i = 1; i <= 12; i++) {
-      old.set(i);
-      old.h.pushDebounced('移動');
-      vi.advanceTimersByTime(700);
-    }
-    expect(old.h.size).toBe(12);
     /* 0.5 秒以內併（改寫那一步）、超過另一步 */
     t.set(13);
     t.h.pushRepeat('移動', 1363 + 500);
@@ -737,14 +921,18 @@ describe('復原的步驟（F185、F186）', () => {
     /* 計時還沒到就按復原：先記下這一步再退 */
     expect(await t.h.undo()).toBe('移動');
     expect(t.get()).toBe(13);
-    /* 還沒記時接著按（處理得快）：照舊等到停 0.5 秒才記成一步；換成別的連續修改時先記下來 */
+    /* 還沒記時接著按（處理得快）：照舊等到停 0.5 秒才記成一步；換成屬性欄的修改時先記下來（2026-12-10 起是手勢，見下一項） */
     const u = setup();
     u.set(1);
     u.h.pushRepeat('移動', 100);
     u.set(2);
     u.h.pushRepeat('移動', 133);
+    expect(u.h.size).toBe(0);
+    u.h.beginGesture('pointer');
+    expect(u.h.size).toBe(1);
     u.set(3);
-    u.h.pushDebounced('移動');
+    u.h.pushLive('移動');
+    u.h.endGesture();
     vi.advanceTimersByTime(600);
     expect(u.h.size).toBe(2);
   });

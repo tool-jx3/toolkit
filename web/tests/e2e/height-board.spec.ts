@@ -614,7 +614,20 @@ test('拖放加入：覆蓋層、放開的位置決定新角色的位置、多�
   /* 前寬 90、後寬約 53.3：間距約 23.3 cm（依前一張寬度推算，不是固定 5 cm） */
   expect(g[3].box.x - (g[2].box.x + g[2].width)).toBeCloseTo(90 / 2 + 5 - 53.333 / 2, 1);
   /* 放在最左邊：左緣不小於 0 */
+  /*
+   * 加入之後盤面等兩個畫格才捲到新的角色（App 的 pendingScroll）：先等那次捲動做完再捲回最左，
+   * 否則負載高時它晚到、把盤面捲走，算好的放開位置就不是 1 cm（2026-12-10 整套 e2e 時失敗一次：x＝53.3）。
+   */
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => requestAnimationFrame(() => done())),
+        ),
+      ),
+  );
   await scroller(page).evaluate((el) => el.scrollTo(0, 0));
+  await expect.poll(async () => (await view(page)).scrollX).toBe(0);
   const at3 = await screenOf(page, 1, 50);
   if (!at3) throw new Error('no screen');
   await canvas(page).dispatchEvent('drop', { dataTransfer: one, clientX: at3.x, clientY: at3.y });

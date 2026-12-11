@@ -14,6 +14,15 @@ import type { EnvId } from '../model/types';
 import type { Ctx, Kit } from './kit';
 import { alpha, mix } from './palette';
 
+/**
+ * 只需要一部分的像素對時（拖曳設備時的快取，render.ts 的 ScenePart）：碰不到的光與停電的紅燈不畫，
+ * 暗的那層只疊 px 那一塊（整數的裝置像素，原封不動地疊，和整張疊逐像素相同）。
+ */
+export interface Focus {
+  within: (r: Rect) => boolean;
+  px: { x: number; y: number; w: number; h: number };
+}
+
 export interface LightSpot {
   x: number;
   y: number;
@@ -27,6 +36,9 @@ const DIM: Record<Exclude<EnvId, 'day'>, { tint: string; a: number }> = {
   blackout: { tint: '#07001c', a: 0.78 },
   after: { tint: '#251e04', a: 0.48 },
 };
+
+/** 光照得到的半徑（暗的那層挖開的圓；光暈本身是 r） */
+export const lightReach = (l: Pick<LightSpot, 'r'>): number => l.r * 1.15;
 
 /** 淹水的深處 */
 const DEEP_WATER = '#082a4a';
@@ -94,16 +106,25 @@ export function drawFlood(
   c.restore();
 }
 
+const circle = (x: number, y: number, r: number): Rect => ({
+  x: x - r,
+  y: y - r,
+  w: 2 * r,
+  h: 2 * r,
+});
+
 export function drawLighting(
   k: Kit,
   env: EnvId,
   rects: readonly Rect[],
   lights: readonly LightSpot[],
+  focus?: Focus,
 ): void {
   if (env === 'day' || !rects.length) return;
   const { c, p } = k;
   const { tint, a } = DIM[env];
-  const on = env === 'blackout' ? lights.filter((l) => l.keep) : lights;
+  const lit = env === 'blackout' ? lights.filter((l) => l.keep) : lights;
+  const on = focus ? lit.filter((l) => focus.within(circle(l.x, l.y, lightReach(l)))) : lit;
   const T = c.getTransform();
   const L = layerCanvas(c.canvas.width, c.canvas.height);
   const lc = L?.getContext('2d') ?? null;
@@ -119,7 +140,7 @@ export function drawLighting(
     lc.globalAlpha = 1;
     lc.globalCompositeOperation = 'destination-out';
     for (const l of on) {
-      const rr = l.r * 1.15;
+      const rr = lightReach(l);
       const g = lc.createRadialGradient(l.x, l.y, 0, l.x, l.y, rr);
       g.addColorStop(0, 'rgba(0, 0, 0, 0.95)');
       g.addColorStop(0.55, 'rgba(0, 0, 0, 0.45)');
@@ -132,7 +153,11 @@ export function drawLighting(
     lc.globalCompositeOperation = 'source-over';
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.drawImage(L, 0, 0);
+    if (focus) {
+      const { x, y, w, h } = focus.px;
+      c.imageSmoothingEnabled = false;
+      c.drawImage(L, x, y, w, h, x, y, w, h);
+    } else c.drawImage(L, 0, 0);
     c.restore();
   } else {
     c.save();
@@ -162,6 +187,7 @@ export function drawLighting(
       if (r.w < 2.2) continue;
       const ex = r.x + r.w / 2;
       const rad = Math.min(3.4, r.w * 0.55);
+      if (focus && !focus.within(circle(ex, r.y + 0.24, rad))) continue;
       const g = c.createRadialGradient(ex, r.y + 0.24, 0, ex, r.y + 0.24, rad);
       g.addColorStop(0, alpha(p.alarm, 0.36));
       g.addColorStop(0.5, alpha(p.alarm, 0.12));

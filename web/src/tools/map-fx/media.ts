@@ -4,6 +4,7 @@
  */
 import { canvasToBlob } from '@/core/image';
 import { type BatchNotice, loadImageFiles as loadFxImageFiles, storeImage } from '@/core/imagefx';
+import { pageImageSaves } from '@/core/storage';
 import { demoFrames, demoWalk, drawSample } from './sample';
 import { assets, setImage } from './store';
 import { S } from './strings';
@@ -14,8 +15,15 @@ export type { BatchNotice } from '@/core/imagefx';
 export const loadImageFiles = (files: readonly File[]): Promise<BatchNotice | null> =>
   loadFxImageFiles(files, assets, (ref) => setImage(ref), S);
 
-/** 範例地圖（demo＝一起放示範演出的框與出處） */
-export async function loadSample(demo: boolean): Promise<BatchNotice | null> {
+/**
+ * 範例地圖（demo＝一起放示範演出的框與出處）。畫圖、存圖、換上的這段登記在 pageImageSaves
+ * （按下之後馬上匯出、存專案檔時等它；2026-12-10，第三批）。
+ */
+export function loadSample(demo: boolean): Promise<BatchNotice | null> {
+  return pageImageSaves().track(loadSampleNow(demo));
+}
+
+async function loadSampleNow(demo: boolean): Promise<BatchNotice | null> {
   try {
     const canvas = await drawSample();
     const blob = await canvasToBlob(canvas, 'image/png');

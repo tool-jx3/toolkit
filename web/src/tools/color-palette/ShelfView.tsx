@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadAssetBitmaps, useAssetBitmaps } from '@/core/assets';
 import { COLOR_FAMILY_SWATCHES } from '@/core/colornames';
 import { copyText, downloadBlob, fileNameWithExt, pickFiles } from '@/core/files';
+import { pageImageSaves } from '@/core/storage';
 import {
   Button,
   Checkbox,
@@ -80,14 +81,19 @@ export function ShelfSettings({
     }
     setLoading(true);
     try {
-      const list: Bar[] = [];
-      for (const spec of SAMPLES.slice(0, room)) {
-        const blob = await sampleImage(spec);
-        const r = await assets.add(blob);
-        list.push(sampleBar(spec, { id: r.id, width: 600, height: 800 }));
-      }
-      actions.addCharacters(list);
-      toast({ title: S.samplesLoaded(list.length), tone: 'success' });
+      /* 畫圖、存圖、加進清單的這段登記在 pageImageSaves（按下之後馬上存專案檔、存 PNG 時等它；2026-12-10，第三批） */
+      await pageImageSaves().track(
+        (async () => {
+          const list: Bar[] = [];
+          for (const spec of SAMPLES.slice(0, room)) {
+            const blob = await sampleImage(spec);
+            const r = await assets.add(blob);
+            list.push(sampleBar(spec, { id: r.id, width: 600, height: 800 }));
+          }
+          actions.addCharacters(list);
+          toast({ title: S.samplesLoaded(list.length), tone: 'success' });
+        })(),
+      );
     } finally {
       setLoading(false);
     }

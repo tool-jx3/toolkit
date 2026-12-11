@@ -37,6 +37,9 @@ export function parseFont(font: string): { weight: string; size: number; family:
   return { weight: m[2] ?? '400', size: Number(m[3]), family: m[4] };
 }
 
+/** 字重的數字（bold＝700、normal＝400；嵌入字型時依字重分組） */
+const weightNumber = (w: string) => (w === 'bold' ? 700 : Number(w) || 400);
+
 export class SvgContext {
   private st: State = {
     fillStyle: '#000',
@@ -59,8 +62,8 @@ export class SvgContext {
   private out: string[] = [];
   private defs: string[] = [];
   private clipN = 0;
-  /** 用到的字（依粗細；嵌入字型的子集用） */
-  readonly chars = new Map<string, Set<string>>();
+  /** 用到的字（依字重；嵌入字型的子集用，`googleFontSubsetCss` 的 charsByWeight） */
+  readonly chars = new Map<number, Set<string>>();
   /** 「字型＋textBaseline」→ alphabetic 基準線相對於 y 的位移（量過的快取；量不到時 null） */
   private readonly shifts = new Map<string, number | null>();
 
@@ -255,9 +258,10 @@ export class SvgContext {
   fillText(t: string, x: number, y: number) {
     if (!t) return;
     const f = parseFont(this.st.font);
-    const set = this.chars.get(f.weight) ?? new Set<string>();
+    const w = weightNumber(f.weight);
+    const set = this.chars.get(w) ?? new Set<string>();
     for (const ch of t) set.add(ch);
-    this.chars.set(f.weight, set);
+    this.chars.set(w, set);
     const anchor =
       this.st.textAlign === 'center'
         ? 'middle'
