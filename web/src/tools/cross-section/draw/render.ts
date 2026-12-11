@@ -80,7 +80,7 @@ export interface SceneOpts {
  * 整張的一段（拖曳設備時的快取用；不能和 seal 一起用）：
  * - under：畫到拖的那件之前（那件所在的區域畫外殼與排在它前面的設備），之後的都不畫；
  * - rest：接著 under 畫剩下的，不畫那件、不算它的光（under＋rest＝沒有那件的整張）；
- * - over：從那件開始畫（含那件），之前的區域不畫（光、名字照樣算）；之後的區域只畫 near 回答 true 的。
+ * - over：從那件開始畫（含那件），之前的區域不畫（光、名字照樣算）；有 focus 時，之後的區域、光、名字、備註、把手只畫碰得到的。
  */
 export interface ScenePart {
   /** 拖的那件（設備的 id） */
@@ -102,7 +102,7 @@ export interface ScenePart {
  * 把整張拆成幾批畫，拖的那件落在新的一批的開頭，就會和整張重畫差幾個像素。每一批開頭先畫滿，
  * 編輯畫面的每一批（整張重畫、快取的三張）從頭就是同一種畫法。匯出不加（匯出的圖和改版前逐位元組相同）。
  */
-export const PRIME_STROKES = 12;
+const PRIME_STROKES = 12;
 
 export function primeBatch(c: Ctx): void {
   c.save();
