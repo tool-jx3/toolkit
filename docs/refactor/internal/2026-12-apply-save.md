@@ -372,3 +372,163 @@ vhs-frame 的 PNG 同一份建置跑兩次也不同（畫面上的時間），�
   InteractiveHtmlDialog 等的時候關掉不產生），改版前的 ExportPanel 前 2 項失敗；e2e 1 項（social-post：存圖每步多等 3 秒，「圖片處理中」時取消
   1 秒內回到「匯出 PNG」、存好之後沒有結果卡也沒有提示、之後照常匯出），改版前的建置失敗。
   card-print 的卡片 PDF 用不提交的腳本確認（雜湊多等 8 秒時加第二張、馬上下載 PDF 再取消）：0.1 秒內回到「下載 PDF」、提示「已取消匯出。」，存好之後沒有下載、沒有「有圖片還沒存好」。
+
+## 9. 第三批：自動取色、範例圖按鈕、字型與音檔的提示字（2026-12-10）
+
+分支 `wip/drop-wait-2`（從 `45f2025`）。使用者 2026-12-10「內部功能修理、調整還有哪些項目？把那些都處理完」的一件（TODO「內部改善」：8.4、7.1 留下的三點）。
+
+### 9.1 問題
+
+1. **color-palette 配色卡的自動取色**（8.5 D-g）：照片換上之後也和拖曳、滾輪一樣等 0.15 秒（防抖、在 effect 裡）才取色。加圖之後馬上存 PNG／GIF，
+   等照片存好、換上再畫的那張是新照片、**舊顏色**（第一次放照片時是沒有色票）。
+2. **範例圖按鈕**（8.4）：和選檔共用加圖函式的已經會等，但不少範例圖在呼叫加圖函式**之前**先畫圖、轉成檔案（canvas 轉 PNG／JPEG），這段沒有登記；
+   按下範例圖之後馬上存專案檔、匯出，拿到的是按之前的內容。
+3. **字型、音檔的提示字**（8.4）：拖放區也收字型、音檔、專案檔，讀檔與回呼回傳的工作一樣登記在 `pageImageSaves()`；等到 30 秒上限時提示一律寫「有圖片還沒存好…剛加入或剛套用的圖」，
+   匯出面板等的時候寫「圖片處理中」。
+
+### 9.2 盤點
+
+#### 9.2.1 範例圖按鈕
+
+範圍：`web/src/tools` 裡「範例、示範、sample、demo、example」的按鈕與函式（字串表的 `sample*`、`demo*`、`example*`，和 `loadSample`、`addDeckSamples`、`demoFiles` 這類函式），
+看它載入的是不是圖、怎麼寫進內容、之後有哪些輸出。
+
+重現（不提交的 `up-1210b/impl-dropwait2/scan/scan-samples.cjs`）：canvas 轉檔、雜湊各多等 1.5 秒，讀檔、解碼多等 0.5 秒，按下範例圖之後**馬上**存專案檔
+（bg-motion 主模式：「只套濾鏡」的靜態 PNG；room-zip：Ctrl＋S），和等存好再存的比（id、`savedAt` 以外）。
+
+**會漏（這次修）**
+
+| 工具 | 按鈕 | 怎麼載入 | 之後的輸出 | 改版前（馬上輸出） | 處理 |
+|---|---|---|---|---|---|
+| bg-motion | 主模式「範例圖」 | 畫 2048 × 1536 的夜景 → 轉 JPEG → `loadFiles`（從這裡才登記） | 匯出面板、「只套濾鏡」的靜態 PNG | 漏：靜態 PNG 是按之前的圖（868 B 的單色圖；等好之後 118,210 B） | `loadSample` 整段登記 |
+| bg-motion | 圖片切換「範例圖」 | 畫 4 張 800 × 450 → 轉 PNG → `addDeckImages` | 專案選單、匯出面板 | 漏（專案檔 0／4 張） | `addDeckSamples` 整段登記 |
+| bg-remover | 「放入範例圖」 | 畫 2 張 → 轉 PNG（`toBlob`）→ `addAndReport`（加進清單那段才登記） | 專案選單、匯出面板 | 漏（0／2） | 畫圖、轉檔登記；畫好之後 `addAndReport` 在同一輪接著登記加進清單（之後的自動 AI 去背照舊不算） |
+| map-fx | 「範例地圖」「示範演出」 | 畫範例地圖 → 轉 PNG → `storeImage` → 換上（示範演出另放框、出處、3D） | 專案選單、匯出面板 | 漏（0／1；示範演出的框也沒有） | `loadSample` 整段登記 |
+| screenshot-fx | 「範例圖」「示範演出」 | 同 map-fx | 專案選單、匯出面板 | 漏（0／1） | `loadSample` 整段登記 |
+| rpg-screenshot | 「用範例圖試試」（設定欄、預覽） | 示意場景的 SVG → 960 × 540 PNG → `storeImage` → 當背景圖 | 專案選單、匯出面板、複製圖片 | 漏（0／1） | `loadSampleBackground` 整段登記 |
+| color-palette | 色票櫃「載入範例」 | 畫 6 張範例立繪 → 轉 PNG → 存進資產庫 → 加角色 | 專案選單、整櫃 PNG、配色條、配色卡 | 漏（專案檔 0／6 張，存成沒有附檔的 JSON） | 整段登記 |
+| room-zip | 首頁「載入範例專案」 | 畫 12 張素材（忙碌遮罩「準備範例中」）→ 整個專案換掉 | 儲存（Ctrl＋S）、另存、匯出房間 ZIP | 遮罩擋住滑鼠，但**快捷鍵按得到**：Ctrl＋S 存到按之前的專案（0／7 個素材檔） | `loadSample` 整段登記（之前的確認對話框不算） |
+
+改版後 10 個入口（map-fx、screenshot-fx 各兩個鈕）馬上輸出的和等好再輸出的相同，也和改版前等好再輸出的相同（id、`savedAt` 以外的內容雜湊一樣）。
+
+**不會漏、或不影響輸出（不改）**
+
+| 工具 | 按鈕、範例 | 理由 |
+|---|---|---|
+| clue-map | 「載入範例」 | 範例場景是內建的代號（畫的時候才畫），同步換掉整份 |
+| character-select | 「還原成內建角色」 | 內建圖是 `demo:N` 代號，同步寫進內容；匯出時自己讀圖（`demoBitmap`） |
+| acrylic-goods、captcha-card、social-post | 示範圖、範例圖（開頁與重設的內容） | 內建圖是代號（`demo:`、`sample`），同步寫進內容，畫的時候才畫 |
+| music-frame | 示範封面（「換回示範封面」） | 程式畫的畫布，同步換上 |
+| foreground-frame | 預覽背景「範例風景」 | 只在預覽，同步畫 |
+| status-bar、ui-frame、message-box | 範例頭像、範例立繪、送出範例訊息 | 只在預覽（8.2.2） |
+| height-board | 操作導覽的範例角色 | 記憶體裡的練習盤面，不寫進盤面、不存 |
+| ccfolia-batch、scenario-text、id-ticket | 「填入範例」、SF 的範例 | 文字；SF 的範例留著目前的圖 |
+| handout-maker | 「套用範例…」 | 文字與版面，留著目前的圖 |
+| table-buttons、tile-map、family-tree、rank-chart、relation-chart | 載入範例、回到範例地圖、加入範例圖板、換成範例名單、開啟範例 | 資料（tile-map 用內建圖塊；rank-chart 只有名字） |
+| yuyake-sheet、coc-typesetter、floria-veins、coc-chase、mystery-cast、explore-turns、scenario-timeline、session-log、session-calendar、cross-section、world-map、skill-card、discord-color、5e-calc、collage-letter、geo-bloom、session-report | 各種「範例」 | 資料、文字，沒有圖 |
+| video-anim | 「產生範例影片」 | 影片，不是圖（8.2.3） |
+
+**另外發現**：color-palette 配色卡的「選擇照片」用 `pickFiles`，`pickFiles` 預設在交出檔案**之前**讀進記憶體（`readNow`），這段讀檔不在登記裡
+（8.3.2 的「選好之後那段才登記」從 `pickFiles` 回傳之後才開始）。讀檔多等 0.5 秒時，選好照片馬上存 PNG 拿到的是換之前的卡（9.3.1 的 e2e 因此一開始過不了）。
+這次只改配色卡的「選擇照片」（D-r）；其他工具的 `pickFiles` 見 9.4。
+
+#### 9.2.2 字型、音檔與其他檔案
+
+登記在 `pageImageSaves()`、但不是圖片的工作：
+- **共用拖放區**（讀檔，和回呼回傳的 promise）：FontPicker「上傳字型」（canvas 模式的 12 個工具：ai-fail、char-cutin、character-select、crossword、foreground-frame、loading-maker、
+  lyric-fx、pair-maker、speech-bubble、table-buttons、text-fx、token-maker；回呼本來就回傳 promise，整段登記）、`AudioDrop`（lyric-fx、typewriter；typewriter 的回呼回傳 promise）、
+  music-frame 的音樂、ambience-mixer 的音檔、各工具「開啟專案檔」、JSON、PDF、影片的拖放區（只登記讀檔）。
+- **工具自己登記**：foreground-frame 的拖放、貼上（字型與圖片一起處理，讀檔也登記）、card-print 的小冊子 PDF。
+
+### 9.3 做法
+
+#### 9.3.1 color-palette 的自動取色（規格 D34、D33 修訂）
+
+- `useAutoColors` 分兩種變化：**照片換了**（每一欄用哪張照片、照片讀好了沒有、加減欄）時在同一次畫面更新裡算好
+  （React 的「依 props 調整 state」：render 裡發現照片變了就算、`setState`，React 馬上用新的 state 重畫一次，不會先畫出舊的）；
+  只改了位置、張數、比例、色票來源時照舊在 effect 裡防抖 0.15 秒，拖曳中不算。
+- 所以「等照片存好、換上」（`useAfterImageSaves` 等完 `pageImageSaves()` 再等一次畫面更新）的那次畫面已經是新照片的顏色，存 PNG／GIF 用的就是它。
+- 取色的算法、數值、輸入不變；防抖的那條路只差在「結果相同時不再重算」（拖曳放開但沒移動、以前會多算一次同樣的結果）。開頁、開專案檔、照片從瀏覽器讀好時也是馬上算（以前晚 0.15 秒）。
+- 「選擇照片」改成 `pickFiles({ readNow: false })`，選好之後在登記的那段裡讀進記憶體（`filesInMemory`）再存圖、放進欄（D-r）：讀的期間按「存成 PNG」也會等。讀進記憶體的時間點和以前一樣是選檔視窗一關就開始。
+- 色票櫃的「載入範例」整段登記（9.3.2）。
+
+#### 9.3.2 範例圖按鈕
+
+照 8.3.2 的寫法，把**畫圖、轉檔、存圖、寫進內容**整段登記：`export function loadSample() { return pageImageSaves().track(loadSampleNow()); }`
+（bg-motion 兩個、map-fx、screenshot-fx、rpg-screenshot、room-zip；裡面再呼叫的加圖函式自己也登記，同一份只多一筆，不影響）。
+color-palette 的「載入範例」在元件裡整段包起來；bg-remover 的「放入範例圖」只把畫圖、轉檔登記（`addAndReport` 裡有自動 AI 去背，不能整段算），
+畫好之後 `addAndReport` 在同一輪的微任務裡接著登記加進清單那段：`settled()` 要多等兩三個微任務才回頭檢查，那時新的已經登記，中間不會空出來。
+room-zip 的確認對話框在登記之前（不算等使用者回答的時間）。
+
+#### 9.3.3 字型、音檔的提示字（共用層；DESIGN.md 4.1、4.2 已登記）
+
+- **工作帶種類**：`PendingKind`＝`'image' | 'font' | 'audio' | 'file'`。`PendingWork.track(work, kind?)`（不給是 `'image'`，一段裡有好幾種給陣列）、
+  `busyKinds()`（還在等的）、`stalledKinds()`（最近一次 `settled()` 回傳 false 時超過上限、還沒結束的）。
+- **共用拖放區自己判斷**：`fileKinds(files, accept?)`——看 MIME（`image/*`、`font/*`、`application/font*`、`application/x-font*`、`application/vnd.ms-opentype`、`audio/*`），
+  沒有時看副檔名（圖片 16 種、字型 5 種、音檔 9 種）；**沒有 MIME 也沒有副檔名**時看拖放區的 accept（只收一種時算那一種：ImageDrop 的 `image/*` 收到沒有副檔名的圖也算圖片），
+  其他（有 MIME 或副檔名、只是不是這三種：JSON、ZIP、PDF、影片…）算「檔案」。`FileDrop`（含 `ImageDrop`）、`WindowDrop` 登記時帶上（`trackDropWork(work, kinds)`）。
+- **工具自己登記的**：不給時是圖片；foreground-frame 的拖放、貼上（讀檔照檔案、加入照這一批有的字型與圖片）、card-print 的小冊子 PDF（`'file'`）給種類。
+- **提示字**（`stalledNotice(kinds)`）：沒有或只有圖片時「有圖片還沒存好／等了 30 秒還沒存好，這次輸出的內容可能不含剛加入或剛套用的圖。」（和以前完全相同）；
+  只有字型「有字型還沒處理好／等了 30 秒還沒處理好，這次輸出的內容可能不含剛加入的字型。」；只有音檔寫「音檔」；其他檔案或混在一起寫「檔案」。
+  匯出面板等的時候的字（`pendingWaitLabel`）：「圖片處理中」（只有圖片，不變）、「字型處理中」、「音檔處理中」、「檔案處理中」。
+- **`PENDING_STALLED_NOTICE` 讀的當下才決定字**（`title`、`description` 是 getter，照 `pageImageSaves().stalledKinds()`）：各工具的輸出（39 個檔、約 45 處）都寫成
+  `settled()` 回傳 false 之後展開或讀 `.description`，不必一處一處改；共用的專案選單、匯出面板、`useAfterImageSaves` 也是。用詞照 DESIGN.md 第 5 節（字型、檔案；音檔照各工具的寫法）。
+
+### 9.4 沒修的與限制
+
+- **`pickFiles` 的讀檔**（9.2.1 的另外發現）：只改了 color-palette 配色卡的「選擇照片」。其他用 `pickFiles` 加圖的入口（約 60 處）選好之後的讀進記憶體（平常幾毫秒到幾十毫秒，Android 的相片挑選器可能更久）
+  還是不在登記裡：讀完之前按輸出拿到的是加圖前的。要全部補的話改共用的 `pickFiles`（讀檔那段登記在 `pageImageSaves()`，帶 `fileKinds`），會動到所有用 `pickFiles` 的工具，留給主控決定（TODO）。
+- 用 `pickFiles` 上傳字型的（prose-card、loading-maker、foreground-frame 的「加入字型」、relation-chart、scenario-editor）本來就沒有登記（8.2.3），輸出不等字型；這次沒改。
+- 匯出面板等的時候的字在開始等的時候決定；等的期間又登記了別種的不會改字。
+- 提示字照「最近一次等到上限」的種類：`settled()` 回傳 false 之後到讀字之前（同一輪的微任務），那段工作剛好做完也照它寫；還沒等到上限過時是圖片的字。
+- color-palette 的「複製 HEX」是文字、要使用者手勢，換照片還在存的時候不等（以前也不等）。
+
+### 9.5 D 項（需主控確認）
+
+| D | 項目 | 做法 |
+|---|---|---|
+| D-m | color-palette 自動取色的時間（規格 D34、D33 修訂） | 照片換了在同一次畫面更新裡算好；位置、張數、比例、色票來源照舊防抖 0.15 秒。開頁、開專案檔、照片讀好時也馬上算（以前晚 0.15 秒）。 |
+| D-n | 範例圖按鈕整段登記（bg-motion D11 修訂、color-palette D33 修訂） | 畫圖、轉檔、存圖、寫進內容都算；確認對話框不算。room-zip 的忙碌遮罩擋不住快捷鍵，Ctrl＋S、匯出房間 ZIP 改成等範例做完。 |
+| D-o | 工作的種類與提示字 | 登記時帶種類，共用拖放區看 MIME、副檔名、accept 自己判斷；提示字照最近一次等到上限的種類，只有圖片時和以前完全相同；音訊用「音檔」（各工具介面的寫法，DESIGN.md 第 5 節沒有登記這個詞）。 |
+| D-p | 匯出面板等的時候的字 | 「圖片處理中」以外多「字型處理中」「音檔處理中」「檔案處理中」（只有圖片時不變）。 |
+| D-q | `PENDING_STALLED_NOTICE` 改成讀的時候決定字 | getter，不改 39 個檔的呼叫；常數的形狀（`title`、`description`）與用法不變。另給 `stalledNotice(kinds)` 讓要自己決定種類的地方用。 |
+| D-r | color-palette「選擇照片」的讀檔也登記 | `pickFiles({ readNow: false })`，選好之後在登記的那段裡 `filesInMemory`；讀進記憶體的時間點不變（選檔視窗一關就開始）。其他工具的 `pickFiles` 見 9.4。 |
+| D-s | card-print 的小冊子 PDF、foreground-frame 的字型給種類 | 等到上限時寫「有檔案還沒處理好」「有字型還沒處理好」（混著圖片時「檔案」）。 |
+
+### 9.6 測試
+
+- 單元：`tests/unit/storage-pending.test.ts` 加 4 項（`stalledNotice`／`pendingWaitLabel` 只有圖片時和以前相同、各種類的字；`fileKinds` 看 MIME、副檔名、accept；
+  `track` 帶種類、`busyKinds`、`stalledKinds`；`PENDING_STALLED_NOTICE` 照最近一次等到上限的種類〔假的計時器〕）。
+- 元件：`tests/components/image-saves-wait.test.tsx` 加 2 項（FileDrop 收字型：匯出面板「字型處理中」、30 秒時「有字型還沒處理好」後照常匯出、沒有「有圖片還沒存好」；
+  WindowDrop 收音檔：專案選單 30 秒時「有音檔還沒處理好」，之後只有圖片等到上限時字和以前完全相同）。
+- e2e：`tests/e2e/drop-wait.spec.ts` 加 3 項：
+  - color-palette 配色卡換照片（存圖、讀檔拉長）之後馬上存 PNG，和存好之後存的逐位元組相同；
+  - color-palette「載入範例」之後馬上存專案檔，有 6 張立繪；
+  - map-fx「範例地圖」之後馬上存專案檔，有範例地圖。
+  **改版前的建置（`45f2025`）3 項全部失敗**（拿到換之前的卡、沒有附檔的 JSON、0 張圖），改版後全過。
+  第 1 項另外確認：只補「選擇照片」的讀檔、自動取色照舊防抖時也失敗（照片新、顏色舊），兩個都改才過。
+- 範例圖按鈕的重現（9.2.1 的不提交腳本）：改版前 10 個入口全部漏，改版後馬上輸出的和等好再輸出的相同
+  （room-zip 每步多等 1.5 秒時 12 張素材超過 30 秒上限、照常存並提示，所以這一項用 0.3 秒；它的 project.json 每次都有新的 id，比素材檔與 id 以外的內容）。
+- 回歸（`wip/drop-wait-2` 的建置）：lint、typecheck、根目錄 `npm test` 通過；vitest 全部 11,806 項通過、11 項略過，5 項在負載下撞 20 秒逾時
+  （char-cutin-render、floor-plan-pl-cat、geo-bloom-code、token-maker-frame、ui-frame-render），單獨重跑 58／58 通過；
+  動到的 14 個測試檔（拖放區、匯出面板、字型、音檔、pending）改完之後重跑 156／156 通過；
+  e2e 20 個檔（drop-wait、apply-save、color-palette 4 個、bg-motion、bg-remover、map-fx、map-fx-handoff、screenshot-fx、rpg-screenshot、room-zip、card-print、
+  foreground-frame，和收字型、音檔的 music-frame、ambience-mixer、lyric-fx、typewriter、元件展示頁 G1）381 項通過、2 項略過（bg-remover 要真模型或 WebGPU 的）；
+  `smoke:pages` 102 頁通過。
+
+### 9.7 沒有在換照片、沒有在存的圖時輸出不變
+
+- **color-palette**（不提交的 `up-1210b/impl-dropwait2/scan/dump-palette.cjs`，改版前 `45f2025` 與改版後的建置各跑一次）：載入範例 → 配色卡第 1 張選角色、第 2 張選照片，
+  等好之後存 PNG、GIF、專案檔，再滾輪放大第 2 張照片（防抖的那條路），停 1.5 秒後再存 PNG。PNG（660,625 B）、GIF（77,222 B）、放大後的 PNG（642,615 B）、
+  專案檔附的 7 張圖**逐位元組相同**，放大後取的色相同；project.json 只差每次新產生的角色、色段、欄的 id（與 `savedAt`）。
+- **範例圖按鈕**：等好再存的專案檔，改版前後內容雜湊相同（id、`savedAt` 以外；color-palette、bg-remover、map-fx 兩個、screenshot-fx 兩個、rpg-screenshot、bg-motion 圖片切換），
+  bg-motion 主模式的靜態 PNG（118,210 B）逐位元組相同；room-zip 的 7 個素材檔逐位元組相同（project.json 每次都有新的 id）。
+- **字型、音檔**：只多帶種類、改提示字；共用拖放區登記的時間點與等的對象不變。只有圖片時的提示字、「圖片處理中」和以前完全相同（單元、元件測試）。
+
+### 9.8 驗證重點（給驗證者）
+
+- 配色卡：換照片、在空的欄放照片（拖放、貼上、選擇照片）、換角色之後馬上存 PNG／GIF，顏色是新照片的；拖曳、滾輪、兩指縮放的防抖照舊（拖曳中不取色、放開或停 0.15 秒後才取）；
+  沒換照片時輸出逐位元組相同。
+- 範例圖按鈕：9.2.1 的表有沒有漏掉會載入圖的；每一個按下之後馬上輸出都有範例圖；room-zip 的確認對話框開著的時間不算等待。
+- 提示字：只有圖片時完全相同；FontPicker 上傳字型、AudioDrop／music-frame／ambience-mixer 的音檔卡住 30 秒時的字；混在一起時「檔案」。
+- `PENDING_STALLED_NOTICE` 改成讀的時候決定字（D-q）的做法可不可以接受；`pickFiles` 的讀檔（9.4）要不要全站補。
