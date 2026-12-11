@@ -8,6 +8,7 @@ import { Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { FONT_FILE_INFO } from '@/core/assets';
 import { formatBytes, pickFiles } from '@/core/files';
+import { pageImageSaves } from '@/core/storage';
 import { Dialog, IconButton, useConfirm } from '@/ui';
 import { FONT_STACKS, importedFamily } from '../engine/geom';
 import { FONT_FORMATS, FONT_KEYS } from '../model/normalize';
@@ -38,13 +39,24 @@ export function fontOptions(fonts: readonly FontItem[]) {
   ];
 }
 
-/** 匯入字型（可以多選；副檔名不對的略過） */
+/**
+ * 匯入字型（可以多選；副檔名不對的略過）。選好之後存進資產庫、（大檔先問）、加進專案的這段登記在 pageImageSaves
+ * （種類「字型」；存檔、匯出前會等它；問的對話框開著時擋住輸出，同 D-j；2026-12-10 第三批）。
+ */
 export async function importFonts(
   notify: (m: string, warn?: boolean) => void,
   ask: (m: string) => Promise<boolean>,
 ): Promise<void> {
   const files = await pickFiles({ accept: '.ttf,.otf,.woff,.woff2', multiple: true });
   if (!files.length) return;
+  await pageImageSaves().track(importFontFiles(files, notify, ask), 'font');
+}
+
+async function importFontFiles(
+  files: File[],
+  notify: (m: string, warn?: boolean) => void,
+  ask: (m: string) => Promise<boolean>,
+): Promise<void> {
   const have = new Set(projectNow().fonts.map((f) => f.id));
   const items: FontItem[] = [];
   let dup = 0;

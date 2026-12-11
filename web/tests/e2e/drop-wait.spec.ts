@@ -19,9 +19,11 @@
  * - color-palette：配色卡換照片 → 馬上存 PNG，自動取色也是新照片的（以前取色晚 0.15 秒，存的圖照片新、顏色舊）；
  * - 範例圖按鈕：color-palette「載入範例」、map-fx「範例地圖」→ 馬上存專案檔（以前畫圖、轉檔那段沒有登記，存到的沒有範例圖）；
  * - 共用的 pickFiles：選好之後讀進記憶體那段（讀檔多等 0.5 秒）也登記——ai-fail 點空白預覽、token-maker 點空白預覽、
- *   pl-profile「換一張」選圖之後馬上存專案檔（以前讀完才開始登記，存到的是選之前的）。
+ *   pl-profile「換一張」選圖之後馬上存專案檔（以前讀完才開始登記，存到的是選之前的）；
+ * - 用 pickFiles 上傳字型：loading-maker「上傳字型檔」→ 馬上存專案檔、relation-chart「匯入字型」→ 馬上 Ctrl＋S
+ *   （以前只等讀檔，存進字型庫、註冊、寫進設定那段沒有登記，存到的是換之前的字型）。
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
@@ -395,5 +397,57 @@ test('pickFiles：pl-profile「換一張」選頭像之後馬上存專案檔，�
   const zip = unzipProject(await saveProject(page));
   expect(JSON.stringify(zip.data)).toContain('second.png');
   expect(JSON.stringify(zip.data)).not.toContain('first.png');
+  expect(errors).toEqual([]);
+});
+
+/* ---------- 用 pickFiles 上傳字型：存進字型庫、註冊、寫進設定也登記（2026-12-10，第三批） ---------- */
+
+/** 專案檔的內容（沒有附檔時是 JSON，有附檔時是 ZIP） */
+function projectData(bytes: Buffer) {
+  // biome-ignore lint/suspicious/noExplicitAny: 測試讀專案檔的內容
+  if (bytes[0] !== 0x50) return JSON.parse(bytes.toString('utf8')).data as any;
+  return unzipProject(bytes).data;
+}
+
+test('字型：loading-maker「上傳字型檔」之後馬上存專案檔，上下兩段文字都是新字型', async ({
+  page,
+}) => {
+  const FONT = '/usr/share/fonts/opentype/tlwg/Loma.otf';
+  test.skip(!existsSync(FONT), '這台機器沒有測試用字型檔');
+  const errors = await open(page, 'loading-maker', '讀取動畫產生器');
+  await page.getByRole('tab', { name: '文字' }).click();
+  const before = projectData(await saveProject(page)).settings;
+  expect(before.text.top.font.source).not.toBe('upload');
+  await slow(page, true);
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', { name: '上傳字型檔' }).click(),
+  ]);
+  await chooser.setFiles(FONT);
+  const now = projectData(await saveProject(page)).settings;
+  expect(now.text.top.font.source).toBe('upload');
+  expect(now.text.bottom.font.source).toBe('upload');
+  expect(now.text.bottom.font.family).toBe(now.text.top.font.family);
+  await slow(page, false);
+  await expect(page.getByTestId('font-info')).toContainText('已套用');
+  expect(errors).toEqual([]);
+});
+
+test('字型：relation-chart「匯入字型」之後馬上 Ctrl＋S，專案檔裡有那套字型', async ({ page }) => {
+  const FONT = '/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf';
+  test.skip(!existsSync(FONT), '這台機器沒有測試用字型檔');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const errors = await open(page, 'relation-chart', '角色關係圖產生器');
+  await expect(page.getByTestId('chart').locator('svg')).toBeVisible();
+  await slow(page, true);
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByTestId('font-import').click(),
+  ]);
+  await chooser.setFiles(FONT);
+  const p = unzipProject(await downloaded(page, () => page.keyboard.press('Control+s')));
+  await slow(page, false);
+  expect(p.data.fonts.map((f: { name: string }) => f.name)).toEqual(['LiberationSerif-Regular']);
+  expect(p.files.some((n) => n.includes(p.data.fonts[0].id))).toBe(true);
   expect(errors).toEqual([]);
 });

@@ -5,6 +5,7 @@ import { Dices, Eye, Play, RotateCcw, Upload } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { pickFiles } from '@/core/files';
 import { FONT_FILE_ACCEPT, uploadFont } from '@/core/fonts';
+import { pageImageSaves } from '@/core/storage';
 import {
   Button,
   Field,
@@ -1228,8 +1229,15 @@ export function LoaderPanel() {
 
 /* ---------- 文字 ---------- */
 
-/** 本機字型（F135）：上傳後上下兩段文字都改用它 */
-export async function applyFontFile(file: File) {
+/**
+ * 本機字型（F135）：上傳後上下兩段文字都改用它。
+ * 存進字型庫、註冊字型、寫進兩段文字的這段登記在 pageImageSaves（種類「字型」；匯出、存專案檔前會等它；2026-12-10 第三批）。
+ */
+export function applyFontFile(file: File) {
+  return pageImageSaves().track(applyFontFileNow(file), 'font');
+}
+
+async function applyFontFileNow(file: File) {
   try {
     const meta = await withBusy(S.busy.font, async () => uploadFont(file));
     edit((d) => {

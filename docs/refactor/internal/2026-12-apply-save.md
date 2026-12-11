@@ -490,10 +490,24 @@ room-zip 的確認對話框在登記之前（不算等使用者回答的時間�
 - `pending.ts` 原本 import React（`usePendingBusy`、`usePendingStatus`）；`@/core/files` import 它之後，有 7 個 Worker（連帶載到 `@/core/files`）被打包進一小段 React（約 1.2 kB）。
   兩個 hook 搬到 `pendingHooks.ts`（`@/core/storage` 照樣匯出，用法不變），`pending.ts` 不 import React：17 個 Worker 的建置產物和改之前逐位元組相同（檔名的雜湊相同）。
 
+#### 9.3.5 用 `pickFiles` 上傳字型的 5 個工具（主控 2026-12-10 裁定）
+
+9.3.4 之後讀檔會等，但之後存進字型庫、註冊字型、寫進設定那段沒有登記：剛選好字型馬上輸出，拿到的是換之前的字型（重現見 9.6）。照第 8 節「登記的工作要包含寫進內容那一步」，
+選好之後的整段登記成 `'font'`：
+
+| 工具 | 入口 | 選好之後做什麼 | 之後的輸出 | 處理 | 拖放的入口 |
+|---|---|---|---|---|---|
+| loading-maker | 文字分頁「上傳字型檔」 | 存進字型庫、註冊 → 上下兩段文字改用它 | 專案選單、匯出面板 | `applyFontFile` 整段登記 | FontPicker 的「上傳字型」（共用拖放區，回呼整段登記）：一致 |
+| relation-chart | 設定的「匯入字型」 | 讀檔、存進資產庫、大於 5 MB 先問、加進專案 | Ctrl＋S、專案選單、各種匯出 | 選好之後整段登記（`importFontFiles`）；問的對話框開著時擋住輸出（D-j） | 沒有拖放字型的入口 |
+| scenario-editor | 文件分頁「從檔案新增」、電腦字型 | 讀檔（TTC 先問用哪一個字體）、寫進文件（沒有內文字型時設成內文字型） | 存成檔案、Ctrl＋S | 整段登記（`addFontFileNow`、`addLocalFontNow`；TTC 的選擇對話框照 D-j）；**加進文件之後的授權提醒不算**（內容已經寫進去，提醒開著時不擋存檔） | 沒有拖放字型的入口 |
+| foreground-frame | 專案分頁「加入字型」 | 存進字型庫、註冊（不寫進圖層，選用之後才用） | 專案選單、PNG、ZIP | `addFontFiles` 整段登記 | 拖放、貼上（`addDroppedFiles`，種類照這一批）已經登記：一致 |
+| prose-card | 「我的字型」的加入 | 存進字型庫、註冊、更新清單（不寫進文件，選用之後才用） | 專案選單、匯出面板 | 選好之後的迴圈整段登記 | 沒有拖放字型的入口（視窗拖放只收圖） |
+
+foreground-frame、prose-card 加字型不會改輸出（選用之後才用），照同一個原則也登記，存專案檔、匯出時字型清單與選單是完整的。
+
 ### 9.4 沒修的與限制
 
-- 用 `pickFiles` 上傳字型的（prose-card、loading-maker、foreground-frame 的「加入字型」、relation-chart、scenario-editor）：讀檔那段現在登記了（9.3.4），
-  之後的處理（存進字型庫、註冊字型、寫進設定）照舊不登記（8.2.3），輸出不等它（TODO）。
+- scenario-editor 加字型之後的授權提醒不在登記裡（9.3.5）：提醒開著時按 Ctrl＋S 存的已經有那個字型。
 - `pickFiles` 回傳之後、工具登記存圖之前又 `await` 別的東西的入口，那一下仍可能空出來（工具自己的寫法；第 8 節盤點過的加圖入口都是拿到檔案的同一輪就登記）。
 - 匯出面板等的時候的字在開始等的時候決定；等的期間又登記了別種的不會改字。
 - 提示字照「最近一次等到上限」的種類：`settled()` 回傳 false 之後到讀字之前（同一輪的微任務），那段工作剛好做完也照它寫；還沒等到上限過時是圖片的字。
@@ -512,6 +526,7 @@ room-zip 的確認對話框在登記之前（不算等使用者回答的時間�
 | D-s | card-print 的小冊子 PDF、foreground-frame 的字型給種類 | 等到上限時寫「有檔案還沒處理好」「有字型還沒處理好」（混著圖片時「檔案」）。 |
 | D-t | 共用的 `pickFiles` 登記讀檔（主控 2026-12-10 裁定） | 只登記讀檔（種類照 `fileKinds`），不登記之後的處理；`readNow: false`、取消時不登記。112 處呼叫不用改；沒有在讀檔時和以前相同。 |
 | D-u | `usePendingBusy`、`usePendingStatus` 搬到 `pendingHooks.ts` | 讓 `pending.ts` 不 import React（Worker 連帶載到 `@/core/files`）；`@/core/storage` 照樣匯出，Worker 的建置產物不變。 |
+| D-v | 用 `pickFiles` 上傳字型的 5 個工具整段登記成「字型」（主控 2026-12-10 裁定） | 存進字型庫、註冊、寫進設定都算；會問的（relation-chart 的大檔、scenario-editor 的 TTC）整段登記、對話框擋住輸出；scenario-editor 寫進文件之後的授權提醒不算。等的時候匯出面板寫「字型處理中」、卡到上限寫「有字型還沒處理好」。 |
 
 ### 9.6 測試
 
@@ -544,6 +559,11 @@ room-zip 的確認對話框在登記之前（不算等使用者回答的時間�
     rank-chart、scenario-editor、ccfolia-batch、scenario-text、ui-frame、obs-tachie、prose-card、loading-maker、skill-card、coc-sheet、pair-maker、social-post、captcha-card、tile-map、
     session-log、variant-manager、gif-combiner、id-ticket、table-buttons）531 項全部通過，另外 card-print、foreground-frame、room-zip、color-palette-shelf、元件展示頁、bg-motion
     146 項通過；`smoke:pages` 102 頁通過。
+- **用 `pickFiles` 上傳字型（9.3.5，主控裁定後追加）**：e2e 2 項（`drop-wait.spec.ts`；讀檔多等 0.5 秒、存圖與雜湊多等 1.5 秒）：
+  loading-maker「上傳字型檔」之後馬上存專案檔，上下兩段文字的字型是上傳的；relation-chart「匯入字型」之後馬上 Ctrl＋S，專案檔裡有那套字型。
+  **改版前（`1b628f1`）的建置 2 項都失敗**（loading-maker 還是 Google 字型、relation-chart 的字型清單是空的），改版後通過（drop-wait 16 項）。
+  回歸：lint、typecheck、根目錄 `npm test` 通過；5 個工具與 pending、拖放區的 vitest 47 個檔 876 項通過；5 個工具的既有 e2e 9 個檔（prose-card、foreground-frame、
+  scenario-editor 5 個檔、loading-maker、relation-chart）198 項全部通過；`smoke:pages` 102 頁通過。
 
 ### 9.7 沒有在換照片、沒有在存的圖時輸出不變
 
@@ -555,6 +575,8 @@ room-zip 的確認對話框在登記之前（不算等使用者回答的時間�
 - **字型、音檔**：只多帶種類、改提示字；共用拖放區登記的時間點與等的對象不變。只有圖片時的提示字、「圖片處理中」和以前完全相同（單元、元件測試）。
 - **`pickFiles`**：沒有在讀檔時走的路和以前相同（讀完才交出，交出的檔案不變）。改版前（`543d9b4`）與改版後各跑一次（不提交的 `scan/dump-pick.cjs`）：ai-fail、token-maker
   點空白預覽選一張圖、等好之後存專案檔，project.json（`savedAt` 以外）與附的圖逐位元組相同。17 個 Worker 的建置產物和改之前逐位元組相同（9.3.4）。
+- **用 `pickFiles` 上傳字型**：改版前（`1b628f1`）與改版後各跑一次（不提交的 `scan/dump-font.cjs`）：loading-maker 上傳 Loma.otf、等「已套用」之後存專案檔，
+  relation-chart 匯入 LiberationSerif、等「已匯入」之後 Ctrl＋S，兩個的 project.json（`savedAt` 以外）與附的字型檔逐位元組相同。
 
 ### 9.8 驗證重點（給驗證者）
 
@@ -563,3 +585,4 @@ room-zip 的確認對話框在登記之前（不算等使用者回答的時間�
 - 範例圖按鈕：9.2.1 的表有沒有漏掉會載入圖的；每一個按下之後馬上輸出都有範例圖；room-zip 的確認對話框開著的時間不算等待。
 - 提示字：只有圖片時完全相同；FontPicker 上傳字型、AudioDrop／music-frame／ambience-mixer 的音檔卡住 30 秒時的字；混在一起時「檔案」。
 - `pickFiles`：用它加圖的入口選好之後馬上輸出，有那張圖；沒有在讀檔時行為不變；專案選單「開啟專案檔」、`readNow: false`（skill-card 的素材包）、取消選檔不卡住。
+- 字型（9.3.5）：5 個工具選好字型馬上輸出，用的是新字型（或字型清單完整）；relation-chart 大檔的詢問、scenario-editor 的 TTC 選擇開著時擋住輸出；scenario-editor 的授權提醒不擋存檔。

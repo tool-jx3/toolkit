@@ -462,8 +462,15 @@ export function removePreviewBgImage(): void {
 
 /* ---------- 字型（不列入復原；存在共用字型庫） ---------- */
 
-/** F72：讀不到的字型顯示錯誤、不加入清單（第 7 節裁定修正） */
-export async function addFontFiles(files: File[]): Promise<FontValue['family'][]> {
+/**
+ * F72：讀不到的字型顯示錯誤、不加入清單（第 7 節裁定修正）。
+ * 「加入字型」選好之後存進字型庫、註冊字型的這段登記在 pageImageSaves（種類「字型」；和拖放、貼上的 addDroppedFiles 一致；2026-12-10 第三批）。
+ */
+export function addFontFiles(files: File[]): Promise<FontValue['family'][]> {
+  return pageImageSaves().track(addFontFilesNow(files), 'font');
+}
+
+async function addFontFilesNow(files: File[]): Promise<FontValue['family'][]> {
   const r = await loadFontFiles(files);
   if (r.report) setStatus(r.report.text, r.report.tone);
   return r.families;
