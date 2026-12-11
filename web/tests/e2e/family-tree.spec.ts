@@ -758,7 +758,8 @@ test('滾輪依位移量連續縮放：滑鼠一格 × 1.1、捏合是連續的�
   await page.keyboard.up('Control');
   for (const r of ratios) expect(r).toBeCloseTo(Math.exp(0.02), 6);
   expect(prev / s1).toBeCloseTo(Math.exp(0.2), 6);
-  /* 以「行」計的滾輪（Firefox）：3 行＝一格 × 1.1；以「頁」計一頁＝一格 × 1.1；Ctrl＋大位移一次最多 × 1.1³ */
+  /* 以「行」計的滾輪（Firefox）：3 行＝一格 × 1.1；以「頁」計一頁＝一格 × 1.1；
+     Ctrl＋大的直向位移（滑鼠）一次最多 × 1.1³，斜的（照捏合算）一次最多一格 × 1.1 */
   const wheel = (init: {
     deltaX?: number;
     deltaY: number;
@@ -787,9 +788,12 @@ test('滾輪依位移量連續縮放：滑鼠一格 × 1.1、捏合是連續的�
   await wheel({ deltaY: 1, deltaMode: 2 });
   s1 = await waitScale(s);
   expect(s1 / s).toBeCloseTo(1 / 1.1, 10);
-  await wheel({ deltaX: 4, deltaY: -400, ctrlKey: true });
+  await wheel({ deltaY: -400, ctrlKey: true });
   s = await waitScale(s1);
   expect(s / s1).toBeCloseTo(1.1 ** 3, 10);
+  await wheel({ deltaX: 4, deltaY: -400, ctrlKey: true });
+  s1 = await waitScale(s);
+  expect(s1 / s).toBeCloseTo(1.1, 10);
   /* 全部做完，指標下的點還是同一點 */
   const p1 = await under();
   expect(p1.s).not.toBeCloseTo(p0.s, 3);

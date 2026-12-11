@@ -332,7 +332,7 @@ describe('畫布的平移縮放', () => {
     expect(wheel({ deltaY: -5, deltaMode: 2 })).toBeCloseTo(1.1 ** 3, 12);
   });
 
-  it('觸控板捏合（Ctrl＋小位移）：e^(−px × 0.01) 連續，一次最多 1.1³；觸控板捲動是平移', () => {
+  it('觸控板捏合（Ctrl＋小位移）：e^(−px × 0.01) 連續，一次最多一格；觸控板捲動是平移', () => {
     expect(wheel({ deltaY: -2, ctrlKey: true })).toBeCloseTo(Math.exp(0.02), 12);
     expect(wheel({ deltaY: 7.5, ctrlKey: true })).toBeCloseTo(Math.exp(-0.075), 12);
     expect(wheel({ deltaY: -0.5, metaKey: true })).toBeCloseTo(Math.exp(0.005), 12);
@@ -344,8 +344,12 @@ describe('畫布的平移縮放', () => {
       s *= f;
     }
     expect(s).toBeCloseTo(Math.exp(0.2), 10);
-    /* 按著 Ctrl 的大位移（觸控板斜著捲）也不會一下跳很多 */
-    expect(wheel({ deltaX: 5, deltaY: -400, ctrlKey: true })).toBeCloseTo(1.1 ** 3, 12);
+    /* 捏合一次最多一格（約 9.5 px 起）；按著 Ctrl 的大位移（觸控板斜著捲）也是 */
+    expect(wheel({ deltaY: -9, ctrlKey: true })).toBeCloseTo(Math.exp(0.09), 12);
+    expect(wheel({ deltaY: -9.6, ctrlKey: true })).toBe(1.1);
+    expect(wheel({ deltaY: -49.9, ctrlKey: true })).toBe(1.1);
+    expect(wheel({ deltaY: 30, ctrlKey: true })).toBe(1 / 1.1);
+    expect(wheel({ deltaX: 5, deltaY: -400, ctrlKey: true })).toBe(1.1);
     /* 沒有直向位移：不縮放 */
     expect(wheel({ deltaX: 30, ctrlKey: true })).toBe(1);
     expect(wheel({ deltaX: 3, deltaMode: 1 })).toBe(1);
@@ -353,6 +357,21 @@ describe('畫布的平移縮放', () => {
     expect(wheel({ deltaX: 20, deltaY: 10 })).toBeNull();
     expect(wheel({ deltaY: 30 })).toBeNull();
     expect(wheel({ deltaY: 100, shiftKey: true })).toBeNull();
+  });
+
+  it('按著 Ctrl 時倍率對位移量單調：−0.5～−1000 px 不減、＋0.5～＋1000 px 不增；捏合與滑鼠的交界（50 px）都是一格', () => {
+    for (const sign of [-1, 1]) {
+      let prev = 1;
+      for (let a = 0.5; a <= 1000; a += 0.5) {
+        const f = wheel({ deltaY: sign * a, ctrlKey: true }) ?? 0;
+        if (sign < 0) expect(f).toBeGreaterThanOrEqual(prev);
+        else expect(f).toBeLessThanOrEqual(prev);
+        prev = f;
+      }
+      expect(prev).toBeCloseTo(1.1 ** (-sign * 3), 12);
+    }
+    expect(wheel({ deltaY: -49.9, ctrlKey: true })).toBe(wheel({ deltaY: -50, ctrlKey: true }));
+    expect(wheel({ deltaY: 49.9, ctrlKey: true })).toBe(wheel({ deltaY: 50, ctrlKey: true }));
   });
 
   it('連續縮放的上下限照舊（12%～250%），指標下的點不動', () => {

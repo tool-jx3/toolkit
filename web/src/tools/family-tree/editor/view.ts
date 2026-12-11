@@ -20,11 +20,11 @@ export const BUTTON_STEP = 1.2;
 export const WHEEL_NOTCH_PX = 100;
 export const WHEEL_LINE_PX = WHEEL_NOTCH_PX / 3;
 /**
- * 觸控板捏合（Ctrl＋滾輪的小位移）：倍率 ＝ e^(−px × 0.01)。
- * Chromium 把捏合的倍率寫成 deltaY ＝ −100 × ln(倍率)，所以畫面跟著手指縮放（每 100 px 約 × 2.7）。
+ * 觸控板捏合（Ctrl＋滾輪的小位移）：倍率 ＝ e^(−px × 0.01)，每個事件最多一格（× 1.1，約 9.5 px 起）。
+ * Chromium 把捏合的倍率寫成 deltaY ＝ −100 × ln(倍率)，所以畫面跟著手指縮放。
  */
 export const PINCH_PER_PX = 0.01;
-/** 一個滾輪事件最多縮放幾格（1.1³ ≈ × 1.33） */
+/** 滑鼠滾輪一個事件最多縮放幾格（1.1³ ≈ × 1.33） */
 export const WHEEL_MAX_STEPS = 3;
 
 export const clampZoom = (s: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, s));
@@ -94,8 +94,9 @@ export function wheelPixels(deltaY: number, deltaMode: number): number {
  * 滾輪事件的縮放倍率（> 1 放大，以指標為中心；規格 F52）；觸控板的雙指捲動（平移）時 null。
  * - 滑鼠滾輪（`isMouseWheel`，有沒有按 Ctrl 都一樣）：依位移量算格數（100 px＝3 行＝一頁＝一格 × 1.1），
  *   一個事件至少一格——一格不到 100 px 的環境（一次 ≥ 50 px 才算滑鼠）和以前一樣 × 1.1。
- * - 其他的 Ctrl／⌘＋滾輪（觸控板捏合、按著 Ctrl 的觸控板捲動）：e^(−px × 0.01)，連續的小變化。
- * 一個事件最多 1.1³ 倍；沒有直向的位移時 1（不縮放、也不平移）。
+ * - 其他的 Ctrl／⌘＋滾輪（觸控板捏合、按著 Ctrl 的觸控板捲動）：e^(−px × 0.01)，連續的小變化，每個事件最多一格。
+ * 滑鼠滾輪一個事件最多 1.1³ 倍。倍率對位移量單調不減：捏合停在一格的地方（約 9.5 px 起）到滑鼠路徑的起點（50 px，一格）
+ * 一樣是 × 1.1（主控 2026-12-10 裁定；以前捏合可以到 1.1³，49.9 px 反而比 50 px 大）。沒有直向的位移時 1（不縮放、也不平移）。
  */
 export function wheelZoomFactor(e: {
   deltaMode: number;
@@ -110,9 +111,9 @@ export function wheelZoomFactor(e: {
   const px = wheelPixels(e.deltaY, e.deltaMode);
   if (!px) return 1;
   const within = (v: number, m: number) => Math.min(m, Math.max(-m, v));
-  if (mouse) {
-    const steps = -Math.sign(px) * Math.max(1, Math.abs(px) / WHEEL_NOTCH_PX);
-    return WHEEL_STEP ** within(steps, WHEEL_MAX_STEPS);
-  }
-  return Math.exp(within(-px * PINCH_PER_PX, WHEEL_MAX_STEPS * Math.log(WHEEL_STEP)));
+  /* 格數：1.1^格數（捏合的 e^(−px × 0.01) 換成格數＝ −px × 0.01 ÷ ln 1.1） */
+  const steps = mouse
+    ? within(-Math.sign(px) * Math.max(1, Math.abs(px) / WHEEL_NOTCH_PX), WHEEL_MAX_STEPS)
+    : within((-px * PINCH_PER_PX) / Math.log(WHEEL_STEP), 1);
+  return WHEEL_STEP ** steps;
 }
