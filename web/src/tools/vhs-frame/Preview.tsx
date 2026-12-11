@@ -490,9 +490,7 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
        */
       const g = c.getContext('2d');
       if (g && lastFrame.current) g.drawImage(lastFrame.current, 0, 0, c.width, c.height);
-      const off = document.createElement('canvas');
-      off.width = c.width;
-      off.height = c.height;
+      const off = freshCanvas(c.width, c.height);
       const steps = renderSteps(
         jobRenderer,
         off,
@@ -512,8 +510,7 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
           await nextTask();
         }
         if (cancelled || !g) return;
-        g.clearRect(0, 0, c.width, c.height);
-        g.drawImage(off, 0, 0);
+        swapIn(c, off);
         nextAllowed.current = 0;
         done();
       })();
@@ -522,8 +519,16 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
       };
       return;
     }
-    if (mode === 'tape') renderInto(renderer, c, s, src, frameKey);
-    else renderAnimFrame(renderer, c, s, src, plan, frameKey);
+    /*
+     * 錄影帶暫停、停止操作之後（2026-12-10，規格 D58）：也在一張新的畫布上畫好再整張換上，和匯出的 PNG（新的畫布）逐像素相同（F44）。
+     * 直接畫在看得到的畫布上時，它畫過之前的格（暗角、玻璃反光的漸層）之後，螢光粉遮罩會差 1 階、再被亮度補償與光暈帶開（見 freshCanvas）。
+     * 播放中、操作中照舊直接畫（以顯示的大小，本來就不等於 PNG）。GIF 動畫模式照舊直接畫：動畫的匯出整段重用一張畫布，
+     * 第 2 格以後也是畫在畫過前一格的畫布上，直接畫才和匯出的那幾格相同（F40；D58）。
+     */
+    const out = src.draft || mode !== 'tape' ? c : freshCanvas(c.width, c.height);
+    if (mode === 'tape') renderInto(renderer, out, s, src, frameKey);
+    else renderAnimFrame(renderer, out, s, src, plan, frameKey);
+    if (out !== c) swapIn(c, out);
     const end = performance.now();
     const cost = end - start;
     nextAllowed.current = cost > FRAME_MS ? end + cost : 0;
@@ -867,6 +872,26 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
       )}
     </>
   );
+}
+
+/**
+ * 暫停的預覽畫在一張新的畫布上（2026-12-10，規格 5、D58）。Chromium 的畫布填過漸層（每一格最後的暗角與玻璃反光）之後，
+ * 之後在它上面以圖樣相乘（螢光粉遮罩）的結果差 1 階，亮度補償與光暈再把差帶開（量到最多 12 階）；
+ * 新開的畫布和匯出的 PNG、測試入口畫的逐像素相同。整張換上只是 1:1 的複製（1280 × 960 約 1 ms）。
+ */
+function freshCanvas(width: number, height: number): HTMLCanvasElement {
+  const off = document.createElement('canvas');
+  off.width = width;
+  off.height = height;
+  return off;
+}
+
+/** 畫好的 off 整張換上看得到的畫布（清空再畫上：疊在透明上的 1:1 複製，逐像素相同） */
+function swapIn(c: HTMLCanvasElement, off: HTMLCanvasElement): void {
+  const g = c.getContext('2d');
+  if (!g) return;
+  g.clearRect(0, 0, c.width, c.height);
+  g.drawImage(off, 0, 0);
 }
 
 /** 把畫好的這一格複製到 keep（沒有就建一張） */
