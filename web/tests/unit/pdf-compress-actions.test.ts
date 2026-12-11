@@ -373,7 +373,7 @@ describe('全部下載（ZIP）', () => {
     return { f, state };
   }
 
-  it('結果讀不到：不下載，提示寫出是哪幾列（最多 3 個，多的寫「等 N 個」），讀得到的不列', async () => {
+  it('結果讀不到：不下載，提示寫出是哪幾列（最多 3 個，多的寫「等共 N 個」），讀得到的不列', async () => {
     await addFiles([pdfNamed('ok.pdf', 'a')]);
     await startAll();
     fake.state.kept = true;
@@ -394,23 +394,44 @@ describe('全部下載（ZIP）', () => {
     expect(note?.text).toBe(
       S.zipUnreadable(S.zipUnreadableNames(['b1.pdf', 'b2.pdf', 'b3.pdf'], 4)),
     );
-    expect(note?.text).toContain('讀不到「b1.pdf」、「b2.pdf」、「b3.pdf」 等 4 個（');
+    expect(note?.text).toContain('讀不到「b1.pdf」、「b2.pdf」、「b3.pdf」等共 4 個（');
     expect(note?.text).not.toContain('ok.pdf');
     expect(useQueue.getState().zipping).toBe(false);
   });
 
-  it('打包失敗之後再打包成功：拿掉失敗的提示（只有一列時不寫「等」）', async () => {
+  it('批次的結果 → 打包失敗（紅色提示蓋過去）→ 恢復後打包成功：失敗的提示拿掉、批次的結果回來（只有一列時不寫「等」）', async () => {
+    fake.state.kept = true;
+    const b = flakyBig('big.pdf');
+    await addFiles([b.f]);
+    await startAll();
+    const batch = useQueue.getState().note;
+    expect(batch).toEqual({ tone: 'success', text: S.finished(0, 1, 0) });
+    b.state.broken = true;
+    await downloadZip();
+    expect(useQueue.getState().note).toEqual({
+      tone: 'danger',
+      text: S.zipUnreadable('「big.pdf」'),
+    });
+    /* 還是讀不到：再按一次，提示換成新的一次，批次的結果仍留著等之後換回來 */
+    await downloadZip();
+    expect(useQueue.getState().note?.tone).toBe('danger');
+    b.state.broken = false;
+    await downloadZip();
+    expect(saved.downloads).toHaveLength(1);
+    expect(useQueue.getState().note).toBe(batch);
+  });
+
+  it('打包失敗之後有別的動作改過狀態列：下一次打包不動它', async () => {
     fake.state.kept = true;
     const b = flakyBig('big.pdf');
     await addFiles([b.f]);
     await startAll();
     b.state.broken = true;
     await downloadZip();
-    expect(useQueue.getState().note?.text).toBe(S.zipUnreadable('「big.pdf」'));
+    useQueue.setState({ note: { tone: 'info', text: '別的' } });
     b.state.broken = false;
     await downloadZip();
-    expect(saved.downloads).toHaveLength(1);
-    expect(useQueue.getState().note).toBeNull();
+    expect(useQueue.getState().note).toEqual({ tone: 'info', text: '別的' });
   });
 
   it('打包成功時不動別的狀態列（批次的結果）；每一列都讀得到但打包失敗時是一般的提示', async () => {

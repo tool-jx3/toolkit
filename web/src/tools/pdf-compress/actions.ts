@@ -389,8 +389,12 @@ export function finishedItems(items: readonly Item[]): Item[] {
   return items.filter((it) => (it.state === 'done' || it.state === 'kept') && it.result);
 }
 
-/** 打包失敗時的狀態列（下一次打包時拿掉；別的狀態列〔批次的結果等〕不動） */
+/**
+ * 打包失敗時的狀態列，與它蓋掉的狀態列（批次的結果等）：下一次打包時，狀態列還是這個失敗提示的話換回被蓋掉的那一個
+ * （中間有別的動作改過狀態列就不動）。
+ */
 let zipNote: Queue['note'] = null;
+let zipCovered: Queue['note'] = null;
 
 /** 讀得到嗎（讀第一個位元組；手機的檔案權限過期時連這個也讀不到） */
 async function readable(blob: Blob): Promise<boolean> {
@@ -416,8 +420,12 @@ export async function downloadZip(): Promise<void> {
   const list = finishedItems(q.items);
   if (!list.length) return;
   const names = zipEntryNames(list.map((it) => ({ name: it.name, kept: it.state === 'kept' })));
-  useQueue.setState((s) => ({ zipping: true, note: s.note === zipNote ? null : s.note }));
+  useQueue.setState((s) => ({
+    zipping: true,
+    note: zipNote && s.note === zipNote ? zipCovered : s.note,
+  }));
   zipNote = null;
+  zipCovered = null;
   try {
     const zip = await zipBlobs(list.map((it, i) => ({ name: names[i], data: it.result! })));
     downloadBlob(zip, S.zipName);
@@ -431,6 +439,7 @@ export async function downloadZip(): Promise<void> {
         ? S.zipUnreadable(S.zipUnreadableNames(bad.slice(0, ZIP_UNREADABLE_SHOWN), bad.length))
         : S.zipFailed,
     };
+    zipCovered = useQueue.getState().note;
     useQueue.setState({ note: zipNote });
   } finally {
     useQueue.setState({ zipping: false });
