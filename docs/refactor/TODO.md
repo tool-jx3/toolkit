@@ -135,9 +135,13 @@
   把畫法搬進共用層（規格 D28；map-fx 是逐格動畫，接口不同，2026-11-27 沒搬）。
 - anime-rig 的 see-through 深度換算（規格 §3.7：倍率 0.5～20、太平門檻、換算與不換算的部位）是用合成資料調的；拿到真實的 see-through 輸出
   （PSD＋`_depth.psd`＋`.psd.json`，線上試用或本機 `--save_to_psd`）時看轉頭的觀感再校正（2026-10-27）。
-- pdf-compress 打包的 pdf.js 標準字型裡，Helvetica 的後備是 Liberation Sans 1.07（GPL-2.0 with font exception，原樣單獨散布）；可以換成度量相容的 Arimo（Apache-2.0）或 Liberation 2.x（OFL），用同樣的檔名放進對照表（驗證者建議，2026-10-28）。
+- pdf-compress 打包的 pdf.js 標準字型裡，Helvetica 的後備是 Liberation Sans 1.07（GPL-2.0 with font exception，原樣單獨散布）；換成 Liberation 2.x（OFL）或 Arimo（OFL）。
+  2026-12-10 查好了（規格 §9）：pdfjs-dist 6.4.299 與最新的 6.5.438 都只附 1.07（pdf.js 的 master 已經改成自己的字形格式 hellbox，不是 TTF）；
+  建議 Liberation Sans 2.1.5（PDF 標準編碼的 246 個字只有「·」的寬不同；點陣化的差異看得出來的只有 0.1～0.3% 的筆畫邊緣），
+  Arimo 1.33 的「ƒ」字形不同。**還沒做：要主控決定字型檔的來源**（GitHub release 的 TTF 這個環境下載不到；Debian 套件的 2.1.5、
+  googlefonts/Arimo 的 TTF 拿得到），做法與測過的修改在規格 §9。
 - text-fx 的 e2e「匯出 APNG 與 WebP：…決定性」（SF 標題兩次匯出的位元組不同；2026-10-31 全部 e2e 負載高時失敗一次，ui 拆入口的驗證時也在負載下失敗過）：2026-12-09 查過，**重現不出來**——原檔 6＋40 次（負載 17～45）、CPU 降速 4 倍 8 次、整份 spec 3＋4 輪、同一頁連續匯出 12＋18 次（含降速 6 倍、記憶體壓力通知前後）、2026-10 的 Chromium 1194 16 次，位元組都相同。e2e 擋掉 Google Fonts（沒有任何網頁字型）、這個環境的 2D canvas 全是軟體繪圖（新舊 Chromium 都是 `2d_canvas: unavailable_software`），SF 標題的畫法（每格清空、固定種子）與編碼（單一 Worker、CompressionStream）是設定的純函式、兩次之間設定沒有變，「兩次之間字型或資源載入完成」在 e2e 裡找不到來源。測試在兩次不同時把兩個檔、逐格不同的範圍、當時的字型與字型資源附在報告裡（`attachApngDiff`），下次發生時照附件查。
-- pdf-compress 的大檔結果打包 ZIP 時整份放在記憶體（`fflate` 的 zipSync）；大檔無損又沒變小時可能很吃記憶體，可以改成串流寫 ZIP。WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。
+- pdf-compress 的 WORKERFS 讀取緩衝依賴 qpdf-wasm 0.3.0 壓縮後的內部名稱（找不到時退回不緩衝，有測試），升級 qpdf-wasm 時要再看。
 - 套用後馬上匯出的同類問題（2026-12-09 做了對話框的部分、2026-12-10 做了沒有對話框的加圖，見 [internal/2026-12-apply-save.md](internal/2026-12-apply-save.md) 第 8 節）還沒做的：color-palette 配色卡的自動取色在照片換上之後 0.15 秒才算（防抖），等完存的 PNG／GIF 顏色可能還是舊的（第 8.5 節 D-g，要等的話把取色移出 effect）；各工具的「範例圖」按鈕沒有一一盤點（和選檔共用加圖函式的已經會等）；字型、音訊的拖放也經過共用拖放區，等到上限時的提示字是「圖片」。
 - 連續的修改用計時器記的，還剩 map-editor 的屬性欄（填色、線色、線寬、線的樣式、圓角、不透明度、陰影、花紋…：`History.pushDebounced`，同名的修改停 0.5 秒才記，規格 F186）：拖滑桿、色盤時中途停超過 0.5 秒（或重畫慢、事件處理得晚）就拆成好幾步；可以改成放開才記一步（共用的 `historyGesture` 那種做法）。滾輪與方向鍵的連按都已看輸入的時間（2026-12-09 方向鍵、2026-12-10 滾輪與 psd-studio 色調曲線的點，見 [internal/2026-12-wheel.md](internal/2026-12-wheel.md)）。
 - 共用層小修第二批（2026-12-10）還沒做的：「複製關係表」加的 `'` 在真的試算表裡會不會留著，沒有實測（Google 試算表、Excel、LibreOffice 各貼一次；留著的話照 relation-chart 規格 D87 改成只提醒）（relation-chart 的「唯讀瀏覽」要不要套 PL 檢視的規則，主控 2026-12-10 已裁定先不套，見 [internal/2026-12-shared.md](internal/2026-12-shared.md) 第二批 D19）。

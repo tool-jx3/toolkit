@@ -8,7 +8,7 @@
  * 大檔（BIG_FILE_BYTES 以上）：不在主執行緒讀，把 File 本身交給 Worker（qpdf 用 WORKERFS 直接讀、pdf.js 分段讀），
  * 結果是 Blob；沒有變小時結果就是原本的 File（不複製）。上限依等級與裝置記憶體（`maxFileBytes`）。
  */
-import { downloadBlob, formatBytes, readAsBytes, zipFiles } from '@/core/files';
+import { downloadBlob, formatBytes, readAsBytes, zipBlobs } from '@/core/files';
 import {
   BIG_FILE_BYTES,
   createPdfClient,
@@ -389,17 +389,24 @@ export function finishedItems(items: readonly Item[]): Item[] {
   return items.filter((it) => (it.state === 'done' || it.state === 'kept') && it.result);
 }
 
+/**
+ * 全部下載（ZIP）：不壓縮，結果不複製（ZIP 的 Blob 直接接上各列的結果，`zipBlobs`），只把每個結果讀一遍算 CRC；
+ * 打包幾百 MB、幾 GB 的結果也只多用一小段記憶體（2026-12-10 以前整份讀進來再組一份 ZIP，約是結果總和的三倍）。
+ */
 export async function downloadZip(): Promise<void> {
-  const list = finishedItems(useQueue.getState().items);
+  const q = useQueue.getState();
+  if (q.zipping) return;
+  const list = finishedItems(q.items);
   if (!list.length) return;
   const names = zipEntryNames(list.map((it) => ({ name: it.name, kept: it.state === 'kept' })));
-  const entries = await Promise.all(
-    list.map(async (it, i) => ({
-      name: names[i],
-      data: await readAsBytes(it.result!),
-      level: 0 as const,
-    })),
-  );
-  const zip = zipFiles(entries, { level: 0 });
-  downloadBlob(new Blob([zip], { type: 'application/zip' }), S.zipName);
+  useQueue.setState({ zipping: true });
+  try {
+    const zip = await zipBlobs(list.map((it, i) => ({ name: names[i], data: it.result! })));
+    downloadBlob(zip, S.zipName);
+  } catch {
+    /* 保留原檔的大檔，結果就是使用者的檔案：手機上過一陣子可能讀不到 */
+    useQueue.setState({ note: { tone: 'danger', text: S.zipFailed } });
+  } finally {
+    useQueue.setState({ zipping: false });
+  }
 }

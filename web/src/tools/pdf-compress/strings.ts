@@ -225,6 +225,8 @@ export const S = {
   totals: (count: number, from: string, to: string, pct: string) =>
     `${n(count)} 個檔案：${from} → ${to}（${pct}）`,
   zipName: '壓縮後的PDF.zip',
+  zipFailed:
+    '打包 ZIP 時有檔案讀不到（手機的相簿、雲端硬碟給的檔案，過一陣子可能就讀不到）。可以一個一個下載，讀不到的那一列請移除、重新選檔。',
   outputSuffix: '_壓縮',
 
   /* 瀏覽器不支援 */

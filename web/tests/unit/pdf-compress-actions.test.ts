@@ -4,6 +4,7 @@
  * - 讀不到的檔案（手機的相簿、雲端硬碟給的、權限過期）：那一列顯示「讀不到，請重新選檔」（L6）
  * - 保留原檔的結果用讀出來的位元組（原本的 File 之後可能讀不到）
  * - 大檔：File 本身交給 Worker（不在主執行緒讀）、沒有變小時結果就是原本的 File；等級與裝置的上限
+ * - 全部下載（ZIP）：和改版前（讀成位元組再 zipFiles）逐位元組相同、讀不到時提示（2026-12-10）
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -74,6 +75,18 @@ const fake = vi.hoisted(() => {
   return { state, client };
 });
 
+const saved = vi.hoisted(() => ({ downloads: [] as { blob: Blob; name: string }[] }));
+
+vi.mock('@/core/files', async (orig) => {
+  const real = await orig<typeof import('@/core/files')>();
+  return {
+    ...real,
+    downloadBlob: (blob: Blob, name: string) => {
+      saved.downloads.push({ blob, name });
+    },
+  };
+});
+
 vi.mock('@/core/pdf', async (orig) => {
   const real = await orig<typeof import('@/core/pdf')>();
   return {
@@ -83,8 +96,19 @@ vi.mock('@/core/pdf', async (orig) => {
   };
 });
 
+import { unzipSync } from 'fflate';
+import { readAsBytes, zipFiles } from '@/core/files';
 import { BIG_FILE_BYTES, LEVEL_MAX_BYTES } from '@/core/pdf';
-import { addFiles, addLimit, cancelAll, levelLimit, startAll } from '@/tools/pdf-compress/actions';
+import {
+  addFiles,
+  addLimit,
+  cancelAll,
+  downloadZip,
+  finishedItems,
+  levelLimit,
+  startAll,
+} from '@/tools/pdf-compress/actions';
+import { zipEntryNames } from '@/tools/pdf-compress/logic';
 import { useQueue, useSettings } from '@/tools/pdf-compress/store';
 import { S } from '@/tools/pdf-compress/strings';
 
@@ -101,7 +125,15 @@ function controlledFile(read: () => Promise<ArrayBuffer>): File {
 const item = () => useQueue.getState().items[0];
 
 beforeEach(() => {
-  useQueue.setState({ items: [], running: false, batch: null, note: null, announce: '' });
+  useQueue.setState({
+    items: [],
+    running: false,
+    batch: null,
+    note: null,
+    announce: '',
+    zipping: false,
+  });
+  saved.downloads = [];
   fake.state.compressCalls = 0;
   fake.state.cancelled = 0;
   fake.state.kept = false;
@@ -260,5 +292,83 @@ describe('記憶體不足', () => {
     expect(item().error?.kind).toBe('memory');
     expect(fake.state.cancelled).toBe(1);
     expect(useQueue.getState().running).toBe(false);
+  });
+});
+
+describe('全部下載（ZIP）', () => {
+  const pdfNamed = (name: string, extra: string) =>
+    new File([PDF, extra], name, { type: 'application/pdf' });
+
+  it('和改版前（每個結果讀成位元組、zipFiles 不壓縮）逐位元組相同：檔名、內容、順序', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 10, 10, 20, 30) });
+    try {
+      await addFiles([pdfNamed('a.pdf', 'a'), pdfNamed('劇本.pdf', 'b'), pdfNamed('a.pdf', 'c')]);
+      await startAll();
+      fake.state.kept = true;
+      await addFiles([pdfNamed('原檔.PDF', 'd')]);
+      await startAll();
+      const list = finishedItems(useQueue.getState().items);
+      expect(list.map((it) => it.state)).toEqual(['done', 'done', 'done', 'kept']);
+      await downloadZip();
+      expect(saved.downloads).toHaveLength(1);
+      const { blob, name } = saved.downloads[0];
+      expect(name).toBe(S.zipName);
+      expect(blob.type).toBe('application/zip');
+      /* 改版前的寫法 */
+      const names = zipEntryNames(list.map((it) => ({ name: it.name, kept: it.state === 'kept' })));
+      const before = zipFiles(
+        await Promise.all(
+          list.map(async (it, i) => ({
+            name: names[i],
+            data: await readAsBytes(it.result!),
+            level: 0 as const,
+          })),
+        ),
+        { level: 0 },
+      );
+      const after = await readAsBytes(blob);
+      expect(after.length).toBe(before.length);
+      expect(after.every((b, i) => b === before[i])).toBe(true);
+      expect(Object.keys(unzipSync(after))).toEqual([
+        'a_壓縮.pdf',
+        '劇本_壓縮.pdf',
+        'a_壓縮_2.pdf',
+        '原檔.PDF',
+      ]);
+      expect(useQueue.getState().zipping).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('打包中再按一次不會打包兩份', async () => {
+    await addFiles([pdfNamed('a.pdf', 'a')]);
+    await startAll();
+    const first = downloadZip();
+    expect(useQueue.getState().zipping).toBe(true);
+    await downloadZip();
+    await first;
+    expect(saved.downloads).toHaveLength(1);
+    expect(useQueue.getState().zipping).toBe(false);
+  });
+
+  it('結果讀不到（大檔保留原檔＝使用者的檔案，權限過期）：不下載，提示', async () => {
+    fake.state.kept = true;
+    const f = new File([PDF], 'big.pdf', { type: 'application/pdf' });
+    Object.defineProperty(f, 'size', { value: BIG_FILE_BYTES + 1 });
+    await addFiles([f]);
+    await startAll();
+    expect(item().result).toBe(f);
+    const gone = () => new DOMException('gone', 'NotReadableError');
+    Object.defineProperty(f, 'stream', {
+      value: () => new ReadableStream({ start: (c) => c.error(gone()) }),
+    });
+    Object.defineProperty(f, 'slice', {
+      value: () => ({ arrayBuffer: () => Promise.reject(gone()) }),
+    });
+    await downloadZip();
+    expect(saved.downloads).toHaveLength(0);
+    expect(useQueue.getState().note).toEqual({ tone: 'danger', text: S.zipFailed });
+    expect(useQueue.getState().zipping).toBe(false);
   });
 });
