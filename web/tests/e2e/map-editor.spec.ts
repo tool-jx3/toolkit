@@ -1636,6 +1636,81 @@ test.describe('屬性欄的連續修改（F186、D73）', () => {
     expect(errors).toEqual([]);
   });
 
+  test('X、Y 欄：在欄裡按住 ↑ 也到 Enter 才記一步（2026-12-10 主控裁定，D74 ⑤）', async ({
+    page,
+  }) => {
+    const errors = await openList(page);
+    await rectForProps(page);
+    const panel = page.getByTestId('select-panel');
+    const x = panel.getByRole('spinbutton', { name: 'X', exact: true });
+    const left0 = Number(await rectProp(page, 'left'));
+    await x.focus();
+    /* 按住 ↑ 8 下，每一下晚 0.6 秒才送到（以前每一下確定時各記一步：要復原 8 次） */
+    await holdKey(page, 'ArrowUp', { n: 8, gapMs: 600 });
+    await expect.poll(async () => Number(await rectProp(page, 'left'))).toBe(left0 + 8);
+    await page.keyboard.press('Enter');
+    await expect(statusMsg(page)).toHaveText('變更 矩形1 的 X');
+    expect(
+      await undoCount(page, async () => Number(await rectProp(page, 'left')) === left0, {
+        undo: undoButton(page),
+      }),
+    ).toBe(1);
+    /* Y：打字之後按 Tab 離開也是一步（同 F053） */
+    await clickAt(page, 72, 36);
+    const top0 = Number(await rectProp(page, 'top'));
+    const y = panel.getByRole('spinbutton', { name: 'Y', exact: true });
+    await y.focus();
+    await holdKey(page, 'ArrowDown', { n: 3, gapMs: 600 });
+    await page.keyboard.press('Tab');
+    await expect(statusMsg(page)).toHaveText('變更 矩形1 的 Y');
+    expect(Number(await rectProp(page, 'top'))).toBe(top0 - 3);
+    expect(
+      await undoCount(page, async () => Number(await rectProp(page, 'top')) === top0, {
+        undo: undoButton(page),
+      }),
+    ).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('Esc 關掉調色盤之後馬上按復原：一次回到改色之前（鍵盤、滑鼠）', async ({ page }) => {
+    const errors = await openList(page);
+    await rectForProps(page);
+    const panel = page.getByTestId('select-panel');
+    const fill0 = await rectProp(page, 'fill');
+    const trigger = panel.getByRole('button', { name: /^選擇顏色/ }).first();
+    const area = page.getByRole('slider', { name: '飽和度與亮度' });
+    /* 鍵盤：色塊 Enter 打開、平面上按 ← 5 下、Esc 關掉（焦點回到色塊）、馬上 Ctrl＋Z */
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await area.focus();
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowLeft');
+    expect(await rectProp(page, 'fill')).not.toBe(fill0);
+    await page.keyboard.press('Escape');
+    await expect(area).toHaveCount(0);
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => rectProp(page, 'fill')).toBe(fill0);
+    /* 只退了改色（矩形還在），再按一次才退「新增」 */
+    expect(await names(page)).toEqual(['矩形1']);
+    await expect(page.getByTestId('redo')).toBeEnabled();
+    /* 滑鼠：打開、拖平面、Esc、馬上 Ctrl＋Z */
+    await clickAt(page, 72, 36);
+    await trigger.click();
+    const box = await area.boundingBox();
+    if (!box) throw new Error('看不到色盤');
+    await slowDrag(
+      page,
+      { x: box.x + 10, y: box.y + 10 },
+      { x: box.x + box.width - 10, y: box.y + box.height - 20 },
+      { steps: 4, gapMs: 300 },
+    );
+    expect(await rectProp(page, 'fill')).not.toBe(fill0);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Control+z');
+    await expect.poll(() => rectProp(page, 'fill')).toBe(fill0);
+    expect(await names(page)).toEqual(['矩形1']);
+    expect(errors).toEqual([]);
+  });
+
   test('CPU 降速 20 倍時拖滑桿也只記一步', { tag: '@serial' }, async ({ page }) => {
     const errors = await openList(page);
     await rectForProps(page);

@@ -40,12 +40,37 @@ function blurField(e: PointerEvent) {
     a.blur();
 }
 
+/** 屬性欄裡按下、還沒放開（多個 PropScope 共用：按著一個面板的滑桿時，鍵盤可能在另一個面板） */
+let pointerHeld = false;
+
+function onPointerDown(e: PointerEvent) {
+  blurField(e);
+  pointerHeld = true;
+  const up = () => {
+    pointerHeld = false;
+    window.removeEventListener('pointerup', up, true);
+    window.removeEventListener('pointercancel', up, true);
+  };
+  window.addEventListener('pointerup', up, true);
+  window.addEventListener('pointercancel', up, true);
+}
+
+/**
+ * 放開之後、按下的手勢還沒結束（GestureScope 等這次放開引起的 click 處理完才結束）時就按了鍵：先結束按下的手勢。
+ * 瀏覽器先處理輸入、後處理計時器，點一下數字欄馬上打字時，第一個字會被算進點那一下的手勢、自己記成一步。
+ * 還按著時不結束（拖到一半按 Ctrl＋Z：復原退的是這個手勢）。
+ */
+function onKeyDownCapture() {
+  if (!pointerHeld) getEngine()?.endGesture('pointer');
+}
+
 export function PropScope({ children }: { children: ReactNode }) {
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: 只接住裡面的控制項冒上來的按下、焦點與 Enter（一次修改算一步復原），本身不操作
+    // biome-ignore lint/a11y/noStaticElementInteractions: 只接住裡面的控制項冒上來的按下、按鍵、焦點與 Enter（一次修改算一步復原），本身不操作
     <div
       className="contents"
-      onPointerDownCapture={blurField}
+      onPointerDownCapture={onPointerDown}
+      onKeyDownCapture={onKeyDownCapture}
       onFocus={(e) => getEngine()?.setKeyTarget(isKeyTarget(e.target) ? e.target : null)}
       onBlur={() => getEngine()?.setKeyTarget(null)}
       onKeyDown={(e) => {

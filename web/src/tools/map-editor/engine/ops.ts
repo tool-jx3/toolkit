@@ -450,7 +450,8 @@ export function setSelectedPosition(eng: MapEngine, axis: 'x' | 'y', value: numb
   applyPatternOrigin(o);
   eng.canvas.requestRenderAll();
   eng.queueSync();
-  eng.push(axis === 'x' ? S.hist.moveX(o._layerName ?? '') : S.hist.moveY(o._layerName ?? ''));
+  /* 數字欄的確定（Enter、離開、↑↓）：在欄裡連按 ↑↓ 到離開或 Enter 才記一步（2026-12-10，D74 ⑤） */
+  eng.pushLive(axis === 'x' ? S.hist.moveX(o._layerName ?? '') : S.hist.moveY(o._layerName ?? ''));
 }
 
 /* ---------- 圖層面板（F160～F167） ---------- */
