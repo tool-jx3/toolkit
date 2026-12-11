@@ -1,0 +1,11 @@
+import{c as e}from"./dom-TzsMoLXP.js";import{F as t,I as n,M as r,i}from"./ObsGuide-DilirA88.js";var a={container:`tkQ1x`,states:`tkW2y`,state:`tkE3z`,avatar:`tkR4a`,speaking:`tkT5b`,user:`tkY6c`,name:`tkU7d`},o=t=>`${e[t]}${a[t]}`,s=`
+html, body { margin: 0; background: transparent; }
+body { font-family: Whitney, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #ffffff; overflow: auto; }
+.${o(`container`)} { padding: 8px; }
+.${o(`states`)} { list-style: none; margin: 0; padding: 0; }
+.${o(`state`)} { display: flex; align-items: center; height: 46px; margin-bottom: 8px; }
+.${o(`avatar`)} { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; box-sizing: content-box; }
+.${o(`speaking`)} { border-color: #43b581; }
+.${o(`user`)} { margin-left: 8px; }
+.${o(`name`)} { display: inline-block; padding: 4px 6px; border-radius: 3px; background: rgba(30, 33, 36, 0.95); font-size: 14px; font-weight: 500; line-height: 16px; text-shadow: 0 0 1px #000; }
+`,c=class{s;doc=null;list=null;items=new Map;constructor(e={}){this.s={users:[],...e}}get state(){return this.s}update(e){this.s={...this.s,...e},this.render()}setUser(e,t){this.update({users:this.s.users.map(n=>n.id===e?{...n,...t}:n)})}mount(e){return this.doc=e,n(e,`zh-Hant`),r(e,s,`streamkit-voice`),this.list=t(e,`ul`,{class:o(`states`)}),e.body.append(t(e,`div`,{id:`root`},[t(e,`div`,{class:o(`container`)},[this.list])])),this.items.clear(),this.render(),()=>{this.doc===e&&(this.doc=null,this.list=null,this.items.clear())}}render(){let e=this.doc,n=this.list;if(!e||!n)return;let r=this.s.users.filter(e=>e.inChannel!==!1),a=new Set(r.map(e=>e.id));for(let[e,t]of this.items)a.has(e)||(t.li.remove(),this.items.delete(e));let s=null;r.forEach((r,a)=>{let c=this.items.get(r.id);if(!c){let n=t(e,`img`,{class:o(`avatar`),alt:``}),i=t(e,`span`,{class:o(`name`)});c={li:t(e,`li`,{class:o(`state`)},[n,t(e,`div`,{class:o(`user`)},[i])]),img:n,name:i},this.items.set(r.id,c)}let l=r.avatarUrl??i(r.id,a,r.customAvatar!==!1);c.img.getAttribute(`src`)!==l&&c.img.setAttribute(`src`,l),c.img.className=r.speaking?`${o(`avatar`)} ${o(`speaking`)}`:o(`avatar`),c.name.textContent!==r.name&&(c.name.textContent=r.name),(s?s.nextSibling!==c.li:n.firstChild!==c.li)&&(s?s.after(c.li):n.prepend(c.li)),s=c.li})}},l=e=>new c(e);export{l as t};

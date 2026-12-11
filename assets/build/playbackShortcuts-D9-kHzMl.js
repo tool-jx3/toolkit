@@ -1,0 +1,1 @@
+import"./Transport-DJuAb1E6.js";function e({toggle:e,rewind:t,group:n=`播放`,labels:r}){return[{keys:`space`,label:r?.toggle??`播放／暫停`,group:n,...e?{handler:()=>e()}:{}},{keys:`home`,label:r?.rewind??`回到開頭`,group:n,handler:()=>t()}]}export{e as t};

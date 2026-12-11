@@ -1,0 +1,52 @@
+import{r as e}from"./rolldown-runtime-hePW80VL.js";import{R as t,S as n,ct as r,pt as i}from"./shared-BuNtb0zx.js";import{f as ee}from"./common-DSBWylaF.js";import{t as te}from"./ColorField-DuYauefe.js";import{d as ne,l as re,s as a,u as ie}from"./icons-common-BwMGM5V6.js";import{u as ae}from"./files-DFJp-M_r.js";var o=e(i(),1),s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#1d1b4a"/><stop offset="0.38" stop-color="#5b3d8c"/>
+<stop offset="0.62" stop-color="#d9708a"/><stop offset="0.8" stop-color="#f6b26b"/>
+</linearGradient>
+<radialGradient id="moon" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#fff8dc"/><stop offset="0.7" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#ffe7b0" stop-opacity="0.55"/><stop offset="1" stop-color="#ffe7b0" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f2a073"/><stop offset="0.35" stop-color="#7a4f8f"/><stop offset="1" stop-color="#1a2547"/>
+</linearGradient>
+<radialGradient id="fire" cx="0.5" cy="0.6" r="0.5">
+<stop offset="0" stop-color="#fff3a0"/><stop offset="0.45" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ff5a3c" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<g fill="#fff6d8">
+<circle cx="140" cy="90" r="2.5"/><circle cx="310" cy="160" r="2"/><circle cx="460" cy="70" r="3"/>
+<circle cx="610" cy="130" r="1.8"/><circle cx="820" cy="60" r="2.4"/><circle cx="980" cy="150" r="1.6"/>
+<circle cx="1490" cy="110" r="2.6"/><circle cx="1380" cy="200" r="1.8"/><circle cx="250" cy="260" r="1.6"/>
+<circle cx="720" cy="230" r="2"/><circle cx="1540" cy="300" r="1.5"/><circle cx="60" cy="330" r="2"/>
+</g>
+<circle cx="1180" cy="230" r="190" fill="url(#halo)"/>
+<circle cx="1180" cy="230" r="92" fill="url(#moon)"/>
+<path d="M0 560 L170 430 L300 520 L470 380 L640 520 L780 450 L930 540 L1090 410 L1260 520 L1420 440 L1600 540 L1600 640 L0 640 Z" fill="#6b4a8e" opacity="0.85"/>
+<path d="M0 600 L120 520 L260 590 L420 500 L560 600 L700 540 L860 610 L1000 530 L1150 610 L1320 540 L1480 600 L1600 560 L1600 660 L0 660 Z" fill="#433469"/>
+<rect y="640" width="1600" height="260" fill="url(#lake)"/>
+<g fill="#ffe9b8" opacity="0.55">
+<rect x="1130" y="670" width="100" height="4" rx="2"/><rect x="1110" y="700" width="140" height="4" rx="2"/>
+<rect x="1150" y="735" width="60" height="3" rx="1.5"/><rect x="1125" y="770" width="110" height="3" rx="1.5"/>
+</g>
+<path d="M0 640 C 220 600 420 610 560 640 Z" fill="#2a2148"/>
+<g fill="#21183d">
+<path d="M330 640 L330 470 L352 470 L352 450 L366 450 L366 470 L388 470 L388 430 L402 400 L416 430 L416 470 L440 470 L440 520 L470 520 L470 455 L486 425 L502 455 L502 520 L530 520 L530 640 Z"/>
+<rect x="398" y="440" width="10" height="16" fill="#ffd36b"/>
+<rect x="482" y="470" width="9" height="14" fill="#ffd36b"/>
+<rect x="356" y="500" width="9" height="14" fill="#ffd36b"/>
+</g>
+<g fill="#1b2a35">
+<path d="M1500 640 L1530 540 L1560 640 Z"/><path d="M1440 640 L1478 520 L1516 640 Z"/>
+<path d="M1380 640 L1410 560 L1440 640 Z"/><path d="M60 640 L90 560 L120 640 Z"/>
+<path d="M0 640 L28 540 L56 640 Z"/>
+</g>
+<path d="M0 820 C 300 780 600 800 820 900 L0 900 Z" fill="#162033"/>
+<path d="M900 900 C 1050 830 1300 810 1600 840 L1600 900 Z" fill="#141c2e"/>
+<circle cx="1260" cy="826" r="46" fill="url(#fire)"/>
+<path d="M1240 850 L1280 836 M1238 838 L1282 852" stroke="#4a2c22" stroke-width="7" stroke-linecap="round"/>
+</svg>`,c=null;function l(){return c||=`data:image/svg+xml;charset=utf-8,${encodeURIComponent(s)}`,c}var u=s,d=r(),f=(0,o.createContext)(null);function p(){return(0,o.useContext)(f)?.scale??1}function m(){return(0,o.useContext)(f)}var oe=[{value:`checker`,label:`透明`,ariaLabel:`透明`},{value:`dark`,label:`黑`,ariaLabel:`黑色背景`},{value:`light`,label:`白`,ariaLabel:`白色背景`},{value:`color`,label:`色`,ariaLabel:`自訂顏色背景`},{value:`image`,label:`圖`,ariaLabel:`背景圖（只供預覽）`},{value:`scene`,label:`景`,ariaLabel:`示意場景（只供預覽）`}],se=[`checker`,`dark`,`light`,`color`,`image`],h=[.1,.25,.33,.5,.67,.75,1,1.25,1.5,2,3,4,6,8];function ce(e){switch(e.kind){case`dark`:return{className:``,style:{background:`#000000`}};case`light`:return{className:``,style:{background:`#ffffff`}};case`color`:return{className:`checker`,style:{boxShadow:`inset 0 0 0 9999px ${e.color??`#808080`}`}};case`scene`:return{className:``,style:{backgroundImage:`url("${l()}")`,backgroundSize:`cover`,backgroundPosition:`center`}};case`image`:return e.imageUrl?{className:``,style:{backgroundImage:`url("${e.imageUrl}")`,backgroundSize:`cover`,backgroundPosition:`center`}}:{className:`checker`};default:return{className:`checker`}}}function g({width:e,height:r,children:i,background:s,onBackgroundChange:c,defaultBackground:l={kind:`checker`},zoom:u,onZoomChange:p,toolbar:m=!0,backgrounds:g=se,toolbarExtra:le,pixelated:_,fitUpscale:v=!1,className:y,viewportClassName:b,maxViewportHeight:x,wheelZoom:S=`ctrl`,wheelFactors:C=[1.1,1/1.1],wheelLinear:w,zoomRange:ue=[.05,8],zoomBase:de=`content`,dragPan:T=!1,pan:E,onPanChange:fe,backgroundArea:pe=`viewport`,onViewportDoubleClick:D,viewportRef:O,...me}){let[he,ge]=(0,o.useState)(l),k=s??he,A=e=>{s||ge(e),c?.(e)},[_e,j]=(0,o.useState)(`fit`),M=u??_e,N=e=>{u===void 0&&j(e),p?.(e)},P=(0,o.useRef)(null),F=(0,o.useCallback)(e=>{P.current=e,typeof O==`function`?O(e):O&&(O.current=e)},[O]),[I,ve]=(0,o.useState)(1);(0,o.useLayoutEffect)(()=>{let t=P.current;if(!t)return;let n=()=>{let n=Math.min((t.clientWidth-24)/e,(t.clientHeight-24)/r);ve(Math.max(.02,v?n:Math.min(1,n)))};n();let i=new ResizeObserver(n);return i.observe(t),()=>i.disconnect()},[e,r,v]);let L=de===`fit`,R=M===`fit`?L?1:I:M,z=L?R*I:R,ye=(0,o.useMemo)(()=>({scale:z,width:e,height:r}),[z,e,r]),[be,xe]=ue,B=e=>Math.min(xe,Math.max(be,e)),[Se,Ce]=(0,o.useState)({x:0,y:0}),V=E??Se,H=e=>{E===void 0&&Ce(e),fe?.(e)},U=(0,o.useRef)({level:R,setZoom:N,wheelZoom:S,wheelFactors:C,wheelLinear:w,clampZoom:B});U.current={level:R,setZoom:N,wheelZoom:S,wheelFactors:C,wheelLinear:w,clampZoom:B},(0,o.useEffect)(()=>{let e=P.current;if(!e)return;let t=e=>{let t=U.current;if(!e.ctrlKey&&!e.metaKey&&t.wheelZoom!==`plain`||e.deltaY===0)return;if(e.preventDefault(),t.wheelLinear){let n=e.deltaMode===1?40:e.deltaMode===2?800:1;t.setZoom(t.clampZoom(Number((t.level-e.deltaY*n/100*t.wheelLinear).toFixed(4))));return}let n=e.deltaY<0?t.wheelFactors[0]:t.wheelFactors[1];t.setZoom(t.clampZoom(Number((t.level*n).toFixed(4))))};return e.addEventListener(`wheel`,t,{passive:!1}),()=>e.removeEventListener(`wheel`,t)},[]);let W=e=>{let t=e>0?h.find(e=>e>R+.001):[...h].reverse().find(e=>e<R-.001);N(B(t??(e>0?8:.1)))},G=(0,o.useRef)(null),[we,K]=(0,o.useState)(!1),q=(0,o.useRef)(!1),Te=e=>{let t=e.currentTarget;if(e.target===t){let n=t.getBoundingClientRect();if(e.clientX-n.left>t.clientWidth||e.clientY-n.top>t.clientHeight)return}q.current=!0,J(e)},J=e=>{if(!T||e.button!==0&&e.button!==1)return;let t=e.currentTarget;e.button===1&&e.preventDefault(),G.current={id:e.pointerId,x:e.clientX,y:e.clientY,start:V},t.setPointerCapture?.(e.pointerId),K(!0)},Ee=e=>{let t=G.current;t&&t.id===e.pointerId&&H({x:t.start.x+e.clientX-t.x,y:t.start.y+e.clientY-t.y})},Y=e=>{G.current?.id===e.pointerId&&(G.current=null,K(!1))},X=(0,o.useRef)(null),Z=(0,o.useRef)(null);(0,o.useEffect)(()=>()=>{Z.current&&URL.revokeObjectURL(Z.current)},[]);let Q=ce(k),$=pe===`content`,De=me[`aria-label`]??`預覽`;return(0,d.jsxs)(`div`,{className:t(`flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface`,y),children:[m?(0,d.jsxs)(`div`,{className:`flex flex-wrap items-center gap-2 border-b border-border px-2 py-1.5`,children:[g.length?(0,d.jsx)(ee,{"aria-label":`預覽背景`,size:`sm`,value:k.kind,onValueChange:e=>{e===`image`&&!k.imageUrl&&X.current?.click(),A({...k,kind:e})},options:g.flatMap(e=>oe.filter(t=>t.value===e))}):null,k.kind===`color`?(0,d.jsx)(te,{"aria-label":`背景色`,value:k.color??`#808080`,onChange:e=>A({...k,color:e}),showInput:!1,className:`w-auto`}):null,k.kind===`image`?(0,d.jsx)(n,{label:`選擇背景圖（只供預覽，不會匯出）`,icon:(0,d.jsx)(ne,{}),size:`sm`,variant:`secondary`,onClick:()=>X.current?.click()}):null,(0,d.jsx)(`input`,{ref:X,type:`file`,accept:`image/*`,className:`hidden`,tabIndex:-1,"aria-hidden":!0,onChange:e=>{let t=e.target.files?.[0];e.target.value=``,t&&ae([t]).then(([e])=>{Z.current&&URL.revokeObjectURL(Z.current);let t=URL.createObjectURL(e);Z.current=t,A({kind:`image`,imageUrl:t})})}}),(0,d.jsxs)(`div`,{className:`ml-auto flex items-center gap-0.5`,children:[le,(0,d.jsx)(n,{label:`縮小`,icon:(0,d.jsx)(re,{}),size:`sm`,onClick:()=>W(-1)}),(0,d.jsxs)(`button`,{type:`button`,onClick:()=>{N(1),T&&H({x:0,y:0})},"aria-label":`目前縮放 ${Math.round(R*100)}%，按一下回到 100%`,className:`h-7 min-w-14 rounded-md px-1 text-xs tabular-nums text-muted hover:bg-surface-2 hover:text-fg`,children:[Math.round(R*100),`%`]}),(0,d.jsx)(n,{label:`放大`,icon:(0,d.jsx)(a,{}),size:`sm`,onClick:()=>W(1)}),(0,d.jsx)(n,{label:`符合畫面`,icon:(0,d.jsx)(ie,{}),size:`sm`,pressed:M===`fit`,onClick:()=>{N(`fit`),T&&H({x:0,y:0})}})]})]}):null,(0,d.jsx)(`section`,{ref:F,"aria-label":De,"data-zoom":Math.round(R*100),className:t(`relative flex max-h-[var(--stage-max-h,min(60dvh,560px))] min-h-64 w-full overflow-auto p-3`,$?`bg-surface-2`:Q.className,T&&`touch-none`,T&&(we?`cursor-grabbing select-none`:`cursor-grab`),b),style:{aspectRatio:`${e} / ${r}`,...x?{"--stage-max-h":x}:null,...$?null:Q.style},onPointerDownCapture:D?()=>{q.current=!1}:void 0,onPointerDown:T||D?Te:void 0,onDoubleClick:D?()=>{q.current&&D()}:void 0,onPointerMove:T?Ee:void 0,onPointerUp:T?Y:void 0,onPointerCancel:T?Y:void 0,children:(0,d.jsx)(`div`,{style:{width:e*z,height:r*z,transform:V.x||V.y?`translate(${V.x}px, ${V.y}px)`:void 0,...$?Q.style:null},className:t(`relative m-auto shrink-0`,$&&Q.className),"data-stage-background":$?k.kind:void 0,children:(0,d.jsx)(`div`,{className:`absolute top-0 left-0 origin-top-left`,style:{width:e,height:r,transform:`scale(${z})`,imageRendering:_&&z>1?`pixelated`:void 0,"--stage-scale":z},children:(0,d.jsx)(f.Provider,{value:ye,children:i})})})})]})}export{u as i,p as n,m as r,g as t};
