@@ -443,9 +443,7 @@ JPEG 用 mozjpeg（漸進式、最佳化霍夫曼表、4:2:0），灰階存成�
   - 失敗提示寫出讀不到的列；
   - 下一次打包時拿掉提示，換回原本的狀態列；
   - 「等共 N 個」。
-- **Helvetica 的後備字型**（第 9 節）：還沒換。
-  - 改用 Liberation Sans 2.1.5 要把字型檔放進 repo；實作者放檔時被權限檢查擋下，要使用者決定。
-  - 程式修改已寫好，不在這次合併。
+- **Helvetica 的後備字型**（第 9 節）：使用者 2026-12-12 決定維持 Liberation Sans 1.07，不換（換的好處只是授權單純；代價是 repo 多 1.9 MB、要自己維護）。
 - ZIP 這部分併入主線；PLAN 的這一列改 ✅。
 
 ## 8. 大檔實測（2026-10-28，實作者）
@@ -585,7 +583,7 @@ Node 裡逐步量（照片 145 MiB、平衡；每一步結束時的 RSS 與這�
   Debian 的 `unzip` 6.0 把版本 2.0 的項目的中文檔名當成 CP437 顯示（以前的 ZIP 也一樣；Windows、macOS、7-Zip 照 UTF-8 旗標讀），
   所以目錄寫 ZIP64（版本 4.5）的中文檔名項目會多一行「本地檔頭的檔名不一樣」的警告，內容照常解開。
 
-## 9. Helvetica 的後備字型（2026-12-10 調查，實作者；**等主控決定字型檔的來源，還沒換**）
+## 9. Helvetica 的後備字型（2026-12-10 調查，實作者；**使用者 2026-12-12 決定維持 1.07，不換**）
 
 **現況**：pdf.js 畫沒有內嵌的 Helvetica（含對到 Helvetica 的 Arial、ArialMT 等）時用 `standard_fonts/LiberationSans-{Regular,Bold,Italic,BoldItalic}.ttf`
 （Liberation Sans 1.07，GPL-2.0 with font exception）的字形。檔名是 pdf.js 固定的對照表（`getFontNameToFileMap`），格式是 TrueType（pdf.js 不解 WOFF）。
