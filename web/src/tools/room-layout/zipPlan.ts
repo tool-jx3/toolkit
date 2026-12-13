@@ -3,7 +3,8 @@
  * 這裡只決定資料（Node 可以測）；畫圖、壓縮、打包在 zipExport.ts。
  *
  * 只用本站驗證過的 CCFOLIA 欄位值（room-zip 規格 3.1；room-layout 規格 D26～D31）：
- * - 面板與標記的 `type` 一律 `object`、`freezed` 一律 false；`locked` 只有「裝飾固定」是 true。
+ * - 面板與標記的 `type` 一律 `object`；鎖定照本站已上線的 cross-section、image-split 的寫法：裝飾固定＝`locked`、
+ *   只固定大小＝`freezed`（規格 D26）。
  * - 場景的 `fieldObjectFit` 一律 `cover`；地圖場景的圖先補透明邊到盤面的比例，cover 也不會裁掉地圖。
  * - 沒有圖的面板不輸出：透明備忘用一張 1 × 1 的透明 PNG。
  */
@@ -89,6 +90,7 @@ export interface PanelPlan {
   height: number;
   z: number;
   locked: boolean;
+  freezed: boolean;
   active: boolean;
   memo: string;
   placement: Placement;
@@ -144,8 +146,13 @@ const COVER_KINDS: ReadonlySet<ItemKind> = new Set([
   'polaroid',
 ]);
 
-/** CCFOLIA 的 locked：只有裝飾固定鎖住（只固定大小、不鎖都可以移動；規格 D26） */
-export const lockedFlag = (lock: LockMode): boolean => lock === 'decor';
+/**
+ * 鎖定 → CCFOLIA 的 locked、freezed（規格 D26）：裝飾固定＝locked；只固定大小＝freezed
+ * （同本站已上線的 cross-section、image-split）；不鎖＝兩個都 false。
+ */
+export function lockFlags(lock: LockMode): { locked: boolean; freezed: boolean } {
+  return { locked: lock === 'decor', freezed: lock === 'moveOnly' };
+}
 
 /** 依格數決定前景的圖大小：一般每格 24 px，2 倍而且原圖夠大時最多 48 px；長邊不超過 2400（取 24 的倍數） */
 export function fgPixels(
@@ -349,7 +356,7 @@ export function planRoomZip(d: Doc, o: ZipOptions): ZipPlan {
       width: it.width,
       height: it.height,
       z: it.z,
-      locked: lockedFlag(it.lock),
+      ...lockFlags(it.lock),
       active: it.active,
       placement,
     };
@@ -432,6 +439,7 @@ function markerGroup(
       width: p.width,
       height: p.height,
       locked: p.locked,
+      freezed: p.freezed,
       text: p.memo,
       imageUrl: fileOf(p.job),
     });
@@ -469,6 +477,7 @@ export function roomDataFrom(
       width: p.width,
       height: p.height,
       locked: p.locked,
+      freezed: p.freezed,
       active: p.active,
       memo: p.memo,
       imageUrl: fileOf(p.job),

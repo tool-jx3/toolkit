@@ -128,7 +128,6 @@ test('預設版面的房間 ZIP：檢查表、下載、讀回來、只用驗證�
   expect(panels.map((p) => p.order)).toEqual(Array.from({ length: 11 }, (_, i) => i + 1));
   for (const p of panels) {
     expect(p.type).toBe('object');
-    expect(p.freezed).toBe(false);
     expect(typeof p.imageUrl).toBe('string');
   }
   /* 標題與外框的位置＝預覽上的部件；規則帶一項一張 */
@@ -144,7 +143,20 @@ test('預設版面的房間 ZIP：檢查表、下載、讀回來、只用驗證�
     [8, 8],
     [16, 8],
   ]);
-  /* 裝飾固定＝locked；立繪位（只固定大小）可以移動 */
+  /* 裝飾固定＝locked；立繪位（只固定大小）＝freezed（同 cross-section、image-split） */
+  expect(panels.map((p) => p.freezed)).toEqual([
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    true,
+    true,
+    false,
+  ]);
   expect(panels.map((p) => p.locked)).toEqual([
     true,
     true,

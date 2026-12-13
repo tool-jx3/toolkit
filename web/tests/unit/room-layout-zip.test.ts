@@ -1,7 +1,7 @@
 /**
  * room-layout 房間 ZIP 的配置（規格 F100～F122、3.13、D26～D35）：
  * - 和原作（KIIN Room Atelier，file:// 擋外部連線、讀出它組的 __data.json）比對六種版面的面板、共用標記、場景的位置與格數。
- * - 只用本站驗證過的欄位值（type object、freezed false、fieldObjectFit cover、沒有 imageUrl null）。
+ * - 只用本站驗證過的欄位值（type object、fieldObjectFit cover、沒有 imageUrl null）；鎖定照 cross-section、image-split（D26）。
  * - 用假的圖組出 ZIP，checkRoomZip 讀回來檢查。
  */
 import { describe, expect, it } from 'vitest';
@@ -25,7 +25,7 @@ import type {
 import { buildLayout } from '../../src/tools/room-layout/skeletons';
 import {
   fgPixels,
-  lockedFlag,
+  lockFlags,
   mapFieldFor,
   mapPixels,
   partCellPx,
@@ -154,13 +154,12 @@ describe('和原作比對：面板、共用標記、場景', () => {
 });
 
 describe('只用本站驗證過的欄位值', () => {
-  it('type object、freezed false、cover、沒有 imageUrl null；order 從 1、場景 order 從 1', () => {
+  it('type object、cover、沒有 imageUrl null；order 從 1、場景 order 從 1', () => {
     const d = docFor(CASES['D-wide-4p-standby-map']);
     const data = assemble(d, planRoomZip(d, { format: 'webp', hiDpi: true }));
     const json = JSON.stringify(data);
     expect(json).not.toContain('"plane"');
     expect(json).not.toContain('"contain"');
-    expect(json).not.toContain('"freezed":true');
     for (const it of Object.values(data.entities.items)) {
       expect(it.type).toBe('object');
       expect(it.imageUrl).toMatch(/^file-/);
@@ -182,10 +181,35 @@ describe('只用本站驗證過的欄位值', () => {
     ]);
   });
 
-  it('鎖定：只有裝飾固定是 locked', () => {
-    expect(lockedFlag('decor')).toBe(true);
-    expect(lockedFlag('moveOnly')).toBe(false);
-    expect(lockedFlag('free')).toBe(false);
+  it('鎖定（D26）：裝飾固定＝locked、只固定大小＝freezed、不鎖＝都不設', () => {
+    expect(lockFlags('decor')).toEqual({ locked: true, freezed: false });
+    expect(lockFlags('moveOnly')).toEqual({ locked: false, freezed: true });
+    expect(lockFlags('free')).toEqual({ locked: false, freezed: false });
+  });
+
+  it('鎖定寫進螢幕面板與共用標記：立繪位（只固定大小）freezed、外框與標題（裝飾固定）locked', () => {
+    const d = docFor(CASES['C-map-2p-fg-map']);
+    const i = d.items.findIndex((it) => it.kind === 'rules');
+    d.items[i] = { ...d.items[i], lock: 'free' };
+    const data = assemble(d, planRoomZip(d, { format: 'webp', hiDpi: true }));
+    const flags = (m: { locked: boolean; freezed: boolean; width: number; height: number }) => [
+      m.width,
+      m.height,
+      m.locked,
+      m.freezed,
+    ];
+    /* 房間的共用標記：標題、立繪位 ×2、地圖窗、外框 */
+    expect(Object.values(data.entities.room.markers).map(flags)).toEqual([
+      [40, 6, true, false],
+      [11, 24, false, true],
+      [11, 24, false, true],
+      [24, 24, true, false],
+      [80, 45, true, false],
+    ]);
+    const freePanels = Object.values(data.entities.items).filter((p) => !p.locked && !p.freezed);
+    /* 不鎖的規則帶：6 項都兩個都不設 */
+    expect(freePanels).toHaveLength(6);
+    expect(freePanels.every((p) => p.y === d.items[i].y)).toBe(true);
   });
 });
 

@@ -153,10 +153,9 @@
 - 共用元件 `PanZoomViewport` 在開發伺服器（`npm run dev`，React StrictMode）下不畫：effect 的清理取消了排好的 `requestAnimationFrame`，
   但記著「已經排了一格」的 ref 沒歸零，之後的重畫都以為已經排了而不再排（建置後沒有 StrictMode 的重跑，正常）。room-layout 第一批開發時發現（2026-12-12），
   沒改共用元件；修法是清理時把那個 ref 歸零（或在 effect 裡重新排一格），改了要跑用到它的工具的 e2e。
-- 等使用者在 CCFOLIA 實測（room-layout 房間 ZIP，2026-12-13 第二批；本站先用驗證過的寫法，規格 D26～D32）：
-  ①`freezed:true`（原作的「裝飾固定」「只固定大小」；本站一律 false，所以「只固定大小」在 CCFOLIA 上可以移動與改大小；cross-section、image-split 照它們的原作已經寫 `freezed:true`，說明是「點了穿過去」）；
-  ②面板的 `type:'plane'`（本站 `object`）；③地圖場景的 `fieldObjectFit:'contain'`（本站補透明邊＋`cover`）；④沒有圖的面板 `imageUrl:null`（透明備忘；本站用 1 × 1 的透明 PNG）；
-  ⑤動態 PNG 寫成 `image/apng`、`.apng`（本站 `image/png`、`.png`）；⑥`sceneId` 指到一開始的時段場景時 CCFOLIA 讀入後套用哪個場景（本站設成那個場景，原作是 null）。
+- 等使用者在 CCFOLIA 實測（room-layout 房間 ZIP，2026-12-13 第二批；本站先用驗證過的寫法，規格 D27～D32）：
+  ①面板的 `type:'plane'`（本站 `object`）；②地圖場景的 `fieldObjectFit:'contain'`（本站補透明邊＋`cover`）；③沒有圖的面板 `imageUrl:null`（透明備忘；本站用 1 × 1 的透明 PNG）；
+  ④動態 PNG 寫成 `image/apng`、`.apng`（本站 `image/png`、`.png`）；⑤`sceneId` 指到一開始的時段場景時 CCFOLIA 讀入後套用哪個場景（本站設成那個場景，原作是 null）。
   另外第一批的兩件也在這裡核對：奇數格數的前景位置（規格 D5）、介面遮擋的數字（規格 D3）。
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
 
