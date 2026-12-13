@@ -25,17 +25,24 @@ export interface NestedRoomZip {
 
 /**
  * 讀房間 ZIP（同 `readRoomZip`），檔名照 `zipNameFixes` 重新解讀：entries、images 的路徑與 dataPath 都換成解讀後的名字。
- * 沒有要改的名字時回傳的就是 `readRoomZip` 的結果；解讀後和別的項目撞名時保留原本的名字。
+ * 沒有要改的名字時回傳的就是 `readRoomZip` 的結果。解讀後和別的項目撞名時（原本的名字、或前面已經解讀成同一個名字的），
+ * 後面那筆保留原本的名字（ZIP 內的順序）。
  */
 export function readRoomZipDecoded(bytes: Uint8Array): RoomZipContents {
   const read = readRoomZip(bytes);
   const fixes = zipNameFixes(bytes);
   if (!fixes.size) return read;
   const taken = new Set(read.entries.map((e) => e.name));
-  const fix = (name: string): string => {
-    const to = fixes.get(name);
-    return to && !taken.has(to) ? to : name;
-  };
+  /** 原本的名字 → 最後的名字（依 ZIP 內的順序決定，解讀後的名字也算已用） */
+  const final = new Map<string, string>();
+  for (const e of read.entries) {
+    const to = fixes.get(e.name);
+    if (to && !taken.has(to)) {
+      taken.add(to);
+      final.set(e.name, to);
+    }
+  }
+  const fix = (name: string): string => final.get(name) ?? name;
   return {
     ...read,
     entries: read.entries.map((e) => ({ name: fix(e.name), data: e.data })),

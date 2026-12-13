@@ -243,8 +243,8 @@ test('雙層 ZIP：Shift_JIS 的檔名、選一個房間（取消＝沒有變動
   page,
 }) => {
   const errors = await open(page);
-  const a = await slimRoomZip();
-  const b = await slimRoomZip({}, { big: [64, 64], wide: [100, 10] });
+  const a = await slimRoomZip({}, { tiny: true });
+  const b = await slimRoomZip({}, { tiny: true });
   const outer = await bundleZip(a.zip, b.zip);
   expect(findNestedRoomZips(readRoomZip(outer).entries, outer)).toHaveLength(2);
   await load(page, [file('booth.zip', outer)]);

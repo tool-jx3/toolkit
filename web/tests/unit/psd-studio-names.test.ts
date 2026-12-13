@@ -7,12 +7,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { checkRoomZip, readRoomZip, readRoomZipDecoded } from '@/ccfolia';
-import { readZipNames, unzipFiles } from '@/core/files';
+import { readZipNames, unzipFiles, zipFiles } from '@/core/files';
 import { defaultGlobalAdjust } from '@/tools/psd-studio/adjust';
 import { type ExportAsset, type ExportJob, exportZip } from '@/tools/psd-studio/process';
 import { deserializeWorkspace, type SavedSession, ZIP_FILE } from '@/tools/psd-studio/session';
-import { roomZip } from '../helpers/psdStudio';
-import { SJIS, sjisImagesZip, sjisRoomZip } from '../helpers/psdStudioSlim';
+import { roomZip, solidPng } from '../helpers/psdStudio';
+import { patchNames, SJIS, sjisImagesZip, sjisRoomZip } from '../helpers/psdStudioSlim';
 
 const OFF = { compress: false, targetBytes: 4_800_000, skip: true, compressStatic: false };
 const mtime = new Date(2026, 0, 3).getTime();
@@ -54,6 +54,27 @@ describe('readRoomZipDecoded', () => {
     expect(read.images.map((i) => i.path)).toEqual([SJIS.bg.name, SJIS.tachie.name, fx.hashName]);
     /* 以前的讀法（每個位元組一個字）是亂碼 */
     expect(readRoomZip(fx.zip).images[0].path).not.toBe(SJIS.bg.name);
+  });
+
+  it('兩個沒有旗標的檔名解讀後同名（Shift_JIS 與 UTF-8 位元組的「背景.png」）：後面那筆保留原本的名字', async () => {
+    const png = await solidPng(4, 4, [1, 2, 3, 255]);
+    const utf8 = [...new TextEncoder().encode('背景')];
+    expect(utf8).toHaveLength(6);
+    const zip = patchNames(
+      zipFiles(
+        [
+          { name: `${SJIS.bg.stand}.png`, data: png },
+          { name: 'QQQQQQ.png', data: png },
+        ],
+        { mtime: new Date(2026, 0, 1) },
+      ),
+      [SJIS.bg, { raw: utf8, stand: 'QQQQQQ' }],
+    );
+    const raw = readRoomZip(zip);
+    const read = readRoomZipDecoded(zip);
+    expect(read.entries.map((e) => e.name)).toEqual([SJIS.bg.name, raw.entries[1].name]);
+    expect(read.images.map((i) => i.path)).toEqual([SJIS.bg.name, raw.images[1].path]);
+    expect(new Set(read.entries.map((e) => e.name)).size).toBe(2);
   });
 
   it('有 UTF-8 旗標或全部 ASCII 的 ZIP：和 readRoomZip 完全相同', async () => {

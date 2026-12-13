@@ -94,6 +94,7 @@ export interface SlimFixture {
 
 /**
  * 壓小用的房間 ZIP：
+ * - tiny：雜訊圖全部縮成幾十 px（只看結構的測試用，例如雙層 ZIP）；
  * - big：大張的雜訊 PNG（不透明）→ 轉 WebP；alpha：有透明的雜訊 PNG → 轉 WebP（有透明）；wide：長邊 2600 → 轉 WebP 時縮到 2400；
  * - small：小的 PNG → 未滿門檻；apng、gifAnim：動態圖不動；gifStill：一格的 GIF（未滿門檻）；
  * - unused：沒被引用 → 刪掉；memo（Shift_JIS 的「メモ.png」）：沒被引用 → 刪掉；
@@ -104,20 +105,32 @@ export interface SlimFixture {
  */
 export async function slimRoomZip(
   extra: { photo?: Uint8Array; webp?: Uint8Array } = {},
-  { big = [640, 480] as [number, number], wide = [2600, 64] as [number, number] } = {},
+  {
+    big = [640, 480] as [number, number],
+    wide = [2600, 64] as [number, number],
+    tiny = false,
+  }: { big?: [number, number]; wide?: [number, number]; tiny?: boolean } = {},
 ): Promise<SlimFixture> {
+  /* tiny：所有雜訊圖都縮成幾十 px（只看結構、不看大小的測試用；結構與件數不變） */
+  const [bw, bh] = tiny ? [32, 24] : big;
+  const [ww, wh] = tiny ? [40, 4] : wide;
+  const noise = tiny ? 16 : 300;
   const imgs: Record<string, { data: Uint8Array; ext: string; type: string }> = {
-    big: { data: await noisePng(big[0], big[1], 7), ext: 'png', type: 'image/png' },
-    alpha: { data: await noisePng(400, 300, 8, true), ext: 'png', type: 'image/png' },
-    wide: { data: await noisePng(wide[0], wide[1], 9), ext: 'png', type: 'image/png' },
+    big: { data: await noisePng(bw, bh, 7), ext: 'png', type: 'image/png' },
+    alpha: {
+      data: await noisePng(tiny ? 16 : 400, tiny ? 12 : 300, 8, true),
+      ext: 'png',
+      type: 'image/png',
+    },
+    wide: { data: await noisePng(ww, wh, 9), ext: 'png', type: 'image/png' },
     small: { data: await solidPng(48, 48, [40, 160, 60, 255]), ext: 'png', type: 'image/png' },
     apng: { data: new Uint8Array(await ballApng()), ext: 'png', type: 'image/png' },
     gifAnim: { data: animGif(), ext: 'gif', type: 'image/gif' },
     gifStill: { data: stillGif(), ext: 'gif', type: 'image/gif' },
     unused: { data: await solidPng(24, 24, [10, 200, 200, 255]), ext: 'png', type: 'image/png' },
     snapOnly: { data: await solidPng(30, 30, [200, 10, 10, 255]), ext: 'png', type: 'image/png' },
-    custom: { data: await noisePng(300, 300, 11), ext: 'png', type: 'image/png' },
-    text: { data: await noisePng(300, 300, 12), ext: 'png', type: 'image/png' },
+    custom: { data: await noisePng(noise, noise, 11), ext: 'png', type: 'image/png' },
+    text: { data: await noisePng(noise, noise, 12), ext: 'png', type: 'image/png' },
   };
   if (extra.photo) imgs.photo = { data: extra.photo, ext: 'jpeg', type: 'image/jpeg' };
   if (extra.webp) imgs.webp = { data: extra.webp, ext: 'webp', type: 'image/webp' };

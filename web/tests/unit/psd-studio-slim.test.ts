@@ -2,7 +2,7 @@
  * psd-studio 房間 ZIP 的壓小（F120～F130、3.11）：引用的判斷、存檔、判定、改名、輸出的 ZIP 讀得回來（checkRoomZip）。
  * Node 沒有瀏覽器的 WebP 編碼：換成假的編碼器（大小＝(寬＋高) ÷ 4＋20 的 RIFF／WEBP 檔頭）。真的 WebP 在 e2e。
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { checkRoomZip, findNestedRoomZips, readRoomZip, readRoomZipDecoded } from '@/ccfolia';
 import { type ZipEntry, zipFiles } from '@/core/files';
 import { defaultAssetAdjust, defaultGlobalAdjust } from '@/tools/psd-studio/adjust';
@@ -45,6 +45,8 @@ function fakeWebp(log: { w: number; h: number; q: number; alpha: boolean }[] = [
       new DataView(out.buffer).setUint32(4, out.length - 8, true);
       out.set([0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38, 0x4c], 8);
       out[out.length - 1] = (w * 7 + h) & 0xff;
+      /* 內容不同的圖得到不同的檔（像素的第一個值） */
+      out[16] = rgba[0];
       return out;
     },
   };
@@ -356,9 +358,89 @@ describe('壓小：整個房間 ZIP', () => {
     expect((await checkRoomZip(pack(job, r))).problems).toEqual([]);
   });
 
+  it('資料夾裡、不是雜湊檔名的圖（PNG、JPEG）轉成 WebP：改名、引用改好，resources 的鍵（檔名或路徑）與 type 一起改', async () => {
+    /* Node 不能解碼 JPEG：換成假的解碼（64 × 48）；PNG 照常用純 JavaScript 解碼 */
+    /* 每張解碼成不同的單色（第 n 張的值是 n × 40），轉出來的 WebP 才不會因為內容相同而合併 */
+    let seq = 0;
+    vi.stubGlobal('createImageBitmap', async () => ({
+      width: 64,
+      height: 48,
+      shade: ++seq * 40,
+      close() {},
+    }));
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        shade = 0;
+        getContext() {
+          return {
+            drawImage: (b: { shade: number }) => {
+              this.shade = b.shade;
+            },
+            getImageData: (_x: number, _y: number, w: number, h: number) => ({
+              data: new Uint8ClampedArray(w * h * 4).fill(this.shade),
+            }),
+          };
+        }
+      },
+    );
+    try {
+      const png = await noisePng(400, 300, 21);
+      const fakeJpeg = (n: number) => {
+        const b = new Uint8Array(400_000);
+        b.set([0xff, 0xd8, 0xff, 0xe0, n]);
+        return b;
+      };
+      const json = {
+        meta: { version: '1.1.0' },
+        entities: {
+          room: { backgroundUrl: 'assets/pics/子.png', markers: {} },
+          items: {
+            i1: { imageUrl: 'assets/pics/photo.jpg' },
+            i2: { imageUrl: 'assets/pics/寫真.jpeg' },
+          },
+        },
+        resources: {
+          'assets/pics/子.png': { type: 'image/png' },
+          'photo.jpg': { type: 'image/jpeg' },
+          'assets/pics/寫真.jpeg': { type: 'image/jpeg' },
+        },
+      };
+      const zip = zipFiles(
+        [
+          { name: '__data.json', data: JSON.stringify(json) },
+          { name: 'assets/pics/子.png', data: png },
+          { name: 'assets/pics/photo.jpg', data: fakeJpeg(1) },
+          { name: 'assets/pics/寫真.jpeg', data: fakeJpeg(2) },
+        ],
+        { mtime: new Date(2026, 0, 1) },
+      );
+      const job = jobFor(zip);
+      const r = await slimRoomZip(job, undefined, undefined, fakeWebp());
+      for (const n of ['assets/pics/子.png', 'assets/pics/photo.jpg', 'assets/pics/寫真.jpeg'])
+        expect(rowOf(r, n).verdict, n).toBe('webp');
+      const out = readRoomZip(pack(job, r));
+      const files = out.images.map((i) => i.path);
+      expect(files).toHaveLength(3);
+      for (const f of files) expect(f).toMatch(/^assets\/pics\/[0-9a-f]{64}\.webp$/);
+      const data = out.json as typeof json;
+      const [bg, p1, p2] = files;
+      expect(data.entities.room.backgroundUrl).toBe(bg);
+      expect(data.entities.items.i1.imageUrl).toBe(p1);
+      expect(data.entities.items.i2.imageUrl).toBe(p2);
+      expect(data.resources).toEqual({
+        [bg]: { type: 'image/webp' },
+        [p1.split('/').pop()!]: { type: 'image/webp' },
+        [p2]: { type: 'image/webp' },
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('雙層 ZIP：外層的 Shift_JIS 檔名讀得出來、只列房間 ZIP（不是房間的、__MACOSX 不列）', async () => {
-    const a = await slimFixture();
-    const b = await slimFixture({}, { big: [64, 64], wide: [100, 10] });
+    const a = await slimFixture({}, { tiny: true });
+    const b = await slimFixture({}, { tiny: true, big: [64, 64] });
     const outer = await bundleZip(a.zip, b.zip);
     const read = readRoomZip(outer);
     expect(read.isRoom).toBe(false);

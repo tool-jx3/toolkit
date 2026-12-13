@@ -666,9 +666,10 @@ export async function slimRoomZip(
       delete resources[baseOf(p)];
       delete resources[p];
     }
-    for (const [name, mime] of retype) {
-      const r = resources[name];
-      if (isObj(r)) r.type = mime;
+    /* resources 的鍵可能是檔名，也可能含資料夾（「assets/pics/<雜湊>.webp」）：看鍵的檔名部分 */
+    for (const [key, r] of Object.entries(resources)) {
+      const mime = retype.get(baseOf(key));
+      if (mime && isObj(r)) r.type = mime;
     }
   }
   const encodedJson = new TextEncoder().encode(JSON.stringify(renamed)) as Uint8Array<ArrayBuffer>;
