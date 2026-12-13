@@ -185,7 +185,6 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
       ctx.fillStyle = DESK;
       ctx.fillRect(0, 0, v.width, v.height);
       const dr = drag.current;
-      const shownDoc: Doc = puzzle;
       const rects: Record<string, number[]> = {};
       const accent =
         getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b7cf6';
@@ -203,7 +202,7 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
         ctx.save();
         ctx.translate(o.x, o.y);
         ctx.scale(k, k);
-        drawCards(ctx, shownDoc, s, cards as [CardFace[], CardFace[]], at);
+        drawCards(ctx, puzzle, s, cards as [CardFace[], CardFace[]], at);
         ctx.restore();
         /* 原位的虛線框（拖曳中、吸附開著時） */
         if (dr && viewNow().snap && (!puzzle.pins.b || dr.side === s)) {

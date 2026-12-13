@@ -178,9 +178,6 @@ export function docImageIds(d: Doc): string[] {
   return out;
 }
 
-/** 某一邊用的圖（沒有自己的圖時 null） */
-export const imageOf = (d: Doc, side: Side): MapImage | null => d.map.images[side];
-
 /* ---------- 整理（存檔、專案檔、範例都經過這裡） ---------- */
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
