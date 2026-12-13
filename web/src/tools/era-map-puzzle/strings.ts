@@ -1,7 +1,7 @@
 /**
  * 雙時代地圖謎題的介面文字（全部本站自己寫；用詞照 DESIGN.md 第 5 節與規格 D 項）。
  */
-import type { ClueKind, PlanKind } from './model';
+import type { ClueKind, EffectKind, PlanKind } from './model';
 
 const join = (list: readonly (string | number)[]) => list.join('、');
 
@@ -178,6 +178,8 @@ export const S = {
     shownTrace: (side: string, i: number) => `${side} 地點 ${i} 的痕跡`,
     shownIntro: '導入',
     blocked: '檢算還有錯誤，先處理完才能用。',
+    endingEmpty: '結局還空著（玩家開鎖之後看的就是這一段）。',
+    endingEmptyFor: (side: string) => `${side} 的結局還空著（${side} 開鎖之後看的就是這一段）。`,
   },
 
   field: {
@@ -257,7 +259,7 @@ export const S = {
   },
 
   story: {
-    lead: '導入、提示與結局寫進 GM 台本；之後的 PL 用 HTML 也會用到導入與結局。',
+    lead: '導入、提示與結局寫進 GM 台本；導入與結局也會放進玩家的 HTML。',
     storyTitle: '導入與結局',
     gmTitle: '給 GM 的',
     intro: '導入',
@@ -288,6 +290,201 @@ export const S = {
     hintTouch: '拖曳牌移動；兩指縮放與平移。',
     tooltip: (side: string, room: string, digit: string, next: string) =>
       `${side}「${room}」　數字 ${digit}　下一個 → ${next}`,
+  },
+
+  /** 「故事」分頁的號碼鎖與演出（規格 F100～F102） */
+  unlock: {
+    title: '號碼鎖與演出',
+    auto: '玩家的 HTML 有號碼鎖',
+    autoHint:
+      '關掉時，玩家的 HTML 只有地圖與提示，號碼由 GM 判斷。開著時，結局加密放進 HTML（每人只有自己那一段），輸入對的號碼才打開。',
+    notSecret:
+      '號碼鎖只是演出，不是保密：3～6 位數最多一百萬種組合，有心人一個一個試，很快就打得開。',
+    effect: '開鎖的演出',
+    effectHint: '號碼對了之後播放；玩家的系統設定了「減少動態」時，直接顯示最後的畫面。',
+    preview: (side: string) => `看 ${side} 的演出`,
+    previewShared: '看演出',
+    previewTitle: '開鎖的演出（預覽）',
+    previewLead: (side: string) => `${side} 開鎖時看到的畫面（實際的 HTML 用同一段程式）。`,
+    replay: '再播一次',
+    noEnding: '（結局還空著）',
+  },
+
+  effects: {
+    names: {
+      none: '不演出',
+      envelope: '信封',
+      phone: '電話',
+      door: '門',
+      fade: '暗轉',
+      letter: '信',
+    } satisfies Record<EffectKind, string>,
+    desc: {
+      none: '結局直接寫在頁面上。',
+      envelope: '封口翻開，卡片從信封裡升上來。',
+      phone: '電話響起、話筒被拿起來，再出現結局。',
+      door: '兩扇門往外推開，門後亮起光。',
+      fade: '畫面先全黑，一圈光從中間亮開。',
+      letter: '三摺的信紙一摺一摺攤開。',
+    } satisfies Record<EffectKind, string>,
+  },
+
+  /** 玩家的 HTML（規格 F100、3.13；HTML 裡的字） */
+  player: {
+    docTitle: (title: string, side: string) => `${title}　地圖 ${side}`,
+    kicker: (code: string, side: string, era: string) =>
+      `FILE ${code}　・　地圖 ${side}　・　${era}`,
+    mapTitle: (side: string, era: string) => `你的地圖：${side}（${era}）`,
+    mapAlt: (side: string, title: string, era: string) => `地圖 ${side}「${title}」（${era}）`,
+    viewLabel: '地圖（可以放大、拖曳；放大時方向鍵移動）',
+    zoomGroup: '地圖的大小',
+    zoomIn: '放大',
+    zoomOut: '縮小',
+    zoomFit: '整張',
+    zoomValue: '{0}%',
+    readIdle: '看不清楚的牌點一下，內容會寫在這一列。',
+    spot: (room: string, clue: string, digit: string, next: string) =>
+      `「${room}」　${clue}　數字 ${digit}　下一個 → ${next}`,
+    clue: {
+      emblem: (v: string) => `紋章 ${v}`,
+      trace: (v: string) => `痕跡「${v}」`,
+      position: (v: string) => `位置 ${v}`,
+    } satisfies Record<ClueKind, (v: string) => string>,
+    introTitle: '開場',
+    howTitle: '怎麼玩',
+    loop: (loop: string) => `第 4 步之後${loop}：對方從第 1 步接著做。`,
+    lockTitle: '號碼鎖',
+    lockLabel: (n: number) => `輸入號碼（${n} 位數）`,
+    lockButton: '開鎖',
+    lockLength: (n: number) => `要 ${n} 位數字，再數一次。`,
+    lockWrong: '鎖沒有開。兩個人再把湊到的數字對一遍。',
+    lockNoCrypto: '這個瀏覽器不支援號碼鎖（Web Crypto），號碼請直接交給 GM。',
+    lockChecking: '確認中…',
+    lockOpened: '鎖打開了。',
+    noLockTitle: '號碼',
+    noLock: (n: number) => `這一份沒有號碼鎖。${n} 位數湊好之後，請 GM 判斷對不對、念結局。`,
+    endingTitle: '結局',
+    revealHead: '鎖打開了',
+    close: '關閉',
+    hintsTitle: '卡住的話',
+    hintOpen: (k: number) => `看提示 ${k}`,
+  },
+
+  /** 解開之後的對照頁（規格 F108、3.15） */
+  after: {
+    docTitle: (title: string) => `${title}　兩個時代的對照`,
+    kicker: (code: string, answer: string) => `FILE ${code}　・　號碼 ${answer}`,
+    era: (_side: string, era: string) => era,
+    modes: '看法',
+    wipe: '滑桿對照',
+    fade: '半透明疊合',
+    side: '並排',
+    rangeWipe: '分界線的位置（左邊 A、右邊 B）',
+    rangeFade: 'B 疊上去的濃度',
+    value: '{0}%',
+    route: '標出路線（換成解答圖）',
+    alt: (side: string, era: string) => `地圖 ${side}（${era}）`,
+    endings: '兩個人的結局',
+    endingFor: (side: string) => `${side} 的結局`,
+    noEnding: '（沒有寫結局）',
+  },
+
+  /** 帶團進行（規格 F105） */
+  live: {
+    button: '帶團進行',
+    title: '帶團進行',
+    lead: '左邊是路線，點哪一步就看哪一步：誰該找到哪一間、念出什麼、接著說什麼；玩家答錯時用「診斷這一位」找原因。',
+    blocked: '檢算還有錯誤，先處理完才能帶團。',
+    route: '路線',
+    answer: (a: string) => `號碼 ${a}`,
+    open: '開場',
+    end: '結束後',
+    stepItem: (k: number, side: string, room: string) => `第 ${k} 位　${side}「${room}」`,
+    stepHead: (k: number, n: number) => `第 ${k} 位（共 ${n} 位）`,
+    openLead: '念開場給兩人聽，然後請起頭的人描述起點。',
+    openSay: (side: string, room: string, word: string, clue: string) =>
+      `等 ${side} 說出「${room}」的${word}「${clue}」——這一步還沒有數字。`,
+    expect: (side: string, room: string, digit: string) =>
+      `${side} 應該找到「${room}」，念出「${digit}」。`,
+    thenSay: (side: string, room: string, word: string, clue: string) =>
+      `接著 ${side} 會說：「${room}」的${word}是「${clue}」。`,
+    lastStep: '這一位念完，號碼就湊齊了（沒有下一站）。',
+    endLead: (unlock: boolean) =>
+      unlock
+        ? '兩人把號碼輸入自己的 HTML 就會看到結局；也可以由 GM 念。'
+        : '玩家的 HTML 沒有號碼鎖：號碼對了，由 GM 念結局。',
+    ending: '結局',
+    endingFor: (side: string) => `${side} 的結局`,
+    noIntro: '（沒有寫導入）',
+    noEnding: '（沒有寫結局）',
+    copy: '複製',
+    copied: '已複製。',
+    copyFailed: '無法複製，請自己選取文字。',
+    hintsTitle: '卡住時（一段一段打開）',
+    hintN: (k: number) => `提示 ${k}`,
+    notes: 'GM 備忘',
+    compare: '兩圖比較',
+    prev: '上一步',
+    next: '下一步',
+    toEnd: '到結束後',
+    restart: '回到開場',
+    close: '回到編輯',
+  },
+
+  /** 帶團進行的診斷（規格 F106、3.12） */
+  diag: {
+    title: '診斷這一位',
+    lead: '玩家卡在這一位時，照他們說的選好念的人、房間與數字，下面會指出可能錯在哪裡；「給玩家的話」可以直接複製給玩家。',
+    reader: '念的人',
+    room: '找到的房間',
+    digit: '念的數字',
+    none: '（沒說）',
+    roomOption: (room: string, clue: string) => `${room}（${clue}）`,
+    result: {
+      empty: '填入玩家說的房間或數字。',
+      reader: (want: string) => `念的人反了：這一位由 ${want} 念。`,
+      room: (room: string) => `房間不對：這一位的牌是「${room}」。`,
+      otherMap:
+        '念的是對方圖上同一個位置那張牌的數字：可能看到了對方的圖，或把對方說的數字當成自己的。',
+      digit: (digit: string) => `數字不對：這一位是「${digit}」。`,
+      digitOnly: '只聽到數字（對的）。還不知道是哪一間，可以問一下。',
+      roomOnly: '只聽到房間（對的）。數字還沒念，或沒聽清楚。',
+      ok: '這一位完全正確。',
+    },
+    answerLine: (side: string, room: string, digit: string) => `正解：${side}「${room}」→ ${digit}`,
+    say: '給玩家的話',
+    tipNext: (side: string, room: string, word: string, clue: string) =>
+      `${side} 對了！下一站是你圖上的「${room}」，請把它的${word}「${clue}」告訴對方。`,
+    tipLast: (unlock: boolean) =>
+      unlock
+        ? '湊到的號碼就是答案。打開自己的 HTML，在號碼鎖輸入看看會發生什麼事。'
+        : '湊到的號碼就是答案，結局由 GM 來說。',
+    tipRetry: (side: string, word: string, clue: string) =>
+      `${side}：再找一次。對方說的${word}是「${clue}」，你的圖上只有一張牌對得上。`,
+  },
+
+  /** 工具裡的兩圖比較（規格 F107） */
+  compare: {
+    button: '兩圖比較',
+    title: '兩圖比較',
+    lead: '兩個時代的地圖疊在一起看（預覽用；匯出的「對照頁」可以給玩家）。',
+    mode: '看法',
+    wipe: '滑桿對照',
+    fade: '半透明疊合',
+    side: '並排',
+    rangeWipe: '分界線（左邊 A、右邊 B）',
+    rangeFade: 'B 的濃度',
+    route: '標出路線',
+    loading: '畫地圖中…',
+  },
+
+  /** 匯出區下面：在新視窗打開玩家的 HTML 與對照頁 */
+  openHtml: {
+    title: '在新視窗試看',
+    player: (side: string) => `玩家 ${side} 的 HTML`,
+    after: '對照頁',
+    popupBlocked: '瀏覽器擋下了新視窗，請允許這個網站開彈出視窗。',
+    failed: '產生 HTML 失敗：',
   },
 
   trial: {
@@ -331,7 +528,13 @@ export const S = {
     answer: '解答圖（PNG）',
     answerDesc: 'A、B 各一張，標出路線經過的牌與順序。GM 專用。',
     bundle: 'GM 整組（ZIP）',
-    bundleDesc: 'A、B 的地圖、兩張解答圖、GM 台本放成一個 ZIP（A／B 資料夾分開）。GM 專用。',
+    bundleDesc:
+      'A、B 的地圖與 HTML、兩張解答圖、GM 台本、對照頁放成一個 ZIP（A／B 資料夾分開）。GM 專用。',
+    players: '給玩家（ZIP）',
+    playersDesc:
+      'A、B 各一包：自己的地圖 PNG＋HTML（可以放大、點牌看內容、看提示、輸入號碼開鎖）。號碼鎖只是演出，不是保密。',
+    after: '對照頁（HTML）',
+    afterDesc: '解開之後給兩人一起看：兩個時代疊在一起或並排，可以標出路線，附兩人的結局。',
   },
   exportDetails: {
     file: 'FILE 代碼',
@@ -348,11 +551,18 @@ export const S = {
       [
         `雙時代地圖謎題　FILE ${code}`,
         '',
-        'A 資料夾 → 給 A 的玩家',
-        'B 資料夾 → 給 B 的玩家',
-        'GM 資料夾 → 解答圖與台本，留在 GM 手上',
+        'A 資料夾 → 給 A 的玩家（地圖 PNG 與 HTML）',
+        'B 資料夾 → 給 B 的玩家（地圖 PNG 與 HTML）',
+        'GM 資料夾 → 解答圖、台本、解開之後的對照頁，留在 GM 手上',
+        '',
+        'HTML 用瀏覽器打開就能玩，不用連網。',
+        '號碼鎖只是演出，不是保密：位數不多，一個一個試就打得開。',
         '',
       ].join('\n'),
+    playerHtml: (side: string, code: string) => `地圖${side}_${code}.html`,
+    playerZip: (side: string, code: string) => `玩家${side}_${code}.zip`,
+    playersBatch: (code: string) => `雙時代地圖謎題_玩家_${code}`,
+    after: (code: string) => `對照頁_${code}.html`,
     dirA: 'A',
     dirB: 'B',
     dirGm: 'GM',
@@ -361,6 +571,8 @@ export const S = {
     sheet: (side: string) => `畫地圖 ${side}`,
     answer: (side: string) => `畫解答圖 ${side}`,
     zip: '打包 ZIP',
+    html: (side: string) => `做玩家 ${side} 的 HTML`,
+    after: '做對照頁',
   },
 
   script: {
@@ -410,13 +622,14 @@ export const S = {
 
   examples: {
     button: '範例與新題目',
-    hint: '3 個範例（洋樓、學校、車站）或從空白開始。',
+    hint: '4 個範例（含開鎖演出）或從空白開始。',
     title: '範例與新題目',
     lead: '套用會取代目前的題目（可以復原）。範例的故事、房間名與痕跡都是本站自己寫的。',
     confirm: '套用會取代目前的題目，可以用「復原」回來。',
     blank: '空白題目',
     blankDesc: '答案、房間名都是空的，用內建的洋樓。',
     tagClue: (clue: string, n: number) => `${clue}・${n} 位數`,
+    tagEffect: (name: string) => `開鎖演出：${name}`,
     applied: (name: string) => `已套用「${name}」。`,
   },
 

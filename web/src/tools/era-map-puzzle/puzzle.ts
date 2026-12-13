@@ -372,6 +372,9 @@ export const FIELD_IDS = {
   era: (s: Side) => `emp-era-${s}`,
   room: (s: Side, i: number) => `emp-room-${s}-${i}`,
   trace: (s: Side, i: number) => `emp-trace-${s}-${i}`,
+  /** 結局（共用）與各自的結局 */
+  ending: 'emp-ending',
+  endingFor: (s: Side) => `emp-ending-${s}`,
 };
 
 /** 公開的文字拿掉這些分隔字元之後含答案時提醒（例：2024-0417、4/17） */
@@ -438,6 +441,23 @@ export function checkPuzzle(d: Doc): PuzzleCheck {
         : empty(first);
       err(code, message, { kind: 'field', id: id(first) });
     }
+  }
+
+  /*
+   * 結局（規格 F102、D13，第二批補上）：玩家的 HTML 有號碼鎖時，開鎖之後要給玩家看的結局不能空白。
+   * 各自的結局時，空白的那一邊各報一則。
+   */
+  if (d.story.autoUnlock) {
+    if (!d.story.separateEndings) {
+      if (!d.story.ending.trim())
+        err('ending', S.check.endingEmpty, { kind: 'field', id: FIELD_IDS.ending });
+    } else
+      for (const s of SIDES)
+        if (!d.story.endings[s].trim())
+          err('ending', S.check.endingEmptyFor(sideLetter(s)), {
+            kind: 'field',
+            id: FIELD_IDS.endingFor(s),
+          });
   }
 
   /* 牌超出地圖、重疊（連動時只看 A，兩邊都標） */

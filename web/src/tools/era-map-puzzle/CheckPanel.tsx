@@ -13,7 +13,11 @@ import { S } from './strings';
 export function goToTarget(target: IssueTarget | undefined): void {
   if (!target) return;
   if (target.kind === 'field') {
-    const dest: TabId = /^emp-(room|trace)-/.test(target.id) ? 'places' : 'puzzle';
+    const dest: TabId = /^emp-(room|trace)-/.test(target.id)
+      ? 'places'
+      : /^emp-ending/.test(target.id)
+        ? 'story'
+        : 'puzzle';
     patchView({ tab: dest });
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {

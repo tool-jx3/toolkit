@@ -2,7 +2,8 @@
  * 範例（規格 3.9；故事、房間名、痕跡、導入、結局、備忘全部本站自己寫）：
  * 1. 霧鐘館的留聲機：洋樓、同一個紋章、4 位數、A 先開口；
  * 2. 舊宿舍的門禁時間：學校、時之痕跡、5 位數、B 先開口、各自的結局；
- * 3. 山線小站的電報機：車站、只看位置、6 位數、A 先開口。
+ * 3. 山線小站的電報機：車站、只看位置、6 位數、A 先開口；
+ * 4. 照相館的寄件盒（演出範例，第二批）：洋樓、同一個紋章、4 位數、B 先開口、各自的結局、開鎖的演出「信封」。
  * 假的數字與「下一個」用固定的種子產生，所以每次開範例都一樣（視覺基準與 FILE 代碼固定）。
  * 另有「空白題目」：答案、房間名都是空的，路線與假的數字用亂數。
  */
@@ -11,6 +12,7 @@ import {
   copyPins,
   type Doc,
   defaultPins,
+  type EffectKind,
   newSalt,
   type PlanKind,
   SIZE_DEFAULT,
@@ -36,6 +38,8 @@ interface SampleSpec {
   ending: string;
   endings?: [string, string];
   notes: string;
+  /** 開鎖的演出（不給＝不演出） */
+  effect?: EffectKind;
 }
 
 const SPECS: readonly SampleSpec[] = [
@@ -127,6 +131,36 @@ const SPECS: readonly SampleSpec[] = [
     notes:
       '只看位置：牌上沒有記號，玩家要用「左上」「中下」這類說法描述房間在哪裡。6 位數，兩人各念 3 位。',
   },
+  {
+    id: 'darkroom-box',
+    plan: 'manor',
+    clue: 'emblem',
+    theme: 1,
+    first: 1,
+    answer: '3086',
+    order: [2, 5, 1, 4, 0, 3],
+    seed: 4421,
+    title: '照相館的寄件盒',
+    eras: ['現在・2026', '過去・1974'],
+    rooms: [
+      ['吧台', '烘豆室', '閱讀角', '手沖教室', '儲藏間', '露臺'],
+      ['接待櫃台', '暗房', '攝影棚', '修片桌', '底片冷藏室', '老闆辦公室'],
+    ],
+    traces: [
+      ['', '', '', '', '', ''],
+      ['', '', '', '', '', ''],
+    ],
+    intro:
+      '老照相館改成咖啡館的第五年。打烊後，牆上那台老相機的快門自己響了一聲；從觀景窗看出去，是 1974 年的照相館，學徒正對著鏡頭說話：「老闆把客人的相片鎖進寄件盒就出遠門了，密碼拆成好幾段抄在店裡……你那邊也看得到這間店嗎？」',
+    ending: '',
+    endings: [
+      '寄件盒喀的一聲彈開。觀景窗裡，學徒舉起一張泛黃的全家福——相片背面寫的，正是這間咖啡館的地址。你轉過頭，吧台上不知道什麼時候多了一個沒拆的牛皮紙袋。',
+      '盒子打開了。你把相片交給在門口等了一整天的客人，他笑著說：「底片你留著，五十年後會有人來拿。」觀景窗那頭的快門，輕輕響了最後一次。',
+    ],
+    notes:
+      '演出範例：玩家的 HTML 有號碼鎖，開鎖的演出是「信封」，A、B 看到的結局不同。先開口的是 B，第一個數字由 A 念。',
+    effect: 'envelope',
+  },
 ];
 
 function fromSpec(spec: SampleSpec): Doc {
@@ -152,7 +186,7 @@ function fromSpec(spec: SampleSpec): Doc {
       hint: '',
       notes: spec.notes,
       autoUnlock: true,
-      effect: 'none',
+      effect: spec.effect ?? 'none',
     },
     salt: `sample-${spec.id}`,
   };
@@ -164,6 +198,7 @@ export interface SampleEntry {
   plan: PlanKind;
   clue: ClueKind;
   digits: number;
+  effect: EffectKind;
   make: () => Doc;
 }
 
@@ -173,6 +208,7 @@ export const SAMPLES: readonly SampleEntry[] = SPECS.map((spec) => ({
   plan: spec.plan,
   clue: spec.clue,
   digits: spec.answer.length,
+  effect: spec.effect ?? 'none',
   make: () => fromSpec(spec),
 }));
 
