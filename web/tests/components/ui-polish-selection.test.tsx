@@ -78,7 +78,7 @@ describe('浮起的選取', () => {
     const text = screen.getByRole('radio', { name: '斜體' });
     expect(text.textContent).toBe('斜體');
     const reserve = text.querySelector('.tk-bold-reserve');
-    expect(reserve?.getAttribute('data-label')).toBe('斜體');
+    expect(reserve?.getAttribute('data-tk-label')).toBe('斜體');
     expect(reserve?.querySelector('.truncate')?.textContent).toBe('斜體');
     const icon = screen.getByRole('radio', { name: '粗體' });
     expect(icon.querySelector('.tk-bold-reserve')).toBeNull();

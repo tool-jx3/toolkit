@@ -98,7 +98,7 @@ export function Segmented<V extends string>({
             </span>
           ) : null}
           {typeof o.label === 'string' && o.label ? (
-            <span className="tk-bold-reserve" data-label={o.label}>
+            <span className="tk-bold-reserve" data-tk-label={o.label}>
               <span className="truncate">{o.label}</span>
             </span>
           ) : o.label ? (
