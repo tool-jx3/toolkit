@@ -1053,11 +1053,15 @@ test('第三批：從室內平面圖產生器送事件前後兩張過來，事�
   expect(sent.pair?.rooms).toEqual(sent.rooms);
   await ask.getByRole('button', { name: /^換圖並照 \d 間房間擺牌$/ }).click();
   await expect(era.getByText('已換上事件前後的兩張圖。', { exact: true })).toBeVisible();
+  await expect(era.getByText(/^6 張牌擺在房間上/)).toBeVisible();
+  /* 擺完沒有檢算錯誤（第三批修正 M1：以前這個範本會有「牌疊在一起：地點 5 和 6」） */
+  await expect(check(era)).toHaveAttribute('data-verified', 'true');
+  await expect(era.getByTestId('check-status')).toHaveText('路線已檢算');
   /* A＝事件後、B＝事件前 */
   await era.getByRole('tab', { name: '地圖', exact: true }).click();
   await expect(era.getByTestId('image-A')).toContainText('事件後');
   await expect(era.getByTestId('image-B')).toContainText('事件前');
-  /* 房間名與牌：每張牌的中心最接近的房間就是那個地點的房間 */
+  /* 房間名與牌：每張牌的中心在那個地點的房間裡 */
   await era.getByRole('tab', { name: '地點', exact: true }).click();
   const names: string[][] = [[], []];
   for (const [s, L] of (['A', 'B'] as const).entries())
@@ -1079,17 +1083,59 @@ test('第三批：從室內平面圖產生器送事件前後兩張過來，事�
   pinsA.forEach(([u, v], i) => {
     const x = (58 + 1324 * u - fx) / k;
     const y = (308 + 844 * v - fy) / k;
-    const nearest = [...named].sort(
-      (p, q) =>
-        Math.hypot(p.x + p.w / 2 - x, p.y + p.h / 2 - y) -
-        Math.hypot(q.x + q.w / 2 - x, q.y + q.h / 2 - y),
-    )[0];
-    expect(nearest.name, `地點 ${i + 1}`).toBe(names[0][i]);
+    const room = named.find((r) => r.name === names[0][i]);
+    if (!room) throw new Error(`找不到 ${names[0][i]}`);
+    expect(x, `地點 ${i + 1}`).toBeGreaterThanOrEqual(room.x - 1);
+    expect(x, `地點 ${i + 1}`).toBeLessThanOrEqual(room.x + room.w + 1);
+    expect(y, `地點 ${i + 1}`).toBeGreaterThanOrEqual(room.y - 1);
+    expect(y, `地點 ${i + 1}`).toBeLessThanOrEqual(room.y + room.h + 1);
   });
   /* 一步復原就回到原本的範例 */
   await era.keyboard.press('Control+z');
   await era.getByRole('tab', { name: '地圖', exact: true }).click();
   await expect(era.getByTestId('image-A')).toContainText('內建平面圖');
+  expect(errors).toEqual([]);
+  expect(eraErrors).toEqual([]);
+});
+
+test('第三批修正：多層的範本（洋館）所有樓層排成一張送過來，牌擺開、沒有檢算錯誤（F117、3.20）', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) =>
+    r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
+  );
+  await page.goto(FLOOR_URL);
+  await expect(page.getByRole('heading', { level: 1, name: '室內平面圖產生器' })).toBeVisible();
+  await page.getByRole('button', { name: '範本' }).click();
+  await page.getByTestId('template-dialog').getByRole('button', { name: /洋館/ }).click();
+  const confirmTpl = page.getByRole('alertdialog');
+  if (await confirmTpl.isVisible()) await confirmTpl.getByRole('button').last().click();
+  await expect(page.getByText('已載入「洋館（地下室～2F）」', { exact: true })).toBeVisible();
+  await page.keyboard.press('Control+e');
+  const dialog = page.getByTestId('export-dialog');
+  await dialog.getByRole('radio', { name: '所有樓層排成一張' }).click();
+  const send = page.getByTestId('export-send-era');
+  await expect(send).toHaveAttribute('title', /A、B 兩邊共用/);
+  const [era] = await Promise.all([context.waitForEvent('page'), send.click()]);
+  const eraErrors: string[] = [];
+  era.on('pageerror', (e) => eraErrors.push(e.message));
+  await era.route(/fonts\.(googleapis|gstatic)\.com/, (r) =>
+    r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
+  );
+  const ask = era.getByRole('alertdialog');
+  await expect(ask).toContainText('當 A、B 共用的地圖', { timeout: 30_000 });
+  await ask.getByRole('button', { name: '換圖並照 6 間房間擺牌' }).click();
+  await expect(era.getByText('已換上平面圖。', { exact: true })).toBeVisible();
+  await expect(check(era)).toHaveAttribute('data-verified', 'true');
+  await expect(era.getByTestId('era-board')).toHaveAttribute('data-linked', 'true');
+  await era.getByRole('tab', { name: '地圖', exact: true }).click();
+  const nameA = await era.getByTestId('image-A').innerText();
+  expect(nameA).toContain('洋館');
+  await expect(era.getByTestId('image-B')).toContainText('兩邊共用');
   expect(errors).toEqual([]);
   expect(eraErrors).toEqual([]);
 });

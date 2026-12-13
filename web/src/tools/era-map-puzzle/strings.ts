@@ -782,8 +782,9 @@ export const S = {
     withRooms: (n: number) => `換圖並照 ${n} 間房間擺牌`,
     load: '讀入',
     loaded: (pair: boolean) => (pair ? '已換上事件前後的兩張圖。' : '已換上平面圖。'),
-    placed: (n: number) =>
-      `${n} 張牌擺在房間上，房間名 A、B 先寫一樣的，之後改成兩個時代各自的用途。`,
+    placed: (n: number, swapped: boolean) =>
+      `${n} 張牌擺在房間上${swapped ? '（大房間擠在一起的地方換成了旁邊的房間）' : ''}，房間名 A、B 先寫一樣的，之後改成兩個時代各自的用途。`,
+    crowded: (list: string) => `地點 ${list} 的牌疊在一起，請在預覽上拖開。`,
     waiting: '正在接收室內平面圖產生器的圖…',
     failedTitle: '室內平面圖產生器沒有送出圖',
     timeoutTitle: '等不到室內平面圖產生器的圖',

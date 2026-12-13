@@ -2,7 +2,7 @@
  * 改題目的動作（每個一步復原；文字欄與滑桿由 gesture 併成一步）。介面元件只呼叫這裡。
  */
 
-import { type PlanPick, placeFromPlan, setPlanImages } from './fromPlan';
+import { type PlanResult, type PlanRoom, placeFromPlan, setPlanImages } from './fromPlan';
 import {
   ANSWER_INPUT_MAX,
   type ClueKind,
@@ -272,18 +272,20 @@ export const swapImages = () =>
 
 /**
  * 室內平面圖產生器送來的圖（規格 F117）：換上 A、B 的圖（只有一張時兩邊共用），先配合圖片排列，
- * 有房間時再照房間擺牌、寫房間名（fromPlan.ts）。一步復原。
+ * 有房間時再照房間擺牌、寫房間名（fromPlan.ts；回傳擺牌的結果給通知用）。一步復原。
  */
 export function applyPlanHandoff(
   a: MapImage,
   b: MapImage | null,
-  picks: [PlanPick[], PlanPick[]] | null,
-): void {
+  rooms: [PlanRoom[], PlanRoom[]] | null,
+): PlanResult | null {
+  let result: PlanResult | null = null;
   edit((d) => {
     setPlanImages(d, a, b);
     arrangeForImages(d);
-    if (picks) placeFromPlan(d, picks);
+    if (rooms) result = placeFromPlan(d, rooms);
   });
+  return result;
 }
 
 /** 回到內建平面圖：拿掉兩張圖，牌回到預設位置與 100% */

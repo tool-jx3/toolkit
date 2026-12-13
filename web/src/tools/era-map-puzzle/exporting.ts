@@ -9,6 +9,8 @@
  * - UV 版地圖（第三批）：有隱形訊息的那幾張 PNG；
  * - CCFOLIA 房間（第三批）：A、B 各一個房間 ZIP（room.ts）。
  * 玩家的 HTML 在那一位有隱形訊息時內嵌 UV 版的地圖（切換 UV 燈看）。
+ * 內嵌的圖（第三批修正，D55）：玩家 HTML 的地圖照舊是 PNG（可以放大 500%）；UV 版與對照頁的四張改成 JPEG（品質 0.92），
+ * 範例 4 的 GM 整組從約 35 MB 降到約 25 MB。另外存的 PNG（地圖、解答圖、UV 地圖）與 CCFOLIA 房間的圖照舊。
  * 檔名都帶 FILE 代碼（同一份題目的 A、B 代碼相同）。先等字型與圖片。
  * 號碼鎖每次匯出都重新產生鹽與 IV（同一份題目的 HTML 每次的加密內容不同；解得開的號碼一樣）。
  */
@@ -16,6 +18,7 @@ import { loadAssetBitmaps } from '@/core/assets';
 import { throwIfAborted } from '@/core/encode/cancel';
 import { yieldToEventLoop } from '@/core/encode/frames';
 import { type ZipEntry, zipFiles } from '@/core/files';
+import { canvasToBlob } from '@/core/image';
 import type { PaperCache } from '@/core/paperAging';
 import type { ExportBatchOutput, ExportContext, ExportOutput } from '@/ui';
 import { ensureSheetFonts } from './fonts';
@@ -24,7 +27,7 @@ import { sealText, toBase64 } from './lock';
 import { type Doc, docImageIds, SIDES, type Side, sideLetter } from './model';
 import { buildAfterHtml, buildPlayerHtml } from './playerHtml';
 import { fileCodeOf } from './puzzle';
-import { type MapBitmap, renderSheetPng } from './render';
+import { type MapBitmap, renderSheet, renderSheetPng, type SheetOptions } from './render';
 import { scriptText } from './script';
 import { S } from './strings';
 import { hasUv } from './uv';
@@ -38,44 +41,65 @@ async function prepare(d: Doc): Promise<(s: Side) => MapBitmap | null> {
   };
 }
 
-async function pngDataUrl(blob: Blob): Promise<string> {
-  return `data:image/png;base64,${toBase64(new Uint8Array(await blob.arrayBuffer()))}`;
+/** 內嵌用的 JPEG 品質（UV 版、對照頁；D55） */
+export const EMBED_JPEG_QUALITY = 0.92;
+
+async function dataUrl(blob: Blob): Promise<string> {
+  return `data:${blob.type || 'image/png'};base64,${toBase64(new Uint8Array(await blob.arrayBuffer()))}`;
+}
+
+/** 畫一張，回傳 PNG（存檔用）與內嵌用的 JPEG（jpeg＝true 時） */
+async function sheetBlobs(
+  d: Doc,
+  s: Side,
+  image: MapBitmap | null,
+  opts: SheetOptions & { scale?: number },
+  jpeg: boolean,
+): Promise<{ png: Blob; jpeg: Blob | null; width: number; height: number }> {
+  const canvas = renderSheet(d, s, image, opts);
+  return {
+    png: await canvasToBlob(canvas, 'image/png'),
+    jpeg: jpeg ? await canvasToBlob(canvas, 'image/jpeg', EMBED_JPEG_QUALITY) : null,
+    width: canvas.width,
+    height: canvas.height,
+  };
 }
 
 /** 這一邊玩家看到的結局（共用或各自） */
 export const endingOf = (d: Doc, s: Side): string =>
   (d.story.separateEndings ? d.story.endings[s] : d.story.ending).trim();
 
-/** 玩家的 HTML（地圖 PNG 已經畫好時直接用；uvPng＝UV 版，那一位沒有隱形訊息時 null） */
+/** 玩家的 HTML（地圖 PNG 已經畫好時直接用；uv＝內嵌的 UV 版〔JPEG〕，那一位沒有隱形訊息時 null） */
 export async function playerHtmlOf(
   d: Doc,
   s: Side,
   png: Blob,
   code = fileCodeOf(d),
-  uvPng: Blob | null = null,
+  uv: Blob | null = null,
 ): Promise<string> {
   const sealed = d.story.autoUnlock ? await sealText(d.answer, endingOf(d, s)) : null;
   return buildPlayerHtml({
     doc: d,
     side: s,
     code,
-    sheetSrc: await pngDataUrl(png),
-    uvSrc: uvPng ? await pngDataUrl(uvPng) : null,
+    sheetSrc: await dataUrl(png),
+    uvSrc: uv ? await dataUrl(uv) : null,
     sealed,
   });
 }
 
-/** 那一位的 UV 版（沒有隱形訊息時 null） */
-async function uvPngOf(
+/** 那一位的 UV 版（PNG＋內嵌用的 JPEG；沒有隱形訊息時 null） */
+async function uvOf(
   d: Doc,
   s: Side,
   image: MapBitmap | null,
   scale: number,
   code: string,
   cache?: PaperCache,
-): Promise<Blob | null> {
+): Promise<{ png: Blob; jpeg: Blob } | null> {
   if (!hasUv(d, s)) return null;
-  return (await renderSheetPng(d, s, image, { uv: true, scale, code, cache })).blob;
+  const r = await sheetBlobs(d, s, image, { uv: true, scale, code, cache }, true);
+  return r.jpeg ? { png: r.png, jpeg: r.jpeg } : null;
 }
 
 /** 對照頁（四張圖都要畫） */
@@ -91,8 +115,8 @@ async function afterHtmlOf(
     for (const s of SIDES) {
       throwIfAborted(signal);
       await yieldToEventLoop();
-      const r = await renderSheetPng(d, s, image(s), { answer, scale, code });
-      urls.push(await pngDataUrl(r.blob));
+      const r = await sheetBlobs(d, s, image(s), { answer, scale, code }, true);
+      urls.push(await dataUrl(r.jpeg ?? r.png));
     }
   return buildAfterHtml({ doc: d, code, sheets: [urls[0], urls[1]], keys: [urls[2], urls[3]] });
 }
@@ -103,7 +127,8 @@ export async function playerHtmlNow(d: Doc, s: Side): Promise<string> {
   const image = await prepare(d);
   const cache: PaperCache = new Map();
   const r = await renderSheetPng(d, s, image(s), { answer: false, scale: 1, code, cache });
-  return playerHtmlOf(d, s, r.blob, code, await uvPngOf(d, s, image(s), 1, code, cache));
+  const uv = await uvOf(d, s, image(s), 1, code, cache);
+  return playerHtmlOf(d, s, r.blob, code, uv?.jpeg ?? null);
 }
 
 /** 工具裡「在新視窗試看」：對照頁（100%） */
@@ -176,11 +201,11 @@ export async function exportPlayers(
     onProgress(s / 2, S.progress.sheet(L));
     await yieldToEventLoop();
     const r = await renderSheetPng(d, s, image(s), { answer: false, scale, code, cache });
-    const uv = await uvPngOf(d, s, image(s), scale, code, cache);
+    const uv = await uvOf(d, s, image(s), scale, code, cache);
     throwIfAborted(signal);
     onProgress(s / 2 + 0.25, S.progress.html(L));
     await yieldToEventLoop();
-    const html = await playerHtmlOf(d, s, r.blob, code, uv);
+    const html = await playerHtmlOf(d, s, r.blob, code, uv?.jpeg ?? null);
     const packed = zipFiles([
       { name: S.files.sheet(L, code), data: new Uint8Array(await r.blob.arrayBuffer()) },
       { name: S.files.playerHtml(L, code), data: html },
@@ -242,30 +267,31 @@ export async function exportBundle(
     const L = sideLetter(job.side);
     onProgress(i / total, job.answer ? S.progress.answer(L) : S.progress.sheet(L));
     await yieldToEventLoop();
-    const r = await renderSheetPng(d, job.side, image(job.side), {
-      answer: job.answer,
-      scale,
-      code,
-      cache,
-    });
+    const r = await sheetBlobs(
+      d,
+      job.side,
+      image(job.side),
+      { answer: job.answer, scale, code, cache },
+      true,
+    );
     if (!size.width) size = { width: r.width, height: r.height };
     const dir = job.answer ? S.files.dirGm : job.side === 0 ? S.files.dirA : S.files.dirB;
     const name = job.answer ? S.files.answer(L, code) : S.files.sheet(L, code);
-    entries.push({ name: `${dir}/${name}`, data: new Uint8Array(await r.blob.arrayBuffer()) });
+    entries.push({ name: `${dir}/${name}`, data: new Uint8Array(await r.png.arrayBuffer()) });
     if (job.answer) {
-      keys.push(await pngDataUrl(r.blob));
+      keys.push(await dataUrl(r.jpeg ?? r.png));
       continue;
     }
-    sheets.push(await pngDataUrl(r.blob));
-    const uv = await uvPngOf(d, job.side, image(job.side), scale, code, cache);
+    sheets.push(await dataUrl(r.jpeg ?? r.png));
+    const uv = await uvOf(d, job.side, image(job.side), scale, code, cache);
     if (uv)
       entries.push({
         name: `${S.files.dirGm}/${S.files.uvSheet(L, code)}`,
-        data: new Uint8Array(await uv.arrayBuffer()),
+        data: new Uint8Array(await uv.png.arrayBuffer()),
       });
     entries.push({
       name: `${dir}/${S.files.playerHtml(L, code)}`,
-      data: await playerHtmlOf(d, job.side, r.blob, code, uv),
+      data: await playerHtmlOf(d, job.side, r.png, code, uv?.jpeg ?? null),
     });
   }
   for (const s of SIDES) {

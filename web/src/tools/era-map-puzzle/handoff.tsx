@@ -20,7 +20,7 @@ import {
 import { pageImageSaves } from '@/core/storage';
 import { Notice, useChoice, useConfirm, useToast } from '@/ui';
 import { applyPlanHandoff } from './actions';
-import { type PlanPick, picksFromRooms } from './fromPlan';
+import { type PlanRoom, planRooms } from './fromPlan';
 import { mapAssets } from './images';
 import { IMAGE_MAX_SIDE, type MapImage, TOOL_ID } from './model';
 import { S } from './strings';
@@ -94,21 +94,24 @@ export function PlanHandoff() {
         toast({ title: S.images.failed, tone: 'danger' });
         return;
       }
-      let picks: [PlanPick[], PlanPick[]] | null = null;
+      let lists: [PlanRoom[], PlanRoom[]] | null = null;
       if (withRooms && roomsA) {
-        const pa = picksFromRooms(roomsA, a.ref);
-        const pb = roomsB ? picksFromRooms(roomsB, (b ?? a).ref) : pa;
-        picks = [pa, pb];
+        const la = planRooms(roomsA, a.ref);
+        lists = [la, roomsB ? planRooms(roomsB, (b ?? a).ref) : la];
       }
-      applyPlanHandoff(a.ref, b?.ref ?? null, picks);
+      const result = applyPlanHandoff(a.ref, b?.ref ?? null, lists);
       const persisted = a.persisted && (b?.persisted ?? true);
+      const crowded = result?.overlapping.length ? result.overlapping : null;
       toast({
         title: S.handoff.loaded(!!pair),
         description:
-          [picks ? S.handoff.placed(picks[0].length) : '', persisted ? '' : S.images.notSaved].join(
-            '',
-          ) || undefined,
-        tone: persisted ? 'success' : 'warning',
+          [
+            result ? S.handoff.placed(result.placed, result.swapped) : '',
+            crowded ? S.handoff.crowded(crowded.join('、')) : '',
+            persisted ? '' : S.images.notSaved,
+          ].join('') || undefined,
+        tone: persisted && !crowded ? 'success' : 'warning',
+        ...(crowded ? { duration: 12_000 } : {}),
       });
     };
     void (async () => {

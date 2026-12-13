@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { HandoffRooms } from '../../src/core/handoff';
 import { crowdedMarks, MARK_BASE, markSpots } from '../../src/tools/era-map-puzzle/crossMarks';
 import { agingOf, finishAged } from '../../src/tools/era-map-puzzle/finish';
-import { picksFromRooms, placeFromPlan } from '../../src/tools/era-map-puzzle/fromPlan';
+import { placeFromPlan, planRooms } from '../../src/tools/era-map-puzzle/fromPlan';
 import { cardCenter, cardSize, imageFrame } from '../../src/tools/era-map-puzzle/geometry';
 import {
   blankFinish,
@@ -21,7 +21,7 @@ import {
 } from '../../src/tools/era-map-puzzle/model';
 import { mountPlayer } from '../../src/tools/era-map-puzzle/playerEngine';
 import { buildPlayerHtml } from '../../src/tools/era-map-puzzle/playerHtml';
-import { checkPuzzle, fileCodeOf } from '../../src/tools/era-map-puzzle/puzzle';
+import { arrangeForImages, checkPuzzle, fileCodeOf } from '../../src/tools/era-map-puzzle/puzzle';
 import { playReveal } from '../../src/tools/era-map-puzzle/reveal';
 import { ROOM_FIELD, roomDataOf, roomNotes } from '../../src/tools/era-map-puzzle/room';
 import { firstSample, SAMPLES } from '../../src/tools/era-map-puzzle/samples';
@@ -400,12 +400,45 @@ describe('從平面圖帶來的房間擺牌（F117、3.20）', () => {
       { name: '土間', x: 0, y: 300, w: 500, h: 300 },
       { name: '土藏', x: 500, y: 300, w: 250, h: 300 },
       { name: '這是一個超過十二個字的房間名字', x: 750, y: 300, w: 250, h: 300 },
+      { name: '帳場', x: 0, y: 550, w: 40, h: 40 },
     ],
   };
+  const f = imageFrame({ width: 1000, height: 600 });
+  /** 整張地圖的 px → 平面圖的 px */
+  const back = (x: number, y: number) => [(x - f.x) / (f.w / 1000), (y - f.y) / (f.h / 600)];
 
-  it('不要 GM 專用的；有名字的優先（面積大的）；照位置由上而下、由左而右；L 形用大塊的中心；名字截短', () => {
-    const picks = picksFromRooms(plan, { width: 1000, height: 600 });
-    expect(picks.map((p) => p.name)).toEqual([
+  it('候選：不要 GM 專用的；有名字的先（面積大的）、重複的名字排到後面只用位置、沒有名字的最後；L 形用大塊；名字截短', () => {
+    const list = planRooms(plan, { width: 1000, height: 600 });
+    expect(list.map((r) => r.name)).toEqual([
+      '土間',
+      '奧之間',
+      '店之間',
+      '土藏',
+      '這是一個超過十二個字的房',
+      '帳場',
+      '',
+      '',
+    ]);
+    expect(back(list[2].cx, list[2].cy)[0]).toBeCloseTo(150, 6);
+    /* 奧之間：右上缺 200 × 150；去掉右邊一欄（200 × 300）與去掉上面一列（400 × 150）一樣大 → 用左邊那一欄 */
+    expect(back(list[1].cx, list[1].cy)[0]).toBeCloseTo(700, 6);
+    expect(back(list[1].rect.x1, list[1].rect.y1)).toEqual([
+      expect.closeTo(800, 6),
+      expect.closeTo(300, 6),
+    ]);
+  });
+
+  it('擺牌：前 6 間各擺在自己的房間裡、不重疊，照位置排成地點 1～6；兩邊一樣時連動、原位跟著擺好的位置', () => {
+    const d = firstSample();
+    d.map.images = [
+      { id: 'x', name: 'after', width: 1000, height: 600 },
+      { id: 'y', name: 'before', width: 1000, height: 600 },
+    ];
+    arrangeForImages(d);
+    const list = planRooms(plan, { width: 1000, height: 600 });
+    const res = placeFromPlan(d, [list, list]);
+    expect(res).toEqual({ placed: 6, swapped: false, overlapping: [] });
+    expect(d.rooms[0]).toEqual([
       '店之間',
       '帳場',
       '奧之間',
@@ -413,43 +446,102 @@ describe('從平面圖帶來的房間擺牌（F117、3.20）', () => {
       '土藏',
       '這是一個超過十二個字的房',
     ]);
-    const f = imageFrame({ width: 1000, height: 600 });
-    const at = (u: number, v: number) => [
-      (MAP_BOX.x + MAP_BOX.w * u - f.x) / (f.w / 1000),
-      (MAP_BOX.y + MAP_BOX.h * v - f.y) / (f.h / 600),
-    ];
-    const [x0, y0] = at(...picks[0].pin);
-    expect(x0).toBeCloseTo(150, 6);
-    expect(y0).toBeCloseTo(150, 6);
-    /* 奧之間：右上缺 200 × 150；去掉右邊一欄（200 × 300）與去掉上面一列（400 × 150）一樣大 → 用左邊那一欄 */
-    const [x2, y2] = at(...picks[2].pin);
-    expect(x2).toBeCloseTo(700, 6);
-    expect(y2).toBeCloseTo(150, 6);
+    expect(d.rooms[1]).toEqual(d.rooms[0]);
+    expect(d.pins.b).toBeNull();
+    expect(d.pins.homes[0]).toEqual(d.pins.a);
+    PLACE_INDEXES.forEach((i) => {
+      const [x, y] = cardCenter(d, 0, i);
+      const r = list.find((q) => q.name === d.rooms[0][i]);
+      if (!r) throw new Error('沒有這間');
+      expect(x).toBeGreaterThanOrEqual(r.rect.x0);
+      expect(x).toBeLessThanOrEqual(r.rect.x1);
+      expect(y).toBeGreaterThanOrEqual(r.rect.y0);
+      expect(y).toBeLessThanOrEqual(r.rect.y1);
+    });
+    const check = checkPuzzle(d);
+    expect(check.errors).toBe(0);
   });
 
-  it('擺牌：寫房間名、縮到不重疊、兩邊一樣時連動、原位跟著擺好的位置；沒有名字的只用位置', () => {
+  it('房間不到 6 間：其他的牌在圖上找空位（名字照原本的）；都不重疊', () => {
     const d = firstSample();
     d.map.images = [
-      { id: 'x', name: 'after', width: 1000, height: 600 },
-      { id: 'y', name: 'before', width: 1000, height: 600 },
+      { id: 'x', name: 'a', width: 1000, height: 600 },
+      { id: 'x', name: 'a', width: 1000, height: 600 },
     ];
+    arrangeForImages(d);
+    const keep = d.rooms[0].slice(1);
     const tiny: HandoffRooms = {
       width: 1000,
       height: 600,
-      list: [
-        { name: '甲', x: 0, y: 0, w: 200, h: 200 },
-        { name: '', x: 200, y: 0, w: 200, h: 200 },
-      ],
+      list: [{ name: '甲', x: 400, y: 200, w: 200, h: 200 }],
     };
-    const picks = picksFromRooms(tiny, { width: 1000, height: 600 });
-    const keep = d.rooms[0][1];
-    placeFromPlan(d, [picks, picks]);
-    expect(d.rooms[0].slice(0, 2)).toEqual(['甲', keep]);
-    expect(d.rooms[1][0]).toBe('甲');
-    expect(d.pins.b).toBeNull();
-    expect(d.pins.size).toBeLessThanOrEqual(70);
-    expect(d.pins.homes[0]).toEqual(d.pins.a);
-    const check = checkPuzzle(d);
-    expect(check.issues.some((x) => x.code === 'overlap')).toBe(false);
+    const list = planRooms(tiny, { width: 1000, height: 600 });
+    expect(placeFromPlan(d, [list, list])).toEqual({ placed: 1, swapped: false, overlapping: [] });
+    expect(d.rooms[0]).toEqual(['甲', ...keep]);
+    expect(checkPuzzle(d).errors).toBe(0);
+  });
+
+  it('擠在一起的小房間：先在房間裡換位置、再縮小、再換房間；都不行時推開（可以出房間）', () => {
+    const img = { width: 1000, height: 600 };
+    /* 一排 6 間很窄的房間：中心擺不開，靠各自的房間的邊擺得開 */
+    const row: HandoffRooms = {
+      width: 1000,
+      height: 600,
+      list: PLACE_INDEXES.map((i) => ({ name: `房${i + 1}`, x: i * 160, y: 0, w: 160, h: 600 })),
+    };
+    const d = firstSample();
+    d.map.images = [
+      { id: 'x', name: 'a', ...img },
+      { id: 'x', name: 'a', ...img },
+    ];
+    arrangeForImages(d);
+    const res = placeFromPlan(d, [planRooms(row, img), planRooms(row, img)]);
+    expect(res.overlapping).toEqual([]);
+    expect(checkPuzzle(d).errors).toBe(0);
+    /* 6 間大房間擠在左上角、右下有一排小房間：換房間 */
+    const corner: HandoffRooms = {
+      width: 1000,
+      height: 600,
+      list: [
+        ...PLACE_INDEXES.map((i) => ({
+          name: `大${i + 1}`,
+          x: (i % 3) * 30,
+          y: Math.floor(i / 3) * 30,
+          w: 30,
+          h: 30,
+        })),
+        ...PLACE_INDEXES.map((i) => ({
+          name: `小${i + 1}`,
+          x: 400 + (i % 3) * 200,
+          y: 300 + Math.floor(i / 3) * 150,
+          w: 20,
+          h: 20,
+        })),
+      ].map((r, i) => (i < 6 ? { ...r, w: 30, h: 30 } : r)),
+    };
+    const e = firstSample();
+    e.map.images = d.map.images;
+    arrangeForImages(e);
+    const swapped = placeFromPlan(e, [planRooms(corner, img), planRooms(corner, img)]);
+    expect(swapped.overlapping).toEqual([]);
+    expect(swapped.swapped).toBe(true);
+    expect(e.rooms[0].filter((n) => n.startsWith('小')).length).toBeGreaterThan(0);
+    expect(checkPuzzle(e).errors).toBe(0);
+    /* 6 間疊在同一個小角落、沒有別的房間：推開，回報 */
+    const pile: HandoffRooms = {
+      width: 1000,
+      height: 600,
+      list: PLACE_INDEXES.map((i) => ({ name: `擠${i + 1}`, x: 0, y: 0, w: 10 + i, h: 10 })),
+    };
+    const g = firstSample();
+    g.map.images = d.map.images;
+    arrangeForImages(g);
+    const pushed = placeFromPlan(g, [planRooms(pile, img), planRooms(pile, img)]);
+    expect(g.pins.size).toBe(48);
+    /* 48% 的牌 6 張一定放得進地圖範圍：推開之後不重疊（中心出了房間） */
+    expect(pushed.overlapping).toEqual([]);
+    expect(checkPuzzle(g).errors).toBe(0);
+    const outside = PLACE_INDEXES.filter((i) => cardCenter(g, 0, i)[0] > f.x + 26 * (f.w / 1000));
+    expect(outside.length).toBeGreaterThan(0);
   });
 });
