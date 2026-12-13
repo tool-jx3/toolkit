@@ -4,7 +4,17 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { conditionLabel, SRD_CONDITIONS, srdCondition } from '@/core/srd5/srd52/conditions';
-import { Button, cn, Dialog, DialogClose, Field, NumberInput, Segmented, TextInput } from '@/ui';
+import {
+  Button,
+  cn,
+  Dialog,
+  DialogClose,
+  Field,
+  NumberInput,
+  PRESSED_CLASS,
+  Segmented,
+  TextInput,
+} from '@/ui';
 import {
   addCondition,
   type CondInst,
@@ -98,9 +108,7 @@ export function ConditionDialog() {
         }}
         className={cn(
           'focus-visible:focus-ring rounded-full border px-2.5 py-1 text-xs transition-colors',
-          on
-            ? 'border-accent bg-accent text-accent-contrast'
-            : 'border-border bg-surface-2 hover:border-accent',
+          on ? PRESSED_CLASS : 'border-border bg-surface-2 hover:border-accent',
         )}
       >
         {label}

@@ -116,7 +116,7 @@ function PlayerRow({ player, index }: { player: Player; index: number }) {
         />
         <Button
           size="sm"
-          variant={open ? 'primary' : 'secondary'}
+          pressedLook={open}
           icon={open ? <ChevronUp /> : <ChevronDown />}
           aria-expanded={open}
           onClick={() => patchView({ openPlayer: open ? null : player.id })}

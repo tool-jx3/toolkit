@@ -285,8 +285,7 @@ function LabelSection() {
             <Button
               key={p}
               size="sm"
-              variant={label.pos === p ? 'primary' : 'secondary'}
-              aria-pressed={label.pos === p}
+              pressed={label.pos === p}
               onClick={() =>
                 setLabel((l) => {
                   l.pos = p;

@@ -64,9 +64,8 @@ export function EditorBar() {
       />
       <Button
         size="sm"
-        variant={flood ? 'primary' : 'secondary'}
+        pressed={flood}
         icon={<Waves />}
-        aria-pressed={flood}
         onClick={act.toggleFlood}
         data-testid="flood-toggle"
       >

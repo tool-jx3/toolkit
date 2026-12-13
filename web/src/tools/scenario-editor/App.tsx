@@ -134,8 +134,8 @@ function Toolbar() {
       <span className="mx-1 h-5 w-px bg-border" aria-hidden />
       <Button
         size="sm"
-        variant={prefs.overview ? 'primary' : 'ghost'}
-        aria-pressed={prefs.overview}
+        variant="ghost"
+        pressed={prefs.overview}
         icon={<LayoutList />}
         title={withShortcut(S.toolbar.overview, 'mod+shift+p')}
         onClick={() => patch({ overview: !prefs.overview })}
@@ -144,8 +144,8 @@ function Toolbar() {
       </Button>
       <Button
         size="sm"
-        variant={prefs.sidePinned ? 'primary' : 'ghost'}
-        aria-pressed={prefs.sidePinned}
+        variant="ghost"
+        pressed={prefs.sidePinned}
         icon={<PanelRight />}
         title="沒有選取段落時也開著設定欄"
         onClick={() => patch({ sidePinned: !prefs.sidePinned })}

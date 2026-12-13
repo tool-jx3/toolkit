@@ -64,7 +64,7 @@ export {
   contextMenuPoint,
 } from './ContextMenu';
 export { CopyDiagnostics, type CopyDiagnosticsProps } from './CopyDiagnostics';
-export { cn, LIFT_ON_HOVER } from './cn';
+export { cn, LIFT_ON_HOVER, PRESSED_CLASS, RAISED_SELECTED, SECTION_TITLE_CLASS } from './cn';
 export {
   ChoiceDialog,
   type ChoiceDialogProps,
@@ -96,6 +96,7 @@ export {
   type ExportSettings,
   useWebpSupport,
 } from './ExportPanel';
+export { EYEBROW_CLASS, Eyebrow, type EyebrowProps } from './Eyebrow';
 export {
   Field,
   type FieldProps,

@@ -168,15 +168,15 @@ function MediaTab() {
         onChange={(e) => setQ(e.target.value)}
       />
       <div className="flex flex-wrap gap-1">
-        <Button size="sm" variant={tags.length ? 'ghost' : 'primary'} onClick={() => setTags([])}>
+        <Button size="sm" variant="ghost" pressed={!tags.length} onClick={() => setTags([])}>
           {S.pickerAll}
         </Button>
         {TAGS.map((t) => (
           <Button
             key={t}
             size="sm"
-            variant={tags.includes(t) ? 'primary' : 'ghost'}
-            aria-pressed={tags.includes(t)}
+            variant="ghost"
+            pressed={tags.includes(t)}
             onClick={() => setTags(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])}
           >
             {TAG_LABELS[t]}
@@ -449,7 +449,8 @@ function ScenePreview() {
           <Button
             key={k}
             size="sm"
-            variant={Math.abs(zoom - z) < 0.001 ? 'primary' : 'ghost'}
+            variant="ghost"
+            pressed={Math.abs(zoom - z) < 0.001}
             onClick={() => {
               setZoom(z);
               setPan({ x: 0, y: 0 });
@@ -479,7 +480,8 @@ function ScenePreview() {
           <Button
             key={k}
             size="sm"
-            variant={lay.scenePvHeight === PREVIEW_HEIGHTS[k] ? 'primary' : 'ghost'}
+            variant="ghost"
+            pressed={lay.scenePvHeight === PREVIEW_HEIGHTS[k]}
             onClick={() => patchLayout({ scenePvHeight: PREVIEW_HEIGHTS[k] })}
           >
             {S.previewHeights[k]}
@@ -487,7 +489,8 @@ function ScenePreview() {
         ))}
         <Button
           size="sm"
-          variant={st.guides ? 'primary' : 'ghost'}
+          variant="ghost"
+          pressed={st.guides}
           onClick={() => useSettings.getState().patch({ guides: !st.guides })}
         >
           {S.previewGuides(st.guides)}
@@ -709,7 +712,8 @@ function LayerList({ scene }: { scene: Scene }) {
             {r.kind === 'marker' || r.kind === 'panel' ? (
               <Button
                 size="sm"
-                variant={r.trueHidden ? 'primary' : 'ghost'}
+                variant="ghost"
+                pressed={r.trueHidden}
                 title={r.kind === 'panel' ? S.layerPanelNote : undefined}
                 onClick={() =>
                   commit((d) =>

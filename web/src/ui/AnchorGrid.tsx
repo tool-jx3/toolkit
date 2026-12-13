@@ -3,7 +3,7 @@
  * 單選（role="radiogroup"），方向鍵在格子間移動並選取，每格有名稱提示。
  */
 import { type KeyboardEvent, useRef } from 'react';
-import { cn } from './cn';
+import { cn, RAISED_SELECTED } from './cn';
 import { useFieldControl } from './Field';
 import { Tooltip } from './Tooltip';
 
@@ -128,16 +128,14 @@ export function AnchorGrid({
               onKeyDown={(e) => move(e, i)}
               className={cn(
                 'flex items-center justify-center rounded-sm border transition-colors disabled:opacity-50',
-                checked ? 'border-accent bg-accent' : 'border-border bg-surface hover:bg-surface-3',
+                /* 選取中：浮起的按鈕（2026-12-13 介面質感第二批；以前是實心主色） */
+                checked ? RAISED_SELECTED : 'border-border bg-surface hover:bg-surface-3',
               )}
               style={{ width: cellSize, height: cellSize }}
             >
               <span
                 aria-hidden
-                className={cn(
-                  'size-2 rounded-full',
-                  checked ? 'bg-accent-contrast' : 'bg-muted opacity-60',
-                )}
+                className={cn('size-2 rounded-full', checked ? 'bg-accent' : 'bg-muted opacity-60')}
               />
             </button>
           </Tooltip>

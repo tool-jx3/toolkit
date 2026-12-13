@@ -32,6 +32,12 @@ TEXT_PAIRS.push(
   ['accent-contrast', 'accent-hover'],
   ['accent-contrast', 'accent-active'],
   ['danger-contrast', 'danger-active'],
+  /* 2026-12-13 介面質感第二批：選取中的字（主色、粗體）在浮起的底上；分段選擇沒選的字在軌道上 */
+  ['accent', 'surface-raised'],
+  ['text-muted', 'surface-raised'],
+  /* house-rules 選中的選項（浮起的按鈕，框與字是 ○ 綠、× 灰、※ 橘） */
+  ['success', 'surface-raised'],
+  ['warning', 'surface-raised'],
 );
 
 describe('設計 token 對比度', () => {
@@ -86,6 +92,53 @@ describe('設計 token 對比度', () => {
     );
   });
 
+  it('浮起的選取：主色框對軌道（surface-2）≥ 3:1，選取中的底比軌道「浮起」（深色往亮、淺色＝白）', () => {
+    for (const theme of [dark, light]) {
+      /* 選取中的 1 px 主色框對軌道、對浮起的底都 ≥ 3（非文字的對比） */
+      expect(contrastRatio(theme.accent, theme['surface-2'])).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(theme.accent, theme['surface-raised'])).toBeGreaterThanOrEqual(3);
+      /* 九宮格位置的格子底（surface）上也是 */
+      expect(contrastRatio(theme.accent, theme.surface)).toBeGreaterThanOrEqual(3);
+    }
+    /* 深色：surface 比軌道暗（放上去像凹下去），浮起的底要比軌道亮 */
+    const lum = (hex: string) => contrastRatio(hex, '#000000');
+    expect(lum(dark['surface-raised'])).toBeGreaterThan(lum(dark['surface-2']));
+    expect(light['surface-raised']).toBe(light.surface);
+  });
+
+  it('按下的切換鈕（PRESSED_CLASS：淡主色底上的主色字）≥ 4.5:1，淡底疊在底色、面板、surface-2 上都是', () => {
+    /** rgb(r g b / a) 疊在不透明的底色上 */
+    const over = (rgba: string, bg: string) => {
+      const m = rgba.match(/rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/);
+      expect(m, rgba).toBeTruthy();
+      const [r, g, b, a] = (m as RegExpMatchArray).slice(1).map(Number);
+      const base = [1, 3, 5].map((i) => Number.parseInt(bg.slice(i, i + 2), 16));
+      return `#${[r, g, b]
+        .map((v, i) =>
+          Math.round(v * a + base[i] * (1 - a))
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('')}`;
+    };
+    for (const theme of [dark, light]) {
+      for (const bg of ['bg', 'surface', 'surface-2']) {
+        expect(
+          contrastRatio(theme.accent, over(theme['accent-soft'], theme[bg])),
+          bg,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('頁首自動儲存膠囊的點對膠囊底（surface-2）≥ 3:1', () => {
+    for (const theme of [dark, light]) {
+      for (const dot of ['success', 'warning', 'accent', 'text-muted']) {
+        expect(contrastRatio(theme[dot], theme['surface-2']), dot).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
   it('主要按鈕的主色陰影只在淺色（深色是看不見的空陰影）', () => {
     expect(dark['shadow-accent']).toBe('0 0 #0000');
     expect(light['shadow-accent']).toMatch(/rgb\(106 76 156 \//);
@@ -125,6 +178,8 @@ describe('設計 token 對比度', () => {
       'danger-active',
       'shadow-lift',
       'shadow-accent',
+      /* 第二批 */
+      'surface-raised',
     ]) {
       expect(dark[k], k).toBeTruthy();
     }

@@ -169,9 +169,8 @@ export function CatalogView() {
                 ) : (
                   <Button
                     size="sm"
-                    variant={on ? 'primary' : 'secondary'}
+                    pressed={on}
                     icon={on ? <Check /> : <Plus />}
-                    aria-pressed={on}
                     onClick={() => toggle(c)}
                   >
                     {on ? S.catalog.using : S.catalog.use}

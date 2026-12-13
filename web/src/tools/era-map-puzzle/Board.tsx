@@ -430,7 +430,7 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
           size="sm"
           variant="ghost"
           icon={<Flashlight />}
-          aria-pressed={uv}
+          pressed={uv}
           title={S.board.uvAria}
           onClick={() => patchView({ uv: !uv })}
           data-testid="uv-tool"

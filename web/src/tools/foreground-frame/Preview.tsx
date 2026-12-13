@@ -465,8 +465,7 @@ export function Preview() {
             <Button
               key={item.id}
               size="sm"
-              variant={item.id === cur?.id ? 'primary' : 'secondary'}
-              aria-pressed={item.id === cur?.id}
+              pressed={item.id === cur?.id}
               onClick={() => setCurrent(item.id)}
             >
               {item.name || S.variant.noName}

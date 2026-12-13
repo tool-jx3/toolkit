@@ -268,11 +268,10 @@ function RegionControls() {
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <Button
           size="sm"
-          variant={editing ? 'primary' : 'secondary'}
+          pressed={editing}
           icon={<Crop />}
           onClick={() => (editing ? cancelRegionEdit() : startRegionEdit())}
           data-testid="region-pick"
-          aria-pressed={editing}
         >
           {editing ? S.style.regionCancel : S.style.regionPick}
         </Button>

@@ -216,7 +216,7 @@ export function ColumnTools() {
           size="sm"
           icon={<Plus />}
           aria-expanded={panel === 'add'}
-          variant={panel === 'add' ? 'primary' : 'secondary'}
+          pressedLook={panel === 'add'}
           onClick={() => togglePanel('add')}
         >
           {S.columns.add}
@@ -225,7 +225,7 @@ export function ColumnTools() {
           size="sm"
           icon={<Columns3 />}
           aria-expanded={panel === 'remove'}
-          variant={panel === 'remove' ? 'primary' : 'secondary'}
+          pressedLook={panel === 'remove'}
           onClick={() => togglePanel('remove')}
         >
           {S.columns.remove}

@@ -7,7 +7,7 @@
   不為了「細緻」降低對比；全部改在共用的 token 與元件，工具不必改。
 - **分批**（TODO.md「進行中」）：
   - 第一批（不動視覺基準圖）：淺色模式的輸入框白底、第一次造訪跟隨系統、對話框與通知的進場與遮罩、卡片浮起與按下的回饋、數字用等寬字；寫作原則。
-  - 第二批（視覺基準圖一次重產）：分段選擇改成浮起的按鈕、區塊標題的層次與小標樣式。
+  - 第二批（視覺基準圖一次重產）：分段選擇改成浮起的按鈕、區塊標題的層次與小標樣式；頁首的兩個小地方（群組分頁開頁時左端對齊完整的分頁、自動儲存的膠囊；群組分頁不搬位置）。
   - 第三批：工作台的點格底與作品陰影，先在 room-layout、handout-maker、world-map 試用。
   - 第四批：選填的新元件（區塊標題顯示目前的值、分頁的步驟號碼、頁首的匯出按鈕、統計小格、開頁的範本畫面）。
 
@@ -24,6 +24,17 @@
 - **可以點的卡片、按鈕沒有回饋**：範本卡、ThumbChoice、首頁的工具卡滑鼠移上去只換框色；按鈕按下去沒有變化；主要按鈕和其他按鈕一樣是平的。
 - **數字會跳**：Field 標籤右邊的目前值（`labelSuffix`，25 個工具用）用比例數字，值變了文字寬度跟著變；尺寸、座標沒有共用的等寬樣式。
 - **說明太長**：欄位底下的說明常寫成好幾行操作步驟（報告舉的例子：預覽下面兩行提示、拖放區三行說明）。
+
+### 1.2 第二批
+
+研究報告第 1 節第 4、8 點，第 3 節第 1、2、10 項：
+
+- **選取狀態太重**：分段選擇（Segmented，98 個工具，加上 ExportPanel 的「格式」34 個）的選取中是實心主色，一個畫面常有 5～10 塊實心紫，
+  主要按鈕（真正的動作）反而不突出。KIIN 的模式切換是淡色軌道上浮起一顆白色按鈕，實心色只留給主要按鈕。
+- **層次分不出來**：區塊標題（Section）13 px、600，欄位標籤 13 px、500，幾乎一樣；沒有「小標」這一層（KIIN 的小標＋粗標題＋灰色說明）。
+- **頁首的兩個小地方**（主控裁定只做這兩點，群組分頁**不搬位置**）：
+  - 開頁自動捲到目前的群組分頁時，左端露出前一個分頁的半個字（room-layout 的「器」：1280 寬露出 34 px、390 寬 46 px，在淡出範圍裡）；
+  - 自動儲存的狀態只是一行灰字（KIIN 是一顆點加短字的小膠囊）。
 
 ## 2. 盤點
 
@@ -61,6 +72,92 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 
 **視覺基準圖**：224 張，除了 `gallery-1280-light-controls.png`（元件展示頁的「控制項」分頁、淺色）都是深色；有 `toHaveScreenshot` 的 spec 106 個、測試 184 個（`playwright test --list`
 加上每一處 `toHaveScreenshot` 所在的測試）。截圖時對話框都關著（floor-plan 的範本對話框只截清單本身），滑鼠都先移到 (0, 0)。
+
+### 2.2 第二批（2026-12-13，`web/src`）
+
+**選取中的樣子**（`grep -n "bg-accent" src/ui/*.tsx`，再看哪些是「選取中」；用到的工具數是直接 import 的工具資料夾）：
+
+| 元件 | 用到的工具 | 改版前（選取中） | 處理 |
+|---|---|---|---|
+| `Segmented`（含 ExportPanel 的「格式」、Stage 的底色切換等共用元件裡的） | 98 個直接用；ExportPanel 34 個 | 實心主色底＋`--accent-contrast` 字 | **改**：浮起的按鈕（D12） |
+| `AnchorPicker`（九宮格位置） | 3 | 實心主色的格子＋對比色的點 | **改**：`RAISED_SELECTED`，點改主色（D13） |
+| `AnchorGrid`（錨點） | 2 | 實心主色的格子 | **改**：同上 |
+| `ItemListEditor` 的「選取／編輯中」（`onRename`、`onSelect` 都給時） | coc-sheet、yuyake-sheet | 實心的主要按鈕（`variant="primary"`） | **改**：`Button` 的 `pressed`（淡主色底；D14） |
+| `Button`／`IconButton` 的 `pressed`、`buttonClass(…, pressed)` | — | 淡主色底＋主色框與字 | 不改（已經是輕的）；`Button` 多一個 `pressed` prop（以前只能經 `buttonClass`） |
+| `Chips`（`value`／`values`） | 12 | 淡主色底＋主色框與字 | 不改 |
+| `Tabs` | 16 | 底線主色、字變一般字色 | 不改 |
+| `GroupTabs` 目前的分頁 | 全站 | 淡主色底 | 不改 |
+| `ThumbChoice`、`TemplateGallery` 的選取 | 10、7 | 主色框＋1 px ring（共 2 px），範本卡右上角另有實心的小勾 | 不改：已經是框線；放在縮圖上要 2 px 才看得出來；勾是 16 px 的小標記 |
+| `EffectGrid` 的選取 | 1 | 主色框＋淡底，左上角實心的小勾（20 px） | 不改（小標記） |
+| `Stepper` 目前的步驟 | 2 | 卡片淡主色底；號碼圓（24 px）實心主色 | 不改：號碼是進度標記，完成的步驟是實心綠，只改目前的會比完成的還輕；第四批「分頁的步驟號碼」一起看 |
+| `Checkbox`、`SelectableCardList` 的勾選框、`Toggle` 的「開」 | 38、1、83 | 實心主色 | 不改：勾選框、開關的「開」是控制項本身的狀態標記（16～20 px），改成外框反而不容易看出勾了沒 |
+| `LocalFontDialog` 的「目前」徽章 | 2 | 實心主色的小標籤 | 不改（狀態徽章，不是選取控制項） |
+| `ProgressBar`、`Slider`／`TestValueRow` 的已填部分、`Transport` 的進度、`DirectionPad` 的把手、`GuidedTour` 的步驟點、`CropFrame` 的尺寸標籤 | — | 實心主色 | 不改：不是選取 |
+| **工具自己寫的** | 31 個工具 66 處 `variant={on ? 'primary' : 'secondary'}` 的切換鈕（room-zip 14、scenario-editor 6、relation-chart 6、floor-plan 4、anime-rig 4…）；8 個工具各 1 處 `bg-accent text-accent-contrast` 的選取（combat-tracker 狀態、house-rules 規則、scenario-editor 段落類型、plot-deck、scenario-cards、psd-studio 圖層、mystery-cast、prose-card） | 實心主色 | 第一輪只改共用層；**主控追加（2026-12-13）這一批一起改**，逐處的盤點在下面「工具自己寫的選取」 |
+
+**工具自己寫的選取**（主控 2026-12-13 追加：使用者要的「實心色塊少、主要動作突出」大半落在工具自己的切換鈕上，這一批一起做、基準圖只重產一次）。
+`grep` 工具裡的 `? 'primary'`／`: 'primary'`（含 `buttonClass(on ? 'primary' …)`、反過來寫的 `on ? 'secondary' : 'primary'`）與實心的 `bg-accent`，逐處看是「選取中／開著」還是「主要動作」：
+
+| 工具 | 位置（意思） | 改版前 | 處理 |
+|---|---|---|---|
+| anime-rig | 預設動作、表情、錨點編輯（`aria-pressed`） | primary／secondary | `pressed` |
+| captcha-card | 排列模式 | 同上 | `pressed` |
+| coc-typesetter | 封面／目錄／章節／頁首（4 顆開關） | 同上 | `pressed` |
+| cross-section | 淹水 | 同上 | `pressed` |
+| cutin | 尺寸預設 | 同上 | `pressed` |
+| fantasy-gen | 產生器 | 同上 | `pressed` |
+| floor-plan | 演出、隱藏工具、樓層隱藏、路線工具 | 同上 | `pressed`（4 處） |
+| foreground-frame | 差分切換、名牌位置 | 同上 | `pressed`（2 處） |
+| line-boil | 預設集（`Button`） | 同上 | `pressed` |
+| line-boil | 影格、按住看原圖、洋蔥皮（`buttonClass(on ? 'primary' …, on)`） | 已經是按下的樣子（`buttonClass` 的 `pressed` 蓋掉變體） | 變體改 `'secondary'`（畫面不變，只是寫法一致） |
+| lyric-fx | 選範圍編輯中 | primary／secondary | `pressed` |
+| magic-circle | 工具列（`IconButton` 有 `pressed`） | 已經是按下的樣子 | 變體改 `ghost`（畫面不變） |
+| map-editor | 燈色（原本沒有 `aria-pressed`） | primary／secondary | `pressed`（補上 `aria-pressed`） |
+| obs-tachie | 選項按鈕組（共用的 `controls.tsx`） | 同上 | `pressed` |
+| pair-maker | 單人顯示 | 同上 | `pressed` |
+| plot-deck | 卡的鎖定（2 處，ghost）、目錄的加入 | primary／ghost、primary／secondary | `pressed`（3 處） |
+| rank-chart | 擺放模式 | primary／secondary | `pressed` |
+| relation-chart | 角色庫、標籤篩選、便條釘選、磁吸、上次的排列（補 `aria-pressed`）、表格的排序鍵（補 `aria-pressed`） | 同上 | `pressed`（6 處） |
+| relation-chart | 播放速度（不是 1 倍時）、檢視選單的觸發鈕（唯讀模式） | primary／secondary | 只要樣子（`pressedLook`、`buttonClass(…, readonly)`）：一個是循環切換、一個是選單，不是切換鈕 |
+| room-layout | 介面遮擋 | primary／secondary | `pressed` |
+| room-zip | 右欄：全部／標籤、縮放、預覽高度、參考線、圖層隱藏；素材：標籤、範本素材的篩選（全部／種類）；場景：多選模式；房間：快速編輯的模式；設定：錄製中；立繪：全部／群組；選圖：全部／這個角色 | primary／ghost 或 secondary（多半沒有 `aria-pressed`） | `pressed`（16 處，原本是 ghost 的照舊 ghost；補上 `aria-pressed`） |
+| room-zip | 場景的書籤（`IconButton` 有 `pressed`） | 已經是按下的樣子 | 變體改 `ghost`（畫面不變） |
+| rpg-screenshot | 鎖定 | primary／secondary | `pressed` |
+| scenario-editor | 總覽、設定欄固定（ghost）、這頁設為單欄／雙欄、段落範本（2 處） | 同上 | `pressed`（6 處） |
+| scenario-timeline | 階段的開放（`aria-pressed`＝開放中；以前實心的是「還沒開放」那一邊） | secondary／primary | `pressed={開放中}`：照 `aria-pressed` 的意思，開放中是按下的樣子 |
+| session-calendar | 空檔的月份 | primary／secondary | `pressed` |
+| session-log | 新增欄位、刪除欄位（開合面板，`aria-expanded`） | 同上 | `pressedLook`（不加 `aria-pressed`） |
+| mystery-cast | 玩家的展開（`aria-expanded`） | 同上 | `pressedLook` |
+| status-bar | 預覽對象 | 同上 | `pressed` |
+| text-fx、ui-frame | 自己的樣式「套用中」 | 同上 | `pressed` |
+| vhs-frame | 樣子的預設 | 同上 | `pressed` |
+| combat-tracker | 狀態的選項（自己寫的按鈕） | `border-accent bg-accent text-accent-contrast` | `PRESSED_CLASS` |
+| scenario-editor | 段落類型（自己寫的按鈕；選取中時快捷鍵提示的 `opacity-80` 拿掉，淡底上 80% 的主色字對比只有 4.1／3.8） | 同上 | `PRESSED_CLASS` |
+| plot-deck | 線索與推理的連結 | 同上 | `PRESSED_CLASS` |
+| psd-studio | 圖層的 Solo「S」 | 同上 | `PRESSED_CLASS` |
+| id-ticket | SF 證件的執照（原本的字色 class `text-on-accent` 不存在，字色是繼承的） | `bg-accent` | `PRESSED_CLASS`（圖示照字色重畫，跟著變主色） |
+| scenario-cards | 類型篩選的「全部」 | 實心主色 | 浮起的底＋主色的框與字（修正輪：和同一排的類型篩選一致；第一輪是 `PRESSED_CLASS`） |
+| scenario-cards | 類型篩選的各類型、卡片上的類型切換 | 實心的類型色（字用對比色） | 浮起的底＋類型色的框與字（修正輪；第一輪的類型色淡底在淺色對比不足，D21）；篩選另加 600 |
+| house-rules | 規則的選項（F28：○ 綠、× 灰、※ 橘、其他主色） | 實心的那個顏色 | 浮起的按鈕：`--surface-raised` 底＋那個顏色的框與字＋`shadow-1`（淡底上的綠字在淺色只有 4.4，浮起的白底 5.87） |
+| **維持實心**（主要動作） | bg-remover「AI 去背」（還沒去背時）、log-converter「下載 HTML」（只有一個檔時）、explore-turns「結束遭遇」、crossword 題目版的「PNG」、psd-studio 空畫面的「選擇檔案」、coc-chase「結束回合」、通過／失敗（建議的那一個）、擲骰／填入（主要的那一個）、pl-profile「下載」（只有一張時）、anime-rig「儲存設定」（有沒存的變更時）、prose-card 手機底部的「儲存」、map-fx 交接對話框的選項 | primary | 不改：是「現在該按這個」的主要動作，不是選取狀態 |
+| **不是選取**（不改） | mystery-cast 第一志望的徽章、psd-studio 素材的徽章、explore-turns 時間軌的格子、table-buttons 的機率圖、room-zip 漸層的停止點把手、magic-circle 時間軸的條、lyric-fx 的把手、各工具的計數徽章與進度條 | 實心主色 | 不改 |
+
+改了 34 個工具 55 個檔：`pressed` 59 處、只要樣子 5 處、`PRESSED_CLASS`／類型色淡底 8 處、house-rules 1 處、畫面不變的寫法整理 5 處；拿掉和 `pressed` 重複的 `aria-pressed` 45 行。
+主色的 `bg-accent text-accent-contrast` 在工具裡只剩主要動作（prose-card 的儲存、session-log 的浮動新增鈕、session-log 表格的新增）與徽章、把手、進度。
+
+**區塊標題**：`Section`（92 個工具）的標題 `text-sm font-semibold`；和 Section 同一層的卡片（`rounded-lg border bg-surface p-3`）的標題也是 13 px、600：
+`ExportPanel`（34 個）、`TextOutputPanel`（17 個）、`PostEditor`（session-report）。區塊**裡面**的小標題（`ItemListEditor`、`PartPicker`、`SelectableCardList`、`ObsGuide`、
+`QrEmbedFields` 的清單標題）比區塊標題低一層，不改。對話框標題 `text-lg font-semibold` 不改。
+
+**小標**：本站沒有。對話框沒有麵包屑（`grep -rn "麵包屑\|breadcrumb" src` 只有名字產生器的詞庫），所以這一批只放在元件展示頁。
+
+**頁首**：
+- `GroupTabs` 的 `revealCurrent` 把目前的分頁的右端對齊到分頁列的右端（`scrollLeft = right − clientWidth`），左端落在哪裡不管；
+  room-layout 是 G5 的最後一個，1280 寬左端露出「劇本資訊卡片產生器」34 px、1024 寬「CCFOLIA 角色批次產生器」62 px、390 寬 46 px（都在 1.5 rem 的淡出範圍裡，半透明的半個字）。
+- 自動儲存的狀態在 `ProjectMenu`（80 個工具；`hidden sm:inline` 的一行灰字，窄於 640 px 不顯示）。`statusText` 有 37 個工具與共用的 `ImageFxApp`（map-fx、screenshot-fx）給，
+  除了 height-board（「角色會自動儲存在這個瀏覽器」「已自動儲存（時:分）」「自動儲存無法使用」三種）都是「自動儲存失敗…」這類失敗訊息，只在失敗時給。
+
+**視覺基準圖**：224 張（深色 223、淺色 1），有 `toHaveScreenshot` 的 spec 106 個。
 
 ## 3. 做法
 
@@ -111,6 +208,69 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 
 **寫作原則**：只改 DESIGN.md 第 1 節（「說明的寫法」），程式不動。
 
+### 3.2 第二批
+
+**token**：`--surface-raised`（`bg-surface-raised`）：深色 `#302e37`（比軌道 `--surface-2` 亮一階，和 `--surface-3` 同值）、淺色 `#ffffff`（＝`--surface`）。
+
+| 對比（`tokens.test.ts`） | 深色 | 淺色 |
+|---|---|---|
+| 選取中的主色字對 `--surface-raised` | 5.63 | 6.72 |
+| 主色框對軌道 `--surface-2` | 6.53 | 5.75 |
+| 沒選的灰字（`--text-muted`）對 `--surface-raised`（Segmented 以外沒選的格子） | 6.35 以上 | 6.14 以上 |
+| 焦點色對主色（兩者靠粗細與外推分開） | 1.46 | 1.00（同色） |
+
+**浮起的選取**（`ui/cn.ts` 的 `RAISED_SELECTED`＝`border-accent bg-surface-raised font-bold text-accent shadow-1`）
+
+- `Segmented`：選項 `border border-transparent px-[9px]`（以前 `px-2.5`、沒有框：框和內距加起來一樣；文字選項另外佔粗體的寬度，軌道可能寬 0.2～2.3 px，見 D12），選取中 `data-[state=on]:` 的同一組（`SEGMENT_ON`），
+  `not-data-[state=on]:hover:text-fg`（選取中滑鼠移上去維持主色）。轉場 `color, background-color, border-color, box-shadow`。
+- 文字選項的寬度：`<span class="tk-bold-reserve" data-tk-label="…"><span class="truncate">…</span></span>`；`styles.css` components 層的 `.tk-bold-reserve`
+  是直排的 inline-flex，`::after { content: attr(data-tk-label) / '' }` 用 700 排一次（高 0、`visibility: hidden`），寬度取一般字與粗體字較寬的那個。
+  屬性名第一版是 `data-label`，scenario-editor 的 e2e 失敗：它自己用 `[data-label]` 標段落的標籤（`SourcePane` 點選、`keys.ts` 判斷焦點在不在標籤上都用 `closest('[data-label]')`），
+  分段選擇的字也被當成段落標籤；改成 `data-tk-label`（全站沒有別的地方用）。
+  `/ ''` 是 CSS 的替代文字（給輔助技術的是空字串），無障礙名稱、`textContent` 都不變。放不下時（`columns`、`fullWidth`）照舊截斷加「…」。
+  圖示選項、label 不是字串的選項照舊（沒有佔位）。
+- `AnchorPicker`：格子 `border`，選取中 `RAISED_SELECTED`、沒選 `border-transparent hover:bg-surface-3`；點 `bg-accent`（以前 `bg-accent-contrast`）。
+- `AnchorGrid`：選取中 `RAISED_SELECTED`（以前 `border-accent bg-accent`），點 `bg-accent`。
+- `ItemListEditor`：「選取／編輯中」改 `<Button size="sm" pressed={selected}>`；`Button` 多 `pressed?`（`aria-pressed`＋`buttonClass` 的 `pressed`，和 IconButton 相同）。
+- 焦點框不變（全站 `:focus-visible` 2 px `--focus`、外推 2 px）：選取框是貼著選項的 1 px，焦點框是隔 2 px 的 2 px 外框，淺色兩者同色也分得出來（D15）。
+
+**工具自己寫的切換鈕**（主控追加，2.2 節的表）
+
+- 共用：`PRESSED_CLASS`（`ui/cn.ts`＝`border-accent bg-accent-soft text-accent`；`Button`／`IconButton` 的 `pressed` 就是 `border` 加這一組）、
+  `Button` 多一個 `pressedLook`（只要按下的樣子、不加 `aria-pressed`：開合面板的 `aria-expanded`、循環切換、選單觸發鈕；和 `pressed` 一起給時以 `pressed` 為準）。
+- 66 處的寫法：`variant={on ? 'primary' : 'secondary'}`＋`aria-pressed={on}` → `pressed={on}`（一行）；原本是 ghost 的改成 `variant="ghost" pressed={on}`（沒按下時照舊 ghost）；
+  反過來寫的（`tags.length ? 'ghost' : 'primary'`）改 `pressed={!tags.length}`。原本沒有 `aria-pressed` 的切換鈕（room-zip 的篩選、map-editor 的燈色、relation-chart 的排序）跟著補上。
+  轉換用 scratchpad 的 `impl-ui2/scripts/toggles.py`（逐處列出、條件相同的 `aria-pressed` 才拿掉），再逐處看過 diff：條件不同的保留（relation-chart 標籤篩選改成 `pressed={label !== undefined}`，和原本的 `aria-pressed` 一致）。
+- 對比（`tokens.test.ts` 新增）：淡主色底上的主色字疊在 `--bg`、`--surface`、`--surface-2` 上 深色 6.07／5.46／4.85、淺色 5.31／5.81／5.01（≥ 4.5）；
+  house-rules 浮起的底上的綠字、橘字 深色 7.19、8.10，淺色 5.87、5.91。
+
+**層次**
+
+- `SECTION_TITLE_CLASS`＝`text-base font-bold text-fg`（14 px、700）：`Section` 的標題（可以收合的 trigger 與 `fixed` 的 h3）、`ExportPanel`、`TextOutputPanel`、`PostEditor` 的標題。
+  欄位標籤照舊（`Field` 的 `text-sm font-medium`）。行高 `text-base` 的 1.6（22.4 px），比以前（13 × 1.55＝20.15 px）高約 2 px：每個區塊的標題列高約 2 px，版面往下移。
+- `Eyebrow`／`EYEBROW_CLASS`（`ui/Eyebrow.tsx`，總入口）：`m-0 text-xs font-semibold tracking-[0.08em] text-accent`，預設 `<p>`（`as` 可換 span、div）。
+  元件展示頁「對話框」分頁的「小標 Eyebrow」區塊示範三層（小標、區塊標題、說明）。
+
+**頁首**
+
+- 群組分頁（`ui/GroupTabs.tsx`）：`tabScrollTarget(tabs, current, view, fade)` 算開頁的捲動位置（純函式，單元測試）——
+  - 目前的分頁不捲就整個看得到（後面還有分頁時，字的右端加上右端淡出 24 px 也在可見範圍裡）→ 不捲；
+  - 否則候選位置是「第 k 個分頁的字的左端減 24 px」（`left + padLeft − fade`）：這時前一個分頁的字剛好結束在左端外面（內距 10＋間距 4＋內距 10＝24），
+    淡出範圍裡只有空白；取讓目前的分頁整個看得到的最小那一個；都放不下時讓目前的分頁的字從淡出範圍的右邊開始；
+  - 捲動位置超過內容能捲的範圍時，`tail`＝分頁列尾端要補的空白（px）。
+  - 元件：量每個分頁（`getBoundingClientRect`，扣掉目前的捲動）、算、把 `tail` 寫在清單的 `style.paddingRight`（React 不管這個元素的 style，同一個時間點就捲得到）、`scrollLeft`。
+    ResizeObserver（分頁列與清單）觸發時再對一次——字型載入、頁首的按鈕寬度變了；使用者自己動過（`wheel`、`pointerdown`、`touchstart`、`keydown`、`focusin`）之後不再對齊。
+    第一版用「捲動位置不是我們捲的」判斷使用者捲過，分頁列變寬時瀏覽器把捲動位置夾回範圍也觸發 scroll，誤判成使用者捲過、之後不再對齊（1280 寬還露出 21 px）；改成看輸入事件。
+  - 改版後 room-layout：1280／1024／390 寬左端的前一個分頁只露出它右邊的內距（9～11 px 的空白），字從淡出範圍的右邊開始。
+- 自動儲存的膠囊（`ui/ProjectMenu.tsx`）：`hidden items-center gap-1.5 rounded-xl border border-border bg-surface-2 px-2 py-0.5 text-xs text-muted tabular-nums sm:inline-flex`，
+  前面一顆 6 px 的點（`aria-hidden`）。點的顏色（`data-tone`）：讀取／準備專案檔中 `bg-accent`、存過 `bg-success`、還沒存 `bg-muted`、給了 `statusText` 時 `bg-warning`；
+  選填 `statusTone` 指定（height-board 給：存不了 warning、存好了 success、還沒存 neutral——這是共用元件改了要跟著改的呼叫端，只加這一個 prop）。
+  文字照舊；窄於 640 px 照舊不顯示；高 24 px（頁首的按鈕 32 px），頁首一行的高度不變。
+  **修正輪**：膠囊會讓頁首變高時是一行字（`fitStatusPill`：量頁首在膠囊與 `data-compact` 兩種樣子的高度，`data-compact:` 拿掉框、內距、圓角、間距，點用 `[[data-compact]>&]:hidden` 藏起來），
+  觸發是 `useLayoutEffect`（字變了才量，讀 `textContent` 比較）、`resize`、頁首的 ResizeObserver、`document.fonts.ready`（後三個排到下一格的 `requestAnimationFrame` 再量，
+  不在 ResizeObserver 的回呼裡改版面）。量的時候頁首暫時變寬，瀏覽器會把群組分頁列的捲動位置夾回去、量完不還原——修正輪第一版就這樣在 card-print、skill-card 等 1280 寬又露出半個字，
+  所以量之前記下頁首裡捲動過的元素、量完放回去。失敗訊息很長時照舊可以換行（圓角 12 px，兩行時是圓角矩形）。
+
 ## 4. 測試
 
 ### 4.1 第一批
@@ -144,6 +304,86 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 - **其他**：vitest 全部 605 個檔、12,004 項通過（11 項本來就 skip）；`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、`npm run smoke:pages`（104 頁）、
   根目錄的 `npm test` 通過。
 
+### 4.2 第二批
+
+- **單元與元件**：
+  - `tests/unit/tokens.test.ts`（10 項）：選取中的主色字對 `--surface-raised`、沒選的灰字對它 ≥ 4.5；主色框對軌道 `--surface-2`、對浮起的底、對 `--surface` ≥ 3；
+    深色的浮起底比軌道亮、淺色＝白；膠囊的四種點（success、warning、主色、灰）對膠囊底 ≥ 3；新 token 有定義。
+  - `tests/unit/group-tabs-scroll.test.ts`（新，6 項）：`tabScrollTarget`——放得下不捲；不捲就看得到時不捲（右端淡出也算）；最後一個分頁時左端淡出範圍裡沒有字、
+    目前的分頁整個看得到、只補需要的空白（可見寬 250～607 px 六種）；中間的分頁取最小的對齊位置；比可見寬度還寬的分頁；空清單、找不到目前的分頁。
+  - `tests/components/ui-polish-selection.test.tsx`（新，8 項）：`RAISED_SELECTED` 的內容；Segmented 的選取中與透明框、內距、粗體佔位（`data-tk-label`）、
+    textContent 與無障礙名稱不變；AnchorPicker、AnchorGrid；Button 的 `pressed`；ItemListEditor 的「編輯中」；Section 標題與欄位標籤；小標。
+  - `tests/components/ProjectMenu.test.tsx` 加 1 項（15 項）：膠囊的字照舊、`data-tone` 與點的顏色（還沒存、存過、`statusText`、`statusTone`）。
+- **e2e**：
+  - `tests/e2e/ui-polish-2.spec.ts`（新，16 項，元件展示頁）：深色、淺色各 5 項——分段選擇的選取中（底、字、1 px 框、700、陰影；沒選的透明框）、換選取時每個選項與軌道的寬度不變（元件展示頁的「對齊」、匯出區的「格式」；別的頁可能差 0.3 px 以內，D12）、
+    匯出區的「格式」也是；鍵盤焦點在沒選的選項上是 2 px 外推 2 px 的焦點框、選取中的選項沒有焦點框；九宮格位置；Section 標題 14 px／700、欄位標籤 13 px／500、匯出區的標題、小標
+    （12 px、600、字距 0.96 px、主色）；頁首的膠囊（還沒存灰點→改一個值→「已自動儲存（時:分）」綠點，頁首高度 < 56 px）。窄畫面 390／360／320 × 深淺 6 項：沒有橫向捲動、
+    頁首沒有溢出、頁首的按鈕都在畫面裡、每個分段選擇的選項都在軌道裡、標題沒有溢出、膠囊不顯示。
+  - `tests/e2e/group-tabs.spec.ts` 加 5 項（共 9 項）：390 寬 G3 最後一個工具左端淡出範圍裡沒有字、目前的分頁整個看得到，滾輪捲回最左之後視窗變窄也不被拉回；
+    room-layout 在 1280／1024／390／320 寬開頁時左端對齊、捲到底右端不淡出。
+  - 同兩份 spec 對改版前（`3b2bd91`）的建置跑：15 項失敗、10 項通過（窄畫面 6 項與 group-tabs 原本的 4 項，本來就是那樣，留著防退步）。
+- **全站掃描**（scratchpad 的 `impl-ui2/pw/audit.cjs`，改版前與改版後各跑一次）：首頁與 106 個工具頁 × 1280／390／360／320 × 深淺，856 次載入——
+  改版前後都沒有橫向捲動；頁首高度每一頁都和改版前相同；頁首的按鈕沒有被擠出畫面（多出畫面的只有群組分頁的連結，捲動位置改了）；
+  分段選擇 7,038 個選項沒有超出軌道，截斷（「…」）的選項改版前後都是同樣的 42 個；區塊標題沒有截斷（0 → 0）；沒有新的錯誤；膠囊在 1280 寬顯示 158 次，都不比 26 px 高。
+- **群組分頁的半個字**（`impl-ui2/pw/halfchar.cjs`，每個工具頁 × 1280／390）：改版前開頁有捲動的 125 次全部在左端淡出範圍裡有字，另外 fantasy-gen 1280 寬目前的分頁沒有整個看得到；
+  改版後 132 次有捲動、0 次有字、目前的分頁都看得到。
+- **視覺基準圖**：`--update-snapshots=all` 重產 184 個測試（190 passed，3.5 分鐘）：224 張裡 223 張有變、home-390 不變。逐張比對（`impl-ui2/snap-list.md`，每一張一列）用三份：
+  改版前的建置重產一次（base2）、改版後的建置在 CSS 最後加一段把預期的外觀改回改版前的樣子（比對用，neutral：分段選擇與九宮格的選取、區塊標題、頁首的膠囊）、重產後的基準圖（new）。
+  - neutral 和 base2 在頁首以下（1280 寬 50 px、390 寬 110 px 以下；群組分頁的捲動是 JS，CSS 改不回去）逐像素相同的 196 張；其餘 28 張都查過：
+    - 雜訊 17 張（≤ 60 px、幾乎都是差 ≤ 32 的反鋸齒，多在 x 1262～1264 的捲軸）；
+    - 預期但比對用 CSS 沒改回的 4 張：ItemListEditor 的「編輯中」（coc-sheet-1280、yuyake-sheet-1280／390）、floria-veins-390 的頁首比 110 px 高（群組分頁那一列）；
+    - 比對用 CSS 誤改到工具自己的元件 3 張（cutin 1280／390 自己的匯出對象按鈕、house-rules 自己的「輸出」標題原本就是 14 px／700——new 和 base2 在那裡相同）；
+    - 改版前就不固定的內容 4 張：scenario-editor-1280 的「字數 0／97」（載入時機）、image-split-390 的整頁高度（base 與 base2 也差 20 px）、bg-motion 1280／390 的動態縮圖。
+    - **預期以外的變化：0 張**（沒有版面位移、沒有文字溢出）。
+  - 預期的變化（new 和 neutral 之間）：154 張整頁截圖變高 1～37 px（區塊標題每個高約 2 px，寬度都不變、沒有變矮的），61 張同尺寸但內容往下移或選取的樣子改了，9 張相同。
+  - 改版前的基準圖和今天的環境重產的 base2 就有 165 張不同（107 張在頁首以下差異明顯：整頁的字形取樣差 1 px 上下、home-1280 的 G2 工具數 5 → 6 之類過期但在 2% 容許內的），
+    和這一批無關，重產一起更新。
+  - 重產後不加旗標跑一次：190 passed（3.0 分鐘）；常變動的 bg-motion、image-split、token-maker（6 個測試）`--repeat-each=3`：18 passed。
+- **用到分段選擇多的工具與共用的整份 e2e**：ui-polish、ui-polish-2、group-tabs、gallery（含 g1、g2、g3、obs）、home、scenario-editor、id-ticket、vhs-frame、speech-bubble、npc-names、coc-sheet、
+  yuyake-sheet、height-board、text-fx：269 項 268 passed、1 failed（5.7 分鐘）——scenario-editor「彈出視窗的編輯」：第一版的粗體佔位用了 `data-label`，和 scenario-editor 自己的段落標籤撞名
+  （3.2 節）；改成 `data-tk-label` 後 scenario-editor 五份 spec（含 se26 系列）與 ui-polish-2、group-tabs 80 項全過。e2e 沒有用顏色判斷分段選擇的選取（`grep` 主色的 rgb 只在 ui-polish）。
+- **其他**：vitest 全部 608 個檔（607 passed、1 skipped）、12,021 項通過（11 項本來就 skip）；`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、`npm run smoke:pages`（104 頁）、
+  根目錄的 `npm test` 通過。
+- **截圖看過**：首頁、元件展示頁（控制項、對話框分頁，深淺色、放大看選取框與焦點框）、speech-bubble、id-ticket、scenario-editor、room-layout、session-log、coc-sheet、vhs-frame、npc-names、
+  floor-plan、map-fx、height-board、textbox 的 1280 寬深淺色（截圖用完刪掉）。
+
+**主控追加：工具自己寫的切換鈕**（2.2 節的表）
+
+- **單元與元件**：`tokens.test.ts` 11 項（加：淡主色底上的主色字疊在三種底上 ≥ 4.5；浮起的底上的綠字、橘字）；`ui-polish-selection.test.tsx` 9 項（加：`pressedLook` 不加 `aria-pressed`、
+  和 `pressed` 同一組 class，`PRESSED_CLASS` 的內容）；`icon-button-pressed` 照舊通過（`PRESSED` 改成由 `PRESSED_CLASS` 組成，class 一樣）。
+- **e2e**：改到的 34 個工具的整份 e2e（58 份 spec）加上 ui-polish-2、gallery-obs：996 項 991 passed、3 skipped、2 failed（27.5 分鐘）。兩項失敗單獨重跑 `--repeat-each=3` 都通過（6 passed）：
+  floor-plan-kiin2「下繪圖」（讀畫布的一點、沒有等重畫）、scenario-editor「舊式彈出視窗的按鈕」（打字後馬上設選取範圍），都是負載高時的時機問題，和改的程式無關。
+  這些工具的 e2e 都用 `aria-pressed` 判斷選取（`grep` 主色的 rgb、`bg-accent` 的 class 只在 ui-polish），不必改。
+- **視覺基準圖再重產一次**：184 個測試 `--update-snapshots=all`（190 passed，3.8 分鐘），和第一次重產（`0f7c3bf`）逐張比（scratchpad 的 `impl-ui2/snap-list2.md`）：
+  - 224 張的尺寸全部相同（沒有版面位移：`pressed` 和 primary 一樣是 1 px 框）；183 張逐像素相同；
+  - 預期的 19 張：coc-typesetter、house-rules（1280、390-rows）、line-boil、obs-tachie、room-zip、scenario-cards、scenario-editor、vhs-frame 的 1280／390，fantasy-gen-1280、
+    foreground-frame-390、mystery-cast-390——都是切換鈕從實心變成按下的樣子（放大看過）；
+  - 雜訊 22 張：頁首「已自動儲存（時:分）」的時間 4 張、反鋸齒與捲軸 16 張（≤ 60 px 或差都 ≤ 32，relation-chart-390 的連線 2,930 px 也都 ≤ 32）、bg-motion 的動態縮圖、bg-remover 的時間＋散點；
+  - **預期以外的變化：0 張**。重產時 PNG 編碼不同、像素相同的 3 張（floor-plan-390、ui-frame-390、world-map-390）還原，不提交。
+  - 不加旗標再跑一次：190 passed（3.6 分鐘）。
+- **其他**：`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、vitest 全部 608 檔（607 passed、1 skipped）12,023 項通過（11 項 skip）、`npm run smoke:pages`（104 頁）、根目錄的 `npm test` 通過。
+
+**修正輪（2026-12-13，驗證者 M1、L1、L2）**
+
+- **M1 頁首的膠囊**：
+  - 改版前（`3b2bd91`，另建工作樹建置、用完移除）與修正後的建置，有膠囊的 79 頁 × 600～1280 px 每 10 px（69 個寬度）量頁首高度：5,451 次**差 0**
+    （其中膠囊 5,027 次、一行字 108 次〔55 頁、多在 640～720 px，floria-veins 780～800 px〕、窄於 640 px 不顯示 316 次）；
+    換行最容易發生的 630～820 px 再每 2 px 量一次（96 個寬度）：7,584 次**差 0**（膠囊 6,755、一行字 434）。量法：scratchpad 的 `impl-ui2/pw/headerscan.cjs`（每頁開一次、改視窗寬、等三格再量）。
+  - e2e（`ui-polish-2.spec.ts` 加 12 項）：acrylic-goods、ai-fail、captcha-card、card-print、char-chart、combat-tracker、crossword、discord-color、obs-tachie、speech-bubble、status-bar
+    在 640／700／720／768 px 的頁首高度＝把狀態換成改版前那一行字（測試自己注入樣式，不靠元件的 `data-compact`）時的高度；寬畫面放得下時是膠囊。
+    判斷用「改版前那一行字」而不是「沒有字」：discord-color 等在 640 px 時改版前的字本來就放不下、頁首本來就是三行。
+  - 修正輪第一版量的時候會把群組分頁列的捲動位置夾回去（1280 寬 card-print、skill-card、room-layout 又露出半個字，重產時發現），量完放回捲動位置；
+    `group-tabs.spec.ts` 的開頁對齊改成 room-layout、card-print、skill-card × 1280／1024／390／320（等兩格再看），拿掉放回捲動位置時 1280 寬的 2 項失敗、放回後全過。
+    每個工具頁 × 1280／1024／768／390 開頁：有捲動的 249 次、左端淡出範圍裡有字 0 次（目前的分頁比可見寬度還寬的只有 floria-veins 1024 寬，D18、驗證者已接受）。
+  - 元件測試（`ProjectMenu.test.tsx` 加 1 項，用假的頁首高度）：膠囊讓頁首變高時是一行字、放得下了而且字變了時重量變回膠囊。
+- **L1 scenario-cards**：類型篩選、卡片的類型切換、「全部」都是浮起的按鈕（D21 的表）；`scenario-cards-logic.test.ts` 加 2 項（深淺色：類型色對 `--surface-raised` ≥ 4.5、框對 `--surface`／`--surface-2` ≥ 3）。
+- **L2**：程式不改，`Segmented.tsx`、`styles.css` 的註解與 D12、3.2、DESIGN.md 的說明改成實際的情形（軌道可能寬 0.2～2.3 px、換選取時最多移 0.3 px）。
+- **基準圖**：有 `toHaveScreenshot` 的 184 個測試不加旗標 190 passed。另外把全部截到暫存資料夾和提交的比：只有 scenario-cards-1280、scenario-cards-390 因為這一輪而變
+  （「全部」淡底 → 浮起、卡片的類型切換淡底 → 浮起；兩張都在 2% 容許內，所以不加旗標也過）；其餘是頁首的時間、捲軸的反鋸齒、bg-motion 的動態縮圖、scenario-editor 的字數這些雜訊。
+  只用 `--update-snapshots=all` 跑 scenario-cards 的那 2 個截圖測試重產這 2 張。
+- **其他**：`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、相關 vitest（ProjectMenu、ui-polish-selection、scenario-cards、tokens、group-tabs-scroll、segmented-columns）、
+  e2e ui-polish-2（28 項）、group-tabs（17 項）、scenario-cards 整份（共 60 項全過）、根目錄的 `npm test` 通過。
+
 ## 5. 輸出不變
 
 ### 5.1 第一批
@@ -160,6 +400,25 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 | session-log | 匯出 JSON | 拿掉 `exportedAt` 與範例紀錄的隨機 id 後相同（同一個建置跑兩次也只差這兩樣） | — |
 
 建置產物會變的：每一頁 `<head>` 裡的主題初始化那段、共用的 CSS（新 token、新 class）、`@/ui` 的區塊。
+
+### 5.2 第二批
+
+改的都是介面（token、class、元件的標記、頁首的捲動），store、專案檔格式、localStorage 的鍵與值、匯出的程式都沒動。改版前（`3b2bd91`）與改版後的建置各開一次，預設內容、按同一個按鈕：
+
+| 工具 | 輸出 | 深色 | 第一次造訪淺色 |
+|---|---|---|---|
+| id-ticket（分段選擇 19 處） | PNG（184,944 bytes） | 逐位元組相同 | 逐位元組相同 |
+| vhs-frame（分段選擇 17 處） | PNG（2,070,548 bytes） | 逐位元組相同 | 逐位元組相同 |
+| coc-sheet（ItemListEditor 的「編輯中」） | PNG（505,473 bytes） | 逐位元組相同 | 逐位元組相同 |
+| 元件展示頁的示範動畫（ExportPanel 的標題與「格式」） | APNG（1,070,192 bytes） | 逐位元組相同 | — |
+| 元件展示頁（ProjectMenu 的膠囊） | 專案檔 JSON | 拿掉 `savedAt` 類時間後相同 | — |
+| id-ticket、vhs-frame | 專案檔 ZIP | 解開後 `project.json` 拿掉時間相同（ZIP 本身只差時間） | — |
+
+建置產物會變的：共用的 CSS（新 token、新 class、`tk-bold-reserve`）、`@/ui` 的區塊（Segmented、Section、AnchorPicker、AnchorGrid、Button、ItemListEditor、ExportPanel、TextOutputPanel、PostEditor、
+ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
+
+**主控追加：工具自己寫的切換鈕**——改之前（`5d6ca40`）與改之後的建置，預設內容：house-rules 的 PNG（394,515 bytes）、vhs-frame、room-layout、id-ticket 的 PNG 逐位元組相同
+（後三個也和 `3b2bd91` 相同）；house-rules 的專案檔 JSON、captcha-card 的專案檔 ZIP 拿掉時間後相同。改的都是按鈕的 class 與 `aria-pressed`，store、匯出的程式沒動。
 
 ## 6. 驗證紀錄（驗證者填）
 
@@ -185,6 +444,28 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 | 測試 | ✅ 通過 | vitest 全部 605 檔 12,004 項；`ui-polish` 與 gallery、home、6 個工具的 e2e；tokens 與 theme-system 17 項；lint、typecheck、根目錄 `npm test`。 | |
 | 授權 | ✅ 通過 | 新增的程式和 KIIN 三個原作的 30 字以上相同片段 0 個，token、關鍵影格、元件名在原作都沒有；`THIRD_PARTY_NOTICES` 和改版前逐位元組相同。 | |
 
+### 6.2 第二批（2026-12-13）
+
+獨立驗證者，兩輪：
+- **第一輪**：受測 `6ecf72b`，對照 `3b2bd91`。沒有高，中 1、低 2。
+- **第二輪**：修正輪 `722181d`（程式與測試）、`5e96d9b`（基準圖）、`addaac5`（文件）的針對性重查，全部通過，沒有新的中度以上問題。
+
+腳本在 `up-1213/verify-ui2/`。
+
+| 項目 | 結果 | 方法與證據 | 備註 |
+|---|---|---|---|
+| 視覺基準圖一次重產 | ✅ 通過 | 驗證者用 `3b2bd91` 重產兩份（量雜訊，兩份之間 29 張不同：動態縮圖、頁首時間、捲軸）、受測建置重產一份，逐張分類 224 張：5 張和改版前逐像素相同，219 張有變。154 張變高 1～37 px（區塊標題每個約 +2 px），沒有變矮，寬度都一樣。1,532 個真正不同的區域都歸到頁首、選取樣子、區塊標題這幾類，**預期以外的 0 個**。另外用計算樣式逐元素比對 311 個狀態，變了屬性的元素都在預期的類別。不加旗標 190 項全過。修正輪只更新 scenario-cards-1280、-390 兩張（只有類型切換與「全部」的樣子），其餘 222 張 git 內容相同。 | 修正輪 `5e96d9b` |
+| 1 分段選擇與九宮格的選取中 | ✅ 通過 | 主色字對 `--surface-raised`：深色 5.63、淺色 6.72；框對軌道 6.53／5.75；沒選的灰字對軌道 6.35／6.14；焦點框 2 px 外推 2 px，和 1 px 的選取框分得出來。第一輪 AnchorGrid 沒有在瀏覽器量到，第二輪補量：obs-tachie 的 AnchorGrid 點對底 5.63／6.72，方向鍵移動正確。軌道寬 0.2～2.34 px、換選取時選項最多移 0.27 px（粗體佔位，L2），說明已改成實際的情形。 | 修正輪 `addaac5` |
+| 2 切換鈕（`pressed`、`pressedLook`、`PRESSED_CLASS`） | ✅ 通過 | 全站 `aria-pressed=true` 卻是實心主色的：改版前 55 個，改版後 0 個；分段選擇是實心主色的從 1,134 個降到 368 個（剩下的全是開關與勾選框，不改）。34 個工具實際點 `aria-pressed` 與 `aria-expanded`，都正確切換。淡主色底上的字深色 ≥ 4.85、淺色 ≥ 5.01。第二輪補量 relation-chart 連線總表的排序鍵、map-editor 光源模式的燈色、room-zip 篩選，都正確。維持實心的主要動作，驗證者逐一讀過理由，都合理。 | map-editor「選到已放的光源再改顏色」沒有操作，面板的同一組按鈕有量到 |
+| 3 有顏色意思的選取（D21） | ✅ 通過 | house-rules ○×※：深色綠 7.19、灰 5.47、主色 5.63；淺色 5.87、7.17、6.72。scenario-cards 第一輪用類型色的淡底，淺色探索地點 4.33、HO2 4.24（L1）；修正後改成浮起的按鈕，12 個類型的字對底深色 5.44～8.14、淺色 5.29～6.74，框對面板 ≥ 5.29。卡片上的類型切換是新增卡片後實際量的，數字相同。 | 修正輪 `722181d` |
+| 4 區塊標題與小標 | ✅ 通過 | 90 頁的 Section 標題、54 頁的 ExportPanel 與 TextOutputPanel 標題都是 14 px、700；欄位標籤 13 px、500。`Eyebrow` 只放在元件展示頁（12 px、600、字距 0.96 px、主色）。 | |
+| 5 群組分頁開頁的對齊 | ✅ 通過 | 103 個有分頁的工具頁：左端淡出範圍裡露出半個字的，改版前在 1280／390／1024 寬分別是 50／75／70 頁，改版後都是 0（驗證者自己寫的探測）。修正輪的量測會暫時改變頁首寬度，捲動位置要放回去：開頁後 resize 9 次，34 個工具的 306 次探測都沒有半個字；使用者自己捲過之後，20 個工具都沒有被捲回去。 | 例外：floria-veins 在 1024 寬時目前的分頁比可見寬度還寬（D18 已說明） |
+| 6 自動儲存的膠囊與頁首高度 | ✅ 通過 | 第一輪 640～720 px 時頁首多一行（M1：640 寬 40 個工具、680 寬 3 個、720 寬 1 個，83 → 113 px）。修正後改成量過頁首再決定用膠囊或一行字。重查時 78 個有膠囊的工具，600→1280→600 連續 resize 各 194 步，每一步的頁首高度都和改版前相同（差異 0），沒有錯誤。連續拖動停下後不會來回切換；狀態文字變長或變短時會重選。四種點的顏色都在瀏覽器觸發過：琥珀是讓 `setItem` 丟出錯誤、主色是讀取專案檔中。 | 修正輪 `722181d`；極快速 resize（每 16 ms）時 status-bar 約 1% 的格可能多一格較高的頁首，是取樣的近似，沒有肉眼可見的閃爍 |
+| 輸出不變 | ✅ 通過 | 凍結 `Date` 與 `Math.random`。status-bar、message-box、polaroid、icon-maker、color-palette 的匯出逐位元組相同；house-rules、scenario-cards、status-bar、handout-maker、coc-sheet 的專案檔正規化後相同；localStorage 的鍵不變，沒選過主題時不寫。 | |
+| 全站 | ✅ 通過 | 105 頁 × 1280／390／360／320 × 深淺，840 次載入沒有橫向捲動、沒有錯誤；分段選擇的 7,652 個選項都在軌道內；被截斷的元素改版前後都是 434 個；smoke 104 頁。 | |
+| 測試 | ✅ 通過 | vitest 全部 607 檔 12,023 項；改到的 31 份 e2e 657 項通過；修正輪的 ui-polish-2（加 12 項頁首高度的檢查）、group-tabs、scenario-cards 與 5 份工具 e2e 147 項通過；lint、typecheck、根目錄 `npm test`。 | 負載下不穩的兩項見 7.2 |
+| 授權 | ✅ 通過 | 新增的程式約 21.8 KB，和 KIIN 的 19 個檔比，30 字以上相同的片段最長 47 字，都是一般的 CSS 與 JS 寫法；新的名稱在原作都沒有。 | |
+
 ## 7. 主控裁定
 
 ### 7.1 第一批（受測 558205a、修正 3eaab03；lead 2026-12-13）
@@ -202,6 +483,42 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 - **L3**（canvas 取樣在動畫後不同）：只影響螢幕截圖、不影響匯出，知道即可。
 - **候選，記在 TODO**：room-layout 手機寬時通知蓋住兩顆按鈕（改版前就有）。
 - 併入主線。第二批（分段選擇與層次，視覺基準圖一次重產）接著做。
+
+### 7.2 第二批（受測 6ecf72b、修正 722181d／5e96d9b／addaac5；lead 2026-12-13）
+
+- **D12～D22**：同意。
+  - D12：深色的浮起底不用 `--surface`，另開 `--surface-raised`。
+  - D16：卡片標題也一起改成 14/700。
+  - D18：分頁列尾端補空白，讓最後幾個分頁也對得齊。
+  - D19：`statusText` 沒有給 `statusTone` 時當成失敗訊息；只有 height-board 給了 `statusTone`。
+  - D20：34 個工具的切換鈕依主控追加一起改。
+  - D21：house-rules、scenario-cards 都用浮起的按鈕並保留顏色。
+  - D22：照 `aria-pressed` 的意思。
+  - 不加第二強調色；群組分頁不搬位置。
+- **第一輪的問題**：修正輪修完，重查通過。
+  - M1：窄視窗的膠囊讓頁首多一行。不用固定斷點，改成量過再決定，同時修了量測時群組分頁的捲動位置被夾回的問題。
+  - L1：scenario-cards 淺色的對比。「全部」也一起改成浮起的，同意。
+  - L2：說明改成實際的數字。
+- **知道即可，不處理**：
+  - 淺色時 scenario-cards 選取中的浮起底和面板都是白，只靠色框、色字和粗體分辨。框的對比 ≥ 5.29，夠用。
+  - 極快速 resize 時頁首可能有一格較高，是取樣的近似，沒有肉眼可見的閃爍。
+  - floria-veins 在 1024 寬時目前的分頁比可見寬度寬。
+- **e2e 在負載下不穩，記在 TODO**：
+  - `scenario-editor.spec.ts:906`（F120 舊式彈出視窗的按鈕）：驗證者在改版前的 `3b2bd91` 也重現了失敗，不是這批造成的。
+  - `plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」：負載下失敗，安靜時連跑 3 次都通過，改版前後一樣。
+- 併入主線。第三批（工作台與陰影）接著做。
+- **合併時主控補做**（雙時代地圖謎題比第二批早一步合併進主線，沒有經過第二批的改動）：
+  - era-map-puzzle 的「UV 燈」（Board）、「交換 A、B 的紙」（MapTab）只有 `aria-pressed`，畫面上看不出按下：改成 `Button` 的 `pressed`（D20）。
+    試玩對話框「關閉」在完成時是實心，屬於「現在該按這個」的主要動作，不改。
+  - 重產 `era-map-puzzle-1280.png`、`-390.png`（只跑那兩個截圖測試）：分段選擇浮起、區塊標題變粗、群組分頁左端不露半個字，其他不變。
+  - `group-tabs.spec.ts`：
+    - card-print 不再是 G6 的最後一個（雙時代地圖謎題排在後面），「右端不淡出」只在目前的分頁是最後一個時檢查，後面還有分頁時檢查右端淡出。
+    - 加 era-map-puzzle（G6 的最後一個）× 4 個寬度。
+    - 合併後在 4 核的機器、3 個 worker 下約 2% 失敗：
+      - 用程式設定捲動位置的兩個測試，被晚一格的對齊拉回去：設定前先送一個 `wheel` 事件，當成使用者自己捲。
+      - `expectAligned` 偶爾取樣到版面還沒穩定的那一格：改用 `toPass`（3 秒）。
+        獨立腳本開 80 次頁面（8 頁同時開），開頁當下與 1.5 秒後都沒有停在露出半個字的狀態，所以是取樣時機，不是產品的問題。
+    - 修改後連跑 420 次（`--repeat-each 5` × 4 輪）全過；ui-polish-2 168 次全過。
 
 ## 8. D 項
 
@@ -232,3 +549,61 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
   這一批沒有工具改用（工具逐步採用；第四批的「區塊標題顯示目前的值」也可以用它）。
 - **D10 說明的寫法**：控制項底下的說明一行講完；長說明放進「使用方式」；操作提示寫在預覽的狀態列（DESIGN.md 第 1 節）。這一批只寫原則，既有的說明不改。
 - **D11 不加第二強調色**：主控裁定這一輪不加；小標、步驟號碼、焦點框照舊用紫色。
+
+### 8.2 第二批
+
+- **D12 分段選擇的選取中是浮起的按鈕**：軌道（`--surface-2`）上浮起一顆按鈕——`--surface-raised` 底、1 px 主色框、主色粗體字、`shadow-1`；不再是實心主色，
+  畫面上的實心色塊只剩主要按鈕。**深色的浮起底不是 `--surface`**：深色的 `--surface`（`#1b1a20`）比軌道（`#25232b`）暗，放上去像凹下去，所以新 token
+  `--surface-raised` 深色往亮一階（`#302e37`）、淺色是白（＝`--surface`，照派工的「表面色底」）。沒選的選項有 1 px 透明框、左右內距少 1 px，框和內距加起來和以前一樣；
+  文字選項另外用粗體的寬度佔位（Noto Sans TC 的英數字 700 比 500 寬），所以**軌道可能比以前寬 0.2～2.3 px**（驗證者量到 26 頁），
+  **換選取時選項最多移 0.17～0.27 px**（次像素的取整）；沒有佔位時，選取中的字變粗會讓選項跟著左右跳（修正輪 2026-12-13 改寫這一段的說明，程式不變）。
+- **D13 九宮格位置也是浮起的格子**：AnchorPicker、AnchorGrid 的選取中用同一組（`RAISED_SELECTED`），格子裡的點改主色（以前是實心主色格子上的對比色點）。
+- **D14 切換鈕用淡主色底，不用實心主色**：`ItemListEditor` 的「選取／編輯中」改用 `Button` 的新 prop `pressed`（和 IconButton 的 `pressed` 一樣是淡主色底＋主色框與字）。
+  切換鈕、卡片、清單這類「內容選擇」照舊是淡主色底＋主色框（Chips、IconButton、清單、卡片）；「模式切換」的分段選擇是浮起的按鈕。
+  **不改的實心主色**：勾選框與開關的「開」（控制項本身的狀態標記）、進度條與滑桿的已填部分、播放列的把手與進度、範本卡與效果卡角落的小勾、Stepper 的號碼圓（第四批一起看）、狀態徽章。
+  **工具自己寫的**：第一輪只改共用層；主控追加後這一批一起改（D20）。
+- **D15 焦點框和選取框靠粗細與間隔分開**：焦點框照舊是全站的 2 px、外推 2 px；選取框是貼著選項的 1 px。淺色的焦點色和主色同色（`#6a4c9c`），
+  不另外換顏色（不加第二強調色，D11）；焦點在選取中的選項上時看得到「1 px 框＋2 px 間隔＋2 px 焦點框」兩圈。
+- **D16 區塊標題 14 px、700**：`SECTION_TITLE_CLASS`。Section 的標題，加上和 Section 同一層的卡片標題（ExportPanel、TextOutputPanel、PostEditor：同樣是 `rounded-lg border bg-surface p-3`
+  的卡片，放在 Section 旁邊，不一起改會比 Section 低一層）。區塊裡面的清單標題、對話框標題不改。欄位標籤 13 px、500 照舊。每個區塊的標題列高約 2 px。
+- **D17 小標**：`Eyebrow`／`EYEBROW_CLASS`（12 px、600、字距 0.08 em、主色，繁中不轉大寫）。字重 600：網站載入的 Noto Sans TC 只有 400／500／700，600 顯示成 700。
+  這一批只放在元件展示頁（對話框沒有麵包屑）；工具逐步採用，分頁的步驟號碼是第四批。
+- **D18 群組分頁開頁時左端對齊到完整的分頁**：淡出範圍裡只剩分頁之間的空白，不露出前一個分頁的半個字；目前的分頁在最後幾個時，分頁列尾端補空白讓它捲得到
+  （捲到最右時，目前的分頁後面是一段空白）。左端因此不再有「半個字」的捲動提示；還可以捲的提示是左右兩端的淡出（左端淡出的是空白）與捲軸，右端還有分頁時照舊看得到被淡出的分頁。
+  字型載入、頁首寬度改變時，使用者沒有自己捲過就再對一次；捲過之後不動。群組分頁的位置不變（主控裁定不搬）。
+- **D19 自動儲存是「點＋短字」的膠囊**：字照舊；點的顏色是狀態（處理中主色、存好了綠、還沒存灰、存不了琥珀）。`statusText` 不給 `statusTone` 時當成失敗訊息（琥珀）：
+  給 `statusText` 的 37 個工具與 `ImageFxApp` 除了 height-board 都是失敗訊息；height-board 跟著給 `statusTone`（工具程式只改這一處）。
+  **顯示的規則**（修正輪 2026-12-13，驗證者 M1：第一版的膠囊比一行字寬約 30 px，640～720 px 時 40 個工具的頁首多一行、83 → 113 px）：
+  窄於 640 px 照舊不顯示；640 px 以上先量頁首在「膠囊」與「一行字」（`data-compact`：沒有框、內距、點，和改版前的字一樣大）兩種樣子的高度，
+  **膠囊會讓頁首變高就用一行字**。開頁、字變了、視窗或頁首的大小變了（字型載入、按鈕增減）時重量，同一個時間點量完、畫面不閃。
+  不用固定的斷點：放不放得下看的是工具名的長短與頁首按鈕的多少，名稱長的工具、以後新加的工具也一樣只在放得下時才是膠囊——任何寬度的頁首都和改版前一樣高。
+- **D20 工具自己寫的切換鈕也不用實心主色**（主控 2026-12-13 追加）：「選取中／開著」的意思一律是按下的樣子（`Button`／`IconButton` 的 `pressed`、自己寫的按鈕用 `PRESSED_CLASS`），
+  `aria-pressed` 照舊（原本沒有的切換鈕補上）；開合面板（`aria-expanded`）、循環切換、選單觸發鈕只要樣子（`pressedLook`），不加 `aria-pressed`。
+  「現在該按這個」的主要動作（還沒去背時的 AI 去背、只有一個檔時的下載、建議的判定…）維持實心——一個畫面的實心色塊只剩主要動作。逐處的判斷在 2.2 節。
+- **D21 有顏色意思的選取用浮起的按鈕、保留顏色**：house-rules 的選項（F28：○ 綠、× 灰、※ 橘、其他主色）改成浮起的底＋那個顏色的框與字，不是實心；
+  淡底（success-soft）上的綠字在淺色、偶數列的底上只有 4.4，浮起的白底才 ≥ 4.5。
+  scenario-cards 的類型篩選與卡片上的類型切換**也是浮起的按鈕**（`--surface-raised` 底＋`shadow-1`＋類型色的框與字，篩選另加 600；修正輪 2026-12-13，驗證者 L1）：
+  第一輪用類型色的淡底（`color-mix` 16%），淺色時探索地點 4.33、HO2 4.24，技能成功、規則、道具、NPC 貼著 4.5。浮起的底上 12 色都 ≥ 4.5（淺色的浮起底是白，
+  類型色本來就照「在 surface 上 ≥ 4.5」選的，不必再加深），單元測試多一項（類型色對 `--surface-raised` ≥ 4.5、框對 `--surface`／`--surface-2` ≥ 3）。
+  「全部」也改成浮起的（主色的框與字）：同一排篩選按下的樣子一致，比用 `PRESSED_CLASS` 好分辨哪一顆是選取中。
+  淺色時浮起的底和面板都是白，選取中靠色框、色字與粗體分辨（框對面板 ≥ 5.29；驗證者第二輪記為資訊，主控接受）。
+
+  | 類型（篩選，實測：按下、滑鼠移開） | 深色 字／底 | 深色 框／面板 | 淺色 字／底 | 淺色 框／面板 |
+  |---|---|---|---|---|
+  | 全部（主色） | 5.63 | 7.28 | 6.72 | 6.72 |
+  | ◆ 場景 | 5.85 | 7.57 | 6.62 | 6.62 |
+  | ▼ 探索地點 | 7.27 | 9.40 | 5.39 | 5.39 |
+  | ■ 資料 | 7.73 | 10.00 | 6.11 | 6.11 |
+  | ◇ NPC 資訊 | 6.36 | 8.23 | 5.83 | 5.83 |
+  | ● 技能成功 | 5.44 | 7.03 | 5.90 | 5.90 |
+  | ・ 備忘 | 6.43 | 8.31 | 6.05 | 6.05 |
+  | ◈ 道具 | 7.33 | 9.48 | 5.82 | 5.82 |
+  | ※ 規則 | 8.14 | 10.52 | 5.66 | 5.66 |
+  | ◎ HO1 | 6.13 | 7.92 | 6.29 | 6.29 |
+  | 〓 HO2 | 7.49 | 9.69 | 5.29 | 5.29 |
+  | △ HO3 | 6.27 | 8.10 | 6.07 | 6.07 |
+  | ❖ HO4 | 6.34 | 8.20 | 6.74 | 6.74 |
+
+  卡片上的類型切換用同一組底色與類型色（字、框的對比和上表相同）。面板是 `--surface`（深色 `#1b1a20`、淺色白），浮起的底深色 `#302e37`、淺色白。
+- **D22 階段開放鈕照 `aria-pressed` 的意思**：scenario-timeline 的「開放／關閉」以前實心的是還沒開放的那一邊（動作的強調），但按鈕的 `aria-pressed` 是「開放中」；
+  改成開放中是按下的樣子，還沒開放的是一般按鈕（一列裡不再每一個都是實心）。

@@ -129,9 +129,8 @@ function PortraitSection({ locked }: { locked: boolean }) {
         <>
           <Button
             size="sm"
-            variant={placing ? 'primary' : 'secondary'}
+            pressed={placing}
             icon={placing ? <Check /> : <Move />}
-            aria-pressed={placing}
             disabled={locked}
             onClick={() => useSession.setState({ placing: !placing })}
             data-testid="placement-toggle"

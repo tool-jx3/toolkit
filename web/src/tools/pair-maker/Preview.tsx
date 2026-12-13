@@ -193,10 +193,9 @@ export function Preview({ def, store, d, picker }: PreviewProps) {
     def.kind === 'roster' && members(d).length >= SOLO_MIN ? (
       <Button
         size="sm"
-        variant={rosterSolo ? 'primary' : 'secondary'}
+        pressed={rosterSolo}
         icon={<LayoutGrid />}
         onClick={() => ui.setSolo(!ui.solo)}
-        aria-pressed={rosterSolo}
       >
         {rosterSolo ? S.overview : S.solo}
       </Button>

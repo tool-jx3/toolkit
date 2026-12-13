@@ -232,12 +232,7 @@ function FrameButtons({
           type="button"
           aria-pressed={current === i}
           aria-label={S.preview.frameButton(i + 1)}
-          className={buttonClass(
-            current === i ? 'primary' : 'secondary',
-            'sm',
-            'min-w-9 tabular-nums',
-            current === i,
-          )}
+          className={buttonClass('secondary', 'sm', 'min-w-9 tabular-nums', current === i)}
           onClick={() => {
             playback.pause();
             playback.onTimeChange(i / fps);
@@ -259,7 +254,7 @@ function HoldOriginal({ onHold }: { onHold: (on: boolean) => void }) {
   return (
     <button
       type="button"
-      className={buttonClass(on ? 'primary' : 'secondary', 'sm', undefined, on)}
+      className={buttonClass('secondary', 'sm', undefined, on)}
       aria-pressed={on}
       data-testid="hold-original"
       onPointerDown={(e) => {
@@ -376,7 +371,7 @@ function BoilStage({ geo, playback }: { geo: WorkGeometry; playback: Playback })
         <FrameButtons playback={playback} frames={params.frames} fps={params.fps} />
         <button
           type="button"
-          className={buttonClass(onion ? 'primary' : 'secondary', 'sm', undefined, onion)}
+          className={buttonClass('secondary', 'sm', undefined, onion)}
           aria-pressed={onion}
           title={S.preview.onionHint}
           onClick={() => setPrefs({ onion: !onion })}

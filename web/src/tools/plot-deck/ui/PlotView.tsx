@@ -3,7 +3,17 @@
  * 還沒有內容時：「用卡片排草稿」或「一格一格自己寫」。
  */
 import { ArrowDown, ArrowRight, ArrowUp, FilePlus2, Plus, Trash2, Wand2 } from 'lucide-react';
-import { Button, cn, IconButton, Select, TextArea, TextInput, useConfirm, useToast } from '@/ui';
+import {
+  Button,
+  cn,
+  IconButton,
+  PRESSED_CLASS,
+  Select,
+  TextArea,
+  TextInput,
+  useConfirm,
+  useToast,
+} from '@/ui';
 import {
   addClue,
   addDeduction,
@@ -138,9 +148,7 @@ function ClueRow({ plot, clue, no }: { plot: Plot; clue: Clue; no: Record<string
                   onClick={() => toggleClueLink(clue.id, d.id)}
                   className={cn(
                     'h-7 rounded-full border px-2.5 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-focus',
-                    on
-                      ? 'border-accent bg-accent text-accent-contrast'
-                      : 'border-border bg-surface-2 text-fg hover:bg-surface-3',
+                    on ? PRESSED_CLASS : 'border-border bg-surface-2 text-fg hover:bg-surface-3',
                   )}
                 >
                   {no[d.id]}

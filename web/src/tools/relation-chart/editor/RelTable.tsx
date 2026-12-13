@@ -86,7 +86,7 @@ export function RelTableSide({ query }: { query: string }) {
       <Button
         key={k}
         size="sm"
-        variant={on ? 'primary' : 'secondary'}
+        pressed={on}
         onClick={() =>
           setTable({
             q: { ...st.q, sortKey: k, sortDir: on ? (st.q.sortDir === 1 ? -1 : 1) : 1 },

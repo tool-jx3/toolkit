@@ -410,12 +410,7 @@ function PaperSection() {
         columns={1}
       />
       <div>
-        <Button
-          size="sm"
-          icon={<ArrowLeftRight />}
-          onClick={swapPaper}
-          aria-pressed={d.paper.swapped}
-        >
+        <Button size="sm" icon={<ArrowLeftRight />} onClick={swapPaper} pressed={d.paper.swapped}>
           {S.map.swapPaper}
         </Button>
       </div>

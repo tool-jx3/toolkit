@@ -443,8 +443,7 @@ export function ImagePanel({
           </Button>
           <Button
             icon={locked ? <LockOpen /> : <Lock />}
-            variant={locked ? 'primary' : 'secondary'}
-            aria-pressed={locked}
+            pressed={locked}
             disabled={!bg}
             onClick={() => {
               setPrefs({ locked: !locked });

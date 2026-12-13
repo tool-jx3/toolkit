@@ -4,7 +4,7 @@
  * 值的寫法：t／m／b（上中下）＋ l／c／r（左中右），例如 'mc'＝正中央、'bl'＝左下（同 core/typeset 的 Anchor）。
  */
 import { type KeyboardEvent, useRef } from 'react';
-import { cn } from './cn';
+import { cn, RAISED_SELECTED } from './cn';
 import { useFieldControl } from './Field';
 
 export type AnchorValue = 'tl' | 'tc' | 'tr' | 'ml' | 'mc' | 'mr' | 'bl' | 'bc' | 'br';
@@ -113,13 +113,14 @@ export function AnchorPicker({
               onClick={() => onChange(v)}
               onKeyDown={(e) => onKey(e, i)}
               className={cn(
-                'flex size-7 items-center justify-center rounded-sm transition-colors hover:bg-surface-3 disabled:opacity-50',
-                on && 'bg-accent hover:bg-accent',
+                'flex size-7 items-center justify-center rounded-sm border transition-colors disabled:opacity-50',
+                /* 選取中：浮起的按鈕（2026-12-13 介面質感第二批；以前是實心主色） */
+                on ? RAISED_SELECTED : 'border-transparent hover:bg-surface-3',
               )}
             >
               <span
                 aria-hidden
-                className={cn('block size-2 rounded-full', on ? 'bg-accent-contrast' : 'bg-muted')}
+                className={cn('block size-2 rounded-full', on ? 'bg-accent' : 'bg-muted')}
               />
             </button>
           );
