@@ -15,6 +15,7 @@ import {
   EYEBROW_CLASS,
   Eyebrow,
   Field,
+  PRESSED_CLASS,
   RAISED_SELECTED,
   SECTION_TITLE_CLASS,
   Section,
@@ -127,6 +128,26 @@ describe('浮起的選取', () => {
     const plain = screen.getByRole('button', { name: '一般' });
     expect(plain.hasAttribute('aria-pressed')).toBe(false);
     expect(classes(plain)).toContain('bg-surface-2');
+  });
+
+  it('Button pressedLook：只有按下的樣子、不加 aria-pressed（開合面板用 aria-expanded）；PRESSED_CLASS 和 pressed 同一組', () => {
+    expect(PRESSED_CLASS.split(' ').sort()).toEqual(
+      ['bg-accent-soft', 'border-accent', 'text-accent'].sort(),
+    );
+    render(
+      <>
+        <Button pressedLook aria-expanded>
+          開合
+        </Button>
+        <Button pressed>切換</Button>
+      </>,
+    );
+    const look = screen.getByRole('button', { name: '開合' });
+    expect(look.hasAttribute('aria-pressed')).toBe(false);
+    expect(look.getAttribute('aria-expanded')).toBe('true');
+    const pressed = screen.getByRole('button', { name: '切換' });
+    expect(classes(look).sort()).toEqual(classes(pressed).sort());
+    for (const c of PRESSED_CLASS.split(' ')) expect(classes(look)).toContain(c);
   });
 
   it('ItemListEditor：「編輯中」是切換鈕按下的樣子，不是實心的主要按鈕', () => {

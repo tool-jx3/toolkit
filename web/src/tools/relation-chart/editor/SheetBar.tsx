@@ -86,10 +86,9 @@ export function SheetBar() {
       {readonly ? null : (
         <Button
           size="sm"
-          variant={libOpen ? 'primary' : 'secondary'}
+          pressed={libOpen}
           icon={<Library />}
           className="shrink-0"
-          aria-pressed={libOpen}
           title={S.lib.openTip}
           onClick={() =>
             setUi(libOpen ? { libOpen: false, libMode: null, libEdit: null } : { libOpen: true })

@@ -315,8 +315,7 @@ function MineSection() {
           <>
             <Button
               size="sm"
-              variant={t.id === activeId ? 'primary' : 'secondary'}
-              aria-pressed={t.id === activeId}
+              pressed={t.id === activeId}
               aria-label={S.mine.applyLabel(t.name.trim() || S.mine.unnamed)}
               onClick={() => applyMine(t.id)}
             >

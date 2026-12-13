@@ -118,9 +118,9 @@ export function CardFace({ sc, slotKey, large, className }: CardFaceProps) {
       </Button>
       <Button
         size="sm"
-        variant={slot.locked ? 'primary' : 'ghost'}
+        variant="ghost"
+        pressed={slot.locked}
         icon={slot.locked ? <Lock /> : <LockOpen />}
-        aria-pressed={slot.locked}
         title={S.card.lockHint}
         disabled={!card}
         onClick={() => toggleLock(slotKey)}

@@ -132,8 +132,7 @@ function GeneratorPicker({ state }: { state: GenState }) {
                   <Button
                     key={g.id}
                     size="sm"
-                    variant={g.id === state.gen ? 'primary' : 'secondary'}
-                    aria-pressed={g.id === state.gen}
+                    pressed={g.id === state.gen}
                     onClick={() => void setGenerator(g.id)}
                   >
                     {g.label}

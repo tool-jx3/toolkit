@@ -244,8 +244,8 @@ function SceneList() {
       <Row>
         <Button
           size="sm"
-          variant={sess.multiPickMode ? 'primary' : 'ghost'}
-          aria-pressed={sess.multiPickMode}
+          variant="ghost"
+          pressed={sess.multiPickMode}
           onClick={() => {
             setSession({ multiPickMode: !sess.multiPickMode });
             n(sess.multiPickMode ? S.multiModeOff : S.multiModeOn);
@@ -509,7 +509,7 @@ function SceneDetail({ scene }: { scene: Scene }) {
         />
         <IconButton
           size="sm"
-          variant={bookmarked ? 'primary' : 'ghost'}
+          variant="ghost"
           label={bookmarked ? S.sceneBookmarkOn : S.sceneBookmark}
           icon={bookmarked ? <BookmarkCheck /> : <Bookmark />}
           pressed={bookmarked}

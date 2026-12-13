@@ -129,8 +129,7 @@ export function LooksSection() {
         {LOOK_PRESET_IDS.map((id) => (
           <Button
             key={id}
-            variant={active === id ? 'primary' : 'secondary'}
-            aria-pressed={active === id}
+            pressed={active === id}
             title={S.lookDesc[id]}
             onClick={() => edit((d) => applyLookPreset(d, id))}
             /* 窄畫面（360、320）時長的名稱（「Screen Loop（左下角）」等）折成兩行、不超出按鈕（2026-12-01 修正；

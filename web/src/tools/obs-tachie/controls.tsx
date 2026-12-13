@@ -39,8 +39,7 @@ export function PressButtons({
         <Button
           key={o.key}
           size="sm"
-          variant={o.pressed ? 'primary' : 'secondary'}
-          aria-pressed={o.pressed}
+          pressed={o.pressed}
           icon={o.pressed ? <Check /> : undefined}
           onClick={() => o.onChange(!o.pressed)}
         >

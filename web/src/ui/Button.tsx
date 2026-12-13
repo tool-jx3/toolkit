@@ -3,7 +3,7 @@
  */
 import { Loader2 } from 'lucide-react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { cn } from './cn';
+import { cn, PRESSED_CLASS } from './cn';
 import { Tooltip } from './Tooltip';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
@@ -25,8 +25,11 @@ const VARIANTS: Record<ButtonVariant, string> = {
     'bg-danger text-danger-contrast border border-transparent hover:opacity-90 press:bg-danger-active press:opacity-100',
 };
 
-/** 切換型按鈕按下時：取代變體的底色、字色與框（兩個底色並存時哪個生效看 CSS 的順序，按下的樣子會被蓋掉） */
-const PRESSED = 'bg-accent-soft text-accent border border-accent';
+/**
+ * 切換型按鈕按下時：取代變體的底色、字色與框（兩個底色並存時哪個生效看 CSS 的順序，按下的樣子會被蓋掉）。
+ * 顏色是 cn.ts 的 PRESSED_CLASS（工具自己寫的切換鈕也用它）。
+ */
+const PRESSED = `border ${PRESSED_CLASS}`;
 
 const SIZES: Record<ButtonSize, string> = {
   sm: 'h-7 px-2.5 text-xs gap-1.5',
@@ -81,6 +84,11 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
    * 2026-12-13 介面質感第二批新增（以前的切換鈕用 `variant={on ? 'primary' : 'secondary'}`，選取中是實心主色）；不給時和以前一樣。
    */
   pressed?: boolean;
+  /**
+   * 只要「按下」的樣子、不加 aria-pressed（2026-12-13 介面質感第二批）：語意由呼叫端給的情況——開合面板的按鈕（aria-expanded）、
+   * 選單的觸發鈕、表示「現在不是預設值」的循環切換鈕。和 `pressed` 一起給時以 `pressed` 為準。
+   */
+  pressedLook?: boolean;
 }
 
 export function Button({
@@ -90,6 +98,7 @@ export function Button({
   loading,
   wrap,
   pressed,
+  pressedLook,
   disabled,
   className,
   children,
@@ -99,7 +108,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={buttonClass(variant, size, className, pressed, wrap)}
+      className={buttonClass(variant, size, className, pressed ?? pressedLook, wrap)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       aria-pressed={pressed}

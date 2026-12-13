@@ -4,9 +4,9 @@
  */
 import { ArrowDown, ArrowUp, Plus, Undo2 } from 'lucide-react';
 import { type KeyboardEvent, type Ref, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, cn, IconButton, Select, useSortable, useTheme } from '@/ui';
+import { Button, cn, IconButton, PRESSED_CLASS, Select, useSortable, useTheme } from '@/ui';
 import { CardItem } from './CardItem';
-import { onTypeColor, TYPE_COLORS } from './colors';
+import { TYPE_COLORS } from './colors';
 import { prefersReducedMotion, revealInList } from './dom';
 import {
   CARD_TYPES,
@@ -92,16 +92,19 @@ function FilterRow({
           'inline-flex h-7 shrink-0 items-center whitespace-nowrap border px-2 text-xs font-medium transition-colors',
           ho ? 'rounded-full border-dashed' : 'rounded-md',
           !active && 'bg-surface-2 hover:bg-surface-3',
-          color === null &&
-            (active
-              ? 'border-accent bg-accent text-accent-contrast'
-              : 'border-border-strong text-fg'),
+          color === null && (active ? PRESSED_CLASS : 'border-border-strong text-fg'),
+          /* 選取中是淡底＋框（2026-12-13 介面質感第二批；以前是實心）：類型色的那幾顆也一樣，底是類型色的淡色 */
+          color !== null && active && 'font-semibold',
         )}
         style={
           color === null
             ? undefined
             : active
-              ? { background: color, borderColor: color, color: onTypeColor(color) }
+              ? {
+                  background: `color-mix(in srgb, ${color} 16%, transparent)`,
+                  borderColor: color,
+                  color,
+                }
               : { borderColor: color, color }
         }
       >

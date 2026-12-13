@@ -39,7 +39,7 @@ function LayoutBody({ onClose }: { onClose: (keep: boolean) => void }) {
           <Button
             key={k}
             size="sm"
-            variant={s.lastLayout === k ? 'primary' : 'secondary'}
+            pressed={s.lastLayout === k}
             disabled={!free.length}
             onClick={() => pick(k)}
             data-testid={`layout-${k}`}

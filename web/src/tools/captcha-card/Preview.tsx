@@ -227,8 +227,7 @@ function GridToolbar({ d }: { d: CaptchaState }) {
         <Button
           size="sm"
           icon={arrange ? <Check /> : <ArrowLeftRight />}
-          variant={arrange ? 'primary' : 'secondary'}
-          aria-pressed={arrange}
+          pressed={arrange}
           onClick={() => setArrange(!arrange)}
         >
           {arrange ? S.arrangeDone : S.arrange}

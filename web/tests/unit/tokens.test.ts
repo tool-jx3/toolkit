@@ -35,6 +35,9 @@ TEXT_PAIRS.push(
   /* 2026-12-13 介面質感第二批：選取中的字（主色、粗體）在浮起的底上；分段選擇沒選的字在軌道上 */
   ['accent', 'surface-raised'],
   ['text-muted', 'surface-raised'],
+  /* house-rules 選中的選項（浮起的按鈕，框與字是 ○ 綠、× 灰、※ 橘） */
+  ['success', 'surface-raised'],
+  ['warning', 'surface-raised'],
 );
 
 describe('設計 token 對比度', () => {
@@ -101,6 +104,31 @@ describe('設計 token 對比度', () => {
     const lum = (hex: string) => contrastRatio(hex, '#000000');
     expect(lum(dark['surface-raised'])).toBeGreaterThan(lum(dark['surface-2']));
     expect(light['surface-raised']).toBe(light.surface);
+  });
+
+  it('按下的切換鈕（PRESSED_CLASS：淡主色底上的主色字）≥ 4.5:1，淡底疊在底色、面板、surface-2 上都是', () => {
+    /** rgb(r g b / a) 疊在不透明的底色上 */
+    const over = (rgba: string, bg: string) => {
+      const m = rgba.match(/rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/);
+      expect(m, rgba).toBeTruthy();
+      const [r, g, b, a] = (m as RegExpMatchArray).slice(1).map(Number);
+      const base = [1, 3, 5].map((i) => Number.parseInt(bg.slice(i, i + 2), 16));
+      return `#${[r, g, b]
+        .map((v, i) =>
+          Math.round(v * a + base[i] * (1 - a))
+            .toString(16)
+            .padStart(2, '0'),
+        )
+        .join('')}`;
+    };
+    for (const theme of [dark, light]) {
+      for (const bg of ['bg', 'surface', 'surface-2']) {
+        expect(
+          contrastRatio(theme.accent, over(theme['accent-soft'], theme[bg])),
+          bg,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
   it('頁首自動儲存膠囊的點對膠囊底（surface-2）≥ 3:1', () => {

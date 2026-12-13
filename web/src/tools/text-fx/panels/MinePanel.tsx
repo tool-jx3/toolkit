@@ -128,8 +128,7 @@ export function MinePanel() {
             <>
               <Button
                 size="sm"
-                variant={t.id === activeId ? 'primary' : 'secondary'}
-                aria-pressed={t.id === activeId}
+                pressed={t.id === activeId}
                 aria-label={`${S.mine.apply}「${t.name.trim() || S.mine.unnamed}」`}
                 onClick={() => applyMine(t.id)}
               >

@@ -298,7 +298,7 @@ function ShortcutSettings() {
                 </span>
                 <Button
                   size="sm"
-                  variant={rec === a.id ? 'primary' : 'secondary'}
+                  pressed={rec === a.id}
                   onClick={() => setRec(rec === a.id ? null : a.id)}
                 >
                   {S.shortcutRecord}

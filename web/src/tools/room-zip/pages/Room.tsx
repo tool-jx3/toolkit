@@ -763,7 +763,7 @@ function RoomCanvas() {
                       <Button
                         key={mode}
                         size="sm"
-                        variant={quick?.mode === mode ? 'primary' : 'secondary'}
+                        pressed={quick?.mode === mode}
                         onClick={() =>
                           setQuick({
                             id: one.id,

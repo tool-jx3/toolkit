@@ -30,9 +30,8 @@ function OverlayToggle() {
   return (
     <Button
       size="sm"
-      variant={on ? 'primary' : 'secondary'}
+      pressed={on}
       icon={<MonitorSmartphone />}
-      aria-pressed={on}
       onClick={() => patchOverlay({ on: !on })}
     >
       {S.overlay.toggle}

@@ -32,6 +32,14 @@ export const LIFT_ON_HOVER =
 export const RAISED_SELECTED = 'border-accent bg-surface-raised font-bold text-accent shadow-1';
 
 /**
+ * 按下的切換鈕、選取中的小按鈕（2026-12-13 介面質感第二批）：淡主色底、主色框、主色字（再加 `border` 才有框）。
+ * `Button`／`IconButton` 的 `pressed` 就是這一組；工具自己寫的切換鈕、標籤篩選、選項小按鈕也用它，不要用實心的
+ * `bg-accent text-accent-contrast`（實心主色只留給主要按鈕）。
+ * 例：`cn('rounded-full border px-2.5', on ? PRESSED_CLASS : 'border-border bg-surface-2')`
+ */
+export const PRESSED_CLASS = 'border-accent bg-accent-soft text-accent';
+
+/**
  * 區塊標題（Section 的標題、和 Section 同一層的卡片標題：ExportPanel、TextOutputPanel、PostEditor）：14 px、700
  * （2026-12-13 介面質感第二批；以前 13 px、600，和欄位標籤 13 px、500 幾乎分不出來）。欄位標籤照舊。
  */

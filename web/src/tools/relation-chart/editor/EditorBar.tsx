@@ -88,7 +88,8 @@ function ViewMenu() {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className={buttonClass(readonly ? 'primary' : 'secondary', 'sm')}
+        /* 唯讀模式開著時是按下的樣子（選單的觸發鈕，不加 aria-pressed；2026-12-13 介面質感第二批） */
+        className={buttonClass('secondary', 'sm', undefined, readonly)}
         aria-label={S.view.menuLabel}
         data-testid="view-menu"
       >
@@ -281,9 +282,8 @@ function EditBar() {
       </Button>
       <Button
         size="sm"
-        variant={magnet ? 'primary' : 'secondary'}
+        pressed={magnet}
         icon={<Magnet className={simRunning ? 'animate-pulse' : undefined} />}
-        aria-pressed={magnet}
         title={S.bar.magnetTip}
         onClick={toggleMagnet}
         data-testid="magnet"
