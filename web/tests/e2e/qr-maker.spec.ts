@@ -564,11 +564,17 @@ test('Ctrl＋S 用目前的格式直接下載；複製圖片（PNG）', async ({
   await panel.getByRole('combobox').first().click();
   await page.getByRole('option', { name: /^200%/ }).click();
   await page.getByRole('button', { name: '複製圖片' }).click();
+  /* 複製是非同步寫入：讀的途中剪貼簿換掉時 getType 會丟 InvalidStateError（Clipboard data has changed），當成還沒好、再讀一次 */
   await expect
     .poll(() =>
       page.evaluate(async () => {
-        const items = await navigator.clipboard.read();
-        return (await createImageBitmap(await items[0].getType('image/png'))).width;
+        try {
+          const items = await navigator.clipboard.read();
+          return (await createImageBitmap(await items[0].getType('image/png'))).width;
+        } catch (e) {
+          if (e instanceof DOMException && e.name === 'InvalidStateError') return -1;
+          throw e;
+        }
       }),
     )
     .toBe(600);
