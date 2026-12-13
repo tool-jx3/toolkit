@@ -138,6 +138,17 @@ const LineBoil = createLucideIcon('line-boil', [
   ['path', { d: 'm19.7 18.7 1.5 1.5', key: 'br' }],
 ]);
 
+/**
+ * 雙時代地圖謎題（era-map-puzzle）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 前面一張地圖、後面露出另一張（另一個時代），前面那張上有一張地點牌與一行字。
+ */
+const EraMapPuzzle = createLucideIcon('era-map-puzzle', [
+  ['rect', { x: '3', y: '7', width: '13', height: '14', rx: '1.5', key: 'front' }],
+  ['path', { d: 'M8 7V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-4', key: 'back' }],
+  ['rect', { x: '6', y: '10', width: '7', height: '4', rx: '0.5', key: 'card' }],
+  ['path', { d: 'M6 17.5h4', key: 'line' }],
+]);
+
 const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
@@ -205,6 +216,7 @@ const ICONS: Record<string, LucideIcon> = {
   'scenario-timeline': ChartGantt,
   'plot-deck': PlayingCardsFan,
   'card-print': PrinterCheck,
+  'era-map-puzzle': EraMapPuzzle,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
   'character-select': Users,
