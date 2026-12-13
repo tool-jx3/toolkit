@@ -136,8 +136,8 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 | plot-deck | 線索與推理的連結 | 同上 | `PRESSED_CLASS` |
 | psd-studio | 圖層的 Solo「S」 | 同上 | `PRESSED_CLASS` |
 | id-ticket | SF 證件的執照（原本的字色 class `text-on-accent` 不存在，字色是繼承的） | `bg-accent` | `PRESSED_CLASS`（圖示照字色重畫，跟著變主色） |
-| scenario-cards | 類型篩選的「全部」 | 實心主色 | `PRESSED_CLASS` |
-| scenario-cards | 類型篩選的各類型、卡片上的類型切換 | 實心的類型色（字用對比色） | 類型色 16% 的淡底＋類型色的框與字（`color-mix`），和「全部」一致；篩選另加 600 |
+| scenario-cards | 類型篩選的「全部」 | 實心主色 | 浮起的底＋主色的框與字（修正輪：和同一排的類型篩選一致；第一輪是 `PRESSED_CLASS`） |
+| scenario-cards | 類型篩選的各類型、卡片上的類型切換 | 實心的類型色（字用對比色） | 浮起的底＋類型色的框與字（修正輪；第一輪的類型色淡底在淺色對比不足，D21）；篩選另加 600 |
 | house-rules | 規則的選項（F28：○ 綠、× 灰、※ 橘、其他主色） | 實心的那個顏色 | 浮起的按鈕：`--surface-raised` 底＋那個顏色的框與字＋`shadow-1`（淡底上的綠字在淺色只有 4.4，浮起的白底 5.87） |
 | **維持實心**（主要動作） | bg-remover「AI 去背」（還沒去背時）、log-converter「下載 HTML」（只有一個檔時）、explore-turns「結束遭遇」、crossword 題目版的「PNG」、psd-studio 空畫面的「選擇檔案」、coc-chase「結束回合」、通過／失敗（建議的那一個）、擲骰／填入（主要的那一個）、pl-profile「下載」（只有一張時）、anime-rig「儲存設定」（有沒存的變更時）、prose-card 手機底部的「儲存」、map-fx 交接對話框的選項 | primary | 不改：是「現在該按這個」的主要動作，不是選取狀態 |
 | **不是選取**（不改） | mystery-cast 第一志望的徽章、psd-studio 素材的徽章、explore-turns 時間軌的格子、table-buttons 的機率圖、room-zip 漸層的停止點把手、magic-circle 時間軸的條、lyric-fx 的把手、各工具的計數徽章與進度條 | 實心主色 | 不改 |
@@ -221,7 +221,7 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 
 **浮起的選取**（`ui/cn.ts` 的 `RAISED_SELECTED`＝`border-accent bg-surface-raised font-bold text-accent shadow-1`）
 
-- `Segmented`：選項 `border border-transparent px-[9px]`（以前 `px-2.5`、沒有框：外框尺寸一樣），選取中 `data-[state=on]:` 的同一組（`SEGMENT_ON`），
+- `Segmented`：選項 `border border-transparent px-[9px]`（以前 `px-2.5`、沒有框：框和內距加起來一樣；文字選項另外佔粗體的寬度，軌道可能寬 0.2～2.3 px，見 D12），選取中 `data-[state=on]:` 的同一組（`SEGMENT_ON`），
   `not-data-[state=on]:hover:text-fg`（選取中滑鼠移上去維持主色）。轉場 `color, background-color, border-color, box-shadow`。
 - 文字選項的寬度：`<span class="tk-bold-reserve" data-tk-label="…"><span class="truncate">…</span></span>`；`styles.css` components 層的 `.tk-bold-reserve`
   是直排的 inline-flex，`::after { content: attr(data-tk-label) / '' }` 用 700 排一次（高 0、`visibility: hidden`），寬度取一般字與粗體字較寬的那個。
@@ -265,7 +265,11 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 - 自動儲存的膠囊（`ui/ProjectMenu.tsx`）：`hidden items-center gap-1.5 rounded-xl border border-border bg-surface-2 px-2 py-0.5 text-xs text-muted tabular-nums sm:inline-flex`，
   前面一顆 6 px 的點（`aria-hidden`）。點的顏色（`data-tone`）：讀取／準備專案檔中 `bg-accent`、存過 `bg-success`、還沒存 `bg-muted`、給了 `statusText` 時 `bg-warning`；
   選填 `statusTone` 指定（height-board 給：存不了 warning、存好了 success、還沒存 neutral——這是共用元件改了要跟著改的呼叫端，只加這一個 prop）。
-  文字照舊；窄於 640 px 照舊不顯示；高 24 px（頁首的按鈕 32 px），頁首一行的高度不變。失敗訊息很長時照舊可以換行（圓角 12 px，兩行時是圓角矩形）。
+  文字照舊；窄於 640 px 照舊不顯示；高 24 px（頁首的按鈕 32 px），頁首一行的高度不變。
+  **修正輪**：膠囊會讓頁首變高時是一行字（`fitStatusPill`：量頁首在膠囊與 `data-compact` 兩種樣子的高度，`data-compact:` 拿掉框、內距、圓角、間距，點用 `[[data-compact]>&]:hidden` 藏起來），
+  觸發是 `useLayoutEffect`（字變了才量，讀 `textContent` 比較）、`resize`、頁首的 ResizeObserver、`document.fonts.ready`（後三個排到下一格的 `requestAnimationFrame` 再量，
+  不在 ResizeObserver 的回呼裡改版面）。量的時候頁首暫時變寬，瀏覽器會把群組分頁列的捲動位置夾回去、量完不還原——修正輪第一版就這樣在 card-print、skill-card 等 1280 寬又露出半個字，
+  所以量之前記下頁首裡捲動過的元素、量完放回去。失敗訊息很長時照舊可以換行（圓角 12 px，兩行時是圓角矩形）。
 
 ## 4. 測試
 
@@ -311,7 +315,7 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
     textContent 與無障礙名稱不變；AnchorPicker、AnchorGrid；Button 的 `pressed`；ItemListEditor 的「編輯中」；Section 標題與欄位標籤；小標。
   - `tests/components/ProjectMenu.test.tsx` 加 1 項（15 項）：膠囊的字照舊、`data-tone` 與點的顏色（還沒存、存過、`statusText`、`statusTone`）。
 - **e2e**：
-  - `tests/e2e/ui-polish-2.spec.ts`（新，16 項，元件展示頁）：深色、淺色各 5 項——分段選擇的選取中（底、字、1 px 框、700、陰影；沒選的透明框）、換選取時每個選項與軌道的寬度不變、
+  - `tests/e2e/ui-polish-2.spec.ts`（新，16 項，元件展示頁）：深色、淺色各 5 項——分段選擇的選取中（底、字、1 px 框、700、陰影；沒選的透明框）、換選取時每個選項與軌道的寬度不變（元件展示頁的「對齊」、匯出區的「格式」；別的頁可能差 0.3 px 以內，D12）、
     匯出區的「格式」也是；鍵盤焦點在沒選的選項上是 2 px 外推 2 px 的焦點框、選取中的選項沒有焦點框；九宮格位置；Section 標題 14 px／700、欄位標籤 13 px／500、匯出區的標題、小標
     （12 px、600、字距 0.96 px、主色）；頁首的膠囊（還沒存灰點→改一個值→「已自動儲存（時:分）」綠點，頁首高度 < 56 px）。窄畫面 390／360／320 × 深淺 6 項：沒有橫向捲動、
     頁首沒有溢出、頁首的按鈕都在畫面裡、每個分段選擇的選項都在軌道裡、標題沒有溢出、膠囊不顯示。
@@ -358,6 +362,27 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
   - **預期以外的變化：0 張**。重產時 PNG 編碼不同、像素相同的 3 張（floor-plan-390、ui-frame-390、world-map-390）還原，不提交。
   - 不加旗標再跑一次：190 passed（3.6 分鐘）。
 - **其他**：`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、vitest 全部 608 檔（607 passed、1 skipped）12,023 項通過（11 項 skip）、`npm run smoke:pages`（104 頁）、根目錄的 `npm test` 通過。
+
+**修正輪（2026-12-13，驗證者 M1、L1、L2）**
+
+- **M1 頁首的膠囊**：
+  - 改版前（`3b2bd91`，另建工作樹建置、用完移除）與修正後的建置，有膠囊的 79 頁 × 600～1280 px 每 10 px（69 個寬度）量頁首高度：5,451 次**差 0**
+    （其中膠囊 5,027 次、一行字 108 次〔55 頁、多在 640～720 px，floria-veins 780～800 px〕、窄於 640 px 不顯示 316 次）；
+    換行最容易發生的 630～820 px 再每 2 px 量一次（96 個寬度）：7,584 次**差 0**（膠囊 6,755、一行字 434）。量法：scratchpad 的 `impl-ui2/pw/headerscan.cjs`（每頁開一次、改視窗寬、等三格再量）。
+  - e2e（`ui-polish-2.spec.ts` 加 12 項）：acrylic-goods、ai-fail、captcha-card、card-print、char-chart、combat-tracker、crossword、discord-color、obs-tachie、speech-bubble、status-bar
+    在 640／700／720／768 px 的頁首高度＝把狀態換成改版前那一行字（測試自己注入樣式，不靠元件的 `data-compact`）時的高度；寬畫面放得下時是膠囊。
+    判斷用「改版前那一行字」而不是「沒有字」：discord-color 等在 640 px 時改版前的字本來就放不下、頁首本來就是三行。
+  - 修正輪第一版量的時候會把群組分頁列的捲動位置夾回去（1280 寬 card-print、skill-card、room-layout 又露出半個字，重產時發現），量完放回捲動位置；
+    `group-tabs.spec.ts` 的開頁對齊改成 room-layout、card-print、skill-card × 1280／1024／390／320（等兩格再看），拿掉放回捲動位置時 1280 寬的 2 項失敗、放回後全過。
+    每個工具頁 × 1280／1024／768／390 開頁：有捲動的 249 次、左端淡出範圍裡有字 0 次（目前的分頁比可見寬度還寬的只有 floria-veins 1024 寬，D18、驗證者已接受）。
+  - 元件測試（`ProjectMenu.test.tsx` 加 1 項，用假的頁首高度）：膠囊讓頁首變高時是一行字、放得下了而且字變了時重量變回膠囊。
+- **L1 scenario-cards**：類型篩選、卡片的類型切換、「全部」都是浮起的按鈕（D21 的表）；`scenario-cards-logic.test.ts` 加 2 項（深淺色：類型色對 `--surface-raised` ≥ 4.5、框對 `--surface`／`--surface-2` ≥ 3）。
+- **L2**：程式不改，`Segmented.tsx`、`styles.css` 的註解與 D12、3.2、DESIGN.md 的說明改成實際的情形（軌道可能寬 0.2～2.3 px、換選取時最多移 0.3 px）。
+- **基準圖**：有 `toHaveScreenshot` 的 184 個測試不加旗標 190 passed。另外把全部截到暫存資料夾和提交的比：只有 scenario-cards-1280、scenario-cards-390 因為這一輪而變
+  （「全部」淡底 → 浮起、卡片的類型切換淡底 → 浮起；兩張都在 2% 容許內，所以不加旗標也過）；其餘是頁首的時間、捲軸的反鋸齒、bg-motion 的動態縮圖、scenario-editor 的字數這些雜訊。
+  只用 `--update-snapshots=all` 跑 scenario-cards 的那 2 個截圖測試重產這 2 張。
+- **其他**：`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、相關 vitest（ProjectMenu、ui-polish-selection、scenario-cards、tokens、group-tabs-scroll、segmented-columns）、
+  e2e ui-polish-2（28 項）、group-tabs（17 項）、scenario-cards 整份（共 60 項全過）、根目錄的 `npm test` 通過。
 
 ## 5. 輸出不變
 
@@ -471,8 +496,9 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
 
 - **D12 分段選擇的選取中是浮起的按鈕**：軌道（`--surface-2`）上浮起一顆按鈕——`--surface-raised` 底、1 px 主色框、主色粗體字、`shadow-1`；不再是實心主色，
   畫面上的實心色塊只剩主要按鈕。**深色的浮起底不是 `--surface`**：深色的 `--surface`（`#1b1a20`）比軌道（`#25232b`）暗，放上去像凹下去，所以新 token
-  `--surface-raised` 深色往亮一階（`#302e37`）、淺色是白（＝`--surface`，照派工的「表面色底」）。沒選的選項有 1 px 透明框、左右內距少 1 px，外框尺寸和以前一樣；
-  文字選項先用粗體的寬度佔位，換選取時選項不會左右跳（Noto Sans TC 的英數字 700 比 500 寬；e2e 環境的後備字型是假粗體，寬度本來就一樣）。
+  `--surface-raised` 深色往亮一階（`#302e37`）、淺色是白（＝`--surface`，照派工的「表面色底」）。沒選的選項有 1 px 透明框、左右內距少 1 px，框和內距加起來和以前一樣；
+  文字選項另外用粗體的寬度佔位（Noto Sans TC 的英數字 700 比 500 寬），所以**軌道可能比以前寬 0.2～2.3 px**（驗證者量到 26 頁），
+  **換選取時選項最多移 0.17～0.27 px**（次像素的取整）；沒有佔位時，選取中的字變粗會讓選項跟著左右跳（修正輪 2026-12-13 改寫這一段的說明，程式不變）。
 - **D13 九宮格位置也是浮起的格子**：AnchorPicker、AnchorGrid 的選取中用同一組（`RAISED_SELECTED`），格子裡的點改主色（以前是實心主色格子上的對比色點）。
 - **D14 切換鈕用淡主色底，不用實心主色**：`ItemListEditor` 的「選取／編輯中」改用 `Button` 的新 prop `pressed`（和 IconButton 的 `pressed` 一樣是淡主色底＋主色框與字）。
   切換鈕、卡片、清單這類「內容選擇」照舊是淡主色底＋主色框（Chips、IconButton、清單、卡片）；「模式切換」的分段選擇是浮起的按鈕。
@@ -488,11 +514,37 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
   （捲到最右時，目前的分頁後面是一段空白）。左端因此不再有「半個字」的捲動提示；還可以捲的提示是左右兩端的淡出（左端淡出的是空白）與捲軸，右端還有分頁時照舊看得到被淡出的分頁。
   字型載入、頁首寬度改變時，使用者沒有自己捲過就再對一次；捲過之後不動。群組分頁的位置不變（主控裁定不搬）。
 - **D19 自動儲存是「點＋短字」的膠囊**：字照舊；點的顏色是狀態（處理中主色、存好了綠、還沒存灰、存不了琥珀）。`statusText` 不給 `statusTone` 時當成失敗訊息（琥珀）：
-  給 `statusText` 的 37 個工具與 `ImageFxApp` 除了 height-board 都是失敗訊息；height-board 跟著給 `statusTone`（工具程式只改這一處）。窄於 640 px 照舊不顯示，頁首高度不變。
+  給 `statusText` 的 37 個工具與 `ImageFxApp` 除了 height-board 都是失敗訊息；height-board 跟著給 `statusTone`（工具程式只改這一處）。
+  **顯示的規則**（修正輪 2026-12-13，驗證者 M1：第一版的膠囊比一行字寬約 30 px，640～720 px 時 40 個工具的頁首多一行、83 → 113 px）：
+  窄於 640 px 照舊不顯示；640 px 以上先量頁首在「膠囊」與「一行字」（`data-compact`：沒有框、內距、點，和改版前的字一樣大）兩種樣子的高度，
+  **膠囊會讓頁首變高就用一行字**。開頁、字變了、視窗或頁首的大小變了（字型載入、按鈕增減）時重量，同一個時間點量完、畫面不閃。
+  不用固定的斷點：放不放得下看的是工具名的長短與頁首按鈕的多少，名稱長的工具、以後新加的工具也一樣只在放得下時才是膠囊——任何寬度的頁首都和改版前一樣高。
 - **D20 工具自己寫的切換鈕也不用實心主色**（主控 2026-12-13 追加）：「選取中／開著」的意思一律是按下的樣子（`Button`／`IconButton` 的 `pressed`、自己寫的按鈕用 `PRESSED_CLASS`），
   `aria-pressed` 照舊（原本沒有的切換鈕補上）；開合面板（`aria-expanded`）、循環切換、選單觸發鈕只要樣子（`pressedLook`），不加 `aria-pressed`。
   「現在該按這個」的主要動作（還沒去背時的 AI 去背、只有一個檔時的下載、建議的判定…）維持實心——一個畫面的實心色塊只剩主要動作。逐處的判斷在 2.2 節。
 - **D21 有顏色意思的選取用浮起的按鈕、保留顏色**：house-rules 的選項（F28：○ 綠、× 灰、※ 橘、其他主色）改成浮起的底＋那個顏色的框與字，不是實心；
-  淡底（success-soft）上的綠字在淺色、偶數列的底上只有 4.4，浮起的白底才 ≥ 4.5。scenario-cards 的類型色篩選與卡片上的類型切換改成類型色的淡底（`color-mix` 16%）＋類型色的框與字，和「全部」（`PRESSED_CLASS`）一致。
+  淡底（success-soft）上的綠字在淺色、偶數列的底上只有 4.4，浮起的白底才 ≥ 4.5。
+  scenario-cards 的類型篩選與卡片上的類型切換**也是浮起的按鈕**（`--surface-raised` 底＋`shadow-1`＋類型色的框與字，篩選另加 600；修正輪 2026-12-13，驗證者 L1）：
+  第一輪用類型色的淡底（`color-mix` 16%），淺色時探索地點 4.33、HO2 4.24，技能成功、規則、道具、NPC 貼著 4.5。浮起的底上 12 色都 ≥ 4.5（淺色的浮起底是白，
+  類型色本來就照「在 surface 上 ≥ 4.5」選的，不必再加深），單元測試多一項（類型色對 `--surface-raised` ≥ 4.5、框對 `--surface`／`--surface-2` ≥ 3）。
+  「全部」也改成浮起的（主色的框與字）：同一排篩選按下的樣子一致，比用 `PRESSED_CLASS` 好分辨哪一顆是選取中。
+
+  | 類型（篩選，實測：按下、滑鼠移開） | 深色 字／底 | 深色 框／面板 | 淺色 字／底 | 淺色 框／面板 |
+  |---|---|---|---|---|
+  | 全部（主色） | 5.63 | 7.28 | 6.72 | 6.72 |
+  | ◆ 場景 | 5.85 | 7.57 | 6.62 | 6.62 |
+  | ▼ 探索地點 | 7.27 | 9.40 | 5.39 | 5.39 |
+  | ■ 資料 | 7.73 | 10.00 | 6.11 | 6.11 |
+  | ◇ NPC 資訊 | 6.36 | 8.23 | 5.83 | 5.83 |
+  | ● 技能成功 | 5.44 | 7.03 | 5.90 | 5.90 |
+  | ・ 備忘 | 6.43 | 8.31 | 6.05 | 6.05 |
+  | ◈ 道具 | 7.33 | 9.48 | 5.82 | 5.82 |
+  | ※ 規則 | 8.14 | 10.52 | 5.66 | 5.66 |
+  | ◎ HO1 | 6.13 | 7.92 | 6.29 | 6.29 |
+  | 〓 HO2 | 7.49 | 9.69 | 5.29 | 5.29 |
+  | △ HO3 | 6.27 | 8.10 | 6.07 | 6.07 |
+  | ❖ HO4 | 6.34 | 8.20 | 6.74 | 6.74 |
+
+  卡片上的類型切換用同一組底色與類型色（字、框的對比和上表相同）。面板是 `--surface`（深色 `#1b1a20`、淺色白），浮起的底深色 `#302e37`、淺色白。
 - **D22 階段開放鈕照 `aria-pressed` 的意思**：scenario-timeline 的「開放／關閉」以前實心的是還沒開放的那一邊（動作的強調），但按鈕的 `aria-pressed` 是「開放中」；
   改成開放中是按下的樣子，還沒開放的是一般按鈕（一列裡不再每一個都是實心）。
