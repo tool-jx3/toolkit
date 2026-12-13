@@ -5,14 +5,14 @@
  * - 主題與外框樣式、強調色；前景圖自動壓小、自動配色三組（對比 ≥ 4.5）；時間帶；
  * - 內建部件 9 種、圖片與 APNG（原樣保留、不翻轉）、挖出前景窗的洞（0 px 對齊、翻轉也算）；
  * - 預覽上拖曳移動、控制點改大小、框選、方向鍵、Delete、復原；圖層的顯示切換；
- * - CCFOLIA 介面遮擋（目安）：畫面切換、手機的安全範圍；
+ * - CCFOLIA 介面遮擋（估計）：畫面切換、手機的安全範圍；
  * - PNG（大小、2 倍）、專案檔（JSON／有圖時 ZIP）、原作的作業檔；
  * - 390／360／320 寬沒有橫向捲動。
  */
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
-import { decodeApng } from '../../src/core/decode/png';
+import { decodeApng, decodePng } from '../../src/core/decode/png';
 import { ApngEncoder } from '../../src/core/encode/apng';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
@@ -154,7 +154,7 @@ test('開頁：預設的 16:9 寬窗、2 人、安全範圍的讀數、頁尾的
   await expect(page.getByTestId('safe-readout')).toContainText(
     '安全範圍 61.4 × 39.3 格（X -32.19～29.19、Y -16.75～22.5）',
   );
-  await expect(page.getByTestId('safe-readout')).toContainText('目安');
+  await expect(page.getByTestId('safe-readout')).toContainText('估計');
   const footer = page.getByRole('contentinfo');
   await expect(footer.getByRole('link', { name: 'KIIN／Room Atelier' })).toHaveAttribute(
     'href',
@@ -415,7 +415,7 @@ test('挖洞：一鍵挖出和前景窗 0 px 對齊的洞（翻轉也算），�
   expect(errors).toEqual([]);
 });
 
-test('CCFOLIA 介面遮擋（目安）：畫面、人數、手機的安全範圍（F80～F86）', async ({ page }) => {
+test('CCFOLIA 介面遮擋（估計）：畫面、人數、手機的安全範圍（F80～F86）', async ({ page }) => {
   const errors = await open(page);
   await btn(page, /CCFOLIA 介面/).click();
   await expect(page.getByTestId('overlay-controls')).toBeVisible();
@@ -435,18 +435,46 @@ test('CCFOLIA 介面遮擋（目安）：畫面、人數、手機的安全範圍
   expect(errors).toEqual([]);
 });
 
-test('PNG：整個房間合成一張（原尺寸、2 倍）（F90～F92）', async ({ page }) => {
+/** PNG 的一個像素 [r, g, b, a] */
+function pixelAt(bytes: Uint8Array, x: number, y: number): number[] {
+  const img = decodePng(bytes);
+  const o = (y * img.width + x) * 4;
+  return Array.from(img.rgba.slice(o, o + 4));
+}
+
+test('PNG：整個房間合成一張（原尺寸、2 倍）；窗裡是前景，不會被外框的洞挖空（F90～F92）', async ({
+  page,
+}) => {
   const errors = await open(page);
   await expect(page.getByTestId('png-size')).toHaveText('1920 × 1080 px');
   const one = await download(page, () => page.getByTestId('export-png').click());
   expect(one.name).toMatch(/^房間版面_\d{8}\.png$/);
   expect(pngSize(one.bytes)).toEqual({ w: 1920, h: 1080 });
+  /* 窗的中央（盤面原點＝PNG 的 (960, 528)）：佔位插畫，不透明 */
+  expect(pixelAt(one.bytes, 960, 528)[3]).toBe(255);
+  expect(pixelAt(one.bytes, 500, 300)[3]).toBe(255);
   await page.getByRole('radio', { name: '2 倍（每格 48 px）' }).click();
   await expect(page.getByTestId('png-size')).toHaveText('3840 × 2160 px');
   const two = await download(page, () => page.getByTestId('export-png').click());
   expect(pngSize(two.bytes)).toEqual({ w: 3840, h: 2160 });
-  /* 4 人：立繪位在外框下面 → 範圍往下長到 y＝56 */
+  expect(pixelAt(two.bytes, 1920, 1056)[3]).toBe(255);
+  /* 放一張純色的前景：窗裡是那個顏色（原尺寸與 2 倍） */
+  const red = new Uint8Array(320 * 180 * 4);
+  for (let i = 0; i < red.length; i += 4) red.set([200, 40, 40, 255], i);
+  const chooser = await waitForFileChooser(page, () =>
+    page.getByRole('button', { name: '選擇照片' }).first().click(),
+  );
+  await chooser.setFiles(await pngFile('紅.png', 320, 180, red));
+  await expect(page.getByTestId('fg-photo-info')).toContainText('紅.png', { timeout: 30_000 });
+  const twoRed = await download(page, () => page.getByTestId('export-png').click());
+  const near = (px: number[], want: number[]) => px.every((v, i) => Math.abs(v - want[i]) <= 3);
+  expect(near(pixelAt(twoRed.bytes, 1920, 1056), [200, 40, 40, 255])).toBe(true);
   await page.getByRole('radio', { name: '原尺寸（每格 24 px）' }).click();
+  const oneRed = await download(page, () => page.getByTestId('export-png').click());
+  expect(near(pixelAt(oneRed.bytes, 960, 528), [200, 40, 40, 255])).toBe(true);
+  /* 外框的底（洞的外面）也照畫 */
+  expect(pixelAt(oneRed.bytes, 100, 100)[3]).toBe(255);
+  /* 4 人：立繪位在外框下面 → 範圍往下長到 y＝56 */
   await page
     .getByRole('radiogroup', { name: '參加人數' })
     .getByRole('radio', { name: '4 人' })

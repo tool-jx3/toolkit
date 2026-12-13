@@ -156,6 +156,19 @@ export function renderForeground(
   return c;
 }
 
+/** 一個部件畫在自己的畫布上（寬高＝格數 × cellPx） */
+export function itemCanvas(
+  it: Item,
+  cellPx: number,
+  env: DrawEnv,
+): HTMLCanvasElement | OffscreenCanvas {
+  const c = makeCanvas(it.width * cellPx, it.height * cellPx);
+  const cx = c.getContext('2d') as Ctx;
+  cx.imageSmoothingQuality = 'high';
+  drawItem(cx, it, cellPx, env);
+  return c;
+}
+
 /** 畫房間（ctx 已平移到盤面原點，單位 px，1 格＝cellPx） */
 export function drawScene(ctx: Ctx, d: Doc, env: DrawEnv, opts: SceneOptions): void {
   const k = opts.cellPx;
@@ -164,14 +177,11 @@ export function drawScene(ctx: Ctx, d: Doc, env: DrawEnv, opts: SceneOptions): v
   const f = fieldRect(d);
   const drawOne = (it: Item) => {
     if (!it.active && !opts.ghosts) return;
-    const c = opts.itemCanvas?.(it);
+    /* 每個部件先畫在自己的畫布再貼上：外框挖洞（destination-out）只挖自己，不會挖到下面的背景、前景與其他部件 */
+    const c = opts.itemCanvas?.(it) ?? itemCanvas(it, k, env);
     ctx.save();
     if (!it.active) ctx.globalAlpha = 0.3;
-    if (c) ctx.drawImage(c, it.x * k, it.y * k, it.width * k, it.height * k);
-    else {
-      ctx.translate(it.x * k, it.y * k);
-      drawItem(ctx, it, k, env);
-    }
+    ctx.drawImage(c, it.x * k, it.y * k, it.width * k, it.height * k);
     ctx.restore();
     if (!it.active) {
       ctx.save();

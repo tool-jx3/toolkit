@@ -1,6 +1,6 @@
 /**
  * 預覽與編輯（規格 F60～F72、F80～F86）：房間的合成畫面上點選、拖曳移動、拖曳控制點改大小、框選；
- * 格線、吸附、工作台的底色、縮放與平移（共用 PanZoomViewport）；CCFOLIA 介面遮擋（目安）與安全範圍；
+ * 格線、吸附、工作台的底色、縮放與平移（共用 PanZoomViewport）；CCFOLIA 介面遮擋（估計）與安全範圍；
  * 圖片拖進視窗加入（放在放開的位置）。
  */
 
@@ -151,7 +151,7 @@ const UI_COLORS: Record<string, { fill: string; line: string }> = {
   phoneChatCover: { fill: '#ef44446b', line: '#fca5a5f0' },
 };
 
-/** 目前的 CCFOLIA 介面（目安） */
+/** 目前的 CCFOLIA 介面（估計） */
 export function overlayLayout(): CcfoliaUiLayout {
   const o = viewNow().overlay;
   return ccfoliaUiRects(ccfoliaScreen(o.screen), {
@@ -354,7 +354,7 @@ export function BoardView({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
         width: 1,
         dash: [6, 4],
       });
-      /* CCFOLIA 介面（目安） */
+      /* CCFOLIA 介面（估計） */
       if (ui) {
         ctx.save();
         paintUiGuide(ctx, v, ui, shown);
@@ -754,7 +754,7 @@ function centerLabel(
   );
 }
 
-/** CCFOLIA 介面的遮擋預覽（目安）：整個畫面、安全範圍、各部分、盤面原點、立繪假人 */
+/** CCFOLIA 介面的遮擋預覽（估計）：整個畫面、安全範圍、各部分、盤面原點、立繪假人 */
 function paintUiGuide(ctx: CanvasRenderingContext2D, v: PanZoomView, ui: CcfoliaUiLayout, d: Doc) {
   const perPx = v.scale / GRID_PX;
   const onScreen = (r: PxRect) => {
@@ -769,12 +769,20 @@ function paintUiGuide(ctx: CanvasRenderingContext2D, v: PanZoomView, ui: Ccfolia
   outline(whole, { line: '#38bdf8', width: 2, dash: [10, 6] });
   ctx.save();
   ctx.font = '600 12px system-ui, sans-serif';
-  const caption = S.overlay.screenLabel(S.overlay.screens[o.screen] ?? o.screen);
-  box(ctx, whole.x, whole.y - 24, ctx.measureText(caption).width + 16, 21, { fill: '#0e2230eb' });
+  /* 名稱：放不下時改短的（窄畫面）；左邊超出畫布時往右挪 */
+  const screenName = S.overlay.screens[o.screen] ?? o.screen;
+  const left = Math.max(4, whole.x);
+  const room = v.width - left - 4;
+  const caption =
+    [S.overlay.screenLabel(screenName), S.overlay.screenLabelShort(screenName)].find(
+      (t) => ctx.measureText(t).width + 16 <= room,
+    ) ?? S.overlay.screenLabelShort(screenName);
+  const capW = Math.min(room, ctx.measureText(caption).width + 16);
+  box(ctx, left, whole.y - 24, capW, 21, { fill: '#0e2230eb' });
   ctx.fillStyle = '#e0f2fe';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.fillText(caption, whole.x + 8, whole.y - 13.5);
+  ctx.fillText(caption, left + 8, whole.y - 13.5, capW - 16);
   ctx.restore();
   /* 安全範圍 */
   outline(onScreen(ui.safe), { line: '#34d399cc', width: 1.5, dash: [4, 4] });

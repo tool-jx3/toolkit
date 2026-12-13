@@ -1,5 +1,5 @@
 /**
- * 預覽欄（規格 F80～F86、F90～F92）：預覽與編輯、CCFOLIA 介面遮擋（目安）、選取的部件的操作列、PNG。
+ * 預覽欄（規格 F80～F86、F90～F92）：預覽與編輯、CCFOLIA 介面遮擋（估計）、選取的部件的操作列、PNG。
  */
 
 import { MonitorSmartphone } from 'lucide-react';
@@ -115,6 +115,8 @@ function PngPanel() {
   const patch = useView((s) => s.patch);
   const doc = useDoc((s) => s.data);
   const size = useMemo(() => pngSize(doc, scale), [doc, scale]);
+  /* 2 倍超過上限時不能選（原尺寸也超過時兩個都說明在下面） */
+  const hiOk = useMemo(() => pngSize(doc, 2).ok, [doc]);
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [exportNow, waiting] = useAfterImageSaves(async () => {
@@ -136,14 +138,14 @@ function PngPanel() {
   });
   return (
     <Section title={S.png.title} persistKey="room-layout:png" description={S.png.hint}>
-      <Field label={S.png.scale}>
+      <Field label={S.png.scale} hint={hiOk ? undefined : S.png.hiOff}>
         <Segmented
           size="sm"
           value={String(scale)}
           onValueChange={(v) => patch({ pngScale: v === '2' ? 2 : 1 })}
           options={[
             { value: '1', label: S.png.scales[1] },
-            { value: '2', label: S.png.scales[2] },
+            { value: '2', label: S.png.scales[2], disabled: !hiOk && scale !== 2 },
           ]}
         />
       </Field>
@@ -158,7 +160,11 @@ function PngPanel() {
           {S.png.button}
         </Button>
         <span className="text-xs text-muted" data-testid="png-size">
-          {size.ok ? S.png.size(size.width, size.height) : S.png.tooBig}
+          {size.ok
+            ? S.png.size(size.width, size.height)
+            : scale === 2
+              ? S.png.tooBigHi
+              : S.png.tooBig}
         </span>
       </div>
     </Section>
