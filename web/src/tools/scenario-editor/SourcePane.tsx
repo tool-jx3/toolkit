@@ -654,7 +654,7 @@ function TableNameRow({ b }: { b: Block }) {
         data-tname={b.id}
         data-nav="in"
         data-navid={b.id}
-        className="h-7 min-w-0 flex-1 rounded-sm border border-border bg-surface-2 px-2 text-sm text-fg"
+        className="h-7 min-w-0 flex-1 rounded-sm border border-border bg-input px-2 text-sm text-fg"
         onFocus={() => {
           if (!(ui().sel.length === 1 && ui().sel[0] === b.id)) select([b.id]);
         }}

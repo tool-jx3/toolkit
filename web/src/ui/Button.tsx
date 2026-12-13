@@ -9,12 +9,20 @@ import { Tooltip } from './Tooltip';
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
+/**
+ * 各變體的底色、字色、框。`press:`＝按著的時候（沒有停用）：底色比 hover 再深一階（2026-12-13 介面質感第一批；
+ * 深色模式的 hover 往亮的方向，按下也往同一個方向再一階）。主要按鈕另外帶主色陰影（`tk-accent-shadow`，styles.css；
+ * 只在淺色，放在 components 層，工具自己給 `shadow-*` 時以工具的為準）。
+ */
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-contrast hover:bg-accent-hover border border-transparent',
+  primary:
+    'tk-accent-shadow bg-accent text-accent-contrast hover:bg-accent-hover press:bg-accent-active border border-transparent',
   secondary:
-    'bg-surface-2 text-fg border border-border hover:bg-surface-3 hover:border-border-strong',
-  ghost: 'bg-transparent text-fg border border-transparent hover:bg-surface-2',
-  danger: 'bg-danger text-danger-contrast border border-transparent hover:opacity-90',
+    'bg-surface-2 text-fg border border-border hover:bg-surface-3 hover:border-border-strong press:bg-surface-active',
+  ghost: 'bg-transparent text-fg border border-transparent hover:bg-surface-2 press:bg-surface-3',
+  /* 按下時拿掉 hover 的半透明、換成實色的 --danger-active（方向和其他變體一致） */
+  danger:
+    'bg-danger text-danger-contrast border border-transparent hover:opacity-90 press:bg-danger-active press:opacity-100',
 };
 
 /** 切換型按鈕按下時：取代變體的底色、字色與框（兩個底色並存時哪個生效看 CSS 的順序，按下的樣子會被蓋掉） */

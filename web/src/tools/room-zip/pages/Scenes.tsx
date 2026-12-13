@@ -545,7 +545,7 @@ function SceneDetail({ scene }: { scene: Scene }) {
                 s.memo = e.target.value;
               })
             }
-            className="w-full rounded-md border border-border-strong bg-surface-2 p-1.5 text-sm text-fg focus-visible:focus-ring"
+            className="w-full rounded-md border border-border-strong bg-input p-1.5 text-sm text-fg focus-visible:focus-ring"
           />
         </Labeled>
       </Row>

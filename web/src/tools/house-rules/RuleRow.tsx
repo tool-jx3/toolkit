@@ -156,7 +156,7 @@ function NoteInput({
       onChange={(e) => onChange(e.target.value)}
       data-mod={mod || undefined}
       className={cn(
-        'block min-h-8 w-full min-w-0 resize-none overflow-hidden rounded-md border bg-surface-2 px-2 py-1 text-xs leading-relaxed text-fg placeholder:text-muted',
+        'block min-h-8 w-full min-w-0 resize-none overflow-hidden rounded-md border bg-input px-2 py-1 text-xs leading-relaxed text-fg placeholder:text-muted',
         mod ? 'border-warning placeholder:text-warning' : 'border-border-strong',
       )}
     />
@@ -438,7 +438,7 @@ export const CustomRuleRow = memo(function CustomRuleRow({
               onFocus={gesture.begin}
               onBlur={gesture.commit}
               onChange={(e) => setCustomText(secId, row.id, e.target.value)}
-              className="h-8 min-w-0 flex-[1_1_9rem] rounded-md border border-border-strong bg-surface-2 px-2 text-sm text-fg placeholder:text-muted"
+              className="h-8 min-w-0 flex-[1_1_9rem] rounded-md border border-border-strong bg-input px-2 text-sm text-fg placeholder:text-muted"
             />
           ) : null}
         </>

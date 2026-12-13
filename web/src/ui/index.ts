@@ -64,7 +64,7 @@ export {
   contextMenuPoint,
 } from './ContextMenu';
 export { CopyDiagnostics, type CopyDiagnosticsProps } from './CopyDiagnostics';
-export { cn } from './cn';
+export { cn, LIFT_ON_HOVER } from './cn';
 export {
   ChoiceDialog,
   type ChoiceDialogProps,
@@ -184,6 +184,7 @@ export { Section, type SectionProps } from './Section';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './Segmented';
 export { Select, type SelectGroup, type SelectOption, type SelectProps } from './Select';
 export { IN_INPUT_BADGE, ShortcutHelp, type ShortcutHelpProps } from './ShortcutHelp';
+export { SIZE_BADGE_CLASS, SizeBadge, type SizeBadgeProps } from './SizeBadge';
 export { Slider, type SliderProps } from './Slider';
 export {
   LayerList,

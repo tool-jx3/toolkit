@@ -374,7 +374,7 @@ function BottomBar() {
                   p.memo = e.target.value;
                 })
               }
-              className="min-h-24 w-full rounded-md border border-border-strong bg-surface-2 p-2 text-sm text-fg focus-visible:focus-ring"
+              className="min-h-24 w-full rounded-md border border-border-strong bg-input p-2 text-sm text-fg focus-visible:focus-ring"
             />
           </label>
           <div className="flex min-w-0 flex-col gap-1 text-sm">
@@ -457,7 +457,7 @@ function BottomBar() {
                 );
                 setDraft('');
               }}
-              className="h-8 rounded-md border border-border-strong bg-surface-2 px-2 text-sm text-fg focus-visible:focus-ring"
+              className="h-8 rounded-md border border-border-strong bg-input px-2 text-sm text-fg focus-visible:focus-ring"
             />
           </div>
         </div>

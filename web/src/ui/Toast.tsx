@@ -195,6 +195,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               }
               className={cn(
                 'pointer-events-auto flex items-start gap-2.5 rounded-md border bg-surface px-3 py-2.5 text-fg shadow-2',
+                /* 從右邊滑進來（通知區在右下角；減少動態時沒有動畫；2026-12-13） */
+                'motion-safe:animate-toast-in',
                 t.dismissOnClick && 'cursor-pointer',
                 tone === 'danger'
                   ? 'border-danger'
