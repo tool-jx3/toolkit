@@ -31,6 +31,7 @@ TEXT_PAIRS.push(
   ['text', 'surface-3'],
   ['accent-contrast', 'accent-hover'],
   ['accent-contrast', 'accent-active'],
+  ['danger-contrast', 'danger-active'],
 );
 
 describe('設計 token 對比度', () => {
@@ -71,7 +72,18 @@ describe('設計 token 對比度', () => {
       const aHover = contrastRatio(theme['accent-hover'], theme.surface);
       const aPress = contrastRatio(theme['accent-active'], theme.surface);
       expect(Math.sign(aHover - aRest)).toBe(Math.sign(aPress - aHover));
+      /* 實心的主要、危險按鈕按下都往「離面板更遠」的方向（深色往亮、淺色往暗） */
+      expect(aPress).toBeGreaterThan(aRest);
+      expect(contrastRatio(theme['danger-active'], theme.surface)).toBeGreaterThan(
+        contrastRatio(theme.danger, theme.surface),
+      );
     }
+    expect(contrastRatio(dark['danger-active'], '#000000')).toBeGreaterThan(
+      contrastRatio(dark.danger, '#000000'),
+    );
+    expect(contrastRatio(light['danger-active'], '#ffffff')).toBeGreaterThan(
+      contrastRatio(light.danger, '#ffffff'),
+    );
   });
 
   it('主要按鈕的主色陰影只在淺色（深色是看不見的空陰影）', () => {
@@ -110,6 +122,7 @@ describe('設計 token 對比度', () => {
       'input-bg',
       'surface-active',
       'accent-active',
+      'danger-active',
       'shadow-lift',
       'shadow-accent',
     ]) {

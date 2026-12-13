@@ -20,8 +20,9 @@ const VARIANTS: Record<ButtonVariant, string> = {
   secondary:
     'bg-surface-2 text-fg border border-border hover:bg-surface-3 hover:border-border-strong press:bg-surface-active',
   ghost: 'bg-transparent text-fg border border-transparent hover:bg-surface-2 press:bg-surface-3',
+  /* 按下時拿掉 hover 的半透明、換成實色的 --danger-active（方向和其他變體一致） */
   danger:
-    'bg-danger text-danger-contrast border border-transparent hover:opacity-90 press:opacity-80',
+    'bg-danger text-danger-contrast border border-transparent hover:opacity-90 press:bg-danger-active press:opacity-100',
 };
 
 /** 切換型按鈕按下時：取代變體的底色、字色與框（兩個底色並存時哪個生效看 CSS 的順序，按下的樣子會被蓋掉） */

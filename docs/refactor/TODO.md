@@ -21,7 +21,8 @@
 - 第三批：工作台的點格底與作品陰影，先在 room-layout、handout-maker、world-map 試用。
 - 第四批：選填的新元件（區塊標題顯示目前的值、分頁的步驟號碼、頁首的匯出按鈕、統計小格、開頁的範本畫面），工具逐步採用。
 - 第一批（2026-12-13 做完，紀錄 `internal/2026-12-ui-polish.md`）留下的候選：`Checkbox` 未勾的底色要不要也用 `--input-bg`；`EffectGrid`、`SelectableCardList`、`PartPicker`
-  這類卡片要不要也用 `LIFT_ON_HOVER`；scenario-editor `SourcePane.tsx` 自己寫的輸入欄改用 `TextInput`；工具顯示尺寸、座標的地方改用 `SizeBadge`；既有的長說明照 DESIGN.md 第 1 節「說明的寫法」整理。
+  這類卡片要不要也用 `LIFT_ON_HOVER`；工具自己寫的輸入欄（修正輪改了底色的 8 個，見紀錄 2.1）之後要不要改用 `TextInput`；工具顯示尺寸、座標的地方改用 `SizeBadge`；既有的長說明照 DESIGN.md 第 1 節「說明的寫法」整理。
+  另外：room-layout 在 390／320 寬時，通知會蓋住匯出區的「WebP（建議）」「PNG（照片用 JPEG）」兩顆按鈕（改版前就有，驗證者 2026-12-13 指出）；通知的位置要不要在窄畫面調整（例如窄畫面改到上方、或避開固定的按鈕列），留給之後。
 
 ## 一、已收錄工具的原作更新
 

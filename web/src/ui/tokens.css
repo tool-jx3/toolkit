@@ -30,6 +30,8 @@
   --accent-contrast: #1b1426;
   --accent-soft: rgb(183 156 224 / 0.16);
   --danger: #f2877e;
+  /* 危險按鈕按下：和其他按鈕同方向再一階（深色往亮） */
+  --danger-active: #f7aaa3;
   --danger-contrast: #2a0f0c;
   --danger-soft: rgb(242 135 126 / 0.14);
   --warning: #f0c36d;
@@ -115,6 +117,7 @@
   --accent-contrast: #ffffff;
   --accent-soft: rgb(106 76 156 / 0.1);
   --danger: #b3261e;
+  --danger-active: #8c1c16;
   --danger-contrast: #ffffff;
   --danger-soft: rgb(179 38 30 / 0.08);
   --warning: #8a5a12;

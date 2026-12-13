@@ -241,11 +241,27 @@ test.describe('微互動', () => {
     await page.mouse.up();
     await expect.poll(() => css(secondary, 'background-color')).toBe('rgb(48, 46, 55)');
 
+    /* 危險按鈕按下：實色的 --danger-active（深色往亮），不是半透明 */
+    const danger = page.getByRole('button', { name: '刪除', exact: true }).first();
+    const pressDanger = async (bg: string) => {
+      const b = await danger.boundingBox();
+      if (!b) throw new Error('找不到刪除按鈕');
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+      await page.mouse.down();
+      await expect.poll(() => css(danger, 'background-color')).toBe(bg);
+      expect(await css(danger, 'opacity')).toBe('1');
+      await page.mouse.up();
+      await page.mouse.move(0, 0);
+    };
+    await pressDanger('rgb(247, 170, 163)');
+
     const primary = page.getByRole('button', { name: '主要', exact: true });
     expect(await css(primary, 'box-shadow')).toBe('rgba(0, 0, 0, 0) 0px 0px 0px 0px');
     await page.mouse.move(0, 0);
     await page.getByRole('button', { name: '切換成淺色' }).click();
     expect(await css(primary, 'box-shadow')).toContain('rgba(106, 76, 156');
+    /* 淺色往暗 */
+    await pressDanger('rgb(140, 28, 22)');
 
     const suffix = page.getByText(/^值：「/);
     expect(await css(suffix, 'font-variant-numeric')).toBe('tabular-nums');

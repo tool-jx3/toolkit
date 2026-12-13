@@ -234,7 +234,7 @@ function CardItemBody({
           updateCard(card.id, { body: e.target.value });
           fitBodyTextarea(e.currentTarget);
         }}
-        className="block w-full min-w-0 resize-y rounded-md border border-border-strong bg-surface-2 px-2.5 py-1.5 text-sm leading-relaxed text-fg placeholder:text-muted hover:border-accent"
+        className="block w-full min-w-0 resize-y rounded-md border border-border-strong bg-input px-2.5 py-1.5 text-sm leading-relaxed text-fg placeholder:text-muted hover:border-accent"
       />
     </article>
   );

@@ -30,14 +30,14 @@
 | 動態 | `--ease-out`、`--duration-fast`、`--duration` | 尊重 `prefers-reduced-motion`（減少動態時兩個都是 0）；進場動畫的時間從這兩個算（見下面「進場動畫」） |
 
 另有補充 token：`--surface-3`（hover 底色）、`--surface-active`（按鈕按下的底色，比 hover 再一階）、`--input-bg`（輸入框、文字區、選單觸發鈕、數字欄的底色：
-深色＝`--surface-2` 的值、淺色＝白；2026-12-13）、`--border-strong`（輸入框邊框，對比 ≥ 3:1）、`--accent-hover`、`--accent-active`（主要按鈕按下）、`--accent-soft`（選取底色）、
+深色＝`--surface-2` 的值、淺色＝白；2026-12-13。工具自己寫的輸入欄也用 `bg-input`，不要用 `bg-surface-2`）、`--border-strong`（輸入框邊框，對比 ≥ 3:1）、`--accent-hover`、`--accent-active`（主要按鈕按下）、`--danger-active`（危險按鈕按下）、`--accent-soft`（選取底色）、
 `--danger-contrast`／`--warning-contrast`／`--success-contrast`（實心底上的文字）、`--danger-soft`／`--warning-soft`／`--success-soft`（淡底）、
 `--focus`（焦點框）、`--overlay`（對話框遮罩：帶底色的紫調，2026-12-13 起不是中性的黑／暖灰）、`--checker-a`／`--checker-b`（透明棋盤格）、`--source-outline`（CSS 預覽裡標出來源範圍的粉紅虛線）、`--sticky-top`／`--sticky-bottom`（寬畫面固定欄的上下留白，`sticky-pane` 用；見第 3 節）。深色預設、淺色寫在 `:root[data-theme='light']`；
 對比由 `web/tests/unit/tokens.test.ts` 自動檢查（文字 ≥ 4.5:1、輸入框邊框 ≥ 3:1；2026-12-13 起也檢查輸入框底色上的文字與預留字、邊框，按下的按鈕上的文字，
 深色的 `--input-bg` 等於 `--surface-2`、按下比 hover 再一階、`--shadow-accent` 只在淺色有值）。
 
 **按下的方向**：深色模式的 hover 往亮的方向（`--surface-2` → `--surface-3`、`--accent` → `--accent-hover`），按下往同一個方向再一階
-（`--surface-active`、`--accent-active`）；淺色模式往暗的方向。所以「按下深一階」在深色模式是再亮一階，和 hover、原本的底色都分得出來。
+（`--surface-active`、`--accent-active`、`--danger-active`）；淺色模式往暗的方向。所以「按下深一階」在深色模式是再亮一階，和 hover、原本的底色都分得出來。
 
 **進場動畫**（2026-12-13）：關鍵影格在 `styles.css`（`tk-dialog-in` 淡入＋往上 6 px、`tk-toast-in` 從右邊滑入、`tk-fade-in` 淡入），時間從 token 算：
 對話框與遮罩 `calc(var(--duration) * 0.8)`＝160 ms、通知 `var(--duration)`＝200 ms。元件一律用 `motion-safe:animate-*`，設定減少動態時根本不套用（不是 0.01 ms）。
@@ -48,7 +48,7 @@ Tailwind 預設色票已清空，只能用下列類別：
 
 | 用途 | 類別 |
 |---|---|
-| 底色 | `bg-bg`、`bg-surface`、`bg-surface-2`、`bg-surface-3`、`bg-surface-active`、`bg-input`、`bg-accent`、`bg-accent-active`、`bg-accent-soft`、`bg-danger-soft`… |
+| 底色 | `bg-bg`、`bg-surface`、`bg-surface-2`、`bg-surface-3`、`bg-surface-active`、`bg-input`、`bg-accent`、`bg-accent-active`、`bg-accent-soft`、`bg-danger-active`、`bg-danger-soft`… |
 | 文字 | `text-fg`（＝`--text`）、`text-muted`（＝`--text-muted`）、`text-accent`、`text-accent-contrast`、`text-danger`… |
 | 邊框 | `border-border`、`border-border-strong`、`border-accent` |
 | 字級 | `text-xs`～`text-xl`（12、13、14、16、20 px） |
@@ -398,7 +398,7 @@ import { ImageFxPreview } from '@/ui/imagefx'; // 一組一起用的元件（4.1
 
 | 元件 | 主要 props | 說明 |
 |---|---|---|
-| `Button` | `variant?: 'primary' \| 'secondary' \| 'ghost' \| 'danger'`、`size?: 'sm' \| 'md' \| 'lg'`、`icon?`、`loading?`、`wrap?` | `buttonClass(variant, size, className?, pressed?)` 可給 `<a>`、`<label>` 套同樣外觀（`pressed` 時換成按下的顏色）。 **2026-12 共用層小修**：`wrap`（`buttonClass` 的第 5 個參數）＝放不下時文字換行、按鈕長高（`min-h-*`＋上下內距、`whitespace-normal`、可以縮）；不給時照舊固定高度、不換行（class 逐字相同）。以前要換行的工具自己加 `h-auto! whitespace-normal!`（vhs-frame 的樣子按鈕，已改用 `wrap`）；cutin 的三個匯出按鈕也用 `wrap`（320、360 寬折成兩行，390 以上和以前相同；主控裁定）。 **2026-12-13 介面質感第一批**：按下時（`press:`）底色比 hover 再一階（secondary `--surface-active`、ghost `--surface-3`、primary `--accent-active`、danger 不透明度 80%）；primary 帶主色陰影 `tk-accent-shadow`（只在淺色；工具給的 `shadow-*` 優先，例如 cutin 預覽上的播放鈕照舊 `shadow-2`）。切換型按鈕按下的樣子（`pressed`）不變。 |
+| `Button` | `variant?: 'primary' \| 'secondary' \| 'ghost' \| 'danger'`、`size?: 'sm' \| 'md' \| 'lg'`、`icon?`、`loading?`、`wrap?` | `buttonClass(variant, size, className?, pressed?)` 可給 `<a>`、`<label>` 套同樣外觀（`pressed` 時換成按下的顏色）。 **2026-12 共用層小修**：`wrap`（`buttonClass` 的第 5 個參數）＝放不下時文字換行、按鈕長高（`min-h-*`＋上下內距、`whitespace-normal`、可以縮）；不給時照舊固定高度、不換行（class 逐字相同）。以前要換行的工具自己加 `h-auto! whitespace-normal!`（vhs-frame 的樣子按鈕，已改用 `wrap`）；cutin 的三個匯出按鈕也用 `wrap`（320、360 寬折成兩行，390 以上和以前相同；主控裁定）。 **2026-12-13 介面質感第一批**：按下時（`press:`）底色比 hover 再一階（secondary `--surface-active`、ghost `--surface-3`、primary `--accent-active`、danger `--danger-active`＋拿掉 hover 的半透明）；primary 帶主色陰影 `tk-accent-shadow`（只在淺色；工具給的 `shadow-*` 優先，例如 cutin 預覽上的播放鈕照舊 `shadow-2`）。切換型按鈕按下的樣子（`pressed`）不變。 |
 | `IconButton` | `label`（必填，成為 aria-label 與提示）、`icon`、`pressed?`、`variant?`、`size?`、`noTooltip?` | 只有圖示的按鈕；`pressed` 為切換狀態（aria-pressed）：按下時強調色的底、字與框**取代**變體的顏色（floor-plan 對等驗證後修正：原本兩個底色並存，ghost 的透明底蓋掉了按下的樣子）。 |
 | `Toggle` | `checked`、`onCheckedChange`、`label?`、`disabled?` | 開關（Radix Switch）。在 Field 裡用 `layout="inline"` 不必再給 label。 |
 | `Segmented` | `value`、`onValueChange`、`options: { value, label, icon?, ariaLabel?, disabled? }[]`、`size?`、`fullWidth?`、`onReselect?`、`columns?` | 2～5 個選項的單選；方向鍵移動；不能取消選取。再按一次已選的選項時呼叫 `onReselect(value)`（例如 battlemap「再選一次同一種地形也重新產生」）。**`columns`**（npc-names 2026-10 新增，不給時版面不變）：排成固定欄數的格子、撐滿寬度、每格一樣寬，給選項比較多、一行放不下的單選（npc-names 的 8 個地區排成 4 欄 2 列，390 px 也不必橫向捲動）；鍵盤操作不變。 |
