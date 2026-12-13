@@ -8,15 +8,8 @@ import type { FlowRow } from '../layout';
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
 
-/** #rrggbb（或 #rrggbbaa）＋不透明度 → rgba() */
-export function rgba(hex: string, alpha = 1): string {
-  const h = hex.replace('#', '');
-  const r = Number.parseInt(h.slice(0, 2), 16) || 0;
-  const g = Number.parseInt(h.slice(2, 4), 16) || 0;
-  const b = Number.parseInt(h.slice(4, 6), 16) || 0;
-  const a = h.length >= 8 ? (Number.parseInt(h.slice(6, 8), 16) || 0) / 255 : 1;
-  return `rgba(${r}, ${g}, ${b}, ${Math.round(a * alpha * 1000) / 1000})`;
-}
+/** #rrggbb（或 #rrggbbaa）＋不透明度 → rgba()（2026-12-13 搬進 `@/core/color` 的 `hexRgba`，寫法不變） */
+export { hexRgba as rgba } from '@/core/color';
 
 /** 顏色的亮度（0～1，Rec.709；深色背景時換淺色的圖示） */
 export function luminance(hex: string): number {

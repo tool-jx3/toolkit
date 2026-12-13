@@ -398,26 +398,8 @@ function uvSeal(ctx: Ctx, m: Mark, scale: number): void {
   ctx.restore();
 }
 
-/** UV・魯米諾：整張（外形以內）蓋一層深紫，透明的地方照樣透明 */
-export function uvOverlay(ctx: Ctx, w: number, h: number): void {
-  ctx.save();
-  ctx.globalCompositeOperation = 'source-atop';
-  ctx.fillStyle = 'rgba(16, 6, 40, 0.84)';
-  ctx.fillRect(0, 0, w, h);
-  const g = ctx.createRadialGradient(
-    w / 2,
-    h / 2,
-    Math.min(w, h) * 0.2,
-    w / 2,
-    h / 2,
-    Math.hypot(w, h) / 2,
-  );
-  g.addColorStop(0, 'rgba(90, 40, 170, 0.12)');
-  g.addColorStop(1, 'rgba(0, 0, 0, 0.3)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-  ctx.restore();
-}
+/** UV・魯米諾：整張（外形以內）蓋一層深紫，透明的地方照樣透明（2026-12-13 搬進 `@/core/uvLight`，畫法不變） */
+export { paintUvDarkness as uvOverlay } from '@/core/uvLight';
 
 /** 證據小物要的字型（字型只下載用到的字） */
 export function markFontNeeds(h: Handout): { family: string; weight: number; text: string }[] {
