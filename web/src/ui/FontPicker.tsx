@@ -780,7 +780,7 @@ export function FontPicker({
                   : undefined
             }
             aria-describedby={field['aria-describedby']}
-            className="flex h-8 min-w-0 flex-1 items-center justify-between gap-2 rounded-md border border-border-strong bg-surface-2 px-2.5 text-left text-sm text-fg hover:bg-surface-3 disabled:opacity-50"
+            className="flex h-8 min-w-0 flex-1 items-center justify-between gap-2 rounded-md border border-border-strong bg-input px-2.5 text-left text-sm text-fg hover:bg-surface-3 disabled:opacity-50"
           >
             <span
               id={valueId}

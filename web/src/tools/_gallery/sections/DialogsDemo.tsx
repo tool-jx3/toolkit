@@ -24,6 +24,7 @@ import {
   Notice,
   Section,
   ShortcutHelp,
+  SizeBadge,
   Tooltip,
   UsageSection,
   useConfirm,
@@ -295,6 +296,13 @@ export function DialogsDemo() {
             { keys: ['arrowleft', 'arrowright'], label: '上一格／下一格', group: '播放' },
           ]}
         />
+      </Section>
+      <Section title="等寬徽章 SizeBadge">
+        <p className="m-0 flex flex-wrap items-center gap-2 text-sm">
+          輸出尺寸 <SizeBadge width={1280} height={720} unit="px" />
+          格數 <SizeBadge width={30} height={20} unit="格" />
+          倍率 <SizeBadge>×2.5</SizeBadge>
+        </p>
       </Section>
       <Section title="右鍵選單 ContextMenu">
         <button

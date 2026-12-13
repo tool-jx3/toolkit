@@ -21,12 +21,15 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
+  --color-surface-active: var(--surface-active);
+  --color-input: var(--input-bg);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-fg: var(--text);
   --color-muted: var(--text-muted);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
   --color-accent-contrast: var(--accent-contrast);
   --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
@@ -65,9 +68,18 @@
   --shadow-*: initial;
   --shadow-1: var(--shadow-1);
   --shadow-2: var(--shadow-2);
+  --shadow-lift: var(--shadow-lift);
 
   --ease-*: initial;
   --ease-out: var(--ease-out);
+
+  /*
+   * 進場動畫（2026-12-13 介面質感第一批）：時間都從 --duration 算（減少動態時是 0），元件用 motion-safe: 套上，
+   * 所以設定減少動態時根本沒有動畫。對話框約 160 ms（--duration 的 0.8 倍）、通知 200 ms。
+   */
+  --animate-dialog-in: tk-dialog-in calc(var(--duration) * 0.8) var(--ease-out);
+  --animate-overlay-in: tk-fade-in calc(var(--duration) * 0.8) var(--ease-out);
+  --animate-toast-in: tk-toast-in var(--duration) var(--ease-out);
 
   --default-transition-duration: var(--duration);
   --default-transition-timing-function: var(--ease-out);
@@ -75,6 +87,9 @@
 
 /* 深色變體：預設就是深色，`data-theme="light"` 時不套用 */
 @custom-variant dark (&:where(:root:not([data-theme='light']), :root:not([data-theme='light']) *));
+
+/* 按下（滑鼠按著、空白鍵按著）而且沒有停用時；Button 的「按下時底色深一階」用 */
+@custom-variant press (&:active:not(:disabled, [aria-disabled='true']));
 
 /*
  * 寬畫面固定在畫面上的欄（ToolShell 的預覽欄、工具自己的輸出欄）：頂端在頁首下方（--sticky-top），
@@ -111,7 +126,31 @@
   }
 }
 
-/* 淡入（Viewport3D 處理中遮罩的 busyDelay；acrylic-goods 對等驗證後新增） */
+/* 對話框進場：淡入＋往上 6 px（2026-12-13）。位置用 translate 屬性置中，這裡動的是 transform，兩者不互相蓋掉 */
+@keyframes tk-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 通知從右邊滑進來（通知區在右下角；2026-12-13） */
+@keyframes tk-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(100% + var(--space-4)));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 淡入（Viewport3D 處理中遮罩的 busyDelay；acrylic-goods 對等驗證後新增；2026-12-13 起也是對話框遮罩的進場） */
 @keyframes tk-fade-in {
   from {
     opacity: 0;
@@ -145,6 +184,16 @@
   color: color-mix(in srgb, currentColor 60%, transparent);
   pointer-events: none;
   user-select: none;
+}
+
+/*
+ * 主要按鈕的主色陰影（Button variant="primary"；2026-12-13 介面質感第一批）。--shadow-accent 只在淺色有值。
+ * 放在 components 層：工具自己給按鈕 shadow-*（例如 cutin 預覽上的播放鈕 shadow-2）時，utilities 層的那個優先，和改版前一樣。
+ */
+@layer components {
+  .tk-accent-shadow {
+    box-shadow: var(--shadow-accent);
+  }
 }
 
 /* Tooltip：Radix 外層的定位元素也不接收滑鼠事件，點擊穿過提示落到底下的按鈕（psd-studio F31） */

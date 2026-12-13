@@ -24,6 +24,13 @@ TEXT_PAIRS.push(
   ['danger-contrast', 'danger'],
   ['warning-contrast', 'warning'],
   ['success-contrast', 'success'],
+  /* 2026-12-13 介面質感第一批：輸入框的字與預留字（text-muted）、按下的按鈕 */
+  ['text', 'input-bg'],
+  ['text-muted', 'input-bg'],
+  ['text', 'surface-active'],
+  ['text', 'surface-3'],
+  ['accent-contrast', 'accent-hover'],
+  ['accent-contrast', 'accent-active'],
 );
 
 describe('設計 token 對比度', () => {
@@ -42,8 +49,35 @@ describe('設計 token 對比度', () => {
     it(`${name}主題：輸入框邊框對比至少 3:1`, () => {
       expect(contrastRatio(theme['border-strong'], theme.surface)).toBeGreaterThanOrEqual(3);
       expect(contrastRatio(theme['border-strong'], theme['surface-2'])).toBeGreaterThanOrEqual(3);
+      /* 輸入框自己的底色（2026-12-13 起 --input-bg） */
+      expect(contrastRatio(theme['border-strong'], theme['input-bg'])).toBeGreaterThanOrEqual(3);
     });
   }
+
+  it('輸入框的底色：深色＝surface-2（和改版前一樣），淺色＝白（surface）', () => {
+    expect(dark['input-bg']).toBe(dark['surface-2']);
+    expect(light['input-bg']).toBe(light.surface);
+    expect(light['input-bg'].toLowerCase()).toBe('#ffffff');
+  });
+
+  it('按下的底色比 hover 再一階（和 hover 同方向、離原本的底色更遠）', () => {
+    for (const theme of [dark, light]) {
+      const rest = contrastRatio(theme['surface-2'], theme.surface);
+      const hover = contrastRatio(theme['surface-3'], theme.surface);
+      const press = contrastRatio(theme['surface-active'], theme.surface);
+      expect(hover).toBeGreaterThan(rest);
+      expect(press).toBeGreaterThan(hover);
+      const aRest = contrastRatio(theme.accent, theme.surface);
+      const aHover = contrastRatio(theme['accent-hover'], theme.surface);
+      const aPress = contrastRatio(theme['accent-active'], theme.surface);
+      expect(Math.sign(aHover - aRest)).toBe(Math.sign(aPress - aHover));
+    }
+  });
+
+  it('主要按鈕的主色陰影只在淺色（深色是看不見的空陰影）', () => {
+    expect(dark['shadow-accent']).toBe('0 0 #0000');
+    expect(light['shadow-accent']).toMatch(/rgb\(106 76 156 \//);
+  });
 
   it('DESIGN.md 列出的 token 都有定義', () => {
     for (const k of [
@@ -72,6 +106,12 @@ describe('設計 token 對比度', () => {
       'ease-out',
       'duration-fast',
       'duration',
+      /* 2026-12-13 介面質感第一批 */
+      'input-bg',
+      'surface-active',
+      'accent-active',
+      'shadow-lift',
+      'shadow-accent',
     ]) {
       expect(dark[k], k).toBeTruthy();
     }

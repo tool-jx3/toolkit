@@ -9,7 +9,7 @@
  */
 import { Check } from 'lucide-react';
 import { type ReactNode, useRef, useState } from 'react';
-import { cn } from './cn';
+import { cn, LIFT_ON_HOVER } from './cn';
 import { useConfirm } from './Dialog';
 import { Segmented } from './Segmented';
 import { TextInput } from './TextInput';
@@ -182,7 +182,8 @@ export function TemplateGallery<T>({
                 onFocus={() => setFocus(t.id)}
                 onBlur={() => setFocus((f) => (f === t.id ? null : f))}
                 className={cn(
-                  'flex w-full flex-col overflow-hidden rounded-md border bg-surface-2 text-left transition-colors hover:border-accent',
+                  'flex w-full flex-col overflow-hidden rounded-md border bg-surface-2 text-left hover:border-accent',
+                  LIFT_ON_HOVER,
                   active ? 'border-accent ring-1 ring-accent' : 'border-border',
                 )}
               >

@@ -7,7 +7,7 @@ import { useFieldControl } from './Field';
 
 export const inputClass = (invalid?: boolean, className?: string) =>
   cn(
-    'min-w-0 rounded-md border bg-surface-2 px-2.5 text-sm text-fg placeholder:text-muted',
+    'min-w-0 rounded-md border bg-input px-2.5 text-sm text-fg placeholder:text-muted',
     fullWidthUnless(className),
     'transition-colors hover:border-accent disabled:cursor-not-allowed disabled:opacity-50',
     invalid ? 'border-danger' : 'border-border-strong',

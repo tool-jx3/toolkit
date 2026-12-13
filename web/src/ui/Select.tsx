@@ -82,7 +82,7 @@ export function Select<V extends string = string>({
         aria-labelledby={rest['aria-label'] ? undefined : field['aria-labelledby']}
         aria-describedby={field['aria-describedby']}
         className={cn(
-          'inline-flex min-w-0 items-center justify-between gap-2 rounded-md border border-border-strong bg-surface-2 px-2.5 text-left text-fg',
+          'inline-flex min-w-0 items-center justify-between gap-2 rounded-md border border-border-strong bg-input px-2.5 text-left text-fg',
           fullWidthUnless(className),
           'hover:bg-surface-3 disabled:opacity-50 data-placeholder:text-muted',
           size === 'sm' ? 'h-7 text-xs' : 'h-8 text-sm',

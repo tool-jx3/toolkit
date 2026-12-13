@@ -65,11 +65,17 @@ function EscapeFallback({
   return null;
 }
 
-const overlayClass = 'fixed inset-0 z-40 bg-overlay';
+/**
+ * 遮罩（2026-12-13 介面質感第一批）：帶底色色調的 --overlay；寬 768 px 以上另外把後面模糊 3 px（手機不模糊，以免吃效能）。
+ * 進場淡入；對話框本身淡入＋往上 6 px（約 160 ms）。都用 motion-safe:，設定減少動態時沒有動畫。
+ * 只有進場、沒有退場動畫：關閉時照舊馬上拿掉（Radix 的 Presence 看動畫名稱沒變，不等）。
+ */
+const overlayClass =
+  'fixed inset-0 z-40 bg-overlay motion-safe:animate-overlay-in md:backdrop-blur-[3px]';
 const contentClass = (size: keyof typeof SIZES, className?: string) =>
   cn(
     'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col',
-    'rounded-lg border border-border bg-surface text-fg shadow-2 outline-none',
+    'rounded-lg border border-border bg-surface text-fg shadow-2 outline-none motion-safe:animate-dialog-in',
     SIZES[size],
     className,
   );
@@ -87,7 +93,7 @@ const sheetClass = (size: keyof typeof SIZES, className?: string) =>
   cn(
     'fixed inset-y-0 right-0 z-50 flex h-dvh max-h-dvh flex-col',
     'border-l border-border bg-surface text-fg shadow-2 outline-none',
-    'animate-[tk-sheet-in_280ms_var(--ease-out)]',
+    'motion-safe:animate-[tk-sheet-in_280ms_var(--ease-out)]',
     SHEET_SIZES[size],
     className,
   );

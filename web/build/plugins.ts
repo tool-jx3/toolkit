@@ -11,13 +11,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { getTool, outputDir, type ToolEntry } from '../src/registry.ts';
+import { THEME_INIT } from './themeInit.ts';
 
 const FONT_CSS =
   'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap';
-
-/** 主題初始化：在第一次繪製前套用使用者選的深／淺色，避免閃爍。 */
-const THEME_INIT =
-  "try{var t=localStorage.getItem('trpg-toolkit:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}";
 
 /** 首頁（web/src/index.html）在 Vite 裡的路徑 */
 const HOME_PAGE = '/index.html';

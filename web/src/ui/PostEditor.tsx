@@ -259,7 +259,7 @@ export function PostEditor({
         onSelect={remember}
         onBlur={remember}
         className={cn(
-          'block min-h-[180px] w-full max-h-[720px] resize-y rounded-md border border-border-strong bg-surface-2 px-3 py-2',
+          'block min-h-[180px] w-full max-h-[720px] resize-y rounded-md border border-border-strong bg-input px-3 py-2',
           'text-[15px] leading-relaxed text-fg transition-colors placeholder:text-muted hover:border-accent',
         )}
       />
