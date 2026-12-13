@@ -54,7 +54,8 @@
 [mephitrpg](https://github.com/mephitrpg) 與
 [Tetoriapot](https://github.com/Tetoriapot) 與
 [chirorutyoco](https://github.com/chirorutyoco) 與
-[mkapornaky](https://github.com/mkapornaky) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[mkapornaky](https://github.com/mkapornaky) 與
+[Midori Tatsuta](https://x.com/midori_tatsuta) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -183,6 +184,7 @@
 | `room-layout` | 房間版面設計 | [KIIN／Room Atelier](https://room-atelier.pages.dev/)（使用者上傳的 Web 體驗版 v1.0.0；沒有授權條款，只參考功能，程式、配色、外框的畫法、範例文字本站自己做） | —（新收錄，沒有舊版） |
 | `explore-turns` | 探索回合與隨機遭遇 | [Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker)（MIT；內建的遭遇表等「All non-SRD content reserved」的內容不沿用；5e 的 XP 數值取自 SRD 5.2.1，CC BY 4.0） | —（新收錄，沒有舊版） |
 | `coc-chase` | CoC 追逐面板 | [mkapornaky/coc-chase-manager](https://github.com/mkapornaky/coc-chase-manager)（MIT；標準規則）、[ModifyGG-cyber/coc7-mvp-chase](https://github.com/ModifyGG-cyber/coc7-mvp-chase)（MIT；簡易規則）；規則速查與範例本站自己寫 | —（新收錄，沒有舊版） |
+| `line-boil` | 線條抖動產生器 | [Midori Tatsuta／LINE BOIL STUDIO](https://x.com/midori_tatsuta)（使用者上傳的檔案，沒有公開網址，連到作者的 X；All rights reserved、沒有授權條款：只參考功能、演算法與數值，程式、介面文字、預設集名稱與範例圖本站自己做） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -298,9 +300,11 @@
 
 `explore-turns` 照新工具引入流程直接在新框架做（2026-12-09，使用者選定）：參考 [Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker)（commit `4851b98`，MIT，Copyright 2025 Sectr99，授權全文在 `UPSTREAM_LICENSE`）的功能、規則與數值——推進一個回合就擲遭遇檢定、命中時從遭遇表抽一列並擲好數量、遭遇處理完之前鎖住、六回合一小時的時間軌、關頁後照樣燒的真實時間火把、CSV／JSON 遭遇表的欄位與上限（1 MB、100 列）、撤回時退回 XP——程式照本站的結構改寫，並做成不限系統的「時間經過＋隨機事件」（回合長度、每 N 回合、自訂骰子與 BCDice 的寫法、好幾張遭遇表、遊戲時間的計時器）。原作頁尾寫「All non-SRD content reserved」：內建的三組遭遇表（怪物名、描述、lore、tactics、habitat、數值卡）、平靜時的描述與升級卡片的文字都不沿用，五張範例遭遇表與五個範例情境是本站自己寫的；原作的 3D 骰子與合成音效不做。5e 的 XP 只用 SRD 5.2.1（Wizards of the Coast，CC BY 4.0）的挑戰等級經驗值、Character Advancement 的經驗值與 XP 預算（`web/src/core/srd5/srd52/`，頁面裡「關於規則內容」放原文的署名）；原作的遭遇倍率出自 2014 年城主指南、不在 SRD，不收。
 
-`coc-chase` 照新工具引入流程直接在新框架做（2026-12-10，使用者選定；還沒上線）：標準規則參考 [mkapornaky/coc-chase-manager](https://github.com/mkapornaky/coc-chase-manager)（commit `b07b926`，MIT，Copyright (c) 2026 Mihály Kapornaky）的 `chase.py`、`files.py` 與測試——速度檢定與開始前的逃脫、地點軌與險境、障礙、隨機險境的 D100 門檻、依 DEX 的順序與對抗 DEX、移動行動與欠下的行動、謹慎的獎勵骰、衝突、載具的全速前進與衝撞、乘客導航、中途加入的規則與數值，並讀得懂它的準備檔、隊伍名單與自動存檔（第 1～3 版）；簡易規則參考 [ModifyGG-cyber/coc7-mvp-chase](https://github.com/ModifyGG-cyber/coc7-mvp-chase)（commit `c913186`，MIT，Copyright (c) 2026 ModifyGG；Foundry 模組本身不收）的 `chaseState.ts`——《Keeper Companion》選用的移動點數規則。兩份授權全文在 `UPSTREAM_LICENSE`；程式照本站的結構改寫成 TypeScript（Python 原作沒有執行，讀程式與測試；單元測試照兩個原作的測試案例寫）。原作的介面不收。ichieh42/coc-chase-panel（簡中）與 J-Guenther/coc7-chase-tracker（英文）沒有授權條款，只參考功能（卡庫與 MOV 自動算、手動錄入骰子、規則速查的分段），程式、文字與地形、險境的資料都沒有沿用。規則速查、使用方式與範例「夜市巷弄的追逐」都是本站自己寫的，沒有照規則書原文或原作的英文、簡中翻譯；頁面寫明是《克蘇魯的呼喚》（Chaosium Inc. 的註冊商標）7 版追逐規則的非官方輔助工具，不放商標圖。
+`coc-chase` 照新工具引入流程直接在新框架做（2026-12-10，使用者選定；2026-12-11 上線）：標準規則參考 [mkapornaky/coc-chase-manager](https://github.com/mkapornaky/coc-chase-manager)（commit `b07b926`，MIT，Copyright (c) 2026 Mihály Kapornaky）的 `chase.py`、`files.py` 與測試——速度檢定與開始前的逃脫、地點軌與險境、障礙、隨機險境的 D100 門檻、依 DEX 的順序與對抗 DEX、移動行動與欠下的行動、謹慎的獎勵骰、衝突、載具的全速前進與衝撞、乘客導航、中途加入的規則與數值，並讀得懂它的準備檔、隊伍名單與自動存檔（第 1～3 版）；簡易規則參考 [ModifyGG-cyber/coc7-mvp-chase](https://github.com/ModifyGG-cyber/coc7-mvp-chase)（commit `c913186`，MIT，Copyright (c) 2026 ModifyGG；Foundry 模組本身不收）的 `chaseState.ts`——《Keeper Companion》選用的移動點數規則。兩份授權全文在 `UPSTREAM_LICENSE`；程式照本站的結構改寫成 TypeScript（Python 原作沒有執行，讀程式與測試；單元測試照兩個原作的測試案例寫）。原作的介面不收。ichieh42/coc-chase-panel（簡中）與 J-Guenther/coc7-chase-tracker（英文）沒有授權條款，只參考功能（卡庫與 MOV 自動算、手動錄入骰子、規則速查的分段），程式、文字與地形、險境的資料都沒有沿用。規則速查、使用方式與範例「夜市巷弄的追逐」都是本站自己寫的，沒有照規則書原文或原作的英文、簡中翻譯；頁面寫明是《克蘇魯的呼喚》（Chaosium Inc. 的註冊商標）7 版追逐規則的非官方輔助工具，不放商標圖。
 
-`room-layout` 照新工具引入流程直接在新框架做（2026-12-12，使用者上傳後說「加入這個」；分兩批，這是第一批，還沒上線）：參考 KIIN 的「Room Atelier」（[room-atelier.pages.dev](https://room-atelier.pages.dev/)；使用者上傳的 Web 體驗版 LITE v1.0.0，單一 HTML）。原作沒有授權條款、禁止再散布程式，照本站對 KIIN 工具一貫的處理，只參考功能、互動流程、演算法與數值：骨架與立繪位、部件的格數、CCFOLIA 介面遮擋的估計值（放在共用層 `ccfolia/uiGeometry.ts`，介面上一律標「估計」，本站沒有在 CCFOLIA 核對）、挖洞與照片壓縮的步驟、復原步數照原作；程式、7 個配色主題的名稱與顏色、9 種外框的畫法、自動配色的做法（k-means＋OKLCH）、時間帶的濾鏡（用本站既有的 `core/image` 濾鏡）、沒有前景圖時的佔位插畫、範例的標題與房規文字、介面文字都由本站自做。原作內建的 4 張 Unsplash 照片、CoC 房規的範例文字、範例標題與 KIIN 的標誌不用。可以讀原作的作業檔 `.kiinroom.json`。第二批（2026-12-13）加房間 ZIP、時間帶的場景組與探索地圖場景：部件做成面板的規則、圖的大小與壓縮步驟照原作，CCFOLIA 的欄位值只用本站已驗證的（`@/ccfolia` 的 `createRoom` 等；原作的 `plane`、`contain`、沒有圖的面板不用，鎖定照本站 cross-section、image-split 的寫法），程式與介面文字本站自做。
+`room-layout` 照新工具引入流程直接在新框架做（2026-12-12，使用者上傳後說「加入這個」；分兩批，2026-12-13 兩批一起上線）：參考 KIIN 的「Room Atelier」（[room-atelier.pages.dev](https://room-atelier.pages.dev/)；使用者上傳的 Web 體驗版 LITE v1.0.0，單一 HTML）。原作沒有授權條款、禁止再散布程式，照本站對 KIIN 工具一貫的處理，只參考功能、互動流程、演算法與數值：骨架與立繪位、部件的格數、CCFOLIA 介面遮擋的估計值（放在共用層 `ccfolia/uiGeometry.ts`，介面上一律標「估計」，本站沒有在 CCFOLIA 核對）、挖洞與照片壓縮的步驟、復原步數照原作；程式、7 個配色主題的名稱與顏色、9 種外框的畫法、自動配色的做法（k-means＋OKLCH）、時間帶的濾鏡（用本站既有的 `core/image` 濾鏡）、沒有前景圖時的佔位插畫、範例的標題與房規文字、介面文字都由本站自做。原作內建的 4 張 Unsplash 照片、CoC 房規的範例文字、範例標題與 KIIN 的標誌不用。可以讀原作的作業檔 `.kiinroom.json`。第二批（2026-12-13）加房間 ZIP、時間帶的場景組與探索地圖場景：部件做成面板的規則、圖的大小與壓縮步驟照原作，CCFOLIA 的欄位值只用本站已驗證的（`@/ccfolia` 的 `createRoom` 等；原作的 `plane`、`contain`、沒有圖的面板不用，鎖定照本站 cross-section、image-split 的寫法），程式與介面文字本站自做。
+
+`line-boil` 照新工具引入流程直接在新框架做（2026-12-12，使用者上傳原作說「加入這個」；2026-12-13 上線）：參考 Midori Tatsuta 的「LINE BOIL STUDIO」（使用者上傳的 HTML、CSS 與四個 JS 檔，沒有公開的網址，頁尾連到作者的 X [@midori_tatsuta](https://x.com/midori_tatsuta)）。原作頁尾只寫「© 2026 Midori Tatsuta. All rights reserved.」、沒有授權條款，照未授權處理：只參考功能、互動流程、演算法與數值——四種模式、亮度與不透明度的 Sobel 邊緣、線稿化的 DoG、手繪色偏的墨線與塗色層、預乘透明度的雙線性取樣、手抖與筆尖的雜訊、筆壓、紙的晃動、固定筆刷、各參數的範圍與預設值、六組預設集的數值——程式照本站的結構改寫（分析、雜訊、每一張的畫法、Worker 的排程、匯出各自一個檔）；雜訊用本站共用的 simplex（vhs-frame 從 ntsc-rs〔MIT〕改寫的那一個，搬進 `core/timeline`），匯出用共用的編碼器與匯出面板。預設集的名稱與說明、介面文字、範例圖（小貓與二十面骰）都是本站自己做的；原作的範例圖沒有附、也沒有使用，原作的圖示、樣式表與多語字典不用。原作只在 Playwright 的瀏覽器裡跑來比對（規格 3.9），沒有在 Node 執行。
 
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 

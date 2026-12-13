@@ -67,6 +67,7 @@ export {
   type LoopNoiseOptions,
   loopNoise,
   loopNoise2,
+  simplex2,
   valueNoise2,
 } from './noise';
 export { createRandom, hash, hashSigned, hashUnit, type Random, seedOf, timeSlot } from './random';

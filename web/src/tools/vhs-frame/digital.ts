@@ -15,8 +15,9 @@
  * 決定性：同樣的照片、設定與影格號碼，結果永遠相同（雜訊、遺失、丟關鍵影格都由影格號碼的雜湊決定）。
  * 移動場的雜訊用 ntsc.ts 的 simplex（改寫自 ntsc-rs 的 noise/，其本身改寫自 Clatter，https://github.com/Ralith/clatter，MIT／Apache-2.0／zlib）。
  */
+
+import { simplex2 } from '@/core/timeline';
 import { CHROMA_SUBSAMPLING, type Digital } from './look';
-import { simplex2 } from './ntsc';
 
 /* ---------- 小工具 ---------- */
 

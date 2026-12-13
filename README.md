@@ -53,7 +53,8 @@
 [mephitrpg](https://github.com/mephitrpg) 與
 [Tetoriapot](https://github.com/Tetoriapot) 與
 [chirorutyoco](https://github.com/chirorutyoco) 與
-[mkapornaky](https://github.com/mkapornaky) 等人製作的網頁小工具與開源專案為靈感來源的 102 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[mkapornaky](https://github.com/mkapornaky) 與
+[Midori Tatsuta](https://x.com/midori_tatsuta) 等人製作的網頁小工具與開源專案為靈感來源的 103 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -166,6 +167,7 @@
 | [歌詞演出產生器](https://tool-jx3.github.io/toolkit/tools/lyric-fx/) | 放進音樂與有時間標記的歌詞（LRC／SRT，也能邊聽邊打點），讓歌詞散落在畫面上逐字出現、抖動、發光，唱完往上飄著淡出；可以框出要避開的區域、預先暗顯下一句，匯出有聲影片或透明背景的 WebM，疊在直播或遊戲畫面上 |
 | [RPG 截圖產生器](https://tool-jx3.github.io/toolkit/tools/rpg-screenshot/) | 把一張圖做成老式 RPG 遊戲的截圖：像素化、抖色與色調濾鏡、掃描線，加上訊息視窗、名字、選項、演出文字與地點，台詞可以分頁、換說話者、換顏色，用繁中像素字型匯出 PNG，或逐字打出的 GIF、APNG、WebP |
 | [房間版面設計](https://tool-jx3.github.io/toolkit/tools/room-layout/) | 設計 CCFOLIA 房間的版面：4 種骨架（16:9 寬窗、4:3 精簡、直式、地圖併用）與參加人數，7 個配色主題或從前景圖自動配色，背景與前景窗（照片自動壓到 1 MB 以下）、黃昏與深夜等時間帶的預覽，標題、規則帶、透明備忘、立繪位等 9 種部件與自己的圖片（動態 PNG 原樣保留、外框圖一鍵挖出前景窗的洞），對照 CCFOLIA 的介面會蓋住哪裡（7 種畫面、安全範圍，標「估計」），匯出整個房間的 PNG，或做成 CCFOLIA 房間 ZIP（每張圖壓到 1 MB 以下；黃昏、深夜等時間帶的場景組、探索地圖場景，封面的裝飾切到地圖就消失） |
+| [線條抖動產生器](https://tool-jx3.github.io/toolkit/tools/line-boil/) | 把插圖、立繪或文字的圖做成手繪動畫那種線條一直微微抖動的循環動畫（line boil）：輪廓優先（臉不走樣）、全體抖動、線與塗色分開抖的手繪色偏、照片也能變成手繪線稿；抖動幅度、起伏、筆尖的粗糙、筆壓、紙的晃動都能調，6 組預設集與「換一組亂數」，眼睛、小字用固定筆刷塗起來不抖；預覽可以一張一張看、開洋蔥皮、按住看原圖；匯出 GIF、APNG、WebP、影片、連番 PNG、精靈圖 |
 
 <!-- tools:list:end -->
 
@@ -310,6 +312,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `room-layout` | [房間版面設計](https://tool-jx3.github.io/toolkit/tools/room-layout/) | [KIIN／Room Atelier](https://room-atelier.pages.dev/) |
 | `explore-turns` | [探索回合與隨機遭遇](https://tool-jx3.github.io/toolkit/tools/explore-turns/) | [Sectr99/DungeonTracker](https://github.com/Sectr99/DungeonTracker) |
 | `coc-chase` | [CoC 追逐面板](https://tool-jx3.github.io/toolkit/tools/coc-chase/) | [mkapornaky/coc-chase-manager](https://github.com/mkapornaky/coc-chase-manager)、[ModifyGG-cyber/coc7-mvp-chase](https://github.com/ModifyGG-cyber/coc7-mvp-chase)（簡易規則） |
+| `line-boil` | [線條抖動產生器](https://tool-jx3.github.io/toolkit/tools/line-boil/) | [Midori Tatsuta／LINE BOIL STUDIO](https://x.com/midori_tatsuta) |
 
 <!-- tools:rewritten:end -->
 

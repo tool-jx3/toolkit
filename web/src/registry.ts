@@ -1225,6 +1225,15 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/mkapornaky/coc-chase-manager',
     },
   },
+  {
+    id: 'line-boil',
+    name: '線條抖動產生器',
+    summary:
+      '把插圖、立繪或文字的圖做成手繪動畫那種線條一直微微抖動的循環動畫：輪廓優先、全體抖動、線與塗色分開抖的手繪色偏、照片也能變成手繪線稿；抖動幅度、起伏、筆尖的粗糙、筆壓、紙的晃動都能調，眼睛、小字可以用固定筆刷塗起來不抖。匯出 GIF、透明的 APNG 與 WebP、影片、連番 PNG、精靈圖。',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Midori Tatsuta／LINE BOIL STUDIO', url: 'https://x.com/midori_tatsuta' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

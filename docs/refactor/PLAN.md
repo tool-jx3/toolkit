@@ -89,7 +89,7 @@
 |---|---|---|
 | G1 文字演出 | 文字排版（直書、禁則、自動縮小）、逐字動畫時間軸、字型 | textbox、text-fx、text-path、collage-letter、typewriter、cutin、discord-color、speech-bubble、lyric-fx、rpg-screenshot |
 | G2 轉場與動態 | 時間軸、遮罩與轉場、圖片動態 | apng-wipe、scene-transition、loading-maker、bg-motion、screenshot-fx、char-cutin |
-| G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker |
+| G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker、line-boil |
 | G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame |
 | G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split、room-layout |
 | G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print |
@@ -311,6 +311,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | explore-turns | 探索回合與隨機遭遇（2026-12-09 另外加入；系統通用的時間經過＋隨機事件：推進回合〔回合長度、時間軌、遊戲內的時刻〕、遭遇檢定〔每 N 回合、1D100／1D20／1D12／1D6 或自訂算式、門檻以下／以上、BCDice 風的寫法、逐值算的機率〕、鎖住、只檢定、撤回、新的探索；遭遇表〔好幾張、骰子＋範圍／D66／每列機率相同、數量的骰子、檢查、讀入原作的 CSV／JSON、匯出〕、本站自己寫的五張範例表與五個範例情境；計時器〔真實時間關頁照算、遊戲時間跟著回合〕；5e 的 XP〔SRD 5.2.1，不收 2014 DMG 的遭遇倍率〕；送到先攻與戰鬥追蹤；共用 core/srd5/srd52 加 advancement.ts） | Sectr99/DungeonTracker | 程式 MIT（內建遭遇表等非 SRD 內容不沿用）；規則 SRD 5.2.1（CC BY 4.0） | G9 | ✅ | ✅ | ✅ | ✅ |
 | coc-chase | CoC 追逐面板（2026-12-10 另外加入；標準規則〔速度檢定與開始前的逃脫、地點軌與朗讀文字、地點之間的險境與障礙、隨機險境、依 DEX 的順序與對抗 DEX、移動行動與欠下的行動、延後、謹慎的獎勵骰、衝突、載具的全速前進・衝撞・乘客導航、中途加入、突發險境〕與簡易規則〔《Keeper Companion》的移動點數：失去 1D6、花幸運、孤注一擲、幫忙同伴、重傷〕；擲骰盒〔面板內擲／複製 CCFOLIA 指令＋填入外部的骰值〕、日誌、卡庫〔MOV 自動算、貼上 CCFOLIA 的角色資料〕、準備檔與隊伍名單〔讀得懂 coc-chase-manager 第 1～3 版〕；規則速查與範例本站自己寫） | mkapornaky/coc-chase-manager＋ModifyGG-cyber/coc7-mvp-chase | MIT＋MIT | G9 | ✅ | ✅ | ✅ | ✅ |
 | room-layout | 房間版面設計（2026-12-12 另外加入；分兩批：第一批＝4 種骨架與窗〔格數照原作〕、參加人數〔一對一／2 人／4 人與先隱藏待機／不限人數〕、7 個配色主題與強調色、從前景圖自動配色三組〔對比 ≥ 4.5〕、背景與前景窗〔照片自動壓到 1 MB 以下〕、時間帶的預覽〔黃昏、深夜、停電、驚悚、回想；core/image 的濾鏡〕、9 種內建部件與 9 種外框、圖片與 APNG〔原樣保留〕、挖洞〔一鍵挖出和前景窗 0 px 對齊的洞，翻轉也算〕、圖層、CCFOLIA 介面遮擋的預覽〔7 種畫面 × 1～4 人，標「估計」；共用 ccfolia/uiGeometry〕、格線與吸附與安全範圍、PNG〔全解析度〕、自動儲存、專案檔、原作的作業檔；第二批＝房間 ZIP〔一個部件一張螢幕面板、規則帶一項一張、透明備忘、每張圖壓到 1 MB 以下、文字與介面部件 2 倍、匯出前的檢查；只用本站驗證過的 CCFOLIA 欄位值，原作的 `plane`、`contain` 等等使用者核對〕、時間帶的場景組〔一開始的場景〕、探索地圖場景〔封面的裝飾用共用標記，切到地圖就消失；部件的「出現的場景」〕） | KIIN／Room Atelier（Web 體驗版 LITE v1.0.0，使用者 2026-12-12 上傳） | 未授權（沒有授權條款，禁止再散布程式；照 KIIN 一貫的處理只參考功能） | G5 | ✅ | ✅ | ✅ | ✅ |
+| line-boil | 線條抖動產生器（2026-12-12 另外加入；插圖、立繪、文字的圖做成手繪動畫的線條抖動〔line boil〕：讀圖〔選檔、拖放、貼上；長邊上限 512／800／1200／1600／原尺寸；去背的圖四周留白〕、四種模式〔輪廓優先、全體抖動、手繪色偏、線稿化〕、張數與每秒張數、抖動幅度・起伏的週期・筆尖的粗糙・筆壓・紙的晃動・輪廓集中度・色偏幅度・墨色・線稿門檻・保留原色、預設集 6 組與換一組亂數、固定筆刷〔塗、擦、粗細、柔邊〕、預覽〔一張一張看、洋蔥皮、按住看原圖〕、背景、匯出 GIF／APNG／WebP／影片／連番 PNG／精靈圖、專案檔；分析與每一張在 Worker 裡算；共用層：simplex 雜訊搬進 core/timeline、core/image 的方框模糊） | Midori Tatsuta／LINE BOIL STUDIO（使用者上傳） | 未授權（All rights reserved：只參考功能、演算法與數值） | G3 | ✅ | ✅ | ✅ | ✅ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 
