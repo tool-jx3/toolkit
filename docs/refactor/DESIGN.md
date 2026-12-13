@@ -67,7 +67,11 @@ Tailwind 預設色票已清空，只能用下列類別：
 選取與層次的共用 class（`@/ui`；2026-12-13 第二批）：
 - `RAISED_SELECTED`：浮起的選取（`border-accent bg-surface-raised font-bold text-accent shadow-1`）。沒選的選項給 `border border-transparent`，選取時尺寸不變。
   AnchorPicker、AnchorGrid 用它，Segmented 用 `data-[state=on]:` 的同一組；工具自己寫的單選按鈕組也用它，不要用實心的 `bg-accent text-accent-contrast`。
-  切換型按鈕用 `Button`／`IconButton` 的 `pressed`（淡主色底＋主色框與字），不要用 `variant={on ? 'primary' : 'secondary'}`。
+  切換型按鈕用 `Button`／`IconButton` 的 `pressed`（淡主色底＋主色框與字），不要用 `variant={on ? 'primary' : 'secondary'}`；
+  開合面板（`aria-expanded`）、循環切換、選單觸發鈕這類不是切換鈕、只要按下的樣子時用 `Button` 的 `pressedLook`（不加 `aria-pressed`）。
+- `PRESSED_CLASS`：按下的樣子的顏色（`border-accent bg-accent-soft text-accent`，再加 `border`）。工具自己寫的切換鈕、篩選、選項小按鈕用它。
+  有顏色意思的選取（例：house-rules 的 ○ 綠、× 灰、※ 橘）用浮起的底（`bg-surface-raised shadow-1`）＋那個顏色的框與字；使用者自訂顏色的（例：scenario-cards 的類型色）用 `color-mix` 的淡底＋框與字。
+  實心主色只留給「現在該按這個」的主要動作（2026-12-13 起全站工具都照這個，紀錄 2.2 節）。
 - `SECTION_TITLE_CLASS`：區塊標題（`text-base font-bold text-fg`＝14 px、700）。Section 的標題，和 Section 同一層的卡片標題（ExportPanel、TextOutputPanel、PostEditor）都用它；
   區塊裡面的小標題（ItemListEditor、PartPicker、SelectableCardList、ObsGuide 的清單標題）照舊 13 px、600，欄位標籤 13 px、500。
 - `EYEBROW_CLASS`／`Eyebrow`：小標（12 px、600、字距 0.08 em、主色，繁中不轉大寫），放在標題上面的分類、步驟、麵包屑。
@@ -411,7 +415,7 @@ import { ImageFxPreview } from '@/ui/imagefx'; // 一組一起用的元件（4.1
 
 | 元件 | 主要 props | 說明 |
 |---|---|---|
-| `Button` | `variant?: 'primary' \| 'secondary' \| 'ghost' \| 'danger'`、`size?: 'sm' \| 'md' \| 'lg'`、`icon?`、`loading?`、`wrap?` | `buttonClass(variant, size, className?, pressed?)` 可給 `<a>`、`<label>` 套同樣外觀（`pressed` 時換成按下的顏色）。 **2026-12 共用層小修**：`wrap`（`buttonClass` 的第 5 個參數）＝放不下時文字換行、按鈕長高（`min-h-*`＋上下內距、`whitespace-normal`、可以縮）；不給時照舊固定高度、不換行（class 逐字相同）。以前要換行的工具自己加 `h-auto! whitespace-normal!`（vhs-frame 的樣子按鈕，已改用 `wrap`）；cutin 的三個匯出按鈕也用 `wrap`（320、360 寬折成兩行，390 以上和以前相同；主控裁定）。 **2026-12-13 介面質感第一批**：按下時（`press:`）底色比 hover 再一階（secondary `--surface-active`、ghost `--surface-3`、primary `--accent-active`、danger `--danger-active`＋拿掉 hover 的半透明）；primary 帶主色陰影 `tk-accent-shadow`（只在淺色；工具給的 `shadow-*` 優先，例如 cutin 預覽上的播放鈕照舊 `shadow-2`）。切換型按鈕按下的樣子（`pressed`）不變。 **第二批**：`pressed?`（切換型按鈕：`aria-pressed`＋淡主色底、主色框與字，和 IconButton 的 `pressed` 相同；不給時和以前一樣）——切換鈕不要用 `variant={on ? 'primary' : 'secondary'}`（選取中變成實心主色）。 |
+| `Button` | `variant?: 'primary' \| 'secondary' \| 'ghost' \| 'danger'`、`size?: 'sm' \| 'md' \| 'lg'`、`icon?`、`loading?`、`wrap?` | `buttonClass(variant, size, className?, pressed?)` 可給 `<a>`、`<label>` 套同樣外觀（`pressed` 時換成按下的顏色）。 **2026-12 共用層小修**：`wrap`（`buttonClass` 的第 5 個參數）＝放不下時文字換行、按鈕長高（`min-h-*`＋上下內距、`whitespace-normal`、可以縮）；不給時照舊固定高度、不換行（class 逐字相同）。以前要換行的工具自己加 `h-auto! whitespace-normal!`（vhs-frame 的樣子按鈕，已改用 `wrap`）；cutin 的三個匯出按鈕也用 `wrap`（320、360 寬折成兩行，390 以上和以前相同；主控裁定）。 **2026-12-13 介面質感第一批**：按下時（`press:`）底色比 hover 再一階（secondary `--surface-active`、ghost `--surface-3`、primary `--accent-active`、danger `--danger-active`＋拿掉 hover 的半透明）；primary 帶主色陰影 `tk-accent-shadow`（只在淺色；工具給的 `shadow-*` 優先，例如 cutin 預覽上的播放鈕照舊 `shadow-2`）。切換型按鈕按下的樣子（`pressed`）不變。 **第二批**：`pressed?`（切換型按鈕：`aria-pressed`＋淡主色底、主色框與字，和 IconButton 的 `pressed` 相同；不給時和以前一樣）——切換鈕不要用 `variant={on ? 'primary' : 'secondary'}`（選取中變成實心主色）。 `pressedLook?`：只要按下的樣子、不加 `aria-pressed`（開合面板、循環切換、選單觸發鈕；和 `pressed` 一起給時以 `pressed` 為準）。 |
 | `IconButton` | `label`（必填，成為 aria-label 與提示）、`icon`、`pressed?`、`variant?`、`size?`、`noTooltip?` | 只有圖示的按鈕；`pressed` 為切換狀態（aria-pressed）：按下時強調色的底、字與框**取代**變體的顏色（floor-plan 對等驗證後修正：原本兩個底色並存，ghost 的透明底蓋掉了按下的樣子）。 |
 | `Toggle` | `checked`、`onCheckedChange`、`label?`、`disabled?` | 開關（Radix Switch）。在 Field 裡用 `layout="inline"` 不必再給 label。 |
 | `Segmented` | `value`、`onValueChange`、`options: { value, label, icon?, ariaLabel?, disabled? }[]`、`size?`、`fullWidth?`、`onReselect?`、`columns?` | 2～5 個選項的單選；方向鍵移動；不能取消選取。再按一次已選的選項時呼叫 `onReselect(value)`（例如 battlemap「再選一次同一種地形也重新產生」）。**`columns`**（npc-names 2026-10 新增，不給時版面不變）：排成固定欄數的格子、撐滿寬度、每格一樣寬，給選項比較多、一行放不下的單選（npc-names 的 8 個地區排成 4 欄 2 列，390 px 也不必橫向捲動）；鍵盤操作不變。 **2026-12-13 第二批**：選取中是軌道上**浮起的按鈕**（`--surface-raised` 底、1 px 主色框、主色粗體字、`shadow-1`），不再是實心主色；每個選項都有 1 px 框（沒選的透明）、左右內距 9 px，外框尺寸和以前一樣；文字選項用 `tk-bold-reserve` 先佔粗體的寬度，換選取時選項不會左右跳（`textContent` 與無障礙名稱不變）。沒選的滑鼠移上去字變一般字色；鍵盤焦點照舊是 2 px 焦點框（外推 2 px），和 1 px 的選取框分得出來。 |

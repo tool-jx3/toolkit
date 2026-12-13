@@ -93,7 +93,57 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 | `Checkbox`、`SelectableCardList` 的勾選框、`Toggle` 的「開」 | 38、1、83 | 實心主色 | 不改：勾選框、開關的「開」是控制項本身的狀態標記（16～20 px），改成外框反而不容易看出勾了沒 |
 | `LocalFontDialog` 的「目前」徽章 | 2 | 實心主色的小標籤 | 不改（狀態徽章，不是選取控制項） |
 | `ProgressBar`、`Slider`／`TestValueRow` 的已填部分、`Transport` 的進度、`DirectionPad` 的把手、`GuidedTour` 的步驟點、`CropFrame` 的尺寸標籤 | — | 實心主色 | 不改：不是選取 |
-| **工具自己寫的** | 31 個工具 66 處 `variant={on ? 'primary' : 'secondary'}` 的切換鈕（room-zip 14、scenario-editor 6、relation-chart 6、floor-plan 4、anime-rig 4…）；8 個工具各 1 處 `bg-accent text-accent-contrast` 的選取（combat-tracker 狀態、house-rules 規則、scenario-editor 段落類型、plot-deck、scenario-cards、psd-studio 圖層、mystery-cast、prose-card） | 實心主色 | **這一批不改**（只改共用層，工具不動）；記在 TODO：改用 `Button` 的 `pressed` 或 `RAISED_SELECTED` |
+| **工具自己寫的** | 31 個工具 66 處 `variant={on ? 'primary' : 'secondary'}` 的切換鈕（room-zip 14、scenario-editor 6、relation-chart 6、floor-plan 4、anime-rig 4…）；8 個工具各 1 處 `bg-accent text-accent-contrast` 的選取（combat-tracker 狀態、house-rules 規則、scenario-editor 段落類型、plot-deck、scenario-cards、psd-studio 圖層、mystery-cast、prose-card） | 實心主色 | 第一輪只改共用層；**主控追加（2026-12-13）這一批一起改**，逐處的盤點在下面「工具自己寫的選取」 |
+
+**工具自己寫的選取**（主控 2026-12-13 追加：使用者要的「實心色塊少、主要動作突出」大半落在工具自己的切換鈕上，這一批一起做、基準圖只重產一次）。
+`grep` 工具裡的 `? 'primary'`／`: 'primary'`（含 `buttonClass(on ? 'primary' …)`、反過來寫的 `on ? 'secondary' : 'primary'`）與實心的 `bg-accent`，逐處看是「選取中／開著」還是「主要動作」：
+
+| 工具 | 位置（意思） | 改版前 | 處理 |
+|---|---|---|---|
+| anime-rig | 預設動作、表情、錨點編輯（`aria-pressed`） | primary／secondary | `pressed` |
+| captcha-card | 排列模式 | 同上 | `pressed` |
+| coc-typesetter | 封面／目錄／章節／頁首（4 顆開關） | 同上 | `pressed` |
+| cross-section | 淹水 | 同上 | `pressed` |
+| cutin | 尺寸預設 | 同上 | `pressed` |
+| fantasy-gen | 產生器 | 同上 | `pressed` |
+| floor-plan | 演出、隱藏工具、樓層隱藏、路線工具 | 同上 | `pressed`（4 處） |
+| foreground-frame | 差分切換、名牌位置 | 同上 | `pressed`（2 處） |
+| line-boil | 預設集（`Button`） | 同上 | `pressed` |
+| line-boil | 影格、按住看原圖、洋蔥皮（`buttonClass(on ? 'primary' …, on)`） | 已經是按下的樣子（`buttonClass` 的 `pressed` 蓋掉變體） | 變體改 `'secondary'`（畫面不變，只是寫法一致） |
+| lyric-fx | 選範圍編輯中 | primary／secondary | `pressed` |
+| magic-circle | 工具列（`IconButton` 有 `pressed`） | 已經是按下的樣子 | 變體改 `ghost`（畫面不變） |
+| map-editor | 燈色（原本沒有 `aria-pressed`） | primary／secondary | `pressed`（補上 `aria-pressed`） |
+| obs-tachie | 選項按鈕組（共用的 `controls.tsx`） | 同上 | `pressed` |
+| pair-maker | 單人顯示 | 同上 | `pressed` |
+| plot-deck | 卡的鎖定（2 處，ghost）、目錄的加入 | primary／ghost、primary／secondary | `pressed`（3 處） |
+| rank-chart | 擺放模式 | primary／secondary | `pressed` |
+| relation-chart | 角色庫、標籤篩選、便條釘選、磁吸、上次的排列（補 `aria-pressed`）、表格的排序鍵（補 `aria-pressed`） | 同上 | `pressed`（6 處） |
+| relation-chart | 播放速度（不是 1 倍時）、檢視選單的觸發鈕（唯讀模式） | primary／secondary | 只要樣子（`pressedLook`、`buttonClass(…, readonly)`）：一個是循環切換、一個是選單，不是切換鈕 |
+| room-layout | 介面遮擋 | primary／secondary | `pressed` |
+| room-zip | 右欄：全部／標籤、縮放、預覽高度、參考線、圖層隱藏；素材：標籤、範本素材的篩選（全部／種類）；場景：多選模式；房間：快速編輯的模式；設定：錄製中；立繪：全部／群組；選圖：全部／這個角色 | primary／ghost 或 secondary（多半沒有 `aria-pressed`） | `pressed`（16 處，原本是 ghost 的照舊 ghost；補上 `aria-pressed`） |
+| room-zip | 場景的書籤（`IconButton` 有 `pressed`） | 已經是按下的樣子 | 變體改 `ghost`（畫面不變） |
+| rpg-screenshot | 鎖定 | primary／secondary | `pressed` |
+| scenario-editor | 總覽、設定欄固定（ghost）、這頁設為單欄／雙欄、段落範本（2 處） | 同上 | `pressed`（6 處） |
+| scenario-timeline | 階段的開放（`aria-pressed`＝開放中；以前實心的是「還沒開放」那一邊） | secondary／primary | `pressed={開放中}`：照 `aria-pressed` 的意思，開放中是按下的樣子 |
+| session-calendar | 空檔的月份 | primary／secondary | `pressed` |
+| session-log | 新增欄位、刪除欄位（開合面板，`aria-expanded`） | 同上 | `pressedLook`（不加 `aria-pressed`） |
+| mystery-cast | 玩家的展開（`aria-expanded`） | 同上 | `pressedLook` |
+| status-bar | 預覽對象 | 同上 | `pressed` |
+| text-fx、ui-frame | 自己的樣式「套用中」 | 同上 | `pressed` |
+| vhs-frame | 樣子的預設 | 同上 | `pressed` |
+| combat-tracker | 狀態的選項（自己寫的按鈕） | `border-accent bg-accent text-accent-contrast` | `PRESSED_CLASS` |
+| scenario-editor | 段落類型（自己寫的按鈕；選取中時快捷鍵提示的 `opacity-80` 拿掉，淡底上 80% 的主色字對比只有 4.1／3.8） | 同上 | `PRESSED_CLASS` |
+| plot-deck | 線索與推理的連結 | 同上 | `PRESSED_CLASS` |
+| psd-studio | 圖層的 Solo「S」 | 同上 | `PRESSED_CLASS` |
+| id-ticket | SF 證件的執照（原本的字色 class `text-on-accent` 不存在，字色是繼承的） | `bg-accent` | `PRESSED_CLASS`（圖示照字色重畫，跟著變主色） |
+| scenario-cards | 類型篩選的「全部」 | 實心主色 | `PRESSED_CLASS` |
+| scenario-cards | 類型篩選的各類型、卡片上的類型切換 | 實心的類型色（字用對比色） | 類型色 16% 的淡底＋類型色的框與字（`color-mix`），和「全部」一致；篩選另加 600 |
+| house-rules | 規則的選項（F28：○ 綠、× 灰、※ 橘、其他主色） | 實心的那個顏色 | 浮起的按鈕：`--surface-raised` 底＋那個顏色的框與字＋`shadow-1`（淡底上的綠字在淺色只有 4.4，浮起的白底 5.87） |
+| **維持實心**（主要動作） | bg-remover「AI 去背」（還沒去背時）、log-converter「下載 HTML」（只有一個檔時）、explore-turns「結束遭遇」、crossword 題目版的「PNG」、psd-studio 空畫面的「選擇檔案」、coc-chase「結束回合」、通過／失敗（建議的那一個）、擲骰／填入（主要的那一個）、pl-profile「下載」（只有一張時）、anime-rig「儲存設定」（有沒存的變更時）、prose-card 手機底部的「儲存」、map-fx 交接對話框的選項 | primary | 不改：是「現在該按這個」的主要動作，不是選取狀態 |
+| **不是選取**（不改） | mystery-cast 第一志望的徽章、psd-studio 素材的徽章、explore-turns 時間軌的格子、table-buttons 的機率圖、room-zip 漸層的停止點把手、magic-circle 時間軸的條、lyric-fx 的把手、各工具的計數徽章與進度條 | 實心主色 | 不改 |
+
+改了 34 個工具 55 個檔：`pressed` 59 處、只要樣子 5 處、`PRESSED_CLASS`／類型色淡底 8 處、house-rules 1 處、畫面不變的寫法整理 5 處；拿掉和 `pressed` 重複的 `aria-pressed` 45 行。
+主色的 `bg-accent text-accent-contrast` 在工具裡只剩主要動作（prose-card 的儲存、session-log 的浮動新增鈕、session-log 表格的新增）與徽章、把手、進度。
 
 **區塊標題**：`Section`（92 個工具）的標題 `text-sm font-semibold`；和 Section 同一層的卡片（`rounded-lg border bg-surface p-3`）的標題也是 13 px、600：
 `ExportPanel`（34 個）、`TextOutputPanel`（17 個）、`PostEditor`（session-report）。區塊**裡面**的小標題（`ItemListEditor`、`PartPicker`、`SelectableCardList`、`ObsGuide`、
@@ -183,6 +233,16 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 - `AnchorGrid`：選取中 `RAISED_SELECTED`（以前 `border-accent bg-accent`），點 `bg-accent`。
 - `ItemListEditor`：「選取／編輯中」改 `<Button size="sm" pressed={selected}>`；`Button` 多 `pressed?`（`aria-pressed`＋`buttonClass` 的 `pressed`，和 IconButton 相同）。
 - 焦點框不變（全站 `:focus-visible` 2 px `--focus`、外推 2 px）：選取框是貼著選項的 1 px，焦點框是隔 2 px 的 2 px 外框，淺色兩者同色也分得出來（D15）。
+
+**工具自己寫的切換鈕**（主控追加，2.2 節的表）
+
+- 共用：`PRESSED_CLASS`（`ui/cn.ts`＝`border-accent bg-accent-soft text-accent`；`Button`／`IconButton` 的 `pressed` 就是 `border` 加這一組）、
+  `Button` 多一個 `pressedLook`（只要按下的樣子、不加 `aria-pressed`：開合面板的 `aria-expanded`、循環切換、選單觸發鈕；和 `pressed` 一起給時以 `pressed` 為準）。
+- 66 處的寫法：`variant={on ? 'primary' : 'secondary'}`＋`aria-pressed={on}` → `pressed={on}`（一行）；原本是 ghost 的改成 `variant="ghost" pressed={on}`（沒按下時照舊 ghost）；
+  反過來寫的（`tags.length ? 'ghost' : 'primary'`）改 `pressed={!tags.length}`。原本沒有 `aria-pressed` 的切換鈕（room-zip 的篩選、map-editor 的燈色、relation-chart 的排序）跟著補上。
+  轉換用 scratchpad 的 `impl-ui2/scripts/toggles.py`（逐處列出、條件相同的 `aria-pressed` 才拿掉），再逐處看過 diff：條件不同的保留（relation-chart 標籤篩選改成 `pressed={label !== undefined}`，和原本的 `aria-pressed` 一致）。
+- 對比（`tokens.test.ts` 新增）：淡主色底上的主色字疊在 `--bg`、`--surface`、`--surface-2` 上 深色 6.07／5.46／4.85、淺色 5.31／5.81／5.01（≥ 4.5）；
+  house-rules 浮起的底上的綠字、橘字 深色 7.19、8.10，淺色 5.87、5.91。
 
 **層次**
 
@@ -283,6 +343,22 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 - **截圖看過**：首頁、元件展示頁（控制項、對話框分頁，深淺色、放大看選取框與焦點框）、speech-bubble、id-ticket、scenario-editor、room-layout、session-log、coc-sheet、vhs-frame、npc-names、
   floor-plan、map-fx、height-board、textbox 的 1280 寬深淺色（截圖用完刪掉）。
 
+**主控追加：工具自己寫的切換鈕**（2.2 節的表）
+
+- **單元與元件**：`tokens.test.ts` 11 項（加：淡主色底上的主色字疊在三種底上 ≥ 4.5；浮起的底上的綠字、橘字）；`ui-polish-selection.test.tsx` 9 項（加：`pressedLook` 不加 `aria-pressed`、
+  和 `pressed` 同一組 class，`PRESSED_CLASS` 的內容）；`icon-button-pressed` 照舊通過（`PRESSED` 改成由 `PRESSED_CLASS` 組成，class 一樣）。
+- **e2e**：改到的 34 個工具的整份 e2e（58 份 spec）加上 ui-polish-2、gallery-obs：996 項 991 passed、3 skipped、2 failed（27.5 分鐘）。兩項失敗單獨重跑 `--repeat-each=3` 都通過（6 passed）：
+  floor-plan-kiin2「下繪圖」（讀畫布的一點、沒有等重畫）、scenario-editor「舊式彈出視窗的按鈕」（打字後馬上設選取範圍），都是負載高時的時機問題，和改的程式無關。
+  這些工具的 e2e 都用 `aria-pressed` 判斷選取（`grep` 主色的 rgb、`bg-accent` 的 class 只在 ui-polish），不必改。
+- **視覺基準圖再重產一次**：184 個測試 `--update-snapshots=all`（190 passed，3.8 分鐘），和第一次重產（`0f7c3bf`）逐張比（scratchpad 的 `impl-ui2/snap-list2.md`）：
+  - 224 張的尺寸全部相同（沒有版面位移：`pressed` 和 primary 一樣是 1 px 框）；183 張逐像素相同；
+  - 預期的 19 張：coc-typesetter、house-rules（1280、390-rows）、line-boil、obs-tachie、room-zip、scenario-cards、scenario-editor、vhs-frame 的 1280／390，fantasy-gen-1280、
+    foreground-frame-390、mystery-cast-390——都是切換鈕從實心變成按下的樣子（放大看過）；
+  - 雜訊 22 張：頁首「已自動儲存（時:分）」的時間 4 張、反鋸齒與捲軸 16 張（≤ 60 px 或差都 ≤ 32，relation-chart-390 的連線 2,930 px 也都 ≤ 32）、bg-motion 的動態縮圖、bg-remover 的時間＋散點；
+  - **預期以外的變化：0 張**。重產時 PNG 編碼不同、像素相同的 3 張（floor-plan-390、ui-frame-390、world-map-390）還原，不提交。
+  - 不加旗標再跑一次：190 passed（3.6 分鐘）。
+- **其他**：`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、vitest 全部 608 檔（607 passed、1 skipped）12,023 項通過（11 項 skip）、`npm run smoke:pages`（104 頁）、根目錄的 `npm test` 通過。
+
 ## 5. 輸出不變
 
 ### 5.1 第一批
@@ -315,6 +391,9 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 
 建置產物會變的：共用的 CSS（新 token、新 class、`tk-bold-reserve`）、`@/ui` 的區塊（Segmented、Section、AnchorPicker、AnchorGrid、Button、ItemListEditor、ExportPanel、TextOutputPanel、PostEditor、
 ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
+
+**主控追加：工具自己寫的切換鈕**——改之前（`5d6ca40`）與改之後的建置，預設內容：house-rules 的 PNG（394,515 bytes）、vhs-frame、room-layout、id-ticket 的 PNG 逐位元組相同
+（後三個也和 `3b2bd91` 相同）；house-rules 的專案檔 JSON、captcha-card 的專案檔 ZIP 拿掉時間後相同。改的都是按鈕的 class 與 `aria-pressed`，store、匯出的程式沒動。
 
 ## 6. 驗證紀錄（驗證者填）
 
@@ -398,7 +477,7 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
 - **D14 切換鈕用淡主色底，不用實心主色**：`ItemListEditor` 的「選取／編輯中」改用 `Button` 的新 prop `pressed`（和 IconButton 的 `pressed` 一樣是淡主色底＋主色框與字）。
   切換鈕、卡片、清單這類「內容選擇」照舊是淡主色底＋主色框（Chips、IconButton、清單、卡片）；「模式切換」的分段選擇是浮起的按鈕。
   **不改的實心主色**：勾選框與開關的「開」（控制項本身的狀態標記）、進度條與滑桿的已填部分、播放列的把手與進度、範本卡與效果卡角落的小勾、Stepper 的號碼圓（第四批一起看）、狀態徽章。
-  **工具自己寫的**（31 個工具 66 處 `variant={on ? 'primary' : 'secondary'}`、8 處 `bg-accent text-accent-contrast`）這一批不改，記在 TODO。
+  **工具自己寫的**：第一輪只改共用層；主控追加後這一批一起改（D20）。
 - **D15 焦點框和選取框靠粗細與間隔分開**：焦點框照舊是全站的 2 px、外推 2 px；選取框是貼著選項的 1 px。淺色的焦點色和主色同色（`#6a4c9c`），
   不另外換顏色（不加第二強調色，D11）；焦點在選取中的選項上時看得到「1 px 框＋2 px 間隔＋2 px 焦點框」兩圈。
 - **D16 區塊標題 14 px、700**：`SECTION_TITLE_CLASS`。Section 的標題，加上和 Section 同一層的卡片標題（ExportPanel、TextOutputPanel、PostEditor：同樣是 `rounded-lg border bg-surface p-3`
@@ -410,3 +489,10 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
   字型載入、頁首寬度改變時，使用者沒有自己捲過就再對一次；捲過之後不動。群組分頁的位置不變（主控裁定不搬）。
 - **D19 自動儲存是「點＋短字」的膠囊**：字照舊；點的顏色是狀態（處理中主色、存好了綠、還沒存灰、存不了琥珀）。`statusText` 不給 `statusTone` 時當成失敗訊息（琥珀）：
   給 `statusText` 的 37 個工具與 `ImageFxApp` 除了 height-board 都是失敗訊息；height-board 跟著給 `statusTone`（工具程式只改這一處）。窄於 640 px 照舊不顯示，頁首高度不變。
+- **D20 工具自己寫的切換鈕也不用實心主色**（主控 2026-12-13 追加）：「選取中／開著」的意思一律是按下的樣子（`Button`／`IconButton` 的 `pressed`、自己寫的按鈕用 `PRESSED_CLASS`），
+  `aria-pressed` 照舊（原本沒有的切換鈕補上）；開合面板（`aria-expanded`）、循環切換、選單觸發鈕只要樣子（`pressedLook`），不加 `aria-pressed`。
+  「現在該按這個」的主要動作（還沒去背時的 AI 去背、只有一個檔時的下載、建議的判定…）維持實心——一個畫面的實心色塊只剩主要動作。逐處的判斷在 2.2 節。
+- **D21 有顏色意思的選取用浮起的按鈕、保留顏色**：house-rules 的選項（F28：○ 綠、× 灰、※ 橘、其他主色）改成浮起的底＋那個顏色的框與字，不是實心；
+  淡底（success-soft）上的綠字在淺色、偶數列的底上只有 4.4，浮起的白底才 ≥ 4.5。scenario-cards 的類型色篩選與卡片上的類型切換改成類型色的淡底（`color-mix` 16%）＋類型色的框與字，和「全部」（`PRESSED_CLASS`）一致。
+- **D22 階段開放鈕照 `aria-pressed` 的意思**：scenario-timeline 的「開放／關閉」以前實心的是還沒開放的那一邊（動作的強調），但按鈕的 `aria-pressed` 是「開放中」；
+  改成開放中是按下的樣子，還沒開放的是一般按鈕（一列裡不再每一個都是實心）。

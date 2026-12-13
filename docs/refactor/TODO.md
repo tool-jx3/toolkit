@@ -17,10 +17,8 @@
 
 使用者同一天問「kiin 的介面質感都比較好，可以參考並學習嗎？」，看過研究報告後選「質感細節＋跟隨系統」（保留紫色與深淺兩套，第一次造訪照系統的深淺色），四批都做（只學做法，不搬 KIIN 的 CSS、圖示與文字；全部改在共用的 token 與元件）：
 
-- 第二批（2026-12-13 做完，等驗證；紀錄 `internal/2026-12-ui-polish.md` 第二批）留下的候選：
-  工具自己寫的選取還是實心主色——31 個工具 66 處 `variant={on ? 'primary' : 'secondary'}` 的切換鈕（room-zip 14、scenario-editor 6、relation-chart 6、floor-plan 4、anime-rig 4…）
-  改用 `Button` 的 `pressed`，8 個工具各 1 處 `bg-accent text-accent-contrast` 的選取（combat-tracker、house-rules、scenario-editor、plot-deck、scenario-cards、psd-studio、mystery-cast、prose-card）
-  改用 `RAISED_SELECTED`；工具自己寫的區塊標題（`text-sm font-semibold` 的卡片標題）改用 `SECTION_TITLE_CLASS`；給 `statusText` 的工具要不要另外給 `statusTone`（現在一律當失敗訊息、琥珀色的點）；
+- 第二批（2026-12-13 做完，等驗證；紀錄 `internal/2026-12-ui-polish.md` 第二批；工具自己寫的實心選取依主控追加一起改完了）留下的候選：
+  工具自己寫的區塊標題（`text-sm font-semibold` 的卡片標題）改用 `SECTION_TITLE_CLASS`；給 `statusText` 的工具要不要另外給 `statusTone`（現在一律當失敗訊息、琥珀色的點）；
   `Stepper` 目前步驟的實心號碼圓和第四批的步驟號碼一起看。
 - 第三批：工作台的點格底與作品陰影，先在 room-layout、handout-maker、world-map 試用。
 - 第四批：選填的新元件（區塊標題顯示目前的值、分頁的步驟號碼、頁首的匯出按鈕、統計小格、開頁的範本畫面），工具逐步採用。
