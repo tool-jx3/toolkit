@@ -1,0 +1,233 @@
+/**
+ * 線條抖動產生器的介面文字（繁中）。用詞照 DESIGN.md 第 5 節；新的詞見規格 D 項。
+ */
+import type { Backdrop, BoilMode, MaxSide, PresetId } from './model';
+
+export const S = {
+  undo: '復原',
+  redo: '重做',
+
+  image: {
+    title: '圖片',
+    drop: '放一張插圖或文字的圖',
+    dropHint: 'PNG（透明背景最好）、JPG、WebP、SVG；也可以拖到畫面任何地方或 Ctrl＋V 貼上',
+    sample: '用範例圖',
+    sampleName: '範例',
+    current: (name: string, w: number, h: number) =>
+      `${name || '（沒有名字）'}・原圖 ${w} × ${h} px`,
+    maxSide: '長邊上限',
+    maxSideHint: (w: number, h: number, pad: number) =>
+      pad
+        ? `作業大小 ${w} × ${h} px（去背的圖四周各留 ${pad} px，線晃出去也不會被切掉）。越大越細緻、也越慢。`
+        : `作業大小 ${w} × ${h} px。越大越細緻、也越慢。`,
+    maxSideNone: '放了圖之後才知道作業大小。越大越細緻、也越慢。',
+    sizes: {
+      512: '512 px（貼圖、輕量）',
+      800: '800 px（一般）',
+      1200: '1200 px（精細）',
+      1600: '1600 px（大圖）',
+      0: '原尺寸（最多 800 萬像素）',
+    } satisfies Record<MaxSide, string>,
+    loaded: (name: string) => `已放入「${name}」。`,
+    failed: (name: string) => `「${name}」讀不了，請換一張圖（PNG、JPG、WebP、SVG）。`,
+    rejected: '只收圖片檔。',
+    notSaved: '這張圖存不進瀏覽器（空間不足或不能用），這次可以用，重新整理之後就沒了。',
+    missing: '找不到上次的圖（可能已從這個瀏覽器清除），請重新放一張。',
+    loading: '圖片處理中…',
+    empty: '先放一張圖：插圖、立繪、文字的圖都可以（透明背景的 PNG 最好）。',
+  },
+
+  preset: {
+    title: '預設集',
+    hint: '一鍵套用一組參數。「鉛筆原畫」會把背景換成紙色，其他換成透明。',
+    names: {
+      soft: '輕抖輪廓',
+      sticker: '貼圖晃晃',
+      portrait: '細筆立繪',
+      retro: '錯版賽璐珞',
+      pencil: '鉛筆原畫',
+      burst: '情緒爆發',
+    } satisfies Record<PresetId, string>,
+    notes: {
+      soft: '只有輪廓輕輕抖，三張循環的基本款',
+      sticker: '整張大幅晃動，適合 Q 版貼圖與表情',
+      portrait: '臉不走樣，線條末端帶一點手繪感',
+      retro: '線與塗色各自偏移，像手塗的賽璐珞',
+      pencil: '照片或插圖變成手繪線稿再抖動',
+      burst: '粗獷的墨線震動，高潮與吶喊的鏡頭',
+    } satisfies Record<PresetId, string>,
+    reroll: '換一組亂數',
+    rerollHint: '線條抖動的樣子換一組（同樣的參數、不同的亂數）。',
+    seed: (n: number) => `亂數 #${n}`,
+    reset: '回到預設',
+    resetHint: '參數、背景與亂數回到開頁時的預設（圖片與固定筆刷不動）。',
+  },
+
+  mode: {
+    title: '模式與張數',
+    label: '模式',
+    names: {
+      outline: '輪廓優先',
+      whole: '全體抖動',
+      split: '手繪色偏',
+      lineart: '線稿化',
+    } satisfies Record<BoilMode, string>,
+    notes: {
+      outline: '只讓線條抖動，塗色的內部幾乎不動，臉不會走樣。',
+      whole: '整張一起抖，適合貼圖、文字標誌。',
+      split: '線與塗色分開抖，塗色會稍微偏出線外，像手塗的動畫。',
+      lineart: '照片或插圖變成手繪原畫的線，再讓線抖動；可以選墨色、留一點原本的顏色。',
+    } satisfies Record<BoilMode, string>,
+    frames: '張數',
+    framesHint: '一個循環畫幾張（越多越不規則）。',
+    framesUnit: '張',
+    fps: '每秒張數',
+    fpsHint: '播放與匯出的速度；只改這個不必重畫。',
+    fpsUnit: '張／秒',
+  },
+
+  line: {
+    title: '線條',
+    wobble: '抖動幅度',
+    wobbleHint: '線條描歪的距離。',
+    wave: '起伏的週期',
+    waveHint: '越小，線條彎曲得越細碎。',
+    grain: '筆尖的粗糙',
+    grainHint: '線上細細的顫動（墨水的粗糙感）。',
+    breath: '筆壓',
+    breathHint: '線寬一粗一細的呼吸感。',
+    sway: '紙的晃動',
+    swayHint: '整張紙每一張稍微錯開（定位孔的誤差）。',
+    focus: '輪廓集中度',
+    focusHint: '越高越只抖線條、越保護大片的塗色。',
+    shift: '色偏幅度',
+    shiftHint: '塗色偏出線外的距離。',
+    ink: '墨色',
+    inkSwatch: (hex: string) => `墨色 ${hex}`,
+    pickup: '線稿門檻',
+    pickupHint: '越小，越細的線也撿進來。',
+    tint: '保留原色',
+    tintHint: '在線稿底下留一點原本的顏色（淡彩）。',
+  },
+
+  brush: {
+    title: '固定筆刷',
+    hint: '塗上的地方不抖（例如眼睛、小字）。邊緣柔和地過渡。',
+    edit: '在預覽上塗',
+    editHint: '打開時預覽上會用藍色顯示固定的範圍，用滑鼠或手指塗。',
+    paint: '塗',
+    erase: '擦',
+    tool: '筆刷',
+    size: '粗細',
+    sizeHint: '以作業大小的 px 計。快捷鍵 [ 與 ]。',
+    soft: '柔邊',
+    softHint: '0 % 邊緣清楚、100 % 從中心就開始變淡。',
+    clear: '全部清除',
+    none: '還沒有固定的範圍。',
+    count: (n: number) => `已塗 ${n} 筆。`,
+    needImage: '先放一張圖。',
+  },
+
+  backdrop: {
+    title: '背景',
+    label: '背景',
+    names: {
+      clear: '透明',
+      paper: '紙色',
+      white: '白',
+      color: '指定顏色',
+    } satisfies Record<Backdrop, string>,
+    color: '背景色',
+    hint: '透明的 GIF 只有完全透明與不透明兩種；影片沒有透明，透明時鋪紙色。',
+  },
+
+  preview: {
+    label: '抖動的預覽',
+    frameButtons: '一張一張看',
+    frameButton: (i: number) => `第 ${i} 張`,
+    onion: '洋蔥皮',
+    onionHint: '把前一張（紅）與後一張（藍）淡淡疊在底下。',
+    original: '按住看原圖',
+    rendering: '產生中…',
+    info: (w: number, h: number, ms: number | null) =>
+      ms === null ? `${w} × ${h} px` : `${w} × ${h} px・一組約 ${Math.round(ms)} ms`,
+    failed: (msg: string) => `畫不出來：${msg}`,
+  },
+
+  exp: {
+    title: '匯出',
+    formats: {
+      gif: { label: 'GIF', description: '到處都能用；透明只有全透明與不透明兩種、256 色。' },
+      apng: {
+        label: 'APNG',
+        description: '全彩、半透明的邊緣也漂亮的動圖（CCFOLIA、Discord 都能用）。',
+      },
+      webp: { label: 'WebP', description: '全彩、半透明、檔案通常最小的動圖。' },
+      video: { label: '影片', description: '循環播放幾秒的影片（社群貼文、剪輯用；沒有透明）。' },
+      zip: {
+        label: '連番 PNG（ZIP）',
+        description: '每一張一個透明 PNG，給剪輯軟體、動畫軟體用。',
+      },
+      sheet: { label: '精靈圖', description: '所有張橫排成一張 PNG（遊戲、網頁動畫用）。' },
+    },
+    seconds: '影片長度',
+    secondsUnit: (n: number) => `${n} 秒`,
+    secondsHint: '同一組畫面循環播到這個長度。',
+    noVideo: '這個瀏覽器不能把畫面編成影片，請改用 Chrome、Edge 或 Firefox 的新版。',
+    videoFailed: '影片編碼失敗，請改用 Chrome 或 Edge 再試一次。',
+    fixedFps: '在「模式與張數」改每秒張數。',
+    needImage: '先放一張圖才能匯出。',
+    baseName: '線條抖動',
+    sheetName: '精靈圖',
+    details: {
+      frames: '張數',
+      framesValue: (n: number, fps: number) => `${n} 張・每秒 ${fps} 張`,
+      size: '大小',
+      seconds: '長度',
+      layout: '排法',
+      layoutValue: (n: number, w: number) => `橫排 ${n} 格・每格寬 ${w} px`,
+    },
+    zipInfo: (n: number, fps: number, w: number, h: number) =>
+      `線條抖動產生器的連番 PNG\n張數：${n}\n每秒張數：${fps}\n每張大小：${w} × ${h} px\n`,
+  },
+
+  project: {
+    newer: '這是較新版本的網站存的專案檔，請重新整理頁面或用最新版開啟。',
+    bad: '這個專案檔的內容讀不懂。',
+    missingImage: '專案檔裡少了圖片，或圖片讀不了。',
+    notSaved: '圖片存不進瀏覽器，這次可以用，重新整理之後就沒了。',
+    resetLabel: '全部重來…',
+    resetConfirm: '全部重來',
+    resetTitle: '全部重來？',
+    resetText: '圖片、固定筆刷與所有設定都會回到預設（可以用「復原」找回設定，圖片要重新放）。',
+  },
+
+  keys: {
+    playback: '播放',
+    edit: '編輯',
+    view: '預覽',
+    brush: '固定筆刷',
+    toggleBrush: '在預覽上塗（開／關）',
+    paint: '筆刷：塗',
+    erase: '筆刷：擦',
+    smaller: '筆刷變細',
+    bigger: '筆刷變粗',
+    onion: '洋蔥皮（開／關）',
+    prev: '上一張（暫停）',
+    next: '下一張（暫停）',
+    reroll: '換一組亂數',
+    paste: '貼上圖片',
+    export: '匯出',
+    undo: '復原',
+    redo: '重做',
+  },
+
+  usage: [
+    '放一張圖（選檔、拖到畫面上或 Ctrl＋V 貼上），或先按「用範例圖」試試。',
+    '從「預設集」挑一組，再用「模式與張數」「線條」細調；「換一組亂數」換一種抖法。',
+    '眼睛、小字這些不想抖的地方：打開「固定筆刷」的「在預覽上塗」，在預覽上塗一塗。',
+    '預覽可以暫停、一張一張看、開洋蔥皮、按住看原圖。',
+    '選格式匯出：GIF、APNG、WebP、影片、連番 PNG（ZIP）、精靈圖。全部在瀏覽器裡處理，圖不會上傳。',
+    '設定、圖片與固定筆刷自動存在這個瀏覽器；「專案」可以存成專案檔帶到別台電腦。',
+  ],
+} as const;

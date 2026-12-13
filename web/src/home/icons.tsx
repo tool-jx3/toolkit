@@ -20,6 +20,7 @@ import {
   Compass,
   Contact,
   Crop,
+  createLucideIcon,
   Dices,
   Drama,
   Earth,
@@ -109,6 +110,25 @@ import {
   Zap,
 } from 'lucide-react';
 
+/**
+ * 線條抖動產生器（line-boil）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 手繪的歪圓、裡面一道波浪線，四個角的短線表示一直在抖。
+ */
+const LineBoil = createLucideIcon('line-boil', [
+  [
+    'path',
+    {
+      d: 'M12 5.5c3.8-.2 6.6 2.7 6.4 6.3-.2 3.7-3 6.5-6.6 6.4-3.7-.1-6.4-3-6.3-6.6.1-3.4 2.8-6 6.5-6.1Z',
+      key: 'outline',
+    },
+  ],
+  ['path', { d: 'M9.3 12c.9-1 1.8-1 2.7 0s1.8 1 2.7 0', key: 'wave' }],
+  ['path', { d: 'm4.3 5.3-1.5-1.5', key: 'tl' }],
+  ['path', { d: 'm19.7 5.3 1.5-1.5', key: 'tr' }],
+  ['path', { d: 'm4.3 18.7-1.5 1.5', key: 'bl' }],
+  ['path', { d: 'm19.7 18.7 1.5 1.5', key: 'br' }],
+]);
+
 const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
@@ -140,6 +160,7 @@ const ICONS: Record<string, LucideIcon> = {
   'emotion-maker': Smile,
   'anime-rig': ScanFace,
   'token-maker': Coins,
+  'line-boil': LineBoil,
   /* G4 OBS 疊加 */
   'status-bar': Gauge,
   'chat-window': MessagesSquare,
