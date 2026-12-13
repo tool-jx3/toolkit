@@ -1,11 +1,18 @@
 /**
- * 「故事」分頁（規格 F80～F83、F100～F102）：導入、結局（兩人共用或各自）、號碼鎖與開鎖的演出（可以預覽）、
- * 最直接的提示、GM 備忘。導入與結局也會放進玩家的 HTML（結局加密，號碼對了才看得到）。
+ * 「故事」分頁（規格 F80～F83、F100～F102、F115）：導入、結局（兩人共用或各自）、號碼鎖與開鎖的演出（可以預覽）、
+ * UV 隱形墨水（每人一則）、最直接的提示、GM 備忘。導入與結局也會放進玩家的 HTML（結局加密，號碼對了才看得到）。
  */
 import { Play } from 'lucide-react';
 import { type CSSProperties, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Button, Dialog, Field, Notice, Section, Segmented, Select, Toggle } from '@/ui';
-import { setAutoUnlock, setEffect, setEnding, setSeparateEndings, setStory } from './actions';
+import {
+  setAutoUnlock,
+  setEffect,
+  setEnding,
+  setSeparateEndings,
+  setStory,
+  setUv,
+} from './actions';
 import { TextField } from './fields';
 import { EFFECT_KINDS, type EffectKind, LIMITS, SIDES, type Side, sideLetter } from './model';
 import { FIELD_IDS } from './puzzle';
@@ -81,6 +88,7 @@ function EffectPreview({
 
 export function StoryTab() {
   const st = useDoc((s) => s.data.story);
+  const uv = useDoc((s) => s.data.uv);
   const [preview, setPreview] = useState<Side | null>(null);
   const closePreview = useCallback((v: boolean) => {
     if (!v) setPreview(null);
@@ -160,6 +168,24 @@ export function StoryTab() {
             </Button>
           ))}
         </div>
+      </Section>
+      <Section title={S.story.uvTitle} persistKey="era-map-puzzle:uv" description={S.story.uvLead}>
+        {SIDES.map((s) => (
+          <Field
+            key={s}
+            label={S.story.uvFor(sideLetter(s))}
+            hint={S.story.uvHint}
+            id={FIELD_IDS.uv(s)}
+          >
+            <TextField
+              rows={2}
+              value={uv[s]}
+              max={LIMITS.uv}
+              onChange={(v) => setUv(s, v)}
+              data-testid={`uv-${s}`}
+            />
+          </Field>
+        ))}
       </Section>
       <Section title={S.story.gmTitle} persistKey="era-map-puzzle:gm">
         <Field label={S.story.hint} hint={S.story.hintHint}>

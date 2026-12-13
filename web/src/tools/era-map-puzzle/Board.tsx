@@ -4,12 +4,15 @@
  * 縮放與平移用共用的 PanZoomViewport（滾輪、按鈕、0 符合畫面、空白鍵或中鍵或手形拖曳、兩指）。
  *
  * 牌以外的部分（底）每一邊快取成一張畫布（題目、字型、圖片、解析度不變時沿用），牌每一格直接畫。
+ * 第三批：跨時代的記號每一格畫在牌的下面（跟著拖曳中的牌走）；老化（日曬、污漬、摺痕）另外快取成透明的一層蓋在牌上面；
+ * 「UV 燈」開著時整張照 UV 版畫（匯出的 UV 版同一段程式）。
  */
-import { Hand, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
+import { Flashlight, Hand, Maximize, ZoomIn, ZoomOut } from 'lucide-react';
 import { type ReactNode, useCallback, useMemo, useRef } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { makeCanvas } from '@/core/image';
-import { COARSE_POINTER, IconButton, Segmented, useMediaQuery } from '@/ui';
+import type { PaperCache } from '@/core/paperAging';
+import { Button, COARSE_POINTER, IconButton, Segmented, useMediaQuery } from '@/ui';
 import {
   type PanZoomView,
   PanZoomViewport,
@@ -18,6 +21,8 @@ import {
   type ViewportPointer,
 } from '@/ui/PanZoomViewport';
 import { placePin } from './actions';
+import { drawCrossMarks } from './crossMarks';
+import { drawFinishAging, finishAged } from './finish';
 import { useFontTick } from './fonts';
 import { mapAssets } from './images';
 import {
@@ -50,7 +55,8 @@ import {
 import { type Ctx, drawCards, drawSheetBase, type MapBitmap } from './render';
 import { patchView, type ShowMode, useDoc, useView, viewNow } from './store';
 import { S } from './strings';
-import { sheetColors } from './themes';
+import { darkPaper, sheetColors } from './themes';
+import { drawUvLight } from './uv';
 
 /** 兩張地圖之間的間隔（整張圖的 px） */
 const GAP = 80;
@@ -119,6 +125,7 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
   const selected = useView((s) => s.data.selected);
   const selSide = useView((s) => s.data.selSide);
   const hand = useView((s) => s.data.hand);
+  const uv = useView((s) => s.data.uv);
   const tick = useFontTick((s) => s.tick);
   const coarse = useMediaQuery(COARSE_POINTER);
   const ids = useMemo(() => docImageIds(puzzle), [puzzle]);
@@ -130,6 +137,12 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
     { key: '', canvas: null },
     { key: '', canvas: null },
   ]);
+  /** 老化的那一層（透明；每一邊一張）與焦邊的快取 */
+  const agingCache = useRef<{ key: string; canvas: HTMLCanvasElement | OffscreenCanvas | null }[]>([
+    { key: '', canvas: null },
+    { key: '', canvas: null },
+  ]);
+  const paperCache = useRef<PaperCache>(new Map());
   const code = useMemo(() => fileCodeOf(puzzle), [puzzle]);
   const cards = useMemo(() => buildCards(puzzle), [puzzle]);
   const check = useMemo(() => checkPuzzle(puzzle), [puzzle]);
@@ -155,6 +168,7 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
         puzzle.map.images[s]?.id ?? '',
         image ? 1 : 0,
         puzzle.map.tint,
+        puzzle.paper.finish[s].texture,
         sheetPlay(puzzle, s),
         readsOf(puzzle, s),
         tick,
@@ -175,6 +189,28 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
       return canvas;
     },
     [puzzle, code, tick, imageFor],
+  );
+
+  const agingOf = useCallback(
+    (s: Side, res: number) => {
+      const f = puzzle.paper.finish[s];
+      if (!finishAged(f)) return null;
+      const key = JSON.stringify([f, res]);
+      const slot = agingCache.current[s];
+      if (slot.key === key && slot.canvas) return slot.canvas;
+      const canvas =
+        slot.canvas && slot.canvas.width === Math.round(SHEET_W * res)
+          ? slot.canvas
+          : makeCanvas(Math.round(SHEET_W * res), Math.round(SHEET_H * res));
+      const ctx = canvas.getContext('2d') as Ctx;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(res, res);
+      drawFinishAging(ctx, f, paperCache.current);
+      agingCache.current[s] = { key, canvas };
+      return canvas;
+    },
+    [puzzle],
   );
 
   const draw = useCallback(
@@ -202,8 +238,21 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
         ctx.save();
         ctx.translate(o.x, o.y);
         ctx.scale(k, k);
+        drawCrossMarks(ctx, puzzle, s, darkPaper(puzzle, s), at);
         drawCards(ctx, puzzle, s, cards as [CardFace[], CardFace[]], at);
         ctx.restore();
+        const aging = agingOf(s, res);
+        if (aging) ctx.drawImage(aging, o.x, o.y, SHEET_W * k, SHEET_H * k);
+        if (uv) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(o.x, o.y, SHEET_W * k, SHEET_H * k);
+          ctx.clip();
+          ctx.translate(o.x, o.y);
+          ctx.scale(k, k);
+          drawUvLight(ctx, puzzle, s, at);
+          ctx.restore();
+        }
         /* 原位的虛線框（拖曳中、吸附開著時） */
         if (dr && viewNow().snap && (!puzzle.pins.b || dr.side === s)) {
           const [hu, hv] = homePin(puzzle, s, dr.place);
@@ -252,7 +301,7 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
         wrap.current.dataset.scale = String(Math.round(k * 1000) / 1000);
       }
     },
-    [puzzle, show, cards, check, selected, selSide, baseOf],
+    [puzzle, show, cards, check, selected, selSide, baseOf, agingOf, uv],
   );
 
   const beginDrag = useCallback(
@@ -377,6 +426,17 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
           onClick={() => patchView({ hand: !hand })}
           data-testid="hand-tool"
         />
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={<Flashlight />}
+          aria-pressed={uv}
+          title={S.board.uvAria}
+          onClick={() => patchView({ uv: !uv })}
+          data-testid="uv-tool"
+        >
+          {S.board.uv}
+        </Button>
         {toolbarExtra}
       </div>
       <div
@@ -392,6 +452,7 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
         data-size={puzzle.pins.size}
         data-pins={JSON.stringify(SIDES.map((s) => pinsOf(puzzle, s)))}
         data-linked={puzzle.pins.b ? 'false' : 'true'}
+        data-uv={uv ? 'true' : 'false'}
       >
         <PanZoomViewport
           ref={(h) => {

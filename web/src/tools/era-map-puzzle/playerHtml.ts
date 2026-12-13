@@ -4,6 +4,7 @@
  *
  * - 玩家的 HTML（A、B 各一）：自己的地圖（可以放大、拖曳、點牌看內容）、開場、怎麼玩（地圖下方玩法的文字版）、
  *   號碼鎖（有的話；結局加密放在裡面）、提示 2 段（一段一段打開）。不放答案、路線、對方的地圖、GM 備忘。
+ *   第三批：那一位有隱形訊息時多一張 UV 版的地圖與「UV 燈」切換（淡入淡出；減少動態時直接換）。
  * - 對照頁：兩張地圖疊在一起或並排、可以換成解答圖標出路線、兩人的結局（解開之後才給）。
  *
  * 這裡是純函式：圖片網址、加密的內容由呼叫端給（exporting.ts 在瀏覽器裡畫圖、加密）。
@@ -100,6 +101,12 @@ function playerCss(scope: string): string {
     `${s} .ep-hint .ep-btn{width:100%;text-align:left}`,
     `${s} .ep-hint .ep-btn[aria-expanded="true"]{border-color:var(--ep-accent)}`,
     `${s} .ep-hint p{padding:8px 4px 0}`,
+    `${s} .ep-uvimg{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}`,
+    `${s}.is-uv .ep-uvimg{opacity:1;visibility:visible;transition:opacity .5s ease}`,
+    `${s} .ep-uvbtn{margin-right:auto}`,
+    `${s} .ep-uvbtn[aria-pressed="true"]{background:#24104a;border-color:#39f59a;color:#b9ffd8}`,
+    `${s}.is-uv .ep-read{border-color:#39f59a}`,
+    `@media (prefers-reduced-motion:reduce){${s} .ep-uvimg,${s}.is-uv .ep-uvimg{transition:none}}`,
     `${s} [hidden]{display:none!important}`,
     `${s} .ep-dialog{padding:0;border:0;border-radius:14px;width:min(92vw,520px);max-height:88dvh;background:transparent;color:var(--ep-ink);overflow:hidden}`,
     `${s} .ep-dialog[open]{display:flex;flex-direction:column}`,
@@ -117,6 +124,8 @@ export interface PlayerHtmlInput {
   code: string;
   /** 這一邊的地圖（PNG 的 data URL） */
   sheetSrc: string;
+  /** UV 版的地圖（PNG 的 data URL；沒有隱形訊息時 null） */
+  uvSrc?: string | null;
   /** 加密的結局（沒有號碼鎖時 null） */
   sealed: SealedText | null;
   id?: string;
@@ -128,6 +137,7 @@ export function buildPlayerHtml({
   side,
   code,
   sheetSrc,
+  uvSrc = null,
   sealed,
   id = widgetId('ep'),
 }: PlayerHtmlInput): string {
@@ -161,8 +171,8 @@ export function buildPlayerHtml({
 <header class="ep-head"><span class="ep-badge" aria-hidden="true">${L}</span><div><p class="ep-kicker">${escapeHtml(S.player.kicker(code, L, era))}</p><h1 class="ep-title">${escapeHtml(title)}</h1></div></header>
 <div class="ep-grid">
 <section class="ep-mapcol" aria-labelledby="${id}-maph"><h2 id="${id}-maph" class="ep-kicker">${escapeHtml(S.player.mapTitle(L, era))}</h2>
-<div class="ep-zoom" role="group" aria-label="${escapeHtmlAttr(S.player.zoomGroup)}"><button type="button" class="ep-btn" data-ep="zout" aria-label="${escapeHtmlAttr(S.player.zoomOut)}">−</button><output data-ep="zval">100%</output><button type="button" class="ep-btn" data-ep="zin" aria-label="${escapeHtmlAttr(S.player.zoomIn)}">＋</button><button type="button" class="ep-btn" data-ep="zfit">${escapeHtml(S.player.zoomFit)}</button></div>
-<div class="ep-view" data-ep="view" tabindex="0" role="group" aria-label="${escapeHtmlAttr(S.player.viewLabel)}"><div class="ep-layer" data-ep="layer"><img src="${sheetSrc}" width="${SHEET_W}" height="${SHEET_H}" alt="${escapeHtmlAttr(S.player.mapAlt(L, title, era))}" draggable="false">${spots}</div></div>
+<div class="ep-zoom" role="group" aria-label="${escapeHtmlAttr(S.player.zoomGroup)}">${uvSrc ? `<button type="button" class="ep-btn ep-uvbtn" data-ep="uvbtn" aria-pressed="false">${escapeHtml(S.player.uv)}</button>` : ''}<button type="button" class="ep-btn" data-ep="zout" aria-label="${escapeHtmlAttr(S.player.zoomOut)}">−</button><output data-ep="zval">100%</output><button type="button" class="ep-btn" data-ep="zin" aria-label="${escapeHtmlAttr(S.player.zoomIn)}">＋</button><button type="button" class="ep-btn" data-ep="zfit">${escapeHtml(S.player.zoomFit)}</button></div>
+<div class="ep-view" data-ep="view" tabindex="0" role="group" aria-label="${escapeHtmlAttr(S.player.viewLabel)}"><div class="ep-layer" data-ep="layer"><img src="${sheetSrc}" width="${SHEET_W}" height="${SHEET_H}" alt="${escapeHtmlAttr(S.player.mapAlt(L, title, era))}" draggable="false">${uvSrc ? `<img class="ep-uvimg" data-ep="uvimg" src="${uvSrc}" width="${SHEET_W}" height="${SHEET_H}" alt="" draggable="false">` : ''}${spots}</div></div>
 <p class="ep-read" data-ep="read" aria-live="polite">${escapeHtml(S.player.readIdle)}</p>
 </section>
 <div class="ep-side">
@@ -178,6 +188,7 @@ ${lockCard}
     lock: sealed,
     effect: d.story.effect,
     maxZoom: PLAYER_MAX_ZOOM,
+    uv: uvSrc ? { read: S.player.uvRead(d.uv[side].trim()), idle: S.player.readIdle } : null,
     labels: {
       zoom: S.player.zoomValue,
       length: S.player.lockLength(n),

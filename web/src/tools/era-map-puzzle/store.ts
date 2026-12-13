@@ -56,13 +56,15 @@ export type TabId = 'puzzle' | 'places' | 'map' | 'story';
 export const TAB_IDS: readonly TabId[] = ['puzzle', 'places', 'map', 'story'];
 export type ShowMode = 'both' | 'a' | 'b';
 export const SHOW_MODES: readonly ShowMode[] = ['both', 'a', 'b'];
-export type ExportFormatId = 'sheets' | 'answer' | 'players' | 'after' | 'bundle';
+export type ExportFormatId = 'sheets' | 'answer' | 'players' | 'after' | 'bundle' | 'uv' | 'rooms';
 export const EXPORT_FORMATS: readonly ExportFormatId[] = [
   'sheets',
   'answer',
   'players',
   'after',
   'bundle',
+  'uv',
+  'rooms',
 ];
 
 export interface ViewState {
@@ -76,6 +78,8 @@ export interface ViewState {
   snap: boolean;
   /** 手形：在牌上也拖曳平移 */
   hand: boolean;
+  /** 預覽用 UV 燈照（第三批） */
+  uv: boolean;
   exportFormat: ExportFormatId;
   /** 匯出的倍率（1＝1440 × 1656） */
   exportScale: number;
@@ -94,6 +98,7 @@ const VIEW_DEFAULT: ViewState = {
   selSide: 0,
   snap: true,
   hand: false,
+  uv: false,
   exportFormat: 'sheets',
   exportScale: 1,
 };
@@ -110,6 +115,7 @@ export const useView = createPreviewStore<ViewState>(TOOL_ID, VIEW_DEFAULT);
     selSide: v.selSide === 1 ? 1 : 0,
     snap: v.snap !== false,
     hand: false,
+    uv: v.uv === true,
     exportFormat: EXPORT_FORMATS.includes(v.exportFormat as ExportFormatId)
       ? (v.exportFormat as ExportFormatId)
       : 'sheets',

@@ -1,12 +1,13 @@
 /**
- * 地圖用到的字型：思源宋體（標題、時代名、房間名）、思源黑體（規則、牌上的小字）、Roboto Mono（數字與 FILE 代碼）。
- * 只下載用到的字；載入好之後 tick 加 1，預覽重畫（底的快取以 tick 為鍵的一部分）。
+ * 地圖用到的字型：思源宋體（標題、時代名、房間名）、思源黑體（規則、牌上的小字）、Roboto Mono（數字與 FILE 代碼）；
+ * 第三批加芫荽（Iansui，手寫字：便利貼上的字、UV 隱形訊息），只在有這些字時載入。
+ * CCFOLIA 房間的說明板（room.ts）的字也一起。只下載用到的字；載入好之後 tick 加 1，預覽重畫（底的快取以 tick 為鍵的一部分）。
  */
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { ensureFont } from '@/core/fonts';
 import { type Doc, SIDES } from './model';
-import { hintLines, sheetPlay } from './puzzle';
+import { hintLines, roomGuide, sheetPlay } from './puzzle';
 import { S } from './strings';
 
 export const useFontTick = create<{ tick: number }>(() => ({ tick: 0 }));
@@ -35,22 +36,40 @@ function sheetText(d: Doc): string {
     S.sheet.gmSteps([1, 2]),
     S.sheet.side('A'),
     S.sheet.empty,
+    ...SIDES.flatMap((side) => roomGuide(d, side)),
+    S.room.board.side('A'),
+    S.room.board.side('B'),
+    S.room.board.foot,
   ].join('');
+}
+
+/** 手寫字（芫荽）要寫的字：便利貼與 UV 訊息（都沒有時空字串） */
+function handText(d: Doc): string {
+  const notes = d.marks.list.filter((m) => m.kind === 'note').map((m) => m.text);
+  return [...notes, ...d.uv].join('').replace(/\s+/g, '');
 }
 
 const FAMILIES: readonly { family: string; weights: readonly number[] }[] = [
   { family: 'Noto Serif TC', weights: [600, 700] },
   { family: 'Noto Sans TC', weights: [500, 600, 700] },
   { family: 'Roboto Mono', weights: [600, 700] },
+  { family: 'Iansui', weights: [400] },
 ];
 
 /** 確保字型都載入（新的字型或新的字才載）；全部好了之後 tick 加 1 */
 export async function ensureSheetFonts(d: Doc): Promise<void> {
   const chars = [...new Set(Array.from(sheetText(d)))].sort().join('');
+  const hand = [...new Set(Array.from(handText(d)))].sort().join('');
   const jobs: Promise<boolean>[] = [];
   for (const { family, weights } of FAMILIES)
     for (const w of weights) {
-      const text = family === 'Roboto Mono' ? 'FILE0123456789ACDEGHJKMNPQRTUVWXY' : chars;
+      const text =
+        family === 'Roboto Mono'
+          ? 'FILE0123456789ACDEGHJKMNPQRTUVWXY'
+          : family === 'Iansui'
+            ? hand
+            : chars;
+      if (!text) continue;
       const key = `${family}|${w}|${text}`;
       if (loads.has(key)) continue;
       const p = ensureFont(family, w, text, { timeoutMs: 6000 }).catch(() => false);

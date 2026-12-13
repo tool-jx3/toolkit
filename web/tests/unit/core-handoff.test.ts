@@ -4,6 +4,7 @@
  * 先開分頁、後送資料（主控追加）：交接編號、等那一筆（晚到、寄件的分頁說還在準備、失敗、等不到）；
  * 分頁之間的通知用 Node 內建的 BroadcastChannel（同一個程序裡的兩個頻道物件互相收得到）。
  * `meta.rooms`（2026-10-29，floor-plan F271 → map-fx F85）：房間的範圍的讀法（看不懂的略過）。
+ * `meta.pair`（2026-12-13，floor-plan F344 → era-map-puzzle F117）：一次送兩張圖時的第二張。
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -37,6 +38,7 @@ const {
   hasHandoff,
   purgeHandoffs,
   readHandoffId,
+  readHandoffPair,
   readHandoffRooms,
   sendHandoff,
   takeHandoff,
@@ -219,5 +221,35 @@ describe('meta.rooms：圖上的房間範圍（2026-10-29，floor-plan F271、ma
     expect(readHandoffRooms({ rooms: { width: 0, height: 10, list: [] } })).toBeNull();
     expect(readHandoffRooms({ rooms: { width: 10, height: 10, list: 'x' } })).toBeNull();
     expect(readHandoffRooms({ rooms: [] })).toBeNull();
+  });
+});
+
+describe('meta.pair：一次送兩張圖（2026-12-13，floor-plan F344、era-map-puzzle F117）', () => {
+  it('第二張的 Blob、名字、房間讀得回來，存進去再拿出來也一樣；沒有或不是 Blob 時 null', async () => {
+    const rooms = { width: 100, height: 50, list: [{ name: '店之間', x: 0, y: 0, w: 40, h: 50 }] };
+    const second = blob();
+    expect(
+      await sendHandoff({
+        to: 'era-map-puzzle',
+        from: 'floor-plan',
+        name: '町家_PL_事件後',
+        blob: blob(),
+        meta: { rooms, pair: { name: '町家_PL_事件前', blob: second, rooms } },
+      }),
+    ).toBe(true);
+    const h = await takeHandoff('era-map-puzzle');
+    const pair = readHandoffPair(h?.meta);
+    expect(pair?.name).toBe('町家_PL_事件前');
+    expect(pair?.blob).toBe(second);
+    expect(pair?.rooms).toEqual(rooms);
+    expect(readHandoffRooms(h?.meta)).toEqual(rooms);
+    expect(readHandoffPair({ pair: { name: 'x', blob: 'not a blob' } })).toBeNull();
+    expect(readHandoffPair({ rooms })).toBeNull();
+    expect(readHandoffPair(undefined)).toBeNull();
+    expect(readHandoffPair({ pair: { blob: second } })).toEqual({
+      name: '',
+      blob: second,
+      rooms: null,
+    });
   });
 });

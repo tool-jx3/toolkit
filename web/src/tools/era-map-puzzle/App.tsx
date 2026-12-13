@@ -33,6 +33,7 @@ import {
 import { nudgePin } from './actions';
 import { boardHandle } from './Board';
 import { useSheetFonts } from './fonts';
+import { PlanHandoff } from './handoff';
 import { IMAGE_ACCEPT } from './images';
 import { addImages, imagesNotice, MapTab } from './MapTab';
 import { DATA_VERSION, docImageIds, normalizeDoc, TOOL_ID } from './model';
@@ -295,7 +296,13 @@ export function App() {
           <Settings />
         </div>
       }
-      preview={<Preview />}
+      preview={
+        <div className="flex min-w-0 flex-col gap-3">
+          {/* 室內平面圖產生器送來的圖（F117）：「正在接收…」放在預覽的上面 */}
+          <PlanHandoff />
+          <Preview />
+        </div>
+      }
     />
   );
 }

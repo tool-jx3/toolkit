@@ -3,18 +3,23 @@
  * 1. 霧鐘館的留聲機：洋樓、同一個紋章、4 位數、A 先開口；
  * 2. 舊宿舍的門禁時間：學校、時之痕跡、5 位數、B 先開口、各自的結局；
  * 3. 山線小站的電報機：車站、只看位置、6 位數、A 先開口；
- * 4. 照相館的寄件盒（演出範例，第二批）：洋樓、同一個紋章、4 位數、B 先開口、各自的結局、開鎖的演出「信封」。
+ * 4. 照相館的寄件盒（演出範例，第二批）：洋樓、同一個紋章、4 位數、B 先開口、各自的結局、開鎖的演出「信封」；
+ *    第三批加上 B 的舊紙（羊皮紙、日曬、污漬、十字折）、A 的高級紙、跨時代的記號（B→A：便利貼、紅圈、雨漬）、兩則 UV 訊息。
  * 假的數字與「下一個」用固定的種子產生，所以每次開範例都一樣（視覺基準與 FILE 代碼固定）。
  * 另有「空白題目」：答案、房間名都是空的，路線與假的數字用亂數。
  */
 import {
+  blankFinish,
   type ClueKind,
   copyPins,
   type Doc,
   defaultPins,
   type EffectKind,
   newSalt,
+  PLACE_INDEXES,
+  type PlaceMark,
   type PlanKind,
+  type SheetFinish,
   SIZE_DEFAULT,
   type Side,
   TINT_DEFAULT,
@@ -40,6 +45,10 @@ interface SampleSpec {
   notes: string;
   /** 開鎖的演出（不給＝不演出） */
   effect?: EffectKind;
+  /** 第三批：紙質與老化（不給＝原色、沒有老化）、跨時代的記號（B→A）、UV 隱形墨水 */
+  finish?: [SheetFinish, SheetFinish];
+  marks?: Partial<Record<number, PlaceMark>>;
+  uv?: [string, string];
 }
 
 const SPECS: readonly SampleSpec[] = [
@@ -158,8 +167,18 @@ const SPECS: readonly SampleSpec[] = [
       '盒子打開了。你把相片交給在門口等了一整天的客人，他笑著說：「底片你留著，五十年後會有人來拿。」觀景窗那頭的快門，輕輕響了最後一次。',
     ],
     notes:
-      '演出範例：玩家的 HTML 有號碼鎖，開鎖的演出是「信封」，A、B 看到的結局不同。先開口的是 B，第一個數字由 A 念。',
+      '演出範例：玩家的 HTML 有號碼鎖，開鎖的演出是「信封」，A、B 看到的結局不同。先開口的是 B，第一個數字由 A 念。1974 年的地圖是舊紙；B 留下的便利貼、紅圈、雨漬，在 A 的地圖上只剩痕跡。兩人各有一則 UV 訊息。',
     effect: 'envelope',
+    finish: [
+      { texture: 'fine', sun: 0, stain: 0, fold: 'none', seed: 2026 },
+      { texture: 'parchment', sun: 55, stain: 35, fold: 'cross', seed: 1974 },
+    ],
+    marks: {
+      1: { kind: 'note', text: '紅燈要關' },
+      3: { kind: 'circle', text: '' },
+      5: { kind: 'rain', text: '' },
+    },
+    uv: ['吧台最下面那塊木板是活動的。', '老闆把備用鑰匙藏在暗房的紅燈後面。'],
   },
 ];
 
@@ -177,7 +196,21 @@ function fromSpec(spec: SampleSpec): Doc {
     decoys: randomDecoys(seededRand(spec.seed)),
     map: { plan: spec.plan, images: [null, null], tint: TINT_DEFAULT },
     pins: { size: SIZE_DEFAULT, a: start, b: null, homes: [copyPins(start), copyPins(start)] },
-    paper: { theme: spec.theme, swapped: false },
+    paper: {
+      theme: spec.theme,
+      swapped: false,
+      finish: spec.finish
+        ? [{ ...spec.finish[0] }, { ...spec.finish[1] }]
+        : [blankFinish(11), blankFinish(12)],
+    },
+    marks: {
+      from: 1,
+      list: PLACE_INDEXES.map((i) => ({
+        kind: spec.marks?.[i]?.kind ?? 'none',
+        text: spec.marks?.[i]?.text ?? '',
+      })),
+    },
+    uv: spec.uv ? [...spec.uv] : ['', ''],
     story: {
       intro: spec.intro,
       ending: spec.ending,
