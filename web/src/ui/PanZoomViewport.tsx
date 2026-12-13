@@ -13,6 +13,8 @@
  * - pinch（選填，觸控）：兩指捏合縮放、兩指滑動平移（開始時兩指中點下的點跟著中點走）；第二指放上去時，一指的拖曳
  *   以 onCancel('pinch') 取消（工具把拖到一半的物件放回原位）；捏合後剩下的手指全部離開前不開始新的操作。
  *   height-board 跟進原作 2026-10 更新時新增，不給時行為不變。
+ * - 工作台（選填，介面質感第三批 2026-12-13）：`surface="desk"` 盤面的底是工作台（`--desk`＋很淡的點格，固定在畫面上），
+ *   `sheet`（世界座標）底下畫作品的陰影（`--sheet-shadow`），和畫布同一格更新位置；工具作畫時只畫作品、不要鋪滿畫布。
  *
  * ```tsx
  * const vp = useRef<PanZoomViewportHandle>(null);
@@ -151,8 +153,19 @@ export interface PanZoomViewportProps {
    * height-board 跟進原作 2026-10 更新時新增，不給時行為不變。
    */
   pinch?: boolean;
-  /** 盤面背景（預設白色，與匯出一致） */
+  /** 盤面背景（預設白色，與匯出一致）；surface="desk" 時不用 */
   background?: string;
+  /**
+   * 盤面的底（介面質感第三批，2026-12-13，選填）：'desk' 時是工作台——比面板深一階的底（`--desk`）＋很淡的點格，
+   * 點固定在畫面上、不跟著平移縮放（`background` 不用）。作畫時只畫作品、不要鋪滿整個畫布：沒畫到的地方透出工作台。
+   * 不給時和以前相同。
+   */
+  surface?: 'desk';
+  /**
+   * 作品的範圍（世界座標；surface="desk" 時才用，選填）：在這個範圍底下畫作品的陰影（`--sheet-shadow`，
+   * 一個 DOM 元素，和畫布在同一格更新位置，平移、縮放時跟著作品）。不給時沒有陰影。
+   */
+  sheet?: Box | null;
   'aria-label'?: string;
   className?: string;
   ref?: Ref<PanZoomViewportHandle>;
@@ -208,10 +221,15 @@ export function PanZoomViewport({
   pinch = false,
   extend,
   background = '#ffffff',
+  surface,
+  sheet,
   className,
   ref,
   ...rest
 }: PanZoomViewportProps) {
+  const desk = surface === 'desk';
+  /* 作品的陰影（工作台才有）：作畫時順便放到作品的位置 */
+  const sheetEl = useRef<HTMLDivElement>(null);
   const [innerZoom, setInnerZoom] = useState(defaultZoom);
   const zoom = zoomProp ?? innerZoom;
   const scroller = useRef<HTMLElement>(null);
@@ -248,6 +266,7 @@ export function PanZoomViewport({
 
   /* 最新的值放 ref：事件處理與 rAF 作畫都讀這裡 */
   const st = useRef({
+    sheet: desk ? (sheet ?? null) : null,
     zoom,
     base,
     scale,
@@ -266,6 +285,7 @@ export function PanZoomViewport({
     getTooltip,
   });
   st.current = {
+    sheet: desk ? (sheet ?? null) : null,
     zoom,
     base,
     scale,
@@ -338,6 +358,14 @@ export function PanZoomViewport({
       ctx.save();
       s.draw(ctx, view);
       ctx.restore();
+    }
+    /* 作品的陰影：和畫布同一格搬到作品的位置（不靠 React 重新繪製，平移時不會慢一格） */
+    const sh = sheetEl.current;
+    if (sh && s.sheet) {
+      const at = view.toScreen(s.sheet.x, s.sheet.y);
+      sh.style.transform = `translate(${at.x}px, ${at.y}px)`;
+      sh.style.width = `${s.sheet.width * view.scale}px`;
+      sh.style.height = `${s.sheet.height * view.scale}px`;
     }
     if (s.gutter) {
       const g = prep(gutterCanvas.current, s.gutter.width, s.client.h);
@@ -753,9 +781,10 @@ export function PanZoomViewport({
     <div
       className={cn(
         'relative h-[min(60dvh,560px)] min-h-64 overflow-hidden rounded-lg border border-border',
+        desk && 'tk-desk',
         className,
       )}
-      style={{ background }}
+      style={desk ? undefined : { background }}
       data-zoom={Math.round(zoom * 100)}
       data-testid="pan-zoom-viewport"
     >
@@ -766,6 +795,20 @@ export function PanZoomViewport({
           className="absolute top-0 left-0 block"
           style={{ width: gutter.width, height: client.h || '100%' }}
         />
+      ) : null}
+      {desk && sheet ? (
+        /* 作品的陰影在畫布底下（裁在盤面的範圍裡，不蓋到左側尺規） */
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 overflow-hidden"
+          style={{ left: gutterW }}
+        >
+          <div
+            ref={sheetEl}
+            className="tk-sheet absolute top-0 left-0"
+            data-testid="pan-zoom-sheet"
+          />
+        </div>
       ) : null}
       <section
         ref={scroller}

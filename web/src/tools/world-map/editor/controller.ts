@@ -105,6 +105,8 @@ export class WorldController {
   private ctx: CanvasRenderingContext2D | null = null;
   private measure: CanvasRenderingContext2D | null = null;
   private wrap: HTMLElement | null = null;
+  /** 地圖底下的陰影（介面質感第三批：工作台上的作品）；重畫時搬到地圖的位置 */
+  private sheet: HTMLElement | null = null;
   readonly view = { zoom: 0.5, ox: 0, oy: 0, w: 0, h: 0, dpr: 1 };
   private drag: Drag | null = null;
   private draft: Pt[] = [];
@@ -128,10 +130,11 @@ export class WorldController {
 
   /* ---------- 掛上、拿掉 ---------- */
 
-  attach(canvas: HTMLCanvasElement, wrap: HTMLElement): void {
+  attach(canvas: HTMLCanvasElement, wrap: HTMLElement, sheet?: HTMLElement | null): void {
     this.detach();
     this.canvas = canvas;
     this.wrap = wrap;
+    this.sheet = sheet ?? null;
     this.ctx = canvas.getContext('2d');
     this.measure = document.createElement('canvas').getContext('2d');
     const on = <K extends keyof HTMLElementEventMap>(
@@ -187,6 +190,7 @@ export class WorldController {
     this.canvas = null;
     this.ctx = null;
     this.wrap = null;
+    this.sheet = null;
     this.fitted = false;
   }
 
@@ -895,6 +899,13 @@ export class WorldController {
     const L = this.layers(doc, d);
     const W = mapW(doc);
     const H = mapH(doc);
+    /* 地圖的陰影和畫布在同一格搬過去（平移、縮放時不會慢一格） */
+    if (this.sheet) {
+      this.sheet.style.transform = `translate(${ox}px, ${oy}px)`;
+      this.sheet.style.width = `${W * zoom}px`;
+      this.sheet.style.height = `${H * zoom}px`;
+      this.sheet.style.visibility = 'visible';
+    }
     ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * ox, dpr * oy);
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(L.ground, 0, 0, W, H);

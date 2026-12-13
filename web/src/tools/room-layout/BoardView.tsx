@@ -17,6 +17,7 @@ import {
   standeeDummy,
 } from '@/ccfolia';
 import { useAssetBitmaps } from '@/core/assets';
+import { contrastRatio } from '@/core/color';
 import { COARSE_POINTER, IconButton, Select, useMediaQuery } from '@/ui';
 import {
   type PanZoomView,
@@ -53,7 +54,8 @@ type DragState =
   | { kind: 'resize'; id: string; rect: GridRect }
   | { kind: 'marquee'; x0: number; y0: number; x1: number; y1: number };
 
-const DESK_BG: Record<Desk, string> = {
+/** 工作台的底色（'ui'＝跟著介面：由 PanZoomViewport 的 surface="desk" 畫，畫布不鋪） */
+const DESK_BG: Record<Exclude<Desk, 'ui'>, string> = {
   dark: '#15181e',
   gray: '#4d535c',
   light: '#e9e6df',
@@ -292,10 +294,17 @@ export function BoardView({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
       const ratio = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
       const want = k * ratio;
       const cellPx = want <= 14 ? 12 : want <= 30 ? 24 : 48;
-      const light = view.desk === 'light' || view.desk === 'checker';
+      /* 跟著介面：工作台是 CSS 畫的（點格、房間的陰影），畫布只畫房間 */
+      const follow = view.desk === 'ui';
+      /* 格線用深色或淺色：其他工作台看工作台的底色；跟著介面時格線只在房間上，看房間的底色 */
+      const light = follow
+        ? contrastRatio('#000000', doc.room.bgColor) > contrastRatio('#ffffff', doc.room.bgColor)
+        : view.desk === 'light' || view.desk === 'checker';
       /* 工作台 */
-      ctx.fillStyle = DESK_BG[view.desk];
-      ctx.fillRect(0, 0, v.width, v.height);
+      if (!follow) {
+        ctx.fillStyle = DESK_BG[view.desk as Exclude<Desk, 'ui'>];
+        ctx.fillRect(0, 0, v.width, v.height);
+      }
       if (view.desk === 'checker') {
         const c = 10;
         ctx.fillStyle = '#ffffff';
@@ -331,8 +340,16 @@ export function BoardView({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
         foreground: (f) => cachedFg(f, cellPx),
       });
       ctx.restore();
-      /* 格線（每格；太密時每 5 格） */
+      /* 格線（每格；太密時每 5 格）。跟著介面時只畫在房間上（工作台有自己的點格，兩種紋路疊在一起會亂） */
       if (view.grid) {
+        if (follow) {
+          const rb = roomBounds(doc, view.ghosts);
+          const at = v.toScreen(rb.x, rb.y);
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(at.x, at.y, rb.width * k, rb.height * k);
+          ctx.clip();
+        }
         const step = k >= 6 ? 1 : 5;
         const vis = v.visible;
         const runs: number[][] = [];
@@ -345,6 +362,7 @@ export function BoardView({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
           runs.push([0, at, v.width, at]);
         }
         polyline(ctx, runs, { line: light ? '#0000001a' : '#ffffff17', width: 1 });
+        if (follow) ctx.restore();
       }
       /* 前景窗的框線與標示 */
       const field = fieldRect(shown);
@@ -671,7 +689,9 @@ export function BoardView({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
           maxZoom={16}
           padding={8}
           pinch
-          background={DESK_BG[view.desk]}
+          {...(view.desk === 'ui'
+            ? { surface: 'desk' as const, sheet: roomBounds(doc, view.ghosts) }
+            : { background: DESK_BG[view.desk] })}
           draw={draw}
           onPointerDown={beginDrag}
           onEmptyClick={(p) => {

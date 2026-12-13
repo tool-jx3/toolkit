@@ -1,5 +1,7 @@
 /**
  * 畫布區：畫布本身、畫到一半時的「完成／取消」列、下方的提示與縮放。
+ * 介面質感第三批（2026-12-13）：畫布四周是全站共用的工作台（`tk-desk`：比面板深一階的底＋很淡的點格，固定不動），
+ * 地圖像放在桌上的紙（底下一層 `tk-sheet` 的陰影，重畫時由 controller 搬到地圖的位置）。
  */
 import { Maximize, Minus, Plus } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -90,9 +92,10 @@ function StatusBar() {
 export function CanvasArea() {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const tool = useEditor((s) => s.tool);
   useEffect(() => {
-    if (canvas.current && wrap.current) editor.attach(canvas.current, wrap.current);
+    if (canvas.current && wrap.current) editor.attach(canvas.current, wrap.current, sheet.current);
     return () => editor.detach();
   }, []);
   const cursor = tool === 'hand' ? 'grab' : tool === 'select' ? 'default' : 'crosshair';
@@ -100,13 +103,20 @@ export function CanvasArea() {
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1.5">
       <div
         ref={wrap}
-        className="relative h-[min(62dvh,34rem,80vw)] min-h-60 min-w-0 overflow-hidden rounded-md border border-border bg-surface-2 lg:h-auto lg:flex-1"
+        className="tk-desk relative h-[min(62dvh,34rem,80vw)] min-h-60 min-w-0 overflow-hidden rounded-md border border-border lg:h-auto lg:flex-1"
       >
+        {/* 地圖的陰影：在畫布底下（畫布是 relative，照順序畫在它上面） */}
+        <div
+          ref={sheet}
+          aria-hidden
+          className="tk-sheet pointer-events-none invisible absolute top-0 left-0"
+          data-testid="map-sheet"
+        />
         <canvas
           ref={canvas}
           tabIndex={0}
           aria-label={S.canvas}
-          className="block touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          className="relative block touch-none select-none outline-none focus-visible:ring-2 focus-visible:ring-focus"
           style={{ cursor }}
           data-testid="map-canvas"
         />

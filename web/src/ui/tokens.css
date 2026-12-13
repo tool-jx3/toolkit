@@ -50,6 +50,15 @@
   --overlay: rgb(14 11 21 / 0.66);
   --checker-a: #2a2830;
   --checker-b: #1f1e24;
+  /*
+   * 工作台（2026-12-13 介面質感第三批；Stage 的 surface="desk"、PanZoomViewport 的 surface="desk"）：
+   * --desk 比面板（surface）深一階；--desk-dot 很淡的點格（對桌面約 1.37:1，只是裝飾，看得到但不吵）；
+   * --sheet-shadow 放在桌上的作品的陰影：一圈貼近的＋一片大而柔的，都帶主色的色調（不用純黑）。
+   * 深色的大陰影在暗的桌面上幾乎看不出來（約 1.1:1），所以貼近的那一圈用比桌面亮的淡主色（約 1.37:1），作品的邊才看得出來
+   */
+  --desk: #141318;
+  --desk-dot: #302d38;
+  --sheet-shadow: 0 0 0 1px rgb(183 156 224 / 0.18), 0 14px 32px -8px rgb(4 2 10 / 0.75);
   /* 預覽裡「來源範圍」的虛線（CssPreviewFrame） */
   --source-outline: #ff6fb0;
 
@@ -136,6 +145,10 @@
   --overlay: rgb(40 32 54 / 0.42);
   --checker-a: #e4e0d9;
   --checker-b: #f7f5f1;
+  /* 工作台：比白色的面板深一點的暖灰白；點格對桌面約 1.39:1；陰影是深紫的兩層 */
+  --desk: #ece8e1;
+  --desk-dot: #cdc6ba;
+  --sheet-shadow: 0 1px 3px rgb(56 38 92 / 0.22), 0 12px 28px -8px rgb(56 38 92 / 0.28);
   --source-outline: #e0337f;
 
   --shadow-1: 0 1px 2px rgb(28 27 25 / 0.08), 0 1px 1px rgb(28 27 25 / 0.05);
@@ -148,5 +161,22 @@
   :root {
     --duration-fast: 0ms;
     --duration: 0ms;
+  }
+}
+
+/*
+ * 系統要求更高的對比時（2026-12-13 第三批）：工作台不畫點格（裝飾，少一層紋路），
+ * 作品貼近的那一圈改成輸入框邊框的顏色（border-strong，對桌面 ≥ 3:1），作品的邊更清楚；大陰影照舊。
+ * 只動工作台與作品的邊，文字與控制項的顏色都不變。
+ */
+@media (prefers-contrast: more) {
+  :root {
+    --desk-dot: transparent;
+    --sheet-shadow: 0 0 0 1px var(--border-strong), 0 14px 32px -8px rgb(4 2 10 / 0.75);
+  }
+
+  :root[data-theme='light'] {
+    --desk-dot: transparent;
+    --sheet-shadow: 0 0 0 1px var(--border-strong), 0 12px 28px -8px rgb(56 38 92 / 0.28);
   }
 }
