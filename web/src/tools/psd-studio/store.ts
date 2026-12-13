@@ -16,6 +16,7 @@ import {
 } from './adjust';
 import { TARGET_CHOICES } from './compress';
 import { type AssetLoopMode, type GlobalLoopMode, loopCount } from './naming';
+import { DEFAULT_SLIM_OPTIONS, type SlimOptions, type SlimRow } from './slim';
 
 export const TOOL_ID = 'psd-studio';
 
@@ -100,10 +101,43 @@ export function sanitizePresets(v: unknown): CustomPreset[] {
     }));
 }
 
+/* ---------- 房間 ZIP 的壓小（2026-12-12；F120～F130） ---------- */
+
+/** 壓小的選項：另一個 localStorage 鍵（不進專案檔；沒用壓小時設定與專案檔和以前相同） */
+export const useSlimOptions = createToolStore<SlimOptions>(
+  `${TOOL_ID}-slim`,
+  DEFAULT_SLIM_OPTIONS,
+  { version: 1, historyLimit: 1 },
+);
+
+/** 最近一次壓小的結果（前後對照表；不存檔） */
+export interface SlimView {
+  rows: SlimRow[];
+  /** 原 ZIP 的大小 */
+  zipBefore: number;
+  /** 壓小後 ZIP 的大小 */
+  zipAfter: number;
+  /** 壓小後的 ZIP（還沒過期時下載直接用它） */
+  blob: Blob;
+  /** 下載的檔名 */
+  fileName: string;
+  /** 這個環境能編 WebP */
+  webp: boolean;
+  /** 有調色的 APNG 壓到最低設定仍超過目標容量的 */
+  over: string[];
+  /** 算這份結果時的選項 */
+  options: SlimOptions;
+  /** 算這份結果時的輸入（素材、調色、匯出設定、壓小的選項）；和現在的不同就是過期了 */
+  key: string;
+}
+
+export const useSlimView = create<{ view: SlimView | null }>(() => ({ view: null }));
+
 /* ---------- 作業內容 ---------- */
 
 export type Mode = 'idle' | 'image' | 'psd' | 'room';
-export type ViewTab = 'layout' | 'list';
+/** 檢視分頁：配置、清單、壓小（房間模式才有，F121） */
+export type ViewTab = 'layout' | 'list' | 'slim';
 export type SortKey = 'order' | 'name' | 'type' | 'role';
 
 /** PSD 圖層的屬性（配置檢視依這些合成，第 7 節裁定） */

@@ -20,6 +20,7 @@ import {
   Compass,
   Contact,
   Crop,
+  createLucideIcon,
   Dices,
   Drama,
   Earth,
@@ -109,6 +110,34 @@ import {
   Zap,
 } from 'lucide-react';
 
+/** 房間版面設計（本站自己畫）：房間的外框、挖出來的前景窗、上面的標題線、下面兩個立繪位的名牌 */
+const RoomLayout = createLucideIcon('room-layout', [
+  ['rect', { x: '2', y: '3', width: '20', height: '18', rx: '2', key: 'frame' }],
+  ['rect', { x: '6', y: '8', width: '12', height: '6.5', rx: '1', key: 'window' }],
+  ['path', { d: 'M9 5.5h6', key: 'title' }],
+  ['path', { d: 'M4.5 17.5h4', key: 'slot-l' }],
+  ['path', { d: 'M15.5 17.5h4', key: 'slot-r' }],
+]);
+
+/**
+ * 線條抖動產生器（line-boil）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 手繪的歪圓、裡面一道波浪線，四個角的短線表示一直在抖。
+ */
+const LineBoil = createLucideIcon('line-boil', [
+  [
+    'path',
+    {
+      d: 'M12 5.5c3.8-.2 6.6 2.7 6.4 6.3-.2 3.7-3 6.5-6.6 6.4-3.7-.1-6.4-3-6.3-6.6.1-3.4 2.8-6 6.5-6.1Z',
+      key: 'outline',
+    },
+  ],
+  ['path', { d: 'M9.3 12c.9-1 1.8-1 2.7 0s1.8 1 2.7 0', key: 'wave' }],
+  ['path', { d: 'm4.3 5.3-1.5-1.5', key: 'tl' }],
+  ['path', { d: 'm19.7 5.3 1.5-1.5', key: 'tr' }],
+  ['path', { d: 'm4.3 18.7-1.5 1.5', key: 'bl' }],
+  ['path', { d: 'm19.7 18.7 1.5 1.5', key: 'br' }],
+]);
+
 const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
@@ -140,6 +169,7 @@ const ICONS: Record<string, LucideIcon> = {
   'emotion-maker': Smile,
   'anime-rig': ScanFace,
   'token-maker': Coins,
+  'line-boil': LineBoil,
   /* G4 OBS 疊加 */
   'status-bar': Gauge,
   'chat-window': MessagesSquare,
@@ -157,6 +187,7 @@ const ICONS: Record<string, LucideIcon> = {
   'ccfolia-batch': UsersRound,
   'table-buttons': SquareMousePointer,
   'image-split': Grid2x2,
+  'room-layout': RoomLayout,
   /* G6 劇本與紀錄 */
   'scenario-editor': BookOpen,
   'coc-typesetter': Newspaper,

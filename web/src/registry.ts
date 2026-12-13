@@ -1193,6 +1193,15 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'room-layout',
+    name: '房間版面設計',
+    summary:
+      '設計 CCFOLIA 房間的版面：4 種骨架（16:9 寬窗、4:3 精簡、直式、地圖併用）與參加人數，7 個配色主題或從前景圖自動配色，背景與前景窗、時間帶的預覽，標題、規則帶、透明備忘、立繪位等 9 種部件與自己的圖片（動態 PNG 原樣保留、一鍵挖出前景窗的洞），對照 CCFOLIA 的介面會蓋住哪裡（估計），匯出整個房間的 PNG，或做成讀得進 CCFOLIA 的房間 ZIP（每張圖壓到 1 MB 以下；黃昏、深夜等時間帶的場景組與探索地圖場景）。',
+    group: 'G5',
+    status: 'live',
+    inspiration: { name: 'KIIN／Room Atelier', url: 'https://room-atelier.pages.dev/' },
+  },
+  {
     id: 'explore-turns',
     name: '探索回合與隨機遭遇',
     summary:
@@ -1215,6 +1224,15 @@ export const TOOLS: readonly ToolEntry[] = [
       name: 'mkapornaky/coc-chase-manager',
       url: 'https://github.com/mkapornaky/coc-chase-manager',
     },
+  },
+  {
+    id: 'line-boil',
+    name: '線條抖動產生器',
+    summary:
+      '把插圖、立繪或文字的圖做成手繪動畫那種線條一直微微抖動的循環動畫：輪廓優先、全體抖動、線與塗色分開抖的手繪色偏、照片也能變成手繪線稿；抖動幅度、起伏、筆尖的粗糙、筆壓、紙的晃動都能調，眼睛、小字可以用固定筆刷塗起來不抖。匯出 GIF、透明的 APNG 與 WebP、影片、連番 PNG、精靈圖。',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Midori Tatsuta／LINE BOIL STUDIO', url: 'https://x.com/midori_tatsuta' },
   },
 ];
 

@@ -24,6 +24,7 @@ import {
   resizeCanvas,
 } from './process';
 import { type RenderedFrames, renderFrames } from './render-frames';
+import { type SlimJob, type SlimProgress, type SlimResult, slimRoomZip } from './slim';
 import type { StudioWorkerApi } from './studio.worker';
 
 export interface StudioRunner {
@@ -53,6 +54,8 @@ export interface StudioRunner {
     onProgress?: (p: ProcessProgress) => void,
   ): Promise<ProcessResult>;
   exportZip(job: ExportJob, onProgress?: (p: ExportProgress) => void): Promise<ExportResult>;
+  /** 房間 ZIP 的壓小（slim.ts） */
+  slimRoom(job: SlimJob, onProgress?: (p: SlimProgress) => void): Promise<SlimResult>;
   /** 取消進行中的工作 */
   cancel(): void;
   dispose(): void;
@@ -111,6 +114,7 @@ function localRunner(): Omit<StudioRunner, 'cancel' | 'dispose'> {
     },
     processImage,
     exportZip,
+    slimRoom: (job, onProgress) => slimRoomZip(job, onProgress),
   };
 }
 
@@ -209,6 +213,13 @@ export function createStudioRunner(name = '調色處理', { worker = true } = {}
         call(
           (api) => api.exportZip(job, progress ? proxy(progress) : undefined),
           (l) => l.exportZip(job, progress),
+        ),
+      ),
+    slimRoom: (job, onProgress) =>
+      withGate(onProgress, (progress) =>
+        call(
+          (api) => api.slimRoom(job, progress ? proxy(progress) : undefined),
+          (l) => l.slimRoom(job, progress),
         ),
       ),
     cancel: () => terminate(abortError()),

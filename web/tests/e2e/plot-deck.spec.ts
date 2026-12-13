@@ -169,7 +169,7 @@ test('一次抽齊：9 張卡、故事梗概、重抽、鎖定與全部重抽、
   const pickBtn = btn(card(page, 'stage'), '自己挑');
   await pickBtn.click();
   const list = page.getByTestId('picker-option');
-  await expect(list).toHaveCount(8);
+  await expect(list).toHaveCount(MODERN.cards.filter((c) => c.cat === 'stage').length);
   await expect(list.and(page.locator('[aria-current="true"]'))).toHaveCount(1);
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('picker-list')).toBeHidden();
@@ -606,7 +606,9 @@ test('卡庫：張數、種類、題材與氣氛的篩選、搜尋、放卡開�
   );
   await page.getByTestId('catalog-filter').click();
   await page.getByRole('option', { name: '舞台', exact: true }).click();
-  await expect(page.getByTestId('catalog-card')).toHaveCount(8);
+  await expect(page.getByTestId('catalog-card')).toHaveCount(
+    MODERN.cards.filter((c) => c.cat === 'stage').length,
+  );
   await page.getByRole('searchbox', { name: '搜尋卡片' }).fill('婚紗');
   await expect(page.getByTestId('catalog-card')).toHaveCount(1);
   await page.getByRole('searchbox', { name: '搜尋卡片' }).fill('');

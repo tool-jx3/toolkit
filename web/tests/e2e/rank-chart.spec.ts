@@ -485,8 +485,10 @@ test('裁切：加照片 → 裁切 → 套用（取消不變）、調整裁切�
   await expect(dlg.getByTestId('crop-preview')).toBeVisible();
   await dlg.getByRole('button', { name: '套用' }).click();
   await expect(dlg).toHaveCount(0);
-  /* 套用：做好裁切圖（非同步）才換上 */
-  await expect.poll(async () => (await config(page)).characters[0].thumb).toBeTruthy();
+  /* 套用：做好裁切圖（非同步：PNG 編碼＋寫進資產庫）才換上；e2e 同時開好幾個瀏覽器時會超過預設的 5 秒 */
+  await expect
+    .poll(async () => (await config(page)).characters[0].thumb, { timeout: 20_000 })
+    .toBeTruthy();
   let ch = (await config(page)).characters[0];
   expect(ch.photo).toMatchObject({ width: 400, height: 300 });
   expect(ch.crop).toEqual({ zoom: 1, x: 1, y: 0 });
@@ -521,7 +523,9 @@ test('裁切：加照片 → 裁切 → 套用（取消不變）、調整裁切�
   await dlg.getByRole('spinbutton', { name: 'Y' }).fill('75');
   await dlg.getByRole('spinbutton', { name: 'Y' }).press('Enter');
   await dlg.getByRole('button', { name: '套用' }).click();
-  await expect.poll(async () => (await config(page)).characters[0].crop.zoom).toBeCloseTo(2, 5);
+  await expect
+    .poll(async () => (await config(page)).characters[0].crop.zoom, { timeout: 20_000 })
+    .toBeCloseTo(2, 5);
   ch = (await config(page)).characters[0];
   expect(ch.crop.zoom).toBeCloseTo(2, 5);
   expect(ch.crop.x).toBeCloseTo(0, 5);

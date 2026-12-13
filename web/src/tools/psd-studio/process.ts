@@ -595,8 +595,21 @@ export async function processImage(
   decoded?: DecodedImage | null,
 ): Promise<ProcessResult> {
   const d = await decodeAdjusted(bytes, adjust, onProgress, decoded);
+  return encodeAdjusted(d, bytes.length, out, onProgress);
+}
+
+/**
+ * 已調色的影格 → 照 processImage 的規則編碼（processImage 的後半；壓小〔slim.ts〕也用這個，
+ * 調好色的畫面同時拿去轉 WebP，不必再解碼、調色一次）。origSize：原檔的大小（結果的 origSize）。
+ */
+export async function encodeAdjusted(
+  d: DecodedImage,
+  origSize: number,
+  out: OutputOptions,
+  onProgress?: (p: ProcessProgress) => void,
+): Promise<ProcessResult> {
   const compress = d.apng ? out.compress : out.compress && out.compressStatic;
-  const base = { apng: d.apng, origSize: bytes.length };
+  const base = { apng: d.apng, origSize };
   if (compress) {
     const c = await compressDecoded(d, out.targetBytes, out.skip, out.plays, onProgress);
     return {

@@ -1,8 +1,8 @@
 /**
  * 操作流程（載入、畫布尺寸、匯出、單張下載、試算、還原、清除）：讀寫 store、交給處理 Worker、顯示處理中畫面與通知。
  */
-import { readRoomZip } from '@/ccfolia';
-import { downloadBytes, filesInMemory, readAsBytes } from '@/core/files';
+import { findNestedRoomZips, type NestedRoomZip, readRoomZipDecoded } from '@/ccfolia';
+import { downloadBlob, downloadBytes, filesInMemory, readAsBytes, zipBlobs } from '@/core/files';
 import type { ConfirmOptions, ToastOptions } from '@/ui';
 import { type AssetAdjust, compileAdjust } from './adjust';
 import { busy } from './Busy';
@@ -21,6 +21,7 @@ import {
   psdLayerFileNames,
   relativePath,
   resolvePlays,
+  slimZipName,
   uniqueAssetName,
   validCanvasSize,
 } from './naming';
@@ -41,6 +42,7 @@ import {
   readSavedFile,
   type SavedSession,
 } from './session';
+import { type SlimJob, type SlimOptions, type SlimProgress, sanitizeSlimOptions } from './slim';
 import {
   type Asset,
   emptyWorkspace,
@@ -48,6 +50,8 @@ import {
   type Settings,
   sanitizeSettings,
   useSettings,
+  useSlimOptions,
+  useSlimView,
   useWorkspace,
   visibilityOf,
   type Workspace,
@@ -61,6 +65,8 @@ export interface Ctx {
   confirm: (o: ConfirmOptions) => Promise<boolean>;
   /** 壓縮狀態文字（F89） */
   setStatus: (text: string) => void;
+  /** 雙層 ZIP 裡有好幾個房間 ZIP 時讓使用者選（F120）：回傳選到的序號，取消是 null */
+  chooseRoom?: (rooms: NestedRoomZip[], outerName: string) => Promise<number | null>;
 }
 
 const TOAST_MS = 2500;
@@ -206,22 +212,49 @@ export async function loadImages(ctx: Ctx, files: File[]): Promise<void> {
   else note(ctx, S.imagesAdded(added.length));
 }
 
-/** F09：ZIP——房間資料看得出是房間就是房間模式，否則圖片模式（記住原 ZIP） */
+/**
+ * F09：ZIP——房間資料看得出是房間就是房間模式，否則圖片模式（記住原 ZIP）。
+ * F120（2026-12-12）：外層看不出是房間、裡面又包著房間 ZIP（BOOTH 的雙層 ZIP）時，讀裡面的那一個：
+ * 只有一個就直接讀，好幾個時讓使用者選（取消＝什麼都沒變）。
+ */
 export async function loadZip(ctx: Ctx, file: File): Promise<void> {
   busy.start(S.busyZip, file.name);
+  let read: ReturnType<typeof readRoomZipDecoded>;
+  let bytes: Uint8Array;
+  let origin = containerOriginName(file.name, 'zip');
+  let inner: NestedRoomZip | null = null;
+  try {
+    bytes = await readAsBytes(file);
+    /* 檔名沒有 UTF-8 旗標時照 Shift_JIS 重新解讀（D14，2026-12-12；有旗標或全部 ASCII 的和以前相同） */
+    read = readRoomZipDecoded(bytes);
+  } catch (e) {
+    busy.end();
+    note(ctx, S.zipFailed, 'danger', S.zipFailedHint(errMessage(e)));
+    return;
+  }
+  if (!read.isRoom) {
+    const nested = findNestedRoomZips(read.entries);
+    if (nested.length) {
+      let pick = 0;
+      if (nested.length > 1) {
+        busy.end();
+        const chosen = ctx.chooseRoom ? await ctx.chooseRoom(nested, file.name) : null;
+        if (chosen === null) {
+          note(ctx, S.nestedCanceled, 'info');
+          return;
+        }
+        pick = chosen;
+        busy.start(S.busyZip, nested[pick].path);
+      }
+      inner = nested[pick];
+      bytes = inner.bytes;
+      read = inner.contents;
+      origin = containerOriginName(inner.name, 'zip');
+    }
+  }
   const added: Asset[] = [];
   const failed: string[] = [];
-  let read: ReturnType<typeof readRoomZip>;
-  let bytes: Uint8Array;
   try {
-    try {
-      bytes = await readAsBytes(file);
-      read = readRoomZip(bytes);
-    } catch (e) {
-      busy.end();
-      note(ctx, S.zipFailed, 'danger', S.zipFailedHint(errMessage(e)));
-      return;
-    }
     for (let i = 0; i < read.images.length; i++) {
       const img = read.images[i];
       busy.update({
@@ -251,14 +284,16 @@ export async function loadZip(ctx: Ctx, file: File): Promise<void> {
   ws().load({
     mode: room ? 'room' : 'image',
     assets: added,
-    origin: containerOriginName(file.name, 'zip'),
-    zip: { bytes: bytes!, entries: read.entries, dataPath: read.dataPath, json: read.json },
+    origin,
+    zip: { bytes, entries: read.entries, dataPath: read.dataPath, json: read.json },
     roomJson: room ? read.json : null,
     tab: room ? 'layout' : 'list',
   });
   const msg = room ? S.roomLoaded(added.length) : S.zipImagesLoaded(added.length);
-  if (failed.length) note(ctx, msg, 'warning', S.failedList(failed));
-  else note(ctx, msg);
+  const from = inner ? S.nestedLoaded(file.name, inner.path) : undefined;
+  if (failed.length)
+    note(ctx, msg, 'warning', [from, S.failedList(failed)].filter(Boolean).join(''));
+  else note(ctx, msg, 'success', from);
 }
 
 /** F10：PSD——看得見、有像素的圖層各成一個素材；清單與面板由上到下（第 7 節裁定） */
@@ -507,6 +542,148 @@ export async function exportAll(ctx: Ctx): Promise<void> {
   } catch (e) {
     if (cancelled || isAbort(e)) note(ctx, S.canceled, 'info');
     else note(ctx, S.exportFailed, 'danger', errMessage(e));
+  } finally {
+    busy.end();
+    ctx.setStatus('');
+  }
+}
+
+/* ---------- 房間 ZIP 的壓小（F120～F130，2026-12-12） ---------- */
+
+/** 同一個原 ZIP 給同一個編號（判斷壓小的結果過期了沒） */
+const zipIds = new WeakMap<object, number>();
+let zipSeq = 0;
+const zipId = (zip: object | null): number => {
+  if (!zip) return 0;
+  let id = zipIds.get(zip);
+  if (!id) {
+    id = ++zipSeq;
+    zipIds.set(zip, id);
+  }
+  return id;
+};
+
+/** 會影響壓小結果的輸入（原 ZIP、素材、調色、匯出設定、壓小的選項）；和上次的相同就不必重算 */
+export function slimKey(w: Pick<Workspace, 'zip' | 'assets'>, s: Settings, o: SlimOptions): string {
+  return JSON.stringify([
+    zipId(w.zip),
+    w.assets.map((a) => [a.id, a.rev, a.visible, a.solo, a.adjust, a.loopMode, a.loopCount]),
+    s.global,
+    s.compress,
+    s.targetMb,
+    s.frameSkip,
+    s.compressStatic,
+    s.loopMode,
+    s.loopCount,
+    o,
+  ]);
+}
+
+/** 壓小的工作內容 */
+export function buildSlimJob(w: Workspace, s: Settings, o: SlimOptions): SlimJob {
+  const visible = visibilityOf(w.assets);
+  return {
+    zip: {
+      entries: w.zip?.entries ?? [],
+      dataPath: w.zip?.dataPath ?? null,
+      json: w.zip?.json ?? null,
+    },
+    global: s.global,
+    output: outputOptions(s),
+    assets: w.assets
+      .filter((a) => a.inZip)
+      .map((a) => ({
+        zipPath: a.name,
+        bytes: a.bytes,
+        adjust: a.adjust,
+        visible: visible(a),
+        modified: !a.zipIntact,
+        plays: playsOf(a, s),
+      })),
+    options: o,
+  };
+}
+
+const slimOptions = (): SlimOptions => sanitizeSlimOptions(useSlimOptions.getState().data);
+
+/**
+ * F126、F127：壓小（試算＝只做前後對照表；download＝也下載）。結果還沒過期時下載直接用上一次的。
+ * 房間模式才有；沒有原 ZIP（從舊的存檔還原）時同 F100。
+ */
+export async function slimRoom(ctx: Ctx, { download }: { download: boolean }): Promise<void> {
+  const w = ws();
+  if (w.mode !== 'room') return;
+  if (!w.zip) {
+    note(ctx, S.needZip, 'danger', S.needZipHint);
+    return;
+  }
+  const zip = w.zip;
+  const s = settings();
+  const o = slimOptions();
+  const key = slimKey(w, s, o);
+  const cur = useSlimView.getState().view;
+  if (download && cur && cur.key === key) {
+    downloadBlob(cur.blob, cur.fileName);
+    note(ctx, S.exportDone(cur.fileName));
+    return;
+  }
+  const fileName = slimZipName(w.origin, S.fallbackZip.room);
+  let cancelled = false;
+  busy.start(S.busySlim, '', () => {
+    cancelled = true;
+    ctx.runner.cancel();
+  });
+  try {
+    const r = await ctx.runner.slimRoom(buildSlimJob(w, s, o), (p: SlimProgress) => {
+      if (p.type === 'file')
+        busy.update({
+          title: S.busySlimFile(p.index, p.total),
+          sub: p.name,
+          progress: (p.index - 1) / p.total,
+        });
+      else if (p.type === 'detail') {
+        const d = p.detail;
+        if (d.type === 'frame') busy.update({ sub: S.busyFrame(d.index, d.total) });
+        else {
+          const t = statusText(d);
+          if (t) {
+            ctx.setStatus(t);
+            busy.update({
+              sub: d.type === 'try' ? S.busyTry(Math.round(d.scale * 100), d.colors) : S.busySkip,
+            });
+          }
+        }
+      } else busy.update({ title: S.busyPack, sub: fileName, progress: 1 });
+    });
+    const blob = await zipBlobs(
+      r.out.map((e) =>
+        'data' in e
+          ? { name: e.name, data: new Blob([e.data]), level: e.level }
+          : { name: e.name, data: new Blob([zip.entries[e.from].data as Uint8Array<ArrayBuffer>]) },
+      ),
+    );
+    useSlimView.setState({
+      view: {
+        rows: r.rows,
+        zipBefore: zip.bytes.length,
+        zipAfter: blob.size,
+        blob,
+        fileName,
+        webp: r.webp,
+        over: r.over,
+        options: o,
+        key,
+      },
+    });
+    if (download) {
+      downloadBlob(blob, fileName);
+      note(ctx, S.exportDone(fileName));
+    } else note(ctx, S.slimDone(zip.bytes.length, blob.size));
+    if (r.over.length)
+      note(ctx, S.slimDone(zip.bytes.length, blob.size), 'warning', S.exportOver(r.over));
+  } catch (e) {
+    if (cancelled || isAbort(e)) note(ctx, S.canceled, 'info');
+    else note(ctx, S.slimFailed, 'danger', errMessage(e));
   } finally {
     busy.end();
     ctx.setStatus('');

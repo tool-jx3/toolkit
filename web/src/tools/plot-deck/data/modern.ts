@@ -1,5 +1,7 @@
 /**
  * 現代的卡（全部是本站寫的；題材、氣氛與每張卡的主題先在主題清單定好再寫，寫完才和 Kadan 比對）。
+ * 每一類最後標「2026-12-10 補」的卡同樣先寫主題清單、沒有看原作；寫完（2026-12-13）和 Kadan 製品版的全部資料逐張比過，太近的換掉（規格 D27）。
+ * 卡的 id 與每一類裡的順序（序號）上線後固定：新卡加在每一類的最後。
  * 題材 id：riddle 解謎、search 尋人、guard 守護、trespass 闖入禁地、deal 談判周旋、getaway 脫身。
  * 氣氛 id：dread 陰森、tense 緊繃、fiery 熱血、tender 溫情、absurd 荒謬、nostalgic 懷舊。
  * 舞台的種類：crowded 人多、enclosed 封閉、outskirts 郊外。
@@ -59,8 +61,8 @@ const CORE_CARDS: Card[] = [
     '明知道不該看，還是看了；從那之後，它也開始看著你。',
     ['在手電筒熄掉的瞬間按下快門', '把那段錄音倒著播到最後一秒', '當著它的面說出它的名字'],
     ['riddle', 'trespass', 'getaway'],
-    ['buried', 'twotenants', 'sparekey', 'unfinished'],
-    ['dawn', 'burn', 'notebook'],
+    ['buried', 'twotenants', 'sparekey', 'unfinished', 'missingfloor', 'icehouse'],
+    ['dawn', 'burn', 'notebook', 'warmdinner', 'streetlight'],
   ),
   core(
     'stranded',
@@ -69,8 +71,8 @@ const CORE_CARDS: Card[] = [
     '其他人都走了、睡了，或不見了，醒著的只剩我們幾個。',
     ['用最後一格電量錄下證據', '把門抵住，撐到天亮第一班車', '回頭去救那個沒跟上的人'],
     ['getaway', 'guard', 'search'],
-    ['sparekey', 'wager', 'twotenants', 'twoclients'],
-    ['dawn', 'call', 'seat'],
+    ['sparekey', 'wager', 'twotenants', 'twoclients', 'missingfloor'],
+    ['dawn', 'call', 'seat', 'streetlight', 'patrolcar', 'warmdinner'],
   ),
   core(
     'heirloom',
@@ -83,8 +85,8 @@ const CORE_CARDS: Card[] = [
       '把那件東西親手還回原本的地方',
     ],
     ['riddle', 'guard', 'trespass'],
-    ['buried', 'ghostwriter', 'recipe'],
-    ['burn', 'seat', 'notebook'],
+    ['buried', 'ghostwriter', 'recipe', 'icehouse'],
+    ['burn', 'seat', 'notebook', 'seaashes', 'warmdinner', 'opensign'],
   ),
   core(
     'invited',
@@ -93,8 +95,8 @@ const CORE_CARDS: Card[] = [
     '只是好玩試了一下，結果真的有東西回應了。',
     ['把那個遊戲照規則倒過來再玩一次', '在鏡子前等它先開口', '承認是自己先叫它來的'],
     ['getaway', 'riddle', 'deal'],
-    ['wager', 'unfinished', 'buried'],
-    ['dawn', 'burn', 'call'],
+    ['wager', 'unfinished', 'buried', 'icehouse', 'missingfloor'],
+    ['dawn', 'burn', 'call', 'warmdinner', 'streetlight'],
   ),
   core(
     'lastwalk',
@@ -103,8 +105,8 @@ const CORE_CARDS: Card[] = [
     '有個不知道自己已經死了的人，需要有人陪他走完。',
     ['陪他走到那個他一直想去的地方', '替他把沒說出口的話轉告家人', '在天亮前告訴他真相'],
     ['search', 'deal', 'guard'],
-    ['ghostwriter', 'unfinished', 'insurance'],
-    ['seat', 'call', 'dawn'],
+    ['ghostwriter', 'unfinished', 'insurance', 'rewind'],
+    ['seat', 'call', 'dawn', 'seaashes', 'streetlight'],
   ),
   /* 緊繃 */
   core(
@@ -118,8 +120,8 @@ const CORE_CARDS: Card[] = [
       '三個人在三個地方，同一秒按下去',
     ],
     ['getaway', 'deal', 'trespass'],
-    ['insurance', 'twoclients', 'sparekey', 'wager'],
-    ['tickets', 'burn', 'call'],
+    ['insurance', 'twoclients', 'sparekey', 'wager', 'rehearsal', 'missingfloor'],
+    ['tickets', 'burn', 'call', 'patrolcar', 'blacklist'],
   ),
   core(
     'lastpiece',
@@ -132,8 +134,8 @@ const CORE_CARDS: Card[] = [
       '在所有人面前放上最後一塊',
     ],
     ['riddle', 'search', 'deal'],
-    ['twoclients', 'insurance', 'rosca', 'sparekey', 'ghostwriter'],
-    ['notebook', 'call', 'finishline'],
+    ['twoclients', 'insurance', 'rosca', 'sparekey', 'ghostwriter', 'rehearsal'],
+    ['notebook', 'call', 'finishline', 'patrolcar', 'seaashes'],
   ),
   core(
     'trust',
@@ -142,8 +144,8 @@ const CORE_CARDS: Card[] = [
     '能不能過這一關，全看那個人會不會背叛。',
     ['背對著對方走進沒有燈的倉庫', '把唯一一份備份交到對方手上', '在約好的時間，看對方會不會出現'],
     ['deal', 'guard', 'getaway'],
-    ['twoclients', 'wager', 'rosca'],
-    ['tickets', 'call', 'seat'],
+    ['twoclients', 'wager', 'rosca', 'rehearsal', 'finals'],
+    ['tickets', 'call', 'seat', 'patrolcar', 'newowner', 'opensign'],
   ),
   core(
     'cornered',
@@ -152,8 +154,8 @@ const CORE_CARDS: Card[] = [
     '被逼到無路可退，才終於想出翻盤的一招。',
     ['故意被抓，把對方引進自己的地盤', '用對方的規則打敗對方', '在最後一分鐘換掉手上的牌'],
     ['getaway', 'deal', 'guard'],
-    ['wager', 'insurance', 'sparekey'],
-    ['tickets', 'burn', 'finishline'],
+    ['wager', 'insurance', 'sparekey', 'rehearsal'],
+    ['tickets', 'burn', 'finishline', 'patrolcar', 'blacklist'],
   ),
   core(
     'bystander',
@@ -162,8 +164,8 @@ const CORE_CARDS: Card[] = [
     '那天明明看見了，卻什麼都沒做；同樣的時刻又來了。',
     ['站出來說出那天看見的事', '在同樣的情況下，這一次伸出手', '當面向那個人道歉'],
     ['riddle', 'search', 'guard'],
-    ['twotenants', 'rosca', 'ghostwriter', 'buried'],
-    ['seat', 'call', 'notebook'],
+    ['twotenants', 'rosca', 'ghostwriter', 'buried', 'rehearsal', 'finals'],
+    ['seat', 'call', 'notebook', 'seaashes', 'streetlight', 'patrolcar'],
   ),
   /* 熱血 */
   core(
@@ -173,8 +175,8 @@ const CORE_CARDS: Card[] = [
     '被看扁了一次，就要讓對方看清楚一次。',
     ['當著對手的面完成他說不可能的事', '輸了一次之後，換個方法再上場', '全身是傷還是站了起來'],
     ['deal', 'guard', 'trespass'],
-    ['wager', 'recipe', 'unfinished'],
-    ['finishline', 'sign', 'tickets'],
+    ['wager', 'recipe', 'unfinished', 'finals'],
+    ['finishline', 'sign', 'tickets', 'blacklist', 'newowner', 'patrolcar'],
   ),
   core(
     'backtoback',
@@ -183,8 +185,8 @@ const CORE_CARDS: Card[] = [
     '平常吵個不停的夥伴，關鍵時刻把背交給彼此。',
     ['一個人引開，一個人衝進去', '被包圍時背靠背數到三', '把對方從快關上的門裡拉出來'],
     ['getaway', 'guard', 'trespass'],
-    ['sparekey', 'wager', 'twoclients'],
-    ['dawn', 'tickets', 'finishline'],
+    ['sparekey', 'wager', 'twoclients', 'rehearsal', 'missingfloor'],
+    ['dawn', 'tickets', 'finishline', 'patrolcar', 'blacklist'],
   ),
   core(
     'allin',
@@ -193,8 +195,8 @@ const CORE_CARDS: Card[] = [
     '機會只剩一次，把手上的東西全部押上去。',
     ['在截止前一分鐘送出', '帶著最後的籌碼走進對方的辦公室', '跳上已經開動的車'],
     ['deal', 'search', 'getaway'],
-    ['insurance', 'recipe', 'rosca', 'wager'],
-    ['sign', 'finishline', 'tickets'],
+    ['insurance', 'recipe', 'rosca', 'wager', 'finals'],
+    ['sign', 'finishline', 'tickets', 'newowner', 'blacklist'],
   ),
   core(
     'grudge',
@@ -203,8 +205,8 @@ const CORE_CARDS: Card[] = [
     '一筆欠了很多年的帳，今天要算清楚。',
     ['把當年的證據攤在那個人面前', '在同一個地方再比一次', '選擇不報仇，轉身離開'],
     ['deal', 'riddle', 'guard'],
-    ['rosca', 'twoclients', 'buried', 'insurance'],
-    ['burn', 'seat', 'sign'],
+    ['rosca', 'twoclients', 'buried', 'insurance', 'finals', 'rehearsal'],
+    ['burn', 'seat', 'sign', 'patrolcar', 'seaashes', 'opensign'],
   ),
   core(
     'voice',
@@ -213,8 +215,8 @@ const CORE_CARDS: Card[] = [
     '那個人不敢說、不能說，那就由我們來說。',
     ['拿著麥克風把事情說出來', '擋在那個孩子前面', '把他寫的東西念給所有人聽'],
     ['guard', 'search', 'deal'],
-    ['rosca', 'ghostwriter', 'unfinished', 'recipe'],
-    ['finishline', 'call', 'sign'],
+    ['rosca', 'ghostwriter', 'unfinished', 'recipe', 'finals'],
+    ['finishline', 'call', 'sign', 'seaashes', 'opensign', 'patrolcar'],
   ),
   /* 溫情 */
   core(
@@ -224,8 +226,8 @@ const CORE_CARDS: Card[] = [
     '經過這一場，才發現平常的日子有多珍貴。',
     ['大家一起吃一碗剛煮好的麵', '回到家，有人說「你回來了」', '放學的路上，一起買了一支冰棒'],
     ['search', 'guard', 'riddle'],
-    ['ghostwriter', 'recipe', 'sparekey'],
-    ['seat', 'sign', 'dawn'],
+    ['ghostwriter', 'recipe', 'sparekey', 'rewind'],
+    ['seat', 'sign', 'dawn', 'opensign', 'streetlight', 'newowner'],
   ),
   core(
     'handdown',
@@ -238,8 +240,8 @@ const CORE_CARDS: Card[] = [
       '把店門打開，迎接第一個客人',
     ],
     ['guard', 'deal', 'search'],
-    ['recipe', 'unfinished', 'insurance'],
-    ['sign', 'seat', 'finishline'],
+    ['recipe', 'unfinished', 'insurance', 'rewind', 'finals'],
+    ['sign', 'seat', 'finishline', 'newowner', 'streetlight', 'opensign'],
   ),
   core(
     'belong',
@@ -248,8 +250,8 @@ const CORE_CARDS: Card[] = [
     '一直覺得自己格格不入，直到有一群人留了一個位子給你。',
     ['在合照裡被拉到正中間', '第一次被人叫綽號', '有人說「沒有你不行」'],
     ['search', 'riddle', 'guard'],
-    ['twoclients', 'rosca', 'unfinished'],
-    ['seat', 'finishline', 'tickets'],
+    ['twoclients', 'rosca', 'unfinished', 'finals', 'rewind'],
+    ['seat', 'finishline', 'tickets', 'opensign', 'streetlight'],
   ),
   core(
     'restart',
@@ -258,8 +260,8 @@ const CORE_CARDS: Card[] = [
     '跌倒過一次的人，要再踏出第一步。',
     ['把辭職信撕掉，或是交出去', '重新撥那個很久沒打的號碼', '把舊招牌拆下來'],
     ['deal', 'getaway', 'search'],
-    ['insurance', 'rosca', 'wager', 'ghostwriter'],
-    ['sign', 'tickets', 'call'],
+    ['insurance', 'rosca', 'wager', 'ghostwriter', 'finals'],
+    ['sign', 'tickets', 'call', 'newowner', 'opensign'],
   ),
   core(
     'reunion',
@@ -268,8 +270,8 @@ const CORE_CARDS: Card[] = [
     '散了很多年的人，終於坐上同一張桌子。',
     ['所有人都到齊，只差一個人的位子', '端出那道只有她會做的菜', '誰都沒先開口，卻一起笑了'],
     ['search', 'deal', 'guard'],
-    ['recipe', 'ghostwriter', 'buried', 'twotenants'],
-    ['seat', 'call', 'dawn'],
+    ['recipe', 'ghostwriter', 'buried', 'twotenants', 'rewind'],
+    ['seat', 'call', 'dawn', 'opensign', 'seaashes', 'streetlight'],
   ),
   /* 荒謬 */
   core(
@@ -283,8 +285,8 @@ const CORE_CARDS: Card[] = [
       '當事人自己跑來說「其實不用幫啦」',
     ],
     ['guard', 'search', 'deal'],
-    ['twoclients', 'sparekey', 'wager'],
-    ['sign', 'call', 'notebook'],
+    ['twoclients', 'sparekey', 'wager', 'icehouse', 'rewind'],
+    ['sign', 'call', 'notebook', 'blacklist', 'newowner', 'opensign'],
   ),
   core(
     'rivals',
@@ -293,8 +295,8 @@ const CORE_CARDS: Card[] = [
     '最看不順眼的兩個人，被綁成同一組。',
     ['被迫手牽手跑過整條街', '一起被關在同一個地方，只能聊天', '發現對方其實也偷偷在意自己'],
     ['getaway', 'trespass', 'riddle'],
-    ['twoclients', 'wager', 'rosca'],
-    ['tickets', 'finishline', 'notebook'],
+    ['twoclients', 'wager', 'rosca', 'finals', 'missingfloor'],
+    ['tickets', 'finishline', 'notebook', 'blacklist', 'opensign', 'warmdinner'],
   ),
   core(
     'talent',
@@ -307,8 +309,8 @@ const CORE_CARDS: Card[] = [
       '靠背熟每一班公車的時刻表找到人',
     ],
     ['trespass', 'search', 'deal'],
-    ['recipe', 'sparekey', 'unfinished'],
-    ['finishline', 'sign', 'call'],
+    ['recipe', 'sparekey', 'unfinished', 'missingfloor'],
+    ['finishline', 'sign', 'call', 'newowner', 'blacklist'],
   ),
   core(
     'byrule',
@@ -317,8 +319,8 @@ const CORE_CARDS: Card[] = [
     '既然規定這樣寫，那就一個字一個字照做給你看。',
     ['拿出那條沒人讀過的第三十七條', '照規定把申請書從頭念到尾', '用規定把定規定的人困住'],
     ['deal', 'trespass', 'guard'],
-    ['insurance', 'rosca', 'sparekey'],
-    ['burn', 'sign', 'notebook'],
+    ['insurance', 'rosca', 'sparekey', 'missingfloor'],
+    ['burn', 'sign', 'notebook', 'opensign', 'newowner'],
   ),
   core(
     'realgame',
@@ -327,8 +329,8 @@ const CORE_CARDS: Card[] = [
     '本來只是社區辦的闖關遊戲，玩著玩著，事情變成真的了。',
     ['發現最後一關的寶藏是真的金條', '連主辦的人也開始慌了', '用遊戲的規則解決了真正的危機'],
     ['riddle', 'trespass', 'search'],
-    ['wager', 'rosca', 'buried'],
-    ['finishline', 'notebook', 'sign'],
+    ['wager', 'rosca', 'buried', 'missingfloor'],
+    ['finishline', 'notebook', 'sign', 'blacklist', 'warmdinner', 'newowner'],
   ),
   /* 懷舊 */
   core(
@@ -338,8 +340,8 @@ const CORE_CARDS: Card[] = [
     '十年前埋下的盒子，挖出來時多了一樣沒人記得放進去的東西。',
     ['在操場的老樹下挖到盒子', '念出十年前寫給自己的信', '把新的東西放進去，再埋一次'],
     ['riddle', 'search', 'trespass'],
-    ['buried', 'ghostwriter', 'unfinished'],
-    ['notebook', 'seat', 'dawn'],
+    ['buried', 'ghostwriter', 'unfinished', 'finals', 'icehouse'],
+    ['notebook', 'seat', 'dawn', 'streetlight', 'newowner', 'warmdinner'],
   ),
   core(
     'promise',
@@ -352,8 +354,8 @@ const CORE_CARDS: Card[] = [
       '晚了很多年，還是把約定完成',
     ],
     ['search', 'riddle', 'guard'],
-    ['ghostwriter', 'unfinished', 'buried'],
-    ['seat', 'call', 'tickets'],
+    ['ghostwriter', 'unfinished', 'buried', 'finals', 'rewind', 'icehouse'],
+    ['seat', 'call', 'tickets', 'streetlight', 'seaashes', 'opensign'],
   ),
   core(
     'hideout',
@@ -362,8 +364,8 @@ const CORE_CARDS: Card[] = [
     '長大後回到小時候的秘密基地，發現一直有人在照顧它。',
     ['鑽過那個現在已經嫌太小的洞', '在基地的牆上找到大家當年的名字', '把基地交給現在的小孩'],
     ['search', 'trespass', 'riddle'],
-    ['buried', 'unfinished', 'ghostwriter'],
-    ['notebook', 'seat', 'sign'],
+    ['buried', 'unfinished', 'ghostwriter', 'missingfloor', 'icehouse'],
+    ['notebook', 'seat', 'sign', 'warmdinner', 'streetlight'],
   ),
   core(
     'oldsong',
@@ -372,8 +374,8 @@ const CORE_CARDS: Card[] = [
     '一首只在某個年代流行過的歌，讓散落各地的人想起同一個夏天。',
     ['在空蕩的廣場上用破喇叭放那首歌', '找到當年唱這首歌的人', '所有人一起唱到副歌'],
     ['search', 'deal', 'guard'],
-    ['ghostwriter', 'unfinished', 'recipe', 'rosca'],
-    ['finishline', 'seat', 'call'],
+    ['ghostwriter', 'unfinished', 'recipe', 'rosca', 'rewind', 'finals'],
+    ['finishline', 'seat', 'call', 'seaashes', 'opensign', 'streetlight'],
   ),
   core(
     'parents',
@@ -386,8 +388,8 @@ const CORE_CARDS: Card[] = [
       '回家後，第一次問起他們的過去',
     ],
     ['riddle', 'search', 'trespass'],
-    ['ghostwriter', 'buried', 'twotenants', 'sparekey'],
-    ['call', 'seat', 'notebook'],
+    ['ghostwriter', 'buried', 'twotenants', 'sparekey', 'rewind', 'icehouse'],
+    ['call', 'seat', 'notebook', 'seaashes', 'newowner'],
   ),
 ];
 
@@ -483,6 +485,91 @@ const INTROS: Card[] = [
     ['search', 'riddle', 'guard'],
     ['nostalgic', 'tender', 'fiery'],
   ),
+  /* 2026-12-10 補 */
+  tagged(
+    'intro',
+    'wrongcall',
+    '打錯的電話',
+    '半夜接到一通打錯的電話，對方劈頭就說：「東西今晚到，照老地方。」',
+    '「老地方」是哪裡？',
+    ['港邊一間只在半夜開的釣具行', '一座早就沒在用的公車總站', 'PC 家樓下——對方根本沒打錯'],
+    ['deal', 'getaway', 'trespass'],
+    ['tense', 'dread', 'fiery'],
+  ),
+  tagged(
+    'intro',
+    'campaigncar',
+    '宣傳車念出的名字',
+    '里長選舉的宣傳車開進巷子，喇叭裡一遍又一遍地念著 PC 的名字。',
+    '宣傳車為什麼要念 PC 的名字？',
+    ['有人替 PC 登記參選了', '候選人在找一個欠他人情的人', '開車的人在用這種方法向 PC 求救'],
+    ['deal', 'guard', 'getaway'],
+    ['absurd', 'tense', 'fiery'],
+  ),
+  tagged(
+    'intro',
+    'drinkcup',
+    '飲料杯上的字',
+    '買來的手搖飲料，杯子上用奇異筆寫的不是 PC 的名字，而是一句「後門有人在等你」。',
+    '店員為什麼要用這種方法傳話？',
+    [
+      '她被人盯著，只能寫在杯子上',
+      '那句話不是寫給 PC 的，是寫給點同一杯的人',
+      '後門等著的人說，只有 PC 幫得了他',
+    ],
+    ['getaway', 'trespass', 'guard'],
+    ['tense', 'dread', 'absurd'],
+    { fits: ['crowded'] },
+  ),
+  tagged(
+    'intro',
+    'snatch',
+    '搶走又還回來的包包',
+    '在捷運站，一個孩子搶走了 PC 的包包，跑了幾步又回頭，把包包塞回 PC 手裡。',
+    '孩子在包包裡多塞了什麼？',
+    ['一張寫著地址的超商收據', '一支一直在震動的手機', '一個用膠帶纏了好幾圈的小盒子'],
+    ['guard', 'deal', 'getaway'],
+    ['tense', 'tender', 'fiery'],
+  ),
+  tagged(
+    'intro',
+    'entry',
+    '冒名的報名表',
+    '有人用 PC 的名字報名了一場比賽，報名表上的字跡很眼熟。',
+    '是誰替 PC 報的名？',
+    ['以前球隊的老隊友', '一個想讓 PC 在比賽上出糗的人', 'PC 自己——十年前寫的，主辦單位一直沒丟'],
+    ['deal', 'guard', 'trespass'],
+    ['fiery', 'absurd', 'nostalgic'],
+  ),
+  tagged(
+    'intro',
+    'farewellshow',
+    '告別演唱會的第一排',
+    '一位過氣的老歌手宣布開最後一場告別演唱會，還指名要 PC 坐在第一排。',
+    '他為什麼指名 PC？',
+    [
+      'PC 小時候在他的演唱會上做過一件他一直記得的事',
+      '他有一首沒發表過的歌，是寫給 PC 的媽媽的',
+      '他要在台上公開一件事，需要一個證人',
+    ],
+    ['riddle', 'search', 'deal'],
+    ['nostalgic', 'absurd', 'tender'],
+  ),
+  tagged(
+    'intro',
+    'lostfound',
+    '二十年前的失物',
+    '鄉下小火車站的站長打電話來：失物招領處有一樣東西，登記的失主是 PC，日期是二十年前。',
+    '那樣東西是什麼？',
+    [
+      'PC 小時候最寶貝、後來說是被偷走的玩具',
+      '一本字跡不是 PC 的、卻寫著 PC 每天在做什麼的日記',
+      '一個上了鎖、鑰匙早就不知道去哪裡的小鐵箱',
+    ],
+    ['guard', 'trespass', 'search'],
+    ['nostalgic', 'tender', 'dread'],
+    { fits: ['outskirts'] },
+  ),
 ];
 
 const OBSTACLES: Card[] = [
@@ -570,6 +657,88 @@ const OBSTACLES: Card[] = [
     ['nostalgic', 'absurd', 'dread'],
     { fits: ['enclosed'] },
   ),
+  /* 2026-12-10 補 */
+  tagged(
+    'obstacle',
+    'streamer',
+    '一路跟拍的直播主',
+    '一個直播主盯上了 PC 們，走到哪拍到哪，幾萬人在線上看著。',
+    '直播主為什麼盯上 PC 們？',
+    [
+      '他以為 PC 們在拍什麼大秘密',
+      '有人付錢要他把 PC 們拖住',
+      '他要找的人，剛好和 PC 們在找的是同一個',
+    ],
+    ['trespass', 'getaway', 'deal'],
+    ['absurd', 'tense', 'fiery'],
+    { fits: ['crowded', 'outskirts'] },
+  ),
+  tagged(
+    'obstacle',
+    'ghostmonth',
+    '鬼月的規矩',
+    '正逢鬼月，長輩的規矩一大堆：天黑不准出門、不准吹口哨、不准拍別人的肩。',
+    '哪一條規矩偏偏非破不可？',
+    ['要找的人只在半夜出現', '唯一的暗號就是一段口哨', '要叫醒的那個人，只有拍肩才會醒'],
+    ['trespass', 'riddle', 'getaway'],
+    ['dread', 'nostalgic', 'tense'],
+  ),
+  tagged(
+    'obstacle',
+    'lawyer',
+    '先請好的律師',
+    '對方早一步請好了律師，PC 們說的每一句話都可能被拿去告。',
+    '律師最怕被問到的是哪一件事？',
+    ['委託人那天晚上人在哪裡', '律師自己和這件事的關係', '一份他以為已經銷毀的合約'],
+    ['deal', 'guard', 'riddle'],
+    ['tense', 'fiery', 'absurd'],
+  ),
+  tagged(
+    'obstacle',
+    'cordon',
+    '拉起的封鎖線',
+    '警察拉起了封鎖線，要去的地方就在線的另一邊，誰都不准進出。',
+    '封鎖線裡面發生了什麼事？',
+    [
+      '一件和 PC 們要找的東西有關的命案',
+      '挖出了一枚不知道還會不會炸的舊砲彈',
+      '沒有人說得清楚，連警察都不知道',
+    ],
+    ['trespass', 'riddle', 'getaway'],
+    ['tense', 'dread', 'fiery'],
+    { fits: ['crowded', 'enclosed'] },
+  ),
+  tagged(
+    'obstacle',
+    'motorbike',
+    '被借走的機車',
+    'PC 唯一的交通工具——那台老機車，被親戚借走了，說好下午還，人卻聯絡不上。',
+    '親戚借車去做什麼？',
+    ['載一個不該載的人去一個不該去的地方', '去參加一場 PC 不知道的比賽', '車早就被他拿去當掉了'],
+    ['deal', 'guard', 'getaway'],
+    ['absurd', 'tender', 'nostalgic'],
+  ),
+  tagged(
+    'obstacle',
+    'silentchild',
+    '不肯開口的孩子',
+    '唯一看見那件事的是一個孩子，可是他從那天起就不肯開口。',
+    '孩子用什麼方法透露他看見的事？',
+    ['一直畫同一張圖', '每天都把一樣東西擺到同一個地方', '只肯對他的玩偶小聲說話'],
+    ['riddle', 'guard', 'search'],
+    ['tender', 'dread', 'nostalgic'],
+  ),
+  tagged(
+    'obstacle',
+    'sprayfield',
+    '噴藥中的田',
+    '整片田正在噴農藥，田邊的人都戴著口罩，叫 PC 們今天不准靠近。',
+    '田邊的人為什麼特別緊張？',
+    ['他們噴的根本不是農藥', '田裡藏著一樣今天要運走的東西', '有人昨天在田裡昏倒，到現在還沒醒'],
+    ['getaway', 'guard', 'search'],
+    ['dread', 'tense', 'tender'],
+    { fits: ['outskirts'] },
+  ),
 ];
 
 const TRUTHS: Card[] = [
@@ -586,7 +755,10 @@ const TRUTHS: Card[] = [
       synopsis:
         '有人在「{stage}」一帶替身邊的人安排了一場「意外」，好領一大筆保險金。計畫被{tone}打亂，留下了說不清的破綻；受益人正急著把破綻補起來。',
       links: {
-        prefer: { clue: ['clue.deliverylog', 'clue.parkingfines'], npc: ['npc.taxi'] },
+        prefer: {
+          clue: ['clue.deliverylog', 'clue.parkingfines'],
+          npc: ['npc.taxi', 'npc.undertaker'],
+        },
         avoid: { tone: ['tone.mascot'] },
       },
     },
@@ -603,7 +775,13 @@ const TRUTHS: Card[] = [
     {
       synopsis:
         '兩個人分別找上 PC 們，要的都和「{stage}」有關，只是一個想找出來、一個想藏起來。{tone}是兩人之間唯一的交集；先發現對方存在的那一個，已經開始動手了。',
-      links: { prefer: { intro: ['intro.wrongwedding'], npc: ['npc.emcee'] } },
+      links: {
+        prefer: {
+          intro: ['intro.wrongwedding'],
+          npc: ['npc.emcee'],
+          clue: ['clue.businesscard'],
+        },
+      },
     },
   ),
   tagged(
@@ -618,7 +796,9 @@ const TRUTHS: Card[] = [
     {
       synopsis:
         '很多年來，「{stage}」有人一直收到讓人動容的信，但寫信的其實另有其人。代筆的人知道{tone}的來龍去脈，卻一直躲在信紙後面；直到最近，他停筆了。',
-      links: { prefer: { clue: ['clue.library', 'clue.song'], tone: ['tone.tape'] } },
+      links: {
+        prefer: { clue: ['clue.library', 'clue.song', 'clue.lantern'], tone: ['tone.tape'] },
+      },
     },
   ),
   tagged(
@@ -637,7 +817,12 @@ const TRUTHS: Card[] = [
     {
       synopsis:
         '「{stage}」一帶有一個互助會，大家每個月繳錢、輪流標會。最後一期快到時，會頭不見了，{tone}也在那時候出現；街坊互相猜疑，真正拿走那筆錢的人還在大家身邊。',
-      links: { prefer: { npc: ['npc.laundress', 'npc.chessman'] } },
+      links: {
+        prefer: {
+          npc: ['npc.laundress', 'npc.chessman', 'npc.marketboss'],
+          stage: ['stage.nightmarket'],
+        },
+      },
     },
   ),
   tagged(
@@ -676,7 +861,9 @@ const TRUTHS: Card[] = [
         '「{stage}」的管理員保管著所有的備份鑰匙，也悄悄用過它們。他進出那些房間是為了{tone}，對誰都沒說；直到有一戶的東西不見了，大家第一個懷疑的就是他。',
       links: {
         prefer: { npc: ['npc.doorman', 'npc.locksmith'], stage: ['stage.rooftop'] },
-        avoid: { stage: ['stage.fishfarm', 'stage.tinfactory'] },
+        avoid: {
+          stage: ['stage.fishfarm', 'stage.tinfactory', 'stage.nightmarket', 'stage.fishauction'],
+        },
       },
     },
   ),
@@ -693,7 +880,10 @@ const TRUTHS: Card[] = [
       synopsis:
         '幾個有錢人在「{stage}」開了一局賭，賭的是普通人會怎麼選，而 PC 們就是這一局的棋子。{tone}是他們安排的關卡之一；莊家正在某處看著，等著收錢。',
       links: {
-        prefer: { tone: ['tone.bigshot', 'tone.undefeated'], obstacle: ['obstacle.papers'] },
+        prefer: {
+          tone: ['tone.bigshot', 'tone.undefeated'],
+          obstacle: ['obstacle.papers', 'obstacle.streamer'],
+        },
         avoid: { tone: ['tone.olddog'] },
       },
     },
@@ -728,7 +918,9 @@ const TRUTHS: Card[] = [
     {
       synopsis:
         '有人在「{stage}」留下一件做到一半的作品就走了。作品裡藏著他沒說完的話，也牽動著{tone}；只要作品還沒完成，事情就不會停。',
-      links: { prefer: { tone: ['tone.painter', 'tone.tape'], clue: ['clue.handprint'] } },
+      links: {
+        prefer: { tone: ['tone.painter', 'tone.tape', 'tone.piano'], clue: ['clue.handprint'] },
+      },
     },
   ),
   tagged(
@@ -745,11 +937,104 @@ const TRUTHS: Card[] = [
         '「{stage}」底下埋著一樣東西，知道的長輩一直守口如瓶。{tone}是它被驚動的跡象；改建的工程下個月就要動工，有人寧可毀掉一切也不讓它見光。',
       links: {
         prefer: {
-          stage: ['stage.townhouse'],
+          stage: ['stage.townhouse', 'stage.oldmine'],
           tone: ['tone.busstop'],
           obstacle: ['obstacle.guarddog'],
         },
       },
+    },
+  ),
+  /* 2026-12-10 補 */
+  tagged(
+    'truth',
+    'rewind',
+    '倒回三十年前的街',
+    '有人把整條街悄悄改回三十年前的樣子，只為了一位以為自己還活在那一年的老人。',
+    '他為什麼要這麼做？',
+    [
+      '老人是他的母親，那一年之後她就沒再笑過',
+      '老人手上有一樣他要的東西，只有在「那一年」才肯交出來',
+      '他欠老人一句道歉，只能在那一年說',
+    ],
+    ['deal', 'guard', 'trespass'],
+    ['nostalgic', 'tender', 'absurd'],
+    {
+      synopsis:
+        '有人在「{stage}」一帶一戶一戶地買下房子、換回舊招牌，把整條街改回三十年前的樣子，只為了一位以為自己還活在那一年的老人。{tone}就是這場布景的破綻；街坊有人配合著演，也有人等著拆穿。',
+      links: {
+        prefer: { tone: ['tone.busstop'], clue: ['clue.adlisting'] },
+        avoid: { stage: ['stage.starcamp'] },
+      },
+    },
+  ),
+  tagged(
+    'truth',
+    'rehearsal',
+    '一連串的排練',
+    '最近接連發生的幾件小事，其實是一夥人在替一場大案子排練。',
+    '他們真正要動手的是什麼？',
+    ['一場婚禮收到的禮金', '一間老銀樓地下室的保險櫃', '一個人——不是一樣東西'],
+    ['getaway', 'riddle', 'guard'],
+    ['tense', 'dread', 'fiery'],
+    {
+      synopsis:
+        '最近「{stage}」附近接連發生的幾件小事，其實是一夥人在替一場大案子排練。{tone}也是排練的一部分；正式動手的日子就快到了，而他們還需要一個不知情的人來演最後一個角色。',
+      links: {
+        prefer: { intro: ['intro.wrongcall'], npc: ['npc.valet'], clue: ['clue.locker'] },
+      },
+    },
+  ),
+  tagged(
+    'truth',
+    'missingfloor',
+    '電梯裡沒有的那一層',
+    '有一棟樓少了一層：電梯沒有那一層的按鈕，樓梯間也砌了牆。',
+    '那一層裡有什麼？',
+    ['一間沒有登記的地下診所', '一個在那裡住了二十年、沒人知道的人', '整棟樓真正的帳本'],
+    ['trespass', 'riddle', 'getaway'],
+    ['dread', 'absurd', 'tense'],
+    {
+      synopsis:
+        '「{stage}」旁邊有一棟樓少了一層：電梯沒有那一層的按鈕，樓梯間也砌了牆。{tone}就是從那一層漏出來的；知道怎麼進去的人，都收了錢閉嘴。',
+      links: { prefer: { npc: ['npc.doorman'] } },
+    },
+  ),
+  tagged(
+    'truth',
+    'icehouse',
+    '半夜開門的冰果室',
+    '一間二十年前就拆掉的冰果室，最近夜裡又開了門，好幾個人說在那裡吃過冰。',
+    '冰果室的老闆在等誰？',
+    [
+      '一個當年說好要回來、卻一直沒回來的常客',
+      '欠了店裡一筆帳的人——不是錢，是一句話',
+      '最後一個客人，等到了，店才會真的關',
+    ],
+    ['trespass', 'getaway', 'deal'],
+    ['dread', 'absurd', 'nostalgic'],
+    {
+      synopsis:
+        '「{stage}」附近一間二十年前就拆掉的冰果室，最近夜裡又開了門，好幾個人說在那裡吃過冰。{tone}和它的重新開張有關；老闆在等最後一個客人上門，等到之前，夜裡的怪事不會停。',
+      links: { prefer: { obstacle: ['obstacle.ghostmonth'], npc: ['npc.medium'] } },
+    },
+  ),
+  tagged(
+    'truth',
+    'finals',
+    '沒打完的決賽',
+    '十年前的那場決賽在開打前一刻被取消，原因從沒公開。',
+    '那天到底發生了什麼？',
+    [
+      '有一隊的隊長在比賽前被人帶走了',
+      '兩隊的人都收到了同一封恐嚇信',
+      '兩位隊長約好一起棄權，去救一個人',
+    ],
+    ['search', 'deal', 'guard'],
+    ['fiery', 'nostalgic', 'tense'],
+    {
+      synopsis:
+        '十年前在「{stage}」附近的那場決賽，在開打前一刻被取消，真正的原因一直被壓著。{tone}讓當年的人又聚了起來；有人想把比賽打完，也有人寧可它永遠不要打完。',
+      links: { prefer: { tone: ['tone.captain', 'tone.runnerup'], npc: ['npc.coach'] } },
     },
   ),
 ];
@@ -834,6 +1119,81 @@ const ENDINGS: Card[] = [
     ['「如果你讀到這裡，就換你了」', '一個沒有人知道的名字', '一張畫得很爛的大家的畫像'],
     ['riddle', 'trespass', 'guard'],
     ['dread', 'absurd', 'nostalgic'],
+  ),
+  /* 2026-12-10 補 */
+  tagged(
+    'ending',
+    'opensign',
+    '撤掉的告示牌',
+    '那塊寫著「禁止進入」、立了幾十年的告示牌，終於被撤掉了。',
+    '告示牌後面那條路，第一個走進去的是誰？',
+    ['從小就想進去看看的那個孩子', '當年立牌子的人自己', '一群拿著掃把和水桶的鄰居'],
+    ['deal', 'guard', 'search'],
+    ['tender', 'nostalgic', 'absurd'],
+  ),
+  tagged(
+    'ending',
+    'streetlight',
+    '修好的路燈',
+    '巷口那盞壞了十幾年的路燈，終於修好了。',
+    '燈亮起來的那一晚，燈下站著誰？',
+    ['一直在暗處等 PC 們回來的人', '一個從此不用再躲的人', '沒有人——可是大家都覺得有人'],
+    ['guard', 'trespass', 'search'],
+    ['tender', 'dread', 'nostalgic'],
+  ),
+  tagged(
+    'ending',
+    'warmdinner',
+    '還是熱的晚餐',
+    '回到家，桌上那頓吃到一半的晚餐還是熱的，好像只過了一下子。',
+    '外面其實過了多久？',
+    [
+      '整整一年，家人都以為 PC 們失蹤了',
+      '一分鐘都沒有，連時鐘都沒動',
+      '說不清楚——每個人的錶停在不同的時間',
+    ],
+    ['trespass', 'riddle', 'getaway'],
+    ['dread', 'tense', 'absurd'],
+  ),
+  tagged(
+    'ending',
+    'newowner',
+    '換了主人的東西',
+    '大家搶來搶去的那樣東西，最後落到一個誰都沒想到的人手上。',
+    '那個人拿到它之後做了什麼？',
+    ['拿去巷口的當鋪換了一碗牛肉麵', '擺在店門口，誰都可以摸一下', '原封不動地寄回給最初的主人'],
+    ['deal', 'search', 'getaway'],
+    ['absurd', 'tender', 'fiery'],
+  ),
+  tagged(
+    'ending',
+    'blacklist',
+    '被列入黑名單',
+    '事情結束之後，PC 們被那一帶所有的店家列入了黑名單。',
+    '貼在店門口的黑名單照片是哪一張？',
+    ['監視器拍到的、最狼狽的那一瞬間', '一張根本不是 PC 們的照片', 'PC 們自己傳到網路上的那張合照'],
+    ['search', 'deal', 'getaway'],
+    ['absurd', 'fiery', 'tense'],
+  ),
+  tagged(
+    'ending',
+    'seaashes',
+    '撒進海裡的骨灰',
+    '照他生前的意思，大家把骨灰撒進了那片海。',
+    '撒下去的那一刻，海上出現了什麼？',
+    ['一艘很久沒出海的老漁船', '一群繞著船打轉的海豚', '什麼都沒有——只有大家都沒說出口的那句話'],
+    ['riddle', 'search', 'guard'],
+    ['tender', 'dread', 'nostalgic'],
+  ),
+  tagged(
+    'ending',
+    'patrolcar',
+    '警車裡回頭的人',
+    '警車開走的時候，後座的那個人回頭看了 PC 們一眼，笑了一下。',
+    '那個笑是什麼意思？',
+    ['「謝謝你們攔住了我」', '「這還沒結束」', '「你們抓錯人了」'],
+    ['getaway', 'guard', 'deal'],
+    ['tense', 'fiery', 'dread'],
   ),
 ];
 
@@ -929,6 +1289,96 @@ const STAGES: Card[] = [
     ['getaway', 'trespass', 'riddle'],
     ['absurd', 'fiery', 'dread'],
     { kinds: ['outskirts', 'crowded'] },
+  ),
+  /* 2026-12-10 補 */
+  tagged(
+    'stage',
+    'nightmarket',
+    '週末的觀光夜市',
+    '週末才開的觀光夜市，攤販一攤接一攤，擠得連轉身都難。',
+    '哪一攤的老闆知道得最多？',
+    [
+      '開了三十年、只賣一種湯的老攤子',
+      '每週換一個地方擺的射氣球攤',
+      '一攤沒有招牌、只做熟客的攤子',
+    ],
+    ['search', 'getaway', 'deal'],
+    ['fiery', 'tender', 'nostalgic'],
+    { kinds: ['crowded'] },
+  ),
+  tagged(
+    'stage',
+    'shelterdiner',
+    '防空洞裡的餐廳',
+    '老防空洞改成的地下餐廳，桌子排在一條長長的隧道裡，越往裡越暗。',
+    '隧道最裡面那扇門通到哪裡？',
+    ['當年另一頭的出口，早就被封死了', '餐廳老闆住的房間', '一間誰都沒進去過的儲藏室'],
+    ['getaway', 'trespass', 'search'],
+    ['tense', 'dread', 'nostalgic'],
+    { kinds: ['enclosed', 'crowded'] },
+  ),
+  tagged(
+    'stage',
+    'postnatal',
+    '月子中心的嬰兒室',
+    '高級的月子中心，嬰兒室的玻璃後面排著一床床小嬰兒，訪客只能隔著玻璃看。',
+    '嬰兒室裡哪一床的名牌不太對？',
+    ['一床寫著兩個人的名字', '一床的名牌是空白的', '一床的媽媽從來沒有來看過'],
+    ['guard', 'search', 'getaway'],
+    ['tense', 'tender', 'dread'],
+    { kinds: ['enclosed'] },
+  ),
+  tagged(
+    'stage',
+    'fishauction',
+    '清晨的漁港拍賣場',
+    '清晨四點的漁港拍賣場，喊價聲蓋過了一切，一筐筐的漁獲在地上排開。',
+    '今天早上拍出了什麼不尋常的東西？',
+    ['一條從沒在這片海出現過的魚', '一艘船帶回來、沒人敢買的箱子', '一筐被人用天價標走的雜魚'],
+    ['deal', 'guard', 'getaway'],
+    ['fiery', 'tense', 'absurd'],
+    { kinds: ['crowded', 'outskirts'] },
+  ),
+  tagged(
+    'stage',
+    'auditionroom',
+    '選秀節目的後台',
+    '選秀節目錄影的後台，參賽者擠在走廊上背歌詞、補妝，一邊互相打量。',
+    '後台是誰在動手腳？',
+    ['製作人自己', '一位上一季被淘汰、換了名字又回來的參賽者', '負責點歌的工作人員'],
+    ['deal', 'guard', 'riddle'],
+    ['tense', 'fiery', 'absurd'],
+    { kinds: ['crowded', 'enclosed'] },
+  ),
+  tagged(
+    'stage',
+    'oldmine',
+    '收坑的老礦區',
+    '收坑多年的老礦區，坑口還留著生鏽的鐵軌和運煤的台車，礦工進坑時翻的名牌還掛在牆上。',
+    '牆上的名牌，為什麼有一塊一直翻在「進坑」那一面？',
+    [
+      '那是當年那場災變裡沒能出來的人',
+      '那塊名牌是最近才掛上去的，上面的名字 PC 認得',
+      '每天早上都有人把它翻過去，傍晚再翻回來',
+    ],
+    ['trespass', 'search', 'riddle'],
+    ['nostalgic', 'dread', 'fiery'],
+    { kinds: ['outskirts'] },
+  ),
+  tagged(
+    'stage',
+    'starcamp',
+    '山頂的觀星營地',
+    '山頂的觀星營地，夜裡只有幾盞紅色的小燈，大家都抬著頭看天。',
+    '今晚的營地裡，誰不是來看星星的？',
+    [
+      '一個整晚都在看山下某一戶燈光的人',
+      '一對假裝不認識、卻同時到的男女',
+      '一個帶著望遠鏡、卻從沒抬頭的人',
+    ],
+    ['getaway', 'search', 'guard'],
+    ['tense', 'nostalgic', 'absurd'],
+    { kinds: ['outskirts'] },
   ),
 ];
 
@@ -1101,6 +1551,207 @@ const TONE_CARDS: Card[] = [
     ['三十年前最後開走的那一班', '一班會載他回老家的車', '一班從來沒有存在過的車'],
     ['search', 'guard', 'deal'],
   ),
+  /* 2026-12-10 補 */
+  /* 陰森：怪談 */
+  mood(
+    'mosin',
+    'dread',
+    '山裡請客的人',
+    '在山裡失蹤的人被找到時，嘴裡塞滿了泥巴和草，說有人請他吃了一頓大餐。',
+    '他說請他吃飯的是誰？',
+    ['一個穿紅衣、看不清臉的矮個子', '他已經過世十年的阿公', 'PC 們之中的一個人'],
+    ['getaway', 'search', 'riddle'],
+  ),
+  mood(
+    'effigy',
+    'dread',
+    '燒不起來的替身娃娃',
+    '廟口的阿婆說，替身娃娃要燒掉才算數，可是那尊娃娃怎麼點都點不著。',
+    '娃娃替的是誰？',
+    ['一個本來那天就該出事的孩子', '做娃娃的阿婆自己', 'PC——娃娃背後寫著 PC 的生辰'],
+    ['riddle', 'guard', 'trespass'],
+  ),
+  mood(
+    'joss',
+    'dread',
+    '飄不停的冥紙',
+    '夜裡開山路，擋風玻璃上不停飄來冥紙，開了十幾公里都沒停。',
+    '冥紙是從哪裡飄來的？',
+    [
+      '山頂一場沒有人參加的出殯',
+      '前面那台一直和 PC 們保持同樣距離的車',
+      '車子的後座——不知道什麼時候多了一包',
+    ],
+    ['search', 'getaway', 'trespass'],
+  ),
+  /* 緊繃：倒數 */
+  mood(
+    'freezer',
+    'tense',
+    '冷凍庫裡的人',
+    '有人被鎖在一間冷凍倉庫裡，溫度一分鐘一分鐘地往下掉。',
+    '他為什麼會被鎖在裡面？',
+    [
+      '他發現了倉庫裡不該有的貨',
+      '他是自己躲進去的，門卻從外面鎖上了',
+      '有人要他在凍僵之前說出一組密碼',
+    ],
+    ['search', 'trespass', 'riddle'],
+  ),
+  mood(
+    'tide',
+    'tense',
+    '漲潮之前',
+    '有人困在退潮時才走得過去的沙洲上，下一次漲潮就在兩小時後。',
+    '他到沙洲上去做什麼？',
+    ['去找一樣被浪沖走的東西', '和某個人約在那裡見面，對方沒來', '他是被人丟在那裡的'],
+    ['getaway', 'search', 'guard'],
+  ),
+  mood(
+    'foreclosure',
+    'tense',
+    '明天下午的法拍',
+    '一間老房子明天下午就要法拍，買下的人會把裡面的東西全部清掉。',
+    '屋子裡有什麼非搶出來不可？',
+    ['一本記著一家人秘密的帳簿', '原屋主藏在牆裡的一樣東西', '一個不肯離開、還住在裡面的人'],
+    ['deal', 'trespass', 'guard'],
+  ),
+  /* 熱血：勁敵 */
+  mood(
+    'runnerup',
+    'fiery',
+    '永遠的第二名',
+    '每一次都只差一點點、輸給 PC 的那個人，這一次終於準備好了。',
+    '他為了這一天準備了什麼？',
+    ['整整十年，每天練同一件事', '一個 PC 絕對想不到的幫手', '一本記著 PC 所有習慣的筆記'],
+    ['deal', 'guard', 'getaway'],
+  ),
+  mood(
+    'prodigy',
+    'fiery',
+    '改寫紀錄的新人',
+    '剛出道就把所有紀錄改寫的年輕人，說話一點都不客氣。',
+    '他最想打敗的人是誰？',
+    ['PC 們之中的一個人', '一個已經退休、再也不肯出手的前輩', '他自己的父親'],
+    ['trespass', 'deal', 'riddle'],
+  ),
+  mood(
+    'fairrival',
+    'fiery',
+    '最後關頭放水的對手',
+    '一個處處和 PC 們作對的人，卻總在最後關頭偷偷放水。',
+    '他為什麼要放水？',
+    [
+      '他要的是一場公平的勝負，不是靠別人失誤贏',
+      '他欠 PC 們之中某個人一個人情',
+      '他在等 PC 們替他打倒另一個人',
+    ],
+    ['search', 'riddle', 'trespass'],
+  ),
+  /* 溫情：牽掛 */
+  mood(
+    'balcony',
+    'tender',
+    '沒人澆的陽台花',
+    '住院的老鄰居每天都問：「我陽台的花，有沒有人澆？」',
+    '那盆花為什麼對他這麼重要？',
+    ['是過世的太太種的', '花盆底下藏著一樣東西', '那是他和某個人約好的暗號'],
+    ['guard', 'search', 'deal'],
+  ),
+  mood(
+    'fosterchild',
+    'tender',
+    '寄養的最後一天',
+    '寄養在 PC 家一年的孩子，明天就要被親生家人接回去了，他卻說「我不想回去」。',
+    '孩子為什麼不想回去？',
+    [
+      '那個家裡有他害怕的人',
+      '他答應過 PC 家的老狗，要陪牠到最後',
+      '他怕回去之後，這一年就像沒發生過',
+    ],
+    ['guard', 'getaway', 'deal'],
+  ),
+  mood(
+    'relative',
+    'tender',
+    '借住的遠房親戚',
+    '家裡來了一位說是遠房親戚的人，每個人都對他很好，卻沒人說得出他是誰。',
+    '他住進來之後，家裡變了什麼？',
+    ['吵了好幾年的兩個人和好了', '一樣丟了很久的東西回來了', '大家開始叫他「爸爸」'],
+    ['riddle', 'guard', 'trespass'],
+  ),
+  /* 荒謬：怪事 */
+  mood(
+    'dogs',
+    'absurd',
+    '全里的狗都去了同一戶',
+    '一夜之間，全里的狗都跑到同一戶人家門口蹲著，怎麼叫都不走。',
+    '那一戶人家有什麼？',
+    [
+      '一個整天在家滷肉的阿伯',
+      '一個剛搬來、說自己聽得懂狗說話的人',
+      '一隻每天準時來討飯、比狗還兇的貓',
+    ],
+    ['deal', 'guard', 'search'],
+  ),
+  mood(
+    'betelstand',
+    'absurd',
+    '每天換位置的檳榔攤',
+    '路口的檳榔攤，每天早上都出現在不同的地方，顧攤的人也每天換一個。',
+    '檳榔攤想帶 PC 們去哪裡？',
+    ['一個每天都更靠近一點的地方', '一個 PC 不想再回去的地方', '哪裡都不去，只是在躲某個人'],
+    ['search', 'riddle', 'getaway'],
+  ),
+  mood(
+    'catpolice',
+    'absurd',
+    '被貓佔領的派出所',
+    '派出所被一群流浪貓佔領了，警察們只好搬張桌子到門口辦公。',
+    '貓群為什麼選上這裡？',
+    [
+      '所長的抽屜裡藏著一大包貓草',
+      '牠們在保護一個躲在裡面的人',
+      '這裡以前是牠們的家，比派出所還早',
+    ],
+    ['getaway', 'trespass', 'riddle'],
+  ),
+  /* 懷舊：舊物 */
+  mood(
+    'uniform',
+    'nostalgic',
+    '繡錯學號的制服',
+    '衣櫃深處翻出高中的制服，上面繡的學號卻不是自己的。',
+    '那個學號是誰的？',
+    [
+      '一個同一年入學、卻沒有畢業的同學',
+      '自己——另一所學校的、沒去讀的那一個',
+      '一個比自己早二十年的學長',
+    ],
+    ['riddle', 'search', 'trespass'],
+  ),
+  mood(
+    'piano',
+    'nostalgic',
+    '不會響的琴鍵',
+    '家裡那台老鋼琴，有一個鍵從來不會響。',
+    '那個鍵為什麼不響？',
+    [
+      '裡面卡著一樣被藏起來的東西',
+      '只有在彈某一首曲子時才會響',
+      '是有人故意弄壞的，為了讓某個人不再彈',
+    ],
+    ['riddle', 'guard', 'deal'],
+  ),
+  mood(
+    'biscuittin',
+    'nostalgic',
+    '床底的餅乾鐵盒',
+    '阿嬤收在床底下的餅乾鐵盒，誰都不准打開。',
+    '鐵盒裡收著什麼？',
+    ['一疊早就不能用的舊鈔票', '一顆乳牙和一張出生證明', '一張寫著好幾個名字的名單'],
+    ['guard', 'getaway', 'search'],
+  ),
 ];
 
 const CLUES: Card[] = [
@@ -1187,6 +1838,89 @@ const CLUES: Card[] = [
     ['一個每次都買兩張票的人', 'PC 的爸爸或媽媽', '一直空著'],
     ['search', 'deal', 'guard'],
     ['nostalgic', 'tender', 'fiery'],
+  ),
+  /* 2026-12-10 補 */
+  tagged(
+    'clue',
+    'helmet',
+    '置物箱裡的安全帽',
+    '機車的置物箱裡，多了一頂不是自己的安全帽。',
+    '安全帽的主人是誰？',
+    [
+      '一個前天晚上坐過這台車的陌生人',
+      '一個 PC 從沒見過的長髮女人——帽子裡還留著香水味',
+      '帽子裡貼著一張寫著 PC 地址的紙，沒有名字',
+    ],
+    ['getaway', 'riddle', 'guard'],
+    ['tense', 'dread', 'fiery'],
+  ),
+  tagged(
+    'clue',
+    'receipt',
+    '中獎的發票',
+    '一張中了兩百元的統一發票，消費時間正好是某人說自己不在場的那一刻。',
+    '發票上買的是什麼？',
+    ['兩瓶米酒和一捲膠帶', '一份兒童餐', '一張刮刮樂——而且刮中了'],
+    ['riddle', 'deal', 'getaway'],
+    ['absurd', 'tense', 'tender'],
+  ),
+  tagged(
+    'clue',
+    'clawmachine',
+    '夾娃娃機裡的怪東西',
+    '夾娃娃機裡混著一樣不是娃娃的東西，台主說不是他放的。',
+    '那樣東西是什麼？',
+    ['一支還在震動的舊手機', '一個裝著鑰匙的扭蛋', '一隻和失主照片一模一樣的手工布偶'],
+    ['deal', 'trespass', 'search'],
+    ['absurd', 'fiery', 'nostalgic'],
+  ),
+  tagged(
+    'clue',
+    'resume',
+    '昨天更新的履歷',
+    '求職網站上有一份履歷，照片是一個失蹤三年的人，更新日期是昨天。',
+    '履歷上寫的上一份工作是什麼？',
+    [
+      '一間 PC 們今天才去過的公司',
+      '一份三年來從沒換過、卻沒人見過他上班的工作',
+      '空白，只寫了一句「隨時可以上班」',
+    ],
+    ['search', 'getaway', 'deal'],
+    ['tense', 'dread', 'absurd'],
+  ),
+  tagged(
+    'clue',
+    'lantern',
+    '光明燈上的名字',
+    '廟裡點的一盞光明燈，名牌上的名字和生日，跟 PC 一模一樣。',
+    '是誰替 PC 點的燈？',
+    [
+      '一個 PC 小時候見過一次的人',
+      '一個每年都來繳錢、從不留姓名的人',
+      '名牌上的不是 PC，而是另一個同名同生日的人',
+    ],
+    ['search', 'guard', 'riddle'],
+    ['nostalgic', 'tender', 'dread'],
+  ),
+  tagged(
+    'clue',
+    'locker',
+    '一直有人繳錢的置物櫃',
+    '健身房有一格置物櫃一直上著鎖，月費卻每個月都有人準時繳。',
+    '置物櫃裡放著什麼？',
+    ['一套乾淨的換洗衣服和一張機票', '一整袋還沒拆封的手機', '什麼都沒有，只有一張繳費收據的影本'],
+    ['trespass', 'deal', 'getaway'],
+    ['tense', 'absurd', 'fiery'],
+  ),
+  tagged(
+    'clue',
+    'businesscard',
+    '地址是空地的名片',
+    '一張燙金的名片，上面的公司地址，是一片長滿雜草的空地。',
+    '空地上以前是什麼？',
+    ['一間二十年前倒閉的公司', '一棟一夜之間被拆掉的房子', '一棟蓋到一半就停工的大樓'],
+    ['deal', 'trespass', 'guard'],
+    ['tense', 'fiery', 'absurd'],
   ),
 ];
 
@@ -1279,6 +2013,102 @@ const NPCS: Card[] = [
     ['tense', 'dread', 'absurd'],
     { fits: ['enclosed', 'crowded'] },
   ),
+  /* 2026-12-10 補 */
+  tagged(
+    'npc',
+    'medium',
+    '白天修車的乩童',
+    '平常在修車廠上班，神明一上身，說話的口氣就像換了一個人。',
+    '神明最近透過他交代了什麼？',
+    ['「那個東西要還回去」', '一個 PC 們沒聽過的名字', '「這件事，不要管」'],
+    ['riddle', 'deal', 'guard'],
+    ['dread', 'absurd', 'nostalgic'],
+  ),
+  tagged(
+    'npc',
+    'radiohost',
+    '深夜電台的主持人',
+    '深夜地方電台的主持人，賣藥也講古，聽眾都是睡不著的老人。',
+    '他在節目裡用什麼方法跟人傳話？',
+    [
+      '每次念到某一味藥名，就表示有貨到了',
+      '點播的歌名其實是地址',
+      '他根本不知道——是有人買下了他節目裡的廣告時段',
+    ],
+    ['riddle', 'trespass', 'getaway'],
+    ['tense', 'fiery', 'dread'],
+  ),
+  tagged(
+    'npc',
+    'marketboss',
+    '夜市的自治會長',
+    '管著整條夜市攤位的會長，誰能擺攤、擺在哪裡，都要她點頭。',
+    '她最近為什麼不准某一攤擺攤？',
+    [
+      '那一攤的老闆欠了她一個人情沒還',
+      '那一攤在賣不該賣的東西',
+      '她想把那個位置留給一個要回來的人',
+    ],
+    ['deal', 'guard', 'getaway'],
+    ['fiery', 'absurd', 'tense'],
+    { fits: ['crowded'] },
+  ),
+  tagged(
+    'npc',
+    'coach',
+    '嗓門很大的田徑教練',
+    '帶了三十年田徑隊的教練，嗓門大到整個操場都聽得見。',
+    '他最放不下的是哪一個學生？',
+    [
+      '一個最有天分、卻突然退出的學生',
+      '一個每次都跑最後、卻從沒缺過練習的學生',
+      'PC 們之中的一個人',
+    ],
+    ['search', 'guard', 'deal'],
+    ['fiery', 'tender', 'nostalgic'],
+  ),
+  tagged(
+    'npc',
+    'puppeteer',
+    '布袋戲團的老團長',
+    '還在演野台的布袋戲團，老團長一個人就能操三尊戲偶。',
+    '他最寶貝的那尊戲偶是從哪裡來的？',
+    [
+      '他師父臨終前塞給他的，偶頭裡藏著東西',
+      '從一間大火後的廟裡搶救出來的',
+      '他自己刻的，臉照著一個他再也見不到的人',
+    ],
+    ['guard', 'deal', 'trespass'],
+    ['fiery', 'nostalgic', 'tender'],
+  ),
+  tagged(
+    'npc',
+    'valet',
+    '代客泊車的小弟',
+    '在高級餐廳門口代客泊車的年輕人，看過每一台車的後車廂。',
+    '他最近在哪一台車的後車廂看見了什麼？',
+    [
+      '一台名車的後車廂裡，有一把鏟子和一雙沾泥的鞋',
+      '一疊寫著 PC 們名字的資料',
+      '什麼都沒有——可是那台車停回來時輕了很多',
+    ],
+    ['trespass', 'getaway', 'riddle'],
+    ['tense', 'absurd', 'fiery'],
+  ),
+  tagged(
+    'npc',
+    'undertaker',
+    '見過太多告別的禮儀師',
+    '做了二十年禮儀師，什麼樣的告別都見過，最近卻常常一個人發呆。',
+    '他最近經手的哪一場告別不對勁？',
+    [
+      '棺木比遺體輕得多',
+      '來的人全都說自己是死者唯一的親人',
+      '死者生前就預約了自己的告別式，日期是下個月',
+    ],
+    ['search', 'deal', 'trespass'],
+    ['dread', 'tender', 'absurd'],
+  ),
 ];
 
 const RELATIONS: Card[] = [
@@ -1327,6 +2157,39 @@ const RELATIONS: Card[] = [
     '要結婚了，兩人都收到了喜帖',
     '他一直以為我們互相不認識',
   ]),
+  /* 2026-12-10 補 */
+  card(
+    'relation',
+    'exam',
+    '同一場考試',
+    '一起考過同一場國家考試，只有一個人考上。',
+    '沒考上的那個人，後來去做了什麼？',
+    ['做了一份對方永遠想不到的工作', '替考上的那個人做了一件事', '其實考上了，只是放棄了'],
+  ),
+  card(
+    'relation',
+    'fortune',
+    '同一個算命師',
+    '兩人都被同一個算命師說過一句話，而那句話都應驗了。',
+    '算命師對兩人說了什麼？',
+    ['「你會被最親近的人騙一次」', '「三十歲那年，你會回到這裡」', '「你們兩個，只能留下一個」'],
+  ),
+  card(
+    'relation',
+    'window',
+    '窗戶對著窗戶',
+    '小時候住在對門，房間的窗戶正對著窗戶。',
+    '兩人以前用什麼方法隔著窗戶傳話？',
+    ['用手電筒打暗號', '把字寫在紙上貼在玻璃上', '一條綁著鐵罐的線'],
+  ),
+  card(
+    'relation',
+    'fenderbender',
+    '私下和解的車禍',
+    '幾年前在路口撞過對方的車，私下和解了，後來又在別的地方遇見。',
+    '那次私下和解，條件是什麼？',
+    ['永遠別提那天車上還坐著誰', '一筆錢，到現在還在分期付', '什麼都不要，只要假裝那天沒見過對方'],
+  ),
 ];
 
 const SECRETS: Card[] = [
@@ -1377,6 +2240,47 @@ const SECRETS: Card[] = [
     '有一個失聯多年的雙胞胎，連最親近的人都不知道。',
     '雙胞胎現在在哪裡？',
     ['就在這次事件的現場', '用自己的名字過著另一種生活', '下落不明，最後一次出現就在附近'],
+  ),
+  /* 2026-12-10 補 */
+  card(
+    'secret',
+    'childstar',
+    '以前是童星',
+    '小時候演過一部很紅的電視劇，長大後沒人認得出來。',
+    '那部戲裡，自己演的是什麼角色？',
+    ['一個在最後一集失蹤的孩子', '主角小時候', '一個戲外也真的發生過的事件裡的孩子'],
+  ),
+  card(
+    'secret',
+    'anonaccount',
+    '匿名的大帳號',
+    '網路上有一個幾十萬人追蹤的匿名帳號，誰都不知道是自己在經營。',
+    '那個帳號最有名的一篇貼文是什麼？',
+    [
+      '揭發一位名人的一篇長文',
+      '一張找人的照片，到現在還有人在轉',
+      '一則預告，說某一天會發生一件事',
+    ],
+  ),
+  card(
+    'secret',
+    'safecode',
+    '臨終前聽到的密碼',
+    '知道某個保險箱的密碼，那是一個人臨終前只說給自己聽的。',
+    '保險箱在哪裡？還有誰在找？',
+    [
+      '在一家老旅社的地下室；那家人的子孫都在找',
+      '在 PC 們這次要去的地方；有人已經先到了',
+      '不知道在哪裡；只知道有人願意出大錢買這組數字',
+    ],
+  ),
+  card(
+    'secret',
+    'visit',
+    '每週去探望的人',
+    '每個禮拜都偷偷去探望一個人，從沒對任何人說過。',
+    '那個人是誰？在哪裡？',
+    ['在監獄裡服刑的一位長輩', '安養院裡一個不記得自己的人', '一個自己害他受過傷的人'],
   ),
 ];
 

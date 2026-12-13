@@ -222,6 +222,20 @@ function boxBlurV(src: Float32Array, dst: Float32Array, w: number, h: number, r:
   }
 }
 
+/**
+ * 單一通道的方框模糊（一次）：半徑 r（整數 px，方框寬 2r＋1），先橫後直，圖外取最近的邊。回傳新陣列；r < 1 時回傳複本。
+ * 和 `blurPlane`（三次方框≈高斯）用同一組橫、直的累加（2026-12-12 line-boil 新增匯出，`blurPlane` 不變）。
+ */
+export function boxBlurPlane(plane: Float32Array, w: number, h: number, r: number): Float32Array {
+  const k = Math.floor(r);
+  if (k < 1) return new Float32Array(plane);
+  const tmp = new Float32Array(plane.length);
+  const out = new Float32Array(plane.length);
+  boxBlurH(plane, tmp, w, h, k);
+  boxBlurV(tmp, out, w, h, k);
+  return out;
+}
+
 /** 單一通道的近似高斯模糊（σ ≈ sigma；三次方框模糊），回傳新陣列 */
 export function blurPlane(
   plane: Float32Array,

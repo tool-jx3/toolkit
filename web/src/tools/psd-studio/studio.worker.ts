@@ -1,5 +1,5 @@
 /**
- * psd-studio 的處理 Worker：解碼、縮圖、PSD、畫布尺寸、單圖檢視器的全解析度畫面、匯出。
+ * psd-studio 的處理 Worker：解碼、縮圖、PSD、畫布尺寸、單圖檢視器的全解析度畫面、匯出、房間 ZIP 的壓小。
  * 函式本體在 process.ts（主執行緒也能直接呼叫）；這裡負責快取解碼結果與以 transfer 回傳大塊資料。
  */
 import { exposeApi, transfer } from '@/core/worker';
@@ -18,6 +18,7 @@ import {
   resizeCanvas,
 } from './process';
 import { renderFrames } from './render-frames';
+import { type SlimJob, type SlimProgress, slimRoomZip } from './slim';
 
 /** 單圖檢視器最近用過的解碼結果（鍵由主執行緒給：素材 id＋版本） */
 const cache = new Map<string, Promise<DecodedImage>>();
@@ -126,6 +127,13 @@ const api = {
   async exportZip(job: ExportJob, onProgress?: (p: ExportProgress) => void) {
     const r = await exportZip(job, onProgress, recall);
     return transfer(r, [r.bytes.buffer]);
+  },
+  /** 房間 ZIP 的壓小（新的內容以 transfer 回傳；原封不動的項目只回傳在原 ZIP 的位置） */
+  async slimRoom(job: SlimJob, onProgress?: (p: SlimProgress) => void) {
+    const r = await slimRoomZip(job, onProgress, recall);
+    const buffers = new Set<ArrayBuffer>();
+    for (const e of r.out) if ('data' in e) buffers.add(e.data.buffer);
+    return transfer(r, [...buffers]);
   },
 };
 
