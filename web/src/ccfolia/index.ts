@@ -16,6 +16,7 @@
  * - roomZip（G5）：房間 ZIP 的圖片檔名（SHA-256）、寫入與自我檢查、讀取與引用清單、改名重寫
  * - roomBundle（2026-12-12）：雙層的房間 ZIP（BOOTH 配布的 ZIP 裡又包著房間 ZIP）
  * - board（G5）：盤面的格（24 px）、中心 ↔ 左上角、取整、前景的建議格數
+ * - uiGeometry（G5，2026-12-12）：房間畫面的介面會蓋住盤面的哪裡（7 種畫面、安全範圍、立繪假人；原作 KIIN Room Atelier 的估計值，標「估計」）
  * - log（G5）：聊天日誌 HTML（舊格式／新格式）的解析與多檔合併
  * - mock/：依上述事實自己寫的模擬頁（預覽與測試用）
  *
@@ -34,4 +35,5 @@ export * from './roomBundle';
 export * from './roomPage';
 export * from './roomZip';
 export * from './targets';
+export * from './uiGeometry';
 export * from './urls';

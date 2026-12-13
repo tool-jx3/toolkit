@@ -20,6 +20,7 @@ import {
   Compass,
   Contact,
   Crop,
+  createLucideIcon,
   Dices,
   Drama,
   Earth,
@@ -109,6 +110,15 @@ import {
   Zap,
 } from 'lucide-react';
 
+/** 房間版面設計（本站自己畫）：房間的外框、挖出來的前景窗、上面的標題線、下面兩個立繪位的名牌 */
+const RoomLayout = createLucideIcon('room-layout', [
+  ['rect', { x: '2', y: '3', width: '20', height: '18', rx: '2', key: 'frame' }],
+  ['rect', { x: '6', y: '8', width: '12', height: '6.5', rx: '1', key: 'window' }],
+  ['path', { d: 'M9 5.5h6', key: 'title' }],
+  ['path', { d: 'M4.5 17.5h4', key: 'slot-l' }],
+  ['path', { d: 'M15.5 17.5h4', key: 'slot-r' }],
+]);
+
 const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
@@ -157,6 +167,7 @@ const ICONS: Record<string, LucideIcon> = {
   'ccfolia-batch': UsersRound,
   'table-buttons': SquareMousePointer,
   'image-split': Grid2x2,
+  'room-layout': RoomLayout,
   /* G6 劇本與紀錄 */
   'scenario-editor': BookOpen,
   'coc-typesetter': Newspaper,
