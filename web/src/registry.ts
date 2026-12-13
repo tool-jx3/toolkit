@@ -1234,6 +1234,15 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'Midori Tatsuta／LINE BOIL STUDIO', url: 'https://x.com/midori_tatsuta' },
   },
+  {
+    id: 'era-map-puzzle',
+    name: '雙時代地圖謎題',
+    summary:
+      '做兩人合作的地圖謎題：兩位 PL 各拿同一棟建築在不同時代的地圖，不給對方看、只用說的交換紋章、時之痕跡或位置的線索，輪流念出牌上的數字湊成 3～6 位數的號碼。自動排路線與假的數字並實際解一遍檢算，內建洋樓、學校、車站的平面圖或用自己的圖，單人試玩，匯出 A、B 的地圖、解答圖與 GM 台本。',
+    group: 'G6',
+    status: 'next',
+    inspiration: { name: 'KIIN／ふたりの異時図', url: 'https://kiin.booth.pm/items/9362382' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
