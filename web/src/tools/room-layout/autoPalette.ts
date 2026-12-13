@@ -22,7 +22,7 @@ interface Picked {
   accent: { L: number; C: number; h: number };
 }
 
-/** 主色：占比大、有一點顏色、不是全白全黑的；點綴：最鮮豔、色相和主色差 30° 以上的 */
+/** 主色：占比大、有一點顏色、不是全白全黑的；點綴：鮮豔又亮的（小也可以）、色相和主色差 30° 以上的 */
 export function pickColors(colors: readonly PaletteColor[]): Picked {
   const lch = colors.map((c) => ({ c, ...toOklch(c.color) }));
   if (!lch.length) return { base: { L: 0.3, C: 0.04, h: 250 }, accent: { L: 0.7, C: 0.12, h: 70 } };
@@ -30,8 +30,14 @@ export function pickColors(colors: readonly PaletteColor[]): Picked {
     e.c.share * (0.5 + Math.min(1, e.C / 0.12) * 0.5) * (e.L > 0.95 || e.L < 0.08 ? 0.25 : 1);
   const base = [...lch].sort((a, b) => mainScore(b) - mainScore(a))[0];
   const baseHue = base.C < 0.02 ? 250 : base.h;
+  /*
+   * 點綴：彩度高、亮的顏色優先，占比幾乎不算（夕陽漸層裡的一顆小太陽也挑得到；規格 3.3.2、D9）。
+   * 亮度 0.35 以下打折，0.35～0.8 越亮越好，0.95 以上（接近白）打折。
+   */
+  const bright = (L: number) =>
+    L < 0.35 ? 0.35 : L > 0.95 ? 0.4 : 0.6 + 0.4 * Math.min(1, (L - 0.35) / 0.45);
   const accScore = (e: (typeof lch)[number]) =>
-    e.c.share ** 0.4 * Math.min(1, e.C / 0.2) ** 1.3 * (1 - Math.abs(e.L - 0.62) / 0.7);
+    e.c.share ** 0.12 * Math.min(1, e.C / 0.2) ** 1.6 * bright(e.L);
   const pool = lch.filter((e) => e.C >= 0.05 && e.L >= 0.2 && e.L <= 0.92);
   const sorted = [...pool].sort((a, b) => accScore(b) - accScore(a));
   const acc = sorted.find((e) => hueGap(e.h, baseHue) >= 30) ?? sorted[0];

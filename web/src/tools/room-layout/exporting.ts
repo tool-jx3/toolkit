@@ -32,7 +32,7 @@ export async function renderRoomPng(
   scale: 1 | 2,
 ): Promise<{ blob: Blob; width: number; height: number }> {
   const size = pngSize(d, scale);
-  if (!size.ok) throw new Error(S.png.tooBig);
+  if (!size.ok) throw new Error(scale === 2 ? S.png.tooBigHi : S.png.tooBig);
   await ensureDocFonts(d);
   const bitmaps = await loadAssetBitmaps(assets, docAssetIds(d));
   const env: DrawEnv = {

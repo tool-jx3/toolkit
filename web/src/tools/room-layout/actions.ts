@@ -2,6 +2,7 @@
  * 版面的操作（每個函式＝一步復原，拖曳中的手勢除外）。
  */
 
+import { type AlignMode, alignedSpots, spreadSpots } from './arrange';
 import { canFlip } from './draw/items';
 import {
   between,
@@ -263,52 +264,28 @@ export function pasteItems(): number {
 
 /* ---------- 對齊與等間隔（多選） ---------- */
 
-export type AlignMode = 'left' | 'centerX' | 'right' | 'top' | 'centerY' | 'bottom';
-
-/** 對齊：每一種對到選取範圍的哪個方向、哪個位置（0＝起點、0.5＝中央、1＝終點） */
-const ALIGN_TO: Record<AlignMode, { axis: 'x' | 'y'; at: number }> = {
-  left: { axis: 'x', at: 0 },
-  centerX: { axis: 'x', at: 0.5 },
-  right: { axis: 'x', at: 1 },
-  top: { axis: 'y', at: 0 },
-  centerY: { axis: 'y', at: 0.5 },
-  bottom: { axis: 'y', at: 1 },
-};
-
-const lengthOf = (axis: 'x' | 'y') => (axis === 'x' ? 'width' : 'height');
+export type { AlignMode } from './arrange';
 
 export function alignItems(ids: readonly string[], mode: AlignMode): void {
   const picked = byIds(docNow(), ids);
   if (picked.length < 2) return;
-  const { axis, at } = ALIGN_TO[mode];
-  const len = lengthOf(axis);
-  const lo = Math.min(...picked.map((it) => it[axis]));
-  const hi = Math.max(...picked.map((it) => it[axis] + it[len]));
-  const anchor = lo + (hi - lo) * at;
+  const { axis, spots } = alignedSpots(picked, mode);
   edit((d) => {
-    for (const it of byIds(d, ids)) it[axis] = Math.round(anchor - it[len] * at);
+    for (const it of d.items) {
+      const v = spots.get(it.id);
+      if (v !== undefined) it[axis] = v;
+    }
   });
 }
 
-/** 平均分布：頭尾不動，中間的部件之間空一樣寬 */
+/** 平均分布（arrange.ts）：頭尾不動、部件之間空一樣寬；放不下時改成中心點等距 */
 export function distributeItems(ids: readonly string[], dir: 'h' | 'v'): void {
   const picked = byIds(docNow(), ids);
   if (picked.length < 3) return;
-  const axis = dir === 'h' ? 'x' : 'y';
-  const len = lengthOf(axis);
-  const order = picked.slice().sort((a, b) => a[axis] - b[axis]);
-  const head = order[0][axis];
-  const tail = order[order.length - 1];
-  const filled = order.reduce((sum, it) => sum + it[len], 0);
-  const space = (tail[axis] + tail[len] - head - filled) / (order.length - 1);
-  const placed = new Map<string, number>();
-  order.reduce((at, it) => {
-    placed.set(it.id, Math.round(at));
-    return at + it[len] + space;
-  }, head);
+  const { axis, spots } = spreadSpots(picked, dir);
   edit((d) => {
     for (const it of d.items) {
-      const v = placed.get(it.id);
+      const v = spots.get(it.id);
       if (v !== undefined) it[axis] = v;
     }
   });

@@ -3,6 +3,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '../../src/core/color';
+import { alignedSpots, spreadSpots } from '../../src/tools/room-layout/arrange';
 import {
   buildHarmonies,
   harmoniesFromPixels,
@@ -10,6 +11,7 @@ import {
   paletteContrasts,
   pickColors,
 } from '../../src/tools/room-layout/autoPalette';
+import { toOklch } from '../../src/tools/room-layout/colors';
 import { holeOnImage } from '../../src/tools/room-layout/cutout';
 import { initialDoc, normalizeDoc } from '../../src/tools/room-layout/doc';
 import { frameHole } from '../../src/tools/room-layout/draw/items';
@@ -19,7 +21,7 @@ import { imageCells } from '../../src/tools/room-layout/parts';
 import { activePalette, THEME_PALETTES } from '../../src/tools/room-layout/themes';
 import { bandOps } from '../../src/tools/room-layout/timeBands';
 
-/** 幾種測試圖：條紋、單色、全白、全黑、透明、雜訊 */
+/** 幾種測試圖：條紋、單色、全白、全黑、透明、雜訊、粉彩、夕陽（紅到暗紫的漸層＋半徑 3 px 的小黃太陽） */
 function img(kind: string, w = 64, h = 48) {
   const data = new Uint8ClampedArray(w * h * 4);
   let s = 3;
@@ -35,6 +37,17 @@ function img(kind: string, w = 64, h = 48) {
         s = (Math.imul(s, 1103515245) + 12345) >>> 0;
         c = [s >>> 24, (s >>> 16) & 255, (s >>> 8) & 255, 255];
       } else if (kind === 'pastel') c = y < h / 2 ? [250, 220, 230, 255] : [220, 235, 250, 255];
+      else if (kind === 'sunset') {
+        const t = y / (h - 1);
+        const [r0, g0, b0] = [214, 72, 44];
+        const [r1, g1, b1] = [44, 18, 66];
+        c = [r0 + (r1 - r0) * t, g0 + (g1 - g0) * t, b0 + (b1 - b0) * t, 255].map(
+          Math.round,
+        ) as typeof c;
+        const dx = x - w * 0.7;
+        const dy = y - h * 0.35;
+        if (dx * dx + dy * dy < 9) c = [242, 208, 80, 255];
+      }
       data.set(c, o);
     }
   return { data, width: w, height: h };
@@ -59,7 +72,7 @@ describe('主題', () => {
 });
 
 describe('自動配色', () => {
-  for (const kind of ['stripes', 'green', 'white', 'black', 'clear', 'noise', 'pastel']) {
+  for (const kind of ['stripes', 'green', 'white', 'black', 'clear', 'noise', 'pastel', 'sunset']) {
     it(`${kind}：三組，字 ≥ 7、次要的字與強調色 ≥ 4.5`, () => {
       const hs = harmoniesFromPixels(img(kind));
       expect(hs.map((h) => h.id)).toEqual(['deep', 'light', 'contrast']);
@@ -74,6 +87,15 @@ describe('自動配色', () => {
       expect(hs[1].palette.dark).toBe(false);
     });
   }
+
+  it('夕陽：點綴色挑小而亮的黃太陽（不是占比大的暗紫）', () => {
+    for (const h of harmoniesFromPixels(img('sunset'))) {
+      const { h: hue, C } = toOklch(h.palette.accent);
+      expect(C, h.id).toBeGreaterThan(0.08);
+      expect(hue, h.id).toBeGreaterThan(70);
+      expect(hue, h.id).toBeLessThan(115);
+    }
+  });
 
   it('同一張圖每次結果相同', () => {
     expect(harmoniesFromPixels(img('stripes'))).toEqual(harmoniesFromPixels(img('stripes')));
@@ -254,5 +276,56 @@ describe('原作的作業檔', () => {
     expect(d.items[1].sceneScope).toBe('cover');
     expect(d.items[2].kind === 'memo' && d.items[2].guide).toBe('備忘');
     expect(r.skipped.join('、')).toContain('type、freezed');
+  });
+});
+
+describe('對齊與平均分布', () => {
+  const box = (id: string, x: number, y: number, width: number, height: number) => ({
+    id,
+    x,
+    y,
+    width,
+    height,
+  });
+  it('對齊：靠左、水平置中、靠下', () => {
+    const list = [box('a', 0, 0, 4, 2), box('b', 10, 5, 6, 3)];
+    expect([...alignedSpots(list, 'left').spots]).toEqual([
+      ['a', 0],
+      ['b', 0],
+    ]);
+    expect([...alignedSpots(list, 'centerX').spots]).toEqual([
+      ['a', 6],
+      ['b', 5],
+    ]);
+    expect(alignedSpots(list, 'bottom')).toEqual({
+      axis: 'y',
+      spots: new Map([
+        ['a', 6],
+        ['b', 5],
+      ]),
+    });
+  });
+
+  it('平均分布：頭尾不動、空隙一樣寬', () => {
+    const list = [box('a', 0, 0, 2, 2), box('c', 20, 0, 2, 2), box('b', 3, 0, 4, 2)];
+    expect([...spreadSpots(list, 'h').spots]).toEqual([
+      ['a', 0],
+      ['b', 9],
+      ['c', 20],
+    ]);
+  });
+
+  it('加起來比範圍長：改成中心點等距（不會擠成重疊的一團）', () => {
+    /* 高 10、10、10，範圍 0～14：空隙是負的 */
+    const list = [box('a', 0, 0, 4, 10), box('b', 0, 2, 4, 10), box('c', 0, 4, 4, 10)];
+    expect([...spreadSpots(list, 'v').spots]).toEqual([
+      ['a', 0],
+      ['b', 2],
+      ['c', 4],
+    ]);
+    const uneven = [box('a', 0, 0, 4, 10), box('b', 0, 1, 4, 10), box('c', 0, 8, 4, 10)];
+    const v = spreadSpots(uneven, 'v').spots;
+    /* 中心 5、6、13 → 5、9、13 */
+    expect([v.get('a'), v.get('b'), v.get('c')]).toEqual([0, 4, 8]);
   });
 });

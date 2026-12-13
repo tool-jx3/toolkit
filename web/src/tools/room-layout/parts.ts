@@ -49,163 +49,118 @@ const common = {
 export const polaroidToneFor = (theme: ThemeId): PaperTone =>
   theme === 'parchment' ? 'cream' : theme === 'noir' ? 'black' : 'white';
 
+/**
+ * 新部件放在哪裡：[左, 上, 寬, 高, 堆疊順序]（格；數值照原作）。
+ * 霧面卡片與細線框同一個位置。
+ */
+const SPOTS: Record<PartKind, readonly [number, number, number, number, number]> = {
+  titleH: [-20, -18, 40, 7, 4],
+  titleV: [-34, -18, 8, 32, 4],
+  rules: [-24, 16, 48, 3, 5],
+  memo: [-14, 12, 28, 3, 5],
+  glass: [-14, -6, 28, 12, 3],
+  hairline: [-14, -6, 28, 12, 3],
+  standee: [-6, -12, 12, 26, 2],
+  mapSlot: [10, -12, 24, 24, 3],
+  polaroid: [13, 0, 10, 12, 4],
+};
+
+/** id 的開頭字母 */
+const ID_PREFIX: Record<PartKind, string> = {
+  titleH: 't',
+  titleV: 't',
+  rules: 'r',
+  memo: 'm',
+  glass: 'c',
+  hairline: 'c',
+  standee: 's',
+  mapSlot: 'a',
+  polaroid: 'o',
+};
+
+/** 共通的欄位＋位置 */
+function placed(kind: PartKind, name: string) {
+  const [x, y, width, height, z] = SPOTS[kind];
+  return { ...common, id: newId(ID_PREFIX[kind]), name, x, y, width, height, z };
+}
+
+/** 卡片兩種的樣子：[樣式, 不透明度, 圓角] */
+const CARD_LOOKS = { glass: ['glass', 0.85, 10], hairline: ['hairline', 0.8, 4] } as const;
+
 /** 新的內建部件 */
 export function createPart(kind: PartKind, theme: ThemeId): Item {
   const T = S.parts.defaults;
+  const names = S.parts.names;
   switch (kind) {
     case 'titleH':
+    case 'titleV': {
+      const upright = kind === 'titleV';
       return {
-        ...common,
-        id: newId('t'),
+        ...placed(kind, upright ? names.titleV : names.title),
         kind: 'title',
-        name: S.parts.names.title,
-        x: -20,
-        y: -18,
-        width: 40,
-        height: 7,
-        z: 4,
-        text: T.title,
-        sub: T.titleSub,
+        text: upright ? T.titleV : T.title,
+        sub: upright ? T.titleVSub : T.titleSub,
+        /* 字距：直書 6、橫書 5 */
+        tracking: upright ? 6 : 5,
+        vertical: upright,
         font: 'serif',
-        vertical: false,
-        tracking: 5,
-        align: 'center',
-        shadow: true,
         stroke: false,
-      };
-    case 'titleV':
-      return {
-        ...common,
-        id: newId('t'),
-        kind: 'title',
-        name: S.parts.names.titleV,
-        x: -34,
-        y: -18,
-        width: 8,
-        height: 32,
-        z: 4,
-        text: T.titleV,
-        sub: T.titleVSub,
-        font: 'serif',
-        vertical: true,
-        tracking: 6,
-        align: 'center',
         shadow: true,
-        stroke: false,
+        align: 'center',
       };
+    }
     case 'rules':
       return {
-        ...common,
-        id: newId('r'),
+        ...placed(kind, names.rules),
         kind: 'rules',
-        name: S.parts.names.rules,
-        x: -24,
-        y: 16,
-        width: 48,
-        height: 3,
-        z: 5,
-        lang: 'en',
-        style: 'serif',
-        vertical: false,
         rules: defaultRules(),
+        style: 'serif',
+        lang: 'en',
+        vertical: false,
       };
     case 'memo':
-      return {
-        ...common,
-        id: newId('m'),
-        kind: 'memo',
-        name: S.parts.names.memo,
-        x: -14,
-        y: 12,
-        width: 28,
-        height: 3,
-        z: 5,
-        guide: T.memoGuide,
-        memo: T.memo,
-      };
+      return { ...placed(kind, names.memo), kind: 'memo', memo: T.memo, guide: T.memoGuide };
     case 'glass':
+    case 'hairline': {
+      const [style, opacity, radius] = CARD_LOOKS[kind];
       return {
-        ...common,
-        id: newId('c'),
+        ...placed(kind, names[kind]),
         kind: 'card',
-        name: S.parts.names.glass,
-        x: -14,
-        y: -6,
-        width: 28,
-        height: 12,
-        z: 3,
-        style: 'glass',
-        label: T.glassLabel,
-        sub: T.glassSub,
-        opacity: 0.85,
-        radius: 10,
+        label: kind === 'glass' ? T.glassLabel : T.hairlineLabel,
+        sub: kind === 'glass' ? T.glassSub : '',
+        style,
+        radius,
+        opacity,
       };
-    case 'hairline':
-      return {
-        ...common,
-        id: newId('c'),
-        kind: 'card',
-        name: S.parts.names.hairline,
-        x: -14,
-        y: -6,
-        width: 28,
-        height: 12,
-        z: 3,
-        style: 'hairline',
-        label: T.hairlineLabel,
-        sub: '',
-        opacity: 0.8,
-        radius: 4,
-      };
+    }
     case 'standee':
       return {
-        ...common,
-        id: newId('s'),
+        ...placed(kind, names.standee),
         kind: 'standee',
-        name: S.parts.names.standee,
-        x: -6,
-        y: -12,
-        width: 12,
-        height: 26,
-        z: 2,
+        memo: names.standee,
         lock: 'moveOnly',
+        style: 'bracket',
         tag: 'PC',
         sub: T.standeeSub,
-        style: 'bracket',
-        memo: S.parts.names.standee,
       };
     case 'mapSlot':
       return {
-        ...common,
-        id: newId('a'),
+        ...placed(kind, names.mapSlot(24, 24)),
         kind: 'mapSlot',
-        name: S.parts.names.mapSlot(24, 24),
-        x: 10,
-        y: -12,
-        width: 24,
-        height: 24,
-        z: 3,
-        label: S.samples.map.label,
         image: null,
+        label: S.samples.map.label,
         memo: S.samples.map.memo,
       };
     case 'polaroid':
       return {
-        ...common,
-        id: newId('o'),
+        ...placed(kind, names.polaroid),
         kind: 'polaroid',
-        name: S.parts.names.polaroid,
-        x: 13,
-        y: 0,
-        width: 10,
-        height: 12,
-        z: 4,
+        image: null,
         lock: 'moveOnly',
         tone: polaroidToneFor(theme),
+        tilt: -2,
         caption: T.polaroidCaption,
         date: T.polaroidDate,
-        tilt: -2,
-        image: null,
         memo: T.polaroidMemo,
       };
   }
@@ -224,6 +179,12 @@ export function imageCells(width: number, height: number): { width: number; heig
   return { width: w, height: h };
 }
 
+/** 檔名去掉副檔名（最多 60 字） */
+const stem = (file: string): string => {
+  const dot = file.lastIndexOf('.');
+  return (dot > 0 ? file.slice(0, dot) : file).slice(0, 60);
+};
+
 /** 加入的圖片：放在 at（格；沒給時盤面中央），左上角＝中心 − floor(寬高 ÷ 2) */
 export function createImageItem(image: ImageRef, at?: { x: number; y: number }): ImageItem {
   const cells = imageCells(image.width, image.height);
@@ -233,7 +194,7 @@ export function createImageItem(image: ImageRef, at?: { x: number; y: number }):
     ...common,
     id: newId('i'),
     kind: 'image',
-    name: image.name.replace(/\.[^.]+$/, '').slice(0, 60) || S.parts.names.image,
+    name: stem(image.name) || S.parts.names.image,
     x: cx - Math.floor(cells.width / 2),
     y: cy - Math.floor(cells.height / 2),
     ...cells,

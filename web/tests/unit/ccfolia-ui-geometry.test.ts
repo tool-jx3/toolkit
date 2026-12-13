@@ -1,5 +1,5 @@
 /**
- * ccfolia/uiGeometry：CCFOLIA 房間畫面的介面會蓋住盤面的哪裡（原作 KIIN Room Atelier 的估計值，標「目安」；
+ * ccfolia/uiGeometry：CCFOLIA 房間畫面的介面會蓋住盤面的哪裡（原作 KIIN Room Atelier 的估計值，標「估計」；
  * room-layout 規格 3.6）。期待值是在 Playwright 裡開原作（外部連線全擋）呼叫它的計算得到的（2026-12-13 量，角色清單 2 人）。
  */
 import { describe, expect, it } from 'vitest';

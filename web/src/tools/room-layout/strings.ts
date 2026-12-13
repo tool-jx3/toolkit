@@ -127,12 +127,12 @@ export const S = {
       '放背景與前景的照片（自動壓到 1 MB 以下），切換時間帶看黃昏、深夜等氣氛。',
       '「部件」分頁加內建部件或自己的圖片（PNG、JPG、WebP、APNG；也可以直接拖進畫面），外框圖可以一鍵挖出前景窗的洞。',
       '在預覽上拖曳、縮放部件；「圖層」分頁改每個部件的內容、堆疊順序、鎖定與一開始是否顯示。',
-      '打開「CCFOLIA 介面」看頁首、聊天欄、角色清單會蓋住哪裡（目安）。',
+      '打開「CCFOLIA 介面」看頁首、聊天欄、角色清單會蓋住哪裡（估計）。',
       '要時間帶的場景或探索地圖場景時，在「版面」分頁的「場景」勾選；按「檢查並建立房間 ZIP」看匯出前的檢查表，再下載。CCFOLIA 開一個新房間，在房間設定讀入這個 ZIP。',
     ],
     notesTitle: '注意',
     notes: [
-      'CCFOLIA 介面的位置與安全範圍是原作的估計值（目安），本站沒有在 CCFOLIA 核對過。',
+      'CCFOLIA 介面的位置與安全範圍是原作的估計值，本站沒有在 CCFOLIA 核對過。',
       '房間 ZIP 只用本站確認過的 CCFOLIA 欄位值：地圖的「完整放進」、沒有圖的透明面板等改用別的寫法（規格 D27～D30），等在 CCFOLIA 核對後再看要不要改。',
       '圖片只存在這個瀏覽器，不會上傳；要換電腦時存成專案檔。',
     ],
@@ -475,7 +475,7 @@ export const S = {
     ccfolia: 'CCFOLIA 的設定',
     zBand: '堆疊順序',
     zNum: '數值',
-    zHint: '角色在 101（目安）：102 以上會蓋在角色前面。',
+    zHint: '角色在 101（估計）：102 以上會蓋在角色前面。',
     lock: '鎖定',
     lockHint:
       '房間 ZIP 裡：裝飾固定＝CCFOLIA 的 locked（鎖住）；只固定大小＝freezed（和本站的斷面圖、大圖分割器的面板相同）；不鎖＝兩個都不設。預覽裡照樣可以拖曳。',
@@ -579,8 +579,8 @@ export const S = {
   },
   overlay: {
     toggle: 'CCFOLIA 介面',
-    badge: '目安',
-    title: 'CCFOLIA 介面遮擋（目安）',
+    badge: '估計',
+    title: 'CCFOLIA 介面遮擋（估計）',
     screen: '畫面',
     screens: {
       fhd: 'FHD 一般（1920×1080）',
@@ -604,7 +604,9 @@ export const S = {
       controls: '右下操作列',
       phoneChatCover: '整頁聊天（要關掉）',
     } as Record<string, string>,
-    screenLabel: (name: string) => `${name}・縮放 100%（目安）`,
+    screenLabel: (name: string) => `${name}・縮放 100%（估計）`,
+    /** 窄畫面：去掉括號裡的解析度與縮放 */
+    screenLabelShort: (name: string) => `${name.replace(/（[^）]*）$/, '')}（估計）`,
     safe: '安全範圍',
     safeReadout: (w: number, h: number, l: number, r: number, t: number, b: number) =>
       `安全範圍 ${w.toFixed(1)} × ${h.toFixed(1)} 格（X ${trimNum(l)}～${trimNum(r)}、Y ${trimNum(t)}～${trimNum(b)}）`,
@@ -617,7 +619,7 @@ export const S = {
     desc: (name: string, w: number, h: number) => `${name}（${w} × ${h} px）`,
     tools: { rect: '矩形', ellipse: '橢圓', brush: '筆刷' },
     toolAria: '挖洞的工具',
-    brush: '筆刷大小',
+    brush: '筆刷半徑',
     auto: (w: number, h: number) => `挖出前景窗（${w}×${h}）`,
     autoHint: '照目前的位置、大小、翻轉算出前景窗在這張圖上的範圍，0 px 對齊。',
     autoOutside: '這張圖沒有蓋到前景窗。',
@@ -645,7 +647,9 @@ export const S = {
     hint: '整個房間（前景窗與所有一開始顯示的部件）合成一張，透明備忘不畫。',
     done: (name: string) => `已匯出 ${name}`,
     failed: '匯出失敗',
-    tooBig: '太大了：請縮小部件的範圍或改用原尺寸。',
+    tooBig: '太大了：請縮小部件的範圍。',
+    tooBigHi: '2 倍太大了：請改用原尺寸，或縮小部件的範圍。',
+    hiOff: '2 倍會超過畫布的上限（一邊 16384 px 或 4000 萬像素），不能選。',
     fileWord: '房間版面',
   },
   zip: {
