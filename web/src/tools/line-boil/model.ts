@@ -357,6 +357,16 @@ function normalizeSource(raw: unknown): SourceRef | null {
   };
 }
 
+/**
+ * 筆畫的直徑（原圖 px）的範圍：作業圖的 4～240 px 換算回原圖。縮放最小是 1/8（存進瀏覽器的圖長邊最多 4096、
+ * 長邊上限最小 512），最大 1（不放大），所以 4～1920。畫的當下與讀回時都夾在這裡，兩邊畫出同一張遮罩。
+ */
+export const STROKE_SIZE = { min: 4, max: 1920 } as const;
+
+/** 筆畫的直徑：取到 0.1、夾在範圍內 */
+export const clampStrokeSize = (v: number): number =>
+  Math.min(STROKE_SIZE.max, Math.max(STROKE_SIZE.min, Math.round(v * 10) / 10));
+
 /** 一筆最多這麼多點、最多這麼多筆（存檔不要長得太大） */
 export const STROKE_MAX_POINTS = 4000;
 export const STROKES_MAX = 400;
@@ -368,7 +378,7 @@ function normalizeStroke(raw: unknown): FixStroke | null {
   if (pts.length % 2) pts.pop();
   return {
     erase: raw.erase === true,
-    size: finite(raw.size) ? Math.min(20_000, Math.max(0.5, raw.size)) : BRUSH_RANGE.size.default,
+    size: clampStrokeSize(finite(raw.size) ? raw.size : BRUSH_RANGE.size.default),
     soft: finite(raw.soft) ? Math.min(100, Math.max(0, Math.round(raw.soft))) : 75,
     points: pts,
   };

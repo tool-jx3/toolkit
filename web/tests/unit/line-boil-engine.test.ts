@@ -25,8 +25,16 @@ import {
   normalizeSettings,
   PRESETS,
   restoreDefaults,
+  STROKE_SIZE,
 } from '@/tools/line-boil/model';
-import { contentSize, isCutout, strokesToMask, toSource, toWork } from '@/tools/line-boil/work';
+import {
+  contentSize,
+  isCutout,
+  LiveStroke,
+  strokesToMask,
+  toSource,
+  toWork,
+} from '@/tools/line-boil/work';
 
 /** 透明背景上一個黑框的圓（圓內淺色），w × h */
 function disc(w: number, h: number, r = Math.min(w, h) * 0.32, line = 4): Uint8ClampedArray {
@@ -187,6 +195,70 @@ describe('作業圖', () => {
     expect(m?.[22 * 124 + 32]).toBe(255);
     expect(m?.[0]).toBe(0);
     expect(strokesToMask([], g)).toBeNull();
+  });
+});
+
+describe('固定筆刷：畫的當下和重新建出來的遮罩逐位元組相同', () => {
+  /* 縮放不是整數、四周留白，滑鼠的座標有小數 */
+  const g = {
+    width: 241,
+    height: 187,
+    pad: 12,
+    contentWidth: 217,
+    contentHeight: 163,
+    scale: 0.37,
+  };
+  const path = (k: number) =>
+    Array.from({ length: 14 }, (_, i) => [30.37 + i * 13.913 + k, 41.21 + Math.sin(i + k) * 33.77]);
+
+  /** 照預覽的做法畫一筆（在 base 的複本上），回傳畫好的遮罩與要存的筆畫 */
+  function liveStroke(
+    base: Uint8Array | null,
+    opts: { erase: boolean; size: number; soft: number },
+    k = 0,
+  ) {
+    const mask = base ? new Uint8Array(base) : new Uint8Array(g.width * g.height);
+    const live = new LiveStroke(mask, g, opts);
+    for (const [x, y] of path(k)) live.add(x, y);
+    return live;
+  }
+
+  for (const soft of [0, 75]) {
+    it(`塗（柔邊 ${soft} %）`, () => {
+      const live = liveStroke(null, { erase: false, size: 37, soft });
+      const rebuilt = strokesToMask([live.data], g);
+      expect(rebuilt).toEqual(live.mask);
+      /* 存檔、讀回（JSON 來回、整理）之後也相同 */
+      const back = normalizeSettings(JSON.parse(JSON.stringify({ strokes: [live.data] }))).strokes;
+      expect(back).toEqual([live.data]);
+      expect(strokesToMask(back, g)).toEqual(live.mask);
+    });
+
+    it(`塗再擦（柔邊 ${soft} %）`, () => {
+      const paint = liveStroke(null, { erase: false, size: 52, soft });
+      const erase = liveStroke(paint.mask, { erase: true, size: 23, soft }, 3);
+      expect(erase.mask.some((v, i) => v !== paint.mask[i])).toBe(true);
+      expect(strokesToMask([paint.data, erase.data], g)).toEqual(erase.mask);
+    });
+  }
+
+  it('筆畫的直徑：存原圖 px、取到 0.1，讀回時夾在 4～1920', () => {
+    expect(STROKE_SIZE).toEqual({ min: 4, max: 1920 });
+    const live = new LiveStroke(new Uint8Array(g.width * g.height), g, {
+      erase: false,
+      size: 56,
+      soft: 75,
+    });
+    expect(live.data.size).toBe(151.4);
+    const s = normalizeSettings({
+      strokes: [
+        { size: 9999, points: [1, 1] },
+        { size: 1, points: [1, 1] },
+        { size: 12.345, points: [1, 1] },
+        { size: 'x', points: [1, 1] },
+      ],
+    });
+    expect(s.strokes.map((x) => x.size)).toEqual([1920, 4, 12.3, 56]);
   });
 });
 

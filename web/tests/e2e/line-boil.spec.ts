@@ -1,6 +1,6 @@
 /**
  * 線條抖動產生器（建置產物 next/line-boil/）的端對端測試：
- * 開頁與範例圖、張與張之間真的不同、模式與預設集、換一組亂數、長邊上限、固定筆刷（塗、復原、全部清除）、
+ * 開頁與範例圖、張與張之間真的不同、模式與預設集、換一組亂數、長邊上限、固定筆刷（塗、復原、全部清除、重建的遮罩相同）、
  * 一張一張看、洋蔥皮、按住看原圖、六種匯出（解開檢查）、專案檔、390 寬沒有橫向捲動、視覺基準圖。
  */
 import { readFileSync } from 'node:fs';
@@ -23,8 +23,11 @@ interface Hook {
   };
   status(): { work: string; boiler: { pending: number; error: string | null } };
   work(): { width: number; height: number; pad: number } | null;
-  frames(): Promise<number[][]>;
-  mask(): number[] | null;
+  frameHashes(): Promise<string[]>;
+  frameDiff(i: number, j: number): Promise<number>;
+  framePixel(i: number, x: number, y: number): Promise<number[]>;
+  maskHash(): string | null;
+  maskAt(i: number): number;
 }
 
 declare global {
@@ -65,10 +68,17 @@ async function withSample(page: Page) {
   await settled(page);
 }
 
+/* 測試掛鉤：張與遮罩只傳雜湊、平均差、單一像素（整張的陣列很大，傳一次要好幾秒） */
 const workOf = (page: Page) => page.evaluate(() => (window.__lineBoil as Hook).work());
-const maskOf = (page: Page) => page.evaluate(() => (window.__lineBoil as Hook).mask());
 const settings = (page: Page) => page.evaluate(() => (window.__lineBoil as Hook).settings());
-const frames = (page: Page) => page.evaluate(() => (window.__lineBoil as Hook).frames());
+const frameHashes = (page: Page) => page.evaluate(() => (window.__lineBoil as Hook).frameHashes());
+const frameDiff = (page: Page, i: number, j: number) =>
+  page.evaluate(([a, b]) => (window.__lineBoil as Hook).frameDiff(a, b), [i, j] as const);
+const framePixel = (page: Page, i: number, x: number, y: number) =>
+  page.evaluate(([a, b, c]) => (window.__lineBoil as Hook).framePixel(a, b, c), [i, x, y] as const);
+const maskHash = (page: Page) => page.evaluate(() => (window.__lineBoil as Hook).maskHash());
+const maskAt = (page: Page, i: number) =>
+  page.evaluate((k) => (window.__lineBoil as Hook).maskAt(k), i);
 
 /** 關掉通知、滑鼠移開（視覺基準不受停留的樣子影響） */
 async function closeToasts(page: Page) {
@@ -85,12 +95,11 @@ async function noHorizontalScroll(page: Page) {
   expect(sw, '不應出現橫向捲動').toBeLessThanOrEqual(cw);
 }
 
-/** 兩張 RGBA 的平均差 */
-function meanDiff(a: number[], b: number[]) {
-  let s = 0;
-  for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]);
-  return s / a.length;
-}
+/** 視覺基準圖裡每次不同的字：產生一組的時間、頁首的自動儲存時間 */
+const volatile = (page: Page) => [
+  page.getByTestId('boil-status'),
+  page.getByRole('status').filter({ hasText: '自動儲存' }),
+];
 
 function concat(parts: Uint8Array[]) {
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
@@ -142,42 +151,60 @@ test.describe('一般操作', () => {
     /* 範例圖 640 × 640 是去背的圖：四周各留 12 px */
     expect(w).toMatchObject({ width: 664, height: 664, pad: 12 });
     await expect(page.getByTestId('image-info')).toHaveText('範例・原圖 640 × 640 px');
-    const f = await frames(page);
-    expect(f).toHaveLength(3);
-    expect(meanDiff(f[0], f[1])).toBeGreaterThan(0.3);
-    expect(meanDiff(f[1], f[2])).toBeGreaterThan(0.3);
+    expect(await frameHashes(page)).toHaveLength(3);
+    expect(await frameDiff(page, 0, 1)).toBeGreaterThan(0.3);
+    expect(await frameDiff(page, 1, 2)).toBeGreaterThan(0.3);
     /* 沒有播放（減少動態效果）：停在第 1 張 */
     await expect(page.getByTestId('boil-canvas')).toHaveAttribute('data-frame', '0');
     expect(errors).toEqual([]);
   });
 
-  test('模式、張數、預設集（鉛筆原畫換成紙色）、換一組亂數、回到預設', async ({ page }) => {
+  test('模式：改了就不再算預設集、張的內容改變；線稿化才有墨色與門檻', async ({ page }) => {
     const errors = await open(page);
     await withSample(page);
-    const before = await frames(page);
+    const before = await frameHashes(page);
     await page.getByRole('radio', { name: '全體抖動' }).click();
     await settled(page);
     expect((await settings(page)).preset).toBeNull();
-    expect(meanDiff((await frames(page))[0], before[0])).toBeGreaterThan(0);
-    /* 線稿化才有墨色與門檻 */
+    await expect(page.getByRole('button', { name: /^輕抖輪廓/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+    expect((await frameHashes(page))[0]).not.toBe(before[0]);
     await expect(page.getByRole('slider', { name: '線稿門檻' })).toHaveCount(0);
-    await page.getByRole('button', { name: /^鉛筆原畫/ }).click();
+    await page.getByRole('radio', { name: '線稿化' }).click();
     await expect(page.getByRole('slider', { name: '線稿門檻' })).toBeVisible();
-    let s = await settings(page);
+    await expect(page.getByRole('button', { name: '墨色 #243b6b' })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('預設集：鉛筆原畫換成線稿化、紙色、4 張', async ({ page }) => {
+    const errors = await open(page);
+    await withSample(page);
+    await page.getByRole('button', { name: /^鉛筆原畫/ }).click();
+    const s = await settings(page);
     expect(s.params.mode).toBe('lineart');
     expect(s.params.frames).toBe(4);
     expect(s.backdrop).toBe('paper');
+    expect(s.preset).toBe('pencil');
     await expect(page.getByRole('radio', { name: '紙色' })).toHaveAttribute('aria-checked', 'true');
-    await settled(page);
-    expect(await frames(page)).toHaveLength(4);
     await expect(page.getByRole('button', { name: '第 4 張' })).toBeVisible();
-    /* 換一組亂數 */
-    const seed = s.seed;
+    await settled(page);
+    expect(await frameHashes(page)).toHaveLength(4);
+    expect(errors).toEqual([]);
+  });
+
+  test('換一組亂數、回到預設、復原', async ({ page }) => {
+    const errors = await open(page);
+    await withSample(page);
+    await page.getByRole('radio', { name: '手繪色偏' }).click();
     await page.getByRole('button', { name: '換一組亂數' }).click();
-    s = await settings(page);
-    expect(s.seed).not.toBe(seed);
+    let s = await settings(page);
+    expect(s.seed).not.toBe(2026);
     expect(s.seed).toBeGreaterThanOrEqual(1000);
+    expect(s.seed).toBeLessThanOrEqual(9999);
     await expect(page.getByTestId('seed')).toHaveText(`亂數 #${s.seed}`);
+    const seed = s.seed;
     await page.getByRole('button', { name: '回到預設' }).click();
     s = await settings(page);
     expect(s.seed).toBe(2026);
@@ -186,7 +213,9 @@ test.describe('一般操作', () => {
     expect(s.preset).toBe('soft');
     /* 復原回到亂數換過的狀態 */
     await page.getByRole('button', { name: /^復原/ }).click();
-    expect((await settings(page)).seed).not.toBe(2026);
+    s = await settings(page);
+    expect(s.seed).toBe(seed);
+    expect(s.params.mode).toBe('split');
     expect(errors).toEqual([]);
   });
 
@@ -201,7 +230,7 @@ test.describe('一般操作', () => {
     expect(errors).toEqual([]);
   });
 
-  test('固定筆刷：塗了的地方不抖、可以復原、全部清除', async ({ page }) => {
+  test('固定筆刷：塗了的地方不抖；復原、全部清除', async ({ page }) => {
     const errors = await open(page);
     await withSample(page);
     await page.getByRole('switch', { name: '在預覽上塗' }).click();
@@ -217,20 +246,63 @@ test.describe('一般操作', () => {
     await page.mouse.up();
     await expect(page.getByTestId('stroke-count')).toHaveText('已塗 1 筆。');
     await settled(page);
-    const mask = (await maskOf(page))!;
     const eye = (285 + 12) * 664 + 200 + 12;
-    expect(mask[eye]).toBe(255);
-    expect(mask[12 * 664 + 12]).toBe(0);
+    expect(await maskAt(page, eye)).toBe(255);
+    expect(await maskAt(page, 12 * 664 + 12)).toBe(0);
     /* 塗滿的中心：每一張都和原圖相同 */
-    const f = await frames(page);
-    for (const fr of f) expect(fr[eye * 4 + 3]).toBe(255);
-    expect(f[0].slice(eye * 4, eye * 4 + 4)).toEqual(f[1].slice(eye * 4, eye * 4 + 4));
+    const p0 = await framePixel(page, 0, 212, 297);
+    expect(p0[3]).toBe(255);
+    expect(await framePixel(page, 1, 212, 297)).toEqual(p0);
+    expect(await framePixel(page, 2, 212, 297)).toEqual(p0);
     await page.getByRole('button', { name: /^復原/ }).click();
     await expect(page.getByTestId('stroke-count')).toHaveText('還沒有固定的範圍。');
     await page.getByRole('button', { name: /^重做/ }).click();
     await expect(page.getByTestId('stroke-count')).toHaveText('已塗 1 筆。');
     await page.getByRole('button', { name: '全部清除' }).click();
     await expect(page.getByTestId('stroke-count')).toHaveText('還沒有固定的範圍。');
+    expect(await maskHash(page)).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  test('固定筆刷：畫的當下、復原再重做、重新整理之後的遮罩與每一張逐位元組相同', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await withSample(page);
+    await page.getByRole('switch', { name: '在預覽上塗' }).click();
+    const box = (await page.getByTestId('brush-layer').boundingBox())!;
+    const k = box.width / 664;
+    /* 不是整數的座標 */
+    const at = (x: number, y: number) => [box.x + x * k + 0.37, box.y + y * k + 0.61] as const;
+    /* 第一筆：塗（柔邊 75 %） */
+    await page.mouse.move(...at(150, 300));
+    await page.mouse.down();
+    await page.mouse.move(...at(260, 320), { steps: 7 });
+    await page.mouse.move(...at(330, 280), { steps: 5 });
+    await page.mouse.up();
+    /* 第二筆：擦、柔邊 0 % */
+    await page.getByRole('radio', { name: '擦' }).click();
+    await page.getByRole('slider', { name: '柔邊' }).focus();
+    await page.keyboard.press('Home');
+    await page.mouse.move(...at(200, 250));
+    await page.mouse.down();
+    await page.mouse.move(...at(240, 360), { steps: 6 });
+    await page.mouse.up();
+    await expect(page.getByTestId('stroke-count')).toHaveText('已塗 2 筆。');
+    await settled(page);
+    const mask = await maskHash(page);
+    const frames = await frameHashes(page);
+    expect(mask).not.toBeNull();
+    await page.getByRole('button', { name: /^復原/ }).click();
+    await expect(page.getByTestId('stroke-count')).toHaveText('已塗 1 筆。');
+    await page.getByRole('button', { name: /^重做/ }).click();
+    await expect(page.getByTestId('stroke-count')).toHaveText('已塗 2 筆。');
+    await settled(page);
+    expect(await maskHash(page)).toBe(mask);
+    await page.reload();
+    await settled(page);
+    expect(await maskHash(page)).toBe(mask);
+    expect(await frameHashes(page)).toEqual(frames);
     expect(errors).toEqual([]);
   });
 
@@ -302,10 +374,8 @@ test.describe('一般操作', () => {
     /* 精靈圖的第 2 格＝第 2 張 */
     const zdata = concat(chunks.filter((c) => c.type === 'IDAT').map((c) => c.data));
     const px = decodePixels(zdata, ihdr.width, ihdr.height, ihdr.colorType);
-    const f = await frames(page);
-    const i = (300 * 664 + 300) * 4;
     const j = (300 * 664 * 3 + 664 + 300) * 4;
-    expect(Array.from(px.slice(j, j + 4))).toEqual(f[1].slice(i, i + 4));
+    expect(Array.from(px.slice(j, j + 4))).toEqual(await framePixel(page, 1, 300, 300));
     expect(errors).toEqual([]);
   });
 
@@ -338,7 +408,9 @@ test.describe('一般操作', () => {
     await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.45, { steps: 5 });
     await page.mouse.up();
     await expect(page.getByTestId('stroke-count')).toHaveText('已塗 1 筆。');
+    await settled(page);
     const saved = await settings(page);
+    const savedMask = await maskHash(page);
     await page.getByRole('button', { name: '專案' }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -361,6 +433,7 @@ test.describe('一般操作', () => {
     expect(back.params).toEqual(saved.params);
     expect(back.backdrop).toBe('white');
     expect(back.strokes).toEqual(saved.strokes);
+    expect(await maskHash(page)).toBe(savedMask);
     await expect(page.getByTestId('stroke-count')).toHaveText('已塗 1 筆。');
     expect(errors).toEqual([]);
   });
@@ -371,8 +444,7 @@ test.describe('一般操作', () => {
     await closeToasts(page);
     await expect(page).toHaveScreenshot('line-boil-1280.png', {
       fullPage: true,
-      /* 產生一組的時間每次不同 */
-      mask: [page.getByTestId('boil-status')],
+      mask: volatile(page),
     });
     expect(errors).toEqual([]);
   });
@@ -410,7 +482,7 @@ test.describe('窄畫面', () => {
       await closeToasts(page);
       await expect(page).toHaveScreenshot('line-boil-390.png', {
         fullPage: true,
-        mask: [page.getByTestId('boil-status')],
+        mask: volatile(page),
       });
       expect(errors).toEqual([]);
     });

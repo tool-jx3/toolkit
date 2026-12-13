@@ -56,20 +56,57 @@ declare global {
 /** 測試與對等驗證用的入口（讀狀態、拿畫好的張） */
 function useTestHook() {
   useEffect(() => {
+    /** FNV-1a（32 位元）的十六進位 */
+    const fnv = (d: ArrayLike<number>) => {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < d.length; i++) h = Math.imul(h ^ d[i], 0x01000193);
+      return (h >>> 0).toString(16).padStart(8, '0');
+    };
+    const done = () => boiler.complete();
     window.__lineBoil = {
       settings: () => settingsNow(),
       prefs: () => prefsNow(),
+      /** 作業圖的大小（不含像素） */
       work: () => {
         const w = workImageNow();
-        return w ? { ...w, rgba: Array.from(w.rgba) } : null;
+        if (!w) return null;
+        const { rgba: _rgba, ...geometry } = w;
+        return geometry;
+      },
+      /** 作業圖的像素（陣列；對等驗證用，很大） */
+      workRgba: () => {
+        const w = workImageNow();
+        return w ? Array.from(w.rgba) : null;
       },
       status: () => ({ work: useWork.getState().status, boiler: boiler.status }),
-      /** 目前的內容全部畫好時回傳每一張的 RGBA（陣列） */
-      frames: async () => (await boiler.complete()).map((f) => Array.from(f.rgba)),
+      /** 目前的內容全部畫好時回傳每一張的 RGBA（陣列；很大） */
+      frames: async () => (await done()).map((f) => Array.from(f.rgba)),
+      /** 每一張的雜湊 */
+      frameHashes: async () => (await done()).map((f) => fnv(f.rgba)),
+      /** 第 i 張與第 j 張的平均差（每個通道） */
+      frameDiff: async (i: number, j: number) => {
+        const f = await done();
+        const a = f[i].rgba;
+        const b = f[j].rgba;
+        let sum = 0;
+        for (let k = 0; k < a.length; k++) sum += Math.abs(a[k] - b[k]);
+        return sum / a.length;
+      },
+      /** 第 i 張 (x, y) 的 RGBA */
+      framePixel: async (i: number, x: number, y: number) => {
+        const f = (await done())[i];
+        const o = (y * f.width + x) * 4;
+        return Array.from(f.rgba.subarray(o, o + 4));
+      },
       mask: () => {
         const m = useWork.getState().mask;
         return m ? Array.from(m) : null;
       },
+      maskHash: () => {
+        const m = useWork.getState().mask;
+        return m ? fnv(m) : null;
+      },
+      maskAt: (i: number) => useWork.getState().mask?.[i] ?? 0,
     };
   }, []);
 }

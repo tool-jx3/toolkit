@@ -6,8 +6,8 @@
  *   （抖動時線可以晃到圖外，不會被切掉）。
  * - 固定筆刷的一筆存原圖的座標；換長邊上限時照新的縮放比例重畫，遮罩跟著圖走。
  */
-import { makeCanvas, resizeImage, StrokePainter } from '@/core/image';
-import { type FixStroke, type MaxSide, ORIGINAL_MAX_PIXELS } from './model';
+import { type BrushRect, makeCanvas, resizeImage, StrokePainter } from '@/core/image';
+import { clampStrokeSize, type FixStroke, type MaxSide, ORIGINAL_MAX_PIXELS } from './model';
 
 /** 去背的圖四周留白的寬度（px） */
 export const CUTOUT_PAD = 12;
@@ -144,6 +144,34 @@ export function startStroke(
     Math.max(1, stroke.size * g.scale),
     100 - stroke.soft,
   );
+}
+
+/**
+ * 畫到一半的一筆：點先換成要存的原圖座標（取到 0.1）、直徑換成原圖 px（取到 0.1、夾在範圍內），
+ * 畫的時候再用存下來的值換回作業圖——和重建遮罩（strokesToMask）走同一條路，畫的當下、重新整理、開專案檔、
+ * 復原再重做之後的遮罩逐位元組相同。
+ */
+export class LiveStroke {
+  readonly data: FixStroke;
+  private readonly painter: StrokePainter;
+
+  constructor(
+    /** 這一筆畫在上面的遮罩（直接改） */
+    readonly mask: Uint8Array,
+    private readonly g: WorkGeometry,
+    { erase, size, soft }: { erase: boolean; size: number; soft: number },
+  ) {
+    this.data = { erase, size: clampStrokeSize(size / g.scale), soft, points: [] };
+    this.painter = startStroke(mask, g, this.data);
+  }
+
+  /** 加一點（作業圖座標）；回傳改到的範圍 */
+  add(x: number, y: number): BrushRect | null {
+    const [sx, sy] = toSource(this.g, x, y);
+    this.data.points.push(sx, sy);
+    const [wx, wy] = toWork(this.g, sx, sy);
+    return this.painter.add(wx, wy);
+  }
 }
 
 /** 所有筆畫成遮罩（0＝照常抖、255＝固定）；沒有筆畫時 null */

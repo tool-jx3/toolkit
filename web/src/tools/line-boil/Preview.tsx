@@ -39,7 +39,7 @@ import {
 import { addImage, commitStroke, loadSampleImage } from './actions';
 import { type BoiledFrame, contentKeyOf } from './boiler';
 import { exportBoil, videoRoute } from './exporter';
-import { backdropRgb, type FixStroke, frameAt } from './model';
+import { backdropRgb, frameAt } from './model';
 import { boiler, setFocusFrame, targetOf, useBoilerStatus, useWork, workNow } from './runtime';
 import {
   type ExportFormatId,
@@ -51,7 +51,7 @@ import {
   VIDEO_SECONDS,
 } from './store';
 import { S } from './strings';
-import { startStroke, toSource, type WorkGeometry } from './work';
+import { LiveStroke, type WorkGeometry } from './work';
 
 /** 洋蔥皮的顏色與濃度 */
 const ONION = { prev: '#e0452b', next: '#2f6fd6', alpha: 0.3 } as const;
@@ -129,13 +129,7 @@ function BrushLayer({
   const erase = usePrefs((st) => st.data.brushErase);
   const ref = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
-  const stroke = useRef<{
-    id: number;
-    painter: ReturnType<typeof startStroke>;
-    mask: Uint8Array;
-    data: FixStroke;
-    last: [number, number];
-  } | null>(null);
+  const stroke = useRef<{ id: number; live: LiveStroke; last: [number, number] } | null>(null);
 
   const local = (e: ReactPointerEvent) =>
     clientToLocal(e.clientX, e.clientY, ref.current!.getBoundingClientRect(), {
@@ -145,11 +139,9 @@ function BrushLayer({
   const addPoint = (x: number, y: number) => {
     const s = stroke.current;
     if (!s) return;
-    const [sx, sy] = toSource(geo, x, y);
-    s.data.points.push(sx, sy);
-    const r = s.painter.add(x, y);
+    const r = s.live.add(x, y);
     s.last = [x, y];
-    if (r && overlay.current) paintMask(overlay.current, s.mask, r);
+    if (r && overlay.current) paintMask(overlay.current, s.live.mask, r);
   };
 
   const down = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -160,17 +152,13 @@ function BrushLayer({
     const p = prefsNow();
     const base = workNow().mask;
     const mask = base ? new Uint8Array(base) : new Uint8Array(geo.width * geo.height);
-    const data: FixStroke = {
-      erase: p.brushErase,
-      size: Math.round((p.brushSize / geo.scale) * 10) / 10,
-      soft: p.brushSoft,
-      points: [],
-    };
     stroke.current = {
       id: e.pointerId,
-      painter: startStroke(mask, geo, data),
-      mask,
-      data,
+      live: new LiveStroke(mask, geo, {
+        erase: p.brushErase,
+        size: p.brushSize,
+        soft: p.brushSoft,
+      }),
       last: [Number.NaN, Number.NaN],
     };
     const q = local(e);
@@ -189,7 +177,7 @@ function BrushLayer({
     const s = stroke.current;
     if (!s || s.id !== e.pointerId) return;
     stroke.current = null;
-    commitStroke(s.data, s.mask);
+    commitStroke(s.live.data, s.live.mask);
   };
 
   return (
