@@ -14,8 +14,10 @@
 - 第一批 2026-12-13 做完（`status: 'next'`，對等驗證通過，規格 6.1、7.1；規格 [specs/era-map-puzzle.md](specs/era-map-puzzle.md) 1.1～1.11、D1～D31）。
 - 第二批 2026-12-13 做完，對等驗證通過（規格 1.12、3.12～3.15、D32～D42、6.2、7.2）：玩家的 HTML（號碼鎖、開鎖的演出 6 種、各自的結局）、給玩家的 ZIP、
   GM 整組加 HTML、帶團進行與診斷、兩圖比較、對照頁、演出範例、結局空白的錯誤。兩張視覺基準圖主控已重產，ui2 合併後再重產一次（D42）。
-- 還沒做的是第三批：
-- 第三批：紙質與老化、跨時代的痕跡、UV 隱形墨水、CCFOLIA 每人一個房間（原作的檔裡沒有這段程式，要自己設計、等使用者核對）、從 floor-plan 帶事件前與事件後兩張圖過來。
+- 第三批 2026-12-13 做完，等對等驗證（規格 1.13、3.16～3.20、D43～D54）：紙質與老化（handout-maker 的畫法搬進 `core/paperTexture`、
+  `core/paperAging`、`core/uvLight`）、跨時代的記號與痕跡、UV 隱形墨水（UV 版地圖、玩家 HTML 的 UV 燈）、CCFOLIA 每人一個房間（本站自己設計，
+  等使用者核對，見三「等使用者在 CCFOLIA 實測」）、從 floor-plan 帶事件前與事件後兩張圖過來（floor-plan F344、`core/handoff` 的 `meta.pair`）。
+  三批都做完：驗證通過後上線（registry 改 `live`、`docs/tools.mjs` 取消註解、sync-docs，主控做）。
 
 使用者同一天問「kiin 的介面質感都比較好，可以參考並學習嗎？」，看過研究報告後選「質感細節＋跟隨系統」（保留紫色與深淺兩套，第一次造訪照系統的深淺色），四批都做（只學做法，不搬 KIIN 的 CSS、圖示與文字；全部改在共用的 token 與元件）：
 
@@ -160,6 +162,10 @@
   ①面板的 `type:'plane'`（本站 `object`）；②地圖場景的 `fieldObjectFit:'contain'`（本站補透明邊＋`cover`）；③沒有圖的面板 `imageUrl:null`（透明備忘；本站用 1 × 1 的透明 PNG）；
   ④動態 PNG 寫成 `image/apng`、`.apng`（本站 `image/png`、`.png`）；⑤`sceneId` 指到一開始的時段場景時 CCFOLIA 讀入後套用哪個場景（本站設成那個場景，原作是 null）。
   另外第一批的兩件也在這裡核對：奇數格數的前景位置（規格 D5）、介面遮擋的數字（規格 D3）。
+- 等使用者在 CCFOLIA 實測（era-map-puzzle 每人一個房間 ZIP，2026-12-13 第三批；只用本站驗證過的欄位，規格 3.19、D49）：
+  ①兩個 ZIP 各開一個空房間讀入，盤面 60 × 46 格、前景「拉伸」（fill）時地圖不變形、說明板在右邊；②背景用和前景同一張的樣子；
+  ③場景「地圖」「UV 燈」切換（有 UV 訊息時）；④劇本文字 4 則（開場、怎麼玩、卡住的話 1、2）的順序與換行；
+  ⑤說明板寫的「劇本文字（シナリオテキスト）」和 CCFOLIA 的介面對得上；⑥讀入前「外部ツール」的確認畫面（`.token`）。
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
 
 ## 四、先觀察

@@ -26,6 +26,9 @@
  *   讀的那一邊用 `readHandoffRooms(meta)`：看不懂的整個 null、看不懂的那一間略過。
  *   **2026-11-05**：選填的 `poly`＝曲線或多邊形的外形（同一張圖的 px，`[x, y]` 的陣列，順時針、在外框裡；
  *   floor-plan F297、map-fx F89）。有 `poly` 時收件的工具照外形、不看 `cut`；不認得 `poly` 的舊版收件的工具照外框（長方形）讀。
+ * - `pair`（2026-12-13）：一次送兩張圖時的第二張 `{ name, blob, rooms? }`（`rooms` 同上、是第二張的座標）。
+ *   室內平面圖產生器送給雙時代地圖謎題時帶（floor-plan F344：事件後是第一張、事件前是 `pair`）。
+ *   讀的那一邊用 `readHandoffPair(meta)`：看不懂（沒有 Blob）時 null。不認得的收件的工具只讀第一張。
  */
 import {
   hasIndexedDb,
@@ -125,6 +128,26 @@ export function readHandoffRooms(meta: Record<string, unknown> | undefined): Han
     list.push(room);
   }
   return { width: r.width, height: r.height, list };
+}
+
+/** `meta.pair`：一次送兩張圖時的第二張 */
+export interface HandoffPair {
+  name: string;
+  blob: Blob;
+  rooms: HandoffRooms | null;
+}
+
+/** 讀 `meta.pair`：沒有、不是 Blob 時 null；名字截到 200 字；`rooms` 照 `readHandoffRooms` 的規則 */
+export function readHandoffPair(meta: Record<string, unknown> | undefined): HandoffPair | null {
+  const raw = meta?.pair;
+  if (!raw || typeof raw !== 'object') return null;
+  const o = raw as Record<string, unknown>;
+  if (typeof Blob === 'undefined' || !(o.blob instanceof Blob)) return null;
+  return {
+    name: typeof o.name === 'string' ? Array.from(o.name).slice(0, 200).join('') : '',
+    blob: o.blob,
+    rooms: readHandoffRooms(o as Record<string, unknown>),
+  };
 }
 
 /** 外形：每一點是兩個有限的數字；3～1024 點才收，不然 null（照外框或缺角） */

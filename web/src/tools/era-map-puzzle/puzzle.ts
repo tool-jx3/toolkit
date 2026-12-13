@@ -7,12 +7,14 @@
  * - 地點牌的大小、位置、夾在地圖裡、配合圖片排列、原位；
  * - 每張地圖下方的規則、三段提示、FILE 代碼。
  */
+
+import { crowdedMarks } from './crossMarks';
+import { cardCenter, cardSize, imageFrame, pinsOf } from './geometry';
 import {
   ANSWER_MAX,
   ANSWER_MIN,
   ASPECT_TOLERANCE,
   CARD_GAP,
-  CARD_H,
   CARD_H_TRACE,
   CARD_W,
   copyPins,
@@ -229,20 +231,7 @@ export function clueText(d: Doc, side: Side, place: number): string {
 
 /* ---------- 地點牌 ---------- */
 
-/** 牌的寬高（整張圖的 px） */
-export function cardSize(d: Doc): [number, number] {
-  const k = d.pins.size / 100;
-  return [CARD_W * k, (d.clue === 'trace' ? CARD_H_TRACE : CARD_H) * k];
-}
-
-/** 某一邊的位置（B 連動時用 A 的） */
-export const pinsOf = (d: Doc, side: Side): Pin[] => (side === 1 && d.pins.b ? d.pins.b : d.pins.a);
-
-/** 牌的中心（整張圖的 px） */
-export function cardCenter(d: Doc, side: Side, place: number): [number, number] {
-  const [u, v] = pinsOf(d, side)[place];
-  return [MAP_BOX.x + MAP_BOX.w * u, MAP_BOX.y + MAP_BOX.h * v];
-}
+export { cardCenter, cardSize, imageFrame, pinsOf } from './geometry';
 
 /** 把牌夾在地圖裡（size 是牌的大小 %） */
 export function clampPin(d: Doc, [u, v]: Pin): Pin {
@@ -266,19 +255,6 @@ export function homePin(d: Doc, side: Side, place: number): Pin {
 /** 把目前的位置設成原位 */
 export function setHomesNow(d: Doc): void {
   d.pins.homes = [copyPins(pinsOf(d, 0)), copyPins(pinsOf(d, 1))];
-}
-
-/** 圖片放在地圖範圍裡的位置（等比放進去、置中；整張圖的 px） */
-export function imageFrame(img: { width: number; height: number }): {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-} {
-  const k = Math.min(MAP_BOX.w / img.width, MAP_BOX.h / img.height);
-  const w = img.width * k;
-  const h = img.height * k;
-  return { x: MAP_BOX.x + (MAP_BOX.w - w) / 2, y: MAP_BOX.y + (MAP_BOX.h - h) / 2, w, h };
 }
 
 /**
@@ -375,6 +351,10 @@ export const FIELD_IDS = {
   /** 結局（共用）與各自的結局 */
   ending: 'emp-ending',
   endingFor: (s: Side) => `emp-ending-${s}`,
+  /** 第三批：UV 訊息、跨時代的記號的種類與便利貼的字 */
+  uv: (s: Side) => `emp-uv-${s}`,
+  markKind: (i: number) => `emp-mark-${i}`,
+  markText: (i: number) => `emp-note-${i}`,
 };
 
 /** 公開的文字拿掉這些分隔字元之後含答案時提醒（例：2024-0417、4/17） */
@@ -539,6 +519,19 @@ export function checkPuzzle(d: Doc): PuzzleCheck {
     );
   }
   if (d.clue === 'position' && imgs.some(Boolean)) warn('positionImage', S.check.positionImage);
+  /*
+   * 跨時代的記號擠不下（D47）：試過上方、下方、4 種偏移、3 種大小都會蓋到牌或超出圖時提醒（記號畫在牌的下面，
+   * 牌上的字照樣看得到，所以只是提醒）。兩張圖分開看，只報第一張。
+   */
+  for (const s of SIDES) {
+    const crowded = crowdedMarks(d, s);
+    if (!crowded.length) continue;
+    warn('crowdedMark', S.check.crowdedMark(sideLetter(s), crowded.map((i) => i + 1).join('、')), {
+      kind: 'field',
+      id: FIELD_IDS.markKind(crowded[0]),
+    });
+    break;
+  }
   if (imgs[0] && imgs[1] && imgs[0].id !== imgs[1].id) {
     const ra = imgs[0].width / imgs[0].height;
     const rb = imgs[1].width / imgs[1].height;
@@ -588,6 +581,11 @@ export function checkPuzzle(d: Doc): PuzzleCheck {
           )
         : []),
       [S.check.shownIntro, d.story.intro],
+      ...SIDES.map((s): [string, string] => [S.check.shownUv(sideLetter(s)), d.uv[s]]),
+      ...PLACE_INDEXES.filter((i) => d.marks.list[i].kind === 'note').map((i): [string, string] => [
+        S.check.shownNote(i + 1),
+        d.marks.list[i].text,
+      ]),
     ];
     const hit = shown.find(([, x]) => nameKey(x).replace(SEPARATORS, '').includes(d.answer));
     if (hit) warn('answerShown', S.check.answerShown(d.answer, hit[0]));
@@ -650,6 +648,14 @@ export function hintLines(d: Doc): [string, string, string, string] {
   ];
 }
 
+/** CCFOLIA 房間的說明板上的條列（room.ts；字型載入也讀，放在這裡讓 fonts.ts 不必載入房間 ZIP 的程式） */
+export function roomGuide(d: Doc, side: Side): string[] {
+  const lines = [S.room.board.own, S.room.board.talk(d.answer.length), S.room.board.notes];
+  if (d.uv[side].trim()) lines.push(S.room.board.uv);
+  lines.push(S.room.board.done);
+  return lines;
+}
+
 /** 這一邊念第幾位（1 起算） */
 export function readsOf(d: Doc, side: Side): number[] {
   return routeSteps(d)
@@ -662,11 +668,34 @@ export function readsOf(d: Doc, side: Side): number[] {
 /** 不容易看錯的 26 個字（沒有 0／O、1／I／L、5／S、8／B、Z） */
 const CODE_CHARS = 'ACDEFGHJKMNPQRTUVWXY234679';
 
+/** 這一邊的紙有沒有用到第三批的紙質與老化 */
+export const finishUsed = (f: Doc['paper']['finish'][number]): boolean =>
+  f.texture !== 'none' || f.sun > 0 || f.stain > 0 || f.fold !== 'none';
+
+/**
+ * 算代碼用的內容：第三批的紙質與老化、跨時代的記號、UV 都沒用到時拿掉那幾個欄位，
+ * 第一、二批做的題目（存檔、專案檔）代碼和以前相同（D44）。
+ */
+function codeView(d: Doc): unknown {
+  const finishOn = d.paper.finish.some(finishUsed);
+  const marksOn = d.marks.list.some((m) => m.kind !== 'none');
+  const uvOn = d.uv.some((t) => t.trim());
+  if (finishOn && marksOn && uvOn) return d;
+  const out: Record<string, unknown> = { ...d };
+  if (!finishOn) {
+    const { finish: _f, ...paper } = d.paper;
+    out.paper = paper;
+  }
+  if (!marksOn) delete out.marks;
+  if (!uvOn) delete out.uv;
+  return out;
+}
+
 /**
  * FILE 代碼：5 個字，由整份題目（含 salt）算出來——內容一改就換，A、B 的代碼相同才是同一份。
  */
 export function fileCodeOf(d: Doc): string {
-  const s = JSON.stringify(d);
+  const s = JSON.stringify(codeView(d));
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);

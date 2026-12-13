@@ -1,7 +1,7 @@
 /**
  * 雙時代地圖謎題的介面文字（全部本站自己寫；用詞照 DESIGN.md 第 5 節與規格 D 項）。
  */
-import type { ClueKind, EffectKind, PlanKind } from './model';
+import type { ClueKind, EffectKind, MarkKind, PlanKind, SheetFold, SheetTexture } from './model';
 
 const join = (list: readonly (string | number)[]) => list.join('、');
 
@@ -177,6 +177,10 @@ export const S = {
     shownRoom: (side: string, i: number) => `${side} 地點 ${i} 的房間名`,
     shownTrace: (side: string, i: number) => `${side} 地點 ${i} 的痕跡`,
     shownIntro: '導入',
+    shownUv: (side: string) => `${side} 的隱形訊息`,
+    shownNote: (i: number) => `地點 ${i} 的便利貼`,
+    crowdedMark: (side: string, list: string) =>
+      `地圖 ${side} 的地點 ${list} 旁邊擠不下跨時代的記號，會蓋到牌或超出圖（把牌移開一點或把牌縮小）。`,
     blocked: '檢算還有錯誤，先處理完才能用。',
     endingEmpty: '結局還空著（玩家開鎖之後看的就是這一段）。',
     endingEmptyFor: (side: string) => `${side} 的結局還空著（${side} 開鎖之後看的就是這一段）。`,
@@ -256,6 +260,66 @@ export const S = {
     chooseLinkDesc: 'A、B 的牌現在擺得不一樣，連動之後只剩一種擺法（原位也一起）。',
     chooseLinkPosition: '「只看位置」要兩張圖擺法相同。',
     keepSide: (side: string) => `用 ${side} 的位置`,
+    finishTitle: '紙質與老化',
+    finishHint: '兩張紙分開設定。紙質也會疊在地圖上（自己的圖也一樣）；老化連牌一起舊。',
+    finishSide: '設定哪一張',
+    finishSideOption: (side: string, era: string) => (era ? `${side}（${era}）` : side),
+    texture: '紙質',
+    sun: '日曬',
+    sunHint: '四周曬成焦黃，整張偏暖。',
+    stain: '污漬',
+    stainHint: '幾圈水漬與小黃斑。',
+    fold: '摺痕',
+    reseed: '換一種',
+    reseedHint: '污漬的位置、曬黃的邊換個樣子。',
+    marksTitle: '跨時代的記號',
+    marksHint:
+      '一個時代在某個地點留下記號，到了另一個時代只剩痕跡。畫在那張牌的上方或下方，避開牌與圖的邊。',
+    marksFrom: '記號留在哪個時代',
+    marksFromOption: (from: string, to: string) => `${from} 留下，${to} 看到痕跡`,
+    markRow: (i: number, a: string, b: string) => `地點 ${i}　${a || '—'}／${b || '—'}`,
+    markKind: (i: number) => `地點 ${i} 的記號`,
+    noteText: '便利貼的字',
+    noteTextHint: '10 個字以內；痕跡那一邊看不到字。',
+    noteAria: (i: number) => `地點 ${i} 的便利貼上的字`,
+  },
+
+  textures: {
+    none: '原色',
+    parchment: '羊皮紙',
+    washi: '和紙',
+    fine: '高級紙',
+    noise: '老舊雜訊',
+    grid: '方格紙',
+  } satisfies Record<SheetTexture, string>,
+
+  folds: {
+    none: '無',
+    half: '對折',
+    cross: '十字折',
+    curl: '捲過',
+  } satisfies Record<SheetFold, string>,
+
+  /** 跨時代的記號 → 痕跡（規格 F114；畫法本站自己設計，crossMarks.ts） */
+  marks: {
+    names: {
+      none: '沒有',
+      circle: '紅圈 → 擦痕',
+      note: '便利貼 → 膠痕',
+      rain: '雨漬 → 水痕',
+      tape: '膠帶 → 泛黃',
+      ink: '墨水 → 暈開',
+      burn: '焦痕 → 碳化',
+    } satisfies Record<MarkKind, string>,
+    desc: {
+      none: '這個地點不留記號。',
+      circle: '用紅筆圈起來的地方；後來被擦掉，只剩灰灰的擦痕和一點紅。',
+      note: '貼了一張寫字的便利貼；撕掉之後留下一條膠痕和淡淡的方框。',
+      rain: '漏雨滴到的幾灘水；乾了之後變成一圈一圈的水痕。',
+      tape: '歪歪貼著的透明膠帶；撕掉之後那一塊泛黃。',
+      ink: '打翻的墨水和噴濺的點；過了很多年暈開成淡淡的一片。',
+      burn: '被火烤焦的一塊；過了很多年變黑、裂開。',
+    } satisfies Record<MarkKind, string>,
   },
 
   story: {
@@ -273,6 +337,11 @@ export const S = {
     hintHint: '卡住時的第 4 段提示；留白就自動寫起點在哪兩間。',
     notes: 'GM 備忘',
     notesHint: '只有 GM 台本看得到。',
+    uvTitle: 'UV 隱形墨水',
+    uvLead:
+      '平常看不到、用 UV 燈照才浮現的一句話，每人一則。匯出「UV 版地圖」；玩家的 HTML 可以切換 UV 燈看，CCFOLIA 房間多一個「UV 燈」場景。',
+    uvFor: (side: string) => `${side} 的隱形訊息`,
+    uvHint: '80 字以內；留白就沒有。',
   },
 
   board: {
@@ -288,6 +357,8 @@ export const S = {
     hand: '手形（在牌上也能拖曳平移）',
     hint: '拖曳牌移動；選了牌之後可以用方向鍵（Shift 一次 12 px）。滾輪縮放，空白處拖曳或按住空白鍵平移，0 符合畫面。',
     hintTouch: '拖曳牌移動；兩指縮放與平移。',
+    uv: 'UV 燈',
+    uvAria: '用 UV 燈照（預覽 UV 版）',
     tooltip: (side: string, room: string, digit: string, next: string) =>
       `${side}「${room}」　數字 ${digit}　下一個 → ${next}`,
   },
@@ -368,6 +439,8 @@ export const S = {
     close: '關閉',
     hintsTitle: '卡住的話',
     hintOpen: (k: number) => `看提示 ${k}`,
+    uv: 'UV 燈',
+    uvRead: (text: string) => `UV 燈下浮現的字：${text}`,
   },
 
   /** 解開之後的對照頁（規格 F108、3.15） */
@@ -535,6 +608,13 @@ export const S = {
       'A、B 各一包：自己的地圖 PNG＋HTML（可以放大、點牌看內容、看提示、輸入號碼開鎖）。號碼鎖只是演出，不是保密。',
     after: '對照頁（HTML）',
     afterDesc: '解開之後給兩人一起看：兩個時代疊在一起或並排，可以標出路線，附兩人的結局。',
+    uv: 'UV 版地圖（PNG）',
+    uvDesc:
+      '用 UV 燈照的樣子：整張暗下來，隱形訊息浮現，跨時代的記號淡淡發光。有隱形訊息的那幾張。',
+    uvNone: '兩張都沒有隱形訊息（在「故事」分頁寫）。',
+    rooms: 'CCFOLIA 房間（ZIP）',
+    roomsDesc:
+      'A、B 各一個房間 ZIP，只有那一位的地圖、開場、怎麼玩與提示（有隱形訊息時多一個「UV 燈」場景）。GM 在 CCFOLIA 開兩個房間，各讀一個。',
   },
   exportDetails: {
     file: 'FILE 代碼',
@@ -554,6 +634,8 @@ export const S = {
         'A 資料夾 → 給 A 的玩家（地圖 PNG 與 HTML）',
         'B 資料夾 → 給 B 的玩家（地圖 PNG 與 HTML）',
         'GM 資料夾 → 解答圖、台本、解開之後的對照頁，留在 GM 手上',
+        '　　UV地圖 → 用 UV 燈照的樣子（有隱形訊息的那幾張）',
+        '　　CCFOLIA房間A／B → 在 CCFOLIA 各開一個房間讀進去，A、B 不要放在同一個房間',
         '',
         'HTML 用瀏覽器打開就能玩，不用連網。',
         '號碼鎖只是演出，不是保密：位數不多，一個一個試就打得開。',
@@ -563,6 +645,10 @@ export const S = {
     playerZip: (side: string, code: string) => `玩家${side}_${code}.zip`,
     playersBatch: (code: string) => `雙時代地圖謎題_玩家_${code}`,
     after: (code: string) => `對照頁_${code}.html`,
+    uvSheet: (side: string, code: string) => `UV地圖${side}_${code}.png`,
+    uvBatch: (code: string) => `雙時代地圖謎題_UV_${code}`,
+    room: (side: string, code: string) => `CCFOLIA房間${side}_${code}.zip`,
+    roomsBatch: (code: string) => `雙時代地圖謎題_CCFOLIA_${code}`,
     dirA: 'A',
     dirB: 'B',
     dirGm: 'GM',
@@ -573,6 +659,30 @@ export const S = {
     zip: '打包 ZIP',
     html: (side: string) => `做玩家 ${side} 的 HTML`,
     after: '做對照頁',
+    uv: (side: string) => `畫 UV 版 ${side}`,
+    room: (side: string) => `做 CCFOLIA 房間 ${side}`,
+  },
+
+  /** CCFOLIA 每人一個房間（規格 F116、3.19） */
+  room: {
+    scenes: { map: '地圖', uv: 'UV 燈' },
+    notes: {
+      intro: '開場',
+      how: '怎麼玩',
+      hint: (k: number) => `卡住的話 ${k}`,
+    },
+    noIntro: (title: string, era: string) =>
+      `「${title}」。你拿到的是 ${era} 的地圖；另一位玩家拿的是同一個地方、另一個時代的地圖。`,
+    board: {
+      side: (side: string) => `地圖 ${side}`,
+      own: '這是你的地圖，只有你看得到；對方的地圖在另一個房間。',
+      talk: (n: number) => `兩個人只能用說的交換線索，一起湊出 ${n} 位數的號碼。`,
+      notes: '開場、怎麼玩、卡住時的提示都在「劇本文字」（シナリオテキスト）裡。',
+      uv: '場景「UV 燈」：GM 切換過去時，看得到平常看不見的字。',
+      done: '號碼湊齊了就告訴 GM。',
+      foot: '雙時代地圖謎題',
+    },
+    checkFailed: 'CCFOLIA 房間 ZIP 的自我檢查沒有通過，請回報這個問題。',
   },
 
   script: {
@@ -657,6 +767,27 @@ export const S = {
     notSaved: '圖片存不進這個瀏覽器（重新整理後會不見），請另外存成專案檔。',
     missing: '有圖片在這個瀏覽器找不到（可能被清除了），請重新放一次。',
     dropHint: '放開即可換上地圖（1 張共用、2 張各用一張）',
+  },
+
+  /** 室內平面圖產生器送來的圖（規格 F117） */
+  handoff: {
+    title: '讀入室內平面圖產生器的圖？',
+    desc: (name: string, pair: boolean) =>
+      `${pair ? `「${name}」的事件後當地圖 A、事件前當地圖 B` : `「${name}」當 A、B 共用的地圖`}。目前的圖會換掉（可以復原）。`,
+    descRooms: (name: string, pair: boolean, rooms: number, used: number) =>
+      `${pair ? `「${name}」的事件後當地圖 A、事件前當地圖 B` : `「${name}」當 A、B 共用的地圖`}。圖上有 ${rooms} 間房間的位置${
+        rooms > used ? `，照牌擺的話用面積大的 ${used} 間` : ''
+      }：房間名寫進 A、B 兩邊，地點牌擺在房間的中間。目前的圖、房間名與牌的位置會換掉（可以復原）。`,
+    imageOnly: '只換圖',
+    withRooms: (n: number) => `換圖並照 ${n} 間房間擺牌`,
+    load: '讀入',
+    loaded: (pair: boolean) => (pair ? '已換上事件前後的兩張圖。' : '已換上平面圖。'),
+    placed: (n: number) =>
+      `${n} 張牌擺在房間上，房間名 A、B 先寫一樣的，之後改成兩個時代各自的用途。`,
+    waiting: '正在接收室內平面圖產生器的圖…',
+    failedTitle: '室內平面圖產生器沒有送出圖',
+    timeoutTitle: '等不到室內平面圖產生器的圖',
+    retry: '回到室內平面圖產生器再按一次「送到雙時代地圖謎題」，或下載 PNG 之後放進「地圖」分頁。',
   },
 
   toast: {

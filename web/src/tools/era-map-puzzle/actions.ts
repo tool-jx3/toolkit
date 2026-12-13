@@ -1,6 +1,8 @@
 /**
  * 改題目的動作（每個一步復原；文字欄與滑桿由 gesture 併成一步）。介面元件只呼叫這裡。
  */
+
+import { type PlanPick, placeFromPlan, setPlanImages } from './fromPlan';
 import {
   ANSWER_INPUT_MAX,
   type ClueKind,
@@ -10,10 +12,12 @@ import {
   type EffectKind,
   MAP_BOX,
   type MapImage,
+  type MarkKind,
   NUDGE,
   NUDGE_SHIFT,
   type Pin,
   type PlanKind,
+  type SheetFinish,
   SIZE_DEFAULT,
   SIZE_WITH_IMAGE,
   type Side,
@@ -115,8 +119,8 @@ export const setSize = (v: number) =>
  * 用鍵盤調滑桿（規格 F06；滑桿或旁邊的數字欄上的方向鍵、PageUp／PageDown、Home／End）：
  * 和方向鍵移動牌一樣看按鍵的時間（at＝鍵盤事件的 timeStamp），連按時併成一步復原，不是一下一步。
  */
-export function keySlider(name: 'size' | 'tint', v: number, at: number): void {
-  useDoc.repeatStep(() => (name === 'size' ? setSize(v) : setTint(v)), {
+export function keySlider(name: string, apply: (v: number) => void, v: number, at: number): void {
+  useDoc.repeatStep(() => apply(v), {
     at,
     ms: NUDGE_MERGE_MS,
     key: `slider-${name}`,
@@ -184,6 +188,45 @@ export const swapPaper = () =>
     d.paper.swapped = !d.paper.swapped;
   });
 
+/* ---------- 紙質與老化、跨時代的記號、UV（第三批） ---------- */
+
+/** 改一邊的紙質、日曬、污漬、摺痕（規格 F110～F113） */
+export const setFinish = (s: Side, patch: Partial<Omit<SheetFinish, 'seed'>>) =>
+  edit((d) => {
+    Object.assign(d.paper.finish[s], patch);
+  });
+
+/** 「換一種」：老化重抽（污漬的位置、焦邊的形狀） */
+export const reseedFinish = (s: Side) =>
+  edit((d) => {
+    const old = d.paper.finish[s].seed;
+    let next = old;
+    while (next === old) next = 1 + cryptoRand(999_999);
+    d.paper.finish[s].seed = next;
+  });
+
+/** 記號留在哪一邊（痕跡在另一邊；規格 F114） */
+export const setMarkFrom = (s: Side) =>
+  edit((d) => {
+    d.marks.from = s;
+  });
+
+export const setMarkKind = (i: number, kind: MarkKind) =>
+  edit((d) => {
+    d.marks.list[i].kind = kind;
+  });
+
+export const setMarkText = (i: number, text: string) =>
+  edit((d) => {
+    d.marks.list[i].text = text;
+  });
+
+/** UV 隱形墨水（規格 F115） */
+export const setUv = (s: Side, text: string) =>
+  edit((d) => {
+    d.uv[s] = text;
+  });
+
 /* ---------- 圖片 ---------- */
 
 const samePins = (x: readonly Pin[], y: readonly Pin[]) =>
@@ -226,6 +269,22 @@ export const swapImages = () =>
       d.pins.homes = [d.pins.homes[1], d.pins.homes[0]];
     }
   });
+
+/**
+ * 室內平面圖產生器送來的圖（規格 F117）：換上 A、B 的圖（只有一張時兩邊共用），先配合圖片排列，
+ * 有房間時再照房間擺牌、寫房間名（fromPlan.ts）。一步復原。
+ */
+export function applyPlanHandoff(
+  a: MapImage,
+  b: MapImage | null,
+  picks: [PlanPick[], PlanPick[]] | null,
+): void {
+  edit((d) => {
+    setPlanImages(d, a, b);
+    arrangeForImages(d);
+    if (picks) placeFromPlan(d, picks);
+  });
+}
 
 /** 回到內建平面圖：拿掉兩張圖，牌回到預設位置與 100% */
 export const clearImages = () =>

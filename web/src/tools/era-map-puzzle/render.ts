@@ -4,10 +4,17 @@
  * 解答圖另外把路線經過的牌框起來、標上順序。預覽、試玩、匯出都用這裡。
  *
  * 分成「底」（牌以外的全部；預覽時快取）與「牌」（拖曳時每一格重畫）。
+ *
+ * 第三批（3.16～3.18）的順序：紙色 → 紙質（整張）→ 底的其他部分 → 地圖（＋紙質再疊一次）→ 跨時代的記號與痕跡
+ * （在牌的下面：放不下而蓋到牌時，牌上的字照樣看得到）→ 牌 → 老化（日曬、污漬、摺痕；紙整張舊了，牌也一起舊）
+ * → 解答圖的框與順序 → UV 版時 UV 燈。
  */
 import { FALLBACK_STACK } from '@/core/fonts';
 import { canvasToBlob, makeCanvas } from '@/core/image';
+import type { PaperCache } from '@/core/paperAging';
+import { drawCrossMarks } from './crossMarks';
 import { drawEmblem } from './emblems';
+import { drawFinishAging, drawFinishTexture } from './finish';
 import {
   CARD_H,
   CARD_H_TRACE,
@@ -32,7 +39,8 @@ import {
   sheetPlay,
 } from './puzzle';
 import { S } from './strings';
-import { type SheetColors, sheetColors } from './themes';
+import { darkPaper, type SheetColors, sheetColors } from './themes';
+import { drawUvLight } from './uv';
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 export type MapBitmap = ImageBitmap | HTMLCanvasElement | HTMLImageElement | OffscreenCanvas;
@@ -171,9 +179,13 @@ function drawMapArea(ctx: Ctx, d: Doc, side: Side, image: MapBitmap | null, c: S
       ctx.globalAlpha = 1;
     }
   } else {
+    ctx.save();
     ctx.translate(x, y);
     drawPlan(ctx, d.map.plan, c);
+    ctx.restore();
   }
+  /* 紙質也疊在圖上（F113） */
+  drawFinishTexture(ctx, d.paper.finish[side], c, 'map');
   ctx.restore();
   ctx.strokeStyle = c.ink;
   ctx.lineWidth = 3;
@@ -197,6 +209,7 @@ export function drawSheetBase(
   ctx.save();
   ctx.fillStyle = c.bg;
   ctx.fillRect(0, 0, SW, SH);
+  drawFinishTexture(ctx, d.paper.finish[side], c, 'sheet');
   /* 細點的底紋 */
   ctx.fillStyle = c.muted;
   ctx.globalAlpha = 0.35;
@@ -514,17 +527,30 @@ export function drawAnswerMarks(ctx: Ctx, d: Doc, side: Side): void {
   }
 }
 
+export interface SheetOptions {
+  /** 解答圖 */
+  answer?: boolean;
+  /** UV 版（UV 燈照下去的樣子；F115） */
+  uv?: boolean;
+  code?: string;
+  /** 焦邊圖層的快取 */
+  cache?: PaperCache;
+}
+
 /** 整張（匯出、試玩、範例的縮圖） */
 export function drawSheet(
   ctx: Ctx,
   d: Doc,
   side: Side,
   image: MapBitmap | null,
-  { answer = false, code = fileCodeOf(d) }: { answer?: boolean; code?: string } = {},
+  { answer = false, uv = false, code = fileCodeOf(d), cache }: SheetOptions = {},
 ): void {
   drawSheetBase(ctx, d, side, image, code, answer);
+  drawCrossMarks(ctx, d, side, darkPaper(d, side));
   drawCards(ctx, d, side);
+  drawFinishAging(ctx, d.paper.finish[side], cache);
   if (answer) drawAnswerMarks(ctx, d, side);
+  if (uv) drawUvLight(ctx, d, side);
 }
 
 /** 畫成一張畫布（scale 1＝1440 × 1656） */
@@ -532,12 +558,12 @@ export function renderSheet(
   d: Doc,
   side: Side,
   image: MapBitmap | null,
-  { answer = false, scale = 1, code }: { answer?: boolean; scale?: number; code?: string } = {},
+  { scale = 1, ...opts }: SheetOptions & { scale?: number } = {},
 ): HTMLCanvasElement | OffscreenCanvas {
   const canvas = makeCanvas(Math.round(SHEET_W * scale), Math.round(SHEET_H * scale));
   const ctx = canvas.getContext('2d') as Ctx;
   ctx.scale(canvas.width / SHEET_W, canvas.height / SHEET_H);
-  drawSheet(ctx, d, side, image, { answer, code });
+  drawSheet(ctx, d, side, image, opts);
   return canvas;
 }
 
@@ -546,7 +572,7 @@ export async function renderSheetPng(
   d: Doc,
   side: Side,
   image: MapBitmap | null,
-  opts: { answer?: boolean; scale?: number; code?: string } = {},
+  opts: SheetOptions & { scale?: number } = {},
 ): Promise<{ blob: Blob; width: number; height: number }> {
   const canvas = renderSheet(d, side, image, opts);
   const blob = await canvasToBlob(canvas, 'image/png');

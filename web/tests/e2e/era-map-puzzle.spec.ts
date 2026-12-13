@@ -9,15 +9,21 @@
  * - 390／360／320 寬沒有橫向捲動；視覺基準 1280、390。
  * - 第二批：給玩家的 HTML（離線開、擋掉所有外部請求：點牌、提示、位數不對、號碼不對、號碼對了＋演出、減少動態、390 寬）、
  *   對照頁、GM 整組加 HTML、帶團進行與診斷、兩圖比較、開鎖演出的預覽、結局空白的錯誤。
+ * - 第三批：紙質與老化、跨時代的記號、UV（一步復原、匯出 UV 版）；玩家 HTML 的 UV 燈（離線、減少動態、390 寬）；
+ *   CCFOLIA 每人一個房間（自我檢查、只有自己的資料、讀進房間 ZIP 工具）；從室內平面圖產生器送兩張圖過來（實際操作）。
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { type Browser, expect, type Page, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
+import { checkRoomZip, readRoomZip } from '../../src/ccfolia/roomZip';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
 import { holdKey, undoCount } from '../helpers/holdKey';
+import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('era-map-puzzle') ?? { id: 'era-map-puzzle', status: 'next' })}/`;
+const FLOOR_URL = `/${outputDir(getTool('floor-plan') ?? { id: 'floor-plan', status: 'next' })}/`;
+const ROOM_ZIP_URL = `/${outputDir(getTool('room-zip') ?? { id: 'room-zip', status: 'next' })}/`;
 
 type Pin = [number, number];
 
@@ -99,6 +105,13 @@ async function closeToasts(page: Page) {
   for (const b of await page.getByRole('button', { name: '關閉通知' }).all()) await b.click();
   await expect(page.getByRole('button', { name: '關閉通知' })).toHaveCount(0);
   await page.mouse.move(0, 0);
+}
+
+/** 匯出區的「格式」下拉選單選一種 */
+async function pickFormat(page: Page, label: string) {
+  await exportPanel(page).getByRole('combobox', { name: '格式' }).click();
+  await page.getByRole('option', { name: label, exact: true }).click();
+  await expect(exportPanel(page).getByRole('combobox', { name: '格式' })).toHaveText(label);
 }
 
 async function loadExample(page: Page, name: string | RegExp) {
@@ -368,8 +381,7 @@ test('匯出：A、B 的地圖（全尺寸、50%）、解答圖、GM 整組 ZIP�
 }) => {
   const errors = await open(page);
   const panel = exportPanel(page);
-  const fmt = (name: string) =>
-    panel.getByRole('radiogroup', { name: '格式' }).getByRole('radio', { name, exact: true });
+  const fmt = (name: string) => ({ click: () => pickFormat(page, name) });
   await panel.getByRole('button', { name: '匯出 A、B 的地圖（PNG）' }).click();
   const batch = page.getByTestId('export-batch');
   await expect(batch.getByTestId('export-result')).toHaveCount(2);
@@ -414,6 +426,8 @@ test('匯出：A、B 的地圖（全尺寸、50%）、解答圖、GM 整組 ZIP�
       `GM/解答圖B_${code}.png`,
       `GM/GM台本_${code}.txt`,
       `GM/對照頁_${code}.html`,
+      `GM/CCFOLIA房間A_${code}.zip`,
+      `GM/CCFOLIA房間B_${code}.zip`,
       '說明.txt',
     ].sort(),
   );
@@ -431,14 +445,12 @@ test('匯出：A、B 的地圖（全尺寸、50%）、解答圖、GM 整組 ZIP�
 
 /* ---------- 第二批：給玩家的 HTML、對照頁、帶團進行 ---------- */
 
-/** 匯出區選格式、匯出、下載第 i 個（批次）或唯一的檔 */
+/** 匯出區選格式、匯出（第三批起 7 種格式，「格式」是下拉選單） */
 async function exportAs(page: Page, label: string) {
-  const panel = exportPanel(page);
-  await panel
-    .getByRole('radiogroup', { name: '格式' })
-    .getByRole('radio', { name: label, exact: true })
+  await pickFormat(page, label);
+  await exportPanel(page)
+    .getByRole('button', { name: `匯出 ${label}` })
     .click();
-  await panel.getByRole('button', { name: `匯出 ${label}` }).click();
 }
 
 /** 在擋掉所有外部請求的新分頁（file://）打開 HTML；回傳頁面、主控台錯誤與被擋的請求 */
@@ -598,6 +610,8 @@ test('對照頁與 GM 整組：兩張疊在一起、並排、標出路線；GM �
       `GM/解答圖B_${code}.png`,
       `GM/GM台本_${code}.txt`,
       `GM/對照頁_${code}.html`,
+      `GM/CCFOLIA房間A_${code}.zip`,
+      `GM/CCFOLIA房間B_${code}.zip`,
       '說明.txt',
     ].sort(),
   );
@@ -710,6 +724,374 @@ test('範例與空白題目；重新整理後還原（F05、F08）', async ({ pa
   await page.keyboard.press('Control+z');
   await expect(page.getByLabel('標題')).toHaveValue('山線小站的電報機');
   expect(errors).toEqual([]);
+});
+
+/* ---------- 第三批：紙質與老化、跨時代的記號、UV、CCFOLIA 房間、從平面圖帶圖 ---------- */
+
+/** PNG 的平均亮度（0～255） */
+function meanLuma(bytes: Uint8Array): number {
+  const chunks = parseChunks(bytes);
+  const { width, height, colorType } = readIhdr(chunks);
+  const z = Buffer.concat(chunks.filter((c) => c.type === 'IDAT').map((c) => c.data));
+  const px = decodePixels(z, width, height, colorType);
+  let sum = 0;
+  for (let i = 0; i < px.length; i += 4)
+    sum += px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
+  return sum / (px.length / 4);
+}
+
+test('第三批：紙質與老化（一步復原）、跨時代的記號、UV 燈的預覽、匯出 UV 版（F110～F115）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  /* 先存一張沒加工的 B */
+  await exportAs(page, 'A、B 的地圖（PNG）');
+  const plainB = await download(page, () =>
+    page.getByTestId('export-batch').getByRole('link', { name: '下載' }).last().click(),
+  );
+  const code0 = plainB.name.slice(4, 9);
+  await tab(page, '地圖').click();
+  await page
+    .getByRole('radiogroup', { name: '設定哪一張' })
+    .getByRole('radio', { name: /^B/ })
+    .click();
+  await page.getByTestId('finish-texture').click();
+  await page.getByRole('option', { name: '羊皮紙', exact: true }).click();
+  /* 滑桿用鍵盤連按：一串算一步 */
+  const sun = page.getByRole('slider', { name: '日曬（B）' });
+  await sun.focus();
+  await holdKey(page, 'ArrowRight', { n: 12 });
+  await expect(sun).toHaveAttribute('aria-valuenow', '12');
+  expect(await undoCount(page, async () => (await sun.getAttribute('aria-valuenow')) === '0')).toBe(
+    1,
+  );
+  await page.keyboard.press('Control+y');
+  await expect(sun).toHaveAttribute('aria-valuenow', '12');
+  await page.getByRole('slider', { name: '污漬（B）' }).focus();
+  await page.keyboard.press('End');
+  await page
+    .getByRole('radiogroup', { name: '摺痕' })
+    .getByRole('radio', { name: '十字折' })
+    .click();
+  await page.getByTestId('finish-reseed').click();
+  /* 跨時代的記號：B 留下、A 看到痕跡；便利貼的字 10 個字以內 */
+  await expect(
+    page
+      .getByRole('radiogroup', { name: '記號留在哪個時代' })
+      .getByRole('radio', { name: 'B 留下，A 看到痕跡' }),
+  ).toHaveAttribute('aria-checked', 'true');
+  await page.getByRole('combobox', { name: '地點 1 的記號' }).click();
+  await page.getByRole('option', { name: /便利貼 → 膠痕/ }).click();
+  await page.getByLabel('地點 1 的便利貼上的字').fill('窗台底下有東西請記得看一下');
+  await expect(page.getByLabel('地點 1 的便利貼上的字')).toHaveValue('窗台底下有東西請記得');
+  await page.getByRole('combobox', { name: '地點 4 的記號' }).click();
+  await page.getByRole('option', { name: /焦痕 → 碳化/ }).click();
+  /* 記號都放得下：沒有「擠不下」的提醒 */
+  await expect(check(page)).not.toContainText('擠不下');
+  /* UV：只有 A 有訊息 */
+  await tab(page, '故事').click();
+  await page.getByTestId('uv-0').fill('鐘擺後面的牆是空心的。');
+  await page.getByTestId('uv-0').blur();
+  /* 預覽的 UV 燈 */
+  await page.getByTestId('uv-tool').click();
+  await expect(board(page)).toHaveAttribute('data-uv', 'true');
+  await page.getByTestId('uv-tool').click();
+  await expect(board(page)).toHaveAttribute('data-uv', 'false');
+  /* 匯出：B 的紙換了，FILE 代碼也換了 */
+  await exportAs(page, 'A、B 的地圖（PNG）');
+  const agedB = await download(page, () =>
+    page.getByTestId('export-batch').getByRole('link', { name: '下載' }).last().click(),
+  );
+  const code = agedB.name.slice(4, 9);
+  expect(code).not.toBe(code0);
+  expect(pngSize(agedB.bytes)).toEqual({ w: 1440, h: 1656 });
+  expect(Buffer.from(agedB.bytes).equals(Buffer.from(plainB.bytes))).toBe(false);
+  /* UV 版：只有 A（B 沒有訊息），整張暗下來 */
+  await exportAs(page, 'UV 版地圖（PNG）');
+  const batch = page.getByTestId('export-batch');
+  await expect(batch.getByTestId('export-result')).toHaveCount(1);
+  const uvA = await download(page, () => batch.getByRole('link', { name: '下載' }).click());
+  expect(uvA.name).toBe(`UV地圖A_${code}.png`);
+  expect(pngSize(uvA.bytes)).toEqual({ w: 1440, h: 1656 });
+  expect(meanLuma(uvA.bytes)).toBeLessThan(60);
+  /* 範例 1 重新套用：第三批的東西都沒有，FILE 代碼和第二批相同（D44） */
+  await loadExample(page, /霧鐘館的留聲機/);
+  await exportAs(page, 'A、B 的地圖（PNG）');
+  const back = await download(page, () =>
+    page.getByTestId('export-batch').getByRole('link', { name: '下載' }).last().click(),
+  );
+  expect(back.name).toBe(`地圖B_${code0}.png`);
+  expect(code0).toBe('DK3D3');
+  expect(errors).toEqual([]);
+});
+
+test('第三批：玩家的 HTML 的 UV 燈（離線、減少動態、390 寬）（F115）', async ({
+  page,
+  browser,
+}, info) => {
+  const errors = await open(page);
+  await loadExample(page, /照相館的寄件盒/);
+  await exportAs(page, '給玩家（ZIP）');
+  const batch = page.getByTestId('export-batch');
+  await expect(batch.getByTestId('export-result')).toHaveCount(2);
+  const zipA = await download(page, () =>
+    batch.getByRole('link', { name: '下載' }).first().click(),
+  );
+  const code = zipA.name.slice(4, 9);
+  const htmlA = strFromU8(unzipSync(zipA.bytes)[`地圖A_${code}.html`]);
+  const a = await openOffline(browser, htmlA, info.outputPath('uv-a.html'));
+  const uv = a.pg.getByRole('button', { name: 'UV 燈' });
+  await expect(uv).toHaveAttribute('aria-pressed', 'false');
+  const img = a.pg.locator('[data-ep="uvimg"]');
+  await expect(img).toHaveCSS('opacity', '0');
+  await uv.click();
+  await expect(uv).toHaveAttribute('aria-pressed', 'true');
+  await expect(a.pg.locator('[data-ep="read"]')).toHaveText(
+    'UV 燈下浮現的字：吧台最下面那塊木板是活動的。',
+  );
+  await expect(img).toHaveCSS('opacity', '1');
+  expect(await img.evaluate((el) => getComputedStyle(el).transitionDuration)).not.toBe('0s');
+  /* 放大之後 UV 版跟著放大（在同一層裡） */
+  await a.pg.getByRole('button', { name: '放大' }).click();
+  expect(await img.evaluate((el) => !!el.closest('[data-ep="layer"]'))).toBe(true);
+  await uv.click();
+  await expect(uv).toHaveAttribute('aria-pressed', 'false');
+  await expect(a.pg.locator('[data-ep="read"]')).toHaveText(
+    '看不清楚的牌點一下，內容會寫在這一列。',
+  );
+  expect(a.blocked).toEqual([]);
+  expect(a.errors).toEqual([]);
+  await a.ctx.close();
+  /* B：減少動態、390 寬 */
+  const zipB = await download(page, () => batch.getByRole('link', { name: '下載' }).last().click());
+  const htmlB = strFromU8(unzipSync(zipB.bytes)[`地圖B_${code}.html`]);
+  const b = await openOffline(browser, htmlB, info.outputPath('uv-b.html'), {
+    width: 390,
+    reduced: true,
+  });
+  await noHorizontalScroll(b.pg);
+  const uvB = b.pg.getByRole('button', { name: 'UV 燈' });
+  await uvB.click();
+  const imgB = b.pg.locator('[data-ep="uvimg"]');
+  expect(await imgB.evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
+  expect(await imgB.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
+  await expect(b.pg.locator('[data-ep="read"]')).toContainText('暗房的紅燈後面');
+  await noHorizontalScroll(b.pg);
+  expect(b.blocked).toEqual([]);
+  expect(b.errors).toEqual([]);
+  await b.ctx.close();
+  /* 範例 1 沒有 UV 訊息：沒有 UV 燈的按鈕 */
+  await loadExample(page, /霧鐘館的留聲機/);
+  await exportAs(page, '給玩家（ZIP）');
+  const plain = await download(page, () =>
+    page.getByTestId('export-batch').getByRole('link', { name: '下載' }).first().click(),
+  );
+  const plainHtml = strFromU8(unzipSync(plain.bytes)[`地圖A_${plain.name.slice(4, 9)}.html`]);
+  expect(plainHtml).not.toContain('data-ep="uvbtn"');
+  expect(errors).toEqual([]);
+});
+
+test('第三批：CCFOLIA 每人一個房間（自我檢查、只有自己的資料、讀進房間 ZIP 工具）（F116）', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const errors = await open(page);
+  await loadExample(page, /照相館的寄件盒/);
+  await exportAs(page, 'CCFOLIA 房間（ZIP）');
+  const batch = page.getByTestId('export-batch');
+  await expect(batch.getByTestId('export-result')).toHaveCount(2, { timeout: 60_000 });
+  const rooms = [
+    await download(page, () => batch.getByRole('link', { name: '下載' }).first().click()),
+    await download(page, () => batch.getByRole('link', { name: '下載' }).last().click()),
+  ];
+  const code = rooms[0].name.slice(11, 16);
+  expect(rooms.map((r) => r.name)).toEqual([
+    `CCFOLIA房間A_${code}.zip`,
+    `CCFOLIA房間B_${code}.zip`,
+  ]);
+  const roomNames = [
+    ['吧台', '烘豆室', '閱讀角', '手沖教室', '儲藏間', '露臺'],
+    ['接待櫃台', '暗房', '攝影棚', '修片桌', '底片冷藏室', '老闆辦公室'],
+  ];
+  const uvText = ['吧台最下面那塊木板是活動的', '老闆把備用鑰匙藏在暗房的紅燈後面'];
+  for (const [side, r] of rooms.entries()) {
+    const check = await checkRoomZip(r.bytes);
+    expect(check.ok, JSON.stringify(check.problems)).toBe(true);
+    expect([check.imageCount, check.sceneCount, check.characterCount]).toEqual([2, 2, 0]);
+    const read = readRoomZip(r.bytes);
+    const json = read.json as { entities: Record<string, Record<string, Record<string, unknown>>> };
+    const e = json.entities;
+    const room = e.room as unknown as Record<string, unknown>;
+    expect(room).toMatchObject({ fieldObjectFit: 'fill', fieldWidth: 60, fieldHeight: 46 });
+    const scenes = Object.entries(e.scenes).sort((x, y) => Number(x[1].order) - Number(y[1].order));
+    expect(scenes.map(([, s]) => s.name)).toEqual(['地圖', 'UV 燈']);
+    expect(room.sceneId).toBe(scenes[0][0]);
+    expect(room.foregroundUrl).toBe(scenes[0][1].foregroundUrl);
+    expect(Object.values(e.notes).map((n) => n.name)).toEqual([
+      '開場',
+      '怎麼玩',
+      '卡住的話 1',
+      '卡住的話 2',
+    ]);
+    expect(Object.keys(e.items)).toHaveLength(0);
+    /* 只有自己的資料：沒有對方的房間名、答案、結局、GM 備忘、UV 訊息的文字 */
+    const text = JSON.stringify(json);
+    for (const name of roomNames[1 - side]) expect(text).not.toContain(name);
+    expect(text).not.toContain('3086');
+    expect(text).not.toContain('寄件盒喀的一聲彈開');
+    expect(text).not.toContain('盒子打開了');
+    expect(text).not.toContain('演出範例');
+    for (const t of uvText) expect(text).not.toContain(t);
+    expect(read.images).toHaveLength(2);
+    for (const img of read.images) expect(pngSize(img.data)).toEqual({ w: 2160, h: 1656 });
+  }
+  expect(errors).toEqual([]);
+  /* 讀進房間 ZIP 工具：場景 2 */
+  const p2 = await page.context().newPage();
+  await p2.route(/fonts\.(googleapis|gstatic)\.com/, (r) =>
+    r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
+  );
+  await p2.goto(ROOM_ZIP_URL);
+  await expect(p2.getByTestId('home-page')).toBeVisible();
+  const [chooser] = await Promise.all([
+    p2.waitForEvent('filechooser'),
+    p2.getByRole('button', { name: '讀入房間 ZIP…' }).first().click(),
+  ]);
+  await chooser.setFiles({
+    name: rooms[0].name,
+    mimeType: 'application/zip',
+    buffer: Buffer.from(rooms[0].bytes),
+  });
+  const confirm = p2.getByRole('alertdialog');
+  const summary = p2.getByTestId('project-summary');
+  await expect(confirm.or(summary.filter({ hasText: '場景 2' }))).toBeVisible({ timeout: 30_000 });
+  if (await confirm.isVisible()) {
+    await expect(confirm.getByTestId('room-import-counts')).toContainText(
+      '場景 2 個・共用標記 0 個・螢幕面板 0 個・棋子 0 個・切入 0 個',
+    );
+    await confirm.getByRole('button', { name: '讀入', exact: true }).click();
+  }
+  await expect(summary).toContainText('場景 2');
+  await expect(p2.locator('nav [data-nav="scenes"]').first()).toContainText('2');
+  await p2.close();
+});
+
+test('第三批：從室內平面圖產生器送事件前後兩張過來，事件後＝A、事件前＝B，照房間擺牌（F117、floor-plan F344）', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120_000);
+  /* 記下平面圖寫進交接資料的房間（檢查牌擺在對的房間上） */
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (
+      this: IDBObjectStore,
+      value: unknown,
+      key?: IDBValidKey,
+    ) {
+      const v = value as { to?: string; name?: string; meta?: Record<string, unknown> };
+      if (this.transaction.db.name === 'trpg-toolkit:handoff' && v?.to === 'era-map-puzzle')
+        (window as unknown as { __eraSent: unknown }).__eraSent = {
+          name: v.name,
+          rooms: v.meta?.rooms,
+          pair: v.meta?.pair
+            ? {
+                name: (v.meta.pair as { name: string }).name,
+                rooms: (v.meta.pair as { rooms: unknown }).rooms,
+              }
+            : null,
+        };
+      return put.call(this, value, key);
+    } as typeof put;
+  });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) =>
+    r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
+  );
+  await page.goto(FLOOR_URL);
+  await expect(page.getByRole('heading', { level: 1, name: '室內平面圖產生器' })).toBeVisible();
+  await page.getByRole('button', { name: '範本' }).click();
+  await page
+    .getByTestId('template-dialog')
+    .getByRole('button', { name: /老鋪町家/ })
+    .click();
+  const confirmTpl = page.getByRole('alertdialog');
+  if (await confirmTpl.isVisible()) await confirmTpl.getByRole('button').last().click();
+  await expect(page.getByText('已載入「老鋪町家（事件前後）」', { exact: true })).toBeVisible();
+  await page.keyboard.press('Control+e');
+  const dialog = page.getByTestId('export-dialog');
+  await expect(dialog).toBeVisible();
+  const send = page.getByTestId('export-send-era');
+  await expect(send).toHaveAttribute('title', /事件後的圖當地圖 A、事件前的圖當地圖 B/);
+  const [era] = await Promise.all([context.waitForEvent('page'), send.click()]);
+  const eraErrors: string[] = [];
+  era.on('pageerror', (e) => eraErrors.push(e.message));
+  await era.route(/fonts\.(googleapis|gstatic)\.com/, (r) =>
+    r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
+  );
+  const ask = era.getByRole('alertdialog');
+  await expect(ask).toContainText('讀入室內平面圖產生器的圖？', { timeout: 30_000 });
+  await expect(ask).toContainText('事件後當地圖 A、事件前當地圖 B');
+  await expect(
+    page.getByText('已把事件前後兩張圖送到雙時代地圖謎題（新分頁）', { exact: true }),
+  ).toBeVisible();
+  expect(await era.evaluate(() => location.hash)).toBe('');
+  const sent = (await page.evaluate(
+    () => (window as unknown as { __eraSent: unknown }).__eraSent,
+  )) as {
+    name: string;
+    rooms: {
+      width: number;
+      height: number;
+      list: { name: string; x: number; y: number; w: number; h: number; gm?: boolean }[];
+    };
+    pair: { name: string; rooms: typeof sent.rooms } | null;
+  };
+  expect(sent.name).toMatch(/_事件後$/);
+  expect(sent.pair?.name).toMatch(/_事件前$/);
+  expect(sent.pair?.rooms).toEqual(sent.rooms);
+  await ask.getByRole('button', { name: /^換圖並照 \d 間房間擺牌$/ }).click();
+  await expect(era.getByText('已換上事件前後的兩張圖。', { exact: true })).toBeVisible();
+  /* A＝事件後、B＝事件前 */
+  await era.getByRole('tab', { name: '地圖', exact: true }).click();
+  await expect(era.getByTestId('image-A')).toContainText('事件後');
+  await expect(era.getByTestId('image-B')).toContainText('事件前');
+  /* 房間名與牌：每張牌的中心最接近的房間就是那個地點的房間 */
+  await era.getByRole('tab', { name: '地點', exact: true }).click();
+  const names: string[][] = [[], []];
+  for (const [s, L] of (['A', 'B'] as const).entries())
+    for (let i = 1; i <= 6; i++)
+      names[s].push(
+        await era.getByRole('textbox', { name: `${L} 的房間名（地點 ${i}）` }).inputValue(),
+      );
+  expect(names[0]).toEqual(names[1]);
+  const named = sent.rooms.list.filter((r) => r.name && !r.gm);
+  expect(new Set(names[0]).size).toBe(6);
+  for (const n of names[0]) expect(named.map((r) => r.name)).toContain(n);
+  const b = era.getByTestId('era-board');
+  await expect(b).toHaveAttribute('data-linked', 'true');
+  const [pinsA] = JSON.parse((await b.getAttribute('data-pins')) ?? '[]') as [Pin[], Pin[]];
+  /* 地圖範圍（1324 × 844，左上 58, 308）裡的圖 */
+  const k = Math.min(1324 / sent.rooms.width, 844 / sent.rooms.height);
+  const fx = 58 + (1324 - sent.rooms.width * k) / 2;
+  const fy = 308 + (844 - sent.rooms.height * k) / 2;
+  pinsA.forEach(([u, v], i) => {
+    const x = (58 + 1324 * u - fx) / k;
+    const y = (308 + 844 * v - fy) / k;
+    const nearest = [...named].sort(
+      (p, q) =>
+        Math.hypot(p.x + p.w / 2 - x, p.y + p.h / 2 - y) -
+        Math.hypot(q.x + q.w / 2 - x, q.y + q.h / 2 - y),
+    )[0];
+    expect(nearest.name, `地點 ${i + 1}`).toBe(names[0][i]);
+  });
+  /* 一步復原就回到原本的範例 */
+  await era.keyboard.press('Control+z');
+  await era.getByRole('tab', { name: '地圖', exact: true }).click();
+  await expect(era.getByTestId('image-A')).toContainText('內建平面圖');
+  expect(errors).toEqual([]);
+  expect(eraErrors).toEqual([]);
 });
 
 test.describe('窄畫面', () => {

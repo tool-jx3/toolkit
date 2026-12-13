@@ -7,6 +7,8 @@
  * - 圖片存在資產庫（core/assets），資料只記 id、檔名、尺寸。
  * - 存檔、專案檔讀回來的東西都是任何人都能改的輸入，一律經過 normalizeDoc 整理。
  * - 第二批（2026-12-13）：story 的 autoUnlock（玩家的 HTML 有號碼鎖）與 effect（開鎖的演出 6 種）有了介面（規格 F100～F102）。
+ * - 第三批（2026-12-13）：paper.finish（每一邊的紙質、日曬、污漬、摺痕，規格 F110～F113）、marks（跨時代的記號與痕跡，F114）、
+ *   uv（UV 隱形墨水，F115）。資料版本照樣是 1，舊的存檔補預設值（D24）。
  */
 
 export const TOOL_ID = 'era-map-puzzle';
@@ -48,6 +50,66 @@ export const PLAN_KINDS: readonly PlanKind[] = ['manor', 'school', 'station'];
 
 /** 紙的配色組數（themes.ts） */
 export const THEME_COUNT = 3;
+
+/** 紙質（規格 F110；畫法在 `@/core/paperTexture`）：原色＋5 種 */
+export type SheetTexture = 'none' | 'parchment' | 'washi' | 'fine' | 'noise' | 'grid';
+export const SHEET_TEXTURES: readonly SheetTexture[] = [
+  'none',
+  'parchment',
+  'washi',
+  'fine',
+  'noise',
+  'grid',
+];
+
+/** 摺痕（規格 F112）：無、對折、十字折、捲過 */
+export type SheetFold = 'none' | 'half' | 'cross' | 'curl';
+export const SHEET_FOLDS: readonly SheetFold[] = ['none', 'half', 'cross', 'curl'];
+
+/** 一邊的紙（規格 F110～F113） */
+export interface SheetFinish {
+  texture: SheetTexture;
+  /** 日曬傷損 0～100 */
+  sun: number;
+  /** 污漬 0～100 */
+  stain: number;
+  fold: SheetFold;
+  /** 老化的亂數種子（「換一種」重抽） */
+  seed: number;
+}
+
+export const blankFinish = (seed: number): SheetFinish => ({
+  texture: 'none',
+  sun: 0,
+  stain: 0,
+  fold: 'none',
+  seed,
+});
+
+/** 跨時代的記號（規格 F114）：在一個時代留下記號，另一個時代的同一個地方看得到它的痕跡 */
+export type MarkKind = 'none' | 'circle' | 'note' | 'rain' | 'tape' | 'ink' | 'burn';
+export const MARK_KINDS: readonly MarkKind[] = [
+  'none',
+  'circle',
+  'note',
+  'rain',
+  'tape',
+  'ink',
+  'burn',
+];
+
+export interface PlaceMark {
+  kind: MarkKind;
+  /** 便利貼上的字（其他種類不用） */
+  text: string;
+}
+
+export interface CrossMarks {
+  /** 記號畫在哪一邊（痕跡在另一邊）；1＝B→A（過去留下、現在看到） */
+  from: Side;
+  /** 6 個地點各一個 */
+  list: PlaceMark[];
+}
 
 /** 地點牌的中心（地圖範圍裡的比例 0～1） */
 export type Pin = [number, number];
@@ -121,7 +183,13 @@ export interface Doc {
     theme: number;
     /** 對調 A、B 的紙 */
     swapped: boolean;
+    /** 每一邊的紙質、日曬、污漬、摺痕（A、B；第三批） */
+    finish: [SheetFinish, SheetFinish];
   };
+  /** 跨時代的記號與痕跡（第三批） */
+  marks: CrossMarks;
+  /** UV 隱形墨水：每人一則（A、B；空白＝沒有；第三批） */
+  uv: [string, string];
   story: StoryFields;
   /** 算 FILE 代碼用的亂數（新題目時產生；範例固定） */
   salt: string;
@@ -173,6 +241,10 @@ export const LIMITS = {
   room: 12,
   trace: 14,
   story: 2000,
+  /** 便利貼的字（同原作） */
+  note: 10,
+  /** UV 隱形墨水（同原作） */
+  uv: 80,
 } as const;
 
 /** 預設位置：3 欄 × 2 列 */
@@ -266,6 +338,27 @@ export function newSalt(): string {
   return `${a[0].toString(36)}${a[1].toString(36)}`;
 }
 
+function finishOf(v: unknown, fallback: SheetFinish): SheetFinish {
+  const o = isObj(v) ? v : {};
+  return {
+    texture: SHEET_TEXTURES.includes(o.texture as SheetTexture)
+      ? (o.texture as SheetTexture)
+      : 'none',
+    sun: Math.round(num(o.sun, 0, 100, 0)),
+    stain: Math.round(num(o.stain, 0, 100, 0)),
+    fold: SHEET_FOLDS.includes(o.fold as SheetFold) ? (o.fold as SheetFold) : 'none',
+    seed: Math.round(num(o.seed, 1, 999_999, fallback.seed)),
+  };
+}
+
+function markOf(v: unknown): PlaceMark {
+  const o = isObj(v) ? v : {};
+  return {
+    kind: MARK_KINDS.includes(o.kind as MarkKind) ? (o.kind as MarkKind) : 'none',
+    text: singleLine(o.text, LIMITS.note),
+  };
+}
+
 /**
  * 整理任意輸入成一份完整的題目；fallback 是缺欄位時用的值（通常是範例 1）。
  * 不認得的欄位丟掉；範圍外的數字夾到範圍內；房間名等文字去掉換行、截到上限。
@@ -275,6 +368,10 @@ export function normalizeDoc(raw: unknown, fallback: Doc): Doc {
   const map = isObj(r.map) ? r.map : {};
   const rawPins = isObj(r.pins) ? r.pins : {};
   const rawPaper = isObj(r.paper) ? r.paper : {};
+  const rawFinish = Array.isArray(rawPaper.finish) ? rawPaper.finish : [];
+  const rawMarks = isObj(r.marks) ? r.marks : {};
+  const rawMarkList = Array.isArray(rawMarks.list) ? rawMarks.list : [];
+  const rawUv = Array.isArray(r.uv) ? r.uv : [];
   const rawStory = isObj(r.story) ? r.story : {};
   const eras = Array.isArray(r.eras) ? r.eras : [];
   const rooms = Array.isArray(r.rooms) ? r.rooms : [];
@@ -324,7 +421,16 @@ export function normalizeDoc(raw: unknown, fallback: Doc): Doc {
     paper: {
       theme: Math.round(num(rawPaper.theme, 0, THEME_COUNT - 1, 0)),
       swapped: rawPaper.swapped === true,
+      finish: [
+        finishOf(rawFinish[0], fallback.paper.finish[0]),
+        finishOf(rawFinish[1], fallback.paper.finish[1]),
+      ],
     },
+    marks: {
+      from: rawMarks.from === 0 ? 0 : 1,
+      list: PLACE_INDEXES.map((i) => markOf(rawMarkList[i])),
+    },
+    uv: [text(rawUv[0], LIMITS.uv), text(rawUv[1], LIMITS.uv)],
     story: {
       intro: text(rawStory.intro, LIMITS.story),
       ending: text(rawStory.ending, LIMITS.story),

@@ -60,10 +60,7 @@ function cases(): [string, () => string][] {
     ['curl50', { curl: 50, seed: 16 }],
     ['half', { fold: 'half', seed: 17 }],
     ['cross', { fold: 'cross', seed: 18 }],
-    [
-      'all',
-      { burn: 55, stains: 45, edges: 35, wear: 25, curl: 65, fold: 'cross', seed: 1234 },
-    ],
+    ['all', { burn: 55, stains: 45, edges: 35, wear: 25, curl: 65, fold: 'cross', seed: 1234 }],
   ];
   for (const theme of ['basic', 'manuscript', 'wanted'] as ThemeId[])
     for (const [name, a] of agings)

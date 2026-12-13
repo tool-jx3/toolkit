@@ -16,6 +16,8 @@ import {
   exportBundle,
   exportPair,
   exportPlayers,
+  exportRooms,
+  exportUv,
   playerHtmlNow,
 } from './exporting';
 import { mapAssets } from './images';
@@ -90,6 +92,7 @@ function ExportArea({ blocked }: { blocked: boolean }) {
   const d = useDoc((s) => s.data);
   const format = useView((s) => s.data.exportFormat);
   const scale = useView((s) => s.data.exportScale);
+  const noUv = !d.uv.some((t) => t.trim());
   const formats = useMemo(
     () =>
       (
@@ -99,15 +102,20 @@ function ExportArea({ blocked }: { blocked: boolean }) {
           ['players', S.formats.players, S.formats.playersDesc],
           ['after', S.formats.after, S.formats.afterDesc],
           ['bundle', S.formats.bundle, S.formats.bundleDesc],
+          ['uv', S.formats.uv, S.formats.uvDesc],
+          ['rooms', S.formats.rooms, S.formats.roomsDesc],
         ] as const
-      ).map(([id, label, description]) => ({
-        id,
-        label,
-        description,
-        disabled: blocked,
-        disabledReason: blocked ? S.check.blocked : undefined,
-      })),
-    [blocked],
+      ).map(([id, label, description]) => {
+        const reason = blocked ? S.check.blocked : id === 'uv' && noUv ? S.formats.uvNone : '';
+        return {
+          id,
+          label,
+          description,
+          disabled: !!reason,
+          disabledReason: reason || undefined,
+        };
+      }),
+    [blocked, noUv],
   );
   const settings: ExportSettings = { format, fps: 10, plays: 0, scale, quantize: false };
   return (
@@ -130,6 +138,8 @@ function ExportArea({ blocked }: { blocked: boolean }) {
         if (s.format === 'bundle') return exportBundle(cur, k, ctx);
         if (s.format === 'players') return exportPlayers(cur, k, ctx);
         if (s.format === 'after') return exportAfter(cur, k, ctx);
+        if (s.format === 'uv') return exportUv(cur, k, ctx);
+        if (s.format === 'rooms') return exportRooms(cur, ctx);
         return exportPair(cur, s.format === 'answer', k, ctx);
       }}
     />

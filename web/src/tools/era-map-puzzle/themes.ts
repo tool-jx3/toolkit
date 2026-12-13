@@ -98,3 +98,8 @@ export function sheetColors(d: Doc, side: Side): SheetColors {
   const pair = themePair(d.paper.theme);
   return pair[d.paper.swapped ? 1 - side : side];
 }
+
+/** 深色的紙（每一組的深色那一張；跨時代的痕跡在深色紙上用淡色畫） */
+export function darkPaper(d: Doc, side: Side): boolean {
+  return (d.paper.swapped ? 1 - side : side) === 0;
+}

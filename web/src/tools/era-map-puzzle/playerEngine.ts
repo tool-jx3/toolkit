@@ -1,5 +1,6 @@
 /**
- * 玩家 HTML 的程式（規格 F100、3.13）：地圖的縮放與拖曳、點牌看內容、提示一段一段打開、號碼鎖與開鎖的演出。
+ * 玩家 HTML 的程式（規格 F100、F115、3.13）：地圖的縮放與拖曳、點牌看內容、UV 燈的切換、提示一段一段打開、
+ * 號碼鎖與開鎖的演出。
  *
  * mountPlayer 會原樣放進 HTML（`fn.toString()`），所以**不可以用到函式外面的任何東西**（import、模組層的常數與函式）；
  * 型別可以放在外面（編譯時拿掉）。文字、加密的內容、設定都從 cfg 帶入；演出的函式（reveal.ts 的 playReveal）從參數帶入。
@@ -36,6 +37,8 @@ export interface PlayerConfig {
   effect: EffectKind;
   /** 縮放的上限（倍） */
   maxZoom: number;
+  /** UV 燈（第三批；那一位沒有隱形訊息時 null）：開著時下面那一列寫 read，關掉時回到 idle */
+  uv?: { read: string; idle: string } | null;
   labels: PlayerLabels;
 }
 
@@ -240,6 +243,21 @@ export function mountPlayer(
       apply();
     });
   });
+
+  /* ---------- UV 燈：疊上 UV 版的地圖（淡入淡出交給 CSS；減少動態時直接換） ---------- */
+  const uvBtn = part('uvbtn');
+  if (uvBtn && cfg.uv) {
+    const uvText = cfg.uv;
+    uvBtn.addEventListener('click', () => {
+      const on = uvBtn.getAttribute('aria-pressed') !== 'true';
+      uvBtn.setAttribute('aria-pressed', String(on));
+      root.classList.toggle('is-uv', on);
+      Array.prototype.forEach.call(spots, (o: HTMLElement) => {
+        o.setAttribute('aria-pressed', 'false');
+      });
+      if (read) read.textContent = on ? uvText.read : uvText.idle;
+    });
+  }
 
   /* ---------- 提示：一段一段打開 ---------- */
   const hintButtons = root.querySelectorAll('[data-ep-hint]');
