@@ -35,7 +35,7 @@ import {
 import { type AlignMode, alignItems, distributeItems, setRect, setZ, updateItem } from './actions';
 import { openCutout } from './CutoutDialog';
 import { frameHole, ruleText } from './draw/items';
-import { replaceItemImage, setSlotImage } from './imageActions';
+import { mapSceneFromSlot, replaceItemImage, setSlotImage } from './imageActions';
 import { IMAGE_ACCEPT, IMAGE_WARN_BYTES } from './images';
 import {
   CARD_STYLES,
@@ -47,6 +47,8 @@ import {
   type LockMode,
   PAPER_TONES,
   RULE_STYLES,
+  SCENE_SCOPES,
+  type SceneScope,
   SLOT_STYLES,
 } from './model';
 import { SelectionActions } from './SelectionBar';
@@ -200,6 +202,18 @@ function Common({ it }: { it: Item }) {
           options={LOCK_MODES.map((m) => ({ value: m, label: S.locks[m] }))}
         />
       </Field>
+      <Field label={S.insp.scope} hint={S.insp.scopeHint}>
+        <Select<SceneScope>
+          size="sm"
+          value={it.sceneScope}
+          onValueChange={(v) =>
+            up(it.id, (x) => {
+              x.sceneScope = v;
+            })
+          }
+          options={SCENE_SCOPES.map((m) => ({ value: m, label: S.scopes[m] }))}
+        />
+      </Field>
       <Field label={S.insp.active} layout="inline" hint={S.insp.activeHint}>
         <Toggle
           checked={it.active}
@@ -265,6 +279,7 @@ function ImagePickButton({
 function KindFields({ it }: { it: Item }) {
   const room = useDoc((s) => s.data.room);
   const confirm = useConfirm();
+  const toast = useToast();
   const live = gesture.live;
   switch (it.kind) {
     case 'frame': {
@@ -668,6 +683,16 @@ function KindFields({ it }: { it: Item }) {
               {it.image ? (
                 <>
                   <span className="min-w-0 truncate text-xs text-muted">{it.image.name}</span>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      if (mapSceneFromSlot(it.id))
+                        toast({ title: S.insp.map.toSceneDone, tone: 'success' });
+                    }}
+                  >
+                    {S.insp.map.toScene}
+                  </Button>
                   <Button
                     size="sm"
                     variant="ghost"

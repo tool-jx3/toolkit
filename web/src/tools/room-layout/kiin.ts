@@ -360,7 +360,8 @@ export async function importKiin(raw: unknown): Promise<KiinImport> {
     scenePack: {
       preview: BANDS[String(sp.previewVariant)] ?? 'none',
       include,
-      start: 'none',
+      /* 原作讀進 CCFOLIA 時一開始用預覽中的時段 */
+      start: BANDS[String(sp.previewVariant)] ?? 'none',
     },
     mapScene: {
       enabled: ms.enabled === true,

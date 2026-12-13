@@ -480,19 +480,63 @@ export function ruleText(
   return it.lang === 'zh' ? d.zh : d.en;
 }
 
-/** 規則帶裡每一項（有開的）的位置（部件內的 px） */
-export function ruleCells(
-  it: Pick<RulesItem, 'rules' | 'vertical'>,
-  w: number,
-  h: number,
-): { key: string; index: number; x: number; y: number; width: number; height: number }[] {
-  const on = it.rules.map((r, index) => ({ r, index })).filter((e) => e.r.enabled);
-  const n = Math.max(1, on.length);
-  return on.map((e, i) =>
-    it.vertical
-      ? { key: e.r.key, index: e.index, x: 0, y: (h / n) * i, width: w, height: h / n }
-      : { key: e.r.key, index: e.index, x: (w / n) * i, y: 0, width: w / n, height: h },
-  );
+/** 規則帶的一項（有開的）：在部件裡的位置與大小（格，整數） */
+export interface RuleCell {
+  key: string;
+  /** rules 裡的索引 */
+  index: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * 規則帶每一項的位置（格）：房間 ZIP 一項一張面板，所以一律整格（規格 3.13.4）。
+ * 橫排每項寬＝⌊寬 ÷ 項數⌋（至少 2），整排置中（左邊空 ⌊剩下的 ÷ 2⌋）；直排每項高＝⌊高 ÷ 項數⌋（至少 1），從上面排。
+ */
+export function ruleGrid(
+  it: Pick<RulesItem, 'rules' | 'vertical' | 'width' | 'height'>,
+): RuleCell[] {
+  const on = it.rules
+    .map((r, index) => ({ key: r.key, index, enabled: r.enabled }))
+    .filter((e) => e.enabled);
+  const n = on.length;
+  if (!n) return [];
+  if (it.vertical) {
+    const step = Math.max(1, Math.floor(it.height / n));
+    return on.map((e, i) => ({
+      key: e.key,
+      index: e.index,
+      x: 0,
+      y: i * step,
+      width: it.width,
+      height: step,
+    }));
+  }
+  const step = Math.max(2, Math.floor(it.width / n));
+  const lead = Math.floor((it.width - step * n) / 2);
+  return on.map((e, i) => ({
+    key: e.key,
+    index: e.index,
+    x: lead + i * step,
+    y: 0,
+    width: step,
+    height: it.height,
+  }));
+}
+
+/** 規則帶裡每一項的位置（部件內的 px；1 格＝w ÷ 部件寬） */
+export function ruleCells(it: RulesItem, w: number, h: number): RuleCell[] {
+  const kx = w / it.width;
+  const ky = h / it.height;
+  return ruleGrid(it).map((c) => ({
+    ...c,
+    x: c.x * kx,
+    y: c.y * ky,
+    width: c.width * kx,
+    height: c.height * ky,
+  }));
 }
 
 function drawRules(ctx: Ctx, it: RulesItem, w: number, h: number, s: number, env: DrawEnv) {

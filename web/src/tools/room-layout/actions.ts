@@ -36,8 +36,15 @@ const byIds = (d: Doc, ids: readonly string[]) => {
 
 /* ---------- 版面 ---------- */
 
+/**
+ * 換骨架。探索地圖場景照原作：換到地圖併用時打開；換到別的骨架時，已經放了地圖就維持原狀，沒有地圖就關掉。
+ */
 export function setSkeleton(skeleton: SkeletonId, variant: WindowVariant = 'main'): void {
-  edit((d) => rebuildForSkeleton(d, skeleton, variant));
+  edit((d) => {
+    rebuildForSkeleton(d, skeleton, variant);
+    if (skeleton === 'mapMix') d.mapScene.enabled = true;
+    else if (!d.mapScene.image) d.mapScene.enabled = false;
+  });
   select([]);
 }
 

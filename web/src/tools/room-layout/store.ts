@@ -3,7 +3,7 @@
  * - useDoc：版面（自動儲存 `trpg-toolkit:room-layout`、復原／重做 50 步、專案檔）。按鈕、選單、開關各算一步；
  *   文字欄與數字欄從聚焦到離開、滑桿從拖曳到放開、整次拖曳部件算一步。
  * - useView：不列入復原的畫面狀態（`trpg-toolkit:room-layout:preview`）：分頁、選取、格線、吸附、工作台的底色、
- *   CCFOLIA 介面遮擋的預覽、隱藏待機的部件、PNG 的倍率。
+ *   CCFOLIA 介面遮擋的預覽、隱藏待機的部件、PNG 的倍率、房間 ZIP 的選項。
  * - 圖片存在資產庫（images.ts 的 assets），狀態只記 id。
  */
 
@@ -13,6 +13,7 @@ import { createPreviewStore, createToolStore, historyGesture } from '@/core/stor
 import { initialDoc, normalizeDoc } from './doc';
 import { assets } from './images';
 import { DATA_VERSION, type Doc, docAssetIds, TOOL_ID } from './model';
+import { ZIP_DEFAULTS, type ZipFormat } from './zipPlan';
 
 export const HISTORY_LIMIT = 50;
 
@@ -77,6 +78,10 @@ export interface ViewState {
   keepRatio: boolean;
   /** PNG 的倍率（1＝每格 24 px） */
   pngScale: 1 | 2;
+  /** 房間 ZIP 的圖片格式 */
+  zipFormat: ZipFormat;
+  /** 房間 ZIP：文字與介面部件 2 倍 */
+  zipHiDpi: boolean;
 }
 
 const VIEW_DEFAULT: ViewState = {
@@ -89,6 +94,8 @@ const VIEW_DEFAULT: ViewState = {
   ghosts: true,
   keepRatio: false,
   pngScale: 1,
+  zipFormat: ZIP_DEFAULTS.format,
+  zipHiDpi: ZIP_DEFAULTS.hiDpi,
 };
 
 export const useView = createPreviewStore<ViewState>(TOOL_ID, VIEW_DEFAULT);
@@ -118,6 +125,8 @@ export const useView = createPreviewStore<ViewState>(TOOL_ID, VIEW_DEFAULT);
     ghosts: v.ghosts !== false,
     keepRatio: v.keepRatio === true,
     pngScale: v.pngScale === 2 ? 2 : 1,
+    zipFormat: v.zipFormat === 'png' ? 'png' : 'webp',
+    zipHiDpi: v.zipHiDpi !== false,
   };
   if (JSON.stringify(fixed) !== JSON.stringify(v)) useView.getState().replace(fixed);
 }

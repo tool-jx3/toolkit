@@ -244,7 +244,7 @@ describe('原作的作業檔', () => {
     expect([d.skeleton, d.variant, d.players, d.theme]).toEqual(['compact', 'main', 'duo', 'gold']);
     expect(d.accent).toBe('#d4af6a');
     expect(d.palette?.panel).toBe('#141210e0');
-    expect(d.scenePack).toEqual({ preview: 'eerie', include: ['dusk', 'eerie'], start: 'none' });
+    expect(d.scenePack).toEqual({ preview: 'eerie', include: ['dusk', 'eerie'], start: 'eerie' });
     expect(d.items.map((it) => [it.kind, it.lock, it.role ?? null])).toEqual([
       ['frame', 'decor', 'frame'],
       ['standee', 'moveOnly', 'player'],

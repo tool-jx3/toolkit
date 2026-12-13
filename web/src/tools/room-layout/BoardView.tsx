@@ -26,7 +26,7 @@ import {
   type ViewportPointer,
 } from '@/ui/PanZoomViewport';
 import { moveItems, setRect } from './actions';
-import { type DrawEnv, drawItem } from './draw/items';
+import { type DrawEnv, drawItem, ruleGrid } from './draw/items';
 import { box, disc, type Ink, polyline, within } from './draw/pen';
 import {
   drawBackground,
@@ -702,13 +702,14 @@ export function BoardView({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
   );
 }
 
-/** 規則帶滑過的那一項的說明 */
+/** 規則帶滑過的那一項的說明（每一項的範圍同房間 ZIP 的面板） */
 function ruleMemoAt(it: Extract<Item, { kind: 'rules' }>, wx: number, wy: number): string {
-  const on = it.rules.filter((r) => r.enabled);
-  if (!on.length) return '';
-  const t = it.vertical ? (wy - it.y) / it.height : (wx - it.x) / it.width;
-  const i = Math.min(on.length - 1, Math.max(0, Math.floor(t * on.length)));
-  return on[i].memo;
+  const lx = it.flipH ? it.x + it.width - wx : wx - it.x;
+  const ly = it.flipV ? it.y + it.height - wy : wy - it.y;
+  const cell = ruleGrid(it).find(
+    (c) => lx >= c.x && lx < c.x + c.width && ly >= c.y && ly < c.y + c.height,
+  );
+  return cell ? it.rules[cell.index].memo : '';
 }
 
 /** 超出安全範圍的部件數（一開始顯示、不是透明備忘的） */

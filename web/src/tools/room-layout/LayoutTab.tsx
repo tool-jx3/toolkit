@@ -36,6 +36,7 @@ import {
   THEME_IDS,
   TIME_BANDS,
 } from './model';
+import { ScenesSection } from './ScenesSection';
 import { hasVariant, skeletonField } from './skeletons';
 import { edit, gesture, useDoc } from './store';
 import { S } from './strings';
@@ -402,6 +403,7 @@ export function LayoutTab() {
       <ThemeSection />
       <RoomSection />
       <BandSection />
+      <ScenesSection />
     </div>
   );
 }

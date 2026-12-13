@@ -10,6 +10,7 @@ import { harmoniesFromPixels } from './autoPalette';
 import { addPhoto, addRawImage, assets, ImageReadError } from './images';
 import type { ImageRef } from './model';
 import { docNow, edit } from './store';
+import { mapFieldFor } from './zipPlan';
 
 export interface AddImagesResult {
   added: number;
@@ -105,6 +106,42 @@ export function clearPhoto(which: 'bg' | 'fg'): void {
       d.room.fgPhoto = null;
       d.harmonies = [];
     }
+  });
+}
+
+/**
+ * 探索地圖場景的地圖（原樣保留；匯出時才壓縮，規格 F118）：打開這個場景，盤面換成寬 36 格、高照圖片比例。
+ */
+export function setMapImage(file: File): Promise<{ persisted: boolean }> {
+  return pageImageSaves().track(
+    (async () => {
+      const r = await addRawImage(file);
+      edit((d) => {
+        d.mapScene.image = r.ref;
+        d.mapScene.enabled = true;
+        Object.assign(d.mapScene, mapFieldFor(r.ref));
+      });
+      return { persisted: r.persisted };
+    })(),
+  );
+}
+
+/** 地圖窗的圖放進探索地圖場景（同上） */
+export function mapSceneFromSlot(itemId: string): boolean {
+  const it = docNow().items.find((x) => x.id === itemId);
+  if (it?.kind !== 'mapSlot' || !it.image) return false;
+  const ref = it.image;
+  edit((d) => {
+    d.mapScene.image = ref;
+    d.mapScene.enabled = true;
+    Object.assign(d.mapScene, mapFieldFor(ref));
+  });
+  return true;
+}
+
+export function clearMapImage(): void {
+  edit((d) => {
+    d.mapScene.image = null;
   });
 }
 

@@ -4,8 +4,8 @@
  * - 部件的位置與大小以 CCFOLIA 的格為單位（1 格＝24 px），x、y 是左上角（同 CCFOLIA 的面板），一律整數。
  * - 圖片存在資產庫（core/assets），資料只記 id、檔名、尺寸、位元組數。
  * - 存檔、專案檔、原作的作業檔讀回來的東西都是任何人都能改的輸入，一律經過 normalizeDoc 整理。
- * - 第二批（房間 ZIP、場景組、探索地圖）要用的欄位這一批先留著：部件的 sceneScope、scenePack.include／start、mapScene
- *   （規格 3.10）。`type`、`freezed`、`contain` 這三個原作用的值不在這裡決定。
+ * - 房間 ZIP（第二批）：部件的 sceneScope、scenePack.include／start（時間帶的場景組）、mapScene（探索地圖場景）。
+ *   CCFOLIA 欄位的值在 zipPlan.ts 決定（只用本站驗證過的值，規格 3.13）。
  */
 import { formatHex, normalizeHex, parseColor } from '@/core/color';
 
@@ -85,8 +85,12 @@ export type BandChoice = TimeBand | 'none';
 /** 三種鎖定：裝飾（位置與大小都固定）／只固定大小（可以移動）／不鎖 */
 export type LockMode = 'decor' | 'moveOnly' | 'free';
 export const LOCK_MODES: readonly LockMode[] = ['decor', 'moveOnly', 'free'];
-/** 第二批（房間 ZIP）用：自動／只在第一個場景（封面）／所有場景 */
-export type SceneScope = 'auto' | 'cover' | 'all';
+/**
+ * 房間 ZIP 裡出現在哪些場景（規格 3.13.3）：自動（有地圖場景時，外框、標題等封面的裝飾只在封面，其他在所有場景）／
+ * 只在封面（地圖場景以外的場景）／只在地圖場景／所有場景
+ */
+export type SceneScope = 'auto' | 'cover' | 'map' | 'all';
+export const SCENE_SCOPES: readonly SceneScope[] = ['auto', 'cover', 'map', 'all'];
 export type ItemKind =
   | 'frame'
   | 'title'
@@ -208,7 +212,7 @@ interface ItemBase {
   flipV: boolean;
   /** 面板的備忘（CCFOLIA 上滑過時顯示） */
   memo: string;
-  /** 第二批：放進哪些場景 */
+  /** 房間 ZIP 裡出現在哪些場景 */
   sceneScope: SceneScope;
   role?: ItemRole;
 }
@@ -318,14 +322,14 @@ export interface Room {
 export interface ScenePack {
   /** 預覽（與 PNG）用的時間帶 */
   preview: BandChoice;
-  /** 第二批：匯出時各做成一個場景的時間帶 */
+  /** 房間 ZIP：各做成一個場景的時間帶 */
   include: TimeBand[];
-  /** 第二批：一開始用哪一個（none＝原圖） */
+  /** 房間 ZIP：一開始用哪一個（none＝原圖的封面） */
   start: BandChoice;
 }
 
+/** 探索地圖場景（房間 ZIP 多一個場景：前景換成地圖） */
 export interface MapScene {
-  /** 第二批：探索地圖場景 */
   enabled: boolean;
   name: string;
   image: ImageRef | null;
@@ -443,7 +447,7 @@ function baseOf(r: Record<string, unknown>, used: Set<string>): ItemBase {
     flipH: bool(r.flipH, false),
     flipV: bool(r.flipV, false),
     memo: cleanText(r.memo, LIMITS.memo, '', true),
-    sceneScope: oneOf(r.sceneScope, ['auto', 'cover', 'all'] as const, 'auto'),
+    sceneScope: oneOf(r.sceneScope, SCENE_SCOPES, 'auto'),
     ...(typeof r.role === 'string' && (ROLES as readonly string[]).includes(r.role)
       ? { role: r.role as ItemRole }
       : {}),

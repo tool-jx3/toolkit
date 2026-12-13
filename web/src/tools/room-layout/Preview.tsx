@@ -1,5 +1,6 @@
 /**
- * 預覽欄（規格 F80～F86、F90～F92）：預覽與編輯、CCFOLIA 介面遮擋（目安）、選取的部件的操作列、PNG。
+ * 預覽欄（規格 F80～F86、F90～F92、F100～F112）：預覽與編輯、CCFOLIA 介面遮擋（目安）、選取的部件的操作列、
+ * 房間 ZIP、PNG。
  */
 
 import { MonitorSmartphone } from 'lucide-react';
@@ -22,6 +23,7 @@ import { type BandChoice, TIME_BANDS } from './model';
 import { SelectionBar } from './SelectionBar';
 import { docNow, edit, patchOverlay, useDoc, useView } from './store';
 import { S } from './strings';
+import { ZipPanel } from './ZipPanel';
 
 function OverlayToggle() {
   const on = useView((s) => s.data.overlay.on);
@@ -178,6 +180,7 @@ export function Preview() {
       />
       <OverlayControls />
       <SelectionBar />
+      <ZipPanel />
       <PngPanel />
     </div>
   );

@@ -1,8 +1,8 @@
 /**
- * 房間版面設計：CCFOLIA 房間的版面（骨架、人數、配色、背景與前景窗、部件、圖層）＋介面遮擋的預覽（目安）＋整個房間的 PNG。
- * 規格：docs/refactor/specs/room-layout.md。第二批（房間 ZIP、時間帶的場景組、探索地圖場景）見規格 1.10。
+ * 房間版面設計：CCFOLIA 房間的版面（骨架、人數、配色、背景與前景窗、部件、圖層）＋介面遮擋的預覽（目安）＋
+ * 房間 ZIP（時間帶的場景組、探索地圖場景）＋整個房間的 PNG。規格：docs/refactor/specs/room-layout.md。
  *
- * 版面：設定欄三個分頁（版面、部件、圖層）；預覽欄是可以編輯的預覽、介面遮擋、選取的操作列、PNG。
+ * 版面：設定欄三個分頁（版面、部件、圖層）；預覽欄是可以編輯的預覽、介面遮擋、選取的操作列、房間 ZIP、PNG。
  */
 import { Layers, LayoutTemplate, Redo2, Shapes, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';

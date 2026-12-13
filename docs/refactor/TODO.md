@@ -150,6 +150,14 @@
   原作的「傾向」（主題的釘選）與回答例子的通用「種類表」體驗版沒有資料、沒有做（規格 F94、F97），補卡之後再評估。
 - 套用後馬上匯出：共用的 `pickFiles` 只保證讀檔那段會等（2026-12-10 第三批，DESIGN.md `@/core/files`），呼叫端拿到檔案之後自己處理（解碼、轉檔、寫進內容）而沒有用 `pageImageSaves().track` 登記的，那一段照舊不等（例如 emotion-maker 的 `addImages`；2026-12-10 第三批的驗證發現）。逐一盤點 `pickFiles` 的呼叫端，會在輸出看得到的照第 8 節的做法登記（[internal/2026-12-apply-save.md](internal/2026-12-apply-save.md) 第 9 節 L1）。
 - map-editor 屬性欄的陰影：點陰影開關後 0 ms 內就在「模糊」欄輸入，面板用上一次畫面的陰影值組新值、陰影被關掉（改版前 0 ms 時 5/8 次，間隔 30 ms 以上 0 次；真人操作碰不到，2026-12-10 屬性欄的驗證發現，規格 D73）。改成從引擎讀當下的陰影值再改。
+- 共用元件 `PanZoomViewport` 在開發伺服器（`npm run dev`，React StrictMode）下不畫：effect 的清理取消了排好的 `requestAnimationFrame`，
+  但記著「已經排了一格」的 ref 沒歸零，之後的重畫都以為已經排了而不再排（建置後沒有 StrictMode 的重跑，正常）。room-layout 第一批開發時發現（2026-12-12），
+  沒改共用元件；修法是清理時把那個 ref 歸零（或在 effect 裡重新排一格），改了要跑用到它的工具的 e2e。
+- 等使用者在 CCFOLIA 實測（room-layout 房間 ZIP，2026-12-13 第二批；本站先用驗證過的寫法，規格 D26～D32）：
+  ①`freezed:true`（原作的「裝飾固定」「只固定大小」；本站一律 false，所以「只固定大小」在 CCFOLIA 上可以移動與改大小；cross-section、image-split 照它們的原作已經寫 `freezed:true`，說明是「點了穿過去」）；
+  ②面板的 `type:'plane'`（本站 `object`）；③地圖場景的 `fieldObjectFit:'contain'`（本站補透明邊＋`cover`）；④沒有圖的面板 `imageUrl:null`（透明備忘；本站用 1 × 1 的透明 PNG）；
+  ⑤動態 PNG 寫成 `image/apng`、`.apng`（本站 `image/png`、`.png`）；⑥`sceneId` 指到一開始的時段場景時 CCFOLIA 讀入後套用哪個場景（本站設成那個場景，原作是 null）。
+  另外第一批的兩件也在這裡核對：奇數格數的前景位置（規格 D5）、介面遮擋的數字（規格 D3）。
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
 
 ## 四、先觀察
