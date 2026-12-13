@@ -23,7 +23,6 @@ import { activePalette } from './themes';
 import { bandOps } from './timeBands';
 import {
   BG_PHOTO_SIZE,
-  CELL_PX_HI,
   type ImageJob,
   type Placement,
   planRoomZip,
@@ -63,9 +62,18 @@ const BAND_LADDER: Ladder = { ...PHOTO_LADDER, qualities: [0.88, 0.8, 0.72, 0.62
 const MAP_LADDER: Ladder = { ...PHOTO_LADDER, shrink: 0.78, snap: 1 };
 /** 一般部件：只輸出一次 */
 const PART_ONCE: Ladder = { qualities: [0.9], rounds: 1, shrink: 1, snap: 1, min: 1 };
-/** 放了圖的地圖窗、大圖的圖片部件：WebP 降品質，PNG 縮小 */
-const PART_FIT_WEBP: Ladder = { ...PART_ONCE, qualities: [0.9, 0.82, 0.74, 0.64, 0.54] };
-const PART_FIT_PNG: Ladder = { qualities: [0.9], rounds: 3, shrink: 0.75, snap: 24, min: 24 };
+/**
+ * 放了圖的地圖窗、原圖比格數大的圖片部件（不分每格 24 或 48 px）：WebP 先降品質、PNG 直接縮小，
+ * 還不夠小就縮小（×0.75，取 24 的倍數）再一輪，最多 8 輪（原作 WebP 只降品質、PNG 縮 2 次；規格 D35）
+ */
+const PART_FIT_WEBP: Ladder = {
+  qualities: [0.9, 0.82, 0.74, 0.64, 0.54],
+  rounds: 8,
+  shrink: 0.75,
+  snap: 24,
+  min: 24,
+};
+const PART_FIT_PNG: Ladder = { ...PART_FIT_WEBP, qualities: [0.9] };
 const SOLID_ONCE: Ladder = { ...PART_ONCE, qualities: [0.92] };
 
 interface Squeezed {
@@ -293,9 +301,7 @@ export async function buildLayoutZip(
           src = makeCanvas(cell.width * k, cell.height * k);
           ctxOf(src).drawImage(full, -cell.x * k, -cell.y * k);
         }
-        const fit =
-          (it.kind === 'mapSlot' && it.image !== null) || (it.kind === 'image' && k === CELL_PX_HI);
-        const ladder = !fit ? PART_ONCE : webp ? PART_FIT_WEBP : PART_FIT_PNG;
+        const ladder = !job.fit ? PART_ONCE : webp ? PART_FIT_WEBP : PART_FIT_PNG;
         notes.push(S.zip.scaleNote(k));
         const r = await squeeze(
           (w, h) => scaled(src, w, h),

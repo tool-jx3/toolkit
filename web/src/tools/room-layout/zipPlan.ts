@@ -62,12 +62,16 @@ export type ImageJob =
   | { kind: 'fg'; image: ImageRef; band: TimeBand | null; width: number; height: number }
   /** 探索地圖（整張放進盤面的比例，四周補透明） */
   | { kind: 'map'; image: ImageRef; width: number; height: number }
-  /** 部件畫成圖；cell 是規則帶的一項（格，部件內、畫面上的位置） */
+  /**
+   * 部件畫成圖；cell 是規則帶的一項（格，部件內、畫面上的位置）；
+   * fit：照 3.13.6 壓到 1 MB 以下（放了圖的地圖窗、原圖比格數大的圖片部件），否則一次輸出
+   */
   | {
       kind: 'part';
       itemId: string;
       cellPx: number;
       cell: { x: number; y: number; width: number; height: number } | null;
+      fit: boolean;
     }
   /** 動態 PNG 原樣 */
   | { kind: 'raw'; itemId: string; image: ImageRef }
@@ -203,18 +207,24 @@ export function mapFieldFor(src: Pick<ImageRef, 'width' | 'height'>): {
   };
 }
 
+/** 原圖比格數大的圖片部件（原圖的長邊 > 部件的長邊格數 × 24 px） */
+export function isBigImage(it: Item): boolean {
+  if (it.kind !== 'image') return false;
+  const src = it.edited ?? it.image;
+  return Math.max(src.width, src.height) > Math.max(it.width, it.height) * CELL_PX;
+}
+
+/** 這個部件的圖要不要照 3.13.6 壓到 1 MB 以下（不分每格 24 或 48 px） */
+export const partNeedsFit = (it: Item): boolean =>
+  (it.kind === 'mapSlot' && it.image !== null) || isBigImage(it);
+
 /** 部件畫成圖時每格幾 px（規格 3.13.5） */
 export function partCellPx(it: Item, hiDpi: boolean): number {
   if (it.kind === 'mapSlot' && it.image) return CELL_PX_HI;
   if (!hiDpi) return CELL_PX;
   if (it.kind === 'rules') return CELL_PX_HI;
   if (it.kind === 'frame' || Math.max(it.width, it.height) > HI_DPI_MAX_CELLS) return CELL_PX;
-  if (it.kind === 'image') {
-    const src = it.edited ?? it.image;
-    return Math.max(src.width, src.height) > Math.max(it.width, it.height) * CELL_PX
-      ? CELL_PX_HI
-      : CELL_PX;
-  }
+  if (it.kind === 'image') return isBigImage(it) ? CELL_PX_HI : CELL_PX;
   return it.kind === 'title' ||
     it.kind === 'card' ||
     it.kind === 'standee' ||
@@ -385,7 +395,7 @@ export function planRoomZip(d: Doc, o: ZipOptions): ZipPlan {
         const cell = { x: sx, y: sy, width: c.width, height: c.height };
         const job = addJob(
           `cell:${it.id}:${c.index}`,
-          { kind: 'part', itemId: it.id, cellPx, cell },
+          { kind: 'part', itemId: it.id, cellPx, cell, fit: false },
           S.zip.roles.part(label, c.width, c.height),
         );
         panels.push({
@@ -413,7 +423,13 @@ export function planRoomZip(d: Doc, o: ZipOptions): ZipPlan {
     }
     const job = addJob(
       `part:${it.id}`,
-      { kind: 'part', itemId: it.id, cellPx: partCellPx(it, o.hiDpi), cell: null },
+      {
+        kind: 'part',
+        itemId: it.id,
+        cellPx: partCellPx(it, o.hiDpi),
+        cell: null,
+        fit: partNeedsFit(it),
+      },
       S.zip.roles.part(name, it.width, it.height),
     );
     panels.push({ ...base, key: it.id, label: name, job, memo: it.memo });

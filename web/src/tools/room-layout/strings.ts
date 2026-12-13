@@ -358,7 +358,7 @@ export const S = {
     bandsHint: '需要前景圖；每個時段一個場景，前景套那個時段的濾鏡。',
     bandsNeedFg: '要先放前景圖。',
     start: '一開始的場景',
-    startHint: '房間讀進 CCFOLIA 時套用的場景。',
+    startHint: '房間讀進 CCFOLIA 時套用的場景；選了沒勾的時段時，那個時段會自動勾起來。',
     cover: '封面（原圖）',
     map: '探索地圖場景',
     mapHint: '多一個場景：前景換成地圖，盤面換成地圖的格數、顯示格線；封面的裝飾切到地圖時消失。',

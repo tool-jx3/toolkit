@@ -29,6 +29,7 @@ import {
   mapFieldFor,
   mapPixels,
   partCellPx,
+  partNeedsFit,
   planRoomZip,
   roomDataFrom,
   type ZipPlan,
@@ -370,6 +371,39 @@ describe('部件', () => {
     expect(
       partCellPx({ ...of('mapSlot'), image: ref('m', 10, 10) } as Doc['items'][number], false),
     ).toBe(48);
+  });
+
+  it('壓到 1 MB 以下的部件：放了圖的地圖窗、原圖比格數大的圖片部件（不分每格 24 或 48 px）', () => {
+    const d = docFor({ skeleton: 'mapMix', mode: 'two' });
+    const base = d.items[0];
+    const image = (id: string, w: number, h: number, cells: [number, number]) =>
+      ({
+        ...base,
+        id,
+        kind: 'image',
+        width: cells[0],
+        height: cells[1],
+        image: ref(id, w, h),
+        edited: null,
+        opacity: 1,
+      }) as Doc['items'][number];
+    /* 驗證 M-1 的例子：2400 × 1600、80 × 54 格（50 格以上 → 每格 24 px） */
+    const big = image('big', 2400, 1600, [80, 54]);
+    const small = image('small', 96, 72, [4, 3]);
+    d.items.push(big, small);
+    for (const hiDpi of [true, false]) {
+      const plan = planRoomZip(d, { format: 'webp', hiDpi });
+      expect(plan.jobs.get('part:big')).toMatchObject({ cellPx: 24, fit: true });
+      expect(plan.jobs.get('part:small')).toMatchObject({ cellPx: 24, fit: false });
+      const slot = d.items.find((it) => it.kind === 'mapSlot') as Doc['items'][number];
+      expect(plan.jobs.get(`part:${slot.id}`)).toMatchObject({ fit: false });
+      for (const job of plan.jobs.values())
+        if (job.kind === 'part' && job.cell) expect(job.fit).toBe(false);
+    }
+    expect(partNeedsFit(big)).toBe(true);
+    expect(partNeedsFit({ ...big, width: 100, height: 67 } as Doc['items'][number])).toBe(false);
+    const slot = d.items.find((it) => it.kind === 'mapSlot') as Doc['items'][number];
+    expect(partNeedsFit({ ...slot, image: ref('m', 10, 10) } as Doc['items'][number])).toBe(true);
   });
 
   it('圖的大小：前景照格數與原圖（最多每格 48、長邊 2400）；地圖補邊到盤面比例；放地圖時寬 36 格', () => {

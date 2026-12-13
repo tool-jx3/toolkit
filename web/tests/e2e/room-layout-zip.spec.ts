@@ -347,6 +347,43 @@ test('地圖等照片壓到 1 MB 以下：品質由高往低試、再縮小（F1
   expect(errors).toEqual([]);
 });
 
+test('原圖比格數大的圖片部件也壓到 1 MB 以下（每格 24 px 也一樣；WebP 與 PNG）（F104）', async ({
+  page,
+}) => {
+  test.slow();
+  const errors = await open(page);
+  /* 2400 × 1600 的雜訊：加進來是 80 × 54 格（50 格以上 → 每格 24 px） */
+  let seed = 5;
+  const rgba = new Uint8Array(2400 * 1600 * 4);
+  for (let i = 0; i < rgba.length; i++) {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    rgba[i] = (i & 3) === 3 ? 255 : seed >>> 24;
+  }
+  await tab(page, '部件').click();
+  const chooser = await waitForFileChooser(page, () => btn(page, '選擇圖片').click());
+  await chooser.setFiles(await pngFile('雜訊大圖.png', 2400, 1600, rgba));
+  for (const format of ['WebP（建議）', 'PNG（照片用 JPEG）']) {
+    await page.getByRole('radio', { name: format }).click();
+    await buildZip(page);
+    const row = page
+      .getByTestId('zip-rows')
+      .locator('tr')
+      .filter({ hasText: '雜訊大圖（80 × 54 格）' });
+    await expect(row).toContainText('每格 24 px');
+    await expect(row).toContainText('縮小過');
+    await expect(row).not.toContainText('1 MB 以上');
+    const z = await downloadZip(page);
+    expect(z.check.ok).toBe(true);
+    const panel = Object.values(
+      z.data.entities.items as Record<string, { width: number; imageUrl: string }>,
+    ).find((p) => p.width === 80);
+    expect(z.files[panel?.imageUrl as string].length, format).toBeLessThan(950_000);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('zip-summary')).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});
+
 for (const width of [390, 320]) {
   test(`${width} 寬：場景與房間 ZIP 沒有橫向捲動（F04）`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
