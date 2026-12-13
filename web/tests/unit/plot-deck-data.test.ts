@@ -15,37 +15,42 @@ import {
 } from '@/tools/plot-deck/data';
 import fantasySrc from '@/tools/plot-deck/data/fantasy.ts?raw';
 import modernSrc from '@/tools/plot-deck/data/modern.ts?raw';
-import { drawStory, themeWeight } from '@/tools/plot-deck/model/draw';
+import {
+  drawPcCards,
+  drawStory,
+  settleMissionTone,
+  themeWeight,
+} from '@/tools/plot-deck/model/draw';
 import { newScenario, STORY_KEYS } from '@/tools/plot-deck/model/scenario';
 import stringsSrc from '@/tools/plot-deck/strings.ts?raw';
 
-/** 每一類的張數（規格 D3） */
+/** 每一類的張數（規格 D3；2026-12-10 補卡） */
 const COUNTS: Record<string, Record<CardCat, number>> = {
   modern: {
     core: 30,
-    intro: 8,
-    obstacle: 8,
-    truth: 10,
-    ending: 8,
-    stage: 8,
-    tone: 18,
-    clue: 8,
-    npc: 8,
-    relation: 6,
-    secret: 6,
+    intro: 15,
+    obstacle: 15,
+    truth: 15,
+    ending: 15,
+    stage: 15,
+    tone: 36,
+    clue: 15,
+    npc: 15,
+    relation: 10,
+    secret: 10,
   },
   fantasy: {
     core: 25,
-    intro: 8,
-    obstacle: 8,
-    truth: 10,
-    ending: 8,
-    stage: 8,
-    tone: 15,
-    clue: 8,
-    npc: 8,
-    relation: 6,
-    secret: 6,
+    intro: 15,
+    obstacle: 15,
+    truth: 15,
+    ending: 15,
+    stage: 15,
+    tone: 30,
+    clue: 15,
+    npc: 15,
+    relation: 10,
+    secret: 10,
   },
 };
 
@@ -142,10 +147,10 @@ describe('plot-deck 卡片資料', () => {
         }
       });
 
-      it('餘韻與焦點：各屬一種氣氛，每種氣氛餘韻 5 張、焦點 3 張；餘韻合的真相 3 張以上、結局 3 張', () => {
+      it('餘韻與焦點：各屬一種氣氛，每種氣氛餘韻 5 張、焦點 6 張；餘韻合的真相 4～7 張、結局 5～6 張', () => {
         for (const [cat, per] of [
           ['core', 5],
-          ['tone', 3],
+          ['tone', 6],
         ] as const) {
           for (const t of tones) {
             const n = cardsOf(deck, cat).filter((c) => c.tones?.length === 1 && c.tones[0] === t);
@@ -154,19 +159,23 @@ describe('plot-deck 卡片資料', () => {
         }
         for (const c of cardsOf(deck, 'core')) {
           expect(c.question).toBe(cardsOf(deck, 'core')[0].question);
-          expect(c.truths?.length ?? 0, c.id).toBeGreaterThanOrEqual(3);
-          expect(c.endings?.length ?? 0, c.id).toBe(3);
+          expect(c.truths?.length ?? 0, c.id).toBeGreaterThanOrEqual(4);
+          expect(c.truths?.length ?? 0, c.id).toBeLessThanOrEqual(7);
+          expect(c.endings?.length ?? 0, c.id).toBeGreaterThanOrEqual(5);
+          expect(c.endings?.length ?? 0, c.id).toBeLessThanOrEqual(6);
+          expect(new Set(c.truths).size, c.id).toBe(c.truths?.length);
+          expect(new Set(c.endings).size, c.id).toBe(c.endings?.length);
           for (const t of c.truths ?? []) expect(findCard(deck, t)?.cat, t).toBe('truth');
           for (const e of c.endings ?? []) expect(findCard(deck, e)?.cat, e).toBe('ending');
           expect(c.missions?.length ?? 0, c.id).toBeGreaterThanOrEqual(2);
         }
-        /* 每張真相與結局都至少合一張餘韻 */
+        /* 每張真相與結局都至少合 5 張餘韻（補卡之後新卡也照比例分到「合餘韻 ×18」，2026-12-10） */
         const cores = cardsOf(deck, 'core');
         for (const c of [...cardsOf(deck, 'truth'), ...cardsOf(deck, 'ending')])
           expect(
-            cores.some((k) => k.truths?.includes(c.id) || k.endings?.includes(c.id)),
+            cores.filter((k) => k.truths?.includes(c.id) || k.endings?.includes(c.id)).length,
             c.id,
-          ).toBe(true);
+          ).toBeGreaterThanOrEqual(5);
       });
 
       it('每個題材 × 氣氛：故事的每一類都有 2 張以上合題材或氣氛的卡；餘韻與焦點各 3 張', () => {
@@ -179,6 +188,39 @@ describe('plot-deck 卡片資料', () => {
             }
           }
         }
+      });
+
+      it('每個題材 × 氣氛 × 舞台的種類：有合題材或氣氛的舞台；導入、障礙、線索、NPC 各有 2 張以上合那種場所又合題材或氣氛的卡（2026-12-10）', () => {
+        for (const m of missions) {
+          for (const t of tones) {
+            for (const kind of KINDS[id]) {
+              const stages = cardsOf(deck, 'stage').filter(
+                (c) => c.kinds?.includes(kind) && themeWeight(c, m, t) >= 1,
+              );
+              expect(stages.length, `${m} × ${t} × ${kind}：stage`).toBeGreaterThanOrEqual(1);
+              for (const cat of ['intro', 'obstacle', 'clue', 'npc'] as const) {
+                const ok = cardsOf(deck, cat).filter(
+                  (c) => (!c.fits?.length || c.fits.includes(kind)) && themeWeight(c, m, t) >= 1,
+                );
+                expect(ok.length, `${m} × ${t} × ${kind}：${cat}`).toBeGreaterThanOrEqual(2);
+              }
+            }
+          }
+        }
+      });
+
+      it('固定種子抽 1,000 副（題材與氣氛隨機、4 位 PC、秘密卡）：每一張卡都抽得到 5 次以上（2026-12-10）', () => {
+        const rng = seededRandom(`plot-deck-1000-${id}`);
+        const hits = new Map<string, number>();
+        for (let i = 0; i < 1000; i++) {
+          const sc = newScenario(id, { pcCount: 4, useSecrets: true });
+          settleMissionTone(deck, sc, rng);
+          drawStory(deck, sc, rng);
+          drawPcCards(deck, sc, rng);
+          for (const slot of Object.values(sc.slots))
+            if (slot.card) hits.set(slot.card, (hits.get(slot.card) ?? 0) + 1);
+        }
+        for (const c of deck.cards) expect(hits.get(c.id) ?? 0, c.id).toBeGreaterThanOrEqual(5);
       });
 
       it('每個題材 × 氣氛都抽得出整副（種子固定，各抽 20 次）', () => {
