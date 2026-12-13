@@ -1193,6 +1193,15 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'room-layout',
+    name: '房間版面設計',
+    summary:
+      '設計 CCFOLIA 房間的版面：4 種骨架（16:9 寬窗、4:3 精簡、直式、地圖併用）與參加人數，7 個配色主題或從前景圖自動配色，背景與前景窗、時間帶的預覽，標題、規則帶、透明備忘、立繪位等 9 種部件與自己的圖片（動態 PNG 原樣保留、一鍵挖出前景窗的洞），對照 CCFOLIA 的介面會蓋住哪裡（目安），匯出整個房間的 PNG。',
+    group: 'G5',
+    status: 'next',
+    inspiration: { name: 'KIIN／Room Atelier', url: 'https://room-atelier.pages.dev/' },
+  },
+  {
     id: 'explore-turns',
     name: '探索回合與隨機遭遇',
     summary:

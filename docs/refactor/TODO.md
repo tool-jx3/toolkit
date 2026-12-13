@@ -15,9 +15,8 @@
 
 使用者 2026-12-12 上傳 KIIN「Room Atelier」Web 體驗版（v1.0.0），說「加入這個」；選「新工具＋壓小併進 psd-studio」「也做 ZIP 輸出」：
 
-- 新工具「房間版面設計」第一批：骨架預設、人數、配色與自動配色、背景與前景窗、圖形部件、圖片與 APNG、挖洞、圖層、CCFOLIA 介面遮擋的預覽、格線與安全範圍、專案檔、PNG。
 - psd-studio 房間模式加「壓小」：BOOTH 的雙層 ZIP、刪沒引用的圖、靜態圖轉 WebP、長邊上限、APNG／GIF 原樣、存檔保留。
-- 新工具第二批（第一批之後）：房間 ZIP 輸出、時間帶的場景組、探索地圖場景。
+- 新工具「房間版面設計」（room-layout）第二批（第一批之後）：房間 ZIP 輸出（原作的 `type:'plane'`、`freezed:true` 要先驗證；鎖定三種怎麼寫成 `locked`／`freezed`，規格 D15）、時間帶的場景組（資料已有 `scenePack.include／start`）、探索地圖場景（`mapScene`、部件的 `sceneScope`、`contain` 要先驗證）、透明備忘在 ZIP 裡怎麼輸出（規格 D21）。另外等使用者在 CCFOLIA 核對：奇數格數的前景位置（原作 −floor(W÷2)、本站 board.ts −W÷2，規格 D5）、介面遮擋的數字（目前標「目安」，規格 D3）。
 
 ## 一、已收錄工具的原作更新
 

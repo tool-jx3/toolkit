@@ -706,6 +706,16 @@ export const TOOL_DOCS = {
     attribution:
       '[chirorutyoco／ココフォリア用 分割圧縮ツール](https://github.com/chirorutyoco/split-compress-tool)（repo 只有 README，程式是 Windows 的 exe，沒有授權條款：只參考 README 寫的功能）',
   },
+  /*
+   * room-layout：第一批還是 status next（sync-docs 不收沒上線的工具，放進 TOOL_DOCS 會失敗）。
+   * 主控改成 live 時把下面這筆取消註解。
+   * 'room-layout': {
+   *   readme:
+   *     '設計 CCFOLIA 房間的版面：4 種骨架（16:9 寬窗、4:3 精簡、直式、地圖併用）與參加人數，7 個配色主題或從前景圖自動配色，背景與前景窗（照片自動壓到 1 MB 以下）、黃昏與深夜等時間帶的預覽，標題、規則帶、透明備忘、立繪位等 9 種部件與自己的圖片（動態 PNG 原樣保留、外框圖一鍵挖出前景窗的洞），對照 CCFOLIA 的介面會蓋住哪裡（7 種畫面、安全範圍，標「目安」），匯出整個房間的 PNG',
+   *   attribution:
+   *     '[KIIN／Room Atelier](https://room-atelier.pages.dev/)（使用者上傳的 Web 體驗版 v1.0.0；沒有授權條款，只參考功能，程式、配色、外框的畫法、範例文字本站自己做）',
+   * },
+   */
   'explore-turns': {
     readme:
       '跑團時推進時間、擲隨機遭遇的 GM 工具（不限系統：地城探索、荒野旅行、恐怖劇本的廢屋與山中）：每按一次推進一個回合（長度自訂，時間軌與遊戲內的時刻），每 N 回合擲遭遇檢定（1D100／1D20／1D12／1D6 或自訂算式，也收 BCDice 的寫法），命中時從遭遇表抽一列、數量先擲好，處理完之前鎖住下一回合；遭遇表可以有好幾張、自己編、讀入 CSV／JSON；火把、法術等計時器照真實時間或遊戲時間倒數，關掉頁面也照樣算；5e 的 XP 分配（SRD 5.2.1）可以打開，遭遇能一鍵送到先攻與戰鬥追蹤',
