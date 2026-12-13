@@ -43,6 +43,7 @@ import {
   Toggle,
   ToolShell,
   Tooltip,
+  useAfterImageSaves,
   useConfirm,
   useToast,
   WindowDrop,
@@ -59,6 +60,8 @@ import { clampZoom, LayoutView, type LayoutViewProps } from './LayoutView';
 import { buildRoomLayout, type PanelRow, roomPanelRows, roomRoleRanks } from './layout';
 import { type GlobalLoopMode, loopCount, MAX_LOOP_COUNT, matchesSearch } from './naming';
 import { PresetsSection } from './Presets';
+import { chooseRoom, RoomPicker } from './RoomPicker';
+import { SlimPanel } from './SlimPanel';
 import {
   clearSavedSession,
   isSavedSession,
@@ -77,6 +80,8 @@ import {
   sanitizeSettings,
   TOOL_ID,
   useSettings,
+  useSlimOptions,
+  useSlimView,
   useWorkspace,
   type ViewTab,
   visibilityOf,
@@ -97,6 +102,7 @@ import {
   restoreFrom,
   restoreOnStart,
   setAssetAdjust,
+  slimRoom,
   testOne,
 } from './workflows';
 
@@ -415,6 +421,7 @@ export function App() {
       mode: s.mode,
       assets: s.assets,
       origin: s.origin,
+      zip: s.zip,
       roomJson: s.roomJson,
       psd: s.psd,
       selectedId: s.selectedId,
@@ -451,9 +458,19 @@ export function App() {
       toast: (o) => ui.current?.toast(o),
       confirm: (o) => ui.current?.confirm(o) ?? Promise.resolve(false),
       setStatus,
+      chooseRoom,
     }),
     [runner],
   );
+  /* 壓小（F126、F127）：按下時這一頁還在讀檔就先等它（pageImageSaves） */
+  const [runSlim] = useAfterImageSaves((download: boolean) => slimRoom(ctx(), { download }));
+  /* 換了一個原 ZIP（載入、還原、清除）：上一次的壓小結果不再適用 */
+  const slimZip = useRef(w.zip);
+  useEffect(() => {
+    if (slimZip.current === w.zip) return;
+    slimZip.current = w.zip;
+    useSlimView.setState({ view: null });
+  }, [w.zip]);
 
   /* 開頁自動還原（F105） */
   const restored = useRef(false);
@@ -542,7 +559,11 @@ export function App() {
   const tabLabel =
     w.mode === 'room' ? S.tabLayout.room : w.mode === 'psd' ? S.tabLayout.psd : S.tabLayout.other;
   const layoutDisabled = w.mode === 'image';
-  const tab: ViewTab = layoutDisabled ? 'list' : w.tab;
+  const tab: ViewTab = layoutDisabled
+    ? 'list'
+    : w.tab === 'slim' && w.mode !== 'room'
+      ? 'layout'
+      : w.tab;
 
   const shortcuts: Shortcut[] = [
     { keys: 'mod+z', label: S.shortcutUndo, group: S.shortcutGroup, handler: () => undo() },
@@ -838,6 +859,15 @@ export function App() {
           items={[
             { value: 'layout', label: tabLabel, content: layoutTab, disabled: layoutDisabled },
             { value: 'list', label: S.tabList, content: listTab },
+            ...(w.mode === 'room'
+              ? [
+                  {
+                    value: 'slim' as const,
+                    label: S.tabSlim,
+                    content: <SlimPanel busy={busyActive} onRun={(d) => void runSlim(d)} />,
+                  },
+                ]
+              : []),
           ]}
         />
       ) : (
@@ -870,6 +900,7 @@ export function App() {
       }}
       onReset={() => {
         resetToolStore(useSettings);
+        resetToolStore(useSlimOptions);
         void clearSavedSession().catch(() => {});
         clearThumbs();
         useWorkspace.getState().load(emptyWorkspace());
@@ -922,6 +953,7 @@ export function App() {
             onTest={(id) => testOne(ctx(), id)}
             status={status}
           />
+          <RoomPicker />
           <BusyOverlay />
         </>
       }

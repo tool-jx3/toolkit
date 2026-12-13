@@ -14,6 +14,7 @@
  * - room（G5）：房間資料 `__data.json` 的型別、預設值（room、scene、marker、item、character、effect、note）、ID 與權杖
  * - roomPage（G4，2026-11-20）：房間畫面的介面部分與選擇器（chat-window 的「隱藏介面」；依 ccfoliaCSS、ngo1009db-hub 的記錄）
  * - roomZip（G5）：房間 ZIP 的圖片檔名（SHA-256）、寫入與自我檢查、讀取與引用清單、改名重寫
+ * - roomBundle（2026-12-12）：雙層的房間 ZIP（BOOTH 配布的 ZIP 裡又包著房間 ZIP）
  * - board（G5）：盤面的格（24 px）、中心 ↔ 左上角、取整、前景的建議格數
  * - log（G5）：聊天日誌 HTML（舊格式／新格式）的解析與多檔合併
  * - mock/：依上述事實自己寫的模擬頁（預覽與測試用）
@@ -29,6 +30,7 @@ export * from './dom';
 export * from './editScreen';
 export * from './log';
 export * from './room';
+export * from './roomBundle';
 export * from './roomPage';
 export * from './roomZip';
 export * from './targets';

@@ -159,7 +159,7 @@
 | [角色差分管理器](https://tool-jx3.github.io/toolkit/tools/variant-manager/) | 一次檢查立繪與表情差分、整理好檔名打包成 ZIP，並產生 CCFOLIA 用的 @差分 聊天面板 |
 | [劇本資訊卡片產生器](https://tool-jx3.github.io/toolkit/tools/scenario-cards/) | 把劇本內文裡的場景、探索地點、資料、技能成功等資訊做成卡片，複製成 CCFOLIA／Discord 用的文字或 CCFOLIA 的卡片 JSON |
 | [CCFOLIA 日誌轉換器](https://tool-jx3.github.io/toolkit/tools/log-converter/) | 把 CCFOLIA 匯出的日誌 HTML 轉成小說、時間軸或 CCFOLIA 風格的網頁；可指定旁白、插入插圖、依則數分割檔案，或轉成部落格貼文用的格式；也能匯出 EPUB 電子書 |
-| [CCFOLIA & 圖片調色工作室](https://tool-jx3.github.io/toolkit/tools/psd-studio/) | 把 CCFOLIA 房間 ZIP、PSD 或圖片一次統一調色（色相、曲線、漸層對應），APNG 自動壓到 5 MB 以下，再輸出成房間 ZIP |
+| [CCFOLIA & 圖片調色工作室](https://tool-jx3.github.io/toolkit/tools/psd-studio/) | 把 CCFOLIA 房間 ZIP、PSD 或圖片一次統一調色（色相、曲線、漸層對應），APNG 自動壓到 5 MB 以下，再輸出成房間 ZIP；房間 ZIP 也能只壓小（刪掉沒用到的圖、大的靜態圖轉 WebP、可以讀 BOOTH 的雙層 ZIP） |
 | [文字方框產生器](https://tool-jx3.github.io/toolkit/tools/textbox/) | 用框線字元和全形空白排出可以直接貼進聊天欄的文字方框與表格，自動補正全形字寬 |
 | [戰鬥地圖產生器](https://tool-jx3.github.io/toolkit/tools/battlemap/) | 一鍵程序生成戰鬥地圖 PNG：房間與走道、挖掘式、天然洞窟、迷宮等 6 種格局 × 石砌地城、洞穴、墓室三種外觀，10～60 格、每格 50／70／100 px，可選格線與火把光暈 |
 | [文字演出產生器](https://tool-jx3.github.io/toolkit/tools/text-fx/) | 把文字做成透明背景的 APNG 動畫——「戰鬥開始」大字切入、逐字浮現的開場白、地點與時間字幕，二十多種登場與退場效果、停留效果、裝飾與範本，還有雷達、警報橫幅、指令視窗等 8 種 SF 風的 HUD 標題，支援直書，可輸出 APNG（含 256 色減色）、GIF、WebP、PNG 或連番 ZIP |
@@ -239,7 +239,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `room-zip` | [房間 ZIP 產生器](https://tool-jx3.github.io/toolkit/tools/room-zip/) | [johnko00/ccfolia-room-zip-maker-demo](https://github.com/johnko00/ccfolia-room-zip-maker-demo) |
 | `log-converter` | [CCFOLIA 日誌轉換器](https://tool-jx3.github.io/toolkit/tools/log-converter/) | [Eon-00/eon-ccfolia-log-converter](https://github.com/Eon-00/eon-ccfolia-log-converter)、[sotsotssi/CcfoliaLogConverter](https://github.com/sotsotssi/CcfoliaLogConverter)（EPUB 匯出） |
 | `scenario-cards` | [劇本資訊卡片產生器](https://tool-jx3.github.io/toolkit/tools/scenario-cards/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
-| `psd-studio` | [CCFOLIA & 圖片調色工作室](https://tool-jx3.github.io/toolkit/tools/psd-studio/) | [fyam-hamu/F_Ccfolia-PSD-Studio](https://github.com/fyam-hamu/F_Ccfolia-PSD-Studio) |
+| `psd-studio` | [CCFOLIA & 圖片調色工作室](https://tool-jx3.github.io/toolkit/tools/psd-studio/) | [fyam-hamu/F_Ccfolia-PSD-Studio](https://github.com/fyam-hamu/F_Ccfolia-PSD-Studio)、[KIIN／Room Atelier](https://room-atelier.pages.dev/)（房間 ZIP 的壓小） |
 | `session-log` | [跑團紀錄簿](https://tool-jx3.github.io/toolkit/tools/session-log/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `session-report` | [團報產生器](https://tool-jx3.github.io/toolkit/tools/session-report/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `session-calendar` | [團期行事曆](https://tool-jx3.github.io/toolkit/tools/session-calendar/) | [くま。／卓準備カレンダー](https://kumachansteps.github.io/trpg-web-tools/tools/session-check-calendar/)、[utiyoso/taku_calendar](https://github.com/utiyoso/taku_calendar) |

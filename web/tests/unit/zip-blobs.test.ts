@@ -157,4 +157,51 @@ describe('zipBlobs（不壓縮、內容不複製的 ZIP）', () => {
     expect(sameBytes(files['a.pdf'], a)).toBe(true);
     expect(sameBytes(files['b.pdf'], b)).toBe(true);
   });
+
+  it('有給壓縮等級的項目以 DEFLATE 壓縮：和 zipFiles 每項各自的等級逐位元組相同，解得回來（2026-12-12）', async () => {
+    const json = new TextEncoder().encode(JSON.stringify({ a: '房間'.repeat(500), b: [1, 2, 3] }));
+    const img = noise(2000, 21);
+    const entries: ZipEntry[] = [
+      { name: '__data.json', data: json, level: 6 },
+      { name: '.token', data: new TextEncoder().encode(`0.${'ab'.repeat(32)}`), level: 0 },
+      { name: `${'c'.repeat(64)}.png`, data: img, level: 0 },
+      { name: '空的.json', data: new Uint8Array(0), level: 9 },
+    ];
+    const expected = zipFiles(entries, { mtime });
+    const zip = await zipBlobs(
+      entries.map((e) => ({
+        name: e.name,
+        data: new Blob([e.data as Uint8Array<ArrayBuffer>]),
+        level: e.level,
+      })),
+      { mtime },
+    );
+    const bytes = await bytesOf(zip);
+    expect(sameBytes(bytes, expected)).toBe(true);
+    const view = new DataView(bytes.buffer);
+    expect(view.getUint16(8, true)).toBe(8);
+    expect(view.getUint32(18, true)).toBeLessThan(json.length);
+    expect(view.getUint32(22, true)).toBe(json.length);
+    const files = unzipSync(bytes);
+    expect(sameBytes(files['__data.json'], json)).toBe(true);
+    expect(sameBytes(files[`${'c'.repeat(64)}.png`], img)).toBe(true);
+  });
+
+  it('壓縮的項目碰到 ZIP64：兩個大小依序放解開後、壓縮後的大小', async () => {
+    const json = new TextEncoder().encode('x'.repeat(500));
+    const zip = await bytesOf(
+      await zipBlobs([{ name: 'a.json', data: new Blob([json]), level: 6 }], {
+        mtime,
+        zip64From: 1,
+      }),
+    );
+    const view = new DataView(zip.buffer);
+    expect(view.getUint16(8, true)).toBe(8);
+    expect(view.getUint32(18, true)).toBe(0xffffffff);
+    const extra = 30 + 'a.json'.length;
+    expect(view.getUint16(extra, true)).toBe(1);
+    expect(Number(view.getBigUint64(extra + 4, true))).toBe(500);
+    expect(Number(view.getBigUint64(extra + 12, true))).toBeLessThan(500);
+    expect(sameBytes(unzipSync(zip)['a.json'], json)).toBe(true);
+  });
 });
