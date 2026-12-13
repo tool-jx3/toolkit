@@ -36,6 +36,16 @@
   - 開頁自動捲到目前的群組分頁時，左端露出前一個分頁的半個字（room-layout 的「器」：1280 寬露出 34 px、390 寬 46 px，在淡出範圍裡）；
   - 自動儲存的狀態只是一行灰字（KIIN 是一顆點加短字的小膠囊）。
 
+### 1.3 第三批
+
+研究報告第 1 節第 2 點（作品像放在桌上的紙）、第 2 節「預覽」那一列、第 3 節第 6 項：
+
+- **作品和介面在同一層**：Stage 的背景（透明時的棋盤格）鋪滿整個舞台區域，作品的邊只是棋盤格和作品的交界，作品沒有陰影；
+  PanZoomViewport 的盤面是一塊單色（預設白、room-layout 是工作台的底色），world-map 的畫布區是 `bg-surface-2`。
+  KIIN 的做法：工作台比面板深一階、上面有很淡的點格，作品不加外框線、只有兩層帶主色色調的陰影，介面退到後面。
+- 主控派工：新 token（`--desk`、`--desk-dot`、`--sheet-shadow`，深淺兩套）、Stage 選填的 `surface="desk"`、PanZoomViewport 照同樣的想法給選填的桌面；
+  先在 room-layout、handout-maker、world-map 試用，**不改成預設**（建議寫在 3.3 的最後，主控與使用者決定）。
+
 ## 2. 盤點
 
 ### 2.1 第一批（2026-12-13，`web/src`）
@@ -159,6 +169,32 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 
 **視覺基準圖**：224 張（深色 223、淺色 1），有 `toHaveScreenshot` 的 spec 106 個。
 
+### 2.3 第三批（2026-12-13，`web/src`）
+
+**預覽的元件**（`grep -rl "<Stage" src/tools`、`grep -rl PanZoomViewport src/tools`）：
+
+| 元件 | 用到的工具 | 現在的預覽 | 這一批 |
+|---|---|---|---|
+| `Stage` | 52 個工具＋元件展示頁（map-fx、screenshot-fx 經 `ImageFxPreview`） | 舞台區域 `p-3`，背景鋪滿（`backgroundArea="content"` 的 scene-transition 是內容裡鋪背景、四周 `bg-surface-2`），內容沒有陰影 | 加選填的 `surface="desk"`；不給時完全照舊 |
+| `PanZoomViewport` | room-layout、era-map-puzzle、floria-veins、height-board、magic-circle、table-buttons、tile-map、map-editor（校正對話框）＋元件展示頁 | 外框 `style={{ background }}`（預設白），工具在 `draw` 裡畫整個畫布或只畫內容 | 加選填的 `surface="desk"`、`sheet`；不給時完全照舊 |
+| world-map `editor/CanvasArea.tsx` | world-map | 外框 `bg-surface-2`，畫布 `clearRect` 之後在 `(ox, oy)` 畫地圖，地圖以外是透明的 | 用同一組 class：`tk-desk`＋地圖底下的 `tk-sheet` |
+
+**三個試用的工具**
+
+| 工具 | 現況 | 規格裡相關的項目 | 決定 |
+|---|---|---|---|
+| handout-maker | Stage 預設透明（棋盤格鋪滿）；內容是一張 `layout.width × layout.height` 的畫布（散開的碎片、現場桌面〔F68～F70，資料的一部分〕都畫在裡面）；手形平移用 Stage 的 `dragPan` | F25（舞台、2 倍像素）、F77（手形、空白鍵平移） | 直接用 `surface="desk"`（D24） |
+| room-layout | `PanZoomViewport` 的 `background={DESK_BG[desk]}`，`draw` 先把整個畫布鋪工作台的底色（F76：深色、灰、淺色、棋盤格、藍圖，原作的「製圖台、ダーク、グレー、ライト、透過市松」），房間的範圍鋪背景；格線鋪滿整個畫布 | F76、D22（工作台的底色）、F05（`…:preview` 存 `desk`） | 五種照舊（房間預覽的一部分），**加一個「跟著介面」當新的預設**；存過的值意思不變（D25） |
+| world-map | 自己寫的畫布（`controller.ts` 的 `render`）；外框 `bg-surface-2` | F64（移動畫面與縮放）、F75（窄畫面） | 套用同一組 token 與 class，陰影由 controller 重畫時搬過去（D26） |
+
+room-layout 的 `…:preview` 是整個物件一起存（`createPreviewStore` 的 `partialize` 存整個 `data`，讀回時和預設值合併），所以動過任何一個畫面設定的人，`desk` 一定存著（大部分是 `'dark'`）；
+只有完全沒存過的人才吃預設值。
+
+**視覺基準圖**：228 張（加了這一批的 2 張）；有 `toHaveScreenshot` 的測試 187 個（`playwright test --list` 加上每一處 `toHaveScreenshot` 所在的測試，scratchpad 的 `impl-ui3/scripts/shots.mjs`）。
+三個工具裡 room-layout 沒有視覺基準圖；handout-maker、world-map 各 2 張（1280、390）；元件展示頁 3 張截的是「示範動畫」「控制項」分頁，示範放在「圖片」分頁，不影響。
+
+**高對比**：全站沒有 `prefers-contrast`、`forced-colors` 的規則（`grep -rn "prefers-contrast\|forced-colors" src`）。
+
 ## 3. 做法
 
 ### 3.1 第一批
@@ -270,6 +306,79 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
   觸發是 `useLayoutEffect`（字變了才量，讀 `textContent` 比較）、`resize`、頁首的 ResizeObserver、`document.fonts.ready`（後三個排到下一格的 `requestAnimationFrame` 再量，
   不在 ResizeObserver 的回呼裡改版面）。量的時候頁首暫時變寬，瀏覽器會把群組分頁列的捲動位置夾回去、量完不還原——修正輪第一版就這樣在 card-print、skill-card 等 1280 寬又露出半個字，
   所以量之前記下頁首裡捲動過的元素、量完放回去。失敗訊息很長時照舊可以換行（圓角 12 px，兩行時是圓角矩形）。
+
+### 3.3 第三批
+
+**token**（`ui/tokens.css`；不是 Tailwind 的顏色，用下面兩個 class）
+
+| token | 深色 | 淺色 | 用途 |
+|---|---|---|---|
+| `--desk` | `#141318`（面板 `#1b1a20` 往暗一階，帶一點紫） | `#ece8e1`（白色面板往暗一點的暖灰白；比 `--surface-2` `#f0ede8` 再暗一點） | 工作台的底 |
+| `--desk-dot` | `#302d38` | `#cdc6ba` | 工作台的點格（每 18 px 一顆，實心半徑 1 px、1.6 px 淡出） |
+| `--sheet-shadow` | `0 0 0 1px rgb(183 156 224 / 0.18), 0 14px 32px -8px rgb(4 2 10 / 0.75)` | `0 1px 3px rgb(56 38 92 / 0.22), 0 12px 28px -8px rgb(56 38 92 / 0.28)` | 作品的陰影：一圈貼近的＋一片大而柔的，都帶主色的色調 |
+| 高對比 `--desk-dot` | `transparent` | `transparent` | `@media (prefers-contrast: more)` |
+| 高對比 `--sheet-shadow` | `0 0 0 1px var(--border-strong), 0 14px 32px -8px rgb(4 2 10 / 0.75)` | `0 0 0 1px var(--border-strong), 0 12px 28px -8px rgb(56 38 92 / 0.28)` | 同上（大陰影照舊） |
+
+KIIN 的值（工作台 `#e9ede6`／`#e7ece4` 的綠灰、點的間距 13／15／20 px 與半徑 0.75～1.2 px、陰影 `#20382e18` 這類綠色調）都沒有用；只學「深一階的底＋很淡的點格＋兩層帶色調的陰影」的做法。
+`--desk` 這個名字和 KIIN 的 CSS 變數同名，是派工指定的 token 名（一般的英文字），值與用法都不同（D23）。
+
+**對比**（token 的值；`tests/unit/tokens.test.ts`）與**實際畫出來的**（scratchpad 的 `impl-ui3/pw/measure.cjs`：元件展示頁的工作台示範，1 倍與 2 倍像素截圖取像素）：
+
+| 項目 | 深色 | 淺色 | 理由 |
+|---|---|---|---|
+| 工作台對面板（`--surface`） | 1.07（較暗） | 1.22（較暗） | 「比面板深一階」：舞台的卡片是面板色，工作台凹下去一點 |
+| **點格對工作台**（點的中心，1 倍、2 倍都一樣） | **1.37** | **1.39** | 裝飾（不傳達資訊，WCAG 的 3:1 不適用），但要看得到：1.25 以下在很多螢幕上看不出來；1.6 以上在 18 px 的格子裡變成一張網，和作品、工具自己的格線（room-layout、world-map）搶。測試鎖在 1.25～1.6 |
+| 作品貼近的一圈對工作台（作品外 1 px） | token 1.37；實際 1.28～1.31（作品的位置不是整數 px，邊上的像素只蓋到一部分） | 實際 1.31～1.59（作品外 1 px）、1.27～1.30（4 px）、1.21（8 px）、1.10（16 px） | 深色的大陰影在暗的桌面上只有 1.03～1.06（作品下方 4～16 px），作品的邊靠比桌面亮的外圈（派工的「必要時用比桌面亮一點的外圈」）；淺色靠陰影本身 |
+| 高對比時作品的邊（`--border-strong`） | 3.96 | 3.04 | 和輸入框邊框同一個顏色（全站「有意思的邊界 ≥ 3:1」）；淺色剛好過 3，工作台的淺色就是照這個選的（`#ebe7df` 只有 3.007，`#ece8e1` 是 3.037） |
+| 高對比時的點格 | 沒有（實測最不一樣的像素只差 1.008） | 沒有（1.000） | 裝飾，少一層紋路 |
+| 工作台上的字 | 文字 15.5、灰字 7.57 | 文字 14.1、灰字 5.88 | 預覽裡偶爾有提示字壓在底上（測試 ≥ 4.5） |
+
+**共用的 class**（`ui/styles.css`）
+- `tk-desk`：`background-color: var(--desk)`＋`radial-gradient(circle, var(--desk-dot) 0 1px, transparent 1.6px)`、`background-size: 18px 18px`；`forced-colors: active` 時 `background-image: none`。
+- `tk-sheet`：`box-shadow: var(--sheet-shadow)`；`forced-colors: active` 時 `outline: 1px solid CanvasText`（強制色彩模式會拿掉陰影，作品的邊才看得到）。
+- 名字加 `tk-` 前綴：`desk`、`sheet` 這兩個字在工具裡常用（crossword 匯出的 HTML 有 `class="sheet"`），Tailwind 掃到字就產生 class，不加前綴會套到別的東西上。
+
+**Stage 的 `surface="desk"`**（`ui/Stage.tsx`）
+- 舞台區域：`tk-desk p-4 sm:p-6`（不給時照舊 `p-3`＋背景；class 字串和以前一字不差，元件測試鎖住）。四周 16 px／24 px 的桌面：`p-3` 時作品放得下只剩 12 px，陰影與點格都看不到；手機上 16 px，作品不會縮太多。
+- 內容（作品）：背景（棋盤格、黑、白、自訂色、背景圖、示意場景）一律鋪在內容上（同 `backgroundArea="content"`），加 `tk-sheet` 與 `data-stage-sheet`；
+  自訂色本來是用 `inset 0 0 0 9999px` 的陰影疊在棋盤格上，會蓋掉 class 的陰影，所以在 inline 的 `box-shadow` 裡寫在一起（`inset …, var(--sheet-shadow)`）。
+- 「符合畫面」的留白：以前寫死 24（`p-3` 的兩倍），工作台時讀實際的內距（`getComputedStyle`），寬窄畫面不同的內距也對。
+- `dragPan` 的平移是內容的 `transform`，陰影在同一個元素上，跟著走。
+
+**PanZoomViewport 的 `surface="desk"`＋`sheet`**（`ui/PanZoomViewport.tsx`）
+- 外框：`tk-desk`，不用 `background`。工具作畫時只畫作品（畫布 `clearRect` 之後沒畫到的地方是透明的）。
+- `sheet`（世界座標）：在可以捲動的盤面（`section`）之前放一層（`absolute`、裁在盤面裡、`pointer-events-none`、`aria-hidden`），裡面一個 `tk-sheet` 的元素。
+  作畫（`paint`，requestAnimationFrame）時用 `view.toScreen(sheet)` 設它的 `transform`、寬、高：和畫布同一格更新，平移、縮放、捲動都不會慢一格（React 不重新繪製）。
+  考慮過畫在畫布上（`ctx.shadowBlur`）：要把 CSS 的陰影拆成畫布的參數，兩層要畫兩次，高對比、強制色彩也要另外處理；DOM 元素直接用 token。
+- 座標換算、指標事件、`toScreen`／`toWorld` 都沒有動。
+
+**點格不跟著平移、縮放**（D27）：點畫在不捲動的那一層（Stage 的舞台區域是捲動容器，背景預設 `background-attachment: scroll`＝固定在容器上；PanZoomViewport、world-map 是外框），不用 JS。
+理由在 D27。
+
+**三個工具**
+- **handout-maker**（`Preview.tsx`）：`<Stage surface="desk" …>`，其他不變。現場桌面、散開的碎片是資料的一部分，照舊畫在作品裡。
+- **room-layout**（`store.ts`、`strings.ts`、`BoardView.tsx`）：`Desk` 多一個 `'ui'`（「跟著介面」），排第一個、是 `VIEW_DEFAULT` 的值；讀回時認不得的值照舊退回 `'dark'`。
+  `'ui'` 時 `PanZoomViewport` 給 `surface="desk"`、`sheet={roomBounds(doc, view.ghosts)}`（和背景、PNG 同一個範圍），`draw` 不鋪工作台；
+  格線用 `ctx.clip()` 只畫在房間的範圍，顏色看房間的底色（`contrastRatio` 對黑、白哪個大）。其他五種一個像素都不變（e2e：選深色之後畫布左上角是 `[21, 24, 30, 255]`）。
+- **world-map**（`editor/CanvasArea.tsx`、`editor/controller.ts`）：外框 `bg-surface-2` → `tk-desk`；畫布前面放一個 `tk-sheet` 的元素（`invisible`、`absolute`），`attach(canvas, wrap, sheet)` 交給 controller；
+  `render()` 每次重畫時把它搬到 `(ox, oy)`、寬高＝地圖寬高 × 倍率，第一次搬完才 `visibility: visible`（`useEffect` 在畫面畫出來之後才掛上，不先閃一個 0×0 的外圈）。畫布改成 `relative`，照順序畫在陰影上面。
+  畫布是自己寫的，改不了共用的 `PanZoomViewport`；同一組 token 與 class 都用得上，沒有改不動的地方。
+
+**元件展示頁**：「圖片」分頁最後加「工作台 Stage／PanZoomViewport surface="desk"」（`sections/DeskDemo.tsx`）：一個 Stage（四角透明的卡片，看得出棋盤格只在作品裡）、
+一個 PanZoomViewport（作品範圍＝`sheet`，可以滾輪縮放、拖曳平移），分段選擇切換「工作台／不給（原本）」比較。視覺基準圖深色、淺色各一張（元素截圖）。
+
+**減少動態**：這一批沒有加任何動畫或轉場（`tk-desk`、`tk-sheet`、陰影的元素的 `transition-duration` 都是 0s，e2e 檢查）；平移、縮放時陰影是跟著重畫，不是動畫。
+
+**要不要改成預設的建議**（這一批不改；主控與使用者決定，D29）
+
+| 類別 | 工具 | 建議 | 理由 |
+|---|---|---|---|
+| 作品是一張紙、一張卡、一張圖檔（G6 書頁與紙本、G7 梗圖與社群圖、G3 的頭像與棋子） | card-print、clue-map、crossword、id-ticket、lock-screen、review-grid、scratch-card（G6，handout-maker 已試用）；ai-fail、captcha-card、char-chart、character-select、pair-maker、polaroid、qr-maker、rank-chart、skill-card、social-post（G7）；icon-maker、token-maker、color-palette（G3）；collage-letter、rpg-screenshot（G1）；scenario-text、image-split（G5）；battlemap、grid-maker、range-ruler（G10） | **適合**，一次改成預設 | 和 KIIN 同類（紙、卡、資料），作品的邊與透明的範圍更清楚。基準圖約 **61 張**（這 27 個工具的 1280／390 等） |
+| 輸出是疊在畫面上的透明動畫或整個畫面（OBS、CCFOLIA 的疊加、轉場） | cutin、lyric-fx、text-fx、typewriter、speech-bubble（G1）；apng-wipe、bg-motion、char-cutin、loading-maker、scene-transition（G2）；ui-frame（G4）；foreground-frame（G5）；geo-bloom、gif-combiner、music-frame、vhs-frame、video-anim（G8） | **先不改** | 預覽的 16:9 是「整個畫面」不是一張紙；這些工具常切到示意場景、背景圖看疊在真實背景上的樣子，四周再多一圈有點格、有陰影的桌面，會影響判斷字與邊的對比（同時對比）；scene-transition 已經是「背景只在內容裡」 |
+| 工具自己控制背景、或主要在看邊緣與透明 | anime-rig（綠幕／深色，`backgrounds={[]}`）、bg-remover、ccfolia-cropper、line-boil、variant-manager、map-fx、screenshot-fx（`ImageFxPreview` 自己的底色選項）、table-buttons | **逐個看** | 看去背的邊、裁切範圍時，四周是桌面還是棋盤格各有好處；要的話各自改 |
+| PanZoomViewport | era-map-puzzle（A／B 兩張紙，KIIN 原作就是並排的兩張紙；`sheet` 要能給兩個範圍）、floria-veins、magic-circle、tile-map | 適合，但要各自給 `sheet` 並改 `draw` 只畫作品 | 不能只改預設：工具的 `draw` 會鋪滿畫布；height-board（`extend="x"`，盤面永遠填滿畫面）不適合 |
+
+改成預設的做法：Stage 加 `surface="plain"`（或在不適合的工具明寫舊樣子），預設改成 `'desk'`；全部 Stage 工具都改的話基準圖約 **117 張**（52 個工具；元件展示頁的「示範動畫」另外 2 張）。
 
 ## 4. 測試
 
@@ -384,6 +493,49 @@ session-log 表格的捲動陰影、room-zip 與 psd-studio 的處理中遮罩�
 - **其他**：`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、相關 vitest（ProjectMenu、ui-polish-selection、scenario-cards、tokens、group-tabs-scroll、segmented-columns）、
   e2e ui-polish-2（28 項）、group-tabs（17 項）、scenario-cards 整份（共 60 項全過）、根目錄的 `npm test` 通過。
 
+### 4.3 第三批
+
+- **單元與元件**：
+  - `tests/unit/tokens.test.ts`（18 項，第三批加 7 項）：深淺色各 3 項——工作台比面板暗、點格對工作台 1.25～1.6、工作台上的字與灰字 ≥ 4.5；作品的陰影兩層、
+    每一層都是帶主色色調的 `rgb()`（藍 > 紅 > 綠，不是純黑）、大的那一層往下模糊；高對比的區塊只改 `--desk-dot`（透明）與 `--sheet-shadow`（貼近的一圈＝`var(--border-strong)`，
+    對工作台 ≥ 3、大陰影照舊）。深色貼近的一圈疊在工作台上比工作台亮、≥ 1.3。新 token 有定義。
+  - `tests/components/desk-surface.test.tsx`（新，6 項）：Stage 不給 `surface` 時舞台區域的 class 字串和改版前一字不差（`… overflow-auto p-3 checker`）、內容沒有陰影與新屬性；
+    `surface="desk"` 時 `tk-desk p-4 sm:p-6`、內容 `checker tk-sheet`、`data-stage-sheet`；黑色背景在內容上、自訂色的 inset 陰影和作品的陰影寫在一起；
+    PanZoomViewport 不給時照舊白底、沒有陰影的元素；工作台時不用 `background`、給了 `sheet` 才有陰影（`aria-hidden`、不接指標、在盤面之前）；沒有 `surface` 時給了 `sheet` 也沒有。
+- **e2e**：`tests/e2e/ui-polish-3.spec.ts`（新，22 項，`--repeat-each=2` 44 項全過）——
+  - 深淺色各 4 項：元件展示頁的 Stage 工作台（桌面的底色與點、作品兩層陰影、沒有框、棋盤格只在作品裡、作品四周有桌面、黑色背景只在作品上；「不給（原本）」時背景鋪滿、內容沒有陰影）；
+    PanZoomViewport 的陰影貼齊畫好的作品（作品四邊往內 3 px 不透明、往外 3 px 透明；開頁、以游標為中心滾輪放大、拖曳平移之後都是）；
+    高對比（`emulateMedia({ contrast: 'more' })`：點格透明、貼近的一圈是 `--border-strong`、大陰影不變，欄位標籤與分段選擇的字色、底色不變）；
+    強制色彩（點格 `none`、作品 1 px 外框）。
+  - 減少動態：切換、縮放之後工作台與作品的 `transition-duration` 都是 0s、`getAnimations({ subtree: true })` 是 0。
+  - 三個工具：handout-maker（桌面、作品的陰影與棋盤格、手形平移 40／20 px 時作品與陰影一起移動）；room-layout（預設「工作台：跟著介面」、陰影貼齊房間〔房間外 3 px 透明＝沒有鋪工作台也沒有格線〕、
+    放大後也是；改成深色時沒有陰影、畫布左上角是 `[21, 24, 30, 255]`）；room-layout 已經存的 `dark`、`blueprint`、認不得的值 → 深色、藍圖、深色，沒有陰影；
+    world-map（地圖的陰影和 `toClient(0, 0)`～`toClient(地圖寬, 高)` 差不到 0.6 px：開頁、放大、移動畫面之後）。
+  - 窄畫面 390／360／320 × 深淺色 6 項：元件展示頁、三個工具沒有橫向捲動，作品的左右都在預覽區裡（沒有被裁掉）。
+  - 視覺基準：元件展示頁的工作台示範 1280 寬深色、淺色（新增 `gallery-desk-dark.png`、`gallery-desk-light.png`，元素截圖）。
+- **三個工具的整份 e2e**：room-layout、room-layout-zip、handout-maker、handout-maker-evidence、handout-maker-extras、world-map 共 67 項全過（座標換算、拖曳、縮放、平移都沒有受影響）。
+- **用到共用層的 e2e**：元件展示頁 5 份（gallery、g1、g2、g3、obs）、PanZoomViewport 的工具（era-map-puzzle、floria-veins、height-board 三份、magic-circle、table-buttons、map-editor）、
+  Stage 有特別選項的工具（scene-transition〔`backgroundArea`〕、ccfolia-cropper〔`dragPan`、`zoomBase`〕、anime-rig〔`backgrounds={[]}`、按兩下〕、foreground-frame、screenshot-fx〔`viewportRef`〕）、
+  ui-polish、ui-polish-2：20 份 360 項，357 passed、3 skipped（本來就 skip）。
+- **視覺基準圖**：
+  - 重產（`--update-snapshots=all` 只跑那幾個截圖測試：handout-maker 的「390 寬沒有橫向捲動；1280 與 390 的視覺基準」、world-map 的兩個、gallery 的兩個）：
+    寫出來和原本不同的只有 4 張——`handout-maker-1280.png`、`handout-maker-390.png`（舞台：棋盤格鋪滿 → 工作台＋點格，資料帶陰影、棋盤格只在資料裡，倍率 98% → 93%／390 寬也小一點）、
+    `world-map-1280.png`、`world-map-390.png`（地圖四周 `bg-surface-2` → 工作台＋點格、地圖帶陰影；地圖本身的位置不變，差異的像素都 ≤ 32）。逐張放大看過。
+    元件展示頁的 3 張逐位元組相同（示範在「圖片」分頁）。這 4 張的差異大部分在 2% 的容許之內（handout-maker-1280 原始差 291,739 像素，但色差判斷只認一小部分），
+    不重產也會過，但守不住新的樣子（同第一批的 M1），所以重產。
+  - 新增 2 張：`gallery-desk-dark.png`、`gallery-desk-light.png`。
+  - 其他基準圖：有 `toHaveScreenshot` 的 187 處（193 個測試）不加旗標跑一次全過（2.5 分鐘）。
+  - 另外逐張比（scratchpad 的 `impl-ui3/pw.gen.config.mts` 把截圖寫到暫存資料夾）：改版前的建置截兩次（base、base2）、改版後一次（new），226 張：
+    new 和 base 有差異的 28 張裡，handout-maker 2 張、world-map 2 張是預期的；其餘 24 張都是雜訊——20 張在 base 和 base2 之間也不同（頁首的時間、捲軸的反鋸齒、bg-motion 的動態縮圖、home-390 等），
+    另外 4 張（coc-sheet-1280 8 px、family-tree-1280 14 px、gif-combiner-1280 6 px、scenario-cards-390 4 px，差都 ≤ 32）再各跑改版前兩次、改版後兩次：coc-sheet 改版前也會變，
+    另外三張改版後再跑都和改版前相同。**沒給 `surface` 的工具：預期以外的變化 0 張。**
+- **其他**：`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、根目錄的 `npm test` 通過；vitest 全部 614 個檔（613 passed、1 skipped）、12,158 項通過（11 項本來就 skip）；`npm run smoke:pages` 105 頁全過。
+- **截圖看過**（截圖用完刪掉）：元件展示頁的工作台示範（1280 的 1 倍與 2 倍像素、390，深淺色）、handout-maker、room-layout、world-map 的 1280、390 深淺色；
+  沒有橫向捲動、沒有錯誤。
+- **相似度**（scratchpad 的 `impl-ui3/scripts/sim.py`，`python3 -I`）：新增的程式（`web/src` 的 diff 加上新檔，約 10 KB）和 `kiin-ref/`、`upload/` 的 11 個檔比：
+  30 字以上相同的片段 9 段、最長 40 字（`; ctx.save(); ctx.beginPath(); ctx.rect(`、`background-image: radial-gradient(`、``.style.transform = `translate(${`` 這類一般的 canvas、CSS 寫法），
+  合計佔新增的 3.2%；同名的只有一般的英文字當區域變數（`ctx`、`card`、`draw`、`light`、`padX`、`sheet`、`desk`），和 CSS 變數 `--desk`（派工指定的名字，D23）。
+
 ## 5. 輸出不變
 
 ### 5.1 第一批
@@ -419,6 +571,26 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
 
 **主控追加：工具自己寫的切換鈕**——改之前（`5d6ca40`）與改之後的建置，預設內容：house-rules 的 PNG（394,515 bytes）、vhs-frame、room-layout、id-ticket 的 PNG 逐位元組相同
 （後三個也和 `3b2bd91` 相同）；house-rules 的專案檔 JSON、captcha-card 的專案檔 ZIP 拿掉時間後相同。改的都是按鈕的 class 與 `aria-pressed`，store、匯出的程式沒動。
+
+### 5.3 第三批
+
+工作台與陰影只在介面上（CSS 的 class 與一個不接指標的元素）；store、專案檔格式、匯出的程式都沒動。room-layout 的畫面設定多了一個值 `'ui'`，
+只存在 `…:preview`（不列入專案檔、不影響匯出）。改版前（`41dd3c0`，`git archive` 解到 scratchpad 建置）與改版後的建置各開一次，預設內容、照同樣的步驟下載
+（scratchpad 的 `impl-ui3/pw/exports.cjs`：固定 `Date` 與 `Math.random`）：
+
+| 工具 | 輸出 | 改版前深色 vs 改版後深色 | 改版前深色 vs 改版後第一次造訪淺色 |
+|---|---|---|---|
+| handout-maker | PNG（匯出區，88,481 bytes） | 逐位元組相同 | 逐位元組相同 |
+| handout-maker | 專案檔 ZIP（819 bytes） | 逐位元組相同 | 逐位元組相同 |
+| room-layout | PNG（360,204 bytes） | 逐位元組相同 | 逐位元組相同 |
+| room-layout | 專案檔 ZIP（5,373 bytes） | 逐位元組相同 | 逐位元組相同 |
+| room-layout | 房間 ZIP（約 108 KB，14 個檔） | 解開後 13 個檔逐位元組相同，只差 `.token`（照本站慣例是亂數，`zipExport.ts` 的說明） | 同左 |
+| world-map | 公開用 PNG、GM 用 PNG（各 770,229 bytes） | 逐位元組相同 | 逐位元組相同 |
+| world-map | 專案檔 JSON（28,628 bytes） | 只差 19 個 id（`crypto` 產生的，不是 `Math.random`）與引用它們的地方 | 同左 |
+
+改版前的建置自己跑兩次，差異也是同樣的 `.token` 與 id。
+
+建置產物會變的：共用的 CSS（3 個 token、`tk-desk`、`tk-sheet`、高對比與強制色彩的規則）、`@/ui` 的 Stage、`PanZoomViewport` 的區塊、handout-maker、room-layout、world-map、元件展示頁。
 
 ## 6. 驗證紀錄（驗證者填）
 
@@ -607,3 +779,32 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
   卡片上的類型切換用同一組底色與類型色（字、框的對比和上表相同）。面板是 `--surface`（深色 `#1b1a20`、淺色白），浮起的底深色 `#302e37`、淺色白。
 - **D22 階段開放鈕照 `aria-pressed` 的意思**：scenario-timeline 的「開放／關閉」以前實心的是還沒開放的那一邊（動作的強調），但按鈕的 `aria-pressed` 是「開放中」；
   改成開放中是按下的樣子，還沒開放的是一般按鈕（一列裡不再每一個都是實心）。
+
+### 8.3 第三批
+
+- **D23 工作台與作品陰影的 token**：`--desk`（比面板深一階；深色 `#141318`、淺色暖灰白 `#ece8e1`）、`--desk-dot`（點格，對工作台深色 1.37、淺色 1.39）、
+  `--sheet-shadow`（兩層，都帶主色的色調：深色是比桌面亮的淡主色外圈 1 px＋深紫的大陰影，淺色是深紫的貼近陰影＋大陰影）。
+  **點的對比 1.25～1.6 的理由**：點是裝飾、不傳達資訊（WCAG 1.4.11 的 3:1 不適用），但要看得到——1.25 以下在很多螢幕（尤其深色、便宜的面板）上看不出來；
+  1.6 以上在 18 px 的格子裡變成一張網，和作品、工具自己的格線搶。深色的大陰影在暗的桌面上只有 1.03～1.06，所以深色用比桌面亮的外圈畫出作品的邊（1.37，實際 1.28～1.31）。
+  `--desk` 和 KIIN 的 CSS 變數同名：是派工指定的名字（一般的英文字）；值、點的間距與大小、陰影的參數都不同（3.3 節）。
+- **D24 Stage 的 `surface="desk"`**：舞台區域是工作台（點格固定），內容是作品（沒有外框線、只有陰影），背景（棋盤格與黑、白、色、圖、景）只鋪在內容的範圍裡；
+  四周 16 px（640 px 以上 24 px）的桌面——`p-3` 的 12 px 太窄，陰影與點格出不來；「符合畫面」照實際的內距算，所以倍率比以前小一點（handout-maker 1280 寬：98% → 93%）。
+  自訂色的 inset 陰影和作品的陰影寫在同一個 `box-shadow`。不給時 class、背景、DOM 和以前完全一樣。handout-maker 試用（規格 F25、D57）。
+- **D25 PanZoomViewport 的 `surface="desk"`＋`sheet`、room-layout 的「跟著介面」**：盤面的底是工作台；`sheet` 底下的陰影是 DOM 元素，作畫時和畫布同一格搬過去。
+  room-layout 的工作台五種底色是原作的、房間預覽的一部分（F76、D22），照舊保留；另外加「跟著介面」排第一個、當新的預設——只影響沒存過畫面設定的人：
+  `…:preview` 是整個物件一起存，動過任何畫面設定的人 `desk` 都存著，意思不變（`dark` 照舊是深色，認不得的值照舊退回深色）。
+  這個模式的格線只畫在房間上（工作台有自己的點格，兩種紋路疊在一起會亂），顏色看房間的底色。規格 F76、D41。
+- **D26 world-map 自己的畫布也用同一組**：外框 `tk-desk`，地圖底下一個 `tk-sheet` 的元素，controller 每次重畫時搬到地圖的位置；畫布改成 `relative`。
+  畫布是自己寫的（不是 `PanZoomViewport`），用不到共用的 `sheet`，但 token 與 class 一樣；沒有改不動的地方。規格 F76、D22。
+- **D27 點格不跟著平移、縮放**：點固定在預覽區上，作品在上面移動、放大縮小。
+  - 好不好看：像在桌上移動、拿近一張紙（KIIN 也是固定的）。只跟著平移、不跟著縮放的話，以游標為中心縮放時點會整片滑動（點的相位跟著原點變）；
+    連縮放也跟著，點就變成量東西的格子，縮小時密成一片、放大時太疏，要分層顯示，而且和 room-layout、world-map 自己會跟著縮放的格線搶。
+  - 效能：純 CSS、畫在不捲動的那一層，平移時不用重畫點，也不用每格寫 `background-position`；畫在畫布上的工具（room-layout、world-map）的畫布在 requestAnimationFrame 裡重畫，
+    跟著原生捲動走的背景會比畫布早一格到，固定的就沒有這個問題。
+- **D28 高對比與強制色彩**：`prefers-contrast: more` 時不畫點格（裝飾，少一層紋路），作品貼近的那一圈改成 `--border-strong`（對工作台深色 3.96、淺色 3.04，和輸入框邊框同一個顏色），
+  大陰影照舊；只改這兩個 token，文字與控制項的顏色都不動（token 測試鎖住「高對比的區塊只有這兩個」，e2e 檢查標籤與分段選擇的顏色不變）。
+  `forced-colors: active` 時 `tk-desk` 不畫點、`tk-sheet` 畫 1 px 的 `CanvasText` 外框（瀏覽器會拿掉陰影）。
+- **D29 這一批不改成預設**：派工指定。建議（3.3 節最後的表）：紙、卡、圖檔類的 27 個 Stage 工具適合一次改成預設（基準圖約 61 張）；
+  疊在畫面上的透明動畫與整個畫面（G1、G2、G4、G8 的 17 個）先不改；工具自己控制背景、看邊緣的逐個看；PanZoomViewport 的工具要各自給 `sheet`、改 `draw`。
+- **D30 用詞**：工作台（預覽裡作品四周的底；room-layout 本來就叫工作台）、作品（說明裡「作品的陰影」）、「跟著介面」（room-layout 工作台的選項）；
+  不用「桌面」（handout-maker 的「現場桌面」是資料的一部分）、Desk、Sheet、跟隨主題。DESIGN.md 第 5 節。
