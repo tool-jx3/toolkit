@@ -11,9 +11,12 @@
  * 色相誤差、色彩延遲、VHS 磁帶（邊緣波動、依磁帶速度的頻寬、色彩脫落、銳利化）與輸出的色度低通；兩個圖場（偶數列、奇數列）分開算。
  * 數值與 ntsc-rs 相同；單元測試 `tests/unit/vhs-frame-ntsc.test.ts` 對照 ntsc-rs 本身跑出來的結果（`fixtures/vhs-frame-ntsc-oracle.json`）。
  * ntsc-rs 以 f32 計算，這裡以 JS 的倍精度計算、平面存成 Float32Array，差異在 1e-4 以內。
- * 雜訊（simplex、fBm、雜湊）改寫自 ntsc-rs 的 noise/（其本身改寫自 Clatter，https://github.com/Ralith/clatter，MIT／Apache-2.0／zlib）。
+ * 雜訊（simplex、fBm、雜湊）改寫自 ntsc-rs 的 noise/（其本身改寫自 Clatter，https://github.com/Ralith/clatter，MIT／Apache-2.0／zlib）；
+ * 2D 的 simplex 2026-12-12 搬到 `@/core/timeline`（line-boil 也用）。
  * 畫布上用時每一列左邊先補 32 個取樣（複製最左邊那一點）再算、算完丟掉：ntsc-rs 的濾波器從 0 起算，最左邊會有一道亮線（D37）。
  */
+
+import { simplex2 } from '@/core/timeline';
 
 /* ---------- 設定（ntsc-rs 的 NtscEffect，本站用到的部分） ---------- */
 
@@ -197,20 +200,6 @@ function hash1(v: number): number {
   return Math.imul((h ^ (h >>> 16)) >>> 0, 2654435769) >>> 0;
 }
 
-/** PCG3D 的第一個分量 */
-function hash3(x: number, y: number, z: number): number {
-  let a = (Math.imul(x, 1664525) + 1013904223) >>> 0;
-  let b = (Math.imul(y, 1664525) + 1013904223) >>> 0;
-  let c = (Math.imul(z, 1664525) + 1013904223) >>> 0;
-  a = (a + Math.imul(b, c)) >>> 0;
-  b = (b + Math.imul(c, a)) >>> 0;
-  c = (c + Math.imul(a, b)) >>> 0;
-  a = (a ^ (a >>> 16)) >>> 0;
-  b = (b ^ (b >>> 16)) >>> 0;
-  c = (c ^ (c >>> 16)) >>> 0;
-  return (a + Math.imul(b, c)) >>> 0;
-}
-
 /** 1D 的梯度：±1～±8 */
 const grad1 = (h: number) => ((h >>> 28) & 7) + 1;
 
@@ -229,40 +218,8 @@ export function simplex1(x: number, seed: number): number {
   return t0 * t0 * g0 * x0 + t1 * t1 * g1 * x1;
 }
 
-const SKEW2 = (Math.sqrt(3) - 1) / 2;
-const UNSKEW2 = (1 - 1 / Math.sqrt(3)) / 2;
-
-/** 2D 的梯度：(±1, ±2) 或 (±2, ±1)，h 的低 3 位元決定 */
-function grad2(h: number, x: number, y: number): number {
-  const k = h & 7;
-  const low = k < 4;
-  const gx = (low ? !(k & 1) : !(k & 2)) ? (low ? 1 : 2) : low ? -1 : -2;
-  const gy = (low ? !(k & 2) : !(k & 1)) ? (low ? 2 : 1) : low ? -2 : -1;
-  return gx * x + gy * y;
-}
-
-export function simplex2(x: number, y: number, seed: number): number {
-  const s = (x + y) * SKEW2;
-  const ip = Math.floor(x + s);
-  const jp = Math.floor(y + s);
-  const t = (ip + jp) * UNSKEW2;
-  const x0 = x - (ip - t);
-  const y0 = y - (jp - t);
-  const di = x0 >= y0 ? 1 : 0;
-  const dj = y0 > x0 ? 1 : 0;
-  const corners: [number, number, number, number][] = [
-    [ip, jp, x0, y0],
-    [ip + di, jp + dj, x0 - di + UNSKEW2, y0 - dj + UNSKEW2],
-    [ip + 1, jp + 1, x0 - 1 + 2 * UNSKEW2, y0 - 1 + 2 * UNSKEW2],
-  ];
-  let sum = 0;
-  for (const [ci, cj, cx, cy] of corners) {
-    const w = Math.max(0, 0.5 - cx * cx - cy * cy);
-    const w2 = w * w;
-    sum += w2 * w2 * grad2(hash3(ci | 0, cj | 0, seed | 0), cx, cy);
-  }
-  return sum;
-}
+/* simplex2（2D）2026-12-12 搬到 `@/core/timeline`（line-boil 也用；算式不變，結果逐位元相同） */
+export { simplex2 };
 
 interface Fbm {
   seed: number;

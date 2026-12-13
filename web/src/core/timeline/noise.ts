@@ -111,3 +111,61 @@ export function fbm2(
   }
   return sum / norm;
 }
+
+/* ---------- 二維 simplex 梯度雜訊（2026-12-12 從 vhs-frame 搬來，line-boil 也用） ---------- */
+
+/*
+ * 改寫自 ntsc-rs（https://github.com/ntsc-rs/ntsc-rs，MIT）的 noise/，其本身改寫自 Clatter
+ * （https://github.com/Ralith/clatter，MIT／Apache-2.0／zlib）；授權全文在 `tools/vhs-frame/UPSTREAM_LICENSE`。
+ * 2026-12-12 搬進 core 時拿掉每次呼叫的陣列（三個角逐一展開、梯度查表），算式與順序不變，結果和搬家前逐位元相同。
+ */
+
+/** PCG3D 的第一個分量（32 位元整數的雜湊） */
+function pcg3(x: number, y: number, z: number): number {
+  let a = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+  let b = (Math.imul(y, 1664525) + 1013904223) >>> 0;
+  let c = (Math.imul(z, 1664525) + 1013904223) >>> 0;
+  a = (a + Math.imul(b, c)) >>> 0;
+  b = (b + Math.imul(c, a)) >>> 0;
+  c = (c + Math.imul(a, b)) >>> 0;
+  a = (a ^ (a >>> 16)) >>> 0;
+  b = (b ^ (b >>> 16)) >>> 0;
+  c = (c ^ (c >>> 16)) >>> 0;
+  return (a + Math.imul(b, c)) >>> 0;
+}
+
+const SIMPLEX_SKEW = (Math.sqrt(3) - 1) / 2;
+const SIMPLEX_UNSKEW = (1 - 1 / Math.sqrt(3)) / 2;
+const SIMPLEX_UNSKEW_2 = 2 * SIMPLEX_UNSKEW;
+/** 梯度 (±1, ±2) 或 (±2, ±1)：雜湊的低 3 位元查表 */
+const GRAD_X = [1, -1, 1, -1, 2, 2, -2, -2];
+const GRAD_Y = [2, 2, -2, -2, 1, -1, 1, -1];
+
+/** 一個角的貢獻 */
+function simplexCorner(ci: number, cj: number, cx: number, cy: number, seed: number): number {
+  const w = Math.max(0, 0.5 - cx * cx - cy * cy);
+  const w2 = w * w;
+  const k = pcg3(ci | 0, cj | 0, seed | 0) & 7;
+  return w2 * w2 * (GRAD_X[k] * cx + GRAD_Y[k] * cy);
+}
+
+/**
+ * 二維 simplex 梯度雜訊：格點的梯度由種子與整數座標雜湊（不必先建排列表，換種子不用花時間）。
+ * 值大約在 ±0.03（RMS 約 0.0121）；要 ±1 左右時自己乘上倍率。整數格點的間距＝1 個單位。
+ * 同樣的 x、y、seed 一定得到同樣的值。
+ */
+export function simplex2(x: number, y: number, seed: number): number {
+  const s = (x + y) * SIMPLEX_SKEW;
+  const ip = Math.floor(x + s);
+  const jp = Math.floor(y + s);
+  const t = (ip + jp) * SIMPLEX_UNSKEW;
+  const x0 = x - (ip - t);
+  const y0 = y - (jp - t);
+  const di = x0 >= y0 ? 1 : 0;
+  const dj = y0 > x0 ? 1 : 0;
+  let sum = 0;
+  sum += simplexCorner(ip, jp, x0, y0, seed);
+  sum += simplexCorner(ip + di, jp + dj, x0 - di + SIMPLEX_UNSKEW, y0 - dj + SIMPLEX_UNSKEW, seed);
+  sum += simplexCorner(ip + 1, jp + 1, x0 - 1 + SIMPLEX_UNSKEW_2, y0 - 1 + SIMPLEX_UNSKEW_2, seed);
+  return sum;
+}
