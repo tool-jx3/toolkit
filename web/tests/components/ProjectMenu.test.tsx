@@ -561,4 +561,43 @@ describe('ProjectMenu', () => {
     rerender(menu({ statusText: '已自動儲存（12:00）', statusTone: 'success' }));
     expect(screen.getByRole('status').dataset.tone).toBe('success');
   });
+
+  it('膠囊會讓頁首變高時變回一行字（data-compact），放得下時是膠囊；字變了重量（修正輪 2026-12-13）', () => {
+    /* jsdom 沒有版面：頁首的高度用假的——「放不下」時膠囊讓頁首從 83 變 113，一行字時 83 */
+    let roomy = false;
+    const orig = HTMLElement.prototype.getBoundingClientRect;
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this.tagName !== 'HEADER') return orig.call(this);
+        const pill = !this.querySelector('[role=status]')?.hasAttribute('data-compact');
+        return { height: pill && !roomy ? 113 : 83 } as DOMRect;
+      });
+    try {
+      const menu = (savedAt: number | null) => (
+        <UiProvider>
+          <header>
+            <ProjectMenu
+              toolId="demo"
+              getData={() => ({})}
+              onLoad={() => {}}
+              onReset={() => {}}
+              savedAt={savedAt}
+            />
+          </header>
+        </UiProvider>
+      );
+      const { rerender } = render(menu(null));
+      const status = screen.getByRole('status');
+      expect(status.hasAttribute('data-compact')).toBe(true);
+      expect(status.textContent).toBe('設定會自動儲存');
+      /* 放得下了（例如視窗變寬），字也變了 → 重量 → 膠囊 */
+      roomy = true;
+      rerender(menu(Date.UTC(2026, 11, 13, 3, 11)));
+      expect(status.textContent).toMatch(/^已自動儲存/);
+      expect(status.hasAttribute('data-compact')).toBe(false);
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });

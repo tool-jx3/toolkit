@@ -517,5 +517,16 @@ describe('F17：代表色', () => {
       );
       expect(bad).toEqual([]);
     });
+    it(`${theme}：選取中（類型篩選、卡片的類型切換）是浮起的底，類型色的字 ≥ 4.5:1、框對面板 ≥ 3:1（2026-12-13）`, () => {
+      const bad = CARD_TYPES.flatMap((t) => {
+        const c = TYPE_COLORS[theme][t];
+        return [
+          { t, on: 'surface-raised', ratio: contrastRatio(c, tokens['surface-raised']), min: 4.5 },
+          { t, on: 'surface', ratio: contrastRatio(c, tokens.surface), min: 3 },
+          { t, on: 'surface-2', ratio: contrastRatio(c, tokens['surface-2']), min: 3 },
+        ].filter((x) => x.ratio < x.min);
+      });
+      expect(bad).toEqual([]);
+    });
   }
 });

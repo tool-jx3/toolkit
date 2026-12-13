@@ -233,3 +233,61 @@ test.describe('窄畫面', () => {
     }
   }
 });
+
+/*
+ * 修正輪（2026-12-13，驗證者 M1）：膠囊比一行字寬約 30 px，640～720 px 時 40 個工具的頁首多一行（83 → 113 px）。
+ * 膠囊會讓頁首變高時變回一行字（ProjectMenu 的 fitStatusPill）。檢查：頁首高度＝狀態換成改版前那一行字（沒有框、內距、點，
+ * 用這裡注入的樣式模擬，不靠元件自己的 data-compact）時的高度。有幾個工具（discord-color…）在 640 px 時改版前那一行字本來就放不下、
+ * 頁首本來就是三行，所以比的是「改版前的字」而不是「沒有字」。
+ */
+test.describe('頁首：自動儲存的膠囊不讓頁首變高', () => {
+  const TOOLS = [
+    'acrylic-goods',
+    'ai-fail',
+    'captcha-card',
+    'card-print',
+    'char-chart',
+    'combat-tracker',
+    'crossword',
+    'discord-color',
+    'obs-tachie',
+    'speech-bubble',
+    'status-bar',
+  ];
+  /** 改版前的樣子：一行灰字（`hidden text-xs text-muted tabular-nums sm:inline`），沒有框、內距、點 */
+  const PLAIN = `header [role=status]{display:inline!important;padding:0!important;border:0!important;background:none!important;gap:0!important}
+header [role=status]>[aria-hidden]{display:none!important}`;
+  for (const id of TOOLS) {
+    test(`${id}：640／700／720／768 px 頁首和改版前那一行字時一樣高`, async ({ page }) => {
+      await noFonts(page);
+      await page.setViewportSize({ width: 768, height: 800 });
+      await page.goto(url(id));
+      const header = page.getByRole('banner');
+      await expect(header.getByRole('status')).toBeAttached();
+      for (const width of [640, 700, 720, 768]) {
+        await page.setViewportSize({ width, height: 800 });
+        /* 視窗變了之後下一格才重量（requestAnimationFrame） */
+        await page.evaluate(
+          () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+        );
+        const m = await header.evaluate((h, css) => {
+          const height = h.getBoundingClientRect().height;
+          const style = document.createElement('style');
+          style.textContent = css;
+          document.head.append(style);
+          const plain = h.getBoundingClientRect().height;
+          style.remove();
+          return { height, plain };
+        }, PLAIN);
+        expect(m.height, `${width} px`).toBeCloseTo(m.plain, 0);
+      }
+    });
+  }
+
+  test('寬畫面放得下時是膠囊（不是一行字）', async ({ page }) => {
+    await openGallery(page, '示範動畫');
+    const status = page.getByRole('banner').getByRole('status');
+    await expect(status).not.toHaveAttribute('data-compact', /.*/);
+    expect((await style(status)).borderWidth).toBe('1px');
+  });
+});

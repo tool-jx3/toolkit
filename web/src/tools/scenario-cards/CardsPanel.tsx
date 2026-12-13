@@ -4,7 +4,7 @@
  */
 import { ArrowDown, ArrowUp, Plus, Undo2 } from 'lucide-react';
 import { type KeyboardEvent, type Ref, useEffect, useMemo, useRef, useState } from 'react';
-import { Button, cn, IconButton, PRESSED_CLASS, Select, useSortable, useTheme } from '@/ui';
+import { Button, cn, IconButton, Select, useSortable, useTheme } from '@/ui';
 import { CardItem } from './CardItem';
 import { TYPE_COLORS } from './colors';
 import { prefersReducedMotion, revealInList } from './dom';
@@ -92,21 +92,14 @@ function FilterRow({
           'inline-flex h-7 shrink-0 items-center whitespace-nowrap border px-2 text-xs font-medium transition-colors',
           ho ? 'rounded-full border-dashed' : 'rounded-md',
           !active && 'bg-surface-2 hover:bg-surface-3',
-          color === null && (active ? PRESSED_CLASS : 'border-border-strong text-fg'),
-          /* 選取中是淡底＋框（2026-12-13 介面質感第二批；以前是實心）：類型色的那幾顆也一樣，底是類型色的淡色 */
-          color !== null && active && 'font-semibold',
+          /*
+           * 選取中是浮起的按鈕（2026-12-13 介面質感第二批；以前是實心）：浮起的底＋類型色（「全部」是主色）的框與字。
+           * 淡底在淺色時類型色的字只有 4.2～4.6，浮起的底（淺色白）上 12 色都 ≥ 5.29（單元測試）
+           */
+          active && 'bg-surface-raised font-semibold shadow-1',
+          color === null && (active ? 'border-accent text-accent' : 'border-border-strong text-fg'),
         )}
-        style={
-          color === null
-            ? undefined
-            : active
-              ? {
-                  background: `color-mix(in srgb, ${color} 16%, transparent)`,
-                  borderColor: color,
-                  color,
-                }
-              : { borderColor: color, color }
-        }
+        style={color === null ? undefined : { borderColor: color, color }}
       >
         {label}
       </button>

@@ -129,18 +129,29 @@ test.describe('1600 寬（放得下）', () => {
   });
 });
 
-/* 研究報告指出的例子：room-layout（G5 的最後一個）開頁時左端露出前一個分頁的半個字 */
-for (const width of [1280, 1024, 390, 320]) {
-  test.describe(`${width} 寬：room-layout`, () => {
-    test.use({ viewport: { width, height: 800 } });
+/*
+ * 研究報告指出的例子：room-layout（G5 的最後一個）開頁時左端露出前一個分頁的半個字。
+ * card-print、skill-card（修正輪 2026-12-13）：頁首的自動儲存膠囊量放不放得下時，版面暫時變寬，分頁列的捲動位置被夾回去、露出半個字
+ * （ProjectMenu 的 fitStatusPill 量完放回捲動位置）。
+ */
+for (const id of ['room-layout', 'card-print', 'skill-card']) {
+  for (const width of [1280, 1024, 390, 320]) {
+    test.describe(`${width} 寬：${id}`, () => {
+      test.use({ viewport: { width, height: 800 } });
 
-    test('開頁時左端對齊到完整的分頁、目前的分頁整個看得到', async ({ page }) => {
-      await page.goto(url('room-layout'));
-      const nav = page.getByRole('navigation', { name: /工具$/ });
-      await expect(nav.locator('[aria-current="page"]')).toBeInViewport();
-      await expectAligned(nav);
-      /* 捲到底（尾端補的空白之後）右端不淡出 */
-      await expect(nav).not.toHaveAttribute('data-fade-right', /.*/);
+      test('開頁時左端對齊到完整的分頁、目前的分頁整個看得到', async ({ page }) => {
+        await page.goto(url(id));
+        const nav = page.getByRole('navigation', { name: /工具$/ });
+        await expect(nav.locator('[aria-current="page"]')).toBeInViewport();
+        /* 頁首的膠囊在下一格才量（requestAnimationFrame），等兩格再看 */
+        await page.evaluate(
+          () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+        );
+        const { left } = await textBoxes(nav);
+        if (left > 0) await expectAligned(nav);
+        /* 捲到底（尾端補的空白之後）右端不淡出 */
+        await expect(nav).not.toHaveAttribute('data-fade-right', /.*/);
+      });
     });
-  });
+  }
 }

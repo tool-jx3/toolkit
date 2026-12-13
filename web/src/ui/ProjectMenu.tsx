@@ -9,7 +9,7 @@
  */
 import { ChevronDown, FolderOpen, RotateCcw, Save } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { downloadBytes, downloadText, fileNameWithExt, pickFiles, readAsBytes } from '@/core/files';
 import { PENDING_STALLED_NOTICE, type PendingWork, pageImageSaves } from '@/core/storage/pending';
 import {
@@ -201,6 +201,67 @@ const STATUS_DOT = {
   neutral: 'bg-muted',
   busy: 'bg-accent',
 } as const;
+
+/**
+ * 膠囊放不放得下（2026-12-13 介面質感第二批修正輪）：膠囊比一行字寬約 30 px（框、內距、點），頁首剛好放得下一行字時
+ * 會讓按鈕換到下一行、頁首變高。所以量兩次頁首的高度——膠囊、一行字（`data-compact`：沒有框、內距、點，和改版前的字一樣）——
+ * 膠囊讓頁首變高就用一行字。同一個時間點量完，畫面不會閃；不在頁首裡、或窄畫面不顯示時不量。
+ */
+function fitStatusPill(el: HTMLElement) {
+  const header = el.closest('header');
+  if (!header || getComputedStyle(el).display === 'none') {
+    el.removeAttribute('data-compact');
+    return;
+  }
+  /*
+   * 量的時候頁首的版面會暫時變（例如群組分頁列變寬），瀏覽器會把分頁列的捲動位置夾回範圍內、量完也不會還原；
+   * 先記下頁首裡捲動過的元素，量完放回去（GroupTabs 開頁對齊好的位置才不會跑掉）
+   */
+  const scrolled = [...header.querySelectorAll<HTMLElement>('*')]
+    .filter((e) => e.scrollLeft !== 0)
+    .map((e) => [e, e.scrollLeft] as const);
+  el.removeAttribute('data-compact');
+  const pill = header.getBoundingClientRect().height;
+  el.setAttribute('data-compact', '');
+  const plain = header.getBoundingClientRect().height;
+  if (pill <= plain + 0.5) el.removeAttribute('data-compact');
+  for (const [e, left] of scrolled) e.scrollLeft = left;
+}
+
+/** 膠囊放不下時變回一行字：開頁、字變了、視窗或頁首的大小變了（字型載入、按鈕增減）時再量一次 */
+function useStatusPillFit(ref: { current: HTMLElement | null }) {
+  const lastText = useRef<string | null>(null);
+  /* 每次畫面更新看一下字有沒有變（讀 textContent 不會觸發版面計算），變了才量 */
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const text = el.textContent ?? '';
+    if (text === lastText.current) return;
+    lastText.current = text;
+    fitStatusPill(el);
+  });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    /* 下一格再量：不在 ResizeObserver 的回呼裡改版面（避免「ResizeObserver loop」錯誤） */
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => fitStatusPill(el));
+    };
+    window.addEventListener('resize', schedule);
+    const header = el.closest('header');
+    const ro =
+      header && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    if (header) ro?.observe(header);
+    void document.fonts?.ready.then(schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', schedule);
+      ro?.disconnect();
+    };
+  }, [ref]);
+}
 
 const time = (ms: number) =>
   new Date(ms).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
@@ -404,6 +465,8 @@ export function ProjectMenu<T>({
     }
   };
 
+  const statusRef = useRef<HTMLSpanElement>(null);
+  useStatusPillFit(statusRef);
   const tone =
     busy !== null
       ? 'busy'
@@ -414,13 +477,24 @@ export function ProjectMenu<T>({
     <div className={cn('flex items-center gap-2', className)}>
       {/* 等寬數字：時間變了寬度也不變，左邊的復原／重做不會跟著左右移（網站用的 Noto Sans TC 數字本來就等寬，
           Inter 這類數字不等寬的後備字型才看得出差別；2026-12-10）。
-          「點＋短字」的小膠囊（2026-12-13 介面質感第二批）：字照舊，點的顏色是狀態；窄畫面（< 640 px）照舊不顯示 */}
+          「點＋短字」的小膠囊（2026-12-13 介面質感第二批）：字照舊，點的顏色是狀態；窄畫面（< 640 px）照舊不顯示。
+          膠囊會讓頁首變高時是一行字（data-compact，fitStatusPill；和改版前的字一樣大） */}
       <span
+        ref={statusRef}
         role="status"
         data-tone={tone}
-        className="hidden items-center gap-1.5 rounded-xl border border-border bg-surface-2 px-2 py-0.5 text-xs text-muted tabular-nums sm:inline-flex"
+        className={cn(
+          'hidden items-center gap-1.5 rounded-xl border border-border bg-surface-2 px-2 py-0.5 text-xs text-muted tabular-nums sm:inline-flex',
+          'data-compact:gap-0 data-compact:rounded-none data-compact:border-0 data-compact:bg-transparent data-compact:p-0',
+        )}
       >
-        <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', STATUS_DOT[tone])} />
+        <span
+          aria-hidden
+          className={cn(
+            'size-1.5 shrink-0 rounded-full [[data-compact]>&]:hidden',
+            STATUS_DOT[tone],
+          )}
+        />
         {busy === 'open'
           ? '讀取專案檔中…'
           : busy === 'save'

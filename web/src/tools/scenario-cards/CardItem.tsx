@@ -71,18 +71,12 @@ const TypeIcons = memo(function TypeIcons({
               }}
               className={cn(
                 'flex size-[22px] items-center justify-center rounded-sm border text-xs leading-none transition-colors sm:size-6',
-                active ? 'font-bold' : 'border-transparent bg-transparent hover:bg-surface-3',
-              )}
-              /* 選取中是類型色的淡底＋框（2026-12-13 介面質感第二批；以前是實心，和上方的篩選一致） */
-              style={
                 active
-                  ? {
-                      background: `color-mix(in srgb, ${c} 16%, transparent)`,
-                      borderColor: c,
-                      color: c,
-                    }
-                  : { color: c }
-              }
+                  ? 'bg-surface-raised font-bold shadow-1'
+                  : 'border-transparent bg-transparent hover:bg-surface-3',
+              )}
+              /* 選取中是浮起的底＋類型色的框與字（2026-12-13 介面質感第二批；以前是實心，和上方的篩選一致） */
+              style={active ? { borderColor: c, color: c } : { color: c }}
             >
               {TYPE_INFO[t].marker}
             </button>
