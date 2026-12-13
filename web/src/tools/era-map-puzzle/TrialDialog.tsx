@@ -5,6 +5,7 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { Button, cn, Dialog } from '@/ui';
+import { useFontTick } from './fonts';
 import { mapAssets } from './images';
 import {
   type Doc,
@@ -50,6 +51,8 @@ function SheetView({
   const ref = useRef<HTMLCanvasElement>(null);
   const im = d.map.images[side];
   const bitmap = im ? (bitmaps.get(im.id) ?? null) : null;
+  const tick = useFontTick((x) => x.tick);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tick 是字型載好後重畫
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
@@ -57,7 +60,7 @@ function SheetView({
     c.width = src.width;
     c.height = src.height;
     c.getContext('2d')?.drawImage(src, 0, 0);
-  }, [d, side, bitmap]);
+  }, [d, side, bitmap, tick]);
   const [w, h] = cardSize(d);
   return (
     <div

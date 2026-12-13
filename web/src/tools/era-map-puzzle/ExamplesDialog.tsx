@@ -2,11 +2,11 @@
  * 範例與新題目（規格 F08）：3 個本站自己寫的範例與「空白題目」，縮圖是 A、B 兩張地圖並排（用同一段程式畫）。
  * 套用會取代目前的題目（可以復原）。
  */
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { makeCanvas } from '@/core/image';
 import { Dialog, TemplateGallery, type TemplateItem, useToast } from '@/ui';
 import { replaceDoc } from './actions';
-import { useFontTick } from './fonts';
+import { ensureSheetFonts, useFontTick } from './fonts';
 import { type Doc, SHEET_H, SHEET_W } from './model';
 import { type Ctx, drawSheet } from './render';
 import { blankDoc, SAMPLES } from './samples';
@@ -49,6 +49,10 @@ export function ExamplesDialog({
 }) {
   const toast = useToast();
   const tick = useFontTick((s) => s.tick);
+  /* 範例的字（縮圖用）：打開時載入 */
+  useEffect(() => {
+    if (open) for (const x of SAMPLES) void ensureSheetFonts(x.make());
+  }, [open]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: tick 是字型載好後重畫縮圖
   const cards = useMemo<TemplateItem<Choice>[]>(() => {
     if (!open) return [];
