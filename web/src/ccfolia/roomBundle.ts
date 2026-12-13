@@ -1,9 +1,11 @@
 /**
- * 雙層的房間 ZIP（BOOTH 等配布的 ZIP 裡面又包著 CCFOLIA 的房間 ZIP；psd-studio 2026-12-12）。
+ * 雙層的房間 ZIP 與 Shift_JIS 檔名（psd-studio 2026-12-12）。
  *
- * 外層 ZIP 本身看不出是房間（`readRoomZip` 的 isRoom 是 false）時，找出裡面（只看一層）副檔名是 `.zip`、
- * 讀得懂而且看得出是房間的檔案，讓使用者選一個。macOS 的 `__MACOSX/`、`._` 開頭的檔不算。
- * 檔名用重新解讀過的（Shift_JIS 也讀得出來，`@/core/files` 的 `zipNameFixes`）。
+ * - `readRoomZipDecoded`：`readRoomZip`，但沒有 UTF-8 旗標的檔名照 `zipNameFixes` 重新解讀（日本的 Windows 內建壓縮做的 ZIP 是 Shift_JIS）。
+ *   有旗標或全部 ASCII 的檔名和 `readRoomZip` 完全相同。
+ * - `findNestedRoomZips`：外層 ZIP 本身看不出是房間（isRoom 是 false）時，找出裡面（只看一層）副檔名是 `.zip`、
+ *   讀得懂而且看得出是房間的檔案（BOOTH 等配布的 ZIP 裡面又包著 CCFOLIA 的房間 ZIP），讓使用者選一個。
+ *   macOS 的 `__MACOSX/`、`._` 開頭的檔不算。
  */
 import { zipNameFixes } from '@/core/files';
 import { type RoomZipContents, readRoomZip, resolveRoomData } from './roomZip';
@@ -21,6 +23,27 @@ export interface NestedRoomZip {
   counts: { items: number; images: number; scenes: number; characters: number; saves: number };
 }
 
+/**
+ * 讀房間 ZIP（同 `readRoomZip`），檔名照 `zipNameFixes` 重新解讀：entries、images 的路徑與 dataPath 都換成解讀後的名字。
+ * 沒有要改的名字時回傳的就是 `readRoomZip` 的結果；解讀後和別的項目撞名時保留原本的名字。
+ */
+export function readRoomZipDecoded(bytes: Uint8Array): RoomZipContents {
+  const read = readRoomZip(bytes);
+  const fixes = zipNameFixes(bytes);
+  if (!fixes.size) return read;
+  const taken = new Set(read.entries.map((e) => e.name));
+  const fix = (name: string): string => {
+    const to = fixes.get(name);
+    return to && !taken.has(to) ? to : name;
+  };
+  return {
+    ...read,
+    entries: read.entries.map((e) => ({ name: fix(e.name), data: e.data })),
+    images: read.images.map((img) => ({ path: fix(img.path), data: img.data })),
+    dataPath: read.dataPath === null ? null : fix(read.dataPath),
+  };
+}
+
 const isJunk = (path: string): boolean =>
   path.startsWith('__MACOSX/') || /(^|\/)\._/.test(path) || /(^|\/)\.DS_Store$/.test(path);
 
@@ -28,8 +51,8 @@ const sizeOf = (v: unknown): number =>
   v && typeof v === 'object' ? Object.keys(v as object).length : 0;
 
 /**
- * 外層 ZIP 解開後的項目（`readRoomZip(bytes).entries`）→ 裡面的房間 ZIP（依外層 ZIP 內的順序）。
- * outerBytes：外層 ZIP 的位元組（重新解讀檔名用；不給時用 fflate 讀到的名字）。
+ * 外層 ZIP 解開後的項目（`readRoomZipDecoded(bytes).entries`，或 `readRoomZip` 的）→ 裡面的房間 ZIP（依外層 ZIP 內的順序；
+ * 裡面的房間 ZIP 用 `readRoomZipDecoded` 讀）。outerBytes：給 `readRoomZip` 的項目時給外層 ZIP 的位元組，路徑照它重新解讀。
  * 讀不了的、看不出是房間的 `.zip` 不列出來；一個都沒有時回傳空陣列。
  */
 export function findNestedRoomZips(
@@ -43,7 +66,7 @@ export function findNestedRoomZips(
     if (path.endsWith('/') || isJunk(path) || !/\.zip$/i.test(path)) continue;
     let contents: RoomZipContents;
     try {
-      contents = readRoomZip(e.data);
+      contents = readRoomZipDecoded(e.data);
     } catch {
       continue;
     }

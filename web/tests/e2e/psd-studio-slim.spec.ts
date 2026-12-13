@@ -4,16 +4,17 @@
  * - 下載的 ZIP：checkRoomZip 通過、room-zip 讀得回來、真的 WebP、縮到長邊上限、.token 與 Shift_JIS 的檔原封不動；
  * - 刪掉存檔（initialSavedata 改成 null）、選項改了對照表標示過期、下載時重算；
  * - 雙層 ZIP：Shift_JIS 的檔名、好幾個房間時選一個（取消＝沒有變動）、只有一個時直接讀；
+ * - Shift_JIS 檔名的房間 ZIP 與圖片 ZIP（D14）：素材名稱讀得出來，「下載成品」與壓小寫成 UTF-8、引用改好；
  * - 390 寬沒有橫向捲動。
  */
 import { readFileSync } from 'node:fs';
 import { type Download, expect, type Page, test } from '@playwright/test';
 import { checkRoomZip, findNestedRoomZips, readRoomZip } from '../../src/ccfolia';
-import { zipFiles } from '../../src/core/files';
+import { readZipNames, unzipFiles, zipFiles } from '../../src/core/files';
 import { getTool, outputDir } from '../../src/registry';
 import { importRoomZip } from '../../src/tools/room-zip/roomImport';
 import { sha } from '../helpers/psdStudio';
-import { bundleZip, SJIS, slimRoomZip } from '../helpers/psdStudioSlim';
+import { bundleZip, SJIS, sjisImagesZip, sjisRoomZip, slimRoomZip } from '../helpers/psdStudioSlim';
 
 const URL = `/${outputDir(getTool('psd-studio') ?? { id: 'psd-studio', status: 'next' })}/`;
 
@@ -281,6 +282,51 @@ test('雙層 ZIP：Shift_JIS 的檔名、選一個房間（取消＝沒有變動
   await slimTab(page).click();
   const dl2 = await download(page, () => page.getByTestId('slim-download').click());
   expect(dl2.suggestedFilename()).toBe('only_slim.zip');
+  expect(errors).toEqual([]);
+});
+
+test('Shift_JIS 檔名的 ZIP（D14）：素材名稱讀得出來、下載成品與壓小都寫成 UTF-8、引用改好', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  const fx = await sjisRoomZip();
+  await load(page, [file('日文.zip', fx.zip)]);
+  await expect(page.getByTestId('mode-badge')).toHaveAttribute('data-mode', 'room');
+  await expect(
+    page.getByTestId('layer-row').filter({ hasText: `背景（${SJIS.bg.name}）` }),
+  ).toHaveCount(1);
+  await expect(page.getByTestId('layer-row').filter({ hasText: SJIS.tachie.name })).toHaveCount(1);
+  /* 下載成品：引用 Shift_JIS 檔名的圖照常改名，房間資料的引用與 resources 改好；説明.txt 是 UTF-8 的檔名 */
+  const dl = await download(page, () => page.getByTestId('export').click());
+  const out = await bytesOf(dl);
+  expect((await checkRoomZip(out)).problems).toEqual([]);
+  const names = readZipNames(out);
+  expect(names.find((n) => n.name === SJIS.readme.name)?.utf8).toBe(true);
+  const json = JSON.parse(
+    new TextDecoder().decode(unzipFiles(out).find((e) => e.name === '__data.json')!.data),
+  );
+  expect(json.entities.room.backgroundUrl).toMatch(/^[0-9a-f]{64}\.png$/);
+  expect(json.entities.items.i1.imageUrl).toMatch(/^[0-9a-f]{64}\.png$/);
+  /* 壓小：檔名照解讀後的寫 */
+  await slimTab(page).click();
+  const dl2 = await download(page, () => page.getByTestId('slim-download').click());
+  const slim = await bytesOf(dl2);
+  /* 沒換內容的檔保留原名（D7）：檔名不是 SHA-256 這一點和原檔一樣，其他都對得上 */
+  expect((await checkRoomZip(slim)).problems).toEqual([
+    { code: 'hash-mismatch', names: [SJIS.bg.name, SJIS.tachie.name] },
+  ]);
+  expect(readZipNames(slim).find((n) => n.name === SJIS.bg.name)?.utf8).toBe(true);
+  await expect(rowNamed(page, SJIS.bg.name)).toHaveAttribute('data-verdict', 'small');
+  /* 只有圖片的 ZIP：清單上的名稱、下載成品的資料夾與檔名 */
+  await load(page, [file('images.zip', await sjisImagesZip())]);
+  await expect(page.getByTestId('mode-badge')).toHaveAttribute('data-mode', 'image');
+  await expect(page.getByTestId('asset-tile').first()).toContainText(SJIS.tachie.name);
+  const dl3 = await download(page, () => page.getByTestId('export').click());
+  expect(readZipNames(await bytesOf(dl3)).map((n) => [n.name, n.utf8])).toEqual([
+    [`${SJIS.folder.name}/`, true],
+    [`${SJIS.folder.name}/${SJIS.tachie.name}`, true],
+    [SJIS.readme.name, true],
+  ]);
   expect(errors).toEqual([]);
 });
 

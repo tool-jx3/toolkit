@@ -332,7 +332,7 @@ export function dropRoomSaves(json: unknown): DroppedSaves {
 /* ---------- 壓小 ---------- */
 
 export interface SlimAsset {
-  /** ZIP 內的路徑（`unzipFiles` 讀到的名字） */
+  /** ZIP 內的路徑（`readRoomZipDecoded` 讀到的名字） */
   zipPath: string;
   /** 目前的原檔（改過畫布尺寸時是新的 PNG／APNG） */
   bytes: Uint8Array;
@@ -351,8 +351,6 @@ export interface SlimJob {
     dataPath: string | null;
     json: unknown;
   };
-  /** `unzipFiles` 的名字 → 重新解讀後的名字（Shift_JIS 等；`zipNameFixes`） */
-  nameFixes: [string, string][];
   global: GlobalAdjust;
   output: Omit<OutputOptions, 'plays'>;
   assets: SlimAsset[];
@@ -479,8 +477,6 @@ export async function slimRoomZip(
   decodedOf?: (bytes: Uint8Array) => DecodedImage | null,
   deps: SlimDeps = defaultDeps,
 ): Promise<SlimResult> {
-  const fixes = new Map(job.nameFixes);
-  const nameOf = (raw: string) => fixes.get(raw) ?? raw;
   const { entries } = job.zip;
   const opts = job.options;
   const original = job.zip.json;
@@ -490,7 +486,7 @@ export async function slimRoomZip(
   const images = entries
     .map((_, i) => i)
     .filter((i) => !entries[i].name.endsWith('/') && IMAGE_FILE_RE.test(entries[i].name));
-  const paths = images.map((i) => nameOf(entries[i].name));
+  const paths = images.map((i) => entries[i].name);
   const usage = roomImageUsage(json, paths);
   const usageWithSaves = saves ? roomImageUsage(original, paths) : usage;
   const assetBy = new Map(job.assets.map((a) => [a.zipPath, a]));
@@ -651,7 +647,7 @@ export async function slimRoomZip(
   const newPathOf = new Map<number, string>();
   for (const i of images) {
     const dec = decisions.get(i)!;
-    const path = nameOf(entries[i].name);
+    const path = entries[i].name;
     if (dec.action === 'drop') dropped.push(path);
     if (dec.action !== 'replace') continue;
     const base = baseOf(path);
@@ -698,7 +694,7 @@ export async function slimRoomZip(
     saves,
   });
   entries.forEach((e, i) => {
-    const name = nameOf(e.name);
+    const name = e.name;
     if (i === dataIndex) {
       push({ name, data: encodedJson, level: 6 });
       rows.push(dataRow(name, e.data.length));

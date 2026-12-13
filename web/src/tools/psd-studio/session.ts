@@ -6,8 +6,8 @@
  *   離開頁面時的存檔（`leaving`）是一個交易、寫完就提交（`idbWriteNow`），不等進行中的那次。
  * - 專案檔（專案選單）：同一份 JSON＋附加檔案。
  */
-import { readRoomZip } from '@/ccfolia';
-import { unzipFiles } from '@/core/files';
+import { readRoomZipDecoded } from '@/ccfolia';
+import { unzipFiles, zipNameFixes } from '@/core/files';
 import {
   hasIndexedDb,
   idbDel,
@@ -169,17 +169,23 @@ export async function deserializeWorkspace(
   getFile: (name: string) => Promise<Uint8Array | undefined>,
 ): Promise<RestoredWorkspace> {
   let zip: SourceZip | null = null;
+  /** 2026-12-12 以前存的作業：Shift_JIS 檔名的素材名稱是以前的讀法（每個位元組一個字），換成重新解讀後的名字 */
+  let renamed = new Map<string, string>();
   if (s.hasZip) {
     const bytes = await getFile(ZIP_FILE);
     if (bytes) {
+      renamed = zipNameFixes(bytes);
       try {
-        const read = readRoomZip(bytes);
+        const read = readRoomZipDecoded(bytes);
         zip = { bytes, entries: read.entries, dataPath: read.dataPath, json: read.json };
       } catch {
         try {
           zip = {
             bytes,
-            entries: unzipFiles(bytes, { directories: true }),
+            entries: unzipFiles(bytes, { directories: true }).map((e) => ({
+              name: renamed.get(e.name) ?? e.name,
+              data: e.data,
+            })),
             dataPath: null,
             json: null,
           };
@@ -193,7 +199,12 @@ export async function deserializeWorkspace(
   const assets: Asset[] = [];
   const masks = new Map<string, Thumb>();
   const missing: string[] = [];
-  for (const a of s.assets) {
+  for (const saved of s.assets) {
+    const fixed = saved.inZip ? renamed.get(saved.name) : undefined;
+    const a =
+      fixed && entries.has(fixed) && !entries.has(saved.name)
+        ? { ...saved, name: fixed, label: fixed.split('/').pop() ?? fixed }
+        : saved;
     const bytes = a.file ? await getFile(a.file) : entries.get(a.name);
     if (!bytes) {
       missing.push(a.name);

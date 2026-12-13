@@ -1,15 +1,8 @@
 /**
  * 操作流程（載入、畫布尺寸、匯出、單張下載、試算、還原、清除）：讀寫 store、交給處理 Worker、顯示處理中畫面與通知。
  */
-import { findNestedRoomZips, type NestedRoomZip, readRoomZip } from '@/ccfolia';
-import {
-  downloadBlob,
-  downloadBytes,
-  filesInMemory,
-  readAsBytes,
-  zipBlobs,
-  zipNameFixes,
-} from '@/core/files';
+import { findNestedRoomZips, type NestedRoomZip, readRoomZipDecoded } from '@/ccfolia';
+import { downloadBlob, downloadBytes, filesInMemory, readAsBytes, zipBlobs } from '@/core/files';
 import type { ConfirmOptions, ToastOptions } from '@/ui';
 import { type AssetAdjust, compileAdjust } from './adjust';
 import { busy } from './Busy';
@@ -226,20 +219,21 @@ export async function loadImages(ctx: Ctx, files: File[]): Promise<void> {
  */
 export async function loadZip(ctx: Ctx, file: File): Promise<void> {
   busy.start(S.busyZip, file.name);
-  let read: ReturnType<typeof readRoomZip>;
+  let read: ReturnType<typeof readRoomZipDecoded>;
   let bytes: Uint8Array;
   let origin = containerOriginName(file.name, 'zip');
   let inner: NestedRoomZip | null = null;
   try {
     bytes = await readAsBytes(file);
-    read = readRoomZip(bytes);
+    /* 檔名沒有 UTF-8 旗標時照 Shift_JIS 重新解讀（D14，2026-12-12；有旗標或全部 ASCII 的和以前相同） */
+    read = readRoomZipDecoded(bytes);
   } catch (e) {
     busy.end();
     note(ctx, S.zipFailed, 'danger', S.zipFailedHint(errMessage(e)));
     return;
   }
   if (!read.isRoom) {
-    const nested = findNestedRoomZips(read.entries, bytes);
+    const nested = findNestedRoomZips(read.entries);
     if (nested.length) {
       let pick = 0;
       if (nested.length > 1) {
@@ -594,7 +588,6 @@ export function buildSlimJob(w: Workspace, s: Settings, o: SlimOptions): SlimJob
       dataPath: w.zip?.dataPath ?? null,
       json: w.zip?.json ?? null,
     },
-    nameFixes: w.zip ? [...zipNameFixes(w.zip.bytes)] : [],
     global: s.global,
     output: outputOptions(s),
     assets: w.assets

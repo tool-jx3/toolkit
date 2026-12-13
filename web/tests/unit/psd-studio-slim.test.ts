@@ -3,8 +3,8 @@
  * Node 沒有瀏覽器的 WebP 編碼：換成假的編碼器（大小＝(寬＋高) ÷ 4＋20 的 RIFF／WEBP 檔頭）。真的 WebP 在 e2e。
  */
 import { describe, expect, it } from 'vitest';
-import { checkRoomZip, findNestedRoomZips, readRoomZip } from '@/ccfolia';
-import { type ZipEntry, zipFiles, zipNameFixes } from '@/core/files';
+import { checkRoomZip, findNestedRoomZips, readRoomZip, readRoomZipDecoded } from '@/ccfolia';
+import { type ZipEntry, zipFiles } from '@/core/files';
 import { defaultAssetAdjust, defaultGlobalAdjust } from '@/tools/psd-studio/adjust';
 import { slimZipName } from '@/tools/psd-studio/naming';
 import {
@@ -57,10 +57,9 @@ function jobFor(
   options: Partial<SlimOptions> = {},
   assets: (a: SlimAsset) => SlimAsset = (a) => a,
 ): SlimJob {
-  const read = readRoomZip(zip);
+  const read = readRoomZipDecoded(zip);
   return {
     zip: { entries: read.entries, dataPath: read.dataPath, json: read.json },
-    nameFixes: [...zipNameFixes(zip)],
     global: defaultGlobalAdjust(),
     output,
     assets: read.images.map((img) =>
