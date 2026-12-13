@@ -12,6 +12,7 @@ export {
   type ZipBlobsOptions,
   zipBlobs,
 } from './zipBlobs';
+export { decodeZipFileName, readZipNames, type ZipNameInfo, zipNameFixes } from './zipNames';
 
 /* ---------- 下載 ---------- */
 

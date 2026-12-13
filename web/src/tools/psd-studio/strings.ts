@@ -1,9 +1,24 @@
 /** CCFOLIA & 圖片調色工作室的介面文字（只有台灣繁體中文；用詞照 DESIGN.md 第 5 節） */
+import { formatBytes } from '@/core/files';
 import type { BlendMode, CurveChannel, CurvePreset } from './adjust';
 import type { GlobalLoopMode } from './naming';
+import type { ImageKind, MaxEdge, SlimRow, SlimVerdict, WebpThreshold } from './slim';
 import type { Mode, SortKey } from './store';
 
 const n = (v: number) => v.toLocaleString('zh-TW');
+const pct = (before: number, after: number) =>
+  before > 0 ? `${(((before - after) / before) * 100).toFixed(1)}%` : '0.0%';
+const dims = (s: { width: number; height: number }) => `${s.width}×${s.height}`;
+const KIND_NAMES: Record<ImageKind, string> = {
+  png: 'PNG',
+  apng: 'APNG',
+  jpeg: 'JPEG',
+  gif: 'GIF',
+  'gif-anim': 'GIF 動畫',
+  webp: 'WebP',
+  'webp-anim': '動態 WebP',
+  unknown: '認不得的格式',
+};
 
 export const S = {
   /* ---------- 載入（F01～F12） ---------- */
@@ -37,6 +52,17 @@ export const S = {
   roomLoaded: (count: number) => `已載入房間：${n(count)} 張圖片`,
   zipImagesLoaded: (count: number) => `ZIP 裡沒有房間資料，以圖片模式載入 ${n(count)} 張`,
   psdLoaded: (count: number) => `已載入 PSD：${n(count)} 個圖層`,
+  /* 雙層 ZIP（F120） */
+  nestedLoaded: (outer: string, inner: string) => `從「${outer}」裡的「${inner}」讀入。`,
+  nestedCanceled: '沒有讀入（取消了選擇），原本的內容沒有變動',
+  pickRoomTitle: '選擇要讀的房間',
+  pickRoomBody: (outer: string, count: number) =>
+    `「${outer}」裡面有 ${n(count)} 個房間 ZIP，選一個讀入。`,
+  pickRoomMeta: (c: { items: number; images: number; scenes: number; characters: number }) =>
+    `螢幕面板 ${n(c.items)}・圖片 ${n(c.images)}・場景 ${n(c.scenes)}・角色 ${n(c.characters)}`,
+  pickRoomSaves: (count: number) => `存檔與快照 ${n(count)} 筆`,
+  pickRoomOk: '讀這個房間',
+  pickRoomOkOf: (name: string) => `讀「${name}」`,
 
   /* 處理中畫面（F12） */
   busyReading: '讀取中…',
@@ -61,6 +87,8 @@ export const S = {
   busyRestoreSub: (count: number) => `正在還原 ${n(count)} 個素材`,
   busyRestoreItem: (i: number, total: number) => `還原素材 ${n(i)} / ${n(total)}`,
   busySingle: '處理這一張…',
+  busySlim: '壓小中…',
+  busySlimFile: (i: number, total: number) => `處理檔案 ${n(i)} / ${n(total)}`,
   cancel: '取消',
   canceled: '已取消',
 
@@ -71,6 +99,7 @@ export const S = {
     `${n(count)} 個素材・${mode === 'psd' ? 'PSD 圖層' : mode === 'room' ? '房間備份' : '圖片'}`,
   tabLayout: { room: 'CCFOLIA 房間', psd: '圖層配置', other: '配置檢視' },
   tabList: '圖片清單',
+  tabSlim: '壓小',
   viewTabsLabel: '檢視方式',
   layoutDisabled: '圖片模式沒有配置檢視',
   /* 圖片清單 */
@@ -325,6 +354,140 @@ export const S = {
   statusSkip: '壓縮中：正在計算跳格',
   noVisible: '沒有看得見的素材可以匯出',
 
+  /* ---------- 房間 ZIP 的壓小（F120～F130） ---------- */
+  slimIntro:
+    '把房間 ZIP 變小再下載：刪掉沒被引用的圖、大的靜態圖轉成 WebP。動態圖（APNG、GIF 動畫、動態 WebP）不動，.token 與其他檔案原封不動。',
+  slimRecolorNote:
+    '有調色（或改過畫布尺寸）的圖會先照「下載成品」套用調色，再壓小；面板上隱藏的圖不動。',
+  slimOptions: '壓小的選項',
+  slimDropUnused: '刪掉沒被引用的圖',
+  slimDropUnusedHint: '房間資料沒有用到的圖片檔（resources 的那一筆一起拿掉）。',
+  slimDropSaves: '刪掉存檔與快照',
+  slimDropSavesHint:
+    'CCFOLIA 的存檔（savedatas）與快照（snapshots）一起刪掉，只有它們用到的圖也變成沒被引用；房間一開始用的存檔（initialSavedata）指到刪掉的那筆時改成沒有。預設保留。',
+  slimWebp: '靜態圖轉成 WebP',
+  slimWebpHint: '大小到這個門檻的 PNG、JPEG、WebP、單格 GIF 轉成 WebP；轉完沒有變小的保留原檔。',
+  slimWebpOptions: {
+    all: '全部',
+    '300k': '300 KB 以上（建議）',
+    '1m': '1 MB 以上',
+    off: '不轉',
+  } satisfies Record<WebpThreshold, string>,
+  slimMaxEdge: '長邊上限',
+  slimMaxEdgeHint: '轉成 WebP 時，長邊超過的等比縮小（不轉的不縮小）。',
+  slimMaxEdgeOptions: {
+    0: '不限',
+    2400: '2400 px',
+    1920: '1920 px',
+  } satisfies Record<MaxEdge, string>,
+  slimRun: '試算壓小結果',
+  slimRunHint: '照目前的選項算一次，列出前後對照表（不下載）。',
+  slimDownload: '下載壓小的 ZIP',
+  slimDownloadSized: (size: number) => `下載壓小的 ZIP（${formatBytes(size)}）`,
+  slimDone: (before: number, after: number) =>
+    `壓小：${formatBytes(before)} → ${formatBytes(after)}（減少 ${pct(before, after)}）`,
+  slimFailed: '壓小失敗',
+  slimStale:
+    '素材、調色或選項改過了：對照表是上一次的結果，按「試算壓小結果」更新（下載時會重算）。',
+  slimNoWebp: '這個瀏覽器不能編 WebP（例如 Safari），靜態圖都會保留原檔。',
+  slimEmpty: '按「試算壓小結果」看每個檔會怎麼處理，或直接下載。',
+  slimSummaryZip: 'ZIP 的大小',
+  slimSummaryZipValue: (before: number, after: number) =>
+    `${formatBytes(before)} → ${formatBytes(after)}`,
+  slimSummaryChange: (before: number, after: number) =>
+    after <= before
+      ? `減少 ${pct(before, after)}（${formatBytes(before - after)}）`
+      : `增加 ${formatBytes(after - before)}`,
+  slimSummaryCounts: (c: { dropped: number; webp: number; resized: number; saves: number }) =>
+    [
+      `刪掉 ${n(c.dropped)} 張`,
+      `轉成 WebP ${n(c.webp)} 張（縮小 ${n(c.resized)} 張）`,
+      c.saves ? `刪掉存檔與快照 ${n(c.saves)} 筆` : '',
+    ]
+      .filter(Boolean)
+      .join('・'),
+  slimTable: '前後對照表',
+  slimCols: { name: '檔名', verdict: '判定', detail: '內容', before: '原大小', after: '壓小後' },
+  slimTotal: (count: number) => `總計（${n(count)} 個檔）`,
+  /** 窄畫面：檔名底下的「原大小 → 壓小後」 */
+  slimSizes: (before: string, after: string) => `${before} → ${after}`,
+  slimRenamedTo: (name: string) => `→ ${name}`,
+  slimVerdicts: {
+    unused: '刪掉',
+    webp: '轉成 WebP',
+    larger: '保留',
+    small: '保留',
+    'no-convert': '保留',
+    'no-webp': '保留',
+    animated: '動態圖不動',
+    hidden: '隱藏不動',
+    protected: '不動',
+    recolor: '調色',
+    unreadable: '不動',
+    data: '改寫',
+    other: '原封不動',
+  } satisfies Record<SlimVerdict, string>,
+  slimVerdictResized: '轉成 WebP、縮小',
+  /** 表格的「內容」欄 */
+  slimDetail: (r: SlimRow, threshold: string): string => {
+    const kind = r.kind ? KIND_NAMES[r.kind] : '';
+    const frames = r.kind === 'apng' || r.kind === 'gif-anim' || r.kind === 'webp-anim';
+    const what = r.size ? `${kind} ${dims(r.size)}` : kind;
+    const unused = r.unused ? '；沒被引用（沒有刪）' : '';
+    switch (r.verdict) {
+      case 'unused':
+        return r.savesOnly ? '只有存檔或快照用到（存檔已刪）' : '房間資料沒有用到';
+      case 'webp': {
+        const size =
+          r.outSize &&
+          r.size &&
+          (r.outSize.width !== r.size.width || r.outSize.height !== r.size.height)
+            ? `${kind} ${dims(r.size)} → ${dims(r.outSize)}`
+            : what;
+        return `${size}、${r.alpha ? '有透明' : '不透明'}${r.recolored ? '、套用調色' : ''}${unused}`;
+      }
+      case 'larger':
+        return `${what}；轉成 WebP 沒有變小${unused}`;
+      case 'small':
+        return `${what}；未滿 ${threshold}${unused}`;
+      case 'no-convert':
+        return `${what}；選了不轉${unused}`;
+      case 'no-webp':
+        return `${what}；這個瀏覽器不能編 WebP${unused}`;
+      case 'animated':
+        return `${kind}${frames ? ` ${n(r.frames ?? 0)} 格` : ''}，原樣保留${unused}`;
+      case 'hidden':
+        return `面板上隱藏的圖，原樣保留${unused}`;
+      case 'protected':
+        return '房間資料在圖片欄位以外的地方提到它（未知的類別、文字等），原樣保留';
+      case 'recolor': {
+        if (r.kind === 'apng') return `APNG ${n(r.frames ?? 0)} 格，套用調色${unused}`;
+        const why =
+          r.convert === 'larger'
+            ? '轉成 WebP 沒有變小'
+            : r.convert === 'small'
+              ? `未滿 ${threshold}`
+              : r.convert === 'no-webp'
+                ? '這個瀏覽器不能編 WebP'
+                : '選了不轉';
+        return `${what}，套用調色後存成 PNG（${why}）${unused}`;
+      }
+      case 'unreadable':
+        return `讀不了的圖片，原樣保留${unused}`;
+      case 'data': {
+        const parts = [`${n(r.renamed ?? 0)} 張圖改了檔名`];
+        if (r.saves)
+          parts.push(
+            `刪掉存檔 ${n(r.saves.savedatas)} 筆、快照 ${n(r.saves.snapshots)} 筆${r.saves.initialCleared ? '（initialSavedata 改成沒有）' : ''}`,
+          );
+        parts.push('不縮排');
+        return parts.join('；');
+      }
+      default:
+        return r.name === '.token' ? '權杖檔' : '';
+    }
+  },
+
   /* ---------- 存檔與還原（F104～F106） ---------- */
   restored: (count: number) => `已還原上次的作業（${n(count)} 個素材）`,
   restoreFailed: '還原上次的作業失敗',
@@ -365,6 +528,7 @@ export const S = {
     '房間 ZIP 匯回 CCFOLIA 時，圖片檔名是新內容的 SHA-256，房間資料裡的引用全部改好；.token 與其他檔案原封不動。',
     'Windows 內建的解壓縮遇到中文檔名可能出錯，建議用 7-Zip 等工具，或直接把 ZIP 匯回 CCFOLIA。',
     '作業內容（素材、個別調色、房間資料、原本的 ZIP）會自動存在這個瀏覽器裡，重新整理後自動還原；「清除作業」會刪掉。',
+    '房間模式的「壓小」：刪掉沒被引用的圖、把大的靜態圖轉成 WebP（可以限制長邊），動態圖不動；可以選擇刪掉存檔與快照。先看前後對照表再下載。BOOTH 等配布的 ZIP 裡又包著房間 ZIP 時，會讀裡面的那一個（有好幾個時讓你選）。',
   ],
   shortcutUndo: '復原整體調色',
   shortcutRedo: '重做整體調色',

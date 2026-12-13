@@ -75,8 +75,17 @@ export function uniqueAssetName(name: string, used: Set<string>): string {
 
 /** F94：ZIP 檔名「原名_recolor.zip」；原名的 `\ / : * ? " < > |` 每一段連續的換成一個「_」 */
 export function exportZipName(origin: string | null | undefined, fallback: string): string {
+  return `${zipBaseName(origin, fallback)}_recolor.zip`;
+}
+
+/** F127：壓小的 ZIP 檔名「原名_slim.zip」（原名的整理同 F94） */
+export function slimZipName(origin: string | null | undefined, fallback: string): string {
+  return `${zipBaseName(origin, fallback)}_slim.zip`;
+}
+
+function zipBaseName(origin: string | null | undefined, fallback: string): string {
   const base = origin?.trim() ? origin.trim() : fallback;
-  return `${base.replace(/[\\/:*?"<>|]+/g, '_')}_recolor.zip`;
+  return base.replace(/[\\/:*?"<>|]+/g, '_');
 }
 
 /** 2.2：圖層名 → 檔名主體：`/ \ ? % * : | " < >` 每個換成「_」 */

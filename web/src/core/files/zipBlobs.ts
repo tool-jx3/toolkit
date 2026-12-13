@@ -5,17 +5,24 @@
  *
  * 輸出和 `zipFiles(entries, { level: 0, mtime })`（fflate 的 zipSync）逐位元組相同：本地檔頭就記 CRC 與大小（不用資料描述）、
  * 沒有額外欄位、檔名以 UTF-8 存（不是純 ASCII 時設 bit 11）、版本 2.0、屬性 0。
+ * 有給 `level`（1～9）的項目以 DEFLATE 壓縮（2026-12-12），和 `zipFiles` 給同一個等級的那一項逐位元組相同。
  * 只有一個地方不同：zipSync 的檔名是物件的鍵，純數字的檔名（例如「12」）會排到最前面；這裡照給的順序。
  *
  * 4 GB 以上（32 位元的欄位放不下：某個檔的大小、檔頭的位置、目錄的位置）才用 ZIP64，只有放不下的項目與結尾加 ZIP64 的欄位
  * （寫法同 Go 的 archive/zip）；zipFiles 做不出這麼大的檔，所以 4 GB 以下的輸出不受影響。
  */
-import { strToU8 } from 'fflate';
+import { deflateSync, strToU8 } from 'fflate';
 
 export interface ZipBlobEntry {
   /** ZIP 內的路徑（規則同 `zipFiles`：開頭的「/」拿掉，不可為空、不可重複） */
   name: string;
   data: Blob;
+  /**
+   * 壓縮等級（選填，2026-12-12 psd-studio 的壓小加的）：不給或 0＝不壓縮（照舊，內容不複製）；1～9＝這個檔讀進記憶體、
+   * 以 DEFLATE 壓縮後放進 ZIP（壓縮器與 `zipFiles` 相同，同樣的內容與等級得到同樣的位元組；壓了比較大也照樣用）。
+   * 給小的文字檔用（例如房間資料的 JSON），圖片、影片等本身已壓過的照舊不壓縮。
+   */
+  level?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 }
 
 export interface ZipBlobsOptions {
@@ -132,7 +139,12 @@ interface Packed {
   name: Uint8Array;
   utf8: boolean;
   crc: number;
+  /** 解開後的大小 */
   size: number;
+  /** 放在 ZIP 裡的大小（不壓縮時＝size） */
+  csize: number;
+  /** 0＝不壓縮、8＝DEFLATE */
+  method: 0 | 8;
   offset: number;
 }
 
@@ -154,8 +166,8 @@ function zip64Extra(values: readonly number[]): Uint8Array<ArrayBuffer> {
  */
 function entryHeader(e: Packed, time: number, central: boolean, from: number) {
   /* 本地檔頭沒有位置的欄位：只是位置放不下時，本地檔頭照一般的寫法（同 Go、Python 的 zipfile） */
-  const zip64 = e.size >= from || (central && e.offset >= from);
-  const extra = zip64Extra(!zip64 ? [] : central ? [e.size, e.size, e.offset] : [e.size, e.size]);
+  const zip64 = Math.max(e.size, e.csize) >= from || (central && e.offset >= from);
+  const extra = zip64Extra(!zip64 ? [] : central ? [e.size, e.csize, e.offset] : [e.size, e.csize]);
   const fixed = central ? 46 : 30;
   const out = new Uint8Array(fixed + e.name.length + extra.length);
   const view = new DataView(out.buffer);
@@ -169,10 +181,10 @@ function entryHeader(e: Packed, time: number, central: boolean, from: number) {
   }
   view.setUint16(at, version, true);
   view.setUint16(at + 2, e.utf8 ? 0x0800 : 0, true);
-  view.setUint16(at + 4, 0, true); // 不壓縮
+  view.setUint16(at + 4, e.method, true); // 0＝不壓縮、8＝DEFLATE
   view.setUint32(at + 6, time, true);
   view.setUint32(at + 10, e.crc, true);
-  view.setUint32(at + 14, zip64 ? MAX32 : e.size, true);
+  view.setUint32(at + 14, zip64 ? MAX32 : e.csize, true);
   view.setUint32(at + 18, zip64 ? MAX32 : e.size, true);
   view.setUint16(at + 22, e.name.length, true);
   view.setUint16(at + 24, extra.length, true);
@@ -232,23 +244,42 @@ export async function zipBlobs(
     seen.add(name);
     const bytes = strToU8(name);
     if (bytes.length > MAX16) throw new Error(`ZIP 內的檔名太長：${name}`);
-    return { bytes, utf8: bytes.length !== name.length, data: e.data };
+    return { bytes, utf8: bytes.length !== name.length, data: e.data, level: e.level ?? 0 };
   });
   const parts: BlobPart[] = [];
   const packed: Packed[] = [];
   let offset = 0;
   for (const n of named) {
-    const e: Packed = {
-      name: n.bytes,
-      utf8: n.utf8,
-      crc: await blobCrc(n.data),
-      size: n.data.size,
-      offset,
-    };
+    let body: Blob | Uint8Array<ArrayBuffer> = n.data;
+    let e: Packed;
+    if (n.level > 0) {
+      const raw = new Uint8Array(await n.data.arrayBuffer());
+      const deflated = deflateSync(raw, { level: n.level }) as Uint8Array<ArrayBuffer>;
+      body = deflated;
+      e = {
+        name: n.bytes,
+        utf8: n.utf8,
+        crc: crcUpdate(0, raw),
+        size: raw.length,
+        csize: deflated.length,
+        method: 8,
+        offset,
+      };
+    } else {
+      e = {
+        name: n.bytes,
+        utf8: n.utf8,
+        crc: await blobCrc(n.data),
+        size: n.data.size,
+        csize: n.data.size,
+        method: 0,
+        offset,
+      };
+    }
     const local = entryHeader(e, time, false, zip64From);
-    parts.push(local, n.data);
+    parts.push(local, body);
     packed.push(e);
-    offset += local.length + e.size;
+    offset += local.length + e.csize;
   }
   let dirSize = 0;
   for (const e of packed) {
