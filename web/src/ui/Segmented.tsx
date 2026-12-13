@@ -2,11 +2,20 @@
  * 分段選擇（Radix ToggleGroup，單選）。選項少（2～5 個）時取代下拉選單。
  * 方向鍵在選項間移動；不能取消選取（一定有一個值）。再按一次已選的選項時呼叫 onReselect（有給的話）。
  * `columns`：排成固定欄數的格子（選項比較多、一行放不下時，例如 8 個地區排成 4 欄 2 列；npc-names 2026-10 新增）。
+ *
+ * 選取中的樣子（2026-12-13 介面質感第二批）：軌道（surface-2）上浮起一顆按鈕——`--surface-raised` 的底、1 px 主色框、
+ * 主色粗體字、淡陰影，不再是實心主色（畫面上的實心色塊留給主要按鈕）。沒選的選項也有 1 px 透明框、左右內距少 1 px，
+ * 外框尺寸和以前一樣；文字選項先用粗體的寬度佔位（`tk-bold-reserve`），選取換來換去時不會左右跳。
+ * 鍵盤焦點照舊是全站的 2 px 焦點框（外推 2 px），和 1 px 的選取框分得出來。
  */
 import { ToggleGroup } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { cn } from './cn';
 import { useFieldControl } from './Field';
+
+/** 選取中：浮起的按鈕（--surface-raised 底、1 px 主色框、主色粗體字、淡陰影） */
+const SEGMENT_ON =
+  'data-[state=on]:border-accent data-[state=on]:bg-surface-raised data-[state=on]:font-bold data-[state=on]:text-accent data-[state=on]:shadow-1';
 
 export interface SegmentedOption<V extends string> {
   value: V;
@@ -75,8 +84,9 @@ export function Segmented<V extends string>({
           disabled={o.disabled}
           aria-label={o.ariaLabel}
           className={cn(
-            'inline-flex min-w-0 items-center justify-center gap-1.5 rounded-sm px-2.5 font-medium text-muted transition-colors',
-            'hover:text-fg data-[state=on]:bg-accent data-[state=on]:text-accent-contrast disabled:opacity-40',
+            'inline-flex min-w-0 items-center justify-center gap-1.5 rounded-sm border border-transparent px-[9px] font-medium text-muted',
+            'transition-[color,background-color,border-color,box-shadow] not-data-[state=on]:hover:text-fg disabled:opacity-40',
+            SEGMENT_ON,
             '[&_svg]:size-4',
             size === 'sm' ? 'h-6 text-xs' : 'h-7 text-sm',
             columns ? 'w-full' : fullWidth && 'flex-[1_0_auto]',
@@ -87,7 +97,13 @@ export function Segmented<V extends string>({
               {o.icon}
             </span>
           ) : null}
-          {o.label ? <span className="truncate">{o.label}</span> : null}
+          {typeof o.label === 'string' && o.label ? (
+            <span className="tk-bold-reserve" data-label={o.label}>
+              <span className="truncate">{o.label}</span>
+            </span>
+          ) : o.label ? (
+            <span className="truncate">{o.label}</span>
+          ) : null}
         </ToggleGroup.Item>
       ))}
     </ToggleGroup.Root>

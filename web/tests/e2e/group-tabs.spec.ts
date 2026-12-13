@@ -3,6 +3,8 @@
  * - 放不下時整列橫向捲動、開頁時目前的分頁捲進可見範圍；
  * - 還有分頁藏在某一端外時那一端淡出（data-fade-left／right＋mask-image），捲到底的那一端不淡出；放得下時不淡出。
  * 用 G3 立繪工作台：390 寬放不下，1600 寬放得下（anime-rig 加入 G3 後 1280 寬放不下了）。
+ * - 開頁捲動時左端對齊到完整的分頁（2026-12-13 介面質感第二批）：左端淡出的範圍裡沒有字（不露出半個字），
+ *   目前的分頁整個看得到；使用者自己捲過之後，版面改變也不再自動對齊。
  */
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { getTool, outputDir, toolsInGroup } from '../../src/registry';
@@ -23,6 +25,36 @@ async function scrollState(nav: Locator) {
     mask:
       getComputedStyle(el).maskImage || getComputedStyle(el).getPropertyValue('-webkit-mask-image'),
   }));
+}
+
+/** 每個分頁的字（外框扣掉左右內距）在分頁列可見範圍裡的位置，和淡出的寬度 */
+async function textBoxes(nav: Locator) {
+  return nav.evaluate((el) => {
+    const base = el.getBoundingClientRect().left;
+    const fade = 1.5 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const boxes = [...el.querySelectorAll('li > a')].map((a) => {
+      const r = a.getBoundingClientRect();
+      const cs = getComputedStyle(a);
+      return {
+        name: a.textContent,
+        current: a.getAttribute('aria-current') === 'page',
+        from: r.left - base + Number.parseFloat(cs.paddingLeft),
+        to: r.right - base - Number.parseFloat(cs.paddingRight),
+      };
+    });
+    return { boxes, fade, view: el.clientWidth, left: el.scrollLeft };
+  });
+}
+
+/** 左端淡出的範圍裡沒有字、目前的分頁整個看得到 */
+async function expectAligned(nav: Locator) {
+  const { boxes, fade, view, left } = await textBoxes(nav);
+  expect(left).toBeGreaterThan(0);
+  const half = boxes.filter((b) => b.to > 0.5 && b.from < fade - 0.5).map((b) => b.name);
+  expect(half).toEqual([]);
+  const cur = boxes.find((b) => b.current);
+  expect(cur?.from).toBeGreaterThanOrEqual(0);
+  expect(cur?.to).toBeLessThanOrEqual(view);
 }
 
 test.describe('390 寬（放不下）', () => {
@@ -55,6 +87,22 @@ test.describe('390 寬（放不下）', () => {
     await expect(nav).not.toHaveAttribute('data-fade-right', /.*/);
   });
 
+  test('最後一個工具：左端對齊到完整的分頁（淡出範圍裡沒有半個字）；使用者捲過之後版面改變也不再對齊', async ({
+    page,
+  }) => {
+    await page.goto(url(LAST));
+    const nav = tabs(page);
+    await expect(nav.locator('[aria-current="page"]')).toBeInViewport();
+    await expectAligned(nav);
+    /* 滾輪捲回最左：之後視窗變窄（分頁列變窄），捲動位置不被拉回目前的分頁 */
+    await nav.hover();
+    await page.mouse.wheel(-5000, 0);
+    await expect.poll(() => nav.evaluate((el) => el.scrollLeft)).toBe(0);
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect.poll(() => nav.evaluate((el) => el.clientWidth)).toBeLessThan(366);
+    expect(await nav.evaluate((el) => el.scrollLeft)).toBe(0);
+  });
+
   test('捲到中間時兩端都淡出', async ({ page }) => {
     await page.goto(url(FIRST));
     const nav = tabs(page);
@@ -80,3 +128,19 @@ test.describe('1600 寬（放得下）', () => {
     expect(s.mask === 'none' || s.mask === '').toBe(true);
   });
 });
+
+/* 研究報告指出的例子：room-layout（G5 的最後一個）開頁時左端露出前一個分頁的半個字 */
+for (const width of [1280, 1024, 390, 320]) {
+  test.describe(`${width} 寬：room-layout`, () => {
+    test.use({ viewport: { width, height: 800 } });
+
+    test('開頁時左端對齊到完整的分頁、目前的分頁整個看得到', async ({ page }) => {
+      await page.goto(url('room-layout'));
+      const nav = page.getByRole('navigation', { name: /工具$/ });
+      await expect(nav.locator('[aria-current="page"]')).toBeInViewport();
+      await expectAligned(nav);
+      /* 捲到底（尾端補的空白之後）右端不淡出 */
+      await expect(nav).not.toHaveAttribute('data-fade-right', /.*/);
+    });
+  });
+}

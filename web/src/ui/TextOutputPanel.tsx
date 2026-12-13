@@ -14,7 +14,7 @@ import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } f
 import { copyText } from '@/core/files';
 import { ensureFont, fontFamilyCss } from '@/core/fonts';
 import { Button } from './Button';
-import { cn } from './cn';
+import { cn, SECTION_TITLE_CLASS } from './cn';
 import { useToast } from './Toast';
 
 export interface TextOutputMessages {
@@ -178,7 +178,7 @@ export function TextOutputPanel({
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-baseline gap-2">
-          <h2 id={labelId} className="m-0 text-sm font-semibold text-fg">
+          <h2 id={labelId} className={cn('m-0', SECTION_TITLE_CLASS)}>
             {title}
           </h2>
           {countNode !== null && countNode !== false ? (

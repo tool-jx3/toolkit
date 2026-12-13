@@ -76,6 +76,11 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
    * 一排並列、文字長短不一的按鈕用（例：vhs-frame 的樣子按鈕）。2026-12 共用層小修新增。
    */
   wrap?: boolean;
+  /**
+   * 切換型按鈕的狀態（aria-pressed）：按下時是淡主色底＋主色框與字（和 IconButton 的 `pressed` 相同），取代變體的顏色。
+   * 2026-12-13 介面質感第二批新增（以前的切換鈕用 `variant={on ? 'primary' : 'secondary'}`，選取中是實心主色）；不給時和以前一樣。
+   */
+  pressed?: boolean;
 }
 
 export function Button({
@@ -84,6 +89,7 @@ export function Button({
   icon,
   loading,
   wrap,
+  pressed,
   disabled,
   className,
   children,
@@ -93,9 +99,10 @@ export function Button({
   return (
     <button
       type={type}
-      className={buttonClass(variant, size, className, undefined, wrap)}
+      className={buttonClass(variant, size, className, pressed, wrap)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
+      aria-pressed={pressed}
       {...rest}
     >
       {loading ? (

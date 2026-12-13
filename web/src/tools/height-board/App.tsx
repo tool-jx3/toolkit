@@ -1935,6 +1935,8 @@ export function App() {
             ? S.autosaveAt(clockTime(save.savedAt))
             : S.autosaveOn
       }
+      /* 狀態膠囊的點（共用 ProjectMenu，2026-12-13）：存不了琥珀、存好了綠、還沒存灰 */
+      statusTone={save.failure ? 'warning' : save.savedAt ? 'success' : 'neutral'}
     />
   );
 

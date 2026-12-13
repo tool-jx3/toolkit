@@ -62,7 +62,7 @@ import { PENDING_STALLED_NOTICE, pageImageSaves, pendingWaitLabel } from '@/core
 import { type AnimationExportFormat, EXPORT_FORMATS } from '@/core/timeline/export';
 import { estimateExport } from '@/core/timeline/sampling';
 import { Button, buttonClass, IconButton } from './Button';
-import { cn } from './cn';
+import { cn, SECTION_TITLE_CLASS } from './cn';
 import { Field } from './Field';
 import { NumberInput } from './NumberInput';
 import { Segmented } from './Segmented';
@@ -556,7 +556,7 @@ export function ExportPanel({
         className,
       )}
     >
-      <h2 id={titleId} className="m-0 text-sm font-semibold">
+      <h2 id={titleId} className={cn('m-0', SECTION_TITLE_CLASS)}>
         {title}
       </h2>
       <Field label="格式" hint={formatHint(formats, fmt)}>

@@ -1,11 +1,12 @@
 /**
  * 可收合的區塊（Radix Collapsible）。設定面板的第二層。
  * persistKey 有給時，展開狀態會記在 localStorage。
+ * 標題 14 px、700（`SECTION_TITLE_CLASS`；2026-12-13 介面質感第二批，以前 13 px、600），和欄位標籤（13 px、500）分得出來。
  */
 import { ChevronRight } from 'lucide-react';
 import { Collapsible } from 'radix-ui';
 import { type ReactNode, useState } from 'react';
-import { cn } from './cn';
+import { cn, SECTION_TITLE_CLASS } from './cn';
 
 export interface SectionProps {
   title: ReactNode;
@@ -68,9 +69,14 @@ export function Section({
     >
       <div className="flex items-center gap-2 px-3 py-2">
         {fixed ? (
-          <h3 className="m-0 flex-1 text-sm font-semibold text-fg">{title}</h3>
+          <h3 className={cn('m-0 flex-1', SECTION_TITLE_CLASS)}>{title}</h3>
         ) : (
-          <Collapsible.Trigger className="group -mx-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-sm px-1 py-0.5 text-left text-sm font-semibold text-fg hover:text-accent">
+          <Collapsible.Trigger
+            className={cn(
+              'group -mx-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-sm px-1 py-0.5 text-left hover:text-accent',
+              SECTION_TITLE_CLASS,
+            )}
+          >
             <ChevronRight
               aria-hidden
               className="size-4 shrink-0 text-muted transition-transform group-data-[state=open]:rotate-90"

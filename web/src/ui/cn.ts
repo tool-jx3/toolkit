@@ -22,3 +22,17 @@ export const fullWidthUnless = (className?: string): string =>
  */
 export const LIFT_ON_HOVER =
   'transition duration-(--duration-fast) not-disabled:hover:shadow-lift motion-safe:not-disabled:hover:-translate-y-px';
+
+/**
+ * 浮起的選取（2026-12-13 介面質感第二批）：選取中的選項是軌道上浮起的一顆按鈕——`--surface-raised` 底、1 px 主色框、
+ * 主色粗體字、淡陰影，取代實心主色（畫面上的實心色塊只留給主要按鈕）。沒選的選項給 1 px 透明框（`border border-transparent`），
+ * 選取時尺寸不變。九宮格位置（AnchorPicker、AnchorGrid）用它；Segmented 用 `data-[state=on]:` 的同一組（Segmented.tsx 的 SEGMENT_ON）。
+ * 工具自己寫的單選按鈕組也可以用（例：`cn('border border-transparent', on ? RAISED_SELECTED : 'text-muted')`）。
+ */
+export const RAISED_SELECTED = 'border-accent bg-surface-raised font-bold text-accent shadow-1';
+
+/**
+ * 區塊標題（Section 的標題、和 Section 同一層的卡片標題：ExportPanel、TextOutputPanel、PostEditor）：14 px、700
+ * （2026-12-13 介面質感第二批；以前 13 px、600，和欄位標籤 13 px、500 幾乎分不出來）。欄位標籤照舊。
+ */
+export const SECTION_TITLE_CLASS = 'text-base font-bold text-fg';

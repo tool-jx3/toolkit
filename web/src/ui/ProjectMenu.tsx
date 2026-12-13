@@ -134,6 +134,12 @@ export interface ProjectMenuProps<T> {
    */
   statusText?: ReactNode;
   /**
+   * 狀態膠囊的點的顏色（2026-12-13 介面質感第二批）：success＝綠（已存好）、warning＝琥珀（存不了）、neutral＝灰。
+   * 不給時：讀取／準備專案檔中＝主色、給了 statusText＝warning（各工具的 statusText 幾乎都是「自動儲存失敗」）、
+   * 存過（savedAt）＝success、還沒存過＝neutral。statusText 不是失敗訊息的工具（height-board）自己給。
+   */
+  statusTone?: 'success' | 'warning' | 'neutral';
+  /**
    * 開啟時選檔視窗接受的類型（預設：有 getFiles 時 .zip 與 .json，否則 .json）。
    * 只有部分專案檔帶附加檔案（getFiles 依設定給或不給）時，用它讓兩種都能開（loading-maker 移植時新增）。
    */
@@ -188,6 +194,14 @@ export function ProjectMenuItem({
   );
 }
 
+/** 狀態膠囊的點：存好了綠、存不了琥珀、處理中主色、還沒存灰 */
+const STATUS_DOT = {
+  success: 'bg-success',
+  warning: 'bg-warning',
+  neutral: 'bg-muted',
+  busy: 'bg-accent',
+} as const;
+
 const time = (ms: number) =>
   new Date(ms).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
 
@@ -220,6 +234,7 @@ export function ProjectMenu<T>({
   resetDisabled,
   openDisabled,
   statusText,
+  statusTone,
   openAccept,
   onForeignFile,
   pending,
@@ -389,11 +404,23 @@ export function ProjectMenu<T>({
     }
   };
 
+  const tone =
+    busy !== null
+      ? 'busy'
+      : statusText !== undefined
+        ? (statusTone ?? 'warning')
+        : (statusTone ?? (savedAt ? 'success' : 'neutral'));
   return (
     <div className={cn('flex items-center gap-2', className)}>
       {/* 等寬數字：時間變了寬度也不變，左邊的復原／重做不會跟著左右移（網站用的 Noto Sans TC 數字本來就等寬，
-          Inter 這類數字不等寬的後備字型才看得出差別；2026-12-10） */}
-      <span role="status" className="hidden text-xs text-muted tabular-nums sm:inline">
+          Inter 這類數字不等寬的後備字型才看得出差別；2026-12-10）。
+          「點＋短字」的小膠囊（2026-12-13 介面質感第二批）：字照舊，點的顏色是狀態；窄畫面（< 640 px）照舊不顯示 */}
+      <span
+        role="status"
+        data-tone={tone}
+        className="hidden items-center gap-1.5 rounded-xl border border-border bg-surface-2 px-2 py-0.5 text-xs text-muted tabular-nums sm:inline-flex"
+      >
+        <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', STATUS_DOT[tone])} />
         {busy === 'open'
           ? '讀取專案檔中…'
           : busy === 'save'

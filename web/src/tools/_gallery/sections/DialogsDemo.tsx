@@ -16,12 +16,15 @@ import {
   ContextMenu,
   type ContextMenuState,
   CopyDiagnostics,
+  cn,
   contextMenuPoint,
   Dialog,
   DialogClose,
+  Eyebrow,
   GroupTabs,
   Kbd,
   Notice,
+  SECTION_TITLE_CLASS,
   Section,
   ShortcutHelp,
   SizeBadge,
@@ -303,6 +306,15 @@ export function DialogsDemo() {
           格數 <SizeBadge width={30} height={20} unit="格" />
           倍率 <SizeBadge>×2.5</SizeBadge>
         </p>
+      </Section>
+      <Section title="小標 Eyebrow">
+        <div className="flex flex-col gap-1" data-testid="gallery-eyebrow">
+          <Eyebrow>步驟 1／3・選範本</Eyebrow>
+          <p className={cn('m-0', SECTION_TITLE_CLASS)}>要從哪一種版面開始？</p>
+          <p className="m-0 text-xs text-muted">
+            小標在上、區塊標題在中間、說明在下，三層一眼分得出來。
+          </p>
+        </div>
       </Section>
       <Section title="右鍵選單 ContextMenu">
         <button

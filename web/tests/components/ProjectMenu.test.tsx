@@ -519,4 +519,46 @@ describe('ProjectMenu', () => {
     expect(status.getAttribute('role')).toBe('status');
     expect(status.className.split(' ')).toContain('tabular-nums');
   });
+
+  it('自動存檔狀態是「點＋短字」的膠囊：字照舊，點的顏色是狀態（2026-12-13 介面質感第二批）', () => {
+    const menu = (props: Partial<Parameters<typeof ProjectMenu>[0]>) => (
+      <UiProvider>
+        <ProjectMenu
+          toolId="demo"
+          getData={() => ({})}
+          onLoad={() => {}}
+          onReset={() => {}}
+          {...props}
+        />
+      </UiProvider>
+    );
+    const dot = (status: HTMLElement) => status.querySelector('[aria-hidden]') as HTMLElement;
+    const { rerender } = render(menu({}));
+    let status = screen.getByRole('status');
+    /* 字和以前一樣（點是空的、aria-hidden，不改文字也不改螢幕閱讀器念的） */
+    expect(status.textContent).toBe('設定會自動儲存');
+    expect(status.dataset.tone).toBe('neutral');
+    expect(dot(status).className).toContain('bg-muted');
+    /* 膠囊：圓角、細框、淡底；窄畫面（< 640 px）照舊不顯示 */
+    expect(status.className.split(' ')).toEqual(
+      expect.arrayContaining(['hidden', 'sm:inline-flex', 'rounded-xl', 'border', 'bg-surface-2']),
+    );
+
+    rerender(menu({ savedAt: Date.UTC(2026, 11, 13, 3, 11) }));
+    status = screen.getByRole('status');
+    expect(status.textContent).toMatch(/^已自動儲存（\d\d:\d\d）$/);
+    expect(status.dataset.tone).toBe('success');
+    expect(dot(status).className).toContain('bg-success');
+
+    /* 工具給的 statusText 幾乎都是「自動儲存失敗」：不給 statusTone 時是 warning */
+    rerender(menu({ savedAt: Date.now(), statusText: '自動儲存失敗' }));
+    status = screen.getByRole('status');
+    expect(status.textContent).toBe('自動儲存失敗');
+    expect(status.dataset.tone).toBe('warning');
+    expect(dot(status).className).toContain('bg-warning');
+
+    /* statusText 不是失敗訊息時自己給（height-board） */
+    rerender(menu({ statusText: '已自動儲存（12:00）', statusTone: 'success' }));
+    expect(screen.getByRole('status').dataset.tone).toBe('success');
+  });
 });
