@@ -5,8 +5,8 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { ensureFont } from '@/core/fonts';
-import type { Doc } from './model';
-import { hintLines, sheetRules } from './puzzle';
+import { type Doc, SIDES } from './model';
+import { hintLines, sheetPlay } from './puzzle';
 import { S } from './strings';
 
 export const useFontTick = create<{ tick: number }>(() => ({ tick: 0 }));
@@ -25,8 +25,10 @@ function sheetText(d: Doc): string {
     ...d.traces.flat(),
     ...S.emblems,
     ...Object.values(S.planLabels),
-    ...sheetRules(d, 0),
-    ...sheetRules(d, 1),
+    ...SIDES.flatMap((side) => {
+      const p = sheetPlay(d, side);
+      return [p.role, ...p.cycle, p.loop, p.example, p.note];
+    }),
     ...hintLines(d),
     S.sheet.reads([1, 2, 3]),
     S.sheet.gm(d.answer),

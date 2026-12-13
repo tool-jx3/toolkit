@@ -11,7 +11,7 @@
 
 使用者 2026-12-13 上傳 KIIN「ふたりの異時図（Dual Atlas）」LITE v1.2.6，說「加入這個」，選「新工具，三批全做」，名稱「雙時代地圖謎題」（`era-map-puzzle`，G6）：
 
-- 第一批 2026-12-13 做完（`status: 'next'`，等對等驗證；規格 [specs/era-map-puzzle.md](specs/era-map-puzzle.md) 1.1～1.11、D1～D30）。還沒做的是第二、三批：
+- 第一批 2026-12-13 做完（`status: 'next'`，等對等驗證；規格 [specs/era-map-puzzle.md](specs/era-map-puzzle.md) 1.1～1.11、D1～D31）。還沒做的是第二、三批：
 - 第二批：PL 用的 HTML（號碼鎖、解鎖演出、各自的結局）、PL 與 GM 的 ZIP、帶團進行與診斷、兩圖比較、解決後的 HTML。
 - 第三批：紙質與老化、跨時代的痕跡、UV 隱形墨水、CCFOLIA 每人一個房間（原作的檔裡沒有這段程式，要自己設計、等使用者核對）、從 floor-plan 帶事件前與事件後兩張圖過來。
 

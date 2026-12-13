@@ -34,7 +34,7 @@ import {
   reshuffleRoute,
   routeSteps,
   seededRand,
-  sheetRules,
+  sheetPlay,
   simulateRoute,
 } from '../../src/tools/era-map-puzzle/puzzle';
 import { blankDoc, firstSample, SAMPLES } from '../../src/tools/era-map-puzzle/samples';
@@ -219,7 +219,7 @@ describe('檢算（3.5）', () => {
     d.answer = '12';
     d.title = ' ';
     d.eras[1] = '';
-    d.rooms[0][3] = '檔案 室';
+    d.rooms[0][3] = '修復 工作室';
     d.clue = 'trace';
     const c = checkPuzzle(d);
     const codes = c.issues.filter((x) => x.level === 'error').map((x) => x.code);
@@ -227,6 +227,12 @@ describe('檢算（3.5）', () => {
     expect(c.badPlaces.has(0)).toBe(true);
     expect(c.badPlaces.has(3)).toBe(true);
     expect(c.verified).toBe(false);
+    /* 訊息寫出是哪一個 */
+    const msg = (code: string) => c.issues.find((x) => x.code === code)?.message ?? '';
+    expect(msg('answer')).toContain('「12」');
+    expect(msg('era')).toContain('B');
+    expect(msg('rooms')).toContain('「修復工作室」（地點 1、4）');
+    expect(msg('traces')).toContain('地點 1');
     /* 錯誤排在提醒前面 */
     const levels = c.issues.map((x) => x.level);
     expect(
@@ -242,6 +248,10 @@ describe('檢算（3.5）', () => {
     const codes = c.issues.map((x) => x.code);
     expect(codes).toContain('outside');
     expect(codes).toContain('overlap');
+    /* 一種問題一則，寫出地點 */
+    expect(codes.filter((x) => x === 'overlap')).toHaveLength(1);
+    expect(c.issues.find((x) => x.code === 'outside')?.message).toContain('地點 1');
+    expect(c.issues.find((x) => x.code === 'overlap')?.message).toContain('地點 2 和 3');
     expect([...c.badPins[0]].sort()).toEqual([0, 1, 2]);
     expect([...c.badPins[1]].sort()).toEqual([0, 1, 2]);
     /* 各自移動時只標那一邊 */
@@ -267,6 +277,10 @@ describe('檢算（3.5）', () => {
     d.title = '密碼是 27-19 的房間';
     let codes = checkPuzzle(d).issues.map((x) => x.code);
     expect(codes).toEqual(expect.arrayContaining(['small', 'oneImage', 'answerShown']));
+    const issues = checkPuzzle(d).issues;
+    expect(issues.find((x) => x.code === 'small')?.message).toContain('60%');
+    expect(issues.find((x) => x.code === 'oneImage')?.message).toContain('地圖 B');
+    expect(issues.find((x) => x.code === 'answerShown')?.message).toContain('標題');
     d.map.images = [
       { id: 'a1', name: 'a.png', width: 1600, height: 1000 },
       { id: 'b1', name: 'b.png', width: 1000, height: 1000 },
@@ -276,13 +290,17 @@ describe('檢算（3.5）', () => {
     d.traces[1][4] = '舊1';
     codes = checkPuzzle(d).issues.map((x) => x.code);
     expect(codes).toEqual(expect.arrayContaining(['aspect', 'sameTrace', 'traceMeaning']));
+    expect(checkPuzzle(d).issues.find((x) => x.code === 'sameTrace')?.message).toContain(
+      '「舊1」同時是 A 地點 2 和 B 地點 5',
+    );
     expect(checkPuzzle(d).errors).toBe(0);
   });
 
   it('房間名超過 7 個字時提醒字太小', () => {
     const d = firstSample();
     d.rooms[1][2] = '一二三四五六七八';
-    expect(checkPuzzle(d).issues.map((x) => x.code)).toContain('small');
+    const small = checkPuzzle(d).issues.find((x) => x.code === 'small');
+    expect(small?.message).toContain('「一二三四五六七八」有 8 個字');
   });
 });
 
@@ -310,17 +328,36 @@ describe('配合圖片排列（3.6）', () => {
   });
 });
 
-describe('地圖上的規則與提示（3.8）', () => {
-  it('先開口的人寫起點的房間，另一個人寫等待', () => {
+describe('地圖上的玩法與提示（3.8）', () => {
+  it('先開口的人的那一張寫起點的房間，另一張寫等對方；四格流程、例子跟著線索的種類', () => {
     const d = firstSample();
-    const [a] = sheetRules(d, 0);
-    const [b] = sheetRules(d, 1);
-    expect(a).toContain(d.rooms[0][d.order[0]]);
-    expect(a).toContain('紋章');
-    expect(b).toContain('等 A');
-    expect(hintLines(d)[2]).toContain(d.rooms[1][d.order[0]]);
+    const a = sheetPlay(d, 0);
+    const b = sheetPlay(d, 1);
+    expect(a.role).toContain(d.rooms[0][d.order[0]]);
+    expect(a.role).toContain('紋章');
+    expect(b.role).toContain('由 A 起頭');
+    expect(a.cycle).toHaveLength(4);
+    expect(a.cycle.join('')).toContain('「下一個」');
+    expect(a.example).toContain('王冠');
+    expect(a.note).toContain('湊滿 4 位');
+    d.clue = 'trace';
+    expect(sheetPlay(d, 0).cycle[0]).toContain('痕跡');
+  });
+
+  it('4 段提示：誰念、自己的圖、線索、起點（最後一段可以自己寫）', () => {
+    const d = firstSample();
+    const h = hintLines(d);
+    expect(h).toHaveLength(4);
+    expect(h[0]).toContain('B 念第 1 位');
+    expect(h[1]).toContain('「下一個」');
+    expect(h[2]).toContain('紋章');
+    expect(h[2]).not.toContain('擺得不一樣');
+    expect(h[3]).toContain(d.rooms[0][d.order[0]]);
+    expect(h[3]).toContain(d.rooms[1][d.order[0]]);
+    d.pins.b = copyPins(defaultPins());
+    expect(hintLines(d)[2]).toContain('擺得不一樣');
     d.story.hint = '看看鐘';
-    expect(hintLines(d)[2]).toBe('看看鐘');
+    expect(hintLines(d)[3]).toBe('看看鐘');
   });
 });
 
@@ -400,14 +437,34 @@ describe('讀回的整理（3.1）', () => {
 });
 
 describe('GM 台本（3.10）', () => {
-  it('寫了答案、開始、每一步、對照、提示、結局、備忘', () => {
+  it('段落依序是備忘、一覽、開場、每一步、卡住時、結束後', () => {
     const d = SAMPLES[1].make();
     const text = scriptText(d, 'ABCDE');
     expect(text).toContain('FILE ABCDE');
-    expect(text).toContain(`答案　${d.answer}`);
+    expect(text).toContain(`答案：${d.answer}（5 位）`);
+    const heads = [
+      '【GM 備忘】',
+      '【一覽：六組地點與路線】',
+      '【開場】',
+      '【每一步】',
+      '【卡住時】',
+      '【結束後】',
+    ];
+    const at = heads.map((h) => text.indexOf(h));
+    expect(at.every((x) => x >= 0)).toBe(true);
+    expect([...at].sort((x, y) => x - y)).toEqual(at);
+    /* 一覽：每一組一行，路線上的寫第幾位、誰念、數字 */
     for (const st of routeSteps(d))
-      expect(text).toContain(`${st.k + 1}. ${st.side ? 'B' : 'A'}　${d.rooms[st.side][st.place]}`);
-    expect(text).toContain('■ 地點的對照　A ⇄ B');
+      expect(text).toContain(
+        `地點 ${st.place + 1}｜A ${d.rooms[0][st.place]}｜B ${d.rooms[1][st.place]}｜`,
+      );
+    expect(text).toContain(`第 1 位：A 念 ${d.answer[0]}`);
+    /* 每一步：誰找到哪一間、念什麼 */
+    for (const st of routeSteps(d))
+      expect(text).toContain(
+        `第 ${st.k + 1} 位　${st.side ? 'B' : 'A'} 找到「${d.rooms[st.side][st.place]}」→ 念「${st.digit}」`,
+      );
+    for (const h of hintLines(d)) expect(text).toContain(h);
     for (const e of d.story.endings) expect(text).toContain(e);
     expect(text).toContain(d.story.notes);
     expect(text).not.toContain('\r');

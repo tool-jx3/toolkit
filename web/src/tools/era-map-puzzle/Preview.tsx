@@ -20,7 +20,7 @@ import { TrialDialog } from './TrialDialog';
 function ScriptSection({ blocked }: { blocked: boolean }) {
   const d = useDoc((s) => s.data);
   const toast = useToast();
-  const text = useMemo(() => scriptText(d), [d]);
+  const text = useMemo(() => (blocked ? '' : scriptText(d)), [d, blocked]);
   return (
     <Section
       title={S.script.title}
@@ -28,7 +28,6 @@ function ScriptSection({ blocked }: { blocked: boolean }) {
       description={S.script.lead}
       defaultOpen={false}
     >
-      {blocked ? <p className="m-0 text-xs text-danger">{S.check.blocked}</p> : null}
       <div className="flex flex-wrap gap-2">
         <Button
           icon={<Download />}
@@ -58,14 +57,21 @@ function ScriptSection({ blocked }: { blocked: boolean }) {
           {S.script.copy}
         </Button>
       </div>
-      <section aria-label={S.script.preview} className="min-w-0">
-        <pre
-          className="m-0 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-surface-2 p-2 text-xs text-fg"
-          data-testid="script-preview"
-        >
-          {text}
-        </pre>
-      </section>
+      {/* 有錯誤時台本對不上答案：不顯示內容，只說明原因（規格 F73） */}
+      {blocked ? (
+        <p className="m-0 text-xs text-danger" data-testid="script-blocked">
+          {S.script.previewBlocked}
+        </p>
+      ) : (
+        <section aria-label={S.script.preview} className="min-w-0">
+          <pre
+            className="m-0 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-md border border-border bg-surface-2 p-2 text-xs text-fg"
+            data-testid="script-preview"
+          >
+            {text}
+          </pre>
+        </section>
+      )}
     </Section>
   );
 }

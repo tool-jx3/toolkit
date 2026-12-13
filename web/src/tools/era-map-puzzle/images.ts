@@ -31,7 +31,8 @@ export interface AddResult {
   /** 放上的圖（A、B）；只換一邊時另一邊是 undefined */
   images: [MapImage | undefined, MapImage | undefined];
   failed: string[];
-  tooMany: boolean;
+  /** 選太多張時是選了幾張（沒有超過時是 0） */
+  tooMany: number;
   notPersisted: boolean;
 }
 
@@ -60,7 +61,7 @@ async function loadNow<R>(
   const usable = files.filter(isMapImageFile);
   const failed = files.filter((f) => !isMapImageFile(f)).map((f) => f.name);
   const take = target === 'both' ? usable.slice(0, 2) : usable.slice(0, 1);
-  const tooMany = usable.length > take.length;
+  const tooMany = usable.length > take.length ? usable.length : 0;
   const ordered = take.length === 2 ? orderForSides([take[0], take[1]]) : take;
   const loaded: MapImage[] = [];
   let notPersisted = false;

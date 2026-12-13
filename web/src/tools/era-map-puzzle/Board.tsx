@@ -45,7 +45,7 @@ import {
   homePin,
   pinsOf,
   readsOf,
-  sheetRules,
+  sheetPlay,
 } from './puzzle';
 import { type Ctx, drawCards, drawSheetBase, type MapBitmap } from './render';
 import { patchView, type ShowMode, useDoc, useView, viewNow } from './store';
@@ -155,7 +155,7 @@ export function Board({ toolbarExtra }: { toolbarExtra?: ReactNode }) {
         puzzle.map.images[s]?.id ?? '',
         image ? 1 : 0,
         puzzle.map.tint,
-        sheetRules(puzzle, s),
+        sheetPlay(puzzle, s),
         readsOf(puzzle, s),
         tick,
         res,

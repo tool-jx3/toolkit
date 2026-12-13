@@ -1,6 +1,6 @@
 /**
  * 畫一張地圖（規格 3.8）：整張 1440 × 1656——上面是時代的標記、時代名、FILE 代碼、沙漏與標題，中間是地圖
- * （內建平面圖或自己的圖＋疊色）與 6 張地點牌，下面是 4 行規則與頁尾（念第幾位）。
+ * （內建平面圖或自己的圖＋疊色）與 6 張地點牌，下面是玩法（角色、四格流程、例子、小字）與頁尾（念第幾位）。
  * 解答圖另外把路線經過的牌框起來、標上順序。預覽、試玩、匯出都用這裡。
  *
  * 分成「底」（牌以外的全部；預覽時快取）與「牌」（拖曳時每一格重畫）。
@@ -29,7 +29,7 @@ import {
   fileCodeOf,
   readsOf,
   routeSteps,
-  sheetRules,
+  sheetPlay,
 } from './puzzle';
 import { S } from './strings';
 import { type SheetColors, sheetColors } from './themes';
@@ -84,6 +84,21 @@ function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: numb
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
+}
+
+/** 實心的小三角箭頭（尖端在 x, y；angle 0 朝右） */
+function arrowHead(ctx: Ctx, x: number, y: number, angle: number, color: string) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-14, -9);
+  ctx.lineTo(-14, 9);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
 }
 
 /** 沙漏：A（現在）的沙大多落在下面，B（過去）的大多還在上面 */
@@ -245,36 +260,92 @@ export function drawSheetBase(
   });
   /* 地圖 */
   drawMapArea(ctx, d, side, image, c);
-  /* 規則 */
-  const [start, ...rest] = sheetRules(d, side);
+  /* 玩法：這一張的角色、四格的流程（繞回第 1 格＝換對方）、例子、小字 */
+  const play = sheetPlay(d, side);
   ctx.fillStyle = c.panel;
-  ctx.fillRect(58, 1188, 1324, 108);
+  roundRect(ctx, 58, 1176, 1324, 82, 14);
+  ctx.fill();
   ctx.strokeStyle = c.muted;
   ctx.lineWidth = 2;
-  ctx.strokeRect(58, 1188, 1324, 108);
-  ctx.fillStyle = c.accent;
-  ctx.fillRect(58, 1188, 12, 108);
-  put(ctx, start, 96, 1242, {
+  ctx.stroke();
+  put(ctx, play.role, SW / 2, 1218, {
     face: (px) => FACES.sans(700, px),
-    px: 42,
+    px: 38,
     color: c.accent,
-    max: 1262,
+    max: 1260,
+    align: 'center',
   });
-  rest.forEach((line, k) => {
-    const yy = 1362 + k * 76;
+  const chipW = 286;
+  const chipGap = (1324 - chipW * 4) / 3;
+  const chipTop = 1290;
+  const chipH = 64;
+  const chipX = (k: number) => 58 + k * (chipW + chipGap);
+  play.cycle.forEach((text, k) => {
+    const x = chipX(k);
     ctx.strokeStyle = c.line;
     ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(88, yy, 21, 0, Math.PI * 2);
+    roundRect(ctx, x, chipTop, chipW, chipH, chipH / 2);
     ctx.stroke();
-    put(ctx, String(k + 1), 88, yy + 1, {
+    /* 編號壓在框的上緣 */
+    ctx.fillStyle = c.bg;
+    ctx.beginPath();
+    ctx.arc(x + chipW / 2, chipTop, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    put(ctx, String(k + 1), x + chipW / 2, chipTop + 1, {
       face: (px) => FACES.mono(600, px),
-      px: 26,
+      px: 22,
       color: c.line,
-      max: 30,
+      max: 26,
       align: 'center',
     });
-    put(ctx, line, 128, yy, { face: (px) => FACES.sans(500, px), px: 38, color: c.ink, max: 1250 });
+    put(ctx, text, x + chipW / 2, chipTop + chipH / 2 + 4, {
+      face: (px) => FACES.sans(600, px),
+      px: 27,
+      color: c.ink,
+      max: chipW - 30,
+      align: 'center',
+    });
+    if (k < 3) arrowHead(ctx, x + chipW + chipGap / 2 + 6, chipTop + chipH / 2, 0, c.line);
+  });
+  /* 第 4 格繞回第 1 格 */
+  const loopY = chipTop + chipH + 30;
+  const loopL = chipX(0) + chipW / 2;
+  const loopR = chipX(3) + chipW / 2;
+  ctx.strokeStyle = c.line;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([10, 8]);
+  ctx.beginPath();
+  ctx.moveTo(loopR, chipTop + chipH);
+  ctx.lineTo(loopR, loopY);
+  ctx.lineTo(loopL, loopY);
+  ctx.lineTo(loopL, chipTop + chipH + 10);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  arrowHead(ctx, loopL, chipTop + chipH + 6, -Math.PI / 2, c.line);
+  ctx.font = FACES.sans(600, 24);
+  const loopW = ctx.measureText(play.loop).width + 28;
+  ctx.fillStyle = c.bg;
+  ctx.fillRect(SW / 2 - loopW / 2, loopY - 16, loopW, 32);
+  put(ctx, play.loop, SW / 2, loopY, {
+    face: (px) => FACES.sans(600, px),
+    px: 24,
+    color: c.line,
+    max: 200,
+    align: 'center',
+  });
+  put(ctx, play.example, 66, 1446, {
+    face: (px) => FACES.sans(500, px),
+    px: 31,
+    color: c.ink,
+    max: SW - 132,
+  });
+  put(ctx, play.note, SW / 2, 1514, {
+    face: (px) => FACES.sans(500, px),
+    px: 26,
+    color: c.line,
+    max: SW - 132,
+    align: 'center',
   });
   /* 頁尾 */
   ctx.strokeStyle = c.line;

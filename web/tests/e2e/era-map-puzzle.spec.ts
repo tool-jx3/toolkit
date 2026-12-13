@@ -5,7 +5,7 @@
  * - 路線：手動指定、重新洗牌；
  * - 地點牌：拖曳（連動、各自移動）、吸附原位與 Alt、方向鍵連按一步復原、大小、重設；
  * - 自己的圖（兩張各用一張、配合圖片排列、長寬比的提醒）、專案檔 ZIP；
- * - 試玩走完一遍、看正解位置；匯出（地圖、解答圖、GM 整組 ZIP、50%）、GM 台本；範例與空白題目；
+ * - 試玩走完一遍、顯示正確的牌；匯出（地圖、解答圖、GM 整組 ZIP、50%）、GM 台本；範例與空白題目；
  * - 390／360／320 寬沒有橫向捲動；視覺基準 1280、390。
  */
 import { readFileSync } from 'node:fs';
@@ -140,13 +140,19 @@ test('答案：全形與連字號自動整理；錯誤時停用匯出與試玩�
   await answer.fill('12');
   await answer.blur();
   await expect(page.getByTestId('check-status')).toHaveText('要修正');
-  await expect(check(page)).toContainText('答案要是 3～6 位數字');
+  await expect(check(page)).toContainText('答案「12」不是 3～6 位的數字');
   await expect(page.getByTestId('trial-open')).toBeDisabled();
   await expect(exportPanel(page).getByRole('button', { name: /^匯出 / })).toBeDisabled();
+  /* GM 台本：有錯誤時不顯示內容，只說明原因 */
+  await page.getByRole('button', { name: 'GM 台本' }).click();
+  await expect(page.getByTestId('script-blocked')).toBeVisible();
+  await expect(page.getByTestId('script-preview')).toHaveCount(0);
+  await expect(page.getByTestId('script-download')).toBeDisabled();
   /* 房間名重複：前往要修的地方切到「地點」並聚焦 */
   await answer.fill('5555');
   await tab(page, '地點').click();
-  await page.getByLabel('B 的房間名（地點 3）').fill('書 房');
+  await page.getByLabel('B 的房間名（地點 3）').fill('縫紉 間');
+  await expect(check(page)).toContainText('B 有兩間都叫「縫紉間」（地點 1、3）');
   await expect(page.locator('[data-place="0"]')).toHaveAttribute('data-bad', 'true');
   await tab(page, '出題').click();
   await page.getByTestId('go-fix').click();
@@ -160,14 +166,14 @@ test('線索：時之痕跡要寫痕跡；只看位置一定連動、各自移�
 }) => {
   const errors = await open(page);
   await page.getByRole('radio', { name: '時之痕跡' }).click();
-  await expect(check(page)).toContainText('A 的痕跡有空白或重複');
+  await expect(check(page)).toContainText('A 的地點 1 還沒有痕跡');
   await tab(page, '地點').click();
   for (let i = 0; i < 6; i++) {
     await page.getByLabel(`A 的痕跡（地點 ${i + 1}）`).fill(`舊東西${i}`);
     await page.getByLabel(`B 的痕跡（地點 ${i + 1}）`).fill(`新東西${i}`);
   }
   await expect(check(page)).toHaveAttribute('data-errors', '0');
-  await expect(check(page)).toContainText('時之痕跡要靠推理配對');
+  await expect(check(page)).toContainText('兩邊的痕跡能不能配成對要靠玩家推理');
   /* 各自移動之後換成只看位置：問要留哪一邊 */
   await tab(page, '地圖').click();
   await page.getByRole('radio', { name: '各自移動' }).click();
@@ -242,11 +248,22 @@ test('地點牌：拖曳連動、吸附原位與 Alt、各自移動、方向鍵�
   await page.getByRole('radio', { name: '兩邊連動' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: '用 A 的位置' }).click();
   await expect(board(page)).toHaveAttribute('data-linked', 'true');
+  /* 牌的大小：滑桿上用鍵盤連按＝一步復原，照按鍵的時間（處理得晚也一樣；F06） */
+  const sizeSlider = page.getByRole('slider', { name: '牌的大小' });
+  await sizeSlider.focus();
+  await holdKey(page, 'ArrowLeft', { n: 4, gapMs: 1100 });
+  await expect(board(page)).toHaveAttribute('data-size', '96');
+  await sizeSlider.blur();
+  const sizeBack = await undoCount(
+    page,
+    async () => (await board(page).getAttribute('data-size')) === '100',
+  );
+  expect(sizeBack).toBe(1);
   /* 牌的大小、重設配置 */
   await page.getByRole('spinbutton', { name: '牌的大小' }).fill('60');
   await page.getByRole('spinbutton', { name: '牌的大小' }).press('Enter');
   await expect(board(page)).toHaveAttribute('data-size', '60');
-  await expect(check(page)).toContainText('有比較小的字');
+  await expect(check(page)).toContainText('牌只有 60%');
   await page.getByRole('button', { name: '重設配置' }).click();
   await expect(board(page)).toHaveAttribute('data-size', '100');
   expect((await pins(page))[0]).toEqual(start[0]);
@@ -269,7 +286,7 @@ test('自己的圖：兩張各用一張、配合圖片排列、長寬比提醒�
   const size = Number(await board(page).getAttribute('data-size'));
   expect(size).toBeGreaterThanOrEqual(48);
   expect(size).toBeLessThanOrEqual(70);
-  await expect(check(page)).toContainText('兩張圖的長寬比不同');
+  await expect(check(page)).toContainText('兩張圖的寬高比一張 1.78、一張 0.75');
   await expect(check(page)).toHaveAttribute('data-errors', '0');
   await page.getByRole('button', { name: '對調 A、B 的圖' }).click();
   await expect(page.getByTestId('image-A')).toContainText('house_B.png');
@@ -302,33 +319,41 @@ test('自己的圖：兩張各用一張、配合圖片排列、長寬比提醒�
   expect(errors).toEqual([]);
 });
 
-test('試玩：照步驟點牌湊出答案、點錯時提示、看正解位置（F60、F61）', async ({ page }) => {
+test('試玩：照步驟點牌湊出答案、點錯時提示、顯示正確的牌（F60、F61）', async ({ page }) => {
   const errors = await open(page);
   await page.getByTestId('trial-open').click();
   const dlg = page.getByRole('dialog');
   const sheet = dlg.getByTestId('trial-sheet');
-  /* 範例 1：A 先開口（休息區）→ B 兒童房 2 → A 售票處 7 → B 廚房 1 → A 檔案室 9 */
+  /* 範例 1：A 先開口（休息區）→ B 兒童房 2 → A 售票處 7 → B 閣樓 1 → A 修復工作室 9 */
   await expect(sheet).toHaveAttribute('data-side', 'A');
   await expect(dlg.getByTestId('trial-heading')).toHaveText('休息區');
-  await sheet.getByRole('button', { name: 'A 的「檔案室」' }).click();
-  await expect(dlg.getByTestId('trial-feedback')).toHaveText('不是這一間，再看一次線索。');
+  await sheet.getByRole('button', { name: 'A 的「修復工作室」' }).click();
+  await expect(dlg.getByTestId('trial-feedback')).toHaveText('這張牌對不上，換一張試試。');
   await sheet.getByRole('button', { name: 'A 的「休息區」' }).click();
-  await expect(dlg.getByTestId('trial-feedback')).toContainText('羽毛');
+  await expect(dlg.getByTestId('trial-feedback')).toHaveText(
+    '你對 B 說：「休息區」那間的紋章是「羽毛」。',
+  );
+  await expect(dlg.getByTestId('trial-next')).toHaveText('交給 B');
   const path: [string, string][] = [
     ['B', '兒童房'],
     ['A', '售票處'],
-    ['B', '廚房'],
-    ['A', '檔案室'],
+    ['B', '閣樓'],
+    ['A', '修復工作室'],
   ];
   for (const [side, room] of path) {
     await dlg.getByTestId('trial-next').click();
     await expect(sheet).toHaveAttribute('data-side', side);
-    if (room === '廚房') {
+    if (room === '閣樓') {
       await dlg.getByTestId('trial-reveal').click();
-      await expect(dlg.getByTestId('trial-feedback')).toHaveText('正解是「廚房」。');
+      await expect(dlg.getByTestId('trial-feedback')).toHaveText('是「閣樓」這張。');
     }
     await sheet.getByRole('button', { name: `${side} 的「${room}」` }).click();
+    if (room === '兒童房')
+      await expect(dlg.getByTestId('trial-feedback')).toHaveText(
+        '念出「2」。接著你對 A 說：「麻將間」那間的紋章是「鈴鐺」。',
+      );
   }
+  await expect(dlg.getByTestId('trial-feedback')).toHaveText('念出「9」，4 位都湊齊了。');
   await expect(dlg.getByTestId('trial-digits')).toHaveText('2 7 1 9');
   await dlg.getByTestId('trial-next').click();
   await expect(dlg.getByTestId('trial-code')).toHaveText('2719');
@@ -388,8 +413,9 @@ test('匯出：A、B 的地圖（全尺寸、50%）、解答圖、GM 整組 ZIP�
     ].sort(),
   );
   const script = strFromU8(entries[`GM/GM台本_${code}.txt`]);
-  expect(script).toContain('答案　2719');
-  expect(script).toContain('1. B　兒童房　〔羽毛〕　＝ 2　→　B　客廳　〔鈴鐺〕');
+  expect(script).toContain('答案：2719（4 位）');
+  expect(script).toContain('第 1 位　B 找到「兒童房」→ 念「2」');
+  expect(script).toContain('　　下一個是「麻將間」，B 說：「麻將間」的紋章是「鈴鐺」。');
   /* GM 台本的下載 */
   await page.getByRole('button', { name: 'GM 台本' }).click();
   const txt = await download(page, () => page.getByTestId('script-download').click());
@@ -410,14 +436,14 @@ test('範例與空白題目；重新整理後還原（F05、F08）', async ({ pa
   await expect(page.getByTestId('steps').getByRole('button')).toHaveCount(5);
   await page.reload();
   await expect(page.getByLabel('標題')).toHaveValue('舊宿舍的門禁時間');
-  await loadExample(page, /山線小站的時刻表/);
+  await loadExample(page, /山線小站的電報機/);
   await expect(page.getByTestId('steps').getByRole('button')).toHaveCount(6);
   await expect(board(page)).toHaveAttribute('data-linked', 'true');
   await loadExample(page, /空白題目/);
   await expect(page.getByLabel('標題')).toHaveValue('');
   await expect(page.getByTestId('check-status')).toHaveText('要修正');
   await page.keyboard.press('Control+z');
-  await expect(page.getByLabel('標題')).toHaveValue('山線小站的時刻表');
+  await expect(page.getByLabel('標題')).toHaveValue('山線小站的電報機');
   expect(errors).toEqual([]);
 });
 

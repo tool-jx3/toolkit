@@ -11,6 +11,7 @@ import {
   MapPinned,
   RotateCcw,
 } from 'lucide-react';
+import { useRef } from 'react';
 import { useAssetImage } from '@/core/assets';
 import { pickFiles } from '@/core/files';
 import {
@@ -30,6 +31,7 @@ import {
   arrangePins,
   backHome,
   clearImages,
+  keySlider,
   linkPins,
   removeImage,
   resetPins,
@@ -60,12 +62,75 @@ import { gesture, patchView, useDoc, useView } from './store';
 import { S } from './strings';
 import { themePair } from './themes';
 
+/** 滑桿上算「鍵盤調整」的鍵（同 Radix 滑桿與數字欄會改值的鍵；Enter 確定打的數字不算） */
+const STEP_KEYS = new Set([
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'ArrowDown',
+  'PageUp',
+  'PageDown',
+  'Home',
+  'End',
+]);
+
+/**
+ * 地點牌大小、疊色的滑桿（規格 F06）：拖曳照舊放開才記一步；鍵盤調整記下按鍵的時間，交給 keySlider 併成一步。
+ * 按鍵在捕捉階段記時間、改值時用掉，冒泡回來時清掉（沒有改值的那一下，例如已經在邊上）。
+ */
+function UndoSlider({
+  name,
+  value,
+  min,
+  max,
+  apply,
+}: {
+  name: 'size' | 'tint';
+  value: number;
+  min: number;
+  max: number;
+  apply: (v: number) => void;
+}) {
+  const keyAt = useRef<number | null>(null);
+  const live = gesture.live(apply);
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: 只記下滑桿與數字欄上按鍵的時間（鍵盤操作在裡面的控制項）
+    <div
+      className="min-w-0"
+      onKeyDownCapture={(e) => {
+        keyAt.current = STEP_KEYS.has(e.key) ? e.timeStamp : null;
+      }}
+      onKeyDown={() => {
+        keyAt.current = null;
+      }}
+      onPointerDownCapture={() => {
+        keyAt.current = null;
+        useDoc.endRepeat();
+      }}
+    >
+      <Slider
+        value={value}
+        min={min}
+        max={max}
+        unit="%"
+        onChange={(v) => {
+          const at = keyAt.current;
+          keyAt.current = null;
+          if (at === null) live(v);
+          else keySlider(name, v, at);
+        }}
+        onCommit={gesture.commit}
+      />
+    </div>
+  );
+}
+
 /** 讀圖的結果整理成一則通知 */
 export function imagesNotice(r: AddResult, target: 'both' | Side): ToastOptions {
   const n = r.images.filter(Boolean).length;
   const notes = [
     r.failed.length ? S.images.failedNames(r.failed) : null,
-    r.tooMany ? S.images.tooMany : null,
+    r.tooMany ? S.images.tooMany(r.tooMany, target === 'both' ? 2 : 1) : null,
     r.notPersisted ? S.images.notSaved : null,
   ].filter(Boolean) as string[];
   if (!n) return { title: S.images.failed, description: notes.join('\n'), tone: 'danger' };
@@ -192,14 +257,7 @@ function ImagesSection() {
             </Button>
           </div>
           <Field label={S.map.tint} hint={S.map.tintHint}>
-            <Slider
-              value={d.map.tint}
-              min={0}
-              max={TINT_MAX}
-              unit="%"
-              onChange={gesture.live(setTint)}
-              onCommit={gesture.commit}
-            />
+            <UndoSlider name="tint" value={d.map.tint} min={0} max={TINT_MAX} apply={setTint} />
           </Field>
         </>
       ) : null}
@@ -233,14 +291,7 @@ function PinsSection() {
   return (
     <Section title={S.map.pinsTitle} persistKey="era-map-puzzle:pins">
       <Field label={S.map.size}>
-        <Slider
-          value={d.pins.size}
-          min={SIZE_MIN}
-          max={SIZE_MAX}
-          unit="%"
-          onChange={gesture.live(setSize)}
-          onCommit={gesture.commit}
-        />
+        <UndoSlider name="size" value={d.pins.size} min={SIZE_MIN} max={SIZE_MAX} apply={setSize} />
       </Field>
       <Field
         label={S.map.movement}

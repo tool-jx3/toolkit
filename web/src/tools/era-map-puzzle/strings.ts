@@ -22,7 +22,7 @@ export const S = {
     notesTitle: '注意',
     notes: [
       'A 的地圖只給 A、B 的只給 B；解答圖、GM 台本與專案檔只給 GM。',
-      '每張圖上的 FILE 代碼相同的 A、B 是同一份題目；改了題目代碼就會換。',
+      '兩張地圖上方的 FILE 代碼一樣，才是同一份題目印出來的一對；題目一改，代碼就換。',
       '圖片只存在這個瀏覽器；要換電腦或備份時存成專案檔（有圖時是 ZIP）。',
     ],
   },
@@ -84,22 +84,41 @@ export const S = {
   positionAt: (col: string, row: string, x: number, y: number) =>
     `${col}${row}（X ${x}%、Y ${y}%）`,
 
-  /** 每張地圖下方的規則（4 行） */
-  rules: {
-    start: (room: string, word: string, other: string) =>
-      `先把「${room}」的${word}告訴 ${other}，不念數字。`,
-    wait: (other: string) => `等 ${other} 說出線索，再念第一個數字。`,
-    listen: (word: string) => `聽到${word}，找出相符的房間，把那張牌上的數字告訴對方。`,
-    next: (word: string) => `在自己的地圖上找「下一個」寫的房間，只說那間的${word}。`,
-    stop: (n: number) => `不要給對方看地圖。輪流湊齊 ${n} 位數，就不用管「下一個」。`,
+  /**
+   * 每張地圖下方的玩法（本站自己的寫法）：上面一行是這一張的角色，中間一圈四格的流程圖（最後一格接回對方），
+   * 一行例子、一行小字。
+   */
+  play: {
+    roleStarter: (room: string, word: string) => `這一局從你開始：說出「${room}」的${word}。`,
+    roleListener: (other: string) => `這一局由 ${other} 起頭，聽完就輪到你念。`,
+    cycle: (word: string, next: string) =>
+      [
+        `對方說出${word}`,
+        '找到那張牌，念數字',
+        `看「${next}」是哪間`,
+        `換你說那間的${word}`,
+      ] as const,
+    loop: '換對方',
+    example: {
+      emblem: '例：聽到「王冠」，就在你的圖上找畫著王冠的那張牌。',
+      trace: '例：聽到「熄掉的路燈」，就想想你這邊同一個地方會是什麼樣子，也許是「剛點亮的路燈」。',
+      position: '例：聽到「左下」，就看你圖上左下角的那張牌。',
+    } satisfies Record<ClueKind, string>,
+    note: (n: number) => `湊滿 ${n} 位就停下來試號碼　・　自己的圖不給對方看，全靠說的`,
   },
 
-  /** 三段提示 */
+  /** 卡住時的提示（4 段：輪到誰、「下一個」在哪、怎麼對線索、起點；越後面越直接） */
   hints: {
-    moved: '兩張圖上的房間位置可能不一樣，靠線索找對應的那一間。',
-    sameSpot: '同一個位置，在兩個時代是不同的房間。',
-    next: '「下一個」寫的是自己時代的房間；在自己的圖上找到它，只把線索告訴對方，不念數字。',
-    first: (side: string, room: string) => `第一個數字在 ${side} 的「${room}」。`,
+    turns: (reader: string, starter: string) =>
+      `念數字的人每一位都換：${reader} 念第 1 位，接著 ${starter}，一直輪下去。`,
+    ownMap: '牌上「下一個」寫的房間在你自己的圖上，不在對方的圖上。',
+    emblem: '紋章是兩個時代共用的記號：對方說出的紋章，你的圖上一定也有一張。',
+    trace: '痕跡是同一個地方在不同年代的樣子；想想對方說的東西，隔了這些年會變成什麼。',
+    position: '只看位置時，兩張圖的牌擺在同一個地方，用「左上」「中下」這類說法就夠了。',
+    /** 各自移動時接在線索的提示後面 */
+    separate: '（這一題兩張圖的牌擺得不一樣，別照位置找。）',
+    start: (starter: string, room: string, reader: string, room2: string) =>
+      `起點是 ${starter} 的「${room}」，也就是 ${reader} 的「${room2}」；第 1 位數字就在 ${reader} 這張牌上。`,
   },
 
   sheet: {
@@ -124,39 +143,55 @@ export const S = {
     start: (side: string, room: string) => `由 ${side} 先開口：「${room}」`,
     stepAria: (k: number, side: string, room: string, digit: string) =>
       `第 ${k} 步：${side} 的「${room}」，數字 ${digit}`,
-    answer: '答案要是 3～6 位數字（全形、空白、數字之間的連字號會自動整理）。',
-    titleEmpty: '請寫標題。',
-    era: (side: string) => `${side} 的時代名是空的。`,
-    rooms: (side: string) => `${side} 的房間名有空白或重複（不分大小寫、全形半形、空白）。`,
-    traces: (side: string) => `${side} 的痕跡有空白或重複。`,
-    outside: (where: string) => `${where}有牌超出地圖，請移到地圖裡面。`,
-    overlap: (where: string) => `${where}有牌重疊，請調整位置或大小。`,
-    whereSide: (side: string) => `地圖 ${side} `,
-    route: '路線對不上，請按「重新洗牌」。',
-    offImage: '有牌的中心不在圖片上；可以按「地圖」分頁的「配合圖片排列」。',
-    small: '有比較小的字；匯出前放大確認看得清楚。',
-    oneImage: '沒放圖的那一邊用內建平面圖。',
-    positionImage: '「只看位置」時請確認兩張圖上光靠位置就分得出每一組。',
-    aspect: '兩張圖的長寬比不同，請確認牌在兩張圖上都放對地方。',
-    sameTrace: (a: number, b: number) =>
-      `A 的地點 ${a} 和 B 的地點 ${b} 寫了同樣的痕跡，玩家容易弄混。`,
-    traceMeaning: '時之痕跡要靠推理配對，請自己讀一遍確認每一組對得起來。',
-    answerShown: '公開的文字裡有和答案一樣的數字，請確認是不是故意的。',
-    blocked: '還有要修正的地方（看預覽下方的「檢算」）。',
+    answerEmpty: '還沒有答案（3～6 位數字）。',
+    answer: (a: string) => `答案「${a}」不是 3～6 位的數字。`,
+    titleEmpty: '標題還是空的。',
+    era: (side: string) => `${side} 還沒有時代名。`,
+    roomEmpty: (side: string, i: number) => `${side} 的地點 ${i} 還沒有房間名。`,
+    roomTwice: (side: string, name: string, i: number, j: number) =>
+      `${side} 有兩間都叫「${name}」（地點 ${i}、${j}）。`,
+    traceEmpty: (side: string, i: number) => `${side} 的地點 ${i} 還沒有痕跡。`,
+    traceTwice: (side: string, name: string, i: number, j: number) =>
+      `${side} 有兩個痕跡都是「${name}」（地點 ${i}、${j}）。`,
+    outside: (list: string, where: string) => `牌跑出地圖${where}：地點 ${list}。`,
+    overlap: (list: string, where: string) => `牌疊在一起${where}：${list}。`,
+    overlapPair: (i: number, j: number) => `地點 ${i} 和 ${j}`,
+    whereSide: (side: string) => `（地圖 ${side}）`,
+    route: '照名字解一遍湊不出答案（檔案可能被改過），請按「重新洗牌」重排路線。',
+    offImage: (side: string, list: string) =>
+      `地圖 ${side} 的地點 ${list} 落在圖片外的空白（「配合圖片排列」可以一次排好）。`,
+    smallSize: (size: number) => `牌只有 ${size}%，印出來字會很小。`,
+    longName: (name: string, n: number) => `「${name}」有 ${n} 個字，牌上會縮得很小。`,
+    oneImage: (has: string, other: string, plan: string) =>
+      `只有地圖 ${has} 放了自己的圖，地圖 ${other} 會畫內建的${plan}。`,
+    positionImage: '「只看位置」配自己的圖時，玩家只能靠牌擺的地方分辨每一組，記得擺得夠清楚。',
+    aspect: (a: string, b: string) =>
+      `兩張圖的寬高比一張 ${a}、一張 ${b}，牌在其中一張可能沒對準房間。`,
+    sameTrace: (name: string, a: number, b: number) =>
+      `「${name}」同時是 A 地點 ${a} 和 B 地點 ${b} 的痕跡，說出口會分不清是哪一組。`,
+    traceMeaning: '兩邊的痕跡能不能配成對要靠玩家推理；送出前用「試玩」走一遍看看。',
+    answerShown: (answer: string, where: string) =>
+      `答案 ${answer} 出現在${where}裡（玩家看得到）。`,
+    shownTitle: '標題',
+    shownEra: (side: string) => `${side} 的時代名`,
+    shownRoom: (side: string, i: number) => `${side} 地點 ${i} 的房間名`,
+    shownTrace: (side: string, i: number) => `${side} 地點 ${i} 的痕跡`,
+    shownIntro: '導入',
+    blocked: '檢算還有錯誤，先處理完才能用。',
   },
 
   field: {
     answer: '答案',
-    answerHint: '3～6 位數字。改了答案，兩張圖上的數字跟著換。',
+    answerHint: '3～6 位數字；每一位會分到 A、B 兩張圖上的某一張牌。',
     first: '先開口的人',
-    firstHint: '先開口的人只說線索；第一個數字由對方念。',
+    firstHint: '起頭的人負責描述起點，數字從另一個人開始念。',
     firstOption: (side: string) => `${side} 先開口`,
     clue: '線索的種類',
     title: '標題',
     era: (side: string) => `${side} 的時代`,
     eraHint: '例：現在・2026、過去・1996。',
     route: '路線',
-    routeHint: '選房間會和那一步原本的地點對調；同一列的 A、B 一定是一組。',
+    routeHint: '用下拉選單換掉某一位的房間時，被換走的那一間會補到原本那一位。',
     shuffle: '重新洗牌',
     shuffleHint: '換一條路線（前面要念的幾站一定和原本不同），假的數字也重抽。',
     step: (k: number) => `第 ${k} 位`,
@@ -167,8 +202,9 @@ export const S = {
   },
 
   places: {
-    lead: '同一列是同一個位置在兩個時代的房間。房間名不可以空白或重複。',
-    leadTrace: '同一列的兩個痕跡要讓玩家推理得出是同一個地方（例：枯掉的井 ↔ 打水的井）。',
+    lead: '每一列＝同一個地方：左邊寫 A 那個年代的用途，右邊寫 B 的。同一張圖上的房間名不能重複。',
+    leadTrace:
+      '每一列再寫兩樣東西：同一個地方在 A、B 年代各看得到什麼（例：枯掉的井 ↔ 打水的井）。',
     column: (side: string, era: string) => (era ? `${side}（${era}）` : side),
     head: (i: number) => `地點 ${i}`,
     emblem: (name: string) => `紋章：${name}`,
@@ -181,9 +217,9 @@ export const S = {
 
   map: {
     planTitle: '內建平面圖',
-    planHint: '沒放自己的圖的那一邊用這個。',
+    planHint: '自己的圖還沒放的那張地圖會畫這個。',
     imageTitle: '自己的圖',
-    imageDrop: '放一張圖兩邊共用；兩張各用一張（檔名有 _A、_B 時照檔名，否則照順序）。',
+    imageDrop: '一張＝A、B 用同一張；兩張＝各用一張，先選的給 A（檔名結尾是 _A／_B 時照檔名）。',
     imageHint: 'PNG、JPEG、WebP；長邊超過 2400 px 時縮小後存進這個瀏覽器。',
     pick: '選擇圖片',
     replace: (side: string) => `換 ${side} 的圖`,
@@ -201,22 +237,22 @@ export const S = {
     linked: '兩邊連動',
     separate: '各自移動',
     movementHint:
-      '連動：在哪一張拖都一起動。各自移動：兩個時代的房間位置可以不同，對應的房間不變。',
-    positionLinked: '「只看位置」一定連動。',
+      '連動：兩張圖的牌永遠在同一個地方。各自移動：B 的牌可以擺到別處（房間在不同年代換了位置），每一組照樣對應。',
+    positionLinked: '只看位置時兩張圖的牌必須擺在同一處，所以固定連動。',
     snap: '靠近原位時吸附',
-    snapHint: '拖曳時虛線框是原位；按住 Alt 暫停吸附。',
+    snapHint: '原位會用虛線框標出來；擺在原位附近又不想被吸過去時，拖的時候按著 Alt。',
     setHomes: '把目前的位置設成原位',
     backHome: '選取的牌回到原位',
-    backHomeNone: '先在預覽上選一張牌',
+    backHomeNone: '預覽上還沒選牌',
     arrange: '配合圖片排列',
     arrangeHint: '照圖片的長寬比重新排 6 張牌，並把牌縮小到 48～70%。',
     resetPins: '重設配置',
     paperTitle: '紙的配色',
     paperHint: '兩張紙用不同的顏色，玩家不容易拿錯。',
     swapPaper: '對調 A、B 的紙',
-    chooseLink: '兩邊要用哪一張的位置？',
-    chooseLinkDesc: '改成連動後，兩張圖的牌與原位都照選的那一張；房間名和圖片不變。',
-    chooseLinkPosition: '「只看位置」要兩邊的位置相同，所以會改成連動。',
+    chooseLink: '留下哪一張的擺法？',
+    chooseLinkDesc: 'A、B 的牌現在擺得不一樣，連動之後只剩一種擺法（原位也一起）。',
+    chooseLinkPosition: '「只看位置」要兩張圖擺法相同。',
     keepSide: (side: string) => `用 ${side} 的位置`,
   },
 
@@ -231,10 +267,10 @@ export const S = {
     endingShared: '兩人共用',
     endingSeparate: '各自的結局',
     endingFor: (side: string) => `${side} 的結局`,
-    hint: '最後一段提示',
-    hintHint: '給 GM 用；空白時是「第一個數字在哪一間」。',
+    hint: '最直接的提示',
+    hintHint: '卡住時的第 4 段提示；留白就自動寫起點在哪兩間。',
     notes: 'GM 備忘',
-    notesHint: '只寫進 GM 台本，不會放進給 PL 的檔案。',
+    notesHint: '只有 GM 台本看得到。',
   },
 
   board: {
@@ -257,28 +293,32 @@ export const S = {
   trial: {
     button: '試玩',
     title: '試玩',
-    lead: '一個人照步驟點牌走一遍，確認玩家解得出來。',
-    blocked: '先修正檢算列出的問題。',
-    startTitle: '開始',
-    stepTitle: (k: number, n: number) => `第 ${k}／${n} 位`,
-    startDo: '在地圖上按這個房間的牌。這一步還不念數字。',
-    stepDo: '按和對方說的線索相符的房間的牌。',
-    heard: '對方說的線索',
-    roomLabel: '要找的房間',
-    collected: '湊到的號碼',
-    wrong: '不是這一間，再看一次線索。',
-    tellNext: (room: string, clue: string) => `把「${room}」的線索「${clue}」告訴對方。`,
-    allDigits: '最後一個數字湊齊了。',
-    reveal: '看正解位置',
-    revealed: (room: string) => `正解是「${room}」。`,
-    switch: '換到對方的地圖',
-    finish: '看結果',
-    doneTitle: '兩個時代接上了',
-    doneCode: '湊到的號碼',
-    doneMatch: '和答案相同。',
+    lead: '你一個人輪流扮演 A 和 B，照路線點牌，確認這一題解得開。',
+    blocked: '檢算還有錯誤，先處理完才能試玩。',
+    startTitle: '起頭',
+    stepTitle: (k: number, n: number) => `第 ${k} 位（共 ${n} 位）`,
+    you: (side: string, era: string) => `你現在是 ${side}（${era}）`,
+    startLabel: '要描述的起點',
+    startDo: '起點只要描述、不念數字。點一下它的牌就好。',
+    stepLabel: '對方剛剛說的',
+    stepDo: '你的圖上哪一張牌對得上？點它。',
+    collected: '目前湊到',
+    wrong: '這張牌對不上，換一張試試。',
+    sayStart: (other: string, room: string, word: string, clue: string) =>
+      `你對 ${other} 說：「${room}」那間的${word}是「${clue}」。`,
+    sayStep: (digit: string, other: string, room: string, word: string, clue: string) =>
+      `念出「${digit}」。接著你對 ${other} 說：「${room}」那間的${word}是「${clue}」。`,
+    sayLast: (digit: string, n: number) => `念出「${digit}」，${n} 位都湊齊了。`,
+    reveal: '顯示正確的牌',
+    revealed: (room: string) => `是「${room}」這張。`,
+    pass: (other: string) => `交給 ${other}`,
+    finish: '看湊到的號碼',
+    doneTitle: '號碼湊齊了',
+    doneCode: '兩人湊出來的號碼',
+    doneMatch: '跟答案一樣。',
     doneEnding: '結局',
     doneNoEnding: '（沒有寫結局，由 GM 描述）',
-    again: '再試一次',
+    again: '從頭再玩',
     close: '回到編輯',
     cardAria: (side: string, room: string) => `${side} 的「${room}」`,
     sheetAria: (side: string, era: string) => `地圖 ${side}（${era}）`,
@@ -308,9 +348,9 @@ export const S = {
       [
         `雙時代地圖謎題　FILE ${code}`,
         '',
-        '這個 ZIP 是 GM 專用。',
-        '把 A 資料夾裡的地圖只給 A、B 資料夾裡的只給 B。',
-        'GM 資料夾裡是解答圖與 GM 台本，不要給 PL。',
+        'A 資料夾 → 給 A 的玩家',
+        'B 資料夾 → 給 B 的玩家',
+        'GM 資料夾 → 解答圖與台本，留在 GM 手上',
         '',
       ].join('\n'),
     dirA: 'A',
@@ -325,35 +365,46 @@ export const S = {
 
   script: {
     title: 'GM 台本',
-    lead: '路線、每一步該說的線索與數字、地點的對照、分段提示、結局與備忘。純文字，只給 GM。',
+    lead: '答案與路線一覽、開場、每一步誰說什麼、卡住時的提示、結束後。純文字，只給 GM。',
     download: '下載 TXT',
     copy: '複製',
     copied: '已複製 GM 台本。',
     copyFailed: '無法複製，請改用下載。',
     downloaded: (name: string) => `已下載 ${name}`,
     preview: 'GM 台本的內容',
-    head: (code: string) => `GM 專用　／　FILE ${code}`,
-    eras: (a: string, b: string) => `A　${a}　／　B　${b}`,
-    answer: (code: string) => `答案　${code}`,
-    runTitle: '■ 怎麼帶',
-    run: [
-      'FILE 代碼相同的 A、B 是一組；每位 PL 只拿自己的那一份。',
-      '先念導入。兩人不能看對方的地圖；先開口的人只說線索，不念數字。',
-    ],
-    startTitle: (who: string) => `■ 開始　${who}`,
-    step: (k: number, who: string, digit: string, next: string) =>
-      `${k}. ${who}　＝ ${digit}${next}`,
-    stepNext: (who: string) => `　→　${who}`,
-    stepEnd: '　（最後一位）',
-    pairsTitle: '■ 地點的對照　A ⇄ B',
-    pair: (a: string, b: string) => `${a}　⇄　${b}`,
-    room: (side: string, room: string, clue: string) => `${side}　${room}　〔${clue}〕`,
-    hintsTitle: '■ 分段提示',
-    stuck: '還是卡住時，可以依調查成功或角色扮演，直接告訴他們下一個地點。',
-    endTitle: '■ 解開之後',
+    previewBlocked: '檢算還有錯誤，這份台本還不能用（修好之後會出現在這裡）。',
+    head: '雙時代地圖謎題　GM 台本（只給 GM）',
+    file: (code: string) => `FILE ${code}`,
+    facts: {
+      answer: (code: string, n: number) => `答案：${code}（${n} 位）`,
+      title: (t: string) => `題目：${t}`,
+      eras: (a: string, b: string) => `A：${a}　／　B：${b}`,
+      clue: (c: string) => `線索：${c}`,
+      starter: (side: string) => `起頭的人：${side}`,
+      hand: (code: string) =>
+        `發給玩家：地圖 A 給 A、地圖 B 給 B（兩張的 FILE 都是 ${code}，各自不給對方看）`,
+    },
+    notesTitle: '【GM 備忘】',
+    tableTitle: '【一覽：六組地點與路線】',
+    tableRow: (i: number, a: string, b: string, clue: string, route: string) =>
+      `地點 ${i}｜A ${a}｜B ${b}｜${clue}｜${route}`,
+    tableRoute: (k: number, side: string, digit: string) => `第 ${k} 位：${side} 念 ${digit}`,
+    tableOff: '不在路線上',
+    clueBoth: (a: string, b: string) => `${a} ↔ ${b}`,
+    openTitle: '【開場】',
+    noIntro: '（沒有寫導入，由 GM 自己開場）',
+    stepsTitle: '【每一步】',
+    say: (side: string, room: string, word: string, clue: string) =>
+      `${side} 說：「${room}」的${word}是「${clue}」。`,
+    stepStart: '起頭',
+    stepLabel: (k: number) => `第 ${k} 位`,
+    find: (side: string, room: string, digit: string) => `${side} 找到「${room}」→ 念「${digit}」`,
+    thenNext: (room: string, say: string) => `　　下一個是「${room}」，${say}`,
+    done: '　　湊齊了。',
+    stuckTitle: '【卡住時】',
+    stuckExtra: '也可以請兩人把目前湊到的數字念一遍，看看是不是輪錯人念了。',
+    endTitle: '【結束後】',
     noEnding: '（沒有寫結局，由 GM 描述）',
-    notesTitle: '■ GM 備忘（不給 PL）',
-    introTitle: '■ 導入',
     none: '（無）',
   },
 
@@ -383,11 +434,12 @@ export const S = {
 
   images: {
     added: (n: number) =>
-      n === 2 ? '已放上 A、B 兩張圖。' : '已放上圖片，可以拖曳地點牌調整位置。',
+      n === 2 ? 'A、B 各用一張圖。' : '圖放好了；牌的位置不對的話，在預覽上拖過去。',
     addedSide: (side: string) => `已換上 ${side} 的圖。`,
     failed: '圖片無法讀取',
     failedNames: (names: readonly string[]) => `讀不了：${names.join('、')}`,
-    tooMany: '一次最多兩張圖；只用了前兩張。',
+    tooMany: (n: number, used: number) =>
+      used === 1 ? `選了 ${n} 張，只用第一張。` : `選了 ${n} 張，只用前兩張。`,
     rejected: '只收 PNG、JPEG、WebP 的圖片。',
     notSaved: '圖片存不進這個瀏覽器（重新整理後會不見），請另外存成專案檔。',
     missing: '有圖片在這個瀏覽器找不到（可能被清除了），請重新放一次。',
@@ -395,7 +447,7 @@ export const S = {
   },
 
   toast: {
-    homesSet: '已把兩張圖目前的位置設成原位。',
+    homesSet: '原位更新了（兩張圖、6 張牌）。',
     shuffled: '已換一條新的路線。',
     arranged: '已配合圖片重新排列。',
   },

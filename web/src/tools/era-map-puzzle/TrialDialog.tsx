@@ -1,6 +1,6 @@
 /**
- * 試玩（規格 F60、F61）：一個人照步驟點牌——開始時在先開口的人的地圖上按起點的房間，之後每一步換到念的人的地圖，
- * 按和對方說的線索相符的牌（念出數字），湊齊之後看結果與結局。可以看正解位置。
+ * 試玩（規格 F60、F61）：一個人輪流扮演兩邊點牌——起頭時在先開口的人的地圖上點起點，之後每一位換到念的人的地圖，
+ * 點和對方說的線索對得上的牌（念出數字）；每一步寫出該說的那句話，湊齊之後看號碼與結局。可以顯示正確的牌。
  */
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
@@ -171,14 +171,30 @@ export function TrialDialog({
     );
   } else {
     const heading = st.step < 0 ? doc.rooms[side][target] : clueText(doc, otherSide(side), target);
+    const other = sideLetter(otherSide(side));
+    const word = S.clue.word[doc.clue];
     let feedback = '';
     if (st.wrong) feedback = S.trial.wrong;
     else if (st.matched) {
-      const nextPlace = st.step < 0 ? doc.order[0] : after?.place;
-      feedback =
-        nextPlace !== undefined && (st.step < 0 || after)
-          ? S.trial.tellNext(doc.rooms[side][nextPlace], clueText(doc, side, nextPlace))
-          : S.trial.allDigits;
+      if (st.step < 0)
+        feedback = S.trial.sayStart(
+          other,
+          doc.rooms[side][target],
+          word,
+          clueText(doc, side, target),
+        );
+      else {
+        const digit = cards[side][target].digit;
+        feedback = after
+          ? S.trial.sayStep(
+              digit,
+              other,
+              doc.rooms[side][after.place],
+              word,
+              clueText(doc, side, after.place),
+            )
+          : S.trial.sayLast(digit, n);
+      }
     } else if (st.revealed) feedback = S.trial.revealed(doc.rooms[side][target]);
     body = (
       <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
@@ -191,10 +207,10 @@ export function TrialDialog({
         />
         <div className="flex min-w-0 flex-col gap-2" data-testid="trial-info">
           <p className="m-0 text-sm font-semibold text-accent">
-            {sideLetter(side)}　{doc.eras[side]}
+            {S.trial.you(sideLetter(side), doc.eras[side] || S.sheet.empty)}
           </p>
           <p className="m-0 text-xs text-muted">
-            {st.step < 0 ? S.trial.roomLabel : S.trial.heard}
+            {st.step < 0 ? S.trial.startLabel : S.trial.stepLabel}
           </p>
           <p className="m-0 text-xl font-bold text-fg" data-testid="trial-heading">
             {heading || S.sheet.empty}
@@ -216,7 +232,7 @@ export function TrialDialog({
           </p>
           {st.matched ? (
             <Button variant="primary" onClick={advance} data-testid="trial-next">
-              {after || st.step < 0 ? S.trial.switch : S.trial.finish}
+              {after || st.step < 0 ? S.trial.pass(other) : S.trial.finish}
             </Button>
           ) : (
             <Button

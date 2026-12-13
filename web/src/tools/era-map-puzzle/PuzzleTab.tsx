@@ -133,7 +133,7 @@ export function PuzzleTab() {
           label={S.field.answer}
           id={FIELD_IDS.answer}
           hint={S.field.answerHint}
-          error={bad ? S.check.answer : undefined}
+          error={bad ? S.check.answer(d.answer) : undefined}
         >
           <TextField
             value={d.answer}

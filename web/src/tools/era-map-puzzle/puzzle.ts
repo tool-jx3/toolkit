@@ -395,27 +395,32 @@ export function checkPuzzle(d: Doc): PuzzleCheck {
   };
 
   if (!isValidAnswer(d.answer))
-    err('answer', S.check.answer, { kind: 'field', id: FIELD_IDS.answer });
+    err('answer', d.answer ? S.check.answer(d.answer) : S.check.answerEmpty, {
+      kind: 'field',
+      id: FIELD_IDS.answer,
+    });
   if (!nameKey(d.title)) err('title', S.check.titleEmpty, { kind: 'field', id: FIELD_IDS.title });
   for (const s of SIDES) {
-    if (!nameKey(d.eras[s]))
-      err('era', S.check.era(sideLetter(s)), { kind: 'field', id: FIELD_IDS.era(s) });
-    const lists: { list: string[]; code: string; msg: string; id: (i: number) => string }[] = [
+    const L = sideLetter(s);
+    if (!nameKey(d.eras[s])) err('era', S.check.era(L), { kind: 'field', id: FIELD_IDS.era(s) });
+    const lists = [
       {
         list: d.rooms[s],
         code: 'rooms',
-        msg: S.check.rooms(sideLetter(s)),
-        id: (i) => FIELD_IDS.room(s, i),
+        empty: (i: number) => S.check.roomEmpty(L, i + 1),
+        twice: (name: string, i: number, j: number) => S.check.roomTwice(L, name, i + 1, j + 1),
+        id: (i: number) => FIELD_IDS.room(s, i),
       },
     ];
     if (d.clue === 'trace')
       lists.push({
         list: d.traces[s],
         code: 'traces',
-        msg: S.check.traces(sideLetter(s)),
-        id: (i) => FIELD_IDS.trace(s, i),
+        empty: (i: number) => S.check.traceEmpty(L, i + 1),
+        twice: (name: string, i: number, j: number) => S.check.traceTwice(L, name, i + 1, j + 1),
+        id: (i: number) => FIELD_IDS.trace(s, i),
       });
-    for (const { list, code, msg, id } of lists) {
+    for (const { list, code, empty, twice, id } of lists) {
       const keys = list.map(nameKey);
       let first = -1;
       keys.forEach((k, i) => {
@@ -425,7 +430,13 @@ export function checkPuzzle(d: Doc): PuzzleCheck {
           if (first < 0) first = i;
         }
       });
-      if (first >= 0) err(code, msg, { kind: 'field', id: id(first) });
+      if (first < 0) continue;
+      /* 一張圖只報第一個（空白或第一組重複），其他的列都已經標紅框 */
+      const k = keys[first];
+      const message = k
+        ? twice(list[first].trim(), first, keys.indexOf(k, first + 1))
+        : empty(first);
+      err(code, message, { kind: 'field', id: id(first) });
     }
   }
 
@@ -439,6 +450,8 @@ export function checkPuzzle(d: Doc): PuzzleCheck {
       if (!d.pins.b) badPins[otherSide(s)].add(i);
     };
     const centers = PLACE_INDEXES.map((i) => cardCenter(d, s, i));
+    const outside: number[] = [];
+    const pairs: [number, number][] = [];
     centers.forEach(([x, y], i) => {
       if (
         x - w / 2 < MAP_BOX.x - 1 ||
@@ -447,17 +460,32 @@ export function checkPuzzle(d: Doc): PuzzleCheck {
         y + h / 2 > MAP_BOX.y + MAP_BOX.h + 1
       ) {
         mark(i);
-        err('outside', S.check.outside(where), { kind: 'pin', side: s, place: i });
+        outside.push(i);
       }
       for (let j = 0; j < i; j++) {
         const [x2, y2] = centers[j];
         if (Math.abs(x - x2) < w + CARD_GAP && Math.abs(y - y2) < h + CARD_GAP) {
           mark(i);
           mark(j);
-          err('overlap', S.check.overlap(where), { kind: 'pin', side: s, place: i });
+          pairs.push([j, i]);
         }
       }
     });
+    if (outside.length)
+      err('outside', S.check.outside(outside.map((i) => i + 1).join('、'), where), {
+        kind: 'pin',
+        side: s,
+        place: outside[0],
+      });
+    if (pairs.length) {
+      const shown = pairs.slice(0, 3).map(([i, j]) => S.check.overlapPair(i + 1, j + 1));
+      if (pairs.length > 3) shown.push('…');
+      err('overlap', S.check.overlap(shown.join('、'), where), {
+        kind: 'pin',
+        side: s,
+        place: pairs[0][1],
+      });
+    }
   }
 
   /* 提醒 */
@@ -465,27 +493,37 @@ export function checkPuzzle(d: Doc): PuzzleCheck {
     const img = d.map.images[s];
     if (!img) continue;
     const f = imageFrame(img);
-    const off = pinsOf(d, s).findIndex(
-      ([u, v]) =>
-        Math.abs(u - 0.5) * MAP_BOX.w > f.w / 2 || Math.abs(v - 0.5) * MAP_BOX.h > f.h / 2,
-    );
-    if (off >= 0) {
-      warn('offImage', S.check.offImage, { kind: 'pin', side: s, place: off });
+    const off = PLACE_INDEXES.filter((i) => {
+      const [u, v] = pinsOf(d, s)[i];
+      return Math.abs(u - 0.5) * MAP_BOX.w > f.w / 2 || Math.abs(v - 0.5) * MAP_BOX.h > f.h / 2;
+    });
+    if (off.length) {
+      warn('offImage', S.check.offImage(sideLetter(s), off.map((i) => i + 1).join('、')), {
+        kind: 'pin',
+        side: s,
+        place: off[0],
+      });
       break;
     }
   }
-  if (
-    d.pins.size < SIZE_SMALL ||
-    d.rooms.some((list) => list.some((r) => Array.from(r).length > ROOM_NAME_LONG))
-  )
-    warn('small', S.check.small);
+  const longName = d.rooms.flat().find((r) => Array.from(r.trim()).length > ROOM_NAME_LONG);
+  if (d.pins.size < SIZE_SMALL) warn('small', S.check.smallSize(d.pins.size));
+  else if (longName)
+    warn('small', S.check.longName(longName.trim(), Array.from(longName.trim()).length));
   const imgs = d.map.images;
-  if (imgs.some(Boolean) && imgs.some((x) => !x)) warn('oneImage', S.check.oneImage);
+  if (imgs.some(Boolean) && imgs.some((x) => !x)) {
+    const has: Side = imgs[0] ? 0 : 1;
+    warn(
+      'oneImage',
+      S.check.oneImage(sideLetter(has), sideLetter(otherSide(has)), S.plans[d.map.plan]),
+    );
+  }
   if (d.clue === 'position' && imgs.some(Boolean)) warn('positionImage', S.check.positionImage);
   if (imgs[0] && imgs[1] && imgs[0].id !== imgs[1].id) {
     const ra = imgs[0].width / imgs[0].height;
     const rb = imgs[1].width / imgs[1].height;
-    if (Math.abs(ra - rb) > ASPECT_TOLERANCE) warn('aspect', S.check.aspect);
+    if (Math.abs(ra - rb) > ASPECT_TOLERANCE)
+      warn('aspect', S.check.aspect(ra.toFixed(2), rb.toFixed(2)));
   }
   if (d.clue === 'trace') {
     const ka = d.traces[0].map(nameKey);
@@ -493,12 +531,15 @@ export function checkPuzzle(d: Doc): PuzzleCheck {
     const i = ka.findIndex((x, i0) => !!x && kb.some((y, j) => j !== i0 && y === x));
     if (i >= 0) {
       const j = kb.indexOf(ka[i]);
-      warn('sameTrace', S.check.sameTrace(i + 1, j + 1), undefined, true);
+      warn('sameTrace', S.check.sameTrace(d.traces[0][i].trim(), i + 1, j + 1), undefined, true);
     }
     warn('traceMeaning', S.check.traceMeaning);
   }
 
-  /* 路線（沒有其他錯誤時才跑） */
+  /*
+   * 路線（沒有其他錯誤時才跑）：介面上房間名空白或重複會先報錯，路線又是工具排的，正常操作不會走到這個錯誤；
+   * 這是給手改過的專案檔或存檔的保險（規格 3.5）。
+   */
   let verified = false;
   if (!issues.some((x) => x.level === 'error')) {
     const trial = simulateRoute(d);
@@ -507,17 +548,29 @@ export function checkPuzzle(d: Doc): PuzzleCheck {
     else verified = true;
   }
 
-  /* 公開的文字裡有答案 */
+  /* 公開的文字裡有答案：寫出在哪裡（第一個） */
   if (d.answer.length >= ANSWER_MIN && /^[0-9]+$/.test(d.answer)) {
-    const shown = [
-      d.title,
-      ...d.eras,
-      ...d.rooms.flat(),
-      ...(d.clue === 'trace' ? d.traces.flat() : []),
-      d.story.intro,
+    const shown: [string, string][] = [
+      [S.check.shownTitle, d.title],
+      ...SIDES.map((s): [string, string] => [S.check.shownEra(sideLetter(s)), d.eras[s]]),
+      ...SIDES.flatMap((s) =>
+        PLACE_INDEXES.map((i): [string, string] => [
+          S.check.shownRoom(sideLetter(s), i + 1),
+          d.rooms[s][i],
+        ]),
+      ),
+      ...(d.clue === 'trace'
+        ? SIDES.flatMap((s) =>
+            PLACE_INDEXES.map((i): [string, string] => [
+              S.check.shownTrace(sideLetter(s), i + 1),
+              d.traces[s][i],
+            ]),
+          )
+        : []),
+      [S.check.shownIntro, d.story.intro],
     ];
-    if (shown.some((x) => nameKey(x).replace(SEPARATORS, '').includes(d.answer)))
-      warn('answerShown', S.check.answerShown);
+    const hit = shown.find(([, x]) => nameKey(x).replace(SEPARATORS, '').includes(d.answer));
+    if (hit) warn('answerShown', S.check.answerShown(d.answer, hit[0]));
   }
 
   const errors = issues.filter((x) => x.level === 'error').length;
@@ -535,27 +588,45 @@ export function checkPuzzle(d: Doc): PuzzleCheck {
 
 /* ---------- 地圖上的規則、提示、念的位數 ---------- */
 
-/** 每張地圖下方的 4 行：開始（或等待）、聽到線索、找下一個、湊齊就停 */
-export function sheetRules(d: Doc, side: Side): [string, string, string, string] {
-  const other = sideLetter(otherSide(side));
-  const word = S.clue.word[d.clue];
-  const room = d.rooms[side][d.order[0]] || S.sheet.empty;
-  return [
-    side === d.first ? S.rules.start(room, word, other) : S.rules.wait(other),
-    S.rules.listen(word),
-    S.rules.next(word),
-    S.rules.stop(Math.max(ANSWER_MIN, Math.min(ANSWER_MAX, d.answer.length))),
-  ];
+/** 每張地圖下方的玩法：這一張的角色、四格的流程、例子、小字（本站自己的寫法，規格 3.8） */
+export interface SheetPlay {
+  role: string;
+  cycle: readonly [string, string, string, string];
+  loop: string;
+  example: string;
+  note: string;
 }
 
-/** 三段提示（最後一段可以自己寫） */
-export function hintLines(d: Doc): [string, string, string] {
+export function sheetPlay(d: Doc, side: Side): SheetPlay {
+  const word = S.clue.word[d.clue];
+  const room = d.rooms[side][d.order[0]] || S.sheet.empty;
+  return {
+    role:
+      side === d.first
+        ? S.play.roleStarter(room, word)
+        : S.play.roleListener(sideLetter(otherSide(side))),
+    cycle: S.play.cycle(word, S.sheet.next),
+    loop: S.play.loop,
+    example: S.play.example[d.clue],
+    note: S.play.note(Math.max(ANSWER_MIN, Math.min(ANSWER_MAX, d.answer.length))),
+  };
+}
+
+/** 卡住時的 4 段提示：誰念、「下一個」在自己的圖上、怎麼對線索、起點在哪兩間（最後一段可以自己寫） */
+export function hintLines(d: Doc): [string, string, string, string] {
   const reader = otherSide(d.first);
+  const start = d.order[0];
   return [
-    d.pins.b ? S.hints.moved : S.hints.sameSpot,
-    S.hints.next,
+    S.hints.turns(sideLetter(reader), sideLetter(d.first)),
+    S.hints.ownMap,
+    d.pins.b ? `${S.hints[d.clue]}${S.hints.separate}` : S.hints[d.clue],
     d.story.hint.trim() ||
-      S.hints.first(sideLetter(reader), d.rooms[reader][d.order[0]] || S.sheet.empty),
+      S.hints.start(
+        sideLetter(d.first),
+        d.rooms[d.first][start] || S.sheet.empty,
+        sideLetter(reader),
+        d.rooms[reader][start] || S.sheet.empty,
+      ),
   ];
 }
 

@@ -62,7 +62,7 @@ export interface StoryFields {
   /** 各自的結局（A、B） */
   endings: [string, string];
   separateEndings: boolean;
-  /** 最後一段提示（空白＝第一個數字在哪一間） */
+  /** 最直接的提示（4 段提示的最後一段；空白＝起點在兩張圖上各是哪一間） */
   hint: string;
   /** GM 備忘（不放進給 PL 的檔案） */
   notes: string;

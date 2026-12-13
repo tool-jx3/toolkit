@@ -110,6 +110,18 @@ export const setSize = (v: number) =>
     clampAllPins(d);
   });
 
+/**
+ * 用鍵盤調滑桿（規格 F06；滑桿或旁邊的數字欄上的方向鍵、PageUp／PageDown、Home／End）：
+ * 和方向鍵移動牌一樣看按鍵的時間（at＝鍵盤事件的 timeStamp），連按時併成一步復原，不是一下一步。
+ */
+export function keySlider(name: 'size' | 'tint', v: number, at: number): void {
+  useDoc.repeatStep(() => (name === 'size' ? setSize(v) : setTint(v)), {
+    at,
+    ms: NUDGE_MERGE_MS,
+    key: `slider-${name}`,
+  });
+}
+
 /** 各自移動：B 從 A 的位置開始 */
 export const separatePins = () =>
   edit((d) => {
