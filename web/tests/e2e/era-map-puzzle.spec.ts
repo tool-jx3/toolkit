@@ -7,9 +7,11 @@
  * - 自己的圖（兩張各用一張、配合圖片排列、長寬比的提醒）、專案檔 ZIP；
  * - 試玩走完一遍、顯示正確的牌；匯出（地圖、解答圖、GM 整組 ZIP、50%）、GM 台本；範例與空白題目；
  * - 390／360／320 寬沒有橫向捲動；視覺基準 1280、390。
+ * - 第二批：給玩家的 HTML（離線開、擋掉所有外部請求：點牌、提示、位數不對、號碼不對、號碼對了＋演出、減少動態、390 寬）、
+ *   對照頁、GM 整組加 HTML、帶團進行與診斷、兩圖比較、開鎖演出的預覽、結局空白的錯誤。
  */
-import { readFileSync } from 'node:fs';
-import { expect, type Page, test } from '@playwright/test';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { type Browser, expect, type Page, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
@@ -405,10 +407,13 @@ test('匯出：A、B 的地圖（全尺寸、50%）、解答圖、GM 整組 ZIP�
   expect(Object.keys(entries).sort()).toEqual(
     [
       `A/地圖A_${code}.png`,
+      `A/地圖A_${code}.html`,
       `B/地圖B_${code}.png`,
+      `B/地圖B_${code}.html`,
       `GM/解答圖A_${code}.png`,
       `GM/解答圖B_${code}.png`,
       `GM/GM台本_${code}.txt`,
+      `GM/對照頁_${code}.html`,
       '說明.txt',
     ].sort(),
   );
@@ -421,6 +426,266 @@ test('匯出：A、B 的地圖（全尺寸、50%）、解答圖、GM 整組 ZIP�
   const txt = await download(page, () => page.getByTestId('script-download').click());
   expect(txt.name).toBe(`GM台本_${code}.txt`);
   expect(strFromU8(txt.bytes)).toBe(script);
+  expect(errors).toEqual([]);
+});
+
+/* ---------- 第二批：給玩家的 HTML、對照頁、帶團進行 ---------- */
+
+/** 匯出區選格式、匯出、下載第 i 個（批次）或唯一的檔 */
+async function exportAs(page: Page, label: string) {
+  const panel = exportPanel(page);
+  await panel
+    .getByRole('radiogroup', { name: '格式' })
+    .getByRole('radio', { name: label, exact: true })
+    .click();
+  await panel.getByRole('button', { name: `匯出 ${label}` }).click();
+}
+
+/** 在擋掉所有外部請求的新分頁（file://）打開 HTML；回傳頁面、主控台錯誤與被擋的請求 */
+async function openOffline(
+  browser: Browser,
+  html: string,
+  file: string,
+  opts: { width?: number; reduced?: boolean } = {},
+) {
+  writeFileSync(file, html);
+  const ctx = await browser.newContext({
+    viewport: { width: opts.width ?? 1280, height: 900 },
+    reducedMotion: opts.reduced ? 'reduce' : 'no-preference',
+  });
+  const blocked: string[] = [];
+  await ctx.route('**/*', (route) => {
+    const u = route.request().url();
+    if (u.startsWith('file://') || u.startsWith('data:')) return route.continue();
+    blocked.push(u);
+    return route.abort();
+  });
+  const pg = await ctx.newPage();
+  const errors: string[] = [];
+  pg.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  pg.on('console', (m) => {
+    if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+  });
+  await pg.goto(`file://${file}`);
+  return { pg, ctx, errors, blocked };
+}
+
+test('給玩家的 HTML：離線打開，點牌、提示一段一段開、位數不對、號碼不對、號碼對了看自己的結局與演出（F100～F103）', async ({
+  page,
+  browser,
+}, info) => {
+  const errors = await open(page);
+  await loadExample(page, /照相館的寄件盒/);
+  await expect(check(page)).toHaveAttribute('data-verified', 'true');
+  await exportAs(page, '給玩家（ZIP）');
+  const batch = page.getByTestId('export-batch');
+  await expect(batch.getByTestId('export-result')).toHaveCount(2);
+  const zipA = await download(page, () =>
+    batch.getByRole('link', { name: '下載' }).first().click(),
+  );
+  expect(zipA.name).toMatch(/^玩家A_[A-Z0-9]{5}\.zip$/);
+  const code = zipA.name.slice(4, 9);
+  const filesA = unzipSync(zipA.bytes);
+  expect(Object.keys(filesA).sort()).toEqual([`地圖A_${code}.html`, `地圖A_${code}.png`].sort());
+  const htmlA = strFromU8(filesA[`地圖A_${code}.html`]);
+  /* 結局加密了：明文不在檔裡 */
+  expect(htmlA).not.toContain('寄件盒喀的一聲彈開');
+  expect(htmlA).not.toContain('盒子打開了');
+  const {
+    pg,
+    ctx,
+    errors: e2,
+    blocked,
+  } = await openOffline(browser, htmlA, info.outputPath('a.html'));
+  await expect(pg.getByRole('heading', { level: 1, name: '照相館的寄件盒' })).toBeVisible();
+  /* 點牌 */
+  await pg.locator('[data-ep-spot="1"]').click();
+  await expect(pg.locator('[data-ep="read"]')).toContainText('「烘豆室」');
+  await expect(pg.locator('[data-ep-spot="1"]')).toHaveAttribute('aria-pressed', 'true');
+  /* 提示：第 2 段要先開第 1 段 */
+  await expect(pg.getByRole('button', { name: '看提示 2' })).toBeDisabled();
+  await pg.getByRole('button', { name: '看提示 1' }).click();
+  await expect(pg.getByRole('button', { name: '看提示 2' })).toBeEnabled();
+  /* 放大、整張 */
+  await pg.getByRole('button', { name: '放大' }).click();
+  await expect(pg.locator('[data-ep="zval"]')).toHaveText('150%');
+  await pg.getByRole('button', { name: '整張' }).click();
+  await expect(pg.locator('[data-ep="zval"]')).toHaveText('100%');
+  /* 號碼鎖 */
+  const input = pg.getByLabel('輸入號碼（4 位數）');
+  await input.fill('30');
+  await pg.getByRole('button', { name: '開鎖' }).click();
+  await expect(pg.locator('[data-ep="msg"]')).toHaveText('要 4 位數字，再數一次。');
+  await input.fill('1234');
+  await pg.getByRole('button', { name: '開鎖' }).click();
+  await expect(pg.locator('[data-ep="msg"]')).toHaveText('鎖沒有開。兩個人再把湊到的數字對一遍。');
+  await expect(pg.locator('[data-ep="ending"]')).toBeHidden();
+  await input.fill('３０８６');
+  await pg.getByRole('button', { name: '開鎖' }).click();
+  const dlg = pg.getByRole('dialog', { name: '鎖打開了' });
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('.er-is-envelope')).toBeVisible();
+  await expect(dlg).toContainText('寄件盒喀的一聲彈開');
+  expect(await pg.evaluate(() => document.getAnimations().length)).toBeGreaterThan(0);
+  await dlg.getByRole('button', { name: '關閉' }).click();
+  await expect(dlg).toHaveCount(0);
+  await expect(pg.locator('[data-ep="ending"]')).toBeFocused();
+  await expect(pg.locator('[data-ep="endingText"]')).toContainText('寄件盒喀的一聲彈開');
+  expect(blocked).toEqual([]);
+  expect(e2).toEqual([]);
+  await ctx.close();
+
+  /* B：自己的結局；減少動態時沒有動畫；390 寬沒有橫向捲動 */
+  const zipB = await download(page, () => batch.getByRole('link', { name: '下載' }).last().click());
+  expect(zipB.name).toBe(`玩家B_${code}.zip`);
+  const htmlB = strFromU8(unzipSync(zipB.bytes)[`地圖B_${code}.html`]);
+  const b = await openOffline(browser, htmlB, info.outputPath('b.html'), {
+    width: 390,
+    reduced: true,
+  });
+  await noHorizontalScroll(b.pg);
+  await b.pg.getByLabel('輸入號碼（4 位數）').fill('3086');
+  await b.pg.getByRole('button', { name: '開鎖' }).click();
+  const dlgB = b.pg.getByRole('dialog', { name: '鎖打開了' });
+  await expect(dlgB).toContainText('盒子打開了');
+  expect(await b.pg.evaluate(() => document.getAnimations().length)).toBe(0);
+  await noHorizontalScroll(b.pg);
+  expect(b.blocked).toEqual([]);
+  expect(b.errors).toEqual([]);
+  await b.ctx.close();
+  expect(errors).toEqual([]);
+});
+
+test('對照頁與 GM 整組：兩張疊在一起、並排、標出路線；GM 整組加上兩個 HTML 與對照頁（F104、F107、F108）', async ({
+  page,
+  browser,
+}, info) => {
+  const errors = await open(page);
+  await exportAs(page, '對照頁（HTML）');
+  const after = await download(page, () =>
+    page.getByTestId('export-result').getByRole('link', { name: '下載' }).click(),
+  );
+  expect(after.name).toMatch(/^對照頁_[A-Z0-9]{5}\.html$/);
+  const code = after.name.slice(4, 9);
+  const o = await openOffline(browser, strFromU8(after.bytes), info.outputPath('after.html'));
+  await expect(o.pg.getByRole('heading', { level: 1, name: '霧鐘館的留聲機' })).toBeVisible();
+  const stage = o.pg.locator('[data-ec="stage"]');
+  await expect(stage).toHaveAttribute('data-mode', 'wipe');
+  await o.pg.getByRole('radio', { name: '半透明疊合' }).click();
+  await expect(stage).toHaveAttribute('data-mode', 'fade');
+  await o.pg.getByRole('radio', { name: '並排' }).click();
+  await expect(stage).toHaveAttribute('data-mode', 'side');
+  const before = await o.pg.locator('[data-ec="b"]').getAttribute('src');
+  await o.pg.getByLabel('標出路線（換成解答圖）').check();
+  expect(await o.pg.locator('[data-ec="b"]').getAttribute('src')).not.toBe(before);
+  await o.pg.getByText('兩個人的結局').click();
+  await expect(o.pg.getByText('寶盒的鎖喀一聲打開')).toBeVisible();
+  expect(o.blocked).toEqual([]);
+  expect(o.errors).toEqual([]);
+  await o.ctx.close();
+  /* GM 整組 */
+  await exportAs(page, 'GM 整組（ZIP）');
+  const zip = await download(page, () =>
+    page.getByTestId('export-result').getByRole('link', { name: '下載' }).click(),
+  );
+  expect(Object.keys(unzipSync(zip.bytes)).sort()).toEqual(
+    [
+      `A/地圖A_${code}.png`,
+      `A/地圖A_${code}.html`,
+      `B/地圖B_${code}.png`,
+      `B/地圖B_${code}.html`,
+      `GM/解答圖A_${code}.png`,
+      `GM/解答圖B_${code}.png`,
+      `GM/GM台本_${code}.txt`,
+      `GM/對照頁_${code}.html`,
+      '說明.txt',
+    ].sort(),
+  );
+  expect(strFromU8(unzipSync(zip.bytes)['說明.txt'])).toContain('號碼鎖只是演出，不是保密');
+  expect(errors).toEqual([]);
+});
+
+test('帶團進行：開場、每一位的線索與數字、診斷、提示一段一段開、結束後的結局、兩圖比較（F105～F107）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await page.getByTestId('live-open').click();
+  const live = page.getByRole('dialog', { name: /帶團進行/ });
+  await expect(live.getByTestId('live-say')).toHaveText(
+    '等 A 說出「休息區」的紋章「羽毛」——這一步還沒有數字。',
+  );
+  await live.getByTestId('live-next').click();
+  await expect(live.getByTestId('live-expect')).toHaveText('B 應該找到「兒童房」，念出「2」。');
+  await expect(live.getByTestId('live-then')).toHaveText(
+    '接著 B 會說：「麻將間」的紋章是「鈴鐺」。',
+  );
+  /* 診斷：念的人反了、房間不對、數字不對、都對 */
+  const diag = live.getByTestId('diag');
+  const result = diag.getByTestId('diag-result');
+  await expect(result).toHaveAttribute('data-kind', 'empty');
+  await diag.getByRole('radio', { name: 'A' }).click();
+  await diag.getByTestId('diag-digit').fill('2');
+  await expect(result).toHaveText('念的人反了：這一位由 B 念。');
+  await diag.getByRole('radio', { name: 'B' }).click();
+  await diag.getByRole('combobox').click();
+  await page.getByRole('option', { name: /^閣樓/ }).click();
+  await expect(result).toHaveText('房間不對：這一位的牌是「兒童房」。');
+  await diag.getByRole('combobox').click();
+  await page.getByRole('option', { name: /^兒童房/ }).click();
+  await expect(result).toHaveAttribute('data-kind', 'ok');
+  await expect(diag.getByTestId('diag-tip')).toHaveText(
+    'B 對了！下一站是你圖上的「麻將間」，請把它的紋章「鈴鐺」告訴對方。',
+  );
+  await diag.getByTestId('diag-digit').fill('5');
+  await expect(result).toHaveAttribute('data-kind', /digit|otherMap/);
+  /* 提示 */
+  await expect(live.getByTestId('live-hint-open-1')).toBeDisabled();
+  await live.getByTestId('live-hint-open-0').click();
+  await expect(live.getByTestId('live-hint-0')).toContainText('B 念第 1 位');
+  await expect(live.getByTestId('live-hint-open-1')).toBeEnabled();
+  /* 結束後 */
+  for (let i = 0; i < 4; i++) await live.getByTestId('live-next').click();
+  await expect(live.getByTestId('live-ending')).toContainText('寶盒的鎖喀一聲打開');
+  await live.getByTestId('live-compare').click();
+  const cmp = page.getByRole('dialog', { name: '兩圖比較' });
+  await expect(cmp.getByTestId('compare-stage').locator('img')).toHaveCount(2);
+  await expect(cmp.getByTestId('compare-stage')).toHaveAttribute('data-mode', 'wipe');
+  await cmp.getByRole('radio', { name: '並排' }).click();
+  await expect(cmp.getByTestId('compare-stage')).toHaveAttribute('data-mode', 'side');
+  await page.keyboard.press('Escape');
+  /* 關掉比較回到帶團進行，還在結束後 */
+  await expect(live.getByTestId('live-step')).toHaveAttribute('data-step', '4');
+  expect(errors).toEqual([]);
+});
+
+test('號碼鎖與演出：結局空白時報錯（前往要修的地方到故事分頁）、關掉號碼鎖就不報；演出的預覽（F101、F102、D13）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await tab(page, '故事').click();
+  await page.getByLabel('解開之後').fill('');
+  await page.getByLabel('解開之後').blur();
+  await expect(check(page)).toContainText('結局還空著');
+  await expect(page.getByTestId('trial-open')).toBeDisabled();
+  await tab(page, '出題').click();
+  await page.getByTestId('go-fix').click();
+  await expect(tab(page, '故事')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#emp-ending')).toBeFocused();
+  await page.getByRole('switch', { name: '玩家的 HTML 有號碼鎖' }).click();
+  await expect(check(page)).toHaveAttribute('data-errors', '0');
+  await page.getByRole('switch', { name: '玩家的 HTML 有號碼鎖' }).click();
+  await page.getByLabel('解開之後').fill('門開了。');
+  await page.getByLabel('解開之後').blur();
+  await expect(check(page)).toHaveAttribute('data-errors', '0');
+  /* 演出：選「門」看預覽 */
+  await page.getByTestId('effect').click();
+  await page.getByRole('option', { name: /^門/ }).click();
+  await page.getByTestId('effect-preview-0').click();
+  const preview = page.getByTestId('effect-preview');
+  await expect(preview.locator('.er-is-door')).toBeVisible();
+  await expect(preview).toContainText('門開了。');
+  await preview.getByRole('button', { name: '關閉' }).click();
+  await expect(preview).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -451,7 +716,7 @@ test.describe('窄畫面', () => {
   for (const width of [390, 360, 320]) {
     test.describe(`${width} 寬`, () => {
       test.use({ contextOptions: { reducedMotion: 'reduce' }, viewport: { width, height: 800 } });
-      test(`每個分頁、試玩沒有橫向捲動（F04）`, async ({ page }) => {
+      test(`每個分頁、試玩、帶團進行沒有橫向捲動（F04）`, async ({ page }) => {
         const errors = await open(page);
         await expect(board(page)).toHaveAttribute('data-show', 'a');
         for (const name of ['出題', '地點', '地圖', '故事']) {
@@ -459,6 +724,11 @@ test.describe('窄畫面', () => {
           await noHorizontalScroll(page);
         }
         await page.getByTestId('trial-open').click();
+        await noHorizontalScroll(page);
+        await page.keyboard.press('Escape');
+        await page.getByTestId('live-open').click();
+        await page.getByTestId('live-next').click();
+        await expect(page.getByTestId('diag')).toBeVisible();
         await noHorizontalScroll(page);
         expect(errors).toEqual([]);
       });

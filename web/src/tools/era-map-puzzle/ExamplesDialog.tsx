@@ -1,5 +1,5 @@
 /**
- * 範例與新題目（規格 F08）：3 個本站自己寫的範例與「空白題目」，縮圖是 A、B 兩張地圖並排（用同一段程式畫）。
+ * 範例與新題目（規格 F08）：4 個本站自己寫的範例（第 4 個示範開鎖演出）與「空白題目」，縮圖是 A、B 兩張地圖並排（用同一段程式畫）。
  * 套用會取代目前的題目（可以復原）。
  */
 import { useEffect, useMemo } from 'react';
@@ -60,7 +60,7 @@ export function ExamplesDialog({
       ...SAMPLES.map((x) => ({
         id: x.id,
         name: x.title,
-        description: `${S.plans[x.plan]}・${S.examples.tagClue(S.clue.names[x.clue], x.digits)}`,
+        description: `${S.plans[x.plan]}・${S.examples.tagClue(S.clue.names[x.clue], x.digits)}${x.effect === 'none' ? '' : `・${S.examples.tagEffect(S.effects.names[x.effect])}`}`,
         thumbnail: thumbOf(x.make()),
         data: { make: x.make, name: x.title },
       })),

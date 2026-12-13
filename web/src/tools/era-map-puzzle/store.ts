@@ -56,8 +56,14 @@ export type TabId = 'puzzle' | 'places' | 'map' | 'story';
 export const TAB_IDS: readonly TabId[] = ['puzzle', 'places', 'map', 'story'];
 export type ShowMode = 'both' | 'a' | 'b';
 export const SHOW_MODES: readonly ShowMode[] = ['both', 'a', 'b'];
-export type ExportFormatId = 'sheets' | 'answer' | 'bundle';
-export const EXPORT_FORMATS: readonly ExportFormatId[] = ['sheets', 'answer', 'bundle'];
+export type ExportFormatId = 'sheets' | 'answer' | 'players' | 'after' | 'bundle';
+export const EXPORT_FORMATS: readonly ExportFormatId[] = [
+  'sheets',
+  'answer',
+  'players',
+  'after',
+  'bundle',
+];
 
 export interface ViewState {
   tab: TabId;

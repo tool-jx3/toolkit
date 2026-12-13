@@ -6,7 +6,7 @@
  * - 地點牌的位置是地圖範圍裡的比例（0～1，牌的中心）；B 的位置 null＝和 A 連動。
  * - 圖片存在資產庫（core/assets），資料只記 id、檔名、尺寸。
  * - 存檔、專案檔讀回來的東西都是任何人都能改的輸入，一律經過 normalizeDoc 整理。
- * - 第二批（PL 用 HTML 的號碼鎖、解鎖演出）要的欄位先留在 story（autoUnlock、effect），這一批沒有介面。
+ * - 第二批（2026-12-13）：story 的 autoUnlock（玩家的 HTML 有號碼鎖）與 effect（開鎖的演出 6 種）有了介面（規格 F100～F102）。
  */
 
 export const TOOL_ID = 'era-map-puzzle';
@@ -33,6 +33,17 @@ export type ClueKind = 'emblem' | 'trace' | 'position';
 export const CLUE_KINDS: readonly ClueKind[] = ['emblem', 'trace', 'position'];
 
 export type PlanKind = 'manor' | 'school' | 'station';
+
+/** 開鎖的演出（規格 F101；動畫本站自己設計，reveal.ts） */
+export type EffectKind = 'none' | 'envelope' | 'phone' | 'door' | 'fade' | 'letter';
+export const EFFECT_KINDS: readonly EffectKind[] = [
+  'none',
+  'envelope',
+  'phone',
+  'door',
+  'fade',
+  'letter',
+];
 export const PLAN_KINDS: readonly PlanKind[] = ['manor', 'school', 'station'];
 
 /** 紙的配色組數（themes.ts） */
@@ -66,10 +77,10 @@ export interface StoryFields {
   hint: string;
   /** GM 備忘（不放進給 PL 的檔案） */
   notes: string;
-  /** 第二批：PL 用 HTML 輸入正確的號碼後自動顯示結局（這一批沒有介面） */
+  /** 玩家的 HTML 有號碼鎖：輸入正確的號碼後顯示自己的結局（開著時結局不能空白；規格 F102） */
   autoUnlock: boolean;
-  /** 第二批：解鎖演出（這一批沒有介面） */
-  effect: 'none';
+  /** 開鎖的演出（規格 F101） */
+  effect: EffectKind;
 }
 
 export interface Doc {
@@ -322,7 +333,9 @@ export function normalizeDoc(raw: unknown, fallback: Doc): Doc {
       hint: text(rawStory.hint, LIMITS.story),
       notes: text(rawStory.notes, LIMITS.story),
       autoUnlock: rawStory.autoUnlock !== false,
-      effect: 'none',
+      effect: EFFECT_KINDS.includes(rawStory.effect as EffectKind)
+        ? (rawStory.effect as EffectKind)
+        : 'none',
     },
     salt:
       typeof r.salt === 'string' && /^[\w-]{1,40}$/.test(r.salt) ? r.salt : fallback.salt || 'x',

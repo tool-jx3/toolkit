@@ -7,6 +7,7 @@ import {
   copyPins,
   type Doc,
   defaultPins,
+  type EffectKind,
   MAP_BOX,
   type MapImage,
   NUDGE,
@@ -255,6 +256,18 @@ export const setSeparateEndings = (on: boolean) =>
     if (on && !d.story.endings.some((x) => x.trim()))
       d.story.endings = [d.story.ending, d.story.ending];
     d.story.separateEndings = on;
+  });
+
+/** 玩家的 HTML 有沒有號碼鎖（規格 F102） */
+export const setAutoUnlock = (on: boolean) =>
+  edit((d) => {
+    d.story.autoUnlock = on;
+  });
+
+/** 開鎖的演出（規格 F101） */
+export const setEffect = (k: EffectKind) =>
+  edit((d) => {
+    d.story.effect = k;
   });
 
 /** 換成另一份題目（範例、空白；一步復原） */
