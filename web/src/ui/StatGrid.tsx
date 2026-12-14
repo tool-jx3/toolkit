@@ -35,13 +35,16 @@ export interface StatGridProps {
   columns?: keyof typeof COLUMNS;
   'aria-label'?: string;
   className?: string;
+  /** 整組（`<dl>`）的 data-testid（2026-12-14 第六批：room-zip 首頁的 `room-stats`） */
+  testId?: string;
 }
 
-export function StatGrid({ items, columns = 2, className, ...rest }: StatGridProps) {
+export function StatGrid({ items, columns = 2, className, testId, ...rest }: StatGridProps) {
   return (
     <dl
       aria-label={rest['aria-label']}
       className={cn('m-0 grid gap-1.5 text-center', COLUMNS[columns], className)}
+      data-testid={testId}
     >
       {items.map((it, i) => (
         <div

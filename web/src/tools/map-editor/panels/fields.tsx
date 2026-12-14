@@ -153,7 +153,13 @@ export function ShadowFields({
   note?: string;
 }) {
   return (
-    <Section title={title} defaultOpen={false} persistKey={persistKey} description={note}>
+    <Section
+      title={title}
+      defaultOpen={false}
+      persistKey={persistKey}
+      description={note}
+      summary={S.shadow.summary(value)}
+    >
       <div className="flex flex-col gap-3" data-testid="shadow-fields">
         <Field label={enabledLabel} layout="inline">
           <Toggle checked={value.enabled} onCheckedChange={(enabled) => onChange({ enabled })} />

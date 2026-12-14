@@ -1284,6 +1284,7 @@ export function Preview({
         ref={exportRef}
         title={S.exportTitle}
         formats={formats}
+        headerShortcut
         settings={settings}
         onSettingsChange={(next) =>
           setPrefs({

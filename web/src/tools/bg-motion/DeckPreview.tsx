@@ -302,6 +302,7 @@ export function DeckPreview({
         ref={panel}
         title={DECK.exportTitle}
         formats={formats}
+        headerShortcut
         settings={exportSettings}
         onSettingsChange={(next) =>
           patchDeck({

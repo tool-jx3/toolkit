@@ -667,6 +667,9 @@ export const S = {
   exPagingTitle: '分頁（PNG）',
   exPaging: '分頁',
   pagings: { single: '一張（不分頁）', a4: 'A4 自動分頁' },
+  /** 「分頁（PNG）」收起來時標題右邊的目前的值（介面質感第六批；算不出頁數時只寫 A4 自動分頁） */
+  exPagingSummary: (a4: boolean, pages: number) =>
+    !a4 ? S.pagings.single : pages > 0 ? `${S.pagings.a4}・${pages} 頁` : S.pagings.a4,
   exPagingHint: (n: number) =>
     n > 1
       ? `照時間切成 ${n} 頁（每頁接近 A4 橫、切在格線上、盡量不切過事件；比例尺照「寬度」）。`
