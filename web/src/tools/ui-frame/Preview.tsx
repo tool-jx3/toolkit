@@ -351,6 +351,8 @@ function StageView({ images }: { images: ReturnType<typeof usePreviewImages> }) 
   return (
     <div className="flex flex-col gap-2">
       <Stage
+        /* 素色：疊在畫面上的透明動畫或整個畫面，預覽不是一張紙（介面質感 D61） */
+        surface="plain"
         aria-label={S.stageAria}
         width={width}
         height={height}

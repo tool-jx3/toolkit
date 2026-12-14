@@ -558,6 +558,8 @@ export function PreviewColumn() {
       </Dialog>
       <div className={model ? 'relative' : 'hidden'}>
         <Stage
+          /* 素色：背景由工具自己控制（透明／綠幕／深色），這一批先不改（介面質感 D62） */
+          surface="plain"
           width={W}
           height={H}
           background={background}

@@ -343,7 +343,13 @@ function BoilStage({ geo, playback }: { geo: WorkGeometry; playback: Playback })
 
   return (
     <>
-      <Stage width={geo.width} height={geo.height} aria-label={S.preview.label}>
+      <Stage
+        /* 素色：看抖動的線條與透明，這一批先不改（介面質感 D62） */
+        surface="plain"
+        width={geo.width}
+        height={geo.height}
+        aria-label={S.preview.label}
+      >
         <div className="relative size-full">
           <canvas
             ref={canvas}

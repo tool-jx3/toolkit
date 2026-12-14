@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
 /**
  * 工作台（2026-12-13 介面質感第三批）：Stage 與 PanZoomViewport 的 surface="desk"。
- * 不給時和以前完全相同（class、背景、沒有多出來的元素）；給了時舞台區域是工作台、內容是帶陰影的作品，背景只鋪在作品裡。
+ * 第五批（2026-12-14）起 Stage 不給 surface 時是工作台；surface="plain" 和以前不給時完全相同（class、背景、沒有多出來的元素）。
+ * 工作台時舞台區域是工作台、內容是帶陰影的作品，背景只鋪在作品裡。PanZoomViewport 的預設不變（不給時照舊白底）。
  */
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { Stage, type StageBackground, UiProvider } from '@/ui';
+import { Stage, type StageBackground, type StageSurface, UiProvider } from '@/ui';
 import { PanZoomViewport } from '@/ui/PanZoomViewport';
 
-function renderStage(props: { surface?: 'desk'; background?: StageBackground }) {
+function renderStage(props: { surface?: StageSurface; background?: StageBackground }) {
   render(
     <UiProvider>
       <Stage width={200} height={100} {...props}>
@@ -22,8 +23,8 @@ function renderStage(props: { surface?: 'desk'; background?: StageBackground }) 
 }
 
 describe('Stage：surface="desk"', () => {
-  it('不給時和以前相同：舞台區域鋪棋盤格、p-3，內容沒有陰影', () => {
-    const { region, content } = renderStage({});
+  it('surface="plain" 和以前不給時相同：舞台區域鋪棋盤格、p-3，內容沒有陰影', () => {
+    const { region, content } = renderStage({ surface: 'plain' });
     expect(region.className).toBe(
       'relative flex max-h-[var(--stage-max-h,min(60dvh,560px))] min-h-64 w-full overflow-auto p-3 checker',
     );
@@ -31,6 +32,41 @@ describe('Stage：surface="desk"', () => {
     expect(content.hasAttribute('data-stage-sheet')).toBe(false);
     expect(content.hasAttribute('data-stage-background')).toBe(false);
     expect(content.style.boxShadow).toBe('');
+  });
+
+  it('不給 surface 時是工作台（第五批起的預設），和 surface="desk" 一樣', () => {
+    const def = renderStage({});
+    const defRegion = def.region.className;
+    const defContent = def.content.className;
+    document.body.innerHTML = '';
+    const desk = renderStage({ surface: 'desk' });
+    expect(defRegion).toBe(desk.region.className);
+    expect(defContent).toBe(desk.content.className);
+    expect(defRegion.split(' ')).toContain('tk-desk');
+    expect(desk.content.hasAttribute('data-stage-sheet')).toBe(true);
+  });
+
+  it('surface="plain" 時黑色背景鋪滿舞台區域、backgroundArea="content" 時四周是 bg-surface-2（和以前相同）', () => {
+    const dark = renderStage({ surface: 'plain', background: { kind: 'dark' } });
+    expect(dark.region.style.background).toMatch(/rgb\(0, 0, 0\)|#000000/);
+    expect(dark.content.style.background).toBe('');
+    expect(dark.content.style.boxShadow).toBe('');
+    document.body.innerHTML = '';
+    render(
+      <UiProvider>
+        <Stage width={200} height={100} surface="plain" backgroundArea="content">
+          <div data-testid="c" />
+        </Stage>
+      </UiProvider>,
+    );
+    const region = screen.getByRole('region', { name: '預覽' });
+    const content = screen.getByTestId('c').parentElement?.parentElement as HTMLElement;
+    expect(region.className).toBe(
+      'relative flex max-h-[var(--stage-max-h,min(60dvh,560px))] min-h-64 w-full overflow-auto p-3 bg-surface-2',
+    );
+    expect(content.className).toBe('relative m-auto shrink-0 checker');
+    expect(content.getAttribute('data-stage-background')).toBe('checker');
+    expect(content.hasAttribute('data-stage-sheet')).toBe(false);
   });
 
   it('工作台：舞台區域是 tk-desk（不鋪背景），內容是 tk-sheet、棋盤格只在內容裡', () => {

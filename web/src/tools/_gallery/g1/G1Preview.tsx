@@ -135,7 +135,13 @@ export function G1Preview() {
         fullWidth
         size="sm"
       />
-      <Stage width={source.width} height={source.height} aria-label="文字演出預覽">
+      <Stage
+        /* 素色：同 G1 文字演出的工具（疊在畫面上的透明動畫；介面質感 D63） */
+        surface="plain"
+        width={source.width}
+        height={source.height}
+        aria-label="文字演出預覽"
+      >
         <canvas
           ref={canvas}
           width={source.width}

@@ -795,6 +795,8 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
   return (
     <>
       <Stage
+        /* 素色：疊在畫面上的透明動畫或整個畫面，預覽不是一張紙（介面質感 D61） */
+        surface="plain"
         width={size.width}
         height={size.height}
         fitUpscale

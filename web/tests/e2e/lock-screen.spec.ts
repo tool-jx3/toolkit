@@ -535,6 +535,11 @@ test('裁切：兩指捏合以中點縮放、旋轉 90°（F14）', async ({ bro
   const errors = await open(page);
   await chooseWallpaper(page);
   const view = dialog(page).getByTestId('frame-view');
+  /* 對話框的進場動畫（淡入＋上移，介面質感第一批）跑完才量：動畫中量到的中心比停下來的位置低幾 px，捏的中心就偏了
+     （機器忙時偶爾 y 偏 0.012；同 image-frame-pinch 的修正，2026-12-14） */
+  await dialog(page).evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
   const b = (await view.boundingBox())!;
   const cx = b.x + b.width / 2;
   const cy = b.y + b.height / 2;

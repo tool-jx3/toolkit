@@ -209,6 +209,7 @@ export {
   type StageBackgroundKind,
   type StagePan,
   type StageProps,
+  type StageSurface,
   type StageView,
   type StageZoom,
   useStageScale,

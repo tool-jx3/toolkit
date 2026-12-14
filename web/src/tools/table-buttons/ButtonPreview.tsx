@@ -23,6 +23,8 @@ export function ButtonPreview() {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <Stage
+        /* 素色：按鈕疊在 CCFOLIA 的盤面上，預設的深灰底是盤面的樣子，這一批先不改（介面質感 D62） */
+        surface="plain"
         width={size.width}
         height={size.height}
         backgrounds={['color', 'checker', 'dark', 'light', 'image']}

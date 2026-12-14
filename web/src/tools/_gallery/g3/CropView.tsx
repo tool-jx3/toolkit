@@ -107,6 +107,8 @@ export function CropView() {
     <div className="flex flex-col gap-2">
       <div className="grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Stage
+          /* 素色：同 ccfolia-cropper（看裁切範圍，逐個看的工具這一批先不改；介面質感 D63） */
+          surface="plain"
           width={FIG.width}
           height={FIG.height}
           aria-label="裁切框預覽"

@@ -22,8 +22,10 @@
  * anime-rig 對等驗證後加的（選填）：`onViewportDoubleClick` 在舞台區域（空白處或內容）按兩下時呼叫，例如「回到全圖」。
  * 開了 `dragPan` 時 pointerdown 會捕捉指標，dblclick 的目標變成舞台區域本身，內容上的 onDoubleClick 收不到，所以要用這個。
  * 在 pointerdown 時 stopPropagation 的子元素（控點、裁切框）與捲軸上按兩下不算。
- * 介面質感第三批（2026-12-13）加的（選填）：`surface="desk"` 舞台區域是工作台（比面板深一階的底＋很淡的點格），
+ * 介面質感第三批（2026-12-13）加的：`surface="desk"` 舞台區域是工作台（比面板深一階的底＋很淡的點格），
  * 內容像放在桌上的紙：沒有外框線、只有 `--sheet-shadow` 的陰影，背景（棋盤格、黑、白…）只鋪在內容的範圍內。
+ * 第五批（2026-12-14）起**預設是工作台**；`surface="plain"` 是以前不給時的樣子（背景鋪滿舞台區域、內容沒有陰影），
+ * 不適合工作台的工具明寫（疊在畫面上的透明動畫與整個畫面、工具自己控制背景或看邊緣的），旁邊寫一句理由。
  */
 import { ImagePlus, Maximize, Minus, Plus } from 'lucide-react';
 import {
@@ -61,6 +63,9 @@ export interface StageBackground<K extends StageAnyBackgroundKind = StageBackgro
 }
 
 export type StageZoom = number | 'fit';
+
+/** 舞台區域的底：'desk'（工作台，預設）或 'plain'（素色：背景鋪滿舞台區域，2026-12-14 以前不給時的樣子） */
+export type StageSurface = 'desk' | 'plain';
 
 export interface StageProps<K extends StageAnyBackgroundKind = StageBackgroundKind> {
   /** 內容的原始寬高（px） */
@@ -126,12 +131,14 @@ export interface StageProps<K extends StageAnyBackgroundKind = StageBackgroundKi
    */
   viewportRef?: Ref<HTMLElement | null>;
   /**
-   * 舞台區域的底（介面質感第三批，2026-12-13，選填）：'desk' 時是工作台——比面板深一階的底（`--desk`）＋很淡的點格，
-   * 點固定在舞台區域上、不跟著平移縮放；內容像放在桌上的紙，沒有外框線、只有 `--sheet-shadow` 的陰影；
-   * 背景（棋盤格、黑、白、自訂色、背景圖、示意場景）只鋪在內容的範圍內（同 backgroundArea="content"）；
-   * 四周的桌面寬 16 px（640 px 以上 24 px），「符合畫面」照實際的留白算。不給時和以前相同。
+   * 舞台區域的底（介面質感第三批 2026-12-13 加的；第五批 2026-12-14 起預設 'desk'）：
+   * - 'desk'（預設）：工作台——比面板深一階的底（`--desk`）＋很淡的點格，點固定在舞台區域上、不跟著平移縮放；
+   *   內容像放在桌上的紙，沒有外框線、只有 `--sheet-shadow` 的陰影；背景（棋盤格、黑、白、自訂色、背景圖、示意場景）
+   *   只鋪在內容的範圍內（同 backgroundArea="content"）；四周的桌面寬 16 px（640 px 以上 24 px），「符合畫面」照實際的留白算。
+   * - 'plain'：素色，和 2026-12-14 以前不給時完全相同（舞台區域 `p-3`、背景鋪滿，或 backgroundArea="content" 時只鋪在內容裡、
+   *   四周 `bg-surface-2`；內容沒有陰影）。疊在畫面上的透明動畫與整個畫面（OBS、轉場）、工具自己控制背景或看邊緣的工具明寫。
    */
-  surface?: 'desk';
+  surface?: StageSurface;
 }
 
 export interface StagePan {
@@ -247,7 +254,7 @@ export function Stage<K extends StageAnyBackgroundKind = StageBackgroundKind>({
   backgroundArea = 'viewport',
   onViewportDoubleClick,
   viewportRef,
-  surface,
+  surface = 'desk',
   ...rest
 }: StageProps<K>) {
   const desk = surface === 'desk';
