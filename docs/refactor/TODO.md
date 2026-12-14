@@ -17,8 +17,9 @@
   另外，e2e 在機器負載高時不穩的三項（`scenario-editor.spec.ts:906` F120 已在 2026-12-14 修好，見 scenario-editor 規格 7.8；主要編輯欄的 `textOps.ts` `restore` 是同一種寫法，要不要一起改）：`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）、`world-map.spec.ts`「自動產生世界、範本、小地圖」（通知蓋住「放大」鈕，滑鼠停在通知上時計時暫停；改版前也會，驗證者 2026-12-14 指出）；`acrylic-goods.spec.ts:301`「搖搖樂」（serial；模擬手機傾斜後 5 秒內重力沒有變，完整檢查 2026-12-14 失敗一次，單獨 5 次、整組 serial 重跑都過）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
 - 第三批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.3、7.3）：工作台與作品陰影（Stage、PanZoomViewport 選填的 `surface="desk"`）已在 handout-maker、room-layout（工作台「跟著介面」）、world-map 試用；
   第五批（2026-12-14 驗證完併入，紀錄 6.5、7.5）把 Stage 的預設改成工作台，建議的 27 個工具用預設，疊在畫面上的 17 個與逐個看的 8 個明寫 `surface="plain"`。
-  逐個看的 8 個：第七批（2026-12-14，使用者「改建議的 4 個」，紀錄第七批、D90～D94；做完、等驗證）把 bg-remover、line-boil、variant-manager、ccfolia-cropper（兩種模式；≥ 1280 px 上下的桌面 12 px，直立的圖時規格 7.1 的預覽比例不變）改成工作台；anime-rig、table-buttons、map-fx（含移動路線的平面圖）、screenshot-fx 維持素色（使用者決定，不動）。
+  逐個看的 8 個：第七批（2026-12-14，使用者「改建議的 4 個」，紀錄第七批 6.7、7.7、D90～D94；驗證完併入）把 bg-remover、line-boil、variant-manager、ccfolia-cropper（兩種模式；≥ 1280 px 上下的桌面 12 px，直立的圖時規格 7.1 的預覽比例不變）改成工作台；anime-rig、table-buttons、map-fx（含移動路線的平面圖）、screenshot-fx 維持素色（使用者決定，不動）。
   還沒做的：元件展示頁「模組」分頁在 320 px 有 31 px 橫向捲動（改版前就有，驗證者 2026-12-14 指出）；
+  ccfolia-cropper 深色時框外變暗的部分和桌面很接近（約 1.02:1），圖的邊只靠工作台的淡外框，要不要只在這個工具加強（第七批 L3）；bg-remover「從圖上取色」與「處理中…」的提示蓋到工具列第二排（改版前就有，第七批 L4）；
   PanZoomViewport 的預設不改，era-map-puzzle（A／B 兩張紙，`sheet` 要先能給兩個範圍）、floria-veins、magic-circle、tile-map 要各自給 `sheet` 並把 `draw` 改成只畫作品（D65）。
 - 第四批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.4、7.4、D40～D49）：選填的新元件都做了（Section 的 `summary`、Tabs 的 `steps`＋Stepper 不再實心、
   頁首的「匯出」捷徑、`StatGrid`、開頁的範本畫面 `TemplateStart`＋`createStartScreen`、匯出面板的 `sized: false`），已在 vhs-frame、character-select、era-map-puzzle、magic-circle、geo-bloom、
@@ -437,3 +438,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-14：完成——介面質感第四批（`internal/2026-12-ui-polish.md` 6.4、7.4）：選填的新元件（Section 的 summary、Tabs 的步驟號碼、頁首的「匯出」捷徑、StatGrid、開頁的範本畫面 `TemplateStart`、匯出面板的 `sized: false`），在 vhs-frame、character-select、era-map-puzzle、magic-circle、geo-bloom、loading-maker、cross-section、world-map 試用；Stepper 的號碼不再實心（obs-tachie、plot-deck 跟著變）；頁首在任何寬度都不比改版前高；輸出和改版前相同；要不要擴大等使用者決定。介面質感四批都完成。
 - 2026-12-14：完成——介面質感第六批（選填元件推廣；`internal/2026-12-ui-polish.md` 6.6、7.6）：頁首的「匯出」捷徑加到 prose-card、scene-transition、floria-veins、vhs-frame、map-fx、screenshot-fx、bg-motion（每個工具重新掃描頁首，高度和改版前差 0；藏起來的匯出區不登記），區塊標題的值加到 map-editor（陰影、這張地圖）、scenario-timeline（分頁；SVG 時不寫頁數），StatGrid 換掉 room-zip、session-log 自己寫的；改到的工具的輸出和改版前相同。第五批（工作台推廣）還在進行中。
 - 2026-12-14：完成——介面質感第五批（工作台推廣；`internal/2026-12-ui-polish.md` 6.5、7.5）：Stage 的預設改成工作台，建議的 27 個工具（紙、卡、圖檔類）用預設，疊在畫面上的 17 個與逐個看的 8 個明寫素色（畫面不變）；lock-screen 的頁首「匯出」捷徑、token-maker 收起來的三個區塊寫目前的值；「符合畫面」的倍率 1280 寬少 0～6 個百分點，100% 時作品大小、點選與縮放的結果、匯出都和改版前相同。逐個看的 8 個要不要改成工作台等使用者決定。介面質感的推廣兩批都完成。
+- 2026-12-14：完成——介面質感第七批（`internal/2026-12-ui-polish.md` 6.7、7.7）：逐個看的 bg-remover、line-boil、variant-manager、ccfolia-cropper（一般與臉部對齊兩種模式）改成工作台，ccfolia ≥ 1280 px 上下留 12 px 讓 1440 × 900 的顯示比例維持 0.62；anime-rig、table-buttons、map-fx、screenshot-fx 維持素色；4 個工具的匯出和改版前相同。
