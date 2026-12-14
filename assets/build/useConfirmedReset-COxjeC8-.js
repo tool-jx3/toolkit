@@ -1,0 +1,1 @@
+import{y as e}from"./shared-V-jt2xAh.js";function t(t={}){let n=e();return async(e,r={})=>{let i=await n({title:`全部重來？`,description:`所有設定會回到一開始的樣子，這個動作無法復原。`,confirmLabel:`全部重來`,danger:!0,...t,...r});return i&&e(),i}}export{t};

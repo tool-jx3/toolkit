@@ -1,0 +1,1 @@
+function e(e){return!Number.isFinite(e)||e<0?0:e>=1?1-2**-53:e}function t(){let t=globalThis.__cocRandom;return e(typeof t==`function`?Number(t()):Math.random())}function n(n,r=t){return Math.floor(e(r())*n)+1}export{n,t};
