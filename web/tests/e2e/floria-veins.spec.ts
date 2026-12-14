@@ -513,6 +513,10 @@ test.describe('窄畫面', () => {
     await noHorizontalScroll(page);
     for (const width of [360, 320]) {
       await page.setViewportSize({ width, height: 800 });
+      /* 頁首的「匯出」捷徑在視窗大小改變的那一格重新量（介面質感第六批 D80；畫出來之前就換好）：等兩格再量 */
+      await page.evaluate(
+        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      );
       await noHorizontalScroll(page);
     }
     await page.setViewportSize({ width: 390, height: 844 });

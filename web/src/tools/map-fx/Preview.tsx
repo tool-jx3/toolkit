@@ -275,6 +275,7 @@ function ExportArea({
       colorOptions={APNG_COLORS}
       extra={extra}
       current={docNow}
+      headerShortcut
     />
   );
 }

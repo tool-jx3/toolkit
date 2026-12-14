@@ -504,6 +504,7 @@ export function Preview({
           ref={panel}
           title={S.exportTitle}
           formats={formats}
+          headerShortcut
           settings={exportSettings}
           onSettingsChange={(next) =>
             patchSettings({

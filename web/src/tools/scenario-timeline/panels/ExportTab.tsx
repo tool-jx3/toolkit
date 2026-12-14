@@ -848,6 +848,7 @@ function PagingSection({ ex, pages }: { ex: ExportPrefs; pages: number }) {
       title={S.exPagingTitle}
       persistKey="scenario-timeline:export-paging"
       defaultOpen={false}
+      summary={S.exPagingSummary(a4, pages, ex.format === 'svg')}
     >
       <div className="flex flex-col gap-3" data-testid="export-paging">
         <Field

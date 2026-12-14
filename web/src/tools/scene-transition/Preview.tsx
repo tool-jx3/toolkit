@@ -362,6 +362,7 @@ export function PreviewPane() {
       </Notice>
       <ExportPanel
         formats={formats}
+        headerShortcut
         settings={{
           format,
           fps: settings.fps,
