@@ -13,8 +13,9 @@
 
 - 第二批（2026-12-13 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.2、7.2；工具自己寫的實心選取依主控追加一起改完了）留下的候選：
   工具自己寫的區塊標題（`text-sm font-semibold` 的卡片標題）改用 `SECTION_TITLE_CLASS`；給 `statusText` 的工具要不要另外給 `statusTone`（現在一律當失敗訊息、琥珀色的點）。
-  另外，e2e 在機器負載高時不穩的三項：`scenario-editor.spec.ts:906`（F120 舊式彈出視窗的按鈕，改版前的 `3b2bd91` 也會失敗）、`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
-- 第三批：工作台的點格底與作品陰影，先在 room-layout、handout-maker、world-map 試用。
+  另外，e2e 在機器負載高時不穩的四項：`scenario-editor.spec.ts:906`（F120 舊式彈出視窗的按鈕，改版前的 `3b2bd91` 也會失敗）、`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）、`world-map.spec.ts`「自動產生世界、範本、小地圖」（通知蓋住「放大」鈕，滑鼠停在通知上時計時暫停；改版前也會，驗證者 2026-12-14 指出）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
+- 第三批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.3、7.3）：工作台與作品陰影（Stage、PanZoomViewport 選填的 `surface="desk"`）已在 handout-maker、room-layout（工作台「跟著介面」）、world-map 試用。
+  還沒做的：要不要改成預設（主控與使用者決定；建議見紀錄 3.3 的表：紙、卡、圖檔類 27 個 Stage 工具適合，這 27 個工具現有的基準圖約 61 張〔全部 52 個 Stage 工具約 117 張，D29〕；改的時候「不給」的樣子改成明確的 `surface="plain"`；疊在畫面上的透明動畫與整個畫面的 17 個先不改；PanZoomViewport 的 era-map-puzzle〔A／B 兩張紙，`sheet` 要能給兩個範圍〕、floria-veins、magic-circle、tile-map 要各自給 `sheet` 並改成只畫作品）。
 - 第四批（2026-12-13 做完、等驗證；紀錄 `internal/2026-12-ui-polish.md` 第四批、D40～D49）：選填的新元件都做了（Section 的 `summary`、Tabs 的 `steps`＋Stepper 不再實心、
   頁首的「匯出」捷徑、`StatGrid`、開頁的範本畫面 `TemplateStart`＋`createStartScreen`、匯出面板的 `sized: false`），已在 vhs-frame、character-select、era-map-puzzle、magic-circle、geo-bloom、
   loading-maker、world-map、cross-section 試用（era 的 GM 台本放進匯出區，規格 D12 修訂）。
@@ -425,3 +426,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-13：雙時代地圖謎題第二批驗證通過、併入主線（規格 6.2、7.2；`status: 'next'`）：玩家的 HTML（號碼鎖只是演出、6 種開鎖演出、各自的結局）、給玩家的 ZIP、對照頁、帶團進行與診斷、兩圖比較、演出範例。第三批還在進行中。
 - 2026-12-13：完成並移出清單——新工具「雙時代地圖謎題」（era-map-puzzle，G6；使用者 2026-12-13 上傳 KIIN「ふたりの異時図（Dual Atlas）」LITE，選「新工具，三批全做」；規格 6.1～6.3、7.1～7.3）：出題與檢算、內建平面圖與自己的圖、試玩、A／B 的地圖與解答圖、GM 台本；玩家的 HTML（號碼鎖、開鎖演出、各自的結局）、帶團進行與診斷、對照頁；紙質與老化、跨時代的記號、UV、每人一個的 CCFOLIA 房間（等使用者核對，見「等使用者在 CCFOLIA 實測」）、從 floor-plan 帶事件前後兩張圖。handout-maker 的紙質、老化、UV 畫法搬進 `core/`（輸出不變）。
 - 2026-12-13：完成——介面質感第二批（`internal/2026-12-ui-polish.md` 6.2、7.2）：分段選擇與九宮格位置的選取中改成浮起的按鈕、34 個工具自己寫的切換鈕改成按下的樣子（實心主色只留給主要動作；house-rules、scenario-cards 浮起並保留顏色）、區塊標題 14/700 與小標、群組分頁開頁左端不露半個字、自動儲存的膠囊（放不下時照舊一行字，任何寬度頁首高度和改版前一樣）；視覺基準圖一次重產，逐張分類預期以外 0 張；抽樣的匯出與專案檔和改版前相同。
+- 2026-12-14：完成——介面質感第三批（`internal/2026-12-ui-polish.md` 6.3、7.3）：新 token `--desk`、`--desk-dot`、`--sheet-shadow`，Stage 與 PanZoomViewport 選填的 `surface="desk"`（點格的工作台、作品只有帶主色調的陰影、棋盤格只在作品裡；高對比與強制色彩另外處理），在 handout-maker、room-layout（新的「跟著介面」當預設）、world-map 試用；其他工具的畫面不變，三個工具的輸出和改版前相同；要不要推廣成預設等使用者決定。
