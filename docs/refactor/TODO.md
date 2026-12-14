@@ -11,6 +11,7 @@
 
 使用者 2026-12-13 問「kiin 的介面質感都比較好，可以參考並學習嗎？」，看過研究報告後選「質感細節＋跟隨系統」（保留紫色與深淺兩套，第一次造訪照系統的深淺色），四批都做（只學做法，不搬 KIIN 的 CSS、圖示與文字；全部改在共用的 token 與元件）：
 
+- **進行中（2026-12-14，使用者看過四批的建議後選）**：工作台推廣到建議的 27 個 Stage 工具（Stage 的預設改成工作台，不適合的明寫 `surface="plain"`；D29）；頁首「匯出」捷徑擴大到匯出區常在畫面外的約 8 個工具；區塊標題的值加到 token-maker、map-editor、scenario-timeline；StatGrid 換掉 room-zip、session-log 自己寫的；開頁的範本畫面先不擴大（D48）。紀錄接著寫在 `internal/2026-12-ui-polish.md` 第五批（工作台）、第六批（選填元件）。
 - 第二批（2026-12-13 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.2、7.2；工具自己寫的實心選取依主控追加一起改完了）留下的候選：
   工具自己寫的區塊標題（`text-sm font-semibold` 的卡片標題）改用 `SECTION_TITLE_CLASS`；給 `statusText` 的工具要不要另外給 `statusTone`（現在一律當失敗訊息、琥珀色的點）。
   另外，e2e 在機器負載高時不穩的三項（`scenario-editor.spec.ts:906` F120 已在 2026-12-14 修好，見 scenario-editor 規格 7.8；主要編輯欄的 `textOps.ts` `restore` 是同一種寫法，要不要一起改）：`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）、`world-map.spec.ts`「自動產生世界、範本、小地圖」（通知蓋住「放大」鈕，滑鼠停在通知上時計時暫停；改版前也會，驗證者 2026-12-14 指出）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
