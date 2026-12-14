@@ -11,12 +11,15 @@
 
 使用者 2026-12-13 問「kiin 的介面質感都比較好，可以參考並學習嗎？」，看過研究報告後選「質感細節＋跟隨系統」（保留紫色與深淺兩套，第一次造訪照系統的深淺色），四批都做（只學做法，不搬 KIIN 的 CSS、圖示與文字；全部改在共用的 token 與元件）：
 
-- **進行中（2026-12-14，使用者看過四批的建議後選）**：工作台推廣到建議的 27 個 Stage 工具（Stage 的預設改成工作台，不適合的明寫 `surface="plain"`；D29）；lock-screen 的頁首「匯出」捷徑、token-maker 的區塊標題的值也在這一批；紀錄接著寫在 `internal/2026-12-ui-polish.md` 第五批（工作台）。第六批（選填元件推廣）已在 2026-12-14 驗證完併入（6.6、7.6，見第四批那一項）。
+- **介面質感的推廣（2026-12-14，使用者看過四批的建議後選）**：兩批都驗證完併入——第五批（工作台推廣到建議的 27 個 Stage 工具，Stage 的預設改成工作台；lock-screen 的頁首「匯出」捷徑、token-maker 的區塊標題的值；`internal/2026-12-ui-polish.md` 6.5、7.5，見第三批那一項）、第六批（選填元件推廣；6.6、7.6，見第四批那一項）。
 - 第二批（2026-12-13 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.2、7.2；工具自己寫的實心選取依主控追加一起改完了）留下的候選：
   工具自己寫的區塊標題（`text-sm font-semibold` 的卡片標題）改用 `SECTION_TITLE_CLASS`；給 `statusText` 的工具要不要另外給 `statusTone`（現在一律當失敗訊息、琥珀色的點）。
   另外，e2e 在機器負載高時不穩的三項（`scenario-editor.spec.ts:906` F120 已在 2026-12-14 修好，見 scenario-editor 規格 7.8；主要編輯欄的 `textOps.ts` `restore` 是同一種寫法，要不要一起改）：`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）、`world-map.spec.ts`「自動產生世界、範本、小地圖」（通知蓋住「放大」鈕，滑鼠停在通知上時計時暫停；改版前也會，驗證者 2026-12-14 指出）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
-- 第三批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.3、7.3）：工作台與作品陰影（Stage、PanZoomViewport 選填的 `surface="desk"`）已在 handout-maker、room-layout（工作台「跟著介面」）、world-map 試用。
-  還沒做的：要不要改成預設（主控與使用者決定；建議見紀錄 3.3 的表：紙、卡、圖檔類 27 個 Stage 工具適合，這 27 個工具現有的基準圖約 61 張〔全部 52 個 Stage 工具約 117 張，D29〕；改的時候「不給」的樣子改成明確的 `surface="plain"`；疊在畫面上的透明動畫與整個畫面的 17 個先不改；PanZoomViewport 的 era-map-puzzle〔A／B 兩張紙，`sheet` 要能給兩個範圍〕、floria-veins、magic-circle、tile-map 要各自給 `sheet` 並改成只畫作品）。
+- 第三批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.3、7.3）：工作台與作品陰影（Stage、PanZoomViewport 選填的 `surface="desk"`）已在 handout-maker、room-layout（工作台「跟著介面」）、world-map 試用；
+  第五批（2026-12-14 驗證完併入，紀錄 6.5、7.5）把 Stage 的預設改成工作台，建議的 27 個工具用預設，疊在畫面上的 17 個與逐個看的 8 個明寫 `surface="plain"`。
+  還沒做的：逐個看的 8 個要不要改成工作台（主控與使用者決定；建議見紀錄 D62：bg-remover、line-boil、variant-manager 適合，ccfolia-cropper 適合但臉部對齊模式要另外看；anime-rig、table-buttons、map-fx、screenshot-fx 不建議；map-fx 的移動路線平面圖跟著 map-fx）；
+  元件展示頁「模組」分頁在 320 px 有 31 px 橫向捲動（改版前就有，驗證者 2026-12-14 指出）；
+  PanZoomViewport 的預設不改，era-map-puzzle（A／B 兩張紙，`sheet` 要先能給兩個範圍）、floria-veins、magic-circle、tile-map 要各自給 `sheet` 並把 `draw` 改成只畫作品（D65）。
 - 第四批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.4、7.4、D40～D49）：選填的新元件都做了（Section 的 `summary`、Tabs 的 `steps`＋Stepper 不再實心、
   頁首的「匯出」捷徑、`StatGrid`、開頁的範本畫面 `TemplateStart`＋`createStartScreen`、匯出面板的 `sized: false`），已在 vhs-frame、character-select、era-map-puzzle、magic-circle、geo-bloom、
   loading-maker、world-map、cross-section 試用（era 的 GM 台本放進匯出區，規格 D12 修訂）。
@@ -433,3 +436,4 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-14：完成——介面質感第三批（`internal/2026-12-ui-polish.md` 6.3、7.3）：新 token `--desk`、`--desk-dot`、`--sheet-shadow`，Stage 與 PanZoomViewport 選填的 `surface="desk"`（點格的工作台、作品只有帶主色調的陰影、棋盤格只在作品裡；高對比與強制色彩另外處理），在 handout-maker、room-layout（新的「跟著介面」當預設）、world-map 試用；其他工具的畫面不變，三個工具的輸出和改版前相同；要不要推廣成預設等使用者決定。
 - 2026-12-14：完成——介面質感第四批（`internal/2026-12-ui-polish.md` 6.4、7.4）：選填的新元件（Section 的 summary、Tabs 的步驟號碼、頁首的「匯出」捷徑、StatGrid、開頁的範本畫面 `TemplateStart`、匯出面板的 `sized: false`），在 vhs-frame、character-select、era-map-puzzle、magic-circle、geo-bloom、loading-maker、cross-section、world-map 試用；Stepper 的號碼不再實心（obs-tachie、plot-deck 跟著變）；頁首在任何寬度都不比改版前高；輸出和改版前相同；要不要擴大等使用者決定。介面質感四批都完成。
 - 2026-12-14：完成——介面質感第六批（選填元件推廣；`internal/2026-12-ui-polish.md` 6.6、7.6）：頁首的「匯出」捷徑加到 prose-card、scene-transition、floria-veins、vhs-frame、map-fx、screenshot-fx、bg-motion（每個工具重新掃描頁首，高度和改版前差 0；藏起來的匯出區不登記），區塊標題的值加到 map-editor（陰影、這張地圖）、scenario-timeline（分頁；SVG 時不寫頁數），StatGrid 換掉 room-zip、session-log 自己寫的；改到的工具的輸出和改版前相同。第五批（工作台推廣）還在進行中。
+- 2026-12-14：完成——介面質感第五批（工作台推廣；`internal/2026-12-ui-polish.md` 6.5、7.5）：Stage 的預設改成工作台，建議的 27 個工具（紙、卡、圖檔類）用預設，疊在畫面上的 17 個與逐個看的 8 個明寫素色（畫面不變）；lock-screen 的頁首「匯出」捷徑、token-maker 收起來的三個區塊寫目前的值；「符合畫面」的倍率 1280 寬少 0～6 個百分點，100% 時作品大小、點選與縮放的結果、匯出都和改版前相同。逐個看的 8 個要不要改成工作台等使用者決定。介面質感的推廣兩批都完成。

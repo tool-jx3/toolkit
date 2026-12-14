@@ -745,6 +745,8 @@ function PreviewStage({ model }: { model: ModelCache }) {
   return (
     <div className="relative min-w-0">
       <Stage
+        /* 素色：看去背的邊與透明，這一批先不改（介面質感 D62） */
+        surface="plain"
         width={width}
         height={height}
         aria-label={S.stageLabel}

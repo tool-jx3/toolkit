@@ -172,6 +172,8 @@ function BigPreview({ item, alt }: { item: Item | null; alt: string }) {
     );
   return (
     <Stage
+      /* 素色：看差分圖的邊與透明，這一批先不改（介面質感 D62） */
+      surface="plain"
       width={size.width}
       height={size.height}
       aria-label={S.stageLabel}

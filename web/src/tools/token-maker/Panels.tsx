@@ -204,6 +204,7 @@ export function ImageTab({
         description={S.adjustHint}
         persistKey="token-maker:adjust"
         defaultOpen={false}
+        summary={adjustSummary(token?.adjust ?? defaultAdjust())}
       >
         <AdjustFields token={token} />
       </Section>
@@ -257,6 +258,24 @@ const ADJUST_FIELDS: {
 ];
 
 /** 色彩調整（每個棋子） */
+/** 「色彩調整」收起來時的值：改過的項目（例「亮度 120%・色相 30°」），都沒改時「未調整」 */
+function adjustSummary(a: Adjust): string {
+  const base = defaultAdjust();
+  const changed = ADJUST_FIELDS.filter((f) => a[f.key] !== base[f.key]);
+  return changed.length
+    ? changed.map((f) => `${f.label} ${a[f.key]}${f.unit}`).join('・')
+    : S.summaryNoAdjust;
+}
+
+/** 「參考輪廓」收起來時的值：參考與輔助線（例「頭肩・中心十字」），都關時「關閉」 */
+function refSummary(kind: RefKind, guides: Guides): string {
+  const parts = [
+    kind === 'off' ? '' : S.refKinds[kind],
+    guides === 'off' ? '' : S.guideModes[guides],
+  ];
+  return parts.filter(Boolean).join('・') || S.summaryOff;
+}
+
 function AdjustFields({ token }: { token: TokenItem | null }) {
   const disabled = !token?.image;
   const a = token?.adjust ?? defaultAdjust();
@@ -316,6 +335,7 @@ function ReferenceSection() {
       description={S.refHint}
       persistKey="token-maker:reference"
       defaultOpen={false}
+      summary={refSummary(kind, guides)}
     >
       <Field label={S.refKind}>
         <Select<RefKind>
@@ -1008,6 +1028,7 @@ export function FrameTab() {
         description={S.customHint}
         persistKey="token-maker:custom"
         defaultOpen={false}
+        summary={S.summaryCustom(!!custom.frame, !!custom.mask) || S.summaryNone}
       >
         {custom.frame ? (
           <p className="m-0 break-all text-xs text-muted" data-testid="custom-frame-name">

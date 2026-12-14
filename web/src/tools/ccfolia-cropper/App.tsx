@@ -894,6 +894,8 @@ export function App() {
       </div>
       <div className="relative min-w-0 xl:col-start-1 xl:row-span-2 xl:row-start-1">
         <Stage
+          /* 素色：看裁切範圍與框外變暗的部分，這一批先不改（介面質感 D62） */
+          surface="plain"
           width={faceMode ? faceLayout.width : stageW}
           height={faceMode ? faceLayout.height : stageH}
           aria-label={S.stageLabel}

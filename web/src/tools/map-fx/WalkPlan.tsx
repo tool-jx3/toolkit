@@ -432,7 +432,14 @@ function PlanLayer({ walk, W, H }: { walk: WalkState; W: number; H: number }) {
 export function WalkPlan({ image }: { image: ImageSource }) {
   const walk = useDoc((s) => s.data.walk);
   return (
-    <Stage width={image.width} height={image.height} backgrounds={[]} aria-label={S.walk.planBar}>
+    <Stage
+      /* 素色：移動路線的平面圖和地圖演出的舞台一樣，這一批先不改（介面質感 D63） */
+      surface="plain"
+      width={image.width}
+      height={image.height}
+      backgrounds={[]}
+      aria-label={S.walk.planBar}
+    >
       <div className="relative" style={{ width: image.width, height: image.height }}>
         <PlanImage image={image} />
         <PlanLayer walk={walk} W={image.width} H={image.height} />

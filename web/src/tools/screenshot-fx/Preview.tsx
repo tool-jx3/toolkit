@@ -104,6 +104,8 @@ export function Preview({
 }) {
   return (
     <ImageFxPreview<Frame, FxState>
+      /* 素色：舞台有自己的底色選項，看框與圖的邊，這一批先不改（介面質感 D62） */
+      surface="plain"
       fx={fx}
       kit={KIT}
       text={S}

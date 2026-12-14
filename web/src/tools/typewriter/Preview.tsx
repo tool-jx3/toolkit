@@ -292,6 +292,8 @@ export function Preview({
   return (
     <>
       <Stage
+        /* 素色：疊在畫面上的透明動畫或整個畫面，預覽不是一張紙（介面質感 D61） */
+        surface="plain"
         width={source.width}
         height={source.height}
         aria-label="動畫預覽"

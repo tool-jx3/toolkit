@@ -564,6 +564,11 @@ test('390／360／320 寬沒有橫向捲動（新的區塊都打開）', async (
   await page.getByRole('switch', { name: /攝影機拍電視/ }).click();
   for (const width of [390, 360, 320]) {
     await page.setViewportSize({ width, height: 844 });
+    /* 頁首的「匯出」捷徑在視窗改變大小之後的下一格才重新量（共用的 useShortcutFit，第六批起 vhs-frame 也有）：
+       改完大小立刻量會量到還沒換成圖示的那一刻（頁首的按鈕列凸出 10 px；畫面畫出來之前就換好了）。等兩格再量 */
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
     await noHorizontalScroll(page);
   }
   expect(errors).toEqual([]);
