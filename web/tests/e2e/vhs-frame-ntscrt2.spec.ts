@@ -425,6 +425,11 @@ test('390／360／320 寬沒有橫向捲動（數位攝影的新設定、十五�
   await page.getByRole('switch', { name: /掃描線一行一條/ }).click();
   for (const width of [390, 360, 320]) {
     await page.setViewportSize({ width, height: 844 });
+    /* 頁首的「匯出」捷徑在視窗改變大小之後的下一格才重新量（共用的 useShortcutFit，第六批起 vhs-frame 也有）：
+       改完大小立刻量會量到還沒換成圖示的那一刻（頁首的按鈕列凸出 10 px；畫面畫出來之前就換好了）。等兩格再量 */
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
     await noHorizontalScroll(page);
     await expect(looks(page).getByRole('button', { name: 'Screen Loop（左下角）' })).toBeVisible();
     for (const name of ['CRT 光柵（EP 錄影帶）', 'DV 攝影機（4:1:1）', '掉資料的網路攝影機'])

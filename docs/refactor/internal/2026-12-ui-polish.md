@@ -1034,6 +1034,11 @@ KIIN 的值（工作台 `#e9ede6`／`#e7ece4` 的綠灰、點的間距 13／15�
 - **相似度**（`impl-ui4/scripts/similar.py`，`python3 -I`）：新增與改的程式 45 個檔、21,770 字，和 `kiin-ref/`、`upload/` 的 19 個檔比 30 字以上相同的片段：最高的 `ui-polish-5.spec.ts` 1.5%
   （`.getBoundingClientRect();` 這類 DOM 寫法、照抄第四批 e2e 的模擬樣式），最長 33 字；`web/src` 的檔都是 0%。新的名稱（`StageSurface`、`adjustSummary`、`refSummary`、`summaryCustom`、
   `summaryNoAdjust`、`surface="plain"`、素色、未調整）在原作都沒有；只有字串 `'plain'` 在 dual-atlas.html 出現（一般的英文字）。
+- **修正輪（2026-12-14，驗證者低 1、低 2，合併第六批）**：
+  - 低 1：27 份規格統一成「預覽的 F 項加註＋自己的 D 項」——collage-letter、icon-maker 補 D 項區塊（D1），captcha-card、social-post 沒有預覽的 F 項，補登記 F57、F146。
+  - 低 2：「符合畫面」的倍率重量 27 個（`impl-ui5a/pw/fitall.cjs`，3.5 節的表補上 pair-maker、scenario-text、image-split），寫成實測的範圍；用到 Stage 的工具是 53 個（2.5 節）。
+  - 合併工作分支（第六批，`03b3a9d`）：衝突只在文件（PLAN、TODO、這份紀錄）。合併後 lint、typecheck、build、根目錄 `npm test`、smoke（105 頁）通過；vitest 618 個檔（617 passed、1 skipped）、12,197 項通過；e2e ui-polish-3～6、scene-transition、vhs-frame（4 份）、bg-motion、map-fx（2 份）、screenshot-fx、prose-card、floria-veins、lock-screen、token-maker（4 份）、gallery（5 份）25 份 419 項：418 passed、1 failed——vhs-frame-ntsc「390／360／320 寬沒有橫向捲動（新的區塊都打開）」：
+    改成 320 寬之後立刻量，頁首的按鈕列還是「圖示＋匯出」、凸出 10 px（每一格取樣：第 0、1 次 330，之後 320）；共用的 `useShortcutFit` 在 resize 之後的下一格才重新量，畫面畫出來之前就換成圖示。工作分支 `03b3a9d` 同樣 8 次失敗 4 次，`d1fa8d9`（vhs-frame 還沒有捷徑）8 次都過——第六批起才有，不是合併造成的。產品不改，這一項與 vhs-frame-ntscrt2 同樣的迴圈改成等兩格再量（兩項各 10 次 20 passed，兩份整份 19 passed）。有 `toHaveScreenshot` 的 195 個測試不加旗標全過，基準圖沒有再變。
 
 ### 4.6 第六批
 
