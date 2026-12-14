@@ -20,6 +20,7 @@ import {
   useToast,
 } from '@/ui';
 import { CropDialog } from '@/ui/CropDialog';
+import { DeskDemo } from './DeskDemo';
 import { LayoutCanvasDemo } from './LayoutCanvasDemo';
 
 function Thumb({ img, crop }: { img: DroppedImage; crop: Rect | null }) {
@@ -244,6 +245,7 @@ export function ImagesDemo() {
           }
         />
       </Section>
+      <DeskDemo />
     </div>
   );
 }

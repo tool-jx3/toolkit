@@ -118,6 +118,33 @@
   background-size: 16px 16px;
 }
 
+/*
+ * 工作台（2026-12-13 介面質感第三批）：比面板深一階的底（--desk）＋每 18 px 一顆很淡的點（--desk-dot）。
+ * 點只是裝飾：固定在這個元素上，作品平移、縮放時不跟著動（像在桌上移動紙；不會在縮放時滑動）。
+ * Stage、PanZoomViewport 的 surface="desk" 用；強制色彩模式（Windows 高對比）不畫點。
+ */
+@utility tk-desk {
+  background-color: var(--desk);
+  background-image: radial-gradient(circle, var(--desk-dot) 0 1px, transparent 1.6px);
+  background-size: 18px 18px;
+
+  @media (forced-colors: active) {
+    background-image: none;
+  }
+}
+
+/*
+ * 放在工作台上的作品（2026-12-13 第三批）：沒有外框線，只有 --sheet-shadow 的兩層陰影。
+ * 強制色彩模式會拿掉陰影，改畫 1 px 的系統文字色外框，作品的邊才看得到。
+ */
+@utility tk-sheet {
+  box-shadow: var(--sheet-shadow);
+
+  @media (forced-colors: active) {
+    outline: 1px solid CanvasText;
+  }
+}
+
 /* Dialog placement="right" 的側欄滑入（session-log 移植時新增） */
 @keyframes tk-sheet-in {
   from {

@@ -22,6 +22,8 @@
  * anime-rig 對等驗證後加的（選填）：`onViewportDoubleClick` 在舞台區域（空白處或內容）按兩下時呼叫，例如「回到全圖」。
  * 開了 `dragPan` 時 pointerdown 會捕捉指標，dblclick 的目標變成舞台區域本身，內容上的 onDoubleClick 收不到，所以要用這個。
  * 在 pointerdown 時 stopPropagation 的子元素（控點、裁切框）與捲軸上按兩下不算。
+ * 介面質感第三批（2026-12-13）加的（選填）：`surface="desk"` 舞台區域是工作台（比面板深一階的底＋很淡的點格），
+ * 內容像放在桌上的紙：沒有外框線、只有 `--sheet-shadow` 的陰影，背景（棋盤格、黑、白…）只鋪在內容的範圍內。
  */
 import { ImagePlus, Maximize, Minus, Plus } from 'lucide-react';
 import {
@@ -123,6 +125,13 @@ export interface StageProps<K extends StageAnyBackgroundKind = StageBackgroundKi
    * 捲到某一點（例如「到選取的框」「框選放大」）、用手形工具或中鍵拖曳時捲動。不給時行為不變。
    */
   viewportRef?: Ref<HTMLElement | null>;
+  /**
+   * 舞台區域的底（介面質感第三批，2026-12-13，選填）：'desk' 時是工作台——比面板深一階的底（`--desk`）＋很淡的點格，
+   * 點固定在舞台區域上、不跟著平移縮放；內容像放在桌上的紙，沒有外框線、只有 `--sheet-shadow` 的陰影；
+   * 背景（棋盤格、黑、白、自訂色、背景圖、示意場景）只鋪在內容的範圍內（同 backgroundArea="content"）；
+   * 四周的桌面寬 16 px（640 px 以上 24 px），「符合畫面」照實際的留白算。不給時和以前相同。
+   */
+  surface?: 'desk';
 }
 
 export interface StagePan {
@@ -238,8 +247,10 @@ export function Stage<K extends StageAnyBackgroundKind = StageBackgroundKind>({
   backgroundArea = 'viewport',
   onViewportDoubleClick,
   viewportRef,
+  surface,
   ...rest
 }: StageProps<K>) {
+  const desk = surface === 'desk';
   const [innerBg, setInnerBg] = useState<StageBackground<K>>(defaultBackground);
   const bg = background ?? innerBg;
   const setBg = (b: StageBackground<K>) => {
@@ -268,15 +279,22 @@ export function Stage<K extends StageAnyBackgroundKind = StageBackgroundKind>({
     const el = viewport.current;
     if (!el) return;
     const measure = () => {
-      const pad = 24;
-      const s = Math.min((el.clientWidth - pad) / width, (el.clientHeight - pad) / height);
+      /* 四周的留白：一般是 p-3（12 px × 2）；工作台照實際的內距（窄畫面與寬畫面不同） */
+      let padX = 24;
+      let padY = 24;
+      if (desk) {
+        const cs = getComputedStyle(el);
+        padX = (Number.parseFloat(cs.paddingLeft) || 0) + (Number.parseFloat(cs.paddingRight) || 0);
+        padY = (Number.parseFloat(cs.paddingTop) || 0) + (Number.parseFloat(cs.paddingBottom) || 0);
+      }
+      const s = Math.min((el.clientWidth - padX) / width, (el.clientHeight - padY) / height);
       setFit(Math.max(0.02, fitUpscale ? s : Math.min(1, s)));
     };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [width, height, fitUpscale]);
+  }, [width, height, fitUpscale, desk]);
   const relative = zoomBase === 'fit';
   /* 工具列與滾輪操作的倍率（zoomBase 'fit' 時是相對於符合畫面的倍率） */
   const level = z === 'fit' ? (relative ? 1 : fit) : z;
@@ -369,7 +387,11 @@ export function Stage<K extends StageAnyBackgroundKind = StageBackgroundKind>({
   );
 
   const look = backgroundStyle(bg);
-  const onContent = backgroundArea === 'content';
+  /* 工作台：背景只鋪在內容（作品）的範圍內 */
+  const onContent = backgroundArea === 'content' || desk;
+  /* 自訂色用 inset 的陰影疊在棋盤格上：和作品的陰影寫在同一個 box-shadow */
+  const sheetShadow =
+    desk && look.style?.boxShadow ? `${look.style.boxShadow}, var(--sheet-shadow)` : undefined;
   const label = rest['aria-label'] ?? '預覽';
 
   return (
@@ -464,8 +486,9 @@ export function Stage<K extends StageAnyBackgroundKind = StageBackgroundKind>({
         aria-label={label}
         data-zoom={Math.round(level * 100)}
         className={cn(
-          'relative flex max-h-[var(--stage-max-h,min(60dvh,560px))] min-h-64 w-full overflow-auto p-3',
-          onContent ? 'bg-surface-2' : look.className,
+          'relative flex max-h-[var(--stage-max-h,min(60dvh,560px))] min-h-64 w-full overflow-auto',
+          desk ? 'tk-desk p-4 sm:p-6' : 'p-3',
+          desk ? null : onContent ? 'bg-surface-2' : look.className,
           dragPan && 'touch-none',
           dragPan && (panning ? 'cursor-grabbing select-none' : 'cursor-grab'),
           viewportClassName,
@@ -504,9 +527,15 @@ export function Stage<K extends StageAnyBackgroundKind = StageBackgroundKind>({
             height: height * scale,
             transform: p.x || p.y ? `translate(${p.x}px, ${p.y}px)` : undefined,
             ...(onContent ? look.style : null),
+            ...(sheetShadow ? { boxShadow: sheetShadow } : null),
           }}
-          className={cn('relative m-auto shrink-0', onContent && look.className)}
+          className={cn(
+            'relative m-auto shrink-0',
+            onContent && look.className,
+            desk && 'tk-sheet',
+          )}
           data-stage-background={onContent ? bg.kind : undefined}
+          data-stage-sheet={desk ? '' : undefined}
         >
           <div
             className="absolute top-0 left-0 origin-top-left"

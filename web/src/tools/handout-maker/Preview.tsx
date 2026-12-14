@@ -5,6 +5,7 @@
  * 疊在畫布上的證據小物操作層（共用的 LayoutCanvas）；匯出區多「證據包」「碎片 ZIP」、狀態、複製 GM 用文字。
  * 2026-12-07 補充（規格 F76～F79）：小物四邊的控點（只改寬或高）、散開時拖曳碎片與「排回原位」、
  * 預覽的手形與空白鍵平移（共用 Stage 的 dragPan）、證據包的內容勾選、1.5 倍。
+ * 2026-12-13（介面質感第三批）：舞台是工作台（Stage 的 surface="desk"）：資料像放在桌上的紙，透明棋盤格只在資料的範圍裡。
  */
 import { ClipboardCopy, Copy, FileText, Hand, RotateCcw, Trash2 } from 'lucide-react';
 import {
@@ -394,6 +395,7 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
           height={layout.height}
           aria-label={S.previewLabel}
           className="shrink-0"
+          surface="desk"
           zoom={view.zoom}
           onZoomChange={(z) =>
             setView(z === 'fit' ? { zoom: z, pan: { x: 0, y: 0 } } : { zoom: z })
