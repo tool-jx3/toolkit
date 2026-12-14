@@ -335,7 +335,7 @@ test.describe('區塊標題的值', () => {
     expect(errors).toEqual([]);
   });
 
-  test('scenario-timeline：「分頁（PNG）」收起來時寫「一張（不分頁）」或「A4 自動分頁・N 頁」（N 和說明的頁數相同）', async ({
+  test('scenario-timeline：「分頁（PNG）」收起來時寫「一張（不分頁）」或「A4 自動分頁・N 頁」（N 和說明的頁數相同）；格式是 SVG 時不寫頁數', async ({
     page,
   }) => {
     const errors = await open(page, 'scenario-timeline', '劇本時間表');
@@ -351,6 +351,15 @@ test.describe('區塊標題的值', () => {
     const n = /照時間切成 (\d+) 頁/.exec(hint)?.[1] ?? (/一頁放得下/.test(hint) ? '1' : null);
     expect(n).not.toBeNull();
     await paging.click();
+    await expectSummary(paging, `A4 自動分頁・${n} 頁`);
+    /* 格式是 SVG：展開時的說明寫「SVG 不分頁。」，收起來的值也不寫頁數；換回 PNG 又寫頁數 */
+    const panel = page.getByRole('region', { name: '匯出圖片' });
+    await panel.getByRole('radio', { name: /SVG/ }).click();
+    await expectSummary(paging, 'A4 自動分頁（SVG 不分頁）');
+    await paging.click();
+    await expect(body).toContainText('SVG 不分頁。');
+    await paging.click();
+    await panel.getByRole('radio', { name: /PNG/ }).click();
     await expectSummary(paging, `A4 自動分頁・${n} 頁`);
     await page.setViewportSize({ width: 320, height: 800 });
     await frames(page);
