@@ -713,8 +713,29 @@ test.describe('窄畫面：試用的工具沒有橫向捲動、頁首不比改�
           expect(out, `${id}：頁首的按鈕`).toEqual([]);
           /* 開頁的範本畫面在窄畫面也不溢出 */
           const start = page.locator('[data-template-start]');
-          if (await start.count())
+          /* 第一次造訪的 magic-circle、geo-bloom 一定有範本畫面（步驟在窄畫面會換行，見下面） */
+          if (id === 'magic-circle' || id === 'geo-bloom') await expect(start).toHaveCount(1);
+          if (await start.count()) {
             expect(await start.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+            /* 步驟換行時，行首那一項的「›」在清單外面（被裁掉）；同一行的「›」在清單裡、在前一項與這一項之間 */
+            const seps = await start.getByRole('list', { name: '步驟' }).evaluate((ol) => {
+              const box = ol.getBoundingClientRect();
+              const items = [...ol.children] as HTMLElement[];
+              return items.slice(1).map((li, i) => {
+                const prev = items[i].getBoundingClientRect();
+                const cur = li.getBoundingClientRect();
+                const s = li.querySelector('[data-step-separator]')?.getBoundingClientRect();
+                const lineStart = cur.top > prev.top + 1;
+                return lineStart
+                  ? (s?.right ?? 0) <= box.left + 0.5
+                  : !!s &&
+                      s.left >= prev.right - 0.5 &&
+                      s.right <= cur.left + 0.5 &&
+                      s.left >= box.left;
+              });
+            });
+            expect(seps, `${id}：步驟的「›」`).not.toContain(false);
+          }
           expect(errors, id).toEqual([]);
         }
       });
