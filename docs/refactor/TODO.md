@@ -11,6 +11,7 @@
 
 使用者 2026-12-13 問「kiin 的介面質感都比較好，可以參考並學習嗎？」，看過研究報告後選「質感細節＋跟隨系統」（保留紫色與深淺兩套，第一次造訪照系統的深淺色），四批都做（只學做法，不搬 KIIN 的 CSS、圖示與文字；全部改在共用的 token 與元件）：
 
+- **進行中（2026-12-14，使用者決定）**：第七批——逐個看的 8 個裡，bg-remover、line-boil、variant-manager 改成工作台，ccfolia-cropper 先看過臉部對齊模式再改（紀錄 D62；`internal/2026-12-ui-polish.md` 第七批、D90 起）；anime-rig、table-buttons、map-fx、screenshot-fx 維持素色。
 - **介面質感的推廣（2026-12-14，使用者看過四批的建議後選）**：兩批都驗證完併入——第五批（工作台推廣到建議的 27 個 Stage 工具，Stage 的預設改成工作台；lock-screen 的頁首「匯出」捷徑、token-maker 的區塊標題的值；`internal/2026-12-ui-polish.md` 6.5、7.5，見第三批那一項）、第六批（選填元件推廣；6.6、7.6，見第四批那一項）。
 - 第二批（2026-12-13 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.2、7.2；工具自己寫的實心選取依主控追加一起改完了）留下的候選：
   工具自己寫的區塊標題（`text-sm font-semibold` 的卡片標題）改用 `SECTION_TITLE_CLASS`；給 `statusText` 的工具要不要另外給 `statusTone`（現在一律當失敗訊息、琥珀色的點）。
