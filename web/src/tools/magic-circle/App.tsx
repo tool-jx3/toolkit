@@ -8,6 +8,7 @@ import {
   isFormControlTarget,
   type Playback,
   ProjectMenu,
+  type ProjectMenuHandle,
   ProjectMenuItem,
   playbackShortcuts,
   type Shortcut,
@@ -52,12 +53,14 @@ import {
 } from './model';
 import { animationState } from './motion';
 import { renderScene } from './render';
+import { Start } from './Start';
 import { StylePanel } from './StylePanel';
 import {
   hadSavedProject,
   type PanelTab,
   PROJECT_VERSION,
   projectNow,
+  startScreen,
   usePrefs,
   useProject,
   useUi,
@@ -387,6 +390,9 @@ function SettingsTabs() {
 
 export function App() {
   const exportRef = useRef<ExportPanelHandle | null>(null);
+  const menuRef = useRef<ProjectMenuHandle>(null);
+  /* 開頁的範本畫面（第一次造訪、新的空白魔法陣之後；介面質感第四批） */
+  const { open: starting } = startScreen.use();
   const { undo, redo } = useUndoRedo(useProject);
   const savedAt = useSaveStatus(TOOL_ID);
   useSpaceToggle();
@@ -479,6 +485,7 @@ export function App() {
       shortcuts={shortcuts}
       headerActions={
         <ProjectMenu<McProject>
+          ref={menuRef}
           toolId={TOOL_ID}
           version={PROJECT_VERSION}
           newerMessage={S.project.newer}
@@ -488,7 +495,7 @@ export function App() {
           onLoad={(data) => {
             openProjectData(data);
           }}
-          onReset={newProject}
+          onReset={() => startScreen.newWork(newProject)}
           resetText={{
             label: S.project.newLabel,
             title: S.project.newTitle,
@@ -517,7 +524,13 @@ export function App() {
           <SettingsTabs />
         </>
       }
-      preview={<Preview exportRef={exportRef} />}
+      preview={
+        starting ? (
+          <Start onOpenFile={() => menuRef.current?.openFile()} />
+        ) : (
+          <Preview exportRef={exportRef} />
+        )
+      }
     />
   );
 }

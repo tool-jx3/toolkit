@@ -9,6 +9,7 @@ import {
   type ExportPanelHandle,
   IconButton,
   ProjectMenu,
+  type ProjectMenuHandle,
   type Shortcut,
   ToolShell,
   UsageSection,
@@ -19,12 +20,14 @@ import { sceneFor } from './client';
 import { DecodeDialog, DecodeWindowDrop } from './Decode';
 import { SettingsPanels } from './Panels';
 import { Preview } from './Preview';
+import { Start } from './Start';
 import { looksLikeSettings, type Settings, upgradeSettings } from './settings';
 import {
   DATA_VERSION,
   regenerate,
   resetSettings,
   settingsNow,
+  startScreen,
   TOOL_ID,
   takeLegacyRestore,
   useSettings,
@@ -62,6 +65,9 @@ export function App() {
   const { undo, redo, canUndo, canRedo, clear } = useUndoRedo(useSettings);
   const savedAt = useSaveStatus(TOOL_ID);
   const exportRef = useRef<ExportPanelHandle>(null);
+  const menuRef = useRef<ProjectMenuHandle>(null);
+  /* 開頁的範本畫面（第一次造訪、全部重設之後；介面質感第四批） */
+  const { open: starting } = startScreen.use();
 
   useEffect(() => {
     window.__geoBloom = { useSettings, settingsNow, sceneFor };
@@ -97,6 +103,7 @@ export function App() {
             disabled={!canRedo}
           />
           <ProjectMenu<Settings>
+            ref={menuRef}
             toolId={TOOL_ID}
             version={DATA_VERSION}
             getData={() => useSettings.getState().data}
@@ -107,7 +114,7 @@ export function App() {
               clear();
               return file.version < DATA_VERSION ? { warnings: [S.legacyNotice] } : true;
             }}
-            onReset={resetSettings}
+            onReset={() => startScreen.newWork(resetSettings)}
             savedAt={savedAt}
             fileName={S.projectName}
             resetText={{
@@ -126,7 +133,11 @@ export function App() {
       }
       preview={
         <>
-          <Preview exportRef={exportRef} />
+          {starting ? (
+            <Start onOpenFile={() => menuRef.current?.openFile()} />
+          ) : (
+            <Preview exportRef={exportRef} />
+          )}
           <DecodeDialog />
           <DecodeWindowDrop />
           <LegacyRestoreNotice />

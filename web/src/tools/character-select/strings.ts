@@ -15,10 +15,10 @@ export const S = {
 
   tabsAria: '編輯步驟',
   tabs: {
-    characters: { n: '01', label: '角色', sub: '新增與替換圖片' },
-    appearance: { n: '02', label: '畫面樣式', sub: '背景・排列・樣式' },
-    motion: { n: '03', label: '選擇演出', sub: '玩家・移動路徑' },
-    export: { n: '04', label: '匯出', sub: '動態圖片・HTML' },
+    characters: { label: '角色', sub: '新增與替換圖片' },
+    appearance: { label: '畫面樣式', sub: '背景・排列・樣式' },
+    motion: { label: '選擇演出', sub: '玩家・移動路徑' },
+    export: { label: '匯出', sub: '動態圖片・HTML' },
   },
   next: (label: string) => `下一步：${label}`,
 
@@ -150,6 +150,8 @@ export const S = {
   /* ---------- 尺寸與排列 ---------- */
   layout: {
     title: '畫面尺寸與角色排列',
+    /** 收起來時標題列右邊的目前的值（介面質感第四批；滑鼠提示的全文） */
+    summary: (w: number, h: number) => `畫面 ${w} × ${h} px`,
     width: '寬',
     height: '高',
     presetsAria: '畫布版型',
@@ -306,6 +308,8 @@ export const S = {
     hopsUnit: '次',
     loop: '無限循環',
     loopHint: '預覽一直重播；動畫檔無限循環（關掉時只播一次）。',
+    /** 收起來時標題列右邊的目前的值（介面質感第四批） */
+    summary: (sec: number) => `總長 ${sec.toFixed(2)} 秒`,
   },
 
   /* ---------- 匯出 ---------- */

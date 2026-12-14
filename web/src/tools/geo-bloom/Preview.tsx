@@ -210,6 +210,7 @@ export function Preview({ exportRef }: { exportRef: RefObject<ExportPanelHandle 
       ) : null}
       <ExportPanel
         ref={exportRef}
+        headerShortcut
         formats={formats}
         defaultSettings={{ format: 'png' }}
         resetKey={settings}

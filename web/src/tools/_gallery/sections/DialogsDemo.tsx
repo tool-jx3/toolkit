@@ -35,6 +35,7 @@ import {
 } from '@/ui';
 import { GuidedTour } from '@/ui/GuidedTour';
 import { InteractiveHtmlDialog, ShareLinkDialog } from '@/ui/InteractiveHtmlDialog';
+import { PolishDemo } from './PolishDemo';
 
 const SAMPLE_TABS: ToolEntry[] = [
   { id: 'demo-a', name: '狀態條', summary: '', group: 'G4', status: 'next' },
@@ -364,6 +365,7 @@ export function DialogsDemo() {
           <li>選格式後按「匯出」，完成後下載。</li>
         </ol>
       </UsageSection>
+      <PolishDemo />
     </div>
   );
 }

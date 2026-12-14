@@ -159,6 +159,16 @@ const details = (d: Doc, code: string) => [
   { label: S.exportDetails.answer, value: d.answer },
 ];
 
+/** GM 台本（TXT；沒有像素尺寸。內容和「GM 台本」區塊的下載相同） */
+export function exportScript(d: Doc): ExportOutput {
+  const code = fileCodeOf(d);
+  return {
+    blob: new Blob([scriptText(d, code)], { type: 'text/plain;charset=utf-8' }),
+    fileName: S.files.script(code),
+    details: details(d, code),
+  };
+}
+
 /** A、B 的地圖或解答圖（兩個檔） */
 export async function exportPair(
   d: Doc,

@@ -98,6 +98,11 @@ export {
 } from './ExportPanel';
 export { EYEBROW_CLASS, Eyebrow, type EyebrowProps } from './Eyebrow';
 export {
+  EXPORT_SHORTCUT_LABEL,
+  type ExportShortcutTarget,
+  revealExportPanel,
+} from './exportShortcut';
+export {
   Field,
   type FieldProps,
   FieldRow,
@@ -157,6 +162,7 @@ export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export {
   type ProjectLoadResult,
   ProjectMenu,
+  type ProjectMenuHandle,
   ProjectMenuItem,
   type ProjectMenuProps,
   type ProjectNotice,
@@ -208,6 +214,14 @@ export {
   useStageScale,
   useStageView,
 } from './Stage';
+export { StatGrid, type StatGridProps, type StatItem } from './StatGrid';
+export {
+  STEP_NUMBER_CLASS,
+  STEP_NUMBER_STATE,
+  StepNumber,
+  type StepNumberProps,
+  type StepState,
+} from './StepNumber';
 export {
   comboText,
   formatCombo,
@@ -228,6 +242,7 @@ export {
   type TemplateItem,
   type TemplateSearch,
 } from './TemplateGallery';
+export { TemplateStart, type TemplateStartProps } from './TemplateStart';
 export { TextArea, type TextAreaProps, TextInput, type TextInputProps } from './TextInput';
 export {
   selectAllInPlace,

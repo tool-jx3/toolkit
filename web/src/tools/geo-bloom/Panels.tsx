@@ -526,7 +526,8 @@ function TemplateThumb({ t }: { t: BloomTemplate }) {
 }
 
 /** 範本卡片（縮圖只畫一次） */
-const TEMPLATE_ITEMS = TEMPLATES.map((t) => ({
+/** 範本卡（設定的範本區與開頁畫面共用） */
+export const TEMPLATE_ITEMS = TEMPLATES.map((t) => ({
   id: t.id,
   name: t.name,
   description: t.description,

@@ -9,7 +9,7 @@
   - 第一批（不動視覺基準圖）：淺色模式的輸入框白底、第一次造訪跟隨系統、對話框與通知的進場與遮罩、卡片浮起與按下的回饋、數字用等寬字；寫作原則。
   - 第二批（視覺基準圖一次重產）：分段選擇改成浮起的按鈕、區塊標題的層次與小標樣式；頁首的兩個小地方（群組分頁開頁時左端對齊完整的分頁、自動儲存的膠囊；群組分頁不搬位置）。
   - 第三批：工作台的點格底與作品陰影，先在 room-layout、handout-maker、world-map 試用。
-  - 第四批：選填的新元件（區塊標題顯示目前的值、分頁的步驟號碼、頁首的匯出按鈕、統計小格、開頁的範本畫面）。
+  - 第四批：選填的新元件（區塊標題顯示目前的值、分頁的步驟號碼、頁首的匯出按鈕、統計小格、開頁的範本畫面；派工另加：匯出面板可以放沒有像素尺寸的檔）。
 
 ## 1. 問題
 
@@ -45,6 +45,19 @@
   KIIN 的做法：工作台比面板深一階、上面有很淡的點格，作品不加外框線、只有兩層帶主色色調的陰影，介面退到後面。
 - 主控派工：新 token（`--desk`、`--desk-dot`、`--sheet-shadow`，深淺兩套）、Stage 選填的 `surface="desk"`、PanZoomViewport 照同樣的想法給選填的桌面；
   先在 room-layout、handout-maker、world-map 試用，**不改成預設**（建議寫在 3.3 的最後，主控與使用者決定）。
+
+### 1.4 第四批
+
+研究報告第 1 節第 4、6～8 點，第 2 節「面板與卡片」「空狀態」「匯出」三列，第 3 節第 8、9、11、12 項（選填的新元件，工具逐步採用，不改成全站的預設）：
+
+- **收起來的區塊看不出狀態**：Section 收起來時只剩標題，要展開才知道開著沒、多大、多長（例：vhs-frame 的「映像管」「數位攝影」「NTSC 訊號」「Screen Loop」預設都收著；
+  character-select 的「畫面尺寸與角色排列」「播放時間與速度」）。KIIN 的區塊收起來時標題列照樣寫目前的值。
+- **照順序做的分頁沒有步驟的樣子**：era-map-puzzle 的「出題／地點／地圖／故事」、character-select 的四步（工具自己在分頁上寫灰色的「01～04」）。
+  Stepper 目前的步驟、完成的步驟是實心的圓（主色、綠；第二批留下「和第四批的步驟號碼一起看」）。
+- **匯出區常在畫面外**：寬畫面的預覽欄固定在畫面上、自己捲動，ExportPanel 在最下面；要先捲預覽欄才看得到「匯出」。
+- **統計小格各寫各的**：world-map 的檢查欄、cross-section 的地圖概要都是「標籤＋數字」的小格，樣子不同。
+- **沒有統一的開頁起點**：範本放在設定欄的區塊、對話框或整頁的範本一覽；第一次打開時預覽是預設的作品，看不到「做得出什麼」。
+- **匯出面板放不了沒有像素尺寸的檔**：結果卡一律寫「尺寸 寬×高 px」，放 TXT 會寫 0 × 0；era-map-puzzle 的 GM 台本只好另外放（規格 D12）。
 
 ## 2. 盤點
 
@@ -194,6 +207,45 @@ room-layout 的 `…:preview` 是整個物件一起存（`createPreviewStore` �
 三個工具裡 room-layout 沒有視覺基準圖；handout-maker、world-map 各 2 張（1280、390）；元件展示頁 3 張截的是「示範動畫」「控制項」分頁，示範放在「圖片」分頁，不影響。
 
 **高對比**：全站沒有 `prefers-contrast`、`forced-colors` 的規則（`grep -rn "prefers-contrast\|forced-colors" src`）。
+
+### 2.4 第四批（2026-12-13，`web/src`，基底 `41dd3c0`）
+
+**Section**：93 個工具用；28 個工具有預設收合的區塊（共 65 個）。收合的多、而且收合的內容有「一個值」可以寫的：vhs-frame（4 個效果區塊，各是一個開關＋細節）、
+character-select（13 個區塊、8 個預設收合；尺寸、總長）、token-maker（24 個、3 個收合）、map-editor（12 個、3 個）。
+
+**Tabs**：61 個工具用。照順序做的：era-map-puzzle（出題 → 地點 → 地圖 → 故事，分頁上是各自的圖示）、character-select（角色 → 畫面樣式 → 選擇演出 → 匯出，
+工具自己在分頁上寫灰色的「01～04」，每一步最後有「下一步：…」）。其他多半是分類（樣式／形狀／動態…），不是步驟。
+**Stepper**：obs-tachie（三步）、plot-deck（做劇本的五步、先挑餘韻的三步）、元件展示頁。
+
+**ExportPanel 在畫面上的位置**（scratchpad 的 `impl-ui4/pw/survey.cjs`，改版前的建置、深色、開頁 0.8 秒後，匯出區的標題離畫面上緣幾 px；畫面高 800／844）：
+
+| 工具 | 1280 × 800 | 390 × 844 |
+|---|---|---|
+| magic-circle | 987（在畫面外 187） | 1264（畫面外 420） |
+| prose-card | 867（畫面外 67） | 0（手機版另排） |
+| scene-transition、geo-bloom | 813、812（剛好在外面） | 718、756 |
+| loading-maker | 801（只差 1 px） | 650 |
+| floria-veins、vhs-frame、map-fx、screenshot-fx、lock-screen、bg-motion | 759～768（只露出標題） | 578～1576 |
+| era-map-puzzle | 741 | 837（只露出 7 px） |
+| 其他 24 個 | 271～703 | 407～828 |
+
+（family-tree、qr-maker 的匯出區在對話框或另一頁；character-select、floor-plan、lyric-fx、music-frame、relation-chart、scenario-text、scenario-timeline、speech-bubble、tile-map、video-anim
+開頁時匯出區不在畫面上〔在別的分頁、對話框或要先放素材〕。）
+
+**統計小格**：world-map `editor/Inspector.tsx`（國・地域、據點・素材；2 格、置中、淡底、數字 600）、cross-section `editor/Inspector.tsx`（樓層、區域、祕密區域、通道；橫向車廂另一組 4 格；
+有框、靠左、數字 700）、room-zip 首頁（6 格、20 px）、session-log 的統計（數字會跑）。world-map 的小格不在 `CanvasArea.tsx`、`controller.ts`（第三批改的檔），可以改。
+
+**TemplateGallery**（11 個工具）有三種放法：對話框（era-map-puzzle 的「範例與新題目」、floor-plan 的範本）、整頁的範本一覽（cutin、pair-maker、speech-bubble：ToolShell 的 `body`，
+開始之前就是範本頁）、設定欄的區塊（geo-bloom、magic-circle、qr-maker、table-buttons、text-fx）；handout-maker 是對話框。都不會自動彈出對話框。
+這些工具都會自動儲存，開頁就回到上次的作業；第一次造訪時是預設的作品（magic-circle 是「古典魔法陣」範本、geo-bloom 是預設值加隨機種子）。
+
+**沒有像素尺寸的檔**：ExportPanel 的結果卡一律顯示「尺寸 寬×高 px」（`ExportOutput` 的 `width`／`height` 必填）。用到的工具裡，只有 era-map-puzzle 因此把 GM 台本（TXT）放在匯出區外面；
+era 的對照頁（HTML）、ZIP 類的輸出、social-post 的互動 HTML 都填了裡面的圖的尺寸（照舊）。
+
+**頁首**：`ToolHeader` 的右邊是工具自己的按鈕（復原、重做、ProjectMenu〔自動儲存的膠囊＋「專案」〕）、說明、快捷鍵、深淺色。窄於 1024 px 時群組分頁自成一行，右邊的按鈕列不換行
+（`shrink-0`），整列太寬時會凸出頁首（不會讓頁首變高）——所以「頁首不變高」以外也要看橫向有沒有凸出去。
+
+**視覺基準圖**：226 張（`41dd3c0`），有 `toHaveScreenshot` 的測試 190 個。
 
 ## 3. 做法
 
@@ -384,6 +436,93 @@ KIIN 的值（工作台 `#e9ede6`／`#e7ece4` 的綠灰、點的間距 13／15�
 改成預設的做法：Stage 加 `surface="plain"`，不適合的工具明寫 `surface="plain"`，預設改成 `'desk'`；全部 Stage 工具都改的話基準圖約 **117 張**
 （直接用 Stage 的 52 個工具現有的基準圖合計，含已經試用的 handout-maker 2 張；元件展示頁的「示範動畫」另外 2 張不在內）。兩個數字怎麼算見 D29。
 
+### 3.4 第四批
+
+每一項都是選填：不給新的 prop 時標記與 class 和改版前一樣（`tests/components/ui-polish-4-defaults.test.tsx`：Section、Tabs、ExportPanel、TemplateGallery、ToolHeader、ProjectMenu
+的 HTML 是在改版前的程式上錄的，改版後逐字相同）。只有 Stepper 的號碼圓改了預設（第二批留下的「一起看」；用到的只有 obs-tachie、plot-deck）。
+
+**1. Section 的 `summary`（`ui/Section.tsx`；D40）**
+
+- `summary?: ReactNode`、`summaryText?: string`。**收起來時**標題按鈕裡、標題右邊多一段 `[data-section-summary]`：12 px、灰字（`--text-muted`）、`tabular-nums`、靠右、
+  一行（`truncate`）；字串或數字時也是 `title`（滑鼠提示的全文），不是字串時用 `summaryText`。要徽章時放 `<SizeBadge>`。展開、`fixed`、空字串／null／false 時不畫。
+- 版面：標題照舊是 `flex: 0 1 auto` 的 `truncate`，summary 是 `min-w-0 flex-1`（從 0 起算、只拿剩下的寬度）——寬度不夠時先截斷 summary，標題只有自己放不下時才截斷（和改版前一樣）；
+  不換行，標題列不變高（summary 的行高 12 px × 1.55 比標題的 22.4 px 矮）。
+- 螢幕閱讀器：summary `aria-hidden`，按鈕 `aria-describedby` 指到它（隱藏的元素被 describedby 直接指到時照樣算進描述）。按鈕的名稱照舊是標題。
+- 試用：**vhs-frame** 的「映像管」（螢光粉遮罩的種類、有光暈時加「光暈」，都沒有時「關閉」）、「數位攝影」（格式或「關閉」）、「NTSC 訊號」（磁帶速度或「關閉」）、
+  「Screen Loop」（「N 層」或「關閉」）；**character-select** 的「畫面尺寸與角色排列」（`SizeBadge` 的「1280 × 720 px」，滑鼠提示「畫面 1280 × 720 px」）、
+  「播放時間與速度」（「總長 8.30 秒」）。
+
+**2. Tabs 的 `steps`、Stepper（`ui/Tabs.tsx`、`ui/Stepper.tsx`、新的 `ui/StepNumber.tsx`；D41、D42）**
+
+- `StepNumber`（`n`、`state: 'current' | 'done' | 'todo'`、`size: 'sm' | 'md'`）與 `STEP_NUMBER_CLASS`、`STEP_NUMBER_STATE`：細圓框裡的號碼，沒有底色——
+  目前＝主色字、主色框、粗體；完成＝綠色的勾、綠框；還沒到＝灰字（`--text-muted`）、`--border-strong` 的框。`aria-hidden`。
+- `Tabs` 的 `steps`：每個分頁前面加 1、2、3…（20 px，`[data-step]`），**取代圖示**；平常是「還沒到」的樣子，所在的分頁是目前的（Radix 的 `data-state=active`）時用 CSS
+  換成主色（`[[data-state=active]>&]:…`），受控、不受控的 Tabs 都一樣。分頁的名稱照舊（e2e 用 `exact` 找的都不用改）。
+- `Stepper` 的號碼圓改用 `StepNumber`（24 px）：目前的步驟以前是實心主色、完成的實心綠、還沒到的 `--surface-3` 底，現在都是細框；目前的步驟照舊另外有淡主色底的卡片。
+- 試用：**era-map-puzzle**（四個分頁的圖示拿掉，換成 1～4）、**character-select**（拿掉工具自己的「01～04」與字串裡的 `n`，換成共用的步驟號碼；`title` 的副標照舊）。
+  Stepper 的兩個工具（obs-tachie、plot-deck）跟著變（共用元件的預設）。
+
+**3. 頁首的「匯出」捷徑（新的 `ui/exportShortcut.tsx`、`ExportPanel` 的 `headerShortcut`、`ToolHeader`、`UiProvider`；D43）**
+
+- 登記：`UiProvider` 多一個 `ExportShortcutProvider`（一頁一份登記表，沒有畫面）；`ExportPanel` 給 `headerShortcut` 時把自己的外框與標題登記上去（卸載、關掉時拿掉），
+  標題加 `tabIndex={-1}`、外框加 `scroll-mt-16`（寬畫面固定的頁首約 49 px）。一頁有好幾個時用最先登記的。
+- 按鈕：`ToolHeader` 在工具自己的按鈕後面、「說明」前面放 `ExportShortcutButton`（沒有登記時不畫）。一般按鈕（`buttonClass('secondary', 'sm')`，和「專案」同一種），
+  `Download` 圖示＋「匯出」，名稱「前往匯出區」（包含看得到的字「匯出」），滑鼠提示同一句。
+- 按了（`revealExportPanel`）：先 `scrollIntoView({ block: 'nearest' })`——匯出區比畫面矮時捲到剛好整個看得到，比畫面高時對齊開頭；減少動態時 `behavior: 'auto'`，
+  不然 `smooth`。再把焦點放在匯出區裡第一個可以用 Tab 到的控制項（停用的、`tabindex=-1` 的、看不到的不算；都沒有時放在標題），`preventScroll`。
+  第一個控制項是 Radix 的選項組（格式的分段選擇）時，直接放在組裡選中的那一項（`entryItem`；沒有選中時第一個能用的）：放在組上的話 Radix 會再對選中的那一項
+  呼叫 `focus()`（沒有 `preventScroll`），瀏覽器立刻跳過去（**修正輪 L1**：第一版先給焦點再捲動，平滑捲動其實沒有發生，驗證者插樁看到 geo-bloom 第一個 3 ms 的取樣就從 0 跳到 363）。
+- **不讓頁首變高**（`fitExportShortcut`，第二批膠囊的做法）：量頁首「沒有這顆按鈕、膠囊是一行字」時的高度與 `scrollWidth`（＝改版前的頁首），依序試「圖示＋匯出」「只有圖示」
+  （28 px 的方塊），不比它高、橫向也不比它寬的就用（`data-fit="full" | "icon"`），都不行就不顯示（`data-fit="hidden"`，`display: none`）。最後替膠囊再選一次
+  （膠囊不讓頁首變高才用膠囊，規則和 ProjectMenu 自己量的相同，兩邊不會來回改）。量之前記下頁首裡捲過的元素、量完放回去（群組分頁的開頁對齊）。
+  開頁（`useLayoutEffect`，畫面出來之前）、視窗大小、頁首的 ResizeObserver、字型載入時再量（後三個排到下一格）。
+  橫向的檢查是派工以外加的：窄畫面時右邊的按鈕列不換行，多一顆按鈕可能讓整列凸出頁首、頁首卻不變高（loading-maker 320 px 第一版凸出 10 px，e2e 抓到）。
+- 試用：**magic-circle**、**geo-bloom**、**loading-maker**（2.4 節的表：匯出區在畫面外或只露出標題，設定欄很長）。
+
+**4. StatGrid（新的 `ui/StatGrid.tsx`；D44）**
+
+- `items: { label, value, unit?, key?, testId? }[]`、`columns?: 1 | 2 | 3 | 4`（預設 2）。`<dl class="m-0 grid gap-1.5 text-center grid-cols-N">`，每格
+  `<div class="min-w-0 rounded-md bg-surface-2 px-2 py-1"><dt class="text-xs text-muted">…</dt><dd class="m-0 font-semibold tabular-nums">…</dd></div>`——
+  class 照 world-map 以前自己寫的那一組（`p` 換成 `dt`／`dd`，Tailwind 的 preflight 讓它們的外距都是 0）；單位是 `dd` 裡的 12 px 灰字。
+- **world-map**：只改 `editor/Inspector.tsx`（統計小格所在的檔；不是第三批改的 `CanvasArea.tsx`、`controller.ts`）。`region-count`、`object-count` 的 testid 照舊在數字上。
+  畫面相同：重產的 world-map-1280、-390 和改版前的建置重產的逐像素相同（4.4 節）。
+- **cross-section**（試用）：地圖概要（樓層、區域、祕密區域、通道）與橫向車廂的概要（車廂、區域、祕密區域、設備）改用 StatGrid，拿掉自己的 `Stat`；
+  樣子跟著共用的（沒有框、置中、數字 600，以前有框、靠左、數字 700），testid 照舊。
+
+**5. 開頁的範本畫面（新的 `ui/TemplateStart.tsx`、`core/storage/startScreen.ts`、`ProjectMenu` 的 `ref`；D45）**
+
+- `TemplateStart`：放在**預覽區**取代預覽（不是對話框，不會自動彈出）。`<section aria-labelledby>`：小標（`Eyebrow`）、問句標題（20 px、700）、一句說明、步驟路徑（`ol`，
+  每一步是 `StepNumber` 的樣子，第一步是目前的；分隔的「›」放在每一項左邊的間隔裡、清單 `overflow-hidden`，換行之後行首那一項的「›」被裁掉——修正輪 L4）、「上次的作業」（有的時候：「上次的作業（12/13 14:05 重設之前）」＋「回到上次的作業」）、「從範本開始」＋TemplateGallery
+  （套用前不確認：作業是新的）、最下面「空白開始」（文字可以換）與「開啟專案檔…」。窄畫面範本卡照 TemplateGallery 的格線排。
+- `createStartScreen(store)`（`@/core/storage`）：工具在 store 旁邊建立一次；`use()`（React hook）、`get()`、`start()`、`newWork(reset)`、`resume()`、`storageKey`。
+  - **什麼時候顯示**：第一次造訪（這個工具還沒有自動儲存）、清空之後（`newWork` 包住工具原本的重設）。
+  - **什麼時候關掉**：選範本、空白開始（`start()`）、開啟專案檔、回到上次的作業，或作業的內容變了（store 的 `data` 換了；設定欄改了任何東西、復原也算）；記住「已經開始」，
+    重新整理不再出現，直到下一次清空。
+  - **上次的作業**＝最近一次清空之前的作業：`newWork` 先記下清空前的 `data`，清空不算開始，打開開頁畫面；還沒開始又清空時留著原本的；清空前後一樣（本來就是新的）時沒有。
+    開始了就丟掉（從那時起「上次的作業」就是自動儲存的這一份）。`resume()` 用 `replace` 換回來（可以復原），關掉。
+  - 記在 localStorage `trpg-toolkit:start:<工具 id>`：`{"started":true}`，或清空之後 `{"started":false,"previous":{"savedAt":…,"data":…}}`。**沒有這個鍵時照舊**：
+    有自動儲存就算已經開始（改版前就在用的人開頁不會看到開頁畫面）。讀寫失敗時照常運作，只是記不住（寫不進上次的作業時沒有那個入口）。
+- `ProjectMenu` 的 `ref?: Ref<ProjectMenuHandle>`（`openFile()`）：和選單的「開啟專案檔…」同一段程式（確認、選檔、讀檔、通知）。沒有 DOM 的改變。
+- 試用：
+  - **magic-circle**：`startScreen = createStartScreen(useProject)`；預覽欄在開頁畫面開著時是 `Start`（`Start.tsx`），不掛編輯畫面、時間軸、匯出區。範本卡是畫布分頁的「快速範本」
+    （古典、盧恩輪、簽名；縮圖同一份，`useTemplateItems()` 抽出來共用），「空白的畫布」＝畫布分頁的「空白作品」（保留畫布設定、只清空元素）；選了之後播放頭放在結尾（和畫布分頁套用時一樣）。
+    專案選單的「新的空白魔法陣…」＝`newWork(newProject)`。
+  - **geo-bloom**：`startScreen = createStartScreen(useSettings)`；範本卡是設定欄的花紋範本（同一份 `TEMPLATE_ITEMS`），「用預設值開始」＝`start()`（預設值本來就是一張完整的花紋，
+    不用另外做空白）；專案選單的「全部重設」＝`newWork(resetSettings)`（全部重設照舊可以復原：復原也是「改了設定」，回到平常的預覽）。
+  - 兩個都在設定欄保留原本的範本區（畫布分頁的快速範本、範本區塊），開頁畫面只是多一個起點。
+
+**6. 沒有像素尺寸的檔（`ExportPanel`；D46）**
+
+- `ExportFormatOption.sized?: boolean`（預設 true）：`false` 時不顯示「尺寸」欄（倍率），結果卡不顯示尺寸。`ExportOutput` 的 `width`／`height` 改成選填
+  （有像素尺寸的格式照舊要給；沒給時結果卡也不顯示尺寸）。結果卡的預覽格：圖片照舊；`sized: false` 的檔照 MIME 放圖示（文字 `FileText`、HTML／JSON／XML `FileCode`、
+  ZIP `FileArchive`、其他 `File`），有像素尺寸但不是圖片的（ZIP、HTML）照舊 `FileArchive`。大小、用途上限、資訊列、下載照舊。
+- **era-map-puzzle 改用**（規格 D12 修訂）：匯出區的格式多「GM 台本（TXT）」（`sized: false`，放在「GM 整組（ZIP）」後面；檢算有錯誤時和其他格式一樣停用），
+  內容是 `scriptText`（和「GM 台本」區塊下載的同一個字串、同一種 Blob），結果卡的資訊列照舊有 FILE 代碼與答案。「GM 台本」區塊的下載、複製、預覽都留著（GM ZIP 照舊）。
+  `ExportFormatId` 多 `'script'`（只在 `…:view` 的匯出格式；專案檔不變）。
+
+**元件展示頁**：「對話框」分頁最後多四個區塊（`sections/PolishDemo.tsx`：summary、步驟號碼與 Stepper、StatGrid、「匯出」捷徑的開關＋PNG／TXT／JSON 的匯出區），
+「範本」分頁多「開頁的範本畫面 TemplateStart」（預設收合，有「上次的作業」的開關）。都不在既有的視覺基準圖的範圍裡（預設分頁、「控制項」分頁），新增 4 張只截示範的基準圖。
+
 ## 4. 測試
 
 ### 4.1 第一批
@@ -564,6 +703,84 @@ KIIN 的值（工作台 `#e9ede6`／`#e7ece4` 的綠灰、點的間距 13／15�
   30 字以上相同的片段 9 段、最長 40 字（`; ctx.save(); ctx.beginPath(); ctx.rect(`、`background-image: radial-gradient(`、``.style.transform = `translate(${`` 這類一般的 canvas、CSS 寫法），
   合計佔新增的 3.2%；同名的只有一般的英文字當區域變數（`ctx`、`card`、`draw`、`light`、`padX`、`sheet`、`desk`），和 CSS 變數 `--desk`（派工指定的名字，D23）。
 
+### 4.4 第四批
+
+- **不給新 prop 時不變**（`tests/components/ui-polish-4-defaults.test.tsx`，6 項）：Section（可以收合／收起來／固定）、Tabs、ExportPanel、TemplateGallery、ToolHeader（在 UiProvider 裡）、
+  ProjectMenu 的 HTML 在改版前的程式上錄成快照（React、Radix 的 id 換成固定的字），改版後逐字相同；把改版的 `web/src` 拿掉、只留這份測試時也通過（兩邊都對過）。
+- **元件**（`tests/components/ui-polish-4.test.tsx`，14 項）：Section 的 summary（收起來才有、`aria-hidden`＋`aria-describedby`、名稱照舊、`title`、`summaryText`、空值與固定的不畫）；
+  Tabs 的 steps（號碼、`aria-hidden`、圖示不畫、跟著 `data-state=active` 的 class、沒有實心主色）；StepNumber 三種狀態；Stepper 的 done／current／todo 與「（已完成）」；StatGrid 的 dl 與 class
+  （和 world-map 以前的相同）；ExportPanel 的 `sized: false`（沒有尺寸欄、結果卡只有大小、文字檔圖示）與有尺寸的照舊；「匯出」捷徑（登記才出現、一般按鈕、拿掉就不見、標題 `tabIndex=-1`、
+  `scroll-mt-16`；按了焦點進到「格式」、減少動態時 `behavior: 'auto'`）、`firstControl`、`fitExportShortcut`（用假的頁首：完整、只有圖示、不顯示、橫向凸出時不顯示、捷徑比膠囊優先）；
+  ProjectMenu 的 `ref.openFile()`；TemplateStart 的每一個部分。
+- **單元**（`tests/unit/ui-polish-4.test.ts`，10 項）：深淺色的對比——步驟號碼的字與勾對 `--bg`、`--surface`、目前步驟的卡片（淡主色疊在 `--surface`）≥ 4.5，細框（主色、綠、`--border-strong`）
+  對 `--bg`、`--surface`、`--surface-2`、卡片 ≥ 3，summary、StatGrid、上次的作業的字 ≥ 4.5（第一版號碼圓有 `--surface-raised` 的底，深色的灰框對它 2.86，拿掉底色）；
+  `createStartScreen`：第一次造訪開著、還沒寫東西；有自動儲存時不開；改了作業就關掉並記住；`start()`；`newWork` 記下清空前的作業、清空不算開始、重新整理也是開著、`resume` 換回來；
+  還沒開始又清空時留著原本的、清空前後一樣時沒有；紀錄壞掉、寫不進去時照常運作；`get()` 的物件變了才換。
+- **e2e**（`tests/e2e/ui-polish-4.spec.ts`，第一輪 44 項、修正輪之後 47 項）：
+  - 元件展示頁 × 深淺色：summary（描述、截斷、滑鼠提示、標題沒有截斷、標題列和沒有 summary 的一樣高、展開時不顯示）、步驟號碼（顏色、名稱、換分頁）、Stepper 三種狀態都不是實心、
+    StatGrid、TXT／JSON 的結果卡只有大小（下載的 TXT 內容）、PNG 照舊、頁首的捷徑（登記才出現、頁首高度不變、按了焦點在「格式」、匯出區在畫面裡、關掉就不見）、TemplateStart、
+    新的 4 張基準圖；
+  - 試用的工具 × 深淺色：vhs-frame 的四個區塊（「關閉」→ 打開之後「網路攝影機」「N 層」）、character-select（分頁的號碼、尺寸與總長）、era-map-puzzle（分頁的號碼、TXT 在匯出區、沒有尺寸欄、
+    和區塊下載的逐位元組相同）、obs-tachie 的 Stepper（換步驟後有完成的綠框）、world-map 與 cross-section 的 dl；
+  - 頁首的捷徑：magic-circle、geo-bloom、loading-maker × 1280／1024／800／700／640／390／360／320 px，頁首高度＝把捷徑藏起來、膠囊換成一行字時的高度（注入樣式模擬改版前），1280 是完整的；
+    loading-maker、geo-bloom 平滑捲動時捲動中取樣得到中間的位置、減少動態時按了同一個時間點就捲到，兩種的焦點都在「格式」選中的那一項（修正輪 L1）；
+  - 開頁畫面：magic-circle、geo-bloom 各 6 項——第一次造訪（預覽區是範本畫面、沒有對話框、頁首沒有捷徑、沒有匯出區、還沒寫鍵；選範本之後是預覽、記住、重新整理不再出現）、
+    「空白的畫布」／「用預設值開始」、有存檔（沒有紀錄）時直接回到上次的作業、清空之後（上次的作業、重新整理還在、回到上次的作業換回原本的作品）、清空之後改設定也算開始、
+    範本畫面的「開啟專案檔…」；
+  - 窄畫面 390／360／320 × 深淺色：元件展示頁與 8 個試用的工具沒有橫向捲動、頁首高度＝改版前、頁首的按鈕都在畫面裡、開頁畫面不溢出、
+    步驟換行時行首那一項的「›」在清單外面（被裁掉），同一行的「›」在前一項與這一項之間（修正輪 L4）。
+  - 第一版的 e2e 抓到兩個問題，修了：loading-maker 320 px 時捷徑只有圖示、頁首沒變高但右邊的按鈕列凸出 10 px（加了橫向的檢查，D43）；元件展示頁的通知文字找到兩個元素（改在通知區裡找）。
+- **改到的 e2e**：magic-circle、geo-bloom 的 `open()` 先把開頁畫面記成已經開始（`skipStartScreen`：這兩份測開始之後的編輯；清空之後記成還沒開始的，重新整理也照記的），
+  geo-bloom 的另一個環境（Worker 不能用時）也是；magic-circle「新的空白魔法陣」之後先看到開頁畫面的「回到上次的作業」，按「空白的畫布」回到編輯畫面；geo-bloom「全部重設」之後是開頁畫面、
+  復原後回到預覽。其他工具的 e2e 沒改。
+- **頁首高度的掃描**（scratchpad 的 `impl-ui4/pw/headerscan.cjs`，改版前 `41dd3c0` 與改版後的建置，深色、減少動態、每個寬度等六格再量）：
+  - 試用捷徑的 magic-circle、geo-bloom、loading-maker 與元件展示頁（打開示範的開關）× 600～1280 每 10 px＋390／360／320（72 個寬度）：288 次**頁首高度差 0**、沒有新的橫向捲動。
+    捷徑的樣子：完整 275 次、只有圖示 11 次（geo-bloom、loading-maker 的 650～680 px 與 320 px，元件展示頁的 320 px）、不顯示 2 次（geo-bloom、loading-maker 的 640 px）；magic-circle 都是完整的。
+    自動儲存的膠囊：geo-bloom、loading-maker 在 640～710 px 有幾個寬度因為捷徑變成一行字（捷徑優先，D43）。
+    這是開頁還沒改過設定（膠囊是「設定會自動儲存」）時量的。**驗證者改過設定之後量**（膠囊是比較寬的「已自動儲存（時:分）」）：magic-circle 的膠囊在 640、650 px 是一行字，
+    geo-bloom、loading-maker 的捷徑在 650／660／670 px 不顯示——斷點跟著膠囊的字與工具的按鈕變，頁首高度兩種都差 0（修正輪 L5）。
+  - 全部 107 頁（首頁、105 個工具頁、元件展示頁）× 600～1280 每 40 px＋390／360／320（21 個寬度）：2,247 次**頁首高度差 0**、沒有新的橫向捲動（沒有登記捷徑的頁，頁首和改版前一樣）。
+- **視覺基準圖**：
+  - 改版前的建置重產一次（base2）、改版後的建置重產一次（new），逐張比（`impl-ui4/scripts/cmp.py`）：226 張裡 188 張逐像素相同（含 world-map-1280、-390：StatGrid 換掉之後畫面相同）。
+  - 預期的變化 17 張：character-select-1280、-390（分頁的號碼）、cross-section-1280、-390（StatGrid）、era-map-puzzle-1280、-390（分頁的號碼）、geo-bloom-1280、-390、loading-maker-1280、-390、
+    magic-circle-1280、-390（頁首的「匯出」；390 寬在第二行的按鈕列、頁首高度不變）、obs-tachie-1280、-390、plot-deck-1280（Stepper 的號碼圓；plot-deck-390 的 Stepper 在窄畫面藏起來，不變）、
+    vhs-frame-1280、-390（四個區塊的「關閉」）。逐張放大看過前後。
+  - 雜訊 21 張：頁首「已自動儲存（時:分）」的時間（bg-remover、card-print、char-cutin、fantasy-gen、map-fx、token-maker 的 1280）、bg-motion 的動態縮圖（1280、390）、反鋸齒與捲軸
+    （ambience-mixer、ccfolia-cropper-face-390、char-chart、character-editor-390、coc-sheet、color-palette-shelf 1280／390、floor-plan-390、floor-plan-tpl-wild、log-converter、range-ruler、
+    scenario-timeline、scratch-card-390；最多 84 px、差 ≤ 16，只有 character-editor-390 一個像素差 47）。其中 13 張改版前的建置再重產一次（base3）也和 base2 有同樣的差，其餘 8 張都是 ≤ 84 px、差 ≤ 16 的反鋸齒。
+    **預期以外的變化：0 張**。
+  - 只用 `--update-snapshots=all` 跑那 17 張的截圖測試（`plot-deck` 只跑 1280 的那一個）與 ui-polish-4 的截圖測試，重產 17 張、新增 4 張（`gallery-polish4-dark/light`、
+    `gallery-template-start-dark/light`）；其他基準圖沒動（git 只有這 21 張）。
+  - 重產後不加旗標跑全部 194 個截圖測試：見下面「其他」。
+- **整份 e2e**：試用的工具與 Stepper 的兩個工具（vhs-frame ×4、character-select、era-map-puzzle、magic-circle、geo-bloom、loading-maker、world-map、cross-section、cross-section-train、obs-tachie、
+  plot-deck，14 份）205 項：204 passed、1 failed——obs-tachie「② 指定範圍裁切」拖把手後的框差 8 px（共用的裁切對話框，這一批沒改；機器負載高時），單獨重跑 `--repeat-each=3` 3 passed。
+  ui-polish-4、ui-polish、ui-polish-2、group-tabs、gallery（含 g1、g2、g3、obs）146 項：145 passed、1 failed（元件展示頁的通知文字找到兩個元素，改測試後 `--repeat-each=3` 6 passed）。
+- **相似度**（`impl-ui4/scripts/similar.py`）：新增與改的程式 48 個檔、116,626 字，和 KIIN 的 19 個 HTML／JS／CSS／TXT 比 30 字以上相同的片段：每個檔 ≤ 9.0%（元件測試裡 lucide 圖示的 SVG 標記），
+  最長 70 字（同一段 SVG），其餘都是一般的 JSX、`matchMedia('(prefers-reduced-motion: reduce)')` 這類寫法；新的名稱（StatGrid、TemplateStart、StepNumber、createStartScreen、
+  revealExportPanel、fitExportShortcut、headerShortcut、`data-*` 屬性、`trpg-toolkit:start:`）在原作都沒有（Section 的 `summaryTitle` 和 Handout Studio 的文字鍵同名，改叫 `summaryText`）。
+  開頁畫面的文字（問句、步驟、按鈕）是本站自己寫的，不用 KIIN 範本卡的文案。
+- **其他**：`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、`npm run smoke:pages`（105 頁，SMOKE_PORT=9047）、根目錄的 `npm test` 通過。
+  vitest 全部：616 個檔（615 passed、1 skipped）、12,175 項通過（11 項本來就 skip）。有 `toHaveScreenshot` 的 194 個測試（第四批多 4 個）重產之後不加旗標：194 passed（2.7 分鐘），沒有寫出新的圖。
+
+**修正輪（2026-12-13，驗證者 L1～L5）**
+
+- **L1 平滑捲動**：改成先捲動、再把焦點放在選項組裡選中的那一項（3.4 節）。元件測試鎖住順序（`scrollIntoView` 在前、`focus` 帶 `preventScroll`、焦點在選中的 radio）與 `entryItem`；
+  e2e 加 loading-maker、geo-bloom × 平滑／減少動態 4 項：平滑時按下去的同一個時間點還沒到、捲動中取樣得到介於開頭與最後的位置，減少動態時按下去的同一個時間點就到位，
+  兩種的焦點都在「格式」選中的那一項。實測（每一格取樣預覽欄的捲動位置）：geo-bloom 0 → 315 px 分 17 格、magic-circle 0 → 604 px 分 24 格、loading-maker 0 → 637 px 分 25 格；
+  減少動態時三個都是一格到位。頁首高度的掃描重跑（magic-circle、geo-bloom、loading-maker、元件展示頁 × 72 個寬度，對 `69aa1f7`）：288 次差 0、沒有新的橫向捲動，捷徑的樣子和第一輪相同。
+- **L2**：character-select 的分頁名稱以前是「01角色」…「04匯出」，現在是「角色」…「匯出」（號碼是 `aria-hidden` 的步驟號碼）；主控同意，寫進 D41 與規格 F05、D23。
+- **L3 相似度**：不變的鎖（`ui-polish-4-defaults.test.tsx`）的快照把 lucide 圖示的 `<svg …>…</svg>` 換成只有 class 的佔位（圖示名稱與尺寸照樣比），在改版前（`69aa1f7`）的 `web/src` 上重錄，
+  改版後照樣通過。重跑相似度：新增的程式 50 個檔、119,285 字（修正輪全部做完之後 120,800 字），每個檔 ≤ 7.3%、最長 57 字。
+- **L4**：開頁畫面的步驟路徑換行時，第二行開頭掛一個「›」（geo-bloom、magic-circle 的 320 px）：「›」改成畫在每一項左邊的間隔裡、清單裁掉左邊外面，行首那一項的「›」看不到。
+  390／360／320 × 深淺色看過：geo-bloom 三種寬度都是第 3 步換行、magic-circle 390 是第 3 步、360／320 是第 2 步換行，行首的「›」都被裁掉；一行放得下時位置和以前一樣
+  （間隔 26 px＝以前「6＋箭頭 14＋6」）。e2e 的窄畫面 6 項加這個檢查：行首那一項的「›」在清單左邊外面、同一行的在前一項與這一項之間；
+  第一次造訪的 magic-circle、geo-bloom 一定要有開頁畫面。對照：注入 CSS 把「›」排回以前的樣子（li 裡的子元素、間隔 6 px），六種寬度都抓得到。
+- **L5**：D43、本節的斷點寫成實測的兩種情況，註明擴大時每個工具要重新掃描。D45 補 geo-bloom 的「產生」在開頁畫面時看不到。
+- **跑過的**：`npm run lint`、`npm run typecheck`；vitest 的 ui-polish-4（元件、單元、不變的鎖）、ExportPanel、ProjectMenu、ui-polish-selection、ui-entries、build-chunks、tokens 9 個檔 143 項；
+  e2e 的 ui-polish-4、gallery（含 g1、g2、g3、obs）、geo-bloom、magic-circle、loading-maker、character-select 158 項全過；
+  有 `toHaveScreenshot` 的 188 個測試不加旗標 195 passed（2.9 分鐘）。另外把 ui-polish-4 的截圖測試重產來比：`gallery-template-start-dark`、`-light` 因為 L4 有 75 個像素差 1
+  （箭頭改成絕對定位後的次像素位置，同一個建置重產兩次相同，看不出差別），重產這 2 張；`gallery-polish4-*` 逐像素相同、其他基準圖沒動。根目錄的 `npm test` 通過。
+
 ## 5. 輸出不變
 
 ### 5.1 第一批
@@ -619,6 +836,35 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
 改版前的建置自己跑兩次，差異也是同樣的 `.token` 與 id。
 
 建置產物會變的：共用的 CSS（3 個 token、`tk-desk`、`tk-sheet`、高對比與強制色彩的規則）、`@/ui` 的 Stage、`PanZoomViewport` 的區塊、handout-maker、room-layout、world-map、元件展示頁。
+
+### 5.4 第四批
+
+改的是介面（元件、頁首的按鈕、開頁畫面），store、專案檔格式、匯出的程式沒動；era 多一個匯出格式（同一份 GM 台本）。改版前（`41dd3c0`）與改版後的建置各開一次（深色、減少動態、開頁畫面先記成已經開始），
+預設內容、按同一個按鈕下載（scratchpad 的 `impl-ui4/pw/exports.cjs`）：
+
+| 工具 | 輸出 | 結果 |
+|---|---|---|
+| vhs-frame | PNG（2,070,548 bytes） | 逐位元組相同 |
+| character-select | APNG 50%（3,454,715 bytes） | 逐位元組相同 |
+| era-map-puzzle | A、B 的地圖 PNG（373,285、366,556 bytes）、GM 台本 TXT（「GM 台本」區塊，2,430 bytes） | 逐位元組相同；匯出區的「GM 台本（TXT）」和區塊下載的逐位元組相同（e2e） |
+| era-map-puzzle | GM 整組 ZIP（11 個檔） | 4 張 PNG、GM 台本、說明.txt 逐位元組相同；ZIP 的檔案時間、玩家 HTML 與 CCFOLIA 房間 ZIP 裡每次匯出都不同的 id 與時間（同一個建置匯出兩次也不同）；對照頁拿掉那個 id 後只差 1 個區域變數的名字（下面） |
+| magic-circle | PNG（521,440 bytes） | 逐位元組相同 |
+| magic-circle | 專案檔 JSON | 拿掉 `savedAt` 與元素的 `id`（範本每次產生新的亂數 id，同一個建置也不同）後相同 |
+| geo-bloom | PNG、SVG（種子都換成 `ui4`） | 逐位元組相同 |
+| geo-bloom | 專案檔 JSON | 拿掉 `savedAt` 後相同 |
+| loading-maker | APNG（2,148,238 bytes） | 逐位元組相同 |
+| cross-section、world-map | PNG（1,256,151、770,229 bytes） | 逐位元組相同 |
+| obs-tachie | 專案檔 JSON | 拿掉 `savedAt` 後相同 |
+| plot-deck | 專案檔 JSON | 拿掉 `savedAt` 與劇本的 `id`、`created`、`updated`（同一個建置也不同）後相同 |
+
+- **era 的 HTML 裡的程式**：玩家 HTML、對照頁把函式的原文放進去（`fn.toString()`，`playerHtml.ts`），放的是建置壓縮過的程式；era 的程式改了（加 `exportScript`、分頁拿掉圖示），
+  壓縮器替這一個區塊的區域變數取的短名字就跟著換（`So` → `vo` 這類，一對一的改名）。程式的內容相同；這是任何改到 era 的版本都會有的（和這一批的元件無關）。
+- **localStorage 的鍵**：10 個工具做完上面的步驟後的鍵和改版前相同；新的只有用到開頁畫面的 `trpg-toolkit:start:magic-circle`、`trpg-toolkit:start:geo-bloom`（D45；上面的比較兩邊都先寫了它）。
+  era 的 `…:view` 只有選了「GM 台本（TXT）」才會存 `exportFormat: "script"`。
+- 元件展示頁的「匯出」示範、world-map 的統計小格：畫面相同（4.4 節的基準圖）。
+
+建置產物會變的：共用的 CSS（新的 class）、`@/ui` 的區塊（Section、Tabs、Stepper、ExportPanel、ToolHeader、UiProvider、ProjectMenu，新的 StepNumber、StatGrid、TemplateStart、exportShortcut）、
+`@/core/storage`（startScreen）、試用的 8 個工具、元件展示頁。
 
 ## 6. 驗證紀錄（驗證者填）
 
@@ -688,6 +934,30 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
 | 全站 | ✅ 通過 | 107 頁 × 4 種寬度 × 深淺，856 次載入，沒有橫向捲動、沒有錯誤；smoke 105 頁。 | |
 | 測試 | ✅ 通過 | lint、typecheck；vitest 全部 613 檔、12,158 項；三個工具與共用層的 e2e；根目錄 `npm test`。 | world-map 一項 e2e 偶爾失敗，改版前也會（低 1） |
 | 相似度 | ✅ 通過 | 新增 35,158 字，30 字以上相同的片段佔 0.99%、最長 40 字，都是 canvas 與 CSS 的慣用寫法。KIIN 的桌面色、點的大小與間距、綠色調的陰影都沒有用。同名只有 `--desk`（D23）。 | |
+
+### 6.4 第四批（2026-12-14）
+
+獨立驗證者，兩輪：
+- **第一輪**：受測 `873d7a7`，對照 `69aa1f7`。
+  - `873d7a7` 是實作者的 `41d7406`（程式與測試）、`8d40adb`（基準圖）、`9cf7222`（文件），加上主控合進來的第三批。
+  - 結果：高 0、中 0、低 5。
+- **第二輪**：修正輪 `fdea4e7`、`0bc3ff5`、`88811d7`、`ec3a8c7` 的針對性重查，全部通過，沒有新問題。
+
+腳本在 `up-1213/verify-ui4/`。
+
+| 項目 | 結果 | 方法與證據 | 備註 |
+|---|---|---|---|
+| 不給新 prop 的工具不變 | ✅ 通過 | 107 頁的 DOM、計算樣式、元素矩形，在 1280 深色、390 淺色和 `69aa1f7` 逐項比。有差的 15 頁裡，9 頁是試用的工具，6 頁是隨機 id 或時間戳。world-map 只差標籤名（`dl`／`dt`／`dd`），3 組截圖逐像素相同。195 個截圖測試不加旗標全過。基準圖只有 17 張重產、4 張新增；修正輪另外重產 `gallery-template-start` 兩張（每張 75 個像素差 1）。 | Stepper 的兩個工具改了預設 |
+| 頁首的「匯出」捷徑 | ✅ 通過 | 107 頁 × 15 個寬度（深色）＋ 4 個寬度（淺色），共 2,700 格；三個試用工具與元件展示頁 600～1280 每 10 px，加 390／360／320。頁首高度都和改版前一樣，沒有橫向凸出。按鈕名稱是「前往匯出區」，不是實心主色。第一輪的平滑捲動其實沒發生（L1，Radix 的 RovingFocus 先把焦點放到選中的 radio，畫面就跳過去了）；修正後先捲動再聚焦，沒減少動態時捲動中取得到 19～26 個位置，減少動態時一格到位。焦點在格式選中的那一項，方向鍵、Tab 接著操作正常；匯出區已經在畫面上時按了不亂捲；控制項都停用時焦點落在標題。 | 修正輪 `fdea4e7` |
+| Section 的 summary | ✅ 通過 | vhs-frame、character-select：只在收起來時出現，值改了會跟著變。按鈕名稱照舊，`aria-describedby` 念得到值。1280／360／320 的標題列高度和改版前相同；長的 summary 會被截斷，`title` 裡有全文。 | |
+| 步驟號碼與 Stepper | ✅ 通過 | 字對底 ≥ 5.31、細框對底 ≥ 3.38（深淺色）；目前、完成（綠勾）、還沒到分得出來，沒有實心的圓。era-map-puzzle、obs-tachie、plot-deck 的名稱不變。character-select 的分頁名稱從「01 角色」改成「角色」（L2）。 | L2 主控同意 |
+| StatGrid | ✅ 通過 | world-map 逐像素相同；cross-section 的樣子和 world-map 一致，用 `dl` 的語意正確。 | |
+| 開頁的範本畫面 | ✅ 通過 | 第一次造訪時出現在預覽區，不彈對話框。已經在用的人（用 `69aa1f7` 做出自動儲存再搬過來）不會看到，存的內容沒變。清空之後出現「回到上次的作業」，換回來後可以復原。選範本、空白開始、開檔都會關掉並記住。無痕模式（`setItem` 丟錯）時也能用。magic-circle 的「古典魔法陣」、geo-bloom 的「基本」範本就是以前第一次造訪時的預設作品。窄畫面步驟路徑換行時，行首多出來的「›」已修好（L4），步驟清單裡沒有可以聚焦的東西，不會被裁掉。 | 修正輪 `0bc3ff5` |
+| 匯出面板的 `sized: false` | ✅ 通過 | era 的 GM 台本（TXT）結果卡顯示大小、不顯示尺寸。TXT 和「GM 台本」區塊下載的、改版前 GM ZIP 裡的逐位元組相同。玩家 HTML 遮掉 salt 與 iv 之後，只差 69 個壓縮後的區域變數名。 | |
+| 輸出不變 | ✅ 通過 | 固定亂數與時間，9 個工具的專案檔與 localStorage 逐位元組相同；7 個工具的匯出 PNG 逐位元組相同；localStorage 只多 `trpg-toolkit:start:*` 這個鍵。 | character-select、obs-tachie、plot-deck 預設沒有內容可匯出，只比了專案檔 |
+| 全站 | ✅ 通過 | 2,700 格沒有新的橫向捲動、沒有主控台錯誤；smoke 105 頁。 | |
+| 測試 | ✅ 通過 | lint、typecheck；vitest 616 檔、12,190 項；ui-polish 1～4、group-tabs、gallery 與試用工具的 e2e 350 項；根目錄 `npm test`。 | |
+| 相似度 | ✅ 通過 | 修正後新增 107,157 字，30 字以上相同的片段佔 0.87%；最高的 `startScreen.ts` 4.2%、最長 51 字。第一輪的測試快照裡貼了 lucide 圖示的 SVG，最長 181 字（L3），已正規化。KIIN 開頁範本卡的文案沒有用。 | 修正輪 `88811d7` |
 
 ## 7. 主控裁定
 
@@ -763,6 +1033,29 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
   - 看去背、裁切的逐個看；
   - PanZoomViewport 的工具要各自給 `sheet`。
 - 併入主線。
+
+### 7.4 第四批（受測 873d7a7、修正 fdea4e7／0bc3ff5／88811d7／ec3a8c7；lead 2026-12-14）
+
+- **D40～D49**：同意。
+  - D40：summary 只在收起來時顯示，用 `aria-describedby`，按鈕名稱不變。
+  - D42：Stepper 改了預設（沒有實心的圓，完成也不是實心綠），派工要求和步驟號碼一起看。
+  - D43：頁首捷徑量過頁首再決定。捷徑優先於膠囊，放不下時先只剩圖示、再不顯示。
+  - D45：開頁的範本畫面只在第一次造訪或清空之後出現，已經在用的人看不到，以前的預設作品是範本之一。
+  - D46：era 的 GM 台本放進匯出區。玩家 HTML 因壓縮器重新命名不能逐位元組比，但只差區域變數名，接受。
+- **第一輪的問題**：修正輪修完，重查通過。
+  - L1：平滑捲動沒發生。
+  - L2：character-select 分頁名稱少了「01～04」，同意新名稱並寫進規格。
+  - L3：測試快照的 SVG。
+  - L4：步驟路徑行首的「›」。
+  - L5：文件的斷點和實測不同。
+- **知道即可**：
+  - 開頁畫面開著時，geo-bloom 的「產生」看不到（D45 已寫）。
+  - magic-circle 規格的 D2、D5、D9、D10 本來就各出現兩次，不是這批造成的，記在 TODO。
+- **要不要擴大或改成預設**（D48）：交給使用者決定。驗證者同意實作者的分類：
+  - summary、步驟號碼、開頁畫面不改成預設；
+  - 頁首捷徑擴大到匯出區在畫面外的工具，每個工具要重新掃描頁首；
+  - StatGrid 逐步換。
+- 併入主線。四批都完成。
 
 ## 8. D 項
 
@@ -888,3 +1181,63 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
   不寫的話，讀程式的人看不出哪些工具是刻意保留舊樣子、哪些只是還沒改。PanZoomViewport 同理。
 - **D30 用詞**：工作台（預覽裡作品四周的底；room-layout 本來就叫工作台）、作品（說明裡「作品的陰影」）、「跟著介面」（room-layout 工作台的選項）；
   不用「桌面」（handout-maker 的「現場桌面」是資料的一部分）、Desk、Sheet、跟隨主題。DESIGN.md 第 5 節。
+
+### 8.4 第四批
+
+（第三批用 D23～D30；第四批從 D40 起，中間留空。）
+
+- **D40 區塊標題的目前的值（Section 的 `summary`）只在收起來時顯示**：收起來的區塊才需要它——展開時值就在下面的控制項裡，同一個值寫兩次是雜訊；標題列右邊還要留給 `actions`
+  （重設、加入這類按鈕），展開時多一段字會擠它們。值改變時標題列的長度不跟著跳（收起來時才出現）。
+  **螢幕閱讀器用 `aria-describedby`**，不放進按鈕的名稱：名稱照舊是標題，值改了名稱不變（語音操作說「按 數位攝影」、e2e 用名稱找都照舊；名稱一直變的按鈕聽起來像不同的按鈕），
+  描述在名稱之後念（「數位攝影，按鈕，已收合，關閉」）。summary 本身 `aria-hidden`（不然按鈕的名稱會把它算進去）。
+  **標題優先**：寬度不夠時先截斷 summary（「…」，全文在滑鼠提示與描述），標題只有自己放不下時才截斷（和改版前一樣），不換行、標題列不變高。
+- **D41 分頁的步驟號碼（Tabs 的 `steps`）**：1、2、3…放在名稱前面、取代圖示（號碼和圖示並排太擠，窄畫面的分頁列也會變寬；照順序做的分頁，順序比圖示重要）。
+  號碼 `aria-hidden`：分頁在清單裡的位置螢幕閱讀器會念（「第 2 個，共 4 個」），名稱照舊。樣子是第二批的小標層次：目前的分頁主色字、主色細框、粗體，其他灰字、灰框，**不是實心主色**；
+  沒有「完成」（分頁可以隨意切換，沒有做完的意思）。
+  名稱因此不含號碼：character-select 的分頁以前的名稱是「01角色」…「04匯出」（工具自己的號碼是普通文字），現在是「角色」…「匯出」；號碼念出來沒有幫助，主控同意（修正輪 L2）。
+- **D42 Stepper 的號碼圓不再實心，完成的實心綠也拿掉**：目前＝主色字、主色細框（卡片照舊淡主色底），完成＝綠色的勾、綠框，還沒到＝灰字、灰框；三種靠顏色＋形狀（勾）分得出來，
+  字與勾對底 ≥ 4.5、框 ≥ 3（`tests/unit/ui-polish-4.test.ts`）。實心綠不留：目前的步驟改成細框之後，實心的完成步驟會比目前的步驟還搶眼（第二批沒改的原因），
+  而且實心色塊只留給主要按鈕（StepNav 的「下一步」）。號碼圓沒有底色：第一版用 `--surface-raised`（和分段選擇的浮起一樣），深色時灰框對它只有 2.86，拿掉底色後灰框疊在卡片
+  （`--surface`、滑鼠移上去 `--surface-2`）上 ≥ 3。用到的 obs-tachie、plot-deck 跟著變（共用元件的預設，派工指定一起看）。
+- **D43 頁首的「匯出」捷徑**：
+  - **選填、由匯出區登記**（`ExportPanel` 的 `headerShortcut`）：匯出區掛上去才有按鈕（開頁畫面、匯出區在別的分頁時沒有），不必在 ToolShell 另外設定、也不會指到不存在的匯出區。
+  - **不是實心主色**：主要動作是匯出區裡的「匯出」與結果卡的「下載」；頁首這顆只是捷徑，和「專案」同一種一般按鈕。字是「匯出」（用詞表），名稱「前往匯出區」（包含看得到的字），
+    按了不會直接匯出。位置在工具自己的按鈕後面、說明前面。
+  - **放不下時只有圖示，還是放不下就不顯示**（派工的兩種都用）：先「圖示＋匯出」、再「只有圖示」（名稱照舊、有滑鼠提示），都會讓頁首變高或橫向凸出去時不顯示——不顯示時匯出區照舊在原來的地方，
+    少的只是捷徑。量法同第二批的膠囊（D19），比的是「沒有這顆、膠囊是一行字」＝改版前的頁首，所以任何寬度都不比改版前高。**捷徑比膠囊優先**：兩個都放不下時捷徑保留、膠囊變一行字
+    （膠囊和一行字的內容一樣，只差樣子；捷徑少了就少一個功能）。實測 600～1280 每 10 px 與 390／360／320（4.4 節）：開頁還沒改過設定時，magic-circle 全部是完整的，geo-bloom、loading-maker 在 640 px 不顯示、
+    650～680 px 與 320 px 只有圖示；改過設定之後膠囊的字比較寬（「已自動儲存（時:分）」），magic-circle 的膠囊在 640、650 px 變一行字，geo-bloom、loading-maker 的捷徑在 650／660／670 px
+    不顯示（驗證者量的）。**斷點會跟著膠囊的字與工具自己的按鈕變**，所以擴大到別的工具時每個工具都要重新掃描（頁首高度與橫向寬度，像 4.4 節那樣）。
+  - **焦點放在第一個控制項**（格式），不是標題：按這顆就是要匯出，鍵盤再按 Tab 就到下一個設定與「匯出」；控制項都停用時（例：era 檢算有錯誤）放在標題，螢幕閱讀器念「匯出」。
+  - **捲動**（修正輪 L1：先捲動、再 `preventScroll` 給焦點，焦點放在選項組裡選中的那一項，平滑捲動才不會被焦點打斷）：`block: 'nearest'`——匯出區比畫面矮時捲到剛好整個看得到（不會把它頂到最上面、蓋在固定的頁首底下），比畫面高時對齊開頭（`scroll-mt-16` 讓開頭不在頁首底下）；
+    減少動態時直接跳過去。
+- **D44 StatGrid 的樣子照 world-map**：淡底、置中、標籤 12 px 灰字、數字 600，`<dl>`。world-map 換成它之後畫面逐像素相同；cross-section 試用、跟著共用的樣子
+  （拿掉自己的框、靠左與 700）。單位是數字後面的小字（例：「8.2 秒」）。
+- **D45 開頁的範本畫面**：
+  - **放在預覽區、不自動彈出對話框**：作業是新的時預覽本來就沒有東西要看（或只是預設的作品），範本卡放在那裡「先給成品」；設定欄照舊可以用，改了任何東西就回到平常的預覽。
+    原本的範本對話框、設定欄的範本區、整頁的範本一覽（cutin、pair-maker、speech-bubble…）都不改，對話框照舊從原本的按鈕打開。
+  - **只在作業是新的時出現**：第一次造訪（沒有自動儲存）與清空之後。開過的人（有自動儲存）開頁照舊回到上次的作業，不顯示——**沒有這個鍵就看自動儲存**，所以改版前就在用的人不會突然看到。
+  - **「上次的作業」＝最近一次清空之前的作業**：自動儲存的那一份開頁就已經載入了，開頁畫面能給的「上次」只有清空前的那一份；以前清空就沒了（magic-circle 的「新的空白魔法陣」連復原紀錄也清掉），
+    現在在開頁畫面上多一段可以反悔的時間，重新整理也還在。**不和自動儲存打架**：它存在另一個鍵（`trpg-toolkit:start:<工具 id>`），自動儲存照舊存目前的作業；只在使用者按
+    「回到上次的作業」時才換回來（可以復原），開始了別的就丟掉，不會自動蓋掉任何東西。清空之後又沒開始、再清空時留著原本的（不會被空白蓋掉）。
+  - **新的 localStorage 鍵**：`trpg-toolkit:start:magic-circle`、`trpg-toolkit:start:geo-bloom`（只有試用的兩個工具；用到開頁畫面的工具才有）。工具的自動儲存、專案檔的格式不變。
+  - **有圖片的作業先不要用「上次的作業」**：清空前的作業如果引用 IndexedDB 裡的圖，清空後可能被整理掉（`createStartScreen` 的說明寫了）；試用的兩個工具沒有圖。
+  - magic-circle 的「空白的畫布」＝畫布分頁的「空白作品」（保留畫布設定、只清空元素），開頁畫面的範本卡不重複放「空白作品」；geo-bloom 沒有空白的花紋，「用預設值開始」＝關掉開頁畫面、用預設值。
+  - 開頁畫面開著時預覽區是範本畫面，所以預覽區的東西看不到：例如 geo-bloom 的「產生」（與種子、固定種子）在預覽區，要先選範本、用預設值開始或改設定才出現。這是預期的（作業還沒開始）。
+- **D46 匯出面板可以放沒有像素尺寸的檔**：格式給 `sized: false`；結果卡不顯示尺寸（不是寫 0 × 0）、照舊顯示大小，預覽格放檔案類型的圖示；「尺寸」（倍率）欄藏起來。
+  `ExportOutput` 的寬高改成選填（給文字檔的工具不用填假的 0）。**era-map-puzzle 改用**（規格 D12 修訂）：D12 不放的理由只有「0 × 0」，現在沒有了；放進匯出區後所有的檔都在同一個地方
+  （同一種結果卡、資訊列有 FILE 代碼，頁首的捷徑以後也指得到）。「GM 台本」區塊照舊有下載、複製、預覽（讀、複製到聊天室是它的主要用法，下載多一個入口不衝突），GM 整組 ZIP 照舊；
+  兩個地方下載的 TXT 逐位元組相同（e2e）。
+- **D47 試用的工具**：summary＝vhs-frame、character-select；步驟號碼＝era-map-puzzle、character-select（Stepper 的 obs-tachie、plot-deck 跟著共用元件）；頁首的捷徑＝magic-circle、geo-bloom、
+  loading-maker（匯出區在畫面外最遠、設定欄長；不挑 handout-maker）；StatGrid＝world-map（換掉原本的）、cross-section；開頁畫面＝magic-circle、geo-bloom（範本是整份作品、沒有圖片）。
+  第三批改過的檔都沒動（world-map 只改 `editor/Inspector.tsx`）。
+- **D48 要不要改成全站預設**（建議，主控與使用者決定）：
+  - summary：**不改成預設**（要每個工具自己寫「值」）；建議在預設收合、內容是一個開關或一個數的區塊逐步加（token-maker、map-editor、scenario-timeline 這類）。
+  - 步驟號碼：**不改成預設**（大部分的分頁是分類不是步驟）；照順序做的再加（目前看到的只有這兩個）。Stepper 已經是共用元件的預設。
+  - 頁首的捷徑：**建議擴大**到 2.4 節表裡匯出區在畫面外的工具（prose-card、scene-transition、floria-veins、vhs-frame、map-fx、screenshot-fx、lock-screen、bg-motion…），
+    做法是在那些工具的 ExportPanel 加 `headerShortcut`，每個工具的基準圖 2 張；不建議在 ExportPanel 改成預設（一頁有好幾個匯出區、匯出區本來就在畫面裡的工具不需要）。
+  - StatGrid：**有「標籤＋數字」小格的工具逐步換**（room-zip 首頁、session-log 的統計）。
+  - 開頁畫面：**不改成預設**；建議只給「範本是整份作品、沒有圖片」的工具（text-fx、table-buttons、qr-maker 的外觀範本是部分設定，不適合）。
+  - 沒有像素尺寸的檔：是 API，沒有預設可改；以後有 TXT、JSON 輸出的工具直接用。
+- **D49 用詞**（DESIGN.md 第 5 節）：目前的值（區塊標題的 summary；說明裡）、步驟號碼、開頁的範本畫面（開頁畫面）、空白開始、用預設值開始、開啟專案檔…、上次的作業、回到上次的作業、
+  「（M/D HH:MM 重設之前）」、前往匯出區（頁首「匯出」捷徑的名稱）、摘要小格（StatGrid）。

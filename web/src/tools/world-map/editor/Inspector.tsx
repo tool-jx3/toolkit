@@ -15,6 +15,7 @@ import {
   NumberInput,
   Select,
   Slider,
+  StatGrid,
   TextInput,
   Toggle,
 } from '@/ui';
@@ -428,20 +429,13 @@ export function Inspector() {
   return (
     <div className="flex min-h-0 min-w-0 flex-col gap-2.5 rounded-md border border-border bg-surface p-2.5 lg:overflow-y-auto">
       <Minimap />
-      <div className="grid grid-cols-2 gap-1.5 text-center">
-        <div className="rounded-md bg-surface-2 px-2 py-1">
-          <p className="m-0 text-xs text-muted">{S.inspector.regions}</p>
-          <p className="m-0 font-semibold tabular-nums" data-testid="region-count">
-            {regions}
-          </p>
-        </div>
-        <div className="rounded-md bg-surface-2 px-2 py-1">
-          <p className="m-0 text-xs text-muted">{S.inspector.objects}</p>
-          <p className="m-0 font-semibold tabular-nums" data-testid="object-count">
-            {objects}
-          </p>
-        </div>
-      </div>
+      {/* 統計小格：共用的 StatGrid（介面質感第四批；樣子和以前自己寫的一樣） */}
+      <StatGrid
+        items={[
+          { label: S.inspector.regions, value: regions, testId: 'region-count' },
+          { label: S.inspector.objects, value: objects, testId: 'object-count' },
+        ]}
+      />
       <hr className="m-0 border-border" />
       <Selection />
     </div>

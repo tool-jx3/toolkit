@@ -309,6 +309,7 @@ export function App() {
           <UsageSection persistKey="character-select">{USAGE}</UsageSection>
           <Tabs<TabId>
             aria-label={S.tabsAria}
+            steps
             value={tab}
             onValueChange={setTab}
             items={tabs.map((t) => ({

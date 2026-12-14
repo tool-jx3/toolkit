@@ -17,6 +17,7 @@ import {
   exportPair,
   exportPlayers,
   exportRooms,
+  exportScript,
   exportUv,
   playerHtmlNow,
 } from './exporting';
@@ -102,6 +103,7 @@ function ExportArea({ blocked }: { blocked: boolean }) {
           ['players', S.formats.players, S.formats.playersDesc],
           ['after', S.formats.after, S.formats.afterDesc],
           ['bundle', S.formats.bundle, S.formats.bundleDesc],
+          ['script', S.formats.script, S.formats.scriptDesc],
           ['uv', S.formats.uv, S.formats.uvDesc],
           ['rooms', S.formats.rooms, S.formats.roomsDesc],
         ] as const
@@ -113,6 +115,8 @@ function ExportArea({ blocked }: { blocked: boolean }) {
           description,
           disabled: !!reason,
           disabledReason: reason || undefined,
+          /* GM 台本是文字檔：沒有「尺寸」，結果卡不顯示尺寸（介面質感第四批；規格 D12 修訂） */
+          sized: id !== 'script',
         };
       }),
     [blocked, noUv],
@@ -140,6 +144,7 @@ function ExportArea({ blocked }: { blocked: boolean }) {
         if (s.format === 'after') return exportAfter(cur, k, ctx);
         if (s.format === 'uv') return exportUv(cur, k, ctx);
         if (s.format === 'rooms') return exportRooms(cur, ctx);
+        if (s.format === 'script') return Promise.resolve(exportScript(cur));
         return exportPair(cur, s.format === 'answer', k, ctx);
       }}
     />

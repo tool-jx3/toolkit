@@ -33,7 +33,7 @@ import {
   setWaypoint,
 } from './actions';
 import { MAX_WAYPOINTS, normalizePlayerLabel, playerLabel, type Settings } from './model';
-import { playbackPlayers, selectionIssue, selectionPath } from './motion';
+import { playbackPlayers, selectionIssue, selectionPath, timelineDuration } from './motion';
 import { edit, useSession, useSettings } from './store';
 import { S } from './strings';
 import { NextStep } from './widgets';
@@ -413,7 +413,12 @@ function TimingSection({ s, disabled }: { s: Settings; disabled: boolean }) {
   const a = s.animation;
   const set = (recipe: (d: Settings) => void) => edit(recipe);
   return (
-    <Section title={S.time.title} persistKey="character-select:time" defaultOpen={false}>
+    <Section
+      title={S.time.title}
+      persistKey="character-select:time"
+      defaultOpen={false}
+      summary={S.time.summary(timelineDuration(s) / 1000)}
+    >
       <Field label={S.time.initialHold}>
         <Slider
           value={a.initialHold}

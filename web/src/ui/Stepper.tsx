@@ -3,11 +3,16 @@
  * - Stepper：帶編號的步驟按鈕，各附一句短說明（窄螢幕可隱藏）；目前步驟醒目、之前的步驟標示已完成；任何一步都能直接點過去。
  *   方向鍵在步驟間移動焦點（Home／End 到頭尾）。
  * - StepNav：上一步／下一步＋「步驟 n／N」。第一步時上一步不顯示（保留位置），最後一步時下一步停用。
+ *
+ * 號碼圓（2026-12-13 介面質感第四批，和 Tabs 的步驟號碼同一組 `StepNumber`）：目前的步驟是主色字、主色細框（以前實心主色），
+ * 完成的是綠色的勾、綠色細框（以前實心綠），還沒到的是灰字、灰框（以前 `--surface-3` 底）。不再有實心的圓：
+ * 實心主色只留給主要按鈕（StepNav 的「下一步」）；目前的步驟另外有淡主色底的卡片。
  */
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type KeyboardEvent, type ReactNode, useRef } from 'react';
 import { Button } from './Button';
 import { cn } from './cn';
+import { StepNumber } from './StepNumber';
 
 export interface StepItem {
   label: ReactNode;
@@ -78,19 +83,12 @@ export function Stepper({
                     : 'border-border bg-surface text-muted hover:bg-surface-2 hover:text-fg',
                 )}
               >
-                <span
-                  aria-hidden
-                  className={cn(
-                    'mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold',
-                    current
-                      ? 'bg-accent text-accent-contrast'
-                      : done
-                        ? 'bg-success text-success-contrast'
-                        : 'bg-surface-3 text-fg',
-                  )}
-                >
-                  {done ? <Check className="size-3.5" /> : i + 1}
-                </span>
+                <StepNumber
+                  n={i + 1}
+                  size="md"
+                  state={current ? 'current' : done ? 'done' : 'todo'}
+                  className="mt-0.5"
+                />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-sm font-medium text-fg">
                     {s.label}

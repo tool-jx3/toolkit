@@ -3,9 +3,18 @@
  * 橫向（第二批）：車廂（種類、名字、連結器、車頂的艙口、床下的祕密空間、區域的增減）、車廂裡的區域。
  */
 import { Copy, Trash2, X } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { historyGesture } from '@/core/storage';
-import { Button, Checkbox, Field, IconButton, NumberInput, Select, Slider, TextInput } from '@/ui';
+import {
+  Button,
+  Checkbox,
+  Field,
+  IconButton,
+  NumberInput,
+  Select,
+  Slider,
+  StatGrid,
+  TextInput,
+} from '@/ui';
 import { BREAKABLE } from '../draw/fixtures';
 import { fixtureDef, ROOM_USES } from '../model/catalog';
 import { layoutOf } from '../model/layout';
@@ -54,17 +63,6 @@ function Head({ title, sub }: { title: string; sub?: string }) {
   );
 }
 
-function Stat({ label, value, testId }: { label: string; value: ReactNode; testId?: string }) {
-  return (
-    <div className="rounded-md border border-border bg-surface-2 px-2 py-1.5">
-      <small className="block text-xs text-muted">{label}</small>
-      <b className="text-base tabular-nums" data-testid={testId}>
-        {value}
-      </b>
-    </div>
-  );
-}
-
 function TrainOverview({ doc }: { doc: SectionDoc }) {
   const t = doc.train;
   if (!t) return null;
@@ -73,12 +71,14 @@ function TrainOverview({ doc }: { doc: SectionDoc }) {
   return (
     <div className="flex flex-col gap-3">
       <h2 className="m-0 text-sm font-semibold">{I.overview}</h2>
-      <div className="grid grid-cols-2 gap-1.5">
-        <Stat label={I.cars} value={t.cars.length} testId="stat-cars" />
-        <Stat label={I.rooms} value={rooms.filter((r) => !r.secret).length} testId="stat-rooms" />
-        <Stat label={I.secrets} value={secrets} testId="stat-secrets" />
-        <Stat label={I.items} value={t.items.length} testId="stat-items" />
-      </div>
+      <StatGrid
+        items={[
+          { label: I.cars, value: t.cars.length, testId: 'stat-cars' },
+          { label: I.rooms, value: rooms.filter((r) => !r.secret).length, testId: 'stat-rooms' },
+          { label: I.secrets, value: secrets, testId: 'stat-secrets' },
+          { label: I.items, value: t.items.length, testId: 'stat-items' },
+        ]}
+      />
       <p className="m-0 text-xs text-muted">
         {S.arranges[t.arrange]}・{S.sceneries[t.scenery]}
       </p>
@@ -291,12 +291,15 @@ function Overview({ doc }: { doc: SectionDoc }) {
   return (
     <div className="flex flex-col gap-3">
       <h2 className="m-0 text-sm font-semibold">{I.overview}</h2>
-      <div className="grid grid-cols-2 gap-1.5">
-        <Stat label={I.floors} value={st.floors} testId="stat-floors" />
-        <Stat label={I.rooms} value={st.rooms} testId="stat-rooms" />
-        <Stat label={I.secrets} value={st.secrets} testId="stat-secrets" />
-        <Stat label={I.shafts} value={st.shafts} testId="stat-shafts" />
-      </div>
+      {/* 統計小格：共用的 StatGrid（介面質感第四批，和 world-map 同一個樣子） */}
+      <StatGrid
+        items={[
+          { label: I.floors, value: st.floors, testId: 'stat-floors' },
+          { label: I.rooms, value: st.rooms, testId: 'stat-rooms' },
+          { label: I.secrets, value: st.secrets, testId: 'stat-secrets' },
+          { label: I.shafts, value: st.shafts, testId: 'stat-shafts' },
+        ]}
+      />
       <p className="m-0 text-xs text-muted">
         {I.floorsDetail(st.above, st.below)}・{I.items} {st.items}
       </p>

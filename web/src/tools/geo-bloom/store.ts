@@ -2,7 +2,7 @@
  * 設定的 store：自動儲存（localStorage `trpg-toolkit:geo-bloom`）＋復原／重做（規格 F51、F52）。
  * 種子也在裡面（「產生」換的種子可以復原）。原作在別的網域、沒有存檔：不搬移。
  */
-import { createToolStore } from '@/core/storage';
+import { createStartScreen, createToolStore } from '@/core/storage';
 import { randomSeedText } from './random';
 import {
   DEFAULT_SETTINGS,
@@ -30,6 +30,12 @@ export const useSettings = createToolStore<Settings>(TOOL_ID, freshSettings(), {
     return upgradeSettings(persisted, fromVersion);
   },
 });
+
+/**
+ * 開頁的範本畫面（介面質感第四批，規格 D 項）：第一次造訪、「全部重設」之後在預覽區顯示；選範本、用預設值開始、開檔、
+ * 回到上次的作業，或改了設定就關掉（localStorage `trpg-toolkit:start:geo-bloom`）
+ */
+export const startScreen = createStartScreen(useSettings);
 
 /** 讀回的自動儲存是不是改版前的（只回答一次 true） */
 export function takeLegacyRestore(): boolean {
