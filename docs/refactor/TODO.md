@@ -14,7 +14,7 @@
 - **介面質感的推廣（2026-12-14，使用者看過四批的建議後選）**：兩批都驗證完併入——第五批（工作台推廣到建議的 27 個 Stage 工具，Stage 的預設改成工作台；lock-screen 的頁首「匯出」捷徑、token-maker 的區塊標題的值；`internal/2026-12-ui-polish.md` 6.5、7.5，見第三批那一項）、第六批（選填元件推廣；6.6、7.6，見第四批那一項）。
 - 第二批（2026-12-13 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.2、7.2；工具自己寫的實心選取依主控追加一起改完了）留下的候選：
   工具自己寫的區塊標題（`text-sm font-semibold` 的卡片標題）改用 `SECTION_TITLE_CLASS`；給 `statusText` 的工具要不要另外給 `statusTone`（現在一律當失敗訊息、琥珀色的點）。
-  另外，e2e 在機器負載高時不穩的三項（`scenario-editor.spec.ts:906` F120 已在 2026-12-14 修好，見 scenario-editor 規格 7.8；主要編輯欄的 `textOps.ts` `restore` 是同一種寫法，要不要一起改）：`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）、`world-map.spec.ts`「自動產生世界、範本、小地圖」（通知蓋住「放大」鈕，滑鼠停在通知上時計時暫停；改版前也會，驗證者 2026-12-14 指出）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
+  另外，e2e 在機器負載高時不穩的三項（`scenario-editor.spec.ts:906` F120 已在 2026-12-14 修好，見 scenario-editor 規格 7.8；主要編輯欄的 `textOps.ts` `restore` 是同一種寫法，要不要一起改）：`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）、`world-map.spec.ts`「自動產生世界、範本、小地圖」（通知蓋住「放大」鈕，滑鼠停在通知上時計時暫停；改版前也會，驗證者 2026-12-14 指出）；`acrylic-goods.spec.ts:301`「搖搖樂」（serial；模擬手機傾斜後 5 秒內重力沒有變，完整檢查 2026-12-14 失敗一次，單獨 5 次、整組 serial 重跑都過）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
 - 第三批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.3、7.3）：工作台與作品陰影（Stage、PanZoomViewport 選填的 `surface="desk"`）已在 handout-maker、room-layout（工作台「跟著介面」）、world-map 試用；
   第五批（2026-12-14 驗證完併入，紀錄 6.5、7.5）把 Stage 的預設改成工作台，建議的 27 個工具用預設，疊在畫面上的 17 個與逐個看的 8 個明寫 `surface="plain"`。
   還沒做的：逐個看的 8 個要不要改成工作台（主控與使用者決定；建議見紀錄 D62：bg-remover、line-boil、variant-manager 適合，ccfolia-cropper 適合但臉部對齊模式要另外看；anime-rig、table-buttons、map-fx、screenshot-fx 不建議；map-fx 的移動路線平面圖跟著 map-fx）；
