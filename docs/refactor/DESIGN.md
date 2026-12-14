@@ -21,7 +21,7 @@
   **2026-12-14（第五批）起 Stage 的預設是工作台**：紙、卡、圖檔類的工具（G6、G7、G3 的頭像與棋子等 27 個）不用寫；
   不適合的明寫 `surface="plain"`（素色：以前的樣子）並在旁邊寫一句理由——疊在畫面上的透明動畫與整個畫面（OBS、CCFOLIA 的疊加、轉場；預覽是整個畫面，不是一張紙）、
   工具自己控制背景或預覽就是要擷取的畫面的（anime-rig、table-buttons、map-fx、screenshot-fx）。看去背的邊與裁切範圍的 bg-remover、ccfolia-cropper、line-boil、variant-manager
-  2026-12-14 第七批起也是工作台；工作台的內距可以用 `viewportClassName` 調整（ccfolia-cropper ≥ 1280 px 上下只留 12 px，預覽的顯示比例不變）。
+  2026-12-14 第七批起也是工作台；工作台的內距可以用 `viewportClassName` 調整（ccfolia-cropper ≥ 1280 px 上下只留 12 px，直立的圖高度先碰到上限時，預覽的顯示比例不變；方圖、橫圖與 1280 × 1024 這類視窗小 1.5～3.4 個百分點）。
   PanZoomViewport 的預設不變（工具要各自給 `sheet`、`draw` 只畫作品）。
   **選填的元件**（2026-12-13 第四批，工具逐步採用、不是全站的預設）：區塊收起來時標題列寫目前的值（Section 的 `summary`）、照順序做的分頁加步驟號碼（Tabs 的 `steps`；
   步驟號碼一律是細框，Stepper 也是）、匯出區在畫面外的工具在頁首放「匯出」捷徑（不讓頁首變高）、摘要小格（`StatGrid`）、作業是新的時預覽區先給範本（`TemplateStart`，不自動彈出對話框）。
