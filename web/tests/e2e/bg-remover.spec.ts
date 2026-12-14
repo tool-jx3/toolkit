@@ -1486,7 +1486,8 @@ test('F41：預覽背景「圖」存在素材庫，重新整理後還在', async
     mimeType: 'image/png',
     buffer: Buffer.from(await encodePng(px, 32, 24)),
   });
-  const stage = page.getByRole('region', { name: '去背預覽' });
+  /* 預覽背景鋪在作品上（2026-12-14 起預覽是工作台，舞台區域是桌面；介面質感 D93） */
+  const stage = page.getByRole('region', { name: '去背預覽' }).locator('[data-stage-background]');
   await expect(stage).toHaveCSS('background-image', /^url\("blob:/);
   /* 換成黑底再換回「圖」：直接用存著的圖，不再跳出選檔視窗 */
   let choosers = 0;

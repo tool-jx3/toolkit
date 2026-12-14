@@ -43,7 +43,10 @@ const DESK: readonly (readonly [string, string])[] = [
 /** 也是 27 個之一，但開頁時沒有舞台（要先放圖、文字）：只查橫向捲動；工作台由各自的視覺基準守 */
 const NO_STAGE_AT_OPEN = ['image-split', 'scenario-text'] as const;
 
-/** 明寫 surface="plain" 的工具裡，開頁就有舞台的（疊在畫面上的、逐個看的、元件展示頁的示範動畫） */
+/**
+ * 明寫 surface="plain" 的工具裡，開頁就有舞台的（疊在畫面上的、元件展示頁的示範動畫）。
+ * 逐個看的 bg-remover、ccfolia-cropper 第七批（2026-12-14）改成工作台，改在 ui-polish-7 查；維持素色的逐個看的也在那裡查。
+ */
 const PLAIN = [
   'lyric-fx',
   'text-fx',
@@ -58,8 +61,6 @@ const PLAIN = [
   'gif-combiner',
   'music-frame',
   'vhs-frame',
-  'bg-remover',
-  'ccfolia-cropper',
   '_gallery',
 ] as const;
 

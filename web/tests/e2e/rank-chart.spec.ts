@@ -538,7 +538,10 @@ test('裁切：加照片 → 裁切 → 套用（取消不變）、調整裁切�
   await chooser.setFiles(file('tall.png', await quadPng(300, 500)));
   await expect(dlg.getByRole('spinbutton', { name: 'Y' })).toHaveValue('100');
   await dlg.getByRole('button', { name: '套用' }).click();
-  await expect.poll(async () => (await config(page)).characters[0].photo?.height).toBe(500);
+  /* 同上：換照片的套用也要先做好裁切圖（PNG 編碼＋寫進資產庫）才換上，負載高時會超過預設的 5 秒 */
+  await expect
+    .poll(async () => (await config(page)).characters[0].photo?.height, { timeout: 20_000 })
+    .toBe(500);
   ch = (await config(page)).characters[0];
   expect(ch.photo).toMatchObject({ width: 300, height: 500 });
   expect(ch.crop).toEqual({ zoom: 1, x: 0, y: 0 });
