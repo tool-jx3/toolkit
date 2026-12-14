@@ -228,8 +228,16 @@ export function PanZoomViewport({
   ...rest
 }: PanZoomViewportProps) {
   const desk = surface === 'desk';
-  /* 作品的陰影（工作台才有）：作畫時順便放到作品的位置 */
-  const sheetEl = useRef<HTMLDivElement>(null);
+  /* 作品的陰影（工作台才有）：作畫時順便放到作品的位置；位置、寬高（`寬x高`）只在變了時才改 */
+  const sheetEl = useRef<HTMLDivElement | null>(null);
+  const sheetAt = useRef('');
+  const sheetSize = useRef('');
+  /* 陰影的元素換了（例如工具關掉再打開工作台）：新的元素還沒有位置與寬高 */
+  const setSheetEl = useCallback((el: HTMLDivElement | null) => {
+    sheetEl.current = el;
+    sheetAt.current = '';
+    sheetSize.current = '';
+  }, []);
   const [innerZoom, setInnerZoom] = useState(defaultZoom);
   const zoom = zoomProp ?? innerZoom;
   const scroller = useRef<HTMLElement>(null);
@@ -359,13 +367,27 @@ export function PanZoomViewport({
       s.draw(ctx, view);
       ctx.restore();
     }
-    /* 作品的陰影：和畫布同一格搬到作品的位置（不靠 React 重新繪製，平移時不會慢一格） */
+    /*
+     * 作品的陰影：和畫布同一格搬到作品的位置（不靠 React 重新繪製，平移時不會慢一格）。陰影是自己的一層
+     * （will-change: transform），平移只改 transform，不重畫陰影與底下的點格；寬高只在縮放、作品變大變小時才改
+     */
     const sh = sheetEl.current;
     if (sh && s.sheet) {
       const at = view.toScreen(s.sheet.x, s.sheet.y);
-      sh.style.transform = `translate(${at.x}px, ${at.y}px)`;
-      sh.style.width = `${s.sheet.width * view.scale}px`;
-      sh.style.height = `${s.sheet.height * view.scale}px`;
+      const tr = `translate(${at.x}px, ${at.y}px)`;
+      /* 位置沒變（例如拖曳部件時的重畫）就不寫 */
+      if (tr !== sheetAt.current) {
+        sheetAt.current = tr;
+        sh.style.transform = tr;
+      }
+      const w = s.sheet.width * view.scale;
+      const h = s.sheet.height * view.scale;
+      const size = `${w}x${h}`;
+      if (size !== sheetSize.current) {
+        sheetSize.current = size;
+        sh.style.width = `${w}px`;
+        sh.style.height = `${h}px`;
+      }
     }
     if (s.gutter) {
       const g = prep(gutterCanvas.current, s.gutter.width, s.client.h);
@@ -804,8 +826,8 @@ export function PanZoomViewport({
           style={{ left: gutterW }}
         >
           <div
-            ref={sheetEl}
-            className="tk-sheet absolute top-0 left-0"
+            ref={setSheetEl}
+            className="tk-sheet absolute top-0 left-0 will-change-transform"
             data-testid="pan-zoom-sheet"
           />
         </div>

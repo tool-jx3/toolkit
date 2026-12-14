@@ -348,6 +348,15 @@ test.describe('試用的三個工具', () => {
       Array.from((c.getContext('2d') as CanvasRenderingContext2D).getImageData(2, 2, 1, 1).data),
     );
     expect(corner).toEqual([21, 24, 30, 255]);
+    /* 再換回跟著介面：新的陰影元素也放到房間的位置（位置與寬高的快取要重來） */
+    await page.getByRole('combobox', { name: '工作台' }).click();
+    await page.getByRole('option', { name: '工作台：跟著介面' }).click();
+    await expect(sheet).toHaveCount(1);
+    await expect
+      .poll(() => sheet.evaluate((el) => el.getBoundingClientRect().width))
+      .toBeGreaterThan(50);
+    await frames(page);
+    await expectSheetOnArt(sheet, canvas);
     expect(errors).toEqual([]);
   });
 

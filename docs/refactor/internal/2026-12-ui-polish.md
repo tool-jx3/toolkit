@@ -349,6 +349,8 @@ KIIN 的值（工作台 `#e9ede6`／`#e7ece4` 的綠灰、點的間距 13／15�
 - 外框：`tk-desk`，不用 `background`。工具作畫時只畫作品（畫布 `clearRect` 之後沒畫到的地方是透明的）。
 - `sheet`（世界座標）：在可以捲動的盤面（`section`）之前放一層（`absolute`、裁在盤面裡、`pointer-events-none`、`aria-hidden`），裡面一個 `tk-sheet` 的元素。
   作畫（`paint`，requestAnimationFrame）時用 `view.toScreen(sheet)` 設它的 `transform`、寬、高：和畫布同一格更新，平移、縮放、捲動都不會慢一格（React 不重新繪製）。
+  **修正輪**（驗證者低 2）：陰影的元素是自己的一層（`will-change-transform`），位置、寬高都記下來、沒變就不寫：平移只改 `transform`（合成就好，不重畫陰影和底下的點格），
+  寬高只在縮放、作品變大變小時才改；元素換了（關掉再打開工作台）時記錄清掉（`setSheetEl`）。理由與量測見 4.3 的修正輪。
   考慮過畫在畫布上（`ctx.shadowBlur`）：要把 CSS 的陰影拆成畫布的參數，兩層要畫兩次，高對比、強制色彩也要另外處理；DOM 元素直接用 token。
 - 座標換算、指標事件、`toScreen`／`toWorld` 都沒有動。
 
@@ -362,6 +364,7 @@ KIIN 的值（工作台 `#e9ede6`／`#e7ece4` 的綠灰、點的間距 13／15�
   格線用 `ctx.clip()` 只畫在房間的範圍，顏色看房間的底色（`contrastRatio` 對黑、白哪個大）。其他五種一個像素都不變（e2e：選深色之後畫布左上角是 `[21, 24, 30, 255]`）。
 - **world-map**（`editor/CanvasArea.tsx`、`editor/controller.ts`）：外框 `bg-surface-2` → `tk-desk`；畫布前面放一個 `tk-sheet` 的元素（`invisible`、`absolute`），`attach(canvas, wrap, sheet)` 交給 controller；
   `render()` 每次重畫時把它搬到 `(ox, oy)`、寬高＝地圖寬高 × 倍率，第一次搬完才 `visibility: visible`（`useEffect` 在畫面畫出來之後才掛上，不先閃一個 0×0 的外圈）。畫布改成 `relative`，照順序畫在陰影上面。
+  **修正輪**：同 PanZoomViewport——陰影的元素加 `will-change-transform`，`sheetAt`／`sheetSize` 記下位置與寬高，沒變就不寫（畫筆、滑鼠移過去的重畫不動陰影），`attach` 時清掉。
   畫布是自己寫的，改不了共用的 `PanZoomViewport`；同一組 token 與 class 都用得上，沒有改不動的地方。
 
 **元件展示頁**：「圖片」分頁最後加「工作台 Stage／PanZoomViewport surface="desk"」（`sections/DeskDemo.tsx`）：一個 Stage（四角透明的卡片，看得出棋盤格只在作品裡）、
@@ -378,7 +381,8 @@ KIIN 的值（工作台 `#e9ede6`／`#e7ece4` 的綠灰、點的間距 13／15�
 | 工具自己控制背景、或主要在看邊緣與透明 | anime-rig（綠幕／深色，`backgrounds={[]}`）、bg-remover、ccfolia-cropper、line-boil、variant-manager、map-fx、screenshot-fx（`ImageFxPreview` 自己的底色選項）、table-buttons | **逐個看** | 看去背的邊、裁切範圍時，四周是桌面還是棋盤格各有好處；要的話各自改 |
 | PanZoomViewport | era-map-puzzle（A／B 兩張紙，KIIN 原作就是並排的兩張紙；`sheet` 要能給兩個範圍）、floria-veins、magic-circle、tile-map | 適合，但要各自給 `sheet` 並改 `draw` 只畫作品 | 不能只改預設：工具的 `draw` 會鋪滿畫布；height-board（`extend="x"`，盤面永遠填滿畫面）不適合 |
 
-改成預設的做法：Stage 加 `surface="plain"`（或在不適合的工具明寫舊樣子），預設改成 `'desk'`；全部 Stage 工具都改的話基準圖約 **117 張**（52 個工具；元件展示頁的「示範動畫」另外 2 張）。
+改成預設的做法：Stage 加 `surface="plain"`，不適合的工具明寫 `surface="plain"`，預設改成 `'desk'`；全部 Stage 工具都改的話基準圖約 **117 張**
+（直接用 Stage 的 52 個工具現有的基準圖合計，含已經試用的 handout-maker 2 張；元件展示頁的「示範動畫」另外 2 張不在內）。兩個數字怎麼算見 D29。
 
 ## 4. 測試
 
@@ -532,6 +536,30 @@ KIIN 的值（工作台 `#e9ede6`／`#e7ece4` 的綠灰、點的間距 13／15�
 - **其他**：`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、根目錄的 `npm test` 通過；vitest 全部 614 個檔（613 passed、1 skipped）、12,158 項通過（11 項本來就 skip）；`npm run smoke:pages` 105 頁全過。
 - **截圖看過**（截圖用完刪掉）：元件展示頁的工作台示範（1280 的 1 倍與 2 倍像素、390，深淺色）、handout-maker、room-layout、world-map 的 1280、390 深淺色；
   沒有橫向捲動、沒有錯誤。
+- **修正輪（2026-12-13，驗證者低 2：world-map 平移、縮放時每格多 3 ms）**：
+  - **量法**（scratchpad 的 `impl-ui3/pw/perf.cjs`、`perf-trace.cjs`）：CDP `Emulation.setCPUThrottlingRate` 4 倍，拖曳平移 3 秒（＋滾輪縮放 1.5 秒），
+    三個建置（`41dd3c0`＝改版前、`fd985bd`＝修正前、修正後）輪流各 5 次；每格的時間用 requestAnimationFrame 的間隔，另外錄 trace 數每格的 Paint、RasterTask、
+    PrePaint、Layerize、UpdateLayoutTree、Layout（機器上同時有別的工作樹在跑，每格的時間雜訊大，trace 的事件數比較穩）。
+  - **原因**：修正前陰影的元素和工作台的點格在同一層，平移時每一格陰影一動，那一層就要重畫（Paint 約每格 0.8 次、Raster 約每格 0.9 ms：點格的漸層和 32 px 的模糊陰影），
+    加上每格寫 `transform`、`width`、`height` 的樣式重算。關掉陰影的那一項（驗證者）沒有明顯改善，是因為元素還在、照樣每格寫樣式。寬高沒變時瀏覽器沒有重新排版（Layout 每格 0 次）。
+  - **world-map 的結果**（5 次的平均；括號裡是 trace：不含 Commit 的管線每格 ms／Paint 次數／Raster ms）：
+
+    | 操作 | 改版前 `41dd3c0` | 修正前 `fd985bd` | 修正後 |
+    |---|---|---|---|
+    | 只平移 | 23.9 ms（0.24／0／0） | 26.1 ms（1.95／0.81／0.92） | 26.6 ms（1.17／**0**／**0**） |
+    | 平移＋縮放 | 25.9 ms（0.75／0.16／0.01） | 29.4 ms（2.25／0.71／0.91） | 26.9 ms（1.39／0.25／0.06） |
+
+    前一輪（同樣 5 次；那時修正後還沒加「位置沒變就不寫」，平移時每格位置都變，所以一樣）：只平移 24.5／25.8／24.9 ms，平移＋縮放 26.3／27.2／26.5 ms。每格的時間在三輪之間差 1～3 ms，修正後和改版前的差在雜訊裡；
+    trace 穩定地看到：平移時**不再重畫、不再點陣化**，剩下的是每格寫 `transform` 的樣式重算、PrePaint、Layerize，合計約每格 0.8 ms（4 倍節流；實際約 0.2 ms）。
+  - **room-layout**（PanZoomViewport，空白鍵＋拖曳平移；第一次量的腳本先按空白鍵才移進盤面，變成框選、沒有平移，修正後重量）：只平移的 Raster 每格 0.00／1.22／0.00 ms，
+    每格的時間 28.2／30.6／30.0 ms（雜訊大，三個版本之間看不出差別，和驗證者量的相同）。
+  - **停在這裡的理由**：再往下只剩每格寫一次 `transform`。試過把點格另外放一層（`::before`＋`will-change`）、把畫布放到自己的一層，每格的時間都在雜訊裡；
+    把陰影畫進畫布（`ctx.shadowBlur`）每格要多畫兩層模糊，軟體畫布更慢，也要把 token 拆成畫布的參數。
+  - **基準圖**：沒有動。有 `toHaveScreenshot` 的 187 處（193 個測試）不加旗標全過；另外把 world-map 與元件展示頁的工作台示範截到暫存資料夾和提交的比：
+    陰影改成自己的一層之後，模糊的邊緣點陣化的取整不同，world-map-1280 4,329 像素、world-map-390 1,590 像素、gallery-desk 深色 1,525、淺色 5,430 像素有差，
+    每個顏色最多差 9（256 階），看不出來，比對的門檻也不算差異；handout-maker 兩張逐像素相同。所以不重產。
+  - e2e：`ui-polish-3` 的 room-layout 那一項加「換回跟著介面後，新的陰影元素也貼齊房間」（位置與寬高的記錄要重來）。
+
 - **相似度**（scratchpad 的 `impl-ui3/scripts/sim.py`，`python3 -I`）：新增的程式（`web/src` 的 diff 加上新檔，約 10 KB）和 `kiin-ref/`、`upload/` 的 11 個檔比：
   30 字以上相同的片段 9 段、最長 40 字（`; ctx.save(); ctx.beginPath(); ctx.rect(`、`background-image: radial-gradient(`、``.style.transform = `translate(${`` 這類一般的 canvas、CSS 寫法），
   合計佔新增的 3.2%；同名的只有一般的英文字當區域變數（`ctx`、`card`、`draw`、`light`、`padX`、`sheet`、`desk`），和 CSS 變數 `--desk`（派工指定的名字，D23）。
@@ -795,7 +823,8 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
   `…:preview` 是整個物件一起存，動過任何畫面設定的人 `desk` 都存著，意思不變（`dark` 照舊是深色，認不得的值照舊退回深色）。
   這個模式的格線只畫在房間上（工作台有自己的點格，兩種紋路疊在一起會亂），顏色看房間的底色。規格 F76、D41。
 - **D26 world-map 自己的畫布也用同一組**：外框 `tk-desk`，地圖底下一個 `tk-sheet` 的元素，controller 每次重畫時搬到地圖的位置；畫布改成 `relative`。
-  畫布是自己寫的（不是 `PanZoomViewport`），用不到共用的 `sheet`，但 token 與 class 一樣；沒有改不動的地方。規格 F76、D22。
+  陰影的元素是自己的一層（`will-change: transform`），平移只改 `transform`、寬高只在縮放與改地圖尺寸時才改，沒變就不寫（修正輪，驗證者低 2；PanZoomViewport 同樣）。
+  畫布是自己寫的（不是 `PanZoomViewport`），用不到共用的 `sheet`，但 token 與 class 一樣；沒有改不動的地方。規格 F83、D22。
 - **D27 點格不跟著平移、縮放**：點固定在預覽區上，作品在上面移動、放大縮小。
   - 好不好看：像在桌上移動、拿近一張紙（KIIN 也是固定的）。只跟著平移、不跟著縮放的話，以游標為中心縮放時點會整片滑動（點的相位跟著原點變）；
     連縮放也跟著，點就變成量東西的格子，縮小時密成一片、放大時太疏，要分層顯示，而且和 room-layout、world-map 自己會跟著縮放的格線搶。
@@ -806,5 +835,12 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
   `forced-colors: active` 時 `tk-desk` 不畫點、`tk-sheet` 畫 1 px 的 `CanvasText` 外框（瀏覽器會拿掉陰影）。
 - **D29 這一批不改成預設**：派工指定。建議（3.3 節最後的表）：紙、卡、圖檔類的 27 個 Stage 工具適合一次改成預設（基準圖約 61 張）；
   疊在畫面上的透明動畫與整個畫面（G1、G2、G4、G8 的 17 個）先不改；工具自己控制背景、看邊緣的逐個看；PanZoomViewport 的工具要各自給 `sheet`、改 `draw`。
+  **兩個張數各指什麼**（修正輪 2026-12-13 補，驗證者建議）：都是 `web/tests/__screenshots__` 裡檔名以那些工具的 id 開頭的基準圖，照目前的張數算：
+  - **約 61 張**：只改建議的 27 個工具（紙、卡、圖檔類，不含已經試用的 handout-maker）時要重產的。多半每個工具 1280、390 兩張；
+    captcha-card 3 張、char-chart 4 張（含關係圖）、color-palette 6 張（含色卡、色票架）。
+  - **約 117 張**：直接用 Stage 的 52 個工具**全部**改成工作台時的合計（含 handout-maker 已經重產的 2 張，所以實際要再重產約 115 張；元件展示頁的「示範動畫」另外 2 張不在內）。
+  - 兩個都是上限：有幾張截的畫面裡沒有舞台（例如 color-palette 的色卡、色票架分頁），那幾張實際不會變。
+  **以後改成預設時**：把 Stage 的預設改成工作台的同時，「不給（原本）」的樣子要改成明確的值（例如 `surface="plain"`），不適合的工具寫出來——
+  不寫的話，讀程式的人看不出哪些工具是刻意保留舊樣子、哪些只是還沒改。PanZoomViewport 同理。
 - **D30 用詞**：工作台（預覽裡作品四周的底；room-layout 本來就叫工作台）、作品（說明裡「作品的陰影」）、「跟著介面」（room-layout 工作台的選項）；
   不用「桌面」（handout-maker 的「現場桌面」是資料的一部分）、Desk、Sheet、跟隨主題。DESIGN.md 第 5 節。

@@ -107,6 +107,9 @@ export class WorldController {
   private wrap: HTMLElement | null = null;
   /** 地圖底下的陰影（介面質感第三批：工作台上的作品）；重畫時搬到地圖的位置 */
   private sheet: HTMLElement | null = null;
+  /** 陰影目前的位置與寬高：沒變就不寫（畫筆、滑鼠移過去的重畫不動陰影；寬高只在縮放、改地圖尺寸時才改） */
+  private sheetAt = '';
+  private sheetSize = '';
   readonly view = { zoom: 0.5, ox: 0, oy: 0, w: 0, h: 0, dpr: 1 };
   private drag: Drag | null = null;
   private draft: Pt[] = [];
@@ -135,6 +138,8 @@ export class WorldController {
     this.canvas = canvas;
     this.wrap = wrap;
     this.sheet = sheet ?? null;
+    this.sheetAt = '';
+    this.sheetSize = '';
     this.ctx = canvas.getContext('2d');
     this.measure = document.createElement('canvas').getContext('2d');
     const on = <K extends keyof HTMLElementEventMap>(
@@ -899,12 +904,24 @@ export class WorldController {
     const L = this.layers(doc, d);
     const W = mapW(doc);
     const H = mapH(doc);
-    /* 地圖的陰影和畫布在同一格搬過去（平移、縮放時不會慢一格） */
+    /*
+     * 地圖的陰影和畫布在同一格搬過去（平移、縮放時不會慢一格）。陰影是自己的一層（will-change: transform），
+     * 平移只改 transform（合成就好，不重畫陰影與底下的點格）；寬高只在縮放、改地圖尺寸時才改
+     */
     if (this.sheet) {
-      this.sheet.style.transform = `translate(${ox}px, ${oy}px)`;
-      this.sheet.style.width = `${W * zoom}px`;
-      this.sheet.style.height = `${H * zoom}px`;
-      this.sheet.style.visibility = 'visible';
+      const sh = this.sheet.style;
+      const at = `translate(${ox}px, ${oy}px)`;
+      if (at !== this.sheetAt) {
+        this.sheetAt = at;
+        sh.transform = at;
+      }
+      const size = `${W * zoom}x${H * zoom}`;
+      if (size !== this.sheetSize) {
+        this.sheetSize = size;
+        sh.width = `${W * zoom}px`;
+        sh.height = `${H * zoom}px`;
+        sh.visibility = 'visible';
+      }
     }
     ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * ox, dpr * oy);
     ctx.imageSmoothingQuality = 'high';

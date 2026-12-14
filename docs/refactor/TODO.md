@@ -16,7 +16,7 @@
   `Stepper` 目前步驟的實心號碼圓和第四批的步驟號碼一起看。
   另外，e2e 在機器負載高時不穩的三項：`scenario-editor.spec.ts:906`（F120 舊式彈出視窗的按鈕，改版前的 `3b2bd91` 也會失敗）、`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
 - 第三批（2026-12-13 做完、等驗證；紀錄 `internal/2026-12-ui-polish.md` 第三批）：工作台與作品陰影（Stage、PanZoomViewport 選填的 `surface="desk"`）已在 handout-maker、room-layout（工作台「跟著介面」）、world-map 試用。
-  還沒做的：要不要改成預設（主控與使用者決定；建議見紀錄 3.3 的表：紙、卡、圖檔類 27 個 Stage 工具適合，基準圖約 61 張；疊在畫面上的透明動畫與整個畫面的 17 個先不改；PanZoomViewport 的 era-map-puzzle〔A／B 兩張紙，`sheet` 要能給兩個範圍〕、floria-veins、magic-circle、tile-map 要各自給 `sheet` 並改成只畫作品）。
+  還沒做的：要不要改成預設（主控與使用者決定；建議見紀錄 3.3 的表：紙、卡、圖檔類 27 個 Stage 工具適合，這 27 個工具現有的基準圖約 61 張〔全部 52 個 Stage 工具約 117 張，D29〕；改的時候「不給」的樣子改成明確的 `surface="plain"`；疊在畫面上的透明動畫與整個畫面的 17 個先不改；PanZoomViewport 的 era-map-puzzle〔A／B 兩張紙，`sheet` 要能給兩個範圍〕、floria-veins、magic-circle、tile-map 要各自給 `sheet` 並改成只畫作品）。
 - 第四批：選填的新元件（區塊標題顯示目前的值、分頁的步驟號碼、頁首的匯出按鈕、統計小格、開頁的範本畫面），工具逐步採用。
 - 第一批（2026-12-13 做完，紀錄 `internal/2026-12-ui-polish.md`）留下的候選：`Checkbox` 未勾的底色要不要也用 `--input-bg`；`EffectGrid`、`SelectableCardList`、`PartPicker`
   這類卡片要不要也用 `LIFT_ON_HOVER`；工具自己寫的輸入欄（修正輪改了底色的 8 個，見紀錄 2.1）之後要不要改用 `TextInput`；工具顯示尺寸、座標的地方改用 `SizeBadge`；既有的長說明照 DESIGN.md 第 1 節「說明的寫法」整理。

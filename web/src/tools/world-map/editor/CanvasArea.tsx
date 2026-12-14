@@ -109,7 +109,7 @@ export function CanvasArea() {
         <div
           ref={sheet}
           aria-hidden
-          className="tk-sheet pointer-events-none invisible absolute top-0 left-0"
+          className="tk-sheet pointer-events-none invisible absolute top-0 left-0 will-change-transform"
           data-testid="map-sheet"
         />
         <canvas
