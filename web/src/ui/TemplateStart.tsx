@@ -80,14 +80,24 @@ export function TemplateStart<T>({
         {lead ? <p className="m-0 text-sm text-muted">{lead}</p> : null}
       </div>
       {steps?.length ? (
+        /*
+         * 分隔的「›」放在每一項左邊的間隔裡（絕對定位），清單 overflow-hidden：換行之後在行首的那一項，它的「›」落在清單左邊外面、
+         * 被裁掉，第二行開頭不會掛一個「›」。間隔 26 px＝以前「間隔 6＋箭頭 14＋間隔 6」，一行放得下時位置和以前一樣
+         */
         <ol
           aria-label="步驟"
-          className="m-0 flex list-none flex-wrap items-center gap-x-1.5 gap-y-1 p-0"
+          className="m-0 flex list-none flex-wrap items-center gap-x-[26px] gap-y-1 overflow-hidden p-0"
         >
           {steps.map((label, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: 步驟是固定順序的清單
-            <li key={i} className="inline-flex items-center gap-1.5 text-sm text-fg">
-              {i > 0 ? <ChevronRight aria-hidden className="size-3.5 text-muted" /> : null}
+            <li key={i} className="relative inline-flex items-center gap-1.5 text-sm text-fg">
+              {i > 0 ? (
+                <ChevronRight
+                  aria-hidden
+                  data-step-separator=""
+                  className="-translate-y-1/2 absolute top-1/2 right-full mr-1.5 size-3.5 text-muted"
+                />
+              ) : null}
               <span
                 aria-hidden
                 className={cn(
