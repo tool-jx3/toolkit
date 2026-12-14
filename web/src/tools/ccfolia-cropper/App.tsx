@@ -894,11 +894,11 @@ export function App() {
       </div>
       <div className="relative min-w-0 xl:col-start-1 xl:row-span-2 xl:row-start-1">
         <Stage
-          /* 素色：看裁切範圍與框外變暗的部分，這一批先不改（介面質感 D62） */
-          surface="plain"
           width={faceMode ? faceLayout.width : stageW}
           height={faceMode ? faceLayout.height : stageH}
           aria-label={S.stageLabel}
+          /* 工作台；≥ 1280 px 時上下的桌面只留 12 px（左右照舊），預覽的顯示比例和以前相同（規格 7.1「預覽區的大小」；介面質感 D91） */
+          viewportClassName="xl:py-3"
           /* 臉部對齊時拖曳與滾輪是移動、縮放圖（FacePreview）；Ctrl＋滾輪與工具列才是預覽本身的縮放 */
           dragPan={!faceMode}
           wheelZoom={faceMode ? 'ctrl' : 'plain'}
