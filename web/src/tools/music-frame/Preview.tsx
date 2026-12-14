@@ -167,6 +167,8 @@ export function Preview() {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <Stage
+        /* 素色：疊在畫面上的透明動畫或整個畫面，預覽不是一張紙（介面質感 D61） */
+        surface="plain"
         width={FRAME_W}
         height={FRAME_H}
         aria-label={S.preview.aria}

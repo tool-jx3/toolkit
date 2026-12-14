@@ -96,6 +96,13 @@ export const S = {
   guides: '輔助線',
   guideModes: { off: '關', cross: '中心十字', grid: '三分線' } satisfies Record<Guides, string>,
 
+  /* ---------- 區塊收起來時標題列的值（介面質感第五批，2026-12-14；Section 的 summary） ---------- */
+  summaryOff: '關閉',
+  summaryNoAdjust: '未調整',
+  summaryNone: '沒有',
+  summaryCustom: (frame: boolean, mask: boolean) =>
+    [frame ? '外框' : '', mask ? '遮罩' : ''].filter(Boolean).join('・'),
+
   /* ---------- 擺放 ---------- */
   placement: '擺放',
   zoom: '縮放',

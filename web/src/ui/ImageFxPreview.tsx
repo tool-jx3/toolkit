@@ -70,7 +70,7 @@ import { ImageFxEditLayer } from './ImageFxEditLayer';
 import { Notice } from './Notice';
 import { Segmented } from './Segmented';
 import { Select } from './Select';
-import { Stage, type StageBackground } from './Stage';
+import { Stage, type StageBackground, type StageSurface } from './Stage';
 import { withShortcut } from './shortcuts';
 import { useToast } from './Toast';
 import { Tooltip } from './Tooltip';
@@ -412,6 +412,8 @@ export interface ImageFxPreviewProps<F extends FrameBase, S extends FxDoc<F>> {
   exportArea: (ctx: { s: S; image: ImageSource | null }) => ReactNode;
   /** 複製圖片用的完成圖 */
   finalPng: (s: S, image: ImageSource) => Promise<Blob>;
+  /** 舞台的底（Stage 的 `surface`，2026-12-14 起預設工作台；工具自己控制背景時給 'plain'） */
+  surface?: StageSurface;
 }
 
 export function ImageFxPreview<F extends FrameBase, S extends FxDoc<F>>({
@@ -427,6 +429,7 @@ export function ImageFxPreview<F extends FrameBase, S extends FxDoc<F>>({
   stageOverlay,
   exportArea,
   finalPng,
+  surface,
 }: ImageFxPreviewProps<F, S>) {
   const s: S = fx.useDoc((st: { data: S }) => st.data);
   const image = useFxSourceImage(fx);
@@ -669,6 +672,7 @@ export function ImageFxPreview<F extends FrameBase, S extends FxDoc<F>>({
               viewportRef={viewport}
               maxViewportHeight={expanded ? 'calc(100dvh - 15rem)' : undefined}
               aria-label={text.stageLabel}
+              surface={surface}
             >
               <Painter
                 s={s}

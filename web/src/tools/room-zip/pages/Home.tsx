@@ -4,7 +4,7 @@
  */
 import { ArrowRight, FileArchive, FolderOpen, Pencil, Sparkles, TriangleAlert } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
-import { Button, cn, useConfirm } from '@/ui';
+import { Button, cn, StatGrid, useConfirm } from '@/ui';
 import { Card, Hint, useNotify, useRenameProject } from '../common';
 import { useRoomZipOpener } from '../dialogs/RoomImport';
 import { brokenImages } from '../materials';
@@ -159,11 +159,12 @@ export function HomePage() {
         </ol>
       </Card>
       <Card title={S.statsTitle}>
-        <dl
-          className="m-0 grid grid-cols-3 gap-2 text-center sm:grid-cols-6"
-          data-testid="room-stats"
-        >
-          {(
+        {/* 摘要小格：共用的 StatGrid（2026-12-14 介面質感第六批；以前是工具自己寫的 20 px 數字） */}
+        <StatGrid
+          columns={3}
+          className="sm:grid-cols-6"
+          testId="room-stats"
+          items={(
             [
               ['materials', p.materials.length],
               ['scenes', p.scenes.length],
@@ -172,13 +173,8 @@ export function HomePage() {
               ['tachie', p.tachie.length],
               ['pieces', p.pieces.length],
             ] as const
-          ).map(([k, v]) => (
-            <div key={k} className="rounded-md bg-surface-2 p-2">
-              <dt className="text-xs text-muted">{S.stats[k]}</dt>
-              <dd className="m-0 text-xl font-semibold tabular-nums">{v}</dd>
-            </div>
-          ))}
-        </dl>
+          ).map(([k, v]) => ({ key: k, label: S.stats[k], value: v }))}
+        />
         <div className="flex flex-wrap gap-2">
           <Button size="sm" onClick={() => goPage('scenes')}>
             {S.pages.scenes}

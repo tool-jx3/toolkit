@@ -183,7 +183,13 @@ export function Preview({ exportRef }: { exportRef: RefObject<ExportPanelHandle 
         data-dropped={shown?.stats.dropped}
         data-bridges={shown?.stats.bridges}
       >
-        <Stage width={width} height={height} aria-label={S.previewLabel}>
+        <Stage
+          /* 素色：疊在畫面上的透明動畫或整個畫面，預覽不是一張紙（介面質感 D61） */
+          surface="plain"
+          width={width}
+          height={height}
+          aria-label={S.previewLabel}
+        >
           <canvas ref={canvas} className="block size-full" data-testid="bloom-canvas" />
         </Stage>
         {slow ? (

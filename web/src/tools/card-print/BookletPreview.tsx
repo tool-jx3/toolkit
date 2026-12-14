@@ -307,7 +307,7 @@ export function BookletPreview() {
       >
         <canvas
           ref={canvas}
-          className="block size-full bg-white shadow-1"
+          className="block size-full bg-white"
           data-testid="booklet-canvas"
           data-sheet={index}
           data-side={which}

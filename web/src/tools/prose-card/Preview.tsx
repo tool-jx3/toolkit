@@ -185,9 +185,12 @@ function useBackground(s: ProseState) {
 export function Preview({
   exportRef,
   planInfo,
+  headerShortcut = false,
 }: {
   exportRef: Ref<ExportPanelHandle>;
   planInfo: PlanInfo;
+  /** 頁首的「匯出」捷徑（匯出區看得到時才放；介面質感第六批） */
+  headerShortcut?: boolean;
 }) {
   const live = useDoc((st) => st.data);
   const scale = usePrefs((p) => p.data.scale);
@@ -294,6 +297,9 @@ export function Preview({
           ref={exportRef}
           title={S.exportTitle}
           formats={formats}
+          headerShortcut={headerShortcut}
+          /* 窄畫面：捷徑捲過來時「匯出 PNG」不躲在底部固定的切換列（約 65 px）底下 */
+          className={headerShortcut ? 'max-lg:scroll-mb-20' : undefined}
           baseSize={{ width: PAGE_W, height: PAGE_H }}
           scaleOptions={[1, 2]}
           settings={settings}

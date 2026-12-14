@@ -141,7 +141,8 @@ export const S = {
     aria: '統計',
     days: { label: '跑團天數', unit: '天' },
     scenarios: { label: '劇本數', unit: '部' },
-    hours: { label: '總遊玩時間', unit: '小時' },
+    /* 單位是數字後面的「h」（F12） */
+    hours: { label: '總遊玩時間' },
     coPlayers: { label: '同團玩家', unit: '人' },
     note: '不含範例。',
   },

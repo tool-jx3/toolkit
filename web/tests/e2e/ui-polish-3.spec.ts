@@ -135,7 +135,7 @@ for (const scheme of ['dark', 'light'] as const) {
     test.use({ colorScheme: scheme });
     const C = T[scheme];
 
-    test('Stage 的工作台：點格的桌面、作品只有兩層陰影、棋盤格只在作品裡；不給 surface 時照舊', async ({
+    test('Stage 的工作台：點格的桌面、作品只有兩層陰影、棋盤格只在作品裡；surface="plain" 時照舊', async ({
       page,
     }) => {
       const errors = await openDeskDemo(page);
@@ -160,8 +160,8 @@ for (const scheme of ['dark', 'light'] as const) {
         .click();
       await expect(sheet).toHaveCSS('background-color', 'rgb(0, 0, 0)');
       expect((await look(region)).bg).toBe(C.desk);
-      /* 不給 surface：和以前一樣（背景鋪滿舞台區域、內容沒有陰影） */
-      await page.getByRole('radio', { name: '不給（原本）' }).click();
+      /* surface="plain"（2026-12-14 以前不給時的樣子）：背景鋪滿舞台區域、內容沒有陰影 */
+      await page.getByRole('radio', { name: '素色（原本）' }).click();
       await expect(region.locator('[data-stage-sheet]')).toHaveCount(0);
       await expect(region).toHaveCSS('background-color', 'rgb(0, 0, 0)');
       const plain = region.locator(':scope > div').first();
@@ -265,7 +265,7 @@ test.describe('減少動態', () => {
   test('工作台與作品沒有動畫、沒有轉場（切換、縮放之後也是）', async ({ page }) => {
     const errors = await openDeskDemo(page);
     const demo = page.getByTestId('gallery-desk');
-    await page.getByRole('radio', { name: '不給（原本）' }).click();
+    await page.getByRole('radio', { name: '素色（原本）' }).click();
     await page.getByRole('radio', { name: '工作台', exact: true }).click();
     await demo.getByRole('button', { name: '放大' }).click();
     const region = page.getByRole('region', { name: '工作台示範', exact: true });

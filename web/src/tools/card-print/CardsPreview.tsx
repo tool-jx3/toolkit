@@ -245,7 +245,7 @@ export function CardsPreview() {
       >
         <canvas
           ref={canvas}
-          className="block size-full bg-white shadow-1"
+          className="block size-full bg-white"
           data-testid="cards-canvas"
           data-sheet={index}
           data-side={side}

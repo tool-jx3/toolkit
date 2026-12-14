@@ -258,6 +258,8 @@ export interface ImageFxExportAreaProps<F extends FrameBase, S extends FxDoc<F>>
   extra?: readonly ImageFxExtraFormat<S>[];
   /** 匯出時讀最新的內容（不給時用 s） */
   current?: () => S;
+  /** 頁首的「匯出」捷徑（ExportPanel 的 headerShortcut；2026-12-14 介面質感第六批） */
+  headerShortcut?: boolean;
 }
 
 export function ImageFxExportArea<F extends FrameBase, S extends FxDoc<F>>({
@@ -272,6 +274,7 @@ export function ImageFxExportArea<F extends FrameBase, S extends FxDoc<F>>({
   colorOptions,
   extra = [],
   current,
+  headerShortcut,
 }: ImageFxExportAreaProps<F, S>) {
   const layout = computeLayout(s, image ? { width: image.width, height: image.height } : null);
   const transparent = s.bg.mode === 'transparent';
@@ -322,6 +325,7 @@ export function ImageFxExportArea<F extends FrameBase, S extends FxDoc<F>>({
     <ExportPanel
       ref={exportRef}
       formats={formats}
+      headerShortcut={headerShortcut}
       settings={settings}
       onSettingsChange={(next: ExportSettings) => onSettingsChange({ ...next, scale: 1 })}
       fixedFps={fixed ? s.timing.fps : (extraNow?.fixedFps ?? null)}

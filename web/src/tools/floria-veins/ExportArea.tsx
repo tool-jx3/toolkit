@@ -83,6 +83,7 @@ export function ExportArea({ exportRef }: { exportRef?: Ref<ExportPanelHandle> }
       ref={exportRef}
       title={S.exporting.title}
       formats={formats}
+      headerShortcut
       baseSize={size}
       scaleOptions={EXPORT_SCALES}
       settings={settings}

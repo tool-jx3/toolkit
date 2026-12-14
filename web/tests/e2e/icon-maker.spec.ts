@@ -422,8 +422,11 @@ test.describe('簡易頭像產生器', () => {
   test('版面：點選、拖曳與夾限、參考線、控點與大小範圍、Esc', async ({ page }) => {
     const errors = await open(page);
     await loadTestImage(page);
-    /* 預覽縮到 25%：一點點滑鼠移動就是很大的百分比，方便測夾限 */
-    for (let i = 0; i < 3; i++) await btn(page, '縮小').click();
+    /* 預覽縮到 25%：一點點滑鼠移動就是很大的百分比，方便測夾限。
+       先回到 100% 再縮 5 次（100 → 75 → 67 → 50 → 33 → 25）：2026-12-14 起預覽是工作台，四周的留白讓
+       「符合畫面」比 50% 小，從符合畫面縮 3 次會到 10%（介面質感 D64） */
+    await page.getByRole('button', { name: /^目前縮放/ }).click();
+    for (let i = 0; i < 5; i++) await btn(page, '縮小').click();
     await expect(page.getByRole('region', { name: '頭像預覽' })).toHaveAttribute('data-zoom', '25');
     const vw = 1280;
     const vh = 900;

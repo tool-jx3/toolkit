@@ -490,6 +490,9 @@ export const S = {
     offsetX: '偏移 X',
     offsetY: '偏移 Y',
     note: '只套用在之後新增的物件；已經畫好的請選取後在「屬性」改。',
+    /** 區塊收起來時標題右邊的目前的值（介面質感第六批） */
+    summary: (v: { enabled: boolean; blur: number; offsetX: number; offsetY: number }) =>
+      v.enabled ? `模糊 ${n(v.blur)}・偏移 ${n(v.offsetX)}, ${n(v.offsetY)}` : '關閉',
   },
 
   cell: {

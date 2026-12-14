@@ -115,6 +115,8 @@ function TransitionView() {
   return (
     <>
       <Stage<StageAnyBackgroundKind>
+        /* 素色：同 G2 轉場與動態的工具（整個畫面；介面質感 D63） */
+        surface="plain"
         width={source.width}
         height={source.height}
         aria-label="轉場預覽"
@@ -209,7 +211,13 @@ function MotionView() {
   const frames = sampledFrames({ duration: source.duration, fps: 24, delays: 'integer' });
   return (
     <>
-      <Stage width={MOTION_SIZE.width} height={MOTION_SIZE.height} aria-label="圖片動態預覽">
+      <Stage
+        /* 素色：同 G2 轉場與動態的工具（整個畫面；介面質感 D63） */
+        surface="plain"
+        width={MOTION_SIZE.width}
+        height={MOTION_SIZE.height}
+        aria-label="圖片動態預覽"
+      >
         <canvas
           ref={canvas}
           width={MOTION_SIZE.width}
@@ -251,6 +259,8 @@ function SnapView() {
         />
       </div>
       <Stage
+        /* 素色：同 G2 的工具（loading-maker 的版面；介面質感 D63） */
+        surface="plain"
         width={W}
         height={H}
         aria-label="版面吸附預覽"

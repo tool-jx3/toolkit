@@ -1,6 +1,7 @@
 /**
  * 工作台（介面質感第三批，2026-12-13）：Stage 與 PanZoomViewport 的 surface="desk"——比面板深一階的底、很淡的點格，
- * 作品沒有外框線、只有兩層陰影，透明棋盤格只在作品的範圍裡。「不給（原本）」是不給 surface 的樣子，比較用。
+ * 作品沒有外框線、只有兩層陰影，透明棋盤格只在作品的範圍裡。第五批（2026-12-14）起 Stage 的預設是工作台；
+ * 「素色（原本）」是 Stage 的 surface="plain"、PanZoomViewport 不給 surface 的樣子，比較用。
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Box } from '@/core/layout';
@@ -12,7 +13,7 @@ const CARD_H = 240;
 /** 盤面示範的作品範圍（世界座標） */
 const SHEET: Box = { x: 0, y: 0, width: 400, height: 260 };
 
-type Surface = 'desk' | 'none';
+type Surface = 'desk' | 'plain';
 
 /** 示範的作品：四角是透明的圓角卡片（看得出棋盤格只在作品的範圍裡） */
 function paintCard(c: HTMLCanvasElement) {
@@ -69,19 +70,19 @@ export function DeskDemo() {
   const draw = useCallback(paintBoard, []);
   const desk = surface === 'desk' ? ('desk' as const) : undefined;
   return (
-    <Section title="工作台 Stage／PanZoomViewport surface=&quot;desk&quot;">
+    <Section title="工作台 Stage（預設）／PanZoomViewport surface=&quot;desk&quot;">
       <Field label="舞台的底" hint="工作台：點格固定不動，作品只有陰影、棋盤格只在作品裡。">
         <Segmented<Surface>
           value={surface}
           onValueChange={setSurface}
           options={[
             { value: 'desk', label: '工作台' },
-            { value: 'none', label: '不給（原本）' },
+            { value: 'plain', label: '素色（原本）' },
           ]}
         />
       </Field>
       <div className="flex min-w-0 flex-col gap-3" data-testid="gallery-desk">
-        <Stage width={CARD_W} height={CARD_H} surface={desk} aria-label="工作台示範">
+        <Stage width={CARD_W} height={CARD_H} surface={surface} aria-label="工作台示範">
           <canvas ref={card} width={CARD_W} height={CARD_H} className="block size-full" />
         </Stage>
         <PanZoomViewport

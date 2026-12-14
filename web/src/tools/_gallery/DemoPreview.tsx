@@ -40,7 +40,13 @@ export function DemoPreview({ source, playback }: { source: AnimationSource; pla
 
   return (
     <>
-      <Stage width={source.width} height={source.height} aria-label="示範動畫預覽">
+      <Stage
+        /* 素色：示範動畫是疊在畫面上的透明動畫（同 OBS 類的工具）；工作台的樣子在「圖片」分頁的示範（介面質感 D63） */
+        surface="plain"
+        width={source.width}
+        height={source.height}
+        aria-label="示範動畫預覽"
+      >
         <canvas
           ref={canvas}
           width={source.width}

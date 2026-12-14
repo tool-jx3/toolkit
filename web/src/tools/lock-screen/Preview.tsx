@@ -299,6 +299,8 @@ export function Preview({
       ) : null}
       <ExportPanel
         ref={exportRef}
+        /* 頁首的「匯出」捷徑：寬畫面時匯出區在預覽欄的下面、常在畫面外（介面質感 D66） */
+        headerShortcut
         title={S.exportTitle}
         formats={formats}
         settings={settings}

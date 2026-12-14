@@ -414,6 +414,8 @@ export function Preview({
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <Stage<StageAnyBackgroundKind>
+        /* 素色：疊在畫面上的透明動畫或整個畫面，預覽不是一張紙（介面質感 D61） */
+        surface="plain"
         width={size.width}
         height={size.height}
         aria-label={S.previewLabel}
@@ -502,6 +504,7 @@ export function Preview({
           ref={panel}
           title={S.exportTitle}
           formats={formats}
+          headerShortcut
           settings={exportSettings}
           onSettingsChange={(next) =>
             patchSettings({
