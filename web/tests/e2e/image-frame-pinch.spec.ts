@@ -201,6 +201,10 @@ test('蓋滿模式的上下限：捏過頭停在 4 倍、往回捏馬上跟著�
   const dialog = page.getByRole('dialog', { name: '裁切桌布' });
   const view = dialog.getByTestId('frame-view');
   await expect(view).toHaveAttribute('data-placement', '1.000,0.0000,0.0000,0');
+  /* 對話框的進場動畫（淡入＋上移，介面質感第一批）跑完才量：動畫中量到的中心比停下來的位置低幾 px，捏的中心就偏了 */
+  await dialog.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
   const b = (await view.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
   const c = { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) };
   const touch = touchOf(await page.context().newCDPSession(page));

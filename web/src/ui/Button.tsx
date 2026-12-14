@@ -3,22 +3,33 @@
  */
 import { Loader2 } from 'lucide-react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
-import { cn } from './cn';
+import { cn, PRESSED_CLASS } from './cn';
 import { Tooltip } from './Tooltip';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
+/**
+ * 各變體的底色、字色、框。`press:`＝按著的時候（沒有停用）：底色比 hover 再深一階（2026-12-13 介面質感第一批；
+ * 深色模式的 hover 往亮的方向，按下也往同一個方向再一階）。主要按鈕另外帶主色陰影（`tk-accent-shadow`，styles.css；
+ * 只在淺色，放在 components 層，工具自己給 `shadow-*` 時以工具的為準）。
+ */
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-accent text-accent-contrast hover:bg-accent-hover border border-transparent',
+  primary:
+    'tk-accent-shadow bg-accent text-accent-contrast hover:bg-accent-hover press:bg-accent-active border border-transparent',
   secondary:
-    'bg-surface-2 text-fg border border-border hover:bg-surface-3 hover:border-border-strong',
-  ghost: 'bg-transparent text-fg border border-transparent hover:bg-surface-2',
-  danger: 'bg-danger text-danger-contrast border border-transparent hover:opacity-90',
+    'bg-surface-2 text-fg border border-border hover:bg-surface-3 hover:border-border-strong press:bg-surface-active',
+  ghost: 'bg-transparent text-fg border border-transparent hover:bg-surface-2 press:bg-surface-3',
+  /* 按下時拿掉 hover 的半透明、換成實色的 --danger-active（方向和其他變體一致） */
+  danger:
+    'bg-danger text-danger-contrast border border-transparent hover:opacity-90 press:bg-danger-active press:opacity-100',
 };
 
-/** 切換型按鈕按下時：取代變體的底色、字色與框（兩個底色並存時哪個生效看 CSS 的順序，按下的樣子會被蓋掉） */
-const PRESSED = 'bg-accent-soft text-accent border border-accent';
+/**
+ * 切換型按鈕按下時：取代變體的底色、字色與框（兩個底色並存時哪個生效看 CSS 的順序，按下的樣子會被蓋掉）。
+ * 顏色是 cn.ts 的 PRESSED_CLASS（工具自己寫的切換鈕也用它）。
+ */
+const PRESSED = `border ${PRESSED_CLASS}`;
 
 const SIZES: Record<ButtonSize, string> = {
   sm: 'h-7 px-2.5 text-xs gap-1.5',
@@ -68,6 +79,16 @@ export interface ButtonProps extends ComponentPropsWithRef<'button'> {
    * 一排並列、文字長短不一的按鈕用（例：vhs-frame 的樣子按鈕）。2026-12 共用層小修新增。
    */
   wrap?: boolean;
+  /**
+   * 切換型按鈕的狀態（aria-pressed）：按下時是淡主色底＋主色框與字（和 IconButton 的 `pressed` 相同），取代變體的顏色。
+   * 2026-12-13 介面質感第二批新增（以前的切換鈕用 `variant={on ? 'primary' : 'secondary'}`，選取中是實心主色）；不給時和以前一樣。
+   */
+  pressed?: boolean;
+  /**
+   * 只要「按下」的樣子、不加 aria-pressed（2026-12-13 介面質感第二批）：語意由呼叫端給的情況——開合面板的按鈕（aria-expanded）、
+   * 選單的觸發鈕、表示「現在不是預設值」的循環切換鈕。和 `pressed` 一起給時以 `pressed` 為準。
+   */
+  pressedLook?: boolean;
 }
 
 export function Button({
@@ -76,6 +97,8 @@ export function Button({
   icon,
   loading,
   wrap,
+  pressed,
+  pressedLook,
   disabled,
   className,
   children,
@@ -85,9 +108,10 @@ export function Button({
   return (
     <button
       type={type}
-      className={buttonClass(variant, size, className, undefined, wrap)}
+      className={buttonClass(variant, size, className, pressed ?? pressedLook, wrap)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
+      aria-pressed={pressed}
       {...rest}
     >
       {loading ? (

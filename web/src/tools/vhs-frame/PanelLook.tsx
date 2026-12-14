@@ -129,8 +129,7 @@ export function LooksSection() {
         {LOOK_PRESET_IDS.map((id) => (
           <Button
             key={id}
-            variant={active === id ? 'primary' : 'secondary'}
-            aria-pressed={active === id}
+            pressed={active === id}
             title={S.lookDesc[id]}
             onClick={() => edit((d) => applyLookPreset(d, id))}
             /* 窄畫面（360、320）時長的名稱（「Screen Loop（左下角）」等）折成兩行、不超出按鈕（2026-12-01 修正；
@@ -153,7 +152,16 @@ export function CrtSection() {
   const set = (recipe: (c: typeof crt) => void) => edit((d) => recipe(d.crt));
   const on = crt.mask !== 'none';
   return (
-    <Section title={S.sectionCrt} persistKey="vhs-frame:crt" defaultOpen={false}>
+    <Section
+      title={S.sectionCrt}
+      persistKey="vhs-frame:crt"
+      defaultOpen={false}
+      summary={
+        [on ? S.maskKinds[crt.mask] : null, crt.glow > 0 ? S.glow : null]
+          .filter(Boolean)
+          .join('・') || S.summaryOff
+      }
+    >
       <Field label={S.mask} hint={S.maskHint}>
         <Segmented<MaskKind>
           value={crt.mask}
@@ -265,7 +273,12 @@ export function DigitalSection() {
     />
   );
   return (
-    <Section title={S.sectionDigital} persistKey="vhs-frame:digital" defaultOpen={false}>
+    <Section
+      title={S.sectionDigital}
+      persistKey="vhs-frame:digital"
+      defaultOpen={false}
+      summary={dg.on ? S.digitalFormats[dg.format] : S.summaryOff}
+    >
       <Switch
         label={S.digitalOn}
         hint={S.digitalHint}
@@ -412,7 +425,12 @@ export function NtscSection() {
     />
   );
   return (
-    <Section title={S.sectionNtsc} persistKey="vhs-frame:ntsc" defaultOpen={false}>
+    <Section
+      title={S.sectionNtsc}
+      persistKey="vhs-frame:ntsc"
+      defaultOpen={false}
+      summary={n.on ? S.tapes[n.tape] : S.summaryOff}
+    >
       <Switch
         label={S.ntscOn}
         hint={S.ntscHint}
@@ -477,7 +495,12 @@ export function LoopSection() {
     />
   );
   return (
-    <Section title={S.sectionLoop} persistKey="vhs-frame:loop" defaultOpen={false}>
+    <Section
+      title={S.sectionLoop}
+      persistKey="vhs-frame:loop"
+      defaultOpen={false}
+      summary={l.on ? S.summaryLayers(l.depth) : S.summaryOff}
+    >
       <Switch
         label={S.loopOn}
         hint={hasPhoto ? S.loopOnHint : `${S.loopOnHint}${S.loopNeedsPhoto}`}

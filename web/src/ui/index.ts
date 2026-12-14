@@ -64,7 +64,7 @@ export {
   contextMenuPoint,
 } from './ContextMenu';
 export { CopyDiagnostics, type CopyDiagnosticsProps } from './CopyDiagnostics';
-export { cn } from './cn';
+export { cn, LIFT_ON_HOVER, PRESSED_CLASS, RAISED_SELECTED, SECTION_TITLE_CLASS } from './cn';
 export {
   ChoiceDialog,
   type ChoiceDialogProps,
@@ -96,6 +96,12 @@ export {
   type ExportSettings,
   useWebpSupport,
 } from './ExportPanel';
+export { EYEBROW_CLASS, Eyebrow, type EyebrowProps } from './Eyebrow';
+export {
+  EXPORT_SHORTCUT_LABEL,
+  type ExportShortcutTarget,
+  revealExportPanel,
+} from './exportShortcut';
 export {
   Field,
   type FieldProps,
@@ -156,6 +162,7 @@ export { ProgressBar, type ProgressBarProps } from './ProgressBar';
 export {
   type ProjectLoadResult,
   ProjectMenu,
+  type ProjectMenuHandle,
   ProjectMenuItem,
   type ProjectMenuProps,
   type ProjectNotice,
@@ -184,6 +191,7 @@ export { Section, type SectionProps } from './Section';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './Segmented';
 export { Select, type SelectGroup, type SelectOption, type SelectProps } from './Select';
 export { IN_INPUT_BADGE, ShortcutHelp, type ShortcutHelpProps } from './ShortcutHelp';
+export { SIZE_BADGE_CLASS, SizeBadge, type SizeBadgeProps } from './SizeBadge';
 export { Slider, type SliderProps } from './Slider';
 export {
   LayerList,
@@ -206,6 +214,14 @@ export {
   useStageScale,
   useStageView,
 } from './Stage';
+export { StatGrid, type StatGridProps, type StatItem } from './StatGrid';
+export {
+  STEP_NUMBER_CLASS,
+  STEP_NUMBER_STATE,
+  StepNumber,
+  type StepNumberProps,
+  type StepState,
+} from './StepNumber';
 export {
   comboText,
   formatCombo,
@@ -226,6 +242,7 @@ export {
   type TemplateItem,
   type TemplateSearch,
 } from './TemplateGallery';
+export { TemplateStart, type TemplateStartProps } from './TemplateStart';
 export { TextArea, type TextAreaProps, TextInput, type TextInputProps } from './TextInput';
 export {
   selectAllInPlace,

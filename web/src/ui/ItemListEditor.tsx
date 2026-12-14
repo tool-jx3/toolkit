@@ -170,8 +170,8 @@ export function ItemListEditor<T>({
                   {onRename && onSelect ? (
                     <Button
                       size="sm"
-                      variant={selected ? 'primary' : 'secondary'}
-                      aria-pressed={selected}
+                      /* 選取中是切換鈕按下的樣子（淡主色底），不是實心主色（2026-12-13 介面質感第二批） */
+                      pressed={selected}
                       onClick={() => onSelect(id)}
                     >
                       {selected ? '編輯中' : '選取'}

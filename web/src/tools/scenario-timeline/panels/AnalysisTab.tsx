@@ -293,11 +293,10 @@ function StageList() {
               ) : (
                 <Button
                   size="sm"
-                  variant={x.unlocked ? 'secondary' : 'primary'}
+                  pressed={x.unlocked}
                   aria-label={
                     x.unlocked ? S.anStageCloseLabel(x.label) : S.anStageOpenLabel(x.label)
                   }
-                  aria-pressed={x.unlocked}
                   onClick={() => {
                     setUnlock(x.kind, x.id, !x.unlocked);
                     notify({

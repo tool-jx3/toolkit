@@ -212,3 +212,16 @@ export function oklchToOklab(L: number, C: number, h: number): Oklab {
   const rad = (h * Math.PI) / 180;
   return { L, a: C * Math.cos(rad), b: C * Math.sin(rad) };
 }
+
+/**
+ * `#rrggbb`（或 `#rrggbbaa`）＋不透明度 → `rgba(r, g, b, a)` 的 CSS 字串（a 取到小數三位）。
+ * 2026-12-13 從 handout-maker 的 `render/canvas.ts` 搬來（紙張質感、老化搬進 core 時一起；寫法不變，handout-maker 轉呼叫）。
+ */
+export function hexRgba(hex: string, alpha = 1): string {
+  const h = hex.replace('#', '');
+  const r = Number.parseInt(h.slice(0, 2), 16) || 0;
+  const g = Number.parseInt(h.slice(2, 4), 16) || 0;
+  const b = Number.parseInt(h.slice(4, 6), 16) || 0;
+  const a = h.length >= 8 ? (Number.parseInt(h.slice(6, 8), 16) || 0) / 255 : 1;
+  return `rgba(${r}, ${g}, ${b}, ${Math.round(a * alpha * 1000) / 1000})`;
+}

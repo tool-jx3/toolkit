@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { copyText } from '@/core/files';
-import { Button, cn, IconButton, isMac } from '@/ui';
+import { Button, cn, IconButton, isMac, PRESSED_CLASS } from '@/ui';
 import { findBlock, POP_SKIP, TYPE_GROUPS, TYPES } from './model/blocks';
 import type { BlockType } from './model/types';
 import {
@@ -57,14 +57,12 @@ export function TypeButtons({ exclude = [] }: { exclude?: readonly BlockType[] }
               className={cn(
                 'inline-flex h-7 items-center gap-1 rounded-sm border px-1.5 text-xs transition-colors',
                 current === t.k
-                  ? 'border-accent bg-accent text-accent-contrast'
+                  ? PRESSED_CLASS
                   : 'border-border bg-surface-2 text-fg hover:border-accent',
               )}
             >
               <span>{t.name}</span>
-              <span className={cn('text-[10px]', current === t.k ? 'opacity-80' : 'text-muted')}>
-                {t.key}
-              </span>
+              <span className={cn('text-[10px]', current !== t.k && 'text-muted')}>{t.key}</span>
             </button>
           ))}
         </div>
@@ -185,20 +183,10 @@ export function BlockOps({ compact = false }: { compact?: boolean }) {
       </fieldset>
       {compact ? null : (
         <div className="flex flex-wrap items-center gap-1 text-xs">
-          <Button
-            size="sm"
-            variant={all1 ? 'primary' : 'secondary'}
-            aria-pressed={all1}
-            onClick={() => setPageCols(targetPages(), 1)}
-          >
+          <Button size="sm" pressed={all1} onClick={() => setPageCols(targetPages(), 1)}>
             這頁設為單欄
           </Button>
-          <Button
-            size="sm"
-            variant={all2 ? 'primary' : 'secondary'}
-            aria-pressed={all2}
-            onClick={() => setPageCols(targetPages(), 2)}
-          >
+          <Button size="sm" pressed={all2} onClick={() => setPageCols(targetPages(), 2)}>
             這頁設為雙欄
           </Button>
           <span className="text-muted">對象：{pages.map((i) => `P.${i + 1}`).join('、')}</span>

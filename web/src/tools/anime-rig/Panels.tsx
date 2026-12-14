@@ -295,8 +295,7 @@ function PresetSection() {
           <Item key={p} text={S.presets[p]}>
             <Button
               size="sm"
-              variant={preset === p ? 'primary' : 'secondary'}
-              aria-pressed={preset === p}
+              pressed={preset === p}
               disabled={!hasModel}
               onClick={() => togglePreset(p)}
               data-preset={p}
@@ -360,8 +359,7 @@ function ExpressionSection() {
               <Item key={id} text={S.expressions[id]}>
                 <Button
                   size="sm"
-                  variant={current === id ? 'primary' : 'secondary'}
-                  aria-pressed={current === id}
+                  pressed={current === id}
                   disabled={!ok}
                   aria-describedby={ok ? undefined : missingId}
                   onClick={() => applyExpression(id)}
@@ -454,13 +452,7 @@ function AnchorSection() {
     <RigSection id="anchors" description={S.anchorsHint}>
       <div className="flex flex-wrap gap-1.5">
         <Item text={S.anchorEdit}>
-          <Button
-            size="sm"
-            variant={anchorMode ? 'primary' : 'secondary'}
-            aria-pressed={anchorMode}
-            disabled={!hasModel}
-            onClick={toggleAnchorMode}
-          >
+          <Button size="sm" pressed={anchorMode} disabled={!hasModel} onClick={toggleAnchorMode}>
             {S.anchorEdit}
             <Kbd className="ml-1">E</Kbd>
           </Button>

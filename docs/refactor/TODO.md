@@ -9,7 +9,23 @@
 
 ## 進行中
 
-（目前沒有。）
+使用者 2026-12-13 問「kiin 的介面質感都比較好，可以參考並學習嗎？」，看過研究報告後選「質感細節＋跟隨系統」（保留紫色與深淺兩套，第一次造訪照系統的深淺色），四批都做（只學做法，不搬 KIIN 的 CSS、圖示與文字；全部改在共用的 token 與元件）：
+
+- 第二批（2026-12-13 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.2、7.2；工具自己寫的實心選取依主控追加一起改完了）留下的候選：
+  工具自己寫的區塊標題（`text-sm font-semibold` 的卡片標題）改用 `SECTION_TITLE_CLASS`；給 `statusText` 的工具要不要另外給 `statusTone`（現在一律當失敗訊息、琥珀色的點）。
+  另外，e2e 在機器負載高時不穩的三項（`scenario-editor.spec.ts:906` F120 已在 2026-12-14 修好，見 scenario-editor 規格 7.8；主要編輯欄的 `textOps.ts` `restore` 是同一種寫法，要不要一起改）：`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）、`world-map.spec.ts`「自動產生世界、範本、小地圖」（通知蓋住「放大」鈕，滑鼠停在通知上時計時暫停；改版前也會，驗證者 2026-12-14 指出）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
+- 第三批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.3、7.3）：工作台與作品陰影（Stage、PanZoomViewport 選填的 `surface="desk"`）已在 handout-maker、room-layout（工作台「跟著介面」）、world-map 試用。
+  還沒做的：要不要改成預設（主控與使用者決定；建議見紀錄 3.3 的表：紙、卡、圖檔類 27 個 Stage 工具適合，這 27 個工具現有的基準圖約 61 張〔全部 52 個 Stage 工具約 117 張，D29〕；改的時候「不給」的樣子改成明確的 `surface="plain"`；疊在畫面上的透明動畫與整個畫面的 17 個先不改；PanZoomViewport 的 era-map-puzzle〔A／B 兩張紙，`sheet` 要能給兩個範圍〕、floria-veins、magic-circle、tile-map 要各自給 `sheet` 並改成只畫作品）。
+- 第四批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.4、7.4、D40～D49）：選填的新元件都做了（Section 的 `summary`、Tabs 的 `steps`＋Stepper 不再實心、
+  頁首的「匯出」捷徑、`StatGrid`、開頁的範本畫面 `TemplateStart`＋`createStartScreen`、匯出面板的 `sized: false`），已在 vhs-frame、character-select、era-map-puzzle、magic-circle、geo-bloom、
+  loading-maker、world-map、cross-section 試用（era 的 GM 台本放進匯出區，規格 D12 修訂）。
+  還沒做的（主控與使用者決定，建議見紀錄 D48）：頁首的「匯出」捷徑要不要擴大到匯出區在畫面外的工具（prose-card、scene-transition、floria-veins、vhs-frame、map-fx、screenshot-fx、lock-screen、bg-motion…，
+  每個工具 2 張基準圖）；`summary` 在其他預設收合的區塊（token-maker、map-editor、scenario-timeline…）；`StatGrid` 換掉 room-zip 首頁、session-log 的統計；開頁畫面只建議給範本是整份作品、
+  沒有圖片的工具（有圖片的作業的「上次的作業」要先處理圖片被整理掉的問題）。
+  另外：magic-circle 規格的 D2、D5、D9、D10 各出現兩次（第四批之前就是這樣，驗證者 2026-12-14 指出），要重新編號或合併。
+- 第一批（2026-12-13 做完，紀錄 `internal/2026-12-ui-polish.md`）留下的候選：`Checkbox` 未勾的底色要不要也用 `--input-bg`；`EffectGrid`、`SelectableCardList`、`PartPicker`
+  這類卡片要不要也用 `LIFT_ON_HOVER`；工具自己寫的輸入欄（修正輪改了底色的 8 個，見紀錄 2.1）之後要不要改用 `TextInput`；工具顯示尺寸、座標的地方改用 `SizeBadge`；既有的長說明照 DESIGN.md 第 1 節「說明的寫法」整理。
+  另外：room-layout 在 390／320 寬時，通知會蓋住匯出區的「WebP（建議）」「PNG（照片用 JPEG）」兩顆按鈕（改版前就有，驗證者 2026-12-13 指出）；通知的位置要不要在窄畫面調整（例如窄畫面改到上方、或避開固定的按鈕列），留給之後。
 
 ## 一、已收錄工具的原作更新
 
@@ -145,6 +161,10 @@
   ①面板的 `type:'plane'`（本站 `object`）；②地圖場景的 `fieldObjectFit:'contain'`（本站補透明邊＋`cover`）；③沒有圖的面板 `imageUrl:null`（透明備忘；本站用 1 × 1 的透明 PNG）；
   ④動態 PNG 寫成 `image/apng`、`.apng`（本站 `image/png`、`.png`）；⑤`sceneId` 指到一開始的時段場景時 CCFOLIA 讀入後套用哪個場景（本站設成那個場景，原作是 null）。
   另外第一批的兩件也在這裡核對：奇數格數的前景位置（規格 D5）、介面遮擋的數字（規格 D3）。
+- 等使用者在 CCFOLIA 實測（era-map-puzzle 每人一個房間 ZIP，2026-12-13 第三批；只用本站驗證過的欄位，規格 3.19、D49）：
+  ①兩個 ZIP 各開一個空房間讀入，盤面 60 × 46 格、前景「拉伸」（fill）時地圖不變形、說明板在右邊；②背景用和前景同一張的樣子；
+  ③場景「地圖」「UV 燈」切換（有 UV 訊息時）；④劇本文字 4 則（開場、怎麼玩、卡住的話 1、2）的順序與換行；
+  ⑤說明板寫的「劇本文字（シナリオテキスト）」和 CCFOLIA 的介面對得上；⑥讀入前「外部ツール」的確認畫面（`.token`）。
 - CCFOLIA 的 APNG：くま。的「演出APNGメーカー」README 寫 CCFOLIA v1.33.5 以後 APNG 有時播放不順，可以改用 WebP（二手消息）。本站的匯出面板已經有 WebP；先在 CCFOLIA 實測，屬實的話在 text-fx、typewriter、cutin、scene-transition 等工具的說明加一句提示。（2026-11-20）
 
 ## 四、先觀察
@@ -402,3 +422,10 @@ CoC 以外的系統的工具常常內嵌規則書的資料（技能、特技表�
 - 2026-12-13：完成並移出清單——psd-studio 房間模式的「壓小」（使用者 2026-12-12 上傳 KIIN「Room Atelier」，選「新工具＋壓小併進 psd-studio」；規格 1.10、3.11、6.2、7.3）：刪掉沒被引用的圖、靜態圖轉 WebP 的門檻與長邊上限、動態圖不動、可以刪存檔與快照、前後對照表；BOOTH 的雙層 ZIP；ZIP 裡沒有 UTF-8 旗標的 Shift_JIS 檔名讀得出來（共用 `readZipNames`、`readRoomZipDecoded`）。沒用壓小時輸出和改版前逐位元組相同。
 - 2026-12-13：完成並移出清單——新工具「房間版面設計」（room-layout，G5；使用者 2026-12-12 上傳 KIIN「Room Atelier」，選「新工具＋壓小併進 psd-studio」「也做 ZIP 輸出」；規格 6、7）：第一批＝骨架與人數、配色與自動配色、背景與前景窗、時間帶的預覽、部件與圖片、挖洞、圖層、CCFOLIA 介面遮擋（估計）、PNG、專案檔、原作的作業檔；第二批＝房間 ZIP（只用本站驗證過的欄位值，每張圖壓到 1 MB 以下）、時間帶的場景組、探索地圖場景。等使用者在 CCFOLIA 核對的值列在「內部改善」。
 - 2026-12-13：完成並移出清單——新工具「線條抖動產生器」（line-boil，G3；使用者 2026-12-12 上傳 Midori Tatsuta「LINE BOIL STUDIO」，All rights reserved，只參考功能、演算法與數值；規格 6、7）：四種模式（輪廓優先、全體抖動、手繪色偏、線稿化）、6 組預設集、手抖與筆尖與筆壓與紙的晃動、固定筆刷、洋蔥皮、按住看原圖，匯出 GIF、APNG、WebP、影片、連番 PNG、精靈圖；simplex 雜訊搬進共用層 `core/timeline`（vhs-frame 輸出不變）。
+- 2026-12-13：完成——介面質感第一批（使用者 2026-12-13「質感細節＋跟隨系統」；`internal/2026-12-ui-polish.md` 6.1、7.1）：淺色模式的輸入框白底（含 8 個工具自寫的輸入欄）、第一次造訪跟隨系統的深淺色、對話框與通知的進場與帶紫調的遮罩、卡片浮起、按鈕按下深一階、等寬數字；深色的視覺基準圖 223 張不變，淺色的元件展示頁 1 張更新。第二～四批還在進行中。
+- 2026-12-13：雙時代地圖謎題（era-map-puzzle）第一批驗證通過、併入主線（規格 6.1、7.1；`status: 'next'`）：出題、檢算、內建平面圖與自己的圖、地點牌、配色、試玩、A／B 的 PNG、解答圖、GM 台本與整組 ZIP；規則、提示、台本照本站自己的結構寫（D31）。第二、三批還在進行中。
+- 2026-12-13：雙時代地圖謎題第二批驗證通過、併入主線（規格 6.2、7.2；`status: 'next'`）：玩家的 HTML（號碼鎖只是演出、6 種開鎖演出、各自的結局）、給玩家的 ZIP、對照頁、帶團進行與診斷、兩圖比較、演出範例。第三批還在進行中。
+- 2026-12-13：完成並移出清單——新工具「雙時代地圖謎題」（era-map-puzzle，G6；使用者 2026-12-13 上傳 KIIN「ふたりの異時図（Dual Atlas）」LITE，選「新工具，三批全做」；規格 6.1～6.3、7.1～7.3）：出題與檢算、內建平面圖與自己的圖、試玩、A／B 的地圖與解答圖、GM 台本；玩家的 HTML（號碼鎖、開鎖演出、各自的結局）、帶團進行與診斷、對照頁；紙質與老化、跨時代的記號、UV、每人一個的 CCFOLIA 房間（等使用者核對，見「等使用者在 CCFOLIA 實測」）、從 floor-plan 帶事件前後兩張圖。handout-maker 的紙質、老化、UV 畫法搬進 `core/`（輸出不變）。
+- 2026-12-13：完成——介面質感第二批（`internal/2026-12-ui-polish.md` 6.2、7.2）：分段選擇與九宮格位置的選取中改成浮起的按鈕、34 個工具自己寫的切換鈕改成按下的樣子（實心主色只留給主要動作；house-rules、scenario-cards 浮起並保留顏色）、區塊標題 14/700 與小標、群組分頁開頁左端不露半個字、自動儲存的膠囊（放不下時照舊一行字，任何寬度頁首高度和改版前一樣）；視覺基準圖一次重產，逐張分類預期以外 0 張；抽樣的匯出與專案檔和改版前相同。
+- 2026-12-14：完成——介面質感第三批（`internal/2026-12-ui-polish.md` 6.3、7.3）：新 token `--desk`、`--desk-dot`、`--sheet-shadow`，Stage 與 PanZoomViewport 選填的 `surface="desk"`（點格的工作台、作品只有帶主色調的陰影、棋盤格只在作品裡；高對比與強制色彩另外處理），在 handout-maker、room-layout（新的「跟著介面」當預設）、world-map 試用；其他工具的畫面不變，三個工具的輸出和改版前相同；要不要推廣成預設等使用者決定。
+- 2026-12-14：完成——介面質感第四批（`internal/2026-12-ui-polish.md` 6.4、7.4）：選填的新元件（Section 的 summary、Tabs 的步驟號碼、頁首的「匯出」捷徑、StatGrid、開頁的範本畫面 `TemplateStart`、匯出面板的 `sized: false`），在 vhs-frame、character-select、era-map-puzzle、magic-circle、geo-bloom、loading-maker、cross-section、world-map 試用；Stepper 的號碼不再實心（obs-tachie、plot-deck 跟著變）；頁首在任何寬度都不比改版前高；輸出和改版前相同；要不要擴大等使用者決定。介面質感四批都完成。

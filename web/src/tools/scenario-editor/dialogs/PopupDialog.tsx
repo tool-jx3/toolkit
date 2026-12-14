@@ -61,9 +61,20 @@ export function PopupDialog() {
     editBlock(b.id, (x) => {
       if (x.pop) x.pop.body = r.text;
     });
-    requestAnimationFrame(() => {
-      el?.focus();
-      el?.setSelectionRange(r.a, r.z);
+    if (!el) return;
+    const select = () => {
+      el.focus();
+      el.setSelectionRange(r.a, r.z);
+    };
+    /*
+     * 新的內容在按鈕的事件結束前就寫進文字欄（store 的更新是同步的），選取放在微任務裡設回：
+     * 以前等下一格（requestAnimationFrame），這一格裡接著按的鍵（Ctrl＋End、Enter、打字）會先進文字欄，
+     * 之後選取又被拉回剛才的標題，接著打的字把它蓋掉（2026-12-14，F120 的 e2e 在機器忙時抓到）。
+     * 萬一內容還沒寫進去，照舊等下一格。
+     */
+    queueMicrotask(() => {
+      if (el.value === r.text) select();
+      else requestAnimationFrame(select);
     });
   };
   return (

@@ -205,8 +205,7 @@ function Body() {
                 <Button
                   key={m}
                   size="sm"
-                  variant={on ? 'primary' : 'secondary'}
-                  aria-pressed={on}
+                  pressed={on}
                   onClick={() =>
                     setMonths((list) => (on ? list.filter((x) => x !== m) : [...list, m]))
                   }

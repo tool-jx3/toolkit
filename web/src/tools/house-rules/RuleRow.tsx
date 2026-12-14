@@ -55,10 +55,12 @@ function chipClass(op: RuleOption, on: boolean): string {
     sym ? 'min-w-9 px-2 text-base font-bold' : 'px-2.5 text-xs font-semibold',
     !on && 'border-border bg-surface-2 hover:border-border-strong',
     !on && (op.id === 'm' ? 'text-warning' : 'text-fg'),
-    on && op.id === 'o' && 'border-success bg-success text-success-contrast',
-    on && op.id === 'x' && 'border-muted bg-muted text-bg',
-    on && op.id === 'm' && 'border-warning bg-warning text-warning-contrast',
-    on && !['o', 'x', 'm'].includes(op.id) && 'border-accent bg-accent text-accent-contrast',
+    /* 選中的是浮起的按鈕（2026-12-13 介面質感第二批；以前是實心）：○ 綠、× 灰、※ 橘、其他主色是框與字的顏色（F28） */
+    on && 'bg-surface-raised shadow-1',
+    on && op.id === 'o' && 'border-success text-success',
+    on && op.id === 'x' && 'border-muted text-muted',
+    on && op.id === 'm' && 'border-warning text-warning',
+    on && !['o', 'x', 'm'].includes(op.id) && 'border-accent text-accent',
   );
 }
 
@@ -156,7 +158,7 @@ function NoteInput({
       onChange={(e) => onChange(e.target.value)}
       data-mod={mod || undefined}
       className={cn(
-        'block min-h-8 w-full min-w-0 resize-none overflow-hidden rounded-md border bg-surface-2 px-2 py-1 text-xs leading-relaxed text-fg placeholder:text-muted',
+        'block min-h-8 w-full min-w-0 resize-none overflow-hidden rounded-md border bg-input px-2 py-1 text-xs leading-relaxed text-fg placeholder:text-muted',
         mod ? 'border-warning placeholder:text-warning' : 'border-border-strong',
       )}
     />
@@ -438,7 +440,7 @@ export const CustomRuleRow = memo(function CustomRuleRow({
               onFocus={gesture.begin}
               onBlur={gesture.commit}
               onChange={(e) => setCustomText(secId, row.id, e.target.value)}
-              className="h-8 min-w-0 flex-[1_1_9rem] rounded-md border border-border-strong bg-surface-2 px-2 text-sm text-fg placeholder:text-muted"
+              className="h-8 min-w-0 flex-[1_1_9rem] rounded-md border border-border-strong bg-input px-2 text-sm text-fg placeholder:text-muted"
             />
           ) : null}
         </>

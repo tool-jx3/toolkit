@@ -229,8 +229,8 @@ export function MaterialsPage() {
             <Button
               key={t}
               size="sm"
-              variant={sess.imgTags.includes(t) ? 'primary' : 'ghost'}
-              aria-pressed={sess.imgTags.includes(t)}
+              variant="ghost"
+              pressed={sess.imgTags.includes(t)}
               onClick={() =>
                 setSession({
                   imgTags: sess.imgTags.includes(t)
@@ -738,7 +738,8 @@ function TemplateMediaCard() {
       <Row>
         <Button
           size="sm"
-          variant={filter === 'all' ? 'primary' : 'ghost'}
+          variant="ghost"
+          pressed={filter === 'all'}
           onClick={() => setFilter('all')}
         >
           {S.templateMediaAll}
@@ -747,7 +748,8 @@ function TemplateMediaCard() {
           <Button
             key={k}
             size="sm"
-            variant={filter === k ? 'primary' : 'ghost'}
+            variant="ghost"
+            pressed={filter === k}
             onClick={() => setFilter(k)}
           >
             {S.templateMediaKinds[k]}

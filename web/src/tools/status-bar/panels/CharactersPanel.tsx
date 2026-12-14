@@ -123,8 +123,7 @@ export function CharactersPanel() {
                   </Button>
                   <Button
                     size="sm"
-                    variant={target === c.id ? 'primary' : 'secondary'}
-                    aria-pressed={target === c.id}
+                    pressed={target === c.id}
                     icon={<Eye />}
                     onClick={() => usePreview.getState().patch({ target: c.id })}
                     aria-label={`${S.chars.preview}（${label}）`}

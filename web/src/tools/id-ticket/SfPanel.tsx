@@ -25,6 +25,7 @@ import {
   FileDrop,
   GestureScope,
   IconButton,
+  PRESSED_CLASS,
   Section,
   Segmented,
   Select,
@@ -265,9 +266,7 @@ export function LicensesSection() {
                 data-license={l.key}
                 className={cn(
                   'focus-visible:focus-ring flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-md border px-1.5 py-1 text-left text-xs',
-                  on
-                    ? 'border-accent bg-accent text-on-accent'
-                    : 'border-border bg-transparent text-muted opacity-80',
+                  on ? PRESSED_CLASS : 'border-border bg-transparent text-muted opacity-80',
                 )}
                 onClick={() => toggleLicense(l.key)}
               >

@@ -9,7 +9,15 @@
  */
 import { ChevronDown, FolderOpen, RotateCcw, Save } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
-import { type ReactNode, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { downloadBytes, downloadText, fileNameWithExt, pickFiles, readAsBytes } from '@/core/files';
 import { PENDING_STALLED_NOTICE, type PendingWork, pageImageSaves } from '@/core/storage/pending';
 import {
@@ -134,6 +142,12 @@ export interface ProjectMenuProps<T> {
    */
   statusText?: ReactNode;
   /**
+   * 狀態膠囊的點的顏色（2026-12-13 介面質感第二批）：success＝綠（已存好）、warning＝琥珀（存不了）、neutral＝灰。
+   * 不給時：讀取／準備專案檔中＝主色、給了 statusText＝warning（各工具的 statusText 幾乎都是「自動儲存失敗」）、
+   * 存過（savedAt）＝success、還沒存過＝neutral。statusText 不是失敗訊息的工具（height-board）自己給。
+   */
+  statusTone?: 'success' | 'warning' | 'neutral';
+  /**
    * 開啟時選檔視窗接受的類型（預設：有 getFiles 時 .zip 與 .json，否則 .json）。
    * 只有部分專案檔帶附加檔案（getFiles 依設定給或不給）時，用它讓兩種都能開（loading-maker 移植時新增）。
    */
@@ -159,6 +173,17 @@ export interface ProjectMenuProps<T> {
    */
   pending?: PendingWork;
   className?: string;
+  /**
+   * 從選單以外打開「開啟專案檔…」（例：開頁畫面的「開啟專案檔」按鈕；2026-12-13 介面質感第四批）。
+   * 不給時和以前一樣。
+   */
+  ref?: Ref<ProjectMenuHandle>;
+}
+
+/** ProjectMenu 的 ref：從選單以外做選單的事 */
+export interface ProjectMenuHandle {
+  /** 和選單的「開啟專案檔…」相同（確認、選檔、讀檔、通知都一樣） */
+  openFile: () => void;
 }
 
 const itemClass =
@@ -186,6 +211,75 @@ export function ProjectMenuItem({
       {children}
     </DropdownMenu.Item>
   );
+}
+
+/** 狀態膠囊的點：存好了綠、存不了琥珀、處理中主色、還沒存灰 */
+const STATUS_DOT = {
+  success: 'bg-success',
+  warning: 'bg-warning',
+  neutral: 'bg-muted',
+  busy: 'bg-accent',
+} as const;
+
+/**
+ * 膠囊放不放得下（2026-12-13 介面質感第二批修正輪）：膠囊比一行字寬約 30 px（框、內距、點），頁首剛好放得下一行字時
+ * 會讓按鈕換到下一行、頁首變高。所以量兩次頁首的高度——膠囊、一行字（`data-compact`：沒有框、內距、點，和改版前的字一樣）——
+ * 膠囊讓頁首變高就用一行字。同一個時間點量完，畫面不會閃；不在頁首裡、或窄畫面不顯示時不量。
+ */
+function fitStatusPill(el: HTMLElement) {
+  const header = el.closest('header');
+  if (!header || getComputedStyle(el).display === 'none') {
+    el.removeAttribute('data-compact');
+    return;
+  }
+  /*
+   * 量的時候頁首的版面會暫時變（例如群組分頁列變寬），瀏覽器會把分頁列的捲動位置夾回範圍內、量完也不會還原；
+   * 先記下頁首裡捲動過的元素，量完放回去（GroupTabs 開頁對齊好的位置才不會跑掉）
+   */
+  const scrolled = [...header.querySelectorAll<HTMLElement>('*')]
+    .filter((e) => e.scrollLeft !== 0)
+    .map((e) => [e, e.scrollLeft] as const);
+  el.removeAttribute('data-compact');
+  const pill = header.getBoundingClientRect().height;
+  el.setAttribute('data-compact', '');
+  const plain = header.getBoundingClientRect().height;
+  if (pill <= plain + 0.5) el.removeAttribute('data-compact');
+  for (const [e, left] of scrolled) e.scrollLeft = left;
+}
+
+/** 膠囊放不下時變回一行字：開頁、字變了、視窗或頁首的大小變了（字型載入、按鈕增減）時再量一次 */
+function useStatusPillFit(ref: { current: HTMLElement | null }) {
+  const lastText = useRef<string | null>(null);
+  /* 每次畫面更新看一下字有沒有變（讀 textContent 不會觸發版面計算），變了才量 */
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const text = el.textContent ?? '';
+    if (text === lastText.current) return;
+    lastText.current = text;
+    fitStatusPill(el);
+  });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    /* 下一格再量：不在 ResizeObserver 的回呼裡改版面（避免「ResizeObserver loop」錯誤） */
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => fitStatusPill(el));
+    };
+    window.addEventListener('resize', schedule);
+    const header = el.closest('header');
+    const ro =
+      header && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : null;
+    if (header) ro?.observe(header);
+    void document.fonts?.ready.then(schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', schedule);
+      ro?.disconnect();
+    };
+  }, [ref]);
 }
 
 const time = (ms: number) =>
@@ -220,10 +314,12 @@ export function ProjectMenu<T>({
   resetDisabled,
   openDisabled,
   statusText,
+  statusTone,
   openAccept,
   onForeignFile,
   pending,
   className,
+  ref,
 }: ProjectMenuProps<T>) {
   const confirm = useConfirm();
   const toast = useToast();
@@ -389,11 +485,38 @@ export function ProjectMenu<T>({
     }
   };
 
+  useImperativeHandle(ref, () => ({ openFile: () => void open() }));
+
+  const statusRef = useRef<HTMLSpanElement>(null);
+  useStatusPillFit(statusRef);
+  const tone =
+    busy !== null
+      ? 'busy'
+      : statusText !== undefined
+        ? (statusTone ?? 'warning')
+        : (statusTone ?? (savedAt ? 'success' : 'neutral'));
   return (
     <div className={cn('flex items-center gap-2', className)}>
       {/* 等寬數字：時間變了寬度也不變，左邊的復原／重做不會跟著左右移（網站用的 Noto Sans TC 數字本來就等寬，
-          Inter 這類數字不等寬的後備字型才看得出差別；2026-12-10） */}
-      <span role="status" className="hidden text-xs text-muted tabular-nums sm:inline">
+          Inter 這類數字不等寬的後備字型才看得出差別；2026-12-10）。
+          「點＋短字」的小膠囊（2026-12-13 介面質感第二批）：字照舊，點的顏色是狀態；窄畫面（< 640 px）照舊不顯示。
+          膠囊會讓頁首變高時是一行字（data-compact，fitStatusPill；和改版前的字一樣大） */}
+      <span
+        ref={statusRef}
+        role="status"
+        data-tone={tone}
+        className={cn(
+          'hidden items-center gap-1.5 rounded-xl border border-border bg-surface-2 px-2 py-0.5 text-xs text-muted tabular-nums sm:inline-flex',
+          'data-compact:gap-0 data-compact:rounded-none data-compact:border-0 data-compact:bg-transparent data-compact:p-0',
+        )}
+      >
+        <span
+          aria-hidden
+          className={cn(
+            'size-1.5 shrink-0 rounded-full [[data-compact]>&]:hidden',
+            STATUS_DOT[tone],
+          )}
+        />
         {busy === 'open'
           ? '讀取專案檔中…'
           : busy === 'save'

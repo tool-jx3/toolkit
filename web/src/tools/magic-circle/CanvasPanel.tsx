@@ -49,8 +49,9 @@ function thumbnail(p: McProject): string | undefined {
   }
 }
 
-function Templates() {
-  const items = useMemo<TemplateItem<TemplateId>[]>(
+/** 快速範本的卡片（畫布分頁與開頁畫面共用；縮圖畫一次） */
+export function useTemplateItems(): TemplateItem<TemplateId>[] {
+  return useMemo<TemplateItem<TemplateId>[]>(
     () => [
       {
         id: 'classic',
@@ -83,6 +84,10 @@ function Templates() {
     ],
     [],
   );
+}
+
+function Templates() {
+  const items = useTemplateItems();
   return (
     <Section title={S.doc.templates} fixed>
       <TemplateGallery<TemplateId>

@@ -9,7 +9,7 @@
  */
 import { RadioGroup } from 'radix-ui';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { cn } from './cn';
+import { cn, LIFT_ON_HOVER } from './cn';
 import { useFieldControl } from './Field';
 
 export interface LoopThumbProps {
@@ -217,7 +217,8 @@ function ThumbChoiceItem<V extends string>({
       onBlur={() => onFocusChange(false)}
       data-playing={playing ? '' : undefined}
       className={cn(
-        'focus-visible:focus-ring flex min-w-0 flex-col overflow-hidden rounded-md border bg-surface-2 text-left transition-colors hover:border-accent disabled:opacity-50',
+        'focus-visible:focus-ring flex min-w-0 flex-col overflow-hidden rounded-md border bg-surface-2 text-left hover:border-accent disabled:opacity-50',
+        LIFT_ON_HOVER,
         active ? 'border-accent ring-1 ring-accent' : 'border-border',
       )}
     >

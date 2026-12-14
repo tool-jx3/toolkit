@@ -407,8 +407,7 @@ export function ExportSettingsPanel() {
                 <Button
                   key={p.id}
                   size="sm"
-                  variant={on ? 'primary' : 'secondary'}
-                  aria-pressed={on}
+                  pressed={on}
                   onClick={() => setSettings((cur) => applySizePreset(cur, p))}
                   className="h-auto flex-col gap-0 py-1"
                 >

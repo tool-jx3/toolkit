@@ -302,6 +302,10 @@ export const S = {
       '只有數位攝影：連線很差的網路攝影機，每秒 8 格、硬的白邊，掉的資料變成錯位的方塊、留到下一個關鍵影格。',
   } satisfies Record<LookPresetId, string>,
 
+  /* 收起來的區塊標題列右邊的目前的值（介面質感第四批，規格 D 項） */
+  summaryOff: '關閉',
+  summaryLayers: (n: number) => `${n} 層`,
+
   /* 映像管 */
   sectionCrt: '映像管',
   mask: '螢光粉遮罩',

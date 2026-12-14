@@ -51,8 +51,12 @@ export const referencedImages = (): Set<string> => referencedAssetIds(useDoc, do
 
 export type TabId = 'layout' | 'parts' | 'layers';
 export const TAB_IDS: readonly TabId[] = ['layout', 'parts', 'layers'];
-export type Desk = 'dark' | 'gray' | 'light' | 'checker' | 'blueprint';
-export const DESKS: readonly Desk[] = ['dark', 'gray', 'light', 'checker', 'blueprint'];
+/**
+ * 工作台的底色（規格 F76）。'ui'（跟著介面，2026-12-13 介面質感第三批）：全站共用的工作台——跟著介面的深淺色、
+ * 很淡的點格、房間帶陰影；新的預設。已經存的值意思不變（存了 'dark' 的照舊是深色）。
+ */
+export type Desk = 'ui' | 'dark' | 'gray' | 'light' | 'checker' | 'blueprint';
+export const DESKS: readonly Desk[] = ['ui', 'dark', 'gray', 'light', 'checker', 'blueprint'];
 
 export interface OverlayView {
   on: boolean;
@@ -89,7 +93,7 @@ const VIEW_DEFAULT: ViewState = {
   selected: [],
   grid: true,
   snap: true,
-  desk: 'dark',
+  desk: 'ui',
   overlay: { on: false, screen: 'fhd', players: 2, dummies: false, phoneCover: false },
   ghosts: true,
   keepRatio: false,
@@ -109,6 +113,7 @@ export const useView = createPreviewStore<ViewState>(TOOL_ID, VIEW_DEFAULT);
     selected: Array.isArray(v.selected) ? v.selected.filter((p) => typeof p === 'string') : [],
     grid: v.grid !== false,
     snap: v.snap !== false,
+    /* 認不得的值照改版前退回深色（沒存過的是新的預設「跟著介面」，由預設值合併進來） */
     desk: DESKS.includes(v.desk as Desk) ? (v.desk as Desk) : 'dark',
     overlay: {
       on: o.on === true,

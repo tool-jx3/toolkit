@@ -181,8 +181,7 @@ export function PresetSection() {
         {PRESETS.map((p) => (
           <Button
             key={p.id}
-            variant={active === p.id ? 'primary' : 'secondary'}
-            aria-pressed={active === p.id}
+            pressed={active === p.id}
             wrap
             className="flex-col items-start justify-start gap-0.5 text-left"
             onClick={() => choosePreset(p)}

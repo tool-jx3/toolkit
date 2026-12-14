@@ -3,8 +3,9 @@
  * 格線、透明背景；預覽與輸出尺寸；下載或複製到剪貼簿。
  * 2026-10-29（參考 KIIN マップ制作スタジオ）：用途「VTT 用」（每格 50／70／100 px、整數格、格數可以複製、上限），
  * 「在地圖演出產生器開啟」（共用的 core/handoff 交給 map-fx）。
+ * 2026-12-13：「送到雙時代地圖謎題」（F344：事件前後兩張一起，或一張共用；房間的名字與位置一起帶過去）。
  */
-import { Copy, Film } from 'lucide-react';
+import { Copy, Film, Hourglass } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { copyImage, copyText, downloadBlob, downloadSequentially } from '@/core/files';
 import { beginHandoff, failHandoff, handoffHref, sendHandoff } from '@/core/handoff';
@@ -58,6 +59,9 @@ let sessionTheme: ThemeId | null = null;
 
 /** 地圖演出產生器的網址（還沒上線時在 next/；F267） */
 const MAP_FX_HREF = hrefToTool(getTool('map-fx') ?? { id: 'map-fx', status: 'next' });
+/** 雙時代地圖謎題的網址（F344；還沒上線時在 next/） */
+const ERA_ID = 'era-map-puzzle';
+const ERA_HREF = hrefToTool(getTool(ERA_ID) ?? { id: ERA_ID, status: 'next' });
 /** 地圖演出產生器的「1 格幾 px」的範圍（房間遮罩 ZIP；map-fx 規格 F64） */
 const FX_GRID_MIN = 8;
 const FX_GRID_MAX = 200;
@@ -322,6 +326,80 @@ export function ExportDialog() {
     }
   };
 
+  /**
+   * 送到雙時代地圖謎題（2026-12-13，F344）：有事件前後時兩張一起（事件後＝地圖 A、事件前＝地圖 B；同樣的設定、
+   * 兩種狀態合起來的範圍 `momentPair`，兩張疊得齊），沒有時一張（A、B 共用）。房間的範圍照 F271 的寫法
+   * （`meta.rooms`；第二張放在 `meta.pair`，見 core/handoff）。新分頁在點擊的當下開（同 sendToFx）。
+   * 給地圖演出產生器的交接（sendToFx）不變。
+   */
+  const sendToEra = () => {
+    const id = beginHandoff(ERA_ID);
+    const tab = window.open(handoffHref(ERA_HREF, id), '_blank');
+    if (tab) tab.opener = null;
+    void deliverToEra(id, !tab);
+  };
+
+  const deliverToEra = async (id: string, blockedTab: boolean) => {
+    setBusy(true);
+    try {
+      const pick = (e: typeof e2) => {
+        const jobs = exportJobs(project, e);
+        return range === 'each' && multi ? jobs[project.active] : jobs[0];
+      };
+      const draw = async (e: typeof e2) => {
+        const job = pick(e);
+        if (!job) return null;
+        const opts = exportOptions(project, e, theme, exp.px);
+        const L = exportLayout(job.floors, opts);
+        const blob = await canvasToBlob(renderImage(job.floors, opts), 'image/png');
+        return {
+          name: job.name.replace(/\.png$/i, ''),
+          blob,
+          rooms: handoffRoomsOf(job.floors, L, opts),
+        };
+      };
+      const [a, b] = hasMoments
+        ? [
+            await draw({ ...e2, moment: 'after', momentPair: true }),
+            await draw({ ...e2, moment: 'before', momentPair: true }),
+          ]
+        : [await draw(e2), null];
+      if (!a || (hasMoments && !b)) {
+        await failHandoff(ERA_ID, id);
+        return;
+      }
+      const meta: Record<string, unknown> = {};
+      if (a.rooms.list.length) meta.rooms = a.rooms;
+      if (b)
+        meta.pair = {
+          name: b.name,
+          blob: b.blob,
+          ...(b.rooms.list.length ? { rooms: b.rooms } : {}),
+        };
+      const ok = await sendHandoff({
+        to: ERA_ID,
+        from: 'floor-plan',
+        name: a.name,
+        blob: a.blob,
+        meta,
+        id,
+      });
+      if (!ok) {
+        notify(S.exp.sendEraFailed, 'warning');
+        return;
+      }
+      notify(
+        blockedTab ? S.exp.sendEraBlocked : S.exp.sendEraDone(!!b),
+        blockedTab ? 'warning' : 'success',
+      );
+    } catch {
+      await failHandoff(ERA_ID, id);
+      notify(S.exp.failed, 'danger');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const copyVtt = async () => {
     if (!vttLine) return;
     if (await copyText(vttLine)) notify(S.msg.copiedVtt, 'success');
@@ -365,6 +443,15 @@ export function ExportDialog() {
             data-testid="export-send-fx"
           >
             {S.exp.sendFx}
+          </Button>
+          <Button
+            icon={<Hourglass />}
+            disabled={blocked || busy || stackMode}
+            onClick={sendToEra}
+            title={S.exp.sendEraHint(hasMoments)}
+            data-testid="export-send-era"
+          >
+            {S.exp.sendEra}
           </Button>
           {canCopy ? (
             <Button disabled={blocked} onClick={() => void copy()}>

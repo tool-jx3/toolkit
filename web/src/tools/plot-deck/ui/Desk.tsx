@@ -125,9 +125,9 @@ function DeskRows({ sc }: { sc: Scenario }) {
                     </Button>
                     <Button
                       size="sm"
-                      variant={slot.locked ? 'primary' : 'ghost'}
+                      variant="ghost"
+                      pressed={slot.locked}
                       icon={slot.locked ? <Lock /> : <LockOpen />}
-                      aria-pressed={slot.locked}
                       disabled={!card}
                       onClick={() => toggleLock(k)}
                     >

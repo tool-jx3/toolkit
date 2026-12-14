@@ -29,8 +29,7 @@ function Bar({ n }: { n: Note }) {
     <div className="flex items-center gap-1">
       <Button
         size="sm"
-        variant={n.locked ? 'primary' : 'secondary'}
-        aria-pressed={n.locked}
+        pressed={n.locked}
         icon={n.locked ? <PinOff /> : <Pin />}
         title={T.pinTip}
         onClick={() =>

@@ -329,8 +329,7 @@ export function CharLibSide() {
           size="sm"
           icon={<Tag />}
           title={C.labelFilterTip}
-          variant={label ? 'primary' : 'secondary'}
-          aria-pressed={label !== undefined}
+          pressed={label !== undefined}
           onClick={() => {
             if (label) setUi({ libLabelFilter: null });
             else if (!labels.length) toast({ title: S.labels.empty, tone: 'info' });

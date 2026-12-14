@@ -4,7 +4,7 @@
  */
 import { ExternalLink, Search } from 'lucide-react';
 import { Fragment, useDeferredValue, useMemo, useState } from 'react';
-import { cn, TextInput, ThemeToggle } from '@/ui';
+import { cn, LIFT_ON_HOVER, TextInput, ThemeToggle } from '@/ui';
 import {
   type EntrySection,
   type HomeEntry,
@@ -135,7 +135,10 @@ function ToolCard({ entry }: { entry: HomeEntry }) {
     <a
       href={entry.href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className="flex h-full gap-3 rounded-lg border border-border bg-surface p-3 text-fg no-underline transition-colors hover:border-accent hover:bg-surface-2"
+      className={cn(
+        'flex h-full gap-3 rounded-lg border border-border bg-surface p-3 text-fg no-underline hover:border-accent hover:bg-surface-2',
+        LIFT_ON_HOVER,
+      )}
     >
       <span
         aria-hidden

@@ -394,7 +394,7 @@ function Bar({ tl }: { tl: Timeline }) {
       <div className="flex min-w-0 flex-wrap items-center gap-1">
         <Button
           size="sm"
-          variant={speed === 1 ? 'secondary' : 'primary'}
+          pressedLook={speed !== 1}
           className="min-w-[3.25rem] tabular-nums"
           title={T.speed}
           aria-label={`${T.speed}：${T.speedLabel(speed)}`}

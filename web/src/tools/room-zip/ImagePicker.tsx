@@ -144,20 +144,10 @@ export function ImagePicker() {
         {target.role ? (
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
             <span>{S.pickerRoleNote}</span>
-            <Button
-              size="sm"
-              variant={role ? 'secondary' : 'primary'}
-              aria-pressed={!role}
-              onClick={() => setRole(null)}
-            >
+            <Button size="sm" pressed={!role} onClick={() => setRole(null)}>
               {S.pickerAll}
             </Button>
-            <Button
-              size="sm"
-              variant={role ? 'primary' : 'secondary'}
-              aria-pressed={!!role}
-              onClick={() => setRole(target.role)}
-            >
+            <Button size="sm" pressed={!!role} onClick={() => setRole(target.role)}>
               {S.pickerRole(TAG_LABELS[target.role])}
             </Button>
           </div>

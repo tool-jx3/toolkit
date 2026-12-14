@@ -15,6 +15,7 @@ import {
   Segmented,
   Select,
   Show,
+  SizeBadge,
   Slider,
   TextInput,
   Toggle,
@@ -299,7 +300,13 @@ function LayoutSection({ s, set, disabled }: { s: Settings; set: Edit; disabled:
       (!p.grid || (L.columns === p.grid[0] && L.rows === p.grid[1] && !s.mainPanel.enabled)),
   )?.id;
   return (
-    <Section title={S.layout.title} persistKey="character-select:layout" defaultOpen={false}>
+    <Section
+      title={S.layout.title}
+      persistKey="character-select:layout"
+      defaultOpen={false}
+      summary={<SizeBadge width={s.canvas.width} height={s.canvas.height} unit="px" />}
+      summaryText={S.layout.summary(s.canvas.width, s.canvas.height)}
+    >
       <FieldRow columns={2}>
         <Field label={S.layout.width}>
           <NumberInput

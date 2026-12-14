@@ -172,8 +172,7 @@ export function StagePanel() {
           <Button
             size="sm"
             icon={<EyeOff />}
-            aria-pressed={tool === 'hide'}
-            variant={tool === 'hide' ? 'primary' : 'secondary'}
+            pressed={tool === 'hide'}
             onClick={() => setStageTool('hide')}
             data-testid="stage-tool-hide"
           >
@@ -188,9 +187,8 @@ export function StagePanel() {
               <Button
                 key={floor.id}
                 size="sm"
-                variant={on ? 'primary' : 'secondary'}
+                pressed={on}
                 icon={on ? <EyeOff /> : <Eye />}
-                aria-pressed={on}
                 aria-label={ST.floorToggle(floor.name || '—', on)}
                 onClick={() => setFloorHidden(floor.id, !on)}
                 data-stage-floor={floor.id}
@@ -221,8 +219,7 @@ export function StagePanel() {
           <Button
             size="sm"
             icon={<Route />}
-            aria-pressed={tool === 'route'}
-            variant={tool === 'route' ? 'primary' : 'secondary'}
+            pressed={tool === 'route'}
             onClick={() => setStageTool('route')}
             data-testid="stage-tool-route"
           >

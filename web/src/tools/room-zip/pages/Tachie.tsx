@@ -68,7 +68,8 @@ export function TachiePage() {
         <Row>
           <Button
             size="sm"
-            variant={group ? 'ghost' : 'primary'}
+            variant="ghost"
+            pressed={!group}
             onClick={() => setSession({ tachieGroup: '' })}
           >
             {S.tachieAll}
@@ -77,7 +78,8 @@ export function TachiePage() {
             <Button
               key={g}
               size="sm"
-              variant={group === g ? 'primary' : 'ghost'}
+              variant="ghost"
+              pressed={group === g}
               onClick={() => setSession({ tachieGroup: g })}
             >
               {g}

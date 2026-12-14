@@ -1,7 +1,7 @@
 /*
  * 設計 token（DESIGN.md 第 2 節）。所有元件只用這些變數，不寫死顏色。
  *
- * - 深色為預設；`<html data-theme="light">` 切成淺色。
+ * - 深色為預設；`<html data-theme="light">` 切成淺色。沒有存過偏好的第一次造訪照系統的深淺色（build/plugins.ts 的 THEME_INIT）。
  * - 主色沿用首頁的紫色系（首頁淺色 #7b5ea7、深色 #b79ce0），整理成一致的色階。
  * - 文字與背景的對比都至少 4.5:1（tests/unit/tokens.test.ts 會檢查）。
  * - Tailwind v4 的主題對應見 styles.css 的 @theme。
@@ -15,15 +15,28 @@
   --surface: #1b1a20;
   --surface-2: #25232b;
   --surface-3: #302e37;
+  /* 按鈕按下的底色：比 hover（surface-3）再一階（2026-12-13 介面質感第一批） */
+  --surface-active: #3a3742;
+  /* 輸入框、文字區、選單觸發鈕、數字欄的底色：深色＝surface-2（不變），淺色＝白 */
+  --input-bg: #25232b;
+  /*
+   * 浮起的選取底色（分段選擇、九宮格位置的選取中；2026-12-13 介面質感第二批）：放在 surface-2 的軌道上，
+   * 要比軌道「浮起來」——深色往亮一階（surface 比軌道暗，放上去像凹下去），淺色是白（＝surface）
+   */
+  --surface-raised: #302e37;
   --border: #3b3843;
   --border-strong: #77727f;
   --text: #eeebe6;
   --text-muted: #aba59d;
   --accent: #b79ce0;
   --accent-hover: #c9b3ea;
+  /* 主要按鈕按下：比 hover 再一階 */
+  --accent-active: #d6c6ef;
   --accent-contrast: #1b1426;
   --accent-soft: rgb(183 156 224 / 0.16);
   --danger: #f2877e;
+  /* 危險按鈕按下：和其他按鈕同方向再一階（深色往亮） */
+  --danger-active: #f7aaa3;
   --danger-contrast: #2a0f0c;
   --danger-soft: rgb(242 135 126 / 0.14);
   --warning: #f0c36d;
@@ -33,9 +46,19 @@
   --success-contrast: #0c2414;
   --success-soft: rgb(127 207 154 / 0.14);
   --focus: #d6c2f5;
-  --overlay: rgb(6 5 9 / 0.66);
+  /* 對話框遮罩：帶底色的紫調（寬畫面另外模糊，見 Dialog.tsx） */
+  --overlay: rgb(14 11 21 / 0.66);
   --checker-a: #2a2830;
   --checker-b: #1f1e24;
+  /*
+   * 工作台（2026-12-13 介面質感第三批；Stage 的 surface="desk"、PanZoomViewport 的 surface="desk"）：
+   * --desk 比面板（surface）深一階；--desk-dot 很淡的點格（對桌面約 1.37:1，只是裝飾，看得到但不吵）；
+   * --sheet-shadow 放在桌上的作品的陰影：一圈貼近的＋一片大而柔的，都帶主色的色調（不用純黑）。
+   * 深色的大陰影在暗的桌面上幾乎看不出來（約 1.1:1），所以貼近的那一圈用比桌面亮的淡主色（約 1.37:1），作品的邊才看得出來
+   */
+  --desk: #141318;
+  --desk-dot: #302d38;
+  --sheet-shadow: 0 0 0 1px rgb(183 156 224 / 0.18), 0 14px 32px -8px rgb(4 2 10 / 0.75);
   /* 預覽裡「來源範圍」的虛線（CssPreviewFrame） */
   --source-outline: #ff6fb0;
 
@@ -72,6 +95,10 @@
   /* ---- 陰影 ---- */
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 1px rgb(0 0 0 / 0.2);
   --shadow-2: 0 10px 30px rgb(0 0 0 / 0.45), 0 2px 8px rgb(0 0 0 / 0.3);
+  /* 可以點的卡片滑鼠移上去時（浮起 1 px） */
+  --shadow-lift: 0 4px 14px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.3);
+  /* 主要按鈕的主色陰影：只在淺色，深色是空的陰影 */
+  --shadow-accent: 0 0 #0000;
 
   /* ---- 動態 ---- */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -92,15 +119,20 @@
   --surface: #ffffff;
   --surface-2: #f0ede8;
   --surface-3: #e6e2db;
+  --surface-active: #dbd6ce;
+  --input-bg: #ffffff;
+  --surface-raised: #ffffff;
   --border: #dcd6cc;
   --border-strong: #8a847a;
   --text: #1c1b19;
   --text-muted: #5b5751;
   --accent: #6a4c9c;
   --accent-hover: #5a3e88;
+  --accent-active: #4c3275;
   --accent-contrast: #ffffff;
   --accent-soft: rgb(106 76 156 / 0.1);
   --danger: #b3261e;
+  --danger-active: #8c1c16;
   --danger-contrast: #ffffff;
   --danger-soft: rgb(179 38 30 / 0.08);
   --warning: #8a5a12;
@@ -110,18 +142,41 @@
   --success-contrast: #ffffff;
   --success-soft: rgb(29 115 64 / 0.1);
   --focus: #6a4c9c;
-  --overlay: rgb(28 27 25 / 0.45);
+  --overlay: rgb(40 32 54 / 0.42);
   --checker-a: #e4e0d9;
   --checker-b: #f7f5f1;
+  /* 工作台：比白色的面板深一點的暖灰白；點格對桌面約 1.39:1；陰影是深紫的兩層 */
+  --desk: #ece8e1;
+  --desk-dot: #cdc6ba;
+  --sheet-shadow: 0 1px 3px rgb(56 38 92 / 0.22), 0 12px 28px -8px rgb(56 38 92 / 0.28);
   --source-outline: #e0337f;
 
   --shadow-1: 0 1px 2px rgb(28 27 25 / 0.08), 0 1px 1px rgb(28 27 25 / 0.05);
   --shadow-2: 0 10px 30px rgb(28 27 25 / 0.14), 0 2px 8px rgb(28 27 25 / 0.08);
+  --shadow-lift: 0 4px 14px rgb(48 36 70 / 0.12), 0 1px 3px rgb(48 36 70 / 0.1);
+  --shadow-accent: 0 1px 2px rgb(106 76 156 / 0.22), 0 3px 8px -2px rgb(106 76 156 / 0.32);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;
     --duration: 0ms;
+  }
+}
+
+/*
+ * 系統要求更高的對比時（2026-12-13 第三批）：工作台不畫點格（裝飾，少一層紋路），
+ * 作品貼近的那一圈改成輸入框邊框的顏色（border-strong，對桌面 ≥ 3:1），作品的邊更清楚；大陰影照舊。
+ * 只動工作台與作品的邊，文字與控制項的顏色都不變。
+ */
+@media (prefers-contrast: more) {
+  :root {
+    --desk-dot: transparent;
+    --sheet-shadow: 0 0 0 1px var(--border-strong), 0 14px 32px -8px rgb(4 2 10 / 0.75);
+  }
+
+  :root[data-theme='light'] {
+    --desk-dot: transparent;
+    --sheet-shadow: 0 0 0 1px var(--border-strong), 0 12px 28px -8px rgb(56 38 92 / 0.28);
   }
 }

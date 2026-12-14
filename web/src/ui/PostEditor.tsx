@@ -18,7 +18,7 @@ import { type ReactNode, type Ref, useId, useImperativeHandle, useRef } from 're
 import { copyText } from '@/core/files';
 import { insertText, wrapText, X_POST_LIMIT, xIntentUrl, xPostLength } from '@/core/social';
 import { Button } from './Button';
-import { cn } from './cn';
+import { cn, SECTION_TITLE_CLASS } from './cn';
 import { useToast } from './Toast';
 
 export interface PostEditorHandle {
@@ -234,7 +234,7 @@ export function PostEditor({
       )}
       data-testid="post-editor"
     >
-      <h2 id={titleId} className="m-0 text-sm font-semibold text-fg">
+      <h2 id={titleId} className={cn('m-0', SECTION_TITLE_CLASS)}>
         {title}
       </h2>
       {account ? (
@@ -259,7 +259,7 @@ export function PostEditor({
         onSelect={remember}
         onBlur={remember}
         className={cn(
-          'block min-h-[180px] w-full max-h-[720px] resize-y rounded-md border border-border-strong bg-surface-2 px-3 py-2',
+          'block min-h-[180px] w-full max-h-[720px] resize-y rounded-md border border-border-strong bg-input px-3 py-2',
           'text-[15px] leading-relaxed text-fg transition-colors placeholder:text-muted hover:border-accent',
         )}
       />

@@ -315,6 +315,14 @@ export const S = {
   keysGroup: '編輯',
   generateGroup: '花紋',
   projectName: '幾何花紋',
+  /** 開頁的範本畫面（介面質感第四批） */
+  start: {
+    eyebrow: '幾何花紋產生器',
+    title: '要畫什麼樣的花紋？',
+    lead: '挑一個範本開始，之後還可以調數量、形狀、重疊與配色；按「產生」換一張。',
+    steps: ['選範本', '調整設定、換種子', '匯出 PNG 或 SVG'],
+    blank: '用預設值開始',
+  },
   resetLabel: '全部重設',
   resetTitle: '全部重設？',
   resetDescription: '所有設定會回到預設值，並換一個新的種子。之後還可以按「復原」取回。',

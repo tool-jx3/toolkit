@@ -3,7 +3,7 @@
  * 上方三個按鈕：全部顯示、全部隱藏、解除獨顯。寬畫面時浮在檢視上（可捲動），窄畫面時放在檢視下方。
  */
 import { Eye, EyeOff } from 'lucide-react';
-import { Button, cn, IconButton } from '@/ui';
+import { Button, cn, IconButton, PRESSED_CLASS } from '@/ui';
 import { fileLabel, type PanelRow } from './layout';
 import type { Asset, Mode } from './store';
 import { S } from './strings';
@@ -117,9 +117,7 @@ export function LayerPanel(p: LayerPanelProps) {
                 }}
                 className={cn(
                   'inline-flex size-6 shrink-0 items-center justify-center rounded-sm border text-xs font-bold outline-none focus-visible:focus-ring',
-                  a.solo
-                    ? 'border-accent bg-accent text-accent-contrast'
-                    : 'border-border-strong text-muted hover:text-fg',
+                  a.solo ? PRESSED_CLASS : 'border-border-strong text-muted hover:text-fg',
                 )}
               >
                 S

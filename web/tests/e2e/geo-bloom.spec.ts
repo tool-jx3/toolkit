@@ -40,6 +40,17 @@ interface Hook {
   sceneFor: (s: Settings) => Promise<BloomScene>;
 }
 
+/**
+ * 開頁的範本畫面（介面質感第四批）：這份 spec 測的是開始之後的預覽與匯出，第一次載入前先記成「已經開始」
+ * （開頁畫面本身在 ui-polish-4.spec.ts 測；全部重設之後記成還沒開始的，重新整理也照記的）
+ */
+async function skipStartScreen(page: Page) {
+  await page.addInitScript(() => {
+    const k = 'trpg-toolkit:start:geo-bloom';
+    if (!localStorage.getItem(k)) localStorage.setItem(k, '{"started":true}');
+  });
+}
+
 async function open(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
@@ -49,6 +60,7 @@ async function open(page: Page) {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) =>
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
+  await skipStartScreen(page);
   await page.goto(URL);
   await expect(page.getByRole('heading', { level: 1, name: '幾何花紋產生器' })).toBeVisible();
   await ready(page);
@@ -1180,9 +1192,13 @@ test('復原／重做（按鈕與快捷鍵）；重設換新的種子、可以�
   await expect.poll(async () => (await state(page)).maxDepth).toBe(4);
   const s = await state(page);
   expect(s.seed).toMatch(/^[0-9a-z]{8}$/);
+  /* 全部重設之後是開頁的範本畫面（介面質感第四批）；復原也是「改了設定」，回到平常的預覽 */
+  await expect(page.getByRole('region', { name: '要畫什麼樣的花紋？' })).toBeVisible();
   await btn(page, '復原（Ctrl＋Z）').click();
   await expect.poll(async () => (await state(page)).seed).toBe('undo');
   expect((await state(page)).maxDepth).toBe(7);
+  await expect(page.getByRole('region', { name: '要畫什麼樣的花紋？' })).toHaveCount(0);
+  await ready(page);
   /* 快捷鍵說明 */
   await btn(page, '快捷鍵（?）').click();
   const help = page.getByRole('dialog', { name: '快捷鍵' });
@@ -1294,6 +1310,7 @@ test('Worker 不能用時改在主執行緒畫：預覽與匯出照常，像素�
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await p2.route(/bloom\.worker[^/]*\.js/, (r) => r.abort());
+  await skipStartScreen(p2);
   await p2.goto(URL);
   await ready(p2);
   await apply(p2, { seed: 'fallback', transparent: true, pFill: 50 });

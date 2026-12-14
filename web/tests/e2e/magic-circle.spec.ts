@@ -22,6 +22,17 @@ test.use({ viewport: { width: 1280, height: 900 } });
 
 /* ---------- 共用 ---------- */
 
+/**
+ * 開頁的範本畫面（介面質感第四批）：這份 spec 測的是開始之後的編輯，第一次載入前先記成「已經開始」
+ * （開頁畫面本身在 ui-polish-4.spec.ts 測；清空之後記成還沒開始的，重新整理也照記的）
+ */
+async function skipStartScreen(page: Page) {
+  await page.addInitScript(() => {
+    const k = 'trpg-toolkit:start:magic-circle';
+    if (!localStorage.getItem(k)) localStorage.setItem(k, '{"started":true}');
+  });
+}
+
 async function open(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
@@ -31,6 +42,7 @@ async function open(page: Page) {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) =>
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
+  await skipStartScreen(page);
   await page.goto(URL);
   await expect(page.getByRole('heading', { level: 1, name: '魔法陣製作器' })).toBeVisible();
   await page.waitForFunction(
@@ -774,6 +786,10 @@ test('專案檔：儲存（Ctrl＋S）、新的空白作品、開啟、舊版專
   await page.getByRole('menuitem', { name: '新的空白魔法陣…' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: '建立' }).click();
   await expect.poll(async () => (await data(page)).elements.length).toBe(0);
+  /* 新的空白魔法陣之後是開頁的範本畫面（介面質感第四批），選「空白的畫布」回到編輯畫面 */
+  const start = page.getByRole('region', { name: '要畫什麼樣的魔法陣？' });
+  await expect(start.getByRole('button', { name: '回到上次的作業' })).toBeVisible();
+  await start.getByRole('button', { name: '空白的畫布' }).click();
   await expect(page.getByTestId('empty-hint')).toBeVisible();
   const d = await data(page);
   expect(d.document).toMatchObject({ name: '新魔法陣', width: 1000, background: '#070a17' });

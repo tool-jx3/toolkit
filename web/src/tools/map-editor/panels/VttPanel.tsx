@@ -111,7 +111,7 @@ export function VttPanel() {
                   <Button
                     key={l.id}
                     size="sm"
-                    variant={p.lampColor === l.color ? 'primary' : 'secondary'}
+                    pressed={p.lampColor === l.color}
                     onClick={() => patch({ lampColor: l.color })}
                     icon={
                       <span

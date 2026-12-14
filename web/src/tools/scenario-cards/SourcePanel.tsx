@@ -204,7 +204,7 @@ export function SourcePanel() {
         spellCheck={false}
         data-flash={flash ? '' : undefined}
         className={cn(
-          'block h-[45dvh] min-h-60 w-full min-w-0 resize-y rounded-md border border-border-strong bg-surface-2 px-3 py-2 text-sm leading-relaxed text-fg placeholder:text-muted lg:h-auto lg:min-h-40 lg:flex-1 lg:resize-none',
+          'block h-[45dvh] min-h-60 w-full min-w-0 resize-y rounded-md border border-border-strong bg-input px-3 py-2 text-sm leading-relaxed text-fg placeholder:text-muted lg:h-auto lg:min-h-40 lg:flex-1 lg:resize-none',
           'transition-[border-color,box-shadow] duration-(--duration-fast) hover:border-accent',
           'selection:bg-warning selection:text-warning-contrast',
           flash && 'border-warning ring-3 ring-warning/40',

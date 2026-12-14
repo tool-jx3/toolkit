@@ -290,13 +290,7 @@ function ProcProps({ b }: { b: Block }) {
       <Field label="範本" hint="按下就換成那個外觀與標題語；下面可以再細調。">
         <div className="flex flex-wrap gap-1">
           {BX_TPL_BUTTONS.map(({ k, name }) => (
-            <Button
-              key={k}
-              size="sm"
-              variant={sameStyle(st, BX_TPL[k]) ? 'primary' : 'secondary'}
-              aria-pressed={sameStyle(st, BX_TPL[k])}
-              onClick={() => apply(k)}
-            >
+            <Button key={k} size="sm" pressed={sameStyle(st, BX_TPL[k])} onClick={() => apply(k)}>
               {name}
             </Button>
           ))}
@@ -306,12 +300,7 @@ function ProcProps({ b }: { b: Block }) {
         <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label="自己的範本">
           {tpls.map((t) => (
             <li key={t.id} className="flex flex-wrap items-center gap-1">
-              <Button
-                size="sm"
-                variant={sameStyle(st, t) ? 'primary' : 'secondary'}
-                aria-pressed={sameStyle(st, t)}
-                onClick={() => apply(t.id)}
-              >
+              <Button size="sm" pressed={sameStyle(st, t)} onClick={() => apply(t.id)}>
                 {t.n}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => overwrite(t)}>

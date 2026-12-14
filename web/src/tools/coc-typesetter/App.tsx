@@ -195,8 +195,7 @@ function Toolbar({ onHelp }: { onHelp: () => void }) {
             <Button
               key={k}
               size="sm"
-              variant={s[k] ? 'primary' : 'secondary'}
-              aria-pressed={s[k]}
+              pressed={s[k]}
               className="rounded-full"
               onClick={() => setSetting(k, !s[k])}
             >

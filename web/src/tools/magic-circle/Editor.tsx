@@ -87,7 +87,7 @@ function Toolbar({
           <IconButton
             key={id}
             size="sm"
-            variant={tool === id ? 'primary' : 'ghost'}
+            variant="ghost"
             pressed={tool === id}
             label={withShortcut(S.tools[id].name, TOOL_KEYS[id])}
             icon={TOOL_ICONS[id]}

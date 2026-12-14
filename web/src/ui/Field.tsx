@@ -64,7 +64,7 @@ export interface FieldProps {
   error?: ReactNode;
   /** stack：標籤在上（預設）；inline：標籤在左、控制項在右（開關、短數字） */
   layout?: 'stack' | 'inline';
-  /** 標籤右側的附加內容（例如目前值、重設按鈕） */
+  /** 標籤右側的附加內容（例如目前值、重設按鈕）；數字用等寬數字（tabular-nums），值變了不會左右跳 */
   labelSuffix?: ReactNode;
   /**
    * 條件顯示：true 時整個欄位不顯示（設定值保留不變）。
@@ -102,7 +102,9 @@ export function Field({
       <label id={labelId} htmlFor={controlId} className="text-sm font-medium text-fg">
         {label}
       </label>
-      {labelSuffix ? <div className="shrink-0 text-xs text-muted">{labelSuffix}</div> : null}
+      {labelSuffix ? (
+        <div className="shrink-0 text-xs text-muted tabular-nums">{labelSuffix}</div>
+      ) : null}
     </div>
   );
   if (hidden) return null;

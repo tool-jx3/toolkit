@@ -7,13 +7,12 @@ import { Button, cn } from '@/ui';
 import { setTab, type TabId } from './store';
 import { S } from './strings';
 
-/** 分頁上的標籤（編號＋名稱） */
+/** 分頁上的標籤（名稱；編號是共用 Tabs 的步驟號碼，介面質感第四批） */
 export function TabLabel({ id }: { id: TabId }) {
   const t = S.tabs[id];
   return (
-    <span className="inline-flex items-baseline gap-1.5" title={t.sub} data-cs-tab={id}>
-      <span className="text-xs text-muted tabular-nums">{t.n}</span>
-      <span>{t.label}</span>
+    <span title={t.sub} data-cs-tab={id}>
+      {t.label}
     </span>
   );
 }

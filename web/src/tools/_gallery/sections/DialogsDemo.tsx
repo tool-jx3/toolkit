@@ -16,14 +16,18 @@ import {
   ContextMenu,
   type ContextMenuState,
   CopyDiagnostics,
+  cn,
   contextMenuPoint,
   Dialog,
   DialogClose,
+  Eyebrow,
   GroupTabs,
   Kbd,
   Notice,
+  SECTION_TITLE_CLASS,
   Section,
   ShortcutHelp,
+  SizeBadge,
   Tooltip,
   UsageSection,
   useConfirm,
@@ -31,6 +35,7 @@ import {
 } from '@/ui';
 import { GuidedTour } from '@/ui/GuidedTour';
 import { InteractiveHtmlDialog, ShareLinkDialog } from '@/ui/InteractiveHtmlDialog';
+import { PolishDemo } from './PolishDemo';
 
 const SAMPLE_TABS: ToolEntry[] = [
   { id: 'demo-a', name: '狀態條', summary: '', group: 'G4', status: 'next' },
@@ -296,6 +301,22 @@ export function DialogsDemo() {
           ]}
         />
       </Section>
+      <Section title="等寬徽章 SizeBadge">
+        <p className="m-0 flex flex-wrap items-center gap-2 text-sm">
+          輸出尺寸 <SizeBadge width={1280} height={720} unit="px" />
+          格數 <SizeBadge width={30} height={20} unit="格" />
+          倍率 <SizeBadge>×2.5</SizeBadge>
+        </p>
+      </Section>
+      <Section title="小標 Eyebrow">
+        <div className="flex flex-col gap-1" data-testid="gallery-eyebrow">
+          <Eyebrow>步驟 1／3・選範本</Eyebrow>
+          <p className={cn('m-0', SECTION_TITLE_CLASS)}>要從哪一種版面開始？</p>
+          <p className="m-0 text-xs text-muted">
+            小標在上、區塊標題在中間、說明在下，三層一眼分得出來。
+          </p>
+        </div>
+      </Section>
       <Section title="右鍵選單 ContextMenu">
         <button
           type="button"
@@ -344,6 +365,7 @@ export function DialogsDemo() {
           <li>選格式後按「匯出」，完成後下載。</li>
         </ol>
       </UsageSection>
+      <PolishDemo />
     </div>
   );
 }

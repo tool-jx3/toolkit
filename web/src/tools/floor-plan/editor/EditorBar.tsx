@@ -66,9 +66,8 @@ export function EditorBar() {
         {/* 演出（2026-11-09，F313）：和檢視方式分開（演出時也可以換平面編輯／立體樓層圖／樓層總覽） */}
         <Button
           size="sm"
-          variant={stage ? 'primary' : 'secondary'}
+          pressed={stage}
           icon={<Clapperboard />}
-          aria-pressed={stage}
           title={S.stageEntry.toggleTip}
           loading={stageLoading}
           onClick={toggleStage}
