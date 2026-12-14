@@ -437,24 +437,54 @@ test.describe('頁首的「匯出」捷徑不讓頁首變高', () => {
     });
   }
 
-  test('loading-maker：按了捲到匯出區、焦點在「格式」；減少動態時直接跳過去', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await started(page, 'loading-maker');
-    await page.setViewportSize({ width: 1280, height: 720 });
-    const errors = await open(page, 'loading-maker', '讀取動畫產生器');
-    const panel = page.getByRole('region', { name: '匯出' });
-    await expect(panel).not.toBeInViewport({ ratio: 1 });
-    await page.getByRole('button', { name: '前往匯出區' }).click();
-    /* 不平滑捲動：同一個時間點匯出區的開頭就在畫面裡（比畫面高的匯出區對齊開頭） */
-    expect(
-      await panel.evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        return r.top >= 0 && r.top < innerHeight - 40;
-      }),
-    ).toBe(true);
-    await expect(panel.getByRole('radio', { checked: true })).toBeFocused();
-    expect(errors).toEqual([]);
-  });
+  for (const [id, name] of [
+    ['loading-maker', '讀取動畫產生器'],
+    ['geo-bloom', '幾何花紋產生器'],
+  ] as const)
+    for (const reduce of [false, true])
+      test(`${id}：按了捲到匯出區、焦點在「格式」選中的那一項；${reduce ? '減少動態時一次到位' : '平滑捲動（捲動中取樣得到中間的位置）'}`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+        await started(page, id);
+        await page.setViewportSize({ width: 1280, height: 720 });
+        const errors = await open(page, id, name);
+        const panel = page.getByRole('region', { name: '匯出' });
+        await expect(panel).not.toBeInViewport({ ratio: 1 });
+        /* 按下去的同一個時間點與之後每一格：預覽欄（寬畫面固定在畫面上、自己捲動）與視窗的捲動位置 */
+        const s = await page.evaluate(async () => {
+          const pane = document.getElementById('tool-preview') as HTMLElement;
+          const pos = () => pane.scrollTop + scrollY;
+          const out = [pos()];
+          (document.querySelector('[data-export-shortcut]') as HTMLElement).click();
+          out.push(pos());
+          for (let i = 0; i < 90; i++) {
+            await new Promise((r) => requestAnimationFrame(r));
+            out.push(pos());
+          }
+          return out;
+        });
+        const [start, afterClick] = s;
+        const end = s[s.length - 1];
+        expect(end).toBeGreaterThan(start + 50);
+        if (reduce) {
+          /* 一次到位：按下去的同一個時間點就是最後的位置 */
+          expect(afterClick).toBe(end);
+        } else {
+          /* 平滑捲動：按下去時還沒到，中間取樣得到介於開頭與最後的位置 */
+          expect(afterClick).toBeLessThan(end);
+          expect(s.some((v) => v > start + 1 && v < end - 1)).toBe(true);
+        }
+        /* 匯出區的開頭在畫面裡（比畫面高的匯出區對齊開頭） */
+        expect(
+          await panel.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return r.top >= 0 && r.top < innerHeight - 40;
+          }),
+        ).toBe(true);
+        await expect(panel.getByRole('radio', { checked: true })).toBeFocused();
+        expect(errors).toEqual([]);
+      });
 });
 
 /* ---------- 開頁的範本畫面 ---------- */

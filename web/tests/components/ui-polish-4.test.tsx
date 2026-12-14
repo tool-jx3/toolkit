@@ -22,7 +22,7 @@ import {
   ToolHeader,
   UiProvider,
 } from '@/ui';
-import { firstControl, fitExportShortcut } from '@/ui/exportShortcut';
+import { entryItem, firstControl, fitExportShortcut } from '@/ui/exportShortcut';
 import { Stepper } from '@/ui/Stepper';
 
 describe('Section 的 summary', () => {
@@ -241,30 +241,58 @@ describe('頁首的「匯出」捷徑', () => {
     expect(screen.queryByRole('button', { name: '前往匯出區' })).toBeNull();
   });
 
-  it('按了把焦點放在第一個控制項、捲動匯出區（減少動態時不平滑）', () => {
-    const scroll = vi.fn();
-    const orig = HTMLElement.prototype.scrollIntoView;
-    HTMLElement.prototype.scrollIntoView = scroll;
-    window.matchMedia = ((q: string) => ({
-      matches: q.includes('reduce'),
-      media: q,
-      addEventListener() {},
-      removeEventListener() {},
-    })) as unknown as typeof window.matchMedia;
-    /* jsdom 沒有版面：讓每個元素都「看得到」 */
+  for (const reduce of [true, false])
+    it(`按了先捲動（${reduce ? '減少動態時直接跳過去' : '平滑捲動'}），再把焦點放在「格式」選中的那一項（preventScroll，不讓 Radix 的選項組自己跳過去）`, () => {
+      const calls: string[] = [];
+      const orig = HTMLElement.prototype.scrollIntoView;
+      HTMLElement.prototype.scrollIntoView = (o) => {
+        calls.push(`scroll:${JSON.stringify(o)}`);
+      };
+      const origFocus = HTMLElement.prototype.focus;
+      HTMLElement.prototype.focus = function (o) {
+        calls.push(
+          `focus:${this.getAttribute('role') ?? this.tagName}:${JSON.stringify(o ?? null)}`,
+        );
+        origFocus.call(this, o);
+      };
+      window.matchMedia = ((q: string) => ({
+        matches: reduce && q.includes('reduce'),
+        media: q,
+        addEventListener() {},
+        removeEventListener() {},
+      })) as unknown as typeof window.matchMedia;
+      /* jsdom 沒有版面：讓每個元素都「看得到」 */
+      const rects = vi
+        .spyOn(Element.prototype, 'getClientRects')
+        .mockReturnValue([{}] as unknown as DOMRectList);
+      render(<Page shortcut />);
+      calls.length = 0;
+      fireEvent.click(screen.getByRole('button', { name: '前往匯出區' }));
+      expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'PNG' }));
+      expect(calls).toEqual([
+        `scroll:${JSON.stringify({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })}`,
+        'focus:radio:{"preventScroll":true}',
+      ]);
+      rects.mockRestore();
+      HTMLElement.prototype.scrollIntoView = orig;
+      HTMLElement.prototype.focus = origFocus;
+    });
+
+  it('entryItem：選項組換成選中的那一項（沒有選中時第一個能用的），其他元素照原樣', () => {
+    const root = document.createElement('div');
+    root.innerHTML =
+      '<div role="radiogroup" tabindex="0"><button role="radio" tabindex="-1" disabled>a</button><button role="radio" tabindex="-1" aria-checked="false" id="b">b</button><button role="radio" tabindex="-1" aria-checked="true" id="c">c</button></div><button id="d">d</button>';
     const rects = vi
       .spyOn(Element.prototype, 'getClientRects')
       .mockReturnValue([{}] as unknown as DOMRectList);
-    render(<Page shortcut />);
-    fireEvent.click(screen.getByRole('button', { name: '前往匯出區' }));
-    /* 第一個控制項是「格式」（Radix 的選項組：焦點進到組裡） */
-    const region = screen.getByRole('region', { name: '匯出' });
-    const group = screen.getByRole('radiogroup');
-    expect(region.contains(document.activeElement)).toBe(true);
-    expect(group.contains(document.activeElement)).toBe(true);
-    expect(scroll).toHaveBeenCalledWith({ block: 'nearest', behavior: 'auto' });
+    const group = root.querySelector<HTMLElement>('[role=radiogroup]') as HTMLElement;
+    expect(entryItem(group).id).toBe('c');
+    expect(firstControl(root)?.id).toBe('c');
+    group.querySelector('#c')?.setAttribute('aria-checked', 'false');
+    expect(entryItem(group).id).toBe('b');
+    const d = root.querySelector<HTMLElement>('#d') as HTMLElement;
+    expect(entryItem(d)).toBe(d);
     rects.mockRestore();
-    HTMLElement.prototype.scrollIntoView = orig;
   });
 
   it('firstControl：跳過停用的、tabindex=-1 的、看不到的；都沒有時 null', () => {

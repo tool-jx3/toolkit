@@ -106,19 +106,50 @@ export function firstControl(root: HTMLElement): HTMLElement | null {
     if (el.tabIndex < 0) continue;
     if ((el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true') continue;
     if (!el.getClientRects().length) continue;
-    return el;
+    return entryItem(el);
   }
   return null;
 }
 
-/** 捲到匯出區並給焦點（減少動態時不平滑捲動） */
+/** 「整組只有一個 Tab 停留點」的容器（Radix 的分段選擇、工具列、分頁列…） */
+const ROVING_GROUP = '[role="radiogroup"], [role="toolbar"], [role="tablist"], [role="listbox"]';
+const ROVING_ITEM = '[role="radio"], [role="tab"], [role="option"], button';
+
+/**
+ * 容器拿到焦點時，Radix 會再把焦點交給裡面選中的那一項（呼叫 `focus()`，沒有 `preventScroll`，瀏覽器就直接跳過去、
+ * 平滑捲動被打斷）。所以直接找那一項：選中的（`aria-checked`、`aria-selected`、`data-state="on"`），沒有時第一個能用的。
+ * 不是這種容器時照原樣。
+ */
+export function entryItem(el: HTMLElement): HTMLElement {
+  if (!el.matches(ROVING_GROUP)) return el;
+  const items = [...el.querySelectorAll<HTMLElement>(ROVING_ITEM)].filter(
+    (i) =>
+      !(i as HTMLButtonElement).disabled &&
+      i.getAttribute('aria-disabled') !== 'true' &&
+      i.getClientRects().length > 0,
+  );
+  return (
+    items.find(
+      (i) =>
+        i.getAttribute('aria-checked') === 'true' ||
+        i.getAttribute('aria-selected') === 'true' ||
+        i.getAttribute('data-state') === 'on',
+    ) ??
+    items[0] ??
+    el
+  );
+}
+
+/**
+ * 捲到匯出區並給焦點：先開始捲動（減少動態時直接跳過去，不然平滑捲動），再把焦點放在第一個控制項（都停用時放在標題），
+ * `preventScroll`——焦點不會讓瀏覽器自己跳過去、打斷平滑捲動。
+ */
 export function revealExportPanel(target: ExportShortcutTarget): void {
   const reduce =
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const focus = firstControl(target.element) ?? target.heading ?? target.element;
-  /* 先給焦點（不讓瀏覽器自己跳），再捲動：平滑捲動時焦點不會把畫面拉走 */
-  focus.focus({ preventScroll: true });
   target.element.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  focus.focus({ preventScroll: true });
 }
 
 /** 按鈕的樣子：完整（圖示＋字）、只有圖示、不顯示 */
