@@ -12,11 +12,15 @@
 使用者 2026-12-13 問「kiin 的介面質感都比較好，可以參考並學習嗎？」，看過研究報告後選「質感細節＋跟隨系統」（保留紫色與深淺兩套，第一次造訪照系統的深淺色），四批都做（只學做法，不搬 KIIN 的 CSS、圖示與文字；全部改在共用的 token 與元件）：
 
 - 第二批（2026-12-13 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.2、7.2；工具自己寫的實心選取依主控追加一起改完了）留下的候選：
-  工具自己寫的區塊標題（`text-sm font-semibold` 的卡片標題）改用 `SECTION_TITLE_CLASS`；給 `statusText` 的工具要不要另外給 `statusTone`（現在一律當失敗訊息、琥珀色的點）；
-  `Stepper` 目前步驟的實心號碼圓和第四批的步驟號碼一起看。
+  工具自己寫的區塊標題（`text-sm font-semibold` 的卡片標題）改用 `SECTION_TITLE_CLASS`；給 `statusText` 的工具要不要另外給 `statusTone`（現在一律當失敗訊息、琥珀色的點）。
   另外，e2e 在機器負載高時不穩的三項：`scenario-editor.spec.ts:906`（F120 舊式彈出視窗的按鈕，改版前的 `3b2bd91` 也會失敗）、`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
 - 第三批：工作台的點格底與作品陰影，先在 room-layout、handout-maker、world-map 試用。
-- 第四批：選填的新元件（區塊標題顯示目前的值、分頁的步驟號碼、頁首的匯出按鈕、統計小格、開頁的範本畫面），工具逐步採用。
+- 第四批（2026-12-13 做完、等驗證；紀錄 `internal/2026-12-ui-polish.md` 第四批、D40～D49）：選填的新元件都做了（Section 的 `summary`、Tabs 的 `steps`＋Stepper 不再實心、
+  頁首的「匯出」捷徑、`StatGrid`、開頁的範本畫面 `TemplateStart`＋`createStartScreen`、匯出面板的 `sized: false`），已在 vhs-frame、character-select、era-map-puzzle、magic-circle、geo-bloom、
+  loading-maker、world-map、cross-section 試用（era 的 GM 台本放進匯出區，規格 D12 修訂）。
+  還沒做的（主控與使用者決定，建議見紀錄 D48）：頁首的「匯出」捷徑要不要擴大到匯出區在畫面外的工具（prose-card、scene-transition、floria-veins、vhs-frame、map-fx、screenshot-fx、lock-screen、bg-motion…，
+  每個工具 2 張基準圖）；`summary` 在其他預設收合的區塊（token-maker、map-editor、scenario-timeline…）；`StatGrid` 換掉 room-zip 首頁、session-log 的統計；開頁畫面只建議給範本是整份作品、
+  沒有圖片的工具（有圖片的作業的「上次的作業」要先處理圖片被整理掉的問題）。
 - 第一批（2026-12-13 做完，紀錄 `internal/2026-12-ui-polish.md`）留下的候選：`Checkbox` 未勾的底色要不要也用 `--input-bg`；`EffectGrid`、`SelectableCardList`、`PartPicker`
   這類卡片要不要也用 `LIFT_ON_HOVER`；工具自己寫的輸入欄（修正輪改了底色的 8 個，見紀錄 2.1）之後要不要改用 `TextInput`；工具顯示尺寸、座標的地方改用 `SizeBadge`；既有的長說明照 DESIGN.md 第 1 節「說明的寫法」整理。
   另外：room-layout 在 390／320 寬時，通知會蓋住匯出區的「WebP（建議）」「PNG（照片用 JPEG）」兩顆按鈕（改版前就有，驗證者 2026-12-13 指出）；通知的位置要不要在窄畫面調整（例如窄畫面改到上方、或避開固定的按鈕列），留給之後。
