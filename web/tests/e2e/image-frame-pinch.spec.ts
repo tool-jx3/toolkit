@@ -105,6 +105,10 @@ test('兩指捏合以開始時的中點縮放、跟著中點平移；放開一�
   const dialog = page.getByRole('dialog', { name: '裁切圖片' });
   const view = dialog.getByTestId('frame-view');
   await expect(view).toHaveAttribute('data-placement', '1.000,0.0000,0.0000,0');
+  /* 同蓋滿模式那一項：對話框的進場動畫跑完才量框的位置，動畫中量到的中心偏低，捏的中點就跟著偏 */
+  await dialog.evaluate((el) =>
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+  );
   const f = await frameOnScreen(view, 1);
   /* 中點在框的右上方（不在框的中心） */
   const M = { x: Math.round(f.cx + f.width * 0.2), y: Math.round(f.cy - f.height * 0.15) };
