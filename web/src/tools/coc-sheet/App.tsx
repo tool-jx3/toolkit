@@ -513,8 +513,12 @@ export function App() {
             <div className="min-w-0 lg:col-start-1 lg:row-start-1">
               <SheetList sheet={sheet} sheets={data.sheets} />
             </div>
-            {/* 寬畫面：固定欄的高度就是可用的高度，預覽佔掉輸出區以外的空間（輸出區不用捲；D40） */}
-            <div className="flex min-w-0 flex-col gap-3 lg:sticky-pane lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-var(--sticky-top)-var(--sticky-bottom))]">
+            {/*
+              寬畫面：固定欄的高度就是可用的高度，預覽佔掉輸出區以外的空間（輸出區不用捲；D40）。
+              開頁時這一欄的頂端在「使用方式」區塊下面，比 --sticky-top＋--sticky-bottom 低一點，所以再少 0.25 rem 留餘裕
+              （2026-12-14：區塊標題改成 14/700 後「使用方式」高 2.4 px，輸出區底部超出畫面 0.58 px）
+            */}
+            <div className="flex min-w-0 flex-col gap-3 lg:sticky-pane lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100dvh-var(--sticky-top)-var(--sticky-bottom)-0.25rem)]">
               <Preview sheet={sheet} />
               <OutputPanel sheet={sheet} />
             </div>

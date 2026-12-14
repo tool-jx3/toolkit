@@ -13,7 +13,7 @@
 
 - 第二批（2026-12-13 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.2、7.2；工具自己寫的實心選取依主控追加一起改完了）留下的候選：
   工具自己寫的區塊標題（`text-sm font-semibold` 的卡片標題）改用 `SECTION_TITLE_CLASS`；給 `statusText` 的工具要不要另外給 `statusTone`（現在一律當失敗訊息、琥珀色的點）。
-  另外，e2e 在機器負載高時不穩的四項：`scenario-editor.spec.ts:906`（F120 舊式彈出視窗的按鈕，改版前的 `3b2bd91` 也會失敗）、`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）、`world-map.spec.ts`「自動產生世界、範本、小地圖」（通知蓋住「放大」鈕，滑鼠停在通知上時計時暫停；改版前也會，驗證者 2026-12-14 指出）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
+  另外，e2e 在機器負載高時不穩的三項（`scenario-editor.spec.ts:906` F120 已在 2026-12-14 修好，見 scenario-editor 規格 7.8；主要編輯欄的 `textOps.ts` `restore` 是同一種寫法，要不要一起改）：`plot-deck.spec.ts:109`、`floor-plan-kiin2.spec.ts`「下繪圖」（安靜時連跑 3 次都過）、`world-map.spec.ts`「自動產生世界、範本、小地圖」（通知蓋住「放大」鈕，滑鼠停在通知上時計時暫停；改版前也會，驗證者 2026-12-14 指出）；找出等待條件不夠的地方（驗證者 2026-12-13 指出）。
 - 第三批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.3、7.3）：工作台與作品陰影（Stage、PanZoomViewport 選填的 `surface="desk"`）已在 handout-maker、room-layout（工作台「跟著介面」）、world-map 試用。
   還沒做的：要不要改成預設（主控與使用者決定；建議見紀錄 3.3 的表：紙、卡、圖檔類 27 個 Stage 工具適合，這 27 個工具現有的基準圖約 61 張〔全部 52 個 Stage 工具約 117 張，D29〕；改的時候「不給」的樣子改成明確的 `surface="plain"`；疊在畫面上的透明動畫與整個畫面的 17 個先不改；PanZoomViewport 的 era-map-puzzle〔A／B 兩張紙，`sheet` 要能給兩個範圍〕、floria-veins、magic-circle、tile-map 要各自給 `sheet` 並改成只畫作品）。
 - 第四批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.4、7.4、D40～D49）：選填的新元件都做了（Section 的 `summary`、Tabs 的 `steps`＋Stepper 不再實心、
