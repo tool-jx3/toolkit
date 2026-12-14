@@ -258,7 +258,7 @@ era 的對照頁（HTML）、ZIP 類的輸出、social-post 的互動 HTML 都�
 
 ### 2.5 第五批（2026-12-14，`web/src`，基底 `d1fa8d9`）
 
-**Stage 的呼叫**（`grep -rn "<Stage[ <>]\|<Stage$" src/tools`，加上 `ui/ImageFxPreview.tsx` 的一處）：工具裡 58 處、52 個工具；`ImageFxPreview`（map-fx、screenshot-fx）1 處；元件展示頁 9 處。
+**Stage 的呼叫**（`grep -rn "<Stage[ <>]\|<Stage$" src/tools`，加上 `ui/ImageFxPreview.tsx` 的一處）：工具裡 58 處、52 個工具；`ImageFxPreview`（map-fx、screenshot-fx）1 處；元件展示頁 9 處。**用到 Stage 的工具共 53 個**：直接呼叫的 52 個，加上只經 `ImageFxPreview` 的 screenshot-fx（＝工作台的 27 個＋明寫 `desk` 的 handout-maker＋明寫素色的 25 個；第一版的 PLAN 寫成 52 個，修正輪改正，驗證者低 2）。
 `ui/CropFrame.tsx`、`LayoutCanvas.tsx`、`LayoutEditor.tsx` 只在說明的範例裡寫 `<Stage …>`（不是呼叫）。
 
 | 分類（3.3 節最後的表） | 工具 | 呼叫 | 這一批 |
@@ -597,7 +597,8 @@ KIIN 的值（工作台 `#e9ede6`／`#e7ece4` 的綠灰、點的間距 13／15�
   card-print 51→48／54→53、clue-map 57→54／28→28、crossword 45→42／24→23、id-ticket 78→74／83→81、lock-screen 38→36／28→28、review-grid 90→87／38→37、scratch-card 100→100／96→94、
   ai-fail 46→43／34→33、captcha-card 40→38／43→42、char-chart 57→54／43→42、character-select 82→78／35→35、polaroid 54→51／49→48、qr-maker 100→100／100→100、rank-chart 34→32／31→31、
   skill-card 46→43／22→21、social-post 20→19／21→21、icon-maker 45→42／33→32、token-maker 45→42／33→32、color-palette 100→100／100→100（工具自己的倍率）、collage-letter 71→67／42→40、
-  rpg-screenshot 73→69／41→39、battlemap 41→39／22→21、grid-maker 63→60／47→46、range-ruler 74→70／64→63（pair-maker、scenario-text、image-split 開頁沒有舞台）。
+  rpg-screenshot 73→69／41→39、battlemap 41→39／22→21、grid-maker 63→60／47→46、range-ruler 74→70／64→63、pair-maker 41→39／18→17（範本「雙人資料卡」）、scenario-text 96→93／41→40（填入範例）、image-split 84→78／52→51（一張 640 × 400 的圖）——後三個開頁沒有舞台，照括號裡的狀態量。
+  **1280 寬少 0～6 個百分點**（作品放不下時少 1～6：image-split 6 最多，id-ticket、character-select、collage-letter、rpg-screenshot、range-ruler 4，social-post 1 最少；放得下的 qr-maker、scratch-card 與用自己倍率的 color-palette 照舊 100%），**390 寬少 0～2**（修正輪 2026-12-14 重量，scratchpad 的 `impl-ui5a/pw/fitall.cjs`；第一版寫的「約少 2～4」不對，驗證者低 2）。
 - **工具自己的背景**只鋪在作品上：scratch-card 的作品是卡片加 2 px 的框（`CARD_BORDER`），預覽背景（白、黑、透明）鋪在這個長方形上，卡片的圓角外露出預覽背景（以前整個舞台區域都是）；
   卡片自己的陰影照舊畫在作品外面（疊在桌面上）。
 - **e2e**：icon-maker「版面：點選、拖曳與夾限…」以前從「符合畫面」縮小 3 次＝25%（1280 × 900 時符合畫面比 50% 大）；工作台的留白讓符合畫面比 50% 小，縮 3 次到 10%。
@@ -1446,7 +1447,7 @@ ai-fail、rank-chart、token-maker 開頁沒有可以匯出的內容（要先放
     所以元件展示頁現有的 3 張基準圖（預設分頁、控制項分頁）不變。
   - `ui/CropFrame.tsx`、`LayoutCanvas.tsx`、`LayoutEditor.tsx` 說明裡的 `<Stage …>` 只是用法範例，不動。
 - **D64 27 個工具**：都用預設，不用改程式；只有 card-print 的紙拿掉畫布的 `shadow-1`（工作台給紙的陰影，兩層疊在一起邊比別的工具重）。
-  「符合畫面」的倍率小一點（1280 寬約少 2～4 個百分點，3.5 節的表），是工作台留白的代價（同 handout-maker 的 98% → 93%）；作品放得下時照舊 100%（qr-maker、scratch-card 的 1280）。
+  「符合畫面」的倍率小一點（1280 寬少 0～6 個百分點、放不下時 1～6，390 寬少 0～2；3.5 節的表），是工作台留白的代價（同 handout-maker 的 98% → 93%）；作品放得下時照舊 100%（qr-maker、scratch-card 的 1280）。
   工具自己的預覽背景（clue-map 的黑白透明、scratch-card 的白黑透明、rpg-screenshot 的預設黑、scenario-text 的示意場景…）只鋪在作品上；scratch-card 的作品是卡片加 2 px 的框，
   圓角外露出預覽背景。疊在作品上的控點、熱點、選取框都在 Stage 的內容裡，點選、拖曳、縮放的座標換算沒有變（4.5 節：6 個工具的操作序列兩版逐步相同）。
 - **D65 PanZoomViewport 的預設不改**（派工）：era-map-puzzle（A／B 兩張紙，`sheet` 要先能給兩個範圍）、floria-veins、magic-circle、tile-map 要各自給 `sheet` 並把 `draw` 改成只畫作品，
