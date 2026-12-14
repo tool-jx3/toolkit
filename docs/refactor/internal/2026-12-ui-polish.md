@@ -10,6 +10,7 @@
   - 第二批（視覺基準圖一次重產）：分段選擇改成浮起的按鈕、區塊標題的層次與小標樣式；頁首的兩個小地方（群組分頁開頁時左端對齊完整的分頁、自動儲存的膠囊；群組分頁不搬位置）。
   - 第三批：工作台的點格底與作品陰影，先在 room-layout、handout-maker、world-map 試用。
   - 第四批：選填的新元件（區塊標題顯示目前的值、分頁的步驟號碼、頁首的匯出按鈕、統計小格、開頁的範本畫面；派工另加：匯出面板可以放沒有像素尺寸的檔）。
+  - 第五批（2026-12-14，使用者「推廣到建議的 27 個」）：Stage 的預設改成工作台（紙、卡、圖檔類的 27 個工具），不適合的明寫 `surface="plain"`；一起做 lock-screen 頁首的「匯出」捷徑、token-maker 區塊標題的值。
 
 ## 1. 問題
 
@@ -58,6 +59,14 @@
 - **統計小格各寫各的**：world-map 的檢查欄、cross-section 的地圖概要都是「標籤＋數字」的小格，樣子不同。
 - **沒有統一的開頁起點**：範本放在設定欄的區塊、對話框或整頁的範本一覽；第一次打開時預覽是預設的作品，看不到「做得出什麼」。
 - **匯出面板放不了沒有像素尺寸的檔**：結果卡一律寫「尺寸 寬×高 px」，放 TXT 會寫 0 × 0；era-map-puzzle 的 GM 台本只好另外放（規格 D12）。
+
+### 1.5 第五批（工作台推廣）
+
+使用者 2026-12-14 看過四批的建議後選「推廣到建議的 27 個」（TODO.md「進行中」；第六批〔選填元件的推廣〕同時另外做）：
+
+- 第三批的工作台只在 handout-maker、room-layout、world-map 試用；其他 Stage 工具的預覽照舊是棋盤格鋪滿整個舞台區域，作品的邊只是棋盤格和作品的交界。
+- D29 的建議：紙、卡、圖檔類的 27 個 Stage 工具一次改成預設；Stage 的預設改成工作台的同時，「不給」的樣子改成明確的 `surface="plain"`，不適合的工具寫出來（讀程式的人看得出哪些是刻意保留舊樣子）。
+- 派工一起交給這一批的兩件（這兩個工具本來就要重產基準圖，避免兩批同時改）：lock-screen 頁首的「匯出」捷徑（第四批 2.4 節的表：1280 × 800 開頁時匯出區只露出標題）、token-maker 區塊標題的值（D48 的建議）。
 
 ## 2. 盤點
 
@@ -246,6 +255,35 @@ era 的對照頁（HTML）、ZIP 類的輸出、social-post 的互動 HTML 都�
 （`shrink-0`），整列太寬時會凸出頁首（不會讓頁首變高）——所以「頁首不變高」以外也要看橫向有沒有凸出去。
 
 **視覺基準圖**：226 張（`41dd3c0`），有 `toHaveScreenshot` 的測試 190 個。
+
+### 2.5 第五批（2026-12-14，`web/src`，基底 `d1fa8d9`）
+
+**Stage 的呼叫**（`grep -rn "<Stage[ <>]\|<Stage$" src/tools`，加上 `ui/ImageFxPreview.tsx` 的一處）：工具裡 58 處、52 個工具；`ImageFxPreview`（map-fx、screenshot-fx）1 處；元件展示頁 9 處。
+`ui/CropFrame.tsx`、`LayoutCanvas.tsx`、`LayoutEditor.tsx` 只在說明的範例裡寫 `<Stage …>`（不是呼叫）。
+
+| 分類（3.3 節最後的表） | 工具 | 呼叫 | 這一批 |
+|---|---|---|---|
+| 紙、卡、圖檔類 | 27 個（G6、G7、G3、G1、G5、G10，見 1.5 節） | 32 處（card-print、char-chart、color-palette 各 2，id-ticket 3） | 預設（工作台），不用寫 |
+| 已經試用 | handout-maker | 1 處（`surface="desk"`） | 照舊（明寫 desk，和預設相同） |
+| 疊在畫面上的透明動畫與整個畫面 | 17 個：cutin、lyric-fx、text-fx、typewriter、speech-bubble、apng-wipe、bg-motion（2 處）、char-cutin、loading-maker、scene-transition、ui-frame、foreground-frame、geo-bloom、gif-combiner、music-frame、vhs-frame、video-anim | 18 處 | 明寫 `plain`（D61） |
+| 逐個看 | 8 個：anime-rig、bg-remover、ccfolia-cropper、line-boil、variant-manager、table-buttons（Stage）；map-fx、screenshot-fx（`ImageFxPreview`） | 6 處＋2 處 | 明寫 `plain`，建議另外寫（D62） |
+| 3.3 節沒有列到 | map-fx 的「移動路線」平面圖（`WalkPlan.tsx`）；元件展示頁 9 處 | 10 處 | 各自決定（D63） |
+
+**27 個工具開頁時的舞台**（1280 × 800 與 390 × 844，深色；pair-maker 開頁是範本一覽，scenario-text 要先有文字與圖、image-split 要先放圖，開頁沒有舞台）：
+card-print、color-palette 的配色卡、char-chart 的關係圖、id-ticket 的 SF 證件另有分頁或模式。疊在作品上的東西（LayoutEditor 的控點、clue-map 的熱點與編號、captcha-card 的格子工具列、
+social-post 的貼紙與「‹」「›」、token-maker 的提示層、range-ruler 的選取框、rank-chart 的擺放層…）都在 Stage 的內容裡，跟著作品縮放；
+27 個工具都沒有放在 Stage 外面、以舞台外框定位的浮動元件（geo-bloom 的「繪製中」是 Stage 外面的絕對定位，但它是 plain）。
+
+**工具自己的「背景」**：Stage 工具列的背景（透明、黑、白、色、圖、景）在工作台時只鋪在作品上（第三批 D24）。27 個裡另外有自己的背景設定的：clue-map（黑、白、透明，`backgrounds` 限三種）、
+scratch-card（白、黑、透明）、character-select（透明、黑、白）、collage-letter（透明、黑、白、色）、rpg-screenshot（預設黑）、scenario-text（預設示意場景）——都是 Stage 的 `background`，跟著一起只鋪在作品上。
+card-print 的紙是畫布自己的白底＋`shadow-1`（舊的「紙的陰影」）。
+
+**PanZoomViewport**：era-map-puzzle、floria-veins、magic-circle、tile-map（3.3 節「適合，但要各自給 `sheet` 並改 `draw`」）、height-board（不適合）、table-buttons 的盤面、map-editor 的校正對話框——這一批不動（派工）。
+
+**e2e 裡寫死倍率或座標的**（27 個工具的 36 份 spec，`grep -n "data-zoom\|目前縮放"`）：color-palette（工具自己的倍率，不是「符合畫面」）、icon-maker 一處（「從符合畫面縮小 3 次＝25%」）。
+其他 spec 的拖曳、點選都是用畫布或元素的 `boundingBox()` 換算，不受舞台的內距影響。
+
+**視覺基準圖**：232 張；27 個工具的 61 張（D29 的「約 61 張」）在 42 個截圖測試裡；有 `toHaveScreenshot` 的測試 188 處（195 個測試）。
 
 ## 3. 做法
 
@@ -523,6 +561,64 @@ KIIN 的值（工作台 `#e9ede6`／`#e7ece4` 的綠灰、點的間距 13／15�
 **元件展示頁**：「對話框」分頁最後多四個區塊（`sections/PolishDemo.tsx`：summary、步驟號碼與 Stepper、StatGrid、「匯出」捷徑的開關＋PNG／TXT／JSON 的匯出區），
 「範本」分頁多「開頁的範本畫面 TemplateStart」（預設收合，有「上次的作業」的開關）。都不在既有的視覺基準圖的範圍裡（預設分頁、「控制項」分頁），新增 4 張只截示範的基準圖。
 
+### 3.5 第五批（工作台推廣）
+
+**1. Stage 的預設改成工作台（`ui/Stage.tsx`；D60）**
+
+- `export type StageSurface = 'desk' | 'plain'`（`@/ui` 也匯出），`surface` 的預設 `'desk'`。`'plain'` 走以前「不給」的那一條路：舞台區域 `p-3`＋背景（或 `backgroundArea="content"` 時
+  `bg-surface-2`、背景在內容上），內容沒有 `tk-sheet`、沒有 `data-stage-sheet`——程式只改了預設值，`desk` 的判斷（`surface === 'desk'`）沒動，所以 `plain` 和以前不給時一字不差
+  （`tests/components/desk-surface.test.tsx` 的舊斷言改給 `surface: 'plain'`，在改版前的程式上也照樣通過）。
+- `ImageFxPreview`（`@/ui/imagefx`，map-fx、screenshot-fx 共用的預覽欄）加選填的 `surface`，轉給它的 Stage；不給時跟著 Stage 的預設。
+- 說明（Stage 開頭的註解、prop 的說明、DESIGN.md 4.1 的 Stage 那一列與第 1 節）寫新的預設與 `plain` 的意思。
+
+**2. 明寫 `surface="plain"` 的地方**：每一處在 `surface="plain"` 的上一行寫一句理由（JSX 屬性之間的註解），只動呼叫 Stage（或 `ImageFxPreview`）的那一個開頭標籤；
+一行寫完的呼叫（cutin、geo-bloom、map-fx 的移動路線…）由 biome 排成一行一個屬性。
+
+| 分類 | 工具（處） | 理由（程式裡的那一句） |
+|---|---|---|
+| 疊在畫面上的 17 個（D61） | cutin、lyric-fx、text-fx、typewriter、speech-bubble、apng-wipe、bg-motion（預覽、牌組預覽）、char-cutin、loading-maker、scene-transition、ui-frame、foreground-frame、geo-bloom、gif-combiner、music-frame、vhs-frame、video-anim（18） | 「素色：疊在畫面上的透明動畫或整個畫面，預覽不是一張紙（介面質感 D61）」 |
+| 逐個看的 8 個（D62） | anime-rig | 背景由工具自己控制（透明／綠幕／深色） |
+| | bg-remover | 看去背的邊與透明 |
+| | ccfolia-cropper | 看裁切範圍與框外變暗的部分 |
+| | line-boil | 看抖動的線條與透明 |
+| | variant-manager | 看差分圖的邊與透明 |
+| | table-buttons | 按鈕疊在 CCFOLIA 的盤面上，預設的深灰底是盤面的樣子 |
+| | map-fx、screenshot-fx（`ImageFxPreview`） | 舞台有自己的底色選項，看框與圖的邊 |
+| 3.3 節沒有列到（D63） | map-fx 的「移動路線」平面圖 | 和地圖演出的舞台一樣，這一批先不改 |
+| | 元件展示頁：示範動畫、G1「文字演出」、G2「轉場與動態」三處、G3 的裁切框 | 同類的工具（OBS 類、G1、G2、ccfolia-cropper）是 plain |
+
+元件展示頁的工作台示範（`DeskDemo`）：分段選擇「工作台／不給（原本）」改成「工作台／素色（原本）」，Stage 給 `'desk' | 'plain'`，PanZoomViewport 照舊給 `'desk'` 或不給；
+`ui-polish-3` 的 e2e 跟著改名。G3 的頭像版面（`LayoutView`，同 icon-maker）、「圖片」分頁的貼紙操作層（`LayoutCanvasDemo`，同 social-post）用預設的工作台。
+
+**3. 27 個工具**（D64）：都不用改程式（用 Stage 的預設），只有 card-print 的兩個預覽（卡牌、小冊子）拿掉畫布的 `shadow-1`——那是以前在棋盤格上分出紙的邊用的小陰影，
+現在紙的陰影由工作台給，兩層疊在一起時紙的邊比其他工具重。
+
+- **「符合畫面」的倍率**：四周的留白從 12 px 變成 24 px（640 px 以上）／16 px，倍率小一點。1280 × 800 與 390 × 844 開頁（深色）的倍率，改版前 → 改版後：
+  card-print 51→48／54→53、clue-map 57→54／28→28、crossword 45→42／24→23、id-ticket 78→74／83→81、lock-screen 38→36／28→28、review-grid 90→87／38→37、scratch-card 100→100／96→94、
+  ai-fail 46→43／34→33、captcha-card 40→38／43→42、char-chart 57→54／43→42、character-select 82→78／35→35、polaroid 54→51／49→48、qr-maker 100→100／100→100、rank-chart 34→32／31→31、
+  skill-card 46→43／22→21、social-post 20→19／21→21、icon-maker 45→42／33→32、token-maker 45→42／33→32、color-palette 100→100／100→100（工具自己的倍率）、collage-letter 71→67／42→40、
+  rpg-screenshot 73→69／41→39、battlemap 41→39／22→21、grid-maker 63→60／47→46、range-ruler 74→70／64→63（pair-maker、scenario-text、image-split 開頁沒有舞台）。
+- **工具自己的背景**只鋪在作品上：scratch-card 的作品是卡片加 2 px 的框（`CARD_BORDER`），預覽背景（白、黑、透明）鋪在這個長方形上，卡片的圓角外露出預覽背景（以前整個舞台區域都是）；
+  卡片自己的陰影照舊畫在作品外面（疊在桌面上）。
+- **e2e**：icon-maker「版面：點選、拖曳與夾限…」以前從「符合畫面」縮小 3 次＝25%（1280 × 900 時符合畫面比 50% 大）；工作台的留白讓符合畫面比 50% 小，縮 3 次到 10%。
+  改成先按「目前縮放…按一下回到 100%」再縮小 5 次（100 → 75 → 67 → 50 → 33 → 25），不靠符合畫面的倍率。其他 spec 都是用元素的位置換算，沒有改。
+
+**4. PanZoomViewport 的預設不改**（D65）：era-map-puzzle、floria-veins、magic-circle、tile-map 要各自給 `sheet`、把 `draw` 改成只畫作品，era 的 A／B 兩張紙要先讓 `sheet` 能給兩個範圍；
+寫進 TODO 第三批「還沒做的」。
+
+**5. lock-screen 頁首的「匯出」捷徑**（`lock-screen/Preview.tsx`；D66）：`ExportPanel` 加 `headerShortcut`（第四批 D43 的做法，旁邊寫理由）。匯出區裡有兩個分段選擇（格式、輸出），
+按了焦點在第一個（格式）選中的那一項。
+
+**6. token-maker 區塊標題的值**（`token-maker/Panels.tsx`、`strings.ts`；D67）：預設收起來的三個區塊都加 `summary`——
+
+| 區塊（分頁） | 值 | 都沒有時 |
+|---|---|---|
+| 色彩調整（圖片） | 改過的項目與值，「・」分開（例「亮度 102%・色相 -1°」；順序同滑桿：亮度、對比、飽和度、色相） | 未調整 |
+| 參考輪廓（圖片） | 參考的種類與輔助線（例「頭肩・中心十字」） | 關閉 |
+| 自訂外框與遮罩（外框） | 讀入了哪些（「外框」「遮罩」「外框・遮罩」） | 沒有 |
+
+其他 21 個區塊預設展開（使用者自己收起來才看得到值），內容多半是好幾個控制項，這一批不加（D67）。
+
 ## 4. 測試
 
 ### 4.1 第一批
@@ -781,6 +877,51 @@ KIIN 的值（工作台 `#e9ede6`／`#e7ece4` 的綠灰、點的間距 13／15�
   有 `toHaveScreenshot` 的 188 個測試不加旗標 195 passed（2.9 分鐘）。另外把 ui-polish-4 的截圖測試重產來比：`gallery-template-start-dark`、`-light` 因為 L4 有 75 個像素差 1
   （箭頭改成絕對定位後的次像素位置，同一個建置重產兩次相同，看不出差別），重產這 2 張；`gallery-polish4-*` 逐像素相同、其他基準圖沒動。根目錄的 `npm test` 通過。
 
+### 4.5 第五批（工作台推廣）
+
+- **元件**（`tests/components/desk-surface.test.tsx`，6 → 8 項）：以前「不給時和以前相同」的斷言改給 `surface: 'plain'`（舞台區域的 class 字串 `… overflow-auto p-3 checker`、內容沒有陰影與新屬性），
+  新增「不給時和 `surface="desk"` 一樣」與「`plain` 的黑色背景鋪滿舞台區域、`backgroundArea="content"` 時四周 `bg-surface-2`、內容 `checker`」。
+  **把這份測試放到改版前（`d1fa8d9`）的程式上跑**：只有「不給時是工作台」那一項失敗（預期），其他 7 項（含 `plain` 的 2 項）都通過——`plain` 和改版前不給時一字不差。
+- **e2e**（`tests/e2e/ui-polish-5.spec.ts`，新，14 項）：
+  - 深淺色各 1 項：25 個工具（27 個裡開頁就有舞台的；pair-maker 用 `?t=duo-sheet`）1280 寬——每一個舞台都是工作台（`tk-desk`、四周 24 px）、作品有 `data-stage-sheet`、陰影兩層、
+    作品在舞台區域裡、沒有橫向捲動、沒有錯誤。
+  - 明寫素色的 16 頁（疊在畫面上的 13 個、bg-remover、ccfolia-cropper、元件展示頁；開頁就有舞台的）：不是工作台、沒有作品的標記、內容沒有陰影、`p-3`。
+  - 窄畫面 390／360／320 × 深淺色 6 項：27 個工具沒有橫向捲動，舞台是工作台（四周 16 px）、舞台區域在畫面裡、作品沒有被裁掉。
+  - lock-screen：1280／1024／800／700／640／390／360／320 px 頁首和沒有捷徑時一樣高、頁首的按鈕都在畫面裡，1280 是「圖示＋匯出」；按了（平滑捲動、減少動態）焦點在「格式」選中的那一項、匯出區的開頭在畫面裡。
+  - token-maker × 深淺色：三個區塊收起來時寫「未調整」「關閉」「沒有」（描述也念得到），展開時不寫；亮度 +2、色相 −1 → 「亮度 102%・色相 -1°」；頭肩＋中心十字 →「頭肩・中心十字」；按鈕的名稱照舊是標題。
+  - 第一版的錯：lock-screen 的匯出區有兩個分段選擇，「選中的那一項」找到兩個，改成在「格式」的選項組裡找。
+- **改到的 e2e**：`ui-polish-3`（元件展示頁的選項改名「素色（原本）」）、icon-maker（先回到 100% 再縮小 5 次，3.5 節）、lock-screen「裁切：兩指捏合…（F14）」
+  ——27 個工具的第一輪 e2e 這一項失敗 1 次（中點偏 0.012），單獨重跑兩版各 6 次都通過；原因和主控在完整檢查修的 image-frame-pinch 相同（對話框的進場動畫中量了檢視區的位置），
+  照同樣的方法等動畫跑完再量。
+- **27 個工具與 lock-screen、token-maker 的整份 e2e**（36 份 spec，550 項）：
+  - 第一輪（基準圖重產前）：537 passed、13 failed——10 項是截圖（預覽換成工作台，超過 2% 的容許）；icon-maker 的倍率（改了測試）；lock-screen 的捏合（上一點）；
+    color-palette-shelf「角色的編輯視窗…」通知蓋住「完成」鈕（滑鼠停在通知上時計時暫停，和 world-map 那一項同類，色票櫃分頁沒有 Stage），單獨重跑 3 次通過。
+  - 第二輪（重產、改完測試後）：**550 passed**。
+- **用到共用層的 e2e**：ui-polish-3、ui-polish-4、ui-polish-5、元件展示頁 5 份（gallery、g1、g2、g3、obs）、`ImageFxPreview` 的 map-fx（2 份）與 screenshot-fx、明寫 `desk` 的 handout-maker、Stage 有特別選項的 scene-transition（`backgroundArea`）與 ccfolia-cropper（`dragPan`、`zoomBase`）：14 份 229 項全過。
+- **座標**（scratchpad 的 `impl-ui5a/pw/coords.cjs`）：同一串操作（位置用作品〔Stage 的內容〕的相對位置換成螢幕座標）在兩版跑，比每一步之後的狀態，1280 × 800 與 390 × 844 深色：
+  range-ruler 點 6 格（編輯的格子 (0, 0)、(−2, 0)、(1, −2)、(0, −4)、(−1, 3)、(4, 0)）、review-grid 點 4 格、character-select 點 3 個角色、icon-maker 拖 3 次版面物件＋方向鍵、
+  clue-map 畫一個矩形熱點再拖曳、captcha-card 點 4 格，**每一步兩版相同**（存的狀態、`data-layout`、選取的格子）；再按「100%」、Ctrl＋滾輪三格：8 個工具兩版都是 100 → 110。
+  開頁的「符合畫面」倍率不同（3.5 節的表），按到的是作品上的同一點。
+- **明寫素色的工具不變**（scratchpad 的 `impl-ui5a/pw/plainstyle.cjs`）：預覽區的四層（舞台外框、舞台區域、內容、內容的第一個子元素）的背景色、背景圖、背景大小與位置、內距、框、圓角、陰影、
+  外框線、捲動、class、位置與大小，1280 深色與 390 淺色 × 21 頁（疊在畫面上的 14 個：lyric-fx、text-fx、typewriter、apng-wipe、bg-motion、char-cutin、loading-maker、scene-transition、
+  ui-frame、foreground-frame、gif-combiner、music-frame、vhs-frame、geo-bloom；逐個看的 6 個：anime-rig、bg-remover、ccfolia-cropper、map-fx〔範例地圖〕、screenshot-fx〔範例圖〕、
+  table-buttons〔按鈕圖〕；元件展示頁）：3,024 個值兩版逐一相同。
+- **27 個工具 × 1280／390／360／320 × 深淺色**（scratchpad 的 `impl-ui5a/pw/survey.cjs`，216 次開頁）：沒有橫向捲動、作品都在舞台區域裡、舞台區域都在畫面裡、沒有錯誤；
+  Stage 外面以舞台定位、疊在舞台上的元素：沒有（`pw/floats.cjs`，1280／390）。1280／390 × 深淺色的預覽欄和改版前並排看過（截圖用完刪掉）。
+- **視覺基準圖**：
+  - 只用 `--update-snapshots=all` 跑 27 個工具的 42 個截圖測試（61 張），寫出來和原本不同的 60 張；color-palette-shelf-1280 只差 30 個像素（色票櫃分頁沒有 Stage，頭像的反鋸齒），
+    放回原本的；color-palette-shelf-390 逐位元組相同。所以重產 **59 張**（git 只有這 59 張）。
+  - 逐張和原本的並排看過（差異的範圍都在預覽欄的舞台裡）：舞台的棋盤格鋪滿 → 工作台＋點格、作品帶陰影、棋盤格與工具的預覽背景只在作品裡、作品小一點（倍率小 1～4 個百分點）；另外：
+    lock-screen-1280、-390 頁首多「匯出」（390 在第二行的按鈕列）；token-maker-1280、-390 設定欄收起來的「色彩調整」「參考輪廓」寫「未調整」「關閉」；
+    captcha-card-390-touch（格子的元素截圖）326 × 483 → 320 × 475（倍率小一點）；card-print-1280、token-maker-1280 的頁首「已自動儲存（時:分）」是重產當下的時間（這兩個截圖測試沒有固定時間，以前就是雜訊）。
+  - 其他基準圖：有 `toHaveScreenshot` 的 188 處（195 個測試）重產後不加旗標全過（2.8 分鐘），沒有寫出新的圖——明寫素色的工具（含 OBS 類、逐個看的 anime-rig、元件展示頁 9 張）都沒變。
+- **頁首高度的掃描**（scratchpad 的 `impl-ui5a/pw/headerscan.cjs`，同第四批，對 `d1fa8d9`）：lock-screen × 72 個寬度，頁首高度差 0、沒有新的橫向捲動（捷徑的樣子見 D66）。
+- **其他**：`npm run lint`、`npm run typecheck`（兩個 tsconfig）、`npm run build`、根目錄的 `npm test` 通過；vitest 全部 617 個檔（616 passed、1 skipped）、12,192 項通過（11 項本來就 skip）；
+  `npm run smoke:pages`（`SMOKE_PORT=9031`）105 頁全過。
+- **相似度**（`impl-ui4/scripts/similar.py`，`python3 -I`）：新增與改的程式 45 個檔、21,770 字，和 `kiin-ref/`、`upload/` 的 19 個檔比 30 字以上相同的片段：最高的 `ui-polish-5.spec.ts` 1.5%
+  （`.getBoundingClientRect();` 這類 DOM 寫法、照抄第四批 e2e 的模擬樣式），最長 33 字；`web/src` 的檔都是 0%。新的名稱（`StageSurface`、`adjustSummary`、`refSummary`、`summaryCustom`、
+  `summaryNoAdjust`、`surface="plain"`、素色、未調整）在原作都沒有；只有字串 `'plain'` 在 dual-atlas.html 出現（一般的英文字）。
+
 ## 5. 輸出不變
 
 ### 5.1 第一批
@@ -865,6 +1006,36 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
 
 建置產物會變的：共用的 CSS（新的 class）、`@/ui` 的區塊（Section、Tabs、Stepper、ExportPanel、ToolHeader、UiProvider、ProjectMenu，新的 StepNumber、StatGrid、TemplateStart、exportShortcut）、
 `@/core/storage`（startScreen）、試用的 8 個工具、元件展示頁。
+
+### 5.5 第五批（工作台推廣）
+
+改的是介面（Stage 的預設、明寫 `plain`、card-print 的畫布 class、頁首的捷徑、區塊標題的值）；store、專案檔格式、localStorage 的鍵與值、匯出的程式都沒動。
+改版前（`d1fa8d9`，`git archive` 解到 scratchpad 建置）與改版後的建置各開一次，深色、減少動態、固定 `Date` 與 `Math.random`，預設內容、按同一個按鈕下載
+（scratchpad 的 `impl-ui5a/pw/exports.cjs`）：
+
+| 工具 | 輸出 | 結果 |
+|---|---|---|
+| lock-screen | PNG（手機畫面，886,123 bytes）、專案檔 ZIP（627 bytes） | 逐位元組相同 |
+| qr-maker | PNG（3,970 bytes） | 逐位元組相同 |
+| skill-card | PNG（489,531 bytes） | 逐位元組相同 |
+| social-post | PNG（1,348,148 bytes） | 逐位元組相同 |
+| captcha-card | GIF（預設格式，189,372 bytes） | 逐位元組相同 |
+| id-ticket | PNG（184,944 bytes） | 逐位元組相同 |
+| character-select | APNG 50%（3,454,715 bytes） | 逐位元組相同 |
+| review-grid | PNG（112,195 bytes） | 逐位元組相同 |
+| char-chart | PNG（四象限，41,563 bytes） | 逐位元組相同 |
+| polaroid | PNG（114,872 bytes） | 逐位元組相同 |
+| icon-maker | PNG（65,809 bytes） | 逐位元組相同 |
+| crossword | PNG（題目，317,558 bytes） | 逐位元組相同 |
+| battlemap | PNG（356,233 bytes） | 逐位元組相同 |
+| grid-maker | PNG（61,492 bytes）、專案檔 JSON（1,130 bytes） | 逐位元組相同 |
+| range-ruler | PNG（39,582 bytes） | 逐位元組相同 |
+| collage-letter | PNG（230,355 bytes） | 逐位元組相同 |
+
+16 個工具 18 個檔都逐位元組相同；做完這些步驟後的 localStorage 的鍵 16 個工具都和改版前相同（token-maker 的區塊標題的值、lock-screen 的捷徑沒有新的鍵）。
+ai-fail、rank-chart、token-maker 開頁沒有可以匯出的內容（要先放照片、圖），沒有比；card-print 的 PDF 有建立時間。
+
+建置產物會變的：`@/ui` 的 Stage、ImageFxPreview、`@/ui/imagefx` 的區塊，27 個工具（預覽的 class）、明寫 `plain` 的工具（多一個屬性）、lock-screen、token-maker、元件展示頁。
 
 ## 6. 驗證紀錄（驗證者填）
 
@@ -1248,3 +1419,43 @@ ProjectMenu、GroupTabs、Eyebrow）、元件展示頁、height-board。
   - 沒有像素尺寸的檔：是 API，沒有預設可改；以後有 TXT、JSON 輸出的工具直接用。
 - **D49 用詞**（DESIGN.md 第 5 節）：目前的值（區塊標題的 summary；說明裡）、步驟號碼、開頁的範本畫面（開頁畫面）、空白開始、用預設值開始、開啟專案檔…、上次的作業、回到上次的作業、
   「（M/D HH:MM 重設之前）」、前往匯出區（頁首「匯出」捷徑的名稱）、摘要小格（StatGrid）。
+
+### 8.5 第五批（工作台推廣）
+
+（第四批用 D40～D49；第五批從 D60 起，第六批從 D80 起。）
+
+- **D60 Stage 的預設改成工作台，`surface="plain"` 是以前的樣子**：使用者 2026-12-14「推廣到建議的 27 個」。照 D29 的做法：預設 `'desk'`，「不給」的舊樣子改名 `'plain'`（素色），
+  不適合的工具明寫並寫理由——讀程式的人看得出哪些是刻意保留、哪些是用預設。`plain` 的程式路徑和以前不給時是同一條（只改了預設值），所以明寫 `plain` 的工具畫面一個像素都不變
+  （21 頁計算樣式逐元素相同、195 個截圖測試不加旗標全過，4.5 節）。新的 Stage 呼叫不寫 `surface` 就是工作台；要素色的工具自己寫。
+  `ImageFxPreview` 加 `surface`（轉給它的 Stage），讓 map-fx、screenshot-fx 在呼叫的地方明寫。元件展示頁的工作台示範的選項改叫「素色（原本）」。
+- **D61 疊在畫面上的 17 個明寫素色**：cutin、lyric-fx、text-fx、typewriter、speech-bubble、apng-wipe、bg-motion、char-cutin、loading-maker、scene-transition、ui-frame、foreground-frame、
+  geo-bloom、gif-combiner、music-frame、vhs-frame、video-anim。理由同 3.3 節：預覽的 16:9 是整個畫面（OBS、CCFOLIA 的疊加、轉場），不是一張紙；常切到示意場景、背景圖看疊在真實背景上的樣子，
+  四周多一圈有點格、有陰影的桌面會影響判斷字與邊的對比；scene-transition 本來就是「背景只在內容裡」。
+- **D62 逐個看的 8 個：這一批明寫素色，建議**（主控與使用者決定；暫時的建置把它們換成工作台〔看完還原、重新建置〕，1280／390 × 深淺色和素色並排看過，scratchpad 的 `impl-ui5a/pw/look8.cjs`；截圖看完刪掉）：
+  - **建議改成工作台**：bg-remover（去背後的透明範圍和圖的邊界分得清楚：素色時棋盤格鋪滿整個舞台，看不出圖到哪裡為止；放大、平移時照常）、
+    line-boil（一張插畫，和 G3 的頭像、棋子同類）、variant-manager（差分圖的邊界清楚，背景選項只有透明、黑、白）、
+    ccfolia-cropper（圖的範圍清楚，裁切框與框外變暗的部分照舊在圖上；**臉部對齊模式**〔`FacePreview`，舞台的大小是臉部版面〕要另外看過再改）。
+  - **建議不改**：anime-rig（背景由工具控制：透明、綠幕給 OBS 去背、深色；預覽是要被擷取的畫面，桌面與陰影會進到擷取裡；這一次沒有 PSD 沒看到預覽）、
+    table-buttons（預設的深灰底是 CCFOLIA 的盤面，改成工作台後只剩按鈕四角一點深灰，看不出放在盤面上的樣子）、
+    map-fx、screenshot-fx（輸出是整個畫面的影片，和轉場類一樣；編輯時常放大到框裡，桌面也看不到；`ImageFxPreview` 自己有底色選項）。
+- **D63 3.3 節沒有列到的 Stage**：
+  - handout-maker：照舊明寫 `surface="desk"`（第三批試用時寫的，和預設相同，不動）。
+  - map-fx 的「移動路線」平面圖（`WalkPlan.tsx`，第二批的 3D 走廊的平面圖）：素色，和同一個工具的舞台一樣，跟著 D62 的決定一起改。
+  - 元件展示頁：示範動畫（預設分頁；骰子落下的透明動畫，同 OBS 類；實作者照這個組合寫動畫工具）、G1「文字演出」、G2「轉場與動態」三處（轉場、圖片動態、版面吸附）、
+    G3 的裁切框（同 ccfolia-cropper）是素色；G3 的頭像版面（同 icon-maker）、「圖片」分頁的貼紙操作層（同 social-post）用預設的工作台；工作台示範可以切換。
+    所以元件展示頁現有的 3 張基準圖（預設分頁、控制項分頁）不變。
+  - `ui/CropFrame.tsx`、`LayoutCanvas.tsx`、`LayoutEditor.tsx` 說明裡的 `<Stage …>` 只是用法範例，不動。
+- **D64 27 個工具**：都用預設，不用改程式；只有 card-print 的紙拿掉畫布的 `shadow-1`（工作台給紙的陰影，兩層疊在一起邊比別的工具重）。
+  「符合畫面」的倍率小一點（1280 寬約少 2～4 個百分點，3.5 節的表），是工作台留白的代價（同 handout-maker 的 98% → 93%）；作品放得下時照舊 100%（qr-maker、scratch-card 的 1280）。
+  工具自己的預覽背景（clue-map 的黑白透明、scratch-card 的白黑透明、rpg-screenshot 的預設黑、scenario-text 的示意場景…）只鋪在作品上；scratch-card 的作品是卡片加 2 px 的框，
+  圓角外露出預覽背景。疊在作品上的控點、熱點、選取框都在 Stage 的內容裡，點選、拖曳、縮放的座標換算沒有變（4.5 節：6 個工具的操作序列兩版逐步相同）。
+- **D65 PanZoomViewport 的預設不改**（派工）：era-map-puzzle（A／B 兩張紙，`sheet` 要先能給兩個範圍）、floria-veins、magic-circle、tile-map 要各自給 `sheet` 並把 `draw` 改成只畫作品，
+  寫在 TODO 第三批「還沒做的」；height-board 不適合（盤面永遠填滿畫面）。
+- **D66 lock-screen 頁首的「匯出」捷徑**：匯出區在預覽欄的下面（1280 × 800 開頁只露出標題，第四批 2.4 節的表），照第四批 D43 給 `headerShortcut`。
+  600～1280 每 10 px 與 390／360／320（72 個寬度）頁首高度和改版前差 0、沒有新的橫向捲動；完整 63、只有圖示 6（600、680～710、320 px）、不顯示 3（650～670 px）；
+  680～740 px 有 6 個寬度膠囊因為捷徑變成一行字（捷徑優先，D43）。開頁還沒改設定時量的；斷點會跟著膠囊的字變（D43）。匯出區裡有兩個分段選擇，焦點在第一個（格式）。
+- **D67 token-maker 區塊標題的值**：預設收起來的三個區塊（色彩調整、參考輪廓、自訂外框與遮罩）都加——收起來時才看得到值，預設收起來的區塊是最需要的；
+  值短（改過的項目、種類與輔助線、讀入了什麼），都沒有時寫「未調整」「關閉」「沒有」，一眼看得出有沒有動過。其他 21 個區塊預設展開（使用者自己收起來才看得到），
+  多半是好幾個控制項（外框樣式、名字、徽章、光照…），要寫值得先決定寫哪一個，這一批不加。派工舉的「邊框、陰影」這類設定在 token-maker 是「外框樣式」區塊與「出框」區塊裡的「陰影」滑桿，都在預設展開的區塊裡。
+- **D68 用詞**：素色（Stage 的 `surface="plain"`；程式的說明、元件展示頁的選項「素色（原本）」；DESIGN.md 第 5 節）。token-maker 的值「未調整」「關閉」「沒有」、「・」分開，
+  照 vhs-frame（第四批）的「關閉」。
