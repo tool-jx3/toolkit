@@ -18,6 +18,7 @@ export * from './idb';
 export * from './pending';
 export * from './pendingHooks';
 export * from './project';
+export * from './startScreen';
 
 export interface ToolState<T> {
   data: T;

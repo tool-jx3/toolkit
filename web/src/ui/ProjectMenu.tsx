@@ -9,7 +9,15 @@
  */
 import { ChevronDown, FolderOpen, RotateCcw, Save } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { downloadBytes, downloadText, fileNameWithExt, pickFiles, readAsBytes } from '@/core/files';
 import { PENDING_STALLED_NOTICE, type PendingWork, pageImageSaves } from '@/core/storage/pending';
 import {
@@ -165,6 +173,17 @@ export interface ProjectMenuProps<T> {
    */
   pending?: PendingWork;
   className?: string;
+  /**
+   * 從選單以外打開「開啟專案檔…」（例：開頁畫面的「開啟專案檔」按鈕；2026-12-13 介面質感第四批）。
+   * 不給時和以前一樣。
+   */
+  ref?: Ref<ProjectMenuHandle>;
+}
+
+/** ProjectMenu 的 ref：從選單以外做選單的事 */
+export interface ProjectMenuHandle {
+  /** 和選單的「開啟專案檔…」相同（確認、選檔、讀檔、通知都一樣） */
+  openFile: () => void;
 }
 
 const itemClass =
@@ -300,6 +319,7 @@ export function ProjectMenu<T>({
   onForeignFile,
   pending,
   className,
+  ref,
 }: ProjectMenuProps<T>) {
   const confirm = useConfirm();
   const toast = useToast();
@@ -464,6 +484,8 @@ export function ProjectMenu<T>({
       else toast({ title: '已重設' });
     }
   };
+
+  useImperativeHandle(ref, () => ({ openFile: () => void open() }));
 
   const statusRef = useRef<HTMLSpanElement>(null);
   useStatusPillFit(statusRef);

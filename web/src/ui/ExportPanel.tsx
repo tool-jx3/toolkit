@@ -20,6 +20,11 @@
  * （不傳 baseSize）也請照樣傳自己存的倍率（social-post 的做法）。傳了假的倍率（例如 1）時，ExportPanel 會在換格式時
  * 交回尺寸欄藏起來之前的倍率，切回 PNG 不會變成 100%（2026-12 共用層小修；頁面重新載入後還沒看過尺寸欄時做不到）。
  *
+ * 介面質感第四批（2026-12-13，選填，不給時行為與標記不變）：
+ * - headerShortcut：把匯出區登記到 UiProvider，頁首出現「匯出」捷徑（按了捲到這裡、焦點放在第一個控制項；exportShortcut.tsx）。
+ * - 沒有像素尺寸的檔（TXT、JSON、ZIP…）：格式給 `sized: false` 時不顯示「尺寸」欄；結果卡不顯示尺寸（輸出不給 width／height
+ *   也一樣），預覽格放檔案類型的圖示，照舊顯示大小。
+ *
  * 這一頁還有剛加進來、還在背景存的圖時（`@/core/storage` 的 `pageImageSaves()`：選檔、拖放、貼上、套用裁切之後），
  * 匯出前先等它（進度顯示「圖片處理中」；等的是拖放區收的字型、音檔時寫「字型處理中」「音檔處理中」，`pendingWaitLabel`），
  * 等完用下一次畫面更新的 onExport（工具的閉包換成加圖後的那一份）；
@@ -33,7 +38,16 @@
  *     onExport={(s, { signal, onProgress }) => exportAnimation(source, { ...s, signal, onProgress })}
  *   />
  */
-import { Download, FileArchive, Minimize2, TriangleAlert, X } from 'lucide-react';
+import {
+  Download,
+  File,
+  FileArchive,
+  FileCode,
+  FileText,
+  Minimize2,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
 import {
   type ReactNode,
   type Ref,
@@ -63,6 +77,7 @@ import { type AnimationExportFormat, EXPORT_FORMATS } from '@/core/timeline/expo
 import { estimateExport } from '@/core/timeline/sampling';
 import { Button, buttonClass, IconButton } from './Button';
 import { cn, SECTION_TITLE_CLASS } from './cn';
+import { useExportShortcutRegistration } from './exportShortcut';
 import { Field } from './Field';
 import { NumberInput } from './NumberInput';
 import { Segmented } from './Segmented';
@@ -90,6 +105,11 @@ export interface ExportFormatOption {
    * （原因沒提到格式名稱時，前面加「<label>：」）。
    */
   disabledReason?: string;
+  /**
+   * false：沒有像素尺寸的檔（TXT、JSON、ZIP…）——不顯示「尺寸」欄，結果卡不顯示尺寸。
+   * 不給（預設 true）時和以前一樣（2026-12-13 介面質感第四批）。
+   */
+  sized?: boolean;
 }
 
 export interface ExportSettings {
@@ -108,8 +128,9 @@ export interface ExportSettings {
 export interface ExportOutput {
   blob: Blob;
   fileName: string;
-  width: number;
-  height: number;
+  /** 像素尺寸（結果卡顯示「尺寸」）；沒有像素尺寸的檔（TXT、JSON…）不給（2026-12-13 起可以不給） */
+  width?: number;
+  height?: number;
   /** 影格數（實際存進檔案的；動畫才有） */
   frames?: number;
   storedFrames?: number;
@@ -198,6 +219,11 @@ export interface ExportPanelProps {
   resetKey?: unknown;
   title?: string;
   className?: string;
+  /**
+   * 在頁首放「匯出」捷徑（ToolShell 裡；按了捲到這個匯出區、焦點放在第一個控制項）。一頁有好幾個匯出區時給一個就好。
+   * 不給時和以前一樣（2026-12-13 介面質感第四批）。
+   */
+  headerShortcut?: boolean;
 }
 
 export interface ExportPanelHandle {
@@ -285,8 +311,8 @@ type Status =
   | { kind: 'idle' }
   | { kind: 'running'; ratio: number; label: string }
   | { kind: 'error'; message: string }
-  | { kind: 'done'; output: ExportOutput; url: string }
-  | { kind: 'batch'; batch: ExportBatchOutput; urls: string[] };
+  | { kind: 'done'; output: ExportOutput; url: string; sized: boolean }
+  | { kind: 'batch'; batch: ExportBatchOutput; urls: string[]; sized: boolean };
 
 export function ExportPanel({
   formats,
@@ -318,6 +344,7 @@ export function ExportPanel({
   pixelBudget = null,
   fpsInput = null,
   resetKey,
+  headerShortcut = false,
 }: ExportPanelProps) {
   const firstEnabled = formats.find((f) => !f.disabled) ?? formats[0];
   const [inner, setInner] = useState<ExportSettings>(() => ({
@@ -336,7 +363,9 @@ export function ExportPanel({
    * 藏起來時工具真的改了倍率（開專案檔、重設），收到的不是 hidden，照收到的交回。
    */
   const scaleMemo = useRef<{ shown: number; hidden: number | null } | null>(null);
-  const scaleShown = !!baseSize;
+  const fmt = formats.find((f) => f.id === s.format) ?? firstEnabled;
+  /* 尺寸欄看得到：有原始尺寸、而且格式有像素尺寸（sized 不是 false） */
+  const scaleShown = !!baseSize && fmt?.sized !== false;
   useLayoutEffect(() => {
     if (scaleShown) scaleMemo.current = { shown: s.scale, hidden: null };
     else if (scaleMemo.current && scaleMemo.current.hidden === null)
@@ -358,7 +387,6 @@ export function ExportPanel({
     if (!settings) setInner(next);
     onSettingsChange?.(next);
   };
-  const fmt = formats.find((f) => f.id === s.format) ?? firstEnabled;
   const fpsList = useMemo(
     () => fpsOptions.filter((v) => !fmt?.maxFps || v <= fmt.maxFps),
     [fpsOptions, fmt],
@@ -410,6 +438,11 @@ export function ExportPanel({
     setStatus((st) => (st.kind === 'done' || st.kind === 'batch' ? { kind: 'idle' } : st));
     setShrinkNote(null);
   }, [resetKey]);
+
+  /* 頁首的「匯出」捷徑：登記這個匯出區（不給 headerShortcut 時什麼都不做） */
+  const sectionRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useExportShortcutRegistration(headerShortcut, sectionRef, headingRef);
 
   const est = estimate ? estimateExport(estimate) : null;
   const overBudget = !!(est && pixelBudget && est.pixels > pixelBudget.max);
@@ -463,11 +496,11 @@ export function ExportPanel({
       if (isBatch(output)) {
         const urls = output.files.map((o) => URL.createObjectURL(o.blob));
         urlRef.current = urls;
-        setStatus({ kind: 'batch', batch: output, urls });
+        setStatus({ kind: 'batch', batch: output, urls, sized: f.sized !== false });
       } else {
         const url = URL.createObjectURL(output.blob);
         urlRef.current = [url];
-        setStatus({ kind: 'done', output, url });
+        setStatus({ kind: 'done', output, url, sized: f.sized !== false });
       }
       onResult?.(output);
     } catch (e) {
@@ -541,22 +574,31 @@ export function ExportPanel({
       return !!abort.current;
     },
   }));
-  const outSize = baseSize
-    ? {
-        width: Math.max(1, Math.round(baseSize.width * s.scale)),
-        height: Math.max(1, Math.round(baseSize.height * s.scale)),
-      }
-    : null;
+  const outSize =
+    baseSize && scaleShown
+      ? {
+          width: Math.max(1, Math.round(baseSize.width * s.scale)),
+          height: Math.max(1, Math.round(baseSize.height * s.scale)),
+        }
+      : null;
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby={titleId}
       className={cn(
         'flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-surface p-3',
+        /* 捷徑捲過來時不躲在固定的頁首（寬畫面約 49 px）底下 */
+        headerShortcut && 'scroll-mt-16',
         className,
       )}
     >
-      <h2 id={titleId} className={cn('m-0', SECTION_TITLE_CLASS)}>
+      <h2
+        ref={headingRef}
+        id={titleId}
+        className={cn('m-0', SECTION_TITLE_CLASS)}
+        tabIndex={headerShortcut ? -1 : undefined}
+      >
         {title}
       </h2>
       <Field label="格式" hint={formatHint(formats, fmt)}>
@@ -758,6 +800,7 @@ export function ExportPanel({
         <ResultCard
           output={status.output}
           url={status.url}
+          sized={status.sized}
           limit={limit}
           sizeWarningBytes={sizeWarningBytes}
           sizeWarningHint={sizeWarningHint}
@@ -834,6 +877,7 @@ export function ExportPanel({
                 <ResultCard
                   output={f}
                   url={status.urls[i]}
+                  sized={status.sized}
                   limit={limit}
                   sizeWarningBytes={sizeWarningBytes}
                   sizeWarningHint={sizeWarningHint}
@@ -847,10 +891,19 @@ export function ExportPanel({
   );
 }
 
+/** 沒有像素尺寸的檔的圖示（文字、網頁與程式、壓縮檔、其他） */
+function fileIcon(type: string) {
+  if (/^text\/(plain|csv|markdown)/.test(type)) return FileText;
+  if (/html|json|xml|javascript|css/.test(type)) return FileCode;
+  if (/zip|compressed|archive/.test(type)) return FileArchive;
+  return File;
+}
+
 /** 一個檔案的結果卡：預覽、檔名、大小（與用途上限）、尺寸、影格、資訊列、大小提醒、下載 */
 function ResultCard({
   output,
   url,
+  sized,
   limit,
   sizeWarningBytes,
   sizeWarningHint,
@@ -859,6 +912,8 @@ function ResultCard({
 }: {
   output: ExportOutput;
   url: string;
+  /** 格式有像素尺寸（sized 不是 false）：沒有時不顯示尺寸，預覽格放檔案類型的圖示 */
+  sized: boolean;
   limit: { bytes: number; label?: string } | null;
   sizeWarningBytes: number;
   sizeWarningHint?: ReactNode;
@@ -867,6 +922,9 @@ function ResultCard({
 }) {
   const size = output.blob.size;
   const over = !!limit && size > limit.bytes;
+  /* 尺寸：格式有像素尺寸、輸出也給了寬高才顯示（以前一律顯示） */
+  const dims = sized && output.width !== undefined && output.height !== undefined;
+  const Icon = sized ? FileArchive : fileIcon(output.blob.type);
   return (
     <div
       data-testid="export-result"
@@ -876,7 +934,7 @@ function ResultCard({
         {IMAGE_TYPES.test(output.blob.type) ? (
           <img src={url} alt="匯出結果預覽" className="max-h-full max-w-full object-contain" />
         ) : (
-          <FileArchive aria-hidden className="size-8 text-muted" />
+          <Icon aria-hidden className="size-8 text-muted" />
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -909,10 +967,14 @@ function ResultCard({
               </dd>
             </>
           ) : null}
-          <dt>尺寸</dt>
-          <dd className="m-0 tabular-nums">
-            {output.width}×{output.height} px
-          </dd>
+          {dims ? (
+            <>
+              <dt>尺寸</dt>
+              <dd className="m-0 tabular-nums">
+                {output.width}×{output.height} px
+              </dd>
+            </>
+          ) : null}
           {output.frames !== undefined && output.frames > 1 ? (
             <>
               <dt>影格</dt>

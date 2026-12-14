@@ -195,6 +195,7 @@ export function ExportArea({ exportRef }: { exportRef?: RefObject<ExportPanelHan
   return (
     <ExportPanel
       ref={exportRef}
+      headerShortcut
       formats={formats}
       settings={settings}
       onSettingsChange={(next) => {

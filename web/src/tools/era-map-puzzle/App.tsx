@@ -4,7 +4,7 @@
  *
  * 版面：設定欄四個分頁（出題、地點、地圖、故事）；預覽欄是可以拖曳地點牌的 A、B 兩張地圖、檢算、試玩、匯出、GM 台本。
  */
-import { FileQuestion, Map as MapIcon, MapPin, Redo2, ScrollText, Undo2 } from 'lucide-react';
+import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { importAssetFiles } from '@/core/assets';
 import { downloadBytes, downloadText } from '@/core/files';
@@ -130,13 +130,15 @@ function Settings() {
   return (
     <Tabs<TabId>
       aria-label={S.tabs.aria}
+      steps
       value={current}
       onValueChange={(v) => patchView({ tab: v })}
       items={[
-        { value: 'puzzle', label: S.tabs.puzzle, icon: <FileQuestion />, content: <PuzzleTab /> },
-        { value: 'places', label: S.tabs.places, icon: <MapPin />, content: <PlacesTab /> },
-        { value: 'map', label: S.tabs.map, icon: <MapIcon />, content: <MapTab /> },
-        { value: 'story', label: S.tabs.story, icon: <ScrollText />, content: <StoryTab /> },
+        /* 照順序做的四步：分頁前面是步驟號碼（介面質感第四批；以前是各分頁的圖示） */
+        { value: 'puzzle', label: S.tabs.puzzle, content: <PuzzleTab /> },
+        { value: 'places', label: S.tabs.places, content: <PlacesTab /> },
+        { value: 'map', label: S.tabs.map, content: <MapTab /> },
+        { value: 'story', label: S.tabs.story, content: <StoryTab /> },
       ]}
     />
   );

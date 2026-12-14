@@ -2,10 +2,18 @@
  * 可收合的區塊（Radix Collapsible）。設定面板的第二層。
  * persistKey 有給時，展開狀態會記在 localStorage。
  * 標題 14 px、700（`SECTION_TITLE_CLASS`；2026-12-13 介面質感第二批，以前 13 px、600），和欄位標籤（13 px、500）分得出來。
+ *
+ * 目前的值（`summary`，選填；2026-12-13 介面質感第四批）：**收起來時**標題列右邊顯示一小段目前的值（例：「1280 × 720 px」
+ * 「3 個角色」「關閉」），不必展開就知道狀態。展開時不顯示（值就在下面的控制項裡，標題列留給標題與按鈕）。
+ * - 標題優先：寬度不夠時先截斷 summary（「…」），標題照舊（只有標題本身放不下時才截斷，和以前一樣）；不換行、標題列不變高。
+ * - 全文：summary 是字串或數字時當滑鼠提示（`title`），也可以用 `summaryText` 指定；螢幕閱讀器從按鈕的描述
+ *   （`aria-describedby`）念全文——按鈕的名稱照舊是標題（值改變時名稱不跟著變，語音操作、測試用標題就找得到）。
+ * - 數字用等寬字（`tabular-nums`）；要徽章的樣子時放 `<SizeBadge>`。
+ * 不給時標記與 class 和以前一樣。
  */
 import { ChevronRight } from 'lucide-react';
 import { Collapsible } from 'radix-ui';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { cn, SECTION_TITLE_CLASS } from './cn';
 
 export interface SectionProps {
@@ -22,6 +30,13 @@ export interface SectionProps {
   persistKey?: string;
   /** 不能收合（一直展開） */
   fixed?: boolean;
+  /**
+   * 收起來時標題列右邊顯示的目前的值（例：「1280 × 720 px」「3 個角色」「關閉」）。展開時不顯示；
+   * 空字串、null、false 也不顯示。字串或數字時也是滑鼠提示的全文。
+   */
+  summary?: ReactNode;
+  /** summary 的全文（滑鼠提示；summary 不是字串、數字時用，例如放了 SizeBadge） */
+  summaryText?: string;
   className?: string;
 }
 
@@ -45,10 +60,15 @@ export function Section({
   onOpenChange,
   persistKey,
   fixed,
+  summary,
+  summaryText,
   className,
 }: SectionProps) {
   const [inner, setInner] = useState(() => readPersisted(persistKey, defaultOpen));
   const isOpen = fixed ? true : (open ?? inner);
+  const summaryId = useId();
+  const showSummary =
+    !isOpen && summary !== undefined && summary !== null && summary !== false && summary !== '';
   const setOpen = (v: boolean) => {
     if (fixed) return;
     setInner(v);
@@ -76,12 +96,33 @@ export function Section({
               'group -mx-1 flex min-w-0 flex-1 items-center gap-1.5 rounded-sm px-1 py-0.5 text-left hover:text-accent',
               SECTION_TITLE_CLASS,
             )}
+            aria-describedby={showSummary ? summaryId : undefined}
           >
             <ChevronRight
               aria-hidden
               className="size-4 shrink-0 text-muted transition-transform group-data-[state=open]:rotate-90"
             />
             <span className="truncate">{title}</span>
+            {showSummary ? (
+              /*
+               * 標題優先：summary 的寬度從 0 起算、只拿剩下的空間（flex: 1 1 0），放不下時截斷；標題（flex: 0 1 auto）只有自己
+               * 放不下時才縮。aria-hidden：全文給按鈕的描述（aria-describedby 指到這裡，隱藏的也會念），名稱照舊是標題
+               */
+              <span
+                id={summaryId}
+                aria-hidden
+                title={
+                  summaryText ??
+                  (typeof summary === 'string' || typeof summary === 'number'
+                    ? String(summary)
+                    : undefined)
+                }
+                data-section-summary=""
+                className="min-w-0 flex-1 truncate text-right text-xs font-normal text-muted tabular-nums"
+              >
+                {summary}
+              </span>
+            ) : null}
           </Collapsible.Trigger>
         )}
         {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}

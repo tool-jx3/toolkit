@@ -606,6 +606,8 @@ export const S = {
     players: '給玩家（ZIP）',
     playersDesc:
       'A、B 各一包：自己的地圖 PNG＋HTML（可以放大、點牌看內容、看提示、輸入號碼開鎖）。號碼鎖只是演出，不是保密。',
+    script: 'GM 台本（TXT）',
+    scriptDesc: '純文字的 GM 台本（和下面「GM 台本」區塊下載的相同）。GM 專用。',
     after: '對照頁（HTML）',
     afterDesc: '解開之後給兩人一起看：兩個時代疊在一起或並排，可以標出路線，附兩人的結局。',
     uv: 'UV 版地圖（PNG）',

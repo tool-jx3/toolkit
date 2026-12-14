@@ -5,7 +5,7 @@
  * - useUi：目前的工具、選取、正在畫的東西、狀態列訊息、分頁（不儲存）。
  */
 import { create } from 'zustand';
-import { createPreviewStore, createToolStore } from '@/core/storage';
+import { createPreviewStore, createStartScreen, createToolStore } from '@/core/storage';
 import type { Draft, SnapMarker, ToolId } from './editorDraw';
 import type { ExportFormatId } from './exportRules';
 import type { AlignReference } from './layout';
@@ -33,6 +33,12 @@ export const useProject = createToolStore<McProject>(TOOL_ID, initial.project, {
   version: 1,
   historyLimit: 60,
 });
+
+/**
+ * 開頁的範本畫面（介面質感第四批，規格 D 項）：第一次造訪、「新的空白魔法陣」之後在預覽區顯示；選範本、空白的畫布、開檔、
+ * 回到上次的作業，或改了作品就關掉（localStorage `trpg-toolkit:start:magic-circle`）
+ */
+export const startScreen = createStartScreen(useProject);
 
 export interface Prefs {
   /** 播放頭（秒） */

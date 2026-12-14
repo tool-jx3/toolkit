@@ -101,6 +101,7 @@ export function ExportArea() {
   return (
     <>
       <ExportPanel
+        headerShortcut
         formats={animationFormats(['apng', 'webp', 'gif'], { webpSupported: webp })}
         settings={panelSettings}
         onSettingsChange={(next) =>

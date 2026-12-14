@@ -5,10 +5,15 @@
  * 用滑鼠點分頁時，先讓目前有焦點的輸入欄（input、textarea、select、contenteditable；不在分頁列裡的）失去焦點，
  * 再交給 Radix 切換：Radix 在 mousedown 就換掉內容，欄位被卸載時瀏覽器不送 blur，欄位的 onBlur（例如結束「從進入到離開算一步」
  * 的復原手勢）就不會跑（pl-profile 驗證後修正，2026-10）。鍵盤切換時焦點本來就在分頁上，不受影響。
+ *
+ * 步驟號碼（`steps`，選填；2026-12-13 介面質感第四批）：分頁是「照順序做」的步驟時（例：出題 → 地點 → 地圖 → 故事），
+ * 每個分頁前面加 1、2、3…（`StepNumber`：目前的分頁主色字、主色細框；其他灰字、灰框；不是實心）。號碼取代圖示的位置，
+ * `aria-hidden`（順序已經是分頁在清單裡的位置）。不給時和以前一樣。
  */
 import { Tabs as T } from 'radix-ui';
 import type { ReactNode } from 'react';
 import { cn } from './cn';
+import { STEP_NUMBER_CLASS, STEP_NUMBER_STATE } from './StepNumber';
 
 export interface TabItem<V extends string = string> {
   value: V;
@@ -29,7 +34,22 @@ export interface TabsProps<V extends string = string> {
   keepMounted?: boolean;
   className?: string;
   listClassName?: string;
+  /**
+   * 照順序做的分頁：每個分頁前面加步驟號碼（1 起算；目前的分頁是主色）。號碼取代圖示（給了 icon 也不顯示）。
+   * 不給時和以前一樣（2026-12-13 介面質感第四批）。
+   */
+  steps?: boolean;
 }
+
+/**
+ * 分頁的步驟號碼：平常是「還沒到」的灰字灰框，所在的分頁是目前的（Radix 的 `data-state=active`）時換成主色字、主色框、粗體
+ * （用 CSS 跟著分頁的狀態，受控、不受控的 Tabs 都一樣）
+ */
+const STEP_TAB_CLASS = cn(
+  STEP_NUMBER_CLASS.sm,
+  STEP_NUMBER_STATE.todo,
+  '[[data-state=active]>&]:border-accent [[data-state=active]>&]:font-bold [[data-state=active]>&]:text-accent',
+);
 
 /** 分頁列以外、有焦點的輸入欄先失去焦點（讓它的 onBlur 在被卸載之前跑完） */
 export function blurFieldBeforeTabSwitch(trigger: HTMLElement): void {
@@ -48,6 +68,7 @@ export function Tabs<V extends string = string>({
   keepMounted,
   className,
   listClassName,
+  steps,
   ...rest
 }: TabsProps<V>) {
   return (
@@ -61,7 +82,7 @@ export function Tabs<V extends string = string>({
         aria-label={rest['aria-label']}
         className={cn('flex shrink-0 flex-wrap gap-x-1 border-b border-border', listClassName)}
       >
-        {items.map((it) => (
+        {items.map((it, i) => (
           <T.Trigger
             key={it.value}
             value={it.value}
@@ -74,7 +95,11 @@ export function Tabs<V extends string = string>({
               'hover:text-fg data-[state=active]:border-accent data-[state=active]:text-fg disabled:opacity-40 [&_svg]:size-4',
             )}
           >
-            {it.icon ? (
+            {steps ? (
+              <span aria-hidden data-step={i + 1} className={STEP_TAB_CLASS}>
+                {i + 1}
+              </span>
+            ) : it.icon ? (
               <span aria-hidden className="inline-flex">
                 {it.icon}
               </span>

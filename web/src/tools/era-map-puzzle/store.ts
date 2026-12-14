@@ -56,13 +56,23 @@ export type TabId = 'puzzle' | 'places' | 'map' | 'story';
 export const TAB_IDS: readonly TabId[] = ['puzzle', 'places', 'map', 'story'];
 export type ShowMode = 'both' | 'a' | 'b';
 export const SHOW_MODES: readonly ShowMode[] = ['both', 'a', 'b'];
-export type ExportFormatId = 'sheets' | 'answer' | 'players' | 'after' | 'bundle' | 'uv' | 'rooms';
+export type ExportFormatId =
+  | 'sheets'
+  | 'answer'
+  | 'players'
+  | 'after'
+  | 'bundle'
+  | 'script'
+  | 'uv'
+  | 'rooms';
 export const EXPORT_FORMATS: readonly ExportFormatId[] = [
   'sheets',
   'answer',
   'players',
   'after',
   'bundle',
+  /* GM 台本（TXT）：2026-12-13 介面質感第四批起匯出區也放（規格 D12 修訂） */
+  'script',
   'uv',
   'rooms',
 ];

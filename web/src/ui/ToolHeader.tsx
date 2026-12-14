@@ -1,10 +1,13 @@
 /**
  * 工具頁首：← TRPG Toolkit（回首頁）、工具名、群組分頁、右側動作（說明、快捷鍵、深淺色＋工具自己的按鈕）。
+ * 匯出區登記了頁首的捷徑（ExportPanel 的 `headerShortcut`）時，工具自己的按鈕後面多一顆「匯出」（exportShortcut.tsx；
+ * 2026-12-13 介面質感第四批，量過頁首、不讓頁首變高）；沒有登記時和以前一樣。
  */
 import { ArrowLeft, CircleHelp, Keyboard } from 'lucide-react';
 import type { MouseEvent, ReactNode } from 'react';
 import { IconButton } from './Button';
 import { cn } from './cn';
+import { ExportShortcutButton } from './exportShortcut';
 import { GroupTabs } from './GroupTabs';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -51,6 +54,7 @@ export function ToolHeader({
         />
         <div className="ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1">
           {actions}
+          <ExportShortcutButton />
           {onHelp ? <IconButton label="說明" icon={<CircleHelp />} onClick={onHelp} /> : null}
           {onShortcuts ? (
             <IconButton label="快捷鍵（?）" icon={<Keyboard />} onClick={onShortcuts} />
