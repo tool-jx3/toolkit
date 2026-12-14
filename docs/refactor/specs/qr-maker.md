@@ -338,3 +338,7 @@ e2e qr-maker 15 項、id-ticket＋gallery＋home 34 項、vitest 114 項通過�
 4. D2 邊距預設 24 px（原作 0）；D14 不加整張圖掃描的解碼套件；D16 名稱維持「QR Code 產生器」；元件展示頁的 core/qr 示範保留。
 5. 沒改：縮圖選項用 Enter 不能選（共用 ThumbChoice 的 radio，Space 與方向鍵可以）；ZXing 讀不出少數合法的矩陣（遮罩選擇和原作相同）。
 6. 上線：registry 改成 live。
+
+### 7.2 介面質感第五批（受測 46fa4be、修正 3e1b037／b6b631b／c7453ec；lead 2026-12-14）
+
+- D19：預覽是工作台（Stage 的預設；作品像放在桌上的紙，背景選項只鋪在作品上），「符合畫面」的倍率小一點，100% 時作品大小與輸出不變。同意。驗證與裁定見 internal/2026-12-ui-polish.md 6.5、7.5。

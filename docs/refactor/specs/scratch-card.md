@@ -461,3 +461,7 @@ JSON 物件，有 `scratchText`、`imagePool`、`coverType`、`isExpertMode` 其
 - 元件左右裁切（`overflow-x:clip`），獨立 HTML 的左右 16 px 留白移進元件；匯出 HTML 的位元組照預期改變兩處 CSS。
 - **D21 同意**：程式碼片段也裁，卡片陰影左右最多約 8 px 被切掉可以接受（不裁的話，貼進別人的網頁縮窄時會出現橫向捲動）。
 - 互動 HTML 與分享連結對話框傳 `returnFocus`（共用 `InteractiveHtmlDialog` 加選填的 `returnFocus`，沒傳時不變）。
+
+### 7.4 介面質感第五批（受測 46fa4be、修正 3e1b037／b6b631b／c7453ec；lead 2026-12-14）
+
+- D22：預覽是工作台（Stage 的預設；作品像放在桌上的紙，背景選項只鋪在作品上），「符合畫面」的倍率小一點，100% 時作品大小與輸出不變。同意。驗證與裁定見 internal/2026-12-ui-polish.md 6.5、7.5。
