@@ -20,9 +20,11 @@
 - 第四批（2026-12-14 驗證完併入，紀錄 `internal/2026-12-ui-polish.md` 6.4、7.4、D40～D49）：選填的新元件都做了（Section 的 `summary`、Tabs 的 `steps`＋Stepper 不再實心、
   頁首的「匯出」捷徑、`StatGrid`、開頁的範本畫面 `TemplateStart`＋`createStartScreen`、匯出面板的 `sized: false`），已在 vhs-frame、character-select、era-map-puzzle、magic-circle、geo-bloom、
   loading-maker、world-map、cross-section 試用（era 的 GM 台本放進匯出區，規格 D12 修訂）。
-  還沒做的（主控與使用者決定，建議見紀錄 D48）：頁首的「匯出」捷徑要不要擴大到匯出區在畫面外的工具（prose-card、scene-transition、floria-veins、vhs-frame、map-fx、screenshot-fx、lock-screen、bg-motion…，
-  每個工具 2 張基準圖）；`summary` 在其他預設收合的區塊（token-maker、map-editor、scenario-timeline…）；`StatGrid` 換掉 room-zip 首頁、session-log 的統計；開頁畫面只建議給範本是整份作品、
-  沒有圖片的工具（有圖片的作業的「上次的作業」要先處理圖片被整理掉的問題）。
+  使用者 2026-12-14 看過 D48 的建議後選的，第六批（選填元件推廣，紀錄 `internal/2026-12-ui-polish.md` 第六批、D80～D85）做了：頁首的「匯出」捷徑加到 prose-card、scene-transition、
+  floria-veins、vhs-frame、map-fx、screenshot-fx、bg-motion（lock-screen 歸第五批）；`summary` 加到 map-editor（陰影、這張地圖）、scenario-timeline（分頁）（token-maker 歸第五批）；
+  `StatGrid` 換掉 room-zip 首頁、session-log 的統計。
+  還沒做的：開頁畫面先不擴大（使用者 2026-12-14；只建議給範本是整份作品、沒有圖片的工具，有圖片的作業的「上次的作業」要先處理圖片被整理掉的問題）；其他匯出區在畫面外的工具要不要也加
+  頁首捷徑（建議見紀錄 D85）；好幾個值的區塊（map-editor「圖樣細節」、scenario-timeline「圖面的樣式」）要不要定「和預設不同的才寫」的規則再加 `summary`（D82）。
   另外：magic-circle 規格的 D2、D5、D9、D10 各出現兩次（第四批之前就是這樣，驗證者 2026-12-14 指出），要重新編號或合併。
 - 第一批（2026-12-13 做完，紀錄 `internal/2026-12-ui-polish.md`）留下的候選：`Checkbox` 未勾的底色要不要也用 `--input-bg`；`EffectGrid`、`SelectableCardList`、`PartPicker`
   這類卡片要不要也用 `LIFT_ON_HOVER`；工具自己寫的輸入欄（修正輪改了底色的 8 個，見紀錄 2.1）之後要不要改用 `TextInput`；工具顯示尺寸、座標的地方改用 `SizeBadge`；既有的長說明照 DESIGN.md 第 1 節「說明的寫法」整理。
