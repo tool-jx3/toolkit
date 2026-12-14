@@ -86,6 +86,7 @@ function ExportArea({
       text={S}
       colorOptions={APNG_COLORS}
       current={docNow}
+      headerShortcut
     />
   );
 }

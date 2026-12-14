@@ -2,6 +2,7 @@
  * 統計（F10～F14）：跑團天數、劇本數、總遊玩時間、同團玩家。數值改變時從 0 跑到新值（約 0.7 秒、ease-out 三次方）。
  */
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { StatGrid } from '@/ui';
 import { computeStats, countUpProgress, formatStat } from './logic';
 import { useLog, useSelfNames } from './store';
 import { S } from './strings';
@@ -39,15 +40,14 @@ function useCountUp(target: number): number {
   return value;
 }
 
-function Stat({
-  label,
-  unit,
+/**
+ * 會跑的數字（data-value 是終值；e2e 看它）。單位由 StatGrid 接在後面；總遊玩時間的「h」是數字的一部分（F12）。
+ */
+function CountUp({
   target,
   suffix = '',
   testId,
 }: {
-  label: string;
-  unit: string;
   target: number;
   suffix?: string;
   testId: string;
@@ -55,55 +55,43 @@ function Stat({
   const value = useCountUp(target);
   const decimal = !Number.isInteger(target);
   return (
-    <div className="flex min-w-0 items-end justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2">
-      <div className="min-w-0">
-        <p className="m-0 truncate text-xs text-muted">{label}</p>
-        <p
-          className="m-0 text-xl font-semibold tabular-nums text-fg"
-          data-testid={testId}
-          data-value={formatStat(target, decimal) + suffix}
-        >
-          {formatStat(value, decimal)}
-          {suffix}
-        </p>
-      </div>
-      <span className="shrink-0 pb-0.5 text-xs text-muted" aria-hidden>
-        {unit}
-      </span>
-    </div>
+    <span data-testid={testId} data-value={formatStat(target, decimal) + suffix}>
+      {formatStat(value, decimal)}
+      {suffix}
+    </span>
   );
 }
 
+/** 四格摘要（共用的 StatGrid，2026-12-14 介面質感第六批；以前是工具自己寫的有框小卡） */
 export function Stats() {
   const rows = useDeferredValue(useLog((s) => s.data.rows));
   const self = useSelfNames();
   const stats = useMemo(() => computeStats(rows, self), [rows, self]);
   return (
-    <section aria-label={S.stats.aria} className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-      <Stat
-        label={S.stats.days.label}
-        unit={S.stats.days.unit}
-        target={stats.days}
-        testId="stat-days"
-      />
-      <Stat
-        label={S.stats.scenarios.label}
-        unit={S.stats.scenarios.unit}
-        target={stats.scenarios}
-        testId="stat-scenarios"
-      />
-      <Stat
-        label={S.stats.hours.label}
-        unit={S.stats.hours.unit}
-        target={stats.hours}
-        suffix="h"
-        testId="stat-hours"
-      />
-      <Stat
-        label={S.stats.coPlayers.label}
-        unit={S.stats.coPlayers.unit}
-        target={stats.coPlayers}
-        testId="stat-coplayers"
+    <section aria-label={S.stats.aria}>
+      <StatGrid
+        className="lg:grid-cols-4"
+        items={[
+          {
+            label: S.stats.days.label,
+            value: <CountUp target={stats.days} testId="stat-days" />,
+            unit: S.stats.days.unit,
+          },
+          {
+            label: S.stats.scenarios.label,
+            value: <CountUp target={stats.scenarios} testId="stat-scenarios" />,
+            unit: S.stats.scenarios.unit,
+          },
+          {
+            label: S.stats.hours.label,
+            value: <CountUp target={stats.hours} suffix="h" testId="stat-hours" />,
+          },
+          {
+            label: S.stats.coPlayers.label,
+            value: <CountUp target={stats.coPlayers} testId="stat-coplayers" />,
+            unit: S.stats.coPlayers.unit,
+          },
+        ]}
       />
     </section>
   );

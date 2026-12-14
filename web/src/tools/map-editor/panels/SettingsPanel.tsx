@@ -97,7 +97,12 @@ export function SettingsPanel() {
           <Toggle checked={autoSave} onCheckedChange={setAutoSave} />
         </Field>
       </Section>
-      <Section title={S.settings.info} persistKey="map-editor:set-info" defaultOpen={false}>
+      <Section
+        title={S.settings.info}
+        persistKey="map-editor:set-info"
+        defaultOpen={false}
+        summary={S.gridTypes[gridType]}
+      >
         <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
           <dt className="text-muted">{S.settings.gridType}</dt>
           <dd className="m-0">{S.gridTypes[gridType]}</dd>

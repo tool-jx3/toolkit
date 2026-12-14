@@ -14,6 +14,7 @@ import {
   ProjectMenu,
   type Shortcut,
   ToolShell,
+  useMediaQuery,
   useToast,
   WindowDrop,
   withShortcut,
@@ -238,6 +239,8 @@ export function App() {
   const planInfo = usePlan();
   const pages = planInfo.plan.pages.length;
   const [view, setView] = useState<MobileView>('edit');
+  /* 寬畫面（≥ 1024 px）兩欄都在；窄畫面只有「預覽」時匯出區在畫面上（「編輯」時藏起來，頁首的「匯出」捷徑也不放） */
+  const wide = useMediaQuery('(min-width: 1024px)', true);
   useAssetCleanup();
 
   useEffect(() => {
@@ -318,7 +321,11 @@ export function App() {
       }
       preview={
         <div className={cn('flex min-w-0 flex-col gap-3', view === 'edit' && 'max-lg:hidden')}>
-          <Preview exportRef={exportRef} planInfo={planInfo} />
+          <Preview
+            exportRef={exportRef}
+            planInfo={planInfo}
+            headerShortcut={wide || view === 'preview'}
+          />
           <div aria-hidden className="h-16 lg:hidden" />
           {createPortal(
             <MobileBar

@@ -390,7 +390,16 @@ function View3D({
 
 /* ---------- 匯出 ---------- */
 
-function WalkExport({ s, image }: { s: MapState; image: ImageSource }) {
+function WalkExport({
+  s,
+  image,
+  active,
+}: {
+  s: MapState;
+  image: ImageSource;
+  /** 在「進階 3D」分頁：頁首的「匯出」捷徑指到這裡（離開分頁時匯出區藏起來，捷徑交回 2D 的匯出區） */
+  active: boolean;
+}) {
   const video = walkVideoSize(
     computeLayout(s, { width: image.width, height: image.height }).canvas,
   );
@@ -424,6 +433,7 @@ function WalkExport({ s, image }: { s: MapState; image: ImageSource }) {
   return (
     <ExportPanel
       formats={formats}
+      headerShortcut={active}
       defaultSettings={{ format: 'walk', fps: WALK_FPS }}
       fixedFps={WALK_FPS}
       fixedFpsHint={S.walk.fpsHint}
@@ -497,7 +507,7 @@ export default function WalkPreview({
         </section>
       ) : null}
       {active ? <View3D s={s} image={image} playerRef={playerRef} /> : null}
-      <WalkExport s={s} image={image} />
+      <WalkExport s={s} image={image} active={active} />
     </div>
   );
 }
