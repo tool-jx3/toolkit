@@ -19,6 +19,7 @@ import {
   Vector4,
 } from 'three';
 import { createOrbitView, disposeObject, exportGlb, type OrbitView } from '@/core/three';
+import { solidBox } from './box';
 import type { BuiltSolid } from './build';
 import type { Look } from './model';
 import { type FramedPose, roamView } from './motion';
@@ -272,26 +273,23 @@ export class SolidStage {
     this.view.start();
   }
 
-  /** GLB：y 往上、單位公尺、底部在 y＝0；材質換成最接近的 PBR，顏色存在頂點 */
+  /** GLB：y 往上、單位公尺、底部在 y＝0、置中，最長的一邊（含底座）是 longestMm；材質換成最接近的 PBR，顏色存在頂點 */
   async glb(look: Look, longestMm: number): Promise<Uint8Array> {
     const { solid } = this;
     if (!solid) throw new Error('沒有立體');
     const { surface } = solid;
-    const [nx, ny] = this.dims();
-    const k = longestMm / 1000 / (this.longSide() * surface.unit);
+    const { min, size } = solidBox(surface);
+    const k = longestMm / 1000 / Math.max(...size, 1e-9);
     const total = surface.plinth.length;
     const position = new Float32Array(total * 3);
     const normal = new Float32Array(total * 3);
     const color = new Float32Array(total * 3);
     const u = shadeUniforms({ ...look, colors: faceColors(look) }, 1);
     for (let i = 0; i < total; i++) {
-      const [x, y, z] = [0, 1, 2].map((a) => surface.position[i * 3 + a]);
+      const [x, y, z] = [0, 1, 2].map((a) => surface.position[i * 3 + a] / surface.unit - min[a]);
       const [a, b, c] = [0, 1, 2].map((d) => surface.normal[i * 3 + d]);
       const len = Math.hypot(a, b, c) || 1;
-      position.set(
-        [(x - (nx * surface.unit) / 2) * k, z * k, ((ny * surface.unit) / 2 - y) * k],
-        i * 3,
-      );
+      position.set([(x - size[0] / 2) * k, z * k, (size[1] / 2 - y) * k], i * 3);
       normal.set([a / len, c / len, -b / len], i * 3);
       const share = [(a / len) ** 2, (b / len) ** 2, (c / len) ** 2];
       for (let d = 0; d < 3; d++)

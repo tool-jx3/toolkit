@@ -1,7 +1,7 @@
 /**
  * 謎面角度：自動找一個三面都讀不出來的角度（規格 3.8；本站加的，原作沒有）。
  *
- * 每個候選角度把表面的方塊平行投影成小張剪影，裁到滿版後和每一面的圖案（含從背面看的左右相反）比一致率；
+ * 每個候選角度把表面的方塊平行投影成小張剪影，裁到滿版後和每一面的圖案（含左右相反的：側面從左邊看）比一致率；
  * 再加上「離正對那一面多近」。取「最像的那一面」最不像的角度。
  */
 import type { Volume } from './solid';
@@ -126,7 +126,10 @@ function likenessAt(
   return worst;
 }
 
-/** 候選：四個斜的方向、每 5° 一個，上下 18～42°（從上面往下看，底座不擋） */
+/**
+ * 候選：前面這半邊（左右各 20～70°，每 5° 一個；從背面看字會左右相反，玩家一開頁就猜得到），
+ * 上下 6～60°（從上面往下看，底座不擋）
+ */
 export function findHiddenPose(volume: Volume, masks: Masks): HiddenPose {
   const side = Math.max(volume.nx, volume.ny, volume.nz);
   const points = samplePoints(volume);
@@ -137,11 +140,10 @@ export function findHiddenPose(volume: Volume, masks: Masks): HiddenPose {
     return pattern ? [{ pattern, eye: eyeDirection(FACE_POSE[f]) }] : [];
   });
   let best: HiddenPose = { yaw: 45, pitch: 30, likeness: 1 };
-  for (const quarter of [0, 90, 180, 270])
-    for (let a = 30; a <= 60; a += 5)
-      for (let pitch = 18; pitch <= 42; pitch += 6) {
-        const turn = quarter + a;
-        const pose = { yaw: turn > 180 ? turn - 360 : turn, pitch };
+  for (const way of [1, -1])
+    for (let a = 20; a <= 70; a += 5)
+      for (let pitch = 6; pitch <= 60; pitch += 6) {
+        const pose = { yaw: way * a, pitch };
         const likeness = likenessAt(points, side, pose, targets);
         if (likeness < best.likeness - 1e-6) best = { ...pose, likeness };
       }

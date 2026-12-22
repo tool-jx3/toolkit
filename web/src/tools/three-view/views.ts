@@ -53,6 +53,13 @@ export function normalizePose(p: Pose): Pose {
   return { yaw: yaw === -180 ? 180 : yaw, pitch: Math.max(-90, Math.min(90, p.pitch)) };
 }
 
+/** 存起來的角度：整理到 0.1°（介面、檔名、重開之後都是同一個數字） */
+export function tidyPose(p: Pose): Pose {
+  const tenth = (v: number) => Math.round(v * 10) / 10 + 0;
+  const { yaw, pitch } = normalizePose(p);
+  return { yaw: tenth(yaw) === -180 ? 180 : tenth(yaw), pitch: tenth(pitch) };
+}
+
 /** 從這個角度看過去的方向（從立體指向眼睛的單位向量；立體座標） */
 export function eyeDirection({ yaw, pitch }: Pose): [number, number, number] {
   const a = (yaw * Math.PI) / 180;

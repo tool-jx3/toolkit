@@ -3,9 +3,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { openSealed } from '../../src/core/interactive/seal';
 import { type BuiltSolid, buildAll } from '../../src/tools/three-view/build';
 import { findHiddenPose } from '../../src/tools/three-view/hide';
-import { type Doc, newDoc, newFace, tidyAnswer } from '../../src/tools/three-view/model';
+import { type Doc, LIMIT, newDoc, newFace, tidyAnswer } from '../../src/tools/three-view/model';
 import { boxExtent, fitView, type MotionStage, poseAt } from '../../src/tools/three-view/motion';
-import { buildPlayerHtml, sealAnswers } from '../../src/tools/three-view/playerHtml';
+import { unhush } from '../../src/tools/three-view/playerEngine';
+import { buildPlayerHtml, hush, sealAnswers } from '../../src/tools/three-view/playerHtml';
 import {
   FINISH_SHADE,
   FRAGMENT_SHADER,
@@ -22,7 +23,7 @@ import {
   normalizePose,
   type Pose,
 } from '../../src/tools/three-view/views';
-import { letterMask } from '../helpers/threeViewLetters';
+import { LETTER_NAMES, letterMask } from '../helpers/threeViewLetters';
 
 const N = 32;
 const masks = { front: letterMask('F', N), side: letterMask('R', N), top: letterMask('G', N) };
@@ -48,6 +49,20 @@ describe('謎面角度', () => {
     expect(hidden.likeness).toBeLessThan(0.7);
     /* 同樣的輸入一定是同一個角度 */
     expect(findHiddenPose(solid.volume, masks)).toEqual(hidden);
+  });
+
+  it('一定站在前面這半邊、從平視到上 60°，玩家一開頁不會看到左右相反的字', () => {
+    for (let i = 0; i < 10; i++) {
+      const pick = (k: number) => letterMask(LETTER_NAMES[(i * k + k) % LETTER_NAMES.length], 24);
+      const { hidden } = buildAll({
+        masks: { front: pick(1), side: pick(5), top: i % 4 ? pick(7) : null },
+        options: { ...options, size: 24, base: i % 2 ? 'round' : 'none' },
+        smooth: false,
+      });
+      expect(Math.abs(hidden.yaw)).toBeLessThanOrEqual(90);
+      expect(hidden.pitch).toBeGreaterThanOrEqual(0);
+      expect(hidden.pitch).toBeLessThanOrEqual(60);
+    }
   });
 
   it('只用兩面也找得到', () => {
@@ -184,6 +199,44 @@ describe('玩家的 HTML', () => {
     expect(await openSealed('abd', sealed[1])).toBeNull();
   });
 
+  const page = (d: Doc) =>
+    buildPlayerHtml({ doc: d, solid, riddle: { yaw: -50, pitch: 36 }, sealed: [] });
+
+  it('顯示目前角度：預設沒有這一行；開了才有', () => {
+    const off = page(doc());
+    expect(newDoc().riddle.showAngle).toBe(false);
+    expect(off).not.toContain('data-part="angle"');
+    expect(off).toContain('"showAngle":false');
+    const on = page(doc({ showAngle: true }));
+    expect(on).toContain('data-part="angle"');
+    expect(on).toContain('"showAngle":true');
+  });
+
+  it('靠近時吸住：對正的角度不寫明文，程式解得開；關掉時整個不放', () => {
+    const html = page(doc());
+    expect(newDoc().riddle.snap).toBe(true);
+    expect(html).not.toContain('"goals"');
+    expect(html).not.toMatch(/"yaw":(0|90)\b/);
+    const [, pulls] = html.match(/"pulls":"([^"]*)"/) ?? [];
+    expect(pulls).toBeTruthy();
+    expect(atob(pulls)).not.toMatch(/90/);
+    expect(unhush(pulls)).toEqual([FACE_POSE.front, FACE_POSE.side, FACE_POSE.top]);
+    expect(page(doc({ snap: false }))).toContain('"pulls":""');
+    expect(unhush('')).toEqual([]);
+  });
+
+  it('答案的長度和工具的答案欄一致', async () => {
+    const answer = '長'.repeat(LIMIT.answer);
+    const d = doc({ answer });
+    const html = buildPlayerHtml({
+      doc: d,
+      solid,
+      riddle: { yaw: 45, pitch: 30 },
+      sealed: await sealAnswers(d),
+    });
+    expect(html).toContain(`maxlength="${LIMIT.answer}"`);
+  });
+
   it('沒有答案時沒有輸入欄', () => {
     const html = buildPlayerHtml({
       doc: doc(),
@@ -204,6 +257,7 @@ describe('玩家的 HTML', () => {
     expect(lone(unpackCells)('gQ==', 3, 9)).toHaveLength(3);
     expect(lone(angleText)(10, 0)).toBe('右 10°・平視');
     expect(lone(tidyAnswer)('Ａ')).toBe('a');
+    expect(lone(unhush)(hush([{ yaw: 90, pitch: 0 }]))).toEqual([{ yaw: 90, pitch: 0 }]);
     const [one] = await sealAnswers(doc({ answer: '472', reveal: '開了' }));
     expect(await lone(openSealed)('472', one)).toBe('開了');
   });

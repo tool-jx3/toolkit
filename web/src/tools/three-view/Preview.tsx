@@ -3,7 +3,7 @@ import { Crosshair, Eye, Pause, Play, RotateCcw } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Button, cn, Notice, Section } from '@/ui';
 import { Viewport3D } from '@/ui/Viewport3D';
-import { adviceFor, percentText } from './advice';
+import { adviceFor, joinShows, percentText } from './advice';
 import { ExportArea } from './ExportArea';
 import { MaskThumb } from './MaskThumb';
 import { type Doc, usedFaces } from './model';
@@ -144,10 +144,12 @@ function ViewButtons() {
 
 function Tile({ face }: { face: FaceId }) {
   const on = useDoc((s) => s.data.faces[face].on);
+  const size = useDoc((s) => s.data.size);
   const { solid, webgl, exporting } = useSession();
   const score = solid?.stats.scores[face];
   const text = score === null || score === undefined ? null : percentText(score);
   const usable = on && !!solid && text !== null;
+  const shows = usable && joinShows(solid.stats.stray[face], size);
   const body = (
     <>
       <span className="block w-full shrink-0 rounded-sm bg-surface p-1 sm:w-20">
@@ -171,6 +173,11 @@ function Tile({ face }: { face: FaceId }) {
         ) : (
           <span className="text-xs text-muted">{on ? '—' : S.faces.off}</span>
         )}
+        {shows ? (
+          <span data-testid={`shows-${face}`} className="text-xs text-warning">
+            {S.result.shows}
+          </span>
+        ) : null}
       </span>
     </>
   );
@@ -179,7 +186,7 @@ function Tile({ face }: { face: FaceId }) {
   return usable ? (
     <button
       type="button"
-      aria-label={`${S.result.look(face)}。${S.result.tile(face, text)}`}
+      aria-label={`${S.result.look(face)}。${S.result.tile(face, text)}${shows ? `，${S.result.shows}` : ''}`}
       disabled={!webgl || exporting}
       onClick={() => lookAt(face)}
       className={cn(box, 'focus-visible:focus-ring text-left hover:border-accent')}

@@ -23,7 +23,10 @@ const coarse =
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(pointer: coarse)').matches;
 
-const blankDoc = (): Doc => newDoc(coarse ? { size: 48 } : {});
+/** 觸控的裝置：範本、空白的作業都從 48 開始（使用者自己存的檔不改） */
+export const forDevice = (d: Doc): Doc => (coarse ? { ...d, size: Math.min(d.size, 48) } : d);
+
+const blankDoc = (): Doc => forDevice(newDoc());
 
 export const useDoc = createToolStore<Doc>(TOOL_ID, blankDoc(), {
   version: DATA_VERSION,

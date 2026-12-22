@@ -7,9 +7,9 @@ import { escapeHtml, escapeHtmlAttr } from '@/core/html';
 import { scriptJson, standaloneDocument, styleText, widgetId } from '@/core/interactive';
 import { openSealed, type SealedText, sealText } from '@/core/interactive/seal';
 import type { BuiltSolid } from './build';
-import { answerList, type Doc, tidyAnswer, usedFaces } from './model';
+import { answerList, type Doc, LIMIT, tidyAnswer, usedFaces } from './model';
 import { roamView } from './motion';
-import { mountPlayer, type PlayerConfig } from './playerEngine';
+import { mountPlayer, type PlayerConfig, unhush } from './playerEngine';
 import { FRAGMENT_SHADER, shadeUniforms, VERTEX_SHADER } from './shade';
 import { angleText, S } from './strings';
 import { buildSurface, packCells, unpackCells } from './surface';
@@ -70,6 +70,14 @@ function playerCss(id: string, c: ReturnType<typeof pageColors>): string {
   ].join('\n');
 }
 
+/** 對正的角度遮一下：打開原始碼時不會一眼看到要轉到哪裡（立體本身就在檔案裡，不是保密） */
+export const hush = (goals: readonly Pose[]): string =>
+  btoa(
+    Array.from(goals.map((g) => `${g.yaw},${g.pitch}`).join(';'), (c, i) =>
+      String.fromCharCode(c.charCodeAt(0) ^ ((i * 37 + 91) & 255)),
+    ).join(''),
+  );
+
 /** 每個答案各鎖一份；沒有答案時是空的 */
 export async function sealAnswers(d: Doc): Promise<SealedText[]> {
   const text = d.riddle.reveal.trim() || S.player.solved;
@@ -102,8 +110,8 @@ export function buildPlayerHtml({
     vertex: VERTEX_SHADER,
     fragment: FRAGMENT_SHADER,
     start: { yaw: riddle.yaw, pitch: riddle.pitch },
-    goals: d.riddle.snap ? usedFaces(d).map((f) => FACE_POSE[f]) : [],
-    snap: d.riddle.snap,
+    pulls: d.riddle.snap ? hush(usedFaces(d).map((f) => FACE_POSE[f])) : '',
+    showAngle: d.riddle.showAngle,
     view: roamView([nx, ny, nz]),
     sealed,
     words: S.player.words,
@@ -112,7 +120,7 @@ export function buildPlayerHtml({
   const ask = sealed.length
     ? `<section class="tv-card">
 <form data-part="form"><label for="${id}-a">${escapeHtml(S.player.ask)}</label>
-<div class="tv-ask"><input id="${id}-a" data-part="answer" type="text" autocomplete="off" maxlength="60"><button type="submit">${escapeHtml(S.player.go)}</button></div>
+<div class="tv-ask"><input id="${id}-a" data-part="answer" type="text" autocomplete="off" maxlength="${LIMIT.answer}"><button type="submit">${escapeHtml(S.player.go)}</button></div>
 <p class="tv-says" data-part="says" role="status"></p></form>
 <div class="tv-ending" data-part="reveal" tabindex="-1" hidden><p data-part="ending"></p></div>
 </section>`
@@ -122,8 +130,7 @@ export function buildPlayerHtml({
 <div class="tv-stage"><canvas data-part="canvas" tabindex="0" role="img" aria-label="${escapeHtmlAttr(S.player.canvas)}"></canvas><p class="tv-none" data-part="noWebgl" hidden></p></div>
 <div class="tv-row"><button type="button" data-part="reset">${escapeHtml(S.player.reset)}</button><button type="button" data-part="closer" aria-label="${escapeHtmlAttr(S.player.closer)}">＋</button><button type="button" data-part="farther" aria-label="${escapeHtmlAttr(S.player.farther)}">－</button></div>
 <p class="tv-tip">${escapeHtml(S.player.tip)}</p>
-<p class="tv-tip" data-part="angle"></p>
-${ask}
+${d.riddle.showAngle ? '<p class="tv-tip" data-part="angle"></p>\n' : ''}${ask}
 </main>
 <style>
 ${styleText(playerCss(id, colors))}
@@ -134,7 +141,8 @@ unpack: ${unpackCells.toString()},
 surface: ${buildSurface.toString()},
 open: ${openSealed.toString()},
 tidy: ${tidyAnswer.toString()},
-angle: ${angleText.toString()}
+angle: ${angleText.toString()},
+unhush: ${unhush.toString()}
 });
 </script>`;
   return standaloneDocument({

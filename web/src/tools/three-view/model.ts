@@ -6,7 +6,7 @@ import { DRAW_SIZES, type Drawing, type DrawSize, digitsFor, emptyDrawing } from
 import { GLYPHS } from './glyphs';
 import type { Cut, Fit } from './mask';
 import type { BaseShape, Favour } from './solid';
-import { FACE_IDS, type FaceId, normalizePose, type Pose } from './views';
+import { FACE_IDS, type FaceId, type Pose, tidyPose } from './views';
 
 export const TOOL_ID = 'three-view';
 export const DATA_VERSION = 1;
@@ -76,6 +76,8 @@ export interface Riddle {
   reveal: string;
   /** 玩家轉到接近答案的角度時吸過去 */
   snap: boolean;
+  /** 玩家的 HTML 寫出目前的角度 */
+  showAngle: boolean;
 }
 
 export interface Doc {
@@ -99,6 +101,7 @@ export const LIMIT = {
   note: 120,
   title: 40,
   lead: 200,
+  /** 答案欄；玩家的 HTML 的輸入框也是這麼長，工具寫得進去的玩家一定打得完 */
   answer: 200,
   answers: 5,
   reveal: 600,
@@ -168,6 +171,7 @@ export function newDoc(part: Partial<Doc> = {}): Doc {
       answer: '',
       reveal: '',
       snap: true,
+      showAngle: false,
     },
     motion: { kind: 'tour', seconds: 8, hold: true },
     longest: 60,
@@ -287,7 +291,7 @@ export function normalizeDoc(raw: unknown): Doc {
     },
     riddle: {
       mode: among(riddle.mode, ['auto', 'own'] as const, 'auto'),
-      pose: normalizePose({
+      pose: tidyPose({
         yaw: within(pose.yaw, [-720, 720], 45),
         pitch: within(pose.pitch, [-90, 90], 30),
       }),
@@ -296,6 +300,7 @@ export function normalizeDoc(raw: unknown): Doc {
       answer: words(riddle.answer, LIMIT.answer),
       reveal: words(riddle.reveal, LIMIT.reveal),
       snap: flag(riddle.snap, true),
+      showAngle: flag(riddle.showAngle, false),
     },
     motion: {
       kind: among(motion.kind, MOTION_KINDS, 'tour'),
@@ -317,7 +322,17 @@ export const docImages = (d: Doc): string[] =>
 export const tidyAnswer = (text: string): string =>
   text.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
 
-export function answerList(answer: string): string[] {
-  const list = answer.split(/\r?\n/).map(tidyAnswer).filter(Boolean);
-  return [...new Set(list)].slice(0, LIMIT.answers);
+const answersIn = (answer: string): string[] => [
+  ...new Set(answer.split(/\r?\n/).map(tidyAnswer).filter(Boolean)),
+];
+
+export const answerList = (answer: string): string[] => answersIn(answer).slice(0, LIMIT.answers);
+
+/** 答案欄放不下的：太多個（後面幾個不算）、寫滿了（再多打不進去）；沒有問題時 null */
+export function answerTrouble(
+  answer: string,
+): { kind: 'many'; extra: number } | { kind: 'long' } | null {
+  const extra = answersIn(answer).length - LIMIT.answers;
+  if (extra > 0) return { kind: 'many', extra };
+  return answer.length >= LIMIT.answer ? { kind: 'long' } : null;
 }

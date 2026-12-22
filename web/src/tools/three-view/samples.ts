@@ -14,12 +14,12 @@ export const SAMPLES: readonly Sample[] = [
   {
     id: 'paperweight',
     name: '書房的紙鎮',
-    description: '三位數的保險箱密碼：4、7、2。',
+    description: '三位數的保險箱密碼：3、6、4。',
     doc: newDoc({
       faces: {
-        front: newFace({ text: '4', note: '密碼第一位：4。桌上的燈正對著這一面。' }),
-        side: newFace({ text: '7', note: '密碼第二位：7。' }),
-        top: newFace({ text: '2', note: '密碼第三位：2。「最後低頭」指的是從上面看。' }),
+        front: newFace({ text: '3', note: '密碼第一位：3。桌上的燈正對著這一面。' }),
+        side: newFace({ text: '6', note: '密碼第二位：6。' }),
+        top: newFace({ text: '4', note: '密碼第三位：4。「最後低頭」指的是從上面看。' }),
       },
       look: {
         ...base.look,
@@ -30,7 +30,7 @@ export const SAMPLES: readonly Sample[] = [
         ...base.riddle,
         title: '書房的紙鎮',
         lead: '壓著遺書的黃銅紙鎮，底下刻著一行小字：「先正對著我，再往右走，最後低頭。」',
-        answer: '472',
+        answer: '364',
         reveal: '喀噠一聲，保險箱開了。裡面只有一張船票，出發的日期是明天。',
       },
     }),
@@ -38,17 +38,12 @@ export const SAMPLES: readonly Sample[] = [
   {
     id: 'idol',
     name: '祭壇上的石像',
-    description: '三個符號：眼睛、月亮、鑰匙，對應三道門。',
+    description: '三個符號：鑰匙、骷髏、月亮，對應三道門。',
     doc: newDoc({
       faces: {
-        front: newFace({ kind: 'glyph', glyph: 'eye', bold: 2, note: '眼睛：第一道門上的記號。' }),
-        side: newFace({ kind: 'glyph', glyph: 'moon', note: '月亮：第二道門，晚上才打得開。' }),
-        top: newFace({
-          kind: 'glyph',
-          glyph: 'key',
-          bold: 3,
-          note: '鑰匙：第三道門，鑰匙在神父身上。',
-        }),
+        front: newFace({ kind: 'glyph', glyph: 'key', note: '鑰匙：第一道門，鑰匙在神父身上。' }),
+        side: newFace({ kind: 'glyph', glyph: 'skull', note: '骷髏：第二道門，後面是墓穴。' }),
+        top: newFace({ kind: 'glyph', glyph: 'moon', note: '月亮：第三道門，晚上才打得開。' }),
       },
       look: {
         ...base.look,
@@ -63,7 +58,7 @@ export const SAMPLES: readonly Sample[] = [
         ...base.riddle,
         title: '祭壇上的石像',
         lead: '說不出像什麼的石像。把它轉過來轉過去，好像有什麼東西一閃而過。三道門要照順序開。',
-        answer: '眼月鑰\n眼睛月亮鑰匙',
+        answer: '鑰骷月\n鑰匙骷髏月亮',
         reveal: '石像沉進祭壇裡，牆後面傳來三道門鎖依序打開的聲音。',
       },
     }),

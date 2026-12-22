@@ -233,10 +233,8 @@ test.describe('開頁與方向', () => {
     await ready(page);
     const s = await session(page);
     expect(s.stats?.pieces).toBe(1);
-    for (const f of ['front', 'side', 'top'] as const) {
-      expect(s.stats?.scores[f]).toBeGreaterThan(0.93);
+    for (const f of ['front', 'side', 'top'] as const)
       await expect(page.getByTestId(`match-${f}`)).toHaveText(/^\d+(\.\d)?%$/);
-    }
     /* 從謎面角度開始看 */
     const pose = await call<{ yaw: number; pitch: number }>(page, '(h) => h.pose()');
     expect(pose.yaw).toBeCloseTo(s.hidden?.yaw ?? 0, 1);
@@ -247,6 +245,36 @@ test.describe('開頁與方向', () => {
     await expect(page.getByRole('heading', { name: '要藏什麼在立體裡？' })).toBeHidden();
     expect((await doc(page)).riddle.title).toBe('祭壇上的石像');
     expect(errors).toEqual([]);
+  });
+
+  test('三個範本：都接成一塊、看不到連接的部分、謎面不從背面看；手機上每邊 48 格', async ({
+    browser,
+  }) => {
+    const check = async (on: Page, sample: string) => {
+      await open(on, { sample });
+      const { stats, hidden } = await session(on);
+      expect(stats?.pieces, sample).toBe(1);
+      for (const f of ['front', 'side', 'top'] as const) {
+        const score = stats?.scores[f];
+        if (score !== null) expect(score, `${sample} ${f}`).toBeGreaterThan(0.98);
+        await expect(on.getByTestId(`shows-${f}`)).toHaveCount(0);
+      }
+      await expect(on.getByTestId('advice')).toHaveCount(0);
+      expect(Math.abs(hidden?.yaw ?? 180)).toBeLessThanOrEqual(90);
+      return (await doc(on)).size;
+    };
+    for (const sample of ['書房的紙鎮', '祭壇上的石像', '兩面的神諭']) {
+      const context = await browser.newContext();
+      expect(await check(await context.newPage(), sample)).toBe(64);
+      await context.close();
+      const phone = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+      });
+      expect(await check(await phone.newPage(), sample)).toBe(48);
+      await phone.close();
+    }
   });
 
   test('WebGL 畫出來的三個方向都是正的，不是左右相反', async ({ page }) => {
@@ -286,7 +314,7 @@ test.describe('圖案', () => {
     await page.getByTestId('face-text').blur();
     await expect.poll(async () => (await session(page)).stats?.blocks).not.toBe(before);
     await page.getByRole('button', { name: /^復原/ }).click();
-    expect((await doc(page)).faces.front.text).toBe('4');
+    expect((await doc(page)).faces.front.text).toBe('3');
     await ready(page);
     expect((await session(page)).stats?.blocks).toBe(before);
 
@@ -432,6 +460,18 @@ test.describe('立體', () => {
     await ready(page);
     await expect(page.getByTestId('advice')).toContainText('側面只有');
     await expect(page.getByTestId('advice')).toContainText('打開「自動補正」。');
+    /* 正面只有下面一條、側面要到頂：上半一定要有東西撐著，正面看得到 */
+    await edit(
+      page,
+      `d.repair = true; d.join = true; d.faces.top.on = true;
+       d.faces.front.drawing = { size: 16, bits: '0'.repeat(48) + 'ffff'.repeat(4) };
+       d.faces.side.drawing = { size: 16, bits: 'ffff'.repeat(16) };
+       d.faces.top.drawing = { size: 16, bits: 'ffff'.repeat(16) };`,
+    );
+    await ready(page);
+    await expect(page.getByTestId('shows-front')).toHaveText('看得到連接的部分');
+    await expect(page.getByTestId('shows-side')).toHaveCount(0);
+    await expect(page.getByTestId('advice')).toContainText(/正面(只有|看得到)/);
     expect(errors).toEqual([]);
   });
 
@@ -472,6 +512,8 @@ test.describe('立體', () => {
     const own = (await doc(page)).riddle;
     expect(own.mode).toBe('own');
     expect(own.pose.yaw).toBeCloseTo(15, 0);
+    /* 整理到 0.1°，重開之後數字一樣 */
+    expect(own.pose.yaw).toBe(Math.round(own.pose.yaw * 10) / 10);
     await views.getByRole('button', { name: '正面' }).click();
     await at(0, 0);
     await page.keyboard.press('1');
@@ -565,6 +607,7 @@ test.describe('匯出', () => {
       for (let k = 0; k < 3; k++)
         top = Math.max(top, view.getFloat32(84 + t * 50 + 20 + k * 12, true));
     expect(top).toBeCloseTo(80, 3);
+    await expect(page.getByText('80.0 × 80.0 × 80.0 mm')).toBeVisible();
     const glb = await exportFile(page, 'glb');
     const { json } = parseGlb(glb.bytes);
     const mesh = json.meshes?.[0]?.primitives?.[0] as {
@@ -577,6 +620,32 @@ test.describe('匯出', () => {
     const box = (json.accessors as { min?: number[]; max?: number[] }[])[mesh.attributes.POSITION];
     expect(box.max?.[1]).toBeCloseTo(0.08, 5);
     expect(box.min?.[1]).toBeCloseTo(0, 5);
+
+    /* 圖案只佔中間 6 × 6 格：成品照樣是 80 mm、底部在 0、置中；有底座時連底座一起算 */
+    const middle = '0'.repeat(20) + '07e0'.repeat(6) + '0'.repeat(20);
+    for (const base of ['none', 'round']) {
+      await edit(
+        page,
+        `d.base = a.base;
+         for (const f of ['front', 'side', 'top']) d.faces[f].drawing = { size: 16, bits: a.bits };`,
+        { base, bits: middle },
+      );
+      await ready(page);
+      const small = parseGlb((await exportFile(page, 'glb')).bytes).json;
+      const part = small.meshes?.[0]?.primitives?.[0] as { attributes: Record<string, number> };
+      const boxes = small.accessors as { min: number[]; max: number[] }[];
+      const { min, max } = boxes[part.attributes.POSITION];
+      const mm = min.map((v, k) => (max[k] - v) * 1000);
+      expect(Math.max(...mm)).toBeCloseTo(80, 3);
+      expect(min[1]).toBeCloseTo(0, 6);
+      expect(min[0]).toBeCloseTo(-max[0], 6);
+      expect(min[2]).toBeCloseTo(-max[2], 6);
+      const [x, height, y] = mm.map((v) => v.toFixed(1));
+      await expect(page.getByText(`${x} × ${y} × ${height} mm`)).toBeVisible();
+      await expect(
+        page.getByText(base === 'none' ? '成品' : '成品（含底座）', { exact: true }),
+      ).toBeVisible();
+    }
     expect(errors).toEqual([]);
   });
 
@@ -590,6 +659,8 @@ test.describe('匯出', () => {
     await page.getByTestId('answer').fill('FRG\n三個字');
     await page.getByTestId('answer').blur();
     const { hidden } = await session(page);
+    /* 測試要讀角度：先打開「顯示目前角度」（預設關著，另外驗） */
+    await page.getByRole('switch', { name: '顯示目前角度' }).click();
     const html = await exportFile(page, 'html');
     expect(html.name).toBe('書房的紙鎮_玩家.html');
     expect(html.bytes.length).toBeLessThan(60_000);
@@ -687,6 +758,70 @@ test.describe('匯出', () => {
     await expect(player.getByText(/^喀噠一聲/)).toBeVisible();
     await expect(answer).toBeHidden();
     expect(issues).toEqual([]);
+    await context.close();
+    expect(errors).toEqual([]);
+  });
+
+  test('玩家的 HTML：預設不寫角度；答案太多時當場說；關掉「靠近時吸住」', async ({
+    page,
+    browser,
+  }) => {
+    const errors = await open(page);
+    await drawShapes(page);
+    await tab(page, '謎題');
+    const answer = page.getByTestId('answer');
+    await answer.fill('1\n2\n3\n4\n5\n6\n7');
+    await expect(page.getByText('最多 5 個答案，後面 2 個不算。')).toBeVisible();
+    await answer.fill('長'.repeat(200));
+    await expect(page.getByText('答案欄滿了（200 字），後面的打不進去。')).toBeVisible();
+    await answer.fill('長'.repeat(120));
+    await expect(page.getByText(/^(最多 5 個答案|答案欄滿了)/)).toHaveCount(0);
+    await answer.blur();
+    await expect(page.getByRole('switch', { name: '顯示目前角度' })).not.toBeChecked();
+    await expect(page.getByRole('switch', { name: '靠近時吸住' })).toBeChecked();
+
+    const context = await browser.newContext({ offline: true });
+    const play = async () => {
+      const html = await exportFile(page, 'html');
+      const file = join(mkdtempSync(join(tmpdir(), 'three-view-')), 'player.html');
+      writeFileSync(file, html.bytes);
+      const player = await context.newPage();
+      await player.goto(`file://${file}`);
+      await expect(player.locator('main[data-ready]')).toBeVisible();
+      return { player, text: strFromU8(html.bytes) };
+    };
+    const { player, text } = await play();
+    const main = player.locator('main');
+    expect(text).not.toContain('"goals"');
+    await player.locator('canvas').focus();
+    await player.keyboard.press('ArrowRight');
+    await expect(main).not.toHaveAttribute('data-yaw');
+    await expect(main).not.toHaveAttribute('data-pitch');
+    await expect(player.getByText(/平視|上 \d+°/)).toHaveCount(0);
+    /* 長的答案打得完 */
+    const box = player.getByRole('textbox', { name: '你看到了什麼？' });
+    await box.fill('長'.repeat(120));
+    await box.press('Enter');
+    await expect(player.getByText(/^喀噠一聲/)).toBeVisible();
+
+    await page.getByRole('switch', { name: '顯示目前角度' }).click();
+    await page.getByRole('switch', { name: '靠近時吸住' }).click();
+    await edit(page, "d.riddle.mode = 'own'; d.riddle.pose = { yaw: 7, pitch: 0 }");
+    const free = (await play()).player;
+    await free.locator('canvas').focus();
+    await free.keyboard.press('ArrowLeft');
+    await expect(free.locator('main')).toHaveAttribute('data-yaw', '2.00');
+    /* 會吸住的話 0.26 秒就轉到 0；等一格一格的畫面過去再看一次 */
+    await free.evaluate(
+      () =>
+        new Promise<void>((done) => {
+          const from = performance.now();
+          const next = (now: number) =>
+            now - from > 400 ? done() : void requestAnimationFrame(next);
+          requestAnimationFrame(next);
+        }),
+    );
+    await expect(free.locator('main')).toHaveAttribute('data-yaw', '2.00');
     await context.close();
     expect(errors).toEqual([]);
   });

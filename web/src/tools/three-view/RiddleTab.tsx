@@ -3,12 +3,19 @@ import { Crosshair } from 'lucide-react';
 import { canSeal } from '@/core/interactive/seal';
 import { Button, Field, Notice, Section, Segmented, Toggle } from '@/ui';
 import { WordsField } from './fields';
-import { LIMIT, usedFaces } from './model';
+import { answerTrouble, LIMIT, usedFaces } from './model';
 import { getStage, notify, riddlePose } from './session';
 import { step, useDoc, useSession } from './store';
 import { S } from './strings';
+import { tidyPose } from './views';
 
 const T = S.riddle;
+
+/** 答案欄放不下時當場說 */
+const answerError = (answer: string): string | undefined => {
+  const t = answerTrouble(answer);
+  return t ? (t.kind === 'many' ? T.answerMany(t.extra) : T.answerLong) : undefined;
+};
 
 /** 現在看的角度設成謎面 */
 export function setRiddleHere(): void {
@@ -17,7 +24,7 @@ export function setRiddleHere(): void {
   const { yaw, pitch } = stage.pose();
   step((d) => {
     d.riddle.mode = 'own';
-    d.riddle.pose = { yaw: Math.round(yaw * 10) / 10, pitch: Math.round(pitch * 10) / 10 };
+    d.riddle.pose = tidyPose({ yaw, pitch });
   });
   notify({ title: T.setDone(yaw, pitch), tone: 'success', replace: true });
 }
@@ -108,7 +115,17 @@ export function RiddleTab() {
             }
           />
         </Field>
-        <Field label={T.answer} hint={T.answerHint}>
+        <Field label={T.showAngle} hint={T.showAngleHint} layout="inline">
+          <Toggle
+            checked={r.showAngle}
+            onCheckedChange={(v) =>
+              step((doc) => {
+                doc.riddle.showAngle = v;
+              })
+            }
+          />
+        </Field>
+        <Field label={T.answer} hint={T.answerHint} error={answerError(r.answer)}>
           <WordsField
             rows={2}
             value={r.answer}

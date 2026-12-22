@@ -18,9 +18,10 @@ export interface PlayerConfig {
   fragment: string;
   /** 開頁的角度（謎面） */
   start: { yaw: number; pitch: number };
-  /** 答案的角度（snap 時接近就對正；不寫是哪一面） */
-  goals: { yaw: number; pitch: number }[];
-  snap: boolean;
+  /** 接近時吸過去的角度，遮過（playerHtml 的 hush）；空字串＝不吸 */
+  pulls: string;
+  /** 寫出目前的角度（頁面上的一行與 data-yaw、data-pitch） */
+  showAngle: boolean;
   /** 畫面高度裝得下幾格 */
   view: number;
   /** 加密的文字（一個答案一份） */
@@ -46,6 +47,19 @@ export interface PlayerKit {
   open: (code: string, sealed: SealedText) => Promise<string | null>;
   tidy: (text: string) => string;
   angle: (yaw: number, pitch: number) => string;
+  unhush: (text: string) => { yaw: number; pitch: number }[];
+}
+
+/** 解開 hush 遮過的角度。只是讓人打開原始碼時不會一眼看到，不是保密 */
+export function unhush(text: string): { yaw: number; pitch: number }[] {
+  if (!text) return [];
+  const plain = Array.from(atob(text), (c, i) =>
+    String.fromCharCode(c.charCodeAt(0) ^ ((i * 37 + 91) & 255)),
+  ).join('');
+  return plain.split(';').map((one) => {
+    const [yaw, pitch] = one.split(',').map(Number);
+    return { yaw, pitch };
+  });
 }
 
 export function mountPlayer(root: HTMLElement, cfg: PlayerConfig, kit: PlayerKit): void {
@@ -159,6 +173,7 @@ export function mountPlayer(root: HTMLElement, cfg: PlayerConfig, kit: PlayerKit
     ]);
     g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
     g.drawElements(g.TRIANGLES, count, g.UNSIGNED_INT, 0);
+    if (!cfg.showAngle) return;
     root.dataset.yaw = yaw.toFixed(2);
     root.dataset.pitch = pitch.toFixed(2);
     if (angle) angle.textContent = kit.angle(yaw, pitch);
@@ -205,9 +220,9 @@ export function mountPlayer(root: HTMLElement, cfg: PlayerConfig, kit: PlayerKit
     glide = requestAnimationFrame(move);
   };
   /** 接近答案的角度時對正 */
+  const goals = kit.unhush(cfg.pulls);
   const settle = (reach: number) => {
-    if (!cfg.snap) return;
-    for (const goal of cfg.goals) {
+    for (const goal of goals) {
       const dy = Math.abs(wrap(yaw - goal.yaw));
       const dp = Math.abs(pitch - goal.pitch);
       if (Math.max(dy, dp) > reach || (dy < 0.01 && dp < 0.01)) continue;

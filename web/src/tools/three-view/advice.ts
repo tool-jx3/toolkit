@@ -1,4 +1,5 @@
 /** 一致率的顯示與「太低時怎麼改」（規格 F33、3.5）。 */
+import { thickness } from './join';
 import type { Doc } from './model';
 import { usedFaces } from './model';
 import type { SolidStats } from './solid';
@@ -11,6 +12,9 @@ export const LOW_MATCH = 0.9;
 /** 一致率：小數一位、無條件捨去（99.96% 寫 99.9，不寫成 100） */
 export const percentText = (score: number): string =>
   score >= 1 ? '100' : (Math.floor(score * 1000 + 1e-6) / 10).toFixed(1);
+
+/** 露在空的地方的格數多到看得出來（不到兩個最小的方塊時當作沒有） */
+export const joinShows = (stray: number, size: number): boolean => stray > 2 * thickness(size) ** 2;
 
 export interface Advice {
   problems: string[];
@@ -60,6 +64,13 @@ export function adviceFor(
     }
     if (d.repair && low.length === 1 && d.favour !== low[0]) ways.push(S.advice.favour(low[0]));
     if (d.size < 48) ways.push(S.advice.size);
+    if (used.length === 3) ways.push(S.advice.fewer);
+  }
+  const shown = used.filter((f) => joinShows(stats.stray[f], d.size));
+  if (shown.length) problems.push(S.advice.shows(shown));
+  if (shown.length && !low.length) {
+    ways.push(S.advice.swap);
+    if (used.some((f) => d.faces[f].kind !== 'draw')) ways.push(S.advice.bolder);
     if (used.length === 3) ways.push(S.advice.fewer);
   }
   if (stats.pieces > 1 && !d.join) problems.push(S.advice.pieces(stats.pieces));

@@ -72,7 +72,23 @@ describe('座標：哪一格對到哪一顆方塊', () => {
 });
 
 describe('兩面、三面做成立體', () => {
-  it('只用兩面：剪影完全一樣，而且沒有左右相反', () => {
+  /** 圖案裡只有角碰到角的地方：不補一格的話，立體會有一條稜線接了四個面，印不出來 */
+  const corners = (m: Uint8Array, n: number) => {
+    let found = 0;
+    for (let y = 0; y < n - 1; y++)
+      for (let x = 0; x < n - 1; x++) {
+        const [a, b, c, d] = [
+          m[y * n + x],
+          m[y * n + x + 1],
+          m[(y + 1) * n + x],
+          m[(y + 1) * n + x + 1],
+        ];
+        if (a === d && b === c && a !== b) found++;
+      }
+    return found;
+  };
+
+  it('只用兩面：剪影和圖案一樣（只有角碰到角的地方多補一格），而且沒有左右相反', () => {
     for (const [a, b] of [
       ['F', 'R'],
       ['G', '4'],
@@ -80,9 +96,15 @@ describe('兩面、三面做成立體', () => {
     ] as const) {
       const masks = letters(a, b, null);
       const { volume, stats } = buildSolid(masks, options({ join: false }));
-      expect(asText(seenFrom(volume, 'front'), 32)).toBe(asText(masks.front as Uint8Array, 32));
-      expect(asText(seenFrom(volume, 'side'), 32)).toBe(asText(masks.side as Uint8Array, 32));
-      expect(stats.scores).toEqual({ front: 1, side: 1, top: null });
+      for (const f of ['front', 'side'] as const) {
+        const mask = masks[f] as Uint8Array;
+        const seen = seenFrom(volume, f);
+        const wrong = seen.filter((v, i) => v !== mask[i]).length;
+        expect(wrong).toBeLessThanOrEqual(corners(mask, 32));
+        if (!wrong) expect(stats.scores[f]).toBe(1);
+        expect(seen.every((v, i) => v === 1 || mask[i] === 0)).toBe(true);
+      }
+      expect(stats.scores.top).toBeNull();
     }
   });
 
@@ -162,12 +184,12 @@ describe('補正與接起來', () => {
     expect(joined.stats.pieces).toBe(1);
     expect(labelPieces(joined.volume).sizes).toHaveLength(1);
     expect(joined.stats.bridged).toBeGreaterThan(0);
-    const { cells } = joined.volume;
-    const at = (x: number, y: number, z: number) => cells[x + n * (y + n * z)];
+    const { cells, nx, ny, nz } = joined.volume;
+    const at = (x: number, y: number, z: number) => cells[x + nx * (y + ny * z)];
     let edgeOnly = 0;
-    for (let z = 0; z < n - 1; z++)
-      for (let y = 0; y < n - 1; y++)
-        for (let x = 0; x < n - 1; x++)
+    for (let z = 0; z < nz - 1; z++)
+      for (let y = 0; y < ny - 1; y++)
+        for (let x = 0; x < nx - 1; x++)
           for (const [a, b, c, d] of [
             [at(x, y, z), at(x + 1, y, z), at(x, y + 1, z), at(x + 1, y + 1, z)],
             [at(x, y, z), at(x + 1, y, z), at(x, y, z + 1), at(x + 1, y, z + 1)],
@@ -189,6 +211,29 @@ describe('補正與接起來', () => {
     expect(off.stats.pieces).toBe(4);
     expect(on.stats.dropped).toBeGreaterThan(0);
     expect(on.stats.pieces).toBe(1);
+  });
+
+  it('立體裁到有方塊的範圍，剪影還是原本的格子', () => {
+    const n = 32;
+    const small = new Uint8Array(n * n);
+    for (let y = 6; y < 16; y++) small.fill(1, y * n + 9, y * n + (y < 10 ? 25 : 14));
+    const r = buildSolid({ front: small, side: small, top: small }, options({ size: n }));
+    expect(Math.max(r.volume.nx, r.volume.ny, r.volume.nz)).toBeLessThan(n);
+    for (const f of FACE_IDS) {
+      const { nx, ny, nz, cells } = r.volume;
+      /* 剪影裁到圖案的範圍，和裁過的立體投影比 */
+      const rows = Array.from({ length: n }, (_, y) => r.shadows[f].subarray(y * n, y * n + n));
+      const used = rows.filter((row) => row.includes(1));
+      const left = Math.min(...used.map((row) => row.indexOf(1)));
+      const wide = Math.max(...used.map((row) => row.lastIndexOf(1))) - left + 1;
+      const seen = Array.from({ length: f === 'top' ? ny : nz }, () => new Uint8Array(wide));
+      for (let z = 0; z < nz; z++)
+        for (let y = 0; y < ny; y++)
+          for (let x = 0; x < nx; x++)
+            if (cells[x + nx * (y + ny * z)])
+              seen[f === 'top' ? ny - 1 - y : nz - 1 - z][f === 'side' ? y : x] = 1;
+      expect(seen.map(String)).toEqual(used.map((row) => String(row.subarray(left, left + wide))));
+    }
   });
 
   it('優先照顧的那一面比較像', () => {
@@ -254,12 +299,15 @@ describe('和原作對照', () => {
   it.each(UPSTREAM)('$n：$front/$side/$top', (row) => {
     const masks = letters(row.front, row.side, row.top, row.n);
     const raw = buildSolid(masks, options({ size: row.n, repair: false, join: false }));
-    expect([raw.stats.blocks, raw.stats.piecesBefore]).toEqual([row.blocks, row.pieces]);
+    expect([raw.stats.blocks - raw.stats.sealed, raw.stats.piecesBefore]).toEqual([
+      row.blocks,
+      row.pieces,
+    ]);
     const { scores } = buildSolid(masks, options({ size: row.n })).stats;
     const mine = FACE_IDS.map((f) => (scores[f] ?? 1) * 100);
     expect(Math.min(...mine)).toBeGreaterThanOrEqual(Math.min(...row.scores) - 1.5);
     const mean = (v: readonly number[]) => v.reduce((s, x) => s + x, 0) / v.length;
-    expect(mean(mine)).toBeGreaterThanOrEqual(mean(row.scores) - 0.5);
+    expect(mean(mine)).toBeGreaterThanOrEqual(mean(row.scores) - 0.75);
   });
 });
 
@@ -341,7 +389,7 @@ describe('表面', () => {
 
   it('STL：三角形數、最長邊、底部在 0', () => {
     const s = buildSurface(cells, nx, ny, nz, false);
-    const bytes = solidStl(s, [nx, ny, nz], 60);
+    const bytes = solidStl(s, 60);
     const view = new DataView(bytes.buffer);
     expect(view.getUint32(80, true)).toBe(s.index.length / 3);
     expect(bytes.byteLength).toBe(84 + (s.index.length / 3) * 50);

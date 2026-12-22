@@ -14,6 +14,7 @@ import {
   VideoEncodeError,
 } from '@/core/video';
 import type { ExportBatchOutput, ExportContext, ExportOutput, ExportSettings } from '@/ui';
+import { solidSize } from './box';
 import type { BuiltSolid } from './build';
 import { answerList, type Doc, usedFaces } from './model';
 import { type FramedPose, fitView, type MotionStage, poseAt } from './motion';
@@ -214,14 +215,11 @@ export async function playerHtml(job: Omit<ExportJob, 'stage'>): Promise<string>
   });
 }
 
-const dimsText = (job: ExportJob): string => {
-  const { nx, ny, nz } = job.solid.volume;
-  const k = job.doc.longest / Math.max(nx, ny, nz);
-  return T.details.mm(nx * k, ny * k, nz * k);
-};
+const dimsText = (job: ExportJob): string =>
+  T.details.mm(...solidSize(job.solid.surface, job.doc.longest));
 
 const modelDetails = (job: ExportJob) => [
-  { label: T.details.size, value: dimsText(job) },
+  { label: job.doc.base === 'none' ? T.details.size : T.details.sizeBase, value: dimsText(job) },
   {
     label: T.details.triangles,
     value: (job.solid.surface.index.length / 3).toLocaleString('zh-TW'),
@@ -234,7 +232,6 @@ export async function exportAs(
   ctx: ExportContext,
 ): Promise<ExportOutput | ExportBatchOutput> {
   const { doc: d, solid } = job;
-  const { nx, ny, nz } = solid.volume;
   switch (set.format) {
     case 'video':
       return video(job, set, ctx);
@@ -273,7 +270,7 @@ export async function exportAs(
     }
     case 'stl':
       return {
-        blob: new Blob([solidStl(solid.surface, [nx, ny, nz], d.longest)], { type: 'model/stl' }),
+        blob: new Blob([solidStl(solid.surface, d.longest)], { type: 'model/stl' }),
         fileName: `${fileBase(d)}.stl`,
         details: modelDetails(job),
       };

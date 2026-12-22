@@ -2,11 +2,14 @@
  * 三個剪影 → 立體（規格 3.2～3.5）。純函式：Worker、主執行緒、Node 都能跑，同樣的輸入結果相同。
  *
  * 1. 交集：三個方向都落在圖案裡的方塊才留下（少用一面時那一面不限制）。
- * 2. 補正：交集常常蓋不滿圖案（那一格的整條視線都被另外兩面擋掉）。每個缺的格子沿著視線找一顆「讓三面一致率的總和增加最多」的方塊補上。
- * 3. 接起來：先丟掉對任何一面都沒有貢獻的碎塊，再用最不影響剪影的路徑把分開的零件接成一塊，最後補實只有稜線相連的地方。
- * 4. 底座：在最低的方塊下面加一片（比立體寬），不影響剪影的計算。
+ * 2. 補正、接成一塊：交集常常蓋不滿圖案（那一格的整條視線都被另外兩面擋掉），也常常斷成好幾塊。從最大的一塊往外長，
+ *    補缺的格子、接離開的零件（join.ts）；接起來關掉時只補格子（fillGaps），不管有沒有連著。
+ * 3. 補到表面封閉：只有稜線相連的地方補一顆、包在裡面的空洞補滿。不論什麼設定都做，3D 列印才讀得進去。
+ * 4. 裁到有方塊的範圍，要的話在下面墊一片底座；一致率與剪影照原本的格子算。
  */
-import { cellAlongRay, cellOnFace, FACE_IDS, type FaceId, type Masks } from './views';
+import { Grower, gapRegions } from './join';
+import { perFace, Shadows } from './shadows';
+import { cellAlongRay, cellOnFace, type FaceId, type Masks } from './views';
 
 export type BaseShape = 'none' | 'square' | 'round';
 /** 補正時優先照顧哪一面（even＝三面一樣） */
@@ -34,7 +37,7 @@ export interface SolidStats {
   blocks: number;
   /** 剛取交集時分成幾塊 */
   piecesBefore: number;
-  /** 做完之後幾塊（不含底座） */
+  /** 做完之後幾塊（底座也算） */
   pieces: number;
   /** 補正加了幾顆 */
   repaired: number;
@@ -46,6 +49,8 @@ export interface SolidStats {
   sealed: number;
   /** 每一面的一致率（0～1；不用的面 null）：重疊 ÷ 聯集 */
   scores: Record<FaceId, number | null>;
+  /** 每一面露在空的地方（不是貼著圖案的邊）的格數：連接、補上的部分看得到 */
+  stray: Record<FaceId, number>;
 }
 
 export interface SolidResult {
@@ -53,85 +58,6 @@ export interface SolidResult {
   stats: SolidStats;
   /** 三個方向實際看到的剪影（n × n；1＝有方塊） */
   shadows: Record<FaceId, Uint8Array>;
-}
-
-const perFace = <T>(make: (f: FaceId) => T): Record<FaceId, T> => ({
-  front: make('front'),
-  side: make('side'),
-  top: make('top'),
-});
-
-/**
- * 三個方向的剪影：每一格的視線上有幾顆方塊（count）、還缺的圖案（missing＝1）、再放一顆就會露到圖案外面的格子（open＝1）；
- * 順便記重疊（inside）與溢出（spill），隨時知道一致率。不用的面 missing、open 都是 0。
- */
-class Shadows {
-  readonly used: FaceId[];
-  readonly count: Record<FaceId, Uint16Array>;
-  readonly missing: Record<FaceId, Uint8Array>;
-  readonly open: Record<FaceId, Uint8Array>;
-  /** 剪影的每一列、每一欄還缺幾格 */
-  readonly rowGap: Record<FaceId, Uint16Array>;
-  readonly colGap: Record<FaceId, Uint16Array>;
-  readonly area: Record<FaceId, number>;
-  readonly inside = perFace(() => 0);
-  readonly spill = perFace(() => 0);
-
-  constructor(
-    readonly n: number,
-    readonly masks: Masks,
-  ) {
-    this.used = FACE_IDS.filter((f) => masks[f]);
-    this.count = perFace(() => new Uint16Array(n * n));
-    this.missing = perFace((f) => Uint8Array.from(masks[f] ?? new Uint8Array(n * n)));
-    this.open = perFace((f) => {
-      const m = masks[f];
-      return m ? Uint8Array.from(m, (v) => 1 - v) : new Uint8Array(n * n);
-    });
-    this.area = perFace(() => 0);
-    this.rowGap = perFace(() => new Uint16Array(n));
-    this.colGap = perFace(() => new Uint16Array(n));
-    for (const f of this.used)
-      this.missing[f].forEach((v, p) => {
-        if (!v) return;
-        this.area[f]++;
-        this.rowGap[f][Math.floor(p / n)]++;
-        this.colGap[f][p % n]++;
-      });
-  }
-
-  shift(x: number, y: number, z: number, by: 1 | -1): void {
-    for (const f of FACE_IDS) {
-      const p = cellOnFace(f, this.n, x, y, z);
-      const before = this.count[f][p];
-      this.count[f][p] = before + by;
-      const mask = this.masks[f];
-      if (!mask || (by === 1 ? before !== 0 : before !== 1)) continue;
-      const bare = by === 1 ? 0 : 1;
-      if (mask[p]) {
-        this.inside[f] += by;
-        this.missing[f][p] = bare;
-        this.rowGap[f][Math.floor(p / this.n)] -= by;
-        this.colGap[f][p % this.n] -= by;
-      } else {
-        this.spill[f] += by;
-        this.open[f][p] = bare;
-      }
-    }
-  }
-
-  /** 在這裡多一顆方塊時，圖案外面多露出幾格 */
-  newSpill(x: number, y: number, z: number): number {
-    const { n, open } = this;
-    const row = (n - 1 - z) * n;
-    return open.front[row + x] + open.side[row + y] + open.top[(n - 1 - y) * n + x];
-  }
-
-  score(f: FaceId): number | null {
-    if (!this.masks[f]) return null;
-    const union = this.area[f] + this.spill[f];
-    return union ? this.inside[f] / union : 0;
-  }
 }
 
 /** 六個鄰居：位移與「不能出界」的檢查用的軸、方向 */
@@ -293,35 +219,31 @@ function fillGaps(w: Work, favour: Favour): number {
   return added;
 }
 
+/** 每一塊有哪些方塊（從大到小） */
+function piecesOf(vol: Volume): number[][] {
+  const { label, sizes } = labelPieces(vol);
+  const lists: number[][] = sizes.map(() => []);
+  for (let i = 0; i < label.length; i++) if (label[i]) lists[label[i] - 1].push(i);
+  return lists.sort((a, b) => b.length - a.length);
+}
+
+const spot = (n: number, i: number): [number, number, number] => [
+  i % n,
+  Math.floor(i / n) % n,
+  Math.floor(i / (n * n)),
+];
+
 /** 對任何一面都沒有貢獻的碎塊（拿掉之後每一格圖案都還有別的方塊擋著）：從小的開始丟，最大的一塊一定留 */
 function dropCrumbs(w: Work): number {
-  const { label, sizes } = labelPieces(w.vol);
-  if (sizes.length < 2) return 0;
-  const { n } = w;
-  const cellsOf = new Map<number, number[]>();
-  const largest = sizes.indexOf(Math.max(...sizes)) + 1;
-  for (let i = 0; i < label.length; i++) {
-    const id = label[i];
-    if (!id || id === largest) continue;
-    const list = cellsOf.get(id);
-    if (list) list.push(i);
-    else cellsOf.set(id, [i]);
-  }
+  const { n, shadows } = w;
   let dropped = 0;
-  for (const [, cells] of [...cellsOf].sort((a, b) => a[1].length - b[1].length)) {
-    const at = cells.map((i): [number, number, number] => [
-      i % n,
-      Math.floor(i / n) % n,
-      Math.floor(i / (n * n)),
-    ]);
-    for (const c of at) w.shadows.shift(...c, -1);
-    const needed = at.some((c) =>
-      w.shadows.used.some((f) => {
-        const p = cellOnFace(f, n, ...c);
-        return w.shadows.masks[f]?.[p] && !w.shadows.count[f][p];
-      }),
-    );
-    if (needed) for (const c of at) w.shadows.shift(...c, 1);
+  for (const cells of piecesOf(w.vol).slice(1).reverse()) {
+    for (const i of cells) shadows.shift(...spot(n, i), -1);
+    const needed = cells.some((i) => {
+      const c = spot(n, i);
+      return shadows.used.some((f) => shadows.missing[f][cellOnFace(f, n, ...c)]);
+    });
+    if (needed) for (const i of cells) shadows.shift(...spot(n, i), 1);
     else {
       for (const i of cells) w.vol.cells[i] = 0;
       dropped += cells.length;
@@ -330,108 +252,85 @@ function dropCrumbs(w: Work): number {
   return dropped;
 }
 
-/** 經過一顆會露出圖案外面的方塊，等於多走幾步 */
-const DETOUR = 9;
-
-/**
- * 把分開的零件接成一塊：從每一塊同時往外擴（走過會露出來的地方要多花 DETOUR 步），
- * 在兩塊的範圍相接的地方找最便宜的橋，從便宜的開始一座一座搭到全部相連。回傳加了幾顆。
- */
-function bridgePieces(w: Work): number {
-  const { n, vol, shadows } = w;
-  const { label, sizes } = labelPieces(vol);
-  if (sizes.length < 2) return 0;
-  const total = vol.cells.length;
-  const stride = [1, n, n * n];
-  const cost = new Uint16Array(total).fill(0xffff);
-  /** 從哪一個鄰居走來的（STEPS 的第幾個；255＝零件本身） */
-  const from = new Uint8Array(total).fill(255);
-  const buckets: number[][] = Array.from({ length: DETOUR * 3 + 2 }, () => []);
-  let waiting = 0;
-  for (let i = 0; i < total; i++)
-    if (vol.cells[i]) {
-      cost[i] = 0;
-      buckets[0].push(i);
-      waiting++;
-    }
-  for (let d = 0; waiting > 0; d++) {
-    const bucket = buckets[d % buckets.length];
-    for (let u = bucket.pop(); u !== undefined; u = bucket.pop()) {
-      waiting--;
-      if (cost[u] !== d) continue;
-      const x = u % n;
-      const y = Math.floor(u / n) % n;
-      const z = Math.floor(u / (n * n));
-      for (let k = 0; k < 6; k++) {
-        const [axis, dir] = STEPS[k];
-        const next = (axis === 0 ? x : axis === 1 ? y : z) + dir;
-        if (next < 0 || next >= n) continue;
-        const v = u + dir * stride[axis];
-        if (cost[v] <= d + 1) continue;
-        const spill = shadows.newSpill(
-          axis === 0 ? next : x,
-          axis === 1 ? next : y,
-          axis === 2 ? next : z,
-        );
-        const c = d + 1 + spill * DETOUR;
-        if (c >= cost[v]) continue;
-        cost[v] = c;
-        from[v] = k;
-        label[v] = label[u];
-        buckets[c % buckets.length].push(v);
-        waiting++;
-      }
-    }
-  }
-  /* 每一對零件之間最便宜的橋 */
-  const spans = sizes.length + 1;
-  const links = new Map<number, { price: number; a: number; b: number }>();
-  for (let u = 0; u < total; u++)
-    for (let axis = 0; axis < 3; axis++) {
-      if (Math.floor(u / stride[axis]) % n === n - 1) continue;
-      const v = u + stride[axis];
-      if (label[u] === label[v]) continue;
-      const key = Math.min(label[u], label[v]) * spans + Math.max(label[u], label[v]);
-      const price = cost[u] + cost[v];
-      const old = links.get(key);
-      if (!old || price < old.price) links.set(key, { price, a: u, b: v });
-    }
-  const parent = Array.from({ length: spans }, (_, i) => i);
-  const find = (i: number): number => {
-    let r = i;
-    while (parent[r] !== r) r = parent[r];
-    parent[i] = r;
-    return r;
-  };
-  let added = 0;
-  const walk = (end: number) => {
-    let u = end;
-    while (from[u] !== 255) {
-      if (fillCell(w, u % n, Math.floor(u / n) % n, Math.floor(u / (n * n)))) added++;
-      const [axis, dir] = STEPS[from[u]];
-      u -= dir * stride[axis];
-    }
-  };
-  for (const { a, b } of [...links.values()].sort((p, q) => p.price - q.price)) {
-    const ra = find(label[a]);
-    const rb = find(label[b]);
-    if (ra === rb) continue;
-    parent[ra] = rb;
-    walk(a);
-    walk(b);
-  }
-  return added;
+/** 補正與接起來的順序：先補哪一面、先接零件還是先補 */
+interface Plan {
+  faces: readonly FaceId[];
+  joinFirst?: boolean;
 }
 
-/** 兩顆方塊只有一條稜線相連（面沒有貼著）時補一顆：表面才是封閉的，印得出來。回傳加了幾顆 */
-function sealEdges(w: Work): number {
+/** 格數少的時候差一格就差很多，三種順序都做、選最像的；格數多時只做第一種 */
+const PLANS: readonly Plan[] = [
+  { faces: ['top', 'side', 'front'] },
+  { faces: ['front', 'top', 'side'] },
+  { faces: ['front', 'side', 'top'], joinFirst: true },
+];
+const FEW_CELLS = 48;
+
+const careOf = (o: SolidOptions) => perFace((f) => (f === o.favour ? 4 : 1));
+
+/** 三面沒有共同的方塊時從哪裡開始：對得上最多面的一格，一樣多時選靠近中間的 */
+function firstCell({ n, shadows }: Work): number {
+  const mid = (n - 1) / 2;
+  let best = -1;
+  let pick = 0;
+  for (let i = 0; i < n * n * n; i++) {
+    const c = spot(n, i);
+    const hits = shadows.used.filter((f) => shadows.missing[f][cellOnFace(f, n, ...c)]).length;
+    const worth = hits - Math.hypot(...c.map((v) => v - mid)) / (2 * n);
+    if (worth > best) {
+      best = worth;
+      pick = i;
+    }
+  }
+  return pick;
+}
+
+/** 接成一塊，順便補正（join.ts）：從最大的一塊長出去 */
+function growWhole(w: Work, o: SolidOptions, plan: Plan) {
+  const { n, shadows } = w;
+  const pieces = piecesOf(w.vol);
+  if (!pieces.length && !o.repair) return { dropped: 0, repaired: 0, bridged: 0 };
+  const count = () => w.vol.cells.reduce((s, v) => s + v, 0);
+  const grower = new Grower({
+    n,
+    cells: w.vol.cells,
+    shadows,
+    care: careOf(o),
+  });
+  if (pieces.length) grower.spread(pieces[0]);
+  else grower.plant(firstCell(w));
+  const patchAll = () => {
+    const start = count();
+    if (o.repair)
+      for (const f of plan.faces) {
+        grower.catchUp();
+        for (const region of gapRegions(shadows.missing[f], n)) grower.patch(f, region);
+      }
+    return count() - start;
+  };
+  /* 先補缺的圖案：補出來的地方常常順便把離開的零件接上，少搭幾座橋；剩下的再接或丟，最後補一次接上之後才補得到的 */
+  let repaired = plan.joinFirst ? 0 : patchAll();
+  let dropped = 0;
+  const start = count();
+  grower.catchUp();
+  for (const piece of pieces.slice(1))
+    if (grower.settle(piece) === 'dropped') dropped += piece.length;
+  const bridged = count() - (start - dropped);
+  repaired += patchAll();
+  return { dropped, repaired, bridged };
+}
+
+/**
+ * 補到表面封閉：兩顆方塊只有一條稜線相連時補一顆（選露出來比較少的位置），包在裡面、外面看不到的空洞也補滿。
+ * 補了可能又生出新的，做到沒有為止（每一輪都多幾顆，最多補到全滿）。回傳加了幾顆
+ */
+function sealSurface(w: Work): number {
   const { n, shadows } = w;
   const c = w.vol.cells;
   const stride = [1, n, n * n];
-  const spillAt = (i: number) =>
-    shadows.newSpill(i % n, Math.floor(i / n) % n, Math.floor(i / (n * n)));
+  const spillAt = (i: number) => shadows.newSpill(...spot(n, i));
   let added = 0;
-  for (let round = 0; round < 20; round++) {
+  for (;;) {
     let hits = 0;
     for (const [p, q] of [
       [0, 1],
@@ -449,72 +348,151 @@ function sealEdges(w: Work): number {
             /* 只有斜對角的兩顆有（或只有它們沒有） */
             if (main !== c[i + sp + sq] || c[i + sp] === main || c[i + sq] === main) continue;
             const [one, two] = main ? [i + sp, i + sq] : [i, i + sp + sq];
-            /* 兩個空位選露出來比較少的 */
             const pick = spillAt(two) < spillAt(one) ? two : one;
-            if (fillCell(w, pick % n, Math.floor(pick / n) % n, Math.floor(pick / (n * n)))) hits++;
+            if (fillCell(w, ...spot(n, pick))) hits++;
           }
     }
+    for (const i of enclosed(w.vol)) if (fillCell(w, ...spot(n, i))) hits++;
     added += hits;
-    if (!hits) break;
+    if (!hits) return added;
   }
-  return added;
 }
 
-/** 底座：立體最低的方塊正下方加一片（方形或圓形），寬度比立體多一圈 */
-function addBase(vol: Volume, shape: Exclude<BaseShape, 'none'>): Volume {
-  const n = vol.nx;
-  const first = vol.cells.indexOf(1);
-  if (first < 0) return vol;
-  const bottom = Math.floor(first / (n * n));
-  const thick = Math.max(2, Math.round(n * 0.055));
-  const rim = Math.max(2, Math.round(n * (shape === 'round' ? 0.16 : 0.08)));
-  const wide = n + rim * 2;
-  const tall = thick + (n - bottom);
-  const cells = new Uint8Array(wide * wide * tall);
-  for (let y = 0; y < wide; y++)
-    for (let x = 0; x < wide; x++) {
-      const away = Math.hypot(x + 0.5 - wide / 2, y + 0.5 - wide / 2);
-      if (shape === 'round' && away > wide / 2) continue;
-      for (let z = 0; z < thick; z++) cells[x + wide * (y + wide * z)] = 2;
+/** 從外面走不到的空格（包在立體裡面的洞） */
+function enclosed({ nx, ny, nz, cells }: Volume): number[] {
+  const span = [nx, ny, nz];
+  const stride = [1, nx, nx * ny];
+  const seen = new Uint8Array(cells.length);
+  const queue: number[] = [];
+  const visit = (i: number) => {
+    if (seen[i] || cells[i]) return;
+    seen[i] = 1;
+    queue.push(i);
+  };
+  for (let z = 0; z < nz; z++)
+    for (let y = 0; y < ny; y++)
+      for (let x = 0; x < nx; x++)
+        if (!x || !y || !z || x === nx - 1 || y === ny - 1 || z === nz - 1)
+          visit(x + nx * (y + ny * z));
+  for (let u = queue.pop(); u !== undefined; u = queue.pop())
+    for (const [axis, dir] of STEPS) {
+      const at = Math.floor(u / stride[axis]) % span[axis];
+      if (dir === 1 ? at < span[axis] - 1 : at > 0) visit(u + dir * stride[axis]);
     }
-  for (let z = bottom; z < n; z++)
-    for (let y = 0; y < n; y++) {
-      const src = n * (y + n * z);
-      cells.set(
-        vol.cells.subarray(src, src + n),
-        rim + wide * (y + rim + wide * (z - bottom + thick)),
-      );
-    }
-  return { nx: wide, ny: wide, nz: tall, cells };
+  const out: number[] = [];
+  for (let i = 0; i < cells.length; i++) if (!cells[i] && !seen[i]) out.push(i);
+  return out;
+}
+
+/** 有方塊的範圍（最小的角、三邊的長） */
+function extent({ nx, ny, nz, cells }: Volume): { min: number[]; size: number[] } {
+  const min = [nx, ny, nz];
+  const max = [-1, -1, -1];
+  for (let z = 0, i = 0; z < nz; z++)
+    for (let y = 0; y < ny; y++)
+      for (let x = 0; x < nx; x++, i++)
+        if (cells[i])
+          [x, y, z].forEach((v, k) => {
+            if (v < min[k]) min[k] = v;
+            if (v > max[k]) max[k] = v;
+          });
+  return { min, size: max.map((v, k) => v - min[k] + 1) };
+}
+
+/** 裁到有方塊的範圍；有底座時墊在下面，比立體寬一圈，圓形的也蓋得住最低那一層的每一顆 */
+function finish(vol: Volume, shape: BaseShape): Volume {
+  const { min, size } = extent(vol);
+  const long = Math.max(...size);
+  const thick = shape === 'none' ? 0 : Math.max(2, Math.round(long * 0.055));
+  const rim = shape === 'none' ? 0 : Math.max(2, Math.round(long * 0.08));
+  const at = (x: number, y: number, z: number) =>
+    vol.cells[x + min[0] + vol.nx * (y + min[1] + vol.ny * (z + min[2]))];
+  const mid = [size[0] / 2, size[1] / 2];
+  let side = [size[0] + rim * 2, size[1] + rim * 2];
+  let radius = 0;
+  if (shape === 'square') {
+    const wide = Math.max(size[0], size[1]);
+    side = size.slice(0, 2).map((v) => v + 2 * (rim + Math.floor((wide - v) / 2)));
+  }
+  if (shape === 'round') {
+    /* 最低那一層離中心最遠的角，和左右前後的寬度加一圈，取大的 */
+    radius = Math.max(size[0], size[1]) / 2 + rim;
+    for (let y = 0; y < size[1]; y++)
+      for (let x = 0; x < size[0]; x++)
+        if (at(x, y, 0))
+          radius = Math.max(
+            radius,
+            Math.hypot(Math.abs(x + 0.5 - mid[0]) + 0.5, Math.abs(y + 0.5 - mid[1]) + 0.5) + 1,
+          );
+    /* 剛好放得下這個圓的格子：最外面一排的中間還在圓裡就再往外一排 */
+    side = [0, 1].map((k) => {
+      let wide = size[k];
+      while (Math.hypot(wide / 2 + 0.5, size[1 - k] % 2 ? 0 : 0.5) <= radius) wide += 2;
+      return wide;
+    });
+  }
+  const out: Volume = {
+    nx: side[0],
+    ny: side[1],
+    nz: size[2] + thick,
+    cells: new Uint8Array(side[0] * side[1] * (size[2] + thick)),
+  };
+  const [ox, oy] = [(side[0] - size[0]) / 2, (side[1] - size[1]) / 2];
+  const put = (x: number, y: number, z: number, v: number) => {
+    out.cells[x + out.nx * (y + out.ny * z)] = v;
+  };
+  for (let z = 0; z < thick; z++)
+    for (let y = 0; y < out.ny; y++)
+      for (let x = 0; x < out.nx; x++) {
+        const away = Math.hypot(x + 0.5 - out.nx / 2, y + 0.5 - out.ny / 2);
+        if (shape === 'square' || away <= radius) put(x, y, z, 2);
+      }
+  for (let z = 0; z < size[2]; z++)
+    for (let y = 0; y < size[1]; y++)
+      for (let x = 0; x < size[0]; x++) if (at(x, y, z)) put(x + ox, y + oy, z + thick, 1);
+  return out;
+}
+
+/** 照 plan 做一次：交集 → 丟碎塊、補正、接起來 → 補到表面封閉 */
+function shape(masks: Masks, o: SolidOptions, plan: Plan) {
+  const w = carve(o.size, masks);
+  const piecesBefore = labelPieces(w.vol).sizes.length;
+  if (!o.join) {
+    const repaired = o.repair ? fillGaps(w, o.favour) : 0;
+    return { w, piecesBefore, repaired, dropped: 0, bridged: 0, sealed: sealSurface(w) };
+  }
+  const crumbs = dropCrumbs(w);
+  const { repaired, dropped, bridged } = growWhole(w, o, plan);
+  return {
+    w,
+    piecesBefore,
+    repaired,
+    dropped: crumbs + dropped,
+    bridged,
+    sealed: sealSurface(w),
+  };
 }
 
 /** 三個剪影 → 立體。每一面的剪影是 size × size；至少要用兩面 */
 export function buildSolid(masks: Masks, o: SolidOptions): SolidResult {
-  const w = carve(o.size, masks);
-  const piecesBefore = labelPieces(w.vol).sizes.length;
-  const repaired = o.repair ? fillGaps(w, o.favour) : 0;
-  const dropped = o.join ? dropCrumbs(w) : 0;
-  const bridged = o.join ? bridgePieces(w) : 0;
-  const sealed = o.join ? sealEdges(w) : 0;
+  const plans = o.join && o.size <= FEW_CELLS ? PLANS : PLANS.slice(0, 1);
+  const care = careOf(o);
+  const { w, ...counts } = plans
+    .map((plan) => shape(masks, o, plan))
+    .reduce((a, b) => (b.w.shadows.regret(care) < a.w.shadows.regret(care) - 1e-12 ? b : a));
+  const { cells } = w.vol;
   let blocks = 0;
-  for (const v of w.vol.cells) blocks += v;
-  const seen = (f: FaceId) => Uint8Array.from(w.shadows.count[f], (v) => (v ? 1 : 0));
+  for (const v of cells) blocks += v;
+  const volume = blocks ? finish(w.vol, o.base) : w.vol;
   return {
-    volume: o.base === 'none' || !blocks ? w.vol : addBase(w.vol, o.base),
-    shadows: { front: seen('front'), side: seen('side'), top: seen('top') },
+    volume,
+    shadows: perFace((f) => Uint8Array.from(w.shadows.count[f], (v) => (v ? 1 : 0))),
     stats: {
+      ...counts,
       blocks,
-      piecesBefore,
-      pieces: labelPieces(w.vol).sizes.length,
-      repaired,
-      dropped,
-      bridged,
-      sealed,
-      scores: {
-        front: w.shadows.score('front'),
-        side: w.shadows.score('side'),
-        top: w.shadows.score('top'),
-      },
+      pieces: labelPieces(volume).sizes.length,
+      scores: perFace((f) => w.shadows.score(f)),
+      stray: perFace((f) => w.shadows.stray[f]),
     },
   };
 }

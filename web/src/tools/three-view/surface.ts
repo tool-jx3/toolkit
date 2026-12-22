@@ -83,33 +83,38 @@ export function buildSurface(
     return { position, normal, plinth, index, unit: UNIT };
   }
 
-  /* 圓滑：格點 → 頂點（立體和底座各一份，顏色才分得開） */
+  /*
+   * 圓滑：先只看格點（立體和底座交界的格點是同一個，移動之後還是在一起，表面才是封閉的），移完再照顏色分成頂點。
+   */
   const wide = nx + 1;
   const layer = wide * (ny + 1);
-  const seen = new Int32Array(layer * (nz + 1) * 2).fill(-1);
+  const seen = new Int32Array(layer * (nz + 1)).fill(-1);
+  /** 每個面的四個格點、是不是底座 */
   const ring = new Int32Array(quads * 4);
+  const kinds = new Uint8Array(quads);
   const home: number[] = [];
-  const kinds: number[] = [];
   let q = 0;
+  let floor = nz;
   eachFace((x, y, z, s, kind) => {
     const { corners } = sides[s];
     for (let c = 0; c < 4; c++) {
       const X = x + corners[c * 3];
       const Y = y + corners[c * 3 + 1];
       const Z = z + corners[c * 3 + 2];
-      const key = (X + wide * Y + layer * Z) * 2 + kind;
+      const key = X + wide * Y + layer * Z;
       if (seen[key] < 0) {
-        seen[key] = kinds.length;
-        kinds.push(kind);
+        seen[key] = home.length / 3;
         home.push(X, Y, Z);
+        if (Z < floor) floor = Z;
       }
       ring[q * 4 + c] = seen[key];
     }
+    kinds[q] = kind;
     q++;
   });
   const start = Float32Array.from(home);
   let now = Float32Array.from(home);
-  const total = kinds.length;
+  const total = home.length / 3;
   const sum = new Float32Array(total * 3);
   const count = new Uint16Array(total);
   for (let pass = 0; pass < 24; pass++) {
@@ -132,6 +137,8 @@ export function buildSurface(
         const i = v * 3 + k;
         move[k] = now[i] + (sum[i] / count[v] - now[i]) * 0.55 - start[i];
       }
+      /* 最底下的一面留在原本的高度：放得平、印得穩 */
+      if (start[v * 3 + 2] === floor) move[2] = 0;
       const far = Math.hypot(move[0], move[1], move[2]);
       const keep = far > 0.46 ? 0.46 / far : 1;
       for (let k = 0; k < 3; k++) next[v * 3 + k] = start[v * 3 + k] + move[k] * keep;
@@ -145,18 +152,34 @@ export function buildSurface(
     const w = [0, 1, 2].map((k) => now[d + k] - now[b + k]);
     const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
     for (const p of [a, b, c, d]) for (let k = 0; k < 3; k++) tilt[p + k] += n[k];
-    link(f, a / 3, b / 3, c / 3, d / 3);
   }
-  const position = new Int16Array(total * 3);
-  const normal = new Int8Array(total * 3);
-  for (let v = 0; v < total; v++) {
-    const len = Math.hypot(tilt[v * 3], tilt[v * 3 + 1], tilt[v * 3 + 2]) || 1;
+  /* 格點 → 頂點：立體和底座的顏色不同，交界的格點兩邊各一個頂點，位置與法線相同 */
+  const vertex = new Int32Array(total * 2).fill(-1);
+  const from: number[] = [];
+  const plinth: number[] = [];
+  for (let e = 0; e < ring.length; e++) {
+    const kind = kinds[e >> 2];
+    const key = ring[e] * 2 + kind;
+    if (vertex[key] < 0) {
+      vertex[key] = from.length;
+      from.push(ring[e]);
+      plinth.push(kind);
+    }
+    ring[e] = vertex[key];
+  }
+  for (let f = 0; f < quads; f++)
+    link(f, ring[f * 4], ring[f * 4 + 1], ring[f * 4 + 2], ring[f * 4 + 3]);
+  const position = new Int16Array(from.length * 3);
+  const normal = new Int8Array(from.length * 3);
+  for (let v = 0; v < from.length; v++) {
+    const p = from[v] * 3;
+    const len = Math.hypot(tilt[p], tilt[p + 1], tilt[p + 2]) || 1;
     for (let k = 0; k < 3; k++) {
-      position[v * 3 + k] = Math.round(now[v * 3 + k] * UNIT);
-      normal[v * 3 + k] = Math.round((tilt[v * 3 + k] / len) * 127);
+      position[v * 3 + k] = Math.round(now[p + k] * UNIT);
+      normal[v * 3 + k] = Math.round((tilt[p + k] / len) * 127);
     }
   }
-  return { position, normal, plinth: Uint8Array.from(kinds), index, unit: UNIT };
+  return { position, normal, plinth: Uint8Array.from(plinth), index, unit: UNIT };
 }
 
 /**

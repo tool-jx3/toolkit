@@ -10,8 +10,22 @@ const LETTERS: Record<string, string[]> = {
   '2': ['.###.', '##.##', '...##', '..##.', '.##..', '#####', '#####'],
 };
 
+/** 上面那些：筆畫兩格粗 */
+export const LETTER_NAMES = Object.keys(LETTERS);
+
+/** 筆畫一格粗、中間空很多的：零件最多，最難接 */
+const THIN: Record<string, string[]> = {
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  V: ['#...#', '#...#', '#...#', '.#.#.', '.#.#.', '.#.#.', '..#..'],
+  N: ['#...#', '##..#', '#.#.#', '#.#.#', '#..##', '#..##', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  '3': ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+};
+export const THIN_NAMES = Object.keys(THIN);
+
 export function letterInk(name: string, scale = 20): Ink {
-  const rows = LETTERS[name];
+  const rows = LETTERS[name] ?? THIN[name];
   const width = 5 * scale;
   const height = 7 * scale;
   const data = new Uint8Array(width * height);

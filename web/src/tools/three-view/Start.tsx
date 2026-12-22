@@ -4,7 +4,7 @@ import { LoopThumb, type TemplateItem, TemplateStart } from '@/ui';
 import { glyphById } from './glyphs';
 import { type Doc, usedFaces } from './model';
 import { SAMPLES } from './samples';
-import { openDoc, startScreen } from './store';
+import { forDevice, openDoc, startScreen } from './store';
 import { S } from './strings';
 
 /** 範本卡的縮圖：三個面的圖案並排，配範本的顏色 */
@@ -61,7 +61,7 @@ export function Start({ onOpenFile }: { onOpenFile: () => void }) {
       templates={ITEMS}
       gallery={{ 'aria-label': S.start.gallery }}
       onApply={(item) => {
-        openDoc(structuredClone(item.data));
+        openDoc(forDevice(structuredClone(item.data)));
         startScreen.start();
       }}
       blank={{ label: S.start.blank, onSelect: startScreen.start }}

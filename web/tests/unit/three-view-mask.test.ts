@@ -1,6 +1,6 @@
 /** 三視錯視立體：圖案 → 剪影、手繪的格子、讀回時的整理、提醒（規格 3.3、3.5）。 */
 import { describe, expect, it } from 'vitest';
-import { adviceFor, percentText, strokeShare } from '../../src/tools/three-view/advice';
+import { adviceFor, joinShows, percentText, strokeShare } from '../../src/tools/three-view/advice';
 import {
   emptyDrawing,
   readBits,
@@ -18,6 +18,7 @@ import {
 } from '../../src/tools/three-view/mask';
 import {
   answerList,
+  answerTrouble,
   LIMIT,
   newDoc,
   newFace,
@@ -170,6 +171,24 @@ describe('作業的整理', () => {
     for (const d of [newDoc(), ...SAMPLES.map((s) => s.doc)]) expect(normalizeDoc(d)).toEqual(d);
   });
 
+  it('謎面的角度整理到 0.1°，重開之後數字不變', () => {
+    for (const [yaw, pitch] of [
+      [-123.4, 33.3],
+      [0.1, 0.7],
+      [179.9, -45.6],
+      [-179.94, 12.34],
+    ]) {
+      const d = newDoc();
+      d.riddle = { ...d.riddle, mode: 'own', pose: { yaw, pitch } };
+      const once = normalizeDoc(d).riddle.pose;
+      expect(once).toEqual({ yaw: Math.round(yaw * 10) / 10, pitch: Math.round(pitch * 10) / 10 });
+      expect(normalizeDoc(normalizeDoc(d)).riddle.pose).toEqual(once);
+    }
+    const turned = newDoc();
+    turned.riddle.pose = { yaw: 236.6, pitch: 0 };
+    expect(normalizeDoc(turned).riddle.pose.yaw).toBe(-123.4);
+  });
+
   it('至少兩面', () => {
     const off = { front: { on: false }, side: { on: false }, top: { on: true } };
     expect(usedFaces(normalizeDoc({ faces: off }))).toEqual(['front', 'top']);
@@ -182,6 +201,14 @@ describe('作業的整理', () => {
     expect(answerList('  \n ')).toEqual([]);
   });
 
+  it('答案太多、太長時說得出來', () => {
+    expect(answerTrouble('甲\n乙\n\n丙\n丁\n戊')).toBeNull();
+    expect(answerTrouble('甲\n乙\n丙\n丁\n戊\n甲')).toBeNull();
+    expect(answerTrouble('1\n2\n3\n4\n5\n6\n7')).toEqual({ kind: 'many', extra: 2 });
+    expect(answerTrouble('長'.repeat(LIMIT.answer - 1))).toBeNull();
+    expect(answerTrouble('長'.repeat(LIMIT.answer))).toEqual({ kind: 'long' });
+  });
+
   it('符號：18 個，代號與名稱不重複', () => {
     expect(GLYPHS.length).toBeGreaterThanOrEqual(12);
     expect(new Set(GLYPHS.map((g) => g.id)).size).toBe(GLYPHS.length);
@@ -190,7 +217,13 @@ describe('作業的整理', () => {
 });
 
 describe('一致率與提醒', () => {
-  const stats = (front: number, side: number, top: number | null, pieces = 1): SolidStats => ({
+  const stats = (
+    front: number,
+    side: number,
+    top: number | null,
+    pieces = 1,
+    stray = 0,
+  ): SolidStats => ({
     blocks: 1,
     piecesBefore: 1,
     pieces,
@@ -199,6 +232,7 @@ describe('一致率與提醒', () => {
     bridged: 0,
     sealed: 0,
     scores: { front, side, top },
+    stray: { front: stray, side: 0, top: 0 },
   });
   const solid = new Uint8Array(32 * 32).fill(1);
   const masks = { front: solid, side: solid, top: solid };
@@ -237,5 +271,16 @@ describe('一致率與提醒', () => {
     const a = adviceFor(d, stats(0.8, 1, 1, 4), { ...masks, front: thin });
     expect(a.ways).toContain(S.advice.thin('front'));
     expect(a.problems).toContain(S.advice.pieces(4));
+  });
+
+  it('看得到連接的部分：說是哪一面、怎麼改；零星幾格不算', () => {
+    const d = newDoc({ size: 64 });
+    expect(joinShows(8, 64)).toBe(false);
+    expect(adviceFor(d, stats(0.97, 1, 1, 1, 8), masks).problems).toEqual([]);
+    const a = adviceFor(d, stats(0.97, 1, 1, 1, 20), masks);
+    expect(joinShows(20, 64)).toBe(true);
+    expect(joinShows(20, 128)).toBe(false);
+    expect(a.problems).toEqual([S.advice.shows(['front'])]);
+    expect(a.ways).toEqual([S.advice.swap, S.advice.bolder, S.advice.fewer]);
   });
 });
