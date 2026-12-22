@@ -55,7 +55,11 @@
 [Tetoriapot](https://github.com/Tetoriapot) 與
 [chirorutyoco](https://github.com/chirorutyoco) 與
 [mkapornaky](https://github.com/mkapornaky) 與
-[Midori Tatsuta](https://x.com/midori_tatsuta) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[Midori Tatsuta](https://x.com/midori_tatsuta) 與
+[z00mggwp](https://github.com/z00mggwp) 與
+[monitacodes](https://github.com/monitacodes) 與
+[ilkkahanninen](https://github.com/ilkkahanninen) 與
+[chihaya369](https://github.com/chihaya369) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -186,6 +190,10 @@
 | `coc-chase` | CoC 追逐面板 | [mkapornaky/coc-chase-manager](https://github.com/mkapornaky/coc-chase-manager)（MIT；標準規則）、[ModifyGG-cyber/coc7-mvp-chase](https://github.com/ModifyGG-cyber/coc7-mvp-chase)（MIT；簡易規則）；規則速查與範例本站自己寫 | —（新收錄，沒有舊版） |
 | `line-boil` | 線條抖動產生器 | [Midori Tatsuta／LINE BOIL STUDIO](https://x.com/midori_tatsuta)（使用者上傳的檔案，沒有公開網址，連到作者的 X；All rights reserved、沒有授權條款：只參考功能、演算法與數值，程式、介面文字、預設集名稱與範例圖本站自己做） | —（新收錄，沒有舊版） |
 | `era-map-puzzle` | 雙時代地圖謎題 | [KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382)（使用者上傳的 LITE v1.2.6；檔內沒有授權或規約，視同未授權：只參考功能、演算法與數值，範例、房間名、規則句、內建平面圖、紋章、配色本站自己做） | —（新收錄，沒有舊版） |
+| `stream-pack` | 直播畫面包產生器 | [z00mggwp/obs-overlay-wizard](https://github.com/z00mggwp/obs-overlay-wizard)（MIT；時鐘與話題條的功能參考 [garciakim/03.TokiBerry](https://github.com/garciakim/03.TokiBerry)〔CC0〕、[ibukishirou/obs-topic-overlay](https://github.com/ibukishirou/obs-topic-overlay)〔未授權，只參考功能〕，整面版面的功能參考 [knightleft/trpg-overlay](https://github.com/knightleft/trpg-overlay)〔未授權，只參考功能〕） | —（新收錄，沒有舊版） |
+| `puzzle-sheet` | 謎題紙產生器 | [monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)（MIT；找字）、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（MIT；迷宮、檢查）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（MIT；數獨）；數織只參考 [20leunam/Nonogram-book-generator](https://github.com/20leunam/Nonogram-book-generator)（GPL-3.0）README 寫的功能 | —（新收錄，沒有舊版） |
+| `point-map` | 地點關係圖產生器 | [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker)（沒有授權條款，只參考 README 寫的功能；程式、畫法、符號、配色、範例本站自己做） | —（新收錄，沒有舊版） |
+| `three-view` | 三視錯視立體產生器 | [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu)（MIT；參考功能與做法，程式照本站的結構自己寫，介面文字、符號、範本、配色本站自己做） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 

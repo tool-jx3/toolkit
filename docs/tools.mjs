@@ -746,15 +746,12 @@ export const TOOL_DOCS = {
     attribution:
       '[KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382)（使用者上傳的 LITE v1.2.6；檔內沒有授權或規約，視同未授權：只參考功能、演算法與數值，範例、房間名、規則句、內建平面圖、紋章、配色本站自己做）',
   },
-  /* 上線時（registry 改成 live）拿掉這段註解；還沒上線的工具放進來 sync-docs 會失敗
   'stream-pack': {
     readme:
       '給直播或錄影跑團的人：填一次團名、劇本、系統、GM 與 PL 名單（最多 8 人）、社群帳號，做出一整套風格一致的 1920 × 1080 畫面——開場（倒數幾分鐘或倒數到幾點）、休息、結尾、跑團中（透明的鏡頭框 0～6 格與四種排法、名牌、聊天區的框、話題條、時鐘，也能把框外鋪滿變成整面的版面）、雜談；古書、深海、終端機、調查檔案、霓虹、夕陽、黑白、街機、柔光玻璃 9 種風格，主色、字型、動態可以改；匯出 OBS 的場景群組，匯入一次五個場景全部建好，也能複製瀏覽器來源的網址、下載不用網路的離線包（圖與字型都在檔案裡）與 PNG；聊天視窗與 Discord 通話立繪產生器做的 CSS 可以一起放進場景群組',
     attribution:
       '[z00mggwp/obs-overlay-wizard](https://github.com/z00mggwp/obs-overlay-wizard)（MIT；時鐘與話題條的功能參考 [garciakim/03.TokiBerry](https://github.com/garciakim/03.TokiBerry)〔CC0〕、[ibukishirou/obs-topic-overlay](https://github.com/ibukishirou/obs-topic-overlay)〔未授權，只參考功能〕，整面版面的功能參考 [knightleft/trpg-overlay](https://github.com/knightleft/trpg-overlay)〔未授權，只參考功能〕）',
   },
-  */
-  /* 還沒上線（registry 的 status 是 next），上線時把註解拿掉再跑 npm run sync-docs
   'puzzle-sheet': {
     readme:
       '出解謎線索用的謎題紙，答案裡都藏得進線索：找字（中文、注音、英文、數字；三級方向，沒圈到的字依序讀得出一句話）、迷宮（走對的路讀得出一句話，岔路放別的字）、數織（手繪、文字或圖片變成 5～40 格的圖，檢查只有一個解、不用猜，不行時建議改哪一格或先給幾格）、數獨（四級難度，圈起來的格子讀出指定的數字，也能換成 9 個字）；每一題做好都自己解一遍，同樣的設定與題號可以再做出同一張；8 組配色、紙質、污漬與摺痕；匯出題目與解答的 PNG（可以透明）、A4 列印、離線也能解的玩家 HTML（解對了顯示一段文字）、附提示的 GM 說明',
@@ -763,23 +760,18 @@ export const TOOL_DOCS = {
     attribution:
       '[monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)（MIT；找字）、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（MIT；迷宮、檢查）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（MIT；數獨）；數織只參考 [20leunam/Nonogram-book-generator](https://github.com/20leunam/Nonogram-book-generator)（GPL-3.0）README 寫的功能',
   },
-  */
-  /* 還沒上線（registry 的 status 是 next），上線時把註解拿掉再跑 npm run sync-docs
   'point-map': {
     readme:
       '給寫城市調查、大宅探索、地城劇本的人：不畫平面圖，只畫有哪些地點、怎麼去、每個地點有什麼；地點（矩形、圓、多邊形等 7 種外形）寫給玩家的描述、GM 備註、出沒的人與標籤，路線有走路、門、上鎖的門、祕道、樓梯、車程、標示文字、單向與彎折，自動接到邊上、繞開擋路的地點；好幾個樓層或區域互相連結、連續編號，也能一鍵自動排列；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格共 16 組配色，22 個符號、手寫塗鴉與背景圖；地點、路線、整頁都能設「未公開」，玩家版自動拿掉並重新編號；檢查沒有名字、走不到、只有單向與說溜嘴的地方；匯出兩版的 PNG、整組 ZIP、列印，以及每個地點通到哪裡的清單（純文字、Markdown，或貼進劇本排版台）',
     attribution:
       '[ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker)（沒有授權條款，只參考 README 寫的功能；程式、畫法、符號、配色、範例本站自己做）',
   },
-  */
-  /* 還沒上線（registry 的 status 是 next），上線時把註解拿掉再跑 npm run sync-docs
   'three-view': {
     readme:
       '做一個從正面、側面、上面看是三個不同圖的立體，當成解謎道具：玩家要轉到對的角度，才看得到密碼、符號或名字；三個面各放文字、本站自己畫的 18 個符號、圖片（照透明或照明暗，門檻自動算）或手繪的格子，也可以只用兩面；自動補正剪影、把離開的零件接成一塊、方形或圓形底座、表面方塊或圓滑，顯示每一面的一致率，太低時說怎麼改；單色或各面不同色、6 種材質、光與背景；自動找三面都讀不出來的角度當謎面或自己設，每一面寫 GM 的備註；匯出旋轉的 APNG、GIF、WebP、影片（一面一面看、轉一圈、搖擺，可以在答案的角度停一下）、各角度的 PNG、GM 的解答圖、玩家自己轉的單檔 HTML（離線可開，可以要求輸入答案，只是演出不是保密）、GLB 與 STL',
     attribution:
       '[chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu)（MIT；參考功能與做法，程式照本站的結構自己寫，介面文字、符號、範本、配色本站自己做）',
   },
-  */
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */

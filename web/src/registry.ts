@@ -1243,7 +1243,7 @@ export const TOOLS: readonly ToolEntry[] = [
     summary:
       '填一次團名、劇本、GM 與 PL 名單，做出一整套風格一致的直播畫面：開場倒數、休息、結尾、跑團中（透明的鏡頭框、名牌、聊天區、話題條、時鐘）、雜談；古書、深海、終端機、調查檔案等 9 種風格與主色。匯出 OBS 的場景群組，匯入一次五個場景全部建好，也能複製瀏覽器來源的網址、下載離線包與 PNG，還能一起放上聊天視窗與 Discord 通話立繪。',
     group: 'G4',
-    status: 'next',
+    status: 'live',
     inspiration: {
       name: 'z00mggwp/obs-overlay-wizard',
       url: 'https://github.com/z00mggwp/obs-overlay-wizard',
@@ -1255,7 +1255,7 @@ export const TOOLS: readonly ToolEntry[] = [
     summary:
       '出解謎線索用的謎題紙：找字（沒圈到的字讀得出一句話）、迷宮（走對的路讀得出一句話）、數織（填完看到線索的圖）、數獨（圈起來的格子是你要的數字）。每一題做好都會自己解一遍，確認每個詞只有一處、只有一條路、只有一個解；同樣的設定與題號可以再做出同一張。匯出題目與解答的 PNG、列印成 A4、GM 說明，或給玩家一個沒有網路也能解的 HTML。',
     group: 'G6',
-    status: 'next',
+    status: 'live',
     inspiration: {
       name: 'monitacodes/large-print-word-search-generator',
       url: 'https://github.com/monitacodes/large-print-word-search-generator',
@@ -1267,7 +1267,7 @@ export const TOOLS: readonly ToolEntry[] = [
     summary:
       '不畫平面圖，只畫有哪些地點、怎麼去：城市調查、大宅探索、地城都適用。地點寫給玩家的描述、GM 備註、出沒的人與標籤，路線有門、上鎖的門、祕道、樓梯、車程與單向，樓層之間互相連結；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格。未公開的地點與路線不會出現在玩家版；匯出兩版的 PNG、列印，以及每個地點通到哪裡的清單。',
     group: 'G10',
-    status: 'next',
+    status: 'live',
     inspiration: {
       name: 'ilkkahanninen/mapmaker',
       url: 'https://github.com/ilkkahanninen/mapmaker',
@@ -1279,7 +1279,7 @@ export const TOOLS: readonly ToolEntry[] = [
     summary:
       '做一個從正面、側面、上面看是三個不同圖的立體，當成解謎道具：玩家要轉到對的角度，才看得到密碼、符號或名字。三個面各放文字、18 種符號、圖片或手繪的格子（也可以只用兩面），自動補正剪影、接起離開的零件、顯示每一面的一致率與怎麼改；顏色、材質、光、底座都能調，自動找三面都讀不出來的角度當謎面。匯出旋轉的 APNG、GIF、WebP 與影片、GM 的解答圖、玩家自己轉的單檔 HTML（可以要求輸入答案），以及 GLB 與 STL。',
     group: 'G6',
-    status: 'next',
+    status: 'live',
     inspiration: {
       name: 'chihaya369/voxmitsu',
       url: 'https://github.com/chihaya369/voxmitsu',
