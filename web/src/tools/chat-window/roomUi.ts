@@ -3,7 +3,7 @@
  * 勾選要隱藏的部分 → 一段自訂 CSS。可以單獨用，也可以接在聊天視窗的 CSS 後面
  * （同一個瀏覽器來源開房間網址，房間右邊的聊天欄就照聊天視窗的設定顯示）。
  *
- * 參考 yudukiak/ccfoliaCSS（MIT，`CSS/asset/*.css`，對應 CCFOLIA v1.36.2）的分類與選擇器改寫。
+ * 分類參考 yudukiak/ccfoliaCSS（MIT，`CSS/asset/*.css`）改寫；選擇器對到 CCFOLIA 1.38（2026-12-22）。
  * 要隱藏的部分與選擇器（外部事實）在 `@/ccfolia/roomPage.ts`（2026-11-20 修正第 1 輪從這裡搬過去，規格 D4）；
  * 這裡是工具自己的部分：一鍵勾選、勾選的整理、產生 CSS。純邏輯，不依賴 React。
  */
@@ -114,7 +114,7 @@ export function buildRoomCss(o: RoomCssOptions): string {
     notes: [
       parts.length ? `隱藏：${parts.map(o.partName).join('、')}` : '沒有勾選要隱藏的部分。',
       merge ? '後面接著聊天視窗的 CSS：房間右邊的聊天欄會照聊天視窗的設定顯示。' : null,
-      '選擇器依 CCFOLIA v1.36 時的頁面結構；CCFOLIA 改版後可能失效（自動產生的 class 與日文的按鈕名稱最容易變），失效時請回到工具重新產生。',
+      '選擇器依 CCFOLIA 1.38（2026 年 12 月）的頁面結構；CCFOLIA 改版後可能失效（自動產生的 class 與日文的按鈕名稱最容易變），失效時請回到工具重新產生。',
       parts.some(usesJapaneseLabel)
         ? 'CCFOLIA 的介面語言不是日文時，靠按鈕名稱的部分（訊息框、骰子符號、縮放按鈕、「Ctrl＋拖曳」的提示）可能無效。'
         : null,

@@ -254,12 +254,13 @@ function page(css: CssSheet, s: ChatSettings) {
   if (!titleHasTab(s.titleMode)) css.rule(INPUT, { display: 'none' });
   if (s.hoverTabs) {
     /*
-     * 滑鼠在頁面上（只會發生在 OBS 的「互動」視窗）：分頁列出現在視窗頂端、只有視窗寬
-     * （視窗是固定定位的 MuiDrawer-paper，分頁列以它為基準絕對定位）
+     * 滑鼠在頁面上（只會發生在 OBS 的「互動」視窗）：分頁列出現在來源最上端、橫跨整個來源寬（規格 3.4.11）。
+     * 固定定位，不放在視窗裡：視窗「隨內容伸縮」又沒有訊息時只有幾 px 高，會被它的 overflow: hidden 切掉、選不到分頁
+     * （視窗本身不能有 transform、filter 這類屬性，否則固定定位會改以視窗為基準）
      */
     css.rule(`html:hover ${INPUT}`, {
       display: 'block',
-      position: 'absolute',
+      position: 'fixed',
       top: 0,
       left: 0,
       right: 0,

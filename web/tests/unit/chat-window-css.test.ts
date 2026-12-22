@@ -353,20 +353,18 @@ describe('標題（F20～F31、3.4.9）', () => {
     expect(css({ titleMode: 'text', hoverTabs: false })).not.toContain(`${CHAT.form} {`);
   });
 
-  it('滑鼠移上時的分頁列：在視窗頂端、只有視窗寬（F86）', () => {
-    const hover = block(
-      css({ titleMode: 'none', hoverTabs: true }),
-      `html:hover ${CHAT.inputPaper}`,
-    );
-    expect(hover).toContain('position: absolute');
-    expect(hover).not.toContain('position: fixed');
+  it('滑鼠移上時的分頁列：固定在來源最上端、橫跨整個來源寬（F86，不受視窗的 overflow 影響）', () => {
+    const t = css({ titleMode: 'none', hoverTabs: true });
+    const hover = block(t, `html:hover ${CHAT.inputPaper}`);
+    expect(hover).toContain('position: fixed');
+    expect(hover).not.toContain('position: absolute');
     expect(hover).toContain('top: 0');
     expect(hover).toContain('left: 0');
     expect(hover).toContain('right: 0');
-    /* 視窗（固定定位）就是它的定位基準 */
-    expect(block(css({ titleMode: 'none', hoverTabs: true }), CHAT.paper)).toContain(
-      'position: fixed',
-    );
+    /* fixed 的祖先有 transform、filter 這類屬性時會改以那個祖先為基準、又被視窗切掉 */
+    const paper = block(t, CHAT.paper);
+    expect(paper).toContain('overflow: hidden');
+    expect(paper).not.toMatch(/(^|\s)(transform|filter|perspective|will-change|contain)\s*:/m);
   });
 
   it('自訂文字＋分頁名稱：文字緊接在分頁名稱前', () => {

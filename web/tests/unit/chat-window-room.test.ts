@@ -39,14 +39,27 @@ describe('部分的清單（ccfoliaCSS 的分類＋盤面的外框線）', () =>
     }
   });
 
-  it('選擇器：訊息框用 @/ccfolia 的 MESSAGE_BOX；兩個來源不同時用 1.36.4 的；聊天欄是 docked 的抽屜', () => {
+  it('選擇器（CCFOLIA 1.38）：訊息框用 @/ccfolia 的 MESSAGE_BOX；背景是標題列的下一個；面板與卡牌堆換成 1.38 的 class', () => {
     expect(roomPart('messageBox').selectors).toEqual([MESSAGE_BOX.root]);
-    expect(roomPart('background').selectors).toEqual(['.sc-bKoKAZ']);
+    expect(roomPart('background').selectors).toEqual([
+      'header.MuiAppBar-positionFixed + div:not([tabindex])',
+    ]);
+    expect(roomPart('markerPanel').selectors).toEqual(['.sc-haTinS']);
+    expect(roomPart('screenPanel').selectors).toEqual(['.sc-hcupWT']);
+    expect(roomPart('cardDeck').selectors).toEqual(['.sc-ekrfSW']);
     expect(roomPart('characters').selectors).toEqual(['[data-field-object] figure']);
     expect(roomPart('foreground').selectors[0]).toContain('div:not([data-field-object]) > img');
     expect(roomPart('chat').selectors).toEqual(['.MuiDrawer-root.MuiDrawer-docked']);
     expect(roomPart('zoom').selectors).toContain('[aria-label="盤面を拡大する"] + span');
+    expect(roomPart('edit').selectors).toContain('button.MuiFab-root[aria-label="盤面のメニュー"]');
     expect(roomPart('boardOutline').decls).toEqual({ outline: 'unset' });
+  });
+
+  it('自動產生的 class（sc-）只留 1.38 還在用的：換 styled-components 版本後舊的全部失效', () => {
+    const used = ROOM_PARTS.flatMap((p) => p.selectors.join(' ').match(/\.sc-[A-Za-z-]+/g) ?? []);
+    expect(used.sort()).toEqual(['.sc-ekrfSW', '.sc-haTinS', '.sc-hcupWT']);
+    expect(room(ROOM_PART_IDS)).toContain('CCFOLIA 1.38');
+    expect(room(ROOM_PART_IDS)).not.toContain('v1.36');
   });
 
   it('容易失效的（15 項）：自動產生的 class、日文的按鈕名稱、行內樣式的寫法、位置', () => {
@@ -69,6 +82,8 @@ describe('部分的清單（ccfoliaCSS 的分類＋盤面的外框線）', () =>
     ]);
     /* 訊息框也靠日文的 aria-label（メッセージ）；BGM、編輯按鈕靠位置（第 3 個子元素、沒有 class 的包裝） */
     expect(roomPart('messageBox').basis).toBe('label');
+    /* 背景靠「標題列的下一個」 */
+    expect(roomPart('background').basis).toBe('position');
     expect(roomPart('bgm').basis).toBe('position');
     expect(roomPart('edit').basis).toBe('position');
   });
