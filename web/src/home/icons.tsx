@@ -149,6 +149,19 @@ const EraMapPuzzle = createLucideIcon('era-map-puzzle', [
   ['path', { d: 'M6 17.5h4', key: 'line' }],
 ]);
 
+/**
+ * 謎題紙產生器（puzzle-sheet）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 一張方格紙，裡面有一段迷宮的牆，右下角的格子圈起來（答案格）。
+ */
+const PuzzleSheet = createLucideIcon('puzzle-sheet', [
+  ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', key: 'sheet' }],
+  ['path', { d: 'M3 9h6v6', key: 'wall-a' }],
+  ['path', { d: 'M9 3v2', key: 'wall-b' }],
+  ['path', { d: 'M14 3v6h3', key: 'wall-c' }],
+  ['path', { d: 'M3 15h2', key: 'wall-d' }],
+  ['circle', { cx: '15.5', cy: '15.5', r: '2.5', key: 'answer' }],
+]);
+
 const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
@@ -217,6 +230,7 @@ const ICONS: Record<string, LucideIcon> = {
   'plot-deck': PlayingCardsFan,
   'card-print': PrinterCheck,
   'era-map-puzzle': EraMapPuzzle,
+  'puzzle-sheet': PuzzleSheet,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
   'character-select': Users,
