@@ -318,8 +318,19 @@ export function Board() {
     for (const s of own.doodles) ring(doodleBox(s), 3);
     for (const r of own.routes) {
       const line = pl.lines.get(r.id);
-      if (line && !line.touching) twice(() => path(line.pts));
-      else if (line) knob(line.joint, false, 16);
+      if (line && !line.touching) {
+        /* 選取的線不畫過標示的字 */
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, view.width, view.height);
+        for (const l of pl.labels) {
+          const a = at(l.box);
+          ctx.rect(a.x, a.y, l.box.w * view.scale, l.box.h * view.scale);
+        }
+        ctx.clip('evenodd');
+        twice(() => path(line.pts));
+        ctx.restore();
+      } else if (line) knob(line.joint, false, 16);
       for (const b of pl.badges) if (b.route.id === r.id) ring(b.box, 2);
     }
     for (const [g, p] of gripsOf(doc, source, pl, sel)) knob(p, g.kind !== 'newBend');
