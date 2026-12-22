@@ -30,6 +30,7 @@ import {
   FileImage,
   Film,
   FlaskConical,
+  FlipHorizontal2,
   Flower,
   FolderArchive,
   Footprints,
@@ -224,6 +225,7 @@ const ICONS: Record<string, LucideIcon> = {
   jigsaw: ToyBrick,
   'metro-map': TrainFront,
   'voice-fx': Voicemail,
+  'beam-puzzle': FlipHorizontal2,
   'era-map-puzzle': EraMapPuzzle,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,

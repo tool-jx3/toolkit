@@ -555,6 +555,12 @@ export const TOOL_DOCS = {
     attribution:
       '[Inkesk-Dozing/Awaaz](https://github.com/Inkesk-Dozing/Awaaz)（Apache-2.0；沒有用它打包的 rubberband 與 soundtouch）',
   },
+  'beam-puzzle': {
+    readme:
+      '出一間推鏡子、轉鏡子把光束引到水晶的機關房：三種難度、只能轉／只能推／混著，附陷阱水晶、坑、玻璃與不相干的鏡子；每一題都確認解得開、也沒有少動幾面就過的捷徑；給起始圖、解答圖、空房間、解法步驟與危險的動作，還能做成玩家自己推的 HTML',
+    attribution:
+      '[jl9937/ttrpg-mirror-puzzle-generator](https://github.com/jl9937/ttrpg-mirror-puzzle-generator)（未授權，只參考功能）',
+  },
   'map-fx': {
     readme:
       '在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片',
@@ -807,7 +813,7 @@ export const ORDER = {
     'combat-tracker', 'explore-turns', 'coc-chase', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',
     'ccfolia-batch', 'char-cutin', 'cross-section', 'jizura', 'fantasy-map', 'anime-rig',
     'coc-typesetter', 'apng-wipe', 'scenario-editor', 'obs-tachie', 'bg-motion', 'screenshot-fx',
-    'map-fx', 'metro-map', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',
+    'map-fx', 'metro-map', 'beam-puzzle', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',
     'scenario-timeline', 'pdf-compress', 'variant-manager', 'scenario-cards', 'log-converter',
     'psd-studio', 'textbox', 'battlemap', 'text-fx', 'lyric-fx', 'rpg-screenshot',
   ],

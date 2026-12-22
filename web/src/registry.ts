@@ -1288,6 +1288,18 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/Inkesk-Dozing/Awaaz',
     },
   },
+  {
+    id: 'beam-puzzle',
+    name: '光束機關',
+    summary:
+      '出一間「推鏡子、轉鏡子，把光束引到水晶」的機關房：三種難度、只能轉／只能推／混著，附陷阱水晶、坑、玻璃與不相干的鏡子。每一題都確認解得開、沒有動一面就過的捷徑；給起始圖、解答圖、空房間、解法步驟與危險的動作，還能做成玩家自己動手玩的 HTML。',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'jl9937/ttrpg-mirror-puzzle-generator',
+      url: 'https://github.com/jl9937/ttrpg-mirror-puzzle-generator',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
