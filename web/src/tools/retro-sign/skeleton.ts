@@ -59,7 +59,7 @@ const RULES = (() => {
 })();
 
 /** 削到一個像素寬。輸入不變，外圍一圈當作空的 */
-export function thin({ data, w, h }: Bitmap): Bitmap {
+export function erode({ data, w, h }: Bitmap): Bitmap {
   const g = data.slice();
   for (let x = 0; x < w; x++) {
     g[x] = 0;
@@ -281,36 +281,36 @@ function thread(net: Net, width: number): (Stroke & { free: [boolean, boolean] }
   const mate = new Map<End, End>();
   net.nodes.forEach((_, n) => {
     const here = ends.filter((x) => (x.tail ? x.e.b : x.e.a) === n);
-    const pairs: { p: End; q: End; s: number }[] = [];
+    const links: { p: End; q: End; s: number }[] = [];
     here.forEach((p, i) => {
       for (const q of here.slice(i + 1)) {
         if (p.e === q.e && p.e.len < width * 4) continue;
-        pairs.push({ p, q, s: -(p.dir[0] * q.dir[0] + p.dir[1] * q.dir[1]) });
+        links.push({ p, q, s: -(p.dir[0] * q.dir[0] + p.dir[1] * q.dir[1]) });
       }
     });
-    pairs.sort((a, b) => b.s - a.s);
+    links.sort((a, b) => b.s - a.s);
     /* 三岔路：只要不是直角就接（圓一點的框，兩邊本來就不在一直線上） */
     const bend = here.length === 3 ? 0.36 : 0.62;
-    for (const { p, q, s } of pairs)
+    for (const { p, q, s } of links)
       if (s > bend && !mate.has(p) && !mate.has(q)) {
         mate.set(p, q);
         mate.set(q, p);
       }
   });
   const done = new Set<Edge>();
-  const other = (x: End): End => ends.find((y) => y.e === x.e && y.tail !== x.tail) as End;
+  const farEnd = (x: End): End => ends.find((y) => y.e === x.e && y.tail !== x.tail) as End;
   const lone = (x: End) => net.degree(x.tail ? x.e.b : x.e.a) === 1;
-  const follow = (from: End) => {
+  const runFrom = (from: End) => {
     const points: Pt[] = [];
     let cur: End | undefined = from;
     let closed = false;
     let last = from;
     while (cur) {
-      last = other(cur);
+      last = farEnd(cur);
       done.add(cur.e);
       const seq: Pt[] = cur.tail ? [...cur.e.pts].reverse() : cur.e.pts;
       points.push(...(points.length ? seq.slice(1) : seq));
-      const next: End | undefined = mate.get(other(cur));
+      const next: End | undefined = mate.get(farEnd(cur));
       if (next && done.has(next.e)) {
         closed = next === from;
         break;
@@ -321,8 +321,8 @@ function thread(net: Net, width: number): (Stroke & { free: [boolean, boolean] }
     return { points, closed, free: [lone(from), lone(last)] as [boolean, boolean] };
   };
   const out: (Stroke & { free: [boolean, boolean] })[] = [];
-  for (const x of ends) if (!done.has(x.e) && !mate.has(x)) out.push(follow(x));
-  for (const x of ends) if (!done.has(x.e)) out.push(follow(x));
+  for (const x of ends) if (!done.has(x.e) && !mate.has(x)) out.push(runFrom(x));
+  for (const x of ends) if (!done.has(x.e)) out.push(runFrom(x));
   for (const l of net.loops) out.push({ points: l, closed: true, free: [false, false] });
   return out;
 }
@@ -379,7 +379,7 @@ function mend(lines: readonly Stroke[], reach: number): void {
 }
 
 /** 拿掉幾乎在直線上的點 */
-export function simplify(p: readonly Pt[], limit: number): Pt[] {
+export function thinOut(p: readonly Pt[], limit: number): Pt[] {
   if (p.length < 3) return [...p];
   const keep = new Uint8Array(p.length);
   keep[0] = 1;
@@ -410,7 +410,7 @@ export function simplify(p: readonly Pt[], limit: number): Pt[] {
 }
 
 /** 筆畫的平均粗細（像素）：墨的面積 ÷ 中心線的長度 */
-export function strokeWidth(bmp: Bitmap, thinned: Bitmap): number {
+export function inkWidth(bmp: Bitmap, thinned: Bitmap): number {
   let ink = 0;
   let line = 0;
   for (let i = 0; i < bmp.data.length; i++) {
@@ -479,8 +479,8 @@ function dots(bmp: Bitmap, bone: Bitmap, width: number): Stroke[] {
 
 /** 字的點陣 → 中心線 */
 export function centreLines(bmp: Bitmap): Stroke[] {
-  const bone = thin(bmp);
-  const width = strokeWidth(bmp, bone);
+  const bone = erode(bmp);
+  const width = inkWidth(bmp, bone);
   if (!width) return [];
   const small = dots(bmp, bone, width);
   const net = new Net(bone);
@@ -493,12 +493,12 @@ export function centreLines(bmp: Bitmap): Stroke[] {
     const iy = Math.round(y);
     return ix >= 0 && iy >= 0 && ix < w && iy < h && data[iy * w + ix] === 1;
   };
-  const smooth = thread(net, width).map((s) => ({
+  const eased = thread(net, width).map((s) => ({
     ...relax(s, Math.max(2, Math.round(width * 0.4))),
     free: s.free,
   }));
-  mend(smooth, width * 0.8);
-  const lines = smooth
+  mend(eased, width * 0.8);
+  const lines = eased
     .map((s) => {
       if (s.closed) return s;
       /* 細線化會把筆畫的頭尾削掉半個筆畫寬：順著方向補回去，不超出字的墨 */
@@ -521,7 +521,7 @@ export function centreLines(bmp: Bitmap): Stroke[] {
       return s;
     })
     .filter((s) => s.closed || lengthOf(s.points) > width * 0.5 || s.points.length === 1)
-    .map((s) => ({ closed: s.closed, points: simplify(s.points, 0.35), free: s.free }));
+    .map((s) => ({ closed: s.closed, points: thinOut(s.points, 0.35), free: s.free }));
   return [...lines, ...small];
 }
 

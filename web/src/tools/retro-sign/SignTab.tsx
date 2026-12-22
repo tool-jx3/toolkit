@@ -266,11 +266,11 @@ function colorKeys(d: Doc): (keyof Colors)[] {
 export function SignTab() {
   const doc = useDoc((s) => s.data);
   const { kind } = doc;
-  const draw = useKindThumbs();
+  const { draw, count } = useKindThumbs();
   const colors = doc.looks[kind].colors;
   const fixed = T.fixed[kind];
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-3" data-kind-thumbs={count}>
       <Section title={T.kind} fixed>
         <ThumbChoice<Kind>
           aria-label={T.kind}

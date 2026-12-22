@@ -414,7 +414,8 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
     const l = sheet(area, soft, false);
     fillAmbient(l.ctx, area, doc.time);
     const inside = glow?.through?.part === i ? glow.through.lits : [];
-    add(l, halos, 'lighter', 0.6);
+    /* 自己會透光的面幾乎不靠外面的光暈，壞掉的那一格才暗得下來 */
+    add(l, halos, 'lighter', inside.length ? 0.16 : 0.6);
     if (beam && hour.lamp > 0) spread(l, beam.light, 'lighter', hour.lamp);
     if (inside.length) {
       const m = sameSheet(p.art, false);

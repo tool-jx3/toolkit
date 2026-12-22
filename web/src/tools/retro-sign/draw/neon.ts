@@ -6,7 +6,7 @@
 import { makeCanvas } from '@/core/image';
 import { ICONS, pathLines } from '../icons';
 import { letterCount } from '../model';
-import { centreLines, type Pt, rimOf, type Stroke, strokeWidth, thin } from '../skeleton';
+import { centreLines, erode, inkWidth, type Pt, rimOf, type Stroke } from '../skeleton';
 import { drawText, faceCss, type Letter, type TextBlock } from '../text';
 import { layFace } from './face';
 import type { Job, Lit, Piece } from './job';
@@ -77,7 +77,7 @@ export function bendLetter(l: Pick<Letter, 'ch' | 'face' | 'adv' | 'mid'>, rim: 
       length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
     return { points, closed: s.closed, free: s.free };
   });
-  const out = { strokes, length, thick: strokeWidth(bmp, thin(bmp)) / EM };
+  const out = { strokes, length, thick: inkWidth(bmp, erode(bmp)) / EM };
   bends.set(key, out);
   if (bends.size > 600) bends.delete(bends.keys().next().value as string);
   return out;

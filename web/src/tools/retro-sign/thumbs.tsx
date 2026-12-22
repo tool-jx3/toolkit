@@ -85,8 +85,11 @@ const KIND_SAMPLE: Record<Kind, string> = {
   awning: 'diner',
 };
 
-/** 給 ThumbChoice 的畫法：縮圖好一張，draw 就換一個新的，畫面跟著更新 */
-export function useKindThumbs(): (ctx: CanvasRenderingContext2D, kind: Kind) => void {
+/** 給 ThumbChoice 的畫法：縮圖好一張，draw 就換一個新的，畫面跟著更新；count＝好了幾張 */
+export function useKindThumbs(): {
+  draw: (ctx: CanvasRenderingContext2D, kind: Kind) => void;
+  count: number;
+} {
   const [count, setCount] = useState(0);
   useEffect(() => {
     let live = true;
@@ -99,9 +102,10 @@ export function useKindThumbs(): (ctx: CanvasRenderingContext2D, kind: Kind) => 
       live = false;
     };
   }, []);
-  return useCallback(
+  const draw = useCallback(
     (ctx: CanvasRenderingContext2D, kind: Kind) =>
       paint(ctx, count ? done.get(KIND_SAMPLE[kind]) : undefined),
     [count],
   );
+  return { draw, count };
 }

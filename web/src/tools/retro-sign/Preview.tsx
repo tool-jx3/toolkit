@@ -3,7 +3,7 @@ import { Copy, Dices, Pause, Play } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { copyImage } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
-import { Button, Notice, Segmented, Stage } from '@/ui';
+import { Button, COARSE_POINTER, Notice, Segmented, Stage, useMediaQuery } from '@/ui';
 import { ExportArea } from './ExportArea';
 import { stillPicture } from './exporting';
 import { flickers } from './lamps';
@@ -42,6 +42,7 @@ export function Preview() {
   const [copying, setCopying] = useState(false);
   useSignPreview(canvas);
   const can = flickers(d);
+  const touch = useMediaQuery(COARSE_POINTER);
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -104,7 +105,7 @@ export function Preview() {
         <span className="tabular-nums" data-testid="sign-size">
           {size ? T.size(size.w, size.h) : T.drawing}
         </span>
-        <span>{T.tip}</span>
+        {touch ? null : <span>{T.tip}</span>}
       </p>
       {failed ? <Notice tone="danger">{T.failed}</Notice> : null}
       <ExportArea />

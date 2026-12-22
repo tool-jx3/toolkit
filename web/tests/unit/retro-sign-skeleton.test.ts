@@ -6,11 +6,11 @@ import { describe, expect, it } from 'vitest';
 import {
   type Bitmap,
   centreLines,
+  erode,
+  inkWidth,
   type Pt,
   rimOf,
   type Stroke,
-  strokeWidth,
-  thin,
 } from '@/tools/retro-sign/skeleton';
 import glyphs from './fixtures/retro-sign-glyphs.json';
 
@@ -115,7 +115,7 @@ const CASES = FONTS.flatMap(([font, set]) =>
 
 describe('字的中心線', () => {
   it.each(CASES)('$font「$ch」：不斷、不漏、不跑出字外、沒有毛刺', ({ bmp }) => {
-    const width = strokeWidth(bmp, thin(bmp));
+    const width = inkWidth(bmp, erode(bmp));
     const lines = centreLines(bmp);
     /* 一塊墨一組線：沒有斷開，也沒有把分開的筆畫接起來 */
     expect(groups(lines, 1.5)).toBe(parts(bmp));
