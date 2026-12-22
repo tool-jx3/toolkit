@@ -271,7 +271,7 @@ export function addSheetExport(text: string): boolean {
   }
   const r = readSheetExport(text);
   if (!r.pieces.length) {
-    say('paste', S.pasteNone, 'danger');
+    say('paste', r.broken ? S.pasteBroken : S.pasteNone, 'danger');
     return false;
   }
   mutate((d) => {
@@ -282,9 +282,10 @@ export function addSheetExport(text: string): boolean {
   say(
     'paste',
     S.pasteAdded(r.pieces.length) +
+      (r.broken ? S.pasteBroken : '') +
       (r.repairs.length ? jsonRepairNote(r.repairs) : '') +
       (r.withIcon ? S.pasteIcon : S.pasteNoIcon),
-    r.repairs.length ? 'warning' : 'success',
+    r.broken || r.repairs.length ? 'warning' : 'success',
   );
   return true;
 }

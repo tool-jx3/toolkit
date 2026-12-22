@@ -8,7 +8,7 @@
  * `iconUrl` 不讀（CCFOLIA 的棋子不收別的網站的圖），只記下有沒有，讓畫面提醒「立繪要放進圖片庫」。
  * 可以讀的寫法參考原作（shiki365／キャラクター一括メーカー，MIT）。
  */
-import { isCharacterColor, type JsonFix, jsonObjectsIn } from '@/ccfolia';
+import { isCharacterColor, type JsonFix, jsonObjectsIn, mentionsCharacter } from '@/ccfolia';
 import { clampPieceSize, newPiece, type Piece } from './model';
 import { isRecord, type JsonRecord, readNumber, recordsIn } from './text';
 
@@ -18,6 +18,8 @@ export interface PastedPieces {
   withIcon: number;
   /** JSON 有錯、修補過才讀到的：修了什麼（沒有＝空的） */
   repairs: JsonFix[];
+  /** 有角色資料讀不懂、沒有放進 pieces */
+  broken: boolean;
 }
 
 const parseOrUndefined = (json: string): unknown => {
@@ -40,19 +42,24 @@ function* charactersIn(value: unknown): Generator<JsonRecord> {
   }
 }
 
-/** 貼上的文字 → 每一個角色資料、修了什麼 */
-function characterData(text: string): { found: JsonRecord[]; repairs: JsonFix[] } {
+/** 貼上的文字 → 每一個角色資料、修了什麼、有沒有讀不懂的 */
+function characterData(text: string): {
+  found: JsonRecord[];
+  repairs: JsonFix[];
+  broken: boolean;
+} {
   const s = String(text ?? '').trim();
   const whole = parseOrUndefined(s);
-  if (whole !== undefined) return { found: [...charactersIn(whole)], repairs: [] };
+  if (whole !== undefined) return { found: [...charactersIn(whole)], repairs: [], broken: false };
   const found: JsonRecord[] = [];
   const repairs = new Set<JsonFix>();
-  for (const { value, fixes } of jsonObjectsIn(s)) {
+  const { objects, broken } = jsonObjectsIn(s);
+  for (const { value, fixes } of objects) {
     const got = [...charactersIn(value)];
     found.push(...got);
     if (got.length) for (const f of fixes) repairs.add(f);
   }
-  return { found, repairs: [...repairs] };
+  return { found, repairs: [...repairs], broken: broken.some(mentionsCharacter) };
 }
 
 const textOf = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -89,10 +96,11 @@ function pieceFromExport(d: JsonRecord): Piece {
 
 /** 讀貼上的角色資料 */
 export function readSheetExport(text: string): PastedPieces {
-  const { found, repairs } = characterData(text);
+  const { found, repairs, broken } = characterData(text);
   return {
     pieces: found.map(pieceFromExport),
     withIcon: found.reduce((n, d) => (d.iconUrl ? n + 1 : n), 0),
     repairs,
+    broken,
   };
 }

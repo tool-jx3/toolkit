@@ -560,7 +560,7 @@ test.describe('1280 寬', () => {
     await page.getByTestId('ccfolia-ok').click();
     await expect(toastText(page, '已把 壞格子 存進卡庫（技能 2 項）')).toBeVisible();
     await expect(
-      page.getByText('修補後讀入：文字裡直接的換行或 Tab、空的值').first(),
+      page.getByText('修補後讀入：文字裡直接的換行或 Tab、空的格子').first(),
     ).toBeVisible();
     await btn(page, '貼上 CCFOLIA 的角色資料…').click();
     await page.getByTestId('ccfolia-text').fill('{"kind":"character","data":{}}');

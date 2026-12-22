@@ -398,7 +398,7 @@ test.describe('角色資料編輯器', () => {
     const broken =
       '{"kind":"character","data":{"name":"林晴","initiative":,"memo":"PL：小明\n職業：記者","status":[{"label":"HP","value":,"max":12}],}}';
     const note =
-      '原本的 JSON 有錯，修補後讀入：文字裡直接的換行或 Tab、空的值（數值與上限補 0，其他留空）、多的逗號。請核對內容。';
+      '原本的 JSON 有錯，修補後讀入：文字裡直接的換行或 Tab、空的格子（狀態與先攻補 0，文字留空）、多的逗號。請核對內容。';
     await loadJson(page, broken);
     await expect(diffDialog(page)).toContainText(note);
     await btn(page, S.diff.applyAll).click();
@@ -418,9 +418,17 @@ test.describe('角色資料編輯器', () => {
     await loadJson(page, await output(page).inputValue());
     await expect(message(page, 'json')).toHaveText(S.noDiff({ kind: 'json' }));
     await btn(page, S.noDiffDialog.ok).click();
-    /* 修不好的（文字裡沒跳脫的引號） */
-    await loadJson(page, '{"kind":"character","data":{"name":"他說"好"了"}}');
-    await expect(message(page, 'json')).toHaveText(S.errors.syntax);
+    /* 修不好的：文字裡沒跳脫的引號；中間多一個 }，後面的欄位會不見 */
+    for (const bad of [
+      '{"kind":"character","data":{"name":"他說"好"了"}}',
+      '{"kind":"character","data":{"name":"林晴","initiative":65}},"commands":"CC<=60 【目星】","memo":"重要備註"}}',
+    ]) {
+      await loadJson(page, await output(page).inputValue());
+      await btn(page, S.noDiffDialog.ok).click();
+      await loadJson(page, bad);
+      await expect(message(page, 'json')).toHaveText(S.errors.syntax);
+      await expect(diffDialog(page)).toBeHidden();
+    }
     expect(errors).toEqual([]);
   });
 

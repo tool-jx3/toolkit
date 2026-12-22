@@ -16,6 +16,7 @@ import {
   type CcfoliaParam,
   type CcfoliaStatus,
   type JsonFix,
+  mentionsCharacter,
   normalizeCharacter,
   parseJsonRepaired,
 } from '@/ccfolia';
@@ -224,15 +225,13 @@ function parseJsonInput(t: string): Parsed | null {
   };
 }
 
-/** 文字裡有剪貼簿 JSON（前面有 BOM、試算表的引號或別的文字也算） */
-const HAS_CLIP = /"kind"{1,2}\s*:\s*"{1,2}character"/;
-
 /** 讀入的文字：剪貼簿 JSON、只有 data 的 JSON 或聊天面板的文字（整形聊天面板也用；讀不懂時 null） */
 export function parseInput(text: string): Parsed | null {
   const t = text.trim();
   if (!t) return null;
   if (t.startsWith('{')) return parseJsonInput(t);
-  if (HAS_CLIP.test(t)) {
+  /* 剪貼簿 JSON 前面有試算表的引號或別的文字 */
+  if (mentionsCharacter(t)) {
     const p = parseJsonInput(t);
     if (p) return p;
   }

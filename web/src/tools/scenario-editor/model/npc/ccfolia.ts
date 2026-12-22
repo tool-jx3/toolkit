@@ -212,27 +212,13 @@ export function ccfParse(text: string): CcfData | null {
   return ccfRead(text)?.data ?? null;
 }
 
-/** 讀棋子的文字；JSON 有錯、修補過才讀到時帶修了什麼（`repairs`） */
+/** 讀棋子的文字；JSON 有錯、修補過才讀到時帶修了什麼（`repairs`；只是前後多了文字時不另外說明，F168） */
 export function ccfRead(text: string): { data: CcfData; repairs?: readonly JsonFix[] } | null {
   const t = String(text ?? '').trim();
-  if (!t) return null;
-  let j: unknown = null;
-  let repairs: readonly JsonFix[] | undefined;
-  try {
-    j = JSON.parse(t);
-  } catch {
-    const a = t.indexOf('{');
-    const z = t.lastIndexOf('}');
-    if (a < 0 || z <= a) return null;
-    try {
-      j = JSON.parse(t.slice(a, z + 1));
-    } catch {
-      const read = parseJsonRepaired(t);
-      if (!read) return null;
-      j = read.value;
-      repairs = read.fixes;
-    }
-  }
+  const read = t ? parseJsonRepaired(t) : null;
+  if (!read) return null;
+  const j = read.value;
+  const repairs = read.fixes.some((f) => f !== 'around') ? read.fixes : undefined;
   if (!j || typeof j !== 'object') return null;
   const o = j as { data?: unknown };
   const d = (o.data && typeof o.data === 'object' ? o.data : j) as CcfData;

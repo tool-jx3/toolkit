@@ -887,7 +887,7 @@ test.describe('劇本排版台', () => {
         '{"kind":"character","data":{"name":"園丁","params":[{"label":"STR","value":"50"}],"status":[{"label":"SAN","value":,"max":55}],"commands":"CC<=60 【目星】\nCC<=40 【聞き耳】"}}',
       );
     await ccf.getByRole('button', { name: '讀入' }).click();
-    await expect(status(page)).toContainText('修補後讀入：文字裡直接的換行或 Tab、空的值');
+    await expect(status(page)).toContainText('修補後讀入：文字裡直接的換行或 Tab、空的格子');
     expect(errors).toEqual([]);
   });
 
