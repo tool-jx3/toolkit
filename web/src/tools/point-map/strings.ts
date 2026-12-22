@@ -423,11 +423,15 @@ export const S = {
     full: (n: number) => `排不下：紙最大 ${n} × ${n}。把地點改小，或搬一些到別頁再排。`,
   },
 
-  /** 搬、刪、改大小之後，為了不讓玩家看到而順便改成未公開的 */
-  kept: {
-    said: (what: string) => `玩家版原本看不到的，改成「未公開」：${what}`,
+  /** 搬、刪、改大小之後順便發生的事：為了不讓玩家看到而改成未公開的、玩家版看不到了的 */
+  aside: {
+    kept: (what: string) => `玩家版原本看不到的，改成「未公開」：${what}`,
+    covered: (what: string) => `被未公開的地點蓋到，玩家版看不到了：${what}`,
+    gone: (what: string) => `玩家版看不到了：${what}`,
     places: (n: number) => `地點 ${n} 個`,
     drawn: (n: number) => `符號與塗鴉 ${n} 個`,
+    marks: (n: number) => `符號 ${n} 個`,
+    doodles: (n: number) => `塗鴉 ${n} 個`,
     page: (name: string) => `「${name}」整頁`,
   },
 

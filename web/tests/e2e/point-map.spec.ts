@@ -5,7 +5,7 @@
  * - 改：拖曳移動（裡面的符號跟著走）、控制點、方向鍵連按一步復原、彎折、右鍵選單、鍵盤加地點與路線、刪除、複製；
  * - 樓層：加頁、搬到別頁、跨頁的小牌按兩下跳過去、刪頁；
  * - 玩家版：只能看；PNG 和「把未公開的東西真的刪掉」的那一份逐位元組相同（圖上沒有留下任何痕跡）；
- * - 未公開的地點裡的符號、塗鴉：改位置、搬到別頁一起走，刪掉那個地點時改成未公開；都未公開時清單與匯出怎麼寫；
+ * - 未公開的地點裡的符號、塗鴉：改位置、搬到別頁一起走，路過的不帶走、蓋到時說一句，刪掉那個地點時改成未公開；都未公開時清單與匯出怎麼寫；
  * - 匯出（單頁、多頁、整組 ZIP、透明底）、清單、列印的內容、送到劇本排版台（真的貼上）；
  * - 背景圖與專案檔 ZIP、自動儲存、「新的地圖」與上次的作業、自動排列；
  * - 觸控（一指畫、長按選單）、390／360／320 寬沒有橫向捲動、深淺色、視覺基準 1280、390。
@@ -522,6 +522,45 @@ test('未公開的地點裡的符號與塗鴉：改位置、搬頁一起走，�
   await expect(panel).toContainText('玩家版 PNG：沒有公開的地點。');
   await expect(panel).not.toContainText('1×1');
   await expect(panel.getByRole('button', { name: /^匯出 / })).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test('方向鍵：路過的公開符號留在原地；停在它上面時說一句', async ({ page }) => {
+  const src: Doc = {
+    ...blankDoc('1F'),
+    pages: [
+      newPage('1F', {
+        id: 'g1',
+        places: [
+          newPlace({ id: 'hall', name: '大廳', x: 100, y: 600 }),
+          newPlace({ id: 'morgue', name: '藏屍間', x: 100, y: 200, w: 200, h: 140, secret: true }),
+        ],
+        marks: [
+          { id: 'k', symbol: 'key', x: 700, y: 270, size: 60, turn: 0, ink: 'ink', secret: false },
+        ],
+      }),
+    ],
+  };
+  const errors = await openDoc(page, src);
+  const keyAt = async () => (await doc(page)).pages[0].marks[0];
+  const covered = page.getByText('被未公開的地點蓋到，玩家版看不到了：符號 1 個', { exact: true });
+  await click(page, 130, 320);
+  await expect(board(page)).toHaveAttribute('data-selected', 'morgue');
+  await holdKey(page, 'ArrowRight', { n: 10, shift: true });
+  await expect.poll(async () => (await place(page, '藏屍間')).x).toBe(1100);
+  expect(await keyAt()).toMatchObject({ x: 700, secret: false });
+  await page.keyboard.press('Control+z');
+  expect(await place(page, '藏屍間')).toMatchObject({ x: 100 });
+  /* 停在鑰匙上 */
+  await holdKey(page, 'ArrowRight', { n: 5, shift: true });
+  await expect(covered).toBeVisible();
+  expect(await keyAt()).toMatchObject({ x: 700, secret: false });
+  await closeToasts(page);
+  /* 拖曳也說 */
+  await page.keyboard.press('Control+z');
+  await drag(page, [130, 320], [660, 320]);
+  await expect(covered).toHaveCount(1);
+  expect(await keyAt()).toMatchObject({ x: 700, secret: false });
   expect(errors).toEqual([]);
 });
 

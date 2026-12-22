@@ -54,6 +54,32 @@ export interface Kept {
   pages: string[];
 }
 
+/** 原本玩家看得到、做完之後看不到了的（刪掉的不算） */
+export interface Lost {
+  /** 被未公開的地點蓋到的 */
+  marks: number;
+  doodles: number;
+  /** 搬到看不到的頁的 */
+  places: number;
+  /** 沒有公開的地點了，整頁跟著看不到（id；頁上的東西不另外算） */
+  pages: string[];
+}
+
+export function lostSight(was: Doc, now: Doc): Lost {
+  const before = seenByPlayers(was);
+  const after = seenByPlayers(now);
+  const gone = ({ id }: { id: string }) => before.has(id) && !after.has(id);
+  const pages = now.pages.filter(gone).map((p) => p.id);
+  const rest = now.pages.filter((p) => !pages.includes(p.id));
+  const shown = rest.filter((p) => after.has(p.id));
+  return {
+    marks: shown.flatMap((p) => p.marks).filter(gone).length,
+    doodles: shown.flatMap((p) => p.doodles).filter(gone).length,
+    places: rest.flatMap((p) => p.places).filter(gone).length,
+    pages,
+  };
+}
+
 export interface KeepOptions {
   /** 使用者直接拖的符號、塗鴉：看不看得到照放下的地方 */
   free?: ReadonlySet<string>;

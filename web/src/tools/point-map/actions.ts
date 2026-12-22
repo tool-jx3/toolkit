@@ -36,7 +36,14 @@ import {
   type ShapeId,
   uid,
 } from './model';
-import { type KeepOptions, type Kept, keepUnseen, shiftItems, withRiders } from './moves';
+import {
+  type KeepOptions,
+  type Kept,
+  keepUnseen,
+  lostSight,
+  shiftItems,
+  withRiders,
+} from './moves';
 import {
   docNow,
   edit,
@@ -45,7 +52,7 @@ import {
   pageOf,
   patchView,
   sayAfter,
-  sayNow,
+  sayWaiting,
   select,
   uiNow,
   useDoc,
@@ -74,25 +81,49 @@ const originNow = (): Doc => {
   return useDoc.inGesture() && going?.now === now && going.steps === steps ? going.from : now;
 };
 
-const keptText = (d: Doc, k: Kept): string | null => {
-  const parts = [
-    k.places ? S.kept.places(k.places) : '',
-    k.drawn ? S.kept.drawn(k.drawn) : '',
+const list = (parts: readonly string[]) => parts.filter(Boolean).join('、');
+
+/** 做完之後要說的話：順便改成未公開的、玩家版看不到了的（都沒有時 null） */
+function sayWhat(from: Doc, doc: Doc, k: Kept): string | null {
+  const T = S.aside;
+  const wholePage = (id: string) => {
+    const i = doc.pages.findIndex((p) => p.id === id);
+    return T.page(pageTitle(doc.pages[i], i));
+  };
+  const lost = lostSight(from, doc);
+  const kept = list([
+    k.places ? T.places(k.places) : '',
+    k.drawn ? T.drawn(k.drawn) : '',
     k.pictures ? S.backdrop.title : '',
-    ...k.pages.map((id) => {
-      const i = d.pages.findIndex((p) => p.id === id);
-      return S.kept.page(pageTitle(d.pages[i], i));
-    }),
-  ].filter(Boolean);
-  return parts.length ? S.kept.said(parts.join('、')) : null;
-};
+    ...k.pages.map(wholePage),
+  ]);
+  const covered = list([
+    lost.marks ? T.marks(lost.marks) : '',
+    lost.doodles ? T.doodles(lost.doodles) : '',
+  ]);
+  const gone = list([...lost.pages.map(wholePage), lost.places ? T.places(lost.places) : '']);
+  const said = [kept && T.kept(kept), covered && T.covered(covered), gone && T.gone(gone)].filter(
+    Boolean,
+  );
+  return said.length ? said.join('；') : null;
+}
+
+interface ChangeOptions extends KeepOptions {
+  /** 從哪個樣子算起（不給時：手勢中是手勢開始時，其他是現在） */
+  from?: Doc;
+  /** 過多久才說（連續按的方向鍵：停下來才說） */
+  wait?: number;
+}
 
 /**
  * 會影響玩家版看得到什麼的變更（搬、刪、改大小與外形、複製…）都走這裡：做完之後，原本看不到的東西不會跑出來
- * （該藏的改成「未公開」並說一句）。recipe 的 d 是還沒動過的樣子（手勢中是手勢開始時），was 是同一份的唯讀版。
+ * （該藏的改成「未公開」），看不到了的說一句。recipe 的 d 是還沒動過的樣子（手勢中是手勢開始時），was 是同一份的唯讀版。
  */
-function change(recipe: (d: Doc, was: Doc) => void, keep: KeepOptions = {}): void {
-  const from = originNow();
+function change(
+  recipe: (d: Doc, was: Doc) => void,
+  { from = originNow(), wait = 0, ...keep }: ChangeOptions = {},
+): void {
+  if (!wait) sayWaiting();
   const made = produce(from, (d) => {
     recipe(d, from);
   });
@@ -101,7 +132,7 @@ function change(recipe: (d: Doc, was: Doc) => void, keep: KeepOptions = {}): voi
   going = useDoc.inGesture()
     ? { from, now: doc, steps: useDoc.temporal.getState().pastStates }
     : null;
-  sayAfter(keptText(doc, kept));
+  sayAfter(() => sayWhat(from, doc, kept), wait);
 }
 
 /* ---------- 選取的東西 ---------- */
@@ -151,34 +182,60 @@ export function moveBase(sel: readonly string[]): MoveBase | null {
   return { pageId: page.id, ids, lead: { x, y }, hasPlace: own.places.length > 0, box };
 }
 
-/** 從開始的位置移動 (dx, dy)；整組不超出紙 */
-export function applyMove(base: MoveBase, dx: number, dy: number): void {
+/** 從開始的位置移動 (dx, dy)；整組不超出紙。回傳實際移動了多少 */
+export function applyMove(base: MoveBase, dx: number, dy: number, opts: ChangeOptions = {}): Pt {
+  const { w, h } = pageOf(docNow(), base.pageId);
+  const b = base.box;
+  const by = {
+    x: Math.round(clamp(dx, Math.min(0, -b.x), Math.max(0, w - b.x - b.w))),
+    y: Math.round(clamp(dy, Math.min(0, -b.y), Math.max(0, h - b.y - b.h))),
+  };
   change(
-    (d, was) => {
-      const page = pageOf(was, base.pageId);
-      const b = base.box;
-      const by = {
-        x: Math.round(clamp(dx, Math.min(0, -b.x), Math.max(0, page.w - b.x - b.w))),
-        y: Math.round(clamp(dy, Math.min(0, -b.y), Math.max(0, page.h - b.y - b.h))),
-      };
-      shiftItems(d, page, new Map([...base.ids].map((id) => [id, by])));
-    },
-    { free: base.ids },
+    (d, was) =>
+      shiftItems(d, pageOf(was, base.pageId), new Map([...base.ids].map((id) => [id, by]))),
+    { ...opts, free: base.ids },
   );
+  return by;
 }
 
-/** 方向鍵：連按併成一步復原 */
+/** 方向鍵相隔這麼久以內算同一段（毫秒） */
+const RUN = 700;
+
+/** 正在連續按的那一段：從哪裡開始、到目前為止移動了多少 */
+let run: {
+  from: Doc;
+  base: MoveBase;
+  by: Pt;
+  now: Doc;
+  steps: unknown;
+  at: number;
+  key: string;
+} | null = null;
+
+/**
+ * 方向鍵：連按併成一步復原，而且和拖曳一樣整段從開始的樣子算起——只帶走開始時就在裡面的東西，
+ * 路過的留在原地。接不接得上的條件和 repeatStep 一樣（時間、同一批東西、中間沒有別的變更或復原）。
+ */
 export function nudge(dx: number, dy: number, big: boolean, at: number): boolean {
   const sel = uiNow().sel;
-  const base = moveBase(sel);
+  const key = sel.join();
+  const steps = () => useDoc.temporal.getState().pastStates;
+  const now = docNow();
+  const same = run?.now === now && run.steps === steps() && run.key === key;
+  const going = run && same && at >= run.at && at - run.at <= RUN ? run : null;
+  const base = going?.base ?? moveBase(sel);
   if (!base) return false;
+  const from = going?.from ?? now;
+  if (!going) sayWaiting();
   const step = viewNow().snap ? GRID_STEP * (big ? 5 : 1) : big ? 10 : 1;
-  useDoc.repeatStep(() => applyMove(base, dx * step, dy * step), {
-    at,
-    ms: 700,
-    key: sel.join(),
-  });
-  sayNow();
+  let by = going?.by ?? { x: 0, y: 0 };
+  useDoc.repeatStep(
+    () => {
+      by = applyMove(base, by.x + dx * step, by.y + dy * step, { from, wait: RUN + 200 });
+    },
+    { at, ms: RUN, key },
+  );
+  run = { from, base, by, now: docNow(), steps: steps(), at, key };
   return true;
 }
 

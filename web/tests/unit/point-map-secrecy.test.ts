@@ -2,7 +2,7 @@
  * 地點關係圖：守住「未公開」（規格 D5、F22、3.3）。
  * 不碰「未公開」的開關、也不是直接拖那個符號的動作，都不能讓玩家版多出原本看不到的東西。
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addDoodle,
   addMark,
@@ -13,6 +13,7 @@ import {
   arrangePage,
   duplicateItems,
   duplicatePage,
+  type MoveBase,
   moveBase,
   movePage,
   movePlaceToPage,
@@ -45,7 +46,15 @@ import {
   type Place,
   SHAPES,
 } from '../../src/tools/point-map/model';
-import { docNow, gesture, patchView, uiNow, useDoc, useUi } from '../../src/tools/point-map/store';
+import {
+  docNow,
+  gesture,
+  patchView,
+  sayNow,
+  uiNow,
+  useDoc,
+  useUi,
+} from '../../src/tools/point-map/store';
 
 const mark = (id: string, x: number, y: number, more: Partial<Mark> = {}): Mark => ({
   id,
@@ -193,9 +202,9 @@ describe('搬地點：裡面的東西一起走', () => {
     const d = base();
     d.pages[0].places.push(newPlace({ id: 'over', x: 690, y: 300, w: 200, h: 200 }));
     load(d);
-    applyMove(moveBase(['over']) as never, 300, 0);
+    applyMove(moveBase(['over']) as MoveBase, 300, 0);
     expect(markAt('skull').x).toBe(700);
-    applyMove(moveBase(['over', 'morgue']) as never, -50, 0);
+    applyMove(moveBase(['over', 'morgue']) as MoveBase, -50, 0);
     expect(markAt('skull').x).toBe(650);
   });
 
@@ -234,9 +243,8 @@ describe('藏著它的地點不在了：改成未公開並說一句', () => {
     d.pages[0].marks.push(mark('key', 200, 260));
     load(d);
     removeItems(['hall']);
-    /* 整頁只剩未公開的地點，這一頁本來就看不到了；符號自己沒有改 */
+    /* 整頁只剩未公開的地點，這一頁跟著看不到；符號自己沒有改 */
     expect(markAt('key').secret).toBe(false);
-    expect(uiNow().notice).toBeNull();
   });
 
   it('整頁還沒公開時刪掉也算：之後公開這一頁才不會跑出來', () => {
@@ -287,7 +295,7 @@ describe('藏著它的地點不在了：改成未公開並說一句', () => {
     movePlaceToPage('cellar', 'g1');
     expect(page('g1').places[2].secret).toBe(true);
     patchView({ pageId: 'g1' });
-    applyMove(moveBase(['skull']) as never, -300, 0);
+    applyMove(moveBase(['skull']) as MoveBase, -300, 0);
     expect(markAt('skull').secret).toBe(false);
     expect(seen().has('skull')).toBe(true);
   });
@@ -300,6 +308,157 @@ describe('藏著它的地點不在了：改成未公開並說一句', () => {
     addPlace({ x: 100, y: 100 });
     expect(seen().has('g1')).toBe(true);
     expect(seen().has('steps')).toBe(false);
+  });
+});
+
+describe('方向鍵：連續按的一段和拖曳一樣，只帶走開始時就在裡面的', () => {
+  /** 按 n 次 Shift＋→（一次 5 格＝沒有對齊格線時 10 px，所以打開對齊） */
+  const press = (id: string, n: number, from = 0, dx = 1) => {
+    patchView({ snap: true });
+    useUi.setState({ sel: [id] });
+    for (let i = 0; i < n; i++) nudge(dx, 0, true, from + i * 100);
+  };
+  const withKey = (secret: boolean) => {
+    const d = base();
+    d.pages[0].places = [
+      newPlace({ id: 'hall', name: '大廳', x: 100, y: 700 }),
+      newPlace({ id: 'room', name: '房間', x: 100, y: 200, w: 200, h: 140, secret }),
+    ];
+    d.pages[0].marks = [mark('in', 200, 270), mark('key', 700, 270)];
+    d.pages[0].doodles = [doodle('line', [640, 240, 760, 300])];
+    d.routes = [];
+    return d;
+  };
+
+  for (const secret of [true, false])
+    it(`${secret ? '未公開' : '公開'}的地點路過鑰匙與塗鴉：都留在原地，裡面的一起走；一步復原`, () => {
+      const d = withKey(secret);
+      load(d);
+      press('room', 10);
+      expect(page('g1').places[1].x).toBe(1100);
+      expect(markAt('in').x).toBe(1200);
+      expect(markAt('key').x).toBe(700);
+      expect(page('g1').doodles[0].pts).toEqual([640, 240, 760, 300]);
+      expect(seen().has('key') && seen().has('line')).toBe(true);
+      undo();
+      expect(docNow()).toEqual(d);
+    });
+
+  it('撞到紙邊之後往回按馬上動；停一下再按是新的一段', () => {
+    load(withKey(true));
+    press('room', 20);
+    expect(page('g1').places[1].x).toBe(1200);
+    press('room', 1, 2000, -1);
+    expect(page('g1').places[1].x).toBe(1100);
+    /* 停在鑰匙上（已經藏起來）再按：和放開之後再拖一樣，它算在裡面 */
+    press('room', 5, 2100, -1);
+    expect(page('g1').places[1].x).toBe(600);
+    press('room', 1, 9000, -1);
+    expect([page('g1').places[1].x, markAt('key').x]).toEqual([500, 600]);
+  });
+
+  it('停下來才說蓋到了什麼；路過又離開就不說', () => {
+    vi.useFakeTimers();
+    try {
+      load(withKey(true));
+      press('room', 5);
+      expect(uiNow().notice).toBeNull();
+      vi.advanceTimersByTime(1000);
+      expect(uiNow().notice?.text).toBe('被未公開的地點蓋到，玩家版看不到了：符號 1 個、塗鴉 1 個');
+      load(withKey(true));
+      press('room', 10);
+      vi.advanceTimersByTime(1000);
+      expect(uiNow().notice).toBeNull();
+      /* 停下來之前就做別的事：先說，不會漏掉 */
+      load(withKey(true));
+      press('room', 5);
+      addPlace({ x: 1200, y: 700 });
+      expect(uiNow().notice?.text).toContain('符號 1 個、塗鴉 1 個');
+      /* 還沒說就復原了 */
+      load(withKey(true));
+      press('room', 5);
+      undo();
+      vi.advanceTimersByTime(1000);
+      expect(uiNow().notice).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('公開的東西被未公開的地點蓋到：說一句', () => {
+  const COVERED = '被未公開的地點蓋到，玩家版看不到了：符號 1 個';
+  const said = () => uiNow().notice?.text;
+  const box = { x: 600, y: 400, w: 200, h: 120 };
+
+  it('拖過去、打數字、改大小：放開才說，只說一次', async () => {
+    const b = moveBase(['morgue']) as MoveBase;
+    useDoc.beginGesture();
+    applyMove(b, -280, 240);
+    applyMove(b, -270, 240);
+    expect(said()).toBeUndefined();
+    useDoc.endGesture();
+    sayNow();
+    expect(said()).toBe(COVERED);
+    useUi.setState({ notice: null });
+    sayNow();
+    expect(said()).toBeUndefined();
+
+    load(base());
+    const type = gesture.live((x: number) => setPlaceBox('morgue', { ...box, x, y: 640 }));
+    type(3);
+    type(330);
+    gesture.commit();
+    await flush();
+    expect(said()).toBe(COVERED);
+
+    load(base());
+    setPlaceBox('morgue', { x: 350, y: 400, w: 450, h: 400 });
+    expect(said()).toBe(COVERED);
+    expect(markAt('steps').secret).toBe(false);
+  });
+
+  it('只是路過、直接拖符號進去、自動排列', () => {
+    const b = moveBase(['morgue']) as MoveBase;
+    useDoc.beginGesture();
+    applyMove(b, -280, 240);
+    applyMove(b, 300, 240);
+    useDoc.endGesture();
+    sayNow();
+    expect(said()).toBeUndefined();
+
+    load(base());
+    applyMove(moveBase(['steps']) as MoveBase, 280, -240);
+    expect(said()).toBe(COVERED);
+
+    const d = base();
+    d.pages[0].marks = Array.from({ length: 150 }, (_, i) =>
+      mark(`k${i}`, 40 + (i % 15) * 90, 40 + Math.floor(i / 15) * 90),
+    );
+    load(d);
+    const before = seen();
+    arrangePage();
+    const n = page('g1').marks.filter((m) => before.has(m.id) && !seen().has(m.id)).length;
+    expect(n).toBeGreaterThan(0);
+    expect(said()).toBe(`被未公開的地點蓋到，玩家版看不到了：符號 ${n} 個`);
+  });
+
+  it('同一個動作又蓋到、又露出原本藏著的：合成一句', () => {
+    setPlaceBox('morgue', { x: 390, y: 520, w: 60, h: 220 });
+    expect(said()).toBe(
+      '玩家版原本看不到的，改成「未公開」：符號與塗鴉 2 個；被未公開的地點蓋到，玩家版看不到了：符號 1 個',
+    );
+  });
+
+  it('最後一個公開的地點刪掉了、搬到未公開的頁：也說看不到了什麼', () => {
+    removeItems(['hall']);
+    expect(said()).toBe('玩家版看不到了：「1F」整頁');
+    const d = base();
+    d.pages[1].secret = true;
+    d.pages[0].places.push(newPlace({ id: 'yard', x: 1000, y: 100 }));
+    load(d);
+    movePlaceToPage('yard', 'g2');
+    expect(said()).toBe('玩家版看不到了：地點 1 個');
   });
 });
 
@@ -422,7 +581,8 @@ const OPS: Record<string, (r: Rand, p: Page) => readonly string[] | undefined> =
     useDoc.endGesture();
     if (R() < 0.3) {
       useUi.setState({ sel });
-      for (let i = 1; i < 4; i++) nudge(one([-1, 1]), one([-1, 0, 1]), true, i * 10_000);
+      const every = one([100, 10_000]);
+      for (let i = 1; i < 6; i++) nudge(one([-1, 1]), one([-1, 0, 1]), true, i * every);
     }
     return sel;
   },

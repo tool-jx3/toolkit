@@ -228,15 +228,37 @@ export const uiNow = (): UiState => useUi.getState();
 export const select = (sel: readonly string[]): void => useUi.setState({ sel });
 export const setTool = (tool: ToolId): void => useUi.setState({ tool, poly: [], from: null });
 
-/* 動作做完要說的話：拖曳、滑桿中先記著，放開才說（中間的樣子不算） */
-let unsaid: string | null = null;
-export function sayNow(): void {
-  if (!unsaid || useDoc.inGesture()) return;
-  useUi.setState({ notice: { text: unsaid } });
+/* 動作做完要說的話：拖曳、滑桿中先記著，放開才說（中間的樣子不算）；連續按的方向鍵停下來才說 */
+let unsaid: (() => string | null) | null = null;
+let timer: ReturnType<typeof setTimeout> | null = null;
+
+function speak(): void {
+  const text = unsaid?.();
   unsaid = null;
+  /* 上一句還沒顯示出來就接在後面 */
+  if (text)
+    useUi.setState((s) => ({ notice: { text: s.notice ? `${s.notice.text}；${text}` : text } }));
 }
-export function sayAfter(text: string | null): void {
-  unsaid = text;
+
+/** 放開了：把記著的話說出來 */
+export function sayNow(): void {
+  if (!useDoc.inGesture() && !timer) speak();
+}
+
+/** 在等停下來的那一句不等了（要做別的動作了）；已經復原的不說 */
+export function sayWaiting(): void {
+  if (!timer) return;
+  clearTimeout(timer);
+  timer = null;
+  if (useDoc.temporal.getState().futureStates.length) unsaid = null;
+  speak();
+}
+
+/** wait：再過這麼久（毫秒）都沒有下一次才說 */
+export function sayAfter(what: () => string | null, wait = 0): void {
+  if (timer) clearTimeout(timer);
+  timer = wait ? setTimeout(sayWaiting, wait) : null;
+  unsaid = what;
   sayNow();
 }
 
