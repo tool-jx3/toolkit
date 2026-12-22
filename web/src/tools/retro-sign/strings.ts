@@ -54,7 +54,7 @@ export const S = {
     frame: '木框',
     cloths: '幾片布',
     clothsAuto: '自動',
-    clothsHint: '自動時一個字一片。',
+    clothsHint: '自動時一個字一片，英文單字、數字整個放在同一片。',
     long: '長的布',
     shape: '形狀',
     shapes: { tube: '筒形', round: '圓形' },
@@ -97,9 +97,13 @@ export const S = {
       `這個字型沒有「${chars}」，這幾個字改用「${stand}」。`,
     lost: (chars: string) => `沒有字型可以畫「${chars}」，招牌上先空著。`,
     absent: (family: string) => `這台電腦沒有「${family}」這個字型，先用別的字型畫。`,
-    japanese:
-      '日文字型有些字是日文寫法，例如「麵」會畫成「麺」；要繁中寫法請選思源黑體、思源宋體或霞鶩文楷。',
-    huninn: '粉圓體的「真」是舊寫法「眞」。',
+    /** 字型自己的寫法（fonts.ts 的 glyphNote） */
+    glyphs: {
+      noodle:
+        '這個字型有些字是日文寫法，例如「麵」會畫成「麺」；要繁中寫法請選思源黑體、思源宋體或芫荽。',
+      japanese: '日文字型有些字的寫法和繁中不同；要繁中寫法請選思源黑體、思源宋體或芫荽。',
+      true: '這個字型的「真」是舊寫法「眞」。',
+    },
     failed: (family: string) => `「${family}」載不到，先用電腦裡的字型畫。`,
   },
   wear: {

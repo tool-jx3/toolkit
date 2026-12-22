@@ -1,6 +1,6 @@
 /** 「文字」分頁：店名、副標、小字、圖案、字型（字型沒有的字在這裡提醒）。 */
 import { Field, FontPicker, Notice, Section, TextArea, TextInput, ThumbChoice } from '@/ui';
-import { isJapanese, latinFrom } from './fonts';
+import { glyphNote, latinFrom } from './fonts';
 import { ICON_IDS, ICONS, type IconId } from './icons';
 import { lampKeeper } from './lamps';
 import { type Doc, type FontRef, NAME_MAX, NOTE_ROWS, SUB_MAX, tidyNotes } from './model';
@@ -88,13 +88,11 @@ const keeper = lampKeeper();
 /** 字型欄位下面的說明：霓虹適合哪種字型、英數另外用哪個字型、字的寫法 */
 function fontHint(font: FontRef, neon = false): string | undefined {
   const latin = latinFrom(font);
+  const glyphs = glyphNote(font);
   return (
-    [
-      neon ? T.neonFont : '',
-      latin ? T.latinFont(latin) : '',
-      isJapanese(font) ? T.japanese : '',
-      font.source === 'google' && font.family === 'Huninn' ? T.huninn : '',
-    ].join('') || undefined
+    [neon ? T.neonFont : '', latin ? T.latinFont(latin) : '', glyphs ? T.glyphs[glyphs] : ''].join(
+      '',
+    ) || undefined
   );
 }
 

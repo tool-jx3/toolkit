@@ -31,7 +31,7 @@ import {
   stamp,
 } from './kit';
 import { grain, rand } from './noise';
-import { baysOf, clearOf, layNotes, moveUnits, settle } from './slits';
+import { type Bay, baysOf, clearOf, layNotes, moveUnits, settle } from './slits';
 
 const POLE = 27;
 /** 竿子到布的上緣 */
@@ -130,6 +130,238 @@ export function wrapChunks(all: readonly Chunk[], n: number): Chunk[][] {
   return out;
 }
 
+/* ---------- 有英文單字、數字的店名 ---------- */
+
+interface Word {
+  text: string;
+  /** 字高 205 時多寬、和前一個隔多遠 */
+  wide: number;
+  gap: number;
+}
+
+/** 排好的位置：每一行每個單字的左邊與寬 */
+interface WordPlan {
+  w: number;
+  cloths: number;
+  iconX: number;
+  iconSize: number;
+  rows: TextBlock[];
+}
+
+const isWord = (c: Chunk): boolean => Array.from(c.text).length > 1;
+
+const wordsIn = (row: readonly Chunk[], l: Letters): Word[] =>
+  row.map((c, i) => ({
+    text: c.text,
+    wide: /^[!-~\u00c0-\u024f]/.test(c.text) ? emLength(c.text, l) * LETTER_H : CELL * 0.9,
+    gap: i === 0 ? 0 : c.spaced ? 54 : isWord(c) || isWord(row[i - 1]) ? 34 : 24,
+  }));
+
+/** 圖案和它佔掉的地方（單行時圖案當成第一個單字，和字一起排） */
+const CREST = 190;
+
+/**
+ * 有單字的店名：每個單字完整落在一片布裡（單字可以壓窄到八成、布可以加寬到 1.25 倍），選做得到的最多片數，
+ * 而且每一片都有東西；只有一個短的單字時放在三片的中間。單字太長、怎麼分都放不下時，讓開衩落在字母之間。
+ * want 是使用者選的片數（0＝自動）：片數不能換，改成把字縮小。都做不到時回傳 null。
+ */
+function planWords(
+  rows: readonly (readonly Chunk[])[],
+  l: Letters,
+  icon: boolean,
+  size: { w: number; auto: number },
+  want: number,
+): WordPlan | null {
+  const lines = rows.map((r) => wordsIn(r, l));
+  const single = lines.length === 1;
+  const most = Math.max(...lines.map((r) => r.length)) + (icon ? 1 : 0);
+
+  /** 圖案的大小：跟著字縮小，放得進一片布 */
+  const crestIn = (bay: Bay, s: number): number =>
+    Math.min(CREST * Math.min(1, Math.max(0.55, s)), bay.to - bay.from - 8);
+
+  /**
+   * 每個單字當成一塊，放得進就擺好。full＝每一片都要有東西；
+   * even＝只放單個字的那幾片，每一片的字數一樣（「ムー｜ンラ｜イト」，不要「ム｜ーン｜ライ｜ト」）。
+   */
+  const whole = (
+    w: number,
+    n: number,
+    s: number,
+    { full = false, even = false } = {},
+  ): WordPlan | null => {
+    const bays = baysOf(w, n, 12);
+    const crest = crestIn(bays[0], s);
+    /* 好幾行時圖案靠左，佔掉第一片的左邊 */
+    const left = icon && !single ? bays[0].from + crest + 16 : 0;
+    const free = left ? bays.map((b, i) => (i ? b : { ...b, from: left })) : bays;
+    if (left && free[0].to - free[0].from < -crest) return null;
+    const busy = new Set<number>(left ? [0] : []);
+    let iconX = bays[0].from + 4;
+    const out: TextBlock[] = [];
+    for (const line of lines) {
+      const list = single && icon ? [{ text: '', wide: crest / s, gap: 0 }, ...line] : line;
+      if (single && icon) list[1] = { ...list[1], gap: 46 };
+      const total = list.reduce((sum, q) => sum + (q.wide + q.gap) * s, 0);
+      let x = left + (w - left - total) / 2;
+      const units = list.map((q) => {
+        x += q.gap * s;
+        const u = { from: x, to: x + q.wide * s };
+        x = u.to;
+        return u;
+      });
+      const r = settle(units, free, 1);
+      if (!r) return null;
+      /* 同一片裡的幾個一起放在正中間 */
+      const at = units.map((u, i) => ({ from: u.from + r.moves[i], to: u.to + r.moves[i] }));
+      const home = at.map((u) =>
+        free.findIndex((b) => u.from >= b.from - 0.5 && u.to <= b.to + 0.5),
+      );
+      const counts = new Set<number>();
+      free.forEach((b, n2) => {
+        const mine = at.filter((_, i) => home[i] === n2);
+        if (!mine.length) return;
+        busy.add(n2);
+        const texts = list.filter((_, i) => home[i] === n2).map((q) => q.text);
+        if (texts.every((t) => Array.from(t).length === 1)) counts.add(texts.length);
+        const move = (b.from + b.to) / 2 - (mine[0].from + mine[mine.length - 1].to) / 2;
+        for (const u of mine) {
+          u.from += move;
+          u.to += move;
+        }
+      });
+      if (even && counts.size > 1) return null;
+      const block: TextBlock = { letters: [], w, h: LETTER_H, lines: 1 };
+      let index = 0;
+      list.forEach((q, i) => {
+        if (!q.text) {
+          iconX = at[i].from;
+          return;
+        }
+        for (const t of wordAt(q.text, l, at[i].from, at[i].to - at[i].from))
+          block.letters.push({ ...t, index: index + t.index });
+        index += Array.from(q.text).length;
+      });
+      out.push(block);
+    }
+    if (full && busy.size < n) return null;
+    return { w, cloths: n, iconX, iconSize: crest, rows: out };
+  };
+
+  /** 開衩落在字母之間；回傳單字裡因為開衩多出來的最大空隙 */
+  const between = (w: number, n: number, s: number): { plan: WordPlan; gap: number } | null => {
+    const bays = baysOf(w, n, 10);
+    const crest = crestIn(bays[0], s);
+    const iconX = bays[0].from + 4;
+    const left = icon ? iconX + crest + 16 : 0;
+    const free = left ? bays.map((b, i) => (i ? b : { ...b, from: left })) : bays;
+    const wide = Math.max(...free.map((b) => b.to - b.from));
+    let worst = 0;
+    const out: TextBlock[] = [];
+    for (const line of lines) {
+      const total = line.reduce((sum, q) => sum + (q.wide + q.gap) * s, 0);
+      const spare = w - left - total;
+      /* 整行往左右挪一點，找開衩剛好落在字母之間的位置 */
+      let best: { block: TextBlock; gap: number; score: number } | null = null;
+      const reach = Math.max(0, Math.min(90, spare / 2));
+      for (let off = 0; off <= reach; off += 6)
+        for (const dir of off ? [-1, 1] : [1]) {
+          let x = left + spare / 2 + off * dir;
+          const block: TextBlock = { letters: [], w, h: LETTER_H, lines: 1 };
+          const groups: number[] = [];
+          const owner: number[] = [];
+          let index = 0;
+          line.forEach((q, i) => {
+            x += q.gap * s;
+            const first = groups.length ? groups[groups.length - 1] + 1 : 0;
+            const letters = wordAt(q.text, l, x, q.wide * s);
+            letters.forEach((t, k) => {
+              block.letters.push({ ...t, index: index + t.index });
+              groups.push(q.wide * s <= wide ? first : first + k);
+              owner.push(i);
+            });
+            index += Array.from(q.text).length;
+            x += q.wide * s;
+          });
+          const moved = moveUnits(block, free, 1, groups);
+          if (!moved) continue;
+          let gap = 0;
+          for (let i = 1; i < moved.letters.length; i++)
+            if (owner[i] === owner[i - 1])
+              gap = Math.max(
+                gap,
+                moved.letters[i].x -
+                  moved.letters[i - 1].x -
+                  (block.letters[i].x - block.letters[i - 1].x),
+              );
+          /* 空隙小、又不要離正中間太遠 */
+          const score = Math.max(12, gap) + off * 0.3;
+          if (!best || score < best.score) best = { block: moved, gap, score };
+        }
+      if (!best) return null;
+      worst = Math.max(worst, best.gap);
+      out.push(best.block);
+    }
+    return { plan: { w, cloths: n, iconX, iconSize: crest, rows: out }, gap: worst };
+  };
+
+  if (want) {
+    /* 使用者選的片數：先縮窄到單字完整，不行再讓開衩落在字母之間（字小一點、空隙小一點的比較好） */
+    for (let s = 1; s > 0.6; s -= 0.05) {
+      const r = whole(size.w, want, s);
+      if (r) return r;
+    }
+    let pick: { plan: WordPlan; score: number; s: number } | null = null;
+    for (const grow of [1, 1.15, 1.3]) {
+      for (let s = 0.95; s > 0.3; s -= 0.05) {
+        const r = between(Math.round(size.w * grow), want, s);
+        const score = r ? Math.max(12, r.gap) + (grow - s) * 70 : 0;
+        if (r && (!pick || score < pick.score)) pick = { plan: r.plan, score, s };
+      }
+      /* 字會小到不到一半時，布也放寬一點 */
+      if (pick && pick.s >= 0.5) break;
+    }
+    return pick?.plan ?? null;
+  }
+
+  if (most === 1) {
+    /* 一個短的單字：三片，放在中間那一片 */
+    for (const s of [0.94, 0.88, 0.8]) {
+      const w = Math.round(Math.max(660, 3 * (lines[0][0].wide * s + 60)));
+      if (w <= 1620) return whole(w, 3, s);
+    }
+  }
+  for (const even of [true, false])
+    for (let n = Math.min(size.auto, 8); n >= 2; n--)
+      for (const grow of [1, 1.12, 1.25])
+        for (const s of [1, 0.95, 0.9, 0.85, 0.8]) {
+          const r = whole(Math.round(size.w * grow), n, s, { full: true, even });
+          if (r) return r;
+        }
+  let pick: { plan: WordPlan; gap: number } | null = null;
+  for (let n = 2; n <= Math.min(size.auto, 6); n++)
+    for (const s of [0.96, 0.9, 0.84, 0.78]) {
+      const r = between(size.w, n, s);
+      if (r && r.gap <= 26) return r.plan;
+      if (r && (!pick || r.gap < pick.gap - 4)) pick = r;
+    }
+  return pick?.plan ?? null;
+}
+
+/** 一個單字（或一個字）放進左邊 x、寬 wide 的地方 */
+function wordAt(text: string, l: Letters, x: number, wide: number): TextBlock['letters'] {
+  const b = fitText(text, l, wide, LETTER_H, { rows: 1, stretch: 1.06, squeeze: 0.62, air: 0 });
+  return shift(b, x, 0).letters;
+}
+
+/** 一行字的正中間 */
+const middleOf = (b: TextBlock): number => {
+  const xs = b.letters.map((l) => l.x);
+  return xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : b.w / 2;
+};
+
+/* ---------- 整塊布 ---------- */
+
 export function planCloth(job: Pick<Job, 'doc' | 'text' | 'name' | 'small'>): ClothPlan {
   const look = job.doc.looks.noren;
   const icon = job.text.icon !== 'none';
@@ -147,9 +379,14 @@ export function planCloth(job: Pick<Job, 'doc' | 'text' | 'name' | 'small'>): Cl
   /* 自動的片數：每一片放一個字，或（太多片時）兩個字，開衩才會剛好在字和字的中間 */
   const cells = !look.cloths && used > 8 && used % 2 ? used + 1 : used;
   const cell = cells <= 2 ? 300 : CELL;
-  const w = Math.max(660, cells * cell);
+  const base = Math.max(660, cells * cell);
   const auto = cells === 1 ? 3 : cells <= 7 ? cells : cells / 2;
-  const cloths = look.cloths || auto;
+  /* 有英文單字、數字：照單字排（中文的店名不走這裡） */
+  const latin = rows.some((r) => r.some(isWord))
+    ? planWords(rows, job.name, icon, { w: base, auto: Math.ceil(auto) }, look.cloths)
+    : null;
+  const w = latin ? latin.w : base;
+  const cloths = latin ? latin.cloths : look.cloths || auto;
   const sub = job.text.sub.trim();
   const notes = typedRows(job.text.notes);
   /* 副標先在 60% 的寬度裡排，太長時放寬到 86%，再不夠才分行 */
@@ -170,9 +407,9 @@ export function planCloth(job: Pick<Job, 'doc' | 'text' | 'name' | 'small'>): Cl
   /* 每個字一格，圖案（像家紋）自己一格 */
   const step = w / cells;
   const bays = baysOf(w, cloths, 10);
-  const iconSize = Math.min(step * 0.76, 196);
-  let iconX = (step - iconSize) / 2;
-  if (icon) {
+  const iconSize = latin ? latin.iconSize : Math.min(step * 0.76, 196);
+  let iconX = latin ? latin.iconX : (step - iconSize) / 2;
+  if (icon && !latin) {
     const r = settle([{ from: iconX, to: iconX + iconSize }], bays, 1);
     if (r) iconX += r.moves[0];
   }
@@ -222,14 +459,16 @@ export function planCloth(job: Pick<Job, 'doc' | 'text' | 'name' | 'small'>): Cl
     w,
     h,
     slit: Math.min(top - 14, h * (head ? 0.5 : 0.3)),
-    name: rows.map((r, i) => place(r, i, job.name)),
+    name: latin
+      ? latin.rows.map((b, i) => shift(b, 0, top + i * (LETTER_H + LINE_GAP)))
+      : rows.map((r, i) => place(r, i, job.name)),
     icon: icon ? { x: iconX, y: top + (block - iconSize) / 2, w: iconSize, h: iconSize } : null,
     sub: head && shift(head.block, (w - subW) / 2, 40),
     /* 布會往旁邊推幾單位，小字離開衩遠一點 */
     notes: layNotes(notes, job.small, {
       w,
       bays: baysOf(w, cloths, 18),
-      centre: icon && rows.length ? (w + step) / 2 : w / 2,
+      centre: latin ? middleOf(latin.rows[0]) : icon && rows.length ? (w + step) / 2 : w / 2,
       y: top + block + 24 + (look.long ? 60 : 0),
       h: NOTE_H,
       pitch: NOTE_PITCH,

@@ -37,9 +37,28 @@ export const TUBE_FONT: FontRef = { source: 'google', family: 'Huninn', weight: 
 const PLAIN_LATIN: Readonly<Record<string, string>> = { 'Yuji Boku': 'Yuji Syuku' };
 const LATIN = /[!-~\u00c0-\u024f\uff01-\uff5e]/;
 
-/** 日文字型：有些字是日文寫法（麵 → 麺） */
-export const isJapanese = (ref: FontRef): boolean =>
-  ref.source === 'google' && !!findGoogleFont(ref.family)?.scripts.includes('jp');
+/**
+ * 字型自己的寫法和繁中不一樣的字（2026-12-22 把目錄裡有中日文的字型都畫「麵」「真」看過）：
+ * - 只有 Yuji 系列把「麵」畫成「麺」；其他日文字型的「麵」是對的，或是沒有這個字（換字型並列出來）。
+ * - 「真」畫成「眞」的是下面這幾個繁中字型。
+ */
+const NOODLE: readonly string[] = ['Yuji Syuku', 'Yuji Boku'];
+const TRUE_OLD: readonly string[] = [
+  'Huninn',
+  'Bpmf Huninn',
+  'LXGW WenKai TC',
+  'LXGW WenKai Mono TC',
+  'Chocolate Classical Sans',
+  'Cactus Classical Serif',
+];
+
+/** 字型欄位要說明哪一種寫法；沒有特別的時 null */
+export function glyphNote(ref: FontRef): 'noodle' | 'japanese' | 'true' | null {
+  if (ref.source !== 'google') return null;
+  if (NOODLE.includes(ref.family)) return 'noodle';
+  if (TRUE_OLD.includes(ref.family)) return 'true';
+  return findGoogleFont(ref.family)?.scripts.includes('jp') ? 'japanese' : null;
+}
 
 export const latinFrom = (ref: FontRef): string | undefined =>
   ref.source === 'google' ? PLAIN_LATIN[ref.family] : undefined;

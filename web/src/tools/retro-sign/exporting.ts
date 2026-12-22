@@ -1,5 +1,5 @@
 /** 匯出：一張 PNG、白天黃昏晚上三張（ZIP）、閃爍的動圖（APNG、WebP、GIF）、複製圖片。 */
-import { throwIfAborted } from '@/core/encode/cancel';
+import { abortable, throwIfAborted } from '@/core/encode/cancel';
 import { safeFileName, zipFiles } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import { type AnimationSource, exportAnimation } from '@/core/timeline';
@@ -24,8 +24,8 @@ export const fileBase = (d: Doc): string =>
 export const frameTotal = (d: Doc, fps: number): number =>
   Math.max(2, Math.round(d.motion.seconds * fps));
 
-async function planOf(d: Doc): Promise<ScenePlan> {
-  const { name, small } = await lettersOf(d);
+async function planOf(d: Doc, signal?: AbortSignal | null): Promise<ScenePlan> {
+  const { name, small } = await abortable(lettersOf(d), signal);
   return planScene(d, name.letters, small.letters);
 }
 
@@ -38,6 +38,10 @@ async function through<T>(work: Work<T>, signal?: AbortSignal | null): Promise<T
   return r as T;
 }
 
+/** 存成 PNG：瀏覽器編碼到一半停不下來，取消時不等它，編好的丟掉 */
+const png = (c: Canvas, signal?: AbortSignal | null): Promise<Blob> =>
+  abortable(canvasToBlob(c, 'image/png'), signal);
+
 function* picture(plan: ScenePlan, scale: number): Work<Canvas> {
   return yield* paintSteps(yield* new Painter().steps(plan, scale), stillLevels);
 }
@@ -47,7 +51,7 @@ export async function stillPicture(
   scale: number,
   signal?: AbortSignal | null,
 ): Promise<Canvas> {
-  return through(picture(await planOf(d), scale), signal);
+  return through(picture(await planOf(d, signal), scale), signal);
 }
 
 async function three(d: Doc, scale: number, ctx: ExportContext): Promise<ExportOutput> {
@@ -59,7 +63,7 @@ async function three(d: Doc, scale: number, ctx: ExportContext): Promise<ExportO
     throwIfAborted(ctx.signal);
     const c = await stillPicture({ ...d, time }, scale, ctx.signal);
     size = { width: c.width, height: c.height };
-    const blob = await canvasToBlob(c, 'image/png');
+    const blob = await png(c, ctx.signal);
     files.push({
       name: `${fileBase(d)}_${i + 1}${S.place.times[time]}.png`,
       data: new Uint8Array(await blob.arrayBuffer()),
@@ -115,7 +119,7 @@ export async function exportAs(
     await pause();
     const c = await stillPicture(d, set.scale, ctx.signal);
     return {
-      blob: await canvasToBlob(c, 'image/png'),
+      blob: await png(c, ctx.signal),
       fileName: `${fileBase(d)}_${S.place.times[d.time]}.png`,
       width: c.width,
       height: c.height,
@@ -123,16 +127,19 @@ export async function exportAs(
     };
   }
   if (!flickers(d)) throw new Error(S.exp.noMotion);
-  const r = await exportAnimation(motionSource(d, await planOf(d), set.scale, ctx.signal), {
-    format: set.format as 'apng' | 'webp' | 'gif',
-    fps: set.fps,
-    plays: set.plays,
-    scale: set.scale,
-    quantize: set.quantize,
-    fileName: `${fileBase(d)}_${S.place.times[d.time]}`,
-    signal: ctx.signal,
-    onProgress: ctx.onProgress,
-  });
+  const r = await exportAnimation(
+    motionSource(d, await planOf(d, ctx.signal), set.scale, ctx.signal),
+    {
+      format: set.format as 'apng' | 'webp' | 'gif',
+      fps: set.fps,
+      plays: set.plays,
+      scale: set.scale,
+      quantize: set.quantize,
+      fileName: `${fileBase(d)}_${S.place.times[d.time]}`,
+      signal: ctx.signal,
+      onProgress: ctx.onProgress,
+    },
+  );
   return {
     blob: r.blob,
     fileName: r.fileName,

@@ -254,18 +254,23 @@ test.describe('字型', () => {
     expect(errors).toEqual([]);
   });
 
-  test('日文字型、粉圓體的字型欄位說明字的寫法', async ({ page }) => {
+  test('字型欄位說明字的寫法：只有 Yuji 系列舉「麵」的例子', async ({ page }) => {
     await open(page);
     await tab(page, '文字');
-    const japanese = page.getByText('例如「麵」會畫成「麺」');
+    const noodle = page.getByText('例如「麵」會畫成「麺」');
+    const japanese = page.getByText('日文字型有些字的寫法和繁中不同');
+    const old = page.getByText('這個字型的「真」是舊寫法「眞」。');
+    /* 燈箱的 RocknRoll One：「麵」是對的，用不舉例的一句 */
     await expect(japanese).toBeVisible();
+    await expect(noodle).toHaveCount(0);
     await redrawn(page, () => edit(page, `d.kind = 'neon';`));
+    await expect(old).toBeVisible();
     await expect(japanese).toHaveCount(0);
-    await expect(page.getByText('粉圓體的「真」是舊寫法「眞」。')).toBeVisible();
     await redrawn(page, () =>
       edit(page, `d.smallFont = { source: 'google', family: 'Yuji Syuku', weight: 400 };`),
     );
-    await expect(japanese).toBeVisible();
+    await expect(noodle).toBeVisible();
+    await expect(japanese).toHaveCount(0);
   });
 
   test('霓虹的筆畫太密時換成粉圓體彎並說明；Yuji Boku 說明英數用哪個字型', async ({ page }) => {
@@ -634,6 +639,30 @@ test.describe('匯出', () => {
     expect(took).toBeLessThan(1000);
     await expect(page.getByText('已取消匯出').first()).toBeVisible();
     await expect(page.getByRole('link', { name: '下載', exact: true })).toHaveCount(0);
+  });
+
+  test('存成 PNG 的途中取消：不等編碼，馬上可以再匯出，編好的丟掉', async ({ page }) => {
+    await open(page);
+    /* 讓第一次編碼停住，等測試放行 */
+    await page.evaluate(() => {
+      const w = window as unknown as { encoding?: () => void };
+      const real = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = function (done, ...rest) {
+        HTMLCanvasElement.prototype.toBlob = real;
+        w.encoding = () => real.call(this, done, ...rest);
+      };
+    });
+    const start = page.getByRole('button', { name: /^匯出 PNG/ });
+    await start.click();
+    await page.waitForFunction(() => 'encoding' in window);
+    await page.getByRole('button', { name: /^取消/ }).click();
+    await expect(start).toBeEnabled();
+    await expect(page.getByText('已取消匯出').first()).toBeVisible();
+    await page.evaluate(() => (window as unknown as { encoding: () => void }).encoding());
+    const link = page.getByRole('link', { name: '下載', exact: true });
+    await expect(link).toHaveCount(0);
+    await start.click();
+    await expect(link).toBeVisible();
   });
 
   test('倍率；三個時間的 ZIP', async ({ page }) => {

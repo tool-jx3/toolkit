@@ -6,7 +6,7 @@ import { contrastOf, legible, type Rgb } from '@/tools/retro-sign/draw/kit';
 import { linksOf } from '@/tools/retro-sign/draw/neon';
 import { chunksOf, planCloth, wrapChunks } from '@/tools/retro-sign/draw/noren';
 import { baysOf, layNotes, settle, wordsOf } from '@/tools/retro-sign/draw/slits';
-import { isJapanese, latinFrom } from '@/tools/retro-sign/fonts';
+import { glyphNote, latinFrom } from '@/tools/retro-sign/fonts';
 import { wantsSpot } from '@/tools/retro-sign/lamps';
 import { newDoc } from '@/tools/retro-sign/model';
 import type { Pt, Stroke } from '@/tools/retro-sign/skeleton';
@@ -172,6 +172,86 @@ describe('布簾：字讓開開衩', () => {
     expect(plan(long.slice(0, 24)).name).toHaveLength(3);
   });
 
+  /** 照店名的順序把字母分回單字（空白與中日文的字各自算一個） */
+  const wordRuns = (name: string, b: TextBlock) => {
+    const runs = name.match(/[!-~]+|[^\s!-~]/g) ?? [];
+    let from = 0;
+    return runs.map((text) => {
+      const letters = b.letters.slice(from, from + Array.from(text).length);
+      from += letters.length;
+      return { text, letters };
+    });
+  };
+  const NAMES = [
+    'BAR',
+    '1958',
+    'BAR 1958',
+    'Moonlight',
+    'COFFEE & BAR',
+    'Jazz喫茶',
+    '24時間',
+    'Snack 夜',
+  ];
+
+  it('英文單字與數字：自動與自己選兩片到八片，有沒有圖案，都沒有字母壓在開衩上', () => {
+    for (const name of NAMES)
+      for (const icon of ['none', 'cup'] as const)
+        for (const cloths of [0, 2, 3, 4, 5, 6, 7, 8]) {
+          const doc = newDoc();
+          doc.looks.noren.cloths = cloths;
+          const p = planCloth({ doc, text: { name, sub: '', notes: '', icon }, name: L, small: L });
+          const label = `${name}／${icon}／${cloths || '自動'}`;
+          if (cloths) expect(p.cloths, label).toBe(cloths);
+          expect(p.name, label).toHaveLength(1);
+          const [b] = p.name;
+          expect(b.letters.map((l) => l.ch).join(''), label).toBe(name.replace(/\s/g, ''));
+          expect(crossing(b, p.w, p.cloths), label).toEqual([]);
+          /* 字母的前後順序不變、不重疊 */
+          b.letters.slice(1).forEach((l, i) => {
+            expect(l.x, label).toBeGreaterThan(b.letters[i].x);
+          });
+          if (p.icon) {
+            const cloth = p.w / p.cloths;
+            expect(Math.floor(p.icon.x / cloth), label).toBe(
+              Math.floor((p.icon.x + p.icon.w) / cloth),
+            );
+            const first = b.letters[0];
+            expect(first.x - (first.sx * first.adv) / 2, label).toBeGreaterThan(
+              p.icon.x + p.icon.w,
+            );
+          }
+        }
+  });
+
+  it('自動的片數：每個單字在同一片、每一片都有東西；太長的單字看起來還是一個字', () => {
+    for (const name of NAMES)
+      for (const icon of ['none', 'cup'] as const) {
+        const p = planCloth({
+          doc: newDoc(),
+          text: { name, sub: '', notes: '', icon },
+          name: L,
+          small: L,
+        });
+        const label = `${name}／${icon}`;
+        const at = (x: number) => Math.floor((x * p.cloths) / p.w);
+        const runs = wordRuns(name, p.name[0]);
+        if (name === 'Moonlight') {
+          expect(p.cloths, label).toBe(2);
+          const xs = p.name[0].letters.map((l) => l.x);
+          const gaps = xs.slice(1).map((x, i) => x - xs[i]);
+          expect(Math.max(...gaps), label).toBeLessThan(Math.min(...gaps) * 1.6);
+          continue;
+        }
+        for (const r of runs)
+          expect(new Set(r.letters.map((l) => at(l.x))).size, `${label}：${r.text}`).toBe(1);
+        const busy = new Set(runs.map((r) => at(r.letters[0].x)));
+        if (p.icon) busy.add(at(p.icon.x + p.icon.w / 2));
+        /* 只有一個短的單字：三片的中間那一片 */
+        if (runs.length === 1 && !p.icon) expect([p.cloths, ...busy], label).toEqual([3, 1]);
+        else expect(busy.size, label).toBe(p.cloths);
+      }
+  });
+
   it('分行：前面的行短一點，空白優先，長音不放行首', () => {
     const rows = (t: string, n: number) =>
       wrapChunks(chunksOf(t, L, 10), n).map((r) => r.map((c) => c.text).join(''));
@@ -335,11 +415,17 @@ describe('讀得出來', () => {
     expect(latinFrom({ source: 'upload', family: 'Yuji Boku', weight: 400 })).toBeUndefined();
   });
 
-  it('日文字型會說明字的寫法', () => {
-    const g = (family: string) => isJapanese({ source: 'google', family, weight: 400 });
-    expect(['Yuji Syuku', 'Dela Gothic One', 'Mochiy Pop One'].map(g)).toEqual([true, true, true]);
-    expect(['Noto Sans TC', 'LXGW WenKai TC', 'Huninn'].map(g)).toEqual([false, false, false]);
-    expect(isJapanese({ source: 'local', family: 'Yuji Syuku', weight: 400 })).toBe(false);
+  it('字的寫法：畫成「麺」的、其他日文字型、畫成「眞」的，各有各的說明', () => {
+    const g = (family: string) => glyphNote({ source: 'google', family, weight: 400 });
+    expect(['Yuji Syuku', 'Yuji Boku'].map(g)).toEqual(['noodle', 'noodle']);
+    for (const f of ['Dela Gothic One', 'Mochiy Pop One', 'RocknRoll One', 'Noto Sans JP'])
+      expect(g(f), f).toBe('japanese');
+    for (const f of ['Huninn', 'LXGW WenKai TC', 'LXGW WenKai Mono TC'])
+      expect(g(f), f).toBe('true');
+    /* 說明裡建議的三個字型，寫法都和繁中一樣 */
+    for (const f of ['Noto Sans TC', 'Noto Serif TC', 'Iansui']) expect(g(f), f).toBeNull();
+    expect(glyphNote({ source: 'local', family: 'Yuji Syuku', weight: 400 })).toBeNull();
+    expect(glyphNote({ source: 'upload', family: 'Huninn', weight: 400 })).toBeNull();
   });
 
   it('提示開上照的燈：不發光、沒開燈的黃昏與晚上', () => {
