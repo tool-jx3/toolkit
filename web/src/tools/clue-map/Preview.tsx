@@ -205,6 +205,7 @@ export function PreviewArea() {
             aspect={aspect}
             look={d.look}
             spots={d.spots}
+            startYaw={d.pano?.yaw}
             onImageSize={(width, height) => {
               if (d.scene.kind === 'url')
                 useUi.setState({ measured: { key: d.scene.url, width, height } });
@@ -212,6 +213,7 @@ export function PreviewArea() {
           />
           <p className="m-0 text-xs text-muted" data-testid="stage-hint">
             {tool === 'select' ? S.stage.hint : S.stage.drawHint}
+            {d.pano ? ` ${S.pano.stageHint}` : ''}
           </p>
         </>
       ) : (

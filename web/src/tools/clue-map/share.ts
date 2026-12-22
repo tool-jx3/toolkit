@@ -12,6 +12,7 @@ import {
   clampBox,
   cleanImageUrl,
   cleanLook,
+  cleanPano,
   effectiveRequires,
   LIMITS,
   multiLine,
@@ -41,6 +42,7 @@ export function toShared(d: ClueMapState): Record<string, unknown> {
         : d.scene.kind === 'url'
           ? { kind: 'url', url: d.scene.url }
           : { kind: 'builtin', id: 'paper' },
+    ...(d.pano ? { pano: d.pano } : {}),
     spots: d.spots.map((s) => ({
       name: s.name,
       shape: s.shape,
@@ -84,6 +86,7 @@ export function cleanShared(raw: unknown): ClueMapState | null {
     if (url) scene = { kind: 'url', url, name: urlImageName(url) };
   }
   if (!scene) return null;
+  const pano = cleanPano(raw.pano);
   const given = Array.isArray(raw.spots) ? raw.spots.slice(0, LIMITS.spots) : [];
   const ids = given.map((_, i) => `s${i}`);
   const spots = given.map((r, i) => {
@@ -124,6 +127,7 @@ export function cleanShared(raw: unknown): ClueMapState | null {
     title: oneLine(typeof raw.title === 'string' ? raw.title : '', LIMITS.title),
     intro: multiLine(typeof raw.intro === 'string' ? raw.intro : '', LIMITS.intro),
     scene,
+    ...(pano ? { pano } : {}),
     spots,
     look: cleanLook(raw.look),
   };

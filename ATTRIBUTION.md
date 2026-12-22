@@ -146,7 +146,7 @@
 | `polaroid` | 拍立得相框產生器 | [swoonqx/sw-polaroid](https://github.com/swoonqx/sw-polaroid)（未授權） | —（新收錄，沒有舊版） |
 | `crossword` | 填字遊戲產生器 | [sotsotssi/text2crossword](https://github.com/sotsotssi/text2crossword)（MIT） | —（新收錄，沒有舊版） |
 | `scratch-card` | 刮刮卡產生器 | [sotsotssi/Scratchcard](https://github.com/sotsotssi/Scratchcard)（未授權） | —（新收錄，沒有舊版） |
-| `clue-map` | 調查熱點圖 | [momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕，未授權；只借想法） | —（新收錄，沒有舊版） |
+| `clue-map` | 調查熱點圖 | [momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕，未授權；只借想法）、360 度場景 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（MIT） | —（新收錄，沒有舊版） |
 | `lock-screen` | 鎖定畫面訊息產生器 | [TEXTSCENE](https://textscene.netlify.app/)（未授權） | —（新收錄，沒有舊版） |
 | `id-ticket` | 證件與票券產生器 | [dearmysn1p3r/DearMySn1p3r_20](https://github.com/dearmysn1p3r/DearMySn1p3r_20)（ID Studio，未授權）、[dearmysn1p3r/DearMySn1p3r_36](https://github.com/dearmysn1p3r/DearMySn1p3r_36)（Ticket Studio，未授權）、[CyberDelaai/sinforge-ui](https://github.com/CyberDelaai/sinforge-ui)（SF 證件，MIT，2026-10） | —（新收錄，沒有舊版） |
 | `relation-chart` | 角色關係圖產生器 | [PaiTei4234／Relationship Chart Maker](https://paitei4234.itch.io/relationshipchartmaker)（CC BY-NC-SA 4.0） | —（新收錄，沒有舊版） |
@@ -219,7 +219,7 @@
 
 `scratch-card` 照新工具引入流程直接在新框架做：原作沒有授權條款，只照原作的功能、數值與做法（抽籤、塗層、刮開判定和原作相同），程式、介面文字、8 個圖示與彩帶都由本站自做，不載入原作用的 CDN；可以開啟原作的設定檔（JSON）。
 
-`clue-map` 是本站自己的構想：靈感來源 momo102938/MUNgs_click（commit `9de2685`，沒有授權條款）是點角色的部位提高好感度的互動玩具，本站只借「圖上的熱區＋點了有反應＋達成條件才解鎖」的想法，做成跑團用的調查 handout；程式、介面文字、範例與內建場景都由本站自做。互動 HTML 與分享連結的做法和 `scratch-card` 共用（`@/core/interactive`）。
+`clue-map` 是本站自己的構想：靈感來源 momo102938/MUNgs_click（commit `9de2685`，沒有授權條款）是點角色的部位提高好感度的互動玩具，本站只借「圖上的熱區＋點了有反應＋達成條件才解鎖」的想法，做成跑團用的調查 handout；程式、介面文字、範例與內建場景都由本站自做。互動 HTML 與分享連結的做法和 `scratch-card` 共用（`@/core/interactive`）。2026-12-22 加的 360 度場景參考 mpetroff/pannellum（MIT，commit `a5def8b`，授權全文在 `web/src/tools/clue-map/UPSTREAM_LICENSE`）的投影做法改寫，內建的 360 度地下室是本站自己畫的。
 
 `family-tree` 照新工具引入流程直接在新框架做：原作「가계도 편집기」（使用者提供的網頁存檔；網頁上沒有作者、版權或授權的字樣）只照原作的功能、卡片尺寸、排版與拖曳的規則（同樣的家族資料排出和原作相同的位置），程式、介面文字（原作是韓文）、配色、圖示與範例都由本站自做；原作內建的範例是真實的歷史家族，本站沒有沿用，範例是虛構的家族。分兩批（第一批樹的核心、第二批過繼、母系外孫、婚姻連結、框選範圍匯出與本站加的狀態、GM 專用與 PL 版、頭像、SVG），都已上線。
 

@@ -7,7 +7,7 @@ import { addImageFiles, splitImageFiles } from '@/core/assets';
 import { readAsDataUrl } from '@/core/files';
 import { loadImage } from '@/core/image';
 import type { SrcOf } from './markup';
-import { type ImageRef, imageKey, LIMITS, type SceneRef } from './model';
+import { type ImageRef, imageKey, LIMITS, looksPanoramic, type SceneRef } from './model';
 import { builtinSceneDataUrl, builtinSceneUrl, renderBuiltinScene } from './scenes';
 import { assets } from './store';
 
@@ -36,7 +36,19 @@ export async function loadImageFiles(
   };
 }
 
-export const loadSceneFiles = (files: readonly File[]) => loadImageFiles(files, LIMITS.sceneSide);
+/** 場景圖；可能是 360 度全景圖（或已經開著 360 度）時長邊上限放寬 */
+export async function loadSceneFiles(files: readonly File[], pano: boolean) {
+  let wide = pano;
+  const first = files.find((f) => f.type.startsWith('image/'));
+  if (!wide && first) {
+    const bmp = await createImageBitmap(first).catch(() => null);
+    if (bmp) {
+      wide = looksPanoramic(bmp.width, bmp.height);
+      bmp.close();
+    }
+  }
+  return { ...(await loadImageFiles(files, wide ? LIMITS.panoSide : LIMITS.sceneSide)), wide };
+}
 export const loadClueFiles = (files: readonly File[]) => loadImageFiles(files, LIMITS.imageSide);
 
 /** 畫面上要用到的圖片參照（場景＋線索圖片），同一張只算一次 */

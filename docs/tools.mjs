@@ -342,11 +342,11 @@ export const TOOL_DOCS = {
   },
   'clue-map': {
     readme:
-      '在場景圖上畫熱點，點開是線索卡：可以設「先找到某個線索才出現」與隱藏熱點，玩家有已找到清單與進度；存成離線也能玩的互動 HTML 或分享連結，另有攤開全部線索的總覽 PNG 給 KP',
+      '在場景圖上畫熱點，點開是線索卡（也能用 360 度全景圖，玩家轉頭看四周）：可以設「先找到某個線索才出現」與隱藏熱點，玩家有已找到清單與進度；存成離線也能玩的互動 HTML 或分享連結，另有攤開全部線索的總覽 PNG 給 KP',
     sources:
       '[momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕；本站自己的構想，只借「熱區＋解鎖」的想法）',
     attribution:
-      '[momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕，未授權；只借想法）',
+      '[momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕，未授權；只借想法）、360 度場景 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（MIT）',
   },
   'video-anim': {
     readme:

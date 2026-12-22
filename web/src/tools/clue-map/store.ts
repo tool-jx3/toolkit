@@ -12,6 +12,7 @@ import {
   assetIds,
   type ClueMapState,
   clampBox,
+  DEFAULT_PANO,
   defaultBox,
   LIMITS,
   newSpot,
@@ -24,7 +25,7 @@ import {
   type Spot,
   sceneAspect,
 } from './model';
-import { sampleState } from './sample';
+import { panoSampleState, sampleState } from './sample';
 import { S } from './strings';
 
 export const TOOL_ID = 'clue-map';
@@ -205,9 +206,21 @@ export function setSpotBox(id: string, box: PctBox): void {
   });
 }
 
+/**
+ * 換場景圖。內建的地下室是 360 度，一定打開；其他內建場景是平面圖，關掉；自己的圖不動目前的設定。
+ */
 export function setScene(scene: SceneRef): void {
   edit((d) => {
     d.scene = scene;
+    if (scene.kind === 'builtin' && scene.id !== 'cellar') delete d.pano;
+    else if (scene.kind === 'builtin') d.pano ??= { ...DEFAULT_PANO };
+  });
+}
+
+export function setPano(on: boolean): void {
+  edit((d) => {
+    if (on) d.pano ??= { ...DEFAULT_PANO };
+    else delete d.pano;
   });
 }
 
@@ -219,8 +232,8 @@ export function replaceAll(next: ClueMapState): void {
   useUi.setState({ selectedId: null, found: [], revealing: false, open: null, tool: 'select' });
 }
 
-export function loadSample(): void {
-  replaceAll(sampleState());
+export function loadSample(kind: 'study' | 'cellar' = 'study'): void {
+  replaceAll(kind === 'cellar' ? panoSampleState() : sampleState());
 }
 
 export function clearSpots(): void {

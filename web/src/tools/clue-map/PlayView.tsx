@@ -21,13 +21,19 @@ export function PlayView({
   const ref = useRef<HTMLDivElement>(null);
   const latest = useRef(hooks);
   latest.current = hooks;
+  /* 360 度場景：設定一變重新掛載時，留在剛才看的方向 */
+  const view = useRef<ClueMapConfig['pano'] | null>(null);
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
-    const handle = mountClueMap(root, config, {
+    const at = config.pano && view.current ? { ...config, pano: view.current } : config;
+    const handle = mountClueMap(root, at, {
       onChange: (s) => latest.current?.onChange?.(s),
     });
-    return () => handle.destroy();
+    return () => {
+      view.current = handle.view();
+      handle.destroy();
+    };
   }, [config]);
   return (
     <>

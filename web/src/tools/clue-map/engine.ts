@@ -42,6 +42,12 @@ export interface PlayLook {
   reveal: boolean;
 }
 
+export interface PlayPano {
+  yaw: number;
+  pitch: number;
+  fov: number;
+}
+
 export interface PlayLabels {
   region: string;
   sceneLabel: string;
@@ -65,6 +71,10 @@ export interface PlayLabels {
   anyOf: string;
   foundSuffix: string;
   spotDefault: string;
+  panoLabel: string;
+  panoHint: string;
+  zoomIn: string;
+  zoomOut: string;
 }
 
 export interface ClueMapConfig {
@@ -74,6 +84,8 @@ export interface ClueMapConfig {
   images: string[];
   /** 場景圖在圖片表裡的索引（-1：沒有圖） */
   scene: number;
+  /** 場景是 360 度全景圖：一開始看的方向與視角（度） */
+  pano?: PlayPano;
   spots: PlaySpot[];
   look: PlayLook;
   labels: PlayLabels;
@@ -107,6 +119,8 @@ export interface ClueMapHandle {
   found(): string[];
   /** 翻出某個熱點的線索卡（沒找到的不會翻；null：關閉） */
   open(id: string | null): void;
+  /** 360 度場景目前看的方向（平面圖時 null） */
+  view(): PlayPano | null;
   destroy(): void;
 }
 
@@ -304,6 +318,350 @@ export function mountClueMap(
   }
   scene.append(layer, tagLayer);
 
+  /* ---------- 360 度場景：WebGL 把等距柱狀圖投影成眼前的畫面，熱點的位置每次跟著算 ---------- */
+  let view: PlayPano | null = null;
+  let lookAt: (s: PlaySpot) => void = () => {};
+  let stopPano: () => void = () => {};
+
+  const startPano = (src: string, start: PlayPano): void => {
+    const flatImg = scene.querySelector('.cm-img') as HTMLImageElement;
+    const canvas = el('canvas', 'cm-pano') as HTMLCanvasElement;
+    const opts = { antialias: false, preserveDrawingBuffer: true };
+    let gl: WebGLRenderingContext | null = null;
+    try {
+      gl = (canvas.getContext('webgl2', opts) ||
+        canvas.getContext('webgl', opts)) as WebGLRenderingContext | null;
+    } catch (_e) {
+      gl = null;
+    }
+    /* 沒有 WebGL：照平面圖玩 */
+    if (!gl) return;
+    const g = gl;
+    const RAD = Math.PI / 180;
+    const v: PlayPano = { yaw: start.yaw, pitch: start.pitch, fov: start.fov };
+    let vspan = Math.PI;
+    let ready = false;
+    let frame = 0;
+    let anim = 0;
+    let dragged = false;
+
+    const shader = (type: number, code: string): WebGLShader => {
+      const s = g.createShader(type) as WebGLShader;
+      g.shaderSource(s, code);
+      g.compileShader(s);
+      return s;
+    };
+    const prog = g.createProgram() as WebGLProgram;
+    g.attachShader(
+      prog,
+      shader(
+        g.VERTEX_SHADER,
+        'attribute vec2 p;varying vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}',
+      ),
+    );
+    g.attachShader(
+      prog,
+      shader(
+        g.FRAGMENT_SHADER,
+        'precision highp float;varying vec2 q;uniform sampler2D t;uniform vec4 c;uniform float vs;' +
+          'void main(){vec3 r=normalize(vec3(q.x,q.y*c.y,c.x));float cp=cos(c.w),sp=sin(c.w);' +
+          'float y=r.y*cp+r.z*sp;float z=r.z*cp-r.y*sp;float lon=atan(r.x,z)+c.z;float v=.5-asin(clamp(y,-1.,1.))/vs;' +
+          'if(v<0.||v>1.){gl_FragColor=vec4(.04,.05,.06,1.);return;}' +
+          'gl_FragColor=vec4(texture2D(t,vec2(fract(lon/6.283185307+.5),v)).rgb,1.);}',
+      ),
+    );
+    g.linkProgram(prog);
+    if (!g.getProgramParameter(prog, g.LINK_STATUS)) return;
+    // biome-ignore lint/correctness/useHookAtTopLevel: WebGL 的函式，不是 React 的 hook
+    g.useProgram(prog);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
+    g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    const loc = g.getAttribLocation(prog, 'p');
+    g.enableVertexAttribArray(loc);
+    g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
+    const uC = g.getUniformLocation(prog, 'c');
+    const uV = g.getUniformLocation(prog, 'vs');
+
+    const clampView = (): void => {
+      v.yaw = ((((v.yaw + 180) % 360) + 360) % 360) - 180;
+      v.fov = Math.min(110, Math.max(35, v.fov));
+      const up = Math.max(0, vspan / RAD / 2 - v.fov / 3);
+      v.pitch = Math.min(up, Math.max(-up, v.pitch));
+    };
+
+    /** 圖上的 % → 畫面上的 px；在背後時 null */
+    const project = (px: number, py: number, W: number, H: number): [number, number] | null => {
+      const lon = (px / 100 - 0.5) * Math.PI * 2 - v.yaw * RAD;
+      const lat = (0.5 - py / 100) * vspan;
+      const x = Math.sin(lon) * Math.cos(lat);
+      const y0 = Math.sin(lat);
+      const z0 = Math.cos(lon) * Math.cos(lat);
+      const p = v.pitch * RAD;
+      const y = y0 * Math.cos(p) - z0 * Math.sin(p);
+      const z = z0 * Math.cos(p) + y0 * Math.sin(p);
+      if (z < 0.08) return null;
+      const k = W / 2 / Math.tan((v.fov * RAD) / 2);
+      return [W / 2 + (x / z) * k, H / 2 - (y / z) * k];
+    };
+
+    const place = (W: number, H: number): void => {
+      for (const s of spots) {
+        const nd = nodes[s.id];
+        const cx = s.x + s.w / 2;
+        const cy = s.y + s.h / 2;
+        let x0 = 1e9;
+        let x1 = -1e9;
+        let y0 = 1e9;
+        let y1 = -1e9;
+        let ok = !!project(cx, cy, W, H);
+        for (let i = 0; ok && i <= 4; i++)
+          for (const pt of [
+            project(s.x + (s.w * i) / 4, s.y, W, H),
+            project(s.x + (s.w * i) / 4, s.y + s.h, W, H),
+            project(s.x, s.y + (s.h * i) / 4, W, H),
+            project(s.x + s.w, s.y + (s.h * i) / 4, W, H),
+          ]) {
+            /* 一部分在背後：那一邊算到畫面外 */
+            if (!pt) continue;
+            x0 = Math.min(x0, Math.max(-W, pt[0]));
+            x1 = Math.max(x1, Math.min(2 * W, pt[0]));
+            y0 = Math.min(y0, Math.max(-H, pt[1]));
+            y1 = Math.max(y1, Math.min(2 * H, pt[1]));
+          }
+        if (x1 < 4 || x0 > W - 4 || y1 < 4 || y0 > H - 4) ok = false;
+        nd.btn.toggleAttribute('data-off', !ok);
+        nd.tag.toggleAttribute('data-off', !ok);
+        const b = nd.btn.style;
+        /* 看不到的放在中央（透明、點不到）：鍵盤移到它時畫面轉過去 */
+        b.left = ok ? `${(x0 + x1) / 2}px` : '50%';
+        b.top = ok ? `${(y0 + y1) / 2}px` : '50%';
+        b.width = ok ? `${x1 - x0}px` : '28px';
+        b.height = ok ? `${y1 - y0}px` : '28px';
+        if (ok) {
+          nd.tag.style.left = `${(x0 + x1) / 2}px`;
+          nd.tag.style.top = `${Math.max(0, y0)}px`;
+        }
+      }
+    };
+
+    const paint = (): void => {
+      frame = 0;
+      if (!alive || !ready) return;
+      const W = scene.clientWidth;
+      const H = scene.clientHeight;
+      if (!W || !H) return;
+      const d = Math.min(2, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1);
+      const cw = Math.round(W * d);
+      const ch = Math.round(H * d);
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+      clampView();
+      g.viewport(0, 0, cw, ch);
+      g.uniform4f(uC, 1 / Math.tan((v.fov * RAD) / 2), H / W, v.yaw * RAD, v.pitch * RAD);
+      g.uniform1f(uV, vspan);
+      g.drawArrays(g.TRIANGLES, 0, 3);
+      place(W, H);
+      scene.setAttribute(
+        'data-view',
+        `${Math.round(v.yaw)},${Math.round(v.pitch)},${Math.round(v.fov)}`,
+      );
+    };
+    const redraw = (): void => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    const hint = el('div', 'cm-pano-hint', L.panoHint);
+    const moved = (): void => {
+      hint.setAttribute('data-done', '1');
+      redraw();
+    };
+
+    lookAt = (s) => {
+      if (!ready) return;
+      const yaw = ((s.x + s.w / 2) / 100 - 0.5) * 360;
+      const pitch = ((0.5 - (s.y + s.h / 2) / 100) * vspan) / RAD;
+      const y0 = v.yaw;
+      const p0 = v.pitch;
+      const dy = ((((yaw - y0 + 180) % 360) + 360) % 360) - 180;
+      cancelAnimationFrame(anim);
+      if (
+        typeof matchMedia === 'function' &&
+        matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        v.yaw = yaw;
+        v.pitch = pitch;
+        moved();
+        return;
+      }
+      const t0 = performance.now();
+      const step = (now: number): void => {
+        const t = Math.min(1, Math.max(0, (now - t0) / 400));
+        const k = 1 - (1 - t) ** 3;
+        v.yaw = y0 + dy * k;
+        v.pitch = p0 + (pitch - p0) * k;
+        moved();
+        if (t < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    };
+
+    /* 拖曳轉頭、兩指縮放；移動超過 4 px 才算拖曳（不然是點熱點） */
+    const pointers: Record<number, [number, number]> = {};
+    let last: [number, number] | null = null;
+    let travel = 0;
+    let pinch = 0;
+    const gap = (): number => {
+      const p = Object.keys(pointers).map((k) => pointers[Number(k)]);
+      return p.length === 2 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0;
+    };
+    const onDown = (e: PointerEvent): void => {
+      if (e.button !== 0 || (e.target as HTMLElement).closest('.cm-pano-tools')) return;
+      cancelAnimationFrame(anim);
+      pointers[e.pointerId] = [e.clientX, e.clientY];
+      last = [e.clientX, e.clientY];
+      travel = 0;
+      dragged = false;
+      pinch = gap();
+    };
+    const onMove = (e: PointerEvent): void => {
+      if (!pointers[e.pointerId] || !last) return;
+      pointers[e.pointerId] = [e.clientX, e.clientY];
+      const now = gap();
+      if (now && pinch) {
+        v.fov *= pinch / now;
+        pinch = now;
+        dragged = true;
+        moved();
+        return;
+      }
+      const dx = e.clientX - last[0];
+      const dy = e.clientY - last[1];
+      travel += Math.abs(dx) + Math.abs(dy);
+      if (travel < 5 && !dragged) return;
+      if (!dragged) {
+        dragged = true;
+        scene.setAttribute('data-dragging', '1');
+        if (scene.setPointerCapture) scene.setPointerCapture(e.pointerId);
+      }
+      last = [e.clientX, e.clientY];
+      const k = v.fov / Math.max(1, scene.clientWidth);
+      v.yaw -= dx * k;
+      v.pitch += dy * k;
+      moved();
+    };
+    const onUp = (e: PointerEvent): void => {
+      delete pointers[e.pointerId];
+      const rest = Object.keys(pointers).map((k) => pointers[Number(k)]);
+      last = rest.length ? rest[0] : null;
+      pinch = 0;
+      scene.removeAttribute('data-dragging');
+    };
+    const onClick = (e: MouseEvent): void => {
+      if (!dragged || !e.detail) return;
+      dragged = false;
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    const zoom = (k: number): void => {
+      v.fov *= k;
+      moved();
+    };
+    const onWheel = (e: WheelEvent): void => {
+      /* 點過場景（焦點在這裡）或按著 Ctrl 才縮放，不然照常捲動頁面 */
+      if (!e.ctrlKey && (root.getRootNode() as Document).activeElement !== scene) return;
+      e.preventDefault();
+      zoom(e.deltaY > 0 ? 1.08 : 1 / 1.08);
+    };
+    const onPanoKey = (e: KeyboardEvent): void => {
+      if (e.target !== scene) return;
+      const s = v.fov / 8;
+      if (e.key === 'ArrowLeft') v.yaw -= s;
+      else if (e.key === 'ArrowRight') v.yaw += s;
+      else if (e.key === 'ArrowUp') v.pitch += s;
+      else if (e.key === 'ArrowDown') v.pitch -= s;
+      else if (e.key === '+' || e.key === '=') v.fov /= 1.15;
+      else if (e.key === '-') v.fov *= 1.15;
+      else return;
+      e.preventDefault();
+      moved();
+    };
+    const onFocus = (e: FocusEvent): void => {
+      const b = (e.target as HTMLElement).closest?.('[data-off]');
+      const s = b ? byId[b.getAttribute('data-spot') || ''] : null;
+      if (s) lookAt(s);
+    };
+
+    const picture = new Image();
+    if (/^https?:/i.test(src)) picture.crossOrigin = 'anonymous';
+    picture.onload = () => {
+      if (!alive) return;
+      const max = Math.min(8192, g.getParameter(g.MAX_TEXTURE_SIZE) as number);
+      let tex: HTMLImageElement | HTMLCanvasElement = picture;
+      const big = Math.max(picture.naturalWidth, picture.naturalHeight);
+      if (big > max) {
+        const c = doc.createElement('canvas');
+        c.width = Math.round((picture.naturalWidth * max) / big);
+        c.height = Math.round((picture.naturalHeight * max) / big);
+        const x = c.getContext('2d');
+        if (x) x.drawImage(picture, 0, 0, c.width, c.height);
+        tex = c;
+      }
+      try {
+        g.bindTexture(g.TEXTURE_2D, g.createTexture());
+        g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, tex);
+      } catch (_e) {
+        /* 圖片的網站不允許讀取：照平面圖玩 */
+        return;
+      }
+      const wide =
+        typeof WebGL2RenderingContext !== 'undefined' && g instanceof WebGL2RenderingContext;
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, wide ? g.REPEAT : g.CLAMP_TO_EDGE);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+      vspan = Math.min(Math.PI, (Math.PI * 2 * picture.naturalHeight) / picture.naturalWidth);
+      ready = true;
+      view = v;
+      flatImg.style.display = 'none';
+      scene.setAttribute('data-pano', '1');
+      scene.setAttribute('aria-label', L.panoLabel);
+      scene.tabIndex = 0;
+      scene.insertBefore(canvas, layer);
+      const box = el('div', 'cm-pano-tools');
+      const plus = button('', '＋');
+      plus.setAttribute('aria-label', L.zoomIn);
+      plus.addEventListener('click', () => zoom(1 / 1.25));
+      const minus = button('', '－');
+      minus.setAttribute('aria-label', L.zoomOut);
+      minus.addEventListener('click', () => zoom(1.25));
+      box.append(plus, minus);
+      scene.append(hint, box);
+      scene.addEventListener('pointerdown', onDown);
+      scene.addEventListener('pointermove', onMove);
+      scene.addEventListener('pointerup', onUp);
+      scene.addEventListener('pointercancel', onUp);
+      scene.addEventListener('click', onClick, true);
+      scene.addEventListener('wheel', onWheel, { passive: false });
+      scene.addEventListener('keydown', onPanoKey);
+      scene.addEventListener('focusin', onFocus);
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(redraw);
+        ro.observe(scene);
+        stopPano = () => {
+          ro.disconnect();
+          cancelAnimationFrame(frame);
+          cancelAnimationFrame(anim);
+          const lose = g.getExtension('WEBGL_lose_context');
+          if (lose) lose.loseContext();
+        };
+      }
+      paint();
+    };
+    picture.src = src;
+  };
+  if (cfg.pano && sceneSrc) startPano(sceneSrc, cfg.pano);
+
   const side = el('aside', 'cm-side');
   const card = el('section', 'cm-card');
   card.setAttribute('data-cm', 'card');
@@ -418,6 +776,7 @@ export function mountClueMap(
         b.addEventListener('click', () => {
           lastFocus = item;
           openCard(id);
+          lookAt(s);
           flash(id);
         });
         li.appendChild(b);
@@ -641,9 +1000,11 @@ export function mountClueMap(
     open(id: string | null) {
       openCard(id);
     },
+    view: () => (view ? { yaw: view.yaw, pitch: view.pitch, fov: view.fov } : null),
     destroy() {
       if (!alive) return;
       alive = false;
+      stopPano();
       if (resetTimer) clearTimeout(resetTimer);
       if (noteTimer) clearTimeout(noteTimer);
       for (const k of Object.keys(flashTimers)) clearTimeout(flashTimers[k]);

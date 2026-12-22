@@ -2222,3 +2222,55 @@ test('F17：編輯舞台上橢圓用外接框選取（控點也在外接框上�
   await expect(p.locator('.cm-progress')).toHaveText('全部線索都找到了');
   expect(errors).toEqual([]);
 });
+
+test('360 度場景：範例、拖曳轉頭不誤點、鍵盤轉到背後的熱點、縮放、互動 HTML 離線也能轉（F98～F101）', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  const errors = await open(page);
+  await page.getByTestId('load-sample-pano').click();
+  await page.getByRole('button', { name: '載入', exact: true }).click();
+  await expect(page.getByTestId('pano-start')).toBeVisible();
+  await page.getByRole('radio', { name: '試玩' }).click();
+
+  const check = async (p: Page) => {
+    const scene = p.locator('[data-cm=scene]');
+    await expect(scene).toHaveAttribute('data-view', '0,0,80');
+    const box = await scene.boundingBox();
+    if (!box) throw new Error('沒有場景');
+    /* 從木門上面開始拖：轉頭，不算點到 */
+    await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(box.x + 40, box.y + box.height / 2, { steps: 5 });
+    await p.mouse.up();
+    await expect(scene).not.toHaveAttribute('data-view', '0,0,80');
+    await expect(p.locator('[data-found-item]')).toHaveCount(0);
+    /* 背後的書桌：鍵盤移過去畫面會轉 */
+    const desk = p.locator('[data-spot=hpdesk1]');
+    await desk.focus();
+    await expect(desk).not.toHaveAttribute('data-off', '');
+    await desk.press('Enter');
+    await expect(p.locator('[data-card=hpdesk1]')).toBeVisible();
+    /* 找到書桌之後出現的暗門就在旁邊，點得到 */
+    await p.getByRole('button', { name: '放大' }).click();
+    await expect(scene).toHaveAttribute('data-view', /,64$/);
+  };
+  await check(page);
+  const [dl] = await Promise.all([
+    page.waitForEvent('download'),
+    (async () => {
+      await page.getByTestId('export-html').click();
+      await page.getByRole('button', { name: /下載 HTML/ }).click();
+    })(),
+  ]);
+  const other = await context.newPage();
+  await other.setViewportSize({ width: 1280, height: 900 });
+  await other.goto(`file://${await dl.path()}`).catch(() => undefined);
+  if (!(await other.locator('[data-cm=scene]').count())) {
+    const { readFile } = await import('node:fs/promises');
+    await other.setContent(await readFile(await dl.path(), 'utf8'));
+  }
+  await check(other);
+  expect(errors).toEqual([]);
+});
