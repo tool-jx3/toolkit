@@ -255,10 +255,7 @@ test('開頁：沒有錯誤、空白預覽、停用的控制項、頁尾只有�
   /* 頁尾只有靈感來源；沒有原作者的其他連結 */
   const footer = page.locator('footer');
   await expect(footer).toContainText('靈感來源');
-  await expect(footer.getByRole('link')).toHaveAttribute(
-    'href',
-    'https://github.com/swoonqx/ai-fails-meme-maker',
-  );
+  await expect(footer.getByRole('link')).toHaveAttribute('href', 'https://github.com/swoonqx');
   await expect(page.locator('a[href*="x.com"]')).toHaveCount(0);
   /* 點空白預覽：開啟選檔 */
   const [chooser] = await Promise.all([

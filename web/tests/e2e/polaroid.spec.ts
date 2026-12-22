@@ -307,10 +307,7 @@ test('開頁：沒有錯誤、空白預覽（點一下選照片）、裝飾分�
   /* 頁尾只有靈感來源 */
   const footer = page.locator('footer');
   await expect(footer).toContainText('靈感來源');
-  await expect(footer.getByRole('link')).toHaveAttribute(
-    'href',
-    'https://github.com/swoonqx/sw-polaroid',
-  );
+  await expect(footer.getByRole('link')).toHaveAttribute('href', 'https://github.com/swoonqx');
   await expect(page.locator('a[href*="x.com"]')).toHaveCount(0);
   /* 點空白預覽：開啟選檔 */
   const [chooser] = await Promise.all([

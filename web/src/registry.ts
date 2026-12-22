@@ -786,10 +786,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '放一張照片，畫上 AI 物件辨識風格的綠框與標籤（例如把貓標成「object」），做成「AI 認錯了」的梗圖：可以多個框、改顏色與字級、調整前後，存成 PNG。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'swoonqx/ai-fails-meme-maker',
-      url: 'https://github.com/swoonqx/ai-fails-meme-maker',
-    },
+    inspiration: { name: 'swoonqx／ai-fails-meme-maker', url: 'https://github.com/swoonqx' },
   },
   {
     id: 'char-chart',
@@ -834,10 +831,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把角色圖放進拍立得相框、在下方白邊寫一行字，再用壓克力筆分三個圖層塗鴉、貼上自動加白邊的貼紙，存成 PNG。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'swoonqx/sw-polaroid',
-      url: 'https://github.com/swoonqx/sw-polaroid',
-    },
+    inspiration: { name: 'swoonqx／sw-polaroid', url: 'https://github.com/swoonqx' },
   },
   {
     id: 'relation-chart',

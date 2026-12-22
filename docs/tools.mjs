@@ -380,7 +380,7 @@ export const TOOL_DOCS = {
     sources:
       '[dearmysn1p3r/VHS_Maker](https://github.com/dearmysn1p3r/VHS_Maker)、[finnmckenty/NTSCRT](https://github.com/finnmckenty/NTSCRT)（映像管、數位攝影、Screen Loop、樣子）、[ntsc-rs](https://github.com/ntsc-rs/ntsc-rs)（NTSC 訊號）',
     attribution:
-      '[dearmysn1p3r/VHS_Maker](https://github.com/dearmysn1p3r/VHS_Maker)（未授權）、[finnmckenty/NTSCRT](https://github.com/finnmckenty/NTSCRT)（2026-11-10 的 `2b41a5a` 起 MIT：2026-11-10 參考的 `2b3013d` 沒有授權檔，只參考了功能；2026-11-12 跟進 `352b4dc` 的方塊色、相機的新設定與樣子照 MIT 改寫）、[ntsc-rs](https://github.com/ntsc-rs/ntsc-rs)（`crates/ntscrs`，NTSC 訊號模擬，MIT）',
+      '[dearmysn1p3r/VHS_Maker](https://github.com/dearmysn1p3r/VHS_Maker)（未授權）、[finnmckenty/NTSCRT](https://github.com/finnmckenty/NTSCRT)（2026-11-10 的 `2b41a5a` 起 MIT：2026-11-10 參考的 `2b3013d` 沒有授權檔，只參考了功能；2026-11-12 跟進 `352b4dc` 的方塊色、相機的新設定與樣子照 MIT 改寫；2026-12-19 起改 GPL-3.0，本站用的都是之前的 MIT 版本）、[ntsc-rs](https://github.com/ntsc-rs/ntsc-rs)（`crates/ntscrs`，NTSC 訊號模擬，MIT）',
   },
   'magic-circle': {
     readme:
@@ -458,8 +458,10 @@ export const TOOL_DOCS = {
   'ai-fail': {
     readme:
       '放一張照片，畫上 AI 物件辨識風格的綠框與標籤（例如把貓標成「object」），做成「AI 認錯了」的梗圖：可以多個框、改顏色與字級、調整前後，存成 PNG',
+    sources:
+      '[swoonqx／ai-fails-meme-maker](https://github.com/swoonqx)（原作的 repo 2026-12 起不公開）',
     attribution:
-      '[swoonqx/ai-fails-meme-maker](https://github.com/swoonqx/ai-fails-meme-maker)（未授權）',
+      '[swoonqx／ai-fails-meme-maker](https://github.com/swoonqx)（未授權；原作的 repo 2026-12 起不公開，連到作者的 GitHub）',
   },
   'char-chart': {
     readme:
@@ -487,8 +489,10 @@ export const TOOL_DOCS = {
   polaroid: {
     readme:
       '把照片放進拍立得相框：縮放與拖曳照片、寫一行字、用筆在上面畫、貼最多 5 張貼紙，存成高解析度的 PNG',
+    sources:
+      '[swoonqx／sw-polaroid](https://github.com/swoonqx)（原作的 repo 2026-12 起不公開）',
     attribution:
-      '[swoonqx/sw-polaroid](https://github.com/swoonqx/sw-polaroid)（未授權）',
+      '[swoonqx／sw-polaroid](https://github.com/swoonqx)（未授權；原作的 repo 2026-12 起不公開，連到作者的 GitHub）',
   },
   'relation-chart': {
     readme:
