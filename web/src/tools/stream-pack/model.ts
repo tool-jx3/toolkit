@@ -100,7 +100,7 @@ export interface Pack {
   font: FontValue;
   motion: boolean;
   photo: AssetImageRef | null;
-  /** 背景圖壓暗 %（往風格的底色） */
+  /** 背景圖上蓋多濃的風格底色（%） */
   shade: number;
   facesInFrames: boolean;
   chat: Hookup;

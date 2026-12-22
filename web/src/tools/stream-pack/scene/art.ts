@@ -2,7 +2,8 @@
  * 各風格的背景、標題底下的裝飾、整面畫面的前景裝飾：本站自己畫的 SVG 與 CSS，不用圖檔。
  * 回傳的字串只由固定的圖形、數字和 `Paint` 的顏色（都檢查過是 #rrggbb）組成，沒有使用者的字，可以直接當 HTML。
  *
- * 給 OBS 的瀏覽器來源用：動態只動 transform 與 opacity，不用 filter、backdrop-filter 與 color-mix（OBS 30 以前的瀏覽器核心是
+ * 給 OBS 的瀏覽器來源用：會動的東西各自是一個 HTML 元素（或一張 `<svg>`），只動 transform 與 opacity——
+ * 在 `<svg>` 裡面動的話，每一格都要重畫整張 1920 × 1080 的圖；不用 filter、backdrop-filter 與 color-mix（OBS 30 以前的瀏覽器核心是
  * Chromium 103；疊在畫面上的透明背景 backdrop-filter 也模糊不到後面的遊戲畫面）。
  */
 import { blend, type Paint, veil } from './looks';
@@ -69,26 +70,33 @@ function tomeArt(p: Paint): string {
       const a = (i * step * 2 * Math.PI) / points - Math.PI / 2;
       return `${i ? 'L' : 'M'}${n1(Math.cos(a) * r)} ${n1(Math.sin(a) * r)}`;
     }).join('')}Z`;
-  return full(
-    `<g transform="translate(960 520)"><g class="turn" stroke="${p.sub}" stroke-width="3" opacity=".2"><circle r="420"/><circle r="372"/><circle r="150"/><path d="${ticks}${star(9, 372, 4)}${star(9, 372, 2)}"/></g></g>` +
+  return (
+    `<svg class="turn" viewBox="-424 -424 848 848" style="left:536px;top:96px;width:848px;height:848px" fill="none"><g stroke="${p.sub}" stroke-width="3" opacity=".2"><circle r="420"/><circle r="372"/><circle r="150"/><path d="${ticks}${star(9, 372, 4)}${star(9, 372, 2)}"/></g></svg>` +
+    full(
       `<g stroke="${line}" stroke-width="3.5" stroke-linecap="round">${corner('translate(38 38)')}${corner('translate(1882 38) scale(-1 1)')}${corner('translate(38 1042) scale(1 -1)')}${corner('translate(1882 1042) scale(-1 -1)')}` +
-      `<path d="M212 44H1708M212 60H1708M212 1036H1708M212 1020H1708M44 212V868M60 212V868M1876 212V868M1860 212V868"/></g>` +
-      `<g fill="${p.main}"><path d="M960 30l22 22-22 22-22-22z"/><path d="M960 1006l22 22-22 22-22-22z"/></g>`,
+        `<path d="M212 44H1708M212 60H1708M212 1036H1708M212 1020H1708M44 212V868M60 212V868M1876 212V868M1860 212V868"/></g>` +
+        `<g fill="${p.main}"><path d="M960 30l22 22-22 22-22-22z"/><path d="M960 1006l22 22-22 22-22-22z"/></g>`,
+    )
   );
 }
 
 function abyssArt(p: Paint): string {
   const r = scatter(41);
+  /* 一道光一張小圖（不用 clip-path：會動的元素加裁切，合成時要多一層遮罩） */
   const shafts = [
-    [180, 150, 0],
-    [470, 90, 3],
-    [820, 190, 1.4],
-    [1230, 110, 4.6],
-    [1560, 170, 2.2],
+    [60, 300, 0],
+    [400, 210, 3],
+    [760, 390, 1.4],
+    [1150, 250, 4.6],
+    [1460, 350, 2.2],
   ]
     .map(
-      ([x, w, d]) =>
-        `<path class="shaft" style="animation-delay:-${d}s" fill="url(#sh)" d="M${x} -20h${w}l${n1(w * 1.7 - 260)} 900h-${n1(w * 2.6)}z"/>`,
+      ([x, w, d], i) =>
+        `<svg class="shaft" viewBox="0 0 100 900" preserveAspectRatio="none" width="${w}" height="900" style="left:${x}px;animation-delay:-${d}s">${
+          i
+            ? ''
+            : `<defs><linearGradient id="beam" x2="0" y2="1"><stop stop-color="${blend(p.main, '#ffffff', 0.3)}" stop-opacity=".24"/><stop offset="1" stop-color="${p.main}" stop-opacity="0"/></linearGradient></defs>`
+        }<path fill="url(#beam)" d="M46 0H88L100 900H0Z"/></svg>`,
     )
     .join('');
   const bubbles = Array.from({ length: 22 }, () => {
@@ -96,26 +104,26 @@ function abyssArt(p: Paint): string {
     const y = 220 + r() * 820;
     const s = 4 + r() * 13;
     const t = 11 + r() * 12;
-    return `<g class="rise" style="animation-duration:${n1(t)}s;animation-delay:-${n1(r() * t)}s"><circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(s)}" stroke="${p.ink}" stroke-opacity=".4" stroke-width="2"/><circle cx="${n1(x - s * 0.35)}" cy="${n1(y - s * 0.35)}" r="${n1(s * 0.22)}" fill="${p.ink}" fill-opacity=".6"/></g>`;
+    return `<i class="bubble" style="left:${n1(x - s)}px;top:${n1(y - s)}px;width:${n1(s * 2)}px;height:${n1(s * 2)}px;animation-duration:${n1(t)}s;animation-delay:-${n1(r() * t)}s"></i>`;
   }).join('');
-  /* 海床的藻：由下往上彎的帶子 */
-  const weed = Array.from({ length: 13 }, (_, i) => {
-    const x = i < 7 ? 20 + i * 76 : 1420 + (i - 7) * 86;
-    const edge = i < 7 ? 1 - i / 8 : (i - 6) / 7;
-    const h = 130 + edge * 300 * (0.6 + r() * 0.4);
-    const b = (r() - 0.5) * 90;
-    return `<path class="sway" style="animation-delay:-${n1(r() * 7)}s" d="M${n1(x - 15)} 1090C${n1(x - 40 + b)} ${n1(1090 - h * 0.35)} ${n1(x + 50)} ${n1(1090 - h * 0.65)} ${n1(x + b)} ${n1(1090 - h)}C${n1(x + 74)} ${n1(1090 - h * 0.6)} ${n1(x - 4 + b)} ${n1(1090 - h * 0.35)} ${n1(x + 19)} 1090Z"/>`;
-  }).join('');
+  /* 海床的藻：由下往上彎的帶子，左右各一叢 */
+  const weed = (side: 'west' | 'east') => {
+    const blades = Array.from({ length: side === 'west' ? 7 : 6 }, (_, i) => {
+      const x = side === 'west' ? 20 + i * 76 : 40 + i * 86;
+      const edge = side === 'west' ? 1 - i / 8 : (i + 1) / 7;
+      const h = 130 + edge * 300 * (0.6 + r() * 0.4);
+      const b = (r() - 0.5) * 90;
+      return `<path d="M${n1(x - 15)} 480C${n1(x - 40 + b)} ${n1(480 - h * 0.35)} ${n1(x + 50)} ${n1(480 - h * 0.65)} ${n1(x + b)} ${n1(480 - h)}C${n1(x + 74)} ${n1(480 - h * 0.6)} ${n1(x - 4 + b)} ${n1(480 - h * 0.35)} ${n1(x + 19)} 480Z"/>`;
+    }).join('');
+    return `<svg class="weed ${side}" viewBox="0 0 560 480" width="560" height="480" fill="${blend(p.ground, '#000000', 0.35)}">${blades}</svg>`;
+  };
   const rings = [170, 290, 410, 530]
     .map(
       (q, i) =>
-        `<circle class="ring" style="animation-delay:${i * 0.5}s" r="${q}" stroke="${p.main}" stroke-width="2" stroke-dasharray="${i % 2 ? '2 16' : 'none'}"/>`,
+        `<circle r="${q}" stroke="${p.main}" stroke-width="2" stroke-dasharray="${i % 2 ? '2 16' : 'none'}"/>`,
     )
     .join('');
-  return full(
-    `<defs><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${blend(p.main, '#ffffff', 0.3)}" stop-opacity=".24"/><stop offset="1" stop-color="${p.main}" stop-opacity="0"/></linearGradient></defs>` +
-      `${shafts}<g transform="translate(960 500)" opacity=".3">${rings}</g><g fill="${blend(p.ground, '#000000', 0.35)}">${weed}</g>${bubbles}`,
-  );
+  return `${shafts}<svg class="rings" viewBox="-532 -532 1064 1064" width="1064" height="1064" fill="none">${rings}</svg>${weed('west')}${weed('east')}${bubbles}`;
 }
 
 function terminalArt(p: Paint): string {
@@ -166,14 +174,16 @@ function sunsetArt(p: Paint): string {
     return `<path d="${d}V1080Z" fill="${color}"/>`;
   };
   const cloud = (x: number, y: number, w: number, d: number) =>
-    `<path class="drift" style="animation-delay:-${d}s" d="M${x} ${y}h${w}" stroke="${blend(p.main, '#ffffff', 0.35)}" stroke-opacity=".28" stroke-width="16" stroke-linecap="round"/>`;
-  return full(
-    `<defs><radialGradient id="su"><stop stop-color="${blend(p.sub, '#ffffff', 0.45)}"/><stop offset=".5" stop-color="${p.sub}"/><stop offset="1" stop-color="${p.sub}" stop-opacity="0"/></radialGradient></defs>` +
-      `<circle cx="1440" cy="900" r="330" fill="url(#su)" opacity=".75"/>` +
-      `${cloud(120, 190, 420, 4)}${cloud(260, 226, 200, 9)}${cloud(1340, 260, 460, 14)}${cloud(1500, 300, 180, 2)}` +
-      hill(880, 3, blend(p.ground, p.main, 0.5)) +
-      hill(940, 11, blend(p.ground, p.main, 0.28)) +
-      hill(1004, 23, p.ground),
+    `<i class="cloud" style="left:${x}px;top:${y}px;width:${w}px;animation-delay:-${d}s"></i>`;
+  return (
+    full(
+      `<defs><radialGradient id="su"><stop stop-color="${blend(p.sub, '#ffffff', 0.45)}"/><stop offset=".5" stop-color="${p.sub}"/><stop offset="1" stop-color="${p.sub}" stop-opacity="0"/></radialGradient></defs>` +
+        `<circle cx="1440" cy="900" r="330" fill="url(#su)" opacity=".75"/>` +
+        hill(880, 3, blend(p.ground, p.main, 0.5)) +
+        hill(940, 11, blend(p.ground, p.main, 0.28)) +
+        hill(1004, 23, p.ground),
+    ) +
+    `${cloud(110, 182, 440, 4)}${cloud(250, 218, 220, 9)}${cloud(1330, 252, 480, 14)}${cloud(1490, 292, 200, 2)}`
   );
 }
 

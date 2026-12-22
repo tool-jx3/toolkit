@@ -162,7 +162,7 @@ export const S = {
     photoHint: '用在開場、休息、結尾。放了圖之後網址停用，改用離線包。',
     photoDrop: '放一張背景圖',
     photoRemove: '拿掉背景圖',
-    shade: '壓暗',
+    shade: '蓋上底色',
     facesInFrames: '鏡頭框裡放頭像',
     facesHint: '沒有開鏡頭的人用；頭像在「內容」的名單加。',
   },

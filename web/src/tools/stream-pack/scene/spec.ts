@@ -151,7 +151,7 @@ export interface SceneSpec {
 export interface SceneImages {
   /** 整面畫面的背景圖 */
   photo?: string;
-  /** 背景圖壓暗（0～0.9） */
+  /** 背景圖上蓋的底色有多濃（0～0.9） */
   shade?: number;
   /** 名單的頭像（和 spec.cast 同順序） */
   faces?: (string | undefined)[];

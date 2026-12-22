@@ -136,10 +136,12 @@ function FolderField() {
 
 function ExportArea() {
   const data = usePack((s) => s.data);
-  const format = useView((s) => s.data.format);
+  const chosen = useView((s) => s.data.format);
   const scene = useView((s) => s.data.scene);
   const hold = useView((s) => s.data.hold);
   const own = hasOwnImages(data);
+  /* 有自己的圖時場景群組停用：直接換成離線包 */
+  const format = own && chosen === 'collection' ? 'offline' : chosen;
   const settings: ExportSettings = { format, fps: 10, plays: 0, scale: 1, quantize: false };
   const formats = useMemo(
     () => [

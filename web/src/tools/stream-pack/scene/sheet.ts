@@ -37,7 +37,7 @@ const COMMON_CSS = `
 .tks .who>div{min-width:0}
 .tks .who b,.tks .plate b{display:block;font-weight:var(--wb);line-height:1.25}
 .tks .who small{display:block;font-size:20px;line-height:1.3;color:var(--soft)}
-.tks .face{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--main)}
+.tks .face{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:3px solid var(--main)}
 .tks .role{flex:none;padding:3px 10px;border-radius:var(--rs);background:var(--sub);color:var(--on-sub);font:var(--wb) 20px/1.3 var(--fb);letter-spacing:.04em}
 .tks .role.lead{background:var(--main);color:var(--on-main)}
 .tks .foot{position:absolute;left:120px;right:120px;bottom:52px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 16px}
@@ -48,7 +48,7 @@ const COMMON_CSS = `
 .tks .meter{display:flex;align-items:flex-end;gap:7px;height:44px}
 .tks .meter i{width:9px;border-radius:5px;background:linear-gradient(var(--sub),var(--main));transform-origin:50% 100%;animation:tksMeter 1s ease-in-out infinite alternate}
 .tks .box{position:absolute;border:4px solid var(--main);border-radius:var(--r)}
-.tks .box>.shot{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:calc(var(--r) - 4px)}
+.tks .box>.shot{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:calc(var(--r) - 4px)}
 .tks .k{position:absolute;display:none;width:36px;height:36px;border:0 solid var(--sub)}
 .tks .plate{position:absolute;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--plate);border-radius:var(--rs);overflow:hidden}
 .tks .plate>div{min-width:0;flex:1}
@@ -105,7 +105,7 @@ function lookCss(look: LookId, p: Paint): string {
 .tks .title{color:${blend(p.ink, p.main, 0.35)};letter-spacing:.05em;margin-right:-.05em;text-shadow:0 2px 0 ${veil('#ffffff', 0.5)}}
 .tks .count{color:var(--main-ink)}
 .tks .foot{bottom:92px}
-.tks .turn{animation:tksTurn 160s linear infinite}
+.tks .turn{position:absolute;animation:tksTurn 160s linear infinite}
 .tks .box{border:9px double ${blend(p.sub, p.ground, 0.12)}}
 .tks .who,.tks .link,.tks .clock,.tks .tag{border:5px double var(--edge2)}
 .tks .board{border:7px double var(--edge2)}
@@ -117,20 +117,22 @@ ${corners(-13, 0, 15, `background:${p.main};transform:rotate(45deg);border-radiu
       return `
 .tks .title{letter-spacing:.08em;margin-right:-.08em;text-shadow:0 0 34px ${veil(p.main, 0.5)}}
 .tks .count{letter-spacing:.04em;margin-right:-.04em}
-.tks .shaft{animation:tksShaft 9s ease-in-out infinite alternate}
-.tks .rise{animation:tksRise 14s linear infinite}
-.tks .sway{transform-box:fill-box;transform-origin:50% 100%;animation:tksSway 7s ease-in-out infinite alternate}
-.tks .ring{animation:tksRing 6s ease-in-out infinite}
+.tks .shaft{position:absolute;top:0;opacity:.9;animation:tksShaft 9s ease-in-out infinite alternate}
+.tks .bubble{position:absolute;border:2px solid ${veil(p.ink, 0.4)};border-radius:50%;background:radial-gradient(circle at 34% 34%,${veil(p.ink, 0.6)} 0 13%,transparent 16%);animation:tksRise 14s linear infinite}
+.tks .weed{position:absolute;bottom:-10px;transform-origin:50% 100%;animation:tksSway 9s ease-in-out infinite alternate}
+.tks .weed.west{left:-10px}
+.tks .weed.east{right:-10px;animation-delay:-4s}
+.tks .rings{position:absolute;left:428px;top:-32px;opacity:.3;animation:tksRing 7s ease-in-out infinite}
 .tks .tide{width:320px;height:24px;overflow:hidden;display:flex}
 .tks .tide svg{flex:none;animation:tksTide 9s linear infinite}
 .tks .box{border-width:2px;box-shadow:0 0 0 6px ${veil(p.ground, 0.55)},0 0 0 8px ${veil(p.sub, 0.75)}}
 .tks .board{box-shadow:none}
 .tks .plate{margin-top:9px}
 .tks .chat h2{color:var(--main-ink);background:${veil(p.main, 0.16)};border-bottom:2px solid ${veil(p.main, 0.6)}}
-@keyframes tksShaft{from{opacity:.35}to{opacity:1;transform:translateX(36px)}}
+@keyframes tksShaft{from{opacity:.3}to{opacity:1;transform:translateX(36px)}}
 @keyframes tksRise{0%{opacity:0;transform:translateY(120px)}15%{opacity:1}80%{opacity:.8}100%{opacity:0;transform:translateY(-560px)}}
-@keyframes tksSway{from{transform:skewX(-4deg)}to{transform:skewX(4deg)}}
-@keyframes tksRing{50%{opacity:.25}}
+@keyframes tksSway{from{transform:skewX(-3deg)}to{transform:skewX(3deg)}}
+@keyframes tksRing{50%{opacity:.12}}
 @keyframes tksTide{to{transform:translateX(-480px)}}`;
     case 'terminal':
       return `
@@ -196,7 +198,7 @@ ${corners(-11, 5, 28, 'border-color:var(--ink)')}
     case 'sunset':
       return `
 .tks .title{background:linear-gradient(100deg,${p.sub},${p.main} 52%,${p.sub});-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.tks .drift{animation:tksCloud 24s ease-in-out infinite alternate}
+.tks .cloud{position:absolute;height:16px;border-radius:8px;background:${veil(blend(p.main, '#ffffff', 0.35), 0.28)};animation:tksCloud 24s ease-in-out infinite alternate}
 .tks .box{border-color:${p.main};box-shadow:0 0 0 4px ${veil(p.ground, 0.45)},0 0 30px ${veil(p.sub, 0.5)}}
 .tks .cam::after{content:'';position:absolute;left:24px;right:24px;bottom:-4px;height:4px;background:${p.sub}}
 .tks .board{box-shadow:none}
