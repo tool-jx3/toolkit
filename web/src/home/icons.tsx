@@ -149,6 +149,18 @@ const EraMapPuzzle = createLucideIcon('era-map-puzzle', [
   ['path', { d: 'M6 17.5h4', key: 'line' }],
 ]);
 
+/**
+ * 直播畫面包產生器（stream-pack）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 疊在一起的兩個畫面（一整包），前面那張有直播的圓點、標題線與一排鏡頭框。
+ */
+const StreamPack = createLucideIcon('stream-pack', [
+  ['rect', { x: '2', y: '7', width: '17', height: '13', rx: '2', key: 'front' }],
+  ['path', { d: 'M6 4h14a2 2 0 0 1 2 2v10', key: 'back' }],
+  ['circle', { cx: '5.7', cy: '10.6', r: '0.8', key: 'live' }],
+  ['path', { d: 'M9 10.6h5', key: 'title' }],
+  ['path', { d: 'M5 14.5h3v2.5H5zM13 14.5h3v2.5h-3zM9 14.5h3v2.5H9z', key: 'cams' }],
+]);
+
 const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
@@ -187,6 +199,7 @@ const ICONS: Record<string, LucideIcon> = {
   'message-box': MessageSquareText,
   'obs-tachie': SquareUser,
   'ui-frame': PanelBottom,
+  'stream-pack': StreamPack,
   /* G5 CCFOLIA 資料 */
   'character-editor': IdCard,
   'room-zip': FolderArchive,

@@ -742,6 +742,14 @@ export const TOOL_DOCS = {
     attribution:
       '[KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382)（使用者上傳的 LITE v1.2.6；檔內沒有授權或規約，視同未授權：只參考功能、演算法與數值，範例、房間名、規則句、內建平面圖、紋章、配色本站自己做）',
   },
+  /* 上線時（registry 改成 live）拿掉這段註解；還沒上線的工具放進來 sync-docs 會失敗
+  'stream-pack': {
+    readme:
+      '給直播或錄影跑團的人：填一次團名、劇本、系統、GM 與 PL 名單（最多 8 人）、社群帳號，做出一整套風格一致的 1920 × 1080 畫面——開場（倒數幾分鐘或倒數到幾點）、休息、結尾、跑團中（透明的鏡頭框 0～6 格與四種排法、名牌、聊天區的框、話題條、時鐘，也能把框外鋪滿變成整面的版面）、雜談；古書、深海、終端機、調查檔案、霓虹、夕陽、黑白、街機、柔光玻璃 9 種風格，主色、字型、動態可以改；匯出 OBS 的場景群組，匯入一次五個場景全部建好，也能複製瀏覽器來源的網址、下載不用網路的離線包（圖與字型都在檔案裡）與 PNG；聊天視窗與 Discord 通話立繪產生器做的 CSS 可以一起放進場景群組',
+    attribution:
+      '[z00mggwp/obs-overlay-wizard](https://github.com/z00mggwp/obs-overlay-wizard)（MIT；時鐘與話題條的功能參考 [garciakim/03.TokiBerry](https://github.com/garciakim/03.TokiBerry)〔CC0〕、[ibukishirou/obs-topic-overlay](https://github.com/ibukishirou/obs-topic-overlay)〔未授權，只參考功能〕，整面版面的功能參考 [knightleft/trpg-overlay](https://github.com/knightleft/trpg-overlay)〔未授權，只參考功能〕）',
+  },
+  */
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
