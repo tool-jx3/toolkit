@@ -4,12 +4,15 @@
  * - 剪貼簿 JSON：`{ "kind": "character", "data": { … } }`。在 CCFOLIA 房間畫面貼上（Ctrl＋V）就會新增這個角色；
  *   缺少的欄位由 CCFOLIA 補預設值。各種角色卡網站「輸出成 CCFOLIA 角色」也用這個格式。
  * - 讀取：四種錯誤依序判斷（語法 → 最外層不是物件 → kind 不是 "character" → data 不是物件），回傳錯誤種類，文字由工具自訂。
+ *   語法有錯時先修補常見的錯誤再讀一次（試算表公式拼出來的 JSON，見 jsonRepair.ts），修過什麼放在 `repairs`。
  * - 修正（2.3）：型別不符的欄位用預設值；狀態／參數／差分清單裡不是物件的項目當成空物件；**項目上的其他欄位與欄位順序照原樣保留**
  *   （`{ ...原項目, label, value, max }`：原本就有的鍵留在原位，缺的鍵接在最後）。
  * - 輸出（3.1）：2 格縮排、LF、結尾沒有換行；character-editor 只輸出 9 個欄位、順序固定；項目的額外欄位保留。
  *
  * 依原作（organon-torah/ccfoliaCharacterEditor 的 clipboard.ts）的規則改寫。
  */
+
+import { type JsonFix, parseJsonRepaired } from './jsonRepair';
 
 /** 角色的狀態（ステータス）：棋子的狀態條；聊天裡 `{標籤}` 參照目前值。項目可以帶其他欄位（照原樣保留）。 */
 export interface CcfoliaStatus {
@@ -236,7 +239,7 @@ export function normalizeCharacter(data: unknown): CcfoliaCharacter {
 
 /** 剪貼簿 JSON 的錯誤種類（依序判斷，回傳第一個不符合的） */
 export type CharacterClipboardError =
-  /** 不是合法 JSON */
+  /** 不是合法 JSON（修補過也讀不成角色資料） */
   | 'syntax'
   /** 最外層不是物件（陣列、字串、數字、null 都算） */
   | 'root'
@@ -252,21 +255,30 @@ export type CharacterClipboardResult =
       character: CcfoliaCharacter;
       /** 修正前的 data（判斷「顏色是否列入比較」這類要看原始輸入的規則用） */
       raw: Record<string, unknown>;
+      /** 原本讀不了、修補過才讀到時：修了什麼（要讓使用者知道，文字用 jsonRepairNote）；正常的 JSON 沒有這個欄位 */
+      repairs?: readonly JsonFix[];
     }
   | { ok: false; error: CharacterClipboardError };
 
-/** 讀角色剪貼簿 JSON（文字由工具依錯誤種類自訂） */
+/** 讀角色剪貼簿 JSON（文字由工具依錯誤種類自訂）；不是合法的 JSON 時先修補再讀，修成角色資料才算 */
 export function parseCharacterClipboard(text: string): CharacterClipboardResult {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    return { ok: false, error: 'syntax' };
-  }
-  if (!isRecord(parsed)) return { ok: false, error: 'root' };
-  if (parsed.kind !== 'character') return { ok: false, error: 'kind' };
-  if (!isRecord(parsed.data)) return { ok: false, error: 'data' };
-  return { ok: true, character: normalizeCharacter(parsed.data), raw: parsed.data };
+  const read = parseJsonRepaired(text);
+  if (!read) return { ok: false, error: 'syntax' };
+  const repaired = read.fixes.length > 0;
+  const fail = (error: CharacterClipboardError): CharacterClipboardResult => ({
+    ok: false,
+    error: repaired ? 'syntax' : error,
+  });
+  const parsed = read.value;
+  if (!isRecord(parsed)) return fail('root');
+  if (parsed.kind !== 'character') return fail('kind');
+  if (!isRecord(parsed.data)) return fail('data');
+  return {
+    ok: true,
+    character: normalizeCharacter(parsed.data),
+    raw: parsed.data,
+    ...(repaired ? { repairs: read.fixes } : {}),
+  };
 }
 
 /* ---------- 輸出 ---------- */

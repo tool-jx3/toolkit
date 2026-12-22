@@ -15,8 +15,9 @@
 import {
   type CcfoliaParam,
   type CcfoliaStatus,
+  type JsonFix,
   normalizeCharacter,
-  parseCharacterClipboard,
+  parseJsonRepaired,
 } from '@/ccfolia';
 import { CHARACTERISTICS } from '@/core/coc';
 import {
@@ -48,6 +49,8 @@ export interface CcfoliaImport {
   edition: SheetEdition;
   /** 沒有讀進來的聊天面板的行 */
   unparsed: string[];
+  /** JSON 有錯、修補過才讀到時：修了什麼 */
+  repairs?: readonly JsonFix[];
 }
 
 const C = S.ccfolia;
@@ -178,37 +181,60 @@ export interface Parsed {
   status: CcfoliaStatus[];
   commands: string;
   memo: string;
+  /** 剪貼簿 JSON 時：整份（整形聊天面板寫回去用） */
+  clip?: Record<string, unknown>;
+  /** JSON 有錯、修補過才讀到時：修了什麼 */
+  repairs?: readonly JsonFix[];
 }
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** 剪貼簿 JSON 或只有 data 的 JSON（壞掉的先修補）；不是角色資料時 null */
+function parseJsonInput(t: string): Parsed | null {
+  const read = parseJsonRepaired(t);
+  if (!read || !isRecord(read.value)) return null;
+  const top = read.value;
+  const clip = top.kind === 'character';
+  const d = clip ? top.data : top;
+  if (!isRecord(d)) return null;
+  if (!clip && !('params' in d || 'commands' in d || 'status' in d)) return null;
+  /* 型別不對（params、status 不是陣列、commands 不是文字）的不是 CCFOLIA 的角色資料：不讀成空白的角色卡。
+     修補時補上的 null 是空的格子，不算 */
+  const wrong = (key: string, ok: (v: unknown) => boolean): boolean =>
+    key in d && !ok(d[key]) && !(read.fixes.length > 0 && d[key] === null);
+  const isText = (v: unknown) => typeof v === 'string';
+  if (
+    wrong('params', Array.isArray) ||
+    wrong('status', Array.isArray) ||
+    wrong('commands', isText) ||
+    wrong('name', isText) ||
+    wrong('memo', isText)
+  )
+    return null;
+  const c = normalizeCharacter(d);
+  return {
+    name: c.name,
+    params: c.params,
+    status: c.status,
+    commands: c.commands,
+    memo: c.memo,
+    ...(clip ? { clip: top } : {}),
+    ...(read.fixes.length ? { repairs: read.fixes } : {}),
+  };
+}
+
+/** 文字裡有剪貼簿 JSON（前面有 BOM、試算表的引號或別的文字也算） */
+const HAS_CLIP = /"kind"{1,2}\s*:\s*"{1,2}character"/;
 
 /** 讀入的文字：剪貼簿 JSON、只有 data 的 JSON 或聊天面板的文字（整形聊天面板也用；讀不懂時 null） */
 export function parseInput(text: string): Parsed | null {
   const t = text.trim();
   if (!t) return null;
-  if (t.startsWith('{')) {
-    const r = parseCharacterClipboard(t);
-    let raw: unknown = r.ok ? r.raw : null;
-    if (!r.ok) {
-      if (r.error !== 'kind') return null;
-      try {
-        raw = JSON.parse(t);
-      } catch {
-        return null;
-      }
-      const d = raw as Record<string, unknown>;
-      if (!('params' in d || 'commands' in d || 'status' in d)) return null;
-    }
-    /* 型別不對（params、status 不是陣列、commands 不是文字）的不是 CCFOLIA 的角色資料：不讀成空白的角色卡 */
-    const d = raw as Record<string, unknown>;
-    if (
-      ('params' in d && !Array.isArray(d.params)) ||
-      ('status' in d && !Array.isArray(d.status)) ||
-      ('commands' in d && typeof d.commands !== 'string') ||
-      ('name' in d && typeof d.name !== 'string') ||
-      ('memo' in d && typeof d.memo !== 'string')
-    )
-      return null;
-    const c = normalizeCharacter(raw);
-    return { name: c.name, params: c.params, status: c.status, commands: c.commands, memo: c.memo };
+  if (t.startsWith('{')) return parseJsonInput(t);
+  if (HAS_CLIP.test(t)) {
+    const p = parseJsonInput(t);
+    if (p) return p;
   }
   /* 聊天面板的文字：至少要有一行檢定或傷害 */
   const lines = t.split(/\r?\n/);
@@ -220,6 +246,7 @@ export function parseInput(text: string): Parsed | null {
 export function sheetFromCcfolia(text: string): CcfoliaImport | null {
   const p = parseInput(text);
   if (!p) return null;
+  const repairs = p.repairs ? { repairs: p.repairs } : {};
   const lines = p.commands
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -516,7 +543,7 @@ export function sheetFromCcfolia(text: string): CcfoliaImport | null {
       return { t, score: chatPalette(t) === want ? -1 : missing };
     });
     const best = tries[1].score < tries[0].score ? tries[1] : tries[0];
-    return { sheet: limitSheet(best.t), edition, unparsed };
+    return { sheet: limitSheet(best.t), edition, unparsed, ...repairs };
   }
-  return { sheet: limitSheet(sheet), edition, unparsed };
+  return { sheet: limitSheet(sheet), edition, unparsed, ...repairs };
 }

@@ -2,7 +2,7 @@
  * 操作（不依賴 React）：圖片庫、輸入與讀取方式、角色卡網站貼上、清單的修改、確定、匯出、專案檔。
  * 需要確認的操作由元件先確認再呼叫。訊息寫進各區塊的狀態列（store 的 say）。
  */
-import { checkRoomZip, sniffImageMime } from '@/ccfolia';
+import { checkRoomZip, jsonRepairNote, sniffImageMime } from '@/ccfolia';
 import { importAssetFiles } from '@/core/assets';
 import { downloadBlob } from '@/core/files';
 import {
@@ -281,8 +281,10 @@ export function addSheetExport(text: string): boolean {
   select(piecesOf(doc()).length - 1);
   say(
     'paste',
-    S.pasteAdded(r.pieces.length) + (r.withIcon ? S.pasteIcon : S.pasteNoIcon),
-    'success',
+    S.pasteAdded(r.pieces.length) +
+      (r.repairs.length ? jsonRepairNote(r.repairs) : '') +
+      (r.withIcon ? S.pasteIcon : S.pasteNoIcon),
+    r.repairs.length ? 'warning' : 'success',
   );
   return true;
 }

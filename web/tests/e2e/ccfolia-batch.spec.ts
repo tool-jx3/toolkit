@@ -266,6 +266,15 @@ test('貼上試算表：範例、改欄的用途、Tab 輸入 Tab；從角色卡
   await expect(rows(page).nth(1).locator('[data-role="line"]')).toHaveText('⧉');
   await expect(status(page, 'paste')).toContainText('已加入 1 個。立繪沒有帶進來');
   await expect(page.getByTestId('paste-info')).toHaveText('貼上的棋子 1 個');
+  /* 試算表的一欄（一格一個角色，公式拼出來的）：修補後加入，訊息講修了什麼 */
+  const cell = (name: string) =>
+    `"${`{"kind":"character","data":{"name":"${name}","memo":"第一行\n第二行","status":[{"label":"HP","value":,"max":9}]}}`.replaceAll('"', '""')}"`;
+  await page.getByTestId('paste-json').fill(`${cell('甲')}\n${cell('乙')}`);
+  await btn(page, '加入').click();
+  await expect(rowNames(page)).toHaveText(['A', '探索者', '甲', '乙']);
+  await expect(status(page, 'paste')).toContainText(
+    '已加入 2 個。原本的 JSON 有錯，修補後讀入：試算表多加的引號、文字裡直接的換行或 Tab、空的值（數值與上限補 0，其他留空）。請核對內容。',
+  );
   expect(errors).toEqual([]);
 });
 

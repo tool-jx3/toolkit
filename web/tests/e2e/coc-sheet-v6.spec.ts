@@ -232,6 +232,20 @@ test.describe('6 版與新的輸入輸出', () => {
     await expect(page.getByText('已讀入「林子安」（6 版）').first()).toBeVisible();
     await expect(sheets(page)).toHaveCount(3);
     expect(await copied(page)).toEqual(json);
+    /* 試算表公式拼出來的壞 JSON：修補後讀入，通知講修了什麼 */
+    await importBtn.click();
+    await field(dialog, '貼上 CCFOLIA 的角色資料或聊天面板').fill(
+      JSON.stringify(json)
+        .replace('\\n', '\n')
+        .replace('"林子安"', '"林子午"')
+        .replace(/\}$/, ',}'),
+    );
+    await btn(dialog, '讀入貼上的內容').click();
+    await expect(page.getByText('已讀入「林子午」（6 版）').first()).toBeVisible();
+    await expect(
+      page.getByText('修補後讀入：文字裡直接的換行或 Tab、多的逗號。請核對內容。').first(),
+    ).toBeVisible();
+    await expect(sheets(page)).toHaveCount(4);
     /* 看不懂的內容 */
     await importBtn.click();
     await field(dialog, '貼上 CCFOLIA 的角色資料或聊天面板').fill('隨便寫的');

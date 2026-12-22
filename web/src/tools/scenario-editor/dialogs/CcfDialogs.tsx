@@ -3,6 +3,7 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { create } from 'zustand';
+import { jsonRepairNote } from '@/ccfolia';
 import { copyText } from '@/core/files';
 import { Button, Dialog, DialogClose, Field, Notice, Segmented, TextArea } from '@/ui';
 import { findBlock } from '../model/blocks';
@@ -10,7 +11,7 @@ import {
   type CcfReport,
   ccfApply,
   ccfoliaText,
-  ccfParse,
+  ccfRead,
   SYS_SHORT,
   ytApply,
   ytGuess,
@@ -103,8 +104,8 @@ function CcfImport() {
   const close = () => useCcfUi.setState({ importId: null });
   const go = () => {
     if (!id) return;
-    const d = ccfParse(text);
-    if (!d) {
+    const read = ccfRead(text);
+    if (!read) {
       setNote('無法當成 CCFOLIA 棋子讀取。請把含有 { } 的文字全部貼上。');
       return;
     }
@@ -112,7 +113,7 @@ function CcfImport() {
     editBlock(id, (b) => {
       const np = ensureNpc(b.npc);
       b.npc = np;
-      rep = ccfApply(np, d);
+      rep = ccfApply(np, read.data);
     });
     const r = rep as CcfReport | null;
     if (!r?.sys) {
@@ -120,7 +121,8 @@ function CcfImport() {
       return;
     }
     close();
-    sayAfterSave(ccfReportText(r), r.unread || r.over ? 'warn' : 'ok');
+    const fixed = read.repairs ? `。${jsonRepairNote(read.repairs)}` : '';
+    sayAfterSave(ccfReportText(r) + fixed, r.unread || r.over || fixed ? 'warn' : 'ok');
   };
   return (
     <Dialog

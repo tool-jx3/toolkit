@@ -879,6 +879,15 @@ test.describe('劇本排版台', () => {
     const report = (await status(page).textContent()) ?? '';
     await page.waitForTimeout(2500);
     await expect(status(page)).toHaveText(report);
+    /* 試算表公式拼出來的壞 JSON：修補後讀入，訊息講修了什麼 */
+    await panel.getByRole('button', { name: '讀入 CCFOLIA 棋子' }).click();
+    await ccf
+      .getByLabel('棋子的 JSON')
+      .fill(
+        '{"kind":"character","data":{"name":"園丁","params":[{"label":"STR","value":"50"}],"status":[{"label":"SAN","value":,"max":55}],"commands":"CC<=60 【目星】\nCC<=40 【聞き耳】"}}',
+      );
+    await ccf.getByRole('button', { name: '讀入' }).click();
+    await expect(status(page)).toContainText('修補後讀入：文字裡直接的換行或 Tab、空的值');
     expect(errors).toEqual([]);
   });
 

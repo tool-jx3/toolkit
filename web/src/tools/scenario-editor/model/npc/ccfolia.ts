@@ -2,6 +2,7 @@
  * NPC 卡與外部格式：輸出 CCFOLIA 棋子（3.7.3）、讀入 CCFOLIA 棋子（3.7.4）、讀入 Yutosheet 的表格（3.7.6）。
  * 指令裡的日文字串（正気度ロール、アイデア、ダメージ判定、コンボ…）是格式的一部分，讀回時也靠它們，不翻譯。
  */
+import { type JsonFix, parseJsonRepaired } from '@/ccfolia';
 import type { CocSkill, DxCombo, DxEffect, EmoSkill, Npc, NpcSystem } from '../types';
 import {
   COC_AB,
@@ -208,9 +209,15 @@ export interface CcfData {
 }
 
 export function ccfParse(text: string): CcfData | null {
+  return ccfRead(text)?.data ?? null;
+}
+
+/** 讀棋子的文字；JSON 有錯、修補過才讀到時帶修了什麼（`repairs`） */
+export function ccfRead(text: string): { data: CcfData; repairs?: readonly JsonFix[] } | null {
   const t = String(text ?? '').trim();
   if (!t) return null;
   let j: unknown = null;
+  let repairs: readonly JsonFix[] | undefined;
   try {
     j = JSON.parse(t);
   } catch {
@@ -220,14 +227,17 @@ export function ccfParse(text: string): CcfData | null {
     try {
       j = JSON.parse(t.slice(a, z + 1));
     } catch {
-      return null;
+      const read = parseJsonRepaired(t);
+      if (!read) return null;
+      j = read.value;
+      repairs = read.fixes;
     }
   }
   if (!j || typeof j !== 'object') return null;
   const o = j as { data?: unknown };
   const d = (o.data && typeof o.data === 'object' ? o.data : j) as CcfData;
   return d && typeof d === 'object' && (d.name != null || d.params || d.status || d.commands)
-    ? d
+    ? { data: d, ...(repairs ? { repairs } : {}) }
     : null;
 }
 
