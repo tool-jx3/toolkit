@@ -1243,6 +1243,18 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'KIIN／ふたりの異時図', url: 'https://kiin.booth.pm/items/9362382' },
   },
+  {
+    id: 'point-map',
+    name: '地點關係圖產生器',
+    summary:
+      '不畫平面圖，只畫有哪些地點、怎麼去：城市調查、大宅探索、地城都適用。地點寫給玩家的描述、GM 備註、出沒的人與標籤，路線有門、上鎖的門、祕道、樓梯、車程與單向，樓層之間互相連結；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格。未公開的地點與路線不會出現在玩家版；匯出兩版的 PNG、列印，以及每個地點通到哪裡的清單。',
+    group: 'G10',
+    status: 'next',
+    inspiration: {
+      name: 'ilkkahanninen/mapmaker',
+      url: 'https://github.com/ilkkahanninen/mapmaker',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
