@@ -69,6 +69,7 @@ describe('cleanDoc', () => {
       videoSize: '720',
       background: 'clear',
       color: '#00b140',
+      flash: 'marks',
       once: false,
       triggerPrefix: '@',
     });
@@ -122,11 +123,23 @@ describe('cleanDoc', () => {
       videoSize: '720',
       background: 'color',
       color: '#00b140',
+      flash: 'full',
       once: true,
       triggerPrefix: '！！一二三四五六',
     });
     /* 開頭可以空白（不會被補回「@」） */
     expect(cleanDoc({ out: { triggerPrefix: '' } }).out.triggerPrefix).toBe('');
+  });
+
+  it('閃光範圍：新的作業是「有圖案的地方」；以前的存檔、專案檔（沒有這個欄位）是「整個畫面」', () => {
+    expect(defaultDoc().out.flash).toBe('marks');
+    const { flash: _f, ...old } = defaultDoc().out;
+    expect(cleanDoc({ ...defaultDoc(), out: old }).out.flash).toBe('full');
+    expect(cleanDoc({ actors: [] }).out.flash).toBe('full');
+    expect(cleanDoc({ ...defaultDoc(), out: { ...old, flash: '別的' } }).out.flash).toBe('full');
+    expect(cleanDoc(defaultDoc()).out.flash).toBe('marks');
+    /* 其他欄位不變 */
+    expect(cleanDoc({ ...defaultDoc(), out: old }).out).toEqual({ ...old, flash: 'full' });
   });
 
   it('整理過的資料再整理一次不變', () => {

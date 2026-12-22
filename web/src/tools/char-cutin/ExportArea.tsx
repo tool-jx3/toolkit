@@ -1,5 +1,5 @@
 /**
- * 匯出（規格 F42～F52）：格式（WebP／APNG／影片）、尺寸、背景（透明／單色）、播放（重複／一次）、容量的預估；
+ * 匯出（規格 F42～F52、D24）：格式（WebP／APNG／影片）、尺寸、背景（透明／單色）、閃光範圍（透明時）、播放（重複／一次）、容量的預估；
  * 匯出選取的一人、全員 ZIP、CCFOLIA 房間 ZIP；進度、取消、結果訊息。
  */
 import { Download, FolderArchive, Square, Users } from 'lucide-react';
@@ -22,6 +22,7 @@ import {
   type Actor,
   clipChars,
   type Doc,
+  hasBackdrop,
   MAX_CHARS,
   type OutSettings,
   RANGES,
@@ -162,7 +163,7 @@ export function ExportSection() {
           ]}
         />
       </Field>
-      {video || o.background === 'color' ? (
+      {hasBackdrop(o) ? (
         <Field label={S.fBackgroundColor}>
           <ColorField
             value={o.color}
@@ -173,7 +174,19 @@ export function ExportSection() {
             }
           />
         </Field>
-      ) : null}
+      ) : (
+        <Field label={S.fFlash} hint={S.flashNote}>
+          <Segmented
+            value={o.flash}
+            onValueChange={(v) =>
+              setOut((x) => {
+                x.flash = v as OutSettings['flash'];
+              })
+            }
+            options={(['marks', 'full'] as const).map((f) => ({ value: f, label: S.flashes[f] }))}
+          />
+        </Field>
+      )}
       <Field
         label={S.fPlay}
         hint={video ? S.videoNoLoop : o.once ? S.playNote.once : S.playNote.loop}

@@ -105,6 +105,8 @@ export interface KindStyle {
 export type OutFormat = 'webp' | 'apng' | 'video';
 export type OutSize = 'small' | 'large';
 export type VideoSize = '720' | '1080';
+/** 閃光範圍：marks＝只亮在有圖案的地方、full＝整個畫面（規格 D24） */
+export type FlashRange = 'marks' | 'full';
 
 export interface OutSettings {
   format: OutFormat;
@@ -114,6 +116,8 @@ export interface OutSettings {
   /** 背景：透明或單色（影片一律單色） */
   background: 'clear' | 'color';
   color: string;
+  /** 背景透明時，撞進定位的閃光亮在哪裡（有底色時一定是整個畫面） */
+  flash: FlashRange;
   /** 播放一次（播完變透明）；false＝重複 */
   once: boolean;
   /** CCFOLIA 房間 ZIP：切入名稱的開頭（預設「@」，可以空白） */
@@ -134,6 +138,10 @@ export interface Doc {
 }
 
 export const MYSTERY = 'mystery';
+
+/** 匯出時鋪底色（影片一律鋪） */
+export const hasBackdrop = (out: OutSettings): boolean =>
+  out.format === 'video' || out.background === 'color';
 
 /* ---------- 預設值 ---------- */
 
@@ -224,6 +232,7 @@ export function defaultDoc(): Doc {
       videoSize: '720',
       background: 'clear',
       color: DEFAULT_OUT_COLOR,
+      flash: 'marks',
       once: false,
       triggerPrefix: DEFAULT_TRIGGER_PREFIX,
     },
@@ -371,6 +380,8 @@ export function cleanDoc(v: unknown): Doc {
       videoSize: o.videoSize === '1080' ? '1080' : '720',
       background: o.background === 'color' ? 'color' : 'clear',
       color: hexOr(o.color, d.out.color),
+      /* 以前的存檔與專案檔沒有這個欄位：照以前的畫法（整個畫面），輸出不變 */
+      flash: o.flash === 'marks' ? 'marks' : 'full',
       once: o.once === true,
       triggerPrefix:
         typeof o.triggerPrefix === 'string'

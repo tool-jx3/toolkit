@@ -154,6 +154,7 @@ const input = (t: number, extra: Partial<SceneInput> = {}): SceneInput => ({
   rivalName: '？？？',
   impactText: ['反', '擊'],
   impact: defaultDoc().styles.impact.impact,
+  flashOnMarks: false,
   ...extra,
 });
 
@@ -212,6 +213,25 @@ describe('六種型的圖層', () => {
     /* 名字的字級 150、放不下時每次縮 4、最小約 40；寬度上限 0.36 倍畫面寬 */
     const name = find(compose('strike', input(1.0)), (l) => l.type === 'text' && l.role === 'name');
     expect(name).toMatchObject({ size: 150, fit: { width: W * 0.36, min: 40, step: 4 } });
+  });
+
+  it('閃光範圍：整個畫面是以前的那一層；「有圖案的地方」只多一個標記（橫掠、升起沒有閃光）', () => {
+    for (const [kind, t] of [
+      ['strike', 0.2],
+      ['gaze', 0.2],
+      ['impact', 0.24],
+      ['versus', 0.28],
+    ] as const) {
+      const full = flash(compose(kind, input(t)));
+      expect(full, kind).not.toHaveProperty('onMarks');
+      const marks = flash(compose(kind, input(t, { flashOnMarks: true })));
+      expect(marks, kind).toMatchObject({
+        onMarks: true,
+        alpha: (full as { alpha: number }).alpha,
+      });
+    }
+    for (const kind of ['glide', 'lift'] as const)
+      for (let t = 0; t < 1.6; t += 0.02) expect(flash(compose(kind, input(t)))).toBeUndefined();
   });
 
   it('橫掠：0～0.22 秒淡入、立繪從 0.98 倍往左滑到 0.54 倍畫面寬、邊緣淡出；1.25～1.55 秒淡出', () => {
