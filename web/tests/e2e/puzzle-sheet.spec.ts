@@ -1,3 +1,4 @@
+/// <reference path="../../src/types/gifenc.d.ts" />
 /**
  * 謎題紙產生器（建置產物 next/puzzle-sheet/）的端對端測試：
  * - 開頁畫面、四個範例、頁尾、沒有錯誤；空白開始；
@@ -251,6 +252,15 @@ test.describe('1280 寬', () => {
     await page.keyboard.press('Space');
     d = await saved(page, (x) => count(x) === 1);
     expect(d.nonogram.bits[15]).toBe('1');
+    /* 放大來畫（對話框） */
+    await page.getByRole('button', { name: '放大來畫' }).click();
+    const large = page.getByTestId('picture-editor-big');
+    const area = (await large.boundingBox()) as { width: number; height: number };
+    expect(area.width).toBeGreaterThan(box.width);
+    await large.click({ position: { x: area.width - 5, y: area.height - 5 } });
+    d = await saved(page, (x) => count(x) === 2);
+    expect(d.nonogram.bits.at(-1)).toBe('1');
+    await page.keyboard.press('Escape');
 
     /* 文字 */
     await page.getByRole('radio', { name: '文字' }).click();
