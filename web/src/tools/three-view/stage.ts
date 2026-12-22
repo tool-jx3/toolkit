@@ -189,7 +189,7 @@ export class SolidStage {
   }
 
   /** 轉過去（走比較近的那一邊）；減少動態時直接換 */
-  turnTo(pose: Pose): void {
+  turnTo(pose: Pose, time = 0.45): void {
     this.playing = null;
     const still =
       typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -199,8 +199,17 @@ export class SolidStage {
     }
     const from = this.pose();
     const yaw = pose.yaw + Math.round((from.yaw - pose.yaw) / 360) * 360;
-    this.glide = { from, to: { yaw, pitch: pose.pitch }, at: 0, time: 0.45 };
+    this.glide = { from, to: { yaw, pitch: pose.pitch }, at: 0, time };
     this.view.invalidate();
+  }
+
+  /** 從現在（或正要轉去）的角度再轉幾度：方向鍵用，剛好走這麼多，不靠慣性 */
+  nudge(yaw: number, pitch: number): void {
+    const from = this.glide?.to ?? this.pose();
+    this.turnTo(
+      { yaw: from.yaw + yaw, pitch: Math.max(-90, Math.min(90, from.pitch + pitch)) },
+      0.14,
+    );
   }
 
   play(pose: ((seconds: number) => FramedPose) | null): void {

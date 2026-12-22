@@ -29,7 +29,7 @@ export const SAMPLES: readonly Sample[] = [
       riddle: {
         ...base.riddle,
         title: '書房的紙鎮',
-        lead: '壓著遺書的黃銅紙鎮，底下刻著一行小字：「先看著我，再走到我的右手邊，最後低頭。」',
+        lead: '壓著遺書的黃銅紙鎮，底下刻著一行小字：「先正對著我，再往右走，最後低頭。」',
         answer: '472',
         reveal: '喀噠一聲，保險箱開了。裡面只有一張船票，出發的日期是明天。',
       },

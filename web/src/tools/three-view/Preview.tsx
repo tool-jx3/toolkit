@@ -4,13 +4,19 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Button, cn, Notice, Section } from '@/ui';
 import { Viewport3D } from '@/ui/Viewport3D';
 import { adviceFor, percentText } from './advice';
-import { cancelBuild } from './client';
 import { ExportArea } from './ExportArea';
 import { MaskThumb } from './MaskThumb';
 import { type Doc, usedFaces } from './model';
 import { type MotionStage, poseAt } from './motion';
 import { setRiddleHere } from './RiddleTab';
-import { getStage, riddlePose, setStage, troubleText, useSolidBuilder } from './session';
+import {
+  getStage,
+  riddlePose,
+  setStage,
+  stopBuilding,
+  troubleText,
+  useSolidBuilder,
+} from './session';
 import { SolidStage } from './stage';
 import { docNow, useDoc, useSession } from './store';
 import { angleText, S } from './strings';
@@ -246,13 +252,13 @@ export function Preview() {
   const onKey = (e: KeyboardEvent<HTMLCanvasElement>) => {
     const stage = getStage();
     if (!stage || e.ctrlKey || e.metaKey || e.altKey) return;
-    const a = ((e.shiftKey ? 15 : 5) * Math.PI) / 180;
+    const a = e.shiftKey ? 15 : 5;
     /* 方向鍵是看的人往哪邊走（和玩家的 HTML 相同）：→ 走到右邊、↑ 走到上面 */
     const act: Record<string, () => void> = {
-      ArrowLeft: () => stage.view.orbit(a, 0),
-      ArrowRight: () => stage.view.orbit(-a, 0),
-      ArrowUp: () => stage.view.orbit(0, a),
-      ArrowDown: () => stage.view.orbit(0, -a),
+      ArrowLeft: () => stage.nudge(-a, 0),
+      ArrowRight: () => stage.nudge(a, 0),
+      ArrowUp: () => stage.nudge(0, a),
+      ArrowDown: () => stage.nudge(0, -a),
       '+': () => stage.view.zoom(1.15),
       '=': () => stage.view.zoom(1.15),
       '-': () => stage.view.zoom(1 / 1.15),
@@ -294,7 +300,7 @@ export function Preview() {
           ) : working ? (
             <span className="inline-flex items-center gap-2">
               {T.working}
-              <Button size="sm" onClick={cancelBuild}>
+              <Button size="sm" onClick={stopBuilding}>
                 {T.cancel}
               </Button>
             </span>

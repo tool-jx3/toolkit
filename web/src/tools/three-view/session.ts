@@ -51,6 +51,10 @@ export async function masksOf(
 /** 連續調整時停這麼久才開始做（ms） */
 const PAUSE = 220;
 
+/** 停下目前這一次（等停頓、畫剪影、做立體的任何一步）；沒有在做時不做事 */
+let halt: (() => void) | null = null;
+export const stopBuilding = (): void => halt?.();
+
 /** 設定改了就重做立體（只留最新的一次）；放在預覽裡用 */
 export function useSolidBuilder(): void {
   const doc = useDoc((s) => s.data);
@@ -112,10 +116,19 @@ export function useSolidBuilder(): void {
     };
     const t = window.setTimeout(() => void run(), first.current ? 0 : PAUSE);
     first.current = false;
-    return () => {
+    const drop = () => {
       alive = false;
       window.clearTimeout(t);
       cancelBuild();
+    };
+    halt = () => {
+      if (!alive || !useSession.getState().working) return;
+      drop();
+      useSession.setState({ working: false, trouble: { kind: 'cancelled' } });
+    };
+    return () => {
+      halt = null;
+      drop();
     };
   }, [key, retry]);
 }
