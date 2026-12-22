@@ -561,6 +561,12 @@ export const TOOL_DOCS = {
     attribution:
       '[jl9937/ttrpg-mirror-puzzle-generator](https://github.com/jl9937/ttrpg-mirror-puzzle-generator)（未授權，只參考功能）',
   },
+  'star-map': {
+    readme:
+      '科幻團的六角格星圖：隨機產生星系、行星、勢力範圍與航線，再逐格修改、搬移、接航線；每個星系可以設定玩家知道多少，分成主持人版與玩家版；單一星系的檔案頁、兩地最快的走法，整組打包成 ZIP（含主持人手冊）；不綁規則',
+    attribution:
+      '[satoru-suzukii/swn-sector-forge](https://github.com/satoru-suzukii/swn-sector-forge)（MIT；沒有沿用 Stars Without Number 的規則內容，字表與文字是本站寫的）',
+  },
   'map-fx': {
     readme:
       '在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片',
@@ -813,7 +819,7 @@ export const ORDER = {
     'combat-tracker', 'explore-turns', 'coc-chase', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',
     'ccfolia-batch', 'char-cutin', 'cross-section', 'jizura', 'fantasy-map', 'anime-rig',
     'coc-typesetter', 'apng-wipe', 'scenario-editor', 'obs-tachie', 'bg-motion', 'screenshot-fx',
-    'map-fx', 'metro-map', 'beam-puzzle', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',
+    'map-fx', 'metro-map', 'beam-puzzle', 'star-map', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',
     'scenario-timeline', 'pdf-compress', 'variant-manager', 'scenario-cards', 'log-converter',
     'psd-studio', 'textbox', 'battlemap', 'text-fx', 'lyric-fx', 'rpg-screenshot',
   ],

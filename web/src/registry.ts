@@ -1300,6 +1300,18 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/jl9937/ttrpg-mirror-puzzle-generator',
     },
   },
+  {
+    id: 'star-map',
+    name: '星域圖',
+    summary:
+      '科幻團的六角格星圖：隨機產生星系、行星、勢力範圍與航線，再逐格修改、搬移、接航線。每個星系可以設定玩家知道多少，分成主持人版與玩家版；有單一星系的檔案頁、兩地最快的走法、整組打包的主持人手冊。不綁規則。',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'satoru-suzukii/swn-sector-forge',
+      url: 'https://github.com/satoru-suzukii/swn-sector-forge',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

@@ -98,6 +98,7 @@ import {
   Sword,
   Swords,
   Table,
+  Telescope,
   TextQuote,
   Ticket,
   ToyBrick,
@@ -226,6 +227,7 @@ const ICONS: Record<string, LucideIcon> = {
   'metro-map': TrainFront,
   'voice-fx': Voicemail,
   'beam-puzzle': FlipHorizontal2,
+  'star-map': Telescope,
   'era-map-puzzle': EraMapPuzzle,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
