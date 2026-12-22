@@ -117,6 +117,35 @@ function Shapes({
   );
 }
 
+/** 360 度場景：開頭看的方向（直線）與水平線 */
+function StartLine({ yaw }: { yaw: number }) {
+  const k = 1 / useStageScale();
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0" data-testid="pano-start">
+      <div
+        className="absolute inset-x-0"
+        style={{ top: '50%', borderTop: `${k}px dashed rgba(255,255,255,0.45)` }}
+      />
+      <div
+        className="absolute inset-y-0"
+        style={{ left: `${(yaw / 360 + 0.5) * 100}%`, borderLeft: `${2 * k}px dashed #fff` }}
+      >
+        <span
+          className="absolute top-0 left-0 whitespace-nowrap"
+          style={{
+            fontSize: 12 * k,
+            padding: `${2 * k}px ${6 * k}px`,
+            background: 'rgba(0,0,0,0.75)',
+            color: '#fff',
+          }}
+        >
+          {S.pano.start}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 /** 畫熱點的工具層：選取工具時按空白處取消選取；畫矩形／橢圓時拖曳畫出範圍 */
 function DrawLayer({ aspect }: { aspect: number }) {
   const tool = useUi((s) => s.tool);
@@ -198,12 +227,15 @@ export function StageEditor({
   aspect,
   look,
   spots,
+  startYaw,
   onImageSize,
 }: {
   src: string;
   aspect: number;
   look: ClueMapState['look'];
   spots: readonly Spot[];
+  /** 360 度場景開頭看的方向（度）；平面圖時不給 */
+  startYaw?: number;
   onImageSize: (width: number, height: number) => void;
 }) {
   const selectedId = useUi((s) => s.selectedId);
@@ -269,6 +301,7 @@ export function StageEditor({
         ) : (
           <div className="size-full bg-surface-2" />
         )}
+        {startYaw !== undefined ? <StartLine yaw={startYaw} /> : null}
         <Shapes spots={spots} look={look} W={W} H={H} />
         <DrawLayer aspect={aspect} />
         <div

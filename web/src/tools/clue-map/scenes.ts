@@ -6,6 +6,7 @@
 import { readAsDataUrl } from '@/core/files';
 import { canvasToBlob, makeCanvas } from '@/core/image';
 import { BUILTIN_SIZE, type BuiltinSceneId } from './model';
+import { drawCellar } from './pano';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Cv = HTMLCanvasElement | OffscreenCanvas;
@@ -620,6 +621,7 @@ const DRAWERS: Record<BuiltinSceneId, (ctx: Ctx, w: number, h: number) => void> 
   study: drawStudy,
   paper: drawPaper,
   board: drawBoard,
+  cellar: drawCellar,
 };
 
 /** 畫一張內建場景（新的畫布） */

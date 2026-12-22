@@ -62,7 +62,7 @@ export const progressKey = (d: Pick<ClueMapState, 'title' | 'intro' | 'scene' | 
  * 圖片放在一張圖片表裡（同一張只放一份），熱點與場景用索引。
  */
 export function playConfig(
-  d: Pick<ClueMapState, 'title' | 'intro' | 'scene' | 'spots' | 'look'>,
+  d: Pick<ClueMapState, 'title' | 'intro' | 'scene' | 'spots' | 'look' | 'pano'>,
   srcOf: SrcOf,
   {
     storageKey = null,
@@ -111,6 +111,7 @@ export function playConfig(
     intro: d.intro.trim(),
     images,
     scene,
+    ...(d.pano ? { pano: { ...d.pano } } : {}),
     spots,
     look: {
       theme: l.theme,
@@ -162,6 +163,18 @@ export function clueMapCss(scope: string): string {
     `${s} .cm-scene{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--cm-border);background:#0b0d10;line-height:0;user-select:none;-webkit-user-select:none}`,
     `${s} .cm-img{display:block;width:100%;height:auto;-webkit-user-drag:none}`,
     `${s} .cm-blank{padding-top:66.667%}`,
+    `${s} .cm-scene[data-pano]{aspect-ratio:3/2;touch-action:none;cursor:grab}`,
+    `${s} .cm-scene[data-pano]:focus-visible{outline:2px solid var(--cm-accent);outline-offset:2px}`,
+    `${s} .cm-scene[data-dragging],${s} .cm-scene[data-dragging] .cm-spot{cursor:grabbing}`,
+    `${s} .cm-pano{position:absolute;inset:0;display:block;width:100%;height:100%}`,
+    `${s} .cm-spot[data-off]{opacity:0;pointer-events:none}`,
+    `${s} .cm-spot[data-off]::before{pointer-events:none}`,
+    `${s} .cm-tag[data-off]{display:none}`,
+    `${s} .cm-pano-tools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;line-height:1.4}`,
+    `${s} .cm-pano-tools button{width:36px;height:36px;margin:0;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:rgba(15,18,22,.72);color:#fff;font:inherit;font-size:20px;line-height:1;cursor:pointer}`,
+    `${s} .cm-pano-tools button:focus-visible{outline:2px solid var(--cm-accent);outline-offset:2px}`,
+    `${s} .cm-pano-hint{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 110px);padding:4px 12px;border-radius:999px;background:rgba(15,18,22,.72);color:#fff;font-size:13px;line-height:1.5;pointer-events:none;transition:opacity .4s}`,
+    `${s} .cm-pano-hint[data-done]{opacity:0}`,
     `${s} .cm-layer,${s} .cm-tags{position:absolute;inset:0;pointer-events:none}`,
     `${s} .cm-spot{position:absolute;display:block;margin:0;padding:0;border:0;background:transparent;color:inherit;font:inherit;transform:translate(-50%,-50%);pointer-events:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;outline:none}`,
     `${s} .cm-spot::before{content:"";position:absolute;left:50%;top:50%;width:100%;height:100%;min-width:28px;min-height:28px;transform:translate(-50%,-50%);pointer-events:auto}`,

@@ -26,6 +26,7 @@ import { ProjectActions } from './ProjectActions';
 import { readShare } from './share';
 import {
   assets,
+  clueNow,
   historyStep,
   referencedImages,
   type SettingsTab,
@@ -61,18 +62,22 @@ function useScenePaste() {
       if (t instanceof Element && t.closest('[data-clue-drop]')) return;
       e.preventDefault();
       /* 存圖、換上場景圖的這段登記在 pageImageSaves（匯出、存專案檔前會等它；2026-12-10） */
-      const work = loadSceneFiles(files).then(({ loaded, notImages, failed }) => {
-        const first = loaded[0];
-        if (first) setScene(first.ref);
-        const n = addNotice({
-          added: first ? 1 : 0,
-          notImages,
-          failed,
-          notSaved: loaded.some((l) => !l.persisted),
-          title: S.scene.changed,
-        });
-        if (n) toast(n);
-      });
+      const work = loadSceneFiles(files, !!clueNow().pano).then(
+        ({ loaded, notImages, failed, wide }) => {
+          const first = loaded[0];
+          const had = !!clueNow().pano;
+          if (first) setScene(first.ref);
+          if (first && wide && !had) toast({ title: S.pano.detected, tone: 'info' });
+          const n = addNotice({
+            added: first ? 1 : 0,
+            notImages,
+            failed,
+            notSaved: loaded.some((l) => !l.persisted),
+            title: S.scene.changed,
+          });
+          if (n) toast(n);
+        },
+      );
       void pageImageSaves().track(work);
     };
     document.addEventListener('paste', onPaste);

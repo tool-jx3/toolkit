@@ -92,11 +92,11 @@
 | G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker、line-boil |
 | G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame、stream-pack |
 | G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split、room-layout |
-| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print、era-map-puzzle、puzzle-sheet、three-view |
+| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw |
 | G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card |
-| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer |
+| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer、voice-fx |
 | G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast、explore-turns、coc-chase |
-| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、point-map、reveal-map |
+| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、point-map、reveal-map、metro-map、beam-puzzle、star-map |
 
 <!-- tools:groups:end -->
 
@@ -318,6 +318,12 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | point-map | 地點關係圖產生器（2026-12-22 另外加入；使用者看過候選清單後說「修問題跟加新工具」；不畫平面圖，只畫有哪些地點、怎麼去：地點〔7 種外形含多邊形、名字、給玩家的描述、GM 備註、出沒、標籤、未公開〕、路線〔走路、門、上鎖的門、祕道、樓梯、車程，標示文字、單向、彎折；自動接到外框的邊上、繞開擋路的地點、同一對並排〕、樓層與區域〔連續編號、跨頁的連結〕、符號 22 個與塗鴉、背景圖；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格共 16 組配色；自動排列；GM 版與玩家版〔公開的資料只做一次，編號重新數〕；檢查；PNG、整組 ZIP、列印、地點清單〔純文字、Markdown、劇本排版台〕、專案檔；範例兩個；沒有做的寫在規格 1.7） | ilkkahanninen/mapmaker（`1da0441`） | 未授權（只參考 README 寫的功能；程式、畫法、符號、配色、範例、文字本站自己做） | G10 | ✅ | ✅ | ✅ | ✅ |
 | three-view | 三視錯視立體產生器（2026-12-22 另外加入；一個立體，正面、側面、上面看是三個不同的圖，當解謎道具：三個面各放文字〔橫排、直排、共用字型〕、本站自己畫的 18 個符號、圖片〔照透明或照明暗、門檻自動算、反過來〕、手繪的格子〔16～32 格〕，或只用兩面；撐滿／保持比例、加粗；解析度 16～128、自動補正與優先照顧、丟掉沒有貢獻的碎塊、接成一塊〔至少 2 格粗〕、表面一定封閉、方形／圓形底座、方塊／圓滑；每一面的一致率、看得到連接時提醒、怎麼改；單色或各面不同色、6 種材質、光、背景；自動找三面都讀不出來的謎面角度或自己設、GM 的備註、選填的答案；匯出 APNG／GIF／WebP／影片〔一面一面看、轉一圈、搖擺、在答案的角度停一下〕、各角度的 PNG、解答圖、玩家自己轉的單檔 HTML〔約 25 KB、離線可開、可以選靠近時吸住與顯示角度〕、GLB、STL；Worker 裡算、可以取消；共用層：號碼鎖搬到 core/interactive/seal） | chihaya369/voxmitsu | MIT（參考做法，程式、符號、範本本站自己做） | G6 | ✅ | ✅ | ✅ | ✅ |
 | reveal-map | 地圖揭露台（2026-12-22 另外加入；面對面與直播用：GM 的頁面看得到整張地圖，另開的玩家視窗只收得到揭開的像素〔送之前擦掉，不是蓋住〕；揭開與蓋住〔格子＋周圍幾圈、圓刷、方塊、多邊形、從平面圖帶來的房間、整張；Alt 反過來、貼齊格子、鍵盤〕、邊緣柔化〔只往揭開的一側〕與淡入；方格與六角格的對齊〔大小、橫向幾格、拖曳格線、框格子〕；隊伍的棋子〔移動時自動揭開、拖曳經過的也揭開、方向鍵〕、地點標記〔10 種本站自己畫的圖示、GM 備註、揭開後玩家看得到什麼〕、量距離；好幾張地圖、黑畫面、玩家視窗停在哪裡〔整張、跟著 GM、框起來的範圍、自己移動〕、重新整理與關掉再開都接得回來、兩個 GM 分頁不會互相蓋掉；匯出玩家看到的 PNG 與遮罩；自動儲存、專案檔、復原、範例；室內平面圖產生器加「在地圖揭露台開啟」〔F345〕；共用層：core/mirror 一段一段送〔選填〕；規格 D1～D22） | jkfrydendahl/Hex-Atlas（另外只參考 winddramon/TMW、the-lich-king/TRPG-Map-Helper 的功能） | MIT（另外兩個未授權） | G10 | ✅ | ✅ | ✅ | ✅ |
+| cipher-maker | 密碼與符號謎題（2026-12-22 另外加入；16 種密碼與符號、解答、對照表、三層提示、檢算） | puzztool/puzzle-lib、puzztool/puzztool | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| jigsaw | 拼圖線索（2026-12-22 另外加入；圖或文字切成拼片、先不給的片、玩家自己拼的 HTML、單片透明 PNG、切線 SVG） | weevilgenius/puzzle-generator | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| metro-map | 路線圖（2026-12-22 另外加入；放站、接線、45 度自動走線、不存在的車站、玩家版與主持人版、車廂路線條、站名牌） | fibo3090-code/transit-diagram-studio、tnf-inc/metro-map-maker | MIT | G10 | ✅ | ✅ | ✅ | ✅ |
+| voice-fx | 錄音道具（2026-12-22 另外加入；17 種聲音、剪、消音、底噪與環境音、提示音、MP3／WAV） | Inkesk-Dozing/Awaaz | Apache-2.0 | G8 | ✅ | ✅ | ✅ | ✅ |
+| beam-puzzle | 光束機關（2026-12-22 另外加入；推鏡子、轉鏡子的機關房：出題時確認解得開、解答圖、步驟、玩家自己推的 HTML） | jl9937/ttrpg-mirror-puzzle-generator | 未授權 | G10 | ✅ | ✅ | ✅ | ✅ |
+| star-map | 星域圖（2026-12-22 另外加入；六角格星圖、星系與行星、勢力、航線、玩家版與主持人版、星系檔案、航程） | satoru-suzukii/swn-sector-forge | MIT | G10 | ✅ | ✅ | ✅ | ✅ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 

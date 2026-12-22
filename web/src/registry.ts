@@ -1297,6 +1297,75 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/jkfrydendahl/Hex-Atlas',
     },
   },
+  {
+    id: 'cipher-maker',
+    name: '密碼與符號謎題',
+    summary:
+      '打一句話，做成密碼或符號的道具圖：豬圈密碼、摩斯電碼、點字、旗語、國際信號旗、凱撒、維吉尼亞、數字編碼等 16 種，中文有注音鍵盤、中文電碼、換行抄寫、柵欄和挖洞的格板。附解答、對照表與由淺到深的三層提示，做好會照密文解一次確認解得開，匯出 PNG、JPEG、WebP、SVG 或整包 ZIP。',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: 'puzztool/puzztool', url: 'https://github.com/puzztool/puzztool' },
+  },
+  {
+    id: 'jigsaw',
+    name: '拼圖線索',
+    summary:
+      '把地圖、照片或一段文字切成拼片，存成玩家用瀏覽器打開就能拼的 HTML：拖曳、靠近自動接上、可以要求旋轉，拼好時顯示線索，進度會記住。方格或不規則的切法、圓頭／尖角／波浪的接縫，可以先扣住幾片之後再給；也能存成單片透明 PNG（放到 CCFOLIA 一起拼）與印出來剪的切線 SVG。',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'weevilgenius/puzzle-generator',
+      url: 'https://github.com/weevilgenius/puzzle-generator',
+    },
+  },
+  {
+    id: 'metro-map',
+    name: '路線圖',
+    summary:
+      '畫虛構城市的捷運與鐵路圖：放站、接線，自動走水平、垂直與 45 度，同一段的線並排、站名避開線；轉乘站、支線、環狀線、快車跳站、停用的站都有。「不存在的車站」只有主持人版看得到，另外能做車廂裡的橫式路線條與月台站名牌，存成 PNG、SVG 或整組 ZIP。',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'fibo3090-code/transit-diagram-studio',
+      url: 'https://github.com/fibo3090-code/transit-diagram-studio',
+    },
+  },
+  {
+    id: 'voice-fx',
+    name: '錄音道具',
+    summary:
+      '用麥克風錄一段話或放一個音檔，變成電話、答錄機、錄音帶、對講機、老收音機、怪物、幽靈、機器人的聲音：17 種效果可以再微調，某一段可以消音或蓋上雜訊，加上底噪、環境音與電話嘟嘟聲，存成 MP3 或 WAV。錄音只留在瀏覽器，不會上傳。',
+    group: 'G8',
+    status: 'live',
+    inspiration: {
+      name: 'Inkesk-Dozing/Awaaz',
+      url: 'https://github.com/Inkesk-Dozing/Awaaz',
+    },
+  },
+  {
+    id: 'beam-puzzle',
+    name: '光束機關',
+    summary:
+      '出一間「推鏡子、轉鏡子，把光束引到水晶」的機關房：三種難度、只能轉／只能推／混著，附陷阱水晶、坑、玻璃與不相干的鏡子。每一題都確認解得開、沒有動一面就過的捷徑；給起始圖、解答圖、空房間、解法步驟與危險的動作，還能做成玩家自己動手玩的 HTML。',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'jl9937/ttrpg-mirror-puzzle-generator',
+      url: 'https://github.com/jl9937/ttrpg-mirror-puzzle-generator',
+    },
+  },
+  {
+    id: 'star-map',
+    name: '星域圖',
+    summary:
+      '科幻團的六角格星圖：隨機產生星系、行星、勢力範圍與航線，再逐格修改、搬移、接航線。每個星系可以設定玩家知道多少，分成主持人版與玩家版；有單一星系的檔案頁、兩地最快的走法、整組打包的主持人手冊。不綁規則。',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'satoru-suzukii/swn-sector-forge',
+      url: 'https://github.com/satoru-suzukii/swn-sector-forge',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

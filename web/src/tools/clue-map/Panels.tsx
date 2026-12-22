@@ -32,6 +32,7 @@ import {
   Segmented,
   Select,
   Show,
+  Slider,
   SortableList,
   TextArea,
   TextInput,
@@ -54,6 +55,8 @@ import {
   type Marker,
   multiLine,
   oneLine,
+  PANO_LIMITS,
+  type Pano,
   PROGRESS_MODES,
   type ProgressMode,
   type Spot,
@@ -78,6 +81,7 @@ import {
   patchSpot,
   removeSpot,
   selectSpot,
+  setPano,
   setScene,
   setSpotBox,
   useClue,
@@ -259,20 +263,63 @@ function drawBuiltinThumb(ctx: CanvasRenderingContext2D, id: BuiltinSceneId | ''
   ctx.drawImage(src, (cw - w) / 2, (ch - h) / 2, w, h);
 }
 
+/** 360 度場景：開關與一開始看的方向 */
+function PanoFields() {
+  const pano = useData((d) => d.pano);
+  const scene = useData((d) => d.scene);
+  const slider = (key: keyof Pano, label: string, hint?: string) => (
+    <Field label={label} hint={hint}>
+      <Slider
+        value={pano?.[key] ?? 0}
+        min={PANO_LIMITS[key][0]}
+        max={PANO_LIMITS[key][1]}
+        step={1}
+        unit="°"
+        onChange={gesture.live((v: number) =>
+          edit((d) => {
+            if (d.pano) d.pano[key] = v;
+          }),
+        )}
+        onCommit={gesture.commit}
+      />
+    </Field>
+  );
+  return (
+    <>
+      <Field label={S.pano.toggle} hint={S.pano.hint} layout="inline">
+        <Toggle checked={!!pano} onCheckedChange={setPano} data-testid="pano-toggle" />
+      </Field>
+      {pano ? (
+        <>
+          {scene.kind === 'url' ? <Notice>{S.pano.urlHint}</Notice> : null}
+          {scene.kind === 'asset' && Math.abs(scene.width / scene.height - 2) > 0.05 ? (
+            <Notice tone="warning">{S.pano.ratio}</Notice>
+          ) : null}
+          {slider('yaw', S.pano.yaw, S.pano.yawHint)}
+          {slider('pitch', S.pano.pitch)}
+          {slider('fov', S.pano.fov, S.pano.fovHint)}
+        </>
+      ) : null}
+    </>
+  );
+}
+
 export function SceneTab() {
   const toast = useToast();
   const confirm = useConfirm();
   const title = useData((d) => d.title);
   const intro = useData((d) => d.intro);
   const scene = useData((d) => d.scene);
+  const pano = useData((d) => d.pano);
   const hasSpots = useData((d) => d.spots.length > 0);
   const { srcOf } = usePreviewSources([scene]);
   const src = srcOf(scene);
 
   const addFiles = async (files: File[]) => {
-    const { loaded, notImages, failed } = await loadSceneFiles(files);
+    const { loaded, notImages, failed, wide } = await loadSceneFiles(files, !!pano);
     const first = loaded[0];
     if (first) setScene(first.ref);
+    if (first && wide && !pano) toast({ title: S.pano.detected, tone: 'info' });
     const n = addNotice({
       added: first ? 1 : 0,
       notImages,
@@ -283,7 +330,7 @@ export function SceneTab() {
     if (n) toast(n);
   };
 
-  const askSample = async () => {
+  const askSample = async (kind: 'study' | 'cellar') => {
     const d = useClue.getState().data;
     if (
       d.spots.length &&
@@ -294,7 +341,7 @@ export function SceneTab() {
       }))
     )
       return;
-    loadSample();
+    loadSample(kind);
     toast({ title: S.sampleLoaded, tone: 'success' });
   };
 
@@ -408,12 +455,16 @@ export function SceneTab() {
             minItemWidth={96}
           />
         </Field>
+        <PanoFields />
       </Section>
       <Section title={S.sectionSample} persistKey="clue-map:sample">
         <p className="m-0 text-xs text-muted">{S.sampleLoadHint}</p>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => void askSample()} data-testid="load-sample">
+          <Button onClick={() => void askSample('study')} data-testid="load-sample">
             {S.sampleLoad}
+          </Button>
+          <Button onClick={() => void askSample('cellar')} data-testid="load-sample-pano">
+            {S.sampleLoadPano}
           </Button>
           <Button
             variant="danger"

@@ -12,8 +12,8 @@ export const SHAPES: readonly Shape[] = ['rect', 'ellipse'];
 export type RequireMode = 'all' | 'any';
 export const REQUIRE_MODES: readonly RequireMode[] = ['all', 'any'];
 
-export type BuiltinSceneId = 'study' | 'paper' | 'board';
-export const BUILTIN_SCENES: readonly BuiltinSceneId[] = ['study', 'paper', 'board'];
+export type BuiltinSceneId = 'study' | 'paper' | 'board' | 'cellar';
+export const BUILTIN_SCENES: readonly BuiltinSceneId[] = ['study', 'paper', 'board', 'cellar'];
 
 /** 上傳的圖（資產庫的 id）或網址 */
 export type ImageRef =
@@ -63,10 +63,19 @@ export interface Look {
   reveal: boolean;
 }
 
+/** 360 度場景：一開始看的方向與視角（度；yaw 0＝圖的正中央，往右是正） */
+export interface Pano {
+  yaw: number;
+  pitch: number;
+  fov: number;
+}
+
 export interface ClueMapState {
   title: string;
   intro: string;
   scene: SceneRef;
+  /** 有這一項＝場景是 360 度全景圖（等距柱狀，寬：高 ＝ 2：1），玩家可以轉頭看；沒有＝平面圖 */
+  pano?: Pano;
   spots: Spot[];
   look: Look;
 }
@@ -86,6 +95,8 @@ export const LIMITS = {
   minSize: 1.5,
   /** 場景圖的長邊超過這個值時先縮小再存 */
   sceneSide: 1600,
+  /** 360 度場景的長邊上限（轉頭看時只看得到一部分，要留多一點） */
+  panoSide: 4096,
   /** 線索圖的長邊超過這個值時先縮小再存 */
   imageSide: 1024,
 } as const;
@@ -106,7 +117,15 @@ export const BUILTIN_SIZE: Record<BuiltinSceneId, { width: number; height: numbe
   study: { width: 1200, height: 800 },
   paper: { width: 1200, height: 900 },
   board: { width: 1200, height: 800 },
+  cellar: { width: 2048, height: 1024 },
 };
+
+export const PANO_LIMITS = { yaw: [-180, 180], pitch: [-60, 60], fov: [50, 110] } as const;
+export const DEFAULT_PANO: Pano = { yaw: 0, pitch: 0, fov: 80 };
+
+/** 可能是 360 度全景圖（2：1，而且夠大）；攤平的地圖也可能是這個比例，所以只提醒、不自動打開 */
+export const looksPanoramic = (width: number, height: number): boolean =>
+  width >= 3000 && Math.abs(width / height - 2) < 0.02;
 
 export function blankState(): ClueMapState {
   return {
@@ -409,6 +428,14 @@ export function cleanLook(raw: unknown): Look {
   };
 }
 
+/** 360 度的設定（沒有開啟、壞掉時 undefined） */
+export function cleanPano(raw: unknown): Pano | undefined {
+  if (!isObj(raw)) return undefined;
+  const n = (k: keyof Pano) =>
+    round2(num(raw[k], PANO_LIMITS[k][0], PANO_LIMITS[k][1], DEFAULT_PANO[k]));
+  return { yaw: n('yaw'), pitch: n('pitch'), fov: n('fov') };
+}
+
 /** 熱點的出現條件整理：只留存在的、不含自己的、不重複的代號 */
 export function cleanRequires(spots: Spot[]): Spot[] {
   const ids = new Set(spots.map((s) => s.id));
@@ -437,10 +464,12 @@ export function normalizeState(raw: unknown): ClueMapState {
       if (s) spots.push(s);
     }
   }
+  const pano = cleanPano(d.pano);
   return {
     title: oneLine(str(d.title, ''), LIMITS.title),
     intro: multiLine(str(d.intro, ''), LIMITS.intro),
     scene: cleanScene(d.scene) ?? { kind: 'builtin', id: 'paper' },
+    ...(pano ? { pano } : {}),
     spots: cleanRequires(spots),
     look: cleanLook(d.look),
   };

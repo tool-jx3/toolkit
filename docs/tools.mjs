@@ -342,11 +342,11 @@ export const TOOL_DOCS = {
   },
   'clue-map': {
     readme:
-      '在場景圖上畫熱點，點開是線索卡：可以設「先找到某個線索才出現」與隱藏熱點，玩家有已找到清單與進度；存成離線也能玩的互動 HTML 或分享連結，另有攤開全部線索的總覽 PNG 給 KP',
+      '在場景圖上畫熱點，點開是線索卡（也能用 360 度全景圖，玩家轉頭看四周）：可以設「先找到某個線索才出現」與隱藏熱點，玩家有已找到清單與進度；存成離線也能玩的互動 HTML 或分享連結，另有攤開全部線索的總覽 PNG 給 KP',
     sources:
       '[momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕；本站自己的構想，只借「熱區＋解鎖」的想法）',
     attribution:
-      '[momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕，未授權；只借想法）',
+      '[momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕，未授權；只借想法）、360 度場景 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（MIT）',
   },
   'video-anim': {
     readme:
@@ -534,6 +534,42 @@ export const TOOL_DOCS = {
       '把劇本販售頁、線索、角色卡的連結做成有樣式的 QR code：點與三個角的形狀和顏色、漸層、背景、中間放 Logo，產生後自動讀一次確認掃得出來，匯出 PNG、JPEG、WebP、SVG',
     attribution:
       '[kozakdenys/qr-code-styling](https://github.com/kozakdenys/qr-code-styling)（MIT）',
+  },
+  'cipher-maker': {
+    readme:
+      '打一句話做成密碼或符號的道具圖：豬圈密碼、摩斯電碼、點字、旗語、國際信號旗、凱撒、維吉尼亞、數字編碼等 16 種，中文有注音鍵盤、中文電碼、換行抄寫、柵欄與挖洞的格板；附解答、對照表、三層提示與檢算，匯出 PNG、JPEG、WebP、SVG 或整包 ZIP',
+    attribution:
+      '[puzztool/puzztool](https://github.com/puzztool/puzztool)、[puzztool/puzzle-lib](https://github.com/puzztool/puzzle-lib)（MIT）',
+  },
+  jigsaw: {
+    readme:
+      '把地圖、照片或一段文字切成拼片，存成玩家用瀏覽器打開就能拼的 HTML（拖曳、自動接上、旋轉、記住進度、拼好時顯示線索）；方格或不規則的切法、三種接縫、先扣住幾片之後再給；也能存成單片透明 PNG（ZIP）、編號對照與切線 SVG',
+    attribution:
+      '[weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator)（MIT）',
+  },
+  'metro-map': {
+    readme:
+      '虛構城市的捷運與鐵路圖：放站、接線，自動走水平、垂直與 45 度，同一段的線並排、站名自動避開線；轉乘站、支線、環狀線、快車跳站、停用的站；「不存在的車站」與路線只有主持人版看得到；另有車廂路線條、站名牌與搭車查詢，存成 PNG、SVG 或整組 ZIP',
+    attribution:
+      '[fibo3090-code/transit-diagram-studio](https://github.com/fibo3090-code/transit-diagram-studio)、[tnf-inc/metro-map-maker](https://github.com/tnf-inc/metro-map-maker)（都是 MIT）',
+  },
+  'voice-fx': {
+    readme:
+      '用麥克風錄一段話或放一個音檔，變成電話、答錄機、錄音帶、對講機、老收音機、怪物、幽靈、機器人等 17 種聲音，每一項可以微調；某一段可以消音或蓋上雜訊，加底噪、環境音與提示音，存成 MP3 或 WAV；錄音只留在瀏覽器',
+    attribution:
+      '[Inkesk-Dozing/Awaaz](https://github.com/Inkesk-Dozing/Awaaz)（Apache-2.0；沒有用它打包的 rubberband 與 soundtouch）',
+  },
+  'beam-puzzle': {
+    readme:
+      '出一間推鏡子、轉鏡子把光束引到水晶的機關房：三種難度、只能轉／只能推／混著，附陷阱水晶、坑、玻璃與不相干的鏡子；每一題都確認解得開、也沒有少動幾面就過的捷徑；給起始圖、解答圖、空房間、解法步驟與危險的動作，還能做成玩家自己推的 HTML',
+    attribution:
+      '[jl9937/ttrpg-mirror-puzzle-generator](https://github.com/jl9937/ttrpg-mirror-puzzle-generator)（未授權，只參考功能）',
+  },
+  'star-map': {
+    readme:
+      '科幻團的六角格星圖：隨機產生星系、行星、勢力範圍與航線，再逐格修改、搬移、接航線；每個星系可以設定玩家知道多少，分成主持人版與玩家版；單一星系的檔案頁、兩地最快的走法，整組打包成 ZIP（含主持人手冊）；不綁規則',
+    attribution:
+      '[satoru-suzukii/swn-sector-forge](https://github.com/satoru-suzukii/swn-sector-forge)（MIT；沒有沿用 Stars Without Number 的規則內容，字表與文字是本站寫的）',
   },
   'map-fx': {
     readme:
@@ -809,17 +845,17 @@ export const ORDER = {
     'emotion-maker', 'loading-maker', 'foreground-frame', 'scene-transition', 'status-bar', 'cutin',
     'ccfolia-cropper', 'character-select', 'character-editor', 'chat-window', 'message-box',
     'ui-frame', 'portrait-size', 'bg-remover', 'height-board', 'room-zip', 'scenario-text',
-    'table-buttons', 'image-split', 'review-grid', 'crossword', 'scratch-card', 'clue-map',
+    'table-buttons', 'image-split', 'review-grid', 'crossword', 'cipher-maker', 'jigsaw', 'scratch-card', 'clue-map',
     'lock-screen', 'id-ticket',
     'handout-maker', 'card-print', 'pair-maker', 'skill-card', 'ai-fail', 'rank-chart', 'char-chart', 'polaroid',
     'relation-chart', 'family-tree', 'prose-card', 'captcha-card', 'social-post', 'pl-profile',
     'mystery-cast', 'qr-maker', 'color-palette', 'acrylic-goods', 'video-anim', 'gif-combiner', 'music-frame',
-    'ambience-mixer', 'geo-bloom', 'vhs-frame', 'coc-dice', 'coc-sheet', 'coc-npc', 'npc-names',
+    'ambience-mixer', 'voice-fx', 'geo-bloom', 'vhs-frame', 'coc-dice', 'coc-sheet', 'coc-npc', 'npc-names',
     'house-rules', 'grid-maker', 'range-ruler', 'map-editor', 'floor-plan', 'world-map', 'tile-map',
     'combat-tracker', 'explore-turns', 'coc-chase', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',
     'ccfolia-batch', 'char-cutin', 'cross-section', 'jizura', 'fantasy-map', 'anime-rig',
     'coc-typesetter', 'apng-wipe', 'scenario-editor', 'obs-tachie', 'bg-motion', 'screenshot-fx',
-    'map-fx', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',
+    'map-fx', 'metro-map', 'beam-puzzle', 'star-map', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',
     'scenario-timeline', 'pdf-compress', 'variant-manager', 'scenario-cards', 'log-converter',
     'psd-studio', 'textbox', 'battlemap', 'text-fx', 'lyric-fx', 'rpg-screenshot',
   ],

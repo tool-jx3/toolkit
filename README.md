@@ -59,7 +59,13 @@
 [monitacodes](https://github.com/monitacodes) 與
 [ilkkahanninen](https://github.com/ilkkahanninen) 與
 [chihaya369](https://github.com/chihaya369) 與
-[jkfrydendahl](https://github.com/jkfrydendahl) 等人製作的網頁小工具與開源專案為靈感來源的 109 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[jkfrydendahl](https://github.com/jkfrydendahl) 與
+[puzztool](https://github.com/puzztool) 與
+[weevilgenius](https://github.com/weevilgenius) 與
+[fibo3090-code](https://github.com/fibo3090-code) 與
+[Inkesk-Dozing](https://github.com/Inkesk-Dozing) 與
+[jl9937](https://github.com/jl9937) 與
+[satoru-suzukii](https://github.com/satoru-suzukii) 等人製作的網頁小工具與開源專案為靈感來源的 115 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -95,8 +101,10 @@
 | [大圖分割器](https://tool-jx3.github.io/toolkit/tools/image-split/) | 把大地圖、全景背景切成 CCFOLIA 上傳得了的塊（預設每塊 1280 × 720 以內、未滿 1 MB，可以改）：原解析度、拼回去無縫，太大的塊自動切得更細；PNG、JPG、WebP 與 APNG、動態 WebP、GIF 動圖都能切，切之前可以縮放；塊的邊界對齊盤面的格子，列出每塊在盤面上的位置，匯出 ZIP，或讀進房間就拼好的 CCFOLIA 房間 ZIP |
 | [劇本心得九宮格](https://tool-jx3.github.io/toolkit/tools/review-grid/) | 把跑過的劇本做成心得卡片：每格放劇本圖、規則、名稱與作者，選幾個心得標籤，排成九宮格或清單存成 PNG，也能把多人的心得合成比較圖 |
 | [填字遊戲產生器](https://tool-jx3.github.io/toolkit/tools/crossword/) | 從答案清單或一段文字自動排出填字遊戲，當作劇本的謎題道具；匯出題目與解答的 PNG、HTML，或印成一頁 A4 |
+| [密碼與符號謎題](https://tool-jx3.github.io/toolkit/tools/cipher-maker/) | 打一句話做成密碼或符號的道具圖：豬圈密碼、摩斯電碼、點字、旗語、國際信號旗、凱撒、維吉尼亞、數字編碼等 16 種，中文有注音鍵盤、中文電碼、換行抄寫、柵欄與挖洞的格板；附解答、對照表、三層提示與檢算，匯出 PNG、JPEG、WebP、SVG 或整包 ZIP |
+| [拼圖線索](https://tool-jx3.github.io/toolkit/tools/jigsaw/) | 把地圖、照片或一段文字切成拼片，存成玩家用瀏覽器打開就能拼的 HTML（拖曳、自動接上、旋轉、記住進度、拼好時顯示線索）；方格或不規則的切法、三種接縫、先扣住幾片之後再給；也能存成單片透明 PNG（ZIP）、編號對照與切線 SVG |
 | [刮刮卡產生器](https://tool-jx3.github.io/toolkit/tools/scratch-card/) | 做出可以用滑鼠或手指刮開的刮刮卡（隨機圖示、句子或圖片），當劇本的抽獎或謎題道具；輸出不連網也能用的互動網頁或分享連結 |
-| [調查熱點圖](https://tool-jx3.github.io/toolkit/tools/clue-map/) | 在場景圖上畫熱點，點開是線索卡：可以設「先找到某個線索才出現」與隱藏熱點，玩家有已找到清單與進度；存成離線也能玩的互動 HTML 或分享連結，另有攤開全部線索的總覽 PNG 給 KP |
+| [調查熱點圖](https://tool-jx3.github.io/toolkit/tools/clue-map/) | 在場景圖上畫熱點，點開是線索卡（也能用 360 度全景圖，玩家轉頭看四周）：可以設「先找到某個線索才出現」與隱藏熱點，玩家有已找到清單與進度；存成離線也能玩的互動 HTML 或分享連結，另有攤開全部線索的總覽 PNG 給 KP |
 | [鎖定畫面訊息產生器](https://tool-jx3.github.io/toolkit/tools/lock-screen/) | 做一張角色手機的鎖定畫面當 handout：換上桌布、寫下最多 4 則訊息，存成 PNG 或訊息一則一則跳出來的 GIF，也能把手機放在外框照片上 |
 | [證件與票券產生器](https://tool-jx3.github.io/toolkit/tools/id-ticket/) | 做跑團用的證件與票券道具：員工證、學生證、記者證、刑警證、會員卡、偵探執照，SF 的活動證、公民 ID（含機讀區）、執照卡、操作員 ID、通行證，也可以自己排版面，電影票、登機證、車票、收據；正反面、照片（可加網點、抖色）、浮水印與裝飾圖、真的條碼與 QR code、離線的名字產生器、可以匯出的掛繩孔與掛繩，可匯出印刷尺寸（含出血、600 dpi）的 PNG、手機畫面用的數位證件或閃光 GIF |
 | [線索道具產生器](https://tool-jx3.github.io/toolkit/tools/handout-maker/) | 做線索 handout：報紙剪報、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、手機簡訊、電子郵件、古文書・手記，部分文字塗黑、狀態印章、紙張質感、附圖濾鏡；證據資料的演出：發現時／UV・魯米諾／解讀後三種狀態與左右比較、可以拖曳旋轉的證據小物（塗黑條、紅圈、印章、便利貼、血跡、擦掉的血跡、隱形墨水、UV 魔法陣…）、紙張老化、直書（古文書、報紙三段）、簡訊的損壞與收回、撕碎與碎紙機拼圖（VTT 用的透明碎片 ZIP）、現場桌面，匯出 PNG、證據包 ZIP（含 GM 用文字）或直接複製貼到 CCFOLIA |
@@ -121,6 +129,7 @@
 | [GIF 接合器](https://tool-jx3.github.io/toolkit/tools/gif-combiner/) | 把多張 GIF 的影格對齊時間軸排進同一張畫面，拖曳排版後合成一張 GIF |
 | [音樂播放畫面產生器](https://tool-jx3.github.io/toolkit/tools/music-frame/) | 放進封面與音樂，做出跑團 BGM、角色主題曲的「正在播放」畫面：三種版面、聲音視覺化、邊框與隨時間出現的歌詞（LRC／SRT），存成 1920 × 1080 的 PNG 或有聲音的影片 |
 | [環境音混音器](https://tool-jx3.github.io/toolkit/tools/ambience-mixer/) | 把雨聲、風、雷、海浪、營火、時鐘、心跳、遠方的人聲等程式合成的環境音疊成跑團場景的背景聲，也能加自己的音檔；預設組合、分享連結，匯出可以無縫循環的 MP3 或 WAV 放進 CCFOLIA 當 BGM |
+| [錄音道具](https://tool-jx3.github.io/toolkit/tools/voice-fx/) | 用麥克風錄一段話或放一個音檔，變成電話、答錄機、錄音帶、對講機、老收音機、怪物、幽靈、機器人等 17 種聲音，每一項可以微調；某一段可以消音或蓋上雜訊，加底噪、環境音與提示音，存成 MP3 或 WAV；錄音只留在瀏覽器 |
 | [幾何花紋產生器](https://tool-jx3.github.io/toolkit/tools/geo-bloom/) | 一鍵產生從中央的圓長出線條、圓、方形與三角形的幾何花紋，像星座圖、魔法陣或科幻介面：同一個種子畫出同一張，可以加摩斯電碼的環、把種子刻進圖裡再從圖片讀回；調數量、大小、重疊與配色，匯出 PNG 或 SVG |
 | [錄影帶畫面產生器](https://tool-jx3.github.io/toolkit/tools/vhs-frame/) | 把照片做成 VHS 錄影帶或監視器畫面：磨損、掃描線、雜訊與偏色、色調與弧面，左上的 PLAY／REC、播放時間或日期時間碼、錄影機的日期戳記與頻道、兩行字幕（可以分成好幾個場景），映像管的螢光粉遮罩與光暈、更真實的 NTSC 訊號、網路攝影機、MiniDV 或早期 CD-ROM 影片轉錄的方塊雜訊、方塊色與 datamosh、攝影機拍電視的畫面隧道（Screen Loop），可以和原圖左右比較，存成 PNG，或字幕逐字打出、有開場雪花與關機的 GIF、APNG、WebP |
 | [CoC 擲骰工具](https://tool-jx3.github.io/toolkit/tools/coc-dice/) | CoC 7 版的技能檢定（獎勵骰、懲罰骰、自動判定成功等級）與自訂算式擲骰，附擲骰紀錄；另有傷害計算：貼上 BCDice 的結果扣護甲後加總成「:HP-」指令 |
@@ -155,6 +164,9 @@
 | [動態背景產生器](https://tool-jx3.github.io/toolkit/tools/bg-motion/) | 讓背景圖搖晃、拉近拉遠、平移、淡入淡出或轉場，也能套上圖片處理，輸出成 CCFOLIA 可用的 WebP 動態背景；「圖片切換」模式把幾張圖接起來，每張各自設定顯示秒數與切到下一張的效果（約 25 種），匯出 WebP、APNG、GIF |
 | [截圖演出產生器](https://tool-jx3.github.io/toolkit/tools/screenshot-fx/) | 在截圖上畫放大框、螢光筆、塗黑：周圍變暗、框彈出放大、螢光筆畫出來、塗黑揭開或蓋上，背景可以模糊、單色或透明，加上出處，匯出 PNG、APNG 或影片 |
 | [地圖演出產生器](https://tool-jx3.github.io/toolkit/tools/map-fx/) | 在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片 |
+| [路線圖](https://tool-jx3.github.io/toolkit/tools/metro-map/) | 虛構城市的捷運與鐵路圖：放站、接線，自動走水平、垂直與 45 度，同一段的線並排、站名自動避開線；轉乘站、支線、環狀線、快車跳站、停用的站；「不存在的車站」與路線只有主持人版看得到；另有車廂路線條、站名牌與搭車查詢，存成 PNG、SVG 或整組 ZIP |
+| [光束機關](https://tool-jx3.github.io/toolkit/tools/beam-puzzle/) | 出一間推鏡子、轉鏡子把光束引到水晶的機關房：三種難度、只能轉／只能推／混著，附陷阱水晶、坑、玻璃與不相干的鏡子；每一題都確認解得開、也沒有少動幾面就過的捷徑；給起始圖、解答圖、空房間、解法步驟與危險的動作，還能做成玩家自己推的 HTML |
+| [星域圖](https://tool-jx3.github.io/toolkit/tools/star-map/) | 科幻團的六角格星圖：隨機產生星系、行星、勢力範圍與航線，再逐格修改、搬移、接航線；每個星系可以設定玩家知道多少，分成主持人版與玩家版；單一星系的檔案頁、兩地最快的走法，整組打包成 ZIP（含主持人手冊）；不綁規則 |
 | [簡易頭像產生器](https://tool-jx3.github.io/toolkit/tools/icon-maker/) | 從 PNG 立繪做出 1:1 的 TRPG 角色頭像，可加外框、背景、名字（直書或橫書）與 HO 標籤 |
 | [VTT 棋子產生器](https://tool-jx3.github.io/toolkit/tools/token-maker/) | 把立繪、頭像做成 CCFOLIA、Roll20、Foundry 等 VTT 用的圓形棋子：28 種有花紋的外框，頭、角、武器可以出框蓋在外框上（髮絲的半透明邊緣也留得住），名字牌與徽章，畫布可以剛好貼合外框，敵人可以做成編號 1～N 的一組，存成透明背景的 PNG（設定嵌在圖裡，之後可以再開來改） |
 | [跑團紀錄簿](https://tool-jx3.github.io/toolkit/tools/session-log/) | 記錄玩過的團，整理感想、團報與已通關劇本清單；可匯入試算表或團報文字，每一團都能直接送到團報產生器 |
@@ -330,6 +342,12 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `point-map` | [地點關係圖產生器](https://tool-jx3.github.io/toolkit/tools/point-map/) | [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker) |
 | `three-view` | [三視錯視立體產生器](https://tool-jx3.github.io/toolkit/tools/three-view/) | [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu) |
 | `reveal-map` | [地圖揭露台](https://tool-jx3.github.io/toolkit/tools/reveal-map/) | [jkfrydendahl/Hex-Atlas](https://github.com/jkfrydendahl/Hex-Atlas) |
+| `cipher-maker` | [密碼與符號謎題](https://tool-jx3.github.io/toolkit/tools/cipher-maker/) | [puzztool/puzztool](https://github.com/puzztool/puzztool) |
+| `jigsaw` | [拼圖線索](https://tool-jx3.github.io/toolkit/tools/jigsaw/) | [weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator) |
+| `metro-map` | [路線圖](https://tool-jx3.github.io/toolkit/tools/metro-map/) | [fibo3090-code/transit-diagram-studio](https://github.com/fibo3090-code/transit-diagram-studio) |
+| `voice-fx` | [錄音道具](https://tool-jx3.github.io/toolkit/tools/voice-fx/) | [Inkesk-Dozing/Awaaz](https://github.com/Inkesk-Dozing/Awaaz) |
+| `beam-puzzle` | [光束機關](https://tool-jx3.github.io/toolkit/tools/beam-puzzle/) | [jl9937/ttrpg-mirror-puzzle-generator](https://github.com/jl9937/ttrpg-mirror-puzzle-generator) |
+| `star-map` | [星域圖](https://tool-jx3.github.io/toolkit/tools/star-map/) | [satoru-suzukii/swn-sector-forge](https://github.com/satoru-suzukii/swn-sector-forge) |
 
 <!-- tools:rewritten:end -->
 

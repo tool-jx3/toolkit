@@ -3,7 +3,8 @@
  * 一個要先找到掛畫和書桌抽屜才出現（牆後保險箱）、一個隱藏熱點（地毯下的暗格）。文字是本站自己寫的原創內容。
  * 熱點的位置來自 scenes.ts 的 STUDY_SPOTS（和畫面同一份座標）。
  */
-import { type ClueMapState, DEFAULT_LOOK, newSpot, round2, type Spot } from './model';
+import { type ClueMapState, DEFAULT_LOOK, DEFAULT_PANO, newSpot, round2, type Spot } from './model';
+import { CELLAR, faceBox } from './pano';
 import { STUDY_SPOTS } from './scenes';
 
 /** px → %（書房是 1200 × 800） */
@@ -80,6 +81,50 @@ export function sampleState(): ClueMapState {
     intro:
       '雨夜裡，你們被請到這間書房。屋主昨晚離奇失蹤，書房的門卻是從裡面鎖上的。\n點一點房間裡可疑的地方，找出他留下的線索。',
     scene: { kind: 'builtin', id: 'study' },
+    spots,
+    look: { ...DEFAULT_LOOK },
+  };
+}
+
+/** 360 度範例：石造地下室，7 個熱點分布在四面牆與地板（文字是本站寫的） */
+export function panoSampleState(): ClueMapState {
+  const spots: Spot[] = [
+    newSpot('hpdoor1', 'rect', faceBox(CELLAR.door), '木門', {
+      text: '厚重的木門從外面上了鎖。門板下緣有幾道新的刮痕，高度大約到膝蓋。',
+      memo: '門外的守衛每 20 分鐘巡一次。',
+    }),
+    newSpot('hpsign1', 'ellipse', faceBox(CELLAR.sign), '牆上的記號', {
+      text: '一隻睜開的眼睛，顏料是暗紅色的，還有一點黏手。\n\n眼睛看的方向不是門，是對面的牆。',
+      check: '醫學 40%',
+      memo: '是血，不超過半天。',
+    }),
+    newSpot('hpshelf', 'rect', faceBox(CELLAR.shelf), '藥瓶架', {
+      text: '標籤都被撕掉了。只有第二層的灰塵上，留著一個剛被拿走的瓶子的圓印。',
+      check: '偵查 50%',
+    }),
+    newSpot('hpdesk1', 'rect', faceBox(CELLAR.desk), '書桌', {
+      text: '蠟燭還沒燒完。桌上的紙寫滿同一句話：「不要看地板」。',
+    }),
+    newSpot('hpmap01', 'rect', faceBox(CELLAR.map), '手繪地圖', {
+      text: '紅色的叉畫在河的轉彎處，旁邊小小地寫著今天的日期。',
+      locked: true,
+      requires: ['hpsign1'],
+    }),
+    newSpot('hpwind1', 'rect', faceBox(CELLAR.window), '鐵窗', {
+      text: '月光從鐵條之間照進來。窗框外側有一小撮剛翻過的土。',
+    }),
+    newSpot('hphatch', 'rect', faceBox(CELLAR.hatch), '地板的暗門', {
+      text: '拉開鐵環，底下是一道往下的石階，飄上來一股海水的味道。',
+      locked: true,
+      requires: ['hpdesk1'],
+      memo: '通往下一個場景。',
+    }),
+  ];
+  return {
+    title: '醒來的地方',
+    intro: '你在一間石造的地下室醒來。轉頭看看四周。',
+    scene: { kind: 'builtin', id: 'cellar' },
+    pano: { ...DEFAULT_PANO },
     spots,
     look: { ...DEFAULT_LOOK },
   };

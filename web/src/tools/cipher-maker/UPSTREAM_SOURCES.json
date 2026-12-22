@@ -1,0 +1,5 @@
+[
+  { "name": "puzztool/puzzle-lib", "url": "https://github.com/puzztool/puzzle-lib" },
+  { "name": "puzztool/puzztool", "url": "https://github.com/puzztool/puzztool" },
+  { "name": "Unicode Unihan", "url": "https://www.unicode.org/charts/unihan.html" }
+]

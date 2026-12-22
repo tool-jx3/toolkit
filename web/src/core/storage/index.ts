@@ -14,6 +14,7 @@ import { type TemporalState, temporal } from 'zundo';
 import { create, type StoreApi, type UseBoundStore, useStore } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 
+export * from './docTool';
 export * from './idb';
 export * from './pending';
 export * from './pendingHooks';

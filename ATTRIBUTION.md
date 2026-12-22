@@ -60,7 +60,13 @@
 [monitacodes](https://github.com/monitacodes) 與
 [ilkkahanninen](https://github.com/ilkkahanninen) 與
 [chihaya369](https://github.com/chihaya369) 與
-[jkfrydendahl](https://github.com/jkfrydendahl) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[jkfrydendahl](https://github.com/jkfrydendahl) 與
+[puzztool](https://github.com/puzztool) 與
+[weevilgenius](https://github.com/weevilgenius) 與
+[fibo3090-code](https://github.com/fibo3090-code) 與
+[Inkesk-Dozing](https://github.com/Inkesk-Dozing) 與
+[jl9937](https://github.com/jl9937) 與
+[satoru-suzukii](https://github.com/satoru-suzukii) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -150,7 +156,7 @@
 | `polaroid` | 拍立得相框產生器 | [swoonqx／sw-polaroid](https://github.com/swoonqx)（未授權；原作的 repo 2026-12 起不公開，連到作者的 GitHub） | —（新收錄，沒有舊版） |
 | `crossword` | 填字遊戲產生器 | [sotsotssi/text2crossword](https://github.com/sotsotssi/text2crossword)（MIT） | —（新收錄，沒有舊版） |
 | `scratch-card` | 刮刮卡產生器 | [sotsotssi/Scratchcard](https://github.com/sotsotssi/Scratchcard)（未授權） | —（新收錄，沒有舊版） |
-| `clue-map` | 調查熱點圖 | [momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕，未授權；只借想法） | —（新收錄，沒有舊版） |
+| `clue-map` | 調查熱點圖 | [momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕，未授權；只借想法）、360 度場景 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（MIT） | —（新收錄，沒有舊版） |
 | `lock-screen` | 鎖定畫面訊息產生器 | [TEXTSCENE](https://textscene.netlify.app/)（未授權） | —（新收錄，沒有舊版） |
 | `id-ticket` | 證件與票券產生器 | [dearmysn1p3r/DearMySn1p3r_20](https://github.com/dearmysn1p3r/DearMySn1p3r_20)（ID Studio，未授權）、[dearmysn1p3r/DearMySn1p3r_36](https://github.com/dearmysn1p3r/DearMySn1p3r_36)（Ticket Studio，未授權）、[CyberDelaai/sinforge-ui](https://github.com/CyberDelaai/sinforge-ui)（SF 證件，MIT，2026-10） | —（新收錄，沒有舊版） |
 | `relation-chart` | 角色關係圖產生器 | [PaiTei4234／Relationship Chart Maker](https://paitei4234.itch.io/relationshipchartmaker)（CC BY-NC-SA 4.0） | —（新收錄，沒有舊版） |
@@ -196,6 +202,12 @@
 | `point-map` | 地點關係圖產生器 | [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker)（沒有授權條款，只參考 README 寫的功能；程式、畫法、符號、配色、範例本站自己做） | —（新收錄，沒有舊版） |
 | `three-view` | 三視錯視立體產生器 | [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu)（MIT；參考功能與做法，程式照本站的結構自己寫，介面文字、符號、範本、配色本站自己做） | —（新收錄，沒有舊版） |
 | `reveal-map` | 地圖揭露台 | [jkfrydendahl/Hex-Atlas](https://github.com/jkfrydendahl/Hex-Atlas)（MIT；參考功能，程式照本站的結構自己寫，範例地圖、圖示、介面文字本站自己做）；另外只參考 [winddramon/TMW](https://github.com/winddramon/TMW)、[the-lich-king/TRPG-Map-Helper](https://github.com/the-lich-king/TRPG-Map-Helper) 的功能（未授權） | —（新收錄，沒有舊版） |
+| `cipher-maker` | 密碼與符號謎題 | [puzztool/puzztool](https://github.com/puzztool/puzztool)、[puzztool/puzzle-lib](https://github.com/puzztool/puzzle-lib)（MIT） | —（新收錄，沒有舊版） |
+| `jigsaw` | 拼圖線索 | [weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator)（MIT） | —（新收錄，沒有舊版） |
+| `metro-map` | 路線圖 | [fibo3090-code/transit-diagram-studio](https://github.com/fibo3090-code/transit-diagram-studio)、[tnf-inc/metro-map-maker](https://github.com/tnf-inc/metro-map-maker)（都是 MIT） | —（新收錄，沒有舊版） |
+| `voice-fx` | 錄音道具 | [Inkesk-Dozing/Awaaz](https://github.com/Inkesk-Dozing/Awaaz)（Apache-2.0；沒有用它打包的 rubberband 與 soundtouch） | —（新收錄，沒有舊版） |
+| `beam-puzzle` | 光束機關 | [jl9937/ttrpg-mirror-puzzle-generator](https://github.com/jl9937/ttrpg-mirror-puzzle-generator)（未授權，只參考功能） | —（新收錄，沒有舊版） |
+| `star-map` | 星域圖 | [satoru-suzukii/swn-sector-forge](https://github.com/satoru-suzukii/swn-sector-forge)（MIT；沒有沿用 Stars Without Number 的規則內容，字表與文字是本站寫的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -227,7 +239,7 @@
 
 `scratch-card` 照新工具引入流程直接在新框架做：原作沒有授權條款，只照原作的功能、數值與做法（抽籤、塗層、刮開判定和原作相同），程式、介面文字、8 個圖示與彩帶都由本站自做，不載入原作用的 CDN；可以開啟原作的設定檔（JSON）。
 
-`clue-map` 是本站自己的構想：靈感來源 momo102938/MUNgs_click（commit `9de2685`，沒有授權條款）是點角色的部位提高好感度的互動玩具，本站只借「圖上的熱區＋點了有反應＋達成條件才解鎖」的想法，做成跑團用的調查 handout；程式、介面文字、範例與內建場景都由本站自做。互動 HTML 與分享連結的做法和 `scratch-card` 共用（`@/core/interactive`）。
+`clue-map` 是本站自己的構想：靈感來源 momo102938/MUNgs_click（commit `9de2685`，沒有授權條款）是點角色的部位提高好感度的互動玩具，本站只借「圖上的熱區＋點了有反應＋達成條件才解鎖」的想法，做成跑團用的調查 handout；程式、介面文字、範例與內建場景都由本站自做。互動 HTML 與分享連結的做法和 `scratch-card` 共用（`@/core/interactive`）。2026-12-22 加的 360 度場景參考 mpetroff/pannellum（MIT，commit `a5def8b`，授權全文在 `web/src/tools/clue-map/UPSTREAM_LICENSE`）的投影做法改寫，內建的 360 度地下室是本站自己畫的。
 
 `family-tree` 照新工具引入流程直接在新框架做：原作「가계도 편집기」（使用者提供的網頁存檔；網頁上沒有作者、版權或授權的字樣）只照原作的功能、卡片尺寸、排版與拖曳的規則（同樣的家族資料排出和原作相同的位置），程式、介面文字（原作是韓文）、配色、圖示與範例都由本站自做；原作內建的範例是真實的歷史家族，本站沒有沿用，範例是虛構的家族。分兩批（第一批樹的核心、第二批過繼、母系外孫、婚姻連結、框選範圍匯出與本站加的狀態、GM 專用與 PL 版、頭像、SVG），都已上線。
 
@@ -330,6 +342,20 @@
 `three-view`（三視錯視立體產生器）照新工具引入流程直接在新框架做（2026-12-22，使用者看過候選清單後選「修問題跟加新工具」；還沒上線）：參考 [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu)（VoxMitsu Studio 4.0，commit `bde8cc4`，MIT，Copyright (c) 2026 chihaya369，授權全文在 `UPSTREAM_LICENSE`）的功能與做法——三個方向的剪影取交集、補上缺的格子、把離開的零件接成一塊、補實只有稜線相連的地方、一致率（重疊 ÷ 聯集）、表面的圓滑、一面一面看與轉一圈的動作、文字與圖片變成剪影。程式照本站的結構自己寫：補正改成讓三面一致率差多少的平方和最小、接起來改成從最大的一塊長出去、走最不顯眼的路、至少 2 格粗、接不划算的丟掉，著色器與材質、圓滑、玩家的 HTML 的小 WebGL 都是本站自己的。介面文字、18 個符號、3 個範本、配色都是本站自己做的，原作的作例圖、角色與玩樂功能不沿用；多色列印、3MF、FBX、製作套件與印刷檢查沒有做。謎面角度、GM 的備註、答案、解答圖、底座是本站加的。
 
 `reveal-map`（地圖揭露台）照新工具引入流程直接在新框架做（2026-12-22，使用者看過候選清單後選「修問題跟加新工具」；還沒上線）：參考 [jkfrydendahl/Hex-Atlas](https://github.com/jkfrydendahl/Hex-Atlas)（commit `87d130f`，MIT，Copyright (c) 2026 Jesper Frydendahl，授權全文在 `UPSTREAM_LICENSE`）的功能——把格子對齊匯入的地圖（拖曳、大小、位移、平頂與尖頂）、點一格揭開或蓋住、隊伍的棋子移動時自動揭開並同一步復原、量兩格的距離、標記（圖示、名字、備註）、備份檔、發現別的分頁存過——程式照本站的結構自己寫：揭開的範圍改成一張遮罩（不綁格子，圓刷、方塊、多邊形、房間都能用）、另開的玩家視窗與「沒揭開的像素不送出去」的做法、好幾張地圖、方格、黑畫面、匯出都是本站加的；六角格的幾何用本站的 `core/grid`。原作的範例地圖（The Alder Coast）、介面文字、配色、標記的字元沒有沿用，本站的範例地圖、10 個標記圖示與隊伍的棋子是程式畫的。另外只參考 [winddramon/TMW](https://github.com/winddramon/TMW)（commit `8b5f1c9`）與 [the-lich-king/TRPG-Map-Helper](https://github.com/the-lich-king/TRPG-Map-Helper)（commit `a75ae87`）說明檔裡的功能（兩個都沒有授權條款，沒有讀程式，也沒有沿用任何東西）。
+
+`cipher-maker` 照新工具引入流程直接在新框架做（2026-12-22，使用者從候選清單選「都加入」）：摩斯、點字、豬圈、旗語、信號旗、電話按鍵的對照，凱撒、維吉尼亞、Autokey 的規則參考 [puzztool/puzzle-lib](https://github.com/puzztool/puzzle-lib)（commit `9bf1686`，MIT）與 [puzztool/puzztool](https://github.com/puzztool/puzztool)（commit `aec640b`，MIT）改寫，授權全文在 `UPSTREAM_LICENSE`；中文電碼整理自 Unicode 的 Unihan 資料（Unicode License V3）。符號的圖是本站自己畫的。
+
+`jigsaw` 同一批（2026-12-22）：分片、凸榫與幾何檢查的流程參考 [weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator)（commit `85479f4`，MIT，授權全文在 `UPSTREAM_LICENSE`），切割與玩家拼的畫面由本站自己寫。
+
+`metro-map` 同一批（2026-12-22）：功能與操作參考 [fibo3090-code/transit-diagram-studio](https://github.com/fibo3090-code/transit-diagram-studio)（commit `bfdf7a5`，MIT）與 [tnf-inc/metro-map-maker](https://github.com/tnf-inc/metro-map-maker)（commit `da37890`，MIT），授權全文在 `UPSTREAM_LICENSE`；走線、並排與站名避讓的演算法由本站自己寫。
+
+`voice-fx` 同一批（2026-12-22）：效果的種類與數值範圍參考 [Inkesk-Dozing/Awaaz](https://github.com/Inkesk-Dozing/Awaaz)（commit `7c79064`，Apache-2.0，授權全文在 `UPSTREAM_LICENSE`）改寫成離線處理。沒有使用它打包的 Rubber Band（GPL）與 soundtouchjs（LGPL），變調由本站自己寫。
+
+`beam-puzzle` 同一批（2026-12-22）：點子來自 [jl9937/ttrpg-mirror-puzzle-generator](https://github.com/jl9937/ttrpg-mirror-puzzle-generator)（commit `6bd4124`，沒有授權條款：只參考功能）。出題的演算法、圖案與文字全部由本站自己做。
+
+`star-map` 同一批（2026-12-22）：功能與編輯方式參考 [satoru-suzukii/swn-sector-forge](https://github.com/satoru-suzukii/swn-sector-forge)（commit `83062e8`，MIT，授權全文在 `UPSTREAM_LICENSE`）。沒有沿用 Stars Without Number 的規則內容與原作的字表；星、行星、勢力與傳聞的文字全部由本站自己寫。
+
+`clue-map` 的 360 度場景（2026-12-22）參考 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（commit `a5def8b`，MIT，授權全文在 `UPSTREAM_LICENSE`）：等距柱狀圖投影到畫面、熱點換算位置的做法參考它改寫，其他由本站自己寫，內建的地下室也是本站畫的。
 
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 
