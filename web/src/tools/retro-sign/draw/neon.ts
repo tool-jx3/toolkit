@@ -37,6 +37,7 @@ import {
   spread,
   stamp,
   strokeBox,
+  type Work,
 } from './kit';
 import { drawBolt, type Spot, weatherMetal } from './metal';
 import { rand } from './noise';
@@ -432,7 +433,7 @@ export function neon(job: Job): Piece {
   return {
     bounds: box,
     reach,
-    make: () => {
+    *make() {
       const ink = hexRgb(look.colors.ink);
       const trim = hexRgb(look.colors.trim);
       const width = tubeWidth(face.name);
@@ -470,7 +471,9 @@ export function neon(job: Job): Piece {
       for (const t of cold) drawCold(tubeSheet, t);
       for (const t of cold) drawFittings(tubeSheet, t, job.seed);
       const base =
-        back === 'board' ? drawBoard(job, box, look.colors.ground) : drawLattice(job, box, face);
+        back === 'board'
+          ? yield* drawBoard(job, box, look.colors.ground)
+          : yield* drawLattice(job, box, face);
       const { ctx } = base;
       ctx.save();
       ctx.translate(box.x, box.y);
@@ -493,7 +496,7 @@ export function neon(job: Job): Piece {
           back === 'board' ? { art: base, lift: 14, thick: 14 } : { art: base, lift: 22 },
           { art: tubeSheet, lift: back === 'board' ? 0 : 34, out: 36 },
         ],
-        light: (circuits) => {
+        *light(circuits) {
           const area = inset(box, -reach);
           const lits: Lit[] = [];
           const halos: Lit[] = [];
@@ -508,7 +511,7 @@ export function neon(job: Job): Piece {
             for (const t of mine) strokeAll(plain.ctx, t.strokes, t.width * 1.2, rgbCss(t.color));
             halos.push({
               circuit: c.id,
-              art: halo(
+              art: yield* halo(
                 [plain],
                 area,
                 [
@@ -551,7 +554,7 @@ export function neon(job: Job): Piece {
 }
 
 /** 烤漆的鐵底板，四邊折起來 */
-function drawBoard(job: Job, b: Box, ground: string): Sheet {
+function* drawBoard(job: Job, b: Box, ground: string): Work<Sheet> {
   const s = sheet(b, job.k);
   const { ctx } = s;
   const c = hexRgb(ground);
@@ -574,7 +577,7 @@ function drawBoard(job: Job, b: Box, ground: string): Sheet {
     [b.w - 17, b.h - 17],
     [17, b.h - 17],
   ].map(([x, y]) => ({ x: b.x + x, y: b.y + y, r: 5.5 }));
-  weatherMetal(s, {
+  yield* weatherMetal(s, {
     box: b,
     radius: 12,
     holes,
@@ -590,7 +593,7 @@ function drawBoard(job: Job, b: Box, ground: string): Sheet {
 }
 
 /** 只有架子：角鐵焊的外框，字後面幾根橫桿，字與字之間幾根直桿 */
-function drawLattice(job: Job, b: Box, face: { nameBox: Box; name: TextBlock }): Sheet {
+function* drawLattice(job: Job, b: Box, face: { nameBox: Box; name: TextBlock }): Work<Sheet> {
   const s = sheet(b, job.k);
   const { ctx } = s;
   const bar = (x: number, y: number, w: number, h: number) => {
@@ -622,7 +625,7 @@ function drawLattice(job: Job, b: Box, face: { nameBox: Box; name: TextBlock }):
     [b.w - 7, b.h - 7],
     [7, b.h - 7],
   ].map(([x, y]) => ({ x: b.x + x, y: b.y + y, r: 4.6 }));
-  weatherMetal(s, {
+  yield* weatherMetal(s, {
     box: b,
     radius: 0,
     holes,

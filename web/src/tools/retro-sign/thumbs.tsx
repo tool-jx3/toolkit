@@ -4,8 +4,8 @@ import { LoopThumb } from '@/ui';
 import type { Canvas } from './draw/kit';
 import type { Doc, Kind } from './model';
 import { SAMPLES } from './samples';
-import { buildScene, paintFrame, planScene } from './scene';
-import { lettersOf, stillLevels } from './session';
+import { Painter, paintSteps, planScene, type Scene } from './scene';
+import { lettersOf, run, stillLevels } from './session';
 
 const W = 320;
 const H = 180;
@@ -26,7 +26,9 @@ async function draw(d: Doc, close: boolean): Promise<Canvas> {
     W / H,
     close,
   );
-  return paintFrame(buildScene(plan, W / plan.width), stillLevels);
+  const never = () => false;
+  const scene = await run(new Painter().steps(plan, W / plan.width), never);
+  return (await run(paintSteps(scene as Scene, stillLevels), never)) as Canvas;
 }
 
 function request(id: string): Promise<void> {

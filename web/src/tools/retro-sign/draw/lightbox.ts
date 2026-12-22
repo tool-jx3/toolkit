@@ -22,6 +22,7 @@ import {
   spread,
   stamp,
   toEmission,
+  type Work,
 } from './kit';
 import { drawBolt, type Spot, weatherMetal } from './metal';
 import { grain, rand } from './noise';
@@ -127,13 +128,13 @@ function printFace(job: Job, look: AcrylicLook, b: Box, layout: FaceLayout, s: S
 }
 
 /** 壓克力的面（b 是整個壓克力）。radius 是角的圓度 */
-export function drawAcrylic(
+export function* drawAcrylic(
   job: Job,
   look: AcrylicLook,
   b: Box,
   layout: FaceLayout,
   cells: readonly Cell[],
-): Sheet {
+): Work<Sheet> {
   const { k, seed } = job;
   const s = sheet(b, k);
   printFace(job, look, b, layout, s);
@@ -145,7 +146,7 @@ export function drawAcrylic(
   const run = grain(seed, 72, { size: 40, sy: 18 });
   const fine = grain(seed, 73, { size: 11 });
   const [n1, n2, n3] = [0, 1, 2].map(() => new Float32Array(s.w));
-  shade(s, (r) => {
+  yield* shade(s, (r) => {
     cloud(n1, r.n, r.x, r.y, r.step);
     run(n2, r.n, r.x, r.y, r.step);
     fine(n3, r.n, r.x, r.y, r.step);
@@ -331,8 +332,9 @@ export function backlight(
 }
 
 /** 燈箱照到外面的光：面的顏色 × 裡面的光，往外散 */
-export function boxHalos(face: Sheet, lits: readonly Lit[], area: Box, k: number): Lit[] {
-  return lits.map((l) => {
+export function* boxHalos(face: Sheet, lits: readonly Lit[], area: Box, k: number): Work<Lit[]> {
+  const out: Lit[] = [];
+  for (const l of lits) {
     const lit = sheet(
       { x: face.px / face.k, y: face.py / face.k, w: face.w / face.k, h: face.h / face.k },
       l.art.k,
@@ -340,9 +342,9 @@ export function boxHalos(face: Sheet, lits: readonly Lit[], area: Box, k: number
     spread(lit, face);
     spread(lit, l.art, 'multiply');
     toEmission(lit);
-    return {
+    out.push({
       circuit: l.circuit,
-      art: halo(
+      art: yield* halo(
         [lit],
         area,
         [
@@ -352,12 +354,19 @@ export function boxHalos(face: Sheet, lits: readonly Lit[], area: Box, k: number
         ],
         k,
       ),
-    };
-  });
+    });
+  }
+  return out;
 }
 
 /** 鐵框（中間挖空） */
-export function drawFrame(job: Job, b: Box, width: number, tone: string, radius = 10): Sheet {
+export function* drawFrame(
+  job: Job,
+  b: Box,
+  width: number,
+  tone: string,
+  radius = 10,
+): Work<Sheet> {
   const s = sheet(b, job.k);
   const { ctx } = s;
   const [r, g, bl] = hexRgb(tone);
@@ -428,7 +437,7 @@ export function drawFrame(job: Job, b: Box, width: number, tone: string, radius 
     [w - e / 2, h - e / 2],
     [e / 2, h - e / 2],
   ].map(([dx, dy]) => ({ x: x + dx, y: y + dy, r: 4.2 }));
-  weatherMetal(s, {
+  yield* weatherMetal(s, {
     box: b,
     radius,
     holes,
@@ -455,10 +464,10 @@ export function lightbox(job: Job): Piece {
   return {
     bounds: outer,
     reach,
-    make: () => {
+    *make() {
       const cells = lampCells(face, inner, look.vertical, letterCount(job.text.name));
-      const acrylic = drawAcrylic(job, look, inner, face, cells);
-      const frame = drawFrame(job, outer, FRAME, '#8d9391');
+      const acrylic = yield* drawAcrylic(job, look, inner, face, cells);
+      const frame = yield* drawFrame(job, outer, FRAME, '#8d9391');
       /* 框的影子要包住整個箱子：先墊一塊實心的 */
       const back = sheet(outer, job.k);
       fillBox(back.ctx, outer, 10, '#2c2a26');
@@ -475,7 +484,7 @@ export function lightbox(job: Job): Piece {
   };
 }
 
-function glowOf(
+function* glowOf(
   acrylic: Sheet,
   inner: Box,
   outer: Box,
@@ -484,10 +493,10 @@ function glowOf(
   vertical: boolean,
   reach: number,
   k: number,
-): Glow {
+): Work<Glow> {
   const lits = backlight(inner, cells, circuits, vertical, k);
   return {
     through: { part: 0, lits },
-    halos: boxHalos(acrylic, lits, inset(outer, -reach), k),
+    halos: yield* boxHalos(acrylic, lits, inset(outer, -reach), k),
   };
 }

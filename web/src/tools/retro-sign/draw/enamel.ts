@@ -14,6 +14,7 @@ import {
   shade,
   sheet,
   strokeBox,
+  type Work,
 } from './kit';
 import { drawBolt, type Spot, weatherMetal } from './metal';
 import { grain } from './noise';
@@ -38,7 +39,7 @@ export function plateLayout(job: Job, look: PlateLook) {
 }
 
 /** 鐵板的正面（琺瑯招牌、側掛的鐵板共用） */
-export function drawPlate(job: Job, look: PlateLook, at: { x: number; y: number }): Sheet {
+export function* drawPlate(job: Job, look: PlateLook, at: { x: number; y: number }): Work<Sheet> {
   const { k, seed } = job;
   const { face, box: size } = plateLayout(job, look);
   const b: Box = { ...size, x: at.x, y: at.y };
@@ -89,9 +90,9 @@ export function drawPlate(job: Job, look: PlateLook, at: { x: number; y: number 
       : []),
   ].map(([x, y]) => ({ x: b.x + x, y: b.y + y, r: look.mount === 'hole' ? 6.4 : 8 }));
 
-  glaze(s, b, radius, seed);
+  yield* glaze(s, b, radius, seed);
   const chip = job.wear('chip');
-  weatherMetal(s, {
+  yield* weatherMetal(s, {
     box: b,
     radius,
     holes,
@@ -102,16 +103,16 @@ export function drawPlate(job: Job, look: PlateLook, at: { x: number; y: number 
     stain: job.wear('stain'),
     coat: 'enamel',
   });
-  shine(s, b, radius, seed, 1 - 0.75 * job.wear('fade'));
+  yield* shine(s, b, radius, seed, 1 - 0.75 * job.wear('fade'));
   for (const h of holes) drawBolt(s, h, look.mount, job.wear('rust'), seed);
   return s;
 }
 
 /** 釉面：燒出來的不均勻、捲邊的亮暗 */
-function glaze(s: Sheet, b: Box, radius: number, seed: number): void {
+function* glaze(s: Sheet, b: Box, radius: number, seed: number): Work<void> {
   const uneven = grain(seed, 61, { size: 190 });
   const n = new Float32Array(s.w);
-  shade(s, (r) => {
+  yield* shade(s, (r) => {
     uneven(n, r.n, r.x, r.y, r.step);
     for (let i = 0, p = r.at; i < r.n; i++, p += 4) {
       if (r.data[p + 3] === 0) continue;
@@ -133,11 +134,11 @@ function glaze(s: Sheet, b: Box, radius: number, seed: number): void {
 }
 
 /** 反光：上面一條天光、左上一塊窗戶的倒影；釉面不完全平，倒影會歪。生鏽的地方不反光。 */
-function shine(s: Sheet, b: Box, radius: number, seed: number, amount: number): void {
+function* shine(s: Sheet, b: Box, radius: number, seed: number, amount: number): Work<void> {
   const wave = grain(seed, 62, { size: 900 });
   const n = new Float32Array(s.w);
   const span = Math.min(b.w, b.h);
-  shade(s, (r) => {
+  yield* shade(s, (r) => {
     wave(n, r.n, r.x, r.y, r.step);
     for (let i = 0, p = r.at; i < r.n; i++, p += 4) {
       if (r.data[p + 3] === 0) continue;
@@ -174,6 +175,8 @@ export function enamel(job: Job): Piece {
   return {
     bounds: box,
     reach: 0,
-    make: () => ({ parts: [{ art: drawPlate(job, look, box), lift: 7, thick: 3 }] }),
+    *make() {
+      return { parts: [{ art: yield* drawPlate(job, look, box), lift: 7, thick: 3 }] };
+    },
   };
 }

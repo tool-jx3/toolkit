@@ -7,6 +7,7 @@ import { drawPatches, patchesIn } from './cloth';
 import { drawIcon } from './face';
 import type { Job, Lit, Piece } from './job';
 import {
+  BAND,
   type Box,
   clamp01,
   halo,
@@ -21,6 +22,7 @@ import {
   sheet,
   spread,
   toEmission,
+  type Work,
 } from './kit';
 import { grain } from './noise';
 
@@ -163,7 +165,7 @@ interface Rolled {
 }
 
 /** 把攤平的紙捲成燈籠：同時算出不亮與亮著的樣子 */
-function roll(job: Job, p: Paper, n: number): Rolled {
+function* roll(job: Job, p: Paper, n: number): Work<Rolled> {
   const { k, seed } = job;
   const { ground, ink } = job.doc.looks.lantern.colors;
   const { box: b } = p;
@@ -195,6 +197,7 @@ function roll(job: Job, p: Paper, n: number): Rolled {
   const step = 1 / k;
   const mid = b.x + b.w / 2;
   for (let row = 0; row < cold.h; row++) {
+    if (row % BAND === 0) yield;
     const y = (cold.py + row + 0.5) * step;
     const x0 = (cold.px + 0.5) * step;
     wrinkle(n1, cold.w, x0, y, step);
@@ -365,8 +368,9 @@ export function lantern(job: Job): Piece {
   return {
     bounds: plan.bounds,
     reach,
-    make: () => {
-      const rolled = plan.papers.map((p, i) => roll(job, p, i));
+    *make() {
+      const rolled: Rolled[] = [];
+      for (const [i, p] of plan.papers.entries()) rolled.push(yield* roll(job, p, i));
       const cold = sheet(plan.bounds, job.k);
       const { ctx } = cold;
       for (const r of rolled)
@@ -419,7 +423,7 @@ export function lantern(job: Job): Piece {
           { art: cold, lift: 44 },
           { art: fittings, lift: 40 },
         ],
-        light: (circuits) => {
+        *light(circuits) {
           const lits: Lit[] = [];
           const halos: Lit[] = [];
           for (const c of circuits) {
@@ -440,7 +444,7 @@ export function lantern(job: Job): Piece {
             toEmission(source);
             halos.push({
               circuit: c.id,
-              art: halo(
+              art: yield* halo(
                 [source],
                 inset(plan.bounds, -reach),
                 [

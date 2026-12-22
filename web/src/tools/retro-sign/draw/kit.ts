@@ -4,6 +4,23 @@
  */
 import { makeCanvas } from '@/core/image';
 
+/**
+ * 可以分段做的工作：做一小段就 yield 一次，畫的人（預覽、匯出）決定要不要停下來讓頁面處理輸入。
+ * 停在哪裡都不影響結果：每一段算的東西和一次做完的一樣。
+ */
+export type Work<T> = Generator<void, T>;
+
+/** 一次做完，不停 */
+export function finish<T>(work: Work<T>): T {
+  for (;;) {
+    const r = work.next();
+    if (r.done) return r.value;
+  }
+}
+
+/** 逐列算的時候，每幾列 yield 一次 */
+export const BAND = 24;
+
 export type Canvas = HTMLCanvasElement | OffscreenCanvas;
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
@@ -157,10 +174,11 @@ export interface PixelRow {
 }
 
 /** 一列一列改像素：讀出來、改、寫回去 */
-export function shade(s: Sheet, paint: (row: PixelRow) => void): void {
+export function* shade(s: Sheet, paint: (row: PixelRow) => void): Work<void> {
   const img = s.ctx.getImageData(0, 0, s.w, s.h);
   const step = 1 / s.k;
-  for (let row = 0; row < s.h; row++)
+  for (let row = 0; row < s.h; row++) {
+    if (row % BAND === 0) yield;
     paint({
       data: img.data,
       at: row * s.w * 4,
@@ -170,6 +188,8 @@ export function shade(s: Sheet, paint: (row: PixelRow) => void): void {
       step,
       row,
     });
+  }
+  yield;
   s.ctx.putImageData(img, 0, 0);
 }
 
@@ -319,12 +339,12 @@ export function toEmission(s: Sheet): void {
  * 光暈：把圖層的顏色往外散開，放進 area 大小的低解析度圖層（預乘的顏色，透明處沒有黑邊）。
  * parts＝幾層不同半徑（單位）與強度；結果的顏色是散開後的顏色、不透明度是光的強度。
  */
-export function halo(
+export function* halo(
   sources: readonly Sheet[],
   area: Box,
   parts: readonly { r: number; gain: number }[],
   k: number,
-): Sheet {
+): Work<Sheet> {
   /* 半徑小的算得細一點：最小的那一層決定解析度，但不超過每單位 0.4 px */
   const small = Math.min(k, 0.4, 3 / Math.min(...parts.map((p) => p.r)));
   const base = sheet(area, small);
@@ -347,6 +367,7 @@ export function halo(
     /* 半徑大的先縮小再模糊：看不出差別，快很多 */
     const f = Math.max(1, Math.floor((r * small) / 1.7 / 3));
     for (let c = 0; c < 4; c++) {
+      yield;
       const q =
         f > 1 ? shrinkField(from[c], base.w, base.h, f) : { data: from[c], w: base.w, h: base.h };
       const b = blurField(q.data, q.w, q.h, (r * small) / 1.7 / f);

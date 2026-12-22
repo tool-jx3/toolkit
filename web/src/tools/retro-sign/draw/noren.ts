@@ -15,6 +15,7 @@ import { drawPatches, type Patch, patchesIn } from './cloth';
 import { drawIcon } from './face';
 import type { Job, Piece } from './job';
 import {
+  BAND,
   type Box,
   clamp01,
   fillBox,
@@ -232,7 +233,7 @@ export function noren(job: Job): Piece {
   return {
     bounds: { x: -OVER, y: -HANG - POLE, w: p.w + OVER * 2, h: p.h + HANG + POLE + swing },
     reach: 0,
-    make: () => {
+    *make() {
       const { k, seed } = job;
       const area: Box = { x: -34, y: 0, w: p.w + 68, h: p.h + swing };
       const patches = patchesIn({ x: 0, y: 0, w: p.w, h: p.h }, seed, job.wear('patch'), 5);
@@ -262,6 +263,7 @@ export function noren(job: Job): Piece {
       const [n1, n2, n3, n4] = [0, 1, 2, 3].map(() => new Float32Array(s.w));
       const step = 1 / k;
       for (let row = 0; row < s.h; row++) {
+        if (row % BAND === 0) yield;
         const y = (s.py + row + 0.5) * step;
         const x0 = (s.px + 0.5) * step;
         fibre(n1, s.w, x0, y, step);

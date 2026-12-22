@@ -4,11 +4,11 @@ import { safeFileName, zipFiles } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import { type AnimationSource, exportAnimation } from '@/core/timeline';
 import type { ExportContext, ExportOutput, ExportSettings } from '@/ui';
-import type { Canvas } from './draw/kit';
+import type { Canvas, Work } from './draw/kit';
 import { flickers } from './lamps';
 import { type Doc, TIMES } from './model';
-import { buildScene, paintFrame, planScene, type Scene, type ScenePlan } from './scene';
-import { FrameBook, flickerIds, lettersOf, motionLevels, stillLevels } from './session';
+import { Painter, paintSteps, planScene, type ScenePlan } from './scene';
+import { FrameBook, flickerIds, lettersOf, motionLevels, run, stillLevels } from './session';
 import { S } from './strings';
 
 /** 寬 × 高 × 格數的上限 */
@@ -31,8 +31,23 @@ async function planOf(d: Doc): Promise<ScenePlan> {
 
 const pause = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
-export async function stillPicture(d: Doc, scale: number): Promise<Canvas> {
-  return paintFrame(buildScene(await planOf(d), scale), stillLevels);
+/** 分段做；取消時丟出「已取消」 */
+async function through<T>(work: Work<T>, signal?: AbortSignal | null): Promise<T> {
+  const r = await run(work, () => !!signal?.aborted);
+  throwIfAborted(signal);
+  return r as T;
+}
+
+function* picture(plan: ScenePlan, scale: number): Work<Canvas> {
+  return yield* paintSteps(yield* new Painter().steps(plan, scale), stillLevels);
+}
+
+export async function stillPicture(
+  d: Doc,
+  scale: number,
+  signal?: AbortSignal | null,
+): Promise<Canvas> {
+  return through(picture(await planOf(d), scale), signal);
 }
 
 async function three(d: Doc, scale: number, ctx: ExportContext): Promise<ExportOutput> {
@@ -42,7 +57,7 @@ async function three(d: Doc, scale: number, ctx: ExportContext): Promise<ExportO
     ctx.onProgress(i / TIMES.length, S.exp.drawing(S.place.times[time]));
     await pause();
     throwIfAborted(ctx.signal);
-    const c = await stillPicture({ ...d, time }, scale);
+    const c = await stillPicture({ ...d, time }, scale, ctx.signal);
     size = { width: c.width, height: c.height };
     const blob = await canvasToBlob(c, 'image/png');
     files.push({
@@ -59,21 +74,31 @@ async function three(d: Doc, scale: number, ctx: ExportContext): Promise<ExportO
 }
 
 /** 動圖：先在輸出的大小畫好每一種亮度，一格一格照節奏換 */
-export function motionSource(d: Doc, plan: ScenePlan, scale: number): AnimationSource {
-  let scene: Scene | null = null;
+export function motionSource(
+  d: Doc,
+  plan: ScenePlan,
+  scale: number,
+  signal?: AbortSignal | null,
+): AnimationSource {
   let book: FrameBook | null = null;
   const levels = motionLevels(d);
+  const open = async (): Promise<FrameBook> => {
+    book ??= new FrameBook(await through(new Painter().steps(plan, scale), signal), flickerIds(d));
+    return book;
+  };
   return {
     width: plan.width,
     height: plan.height,
     duration: d.motion.seconds,
     loop: true,
     stillTime: 0,
-    render: (c, t) => {
-      scene ??= buildScene(plan, scale);
-      book ??= new FrameBook(scene, flickerIds(d));
+    prepare: async () => {
+      await open();
+    },
+    render: async (c, t) => {
+      const frame = await through((await open()).steps(levels(t)), signal);
       c.setTransform(1, 0, 0, 1, 0, 0);
-      c.drawImage(book.at(levels(t)), 0, 0);
+      c.drawImage(frame, 0, 0);
     },
   };
 }
@@ -88,7 +113,7 @@ export async function exportAs(
   if (!isMoving(set.format)) {
     ctx.onProgress(0.1, S.exp.drawing(''));
     await pause();
-    const c = await stillPicture(d, set.scale);
+    const c = await stillPicture(d, set.scale, ctx.signal);
     return {
       blob: await canvasToBlob(c, 'image/png'),
       fileName: `${fileBase(d)}_${S.place.times[d.time]}.png`,
@@ -98,7 +123,7 @@ export async function exportAs(
     };
   }
   if (!flickers(d)) throw new Error(S.exp.noMotion);
-  const r = await exportAnimation(motionSource(d, await planOf(d), set.scale), {
+  const r = await exportAnimation(motionSource(d, await planOf(d), set.scale, ctx.signal), {
     format: set.format as 'apng' | 'webp' | 'gif',
     fps: set.fps,
     plays: set.plays,

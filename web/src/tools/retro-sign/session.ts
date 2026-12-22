@@ -5,13 +5,13 @@
 import { useEffect, useRef } from 'react';
 import { findGoogleFont } from '@/core/fonts';
 import type { ToastOptions } from '@/ui';
-import type { Canvas } from './draw/kit';
+import { type Canvas, finish, type Work } from './draw/kit';
 import { tooDense } from './draw/neon';
 import { flickerPlan, levelAt, STILL_LEVEL } from './flicker';
 import { type FontReport, prepareLetters, TUBE_FONT } from './fonts';
 import { flickers } from './lamps';
 import type { Doc, FontRef } from './model';
-import { type Levels, Painter, paintFrame, planScene, type Scene, type ScenePlan } from './scene';
+import { type Levels, Painter, paintFrame, paintSteps, planScene, type Scene } from './scene';
 import { docNow, type FontNote, useDoc, useSession } from './store';
 import { typedRows } from './text';
 
@@ -103,10 +103,15 @@ export class FrameBook {
   ) {}
 
   at(levels: Levels): Canvas {
+    return finish(this.steps(levels));
+  }
+
+  /** 同 at，一層一層讓出 */
+  *steps(levels: Levels): Work<Canvas> {
     const key = this.ids.map(levels).join();
     let c = this.frames.get(key);
     if (!c) {
-      c = paintFrame(this.scene, levels);
+      c = yield* paintSteps(this.scene, levels);
       this.frames.set(key, c);
       if (this.frames.size > this.most)
         this.frames.delete(this.frames.keys().next().value as string);
@@ -124,6 +129,22 @@ export const flickerIds = (d: Doc): number[] =>
 
 const breathe = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
+/** 連續做多久就停下來讓頁面處理一次輸入（ms） */
+const SLICE = 40;
+
+/** 分段做：stop() 變成 true 時丟掉剩下的，回傳 null */
+export async function run<T>(work: Work<T>, stop: () => boolean): Promise<T | null> {
+  let from = performance.now();
+  for (;;) {
+    const r = work.next();
+    if (r.done) return r.value;
+    if (performance.now() - from < SLICE) continue;
+    await breathe();
+    if (stop()) return null;
+    from = performance.now();
+  }
+}
+
 const drafter = new Painter();
 const finisher = new Painter();
 let shown: Scene | null = null;
@@ -131,21 +152,6 @@ export const sceneNow = (): Scene | null => shown;
 
 /** 影響畫面的設定（一輪幾秒、減少閃爍只影響動圖） */
 const lookKey = (d: Doc): string => JSON.stringify({ ...d, motion: null });
-
-async function drive(
-  painter: Painter,
-  plan: ScenePlan,
-  scale: number,
-  alive: () => boolean,
-): Promise<Scene | null> {
-  const it = painter.steps(plan, scale);
-  for (;;) {
-    const r = it.next();
-    if (r.done) return r.value;
-    await breathe();
-    if (!alive()) return null;
-  }
-}
 
 export function show(canvas: HTMLCanvasElement, frame: Canvas): void {
   if (canvas.width !== frame.width || canvas.height !== frame.height) {
@@ -163,13 +169,14 @@ export function useSignPreview(canvas: { current: HTMLCanvasElement | null }): v
   const doc = useDoc((s) => s.data);
   const ready = useSession((s) => s.ready);
   const playing = useSession((s) => s.playing);
-  const run = useRef(0);
+  const turn = useRef(0);
   const key = lookKey(doc);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: key 包含所有會影響畫面的設定
   useEffect(() => {
-    const id = ++run.current;
-    const alive = () => id === run.current && !!canvas.current;
+    const id = ++turn.current;
+    const alive = () => id === turn.current && !!canvas.current;
+    const gone = () => !alive();
     useSession.setState({ ready: false });
     const work = async () => {
       const d = docNow();
@@ -184,17 +191,19 @@ export function useSignPreview(canvas: { current: HTMLCanvasElement | null }): v
         },
       });
       if (!finisher.warm(plan, FULL)) {
-        const draft = await drive(drafter, plan, DRAFT, alive);
+        const draft = await run(drafter.steps(plan, DRAFT), gone);
         if (!draft || !canvas.current) return;
         show(canvas.current, paintFrame(draft, stillLevels));
         await new Promise((r) => setTimeout(r, PAUSE));
         if (!alive()) return;
       }
       const t0 = performance.now();
-      const scene = await drive(finisher, plan, FULL, alive);
-      if (!scene || !canvas.current) return;
+      const scene = await run(finisher.steps(plan, FULL), gone);
+      if (!scene) return;
       const t1 = performance.now();
-      show(canvas.current, paintFrame(scene, stillLevels));
+      const frame = await run(paintSteps(scene, stillLevels), gone);
+      if (!frame || !canvas.current) return;
+      show(canvas.current, frame);
       shown = scene;
       useSession.setState({
         ready: true,
@@ -207,7 +216,7 @@ export function useSignPreview(canvas: { current: HTMLCanvasElement | null }): v
       if (alive()) useSession.setState({ failed: true });
     });
     return () => {
-      run.current++;
+      turn.current++;
     };
   }, [key, canvas]);
 

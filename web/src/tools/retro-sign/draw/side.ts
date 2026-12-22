@@ -5,7 +5,18 @@
 import { type Colors, letterCount } from '../model';
 import { drawPlate, type PlateLook, plateLayout } from './enamel';
 import type { Job, Part, Piece } from './job';
-import { type Box, fillBox, hexRgb, inset, linear, rgbCss, type Sheet, sheet, stamp } from './kit';
+import {
+  type Box,
+  fillBox,
+  hexRgb,
+  inset,
+  linear,
+  rgbCss,
+  type Sheet,
+  sheet,
+  stamp,
+  type Work,
+} from './kit';
 import {
   type AcrylicLook,
   acrylicLayout,
@@ -78,7 +89,7 @@ function bar(s: Sheet, ax: number, ay: number, bx: number, by: number, t: number
 }
 
 /** 鐵臂、壁座、斜撐 */
-function drawIron(job: Job, g: Shape): Sheet {
+function* drawIron(job: Job, g: Shape): Work<Sheet> {
   const s = sheet(g.all, job.k);
   const { ctx } = s;
   const dir = g.right ? 1 : -1;
@@ -116,7 +127,7 @@ function drawIron(job: Job, g: Shape): Sheet {
     { x: near + dir * 30, y: -5, r: 4 },
     { x: far - dir * 34, y: -5, r: 4 },
   ];
-  weatherMetal(s, {
+  yield* weatherMetal(s, {
     box: g.all,
     radius: 0,
     holes: bolts,
@@ -132,7 +143,7 @@ function drawIron(job: Job, g: Shape): Sheet {
 }
 
 /** 招牌的厚度：看得到離牆遠的那一側和底面 */
-function drawDepth(job: Job, g: Shape, deep: number, tone: string): Sheet {
+function* drawDepth(job: Job, g: Shape, deep: number, tone: string): Work<Sheet> {
   const s = sheet(g.all, job.k);
   const { ctx } = s;
   const { face: f } = g;
@@ -172,7 +183,7 @@ function drawDepth(job: Job, g: Shape, deep: number, tone: string): Sheet {
     ],
     rgbCss([r * 0.3, gr * 0.3, b * 0.3]),
   );
-  weatherMetal(s, {
+  yield* weatherMetal(s, {
     box: { x: Math.min(x, x + dx), y: f.y, w: Math.abs(dx), h: f.h + dy },
     radius: 0,
     holes: [],
@@ -199,11 +210,11 @@ export function side(job: Job): Piece {
       reach: 0,
       aim: { box: g.face, base: -16 },
       side: { x: 0, toward: look.toward, face: g.face },
-      make: () => {
+      *make() {
         const parts: Part[] = [
-          { art: drawIron(job, g), lift: 0 },
-          { art: drawDepth(job, g, 7, colors.ground), lift: 0 },
-          { art: drawPlate(job, plate, g.face), lift: 0 },
+          { art: yield* drawIron(job, g), lift: 0 },
+          { art: yield* drawDepth(job, g, 7, colors.ground), lift: 0 },
+          { art: yield* drawPlate(job, plate, g.face), lift: 0 },
         ];
         return { parts };
       },
@@ -218,24 +229,24 @@ export function side(job: Job): Piece {
     bounds: g.all,
     reach,
     side: { x: 0, toward: look.toward, face: g.face },
-    make: () => {
+    *make() {
       const cells = lampCells(face, inner, true, letterCount(job.text.name));
-      const panel = drawAcrylic(job, acrylic, inner, face, cells);
+      const panel = yield* drawAcrylic(job, acrylic, inner, face, cells);
       const back = sheet(g.face, job.k);
       fillBox(back.ctx, g.face, 8, '#2c2a26');
       stamp(back, panel);
       return {
         parts: [
-          { art: drawIron(job, g), lift: 0 },
-          { art: drawDepth(job, g, DEEP, '#8d9391'), lift: 0 },
+          { art: yield* drawIron(job, g), lift: 0 },
+          { art: yield* drawDepth(job, g, DEEP, '#8d9391'), lift: 0 },
           { art: back, lift: 0 },
-          { art: drawFrame(job, g.face, FRAME, '#8d9391', 8), lift: 0 },
+          { art: yield* drawFrame(job, g.face, FRAME, '#8d9391', 8), lift: 0 },
         ],
-        light: (circuits) => {
+        *light(circuits) {
           const lits = backlight(inner, cells, circuits, true, job.k);
           return {
             through: { part: 2, lits },
-            halos: boxHalos(panel, lits, inset(g.all, -reach), job.k),
+            halos: yield* boxHalos(panel, lits, inset(g.all, -reach), job.k),
           };
         },
       };

@@ -2,7 +2,7 @@
 import type { Doc, Wear } from '../model';
 import type { Letters } from '../text';
 import type { FaceText } from './face';
-import type { Box, Sheet } from './kit';
+import type { Box, Sheet, Work } from './kit';
 
 export interface Job {
   doc: Doc;
@@ -62,7 +62,7 @@ export interface Part {
 
 export interface Made {
   parts: Part[];
-  light?: (circuits: readonly Circuit[]) => Glow;
+  light?: (circuits: readonly Circuit[]) => Work<Glow>;
 }
 
 export interface Piece {
@@ -70,7 +70,7 @@ export interface Piece {
   bounds: Box;
   /** 光暈散多遠（單位） */
   reach: number;
-  make: () => Made;
+  make: () => Work<Made>;
   /** 上照的燈要照的範圍、燈具固定在哪個高度（不寫就是 bounds、招牌上面的牆） */
   aim?: { box: Box; base: number };
   /** 側掛：牆在旁邊，和招牌的正面垂直。x 是牆面的位置，toward 是招牌往哪邊伸，face 是招牌的正面 */

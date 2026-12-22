@@ -10,6 +10,7 @@ import {
   type Box,
   type Canvas,
   context,
+  finish,
   raw,
   type Sheet,
   sameSheet,
@@ -17,6 +18,7 @@ import {
   sheet,
   spread,
   stamp,
+  type Work,
 } from './draw/kit';
 import { lantern } from './draw/lantern';
 import { fillAmbient, hourOf } from './draw/light';
@@ -227,13 +229,15 @@ export class Painter {
   /** 這一次有幾層是重畫的（測試用） */
   fresh: string[] = [];
 
-  private keep<T>(slot: string, parts: unknown, make: () => T): T {
+  private *keep<T>(slot: string, parts: unknown, make: () => T | Work<T>): Work<T> {
     const key = JSON.stringify(parts);
     const old = this.slots.get(slot);
     if (old?.key === key) return old.value as T;
-    const value = make();
+    const made = make();
+    const value = isWork(made) ? yield* made : made;
     this.slots.set(slot, { key, value });
     this.fresh.push(slot);
+    yield;
     return value;
   }
 
@@ -270,48 +274,49 @@ export class Painter {
   }
 
   /** 一層一層畫，層與層之間可以停下來（讓頁面有空處理輸入） */
-  *steps(plan: ScenePlan, scale: number): Generator<void, Scene> {
+  *steps(plan: ScenePlan, scale: number): Work<Scene> {
     this.fresh = [];
     const k = plan.unit * scale;
     const { doc } = plan;
     const { made: madeKey, wall: wallKey } = this.keys(plan, k);
     const none = doc.wall === 'none';
-    const wall = this.keep('wall', wallKey, () => (none ? null : drawWall(plan, k)));
-    yield;
-    const made = this.keep('made', madeKey, () => plan.remake(k).make());
-    yield;
-    const glow = this.keep('glow', [madeKey, doc.lamps], () =>
+    const wall = yield* this.keep('wall', wallKey, () => (none ? null : drawWall(plan, k)));
+    const made = yield* this.keep('made', madeKey, () => plan.remake(k).make());
+    const glow = yield* this.keep('glow', [madeKey, doc.lamps], () =>
       made.light ? made.light(circuitsOf(doc)) : null,
     );
-    yield;
+    const beam = yield* this.keep(
+      'beam',
+      hasSpot(doc) && [k, plan.area, doc.time, angleOf(doc)],
+      () => beamOf(plan, k),
+    );
+    const sky = yield* this.keep('sky', [wallKey, doc.time], () =>
+      wall && plan.piece.side ? drawSky(plan, k) : null,
+    );
+    const shade = yield* this.keep('shade', [madeKey, plan.area, hourOf(doc), none], () =>
+      wall && !plan.piece.side ? castShadows(plan, made, k) : null,
+    );
     return {
       plan,
       k,
       made,
       glow,
       wall,
-      beam: this.keep('beam', hasSpot(doc) && [k, plan.area, doc.time, angleOf(doc)], () =>
-        beamOf(plan, k),
-      ),
-      sky: this.keep('sky', [wallKey, doc.time], () =>
-        wall && plan.piece.side ? drawSky(plan, k) : null,
-      ),
-      shade: this.keep('shade', [madeKey, plan.area, hourOf(doc), none], () =>
-        wall && !plan.piece.side ? castShadows(plan, made, k) : null,
-      ),
+      beam,
+      sky,
+      shade,
       w: Math.round(plan.width * scale),
       h: Math.round(plan.height * scale),
     };
   }
 
   build(plan: ScenePlan, scale: number): Scene {
-    const it = this.steps(plan, scale);
-    for (;;) {
-      const r = it.next();
-      if (r.done) return r.value;
-    }
+    return finish(this.steps(plan, scale));
   }
 }
+
+const isWork = <T>(v: T | Work<T>): v is Work<T> =>
+  typeof (v as { next?: unknown } | null)?.next === 'function';
 
 export const buildScene = (plan: ScenePlan, scale: number): Scene =>
   new Painter().build(plan, scale);
@@ -358,7 +363,7 @@ function frame(scene: Scene): Sheet {
 }
 
 /** 把攤平的畫面轉個角度：一直條一直條縮放 */
-function turnFrame(flat: Sheet, scene: Scene, turn: Turn): Canvas {
+function* turnFrame(flat: Sheet, scene: Scene, turn: Turn): Work<Canvas> {
   const { w, h } = scene;
   const out = makeCanvas(w, h);
   const ctx = context(out);
@@ -367,7 +372,13 @@ function turnFrame(flat: Sheet, scene: Scene, turn: Turn): Canvas {
   const half = flat.w / 2;
   const left = turnX(t, -half);
   const step = (turnX(t, half) - left) / w;
+  /* 瀏覽器會把畫的動作留到要用時才一起做：每一段看一眼，讓它現在就畫，才不會最後卡住 */
+  const eye = context(makeCanvas(1, 1));
   for (let i = 0; i < w; i++) {
+    if (i && i % 240 === 0) {
+      eye.drawImage(out, 0, 0, 1, 1, 0, 0, 1, 1);
+      yield;
+    }
     const a = turnBack(t, left + i * step) + half;
     const b = turnBack(t, left + (i + 1) * step) + half;
     const s = turnScale(t, (a + b) / 2 - half);
@@ -401,7 +412,11 @@ function placePart(out: Sheet, lit: Sheet, p: Part, lean: number): void {
 }
 
 /** 畫一格：回傳整張圖（背景透明或有牆） */
-export function paintFrame(scene: Scene, levels: Levels): Canvas {
+export const paintFrame = (scene: Scene, levels: Levels): Canvas =>
+  finish(paintSteps(scene, levels));
+
+/** 同 paintFrame，一層一層讓出 */
+export function* paintSteps(scene: Scene, levels: Levels): Work<Canvas> {
   const { plan, made, glow, beam, wall, sky, shade: dark } = scene;
   const { doc, area } = plan;
   const hour = hourOf(doc);
@@ -431,11 +446,13 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
       stamp(out, strip);
     } else {
       stamp(out, wall);
+      yield;
       spread(out, l, 'multiply');
     }
   } else add(out, halos, 'source-over');
 
-  made.parts.forEach((p, i) => {
+  for (const [i, p] of made.parts.entries()) {
+    yield;
     const tmp = sameSheet(p.art, false);
     stamp(tmp, p.art);
     const l = sheet(area, soft, false);
@@ -455,8 +472,10 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
     for (const g of glow?.over ?? [])
       if (g.part === i)
         for (const o of g.lits) if (on(o) > 0) stamp(tmp, o.art, 'source-over', on(o));
+    yield;
     placePart(out, tmp, p, lean);
-  });
+  }
+  yield;
   if (beam) {
     const tmp = sameSheet(beam.lamp, false);
     stamp(tmp, beam.lamp);
@@ -473,5 +492,6 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
   }
   /* 鏡頭看到的光暈：亮的地方往外暈開 */
   add(out, halos, wall ? 'screen' : 'source-atop', wall ? 0.42 : 0.22);
-  return plan.turn ? turnFrame(out, scene, plan.turn) : out.canvas;
+  yield;
+  return plan.turn ? yield* turnFrame(out, scene, plan.turn) : out.canvas;
 }

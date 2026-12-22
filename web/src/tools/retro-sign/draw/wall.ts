@@ -5,7 +5,17 @@
 
 import type { Doc, Wall } from '../model';
 import type { ScenePlan } from '../scene';
-import { type Box, clamp01, linear, type PixelRow, ramp, type Sheet, shade, sheet } from './kit';
+import {
+  type Box,
+  clamp01,
+  linear,
+  type PixelRow,
+  ramp,
+  type Sheet,
+  shade,
+  sheet,
+  type Work,
+} from './kit';
 import { SKY } from './light';
 import { rustColor } from './metal';
 import { grain, rand } from './noise';
@@ -375,9 +385,9 @@ export const STRIP = 210;
 /** 牆斜著看，左右壓成幾分之一 */
 const TILT = 2.6;
 
-function pattern(doc: Doc, s: Sheet, area: Box): void {
+function* pattern(doc: Doc, s: Sheet, area: Box): Work<void> {
   const kind = doc.wall === 'none' ? 'plaster' : doc.wall;
-  shade(
+  yield* shade(
     s,
     PATTERNS[kind]({
       s,
@@ -389,11 +399,11 @@ function pattern(doc: Doc, s: Sheet, area: Box): void {
   );
 }
 
-export function drawWall(plan: ScenePlan, k: number): Sheet {
+export function* drawWall(plan: ScenePlan, k: number): Work<Sheet> {
   const { doc, area, piece } = plan;
   const s = sheet(area, k);
   if (!piece.side) {
-    pattern(doc, s, area);
+    yield* pattern(doc, s, area);
     return s;
   }
   /* 側掛：旁邊一條斜著看的牆，其他地方透明（看到街上的天色） */
@@ -402,7 +412,7 @@ export function drawWall(plan: ScenePlan, k: number): Sheet {
   const w = left ? piece.side.x - area.x : area.x + area.w - piece.side.x;
   const flat: Box = { x: 0, y: area.y, w: w * TILT, h: area.h };
   const face = sheet(flat, k);
-  pattern(doc, face, area);
+  yield* pattern(doc, face, area);
   const { ctx } = s;
   ctx.save();
   ctx.imageSmoothingQuality = 'high';

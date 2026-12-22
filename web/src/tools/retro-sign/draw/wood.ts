@@ -88,7 +88,7 @@ export function wood(job: Job): Piece {
   return {
     bounds: { x: box.x, y: box.y - 26, w: box.w, h: box.h + 26 },
     reach: 0,
-    make: () => {
+    *make() {
       const { k, seed } = job;
       const s = sheet(box, k);
       const { ctx } = s;
@@ -156,7 +156,7 @@ export function wood(job: Job): Piece {
       const buf = Array.from({ length: 9 }, () => new Float32Array(s.w));
       const [n1, n2, n3, n4, n5, n6, m1, m2, soft] = buf;
 
-      shade(s, (r) => {
+      yield* shade(s, (r) => {
         /* 兩個方向的紋路都取：框的左右兩邊、板子的方向不同 */
         wave(n1, r.n, r.x, r.y, r.step);
         fibre(n2, r.n, r.x, r.y, r.step);

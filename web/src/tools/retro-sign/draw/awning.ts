@@ -5,7 +5,7 @@
 import { drawText, emLength, fitText, shift, type TextBlock, typedRows } from '../text';
 import { drawIcon } from './face';
 import type { Job, Piece } from './job';
-import { type Box, clamp01, fillBox, hexRgb, linear, ramp, sheet, stamp } from './kit';
+import { BAND, type Box, clamp01, fillBox, hexRgb, linear, ramp, sheet, stamp } from './kit';
 import { weatherMetal } from './metal';
 import { grain, rand } from './noise';
 
@@ -109,7 +109,7 @@ export function awning(job: Job): Piece {
   return {
     bounds,
     reach: 0,
-    make: () => {
+    *make() {
       const { k, seed } = job;
       const area: Box = { x: 0, y: 0, w, h: SLOPE + flap + 6 };
       /* 攤平的布：條紋與字 */
@@ -146,6 +146,7 @@ export function awning(job: Job): Piece {
       const step = 1 / k;
       const flutter = rand(seed, 296) * 6;
       for (let row = 0; row < s.h; row++) {
+        if (row % BAND === 0) yield;
         const y = (s.py + row + 0.5) * step;
         const x0 = (s.px + 0.5) * step;
         cloud(n1, s.w, x0, y, step);
@@ -260,7 +261,7 @@ export function awning(job: Job): Piece {
           [1, '#4b4d4a'],
         ]),
       );
-      weatherMetal(top, {
+      yield* weatherMetal(top, {
         box: bar,
         radius: 3,
         holes: Array.from({ length: bays + 1 }, (_, i) => ({

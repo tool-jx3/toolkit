@@ -3,6 +3,7 @@
  * 掉瓷／掉漆從孔、邊緣、角落和被砸過的地方開始，露出黑鐵再生鏽；鏽水往外滲、往下流。
  */
 import {
+  BAND,
   type Box,
   blurField,
   clamp01,
@@ -15,6 +16,7 @@ import {
   type Soft,
   shade,
   softRow,
+  type Work,
 } from './kit';
 import { grain, rand } from './noise';
 
@@ -75,7 +77,7 @@ function rustTable(): Float32Array {
 const near = (d2: number, r2: number): number => 1 / (1 + d2 / r2);
 
 /** 掉瓷的範圍（0～1，和圖層一樣大） */
-function chipMap(s: Sheet, w: MetalWear): Float32Array<ArrayBuffer> {
+function* chipMap(s: Sheet, w: MetalWear): Work<Float32Array<ArrayBuffer>> {
   const { box: b, radius, seed, chip } = w;
   const out = new Float32Array(s.w * s.h);
   if (chip <= 0) return out;
@@ -104,6 +106,7 @@ function chipMap(s: Sheet, w: MetalWear): Float32Array<ArrayBuffer> {
   const holeR = 6 + chip * 30;
   const limit = 1.02 - 0.57 * chip ** 0.68;
   for (let row = 0; row < s.h; row++) {
+    if (row % BAND === 0) yield;
     const y = (s.py + row + 0.5) * step;
     if (y < b.y - 2 || y > b.y + b.h + 2) continue;
     const x0 = (s.px + 0.5) * step;
@@ -183,10 +186,10 @@ function bleed(chip: Float32Array, s: Sheet, w: MetalWear): Soft {
 }
 
 /** 把老化畫進圖層（圖層已經畫好全新的板子） */
-export function weatherMetal(s: Sheet, w: MetalWear): void {
+export function* weatherMetal(s: Sheet, w: MetalWear): Work<void> {
   const { box: b, seed } = w;
   const enamel = w.coat === 'enamel';
-  const chip = chipMap(s, w);
+  const chip = yield* chipMap(s, w);
   const stainMap = w.rust > 0 ? bleed(chip, s, w) : null;
   const lut = rustTable();
   const rowOf = () => new Float32Array(s.w);
@@ -200,7 +203,7 @@ export function weatherMetal(s: Sheet, w: MetalWear): void {
   const cloud = grain(seed, 43, { size: 260 });
   const drips = grain(seed, 44, { size: 52, sy: 22 });
   const off = Math.max(1, Math.round(1.3 * s.k));
-  shade(s, (r: PixelRow) => {
+  yield* shade(s, (r: PixelRow) => {
     const { data, n } = r;
     patches(n1, n, r.x, r.y, r.step);
     grit(n2, n, r.x, r.y, r.step);
