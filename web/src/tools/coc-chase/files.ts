@@ -7,7 +7,7 @@
  *   `hazards` 另外放）、隊伍名單（`investigators`）、自動存檔（`participants`、`left_behind`；進行中的狀態不讀）。
  * - CCFOLIA 的角色資料（剪貼簿 JSON）：狀態、參數、聊天面板的檢定 → 卡庫的一張卡。
  */
-import { parseCharacterClipboard } from '@/ccfolia';
+import { type JsonFix, parseCharacterClipboard } from '@/ccfolia';
 import { movementRate7 } from '@/core/coc';
 import {
   blankProfile,
@@ -511,11 +511,13 @@ export function pickChaseSkills(all: readonly SkillEntry[], limit = LIMITS.skill
  * CCFOLIA 的角色資料（剪貼簿 JSON：coc-sheet、coc-npc 的「複製 CCFOLIA 角色」）→ 一張卡：
  * 名字、狀態的 HP 與幸運、參數的屬性與 MOV（沒有時由 STR、DEX、SIZ 算）、體格以外不讀；
  * 聊天面板的 `CC<=值 名稱`（值可以是 `{名稱}`，從參數找）→ 技能（屬性、理智、幸運、靈感、知識除外）。
- * 技能超過上限時追逐常用的優先（`pickChaseSkills`）；`total` 是讀到的技能數。名字與內容都是空的時不讀（`empty`）。
+ * 技能超過上限時追逐常用的優先（`pickChaseSkills`）；`total` 是讀到的技能數；JSON 有錯、修補過才讀到時帶 `repairs`。名字與內容都是空的時不讀（`empty`）。
  */
 export function readCcfolia(
   text: string,
-): { ok: true; profile: Profile; total: number } | { ok: false; error: CcfoliaError } {
+):
+  | { ok: true; profile: Profile; total: number; repairs?: readonly JsonFix[] }
+  | { ok: false; error: CcfoliaError } {
   const r = parseCharacterClipboard(text.trim());
   if (!r.ok) return r;
   const c = r.character;
@@ -571,7 +573,12 @@ export function readCcfolia(
     skills.push({ name, value });
   }
   p.skills = pickChaseSkills(skills);
-  return { ok: true, profile: p, total: skills.length };
+  return {
+    ok: true,
+    profile: p,
+    total: skills.length,
+    ...(r.repairs ? { repairs: r.repairs } : {}),
+  };
 }
 
 /** 屬性的鍵（給介面列欄位用） */

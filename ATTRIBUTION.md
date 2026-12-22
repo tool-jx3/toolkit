@@ -133,7 +133,7 @@
 | `range-ruler` | 距離量尺產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格量尺合併） | `6957b28` |
 | `coc-sheet` | CoC 調查員角色卡 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板、6 版模式、多個傷害式、成長紀錄、PNG 嵌入、讀回 CCFOLIA）、[curryudondon/trpg-palette-format](https://github.com/curryudondon/trpg-palette-format)、[Ndo-trpg/CoC6-](https://github.com/Ndo-trpg/CoC6-)（都未授權；整形聊天面板的功能參考） | `6b497bd` |
 | `map-editor` | 地圖編輯器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生）、[Santoro-Capital-UG/gridwallvtt](https://github.com/Santoro-Capital-UG/gridwallvtt)（MIT；2026-12 的地圖圖片對齊格線、VTT 的牆與光源、.dd2vtt 匯出）、[CyberDelaai/gridmap-ui](https://github.com/CyberDelaai/gridmap-ui)（MIT；格線的自動偵測） | `6b497bd`（eugea-map-maker、gridwallvtt、gridmap-ui 沒有舊版，參考的原作 commit `a46c068`、`42e9119`、`a26c788`） |
-| `ai-fail` | AI 誤判梗圖產生器 | [swoonqx/ai-fails-meme-maker](https://github.com/swoonqx/ai-fails-meme-maker)（未授權） | —（新收錄，沒有舊版） |
+| `ai-fail` | AI 誤判梗圖產生器 | [swoonqx／ai-fails-meme-maker](https://github.com/swoonqx)（未授權；原作的 repo 2026-12 起不公開，連到作者的 GitHub） | —（新收錄，沒有舊版） |
 | `discord-color` | Discord 彩色文字產生器 | [rebane2001／Discord Colored Text Generator](https://gist.github.com/rebane2001/07f2d8e80df053c70a1576d27eabe97c)（公有領域，Unlicense） | —（新收錄，沒有舊版） |
 | `scenario-text` | 劇本文字產生器 | [shiki365/scenario-text-maker](https://github.com/shiki365/scenario-text-maker)（MIT） | —（新收錄，沒有舊版） |
 | `house-rules` | CoC 房規表產生器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`house-rule-table`，未授權） | —（新收錄，沒有舊版） |
@@ -142,7 +142,7 @@
 | `rank-chart` | 排行榜產生器 | [sotsotssi/would-you-rank](https://github.com/sotsotssi/would-you-rank)（MIT） | —（新收錄，沒有舊版） |
 | `char-chart` | 角色分析圖產生器 | [sotsotssi/char-quadrant](https://github.com/sotsotssi/char-quadrant)、[sotsotssi/visual-coupling-map](https://github.com/sotsotssi/visual-coupling-map)（都未授權） | —（新收錄，沒有舊版） |
 | `review-grid` | 劇本心得九宮格 | [sotsotssi/scenario-review](https://github.com/sotsotssi/scenario-review)（未授權）、[futakad/trpg-fullcourse](https://github.com/futakad/trpg-fullcourse)（作者條款，只取點子；「TRPG 人生全餐」的排列） | —（新收錄，沒有舊版） |
-| `polaroid` | 拍立得相框產生器 | [swoonqx/sw-polaroid](https://github.com/swoonqx/sw-polaroid)（未授權） | —（新收錄，沒有舊版） |
+| `polaroid` | 拍立得相框產生器 | [swoonqx／sw-polaroid](https://github.com/swoonqx)（未授權；原作的 repo 2026-12 起不公開，連到作者的 GitHub） | —（新收錄，沒有舊版） |
 | `crossword` | 填字遊戲產生器 | [sotsotssi/text2crossword](https://github.com/sotsotssi/text2crossword)（MIT） | —（新收錄，沒有舊版） |
 | `scratch-card` | 刮刮卡產生器 | [sotsotssi/Scratchcard](https://github.com/sotsotssi/Scratchcard)（未授權） | —（新收錄，沒有舊版） |
 | `clue-map` | 調查熱點圖 | [momo102938/MUNgs_click](https://github.com/momo102938/MUNgs_click)（콕콕，未授權；只借想法） | —（新收錄，沒有舊版） |
@@ -154,7 +154,7 @@
 | `captcha-card` | 驗證題梗圖產生器 | [dearmysn1p3r/DearMySn1p3r_44](https://github.com/dearmysn1p3r/DearMySn1p3r_44)（未授權） | —（新收錄，沒有舊版） |
 | `social-post` | 社群貼文產生器 | [s2ndrome/4layout](https://github.com/s2ndrome/4layout)（未授權） | —（新收錄，沒有舊版） |
 | `geo-bloom` | 幾何花紋產生器 | [al1scut/tkmizGeo](https://github.com/al1scut/tkmizGeo)（未授權） | —（新收錄，沒有舊版） |
-| `vhs-frame` | 錄影帶畫面產生器 | [dearmysn1p3r/VHS_Maker](https://github.com/dearmysn1p3r/VHS_Maker)（未授權）、[finnmckenty/NTSCRT](https://github.com/finnmckenty/NTSCRT)（2026-11-10 的 `2b41a5a` 起 MIT：2026-11-10 參考的 `2b3013d` 沒有授權檔，只參考了功能；2026-11-12 跟進 `352b4dc` 的方塊色、相機的新設定與樣子照 MIT 改寫）、[ntsc-rs](https://github.com/ntsc-rs/ntsc-rs)（`crates/ntscrs`，NTSC 訊號模擬，MIT） | —（新收錄，沒有舊版） |
+| `vhs-frame` | 錄影帶畫面產生器 | [dearmysn1p3r/VHS_Maker](https://github.com/dearmysn1p3r/VHS_Maker)（未授權）、[finnmckenty/NTSCRT](https://github.com/finnmckenty/NTSCRT)（2026-11-10 的 `2b41a5a` 起 MIT：2026-11-10 參考的 `2b3013d` 沒有授權檔，只參考了功能；2026-11-12 跟進 `352b4dc` 的方塊色、相機的新設定與樣子照 MIT 改寫；2026-12-19 起改 GPL-3.0，本站用的都是之前的 MIT 版本）、[ntsc-rs](https://github.com/ntsc-rs/ntsc-rs)（`crates/ntscrs`，NTSC 訊號模擬，MIT） | —（新收錄，沒有舊版） |
 | `handout-maker` | 線索道具產生器 | [KKumuu/trpgforkk](https://github.com/KKumuu/trpgforkk)（`D.html`，未授權）、[KIIN／探索ハンドアウト・証拠資料制作スタジオ](https://kiin.booth.pm/items/9248030)（BOOTH 販售的付費工具 Pro v1.0.0，使用者上傳；作者條款，只參考功能：條款禁止再散布程式與內建素材，視同未授權） | —（新收錄，沒有舊版） |
 | `session-calendar` | 團期行事曆 | [くま。／卓準備カレンダー](https://kumachansteps.github.io/trpg-web-tools/tools/session-check-calendar/)（未授權）、[utiyoso/taku_calendar](https://github.com/utiyoso/taku_calendar)（未授權） | —（新收錄，沒有舊版） |
 | `ui-frame` | UI 框素材產生器 | [KIIN／ノベワク STUDIO](https://novewaku-studio.pages.dev)（BOOTH 販售的工具，條款禁止再散布程式，視同未授權） | —（新收錄，沒有舊版） |
@@ -193,7 +193,7 @@
 
 `bg-remover` 同樣照新工具引入流程直接在新框架做：AI 去背照 SkyTNT/anime-segmentation（Apache-2.0，授權全文在通知檔）的 `get_mask()` 前後處理。模型 `isnetis.onnx`（Apache-2.0，約 176 MB）**不在本 repo**：使用者第一次用 AI 去背時，瀏覽器從 Hugging Face 的 [skytnt/anime-seg](https://huggingface.co/skytnt/anime-seg) 固定 revision `493cb608` 下載，驗證 SHA-256 後存在瀏覽器裡。推論用 onnxruntime-web（MIT）。
 
-`ai-fail` 照新工具引入流程直接在新框架做（2026-10-09 使用者選定）：原作（commit `8ce1f07`）沒有授權條款，只照原作的功能、版面與數值，程式、介面文字、說明與範例都由本站自做；預設標籤「object」是 AI 物件辨識介面的通用詞。
+`ai-fail` 照新工具引入流程直接在新框架做（2026-10-09 使用者選定）：原作（commit `8ce1f07`）沒有授權條款，只照原作的功能、版面與數值，程式、介面文字、說明與範例都由本站自做；預設標籤「object」是 AI 物件辨識介面的通用詞。原作的 repo（swoonqx/ai-fails-meme-maker）2026-12-22 起查不到，頁尾改連作者的 GitHub。
 
 `discord-color` 照新工具引入流程直接在新框架做：原作（gist commit `f8daa79`）是公有領域（Unlicense，全文在通知檔），ANSI 輸出的算法照原作，介面與說明翻成繁中；原作在三種格式下會吃掉字或換行，新版修正（見規格第 7 節）。
 
@@ -211,7 +211,7 @@
 
 `review-grid` 照新工具引入流程直接在新框架做：原作（commit `280a550`）沒有授權條款，只照原作的功能、版面數值與畫法，程式、介面文字、心得標籤與說明都由本站自做；可以開啟原作的資料備份（JSON）。2026-12-06 加了「TRPG 人生全餐」的排列：點子來自 futakad/trpg-fullcourse「TRPG人生のフルコース」（commit `08c7c76`；作者條款，程式與設計的著作權屬於作者、不是開放原始碼），只取「把跑過的 8 個劇本排成一份全餐的菜單（1200 × 1600）」的點子，版面、8 道的分類名、圖上的文字與配色都由本站自做。
 
-`polaroid` 照新工具引入流程直接在新框架做：原作沒有授權條款，只照原作的功能、版面數值與畫法，程式、介面文字與說明都由本站自做；英文字型照原作用 Poppins／Caveat（Google Fonts，SIL OFL）。
+`polaroid` 照新工具引入流程直接在新框架做：原作沒有授權條款，只照原作的功能、版面數值與畫法，程式、介面文字與說明都由本站自做；英文字型照原作用 Poppins／Caveat（Google Fonts，SIL OFL）。原作的 repo（swoonqx/sw-polaroid）2026-12-22 起查不到，頁尾改連作者的 GitHub。
 
 `crossword` 照新工具引入流程直接在新框架做：原作（commit `1031c06`）是 MIT（授權全文在通知檔），擷取規則與排法照原作（同樣的輸入與種子得到同樣的盤面，用原作的程式對照過），另外加上自己列答案與中文斷詞；原作的編號錯誤與大盤面的版面錯誤修正。
 
@@ -237,7 +237,7 @@
 
 `npc-names` 是本站原創的工具，沒有原作。名字資料的出處與授權（全文在 `web/src/core/names/{jp,tw,us}/` 的 `meta.json` 與 `LICENSE.txt`，建置時列進 THIRD_PARTY_NOTICES）：日本是 shuheilocale/japanese-personal-name-dataset（MIT，人數來自國立國會圖書館的人名權威檔與 Wikidata）與 willnet/gimei（MIT）；台灣是內政部戶政司《112 年全國姓名統計分析》（政府資料開放授權條款第 1 版）；美國是社會安全局的嬰兒名字與 1990、2000 年人口普查的姓氏（公有領域）。coc-npc 的隨機取名用同一份資料。2026-10 導入弄墨 Inknomu《角色姓名產生器》（https://inknomu.com/namegen/）的 29 個姓名資料包（CC BY 4.0，2026-10-29 取得；日本、台灣、韓國、英國、美國、俄羅斯、北歐、奇幻的年代、族裔與種族，姓 2,148、名 6,600，附涵義）：姓名、讀音、涵義、備註與說明照原文，本站只改寫格式、拿掉用不到的欄位（`web/scripts/inknomu-names.mjs` 轉換；出處、各包的 SHA-256 與本站的變更在 `web/src/core/names/inknomu/` 的 `meta.json` 與 `LICENSE.txt`，建置時列進 THIRD_PARTY_NOTICES）；原站的程式沒有授權，只參考產生名字與搜尋的規則，程式自己寫；原站沒有標授權的中文參考譯名表不使用。工具裡的出處在「關於這份語料」（連到原站各地區的頁面與授權），頁尾不放。coc-npc 不用這份語料。
 
-`vhs-frame` 照新工具引入流程直接在新框架做：原作（commit `cd24d0e`）沒有授權條款，只照原作的功能、效果的演算法與數值（同樣的照片、時間點與磨損度畫出和原作逐像素相同的畫面），程式、介面文字（原作是韓文）與範例文字都由本站自做。2026-11 跟進原作 `e5d589e`（規格 7.3）：多個場景、開場與關機、日期戳記、頻道、左右反轉、字幕的樣子、色調與亮度飽和度、弧面暗角圓角、效果開關、PAUSE 雜訊帶、PNG 大小與 GIF 色數，同樣只照功能、演算法與數值（和原作逐像素相同），程式照本站的結構重寫；新功能預設關，以前的設定匯出逐位元組不變。2026-11-10 參考 finnmckenty/NTSCRT（macOS App；參考的 commit `2b3013d` 沒有授權檔，同一天稍後的 `2b41a5a` 起改 MIT）的功能加了映像管的螢光粉遮罩與光暈、比較原圖、數位攝影（網路攝影機、視訊通話、MiniDV、早期網路影片、datamosh）、攝影機拍電視的畫面隧道（Screen Loop）與幾組「樣子」：程式、數值與預設都由本站自做（格式的解析度、格數、色彩取樣照公開的規格），NTSCRT 的預設集不用；NTSCRT 用的 RetroArch CRT 著色器大多是 GPL，沒有讀也沒有移植，遮罩與光暈用一般原理自己寫。NTSC 訊號模擬參考 ntsc-rs（commit `8cfc510`）的 `crates/ntscrs`（MIT／ISC／Apache-2.0，本站採 MIT，授權全文在 `web/src/tools/vhs-frame/UPSTREAM_LICENSE`，併入通知檔；`crates/gui` 是 GPL-3.0，沒有參考）的演算法改寫成本站的 TypeScript，和 ntsc-rs 本身的輸出逐值比對過；它的雜訊改寫自 Clatter（MIT／Apache-2.0／zlib），在檔頭註明（規格 7.4）。2026-11-12 NTSCRT 改 MIT 之後跟進 `352b4dc`（規格 7.5）：數位攝影的第二種編碼「方塊色」（Microsoft Video 1）、CD-ROM 格式、CCD 的反應、彩虹鋸齒、低光雜訊、銳利化的寬度、單場的掃描線、Screen Loop 的亮度鍵反過來，以及照它的預設集換算的六組新樣子：照 NTSCRT 的程式與預設集改寫成本站的結構（不逐行轉寫），NTSCRT 的 MIT 授權全文和 ntsc-rs 的一起放在 `UPSTREAM_LICENSE`（各寫適用的範圍；11-10 自己寫的部分不適用），它附的 librashader 與 CRT 著色器仍不讀、不用；新設定預設等於以前的畫法，舊的設定匯出逐位元組不變。頁尾的靈感來源仍只放 VHS_Maker。2026-12-01 照 NTSCRT `d90284c` 新的預設集加三組樣子（規格 7.6；只用本站既有的設定換算或近似，`UPSTREAM_LICENSE` 的 NTSCRT 段補上適用範圍）。
+`vhs-frame` 照新工具引入流程直接在新框架做：原作（commit `cd24d0e`）沒有授權條款，只照原作的功能、效果的演算法與數值（同樣的照片、時間點與磨損度畫出和原作逐像素相同的畫面），程式、介面文字（原作是韓文）與範例文字都由本站自做。2026-11 跟進原作 `e5d589e`（規格 7.3）：多個場景、開場與關機、日期戳記、頻道、左右反轉、字幕的樣子、色調與亮度飽和度、弧面暗角圓角、效果開關、PAUSE 雜訊帶、PNG 大小與 GIF 色數，同樣只照功能、演算法與數值（和原作逐像素相同），程式照本站的結構重寫；新功能預設關，以前的設定匯出逐位元組不變。2026-11-10 參考 finnmckenty/NTSCRT（macOS App；參考的 commit `2b3013d` 沒有授權檔，同一天稍後的 `2b41a5a` 起改 MIT）的功能加了映像管的螢光粉遮罩與光暈、比較原圖、數位攝影（網路攝影機、視訊通話、MiniDV、早期網路影片、datamosh）、攝影機拍電視的畫面隧道（Screen Loop）與幾組「樣子」：程式、數值與預設都由本站自做（格式的解析度、格數、色彩取樣照公開的規格），NTSCRT 的預設集不用；NTSCRT 用的 RetroArch CRT 著色器大多是 GPL，沒有讀也沒有移植，遮罩與光暈用一般原理自己寫。NTSC 訊號模擬參考 ntsc-rs（commit `8cfc510`）的 `crates/ntscrs`（MIT／ISC／Apache-2.0，本站採 MIT，授權全文在 `web/src/tools/vhs-frame/UPSTREAM_LICENSE`，併入通知檔；`crates/gui` 是 GPL-3.0，沒有參考）的演算法改寫成本站的 TypeScript，和 ntsc-rs 本身的輸出逐值比對過；它的雜訊改寫自 Clatter（MIT／Apache-2.0／zlib），在檔頭註明（規格 7.4）。2026-11-12 NTSCRT 改 MIT 之後跟進 `352b4dc`（規格 7.5）：數位攝影的第二種編碼「方塊色」（Microsoft Video 1）、CD-ROM 格式、CCD 的反應、彩虹鋸齒、低光雜訊、銳利化的寬度、單場的掃描線、Screen Loop 的亮度鍵反過來，以及照它的預設集換算的六組新樣子：照 NTSCRT 的程式與預設集改寫成本站的結構（不逐行轉寫），NTSCRT 的 MIT 授權全文和 ntsc-rs 的一起放在 `UPSTREAM_LICENSE`（各寫適用的範圍；11-10 自己寫的部分不適用），它附的 librashader 與 CRT 著色器仍不讀、不用；新設定預設等於以前的畫法，舊的設定匯出逐位元組不變。頁尾的靈感來源仍只放 VHS_Maker。2026-12-01 照 NTSCRT `d90284c` 新的預設集加三組樣子（規格 7.6；只用本站既有的設定換算或近似，`UPSTREAM_LICENSE` 的 NTSCRT 段補上適用範圍）。NTSCRT 2026-12-19 的 `e71605f` 起改成 GPL-3.0-or-later，README 寫明 0.31.0 以前的版本維持 MIT（最後一個 MIT 的 commit 是 `9b505fe`）；本站參考到 `d90284c`，在 MIT 的範圍內，之後的版本只參考功能。
 
 `bg-motion` 的「圖片切換」模式（2026-10）參考 utiyoso 的きりかえメーカー（commit `0e166ef`，沒有授權條款）的功能、效果的畫法與數值（同樣的圖片與設定，時間軸、每一格的時間與畫面和原作相同），程式、介面文字與範例圖由本站自做。
 
@@ -281,13 +281,15 @@
 
 `ccfolia-batch` 照新工具引入流程直接在新框架做：參考 shiki365/character-batch-maker（「キャラクター一括メーカー」v1.4，commit `423a28a`，2026-11-18；MIT，授權全文在 `web/src/tools/ccfolia-batch/UPSTREAM_LICENSE`，併入通知檔）。讀法的規則、試算表的欄名對照與房間 ZIP 的構成照原作，程式照本站的結構改寫（第一版驗證時解析核心和原作太像，照本站的結構重寫，規格 D22、6 節），房間 ZIP 用本站的 `@/ccfolia` 共用模組寫；詞表補了繁中與簡中（中文劇本的 NPC 資料），範例改寫成繁中。原作的 OGP 圖、圖示與配色不用；可以讀原作存的專案檔。
 
-`chat-window` 2026-11-20 跟進 shiki365/chat-window-maker v1.12／v1.14（commit `157fcb6`；原作 2026-09-16 起 MIT，這次跟進的部分附 `UPSTREAM_LICENSE`），並參考 yudukiak/ccfoliaCSS（commit `a3e1365`，MIT）做「隱藏介面」分頁（隱藏 CCFOLIA 介面的房間 CSS；選擇器另參考 ngo1009db-hub/ccfolia-obs-css，未授權，只取 CCFOLIA 頁面結構的事實）。`coc-npc`、`coc-sheet` 的參照式聊天面板參考 65256619ko-sudo/TRPG_Char_Maker（commit `57d61bf`，MIT，`UPSTREAM_LICENSE` 加一段）。2026-12-01 跟進 chat-window-maker v1.15（commit `78f19ff`）的「隱藏擲骰訊息」（規格 7.x）。
+`chat-window` 2026-11-20 跟進 shiki365/chat-window-maker v1.12／v1.14（commit `157fcb6`；原作 2026-09-16 起 MIT，這次跟進的部分附 `UPSTREAM_LICENSE`），並參考 yudukiak/ccfoliaCSS（commit `a3e1365`，MIT）做「隱藏介面」分頁（隱藏 CCFOLIA 介面的房間 CSS；選擇器另參考 ngo1009db-hub/ccfolia-obs-css，未授權，只取 CCFOLIA 頁面結構的事實）。`coc-npc`、`coc-sheet` 的參照式聊天面板參考 65256619ko-sudo/TRPG_Char_Maker（commit `57d61bf`，MIT，`UPSTREAM_LICENSE` 加一段）。2026-12-01 跟進 chat-window-maker v1.15（commit `78f19ff`）的「隱藏擲骰訊息」（規格 7.x）。2026-12-22 跟進 v1.16（commit `b61589c`）的分頁列位置；「隱藏介面」的選擇器對到 CCFOLIA 1.38，參考 Mayayaya27/CcofoliaCustomCSSforOBS（commit `fcd84f5`）、ngo1009db-hub/ccfolia-obs-css（commit `89622d8`）、curryudondon/ccfolia-obs-css（commit `8847b64`）的記錄（都未授權，只取 CCFOLIA 頁面結構的事實，CSS 的組法照本站原本的）。
+
+讀 CCFOLIA 角色 JSON 的工具（`character-editor`、`ccfolia-batch`、`coc-sheet`、`coc-chase`、`scenario-editor`）2026-12-22 起會先修補試算表公式拼出來的壞 JSON：要修哪些錯誤參考 756y/ccfolia_character_json_tool（commit `059cadd`，未授權）的功能，程式（`web/src/ccfolia/jsonRepair.ts`）自己寫。
 
 `coc-sheet` 2026-12-10 的「整形聊天面板」（いあきゃら匯出的 CoC 6 版全技能聊天面板依固定項目、變更過的技能、能力值、初始值的技能等分段）參考 curryudondon/trpg-palette-format（commit `f7cd770`）與 Ndo-trpg/CoC6-（commit `333aa3f`，v1.0）的功能。兩者都沒有授權條款，只參考功能與開關的種類；程式、介面文字、段落標題、工具加的行的文字與範例都由本站自做，技能的初始值用本站 6 版的技能表（規則的數值），不放 `UPSTREAM_LICENSE`。
 
 `scene-transition` 2026-11-20 參考くま。的「演出APNGメーカー」（KumachanSteps/trpg-web-tools 的 `tools/effect-apng-maker/`，v0.42，commit `1d84d98`，限定測試版）補了剪影轉場 4 種（花瓣飛舞、羽毛飄落、眨眼、蝙蝠群）與預覽的立繪。原作沒有授權條款，利用規約禁止轉載與二次利用，2026-11-19 起又請求不要用 AI 等工具複製程式；只參考功能、行為與數值，程式、剪影的外形（程式畫的多邊形）、介面文字都由本站自做，原作用的蝙蝠圖與花瓣、羽毛的曲線不用（規格 D101、6.1 節）。頁尾的靈感來源照舊只有 shiki365/scene-transition-maker。2026-12-06 照同樣的做法參考同一個工具 v0.57（commit `97cbb60`）補了「碎裂與燃燒」7 種（紙張燒盡、燒穿畫面、玻璃裂開、玻璃粉碎、白幕碎開、牆面龜裂、牆面崩塌）與效果用的圖：只讀原作的設定項目並在瀏覽器裡觀察行為，裂痕、碎片、焦痕與煙都由程式產生，沒有照描原作的圖（規格 D116～D129、6.2 節）。
 
-`char-cutin` 照新工具引入流程直接在新框架做：參考あまやどり的「カットインジェネレーター」（BOOTH 販售，使用者 2026-11-27 上傳的 v1.1.0 體驗版）。原作沒有開放授權，利用規約禁止再散布、轉賣、讓與與改作後散布；只參考功能、六種型的節奏與配置的數值、臉的自動對準的做法，程式、圖形、配色、說明與範例都由本站自做（規格 D18、6 節）。原作的圖示、樣式表與打包的字型檔、函式庫都不用；毛筆字型 Yuji Boku（SIL OFL 1.1）從 Google Fonts 載入，當成可選的字型之一。
+`char-cutin` 照新工具引入流程直接在新框架做：參考あまやどり的「カットインジェネレーター」（BOOTH 販售，使用者 2026-11-27 上傳的 v1.1.0 體驗版）。原作沒有開放授權，利用規約禁止再散布、轉賣、讓與與改作後散布；只參考功能、六種型的節奏與配置的數值、臉的自動對準的做法，程式、圖形、配色、說明與範例都由本站自做（規格 D18、6 節）。原作的圖示、樣式表與打包的字型檔、函式庫都不用；毛筆字型 Yuji Boku（SIL OFL 1.1）從 Google Fonts 載入，當成可選的字型之一。2026-12-22 加的「閃光範圍」參考くま。「カットイン作成スタジオ」v0.12（KumachanSteps/trpg-web-tools，commit `b842807`，未授權）閃光只亮在有圖案的地方這個行為，做法自己寫（規格 D24）。
 
 `cross-section` 照新工具引入流程直接在新框架做，分兩批（第一批＝縱向的建築斷面，第二批＝橫向的連結車廂、列車專用設備與 CCFOLIA 房間 ZIP，都在 2026-11-27 上線）：參考 KIIN 的「階層・連結マップ制作スタジオ」（BOOTH 販售，使用者 2026-11-27 上傳的 Pro v1.0）。原作沒有授權條款，照本站對 KIIN 工具一貫的處理，只參考功能、規則與數值（區域整理的規則、上限、匯出尺寸、偽裝的規則、車廂的尺寸與排法、房間 ZIP 的構成）；程式、36 種設備與 9 種車廂的圖形與構成、車外的景色、遮罩的圖案、6 種樣式的配色、範例、KP 操作說明圖與說明文字都由本站自做（第一版驗證時配色與設備的構成太接近原作，整套重新設計，規格 D25、6 節；第二批把配色的比對擴大到原作所有的檔，3.7）。原作內建的切入動畫、無聲 MP3 與 KIIN 的標誌不用（房間 ZIP 的切入與無聲 MP3 由本站自己產生）；可以讀原作存的縱向與橫向作業 JSON。
 

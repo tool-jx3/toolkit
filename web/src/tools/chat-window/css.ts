@@ -254,12 +254,13 @@ function page(css: CssSheet, s: ChatSettings) {
   if (!titleHasTab(s.titleMode)) css.rule(INPUT, { display: 'none' });
   if (s.hoverTabs) {
     /*
-     * 滑鼠在頁面上（只會發生在 OBS 的「互動」視窗）：分頁列出現在視窗頂端、只有視窗寬
-     * （視窗是固定定位的 MuiDrawer-paper，分頁列以它為基準絕對定位）
+     * 滑鼠在頁面上（只會發生在 OBS 的「互動」視窗）：分頁列出現在來源最上端、橫跨整個來源寬（規格 3.4.11）。
+     * 固定定位，不放在視窗裡：視窗「隨內容伸縮」又沒有訊息時只有幾 px 高，會被它的 overflow: hidden 切掉、選不到分頁
+     * （視窗本身不能有 transform、filter 這類屬性，否則固定定位會改以視窗為基準）
      */
     css.rule(`html:hover ${INPUT}`, {
       display: 'block',
-      position: 'absolute',
+      position: 'fixed',
       top: 0,
       left: 0,
       right: 0,
@@ -271,6 +272,19 @@ function page(css: CssSheet, s: ChatSettings) {
       'box-shadow': `0 2px 8px ${rgba('#000000', 0.55)}`,
       'border-radius': 0,
       color: '#ffffff',
+      /* 分頁很多、來源又矮時在分頁列裡捲動 */
+      'max-height': '100%',
+      'overflow-y': 'auto',
+    });
+    /*
+     * 來源很窄時換行（MUI 的分頁列是不換行、多的切掉），每個分頁都點得到；一行放得下時還是一行。
+     * MUI 的底線是照不換行的位置算的，換行後會畫在別的分頁下面，改由目前的分頁自己畫
+     */
+    css.rule(`html:hover ${INPUT} ${CHAT.tabList}`, { 'flex-wrap': 'wrap' });
+    css.rule(`html:hover ${INPUT} ${CHAT.tab}`, { 'max-width': 'min(360px, 100%)' });
+    css.rule(`html:hover ${INPUT} ${CHAT.tabIndicator}`, { display: 'none' });
+    css.rule(`html:hover ${INPUT} ${CHAT.selectedTab}`, {
+      'box-shadow': 'inset 0 -2px currentColor',
     });
   }
 }

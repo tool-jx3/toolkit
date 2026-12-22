@@ -192,6 +192,8 @@ NTSCRT **沒有授權檔（未授權）**：只參考功能、互動的流程與
 （**2026-11-12 修訂**：NTSCRT 在 2026-11-10 的 `2b41a5a` 起改 MIT〔LICENSE：Copyright (c) 2026 Finn McKenty；它附的 ntsc-rs 是 MIT、librashader 是 MPL-2.0、RetroArch 的 CRT 著色器各有授權、大多 GPL，都不是 NTSCRT 自己的程式〕。
 這一批（2026-11-10）讀的 `2b3013d` 還沒有授權檔，這一批的程式照舊是本站自己寫的、界線不變；2026-11-12 的跟進（1.18～1.21）讀 `352b4dc`，NTSCRT 自己的程式（`Sources/`）與 `presets/` 照守則 1 參考改寫、預設集沿用（翻成繁中），
 授權全文是 `UPSTREAM_LICENSE` 的第二段〔D41〕；`Vendor/` 與著色器照舊不讀、不移植，librashader 不用。）
+（**2026-12-22 補註**：NTSCRT 2026-12-19 的 `e71605f` 起改成 GPL-3.0-or-later；README 寫明 0.31.0 以前的版本維持 MIT，最後一個 MIT 的 commit 是 `9b505fe`（v0.31.0）。
+本站參考到 `d90284c`（2026-11-30），在 MIT 的範圍內，已經做的不變；之後的版本只參考功能，不看程式改寫、預設集不沿用。）
 ntsc-rs（<https://github.com/ntsc-rs/ntsc-rs>，`8cfc510`）的 `crates/ntscrs` 是 MIT／ISC／Apache-2.0 三選一：本站採用 MIT，演算法與數值照它改寫成本站的 TypeScript（`ntsc.ts`），
 授權全文在 `web/src/tools/vhs-frame/UPSTREAM_LICENSE`（建置時併入 THIRD_PARTY_NOTICES）；`crates/gui`（GPL-3.0）沒有讀。頁尾的靈感來源仍是 VHS_Maker（D40）。
 新的設定全部**預設關閉**；沒用到時 PNG、GIF、APNG、WebP 和改版前逐位元組相同（F98）。設定欄多五個區塊：「樣子」（照片之後）、「映像管」「數位攝影」「NTSC 訊號」「Screen Loop」（畫面之後、動畫之前；後四個預設收起來，記住展開）。

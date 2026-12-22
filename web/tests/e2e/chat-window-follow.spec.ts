@@ -6,6 +6,7 @@
  *   複製與下載、復原、390 寬沒有橫向捲動。
  * 2026-12-01 跟進 v1.15：隱藏擲骰訊息（F121）：模擬頁上只剩沒有擲骰結果的訊息（別人的秘密擲骰照樣顯示）、和隱藏系統訊息一起開、
  * 只列擲骰時不出現、測試訊息的說明、CSS、復原與自動儲存。
+ * 2026-12-22 跟進 v1.16：互動時的分頁列在來源最上端（F86）——視窗只有幾 px 高時也看得到、點得到；接在房間畫面上時也一樣。
  */
 import { readFileSync } from 'node:fs';
 import { expect, type Frame, type Page, test } from '@playwright/test';
@@ -271,7 +272,7 @@ test.describe('聊天視窗產生器：2026-11-20 的追加', () => {
     await expect.poll(() => shown('header.MuiAppBar-positionFixed')).toBe(false);
     expect(await shown('.MuiDrawer-root.MuiDrawer-docked')).toBe(false);
     expect(await shown('[data-field-object] figure')).toBe(true);
-    expect(await shown('.sc-bKoKAZ')).toBe(true);
+    expect(await shown('.tk-room-bg')).toBe(true);
     const outline = () =>
       f.evaluate(() => getComputedStyle(document.querySelector('.tk-room-fg')!).outlineStyle);
     expect(await outline()).toBe('none');
@@ -290,11 +291,11 @@ test.describe('聊天視窗產生器：2026-11-20 的追加', () => {
     expect(await outline()).toBe('solid');
     await page.getByRole('button', { name: '全部隱藏' }).click();
     for (const sel of [
-      '.sc-bKoKAZ',
+      '.tk-room-bg',
       '.tk-room-fg img',
-      '.sc-ezjsFQ',
-      '.sc-iuhWPH',
-      '.sc-iiBnab',
+      '.sc-haTinS',
+      '.sc-hcupWT',
+      '.sc-ekrfSW',
       '.tk-room-dice-face',
       '[role="status"][aria-label="メッセージ"]',
       'div[open]',
@@ -492,6 +493,104 @@ test.describe('聊天視窗產生器：2026-12-01 跟進 chat-window-maker v1.15
       const box = await page.getByRole('switch', { name: /隱藏擲骰訊息/ }).boundingBox();
       expect(box && box.x + box.width).toBeLessThanOrEqual(w);
     }
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('聊天視窗產生器：2026-12-22 跟進 chat-window-maker v1.16', () => {
+  /** 滑鼠在頁面上時的分頁列、視窗的高度、每個分頁按鈕的中心點不點得到（預覽本身擋掉按鍵，所以看最上層的元素） */
+  const barOf = (f: Frame) =>
+    f.evaluate(() => {
+      const paper = document.querySelector('.MuiDrawer-paper') as HTMLElement;
+      const bar = paper.querySelector(':scope > div.MuiPaper-root') as HTMLElement;
+      const r = bar.getBoundingClientRect();
+      const tabs = [...bar.querySelectorAll('button.MuiTab-root')].map((b) => {
+        const t = b.getBoundingClientRect();
+        const hit = document.elementFromPoint(t.left + t.width / 2, t.top + t.height / 2);
+        return b === hit || b.contains(hit);
+      });
+      return {
+        paperHeight: Math.round(paper.getBoundingClientRect().height),
+        shown: getComputedStyle(bar).display !== 'none',
+        rect: [r.left, r.top, r.width].map(Math.round),
+        tabs,
+      };
+    });
+
+  test('視窗隨內容伸縮又沒有訊息時，分頁列在來源最上端、每個分頁都點得到（F86）', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    /* 只列擲骰、還沒有擲骰的秘匿分頁：視窗只有幾 px 高 */
+    await set(page, {
+      sizeMode: 'fit',
+      anchor: 'bottom',
+      padding: 4,
+      titleMode: 'none',
+      participants: false,
+    });
+    await hook(page, '(t) => t.scene.setMessages([], 1)');
+    await page.getByRole('radio', { name: '秘匿分頁' }).click();
+    const f = await frameOf(page, CHAT_FRAME);
+    await expect.poll(async () => (await barOf(f)).paperHeight).toBeLessThan(20);
+    expect((await barOf(f)).shown).toBe(false);
+    await page.locator('[data-testid="css-preview-source"]').hover();
+    await expect.poll(async () => (await barOf(f)).shown).toBe(true);
+    const b = await barOf(f);
+    expect(b.paperHeight).toBeLessThan(20);
+    expect(b.rect).toEqual([0, 0, 480]);
+    expect(b.tabs).toEqual([true, true, true]);
+    /* 滑鼠離開就消失 */
+    await page.mouse.move(0, 0);
+    await expect.poll(async () => (await barOf(f)).shown).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test('來源很窄時分頁列換行，每個分頁都在畫面裡、點得到；一行放得下時照舊一行', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await page.getByRole('radio', { name: '秘匿分頁' }).click();
+    const f = await frameOf(page, CHAT_FRAME);
+    const inside = () =>
+      f.evaluate(() => {
+        const bar = document.querySelector('.MuiDrawer-paper > div.MuiPaper-root') as HTMLElement;
+        const tabs = [...bar.querySelectorAll('button.MuiTab-root')].map((b) =>
+          b.getBoundingClientRect(),
+        );
+        return {
+          inside: tabs.every(
+            (t) => t.width > 0 && t.left >= 0 && t.right <= innerWidth && t.bottom <= innerHeight,
+          ),
+          rows: new Set(tabs.map((t) => Math.round(t.top))).size,
+          height: Math.round(bar.getBoundingClientRect().height),
+        };
+      });
+    for (const [width, rows] of [
+      [120, 3],
+      [200, 2],
+      [480, 1],
+    ]) {
+      await set(page, { width, height: 300 });
+      await page.mouse.move(0, 0);
+      await page.locator('[data-testid="css-preview-source"]').hover();
+      await expect.poll(async () => (await barOf(f)).shown, `${width} 寬`).toBe(true);
+      expect(await inside(), `${width} 寬`).toEqual({ inside: true, rows, height: rows * 48 });
+      expect((await barOf(f)).tabs, `${width} 寬`).toEqual([true, true, true]);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('隱藏介面接上聊天視窗的 CSS：分頁列也在整個來源的最上端', async ({ page }) => {
+    const errors = await open(page, '?pause=0');
+    await set(page, { sizeMode: 'fit', margin: 16, titleMode: 'none', roomMerge: true });
+    await page.getByRole('tab', { name: '隱藏介面' }).click();
+    const f = await frameOf(page, ROOM_FRAME);
+    await page.locator('[data-testid="css-preview-source"]').hover();
+    await expect.poll(async () => (await barOf(f)).shown).toBe(true);
+    const b = await barOf(f);
+    expect(b.rect).toEqual([0, 0, 1280]);
+    expect(b.tabs.every(Boolean)).toBe(true);
     expect(errors).toEqual([]);
   });
 });

@@ -65,6 +65,22 @@ test.describe('整形聊天面板', () => {
     viewport: { width: 1280, height: 900 },
   });
 
+  test('貼上試算表公式拼出來的壞 JSON：修補後整形，貼上欄下面講修了什麼', async ({ page }) => {
+    const errors = await open(page);
+    await openDialog(page);
+    const box = dialog(page).getByLabel('聊天面板', { exact: true });
+    await box.fill(
+      '{"kind":"character","data":{"name":"林晴","commands":"CCB<=75 【目星】\nCCB<=60 【聞き耳】",}}',
+    );
+    await expect(dialog(page).getByTestId('palette-repaired')).toHaveText(
+      '原本的 JSON 有錯，修補後讀入：文字裡直接的換行或 Tab、多的逗號。請核對內容。',
+    );
+    expect(await outputLines(page)).toContain('CCB<=60 【聞き耳】');
+    await box.fill('CCB<=75 【目星】');
+    await expect(dialog(page).getByTestId('palette-repaired')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
   test('貼上 → 預覽 → 複製；開關、語言、段落標題、MA、武器；選項記在瀏覽器；角色卡不變', async ({
     page,
   }) => {

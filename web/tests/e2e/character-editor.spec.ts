@@ -390,6 +390,48 @@ test.describe('角色資料編輯器', () => {
     await expect(message(page, 'edit')).toHaveText(S.loaded({ kind: 'edit' }));
   });
 
+  test('試算表公式拼出來的壞 JSON（F02）：修補後讀入，訊息與差異確認都講修了什麼；修不好的照舊回錯誤', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    /* 備註直接換行、先攻與 HP 的目前值是空的、最後多一個逗號 */
+    const broken =
+      '{"kind":"character","data":{"name":"林晴","initiative":,"memo":"PL：小明\n職業：記者","status":[{"label":"HP","value":,"max":12}],}}';
+    const note =
+      '原本的 JSON 有錯，修補後讀入：文字裡直接的換行或 Tab、空的格子（狀態與先攻補 0，文字留空）、多的逗號。請核對內容。';
+    await loadJson(page, broken);
+    await expect(diffDialog(page)).toContainText(note);
+    await btn(page, S.diff.applyAll).click();
+    await expect(message(page, 'json')).toHaveText(`${S.loaded({ kind: 'json' })}\n${note}`);
+    await expect(message(page, 'json')).toHaveAttribute('data-tone', 'warning');
+    const out = JSON.parse(await output(page).inputValue());
+    expect(out.data).toMatchObject({
+      name: '林晴',
+      initiative: 0,
+      memo: 'PL：小明\n職業：記者',
+      status: [{ label: 'HP', value: 0, max: 12 }],
+    });
+    /* 再讀一次一樣的：沒有差異的通知也帶說明；正常的 JSON 沒有這一句 */
+    await loadJson(page, broken);
+    await expect(page.getByTestId('no-diff-message')).toContainText(note);
+    await btn(page, S.noDiffDialog.ok).click();
+    await loadJson(page, await output(page).inputValue());
+    await expect(message(page, 'json')).toHaveText(S.noDiff({ kind: 'json' }));
+    await btn(page, S.noDiffDialog.ok).click();
+    /* 修不好的：文字裡沒跳脫的引號；中間多一個 }，後面的欄位會不見 */
+    for (const bad of [
+      '{"kind":"character","data":{"name":"他說"好"了"}}',
+      '{"kind":"character","data":{"name":"林晴","initiative":65}},"commands":"CC<=60 【目星】","memo":"重要備註"}}',
+    ]) {
+      await loadJson(page, await output(page).inputValue());
+      await btn(page, S.noDiffDialog.ok).click();
+      await loadJson(page, bad);
+      await expect(message(page, 'json')).toHaveText(S.errors.syntax);
+      await expect(diffDialog(page)).toBeHidden();
+    }
+    expect(errors).toEqual([]);
+  });
+
   test('讀入本機檔案（F08）：只列 .json、同一個檔案可以連續讀兩次、檔名帶進來源', async ({
     page,
   }) => {

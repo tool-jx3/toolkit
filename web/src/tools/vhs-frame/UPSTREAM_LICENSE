@@ -36,6 +36,8 @@ finnmckenty/NTSCRT（https://github.com/finnmckenty/NTSCRT，commit 352b4dc，20
 NTSCRT 附帶的 ntsc-rs（MIT，見上一段）、librashader（MPL-2.0）與 RetroArch 的 CRT 著色器（libretro/slang-shaders，各有授權、大多 GPL）
 不是 NTSCRT 自己的程式，本站沒有讀、沒有用。2026-11-10 參考 NTSCRT 2b3013d（那時沒有授權檔）時本站自己寫的部分
 （螢光粉遮罩與光暈、比較原圖、數位攝影的第一版、Screen Loop、前六組樣子）不適用這一段。
+NTSCRT 2026-12-19 的 e71605f 起改以 GPL-3.0-or-later 授權；它的 README 寫明 0.31.0 以前的版本維持 MIT（最後一個 MIT 的 commit 是
+9b505fe，v0.31.0）。上面參考的 commit 都在 MIT 的範圍內，e71605f 以後的程式與預設集沒有參考。
 
 MIT License
 

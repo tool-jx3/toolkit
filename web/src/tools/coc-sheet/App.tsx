@@ -8,6 +8,7 @@
 import { Copy, FileUp, Plus, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
+import { jsonRepairNote } from '@/ccfolia';
 import { importAssetFiles } from '@/core/assets';
 import { pickFiles } from '@/core/files';
 import { clearShareHash } from '@/core/share';
@@ -131,15 +132,17 @@ function readCcfoliaText(text: string, toast: ReturnType<typeof useToast>): bool
     return false;
   }
   insertSheet(r.sheet);
+  const notes = [
+    r.unparsed.length ? S.importer.unparsed(r.unparsed.length, r.unparsed[0]) : '',
+    r.repairs ? jsonRepairNote(r.repairs) : '',
+  ].filter(Boolean);
   toast({
     title: S.importer.ccfoliaDone(
       sheetPersonName(r.sheet),
       r.edition === 6 ? S.edition.v6 : S.edition.v7,
     ),
-    description: r.unparsed.length
-      ? S.importer.unparsed(r.unparsed.length, r.unparsed[0])
-      : S.importer.doneHint,
-    tone: r.unparsed.length ? 'warning' : 'success',
+    description: notes.join('') || S.importer.doneHint,
+    tone: notes.length ? 'warning' : 'success',
   });
   return true;
 }
