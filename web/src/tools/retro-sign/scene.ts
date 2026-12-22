@@ -3,8 +3,9 @@
  * 先把每一層畫好（材質、老化，和時間無關），再依時間算光：每一層的顏色 × 照到它的光；燈忽明忽暗時只重算光。
  */
 import { makeCanvas } from '@/core/image';
+import { awning } from './draw/awning';
 import { enamel } from './draw/enamel';
-import type { Circuit, Glow, Job, Lit, Made, Piece } from './draw/job';
+import type { Beam, Circuit, Glow, Job, Lit, Made, Piece } from './draw/job';
 import {
   type Box,
   type Canvas,
@@ -16,16 +17,29 @@ import {
   spread,
   stamp,
 } from './draw/kit';
+import { lantern } from './draw/lantern';
 import { lightbox } from './draw/lightbox';
 import { fillAmbient, HOURS } from './draw/light';
 import { neon } from './draw/neon';
+import { noren } from './draw/noren';
 import { side } from './draw/side';
-import { drawWall, STRIP } from './draw/wall';
+import { SPOT_RISE, spotLamps } from './draw/spot';
+import { drawSky, drawWall, STRIP } from './draw/wall';
+import { wood } from './draw/wood';
 import type { Doc, Kind, Wear } from './model';
-import { wearsOf } from './model';
+import { glows, wearsOf } from './model';
 import type { Letters } from './text';
 
-const PAINTERS: Partial<Record<Kind, (job: Job) => Piece>> = { enamel, lightbox, side, neon };
+const PAINTERS: Record<Kind, (job: Job) => Piece> = {
+  enamel,
+  lightbox,
+  side,
+  neon,
+  wood,
+  noren,
+  lantern,
+  awning,
+};
 
 /** 100% 時長邊幾 px */
 export const LONG_SIDE = 1600;
@@ -48,6 +62,9 @@ export function wearAt(doc: Doc, id: Wear): number {
   const t = (doc.age / 100 - a) / (1 - a);
   return t <= 0 ? 0 : Math.min(1, t);
 }
+
+/** 上照的燈只有不會發光的招牌才有 */
+export const hasSpot = (d: Doc): boolean => d.spot && !glows(d);
 
 export interface ScenePlan {
   doc: Doc;
@@ -72,9 +89,14 @@ export function planScene(doc: Doc, name: Letters, small: Letters): ScenePlan {
     seed: doc.seed,
     wear: (id) => wearAt(doc, id),
   };
-  const paint = PAINTERS[doc.kind] ?? enamel;
+  const paint = PAINTERS[doc.kind];
   const piece = paint(job);
-  const b = piece.bounds;
+  let b = piece.bounds;
+  if (hasSpot(doc)) {
+    /* 上面的燈也要在畫面裡 */
+    const top = Math.min(b.y, (piece.aim?.box ?? b).y - SPOT_RISE);
+    b = { ...b, y: top, h: b.y + b.h - top };
+  }
   const span = Math.min(b.w, b.h);
   const room =
     doc.wall === 'none'
@@ -103,7 +125,9 @@ export interface Scene {
   k: number;
   made: Made;
   glow: Glow | null;
+  beam: Beam | null;
   wall: Sheet | null;
+  sky: Sheet | null;
   /** 落在牆上的影子 */
   shade: Sheet | null;
   w: number;
@@ -131,11 +155,19 @@ export function buildScene(plan: ScenePlan, scale: number): Scene {
     k,
     made,
     glow: made.light?.(circuitsOf(plan.doc)) ?? null,
+    beam: beamOf(plan, k),
     wall,
-    shade: wall ? castShadows(plan, made, k) : null,
+    sky: wall && plan.piece.side ? drawSky(plan, k) : null,
+    shade: wall && !plan.piece.side ? castShadows(plan, made, k) : null,
     w: Math.round(plan.width * scale),
     h: Math.round(plan.height * scale),
   };
+}
+
+function beamOf(plan: ScenePlan, k: number): Beam | null {
+  if (!hasSpot(plan.doc)) return null;
+  const { box, base } = plan.piece.aim ?? { box: plan.piece.bounds, base: null };
+  return spotLamps(box, plan.area, k, base, HOURS[plan.doc.time].lamp > 0);
 }
 
 function castShadows(plan: ScenePlan, made: Made, k: number): Sheet {
@@ -165,7 +197,7 @@ function frame(scene: Scene): Sheet {
 
 /** 畫一格：回傳整張圖（背景透明或有牆） */
 export function paintFrame(scene: Scene, levels: Levels): Canvas {
-  const { plan, made, glow, wall, shade: dark } = scene;
+  const { plan, made, glow, beam, wall, sky, shade: dark } = scene;
   const { doc, area } = plan;
   const hour = HOURS[doc.time];
   const out = frame(scene);
@@ -177,12 +209,23 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
   };
 
   if (wall) {
-    stamp(out, wall);
     const l = sheet(area, soft, false);
     fillAmbient(l.ctx, area, doc.time);
     if (dark) spread(l, dark);
     add(l, halos, 'lighter');
-    spread(out, l, 'multiply');
+    if (beam && hour.lamp > 0) spread(l, beam.light, 'lighter', hour.lamp);
+    if (sky) {
+      /* 天空不受招牌的光影響，牆只有旁邊一條 */
+      const strip = sameSheet(wall, false);
+      stamp(strip, wall);
+      spread(strip, l, 'multiply');
+      stamp(strip, wall, 'destination-in');
+      stamp(out, sky);
+      stamp(out, strip);
+    } else {
+      stamp(out, wall);
+      spread(out, l, 'multiply');
+    }
   } else add(out, halos, 'source-over');
 
   made.parts.forEach((p, i) => {
@@ -192,6 +235,7 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
     fillAmbient(l.ctx, area, doc.time);
     const inside = glow?.through?.part === i ? glow.through.lits : [];
     add(l, halos, 'lighter', 0.6);
+    if (beam && hour.lamp > 0) spread(l, beam.light, 'lighter', hour.lamp);
     if (inside.length) {
       const m = sameSheet(p.art, false);
       spread(m, l);
@@ -203,6 +247,20 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
       for (const o of glow.over.lits) if (on(o) > 0) stamp(tmp, o.art, 'source-over', on(o));
     stamp(out, tmp);
   });
+  if (beam) {
+    const tmp = sameSheet(beam.lamp, false);
+    stamp(tmp, beam.lamp);
+    const l = sheet(area, soft, false);
+    fillAmbient(l.ctx, area, doc.time);
+    if (hour.lamp > 0) {
+      l.ctx.globalAlpha = 0.5;
+      l.ctx.fillStyle = 'rgb(255,226,176)';
+      l.ctx.fillRect(area.x, area.y, area.w, area.h);
+    }
+    spread(tmp, l, 'multiply');
+    stamp(tmp, beam.lamp, 'destination-in');
+    stamp(out, tmp);
+  }
   /* 鏡頭看到的光暈：亮的地方往外暈開 */
   add(out, halos, wall ? 'screen' : 'source-atop', wall ? 0.42 : 0.22);
   return out.canvas;

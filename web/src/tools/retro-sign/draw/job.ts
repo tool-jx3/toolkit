@@ -40,6 +40,12 @@ export interface Glow {
   halos: Lit[];
 }
 
+/** 上照的燈：燈具，和它照在牆與招牌上的光 */
+export interface Beam {
+  lamp: Sheet;
+  light: Sheet;
+}
+
 /** 招牌的一層（由後往前） */
 export interface Part {
   /** 白天、燈沒亮時的樣子 */
@@ -59,6 +65,8 @@ export interface Piece {
   /** 光暈散多遠（單位） */
   reach: number;
   make: () => Made;
+  /** 上照的燈要照的範圍、燈具固定在哪個高度（不寫就是 bounds、招牌上面的牆） */
+  aim?: { box: Box; base: number };
   /** 側掛：牆在旁邊，和招牌的正面垂直。x 是牆面的位置，toward 是招牌往哪邊伸 */
   side?: { x: number; toward: 'left' | 'right' };
 }

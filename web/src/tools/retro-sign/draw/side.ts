@@ -197,6 +197,7 @@ export function side(job: Job): Piece {
     return {
       bounds: g.all,
       reach: 0,
+      aim: { box: g.face, base: -16 },
       side: { x: 0, toward: look.toward },
       make: () => {
         const parts: Part[] = [

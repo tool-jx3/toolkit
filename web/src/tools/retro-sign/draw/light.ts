@@ -26,9 +26,9 @@ export const HOURS: Record<Time, Hour> = {
     lamp: 0,
   },
   dusk: {
-    from: 'rgb(236,170,126)',
-    mid: 'rgb(150,116,122)',
-    to: 'rgb(88,80,112)',
+    from: 'rgb(248,186,140)',
+    mid: 'rgb(178,136,132)',
+    to: 'rgb(110,98,126)',
     shadow: 0.4,
     dx: 1.5,
     dy: 0.7,
@@ -63,9 +63,9 @@ export function fillAmbient(ctx: Ctx, area: Box, time: Time): void {
   ctx.fillRect(area.x - 2, area.y - 2, area.w + 4, area.h + 4);
 }
 
-/** 天色（側掛招牌的背景；乘上環境光之後才是看到的顏色，所以晚上的先調亮） */
+/** 天色（側掛招牌的背景；直接看到的顏色） */
 export const SKY: Record<Time, readonly [string, string, string]> = {
-  day: ['#9dbccb', '#c6d3ce', '#e6e2cf'],
-  dusk: ['#6d6a9c', '#e0a08c', '#ffd49a'],
-  night: ['#4a5688', '#5f6c9c', '#8d8fae'],
+  day: ['#8fb3c6', '#bccdca', '#dcd9c6'],
+  dusk: ['#4b4a78', '#b8707a', '#f0a765'],
+  night: ['#0b1022', '#141b36', '#2b3050'],
 };

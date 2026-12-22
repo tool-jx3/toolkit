@@ -43,7 +43,11 @@ export function mainFace(ref: FontRef): Face {
   };
 }
 
-const LAST: Face = { family: 'Noto Sans TC', weight: 700, generic: 'sans-serif' };
+/** 還是沒有的字：思源黑體，再來是日文的思源黑體（繁中字型沒有的日文漢字、例如「燗」） */
+const LAST: readonly Face[] = [
+  { family: 'Noto Sans TC', weight: 700, generic: 'sans-serif' },
+  { family: 'Noto Sans JP', weight: 700, generic: 'sans-serif' },
+];
 
 export async function prepareLetters(ref: FontRef, text: string): Promise<FontReport> {
   const face = mainFace(ref);
@@ -64,7 +68,7 @@ export async function prepareLetters(ref: FontRef, text: string): Promise<FontRe
   const swap = new Map<string, Face | null>();
   let rest = swapped;
   let stand = '';
-  for (const next of [standIn(ref), LAST]) {
+  for (const next of [standIn(ref), ...LAST]) {
     if (!rest.length) break;
     const text2 = rest.join('');
     if (!(await ensureFont(next.family, next.weight, text2))) continue;

@@ -393,8 +393,7 @@ export function drawWall(plan: ScenePlan, k: number): Sheet {
     pattern(doc, s, area);
     return s;
   }
-  /* 側掛：旁邊一條斜著看的牆，其他地方是街上的天色 */
-  drawSky(s, area, doc);
+  /* 側掛：旁邊一條斜著看的牆，其他地方透明（看到街上的天色） */
   const left = piece.side.toward === 'right';
   const x = left ? area.x : piece.side.x;
   const w = left ? piece.side.x - area.x : area.x + area.w - piece.side.x;
@@ -420,8 +419,10 @@ export function drawWall(plan: ScenePlan, k: number): Sheet {
   return s;
 }
 
-/** 天色：從上到下的漸層，幾條電線 */
-function drawSky(s: Sheet, area: Box, doc: Doc): void {
+/** 側掛的背景：天色從上到下的漸層，幾條電線 */
+export function drawSky(plan: ScenePlan, k: number): Sheet {
+  const { doc, area } = plan;
+  const s = sheet(area, k, false);
   const { ctx } = s;
   const [top, mid, low] = SKY[doc.time];
   ctx.fillStyle = linear(ctx, 0, area.y, 0, area.y + area.h, [
@@ -446,4 +447,5 @@ function drawSky(s: Sheet, area: Box, doc: Doc): void {
     );
     ctx.stroke();
   }
+  return s;
 }
