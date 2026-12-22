@@ -23,6 +23,11 @@ const STATIC_PATHS = ['tools/trpg-lab', 'tools/jizura'];
  * 每頁只打包真正用到的元件與模組；會做事的讓建置失敗（build/chunks.ts；DESIGN.md 4.0「每頁只載用到的元件」）。
  */
 const ENTRIES = scanEntries(srcDir);
+/**
+ * 工具的附加頁（不是工具介面、給別的程式開的輕量頁）：和工具的 index.html 放在同一個資料夾，網址是 `…/<id>/<檔名>`。
+ * - stream-pack 的 scene.html：OBS 瀏覽器來源開的直播畫面，只載入 `scene/` 的程式。
+ */
+const EXTRA_PAGES = ['tools/stream-pack/scene.html'];
 /** 頁面數：首頁＋每個工具一頁（區塊合併的門檻依這個比例算） */
 const PAGE_COUNT = TOOLS.length + 1;
 
@@ -51,6 +56,8 @@ export default defineConfig({
       homeEntry: path.join(srcDir, 'index.html'),
       /* 2026-12：首頁 427 kB（入口標成沒有副作用以前是 800 kB） */
       homeMaxBytes: 500_000,
+      /* 2026-12：直播畫面 52 kB（OBS 每切一次場景就重新載入） */
+      lightPages: EXTRA_PAGES.map((p) => ({ entry: path.join(srcDir, p), maxBytes: 80_000 })),
     }),
   ],
   worker: {
@@ -77,6 +84,12 @@ export default defineConfig({
         index: path.join(srcDir, 'index.html'),
         ...Object.fromEntries(
           TOOLS.map((t) => [t.id, path.join(srcDir, 'tools', t.id, 'index.html')]),
+        ),
+        ...Object.fromEntries(
+          EXTRA_PAGES.map((p) => [
+            p.replace(/^tools\//, '').replace(/\W+/g, '-'),
+            path.join(srcDir, p),
+          ]),
         ),
       },
       treeshake: entrySideEffects(ENTRIES.marked),

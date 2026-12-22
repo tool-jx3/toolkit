@@ -55,6 +55,44 @@ describe('core/mirror', () => {
     expect(closed).toBe(1);
   });
 
+  it('一段一段送（onHello、every）：打開時由工具從頭送；每一則都收得到；換手時不說「已關閉」', async () => {
+    let hellos = 0;
+    const host = createMirrorHost<string>('t-parts', {
+      onHello: () => {
+        hellos += 1;
+        host.publish('head');
+        host.publish('tail');
+      },
+    });
+    closers.push(() => host.close());
+    host.publish('太早送的：沒有人收、也不留著');
+    const got: string[] = [];
+    let closed = 0;
+    const view = createMirrorView<string>(
+      't-parts',
+      {
+        state: (d) => got.push(d),
+        closed: () => {
+          closed += 1;
+        },
+      },
+      { every: true },
+    );
+    closers.push(view.close);
+    await tick();
+    expect(hellos).toBe(1);
+    expect(got).toEqual(['head', 'tail']);
+    /* 換另一個分頁接手：新的那一邊 seq 從 1 開始，也要收得到 */
+    host.close({ bye: false });
+    const next = createMirrorHost<string>('t-parts', { onHello: () => undefined });
+    closers.push(() => next.close());
+    next.publish('a');
+    next.publish('b');
+    await tick();
+    expect(got).toEqual(['head', 'tail', 'a', 'b']);
+    expect(closed).toBe(0);
+  });
+
   it('不同的 topic 互不干擾；GM 還沒送過時問了也沒有內容', async () => {
     const host = createMirrorHost<number>('t2');
     closers.push(host.close);

@@ -3,6 +3,7 @@
  * 簡易規則的幫忙同伴與調整。哪一個打開由 useUi.dialog 決定；儲存＝一步復原。
  */
 import { useState } from 'react';
+import { jsonRepairNote } from '@/ccfolia';
 import {
   Button,
   Checkbox,
@@ -574,10 +575,14 @@ function CcfoliaDialog() {
     doStep((x) => {
       if (x.library.length < LIMITS.library) x.library.push({ ...p, id: makeId('c') });
     });
+    const notes = [
+      r.total > p.skills.length ? L.ccfoliaCut(r.total, p.skills.length) : '',
+      r.repairs ? jsonRepairNote(r.repairs) : '',
+    ].filter(Boolean);
     toast({
       title: L.ccfoliaDone(p.name, p.skills.length),
-      description: r.total > p.skills.length ? L.ccfoliaCut(r.total, p.skills.length) : undefined,
-      tone: r.total > p.skills.length ? 'warning' : 'success',
+      description: notes.join('') || undefined,
+      tone: notes.length ? 'warning' : 'success',
       replace: true,
     });
     close();

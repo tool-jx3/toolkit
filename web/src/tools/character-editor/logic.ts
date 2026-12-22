@@ -10,6 +10,7 @@ import {
   type CcfoliaParam,
   type CcfoliaStatus,
   isCharacterColor,
+  type JsonFix,
   normalizeCharacter,
   parseCharacterClipboard,
   parseCharacterEditScreen,
@@ -48,6 +49,8 @@ export type ImportResult =
       incoming: CcfoliaCharacter;
       /** 顏色是否列入比較（F04） */
       includeColor: boolean;
+      /** JSON 有錯、修補過才讀到時：修了什麼 */
+      repairs?: readonly JsonFix[];
     }
   | { ok: false; error: ImportError };
 
@@ -57,7 +60,12 @@ export type ImportResult =
 export function readCharacterJson(text: string): ImportResult {
   const r = parseCharacterClipboard(text);
   if (!r.ok) return r;
-  return { ok: true, incoming: r.character, includeColor: isCharacterColor(r.raw.color) };
+  return {
+    ok: true,
+    incoming: r.character,
+    includeColor: isCharacterColor(r.raw.color),
+    ...(r.repairs ? { repairs: r.repairs } : {}),
+  };
 }
 
 /** 讀編輯畫面複製文字：顏色一律不列入比較（F04、附件 E12） */

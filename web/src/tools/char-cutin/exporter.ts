@@ -31,7 +31,7 @@ import {
   type MoviePlan,
   VideoEncodeError,
 } from '@/core/video';
-import type { OutSettings } from './model';
+import { hasBackdrop, type OutSettings } from './model';
 import { exportTimes, frameMs } from './motion';
 import { BADGE_FONT, paintFrame } from './paint';
 import { compose } from './scenes';
@@ -90,7 +90,7 @@ export function ladder(format: 'webp' | 'apng', capped: boolean): Attempt[] {
 
 /** 匯出時的背景色（透明＝null；影片一律鋪色） */
 export const backdropOf = (out: OutSettings): string | null =>
-  out.format === 'video' || out.background === 'color' ? out.color : null;
+  hasBackdrop(out) ? out.color : null;
 
 export interface ExportContext {
   signal?: AbortSignal;
@@ -143,7 +143,7 @@ function frameCanvas(width: number, height: number, readback: boolean) {
   return { c, c2d };
 }
 
-/** 畫 t 秒的那一格 */
+/** 畫 t 秒的那一格（有底色時閃光是整個畫面：底色最後才鋪在下面） */
 function drawAt(
   c2d: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
   shot: Shot,
@@ -152,7 +152,9 @@ function drawAt(
   height: number,
   backdrop: string | null,
 ): void {
-  paintFrame(c2d, width, height, compose(shot.kind, { ...shot.input, t }), shot.crew, backdrop);
+  const flashOnMarks = shot.input.flashOnMarks && backdrop === null;
+  const layers = compose(shot.kind, { ...shot.input, t, flashOnMarks });
+  paintFrame(c2d, width, height, layers, shot.crew, backdrop);
 }
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));

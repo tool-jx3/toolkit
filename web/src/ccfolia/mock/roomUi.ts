@@ -154,14 +154,14 @@ export class RoomUiScene implements MockScene {
         t(key),
       ]);
 
-    /* 標題列、背景（標題列的下一個是背景：ccfoliaCSS 1.36.2 的寫法也對得上） */
+    /* 標題列、背景（標題列的下一個是背景，沒有 tabindex；盤面容器有） */
     const header = h(
       doc,
       'header',
       { class: 'MuiPaper-root MuiAppBar-root MuiAppBar-positionFixed' },
       [t('header'), '探索者們的房間'],
     );
-    const bg = h(doc, 'div', { class: 'sc-bKoKAZ tk-room-bg' }, [t('background')]);
+    const bg = h(doc, 'div', { class: 'tk-room-bg' }, [t('background')]);
 
     /* 盤面：移動、縮放容器裡的前景與盤面上的物件 */
     const scale = h(doc, 'div', { class: 'tk-room-scale', style: 'transform: scale(1);' }, [
@@ -182,9 +182,9 @@ export class RoomUiScene implements MockScene {
       obj(110, 150, piece(0)),
       obj(210, 230, piece(1)),
       obj(310, 120, piece(6)),
-      obj(410, 30, panel('sc-ezjsFQ', 'markerPanel', 170, 96)),
-      obj(410, 160, panel('sc-iuhWPH', 'screenPanel', 170, 96)),
-      obj(20, 200, h(doc, 'div', { class: 'sc-iiBnab tk-room-cards' }, [t('cardDeck')])),
+      obj(410, 30, panel('sc-haTinS', 'markerPanel', 170, 96)),
+      obj(410, 160, panel('sc-hcupWT', 'screenPanel', 170, 96)),
+      obj(20, 200, h(doc, 'div', { class: 'sc-ekrfSW tk-room-cards' }, [t('cardDeck')])),
       obj(
         330,
         270,
@@ -225,7 +225,7 @@ export class RoomUiScene implements MockScene {
         ]),
       ],
     );
-    const board = h(doc, 'div', { class: 'tk-room-board' }, [t('board'), translate, rolling]);
+    const board = h(doc, 'div', { class: 'tk-room-board' }, [t('board'), translate]);
     const tools = h(doc, 'div', { class: 'tk-room-tools' }, [
       h(doc, 'div', { class: 'tk-room-hint', 'aria-label': 'Ctrl + ドラッグ' }, [
         t('ctrlDrag'),
@@ -240,7 +240,8 @@ export class RoomUiScene implements MockScene {
       doc,
       'div',
       { tabindex: '0', class: 'tk-room-container', style: `right: ${CHAT_WIDTH}px;` },
-      [board, tools, bgm],
+      /* 子元素的順序照 1.38 的記錄：第 1 個是盤面、第 3 個是 BGM、最後一個是滾動的骰子 */
+      [board, tools, bgm, rolling],
     );
 
     /* 角色狀態（畫面上的角色清單） */
@@ -297,7 +298,7 @@ export class RoomUiScene implements MockScene {
           {
             type: 'button',
             class: 'MuiButtonBase-root MuiFab-root tk-room-fab',
-            'aria-label': '編集',
+            'aria-label': '盤面のメニュー',
           },
           ['✎', t('edit')],
         ),

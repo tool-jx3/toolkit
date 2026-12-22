@@ -6,7 +6,7 @@
 import { ClipboardCopy, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { create } from 'zustand';
-import { serializeCharacterClipboard } from '@/ccfolia';
+import { jsonRepairNote, serializeCharacterClipboard } from '@/ccfolia';
 import { copyText } from '@/core/files';
 import {
   Button,
@@ -139,7 +139,7 @@ function Body({ sheet }: { sheet: Sheet }) {
     }
     if (!text.trim()) return null;
     const src = sourceFromText(text);
-    return src ? { src, json: src.json } : 'bad';
+    return src ? { src, json: src.json, repairs: src.repairs } : 'bad';
   }, [source, sheet, text]);
   const parsed = useMemo(() => (input && input !== 'bad' ? readPalette(input.src) : null), [input]);
   const result = useMemo(
@@ -233,6 +233,11 @@ function Body({ sheet }: { sheet: Sheet }) {
               className="font-mono text-xs"
             />
           </Field>
+        ) : null}
+        {source === 'paste' && input && input !== 'bad' && 'repairs' in input && input.repairs ? (
+          <Notice tone="warning">
+            <span data-testid="palette-repaired">{jsonRepairNote(input.repairs)}</span>
+          </Notice>
         ) : null}
       </div>
       <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">

@@ -2,7 +2,7 @@
  * 六種型的畫面（規格 3.1、3.3）：給一個時間點，回傳那一格要畫的圖層（純資料，不碰畫布）。
  * 座標一律以 1280 × 720 計（匯出別的尺寸時由 `paint.ts` 整體縮放）；文字的實際字級（放不下時縮小）由 paint 量字後決定。
  *
- * 圖層：group（位移、旋轉、縮放、透明度、裁切）、shape（多邊形、矩形、圓弧；填色、描邊）、figure（立繪：眼睛放在哪、
+ * 圖層：group（位移、旋轉、縮放、透明度、裁切）、shape（多邊形、矩形、圓弧；填色、描邊；可以只塗在有圖案的地方）、figure（立繪：眼睛放在哪、
  * 臉的基準長度畫成多長、白色剪影的不透明度、邊緣淡出）、text、tag（小標題的底牌）、streaks（流動的速度線）、
  * stamp（重擊字）。
  */
@@ -61,7 +61,15 @@ export type Layer =
       clip?: Outline;
       children: Layer[];
     }
-  | { type: 'shape'; outline: Outline; fill?: Paint; pen?: Pen; alpha?: number }
+  | {
+      type: 'shape';
+      outline: Outline;
+      fill?: Paint;
+      pen?: Pen;
+      alpha?: number;
+      /** 只塗在已經有圖案的地方（不透明度不變，透明處不畫） */
+      onMarks?: boolean;
+    }
   | {
       type: 'figure';
       who: 'hero' | 'rival';
@@ -129,6 +137,8 @@ export interface SceneInput {
   rivalName: string;
   impactText: readonly string[];
   impact: ImpactLayout;
+  /** 閃光只亮在有圖案的地方（false＝整個畫面） */
+  flashOnMarks: boolean;
 }
 
 /* ---------- 小工具 ---------- */
@@ -169,9 +179,13 @@ const poly = (...pts: XY[]): Outline => ({ poly: pts });
 const shift = (pts: readonly XY[], dx: number, dy = 0): XY[] =>
   pts.map(([x, y]) => [x + dx, y + dy]);
 
-const flash = (t: number, at: number): Layer[] => {
-  const a = flashAlpha(t, at);
-  return a > 0 ? [shape({ box: [0, 0, W, H] }, '#ffffff', undefined, a)] : [];
+/** 撞進定位的閃光（疊在最上面的一層白）：整個畫面，或只亮在有圖案的地方 */
+const flash = (s: SceneInput, at: number): Layer[] => {
+  const alpha = flashAlpha(s.t, at);
+  if (alpha <= 0) return [];
+  const outline: Outline = { box: [0, 0, W, H] };
+  if (!s.flashOnMarks) return [shape(outline, '#ffffff', undefined, alpha)];
+  return [{ type: 'shape', outline, fill: '#ffffff', alpha, onMarks: true }];
 };
 
 const TAG_WEIGHT = 900;
@@ -272,7 +286,7 @@ function strike(s: SceneInput): Layer[] {
         },
       ],
     },
-    ...flash(t, BEAT.land),
+    ...flash(s, BEAT.land),
   ];
 }
 
@@ -447,7 +461,7 @@ function gaze(s: SceneInput): Layer[] {
         { type: 'group', alpha: words * (1 - close), children: text },
       ],
     },
-    ...flash(t, BEAT.land),
+    ...flash(s, BEAT.land),
   ];
 }
 
@@ -700,7 +714,7 @@ function impact(s: SceneInput): Layer[] {
         { type: 'group', alpha: words, children: text },
       ],
     },
-    ...flash(t, 0.2),
+    ...flash(s, 0.2),
   ];
 }
 
@@ -885,7 +899,7 @@ function versus(s: SceneInput): Layer[] {
       ],
     });
   }
-  return [{ type: 'group', at: [qx, qy], children: layers }, ...flash(t, 0.24)];
+  return [{ type: 'group', at: [qx, qy], children: layers }, ...flash(s, 0.24)];
 }
 
 /* ---------- 入口 ---------- */

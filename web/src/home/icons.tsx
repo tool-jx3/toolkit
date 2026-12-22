@@ -149,6 +149,73 @@ const EraMapPuzzle = createLucideIcon('era-map-puzzle', [
   ['path', { d: 'M6 17.5h4', key: 'line' }],
 ]);
 
+/**
+ * 直播畫面包產生器（stream-pack）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 疊在一起的兩個畫面（一整包），前面那張有直播的圓點、標題線與一排鏡頭框。
+ */
+const StreamPack = createLucideIcon('stream-pack', [
+  ['rect', { x: '2', y: '7', width: '17', height: '13', rx: '2', key: 'front' }],
+  ['path', { d: 'M6 4h14a2 2 0 0 1 2 2v10', key: 'back' }],
+  ['circle', { cx: '5.7', cy: '10.6', r: '0.8', key: 'live' }],
+  ['path', { d: 'M9 10.6h5', key: 'title' }],
+  ['path', { d: 'M5 14.5h3v2.5H5zM13 14.5h3v2.5h-3zM9 14.5h3v2.5H9z', key: 'cams' }],
+]);
+
+/**
+ * 謎題紙產生器（puzzle-sheet）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 一張方格紙，裡面有一段迷宮的牆，右下角的格子圈起來（答案格）。
+ */
+const PuzzleSheet = createLucideIcon('puzzle-sheet', [
+  ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '2', key: 'sheet' }],
+  ['path', { d: 'M3 9h6v6', key: 'wall-a' }],
+  ['path', { d: 'M9 3v2', key: 'wall-b' }],
+  ['path', { d: 'M14 3v6h3', key: 'wall-c' }],
+  ['path', { d: 'M3 15h2', key: 'wall-d' }],
+  ['circle', { cx: '15.5', cy: '15.5', r: '2.5', key: 'answer' }],
+]);
+
+/**
+ * 地點關係圖產生器（point-map）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 三個不同外形的地點，用路線接起來；其中一條是虛線（還沒公開的路）。
+ */
+const PointMap = createLucideIcon('point-map', [
+  ['rect', { x: '2.5', y: '3', width: '8', height: '6', rx: '1', key: 'a' }],
+  ['circle', { cx: '18', cy: '10', r: '3.5', key: 'b' }],
+  ['path', { d: 'm7 15 3.5 3L7 21l-3.5-3Z', key: 'c' }],
+  ['path', { d: 'M10.5 6.8 14.7 8.7', key: 'ab' }],
+  ['path', { d: 'M6.8 9v6', key: 'ac' }],
+  ['path', { d: 'M10.8 17.4l.9-.7', key: 'd1' }],
+  ['path', { d: 'm13.3 15.4.9-.7', key: 'd2' }],
+]);
+
+/** 三視錯視立體：方塊的三個面各有不同的記號（圓、一橫、三角） */
+const ThreeViewCube = createLucideIcon('three-view-cube', [
+  ['path', { d: 'M12 2.5 20.5 7.2v9.6L12 21.5l-8.5-4.7V7.2Z', key: 'tv1' }],
+  ['path', { d: 'M3.5 7.2 12 12l8.5-4.8', key: 'tv2' }],
+  ['path', { d: 'M12 12v9.5', key: 'tv3' }],
+  ['path', { d: 'M10 7.2h4', key: 'tv4' }],
+  ['circle', { cx: '7.7', cy: '14.4', r: '1.3', key: 'tv5' }],
+  ['path', { d: 'm14.9 16.3 1.5-3.7 1.4 2.1Z', key: 'tv6' }],
+]);
+
+/**
+ * 地圖揭露台（reveal-map）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 一張折起來的地圖，左上揭開（看得到路線與目的地），右下還蓋著（虛線的格子）。
+ */
+const RevealMap = createLucideIcon('reveal-map', [
+  ['path', { d: 'M13 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7', key: 'sheet' }],
+  ['path', { d: 'M6.5 16.5c0-3.5 5-2.5 5-6', key: 'path' }],
+  ['path', { d: 'm10 6 3 3', key: 'x1' }],
+  ['path', { d: 'm13 6-3 3', key: 'x2' }],
+  ['path', { d: 'M15 15h.01', key: 'd1' }],
+  ['path', { d: 'M18 15h.01', key: 'd2' }],
+  ['path', { d: 'M21 15h.01', key: 'd3' }],
+  ['path', { d: 'M18 18h.01', key: 'd4' }],
+  ['path', { d: 'M21 18h.01', key: 'd5' }],
+  ['path', { d: 'M21 21h.01', key: 'd6' }],
+  ['path', { d: 'M18 21h.01', key: 'd7' }],
+]);
+
 const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
@@ -187,6 +254,7 @@ const ICONS: Record<string, LucideIcon> = {
   'message-box': MessageSquareText,
   'obs-tachie': SquareUser,
   'ui-frame': PanelBottom,
+  'stream-pack': StreamPack,
   /* G5 CCFOLIA 資料 */
   'character-editor': IdCard,
   'room-zip': FolderArchive,
@@ -217,6 +285,8 @@ const ICONS: Record<string, LucideIcon> = {
   'plot-deck': PlayingCardsFan,
   'card-print': PrinterCheck,
   'era-map-puzzle': EraMapPuzzle,
+  'puzzle-sheet': PuzzleSheet,
+  'three-view': ThreeViewCube,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
   'character-select': Users,
@@ -264,6 +334,8 @@ const ICONS: Record<string, LucideIcon> = {
   'world-map': Compass,
   'tile-map': BrickWall,
   'cross-section': Building2,
+  'point-map': PointMap,
+  'reveal-map': RevealMap,
   'combat-tracker': Swords,
   '5e-calc': Calculator,
   /* 其他網站 */

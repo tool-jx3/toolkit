@@ -235,6 +235,7 @@ function paintOne(c2d: Ctx, layer: Layer, crew: Crew): void {
     case 'shape': {
       c2d.save();
       if (layer.alpha !== undefined) c2d.globalAlpha *= layer.alpha;
+      if (layer.onMarks) c2d.globalCompositeOperation = 'source-atop';
       pathOf(c2d, layer.outline);
       if (layer.fill) {
         c2d.fillStyle = paintOf(c2d, layer.fill);

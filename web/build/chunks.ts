@@ -575,10 +575,15 @@ export function entrySideEffects(entries: readonly string[]): Rolldown.Treeshaki
 /** lucide 的圖示（一個圖示一個模組，打包後 0.2～0.7 kB） */
 const LUCIDE_ICON = /[\\/]node_modules[\\/]lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/]/;
 
+/** Vite 放進每個 HTML 入口的 modulepreload 補丁（0.7 kB） */
+const PRELOAD_POLYFILL = /modulepreload-polyfill/;
+
 /**
  * 區塊的合併（`build.rolldownOptions.output.codeSplitting.groups`）。只合第一次載入的模組（`$initial`），
  * 只有動態載入的照預設切。`pages`＝頁面數（首頁＋registry 的工具頁）；門檻是頁數的比例，工具增加時跟著變。
  *
+ * - preload：每個 HTML 都有的 modulepreload 補丁，自己一個檔。不放進 shared：不是工具介面的附加頁（vite.config.ts 的
+ *   `EXTRA_PAGES`，例如給 OBS 開的直播畫面）只用到它，放在一起就會載入整個 shared 與介面的樣式（約 520 kB）。
  * - shared：每一頁都用的（React、Radix 的對話框與提示、按鈕、文字欄、主題、registry、樣式）。
  * - icons-common、icons：lucide 圖示依用到的頁數分兩層（6 成以上、15% 以上）；用到的頁更少的照預設切。
  * - common：8 成以上的頁都用的小模組（10 kB 以下，例如外框、設定面板的控制項、自動儲存），連同它們用到的套件。
@@ -589,6 +594,7 @@ const LUCIDE_ICON = /[\\/]node_modules[\\/]lucide-react[\\/]dist[\\/]esm[\\/]ico
 export function pageChunkGroups(pages: number): Rolldown.CodeSplittingGroup[] {
   const share = (ratio: number) => Math.max(2, Math.ceil(pages * ratio));
   return [
+    { name: 'preload', test: PRELOAD_POLYFILL, tags: ['$initial'], priority: 50 },
     { name: 'shared', tags: ['$initial'], minShareCount: pages, priority: 40 },
     {
       name: 'icons-common',
@@ -645,6 +651,8 @@ export interface BundleBudgetOptions {
   homeEntry: string;
   /** 首頁第一次載入的 JS 上限（bytes，壓縮〔minify〕後） */
   homeMaxBytes: number;
+  /** 附加頁（給 OBS 這類程式開的輕量頁）：第一次載入的 JS 上限，而且不可以載入樣式檔（介面的樣式） */
+  lightPages?: readonly { entry: string; maxBytes: number }[];
 }
 
 /** treeshake 設定裡沒有標成「沒有副作用」的入口（只認 `entrySideEffects` 產生的規則形式） */
@@ -690,11 +698,32 @@ export function entryScanError(scan: EntryScan): string | null {
   return parts.length > 0 ? parts.join('\n') : null;
 }
 
+/** 附加頁載入太多時的說明（沒有問題時 null） */
+export function lightPageProblem(
+  bundle: Rolldown.OutputBundle,
+  entry: string,
+  maxBytes: number,
+): string | null {
+  const chunks = initialChunks(bundle, entry);
+  if (!chunks) return `找不到附加頁的入口區塊：${shortPath(entry)}`;
+  const bytes = chunks.reduce((sum, c) => sum + Buffer.byteLength(c.code), 0);
+  const css = chunks.flatMap((c) => [
+    ...((c as { viteMetadata?: { importedCss?: Set<string> } }).viteMetadata?.importedCss ?? []),
+  ]);
+  if (bytes <= maxBytes && css.length === 0) return null;
+  return (
+    `附加頁 ${shortPath(entry)} 第一次載入 ${(bytes / 1000).toFixed(1)} kB 的 JS（上限 ${(maxBytes / 1000).toFixed(0)} kB）` +
+    `${css.length ? `、樣式 ${css.join('、')}` : ''}。它的程式只能 import 自己資料夾裡的檔（import @/core、@/ui 會連帶每頁共用的區塊）。` +
+    `載入的區塊：${chunks.map((c) => c.fileName).join('、')}`
+  );
+}
+
 /**
  * 建置時的檢查：入口沒有變回「有副作用」（那樣每一頁又會載入整組元件）。不符就讓建置失敗（CI 會建置）。
  * 1. 每個入口（index.ts）在 import 時都不做事（`importTimeWork`）；
  * 2. 每個入口在打包設定裡都標成「沒有副作用」；
- * 3. 首頁第一次載入的 JS 不超過 `homeMaxBytes`（首頁只用 React 與幾個小元件；入口一退步就會超過）。
+ * 3. 首頁第一次載入的 JS 不超過 `homeMaxBytes`（首頁只用 React 與幾個小元件；入口一退步就會超過）；
+ * 4. 附加頁（`lightPages`）第一次載入的 JS 不超過各自的上限、不連帶介面的樣式（import 到 `@/core/…` 時會載入每頁共用的區塊）。
  */
 export function bundleBudget(opts: BundleBudgetOptions): Plugin {
   let problem: string | null = null;
@@ -732,6 +761,9 @@ export function bundleBudget(opts: BundleBudgetOptions): Plugin {
         problem =
           `首頁第一次載入的 JS 是 ${(bytes / 1000).toFixed(1)} kB，超過上限 ${(opts.homeMaxBytes / 1000).toFixed(0)} kB。` +
           `常見原因：入口（例如 @/ui）沒有標成沒有副作用，或首頁 import 了大的元件。最大的區塊：${top}`;
+      }
+      for (const page of opts.lightPages ?? []) {
+        problem ??= lightPageProblem(bundle, page.entry, page.maxBytes);
       }
     },
     writeBundle() {

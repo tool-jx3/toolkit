@@ -5,7 +5,12 @@
  */
 import { Copy, FolderOpen, RotateCcw, Save } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { type CcfoliaCharacter, characterFileName, serializeCharacterClipboard } from '@/ccfolia';
+import {
+  type CcfoliaCharacter,
+  characterFileName,
+  jsonRepairNote,
+  serializeCharacterClipboard,
+} from '@/ccfolia';
 import { copyText, downloadText, readAsText } from '@/core/files';
 import {
   Button,
@@ -49,6 +54,8 @@ interface ImportDraft {
   incoming: CcfoliaCharacter;
   diffs: ImportDiff[];
   selected: Set<string>;
+  /** JSON 有錯、修補過才讀到時的說明 */
+  note?: string;
 }
 
 function Usage() {
@@ -117,14 +124,17 @@ export function App() {
     const diffs = computeImportDiffs(current, result.incoming, {
       includeColor: result.includeColor,
     });
+    const note = result.repairs && jsonRepairNote(result.repairs);
+    const withNote = (text: string): Message =>
+      note ? { text: `${text}\n${note}`, tone: 'warning' } : { text, tone: 'info' };
     if (!diffs.length) {
-      const text = S.noDiff(source);
-      say(area, { text, tone: 'info' });
-      setNoDiff(text);
+      const message = withNote(S.noDiff(source));
+      say(area, message);
+      setNoDiff(message.text);
       return;
     }
-    setDraft({ source, incoming: result.incoming, diffs, selected: new Set() });
-    say(area, { text: S.loaded(source), tone: 'info' });
+    setDraft({ source, incoming: result.incoming, diffs, selected: new Set(), note });
+    say(area, withNote(S.loaded(source)));
   };
 
   const loadFile = async (file: File) => {
@@ -291,6 +301,7 @@ export function App() {
           {draft ? (
             <DiffDialog
               source={draft.source}
+              note={draft.note}
               diffs={draft.diffs}
               selected={draft.selected}
               onToggle={(id) =>
@@ -321,7 +332,7 @@ export function App() {
             size="sm"
             footer={<DialogClose variant="primary">{S.noDiffDialog.ok}</DialogClose>}
           >
-            <p className="m-0 text-sm" data-testid="no-diff-message">
+            <p className="m-0 whitespace-pre-wrap text-sm" data-testid="no-diff-message">
               {noDiff}
             </p>
           </Dialog>
