@@ -188,6 +188,16 @@ const PointMap = createLucideIcon('point-map', [
   ['path', { d: 'm13.3 15.4.9-.7', key: 'd2' }],
 ]);
 
+/** 三視錯視立體：方塊的三個面各有不同的記號（圓、一橫、三角） */
+const ThreeViewCube = createLucideIcon('three-view-cube', [
+  ['path', { d: 'M12 2.5 20.5 7.2v9.6L12 21.5l-8.5-4.7V7.2Z', key: 'tv1' }],
+  ['path', { d: 'M3.5 7.2 12 12l8.5-4.8', key: 'tv2' }],
+  ['path', { d: 'M12 12v9.5', key: 'tv3' }],
+  ['path', { d: 'M10 7.2h4', key: 'tv4' }],
+  ['circle', { cx: '7.7', cy: '14.4', r: '1.3', key: 'tv5' }],
+  ['path', { d: 'm14.9 16.3 1.5-3.7 1.4 2.1Z', key: 'tv6' }],
+]);
+
 const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
@@ -258,6 +268,7 @@ const ICONS: Record<string, LucideIcon> = {
   'card-print': PrinterCheck,
   'era-map-puzzle': EraMapPuzzle,
   'puzzle-sheet': PuzzleSheet,
+  'three-view': ThreeViewCube,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
   'character-select': Users,

@@ -1273,6 +1273,18 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/ilkkahanninen/mapmaker',
     },
   },
+  {
+    id: 'three-view',
+    name: '三視錯視立體產生器',
+    summary:
+      '做一個從正面、側面、上面看是三個不同圖的立體，當成解謎道具：玩家要轉到對的角度，才看得到密碼、符號或名字。三個面各放文字、18 種符號、圖片或手繪的格子（也可以只用兩面），自動補正剪影、接起離開的零件、顯示每一面的一致率與怎麼改；顏色、材質、光、底座都能調，自動找三面都讀不出來的角度當謎面。匯出旋轉的 APNG、GIF、WebP 與影片、GM 的解答圖、玩家自己轉的單檔 HTML（可以要求輸入答案），以及 GLB 與 STL。',
+    group: 'G6',
+    status: 'next',
+    inspiration: {
+      name: 'chihaya369/voxmitsu',
+      url: 'https://github.com/chihaya369/voxmitsu',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

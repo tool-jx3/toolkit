@@ -1,13 +1,16 @@
 /**
- * 互動 HTML 的鎖（瀏覽器內建的 Web Crypto；2026-12-22 從 era-map-puzzle 的 lock.ts 搬來共用，參數與輸出不變）：
- * 答案（號碼、解開的盤面…）→ PBKDF2-SHA256（120,000 次，16 位元組的鹽）→ AES-GCM 256（12 位元組的 IV），把文字加密後放進 HTML；
- * 玩家的答案解得開才看得到文字（數值同「ふたりの異時図」）。era-map-puzzle 的號碼鎖、puzzle-sheet 的「解開後的文字」用。
+ * 用密碼（號碼、答案）鎖起來的一段文字：瀏覽器內建的 Web Crypto。
+ * 密碼 → PBKDF2-SHA256（預設 120,000 次，16 位元組的鹽）→ AES-GCM 256（12 位元組的 IV），把文字加密後放進互動 HTML；
+ * 玩家輸入的密碼解得開才看得到。era-map-puzzle 的號碼鎖做出來，three-view、puzzle-sheet 一起用（2026-12-22 搬到共用層，參數與輸出不變）。
  *
- * **這只是演出，不是保密**：3～6 位數最多一百萬種，一個一個試很快就試得出來；HTML 裡也寫著位數。
- * 各工具的說明都要照實寫。
+ * **這只是演出，不是保密**：短的號碼、猜得到的詞一個一個試很快就試得出來。介面與說明要照實寫。
  *
- * 解密的那一份寫在各工具的玩家引擎裡（放進 HTML 的自給自足函式，不能 import 這裡）；這裡的 openSealed 給單元測試與工具自己用，
- * 兩份的參數必須相同（單元測試拿 sealText 加密、用引擎的解密流程解）。
+ * `openSealed` 是自給自足的函式（不用到函式外面的任何東西），可以用 `toString()` 原樣放進互動 HTML：
+ *
+ * ```ts
+ * const sealed = await sealText(code, ending);
+ * const script = `(${mount.toString()})(root, ${scriptJson({ sealed })}, ${openSealed.toString()});`;
+ * ```
  */
 
 export const LOCK_ITERATIONS = 120_000;
@@ -22,7 +25,7 @@ export interface SealedText {
   iterations: number;
 }
 
-/** 加密前的內容：版本與文字（JSON；解開後由引擎取 text） */
+/** 加密前的內容：版本與文字（JSON；解開後取 text） */
 interface SealedBody {
   v: 1;
   text: string;
@@ -42,25 +45,11 @@ export function fromBase64(b64: string): Uint8Array {
   return out;
 }
 
-async function keyFor(code: string, salt: Uint8Array, iterations: number): Promise<CryptoKey> {
-  const subtle = globalThis.crypto.subtle;
-  const raw = await subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, [
-    'deriveKey',
-  ]);
-  return subtle.deriveKey(
-    { name: 'PBKDF2', hash: 'SHA-256', salt: salt as BufferSource, iterations },
-    raw,
-    { name: 'AES-GCM', length: 256 },
-    false,
-    ['encrypt', 'decrypt'],
-  );
-}
-
 /** 有沒有 Web Crypto（沒有時不能上鎖） */
 export const canSeal = (): boolean => !!globalThis.crypto?.subtle;
 
 /**
- * 用答案把文字鎖起來。`random` 給測試用（固定的鹽與 IV）；不給時用 crypto.getRandomValues。
+ * 用密碼把文字鎖起來。`random` 給測試用（固定的鹽與 IV）；不給時用 crypto.getRandomValues。
  */
 export async function sealText(
   code: string,
@@ -70,11 +59,21 @@ export async function sealText(
     random = (n: number) => globalThis.crypto.getRandomValues(new Uint8Array(n)),
   }: { iterations?: number; random?: (n: number) => Uint8Array } = {},
 ): Promise<SealedText> {
+  const subtle = globalThis.crypto.subtle;
   const salt = random(LOCK_SALT_BYTES);
   const iv = random(LOCK_IV_BYTES);
-  const key = await keyFor(code, salt, iterations);
+  const raw = await subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, [
+    'deriveKey',
+  ]);
+  const key = await subtle.deriveKey(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: salt as BufferSource, iterations },
+    raw,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt'],
+  );
   const body: SealedBody = { v: 1, text };
-  const data = await globalThis.crypto.subtle.encrypt(
+  const data = await subtle.encrypt(
     { name: 'AES-GCM', iv: iv as BufferSource },
     key,
     new TextEncoder().encode(JSON.stringify(body)),
@@ -87,14 +86,33 @@ export async function sealText(
   };
 }
 
-/** 用答案解開；答案不對（或內容被改過）時回傳 null */
+/**
+ * 用密碼解開；密碼不對（或內容被改過、沒有 Web Crypto）時回傳 null。
+ * 自給自足：會用 `toString()` 放進互動 HTML，不可以用到函式外面的東西。
+ */
 export async function openSealed(code: string, sealed: SealedText): Promise<string | null> {
+  const bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   try {
-    const key = await keyFor(code, fromBase64(sealed.salt), sealed.iterations);
-    const plain = await globalThis.crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: fromBase64(sealed.iv) as BufferSource },
+    const subtle = globalThis.crypto.subtle;
+    const raw = await subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, [
+      'deriveKey',
+    ]);
+    const key = await subtle.deriveKey(
+      {
+        name: 'PBKDF2',
+        hash: 'SHA-256',
+        salt: bytes(sealed.salt),
+        iterations: sealed.iterations,
+      },
+      raw,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt'],
+    );
+    const plain = await subtle.decrypt(
+      { name: 'AES-GCM', iv: bytes(sealed.iv) },
       key,
-      fromBase64(sealed.data) as BufferSource,
+      bytes(sealed.data),
     );
     const body = JSON.parse(new TextDecoder().decode(plain)) as Partial<SealedBody>;
     return typeof body.text === 'string' ? body.text : null;
