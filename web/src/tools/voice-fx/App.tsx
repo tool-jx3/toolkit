@@ -56,6 +56,7 @@ import {
   takeBlob,
   useSession,
 } from './session';
+import { S } from './strings';
 
 const F = createDocFields(tool);
 const fx = <K extends keyof Fx>(k: K) => ({
@@ -69,14 +70,6 @@ const range = (k: keyof typeof LIMITS, step = 1) => ({
   max: LIMITS[k][1],
   step,
 });
-
-const USAGE = [
-  '按「錄音」用麥克風錄一段（最長 3 分鐘），或放一個音檔。錄音只留在這個瀏覽器，不會上傳。',
-  '「效果」分頁選一種，再微調；播放中改設定會接著播新的版本。',
-  '在「原本的聲音」的波形上拖曳選一段：「只留這段」剪掉前後，「消音」用嗶聲、靜音或雜訊蓋掉（例如被抹去的名字）。',
-  '「背景」分頁加底噪、環境音與提示音（電話的嘟嘟聲、答錄機的嗶聲）。',
-  '「匯出」存成 MP3（CCFOLIA 可以放）或 WAV。',
-];
 
 const clock = (t: number) => {
   const s = Math.max(0, t);
@@ -699,7 +692,7 @@ export function App() {
   return (
     <DocToolShell
       tool={tool}
-      usage={USAGE}
+      usage={S.usage}
       getFiles={async () => {
         const at = tool.now().source?.id;
         return at ? assets.exportFiles([at]) : [];

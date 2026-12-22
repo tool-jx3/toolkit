@@ -49,6 +49,7 @@ import {
   type View,
 } from './model';
 import { cardPicture, findPath, handbook, mapPicture, VIEW_NAME } from './picture';
+import { S } from './strings';
 import {
   FACTION_COLORS,
   LEVELS,
@@ -65,15 +66,6 @@ const F = createDocFields(tool);
 const NONE = '-';
 type Mode = 'pick' | 'move' | 'link';
 type What = 'map' | 'card';
-
-const USAGE = [
-  '「星域」分頁調格數、星系多寡、勢力數，按「產生新的星域」整張重來；不喜歡就再按，或用復原回到上一張。',
-  '點一格選星系，在「星系」分頁改名字、星的種類、行星與傳聞；點空的格子可以加一個星系。',
-  '「搬移」：先點星系，再點空的格子。「接航線」：先點一個星系，再點另一個；已經有航線就會拿掉。',
-  '每個星系可以設定玩家知道多少：全部、只知道有一顆星、完全不知道。玩家版的圖會跟著變。',
-  '「航程」分頁算兩個星系之間怎麼走最快，也可以用玩家知道的航線算。',
-  '預覽上方切換主持人版與玩家版、星圖與單一星系的檔案。「匯出」可以整組打包成 ZIP，含主持人手冊。',
-];
 
 /* ---------- 圖上的編輯層 ---------- */
 
@@ -699,7 +691,7 @@ function ExportTab({
     () => (card ? cardPicture(d, card, view) : mapPicture(d, view).picture),
     [d, card, view],
   );
-  const base = d.title.trim() || '星域圖';
+  const base = d.title.trim() || S.name;
   const name = card ? d.systems.find((s) => s.id === card)?.name || '星系' : base;
   return (
     <PictureExport
@@ -756,7 +748,7 @@ export function App() {
   return (
     <DocToolShell
       tool={tool}
-      usage={USAGE}
+      usage={S.usage}
       settings={
         <Tabs<TabId>
           aria-label="設定分類"

@@ -92,7 +92,7 @@ export function DocToolShell<D extends object>({
     <ToolShell
       toolId={tool.id}
       usage={
-        <ol className="m-0 flex flex-col gap-1.5 pl-5">
+        <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5">
           {usage.map((t) => (
             <li key={t}>{t}</li>
           ))}

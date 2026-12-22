@@ -48,6 +48,7 @@ import {
   signPicture,
   stripPicture,
 } from './picture';
+import { S } from './strings';
 
 const F = createDocFields(tool);
 const range = (k: keyof typeof LIMITS) => ({ min: LIMITS[k][0], max: LIMITS[k][1], step: 1 });
@@ -79,15 +80,6 @@ const BEND_LABEL = {
   middle: '斜的在中間',
   direct: '直接拉直線',
 };
-
-const USAGE = [
-  '在圖上拖車站移動位置；線會自動走水平、垂直與 45 度，站名會避開線。點一段線可以換轉彎的方式。',
-  '「加站」：先選一條線，在空白的地方點一下就加一站並接上；點線的中間會插在兩站之間。',
-  '「接線」：依序點車站，接到選好的線上；點最後一站拿掉、點第一站變成環狀。',
-  '「路線」分頁可以一次貼很多站名；已經有的同名車站會直接接上，變成轉乘站。',
-  '「不存在」的車站與路線只有主持人版看得到；玩家版可以整個隱藏、把站名塗掉，或照常顯示。',
-  '預覽上方切換「車廂路線條」「站名牌」，在「車廂與站牌」分頁選哪條線、停在哪一站。',
-];
 
 const clampTo = (v: number, max: number) => Math.min(max, Math.max(0, v));
 const snap = (v: number) => Math.round(v * 2) / 2;
@@ -909,7 +901,7 @@ function pictureOf(d: MetroDoc, kind: Kind, board: View) {
 
 function ExportTab({ d, kind, board }: { d: MetroDoc; kind: Kind; board: View }) {
   const picture = useMemo(() => pictureOf(d, kind, board), [d, kind, board]);
-  const base = d.title.trim() || '路線圖';
+  const base = d.title.trim() || S.name;
   return (
     <PictureExport
       current={{ name: `${base}-${KIND_NAME[kind]}`, picture }}
@@ -974,7 +966,7 @@ export function App() {
   return (
     <DocToolShell
       tool={tool}
-      usage={USAGE}
+      usage={S.usage}
       settings={
         <Tabs<TabId>
           aria-label="設定分類"

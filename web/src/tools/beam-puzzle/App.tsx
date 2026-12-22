@@ -33,14 +33,6 @@ const size = (k: keyof typeof LIMITS) => ({
   ...opt(k),
 });
 
-const USAGE = [
-  '「題目」分頁選難度與鏡子的種類，按「出一題」。不喜歡就再按一次，或用復原回到上一題。',
-  '每一題出好時都照步驟做過一遍，確定光打得到水晶。',
-  '預覽上方切換起始圖（給玩家）、解答圖、空房間（當戰鬥地圖的底圖）和「動手玩」。',
-  '「主持人」分頁有解法的步驟、危險的動作與光束經過的格子。',
-  '「匯出」存圖片、整組 ZIP，或做成玩家自己推的 HTML。',
-];
-
 /* ---------- 出題 ---------- */
 
 let worker: WorkerHandle<GenerateWorkerApi> | null = null;
@@ -298,7 +290,7 @@ export function App() {
   return (
     <DocToolShell
       tool={tool}
-      usage={USAGE}
+      usage={S.usage}
       settings={
         <Tabs
           aria-label="設定分類"
