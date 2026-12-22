@@ -169,6 +169,26 @@ test.describe('開頁與範本', () => {
   });
 });
 
+test.describe('鍵盤', () => {
+  test('用 Enter 選範本之後，焦點在設定的分頁列', async ({ page }) => {
+    await open(page, { sample: null });
+    for (const pick of [/^喫茶店/, /^從預設的招牌開始/]) {
+      await page.getByRole('button', { name: pick }).focus();
+      await page.keyboard.press('Enter');
+      await ready(page);
+      await expect(page.getByRole('tab', { name: '招牌', exact: true })).toBeFocused();
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByRole('tab', { name: '文字', exact: true })).toBeFocused();
+      await page.keyboard.press('ArrowLeft');
+      if (pick.source.startsWith('^喫')) {
+        await page.getByRole('button', { name: '專案' }).click();
+        await page.getByRole('menuitem', { name: /重來/ }).click();
+        await page.getByRole('button', { name: '重設' }).click();
+      }
+    }
+  });
+});
+
 test.describe('字型', () => {
   const font = (file: string) =>
     readFileSync(join(import.meta.dirname, '../../src/core/fonts/files', file));
@@ -208,7 +228,44 @@ test.describe('字型', () => {
     await redrawn(page, () => page.getByTestId('sign-name').fill('月光澡堂麵\u{10D37}'));
     await expect(page.getByTestId('font-note')).toContainText('沒有字型可以畫');
     expect(await print(page)).not.toBe(some);
+    /* 在別的分頁，預覽下面也看得到 */
+    await tab(page, '場景');
+    await expect(page.getByTestId('lost-note')).toContainText('沒有字型可以畫「\u{10D37}」');
+    await redrawn(page, () => edit(page, `d.name = '月光';`));
+    await expect(page.getByTestId('lost-note')).toHaveCount(0);
     expect(errors).toEqual([]);
+  });
+
+  test('這台電腦沒有的字型：說明並先用別的字型畫，不列出「沒有的字」', async ({ page }) => {
+    const errors = await open(page);
+    await tab(page, '文字');
+    for (const source of ['upload', 'local']) {
+      await redrawn(page, () =>
+        edit(
+          page,
+          `d.looks[d.kind].font = { source: '${source}', family: '我的手寫字 ${source}', weight: 400 };`,
+        ),
+      );
+      const note = page.getByTestId('font-note');
+      await expect(note).toHaveText(
+        `這台電腦沒有「我的手寫字 ${source}」這個字型，先用別的字型畫。`,
+      );
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('日文字型、粉圓體的字型欄位說明字的寫法', async ({ page }) => {
+    await open(page);
+    await tab(page, '文字');
+    const japanese = page.getByText('例如「麵」會畫成「麺」');
+    await expect(japanese).toBeVisible();
+    await redrawn(page, () => edit(page, `d.kind = 'neon';`));
+    await expect(japanese).toHaveCount(0);
+    await expect(page.getByText('粉圓體的「真」是舊寫法「眞」。')).toBeVisible();
+    await redrawn(page, () =>
+      edit(page, `d.smallFont = { source: 'google', family: 'Yuji Syuku', weight: 400 };`),
+    );
+    await expect(japanese).toBeVisible();
   });
 
   test('霓虹的筆畫太密時換成粉圓體彎並說明；Yuji Boku 說明英數用哪個字型', async ({ page }) => {
@@ -359,6 +416,41 @@ test.describe('設定', () => {
     await expect(page.getByText('白天燈沒有開，黃昏與晚上才看得出來。')).toBeVisible();
     await redrawn(page, () => edit(page, `d.kind = 'enamel';`));
     await expect(page.getByText('這種招牌不會發光。')).toBeVisible();
+  });
+
+  test('改店名：燈跟著字走，清空再重打也在；復原一起回來', async ({ page }) => {
+    await open(page, { sample: '小酒館' });
+    await redrawn(page, () => edit(page, `d.name = '星屑酒場'; d.lamps = { 0: 'dead' };`));
+    await tab(page, '文字');
+    const name = page.getByTestId('sign-name');
+    await name.click();
+    await page.keyboard.press('Home');
+    await redrawn(page, () => page.keyboard.insertText('大'));
+    expect((await doc(page)).lamps).toEqual({ 1: 'dead' });
+    await page.keyboard.press('ControlOrMeta+a');
+    await redrawn(page, () => page.keyboard.press('Delete'));
+    expect((await doc(page)).lamps).toEqual({});
+    await redrawn(page, () => page.keyboard.insertText('月光酒場'));
+    expect((await doc(page)).lamps).toEqual({ 0: 'dead' });
+    await name.blur();
+    await redrawn(page, () => page.getByRole('button', { name: /^復原/ }).click());
+    expect(await doc(page)).toMatchObject({ name: '星屑酒場', lamps: { 0: 'dead' } });
+  });
+
+  test('拿掉圖案後，只有圖案在閃的招牌不能播放、不能匯出動圖；換回來還在', async ({ page }) => {
+    await open(page);
+    await redrawn(page, () =>
+      edit(page, `d.name = '酒場'; d.icon = 'cup'; d.time = 'night'; d.lamps = { 2: 'flicker' };`),
+    );
+    const play = page.getByRole('button', { name: '播放閃爍' });
+    await expect(play).toBeEnabled();
+    await redrawn(page, () => edit(page, `d.icon = 'none';`));
+    await expect(play).toBeDisabled();
+    await expect(
+      page.getByRole('radiogroup', { name: '格式' }).getByRole('radio', { name: 'APNG' }),
+    ).toBeDisabled();
+    await redrawn(page, () => edit(page, `d.icon = 'cup';`));
+    await expect(play).toBeEnabled();
   });
 
   test('時間、上照的燈、牆、角度', async ({ page }) => {
@@ -521,6 +613,27 @@ test.describe('匯出', () => {
     expect(same.edge).toBeLessThanOrEqual(2);
     expect(same.clear).toBeGreaterThan(1000);
     expect(same.soft).toBeGreaterThan(20_000);
+  });
+
+  test('200% 匯出時頁面照樣有反應，一秒內可以取消', async ({ page }) => {
+    await open(page, { sample: '旅館' });
+    await redrawn(page, () => edit(page, `d.kind = 'lightbox'; d.name = '湯'; d.age = 60;`));
+    await page.getByRole('combobox', { name: '尺寸' }).click();
+    await page.getByRole('option', { name: /^200%/ }).click();
+    await page.getByRole('button', { name: /^匯出 PNG/ }).click();
+    const cancel = page.getByRole('button', { name: /^取消/ });
+    await cancel.waitFor();
+    /* 按下去到真的停下來 */
+    const took = await cancel.evaluate(async (b) => {
+      const from = performance.now();
+      (b as HTMLElement).click();
+      while (b.isConnected && performance.now() - from < 10_000)
+        await new Promise((r) => setTimeout(r, 10));
+      return performance.now() - from;
+    });
+    expect(took).toBeLessThan(1000);
+    await expect(page.getByText('已取消匯出').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: '下載', exact: true })).toHaveCount(0);
   });
 
   test('倍率；三個時間的 ZIP', async ({ page }) => {
