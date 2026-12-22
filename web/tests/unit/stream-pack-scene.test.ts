@@ -15,6 +15,7 @@ import {
   paintOf,
   readable,
 } from '@/tools/stream-pack/scene/looks';
+import { sceneCss } from '@/tools/stream-pack/scene/sheet';
 import {
   cleanSpec,
   fontName,
@@ -63,6 +64,14 @@ describe('畫面頁只載入 scene/ 的程式（D3）', () => {
         from.filter((x) => !/^\.\/[\w-]+$/.test(x)),
         file,
       ).toEqual([]);
+    }
+  });
+
+  it('給 OBS 的樣式不看系統的減少動態，只照「動態」開關（D16）', () => {
+    for (const look of LOOK_IDS) {
+      const css = sceneCss(cleanSpec({ look }));
+      expect(css).not.toContain('prefers-reduced-motion');
+      expect(css).toContain('.tks[data-motion="off"] *');
     }
   });
 

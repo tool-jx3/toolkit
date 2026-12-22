@@ -2,7 +2,8 @@
  * 直播畫面包產生器（建置產物 next/stream-pack/）的端對端測試：
  * - 開頁沒有錯誤、範例 1、頁尾只有靈感來源；改內容預覽跟著變、復原重做、重新整理還在；
  * - 名單（加、排序、刪、上限）、場景（勾選、倒數、鏡頭框、話題與時鐘）、風格與主色、範例；
- * - 畫面頁（scene.html）：只載入自己的程式、透明背景、倒數、換網址重畫、壞的網址、網址裡的 HTML 只當文字、減少動態；
+ * - 畫面頁（scene.html）：只載入自己的程式、透明背景、倒數、換網址重畫、壞的網址、網址裡的 HTML 只當文字、
+ *   系統設定減少動態時畫面照樣會動（預覽靜止並說明）；排版掃描在 stream-pack-layout.spec.ts；
  * - 匯出：OBS 場景群組、離線包（擋掉所有網路用 file:// 開）、字型嵌進檔案、PNG 和畫面頁一致；接上聊天視窗與通話立繪；
  * - 自己的圖：網址與場景群組停用、頭像放進框、專案檔 ZIP；
  * - 390／360／320 寬沒有橫向捲動、按鈕不超出畫面；視覺基準 1280、390、開場與跑團中的畫面。
@@ -145,11 +146,11 @@ async function diffRatio(page: Page, a: Uint8Array, b: Uint8Array): Promise<numb
 }
 
 /** OBS 大小（1920 × 1080）的畫面頁 */
-async function obsPage(browser: Browser, url: string, reduced = false) {
+async function obsPage(browser: Browser, url: string, reducedMotion?: 'reduce') {
   const ctx = await browser.newContext({
     viewport: { width: 1920, height: 1080 },
     timezoneId: 'Asia/Taipei',
-    reducedMotion: reduced ? 'reduce' : 'no-preference',
+    reducedMotion,
   });
   const page = await ctx.newPage();
   await noFonts(page);
@@ -353,7 +354,21 @@ test('畫面頁：只載入自己的程式、倒數、換網址重畫、壞的�
   await ctx.close();
 });
 
-test('畫面頁：網址裡的 HTML 只當文字；減少動態時沒有動畫', async ({ page, browser }) => {
+/** 進行中的動畫數（Shadow DOM 裡的也算） */
+const running = (page: Page) =>
+  stage(page)
+    .or(page.locator('body > .tks'))
+    .evaluate(
+      (e) =>
+        (e.getRootNode() as Document | ShadowRoot)
+          .getAnimations()
+          .filter((a) => a.playState === 'running').length,
+    );
+
+test('畫面頁：網址裡的 HTML 只當文字；「動態」關掉才靜止，不看系統設定', async ({
+  page,
+  browser,
+}) => {
   await open(page);
   await page.getByRole('textbox', { name: '團名或頻道名' }).fill('<img src=x onerror=x()>');
   await page
@@ -363,13 +378,29 @@ test('畫面頁：網址裡的 HTML 只當文字；減少動態時沒有動畫',
   const moving = await obsPage(browser, url);
   await expect(moving.page.locator('.kick')).toHaveText('<img src=x onerror=x()>');
   await expect(moving.page.locator('body img, .tks script, [onerror]')).toHaveCount(0);
-  const animations = (p: Page) =>
-    p.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
-  expect(await animations(moving.page)).toBeGreaterThan(10);
+  expect(await running(moving.page)).toBeGreaterThan(10);
   await moving.ctx.close();
-  const still = await obsPage(browser, url, true);
+
+  /* 主播的電腦關掉動畫：給 OBS 的畫面照樣會動，這一頁的預覽靜止並說明 */
+  const reduced = await obsPage(browser, url, 'reduce');
+  await expect(reduced.page.locator('.count')).toHaveText('10:00');
+  expect(await running(reduced.page)).toBeGreaterThan(10);
+  await reduced.ctx.close();
+  const note = page.getByText('預覽是靜止的；給 OBS 的畫面照樣會動');
+  await expect(note).toHaveCount(0);
+  expect(await running(page)).toBeGreaterThan(10);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(note).toBeVisible();
+  await expect.poll(() => running(page)).toBe(0);
+  expect(await sceneLink(page, '開場')).toBe(url);
+
+  /* 「動態」關掉：畫面靜止，倒數照走 */
+  await tab(page, '風格').click();
+  await page.getByRole('switch', { name: '動態' }).click();
+  await expect(note).toHaveCount(0);
+  const still = await obsPage(browser, await sceneLink(page, '開場'));
   await expect(still.page.locator('.count')).toHaveText('10:00');
-  expect(await animations(still.page)).toBe(0);
+  expect(await running(still.page)).toBe(0);
   await still.page.clock.runFor(2000);
   await expect(still.page.locator('.count')).toHaveText('09:58');
   await still.ctx.close();
@@ -382,7 +413,11 @@ test('OBS 場景群組：五個場景；接上聊天視窗與通話立繪', asyn
   await room.fill('隨便寫');
   await expect(page.getByText('看不出房間網址')).toBeVisible();
   await room.fill('https://ccfolia.com/rooms/Test_Room1');
+  /* 只有網址沒有 CSS：提醒，不擋 */
+  await expect(page.getByText('還沒貼 CSS')).toBeVisible();
   await page.getByRole('textbox', { name: '聊天視窗產生器的 CSS' }).fill('.a{color:red}');
+  await expect(page.getByText('還沒貼 CSS')).toHaveCount(0);
+  await expect(page.getByText('房間網址不會放進畫面的網址，但下載的')).toBeVisible();
   await page
     .getByRole('textbox', { name: 'Streamkit 的語音網址' })
     .fill('https://streamkit.discord.com/overlay/voice/123/456?icon=true');
@@ -469,9 +504,39 @@ test('離線包：擋掉所有網路照樣開、倒數照跑；資料夾', async
   await folder.fill('畫面包');
   await expect(page.getByText('寫完整的路徑，例如')).toBeVisible();
   await folder.fill('"D:\\直播\\包"');
-  expect(local(unzipSync((await exported(page, FORMAT.offline)).bytes))[4]).toBe(
-    'D:/直播/包/5-talk.html',
-  );
+  const placed = unzipSync((await exported(page, FORMAT.offline)).bytes);
+  expect(local(placed)[4]).toBe('D:/直播/包/5-talk.html');
+  expect(strFromU8(placed['說明.txt'])).toContain('解壓縮到「D:/直播/包」');
+});
+
+test('離線包：macOS、Linux 沒填資料夾時提醒（不擋），Windows 不提醒', async ({ browser }) => {
+  for (const [platform, system] of [
+    ['MacIntel', 'macOS'],
+    ['Linux x86_64', 'Linux'],
+    ['Win32', null],
+  ] as const) {
+    const ctx = await browser.newContext();
+    await ctx.addInitScript((value) => {
+      Object.defineProperty(navigator, 'platform', { get: () => value });
+      Object.defineProperty(navigator, 'userAgentData', { get: () => undefined });
+    }, platform);
+    const page = await ctx.newPage();
+    await open(page);
+    await exportPanel(page).getByRole('radio', { name: FORMAT.offline }).click();
+    const note = exportPanel(page).getByText(/這台電腦是 .+，資料夾還空著/);
+    const folder = page.getByRole('textbox', { name: '解壓縮到哪個資料夾（選填）' });
+    if (system) {
+      await expect(note).toContainText(system);
+      const files = unzipSync((await exported(page, FORMAT.offline)).bytes);
+      expect(strFromU8(files['說明.txt'])).toContain('macOS、Linux 會跳出「檔案遺失」視窗');
+      await folder.fill('/Users/kp/直播/包');
+      await expect(note).toHaveCount(0);
+    } else {
+      await expect(folder).toBeVisible();
+      await expect(note).toHaveCount(0);
+    }
+    await ctx.close();
+  }
 });
 
 test('離線包：用到的字型嵌進檔案', async ({ page }) => {
@@ -525,9 +590,9 @@ test('PNG：1920 × 1080，和畫面頁一致；透明的場景是透明的', as
     ['開場', one.bytes],
     ['跑團中', play.bytes],
   ] as const) {
-    const { ctx, page: obs } = await obsPage(browser, await sceneLink(page, scene), true);
+    const { ctx, page: obs } = await obsPage(browser, await sceneLink(page, scene));
     await expect(obs.locator('.tks')).toBeVisible();
-    const live = await obs.screenshot({ omitBackground: true });
+    const live = await obs.screenshot({ omitBackground: true, animations: 'disabled' });
     expect(await diffRatio(page, png, live), scene).toBeLessThan(0.004);
     await ctx.close();
   }
@@ -648,7 +713,7 @@ test('視覺：給 OBS 的畫面（古書的跑團中、調查檔案的開場）
     ['play', play],
     ['opening', opening],
   ]) {
-    const { ctx, page: obs } = await obsPage(browser, url, true);
+    const { ctx, page: obs } = await obsPage(browser, url);
     await obs.setViewportSize({ width: 960, height: 540 });
     await expect(obs.locator('.tks')).toBeVisible();
     await expect(obs).toHaveScreenshot(`stream-pack-scene-${name}.png`);

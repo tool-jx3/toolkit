@@ -4,12 +4,12 @@
  */
 import { useEffect, useRef } from 'react';
 import { ensureFonts } from '@/core/fonts';
-import { facesOf } from './scene/looks';
+import { fitStage } from './scene/fit';
 import { buildStage, updateStage } from './scene/markup';
 import { runStage, type StageRun } from './scene/run';
 import { sceneCss } from './scene/sheet';
 import { type SceneImages, type SceneSpec, STAGE_H, STAGE_W } from './scene/spec';
-import { charsOf } from './sceneText';
+import { charsOf, fontsToLoad } from './sceneText';
 
 export type Hold = 'run' | 'start' | 'mid' | 'end';
 
@@ -60,7 +60,7 @@ export function SceneView({ spec, images, hold, replayKey, still, label }: Scene
       const next: Shown = { style, stage, run: null, key, settle: undefined };
       if (still) stage.dataset.settled = '';
       else {
-        next.run = runStage(stage, false);
+        next.run = runStage(stage, false, fitStage);
         next.settle = setTimeout(() => {
           stage.dataset.settled = '';
         }, SETTLE_MS);
@@ -71,7 +71,8 @@ export function SceneView({ spec, images, hold, replayKey, still, label }: Scene
     if (now) {
       if (hold === 'run') delete now.stage.dataset.hold;
       else now.stage.dataset.hold = hold;
-      now.run?.refresh();
+      if (now.run) now.run.redraw();
+      else fitStage(now.stage);
     }
   }, [spec, images, hold, replayKey, still]);
 
@@ -84,13 +85,14 @@ export function SceneView({ spec, images, hold, replayKey, still, label }: Scene
     [],
   );
 
-  /* 字型載進這一頁（Shadow DOM 用的也是頁面的字型）；載好之後瀏覽器自己重新排版 */
+  /* 字型載進這一頁（Shadow DOM 用的也是頁面的字型）；載好之後寬度會變，重新量一次 */
   const { look, font } = spec;
   const chars = charsOf(spec);
   useEffect(() => {
-    const set = facesOf({ look, font });
     const timer = setTimeout(() => {
-      void ensureFonts([...set.title, ...set.body, set.digits].map((f) => ({ ...f, text: chars })));
+      void ensureFonts(fontsToLoad({ look, font }, chars)).then(() => {
+        if (shown.current) fitStage(shown.current.stage);
+      });
     }, 200);
     return () => clearTimeout(timer);
   }, [look, font, chars]);

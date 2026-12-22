@@ -1,6 +1,17 @@
 /** 直播畫面包產生器的介面文字（畫面上固定的字在 scene/words.ts） */
+import type { Desktop } from './obs';
 import type { LookId, PlanId, RatioId, SceneId } from './scene/spec';
 import { LINK_NAMES } from './scene/words';
+
+/** 說明.txt 要分開寫的情形 */
+export interface ReadmeFacts {
+  /** 有字型載不到 */
+  fontsMissing: boolean;
+  /** 匯出時填的資料夾（沒填時空字串） */
+  folder: string;
+  /** 場景群組裡有「接上」的網址 */
+  hookup: boolean;
+}
 
 const SCENE_NAMES: Record<SceneId, string> = {
   opening: '開場',
@@ -30,9 +41,9 @@ export const S = {
       '匯入場景群組不會動到你原本的場景：它是另外一份，從「場景群組」選單切換。',
       '切到開場、休息時倒數才開始（來源的「取得焦點時更新瀏覽器」已經勾好）。「到幾點」用跑 OBS 的電腦的時間。',
       '設定全部寫在網址裡，沒有伺服器：改了設定要重新複製網址，或重新匯出場景群組。',
-      '用了自己的圖（背景圖、頭像）時網址裝不下，改用「離線包」：解壓縮到一個不會搬動的資料夾，再匯入裡面的「obs-scenes.json」。',
+      '用了自己的圖（背景圖、頭像）時網址裝不下，改用「離線包」：解壓縮到一個不會搬動的資料夾，再匯入裡面的「obs-scenes.json」。macOS、Linux 匯出前先填資料夾的路徑。',
       '字型從 Google Fonts 載入；離線包把用到的字嵌進檔案裡，沒有網路也一樣。',
-      '電腦的系統設定關掉動畫效果時，畫面也會靜止。',
+      '電腦的系統設定關掉動畫效果時，這裡的預覽是靜止的，給 OBS 的畫面照樣會動。要靜止就關掉「風格」的「動態」。',
       '本工具與 OBS、CCFOLIA、Discord 官方無關。',
     ],
   },
@@ -202,13 +213,16 @@ export const S = {
     notReady: '填好網址才會加進場景群組。',
     login:
       '第一次要登入：在 OBS 的這個來源按右鍵選「互動」，先登入 CCFOLIA（登入之後所有來源共用）。',
-    privacy: '房間網址只寫進你下載的場景群組，不會放進畫面的網址。',
+    noCss: '還沒貼 CSS：聊天會是沒修飾過的整頁。',
+    privacy: (what: string) =>
+      `${what}不會放進畫面的網址，但下載的場景群組、離線包與專案檔裡都有。把這些檔給別人之前先清掉。`,
   },
 
   preview: {
     scene: '看哪個場景',
     label: (scene: string) => `${scene}的畫面`,
     off: '這個場景沒有勾選，不會匯出。',
+    reduced: '電腦的系統設定關掉了動畫，預覽是靜止的；給 OBS 的畫面照樣會動。',
     count: '倒數',
     holds: { run: '照時間跑', start: '開始', mid: '進行中', end: '結束' },
     replay: '重新播放',
@@ -232,9 +246,16 @@ export const S = {
     pngs: '全部場景的 PNG',
     pngsDesc: '勾選的場景各一張，1920 × 1080。',
     folder: '解壓縮到哪個資料夾（選填）',
-    folderHint: '通常留白就好：匯入時 OBS 會找 JSON 旁邊的檔案。',
-    folderPlaceholder: 'C:\\直播\\畫面包',
-    folderBad: '寫完整的路徑，例如 C:\\直播\\畫面包。',
+    folderHint:
+      'Windows 留白就好。macOS、Linux 填完整的路徑，或匯入後在 OBS 的「檔案遺失」視窗按「搜尋目錄…」選這個資料夾。',
+    folderPlaceholder: {
+      windows: 'C:\\直播\\畫面包',
+      macos: '/Users/你的名字/直播/畫面包',
+      linux: '/home/你的名字/直播/畫面包',
+    } satisfies Record<Desktop, string>,
+    folderBad: '寫完整的路徑，例如 C:\\直播\\畫面包 或 /Users/你的名字/畫面包。',
+    folderNeeded: (system: 'macos' | 'linux') =>
+      `這台電腦是 ${system === 'macos' ? 'macOS' : 'Linux'}，資料夾還空著：匯入後 OBS 會找不到畫面的檔案，要在「檔案遺失」視窗自己指定。`,
   },
   progress: {
     fonts: '準備字型',
@@ -251,20 +272,31 @@ export const S = {
   },
   offline: {
     badFolder: '資料夾要寫完整的路徑，例如 C:\\直播\\畫面包；不確定就留白。',
-    readme: (fontsMissing: boolean) =>
+    readme: ({ fontsMissing, folder, hookup }: ReadmeFacts) =>
       [
         '直播畫面包（離線包）',
         '',
-        '1. 把整個 ZIP 解壓縮到一個之後不會搬動、改名的資料夾。',
+        folder
+          ? `1. 把整個 ZIP 解壓縮到「${folder}」（匯出時填的資料夾）。`
+          : '1. 把整個 ZIP 解壓縮到一個之後不會搬動、改名的資料夾。',
         '2. 在 OBS 選「場景群組」→「匯入場景群組」，把這個資料夾裡的 obs-scenes.json 拖進視窗，按「匯入」。',
         '3. 到「場景群組」選單切換過去。',
+        folder
+          ? '   放在別的資料夾時會跳出「檔案遺失」視窗：按「搜尋目錄…」選實際的資料夾，都找到之後按「套用」。'
+          : '   macOS、Linux 會跳出「檔案遺失」視窗：按「搜尋目錄…」選這個資料夾，都找到之後按「套用」。Windows 不用。',
+        '   沒有跳出來而畫面是空的：選單「檔案」→「檢查遺失檔案」。',
         '4. 在「跑團中」與「雜談」把鏡頭、遊戲畫面加在「畫面」來源的下面。',
         '',
-        '搬了資料夾之後 OBS 會找不到檔案，請重新匯入一次。',
+        '搬了資料夾之後 OBS 會找不到檔案：一樣在「檔案遺失」視窗選新的位置，或重新匯入一次。',
         '也可以自己加：來源 → 瀏覽器 → 勾選「本機檔案」選 HTML，寬 1920、高 1080，勾選「取得焦點時更新瀏覽器」。',
         fontsMissing
           ? '匯出時有字型載不到：有網路時從 Google Fonts 載入，沒有網路時用電腦上的字型（微軟正黑體等）。'
           : '用到的字型已經嵌在 HTML 裡，沒有網路也能用。',
+        ...(hookup
+          ? [
+              'obs-scenes.json 裡有「接上」填的網址（CCFOLIA 房間、Discord 語音）：要把這包給別人時，先清掉網址再匯出。',
+            ]
+          : []),
         '',
         'TRPG Toolkit　直播畫面包產生器',
         '',

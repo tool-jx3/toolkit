@@ -1,23 +1,28 @@
 /**
- * 舞台上跟著時間走的東西：倒數、時鐘、社群輪播；需要時把舞台縮放到視窗大小。
+ * 舞台上跟著時間走的東西：倒數、時鐘、社群輪播；字型載好、換了字之後重新量一次（settle＝fit.ts 的 `fitStage`）；
+ * 需要時把舞台縮放到視窗大小。
  *
  * **`runStage` 是自給自足的函式**：離線包用 `runStage.toString()` 原樣放進單檔 HTML 的 `<script>`（同 `@/core/interactive` 的做法），
  * 所以裡面不可以用到函式外面的任何東西（import、模組層的常數與函式；打包壓縮後會改名）。型別不算。
  */
 
 export interface StageRun {
-  /** 馬上重畫一次（預覽換了內容之後） */
-  refresh(): void;
+  /** 馬上重畫、重新量一次（預覽換了內容之後） */
+  redraw(): void;
   stop(): void;
 }
 
 /**
- * - 倒數從呼叫的當下開始算。OBS 的「場景作用時重新整理瀏覽器」打開時，切到場景會重新載入，所以從頭倒數。
+ * - 倒數從呼叫的當下開始算。來源勾了「取得焦點時更新瀏覽器」時，切到場景會重新載入，所以從頭倒數。
  * - 「到幾點」用這台電腦的當地時間：最近一次的那個時刻（過了 6 小時以上算明天的）；過了就顯示時間到的字。
  * - 預覽用 `stage.dataset.hold`（start／mid／end）停在倒數的開始、一半、結束。
- * - fit＝true 時舞台縮放到視窗（瀏覽器來源不是 1920 × 1080 時也完整顯示）。
+ * - zoom＝true 時舞台縮放到視窗（瀏覽器來源不是 1920 × 1080 時也完整顯示）。
  */
-export function runStage(stage: HTMLElement, fit: boolean): StageRun {
+export function runStage(
+  stage: HTMLElement,
+  zoom: boolean,
+  settle: (stage: HTMLElement) => void,
+): StageRun {
   const began = Date.now();
   const goals: Record<string, number> = {};
   const pad = (n: number) => (n < 10 ? `0${n}` : String(n));
@@ -43,8 +48,10 @@ export function runStage(stage: HTMLElement, fit: boolean): StageRun {
     if (el.textContent !== words) el.textContent = words;
   };
 
-  const refresh = () => {
+  /** 照現在的時間寫字；倒數換成（或離開）時間到的字時回傳 true：字級不同，要重新量 */
+  const writeTime = () => {
     const now = Date.now();
+    let swapped = false;
     for (const el of Array.from(stage.querySelectorAll<HTMLElement>('[data-count]'))) {
       const goal = goalOf(el.dataset.count || '', el.dataset.value || '');
       const hold = stage.dataset.hold;
@@ -58,7 +65,8 @@ export function runStage(stage: HTMLElement, fit: boolean): StageRun {
       say(el, over ? el.dataset.done || '00:00' : h ? `${h}:${rest}` : rest);
       if (el.classList.contains('done') !== over) {
         el.classList.toggle('done', over);
-        el.style.fontSize = `${over ? el.dataset.doneSize : el.dataset.size}px`;
+        el.dataset.fit = over ? el.dataset.fitDone : el.dataset.fitRun;
+        swapped = true;
       }
     }
     for (const el of Array.from(stage.querySelectorAll<HTMLElement>('[data-clock]'))) {
@@ -87,6 +95,12 @@ export function runStage(stage: HTMLElement, fit: boolean): StageRun {
         if (k.classList.contains('on') !== (i === on)) k.classList.toggle('on', i === on);
       });
     }
+    return swapped;
+  };
+  const measure = () => settle(stage);
+  const redraw = () => {
+    writeTime();
+    measure();
   };
 
   const resize = () => {
@@ -95,16 +109,22 @@ export function runStage(stage: HTMLElement, fit: boolean): StageRun {
     stage.style.transform = k > 0 && Math.abs(k - 1) > 0.001 ? `scale(${k})` : '';
   };
 
-  refresh();
-  const timer = window.setInterval(refresh, 250);
-  if (fit) {
+  redraw();
+  const timer = window.setInterval(() => {
+    if (writeTime()) measure();
+  }, 250);
+  /* 字型是之後才載好的（中文字型還會分好幾段）：寬度會變 */
+  const fonts: FontFaceSet | undefined = document.fonts;
+  fonts?.addEventListener('loadingdone', measure);
+  if (zoom) {
     resize();
     window.addEventListener('resize', resize);
   }
   return {
-    refresh,
+    redraw,
     stop: () => {
       window.clearInterval(timer);
+      fonts?.removeEventListener('loadingdone', measure);
       window.removeEventListener('resize', resize);
     },
   };

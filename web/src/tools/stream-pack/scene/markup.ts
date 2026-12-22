@@ -40,21 +40,17 @@ function at<E extends HTMLElement>(e: E, b: Box): E {
   return e;
 }
 
-/* ---------- 字級 ---------- */
-
-/** 這段字約幾個字寬（全形 1、半形 latin） */
-export const widthOf = (text: string, latin = 0.58): number =>
-  Array.from(text).reduce((sum, ch) => sum + ((ch.codePointAt(0) ?? 0) > 0x2e7f ? 1 : latin), 0);
-
-/** 放進 room px 的字級：放得下用 base，放不下縮小，最小 min（再長就截斷成…） */
-export function fitSize(text: string, room: number, base: number, min: number, latin?: number) {
-  const w = widthOf(text, latin);
-  return w <= 0 ? base : Math.max(min, Math.min(base, Math.floor(room / w)));
-}
-
-function sized(tag: 'b' | 'small' | 'span' | 'div', cls: string, text: string, size: number) {
-  const e = make(tag, cls, text);
-  e.style.fontSize = `${size}px`;
+/** 一行的字：原本 base px，放不下時 fitStage 縮到 min（再長才截成…） */
+function fitted<K extends 'b' | 'small' | 'div'>(
+  tag: K,
+  cls: string,
+  base: number,
+  min: number,
+  ...kids: Kid[]
+): HTMLElementTagNameMap[K] {
+  const e = make(tag, cls, ...kids);
+  e.dataset.fit = `${base} ${min}`;
+  e.style.fontSize = `${base}px`;
   return e;
 }
 
@@ -96,10 +92,6 @@ function linkChip(l: LinkEntry): HTMLElement {
   );
 }
 
-/** 社群的一塊約多寬 */
-const linkWidth = (l: LinkEntry): number =>
-  94 + widthOf(LINK_NAMES[l.kind]) * 19 + widthOf(l.text) * 25;
-
 /* ---------- 整面的畫面 ---------- */
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
@@ -109,16 +101,9 @@ const minutesText = (m: number) =>
 
 const isLead = (role: string) => role === 'GM' || role === 'KP';
 
-const CARD_MAX = 376;
-
-function castCard(spec: SceneSpec, i: number, face?: string): { card: HTMLElement; width: number } {
+function castCard(spec: SceneSpec, i: number, face?: string): HTMLElement {
   const c = spec.cast[i];
-  const role = make('span', isLead(c.role) ? 'role lead' : 'role', c.role);
-  /* 卡片裡名字以外的寬度：左右留白、框線、身分、間隔、頭像 */
-  const rest = 36 + widthOf(c.role) * 20 + 20 + 14 + (face ? 78 : 0);
-  const name = c.name || c.pc;
   const under = c.name ? c.pc : '';
-  const size = fitSize(name, CARD_MAX - rest, 28, 18);
   const card = make('div', 'who');
   if (face) {
     const img = make('img', 'face');
@@ -127,24 +112,15 @@ function castCard(spec: SceneSpec, i: number, face?: string): { card: HTMLElemen
     card.append(img);
   }
   card.append(
-    role,
-    make('div', '', sized('b', 'one', name, size), under && make('small', 'one', under)),
+    make('span', isLead(c.role) ? 'role lead' : 'role', c.role),
+    make(
+      'div',
+      '',
+      fitted('b', 'one', 28, 18, c.name || c.pc),
+      under && make('small', 'one', under),
+    ),
   );
-  const text = Math.max(widthOf(name) * size, widthOf(under) * 20);
-  return { card, width: Math.min(CARD_MAX, Math.max(200, rest + text)) };
-}
-
-/** 依寬度排成幾列（估計） */
-function rowsOf(widths: readonly number[], room: number, gap: number): number {
-  let rows = 0;
-  let used = Number.POSITIVE_INFINITY;
-  for (const w of widths) {
-    if (used + gap + w > room) {
-      rows++;
-      used = w;
-    } else used += gap + w;
-  }
-  return rows;
+  return card;
 }
 
 function fullLayers(spec: SceneSpec, images: SceneImages): [string, HTMLElement][] {
@@ -171,71 +147,58 @@ function fullLayers(spec: SceneSpec, images: SceneImages): [string, HTMLElement]
   if (BEAM_LOOKS.includes(spec.look)) back.append(make('div', 'beam'));
 
   const layers: [string, HTMLElement][] = [['back', back]];
-  const rows = rowsOf(spec.links.map(linkWidth), spec.look === 'dossier' ? 1400 : 1680, 16);
   const [padTop, padBottom] = look.pad;
-  const space = STAGE_H - padTop - padBottom - (spec.links.length ? 70 + rows * 62 : 70);
   const mid = make('div', 'mid');
+  /* 社群排成一列時的高度；更多列、內容太高時 fitStage 縮 */
+  const space = STAGE_H - padTop - padBottom - (spec.links.length ? 132 : 70);
+  mid.dataset.space = String(space);
   mid.style.top = `${padTop}px`;
   mid.style.height = `${space}px`;
-  /* 內容的高度（估計）：太多時整組縮小，不會疊到上下的裝飾與社群 */
-  let height = 0;
-  const put = (e: Element, h: number) => {
-    mid.append(e);
-    height += h + (height ? 20 : 0);
-  };
-  /* 調查檔案的團名寫在資料夾的標籤上，不佔高度 */
-  if (spec.name) put(make('div', 'kick one in', spec.name), spec.look === 'dossier' ? 0 : 47);
-  if (spec.title) {
-    const size = fitSize(spec.title, look.room, look.titleSize, 48, look.latin);
-    put(sized('div', 'title in d1', spec.title, size), size * 1.16);
-  }
-  const rule = drawn('', titleRule(spec.look, p)).firstElementChild;
-  if (rule) put(rule, 40);
+  /* 調查檔案的團名寫在資料夾的標籤上，不跟著中間那一組縮小 */
+  const onTab = spec.look === 'dossier';
+  const name = spec.name && fitted('div', 'kick one in', onTab ? 32 : 36, 20, spec.name);
+  if (name && !onTab) mid.append(name);
+  if (spec.title) mid.append(fitted('div', 'title in d1', look.titleSize, 48, spec.title));
+  /* 包一層：fitStage 用 offsetTop 量高度，<svg> 沒有 */
+  mid.append(drawn('deco', titleRule(spec.look, p)));
   if (spec.scenario || spec.system) {
     const both = spec.scenario && spec.system;
-    const wide = widthOf(spec.scenario || spec.system) * 36 + (both ? widthOf(both) * 26 + 38 : 0);
-    const k = Math.min(1, look.room / wide);
-    const about = make(
-      'div',
-      'about in d2',
-      sized('span', 'one', spec.scenario || spec.system, Math.floor(36 * k)),
-      both && make('i'),
-      both && sized('small', 'one', both, Math.floor(26 * k)),
+    mid.append(
+      fitted(
+        'div',
+        'about in d2',
+        36,
+        24,
+        make('span', 'one', spec.scenario || spec.system),
+        both && make('i'),
+        both && make('small', 'one', both),
+      ),
     );
-    put(about, 47);
   }
   if (spec.count.mode !== 'off') {
-    const cd = sized(
+    const { mode, minutes, at: until, done } = spec.count;
+    const size = look.countSize;
+    const cd = fitted(
       'div',
       'count in d2',
-      spec.count.mode === 'minutes' ? minutesText(spec.count.minutes) : SCENE_WORDS.untilUnknown,
-      look.countSize,
+      size,
+      size,
+      mode === 'minutes' ? minutesText(minutes) : SCENE_WORDS.untilUnknown,
     );
-    cd.dataset.count = spec.count.mode;
-    cd.dataset.value = spec.count.mode === 'minutes' ? String(spec.count.minutes) : spec.count.at;
-    cd.dataset.done = spec.count.done || SCENE_WORDS.timeUp;
-    /* 時間到的字比數字長：換成放得下的字級 */
-    cd.dataset.size = String(look.countSize);
-    cd.dataset.doneSize = String(
-      spec.count.done
-        ? fitSize(spec.count.done, look.room, Math.min(92, look.countSize), 36, look.latin)
-        : look.countSize,
-    );
-    put(cd, look.countSize * 1.1);
+    cd.dataset.count = mode;
+    cd.dataset.value = mode === 'minutes' ? String(minutes) : until;
+    cd.dataset.done = done || SCENE_WORDS.timeUp;
+    /* 時間到的字比數字長：小一點，放不下再縮 */
+    cd.dataset.fitRun = `${size} ${size}`;
+    cd.dataset.fitDone = done ? `${Math.min(92, size)} 36` : `${size} ${size}`;
+    mid.append(cd);
   }
-  if (spec.line) put(make('div', 'line one in d3', spec.line), 47);
-  if (spec.showCast && spec.cast.length) {
-    const cards = spec.cast.map((_, i) => castCard(spec, i, images.faces?.[i]));
-    const gap = spec.look === 'retro' ? 24 : 16;
-    const n = rowsOf(
-      cards.map((c) => c.width),
-      Math.min(1600, look.room + 120),
-      gap,
+  if (spec.line) mid.append(fitted('div', 'line one in d3', 36, 26, spec.line));
+  if (spec.showCast && spec.cast.length)
+    mid.append(
+      make('div', 'cast in d4', ...spec.cast.map((_, i) => castCard(spec, i, images.faces?.[i]))),
     );
-    put(make('div', 'cast in d4', ...cards.map((c) => c.card)), 10 + n * 86 + (n - 1) * gap);
-  }
-  if (height > space) mid.style.transform = `scale(${Math.max(0.6, space / height).toFixed(3)})`;
-  layers.push(['mid', make('div', 'ly', mid)]);
+  layers.push(['mid', make('div', 'ly', onTab && name, mid)]);
   if (spec.links.length)
     layers.push([
       'links',
@@ -322,7 +285,6 @@ function liveLayers(spec: SceneSpec, images: SceneImages): [string, HTMLElement]
       const under = c.name ? c.pc : '';
       /* 很窄的框（側欄放很多格）不放身分，名字才看得到 */
       const tight = b.w < 180;
-      const room = b.w - 24 - (tight ? 0 : 24 + widthOf(c.role) * 17);
       const plate = make(
         'div',
         'plate',
@@ -330,8 +292,8 @@ function liveLayers(spec: SceneSpec, images: SceneImages): [string, HTMLElement]
         make(
           'div',
           '',
-          sized('b', 'one', name, fitSize(name, room, 27, 15)),
-          under && sized('small', 'one', under, fitSize(under, room, 19, 13)),
+          fitted('b', 'one', 27, 15, name),
+          under && fitted('small', 'one', 19, 13, under),
         ),
       );
       ly.append(at(plate, { x: b.x, y: b.y + b.h, w: b.w, h: areas.plateH }));
@@ -352,7 +314,7 @@ function liveLayers(spec: SceneSpec, images: SceneImages): [string, HTMLElement]
       ),
     ]);
   if (areas.head) {
-    const head = at(make('div', 'ab'), areas.head);
+    const head = at(make('div', 'head'), areas.head);
     const second = tagText(spec);
     if (spec.name || second || live.onAir)
       head.append(

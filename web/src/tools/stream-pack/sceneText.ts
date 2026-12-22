@@ -1,4 +1,5 @@
 /** 場景上會出現的字（載入字型、離線包與 PNG 嵌字型的子集用） */
+import { facesOf } from './scene/looks';
 import type { SceneSpec } from './scene/spec';
 import { LINK_NAMES, SCENE_WORDS } from './scene/words';
 
@@ -20,4 +21,10 @@ export function charsOf(spec: SceneSpec): string {
     '／　',
   ].join('');
   return [...new Set(Array.from(all))].sort().join('');
+}
+
+/** 這個畫面要載進頁面的字型與字（給 `ensureFonts`；量寬度之前要先載好） */
+export function fontsToLoad(spec: Pick<SceneSpec, 'look' | 'font'>, chars: string) {
+  const set = facesOf(spec);
+  return [...set.title, ...set.body, set.digits].map((f) => ({ ...f, text: chars }));
 }

@@ -5,7 +5,7 @@
 import { chatUrlFrom, parseStreamkitVoiceUrl } from '@/ccfolia';
 import { throwIfAborted } from '@/core/encode/cancel';
 import { safeFileName, type ZipEntry, zipFiles } from '@/core/files';
-import { findGoogleFont, googleFontSubsetCss } from '@/core/fonts';
+import { ensureFonts, findGoogleFont, googleFontSubsetCss } from '@/core/fonts';
 import { canvasToBlob } from '@/core/image';
 import { scriptJson, standaloneDocument, styleText } from '@/core/interactive';
 import { rasterizeElement } from '@/core/paged/raster';
@@ -32,6 +32,7 @@ import {
 import type { Hold } from './SceneView';
 import { addressHash } from './scene/address';
 import type { Box } from './scene/areas';
+import { fitStage } from './scene/fit';
 import { facesOf, fontSheetUrl } from './scene/looks';
 import { buildStage, sceneAreas } from './scene/markup';
 import { runStage } from './scene/run';
@@ -44,7 +45,7 @@ import {
   STAGE_H,
   STAGE_W,
 } from './scene/spec';
-import { charsOf } from './sceneText';
+import { charsOf, fontsToLoad } from './sceneText';
 import { S } from './strings';
 
 /* ---------- 網址 ---------- */
@@ -97,7 +98,7 @@ export const sceneFile = (id: SceneId): string => `${SCENE_IDS.indexOf(id) + 1}-
 
 export const collectionName = (d: Pack): string => S.obs.collection(d.name.trim());
 
-/** folder：null＝線上的網址；字串＝離線包（空字串時用「./檔名」，匯入時 OBS 會找 JSON 旁邊的檔） */
+/** folder：null＝線上的網址；字串＝離線包（空字串時用「./檔名」；obs.ts 開頭的說明） */
 export function packCollection(
   d: Pack,
   folder: string | null,
@@ -176,7 +177,7 @@ export function offlineHtml(
   /* 字型沒有全部嵌進去時，有網路就從 Google Fonts 補，沒有網路用電腦上的字型 */
   const sheet = fonts.missing ? fontSheetUrl(spec) : null;
   const link = sheet ? `<link rel="stylesheet" href="${sheet.replace(/&/g, '&amp;')}">\n` : '';
-  const script = `(${runStage.toString()})(document.querySelector(${scriptJson('.tks')}),true);`;
+  const script = `(${runStage.toString()})(document.querySelector(${scriptJson('.tks')}),true,${fitStage.toString()});`;
   return standaloneDocument({
     title: S.html.title(S.scenes[spec.scene], spec.name),
     css: styleText(PAGE_CSS + fonts.css + sceneCss(spec)),
@@ -209,7 +210,14 @@ export async function exportOffline(
     name: S.files.offlineCollection,
     data: JSON.stringify(packCollection(d, folder), null, 2),
   });
-  entries.push({ name: S.files.readme, data: S.offline.readme(fonts.missing) });
+  entries.push({
+    name: S.files.readme,
+    data: S.offline.readme({
+      fontsMissing: fonts.missing,
+      folder,
+      hookup: ids.some((id) => extrasOf(d, id).length > 0),
+    }),
+  });
   throwIfAborted(signal);
   const zip = zipFiles(entries);
   onProgress(1);
@@ -225,7 +233,7 @@ export async function exportOffline(
 
 /* ---------- PNG ---------- */
 
-/** 畫成 1920 × 1080 的點陣圖：和預覽同一份畫面，沒有動畫的樣子；倒數停在 hold */
+/** 畫成 1920 × 1080 的點陣圖：和預覽同一份畫面，沒有動畫的樣子；倒數停在 hold。字型要先載進頁面（量寬度用） */
 export async function scenePng(
   spec: SceneSpec,
   images: Parameters<typeof buildStage>[1],
@@ -246,7 +254,7 @@ export async function scenePng(
   root.append(style, stage);
   document.body.append(host);
   try {
-    runStage(stage, false).stop();
+    runStage(stage, false, fitStage).stop();
     const canvas = await rasterizeElement(stage, { css, scale: 1, background: null });
     return await canvasToBlob(canvas, 'image/png');
   } finally {
@@ -263,6 +271,7 @@ export async function exportPngs(
   const specs = ids.map((id) => specOf(d, id));
   onProgress(0.05, S.progress.fonts);
   const fonts = await embeddedFonts(specs);
+  await ensureFonts(specs.flatMap((s) => fontsToLoad(s, charsOf(s))));
   const urls = await imageDataUrls(packImageIds(d));
   const files: ExportOutput[] = [];
   for (const [i, id] of ids.entries()) {

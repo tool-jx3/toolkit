@@ -8,7 +8,8 @@ import { offlineHtml } from '@/tools/stream-pack/exporting';
 import { specOf } from '@/tools/stream-pack/model';
 import { SceneView } from '@/tools/stream-pack/SceneView';
 import { firstPack, SAMPLES } from '@/tools/stream-pack/samples';
-import { buildStage, fitSize, updateStage, widthOf } from '@/tools/stream-pack/scene/markup';
+import { fitStage } from '@/tools/stream-pack/scene/fit';
+import { buildStage, updateStage } from '@/tools/stream-pack/scene/markup';
 import { runStage } from '@/tools/stream-pack/scene/run';
 import { cleanSpec, LOOK_IDS, SCENE_IDS, type SceneSpec } from '@/tools/stream-pack/scene/spec';
 
@@ -66,7 +67,7 @@ describe('畫面的 DOM', () => {
   it('執行中的字（時鐘、倒數）變了，不算那一層變了', () => {
     const stage = buildStage(spec('opening'));
     const mid = layer(stage, 'mid');
-    runStage(stage, false).stop();
+    runStage(stage, false, fitStage).stop();
     const count = stage.querySelector('[data-count]');
     if (count) count.textContent = '03:21';
     expect(updateStage(stage, spec('opening'))).toBe(0);
@@ -93,11 +94,29 @@ describe('畫面的 DOM', () => {
     expect(buildStage(spec('play'), { faces: ['blob:a'] }).querySelector('img')).toBeNull();
   });
 
-  it('字級：放得下用原本的，放不下縮小，有下限', () => {
-    expect(widthOf('古書AB', 0.5)).toBe(3);
-    expect(fitSize('四個字的', 400, 60, 20)).toBe(60);
-    expect(fitSize('四個字的', 200, 60, 20)).toBe(50);
-    expect(fitSize('字'.repeat(50), 200, 60, 20)).toBe(20);
+  it('量寬度：放得下用原本的字級，放不下縮小，縮到下限才截斷；看不到的時候不動', () => {
+    const size = (chars: number) => {
+      const stage = document.createElement('div');
+      const line = document.createElement('div');
+      line.dataset.fit = '60 20';
+      stage.append(line);
+      /* 一個字的寬度等於字級，最寬 400 */
+      const wide = () => chars * Number.parseFloat(line.style.fontSize);
+      Object.defineProperty(stage, 'offsetWidth', { value: 1920 });
+      Object.defineProperty(line, 'scrollWidth', { get: wide });
+      Object.defineProperty(line, 'clientWidth', { get: () => Math.min(400, wide()) });
+      fitStage(stage);
+      return [line.style.fontSize, line.classList.contains('cut')];
+    };
+    expect(size(4)).toEqual(['60px', false]);
+    expect(size(9)).toEqual(['44px', false]);
+    expect(size(20)).toEqual(['20px', false]);
+    expect(size(50)).toEqual(['20px', true]);
+    /* jsdom 沒有排版（offsetWidth 是 0），和藏起來的時候一樣 */
+    const stage = buildStage(spec('opening'));
+    const before = stage.outerHTML;
+    fitStage(stage);
+    expect(stage.outerHTML).toBe(before);
   });
 });
 
@@ -116,7 +135,7 @@ describe('倒數、時鐘、輪播', () => {
         count: { mode: 'minutes', minutes: 1, at: '20:00', done: '開始了', ...count },
       }),
     );
-    return { stage, run: runStage(stage, false) };
+    return { stage, run: runStage(stage, false, fitStage) };
   };
 
   it('幾分鐘：從載入的當下開始，到 0 顯示時間到的字', () => {
@@ -157,7 +176,7 @@ describe('倒數、時鐘、輪播', () => {
     const { stage, run } = start({ minutes: 10 });
     const hold = (v: string) => {
       stage.dataset.hold = v;
-      run.refresh();
+      run.redraw();
       return countOf(stage);
     };
     expect(hold('mid')).toBe('05:00');
@@ -171,13 +190,13 @@ describe('倒數、時鐘、輪播', () => {
     const play = spec('play');
     const clockOf = (clock: Partial<SceneSpec['clock']>) => {
       const stage = buildStage({ ...play, clock: { ...play.clock, ...clock } });
-      runStage(stage, false).stop();
+      runStage(stage, false, fitStage).stop();
       return stage.querySelector('.clock')?.textContent;
     };
     expect(clockOf({})).toBe('19:58');
     expect(clockOf({ h12: true, seconds: true, date: true })).toBe('12/22（二） 下午7:58:30');
     const stage = buildStage(play);
-    const run = runStage(stage, false);
+    const run = runStage(stage, false, fitStage);
     const now = () => stage.querySelector('.turns .on span:last-child')?.textContent;
     expect(now()).toBe('saltfog_inn');
     vi.advanceTimersByTime(7000);
@@ -190,10 +209,14 @@ describe('倒數、時鐘、輪播', () => {
 });
 
 describe('單檔 HTML', () => {
-  it('runStage 自給自足：只靠函式的原始碼就能跑（離線包把它放進 <script>）', () => {
+  it('runStage、fitStage 自給自足：只靠函式的原始碼就能跑（離線包把它們放進 <script>）', () => {
     const alone = new Function(`return (${runStage.toString()})`)() as typeof runStage;
+    const measure = new Function(`return (${fitStage.toString()})`)() as typeof fitStage;
+    const opening = buildStage(spec('opening'));
+    Object.defineProperty(opening, 'offsetWidth', { value: 1920 });
+    expect(() => measure(opening)).not.toThrow();
     const stage = buildStage(spec('play'));
-    const run = alone(stage, true);
+    const run = alone(stage, true, measure);
     expect(stage.querySelector('.clock b')?.textContent).toMatch(/^\d\d:\d\d$/);
     run.stop();
   });

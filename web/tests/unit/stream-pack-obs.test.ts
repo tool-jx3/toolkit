@@ -20,10 +20,11 @@ import {
   sceneImages,
   specOf,
 } from '@/tools/stream-pack/model';
-import { folderPath, localFile, stableUuid } from '@/tools/stream-pack/obs';
+import { desktopSystem, folderPath, localFile, stableUuid } from '@/tools/stream-pack/obs';
 import { firstPack, SAMPLES } from '@/tools/stream-pack/samples';
 import { addressHash, readAddress } from '@/tools/stream-pack/scene/address';
 import { SCENE_IDS } from '@/tools/stream-pack/scene/spec';
+import { S } from '@/tools/stream-pack/strings';
 
 const PAGE = 'https://tool-jx3.github.io/toolkit/tools/stream-pack/scene.html';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -349,6 +350,37 @@ describe('網址與資料夾', () => {
       'http://127.0.0.1:8123/next/stream-pack/scene.html',
     );
     expect(sceneUrl(pack(), 'opening', PAGE)).toMatch(/scene\.html#1\.[\w-]+$/);
+  });
+
+  it('desktopSystem：電腦的三種系統；手機、平板、看不出來時 null', () => {
+    const at = (platform: string, userAgent = '', maxTouchPoints = 0, hint?: string) =>
+      desktopSystem({
+        platform,
+        userAgent,
+        maxTouchPoints,
+        userAgentData: hint === undefined ? undefined : { platform: hint },
+      });
+    expect(at('Win32')).toBe('windows');
+    expect(at('MacIntel')).toBe('macos');
+    expect(at('Linux x86_64')).toBe('linux');
+    expect(at('Win32', '', 0, 'macOS')).toBe('macos');
+    /* iPadOS 自稱 MacIntel；Android 的 platform 也是 Linux */
+    expect(at('MacIntel', '', 5)).toBeNull();
+    expect(at('Linux armv8l', 'Mozilla/5.0 (Linux; Android 16)')).toBeNull();
+    expect(at('iPhone')).toBeNull();
+    expect(at('')).toBeNull();
+  });
+
+  it('說明.txt：分系統寫、填過資料夾、有接上的網址時提醒', () => {
+    const facts = { fontsMissing: false, folder: '', hookup: false };
+    const plain = S.offline.readme(facts);
+    expect(plain).toContain('macOS、Linux 會跳出「檔案遺失」視窗：按「搜尋目錄…」');
+    expect(plain).toContain('Windows 不用');
+    expect(plain).not.toContain('房間');
+    expect(plain.split('\r\n').length).toBe(plain.split('\n').length);
+    const placed = S.offline.readme({ ...facts, folder: '/Users/kp/包', hookup: true });
+    expect(placed).toContain('解壓縮到「/Users/kp/包」');
+    expect(placed).toContain('要把這包給別人時，先清掉網址再匯出');
   });
 
   it('folderPath', () => {

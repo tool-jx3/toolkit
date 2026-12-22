@@ -4,7 +4,8 @@
  * 欄位照 z00mggwp/obs-overlay-wizard（MIT）與 OBS 讀檔的程式要的事實（規格 3.4）：
  * - 匯入時只看 `sources`、`name`、`current_scene` 在不在；場景裡的項目先用 `source_uuid` 找來源，找不到再用 `name`。
  * - `resolution` 是畫布大小：OBS 31 起讀到它就把座標換算到使用者的畫布（不是 1920 × 1080 也對得上），更早的版本忽略。
- * - 匯入時字串開頭是「./」的會換成 JSON 所在資料夾的路徑（OBS 27 起），所以離線包的 JSON 不必知道使用者放在哪裡。
+ * - 匯入時字串開頭是「./」的，OBS 會試著換成 JSON 旁邊的檔，但路徑接成「資料夾./檔名」：Windows 會去掉資料夾名稱結尾的句點，
+ *   找得到；macOS、Linux 找不到，字串原樣留著，切過去時跳出「檔案遺失」視窗讓使用者選資料夾（OBS 27 起）。
  *
  * 這個環境沒有 OBS，結構用單元測試鎖住，實機匯入等使用者確認（規格第 5 節）。
  */
@@ -203,6 +204,24 @@ export function folderPath(raw: string): string | null {
   return s.startsWith('/') ? s.replace(/(.)\/+$/, '$1') : null;
 }
 
-/** 離線包裡的檔案在 JSON 裡怎麼寫：有資料夾時寫完整路徑，沒有時寫「./檔名」（匯入時 OBS 換成 JSON 旁邊的檔） */
+export type Desktop = 'windows' | 'macos' | 'linux';
+
+/**
+ * 這台電腦的系統；手機、平板、看不出來時 null。OBS 不一定裝在這台，只拿來決定要不要提醒填資料夾、範例怎麼寫。
+ */
+export function desktopSystem(
+  nav: Pick<Navigator, 'platform' | 'userAgent' | 'maxTouchPoints'> & {
+    userAgentData?: { platform?: string };
+  } = navigator,
+): Desktop | null {
+  const name = nav.userAgentData?.platform || nav.platform;
+  if (/android|iphone|ipad|ipod|cros/i.test(`${name} ${nav.userAgent}`)) return null;
+  if (/^win/i.test(name)) return 'windows';
+  /* iPad 會自稱 MacIntel，但是有多點觸控 */
+  if (/^mac/i.test(name)) return nav.maxTouchPoints > 1 ? null : 'macos';
+  return /linux/i.test(name) ? 'linux' : null;
+}
+
+/** 離線包裡的檔案在 JSON 裡怎麼寫：有資料夾時寫完整路徑，沒有時寫「./檔名」（Windows 匯入時換成 JSON 旁邊的檔） */
 export const localFile = (folder: string | null, file: string): string =>
   folder ? `${folder}/${file}` : `./${file}`;

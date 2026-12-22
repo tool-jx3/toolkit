@@ -94,11 +94,16 @@ function HookupSection({ kind }: { kind: Kind }) {
         ))}
         {places.some((p) => p.box) ? <li>{S.hookup.sizeHint}</li> : null}
         {kind === 'chat' ? <li>{S.hookup.login}</li> : null}
-        {kind === 'chat' ? <li>{S.hookup.privacy}</li> : null}
+        <li>{S.hookup.privacy(W.url)}</li>
       </ul>
       {url && places.some((p) => p.box) ? (
         <Notice tone="success" className="text-xs">
           {S.hookup.ready}
+        </Notice>
+      ) : null}
+      {kind === 'chat' && url && !h.css.trim() ? (
+        <Notice tone="warning" className="text-xs">
+          {S.hookup.noCss}
         </Notice>
       ) : null}
     </Section>

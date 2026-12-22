@@ -349,9 +349,9 @@ function SharedSection() {
 
 /** 改哪個場景就看哪個場景：設定區有焦點、按下時預覽跟著換 */
 function Follow({ id, children }: { id: SceneId; children: ReactNode }) {
-  const show = () => patchView({ scene: id });
+  const lookAt = () => patchView({ scene: id });
   return (
-    <div className="min-w-0" onFocusCapture={show} onPointerDownCapture={show}>
+    <div className="min-w-0" onFocusCapture={lookAt} onPointerDownCapture={lookAt}>
       {children}
     </div>
   );

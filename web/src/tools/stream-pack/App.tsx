@@ -57,8 +57,8 @@ const usage = (
 
 /** 專案檔的檔名（不含副檔名）：直播畫面包_YYYYMMDD */
 export function projectFileBase(now: Date): string {
-  const two = (n: number) => String(n).padStart(2, '0');
-  return `${S.project.fileWord}_${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}`;
+  const pad2 = (n: number) => String(n).padStart(2, '0');
+  return `${S.project.fileWord}_${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}`;
 }
 
 /** 快捷鍵綁在 ToolShell 的通知範圍外：由頁面裡的元件把 toast 交出來 */

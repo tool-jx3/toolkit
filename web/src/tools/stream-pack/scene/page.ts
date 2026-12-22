@@ -3,6 +3,7 @@
  * 只載入 `scene/` 的程式（沒有 React、共用元件與介面的樣式；規格 D3）。
  */
 import { readAddress } from './address';
+import { fitStage } from './fit';
 import { fontSheetUrl } from './looks';
 import { buildStage } from './markup';
 import { runStage, type StageRun } from './run';
@@ -37,7 +38,7 @@ function present(): void {
   document.head.replaceChildren(...keep(), ...(sheet ? [fonts] : []), style);
   const stage = buildStage(read.spec);
   document.body.replaceChildren(stage);
-  running = runStage(stage, true);
+  running = runStage(stage, true, fitStage);
 }
 
 /** <head> 裡原本的東西（換網址重畫時留著，只換自己加的） */

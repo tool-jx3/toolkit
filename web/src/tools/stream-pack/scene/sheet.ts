@@ -3,7 +3,9 @@
  * PNG 用的是同一份字串。
  *
  * - 進場的動畫只放在 `.in`；舞台有 `data-settled` 時不跑（預覽改字時不會每個字都重跑一次進場）。
- * - 舞台 `data-motion="off"`、系統設定減少動態時，全部的動畫都不跑；所以每個元素沒有動畫時就是完成的樣子。
+ * - 舞台 `data-motion="off"` 時全部的動畫都不跑；所以每個元素沒有動畫時就是完成的樣子。
+ *   不看系統設定的「減少動態」：畫面是給觀眾看的，不跟主播的電腦（規格 D16；預覽照系統設定，在 Preview.tsx）。
+ * - 一行的字都有最大寬度；放不下時由 fit.ts 縮小。上面那一列左右兩邊平分剩下的寬度，短的那邊用不到的給另一邊。
  * - 不用 color-mix、:has()、巢狀的寫法（OBS 30 以前的瀏覽器核心看不懂；規格 D4）。
  */
 import { groundCss } from './art';
@@ -14,8 +16,7 @@ const COMMON_CSS = `
 .tks{position:relative;width:1920px;height:1080px;overflow:hidden;color:var(--ink);font:var(--wb) 28px/1.3 var(--fb);letter-spacing:0;text-align:left;-webkit-font-smoothing:antialiased}
 .tks *,.tks *::before,.tks *::after{box-sizing:border-box;margin:0;padding:0}
 .tks .ly{position:absolute;left:0;top:0;width:1920px;height:1080px}
-.tks .ab{position:absolute}
-.tks .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tks .one,.tks .cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tks .art,.tks .photo{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden}
 .tks .photo{object-fit:cover}
 .tks .back,.tks .cover{background:var(--back);overflow:hidden}
@@ -23,14 +24,15 @@ const COMMON_CSS = `
 .tks .glow.late{animation-duration:25s;animation-direction:alternate-reverse}
 .tks .mid{position:absolute;left:0;top:0;width:1920px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
 .tks .mid>*{flex:none}
-.tks .kick{font:var(--wb) 36px/1.3 var(--fb);letter-spacing:.24em;margin-right:-.24em;color:var(--sub-ink)}
-.tks .title{font-family:var(--ft);font-weight:var(--wt);line-height:1.16;white-space:nowrap;color:var(--ink)}
-.tks .about{display:flex;align-items:baseline;gap:18px;font-size:36px;max-width:var(--room)}
-.tks .about .one{min-width:0}
-.tks .about small{font-size:26px;color:var(--soft)}
-.tks .about i{width:2px;height:28px;background:var(--sub);align-self:center}
-.tks .line{font-size:36px;color:var(--soft);max-width:var(--room)}
-.tks .count{font-family:var(--fd);font-weight:var(--wd);line-height:1.1;font-variant-numeric:lining-nums tabular-nums;color:var(--ink);white-space:nowrap}
+.tks .kick{font:var(--wb) 36px/1.3 var(--fb);max-width:var(--room);letter-spacing:.24em;margin-right:-.24em;color:var(--sub-ink)}
+.tks .title{max-width:var(--room);font-family:var(--ft);font-weight:var(--wt);line-height:1.16;white-space:nowrap;color:var(--ink)}
+.tks .about{display:flex;align-items:baseline;gap:.5em;max-width:var(--room)}
+.tks .about>*{flex:none}
+.tks .about.cut>.one{flex:0 1 auto;min-width:0}
+.tks .about small{font-size:.7222em;color:var(--soft)}
+.tks .about i{width:2px;height:.78em;background:var(--sub);align-self:center}
+.tks .line{color:var(--soft);max-width:var(--room)}
+.tks .count{max-width:var(--room);font-family:var(--fd);font-weight:var(--wd);line-height:1.1;font-variant-numeric:lining-nums tabular-nums;color:var(--ink);white-space:nowrap}
 .tks .count.done{font-family:var(--ft);font-weight:var(--wt);color:var(--main-ink);animation:tksPulse 1.8s ease-in-out infinite}
 .tks .cast{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 16px;width:min(1600px,calc(var(--room) + 120px));margin-top:10px}
 .tks .who{display:flex;align-items:center;gap:14px;min-width:200px;max-width:376px;padding:10px 20px 10px 12px;text-align:left;background:var(--plate);border:2px solid var(--edge);border-radius:var(--r)}
@@ -43,8 +45,10 @@ const COMMON_CSS = `
 .tks .foot{position:absolute;left:120px;right:120px;bottom:52px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 16px}
 .tks .link{display:inline-flex;align-items:center;gap:12px;height:50px;padding:0 20px;border-radius:var(--r);background:var(--plate);border:2px solid var(--edge);font-size:25px;white-space:nowrap}
 .tks .link svg{flex:none;width:26px;height:26px;color:var(--main-ink)}
-.tks .link small{font-size:19px;color:var(--soft)}
-.tks .rule{flex:none}
+.tks .link small{flex:none;font-size:19px;color:var(--soft)}
+.tks .link span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tks .foot .link{max-width:calc(50% - 12px)}
+.tks .deco>svg{display:block}
 .tks .meter{display:flex;align-items:flex-end;gap:7px;height:44px}
 .tks .meter i{width:9px;border-radius:5px;background:linear-gradient(var(--sub),var(--main));transform-origin:50% 100%;animation:tksMeter 1s ease-in-out infinite alternate}
 .tks .box{position:absolute;border:4px solid var(--main);border-radius:var(--r)}
@@ -57,18 +61,20 @@ const COMMON_CSS = `
 .tks .chat{background:var(--pane)}
 .tks .chat h2{position:absolute;left:0;top:0;right:0;height:40px;padding:0 16px;font:var(--wb) 21px/40px var(--fb);letter-spacing:.1em;color:var(--on-main);background:var(--main);border-radius:calc(var(--r) - 4px) calc(var(--r) - 4px) 0 0}
 .tks .board{border-width:3px;border-color:var(--edge2)}
-.tks .tag{position:absolute;left:0;top:0;height:60px;max-width:1080px;display:flex;align-items:center;gap:16px;padding:0 26px 0 14px;background:var(--plate);border:2px solid var(--edge);border-radius:var(--r);font-size:28px;white-space:nowrap}
+.tks .head{position:absolute;display:flex;gap:24px}
+.tks .head>*,.tks .tag>.one{flex:1 1 0;min-width:0;max-width:max-content}
+.tks .tag{height:60px;display:flex;align-items:center;gap:16px;padding:0 26px 0 14px;background:var(--plate);border:2px solid var(--edge);border-radius:var(--r);font-size:28px;white-space:nowrap}
 .tks .tag.plain{padding-left:24px}
-.tks .tag b{font-family:var(--ft);font-weight:var(--wt);flex:none}
+.tks .tag b{font-family:var(--ft);font-weight:var(--wt)}
 .tks .tag i{flex:none;width:2px;height:26px;background:var(--sub)}
-.tks .tag span{font-size:25px;min-width:0}
+.tks .tag span{font-size:25px}
 .tks .air{flex:none;display:inline-flex;align-items:center;gap:8px;padding:0 13px;height:36px;border-radius:var(--rs);background:#c81e2c;color:#fff;font:700 21px/36px 'Noto Sans TC',sans-serif;letter-spacing:.06em}
 .tks .air::before{content:'';width:11px;height:11px;border-radius:50%;background:#fff;animation:tksPulse 2s ease-in-out infinite}
-.tks .right{position:absolute;right:0;top:0;height:60px;display:flex;gap:14px;align-items:center}
-.tks .turns{display:grid;justify-items:end}
-.tks .turns .link{grid-area:1/1;height:60px;opacity:0;visibility:hidden}
+.tks .right{height:60px;margin-left:auto;display:flex;gap:14px;align-items:center;justify-content:flex-end}
+.tks .turns{display:grid;grid-template-columns:minmax(0,auto);justify-items:end;min-width:0}
+.tks .turns .link{grid-area:1/1;max-width:100%;height:60px;opacity:0;visibility:hidden}
 .tks .turns .link.on{opacity:1;visibility:visible;animation:tksSwap .5s ease-out both}
-.tks .clock{height:60px;display:flex;align-items:center;gap:12px;padding:0 22px;background:var(--plate);border:2px solid var(--edge);border-radius:var(--r);white-space:nowrap}
+.tks .clock{flex:none;height:60px;display:flex;align-items:center;gap:12px;padding:0 22px;background:var(--plate);border:2px solid var(--edge);border-radius:var(--r);white-space:nowrap}
 .tks .clock b{font-family:var(--fd);font-weight:var(--wd);font-size:34px;font-variant-numeric:lining-nums tabular-nums;line-height:1}
 .tks .clock small{font-size:21px;color:var(--soft)}
 .tks .topic{position:absolute;display:flex;align-items:stretch;border-radius:var(--rs);overflow:hidden;background:var(--plate);white-space:nowrap;font-size:26px;line-height:46px}
@@ -86,7 +92,6 @@ const COMMON_CSS = `
 
 const STILL = `
 .tks[data-motion="off"] *,.tks[data-motion="off"] *::before,.tks[data-motion="off"] *::after{animation:none!important}
-@media (prefers-reduced-motion:reduce){.tks *,.tks *::before,.tks *::after{animation:none!important}}
 `;
 
 /** 四個角的裝飾：顯示、離框的距離、線的粗細 */
@@ -97,14 +102,14 @@ const corners = (off: number, w: number, size: number, extra = '') => `
 .tks .k.bl{left:${off}px;bottom:${off}px;border-left-width:${w}px;border-bottom-width:${w}px}
 .tks .k.br{right:${off}px;bottom:${off}px;border-right-width:${w}px;border-bottom-width:${w}px}`;
 
-/** 各風格自己的樣式 */
+/** 各風格自己的樣式。調查檔案的標題要窄一點：左上有迴紋針、右上有印章 */
 function lookCss(look: LookId, p: Paint): string {
   switch (look) {
     case 'tome':
       return `
 .tks .title{color:${blend(p.ink, p.main, 0.35)};letter-spacing:.05em;margin-right:-.05em;text-shadow:0 2px 0 ${veil('#ffffff', 0.5)}}
 .tks .count{color:var(--main-ink)}
-.tks .foot{bottom:92px}
+.tks .foot{bottom:92px;left:220px;right:220px}
 .tks .turn{position:absolute;animation:tksTurn 160s linear infinite}
 .tks .box{border:9px double ${blend(p.sub, p.ground, 0.12)}}
 .tks .who,.tks .link,.tks .clock,.tks .tag{border:5px double var(--edge2)}
@@ -165,8 +170,8 @@ ${corners(-4, 6, 30, 'border-color:var(--main)')}
     case 'dossier':
       return `
 .tks .mid{padding:46px 60px 0 150px}
-.tks .kick{position:absolute;left:108px;top:-74px;max-width:470px;letter-spacing:.06em;margin:0;font-size:32px;color:var(--ink)}
-.tks .title{letter-spacing:.03em;margin-right:-.03em}
+.tks .kick{position:absolute;left:108px;top:56px;max-width:512px;letter-spacing:.06em;margin:0;color:var(--ink)}
+.tks .title{max-width:1040px;letter-spacing:.03em;margin-right:-.03em}
 .tks .count{color:${blend(p.ink, p.sub, 0.6)}}
 .tks .who,.tks .link{background:none;border:0;border-bottom:3px solid var(--edge2);border-radius:0}
 .tks .foot{bottom:112px;left:300px;right:220px}
@@ -236,7 +241,7 @@ ${corners(-11, 5, 28, 'border-color:var(--ink)')}
       return `
 .tks .title{letter-spacing:-.01em}
 .tks .panel{position:absolute;left:110px;right:110px;top:84px;bottom:84px;border-radius:56px;background:${veil('#ffffff', 0.07)};border:2px solid ${veil('#ffffff', 0.22)};box-shadow:0 30px 90px rgba(0,0,0,.35),inset 0 2px 0 ${veil('#ffffff', 0.2)}}
-.tks .foot{bottom:124px}
+.tks .foot{bottom:124px;left:150px;right:150px}
 .tks .box{border-width:3px;border-color:${blend(p.ink, p.main, 0.35)};box-shadow:0 10px 34px rgba(0,0,0,.35)}
 .tks .board{box-shadow:none}
 .tks .plate{margin-top:8px;border-radius:18px}

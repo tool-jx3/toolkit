@@ -23,8 +23,6 @@ export interface Look {
   body: readonly Face[];
   /** 倒數與時鐘的數字 */
   digits: Face;
-  /** 標題的英數一個字約幾個字寬（算字級用） */
-  latin: number;
   /** 標題的字級（一行放不下時縮小） */
   titleSize: number;
   countSize: number;
@@ -51,7 +49,6 @@ export const LOOKS: Record<LookId, Look> = {
     ],
     body: [SERIF],
     digits: { family: 'Cinzel', weight: 700 },
-    latin: 0.75,
     titleSize: 136,
     countSize: 112,
     radius: [4, 3],
@@ -69,7 +66,6 @@ export const LOOKS: Record<LookId, Look> = {
     ],
     body: [SERIF],
     digits: { family: 'Cormorant Garamond', weight: 600 },
-    latin: 0.58,
     titleSize: 142,
     countSize: 136,
     radius: [10, 6],
@@ -90,7 +86,6 @@ export const LOOKS: Record<LookId, Look> = {
       { family: 'LXGW WenKai Mono TC', weight: 400 },
     ],
     digits: { family: 'Share Tech Mono', weight: 400 },
-    latin: 0.55,
     titleSize: 124,
     countSize: 124,
     radius: [0, 0],
@@ -108,7 +103,6 @@ export const LOOKS: Record<LookId, Look> = {
     ],
     body: [{ family: 'Cactus Classical Serif', weight: 400 }],
     digits: { family: 'Special Elite', weight: 400 },
-    latin: 0.62,
     titleSize: 124,
     countSize: 112,
     radius: [4, 3],
@@ -126,7 +120,6 @@ export const LOOKS: Record<LookId, Look> = {
     ],
     body: [SANS],
     digits: { family: 'Orbitron', weight: 700 },
-    latin: 0.82,
     titleSize: 144,
     countSize: 116,
     radius: [20, 8],
@@ -144,7 +137,6 @@ export const LOOKS: Record<LookId, Look> = {
     ],
     body: [{ family: 'Chocolate Classical Sans', weight: 400 }],
     digits: { family: 'Poppins', weight: 700 },
-    latin: 0.62,
     titleSize: 146,
     countSize: 120,
     radius: [24, 12],
@@ -162,7 +154,6 @@ export const LOOKS: Record<LookId, Look> = {
     ],
     body: [SANS],
     digits: { family: 'Oswald', weight: 700 },
-    latin: 0.5,
     titleSize: 176,
     countSize: 132,
     radius: [0, 0],
@@ -180,7 +171,6 @@ export const LOOKS: Record<LookId, Look> = {
     ],
     body: [SANS],
     digits: { family: 'Press Start 2P', weight: 400 },
-    latin: 1,
     titleSize: 124,
     countSize: 86,
     radius: [0, 0],
@@ -198,7 +188,6 @@ export const LOOKS: Record<LookId, Look> = {
     ],
     body: [{ family: 'Huninn', weight: 400 }],
     digits: { family: 'Poppins', weight: 600 },
-    latin: 0.62,
     titleSize: 134,
     countSize: 116,
     radius: [28, 12],

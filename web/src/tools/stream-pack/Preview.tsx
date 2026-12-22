@@ -1,6 +1,6 @@
 /** 預覽欄：選場景、舞台（同一份畫面程式）、倒數的狀態、匯出、瀏覽器來源的網址 */
 import { RotateCw } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import {
   Button,
   ExportPanel,
@@ -25,7 +25,7 @@ import {
   sceneImages,
   specOf,
 } from './model';
-import { folderPath } from './obs';
+import { desktopSystem, folderPath } from './obs';
 import { type Hold, SceneView } from './SceneView';
 import { isLiveScene, SCENE_IDS, type SceneId, STAGE_H, STAGE_W } from './scene/spec';
 import { edit, type FormatId, packNow, patchView, usePack, useView } from './store';
@@ -43,6 +43,18 @@ const HOLDS: readonly Hold[] = ['run', 'start', 'mid', 'end'];
 /** 重新播放的次數（快捷鍵也用） */
 export const replay: { current: () => void } = { current: () => undefined };
 
+/** 系統設定「減少動態」：只管這一頁的預覽，不管給 OBS 的畫面（規格 D16） */
+const REDUCED = '(prefers-reduced-motion: reduce)';
+const useReducedMotion = () =>
+  useSyncExternalStore(
+    (notify) => {
+      const query = matchMedia(REDUCED);
+      query.addEventListener('change', notify);
+      return () => query.removeEventListener('change', notify);
+    },
+    () => matchMedia(REDUCED).matches,
+  );
+
 function Screen() {
   const data = usePack((s) => s.data);
   const scene = useView((s) => s.data.scene);
@@ -50,7 +62,11 @@ function Screen() {
   const [replayKey, setReplayKey] = useState(0);
   replay.current = () => setReplayKey((n) => n + 1);
   const { urlOf, missing } = useImageUrls(packImageIds(data));
-  const spec = useMemo(() => specOf(data, scene), [data, scene]);
+  const reduced = useReducedMotion();
+  const spec = useMemo(() => {
+    const full = specOf(data, scene);
+    return reduced ? { ...full, motion: false } : full;
+  }, [data, scene, reduced]);
   const images = useMemo(() => sceneImages(data, scene, urlOf), [data, scene, urlOf]);
   const counting = !isLiveScene(scene) && data.full[scene as FullSceneId].count.mode !== 'off';
   return (
@@ -83,6 +99,9 @@ function Screen() {
           label={S.preview.label(S.scenes[scene])}
         />
       </Stage>
+      {reduced && data.motion ? (
+        <p className="m-0 text-xs text-muted">{S.preview.reduced}</p>
+      ) : null}
       {counting ? (
         <Field label={S.preview.count}>
           <Segmented<Hold>
@@ -109,28 +128,38 @@ function Screen() {
 
 function FolderField() {
   const folder = usePack((s) => s.data.folder);
-  const bad = folderPath(folder) === null;
+  const path = folderPath(folder);
+  const bad = path === null;
+  const system = desktopSystem();
   return (
-    <Field
-      label={S.export.folder}
-      hint={S.export.folderHint}
-      error={bad ? S.export.folderBad : undefined}
-    >
-      <TextField
-        value={folder}
-        max={FOLDER_MAX}
-        placeholder={S.export.folderPlaceholder}
-        spellCheck={false}
-        autoComplete="off"
-        invalid={bad}
-        className="font-mono text-xs"
-        onChange={(v) =>
-          edit((d) => {
-            d.folder = v;
-          })
-        }
-      />
-    </Field>
+    <>
+      <Field
+        label={S.export.folder}
+        hint={S.export.folderHint}
+        error={bad ? S.export.folderBad : undefined}
+      >
+        <TextField
+          value={folder}
+          max={FOLDER_MAX}
+          placeholder={S.export.folderPlaceholder[system ?? 'windows']}
+          spellCheck={false}
+          autoComplete="off"
+          invalid={bad}
+          className="font-mono text-xs"
+          onChange={(v) =>
+            edit((d) => {
+              d.folder = v;
+            })
+          }
+        />
+      </Field>
+      {/* 這兩個系統的 OBS 不會把「./檔名」換成完整的路徑（obs.ts） */}
+      {path === '' && (system === 'macos' || system === 'linux') ? (
+        <Notice tone="warning" className="text-xs">
+          {S.export.folderNeeded(system)}
+        </Notice>
+      ) : null}
+    </>
   );
 }
 
