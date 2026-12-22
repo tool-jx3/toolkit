@@ -170,5 +170,13 @@ export function createDocFields<D extends object>(tool: DocTool<D>) {
     );
   }
 
-  return { Text, Slide, Num, Switch, Color, Pick, Seg };
+  /** 直接對應到最上層的一個欄位：`<F.Text label="標題" {...F.on('title')} />` */
+  const on = <K extends keyof D>(key: K) => ({
+    get: (d: D): D[K] => d[key],
+    set: (d: D, v: D[K]): void => {
+      d[key] = v;
+    },
+  });
+
+  return { Text, Slide, Num, Switch, Color, Pick, Seg, on };
 }

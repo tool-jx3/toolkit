@@ -57,7 +57,8 @@
 [mkapornaky](https://github.com/mkapornaky) 與
 [Midori Tatsuta](https://x.com/midori_tatsuta) 與
 [puzztool](https://github.com/puzztool) 與
-[weevilgenius](https://github.com/weevilgenius) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[weevilgenius](https://github.com/weevilgenius) 與
+[fibo3090-code](https://github.com/fibo3090-code) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -190,6 +191,7 @@
 | `era-map-puzzle` | 雙時代地圖謎題 | [KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382)（使用者上傳的 LITE v1.2.6；檔內沒有授權或規約，視同未授權：只參考功能、演算法與數值，範例、房間名、規則句、內建平面圖、紋章、配色本站自己做） | —（新收錄，沒有舊版） |
 | `cipher-maker` | 密碼與符號謎題 | [puzztool/puzztool](https://github.com/puzztool/puzztool)、[puzztool/puzzle-lib](https://github.com/puzztool/puzzle-lib)（MIT） | —（新收錄，沒有舊版） |
 | `jigsaw` | 拼圖線索 | [weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator)（MIT） | —（新收錄，沒有舊版） |
+| `metro-map` | 路線圖 | [fibo3090-code/transit-diagram-studio](https://github.com/fibo3090-code/transit-diagram-studio)、[tnf-inc/metro-map-maker](https://github.com/tnf-inc/metro-map-maker)（都是 MIT） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 

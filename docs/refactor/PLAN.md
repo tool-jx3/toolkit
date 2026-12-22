@@ -96,7 +96,7 @@
 | G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card |
 | G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer |
 | G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast、explore-turns、coc-chase |
-| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section |
+| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、metro-map |
 
 <!-- tools:groups:end -->
 

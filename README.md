@@ -56,7 +56,8 @@
 [mkapornaky](https://github.com/mkapornaky) 與
 [Midori Tatsuta](https://x.com/midori_tatsuta) 與
 [puzztool](https://github.com/puzztool) 與
-[weevilgenius](https://github.com/weevilgenius) 等人製作的網頁小工具與開源專案為靈感來源的 106 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[weevilgenius](https://github.com/weevilgenius) 與
+[fibo3090-code](https://github.com/fibo3090-code) 等人製作的網頁小工具與開源專案為靈感來源的 107 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -154,6 +155,7 @@
 | [動態背景產生器](https://tool-jx3.github.io/toolkit/tools/bg-motion/) | 讓背景圖搖晃、拉近拉遠、平移、淡入淡出或轉場，也能套上圖片處理，輸出成 CCFOLIA 可用的 WebP 動態背景；「圖片切換」模式把幾張圖接起來，每張各自設定顯示秒數與切到下一張的效果（約 25 種），匯出 WebP、APNG、GIF |
 | [截圖演出產生器](https://tool-jx3.github.io/toolkit/tools/screenshot-fx/) | 在截圖上畫放大框、螢光筆、塗黑：周圍變暗、框彈出放大、螢光筆畫出來、塗黑揭開或蓋上，背景可以模糊、單色或透明，加上出處，匯出 PNG、APNG 或影片 |
 | [地圖演出產生器](https://tool-jx3.github.io/toolkit/tools/map-fx/) | 在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片 |
+| [路線圖](https://tool-jx3.github.io/toolkit/tools/metro-map/) | 虛構城市的捷運與鐵路圖：放站、接線，自動走水平、垂直與 45 度，同一段的線並排、站名自動避開線；轉乘站、支線、環狀線、快車跳站、停用的站；「不存在的車站」與路線只有主持人版看得到；另有車廂路線條、站名牌與搭車查詢，存成 PNG、SVG 或整組 ZIP |
 | [簡易頭像產生器](https://tool-jx3.github.io/toolkit/tools/icon-maker/) | 從 PNG 立繪做出 1:1 的 TRPG 角色頭像，可加外框、背景、名字（直書或橫書）與 HO 標籤 |
 | [VTT 棋子產生器](https://tool-jx3.github.io/toolkit/tools/token-maker/) | 把立繪、頭像做成 CCFOLIA、Roll20、Foundry 等 VTT 用的圓形棋子：28 種有花紋的外框，頭、角、武器可以出框蓋在外框上（髮絲的半透明邊緣也留得住），名字牌與徽章，畫布可以剛好貼合外框，敵人可以做成編號 1～N 的一組，存成透明背景的 PNG（設定嵌在圖裡，之後可以再開來改） |
 | [跑團紀錄簿](https://tool-jx3.github.io/toolkit/tools/session-log/) | 記錄玩過的團，整理感想、團報與已通關劇本清單；可匯入試算表或團報文字，每一團都能直接送到團報產生器 |
@@ -321,6 +323,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `era-map-puzzle` | [雙時代地圖謎題](https://tool-jx3.github.io/toolkit/tools/era-map-puzzle/) | [KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382) |
 | `cipher-maker` | [密碼與符號謎題](https://tool-jx3.github.io/toolkit/tools/cipher-maker/) | [puzztool/puzztool](https://github.com/puzztool/puzztool) |
 | `jigsaw` | [拼圖線索](https://tool-jx3.github.io/toolkit/tools/jigsaw/) | [weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator) |
+| `metro-map` | [路線圖](https://tool-jx3.github.io/toolkit/tools/metro-map/) | [fibo3090-code/transit-diagram-studio](https://github.com/fibo3090-code/transit-diagram-studio) |
 
 <!-- tools:rewritten:end -->
 

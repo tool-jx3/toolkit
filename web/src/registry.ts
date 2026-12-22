@@ -1264,6 +1264,18 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/weevilgenius/puzzle-generator',
     },
   },
+  {
+    id: 'metro-map',
+    name: '路線圖',
+    summary:
+      '畫虛構城市的捷運與鐵路圖：放站、接線，自動走水平、垂直與 45 度，同一段的線並排、站名避開線；轉乘站、支線、環狀線、快車跳站、停用的站都有。「不存在的車站」只有主持人版看得到，另外能做車廂裡的橫式路線條與月台站名牌，存成 PNG、SVG 或整組 ZIP。',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'fibo3090-code/transit-diagram-studio',
+      url: 'https://github.com/fibo3090-code/transit-diagram-studio',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

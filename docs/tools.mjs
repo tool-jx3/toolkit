@@ -543,6 +543,12 @@ export const TOOL_DOCS = {
     attribution:
       '[weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator)（MIT）',
   },
+  'metro-map': {
+    readme:
+      '虛構城市的捷運與鐵路圖：放站、接線，自動走水平、垂直與 45 度，同一段的線並排、站名自動避開線；轉乘站、支線、環狀線、快車跳站、停用的站；「不存在的車站」與路線只有主持人版看得到；另有車廂路線條、站名牌與搭車查詢，存成 PNG、SVG 或整組 ZIP',
+    attribution:
+      '[fibo3090-code/transit-diagram-studio](https://github.com/fibo3090-code/transit-diagram-studio)、[tnf-inc/metro-map-maker](https://github.com/tnf-inc/metro-map-maker)（都是 MIT）',
+  },
   'map-fx': {
     readme:
       '在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片',
@@ -795,7 +801,7 @@ export const ORDER = {
     'combat-tracker', 'explore-turns', 'coc-chase', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',
     'ccfolia-batch', 'char-cutin', 'cross-section', 'jizura', 'fantasy-map', 'anime-rig',
     'coc-typesetter', 'apng-wipe', 'scenario-editor', 'obs-tachie', 'bg-motion', 'screenshot-fx',
-    'map-fx', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',
+    'map-fx', 'metro-map', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',
     'scenario-timeline', 'pdf-compress', 'variant-manager', 'scenario-cards', 'log-converter',
     'psd-studio', 'textbox', 'battlemap', 'text-fx', 'lyric-fx', 'rpg-screenshot',
   ],

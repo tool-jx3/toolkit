@@ -100,6 +100,7 @@ import {
   TextQuote,
   Ticket,
   ToyBrick,
+  TrainFront,
   TreeDeciduous,
   Trophy,
   UserCog,
@@ -220,6 +221,7 @@ const ICONS: Record<string, LucideIcon> = {
   'card-print': PrinterCheck,
   'cipher-maker': KeyRound,
   jigsaw: ToyBrick,
+  'metro-map': TrainFront,
   'era-map-puzzle': EraMapPuzzle,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
