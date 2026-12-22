@@ -174,6 +174,6 @@ export function enamel(job: Job): Piece {
   return {
     bounds: box,
     reach: 0,
-    make: () => ({ parts: [{ art: drawPlate(job, look, box), lift: 7 }] }),
+    make: () => ({ parts: [{ art: drawPlate(job, look, box), lift: 7, thick: 3 }] }),
   };
 }

@@ -52,6 +52,10 @@ export interface Part {
   art: Sheet;
   /** 離牆多遠（單位；影子的大小與位移）。0＝沒有影子 */
   lift: number;
+  /** 從旁邊看時這一層往外多遠（預設同 lift） */
+  out?: number;
+  /** 實心的厚度：從旁邊看得到側面 */
+  thick?: number;
 }
 
 export interface Made {

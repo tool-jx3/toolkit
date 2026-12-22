@@ -283,7 +283,7 @@ export function SignTab() {
           }
           draw={draw}
           thumbWidth={192}
-          thumbHeight={144}
+          thumbHeight={108}
         />
       </Section>
       <Section title={T.look} fixed description={TURNABLE.includes(kind) ? undefined : fixed}>

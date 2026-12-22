@@ -5,11 +5,12 @@
 import { makeCanvas } from '@/core/image';
 import { awning } from './draw/awning';
 import { enamel } from './draw/enamel';
-import type { Beam, Circuit, Glow, Job, Lit, Made, Piece } from './draw/job';
+import type { Beam, Circuit, Glow, Job, Lit, Made, Part, Piece } from './draw/job';
 import {
   type Box,
   type Canvas,
   context,
+  raw,
   type Sheet,
   sameSheet,
   shadowOf,
@@ -27,7 +28,7 @@ import { SPOT_RISE, spotLamps } from './draw/spot';
 import { drawSky, drawWall, STRIP } from './draw/wall';
 import { wood } from './draw/wood';
 import type { Doc, Kind, Wear } from './model';
-import { glows, wearsOf } from './model';
+import { angleOf, glows, wearsOf } from './model';
 import type { Letters } from './text';
 
 const PAINTERS: Record<Kind, (job: Job) => Piece> = {
@@ -71,6 +72,8 @@ export interface ScenePlan {
   piece: Piece;
   /** 畫面的範圍（單位） */
   area: Box;
+  /** 從旁邊看：轉幾度、畫面攤平時的大小（px）；0 時和 width、height 相同 */
+  turn: Turn | null;
   /** 100% 時的大小（px） */
   width: number;
   height: number;
@@ -80,6 +83,25 @@ export interface ScenePlan {
   small: Letters;
   remake: (k: number) => Piece;
 }
+
+/**
+ * 從旁邊看的透視：畫面是一塊平面，繞著中間的直線轉。平面上的 x（中間是 0）落在畫面的哪裡、那裡放大幾倍。
+ * 直的線還是直的，所以一直條一直條搬就好，字不會糊。
+ */
+export interface Turn {
+  sin: number;
+  cos: number;
+  /** 眼睛離平面多遠（和 x 同單位） */
+  eye: number;
+}
+
+export const turnAt = (degrees: number, wide: number): Turn => {
+  const a = (degrees * Math.PI) / 180;
+  return { sin: Math.sin(a), cos: Math.cos(a), eye: wide * 1.9 };
+};
+export const turnX = (t: Turn, x: number): number => (t.eye * x * t.cos) / (t.eye + x * t.sin);
+export const turnBack = (t: Turn, x: number): number => (x * t.eye) / (t.eye * t.cos - x * t.sin);
+export const turnScale = (t: Turn, x: number): number => t.eye / (t.eye + x * t.sin);
 
 /** aspect（寬 ÷ 高）：縮圖用，畫面補到這個比例（牆或天空往外長） */
 export function planScene(doc: Doc, name: Letters, small: Letters, aspect?: number): ScenePlan {
@@ -119,13 +141,33 @@ export function planScene(doc: Doc, name: Letters, small: Letters, aspect?: numb
     area.w = w;
     area.h = h;
   }
-  const unit = LONG_SIDE / Math.max(area.w, area.h);
+  const angle = angleOf(doc);
+  let turn = angle ? turnAt(angle, area.w) : null;
+  let [w, h] = [area.w, area.h];
+  if (turn) {
+    const near = Math.max(turnScale(turn, -w / 2), turnScale(turn, w / 2));
+    const far = Math.min(turnScale(turn, -w / 2), turnScale(turn, w / 2));
+    if (doc.wall !== 'none') {
+      /* 牆要填滿畫面，只取遠的那一邊也蓋得到的高度；招牌近的那一邊也不能切到 */
+      const need = ((b.h + 60) * near) / far;
+      if (need > h) {
+        area.y -= (need - h) / 2;
+        area.h = need;
+        h = need;
+      }
+      h *= far;
+    } else h *= near;
+    w = turnX(turn, w / 2) - turnX(turn, -w / 2);
+  }
+  const unit = LONG_SIDE / Math.max(w, h);
+  if (turn) turn = { ...turn, eye: turn.eye * unit };
   return {
     doc,
     piece,
     area,
-    width: Math.round(area.w * unit),
-    height: Math.round(area.h * unit),
+    turn,
+    width: Math.round(w * unit),
+    height: Math.round(h * unit),
     unit,
     name,
     small,
@@ -279,14 +321,57 @@ function castShadows(plan: ScenePlan, made: Made, k: number): Sheet {
 /** 每一組燈的亮度（0～1） */
 export type Levels = (circuit: number) => number;
 
-/** 整張圖的畫布：大小剛好是 w × h（圖層的邊緣對到整數像素，可能差 1 px） */
+/** 整張圖的畫布：正面時大小剛好是 w × h（圖層的邊緣對到整數像素，可能差 1 px） */
 function frame(scene: Scene): Sheet {
   const s = sheet(scene.plan.area, scene.k, false);
-  if (s.w === scene.w && s.h === scene.h) return s;
+  if (scene.plan.turn || (s.w === scene.w && s.h === scene.h)) return s;
   const canvas = makeCanvas(scene.w, scene.h);
   const ctx = context(canvas);
   ctx.setTransform(s.k, 0, 0, s.k, -s.px, -s.py);
   return { ...s, canvas, ctx, w: scene.w, h: scene.h };
+}
+
+/** 把攤平的畫面轉個角度：一直條一直條縮放 */
+function turnFrame(flat: Sheet, scene: Scene, turn: Turn): Canvas {
+  const { w, h } = scene;
+  const out = makeCanvas(w, h);
+  const ctx = context(out);
+  ctx.imageSmoothingQuality = 'high';
+  const t = { ...turn, eye: turn.eye * (scene.k / scene.plan.unit) };
+  const half = flat.w / 2;
+  const left = turnX(t, -half);
+  const step = (turnX(t, half) - left) / w;
+  for (let i = 0; i < w; i++) {
+    const a = turnBack(t, left + i * step) + half;
+    const b = turnBack(t, left + (i + 1) * step) + half;
+    const s = turnScale(t, (a + b) / 2 - half);
+    const tall = flat.h * s;
+    ctx.drawImage(flat.canvas, a, 0, b - a, flat.h, i, (h - tall) / 2, 1, tall);
+  }
+  return out;
+}
+
+/** 從旁邊看：這一層往旁邊移、實心的露出側面 */
+function placePart(out: Sheet, lit: Sheet, p: Part, lean: number): void {
+  const far = Math.round((p.out ?? p.lift) * lean * out.k);
+  if (!far) {
+    stamp(out, lit);
+    return;
+  }
+  const deep = Math.round((p.thick ?? 0) * lean * out.k);
+  if (deep) {
+    const dark = sameSheet(lit, false);
+    stamp(dark, lit);
+    raw(dark, (x) => {
+      x.globalCompositeOperation = 'source-atop';
+      x.fillStyle = 'rgba(14,12,16,.62)';
+      x.fillRect(0, 0, dark.w, dark.h);
+    });
+    const dir = Math.sign(deep);
+    for (let i = far - deep; dir * (far - i) > 0; i += dir * 2)
+      stamp(out, { ...dark, px: dark.px + i });
+  }
+  stamp(out, { ...lit, px: lit.px + far });
 }
 
 /** 畫一格：回傳整張圖（背景透明或有牆） */
@@ -297,6 +382,7 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
   const out = frame(scene);
   const soft = Math.min(scene.k, 0.35);
   const on = (l: Lit) => hour.lamp * levels(l.circuit);
+  const lean = Math.tan((angleOf(doc) * Math.PI) / 180);
   const halos = (glow?.halos ?? []).filter((l) => on(l) > 0);
   const add = (to: Sheet, lits: readonly Lit[], mode: GlobalCompositeOperation, f = 1) => {
     for (const l of lits) if (on(l) > 0) spread(to, l.art, mode, on(l) * f);
@@ -339,7 +425,7 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
     stamp(tmp, p.art, 'destination-in');
     if (glow?.over?.part === i)
       for (const o of glow.over.lits) if (on(o) > 0) stamp(tmp, o.art, 'source-over', on(o));
-    stamp(out, tmp);
+    placePart(out, tmp, p, lean);
   });
   if (beam) {
     const tmp = sameSheet(beam.lamp, false);
@@ -353,9 +439,9 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
     }
     spread(tmp, l, 'multiply');
     stamp(tmp, beam.lamp, 'destination-in');
-    stamp(out, tmp);
+    placePart(out, tmp, { art: beam.lamp, lift: 50 }, lean);
   }
   /* 鏡頭看到的光暈：亮的地方往外暈開 */
   add(out, halos, wall ? 'screen' : 'source-atop', wall ? 0.42 : 0.22);
-  return out.canvas;
+  return plan.turn ? turnFrame(out, scene, plan.turn) : out.canvas;
 }

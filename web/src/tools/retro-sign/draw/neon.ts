@@ -460,8 +460,8 @@ export function neon(job: Job): Piece {
       stamp(base, drop);
       return {
         parts: [
-          { art: base, lift: back === 'board' ? 14 : 22 },
-          { art: tubeSheet, lift: back === 'board' ? 0 : 34 },
+          back === 'board' ? { art: base, lift: 14, thick: 14 } : { art: base, lift: 22 },
+          { art: tubeSheet, lift: back === 'board' ? 0 : 34, out: 36 },
         ],
         light: (circuits) => {
           const area = inset(box, -reach);

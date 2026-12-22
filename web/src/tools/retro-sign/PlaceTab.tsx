@@ -1,6 +1,6 @@
 /** 「場景」分頁：時間、上照的燈、牆。 */
 import { Field, Notice, Section, Segmented, Select, Slider, Toggle } from '@/ui';
-import { glows, TIMES, WALLS, type Wall } from './model';
+import { ANGLE_MAX, glows, TIMES, WALLS, type Wall } from './model';
 import { step, tweak, useDoc } from './store';
 import { S } from './strings';
 
@@ -59,6 +59,22 @@ export function PlaceTab() {
             }
           />
         </Field>
+      </Section>
+      <Section title={T.angle} fixed>
+        <Slider
+          aria-label={T.angle}
+          value={d.kind === 'side' ? 0 : d.angle}
+          min={-ANGLE_MAX}
+          max={ANGLE_MAX}
+          unit="°"
+          disabled={d.kind === 'side'}
+          onChange={(v) =>
+            tweak((x) => {
+              x.angle = v;
+            })
+          }
+        />
+        <p className="m-0 text-xs text-muted">{d.kind === 'side' ? T.angleSide : T.angleHint}</p>
       </Section>
     </div>
   );

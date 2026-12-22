@@ -476,8 +476,8 @@ export function lightbox(job: Job): Piece {
       stamp(back, acrylic);
       return {
         parts: [
-          { art: back, lift: 26 },
-          { art: frame, lift: 0 },
+          { art: back, lift: 26, thick: 26 },
+          { art: frame, lift: 0, out: 26 },
         ],
         light: (circuits) =>
           glowOf(acrylic, inner, outer, cells, circuits, look.vertical, reach, job.k),

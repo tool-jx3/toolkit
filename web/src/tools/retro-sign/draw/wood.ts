@@ -266,7 +266,7 @@ export function wood(job: Job): Piece {
                 cg *= z;
                 cb *= z;
               }
-              const worn = chip * (tag[(row + i) * 4] > 100 ? 0.74 : 0.4);
+              const worn = chip * (look.gold ? 1 : 0.66) * (tag[(row + i) * 4] > 100 ? 0.74 : 0.4);
               const lost = ramp(n4[i] * 0.72 + fine * 0.28, 1.04 - worn, 1.1 - worn);
               let keep = 1 - lost * (0.94 - 0.2 * (1 - chip));
               if (!look.gold) keep *= 1 - 0.24 * fade * (0.4 + 0.6 * n3[i]);
@@ -351,8 +351,8 @@ export function wood(job: Job): Piece {
       }
       return {
         parts: [
-          { art: s, lift: 20 },
-          { art: hooks, lift: 6 },
+          { art: s, lift: 20, thick: 20 },
+          { art: hooks, lift: 6, out: 20 },
         ],
       };
     },

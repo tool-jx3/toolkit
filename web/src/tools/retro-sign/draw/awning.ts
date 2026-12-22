@@ -271,7 +271,7 @@ export function awning(job: Job): Piece {
         coat: 'paint',
       });
       stamp(all, top);
-      return { parts: [{ art: all, lift: 58 }] };
+      return { parts: [{ art: all, lift: 58, out: 30 }] };
     },
   };
 }

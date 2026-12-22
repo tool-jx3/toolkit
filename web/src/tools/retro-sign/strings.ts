@@ -127,7 +127,7 @@ export const S = {
       string
     >,
     lampIcon: '圖案',
-    lampRest: '小字與外框',
+    lampRest: '副標與外框',
     lampWhole: '整個燈籠',
     lampOf: (name: string, state: string) => `${name}：${state}`,
     allOn: '全部亮',
@@ -155,6 +155,9 @@ export const S = {
     } satisfies Record<Wall, string>,
     sideHint: '側掛的牆只看得到旁邊一條，後面是天空。',
     margin: '四周留多少',
+    angle: '角度',
+    angleHint: '0 是正面；往右拉像站在左邊看。',
+    angleSide: '側掛的招牌固定正面。',
   },
   preview: {
     label: '招牌預覽',

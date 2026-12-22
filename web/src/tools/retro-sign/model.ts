@@ -94,6 +94,8 @@ export interface Doc {
   wall: Wall;
   /** 招牌四周留多少（0～100） */
   margin: number;
+  /** 從旁邊看幾度（正的＝站在左邊看；側掛固定正面） */
+  angle: number;
   motion: {
     seconds: number;
     /** 減少閃爍 */
@@ -107,6 +109,7 @@ export const NOTE_ROWS = 3;
 export const NOTE_MAX = 32;
 export const SEED_MAX = 9999;
 export const CLOTHS_MAX = 8;
+export const ANGLE_MAX = 30;
 
 const g = (family: string, weight = 400): FontRef => ({ source: 'google', family, weight });
 
@@ -122,6 +125,9 @@ export const glows = (d: Doc): boolean =>
   d.kind === 'neon' ||
   d.kind === 'lantern' ||
   (d.kind === 'side' && d.looks.side.face === 'light');
+
+/** 側掛的牆在旁邊，沒有角度可以轉 */
+export const angleOf = (d: Doc): number => (d.kind === 'side' ? 0 : d.angle);
 
 export const WEAR_OF: Record<Kind, readonly Wear[]> = {
   enamel: ['rust', 'chip', 'fade', 'stain'],
@@ -219,6 +225,7 @@ export const newDoc = (): Doc => ({
   spot: false,
   wall: 'boards',
   margin: 40,
+  angle: 0,
   motion: { seconds: 4, calm: false },
 });
 
@@ -338,6 +345,7 @@ export function normalizeDoc(v: unknown): Doc {
     spot: flag(r.spot, d.spot),
     wall: pick(r.wall, WALLS, d.wall),
     margin: num(r.margin, 0, 100, d.margin),
+    angle: num(r.angle, -ANGLE_MAX, ANGLE_MAX, d.angle),
     motion: {
       seconds: pick<number>(m.seconds, SECONDS, d.motion.seconds),
       calm: flag(m.calm, d.motion.calm),
