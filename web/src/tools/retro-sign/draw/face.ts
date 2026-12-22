@@ -5,7 +5,15 @@
 
 import { makeCanvas } from '@/core/image';
 import { ICONS, type IconId, type Mark } from '../icons';
-import { emLength, fitText, type Letters, shift, type TextBlock, typedRows } from '../text';
+import {
+  emLength,
+  fitText,
+  type Letters,
+  shift,
+  splitRows,
+  type TextBlock,
+  typedRows,
+} from '../text';
 import { type Box, type Ctx, context } from './kit';
 
 export interface FaceText {
@@ -53,7 +61,11 @@ export function layFace(t: FaceText, name: Letters, small: Letters, o: FaceOptio
   const gap = o.gap ?? 24;
   const noteAir = o.noteAir ?? 0;
   const sub = t.sub.trim();
-  const notes = typedRows(t.notes).slice(0, 3);
+  const typedNotes = typedRows(t.notes).slice(0, 3);
+  /* 直的板子窄：太長的小字分成兩三行，不要擠成一條線 */
+  const notes = vertical
+    ? typedNotes.flatMap((n) => splitRows(n, Math.min(3, Math.ceil(emLength(n, small) / 8))))
+    : typedNotes;
   const icon = t.icon !== 'none';
   const typed = Math.max(1, typedRows(t.name).length);
   const em = Math.max(1, emLength(t.name || '　', name, vertical));

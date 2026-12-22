@@ -35,9 +35,9 @@ export const HOURS: Record<Time, Hour> = {
     lamp: 0.86,
   },
   night: {
-    from: 'rgb(58,64,92)',
-    mid: 'rgb(42,47,72)',
-    to: 'rgb(26,30,50)',
+    from: 'rgb(82,88,120)',
+    mid: 'rgb(58,64,94)',
+    to: 'rgb(36,41,66)',
     shadow: 0.34,
     dx: 0.5,
     dy: 1,

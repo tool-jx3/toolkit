@@ -102,7 +102,7 @@ function chipMap(s: Sheet, w: MetalWear): Float32Array<ArrayBuffer> {
   const edgeR = 5 + chip * 22;
   const cornerR = 20 + chip * 74;
   const holeR = 6 + chip * 30;
-  const limit = 1.06 - 0.6 * chip ** 0.8;
+  const limit = 1.02 - 0.57 * chip ** 0.68;
   for (let row = 0; row < s.h; row++) {
     const y = (s.py + row + 0.5) * step;
     if (y < b.y - 2 || y > b.y + b.h + 2) continue;

@@ -76,6 +76,8 @@ export interface ScenePlan {
   height: number;
   /** 每單位幾 px（100% 時） */
   unit: number;
+  name: Letters;
+  small: Letters;
   remake: (k: number) => Piece;
 }
 
@@ -116,6 +118,8 @@ export function planScene(doc: Doc, name: Letters, small: Letters): ScenePlan {
     width: Math.round(area.w * unit),
     height: Math.round(area.h * unit),
     unit,
+    name,
+    small,
     remake: (k) => paint({ ...job, k }),
   };
 }
@@ -145,24 +149,105 @@ export function circuitsOf(doc: Doc): Circuit[] {
   ];
 }
 
-/** 畫好每一層（慢的部分；時間、燈改了不用重做，影子的方向除外） */
-export function buildScene(plan: ScenePlan, scale: number): Scene {
-  const k = plan.unit * scale;
-  const made = plan.remake(k).make();
-  const wall = plan.doc.wall === 'none' ? null : drawWall(plan, k);
-  return {
-    plan,
-    k,
-    made,
-    glow: made.light?.(circuitsOf(plan.doc)) ?? null,
-    beam: beamOf(plan, k),
-    wall,
-    sky: wall && plan.piece.side ? drawSky(plan, k) : null,
-    shade: wall && !plan.piece.side ? castShadows(plan, made, k) : null,
-    w: Math.round(plan.width * scale),
-    h: Math.round(plan.height * scale),
-  };
+const lettersKey = (l: Letters): unknown => [l.face, [...l.swap]];
+
+/**
+ * 畫一塊招牌的工人：每一層各記住上一次的結果，只重畫有改到的（改時間不用重畫材質、改燈不用重畫牆）。
+ * 預覽的草圖、正式的圖各用一個；匯出用新的一個，畫完就丟。
+ */
+export class Painter {
+  private readonly slots = new Map<string, { key: string; value: unknown }>();
+  /** 這一次有幾層是重畫的（測試用） */
+  fresh: string[] = [];
+
+  private keep<T>(slot: string, parts: unknown, make: () => T): T {
+    const key = JSON.stringify(parts);
+    const old = this.slots.get(slot);
+    if (old?.key === key) return old.value as T;
+    const value = make();
+    this.slots.set(slot, { key, value });
+    this.fresh.push(slot);
+    return value;
+  }
+
+  private keys(plan: ScenePlan, k: number) {
+    const { doc, area } = plan;
+    const dead =
+      doc.kind === 'neon' ? Object.keys(doc.lamps).filter((n) => doc.lamps[n] === 'dead') : [];
+    const made = [
+      k,
+      doc.kind,
+      doc.name,
+      doc.sub,
+      doc.notes,
+      doc.icon,
+      doc.looks[doc.kind],
+      doc.age,
+      doc.seed,
+      doc.without,
+      dead,
+      lettersKey(plan.name),
+      lettersKey(plan.small),
+    ];
+    const wall = [k, doc.wall, doc.seed, doc.age, area, plan.piece.side ?? null];
+    return { made, wall };
+  }
+
+  /** 材質都還在：只要重算光（很快），不用先畫草圖 */
+  warm(plan: ScenePlan, scale: number): boolean {
+    const { made, wall } = this.keys(plan, plan.unit * scale);
+    return (
+      this.slots.get('made')?.key === JSON.stringify(made) &&
+      this.slots.get('wall')?.key === JSON.stringify(wall)
+    );
+  }
+
+  /** 一層一層畫，層與層之間可以停下來（讓頁面有空處理輸入） */
+  *steps(plan: ScenePlan, scale: number): Generator<void, Scene> {
+    this.fresh = [];
+    const k = plan.unit * scale;
+    const { doc } = plan;
+    const { made: madeKey, wall: wallKey } = this.keys(plan, k);
+    const none = doc.wall === 'none';
+    const wall = this.keep('wall', wallKey, () => (none ? null : drawWall(plan, k)));
+    yield;
+    const made = this.keep('made', madeKey, () => plan.remake(k).make());
+    yield;
+    const glow = this.keep('glow', [madeKey, doc.lamps], () =>
+      made.light ? made.light(circuitsOf(doc)) : null,
+    );
+    yield;
+    return {
+      plan,
+      k,
+      made,
+      glow,
+      wall,
+      beam: this.keep('beam', [k, plan.area, hasSpot(doc), doc.time === 'day'], () =>
+        beamOf(plan, k),
+      ),
+      sky: this.keep('sky', [wallKey, doc.time], () =>
+        wall && plan.piece.side ? drawSky(plan, k) : null,
+      ),
+      shade: this.keep('shade', [madeKey, plan.area, doc.time, none], () =>
+        wall && !plan.piece.side ? castShadows(plan, made, k) : null,
+      ),
+      w: Math.round(plan.width * scale),
+      h: Math.round(plan.height * scale),
+    };
+  }
+
+  build(plan: ScenePlan, scale: number): Scene {
+    const it = this.steps(plan, scale);
+    for (;;) {
+      const r = it.next();
+      if (r.done) return r.value;
+    }
+  }
 }
+
+export const buildScene = (plan: ScenePlan, scale: number): Scene =>
+  new Painter().build(plan, scale);
 
 function beamOf(plan: ScenePlan, k: number): Beam | null {
   if (!hasSpot(plan.doc)) return null;

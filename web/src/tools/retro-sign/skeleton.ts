@@ -387,11 +387,69 @@ export function strokeWidth(bmp: Bitmap, thinned: Bitmap): number {
   return line ? ink / line : 0;
 }
 
+/**
+ * 點（髮、寫裡的「丶」）：削完只剩一兩個像素，看不出方向。改用那一塊墨自己的長軸畫一小段，並從骨架裡拿掉。
+ */
+function dots(bmp: Bitmap, bone: Bitmap, width: number): Stroke[] {
+  const { w, data } = bmp;
+  const out: Stroke[] = [];
+  const seen = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i++) {
+    if (!data[i] || seen[i]) continue;
+    const blob = [i];
+    seen[i] = 1;
+    for (let q = 0; q < blob.length; q++)
+      for (const [dx, dy] of RING) {
+        const j = blob[q] + dy * w + dx;
+        if (data[j] && !seen[j]) {
+          seen[j] = 1;
+          blob.push(j);
+        }
+      }
+    const spine = blob.filter((j) => bone.data[j]);
+    if (spine.length > width * 0.9 || blob.length < width) continue;
+    let mx = 0;
+    let my = 0;
+    for (const j of blob) {
+      mx += j % w;
+      my += Math.floor(j / w);
+    }
+    mx /= blob.length;
+    my /= blob.length;
+    let xx = 0;
+    let yy = 0;
+    let xy = 0;
+    for (const j of blob) {
+      const dx = (j % w) - mx;
+      const dy = Math.floor(j / w) - my;
+      xx += dx * dx;
+      yy += dy * dy;
+      xy += dx * dy;
+    }
+    const a = Math.atan2(2 * xy, xx - yy) / 2;
+    const spread = (xx + yy) / 2 + Math.sqrt(((xx - yy) / 2) ** 2 + xy * xy);
+    /* 長方形的半長＝標準差 × √3；兩頭各留四分之一個筆畫寬 */
+    const half = Math.max(width * 0.16, Math.sqrt((3 * spread) / blob.length) - width * 0.25);
+    const [cx, cy] = [Math.cos(a) * half, Math.sin(a) * half];
+    for (const j of spine) bone.data[j] = 0;
+    out.push({
+      points: [
+        [mx - cx, my - cy],
+        [mx + cx, my + cy],
+      ],
+      closed: false,
+      free: [true, true],
+    });
+  }
+  return out;
+}
+
 /** 字的點陣 → 中心線 */
 export function centreLines(bmp: Bitmap): Stroke[] {
   const bone = thin(bmp);
   const width = strokeWidth(bmp, bone);
   if (!width) return [];
+  const small = dots(bmp, bone, width);
   const net = new Net(bone);
   net.prune(width * 0.62);
   net.fuse(width * 1.02);
@@ -402,7 +460,7 @@ export function centreLines(bmp: Bitmap): Stroke[] {
     const iy = Math.round(y);
     return ix >= 0 && iy >= 0 && ix < w && iy < h && data[iy * w + ix] === 1;
   };
-  return thread(net, width)
+  const lines = thread(net, width)
     .map((s) => ({ ...relax(s, Math.max(2, Math.round(width * 0.4))), free: s.free }))
     .map((s) => {
       if (s.closed) return s;
@@ -427,6 +485,7 @@ export function centreLines(bmp: Bitmap): Stroke[] {
     })
     .filter((s) => s.closed || lengthOf(s.points) > width * 0.5 || s.points.length === 1)
     .map((s) => ({ closed: s.closed, points: simplify(s.points, 0.35), free: s.free }));
+  return [...lines, ...small];
 }
 
 /** 只留字的邊緣一圈（寬 t 像素）：筆畫很粗的字型，霓虹管沿著字的邊走 */

@@ -214,7 +214,7 @@ export function awning(job: Job): Piece {
           let B = from[a + 2] + (from[a + 6] - from[a + 2]) * q;
           if (trim) [R, G, B] = edge;
           if (fade > 0) {
-            const m = fade * (flap ? 0.36 : 0.74 - 0.3 * t) * (0.4 + 0.7 * n1[i]);
+            const m = fade * (flap ? 0.34 : 0.62 - 0.26 * t) * (0.4 + 0.7 * n1[i]);
             R += (206 - R) * m;
             G += (200 - G) * m;
             B += (180 - B) * m;

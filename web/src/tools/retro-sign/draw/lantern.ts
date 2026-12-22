@@ -2,7 +2,7 @@
  * 燈籠：竹骨撐起來的紙，上下各一個黑圈。筒形或圓形，可以整個店名寫在一個燈籠上，或一個字一個燈籠。
  * 字先寫在攤平的紙上，再照曲面捲起來；亮著的時候光從裡面透出來，竹骨和字是影子。
  */
-import { drawText, fitText, shift, type TextBlock, typedRows } from '../text';
+import { drawText, fitText, shift, splitRows, type TextBlock, typedRows } from '../text';
 import { drawPatches, patchesIn } from './cloth';
 import { drawIcon } from './face';
 import type { Job, Lit, Piece } from './job';
@@ -104,7 +104,10 @@ function planLanterns(job: Job): Plan {
       line: { x0: -30, x1: wide + 30, y: -TOP - 10 },
     };
   }
-  const rows = typedRows(job.text.name || '　');
+  const typed = typedRows(job.text.name || '　');
+  /* 太長的寫成兩行，燈籠才不會變成一根管子 */
+  const rows =
+    typed.length === 1 && Array.from(typed[0]).length > 7 ? splitRows(typed[0], 2) : typed;
   const n = Math.max(1, ...rows.map((r) => Array.from(r).length));
   const sub = job.text.sub.trim();
   const cols = rows.length;
@@ -127,7 +130,7 @@ function planLanterns(job: Job): Plan {
             y += 118;
           }
           s.ctx.fillStyle = ink;
-          const b = fitText(job.text.name || '　', job.name, cols * letter * 1.06, textH, {
+          const b = fitText(rows.join('\n'), job.name, cols * letter * 1.06, textH, {
             vertical: true,
             rows: 1,
             squeeze: 0.6,
