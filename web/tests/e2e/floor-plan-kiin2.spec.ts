@@ -431,22 +431,27 @@ test('下繪圖（F283）：選圖片之後疊在畫面上；不存進專案檔�
     () => (window as unknown as { __floorPlan: Hook }).__floorPlan.useEditor.getState().underlay,
   );
   expect(u).toMatchObject({ x: 5, y: 4, w: 10, opacity: 0.4, visible: true, name: 'sketch.png' });
-  /* 畫面上看得到（房間中間的那一點偏紅） */
+  /* 畫面上看得到（房間中間的那一點偏紅）。畫面上的那張圖另外解碼、好了才重畫，會比提示晚，等它畫上去 */
   const pt = await at(page, 5, 6);
-  const mid = await page.evaluate(
-    ([x, y]) => {
-      const c = document.querySelector<HTMLCanvasElement>('[data-testid="map-canvas"]');
-      const r = c?.getBoundingClientRect();
-      const g = c?.getContext('2d');
-      if (!c || !r || !g) return [0, 0, 0, 0];
-      const k = c.width / r.width;
-      return Array.from(
-        g.getImageData(Math.round((x - r.left) * k), Math.round((y - r.top) * k), 1, 1).data,
-      );
-    },
-    [pt.x, pt.y] as const,
-  );
-  expect(mid[0]).toBeGreaterThan(mid[1] + 40);
+  const redness = () =>
+    page.evaluate(
+      ([x, y]) => {
+        const c = document.querySelector<HTMLCanvasElement>('[data-testid="map-canvas"]');
+        const r = c?.getBoundingClientRect();
+        const g = c?.getContext('2d');
+        if (!c || !r || !g) return 0;
+        const k = c.width / r.width;
+        const [red8, green8] = g.getImageData(
+          Math.round((x - r.left) * k),
+          Math.round((y - r.top) * k),
+          1,
+          1,
+        ).data;
+        return (red8 ?? 0) - (green8 ?? 0);
+      },
+      [pt.x, pt.y] as const,
+    );
+  await expect.poll(redness).toBeGreaterThan(40);
   await page.keyboard.press('Control+e');
   const withUnder = await download(page);
   expect(Buffer.from(withUnder.img.data).equals(Buffer.from(plain.img.data))).toBe(true);

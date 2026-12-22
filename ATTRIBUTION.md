@@ -71,7 +71,8 @@
 [jhcp](https://github.com/jhcp) 與
 [flippelt](https://github.com/flippelt) 與
 [fisher0627](https://github.com/fisher0627) 與
-[TiltTek](https://github.com/TiltTek) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[TiltTek](https://github.com/TiltTek) 與
+[kanade0525](https://github.com/kanade0525) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -219,6 +220,7 @@
 | `seal-maker` | 印章產生器 | [fisher0627/DrawStamp Studio](https://github.com/fisher0627/DrawStamp_Studio)（Apache-2.0）；另外參考 [pansyjs/seal](https://github.com/pansyjs/seal)、[uetchy/hankogen](https://github.com/uetchy/hankogen)（都是 MIT） | —（新收錄，沒有舊版） |
 | `crest-maker` | 紋章產生器 | [TiltTek/heraldry](https://github.com/TiltTek/heraldry)（MIT） | —（新收錄，沒有舊版） |
 | `world-calendar` | 架空曆法 | [TiltTek/fantasy-calendar](https://github.com/TiltTek/fantasy-calendar)（MIT） | —（新收錄，沒有舊版） |
+| `retro-sign` | 懷舊招牌產生器 | [kanade0525/showa-retro-css](https://github.com/kanade0525/showa-retro-css)（MIT；形狀比例與老化的方式，畫法、範本、圖案本站自己做，附的字型沒有收）、[pauljcoles/neon-sign](https://github.com/pauljcoles/neon-sign)（MIT；字的中心線）、[QuQuLa89/neon-through-glass](https://github.com/QuQuLa89/neon-through-glass)（MIT；光暈的分層） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -376,6 +378,8 @@
 - `world-calendar`：[TiltTek/fantasy-calendar](https://github.com/TiltTek/fantasy-calendar)（commit `5abe47e`，MIT）。參考功能；日期計算與範例自己寫，沒有用任何既有世界觀的月名。
 
 `clue-map` 的 360 度場景（2026-12-22）參考 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（commit `a5def8b`，MIT，授權全文在 `UPSTREAM_LICENSE`）：等距柱狀圖投影到畫面、熱點換算位置的做法參考它改寫，其他由本站自己寫，內建的地下室也是本站畫的。
+
+`retro-sign`（懷舊招牌產生器）照新工具引入流程直接在新框架做（2026-12-22，使用者說「我想增加一個懷舊招牌產生器，用來產生昭和時代的店家招牌圖案」）：參考三個 MIT 的原作，授權全文都在 `UPSTREAM_LICENSE`——[kanade0525/showa-retro-css](https://github.com/kanade0525/showa-retro-css)（commit `2f6e713`，Copyright (c) 2026 kanade0525）的琺瑯、側掛、燈箱、布簾、條紋遮雨棚的形狀比例、物體的配色、生鏽從釘孔與邊緣長出來的方式、白天與晚上的分別；[pauljcoles/neon-sign](https://github.com/pauljcoles/neon-sign)（commit `8827280`）把字細線化成中心線再接成線段的做法；[QuQuLa89/neon-through-glass](https://github.com/QuQuLa89/neon-through-glass)（commit `ab47fcc`）霓虹光暈分層的想法。三個原作分別是 CSS 漸層、3D 列印的外形與 WebGL，本站全部改用 Canvas 2D 自己畫，程式照本站的結構自己寫：材質的雜訊、鏽與掉瓷、木紋、布的皺摺、燈籠的曲面、光的合成、細線化之後的修整與「筆畫很粗時沿著字的邊走」、忽明忽暗的節奏、逐字檢查字型都是本站的做法；木招牌、燈籠、上照的燈、角度也是本站加的。18 個範本的店名與文字、24 個圖案、圖示都是本站自己做的（店名是虛構的）。原作附的字型（晩秋レトロミン、Lobster 等）沒有收，也沒有拿來比對字形；雨水玻璃沒有做。
 
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 
