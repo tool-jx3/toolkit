@@ -1249,6 +1249,18 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/z00mggwp/obs-overlay-wizard',
     },
   },
+  {
+    id: 'puzzle-sheet',
+    name: '謎題紙產生器',
+    summary:
+      '出解謎線索用的謎題紙：找字（沒圈到的字讀得出一句話）、迷宮（走對的路讀得出一句話）、數織（填完看到線索的圖）、數獨（圈起來的格子是你要的數字）。每一題做好都會自己解一遍，確認每個詞只有一處、只有一條路、只有一個解；同樣的設定與題號可以再做出同一張。匯出題目與解答的 PNG、列印成 A4、GM 說明，或給玩家一個沒有網路也能解的 HTML。',
+    group: 'G6',
+    status: 'next',
+    inspiration: {
+      name: 'monitacodes/large-print-word-search-generator',
+      url: 'https://github.com/monitacodes/large-print-word-search-generator',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
