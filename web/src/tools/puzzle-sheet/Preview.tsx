@@ -2,13 +2,23 @@
 import { Dices, Printer } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { makeCanvas } from '@/core/image';
-import { Button, Checkbox, ExportPanel, type ExportSettings, Stage, Toggle, useToast } from '@/ui';
-import { CheckPanel } from './CheckPanel';
-import { exportSheet, printSheets } from './exporting';
+import {
+  Button,
+  Checkbox,
+  ExportPanel,
+  type ExportSettings,
+  Notice,
+  Segmented,
+  Stage,
+  Toggle,
+  useToast,
+} from '@/ui';
+import { CheckPanel, reportOf } from './CheckPanel';
+import { exportSheet, type Paper, printSheets } from './exporting';
 import { useFontTick, useSheetFonts } from './fonts';
 import type { Puzzle } from './make';
 import type { Doc } from './model';
-import { type Ctx, canvasMeasure, layoutSheet, paintSheet } from './sheet';
+import { type Ctx, canvasMeasure, layoutSheet, paintSheet, smallestPrint } from './sheet';
 import {
   docNow,
   FORMAT_IDS,
@@ -74,13 +84,23 @@ function SheetCanvas({ doc: d, puzzle }: { doc: Doc; puzzle: Puzzle }) {
   );
 }
 
-function PrintRow({ disabled }: { disabled: boolean }) {
+/** 印在 A4 上最小的字小於幾 pt 時提醒 */
+const SMALL_PT = 7;
+
+function PrintRow({ doc: d, puzzle }: { doc: Doc; puzzle: Puzzle | null }) {
   const toast = useToast();
   const [busy, setBusy] = useState('');
+  const paper = useView((s) => s.data.paper);
+  const tick = useFontTick((s) => s.tick);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tick 只用來在字型載好後重算
+  const pt = useMemo(
+    () => (puzzle ? smallestPrint(d, puzzle, canvasMeasure(measureCtx(), d)) : 99),
+    [d, puzzle, tick],
+  );
   const run = async (key: string, withAnswer: boolean) => {
     setBusy(key);
     try {
-      await printSheets(docNow(), withAnswer);
+      await printSheets(docNow(), withAnswer, paper);
     } catch (e) {
       toast({
         title: `${S.print.failed}${e instanceof Error ? e.message : String(e)}`,
@@ -91,34 +111,76 @@ function PrintRow({ disabled }: { disabled: boolean }) {
     }
   };
   return (
-    <fieldset
-      className="m-0 flex min-w-0 flex-wrap items-center gap-2 border-0 p-0"
-      aria-label={S.print.label}
-      data-testid="print"
-    >
-      <span className="text-sm font-medium text-fg">{S.print.label}</span>
-      {(
-        [
-          ['both', S.print.both, true],
-          ['question', S.print.question, false],
-        ] as const
-      ).map(([key, label, withAnswer]) => (
-        <Button
-          key={key}
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <fieldset
+        className="m-0 flex min-w-0 flex-wrap items-center gap-2 border-0 p-0"
+        aria-label={S.print.label}
+        data-testid="print"
+      >
+        <span className="text-sm font-medium text-fg">{S.print.label}</span>
+        <Segmented<Paper>
+          aria-label={S.print.paper}
           size="sm"
-          icon={<Printer />}
-          loading={busy === key}
-          disabled={disabled || !!busy}
-          onClick={() => void run(key, withAnswer)}
-        >
-          {label}
-        </Button>
-      ))}
-    </fieldset>
+          value={paper}
+          onValueChange={(v) => patchView({ paper: v })}
+          options={(['a4', 'a3'] as const).map((v) => ({ value: v, label: S.print.papers[v] }))}
+        />
+        {(
+          [
+            ['both', S.print.both, true],
+            ['question', S.print.question, false],
+          ] as const
+        ).map(([key, label, withAnswer]) => (
+          <Button
+            key={key}
+            size="sm"
+            icon={<Printer />}
+            loading={busy === key}
+            disabled={!puzzle || !!busy}
+            onClick={() => void run(key, withAnswer)}
+          >
+            {label}
+          </Button>
+        ))}
+      </fieldset>
+      {pt < SMALL_PT && paper === 'a4' ? (
+        <p className="m-0 text-xs text-warning" data-testid="print-small">
+          {S.print.small(Math.round(pt * 10) / 10)}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
-function ExportArea({ doc: d, ready }: { doc: Doc; ready: boolean }) {
+/** 匯出前看得到的提醒：詞或句子放不下、重複（不擋） */
+function ExportWarning({ doc: d, puzzle }: { doc: Doc; puzzle: Puzzle }) {
+  const issues = reportOf(d, puzzle).issues.filter((i) => i.level !== 'info');
+  if (!issues.length) return null;
+  return (
+    <Notice tone="warning">
+      <span className="block" data-testid="export-warning">
+        {S.warn.title}
+        {issues.map((i) => (
+          <span key={String(i.message)} className="block break-words">
+            {i.message}
+          </span>
+        ))}
+      </span>
+    </Notice>
+  );
+}
+
+function ExportArea({
+  doc: d,
+  puzzle,
+  pending,
+}: {
+  doc: Doc;
+  puzzle: Puzzle | null;
+  pending: boolean;
+}) {
+  /* 換了一種謎題、第一張還在做時也可以按：匯出會等它做好 */
+  const ready = !!puzzle || pending;
   const format = useView((s) => s.data.format);
   const scale = useView((s) => s.data.scale);
   const transparent = useView((s) => s.data.transparent);
@@ -130,10 +192,11 @@ function ExportArea({ doc: d, ready }: { doc: Doc; ready: boolean }) {
     disabled: !ready,
     sized: id !== 'html' && id !== 'gm',
   }));
+  const now = useDoc((s) => s.data);
   const settings: ExportSettings = { format, fps: 10, plays: 0, scale, quantize: false };
-  /* 作業或透明底變了：上次匯出的結果作廢 */
+  /* 作業或透明底變了：上次匯出的結果作廢（題目做好不算，等它做好的匯出才不會被清掉） */
   // biome-ignore lint/correctness/useExhaustiveDependencies: 只要一個新的鍵
-  const version = useMemo(() => ({}), [d, transparent]);
+  const version = useMemo(() => ({}), [now, transparent]);
   const [size, setSize] = useState({ width: 1240, height: 1754 });
   /* 匯出的尺寸：高度照內容（用已經量過的字型） */
   const tick = useFontTick((s) => s.tick);
@@ -165,7 +228,8 @@ function ExportArea({ doc: d, ready }: { doc: Doc; ready: boolean }) {
               <p className="m-0 text-xs text-muted">{S.formats.transparentHint}</p>
             </div>
           ) : null}
-          <PrintRow disabled={!ready} />
+          <PrintRow doc={d} puzzle={puzzle} />
+          {puzzle ? <ExportWarning doc={d} puzzle={puzzle} /> : null}
         </div>
       }
       onExport={(s, ctx) => exportSheet(docNow(), s.format, { transparent, scale: s.scale }, ctx)}
@@ -173,8 +237,18 @@ function ExportArea({ doc: d, ready }: { doc: Doc; ready: boolean }) {
   );
 }
 
-export function Preview({ puzzle, pending }: { puzzle: Puzzle | null; pending: boolean }) {
-  const d = useDoc((s) => s.data);
+export function Preview({
+  puzzle,
+  doc: d,
+  pending,
+  old,
+}: {
+  puzzle: Puzzle | null;
+  /** 和這張題目一致的作業（題目重做中時是上一張的設定） */
+  doc: Doc;
+  pending: boolean;
+  old: boolean;
+}) {
   const answer = useView((s) => s.data.answer);
   useSheetFonts(d, puzzle);
   return (
@@ -210,8 +284,8 @@ export function Preview({ puzzle, pending }: { puzzle: Puzzle | null; pending: b
               : S.preview.empty.other}
         </p>
       )}
-      {puzzle ? <CheckPanel puzzle={puzzle} pending={pending} /> : null}
-      <ExportArea doc={d} ready={!!puzzle} />
+      {puzzle ? <CheckPanel doc={d} puzzle={puzzle} pending={pending} old={old} /> : null}
+      <ExportArea doc={d} puzzle={puzzle} pending={pending} />
     </div>
   );
 }

@@ -85,8 +85,8 @@ export const S = {
     messageHint: '圈完所有的詞，剩下的字由左到右、由上到下讀就是這句話。',
     messagePlaceholder: '第三排書架後面有門',
     tail: '剩下的格子',
-    tails: { mark: '符號', random: '填充字' },
-    tailHint: '選填充字時，玩家要知道讀到第幾個字為止。',
+    tails: { mark: '符號', random: '填充字（難）' },
+    tailHint: '混進別的字，格子會大一點；紙上的玩法會寫讀前幾個字。',
     mark: '符號',
     layout: '難度與大小',
     level: '方向',
@@ -165,6 +165,8 @@ export const S = {
       `畫圖的格子，${cols} × ${rows}；方向鍵移動，空白鍵塗或擦掉`,
     paintAt: (r: number, c: number, on: boolean) => `第 ${r} 列第 ${c} 欄，${on ? '塗滿' : '空的'}`,
     big: '放大來畫',
+    tool: '拖曳時',
+    tools: { paint: '畫', pan: '平移' },
     clear: '全部擦掉',
     flip: '塗的和空的對調',
     help: '不能不猜時先給幾格',
@@ -191,7 +193,7 @@ export const S = {
     symbolsHint: '9 個不同的字，留白就是 1～9。',
     symbolsPlaceholder: '月光下的井底藏鑰匙',
     problems: {
-      symbols: '要剛好 9 個不同的字，現在先用 1～9。',
+      symbols: '要剛好 9 個不同的字（全形和半形算同一個），現在先用 1～9。',
       zero: '數獨沒有 0，換成 1～9 的數字。',
       unknown: '有不在代號裡的字，換成題目用的 9 個代號。',
       long: '最多 12 個。',
@@ -206,6 +208,10 @@ export const S = {
     lengths: (len: number, n: number) => `${len} 個字的 ${n} 個`,
     hint: (hint: string, len: number) => `${hint}（${len} 個字）`,
     noHint: '（沒有提示）',
+    cut: (n: number) => `…（還有 ${n} 個字放不下）`,
+    nextPage: '詞表在下一張。',
+    listPage: (title: string, i: number, n: number) =>
+      `${title ? `${title}　` : ''}詞表${n > 1 ? ` ${i}／${n}` : ''}`,
   },
 
   look: {
@@ -269,6 +275,8 @@ export const S = {
     label: '題目紙的預覽',
     answer: '顯示解答',
     making: '正在產生…',
+    waiting: '正在產生題目…',
+    changed: '設定改了，題目還在重做；做好之後再匯出一次。',
     empty: {
       words: '在「詞表」寫下要藏的詞，這裡就會排好題目。',
       nonogram: '在「圖案」畫一張圖，或用文字、圖片產生。',
@@ -298,8 +306,24 @@ export const S = {
     enlarge: (cols: number, rows: number) => `加大到 ${cols} × ${rows} 就放得下。`,
     enlargeDo: '照著加大',
     noSize: '加到最大也放不下，請減少字數。',
-    extra: (list: readonly string[]) =>
-      `找得到不只一處：${someOf(list)}（在別的詞或那句話裡也讀得到）。`,
+    noSizeYet: '試了很久還找不到放得下的大小，請減少字數或自己加大。',
+    /** list：每個詞與總共讀得出幾處 */
+    extra: (list: readonly { text: string; places: number }[]) =>
+      `找得到不只一處：${someOf(list.map((x) => `${x.text}（${x.places} 處）`))}。換一題、加大或改那句話看看；玩家的 HTML 只認擺好的那一處。`,
+    inner: (list: readonly { text: string; hosts: readonly string[] }[]) =>
+      `避不開的重複：${someOf(
+        list.map(
+          (x) =>
+            `「${x.text}」在${x.hosts
+              .slice(0, 3)
+              .map((h) => `「${h}」`)
+              .join('')}${x.hosts.length > 3 ? '等' : ''}裡也讀得出來`,
+        ),
+      )}。玩家的 HTML 只認擺好的那一處。`,
+    borrowed: (n: number) => `有 ${n} 格改用常用字：照選的填充字會多湊出一個詞。`,
+    capped: '試了很久還沒有完全排好，先用目前最好的一張。',
+    allIn: '每個詞都放進去了，也都找得到。',
+    old: '這一張是用舊的方法產生的，換一題或改設定會變成新的。',
     near: '這個題號找不到完全符合這一級的題目，用了最接近的；換一題比較好。',
     codeProblem: '答案格：',
     verdict: {
@@ -321,6 +345,10 @@ export const S = {
     techniques: TECH_NAMES,
   },
 
+  gm: {
+    left: (list: readonly string[]) => `（沒有排進去的詞：${list.join('、')}）`,
+  },
+
   exportTitle: '匯出',
   formats: {
     question: '題目 PNG',
@@ -337,8 +365,15 @@ export const S = {
     transparentHint: '不畫紙與格子的底，只有字和線。',
     none: '還沒有題目。',
   },
+  /** 匯出前的提醒（不擋） */
+  warn: {
+    title: '這一題還有問題，匯出的內容照目前排好的：',
+  },
   print: {
-    label: '列印（A4）',
+    label: '列印',
+    paper: '紙張',
+    papers: { a4: 'A4', a3: 'A3' },
+    small: (pt: number) => `印在 A4 上最小的字大約 ${pt} pt，建議用 A3 或小一點的尺寸。`,
     both: '題目＋解答',
     question: '只印題目',
     failed: '列印失敗：',
@@ -437,6 +472,7 @@ export const S = {
     crossed: '打 ×',
     found: '找到「{w}」',
     noWord: '這一段不是要找的詞。',
+    elsewhere: '「{w}」這裡也讀得出來，不過不是這一個。',
   },
 } as const;
 
@@ -451,12 +487,17 @@ export function ruleText(d: Doc, p: Puzzle): string {
         3: '橫的、直的、斜的都有，也有倒著寫的',
       }[d.words.level];
       const head = {
-        words: `在格子裡找出下面的 ${n} 個詞`,
-        hints: `照下面的提示，在格子裡找出 ${n} 個詞`,
+        words: `在格子裡找出這 ${n} 個詞`,
+        hints: `照提示在格子裡找出 ${n} 個詞`,
         lengths: `在格子裡找出 ${n} 個詞`,
         none: `在格子裡找出藏起來的 ${n} 個詞`,
       }[d.words.show];
-      const tail = p.message.length ? '圈完之後，把沒用到的字依序讀下來。' : '';
+      const letters = p.message.length;
+      const tail = !letters
+        ? ''
+        : d.words.tail === 'random' && p.spare
+          ? `圈完之後，把沒用到的字依序讀下來，讀前 ${letters} 個字。`
+          : '圈完之後，把沒用到的字依序讀下來。';
       return `${head}：${ways}。${tail}`;
     }
     case 'maze': {

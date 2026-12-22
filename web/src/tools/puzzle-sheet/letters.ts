@@ -31,7 +31,8 @@ const USABLE = /[\p{L}\p{N}\p{Emoji_Presentation}]/u;
 
 let segmenter: Intl.Segmenter | null | undefined;
 
-function graphemes(text: string): string[] {
+/** 看起來的一個字一個字切（表情符號、異體字選擇符不會切開）；沒有 Intl.Segmenter 時退回一個字元一個 */
+export function graphemes(text: string): string[] {
   if (segmenter === undefined)
     segmenter =
       typeof Intl !== 'undefined' && 'Segmenter' in Intl

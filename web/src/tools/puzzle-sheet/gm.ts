@@ -25,6 +25,7 @@ export function directions(m: MazePuzzle, path: readonly number[]): string {
 
 function wordLines(d: Doc, p: WordPuzzle): { answer: string[]; hints: string[] } {
   const { entries } = parseWords(d.words.list, d.words.upper);
+  const left = p.unplaced.map((i) => entries[i]?.text ?? '');
   const where = (w: WordPuzzle['placed'][number]) =>
     `${entries[w.word].text}：${placeOf(w.cells[0], p.cols)}起${WAY_NAMES[w.way]}`;
   const longest = p.placed
@@ -47,6 +48,7 @@ function wordLines(d: Doc, p: WordPuzzle): { answer: string[]; hints: string[] }
   return {
     answer: [
       ...p.placed.map(where),
+      ...(left.length ? [S.gm.left(left)] : []),
       '',
       ...Array.from({ length: p.rows }, (_, r) =>
         p.grid.slice(r * p.cols, (r + 1) * p.cols).join(' '),

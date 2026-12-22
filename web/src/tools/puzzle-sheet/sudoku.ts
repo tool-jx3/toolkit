@@ -5,7 +5,7 @@
  * 參考 sudoku-engine 的分級（每一級的提示數範圍、容許的解法）、成對挖空、解法的順序，與 printable-puzzle-generator 的
  * 「挖一格就數一次解」。資料結構與每個解法的寫法是本站的；答案格與文字數獨是本站加的。
  */
-import { type Random, randomFor, shuffled } from './letters';
+import { graphemes, type Random, randomFor, shuffled } from './letters';
 
 export type Level4 = 1 | 2 | 3 | 4;
 
@@ -466,10 +466,13 @@ export interface SudokuPuzzle {
 export const DIGITS = '123456789';
 export const CODE_MAX = 12;
 
-/** 整理代號：9 個不同的字才能用，否則用 1～9 */
+/** 比對代號用：全形與半形、相容字算同一個（檢查「9 個不同的字」與讀答案用同一套） */
+const sameForm = (s: string): string => s.normalize('NFKC');
+
+/** 整理代號：9 個不同的字才能用（表情符號、異體字一個算一個字），否則用 1～9 */
 export function symbolsOf(text: string): { list: string[]; ok: boolean } {
-  const list = Array.from(text.replace(/\s/g, ''));
-  const ok = list.length === 9 && new Set(list).size === 9;
+  const list = graphemes(text.replace(/\s/g, ''));
+  const ok = list.length === 9 && new Set(list.map(sameForm)).size === 9;
   return ok ? { list, ok } : { list: Array.from(DIGITS), ok: !list.length };
 }
 
@@ -478,8 +481,8 @@ export function readCode(
   code: string,
   symbols: readonly string[],
 ): { digits: number[]; problem: CodeProblem | null } {
-  const chars = Array.from(code.normalize('NFKC').replace(/[\s,，、\-–—]/g, ''));
-  const plain = symbols.map((s) => s.normalize('NFKC'));
+  const chars = graphemes(code.replace(/[\s,，、\-–—－]/g, '')).map(sameForm);
+  const plain = symbols.map(sameForm);
   const digits = chars.map((c) => plain.indexOf(c) + 1);
   if (digits.length > CODE_MAX) return { digits: [], problem: 'long' };
   const bad = chars.find((_, i) => !digits[i]);

@@ -11,7 +11,15 @@ import { gmText } from './gm';
 import type { Puzzle } from './make';
 import type { Doc } from './model';
 import { buildPlayerHtml, solvedKey } from './playerHtml';
-import { A4_H, type Ctx, canvasMeasure, layoutSheet, paintSheet } from './sheet';
+import {
+  type Ctx,
+  canvasMeasure,
+  layoutSheet,
+  type Measure,
+  paintSheet,
+  printPagesOf,
+  type SheetLayout,
+} from './sheet';
 import { S } from './strings';
 import { puzzleOf } from './usePuzzle';
 
@@ -26,25 +34,28 @@ export interface RenderOptions {
   answer: boolean;
   transparent: boolean;
   scale: number;
-  minHeight?: number;
 }
 
-/** 畫成 canvas（字型由呼叫端先載好） */
-export function renderSheet(d: Doc, p: Puzzle, o: RenderOptions): HTMLCanvasElement {
-  const probe = makeCanvas(1, 1).getContext('2d') as Ctx;
-  const layout = layoutSheet(d, p, o.answer, canvasMeasure(probe, d), o.minHeight);
+const measureFor = (d: Doc): Measure => canvasMeasure(makeCanvas(1, 1).getContext('2d') as Ctx, d);
+
+/** 排好的一張 → canvas（p 是 null 時只有字；字型由呼叫端先載好） */
+function drawLayout(d: Doc, p: Puzzle | null, layout: SheetLayout, o: RenderOptions) {
   const canvas = makeCanvas(
     Math.round(layout.width * o.scale),
     Math.round(layout.height * o.scale),
-  );
+  ) as HTMLCanvasElement;
   paintSheet(canvas.getContext('2d') as Ctx, d, p, layout, o);
-  return canvas as HTMLCanvasElement;
+  return canvas;
 }
 
-async function need(d: Doc): Promise<Puzzle> {
+export const renderSheet = (d: Doc, p: Puzzle, o: RenderOptions): HTMLCanvasElement =>
+  drawLayout(d, p, layoutSheet(d, p, o.answer, measureFor(d)), o);
+
+/** 這份設定的題目：還在產生時等背景做好（不在主執行緒重算） */
+async function need(d: Doc, onProgress?: ExportContext['onProgress']): Promise<Puzzle> {
+  onProgress?.(0, S.preview.waiting);
   const p = await puzzleOf(d);
   if (!p) throw new Error(S.formats.none);
-  await ensureSheetFonts(d, p);
   return p;
 }
 
@@ -54,9 +65,11 @@ const details = (d: Doc) => [
 ];
 
 /** 玩家的 HTML（「解開後的文字」用答案加密） */
-export async function playerHtml(d: Doc): Promise<string> {
-  const p = await puzzleOf(d);
-  if (!p) throw new Error(S.formats.none);
+export async function playerHtml(
+  d: Doc,
+  onProgress?: ExportContext['onProgress'],
+): Promise<string> {
+  const p = await need(d, onProgress);
   const text = d.ending.trim();
   const lock = text && canSeal() ? await sealText(solvedKey(d, p), text) : null;
   return buildPlayerHtml(d, p, lock);
@@ -74,20 +87,22 @@ export async function exportSheet(
   { signal, onProgress }: ExportContext,
 ): Promise<ExportOutput> {
   const base = fileBase(d);
+  const p = await need(d, onProgress);
+  throwIfAborted(signal);
   if (format === 'html')
     return {
       blob: new Blob([await playerHtml(d)], { type: 'text/html;charset=utf-8' }),
       fileName: S.files.html(base),
       details: details(d),
     };
-  const p = await need(d);
-  throwIfAborted(signal);
   if (format === 'gm')
     return {
       blob: new Blob([gmText(d, p)], { type: 'text/plain;charset=utf-8' }),
       fileName: S.files.gm(base),
       details: details(d),
     };
+  await ensureSheetFonts(d, p);
+  throwIfAborted(signal);
   if (format !== 'bundle') {
     const answer = format === 'answer';
     return {
@@ -120,24 +135,37 @@ export async function exportSheet(
 const PRINT_CSS = `.pz-print{box-sizing:border-box;width:100%;height:100%;display:flex;align-items:flex-start;justify-content:center}
 .pz-print img{display:block;max-width:100%;max-height:100%;object-fit:contain}`;
 
-/** 列印：A4，題目一頁、解答另一頁（紙的底色照外觀）；dryRun 不真的呼叫 print()（測試用） */
-export async function printSheets(d: Doc, withAnswer: boolean, dryRun = false) {
+export type Paper = 'a4' | 'a3';
+const PAPERS: Readonly<Record<Paper, { w: number; h: number }>> = {
+  a4: { w: 210, h: 297 },
+  a3: { w: 297, h: 420 },
+};
+
+/**
+ * 列印：A4（或 A3）直式，題目一頁、解答另一頁；詞表太長時換到後面的頁（字不會縮得太小）。
+ * dryRun 不真的呼叫 print()（測試用）。
+ */
+export async function printSheets(d: Doc, withAnswer: boolean, paper: Paper, dryRun = false) {
   const p = await need(d);
-  const pages = (withAnswer ? [false, true] : [false]).map((answer) => {
-    const url = renderSheet(d, p, {
-      answer,
-      transparent: false,
-      scale: 2,
-      minHeight: A4_H,
-    }).toDataURL('image/png');
-    const alt = answer ? S.formats.answer : S.formats.question;
-    return `<div class="pz-print"><img src="${url}" alt="${escapeHtmlAttr(alt)}"></div>`;
-  });
+  await ensureSheetFonts(d, p);
+  const measure = measureFor(d);
+  const pages = (withAnswer ? [false, true] : [false]).flatMap((answer) =>
+    printPagesOf(d, p, answer, measure).map(({ layout, board }) => {
+      const canvas = drawLayout(d, board ? p : null, layout, {
+        answer,
+        transparent: false,
+        scale: 2,
+      });
+      const alt = answer ? S.formats.answer : S.formats.question;
+      return `<div class="pz-print"><img src="${canvas.toDataURL('image/png')}" alt="${escapeHtmlAttr(alt)}"></div>`;
+    }),
+  );
+  const size = PAPERS[paper];
   return printPages({
     title: fileBase(d),
-    css: `${PRINT_CSS}\n.pz-print{width:210mm;height:297mm}`,
+    css: `${PRINT_CSS}\n.pz-print{width:${size.w}mm;height:${size.h}mm}`,
     pages,
-    size: { w: 210, h: 297 },
+    size,
     dryRun,
   });
 }

@@ -21,10 +21,12 @@ import { MAZE_GATES, MAZE_MAX, MAZE_MIN, type MazeGates } from './maze';
 import {
   type Doc,
   LIST_MAX,
+  MARK_MAX,
   MESSAGE_MAX,
   PICTURE_SOURCES,
   type PictureSource,
   SEED_MAX,
+  SYMBOLS_MAX,
   WORD_SHOWS,
   type WordShow,
 } from './model';
@@ -164,7 +166,7 @@ function WordsPanel() {
             <Field label={S.words.mark}>
               <TextField
                 value={w.mark}
-                max={2}
+                max={MARK_MAX}
                 onChange={(v) =>
                   type((x) => {
                     x.mark = v;
@@ -593,7 +595,7 @@ function NonogramPanel({ puzzle }: { puzzle: NonogramPuzzle | null }) {
           description={S.nonogram.paintHint}
           size="xl"
         >
-          <PictureEditor marks={marks} testId="picture-editor-big" />
+          <PictureEditor marks={marks} testId="picture-editor-big" large />
           {legend}
         </Dialog>
       </Section>
@@ -616,7 +618,7 @@ function SudokuPanel() {
         >
           <TextField
             value={s.code}
-            max={40}
+            max={SYMBOLS_MAX}
             placeholder={S.sudoku.codePlaceholder}
             autoComplete="off"
             onChange={(v) =>
@@ -634,7 +636,7 @@ function SudokuPanel() {
         >
           <TextField
             value={s.symbols}
-            max={20}
+            max={SYMBOLS_MAX}
             placeholder={S.sudoku.symbolsPlaceholder}
             onChange={(v) =>
               edit((d) => {

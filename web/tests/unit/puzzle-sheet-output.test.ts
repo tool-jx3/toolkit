@@ -24,7 +24,16 @@ import {
   wordHash,
 } from '../../src/tools/puzzle-sheet/playerHtml';
 import { SAMPLE_IDS, SAMPLES, sampleDoc } from '../../src/tools/puzzle-sheet/samples';
-import { hiddenText, layoutSheet, type Measure } from '../../src/tools/puzzle-sheet/sheet';
+import { oldPuzzles, packPuzzle, restorePuzzle } from '../../src/tools/puzzle-sheet/saved';
+import {
+  A4_H,
+  hiddenText,
+  layoutSheet,
+  type Measure,
+  printPagesOf,
+  smallestPrint,
+  wordsIn,
+} from '../../src/tools/puzzle-sheet/sheet';
 import { THEMES } from '../../src/tools/puzzle-sheet/themes';
 import { parseWords } from '../../src/tools/puzzle-sheet/wordsearch';
 
@@ -117,7 +126,7 @@ describe('範例', () => {
     expect(safe.kind === 'sudoku' && [safe.near, safe.problem]).toEqual([false, null]);
   });
 
-  /* 產生的順序改了，使用者記下來的題號就會變成別的題目：要改的話這裡一起改，並寫進規格 */
+  /* 產生的順序改了，使用者記下來的題號就會變成別的題目：要改的話把 saved.ts 的 MAKER_VERSION 加 1、這裡一起改，並寫進規格 */
   it('固定題號的結果不變', () => {
     const codes = SAMPLE_IDS.map((id) => puzzleCode(SAMPLES[id], made(SAMPLES[id])));
     const more: Doc[] = ([1, 2, 3] as const).flatMap((level) => {
@@ -132,21 +141,99 @@ describe('範例', () => {
     codes.push(...more.map((d) => puzzleCode(d, made(d))));
     expect(codes).toMatchInlineSnapshot(`
       [
-        "1x18dmp",
+        "1ixsgen",
         "1ovfcue",
         "9l9w39",
         "1lh5th9",
-        "qyns3o",
+        "jnqpce",
         "1kvxkrh",
         "ta9f1d",
-        "quwwf0",
+        "pi0c7b",
         "xby5tg",
         "1sa0rcy",
-        "6xfd8q",
+        "1ft9ouo",
         "102esgc",
         "1j3d71i",
       ]
     `);
+  });
+});
+
+describe('存下來的題目（D2）', () => {
+  const docs: Doc[] = [
+    ...SAMPLE_IDS.map(sampleDoc),
+    {
+      ...sampleDoc('library'),
+      words: { ...sampleDoc('library').words, auto: false, cols: 6, rows: 6 },
+    },
+    { ...sampleDoc('sewer'), maze: { ...sampleDoc('sewer').maze, cols: 6, rows: 6 } },
+    {
+      ...blankDoc(),
+      kind: 'nonogram',
+      nonogram: { ...blankDoc().nonogram, cols: 5, rows: 5, bits: `100000100${'0'.repeat(16)}` },
+    },
+    { ...sampleDoc('safe'), sudoku: { level: 4, code: '1905', symbols: '' } },
+    { ...sampleDoc('safe'), sudoku: { level: 1, code: '1111111111', symbols: '' } },
+  ];
+  const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+
+  it('版本相同時，存的那一份整理過和照題號重算的完全相同', () => {
+    for (const d of docs) {
+      const q = requestOf(d);
+      const p = made(d);
+      expect(restorePuzzle(q, copy(p))).toEqual(p);
+      expect(oldPuzzles({ [d.kind]: copy(packPuzzle(q, p)) }, d)).toEqual([]);
+    }
+  });
+
+  it('版本不同時用存的那一張；設定改了、摘要對不上、內容壞掉的丟掉', () => {
+    for (const d of docs) {
+      const q = requestOf(d);
+      const p = made(d);
+      const saved = { [d.kind]: copy(packPuzzle(q, p, 99)) };
+      expect(oldPuzzles(saved, d)).toEqual([{ request: q, version: 99, puzzle: p }]);
+      expect(oldPuzzles(saved, { ...d, title: '改標題不影響' })).toHaveLength(1);
+      if (d.kind !== 'nonogram') expect(oldPuzzles(saved, { ...d, seed: d.seed + 1 })).toEqual([]);
+      expect(oldPuzzles({ [d.kind]: { ...saved[d.kind], puzzle: { kind: d.kind } } }, d)).toEqual(
+        [],
+      );
+      expect(oldPuzzles({ [d.kind]: 5 }, d)).toEqual([]);
+    }
+    expect(oldPuzzles(undefined, docs[0])).toEqual([]);
+    expect(oldPuzzles([], docs[0])).toEqual([]);
+  });
+
+  it('被改壞的一格就看得出來', () => {
+    const broken = (d: Doc, change: (p: Puzzle) => void) => {
+      const p = copy(made(d));
+      change(p);
+      return restorePuzzle(requestOf(d), p);
+    };
+    const [lib, sewer, crest, safe] = docs;
+    expect(
+      broken(lib, (p) => p.kind === 'words' && p.grid.splice(p.placed[0].cells[1], 1, '換')),
+    ).toBeNull();
+    expect(
+      broken(lib, (p) => p.kind === 'words' && p.grid.splice(p.message[0], 1, '換')),
+    ).toBeNull();
+    expect(broken(lib, (p) => p.kind === 'words' && p.grid.pop())).toBeNull();
+    /* 多打通一格牆就有兩條路 */
+    expect(
+      broken(sewer, (p) => {
+        if (p.kind !== 'maze') return;
+        const k = p.open.findIndex((b, i) => !(b & 2) && i % p.cols < p.cols - 1);
+        p.open[k] |= 2;
+        p.open[k + 1] |= 8;
+      }),
+    ).toBeNull();
+    expect(broken(crest, (p) => Object.assign(p, { bits: '1'.repeat(225) }))).toBeNull();
+    /* 少一個提示還是只有一個解：靠內容的摘要看出來 */
+    const saved = copy(packPuzzle(requestOf(safe), made(safe), 99));
+    expect(oldPuzzles({ sudoku: saved }, safe)).toHaveLength(1);
+    if (saved.puzzle.kind === 'sudoku')
+      saved.puzzle.given[saved.puzzle.given.findIndex(Boolean)] = 0;
+    expect(oldPuzzles({ sudoku: saved }, safe)).toEqual([]);
+    expect(broken(safe, (p) => p.kind === 'sudoku' && p.answer.reverse())).toBeNull();
   });
 });
 
@@ -176,7 +263,60 @@ describe('檢查', () => {
       { length: 60 },
       (_, i) => `${'甲乙丙丁戊己庚辛壬癸'.slice(i % 9)}${i}號房間的鑰匙在這裡不要告訴別人`,
     ).join('\n');
-    expect(messages(d).text).toContain('加到最大也放不下');
+    expect(messages(d).text).toMatch(/加到最大也放不下|試了很久還找不到/);
+  });
+
+  it('放不下的詞：題目紙、玩家的 HTML、GM 說明都只有真的排進去的；避不開的重複寫一行', () => {
+    const d = sampleDoc('library');
+    Object.assign(d.words, { auto: false, cols: 5, rows: 5, show: 'words', message: '' });
+    const p = made(d);
+    if (p.kind !== 'words') throw new Error();
+    const { entries } = parseWords(d.words.list, true);
+    expect(p.unplaced.length).toBeGreaterThan(0);
+    const inside = p.placed.map((w) => entries[w.word].text);
+    const outside = p.unplaced.map((i) => entries[i].text);
+    expect(wordsIn(d, p).map((e) => e.text)).toEqual(inside);
+    const sheet = layoutSheet(d, p, false, measure).lines.map((t) => t.text);
+    const html = buildPlayerHtml(d, p, null);
+    const gm = gmText(d, p);
+    for (const t of inside) {
+      expect(sheet).toContain(t);
+      expect(html).toContain(`>${t}<`);
+      expect(gm).toContain(`${t}：第`);
+    }
+    for (const t of outside) {
+      expect(sheet).not.toContain(t);
+      expect(html).not.toContain(`>${t}<`);
+      expect(gm).not.toContain(`${t}：第`);
+    }
+    expect(gm).toContain(`沒有排進去的詞：${outside.join('、')}`);
+    expect(sheet.join('')).toContain(`這 ${inside.length} 個詞`);
+
+    Object.assign(d.words, {
+      auto: true,
+      list: '上海\n海上花\n船屋',
+      message: '約在海上的船屋見面',
+      level: 1,
+    });
+    const r = messages(d);
+    expect(r.text).toMatch(/^info:避不開的重複：「上海」在「海上花」裡也讀得出來/);
+    expect(r.ok).toBe('每個詞都放進去了，也都找得到。');
+  });
+
+  it('句子放不完時，解答與說明只寫真的放進去的字', () => {
+    const d = sampleDoc('sewer');
+    Object.assign(d.maze, {
+      cols: 5,
+      rows: 5,
+      message: '沿著水聲走到鐘樓下的鐵門再往左轉三次就會看見祭壇',
+    });
+    const p = made(d);
+    if (p.kind !== 'maze') throw new Error();
+    const text = hiddenText(d, p);
+    expect(text).toBe(
+      `${'沿著水聲走到鐘樓下的鐵門再往左轉三次就會看見祭壇'.slice(0, p.message.length)}…（還有 ${p.missing} 個字放不下）`,
+    );
+    expect(gmText(d, p)).toContain(text);
   });
 
   it('數織：不只一個解的位置與改法；數獨：做不到的數字', () => {
@@ -266,9 +406,68 @@ describe('題目紙的排版', () => {
           const deep = Math.max(...p.clues.rows.map((r) => r.length));
           expect(b.x - deep * L.slot.w).toBeGreaterThan(40);
         }
-        expect(layoutSheet(d, p, answer, measure, 3000).height).toBe(3000);
+        expect(layoutSheet(d, p, answer, measure, { minHeight: 3000 }).height).toBe(3000);
       }
     }
+  });
+});
+
+describe('列印的分頁', () => {
+  it('放得下就一頁；60 個長提示換到後面的頁，最小的字 ≥ 7 pt，詞一個都不少', () => {
+    for (const id of SAMPLE_IDS)
+      expect(printPagesOf(sampleDoc(id), made(sampleDoc(id)), false, measure)).toHaveLength(1);
+    const d = sampleDoc('library');
+    d.words.show = 'hints';
+    d.words.message = '';
+    d.words.list = Array.from(
+      { length: 60 },
+      (_, i) =>
+        `${String.fromCodePoint(0x4e00 + i * 7, 0x5000 + i * 11, 0x5200 + i)}：第 ${i} 個提示，寫得很長很長，長到一定要折成兩行才放得下的那一種提示`,
+    ).join('\n');
+    const p = made(d);
+    const pages = printPagesOf(d, p, false, measure);
+    expect(pages.length).toBeGreaterThanOrEqual(2);
+    expect(pages.map((x) => x.board)).toEqual([true, ...pages.slice(1).map(() => false)]);
+    for (const { layout: L } of pages) {
+      expect(A4_H / L.height).toBeGreaterThanOrEqual(0.8);
+      for (const t of L.lines) expect(t.y).toBeLessThan(L.height - 40);
+    }
+    const all = pages.flatMap((x) => x.layout.lines.map((t) => t.text)).join('');
+    for (let i = 0; i < 60; i++) expect(all).toContain(`第 ${i} 個提示`);
+    expect(smallestPrint(d, p, measure)).toBeGreaterThanOrEqual(7);
+    /* 整張 PNG 還是一張 */
+    expect(layoutSheet(d, p, false, measure).lines.length).toBeGreaterThan(60);
+  });
+
+  it('40 × 40 的數織數字太小（提醒用 A3）；一般的不會', () => {
+    const d = blankDoc();
+    d.kind = 'nonogram';
+    Object.assign(d.nonogram, {
+      cols: 40,
+      rows: 40,
+      bits: '110100'.repeat(267).slice(0, 1600),
+      help: false,
+    });
+    expect(smallestPrint(d, made(d), measure)).toBeLessThan(7);
+    for (const id of SAMPLE_IDS)
+      expect(smallestPrint(sampleDoc(id), made(sampleDoc(id)), measure)).toBeGreaterThan(8);
+  });
+
+  it('迷宮左到右的長名稱折成幾行，不縮小也不超出紙邊', () => {
+    const d = sampleDoc('sewer');
+    Object.assign(d.maze, {
+      gates: 'horizontal',
+      cols: 40,
+      rows: 40,
+      startLabel: '很長很長的入口名稱啊啊',
+      goalLabel: 'North gate',
+    });
+    const L = layoutSheet(d, made(d), false, measure);
+    expect(L.gates.start.join('')).toBe('很長很長的入口名稱啊啊');
+    expect(L.gates.start.length).toBeGreaterThan(1);
+    for (const row of [...L.gates.start, ...L.gates.goal])
+      expect(measure(row, 23, 'body')).toBeLessThanOrEqual(94);
+    expect(L.board.x).toBeGreaterThanOrEqual(84 + 138);
   });
 });
 
@@ -372,6 +571,36 @@ describe('玩家的 HTML', () => {
     expect(game.get('ending').hidden).toBe(true);
   });
 
+  it('找字：只認擺好的那一處，別的地方讀得出同一個詞時說不是這一個；兩頭圈都算對', async () => {
+    const d = sampleDoc('library');
+    Object.assign(d.words, { list: '上海\n海上花\n船屋', message: '約在海上的船屋見面', level: 1 });
+    const p = made(d);
+    if (p.kind !== 'words') throw new Error();
+    const g = await openGame(d, p);
+    let at = 0;
+    const pick = (cells: number[]) => {
+      walk(g.key, at, cells[0], p.cols);
+      g.key('Enter');
+      walk(g.key, cells[0], cells[cells.length - 1], p.cols);
+      g.key('Enter');
+      at = cells[cells.length - 1];
+    };
+    const [shanghai, flower, ship] = p.placed;
+    /* 「海上花」裡倒著讀的「上海」 */
+    pick([flower.cells[1], flower.cells[0]]);
+    expect(g.get('say').textContent).toBe('「上海」這裡也讀得出來，不過不是這一個。');
+    expect(g.get('progress').textContent).toBe('找到 0／3 個');
+    pick(shanghai.cells.slice().reverse());
+    expect(g.get('say').textContent).toBe('找到「上海」');
+    pick(shanghai.cells);
+    expect(g.get('progress').textContent).toBe('找到 1／3 個');
+    pick(flower.cells);
+    pick(ship.cells);
+    await solved(g.get, '門開了。');
+    const left = [...g.root.querySelectorAll('.pz-ch:not(.is-used)')].map((e) => e.textContent);
+    expect(left.join('').startsWith('約在海上的船屋見面')).toBe(true);
+  });
+
   it('迷宮：方向鍵走到出口，不能穿牆，退回去會擦掉', async () => {
     const d = sampleDoc('sewer');
     const p = made(d);
@@ -429,6 +658,16 @@ describe('玩家的 HTML', () => {
     g.key('3');
     expect(g.root.querySelectorAll('.pz-tiny')).toHaveLength(1);
     g.get('note').click();
+    /* 焦點在旁邊的數字鍵、筆記鈕時，方向鍵與數字照樣有反應；空白與 Enter 留給按鈕 */
+    const press = (el: HTMLElement, k: string) =>
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    const box = () => g.root.querySelector('.pz-cursor')?.getAttribute('x');
+    const before = box();
+    expect(press(g.get('note'), 'ArrowRight')).toBe(false);
+    expect(box()).not.toBe(before);
+    press(g.root.querySelector('[data-pz-key="1"]') as HTMLElement, 'ArrowLeft');
+    expect(box()).toBe(before);
+    expect(press(g.get('note'), ' ')).toBe(true);
     p.given.forEach((v, k) => {
       if (v) return;
       walk(g.key, at, k, 9);

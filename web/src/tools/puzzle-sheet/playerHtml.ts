@@ -8,6 +8,7 @@
 import { escapeHtml, escapeHtmlAttr } from '@/core/html';
 import { scriptJson, standaloneDocument, styleText } from '@/core/interactive';
 import type { SealedText } from '@/core/interactive/seal';
+import { graphemes } from './letters';
 import type { Puzzle } from './make';
 import type { MazePuzzle } from './maze';
 import type { Doc } from './model';
@@ -47,6 +48,15 @@ export function wordHash(code: string, word: string): number {
   const all = `${code}|${word}`;
   for (let i = 0; i < all.length; i++) h = Math.imul(h ^ all.charCodeAt(i), 16777619);
   return h >>> 0;
+}
+
+/**
+ * 擺好的那一處：兩端的格子＋詞的雜湊。玩家圈到別的地方讀得出同一個詞時不算（那幾格可能是線索的字）；
+ * 從哪一頭圈都一樣。
+ */
+export function spotHash(code: string, word: string, cells: readonly number[]): number {
+  const ends = [cells[0], cells[cells.length - 1]].sort((a, b) => a - b);
+  return wordHash(code, `${word}@${ends.join('-')}`);
 }
 
 /** 題目的代碼：進度的鍵名與檔案的識別（同一份題目固定） */
@@ -122,7 +132,21 @@ function mazeBoard(d: Doc, p: MazePuzzle): Board {
       ch ? txt('pz-ch is-small', (k % p.cols) * 10 + 5, Math.floor(k / p.cols) * 10 + 6.9, ch) : '',
     )
     .join('');
-  /* 入口、出口的名稱寫在開口外面；一個字大約 5 個單位 */
+  /* 入口、出口的名稱寫在開口外面；一個字大約 5 個單位，左右兩邊的最寬 4 個字、折成幾行 */
+  const fold = (label: string): string[] => {
+    const out: string[] = [];
+    let wide = 99;
+    for (const ch of graphemes(label.trim())) {
+      const w = ch > '\u2e80' ? 1 : 0.6;
+      if (wide + w > 4) {
+        out.push('');
+        wide = 0;
+      }
+      out[out.length - 1] += ch;
+      wide += w;
+    }
+    return out;
+  };
   const W = p.cols * 10;
   const H = p.rows * 10;
   const gate = (k: number, side: string | null, label: string) => {
@@ -131,14 +155,20 @@ function mazeBoard(d: Doc, p: MazePuzzle): Board {
     const cy = Math.floor(k / p.cols) * 10 + 5;
     if (!side)
       return `<circle class="pz-goal" cx="${cx}" cy="${cy}" r="3.2"/>${txt('pz-gate', W, H + 6, name, ' text-anchor="end"')}`;
-    if (side === 'w' || side === 'e')
-      return txt(
-        'pz-gate',
-        side === 'w' ? -2 : W + 2,
-        cy + 1.8,
-        name,
-        ` text-anchor="${side === 'w' ? 'end' : 'start'}"`,
-      );
+    if (side === 'w' || side === 'e') {
+      const rows = fold(name);
+      return rows
+        .map((row, i) =>
+          txt(
+            'pz-gate',
+            side === 'w' ? -2 : W + 2,
+            cy + 1.8 + (i - (rows.length - 1) / 2) * 6,
+            row,
+            ` text-anchor="${side === 'w' ? 'end' : 'start'}"`,
+          ),
+        )
+        .join('');
+    }
     const anchor = cx < W / 3 ? 'start' : cx > (W * 2) / 3 ? 'end' : 'middle';
     const px = anchor === 'start' ? cx - 4 : anchor === 'end' ? cx + 4 : cx;
     return txt('pz-gate', px, side === 'n' ? -2.6 : H + 6, name, ` text-anchor="${anchor}"`);
@@ -148,8 +178,8 @@ function mazeBoard(d: Doc, p: MazePuzzle): Board {
     ? 6 +
       5 *
         Math.max(
-          Array.from(d.maze.startLabel.trim()).length,
-          Array.from(d.maze.goalLabel.trim()).length,
+          1,
+          ...[d.maze.startLabel, d.maze.goalLabel].flatMap(fold).map((r) => graphemes(r).length),
         )
     : 1;
   return {
@@ -310,6 +340,7 @@ export function playerConfig(d: Doc, p: Puzzle, lock: SealedText | null): Player
         rows: p.rows,
         grid: p.grid,
         words: p.placed.map((w) => wordHash(code, entries[w.word].cells.join(''))),
+        spots: p.placed.map((w) => spotHash(code, entries[w.word].cells.join(''), w.cells)),
         hidden: d.words.show !== 'words',
       };
     }

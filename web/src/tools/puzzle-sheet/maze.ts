@@ -140,7 +140,7 @@ export function countRoutes(m: Shape, a: number, b: number, limit = 2): number {
   return n;
 }
 
-function gatesOf(cols: number, rows: number, gates: MazeGates) {
+export function gatesOf(cols: number, rows: number, gates: MazeGates) {
   const midC = Math.floor(cols / 2);
   const midR = Math.floor(rows / 2);
   const last = cols * rows - 1;

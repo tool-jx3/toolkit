@@ -5,7 +5,7 @@ import type { Puzzle } from './make';
 import { exits } from './maze';
 import type { Doc } from './model';
 import { paintBits } from './picture';
-import { step, useDoc } from './store';
+import { step } from './store';
 import { placeOf, S } from './strings';
 import { TECHNIQUE_LEVEL } from './sudoku';
 import { parseWords } from './wordsearch';
@@ -26,8 +26,8 @@ export function reportOf(d: Doc, p: Puzzle): Report {
   const issues: IssueItem[] = [];
   const out: Report = { stats: [], issues, ok: '', need: null, edits: [] };
   const unit = T.cellUnit;
-  const needText = (need: { cols: number; rows: number } | null) =>
-    need ? T.enlarge(need.cols, need.rows) : T.noSize;
+  const needText = (need: { cols: number; rows: number } | null, capped = false) =>
+    need ? T.enlarge(need.cols, need.rows) : capped ? T.noSizeYet : T.noSize;
   switch (p.kind) {
     case 'words': {
       const { entries } = parseWords(d.words.list, d.words.upper);
@@ -40,12 +40,27 @@ export function reportOf(d: Doc, p: Puzzle): Report {
       if (p.unplaced.length)
         issues.push({
           level: 'error',
-          message: `${T.unplaced(names(p.unplaced))}。${needText(p.need)}`,
+          message: `${T.unplaced(names(p.unplaced))}。${needText(p.need, p.capped)}`,
         });
       if (p.missing)
-        issues.push({ level: 'error', message: `${T.missing(p.missing)}${needText(p.need)}` });
-      if (p.extra.length) issues.push({ level: 'warning', message: T.extra(names(p.extra)) });
-      out.ok = T.oneEach;
+        issues.push({
+          level: 'error',
+          message: `${T.missing(p.missing)}${needText(p.need, p.capped)}`,
+        });
+      const name = (i: number) => entries[i]?.text ?? '';
+      if (p.extra.length)
+        issues.push({
+          level: 'warning',
+          message: T.extra(p.extra.map((x) => ({ text: name(x.word), places: x.places }))),
+        });
+      if (p.inner.length)
+        issues.push({
+          level: 'info',
+          message: T.inner(p.inner.map((x) => ({ text: name(x.word), hosts: names(x.hosts) }))),
+        });
+      if (p.borrowed) issues.push({ level: 'info', message: T.borrowed(p.borrowed) });
+      if (p.capped) issues.push({ level: 'info', message: T.capped });
+      out.ok = p.inner.length ? T.allIn : T.oneEach;
       out.need = p.need;
       break;
     }
@@ -111,9 +126,20 @@ export function reportOf(d: Doc, p: Puzzle): Report {
   return out;
 }
 
-export function CheckPanel({ puzzle, pending }: { puzzle: Puzzle; pending: boolean }) {
-  const d = useDoc((s) => s.data);
-  const r = reportOf(d, puzzle);
+export function CheckPanel({
+  doc,
+  puzzle,
+  pending,
+  old,
+}: {
+  /** 和這張題目一致的作業 */
+  doc: Doc;
+  puzzle: Puzzle;
+  pending: boolean;
+  /** 用舊的方法產生的 */
+  old: boolean;
+}) {
+  const r = reportOf(doc, puzzle);
   const { need } = r;
   const bad = r.issues.some((i) => i.level !== 'info');
   return (
@@ -125,6 +151,11 @@ export function CheckPanel({ puzzle, pending }: { puzzle: Puzzle; pending: boole
             {puzzle.kind === 'nonogram' && r.issues.length ? S.check.oneSolution : r.ok}
           </p>
         )}
+        {old ? (
+          <p className="m-0 text-xs text-muted" data-testid="old-puzzle">
+            {S.check.old}
+          </p>
+        ) : null}
         <IssueList items={r.issues} aria-label={S.check.title} />
         {need && puzzle.kind !== 'nonogram' && puzzle.kind !== 'sudoku' ? (
           <Button

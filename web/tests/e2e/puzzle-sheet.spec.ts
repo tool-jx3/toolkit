@@ -5,6 +5,7 @@
  * - 找字：詞表、放不下時照著加大、換一題與復原；迷宮：藏的話、入口出口；數獨：答案格、做不到的數字；
  * - 數織：滑鼠與鍵盤畫圖（一步復原）、文字變成圖、圖片與門檻、改一格就好、先給幾格；
  * - 匯出：題目與解答 PNG（透明底、倍率）、GM 說明、整組 ZIP、列印兩頁 A4；專案檔、自動儲存、全部重來與上次的作業；
+ * - 題目還在產生時匯出、放不下的詞、用舊的方法產生的題目、列印的分頁與 A3；
  * - 玩家的 HTML：從 file:// 開、擋掉所有外部請求，用滑鼠把四種各解一遍；390 寬用觸控；
  * - 390／360／320 寬沒有橫向捲動；視覺基準 1280、390。
  */
@@ -13,9 +14,11 @@ import { expect, type Page, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { createProjectFile } from '../../src/core/storage/project';
+import { createRandom } from '../../src/core/timeline/random';
 import { getTool, outputDir } from '../../src/registry';
 import { makePuzzle, type Puzzle, requestOf } from '../../src/tools/puzzle-sheet/make';
 import type { Doc } from '../../src/tools/puzzle-sheet/model';
+import { packPuzzle } from '../../src/tools/puzzle-sheet/saved';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 const URL = `/${outputDir(getTool('puzzle-sheet') ?? { id: 'puzzle-sheet', status: 'next' })}/`;
@@ -391,7 +394,11 @@ test.describe('1280 寬', () => {
     await expect.poll(() => picture(page)).toBe(now);
     const file = await download(page, () => page.keyboard.press('Control+s'));
     expect(file.name).toBe('地下水路.json');
-    expect(JSON.parse(strFromU8(file.bytes)).data).toEqual(d);
+    /* 專案檔也存做好的題目與產生方法的版本 */
+    const { puzzles, ...settings } = JSON.parse(strFromU8(file.bytes)).data;
+    expect(settings).toEqual(d);
+    expect(puzzles.maze).toMatchObject({ version: 1, puzzle: { kind: 'maze', cols: 18 } });
+    expect(puzzles.maze.puzzle).toEqual(makePuzzle(requestOf(d)));
 
     await page.getByRole('button', { name: '專案' }).click();
     await page.getByRole('menuitem', { name: /重來|重設/ }).click();
@@ -400,6 +407,147 @@ test.describe('1280 寬', () => {
     await page.getByRole('button', { name: /回到上次的作業/ }).click();
     await ready(page);
     await expect.poll(() => picture(page)).toBe(now);
+    expect(errors).toEqual([]);
+  });
+
+  test('題目還在產生時按匯出：等背景做好再匯出，畫面不會卡住', async ({ page }) => {
+    await begin(page, '找字');
+    /* 很難排的詞表：背景要算好幾秒 */
+    const rnd = createRandom('e2e');
+    const list = Array.from({ length: 40 }, () =>
+      Array.from({ length: rnd.int(2, 5) }, () => rnd.pick(Array.from('ABCD'))).join(''),
+    ).join('\n');
+    await page.getByTestId('words-message').fill('ABCDDCBAABCDDCBAABCD');
+    await exportPanel(page).getByRole('radio', { name: 'GM 說明（TXT）' }).click();
+    await page.getByTestId('word-list').fill(list);
+    await expect(page.getByTestId('making')).toHaveText('正在產生…');
+    await page.evaluate(() => {
+      const w = window as unknown as { longest: number };
+      w.longest = 0;
+      new PerformanceObserver((l) => {
+        for (const e of l.getEntries()) w.longest = Math.max(w.longest, e.duration);
+      }).observe({ type: 'longtask' });
+    });
+    await exportPanel(page).getByRole('button', { name: '匯出 GM 說明（TXT）' }).click();
+    await expect(exportPanel(page).getByText('正在產生題目…')).toBeVisible();
+    const link = exportPanel(page).getByRole('link', { name: '下載' });
+    const { bytes } = await download(page, () => link.click({ timeout: 60_000 }));
+    const d = await saved(page, (x) => x.words.list === list);
+    const p = makePuzzle(requestOf(d)) as Puzzle;
+    if (p.kind !== 'words') throw new Error();
+    expect(strFromU8(bytes)).toContain(p.grid.slice(0, p.cols).join(' '));
+    await expect(check(page)).toContainText('試了很久還沒有完全排好');
+    expect(
+      await page.evaluate(() => (window as unknown as { longest: number }).longest),
+    ).toBeLessThan(1500);
+    /* 有重複時匯出旁邊看得到提醒，但不擋 */
+    await expect(page.getByTestId('export-warning')).toContainText('找得到不只一處');
+  });
+
+  test('放不下的詞：檢查與匯出旁提醒，題目紙以外的地方也只有排進去的', async ({ page }) => {
+    await begin(page, '找字');
+    await page.getByRole('switch', { name: '自動大小' }).click();
+    for (const name of ['欄', '列']) {
+      const box = page.getByRole('spinbutton', { name, exact: true });
+      await box.fill('5');
+      await box.press('Enter');
+    }
+    await expect(page.getByTestId('export-warning')).toContainText('放不下這些詞');
+    const gm = strFromU8((await exportAs(page, 'GM 說明（TXT）')).bytes);
+    expect(gm).toContain('（沒有排進去的詞：');
+    const d = await saved(page, (x) => x.words.rows === 5 && x.words.cols === 5);
+    const p = makePuzzle(requestOf(d)) as Puzzle;
+    expect(p.kind === 'words' && gm.match(/：第 \d+ 列第 \d+ 欄起/g)?.length).toBe(
+      p.kind === 'words' ? p.placed.length + (gm.match(/^2\. .*起/m) ? 1 : 0) : 0,
+    );
+  });
+
+  test('用舊的方法產生的題目：照存的那一張，換一題才變新的（自動儲存與專案檔）', async ({
+    page,
+  }) => {
+    await begin(page, '數獨');
+    const d = await stored(page);
+    const q = requestOf(d);
+    /* 假裝以前的版本對同一個題號做出別的題目 */
+    const other = makePuzzle(requestOf({ ...d, seed: d.seed + 1 })) as Puzzle;
+    if (other.kind !== 'sudoku') throw new Error();
+    const row = other.solution.slice(0, 9).join(' ');
+    const puzzles = { sudoku: packPuzzle(q, other, 0) };
+    const old = page.getByTestId('old-puzzle');
+    await expect(old).toHaveCount(0);
+    await page.evaluate(
+      (v) => localStorage.setItem('trpg-toolkit:puzzle-sheet:puzzles', v),
+      JSON.stringify(puzzles),
+    );
+    await page.reload();
+    await ready(page);
+    await expect(old).toHaveText('這一張是用舊的方法產生的，換一題或改設定會變成新的。');
+    await tab(page, '玩家與 GM').click();
+    await expect(page.getByTestId('gm-text')).toContainText(row);
+    /* 再重新整理一次、存成專案檔都還是同一張 */
+    await page.reload();
+    await ready(page);
+    await expect(page.getByTestId('gm-text')).toContainText(row);
+    const file = await download(page, () => page.keyboard.press('Control+s'));
+    const data = JSON.parse(strFromU8(file.bytes)).data;
+    expect(data.puzzles.sudoku).toEqual(JSON.parse(JSON.stringify(puzzles.sudoku)));
+    await page.getByTestId('again').click();
+    await ready(page);
+    await expect(old).toHaveCount(0);
+
+    /* 從專案檔開回來 */
+    const path = test.info().outputPath('old.json');
+    writeFileSync(path, file.bytes);
+    await page.getByRole('button', { name: '專案' }).click();
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.getByRole('menuitem', { name: /開啟專案檔/ }).click(),
+    ]);
+    await chooser.setFiles(path);
+    await page.getByRole('button', { name: '開啟', exact: true }).click();
+    await expect(old).toBeVisible();
+    await expect(page.getByTestId('gm-text')).toContainText(row);
+  });
+
+  test('列印：很大的數織提醒用 A3，A3 的紙；長提示換到下一張', async ({ page }) => {
+    const errors = await begin(page, '找字');
+    await expect(page.getByTestId('print-small')).toHaveCount(0);
+    await page.getByRole('combobox', { name: '印詞表' }).click();
+    await page.getByRole('option', { name: '只印提示' }).click();
+    await page.getByTestId('words-message').fill('');
+    await page
+      .getByTestId('word-list')
+      .fill(
+        Array.from(
+          { length: 60 },
+          (_, i) =>
+            `${String.fromCodePoint(0x4e00 + i * 7, 0x5000 + i * 11, 0x5200 + i)}：第 ${i} 個提示，寫得很長很長，長到一定要折成兩行才放得下`,
+        ).join('\n'),
+      );
+    await ready(page);
+    await page.getByTestId('print').getByRole('radio', { name: 'A3' }).click();
+    await page.getByRole('button', { name: '只印題目' }).click();
+    const frame = page.frameLocator('iframe[data-paged-print]');
+    /* 盤面一張，60 個提示兩張（一張放得下 36 個） */
+    await expect(frame.locator('.paged-print-page img')).toHaveCount(3);
+    expect(await frame.locator('style').first().textContent()).toContain('297mm 420mm');
+
+    await page.getByTestId('print').getByRole('radio', { name: 'A4' }).click();
+    await page.getByRole('radio', { name: '數織' }).click();
+    for (const name of ['寬', '高']) {
+      const box = page.getByRole('spinbutton', { name, exact: true });
+      await box.fill('40');
+      await box.press('Enter');
+    }
+    const ed = page.getByTestId('picture-editor');
+    await ed.scrollIntoViewIfNeeded();
+    const b = (await ed.boundingBox()) as { x: number; y: number; width: number; height: number };
+    await page.mouse.move(b.x + 3, b.y + 3);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width - 3, b.y + b.height - 3, { steps: 5 });
+    await page.mouse.up();
+    await ready(page);
+    await expect(page.getByTestId('print-small')).toContainText('建議用 A3');
     expect(errors).toEqual([]);
   });
 });
@@ -519,6 +667,27 @@ test.describe('玩家的 HTML', () => {
     await solvedWith(p, d.ending);
     expect(outside).toEqual([]);
   });
+
+  test('數獨：按過數字鍵、筆記之後，方向鍵與數字鍵照樣有反應', async ({ page }) => {
+    const { p, puzzle, spot } = await player(page, '數獨');
+    if (puzzle.kind !== 'sudoku') throw new Error();
+    const k = puzzle.given.findIndex((v, i) => !v && i % 9 < 8 && !puzzle.given[i + 1]);
+    await p.mouse.click(...(await spot(k, 9)));
+    await p.getByRole('button', { name: '筆記' }).click();
+    await p.getByRole('button', { name: '1', exact: true }).click();
+    await p.getByRole('button', { name: '2', exact: true }).click();
+    await expect(p.locator('.pz-tiny')).toHaveCount(2);
+    await p.keyboard.press('ArrowRight');
+    await p.keyboard.press('3');
+    await expect(p.locator('.pz-tiny')).toHaveCount(3);
+    /* 用鍵盤移到按鈕上：空白鍵是按按鈕，方向鍵還是移動 */
+    await p.getByRole('button', { name: '筆記' }).focus();
+    await p.keyboard.press('Space');
+    await expect(p.getByRole('button', { name: '筆記' })).toHaveAttribute('aria-pressed', 'false');
+    await p.keyboard.press('ArrowLeft');
+    await p.keyboard.press('5');
+    await expect(p.locator('.pz-num:not(.is-given)')).toHaveText('5');
+  });
 });
 
 /* ---------- 窄畫面 ---------- */
@@ -544,6 +713,38 @@ test.describe('窄畫面', () => {
           }
         }
         expect(errors).toEqual([]);
+        /* 放大來畫：一格至少 20 px，可以平移，40 × 40 的最後一格也畫得到 */
+        await page.getByRole('radio', { name: '數織' }).click();
+        for (const name of ['寬', '高']) {
+          const box = page.getByRole('spinbutton', { name, exact: true });
+          await box.fill('40');
+          await box.press('Enter');
+        }
+        await page.getByRole('button', { name: '放大來畫' }).click();
+        const big = page.getByTestId('picture-editor-big');
+        const scroll = page.getByTestId('picture-editor-big-scroll');
+        const area = (await big.boundingBox()) as { width: number };
+        expect(area.width / 40).toBeGreaterThanOrEqual(20);
+        await page.getByRole('radio', { name: '平移' }).click();
+        const view = (await scroll.boundingBox()) as {
+          x: number;
+          y: number;
+          width: number;
+          height: number;
+        };
+        for (let i = 0; i < 6; i++) {
+          await page.mouse.move(view.x + view.width - 12, view.y + view.height - 12);
+          await page.mouse.down();
+          await page.mouse.move(view.x + 12, view.y + 12, { steps: 3 });
+          await page.mouse.up();
+        }
+        await page.getByRole('radio', { name: '畫', exact: true }).click();
+        await page.mouse.click(view.x + view.width - 20, view.y + view.height - 20);
+        await saved(page, (x) => x.nonogram.bits.slice(-41).includes('1'));
+        await noHorizontalScroll(page);
+        await page.keyboard.press('Escape');
+        await page.getByRole('radio', { name: '數獨' }).click();
+        await ready(page);
         if (width !== 390) return;
         /* 觸控：找字點頭尾 */
         const bytes = (await exportAs(page, '玩家的 HTML')).bytes;

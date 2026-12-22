@@ -9,15 +9,16 @@ import { playerHtml } from './exporting';
 import { TextField } from './fields';
 import { gmText } from './gm';
 import type { Puzzle } from './make';
-import { TEXT_MAX } from './model';
+import { type Doc, TEXT_MAX } from './model';
 import { docNow, edit, useDoc } from './store';
 import { S } from './strings';
 
-export function PlayerPanel({ puzzle }: { puzzle: Puzzle | null }) {
+/** shown＝和畫面上的題目一致的作業（題目重做中時是上一張的設定） */
+export function PlayerPanel({ puzzle, doc: shown }: { puzzle: Puzzle | null; doc: Doc }) {
   const d = useDoc((s) => s.data);
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const text = useMemo(() => (puzzle ? gmText(d, puzzle) : ''), [d, puzzle]);
+  const text = useMemo(() => (puzzle ? gmText(shown, puzzle) : ''), [shown, puzzle]);
   const open = async () => {
     setBusy(true);
     try {

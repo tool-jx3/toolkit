@@ -37,7 +37,7 @@ import { SheetPanel } from './SheetPanel';
 import { applySample, Start, sampleItems } from './Start';
 import { docNow, nextSeed, patchView, start, step, type TabId, useDoc, useView } from './store';
 import { S } from './strings';
-import { usePuzzle } from './usePuzzle';
+import { adoptPuzzles, puzzlesToSave, usePuzzle } from './usePuzzle';
 
 function Usage() {
   return (
@@ -65,10 +65,13 @@ function ToastBridge() {
   return null;
 }
 
+/** 專案檔的內容：設定與題號，加上做好的題目（以後換了產生的方法，還是同一張） */
+const projectData = () => ({ ...docNow(), puzzles: puzzlesToSave(docNow()) });
+
 function saveProjectNow(): void {
   try {
     const name = `${fileBase(docNow())}.json`;
-    downloadText(serializeProject(TOOL_ID, DATA_VERSION, docNow()), name, 'application/json');
+    downloadText(serializeProject(TOOL_ID, DATA_VERSION, projectData()), name, 'application/json');
     toastRef.current?.({ title: S.project.saved, description: name, tone: 'success' });
   } catch (e) {
     toastRef.current?.({
@@ -133,7 +136,7 @@ export function App() {
   const doc = useDoc((s) => s.data);
   const tab = useView((s) => s.data.tab);
   const { open } = start.use();
-  const { puzzle, pending } = usePuzzle(doc);
+  const { puzzle, pending, old, doc: shown } = usePuzzle(doc);
   const { undo, redo, canUndo, canRedo } = useUndoRedo(useDoc);
   const savedAt = useSaveStatus(TOOL_ID);
   const saveError = useSaveError(TOOL_ID);
@@ -198,12 +201,14 @@ export function App() {
             ref={menu}
             toolId={TOOL_ID}
             version={DATA_VERSION}
-            getData={() => docNow()}
+            getData={projectData}
             fileNameFor={() => fileBase(docNow())}
             onLoad={(data) => {
               if (typeof data !== 'object' || data === null || Array.isArray(data))
                 throw new Error(S.project.bad);
-              useDoc.getState().replace(normalizeDoc(data));
+              const next = normalizeDoc(data);
+              adoptPuzzles((data as { puzzles?: unknown }).puzzles, next);
+              useDoc.getState().replace(next);
               start.start();
             }}
             onReset={() => start.newWork(() => resetToolStore(useDoc, { clearHistory: false }))}
@@ -259,7 +264,7 @@ export function App() {
                 label: S.tabs.player,
                 content: (
                   <Panel>
-                    <PlayerPanel puzzle={puzzle} />
+                    <PlayerPanel puzzle={puzzle} doc={shown} />
                   </Panel>
                 ),
               },
@@ -277,7 +282,7 @@ export function App() {
         open ? (
           <Start onOpenFile={() => menu.current?.openFile()} />
         ) : (
-          <Preview puzzle={puzzle} pending={pending} />
+          <Preview puzzle={puzzle} doc={shown} pending={pending} old={old} />
         )
       }
     />

@@ -6,6 +6,7 @@ import { type FontValue, fontCss } from '@/core/fonts';
 import { paintPaperTexture } from '@/core/paperTexture';
 import { drawPaperWear } from '@/core/paperWear';
 import { wrapChars } from '@/core/typeset';
+import { graphemes } from './letters';
 import type { Puzzle } from './make';
 import type { MazePuzzle } from './maze';
 import type { Doc } from './model';
@@ -13,13 +14,15 @@ import type { NonogramPuzzle } from './nonogram';
 import { ruleText, S } from './strings';
 import type { SudokuPuzzle } from './sudoku';
 import { type SheetTheme, THEMES } from './themes';
-import { parseWords, type WordPuzzle } from './wordsearch';
+import { parseWords, type WordEntry, type WordPuzzle } from './wordsearch';
 
 export const SHEET_W = 1240;
 /** 寬 1240 時一頁 A4 的高 */
 export const A4_H = 1753;
 const MARGIN = 84;
 const INNER = SHEET_W - MARGIN * 2;
+/** 迷宮左、右入口的名稱最寬（4 個中文字） */
+const SIDE_LABEL = 94;
 /** 盤面最高（加上標題與說明，整張大約是一頁 A4） */
 const BOARD_MAX_H = 1120;
 
@@ -70,25 +73,34 @@ export interface SheetLayout {
   slot: { w: number; h: number; size: number };
   /** 數獨答案欄的第一格 */
   strip: { x: number; y: number; cell: number } | null;
+  /** 迷宮左、右入口出口的名稱（折好行） */
+  gates: { start: string[]; goal: string[] };
+}
+
+export interface LayoutOptions {
+  /** 最少多高（列印時補滿一頁，紙的底色與紙質才會到頁尾） */
+  minHeight?: number;
+  /** 不放詞表（列印時詞表換到下一張） */
+  splitList?: boolean;
 }
 
 function wrapText(text: string, max: number, measure: (s: string) => number): string[] {
   return text
     .split('\n')
     .flatMap((line) =>
-      wrapChars(Array.from(line), max, (c) => measure(c)).map((l) => l.join('').trimEnd()),
+      wrapChars(graphemes(line), max, (c) => measure(c)).map((l) => l.join('').trimEnd()),
     );
 }
 
-/** minHeight＝最少多高（列印時補滿一頁 A4，紙的底色與紙質才會到頁尾） */
 export function layoutSheet(
   d: Doc,
   p: Puzzle,
   answer: boolean,
   measure: Measure,
-  minHeight = 0,
+  { minHeight = 0, splitList = false }: LayoutOptions = {},
 ): SheetLayout {
   const lines: TextLine[] = [];
+  const gates: SheetLayout['gates'] = { start: [], goal: [] };
   let y = MARGIN;
   /* 一段置中的文字 */
   const para = (text: string, size: number, lead: number, o: Partial<TextLine>) => {
@@ -126,11 +138,24 @@ export function layoutSheet(
       const cell = Math.floor(Math.min(68, INNER / p.cols, BOARD_MAX_H / p.rows));
       board = { x: (SHEET_W - cell * p.cols) / 2, y, cell, cols: p.cols, rows: p.rows };
       y += cell * p.rows + 40;
-      y = wordList(d, answer, measure, lines, y);
+      if (splitList) para(S.sheet.nextPage, 21, 1.6, { color: 'soft' });
+      else
+        for (const row of wordRows(d, p, answer, measure)) {
+          for (const t of row.lines) lines.push({ ...t, y: t.y + y });
+          y += row.height;
+        }
       break;
     }
     case 'maze': {
-      const side = p.startSide === 'w' ? 120 : 0;
+      const side = p.startSide === 'w' ? SIDE_LABEL + 44 : 0;
+      if (side) {
+        const fold = (label: string) =>
+          label.trim()
+            ? wrapText(label.trim(), SIDE_LABEL, (c) => measure(c, 23, 'body', true))
+            : [];
+        gates.start = fold(d.maze.startLabel);
+        gates.goal = fold(d.maze.goalLabel);
+      }
       const top = side ? 0 : 56;
       const cell = Math.floor(
         Math.min(54, (INNER - side * 2) / p.cols, (BOARD_MAX_H - top * 2) / p.rows),
@@ -184,23 +209,39 @@ export function layoutSheet(
     }
   }
   const height = Math.max(minHeight, Math.ceil(y + MARGIN - 24));
-  return { width: SHEET_W, height, lines, board, slot, strip };
+  return { width: SHEET_W, height, lines, board, slot, strip, gates };
 }
 
-/** 解答紙最下面寫的線索（找字、迷宮藏的話） */
+/** 解答紙最下面寫的線索（找字、迷宮藏的話；放不完時只寫真的放進去的字） */
 export function hiddenText(d: Doc, p: Puzzle): string {
-  if (p.kind === 'words') return p.message.length ? d.words.message.trim() : '';
-  if (p.kind === 'maze') return p.message.length ? d.maze.message.trim() : '';
   if (p.kind === 'sudoku') return p.answer.map((k) => p.symbols[p.solution[k] - 1]).join('');
-  return '';
+  if (p.kind === 'nonogram' || !p.message.length) return '';
+  if (!p.missing) return (p.kind === 'words' ? d.words : d.maze).message.trim();
+  const from = p.kind === 'words' ? p.grid : p.letters;
+  return `${p.message.map((k) => from[k]).join('')}${S.sheet.cut(p.missing)}`;
 }
 
-/** 詞表：幾欄由最長的一項決定 */
-function wordList(d: Doc, answer: boolean, measure: Measure, lines: TextLine[], top: number) {
-  const { show } = d.words;
+/** 真的排進去的詞（題目紙、玩家的 HTML、GM 說明都用這一份） */
+export function wordsIn(d: Doc, p: WordPuzzle): WordEntry[] {
   const { entries } = parseWords(d.words.list, d.words.upper);
-  if (show === 'none' || !entries.length) return top;
-  const size = 25;
+  return p.placed.flatMap((w) => entries[w.word] ?? []);
+}
+
+interface ListRow {
+  height: number;
+  /** y 從這一列的上緣算 */
+  lines: TextLine[];
+}
+
+const LIST_SIZE = 25;
+
+/** 詞表：一列一列（幾欄由最長的一項決定） */
+function wordRows(d: Doc, p: WordPuzzle, answer: boolean, measure: Measure): ListRow[] {
+  const { show } = d.words;
+  const entries = wordsIn(d, p);
+  if (show === 'none' || !entries.length) return [];
+  const size = LIST_SIZE;
+  const base = { size, role: 'body' as const, color: 'ink' as const };
   if (show === 'lengths') {
     const count = new Map<number, number>();
     for (const e of entries) count.set(e.cells.length, (count.get(e.cells.length) ?? 0) + 1);
@@ -208,16 +249,10 @@ function wordList(d: Doc, answer: boolean, measure: Measure, lines: TextLine[], 
       .sort((a, b) => a[0] - b[0])
       .map(([len, n]) => S.sheet.lengths(len, n))
       .join('、');
-    lines.push({
-      text,
-      x: SHEET_W / 2,
-      y: top + size * 0.8,
-      size,
-      role: 'body',
-      align: 'center',
-      color: 'ink',
-    });
-    return top + size * 1.6 + 8;
+    return wrapText(text, INNER - 40, (c) => measure(c, size, 'body')).map((t) => ({
+      height: size * 1.6,
+      lines: [{ ...base, text: t, x: SHEET_W / 2, y: size * 0.8, align: 'center' }],
+    }));
   }
   const items = entries.map((e) => {
     if (show === 'words') return e.text;
@@ -227,36 +262,101 @@ function wordList(d: Doc, answer: boolean, measure: Measure, lines: TextLine[], 
   const indent = 36;
   const widest = Math.max(...items.map((t) => measure(t, size, 'body'))) + indent + 34;
   const cols = Math.min(show === 'words' ? 5 : 2, Math.max(1, Math.floor(INNER / widest)));
-  const colW = Math.min(INNER / cols, Math.max(widest, show === 'words' ? 190 : 0));
-  const x0 = (SHEET_W - colW * cols) / 2 + 12;
-  const rowsN = Math.ceil(items.length / cols);
-  /* 一項一行；太長的提示折行時整列跟著變高 */
+  /* 提示太長時還是排兩欄，一項折成兩三行 */
+  const used = show === 'hints' && cols === 1 && items.length > 6 ? 2 : cols;
+  const colW = Math.min(INNER / used, Math.max(widest, show === 'words' ? 190 : 0));
+  const x0 = (SHEET_W - colW * used) / 2 + 12;
   const wrapped = items.map((t) =>
     wrapText(t, colW - indent - 16, (c) => measure(c, size, 'body')),
   );
-  let y = top;
-  for (let r = 0; r < rowsN; r++) {
-    let most = 1;
-    for (let c = 0; c < cols; c++) {
-      const list = wrapped[r * cols + c];
-      if (!list) continue;
-      most = Math.max(most, list.length);
-      list.forEach((text, i) => {
-        lines.push({
+  return Array.from({ length: Math.ceil(items.length / used) }, (_, r) => {
+    const cells = wrapped.slice(r * used, (r + 1) * used);
+    return {
+      height: Math.max(...cells.map((list) => list.length)) * size * 1.5 + 8,
+      lines: cells.flatMap((list, c) =>
+        list.map((text, i) => ({
+          ...base,
           text,
           x: x0 + c * colW + indent,
-          y: y + size * 0.8 + i * size * 1.5,
-          size,
-          role: 'body',
-          align: 'left',
-          color: 'ink',
+          y: size * 0.8 + i * size * 1.5,
+          align: 'left' as const,
           box: i === 0,
-        });
-      });
+        })),
+      ),
+    };
+  });
+}
+
+/* ---------- 列印 ---------- */
+
+export interface PrintedPage {
+  layout: SheetLayout;
+  /** 這一頁有沒有盤面（換頁的詞表沒有） */
+  board: boolean;
+}
+
+/** 整張縮到一頁裡，縮得比這個小時詞表換到下一張 */
+const SHRINK_MIN = 0.8;
+
+/** 一份題目（或解答）印成幾頁：放得下就一頁，詞表太長時換到後面的頁，字才不會縮得太小 */
+export function printPagesOf(d: Doc, p: Puzzle, answer: boolean, measure: Measure): PrintedPage[] {
+  const whole = layoutSheet(d, p, answer, measure, { minHeight: A4_H });
+  if (p.kind !== 'words' || A4_H / whole.height >= SHRINK_MIN)
+    return [{ layout: whole, board: true }];
+  const rows = wordRows(d, p, answer, measure);
+  if (rows.length < 2) return [{ layout: whole, board: true }];
+  const first = layoutSheet(d, p, answer, measure, { minHeight: A4_H, splitList: true });
+  const top = MARGIN + 70;
+  const room = A4_H - top - MARGIN;
+  const pages: TextLine[][] = [[]];
+  let y = 0;
+  for (const row of rows) {
+    if (y + row.height > room && y > 0) {
+      pages.push([]);
+      y = 0;
     }
-    y += most * size * 1.5 + 8;
+    for (const t of row.lines) pages[pages.length - 1].push({ ...t, y: t.y + top + y });
+    y += row.height;
   }
-  return y;
+  return [
+    { layout: first, board: true },
+    ...pages.map((lines, i) => ({
+      board: false,
+      layout: {
+        ...first,
+        height: A4_H,
+        lines: [
+          {
+            text: S.sheet.listPage(d.title.trim(), i + 1, pages.length),
+            x: SHEET_W / 2,
+            y: MARGIN + 16,
+            size: 28,
+            role: 'body' as const,
+            align: 'center' as const,
+            color: 'ink' as const,
+            bold: true,
+          },
+          ...lines,
+        ],
+      },
+    })),
+  ];
+}
+
+/** 一頁寬 1240 印成 210 mm（A4）時，1 px 是幾 pt */
+const PT_PER_PX = (210 / 25.4) * (72 / SHEET_W);
+
+/** 印出來最小的字大約幾 pt（A4；A3 是 1.41 倍） */
+export function smallestPrint(d: Doc, p: Puzzle, measure: Measure): number {
+  const pages = printPagesOf(d, p, false, measure);
+  const sizes = pages.map(({ layout: L, board }) => {
+    const text = L.lines.map((t) => t.size);
+    if (board && p.kind === 'nonogram') text.push(L.slot.size);
+    if (board && p.kind === 'words') text.push(L.board.cell * 0.6);
+    if (board && p.kind === 'maze' && p.message.length) text.push(L.board.cell * 0.5);
+    return Math.min(...text, 40) * Math.min(1, A4_H / L.height);
+  });
+  return Math.min(...sizes) * PT_PER_PX;
 }
 
 /* ---------- 畫 ---------- */
@@ -268,7 +368,14 @@ export interface PaintOptions {
   scale: number;
 }
 
-export function paintSheet(ctx: Ctx, d: Doc, p: Puzzle, L: SheetLayout, o: PaintOptions): void {
+/** p 是 null 時只畫紙與字（列印時換頁的詞表） */
+export function paintSheet(
+  ctx: Ctx,
+  d: Doc,
+  p: Puzzle | null,
+  L: SheetLayout,
+  o: PaintOptions,
+): void {
   const c = THEMES[d.look.theme];
   ctx.setTransform(o.scale, 0, 0, o.scale, 0, 0);
   ctx.clearRect(0, 0, L.width, L.height);
@@ -283,7 +390,7 @@ export function paintSheet(ctx: Ctx, d: Doc, p: Puzzle, L: SheetLayout, o: Paint
     ctx.restore();
   }
   const pen: Pen = { ctx, c, d, L, o, line: d.look.line };
-  switch (p.kind) {
+  switch (p?.kind) {
     case 'words':
       paintWords(pen, p);
       break;
@@ -293,8 +400,10 @@ export function paintSheet(ctx: Ctx, d: Doc, p: Puzzle, L: SheetLayout, o: Paint
     case 'nonogram':
       paintNonogram(pen, p);
       break;
-    default:
+    case 'sudoku':
       paintSudoku(pen, p);
+      break;
+    default:
   }
   for (const t of L.lines) {
     write(pen, t.text, t.x, t.y, t.size, {
@@ -528,8 +637,20 @@ function gate(pen: Pen, k: number, side: string, label: string, inward: boolean)
   ctx.stroke();
   const text = label.trim();
   if (!text) return;
-  if (dx) write(pen, text, edgeX + dx * 78, edgeY, 23, { color: c.ink, bold: true, fit: 80 });
-  else {
+  if (dx) {
+    /* 左右兩邊：名稱折成幾行寫在箭頭外面 */
+    const rows = inward ? L.gates.start : L.gates.goal;
+    rows.forEach((row, i) => {
+      write(
+        pen,
+        row,
+        edgeX + dx * (42 + SIDE_LABEL / 2),
+        edgeY + (i - (rows.length - 1) / 2) * 28,
+        23,
+        { color: c.ink, bold: true, fit: SIDE_LABEL + 4 },
+      );
+    });
+  } else {
     /* 名稱寫在箭頭旁邊；靠右邊界時寫在左邊 */
     const left = cx > b.x + (b.cell * b.cols) / 2 + 1;
     write(pen, text, cx + (left ? -20 : 20), edgeY + dy * 24, 23, {

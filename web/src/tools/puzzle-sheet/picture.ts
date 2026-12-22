@@ -3,6 +3,7 @@
  * 都是純計算；讀圖、畫字的 canvas 部分在 pictureSource.ts。
  */
 import { fromBase64, toBase64 } from '@/core/interactive/seal';
+import { graphemes } from './letters';
 import type { Photo } from './model';
 
 /** 存下來的灰階照片最長邊（格子最多 40，4 倍就夠） */
@@ -91,7 +92,7 @@ export const GLYPH = 12;
 export function pixelLines(text: string): string[] {
   const out: string[] = [];
   for (const line of text.split(/\r\n?|\n/)) {
-    const chars = Array.from(line.trim());
+    const chars = graphemes(line.trim());
     for (let i = 0; i < chars.length; i += 3) out.push(chars.slice(i, i + 3).join(''));
   }
   return out;

@@ -20,6 +20,9 @@ export const LIST_MAX = 6000;
 export const TEXT_MAX = 600;
 export const TITLE_MAX = 60;
 export const MESSAGE_MAX = 200;
+/** 一個符號、9 個代號的長度上限（一個表情符號可能由好幾個字元組成） */
+export const MARK_MAX = 12;
+export const SYMBOLS_MAX = 120;
 /** 數織的字：每行 3 個、最多 3 行（一個字 11 格，40 格放得下 3 個） */
 export const PIXEL_TEXT_MAX = 9;
 
@@ -233,7 +236,7 @@ export function normalizeDoc(raw: unknown, base: Doc = blankDoc()): Doc {
       custom: text(w.custom, b.words.custom, 400),
       message: text(w.message, b.words.message, MESSAGE_MAX),
       tail: oneOf(w.tail, ['mark', 'random'] as const, b.words.tail),
-      mark: text(w.mark, b.words.mark, 2),
+      mark: text(w.mark, b.words.mark, MARK_MAX),
       upper: bool(w.upper, b.words.upper),
     },
     maze: {
@@ -259,8 +262,8 @@ export function normalizeDoc(raw: unknown, base: Doc = blankDoc()): Doc {
     },
     sudoku: {
       level: gradeOf<Level4>(s.level, 4, b.sudoku.level),
-      code: text(s.code, b.sudoku.code, 40),
-      symbols: text(s.symbols, b.sudoku.symbols, 20),
+      code: text(s.code, b.sudoku.code, SYMBOLS_MAX),
+      symbols: text(s.symbols, b.sudoku.symbols, SYMBOLS_MAX),
     },
     look: {
       theme: oneOf(k.theme, THEME_IDS, b.look.theme),

@@ -1,6 +1,7 @@
 /** 讀圖與畫字（要用到 canvas 的部分）：圖檔 → 縮小的灰階照片、文字 → 像素字的格子 */
 import { bundledFontStack, loadBundledFont } from '@/core/fonts/bundled';
 import { makeCanvas } from '@/core/image';
+import { graphemes } from './letters';
 import type { Photo } from './model';
 import { PICTURE_MAX } from './nonogram';
 import { GLYPH, grayOf, PHOTO_MAX, pixelLines } from './picture';
@@ -41,13 +42,13 @@ export async function pixelText(text: string): Promise<PixelTextResult> {
   ctx.font = `${GLYPH * ZOOM}px ${bundledFontStack('cubic-11')}`;
   ctx.textBaseline = 'alphabetic';
   const widths = lines.map((line) =>
-    Array.from(line).map((ch) => Math.max(1, Math.round(ctx.measureText(ch).width / ZOOM))),
+    graphemes(line).map((ch) => Math.max(1, Math.round(ctx.measureText(ch).width / ZOOM))),
   );
   const totals = widths.map((w) => w.reduce((a, b) => a + b, 0));
   const most = Math.max(...totals);
   lines.forEach((line, i) => {
     let x = 1 + Math.floor((most - totals[i]) / 2);
-    Array.from(line).forEach((ch, j) => {
+    graphemes(line).forEach((ch, j) => {
       ctx.fillText(ch, x * ZOOM, (GLYPH + i * (GLYPH + 1)) * ZOOM);
       x += widths[i][j];
     });

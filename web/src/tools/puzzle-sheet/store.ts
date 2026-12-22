@@ -76,6 +76,8 @@ export interface ViewState {
   format: FormatId;
   scale: number;
   transparent: boolean;
+  /** 列印的紙 */
+  paper: 'a4' | 'a3';
 }
 
 const VIEW: ViewState = {
@@ -84,6 +86,7 @@ const VIEW: ViewState = {
   format: 'question',
   scale: 1,
   transparent: false,
+  paper: 'a4',
 };
 
 export const SCALES: readonly number[] = [0.5, 1, 2];
@@ -98,6 +101,7 @@ export const useView = createPreviewStore<ViewState>(TOOL_ID, VIEW);
     format: FORMAT_IDS.includes(v.format as FormatId) ? (v.format as FormatId) : VIEW.format,
     scale: SCALES.includes(v.scale as number) ? (v.scale as number) : 1,
     transparent: v.transparent === true,
+    paper: v.paper === 'a3' ? 'a3' : 'a4',
   };
   if (JSON.stringify(fixed) !== JSON.stringify(v)) useView.getState().replace(fixed);
 }

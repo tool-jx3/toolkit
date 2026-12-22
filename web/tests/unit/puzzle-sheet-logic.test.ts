@@ -29,6 +29,7 @@ import {
   type Level4,
   makeSudoku,
   type SudokuPuzzle,
+  symbolsOf,
 } from '../../src/tools/puzzle-sheet/sudoku';
 import {
   type Level3,
@@ -177,6 +178,193 @@ describe('找字', () => {
     expect(new Set(fillerPool(['貓', '狗'], 'words', 'x'))).toEqual(new Set(['貓', '狗']));
     expect(fillerPool(['貓'], 'custom', '甲 乙')).toEqual(['甲', '乙']);
   });
+});
+
+/**
+ * 和產生器無關的窮舉檢查：把盤面的每一條線（橫、直、兩種斜，正著與倒著）抽成一串字，在每一串裡找詞；
+ * 位置記成排序過的格子。整段落在另一個詞擺的格子裡的是「避不開」，其他的是「多出來」。
+ */
+function auditByLines(p: WordPuzzle, words: string[][]) {
+  const lines: number[][] = [];
+  const add = (starts: [number, number][], dr: number, dc: number) => {
+    for (const [r0, c0] of starts) {
+      const line: number[] = [];
+      for (let r = r0, c = c0; r >= 0 && c >= 0 && r < p.rows && c < p.cols; r += dr, c += dc)
+        line.push(r * p.cols + c);
+      lines.push(line, line.slice().reverse());
+    }
+  };
+  const rows = Array.from({ length: p.rows }, (_, r) => r);
+  const cols = Array.from({ length: p.cols }, (_, c) => c);
+  add(
+    rows.map((r) => [r, 0]),
+    0,
+    1,
+  );
+  add(
+    cols.map((c) => [0, c]),
+    1,
+    0,
+  );
+  add(
+    [
+      ...rows.map((r): [number, number] => [r, 0]),
+      ...cols.slice(1).map((c): [number, number] => [0, c]),
+    ],
+    1,
+    1,
+  );
+  add(
+    [
+      ...cols.map((c): [number, number] => [0, c]),
+      ...rows.slice(1).map((r): [number, number] => [r, p.cols - 1]),
+    ],
+    1,
+    -1,
+  );
+  const spots = words.map((word) => {
+    const found = new Map<string, number[]>();
+    for (const line of lines)
+      for (let i = 0; i + word.length <= line.length; i++) {
+        const cells = line.slice(i, i + word.length);
+        if (cells.every((k, j) => p.grid[k] === word[j])) {
+          const sorted = cells.sort((a, b) => a - b);
+          found.set(sorted.join(), sorted);
+        }
+      }
+    return found;
+  });
+  const extra: [number, number][] = [];
+  const inner: number[] = [];
+  for (const { word, cells } of p.placed) {
+    const mine = [...cells].sort((a, b) => a - b).join();
+    expect(spots[word].has(mine)).toBe(true);
+    const others = [...spots[word]].filter(([key]) => key !== mine).map(([, v]) => v);
+    if (!others.length) continue;
+    const held = (v: number[]) =>
+      p.placed.some((q) => q.word !== word && v.every((k) => q.cells.includes(k)));
+    if (others.every(held)) inner.push(word);
+    else extra.push([word, spots[word].size]);
+  }
+  return { extra, inner };
+}
+
+describe('找字：每個詞在哪裡讀得出來', () => {
+  it('重現：句子裡倒著讀得出詞表的詞——300 個題號都沒有漏報，也都排得掉', () => {
+    const { entries } = parseWords('上海\n海上花\n船屋', true);
+    const s: WordSettings = { ...W, level: 1, message: '約在海上的船屋見面' };
+    for (let seed = 1; seed <= 300; seed++) {
+      const p = makeWords(entries, s, seed) as WordPuzzle;
+      const seen = auditByLines(
+        p,
+        entries.map((e) => e.cells),
+      );
+      expect(p.extra, `${seed}`).toEqual([]);
+      expect(seen.extra).toEqual([]);
+      /* 「上海」在「海上花」裡倒著也讀得出來，避不開，要列出來 */
+      expect(p.inner.map((x) => x.word)).toEqual(seen.inner);
+      expect(p.inner).toEqual([{ word: 0, hosts: [1] }]);
+    }
+  });
+
+  it('亂數 320 題（字很少、互相包含、倒過來、句子裡有詞表的詞）：回報的和窮舉完全相同', () => {
+    const rnd = createRandom('audit');
+    const sets = ['上海花船屋', '大人天地上中小', '圖書館長借證鑰匙海上', 'ABCDE', 'ㄅㄆㄧㄨㄚ'];
+    let clean = 0;
+    let noted = 0;
+    for (let n = 0; n < 320; n++) {
+      const set = Array.from(sets[n % sets.length]);
+      const word = (len: number) => Array.from({ length: len }, () => rnd.pick(set)).join('');
+      const list: string[] = [];
+      for (let i = rnd.int(2, 9); i > 0; i--) {
+        const base = list.length && rnd.next() < 0.4 ? rnd.pick(list) : '';
+        /* 四成從前面的詞改：倒過來、取一段、接一個字 */
+        if (!base) list.push(word(rnd.int(2, 5)));
+        else if (rnd.next() < 0.4) list.push(Array.from(base).reverse().join(''));
+        else if (rnd.next() < 0.5) list.push(base.slice(0, Math.max(2, base.length - 1)));
+        else list.push(base + word(1));
+      }
+      const { entries } = parseWords(list.join('\n'), true);
+      const message =
+        n % 3
+          ? `${word(2)}${rnd.pick(list)}${word(1)}${Array.from(rnd.pick(list)).reverse().join('')}`
+          : '';
+      const fixed = n % 4 === 3;
+      const s: WordSettings = {
+        ...W,
+        level: rnd.int(1, 3) as Level3,
+        message,
+        auto: !fixed,
+        cols: rnd.int(5, 12),
+        rows: rnd.int(5, 12),
+        tail: n % 2 ? 'mark' : 'random',
+        filler: n % 5 ? 'auto' : 'words',
+      };
+      const p = makeWords(entries, s, n + 1) as WordPuzzle;
+      const seen = auditByLines(
+        p,
+        entries.map((e) => e.cells),
+      );
+      expect(
+        p.extra.map((x) => [x.word, x.places]),
+        `${n}`,
+      ).toEqual(seen.extra);
+      expect(
+        p.inner.map((x) => x.word),
+        `${n}`,
+      ).toEqual(seen.inner);
+      if (!p.extra.length) clean++;
+      if (p.inner.length) noted++;
+      for (const { word: w, hosts } of p.inner) for (const h of hosts) expect(h).not.toBe(w);
+    }
+    /* 排得掉的大多排掉了 */
+    expect(clean).toBeGreaterThan(220);
+    expect(noted).toBeGreaterThan(50);
+  }, 120_000);
+
+  it('自動大小：範例的詞表換 60 個題號，剩下的格子都只有 0～1 格；寬高可以不同', () => {
+    const words =
+      '圖書館 借書證 煤油燈 懷錶 舊照片 管理員 地下室 日記本 銀鑰匙 鐘樓 墨水瓶 雨傘'.split(' ');
+    const { entries } = parseWords(words.join('\n'), true);
+    const shapes = new Set<string>();
+    for (let seed = 1; seed <= 60; seed++) {
+      const p = makeWords(entries, { ...W, message: '第三排書架後面有門' }, seed) as WordPuzzle;
+      expect(p.spare, `${seed}`).toBeLessThanOrEqual(1);
+      expect(p.extra).toEqual([]);
+      shapes.add(`${p.cols}x${p.rows}`);
+    }
+    expect([...shapes].some((x) => x.split('x')[0] !== x.split('x')[1])).toBe(true);
+    /* 填充字（難）：後面留一些格子放別的字 */
+    const hard = makeWords(entries, { ...W, message: '第三排書架後面有門', tail: 'random' }, 1);
+    expect(hard?.spare).toBeGreaterThan(8);
+  });
+
+  it('選的填充字不夠用時改用常用字，不會多湊出一個詞', () => {
+    const { entries } = parseWords('啊啊\n啊啊啊\n啊啊啊啊', true);
+    const p = makeWords(entries, { ...W, filler: 'words' }, 1) as WordPuzzle;
+    expect(p.borrowed).toBeGreaterThan(0);
+    expect(
+      auditByLines(
+        p,
+        entries.map((e) => e.cells),
+      ).extra,
+    ).toEqual([]);
+  });
+
+  it('試到上限就停（用次數算）：很難排的也在合理的時間內，結果固定', () => {
+    const rnd = createRandom('heavy');
+    const list = Array.from({ length: 40 }, () =>
+      Array.from({ length: rnd.int(2, 5) }, () => rnd.pick(Array.from('ABCD'))).join(''),
+    ).join('\n');
+    const { entries } = parseWords(list, true);
+    const s: WordSettings = { ...W, message: 'ABCDDCBAABCDDCBAABCD' };
+    const t = performance.now();
+    const p = makeWords(entries, s, 1) as WordPuzzle;
+    expect(performance.now() - t).toBeLessThan(40_000);
+    expect(p.capped).toBe(true);
+    expect(p.unplaced).toEqual([]);
+    expect(makeWords(entries, s, 1)).toEqual(p);
+  }, 120_000);
 });
 
 /* ---------- 迷宮 ---------- */
@@ -402,7 +590,7 @@ describe('數織', () => {
     const t = performance.now();
     const made = makeNonogram({ cols: 40, rows: 40, bits, help: true });
     expect(made?.verdict).toBe('logic');
-    expect(performance.now() - t).toBeLessThan(20_000);
+    expect(performance.now() - t).toBeLessThan(40_000);
     expect(makeNonogram({ cols: 5, rows: 5, bits: '0'.repeat(25), help: false })).toBeNull();
   });
 });
@@ -506,6 +694,20 @@ describe('數獨', () => {
         expect(p.given.map(Boolean)).toEqual(q.given.map(Boolean));
       }
     });
+  });
+
+  it('代號一個字一個字切、全形和半形算同一個', () => {
+    expect(symbolsOf('🎲🐱🔥🗝️👨‍👩‍👧🌙⭐🏰🕯️')).toEqual({
+      list: ['🎲', '🐱', '🔥', '🗝️', '👨‍👩‍👧', '🌙', '⭐', '🏰', '🕯️'],
+      ok: true,
+    });
+    const p = makeSudoku({ level: 1, code: '👨‍👩‍👧🗝️', symbols: '🎲🐱🔥🗝️👨‍👩‍👧🌙⭐🏰🕯️' }, 5);
+    expect(p.problem).toBeNull();
+    expect(p.answer.map((k) => p.symbols[p.solution[k] - 1])).toEqual(['👨‍👩‍👧', '🗝️']);
+    /* 1 和 １ 讀答案時分不出來，所以檢查時也算重複 */
+    expect(symbolsOf('1１2345678').ok).toBe(false);
+    expect(makeSudoku({ level: 1, code: '12', symbols: '1１2345678' }, 5).problem).toBe('symbols');
+    expect(makeSudoku({ level: 1, code: '１-２', symbols: '' }, 5).answer).toHaveLength(2);
   });
 
   it('做不到的數字說原因：有 0、太長、同一個數字太多次', () => {

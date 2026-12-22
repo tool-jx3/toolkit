@@ -17,9 +17,10 @@ export interface PlayerConfig {
   /** 加密的文字（沒有寫、或瀏覽器不能加密時 null） */
   lock: SealedText | null;
   text: (typeof S)['html'];
-  /** 找字：每一格的字、每個詞的雜湊 */
+  /** 找字：每一格的字、每個詞的雜湊、每個詞擺在哪裡的雜湊 */
   grid?: string[];
   words?: number[];
+  spots?: number[];
   hidden?: boolean;
   /** 迷宮：打通的邊、入口與出口、每一格的字 */
   open?: number[];
@@ -96,6 +97,7 @@ export function mountPuzzle(root: HTMLElement, cfg: PlayerConfig): void {
   const wordsGame = (): Game => {
     const grid = cfg.grid as string[];
     const want = cfg.words as number[];
+    const spots = cfg.spots as number[];
     const items = root.querySelectorAll('[data-pz-word]');
     let found: Record<string, number[]> = {};
     let from = -1;
@@ -128,18 +130,30 @@ export function mountPuzzle(root: HTMLElement, cfg: PlayerConfig): void {
     };
     const textOf = (cells: number[]): string => cells.map((k) => grid[k]).join('');
     const count = (): number => Object.keys(found).length;
+    /* 只認擺好的那一處；從哪一頭圈都一樣 */
+    const isSpot = (i: number, list: number[]): boolean => {
+      const a = list[0];
+      const z = list[list.length - 1];
+      return hash(`${textOf(list)}@${Math.min(a, z)}-${Math.max(a, z)}`) === spots[i];
+    };
     const check = (cells: number[]) => {
       if (cells.length < 2) return;
-      for (const list of [cells, cells.slice().reverse()]) {
-        const i = want.indexOf(hash(textOf(list)));
-        if (i < 0) continue;
-        if (!found[i]) {
-          found[i] = list;
-          say.textContent = fill(T.found, { w: textOf(list) });
-        }
-        return;
-      }
-      say.textContent = T.noWord;
+      const names: string[] = [];
+      let other = '';
+      let known = false;
+      for (const list of [cells, cells.slice().reverse()])
+        want.forEach((h, i) => {
+          const word = textOf(list);
+          if (hash(word) !== h) return;
+          if (!isSpot(i, list)) other = other || word;
+          else if (found[i]) known = true;
+          else {
+            found[i] = list;
+            names.push(word);
+          }
+        });
+      if (names.length) say.textContent = fill(T.found, { w: names.join('」「') });
+      else if (!known) say.textContent = other ? fill(T.elsewhere, { w: other }) : T.noWord;
     };
     return {
       save: () => found,
@@ -147,7 +161,13 @@ export function mountPuzzle(root: HTMLElement, cfg: PlayerConfig): void {
         const o = (v || {}) as Record<string, number[]>;
         want.forEach((h, i) => {
           const cells = o[i];
-          if (Array.isArray(cells) && cells.every((k) => grid[k]) && hash(textOf(cells)) === h)
+          if (
+            Array.isArray(cells) &&
+            cells.length > 1 &&
+            cells.every((k) => grid[k]) &&
+            hash(textOf(cells)) === h &&
+            isSpot(i, cells)
+          )
             found[i] = cells;
         });
       },
@@ -636,14 +656,23 @@ export function mountPuzzle(root: HTMLElement, cfg: PlayerConfig): void {
   board.addEventListener('contextmenu', (e) => {
     e.preventDefault();
   });
-  board.addEventListener('keydown', (e) => {
+  /* 焦點在題目上時全部的鍵；在旁邊的按鈕（數字、筆記、塗滿…）上時，方向鍵與數字也照樣作用（空白與 Enter 留給按鈕） */
+  root.addEventListener('keydown', (e) => {
     if (solved || e.ctrlKey || e.metaKey || e.altKey) return;
+    const onBoard = board.contains(e.target as Node);
+    if (!onBoard && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) return;
     const before = say.textContent;
     if (!game.key(e)) return;
     e.preventDefault();
     refresh();
     /* 這一步沒有別的訊息時，念目前的格子 */
     if (!solved && say.textContent === before) say.textContent = game.tell();
+  });
+
+  /* 用滑鼠、手指按了旁邊的按鈕：焦點回到題目，可以接著用鍵盤（有的瀏覽器按按鈕不會給它焦點） */
+  root.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('[data-pz-key],[data-pz-mode],[data-pz="note"]');
+    if (b && e.detail > 0) (board as unknown as HTMLElement).focus({ preventScroll: true });
   });
 
   /* 重新開始：按兩次才清（免得誤按） */
