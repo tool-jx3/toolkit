@@ -15,6 +15,7 @@ export {
   type FontChoiceInput,
   pickFontChoice,
 } from './choices';
+export { missingGlyphs } from './coverage';
 export {
   extractTtcFace,
   type FontNames,

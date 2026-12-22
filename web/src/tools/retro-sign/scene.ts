@@ -1,0 +1,209 @@
+/**
+ * 把招牌、牆、時間與燈組成一張圖。
+ * 先把每一層畫好（材質、老化，和時間無關），再依時間算光：每一層的顏色 × 照到它的光；燈忽明忽暗時只重算光。
+ */
+import { makeCanvas } from '@/core/image';
+import { enamel } from './draw/enamel';
+import type { Circuit, Glow, Job, Lit, Made, Piece } from './draw/job';
+import {
+  type Box,
+  type Canvas,
+  context,
+  sameSheet,
+  type Sheet,
+  shadowOf,
+  sheet,
+  spread,
+  stamp,
+} from './draw/kit';
+import { lightbox } from './draw/lightbox';
+import { fillAmbient, HOURS } from './draw/light';
+import { neon } from './draw/neon';
+import { side } from './draw/side';
+import { drawWall, STRIP } from './draw/wall';
+import type { Doc, Kind, Wear } from './model';
+import { wearsOf } from './model';
+import type { Letters } from './text';
+
+const PAINTERS: Partial<Record<Kind, (job: Job) => Piece>> = { enamel, lightbox, side, neon };
+
+/** 100% 時長邊幾 px */
+export const LONG_SIDE = 1600;
+
+/** 每種痕跡從多舊開始出現、到 100 時多重 */
+const STARTS: Record<Wear, number> = {
+  fade: 0.03,
+  stain: 0.05,
+  yellow: 0.05,
+  rust: 0.08,
+  chip: 0.1,
+  crack: 0.3,
+  patch: 0.4,
+  hole: 0.5,
+};
+
+export function wearAt(doc: Doc, id: Wear): number {
+  if (doc.without.includes(id) || !wearsOf(doc).includes(id)) return 0;
+  const a = STARTS[id];
+  const t = (doc.age / 100 - a) / (1 - a);
+  return t <= 0 ? 0 : Math.min(1, t);
+}
+
+export interface ScenePlan {
+  doc: Doc;
+  piece: Piece;
+  /** 畫面的範圍（單位） */
+  area: Box;
+  /** 100% 時的大小（px） */
+  width: number;
+  height: number;
+  /** 每單位幾 px（100% 時） */
+  unit: number;
+  remake: (k: number) => Piece;
+}
+
+export function planScene(doc: Doc, name: Letters, small: Letters): ScenePlan {
+  const job: Job = {
+    doc,
+    k: 1,
+    text: { name: doc.name, sub: doc.sub, notes: doc.notes, icon: doc.icon },
+    name,
+    small,
+    seed: doc.seed,
+    wear: (id) => wearAt(doc, id),
+  };
+  const paint = PAINTERS[doc.kind] ?? enamel;
+  const piece = paint(job);
+  const b = piece.bounds;
+  const span = Math.min(b.w, b.h);
+  const room =
+    doc.wall === 'none'
+      ? Math.max(6, piece.reach)
+      : 30 + (doc.margin / 100) * Math.max(320, span * 0.8);
+  const area: Box = { x: b.x - room, y: b.y - room, w: b.w + room * 2, h: b.h + room * 2 };
+  if (piece.side && doc.wall !== 'none') {
+    /* 牆那一條的寬度固定，另一邊照留白 */
+    area.w = b.w + room + STRIP;
+    if (piece.side.toward === 'right') area.x = b.x - STRIP;
+  }
+  const unit = LONG_SIDE / Math.max(area.w, area.h);
+  return {
+    doc,
+    piece,
+    area,
+    width: Math.round(area.w * unit),
+    height: Math.round(area.h * unit),
+    unit,
+    remake: (k) => paint({ ...job, k }),
+  };
+}
+
+export interface Scene {
+  plan: ScenePlan;
+  k: number;
+  made: Made;
+  glow: Glow | null;
+  wall: Sheet | null;
+  /** 落在牆上的影子 */
+  shade: Sheet | null;
+  w: number;
+  h: number;
+}
+
+/** 燈分成幾組：亮著的一組（0），忽明忽暗的每一盞自己一組（編號＋1） */
+export function circuitsOf(doc: Doc): Circuit[] {
+  const odd = Object.keys(doc.lamps).map(Number);
+  return [
+    { id: 0, has: (lamp) => !odd.includes(lamp) },
+    ...odd
+      .filter((n) => doc.lamps[n] === 'flicker')
+      .map((n) => ({ id: n + 1, has: (lamp: number) => lamp === n })),
+  ];
+}
+
+/** 畫好每一層（慢的部分；時間、燈改了不用重做，影子的方向除外） */
+export function buildScene(plan: ScenePlan, scale: number): Scene {
+  const k = plan.unit * scale;
+  const made = plan.remake(k).make();
+  const wall = plan.doc.wall === 'none' ? null : drawWall(plan, k);
+  return {
+    plan,
+    k,
+    made,
+    glow: made.light?.(circuitsOf(plan.doc)) ?? null,
+    wall,
+    shade: wall ? castShadows(plan, made, k) : null,
+    w: Math.round(plan.width * scale),
+    h: Math.round(plan.height * scale),
+  };
+}
+
+function castShadows(plan: ScenePlan, made: Made, k: number): Sheet {
+  const hour = HOURS[plan.doc.time];
+  const out = sheet(plan.area, Math.min(k, 0.6), false);
+  for (const p of made.parts)
+    if (p.lift > 0)
+      spread(
+        out,
+        shadowOf(p.art, 3 + p.lift * 0.75, p.lift * hour.dx, p.lift * hour.dy, hour.shadow),
+      );
+  return out;
+}
+
+/** 每一組燈的亮度（0～1） */
+export type Levels = (circuit: number) => number;
+
+/** 整張圖的畫布：大小剛好是 w × h（圖層的邊緣對到整數像素，可能差 1 px） */
+function frame(scene: Scene): Sheet {
+  const s = sheet(scene.plan.area, scene.k, false);
+  if (s.w === scene.w && s.h === scene.h) return s;
+  const canvas = makeCanvas(scene.w, scene.h);
+  const ctx = context(canvas);
+  ctx.setTransform(s.k, 0, 0, s.k, -s.px, -s.py);
+  return { ...s, canvas, ctx, w: scene.w, h: scene.h };
+}
+
+/** 畫一格：回傳整張圖（背景透明或有牆） */
+export function paintFrame(scene: Scene, levels: Levels): Canvas {
+  const { plan, made, glow, wall, shade: dark } = scene;
+  const { doc, area } = plan;
+  const hour = HOURS[doc.time];
+  const out = frame(scene);
+  const soft = Math.min(scene.k, 0.35);
+  const on = (l: Lit) => hour.lamp * levels(l.circuit);
+  const halos = (glow?.halos ?? []).filter((l) => on(l) > 0);
+  const add = (to: Sheet, lits: readonly Lit[], mode: GlobalCompositeOperation, f = 1) => {
+    for (const l of lits) if (on(l) > 0) spread(to, l.art, mode, on(l) * f);
+  };
+
+  if (wall) {
+    stamp(out, wall);
+    const l = sheet(area, soft, false);
+    fillAmbient(l.ctx, area, doc.time);
+    if (dark) spread(l, dark);
+    add(l, halos, 'lighter');
+    spread(out, l, 'multiply');
+  } else add(out, halos, 'source-over');
+
+  made.parts.forEach((p, i) => {
+    const tmp = sameSheet(p.art, false);
+    stamp(tmp, p.art);
+    const l = sheet(area, soft, false);
+    fillAmbient(l.ctx, area, doc.time);
+    const inside = glow?.through?.part === i ? glow.through.lits : [];
+    add(l, halos, 'lighter', 0.6);
+    if (inside.length) {
+      const m = sameSheet(p.art, false);
+      spread(m, l);
+      add(m, inside, 'lighter');
+      stamp(tmp, m, 'multiply');
+    } else spread(tmp, l, 'multiply');
+    stamp(tmp, p.art, 'destination-in');
+    if (glow?.over?.part === i)
+      for (const o of glow.over.lits) if (on(o) > 0) stamp(tmp, o.art, 'source-over', on(o));
+    stamp(out, tmp);
+  });
+  /* 鏡頭看到的光暈：亮的地方往外暈開 */
+  add(out, halos, wall ? 'screen' : 'source-atop', wall ? 0.42 : 0.22);
+  return out.canvas;
+}
