@@ -141,9 +141,16 @@ function unquoteCell(s: string, at: number): { text: string; end: number } | nul
   }
 }
 
-/** 物件外面的文字裡是不是還有角色資料：略過多的收尾括號之後，還有「"鍵":」或「}」（這個物件提早收尾了） */
+/** 文字裡有沒有角色剪貼簿 JSON 的開頭（試算表的一格引號變兩個也算）；分辨聊天面板的文字、提醒讀不懂的角色資料用 */
+export const mentionsCharacter = (text: string): boolean =>
+  /"kind"{1,2}\s*:\s*"{1,2}character"/.test(text);
+
+/** 去掉最後的「"名字":」：外面用名字包起來的角色（`"甲": {…}`），名字不是角色資料 */
+const dropWrapper = (before: string): string => before.replace(/"[^"\n]*"\s*:\s*$/, '');
+
+/** 物件外面的文字裡是不是還有角色資料：略過開頭的括號與逗號之後，還有「"鍵":」或「}」（這個物件提早收尾了） */
 function hasLeftover(outside: string): boolean {
-  const t = outside.replace(/^[\s}\]]+/, '');
+  const t = outside.replace(/^[\s[\]},]+/, '');
   return t.includes('}') || /"[^"\n]*"\s*:/.test(t);
 }
 
@@ -152,16 +159,16 @@ interface Read {
   fixes: Set<JsonFix>;
 }
 
-/** 補過空的格子時，同一行緊接著的清單或文字是被多的 `}` 擠出來的值（`"params":}}[{…`） */
+/** 補過空的格子時，同一行緊接著的清單、物件或文字是被多的 `}` 擠出來的值（`"params":}}[{…`、`"params":}},[{…`） */
 const isPushedOut = (after: string, fixes: Set<JsonFix>): boolean =>
-  fixes.has('empty') && /^[}\] \t]*(\[|"[^\s"])/.test(after);
+  fixes.has('empty') && /^[}\] \t]*(,?[ \t]*(\[|\{\s*")|"[^\s"])/.test(after);
 
 /**
  * `data` 外面還有別的欄位：剪貼簿 JSON 只有 kind 與 data，多的是 `data` 提早收尾（多了一個 `}`）漏出來的。
- * 只看修過的、或外面還有多的收尾括號的；本來就合法的照原樣。
+ * 只看修過的、或外面還有多的 `}` 的；本來就合法的照原樣。
  */
 function hasSpilled({ value, fixes }: Read, outside: string): boolean {
-  if (!fixes.size && !/[}\]]/.test(outside)) return false;
+  if (!fixes.size && !outside.includes('}')) return false;
   if (typeof value !== 'object' || value === null) return false;
   const { kind: _kind, data, ...others } = value as Record<string, unknown>;
   return typeof data === 'object' && data !== null && Object.keys(others).length > 0;
@@ -213,11 +220,15 @@ export function jsonObjectsIn(text: string): JsonObjects {
   const pieces = [...piecesOf(text)];
   pieces.forEach(({ read, start, end, rest }, i) => {
     const next = pieces[i + 1]?.start ?? text.length;
-    const outside = rest + text.slice(end, next);
+    const between = rest + text.slice(end, next);
+    /* 下一個角色的名字（`"乙": {…}`）不算；下一個不是角色時，連它一起是這個角色漏出來的欄位 */
+    const follower = text.slice(next, pieces[i + 1]?.end);
+    const isNext = mentionsCharacter(follower);
+    const outside = isNext ? dropWrapper(between) : between;
     const lost =
       !read ||
       hasLeftover(outside) ||
-      isPushedOut(outside, read.fixes) ||
+      isPushedOut(isNext ? outside : outside + follower, read.fixes) ||
       hasSpilled(read, outside);
     if (read && !lost) out.objects.push({ value: read.value, fixes: inOrder(read.fixes) });
     else out.broken.push(text.slice(start, next));
@@ -228,8 +239,8 @@ export function jsonObjectsIn(text: string): JsonObjects {
 const hasText = (s: string): boolean => skipSpace(s, 0) < s.length;
 
 /**
- * 整段文字當一份 JSON 讀；讀不了時修補再讀一次（裡面剛好一個物件、外面沒有別的資料才算；陣列包起來的不算，
- * 和正常的陣列一樣）。還是讀不了時 null
+ * 整段文字當一份 JSON 讀；讀不了時修補再讀一次（裡面剛好一個物件、外面沒有別的欄位才算；外面只剩逗號、括號、
+ * 說明文字，或用名字包起來的照讀）。還是讀不了時 null
  */
 export function parseJsonRepaired(text: string): RepairedJson | null {
   try {
@@ -244,9 +255,7 @@ export function parseJsonRepaired(text: string): RepairedJson | null {
   const lead = text.slice(0, only.start);
   const before = fixes.has('quotes') ? lead.replace(/"[ \t\r\n]*$/, '') : lead;
   const after = only.rest + text.slice(only.end);
-  /* 陣列的一段：前面是「[」、後面接著逗號 */
-  if (/\[\s*$/.test(before) || /^[\s}\]]*,/.test(after)) return null;
-  if (hasLeftover(before) || hasLeftover(after)) return null;
+  if (hasLeftover(dropWrapper(before)) || hasLeftover(after)) return null;
   if (isPushedOut(after, fixes) || hasSpilled(only.read, after)) return null;
   if (hasText(before) || hasText(after)) fixes.add('around');
   return { value, fixes: inOrder(fixes) };

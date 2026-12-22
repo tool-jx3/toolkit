@@ -260,10 +260,6 @@ export type CharacterClipboardResult =
     }
   | { ok: false; error: CharacterClipboardError };
 
-/** 文字裡有沒有角色剪貼簿 JSON 的開頭（試算表的一格引號變兩個也算）；分辨聊天面板的文字、提醒讀不懂的角色資料用 */
-export const mentionsCharacter = (text: string): boolean =>
-  /"kind"{1,2}\s*:\s*"{1,2}character"/.test(text);
-
 /** 讀角色剪貼簿 JSON（文字由工具依錯誤種類自訂）；不是合法的 JSON 時先修補再讀，修成角色資料才算 */
 export function parseCharacterClipboard(text: string): CharacterClipboardResult {
   const read = parseJsonRepaired(text);

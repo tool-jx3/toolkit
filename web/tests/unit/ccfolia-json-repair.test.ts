@@ -172,19 +172,48 @@ describe('修補', () => {
       '{"kind":"character","data":{"name":"A","status":[{"label":"HP","value":}10,"max":12}],"memo":"x"}}',
       /* 兩項之間少了 },{：同一個物件裡的鍵重複，前一項會被蓋掉 */
       '{"kind":"character","data":{"name":"A\n","status":[{"label":"HP","value":1,"max":2,"label":"MP","value":3,"max":4}]}}',
-      /* 前面有鍵值；陣列包起來的（正常的陣列也不收） */
+      /* 前面有鍵值；外面包的名字前後還有別的欄位；陣列裡有兩個角色（後一個壞掉、沒有收尾也算） */
       `"memo":"重要備註",${head}`,
+      `"memo":"重要備註","林晴": ${head}`,
+      `"林晴": ${head},"memo":"重要備註"`,
       `[${head},${head},]`,
-      `[${head},]`,
-      `[${head},"重要備註",]`,
-      `[${head.slice(0, -2)},}}]`,
+      `[${head},${head.slice(0, -1)}`,
+      `"甲": ${head},\n"乙": ${head}`,
       /* 試算表的一格 */
       cell(`${head},"commands":"CC<=60 【目星】"}}`),
     ])
       expect(parseCharacterClipboard(bad), bad).toEqual({ ok: false, error: 'syntax' });
-    /* 只多了括號、說明文字的照舊 */
-    for (const good of [`${head}}}`, `${head} ]`, `角色「林晴」：${head}（貼到 CCFOLIA）`])
-      expect(ok(good).character.name, good).toBe('林晴');
+  });
+
+  it('外面只剩逗號、括號、說明文字，或只有一個角色的陣列、名字包起來的：照讀', () => {
+    const head = '{"kind":"character","data":{"name":"林晴","initiative":65}}';
+    for (const good of [
+      `${head}}}`,
+      `${head} ]`,
+      `角色「林晴」：${head}（貼到 CCFOLIA）`,
+      /* 試算表公式結尾的逗號；從陣列裡切出來的一段 */
+      `${head},`,
+      `${head} ,\n`,
+      `${head}},}`,
+      `},\n${head},`,
+      `${cell(head)},`,
+      cell(`${head},`),
+      `[${head},]`,
+      `[${head}`,
+      `[ ${head}`,
+      `[\n  ${head},\n]`,
+      `[${head.slice(0, -2)},}}]`,
+      `[${head},"說明",]`,
+      `${head} , 說明文字`,
+      /* 外面包一層名字 */
+      `"林晴": ${head}`,
+      `"林晴" : ${head},`,
+      `, "林晴": ${head}}`,
+    ]) {
+      const r = ok(good);
+      expect(r.raw, good).toEqual({ name: '林晴', initiative: 65 });
+      expect(r.repairs, good).toContain('around');
+    }
   });
 
   it('很長的文字也很快（一次掃過）', () => {
@@ -231,6 +260,36 @@ describe('一段文字裡的好幾個物件', () => {
     expect(ok(`角色：${spilled}`).character.name).toBe('A');
   });
 
+  it('外面包著名字的角色一個接一個：每個都讀；名字後面不是角色的算漏出來的欄位', () => {
+    const one = (name: string) => `{"kind":"character","data":{"name":"${name}"}}`;
+    const names = (text: string) => readSheetExport(text).pieces.map((p) => p.name);
+    for (const [text, broken] of [
+      [`"甲": ${one('甲')},\n"乙": ${one('乙')}`, false],
+      [`"甲": ${one('甲')}, "乙": ${one('乙').replace('"乙"', '"乙",')},`, false],
+      [`[${one('甲')},${one('乙')},]`, false],
+      [`${one('甲')},\n${one('乙')},`, false],
+      [`"甲": ${one('甲')},\n"乙": ${one('乙')},\n"丙": ${one('丙').slice(0, -1)}`, true],
+    ] as const) {
+      expect(names(text), text).toEqual(['甲', '乙']);
+      expect(readSheetExport(text).broken, text).toBe(broken);
+    }
+    /* 多一個 }：後面的欄位剛好是物件，也不能當成名字 */
+    const spilled = `${one('甲')},"custom":{"a":1},"memo":"重要備註"}}\n${one('乙')}`;
+    expect(names(spilled)).toEqual(['乙']);
+    expect(readSheetExport(spilled).broken).toBe(true);
+    /* 清單、物件被擠到外面，中間有逗號也一樣 */
+    for (const pushed of [
+      '{"kind":"character","data":{"name":"甲","params":}},[{"label":"STR"}]}}',
+      '{"kind":"character","data":{"name":"甲","custom":}}{"a":1},"memo":"重要備註"}}',
+      '{"kind":"character","data":{"name":"甲","custom":}}, {"a":1},"memo":"重要備註"}}',
+    ])
+      expect(readSheetExport(pushed), pushed).toMatchObject({ pieces: [], broken: true });
+    /* 有空格子的角色後面緊接著下一個角色：照讀 */
+    const blank = one('甲').replace('}}', ',"initiative":}}');
+    expect(names(`${blank},${one('乙')}`)).toEqual(['甲', '乙']);
+    expect(names(`${blank}${one('乙')}`)).toEqual(['甲', '乙']);
+  });
+
   it('試算表的一欄：每格一個', () => {
     const text = [cell('{"a":"1\n2"}'), cell('{"a":,}')].join('\r\n');
     expect(jsonObjectsIn(text).objects).toEqual([
@@ -249,12 +308,8 @@ it('說明修了什麼（照固定的順序、不重複）', () => {
   );
 });
 
-it('隨便多打或少打括號、引號、逗號：讀得成的一定沒有少資料（固定的亂數）', () => {
-  let seed = 11;
-  const rnd = (n: number) => {
-    seed = (seed * 48271) % 2147483647;
-    return seed % n;
-  };
+describe('多打或少打括號、逗號：不可以默默少掉資料', () => {
+  /** 每一段文字都不一樣，少了哪一段一看就知道 */
   const T = Array.from({ length: 10 }, (_, i) => `〈${i}〉`);
   const data = {
     name: T[0],
@@ -270,35 +325,72 @@ it('隨便多打或少打括號、引號、逗號：讀得成的一定沒有少�
     commands: `${T[8]}\n${T[9]}`,
   };
   const one = JSON.stringify({ kind: 'character', data });
-  const keys = [...new Set(one.match(/"[a-z]+"(?=:)/g))];
-  const count = (t: string, k: string) => t.split(k).length;
-  let read = 0;
-  for (const base of [one, JSON.stringify(JSON.parse(one), null, 2), one.replaceAll('\\n', '\n')])
-    for (let i = 0; i < 3000; i++) {
-      let t = base;
-      for (let j = 0; j <= rnd(2); j++) {
-        const at = rnd(t.length + 1);
-        const add = ['}', ']', '{', '[', ',', '"', '}}', ']}', ':', '},', ''][rnd(11)];
-        t = t.slice(0, at) + add + t.slice(add ? at : at + 1);
-      }
-      /* 還是合法的、鍵被改到的不看 */
-      try {
-        JSON.parse(t);
-        continue;
-      } catch {
-        if (keys.some((k) => count(t, k) !== count(base, k))) continue;
-      }
-      const have = T.filter((x) => t.includes(x));
-      const lost = (v: unknown) => have.filter((x) => !JSON.stringify(v).includes(x));
-      const clip = parseCharacterClipboard(t);
-      if (clip.ok) read++;
-      expect(clip.ok ? lost(clip.raw) : [], t).toEqual([]);
-      const batch = readSheetExport(t);
-      expect(batch.pieces.length && !batch.broken ? lost(batch.pieces) : [], t).toEqual([]);
-      const npc = ccfRead(t);
-      expect(npc ? lost(npc.data) : [], t).toEqual([]);
+  /** 一行、縮排、文字裡直接換行 */
+  const bases = [one, JSON.stringify(JSON.parse(one), null, 2), one.replaceAll('\\n', '\n')];
+  const isJson = (t: string) => {
+    try {
+      JSON.parse(t);
+      return true;
+    } catch {
+      return false;
     }
-  expect(read).toBeGreaterThan(300);
+  };
+  /** 貼上的內容裡有、讀到的（而且沒有提醒）卻沒有的；回傳有沒有讀成功 */
+  const check = (t: string): boolean => {
+    const have = T.filter((x) => t.includes(x));
+    const lost = (v: unknown) => have.filter((x) => !JSON.stringify(v).includes(x));
+    const clip = parseCharacterClipboard(t);
+    expect(clip.ok ? lost(clip.raw) : [], t).toEqual([]);
+    const batch = readSheetExport(t);
+    expect(batch.pieces.length && !batch.broken ? lost(batch.pieces) : [], t).toEqual([]);
+    const npc = ccfRead(t);
+    expect(npc ? lost(npc.data) : [], t).toEqual([]);
+    return clip.ok;
+  };
+
+  it('單一處：每個位置插入、刪掉一個括號或逗號，讀得成的都沒有少資料', () => {
+    let read = 0;
+    for (const base of bases)
+      for (let at = 0, inText = false; at <= base.length; at++) {
+        if (!inText)
+          for (const add of ['}', ']', '{', '[', ',', '}}', ']}', '},', '}},', ''])
+            for (const wrap of [(x: string) => x, cell]) {
+              const t = base.slice(0, at) + add + base.slice(add ? at : at + 1);
+              if (add || '{}[],'.includes(base[at] ?? ' ')) read += Number(check(wrap(t)));
+            }
+        if (base[at] === '"') inText = !inText;
+      }
+    expect(read).toBeGreaterThan(100);
+  });
+
+  it('隨便改一兩處，連引號也改（固定的亂數；改完還是合法 JSON 的照原樣讀，不看）', () => {
+    let seed = 11;
+    const rnd = (n: number) => {
+      seed = (seed * 48271) % 2147483647;
+      return seed % n;
+    };
+    const keys = [...new Set(one.match(/"[a-z]+"(?=:)/g))];
+    const count = (t: string, k: string) => t.split(k).length;
+    let read = 0;
+    for (const base of bases)
+      for (let i = 0; i < 3000; i++) {
+        let t = base;
+        for (let j = 0; j <= rnd(2); j++) {
+          const at = rnd(t.length + 1);
+          const add = ['}', ']', '{', '[', ',', '"', '}}', ']}', ':', '},', ''][rnd(11)];
+          t = t.slice(0, at) + add + t.slice(add ? at : at + 1);
+        }
+        /* 鍵被改到的也不看 */
+        if (!isJson(t) && keys.every((k) => count(t, k) === count(base, k))) read += +check(t);
+      }
+    expect(read).toBeGreaterThan(300);
+  });
+
+  it('兩處一起錯、剛好變成合法的 JSON 時照原樣讀（少掉的欄位看不出來；已知的限制）', () => {
+    /* 名字後面多一個 }、最後少一個 } */
+    const text = '{"kind":"character","data":{"name":"林晴"},"memo":"重要備註"}';
+    expect(parseCharacterClipboard(text)).toMatchObject({ ok: true, raw: { name: '林晴' } });
+  });
 });
 
 describe('讀角色 JSON 的工具都用同一套修補', () => {
@@ -381,5 +473,47 @@ CC<=40 【閃避】",}}`;
     /* 前後多的文字照舊能讀、不另外說明；後面還有欄位時不讀 */
     expect(ccfRead(`棋子：${good}。`)).toEqual({ data: JSON.parse(good).data });
     expect(ccfRead(`${good},"memo":"重要備註"`)).toBeNull();
+  });
+
+  it('劇本編輯器：2026-12-22 改用共用的修補之前讀得到的常見寫法都還讀得到、結果相同', () => {
+    const { data } = JSON.parse(good);
+    const only = JSON.stringify(data);
+    /* 固定的表：改之前是「照原樣讀，不行就讀第一個 { 到最後一個 }」，下面每一種都讀得到 */
+    for (const [before, after] of [
+      ['', ''],
+      ['\uFEFF', '\n'],
+      ['', ','],
+      ['', ' ,\n'],
+      ['', '，'],
+      ['', ';'],
+      ['', '。'],
+      ['', ' 以上'],
+      ['', ' , 說明文字'],
+      ['', ']'],
+      ['', '],'],
+      ['', '"'],
+      ['角色：', ''],
+      ['角色「林晴」：\n', '\n（貼到 CCFOLIA）'],
+      ['[角色] ', ''],
+      ['[1] ', ' , 下一個'],
+      ['(', ')'],
+      ['"', '"'],
+      ['```json\n', '\n```'],
+      ['const npc = ', ';'],
+      ['} ', ''],
+      ['},\n', ','],
+      ['[', ''],
+      ['[ ', ''],
+      ['[', ',]'],
+      ['[\n  ', ',\n]\n'],
+      ['["說明", ', ',]'],
+      ['"林晴": ', ''],
+      ['"林晴" : ', ','],
+      ['data: ', ''],
+    ])
+      for (const json of [good, only, JSON.stringify(JSON.parse(good), null, 2)]) {
+        const text = before + json + after;
+        expect(ccfRead(text), text).toEqual({ data });
+      }
   });
 });
