@@ -21,6 +21,7 @@ import {
   sheet,
   spread,
   stamp,
+  toEmission,
 } from './kit';
 import { drawBolt, type Spot, weatherMetal } from './metal';
 import { grain, rand } from './noise';
@@ -338,19 +339,7 @@ export function boxHalos(face: Sheet, lits: readonly Lit[], area: Box, k: number
     );
     spread(lit, face);
     spread(lit, l.art, 'multiply');
-    /* 亮度當作不透明度：暗的地方不發光 */
-    const img = lit.ctx.getImageData(0, 0, lit.w, lit.h);
-    for (let p = 0; p < img.data.length; p += 4) {
-      const v = Math.max(img.data[p], img.data[p + 1], img.data[p + 2]);
-      if (v > 0) {
-        const f = 255 / v;
-        img.data[p] *= f;
-        img.data[p + 1] *= f;
-        img.data[p + 2] *= f;
-      }
-      img.data[p + 3] = v;
-    }
-    lit.ctx.putImageData(img, 0, 0);
+    toEmission(lit);
     return {
       circuit: l.circuit,
       art: halo(

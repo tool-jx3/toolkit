@@ -19,6 +19,8 @@ import {
   rgbCss,
   type Sheet,
   sheet,
+  spread,
+  toEmission,
 } from './kit';
 import { grain } from './noise';
 
@@ -433,15 +435,18 @@ export function lantern(job: Job): Piece {
                 r.hot.h / job.k,
               );
             lits.push({ circuit: c.id, art: hot });
+            const source = sheet(plan.bounds, Math.min(job.k, 0.3));
+            spread(source, hot);
+            toEmission(source);
             halos.push({
               circuit: c.id,
               art: halo(
-                [hot],
+                [source],
                 inset(plan.bounds, -reach),
                 [
-                  { r: 26, gain: 0.34 },
-                  { r: 80, gain: 0.5 },
-                  { r: 170, gain: 0.75 },
+                  { r: 26, gain: 0.45 },
+                  { r: 80, gain: 0.7 },
+                  { r: 170, gain: 1 },
                 ],
                 job.k,
               ),

@@ -345,6 +345,39 @@ function relax({ points: p, closed }: Stroke, r: number): Stroke {
   return { points, closed };
 }
 
+/** 磨平之後，穿過去的線會離開交叉點一點：把接在別人身上的那一頭重新接到最近的線上 */
+function mend(lines: readonly Stroke[], reach: number): void {
+  for (const s of lines) {
+    if (s.closed || !s.free) continue;
+    s.free.forEach((free, tail) => {
+      if (free) return;
+      const at = tail ? s.points.length - 1 : 0;
+      const [x, y] = s.points[at];
+      let near = reach;
+      let to: Pt | null = null;
+      for (const o of lines) {
+        const p = o.closed ? [...o.points, o.points[0]] : o.points;
+        for (let i = 1; i < p.length; i++) {
+          /* 自己接自己時，不要接回這一頭旁邊的那幾段 */
+          if (o === s && Math.min(Math.abs(i - at), Math.abs(i - 1 - at)) < reach * 1.5) continue;
+          const [ax, ay] = p[i - 1];
+          const dx = p[i][0] - ax;
+          const dy = p[i][1] - ay;
+          const l = dx * dx + dy * dy;
+          const t = l > 0 ? Math.min(1, Math.max(0, ((x - ax) * dx + (y - ay) * dy) / l)) : 0;
+          const q: Pt = [ax + dx * t, ay + dy * t];
+          const d = Math.hypot(q[0] - x, q[1] - y);
+          if (d < near) {
+            near = d;
+            to = q;
+          }
+        }
+      }
+      if (to) s.points[at] = to;
+    });
+  }
+}
+
 /** 拿掉幾乎在直線上的點 */
 export function simplify(p: readonly Pt[], limit: number): Pt[] {
   if (p.length < 3) return [...p];
@@ -460,8 +493,12 @@ export function centreLines(bmp: Bitmap): Stroke[] {
     const iy = Math.round(y);
     return ix >= 0 && iy >= 0 && ix < w && iy < h && data[iy * w + ix] === 1;
   };
-  const lines = thread(net, width)
-    .map((s) => ({ ...relax(s, Math.max(2, Math.round(width * 0.4))), free: s.free }))
+  const smooth = thread(net, width).map((s) => ({
+    ...relax(s, Math.max(2, Math.round(width * 0.4))),
+    free: s.free,
+  }));
+  mend(smooth, width * 0.8);
+  const lines = smooth
     .map((s) => {
       if (s.closed) return s;
       /* 細線化會把筆畫的頭尾削掉半個筆畫寬：順著方向補回去，不超出字的墨 */

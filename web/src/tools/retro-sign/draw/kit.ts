@@ -270,6 +270,23 @@ export function softRow(
   }
 }
 
+/** 發光的面 → 發出來的光：亮度當作不透明度、顏色提到最亮（暗的地方不發光，半透明的光暈才不會發黑） */
+export function toEmission(s: Sheet): void {
+  const img = s.ctx.getImageData(0, 0, s.w, s.h);
+  const d = img.data;
+  for (let p = 0; p < d.length; p += 4) {
+    const v = Math.max(d[p], d[p + 1], d[p + 2]);
+    if (v > 0) {
+      const f = 255 / v;
+      d[p] *= f;
+      d[p + 1] *= f;
+      d[p + 2] *= f;
+    }
+    d[p + 3] = (d[p + 3] * v) / 255;
+  }
+  s.ctx.putImageData(img, 0, 0);
+}
+
 /**
  * 光暈：把圖層的顏色往外散開，放進 area 大小的低解析度圖層（預乘的顏色，透明處沒有黑邊）。
  * parts＝幾層不同半徑（單位）與強度；結果的顏色是散開後的顏色、不透明度是光的強度。
