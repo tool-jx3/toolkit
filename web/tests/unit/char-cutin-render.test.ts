@@ -252,7 +252,8 @@ describe.runIf(nc)('APNG 匯出', () => {
     expect(tiny.attempt).toMatchObject({ step: 6, fps: 12, colors: 32 });
     expect(tiny.over).toBe(true);
     expect(tiny.frames).toBe(18 + 4);
-  });
+    /* 連續編十次左右，機器忙的時候會超過預設的 60 秒 */
+  }, 240_000);
 
   it('1280 × 720 不調整（256 色），背景色鋪滿', async () => {
     const r = await renderAnimation(
