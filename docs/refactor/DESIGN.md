@@ -825,7 +825,7 @@ const model = useModelCache(ANIME_SEG_MODEL);
 
 #### 一份文件的工具（2026-12-22）
 
-「左邊設定、右邊一張圖」的小工具共用的外殼與欄位。2026-12-22 的兩批共 12 個工具在用（密碼謎題、拼圖線索、路線圖、錄音道具、光束機關、星域圖；聲音頻譜謎題、密碼鎖、復古終端機、印章、紋章、架空曆法）；這些工具就是示範，元件展示頁沒有另外放。
+「左邊設定、右邊一張圖」的小工具共用的外殼與欄位。2026-12-22 的兩批 12 個工具與 2026-12-23 的三批 18 個工具在用；這些工具就是示範，元件展示頁沒有另外放。
 資料用 `@/core/storage` 的 `createDocTool`，圖用 `@/core/vector`（見 4.2）。
 
 | 元件（引用） | 主要 props | 說明 |
@@ -836,6 +836,11 @@ const model = useModelCache(ANIME_SEG_MODEL);
 | `createDocFields(tool)`（`@/ui/docFields`） | 回傳 `Text`、`Slide`、`Num`、`Switch`、`Color`、`Pick`（下拉）、`Seg`（分段）與 `on('key')` | 綁好 `get`／`set` 的欄位：拖曳、打字中即時套用，放開或離開才記一步。第一層的欄位寫 `<F.Text label="標題" {...F.on('title')} />`，巢狀的自己給 `get`、`set`。 |
 | `PickList`、`pickedIndex(items, id)`（`@/ui/PickList`） | `items`、`selectedId`、`onSelect`、`onItems(fn)`、`create`、`name`、`meta?`、`min?`、`max`、`addLabel`、`removeLabel?`、`empty?` | 可以排序、加、刪、選一個來改的清單；選到的那一個在清單下面改。鎖、檔案、圖案、月份、事件都用它。 |
 | `EmblemPicker`、`EmblemGlyph`（`@/ui/EmblemPicker`） | `value`、`onChange`、`none?`（可以不放）、`compact?` | 從 54 種共用紋樣挑一個；紋樣在 `@/core/vector/emblems`。 |
+| `PictureMotionStage`、`useClipPlayback(clip)`、`PictureMotionExport`（`@/ui/PictureMotion`，2026-12-23） | `clip: PictureClip`（`{ width, height, duration, loop, frame(t), render?(ctx, t) }`）、`playback`、`label`、`testId?` | 會動的向量圖：預覽加播放列，匯出 GIF、WebP、APNG 與停住的 PNG。`frame` 只畫會變的部分、不變的先畫成一張圖，才跑得順。 |
+| `PlayerHtmlButton`、`MountedPlay`（`@/ui/PlayerHtml`，2026-12-23） | `build`（`useCallback` 記住，回傳 `mountedHtml` 的結果）、`fileName`、`note`、`testId?`；`id`、`css`、`mount`、`config` | 「玩家的 HTML」按鈕（下載、複製、開新視窗試用）與在預覽裡直接試玩同一份互動程式。 |
+| `PicturePdfButton`（`@/ui/PicturePdf`，2026-12-23） | `label`、`name`、`size`（公釐）、`build(): PdfPage[]`、`dpi?`、`disabled?` | 每張向量圖一頁的 PDF，按下時才載入 pdf-lib、才算，按鈕上寫第幾頁。 |
+| `DocImage`、`docAssets(tool, store, ids)`、`useAssetCleanup`、`asImageRef`（`@/ui/DocImage`，2026-12-23） | `assets`、`value`、`onChange`、`maxSide?` | 文件裡的一張圖：存進圖片庫、專案檔帶著走、不用的清掉。`docAssets` 的結果直接展開給 `DocToolShell`。 |
+| `usePictureFonts`（`@/ui/usePictureFonts`，2026-12-23） | 字型清單與要用到的字 | 圖裡用網路字型（手寫字）時先載入，載好再重畫。 |
 
 ### 4.2 模組（`web/src/core/`、`web/src/ccfolia/`）
 
@@ -850,6 +855,10 @@ const model = useModelCache(ANIME_SEG_MODEL);
 | `@/core/storage`（一份文件的工具，2026-12-22） | `createDocTool({ id, version?, initial, normalize })` → `DocTool`（`use(選取)`、`now()`、`edit(recipe)`、`replace(next)`、`history('undo' \| 'redo')`、`gesture`、`store`）；讀回存檔用的 `asRecord`、`asArray`、`asText`、`asNumber`、`asInt`、`asBool`、`asOneOf`、`asHex` | 自動儲存、復原。讀回的資料（自動儲存、專案檔）一律經過 `normalize`：缺的補預設、數值夾在範圍裡。搭配 `@/ui/DocToolShell`。 |
 | `@/core/vector`（向量圖，2026-12-22） | `Picture`（`width`、`height`、`background?`、`items`）、`Shape`（`path`、`circle`、`rect`、`text`、`group`）；`drawPicture(ctx, pic, scale?)`、`pictureSvg(pic, title?)`、`pictureBlob(pic, format, scale)`、`estimateTextWidth`、`wrapEstimated`、`num`；字型 `PICTURE_FONT`、`PICTURE_SERIF`、`PICTURE_MONO` | 一張圖是一串圖元，同一份資料畫到 canvas 或寫成 SVG。純資料，Node 裡也能產生與檢查（單元測試可以直接找圖上的文字）。文字的 y 是文字框的中線。SVG 的文字保留成文字，用開檔那台電腦的字型；要保證一樣時匯出 PNG。 |
 | `@/core/vector`（第二批，2026-12-22） | 群組的 `clip?`（路徑，裁切）、`stretch?`（上下另外拉長）；`PictureFinish`（`(ctx, scale) => void`）、`pictureBlob(pic, format, scale, finish?)` | `finish` 在畫好之後改像素（印章的缺墨、火漆的光影），JPEG 的白底在這之後才補。 |
+| `@/core/vector`（2026-12-23） | 圖元 `image`（`source`、`x`、`y`、`w`、`h`、`crop?`、`opacity?`；存 SVG 時嵌成 PNG）；`fill`、`stroke` 可以是漸層（`@/core/vector/kit` 的 `linear`、`radial`） | 需要照片、漸層的工具不用再另外加工像素。 |
+| `@/core/vector/kit`（2026-12-23） | `path`、`line`、`rect`、`circle`、`text`、`linear`、`radial`、`fitSize`、`polygon`、`star`（`inner` 是比例）、`smooth`、`arcText`、`vertical`、`shadow`、`paperGrain`、`shuffled`、`mix`、`lightness`、`alpha`、`createRandom` | 畫圖常用的小工具：弧形字、直排、紙的紋理、平滑曲線。 |
+| `@/core/vector/pdf`（2026-12-23） | `picturesPdf(pages, { width, height }, { dpi?, title? }, onProgress?)` → `Blob` | 每張圖一頁，紙張照公釐。 |
+| `@/core/coc`（機率，2026-12-23） | `levelOdds(skill, bonus)` → 每種成功程度的機率、`successOdds(levels)` | 把每一種骰面都算一遍。骰子機率、日誌擲骰統計共用。 |
 | `@/core/vector/emblems`（2026-12-22） | `EMBLEM_IDS`（54 個）、`emblemName(id)`、`EMBLEM_GROUPS`、`emblemOptions()`、`emblem(id, x, y, size, { fill, outline?, line? })`、`emblemShapes(id, paint)` | 本站畫的單色紋樣：動物、器物、植物、天象、符號、幾何。印章、紋章、密碼鎖、頻譜謎題共用。 |
 | `@/core/interactive`（`mountedHtml`，2026-12-22） | `mountedHtml({ name, prefix, title, page?, css, mount, config, libs? })` → `{ standalone, snippet }` | 把 `mount(root, config, libs)` 用 `toString()` 放進玩家的單一 HTML。`mount` 與 `libs` 裡的函式不可以用到外面的東西。 |
 | `@/core/storage`（開頁畫面，2026-12-13 第四批） | `createStartScreen(store)` → `{ use(), get(), start(), newWork(reset), resume(), storageKey }`（`use`／`get` 回傳 `{ open, previous: { savedAt, data } \| null }`） | 開頁的範本畫面（`TemplateStart`）什麼時候顯示：第一次造訪（這個工具還沒有自動儲存）、清空之後（工具的重設用 `newWork(reset)` 包住：先記下清空前的作業＝「上次的作業」，清空不算開始）；選範本、`start()`、開檔、`resume()`（換回上次的作業，可以復原），或作業的內容變了（store 的 `data` 換了）就關掉並記住。記在 localStorage `trpg-toolkit:start:<工具 id>`（`{"started":true}` 或 `{"started":false,"previous":…}`）；**沒有這個鍵時有自動儲存就算已經開始**（改版前就在用的人不會看到）。讀寫失敗時照常運作。上次的作業引用 IndexedDB 的圖時，清空後圖可能被整理掉：這種工具先不要用。第一次用到時才讀 localStorage、開始看 store。 |
@@ -1228,6 +1237,24 @@ loading-maker 預設（透明）、不透明背景＋預設的結尾動作（最
 | 印章產生器（seal-maker 2026-12-22 登記）：圓章、方印、長條章、日期章、郵戳、火漆、印面、痕跡、缺墨、暈開、蓋歪了、白字 | 印鑑、公章、朱文 |
 | 紋章產生器（crest-maker 2026-12-22 登記）：盾形、分割、條帶、圖案、盾外、飾帶、格言、冠冕、桂冠、顏色規則、隨機一面 | tincture、ordinary、charge、寓意物、綬帶 |
 | 架空曆法（world-calendar 2026-12-22 登記）：曆法、起點、插在月份之間的節日、閏年、紀元、幾天一輪、月相、今天、月曆、年曆 | 閏日、朔望、era |
+| 推理邏輯題（logic-grid 2026-12-23 登記）：位置、類別、說法、線索、刪去表、題號、換一題 | zebra puzzle、斑馬問題、條件 |
+| 線索板（clue-board 2026-12-23 登記）：卡片、拍立得、便利貼、剪報、標籤、圖釘、連線、關係、第幾次公開 | 紅線（寫「連線」）、evidence board |
+| 拆彈謎題（bomb-puzzle 2026-12-23 登記）：機關、電線、符號鍵、字母轉輪、開關、手冊、炸彈編號、手冊編號、失誤 | 模組、strike |
+| 收音機謎題（radio-puzzle 2026-12-23 登記）：電台、頻率、波段、中波、短波、數字電台、選台旋鈕、微調、雜訊、頻率表 | チューナー、AM（寫「中波」） |
+| 通靈板（spirit-board 2026-12-23 登記）：板子、指針、字母、自己排、發抖、猶豫、停在字上 | ウィジャボード、Ouija（商標）、planchette |
+| 鑑識比對（forensic-match 2026-12-23 登記）：樣本、現場的證據、嫌疑人、指紋、DNA 條帶、彈頭紋路、殘缺、髒污、都不是 | 電泳、膛線 |
+| 架空貨幣（coin-maker 2026-12-23 登記）：硬幣、鈔票、面額、整套面額、材質、珠粒、磨損、花紋、花紋編號、舊化 | guilloche、防偽線 |
+| 旗幟產生器（flag-maker 2026-12-23 登記）：分割、排法、旗形、比例、含意、飄動、風力、隨機一面、一次 12 面 | canton、hoist、fly |
+| 架空文字（glyph-maker 2026-12-23 登記）：筆觸、文字編號、銘文、對照表、殘缺的對照表、墨色 | glyph、字符 |
+| 籤詩與符咒（fortune-slip 2026-12-23 登記）：籤詩、御神籤、符咒、第幾支、吉凶、解曰、分項、抽一支、一整筒 | omikuji、おみくじ |
+| 電視新聞畫面（news-screen 2026-12-23 登記）：頭條、副標、標籤、跑馬燈、直播、年代、收訊不良 | テロップ、chyron |
+| 架空星座圖（constellation 2026-12-23 登記）：星空、星座、外文名、傳說、經緯線、銀河、完整版、玩家版 | 星圖（和星域圖混淆） |
+| 進度鐘（progress-clock 2026-12-23 登記）：進度鐘、圓鐘、進度條、點數、填一格、退一格、主持人專用、玩家視窗 | progress clock、segment |
+| 招團貼產生器（recruit-post 2026-12-23 登記）：招團、標籤、名額、時數、截止、報名、主視覺圖、主題標籤 | 募集、立ち絵 |
+| 骰子機率（dice-odds 2026-12-23 登記）：算式、每個結果、至少這麼多、最多這麼多、目標、骰池、爆骰、獎勵骰、懲罰骰、對抗 | 期望值（寫「平均」）、exploding |
+| 賓果卡產生器（bingo-card 2026-12-23 登記）：題庫、題目、免費格、換一批、蓋章、連線 | ビンゴ、free space |
+| 紙立牌（paper-mini 2026-12-23 登記）：紙立牌、立繪、背面、左右相反、剪影、底座、往外摺的腳、三角帳篷、校正用的尺 | ペーパーミニチュア、standee |
+| 日誌擲骰統計（log-stats 2026-12-23 登記）：擲骰、檢定、成功率、平均骰值、骰運、戰績、骰值分布、成長檢定 | ログ、統計圖表 |
 
 標點用全形；英文與數字前後加半形空白。
 

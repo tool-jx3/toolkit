@@ -1,0 +1,173 @@
+/**
+ * 會動的向量圖（2026-12-23，通靈板、新聞畫面、旗幟共用）：預覽加播放列、匯出 GIF／WebP／APNG 與一張 PNG。
+ * 動畫是「給時間、回傳一張圖」的函式 `frame(t)`（`@/core/vector` 的 Picture），同樣的時間一定畫出同樣的圖。
+ */
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { safeFileName } from '@/core/files';
+import { type AnimationExportFormat, type AnimationSource, exportAnimation } from '@/core/timeline';
+import { drawPicture, type Picture, pictureBlob } from '@/core/vector';
+import { ExportPanel, useWebpSupport } from './ExportPanel';
+import { Stage, type StageProps } from './Stage';
+import { Transport } from './Transport';
+import { type Playback, usePlayback, usePlaybackFrame } from './usePlayback';
+
+export interface PictureClip {
+  width: number;
+  height: number;
+  /** 秒 */
+  duration: number;
+  /** 首尾接得起來 */
+  loop: boolean;
+  frame: (t: number) => Picture;
+  /** 換掉畫法（旗幟的飄動要改像素） */
+  render?: (ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, t: number) => void;
+}
+
+const MAX_PREVIEW = 1600;
+
+export function PictureMotionStage({
+  clip,
+  label,
+  testId,
+  playback,
+  ...stage
+}: {
+  clip: PictureClip;
+  label: string;
+  testId?: string;
+  playback: Playback;
+} & Partial<Omit<StageProps, 'width' | 'height' | 'children'>>) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const k = Math.min(1, MAX_PREVIEW / Math.max(clip.width, clip.height));
+  const draw = useCallback(
+    (t: number) => {
+      const ctx = canvas.current?.getContext('2d');
+      if (!ctx) return;
+      if (clip.render) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+        ctx.setTransform(k, 0, 0, k, 0, 0);
+        clip.render(ctx, t);
+      } else drawPicture(ctx, clip.frame(t), k);
+    },
+    [clip, k],
+  );
+  usePlaybackFrame(playback.clock, draw, { layout: true });
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <Stage {...stage} width={clip.width} height={clip.height} aria-label={label}>
+        <canvas
+          ref={canvas}
+          width={Math.round(clip.width * k)}
+          height={Math.round(clip.height * k)}
+          data-testid={testId}
+          className="block size-full"
+        />
+      </Stage>
+      <Transport {...playback} />
+    </div>
+  );
+}
+
+export const useClipPlayback = (clip: PictureClip): Playback =>
+  usePlayback({ duration: clip.duration });
+
+/** 圖元的動畫 → 匯出用的來源（drawPicture 會自己清空、設變換，所以先記下外面的縮放） */
+export function clipSource(clip: PictureClip): AnimationSource {
+  return {
+    width: clip.width,
+    height: clip.height,
+    duration: clip.duration,
+    loop: clip.loop,
+    render(ctx, t) {
+      if (clip.render) clip.render(ctx, t);
+      else drawPicture(ctx, clip.frame(t), ctx.getTransform().a);
+    },
+  };
+}
+
+const FORMATS = [
+  { id: 'gif', label: 'GIF', description: '哪裡都能貼；最多 256 色。', animated: true },
+  { id: 'webp', label: 'WebP', description: '檔案小、顏色完整；CCFOLIA 可以用。', animated: true },
+  { id: 'apng', label: 'APNG', description: '最清楚，檔案最大。', animated: true },
+  { id: 'png', label: 'PNG', description: '現在停住的這一格，不會動。', animated: false },
+] as const;
+
+export function PictureMotionExport({
+  clip,
+  name,
+  playback,
+  fps = 15,
+}: {
+  clip: PictureClip;
+  name: string;
+  playback: Playback;
+  fps?: number;
+}) {
+  const webp = useWebpSupport();
+  const [settings, setSettings] = useState({
+    format: 'gif',
+    fps,
+    plays: 0,
+    scale: 1,
+    quantize: false,
+  });
+  const formats = useMemo(
+    () =>
+      FORMATS.map((f) => ({
+        ...f,
+        disabled: f.id === 'webp' && !webp,
+        disabledReason: f.id === 'webp' && !webp ? '這個瀏覽器不支援輸出 WebP。' : undefined,
+      })),
+    [webp],
+  );
+  return (
+    <ExportPanel
+      formats={formats}
+      baseSize={{ width: clip.width, height: clip.height }}
+      fpsOptions={[10, 15, 20, 30]}
+      scaleOptions={[0.5, 0.75, 1, 1.5, 2]}
+      settings={settings}
+      onSettingsChange={setSettings}
+      resetKey={clip}
+      headerShortcut
+      onExport={async (s, { signal, onProgress }) => {
+        const base = safeFileName(name);
+        if (s.format === 'png') {
+          const t = playback.clock.time;
+          if (clip.render) {
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(clip.width * s.scale);
+            canvas.height = Math.round(clip.height * s.scale);
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('這個瀏覽器沒辦法建立畫布。');
+            ctx.scale(s.scale, s.scale);
+            clip.render(ctx, t);
+            const blob = await new Promise<Blob>((ok, no) =>
+              canvas.toBlob((b) => (b ? ok(b) : no(new Error('存不成 PNG。'))), 'image/png'),
+            );
+            return { blob, fileName: `${base}.png`, width: canvas.width, height: canvas.height };
+          }
+          return { ...(await pictureBlob(clip.frame(t), 'png', s.scale)), fileName: `${base}.png` };
+        }
+        const r = await exportAnimation(clipSource(clip), {
+          format: s.format as AnimationExportFormat,
+          fps: s.fps,
+          plays: s.plays,
+          scale: s.scale,
+          fileName: base,
+          signal,
+          onProgress,
+        });
+        return {
+          blob: r.blob,
+          fileName: r.fileName,
+          width: r.width,
+          height: r.height,
+          frames: r.frames,
+          duration: r.duration,
+        };
+      }}
+    />
+  );
+}

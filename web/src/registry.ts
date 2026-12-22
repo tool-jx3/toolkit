@@ -1444,6 +1444,194 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/kanade0525/showa-retro-css',
     },
   },
+  {
+    id: 'logic-grid',
+    name: '推理邏輯題',
+    summary:
+      '自動出「誰坐哪裡、誰帶了什麼」的推理題：自己填人物、職業、物品，線索保證只有一個答案，也沒有多餘的一條；附玩家用的刪去表、解答圖與可以貼上的文字。',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'tuchandra/zebra',
+      url: 'https://github.com/tuchandra/zebra',
+    },
+  },
+  {
+    id: 'clue-board',
+    name: '線索板',
+    summary:
+      '把照片、便條、剪報釘在軟木板上，用紅線連起來，做成調查團的線索牆；每張卡可以排在第幾次公開，一次匯出每個階段的圖。',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'Wired-Square/Conspiracy-Board',
+      url: 'https://github.com/Wired-Square/Conspiracy-Board',
+    },
+  },
+  {
+    id: 'bomb-puzzle',
+    name: '拆彈謎題',
+    summary:
+      '一個人看炸彈、其他人看手冊的合作謎題：電線、符號鍵、字母轉輪、開關四種機關，每次的規則都不一樣；匯出玩家操作的 HTML、給隊友的手冊與主持人的解答。',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'ChallengeSY/katane-blitz',
+      url: 'https://github.com/ChallengeSY/katane-blitz',
+    },
+  },
+  {
+    id: 'radio-puzzle',
+    name: '收音機謎題',
+    summary:
+      '玩家轉動旋鈕，在雜訊裡找出藏著的電台：播報、摩斯電碼、數字電台、怪聲，越接近頻率聽得越清楚；匯出離線的 HTML 與主持人的頻率表。',
+    group: 'G8',
+    status: 'live',
+  },
+  {
+    id: 'spirit-board',
+    name: '通靈板',
+    summary:
+      '讓指針在通靈板上一個字一個字拼出訊息的動畫：英文字母、注音或自己的字，三種板子，指針會發抖、會猶豫；匯出 GIF、WebP 或整張板子的圖。',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'pibulus/ouija',
+      url: 'https://github.com/pibulus/ouija',
+    },
+  },
+  {
+    id: 'forensic-match',
+    name: '鑑識比對',
+    summary:
+      '做指紋、DNA 條帶、彈頭紋路的比對道具：現場採到的殘缺證據，和好幾位嫌疑人的樣本放在一起，讓玩家自己用眼睛找出是誰；附主持人的解答圖。',
+    group: 'G6',
+    status: 'live',
+  },
+  {
+    id: 'coin-maker',
+    name: '架空貨幣',
+    summary:
+      '設計架空世界的硬幣與鈔票：金屬、形狀、圖案、面額與環繞的字，鈔票有防偽花紋與連續編號，可以一次印出一整疊。',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'stabla/guillocheJS',
+      url: 'https://github.com/stabla/guillocheJS',
+    },
+  },
+  {
+    id: 'flag-maker',
+    name: '旗幟產生器',
+    summary:
+      '設計國家、勢力、船團的旗幟：19 種分割、54 種圖案、四種旗形，自動寫出顏色的含意；隨機抽一面或一次 12 面，還能存成隨風飄動的動畫。',
+    group: 'G7',
+    status: 'live',
+  },
+  {
+    id: 'glyph-maker',
+    name: '架空文字',
+    summary:
+      '一鍵產生一整套沒人看過的文字：五種筆觸，每個字母、數字或注音對應一個字形，保證不重複；打一句話就變成古文，附給玩家解讀的對照表。',
+    group: 'G1',
+    status: 'live',
+  },
+  {
+    id: 'fortune-slip',
+    name: '籤詩與符咒',
+    summary:
+      '做廟裡的籤詩、神社的御神籤與符咒：籤號、吉凶、籤詩、解曰都能自己寫，或從內建的 20 支隨機抽；符咒的筆畫每次都不同。',
+    group: 'G6',
+    status: 'live',
+  },
+  {
+    id: 'news-screen',
+    name: '電視新聞畫面',
+    summary:
+      '把劇本裡的事件做成電視新聞：頭條、副標、跑馬燈、快訊與直播標示，放照片或用內建的背景；存成圖片，或跑馬燈會動的 GIF、WebP。',
+    group: 'G7',
+    status: 'live',
+  },
+  {
+    id: 'constellation',
+    name: '架空星座圖',
+    summary:
+      '畫一張不存在的星空：隨機產生星座或自己點星星、連線、取名字、寫傳說；古典、羊皮紙、現代三種畫風，還能匯出只有星星的玩家版當謎題。',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'TreeLizarde/night_sky_generator',
+      url: 'https://github.com/TreeLizarde/night_sky_generator',
+    },
+  },
+  {
+    id: 'progress-clock',
+    name: '進度鐘',
+    summary:
+      '看得見的倒數：把「邪教的儀式」「警方的懷疑」畫成分格的圓鐘或進度條，點一下填一格；另開玩家視窗同步顯示，也能把每一格存成一組圖。',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: 'CarlosFdez/global-progress-clocks',
+      url: 'https://github.com/CarlosFdez/global-progress-clocks',
+    },
+  },
+  {
+    id: 'recruit-post',
+    name: '招團貼產生器',
+    summary:
+      '把招募資訊排成一張圖：劇本、系統、人數與名額、時間、需要的技能與注意事項，五種風格、三種尺寸；同時產生可以貼到 Discord 的文字。',
+    group: 'G7',
+    status: 'live',
+  },
+  {
+    id: 'dice-odds',
+    name: '骰子機率',
+    summary:
+      '算出骰子的機率：2d6+3、4d6 取最高 3 顆、爆骰、骰池數成功都行，最多四個算式疊在一起比；另有 CoC 獎勵骰、懲罰骰的成功率表。',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: 'Shiroko7/dice-slop',
+      url: 'https://github.com/Shiroko7/dice-slop',
+    },
+  },
+  {
+    id: 'bingo-card',
+    name: '賓果卡產生器',
+    summary:
+      '做跑團用的賓果卡：內建四組「跑團常見事件」，也能用自己的題庫；一次產生好幾張不重複的卡，印成 PDF 或存成玩家自己點的 HTML。',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'townsean/bingo-card-generator',
+      url: 'https://github.com/townsean/bingo-card-generator',
+    },
+  },
+  {
+    id: 'paper-mini',
+    name: '紙立牌',
+    summary:
+      '把立繪印成可以剪下來、摺一摺就站得住的紙棋子：設定幾公分高、幾份、編號，正反兩面自動排進 A4；三種底座，印出來就是實際大小。',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'cookie-rain/ttrpg-paper-mini-tool',
+      url: 'https://github.com/cookie-rain/ttrpg-paper-mini-tool',
+    },
+  },
+  {
+    id: 'log-stats',
+    name: '日誌擲骰統計',
+    summary:
+      '讀 CCFOLIA 的日誌，算出每個人擲了幾次、成功率、大成功與大失敗、平均骰值，列出可以成長的技能；做成一張戰績圖分享。檔案不會上傳。',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: 'bi9dri/coc-growing-checker',
+      url: 'https://github.com/bi9dri/coc-growing-checker',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

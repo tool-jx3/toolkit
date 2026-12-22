@@ -15,6 +15,7 @@ export * from './bcdice';
 export * from './derived';
 export * from './dice';
 export * from './investigator';
+export * from './odds';
 export * from './palette';
 export * from './random';
 export * from './skill';
