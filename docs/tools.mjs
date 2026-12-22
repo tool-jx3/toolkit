@@ -764,6 +764,14 @@ export const TOOL_DOCS = {
       '[monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)（MIT；找字）、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（MIT；迷宮、檢查）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（MIT；數獨）；數織只參考 [20leunam/Nonogram-book-generator](https://github.com/20leunam/Nonogram-book-generator)（GPL-3.0）README 寫的功能',
   },
   */
+  /* 還沒上線（registry 的 status 是 next），上線時把註解拿掉再跑 npm run sync-docs
+  'point-map': {
+    readme:
+      '給寫城市調查、大宅探索、地城劇本的人：不畫平面圖，只畫有哪些地點、怎麼去、每個地點有什麼；地點（矩形、圓、多邊形等 7 種外形）寫給玩家的描述、GM 備註、出沒的人與標籤，路線有走路、門、上鎖的門、祕道、樓梯、車程、標示文字、單向與彎折，自動接到邊上、繞開擋路的地點；好幾個樓層或區域互相連結、連續編號，也能一鍵自動排列；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格共 16 組配色，22 個符號、手寫塗鴉與背景圖；地點、路線、整頁都能設「未公開」，玩家版自動拿掉並重新編號；檢查沒有名字、走不到、只有單向與說溜嘴的地方；匯出兩版的 PNG、整組 ZIP、列印，以及每個地點通到哪裡的清單（純文字、Markdown，或貼進劇本排版台）',
+    attribution:
+      '[ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker)（沒有授權條款，只參考 README 寫的功能；程式、畫法、符號、配色、範例本站自己做）',
+  },
+  */
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */

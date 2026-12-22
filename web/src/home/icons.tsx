@@ -174,6 +174,20 @@ const PuzzleSheet = createLucideIcon('puzzle-sheet', [
   ['circle', { cx: '15.5', cy: '15.5', r: '2.5', key: 'answer' }],
 ]);
 
+/**
+ * 地點關係圖產生器（point-map）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 三個不同外形的地點，用路線接起來；其中一條是虛線（還沒公開的路）。
+ */
+const PointMap = createLucideIcon('point-map', [
+  ['rect', { x: '2.5', y: '3', width: '8', height: '6', rx: '1', key: 'a' }],
+  ['circle', { cx: '18', cy: '10', r: '3.5', key: 'b' }],
+  ['path', { d: 'm7 15 3.5 3L7 21l-3.5-3Z', key: 'c' }],
+  ['path', { d: 'M10.5 6.8 14.7 8.7', key: 'ab' }],
+  ['path', { d: 'M6.8 9v6', key: 'ac' }],
+  ['path', { d: 'M10.8 17.4l.9-.7', key: 'd1' }],
+  ['path', { d: 'm13.3 15.4.9-.7', key: 'd2' }],
+]);
+
 const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
@@ -291,6 +305,7 @@ const ICONS: Record<string, LucideIcon> = {
   'world-map': Compass,
   'tile-map': BrickWall,
   'cross-section': Building2,
+  'point-map': PointMap,
   'combat-tracker': Swords,
   '5e-calc': Calculator,
   /* 其他網站 */
