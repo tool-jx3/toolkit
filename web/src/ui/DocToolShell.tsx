@@ -21,7 +21,13 @@ import {
   useSaveStatus,
   useUndoRedo,
 } from '@/core/storage';
-import { drawPicture, type Picture, type PictureFormat, pictureBlob } from '@/core/vector';
+import {
+  drawPicture,
+  type Picture,
+  type PictureFinish,
+  type PictureFormat,
+  pictureBlob,
+} from '@/core/vector';
 import { Button, IconButton } from './Button';
 import { ExportPanel, type ExportPanelHandle, useWebpSupport } from './ExportPanel';
 import { ProjectMenu } from './ProjectMenu';
@@ -153,23 +159,28 @@ const previewScale = (p: Picture): number =>
 
 export function PictureStage({
   picture,
+  finish,
   label,
   children,
   testId,
   ...stage
 }: {
   picture: Picture;
+  /** 畫好之後的加工（改像素；要用 useCallback 記住）。有給時預覽不放大，拖滑桿才跟得上 */
+  finish?: PictureFinish;
   label: string;
   /** 疊在圖上的操作層（座標是圖的原始尺寸） */
   children?: ReactNode;
   testId?: string;
 } & Partial<Omit<StageProps, 'width' | 'height' | 'children'>>) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const k = previewScale(picture);
+  const k = finish ? Math.min(1, previewScale(picture)) : previewScale(picture);
   useLayoutEffect(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (ctx) drawPicture(ctx, picture, k);
-  }, [picture, k]);
+    const ctx = canvas.current?.getContext('2d', { willReadFrequently: !!finish });
+    if (!ctx) return;
+    drawPicture(ctx, picture, k);
+    finish?.(ctx, k);
+  }, [picture, finish, k]);
   return (
     <Stage {...stage} width={picture.width} height={picture.height} aria-label={label}>
       <canvas
@@ -188,6 +199,8 @@ export interface NamedPicture {
   /** 檔名主體（不含副檔名） */
   name: string;
   picture: Picture;
+  /** 點陣輸出的加工（改像素）；有給時不能存 SVG */
+  finish?: PictureFinish;
 }
 
 const FORMATS: readonly PictureFormat[] = ['png', 'jpeg', 'webp', 'svg'];
@@ -248,7 +261,7 @@ export function PictureExport({
       const { pictures, files = [] } = bundle.build();
       const entries: ZipEntry[] = [...files];
       for (const p of pictures) {
-        const { blob } = await pictureBlob(p.picture, format, settings.scale);
+        const { blob } = await pictureBlob(p.picture, format, settings.scale, p.finish);
         entries.push({
           name: `${safeFileName(p.name)}.${extOf(format)}`,
           data: new Uint8Array(await blob.arrayBuffer()),
@@ -272,7 +285,7 @@ export function PictureExport({
     <div className="flex min-w-0 flex-col gap-3">
       <ExportPanel
         ref={ref}
-        formats={FORMATS.map((id) => ({
+        formats={FORMATS.filter((id) => id !== 'svg' || !current.finish).map((id) => ({
           id,
           label: FORMAT_LABEL[id],
           description: FORMAT_DESC[id],
@@ -283,13 +296,13 @@ export function PictureExport({
         scaleOptions={[1, 2, 3, 4]}
         settings={settings}
         onSettingsChange={setSettings}
-        resetKey={current.picture}
+        resetKey={current.finish ?? current.picture}
         headerShortcut
         extra={children}
         onExport={async (s) => {
           guard();
           const f = s.format as PictureFormat;
-          const out = await pictureBlob(current.picture, f, s.scale);
+          const out = await pictureBlob(current.picture, f, s.scale, current.finish);
           return { ...out, fileName: `${safeFileName(current.name)}.${extOf(f)}` };
         }}
       />
@@ -307,7 +320,9 @@ export function PictureExport({
               return;
             }
             const r = await copyImage(
-              pictureBlob(current.picture, 'png', settings.scale).then((o) => o.blob),
+              pictureBlob(current.picture, 'png', settings.scale, current.finish).then(
+                (o) => o.blob,
+              ),
             );
             toast(
               r.ok

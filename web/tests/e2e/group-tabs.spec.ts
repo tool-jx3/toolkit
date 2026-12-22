@@ -159,9 +159,10 @@ for (const id of ['room-layout', 'card-print', 'skill-card', 'era-map-puzzle']) 
         );
         const { left } = await textBoxes(nav);
         if (left > 0) await expectAligned(nav);
-        /* 目前的分頁是群組的最後一個時，捲到底（尾端補的空白之後）右端不淡出；後面還有分頁時照舊淡出 */
-        const last = (await textBoxes(nav)).boxes.at(-1);
-        if (last?.current) await expect(nav).not.toHaveAttribute('data-fade-right', /.*/);
+        /* 群組的最後一個分頁整個看得到時（捲到底）右端不淡出；後面還有看不到的分頁時照舊淡出 */
+        const { boxes, view } = await textBoxes(nav);
+        const last = boxes.at(-1);
+        if (last && last.to <= view) await expect(nav).not.toHaveAttribute('data-fade-right', /.*/);
         else await expect(nav).toHaveAttribute('data-fade-right', 'true');
       });
     });

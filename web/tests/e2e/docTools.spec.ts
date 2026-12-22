@@ -1,5 +1,5 @@
 /**
- * 「一份文件的工具」共用的部分（DocToolShell、PictureExport）：六個工具各跑一次
+ * 「一份文件的工具」共用的部分（DocToolShell、PictureExport）：每個工具各跑一次
  * 改內容 → 復原／重做 → 存成專案檔 → 重設 → 開回來；四種圖檔格式與倍率、複製圖片。
  */
 import { readFile } from 'node:fs/promises';
@@ -14,6 +14,8 @@ interface Case {
   label: string;
   /** 畫圖的工具：這一頁預覽的 canvas */
   canvas?: string;
+  /** 有像素加工、不能存 SVG 的 */
+  noSvg?: boolean;
 }
 const CASES: Case[] = [
   { id: 'cipher-maker', tab: '外觀', label: '標題', canvas: 'cipher-canvas' },
@@ -21,6 +23,12 @@ const CASES: Case[] = [
   { id: 'metro-map', tab: '外觀', label: '標題', canvas: 'metro-canvas' },
   { id: 'beam-puzzle', tab: '外觀', label: '標題', canvas: 'beam-canvas' },
   { id: 'star-map', tab: '星域', label: '標題', canvas: 'star-canvas' },
+  { id: 'spectro-puzzle', tab: '給玩家', label: '標題' },
+  { id: 'lock-maker', tab: '整體', label: '標題' },
+  { id: 'terminal-prop', tab: '系統', label: '標題列' },
+  { id: 'seal-maker', label: '上面的弧', canvas: 'seal-canvas', noSvg: true },
+  { id: 'crest-maker', tab: '盾外', label: '格言', canvas: 'crest-canvas' },
+  { id: 'world-calendar', label: '曆法的名字', canvas: 'cal-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -104,7 +112,12 @@ for (const c of CASES)
         ['WebP', '52494646'],
         ['SVG', '3c'],
       ] as const) {
-        await page.getByRole('radio', { name: format, exact: true }).click();
+        const option = page.getByRole('radio', { name: format, exact: true });
+        if (format === 'SVG' && c.noSvg) {
+          await expect(option).toHaveCount(0);
+          continue;
+        }
+        await option.click();
         await page.getByRole('button', { name: `匯出 ${format}`, exact: true }).click();
         const link = page.getByTestId('export-result').getByRole('link', { name: '下載' });
         /* 畫面閒著時 Chromium 會把 PNG 的編碼排到空檔做，偶爾要等幾秒 */

@@ -571,6 +571,42 @@ export const TOOL_DOCS = {
     attribution:
       '[satoru-suzukii/swn-sector-forge](https://github.com/satoru-suzukii/swn-sector-forge)（MIT；沒有沿用 Stars Without Number 的規則內容，字表與文字是本站寫的）',
   },
+  'spectro-puzzle': {
+    readme:
+      '把一句話、圖案或一張圖藏進聲音，打開頻譜圖才看得到：調長度與頻率、線性或對數刻度，蓋上環境音或自己的配樂，並檢查還看不看得清楚；存成 MP3、WAV，或玩家自己打開頻譜圖的 HTML',
+    attribution:
+      '[alexadam/img-encode](https://github.com/alexadam/img-encode)（MIT）',
+  },
+  'lock-maker': {
+    readme:
+      '一道接一道的密碼鎖：數字、文字、方向、圖形、轉盤、圖案六種，解開才看得到線索與下一道；可以設提示、答錯要等幾秒，附主持人的答案表；玩家的 HTML 離線可用，答案與後面的內容都加密',
+    attribution:
+      '[jhcp/escape-the-room-js](https://github.com/jhcp/escape-the-room-js)（CC0-1.0）',
+  },
+  'terminal-prop': {
+    readme:
+      '玩家自己操作的舊電腦：打指令（中文、英文都通）或直接點，翻資料夾、輸入密碼看檔案、讀信、打出隱藏的指令；四種螢幕顏色、開機畫面與登入；存成離線的 HTML，或把一個畫面存成圖片',
+    attribution:
+      '[flippelt/Immersive-Terminal-for-RPGs](https://github.com/flippelt/Immersive-Terminal-for-RPGs)（MIT）',
+  },
+  'seal-maker': {
+    readme:
+      '做道具用的印章：圓章、方印、長條章、日期章、郵戳、火漆，54 種圖案；缺墨、暈開、歪斜的痕跡，同一顆章可以一次蓋出 6 種樣子；存成透明 PNG',
+    attribution:
+      '[fisher0627/DrawStamp Studio](https://github.com/fisher0627/DrawStamp_Studio)（Apache-2.0）；另外參考 [pansyjs/seal](https://github.com/pansyjs/seal)、[uetchy/hankogen](https://github.com/uetchy/hankogen)（都是 MIT）',
+  },
+  'crest-maker': {
+    readme:
+      '貴族、騎士團、學院的盾徽：9 種盾形、14 種分割、13 種條帶、54 種圖案，加上冠冕、桂冠與格言飾帶；檢查配色規則、用一句話說明；可以隨機抽一面，或一次抽 12 面存成 ZIP',
+    attribution:
+      '[TiltTek/heraldry](https://github.com/TiltTek/heraldry)（MIT）',
+  },
+  'world-calendar': {
+    readme:
+      '架空世界的曆法：自己訂月份、插入的節日、星期、閏年、月亮與紀元，加上節日與劇情事件；「今天」跟著跑團往前走，算差幾天與下一次滿月；月曆、年曆圖片分玩家版與主持人版',
+    attribution:
+      '[TiltTek/fantasy-calendar](https://github.com/TiltTek/fantasy-calendar)（MIT）',
+  },
   'map-fx': {
     readme:
       '在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片',
@@ -845,17 +881,17 @@ export const ORDER = {
     'emotion-maker', 'loading-maker', 'foreground-frame', 'scene-transition', 'status-bar', 'cutin',
     'ccfolia-cropper', 'character-select', 'character-editor', 'chat-window', 'message-box',
     'ui-frame', 'portrait-size', 'bg-remover', 'height-board', 'room-zip', 'scenario-text',
-    'table-buttons', 'image-split', 'review-grid', 'crossword', 'cipher-maker', 'jigsaw', 'scratch-card', 'clue-map',
+    'table-buttons', 'image-split', 'review-grid', 'crossword', 'cipher-maker', 'jigsaw', 'lock-maker', 'terminal-prop', 'scratch-card', 'clue-map',
     'lock-screen', 'id-ticket',
-    'handout-maker', 'card-print', 'pair-maker', 'skill-card', 'ai-fail', 'rank-chart', 'char-chart', 'polaroid',
+    'handout-maker', 'seal-maker', 'crest-maker', 'card-print', 'pair-maker', 'skill-card', 'ai-fail', 'rank-chart', 'char-chart', 'polaroid',
     'relation-chart', 'family-tree', 'prose-card', 'captcha-card', 'social-post', 'pl-profile',
     'mystery-cast', 'qr-maker', 'color-palette', 'acrylic-goods', 'video-anim', 'gif-combiner', 'music-frame',
-    'ambience-mixer', 'voice-fx', 'geo-bloom', 'vhs-frame', 'coc-dice', 'coc-sheet', 'coc-npc', 'npc-names',
+    'ambience-mixer', 'voice-fx', 'spectro-puzzle', 'geo-bloom', 'vhs-frame', 'coc-dice', 'coc-sheet', 'coc-npc', 'npc-names',
     'house-rules', 'grid-maker', 'range-ruler', 'map-editor', 'floor-plan', 'world-map', 'tile-map',
     'combat-tracker', 'explore-turns', 'coc-chase', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',
     'ccfolia-batch', 'char-cutin', 'cross-section', 'jizura', 'fantasy-map', 'anime-rig',
     'coc-typesetter', 'apng-wipe', 'scenario-editor', 'obs-tachie', 'bg-motion', 'screenshot-fx',
-    'map-fx', 'metro-map', 'beam-puzzle', 'star-map', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar',
+    'map-fx', 'metro-map', 'beam-puzzle', 'star-map', 'icon-maker', 'token-maker', 'session-log', 'session-report', 'session-calendar', 'world-calendar',
     'scenario-timeline', 'pdf-compress', 'variant-manager', 'scenario-cards', 'log-converter',
     'psd-studio', 'textbox', 'battlemap', 'text-fx', 'lyric-fx', 'rpg-screenshot',
   ],

@@ -66,7 +66,12 @@
 [fibo3090-code](https://github.com/fibo3090-code) 與
 [Inkesk-Dozing](https://github.com/Inkesk-Dozing) 與
 [jl9937](https://github.com/jl9937) 與
-[satoru-suzukii](https://github.com/satoru-suzukii) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[satoru-suzukii](https://github.com/satoru-suzukii) 與
+[alexadam](https://github.com/alexadam) 與
+[jhcp](https://github.com/jhcp) 與
+[flippelt](https://github.com/flippelt) 與
+[fisher0627](https://github.com/fisher0627) 與
+[TiltTek](https://github.com/TiltTek) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -208,6 +213,12 @@
 | `voice-fx` | 錄音道具 | [Inkesk-Dozing/Awaaz](https://github.com/Inkesk-Dozing/Awaaz)（Apache-2.0；沒有用它打包的 rubberband 與 soundtouch） | —（新收錄，沒有舊版） |
 | `beam-puzzle` | 光束機關 | [jl9937/ttrpg-mirror-puzzle-generator](https://github.com/jl9937/ttrpg-mirror-puzzle-generator)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `star-map` | 星域圖 | [satoru-suzukii/swn-sector-forge](https://github.com/satoru-suzukii/swn-sector-forge)（MIT；沒有沿用 Stars Without Number 的規則內容，字表與文字是本站寫的） | —（新收錄，沒有舊版） |
+| `spectro-puzzle` | 聲音頻譜謎題 | [alexadam/img-encode](https://github.com/alexadam/img-encode)（MIT） | —（新收錄，沒有舊版） |
+| `lock-maker` | 密碼鎖 | [jhcp/escape-the-room-js](https://github.com/jhcp/escape-the-room-js)（CC0-1.0） | —（新收錄，沒有舊版） |
+| `terminal-prop` | 復古終端機 | [flippelt/Immersive-Terminal-for-RPGs](https://github.com/flippelt/Immersive-Terminal-for-RPGs)（MIT） | —（新收錄，沒有舊版） |
+| `seal-maker` | 印章產生器 | [fisher0627/DrawStamp Studio](https://github.com/fisher0627/DrawStamp_Studio)（Apache-2.0）；另外參考 [pansyjs/seal](https://github.com/pansyjs/seal)、[uetchy/hankogen](https://github.com/uetchy/hankogen)（都是 MIT） | —（新收錄，沒有舊版） |
+| `crest-maker` | 紋章產生器 | [TiltTek/heraldry](https://github.com/TiltTek/heraldry)（MIT） | —（新收錄，沒有舊版） |
+| `world-calendar` | 架空曆法 | [TiltTek/fantasy-calendar](https://github.com/TiltTek/fantasy-calendar)（MIT） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -354,6 +365,15 @@
 `beam-puzzle` 同一批（2026-12-22）：點子來自 [jl9937/ttrpg-mirror-puzzle-generator](https://github.com/jl9937/ttrpg-mirror-puzzle-generator)（commit `6bd4124`，沒有授權條款：只參考功能）。出題的演算法、圖案與文字全部由本站自己做。
 
 `star-map` 同一批（2026-12-22）：功能與編輯方式參考 [satoru-suzukii/swn-sector-forge](https://github.com/satoru-suzukii/swn-sector-forge)（commit `83062e8`，MIT，授權全文在 `UPSTREAM_LICENSE`）。沒有沿用 Stars Without Number 的規則內容與原作的字表；星、行星、勢力與傳聞的文字全部由本站自己寫。
+
+第二批新工具（2026-12-22，使用者說「再找一批新的加入」）六個，程式都用本站的共用元件重寫，授權全文放在各工具的 `UPSTREAM_LICENSE`：
+
+- `spectro-puzzle`：[alexadam/img-encode](https://github.com/alexadam/img-encode)（commit `b014bbe`，MIT）。沿用「圖的每一橫列是一個頻率、亮度是音量」的做法；合成、頻譜圖與畫面自己寫。
+- `lock-maker`：[jhcp/escape-the-room-js](https://github.com/jhcp/escape-the-room-js)（commit `82e9116`，CC0-1.0）。參考鎖的種類與「開了才看得到下一個」；沒有沿用它的圖片與程式。
+- `terminal-prop`：[flippelt/Immersive-Terminal-for-RPGs](https://github.com/flippelt/Immersive-Terminal-for-RPGs)（commit `58851c1`，MIT）。參考檔案、密碼、開機畫面這些功能；中文指令與範例內容自己寫。
+- `seal-maker`：[fisher0627/DrawStamp Studio](https://github.com/fisher0627/DrawStamp_Studio)（commit `96fd247`，Apache-2.0）；章面的排字另外看過 [pansyjs/seal](https://github.com/pansyjs/seal)（commit `244edc8`，MIT）與 [uetchy/hankogen](https://github.com/uetchy/hankogen)（commit `eb8d0a9`，MIT）。
+- `crest-maker`：[TiltTek/heraldry](https://github.com/TiltTek/heraldry)（commit `b5ffd99`，MIT）。參考分割、條帶、圖案的分類與顏色規則；共用紋樣 `web/src/core/vector/emblems.ts` 裡百合、新月、星、環、菱形的比例也參考它。
+- `world-calendar`：[TiltTek/fantasy-calendar](https://github.com/TiltTek/fantasy-calendar)（commit `5abe47e`，MIT）。參考功能；日期計算與範例自己寫，沒有用任何既有世界觀的月名。
 
 `clue-map` 的 360 度場景（2026-12-22）參考 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（commit `a5def8b`，MIT，授權全文在 `UPSTREAM_LICENSE`）：等距柱狀圖投影到畫面、熱點換算位置的做法參考它改寫，其他由本站自己寫，內建的地下室也是本站畫的。
 
