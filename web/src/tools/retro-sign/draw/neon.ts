@@ -5,6 +5,7 @@
  */
 import { makeCanvas } from '@/core/image';
 import { ICONS, pathLines } from '../icons';
+import { letterCount } from '../model';
 import { centreLines, type Pt, rimOf, type Stroke, strokeWidth, thin } from '../skeleton';
 import { drawText, faceCss, type Letter, type TextBlock } from '../text';
 import { layFace } from './face';
@@ -405,8 +406,7 @@ export function neon(job: Job): Piece {
       const ink = hexRgb(look.colors.ink);
       const trim = hexRgb(look.colors.trim);
       const width = tubeWidth(face.name);
-      const letters = face.name.letters;
-      const count = letters.length ? Math.max(...letters.map((l) => l.index)) + 1 : 0;
+      const count = letterCount(job.text.name);
       const tubes: Tube[] = letterTubes(face.name, ink, width, (i) => i);
       if (face.icon && job.text.icon !== 'none') {
         const i = face.icon;

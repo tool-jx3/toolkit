@@ -2,7 +2,7 @@
  * 側掛招牌：從牆上直角伸出來，招牌的正面朝著路人。牆只看得到側面（畫面旁邊一條），
  * 壁座用螺栓鎖在牆上，上下兩根鐵臂夾著招牌，上面一根斜撐拉住前端。
  */
-import type { Colors } from '../model';
+import { type Colors, letterCount } from '../model';
 import { drawPlate, type PlateLook, plateLayout } from './enamel';
 import type { Job, Part, Piece } from './job';
 import { type Box, fillBox, hexRgb, inset, linear, rgbCss, type Sheet, sheet, stamp } from './kit';
@@ -219,7 +219,7 @@ export function side(job: Job): Piece {
     reach,
     side: { x: 0, toward: look.toward },
     make: () => {
-      const cells = lampCells(face.name, face.icon, inner, true);
+      const cells = lampCells(face, inner, true, letterCount(job.text.name));
       const panel = drawAcrylic(job, acrylic, inner, face, cells);
       const back = sheet(g.face, job.k);
       fillBox(back.ctx, g.face, 8, '#2c2a26');

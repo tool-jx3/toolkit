@@ -81,7 +81,8 @@ export interface ScenePlan {
   remake: (k: number) => Piece;
 }
 
-export function planScene(doc: Doc, name: Letters, small: Letters): ScenePlan {
+/** aspect（寬 ÷ 高）：縮圖用，畫面補到這個比例（牆或天空往外長） */
+export function planScene(doc: Doc, name: Letters, small: Letters, aspect?: number): ScenePlan {
   const job: Job = {
     doc,
     k: 1,
@@ -109,6 +110,14 @@ export function planScene(doc: Doc, name: Letters, small: Letters): ScenePlan {
     /* 牆那一條的寬度固定，另一邊照留白 */
     area.w = b.w + room + STRIP;
     if (piece.side.toward === 'right') area.x = b.x - STRIP;
+  }
+  if (aspect) {
+    const w = Math.max(area.w, area.h * aspect);
+    const h = w / aspect;
+    area.x -= (w - area.w) / 2;
+    area.y -= (h - area.h) / 2;
+    area.w = w;
+    area.h = h;
   }
   const unit = LONG_SIDE / Math.max(area.w, area.h);
   return {

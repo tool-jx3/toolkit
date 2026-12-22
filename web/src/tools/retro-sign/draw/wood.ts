@@ -269,7 +269,7 @@ export function wood(job: Job): Piece {
               const worn = chip * (tag[(row + i) * 4] > 100 ? 0.74 : 0.4);
               const lost = ramp(n4[i] * 0.72 + fine * 0.28, 1.04 - worn, 1.1 - worn);
               let keep = 1 - lost * (0.94 - 0.2 * (1 - chip));
-              if (!look.gold) keep *= 1 - 0.42 * fade * (0.4 + 0.6 * n3[i]);
+              if (!look.gold) keep *= 1 - 0.24 * fade * (0.4 + 0.6 * n3[i]);
               if (look.gold && lost > 0.02 && lost < 0.7) {
                 cr *= 0.6;
                 cg *= 0.42;

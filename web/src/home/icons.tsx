@@ -216,6 +216,21 @@ const RevealMap = createLucideIcon('reveal-map', [
   ['path', { d: 'M18 21h.01', key: 'd7' }],
 ]);
 
+/**
+ * 懷舊招牌產生器（retro-sign）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 從牆上伸出來的直式招牌：牆、鐵臂與斜撐，牌子裡一顆星、兩行字。
+ */
+const RetroSign = createLucideIcon('retro-sign', [
+  ['path', { d: 'M3 2v20', key: 'wall' }],
+  ['path', { d: 'M3 6h15', key: 'arm' }],
+  ['path', { d: 'M3 2.5 15 6', key: 'tie' }],
+  ['path', { d: 'M3 18h6', key: 'low' }],
+  ['rect', { x: '9', y: '6', width: '11', height: '16', rx: '1.5', key: 'board' }],
+  ['circle', { cx: '14.5', cy: '10.5', r: '1.8', key: 'mark' }],
+  ['path', { d: 'M12 15h5', key: 'line-a' }],
+  ['path', { d: 'M12 18.5h5', key: 'line-b' }],
+]);
+
 const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
@@ -267,6 +282,7 @@ const ICONS: Record<string, LucideIcon> = {
   'table-buttons': SquareMousePointer,
   'image-split': Grid2x2,
   'room-layout': RoomLayout,
+  'retro-sign': RetroSign,
   /* G6 劇本與紀錄 */
   'scenario-editor': BookOpen,
   'coc-typesetter': Newspaper,

@@ -1,6 +1,6 @@
 /** 燈箱：鐵框裡一塊乳白的壓克力，後面有日光燈管。側掛的燈箱面也用這裡的壓克力。 */
-import type { Colors } from '../model';
-import { drawText, type TextBlock } from '../text';
+import { type Colors, letterCount } from '../model';
+import { drawText } from '../text';
 import { gapPath, spotIn, starCrack, strokeCrack } from './crack';
 import { drawIcon, type FaceLayout, layFace } from './face';
 import type { Circuit, Glow, Job, Lit, Piece } from './job';
@@ -69,8 +69,12 @@ interface Cell {
 }
 
 /** 店名每個字一格，圖案一格，沒有字的地方也要有燈 */
-export function lampCells(name: TextBlock, icon: Box | null, face: Box, vertical: boolean): Cell[] {
-  const n = name.letters.length ? Math.max(...name.letters.map((l) => l.index)) + 1 : 0;
+export function lampCells(
+  { name, icon }: FaceLayout,
+  face: Box,
+  vertical: boolean,
+  count: number,
+): Cell[] {
   const rows = name.lines;
   const cells: Cell[] = name.letters.map((l) => ({
     lamp: l.index,
@@ -81,12 +85,14 @@ export function lampCells(name: TextBlock, icon: Box | null, face: Box, vertical
   }));
   if (icon)
     cells.push({
-      lamp: n,
+      lamp: count,
       x: icon.x + icon.w / 2,
       y: icon.y + icon.h / 2,
       rx: vertical ? face.w * 0.75 : icon.w * 0.62,
       ry: vertical ? icon.h * 0.7 : face.h * 0.75,
     });
+  /* 沒有店名也沒有圖案：整面一格 */
+  if (!cells.length) cells.push({ lamp: 0, x: face.w / 2, y: face.h / 2, rx: face.w, ry: face.h });
   return cells;
 }
 
@@ -461,7 +467,7 @@ export function lightbox(job: Job): Piece {
     bounds: outer,
     reach,
     make: () => {
-      const cells = lampCells(face.name, face.icon, inner, look.vertical);
+      const cells = lampCells(face, inner, look.vertical, letterCount(job.text.name));
       const acrylic = drawAcrylic(job, look, inner, face, cells);
       const frame = drawFrame(job, outer, FRAME, '#8d9391');
       /* 框的影子要包住整個箱子：先墊一塊實心的 */

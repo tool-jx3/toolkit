@@ -55,7 +55,7 @@ function planLanterns(job: Job): Plan {
   const icon = job.text.icon;
   if (look.each) {
     const chars = Array.from(job.text.name.replace(/\s/g, '')) as string[];
-    const count = Math.max(1, chars.length) + (icon !== 'none' ? 1 : 0);
+    const count = Math.max(1, chars.length + (icon !== 'none' ? 1 : 0));
     const w = round ? 262 : 216;
     const h = round ? 292 : 330;
     const gap = 44;

@@ -142,6 +142,9 @@ export const wearsOf = (d: Doc): readonly Wear[] =>
         d.looks.side.face === 'light' ? w !== 'chip' : w !== 'yellow' && w !== 'crack',
       );
 
+/** 店名有幾個看得見的字（燈的編號從這裡來：圖案接在最後一個字後面，其他的再接一號） */
+export const letterCount = (name: string): number => Array.from(name.replace(/\s/g, '')).length;
+
 export const newLooks = (): Looks => ({
   enamel: {
     font: g('Dela Gothic One'),

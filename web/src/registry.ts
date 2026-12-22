@@ -1297,6 +1297,18 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/jkfrydendahl/Hex-Atlas',
     },
   },
+  {
+    id: 'retro-sign',
+    name: '懷舊招牌產生器',
+    summary:
+      '做昭和年代的店家招牌：琺瑯、燈箱、側掛、霓虹、木招牌、布簾、燈籠、遮雨棚八種，各有自己的材質與老化。改店名、副標、小字與圖案，拉新舊的程度，選白天、黃昏、晚上與牆；霓虹、燈箱、燈籠可以讓哪幾個字不亮或忽明忽暗。匯出透明或連牆的 PNG、閃爍的 APNG、WebP、GIF，當商店街、喫茶店、旅館場景的道具與前景，或照片線索的素材。',
+    group: 'G5',
+    status: 'next',
+    inspiration: {
+      name: 'kanade0525/showa-retro-css',
+      url: 'https://github.com/kanade0525/showa-retro-css',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
