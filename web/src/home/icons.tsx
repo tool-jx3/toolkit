@@ -107,6 +107,7 @@ import {
   Users,
   UsersRound,
   VenetianMask,
+  Voicemail,
   WandSparkles,
   Waves,
   Wrench,
@@ -222,6 +223,7 @@ const ICONS: Record<string, LucideIcon> = {
   'cipher-maker': KeyRound,
   jigsaw: ToyBrick,
   'metro-map': TrainFront,
+  'voice-fx': Voicemail,
   'era-map-puzzle': EraMapPuzzle,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,

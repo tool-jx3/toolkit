@@ -549,6 +549,12 @@ export const TOOL_DOCS = {
     attribution:
       '[fibo3090-code/transit-diagram-studio](https://github.com/fibo3090-code/transit-diagram-studio)、[tnf-inc/metro-map-maker](https://github.com/tnf-inc/metro-map-maker)（都是 MIT）',
   },
+  'voice-fx': {
+    readme:
+      '用麥克風錄一段話或放一個音檔，變成電話、答錄機、錄音帶、對講機、老收音機、怪物、幽靈、機器人等 17 種聲音，每一項可以微調；某一段可以消音或蓋上雜訊，加底噪、環境音與提示音，存成 MP3 或 WAV；錄音只留在瀏覽器',
+    attribution:
+      '[Inkesk-Dozing/Awaaz](https://github.com/Inkesk-Dozing/Awaaz)（Apache-2.0；沒有用它打包的 rubberband 與 soundtouch）',
+  },
   'map-fx': {
     readme:
       '在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片',
@@ -796,7 +802,7 @@ export const ORDER = {
     'handout-maker', 'card-print', 'pair-maker', 'skill-card', 'ai-fail', 'rank-chart', 'char-chart', 'polaroid',
     'relation-chart', 'family-tree', 'prose-card', 'captcha-card', 'social-post', 'pl-profile',
     'mystery-cast', 'qr-maker', 'color-palette', 'acrylic-goods', 'video-anim', 'gif-combiner', 'music-frame',
-    'ambience-mixer', 'geo-bloom', 'vhs-frame', 'coc-dice', 'coc-sheet', 'coc-npc', 'npc-names',
+    'ambience-mixer', 'voice-fx', 'geo-bloom', 'vhs-frame', 'coc-dice', 'coc-sheet', 'coc-npc', 'npc-names',
     'house-rules', 'grid-maker', 'range-ruler', 'map-editor', 'floor-plan', 'world-map', 'tile-map',
     'combat-tracker', 'explore-turns', 'coc-chase', '5e-calc', 'fantasy-gen', 'floria-veins', 'yuyake-sheet', 'plot-deck',
     'ccfolia-batch', 'char-cutin', 'cross-section', 'jizura', 'fantasy-map', 'anime-rig',

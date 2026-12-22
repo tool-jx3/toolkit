@@ -58,7 +58,8 @@
 [Midori Tatsuta](https://x.com/midori_tatsuta) 與
 [puzztool](https://github.com/puzztool) 與
 [weevilgenius](https://github.com/weevilgenius) 與
-[fibo3090-code](https://github.com/fibo3090-code) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[fibo3090-code](https://github.com/fibo3090-code) 與
+[Inkesk-Dozing](https://github.com/Inkesk-Dozing) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -192,6 +193,7 @@
 | `cipher-maker` | 密碼與符號謎題 | [puzztool/puzztool](https://github.com/puzztool/puzztool)、[puzztool/puzzle-lib](https://github.com/puzztool/puzzle-lib)（MIT） | —（新收錄，沒有舊版） |
 | `jigsaw` | 拼圖線索 | [weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator)（MIT） | —（新收錄，沒有舊版） |
 | `metro-map` | 路線圖 | [fibo3090-code/transit-diagram-studio](https://github.com/fibo3090-code/transit-diagram-studio)、[tnf-inc/metro-map-maker](https://github.com/tnf-inc/metro-map-maker)（都是 MIT） | —（新收錄，沒有舊版） |
+| `voice-fx` | 錄音道具 | [Inkesk-Dozing/Awaaz](https://github.com/Inkesk-Dozing/Awaaz)（Apache-2.0；沒有用它打包的 rubberband 與 soundtouch） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 

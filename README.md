@@ -57,7 +57,8 @@
 [Midori Tatsuta](https://x.com/midori_tatsuta) 與
 [puzztool](https://github.com/puzztool) 與
 [weevilgenius](https://github.com/weevilgenius) 與
-[fibo3090-code](https://github.com/fibo3090-code) 等人製作的網頁小工具與開源專案為靈感來源的 107 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[fibo3090-code](https://github.com/fibo3090-code) 與
+[Inkesk-Dozing](https://github.com/Inkesk-Dozing) 等人製作的網頁小工具與開源專案為靈感來源的 108 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -121,6 +122,7 @@
 | [GIF 接合器](https://tool-jx3.github.io/toolkit/tools/gif-combiner/) | 把多張 GIF 的影格對齊時間軸排進同一張畫面，拖曳排版後合成一張 GIF |
 | [音樂播放畫面產生器](https://tool-jx3.github.io/toolkit/tools/music-frame/) | 放進封面與音樂，做出跑團 BGM、角色主題曲的「正在播放」畫面：三種版面、聲音視覺化、邊框與隨時間出現的歌詞（LRC／SRT），存成 1920 × 1080 的 PNG 或有聲音的影片 |
 | [環境音混音器](https://tool-jx3.github.io/toolkit/tools/ambience-mixer/) | 把雨聲、風、雷、海浪、營火、時鐘、心跳、遠方的人聲等程式合成的環境音疊成跑團場景的背景聲，也能加自己的音檔；預設組合、分享連結，匯出可以無縫循環的 MP3 或 WAV 放進 CCFOLIA 當 BGM |
+| [錄音道具](https://tool-jx3.github.io/toolkit/tools/voice-fx/) | 用麥克風錄一段話或放一個音檔，變成電話、答錄機、錄音帶、對講機、老收音機、怪物、幽靈、機器人等 17 種聲音，每一項可以微調；某一段可以消音或蓋上雜訊，加底噪、環境音與提示音，存成 MP3 或 WAV；錄音只留在瀏覽器 |
 | [幾何花紋產生器](https://tool-jx3.github.io/toolkit/tools/geo-bloom/) | 一鍵產生從中央的圓長出線條、圓、方形與三角形的幾何花紋，像星座圖、魔法陣或科幻介面：同一個種子畫出同一張，可以加摩斯電碼的環、把種子刻進圖裡再從圖片讀回；調數量、大小、重疊與配色，匯出 PNG 或 SVG |
 | [錄影帶畫面產生器](https://tool-jx3.github.io/toolkit/tools/vhs-frame/) | 把照片做成 VHS 錄影帶或監視器畫面：磨損、掃描線、雜訊與偏色、色調與弧面，左上的 PLAY／REC、播放時間或日期時間碼、錄影機的日期戳記與頻道、兩行字幕（可以分成好幾個場景），映像管的螢光粉遮罩與光暈、更真實的 NTSC 訊號、網路攝影機、MiniDV 或早期 CD-ROM 影片轉錄的方塊雜訊、方塊色與 datamosh、攝影機拍電視的畫面隧道（Screen Loop），可以和原圖左右比較，存成 PNG，或字幕逐字打出、有開場雪花與關機的 GIF、APNG、WebP |
 | [CoC 擲骰工具](https://tool-jx3.github.io/toolkit/tools/coc-dice/) | CoC 7 版的技能檢定（獎勵骰、懲罰骰、自動判定成功等級）與自訂算式擲骰，附擲骰紀錄；另有傷害計算：貼上 BCDice 的結果扣護甲後加總成「:HP-」指令 |
@@ -324,6 +326,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `cipher-maker` | [密碼與符號謎題](https://tool-jx3.github.io/toolkit/tools/cipher-maker/) | [puzztool/puzztool](https://github.com/puzztool/puzztool) |
 | `jigsaw` | [拼圖線索](https://tool-jx3.github.io/toolkit/tools/jigsaw/) | [weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator) |
 | `metro-map` | [路線圖](https://tool-jx3.github.io/toolkit/tools/metro-map/) | [fibo3090-code/transit-diagram-studio](https://github.com/fibo3090-code/transit-diagram-studio) |
+| `voice-fx` | [錄音道具](https://tool-jx3.github.io/toolkit/tools/voice-fx/) | [Inkesk-Dozing/Awaaz](https://github.com/Inkesk-Dozing/Awaaz) |
 
 <!-- tools:rewritten:end -->
 

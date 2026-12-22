@@ -1276,6 +1276,18 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/fibo3090-code/transit-diagram-studio',
     },
   },
+  {
+    id: 'voice-fx',
+    name: '錄音道具',
+    summary:
+      '用麥克風錄一段話或放一個音檔，變成電話、答錄機、錄音帶、對講機、老收音機、怪物、幽靈、機器人的聲音：17 種效果可以再微調，某一段可以消音或蓋上雜訊，加上底噪、環境音與電話嘟嘟聲，存成 MP3 或 WAV。錄音只留在瀏覽器，不會上傳。',
+    group: 'G8',
+    status: 'live',
+    inspiration: {
+      name: 'Inkesk-Dozing/Awaaz',
+      url: 'https://github.com/Inkesk-Dozing/Awaaz',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
