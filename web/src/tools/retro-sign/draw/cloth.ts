@@ -1,4 +1,4 @@
-/** 布的補丁（布簾、燈籠共用位置的算法；燈籠貼的是紙）。 */
+/** 布簾的補丁（燈籠只共用位置的算法，貼的是紙，畫法在 lantern.ts）。 */
 import { type Box, hexRgb, rgbCss, type Sheet } from './kit';
 import { rand } from './noise';
 

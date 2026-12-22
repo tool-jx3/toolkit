@@ -88,6 +88,7 @@ export function wood(job: Job): Piece {
   return {
     bounds: { x: box.x, y: box.y - 26, w: box.w, h: box.h + 26 },
     reach: 0,
+    stand: 20,
     *make() {
       const { k, seed } = job;
       const s = sheet(box, k);

@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { GlyphMetrics } from '@/core/typeset';
 import { CALM_GAP, type Dip, flickerPlan, levelAt, MIN_GAP } from '@/tools/retro-sign/flicker';
 import { ICON_IDS, ICONS, pathLines } from '@/tools/retro-sign/icons';
-import { flickers, lampItems, liveLamps, renameSign } from '@/tools/retro-sign/lamps';
+import { carryLamps, flickers, lampItems, lampKeeper, liveLamps } from '@/tools/retro-sign/lamps';
 import {
   type Doc,
   glows,
@@ -16,7 +16,16 @@ import {
   wearsOf,
 } from '@/tools/retro-sign/model';
 import { SAMPLES } from '@/tools/retro-sign/samples';
-import { planScene, turnAt, turnBack, turnScale, turnX, wearAt } from '@/tools/retro-sign/scene';
+import {
+  circuitsOf,
+  planScene,
+  turnAt,
+  turnBack,
+  turnScale,
+  turnX,
+  wearAt,
+} from '@/tools/retro-sign/scene';
+import { flickerIds, motionLevels } from '@/tools/retro-sign/session';
 import {
   fitText,
   type Letters,
@@ -112,17 +121,62 @@ describe('燈', () => {
     expect(glows({ ...d, kind: 'side' })).toBe(false);
   });
 
-  it('改店名：字照位置，圖案與外框的燈跟著移', () => {
-    const d = with_({
-      kind: 'neon',
-      name: '月光',
-      icon: 'moon',
-      lamps: { 1: 'dead', 2: 'flicker', 3: 'dead' },
+  it('改店名：相同的開頭與結尾燈跟著字走，中間照位置；圖案與外框的燈跟著移', () => {
+    /* 前面加字：不亮的還是「星」 */
+    expect(carryLamps('星屑酒場', { 0: 'dead', 4: 'flicker' }, '大星屑酒場')).toEqual({
+      1: 'dead',
+      5: 'flicker',
     });
-    renameSign(d, '月光食堂');
-    expect(d.lamps).toEqual({ 1: 'dead', 4: 'flicker', 5: 'dead' });
-    renameSign(d, '月');
-    expect(d.lamps).toEqual({ 1: 'flicker', 2: 'dead' });
+    /* 後面加字、去掉字 */
+    expect(carryLamps('月光', { 1: 'dead', 2: 'flicker', 3: 'dead' }, '月光食堂')).toEqual({
+      1: 'dead',
+      4: 'flicker',
+      5: 'dead',
+    });
+    expect(carryLamps('月光食堂', { 1: 'dead', 3: 'flicker', 4: 'dead' }, '月光堂')).toEqual({
+      1: 'dead',
+      2: 'flicker',
+      3: 'dead',
+    });
+    /* 中間換掉：照位置；多出來的不要 */
+    expect(carryLamps('大眾酒場', { 1: 'dead' }, '大人酒場')).toEqual({ 1: 'dead' });
+    expect(carryLamps('甲乙丙丁', { 1: 'dead', 2: 'flicker' }, '甲丁')).toEqual({});
+    /* 整個不一樣 */
+    expect(carryLamps('甲乙', { 0: 'dead', 1: 'flicker' }, '月')).toEqual({ 0: 'dead' });
+    /* 空白、換行不算字 */
+    expect(carryLamps('月 光', { 1: 'dead' }, '月\n大光')).toEqual({ 2: 'dead' });
+  });
+
+  it('編輯店名：每次都從開始編輯時的店名與燈重算', () => {
+    const d = with_({ kind: 'neon', name: '星屑酒場', icon: 'none', lamps: { 0: 'dead' } });
+    const k = lampKeeper();
+    k.begin(d);
+    /* 清空後重打（中文輸入法組字中的字母也會進來） */
+    for (const name of ['星屑酒', '', 'y', 'yu', '月', '月光', '月光jiu', '月光酒場'])
+      k.rename(d, name);
+    expect(d).toMatchObject({ name: '月光酒場', lamps: { 0: 'dead' } });
+    k.rename(d, '');
+    expect(d.lamps).toEqual({});
+    k.rename(d, '大星屑酒場');
+    expect(d.lamps).toEqual({ 1: 'dead' });
+    /* 離開再編輯：以那時的狀態為準 */
+    k.begin(d);
+    k.rename(d, '大酒場');
+    expect(d.lamps).toEqual({});
+    k.rename(d, '大星屑酒場');
+    expect(d.lamps).toEqual({ 1: 'dead' });
+    /* 中途在別的地方改了燈：從那時候重新開始 */
+    d.lamps = { 4: 'flicker' };
+    k.rename(d, '新大星屑酒場');
+    expect(d.lamps).toEqual({ 5: 'flicker' });
+  });
+
+  it('整個店名在一個燈籠上：改店名時燈還是那一盞', () => {
+    const d = with_({ kind: 'lantern', name: '關東煮', lamps: { 0: 'flicker' } });
+    const k = lampKeeper();
+    k.begin(d);
+    k.rename(d, '正宗關東煮');
+    expect(d.lamps).toEqual({ 0: 'flicker' });
   });
 
   it('白天、或壞的那盞已經不存在時，不算在閃', () => {
@@ -131,6 +185,29 @@ describe('燈', () => {
     expect(flickers({ ...d, time: 'day' })).toBe(false);
     expect(flickers({ ...d, time: 'night', name: '月' })).toBe(false);
     expect(liveLamps({ ...d, name: '月' })).toEqual({});
+  });
+
+  it('看不到的燈不佔節奏：拿掉圖案後只剩畫面上的燈在閃，設定留著', () => {
+    const d = with_({
+      kind: 'lightbox',
+      name: '酒場',
+      icon: 'none',
+      time: 'night',
+      lamps: { 0: 'flicker', 2: 'flicker' },
+    });
+    expect(flickerIds(d)).toEqual([1]);
+    expect(circuitsOf(d).map((c) => c.id)).toEqual([0, 1]);
+    /* 只剩這一盞時，節奏和本來就只有它一樣 */
+    const alone = with_({ ...d, lamps: { 0: 'flicker' } });
+    for (let t = 0; t < d.motion.seconds; t += 0.05)
+      expect(motionLevels(d)(t)(1)).toBe(motionLevels(alone)(t)(1));
+    /* 圖案那一盞忽明忽暗、沒有圖案：不能播放 */
+    const only = with_({ ...d, lamps: { 2: 'flicker' } });
+    expect(flickers(only)).toBe(false);
+    expect(flickerIds(only)).toEqual([]);
+    /* 換回圖案：還在 */
+    expect(flickers({ ...only, icon: 'cup' })).toBe(true);
+    expect(flickerIds({ ...only, icon: 'cup' })).toEqual([3]);
   });
 });
 

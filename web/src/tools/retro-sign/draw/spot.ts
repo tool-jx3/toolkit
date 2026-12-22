@@ -7,7 +7,7 @@ import { drawBolt } from './metal';
 /** 燈具比招牌高多少（單位） */
 export const SPOT_RISE = 196;
 /** 燈罩離牆多遠 */
-const OUT = 52;
+export const OUT = 52;
 /** 牆上的圓座 */
 const PLATE = 23;
 const WARM = [255, 214, 152] as const;

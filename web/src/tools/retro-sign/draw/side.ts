@@ -208,6 +208,7 @@ export function side(job: Job): Piece {
     return {
       bounds: g.all,
       reach: 0,
+      stand: 0,
       aim: { box: g.face, base: -16 },
       side: { x: 0, toward: look.toward, face: g.face },
       *make() {
@@ -228,6 +229,7 @@ export function side(job: Job): Piece {
   return {
     bounds: g.all,
     reach,
+    stand: 0,
     side: { x: 0, toward: look.toward, face: g.face },
     *make() {
       const cells = lampCells(face, inner, true, letterCount(job.text.name));

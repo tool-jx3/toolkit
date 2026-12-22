@@ -2,7 +2,7 @@
  * 遮雨棚：從牆上斜斜撐出來的帆布，直條紋；前緣垂下一段布（垂片），店名寫在這裡，下緣是波浪或直邊。
  * 正面看過去，斜面是上窄下寬的梯形，骨架的位置繃緊、中間微微下垂。
  */
-import { drawText, emLength, fitText, shift, type TextBlock, typedRows } from '../text';
+import { drawText, emLength, fitText, shift, type TextBlock, typedRows, wrapSmall } from '../text';
 import { drawIcon } from './face';
 import type { Job, Piece } from './job';
 import { BAND, type Box, clamp01, fillBox, hexRgb, linear, ramp, sheet, stamp } from './kit';
@@ -30,15 +30,19 @@ interface Plan {
 
 function planAwning(job: Job): Plan {
   const { text } = job;
-  const name = typedRows(text.name).join('　') || '　';
+  const name = typedRows(text.name).join('　');
   const h = 88;
-  const lines = typedRows(text.notes).length;
-  const flap = lines > 2 ? FLAP + 34 : FLAP;
   const em = Math.max(1, emLength(name, job.name));
-  const nameW = Math.min(1100, em * h * 1.28);
+  const nameW = name ? Math.min(1100, em * h * 1.28) : 0;
   const sub = text.sub.trim();
   const notes = typedRows(text.notes).slice(0, 3);
   const subW = sub ? Math.min(330, emLength(sub, job.small) * 40 * 1.15 + 10) : 0;
+  /* 副標太長時分行，字小一號 */
+  const one = sub ? wrapSmall(sub, job.small, subW, 42, { air: 0.3 }) : null;
+  const side = one && one.lines > 1 ? wrapSmall(sub, job.small, subW, 36, { air: 0.3 }) : one;
+  /* 副標或小字有三行：垂片長一點 */
+  const deep = Math.max(notes.length, side?.lines ?? 0) > 2;
+  const flap = deep ? FLAP + 34 : FLAP;
   const noteW = notes.length
     ? Math.min(
         420,
@@ -68,16 +72,12 @@ function planAwning(job: Job): Plan {
   const icon = iconW
     ? { x: next(iconW), y: SLOPE + (flap - iconW) / 2 - 4, w: iconW, h: iconW }
     : null;
-  const subBlock = sub
-    ? shift(
-        fitText(sub, job.small, subW, 42, { rows: 1, air: 0.3 }),
-        next(subW),
-        SLOPE + (flap - 42) / 2 - 6,
-      )
+  const subBlock = side
+    ? shift(side.block, next(subW), SLOPE + (flap - side.h) / 2 - (side.lines > 2 ? 12 : 6))
     : null;
   const nameBlock = shift(
     fitText(name, job.name, nameW, h, { rows: 1, air: 0.4, squeeze: 0.6 }),
-    next(nameW),
+    name ? next(nameW) : 0,
     y,
   );
   const nx = notes.length ? next(noteW) : 0;
@@ -109,6 +109,7 @@ export function awning(job: Job): Piece {
   return {
     bounds,
     reach: 0,
+    stand: 30,
     *make() {
       const { k, seed } = job;
       const area: Box = { x: 0, y: 0, w, h: SLOPE + flap + 6 };

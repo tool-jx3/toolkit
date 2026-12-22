@@ -9,7 +9,7 @@ import { type Canvas, finish, type Work } from './draw/kit';
 import { tooDense } from './draw/neon';
 import { flickerPlan, levelAt, STILL_LEVEL } from './flicker';
 import { type FontReport, prepareLetters, TUBE_FONT } from './fonts';
-import { flickers } from './lamps';
+import { flickers, liveLamps } from './lamps';
 import type { Doc, FontRef } from './model';
 import { type Levels, Painter, paintFrame, paintSteps, planScene, type Scene } from './scene';
 import { docNow, type FontNote, useDoc, useSession } from './store';
@@ -68,13 +68,13 @@ export async function lettersOf(d: Doc): Promise<{ name: FontReport; small: Font
 }
 
 const noteOf = (ref: FontRef, r: FontReport): FontNote | null =>
-  r.loaded && !r.swapped.length && !r.lost.length && !r.bent
+  r.loaded && !r.swapped.length && !r.lost.length && !r.bent && !r.absent
     ? null
     : {
         family: ref.family,
-        swapped: r.swapped.join(''),
-        stand: r.stand,
+        swapped: r.swapped,
         lost: r.lost.join(''),
+        absent: !!r.absent,
         failed: !r.loaded,
         bent: r.bent ?? '',
       };
@@ -86,10 +86,7 @@ export const stillLevels: Levels = (id) => (id === 0 ? 1 : STILL_LEVEL);
 
 /** 動圖裡 t 秒的亮度 */
 export function motionLevels(d: Doc): (t: number) => Levels {
-  const ids = Object.keys(d.lamps)
-    .filter((k) => d.lamps[k] === 'flicker')
-    .map((k) => Number(k) + 1);
-  const plan = flickerPlan(ids, d.motion.seconds, d.seed, d.motion.calm);
+  const plan = flickerPlan(flickerIds(d), d.motion.seconds, d.seed, d.motion.calm);
   return (t) => (id) => (id === 0 ? 1 : levelAt(plan, id, t % d.motion.seconds));
 }
 
@@ -120,10 +117,11 @@ export class FrameBook {
   }
 }
 
+/** 忽明忽暗的燈各自的組別（只算畫面上真的有的燈） */
 export const flickerIds = (d: Doc): number[] =>
-  Object.keys(d.lamps)
-    .filter((k) => d.lamps[k] === 'flicker')
-    .map((k) => Number(k) + 1);
+  Object.entries(liveLamps(d))
+    .filter(([, state]) => state === 'flicker')
+    .map(([k]) => Number(k) + 1);
 
 /* ---------- 重畫 ---------- */
 

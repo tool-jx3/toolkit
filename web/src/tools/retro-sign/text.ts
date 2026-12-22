@@ -263,6 +263,36 @@ function countPerRow(b: TextBlock, vertical: boolean): number[] {
   return [...rows.values()];
 }
 
+/** 小的字最多壓窄到幾倍 */
+export const SMALL_SQUEEZE = 0.62;
+
+/**
+ * 副標排成一塊：寬 w 的地方，字高 h。壓到 62% 還放不下就分行（最多 most 行，空白的地方優先斷開），再不夠才縮小。
+ * 回傳的位置從左上角算，h 是整塊的高（一行時就是 h）。
+ */
+export function wrapSmall(
+  text: string,
+  l: Letters,
+  w: number,
+  h: number,
+  o: { air?: number; most?: number } = {},
+): { block: TextBlock; h: number; lines: number } {
+  const need = emLength(text, l) * h * SMALL_SQUEEZE;
+  const lines = Math.max(1, Math.min(o.most ?? 3, Math.ceil(need / w - 1e-6)));
+  const rows = splitRows(text, lines);
+  const tall = h * (rows.length + (rows.length - 1) * 0.14);
+  return {
+    block: fitText(rows.join('\n'), l, w, tall, {
+      rows: 1,
+      squeeze: SMALL_SQUEEZE,
+      air: rows.length > 1 ? 0.12 : (o.air ?? 0.5),
+      leading: 1.14,
+    }),
+    h: tall,
+    lines: rows.length,
+  };
+}
+
 export const shift = (b: TextBlock, dx: number, dy: number): TextBlock => ({
   ...b,
   letters: b.letters.map((l) => ({ ...l, x: l.x + dx, y: l.y + dy })),

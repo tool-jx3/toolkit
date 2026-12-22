@@ -86,13 +86,14 @@ function assign(units: readonly Unit[], bays: readonly Bay[]): number[] | null {
 const half = (l: TextBlock['letters'][number]): number =>
   (Math.max(0.5, Math.min(1, l.adv)) * l.sx) / 2;
 
-/** 把一行字的字照 settle 的結果搬開；groups 是每個字屬於第幾個單位 */
-function move(
+/** 把一行字的字照 settle 的結果搬開；groups 是每個字屬於第幾個單位。讓不開時 null */
+export function moveUnits(
   b: TextBlock,
   bays: readonly Bay[],
   least: number,
   groups: readonly number[],
 ): TextBlock | null {
+  if (!b.letters.length) return b;
   const units: Unit[] = [];
   b.letters.forEach((l, i) => {
     const g = groups[i];
@@ -137,7 +138,7 @@ export function wordsOf(text: string): number[] {
 /** 一個字一個字讓開開衩；讓不開時 null */
 export const clearOf = (b: TextBlock, bays: readonly Bay[], least: number): TextBlock | null =>
   b.letters.length
-    ? move(
+    ? moveUnits(
         b,
         bays,
         least,
@@ -171,7 +172,7 @@ export function layNotes(
       const mine = b.letters.map((l) => words[l.index] ?? 0);
       /* 空掉的詞（字型都沒有的字）不留號碼 */
       const seen = [...new Set(mine)];
-      const r = move(
+      const r = moveUnits(
         b,
         o.bays,
         0.84,

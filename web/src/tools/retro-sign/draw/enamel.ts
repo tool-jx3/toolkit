@@ -57,7 +57,7 @@ export function* drawPlate(job: Job, look: PlateLook, at: { x: number; y: number
   ctx.translate(b.x, b.y);
   if (face.icon && job.text.icon !== 'none') drawIcon(ctx, job.text.icon, face.icon, ink, k);
   if (face.subBox && face.sub) {
-    fillBox(ctx, face.subBox, look.vertical ? 4 : face.subBox.h / 2, trim);
+    fillBox(ctx, face.subBox, look.vertical ? 4 : Math.min(30, face.subBox.h / 2), trim);
     ctx.fillStyle = ground;
     drawText(ctx, face.sub);
   }
@@ -175,6 +175,7 @@ export function enamel(job: Job): Piece {
   return {
     bounds: box,
     reach: 0,
+    stand: 7,
     *make() {
       return { parts: [{ art: yield* drawPlate(job, look, box), lift: 7, thick: 3 }] };
     },

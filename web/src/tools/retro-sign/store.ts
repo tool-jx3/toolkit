@@ -125,9 +125,10 @@ export const patchView = (p: Partial<ViewState>): void => useView.getState().pat
 /** 字型的提醒（店名、小字各一份） */
 export interface FontNote {
   family: string;
-  swapped: string;
-  stand: string;
+  swapped: { chars: string; stand: string }[];
   lost: string;
+  /** 這台電腦沒有這個字型（專案檔是別的電腦存的） */
+  absent: boolean;
   failed: boolean;
   /** 霓虹：店名改照哪個字型彎（沒有換時空的） */
   bent: string;

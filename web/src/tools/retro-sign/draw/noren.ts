@@ -4,12 +4,14 @@
  */
 import {
   drawText,
+  emLength,
   fitText,
   type Letters,
+  SMALL_SQUEEZE,
   shift,
-  splitRows,
   type TextBlock,
   typedRows,
+  wrapSmall,
 } from '../text';
 import { drawPatches, type Patch, patchesIn } from './cloth';
 import { drawIcon } from './face';
@@ -29,7 +31,7 @@ import {
   stamp,
 } from './kit';
 import { grain, rand } from './noise';
-import { baysOf, clearOf, layNotes, settle } from './slits';
+import { baysOf, clearOf, layNotes, moveUnits, settle } from './slits';
 
 const POLE = 27;
 /** 竿子到布的上緣 */
@@ -53,26 +55,116 @@ export interface ClothPlan {
   notes: TextBlock[];
 }
 
+/** 店名的一小塊：一個中日韓的字佔一格；英文單字、數字連在一起佔好幾格，字母不分開 */
+interface Chunk {
+  text: string;
+  /** 佔幾格 */
+  span: number;
+  /** 前面有空白 */
+  spaced?: boolean;
+}
+
+const LETTER_H = 205;
+const LINE_GAP = 22;
+const CELL = 236;
+/** 一行最多幾格（連圖案） */
+const ROW_MOST = 10;
+
+/** 店名切成一塊一塊；很長的英文字串（超過 most 格）才從中間切開 */
+export function chunksOf(row: string, l: Letters, most: number): Chunk[] {
+  const out: Chunk[] = [];
+  for (const m of row.matchAll(/[!-~\u00c0-\u024f]+|\S/gu)) {
+    const text = m[0];
+    const spaced = m.index > 0 && /\s/.test(row[m.index - 1]);
+    const chars = Array.from(text);
+    const span = (t: string) =>
+      Math.max(1, Math.ceil((emLength(t, l) * LETTER_H * 0.86 + 30) / CELL - 0.12));
+    if (chars.length === 1) {
+      out.push({ text, span: 1, spaced });
+      continue;
+    }
+    const pieces = Math.ceil(span(text) / most);
+    const each = Math.ceil(chars.length / pieces);
+    for (let i = 0; i < chars.length; i += each) {
+      const t = chars.slice(i, i + each).join('');
+      out.push({ text: t, span: Math.min(most, span(t)), spaced: spaced && i === 0 });
+    }
+  }
+  return out;
+}
+
+const NOT_FIRST = /^[ー、。，．・」』）！？ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/;
+const spanOf = (row: readonly Chunk[]): number => row.reduce((a, c) => a + c.span, 0);
+
+/**
+ * 分成 n 行：每一行差不多長，除不盡時前面的行短一點；優先在空白的地方換行，長音、小字、標點不放行首。
+ */
+export function wrapChunks(all: readonly Chunk[], n: number): Chunk[][] {
+  const mean = spanOf(all) / n;
+  /* best[r][i]：第 i 塊以後分成 r 行最少的代價 */
+  const best: { cost: number; end: number }[][] = [];
+  for (let r = 0; r <= n; r++) {
+    best[r] = [];
+    for (let i = 0; i <= all.length; i++) {
+      if (r === 0) {
+        best[r][i] = { cost: i === all.length ? 0 : Number.POSITIVE_INFINITY, end: i };
+        continue;
+      }
+      let pick = { cost: Number.POSITIVE_INFINITY, end: all.length };
+      for (let end = i + 1; end <= all.length; end++) {
+        const span = spanOf(all.slice(i, end));
+        let cost = (span - mean) ** 2 + span * r * 0.02 + best[r - 1][end].cost;
+        if (i > 0 && NOT_FIRST.test(all[i].text)) cost += 400;
+        if (i > 0 && all[i].spaced) cost -= 5;
+        if (cost < pick.cost) pick = { cost, end };
+      }
+      best[r][i] = pick;
+    }
+  }
+  const out: Chunk[][] = [];
+  for (let r = n, i = 0; r > 0 && i < all.length; r--) {
+    const { end } = best[r][i];
+    out.push(all.slice(i, end));
+    i = end;
+  }
+  return out;
+}
+
 export function planCloth(job: Pick<Job, 'doc' | 'text' | 'name' | 'small'>): ClothPlan {
   const look = job.doc.looks.noren;
-  const typed = typedRows(job.text.name || '　');
-  const longest = Math.max(1, ...typed.map((t) => Array.from(t.replace(/\s/g, '')).length));
   const icon = job.text.icon !== 'none';
-  const rows =
-    typed.length > 1 ? typed : longest + (icon ? 1 : 0) > 9 ? splitRows(typed[0], 2) : typed;
-  const perRow = Math.max(1, ...rows.map((t) => Array.from(t.replace(/\s/g, '')).length));
-  const used = perRow + (icon ? 1 : 0);
+  const side = icon ? 1 : 0;
+  const typed = typedRows(job.text.name);
+  /* 自己換行的照自己的；太長的一行分成兩到四行，不要變成一條長帶 */
+  const rows = typed.flatMap((t) => {
+    const all = chunksOf(t, job.name, ROW_MOST - side);
+    const long = spanOf(all) + side;
+    if (long <= (typed.length > 1 ? ROW_MOST : ROW_MOST - 1)) return [all];
+    return wrapChunks(all, long <= 18 ? 2 : long <= 30 ? 3 : 4);
+  });
+  const perRow = Math.max(0, ...rows.map(spanOf));
+  const used = Math.max(1, perRow + side);
   /* 自動的片數：每一片放一個字，或（太多片時）兩個字，開衩才會剛好在字和字的中間 */
   const cells = !look.cloths && used > 8 && used % 2 ? used + 1 : used;
-  const cell = cells <= 2 ? 300 : 236;
+  const cell = cells <= 2 ? 300 : CELL;
   const w = Math.max(660, cells * cell);
   const auto = cells === 1 ? 3 : cells <= 7 ? cells : cells / 2;
   const cloths = look.cloths || auto;
   const sub = job.text.sub.trim();
   const notes = typedRows(job.text.notes);
-  const letterH = 205;
-  const top = sub ? 118 : 74;
-  const block = rows.length * letterH + (rows.length - 1) * 22;
+  /* 副標先在 60% 的寬度裡排，太長時放寬到 86%，再不夠才分行 */
+  const tight = emLength(sub, job.small) * 48 * SMALL_SQUEEZE > w * 0.6;
+  const subW = w * (tight ? 0.86 : 0.6);
+  const head = sub ? wrapSmall(sub, job.small, subW, 48, { air: 1 }) : null;
+  const top = head ? head.h + 70 : 74;
+  /* 沒有店名：圖案放在正中間那一片；圖案也沒有時留短短的一截布 */
+  const block = rows.length
+    ? rows.length * LETTER_H + (rows.length - 1) * LINE_GAP
+    : icon
+      ? LETTER_H
+      : head || notes.length
+        ? 40
+        : 150;
   const foot = 56 + (notes.length ? notes.length * NOTE_PITCH + 8 : 0) + (look.long ? 250 : 0);
   const h = top + block + foot;
   /* 每個字一格，圖案（像家紋）自己一格 */
@@ -90,38 +182,54 @@ export function planCloth(job: Pick<Job, 'doc' | 'text' | 'name' | 'small'>): Cl
       ? { ...b, from: iconX + iconSize + 8 }
       : b,
   );
-  const place = (row: string, r: number, l: Letters): TextBlock => {
-    const chars = Array.from(row.replace(/\s/g, ''));
-    const y = top + r * (letterH + 22);
+  const place = (row: readonly Chunk[], r: number, l: Letters): TextBlock => {
+    const y = top + r * (LETTER_H + LINE_GAP);
     /* 比較短的那一行空出整格：上面的行靠左、最後一行靠右 */
-    const spare = cells - (icon ? 1 : 0) - chars.length;
+    const spare = cells - side - spanOf(row);
     const lead = look.cloths
       ? spare / 2
       : r && r === rows.length - 1
         ? Math.ceil(spare / 2)
         : Math.floor(spare / 2);
-    const from = ((icon ? 1 : 0) + lead) * step;
-    const out: TextBlock = { letters: [], w, h: letterH, lines: 1 };
-    chars.forEach((c, i) => {
-      const b = fitText(c, l, step * 0.9, letterH, { rows: 1, stretch: 1.06 });
-      for (const q of shift(b, from + i * step + step * 0.05, y).letters)
-        out.letters.push({ ...q, index: i });
-    });
-    return clearOf(out, free, 0.74) ?? out;
+    const out: TextBlock = { letters: [], w, h: LETTER_H, lines: 1 };
+    let at = side + lead;
+    let index = 0;
+    /* 放得進一片布的單字整個一起搬，放不進的一個字母一個字母 */
+    const wide = Math.max(...free.map((q) => q.to - q.from));
+    const groups: number[] = [];
+    for (const c of row) {
+      const room = c.span * step;
+      const edge = c.span > 1 ? 16 : step * 0.05;
+      const b = fitText(c.text, l, room - edge * 2, LETTER_H, {
+        rows: 1,
+        stretch: 1.06,
+        squeeze: 0.6,
+        air: 0,
+      });
+      const whole = b.w <= wide;
+      const first = groups.length ? groups[groups.length - 1] + 1 : 0;
+      shift(b, at * step + edge, y).letters.forEach((q, n) => {
+        out.letters.push({ ...q, index: index + q.index });
+        groups.push(whole ? first : first + n);
+      });
+      index += Array.from(c.text).length;
+      at += c.span;
+    }
+    return moveUnits(out, free, 0.8, groups) ?? clearOf(out, free, 0.74) ?? out;
   };
   return {
     cloths,
     w,
     h,
-    slit: Math.min(top - 14, h * 0.3),
+    slit: Math.min(top - 14, h * (head ? 0.5 : 0.3)),
     name: rows.map((r, i) => place(r, i, job.name)),
     icon: icon ? { x: iconX, y: top + (block - iconSize) / 2, w: iconSize, h: iconSize } : null,
-    sub: sub ? shift(fitText(sub, job.small, w * 0.6, 48, { rows: 1, air: 1 }), w * 0.2, 40) : null,
+    sub: head && shift(head.block, (w - subW) / 2, 40),
     /* 布會往旁邊推幾單位，小字離開衩遠一點 */
     notes: layNotes(notes, job.small, {
       w,
       bays: baysOf(w, cloths, 18),
-      centre: icon ? (w + step) / 2 : w / 2,
+      centre: icon && rows.length ? (w + step) / 2 : w / 2,
       y: top + block + 24 + (look.long ? 60 : 0),
       h: NOTE_H,
       pitch: NOTE_PITCH,
@@ -233,6 +341,7 @@ export function noren(job: Job): Piece {
   return {
     bounds: { x: -OVER, y: -HANG - POLE, w: p.w + OVER * 2, h: p.h + HANG + POLE + swing },
     reach: 0,
+    stand: 26,
     *make() {
       const { k, seed } = job;
       const area: Box = { x: -34, y: 0, w: p.w + 68, h: p.h + swing };

@@ -1,13 +1,22 @@
 /** 懷舊招牌產生器：布簾的字讓開開衩、小字的顏色、霓虹太密時的退路、英數另外用的字型。 */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { GlyphMetrics } from '@/core/typeset';
+import { type FaceText, layFace } from '@/tools/retro-sign/draw/face';
 import { contrastOf, legible, type Rgb } from '@/tools/retro-sign/draw/kit';
-import { planCloth } from '@/tools/retro-sign/draw/noren';
+import { linksOf } from '@/tools/retro-sign/draw/neon';
+import { chunksOf, planCloth, wrapChunks } from '@/tools/retro-sign/draw/noren';
 import { baysOf, layNotes, settle, wordsOf } from '@/tools/retro-sign/draw/slits';
-import { latinFrom } from '@/tools/retro-sign/fonts';
+import { isJapanese, latinFrom } from '@/tools/retro-sign/fonts';
 import { wantsSpot } from '@/tools/retro-sign/lamps';
 import { newDoc } from '@/tools/retro-sign/model';
-import { type Letters, setMeasure, type TextBlock } from '@/tools/retro-sign/text';
+import type { Pt, Stroke } from '@/tools/retro-sign/skeleton';
+import {
+  type Letters,
+  SMALL_SQUEEZE,
+  setMeasure,
+  type TextBlock,
+  wrapSmall,
+} from '@/tools/retro-sign/text';
 
 const L: Letters = {
   face: { family: 'test', weight: 400, generic: 'sans-serif' },
@@ -131,6 +140,79 @@ describe('布簾：字讓開開衩', () => {
         }
   });
 
+  it('英文單字、數字連在一起，一個單字裡的字母距離差不多；字多時分行，不會變成一條長帶', () => {
+    expect(chunksOf('Cafe 24 月光', L, 9)).toMatchObject([
+      { text: 'Cafe', spaced: false },
+      { text: '24', spaced: true },
+      { text: '月', span: 1, spaced: true },
+      { text: '光', span: 1, spaced: false },
+    ]);
+    const plan = (name: string, icon: 'none' | 'cup' = 'none') =>
+      planCloth({ doc: newDoc(), text: { name, sub: '', notes: '', icon }, name: L, small: L });
+    for (const name of ['Moonlight', '喫茶 Moonlight', 'BAR ムーンライト', 'W'.repeat(40)]) {
+      const p = plan(name, 'cup');
+      for (const b of p.name) expect(crossing(b, p.w, p.cloths), name).toEqual([]);
+    }
+    /* 字母中心的距離：開衩那裡最多比平常多一個字母寬 */
+    const p = plan('Moonlight');
+    const xs = p.name[0].letters.map((l) => l.x);
+    expect(xs).toHaveLength(9);
+    const gaps = xs.slice(1).map((x, i) => x - xs[i]);
+    expect(Math.max(...gaps)).toBeLessThan(Math.min(...gaps) * 2);
+    expect(xs[8] - xs[0]).toBeLessThan(p.w * 0.95);
+    /* 四十個字：四行 */
+    const long = '昔日街角那間老舖喫茶店每天早上七點開門供應手沖咖啡與厚片吐司歡迎各位旅人光臨坐坐';
+    for (const icon of ['none', 'cup'] as const) {
+      const q = plan(long.slice(0, 40), icon);
+      expect(q.name).toHaveLength(4);
+      expect(q.w / q.h).toBeLessThan(3.2);
+      for (const b of q.name) expect(crossing(b, q.w, q.cloths)).toEqual([]);
+    }
+    expect(plan(long.slice(0, 13)).name).toHaveLength(2);
+    expect(plan(long.slice(0, 24)).name).toHaveLength(3);
+  });
+
+  it('分行：前面的行短一點，空白優先，長音不放行首', () => {
+    const rows = (t: string, n: number) =>
+      wrapChunks(chunksOf(t, L, 10), n).map((r) => r.map((c) => c.text).join(''));
+    expect(rows('昭和堂寫真館本店營業部分室', 2)).toEqual(['昭和堂寫真館', '本店營業部分室']);
+    expect(rows('月光 大食堂新館', 2)).toEqual(['月光', '大食堂新館']);
+    expect(rows('アイウエーオカキ', 2)[1]).not.toMatch(/^ー/);
+    expect(rows('甲', 3)).toEqual(['甲']);
+  });
+
+  it('店名空白：圖案在正中間那一片，和副標、小字不重疊', () => {
+    for (const icon of ['none', 'cup'] as const)
+      for (const sub of ['', '天然藥湯'])
+        for (const notes of ['', '晝三時起'])
+          for (const name of ['', '  \n ']) {
+            const p = planCloth({
+              doc: newDoc(),
+              text: { name, sub, notes, icon },
+              name: L,
+              small: L,
+            });
+            const label = `${icon}／${sub}／${notes}`;
+            const edges = (b: TextBlock | null) =>
+              b?.letters.length
+                ? {
+                    top: Math.min(...b.letters.map((l) => l.y - l.sy / 2)),
+                    bottom: Math.max(...b.letters.map((l) => l.y + l.sy / 2)),
+                  }
+                : null;
+            const list = [
+              edges(p.sub),
+              p.icon && { top: p.icon.y, bottom: p.icon.y + p.icon.h },
+              edges(p.notes[0] ?? null),
+            ].filter((e) => e !== null);
+            list.forEach((e, i) => {
+              if (i) expect(e.top, label).toBeGreaterThanOrEqual(list[i - 1].bottom);
+            });
+            for (const e of list) expect(e.bottom, label).toBeLessThan(p.h);
+            if (p.icon) expect(p.icon.x + p.icon.w / 2, label).toBeCloseTo(p.w / 2, 0);
+          }
+  });
+
   it('自己選幾片：讓得開就讓開，讓不開時照原來的位置（字跟著布走）', () => {
     const plan = (name: string, cloths: number) => {
       const doc = newDoc();
@@ -157,6 +239,81 @@ describe('布簾：字讓開開衩', () => {
   });
 });
 
+describe('板子的排法', () => {
+  it('副標太長：壓到 62% 還放不下就分行，最多三行，再不夠才縮小', () => {
+    const text = (n: number) => '創業昭和二十年元祖手打蕎麥麵與天婦羅定食專門店也'.slice(0, n);
+    const size = (b: TextBlock) => ({
+      w: Math.min(...b.letters.map((l) => l.sx)),
+      h: Math.min(...b.letters.map((l) => l.sy)),
+    });
+    for (const w of [200, 236, 330, 620])
+      for (let n = 1; n <= 24; n++) {
+        const r = wrapSmall(text(n), L, w, 46);
+        const { w: sx, h: sy } = size(r.block);
+        expect(r.block.letters).toHaveLength(n);
+        expect(r.lines).toBeLessThanOrEqual(3);
+        expect(sx / sy, `${w}／${n}`).toBeGreaterThan(SMALL_SQUEEZE - 0.01);
+        /* 排得下的時候字高不變小 */
+        if (Math.ceil(n / 3) * 46 * SMALL_SQUEEZE < w * 0.95) expect(sy).toBeGreaterThan(46 * 0.88);
+        for (const l of r.block.letters) {
+          expect(l.x - l.sx / 2).toBeGreaterThan(-1);
+          expect(l.x + l.sx / 2).toBeLessThan(w + 1);
+          expect(l.y + l.sy / 2).toBeLessThan(r.h + 1);
+        }
+      }
+    expect(wrapSmall('純喫茶', L, 236, 46).lines).toBe(1);
+    expect(wrapSmall(text(24), L, 236, 46).lines).toBe(3);
+  });
+
+  it('店名空白：圖案放到店名的位置；只有副標時板子變矮；全部空白是一塊空板子', () => {
+    const lay = (t: Partial<FaceText>, vertical: boolean) =>
+      layFace({ name: '', sub: '', notes: '', icon: 'none', ...t }, L, L, { vertical, pad: 50 });
+    for (const vertical of [false, true]) {
+      const all = lay({ icon: 'cup', sub: '天然藥湯', notes: '晝三時起' }, vertical);
+      const boxes = [all.subBox, all.icon, all.noteBox].filter((b) => b !== null);
+      expect(boxes).toHaveLength(3);
+      boxes.forEach((b, i) => {
+        if (i) expect(b.y).toBeGreaterThanOrEqual(boxes[i - 1].y + boxes[i - 1].h);
+        expect(b.x + b.w / 2).toBeCloseTo(all.w / 2, 3);
+      });
+      const only = lay({ icon: 'cup' }, vertical);
+      expect((only.icon?.x ?? 0) + (only.icon?.w ?? 0) / 2).toBeCloseTo(only.w / 2, 3);
+      expect((only.icon?.y ?? 0) + (only.icon?.h ?? 0) / 2).toBeCloseTo(only.h / 2, 3);
+      const sub = lay({ sub: '天然藥湯' }, vertical);
+      expect((sub.subBox?.y ?? 0) + (sub.subBox?.h ?? 0) / 2).toBeCloseTo(sub.h / 2, 3);
+      const blank = lay({}, vertical);
+      expect(blank.h).toBeGreaterThan(200);
+      expect([blank.icon, blank.subBox, blank.noteBox]).toEqual([null, null, null]);
+    }
+  });
+});
+
+describe('霓虹的接段', () => {
+  const line = (...points: Pt[]): Stroke => ({ points, closed: false, free: [true, true] });
+
+  it('很近、方向順的兩頭才接；平行的、太遠的、接在別人身上的都不接', () => {
+    /* 斷成兩截的一筆 */
+    expect(linksOf([line([0, 0], [0.4, 0]), line([0.55, 0.02], [0.9, 0.02])], 1)).toHaveLength(1);
+    /* 上下兩橫的右端：接起來會像多一筆直的 */
+    expect(linksOf([line([0, 0], [0.6, 0]), line([0, 0.15], [0.6, 0.15])], 1)).toEqual([]);
+    /* 太遠 */
+    expect(linksOf([line([0, 0], [0.3, 0]), line([0.7, 0], [1, 0])], 1)).toEqual([]);
+    /* 「山」：中間那一豎接在底上，不接到左邊的頂端 */
+    const hill = [
+      line([0, 0.2], [0, 0.9], [0.8, 0.9], [0.8, 0.2]),
+      { ...line([0.4, 0], [0.4, 0.9]), free: [true, false] as [boolean, boolean] },
+    ];
+    expect(linksOf(hill, 1)).toEqual([]);
+    /* 中間有別的筆畫 */
+    expect(
+      linksOf(
+        [line([0, 0], [0.4, 0]), line([0.55, 0], [0.9, 0]), line([0.47, -0.3], [0.47, 0.3])],
+        1,
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe('讀得出來', () => {
   it('小字的顏色：對比夠時不動，不夠時往看得清楚的那一邊調', () => {
     const gold: Rgb = [214, 168, 70];
@@ -176,6 +333,13 @@ describe('讀得出來', () => {
     expect(latinFrom({ source: 'google', family: 'Yuji Boku', weight: 400 })).toBe('Yuji Syuku');
     expect(latinFrom({ source: 'google', family: 'Yuji Syuku', weight: 400 })).toBeUndefined();
     expect(latinFrom({ source: 'upload', family: 'Yuji Boku', weight: 400 })).toBeUndefined();
+  });
+
+  it('日文字型會說明字的寫法', () => {
+    const g = (family: string) => isJapanese({ source: 'google', family, weight: 400 });
+    expect(['Yuji Syuku', 'Dela Gothic One', 'Mochiy Pop One'].map(g)).toEqual([true, true, true]);
+    expect(['Noto Sans TC', 'LXGW WenKai TC', 'Huninn'].map(g)).toEqual([false, false, false]);
+    expect(isJapanese({ source: 'local', family: 'Yuji Syuku', weight: 400 })).toBe(false);
   });
 
   it('提示開上照的燈：不發光、沒開燈的黃昏與晚上', () => {

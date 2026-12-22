@@ -38,7 +38,8 @@ export async function copyPicture(): Promise<void> {
 export function Preview() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const d = useDoc((s) => s.data);
-  const { size, ready, failed, playing, exporting, took } = useSession();
+  const { size, ready, failed, playing, exporting, took, notes } = useSession();
+  const lost = [...new Set((notes.name?.lost ?? '') + (notes.small?.lost ?? ''))].join('');
   const [copying, setCopying] = useState(false);
   useSignPreview(canvas);
   const can = flickers(d);
@@ -124,6 +125,11 @@ export function Preview() {
         {touch ? null : <span>{T.tip}</span>}
       </p>
       {failed ? <Notice tone="danger">{T.failed}</Notice> : null}
+      {lost ? (
+        <Notice tone="warning">
+          <span data-testid="lost-note">{S.words.lost(lost)}</span>
+        </Notice>
+      ) : null}
       <ExportArea />
     </div>
   );

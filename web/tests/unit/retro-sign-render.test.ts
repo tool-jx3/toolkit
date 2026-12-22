@@ -4,12 +4,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { layFace } from '@/tools/retro-sign/draw/face';
-import { type Canvas, contrastOf, type Rgb } from '@/tools/retro-sign/draw/kit';
+import { type Canvas, contrastOf, type Rgb, type Work } from '@/tools/retro-sign/draw/kit';
 import { hourOf } from '@/tools/retro-sign/draw/light';
 import { grain, noiseRow } from '@/tools/retro-sign/draw/noise';
 import { type Doc, KINDS, type Kind, newDoc } from '@/tools/retro-sign/model';
 import { SAMPLES } from '@/tools/retro-sign/samples';
-import { buildScene, Painter, paintFrame, planScene } from '@/tools/retro-sign/scene';
+import { buildScene, Painter, paintFrame, paintSteps, planScene } from '@/tools/retro-sign/scene';
 import type { Letter, Letters } from '@/tools/retro-sign/text';
 import { nodeCanvas } from '../helpers/nodeCanvas';
 
@@ -166,6 +166,62 @@ describe.runIf(nc)('畫出來', () => {
       }
     },
   );
+
+  it('不要牆、從旁邊看：每一種招牌、每個角度與時間，四個邊都是透明的', () => {
+    for (const kind of KINDS)
+      for (const spot of kind === 'enamel' || kind === 'wood' || kind === 'noren'
+        ? [false, true]
+        : [false])
+        for (const angle of kind === 'side' ? [0] : [-30, -15, 15, 30])
+          for (const time of ['day', 'dusk', 'night'] as const) {
+            const c = picture(make(kind, { angle, time, spot, age: 30 }), 0.16);
+            const px = pixels(c);
+            const { width: w, height: h } = c;
+            let edge = 0;
+            for (let x = 0; x < w; x++)
+              edge = Math.max(edge, px[x * 4 + 3], px[((h - 1) * w + x) * 4 + 3]);
+            for (let y = 0; y < h; y++)
+              edge = Math.max(edge, px[y * w * 4 + 3], px[(y * w + w - 1) * 4 + 3]);
+            expect(edge, `${kind} ${angle} ${time} ${spot}`).toBe(0);
+          }
+  }, 60_000);
+
+  it('分段畫：停很多次，結果和一次畫完的逐位元組相同', () => {
+    for (const kind of KINDS) {
+      const d = make(kind, { wall: 'brick', angle: 15 });
+      const plan = planScene(d, L, L);
+      let stops = 0;
+      const drain = <T>(work: Work<T>): T => {
+        for (;;) {
+          const r = work.next();
+          if (r.done) return r.value;
+          stops++;
+        }
+      };
+      const scene = drain(new Painter().steps(plan, 0.3));
+      const made = stops;
+      const c = drain(paintSteps(scene, on));
+      expect(made).toBeGreaterThan(20);
+      expect(stops - made).toBeGreaterThan(3);
+      expect(pixels(c)).toEqual(pixels(picture(d, 0.3)));
+    }
+  });
+
+  it('燈籠的補丁：晚上比較暗（多一層紙），不會有比原來亮的地方', () => {
+    const d = make('lantern', { age: 85, seed: 5, name: '', sub: '' });
+    const one = pixels(picture(d, 0.3));
+    const none = pixels(picture({ ...d, without: ['patch'] }, 0.3));
+    let darker = 0;
+    let brighter = 0;
+    for (let i = 0; i < one.length; i += 4) {
+      if (one[i + 3] < 250) continue;
+      const diff = one[i] + one[i + 1] + one[i + 2] - none[i] - none[i + 1] - none[i + 2];
+      if (diff < -24) darker++;
+      if (diff > 24) brighter++;
+    }
+    expect(darker).toBeGreaterThan(300);
+    expect(brighter).toBeLessThan(darker * 0.12);
+  });
 
   it('晚上：會發光的比燈全關時亮很多；不發光的加一盞燈才亮', () => {
     for (const kind of ['lightbox', 'neon', 'lantern', 'side'] as const) {

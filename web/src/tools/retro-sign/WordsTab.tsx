@@ -1,10 +1,10 @@
 /** 「文字」分頁：店名、副標、小字、圖案、字型（字型沒有的字在這裡提醒）。 */
 import { Field, FontPicker, Notice, Section, TextArea, TextInput, ThumbChoice } from '@/ui';
-import { latinFrom } from './fonts';
+import { isJapanese, latinFrom } from './fonts';
 import { ICON_IDS, ICONS, type IconId } from './icons';
-import { renameSign } from './lamps';
+import { lampKeeper } from './lamps';
 import { type Doc, type FontRef, NAME_MAX, NOTE_ROWS, SUB_MAX, tidyNotes } from './model';
-import { type FontNote, gesture, step, tweak, useDoc, useSession } from './store';
+import { docNow, type FontNote, gesture, step, tweak, useDoc, useSession } from './store';
 import { S } from './strings';
 
 const T = S.words;
@@ -16,7 +16,12 @@ function FontNotes({ note, testId }: { note: FontNote | null; testId: string }) 
       <div data-testid={testId}>
         {note.failed ? <p className="m-0">{T.failed(note.family)}</p> : null}
         {note.bent ? <p className="m-0">{T.bent(note.bent)}</p> : null}
-        {note.swapped ? <p className="m-0">{T.swapped(note.swapped, note.stand)}</p> : null}
+        {note.absent ? <p className="m-0">{T.absent(note.family)}</p> : null}
+        {note.swapped.map((g) => (
+          <p key={g.stand} className="m-0">
+            {T.swapped(g.chars, g.stand)}
+          </p>
+        ))}
         {note.lost ? <p className="m-0">{T.lost(note.lost)}</p> : null}
       </div>
     </Notice>
@@ -77,10 +82,20 @@ const typed = (recipe: (d: Doc, v: string) => void) => ({
   },
 });
 
-/** 字型欄位下面的說明：英數另外用哪個字型、霓虹適合哪種字型 */
+/** 改店名時，壞掉的燈跟著字走 */
+const keeper = lampKeeper();
+
+/** 字型欄位下面的說明：霓虹適合哪種字型、英數另外用哪個字型、字的寫法 */
 function fontHint(font: FontRef, neon = false): string | undefined {
   const latin = latinFrom(font);
-  return [neon ? T.neonFont : '', latin ? T.latinFont(latin) : ''].join('') || undefined;
+  return (
+    [
+      neon ? T.neonFont : '',
+      latin ? T.latinFont(latin) : '',
+      isJapanese(font) ? T.japanese : '',
+      font.source === 'google' && font.family === 'Huninn' ? T.huninn : '',
+    ].join('') || undefined
+  );
 }
 
 export function WordsTab() {
@@ -97,7 +112,11 @@ export function WordsTab() {
             value={d.name}
             maxLength={NAME_MAX}
             data-testid="sign-name"
-            {...typed((x, v) => renameSign(x, v))}
+            {...typed(keeper.rename)}
+            onFocus={() => {
+              gesture.begin();
+              keeper.begin(docNow());
+            }}
           />
         </Field>
         <Field label={T.sub} hint={each ? T.onlyName : undefined}>

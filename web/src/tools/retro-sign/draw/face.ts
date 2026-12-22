@@ -13,6 +13,7 @@ import {
   splitRows,
   type TextBlock,
   typedRows,
+  wrapSmall,
 } from '../text';
 import { type Box, type Ctx, context } from './kit';
 
@@ -66,7 +67,11 @@ export function layFace(t: FaceText, name: Letters, small: Letters, o: FaceOptio
   const notes = vertical
     ? typedNotes.flatMap((n) => splitRows(n, Math.min(3, Math.ceil(emLength(n, small) / 8))))
     : typedNotes;
-  const icon = t.icon !== 'none';
+  const named = typedRows(t.name).length > 0;
+  /* 沒有店名：圖案放在店名的位置；圖案也沒有、只有副標或小字時，店名的位置收掉；什麼都沒有就是一塊空的板子 */
+  const instead = !named && t.icon !== 'none';
+  const icon = named && t.icon !== 'none';
+  const hollow = !named && !instead && (!!sub || notes.length > 0);
   const typed = Math.max(1, typedRows(t.name).length);
   const em = Math.max(1, emLength(t.name || '　', name, vertical));
   /* 壓到 0.72 還放不下就分兩行 */
@@ -75,10 +80,16 @@ export function layFace(t: FaceText, name: Letters, small: Letters, o: FaceOptio
   const across = SIZE * (rows === 1 ? 1 : rows * (rows > 2 ? 0.7 : 0.82));
   const along = Math.min(long, Math.max(SIZE * (em < 1.5 ? 1.05 : 1), perRow * SIZE * 1.03));
   const fit = { vertical, rows: Math.max(rows, 1), squeeze: 0.62, tracking: o.tracking };
+  const inPlace = (b: Box): Box | null => {
+    if (!instead) return null;
+    const s = Math.min(b.w, b.h);
+    return { x: b.x + (b.w - s) / 2, y: b.y + (b.h - s) / 2, w: s, h: s };
+  };
 
   if (vertical) {
     const wide = Math.max(across, sub || notes.length ? 236 : across);
     const w = wide + pad * 2;
+    const high = hollow ? 0 : along;
     let y = pad;
     let iconBox: Box | null = null;
     if (icon) {
@@ -86,18 +97,14 @@ export function layFace(t: FaceText, name: Letters, small: Letters, o: FaceOptio
       iconBox = { x: (w - s) / 2, y, w: s, h: s };
       y += s + gap;
     }
-    let subBox: Box | null = null;
-    if (sub) {
-      const h = o.subH ?? 58;
-      subBox = { x: pad, y, w: wide, h };
-      y += h + gap;
-    }
-    const nameBox: Box = { x: (w - across) / 2, y, w: across, h: along };
-    y += along;
+    const top = sub ? laySub(sub, small, { x: pad, y, w: wide, h: o.subH ?? 58 }) : null;
+    if (top) y += top.box.h + (hollow ? 0 : gap);
+    const nameBox: Box = { x: (w - across) / 2, y, w: across, h: high };
+    y += high;
     let noteBox: Box | null = null;
     const lines: TextBlock[] = [];
     if (notes.length) {
-      y += gap;
+      if (y > pad) y += gap;
       const h = o.noteH ?? 40;
       noteBox = { x: pad, y, w: wide, h: notes.length * h * 1.22 - h * 0.22 + noteAir * 2 };
       notes.forEach((n, i) => {
@@ -111,43 +118,40 @@ export function layFace(t: FaceText, name: Letters, small: Letters, o: FaceOptio
       h: y + pad,
       name: shift(fitText(t.name, name, nameBox.w, nameBox.h, fit), nameBox.x, nameBox.y),
       nameBox,
-      sub: subBox && place(sub, small, subBox, 0.8),
-      subBox,
+      sub: top?.text ?? null,
+      subBox: top?.box ?? null,
       notes: lines,
       noteBox,
-      icon: iconBox,
+      icon: iconBox ?? inPlace(nameBox),
     };
   }
 
   /* 橫書：圖案在左，右邊由上往下是副標、店名、小字 */
   const right = Math.max(along, sub || notes.length ? 330 : along);
-  const subH = o.subH ?? 60;
+  const high = hollow ? 0 : across;
+  const top = sub ? laySub(sub, small, { x: 0, y: 0, w: right, h: o.subH ?? 60 }) : null;
+  const subH = top ? top.box.h : 0;
   const noteH = o.noteH ?? 42;
   const notesH = notes.length ? notes.length * noteH * 1.22 - noteH * 0.22 + noteAir * 2 : 0;
   const wide = !!o.wideNotes;
-  const mainH = across + (sub ? subH + gap : 0);
-  const contentH = mainH + (notes.length && !wide ? notesH + gap : 0);
+  const mainH = high + subH + (top && high ? gap : 0);
+  const contentH = mainH + (notes.length && !wide ? notesH + (mainH ? gap : 0) : 0);
   const iconS = icon ? Math.min(contentH, 250) : 0;
   const x = pad + (icon ? iconS + gap * 1.5 : 0);
   const w = x + right + pad;
-  let y = pad;
-  let subBox: Box | null = null;
-  if (sub) {
-    subBox = { x, y, w: right, h: subH };
-    y += subH + gap;
-  }
-  const nameBox: Box = { x: x + (right - along) / 2, y, w: along, h: across };
-  y += across;
+  let y = pad + mainH - high;
+  const nameBox: Box = { x: x + (right - along) / 2, y, w: along, h: high };
+  y += high;
   let noteBox: Box | null = null;
   const lines: TextBlock[] = [];
   if (notes.length) {
-    y += gap;
+    if (y > pad) y += gap;
     noteBox = wide ? { x: pad, y, w: w - pad * 2, h: notesH } : { x, y, w: right, h: notesH };
     const { x: nx, w: nw } = noteBox;
-    const top = y + noteAir;
+    const first = y + noteAir;
     notes.forEach((n, i) => {
       const b = fitText(n, small, nw - noteAir * 2, noteH, { squeeze: 0.66, rows: 1, air: 0.5 });
-      lines.push(shift(b, nx + noteAir, top + i * noteH * 1.22));
+      lines.push(shift(b, nx + noteAir, first + i * noteH * 1.22));
     });
     y += notesH;
   }
@@ -156,23 +160,24 @@ export function layFace(t: FaceText, name: Letters, small: Letters, o: FaceOptio
     h: y + pad,
     name: shift(fitText(t.name, name, nameBox.w, nameBox.h, fit), nameBox.x, nameBox.y),
     nameBox,
-    sub: subBox && place(sub, small, subBox, 0.8),
-    subBox,
+    sub: top && shift(top.text, x, pad),
+    subBox: top && { ...top.box, x, y: pad },
     notes: lines,
     noteBox,
-    icon: icon ? { x: pad, y: pad + (contentH - iconS) / 2, w: iconS, h: iconS } : null,
+    icon: icon ? { x: pad, y: pad + (contentH - iconS) / 2, w: iconS, h: iconS } : inPlace(nameBox),
   };
 }
 
-/** 一行小字放進框裡（四周留一點） */
-function place(text: string, l: Letters, b: Box, fill: number): TextBlock {
-  const h = b.h * fill;
-  const inner = b.w - (b.h - h) * 2;
-  return shift(
-    fitText(text, l, inner, h, { squeeze: 0.66, rows: 1, air: 0.9 }),
-    b.x + (b.w - inner) / 2,
-    b.y + (b.h - h) / 2,
-  );
+/** 副標：b 是一行時的框（字高是框的八成），太長分行時框跟著變高 */
+function laySub(text: string, l: Letters, b: Box): { text: TextBlock; box: Box } {
+  const h = b.h * 0.8;
+  const edge = (b.h - h) / 2;
+  const inner = b.w - edge * 4;
+  const r = wrapSmall(text, l, inner, h, { air: 0.9 });
+  return {
+    text: shift(r.block, b.x + edge * 2, b.y + edge),
+    box: { ...b, h: r.h + edge * 2 },
+  };
 }
 
 /* ---------- 圖案 ---------- */

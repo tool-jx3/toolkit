@@ -26,9 +26,10 @@ import { lightbox } from './draw/lightbox';
 import { neon } from './draw/neon';
 import { noren } from './draw/noren';
 import { side } from './draw/side';
-import { SPOT_RISE, spotLamps } from './draw/spot';
+import { OUT, SPOT_RISE, spotLamps } from './draw/spot';
 import { drawSky, drawWall, STRIP } from './draw/wall';
 import { wood } from './draw/wood';
+import { liveLamps } from './lamps';
 import type { Doc, Kind, Wear } from './model';
 import { angleOf, glows, wearsOf } from './model';
 import type { Letters } from './text';
@@ -134,9 +135,11 @@ export function planScene(
     b = { ...b, y: top, h: b.y + b.h - top };
   }
   const span = Math.min(b.w, b.h);
+  /* 從旁邊看時，離牆的層往旁邊移：沒有牆時兩邊多留這麼多，才不會切到 */
+  const drift = Math.max(piece.stand, hasSpot(doc) ? OUT : 0) * Math.abs(leanOf(doc));
   const room =
     doc.wall === 'none'
-      ? Math.max(6, piece.reach)
+      ? Math.max(10 + drift, piece.reach)
       : 30 + (doc.margin / 100) * Math.max(320, span * 0.8);
   const area: Box = { x: b.x - room, y: b.y - room, w: b.w + room * 2, h: b.h + room * 2 };
   if (piece.side && doc.wall !== 'none') {
@@ -209,11 +212,12 @@ export interface Scene {
 
 /** 燈分成幾組：亮著的一組（0），忽明忽暗的每一盞自己一組（編號＋1） */
 export function circuitsOf(doc: Doc): Circuit[] {
-  const odd = Object.keys(doc.lamps).map(Number);
+  const lamps = liveLamps(doc);
+  const odd = Object.keys(lamps).map(Number);
   return [
     { id: 0, has: (lamp) => !odd.includes(lamp) },
     ...odd
-      .filter((n) => doc.lamps[n] === 'flicker')
+      .filter((n) => lamps[n] === 'flicker')
       .map((n) => ({ id: n + 1, has: (lamp: number) => lamp === n })),
   ];
 }

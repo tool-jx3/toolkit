@@ -2,13 +2,15 @@
  * 燈籠：竹骨撐起來的紙，上下各一個黑圈。筒形或圓形，可以整個店名寫在一個燈籠上，或一個字一個燈籠。
  * 字先寫在攤平的紙上，再照曲面捲起來；亮著的時候光從裡面透出來，竹骨和字是影子。
  */
-import { drawText, fitText, shift, splitRows, type TextBlock, typedRows } from '../text';
-import { drawPatches, patchesIn } from './cloth';
+import { drawText, fitText, shift, splitRows, typedRows, wrapSmall } from '../text';
+import { type Patch, patchesIn } from './cloth';
 import { drawIcon } from './face';
 import type { Job, Lit, Piece } from './job';
 import {
+  alphaOf,
   BAND,
   type Box,
+  blurField,
   clamp01,
   halo,
   hexRgb,
@@ -19,12 +21,13 @@ import {
   ramp,
   rgbCss,
   type Sheet,
+  sameSheet,
   sheet,
   spread,
   toEmission,
   type Work,
 } from './kit';
-import { grain } from './noise';
+import { grain, rand } from './noise';
 
 /** 燈泡的顏色 */
 const BULB: Rgb = [255, 206, 138];
@@ -108,16 +111,19 @@ function planLanterns(job: Job): Plan {
       line: { x0: -30, x1: wide + 30, y: -TOP - 10 },
     };
   }
-  const typed = typedRows(job.text.name || '　');
+  const typed = typedRows(job.text.name);
   /* 太長的寫成兩行，燈籠才不會變成一根管子 */
   const rows =
     typed.length === 1 && Array.from(typed[0]).length > 7 ? splitRows(typed[0], 2) : typed;
   const n = Math.max(1, ...rows.map((r) => Array.from(r).length));
   const sub = job.text.sub.trim();
-  const cols = rows.length;
+  const cols = Math.max(1, rows.length);
   const letter = 200;
   const w = Math.max(round ? 440 : 330, cols * letter * 1.16 + (round ? 200 : 90));
-  const extra = (icon !== 'none' ? 118 : 0) + (sub ? 66 : 0);
+  /* 沒有店名：圖案放在店名的位置，畫大一點 */
+  const crest = icon !== 'none' && typed.length > 0;
+  const foot = sub ? wrapSmall(sub, job.small, w * (round ? 0.62 : 0.7), 46, { air: 0.7 }) : null;
+  const extra = (crest ? 118 : 0) + (foot ? foot.h + 20 : 0);
   const textH = Math.min(1500, n * letter * 1.02);
   const h = Math.max(round ? w * 1.02 : w * 1.25, textH + extra + (round ? 190 : 120));
   const box: Box = { x: 0, y: 0, w, h };
@@ -129,10 +135,17 @@ function planLanterns(job: Job): Plan {
         round,
         draw: (s) => {
           let y = (h - textH - extra) / 2;
-          if (icon !== 'none') {
+          if (crest) {
             drawIcon(s.ctx, icon, { x: w / 2 - 50, y: y - 6, w: 100, h: 100 }, ink, s.k);
             y += 118;
-          }
+          } else if (icon !== 'none')
+            drawIcon(
+              s.ctx,
+              icon,
+              { x: w / 2 - 100, y: y + textH / 2 - 100, w: 200, h: 200 },
+              ink,
+              s.k,
+            );
           s.ctx.fillStyle = ink;
           const b = fitText(rows.join('\n'), job.name, cols * letter * 1.06, textH, {
             vertical: true,
@@ -140,10 +153,7 @@ function planLanterns(job: Job): Plan {
             squeeze: 0.6,
           });
           drawText(s.ctx, shift(b, (w - cols * letter * 1.06) / 2, y));
-          if (sub) {
-            const q: TextBlock = fitText(sub, job.small, w * 0.62, 46, { rows: 1, air: 0.7 });
-            drawText(s.ctx, shift(q, w * 0.19, y + textH + 18));
-          }
+          if (foot) drawText(s.ctx, shift(foot.block, w * (round ? 0.19 : 0.15), y + textH + 18));
         },
       },
     ],
@@ -157,6 +167,38 @@ function girth(v: number, round: boolean): number {
   const a = Math.abs(v);
   if (round) return 0.36 + 0.64 * Math.sqrt(Math.max(0, 1 - (a * 0.94) ** 2.1));
   return 0.62 + 0.38 * Math.sqrt(Math.max(0, 1 - a ** 5.5));
+}
+
+/** 燈籠的補丁：糊上去的紙片（四邊不整齊、柔一點），回傳每個像素多厚（0～1） */
+function paperPatches(like: Sheet, list: readonly Patch[]): Float32Array {
+  const s = sameSheet(like);
+  const { ctx } = s;
+  ctx.fillStyle = '#000';
+  list.forEach((p, i) => {
+    ctx.save();
+    ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+    ctx.rotate(p.turn);
+    ctx.beginPath();
+    /* 手撕的邊：每一邊幾個點，往裡或往外一點 */
+    const corner: [number, number][] = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ];
+    corner.forEach(([ax, ay], side) => {
+      const [bx, by] = corner[(side + 1) % 4];
+      for (let j = 0; j < 6; j++) {
+        const t = j / 6;
+        const out = 1 + (rand(i * 31 + side, 285, j) - 0.5) * 0.07;
+        ctx.lineTo((ax + (bx - ax) * t) * (p.w / 2) * out, (ay + (by - ay) * t) * (p.h / 2) * out);
+      }
+    });
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  });
+  return blurField(alphaOf(s), s.w, s.h, 1.5 * s.k);
 }
 
 interface Rolled {
@@ -174,11 +216,13 @@ function* roll(job: Job, p: Paper, n: number): Work<Rolled> {
   const flat = sheet(flatBox, k);
   flat.ctx.fillStyle = ground;
   flat.ctx.fillRect(flatBox.x - 2, flatBox.y - 2, wide + 4, b.h + 4);
-  const patch = job.wear('patch');
-  if (patch > 0)
-    drawPatches(flat, patchesIn(inset(b, b.w * 0.05, 0), seed + n * 7, patch, 3), ground, seed + n);
   p.draw(flat);
   const from = flat.ctx.getImageData(0, 0, flat.w, flat.h).data;
+  const patch = job.wear('patch');
+  const layer =
+    patch > 0
+      ? paperPatches(flat, patchesIn(inset(b, b.w * 0.05, 0), seed + n * 7, patch, 3))
+      : null;
   const cold = sheet(b, k);
   const hot = sheet(b, k);
   const c = cold.ctx.createImageData(cold.w, cold.h);
@@ -240,8 +284,15 @@ function* roll(job: Job, p: Paper, n: number): Work<Rolled> {
       let R = mix4(0);
       let G = mix4(1);
       let B = mix4(2);
+      /* 補丁：外面多糊一層新一點的紙，字被蓋淡一點，比較不透光；竹骨照樣撐在底下 */
+      const extra = layer ? layer[iy * flat.w + ix] : 0;
+      if (extra > 0) {
+        R += (paper[0] * 0.97 + 6 - R) * extra * 0.42;
+        G += (paper[1] * 0.97 + 6 - G) * extra * 0.42;
+        B += (paper[2] * 0.97 + 6 - B) * extra * 0.42;
+      }
       if (yellow > 0) {
-        const m = yellow * (0.3 + 0.55 * n3[i] + 0.2 * Math.abs(v));
+        const m = yellow * (1 - 0.5 * extra) * (0.3 + 0.55 * n3[i] + 0.2 * Math.abs(v));
         R += (R * 0.9 + 14 - R) * m;
         G += (G * 0.74 + 8 - G) * m;
         B += (B * 0.5 + 4 - B) * m;
@@ -268,7 +319,7 @@ function* roll(job: Job, p: Paper, n: number): Work<Rolled> {
       const through = (0.3 + 1.12 * bulb * nz ** 1.3) * (0.5 + 0.5 * nz) * (0.94 + 0.12 * n2[i]);
       /* 紙有多透：顏色淺的地方透光，墨的地方擋住 */
       const clear = (Math.max(R, G, B) / 255) ** (dark ? 1.5 : 0.8);
-      const gain = through * (1 - 0.42 * rib) * (0.1 + 1.2 * clear);
+      const gain = through * (1 - 0.42 * rib) * (0.1 + 1.2 * clear) * (1 - 0.4 * extra);
       const sat = (ch: number, w: number) => {
         const base = (ch / 255) ** 0.86 * w * gain * 1.2;
         /* 過亮的地方往暖白走 */
@@ -368,6 +419,7 @@ export function lantern(job: Job): Piece {
   return {
     bounds: plan.bounds,
     reach,
+    stand: 44,
     *make() {
       const rolled: Rolled[] = [];
       for (const [i, p] of plan.papers.entries()) rolled.push(yield* roll(job, p, i));

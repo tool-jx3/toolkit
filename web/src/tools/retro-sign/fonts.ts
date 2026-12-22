@@ -3,20 +3,26 @@
  * 日文字型常缺繁中的字（麵、澡、髮、檯…），瀏覽器會悄悄換字型、粗細還不對，所以自己逐字決定：
  * 缺的字用風格最接近的繁中字型，並且告訴使用者是哪幾個字。
  */
-import { ensureFont, findGoogleFont, missingGlyphs, nearestWeight } from '@/core/fonts';
+import {
+  ensureFont,
+  findGoogleFont,
+  isLocalFontAvailable,
+  missingGlyphs,
+  nearestWeight,
+} from '@/core/fonts';
 import type { FontRef } from './model';
 import { type Face, forgetMetrics, type Letters } from './text';
 
 export interface FontReport {
   letters: Letters;
-  /** 這個字型沒有、換成後備字型的字 */
-  swapped: string[];
-  /** 換成哪個字型（介面顯示用） */
-  stand: string;
+  /** 這個字型沒有的字換成哪個後備字型（介面顯示用；照換到的字型分組） */
+  swapped: { chars: string; stand: string }[];
   /** 哪個字型都沒有的字：不畫（不出現方框） */
   lost: string[];
   /** 字型有沒有載到；沒有時整個用系統的字型 */
   loaded: boolean;
+  /** 專案檔用的電腦字型、上傳字型，這台電腦沒有：先用別的字型畫 */
+  absent?: boolean;
   /** 霓虹：筆畫太密、彎不成管子，整個店名改照哪個字型彎（介面顯示用） */
   bent?: string;
 }
@@ -30,6 +36,10 @@ export const TUBE_FONT: FontRef = { source: 'google', family: 'Huninn', weight: 
  */
 const PLAIN_LATIN: Readonly<Record<string, string>> = { 'Yuji Boku': 'Yuji Syuku' };
 const LATIN = /[!-~\u00c0-\u024f\uff01-\uff5e]/;
+
+/** 日文字型：有些字是日文寫法（麵 → 麺） */
+export const isJapanese = (ref: FontRef): boolean =>
+  ref.source === 'google' && !!findGoogleFont(ref.family)?.scripts.includes('jp');
 
 export const latinFrom = (ref: FontRef): string | undefined =>
   ref.source === 'google' ? PLAIN_LATIN[ref.family] : undefined;
@@ -58,11 +68,27 @@ export function mainFace(ref: FontRef): Face {
   };
 }
 
-/** 還是沒有的字：思源黑體，再來是日文的思源黑體（繁中字型沒有的日文漢字、例如「燗」） */
+/**
+ * 還是沒有的字：思源黑體 → 日文的思源黑體（繁中字型沒有的日文漢字，例如「燗」）→
+ * 霞鶩文楷（簡體字，例如「汤」「对」）→ 韓文。
+ */
 const LAST: readonly Face[] = [
   { family: 'Noto Sans TC', weight: 700, generic: 'sans-serif' },
   { family: 'Noto Sans JP', weight: 700, generic: 'sans-serif' },
+  { family: 'LXGW WenKai TC', weight: 700, generic: 'serif' },
+  { family: 'Noto Sans KR', weight: 700, generic: 'sans-serif' },
 ];
+
+/** 電腦字型、上傳字型現在有沒有（專案檔可能是在別的電腦存的） */
+async function onThisComputer(ref: FontRef, text: string): Promise<boolean> {
+  if (ref.source === 'upload') {
+    /* 上傳的字型要先從瀏覽器的儲存空間讀回來 */
+    await ensureFont(ref.family, ref.weight, text);
+    const plain = (s: string) => s.replace(/^["']|["']$/g, '');
+    for (const f of document.fonts) if (plain(f.family) === ref.family) return true;
+  }
+  return isLocalFontAvailable(ref.family);
+}
 
 export async function prepareLetters(ref: FontRef, text: string): Promise<FontReport> {
   const face = mainFace(ref);
@@ -70,11 +96,17 @@ export async function prepareLetters(ref: FontRef, text: string): Promise<FontRe
   const plain = (loaded: boolean): FontReport => ({
     letters: { face, swap: new Map() },
     swapped: [],
-    stand: '',
     lost: [],
     loaded,
   });
   if (!chars) return plain(true);
+  if (ref.source !== 'google' && !(await onThisComputer(ref, chars))) {
+    const other = await prepareLetters(
+      { source: 'google', family: LAST[0].family, weight: LAST[0].weight },
+      chars,
+    );
+    return { ...other, absent: true, loaded: true };
+  }
   const loaded = await ensureFont(face.family, face.weight, chars);
   forgetMetrics();
   if (!loaded) return plain(false);
@@ -90,26 +122,22 @@ export async function prepareLetters(ref: FontRef, text: string): Promise<FontRe
       for (const c of western) if (!none.has(c)) swap.set(c, other);
     }
   }
-  const swapped = (await missingGlyphs(face, chars)).filter((c) => !swap.has(c));
-  if (!swapped.length) return { ...plain(true), letters: { face, swap } };
-  let rest = swapped;
-  let stand = '';
-  for (const next of [standIn(ref), ...LAST]) {
+  let rest = (await missingGlyphs(face, chars)).filter((c) => !swap.has(c));
+  const swapped: FontReport['swapped'] = [];
+  for (const next of rest.length ? [standIn(ref), ...LAST] : []) {
     if (!rest.length) break;
     const text2 = rest.join('');
     if (!(await ensureFont(next.family, next.weight, text2))) continue;
     const still = new Set(await missingGlyphs(next, text2));
     const got = rest.filter((c) => !still.has(c));
+    if (!got.length) continue;
     for (const c of got) swap.set(c, next);
-    if (got.length && !stand) stand = findGoogleFont(next.family)?.label ?? next.family;
+    const stand = findGoogleFont(next.family)?.label ?? next.family;
+    const same = swapped.find((g) => g.stand === stand);
+    if (same) same.chars += got.join('');
+    else swapped.push({ chars: got.join(''), stand });
     rest = rest.filter((c) => still.has(c));
   }
   for (const c of rest) swap.set(c, null);
-  return {
-    letters: { face, swap },
-    swapped: swapped.filter((c) => !rest.includes(c)),
-    stand,
-    lost: rest,
-    loaded: true,
-  };
+  return { letters: { face, swap }, swapped, lost: rest, loaded: true };
 }

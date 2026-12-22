@@ -115,7 +115,7 @@ function printFace(job: Job, look: AcrylicLook, b: Box, layout: FaceLayout, s: S
     drawIcon(ctx, job.text.icon, layout.icon, look.band ? trim : ink, s.k);
   if (layout.sub && layout.subBox) {
     if (look.band) {
-      fillBox(ctx, layout.subBox, look.vertical ? 6 : layout.subBox.h / 2, trim);
+      fillBox(ctx, layout.subBox, look.vertical ? 6 : Math.min(30, layout.subBox.h / 2), trim);
       ctx.fillStyle = ground;
     } else ctx.fillStyle = trim;
     drawText(ctx, layout.sub);
@@ -464,6 +464,7 @@ export function lightbox(job: Job): Piece {
   return {
     bounds: outer,
     reach,
+    stand: 26,
     *make() {
       const cells = lampCells(face, inner, look.vertical, letterCount(job.text.name));
       const acrylic = yield* drawAcrylic(job, look, inner, face, cells);

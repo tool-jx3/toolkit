@@ -70,6 +70,8 @@ export interface Piece {
   bounds: Box;
   /** 光暈散多遠（單位） */
   reach: number;
+  /** 最前面的一層離牆多遠：從旁邊看時往旁邊移，畫面要多留一點 */
+  stand: number;
   make: () => Work<Made>;
   /** 上照的燈要照的範圍、燈具固定在哪個高度（不寫就是 bounds、招牌上面的牆） */
   aim?: { box: Box; base: number };

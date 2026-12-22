@@ -126,6 +126,8 @@ interface Tube {
   lamp: number;
   color: Rgb;
   width: number;
+  /** 字身（圖案是一半的寬）：接段多長以它為準 */
+  size: number;
   strokes: Stroke[];
 }
 
@@ -144,6 +146,7 @@ function letterTubes(
       lamp: lampOf(l.index),
       color,
       width,
+      size: Math.sqrt(l.sx * l.sy),
       strokes: strokes.map((s) => ({
         closed: s.closed,
         free: s.free,
@@ -202,42 +205,55 @@ const endsOf = (s: Stroke): End[] => {
   return [out(p[0], p[1]), out(p[p.length - 1], p[p.length - 2])];
 };
 
-/** 塗黑的接段：一筆的尾接到最近的下一筆的頭，從後面繞過去 */
-function links(strokes: readonly Stroke[], width: number): Pt[][] {
-  const open = strokes.filter((s) => !s.closed && s.points.length > 1);
+/** 接段最長幾個字身：再遠，兩筆就各自是一根管子，盡頭彎進底板 */
+const LINK_MOST = 0.24;
+
+/** 兩段線有沒有交叉（端點碰到不算） */
+function crosses(a: Pt, b: Pt, c: Pt, d: Pt): boolean {
+  const side = (p: Pt, q: Pt, r: Pt) =>
+    (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
+}
+
+/**
+ * 塗黑的接段：一筆的盡頭順著方向接到很近的下一筆（髮的點、三點水），從後面繞過去。
+ * 只接「看起來是同一根管子繼續走」的：兩頭都是筆畫自己的盡頭、離得近、方向順、中間沒有別的筆畫；
+ * 不然白天看起來像多出來的筆畫（「山」多一條斜線）。size 是字身。
+ */
+export function linksOf(strokes: readonly Stroke[], size: number): Pt[][] {
+  const ends = strokes.flatMap((s, i) =>
+    endsOf(s).flatMap((e, n) => (s.free && !s.free[n] ? [] : [{ ...e, stroke: i, id: i * 2 + n }])),
+  );
+  const pairs: { a: (typeof ends)[number]; b: (typeof ends)[number]; d: number }[] = [];
+  for (const [i, a] of ends.entries())
+    for (const b of ends.slice(i + 1)) {
+      if (a.stroke === b.stroke) continue;
+      const dx = b.at[0] - a.at[0];
+      const dy = b.at[1] - a.at[1];
+      const d = Math.hypot(dx, dy);
+      if (d > size * LINK_MOST || d < size * 0.03) continue;
+      /* 兩頭都朝著對方（偏 50 度以內） */
+      if ((a.dir[0] * dx + a.dir[1] * dy) / d < 0.64) continue;
+      if ((b.dir[0] * dx + b.dir[1] * dy) / d > -0.64) continue;
+      const blocked = strokes.some((s) =>
+        s.points.some((p, n) => n > 0 && crosses(a.at, b.at, s.points[n - 1], p)),
+      );
+      if (!blocked) pairs.push({ a, b, d });
+    }
+  pairs.sort((p, q) => p.d - q.d);
+  const used = new Set<number>();
   const out: Pt[][] = [];
-  const left = new Set(open);
-  let cur = open[0];
-  if (!cur) return out;
-  left.delete(cur);
-  let tail = endsOf(cur)[1];
-  while (left.size) {
-    let best: { s: Stroke; e: End; other: End; d: number } | null = null;
-    for (const s of left) {
-      const [a, b] = endsOf(s);
-      for (const [e, other] of [
-        [a, b],
-        [b, a],
-      ]) {
-        const d = Math.hypot(e.at[0] - tail.at[0], e.at[1] - tail.at[1]);
-        if (!best || d < best.d) best = { s, e, other, d };
-      }
-    }
-    if (!best) break;
-    if (best.d < width * 15 && best.d > width * 1.2) {
-      const [ax, ay] = tail.at;
-      const [bx, by] = best.e.at;
-      const push = Math.min(width * 1.6, best.d * 0.4);
-      out.push([
-        [ax, ay],
-        [ax + tail.dir[0] * push, ay + tail.dir[1] * push],
-        [bx + best.e.dir[0] * push, by + best.e.dir[1] * push],
-        [bx, by],
-      ]);
-    }
-    left.delete(best.s);
-    cur = best.s;
-    tail = best.other;
+  for (const { a, b, d } of pairs) {
+    if (used.has(a.id) || used.has(b.id)) continue;
+    used.add(a.id);
+    used.add(b.id);
+    const push = d * 0.36;
+    out.push([
+      a.at,
+      [a.at[0] + a.dir[0] * push, a.at[1] + a.dir[1] * push],
+      [b.at[0] + b.dir[0] * push, b.at[1] + b.dir[1] * push],
+      b.at,
+    ]);
   }
   return out;
 }
@@ -273,7 +289,7 @@ function drawCold(s: Sheet, t: Tube): void {
   const body = mixRgb([206, 202, 194], t.color, 0.24);
   /* 接段在後面 */
   ctx.lineCap = 'butt';
-  for (const l of links(t.strokes, w)) {
+  for (const l of linksOf(t.strokes, t.size)) {
     const [a, b, c, d] = l;
     const path = () => {
       ctx.beginPath();
@@ -281,12 +297,8 @@ function drawCold(s: Sheet, t: Tube): void {
       ctx.bezierCurveTo(b[0], b[1], c[0], c[1], d[0], d[1]);
     };
     path();
-    ctx.lineWidth = w * 0.86;
-    ctx.strokeStyle = '#0d0c0e';
-    ctx.stroke();
-    path();
-    ctx.lineWidth = w * 0.2;
-    ctx.strokeStyle = 'rgba(150,152,162,.4)';
+    ctx.lineWidth = w * 0.52;
+    ctx.strokeStyle = 'rgba(10,9,11,.86)';
     ctx.stroke();
   }
   ctx.lineCap = 'round';
@@ -433,6 +445,7 @@ export function neon(job: Job): Piece {
   return {
     bounds: box,
     reach,
+    stand: 36,
     *make() {
       const ink = hexRgb(look.colors.ink);
       const trim = hexRgb(look.colors.trim);
@@ -446,6 +459,7 @@ export function neon(job: Job): Piece {
           lamp: count,
           color: trim,
           width: Math.max(width, i.w * 0.034),
+          size: i.w * 0.5,
           strokes: pathLines(ICONS[job.text.icon].line).map((l) => ({
             closed: l.closed,
             points: l.points.map(([x, y]): Pt => [i.x + x * q, i.y + y * q]),
@@ -460,6 +474,7 @@ export function neon(job: Job): Piece {
           lamp: count + 1,
           color: trim,
           width: Math.max(8, width * 0.95),
+          size: 0,
           strokes: [borderTube(inset(box, 36), 30, 62)],
         });
       const broken = job.wear('crack') > 0.12;

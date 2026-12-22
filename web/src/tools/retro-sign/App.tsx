@@ -101,6 +101,21 @@ function useTestHook() {
   }, []);
 }
 
+/** 從開頁畫面選了範本之後，原來有焦點的卡片不見了：焦點移到設定的分頁列，鍵盤才接得下去 */
+function useFocusAfterStart(starting: boolean): void {
+  const before = useRef(starting);
+  useEffect(() => {
+    const left = before.current && !starting;
+    before.current = starting;
+    if (!left || document.activeElement !== document.body) return;
+    document
+      .querySelector<HTMLElement>(
+        `[role="tablist"][aria-label="${S.tabsLabel}"] [aria-selected="true"]`,
+      )
+      ?.focus({ preventScroll: true });
+  }, [starting]);
+}
+
 export function App() {
   const savedAt = useSaveStatus(TOOL_ID);
   const { undo, redo, canUndo, canRedo } = useUndoRedo(useDoc);
@@ -109,6 +124,7 @@ export function App() {
   const { open: starting } = startScreen.use();
   const menu = useRef<ProjectMenuHandle>(null);
   useTestHook();
+  useFocusAfterStart(starting);
 
   const shortcuts = useMemo<Shortcut[]>(
     () => [
