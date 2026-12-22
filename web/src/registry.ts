@@ -1252,6 +1252,18 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'puzztool/puzztool', url: 'https://github.com/puzztool/puzztool' },
   },
+  {
+    id: 'jigsaw',
+    name: '拼圖線索',
+    summary:
+      '把地圖、照片或一段文字切成拼片，存成玩家用瀏覽器打開就能拼的 HTML：拖曳、靠近自動接上、可以要求旋轉，拼好時顯示線索，進度會記住。方格或不規則的切法、圓頭／尖角／波浪的接縫，可以先扣住幾片之後再給；也能存成單片透明 PNG（放到 CCFOLIA 一起拼）與印出來剪的切線 SVG。',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'weevilgenius/puzzle-generator',
+      url: 'https://github.com/weevilgenius/puzzle-generator',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

@@ -99,6 +99,7 @@ import {
   Table,
   TextQuote,
   Ticket,
+  ToyBrick,
   TreeDeciduous,
   Trophy,
   UserCog,
@@ -218,6 +219,7 @@ const ICONS: Record<string, LucideIcon> = {
   'plot-deck': PlayingCardsFan,
   'card-print': PrinterCheck,
   'cipher-maker': KeyRound,
+  jigsaw: ToyBrick,
   'era-map-puzzle': EraMapPuzzle,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,

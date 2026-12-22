@@ -537,6 +537,12 @@ export const TOOL_DOCS = {
     attribution:
       '[puzztool/puzztool](https://github.com/puzztool/puzztool)、[puzztool/puzzle-lib](https://github.com/puzztool/puzzle-lib)（MIT）',
   },
+  jigsaw: {
+    readme:
+      '把地圖、照片或一段文字切成拼片，存成玩家用瀏覽器打開就能拼的 HTML（拖曳、自動接上、旋轉、記住進度、拼好時顯示線索）；方格或不規則的切法、三種接縫、先扣住幾片之後再給；也能存成單片透明 PNG（ZIP）、編號對照與切線 SVG',
+    attribution:
+      '[weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator)（MIT）',
+  },
   'map-fx': {
     readme:
       '在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片',
@@ -779,7 +785,7 @@ export const ORDER = {
     'emotion-maker', 'loading-maker', 'foreground-frame', 'scene-transition', 'status-bar', 'cutin',
     'ccfolia-cropper', 'character-select', 'character-editor', 'chat-window', 'message-box',
     'ui-frame', 'portrait-size', 'bg-remover', 'height-board', 'room-zip', 'scenario-text',
-    'table-buttons', 'image-split', 'review-grid', 'crossword', 'cipher-maker', 'scratch-card', 'clue-map',
+    'table-buttons', 'image-split', 'review-grid', 'crossword', 'cipher-maker', 'jigsaw', 'scratch-card', 'clue-map',
     'lock-screen', 'id-ticket',
     'handout-maker', 'card-print', 'pair-maker', 'skill-card', 'ai-fail', 'rank-chart', 'char-chart', 'polaroid',
     'relation-chart', 'family-tree', 'prose-card', 'captcha-card', 'social-post', 'pl-profile',

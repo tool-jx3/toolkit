@@ -55,7 +55,8 @@
 [chirorutyoco](https://github.com/chirorutyoco) 與
 [mkapornaky](https://github.com/mkapornaky) 與
 [Midori Tatsuta](https://x.com/midori_tatsuta) 與
-[puzztool](https://github.com/puzztool) 等人製作的網頁小工具與開源專案為靈感來源的 105 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[puzztool](https://github.com/puzztool) 與
+[weevilgenius](https://github.com/weevilgenius) 等人製作的網頁小工具與開源專案為靈感來源的 106 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -92,6 +93,7 @@
 | [劇本心得九宮格](https://tool-jx3.github.io/toolkit/tools/review-grid/) | 把跑過的劇本做成心得卡片：每格放劇本圖、規則、名稱與作者，選幾個心得標籤，排成九宮格或清單存成 PNG，也能把多人的心得合成比較圖 |
 | [填字遊戲產生器](https://tool-jx3.github.io/toolkit/tools/crossword/) | 從答案清單或一段文字自動排出填字遊戲，當作劇本的謎題道具；匯出題目與解答的 PNG、HTML，或印成一頁 A4 |
 | [密碼與符號謎題](https://tool-jx3.github.io/toolkit/tools/cipher-maker/) | 打一句話做成密碼或符號的道具圖：豬圈密碼、摩斯電碼、點字、旗語、國際信號旗、凱撒、維吉尼亞、數字編碼等 16 種，中文有注音鍵盤、中文電碼、換行抄寫、柵欄與挖洞的格板；附解答、對照表、三層提示與檢算，匯出 PNG、JPEG、WebP、SVG 或整包 ZIP |
+| [拼圖線索](https://tool-jx3.github.io/toolkit/tools/jigsaw/) | 把地圖、照片或一段文字切成拼片，存成玩家用瀏覽器打開就能拼的 HTML（拖曳、自動接上、旋轉、記住進度、拼好時顯示線索）；方格或不規則的切法、三種接縫、先扣住幾片之後再給；也能存成單片透明 PNG（ZIP）、編號對照與切線 SVG |
 | [刮刮卡產生器](https://tool-jx3.github.io/toolkit/tools/scratch-card/) | 做出可以用滑鼠或手指刮開的刮刮卡（隨機圖示、句子或圖片），當劇本的抽獎或謎題道具；輸出不連網也能用的互動網頁或分享連結 |
 | [調查熱點圖](https://tool-jx3.github.io/toolkit/tools/clue-map/) | 在場景圖上畫熱點，點開是線索卡（也能用 360 度全景圖，玩家轉頭看四周）：可以設「先找到某個線索才出現」與隱藏熱點，玩家有已找到清單與進度；存成離線也能玩的互動 HTML 或分享連結，另有攤開全部線索的總覽 PNG 給 KP |
 | [鎖定畫面訊息產生器](https://tool-jx3.github.io/toolkit/tools/lock-screen/) | 做一張角色手機的鎖定畫面當 handout：換上桌布、寫下最多 4 則訊息，存成 PNG 或訊息一則一則跳出來的 GIF，也能把手機放在外框照片上 |
@@ -318,6 +320,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `line-boil` | [線條抖動產生器](https://tool-jx3.github.io/toolkit/tools/line-boil/) | [Midori Tatsuta／LINE BOIL STUDIO](https://x.com/midori_tatsuta) |
 | `era-map-puzzle` | [雙時代地圖謎題](https://tool-jx3.github.io/toolkit/tools/era-map-puzzle/) | [KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382) |
 | `cipher-maker` | [密碼與符號謎題](https://tool-jx3.github.io/toolkit/tools/cipher-maker/) | [puzztool/puzztool](https://github.com/puzztool/puzztool) |
+| `jigsaw` | [拼圖線索](https://tool-jx3.github.io/toolkit/tools/jigsaw/) | [weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator) |
 
 <!-- tools:rewritten:end -->
 
