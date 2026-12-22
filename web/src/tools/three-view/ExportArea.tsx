@@ -12,11 +12,13 @@ import {
   ExportPanel,
   type ExportSettings,
   Field,
+  Notice,
   Segmented,
   Slider,
   Toggle,
   useWebpSupport,
 } from '@/ui';
+import { THIN, thinSpot } from './box';
 import {
   type ExportJob,
   exportAs,
@@ -42,6 +44,7 @@ import {
   whenReady,
 } from './store';
 import { S } from './strings';
+import type { Surface } from './surface';
 
 const T = S.exp;
 const MOVING: readonly string[] = ['apng', 'gif', 'webp', 'video'];
@@ -130,6 +133,19 @@ function TryButton() {
       </Button>
       <span className="text-xs text-muted">{T.tryNote}</span>
     </div>
+  );
+}
+
+/** 一格太薄、可能印不出來時提醒（不擋匯出） */
+function ThinNotice({ surface, longest }: { surface: Surface; longest: number }) {
+  const thin = useMemo(() => thinSpot(surface, longest), [surface, longest]);
+  if (!thin) return null;
+  /* 0.796 不寫成 0.80（看起來像夠厚） */
+  const mm = Math.min(thin.mm, THIN - 0.01).toFixed(2);
+  return (
+    <Notice tone="warning">
+      <span data-testid="thin">{T.thin(mm, thin.longest)}</span>
+    </Notice>
   );
 }
 
@@ -227,6 +243,9 @@ export function ExportArea() {
                 }
               />
             </Field>
+          ) : null}
+          {v.format === 'stl' && solid ? (
+            <ThinNotice surface={solid.surface} longest={d.longest} />
           ) : null}
         </div>
       }

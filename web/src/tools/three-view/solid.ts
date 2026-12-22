@@ -4,7 +4,7 @@
  * 1. 交集：三個方向都落在圖案裡的方塊才留下（少用一面時那一面不限制）。
  * 2. 補正、接成一塊：交集常常蓋不滿圖案（那一格的整條視線都被另外兩面擋掉），也常常斷成好幾塊。從最大的一塊往外長，
  *    補缺的格子、接離開的零件（join.ts）；接起來關掉時只補格子（fillGaps），不管有沒有連著。
- * 3. 補到表面封閉：只有稜線相連的地方補一顆、包在裡面的空洞補滿。不論什麼設定都做，3D 列印才讀得進去。
+ * 3. 補到表面封閉：只有稜線相連的地方補一顆、包在裡面的空洞（含底座蓋住的）補滿。不論什麼設定都做，3D 列印才讀得進去。
  * 4. 裁到有方塊的範圍，要的話在下面墊一片底座；一致率與剪影照原本的格子算。
  */
 import { Grower, gapRegions } from './join';
@@ -51,6 +51,8 @@ export interface SolidStats {
   scores: Record<FaceId, number | null>;
   /** 每一面露在空的地方（不是貼著圖案的邊）的格數：連接、補上的部分看得到 */
   stray: Record<FaceId, number>;
+  /** 補角碰角的地方（表面才封閉）時，每一面多露出幾格 */
+  corners: Record<FaceId, number>;
 }
 
 export interface SolidResult {
@@ -453,24 +455,28 @@ function finish(vol: Volume, shape: BaseShape): Volume {
   return out;
 }
 
+/** 底座蓋住立體下面的孔，會包出新的空洞：也補滿。空洞的六個方向都有方塊擋著，三個剪影不變。回傳補了幾顆 */
+function fillUnderBase(v: Volume): number {
+  const holes = enclosed(v);
+  for (const i of holes) v.cells[i] = 1;
+  return holes.length;
+}
+
 /** 照 plan 做一次：交集 → 丟碎塊、補正、接起來 → 補到表面封閉 */
 function shape(masks: Masks, o: SolidOptions, plan: Plan) {
   const w = carve(o.size, masks);
   const piecesBefore = labelPieces(w.vol).sizes.length;
-  if (!o.join) {
-    const repaired = o.repair ? fillGaps(w, o.favour) : 0;
-    return { w, piecesBefore, repaired, dropped: 0, bridged: 0, sealed: sealSurface(w) };
-  }
-  const crumbs = dropCrumbs(w);
-  const { repaired, dropped, bridged } = growWhole(w, o, plan);
-  return {
-    w,
-    piecesBefore,
-    repaired,
-    dropped: crumbs + dropped,
-    bridged,
-    sealed: sealSurface(w),
+  const work = () => {
+    if (!o.join) return { repaired: o.repair ? fillGaps(w, o.favour) : 0, dropped: 0, bridged: 0 };
+    const crumbs = dropCrumbs(w);
+    const grown = growWhole(w, o, plan);
+    return { ...grown, dropped: crumbs + grown.dropped };
   };
+  const counts = work();
+  const before = { ...w.shadows.spill };
+  const sealed = sealSurface(w);
+  const corners = perFace((f) => w.shadows.spill[f] - before[f]);
+  return { w, piecesBefore, ...counts, sealed, corners };
 }
 
 /** 三個剪影 → 立體。每一面的剪影是 size × size；至少要用兩面 */
@@ -480,10 +486,10 @@ export function buildSolid(masks: Masks, o: SolidOptions): SolidResult {
   const { w, ...counts } = plans
     .map((plan) => shape(masks, o, plan))
     .reduce((a, b) => (b.w.shadows.regret(care) < a.w.shadows.regret(care) - 1e-12 ? b : a));
-  const { cells } = w.vol;
+  const volume = w.vol.cells.includes(1) ? finish(w.vol, o.base) : w.vol;
+  if (o.base !== 'none') counts.sealed += fillUnderBase(volume);
   let blocks = 0;
-  for (const v of cells) blocks += v;
-  const volume = blocks ? finish(w.vol, o.base) : w.vol;
+  for (const v of volume.cells) if (v === 1) blocks++;
   return {
     volume,
     shadows: perFace((f) => Uint8Array.from(w.shadows.count[f], (v) => (v ? 1 : 0))),

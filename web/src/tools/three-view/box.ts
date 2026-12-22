@@ -25,6 +25,19 @@ export function solidBox({ position, unit }: Surface): SolidBox {
   };
 }
 
+/** 比這個薄的地方常常印不出來（mm）：0.4 mm 的噴頭走兩圈 */
+export const THIN = 0.8;
+
+/** 最薄的地方是一格：不到 THIN 時回傳多薄、最長邊要加大到幾 mm（整數）；夠厚時 null */
+export function thinSpot(
+  surface: Surface,
+  longestMm: number,
+): { mm: number; longest: number } | null {
+  const cells = Math.max(...solidBox(surface).size);
+  const mm = longestMm / Math.max(cells, 1e-9);
+  return mm < THIN - 1e-9 ? { mm, longest: Math.ceil(THIN * cells - 1e-6) } : null;
+}
+
 /** 成品的大小（mm；x、y、z）：最長的一邊是 longestMm */
 export function solidSize(surface: Surface, longestMm: number): [number, number, number] {
   const { size } = solidBox(surface);

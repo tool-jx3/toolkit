@@ -1,6 +1,14 @@
 /** 三視錯視立體：圖案 → 剪影、手繪的格子、讀回時的整理、提醒（規格 3.3、3.5）。 */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { adviceFor, joinShows, percentText, strokeShare } from '../../src/tools/three-view/advice';
+import { contrastRatio } from '../../src/core/color';
+import {
+  adviceFor,
+  cornerText,
+  joinShows,
+  percentText,
+  strokeShare,
+} from '../../src/tools/three-view/advice';
 import {
   emptyDrawing,
   readBits,
@@ -27,6 +35,7 @@ import {
   usedFaces,
 } from '../../src/tools/three-view/model';
 import { SAMPLES } from '../../src/tools/three-view/samples';
+import { GROUND } from '../../src/tools/three-view/shade';
 import type { SolidStats } from '../../src/tools/three-view/solid';
 import { S } from '../../src/tools/three-view/strings';
 import { letterInk } from '../helpers/threeViewLetters';
@@ -216,6 +225,31 @@ describe('作業的整理', () => {
   });
 });
 
+describe('範本的顏色', () => {
+  /** 圖案會放在哪些底色上：預覽的桌面（深、淺）、解答圖的格子、玩家的 HTML、影片、開頁的縮圖 */
+  const desks = [
+    ...readFileSync(new URL('../../src/ui/tokens.css', import.meta.url), 'utf8').matchAll(
+      /--desk: (#[0-9a-f]{6});/g,
+    ),
+  ].map((m) => m[1]);
+  const grounds = { deskDark: desks[0], deskLight: desks[1], ...GROUND };
+  it('深色、淺色的桌面各一個', () => expect(desks).toHaveLength(2));
+  it.each(SAMPLES.map((s) => [s.name, s.doc] as const))(
+    '%s：三面在每一種底色上都看得清楚',
+    (_, d) => {
+      for (const f of ['front', 'side', 'top'] as const) {
+        for (const [where, ground] of Object.entries(grounds))
+          expect(contrastRatio(d.look.colors[f], ground), `${f} 在 ${where}`).toBeGreaterThan(3);
+        /* 從上面看，圖案後面是底座 */
+        if (d.base !== 'none' && f === 'top')
+          expect(
+            contrastRatio(d.look.colors[d.look.split ? f : 'front'], d.look.baseColor),
+          ).toBeGreaterThan(3);
+      }
+    },
+  );
+});
+
 describe('一致率與提醒', () => {
   const stats = (
     front: number,
@@ -233,6 +267,7 @@ describe('一致率與提醒', () => {
     sealed: 0,
     scores: { front, side, top },
     stray: { front: stray, side: 0, top: 0 },
+    corners: { front: 0, side: 0, top: 0 },
   });
   const solid = new Uint8Array(32 * 32).fill(1);
   const masks = { front: solid, side: solid, top: solid };
@@ -281,6 +316,26 @@ describe('一致率與提醒', () => {
     expect(joinShows(20, 64)).toBe(true);
     expect(joinShows(20, 128)).toBe(false);
     expect(a.problems).toEqual([S.advice.shows(['front'])]);
-    expect(a.ways).toEqual([S.advice.swap, S.advice.bolder, S.advice.fewer]);
+    /* 量過最有用的（只用兩面）排第一；其他兩個只說可能 */
+    expect(a.ways).toEqual([S.advice.fewer, S.advice.bolder, S.advice.swap]);
+    for (const way of [S.advice.bolder, S.advice.swap]) expect(way).toContain('可能會好一點');
+    /* 已經只用兩面：不再建議只用兩面 */
+    d.faces.top.on = false;
+    expect(adviceFor(d, stats(0.97, 1, null, 1, 20), masks).ways).toEqual([
+      S.advice.bolder,
+      S.advice.swap,
+    ]);
+    /* 一致率也太低時，只用兩面照樣排第一，而且只寫一次 */
+    const both = adviceFor(newDoc({ size: 32 }), stats(0.8, 1, 1, 1, 200), masks).ways;
+    expect(both[0]).toBe(S.advice.fewer);
+    expect(new Set(both).size).toBe(both.length);
+  });
+
+  it('角碰角補了幾格：哪一面、一共幾格；沒有補時沒有這一行', () => {
+    const none = stats(1, 1, 1);
+    expect(cornerText(none)).toBeNull();
+    expect(cornerText({ ...none, corners: { front: 2, side: 0, top: 1 } })).toBe(
+      '正面、上面有角碰角的地方，補了 3 格才封閉。',
+    );
   });
 });

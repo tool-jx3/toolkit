@@ -7,6 +7,9 @@
  */
 import type { Finish, Look } from './model';
 
+/** 圖案會放在哪些底色上（預覽的桌面除外）：解答圖的格子、深色的底（玩家的 HTML、沒有透明的影片）、開頁的縮圖 */
+export const GROUND = { sheet: '#ebe6dc', dark: '#17161b', thumb: '#1d1b22' } as const;
+
 export const VERTEX_SHADER = `precision highp float;
 attribute vec3 position;
 attribute vec3 normal;

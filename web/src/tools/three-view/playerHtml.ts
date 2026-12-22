@@ -10,16 +10,14 @@ import type { BuiltSolid } from './build';
 import { answerList, type Doc, LIMIT, tidyAnswer, usedFaces } from './model';
 import { roamView } from './motion';
 import { mountPlayer, type PlayerConfig, unhush } from './playerEngine';
-import { FRAGMENT_SHADER, shadeUniforms, VERTEX_SHADER } from './shade';
+import { FRAGMENT_SHADER, GROUND, shadeUniforms, VERTEX_SHADER } from './shade';
 import { angleText, S } from './strings';
 import { buildSurface, packCells, unpackCells } from './surface';
 import { FACE_POSE, type Pose } from './views';
 
 /** 頁面的底色：背景選「顏色」時用它，其他用深色 */
-const DARK_PAGE = '#17161b';
-
 function pageColors(d: Doc) {
-  const page = d.look.backdrop === 'color' ? d.look.backdropColor : DARK_PAGE;
+  const page = d.look.backdrop === 'color' ? d.look.backdropColor : GROUND.dark;
   const rgb = parseColor(page) ?? { r: 23, g: 22, b: 27, a: 1 };
   const bright = relativeLuminance(rgb) > 0.32;
   return bright

@@ -236,6 +236,22 @@ describe('補正與接起來', () => {
     }
   });
 
+  it('角碰角的地方補了幾格說得出來：看得到的那一面記格數，沒有補時是 0', () => {
+    const n = 16;
+    /* 兩個方塊只有角碰到角 */
+    const steps = new Uint8Array(n * n);
+    for (let y = 0; y < n; y++) steps.fill(1, y * n + (y < 8 ? 0 : 8), y * n + (y < 8 ? 8 : 16));
+    const full = new Uint8Array(n * n).fill(1);
+    for (const join of [false, true]) {
+      const r = buildSolid({ front: steps, side: full, top: full }, options({ size: n, join }));
+      const extra = r.shadows.front.filter((v, i) => v && !steps[i]).length;
+      expect(extra).toBeGreaterThan(0);
+      if (!join) expect(r.stats.corners).toEqual({ front: extra, side: 0, top: 0 });
+      const plain = buildSolid({ front: full, side: full, top: full }, options({ size: n, join }));
+      expect(plain.stats.corners).toEqual({ front: 0, side: 0, top: 0 });
+    }
+  });
+
   it('優先照顧的那一面比較像', () => {
     const masks = letters('4', '7', '2');
     const even = buildSolid(masks, options({ join: false })).stats.scores;

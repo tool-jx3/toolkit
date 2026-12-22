@@ -5,6 +5,7 @@ import { percentText } from './advice';
 import type { BuiltSolid } from './build';
 import { answerList, type Doc, usedFaces } from './model';
 import { fitView } from './motion';
+import { GROUND } from './shade';
 import type { SolidStage } from './stage';
 import { angleText, S } from './strings';
 import { FACE_POSE, type Pose } from './views';
@@ -13,12 +14,11 @@ const FONT = 'Noto Sans TC';
 const WIDTH = 1600;
 const PAD = 56;
 const GAP = 32;
-/** 紙、字、灰字、線 */
+/** 紙、字、灰字、線（格子的底在 GROUND.sheet） */
 const PAPER = '#f7f4ee';
 const INK = '#221f26';
 const SOFT = '#6a6470';
 const LINE = '#d6cfc4';
-const PANEL = '#ebe6dc';
 
 interface Cell {
   name: string;
@@ -112,7 +112,7 @@ export async function drawSheet(
       const cell = cells[i];
       if (!cell) continue;
       const x = PAD + c * (side + GAP);
-      ctx.fillStyle = PANEL;
+      ctx.fillStyle = GROUND.sheet;
       ctx.fillRect(x, y, side, side);
       stage.shoot(
         ctx,

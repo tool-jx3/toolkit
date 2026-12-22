@@ -19,6 +19,7 @@ import type { BuiltSolid } from './build';
 import { answerList, type Doc, usedFaces } from './model';
 import { type FramedPose, fitView, type MotionStage, poseAt } from './motion';
 import { buildPlayerHtml, sealAnswers } from './playerHtml';
+import { GROUND } from './shade';
 import { drawSheet } from './sheet';
 import type { SolidStage } from './stage';
 import { solidStl } from './stl';
@@ -31,8 +32,6 @@ const T = S.exp;
 export const PICTURE = 640;
 /** 寬 × 高 × 格數的上限 */
 export const PIXEL_BUDGET = 260_000_000;
-/** 沒有透明的影片鋪的底 */
-const VIDEO_DARK = '#17161b';
 
 export interface ExportJob {
   doc: Doc;
@@ -138,7 +137,7 @@ async function video(
     keyFrameInterval: set.fps,
     audio: null,
     renderFrame: (i: number) => {
-      c.fillStyle = fillColor(d) ?? VIDEO_DARK;
+      c.fillStyle = fillColor(d) ?? GROUND.dark; // 影片沒有透明
       c.fillRect(0, 0, size, size);
       stage.shoot(c, poseAt(d.motion, i / frameCount, where), size);
       return page;

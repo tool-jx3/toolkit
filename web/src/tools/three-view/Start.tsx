@@ -4,6 +4,7 @@ import { LoopThumb, type TemplateItem, TemplateStart } from '@/ui';
 import { glyphById } from './glyphs';
 import { type Doc, usedFaces } from './model';
 import { SAMPLES } from './samples';
+import { GROUND } from './shade';
 import { forDevice, openDoc, startScreen } from './store';
 import { S } from './strings';
 
@@ -36,7 +37,7 @@ function SampleThumb({ doc }: { doc: Doc }) {
     [doc],
   );
   return (
-    <span className="block size-full bg-[#1d1b22]">
+    <span className="block size-full" style={{ background: GROUND.thumb }}>
       <LoopThumb width={320} height={180} draw={draw} playing={false} className="size-full" />
     </span>
   );

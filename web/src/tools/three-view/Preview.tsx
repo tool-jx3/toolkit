@@ -3,7 +3,7 @@ import { Crosshair, Eye, Pause, Play, RotateCcw } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { Button, cn, Notice, Section } from '@/ui';
 import { Viewport3D } from '@/ui/Viewport3D';
-import { adviceFor, joinShows, percentText } from './advice';
+import { adviceFor, cornerText, joinShows, percentText } from './advice';
 import { ExportArea } from './ExportArea';
 import { MaskThumb } from './MaskThumb';
 import { type Doc, usedFaces } from './model';
@@ -202,6 +202,7 @@ function Results() {
   const doc = useDoc((s) => s.data);
   const solid = useSession((s) => s.solid);
   const advice = solid ? adviceFor(doc, solid.stats, solid.masks) : null;
+  const corners = solid ? cornerText(solid.stats) : null;
   return (
     <Section title={S.result.title} fixed description={S.result.lead}>
       <div className="grid grid-cols-3 gap-2" data-testid="results">
@@ -223,6 +224,11 @@ function Results() {
           </span>
         ))}
       </p>
+      {corners ? (
+        <p className="m-0 text-xs text-muted" data-testid="corners">
+          {corners}
+        </p>
+      ) : null}
       {advice?.problems.length ? (
         <Notice tone="warning">
           <div data-testid="advice">

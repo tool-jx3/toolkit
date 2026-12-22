@@ -1,4 +1,4 @@
-/** 範本 3 個（跑團情境，本站自己寫）。 */
+/** 範本 3 個（跑團情境，本站自己寫）。顏色在深淺的底、解答圖上對比都有 3 以上（單元測試會算）。 */
 import { type Doc, newDoc, newFace } from './model';
 
 export interface Sample {
@@ -23,7 +23,7 @@ export const SAMPLES: readonly Sample[] = [
       },
       look: {
         ...base.look,
-        colors: { front: '#d9a441', side: '#b7793a', top: '#f0d9a0' },
+        colors: { front: '#ab7529', side: '#a5603a', top: '#8f7a3c' },
         finish: 'metal',
       },
       riddle: {
@@ -48,12 +48,13 @@ export const SAMPLES: readonly Sample[] = [
       look: {
         ...base.look,
         split: false,
-        colors: { front: '#8f9a8c', side: '#7d8a86', top: '#a9b0a0' },
+        colors: { front: '#78836f', side: '#6f807c', top: '#7d8470' },
         finish: 'stone',
         smooth: true,
-        baseColor: '#565f5b',
+        baseColor: '#2b322f',
       },
       base: 'round',
+      longest: 70,
       riddle: {
         ...base.riddle,
         title: '祭壇上的石像',
@@ -75,7 +76,7 @@ export const SAMPLES: readonly Sample[] = [
       },
       look: {
         ...base.look,
-        colors: { front: '#e8e2d2', side: '#a8322d', top: '#3a3437' },
+        colors: { front: '#2e8b74', side: '#c0392f', top: '#857a82' },
         finish: 'matte',
       },
       motion: { kind: 'spin', seconds: 6, hold: true },

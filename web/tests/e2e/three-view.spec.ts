@@ -261,6 +261,8 @@ test.describe('開頁與方向', () => {
       }
       await expect(on.getByTestId('advice')).toHaveCount(0);
       expect(Math.abs(hidden?.yaw ?? 180)).toBeLessThanOrEqual(90);
+      await pickFormat(on, 'stl');
+      await expect(on.getByTestId('thin')).toHaveCount(0);
       return (await doc(on)).size;
     };
     for (const sample of ['書房的紙鎮', '祭壇上的石像', '兩面的神諭']) {
@@ -472,6 +474,17 @@ test.describe('立體', () => {
     await expect(page.getByTestId('shows-front')).toHaveText('看得到連接的部分');
     await expect(page.getByTestId('shows-side')).toHaveCount(0);
     await expect(page.getByTestId('advice')).toContainText(/正面(只有|看得到)/);
+    await expect(page.getByTestId('advice').getByRole('listitem').first()).toHaveText(
+      '只用兩面：兩面一定湊得起來。',
+    );
+    await expect(page.getByTestId('corners')).toHaveCount(0);
+    /* 關掉接起、圖案角碰角（左上、右下各半）：表面要封閉就得多一格，說明在一致率下面 */
+    await edit(
+      page,
+      `d.join = false; d.faces.front.drawing = { size: 16, bits: 'ff00'.repeat(8) + '00ff'.repeat(8) };`,
+    );
+    await ready(page);
+    await expect(page.getByTestId('corners')).toHaveText('正面有角碰角的地方，補了 1 格才封閉。');
     expect(errors).toEqual([]);
   });
 
@@ -608,6 +621,19 @@ test.describe('匯出', () => {
         top = Math.max(top, view.getFloat32(84 + t * 50 + 20 + k * 12, true));
     expect(top).toBeCloseTo(80, 3);
     await expect(page.getByText('80.0 × 80.0 × 80.0 mm')).toBeVisible();
+    /* 每邊 32 格：80 mm 夠厚；20 mm 時一格 0.63 mm，提醒但照樣能匯出 */
+    await expect(page.getByTestId('thin')).toHaveCount(0);
+    await long.first().fill('20');
+    await long.first().press('Enter');
+    await expect(page.getByTestId('thin')).toHaveText(
+      '最薄的地方約 0.63 mm，可能印不出來；把成品加大到 26 mm 以上，或把解析度調低。',
+    );
+    await expect(page.getByRole('button', { name: '匯出 STL（3D 列印）' })).toBeEnabled();
+    await long.first().fill('26');
+    await long.first().press('Enter');
+    await expect(page.getByTestId('thin')).toHaveCount(0);
+    await long.first().fill('80');
+    await long.first().press('Enter');
     const glb = await exportFile(page, 'glb');
     const { json } = parseGlb(glb.bytes);
     const mesh = json.meshes?.[0]?.primitives?.[0] as {

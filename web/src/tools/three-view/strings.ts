@@ -234,6 +234,8 @@ export const S = {
     look: (f: FaceId) => `看${FACE[f]}`,
     tile: (f: FaceId, percent: string) => `${FACE[f]}：一致率 ${percent}%`,
     shows: '看得到連接的部分',
+    corners: (faces: readonly FaceId[], total: number) =>
+      `${faces.map((f) => FACE[f]).join('、')}有角碰角的地方，補了 ${total} 格才封閉。`,
   },
 
   advice: {
@@ -241,8 +243,8 @@ export const S = {
     shows: (faces: readonly FaceId[]) =>
       `${faces.map((f) => FACE[f]).join('、')}看得到連接的部分：不這樣接就湊不起來。`,
     ways: '可以試試：',
-    swap: '三個面的圖案對調，或換一個。',
-    bolder: '加粗筆畫。',
+    bolder: '加粗筆畫，可能會好一點。',
+    swap: '圖案對調位置，或換一個，可能會好一點。',
     repair: '打開「自動補正」。',
     fill: (f: FaceId) => `把${FACE[f]}的大小改成「撐滿」。`,
     thin: (f: FaceId) => `${FACE[f]}的筆畫太細：加粗，或換粗一點的字型。`,
@@ -298,6 +300,8 @@ export const S = {
     needWebgl: '要有 WebGL 才能匯出。',
     longest: '最長邊',
     longestHint: '3D 檔的實際大小：立體最長的一邊，有底座時連底座一起算。',
+    thin: (mm: string, longest: number) =>
+      `最薄的地方約 ${mm} mm，可能印不出來；把成品加大到 ${longest} mm 以上，或把解析度調低。`,
     try: '開新視窗試玩',
     tryNote: '和匯出的檔案一樣。',
     popup: '新視窗被瀏覽器擋下來了，請允許這個網站開新視窗。',
