@@ -355,7 +355,7 @@ test.describe('圖案', () => {
       mimeType: 'image/png',
       buffer: Buffer.from('不是圖片'),
     });
-    await expect(page.getByText('「壞掉.png」不是讀得到的圖片。')).toBeVisible();
+    await expect(page.getByText('「壞掉.png」不是讀得到的圖片。', { exact: true })).toBeVisible();
     expect((await doc(page)).faces.front.imageName).toBe('黑底.png');
     expect(errors).toEqual([]);
   });

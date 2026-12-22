@@ -191,7 +191,6 @@ export const S = {
     setDone: (yaw: number, pitch: number) => `謎面從這裡開始：${angleText(yaw, pitch)}`,
     notes: 'GM 的備註',
     notesHint: '寫在解答圖上，不會放進玩家的 HTML。',
-    noteOf: (f: FaceId) => `${FACE[f]}的備註`,
     notePlaceholder: '這一面是什麼、給什麼線索',
     player: '玩家的 HTML',
     playerHint: '一個檔，點開就能轉；沒有網路也能用。',
@@ -228,8 +227,6 @@ export const S = {
     legend: { same: '一樣', missing: '缺的', extra: '多出來的' },
     match: '一致率',
     look: (f: FaceId) => `看${FACE[f]}`,
-    unused: '沒有用這一面',
-    good: '三面都看得清楚。',
     tile: (f: FaceId, percent: string) => `${FACE[f]}：一致率 ${percent}%`,
   },
 

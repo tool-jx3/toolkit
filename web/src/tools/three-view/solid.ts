@@ -145,16 +145,15 @@ const STEPS: readonly [0 | 1 | 2, 1 | -1][] = [
 ];
 
 /** 標出每一塊（面相連才算同一塊）；label 從 1 起，回傳每一塊的方塊數 */
-export function labelPieces(v: Volume, only = 0): { label: Int32Array; sizes: number[] } {
+export function labelPieces(v: Volume): { label: Int32Array; sizes: number[] } {
   const { nx, ny, nz, cells } = v;
   const span = [nx, ny, nz];
   const stride = [1, nx, nx * ny];
-  const solid = (i: number) => (only ? cells[i] === only : cells[i] !== 0);
   const label = new Int32Array(cells.length);
   const queue = new Int32Array(cells.length);
   const sizes: number[] = [];
   for (let start = 0; start < cells.length; start++) {
-    if (label[start] || !solid(start)) continue;
+    if (label[start] || !cells[start]) continue;
     const id = sizes.length + 1;
     let head = 0;
     let tail = 0;
@@ -166,7 +165,7 @@ export function labelPieces(v: Volume, only = 0): { label: Int32Array; sizes: nu
         const at = Math.floor(u / stride[axis]) % span[axis];
         if (dir === 1 ? at === span[axis] - 1 : at === 0) continue;
         const w = u + dir * stride[axis];
-        if (label[w] || !solid(w)) continue;
+        if (label[w] || !cells[w]) continue;
         label[w] = id;
         queue[tail++] = w;
       }
