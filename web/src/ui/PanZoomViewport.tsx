@@ -401,7 +401,14 @@ export function PanZoomViewport({
   const redraw = useCallback(() => {
     if (!frame.current) frame.current = requestAnimationFrame(paint);
   }, [paint]);
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+  /* 取消之後要歸零：StrictMode 會掛上、卸載、再掛上，留著舊的編號時 redraw 以為還有一格等著畫，畫面就空白 */
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+    },
+    [],
+  );
   /* props（作畫內容、世界範圍、倍率）一變就重畫 */
   useLayoutEffect(() => {
     redraw();
