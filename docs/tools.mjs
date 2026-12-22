@@ -742,6 +742,16 @@ export const TOOL_DOCS = {
     attribution:
       '[KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382)（使用者上傳的 LITE v1.2.6；檔內沒有授權或規約，視同未授權：只參考功能、演算法與數值，範例、房間名、規則句、內建平面圖、紋章、配色本站自己做）',
   },
+  /* 還沒上線（registry 的 status 是 next），上線時把註解拿掉再跑 npm run sync-docs
+  'puzzle-sheet': {
+    readme:
+      '出解謎線索用的謎題紙，答案裡都藏得進線索：找字（中文、注音、英文、數字；三級方向，沒圈到的字依序讀得出一句話）、迷宮（走對的路讀得出一句話，岔路放別的字）、數織（手繪、文字或圖片變成 5～40 格的圖，檢查只有一個解、不用猜，不行時建議改哪一格或先給幾格）、數獨（四級難度，圈起來的格子讀出指定的數字，也能換成 9 個字）；每一題做好都自己解一遍，同樣的設定與題號可以再做出同一張；8 組配色、紙質、污漬與摺痕；匯出題目與解答的 PNG（可以透明）、A4 列印、離線也能解的玩家 HTML（解對了顯示一段文字）、附提示的 GM 說明',
+    sources:
+      '[monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（迷宮）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（數獨）',
+    attribution:
+      '[monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)（MIT；找字）、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（MIT；迷宮、檢查）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（MIT；數獨）；數織只參考 [20leunam/Nonogram-book-generator](https://github.com/20leunam/Nonogram-book-generator)（GPL-3.0）README 寫的功能',
+  },
+  */
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
