@@ -4,6 +4,8 @@
  * - 塗的時候最多每 SEND_EVERY 毫秒送一次；一次最多 BATCH_PIXELS 個像素，大圖第一次分好幾批。
  * - 直接送 RGBA、不壓成 PNG：瀏覽器把畫布壓縮排到「閒下來」才做，忙的時候玩家視窗會慢上一秒。
  * - 玩家視窗打開、重新整理時會問一次，從頭送一次。黑畫面的時候什麼都不送，打開之後再補。
+ * - 觸控正在塗、還可能是兩指縮放的那一筆（touchHold.ts 的 strokeUnsure）：確定之前除了黑畫面什麼都不送，
+ *   改到的範圍另外記著，確定了才送、取消就丟掉。
  */
 import type { Rect } from '@/core/image';
 import { createMirrorHost, type MirrorHost } from '@/core/mirror';
@@ -23,6 +25,7 @@ import {
   workArea,
 } from './scene';
 import { docNow, liveNow, patchLive, pullShared, useDoc, useLive, useView, viewNow } from './store';
+import { onStrokeSettled, strokeUnsure } from './touchHold';
 
 const SEND_EVERY = 80;
 const BATCH_PIXELS = 1_600_000;
@@ -51,6 +54,10 @@ function openHost(onAutoBlack: () => void): (bye: boolean) => void {
   let tiles: Tiles | null = null;
   /** 還沒送的：每一塊裡改到的範圍 */
   const dirty = new Map<number, Area>();
+  /** 還沒確定的那一筆改到的範圍 */
+  let held: Area[] = [];
+  /** 因為還沒確定而沒送的（玩家視窗剛打開、剛輪到這個分頁…）：確定之後補 */
+  let owed = false;
   /** 這一張地圖已經告訴玩家視窗了（黑畫面的時候還沒） */
   let introduced = false;
   let lastState = '';
@@ -110,6 +117,11 @@ function openHost(onAutoBlack: () => void): (bye: boolean) => void {
   /** 現在該送的都送出去（圖排到 work） */
   function flush() {
     if (closed || switching()) return;
+    if (strokeUnsure() && !liveNow().black) {
+      owed = true;
+      return;
+    }
+    owed = false;
     const s = surfaceNow();
     const state = stateNow();
     if (!s || !tiles || !state || state.black) {
@@ -147,7 +159,7 @@ function openHost(onAutoBlack: () => void): (bye: boolean) => void {
    * 只有塗的時候用計時器：GM 的分頁在背景（被玩家視窗整個蓋住也算）時，計時器會被瀏覽器慢到 1 秒、甚至 1 分鐘一次。
    */
   function plan() {
-    if (closed || queued || timer || !dirty.size || liveNow().black) return;
+    if (closed || queued || timer || !dirty.size || liveNow().black || strokeUnsure()) return;
     const wait = whole ? 0 : sentAt + SEND_EVERY - performance.now();
     if (wait <= 0) {
       queued = true;
@@ -163,7 +175,9 @@ function openHost(onAutoBlack: () => void): (bye: boolean) => void {
   function work() {
     const s = surfaceNow();
     const t = tiles;
-    if (closed || !introduced || !s || !t || s.map !== map || liveNow().black) return;
+    if (closed || !introduced || !s || !t || s.map !== map) return;
+    /* 排好之後才切到黑畫面、才開始塗的：打開、確定之後會再排 */
+    if (liveNow().black || strokeUnsure()) return;
     const list: Patch[] = [];
     let pixels = 0;
     for (const [i, a] of dirty) {
@@ -192,20 +206,31 @@ function openHost(onAutoBlack: () => void): (bye: boolean) => void {
     map = s.map;
     tiles = tilesFor(s.image.width, s.image.height);
     dirty.clear();
+    held = [];
     introduced = false;
     flush();
   };
 
   const offs = [
-    onSurface((area) => {
+    onSurface((area, unsure) => {
       const s = surfaceNow();
       if (!area || !s || !tiles) {
         reset();
         return;
       }
-      mark(workArea(tiles, area, s.size.width, s.size.height));
+      const a = workArea(tiles, area, s.size.width, s.size.height);
+      if (unsure) {
+        held.push(a);
+        return;
+      }
+      mark(a);
       plan();
       scheduleState();
+    }),
+    onStrokeSettled((kept) => {
+      if (kept) for (const a of held) mark(a);
+      held = [];
+      if (introduced || owed) flush();
     }),
     useDoc.subscribe(scheduleState),
     useView.subscribe((v, prev) => {

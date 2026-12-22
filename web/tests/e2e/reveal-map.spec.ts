@@ -9,7 +9,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { getTool, outputDir } from '../../src/registry';
 
@@ -224,6 +224,7 @@ async function audit(pv: Page, mask: Uint8Array, mw: number, mh: number) {
       }
       let leaked = 0;
       let clear = 0;
+      let seen = 0;
       let hidden = 0;
       const colors: number[] = [];
       for (let y = 0; y < h; y++)
@@ -241,6 +242,7 @@ async function audit(pv: Page, mask: Uint8Array, mw: number, mh: number) {
             mask[y1 * mw + x1]
           ) {
             if (px[p + 3] === 255) clear++;
+            if (px[p + 3]) seen++;
             if (colors.length < 4000 && px[p + 3] === 255)
               colors.push(x, y, px[p], px[p + 1], px[p + 2]);
             continue;
@@ -254,6 +256,8 @@ async function audit(pv: Page, mask: Uint8Array, mw: number, mh: number) {
         leaked,
         hidden,
         clear,
+        /* 有收到的（含邊緣半透明的） */
+        seen,
         text: texts.join('\n'),
         colors,
       };
@@ -311,6 +315,109 @@ const since = (pv: Page, n: number) =>
   );
 const logged = (pv: Page) =>
   pv.evaluate(() => (window as unknown as { __log: unknown[] }).__log.length);
+
+/** 玩家視窗從第 n 則起收到過的標記名字（最後一次的；給了 n 就是全部） */
+const marksSent = (pv: Page, n?: number) =>
+  pv.evaluate((n) => {
+    type Msg = { data?: { state?: { marks: { name: string }[] } } };
+    const states = (window as unknown as { __log: Msg[] }).__log
+      .slice(n ?? 0)
+      .flatMap((m) => m.data?.state ?? []);
+    return (n === undefined ? states.slice(-1) : states).flatMap((s) => s.marks.map((m) => m.name));
+  }, n);
+
+/** 觸控的 GM 分頁（範例地圖）與玩家視窗；計時器停住、由測試推進：機器忙的時候也是剛好那幾毫秒 */
+async function touchStage(browser: Browser, { second = false } = {}) {
+  const context = await browser.newContext({
+    viewport: { width: 1024, height: 800 },
+    hasTouch: true,
+    locale: 'zh-TW',
+  });
+  const page = await context.newPage();
+  await page.clock.install();
+  const errors = await openSample(page);
+  let other: Page | undefined;
+  if (second) {
+    other = await context.newPage();
+    await other.goto(URL);
+    await ready(other);
+  }
+  const { pv } = await openPlayer(page);
+  await showing(pv, 'map');
+  await quiet(pv);
+  await page.bringToFront();
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 5000);
+  await page.clock.runFor(1000);
+  return { context, page, pv, errors, other };
+}
+
+/** `sender`：負責送玩家視窗的分頁（預設就是塗的這一個） */
+async function touchBench(page: Page, pv: Page, sender: Page = page) {
+  const touch = await fingers(page);
+  const board = page.getByTestId('board').locator('canvas').first();
+  /** 已經送出的都收到了才算（同一個頻道照順序送） */
+  const arrived = async () => {
+    for (const from of new Set([page, sender])) {
+      const n = await logged(pv);
+      await from.evaluate((name) => {
+        const ch = new BroadcastChannel(name);
+        ch.postMessage({ type: 'test-mark' });
+        ch.close();
+      }, CHANNEL);
+      await expect.poll(() => since(pv, n)).toContain('test-mark');
+    }
+  };
+  /** GM 的畫面上這一點有多亮（蓋著的地方暗下來） */
+  const light = async (at: { x: number; y: number }) => {
+    const box = await board.boundingBox();
+    if (!box) throw new Error('沒有畫面');
+    return board.evaluate(
+      (c: HTMLCanvasElement, [x, y]) => {
+        const k = c.width / c.clientWidth;
+        const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+        const { data } = ctx.getImageData(Math.round(x * k), Math.round(y * k), 6, 6);
+        return data.reduce((n, v, i) => (i % 4 === 3 ? n : n + v), 0) / (data.length * 0.75);
+      },
+      [at.x - box.x, at.y - box.y] as const,
+    );
+  };
+  /** 第一指在 (x, y) 落下（途中動一點），過 gap 毫秒第二指落下、張開、放開；回傳送出的訊息、GM 的畫面塗了沒有 */
+  const pinch = async (x: number, y: number, gap: number, { settled = true } = {}) => {
+    const a = await spot(page, x, y);
+    const b = { x: a.x + 60, y: a.y + 50 };
+    if (settled) await arrived();
+    const n = await logged(pv);
+    await touch('touchStart', [{ ...a, id: 1 }]);
+    await page.clock.runFor(Math.min(gap, 20));
+    /* 剛碰到時的預覽已經畫上去了，之後變亮的才是塗的 */
+    const look = { x: a.x + 9, y: a.y - 12 };
+    const dark = await light(look);
+    await page.clock.runFor(Math.floor(Math.max(0, gap - 20) / 2));
+    /* 縮放時第一指常常先動：動了也不能算「在塗」 */
+    if (gap) await touch('touchMove', [{ x: a.x + 6, y: a.y, id: 1 }]);
+    await page.clock.runFor(Math.ceil(Math.max(0, gap - 20) / 2));
+    const painted = (await light(look)) > dark + 15;
+    await touch('touchStart', [
+      { x: a.x + (gap ? 6 : 0), y: a.y, id: 1 },
+      { ...b, id: 2 },
+    ]);
+    for (let i = 1; i <= 4; i++) {
+      await touch('touchMove', [
+        { x: a.x - i * 8, y: a.y, id: 1 },
+        { x: b.x + i * 8, y: b.y, id: 2 },
+      ]);
+      await page.clock.runFor(16);
+    }
+    await touch('touchEnd', []);
+    await page.clock.runFor(1000);
+    await arrived();
+    const sent = (await since(pv, n)).filter((k) => k !== 'test-mark');
+    await page.getByRole('button', { name: /^看整張地圖/ }).click();
+    await page.clock.runFor(200);
+    return { sent, painted };
+  };
+  return { touch, arrived, pinch };
+}
 
 test.describe('地圖揭露台', () => {
   test('開頁：沒有錯誤、放進地圖的畫面、頁尾的靈感來源；放進圖片變成地圖', async ({ page }) => {
@@ -1090,98 +1197,31 @@ test.describe('地圖揭露台', () => {
     await context.close();
   });
 
-  test('兩指縮放不會洩漏：第二指晚 0／40／120／300 毫秒落下，每一種工具', async ({ browser }) => {
-    test.setTimeout(150_000);
-    const context = await browser.newContext({
-      viewport: { width: 1024, height: 800 },
-      hasTouch: true,
-      locale: 'zh-TW',
-    });
-    const page = await context.newPage();
-    /* 計時器由測試推進：機器忙的時候也是剛好那幾毫秒 */
-    await page.clock.install();
-    const errors = await openSample(page);
-    const { pv } = await openPlayer(page);
-    await showing(pv, 'map');
-    await page.bringToFront();
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 5000);
-    await page.clock.runFor(1000);
-    const touch = await fingers(page);
-    /** 已經送出的都收到了才算（同一個頻道照順序送） */
-    const arrived = async () => {
-      const n = await logged(pv);
-      await page.evaluate((name) => {
-        const ch = new BroadcastChannel(name);
-        ch.postMessage({ type: 'test-mark' });
-        ch.close();
-      }, CHANNEL);
-      await expect
-        .poll(() =>
-          pv.evaluate(
-            (n) =>
-              (window as unknown as { __log: { type: string }[] }).__log
-                .slice(n)
-                .some((m) => m.type === 'test-mark'),
-            n,
-          ),
-        )
-        .toBe(true);
-    };
-    /** 第一指在 (x, y) 落下（途中動一點），過 gap 毫秒第二指落下、張開、放開；回傳送出的訊息 */
-    const pinch = async (x: number, y: number, gap: number) => {
-      const a = await spot(page, x, y);
-      const b = { x: a.x + 60, y: a.y + 50 };
-      await arrived();
-      const n = await logged(pv);
-      await touch('touchStart', [{ ...a, id: 1 }]);
-      await page.clock.runFor(Math.floor(gap / 2));
-      /* 縮放時第一指常常先動：動了也不能算「在塗」 */
-      if (gap) await touch('touchMove', [{ x: a.x + 14, y: a.y, id: 1 }]);
-      await page.clock.runFor(Math.ceil(gap / 2));
-      await touch('touchStart', [
-        { x: a.x + (gap ? 14 : 0), y: a.y, id: 1 },
-        { ...b, id: 2 },
-      ]);
-      for (let i = 1; i <= 4; i++) {
-        await touch('touchMove', [
-          { x: a.x - i * 8, y: a.y, id: 1 },
-          { x: b.x + i * 8, y: b.y, id: 2 },
-        ]);
-        await page.clock.runFor(16);
-      }
-      await touch('touchEnd', []);
-      await page.clock.runFor(1000);
-      await arrived();
-      const kinds = (await since(pv, n)).filter((k) => k !== 'test-mark');
-      await page.getByRole('button', { name: /^看整張地圖/ }).click();
-      await page.clock.runFor(200);
-      return kinds;
-    };
+  test('兩指縮放不會洩漏：第二指晚 0～600 毫秒落下，每一種工具', async ({ browser }) => {
+    test.setTimeout(180_000);
+    const { context, page, pv, errors } = await touchStage(browser);
+    const { pinch, touch } = await touchBench(page, pv);
     const before = await saved(page);
     /* 祭壇的標記（775, 425）底下：漏的話名字也會送過去 */
     for (const id of ['cells', 'brush']) {
       await tool(page, id);
       await page.clock.runFor(50);
-      for (const gap of [0, 40, 120]) {
-        expect(await pinch(775, 425, gap), `${id} ${gap} ms`).toEqual([]);
+      for (const gap of [0, 40, 120, 200, 350]) {
+        const r = await pinch(775, 425, gap);
+        expect(r.sent, `${id} ${gap} ms`).toEqual([]);
         expect(await saved(page), `${id} ${gap} ms`).toEqual(before);
+        /* GM 自己的畫面照樣 150 毫秒就開始塗 */
+        expect(r.painted, `${id} ${gap} ms`).toBe(gap > 150);
       }
-      /* 超過門檻：真的塗了（像素與標記），第二指到了再收回 */
-      const kinds = await pinch(775, 425, 300);
-      expect(kinds, `${id} 300 ms`).toContain('patches');
-      expect(kinds, `${id} 300 ms`).toContain('state');
-      expect(await saved(page), `${id} 300 ms`).toEqual(before);
+      /* 超過 400 毫秒：真的塗了（像素與標記），第二指到了再收回 */
+      const { sent } = await pinch(775, 425, 600);
+      expect(sent, `${id} 600 ms`).toContain('patches');
+      expect(sent, `${id} 600 ms`).toContain('state');
+      expect(await saved(page), `${id} 600 ms`).toEqual(before);
       const f = await fogOf(page);
       const r = await audit(pv, f.mask, f.w, f.h);
-      expect(r.leaked, `${id} 300 ms`).toBe(0);
-      expect(
-        await pv.evaluate(() => {
-          const log = (
-            window as unknown as { __log: { data?: { state?: { marks: unknown[] } } }[] }
-          ).__log;
-          return log.filter((m) => m.data?.state).at(-1)?.data?.state?.marks;
-        }),
-      ).toEqual([]);
+      expect(r.leaked, `${id} 600 ms`).toBe(0);
+      expect(await marksSent(pv)).toEqual([]);
     }
     /* 其他工具放開才作用：多晚落下都什麼都不送 */
     for (const [id, x, y] of [
@@ -1195,20 +1235,192 @@ test.describe('地圖揭露台', () => {
     ] as const) {
       await tool(page, id);
       await page.clock.runFor(50);
-      for (const gap of [0, 120, 300]) {
-        expect(await pinch(x, y, gap), `${id} ${gap} ms`).toEqual([]);
+      for (const gap of [0, 200, 600]) {
+        expect((await pinch(x, y, gap)).sent, `${id} ${gap} ms`).toEqual([]);
         expect(await saved(page), `${id} ${gap} ms`).toEqual(before);
       }
       await expect(page.getByTestId('hint')).not.toContainText('已經點了');
     }
-    /* 一指點一下、一指拖曳照常：放開（或過了門檻）就塗上 */
+    /* 確定之前按黑畫面：馬上黑；玩家視窗這時重新整理也收不到塗到一半的 */
     await tool(page, 'cells');
     const p = await spot(page, 775, 425);
     await touch('touchStart', [{ ...p, id: 1 }]);
+    await page.clock.runFor(200);
+    let n = await logged(pv);
+    await page.keyboard.press('k');
+    await expect(pv.getByTestId('player-view')).toHaveAttribute('data-status', 'black');
+    await page.keyboard.press('k');
+    await page.evaluate((name) => {
+      const ch = new BroadcastChannel(name);
+      ch.postMessage({ type: 'hello' });
+      ch.close();
+    }, CHANNEL);
+    expect((await since(pv, n)).filter((k) => k !== 'hello')).toEqual([]);
+    n = await logged(pv);
+    await touch('touchStart', [
+      { ...p, id: 1 },
+      { x: p.x + 60, y: p.y + 50, id: 2 },
+    ]);
+    await touch('touchEnd', []);
+    await page.clock.runFor(1000);
+    await showing(pv, 'map');
+    await expect.poll(async () => await since(pv, n)).toContain('patches');
+    const f = await fogOf(page);
+    expect((await audit(pv, f.mask, f.w, f.h)).leaked).toBe(0);
+    expect(await saved(page)).toEqual(before);
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  test('觸控塗的送出：一指塗過 0.4 秒就即時送、提早放開就在放開時送；連續快點每一下都送到', async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const { context, page, pv, errors } = await touchStage(browser);
+    const { arrived, touch, pinch } = await touchBench(page, pv);
+    /** 玩家視窗拼起來的和作業一模一樣：沒漏出去、也沒少送 */
+    const same = async () => {
+      const f = await fogOf(page);
+      const r = await audit(pv, f.mask, f.w, f.h);
+      expect(r.leaked).toBe(0);
+      /* 揭開的最外圈本來就是空的（柔化只往裡面），其餘都要有 */
+      expect(r.seen / total(f.mask)).toBeGreaterThan(0.95);
+      return f;
+    };
+    await tool(page, 'cells');
+    await page.clock.runFor(50);
+
+    /* 點一下就放開：不必等時間到 */
+    const p = await spot(page, 775, 425);
+    await arrived();
+    let n = await logged(pv);
+    await touch('touchStart', [{ ...p, id: 1 }]);
     await page.clock.runFor(60);
+    expect(await since(pv, n)).toEqual([]);
+    await touch('touchEnd', []);
+    await expect.poll(() => since(pv, n)).toContain('patches');
+    await arrived();
+    expect((await same()).at(775, 425)).toBe(1);
+    expect(await marksSent(pv)).toEqual(['祭壇']);
+
+    /* 0.15～0.4 秒之間放開的一筆：也是放開時就送 */
+    const q = await spot(page, 700, 700);
+    await arrived();
+    n = await logged(pv);
+    await touch('touchStart', [{ ...q, id: 1 }]);
+    await page.clock.runFor(250);
+    await touch('touchMove', [{ x: q.x + 40, y: q.y, id: 1 }]);
+    await page.clock.runFor(50);
+    await arrived();
+    expect((await since(pv, n)).filter((k) => k !== 'test-mark')).toEqual([]);
+    await touch('touchEnd', []);
+    await expect.poll(() => since(pv, n)).toContain('patches');
+    await arrived();
+    await same();
+
+    /* 塗得久：過了 0.4 秒還沒放開就開始送 */
+    const a = await spot(page, 300, 900);
+    await arrived();
+    n = await logged(pv);
+    await touch('touchStart', [{ ...a, id: 1 }]);
+    await page.clock.runFor(350);
+    await arrived();
+    expect((await since(pv, n)).filter((k) => k !== 'test-mark')).toEqual([]);
+    await page.clock.runFor(100);
+    await expect.poll(() => since(pv, n)).toContain('patches');
+    n = await logged(pv);
+    await touch('touchMove', [{ x: a.x + 80, y: a.y, id: 1 }]);
+    await page.clock.runFor(120);
+    await expect.poll(() => since(pv, n)).toContain('patches');
     await touch('touchEnd', []);
     await page.clock.runFor(200);
-    expect((await fogOf(page)).at(775, 425)).toBe(1);
+    await arrived();
+    await same();
+
+    /* 連續快點 8 下（每下 30 毫秒、隔 20 毫秒），最後一下變成兩指縮放：前面的都在、最後的沒有 */
+    const quick = Array.from({ length: 8 }, (_, i) => [325 + i * 150, 1125] as const);
+    const taps = [];
+    for (const [x, y] of quick) taps.push(await spot(page, x, y));
+    for (const t of taps) {
+      await touch('touchStart', [{ ...t, id: 1 }]);
+      await page.clock.runFor(30);
+      await touch('touchEnd', []);
+      await page.clock.runFor(20);
+    }
+    await pinch(1225, 125, 200, { settled: false });
+    await page.clock.runFor(200);
+    await arrived();
+    const f = await same();
+    expect(quick.map(([x, y]) => f.at(x, y))).toEqual(quick.map(() => 1));
+    expect(f.at(1225, 125)).toBe(0);
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  test('兩個 GM 分頁：正在塗的那個不是送的那個，也不會洩漏；塗到一半才輪到它送也一樣', async ({
+    browser,
+  }) => {
+    test.setTimeout(150_000);
+    const { context, page, pv, errors, other } = await touchStage(browser, { second: true });
+    if (!other) throw new Error('沒有第二個分頁');
+    /** 這個分頁現在負責送嗎（拿著鎖） */
+    const sending = (p: Page) =>
+      p.evaluate(() =>
+        navigator.locks.request('test-probe', async () => {
+          const { held = [] } = await navigator.locks.query();
+          const me = held.find((l) => l.name === 'test-probe')?.clientId;
+          return held.some((l) => l.name?.endsWith(':player') && l.clientId === me);
+        }),
+      );
+    /* 後開的分頁負責送，在先開的那一個上塗 */
+    await expect.poll(() => sending(other)).toBe(true);
+    expect(await sending(page)).toBe(false);
+    const { arrived, pinch, touch } = await touchBench(page, pv, other);
+    const before = await saved(page);
+    for (const id of ['cells', 'brush']) {
+      await tool(page, id);
+      await page.clock.runFor(50);
+      for (const gap of [0, 120, 200, 350, 600]) {
+        expect((await pinch(775, 425, gap)).sent, `${id} ${gap} ms`).toEqual([]);
+        expect(await saved(page), `${id} ${gap} ms`).toEqual(before);
+      }
+    }
+    /* 一碰就拿到焦點、換成它送：確定之前還是什麼都不送，取消之後送的是沒塗過的樣子 */
+    await tool(page, 'cells');
+    await page.clock.runFor(50);
+    const p = await spot(page, 775, 425);
+    await arrived();
+    const n = await logged(pv);
+    await touch('touchStart', [{ ...p, id: 1 }]);
+    await page.clock.runFor(200);
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect.poll(() => sending(page)).toBe(true);
+    await page.clock.runFor(100);
+    await arrived();
+    expect((await since(pv, n)).filter((k) => k !== 'test-mark')).toEqual([]);
+    await touch('touchStart', [
+      { ...p, id: 1 },
+      { x: p.x + 60, y: p.y + 50, id: 2 },
+    ]);
+    await touch('touchEnd', []);
+    await page.clock.runFor(1000);
+    await expect.poll(() => since(pv, n)).toContain('patches');
+    await arrived();
+    const f = await fogOf(page);
+    expect((await audit(pv, f.mask, f.w, f.h)).leaked).toBe(0);
+    expect(await marksSent(pv, n)).toEqual([]);
+    /* 換回另一個分頁送，在這一個上點一下：放開之後玩家視窗就有 */
+    await other.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect.poll(() => sending(other)).toBe(true);
+    await arrived();
+    await page.getByRole('button', { name: /^看整張地圖/ }).click();
+    await page.clock.runFor(200);
+    const q = await spot(page, 775, 425);
+    await touch('touchStart', [{ ...q, id: 1 }]);
+    await page.clock.runFor(60);
+    await touch('touchEnd', []);
+    await page.clock.runFor(500);
+    await expect.poll(() => marksSent(pv)).toEqual(['祭壇']);
     expect(errors).toEqual([]);
     await context.close();
   });

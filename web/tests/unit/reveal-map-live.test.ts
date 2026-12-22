@@ -19,7 +19,13 @@ import {
   viewNow,
 } from '@/tools/reveal-map/store';
 import { S } from '@/tools/reveal-map/strings';
-import { HOLD_MS, holdTouch } from '@/tools/reveal-map/touchHold';
+import {
+  HOLD_MS,
+  holdTouch,
+  onStrokeSettled,
+  SHARE_MS,
+  strokeUnsure,
+} from '@/tools/reveal-map/touchHold';
 import type { ViewportPointer } from '@/ui/PanZoomViewport';
 
 const at = (x: number, y: number, pointerType = 'touch') =>
@@ -93,6 +99,77 @@ describe('觸控的第一指先等一下', () => {
     d.onMove?.(at(3, 0));
     d.onEnd?.(at(3, 0), true);
     expect(log).toEqual([]);
+    expect(strokeUnsure()).toBe(false);
+  });
+
+  describe('還沒確定的那一筆（送玩家視窗的一邊照這個決定送不送）', () => {
+    let kept: boolean[];
+    let off = () => {};
+    beforeEach(() => {
+      kept = [];
+      off = onStrokeSettled((k) => {
+        /* 通知的時候畫布已經是最後的樣子了 */
+        log.push(`settled ${k}`);
+        kept.push(k);
+      });
+    });
+    afterEach(() => off());
+
+    it('開始塗之後到 0.4 秒都還沒確定，之後才確定；確定之後才來的第二指不再通知', () => {
+      const d = holdTouch(at(0, 0), start);
+      expect(strokeUnsure()).toBe(false);
+      vi.advanceTimersByTime(HOLD_MS + 16);
+      expect(log).toEqual(['start']);
+      expect(strokeUnsure()).toBe(true);
+      vi.advanceTimersByTime(SHARE_MS - HOLD_MS - 16);
+      expect(strokeUnsure()).toBe(true);
+      vi.advanceTimersByTime(16);
+      expect(strokeUnsure()).toBe(false);
+      expect(kept).toEqual([true]);
+      d.onCancel?.('pinch');
+      expect(kept).toEqual([true]);
+    });
+
+    it('確定之前第二指落下：先收回，再說沒有這一筆；時間到不會再通知', () => {
+      const d = holdTouch(at(0, 0), start);
+      vi.advanceTimersByTime(350);
+      d.onCancel?.('pinch');
+      expect(log).toEqual(['start', 'cancel pinch', 'settled false']);
+      expect(strokeUnsure()).toBe(false);
+      vi.advanceTimersByTime(1000);
+      expect(kept).toEqual([false]);
+    });
+
+    it('提早放開：塗完就確定；連續快點，每一下各自確定', () => {
+      for (let i = 0; i < 3; i++) {
+        const d = holdTouch(at(i, 0), start);
+        vi.advanceTimersByTime(30);
+        d.onEnd?.(at(i, 0), false);
+        expect(strokeUnsure()).toBe(false);
+        vi.advanceTimersByTime(20);
+      }
+      expect(kept).toEqual([true, true, true]);
+      expect(log.slice(0, 3)).toEqual(['start', 'end false', 'settled true']);
+      vi.advanceTimersByTime(1000);
+      expect(kept).toHaveLength(3);
+    });
+
+    it('塗的時候出錯也不會一直停在沒確定', () => {
+      const d = holdTouch(at(0, 0), () => ({
+        onEnd: () => {
+          throw new Error('壞了');
+        },
+      }));
+      vi.advanceTimersByTime(200);
+      expect(strokeUnsure()).toBe(true);
+      expect(() => d.onEnd?.(at(0, 0), false)).toThrow('壞了');
+      expect(strokeUnsure()).toBe(false);
+    });
+
+    it('滑鼠與筆從來不用等', () => {
+      holdTouch(at(1, 1, 'mouse'), start);
+      expect(strokeUnsure()).toBe(false);
+    });
   });
 });
 

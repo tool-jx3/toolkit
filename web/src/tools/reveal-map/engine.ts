@@ -31,6 +31,7 @@ import type { MapDoc, MapRoom, XY } from './model';
 import { roomShown } from './rooms';
 import { workSizeOf } from './scene';
 import { currentMap, docNow, mapAssets, useDoc, useView } from './store';
+import { settleStroke, strokeUnsure } from './touchHold';
 
 export interface EngineState {
   /** 目前畫布上的是哪一張地圖 */
@@ -71,8 +72,8 @@ let token = 0;
 
 export const surfaceNow = (): Surface | null => surface;
 
-/** 改到的範圍（遮罩的 px）；null＝整張都換了 */
-type Listener = (area: Area | null) => void;
+/** 改到的範圍（遮罩的 px）；null＝整張都換了。`unsure`：還沒確定的那一筆塗的（touchHold.ts），取消時會變回原樣 */
+type Listener = (area: Area | null, unsure: boolean) => void;
 const listeners = new Set<Listener>();
 export function onSurface(fn: Listener): () => void {
   listeners.add(fn);
@@ -80,8 +81,8 @@ export function onSurface(fn: Listener): () => void {
     listeners.delete(fn);
   };
 }
-const tell = (area: Area | null) => {
-  for (const fn of [...listeners]) fn(area);
+const tell = (area: Area | null, unsure = false) => {
+  for (const fn of [...listeners]) fn(area, unsure);
 };
 
 /** 這張地圖的柔化寬度（格 → 遮罩的 px） */
@@ -244,7 +245,7 @@ export function reloadSurface(): void {
 function touched(area: Area | null): void {
   if (!area) return;
   const done = refresh(area);
-  if (done) tell(done);
+  if (done) tell(done, strokeUnsure());
 }
 
 const toMask = (s: Surface, p: XY): P2 => [p.x * s.size.kx, p.y * s.size.ky];
@@ -302,6 +303,8 @@ export function bakeFog(): string | null {
   if (!s) return null;
   text = encodeFog(s.mask);
   setStatus('ready', s.map);
+  /* 寫進作業的就是確定的（塗到一半時別的動作寫了也算：之後取消也不會收回） */
+  settleStroke(true);
   return text;
 }
 
