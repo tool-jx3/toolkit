@@ -1,0 +1,107 @@
+這個檔案有三份授權（各自的適用範圍寫在每一段的開頭）：kanade0525/showa-retro-css（MIT）、pauljcoles/neon-sign（MIT）與 QuQuLa89/neon-through-glass（MIT）。
+
+----------------------------------------------------------------------
+
+kanade0525/showa-retro-css（https://github.com/kanade0525/showa-retro-css，commit 2f6e713，2026-11-15）
+
+參考它的部分：琺瑯、側掛、電照、布簾、條紋遮雨棚的形狀比例與老化的方式（docs/ishou/ 的記述）、物體的配色、白天與晚上的分別。畫法本站自己寫（Canvas 逐像素上色）。附的字型「晩秋レトロミン」另有條款，沒有收。
+
+MIT License
+
+Copyright (c) 2026 kanade0525
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------
+
+この MIT License が及ぶのは、このリポジトリの CSS・HTML・設定ファイルだけです。
+同梱・参照しているフォントには、それぞれ別のライセンスがあります。
+
+■ 同梱しているフォント
+
+  fonts/bansyu-retoromin/  晩秋レトロミン ver.3.2 / すずみばと書林
+      https://suzumi-bato.booth.pm/items/4674383
+      Web への埋め込みと二次配布が許諾されています（同梱の readme.txt 参照）。
+      二次配布の際は readme.txt を必ず添付してください。改変版の配布は不可です。
+
+■ 参照しているフォント（同梱していません。Google Fonts から読み込みます）
+
+  Zen Kaku Gothic New / Zen Old Mincho / Zen Maru Gothic /
+  Dela Gothic One / Hachi Maru Pop / Yusei Magic /
+  Shippori Antique / DotGothic16 / M PLUS 1 Code
+      いずれも SIL Open Font License 1.1
+
+フォントを再配布する場合は、それぞれのライセンス条件を確認してください。
+「商用利用可」と「Web フォントとして再配布可」は別の許諾です。
+
+----------------------------------------------------------------------
+
+pauljcoles/neon-sign（https://github.com/pauljcoles/neon-sign，commit 8827280，2026-12-10）
+
+參考它的部分：把字細線化（Zhang–Suen）成中心線、去毛刺、交叉的地方走直線的做法。附的字型沒有收。
+
+MIT License
+
+Copyright (c) 2026 pauljcoles
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+----------------------------------------------------------------------
+
+QuQuLa89/neon-through-glass（https://github.com/QuQuLa89/neon-through-glass，commit ab47fcc，2026-12-06）
+
+參考它的部分：光暈分好幾層、管子中間偏白。雨水玻璃、配色與文字沒有沿用。
+
+MIT License
+
+Copyright (c) 2026 QuQuLa89
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

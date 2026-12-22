@@ -70,7 +70,8 @@
 [jhcp](https://github.com/jhcp) 與
 [flippelt](https://github.com/flippelt) 與
 [fisher0627](https://github.com/fisher0627) 與
-[TiltTek](https://github.com/TiltTek) 等人製作的網頁小工具與開源專案為靈感來源的 121 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[TiltTek](https://github.com/TiltTek) 與
+[kanade0525](https://github.com/kanade0525) 等人製作的網頁小工具與開源專案為靈感來源的 122 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -202,6 +203,7 @@
 | [地點關係圖產生器](https://tool-jx3.github.io/toolkit/tools/point-map/) | 給寫城市調查、大宅探索、地城劇本的人：不畫平面圖，只畫有哪些地點、怎麼去、每個地點有什麼；地點（矩形、圓、多邊形等 7 種外形）寫給玩家的描述、GM 備註、出沒的人與標籤，路線有走路、門、上鎖的門、祕道、樓梯、車程、標示文字、單向與彎折，自動接到邊上、繞開擋路的地點；好幾個樓層或區域互相連結、連續編號，也能一鍵自動排列；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格共 16 組配色，22 個符號、手寫塗鴉與背景圖；地點、路線、整頁都能設「未公開」，玩家版自動拿掉並重新編號；檢查沒有名字、走不到、只有單向與說溜嘴的地方；匯出兩版的 PNG、整組 ZIP、列印，以及每個地點通到哪裡的清單（純文字、Markdown，或貼進劇本排版台） |
 | [三視錯視立體產生器](https://tool-jx3.github.io/toolkit/tools/three-view/) | 做一個從正面、側面、上面看是三個不同圖的立體，當成解謎道具：玩家要轉到對的角度，才看得到密碼、符號或名字；三個面各放文字、本站自己畫的 18 個符號、圖片（照透明或照明暗，門檻自動算）或手繪的格子，也可以只用兩面；自動補正剪影、把離開的零件接成一塊、方形或圓形底座、表面方塊或圓滑，顯示每一面的一致率，太低時說怎麼改；單色或各面不同色、6 種材質、光與背景；自動找三面都讀不出來的角度當謎面或自己設，每一面寫 GM 的備註；匯出旋轉的 APNG、GIF、WebP、影片（一面一面看、轉一圈、搖擺，可以在答案的角度停一下）、各角度的 PNG、GM 的解答圖、玩家自己轉的單檔 HTML（離線可開，可以要求輸入答案，只是演出不是保密）、GLB 與 STL |
 | [地圖揭露台](https://tool-jx3.github.io/toolkit/tools/reveal-map/) | 面對面或直播跑團時，把地圖投影給玩家看：一開始全部蓋著，走到哪裡揭開到哪裡；GM 的頁面看得到整張地圖，另開的玩家視窗只收得到揭開的部分（沒揭開的像素、GM 備註、還沒公開的地點都不會送過去），可以全螢幕、當 OBS 的視窗擷取，重新整理或關掉再開都接得回來；格子（方格、六角格）、圓刷、方塊、多邊形、一間一間的房間揭開或蓋回去，隊伍移動時自動揭開周圍；地點標記與 GM 備註、量距離、好幾張地圖、黑畫面、玩家視窗停在哪裡（整張、跟著 GM、框起來的範圍）；匯出玩家看到的 PNG 或遮罩、專案檔 ZIP；室內平面圖產生器的圖可以直接帶過來 |
+| [懷舊招牌產生器](https://tool-jx3.github.io/toolkit/tools/retro-sign/) | 做昭和年代的店家招牌，當商店街、喫茶店、小酒館、旅館、澡堂場景的道具與前景，或照片線索的素材：琺瑯、燈箱、側掛、霓虹、木招牌、布簾、燈籠、遮雨棚八種，各有自己的外形、材質與老化；改店名、副標、小字（1 字到 40 字都排得下）與 24 個圖案，霓虹的玻璃管沿著字的中心線彎；舊的程度從全新到廢墟，生鏽、掉瓷、發黃、裂痕、補丁可以個別關掉，同一個種子每次都一樣；白天、黃昏、晚上三種光，霓虹、燈箱、燈籠可以點選哪幾個字不亮或忽明忽暗；六種牆或透明，可以稍微轉個角度；字型沒有的字會自動換字型並說明是哪幾個字；18 個範本；匯出 PNG（光暈留在透明裡）、三個時間一次存的 ZIP、首尾相接的閃爍動圖（APNG、WebP、GIF，一秒內閃光不超過三次，可以減少閃爍） |
 
 <!-- tools:list:end -->
 
@@ -365,6 +367,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `seal-maker` | [印章產生器](https://tool-jx3.github.io/toolkit/tools/seal-maker/) | [fisher0627/DrawStamp Studio](https://github.com/fisher0627/DrawStamp_Studio) |
 | `crest-maker` | [紋章產生器](https://tool-jx3.github.io/toolkit/tools/crest-maker/) | [TiltTek/heraldry](https://github.com/TiltTek/heraldry) |
 | `world-calendar` | [架空曆法](https://tool-jx3.github.io/toolkit/tools/world-calendar/) | [TiltTek/fantasy-calendar](https://github.com/TiltTek/fantasy-calendar) |
+| `retro-sign` | [懷舊招牌產生器](https://tool-jx3.github.io/toolkit/tools/retro-sign/) | [kanade0525/showa-retro-css](https://github.com/kanade0525/showa-retro-css)、[pauljcoles/neon-sign](https://github.com/pauljcoles/neon-sign)（字的中心線）、[QuQuLa89/neon-through-glass](https://github.com/QuQuLa89/neon-through-glass)（光暈） |
 
 <!-- tools:rewritten:end -->
 

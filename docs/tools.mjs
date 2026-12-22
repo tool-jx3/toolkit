@@ -850,6 +850,14 @@ export const TOOL_DOCS = {
     attribution:
       '[jkfrydendahl/Hex-Atlas](https://github.com/jkfrydendahl/Hex-Atlas)（MIT；參考功能，程式照本站的結構自己寫，範例地圖、圖示、介面文字本站自己做）；另外只參考 [winddramon/TMW](https://github.com/winddramon/TMW)、[the-lich-king/TRPG-Map-Helper](https://github.com/the-lich-king/TRPG-Map-Helper) 的功能（未授權）',
   },
+  'retro-sign': {
+    readme:
+      '做昭和年代的店家招牌，當商店街、喫茶店、小酒館、旅館、澡堂場景的道具與前景，或照片線索的素材：琺瑯、燈箱、側掛、霓虹、木招牌、布簾、燈籠、遮雨棚八種，各有自己的外形、材質與老化；改店名、副標、小字（1 字到 40 字都排得下）與 24 個圖案，霓虹的玻璃管沿著字的中心線彎；舊的程度從全新到廢墟，生鏽、掉瓷、發黃、裂痕、補丁可以個別關掉，同一個種子每次都一樣；白天、黃昏、晚上三種光，霓虹、燈箱、燈籠可以點選哪幾個字不亮或忽明忽暗；六種牆或透明，可以稍微轉個角度；字型沒有的字會自動換字型並說明是哪幾個字；18 個範本；匯出 PNG（光暈留在透明裡）、三個時間一次存的 ZIP、首尾相接的閃爍動圖（APNG、WebP、GIF，一秒內閃光不超過三次，可以減少閃爍）',
+    sources:
+      '[kanade0525/showa-retro-css](https://github.com/kanade0525/showa-retro-css)、[pauljcoles/neon-sign](https://github.com/pauljcoles/neon-sign)（字的中心線）、[QuQuLa89/neon-through-glass](https://github.com/QuQuLa89/neon-through-glass)（光暈）',
+    attribution:
+      '[kanade0525/showa-retro-css](https://github.com/kanade0525/showa-retro-css)（MIT；形狀比例與老化的方式，畫法、範本、圖案本站自己做，附的字型沒有收）、[pauljcoles/neon-sign](https://github.com/pauljcoles/neon-sign)（MIT；字的中心線）、[QuQuLa89/neon-through-glass](https://github.com/QuQuLa89/neon-through-glass)（MIT；光暈的分層）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */

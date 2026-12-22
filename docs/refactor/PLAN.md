@@ -91,7 +91,7 @@
 | G2 轉場與動態 | 時間軸、遮罩與轉場、圖片動態 | apng-wipe、scene-transition、loading-maker、bg-motion、screenshot-fx、char-cutin |
 | G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker、line-boil |
 | G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame、stream-pack |
-| G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split、room-layout |
+| G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split、room-layout、retro-sign |
 | G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw、lock-maker、terminal-prop、seal-maker |
 | G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card、crest-maker |
 | G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer、voice-fx、spectro-puzzle |
@@ -330,6 +330,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | seal-maker | 印章產生器（2026-12-22 第二批；圓章、方印、長條章、日期章、郵戳、火漆；缺墨與暈開；一次蓋 6 次） | fisher0627/DrawStamp_Studio、pansyjs/seal、uetchy/hankogen | Apache-2.0、MIT | G6 | ✅ | ✅ | ✅ | ✅ |
 | crest-maker | 紋章產生器（2026-12-22 第二批；盾形、分割、條帶、圖案、冠冕與格言、顏色規則、隨機、一次 12 面） | TiltTek/heraldry | MIT | G7 | ✅ | ✅ | ✅ | ✅ |
 | world-calendar | 架空曆法（2026-12-22 第二批；月份、插入的節日、閏年、月亮、紀元、事件、今天往前走、月曆與年曆） | TiltTek/fantasy-calendar | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
+| retro-sign | 懷舊招牌產生器（2026-12-22 另外加入；使用者說「我想增加一個懷舊招牌產生器，用來產生昭和時代的店家招牌圖案」；八種招牌各有自己的外形、材質與老化〔琺瑯、燈箱、側掛〔左右、燈箱面或鐵板面〕、霓虹〔玻璃管沿著字的中心線〕、木招牌〔刻字或寫字、金箔〕、布簾〔字跟著每一片走〕、燈籠〔筒形、圓形、一字一個〕、遮雨棚〕；店名、副標、小字、24 個本站自己畫的圖案、直書橫書、字型〔沒有的字換字型並說明〕；舊的程度與種子、個別關掉的痕跡；霓虹、燈箱、燈籠逐字不亮或忽明忽暗；白天、黃昏、晚上與上照的燈；六種牆或透明；角度；18 個範本；PNG、三個時間的 ZIP、閃爍的 APNG／WebP／GIF〔一秒內最多三次、減少閃爍〕、複製圖片、專案檔；共用層：`core/fonts` 的 `missingGlyphs`；規格 D1～D10；驗證三輪，規格 6、7） | kanade0525/showa-retro-css（`2f6e713`）、pauljcoles/neon-sign（`8827280`）、QuQuLa89/neon-through-glass（`ab47fcc`） | MIT／MIT／MIT | G5 | ✅ | ✅ | ✅ | ✅ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 
