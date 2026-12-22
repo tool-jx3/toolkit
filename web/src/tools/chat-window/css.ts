@@ -272,6 +272,19 @@ function page(css: CssSheet, s: ChatSettings) {
       'box-shadow': `0 2px 8px ${rgba('#000000', 0.55)}`,
       'border-radius': 0,
       color: '#ffffff',
+      /* 分頁很多、來源又矮時在分頁列裡捲動 */
+      'max-height': '100%',
+      'overflow-y': 'auto',
+    });
+    /*
+     * 來源很窄時換行（MUI 的分頁列是不換行、多的切掉），每個分頁都點得到；一行放得下時還是一行。
+     * MUI 的底線是照不換行的位置算的，換行後會畫在別的分頁下面，改由目前的分頁自己畫
+     */
+    css.rule(`html:hover ${INPUT} ${CHAT.tabList}`, { 'flex-wrap': 'wrap' });
+    css.rule(`html:hover ${INPUT} ${CHAT.tab}`, { 'max-width': 'min(360px, 100%)' });
+    css.rule(`html:hover ${INPUT} ${CHAT.tabIndicator}`, { display: 'none' });
+    css.rule(`html:hover ${INPUT} ${CHAT.selectedTab}`, {
+      'box-shadow': 'inset 0 -2px currentColor',
     });
   }
 }

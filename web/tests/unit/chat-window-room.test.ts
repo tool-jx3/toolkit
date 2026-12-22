@@ -112,6 +112,9 @@ describe('隱藏介面的 CSS', () => {
     expect(t).toContain('https://ccfolia.com/rooms/<房間ID>（房間網址，不是 /chat 結尾的聊天頁）');
     expect(t).toContain('隱藏：上方的標題列、聊天欄');
     expect(t).toContain('CCFOLIA 改版後可能失效');
+    /* 還沒有實際測過：開頭說明與介面的說明是同一句 */
+    expect(t).toContain('還沒有在 CCFOLIA 實際測過');
+    expect(S.room.notes.filter((n) => n.includes('還沒有在 CCFOLIA 實際測過'))).toHaveLength(1);
     t = room([], { room: 'https://ccfolia.com/rooms/AbC_d-12xyz/chat' });
     expect(t).toContain('瀏覽器來源網址：https://ccfolia.com/rooms/AbC_d-12xyz（');
     expect(t).toContain('沒有勾選要隱藏的部分');

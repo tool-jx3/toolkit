@@ -546,6 +546,41 @@ test.describe('聊天視窗產生器：2026-12-22 跟進 chat-window-maker v1.16
     expect(errors).toEqual([]);
   });
 
+  test('來源很窄時分頁列換行，每個分頁都在畫面裡、點得到；一行放得下時照舊一行', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await page.getByRole('radio', { name: '秘匿分頁' }).click();
+    const f = await frameOf(page, CHAT_FRAME);
+    const inside = () =>
+      f.evaluate(() => {
+        const bar = document.querySelector('.MuiDrawer-paper > div.MuiPaper-root') as HTMLElement;
+        const tabs = [...bar.querySelectorAll('button.MuiTab-root')].map((b) =>
+          b.getBoundingClientRect(),
+        );
+        return {
+          inside: tabs.every(
+            (t) => t.width > 0 && t.left >= 0 && t.right <= innerWidth && t.bottom <= innerHeight,
+          ),
+          rows: new Set(tabs.map((t) => Math.round(t.top))).size,
+          height: Math.round(bar.getBoundingClientRect().height),
+        };
+      });
+    for (const [width, rows] of [
+      [120, 3],
+      [200, 2],
+      [480, 1],
+    ]) {
+      await set(page, { width, height: 300 });
+      await page.mouse.move(0, 0);
+      await page.locator('[data-testid="css-preview-source"]').hover();
+      await expect.poll(async () => (await barOf(f)).shown, `${width} 寬`).toBe(true);
+      expect(await inside(), `${width} 寬`).toEqual({ inside: true, rows, height: rows * 48 });
+      expect((await barOf(f)).tabs, `${width} 寬`).toEqual([true, true, true]);
+    }
+    expect(errors).toEqual([]);
+  });
+
   test('隱藏介面接上聊天視窗的 CSS：分頁列也在整個來源的最上端', async ({ page }) => {
     const errors = await open(page, '?pause=0');
     await set(page, { sizeMode: 'fit', margin: 16, titleMode: 'none', roomMerge: true });

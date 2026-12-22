@@ -76,6 +76,10 @@ export function normalizeRoomHide(
   return ROOM_PART_IDS.filter((id) => set.has(id));
 }
 
+/** 還沒有實際測過的提醒（產生的 CSS 開頭與「隱藏介面」分頁用同一句） */
+export const ROOM_UNTESTED =
+  '這些規則還沒有在 CCFOLIA 實際測過，沒有作用時請回報，或在 OBS 的「自訂 CSS」自己改。';
+
 /** 實際要隱藏的部分：和聊天視窗的 CSS 合在一起時，聊天欄不隱藏（要拿來當聊天視窗） */
 export function roomHiddenParts(hide: readonly RoomPartId[], merge: boolean): RoomPartId[] {
   const set = new Set(hide);
@@ -113,6 +117,7 @@ export function buildRoomCss(o: RoomCssOptions): string {
     size: merge && o.size ? o.size : undefined,
     notes: [
       parts.length ? `隱藏：${parts.map(o.partName).join('、')}` : '沒有勾選要隱藏的部分。',
+      parts.length ? ROOM_UNTESTED : null,
       merge ? '後面接著聊天視窗的 CSS：房間右邊的聊天欄會照聊天視窗的設定顯示。' : null,
       '選擇器依 CCFOLIA 1.38（2026 年 12 月）的頁面結構；CCFOLIA 改版後可能失效（自動產生的 class 與日文的按鈕名稱最容易變），失效時請回到工具重新產生。',
       parts.some(usesJapaneseLabel)

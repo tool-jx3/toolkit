@@ -4,7 +4,8 @@
  *
  * 房間畫面裡訊息框（dom.ts 的 MESSAGE_BOX）以外的結構，本站沒有直接觀察（不能登入 CCFOLIA）。這裡的選擇器是
  * 別人記錄的事實，只取選擇器：
- * - Mayayaya27/CcofoliaCustomCSSforOBS（2026-12-16 改到 **1.38**）、ngo1009db-hub/ccfolia-obs-css（2026-12-20，**1.38.3**）；
+ * - ngo1009db-hub/ccfolia-obs-css（2026-12-20，螢幕面板註明 **1.38.3**；標了 1.38 的直接記錄只有這一項）、
+ *   Mayayaya27/CcofoliaCustomCSSforOBS（2026-12-16 換了螢幕面板、共用標記、卡牌堆的 class，沒有寫版本；螢幕面板和前者相同）；
  * - curryudondon/ccfolia-obs-css（2026-12-14，**1.37.6** 的測試房間）；
  * - yudukiak/ccfoliaCSS（MIT，2026-07-16，**1.36.2**；分類照它）。
  * CCFOLIA 是網頁服務，只有現在這一版，舊版的 class 不留：1.38 換了 styled-components 的版本，`sc-` 開頭的 class 全部改名，
@@ -67,8 +68,8 @@ export interface RoomUiPart {
   decls?: Readonly<Record<string, string>>;
   basis: RoomUiBasis;
   /**
-   * 選擇器出自：ccfoliaCSS（1.36.2）、ngo（1.36.4，前景與棋子 1.38.3 仍用同一個）、curryudondon（1.37.6）、
-   * mayayaya27（1.38）、toolkit（本站 dom.ts）
+   * 選擇器出自：ccfoliaCSS（1.36.2）、ngo（1.36.4；前景與棋子在它 1.38.3 的檔案裡沒有動）、curryudondon（1.37.6）、
+   * mayayaya27（2026-12-16 換的 class，1.38）、toolkit（本站 dom.ts）
    */
   source: 'ccfoliaCSS' | 'ngo' | 'curryudondon' | 'mayayaya27' | 'toolkit';
 }
@@ -80,7 +81,7 @@ const BOARD_SCALE = 'div[style^="transform: translate"] > div[style^="transform:
 
 /** 房間畫面的其他事實 */
 export const ROOM_PAGE = Object.freeze({
-  observed: '2026-12-20（CCFOLIA 1.38.3；沒有新記錄的部分是 1.36.2～1.37.6 的）',
+  observed: '2026-12-20（CCFOLIA 1.38.3：螢幕面板；其他部分是 1.36.2～1.37.6 的記錄或推論）',
   /** 盤面的容器；聊天欄不在原位時把寬度改成 100%，讓出的位置收回 */
   boardContainer: BOARD_CONTAINER,
   /** 盤面上的移動、縮放兩層容器（前景、棋子等盤面物件都在裡面） */
@@ -91,13 +92,16 @@ export const ROOM_PAGE = Object.freeze({
 
 export const ROOM_UI_PARTS: readonly RoomUiPart[] = Object.freeze([
   /* ---- 盤面上的東西 ---- */
-  /* 背景：標題列的下一個。房間沒有背景時下一個可能是盤面容器（有 tabindex），不能一起隱藏 */
+  /*
+   * 背景：標題列的下一個。房間沒有背景時下一個可能是盤面容器（有 tabindex），不能一起隱藏。
+   * 1.38 的這一項是推論（1.36.2 的寫法，沒有 1.38 的記錄；以前的 `sc-` class 在 1.38 一定對不上）
+   */
   {
     id: 'background',
     group: 'board',
     selectors: ['header.MuiAppBar-positionFixed + div:not([tabindex])'],
     basis: 'position',
-    source: 'mayayaya27',
+    source: 'ccfoliaCSS',
   },
   {
     id: 'foreground',
