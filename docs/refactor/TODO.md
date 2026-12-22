@@ -84,12 +84,12 @@
 | **三視錯視立體**（同一個立體，正面、側面、上面看是三個不同的圖） | [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu)（VoxMitsu Studio 4.0，`bde8cc4`，2026-12-13） | **MIT** | 三個方向各放圖、文字或手繪 → 體素立體；自動補正剪影、接起離開的零件、顯示三個方向的一致率；匯出 GLB、FBX、STL、3MF 與旋轉動圖 | 解謎道具：轉到對的角度才看得到密碼、符號或名字。可以輸出旋轉的 APNG／GIF、給玩家自己轉的單檔 HTML、立牌或 3D 列印（和 era-map-puzzle 同一類） | 中～大 |
 | 謎題紙（找字、迷宮、數織、數獨） | [monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)（`781461f`）、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（`e58bba2`，之後搬到別的網站）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（`304dd90`）；數織 [20leunam/Nonogram-book-generator](https://github.com/20leunam/Nonogram-book-generator)（`64bd5b4`，GPL-3.0，只參考功能） | MIT／MIT／MIT／GPL-3.0 | 自己的詞做找字、保證有解的迷宮、唯一解的數獨（四級難度、逐步提示）、把圖變成數織（填完看到線索圖） | 本站只有填字（crossword）。找字的剩餘字母、數織的圖都可以藏線索；可以併進 crossword 改名「謎題紙產生器」，或做成新工具 | 中 |
 | 地點關係圖（pointmap） | [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker)（`1da0441`，2026-12-21） | 未授權（只參考功能） | 剪紙風的房間用紙條走廊接起來，手寫塗鴉與符號、多樓層、出沒的敵人；印出地圖時自動附一份每個房間通到哪裡的清單 | 城市調查、大宅探索用的「地點怎麼連」：不用畫平面圖；清單可以直接貼進劇本（scenario-editor） | 中 |
-| 逐步揭開的地圖（戰爭迷霧，給玩家看的視窗） | [jkfrydendahl/Hex-Atlas](https://github.com/jkfrydendahl/Hex-Atlas)（`87d130f`，2026-12-14：隊伍標記移動時自動揭開、量六角格距離）；功能參考 [winddramon/TMW](https://github.com/winddramon/TMW)（`8b5f1c9`，簡中，未授權：形狀與地形、棋子、角色卡庫、迷霧、投影用的單檔工具）、[the-lich-king/TRPG-Map-Helper](https://github.com/the-lich-king/TRPG-Map-Helper)（`a75ae87`，簡中，未授權）；六角探索 [m3rl1n0f4mb3r/campaign-mapper](https://github.com/m3rl1n0f4mb3r/campaign-mapper)（`49e2a0e`，MIT） | MIT／未授權／未授權／MIT | 匯入地圖，刷開或依格子揭開，GM 視窗與玩家視窗分開（投影、直播、面對面） | 本站做地圖的工具很多，但沒有「在桌上用」的；這兩週有四個新專案都在做同一件事。CCFOLIA 本身有前景可以遮，主要給面對面與直播 | 中 |
 
 ## 三、可以併進現有工具
 
 | 併進 | 來源 | 授權 | 補什麼 | 工作量 |
 |---|---|---|---|---|
+| reveal-map | 本站（2026-12-22 引入時沒做的；規格 1.8；六角探索另有 [m3rl1n0f4mb3r/campaign-mapper](https://github.com/m3rl1n0f4mb3r/campaign-mapper) `49e2a0e`，MIT，還沒讀） | — | **其他地圖工具也能「在地圖揭露台開啟」**（battlemap、map-editor、world-map、tile-map、cross-section；收件的一邊已經做好，照 floor-plan F345 加一顆按鈕，帶「1 格幾 px」，battlemap 可以帶房間的範圍）；玩家視窗依真實尺寸顯示（1 格＝1 吋，平放的電視）；把量距離、GM 指的位置給玩家看；先準備好幾步再一次送出；好幾個隊伍的棋子；照牆的視線（`core/vtt` 有牆的資料）；同一張地圖換一張圖（白天與晚上）；沒揭開的地方用雲霧的圖樣；走過的路跡 | 小～中 |
 | skill-card | 本站（2026-12-06 第一批沒做的；規格 1.8、D10、D12） | — | 說明文字的格式（粗體等）、特殊硬幣（不可破壞、切除）、點卡上的關鍵字看說明、卡片與技能格的拖曳排序 | 小～中 |
 | mystery-cast | 本站（2026-12-06 第一批沒做的；規格 1.7、D5） | — | 希望一覽的格子直接打數字改希望；依希望加權抽的第二種公平隨機；填寫連結的 QR code；把結果送去別的工具（劇本時間表的人物、房間 ZIP 的棋子）；玩家「當觀眾也可以」、一人演兩個角色 | 小～中 |
 | image-split | 本站（2026-12-09 第一批沒做的；規格 1.8、D3、D6） | — | 對照 CCFOLIA 官方說明的圖片上限（容量、解析度；這個環境連不到 docs.ccfolia.com、note.com，預設照原作 README 的 1280 × 720、未滿 1 MB）；存成 GIF；只把太大的那一塊再切的不規則切法（D6 這次不做） | 小 |
