@@ -53,3 +53,13 @@ export function renameSign(d: Doc, name: string): void {
 /** 正在忽明忽暗而且看得到（黃昏、晚上） */
 export const flickers = (d: Doc): boolean =>
   d.time !== 'day' && Object.values(liveLamps(d)).includes('flicker');
+
+/** 一盞燈都沒有：不會發光又沒開上照的燈，或是會發光的招牌每一盞都壞了 */
+export function unlit(d: Doc): boolean {
+  if (!glows(d)) return !d.spot;
+  const all = lampItems(d);
+  return all.length > 0 && all.every((l) => lampState(d, l.id) === 'dead');
+}
+
+/** 黃昏、晚上不會亮的招牌：提醒可以開上照的燈 */
+export const wantsSpot = (d: Doc): boolean => d.time !== 'day' && !glows(d) && !d.spot;

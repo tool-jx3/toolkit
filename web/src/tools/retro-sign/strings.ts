@@ -90,6 +90,9 @@ export const S = {
     noNotes: '燈籠上不放小字。',
     onlyName: '一字一個時只有店名與圖案。',
     neonFont: '圓體、細一點的字型彎出來最像；筆畫很粗的字型，燈管改成沿著字的邊走。',
+    latinFont: (font: string) => `這個字型的英文與數字是草寫，招牌上改用同系列的「${font}」畫。`,
+    bent: (font: string) =>
+      `店名的筆畫太密，這個字型彎不成讀得出來的燈管，改照「${font}」的字形彎。`,
     swapped: (chars: string, stand: string) =>
       `這個字型沒有「${chars}」，這幾個字改用「${stand}」。`,
     lost: (chars: string) => `沒有字型可以畫「${chars}」，招牌上先空著。`,
@@ -143,6 +146,8 @@ export const S = {
     spot: '上照的燈',
     spotHint: '招牌上面加一盞燈，黃昏與晚上會亮。',
     spotOff: '會發光的招牌不用上照的燈。',
+    spotMissing: '這種招牌不會發光，現在只有路燈的光。',
+    spotTurnOn: '開上照的燈',
     wall: '牆',
     walls: {
       none: '不要牆（透明）',

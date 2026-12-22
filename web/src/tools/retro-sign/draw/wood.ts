@@ -13,8 +13,10 @@ import {
   fillBox,
   hexRgb,
   inset,
+  legible,
   linear,
   lumaOf,
+  mixRgb,
   ramp,
   type Sheet,
   sameSheet,
@@ -34,8 +36,8 @@ function layout(job: Job): { face: FaceLayout; box: Box; edge: number } {
   const face = layFace(job.text, job.name, job.small, {
     vertical: look.vertical,
     pad: 52 + edge,
-    subH: 54,
-    noteH: 38,
+    subH: 62,
+    noteH: 44,
     gap: 22,
   });
   return { face, edge, box: { x: 0, y: 0, w: face.w, h: face.h } };
@@ -96,15 +98,20 @@ export function wood(job: Job): Piece {
       const words = sameSheet(s);
       words.ctx.fillStyle = '#fff';
       drawText(words.ctx, face.name);
-      /* 小的字用另一個顏色記下來：掉金箔時少掉一點，還讀得出來 */
-      words.ctx.fillStyle = '#000';
-      if (face.sub) drawText(words.ctx, face.sub);
-      for (const n of face.notes) drawText(words.ctx, n);
       if (face.icon && job.text.icon !== 'none')
         drawIcon(words.ctx, job.text.icon, face.icon, '#fff', k);
       const ink = alphaOf(words);
-      const tag = words.ctx.getImageData(0, 0, words.w, words.h).data;
-      const near = soften(ink, words, 3.4);
+      /* 刻痕的深淺跟著字的大小：小的字刻得淺，影子不會蓋過筆畫 */
+      const deep = Math.min(
+        1,
+        Math.max(0.3, Math.min(...face.name.letters.map((l) => Math.min(l.sx, l.sy)), 200) / 200),
+      );
+      const near = soften(ink, words, 3.4 * deep);
+      /* 副標與小字刻了會糊掉：平平的漆上去 */
+      const lines = sameSheet(s);
+      if (face.sub) drawText(lines.ctx, face.sub);
+      for (const n of face.notes) drawText(lines.ctx, n);
+      const paint = alphaOf(lines);
 
       const fade = job.wear('fade');
       const chip = job.wear('chip');
@@ -113,6 +120,17 @@ export function wood(job: Job): Piece {
       const base = hexRgb(look.colors.ground);
       const letter = hexRgb(look.gold ? look.colors.trim : look.colors.ink);
       const dark = lumaOf(base);
+      /* 漆的顏色要和現在的木頭（風化之後偏灰）分得開 */
+      const grey = 100 + 74 * dark;
+      const plainInk = legible(
+        letter,
+        mixRgb(
+          base.map((v) => v * 0.86),
+          [grey, grey * 0.96, grey * 0.88],
+          fade * 0.62,
+        ),
+        4.4,
+      );
       const inner = inset(box, edge);
       const across = vertical ? inner.w : inner.h;
       const planks = Math.max(1, Math.round(across / 250));
@@ -148,7 +166,7 @@ export function wood(job: Job): Piece {
         (vertical ? flakeV : flake)(n4, r.n, r.x, r.y, r.step);
         leaf(n5, r.n, r.x, r.y, r.step);
         drip(n6, r.n, r.x, r.y, r.step);
-        softRow(soft, near, r.n, r.x - 2.8, r.y - 3.6, r.step);
+        softRow(soft, near, r.n, r.x - 2.8 * deep, r.y - 3.6 * deep, r.step);
         const row = r.row * s.w;
         const down = clamp01((r.y - box.y) / box.h);
         for (let i = 0, p = r.at; i < r.n; i++, p += 4) {
@@ -266,7 +284,7 @@ export function wood(job: Job): Piece {
                 cg *= z;
                 cb *= z;
               }
-              const worn = chip * (look.gold ? 1 : 0.66) * (tag[(row + i) * 4] > 100 ? 0.74 : 0.4);
+              const worn = chip * (look.gold ? 1 : 0.66) * 0.74;
               const lost = ramp(n4[i] * 0.72 + fine * 0.28, 1.04 - worn, 1.1 - worn);
               let keep = 1 - lost * (0.94 - 0.2 * (1 - chip));
               if (!look.gold) keep *= 1 - 0.24 * fade * (0.4 + 0.6 * n3[i]);
@@ -288,7 +306,7 @@ export function wood(job: Job): Piece {
               cb = bb + (cb - bb) * keep;
               if (carved) {
                 /* 刻進去：左上的刀口擋住光，右下的斜面受光 */
-                const depth = 1 - (tag[(row + i) * 4] > 100 ? 0.66 : 0.34) * (1 - soft[i]);
+                const depth = 1 - 0.66 * (1 - soft[i]);
                 const lip = 1 + 0.2 * clamp01(soft[i] - 0.8) * 2;
                 cr *= depth * lip;
                 cg *= depth * lip;
@@ -303,6 +321,16 @@ export function wood(job: Job): Piece {
               R *= q;
               G *= q;
               B *= q;
+            }
+            const flat = paint[row + i];
+            if (flat > 0) {
+              /* 掉漆只掉一點點，還讀得出來 */
+              const lost = ramp(n4[i] * 0.72 + fine * 0.28, 1.04 - chip * 0.3, 1.1 - chip * 0.3);
+              const z = 0.95 + 0.1 * n5[i];
+              const m = flat * (1 - 0.7 * lost);
+              R += (plainInk[0] * z - R) * m;
+              G += (plainInk[1] * z - G) * m;
+              B += (plainInk[2] * z - B) * m;
             }
           }
           if (stain > 0) {

@@ -452,7 +452,7 @@ export function lantern(job: Job): Piece {
               ),
             });
           }
-          return { over: { part: 0, lits }, halos };
+          return { over: [{ part: 0, lits }], halos };
         },
       };
     },

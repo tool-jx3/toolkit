@@ -1,5 +1,6 @@
 /** 白天、黃昏、晚上的光：環境光的顏色與方向，燈多亮。 */
-import type { Time } from '../model';
+import { unlit } from '../lamps';
+import type { Doc, Time } from '../model';
 import { type Box, type Ctx, linear } from './kit';
 
 export interface Hour {
@@ -45,9 +46,24 @@ export const HOURS: Record<Time, Hour> = {
   },
 };
 
+/**
+ * 沒有燈的晚上：招牌自己不亮、也沒有上照的燈，靠巷口的路燈照過來（左上暖、右下是夜色），店名還讀得出來。
+ * 有燈的招牌用原來的晚上，對比才夠。
+ */
+const ALLEY: Hour = {
+  from: 'rgb(190,172,150)',
+  mid: 'rgb(138,133,141)',
+  to: 'rgb(92,97,122)',
+  shadow: 0.42,
+  dx: 1.2,
+  dy: 1,
+  lamp: 1,
+};
+
+export const hourOf = (d: Doc): Hour => (d.time === 'night' && unlit(d) ? ALLEY : HOURS[d.time]);
+
 /** 把環境光塗滿 area */
-export function fillAmbient(ctx: Ctx, area: Box, time: Time): void {
-  const h = HOURS[time];
+export function fillAmbient(ctx: Ctx, area: Box, h: Hour): void {
   ctx.fillStyle = linear(ctx, area.x, area.y, area.x + area.w * 0.85, area.y + area.h, [
     [0, h.from],
     [0.5, h.mid],

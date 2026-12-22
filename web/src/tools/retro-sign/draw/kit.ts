@@ -102,6 +102,34 @@ export const mixRgb = (a: readonly number[], b: readonly number[], t: number): R
 export const lumaOf = (c: readonly number[]): number =>
   (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114) / 255;
 
+/** 相對亮度（WCAG 的算法，0～1） */
+function luminance(c: readonly number[]): number {
+  const [r, g, b] = [0, 1, 2].map((i) => {
+    const v = c[i] / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return r * 0.2126 + g * 0.7152 + b * 0.0722;
+}
+
+/** 兩個顏色的對比（1～21） */
+export function contrastOf(a: readonly number[], b: readonly number[]): number {
+  const [p, q] = [luminance(a), luminance(b)];
+  return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05);
+}
+
+/** 小字的顏色：和底色的對比不到 ratio 時，往白或黑（哪邊比較遠就往哪邊）調到夠 */
+export function legible(ink: Rgb, ground: Rgb, ratio: number): Rgb {
+  const to: Rgb =
+    contrastOf(WHITE_INK, ground) > contrastOf(DARK_INK, ground) ? WHITE_INK : DARK_INK;
+  for (let t = 0; t < 1; t += 0.05) {
+    const c = mixRgb(ink, to, t);
+    if (contrastOf(c, ground) >= ratio) return c;
+  }
+  return to;
+}
+const WHITE_INK: Rgb = [255, 250, 236];
+const DARK_INK: Rgb = [20, 14, 10];
+
 export const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /** a～b 之間從 0 平滑到 1 */

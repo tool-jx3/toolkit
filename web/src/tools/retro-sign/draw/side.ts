@@ -198,7 +198,7 @@ export function side(job: Job): Piece {
       bounds: g.all,
       reach: 0,
       aim: { box: g.face, base: -16 },
-      side: { x: 0, toward: look.toward },
+      side: { x: 0, toward: look.toward, face: g.face },
       make: () => {
         const parts: Part[] = [
           { art: drawIron(job, g), lift: 0 },
@@ -217,7 +217,7 @@ export function side(job: Job): Piece {
   return {
     bounds: g.all,
     reach,
-    side: { x: 0, toward: look.toward },
+    side: { x: 0, toward: look.toward, face: g.face },
     make: () => {
       const cells = lampCells(face, inner, true, letterCount(job.text.name));
       const panel = drawAcrylic(job, acrylic, inner, face, cells);

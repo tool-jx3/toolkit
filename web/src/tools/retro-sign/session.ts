@@ -3,14 +3,17 @@
  * 只改時間、燈的時候材質不用重畫，直接畫正式的。一層一層畫，中間讓頁面處理輸入，舊的那一次丟掉。
  */
 import { useEffect, useRef } from 'react';
+import { findGoogleFont } from '@/core/fonts';
 import type { ToastOptions } from '@/ui';
 import type { Canvas } from './draw/kit';
+import { tooDense } from './draw/neon';
 import { flickerPlan, levelAt, STILL_LEVEL } from './flicker';
-import { type FontReport, prepareLetters } from './fonts';
+import { type FontReport, prepareLetters, TUBE_FONT } from './fonts';
 import { flickers } from './lamps';
 import type { Doc, FontRef } from './model';
 import { type Levels, Painter, paintFrame, planScene, type Scene, type ScenePlan } from './scene';
 import { docNow, type FontNote, useDoc, useSession } from './store';
+import { typedRows } from './text';
 
 let toaster: ((o: ToastOptions) => void) | null = null;
 export const setToaster = (t: ((o: ToastOptions) => void) | null): void => {
@@ -54,11 +57,18 @@ export async function lettersOf(d: Doc): Promise<{ name: FontReport; small: Font
     letters(d.looks[d.kind].font, d.name),
     letters(d.smallFont, d.sub + d.notes),
   ]);
-  return { name, small };
+  if (d.kind !== 'neon' || !name.loaded || name.letters.face.family === TUBE_FONT.family)
+    return { name, small };
+  /* 霓虹：筆畫又粗又密的字彎不成管子，整個店名改照細的字型彎 */
+  const rows = typedRows(d.name);
+  if (!rows.length || !tooDense(rows, name.letters)) return { name, small };
+  const thin = await letters(TUBE_FONT, d.name);
+  const bent = findGoogleFont(TUBE_FONT.family)?.label ?? TUBE_FONT.family;
+  return { name: thin.loaded ? { ...thin, bent } : name, small };
 }
 
 const noteOf = (ref: FontRef, r: FontReport): FontNote | null =>
-  r.loaded && !r.swapped.length && !r.lost.length
+  r.loaded && !r.swapped.length && !r.lost.length && !r.bent
     ? null
     : {
         family: ref.family,
@@ -66,6 +76,7 @@ const noteOf = (ref: FontRef, r: FontReport): FontNote | null =>
         stand: r.stand,
         lost: r.lost.join(''),
         failed: !r.loaded,
+        bent: r.bent ?? '',
       };
 
 /* ---------- 亮度 ---------- */

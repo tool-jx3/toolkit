@@ -6,8 +6,16 @@
 import { makeCanvas } from '@/core/image';
 import { ICONS, pathLines } from '../icons';
 import { letterCount } from '../model';
-import { centreLines, erode, inkWidth, type Pt, rimOf, type Stroke } from '../skeleton';
-import { drawText, faceCss, type Letter, type TextBlock } from '../text';
+import {
+  type Bitmap,
+  centreLines,
+  erode,
+  inkWidth,
+  type Pt,
+  rimOf,
+  type Stroke,
+} from '../skeleton';
+import { drawText, faceCss, type Letter, type Letters, layRows, type TextBlock } from '../text';
 import { layFace } from './face';
 import type { Job, Lit, Piece } from './job';
 import {
@@ -52,6 +60,21 @@ const bends = new Map<string, Bend>();
 /** 筆畫比這個粗（字身的倍數）就改成沿著字的邊 */
 const FAT = 0.195;
 
+/** 點陣（字身 em 像素、置中）→ 管子：rim＝沿著字的邊走 */
+export function bendOf(bmp: Bitmap, em: number, rim: boolean): Bend {
+  const lines = centreLines(rim ? rimOf(bmp, Math.round(em * 0.04)) : bmp);
+  let length = 0;
+  const strokes = lines.map((s): Stroke => {
+    const points = s.points.map(
+      ([x, y]): Pt => [(x + 0.5 - bmp.w / 2) / em, (y + 0.5 - bmp.h / 2) / em],
+    );
+    for (let i = 1; i < points.length; i++)
+      length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    return { points, closed: s.closed, free: s.free };
+  });
+  return { strokes, length, thick: inkWidth(bmp, erode(bmp)) / em };
+}
+
 /** 一個字的中心線；同一個字型的同一個字只算一次 */
 export function bendLetter(l: Pick<Letter, 'ch' | 'face' | 'adv' | 'mid'>, rim: boolean): Bend {
   const key = `${faceCss(l.face, 1)}\n${l.ch}\n${rim}`;
@@ -68,16 +91,7 @@ export function bendLetter(l: Pick<Letter, 'ch' | 'face' | 'adv' | 'mid'>, rim: 
   const { data } = ctx.getImageData(0, 0, w, h);
   const bits = new Uint8Array(w * h);
   for (let i = 0; i < bits.length; i++) bits[i] = data[i * 4 + 3] > 127 ? 1 : 0;
-  const bmp = { data: bits, w, h };
-  const lines = centreLines(rim ? rimOf(bmp, 8) : bmp);
-  let length = 0;
-  const strokes = lines.map((s): Stroke => {
-    const points = s.points.map(([x, y]): Pt => [(x + 0.5 - w / 2) / EM, (y + 0.5 - h / 2) / EM]);
-    for (let i = 1; i < points.length; i++)
-      length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
-    return { points, closed: s.closed, free: s.free };
-  });
-  const out = { strokes, length, thick: inkWidth(bmp, erode(bmp)) / EM };
+  const out = bendOf({ data: bits, w, h }, EM, rim);
   bends.set(key, out);
   if (bends.size > 600) bends.delete(bends.keys().next().value as string);
   return out;
@@ -87,8 +101,24 @@ export function bendLetter(l: Pick<Letter, 'ch' | 'face' | 'adv' | 'mid'>, rim: 
  * 這一塊字要不要沿著字的邊走：筆畫簡單的字量得出字型多粗，密的字量不出來，所以看最粗的那一個；
  * Dela Gothic One 一律沿著邊（密的字用中心線會糊在一起）。
  */
-const isFat = (b: TextBlock): boolean =>
+const isFat = (b: Pick<TextBlock, 'letters'>): boolean =>
   b.letters.some((l) => l.face.family === 'Dela Gothic One' || bendLetter(l, false).thick > FAT);
+
+/** 沿著邊走時，一個字的管子最長幾個字身：再長，內外兩條就黏在一起 */
+const RIM_MOST = 7.2;
+/** 走中心線時，墨最多佔字身的幾成：再滿，筆畫已經連成一塊，削不出原來的樣子 */
+const INK_MOST = 0.62;
+
+/** 這個字彎出來會不會糊：b 是中心線或（rim）沿著邊走的管子 */
+export const muddled = (b: Bend, rim: boolean): boolean =>
+  rim ? b.length > RIM_MOST : b.length * b.thick > INK_MOST;
+
+/** 這幾行字用這個字型彎不成讀得出來的管子（要換筆畫細的字型來彎） */
+export function tooDense(rows: readonly string[], l: Letters): boolean {
+  const { letters } = layRows(rows, l);
+  const rim = isFat({ letters });
+  return letters.some((q) => muddled(bendLetter(q, rim), rim));
+}
 
 /** 一組管子：同一盞燈（一個字、圖案、外框…）的全部線段（單位座標） */
 interface Tube {
@@ -494,7 +524,26 @@ export function neon(job: Job): Piece {
             for (const t of mine) drawFittings(hot, t, job.seed);
             lits.push({ circuit: c.id, art: hot });
           }
-          return { over: { part: 1, lits }, halos };
+          /* 底板上的漆字被旁邊的管子照亮：外框（沒有的話，第一個字）亮著時才有 */
+          const by = look.border || face.sub ? count + 1 : 0;
+          const near = circuits.find((c) => c.has(by) && tubes.some((t) => t.lamp === by));
+          const signs: Lit[] = [];
+          if (face.notes.length && near) {
+            const s = sameSheet(base);
+            s.ctx.fillStyle = rgbCss(
+              mixRgb(look.border || face.sub ? trim : ink, WHITE, 0.62),
+              0.5,
+            );
+            for (const n of face.notes) drawText(s.ctx, n);
+            signs.push({ circuit: near.id, art: s });
+          }
+          return {
+            over: [
+              { part: 0, lits: signs },
+              { part: 1, lits },
+            ],
+            halos,
+          };
         },
       };
     },

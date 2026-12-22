@@ -28,6 +28,7 @@ import {
   stamp,
 } from './kit';
 import { grain, rand } from './noise';
+import { baysOf, clearOf, layNotes, settle } from './slits';
 
 const POLE = 27;
 /** 竿子到布的上緣 */
@@ -35,7 +36,11 @@ const HANG = 30;
 /** 竿子兩邊伸出布外多少 */
 const OVER = 74;
 
-interface Plan {
+/** 小字的高與行距 */
+const NOTE_H = 42;
+const NOTE_PITCH = 50;
+
+export interface ClothPlan {
   cloths: number;
   w: number;
   h: number;
@@ -47,7 +52,7 @@ interface Plan {
   notes: TextBlock[];
 }
 
-function planCloth(job: Job): Plan {
+export function planCloth(job: Pick<Job, 'doc' | 'text' | 'name' | 'small'>): ClothPlan {
   const look = job.doc.looks.noren;
   const typed = typedRows(job.text.name || '　');
   const longest = Math.max(1, ...typed.map((t) => Array.from(t.replace(/\s/g, '')).length));
@@ -55,55 +60,76 @@ function planCloth(job: Job): Plan {
   const rows =
     typed.length > 1 ? typed : longest + (icon ? 1 : 0) > 9 ? splitRows(typed[0], 2) : typed;
   const perRow = Math.max(1, ...rows.map((t) => Array.from(t.replace(/\s/g, '')).length));
-  const cells = perRow + (icon ? 1 : 0);
+  const used = perRow + (icon ? 1 : 0);
+  /* 自動的片數：每一片放一個字，或（太多片時）兩個字，開衩才會剛好在字和字的中間 */
+  const cells = !look.cloths && used > 8 && used % 2 ? used + 1 : used;
   const cell = cells <= 2 ? 300 : 236;
   const w = Math.max(660, cells * cell);
-  const auto = cells === 1 ? 3 : cells <= 6 ? cells : Math.ceil(cells / 2);
+  const auto = cells === 1 ? 3 : cells <= 7 ? cells : cells / 2;
   const cloths = look.cloths || auto;
   const sub = job.text.sub.trim();
   const notes = typedRows(job.text.notes);
   const letterH = 205;
   const top = sub ? 118 : 74;
   const block = rows.length * letterH + (rows.length - 1) * 22;
-  const foot = 56 + (notes.length ? notes.length * 44 + 8 : 0) + (look.long ? 250 : 0);
+  const foot = 56 + (notes.length ? notes.length * NOTE_PITCH + 8 : 0) + (look.long ? 250 : 0);
   const h = top + block + foot;
   /* 每個字一格，圖案（像家紋）自己一格 */
   const step = w / cells;
+  const bays = baysOf(w, cloths, 10);
+  const iconSize = Math.min(step * 0.76, 196);
+  let iconX = (step - iconSize) / 2;
+  if (icon) {
+    const r = settle([{ from: iconX, to: iconX + iconSize }], bays, 1);
+    if (r) iconX += r.moves[0];
+  }
+  /* 圖案佔掉的地方不放字 */
+  const free = bays.map((b) =>
+    icon && b.from < iconX + iconSize && b.to > iconX + iconSize
+      ? { ...b, from: iconX + iconSize + 8 }
+      : b,
+  );
   const place = (row: string, r: number, l: Letters): TextBlock => {
     const chars = Array.from(row.replace(/\s/g, ''));
     const y = top + r * (letterH + 22);
-    const from = (icon ? step : 0) + ((perRow - chars.length) * step) / 2;
+    /* 比較短的那一行空出整格：上面的行靠左、最後一行靠右 */
+    const spare = cells - (icon ? 1 : 0) - chars.length;
+    const lead = look.cloths
+      ? spare / 2
+      : r && r === rows.length - 1
+        ? Math.ceil(spare / 2)
+        : Math.floor(spare / 2);
+    const from = ((icon ? 1 : 0) + lead) * step;
     const out: TextBlock = { letters: [], w, h: letterH, lines: 1 };
     chars.forEach((c, i) => {
       const b = fitText(c, l, step * 0.9, letterH, { rows: 1, stretch: 1.06 });
       for (const q of shift(b, from + i * step + step * 0.05, y).letters)
         out.letters.push({ ...q, index: i });
     });
-    return out;
+    return clearOf(out, free, 0.74) ?? out;
   };
-  const iconSize = Math.min(step * 0.76, 196);
   return {
     cloths,
     w,
     h,
     slit: Math.min(top - 14, h * 0.3),
     name: rows.map((r, i) => place(r, i, job.name)),
-    icon: icon
-      ? { x: (step - iconSize) / 2, y: top + (block - iconSize) / 2, w: iconSize, h: iconSize }
-      : null,
+    icon: icon ? { x: iconX, y: top + (block - iconSize) / 2, w: iconSize, h: iconSize } : null,
     sub: sub ? shift(fitText(sub, job.small, w * 0.6, 48, { rows: 1, air: 1 }), w * 0.2, 40) : null,
-    notes: notes.map((n, i) =>
-      shift(
-        fitText(n, job.small, w * 0.8, 38, { rows: 1, air: 0.8 }),
-        w * 0.1,
-        top + block + 24 + i * 44 + (look.long ? 60 : 0),
-      ),
-    ),
+    /* 布會往旁邊推幾單位，小字離開衩遠一點 */
+    notes: layNotes(notes, job.small, {
+      w,
+      bays: baysOf(w, cloths, 18),
+      centre: icon ? (w + step) / 2 : w / 2,
+      y: top + block + 24 + (look.long ? 60 : 0),
+      h: NOTE_H,
+      pitch: NOTE_PITCH,
+    }),
   };
 }
 
 /** 平的布：染的底色、反白的字、縫線、補丁 */
-function drawFlat(job: Job, p: Plan, patches: readonly Patch[]): Sheet {
+function drawFlat(job: Job, p: ClothPlan, patches: readonly Patch[]): Sheet {
   const { ground, ink } = job.doc.looks.noren.colors;
   const s = sheet({ x: 0, y: 0, w: p.w, h: p.h }, job.k);
   const { ctx } = s;

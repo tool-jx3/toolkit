@@ -269,7 +269,8 @@ export const SAMPLES: readonly Sample[] = [
         back: 'frame',
       },
       {
-        name: '銀星劇場',
+        name: '夕日キネマ',
+        sub: '電影院',
         notes: '本日上映 二本立',
         icon: 'film',
         age: 36,

@@ -17,7 +17,22 @@ export interface FontReport {
   lost: string[];
   /** 字型有沒有載到；沒有時整個用系統的字型 */
   loaded: boolean;
+  /** 霓虹：筆畫太密、彎不成管子，整個店名改照哪個字型彎（介面顯示用） */
+  bent?: string;
 }
+
+/** 霓虹彎不出來時改用的字型：筆畫一樣細、圓頭，最像彎出來的管子 */
+export const TUBE_FONT: FontRef = { source: 'google', family: 'Huninn', weight: 400 };
+
+/**
+ * 英文與數字不好讀的字型 → 改用哪個字型畫英數：Yuji Boku 的英數是草寫（BAR 讀不出來），
+ * 同系列的 Yuji Syuku 是一般的寫法。
+ */
+const PLAIN_LATIN: Readonly<Record<string, string>> = { 'Yuji Boku': 'Yuji Syuku' };
+const LATIN = /[!-~\u00c0-\u024f\uff01-\uff5e]/;
+
+export const latinFrom = (ref: FontRef): string | undefined =>
+  ref.source === 'google' ? PLAIN_LATIN[ref.family] : undefined;
 
 /** 風格最接近的繁中字型：粗黑、圓、明體、毛筆 */
 function standIn(ref: FontRef): Face {
@@ -63,9 +78,20 @@ export async function prepareLetters(ref: FontRef, text: string): Promise<FontRe
   const loaded = await ensureFont(face.family, face.weight, chars);
   forgetMetrics();
   if (!loaded) return plain(false);
-  const swapped = await missingGlyphs(face, chars);
-  if (!swapped.length) return plain(true);
   const swap = new Map<string, Face | null>();
+  /* 英數另外用同系列的字型：不算換字，不用提醒是哪幾個（字型欄位有說明） */
+  const latin = latinFrom(ref);
+  const western = latin ? Array.from(chars).filter((c) => LATIN.test(c)) : [];
+  if (latin && western.length) {
+    const text2 = western.join('');
+    if (await ensureFont(latin, 400, text2)) {
+      const other: Face = { ...face, family: latin, weight: 400 };
+      const none = new Set(await missingGlyphs(other, text2));
+      for (const c of western) if (!none.has(c)) swap.set(c, other);
+    }
+  }
+  const swapped = (await missingGlyphs(face, chars)).filter((c) => !swap.has(c));
+  if (!swapped.length) return { ...plain(true), letters: { face, swap } };
   let rest = swapped;
   let stand = '';
   for (const next of [standIn(ref), ...LAST]) {

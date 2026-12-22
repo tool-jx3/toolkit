@@ -1,12 +1,12 @@
 /** 預覽欄：招牌、時間、換一個樣子、播放閃爍、複製圖片、匯出。 */
-import { Copy, Dices, Pause, Play } from 'lucide-react';
+import { Copy, Dices, LampCeiling, Pause, Play } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { copyImage } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import { Button, COARSE_POINTER, Notice, Segmented, Stage, useMediaQuery } from '@/ui';
 import { ExportArea } from './ExportArea';
 import { stillPicture } from './exporting';
-import { flickers } from './lamps';
+import { flickers, wantsSpot } from './lamps';
 import { TIMES } from './model';
 import { notify, useSignPreview } from './session';
 import { docNow, reroll, step, useDoc, useSession, viewNow } from './store';
@@ -87,6 +87,22 @@ export function Preview() {
           {S.exp.copy}
         </Button>
       </div>
+      {wantsSpot(d) ? (
+        <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+          <span>{S.place.spotMissing}</span>
+          <Button
+            size="sm"
+            icon={<LampCeiling />}
+            onClick={() =>
+              step((x) => {
+                x.spot = true;
+              })
+            }
+          >
+            {S.place.spotTurnOn}
+          </Button>
+        </p>
+      ) : null}
       <Stage width={size?.w ?? 1600} height={size?.h ?? 1000} aria-label={T.label}>
         <canvas
           ref={canvas}

@@ -1,8 +1,9 @@
 /** 「文字」分頁：店名、副標、小字、圖案、字型（字型沒有的字在這裡提醒）。 */
 import { Field, FontPicker, Notice, Section, TextArea, TextInput, ThumbChoice } from '@/ui';
+import { latinFrom } from './fonts';
 import { ICON_IDS, ICONS, type IconId } from './icons';
 import { renameSign } from './lamps';
-import { type Doc, NAME_MAX, NOTE_ROWS, SUB_MAX, tidyNotes } from './model';
+import { type Doc, type FontRef, NAME_MAX, NOTE_ROWS, SUB_MAX, tidyNotes } from './model';
 import { type FontNote, gesture, step, tweak, useDoc, useSession } from './store';
 import { S } from './strings';
 
@@ -14,6 +15,7 @@ function FontNotes({ note, testId }: { note: FontNote | null; testId: string }) 
     <Notice tone="warning">
       <div data-testid={testId}>
         {note.failed ? <p className="m-0">{T.failed(note.family)}</p> : null}
+        {note.bent ? <p className="m-0">{T.bent(note.bent)}</p> : null}
         {note.swapped ? <p className="m-0">{T.swapped(note.swapped, note.stand)}</p> : null}
         {note.lost ? <p className="m-0">{T.lost(note.lost)}</p> : null}
       </div>
@@ -75,6 +77,12 @@ const typed = (recipe: (d: Doc, v: string) => void) => ({
   },
 });
 
+/** 字型欄位下面的說明：英數另外用哪個字型、霓虹適合哪種字型 */
+function fontHint(font: FontRef, neon = false): string | undefined {
+  const latin = latinFrom(font);
+  return [neon ? T.neonFont : '', latin ? T.latinFont(latin) : ''].join('') || undefined;
+}
+
 export function WordsTab() {
   const d = useDoc((s) => s.data);
   const notes = useSession((s) => s.notes);
@@ -115,7 +123,7 @@ export function WordsTab() {
         </Field>
       </Section>
       <Section title={T.fonts} fixed>
-        <Field label={T.font} hint={d.kind === 'neon' ? T.neonFont : undefined}>
+        <Field label={T.font} hint={fontHint(font, d.kind === 'neon')}>
           <FontPicker
             value={font}
             previewText={d.name || undefined}
@@ -127,7 +135,7 @@ export function WordsTab() {
           />
         </Field>
         <FontNotes note={notes.name} testId="font-note" />
-        <Field label={T.smallFont}>
+        <Field label={T.smallFont} hint={fontHint(d.smallFont)}>
           <FontPicker
             value={d.smallFont}
             previewText={d.sub || undefined}

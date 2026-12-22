@@ -129,6 +129,8 @@ export interface FontNote {
   stand: string;
   lost: string;
   failed: boolean;
+  /** 霓虹：店名改照哪個字型彎（沒有換時空的） */
+  bent: string;
 }
 
 export interface Session {

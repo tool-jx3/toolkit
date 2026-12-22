@@ -3,12 +3,14 @@
  * 同樣的設定每次一樣、倍率只改解析度、透明的光暈不切邊也不變黑、晚上會發光的才亮、只重畫有改到的層。
  */
 import { describe, expect, it } from 'vitest';
-import type { Canvas } from '@/tools/retro-sign/draw/kit';
+import { layFace } from '@/tools/retro-sign/draw/face';
+import { type Canvas, contrastOf, type Rgb } from '@/tools/retro-sign/draw/kit';
+import { hourOf } from '@/tools/retro-sign/draw/light';
 import { grain, noiseRow } from '@/tools/retro-sign/draw/noise';
 import { type Doc, KINDS, type Kind, newDoc } from '@/tools/retro-sign/model';
 import { SAMPLES } from '@/tools/retro-sign/samples';
 import { buildScene, Painter, paintFrame, planScene } from '@/tools/retro-sign/scene';
-import type { Letters } from '@/tools/retro-sign/text';
+import type { Letter, Letters } from '@/tools/retro-sign/text';
 import { nodeCanvas } from '../helpers/nodeCanvas';
 
 const nc = await nodeCanvas();
@@ -45,6 +47,21 @@ function light(px: Uint8ClampedArray): number {
   for (let i = 0; i < px.length; i += 4)
     sum += ((px[i] + px[i + 1] + px[i + 2]) / 3) * (px[i + 3] / 255);
   return sum / (px.length / 4);
+}
+
+/** 畫面正中間（招牌的字附近）的平均亮度 */
+function middle(d: Doc): number {
+  const c = picture(d, 0.2);
+  const px = pixels(c);
+  let sum = 0;
+  let n = 0;
+  for (let y = Math.floor(c.height * 0.35); y < c.height * 0.75; y++)
+    for (let x = Math.floor(c.width * 0.25); x < c.width * 0.75; x++) {
+      const i = (y * c.width + x) * 4;
+      sum += (px[i] + px[i + 1] + px[i + 2]) / 3;
+      n++;
+    }
+  return sum / n;
 }
 
 describe('雜訊', () => {
@@ -160,9 +177,72 @@ describe.runIf(nc)('畫出來', () => {
       const day = { ...d, time: 'day' as const };
       expect(pixels(picture(day))).toEqual(pixels(picture(day, 0.16, () => 0)));
     }
-    const plate = make('enamel', { wall: 'boards', age: 20 });
-    const plain = light(pixels(picture(plate)));
-    expect(light(pixels(picture({ ...plate, spot: true })))).toBeGreaterThan(plain * 1.2);
+    /* 只看招牌：加了上照的燈比只有路燈亮 */
+    for (const kind of ['enamel', 'wood', 'noren', 'awning'] as const) {
+      const plate = make(kind, { age: 20 });
+      const plain = middle(plate);
+      expect(middle({ ...plate, spot: true })).toBeGreaterThan(plain * 1.15);
+    }
+  });
+
+  it('一盞燈都沒有的晚上：店名和底色分得開；有燈的招牌環境光維持原來的', () => {
+    for (const kind of ['enamel', 'wood', 'noren', 'awning'] as const) {
+      const d = make(kind, { age: 40, sub: '', notes: '' });
+      const day = middle({ ...d, time: 'day' });
+      const night = middle(d);
+      expect(night / day).toBeGreaterThan(0.42);
+      expect(night / day).toBeLessThan(0.72);
+    }
+    /* 全部的燈都壞了也算沒有燈；只要有一盞還亮著（或忽明忽暗）就是原來的晚上 */
+    const box = make('lightbox', { age: 0 });
+    const dead = (n: number): Doc['lamps'] =>
+      Object.fromEntries(Array.from({ length: n }, (_, i) => [i, 'dead'] as const));
+    expect(hourOf({ ...box, lamps: dead(3) })).not.toBe(hourOf(box));
+    expect(hourOf({ ...box, lamps: dead(2) })).toBe(hourOf(box));
+    expect(hourOf({ ...box, lamps: { ...dead(2), 2: 'flicker' } })).toBe(hourOf(box));
+    const plate = make('enamel');
+    expect(hourOf(plate)).not.toBe(hourOf({ ...plate, spot: true }));
+    expect(hourOf({ ...plate, spot: true })).toBe(hourOf(box));
+    /* 白天、黃昏不變 */
+    for (const time of ['day', 'dusk'] as const)
+      expect(hourOf({ ...plate, time })).toBe(hourOf({ ...box, time }));
+  });
+
+  it('木招牌的副標與小字：刻字、寫字、金箔、墨色、新舊都和木頭分得開', () => {
+    for (const age of [0, 40, 80])
+      for (const gold of [true, false])
+        for (const ground of ['#7a4a28', '#c8a26a', '#3a2418']) {
+          const d = make('wood', { age, time: 'day', name: '口', sub: '一一一', notes: '' });
+          d.looks.wood = {
+            ...d.looks.wood,
+            gold,
+            colors: { ...d.looks.wood.colors, ground },
+          };
+          d.without = ['crack', 'stain'];
+          const plan = planScene(d, L, L);
+          const k = 0.8;
+          const c = paintFrame(buildScene(plan, k / plan.unit), on);
+          const px = pixels(c);
+          /* 副標的範圍裡：最亮的一成和最暗的一成 */
+          const { sub } = layFace({ name: '口', sub: '一一一', notes: '', icon: 'none' }, L, L, {
+            vertical: false,
+            pad: 86,
+            subH: 62,
+            noteH: 44,
+            gap: 22,
+          });
+          const at = (l: Letter): Rgb => {
+            const x = Math.round((l.x - plan.area.x) * k);
+            const y = Math.round((l.y - plan.area.y) * k);
+            const i = (y * c.width + x) * 4;
+            return [px[i], px[i + 1], px[i + 2]];
+          };
+          const off = (l: Letter): Rgb => at({ ...l, y: l.y - 26 });
+          const letters = sub?.letters ?? [];
+          expect(letters).toHaveLength(3);
+          const ratio = letters.reduce((a, l) => a + contrastOf(at(l), off(l)), 0) / letters.length;
+          expect(ratio, `${age} ${gold} ${ground}`).toBeGreaterThan(2.6);
+        }
   });
 
   it('壞掉的字：只有那個字的地方暗下來', () => {

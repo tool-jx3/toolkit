@@ -34,8 +34,8 @@ export interface Lit {
 export interface Glow {
   /** 從裡面透光的面：哪一層、光照在哪裡（顏色＝光的顏色與強度），乘在那一層的顏色上 */
   through?: { part: number; lits: Lit[] };
-  /** 亮著的時候蓋在哪一層上（霓虹管） */
-  over?: { part: number; lits: Lit[] };
+  /** 亮著的時候蓋在哪一層上（霓虹管；底板上被霓虹照亮的漆字） */
+  over?: { part: number; lits: Lit[] }[];
   /** 照到牆上、散在空氣裡的光（低解析度） */
   halos: Lit[];
 }
@@ -44,6 +44,8 @@ export interface Glow {
 export interface Beam {
   lamp: Sheet;
   light: Sheet;
+  /** 燈具落在牆與招牌上的影子（側掛的燈後面沒有牆，不畫） */
+  cast: Sheet | null;
 }
 
 /** 招牌的一層（由後往前） */
@@ -71,6 +73,6 @@ export interface Piece {
   make: () => Made;
   /** 上照的燈要照的範圍、燈具固定在哪個高度（不寫就是 bounds、招牌上面的牆） */
   aim?: { box: Box; base: number };
-  /** 側掛：牆在旁邊，和招牌的正面垂直。x 是牆面的位置，toward 是招牌往哪邊伸 */
-  side?: { x: number; toward: 'left' | 'right' };
+  /** 側掛：牆在旁邊，和招牌的正面垂直。x 是牆面的位置，toward 是招牌往哪邊伸，face 是招牌的正面 */
+  side?: { x: number; toward: 'left' | 'right'; face: Box };
 }

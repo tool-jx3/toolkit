@@ -9,7 +9,7 @@ import { type Box, clamp01, fillBox, hexRgb, linear, ramp, sheet, stamp } from '
 import { weatherMetal } from './metal';
 import { grain, rand } from './noise';
 
-/** 斜面看到的高、垂片的高 */
+/** 斜面看到的高、垂片的高（小字三行時再長一點） */
 const SLOPE = 290;
 const FLAP = 138;
 /** 上緣比下緣每邊窄多少 */
@@ -24,16 +24,20 @@ interface Plan {
   icon: Box | null;
   sub: TextBlock | null;
   notes: TextBlock[];
+  /** 垂片的高：小字三行時長一點 */
+  flap: number;
 }
 
 function planAwning(job: Job): Plan {
   const { text } = job;
   const name = typedRows(text.name).join('　') || '　';
   const h = 88;
+  const lines = typedRows(text.notes).length;
+  const flap = lines > 2 ? FLAP + 34 : FLAP;
   const em = Math.max(1, emLength(name, job.name));
   const nameW = Math.min(1100, em * h * 1.28);
   const sub = text.sub.trim();
-  const notes = typedRows(text.notes).slice(0, 2);
+  const notes = typedRows(text.notes).slice(0, 3);
   const subW = sub ? Math.min(330, emLength(sub, job.small) * 40 * 1.15 + 10) : 0;
   const noteW = notes.length
     ? Math.min(
@@ -55,20 +59,20 @@ function planAwning(job: Job): Plan {
   const w = Math.max(least, count * 70);
   const stripe = w / count;
   let x = (w - content) / 2;
-  const y = SLOPE + (FLAP - h) / 2 - 6;
+  const y = SLOPE + (flap - h) / 2 - 6;
   const next = (width: number) => {
     const at = x;
     x += width + gap;
     return at;
   };
   const icon = iconW
-    ? { x: next(iconW), y: SLOPE + (FLAP - iconW) / 2 - 4, w: iconW, h: iconW }
+    ? { x: next(iconW), y: SLOPE + (flap - iconW) / 2 - 4, w: iconW, h: iconW }
     : null;
   const subBlock = sub
     ? shift(
         fitText(sub, job.small, subW, 42, { rows: 1, air: 0.3 }),
         next(subW),
-        SLOPE + (FLAP - 42) / 2 - 6,
+        SLOPE + (flap - 42) / 2 - 6,
       )
     : null;
   const nameBlock = shift(
@@ -77,8 +81,8 @@ function planAwning(job: Job): Plan {
     y,
   );
   const nx = notes.length ? next(noteW) : 0;
-  const nh = notes.length > 1 ? 35 : 42;
-  const total = notes.length * nh + (notes.length - 1) * 8;
+  const nh = notes.length > 2 ? 33 : notes.length > 1 ? 35 : 42;
+  const total = notes.length * nh + (notes.length - 1) * 7;
   return {
     w,
     stripe,
@@ -86,11 +90,12 @@ function planAwning(job: Job): Plan {
     name: nameBlock,
     icon,
     sub: subBlock,
+    flap,
     notes: notes.map((n, i) =>
       shift(
         fitText(n, job.small, noteW, nh, { rows: 1, air: 0.3 }),
         nx,
-        SLOPE + (FLAP - total) / 2 - 6 + i * (nh + 8),
+        SLOPE + (flap - total) / 2 - (notes.length > 2 ? 12 : 6) + i * (nh + 7),
       ),
     ),
   };
@@ -99,14 +104,14 @@ function planAwning(job: Job): Plan {
 export function awning(job: Job): Piece {
   const look = job.doc.looks.awning;
   const p = planAwning(job);
-  const { w, stripe } = p;
-  const bounds: Box = { x: 0, y: -BAR, w, h: SLOPE + FLAP + BAR + 6 };
+  const { w, stripe, flap } = p;
+  const bounds: Box = { x: 0, y: -BAR, w, h: SLOPE + flap + BAR + 6 };
   return {
     bounds,
     reach: 0,
     make: () => {
       const { k, seed } = job;
-      const area: Box = { x: 0, y: 0, w, h: SLOPE + FLAP + 6 };
+      const area: Box = { x: 0, y: 0, w, h: SLOPE + flap + 6 };
       /* 攤平的布：條紋與字 */
       const flat = sheet(area, k);
       const { ctx } = flat;
@@ -148,16 +153,16 @@ export function awning(job: Job): Piece {
         run(n3, s.w, x0, y, step);
         rip(n4, s.w, x0, y, step);
         fine(n5, s.w, x0, y, step);
-        const flap = y >= SLOPE;
+        const hung = y >= SLOPE;
         const t = clamp01(y / SLOPE);
-        const side = flap ? 0 : TAPER * (1 - t);
+        const side = hung ? 0 : TAPER * (1 - t);
         for (let i = 0; i < s.w; i++) {
           const x = x0 + i * step;
           const inside = Math.min(x - side, w - side - x);
           let alpha = clamp01(inside * k + 0.5);
           if (alpha <= 0) continue;
           /* 斜面：上面的條紋收窄 */
-          let sx = flap ? x : ((x - side) / (w - side * 2)) * w;
+          let sx = hung ? x : ((x - side) / (w - side * 2)) * w;
           const u = sx / bay - Math.floor(sx / bay);
           const sag = Math.sin(u * Math.PI);
           const swing =
@@ -165,20 +170,20 @@ export function awning(job: Job): Piece {
             Math.sin(sx / 61 + flutter * 2) * 0.4;
           let f: number;
           let trim = 0;
-          if (flap) {
+          if (hung) {
             const v = y - SLOPE;
             /* 下緣：波浪（每條紋一個半圓）或直邊 */
             const c = (sx / stripe) * (waves / p.count);
             const q = (c - Math.floor(c) - 0.5) * 2;
             const lip = look.wave
-              ? FLAP - stripe * 0.5 + stripe * 0.46 * Math.sqrt(Math.max(0, 1 - q * q * 0.98))
-              : FLAP - 6 + swing * 2;
+              ? flap - stripe * 0.5 + stripe * 0.46 * Math.sqrt(Math.max(0, 1 - q * q * 0.98))
+              : flap - 6 + swing * 2;
             const left = lip - v;
             alpha *= clamp01(left * k + 0.5);
             if (left < 7.5) trim = 1;
-            sx += swing * 2.4 * (v / FLAP);
+            sx += swing * 2.4 * (v / flap);
             f =
-              (0.86 + 0.1 * swing * (v / FLAP) - 0.05 * (v / FLAP)) *
+              (0.86 + 0.1 * swing * (v / flap) - 0.05 * (v / flap)) *
               (v < 7 ? 0.62 + 0.36 * (v / 7) : 1);
           } else {
             /* 斜面朝上，比垂片亮；骨架的地方繃緊有一條亮線，中間下垂的地方暗 */
@@ -195,9 +200,9 @@ export function awning(job: Job): Piece {
           if (alpha <= 0) continue;
           /* 條紋的縫線 */
           const seam = Math.abs(sx / stripe - Math.round(sx / stripe)) * stripe;
-          if (!flap && seam < 1.6) f *= 0.84;
+          if (!hung && seam < 1.6) f *= 0.84;
           if (hole > 0) {
-            const low = flap ? 1 : t;
+            const low = hung ? 1 : t;
             const v = n4[i] + 0.05 * (n5[i] - 0.5) + 0.12 * low;
             const h = ramp(v, 1.17 - 0.25 * hole, 1.18 - 0.25 * hole);
             if (h > 0) alpha *= 1 - h;
@@ -214,7 +219,7 @@ export function awning(job: Job): Piece {
           let B = from[a + 2] + (from[a + 6] - from[a + 2]) * q;
           if (trim) [R, G, B] = edge;
           if (fade > 0) {
-            const m = fade * (flap ? 0.34 : 0.62 - 0.26 * t) * (0.4 + 0.7 * n1[i]);
+            const m = fade * (hung ? 0.34 : 0.62 - 0.26 * t) * (0.4 + 0.7 * n1[i]);
             R += (206 - R) * m;
             G += (200 - G) * m;
             B += (180 - B) * m;
@@ -222,9 +227,9 @@ export function awning(job: Job): Piece {
           if (stain > 0) {
             const m =
               stain *
-              (0.42 * ramp(n3[i], 0.48, 1) * (0.35 + 0.65 * (flap ? 1 : t)) +
-                (flap
-                  ? 0.16 + 0.3 * ramp(y - SLOPE, FLAP * 0.5, FLAP)
+              (0.42 * ramp(n3[i], 0.48, 1) * (0.35 + 0.65 * (hung ? 1 : t)) +
+                (hung
+                  ? 0.16 + 0.3 * ramp(y - SLOPE, flap * 0.5, flap)
                   : 0.42 * ramp(t, 0.72, 1) * n1[i]));
             R += (70 - R) * m;
             G += (64 - G) * m;

@@ -3,6 +3,7 @@
  * 用真的字型畫出來的點陣（Huninn、Zen Maru Gothic）鎖住：不斷掉、沒有毛刺、相鄰的筆畫不黏在一起、短的點不會不見。
  */
 import { describe, expect, it } from 'vitest';
+import { bendOf, muddled } from '@/tools/retro-sign/draw/neon';
 import {
   type Bitmap,
   centreLines,
@@ -233,5 +234,23 @@ describe('字的中心線', () => {
     const before = bmp.data.slice();
     expect(centreLines(bmp)).toEqual(centreLines(bmp));
     expect(bmp.data).toEqual(before);
+  });
+});
+
+describe('霓虹：筆畫又粗又密的字', () => {
+  const at = (font: keyof typeof glyphs.dense, ch: string, rim: boolean) => {
+    const set = glyphs.dense[font] as Record<string, string>;
+    return muddled(bendOf(unpack(set[ch]), glyphs.em, rim), rim);
+  };
+
+  it('Dela Gothic One 沿著邊走：筆畫少的字讀得出來，「銀」「劇」「麵」要換字型彎', () => {
+    for (const ch of '夕日キネマ') expect(at('Dela Gothic One 400', ch, true), ch).toBe(false);
+    for (const ch of '銀劇麵') expect(at('Dela Gothic One 400', ch, true), ch).toBe(true);
+  });
+
+  it('很粗的黑體走中心線：密的字削不出原來的樣子，換成粉圓體就可以', () => {
+    for (const ch of '夕日') expect(at('Noto Sans TC 900', ch, false), ch).toBe(false);
+    for (const ch of '銀麵') expect(at('Noto Sans TC 900', ch, false), ch).toBe(true);
+    for (const ch of '銀劇麵') expect(at('Huninn 400', ch, false), ch).toBe(false);
   });
 });

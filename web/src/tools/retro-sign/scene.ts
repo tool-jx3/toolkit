@@ -19,7 +19,7 @@ import {
   stamp,
 } from './draw/kit';
 import { lantern } from './draw/lantern';
-import { fillAmbient, HOURS } from './draw/light';
+import { fillAmbient, hourOf } from './draw/light';
 import { lightbox } from './draw/lightbox';
 import { neon } from './draw/neon';
 import { noren } from './draw/noren';
@@ -103,8 +103,17 @@ export const turnX = (t: Turn, x: number): number => (t.eye * x * t.cos) / (t.ey
 export const turnBack = (t: Turn, x: number): number => (x * t.eye) / (t.eye * t.cos - x * t.sin);
 export const turnScale = (t: Turn, x: number): number => t.eye / (t.eye + x * t.sin);
 
-/** aspect（寬 ÷ 高）：縮圖用，畫面補到這個比例（牆或天空往外長） */
-export function planScene(doc: Doc, name: Letters, small: Letters, aspect?: number): ScenePlan {
+/**
+ * aspect（寬 ÷ 高）：縮圖用，畫面補到這個比例（牆或天空往外長）；
+ * close：側掛只取上面一截、靠近一點看（種類的縮圖用，不然招牌只剩細細一條）。
+ */
+export function planScene(
+  doc: Doc,
+  name: Letters,
+  small: Letters,
+  aspect?: number,
+  close = false,
+): ScenePlan {
   const job: Job = {
     doc,
     k: 1,
@@ -133,7 +142,14 @@ export function planScene(doc: Doc, name: Letters, small: Letters, aspect?: numb
     area.w = b.w + room + STRIP;
     if (piece.side.toward === 'right') area.x = b.x - STRIP;
   }
-  if (aspect) {
+  if (aspect && close && piece.side) {
+    const { face } = piece.side;
+    const w = face.w * 2.4;
+    area.x = piece.side.toward === 'right' ? face.x + face.w * 1.14 - w : face.x - face.w * 0.14;
+    area.y = face.y - face.w * 0.16;
+    area.w = w;
+    area.h = w / aspect;
+  } else if (aspect) {
     const w = Math.max(area.w, area.h * aspect);
     const h = w / aspect;
     area.x -= (w - area.w) / 2;
@@ -274,13 +290,13 @@ export class Painter {
       made,
       glow,
       wall,
-      beam: this.keep('beam', [k, plan.area, hasSpot(doc), doc.time === 'day'], () =>
+      beam: this.keep('beam', hasSpot(doc) && [k, plan.area, doc.time, angleOf(doc)], () =>
         beamOf(plan, k),
       ),
       sky: this.keep('sky', [wallKey, doc.time], () =>
         wall && plan.piece.side ? drawSky(plan, k) : null,
       ),
-      shade: this.keep('shade', [madeKey, plan.area, doc.time, none], () =>
+      shade: this.keep('shade', [madeKey, plan.area, hourOf(doc), none], () =>
         wall && !plan.piece.side ? castShadows(plan, made, k) : null,
       ),
       w: Math.round(plan.width * scale),
@@ -303,11 +319,18 @@ export const buildScene = (plan: ScenePlan, scale: number): Scene =>
 function beamOf(plan: ScenePlan, k: number): Beam | null {
   if (!hasSpot(plan.doc)) return null;
   const { box, base } = plan.piece.aim ?? { box: plan.piece.bounds, base: null };
-  return spotLamps(box, plan.area, k, base, HOURS[plan.doc.time].lamp > 0);
+  return spotLamps({
+    box,
+    area: plan.area,
+    k,
+    base,
+    hour: hourOf(plan.doc),
+    lean: leanOf(plan.doc),
+  });
 }
 
 function castShadows(plan: ScenePlan, made: Made, k: number): Sheet {
-  const hour = HOURS[plan.doc.time];
+  const hour = hourOf(plan.doc);
   const out = sheet(plan.area, Math.min(k, 0.6), false);
   for (const p of made.parts)
     if (p.lift > 0)
@@ -317,6 +340,9 @@ function castShadows(plan: ScenePlan, made: Made, k: number): Sheet {
       );
   return out;
 }
+
+/** 從旁邊看時，離牆 1 單位往旁邊移多少 */
+const leanOf = (d: Doc): number => Math.tan((angleOf(d) * Math.PI) / 180);
 
 /** 每一組燈的亮度（0～1） */
 export type Levels = (circuit: number) => number;
@@ -378,11 +404,11 @@ function placePart(out: Sheet, lit: Sheet, p: Part, lean: number): void {
 export function paintFrame(scene: Scene, levels: Levels): Canvas {
   const { plan, made, glow, beam, wall, sky, shade: dark } = scene;
   const { doc, area } = plan;
-  const hour = HOURS[doc.time];
+  const hour = hourOf(doc);
   const out = frame(scene);
   const soft = Math.min(scene.k, 0.35);
   const on = (l: Lit) => hour.lamp * levels(l.circuit);
-  const lean = Math.tan((angleOf(doc) * Math.PI) / 180);
+  const lean = leanOf(doc);
   const halos = (glow?.halos ?? []).filter((l) => on(l) > 0);
   const add = (to: Sheet, lits: readonly Lit[], mode: GlobalCompositeOperation, f = 1) => {
     for (const l of lits) if (on(l) > 0) spread(to, l.art, mode, on(l) * f);
@@ -390,8 +416,9 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
 
   if (wall) {
     const l = sheet(area, soft, false);
-    fillAmbient(l.ctx, area, doc.time);
+    fillAmbient(l.ctx, area, hour);
     if (dark) spread(l, dark);
+    if (beam?.cast) spread(l, beam.cast);
     add(l, halos, 'lighter');
     if (beam && hour.lamp > 0) spread(l, beam.light, 'lighter', hour.lamp);
     if (sky) {
@@ -412,7 +439,8 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
     const tmp = sameSheet(p.art, false);
     stamp(tmp, p.art);
     const l = sheet(area, soft, false);
-    fillAmbient(l.ctx, area, doc.time);
+    fillAmbient(l.ctx, area, hour);
+    if (beam?.cast) spread(l, beam.cast);
     const inside = glow?.through?.part === i ? glow.through.lits : [];
     /* 自己會透光的面幾乎不靠外面的光暈，壞掉的那一格才暗得下來 */
     add(l, halos, 'lighter', inside.length ? 0.16 : 0.6);
@@ -424,15 +452,16 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
       stamp(tmp, m, 'multiply');
     } else spread(tmp, l, 'multiply');
     stamp(tmp, p.art, 'destination-in');
-    if (glow?.over?.part === i)
-      for (const o of glow.over.lits) if (on(o) > 0) stamp(tmp, o.art, 'source-over', on(o));
+    for (const g of glow?.over ?? [])
+      if (g.part === i)
+        for (const o of g.lits) if (on(o) > 0) stamp(tmp, o.art, 'source-over', on(o));
     placePart(out, tmp, p, lean);
   });
   if (beam) {
     const tmp = sameSheet(beam.lamp, false);
     stamp(tmp, beam.lamp);
     const l = sheet(area, soft, false);
-    fillAmbient(l.ctx, area, doc.time);
+    fillAmbient(l.ctx, area, hour);
     if (hour.lamp > 0) {
       l.ctx.globalAlpha = 0.5;
       l.ctx.fillStyle = 'rgb(255,226,176)';
@@ -440,7 +469,7 @@ export function paintFrame(scene: Scene, levels: Levels): Canvas {
     }
     spread(tmp, l, 'multiply');
     stamp(tmp, beam.lamp, 'destination-in');
-    placePart(out, tmp, { art: beam.lamp, lift: 50 }, lean);
+    stamp(out, tmp);
   }
   /* 鏡頭看到的光暈：亮的地方往外暈開 */
   add(out, halos, wall ? 'screen' : 'source-atop', wall ? 0.42 : 0.22);

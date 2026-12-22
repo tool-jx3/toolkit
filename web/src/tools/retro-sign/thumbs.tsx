@@ -14,21 +14,31 @@ const done = new Map<string, Canvas>();
 const waiting = new Map<string, Promise<void>>();
 let queue: Promise<void> = Promise.resolve();
 
-async function draw(d: Doc): Promise<Canvas> {
+/** 縮圖的代號：範本的 id，或「near:」＋id（靠近看上面一截，只留店名） */
+const NEAR = 'near:';
+
+async function draw(d: Doc, close: boolean): Promise<Canvas> {
   const { name, small } = await lettersOf(d);
-  const plan = planScene({ ...d, margin: 12 }, name.letters, small.letters, W / H);
+  const plan = planScene(
+    close ? { ...d, icon: 'none', sub: '', notes: '' } : { ...d, margin: 12 },
+    name.letters,
+    small.letters,
+    W / H,
+    close,
+  );
   return paintFrame(buildScene(plan, W / plan.width), stillLevels);
 }
 
 function request(id: string): Promise<void> {
   let p = waiting.get(id);
   if (!p) {
-    const d = SAMPLES.find((s) => s.id === id)?.doc;
+    const close = id.startsWith(NEAR);
+    const d = SAMPLES.find((s) => s.id === (close ? id.slice(NEAR.length) : id))?.doc;
     /* 字型一起載，畫的時候一張一張來 */
     const fonts = d ? lettersOf(d).catch(() => null) : null;
     p = queue.then(async () => {
       await fonts;
-      if (d) done.set(id, await draw(d));
+      if (d) done.set(id, await draw(d, close));
       await new Promise((r) => setTimeout(r, 0));
     });
     queue = p.catch(() => undefined);
@@ -73,11 +83,11 @@ export function SampleThumb({ id }: { id: string }) {
   );
 }
 
-/** 每種招牌用哪個範本當縮圖 */
+/** 每種招牌用哪個範本當縮圖（側掛很長，靠近看才看得清楚） */
 const KIND_SAMPLE: Record<Kind, string> = {
   enamel: 'books',
   lightbox: 'coffee',
-  side: 'photo',
+  side: `${NEAR}photo`,
   neon: 'bar',
   wood: 'inn',
   noren: 'bath',
