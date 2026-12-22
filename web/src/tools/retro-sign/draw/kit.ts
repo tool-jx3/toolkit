@@ -146,7 +146,7 @@ export function shade(s: Sheet, paint: (row: PixelRow) => void): void {
 }
 
 /** 圖層的不透明度（0～1） */
-export function alphaOf(s: Sheet): Float32Array {
+export function alphaOf(s: Sheet): Field {
   const { data } = s.ctx.getImageData(0, 0, s.w, s.h);
   const out = new Float32Array(s.w * s.h);
   for (let i = 0, p = 3; i < out.length; i++, p += 4) out[i] = data[p] / 255;
@@ -155,49 +155,72 @@ export function alphaOf(s: Sheet): Float32Array {
 
 /* ---------- 柔化 ---------- */
 
-/** 一個方向的方框模糊（邊緣外當作 0） */
-function boxPass(
-  src: Float32Array,
-  dst: Float32Array,
-  lines: number,
-  length: number,
-  lineStep: number,
-  step: number,
-  r: number,
-): void {
+type Field = Float32Array<ArrayBuffer>;
+
+/** 左右方向的方框模糊（邊緣外當作 0） */
+function blurRows(src: Field, dst: Field, w: number, h: number, r: number): void {
   const inv = 1 / (2 * r + 1);
-  for (let l = 0; l < lines; l++) {
-    const base = l * lineStep;
+  for (let y = 0; y < h; y++) {
+    const at = y * w;
     let sum = 0;
-    for (let i = 0; i <= r && i < length; i++) sum += src[base + i * step];
-    for (let i = 0; i < length; i++) {
-      dst[base + i * step] = sum * inv;
-      const add = i + r + 1;
-      const sub = i - r;
-      if (add < length) sum += src[base + add * step];
-      if (sub >= 0) sum -= src[base + sub * step];
+    for (let i = 0; i <= r && i < w; i++) sum += src[at + i];
+    for (let i = 0; i < w; i++) {
+      dst[at + i] = sum * inv;
+      if (i + r + 1 < w) sum += src[at + i + r + 1];
+      if (i >= r) sum -= src[at + i - r];
     }
   }
 }
 
-/** 方框模糊三次（接近高斯）；r 是像素 */
-export function blurField(f: Float32Array, w: number, h: number, r: number): Float32Array {
+/** 上下方向：一次處理一整列，每一欄各記一個和（比一欄一欄走快） */
+function blurColumns(src: Field, dst: Field, w: number, h: number, r: number): void {
+  const inv = 1 / (2 * r + 1);
+  const sum = new Float32Array(w);
+  for (let y = 0; y <= r && y < h; y++)
+    for (let i = 0, at = y * w; i < w; i++) sum[i] += src[at + i];
+  for (let y = 0; y < h; y++) {
+    const at = y * w;
+    for (let i = 0; i < w; i++) dst[at + i] = sum[i] * inv;
+    if (y + r + 1 < h) for (let i = 0, add = (y + r + 1) * w; i < w; i++) sum[i] += src[add + i];
+    if (y >= r) for (let i = 0, sub = (y - r) * w; i < w; i++) sum[i] -= src[sub + i];
+  }
+}
+
+/** 方框模糊三次（接近高斯）；r 是像素。不改 f */
+export function blurField(f: Field, w: number, h: number, r: number): Field {
   const n = Math.round(r);
   if (n < 1) return f;
-  let a = f;
-  let b = new Float32Array(f.length);
+  const a = new Float32Array(f.length);
+  const b = new Float32Array(f.length);
   for (let i = 0; i < 3; i++) {
-    boxPass(a, b, h, w, w, 1, n);
-    [a, b] = [b, a === f ? new Float32Array(f.length) : a];
-    boxPass(a, b, w, h, 1, w, n);
-    [a, b] = [b, a];
+    blurRows(i ? b : f, a, w, h, n);
+    blurColumns(a, b, w, h, n);
   }
-  return a;
+  return b;
+}
+
+/** 縮成幾分之一（取平均） */
+function shrinkField(
+  f: Field,
+  w: number,
+  h: number,
+  n: number,
+): { data: Field; w: number; h: number } {
+  const sw = Math.ceil(w / n);
+  const sh = Math.ceil(h / n);
+  const data = new Float32Array(sw * sh);
+  for (let y = 0; y < h; y++) {
+    const to = Math.floor(y / n) * sw;
+    for (let x = 0, at = y * w; x < w; x++) data[to + Math.floor(x / n)] += f[at + x];
+  }
+  const inv = 1 / (n * n);
+  for (let i = 0; i < data.length; i++) data[i] *= inv;
+  return { data, w: sw, h: sh };
 }
 
 /** 低解析度的一格資料（柔和的東西用）：以單位座標取樣 */
 export interface Soft {
-  data: Float32Array;
+  data: Field;
   w: number;
   h: number;
   /** 左上角與每格幾單位 */
@@ -207,22 +230,13 @@ export interface Soft {
 }
 
 /** 把一張不透明度縮小、柔化。r 是單位 */
-export function soften(alpha: Float32Array, s: Sheet, r: number): Soft {
+export function soften(alpha: Field, s: Sheet, r: number): Soft {
   const f = Math.max(1, Math.floor((r * s.k) / 2.5));
-  const w = Math.ceil(s.w / f);
-  const h = Math.ceil(s.h / f);
-  const data = new Float32Array(w * h);
-  for (let y = 0; y < s.h; y++) {
-    const to = Math.floor(y / f) * w;
-    const from = y * s.w;
-    for (let x = 0; x < s.w; x++) data[to + Math.floor(x / f)] += alpha[from + x];
-  }
-  const inv = 1 / (f * f);
-  for (let i = 0; i < data.length; i++) data[i] *= inv;
+  const small = shrinkField(alpha, s.w, s.h, f);
   return {
-    data: blurField(data, w, h, (r * s.k) / f / 1.7),
-    w,
-    h,
+    data: blurField(small.data, small.w, small.h, (r * s.k) / f / 1.7),
+    w: small.w,
+    h: small.h,
     x: s.px / s.k,
     y: s.py / s.k,
     cell: f / s.k,
@@ -283,12 +297,26 @@ export function halo(
     from[3][i] = a;
   }
   const sum = from.map(() => new Float32Array(n));
-  for (const { r, gain } of parts)
+  const line = new Float32Array(base.w);
+  for (const { r, gain } of parts) {
+    /* 半徑大的先縮小再模糊：看不出差別，快很多 */
+    const f = Math.max(1, Math.floor((r * small) / 1.7 / 3));
     for (let c = 0; c < 4; c++) {
-      const b = blurField(from[c].slice(), base.w, base.h, (r * small) / 1.7);
+      const q =
+        f > 1 ? shrinkField(from[c], base.w, base.h, f) : { data: from[c], w: base.w, h: base.h };
+      const b = blurField(q.data, q.w, q.h, (r * small) / 1.7 / f);
       const to = sum[c];
-      for (let i = 0; i < n; i++) to[i] += b[i] * gain;
+      if (f === 1) {
+        for (let i = 0; i < n; i++) to[i] += b[i] * gain;
+        continue;
+      }
+      const wide: Soft = { data: b, w: q.w, h: q.h, x: 0, y: 0, cell: f };
+      for (let y = 0; y < base.h; y++) {
+        softRow(line, wide, base.w, 0.5, y + 0.5, 1);
+        for (let i = 0, at = y * base.w; i < base.w; i++) to[at + i] += line[i] * gain;
+      }
     }
+  }
   for (let i = 0, p = 0; i < n; i++, p += 4) {
     const a = sum[3][i];
     if (a <= 0.0005) {

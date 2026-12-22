@@ -10,16 +10,16 @@ import {
   type Box,
   type Canvas,
   context,
-  sameSheet,
   type Sheet,
+  sameSheet,
   shadowOf,
   sheet,
   spread,
   stamp,
 } from './draw/kit';
 import { lantern } from './draw/lantern';
-import { lightbox } from './draw/lightbox';
 import { fillAmbient, HOURS } from './draw/light';
+import { lightbox } from './draw/lightbox';
 import { neon } from './draw/neon';
 import { noren } from './draw/noren';
 import { side } from './draw/side';

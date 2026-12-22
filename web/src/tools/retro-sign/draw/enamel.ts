@@ -171,5 +171,9 @@ function shine(s: Sheet, b: Box, radius: number, seed: number, amount: number): 
 export function enamel(job: Job): Piece {
   const look = job.doc.looks.enamel;
   const { box } = plateLayout(job, look);
-  return { bounds: box, reach: 0, make: () => ({ parts: [{ art: drawPlate(job, look, box), lift: 7 }] }) };
+  return {
+    bounds: box,
+    reach: 0,
+    make: () => ({ parts: [{ art: drawPlate(job, look, box), lift: 7 }] }),
+  };
 }

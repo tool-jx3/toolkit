@@ -36,7 +36,13 @@ function planAwning(job: Job): Plan {
   const notes = typedRows(text.notes).slice(0, 2);
   const subW = sub ? Math.min(330, emLength(sub, job.small) * 40 * 1.15 + 10) : 0;
   const noteW = notes.length
-    ? Math.min(420, Math.max(...notes.map((n) => emLength(n, job.small))) * (notes.length > 1 ? 34 : 40) * 1.12 + 10)
+    ? Math.min(
+        420,
+        Math.max(...notes.map((n) => emLength(n, job.small))) *
+          (notes.length > 1 ? 34 : 40) *
+          1.12 +
+          10,
+      )
     : 0;
   const iconW = text.icon !== 'none' ? 96 : 0;
   const gap = 46;
@@ -55,11 +61,21 @@ function planAwning(job: Job): Plan {
     x += width + gap;
     return at;
   };
-  const icon = iconW ? { x: next(iconW), y: SLOPE + (FLAP - iconW) / 2 - 4, w: iconW, h: iconW } : null;
-  const subBlock = sub
-    ? shift(fitText(sub, job.small, subW, 42, { rows: 1, air: 0.3 }), next(subW), SLOPE + (FLAP - 42) / 2 - 6)
+  const icon = iconW
+    ? { x: next(iconW), y: SLOPE + (FLAP - iconW) / 2 - 4, w: iconW, h: iconW }
     : null;
-  const nameBlock = shift(fitText(name, job.name, nameW, h, { rows: 1, air: 0.4, squeeze: 0.6 }), next(nameW), y);
+  const subBlock = sub
+    ? shift(
+        fitText(sub, job.small, subW, 42, { rows: 1, air: 0.3 }),
+        next(subW),
+        SLOPE + (FLAP - 42) / 2 - 6,
+      )
+    : null;
+  const nameBlock = shift(
+    fitText(name, job.name, nameW, h, { rows: 1, air: 0.4, squeeze: 0.6 }),
+    next(nameW),
+    y,
+  );
   const nx = notes.length ? next(noteW) : 0;
   const nh = notes.length > 1 ? 35 : 42;
   const total = notes.length * nh + (notes.length - 1) * 8;
@@ -71,7 +87,11 @@ function planAwning(job: Job): Plan {
     icon,
     sub: subBlock,
     notes: notes.map((n, i) =>
-      shift(fitText(n, job.small, noteW, nh, { rows: 1, air: 0.3 }), nx, SLOPE + (FLAP - total) / 2 - 6 + i * (nh + 8)),
+      shift(
+        fitText(n, job.small, noteW, nh, { rows: 1, air: 0.3 }),
+        nx,
+        SLOPE + (FLAP - total) / 2 - 6 + i * (nh + 8),
+      ),
     ),
   };
 }
@@ -96,7 +116,8 @@ export function awning(job: Job): Piece {
       for (let i = 0; i < p.count; i += 2) ctx.fillRect(i * stripe, -2, stripe, SLOPE + 2);
       /* 垂片的下緣滾一條邊 */
       ctx.fillStyle = look.colors.ink;
-      if (p.icon && job.text.icon !== 'none') drawIcon(ctx, job.text.icon, p.icon, look.colors.ink, k);
+      if (p.icon && job.text.icon !== 'none')
+        drawIcon(ctx, job.text.icon, p.icon, look.colors.ink, k);
       if (p.sub) drawText(ctx, p.sub);
       drawText(ctx, p.name);
       for (const n of p.notes) drawText(ctx, n);
@@ -139,7 +160,9 @@ export function awning(job: Job): Piece {
           let sx = flap ? x : ((x - side) / (w - side * 2)) * w;
           const u = sx / bay - Math.floor(sx / bay);
           const sag = Math.sin(u * Math.PI);
-          const swing = Math.sin((sx / stripe) * Math.PI * 0.55 + flutter) * 0.6 + Math.sin(sx / 61 + flutter * 2) * 0.4;
+          const swing =
+            Math.sin((sx / stripe) * Math.PI * 0.55 + flutter) * 0.6 +
+            Math.sin(sx / 61 + flutter * 2) * 0.4;
           let f: number;
           let trim = 0;
           if (flap) {
@@ -154,11 +177,17 @@ export function awning(job: Job): Piece {
             alpha *= clamp01(left * k + 0.5);
             if (left < 7.5) trim = 1;
             sx += swing * 2.4 * (v / FLAP);
-            f = (0.86 + 0.1 * swing * (v / FLAP) - 0.05 * (v / FLAP)) * (v < 7 ? 0.62 + 0.36 * (v / 7) : 1);
+            f =
+              (0.86 + 0.1 * swing * (v / FLAP) - 0.05 * (v / FLAP)) *
+              (v < 7 ? 0.62 + 0.36 * (v / 7) : 1);
           } else {
             /* 斜面朝上，比垂片亮；骨架的地方繃緊有一條亮線，中間下垂的地方暗 */
             const rib = Math.exp(-((Math.min(u, 1 - u) * bay) ** 2) / 70);
-            f = 1.08 - 0.1 * sag * (0.3 + 0.7 * t) + 0.1 * rib + 0.12 * (n2[i] - 0.5) * (0.4 + 0.6 * t);
+            f =
+              1.08 -
+              0.1 * sag * (0.3 + 0.7 * t) +
+              0.1 * rib +
+              0.12 * (n2[i] - 0.5) * (0.4 + 0.6 * t);
             f *= 0.8 + 0.2 * ramp(y, 0, 34);
             /* 前緣的管子撐起一條亮邊 */
             if (y > SLOPE - 13) f *= 1.12;
@@ -194,7 +223,9 @@ export function awning(job: Job): Piece {
             const m =
               stain *
               (0.42 * ramp(n3[i], 0.48, 1) * (0.35 + 0.65 * (flap ? 1 : t)) +
-                (flap ? 0.16 + 0.3 * ramp(y - SLOPE, FLAP * 0.5, FLAP) : 0.42 * ramp(t, 0.72, 1) * n1[i]));
+                (flap
+                  ? 0.16 + 0.3 * ramp(y - SLOPE, FLAP * 0.5, FLAP)
+                  : 0.42 * ramp(t, 0.72, 1) * n1[i]));
             R += (70 - R) * m;
             G += (64 - G) * m;
             B += (46 - B) * m;

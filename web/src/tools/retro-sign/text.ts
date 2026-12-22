@@ -128,7 +128,12 @@ export function layRows(rows: readonly string[], l: Letters, o: LayOptions = {})
       mid: meterOf(face).central / EM,
     });
   }
-  return { letters, w: vertical ? across : along, h: vertical ? along : across, lines: rows.length };
+  return {
+    letters,
+    w: vertical ? across : along,
+    h: vertical ? along : across,
+    lines: rows.length,
+  };
 }
 
 export interface Fit {

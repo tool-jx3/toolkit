@@ -159,7 +159,8 @@ export function drawAcrylic(
       }
       if (yellow > 0) {
         /* 發黃：上面和邊緣深 */
-        const t = yellow * clamp01(0.3 + 0.42 * (1 - down) + 0.36 * near(d, 60) + 0.3 * (n1[i] - 0.5));
+        const t =
+          yellow * clamp01(0.3 + 0.42 * (1 - down) + 0.36 * near(d, 60) + 0.3 * (n1[i] - 0.5));
         G *= 1 - 0.13 * t;
         B *= 1 - 0.44 * t;
         R *= 1 - 0.03 * t;
@@ -191,13 +192,26 @@ export function drawAcrylic(
     const x = b.x + 10 + (b.w - 20) * rand(seed, 74, i);
     const y = b.y + b.h - 3 - 16 * rand(seed, 75, i) ** 2.2;
     ctx.beginPath();
-    ctx.ellipse(x, y, 1.6 + 2.6 * rand(seed, 76, i), 1.2 + 1.1 * rand(seed, 77, i), rand(seed, 78, i) * 3, 0, 7);
+    ctx.ellipse(
+      x,
+      y,
+      1.6 + 2.6 * rand(seed, 76, i),
+      1.2 + 1.1 * rand(seed, 77, i),
+      rand(seed, 78, i) * 3,
+      0,
+      7,
+    );
     ctx.fill();
   }
   if (crack > 0) {
     const count = 1 + Math.round(crack * 2.2);
     for (let i = 0; i < count; i++) {
-      const c = starCrack(seed, 80 + i, spotIn(b, seed, 80 + i), Math.min(b.w, b.h) * (0.3 + 0.75 * crack));
+      const c = starCrack(
+        seed,
+        80 + i,
+        spotIn(b, seed, 80 + i),
+        Math.min(b.w, b.h) * (0.3 + 0.75 * crack),
+      );
       if (i === 0 && crack > 0.35) {
         /* 破掉一塊：看得到裡面的燈管 */
         ctx.save();
@@ -235,8 +249,16 @@ function drawInside(
       ? { x: b.x + 14, y: b.y + c.y - w / 2, w: b.w - 28, h: w }
       : { x: b.x + c.x - w / 2, y: b.y + 14, w, h: b.h - 28 };
     const g = vertical
-      ? linear(ctx, 0, tube.y, 0, tube.y + w, [[0, '#d8d4c6'], [0.35, '#fffdf4'], [1, '#a9a595']])
-      : linear(ctx, tube.x, 0, tube.x + w, 0, [[0, '#d8d4c6'], [0.35, '#fffdf4'], [1, '#a9a595']]);
+      ? linear(ctx, 0, tube.y, 0, tube.y + w, [
+          [0, '#d8d4c6'],
+          [0.35, '#fffdf4'],
+          [1, '#a9a595'],
+        ])
+      : linear(ctx, tube.x, 0, tube.x + w, 0, [
+          [0, '#d8d4c6'],
+          [0.35, '#fffdf4'],
+          [1, '#a9a595'],
+        ]);
     fillBox(ctx, tube, w / 2, g);
   }
   const [x, y] = at;
@@ -325,11 +347,16 @@ export function boxHalos(face: Sheet, lits: readonly Lit[], area: Box, k: number
     lit.ctx.putImageData(img, 0, 0);
     return {
       circuit: l.circuit,
-      art: halo([lit], area, [
-        { r: 22, gain: 0.5 },
-        { r: 74, gain: 0.7 },
-        { r: 170, gain: 0.7 },
-      ], k),
+      art: halo(
+        [lit],
+        area,
+        [
+          { r: 22, gain: 0.5 },
+          { r: 74, gain: 0.7 },
+          { r: 170, gain: 0.7 },
+        ],
+        k,
+      ),
     };
   });
 }
@@ -345,7 +372,10 @@ export function drawFrame(job: Job, b: Box, width: number, tone: string, radius 
   const e = width;
   const quad = (pts: number[][], fill: string) => {
     ctx.beginPath();
-    pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    pts.forEach(([px, py], i) => {
+      if (i) ctx.lineTo(px, py);
+      else ctx.moveTo(px, py);
+    });
     ctx.closePath();
     ctx.fillStyle = fill;
     ctx.fill();
@@ -355,10 +385,42 @@ export function drawFrame(job: Job, b: Box, width: number, tone: string, radius 
   ctx.beginPath();
   roundBox(ctx, b, radius);
   ctx.clip();
-  quad([[x, y], [x + w, y], [x + w - e, y + e], [x + e, y + e]], c(1.2));
-  quad([[x, y], [x + e, y + e], [x + e, y + h - e], [x, y + h]], c(1.06));
-  quad([[x + w, y], [x + w, y + h], [x + w - e, y + h - e], [x + w - e, y + e]], c(0.74));
-  quad([[x, y + h], [x + e, y + h - e], [x + w - e, y + h - e], [x + w, y + h]], c(0.6));
+  quad(
+    [
+      [x, y],
+      [x + w, y],
+      [x + w - e, y + e],
+      [x + e, y + e],
+    ],
+    c(1.2),
+  );
+  quad(
+    [
+      [x, y],
+      [x + e, y + e],
+      [x + e, y + h - e],
+      [x, y + h],
+    ],
+    c(1.06),
+  );
+  quad(
+    [
+      [x + w, y],
+      [x + w, y + h],
+      [x + w - e, y + h - e],
+      [x + w - e, y + e],
+    ],
+    c(0.74),
+  );
+  quad(
+    [
+      [x, y + h],
+      [x + e, y + h - e],
+      [x + w - e, y + h - e],
+      [x + w, y + h],
+    ],
+    c(0.6),
+  );
   ctx.restore();
   ctx.strokeStyle = 'rgba(0,0,0,.35)';
   ctx.lineWidth = 1.6;
@@ -411,7 +473,8 @@ export function lightbox(job: Job): Piece {
           { art: back, lift: 26 },
           { art: frame, lift: 0 },
         ],
-        light: (circuits) => glowOf(acrylic, inner, outer, cells, circuits, look.vertical, reach, job.k),
+        light: (circuits) =>
+          glowOf(acrylic, inner, outer, cells, circuits, look.vertical, reach, job.k),
       };
     },
   };

@@ -87,9 +87,7 @@ export function bendLetter(l: Pick<Letter, 'ch' | 'face' | 'adv' | 'mid'>, rim: 
  * Dela Gothic One 一律沿著邊（密的字用中心線會糊在一起）。
  */
 const isFat = (b: TextBlock): boolean =>
-  b.letters.some(
-    (l) => l.face.family === 'Dela Gothic One' || bendLetter(l, false).thick > FAT,
-  );
+  b.letters.some((l) => l.face.family === 'Dela Gothic One' || bendLetter(l, false).thick > FAT);
 
 /** 一組管子：同一盞燈（一個字、圖案、外框…）的全部線段（單位座標） */
 interface Tube {
@@ -99,7 +97,12 @@ interface Tube {
   strokes: Stroke[];
 }
 
-function letterTubes(b: TextBlock, color: Rgb, width: number, lampOf: (i: number) => number): Tube[] {
+function letterTubes(
+  b: TextBlock,
+  color: Rgb,
+  width: number,
+  lampOf: (i: number) => number,
+): Tube[] {
   const rim = isFat(b);
   return b.letters.map((l) => {
     const cos = Math.cos(l.turn);
@@ -127,9 +130,9 @@ function tubeWidth(b: TextBlock): number {
   if (!b.letters.length) return 9;
   const size = Math.sqrt(b.letters[0].sx * b.letters[0].sy);
   const rim = isFat(b);
-  const worst = b.letters
-    .map((l) => bendLetter(l, rim).length)
-    .sort((p, q) => q - p)[Math.floor(b.letters.length * 0.15)];
+  const worst = b.letters.map((l) => bendLetter(l, rim).length).sort((p, q) => q - p)[
+    Math.floor(b.letters.length * 0.15)
+  ];
   return Math.min(0.056, Math.max(0.024, 0.36 / Math.max(1, worst))) * size;
 }
 
@@ -329,7 +332,8 @@ function smash(t: Tube, seed: number): Tube {
       return;
     }
     let total = 0;
-    for (let j = 1; j < p.length; j++) total += Math.hypot(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]);
+    for (let j = 1; j < p.length; j++)
+      total += Math.hypot(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]);
     const a = total * (0.2 + 0.4 * rand(seed, 312, t.lamp * 50 + i));
     const b = a + Math.max(t.width * 2.4, total * (0.12 + 0.2 * rand(seed, 313, i)));
     let walked = 0;
@@ -340,7 +344,10 @@ function smash(t: Tube, seed: number): Tube {
       const d = Math.hypot(bx - ax, by - ay);
       for (const cut of [a, b])
         if (cut > walked && cut <= walked + d) {
-          const q: Pt = [ax + ((bx - ax) * (cut - walked)) / d, ay + ((by - ay) * (cut - walked)) / d];
+          const q: Pt = [
+            ax + ((bx - ax) * (cut - walked)) / d,
+            ay + ((by - ay) * (cut - walked)) / d,
+          ];
           if (cut === a) {
             piece.push(q);
             strokes.push({ points: piece, closed: false });

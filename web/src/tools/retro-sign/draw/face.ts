@@ -2,10 +2,11 @@
  * 招牌面的排法（琺瑯、燈箱、側掛、霓虹、木招牌共用）：圖案、副標、店名、小字各放在哪裡，板子要多大。
  * 店名的字高固定 200 單位，板子跟著字數變長；太長時字先壓窄，再不行才分兩行。
  */
+
+import { makeCanvas } from '@/core/image';
 import { ICONS, type IconId, type Mark } from '../icons';
 import { emLength, fitText, type Letters, shift, type TextBlock, typedRows } from '../text';
-import { type Box, context, type Ctx } from './kit';
-import { makeCanvas } from '@/core/image';
+import { type Box, type Ctx, context } from './kit';
 
 export interface FaceText {
   name: string;

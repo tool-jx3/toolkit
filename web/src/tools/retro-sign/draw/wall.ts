@@ -2,12 +2,13 @@
  * 牆：木板、磁磚、灰泥、磚、鐵捲門、浪板。每一種都逐像素算（花樣＋縫的凹凸＋髒與舊），
  * 尺寸照招牌的單位（店名一個字高 200 單位，大約 30～40 公分）。
  */
-import { rand, grain } from './noise';
-import type { ScenePlan } from '../scene';
+
 import type { Doc, Wall } from '../model';
+import type { ScenePlan } from '../scene';
 import { type Box, clamp01, linear, type PixelRow, ramp, type Sheet, shade, sheet } from './kit';
 import { SKY } from './light';
 import { rustColor } from './metal';
+import { grain, rand } from './noise';
 
 interface WallJob {
   s: Sheet;
@@ -140,7 +141,8 @@ const tile: Pattern = ({ s, seed, age, top, bottom }) => {
           B = 116 * k;
         }
       }
-      const dirt = age * (0.5 * ramp(c[i], 0.5, 1) * (0.3 + 0.7 * down) + 0.45 * down * down * a[i]);
+      const dirt =
+        age * (0.5 * ramp(c[i], 0.5, 1) * (0.3 + 0.7 * down) + 0.45 * down * down * a[i]);
       put(r, i, R + (74 - R) * dirt, G + (66 - G) * dirt, B + (52 - B) * dirt);
     }
   };
@@ -170,7 +172,8 @@ const plaster: Pattern = ({ s, seed, age, top, bottom }) => {
       let G = 194 * rough;
       let B = 168 * rough;
       /* 剝落 */
-      const off = age > 0.42 ? ramp(f[i] + (c[i] - 0.5) * 0.07, 1.16 - 0.46 * age, 1.17 - 0.46 * age) : 0;
+      const off =
+        age > 0.42 ? ramp(f[i] + (c[i] - 0.5) * 0.07, 1.16 - 0.46 * age, 1.17 - 0.46 * age) : 0;
       if (off > 0) {
         const m = 0.72 + 0.2 * c[i] + 0.22 * b[i];
         R += (146 * m - R) * off;

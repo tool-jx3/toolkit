@@ -191,7 +191,9 @@ export const ICONS = {
   tile: {
     name: '麻將牌',
     solid: [
-      { f: 'M24 8L76 8C82 8 85 11 85 17L85 83C85 89 82 92 76 92L24 92C18 92 15 89 15 83L15 17C15 11 18 8 24 8Z' },
+      {
+        f: 'M24 8L76 8C82 8 85 11 85 17L85 83C85 89 82 92 76 92L24 92C18 92 15 89 15 83L15 17C15 11 18 8 24 8Z',
+      },
       { f: box(23, 16, 54, 68), x: true },
       { s: 'M34 34L66 34L66 56L34 56Z', w: 6 },
       { s: 'M50 22L50 78', w: 6 },
@@ -336,8 +338,7 @@ export function pathLines(d: string, segments = 10): Line[] {
     }
     if (!line) continue;
     const [x0, y0] = line.points[line.points.length - 1];
-    if (op === 'L')
-      for (let i = 0; i + 1 < v.length; i += 2) line.points.push([v[i], v[i + 1]]);
+    if (op === 'L') for (let i = 0; i + 1 < v.length; i += 2) line.points.push([v[i], v[i + 1]]);
     else
       for (let i = 1; i <= segments; i++) {
         const t = i / segments;

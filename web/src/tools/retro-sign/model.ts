@@ -18,16 +18,7 @@ export const KINDS = [
 export type Kind = (typeof KINDS)[number];
 
 /** 舊的痕跡：每種招牌只有其中幾種（WEAR_OF） */
-export const WEARS = [
-  'rust',
-  'chip',
-  'yellow',
-  'fade',
-  'crack',
-  'stain',
-  'patch',
-  'hole',
-] as const;
+export const WEARS = ['rust', 'chip', 'yellow', 'fade', 'crack', 'stain', 'patch', 'hole'] as const;
 export type Wear = (typeof WEARS)[number];
 
 export const TIMES = ['day', 'dusk', 'night'] as const;

@@ -14,8 +14,8 @@ import {
   inset,
   linear,
   lumaOf,
-  ramp,
   type Rgb,
+  ramp,
   rgbCss,
   type Sheet,
   sheet,
@@ -79,7 +79,12 @@ function planLanterns(job: Job): Plan {
               drawIcon(
                 s.ctx,
                 icon,
-                { x: x + (w - size * 0.86) / 2, y: box.y + (h - size * 0.86) / 2, w: size * 0.86, h: size * 0.86 },
+                {
+                  x: x + (w - size * 0.86) / 2,
+                  y: box.y + (h - size * 0.86) / 2,
+                  w: size * 0.86,
+                  h: size * 0.86,
+                },
                 ink,
                 s.k,
               );
@@ -234,14 +239,18 @@ function roll(job: Job, p: Paper, n: number): Rolled {
         B += (B * 0.5 + 4 - B) * m;
       }
       if (stain > 0) {
-        const m = stain * (0.42 * ramp(n3[i], 0.6, 0.95) + 0.36 * ramp(t, 0.7, 1) * n1[i] + 0.2 * rib);
+        const m =
+          stain * (0.42 * ramp(n3[i], 0.6, 0.95) + 0.36 * ramp(t, 0.7, 1) * n1[i] + 0.2 * rib);
         R += (74 - R) * m;
         G += (56 - G) * m;
         B += (36 - B) * m;
       }
       /* 不亮：外面來的光，左上亮 */
       const lit =
-        0.5 + 0.5 * clamp01(nz * 0.86 - cu * 0.34 - tilt * 0.3) + 0.08 * (n1[i] - 0.5) + 0.05 * (n2[i] - 0.5);
+        0.5 +
+        0.5 * clamp01(nz * 0.86 - cu * 0.34 - tilt * 0.3) +
+        0.08 * (n1[i] - 0.5) +
+        0.05 * (n2[i] - 0.5);
       const f = lit * (1 - 0.34 * rib);
       let cr = R * f;
       let cg = G * f;
@@ -356,7 +365,13 @@ export function lantern(job: Job): Piece {
       const cold = sheet(plan.bounds, job.k);
       const { ctx } = cold;
       for (const r of rolled)
-        ctx.drawImage(r.cold.canvas, r.cold.px / job.k, r.cold.py / job.k, r.cold.w / job.k, r.cold.h / job.k);
+        ctx.drawImage(
+          r.cold.canvas,
+          r.cold.px / job.k,
+          r.cold.py / job.k,
+          r.cold.w / job.k,
+          r.cold.h / job.k,
+        );
       const fittings = sheet(plan.bounds, job.k);
       const f = fittings.ctx;
       if (plan.line) {
@@ -372,7 +387,12 @@ export function lantern(job: Job): Piece {
       }
       for (const p of plan.papers) {
         const first = p.box.y === 0;
-        drawRings(job, fittings, p, first ? (plan.line ? plan.line.y + 6 : plan.bounds.y + 12) : p.box.y - TOP - FOOT - 30);
+        drawRings(
+          job,
+          fittings,
+          p,
+          first ? (plan.line ? plan.line.y + 6 : plan.bounds.y + 12) : p.box.y - TOP - FOOT - 30,
+        );
       }
       if (!plan.line) {
         /* 牆上的鐵鉤 */
@@ -402,7 +422,13 @@ export function lantern(job: Job): Piece {
             if (!mine.length) continue;
             const hot = sheet(plan.bounds, job.k);
             for (const r of mine)
-              hot.ctx.drawImage(r.hot.canvas, r.hot.px / job.k, r.hot.py / job.k, r.hot.w / job.k, r.hot.h / job.k);
+              hot.ctx.drawImage(
+                r.hot.canvas,
+                r.hot.px / job.k,
+                r.hot.py / job.k,
+                r.hot.w / job.k,
+                r.hot.h / job.k,
+              );
             lits.push({ circuit: c.id, art: hot });
             halos.push({
               circuit: c.id,
@@ -424,4 +450,3 @@ export function lantern(job: Job): Piece {
     },
   };
 }
-

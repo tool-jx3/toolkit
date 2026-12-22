@@ -3,12 +3,12 @@
  * 壁座用螺栓鎖在牆上，上下兩根鐵臂夾著招牌，上面一根斜撐拉住前端。
  */
 import type { Colors } from '../model';
-import { drawPlate, plateLayout, type PlateLook } from './enamel';
+import { drawPlate, type PlateLook, plateLayout } from './enamel';
 import type { Job, Part, Piece } from './job';
 import { type Box, fillBox, hexRgb, inset, linear, rgbCss, type Sheet, sheet, stamp } from './kit';
 import {
-  acrylicLayout,
   type AcrylicLook,
+  acrylicLayout,
   backlight,
   boxHalos,
   drawAcrylic,

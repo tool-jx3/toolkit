@@ -31,7 +31,8 @@ export function starCrack(seed: number, id: number, origin: Pt, long: number, ar
       line.push([x, y]);
       /* 岔出一小段 */
       if (i > 0 && rand(seed, id, n + 800) < 0.17) {
-        const side = dir + (rand(seed, id, n + 900) < 0.5 ? 1 : -1) * (0.35 + 0.4 * rand(seed, id, n + 940));
+        const side =
+          dir + (rand(seed, id, n + 900) < 0.5 ? 1 : -1) * (0.35 + 0.4 * rand(seed, id, n + 940));
         const l = q * (0.9 + 1.6 * rand(seed, id, n + 950));
         branches.push([
           [x, y],
@@ -78,5 +79,7 @@ export function gapPath(ctx: Ctx, c: Crack): void {
 /** 框裡的一點（避開正中間） */
 export const spotIn = (b: Box, seed: number, id: number): Pt => [
   b.x + b.w * (0.08 + 0.84 * rand(seed, id, 2)),
-  b.y + b.h * (rand(seed, id, 4) < 0.5 ? 0.08 + 0.24 * rand(seed, id, 3) : 0.7 + 0.22 * rand(seed, id, 3)),
+  b.y +
+    b.h *
+      (rand(seed, id, 4) < 0.5 ? 0.08 + 0.24 * rand(seed, id, 3) : 0.7 + 0.22 * rand(seed, id, 3)),
 ];

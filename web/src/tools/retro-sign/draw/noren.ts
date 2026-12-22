@@ -11,6 +11,7 @@ import {
   type TextBlock,
   typedRows,
 } from '../text';
+import { drawPatches, type Patch, patchesIn } from './cloth';
 import { drawIcon } from './face';
 import type { Job, Piece } from './job';
 import {
@@ -27,7 +28,6 @@ import {
   stamp,
 } from './kit';
 import { grain, rand } from './noise';
-import { drawPatches, type Patch, patchesIn } from './cloth';
 
 const POLE = 27;
 /** 竿子到布的上緣 */
@@ -52,7 +52,8 @@ function planCloth(job: Job): Plan {
   const typed = typedRows(job.text.name || '　');
   const longest = Math.max(1, ...typed.map((t) => Array.from(t.replace(/\s/g, '')).length));
   const icon = job.text.icon !== 'none';
-  const rows = typed.length > 1 ? typed : longest + (icon ? 1 : 0) > 9 ? splitRows(typed[0], 2) : typed;
+  const rows =
+    typed.length > 1 ? typed : longest + (icon ? 1 : 0) > 9 ? splitRows(typed[0], 2) : typed;
   const perRow = Math.max(1, ...rows.map((t) => Array.from(t.replace(/\s/g, '')).length));
   const cells = perRow + (icon ? 1 : 0);
   const cell = cells <= 2 ? 300 : 236;
@@ -90,9 +91,7 @@ function planCloth(job: Job): Plan {
     icon: icon
       ? { x: (step - iconSize) / 2, y: top + (block - iconSize) / 2, w: iconSize, h: iconSize }
       : null,
-    sub: sub
-      ? shift(fitText(sub, job.small, w * 0.6, 48, { rows: 1, air: 1 }), w * 0.2, 40)
-      : null,
+    sub: sub ? shift(fitText(sub, job.small, w * 0.6, 48, { rows: 1, air: 1 }), w * 0.2, 40) : null,
     notes: notes.map((n, i) =>
       shift(
         fitText(n, job.small, w * 0.8, 38, { rows: 1, air: 0.8 }),
@@ -314,7 +313,9 @@ export function noren(job: Job): Piece {
           /* 褪色：皺摺凸起來的地方和上半部曬得多 */
           if (fade > 0) {
             const m =
-              fade * clamp01(0.2 + 0.34 * n2[i] + 0.2 * slope + 0.16 * (1 - t)) * (light ? 0.5 : 0.92);
+              fade *
+              clamp01(0.2 + 0.34 * n2[i] + 0.2 * slope + 0.16 * (1 - t)) *
+              (light ? 0.5 : 0.92);
             R += (188 - R) * m * 0.72;
             G += (182 - G) * m * 0.72;
             B += (166 - B) * m * 0.72;
@@ -344,7 +345,10 @@ export function noren(job: Job): Piece {
       const cloth = s;
       const loops = drawLoops(job, p.w, p.cloths);
       const pole = drawPole(job, p.w);
-      const all = sheet({ x: -OVER, y: -HANG - POLE, w: p.w + OVER * 2, h: p.h + HANG + POLE + swing }, k);
+      const all = sheet(
+        { x: -OVER, y: -HANG - POLE, w: p.w + OVER * 2, h: p.h + HANG + POLE + swing },
+        k,
+      );
       stamp(all, pole);
       stamp(all, loops);
       stamp(all, cloth);

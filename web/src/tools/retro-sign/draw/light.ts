@@ -48,18 +48,11 @@ export const HOURS: Record<Time, Hour> = {
 /** 把環境光塗滿 area */
 export function fillAmbient(ctx: Ctx, area: Box, time: Time): void {
   const h = HOURS[time];
-  ctx.fillStyle = linear(
-    ctx,
-    area.x,
-    area.y,
-    area.x + area.w * 0.85,
-    area.y + area.h,
-    [
-      [0, h.from],
-      [0.5, h.mid],
-      [1, h.to],
-    ],
-  );
+  ctx.fillStyle = linear(ctx, area.x, area.y, area.x + area.w * 0.85, area.y + area.h, [
+    [0, h.from],
+    [0.5, h.mid],
+    [1, h.to],
+  ]);
   ctx.fillRect(area.x - 2, area.y - 2, area.w + 4, area.h + 4);
 }
 

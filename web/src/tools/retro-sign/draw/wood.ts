@@ -117,11 +117,14 @@ export function wood(job: Job): Piece {
       const across = vertical ? inner.w : inner.h;
       const planks = Math.max(1, Math.round(across / 250));
       const plank = across / planks;
-      const knots = Array.from({ length: Math.round((inner.w * inner.h) / 260000) + 1 }, (_, i) => ({
-        u: rand(seed, 211, i) * (vertical ? inner.h : inner.w),
-        v: rand(seed, 212, i) * across,
-        r: 9 + 12 * rand(seed, 213, i),
-      }));
+      const knots = Array.from(
+        { length: Math.round((inner.w * inner.h) / 260000) + 1 },
+        (_, i) => ({
+          u: rand(seed, 211, i) * (vertical ? inner.h : inner.w),
+          v: rand(seed, 212, i) * across,
+          r: 9 + 12 * rand(seed, 213, i),
+        }),
+      );
 
       const wave = grain(seed, 221, { size: 360, sx: 5 });
       const fibre = grain(seed, 222, { size: 4.5, sx: 46 });
@@ -235,7 +238,8 @@ export function wood(job: Job): Piece {
               G *= q;
               B *= q;
             } else if (!edge && e < 9) {
-              const lit = Math.min(x - box.x, r.y - box.y) < Math.min(box.x + box.w - x, box.y + box.h - r.y);
+              const lit =
+                Math.min(x - box.x, r.y - box.y) < Math.min(box.x + box.w - x, box.y + box.h - r.y);
               const q = lit ? 1.24 : 0.62;
               R *= q;
               G *= q;

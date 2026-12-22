@@ -76,37 +76,23 @@ const data = (): Float32Array => {
   return tile;
 };
 
-/** 一列的取樣：n 個值寫進 out，從 (u, v) 開始、每格走 (du, dv)（雜訊圖的座標，超出就接續） */
-export function noiseRow(
-  out: Float32Array,
-  n: number,
-  u: number,
-  v: number,
-  du: number,
-  dv = 0,
-): void {
+/** 一列的取樣：n 個值寫進 out，從 (u, v) 開始、每格往右走 du（雜訊圖的座標，超出就接續） */
+export function noiseRow(out: Float32Array, n: number, u: number, v: number, du: number): void {
   const t = data();
+  const iy = Math.floor(v);
+  const fy = v - iy;
+  const r0 = (iy & MASK) << 10;
+  const r1 = ((iy + 1) & MASK) << 10;
   for (let i = 0; i < n; i++) {
     const x = u + du * i;
-    const y = v + dv * i;
     const ix = Math.floor(x);
-    const iy = Math.floor(y);
     const fx = x - ix;
-    const fy = y - iy;
     const x0 = ix & MASK;
     const x1 = (ix + 1) & MASK;
-    const r0 = (iy & MASK) << 10;
-    const r1 = ((iy + 1) & MASK) << 10;
     const a = t[r0 + x0] + (t[r0 + x1] - t[r0 + x0]) * fx;
     const b = t[r1 + x0] + (t[r1 + x1] - t[r1 + x0]) * fx;
     out[i] = a + (b - a) * fy;
   }
-}
-
-export function noiseAt(u: number, v: number): number {
-  const one = new Float32Array(1);
-  noiseRow(one, 1, u, v, 0);
-  return one[0];
 }
 
 /** 一組雜訊的設定：size＝最大的團塊大約幾個單位；sx、sy＝往那個方向拉長幾倍 */
@@ -118,21 +104,19 @@ export interface Grain {
 
 /**
  * 依種子取一組雜訊：回傳「填一列」的函式。x0、y 是單位座標，step 是每個像素幾單位。
- * 不同的 id 取雜訊圖上不同的位置（也可能轉 90°），彼此看不出關係。
+ * 不同的 id 取雜訊圖上不同的位置（也可能左右、上下反過來），彼此看不出關係。
  */
 export function grain(seed: number, id: number, { size, sx = 1, sy = 1 }: Grain) {
   const ou = hashUnit(seed, id, 11) * TILE;
   const ov = hashUnit(seed, id, 12) * TILE;
-  const turn = hashUnit(seed, id, 13) < 0.5;
+  const fu = hashUnit(seed, id, 13) < 0.5 ? -1 : 1;
+  const fv = hashUnit(seed, id, 14) < 0.5 ? -1 : 1;
   /* 雜訊圖最低一層的團塊約 128 格 */
   const s = 128 / size;
-  return (out: Float32Array, n: number, x0: number, y: number, step: number): void => {
-    const u = (x0 * s) / sx;
-    const v = (y * s) / sy;
-    const d = (step * s) / sx;
-    if (turn) noiseRow(out, n, ou + v, ov + u, 0, d);
-    else noiseRow(out, n, ou + u, ov + v, d, 0);
-  };
+  const ku = (fu * s) / sx;
+  const kv = (fv * s) / sy;
+  return (out: Float32Array, n: number, x0: number, y: number, step: number): void =>
+    noiseRow(out, n, ou + x0 * ku, ov + y * kv, step * ku);
 }
 
 /** 種子的亂數：同一個 id 每次一樣 */

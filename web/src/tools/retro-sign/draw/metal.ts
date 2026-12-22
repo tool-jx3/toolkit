@@ -71,10 +71,11 @@ function rustTable(): Float32Array {
   return rustLut;
 }
 
-const near = (d: number, r: number): number => 1 / (1 + (d / r) * (d / r));
+/** 離得越遠越小（d2、r2 是距離與半徑的平方） */
+const near = (d2: number, r2: number): number => 1 / (1 + d2 / r2);
 
 /** 掉瓷的範圍（0～1，和圖層一樣大） */
-function chipMap(s: Sheet, w: MetalWear): Float32Array {
+function chipMap(s: Sheet, w: MetalWear): Float32Array<ArrayBuffer> {
   const { box: b, radius, seed, chip } = w;
   const out = new Float32Array(s.w * s.h);
   if (chip <= 0) return out;
@@ -88,15 +89,16 @@ function chipMap(s: Sheet, w: MetalWear): Float32Array {
     [b.x + b.w, b.y],
     [b.x + b.w, b.y + b.h],
     [b.x, b.y + b.h],
-  ].map(([x, y], i) => ({ x, y, p: 0.35 + 0.85 * rand(seed, 23, i) ** 1.5 }));
+  ].map(([x, y], i) => ({ x, y, dy2: 0, p: 0.35 + 0.85 * rand(seed, 23, i) ** 1.5 }));
   /* 被石頭砸過的地方 */
   const hits = Array.from({ length: 3 + Math.round(chip * 9) }, (_, i) => ({
     x: b.x + b.w * (0.04 + 0.92 * rand(seed, 24, i)),
     y: b.y + b.h * (0.04 + 0.92 * rand(seed, 25, i)),
     r: (6 + 17 * rand(seed, 26, i) ** 2) * (0.7 + chip * 1.1),
     p: 0.55 + 0.45 * rand(seed, 27, i),
+    dy2: 0,
   }));
-  const holes = w.holes.map((h, i) => ({ ...h, p: 0.7 + 0.5 * rand(seed, 28, i) }));
+  const holes = w.holes.map((h, i) => ({ ...h, dy2: 0, p: 0.7 + 0.5 * rand(seed, 28, i) }));
   const edgeR = 5 + chip * 22;
   const cornerR = 20 + chip * 74;
   const holeR = 6 + chip * 30;
@@ -107,24 +109,32 @@ function chipMap(s: Sheet, w: MetalWear): Float32Array {
     const x0 = (s.px + 0.5) * step;
     coarse(n1, s.w, x0, y, step);
     fine(n2, s.w, x0, y, step);
+    /* 這一列用得到的（太遠的不影響結果） */
     const live = hits.filter((h) => Math.abs(h.y - y) < h.r * 3);
+    const close = holes.filter((h) => Math.abs(h.y - y) < holeR * 5);
+    for (const list of [corners, live, close]) for (const c of list) c.dy2 = (y - c.y) ** 2;
     for (let i = 0; i < s.w; i++) {
       const x = x0 + i * step;
       const d = edgeDistance(b, radius, x, y);
       if (d < -1) continue;
-      let p = 0.62 * near(d, edgeR);
-      for (const c of corners) {
-        const q = c.p * near(Math.hypot(x - c.x, y - c.y), cornerR);
+      let p = 0.62 * near(d * d, edgeR * edgeR);
+      for (let j = 0; j < 4; j++) {
+        const c = corners[j];
+        const dx = x - c.x;
+        const q = c.p * near(dx * dx + c.dy2, cornerR * cornerR);
         if (q > p) p = q;
       }
-      for (const h of holes) {
-        const q = h.p * near(Math.max(0, Math.hypot(x - h.x, y - h.y) - h.r), holeR);
-        if (q > p) p = q;
-      }
-      for (const h of live) {
+      for (let j = 0; j < close.length; j++) {
+        const h = close[j];
         const dx = x - h.x;
-        const dy = y - h.y;
-        const q = h.p * near(Math.hypot(dx, dy), h.r);
+        const e = Math.sqrt(dx * dx + h.dy2) - h.r;
+        const q = e > 0 ? h.p * near(e * e, holeR * holeR) : h.p;
+        if (q > p) p = q;
+      }
+      for (let j = 0; j < live.length; j++) {
+        const h = live[j];
+        const dx = x - h.x;
+        const q = h.p * near(dx * dx + h.dy2, h.r * h.r);
         if (q > p) p = q;
       }
       const v = p + (n1[i] - 0.5) * (0.42 + chip * 0.36) + (n2[i] - 0.5) * 0.26;
@@ -174,7 +184,7 @@ function bleed(chip: Float32Array, s: Sheet, w: MetalWear): Soft {
 
 /** 把老化畫進圖層（圖層已經畫好全新的板子） */
 export function weatherMetal(s: Sheet, w: MetalWear): void {
-  const { box: b, radius, seed } = w;
+  const { box: b, seed } = w;
   const enamel = w.coat === 'enamel';
   const chip = chipMap(s, w);
   const stainMap = w.rust > 0 ? bleed(chip, s, w) : null;
@@ -273,7 +283,6 @@ export function weatherMetal(s: Sheet, w: MetalWear): void {
       data[p + 2] = B;
     }
   });
-  void radius;
 }
 
 /** 釘孔、鉚釘、螺絲頭 */
@@ -289,7 +298,8 @@ export function drawBolt(
   const tone = rustColor(0.35 + 0.35 * rand(seed, 51, Math.round(x)));
   const steel: Rgb = [178, 172, 160];
   const c = mixRgb(steel, tone, clamp01(rust * 1.5));
-  const css = (f: number) => `rgb(${c.map((v) => Math.round(clamp01((v * f) / 255) * 255)).join()})`;
+  const css = (f: number) =>
+    `rgb(${c.map((v) => Math.round(clamp01((v * f) / 255) * 255)).join()})`;
   const disc = (cx: number, cy: number, q: number, fill: string | CanvasGradient) => {
     ctx.beginPath();
     ctx.arc(cx, cy, q, 0, Math.PI * 2);

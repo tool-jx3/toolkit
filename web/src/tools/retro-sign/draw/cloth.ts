@@ -36,7 +36,9 @@ export function drawPatches(s: Sheet, list: readonly Patch[], ground: string, se
     ctx.save();
     ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
     ctx.rotate(p.turn);
-    const c = g.map((v, j) => Math.min(255, v * p.tone + (p.tone > 1 ? 14 : 0) + (j === 2 ? -4 : 0)));
+    const c = g.map((v, j) =>
+      Math.min(255, v * p.tone + (p.tone > 1 ? 14 : 0) + (j === 2 ? -4 : 0)),
+    );
     ctx.fillStyle = 'rgba(0,0,0,.3)';
     ctx.fillRect(-p.w / 2 + 2, -p.h / 2 + 3, p.w, p.h);
     ctx.fillStyle = rgbCss(c);

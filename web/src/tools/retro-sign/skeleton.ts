@@ -105,7 +105,8 @@ interface Edge {
 
 const lengthOf = (p: readonly Pt[]): number => {
   let sum = 0;
-  for (let i = 1; i < p.length; i++) sum += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
+  for (let i = 1; i < p.length; i++)
+    sum += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
   return sum;
 };
 
@@ -442,7 +443,8 @@ export function rimOf({ data, w, h }: Bitmap, t: number): Bitmap {
     for (let x = w - 1; x >= 0; x--) {
       const i = y * w + x;
       if (!data[i]) continue;
-      const near = x < w - 1 && y < h - 1 ? Math.min(far[i + 1], far[i + w], far[i + w + 1]) + 1 : 1;
+      const near =
+        x < w - 1 && y < h - 1 ? Math.min(far[i + 1], far[i + w], far[i + w + 1]) + 1 : 1;
       if (near < far[i]) far[i] = near;
     }
   const out = new Uint8Array(w * h);
