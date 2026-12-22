@@ -239,6 +239,11 @@ export interface FontSubsetCssOptions {
   timeoutMs?: number;
   /** 每批幾個字（預設 200） */
   batch?: number;
+  /**
+   * 子集也放半形空白（預設 false：照舊不放）。瀏覽器用「第一個含空白的字型」的度量決定行高與基線，
+   * 所以沒有空白時排版會和直接載入 Google Fonts 差幾 px；要和畫面一致的輸出給 true（直播畫面包 2026-12-22）。
+   */
+  space?: boolean;
 }
 
 /**
@@ -250,13 +255,14 @@ export interface FontSubsetCssOptions {
 export async function googleFontSubsetCss(
   family: string,
   charsByWeight: ReadonlyMap<number, Iterable<string>>,
-  { timeoutMs = 12000, batch = 200 }: FontSubsetCssOptions = {},
+  { timeoutMs = 12000, batch = 200, space = false }: FontSubsetCssOptions = {},
 ): Promise<string | null> {
   const name = family.replace(/["\\]/g, '');
   const work = (async () => {
     const rules: string[] = [];
     for (const [weight, set] of charsByWeight) {
       const list = [...new Set(set)].filter((c) => c.trim());
+      if (space && list.length) list.unshift(' ');
       for (let i = 0; i < list.length; i += Math.max(1, batch)) {
         const part = list.slice(i, i + Math.max(1, batch));
         const files = await fetchGoogleFontSubset(family, weight, part.join(''), {

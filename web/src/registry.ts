@@ -1243,6 +1243,18 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'KIIN／ふたりの異時図', url: 'https://kiin.booth.pm/items/9362382' },
   },
+  {
+    id: 'stream-pack',
+    name: '直播畫面包產生器',
+    summary:
+      '填一次團名、劇本、GM 與 PL 名單，做出一整套風格一致的直播畫面：開場倒數、休息、結尾、跑團中（透明的鏡頭框、名牌、聊天區、話題條、時鐘）、雜談；古書、深海、終端機、調查檔案等 9 種風格與主色。匯出 OBS 的場景群組，匯入一次五個場景全部建好，也能複製瀏覽器來源的網址、下載離線包與 PNG，還能一起放上聊天視窗與 Discord 通話立繪。',
+    group: 'G4',
+    status: 'next',
+    inspiration: {
+      name: 'z00mggwp/obs-overlay-wizard',
+      url: 'https://github.com/z00mggwp/obs-overlay-wizard',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
