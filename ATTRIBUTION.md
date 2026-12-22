@@ -321,6 +321,20 @@
 
 `era-map-puzzle`（雙時代地圖謎題）照新工具引入流程直接在新框架做（2026-12-13，使用者上傳後說「加入這個」，選「新工具，三批全做」；三批都驗證完，2026-12-13 上線）：參考 KIIN 的「ふたりの異時図（Dual Atlas）」（[BOOTH 商品頁](https://kiin.booth.pm/items/9362382)；使用者上傳的 LITE v1.2.6，單一 HTML）。檔內沒有任何授權或規約，照本站對 KIIN 工具一貫的處理視同未授權，只參考功能、互動流程、演算法與數值——路線（答案的每一位輪流放在 A、B 的牌上、其他牌寫假的數字與不指向自己的「下一個」、重新洗牌一定換）、照名字實際解一遍的檢算與錯誤、提醒的條件、牌與整張地圖的尺寸、配合圖片排列、吸附原位的距離、復原步數照原作（原作只在 Playwright 的瀏覽器裡用 `file://` 開、只用 LITE 開放的功能比對過，規格 3.3、3.6）。程式照本站的結構改寫；範例的故事、房間名與痕跡（3 個，房間名避開原作範例的房間）、地圖下方的玩法、提示句與 GM 台本的段落（說法、句數、順序都本站自己編排）、介面文字、三種內建平面圖的格局與畫法（洋樓、學校、車站）、6 個紋章（鑰匙、鈴鐺、王冠、船錨、羽毛、蠟燭）、沙漏、三組紙的配色與名稱都是本站自己做的；原作的範例文字、平面圖、紋章圖、logo、配色、CSS 與系列工具的連結不用。原作 PRO 才有的全尺寸、沒有浮水印的輸出照本站慣例開放。第二批（2026-12-13）的玩家 HTML、號碼鎖（瀏覽器內建的 Web Crypto，數值照原作；只是演出，不是保密）、帶團進行的診斷（判斷順序照原作）、兩圖比較與對照頁同樣只參考功能與數值：程式照本站的結構寫，6 種開鎖演出的畫面與動畫、HTML 的版面、介面與說明文字、演出範例都是本站自己做的，原作 PL 用 HTML 的 CSS、演出動畫與文字都不用。第三批（2026-12-13）的紙質與老化、跨時代的記號、UV 隱形墨水同樣只參考種類與概念：畫法都是本站自己的（handout-maker 原本的紙質、老化、UV 畫法搬進 `core/` 共用，handout-maker 的輸出不變）；CCFOLIA 每人一個房間在原作的檔裡沒有程式，由本站自己設計，只用本站驗證過的欄位值；從間取り圖產生器帶兩張圖過來是本站的功能。
 
+`cipher-maker` 照新工具引入流程直接在新框架做（2026-12-22，使用者從候選清單選「都加入」）：摩斯、點字、豬圈、旗語、信號旗、電話按鍵的對照，凱撒、維吉尼亞、Autokey 的規則參考 [puzztool/puzzle-lib](https://github.com/puzztool/puzzle-lib)（commit `9bf1686`，MIT）與 [puzztool/puzztool](https://github.com/puzztool/puzztool)（commit `aec640b`，MIT）改寫，授權全文在 `UPSTREAM_LICENSE`；中文電碼整理自 Unicode 的 Unihan 資料（Unicode License V3）。符號的圖是本站自己畫的。
+
+`jigsaw` 同一批（2026-12-22）：分片、凸榫與幾何檢查的流程參考 [weevilgenius/puzzle-generator](https://github.com/weevilgenius/puzzle-generator)（commit `85479f4`，MIT，授權全文在 `UPSTREAM_LICENSE`），切割與玩家拼的畫面由本站自己寫。
+
+`metro-map` 同一批（2026-12-22）：功能與操作參考 [fibo3090-code/transit-diagram-studio](https://github.com/fibo3090-code/transit-diagram-studio)（commit `bfdf7a5`，MIT）與 [tnf-inc/metro-map-maker](https://github.com/tnf-inc/metro-map-maker)（commit `da37890`，MIT），授權全文在 `UPSTREAM_LICENSE`；走線、並排與站名避讓的演算法由本站自己寫。
+
+`voice-fx` 同一批（2026-12-22）：效果的種類與數值範圍參考 [Inkesk-Dozing/Awaaz](https://github.com/Inkesk-Dozing/Awaaz)（commit `7c79064`，Apache-2.0，授權全文在 `UPSTREAM_LICENSE`）改寫成離線處理。沒有使用它打包的 Rubber Band（GPL）與 soundtouchjs（LGPL），變調由本站自己寫。
+
+`beam-puzzle` 同一批（2026-12-22）：點子來自 [jl9937/ttrpg-mirror-puzzle-generator](https://github.com/jl9937/ttrpg-mirror-puzzle-generator)（commit `6bd4124`，沒有授權條款：只參考功能）。出題的演算法、圖案與文字全部由本站自己做。
+
+`star-map` 同一批（2026-12-22）：功能與編輯方式參考 [satoru-suzukii/swn-sector-forge](https://github.com/satoru-suzukii/swn-sector-forge)（commit `83062e8`，MIT，授權全文在 `UPSTREAM_LICENSE`）。沒有沿用 Stars Without Number 的規則內容與原作的字表；星、行星、勢力與傳聞的文字全部由本站自己寫。
+
+`clue-map` 的 360 度場景（2026-12-22）參考 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（commit `a5def8b`，MIT，授權全文在 `UPSTREAM_LICENSE`）：等距柱狀圖投影到畫面、熱點換算位置的做法參考它改寫，其他由本站自己寫，內建的地下室也是本站畫的。
+
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 
 `anime-rig` 參考 852wa/Anime2.5DRig（MIT，原作 commit `7ddbd99`，授權全文在通知檔）的程式改寫：自動綁定、物理與繪製的演算法和數值照原作，舊版與新版拿同一個 PSD 綁定的結果相同（單元測試並排比對過）。原作的範例 PSD（圖畫權利屬於各自的作者）不收，測試用的 PSD 由程式自己畫；原作需要本機 Python 中繼伺服器的 OBS 連動不移植，改成綠幕背景與透明影片的說明。臉部追蹤用 npm 的 @mediapipe/tasks-vision（Apache-2.0）；特徵點模型 `face_landmarker.task`（Apache-2.0，約 3.8 MB）**不在本 repo**：使用者第一次開攝影機追蹤時，瀏覽器從 Google 的 MediaPipe 官方模型網址下載，驗證 SHA-256 後存在瀏覽器裡。2026-10 起相容 [shitagaki-lab/see-through](https://github.com/shitagaki-lab/see-through)（Apache-2.0）從單張插圖拆出來的 PSD：只照它的輸出格式（圖層名稱、左右分割、深度 PSD 與 `.psd.json`）對應，沒有使用它的程式或模型；測試用的 see-through 風格 PSD 由程式合成。
