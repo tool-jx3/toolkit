@@ -3,6 +3,7 @@
  * 群組只有一個工具時不顯示。已上線的頁面只列已上線的工具（`groupTabTools`）。
  * 分頁永遠只佔一行：放不下時整列橫向捲動（觸控可滑、鍵盤 Tab 聚焦時自動捲到），開頁時目前的分頁捲進可見範圍。
  * 還有分頁藏在左右兩端外時，那一端淡出（提示可以捲動）；捲到底的那一端不淡出。
+ * 最後一個分頁的字整個看得到、只有右邊的內距在外面時也不淡出（不然它的最後一個字會被淡掉）。
  * 開頁捲動時左端對齊到一個完整的分頁（2026-12-13 介面質感第二批）：淡出的範圍裡只剩分頁之間的空白，
  * 不會露出前一個分頁的半個字；目前的分頁在最後幾個時，分頁列尾端補一段空白讓它捲得到。
  */
@@ -88,6 +89,13 @@ function measureTabs(nav: HTMLElement): { tabs: TabBox[]; current: number } {
   return { tabs, current: links.findIndex((a) => a.getAttribute('aria-current') === 'page') };
 }
 
+/** 最後一個分頁的字有沒有超出分頁列的右端（只有內距超出時不算） */
+function lastTextHidden(nav: HTMLElement): boolean {
+  const { tabs } = measureTabs(nav);
+  const last = tabs[tabs.length - 1];
+  return !!last && last.left + last.width - last.padRight > nav.scrollLeft + nav.clientWidth;
+}
+
 /** 淡出的寬度（px） */
 function fadePx(): number {
   return FADE_REM * (Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
@@ -127,7 +135,7 @@ export function GroupTabs({ toolId, tools, className }: GroupTabsProps) {
     const update = () => {
       const max = nav.scrollWidth - nav.clientWidth;
       const left = nav.scrollLeft > 1;
-      const right = nav.scrollLeft < max - 1;
+      const right = nav.scrollLeft < max - 1 && lastTextHidden(nav);
       setEdges((e) => (e.left === left && e.right === right ? e : { left, right }));
     };
     /*
