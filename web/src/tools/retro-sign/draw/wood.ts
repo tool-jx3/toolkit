@@ -306,7 +306,7 @@ export function wood(job: Job): Piece {
               cb = bb + (cb - bb) * keep;
               if (carved) {
                 /* 刻進去：左上的刀口擋住光，右下的斜面受光 */
-                const depth = 1 - 0.66 * (1 - soft[i]);
+                const depth = 1 - 0.52 * (1 - soft[i]);
                 const lip = 1 + 0.2 * clamp01(soft[i] - 0.8) * 2;
                 cr *= depth * lip;
                 cg *= depth * lip;

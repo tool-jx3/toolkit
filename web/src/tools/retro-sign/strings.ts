@@ -146,7 +146,7 @@ export const S = {
     spot: '上照的燈',
     spotHint: '招牌上面加一盞燈，黃昏與晚上會亮。',
     spotOff: '會發光的招牌不用上照的燈。',
-    spotMissing: '這種招牌不會發光，現在只有路燈的光。',
+    spotMissing: '這種招牌自己不會發光，黃昏與晚上比較暗。',
     spotTurnOn: '開上照的燈',
     wall: '牆',
     walls: {

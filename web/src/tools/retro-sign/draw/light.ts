@@ -51,9 +51,9 @@ export const HOURS: Record<Time, Hour> = {
  * 有燈的招牌用原來的晚上，對比才夠。
  */
 const ALLEY: Hour = {
-  from: 'rgb(190,172,150)',
-  mid: 'rgb(138,133,141)',
-  to: 'rgb(92,97,122)',
+  from: 'rgb(202,183,159)',
+  mid: 'rgb(149,143,150)',
+  to: 'rgb(100,105,130)',
   shadow: 0.42,
   dx: 1.2,
   dy: 1,

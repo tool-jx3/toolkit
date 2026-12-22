@@ -35,6 +35,7 @@ import {
   useView,
 } from './store';
 import { S } from './strings';
+import { faceOf } from './text';
 import { WearTab } from './WearTab';
 import { WordsTab } from './WordsTab';
 
@@ -87,6 +88,11 @@ function useTestHook() {
       plan: () => {
         const s = sceneNow();
         return s && { area: s.plan.area, unit: s.plan.unit, bounds: s.plan.piece.bounds };
+      },
+      /** 店名的每個字現在用哪個字型畫（沒有字型可以畫時空的） */
+      faces: () => {
+        const l = sceneNow()?.plan.name;
+        return l && Array.from(docNow().name.replace(/\s/g, ''), (c) => faceOf(l, c)?.family ?? '');
       },
     };
     return () => {

@@ -211,6 +211,45 @@ test.describe('字型', () => {
     expect(errors).toEqual([]);
   });
 
+  test('霓虹的筆畫太密時換成粉圓體彎並說明；Yuji Boku 說明英數用哪個字型', async ({ page }) => {
+    /* 每個字型都給同一個檔案：看的是有沒有換、有沒有說 */
+    const cubic = font('cubic-11/Cubic_11.woff2');
+    await page.route(/fonts\.googleapis\.com/, (r) => {
+      const family = /family=([^:&]+)/.exec(r.request().url())?.[1].replaceAll('+', ' ') ?? '';
+      return r.fulfill({
+        status: 200,
+        contentType: 'text/css',
+        body: `@font-face { font-family: '${family}'; font-weight: 100 900; src: url(https://fonts.gstatic.com/x.woff2) format('woff2'); }`,
+      });
+    });
+    await page.route(/fonts\.gstatic\.com/, (r) =>
+      r.fulfill({
+        status: 200,
+        contentType: 'font/woff2',
+        headers: { 'access-control-allow-origin': '*' },
+        body: cubic,
+      }),
+    );
+    const errors = await open(page, { sample: '電影院', fonts: true });
+    await tab(page, '文字');
+    await redrawn(page, () => page.getByTestId('sign-name').fill('一口'));
+    await expect(page.getByTestId('font-note')).toHaveCount(0);
+    const few = await print(page);
+    await redrawn(page, () => page.getByTestId('sign-name').fill('鬱麵龍'));
+    await expect(page.getByTestId('font-note')).toContainText('改照「粉圓體');
+    expect(await print(page)).not.toBe(few);
+    expect(await call<string[]>(page, '(h) => h.faces()')).toEqual(['Huninn', 'Huninn', 'Huninn']);
+
+    const hint = page.getByText('改用同系列的「Yuji Syuku」畫');
+    await expect(hint).toHaveCount(0);
+    await redrawn(page, () => edit(page, `d.kind = 'wood'; d.name = 'BAR月光';`));
+    await expect(hint).toBeVisible();
+    await expect(page.getByTestId('font-note')).toHaveCount(0);
+    const boku = await call<string[]>(page, '(h) => h.faces()');
+    expect(boku).toEqual(['Yuji Syuku', 'Yuji Syuku', 'Yuji Syuku', 'Yuji Boku', 'Yuji Boku']);
+    expect(errors).toEqual([]);
+  });
+
   test('字型載不到時說明，招牌照樣畫得出來', async ({ page }) => {
     await open(page);
     await tab(page, '文字');
@@ -329,10 +368,13 @@ test.describe('設定', () => {
     await redrawn(page, () =>
       page.getByRole('tabpanel').getByRole('radio', { name: '晚上' }).click(),
     );
+    /* 沒有燈的晚上：路燈的光，比白天暗、但店名還讀得出來 */
     const night = await brightness(page, 0, 0, 1, 1);
-    expect(night).toBeLessThan(day * 0.5);
+    expect(night).toBeLessThan(day * 0.65);
+    expect(night).toBeGreaterThan(day * 0.35);
+    const sign = await brightness(page, 0.25, 0.4, 0.75, 0.6);
     await redrawn(page, () => page.getByRole('switch', { name: '上照的燈' }).click());
-    expect(await brightness(page, 0.2, 0.3, 0.8, 0.8)).toBeGreaterThan(night * 1.3);
+    expect(await brightness(page, 0.25, 0.4, 0.75, 0.6)).toBeGreaterThan(sign * 1.15);
     const walls = new Set<string>();
     for (const w of ['木板', '磁磚', '磚', '鐵捲門', '浪板', '不要牆（透明）']) {
       await redrawn(page, async () => {
@@ -350,6 +392,22 @@ test.describe('設定', () => {
     await redrawn(page, () => edit(page, `d.kind = 'side';`));
     await expect(page.getByText('側掛的招牌固定正面。')).toBeVisible();
     await expect(page.getByRole('switch', { name: '上照的燈' })).toBeDisabled();
+  });
+
+  test('不發光的招牌在黃昏與晚上提示開上照的燈，按一下就開', async ({ page }) => {
+    await open(page, { sample: '藥局' });
+    const turnOn = page.getByRole('button', { name: '開上照的燈' });
+    await expect(turnOn).toHaveCount(0);
+    await redrawn(page, () => edit(page, `d.time = 'night';`));
+    await expect(page.getByText('這種招牌自己不會發光，黃昏與晚上比較暗。')).toBeVisible();
+    await redrawn(page, () => turnOn.click());
+    expect((await doc(page)).spot).toBe(true);
+    await expect(turnOn).toHaveCount(0);
+    /* 會發光的招牌不提示 */
+    await redrawn(page, () => edit(page, `d.spot = false; d.time = 'dusk';`));
+    await expect(turnOn).toBeVisible();
+    await redrawn(page, () => edit(page, `d.kind = 'neon';`));
+    await expect(turnOn).toHaveCount(0);
   });
 
   test('復原與重做、快捷鍵', async ({ page }) => {
