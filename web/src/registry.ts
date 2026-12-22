@@ -1366,6 +1366,72 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/satoru-suzukii/swn-sector-forge',
     },
   },
+  {
+    id: 'spectro-puzzle',
+    name: '聲音頻譜謎題',
+    summary:
+      '把一句話或一張圖藏進怪聲裡，玩家打開頻譜圖才看得到；可以蓋上雨聲或自己的配樂，匯出 MP3 或玩家的 HTML。',
+    group: 'G8',
+    status: 'live',
+    inspiration: { name: 'alexadam/img-encode', url: 'https://github.com/alexadam/img-encode' },
+  },
+  {
+    id: 'lock-maker',
+    name: '密碼鎖',
+    summary:
+      '數字、文字、方向、圖形、轉盤、圖案六種鎖，可以一道接一道；玩家在瀏覽器解開才看得到線索，答案加密。',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'jhcp/escape-the-room-js',
+      url: 'https://github.com/jhcp/escape-the-room-js',
+    },
+  },
+  {
+    id: 'terminal-prop',
+    name: '復古終端機',
+    summary:
+      '玩家自己打指令、輸入密碼翻檔案的舊電腦：資料夾、上鎖的檔案、信件與開機畫面，存成一個離線的 HTML。',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'flippelt/Immersive-Terminal-for-RPGs',
+      url: 'https://github.com/flippelt/Immersive-Terminal-for-RPGs',
+    },
+  },
+  {
+    id: 'seal-maker',
+    name: '印章產生器',
+    summary:
+      '公司章、機關印信、私章、日期章、郵戳與火漆封印，加上缺墨、暈開與歪斜，存成透明 PNG 蓋在線索上。',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'fisher0627/DrawStamp Studio',
+      url: 'https://github.com/fisher0627/DrawStamp_Studio',
+    },
+  },
+  {
+    id: 'crest-maker',
+    name: '紋章產生器',
+    summary:
+      '貴族、騎士團、學院的盾徽：分割、條帶、54 種圖案、冠冕與格言飾帶，自動檢查配色，也可以隨機產生一整批家族。',
+    group: 'G7',
+    status: 'live',
+    inspiration: { name: 'TiltTek/heraldry', url: 'https://github.com/TiltTek/heraldry' },
+  },
+  {
+    id: 'world-calendar',
+    name: '架空曆法',
+    summary:
+      '自己訂月份、星期、閏年、月亮與節日的曆法：月曆圖、年曆、月相、日期換算，記下劇情發生在哪一天。',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: 'TiltTek/fantasy-calendar',
+      url: 'https://github.com/TiltTek/fantasy-calendar',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

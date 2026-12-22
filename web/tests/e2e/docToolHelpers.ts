@@ -25,6 +25,9 @@ export async function download(page: Page, click: () => Promise<unknown>): Promi
 }
 export const bytesOf = async (d: Download): Promise<Buffer> => readFile(await d.path());
 
+/** 0.4 秒內的變更會併成一步復原；要分成兩步時先等一下 */
+export const nextStep = (page: Page) => page.waitForTimeout(450);
+
 /** 1280 與 390 的視覺回歸；390 不可以橫向捲動 */
 export function visualTests(id: string, prepare?: (page: Page) => Promise<unknown>) {
   for (const [width, height] of [

@@ -65,7 +65,12 @@
 [fibo3090-code](https://github.com/fibo3090-code) 與
 [Inkesk-Dozing](https://github.com/Inkesk-Dozing) 與
 [jl9937](https://github.com/jl9937) 與
-[satoru-suzukii](https://github.com/satoru-suzukii) 等人製作的網頁小工具與開源專案為靈感來源的 115 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[satoru-suzukii](https://github.com/satoru-suzukii) 與
+[alexadam](https://github.com/alexadam) 與
+[jhcp](https://github.com/jhcp) 與
+[flippelt](https://github.com/flippelt) 與
+[fisher0627](https://github.com/fisher0627) 與
+[TiltTek](https://github.com/TiltTek) 等人製作的網頁小工具與開源專案為靈感來源的 121 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -103,11 +108,15 @@
 | [填字遊戲產生器](https://tool-jx3.github.io/toolkit/tools/crossword/) | 從答案清單或一段文字自動排出填字遊戲，當作劇本的謎題道具；匯出題目與解答的 PNG、HTML，或印成一頁 A4 |
 | [密碼與符號謎題](https://tool-jx3.github.io/toolkit/tools/cipher-maker/) | 打一句話做成密碼或符號的道具圖：豬圈密碼、摩斯電碼、點字、旗語、國際信號旗、凱撒、維吉尼亞、數字編碼等 16 種，中文有注音鍵盤、中文電碼、換行抄寫、柵欄與挖洞的格板；附解答、對照表、三層提示與檢算，匯出 PNG、JPEG、WebP、SVG 或整包 ZIP |
 | [拼圖線索](https://tool-jx3.github.io/toolkit/tools/jigsaw/) | 把地圖、照片或一段文字切成拼片，存成玩家用瀏覽器打開就能拼的 HTML（拖曳、自動接上、旋轉、記住進度、拼好時顯示線索）；方格或不規則的切法、三種接縫、先扣住幾片之後再給；也能存成單片透明 PNG（ZIP）、編號對照與切線 SVG |
+| [密碼鎖](https://tool-jx3.github.io/toolkit/tools/lock-maker/) | 一道接一道的密碼鎖：數字、文字、方向、圖形、轉盤、圖案六種，解開才看得到線索與下一道；可以設提示、答錯要等幾秒，附主持人的答案表；玩家的 HTML 離線可用，答案與後面的內容都加密 |
+| [復古終端機](https://tool-jx3.github.io/toolkit/tools/terminal-prop/) | 玩家自己操作的舊電腦：打指令（中文、英文都通）或直接點，翻資料夾、輸入密碼看檔案、讀信、打出隱藏的指令；四種螢幕顏色、開機畫面與登入；存成離線的 HTML，或把一個畫面存成圖片 |
 | [刮刮卡產生器](https://tool-jx3.github.io/toolkit/tools/scratch-card/) | 做出可以用滑鼠或手指刮開的刮刮卡（隨機圖示、句子或圖片），當劇本的抽獎或謎題道具；輸出不連網也能用的互動網頁或分享連結 |
 | [調查熱點圖](https://tool-jx3.github.io/toolkit/tools/clue-map/) | 在場景圖上畫熱點，點開是線索卡（也能用 360 度全景圖，玩家轉頭看四周）：可以設「先找到某個線索才出現」與隱藏熱點，玩家有已找到清單與進度；存成離線也能玩的互動 HTML 或分享連結，另有攤開全部線索的總覽 PNG 給 KP |
 | [鎖定畫面訊息產生器](https://tool-jx3.github.io/toolkit/tools/lock-screen/) | 做一張角色手機的鎖定畫面當 handout：換上桌布、寫下最多 4 則訊息，存成 PNG 或訊息一則一則跳出來的 GIF，也能把手機放在外框照片上 |
 | [證件與票券產生器](https://tool-jx3.github.io/toolkit/tools/id-ticket/) | 做跑團用的證件與票券道具：員工證、學生證、記者證、刑警證、會員卡、偵探執照，SF 的活動證、公民 ID（含機讀區）、執照卡、操作員 ID、通行證，也可以自己排版面，電影票、登機證、車票、收據；正反面、照片（可加網點、抖色）、浮水印與裝飾圖、真的條碼與 QR code、離線的名字產生器、可以匯出的掛繩孔與掛繩，可匯出印刷尺寸（含出血、600 dpi）的 PNG、手機畫面用的數位證件或閃光 GIF |
 | [線索道具產生器](https://tool-jx3.github.io/toolkit/tools/handout-maker/) | 做線索 handout：報紙剪報、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、手機簡訊、電子郵件、古文書・手記，部分文字塗黑、狀態印章、紙張質感、附圖濾鏡；證據資料的演出：發現時／UV・魯米諾／解讀後三種狀態與左右比較、可以拖曳旋轉的證據小物（塗黑條、紅圈、印章、便利貼、血跡、擦掉的血跡、隱形墨水、UV 魔法陣…）、紙張老化、直書（古文書、報紙三段）、簡訊的損壞與收回、撕碎與碎紙機拼圖（VTT 用的透明碎片 ZIP）、現場桌面，匯出 PNG、證據包 ZIP（含 GM 用文字）或直接複製貼到 CCFOLIA |
+| [印章產生器](https://tool-jx3.github.io/toolkit/tools/seal-maker/) | 做道具用的印章：圓章、方印、長條章、日期章、郵戳、火漆，54 種圖案；缺墨、暈開、歪斜的痕跡，同一顆章可以一次蓋出 6 種樣子；存成透明 PNG |
+| [紋章產生器](https://tool-jx3.github.io/toolkit/tools/crest-maker/) | 貴族、騎士團、學院的盾徽：9 種盾形、14 種分割、13 種條帶、54 種圖案，加上冠冕、桂冠與格言飾帶；檢查配色規則、用一句話說明；可以隨機抽一面，或一次抽 12 面存成 ZIP |
 | [卡牌與小冊子列印](https://tool-jx3.github.io/toolkit/tools/card-print/) | 把卡片的圖排成在家印、裁的 PDF：常見卡片尺寸或自訂、每張設張數、背面共用或各自設定，每頁張數自動算，間距、出血、裁切線與角落標記，雙面長邊翻、短邊翻並校正偏移；也能把劇本 PDF 拼成騎馬釘或分台的小冊子 |
 | [角色介紹圖產生器](https://tool-jx3.github.io/toolkit/tools/pair-maker/) | 挑一種版型，填上名字、標語與立繪，做出雙人或多人的角色介紹圖、橫幅與置頂推文圖；也有會自動分頁、能匯出 PDF 的文字記錄版型；可存到存檔槽或匯出成編輯檔 |
 | [技能卡產生器](https://tool-jx3.github.io/toolkit/tools/skill-card/) | 把角色的技能排成一張卡：角色卡（立繪、稱號、稀有度、特徵、HP、速度與抗性）或奧義卡（等級、消耗與屬性抗性），每格技能有屬性、攻擊類型、硬幣與威力，說明裡用 [名字] 插入帶圖示的關鍵字；屬性與關鍵字都能自己改，也可以載入自己準備的素材包改用那些圖畫。匯出 PNG（一張或全部打包） |
@@ -130,6 +139,7 @@
 | [音樂播放畫面產生器](https://tool-jx3.github.io/toolkit/tools/music-frame/) | 放進封面與音樂，做出跑團 BGM、角色主題曲的「正在播放」畫面：三種版面、聲音視覺化、邊框與隨時間出現的歌詞（LRC／SRT），存成 1920 × 1080 的 PNG 或有聲音的影片 |
 | [環境音混音器](https://tool-jx3.github.io/toolkit/tools/ambience-mixer/) | 把雨聲、風、雷、海浪、營火、時鐘、心跳、遠方的人聲等程式合成的環境音疊成跑團場景的背景聲，也能加自己的音檔；預設組合、分享連結，匯出可以無縫循環的 MP3 或 WAV 放進 CCFOLIA 當 BGM |
 | [錄音道具](https://tool-jx3.github.io/toolkit/tools/voice-fx/) | 用麥克風錄一段話或放一個音檔，變成電話、答錄機、錄音帶、對講機、老收音機、怪物、幽靈、機器人等 17 種聲音，每一項可以微調；某一段可以消音或蓋上雜訊，加底噪、環境音與提示音，存成 MP3 或 WAV；錄音只留在瀏覽器 |
+| [聲音頻譜謎題](https://tool-jx3.github.io/toolkit/tools/spectro-puzzle/) | 把一句話、圖案或一張圖藏進聲音，打開頻譜圖才看得到：調長度與頻率、線性或對數刻度，蓋上環境音或自己的配樂，並檢查還看不看得清楚；存成 MP3、WAV，或玩家自己打開頻譜圖的 HTML |
 | [幾何花紋產生器](https://tool-jx3.github.io/toolkit/tools/geo-bloom/) | 一鍵產生從中央的圓長出線條、圓、方形與三角形的幾何花紋，像星座圖、魔法陣或科幻介面：同一個種子畫出同一張，可以加摩斯電碼的環、把種子刻進圖裡再從圖片讀回；調數量、大小、重疊與配色，匯出 PNG 或 SVG |
 | [錄影帶畫面產生器](https://tool-jx3.github.io/toolkit/tools/vhs-frame/) | 把照片做成 VHS 錄影帶或監視器畫面：磨損、掃描線、雜訊與偏色、色調與弧面，左上的 PLAY／REC、播放時間或日期時間碼、錄影機的日期戳記與頻道、兩行字幕（可以分成好幾個場景），映像管的螢光粉遮罩與光暈、更真實的 NTSC 訊號、網路攝影機、MiniDV 或早期 CD-ROM 影片轉錄的方塊雜訊、方塊色與 datamosh、攝影機拍電視的畫面隧道（Screen Loop），可以和原圖左右比較，存成 PNG，或字幕逐字打出、有開場雪花與關機的 GIF、APNG、WebP |
 | [CoC 擲骰工具](https://tool-jx3.github.io/toolkit/tools/coc-dice/) | CoC 7 版的技能檢定（獎勵骰、懲罰骰、自動判定成功等級）與自訂算式擲骰，附擲骰紀錄；另有傷害計算：貼上 BCDice 的結果扣護甲後加總成「:HP-」指令 |
@@ -172,6 +182,7 @@
 | [跑團紀錄簿](https://tool-jx3.github.io/toolkit/tools/session-log/) | 記錄玩過的團，整理感想、團報與已通關劇本清單；可匯入試算表或團報文字，每一團都能直接送到團報產生器 |
 | [團報產生器](https://tool-jx3.github.io/toolkit/tools/session-report/) | 填入劇本、KP／PL／PC 與結果，從 17 種範本產生可直接貼到 X 的團報文，能即時預覽、編輯 |
 | [團期行事曆](https://tool-jx3.github.io/toolkit/tools/session-calendar/) | 把場次、準備事項和其他預定排在同一張月曆：台灣的國定假日與補假、拖曳新增多日預定、配色與 CP 色、輸出空檔日期揪團、整月或整年存成 PNG、JSON／iCal 匯出入（可讀 Google 日曆匯出的檔案），一團可以直接送到跑團紀錄簿 |
+| [架空曆法](https://tool-jx3.github.io/toolkit/tools/world-calendar/) | 架空世界的曆法：自己訂月份、插入的節日、星期、閏年、月亮與紀元，加上節日與劇情事件；「今天」跟著跑團往前走，算差幾天與下一次滿月；月曆、年曆圖片分玩家版與主持人版 |
 | [劇本時間表](https://tool-jx3.github.io/toolkit/tools/scenario-timeline/) | 把劇本的事件經過、NPC 的行動排在可以縮放的時間軸上（真實日期、「第 N 天 21:00」或架空曆的年月日），依角色、地點分泳道、拖曳改時間、畫事件之間的關聯線；轉成年表列印或複製，PL 檢視拿掉 GM 專用的事件；推理劇本用的證詞與真相（偽裝的不在場證明、伏字、完全保密、調查後公開）、人物別的視角與資料、退場時刻、時刻／日程／倒數／階段的標示、整段插入或縮短時間，自動列出不在場證明的空白與同席調書、某個時刻每個房間有誰、遊戲中一步步公開，匯出 PNG（紙的樣式、A4 自動分頁）、SVG、文字年表與 CSV |
 | [PDF 壓縮器](https://tool-jx3.github.io/toolkit/tools/pdf-compress/) | 在瀏覽器裡縮小劇本、手冊、角色卡的 PDF：無損整理結構、重新壓縮照片並依解析度縮小，或整頁轉成圖片；可以一次多個檔案、看前後比對、打包成 ZIP，檔案不會上傳 |
 | [角色差分管理器](https://tool-jx3.github.io/toolkit/tools/variant-manager/) | 一次檢查立繪與表情差分、整理好檔名打包成 ZIP，並產生 CCFOLIA 用的 @差分 聊天面板 |
@@ -348,6 +359,12 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `voice-fx` | [錄音道具](https://tool-jx3.github.io/toolkit/tools/voice-fx/) | [Inkesk-Dozing/Awaaz](https://github.com/Inkesk-Dozing/Awaaz) |
 | `beam-puzzle` | [光束機關](https://tool-jx3.github.io/toolkit/tools/beam-puzzle/) | [jl9937/ttrpg-mirror-puzzle-generator](https://github.com/jl9937/ttrpg-mirror-puzzle-generator) |
 | `star-map` | [星域圖](https://tool-jx3.github.io/toolkit/tools/star-map/) | [satoru-suzukii/swn-sector-forge](https://github.com/satoru-suzukii/swn-sector-forge) |
+| `spectro-puzzle` | [聲音頻譜謎題](https://tool-jx3.github.io/toolkit/tools/spectro-puzzle/) | [alexadam/img-encode](https://github.com/alexadam/img-encode) |
+| `lock-maker` | [密碼鎖](https://tool-jx3.github.io/toolkit/tools/lock-maker/) | [jhcp/escape-the-room-js](https://github.com/jhcp/escape-the-room-js) |
+| `terminal-prop` | [復古終端機](https://tool-jx3.github.io/toolkit/tools/terminal-prop/) | [flippelt/Immersive-Terminal-for-RPGs](https://github.com/flippelt/Immersive-Terminal-for-RPGs) |
+| `seal-maker` | [印章產生器](https://tool-jx3.github.io/toolkit/tools/seal-maker/) | [fisher0627/DrawStamp Studio](https://github.com/fisher0627/DrawStamp_Studio) |
+| `crest-maker` | [紋章產生器](https://tool-jx3.github.io/toolkit/tools/crest-maker/) | [TiltTek/heraldry](https://github.com/TiltTek/heraldry) |
+| `world-calendar` | [架空曆法](https://tool-jx3.github.io/toolkit/tools/world-calendar/) | [TiltTek/fantasy-calendar](https://github.com/TiltTek/fantasy-calendar) |
 
 <!-- tools:rewritten:end -->
 

@@ -92,10 +92,10 @@
 | G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker、line-boil |
 | G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame、stream-pack |
 | G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split、room-layout |
-| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw |
-| G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card |
-| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer、voice-fx |
-| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast、explore-turns、coc-chase |
+| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw、lock-maker、terminal-prop、seal-maker |
+| G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card、crest-maker |
+| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer、voice-fx、spectro-puzzle |
+| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast、explore-turns、coc-chase、world-calendar |
 | G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、point-map、reveal-map、metro-map、beam-puzzle、star-map |
 
 <!-- tools:groups:end -->
@@ -324,6 +324,12 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | voice-fx | 錄音道具（2026-12-22 另外加入；17 種聲音、剪、消音、底噪與環境音、提示音、MP3／WAV） | Inkesk-Dozing/Awaaz | Apache-2.0 | G8 | ✅ | ✅ | ✅ | ✅ |
 | beam-puzzle | 光束機關（2026-12-22 另外加入；推鏡子、轉鏡子的機關房：出題時確認解得開、解答圖、步驟、玩家自己推的 HTML） | jl9937/ttrpg-mirror-puzzle-generator | 未授權 | G10 | ✅ | ✅ | ✅ | ✅ |
 | star-map | 星域圖（2026-12-22 另外加入；六角格星圖、星系與行星、勢力、航線、玩家版與主持人版、星系檔案、航程） | satoru-suzukii/swn-sector-forge | MIT | G10 | ✅ | ✅ | ✅ | ✅ |
+| spectro-puzzle | 聲音頻譜謎題（2026-12-22 第二批；文字、圖案或圖片藏進聲音、蓋上環境音、看得清不清楚的檢查、玩家自己打開頻譜圖的 HTML） | alexadam/img-encode | MIT | G8 | ✅ | ✅ | ✅ | ✅ |
+| lock-maker | 密碼鎖（2026-12-22 第二批；六種鎖一道接一道、提示與等待、答案加密的玩家 HTML、主持人的答案表） | jhcp/escape-the-room-js | CC0-1.0 | G6 | ✅ | ✅ | ✅ | ✅ |
+| terminal-prop | 復古終端機（2026-12-22 第二批；檔案、信件、自訂指令、密碼與登入、玩家自己操作的 HTML、畫面圖片） | flippelt/Immersive-Terminal-for-RPGs | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| seal-maker | 印章產生器（2026-12-22 第二批；圓章、方印、長條章、日期章、郵戳、火漆；缺墨與暈開；一次蓋 6 次） | fisher0627/DrawStamp_Studio、pansyjs/seal、uetchy/hankogen | Apache-2.0、MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| crest-maker | 紋章產生器（2026-12-22 第二批；盾形、分割、條帶、圖案、冠冕與格言、顏色規則、隨機、一次 12 面） | TiltTek/heraldry | MIT | G7 | ✅ | ✅ | ✅ | ✅ |
+| world-calendar | 架空曆法（2026-12-22 第二批；月份、插入的節日、閏年、月亮、紀元、事件、今天往前走、月曆與年曆） | TiltTek/fantasy-calendar | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 

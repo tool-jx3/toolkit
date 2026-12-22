@@ -63,6 +63,56 @@ ${body}
 `;
 }
 
+/**
+ * 把一個自給自足的函式（`mount(root, config, libs)`）包成互動 HTML（2026-12-22，聲音頻譜謎題、密碼鎖、復古終端機共用）。
+ * `css` 拿到元件的選擇器（`#sp-xxxxxxxx`），回傳它自己的樣式。
+ */
+export function mountedHtml<C>({
+  name,
+  prefix,
+  title,
+  page = 'html,body{margin:0}body{box-sizing:border-box;min-height:100vh;padding:16px;background:#17191d}',
+  css,
+  mount,
+  config,
+  libs,
+}: {
+  /** 工具名稱（寫在註解與沒有標題時的網頁標題） */
+  name: string;
+  prefix: string;
+  title: string;
+  /** 獨立 HTML 檔外殼的樣式 */
+  page?: string;
+  css: (selector: string) => string;
+  mount: (root: HTMLElement, config: C, libs: never) => unknown;
+  config: C;
+  /** 另外要用的自給自足的函式（例如 openSealed），當第三個參數傳進去 */
+  libs?: Record<string, (...args: never[]) => unknown>;
+}): InteractiveHtml {
+  const id = widgetId(prefix);
+  const extra = Object.entries(libs ?? {})
+    .map(([k, fn]) => `${k}: (${fn.toString()})`)
+    .join(',\n');
+  const snippet = `<!-- ${name}（TRPG Toolkit） -->
+<div id="${id}"></div>
+<style>
+${styleText(css(`#${id}`))}
+</style>
+<script>
+(function () {
+  var root = document.getElementById(${scriptJson(id)});
+  if (!root || root.getAttribute('data-ready')) return;
+  var mount = (${mount.toString()});
+  mount(root, ${scriptJson(config)}, {${extra}});
+})();
+</script>
+<!-- ${name}結束 -->`;
+  return {
+    snippet,
+    standalone: standaloneDocument({ title: title.trim() || name, css: page, body: snippet }),
+  };
+}
+
 /** 互動 HTML 的檔名：`<名稱>.html`；有標題時 `<名稱>_<標題>.html`（標題經 safeFileName，最長 40 字） */
 export function interactiveFileName(base: string, title: string): string {
   const t = safeFileName(title.trim(), { fallback: '', maxLength: 40 });

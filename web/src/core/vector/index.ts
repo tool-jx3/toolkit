@@ -43,9 +43,13 @@ export type Shape =
       /** 度，順時針 */
       rotate?: number;
       scale?: number;
+      /** 上下另外拉長的倍率（乘在 scale 上；2026-12-22 印章的字撐滿格子） */
+      stretch?: number;
       /** 左右相反 */
       mirror?: boolean;
       opacity?: number;
+      /** 只畫這個路徑裡面的部分（群組自己的座標；2026-12-22 紋章） */
+      clip?: string;
     };
 
 export interface Picture {
@@ -87,7 +91,8 @@ function drawShape(ctx: Ctx, s: Shape): void {
     ctx.translate(s.x ?? 0, s.y ?? 0);
     if (s.rotate) ctx.rotate((s.rotate * Math.PI) / 180);
     const k = s.scale ?? 1;
-    ctx.scale(s.mirror ? -k : k, k);
+    ctx.scale(s.mirror ? -k : k, k * (s.stretch ?? 1));
+    if (s.clip) ctx.clip(new Path2D(s.clip));
     for (const i of s.items) drawShape(ctx, i);
   } else if (s.type === 'text') {
     ctx.translate(s.x, s.y);
@@ -149,7 +154,8 @@ function paintAttrs(p: Paint, text = false): string {
   return a;
 }
 
-function shapeSvg(s: Shape): string {
+/** ids：這張圖用掉的 clipPath 編號（同一份圖每次寫出來都一樣） */
+function shapeSvg(s: Shape, ids: { n: number }): string {
   switch (s.type) {
     case 'path':
       return `<path d="${esc(s.d)}"${paintAttrs(s)}/>`;
@@ -172,13 +178,21 @@ function shapeSvg(s: Shape): string {
       const t = [
         s.x || s.y ? `translate(${num(s.x ?? 0)} ${num(s.y ?? 0)})` : '',
         s.rotate ? `rotate(${num(s.rotate)})` : '',
-        k !== 1 || s.mirror ? `scale(${s.mirror ? -k : k} ${k})` : '',
+        k !== 1 || s.mirror || s.stretch
+          ? `scale(${s.mirror ? -k : k} ${k * (s.stretch ?? 1)})`
+          : '',
       ]
         .filter(Boolean)
         .join(' ');
+      const clip = s.clip ? `clip${++ids.n}` : '';
+      const inner = s.items.map((i) => shapeSvg(i, ids)).join('');
       return `<g${t ? ` transform="${t}"` : ''}${
         s.opacity !== undefined ? ` opacity="${num(s.opacity)}"` : ''
-      }>${s.items.map(shapeSvg).join('')}</g>`;
+      }>${
+        clip
+          ? `<clipPath id="${clip}"><path d="${esc(s.clip ?? '')}"/></clipPath><g clip-path="url(#${clip})">${inner}</g>`
+          : inner
+      }</g>`;
     }
   }
 }
@@ -186,11 +200,12 @@ function shapeSvg(s: Shape): string {
 export function pictureSvg(pic: Picture, title?: string): string {
   const w = num(pic.width);
   const h = num(pic.height);
+  const ids = { n: 0 };
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${
     title ? `<title>${esc(title)}</title>` : ''
   }${
     pic.background ? `<rect width="${w}" height="${h}" fill="${esc(pic.background)}"/>` : ''
-  }${pic.items.map(shapeSvg).join('')}</svg>`;
+  }${pic.items.map((i) => shapeSvg(i, ids)).join('')}</svg>`;
 }
 
 export type PictureFormat = 'png' | 'jpeg' | 'webp' | 'svg';
@@ -199,10 +214,16 @@ export type PictureFormat = 'png' | 'jpeg' | 'webp' | 'svg';
 export const PICTURE_MAX_SIDE = 16384;
 export const PICTURE_MAX_PIXELS = 120_000_000;
 
+/**
+ * 畫好之後的加工（改像素，例如印章的缺墨）：畫布上是這張圖、scale 是放大倍率。只用在點陣輸出與預覽，SVG 沒有。
+ */
+export type PictureFinish = (ctx: Ctx, scale: number) => void;
+
 export async function pictureBlob(
   pic: Picture,
   format: PictureFormat,
   scale = 1,
+  finish?: PictureFinish,
 ): Promise<{ blob: Blob; width: number; height: number }> {
   if (format === 'svg')
     return {
@@ -217,12 +238,15 @@ export async function pictureBlob(
   const canvas = makeCanvas(width, height);
   const ctx = canvas.getContext('2d') as Ctx | null;
   if (!ctx) throw new Error('這個瀏覽器沒辦法建立畫布。');
-  /* JPEG 沒有透明：沒有背景時鋪白底 */
-  drawPicture(
-    ctx,
-    format === 'jpeg' && !pic.background ? { ...pic, background: '#ffffff' } : pic,
-    scale,
-  );
+  drawPicture(ctx, pic, scale);
+  finish?.(ctx, scale);
+  /* JPEG 沒有透明：沒有背景時在後面鋪白底 */
+  if (format === 'jpeg' && (finish || !pic.background)) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+  }
   const blob = await canvasToBlob(canvas, `image/${format}`, 0.92);
   return { blob, width, height };
 }
