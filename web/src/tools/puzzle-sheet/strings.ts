@@ -87,6 +87,7 @@ export const S = {
     tail: '剩下的格子',
     tails: { mark: '符號', random: '填充字（難）' },
     tailHint: '混進別的字，格子會大一點；紙上的玩法會寫讀前幾個字。',
+    tailHintNoRule: '混進別的字，格子會大一點；「印出玩法」關著，要自己告訴玩家讀前幾個字。',
     mark: '符號',
     layout: '難度與大小',
     level: '方向',
@@ -309,7 +310,7 @@ export const S = {
     noSizeYet: '試了很久還找不到放得下的大小，請減少字數或自己加大。',
     /** list：每個詞與總共讀得出幾處 */
     extra: (list: readonly { text: string; places: number }[]) =>
-      `找得到不只一處：${someOf(list.map((x) => `${x.text}（${x.places} 處）`))}。換一題、加大或改那句話看看；玩家的 HTML 只認擺好的那一處。`,
+      `找得到不只一處：${someOf(list.map((x) => `${x.text}（${x.places} 處）`))}。換一題、加大或改那句話看看。印出來的可能圈到別處，剩下的字就讀不出那句話；玩家的 HTML 只認擺好的那一處。`,
     inner: (list: readonly { text: string; hosts: readonly string[] }[]) =>
       `避不開的重複：${someOf(
         list.map(

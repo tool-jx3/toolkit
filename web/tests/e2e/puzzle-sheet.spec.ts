@@ -444,6 +444,27 @@ test.describe('1280 寬', () => {
     await expect(page.getByTestId('export-warning')).toContainText('找得到不只一處');
   });
 
+  test('題目還在產生時先不給複製 GM 說明；玩法關著時提醒要自己說讀前幾個字', async ({ page }) => {
+    await begin(page, '找字');
+    const rnd = createRandom('e2e');
+    const list = Array.from({ length: 40 }, () =>
+      Array.from({ length: rnd.int(2, 5) }, () => rnd.pick(Array.from('ABCD'))).join(''),
+    ).join('\n');
+    await page.getByTestId('words-message').fill('ABCDDCBAABCDDCBAABCD');
+    await page.getByRole('radio', { name: '填充字（難）' }).click();
+    await expect(page.getByText('紙上的玩法會寫讀前幾個字。')).toBeVisible();
+    await tab(page, '紙面').click();
+    await page.getByRole('switch', { name: '印出玩法' }).click();
+    await tab(page, '題目').click();
+    await expect(page.getByText('要自己告訴玩家讀前幾個字。')).toBeVisible();
+    await page.getByTestId('word-list').fill(list);
+    await expect(page.getByTestId('making')).toHaveText('正在產生…');
+    await tab(page, '玩家與 GM').click();
+    await expect(page.getByTestId('copy-gm')).toBeDisabled();
+    await expect(page.getByTestId('copy-gm')).toBeEnabled({ timeout: 60_000 });
+    await expect(page.getByTestId('making')).toHaveText('');
+  });
+
   test('放不下的詞：檢查與匯出旁提醒，題目紙以外的地方也只有排進去的', async ({ page }) => {
     await begin(page, '找字');
     await page.getByRole('switch', { name: '自動大小' }).click();

@@ -13,8 +13,16 @@ import { type Doc, TEXT_MAX } from './model';
 import { docNow, edit, useDoc } from './store';
 import { S } from './strings';
 
-/** shown＝和畫面上的題目一致的作業（題目重做中時是上一張的設定） */
-export function PlayerPanel({ puzzle, doc: shown }: { puzzle: Puzzle | null; doc: Doc }) {
+/** shown＝和畫面上的題目一致的作業（題目重做中時是上一張的設定）；pending＝重做中，先不給複製 */
+export function PlayerPanel({
+  puzzle,
+  doc: shown,
+  pending,
+}: {
+  puzzle: Puzzle | null;
+  doc: Doc;
+  pending: boolean;
+}) {
   const d = useDoc((s) => s.data);
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -69,6 +77,8 @@ export function PlayerPanel({ puzzle, doc: shown }: { puzzle: Puzzle | null; doc
               size="sm"
               className="self-start"
               icon={<ClipboardCopy />}
+              loading={pending}
+              data-testid="copy-gm"
               onClick={async () =>
                 toast(
                   (await copyText(text))

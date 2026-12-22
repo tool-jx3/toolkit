@@ -69,6 +69,7 @@ function SeedField() {
 
 function WordsPanel() {
   const w = useDoc((s) => s.data.words);
+  const rule = useDoc((s) => s.data.rule);
   const set = (recipe: (x: Doc['words']) => void) => step((d) => recipe(d.words));
   const type = (recipe: (x: Doc['words']) => void) => edit((d) => recipe(d.words));
   const { entries, issues } = parseWords(w.list, w.upper);
@@ -148,7 +149,12 @@ function WordsPanel() {
           />
         </Field>
         <Show when={!!w.message.trim()}>
-          <Field label={S.words.tail} hint={w.tail === 'random' ? S.words.tailHint : undefined}>
+          <Field
+            label={S.words.tail}
+            hint={
+              w.tail === 'random' ? (rule ? S.words.tailHint : S.words.tailHintNoRule) : undefined
+            }
+          >
             <Segmented
               value={w.tail}
               onValueChange={(v) =>

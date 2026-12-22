@@ -264,7 +264,7 @@ export function App() {
                 label: S.tabs.player,
                 content: (
                   <Panel>
-                    <PlayerPanel puzzle={puzzle} doc={shown} />
+                    <PlayerPanel puzzle={puzzle} doc={shown} pending={pending} />
                   </Panel>
                 ),
               },
