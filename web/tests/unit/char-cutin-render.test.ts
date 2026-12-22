@@ -109,6 +109,61 @@ describe.runIf(nc)('畫出來', () => {
     expect(plain.input.right).toBe(d.styles.strike.right);
   });
 
+  it('閃光範圍「有圖案的地方」：透明處一個像素都不變、圖案變白但不透明度不變；「整個畫面」照舊塗滿', () => {
+    const at = { strike: 0.2, gaze: 0.2, impact: 0.24, versus: 0.28 } as const;
+    const c = nc?.createCanvas(320, 180) as Pic;
+    const g = c.getContext('2d') as OffscreenCanvasRenderingContext2D;
+    const shoot = (kind: keyof typeof at, flash: 'marks' | 'full', noFlash = false) => {
+      const d = docWith(kind);
+      const doc = { ...d, out: { ...d.out, flash } };
+      const shot = shotOf(doc, doc.actors[0], bitmaps);
+      const layers = compose(kind, { ...shot.input, t: at[kind] });
+      /* 閃光是最後一層 */
+      paintFrame(g, 320, 180, noFlash ? layers.slice(0, -1) : layers, shot.crew);
+      return g.getImageData(0, 0, 320, 180).data;
+    };
+    for (const kind of Object.keys(at) as (keyof typeof at)[]) {
+      const none = shoot(kind, 'marks', true);
+      const marks = shoot(kind, 'marks');
+      const full = shoot(kind, 'full');
+      let clear = 0;
+      let alphaDiff = 0;
+      let darker = 0;
+      let brighter = 0;
+      let fullOnClear = 0;
+      for (let i = 0; i < none.length; i += 4) {
+        /* 重新取樣的進位最多 1 階 */
+        if (Math.abs(marks[i + 3] - none[i + 3]) > 1) alphaDiff++;
+        if (!none[i + 3]) {
+          clear++;
+          if (full[i + 3] === 0) fullOnClear++;
+          continue;
+        }
+        if (none[i + 3] < 255) continue;
+        for (let k = 0; k < 3; k++) {
+          if (marks[i + k] < none[i + k] - 1) darker++;
+          else if (marks[i + k] > none[i + k] + 1) brighter++;
+        }
+      }
+      expect(clear, kind).toBeGreaterThan(1000);
+      expect(alphaDiff, kind).toBe(0);
+      expect(darker, kind).toBe(0);
+      expect(brighter, kind).toBeGreaterThan(1000);
+      expect(fullOnClear, `${kind}：整個畫面`).toBe(0);
+    }
+  });
+
+  it('有底色（單色背景、影片）時「有圖案的地方」的閃光也是整個畫面', () => {
+    for (const patch of [{ background: 'color' }, { format: 'video' }] as const) {
+      const d = docWith('strike');
+      const marks = { ...d, out: { ...d.out, ...patch, flash: 'marks' as const } };
+      const full = { ...d, out: { ...d.out, ...patch, flash: 'full' as const } };
+      expect(shotOf(marks, marks.actors[0], bitmaps).input).toEqual(
+        shotOf(full, full.actors[0], bitmaps).input,
+      );
+    }
+  });
+
   it('示意人形的臉（預覽用）和自動對準的結果相近', () => {
     const c = standIn() as Pic;
     const g = c.getContext('2d') as OffscreenCanvasRenderingContext2D;
@@ -197,7 +252,8 @@ describe.runIf(nc)('APNG 匯出', () => {
     expect(tiny.attempt).toMatchObject({ step: 6, fps: 12, colors: 32 });
     expect(tiny.over).toBe(true);
     expect(tiny.frames).toBe(18 + 4);
-  });
+    /* 連續編十次左右，機器忙的時候會超過預設的 60 秒 */
+  }, 240_000);
 
   it('1280 × 720 不調整（256 色），背景色鋪滿', async () => {
     const r = await renderAnimation(

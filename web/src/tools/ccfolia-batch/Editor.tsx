@@ -257,7 +257,8 @@ export function Editor({ i, view, count }: { i: number; view: PieceView; count: 
       data-testid="editor"
       data-over={drop.over || undefined}
       className={cn(
-        'flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-surface-2 p-3',
+        /* break-words：說明裡的角色名、檔名很長時折行，手機寬度不會橫向捲動 */
+        'flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-surface-2 p-3 break-words',
         drop.over && 'border-accent bg-accent-soft',
       )}
     >

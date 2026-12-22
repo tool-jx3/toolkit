@@ -3,10 +3,11 @@
  * - 主色：演員有代表色時用它；VS 右側的色：對手有代表色時用它。
  * - 背景色上的文字色：背景色亮時用深色、暗時用白色（`@/core/color` 的對比規則）。
  * - 還沒有演員時用示意人形與範例文字（只在預覽出現；不能匯出）。
+ * - 閃光範圍：背景透明時照設定；有底色時整個畫面都有圖案，一定是整個畫面。
  * - VS：選到的人剛好是對手時，預覽改用清單上第一個不是對手的人（匯出則不允許，見 names.ts）。
  */
 import { readableTextColor } from '@/core/color';
-import { type Actor, type CutKind, type Doc, graphemes, rivalActor } from './model';
+import { type Actor, type CutKind, type Doc, graphemes, hasBackdrop, rivalActor } from './model';
 import { type Crew, mysteryOf, type Performer, STAND_IN_FACE, standIn, whiteOf } from './paint';
 import type { SceneInput } from './scenes';
 import { S } from './strings';
@@ -43,7 +44,7 @@ function performer(a: Actor, img: Pic, zoom: number): Performer {
  * bitmaps：資產 id → 解碼好的圖；找不到的人不畫立繪（文字照畫）。
  */
 export function shotOf(
-  d: Pick<Doc, 'kind' | 'styles' | 'actors' | 'rival' | 'mysteryName' | 'impactText'>,
+  d: Pick<Doc, 'kind' | 'styles' | 'actors' | 'rival' | 'mysteryName' | 'impactText' | 'out'>,
   hero: Actor | null,
   bitmaps: ReadonlyMap<string, Pic>,
 ): Shot {
@@ -91,6 +92,7 @@ export function shotOf(
       rivalName,
       impactText: kind === 'impact' ? graphemes(d.impactText) : [],
       impact: style.impact,
+      flashOnMarks: d.out.flash === 'marks' && !hasBackdrop(d.out),
     },
     crew: {
       hero: heroP,

@@ -15,6 +15,7 @@ import {
   IMPORT_TIME_WORK_ALLOWED,
   importTimeWork,
   initialChunks,
+  lightPageProblem,
   listModuleWork,
   moduleWork,
   pageChunkGroups,
@@ -385,6 +386,7 @@ describe('pageChunkGroups：區塊的合併', () => {
   it('門檻依頁數的比例；只合第一次載入的模組', () => {
     const groups = pageChunkGroups(97);
     expect(groups.map((g) => [g.name, g.minShareCount, g.priority])).toEqual([
+      ['preload', undefined, 50],
       ['shared', 97, 40],
       ['icons-common', 59, 30],
       ['icons', 15, 29],
@@ -398,7 +400,7 @@ describe('pageChunkGroups：區塊的合併', () => {
   });
 
   it('頁數很少時門檻至少 2（只有一頁用的模組留在那一頁）', () => {
-    expect(pageChunkGroups(3).map((g) => g.minShareCount)).toEqual([3, 2, 2, 3]);
+    expect(pageChunkGroups(3).map((g) => g.minShareCount)).toEqual([undefined, 3, 2, 2, 3]);
   });
 });
 
@@ -430,5 +432,20 @@ describe('initialChunks：入口第一次載入的區塊', () => {
     expect(names('/src/index.html')).toEqual(['home.js', 'icons.js', 'shared.js']);
     expect(names('/src/tools/a/index.html')).toEqual(['common.js', 'shared.js', 'tool.js']);
     expect(initialChunks(bundle, '/src/missing.html')).toBeNull();
+  });
+
+  it('附加頁：JS 超過上限、連帶介面的樣式、找不到入口時說明原因', () => {
+    const page = '/src/tools/a/index.html';
+    expect(lightPageProblem(bundle, page, 30)).toBeNull();
+    expect(lightPageProblem(bundle, page, 29)).toMatch(/上限.*tool\.js、/);
+    const styled = {
+      ...bundle,
+      'shared.js': {
+        ...bundle['shared.js'],
+        viteMetadata: { importedCss: new Set(['ui.css']) },
+      },
+    } as unknown as Rolldown.OutputBundle;
+    expect(lightPageProblem(styled, page, 30)).toContain('樣式 ui.css');
+    expect(lightPageProblem(bundle, '/src/x.html', 30)).toContain('找不到');
   });
 });

@@ -294,31 +294,24 @@ test.describe('聊天視窗產生器', () => {
         return bg;
       }),
     ).toBe('rgba(0, 0, 0, 0.1)');
-    /* 滑鼠移上：分頁列出現在視窗頂端、只有視窗寬（F86），標題列恢復成分頁列 */
+    /* 滑鼠移上：分頁列出現在來源最上端、橫跨整個來源寬（F86；2026-12-22 改回 3.4.11 的寫法），標題列恢復成分頁列 */
     await page.locator('[data-testid="css-preview-source"]').hover();
     const bar = await f.evaluate(() => {
       const p = document.querySelector('.MuiDrawer-paper > div.MuiPaper-root') as HTMLElement;
       const paper = document.querySelector('.MuiDrawer-paper') as HTMLElement;
       const r = p.getBoundingClientRect();
-      const w = paper.getBoundingClientRect();
       return {
         position: getComputedStyle(p).position,
-        top: Math.round(r.top - (w.top + paper.clientTop)),
-        left: Math.round(r.left - (w.left + paper.clientLeft)),
-        width: Math.round(r.width),
-        windowWidth: paper.clientWidth,
-        windowLeft: Math.round(w.left),
+        rect: [r.left, r.top, r.width].map(Math.round),
+        windowLeft: Math.round(paper.getBoundingClientRect().left),
         tabs: [...document.querySelectorAll('button.MuiTab-root')].map(
           (b) => getComputedStyle(b).display !== 'none',
         ),
       };
     });
-    expect(bar.position).toBe('absolute');
-    expect(bar.top).toBe(0);
-    expect(bar.left).toBe(0);
-    expect(bar.width).toBe(bar.windowWidth);
+    expect(bar.position).toBe('fixed');
+    expect(bar.rect).toEqual([0, 0, 480]);
     expect(bar.windowLeft).toBeGreaterThan(0);
-    expect(bar.width).toBeLessThan(480);
     expect(bar.tabs).toEqual([true, true, true]);
     await page.mouse.move(0, 0);
     l = await look();

@@ -2,7 +2,7 @@
  * 差異確認（F09～F15）：差異清單（3.2）、勾選、覆寫勾選的項目、全部覆寫、關閉不套用。
  * 每一列與每個值都帶 data-* 屬性（欄位、列名、兩側的值、標示變更的部分），測試與對等驗證直接讀。
  */
-import { Button, Checkbox, cn, Dialog } from '@/ui';
+import { Button, Checkbox, cn, Dialog, Notice } from '@/ui';
 import {
   type CharacterItem,
   displayValue,
@@ -179,6 +179,8 @@ function DiffRow({
 
 export interface DiffDialogProps {
   source: ImportSource;
+  /** 列在清單上面的說明（修補過的 JSON） */
+  note?: string;
   diffs: readonly ImportDiff[];
   selected: ReadonlySet<string>;
   onToggle: (id: string) => void;
@@ -191,6 +193,7 @@ export interface DiffDialogProps {
 
 export function DiffDialog({
   source,
+  note,
   diffs,
   selected,
   onToggle,
@@ -241,6 +244,7 @@ export function DiffDialog({
         </span>
       </div>
       <div className="flex flex-col gap-2 px-4 py-3" data-testid="diff-list">
+        {note ? <Notice tone="warning">{note}</Notice> : null}
         {groups.map((g, i) =>
           g.list ? (
             <section

@@ -208,7 +208,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <span aria-hidden className="mt-0.5 inline-flex">
                 {ICONS[tone]}
               </span>
-              <div className="min-w-0 flex-1">
+              {/* 很長的英數字（檔名、角色名）折行，不從右邊切掉；放得下的文字不受影響 */}
+              <div className="min-w-0 flex-1 break-words">
                 <T.Title className="text-sm font-medium">{t.title}</T.Title>
                 {t.description ? (
                   <T.Description className="mt-0.5 text-xs text-muted">

@@ -19,6 +19,11 @@ export default defineConfig({
     restoreMocks: true,
     /* 預設會把 CSS 變成空字串；token 測試要讀 tokens.css 的原文 */
     css: { include: [/tokens\.css/] },
-    testTimeout: 20000,
+    /*
+     * 只是防止卡死的上限，不是效能的標準（要量時間的測試自己寫斷言，不受這裡影響）。
+     * 全部一起跑、或同一台機器同時跑好幾份時，畫圖與建置類的測試會慢好幾倍，20 秒偶爾不夠
+     */
+    testTimeout: 60_000,
+    hookTimeout: 60_000,
   },
 });

@@ -4,8 +4,9 @@
  * 2026-10-29（參考 KIIN マップ制作スタジオ）：用途「VTT 用」（每格 50／70／100 px、整數格、格數可以複製、上限），
  * 「在地圖演出產生器開啟」（共用的 core/handoff 交給 map-fx）。
  * 2026-12-13：「送到雙時代地圖謎題」（F344：事件前後兩張一起，或一張共用；房間的名字與位置一起帶過去）。
+ * 2026-12-22：「在地圖揭露台開啟」（F345：送的東西和「在地圖演出產生器開啟」相同）。
  */
-import { Copy, Film, Hourglass } from 'lucide-react';
+import { Copy, Film, Hourglass, View } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { copyImage, copyText, downloadBlob, downloadSequentially } from '@/core/files';
 import { beginHandoff, failHandoff, handoffHref, sendHandoff } from '@/core/handoff';
@@ -62,6 +63,9 @@ const MAP_FX_HREF = hrefToTool(getTool('map-fx') ?? { id: 'map-fx', status: 'nex
 /** 雙時代地圖謎題的網址（F344；還沒上線時在 next/） */
 const ERA_ID = 'era-map-puzzle';
 const ERA_HREF = hrefToTool(getTool(ERA_ID) ?? { id: ERA_ID, status: 'next' });
+/** 地圖揭露台的網址（F345；還沒上線時在 next/） */
+const REVEAL_ID = 'reveal-map';
+const REVEAL_HREF = hrefToTool(getTool(REVEAL_ID) ?? { id: REVEAL_ID, status: 'next' });
 /** 地圖演出產生器的「1 格幾 px」的範圍（房間遮罩 ZIP；map-fx 規格 F64） */
 const FX_GRID_MIN = 8;
 const FX_GRID_MAX = 200;
@@ -278,16 +282,32 @@ export function ExportDialog() {
     const id = beginHandoff('map-fx');
     const tab = window.open(handoffHref(MAP_FX_HREF, id), '_blank');
     if (tab) tab.opener = null;
-    void deliverToFx(id, !tab);
+    void deliverMap('map-fx', id, !tab);
   };
 
-  const deliverToFx = async (id: string, blockedTab: boolean) => {
+  /** 在地圖揭露台開啟（2026-12-22，F345）：送的圖、「1 格幾 px」、房間的範圍和 sendToFx 完全一樣 */
+  const sendToReveal = () => {
+    const id = beginHandoff(REVEAL_ID);
+    const tab = window.open(handoffHref(REVEAL_HREF, id), '_blank');
+    if (tab) tab.opener = null;
+    void deliverMap(REVEAL_ID, id, !tab);
+  };
+
+  const deliverMap = async (to: 'map-fx' | typeof REVEAL_ID, id: string, blockedTab: boolean) => {
+    const T =
+      to === REVEAL_ID
+        ? {
+            failed: S.exp.sendRevealFailed,
+            blocked: S.exp.sendRevealBlocked,
+            done: S.exp.sendRevealDone,
+          }
+        : { failed: S.exp.sendFxFailed, blocked: S.exp.sendFxBlocked, done: S.exp.sendFxDone };
     setBusy(true);
     try {
       const jobs = exportJobs(project, e2);
       const job = range === 'each' && multi ? jobs[project.active] : jobs[0];
       if (!job) {
-        await failHandoff('map-fx', id);
+        await failHandoff(to, id);
         return;
       }
       const opts = exportOptions(project, e2, theme, exp.px);
@@ -303,7 +323,7 @@ export function ExportDialog() {
       const rooms = handoffRoomsOf(job.floors, L, opts);
       if (rooms.list.length) meta.rooms = rooms;
       const ok = await sendHandoff({
-        to: 'map-fx',
+        to,
         from: 'floor-plan',
         name: job.name.replace(/\.png$/i, ''),
         blob,
@@ -311,15 +331,12 @@ export function ExportDialog() {
         id,
       });
       if (!ok) {
-        notify(S.exp.sendFxFailed, 'warning');
+        notify(T.failed, 'warning');
         return;
       }
-      notify(
-        blockedTab ? S.exp.sendFxBlocked : S.exp.sendFxDone,
-        blockedTab ? 'warning' : 'success',
-      );
+      notify(blockedTab ? T.blocked : T.done, blockedTab ? 'warning' : 'success');
     } catch {
-      await failHandoff('map-fx', id);
+      await failHandoff(to, id);
       notify(S.exp.failed, 'danger');
     } finally {
       setBusy(false);
@@ -443,6 +460,15 @@ export function ExportDialog() {
             data-testid="export-send-fx"
           >
             {S.exp.sendFx}
+          </Button>
+          <Button
+            icon={<View />}
+            disabled={blocked || busy || stackMode}
+            onClick={sendToReveal}
+            title={S.exp.sendRevealHint}
+            data-testid="export-send-reveal"
+          >
+            {S.exp.sendReveal}
           </Button>
           <Button
             icon={<Hourglass />}

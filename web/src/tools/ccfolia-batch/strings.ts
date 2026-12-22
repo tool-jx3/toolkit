@@ -271,6 +271,7 @@ export const S = {
   pasteClearConfirm: '刪除',
   pasteCleared: '已刪除貼上的棋子。',
   pasteNone: '找不到角色資料。請把角色卡網站匯出給 CCFOLIA 的角色資料原樣貼上。',
+  pasteBroken: '有角色資料的格式錯誤、讀不懂，沒有加入；請確認有沒有完整複製。',
   pasteEmpty: '請先在上面貼上複製的內容。',
   pasteAdded: (n: number) => `已加入 ${n} 個。`,
   pasteIcon:

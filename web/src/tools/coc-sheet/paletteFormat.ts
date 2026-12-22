@@ -9,6 +9,7 @@
  *   閃避 DEX×2、母語 EDU×5 用輸入裡的能力值算；再加上いあきゃら會有、本站技能表沒有的（ほかの言語、武道、日本刀）。
  * - 技能值和初始值相同＝初始值的技能，不同（或看不出初始值）＝變更過的技能。
  */
+import type { JsonFix } from '@/ccfolia';
 import { CHARACTERISTICS } from '@/core/coc';
 import { parseInput, UPSTREAM_NAMES_6 } from './ccfoliaImport';
 import { SKILL_CATALOG_6, type SkillBase, type StatKey } from './model';
@@ -437,20 +438,21 @@ export interface PaletteSource {
   status?: readonly { label: string; value: number }[];
 }
 
-/** 讀入的文字（聊天面板、CCFOLIA 的角色 JSON）→ 來源；JSON 讀不懂時 null */
-export function sourceFromText(text: string): (PaletteSource & { json: unknown }) | null {
+/** 讀入的文字（聊天面板、CCFOLIA 的角色 JSON）→ 來源；JSON 讀不懂時 null（JSON 有錯、修補過才讀到時帶 repairs） */
+export function sourceFromText(
+  text: string,
+): (PaletteSource & { json: unknown; repairs?: readonly JsonFix[] }) | null {
   const t = text.trim();
-  if (!t.startsWith('{')) return { commands: text, json: null };
   const p = parseInput(t);
+  if (!t.startsWith('{') && !p?.clip) return { commands: text, json: null };
   if (!p) return null;
-  let json: unknown = null;
-  try {
-    const raw = JSON.parse(t) as Record<string, unknown>;
-    if (raw && raw.kind === 'character' && raw.data && typeof raw.data === 'object') json = raw;
-  } catch {
-    json = null;
-  }
-  return { commands: p.commands, params: p.params, status: p.status, json };
+  return {
+    commands: p.commands,
+    params: p.params,
+    status: p.status,
+    json: p.clip ?? null,
+    ...(p.repairs ? { repairs: p.repairs } : {}),
+  };
 }
 
 const KANA = /[぀-ヿ]/;

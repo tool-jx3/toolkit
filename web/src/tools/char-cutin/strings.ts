@@ -175,6 +175,9 @@ export const S = {
   fBackground: '背景',
   backgrounds: { clear: '透明', color: '單色' },
   fBackgroundColor: '背景色',
+  fFlash: '閃光範圍',
+  flashes: { marks: '有圖案的地方', full: '整個畫面' },
+  flashNote: '撞進定位時的白光。疊在盤面的一部分時選「整個畫面」會露出白色長方形。',
   fPlay: '播放',
   plays: { loop: '重複', once: '一次' },
   playNote: {

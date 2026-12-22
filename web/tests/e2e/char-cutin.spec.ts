@@ -6,6 +6,7 @@
  * - 匯出：WebP／APNG（存下來解析：尺寸、影格數、每格延遲、播放次數、透明、1 MB 以下）、一次、全員 ZIP（檔名、VS 拿掉對手）、
  *   CCFOLIA 房間 ZIP（切入的名稱與圖）、影片（能編時 MP4，不能時 WebM）。
  * - 自動儲存（重新整理後演員與立繪還在）、專案檔（存、重來、開啟）。
+ * - 閃光範圍（D24）：透明背景時只亮在有圖案的地方；以前的存檔照舊整個畫面；有底色時不顯示這一項。
  * - 390／360／320 寬沒有橫向捲動；1280／390 視覺基準圖。
  */
 import { readFileSync } from 'node:fs';
@@ -306,6 +307,62 @@ test.describe('一般操作', () => {
     await page.getByRole('alertdialog').getByRole('button', { name: '回到初始值' }).click();
     await expect(page.getByTestId('kind-state')).toHaveText('這個型是初始值。');
     expect(await hook(page, (h) => h.doc().styles.impact.impact.gaps)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('閃光範圍：預設只亮在有圖案的地方；以前的自動儲存照舊整個畫面；有底色時不顯示這一項', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await addPortraits(page);
+    /** 閃光那一刻（0.2 秒）畫面四角的不透明度：四種有閃光的型的四角都沒有圖案 */
+    const corners = async () => {
+      await seek(page, 0.2);
+      return page.getByTestId('cutin-canvas').evaluate((c: HTMLCanvasElement) => {
+        const g = c.getContext('2d')!;
+        return [
+          [2, 2],
+          [c.width - 3, 2],
+          [2, c.height - 3],
+          [c.width - 3, c.height - 3],
+        ].map(([x, y]) => g.getImageData(x, y, 1, 1).data[3]);
+      });
+    };
+    await expect.poll(corners).toEqual([0, 0, 0, 0]);
+    expect(await coverage(page)).toBeGreaterThan(0.1);
+    /* 換成整個畫面：四角跟著亮 */
+    const range = page.getByRole('radiogroup', { name: '閃光範圍' });
+    await expect(range.getByRole('radio', { name: '有圖案的地方' })).toBeChecked();
+    await range.getByRole('radio', { name: '整個畫面' }).click();
+    await expect.poll(async () => Math.min(...(await corners()))).toBeGreaterThan(50);
+    /* 可以復原 */
+    await page.keyboard.press('Control+z');
+    await expect.poll(corners).toEqual([0, 0, 0, 0]);
+    /* 單色背景、影片：整個畫面都有圖案，不顯示這一項，預覽照整個畫面 */
+    await page.getByRole('radio', { name: '單色' }).click();
+    await expect(range).toHaveCount(0);
+    await expect.poll(async () => Math.min(...(await corners()))).toBeGreaterThan(50);
+    await page
+      .getByRole('radiogroup', { name: '背景', exact: true })
+      .getByRole('radio', { name: '透明' })
+      .click();
+    await expect.poll(corners).toEqual([0, 0, 0, 0]);
+    /* 以前的自動儲存（沒有這個欄位）：讀回來是整個畫面 */
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('trpg-toolkit:char-cutin') ?? ''))
+      .toContain('"flash":"marks"');
+    await page.evaluate(() => {
+      const key = 'trpg-toolkit:char-cutin';
+      const s = JSON.parse(localStorage.getItem(key) ?? '{}');
+      delete s.state.data.out.flash;
+      localStorage.setItem(key, JSON.stringify(s));
+    });
+    await page.reload();
+    await page.waitForFunction(
+      () => !!(window as unknown as { __charCutin?: unknown }).__charCutin,
+    );
+    await expect(range.getByRole('radio', { name: '整個畫面' })).toBeChecked();
+    await expect.poll(async () => Math.min(...(await corners()))).toBeGreaterThan(50);
     expect(errors).toEqual([]);
   });
 

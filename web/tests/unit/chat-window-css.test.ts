@@ -95,11 +95,12 @@ describe('整體', () => {
         const hits = [...t.matchAll(bad)].map((m) => m[0].trim());
         /*
          * 例外（都不是那個動畫的元素）：虛擬捲動內層的 transform: none、系統訊息內文的 opacity、視窗的 max-height、
-         * 名字固定時方框的 max-height（消失動畫改的是訊息本身）、視窗消失的「沒有訊息時 0／互動時 1」（要蓋過視窗的動畫）
+         * 名字固定時方框的 max-height（消失動畫改的是訊息本身）、滑鼠移上時分頁列的 max-height: 100%、視窗消失的「沒有訊息時 0／互動時 1」（要蓋過視窗的動畫）
          */
         expect(
           hits.filter(
-            (h) => !/transform: none|opacity: [01](\.75)?\b|max-height: (none|100cqh)/.test(h),
+            (h) =>
+              !/transform: none|opacity: [01](\.75)?\b|max-height: (none|100cqh|100% )/.test(h),
           ),
           `${prop} ${scrollPinName}`,
         ).toEqual([]);
@@ -353,20 +354,31 @@ describe('標題（F20～F31、3.4.9）', () => {
     expect(css({ titleMode: 'text', hoverTabs: false })).not.toContain(`${CHAT.form} {`);
   });
 
-  it('滑鼠移上時的分頁列：在視窗頂端、只有視窗寬（F86）', () => {
-    const hover = block(
-      css({ titleMode: 'none', hoverTabs: true }),
-      `html:hover ${CHAT.inputPaper}`,
-    );
-    expect(hover).toContain('position: absolute');
-    expect(hover).not.toContain('position: fixed');
+  it('滑鼠移上時的分頁列：固定在來源最上端、橫跨整個來源寬（F86，不受視窗的 overflow 影響）', () => {
+    const t = css({ titleMode: 'none', hoverTabs: true });
+    const hover = block(t, `html:hover ${CHAT.inputPaper}`);
+    expect(hover).toContain('position: fixed');
+    expect(hover).not.toContain('position: absolute');
     expect(hover).toContain('top: 0');
     expect(hover).toContain('left: 0');
     expect(hover).toContain('right: 0');
-    /* 視窗（固定定位）就是它的定位基準 */
-    expect(block(css({ titleMode: 'none', hoverTabs: true }), CHAT.paper)).toContain(
-      'position: fixed',
-    );
+    /* fixed 的祖先有 transform、filter 這類屬性時會改以那個祖先為基準、又被視窗切掉 */
+    const paper = block(t, CHAT.paper);
+    expect(paper).toContain('overflow: hidden');
+    expect(paper).not.toMatch(/(^|\s)(transform|filter|perspective|will-change|contain)\s*:/m);
+  });
+
+  it('滑鼠移上時的分頁列：來源很窄時換行，太高時在分頁列裡捲動；關掉時沒有這些規則', () => {
+    const t = css({ titleMode: 'none', hoverTabs: true });
+    const bar = `html:hover ${CHAT.inputPaper}`;
+    expect(block(t, bar)).toContain('max-height: 100%');
+    expect(block(t, bar)).toContain('overflow-y: auto');
+    expect(block(t, `${bar} ${CHAT.tabList}`)).toContain('flex-wrap: wrap');
+    expect(block(t, `${bar} ${CHAT.tab}`)).toContain('max-width: min(360px, 100%)');
+    /* MUI 的底線照不換行的位置算：改由目前的分頁自己畫 */
+    expect(block(t, `${bar} ${CHAT.tabIndicator}`)).toContain('display: none');
+    expect(block(t, `${bar} ${CHAT.selectedTab}`)).toContain('box-shadow: inset 0 -2px');
+    expect(css({ titleMode: 'none', hoverTabs: false })).not.toContain('flex-wrap');
   });
 
   it('自訂文字＋分頁名稱：文字緊接在分頁名稱前', () => {

@@ -19,25 +19,27 @@ const FONT_CSS =
 /** 首頁（web/src/index.html）在 Vite 裡的路徑 */
 const HOME_PAGE = '/index.html';
 
+/** 工具的附加頁（`tools/<id>/<檔名>.html`，不是 index.html；例如 OBS 開的直播畫面）：只給 OBS 這類程式開 */
+const EXTRA_PAGE = /\/tools\/[^/]+\/(?!index\.html$)[^/]+\.html$/;
+const NO_INDEX = {
+  tag: 'meta',
+  attrs: { name: 'robots', content: 'noindex' },
+  injectTo: 'head' as const,
+};
+
 export function toolkitHtml(): Plugin {
   return {
     name: 'toolkit-html',
     transformIndexHtml: {
       order: 'pre',
       handler(_html, ctx) {
+        /* 附加頁不是工具介面：不要深淺色、介面字型（color-scheme 會讓透明的頁面變成深色的底） */
+        if (EXTRA_PAGE.test(ctx.path)) return [NO_INDEX];
         /* 重寫中（next）的頁面不讓搜尋引擎收錄；上線（live）後拿掉。首頁一律收錄。 */
         const id = /\/tools\/([^/]+)\/index\.html$/.exec(ctx.path)?.[1];
         const live = ctx.path === HOME_PAGE || (id ? getTool(id)?.status === 'live' : false);
         return [
-          ...(live
-            ? []
-            : [
-                {
-                  tag: 'meta',
-                  attrs: { name: 'robots', content: 'noindex' },
-                  injectTo: 'head' as const,
-                },
-              ]),
+          ...(live ? [] : [NO_INDEX]),
           { tag: 'meta', attrs: { name: 'color-scheme', content: 'dark light' }, injectTo: 'head' },
           { tag: 'script', children: THEME_INIT, injectTo: 'head' },
           {
