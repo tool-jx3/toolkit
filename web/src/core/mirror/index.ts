@@ -10,6 +10,10 @@
  * - 沒有 BroadcastChannel 的瀏覽器（很舊的 Safari）：`mirrorSupported()` 為 false，兩邊都什麼都不做。
  *
  * 訊息只放可以 structured clone 的資料。同一個 topic 開了好幾個 GM 分頁時，玩家的視窗顯示最後送來的。
+ *
+ * **一段一段送**（2026-12-22，地圖揭露台：地圖切成小塊，只送改到的）：`createMirrorHost(topic, { onHello })` 時
+ * `publish` 只是送出、不留著；玩家的視窗打開（或 GM 的分頁從上一頁回來）時呼叫 `onHello`，由工具自己從頭送一次。
+ * 玩家的視窗用 `createMirrorView(topic, handlers, { every: true })`，每一則都收（不看 seq）。兩個都不給時和以前一樣。
  */
 
 export type MirrorMessage<T> =
@@ -41,11 +45,19 @@ function isMessage(m: unknown): m is MirrorMessage<unknown> {
 export interface MirrorHost<T> {
   /** 送出最新的內容（玩家的視窗開著才收得到；之後打開的視窗會先問，拿到最後這一份） */
   publish: (data: T) => void;
-  /** 停止（送「已關閉」並關閉頻道） */
-  close: () => void;
+  /** 停止（送「已關閉」並關閉頻道）。`{ bye: false }`：不說「已關閉」（換另一個分頁接手時，2026-12-22） */
+  close: (options?: { bye?: boolean }) => void;
 }
 
-export function createMirrorHost<T>(topic: string): MirrorHost<T> {
+export interface MirrorHostOptions {
+  /** 一段一段送時：有視窗打開了，從頭送一次（給了這個時 `publish` 不留最後一份；2026-12-22） */
+  onHello?: () => void;
+}
+
+export function createMirrorHost<T>(
+  topic: string,
+  { onHello }: MirrorHostOptions = {},
+): MirrorHost<T> {
   const ch = open(topic);
   let last: { data: T } | null = null;
   let seq = 0;
@@ -59,24 +71,29 @@ export function createMirrorHost<T>(topic: string): MirrorHost<T> {
   const send = () => {
     if (last) post({ type: 'state', seq: ++seq, data: last.data });
   };
+  const answer = onHello ?? send;
   if (ch)
     ch.onmessage = (e: MessageEvent) => {
-      if (isMessage(e.data) && e.data.type === 'hello') send();
+      if (isMessage(e.data) && e.data.type === 'hello') answer();
     };
   const onHide = () => post({ type: 'bye' });
-  const onShow = () => send();
+  const onShow = () => answer();
   if (ch && typeof window !== 'undefined') {
     window.addEventListener('pagehide', onHide);
     window.addEventListener('pageshow', onShow);
   }
   return {
     publish: (data) => {
+      if (onHello) {
+        post({ type: 'state', seq: ++seq, data });
+        return;
+      }
       last = { data };
       send();
     },
-    close: () => {
+    close: ({ bye = true } = {}) => {
       if (!ch) return;
-      post({ type: 'bye' });
+      if (bye) post({ type: 'bye' });
       if (typeof window !== 'undefined') {
         window.removeEventListener('pagehide', onHide);
         window.removeEventListener('pageshow', onShow);
@@ -100,7 +117,16 @@ export interface MirrorView {
   close: () => void;
 }
 
-export function createMirrorView<T>(topic: string, on: MirrorViewHandlers<T>): MirrorView {
+export interface MirrorViewOptions {
+  /** 每一則都收（一段一段送時；預設 false：和上一則同一個 seq 的不收；2026-12-22） */
+  every?: boolean;
+}
+
+export function createMirrorView<T>(
+  topic: string,
+  on: MirrorViewHandlers<T>,
+  { every = false }: MirrorViewOptions = {},
+): MirrorView {
   const ch = open(topic);
   let lastSeq = -1;
   if (ch)
@@ -109,7 +135,7 @@ export function createMirrorView<T>(topic: string, on: MirrorViewHandlers<T>): M
       if (!isMessage(m)) return;
       if (m.type === 'state') {
         /* 同一個 GM 分頁的舊訊息晚到時不蓋掉新的；GM 分頁重新整理後 seq 從頭算，所以變小時也收 */
-        if (m.seq !== lastSeq) {
+        if (every || m.seq !== lastSeq) {
           lastSeq = m.seq;
           on.state(m.data as T);
         }

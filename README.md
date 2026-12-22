@@ -58,7 +58,8 @@
 [z00mggwp](https://github.com/z00mggwp) 與
 [monitacodes](https://github.com/monitacodes) 與
 [ilkkahanninen](https://github.com/ilkkahanninen) 與
-[chihaya369](https://github.com/chihaya369) 等人製作的網頁小工具與開源專案為靈感來源的 108 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[chihaya369](https://github.com/chihaya369) 與
+[jkfrydendahl](https://github.com/jkfrydendahl) 等人製作的網頁小工具與開源專案為靈感來源的 109 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -177,6 +178,7 @@
 | [謎題紙產生器](https://tool-jx3.github.io/toolkit/tools/puzzle-sheet/) | 出解謎線索用的謎題紙，答案裡都藏得進線索：找字（中文、注音、英文、數字；三級方向，沒圈到的字依序讀得出一句話）、迷宮（走對的路讀得出一句話，岔路放別的字）、數織（手繪、文字或圖片變成 5～40 格的圖，檢查只有一個解、不用猜，不行時建議改哪一格或先給幾格）、數獨（四級難度，圈起來的格子讀出指定的數字，也能換成 9 個字）；每一題做好都自己解一遍，同樣的設定與題號可以再做出同一張；8 組配色、紙質、污漬與摺痕；匯出題目與解答的 PNG（可以透明）、A4 列印、離線也能解的玩家 HTML（解對了顯示一段文字）、附提示的 GM 說明 |
 | [地點關係圖產生器](https://tool-jx3.github.io/toolkit/tools/point-map/) | 給寫城市調查、大宅探索、地城劇本的人：不畫平面圖，只畫有哪些地點、怎麼去、每個地點有什麼；地點（矩形、圓、多邊形等 7 種外形）寫給玩家的描述、GM 備註、出沒的人與標籤，路線有走路、門、上鎖的門、祕道、樓梯、車程、標示文字、單向與彎折，自動接到邊上、繞開擋路的地點；好幾個樓層或區域互相連結、連續編號，也能一鍵自動排列；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格共 16 組配色，22 個符號、手寫塗鴉與背景圖；地點、路線、整頁都能設「未公開」，玩家版自動拿掉並重新編號；檢查沒有名字、走不到、只有單向與說溜嘴的地方；匯出兩版的 PNG、整組 ZIP、列印，以及每個地點通到哪裡的清單（純文字、Markdown，或貼進劇本排版台） |
 | [三視錯視立體產生器](https://tool-jx3.github.io/toolkit/tools/three-view/) | 做一個從正面、側面、上面看是三個不同圖的立體，當成解謎道具：玩家要轉到對的角度，才看得到密碼、符號或名字；三個面各放文字、本站自己畫的 18 個符號、圖片（照透明或照明暗，門檻自動算）或手繪的格子，也可以只用兩面；自動補正剪影、把離開的零件接成一塊、方形或圓形底座、表面方塊或圓滑，顯示每一面的一致率，太低時說怎麼改；單色或各面不同色、6 種材質、光與背景；自動找三面都讀不出來的角度當謎面或自己設，每一面寫 GM 的備註；匯出旋轉的 APNG、GIF、WebP、影片（一面一面看、轉一圈、搖擺，可以在答案的角度停一下）、各角度的 PNG、GM 的解答圖、玩家自己轉的單檔 HTML（離線可開，可以要求輸入答案，只是演出不是保密）、GLB 與 STL |
+| [地圖揭露台](https://tool-jx3.github.io/toolkit/tools/reveal-map/) | 面對面或直播跑團時，把地圖投影給玩家看：一開始全部蓋著，走到哪裡揭開到哪裡；GM 的頁面看得到整張地圖，另開的玩家視窗只收得到揭開的部分（沒揭開的像素、GM 備註、還沒公開的地點都不會送過去），可以全螢幕、當 OBS 的視窗擷取，重新整理或關掉再開都接得回來；格子（方格、六角格）、圓刷、方塊、多邊形、一間一間的房間揭開或蓋回去，隊伍移動時自動揭開周圍；地點標記與 GM 備註、量距離、好幾張地圖、黑畫面、玩家視窗停在哪裡（整張、跟著 GM、框起來的範圍）；匯出玩家看到的 PNG 或遮罩、專案檔 ZIP；室內平面圖產生器的圖可以直接帶過來 |
 
 <!-- tools:list:end -->
 
@@ -327,6 +329,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `puzzle-sheet` | [謎題紙產生器](https://tool-jx3.github.io/toolkit/tools/puzzle-sheet/) | [monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（迷宮）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（數獨） |
 | `point-map` | [地點關係圖產生器](https://tool-jx3.github.io/toolkit/tools/point-map/) | [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker) |
 | `three-view` | [三視錯視立體產生器](https://tool-jx3.github.io/toolkit/tools/three-view/) | [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu) |
+| `reveal-map` | [地圖揭露台](https://tool-jx3.github.io/toolkit/tools/reveal-map/) | [jkfrydendahl/Hex-Atlas](https://github.com/jkfrydendahl/Hex-Atlas) |
 
 <!-- tools:rewritten:end -->
 

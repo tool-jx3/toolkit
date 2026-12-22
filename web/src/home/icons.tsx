@@ -198,6 +198,24 @@ const ThreeViewCube = createLucideIcon('three-view-cube', [
   ['path', { d: 'm14.9 16.3 1.5-3.7 1.4 2.1Z', key: 'tv6' }],
 ]);
 
+/**
+ * 地圖揭露台（reveal-map）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 一張折起來的地圖，左上揭開（看得到路線與目的地），右下還蓋著（虛線的格子）。
+ */
+const RevealMap = createLucideIcon('reveal-map', [
+  ['path', { d: 'M13 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7', key: 'sheet' }],
+  ['path', { d: 'M6.5 16.5c0-3.5 5-2.5 5-6', key: 'path' }],
+  ['path', { d: 'm10 6 3 3', key: 'x1' }],
+  ['path', { d: 'm13 6-3 3', key: 'x2' }],
+  ['path', { d: 'M15 15h.01', key: 'd1' }],
+  ['path', { d: 'M18 15h.01', key: 'd2' }],
+  ['path', { d: 'M21 15h.01', key: 'd3' }],
+  ['path', { d: 'M18 18h.01', key: 'd4' }],
+  ['path', { d: 'M21 18h.01', key: 'd5' }],
+  ['path', { d: 'M21 21h.01', key: 'd6' }],
+  ['path', { d: 'M18 21h.01', key: 'd7' }],
+]);
+
 const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
@@ -317,6 +335,7 @@ const ICONS: Record<string, LucideIcon> = {
   'tile-map': BrickWall,
   'cross-section': Building2,
   'point-map': PointMap,
+  'reveal-map': RevealMap,
   'combat-tracker': Swords,
   '5e-calc': Calculator,
   /* 其他網站 */

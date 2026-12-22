@@ -772,6 +772,12 @@ export const TOOL_DOCS = {
     attribution:
       '[chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu)（MIT；參考功能與做法，程式照本站的結構自己寫，介面文字、符號、範本、配色本站自己做）',
   },
+  'reveal-map': {
+    readme:
+      '面對面或直播跑團時，把地圖投影給玩家看：一開始全部蓋著，走到哪裡揭開到哪裡；GM 的頁面看得到整張地圖，另開的玩家視窗只收得到揭開的部分（沒揭開的像素、GM 備註、還沒公開的地點都不會送過去），可以全螢幕、當 OBS 的視窗擷取，重新整理或關掉再開都接得回來；格子（方格、六角格）、圓刷、方塊、多邊形、一間一間的房間揭開或蓋回去，隊伍移動時自動揭開周圍；地點標記與 GM 備註、量距離、好幾張地圖、黑畫面、玩家視窗停在哪裡（整張、跟著 GM、框起來的範圍）；匯出玩家看到的 PNG 或遮罩、專案檔 ZIP；室內平面圖產生器的圖可以直接帶過來',
+    attribution:
+      '[jkfrydendahl/Hex-Atlas](https://github.com/jkfrydendahl/Hex-Atlas)（MIT；參考功能，程式照本站的結構自己寫，範例地圖、圖示、介面文字本站自己做）；另外只參考 [winddramon/TMW](https://github.com/winddramon/TMW)、[the-lich-king/TRPG-Map-Helper](https://github.com/the-lich-king/TRPG-Map-Helper) 的功能（未授權）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */

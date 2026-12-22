@@ -59,7 +59,8 @@
 [z00mggwp](https://github.com/z00mggwp) 與
 [monitacodes](https://github.com/monitacodes) 與
 [ilkkahanninen](https://github.com/ilkkahanninen) 與
-[chihaya369](https://github.com/chihaya369) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[chihaya369](https://github.com/chihaya369) 與
+[jkfrydendahl](https://github.com/jkfrydendahl) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -194,6 +195,7 @@
 | `puzzle-sheet` | 謎題紙產生器 | [monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)（MIT；找字）、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（MIT；迷宮、檢查）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（MIT；數獨）；數織只參考 [20leunam/Nonogram-book-generator](https://github.com/20leunam/Nonogram-book-generator)（GPL-3.0）README 寫的功能 | —（新收錄，沒有舊版） |
 | `point-map` | 地點關係圖產生器 | [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker)（沒有授權條款，只參考 README 寫的功能；程式、畫法、符號、配色、範例本站自己做） | —（新收錄，沒有舊版） |
 | `three-view` | 三視錯視立體產生器 | [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu)（MIT；參考功能與做法，程式照本站的結構自己寫，介面文字、符號、範本、配色本站自己做） | —（新收錄，沒有舊版） |
+| `reveal-map` | 地圖揭露台 | [jkfrydendahl/Hex-Atlas](https://github.com/jkfrydendahl/Hex-Atlas)（MIT；參考功能，程式照本站的結構自己寫，範例地圖、圖示、介面文字本站自己做）；另外只參考 [winddramon/TMW](https://github.com/winddramon/TMW)、[the-lich-king/TRPG-Map-Helper](https://github.com/the-lich-king/TRPG-Map-Helper) 的功能（未授權） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -326,6 +328,8 @@
 `point-map`（地點關係圖產生器）照新工具引入流程直接在新框架做（2026-12-22，使用者看過候選清單後選「修問題跟加新工具」；還沒上線）：參考 [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker)（commit `1da0441`，2026-12-21）。原作沒有授權條款，只參考 README 寫的功能——房間用走廊接起來、走廊的門、鎖、樓梯與單向、樓層連續編號與樓層之間的連結、出沒的敵人、手寫塗鴉與符號、背景圖、自動產生每個房間通到哪裡的清單、印出地圖加清單；沒有讀它的程式來改寫，程式、五種風格的畫法與配色、22 個符號、兩個範例、介面文字都是本站自己做的。GM 版與玩家版、路線的繞法、自動排列、檢查、地鐵路線圖等風格是本站加的。給劇本排版台的 markdown 寫法和 plot-deck 共用（`web/src/core/scenarioMarkdown.ts`，本站自己寫的）。
 
 `three-view`（三視錯視立體產生器）照新工具引入流程直接在新框架做（2026-12-22，使用者看過候選清單後選「修問題跟加新工具」；還沒上線）：參考 [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu)（VoxMitsu Studio 4.0，commit `bde8cc4`，MIT，Copyright (c) 2026 chihaya369，授權全文在 `UPSTREAM_LICENSE`）的功能與做法——三個方向的剪影取交集、補上缺的格子、把離開的零件接成一塊、補實只有稜線相連的地方、一致率（重疊 ÷ 聯集）、表面的圓滑、一面一面看與轉一圈的動作、文字與圖片變成剪影。程式照本站的結構自己寫：補正改成讓三面一致率差多少的平方和最小、接起來改成從最大的一塊長出去、走最不顯眼的路、至少 2 格粗、接不划算的丟掉，著色器與材質、圓滑、玩家的 HTML 的小 WebGL 都是本站自己的。介面文字、18 個符號、3 個範本、配色都是本站自己做的，原作的作例圖、角色與玩樂功能不沿用；多色列印、3MF、FBX、製作套件與印刷檢查沒有做。謎面角度、GM 的備註、答案、解答圖、底座是本站加的。
+
+`reveal-map`（地圖揭露台）照新工具引入流程直接在新框架做（2026-12-22，使用者看過候選清單後選「修問題跟加新工具」；還沒上線）：參考 [jkfrydendahl/Hex-Atlas](https://github.com/jkfrydendahl/Hex-Atlas)（commit `87d130f`，MIT，Copyright (c) 2026 Jesper Frydendahl，授權全文在 `UPSTREAM_LICENSE`）的功能——把格子對齊匯入的地圖（拖曳、大小、位移、平頂與尖頂）、點一格揭開或蓋住、隊伍的棋子移動時自動揭開並同一步復原、量兩格的距離、標記（圖示、名字、備註）、備份檔、發現別的分頁存過——程式照本站的結構自己寫：揭開的範圍改成一張遮罩（不綁格子，圓刷、方塊、多邊形、房間都能用）、另開的玩家視窗與「沒揭開的像素不送出去」的做法、好幾張地圖、方格、黑畫面、匯出都是本站加的；六角格的幾何用本站的 `core/grid`。原作的範例地圖（The Alder Coast）、介面文字、配色、標記的字元沒有沿用，本站的範例地圖、10 個標記圖示與隊伍的棋子是程式畫的。另外只參考 [winddramon/TMW](https://github.com/winddramon/TMW)（commit `8b5f1c9`）與 [the-lich-king/TRPG-Map-Helper](https://github.com/the-lich-king/TRPG-Map-Helper)（commit `a75ae87`）說明檔裡的功能（兩個都沒有授權條款，沒有讀程式，也沒有沿用任何東西）。
 
 `log-converter` 的 EPUB 匯出（2026-10）參考 sotsotssi/CcfoliaLogConverter 的功能（原作沒有授權條款：只照功能與做法，程式、介面文字與版面都由本站自做）；原作在控制字元、`<wbr>`、`<font>` 與新格式的日誌會產生不合規的電子書或遺失內容，本站的輸出都通過 epubcheck。
 

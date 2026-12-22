@@ -96,7 +96,7 @@
 | G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card |
 | G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer |
 | G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast、explore-turns、coc-chase |
-| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、point-map |
+| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、point-map、reveal-map |
 
 <!-- tools:groups:end -->
 
@@ -317,6 +317,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | puzzle-sheet | 謎題紙產生器（2026-12-22 另外加入；四種謎題共用標題、說明、外觀與輸出：找字〔詞表與提示、中文、注音、英文、數字，三級方向，自動或指定大小，填充字三種來源，每個詞只有一處，沒圈到的字讀得出一句話，放不下時加大到多少〕、迷宮〔5～40 格、三級難度、四種入口出口，只有一條路，走對的路讀得出一句話〕、數織〔手繪、像素字、圖片與門檻，5～40 格，唯一解與要不要猜的檢查，改一格就好的建議，先給幾格〕、數獨〔四級難度、唯一解，答案格讀出指定的數字，文字數獨〕；題號可以重現；8 組配色、共用的紙質與污漬；題目與解答的 PNG〔透明或紙底〕、A4／A3 列印（長詞表換到下一張）、玩家在瀏覽器裡解的單檔 HTML〔解對了顯示加密的一段文字〕、GM 說明、整組 ZIP、專案檔、本站自己寫的範例 4 個；規格 D1～D15） | monitacodes/large-print-word-search-generator、muse-gs32/printable-puzzle-generator、kartarioofficial-cmd/sudoku-engine；數織只參考 20leunam/Nonogram-book-generator 的 README | MIT／MIT／MIT；GPL-3.0（只參考功能） | G6 | ✅ | ✅ | ✅ | ✅ |
 | point-map | 地點關係圖產生器（2026-12-22 另外加入；使用者看過候選清單後說「修問題跟加新工具」；不畫平面圖，只畫有哪些地點、怎麼去：地點〔7 種外形含多邊形、名字、給玩家的描述、GM 備註、出沒、標籤、未公開〕、路線〔走路、門、上鎖的門、祕道、樓梯、車程，標示文字、單向、彎折；自動接到外框的邊上、繞開擋路的地點、同一對並排〕、樓層與區域〔連續編號、跨頁的連結〕、符號 22 個與塗鴉、背景圖；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格共 16 組配色；自動排列；GM 版與玩家版〔公開的資料只做一次，編號重新數〕；檢查；PNG、整組 ZIP、列印、地點清單〔純文字、Markdown、劇本排版台〕、專案檔；範例兩個；沒有做的寫在規格 1.7） | ilkkahanninen/mapmaker（`1da0441`） | 未授權（只參考 README 寫的功能；程式、畫法、符號、配色、範例、文字本站自己做） | G10 | ✅ | ✅ | ✅ | ✅ |
 | three-view | 三視錯視立體產生器（2026-12-22 另外加入；一個立體，正面、側面、上面看是三個不同的圖，當解謎道具：三個面各放文字〔橫排、直排、共用字型〕、本站自己畫的 18 個符號、圖片〔照透明或照明暗、門檻自動算、反過來〕、手繪的格子〔16～32 格〕，或只用兩面；撐滿／保持比例、加粗；解析度 16～128、自動補正與優先照顧、丟掉沒有貢獻的碎塊、接成一塊〔至少 2 格粗〕、表面一定封閉、方形／圓形底座、方塊／圓滑；每一面的一致率、看得到連接時提醒、怎麼改；單色或各面不同色、6 種材質、光、背景；自動找三面都讀不出來的謎面角度或自己設、GM 的備註、選填的答案；匯出 APNG／GIF／WebP／影片〔一面一面看、轉一圈、搖擺、在答案的角度停一下〕、各角度的 PNG、解答圖、玩家自己轉的單檔 HTML〔約 25 KB、離線可開、可以選靠近時吸住與顯示角度〕、GLB、STL；Worker 裡算、可以取消；共用層：號碼鎖搬到 core/interactive/seal） | chihaya369/voxmitsu | MIT（參考做法，程式、符號、範本本站自己做） | G6 | ✅ | ✅ | ✅ | ✅ |
+| reveal-map | 地圖揭露台（2026-12-22 另外加入；面對面與直播用：GM 的頁面看得到整張地圖，另開的玩家視窗只收得到揭開的像素〔送之前擦掉，不是蓋住〕；揭開與蓋住〔格子＋周圍幾圈、圓刷、方塊、多邊形、從平面圖帶來的房間、整張；Alt 反過來、貼齊格子、鍵盤〕、邊緣柔化〔只往揭開的一側〕與淡入；方格與六角格的對齊〔大小、橫向幾格、拖曳格線、框格子〕；隊伍的棋子〔移動時自動揭開、拖曳經過的也揭開、方向鍵〕、地點標記〔10 種本站自己畫的圖示、GM 備註、揭開後玩家看得到什麼〕、量距離；好幾張地圖、黑畫面、玩家視窗停在哪裡〔整張、跟著 GM、框起來的範圍、自己移動〕、重新整理與關掉再開都接得回來、兩個 GM 分頁不會互相蓋掉；匯出玩家看到的 PNG 與遮罩；自動儲存、專案檔、復原、範例；室內平面圖產生器加「在地圖揭露台開啟」〔F345〕；共用層：core/mirror 一段一段送〔選填〕；規格 D1～D22） | jkfrydendahl/Hex-Atlas（另外只參考 winddramon/TMW、the-lich-king/TRPG-Map-Helper 的功能） | MIT（另外兩個未授權） | G10 | ✅ | ✅ | ✅ | ✅ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 
