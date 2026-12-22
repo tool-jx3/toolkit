@@ -504,7 +504,10 @@ async function solved(get: (n: string) => HTMLElement, text: string) {
 }
 
 describe('玩家的 HTML', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
 
   it('不連外、不放解答與解開後的文字；只印提示時詞也不在裡面', async () => {
     for (const id of SAMPLE_IDS) {

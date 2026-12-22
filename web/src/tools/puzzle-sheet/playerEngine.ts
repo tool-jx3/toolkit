@@ -3,7 +3,8 @@
  *
  * mountPuzzle 會原樣放進 HTML（`fn.toString()`），所以**不可以用到函式外面的任何東西**（import、模組層的常數與函式）；
  * 型別可以放在外面。畫面的骨架（題目的 SVG、按鈕）由 playerHtml.ts 產生，這裡用 data-pz 屬性找元素；一格是 10 個單位。
- * 進度存在瀏覽器（存不進去就算了），鍵名帶題目的代碼。
+ * 進度存在瀏覽器（存不進去就算了），鍵名帶題目的代碼。有的 Chromium 用 file:// 開的時候，偶爾把 localStorage 讀成空的
+ * （資料其實還在，下一次多半又讀得到），這時再填一格就會蓋掉原本的進度，所以 sessionStorage 與 IndexedDB 各多存一份。
  */
 import type { SealedText } from '@/core/interactive/seal';
 import type { S } from './strings';
@@ -599,15 +600,50 @@ export function mountPuzzle(root: HTMLElement, cfg: PlayerConfig): void {
       });
   };
 
-  function refresh(tell = false, quiet = false): void {
-    game.paint();
-    if (tell) say.textContent = game.tell();
-    if (!quiet)
+  /* ---------- 進度 ---------- */
+  /** IndexedDB 的備份（還沒打開、不能用時 null）。打開之後留著：填的當下就送出，馬上關掉分頁也來得及 */
+  let db: IDBDatabase | null = null;
+  const backUp = (text: string): void => {
+    try {
+      const t = db?.transaction('progress', 'readwrite');
+      t?.objectStore('progress').put(text, KEY);
+      t?.commit?.();
+    } catch (_e) {
+      /* 不能存就算了 */
+    }
+  };
+  /* 取用 localStorage、sessionStorage 本身就可能丟錯，所以包在函式裡 */
+  const stores = [() => localStorage, () => sessionStorage];
+  const keep = (): void => {
+    const text = JSON.stringify(game.save());
+    for (const at of stores)
       try {
-        localStorage.setItem(KEY, JSON.stringify(game.save()));
+        at().setItem(KEY, text);
       } catch (_e) {
         /* 不能存就算了 */
       }
+    backUp(text);
+  };
+  /** 讀回存過的進度；讀不懂時 false */
+  const recall = (text: unknown): boolean => {
+    try {
+      if (typeof text !== 'string') return false;
+      game.load(JSON.parse(text));
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  };
+  /** 這次打開之後動過了（備份比較晚讀到時，不蓋掉剛填的） */
+  let touched = false;
+
+  function refresh(tell = false, quiet = false): void {
+    game.paint();
+    if (tell) say.textContent = game.tell();
+    if (!quiet) {
+      touched = true;
+      keep();
+    }
     const answer = solved ? '' : game.answer();
     if (answer) finish(answer, !quiet);
   }
@@ -629,6 +665,7 @@ export function mountPuzzle(root: HTMLElement, cfg: PlayerConfig): void {
     if (k < 0) return;
     active = e.pointerId;
     last = k;
+    touched = true;
     try {
       board.setPointerCapture(active);
     } catch (_e) {
@@ -694,11 +731,31 @@ export function mountPuzzle(root: HTMLElement, cfg: PlayerConfig): void {
     reset.textContent = T.reset;
   });
 
-  try {
-    const had = localStorage.getItem(KEY);
-    if (had) game.load(JSON.parse(had));
-  } catch (_e) {
-    /* 讀不到就從頭開始 */
-  }
+  const found = stores.some((at) => {
+    try {
+      return recall(at().getItem(KEY));
+    } catch (_e) {
+      return false;
+    }
+  });
   refresh(false, true);
+  /* 備份：兩個都沒有時讀回來（第一次打開時備份也是空的，從頭開始）；打開備份之前就填過的補存 */
+  try {
+    const open = indexedDB.open('trpg-toolkit-puzzle', 1);
+    open.onupgradeneeded = () => {
+      open.result.createObjectStore('progress');
+    };
+    open.onsuccess = () => {
+      db = open.result;
+      if (touched) backUp(JSON.stringify(game.save()));
+      else if (!found) {
+        const q = db.transaction('progress').objectStore('progress').get(KEY);
+        q.onsuccess = () => {
+          if (!touched && recall(q.result)) refresh(false, true);
+        };
+      }
+    };
+  } catch (_e) {
+    /* 不能用 */
+  }
 }

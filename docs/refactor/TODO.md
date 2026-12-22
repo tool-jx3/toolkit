@@ -162,6 +162,9 @@
 
 ## 內部改善
 
+- clue-map（`engine.ts` 162～172）與 scenario-editor（`exportHtml.ts` 201～274）匯出的 HTML 只用 localStorage 記進度：有的 Chromium 用 `file://` 開時
+  偶爾讀成空的，再動一下就蓋掉原本的進度（2026-12-22 做 puzzle-sheet 時查到，puzzle-sheet 規格 7.1）。照 puzzle-sheet 的做法在 sessionStorage、IndexedDB 多存一份；
+  第三個工具要用時，把它做成 `core/interactive/` 裡自給自足的函式（像 `seal.ts` 的 `openSealed`）一起用。
 - cross-section 拖曳設備時畫布已經用快取（2026-12-10，規格 D26、3.15：12 層 191 件每一格主執行緒 43～54 → 18～23 ms），剩下的是每一格約 12～13 ms 的
   作品資料更新與 React 重新 render（屬性欄 `Inspector` 訂閱整份作品，左欄開著「完成」分頁時它也是；拖曳中只有那件的左右會變）。
 - cross-section 房間 ZIP 的三種遮罩（暗的鐵捲門、濃霧、禁止進入的牌子）與 map-fx 的房間遮罩樣式相近：第二個要用「靜態的一張遮罩圖」的工具出現時，

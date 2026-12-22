@@ -689,6 +689,45 @@ test.describe('玩家的 HTML', () => {
     expect(outside).toEqual([]);
   });
 
+  /* 有的 Chromium 用 file:// 開的時候偶爾把 localStorage 讀成空的（3～10%，資料其實還在），這裡直接清掉來模擬 */
+  test('進度：localStorage 讀不到時，重新載入、關掉重開都還在；重新開始之後不會回來', async ({
+    page,
+  }) => {
+    const { p, puzzle, spot, outside } = await player(page, '數獨');
+    if (puzzle.kind !== 'sudoku') throw new Error();
+    const mine = (q: Page) => q.locator('.pz-num:not(.is-given)');
+    const blanks = puzzle.given.flatMap((v, k) => (v ? [] : [k])).slice(0, 4);
+    const put = async (k: number) => {
+      await p.mouse.click(...(await spot(k, 9)));
+      await p.keyboard.press(String(puzzle.solution[k]));
+    };
+    for (const k of blanks.slice(0, 3)) await put(k);
+    await p.evaluate(() => localStorage.clear());
+    await p.reload();
+    await expect(mine(p)).toHaveCount(3);
+    await put(blanks[3]);
+    await expect(mine(p)).toHaveCount(4);
+    const url = p.url();
+    /** 關掉、清掉 localStorage、用新的分頁打開 */
+    const reopen = async (from: Page) => {
+      await from.evaluate(() => localStorage.clear());
+      await from.close();
+      const q = await page.context().newPage();
+      await q.goto(url);
+      return q;
+    };
+    const second = await reopen(p);
+    await expect(mine(second)).toHaveCount(4);
+    await second.getByRole('button', { name: '重新開始' }).click();
+    await second.getByRole('button', { name: '重新開始？' }).click();
+    await expect(mine(second)).toHaveCount(0);
+    const third = await reopen(second);
+    await expect(third.getByRole('application', { name: '題目的格子' })).toBeVisible();
+    await third.waitForTimeout(300);
+    await expect(mine(third)).toHaveCount(0);
+    expect(outside).toEqual([]);
+  });
+
   test('數獨：按過數字鍵、筆記之後，方向鍵與數字鍵照樣有反應', async ({ page }) => {
     const { p, puzzle, spot } = await player(page, '數獨');
     if (puzzle.kind !== 'sudoku') throw new Error();
