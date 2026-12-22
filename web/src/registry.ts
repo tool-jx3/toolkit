@@ -1243,6 +1243,18 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'KIIN／ふたりの異時図', url: 'https://kiin.booth.pm/items/9362382' },
   },
+  {
+    id: 'reveal-map',
+    name: '地圖揭露台',
+    summary:
+      '面對面或直播跑團時，把地圖投影給玩家看：一開始全部蓋著，走到哪裡揭開到哪裡。GM 的畫面看得到整張地圖，另開的玩家視窗只收得到揭開的部分。用格子（方格、六角格）、圓刷、方塊、多邊形、一間一間的房間揭開或蓋回去，隊伍移動時自動揭開周圍；地點標記與 GM 備註、量距離、好幾張地圖、黑畫面，匯出玩家看到的 PNG 或遮罩。',
+    group: 'G10',
+    status: 'next',
+    inspiration: {
+      name: 'jkfrydendahl/Hex-Atlas',
+      url: 'https://github.com/jkfrydendahl/Hex-Atlas',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
