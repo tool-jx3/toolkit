@@ -1243,6 +1243,15 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'KIIN／ふたりの異時図', url: 'https://kiin.booth.pm/items/9362382' },
   },
+  {
+    id: 'cipher-maker',
+    name: '密碼與符號謎題',
+    summary:
+      '打一句話，做成密碼或符號的道具圖：豬圈密碼、摩斯電碼、點字、旗語、國際信號旗、凱撒、維吉尼亞、數字編碼等 16 種，中文有注音鍵盤、中文電碼、換行抄寫、柵欄和挖洞的格板。附解答、對照表與由淺到深的三層提示，做好會照密文解一次確認解得開，匯出 PNG、JPEG、WebP、SVG 或整包 ZIP。',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: 'puzztool/puzztool', url: 'https://github.com/puzztool/puzztool' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

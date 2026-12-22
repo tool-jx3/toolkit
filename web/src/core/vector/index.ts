@@ -1,0 +1,266 @@
+/**
+ * 向量圖（2026-12-22，密碼謎題、路線圖、光束機關、星域圖共用）：一張圖是一串圖元（路徑、圓、方框、文字、群組），
+ * 同一份資料畫到 canvas（預覽、PNG、JPEG、WebP）或寫成 SVG，兩邊的樣子一致。純資料，Node 也能產生與檢查。
+ *
+ * - 路徑用 SVG 的 `d` 字串（canvas 用 Path2D 讀）；座標是圖的原始尺寸（px）。
+ * - 文字的 y 是**文字框的中線**（canvas 的 textBaseline='middle'、SVG 的 dominant-baseline='central'），置中、靠左、靠右用 `anchor`。
+ * - SVG 的文字保留成文字（不轉外框），字型用使用者電腦裡的；要保證一樣時匯出 PNG。
+ */
+import { canvasToBlob, makeCanvas } from '@/core/image';
+
+export interface Paint {
+  fill?: string;
+  stroke?: string;
+  /** 線寬（預設 1） */
+  width?: number;
+  dash?: readonly number[];
+  cap?: 'butt' | 'round' | 'square';
+  join?: 'miter' | 'round' | 'bevel';
+  opacity?: number;
+}
+
+export type Shape =
+  | ({ type: 'path'; d: string } & Paint)
+  | ({ type: 'circle'; x: number; y: number; r: number } & Paint)
+  | ({ type: 'rect'; x: number; y: number; w: number; h: number; radius?: number } & Paint)
+  | ({
+      type: 'text';
+      x: number;
+      y: number;
+      text: string;
+      size: number;
+      weight?: number;
+      anchor?: 'start' | 'middle' | 'end';
+      family?: string;
+      /** 度，繞著 (x, y) 順時針 */
+      rotate?: number;
+    } & Paint)
+  | {
+      type: 'group';
+      items: readonly Shape[];
+      x?: number;
+      y?: number;
+      /** 度，順時針 */
+      rotate?: number;
+      scale?: number;
+      /** 左右相反 */
+      mirror?: boolean;
+      opacity?: number;
+    };
+
+export interface Picture {
+  width: number;
+  height: number;
+  /** 不給＝透明 */
+  background?: string;
+  items: readonly Shape[];
+}
+
+/** 圖上文字的預設字型（系統的繁中黑體） */
+export const PICTURE_FONT =
+  '"Noto Sans TC", "Noto Sans CJK TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+export const PICTURE_SERIF = '"Noto Serif TC", "Noto Serif CJK TC", "Songti TC", "PMingLiU", serif';
+export const PICTURE_MONO =
+  '"Noto Sans Mono CJK TC", "Cascadia Mono", Consolas, Menlo, "Noto Sans TC", monospace';
+
+type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+function paintPath(ctx: Ctx, path: Path2D, p: Paint): void {
+  if (p.fill) {
+    ctx.fillStyle = p.fill;
+    ctx.fill(path);
+  }
+  if (p.stroke) {
+    ctx.strokeStyle = p.stroke;
+    ctx.lineWidth = p.width ?? 1;
+    ctx.setLineDash([...(p.dash ?? [])]);
+    ctx.lineCap = p.cap ?? 'butt';
+    ctx.lineJoin = p.join ?? 'miter';
+    ctx.stroke(path);
+  }
+}
+
+function drawShape(ctx: Ctx, s: Shape): void {
+  ctx.save();
+  if (s.opacity !== undefined) ctx.globalAlpha *= s.opacity;
+  if (s.type === 'group') {
+    ctx.translate(s.x ?? 0, s.y ?? 0);
+    if (s.rotate) ctx.rotate((s.rotate * Math.PI) / 180);
+    const k = s.scale ?? 1;
+    ctx.scale(s.mirror ? -k : k, k);
+    for (const i of s.items) drawShape(ctx, i);
+  } else if (s.type === 'text') {
+    ctx.translate(s.x, s.y);
+    if (s.rotate) ctx.rotate((s.rotate * Math.PI) / 180);
+    ctx.font = `${s.weight ?? 400} ${s.size}px ${s.family ?? PICTURE_FONT}`;
+    ctx.textAlign = s.anchor === 'middle' ? 'center' : s.anchor === 'end' ? 'right' : 'left';
+    ctx.textBaseline = 'middle';
+    if (s.stroke) {
+      ctx.strokeStyle = s.stroke;
+      ctx.lineWidth = s.width ?? 1;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(s.text, 0, 0);
+    }
+    ctx.fillStyle = s.fill ?? '#000000';
+    ctx.fillText(s.text, 0, 0);
+  } else {
+    const path = new Path2D(s.type === 'path' ? s.d : undefined);
+    if (s.type === 'circle') path.arc(s.x, s.y, Math.max(0, s.r), 0, Math.PI * 2);
+    else if (s.type === 'rect') path.roundRect(s.x, s.y, s.w, s.h, s.radius ?? 0);
+    paintPath(ctx, path, s);
+  }
+  ctx.restore();
+}
+
+/** 畫到 canvas（scale：放大倍率；先清空） */
+export function drawPicture(ctx: Ctx, pic: Picture, scale = 1): void {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  if (pic.background) {
+    ctx.fillStyle = pic.background;
+    ctx.fillRect(0, 0, pic.width, pic.height);
+  }
+  for (const s of pic.items) drawShape(ctx, s);
+}
+
+const esc = (v: string): string =>
+  v
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: XML 不收控制字元
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+/** 數字寫成最多 2 位小數 */
+export const num = (v: number): string => String(Math.round(v * 100) / 100 || 0);
+
+function paintAttrs(p: Paint, text = false): string {
+  let a = ` fill="${esc(p.fill ?? (text ? '#000000' : 'none'))}"`;
+  if (p.stroke) {
+    a += ` stroke="${esc(p.stroke)}" stroke-width="${num(p.width ?? 1)}"`;
+    if (p.dash?.length) a += ` stroke-dasharray="${p.dash.map(num).join(' ')}"`;
+    if (p.cap) a += ` stroke-linecap="${p.cap}"`;
+    if (p.join || text) a += ` stroke-linejoin="${p.join ?? 'round'}"`;
+    if (text) a += ' paint-order="stroke"';
+  }
+  if (p.opacity !== undefined) a += ` opacity="${num(p.opacity)}"`;
+  return a;
+}
+
+function shapeSvg(s: Shape): string {
+  switch (s.type) {
+    case 'path':
+      return `<path d="${esc(s.d)}"${paintAttrs(s)}/>`;
+    case 'circle':
+      return `<circle cx="${num(s.x)}" cy="${num(s.y)}" r="${num(Math.max(0, s.r))}"${paintAttrs(s)}/>`;
+    case 'rect':
+      return `<rect x="${num(s.x)}" y="${num(s.y)}" width="${num(s.w)}" height="${num(s.h)}"${
+        s.radius ? ` rx="${num(s.radius)}"` : ''
+      }${paintAttrs(s)}/>`;
+    case 'text':
+      return `<text x="${num(s.x)}" y="${num(s.y)}" font-size="${num(s.size)}" font-weight="${
+        s.weight ?? 400
+      }" font-family="${esc(s.family ?? PICTURE_FONT)}" text-anchor="${
+        s.anchor ?? 'start'
+      }" dominant-baseline="central"${
+        s.rotate ? ` transform="rotate(${num(s.rotate)} ${num(s.x)} ${num(s.y)})"` : ''
+      }${paintAttrs(s, true)} xml:space="preserve">${esc(s.text)}</text>`;
+    case 'group': {
+      const k = s.scale ?? 1;
+      const t = [
+        s.x || s.y ? `translate(${num(s.x ?? 0)} ${num(s.y ?? 0)})` : '',
+        s.rotate ? `rotate(${num(s.rotate)})` : '',
+        k !== 1 || s.mirror ? `scale(${s.mirror ? -k : k} ${k})` : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      return `<g${t ? ` transform="${t}"` : ''}${
+        s.opacity !== undefined ? ` opacity="${num(s.opacity)}"` : ''
+      }>${s.items.map(shapeSvg).join('')}</g>`;
+    }
+  }
+}
+
+export function pictureSvg(pic: Picture, title?: string): string {
+  const w = num(pic.width);
+  const h = num(pic.height);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${
+    title ? `<title>${esc(title)}</title>` : ''
+  }${
+    pic.background ? `<rect width="${w}" height="${h}" fill="${esc(pic.background)}"/>` : ''
+  }${pic.items.map(shapeSvg).join('')}</svg>`;
+}
+
+export type PictureFormat = 'png' | 'jpeg' | 'webp' | 'svg';
+
+/** 點陣輸出的單邊與總像素上限（瀏覽器的 canvas 再大就畫不出來） */
+export const PICTURE_MAX_SIDE = 16384;
+export const PICTURE_MAX_PIXELS = 120_000_000;
+
+export async function pictureBlob(
+  pic: Picture,
+  format: PictureFormat,
+  scale = 1,
+): Promise<{ blob: Blob; width: number; height: number }> {
+  if (format === 'svg')
+    return {
+      blob: new Blob([pictureSvg(pic)], { type: 'image/svg+xml' }),
+      width: pic.width,
+      height: pic.height,
+    };
+  const width = Math.max(1, Math.round(pic.width * scale));
+  const height = Math.max(1, Math.round(pic.height * scale));
+  if (width > PICTURE_MAX_SIDE || height > PICTURE_MAX_SIDE || width * height > PICTURE_MAX_PIXELS)
+    throw new Error(`圖太大（${width} × ${height} px），請降低倍率或改存 SVG。`);
+  const canvas = makeCanvas(width, height);
+  const ctx = canvas.getContext('2d') as Ctx | null;
+  if (!ctx) throw new Error('這個瀏覽器沒辦法建立畫布。');
+  /* JPEG 沒有透明：沒有背景時鋪白底 */
+  drawPicture(
+    ctx,
+    format === 'jpeg' && !pic.background ? { ...pic, background: '#ffffff' } : pic,
+    scale,
+  );
+  const blob = await canvasToBlob(canvas, `image/${format}`, 0.92);
+  return { blob, width, height };
+}
+
+/** 估計文字寬度（不需要畫布；全形 1 em、半形約 0.56 em） */
+export function estimateTextWidth(text: string, size: number): number {
+  let em = 0;
+  for (const ch of text)
+    em += (ch.codePointAt(0) ?? 0) > 0x2e7f ? 1 : /[mwMW@%]/.test(ch) ? 0.85 : 0.56;
+  return em * size;
+}
+
+/** 依估計寬度換行：中文每個字都能斷，英數在空白斷，太長的字直接切開；保留原本的換行 */
+export function wrapEstimated(text: string, size: number, maxWidth: number): string[] {
+  const out: string[] = [];
+  for (const raw of text.split('\n')) {
+    let line = '';
+    for (const part of raw.match(/[\u2e80-\u{10ffff}]|[^\s\u2e80-\u{10ffff}]+|\s+/gu) ?? []) {
+      if (estimateTextWidth(line + part, size) <= maxWidth) {
+        line += part;
+        continue;
+      }
+      /* 行首不放標點：跟著上一個字 */
+      if (line && /^[，。、；：！？」』）】〉》…]$/.test(part)) {
+        line += part;
+        continue;
+      }
+      if (line.trim()) out.push(line.trimEnd());
+      line = /^\s+$/.test(part) ? '' : part;
+      while (estimateTextWidth(line, size) > maxWidth && [...line].length > 1) {
+        const chars = [...line];
+        let n = chars.length - 1;
+        while (n > 1 && estimateTextWidth(chars.slice(0, n).join(''), size) > maxWidth) n--;
+        out.push(chars.slice(0, n).join(''));
+        line = chars.slice(n).join('');
+      }
+    }
+    out.push(line.trimEnd());
+  }
+  return out;
+}

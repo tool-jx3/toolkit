@@ -47,6 +47,7 @@ import {
   IdCardLanyard,
   Images,
   Keyboard,
+  KeyRound,
   Layers,
   LayoutDashboard,
   LayoutGrid,
@@ -216,6 +217,7 @@ const ICONS: Record<string, LucideIcon> = {
   'scenario-timeline': ChartGantt,
   'plot-deck': PlayingCardsFan,
   'card-print': PrinterCheck,
+  'cipher-maker': KeyRound,
   'era-map-puzzle': EraMapPuzzle,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
