@@ -321,6 +321,37 @@ describe('並排與繞路', () => {
     );
     expect([...lines.keys()]).toEqual(['r3']);
   });
+
+  it('地鐵風格：散著的地點，沒有一條穿過第三個（找路的時候就照轉折走）', () => {
+    let s = 5;
+    const upTo = (n: number) => {
+      s = (s * 48271) % 2147483647;
+      return s % (n + 1);
+    };
+    const through: string[] = [];
+    let turned = 0;
+    for (let round = 0; round < 1500; round++) {
+      const places: Place[] = [];
+      for (let i = 0; i < 40 && places.length < 8; i++) {
+        const p = at(`p${i}`, upTo(1000), upTo(650), { w: 40 + upTo(280), h: 40 + upTo(200) });
+        if (places.every((q) => !overlapArea(grow(boxOf(q), 20), boxOf(p)))) places.push(p);
+      }
+      const routes = Array.from({ length: 3 }, (_, i) =>
+        newRoute(places[i].id, places[places.length - 1 - i].id, { id: `r${i}` }),
+      ).filter((r) => r.a !== r.b);
+      const lines = layoutRoutes(places, routes, { octo: true });
+      for (const r of routes) {
+        const { pts } = lines.get(r.id) as RouteLine;
+        if (pts.length > 4) turned++;
+        for (const p of places)
+          if (p.id !== r.a && p.id !== r.b)
+            for (let i = 0; i + 1 < pts.length; i++)
+              if (segmentHitsBox(pts[i], pts[i + 1], boxOf(p))) through.push(`${round} ${r.id}`);
+      }
+    }
+    expect(through).toEqual([]);
+    expect(turned).toBeGreaterThan(50);
+  });
 });
 
 describe('標示文字與彎折的把手', () => {

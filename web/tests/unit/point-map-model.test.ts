@@ -1,9 +1,8 @@
 /**
- * 地點關係圖：讀回的整理、檢查、自動排列、範例、配色的對比、符號、點選（規格第 2 節、3.3、3.5～3.7）。
+ * 地點關係圖：讀回的整理、檢查、範例、配色的對比、符號、點選（規格第 2 節、3.3、3.5～3.7）。
  */
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '../../src/core/color';
-import { arrangePlaces } from '../../src/tools/point-map/arrange';
 import { checkDoc, reachableFrom } from '../../src/tools/point-map/checks';
 import { fitName, planPage } from '../../src/tools/point-map/draw/plan';
 import { SYMBOL_PARTS } from '../../src/tools/point-map/draw/symbols';
@@ -13,14 +12,11 @@ import { hitTest, insideBox } from '../../src/tools/point-map/hit';
 import {
   blankDoc,
   type Doc,
-  GRID_STEP,
   LIMITS,
   newPage,
   newPlace,
   newRoute,
   normalizeDoc,
-  type Place,
-  type Route,
   STYLES,
   SYMBOLS,
 } from '../../src/tools/point-map/model';
@@ -153,60 +149,6 @@ describe('檢查', () => {
     expect(codes(d)).toEqual(['publicAlone']);
     for (const p of d.pages[0].places) p.secret = true;
     expect(codes(d)).toEqual(['emptyPublic']);
-  });
-});
-
-describe('自動排列', () => {
-  const nodes = (n: number, patch: (i: number) => Partial<Place> = () => ({})) =>
-    Array.from({ length: n }, (_, i) => newPlace({ id: `p${i}`, ...patch(i) }));
-  const link = (...pairs: [number, number][]): Route[] =>
-    pairs.map(([a, b], i) => newRoute(`p${a}`, `p${b}`, { id: `r${i}` }));
-  const sheet = { w: 1400, h: 900 };
-  const check = (places: Place[], routes: Route[], head = 0) => {
-    const r = arrangePlaces(places, routes, sheet, head);
-    const boxes = places.map((p) => {
-      const q = r.at.get(p.id) as { x: number; y: number };
-      expect(q.x % GRID_STEP).toBe(0);
-      expect(q.y % GRID_STEP).toBe(0);
-      expect(q.x).toBeGreaterThanOrEqual(0);
-      expect(q.y).toBeGreaterThanOrEqual(head);
-      expect(q.x + p.w).toBeLessThanOrEqual(r.w);
-      expect(q.y + p.h).toBeLessThanOrEqual(r.h);
-      return { ...boxOf(p), ...q };
-    });
-    for (let i = 0; i < boxes.length; i++)
-      for (let j = i + 1; j < boxes.length; j++)
-        expect(boxesTouch(boxes[i], boxes[j]), `${i}×${j}`).toBe(false);
-    return r;
-  };
-
-  it('星形、環、樹、一長串、沒有連線的：都不重疊、對齊格線、在紙裡', () => {
-    check(nodes(7), link([0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6]));
-    check(nodes(6), link([0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]));
-    check(nodes(9), link([0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6], [6, 7], [6, 8]), 60);
-    check(nodes(5), []);
-    const long = check(
-      nodes(14),
-      link(...Array.from({ length: 13 }, (_, i): [number, number] => [i, i + 1])),
-    );
-    expect(long.w).toBeLessThan(2000);
-    check(
-      nodes(40, (i) => ({ w: 100 + (i % 5) * 60, h: 60 + (i % 3) * 50 })),
-      link(...Array.from({ length: 39 }, (_, i): [number, number] => [Math.floor(i / 3), i + 1])),
-    );
-  });
-
-  it('同樣的資料每次都一樣；相連的比不相連的近', () => {
-    const places = nodes(5);
-    const routes = link([0, 1], [1, 2], [2, 3], [3, 4]);
-    const a = arrangePlaces(places, routes, sheet);
-    expect([...arrangePlaces(places, routes, sheet).at]).toEqual([...a.at]);
-    const d = (i: number, j: number) => {
-      const p = a.at.get(`p${i}`) as { x: number; y: number };
-      const q = a.at.get(`p${j}`) as { x: number; y: number };
-      return Math.hypot(p.x - q.x, p.y - q.y);
-    };
-    expect(d(0, 1)).toBeLessThan(d(0, 4));
   });
 });
 

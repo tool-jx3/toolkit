@@ -7,7 +7,16 @@ import { contrastRatio, formatHex, hexRgba, parseColor } from '@/core/color';
 import { fontCss } from '@/core/fonts';
 import type { DrawableImage } from '@/core/image';
 import { cumulativeLengths, type Point, pathLength, pointAtLength } from '@/core/path';
-import { type Box, boxOf, contains, doodlePoints, outlineOf } from '../geometry';
+import {
+  type Box,
+  boxOf,
+  centerOf,
+  contains,
+  doodlePoints,
+  grow,
+  markBox,
+  outlineOf,
+} from '../geometry';
 import type { Doodle, InkId, Look, Mark, Place, Pt, Route, StyleId } from '../model';
 import type { RouteLine } from '../routing';
 import { S } from '../strings';
@@ -619,7 +628,8 @@ export function drawMark(d: Desk, m: Mark): void {
   ctx.restore();
 }
 
-export function drawDoodle(d: Desk, s: Doodle): void {
+/** hidden：GM 版裡未公開的，畫成淡一點的虛線 */
+export function drawDoodle(d: Desk, s: Doodle, hidden = false): void {
   const { ctx } = d;
   const pts = doodlePoints(s);
   ctx.save();
@@ -628,6 +638,10 @@ export function drawDoodle(d: Desk, s: Doodle): void {
   ctx.strokeStyle = strokeOf(d, inkOf(d, s.ink, pts[pts.length >> 1]));
   ctx.fillStyle = ctx.strokeStyle;
   ctx.lineWidth = s.width;
+  if (hidden) {
+    ctx.globalAlpha = 0.6;
+    ctx.setLineDash([s.width + 6, s.width * 2 + 5]);
+  }
   ctx.beginPath();
   if (pts.length === 1 || pathLength(pts) < 0.5) {
     ctx.arc(pts[0].x, pts[0].y, s.width / 2, 0, Math.PI * 2);
@@ -639,13 +653,13 @@ export function drawDoodle(d: Desk, s: Doodle): void {
   ctx.restore();
 }
 
-/** 未公開的符號、塗鴉（GM 版）：外面一圈虛線 */
+/** 未公開的符號（GM 版）：外面一圈虛線 */
 function ringHidden(d: Desk, b: Box): void {
   const { ctx } = d;
   ctx.save();
-  ctx.strokeStyle = d.c.accent;
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = inkOf(d, 'accent', centerOf(b));
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 5]);
   roundBox(ctx, b, 8);
   ctx.stroke();
   ctx.restore();
@@ -719,20 +733,9 @@ export function drawPage(ctx: Ctx, look: Look, plan: PagePlan, o: DrawOptions): 
     });
   for (const m of page.marks) {
     drawMark(d, m);
-    if (m.secret)
-      ringHidden(d, {
-        x: m.x - m.size / 2 - 5,
-        y: m.y - m.size / 2 - 5,
-        w: m.size + 10,
-        h: m.size + 10,
-      });
+    if (plan.hidden.has(m.id)) ringHidden(d, grow(markBox(m), 5));
   }
-  for (const s of page.doodles) {
-    ctx.save();
-    if (s.secret) ctx.globalAlpha = 0.5;
-    drawDoodle(d, s);
-    ctx.restore();
-  }
+  for (const s of page.doodles) drawDoodle(d, s, plan.hidden.has(s.id));
   ctx.save();
   ctx.fillStyle = c.onGround;
   ctx.textAlign = 'left';

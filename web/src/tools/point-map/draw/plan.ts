@@ -10,6 +10,7 @@ import {
   boxOf,
   crossings,
   grow,
+  markBox,
   outlineOf,
   overlapArea,
   pageBox,
@@ -65,6 +66,8 @@ export interface BadgePlan {
 
 export interface PagePlan {
   page: Page;
+  /** 要標成未公開的符號與塗鴉（關掉的，和在未公開的地點裡的；玩家版沒有） */
+  hidden: ReadonlySet<string>;
   lines: Map<string, RouteLine>;
   routes: Route[];
   places: PlacePlan[];
@@ -280,12 +283,7 @@ export function planPage(
       ...(p.no ? [p.noBox] : []),
       ...(p.hidden ? [p.hidden] : []),
     ]),
-    ...page.marks.map((m) => ({
-      x: m.x - m.size / 2,
-      y: m.y - m.size / 2,
-      w: m.size,
-      h: m.size,
-    })),
+    ...page.marks.map(markBox),
   ];
 
   /* 跨頁的小牌先放（只能在地點旁邊），標示文字再避開它們 */
@@ -355,7 +353,12 @@ export function planPage(
         ...placed.map((t) => ({ ...t.at, w: measure(t.text, t.size, 'name'), h: t.size * 1.2 })),
       ])
     : null;
-  return { page, lines, routes, places, labels, badges, title: placed, box };
+  const hidden = new Set(
+    [...page.marks, ...page.doodles]
+      .filter((x) => x.secret || ed.veiled.has(x.id))
+      .map((x) => x.id),
+  );
+  return { page, hidden, lines, routes, places, labels, badges, title: placed, box };
 }
 
 /** 地圖標題與頁名（沒寫的不印；好幾頁時沒寫頁名就印「第 N 頁」） */

@@ -34,12 +34,12 @@ import {
   addRoute,
   applyMove,
   findRoute,
-  markBox,
   moveBase,
   pickedOf,
   removeBend,
   setBend,
   setCorners,
+  setMarkSize,
   setPlaceBox,
   snapTo,
 } from './actions';
@@ -49,14 +49,12 @@ import { canvasMeasurer, drawPage, drawSheet } from './draw/page';
 import { type PagePlan, planPage } from './draw/plan';
 import { editionOf } from './edition';
 import { useFontTick } from './fonts';
-import { type Box, doodleBox, outlineOf, simplify } from './geometry';
+import { type Box, doodleBox, markBox, outlineOf, simplify } from './geometry';
 import { type Hit, hitTest, insideBox } from './hit';
 import {
   DEFAULT_PLACE,
   type Doc,
   LIMITS,
-  MARK_MAX,
-  MARK_MIN,
   type Page,
   PLACE_MIN,
   type Place,
@@ -72,6 +70,7 @@ import {
   leaveField,
   pageOf,
   patchView,
+  sayNow,
   select,
   setTool,
   uiNow,
@@ -97,15 +96,10 @@ type Grip =
   | { kind: 'size' }
   | { kind: 'turn' };
 
-const CURSORS: Record<BoxHandle, string> = {
-  nw: 'nwse-resize',
-  se: 'nwse-resize',
-  ne: 'nesw-resize',
-  sw: 'nesw-resize',
-  n: 'ns-resize',
-  s: 'ns-resize',
-  e: 'ew-resize',
-  w: 'ew-resize',
+/** 角用斜的箭頭，邊用橫的、直的 */
+const cursorOf = (at: BoxHandle): string => {
+  if (at.length === 1) return at === 'n' || at === 's' ? 'ns-resize' : 'ew-resize';
+  return `${at === 'nw' || at === 'se' ? 'nwse' : 'nesw'}-resize`;
 };
 
 /** 畫到一半的東西（只重畫、不進 React） */
@@ -409,6 +403,7 @@ export function Board() {
       },
       onEnd: () => {
         if (open) useDoc.endGesture();
+        sayNow();
       },
       onCancel: () => {
         if (!open) return;
@@ -425,7 +420,7 @@ export function Board() {
     if (g.kind === 'box' && place) {
       const o = { x: place.x, y: place.y, w: place.w, h: place.h };
       return gestured({
-        cursor: CURSORS[g.at],
+        cursor: cursorOf(g.at),
         onMove: (p) => {
           const q = toGrid(p);
           let [l, t, r, b] = [o.x, o.y, o.x + o.w, o.y + o.h];
@@ -476,16 +471,12 @@ export function Board() {
     return gestured({
       onMove: (p) => {
         if (!mark) return;
+        const [dx, dy] = [p.wx - mark.x, p.wy - mark.y];
+        if (g.kind === 'size') return setMarkSize(id, Math.max(Math.abs(dx), Math.abs(dy)) * 2);
+        const deg = (Math.atan2(dx, -dy) * 180) / Math.PI;
         edit((dd) => {
           const m = pageOf(dd, source.id).marks.find((x) => x.id === id);
-          if (!m) return;
-          if (g.kind === 'size') {
-            const s = Math.max(Math.abs(p.wx - m.x), Math.abs(p.wy - m.y)) * 2;
-            m.size = Math.round(Math.min(MARK_MAX, Math.max(MARK_MIN, s)));
-          } else {
-            const deg = (Math.atan2(p.wx - m.x, m.y - p.wy) * 180) / Math.PI;
-            m.turn = Math.round(deg / 5) * 5;
-          }
+          if (m) m.turn = Math.round(deg / 5) * 5;
         });
       },
     });
@@ -515,7 +506,7 @@ export function Board() {
     const base = moveBase(ids);
     if (!base) return { cursor: 'pointer' };
     /* 對齊格線以抓到的那一個為準 */
-    const lead = base.places[0] ? { x: base.places[0].x, y: base.places[0].y } : base.box;
+    const { lead } = base;
     let started = false;
     return gestured({
       cursor: 'grabbing',
@@ -523,7 +514,7 @@ export function Board() {
         /* 手抖一下不算；開始移動之後拖回原位也要跟著回來 */
         started ||= Math.hypot(q.x - p.x, q.y - p.y) >= 3;
         if (!started) return;
-        const on = snapOn(q) && base.places.length > 0;
+        const on = snapOn(q) && base.hasPlace;
         const dx = snapTo(lead.x + q.wx - p.wx, on) - lead.x;
         const dy = snapTo(lead.y + q.wy - p.wy, on) - lead.y;
         applyMove(base, dx, dy);
@@ -782,7 +773,7 @@ export function Board() {
     if (!editable) return null;
     if (ui.tool !== 'select') return 'crosshair';
     const g = gripAt(p);
-    if (g?.kind === 'box') return CURSORS[g.at];
+    if (g?.kind === 'box') return cursorOf(g.at);
     if (g) return 'move';
     const hit = pick(p);
     if (!hit) return null;

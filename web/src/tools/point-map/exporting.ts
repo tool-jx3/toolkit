@@ -18,7 +18,7 @@ import { getTool, hrefToTool } from '@/registry';
 import type { ExportBatchOutput, ExportContext, ExportOutput } from '@/ui';
 import { canvasMeasurer, drawPage, drawSheet } from './draw/page';
 import { type Measure, type PagePlan, planPage } from './draw/plan';
-import { type Audience, type Edition, editionOf } from './edition';
+import { type Audience, type Edition, editionOf, hasPlaces } from './edition';
 import { ensureMapFonts } from './fonts';
 import { type Box, grow } from './geometry';
 import { assets } from './images';
@@ -137,6 +137,10 @@ export interface ExportRequest extends PngOptions {
   all: boolean;
   pageId: string;
 }
+
+/** 清單、列印沒有東西時寫什麼：真的還沒有地點，還是都沒公開 */
+export const noPlacesText = (doc: Doc): string =>
+  hasPlaces(doc) ? S.list.emptyPublic : S.list.empty;
 
 /** 清單的檔案：純文字與 Markdown */
 function listFiles(ed: Edition): ExportOutput[] {

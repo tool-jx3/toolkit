@@ -5,6 +5,7 @@
  * - 改：拖曳移動（裡面的符號跟著走）、控制點、方向鍵連按一步復原、彎折、右鍵選單、鍵盤加地點與路線、刪除、複製；
  * - 樓層：加頁、搬到別頁、跨頁的小牌按兩下跳過去、刪頁；
  * - 玩家版：只能看；PNG 和「把未公開的東西真的刪掉」的那一份逐位元組相同（圖上沒有留下任何痕跡）；
+ * - 未公開的地點裡的符號、塗鴉：改位置、搬到別頁一起走，刪掉那個地點時改成未公開；都未公開時清單與匯出怎麼寫；
  * - 匯出（單頁、多頁、整組 ZIP、透明底）、清單、列印的內容、送到劇本排版台（真的貼上）；
  * - 背景圖與專案檔 ZIP、自動儲存、「新的地圖」與上次的作業、自動排列；
  * - 觸控（一指畫、長按選單）、390／360／320 寬沒有橫向捲動、深淺色、視覺基準 1280、390。
@@ -14,7 +15,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test';
 import { strFromU8, unzipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
-import type { Doc } from '../../src/tools/point-map/model';
+import { blankDoc, type Doc, newPage, newPlace } from '../../src/tools/point-map/model';
 import { SAMPLES } from '../../src/tools/point-map/samples';
 import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
@@ -443,6 +444,84 @@ test('玩家版：只能看；匯出的 PNG 和真的刪掉未公開的那一份
   for (const w of ['排水道', '洞穴', 'GM', '出沒', '未公開', '起點'])
     await expect(list).not.toContainText(w);
   await open2.close();
+  expect(errors).toEqual([]);
+});
+
+test('未公開的地點裡的符號與塗鴉：改位置、搬頁一起走，刪掉時改成未公開；全部未公開時的說明', async ({
+  page,
+}) => {
+  const room = (id: string, name: string, x: number, y: number, secret = false) =>
+    newPlace({ id, name, x, y, secret });
+  const src: Doc = {
+    ...blankDoc('1F'),
+    title: '測試',
+    pages: [
+      newPage('1F', {
+        id: 'g1',
+        places: [room('hall', '大廳', 200, 200), room('morgue', '藏屍間', 600, 400, true)],
+        marks: [
+          {
+            id: 'm1',
+            symbol: 'skull',
+            x: 690,
+            y: 450,
+            size: 60,
+            turn: 0,
+            ink: 'ink',
+            secret: false,
+          },
+        ],
+        doodles: [{ id: 's1', pts: [580, 390, 800, 510], width: 4, ink: 'ink', secret: false }],
+      }),
+      newPage('B1', { id: 'g2', places: [room('well', '水井', 200, 600)] }),
+    ],
+  };
+  const errors = await openDoc(page, src);
+  /* 選骷髏：開關關著，也說明玩家版看不到 */
+  await click(page, 690, 450);
+  await expect(page.getByText('畫在未公開的地點裡，玩家版本來就看不到。')).toBeVisible();
+  /* X 欄打數字：裡面的一起走 */
+  await click(page, 620, 485);
+  await expect(board(page)).toHaveAttribute('data-selected', 'morgue');
+  const x = page.getByRole('spinbutton', { name: 'X', exact: true });
+  await x.click();
+  await x.fill('900');
+  await x.press('Enter');
+  const at0 = (await doc(page)).pages[0];
+  expect(at0.marks[0]).toMatchObject({ x: 990, y: 450, secret: false });
+  expect(at0.doodles[0].pts).toEqual([880, 390, 1100, 510]);
+  /* 搬到 B1：骷髏與叉跟著去 */
+  await page.getByRole('button', { name: '編號與樓層' }).click();
+  await page.getByRole('combobox', { name: '搬到別頁' }).click();
+  await page.getByRole('option', { name: 'B1' }).click();
+  await expect(board(page)).toHaveAttribute('data-page', 'g2');
+  const moved = (await doc(page)).pages;
+  expect([moved[0].marks.length, moved[0].doodles.length]).toEqual([0, 0]);
+  expect([moved[1].marks[0].id, moved[1].doodles[0].id]).toEqual(['m1', 's1']);
+  /* 刪掉藏屍間：留下來的改成未公開，並說一句 */
+  await page.getByRole('button', { name: '刪除', exact: true }).click();
+  await expect(
+    page.getByText('玩家版原本看不到的，改成「未公開」：符號與塗鴉 2 個', { exact: true }),
+  ).toBeVisible();
+  const left = (await doc(page)).pages[1];
+  expect([left.marks[0].secret, left.doodles[0].secret]).toEqual([true, true]);
+  await closeToasts(page);
+
+  /* 剩下的地點也都未公開：清單、匯出、列印說明是沒有公開，不是還沒有地點 */
+  for (const [tabAt, y] of [
+    [1, 650],
+    [0, 250],
+  ]) {
+    await page.getByTestId('page-tab').nth(tabAt).click();
+    await click(page, 290, y);
+    await page.getByRole('switch', { name: '未公開' }).click();
+  }
+  await page.getByTestId('list-audience').getByRole('radio', { name: '玩家版' }).click();
+  await expect(page.getByText('這一版沒有公開的地點。', { exact: true })).toBeVisible();
+  const panel = exportPanel(page);
+  await expect(panel).toContainText('玩家版 PNG：沒有公開的地點。');
+  await expect(panel).not.toContainText('1×1');
+  await expect(panel.getByRole('button', { name: /^匯出 / })).toBeDisabled();
   expect(errors).toEqual([]);
 });
 

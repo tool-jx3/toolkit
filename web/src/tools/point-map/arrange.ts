@@ -3,9 +3,12 @@
  *
  * 做法：每一群連在一起的地點先照「隔幾條路」決定彼此該離多遠，從中心往外一圈一圈放好，再反覆往理想的距離靠
  * （stress majorization）；最後把重疊的推開、對齊格線。沒有連線的排成一列放在下面。
+ * 比紙寬（一長串）或超出最大的紙（很多個）時，也試放寬寬度、一列一列排（長的一串像蛇一樣來回），
+ * 挑路線短、少穿過別人、紙小的；還放不下就縮小間距。真的放不下時回傳 null。
  */
 import type { Point } from '@/core/path';
-import { GRID_STEP, type Place, type Route } from './model';
+import { type Box, boxesTouch, centerOf, segmentHitsBox } from './geometry';
+import { GRID_STEP, type Place, type Route, SHEET_MAX } from './model';
 
 export interface ArrangeResult {
   /** 地點 id → 新的左上角 */
@@ -19,6 +22,8 @@ export interface ArrangeResult {
 const EDGE = 60;
 const ROUTE_GAP = 90;
 const FREE_GAP = 50;
+/** 推開時相連的兩個之間留多寬（比沒有相連的寬） */
+const LINK_GAP = ROUTE_GAP * 0.8;
 const ROUNDS = 240;
 
 interface Node {
@@ -129,9 +134,11 @@ function separate(nodes: Node[], near: (a: string, b: string) => boolean): void 
       for (let j = i + 1; j < nodes.length; j++) {
         const a = nodes[i];
         const b = nodes[j];
-        const gap = near(a.id, b.id) ? ROUTE_GAP * 0.8 : FREE_GAP;
-        const ox = (a.w + b.w) / 2 + gap - Math.abs(a.x - b.x);
-        const oy = (a.h + b.h) / 2 + gap - Math.abs(a.y - b.y);
+        const roomX = Math.abs(a.x - b.x) - (a.w + b.w) / 2;
+        const roomY = Math.abs(a.y - b.y) - (a.h + b.h) / 2;
+        if (Math.max(roomX, roomY) >= LINK_GAP) continue;
+        const gap = near(a.id, b.id) ? LINK_GAP : FREE_GAP;
+        const [ox, oy] = [gap - roomX, gap - roomY];
         if (ox <= 0.01 || oy <= 0.01) continue;
         moved = true;
         if (ox < oy) {
@@ -165,43 +172,27 @@ function fold(nodes: Node[], near: (a: string, b: string) => boolean, max: numbe
   }
 }
 
+const widthOf = (nodes: readonly Node[]) =>
+  Math.max(...nodes.map((p) => p.x + p.w / 2)) - Math.min(...nodes.map((p) => p.x - p.w / 2));
+
 const snap = (v: number) => Math.round(v / GRID_STEP) * GRID_STEP;
 
-export function arrangePlaces(
-  places: readonly Place[],
-  routes: readonly Route[],
-  sheet: { w: number; h: number },
-  /** 上面多留多少（印標題的時候） */
-  head = 0,
-): ArrangeResult {
-  const ids = new Set(places.map((p) => p.id));
-  const links = routes.filter((r) => ids.has(r.a) && ids.has(r.b)).map((r) => [r.a, r.b] as const);
-  const pair = new Set(links.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]));
-  const near = (a: string, b: string) => pair.has(`${a}|${b}`);
-  const byId = new Map(places.map((p) => [p.id, p]));
-  const at = new Map<string, Point>();
-  /* 一群一群往右放，放不下就換到下一排 */
-  const rowW = Math.max(sheet.w, 800) - EDGE * 2;
+type Links = readonly (readonly [string, string])[];
+/** 排好的一種：地點 id → 左上角（從 0,0 算） */
+type Spots = Map<string, Point>;
+
+/** 一群一群往右放，放不下就換到下一排 */
+function pack(groups: readonly (readonly Node[])[], width: number): Spots {
+  const at: Spots = new Map();
   let x = 0;
   let y = 0;
   let rowH = 0;
-  let maxX = 0;
-  for (const group of groupsOf(
-    places.map((p) => p.id),
-    links,
-  )) {
-    const nodes = group.map((id) => {
-      const p = byId.get(id) as Place;
-      return { id, w: p.w, h: p.h, x: 0, y: 0 };
-    });
-    solve(nodes, links);
-    separate(nodes, near);
-    fold(nodes, near, Math.max(sheet.w, 1200) - EDGE * 2);
+  for (const nodes of groups) {
     const left = Math.min(...nodes.map((p) => p.x - p.w / 2));
     const top = Math.min(...nodes.map((p) => p.y - p.h / 2));
     const w = Math.max(...nodes.map((p) => p.x + p.w / 2)) - left;
     const h = Math.max(...nodes.map((p) => p.y + p.h / 2)) - top;
-    if (x > 0 && x + w > rowW) {
+    if (x > 0 && x + w > width) {
       x = 0;
       y += rowH + FREE_GAP;
       rowH = 0;
@@ -209,22 +200,172 @@ export function arrangePlaces(
     for (const p of nodes)
       at.set(p.id, { x: x + p.x - p.w / 2 - left, y: y + p.y - p.h / 2 - top });
     x += w + FREE_GAP;
-    maxX = Math.max(maxX, x - FREE_GAP);
     rowH = Math.max(rowH, h);
   }
-  const needW = maxX + EDGE * 2;
-  const needH = y + rowH + EDGE * 2 + head;
-  /* 紙比較大時放在中間 */
+  return at;
+}
+
+/** 一列一列排：寬度到了就換列 */
+function inRows(list: readonly Place[], width: number, gap: number, turn: Turn): Spots {
+  const rows: { row: Place[]; w: number }[] = [];
+  for (const p of list) {
+    const last = rows.at(-1);
+    if (last && last.w + gap + p.w <= width) {
+      last.row.push(p);
+      last.w += gap + p.w;
+    } else rows.push({ row: [p], w: p.w });
+  }
+  const full = Math.max(...rows.map((r) => r.w));
+  const at: Spots = new Map();
+  let y = 0;
+  rows.forEach(({ row, w }, i) => {
+    const back = turn === 'snake' && i % 2 === 1;
+    if (back) row.reverse();
+    else if (turn !== 'snake') row.sort((a, b) => turn(a) - turn(b));
+    const tall = Math.max(...row.map((p) => p.h));
+    let x = back ? full - w : 0;
+    for (const p of row) {
+      at.set(p.id, { x, y: y + (tall - p.h) / 2 });
+      x += p.w + gap;
+    }
+    y += tall + gap;
+  });
+  return at;
+}
+
+/** 每一列怎麼排：來回走（單數列從右邊開始，前後兩個永遠在隔壁），或照一個數字由小到大 */
+type Turn = 'snake' | ((p: Place) => number);
+
+/** 走訪的順序：每一群從最邊邊的那一個開始一路走到底，再回頭走岔路（先短後長，長的留在最後才不會折回來） */
+function walkOrder(groups: readonly (readonly string[])[], links: Links): string[] {
+  const out: string[] = [];
+  for (const ids of groups) {
+    const d = hops(ids, links);
+    const far = d.map((row) => Math.max(...row));
+    const start = far.indexOf(Math.max(...far));
+    const done = new Set<number>();
+    const visit = (i: number) => {
+      done.add(i);
+      out.push(ids[i]);
+      const next = ids.map((_, j) => j).filter((j) => d[i][j] === 1);
+      /* 離起點越遠的岔路越後面走 */
+      const deep = (j: number) => Math.max(...ids.map((_, k) => (d[j][k] < d[i][k] ? d[j][k] : 0)));
+      for (const j of next.sort((a, b) => deep(a) - deep(b) || a - b)) if (!done.has(j)) visit(j);
+    };
+    visit(start);
+  }
+  return out;
+}
+
+/** 排得好不好：路線的總長，加上穿過別的地點的懲罰（愈小愈好） */
+function costOf(spots: Spots, byId: ReadonlyMap<string, Place>, links: Links): number {
+  const boxes = [...spots].map(([id, q]): [string, Box] => {
+    const p = byId.get(id) as Place;
+    return [id, { ...q, w: p.w, h: p.h }];
+  });
+  const mid = new Map(boxes.map(([id, b]) => [id, centerOf(b)]));
+  let cost = 0;
+  for (const [a, b] of links) {
+    const [q, r] = [mid.get(a) as Point, mid.get(b) as Point];
+    cost += Math.hypot(q.x - r.x, q.y - r.y);
+    for (const [id, box] of boxes)
+      if (id !== a && id !== b && segmentHitsBox(q, r, box)) cost += 300;
+  }
+  return cost;
+}
+
+/** 對齊格線、留白、紙比較大時放中間；放不進最大的紙、或有重疊時 null */
+function settle(
+  spots: Spots,
+  byId: ReadonlyMap<string, Place>,
+  sheet: { w: number; h: number },
+  head: number,
+): ArrangeResult | null {
+  const size = (id: string) => byId.get(id) as Place;
+  const list = [...spots];
+  const needW = Math.max(...list.map(([id, q]) => q.x + size(id).w)) + EDGE * 2;
+  const needH = Math.max(...list.map(([id, q]) => q.y + size(id).h)) + EDGE * 2 + head;
   const dx = EDGE + Math.max(0, sheet.w - needW) / 2;
   const dy = EDGE + head + Math.max(0, sheet.h - needH) / 2;
-  let w = 0;
-  let h = 0;
-  for (const [id, p] of at) {
-    const q = { x: snap(p.x + dx), y: snap(p.y + dy) };
-    at.set(id, q);
-    const src = byId.get(id) as Place;
-    w = Math.max(w, q.x + src.w + EDGE);
-    h = Math.max(h, q.y + src.h + EDGE);
+  const at: Spots = new Map(list.map(([id, q]) => [id, { x: snap(q.x + dx), y: snap(q.y + dy) }]));
+  const boxes = [...at].map(([id, q]) => ({ ...q, w: size(id).w, h: size(id).h }));
+  const w = Math.ceil(Math.max(...boxes.map((b) => b.x + b.w)) + EDGE);
+  const h = Math.ceil(Math.max(...boxes.map((b) => b.y + b.h)) + EDGE);
+  if (w > SHEET_MAX || h > SHEET_MAX) return null;
+  if (boxes.some((a, i) => boxes.slice(0, i).some((b) => boxesTouch(a, b)))) return null;
+  return { at, w, h };
+}
+
+/** 排不進最大的紙時，一列一列排的間距：從寬的開始試 */
+const ROW_GAPS = [80, 60, 40, 24] as const;
+
+export function arrangePlaces(
+  places: readonly Place[],
+  routes: readonly Route[],
+  sheet: { w: number; h: number },
+  /** 上面多留多少（印標題的時候） */
+  head = 0,
+): ArrangeResult | null {
+  const byId = new Map(places.map((p) => [p.id, p]));
+  const links: Links = routes
+    .filter((r) => byId.has(r.a) && byId.has(r.b))
+    .map((r) => [r.a, r.b] as const);
+  const pair = new Set(links.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]));
+  const near = (a: string, b: string) => pair.has(`${a}|${b}`);
+  const groups = groupsOf(
+    places.map((p) => p.id),
+    links,
+  );
+  const solved = groups.map((ids) => {
+    const nodes = ids.map((id) => {
+      const p = byId.get(id) as Place;
+      return { id, w: p.w, h: p.h, x: 0, y: 0 };
+    });
+    solve(nodes, links);
+    separate(nodes, near);
+    return nodes;
+  });
+  /** 一群最寬 max、一排最寬 width */
+  const organic = (max: number, width: number) =>
+    pack(
+      solved.map((nodes) => {
+        const own = nodes.map((p) => ({ ...p }));
+        fold(own, near, max - EDGE * 2);
+        return own;
+      }),
+      width - EDGE * 2,
+    );
+  let best: ArrangeResult | null = null;
+  let least = Number.POSITIVE_INFINITY;
+  const consider = (spots: Spots) => {
+    const r = settle(spots, byId, sheet, head);
+    if (!r) return;
+    /* 紙愈小愈好，比起直的長條寧可橫的 */
+    const cost = costOf(r.at, byId, links) + Math.max(r.w, r.h * 1.4);
+    if (cost < least) [best, least] = [r, cost];
+  };
+  const most = Math.max(sheet.w, 1200);
+  consider(organic(most, Math.max(sheet.w, 800)));
+  /* 不必擠就放得下的，就是它了 */
+  if (best && solved.every((nodes) => widthOf(nodes) <= most - EDGE * 2)) return best;
+  /* 往兩個方向長 */
+  const wide = [2000, 2800, SHEET_MAX - GRID_STEP].filter((w) => w > sheet.w);
+  for (const w of wide) consider(organic(w, w));
+  /* 一列一列排：走訪的順序（像蛇一樣來回），或照上面排出來的上下左右 */
+  const spread = organic(1e6, SHEET_MAX);
+  const spot = (p: Place) => spread.get(p.id) as Point;
+  const walk = walkOrder(groups, links).map((id) => byId.get(id) as Place);
+  const byRow = [...places].sort((a, b) => spot(a).y + a.h / 2 - spot(b).y - b.h / 2);
+  const byHeight = [...places].sort((a, b) => b.h - a.h || b.w - a.w);
+  const inner = SHEET_MAX - EDGE * 2 - GRID_STEP;
+  for (const gap of ROW_GAPS) {
+    for (let w = 960; w <= inner; w += 280) {
+      consider(inRows(walk, w, gap, 'snake'));
+      consider(inRows(byRow, w, gap, (p) => spot(p).x));
+    }
+    if (best) return best;
   }
-  return { at, w: Math.ceil(w), h: Math.ceil(h) };
+  /* 最後不管連線，只求放得下 */
+  consider(inRows(byHeight, inner, ROW_GAPS[ROW_GAPS.length - 1], () => 0));
+  return best;
 }

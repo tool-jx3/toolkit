@@ -12,8 +12,8 @@ import {
   useToast,
 } from '@/ui';
 import { canvasMeasurer } from './draw/page';
-import { editionOf } from './edition';
-import { exportSize, printMap, runExport } from './exporting';
+import { editionOf, hasContent, hasPlaces } from './edition';
+import { exportSize, noPlacesText, printMap, runExport } from './exporting';
 import { AudienceField, Switch } from './fields';
 import { useFontTick } from './fonts';
 import {
@@ -29,7 +29,6 @@ import {
 import { S } from './strings';
 
 const T = S.exports;
-const NO_SIZE = { width: 0, height: 0 };
 
 export function ExportArea() {
   const doc = useDoc((s) => s.data);
@@ -40,7 +39,11 @@ export function ExportArea() {
     () => ({ gm: editionOf(doc, 'gm'), player: editionOf(doc, 'player') }),
     [doc],
   );
-  const shown = v.exportFormat === 'gm' ? editions.gm : editions.player;
+  /* 整組寫玩家版的大小；玩家版是空的時候寫 GM 版的 */
+  const shown =
+    v.exportFormat === 'gm' || (v.exportFormat === 'bundle' && !hasContent(editions.player))
+      ? editions.gm
+      : editions.player;
   /** 這一頁在這一版裡的樣子；選了「全部」時尺寸寫第一頁的 */
   const target = v.exportAll
     ? (shown.pages.find((p) => p.id === page.id) ?? shown.pages[0])
@@ -48,14 +51,14 @@ export function ExportArea() {
   const size = useMemo(() => {
     void tick;
     const ctx = document.createElement('canvas').getContext('2d');
-    if (!target || !ctx) return NO_SIZE;
+    if (!target || !ctx) return undefined;
     return exportSize(shown, target, v.crop, canvasMeasurer(ctx, shown.look));
   }, [shown, target, v.crop, tick]);
 
-  const any = doc.pages.some((p) => p.places.length || p.marks.length || p.doodles.length);
+  const any = hasContent(editions.gm);
   const playerReason = !any
     ? T.empty
-    : !editions.player.pages.length
+    : !hasContent(editions.player)
       ? T.emptyPlayer
       : !v.exportAll && !editions.player.pages.some((p) => p.id === page.id)
         ? T.pageHidden
@@ -88,6 +91,8 @@ export function ExportArea() {
         description,
         disabled: !!reasons[id],
         disabledReason: reasons[id] || undefined,
+        /* 不能匯出時沒有大小可以寫 */
+        sized: !reasons[id],
       }))}
       baseSize={size}
       scaleOptions={EXPORT_SCALES}
@@ -150,10 +155,7 @@ export function PrintArea() {
   const v = useView((s) => s.data);
   const toast = useToast();
   const [busy, setBusy] = useState(false);
-  const ready = useMemo(
-    () => editionOf(doc, v.printAudience).pages.some((p) => p.places.length),
-    [doc, v.printAudience],
-  );
+  const ready = useMemo(() => hasPlaces(editionOf(doc, v.printAudience)), [doc, v.printAudience]);
   return (
     <Section title={S.print.title} persistKey="point-map:print" defaultOpen={false}>
       <AudienceField
@@ -208,6 +210,7 @@ export function PrintArea() {
       >
         {S.print.button}
       </Button>
+      {ready ? null : <p className="m-0 text-sm text-muted">{noPlacesText(doc)}</p>}
     </Section>
   );
 }

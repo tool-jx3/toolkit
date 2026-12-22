@@ -58,7 +58,15 @@ startScreen.get();
   useDoc.temporal.getState().clear();
 }
 
-export const gesture = historyGesture(useDoc);
+const held = historyGesture(useDoc);
+/** 滑桿、欄位：放開才記一步復原，也才說這段期間要說的話 */
+export const gesture: typeof held = {
+  ...held,
+  commit: () => {
+    held.commit();
+    queueMicrotask(sayNow);
+  },
+};
 
 /**
  * 在地圖上按下時先離開正在打字的欄位：選取一換，欄位就被拿掉，瀏覽器不會送 blur，打字的那一步就不會結束、
@@ -203,6 +211,8 @@ export interface UiState {
   from: string | null;
   /** 名字欄要聚焦並全選（名字欄做完就關掉） */
   wantName: boolean;
+  /** 動作順便做了什麼（App 跳提示；同樣的話再說一次也是新的一個） */
+  notice: { text: string } | null;
 }
 
 export const useUi = create<UiState>(() => ({
@@ -211,11 +221,25 @@ export const useUi = create<UiState>(() => ({
   poly: [],
   from: null,
   wantName: false,
+  notice: null,
 }));
 
 export const uiNow = (): UiState => useUi.getState();
 export const select = (sel: readonly string[]): void => useUi.setState({ sel });
 export const setTool = (tool: ToolId): void => useUi.setState({ tool, poly: [], from: null });
+
+/* 動作做完要說的話：拖曳、滑桿中先記著，放開才說（中間的樣子不算） */
+let unsaid: string | null = null;
+export function sayNow(): void {
+  if (!unsaid || useDoc.inGesture()) return;
+  useUi.setState({ notice: { text: unsaid } });
+  unsaid = null;
+}
+export function sayAfter(text: string | null): void {
+  unsaid = text;
+  sayNow();
+}
+
 /** 名字欄聚焦並全選（剛新增、按兩下） */
 export const askName = (): void => {
   patchView({ tab: 'item' });

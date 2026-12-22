@@ -102,7 +102,14 @@ const warn = (reason: string | null) => {
 };
 
 function ToastBridge() {
-  toastRef.current = useToast();
+  const show = useToast();
+  const notice = useUi((s) => s.notice);
+  toastRef.current = show;
+  useEffect(() => {
+    if (!notice) return;
+    show({ title: notice.text, tone: 'info', replace: true });
+    useUi.setState({ notice: null });
+  }, [notice, show]);
   return null;
 }
 

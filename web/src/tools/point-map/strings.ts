@@ -18,7 +18,7 @@ export const S = {
     notes: [
       '編號照清單的順序自動編，樓層之間連續；在「地點」分頁拖曳可以改順序。',
       '玩家版的編號重新數過，看不出少了幾個；清單會寫出玩家版是幾號。也可以讓玩家版不顯示編號。',
-      '祕道一開始就是未公開。畫在未公開地點裡的符號與塗鴉，玩家版也看不到。',
+      '祕道一開始就是未公開。畫在未公開地點裡的符號與塗鴉，玩家版也看不到；刪掉那個地點時，它們會改成未公開。',
       '整頁的地點都未公開時，玩家版連頁名都沒有。',
       '路線被別的地點擋住時會自動繞開；拖曳路線中間的圓點可以自己彎。',
       '背景圖、手寫的字、給玩家的描述由你自己把關；描述提到未公開的地名時，檢查會提醒。',
@@ -211,12 +211,12 @@ export const S = {
     turn: '角度',
     ink: '顏色',
     secret: '未公開',
+    veiled: '畫在未公開的地點裡，玩家版本來就看不到。',
   },
   doodle: {
     section: '塗鴉',
     width: '粗細',
     ink: '顏色',
-    secret: '未公開',
   },
   inks: { ink: '墨色', accent: '強調色', soft: '淡色' } satisfies Record<InkId, string>,
 
@@ -337,7 +337,7 @@ export const S = {
     cropContent: '有東西的地方',
     cropSheet: '整張紙',
     empty: '還沒有地點可以匯出。',
-    emptyPlayer: '玩家版是空的：所有地點都未公開。',
+    emptyPlayer: '沒有公開的地點。',
     pageHidden: '這一頁不在玩家版裡（整頁未公開）。',
     drawing: (n: string) => `正在畫 ${n}`,
     zipping: '正在打包',
@@ -373,6 +373,7 @@ export const S = {
     downloaded: (n: string) => `已下載 ${n}`,
     preview: '地點清單的內容',
     empty: '還沒有地點。',
+    emptyPublic: '這一版沒有公開的地點。',
     untitled: '地點關係圖',
     gmSuffix: '（GM 版）',
     noName: '（沒有名字）',
@@ -419,6 +420,15 @@ export const S = {
   arrange: {
     done: '已自動排列（可以復原）',
     need: '這一頁不到兩個地點，不用排。',
+    full: (n: number) => `排不下：紙最大 ${n} × ${n}。把地點改小，或搬一些到別頁再排。`,
+  },
+
+  /** 搬、刪、改大小之後，為了不讓玩家看到而順便改成未公開的 */
+  kept: {
+    said: (what: string) => `玩家版原本看不到的，改成「未公開」：${what}`,
+    places: (n: number) => `地點 ${n} 個`,
+    drawn: (n: number) => `符號與塗鴉 ${n} 個`,
+    page: (name: string) => `「${name}」整頁`,
   },
 
   limit: {

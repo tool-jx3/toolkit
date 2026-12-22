@@ -5,8 +5,8 @@ import { copyText } from '@/core/files';
 import { Button, Field, Section, Segmented, useToast } from '@/ui';
 import { goPlace } from './boardHandle';
 import { checkDoc } from './checks';
-import { editionOf } from './edition';
-import { downloadList, listText, sendToEditor } from './exporting';
+import { editionOf, hasPlaces } from './edition';
+import { downloadList, listText, noPlacesText, sendToEditor } from './exporting';
 import { AudienceField } from './fields';
 import { LIST_FORMATS, type ListFormat, patchView, select, useDoc, useView } from './store';
 import { S } from './strings';
@@ -75,7 +75,7 @@ export function ListPanel() {
   const format = useView((s) => s.data.listFormat);
   const toast = useToast();
   const ed = useMemo(() => editionOf(doc, audience), [doc, audience]);
-  const any = ed.pages.some((p) => p.places.length);
+  const any = hasPlaces(ed);
   const text = useMemo(() => (any ? listText(ed, format) : ''), [ed, format, any]);
   return (
     <Section title={T.section} persistKey="point-map:list" description={T.lead}>
@@ -105,7 +105,7 @@ export function ListPanel() {
           </pre>
         </section>
       ) : (
-        <p className="m-0 text-sm text-muted">{T.empty}</p>
+        <p className="m-0 text-sm text-muted">{noPlacesText(doc)}</p>
       )}
       <div className="flex flex-wrap gap-2">
         <Button

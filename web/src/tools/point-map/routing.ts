@@ -170,6 +170,12 @@ const hitCount = (pts: readonly Point[], boxes: readonly Box[]): number => {
   return n;
 };
 
+/** 兩個中繼點之間怎麼走；會碰到 walls 就 null */
+type Leg = (p: Point, q: Point, walls: readonly Box[]) => Point[] | null;
+
+const straightLeg: Leg = (p, q, walls) =>
+  walls.some((b) => segmentHitsBox(p, q, b)) ? null : [p, q];
+
 /**
  * 最短的繞路（中繼點是擋路地點外圍的角）；繞不過去時 null。
  * 先只看直線碰到的地點，繞好之後又碰到別的再加進來重算：大多數的路線旁邊只有一兩個，地點很多時也快。
@@ -179,21 +185,28 @@ export function detour(
   to: Point,
   obstacles: readonly Box[],
   gap = DETOUR_GAP,
+  leg: Leg = straightLeg,
 ): Point[] | null {
   const near = new Set<Box>();
-  let way: Point[] | null = [from, to];
+  let way = leg(from, to, []);
   while (way) {
     const path: Point[] = way;
     const hit = obstacles.filter((b) => !near.has(b) && hitCount(path, [grow(b, CLEARANCE)]));
     if (!hit.length) return path;
     for (const b of hit) near.add(b);
-    way = shortest(from, to, [...near], gap);
+    way = shortest(from, to, [...near], gap, leg);
   }
   return null;
 }
 
 /** 避開 obstacles 的最短折線（Dijkstra；中繼點是每個方框外圍的角） */
-function shortest(from: Point, to: Point, obstacles: readonly Box[], gap: number): Point[] | null {
+function shortest(
+  from: Point,
+  to: Point,
+  obstacles: readonly Box[],
+  gap: number,
+  leg: Leg,
+): Point[] | null {
   const walls = obstacles.map((b) => grow(b, CLEARANCE));
   const inWall = (p: Point) =>
     walls.some((b) => p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h);
@@ -209,7 +222,8 @@ function shortest(from: Point, to: Point, obstacles: readonly Box[], gap: number
       if (!inWall(p)) nodes.push(p);
   }
   const cost = nodes.map(() => Number.POSITIVE_INFINITY);
-  const prev = nodes.map(() => -1);
+  /** 從哪個中繼點、怎麼走過來 */
+  const came: ({ i: number; pts: Point[] } | null)[] = nodes.map(() => null);
   const done = nodes.map(() => false);
   cost[0] = 0;
   for (;;) {
@@ -222,13 +236,15 @@ function shortest(from: Point, to: Point, obstacles: readonly Box[], gap: number
     for (let k = 1; k < nodes.length; k++) {
       if (done[k]) continue;
       const c = cost[i] + dist(nodes[i], nodes[k]) + (k === 1 ? 0 : BEND_COST);
-      if (c >= cost[k] - 1e-6 || walls.some((b) => segmentHitsBox(nodes[i], nodes[k], b))) continue;
+      if (c >= cost[k] - 1e-6) continue;
+      const pts = leg(nodes[i], nodes[k], walls);
+      if (!pts) continue;
       cost[k] = c;
-      prev[k] = i;
+      came[k] = { i, pts };
     }
   }
-  const out: Point[] = [];
-  for (let i = 1; i >= 0; i = prev[i]) out.unshift(nodes[i]);
+  const out: Point[] = [to];
+  for (let step = came[1]; step; step = came[step.i]) out.unshift(...step.pts.slice(0, -1));
   return out;
 }
 
@@ -255,6 +271,10 @@ export function elbow(p: Point, q: Point, where: Elbow): Point[] {
 }
 
 const ELBOWS: readonly Elbow[] = ['middle', 'first', 'last'];
+
+/** 三種走法裡第一個不碰到東西的 */
+const octoLeg: Leg = (p, q, walls) =>
+  ELBOWS.map((e) => elbow(p, q, e)).find((pts) => !hitCount(pts, walls)) ?? null;
 
 /** 每一段都換成水平、垂直、45 度；每一段挑擋到最少的走法 */
 function octoPath(way: readonly Point[], walls: readonly Box[]): Point[] {
@@ -311,12 +331,17 @@ export function routeLine(
   const direct = octo ? octoPath([from, to], walls) : [from, to];
   const blocked = hitCount(direct, walls);
   let raw = direct;
+  let least = blocked;
+  const consider = (way: Point[] | null) => {
+    const n = way ? hitCount(way, walls) : least;
+    if (way && n < least) [raw, least] = [way, n];
+  };
   if (blocked) {
-    const round = detour(from, to, boxes, DETOUR_GAP + Math.abs(offset));
-    if (round) {
-      const alt = octo ? octoPath(round, walls) : round;
-      if (hitCount(alt, walls) < blocked) raw = alt;
-    }
+    const gap = DETOUR_GAP + Math.abs(offset);
+    const round = detour(from, to, boxes, gap);
+    consider(round && octo ? octoPath(round, walls) : round);
+    /* 繞好的直線換成轉折之後又碰到別的（地鐵）：改成找路的時候就照轉折走 */
+    if (least && octo) consider(detour(from, to, boxes, gap, octoLeg));
   }
   return trimToEdges(tidy(raw), a, b, true);
 }

@@ -4,10 +4,12 @@
  * `editionOf(doc, 'player')` 做出一份「公開的資料」：未公開的頁、地點、路線、符號、塗鴉、背景圖整個拿掉，GM 備註、出沒、
  * 標籤清空，編號重新數。畫圖、清單、檢查、送出都只吃 Edition，不另外判斷要不要給玩家看——新的輸出不會漏。
  */
-import { contains, doodlePoints } from './geometry';
+import { contains, markBox, shareInside, strokeSamples } from './geometry';
 import {
   type Doc,
+  type Doodle,
   type Look,
+  type Mark,
   type Page,
   type Place,
   type Pt,
@@ -30,6 +32,8 @@ export interface Edition {
   showNo: boolean;
   /** GM 版才有：同一個地點在玩家版是幾號（玩家版不顯示編號時是空的） */
   playerNo: ReadonlyMap<string, number>;
+  /** GM 版才有：自己沒有關掉，但在未公開的地點裡、玩家版看不到的符號與塗鴉 */
+  veiled: ReadonlySet<string>;
 }
 
 /** 給玩家的地點：GM 的資料整個拿掉 */
@@ -40,7 +44,60 @@ const publicPlace = (p: Place): Place => ({
   tags: [],
 });
 
-const insideAny = (places: readonly Place[], q: Pt) => places.some((p) => contains(p, q));
+/* ---------- 畫在地點裡的符號與塗鴉 ---------- */
+
+/** 有這麼多在未公開的地點裡，就跟著未公開（四分之一；留一點量測的誤差） */
+const VEIL = 0.24;
+
+const markIn = (p: Place, m: Mark) => (contains(p, m) ? 1 : shareInside(p, markBox(m)));
+
+const strokeIn = (places: readonly Place[], pts: readonly Pt[]) =>
+  pts.filter((q) => places.some((p) => contains(p, q))).length / Math.max(1, pts.length);
+
+interface Drawn {
+  /** 在未公開的地點裡，跟著看不到的符號與塗鴉 */
+  veiled: ReadonlySet<string>;
+  /** 符號、塗鴉的 id → 畫在哪個地點裡（搬那個地點時一起走；不在任何地點裡的沒有） */
+  home: ReadonlyMap<string, string>;
+}
+
+/** 存檔裡的頁是凍結的（改了一定換一份），才記得住 */
+const drawnCache = new WeakMap<Page, Drawn>();
+
+/**
+ * 符號、塗鴉各在哪個地點裡、有沒有因此跟著未公開。
+ * 符號：中心在裡面，或四分之一以上的面積在裡面；塗鴉：四分之一以上的長度在裡面。同時也在公開的地點裡時照樣藏——
+ * 要給玩家看的就畫在外面，不猜。未公開的地點優先當「畫在哪裡」，搬走公開的地點不會把它帶出來。
+ */
+export function drawnIn(page: Page): Drawn {
+  const hit = drawnCache.get(page);
+  if (hit) return hit;
+  const hidden = page.places.filter((p) => p.secret);
+  const open = page.places.filter((p) => !p.secret);
+  const veiled = new Set<string>();
+  const home = new Map<string, string>();
+  const put = (id: string, share: (list: readonly Place[]) => number) => {
+    if (hidden.length && share(hidden) >= VEIL) veiled.add(id);
+    const most = (list: readonly Place[], least: number) => {
+      let best: Place | null = null;
+      for (const p of list) {
+        const v = share([p]);
+        if (v >= least) [best, least] = [p, v];
+      }
+      return best;
+    };
+    const at = veiled.has(id) ? most(hidden, 0.01) : most(open, 0.5);
+    if (at) home.set(id, at.id);
+  };
+  for (const m of page.marks) put(m.id, (list) => list.reduce((s, p) => s + markIn(p, m), 0));
+  for (const d of page.doodles) {
+    const pts = strokeSamples(d as Doodle);
+    put(d.id, (list) => strokeIn(list, pts));
+  }
+  const out = { veiled, home };
+  if (Object.isFrozen(page)) drawnCache.set(page, out);
+  return out;
+}
 
 /** 給玩家的頁；整頁都不該出現時 null */
 function publicPage(page: Page): Page | null {
@@ -48,20 +105,14 @@ function publicPage(page: Page): Page | null {
   const open = page.places.filter((p) => !p.secret);
   /* 有地點、但一個都沒公開：連頁名都不給（看得到「地下室」就知道有地下室） */
   if (page.places.length && !open.length) return null;
-  const hidden = page.places.filter((p) => p.secret);
+  const { veiled } = drawnIn(page);
+  const shown = (x: Mark | Doodle) => !x.secret && !veiled.has(x.id);
   return {
     ...page,
     memo: '',
     places: open.map(publicPlace),
-    /* 畫在未公開的地點裡面的符號與塗鴉也拿掉（畫在公開的地點裡的留著） */
-    marks: page.marks.filter((m) => !m.secret && (!insideAny(hidden, m) || insideAny(open, m))),
-    doodles: page.doodles.filter((d) => {
-      if (d.secret) return false;
-      if (!hidden.length) return true;
-      const pts = doodlePoints(d).filter((q) => !insideAny(open, q));
-      const inside = pts.filter((q) => insideAny(hidden, q)).length;
-      return inside * 2 < Math.max(1, pts.length);
-    }),
+    marks: page.marks.filter(shown),
+    doodles: page.doodles.filter(shown),
     backdrop: page.backdrop?.secret ? null : page.backdrop,
   };
 }
@@ -79,6 +130,7 @@ export function editionOf(doc: Doc, audience: Audience): Edition {
       no: placeNumbers(doc.pages),
       showNo: true,
       playerNo: publicNo,
+      veiled: new Set(doc.pages.flatMap((p) => [...drawnIn(p).veiled])),
     };
   const there = placeIndex(publicPages);
   return {
@@ -92,8 +144,31 @@ export function editionOf(doc: Doc, audience: Audience): Edition {
     no: publicNo,
     showNo: doc.playerNo !== 'none',
     playerNo: new Map(),
+    veiled: new Set(),
   };
 }
+
+/** 背景圖沒有自己的 id：用頁的 id 記 */
+export const pictureKey = (pageId: string): string => `${pageId}/picture`;
+
+/** 玩家版看得到的東西（頁、地點、路線、符號、塗鴉的 id，與背景圖） */
+export function seenByPlayers(doc: Doc): Set<string> {
+  const ed = editionOf(doc, 'player');
+  const out = new Set(ed.routes.map((r) => r.id));
+  for (const p of ed.pages) {
+    out.add(p.id);
+    if (p.backdrop) out.add(pictureKey(p.id));
+    for (const x of [...p.places, ...p.marks, ...p.doodles]) out.add(x.id);
+  }
+  return out;
+}
+
+export const hasPlaces = (ed: Pick<Edition, 'pages'>): boolean =>
+  ed.pages.some((p) => p.places.length > 0);
+
+/** 有沒有畫任何東西（空的頁不算） */
+export const hasContent = (ed: Edition): boolean =>
+  hasPlaces(ed) || ed.pages.some((p) => p.marks.length > 0 || p.doodles.length > 0);
 
 /* ---------- 樓層 ---------- */
 

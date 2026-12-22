@@ -20,6 +20,7 @@ import {
   removeItems,
   setPlaceBox,
   setPlaceNumber,
+  setShape,
   toPolygon,
 } from './actions';
 import { editionOf, exitsOf } from './edition';
@@ -65,6 +66,10 @@ function Tags({ place }: { place: Place }) {
     if (!tag || place.tags.includes(tag) || place.tags.length >= LIMITS.tags) return;
     patchPlace(place.id, { tags: [...place.tags, tag] });
   };
+  const addDraft = () => {
+    add(draft);
+    setDraft('');
+  };
   const full = place.tags.length >= LIMITS.tags;
   return (
     <Field label={T.tags} hint={T.gmOnly}>
@@ -104,20 +109,13 @@ function Tags({ place }: { place: Place }) {
             disabled={full}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
-              e.preventDefault();
-              add(draft);
-              setDraft('');
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                addDraft();
+              }
             }}
           />
-          <Button
-            icon={<Plus />}
-            disabled={full || !draft.trim()}
-            onClick={() => {
-              add(draft);
-              setDraft('');
-            }}
-          >
+          <Button icon={<Plus />} disabled={full || !draft.trim()} onClick={addDraft}>
             {T.tagAdd}
           </Button>
         </div>
@@ -325,7 +323,7 @@ export function PlaceForm({ page, place }: { page: Page; place: Place }) {
             value={place.shape}
             onValueChange={(shape) => {
               if (shape === 'poly') toPolygon(place.id);
-              else patchPlace(place.id, { shape, corners: undefined });
+              else setShape(place.id, shape);
             }}
             options={SHAPES.map((v) => ({ value: v, label: S.shapes[v] }))}
           />
