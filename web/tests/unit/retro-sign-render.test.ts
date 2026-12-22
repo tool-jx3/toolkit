@@ -13,10 +13,18 @@ import { buildScene, Painter, paintFrame, paintSteps, planScene } from '@/tools/
 import type { Letter, Letters } from '@/tools/retro-sign/text';
 import { nodeCanvas } from '../helpers/nodeCanvas';
 
-const nc = await nodeCanvas();
+/**
+ * 測試自己帶的字型（只有「月光堂純喫茶咖啡口一」；從 Noto Sans TC 粗體取出來、換了名字，OFL 授權在旁邊的 .LICENSE.txt）。
+ * 改測試用的字時要重新取字，不然新的字會用機器上的字型畫。
+ */
+const FAMILY = 'Retro Sign Test';
+const nc = await nodeCanvas({
+  file: new URL('./fixtures/retro-sign-font.ttf', import.meta.url),
+  family: FAMILY,
+});
 
 const L: Letters = {
-  face: { family: 'sans-serif', weight: 700, generic: 'sans-serif' },
+  face: { family: FAMILY, weight: 700, generic: 'sans-serif' },
   swap: new Map(),
 };
 
