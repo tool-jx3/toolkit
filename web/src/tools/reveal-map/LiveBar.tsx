@@ -8,7 +8,7 @@ import { mirrorSupported } from '@/core/mirror';
 import { Button, buttonClass, Notice, Select } from '@/ui';
 import { openMap } from './actions';
 import type { MapDoc } from './model';
-import { patchView, useDoc, useView } from './store';
+import { patchLive, useDoc, useLive } from './store';
 import { S } from './strings';
 
 /** 開成獨立的視窗；玩家視窗拿不到 GM 的視窗（opener 拿掉）。回傳有沒有開成 */
@@ -29,7 +29,7 @@ export function openPlayerWindow(): boolean {
 
 export function LiveBar({ map }: { map: MapDoc | undefined }) {
   const maps = useDoc((s) => s.data.maps);
-  const black = useView((s) => s.data.black);
+  const black = useLive((s) => s.data.black);
   const [blocked, setBlocked] = useState(false);
   const supported = mirrorSupported();
   return (
@@ -76,7 +76,7 @@ export function LiveBar({ map }: { map: MapDoc | undefined }) {
           size="sm"
           icon={<EyeOff />}
           pressed={black}
-          onClick={() => patchView({ black: !black })}
+          onClick={() => patchLive({ black: !black })}
           data-testid="black"
         >
           {S.live.black}

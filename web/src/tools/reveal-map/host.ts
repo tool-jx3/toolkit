@@ -22,7 +22,7 @@ import {
   tilesFor,
   workArea,
 } from './scene';
-import { docNow, useDoc, useView, viewNow } from './store';
+import { docNow, liveNow, patchLive, pullShared, useDoc, useLive, useView, viewNow } from './store';
 
 const SEND_EVERY = 80;
 const BATCH_PIXELS = 1_600_000;
@@ -41,7 +41,9 @@ export function reportGmView(r: Rect): void {
 const newEpoch = () => Math.random().toString(36).slice(2, 12);
 
 /** 送畫面的一邊（這個分頁輪到自己時才開著） */
-function openHost(): (bye: boolean) => void {
+function openHost(onAutoBlack: () => void): (bye: boolean) => void {
+  /* 剛輪到這個分頁：先和存著的對一次（別的分頁剛切的黑畫面、剛蓋住的地方，事件可能還沒到） */
+  pullShared();
   let closed = false;
   let epoch = '';
   /** 目前送的是哪一張地圖 */
@@ -78,7 +80,8 @@ function openHost(): (bye: boolean) => void {
     const m = s && docNow().maps.find((x) => x.id === s.map);
     if (!s || !m) return null;
     const v = viewNow();
-    return playerState(docNow(), m, { black: v.black, view: v.playerView, gmRect }, isShown);
+    const { black } = liveNow();
+    return playerState(docNow(), m, { black, view: v.playerView, gmRect }, isShown);
   };
 
   const mark = (a: Area) => {
@@ -87,14 +90,31 @@ function openHost(): (bye: boolean) => void {
       dirty.set(i, joinArea(dirty.get(i) ?? null, part) as Area);
   };
 
+  /**
+   * 要送的地圖和上次給玩家看的不是同一張、又開著「換地圖時先切到黑畫面」：先切到黑畫面，回傳 true。
+   * 在這裡判斷，不靠每個操作（切換、加入、刪除、復原、開專案檔、換一個分頁送…）自己記得。
+   */
+  function switching(): boolean {
+    const id = viewNow().map;
+    const { black, blackOnSwitch, shown } = liveNow();
+    if (!id || shown === id) return false;
+    /* 黑畫面中換的地圖：打開時就是要給玩家看這一張 */
+    if (black) patchLive({ shown: id });
+    if (black || !shown || !blackOnSwitch) return false;
+    /* 切成黑的時候 useLive 的訂閱會再叫一次 flush，由它送 */
+    patchLive({ black: true, shown: id });
+    onAutoBlack();
+    return true;
+  }
+
   /** 現在該送的都送出去（圖排到 work） */
   function flush() {
-    if (closed) return;
+    if (closed || switching()) return;
     const s = surfaceNow();
     const state = stateNow();
     if (!s || !tiles || !state || state.black) {
       /* 讀圖中不送黑的：同一張地圖重新整理時，玩家視窗留著原本的畫面 */
-      if (!state?.black && !viewNow().black && docNow().maps.length) return;
+      if (!state?.black && !liveNow().black && docNow().maps.length) return;
       host.publish({ v: 1, kind: 'black', fogColor: docNow().play.fogColor });
       introduced = false;
       return;
@@ -103,6 +123,7 @@ function openHost(): (bye: boolean) => void {
     if (!introduced) {
       introduced = true;
       lastState = key;
+      if (liveNow().shown !== map) patchLive({ shown: map });
       host.publish({
         v: 1,
         kind: 'scene',
@@ -126,7 +147,7 @@ function openHost(): (bye: boolean) => void {
    * 只有塗的時候用計時器：GM 的分頁在背景（被玩家視窗整個蓋住也算）時，計時器會被瀏覽器慢到 1 秒、甚至 1 分鐘一次。
    */
   function plan() {
-    if (closed || queued || timer || !dirty.size || viewNow().black) return;
+    if (closed || queued || timer || !dirty.size || liveNow().black) return;
     const wait = whole ? 0 : sentAt + SEND_EVERY - performance.now();
     if (wait <= 0) {
       queued = true;
@@ -142,7 +163,7 @@ function openHost(): (bye: boolean) => void {
   function work() {
     const s = surfaceNow();
     const t = tiles;
-    if (closed || !introduced || !s || !t || s.map !== map || viewNow().black) return;
+    if (closed || !introduced || !s || !t || s.map !== map || liveNow().black) return;
     const list: Patch[] = [];
     let pixels = 0;
     for (const [i, a] of dirty) {
@@ -188,7 +209,10 @@ function openHost(): (bye: boolean) => void {
     }),
     useDoc.subscribe(scheduleState),
     useView.subscribe((v, prev) => {
-      if (v.data.black !== prev.data.black || v.data.playerView !== prev.data.playerView) flush();
+      if (v.data.playerView !== prev.data.playerView) flush();
+    }),
+    useLive.subscribe((v, prev) => {
+      if (v.data.black !== prev.data.black) flush();
     }),
   ];
 
@@ -258,12 +282,12 @@ function hasInk(s: Surface, t: Tiles, b: { x: number; y: number; w: number; h: n
   return false;
 }
 
-/** 開始送畫面給玩家視窗（App 掛上時）；輪到別的分頁時停、輪回來時從頭送 */
-export function startPlayerHost(): () => void {
+/** 開始送畫面給玩家視窗（App 掛上時）；輪到別的分頁時停、輪回來時從頭送。`onAutoBlack`：換地圖時自動切到黑畫面了 */
+export function startPlayerHost(onAutoBlack: () => void): () => void {
   let stop: ((bye: boolean) => void) | null = null;
   let leaving = false;
   const off = claimPlayerWindow(TOOL_ID, (leading) => {
-    if (leading) stop ??= openHost();
+    if (leading) stop ??= openHost(onAutoBlack);
     else {
       stop?.(leaving);
       stop = null;

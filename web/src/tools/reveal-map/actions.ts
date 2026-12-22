@@ -48,11 +48,9 @@ export const isMapImage = (f: File): boolean =>
 
 /* ---------- 地圖 ---------- */
 
-/** 換一張地圖；設定「換地圖時先切到黑畫面」時玩家那邊先變黑 */
+/** 換一張地圖（要不要先切到黑畫面，由送畫面的那一端判斷，見 host.ts） */
 export function openMap(id: string): void {
-  const v = viewNow();
-  if (currentMap()?.id === id) return;
-  patchView({ map: id, mark: '', ...(v.blackOnSwitch ? { black: true } : {}) });
+  if (viewNow().map !== id) patchView({ map: id, mark: '' });
 }
 
 export interface AddedMaps {
@@ -170,12 +168,12 @@ export function removeMap(id: string): void {
   const maps = docNow().maps;
   const at = maps.findIndex((m) => m.id === id);
   if (at < 0) return;
+  /* 刪掉目前這一張：先換到旁邊的 */
   const next = maps[at + 1] ?? maps[at - 1];
-  const current = currentMap()?.id === id;
+  if (next && viewNow().map === id) openMap(next.id);
   edit((d) => {
     d.maps.splice(at, 1);
   });
-  if (current && next) openMap(next.id);
 }
 
 export function moveMap(from: number, to: number): void {

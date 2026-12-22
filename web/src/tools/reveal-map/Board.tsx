@@ -43,6 +43,7 @@ import { cleanFrame, type Doc, type MapDoc, type Mark, type XY } from './model';
 import { roomAt, roomBox } from './rooms';
 import { editMap, FOG_TOOLS, patchView, type ToolId, useDoc, useView, viewNow } from './store';
 import { S } from './strings';
+import { holdTouch } from './touchHold';
 
 /** 縮放與換算（快捷鍵、按鈕用） */
 export const boardHandle: { current: PanZoomViewportHandle | null } = { current: null };
@@ -59,6 +60,8 @@ interface Overlay {
   mark: { id: string; at: XY } | null;
   /** 拖曳格線的位移 */
   shift: XY | null;
+  /** 剛點過的房間（觸控沒有滑過，點了才顯示名字） */
+  room: string;
 }
 const NOTHING: Overlay = {
   hover: null,
@@ -68,6 +71,7 @@ const NOTHING: Overlay = {
   party: null,
   mark: null,
   shift: null,
+  room: '',
 };
 const over: Overlay = { ...NOTHING };
 const redraw = () => boardHandle.current?.redraw();
@@ -194,19 +198,29 @@ function drawBoard(ctx: CanvasRenderingContext2D, view: PanZoomView, map: MapDoc
   const ink = hiding ? HIDE_INK : SHOW_INK;
   const wash = hiding ? 'rgba(255,122,122,.18)' : 'rgba(255,210,74,.18)';
 
-  if (v.tool === 'rooms')
+  if (v.tool === 'rooms') {
+    const hot = over.hover && roomAt(map.rooms, over.hover.x, over.hover.y);
     for (const r of map.rooms) {
       trace(
         ctx,
         lens,
         r.pts.map(([x, y]) => ({ x, y })),
       );
-      const hot = over.hover && roomAt(map.rooms, over.hover.x, over.hover.y) === r;
-      strokeOver(ctx, hot ? ink : '#ffffff', hot ? wash : null, hot ? [] : [6, 4]);
-      const b = roomBox(r);
-      const c = lens.at({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
-      if (r.name && b.width * lens.k > 44) drawLabel(ctx, r.name, c.x, c.y - 9, 12);
+      strokeOver(
+        ctx,
+        hot === r ? ink : '#ffffff',
+        hot === r ? wash : null,
+        hot === r ? [] : [6, 4],
+      );
     }
+    /* 名字只寫指著的（觸控：剛點的）那一間：平面圖的圖上本來就有名字，全部都寫會疊兩層 */
+    const named = hot ?? map.rooms.find((r) => r.id === over.room);
+    if (named?.name) {
+      const b = roomBox(named);
+      const c = lens.at({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+      drawLabel(ctx, named.name, c.x, c.y - 9, 12);
+    }
+  }
 
   if (v.playerView === 'frame' && map.frame) {
     trace(ctx, lens, rectPoints(map.frame));
@@ -330,41 +344,47 @@ function beginTool(map: MapDoc, tool: ToolId, p: ViewportPointer): ViewportDrag 
 
   if (FOG_TOOLS.includes(tool) && !ready) return { cursor: 'wait' };
 
-  if (tool === 'brush') {
+  const paint = (onMove: (to: XY) => void): ViewportDrag => ({
+    cursor: 'crosshair',
+    onMove: (q) => {
+      const to = { x: q.wx, y: q.wy };
+      onMove(to);
+      show({ hover: to });
+    },
+    onEnd: () => commitFog(),
+    onCancel: () => cancelPaint(),
+  });
+  const startBrush = () => {
     const r = (v.brush * map.grid.size) / 2;
     let last = at;
     brushTo(at, at, r, reveal);
-    return {
-      cursor: 'crosshair',
-      onMove: (q) => {
-        const next = { x: q.wx, y: q.wy };
-        brushTo(last, next, r, reveal);
-        last = next;
-        show({ hover: next });
-      },
-      onEnd: () => commitFog(),
-      onCancel: () => cancelPaint(),
-    };
-  }
-  if (tool === 'cells') {
+    return paint((to) => {
+      brushTo(last, to, r, reveal);
+      last = to;
+    });
+  };
+  const startCells = () => {
     let last = grid.cellAt(at);
     const done = new Set([cellKey(last)]);
-    show({ cursor: null, hover: at });
     paintCells(map, [last], v.around, reveal);
-    return {
+    return paint((to) => {
+      const next = grid.cellAt(to);
+      if (cellKey(next) === cellKey(last)) return;
+      const path = cellsBetween(grid, last, next).filter((c) => !done.has(cellKey(c)));
+      for (const c of path) done.add(cellKey(c));
+      last = next;
+      if (path.length) paintCells(map, path, v.around, reveal);
+    });
+  };
+
+  /* 一按下就塗的兩個工具：觸控時先等一下，確定不是兩指縮放才開始（touchHold.ts） */
+  if (tool === 'brush' || tool === 'cells') {
+    show({ cursor: null, hover: at });
+    return holdTouch(p, tool === 'brush' ? startBrush : startCells, {
       cursor: 'crosshair',
-      onMove: (q) => {
-        const next = grid.cellAt({ x: q.wx, y: q.wy });
-        show({ hover: { x: q.wx, y: q.wy } });
-        if (cellKey(next) === cellKey(last)) return;
-        const path = cellsBetween(grid, last, next).filter((c) => !done.has(cellKey(c)));
-        for (const c of path) done.add(cellKey(c));
-        last = next;
-        if (path.length) paintCells(map, path, v.around, reveal);
-      },
-      onEnd: () => commitFog(),
-      onCancel: () => cancelPaint(),
-    };
+      onWait: (q) => show({ hover: { x: q.wx, y: q.wy } }),
+      ready: () => surfaceNow()?.map === map.id,
+    });
   }
   if (tool === 'rect' || tool === 'box' || tool === 'frame') {
     const fix = (q: XY) => insideImage(tool === 'rect' && v.snap ? snapCorner(grid, q) : q, w, h);
@@ -514,6 +534,7 @@ function tapTool(map: MapDoc, tool: ToolId, p: ViewportPointer, onFull: () => vo
     if (!addMark(to)) onFull();
   } else if (tool === 'rooms') {
     const room = roomAt(map.rooms, at.x, at.y);
+    show({ room: room?.id ?? '' });
     if (room) paintRooms(map, [room], viewNow().hide === p.altKey);
   } else if (tool === 'hand' && viewNow().mark) patchView({ mark: '' });
 }

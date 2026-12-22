@@ -264,6 +264,8 @@ export function createPlayerScreen(
   }
 
   const canMove = () => state?.camera === 'free' && !black;
+  /** 從哪裡開始移：上一次移到的位置（不等下一格畫面，兩格之間來了好幾次移動也不會少算） */
+  const here = () => (glide ? camera : target());
   const moveTo = (c: Camera) => {
     if (!scene) return;
     const { width, height } = scene.size;
@@ -282,16 +284,18 @@ export function createPlayerScreen(
     resize: ask,
     canMove,
     panBy: (dx, dy) => {
-      if (canMove())
-        moveTo({ ...camera, x: camera.x - dx / camera.k, y: camera.y - dy / camera.k });
+      if (!canMove()) return;
+      const c = here();
+      moveTo({ ...c, x: c.x - dx / c.k, y: c.y - dy / c.k });
     },
     zoomAt: (factor, x, y) => {
       if (!canMove()) return;
       const { w, h } = view();
-      const k = camera.k * factor;
+      const c = here();
+      const k = c.k * factor;
       /* 游標下的那一點不動 */
-      const gx = camera.x + (x - w / 2) / camera.k;
-      const gy = camera.y + (y - h / 2) / camera.k;
+      const gx = c.x + (x - w / 2) / c.k;
+      const gy = c.y + (y - h / 2) / c.k;
       moveTo({ k, x: gx - (x - w / 2) / k, y: gy - (y - h / 2) / k });
     },
     fit: () => {

@@ -62,7 +62,9 @@ import {
   currentMap,
   docNow,
   followOtherTabs,
+  liveNow,
   mapAssets,
+  patchLive,
   patchView,
   referencedImages,
   type TabId,
@@ -295,7 +297,18 @@ export function App() {
   const tool = useView((s) => s.data.tool);
   const mark = useView((s) => s.data.mark);
   useEffect(() => startEngine(), []);
-  useEffect(() => startPlayerHost(), []);
+  useEffect(
+    () =>
+      startPlayerHost(() =>
+        say({
+          title: S.live.autoBlack,
+          description: S.live.autoBlackHint,
+          tone: 'info',
+          replace: true,
+        }),
+      ),
+    [],
+  );
   useEffect(() => followOtherTabs(), []);
   useAssetCleanup();
   const back = useMemo(() => withNotice(undo), [undo]);
@@ -387,7 +400,7 @@ export function App() {
         keys: 'k',
         label: S.keys.black,
         group: S.keys.view,
-        handler: () => patchView({ black: !viewNow().black }),
+        handler: () => patchLive({ black: !liveNow().black }),
       },
       { keys: 'space', label: S.keys.pan, group: S.keys.view },
       {
@@ -446,16 +459,12 @@ export function App() {
           if (!next) throw new Error(S.project.bad);
           const imported = await importAssetFiles(mapAssets, files.entries());
           useDoc.getState().replace(next);
-          patchView({
-            map: next.maps[0]?.id ?? '',
-            mark: '',
-            ...(viewNow().blackOnSwitch ? { black: true } : {}),
-          });
+          patchView({ map: next.maps[0]?.id ?? '', mark: '' });
           return { warnings: [imported.notPersisted > 0 && S.project.notSaved] };
         }}
         onReset={() => {
           resetToolStore(useDoc, { clearHistory: false });
-          patchView({ map: '', mark: '', tab: 'maps' });
+          patchView({ mark: '', tab: 'maps' });
         }}
         resetText={{
           title: S.project.resetTitle,

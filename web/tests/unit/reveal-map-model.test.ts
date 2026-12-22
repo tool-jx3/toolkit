@@ -245,9 +245,9 @@ describe('讀進來的作業', () => {
     });
   });
 
-  it('畫面狀態：重新整理後一次性的工具回到格子、從「揭開」開始；黑畫面留著', () => {
-    const v = cleanView({ tool: 'align', hide: true, black: true, brush: 999, around: 2.4 });
-    expect(v).toMatchObject({ tool: 'cells', hide: false, black: true, brush: 20, around: 2 });
+  it('畫面狀態：重新整理後一次性的工具回到格子、從「揭開」開始', () => {
+    const v = cleanView({ tool: 'align', hide: true, brush: 999, around: 2.4 });
+    expect(v).toMatchObject({ tool: 'cells', hide: false, brush: 20, around: 2 });
     expect(cleanView({ tool: 'party', playerView: 'zzz' })).toMatchObject({
       tool: 'party',
       playerView: 'all',

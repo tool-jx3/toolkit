@@ -104,6 +104,8 @@ export const S = {
     openTab: '在新分頁開啟玩家視窗',
     black: '黑畫面',
     blackOn: '玩家現在看到黑畫面',
+    autoBlack: '已先切到黑畫面',
+    autoBlackHint: '換了地圖。準備好了再關掉黑畫面。',
     blocked:
       '瀏覽器擋住了新視窗。請按旁邊的「在新分頁開啟玩家視窗」，或允許這個網站開啟彈出式視窗。',
     unsupported:
@@ -278,8 +280,9 @@ export const S = {
     bw: '黑白（白＝揭開）',
     noMap: '先放進地圖。',
     tooHeavy: '可以把尺寸調小。',
-    file: (kind: 'view' | 'mask', name: string) =>
-      `${kind === 'view' ? '揭露地圖' : '揭露遮罩'}_${name || '地圖'}`,
+    /** 玩家看到的會傳給玩家：檔名不寫地圖的名字 */
+    viewFile: (stamp: string) => `揭露地圖_${stamp}`,
+    maskFile: (name: string) => `揭露遮罩_${name || '地圖'}`,
     failed: '這張圖太大，瀏覽器畫不出來。請把尺寸調小再試。',
   },
   images: {

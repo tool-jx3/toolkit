@@ -4,7 +4,7 @@ import { Button, ColorField, Field, GestureScope, Section, Select, Toggle, useTo
 import { gmRectNow } from './Board';
 import type { MapDoc, PlaySettings } from './model';
 import { PLAYER_VIEWS, type PlayerView } from './scene';
-import { edit, editMap, gesture, patchView, useDoc, useView } from './store';
+import { edit, editMap, gesture, patchLive, patchView, useDoc, useLive, useView } from './store';
 import { S } from './strings';
 
 const setPlay = (patch: Partial<PlaySettings>) =>
@@ -16,7 +16,7 @@ export function PlayerTab({ map }: { map: MapDoc | undefined }) {
   const play = useDoc((s) => s.data.play);
   const view = useView((s) => s.data.playerView);
   const tool = useView((s) => s.data.tool);
-  const blackOnSwitch = useView((s) => s.data.blackOnSwitch);
+  const blackOnSwitch = useLive((s) => s.data.blackOnSwitch);
   const toast = useToast();
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -84,7 +84,7 @@ export function PlayerTab({ map }: { map: MapDoc | undefined }) {
         <Field label={S.player.blackOnSwitch} hint={S.player.blackOnSwitchHint} layout="inline">
           <Toggle
             checked={blackOnSwitch}
-            onCheckedChange={(v) => patchView({ blackOnSwitch: v })}
+            onCheckedChange={(v) => patchLive({ blackOnSwitch: v })}
           />
         </Field>
       </Section>

@@ -281,6 +281,37 @@ async function quiet(pv: Page) {
   );
 }
 
+/** 按匯出、下載，回傳檔名與內容 */
+async function exportPng(page: Page) {
+  await page.getByRole('button', { name: /^匯出 / }).click();
+  const link = page
+    .getByRole('link', { name: /下載/ })
+    .or(page.getByRole('button', { name: /^下載/ }));
+  const [dl] = await Promise.all([page.waitForEvent('download'), link.first().click()]);
+  return { name: dl.suggestedFilename(), png: readFileSync((await dl.path()) as string) };
+}
+
+type Finger = { x: number; y: number; id: number };
+/** 用 CDP 送觸控事件 */
+async function fingers(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  return (type: 'touchStart' | 'touchMove' | 'touchEnd', touchPoints: Finger[]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints } as never);
+}
+
+/** 玩家視窗裡的收到的訊息：從第 n 則起，不算「現在是黑的」 */
+const since = (pv: Page, n: number) =>
+  pv.evaluate(
+    (n) =>
+      (window as unknown as { __log: { type: string; data?: { kind: string } }[] }).__log
+        .slice(n)
+        .map((m) => m.data?.kind ?? m.type)
+        .filter((k) => k !== 'black'),
+    n,
+  );
+const logged = (pv: Page) =>
+  pv.evaluate(() => (window as unknown as { __log: unknown[] }).__log.length);
+
 test.describe('地圖揭露台', () => {
   test('開頁：沒有錯誤、放進地圖的畫面、頁尾的靈感來源；放進圖片變成地圖', async ({ page }) => {
     const errors = await open(page);
@@ -883,14 +914,10 @@ test.describe('地圖揭露台', () => {
     await tap(page, 320, 240);
     const f = await fogOf(page);
     const run = async () => {
-      await page.getByRole('button', { name: /^匯出 / }).click();
-      const link = page
-        .getByRole('link', { name: /下載/ })
-        .or(page.getByRole('button', { name: /^下載/ }));
-      const [dl] = await Promise.all([page.waitForEvent('download'), link.first().click()]);
-      const b64 = readFileSync((await dl.path()) as string).toString('base64');
+      const { name, png } = await exportPng(page);
+      const b64 = png.toString('base64');
       return {
-        name: dl.suggestedFilename(),
+        name,
         ...(await page.evaluate(
           async ([b64, mask64]) => {
             const bytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -914,7 +941,8 @@ test.describe('地圖揭露台', () => {
       };
     };
     let r = await run();
-    expect(r.name).toBe('揭露地圖_地下室.png');
+    /* 給玩家的：檔名只有日期時間，不寫地圖的名字 */
+    expect(r.name).toMatch(/^揭露地圖_\d{8}_\d{6}\.png$/);
     expect([r.w, r.h]).toEqual([640, 480]);
     expect(r.hidden).toEqual(['0,0,0,255']);
     const color = r.deep;
@@ -1030,9 +1058,7 @@ test.describe('地圖揭露台', () => {
     await addImage(page, 'm.png', await picture(page, 640, 480));
     await ready(page);
     await tool(page, 'brush');
-    const cdp = await context.newCDPSession(page);
-    const touch = (type: string, touchPoints: { x: number; y: number; id: number }[]) =>
-      cdp.send('Input.dispatchTouchEvent', { type, touchPoints } as never);
+    const touch = await fingers(page);
     const a = await spot(page, 200, 200);
     const b = await spot(page, 400, 200);
     await touch('touchStart', [{ ...a, id: 1 }]);
@@ -1062,6 +1088,414 @@ test.describe('地圖揭露台', () => {
     await expect(page.getByTestId('hint')).toContainText('兩指縮放與平移');
     expect(errors).toEqual([]);
     await context.close();
+  });
+
+  test('兩指縮放不會洩漏：第二指晚 0／40／120／300 毫秒落下，每一種工具', async ({ browser }) => {
+    test.setTimeout(150_000);
+    const context = await browser.newContext({
+      viewport: { width: 1024, height: 800 },
+      hasTouch: true,
+      locale: 'zh-TW',
+    });
+    const page = await context.newPage();
+    /* 計時器由測試推進：機器忙的時候也是剛好那幾毫秒 */
+    await page.clock.install();
+    const errors = await openSample(page);
+    const { pv } = await openPlayer(page);
+    await showing(pv, 'map');
+    await page.bringToFront();
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 5000);
+    await page.clock.runFor(1000);
+    const touch = await fingers(page);
+    /** 已經送出的都收到了才算（同一個頻道照順序送） */
+    const arrived = async () => {
+      const n = await logged(pv);
+      await page.evaluate((name) => {
+        const ch = new BroadcastChannel(name);
+        ch.postMessage({ type: 'test-mark' });
+        ch.close();
+      }, CHANNEL);
+      await expect
+        .poll(() =>
+          pv.evaluate(
+            (n) =>
+              (window as unknown as { __log: { type: string }[] }).__log
+                .slice(n)
+                .some((m) => m.type === 'test-mark'),
+            n,
+          ),
+        )
+        .toBe(true);
+    };
+    /** 第一指在 (x, y) 落下（途中動一點），過 gap 毫秒第二指落下、張開、放開；回傳送出的訊息 */
+    const pinch = async (x: number, y: number, gap: number) => {
+      const a = await spot(page, x, y);
+      const b = { x: a.x + 60, y: a.y + 50 };
+      await arrived();
+      const n = await logged(pv);
+      await touch('touchStart', [{ ...a, id: 1 }]);
+      await page.clock.runFor(Math.floor(gap / 2));
+      /* 縮放時第一指常常先動：動了也不能算「在塗」 */
+      if (gap) await touch('touchMove', [{ x: a.x + 14, y: a.y, id: 1 }]);
+      await page.clock.runFor(Math.ceil(gap / 2));
+      await touch('touchStart', [
+        { x: a.x + (gap ? 14 : 0), y: a.y, id: 1 },
+        { ...b, id: 2 },
+      ]);
+      for (let i = 1; i <= 4; i++) {
+        await touch('touchMove', [
+          { x: a.x - i * 8, y: a.y, id: 1 },
+          { x: b.x + i * 8, y: b.y, id: 2 },
+        ]);
+        await page.clock.runFor(16);
+      }
+      await touch('touchEnd', []);
+      await page.clock.runFor(1000);
+      await arrived();
+      const kinds = (await since(pv, n)).filter((k) => k !== 'test-mark');
+      await page.getByRole('button', { name: /^看整張地圖/ }).click();
+      await page.clock.runFor(200);
+      return kinds;
+    };
+    const before = await saved(page);
+    /* 祭壇的標記（775, 425）底下：漏的話名字也會送過去 */
+    for (const id of ['cells', 'brush']) {
+      await tool(page, id);
+      await page.clock.runFor(50);
+      for (const gap of [0, 40, 120]) {
+        expect(await pinch(775, 425, gap), `${id} ${gap} ms`).toEqual([]);
+        expect(await saved(page), `${id} ${gap} ms`).toEqual(before);
+      }
+      /* 超過門檻：真的塗了（像素與標記），第二指到了再收回 */
+      const kinds = await pinch(775, 425, 300);
+      expect(kinds, `${id} 300 ms`).toContain('patches');
+      expect(kinds, `${id} 300 ms`).toContain('state');
+      expect(await saved(page), `${id} 300 ms`).toEqual(before);
+      const f = await fogOf(page);
+      const r = await audit(pv, f.mask, f.w, f.h);
+      expect(r.leaked, `${id} 300 ms`).toBe(0);
+      expect(
+        await pv.evaluate(() => {
+          const log = (
+            window as unknown as { __log: { data?: { state?: { marks: unknown[] } } }[] }
+          ).__log;
+          return log.filter((m) => m.data?.state).at(-1)?.data?.state?.marks;
+        }),
+      ).toEqual([]);
+    }
+    /* 其他工具放開才作用：多晚落下都什麼都不送 */
+    for (const [id, x, y] of [
+      ['rect', 700, 500],
+      ['poly', 700, 500],
+      ['rooms', 775, 600],
+      ['party', 225, 575],
+      ['party', 900, 600],
+      ['mark', 700, 700],
+      ['measure', 700, 500],
+    ] as const) {
+      await tool(page, id);
+      await page.clock.runFor(50);
+      for (const gap of [0, 120, 300]) {
+        expect(await pinch(x, y, gap), `${id} ${gap} ms`).toEqual([]);
+        expect(await saved(page), `${id} ${gap} ms`).toEqual(before);
+      }
+      await expect(page.getByTestId('hint')).not.toContainText('已經點了');
+    }
+    /* 一指點一下、一指拖曳照常：放開（或過了門檻）就塗上 */
+    await tool(page, 'cells');
+    const p = await spot(page, 775, 425);
+    await touch('touchStart', [{ ...p, id: 1 }]);
+    await page.clock.runFor(60);
+    await touch('touchEnd', []);
+    await page.clock.runFor(200);
+    expect((await fogOf(page)).at(775, 425)).toBe(1);
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  test('玩家視窗自己移動：兩指張開就放大', async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1024, height: 768 },
+      hasTouch: true,
+      locale: 'zh-TW',
+    });
+    const page = await context.newPage();
+    await openSample(page);
+    await tab(page, '玩家視窗');
+    await page.getByTestId('player-view-select').click();
+    await page.getByRole('option', { name: '玩家視窗自己移動' }).click();
+    const { pv } = await openPlayer(page);
+    await showing(pv, 'map');
+    await quiet(pv);
+    /** 畫面上不是黑的範圍有多寬 */
+    const width = () =>
+      pv.evaluate(() => {
+        const c = document.querySelector('canvas') as HTMLCanvasElement;
+        const { data } = (c.getContext('2d') as CanvasRenderingContext2D).getImageData(
+          0,
+          0,
+          c.width,
+          c.height,
+        );
+        let a = c.width;
+        let b = 0;
+        for (let i = 0; i < data.length; i += 4)
+          if (data[i] > 60) {
+            const x = (i / 4) % c.width;
+            a = Math.min(a, x);
+            b = Math.max(b, x);
+          }
+        return b - a;
+      });
+    await expect.poll(width).toBeGreaterThan(50);
+    const small = await width();
+    const touch = await fingers(pv);
+    await touch('touchStart', [
+      { x: 120, y: 360, id: 1 },
+      { x: 200, y: 360, id: 2 },
+    ]);
+    for (let i = 1; i <= 5; i++)
+      await touch('touchMove', [
+        { x: 120 - i * 8, y: 360, id: 1 },
+        { x: 200 + i * 8, y: 360, id: 2 },
+      ]);
+    await touch('touchEnd', []);
+    /* 80 px 張開到 160 px：兩倍 */
+    await expect.poll(async () => (await width()) / small).toBeGreaterThan(1.8);
+    expect((await width()) / small).toBeLessThan(2.2);
+    await context.close();
+  });
+
+  test('房間揭開與蓋回去：玩家視窗收到的逐像素比對；GM 專用的房間名、標記不送', async ({
+    page,
+  }) => {
+    const errors = await openSample(page);
+    const { pv } = await openPlayer(page);
+    await showing(pv, 'map');
+    await page.bringToFront();
+    await tool(page, 'rooms');
+    await tap(page, 775, 600);
+    await tab(page, '揭開');
+    for (const name of ['揭開「墓室」', '揭開「地下水池」', '揭開「密室」', '蓋住「地下水池」'])
+      await page.getByRole('button', { name, exact: true }).click();
+    await quiet(pv);
+    const f = await fogOf(page);
+    const r = await audit(pv, f.mask, f.w, f.h);
+    expect(r.leaked).toBe(0);
+    expect(r.hidden).toBeGreaterThan(1_000_000);
+    expect(r.clear).toBeGreaterThan(300_000);
+    /* 集會廳裡面是揭開的、水池又蓋回去了 */
+    expect([f.at(775, 600), f.at(1375, 600), f.at(1300, 1000)]).toEqual([1, 0, 1]);
+    expect(r.text).toContain('祭壇');
+    for (const secret of ['密室', '墓室', '集會廳', '暗門', '水裡的影子', '棺蓋'])
+      expect(r.text, secret).not.toContain(secret);
+    expect(errors).toEqual([]);
+  });
+
+  test('換地圖時先切到黑畫面：切換、刪掉目前的、復原「加入地圖」都會；拖曳排序不會換地圖', async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    const errors = await open(page);
+    await page
+      .locator('input[type="file"][accept*="image/avif"]')
+      .first()
+      .setInputFiles([
+        { name: '一樓.png', mimeType: 'image/png', buffer: await picture(page, 400, 300, 1) },
+        { name: '地下室.png', mimeType: 'image/png', buffer: await picture(page, 400, 300, 2) },
+        { name: '閣樓.png', mimeType: 'image/png', buffer: await picture(page, 400, 300, 3) },
+      ]);
+    await expect(page.getByTestId('map-open')).toHaveCount(3);
+    await ready(page);
+    const current = page.getByTestId('map-name');
+    await expect(current).toHaveValue('一樓');
+    const { pv } = await openPlayer(page);
+    await showing(pv, 'map');
+    await quiet(pv);
+    await page.bringToFront();
+    /* 排序：第一張拖到最下面，目前的地圖、玩家看到的都不變 */
+    let n = await logged(pv);
+    const grips = page.locator('[data-drag-handle]');
+    const from = await grips.first().boundingBox();
+    const to = await grips.last().boundingBox();
+    if (!from || !to) throw new Error('沒有把手');
+    await page.mouse.move(from.x + 5, from.y + 5);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 5, to.y + 24, { steps: 8 });
+    await page.mouse.up();
+    const names = async () => (await saved(page)).maps.map((m) => m.name);
+    await expect.poll(names).toEqual(['地下室', '閣樓', '一樓']);
+    await expect(current).toHaveValue('一樓');
+    await quiet(pv);
+    expect(await since(pv, n)).toEqual([]);
+
+    await tab(page, '玩家視窗');
+    await page.getByRole('switch', { name: '換地圖時先切到黑畫面' }).click();
+    await tab(page, '地圖');
+    const black = page.getByTestId('black');
+    /** 做一件會換地圖的事：玩家先看到黑的，GM 有一句話；打開之前新的地圖完全沒送 */
+    const switches = async (act: () => Promise<unknown>, now: string) => {
+      await expect(black).toHaveAttribute('aria-pressed', 'false');
+      await quiet(pv);
+      n = await logged(pv);
+      await act();
+      await showing(pv, 'black');
+      await expect(black).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByText('已先切到黑畫面').first()).toBeVisible();
+      await expect(current).toHaveValue(now);
+      await ready(page);
+      await quiet(pv);
+      expect(await since(pv, n)).toEqual([]);
+      await black.click();
+      await showing(pv, 'map');
+      await expect.poll(async () => (await since(pv, n))[0]).toBe('scene');
+    };
+    await switches(() => page.getByRole('button', { name: '切換到「地下室」' }).click(), '地下室');
+    await switches(async () => {
+      await page.getByRole('button', { name: '刪掉「地下室」' }).click();
+      await page.getByRole('button', { name: '刪掉', exact: true }).click();
+    }, '閣樓');
+    /* 加入一張（會切過去），再復原：回到上一張看的 */
+    await switches(
+      async () => addImage(page, '新的.png', await picture(page, 400, 300, 4)),
+      '新的',
+    );
+    await switches(() => page.keyboard.press('Control+z'), '閣樓');
+    expect(errors).toEqual([]);
+  });
+
+  test('黑畫面是整個作業共用的：別的分頁、換手、關掉、重新整理都維持；不列入復原', async ({
+    page,
+    context,
+  }) => {
+    test.setTimeout(150_000);
+    await open(page);
+    await addImage(page, 'a.png', await picture(page, 640, 480, 1));
+    await ready(page);
+    await tap(page, 320, 240);
+    const { pv } = await openPlayer(page);
+    await showing(pv, 'map');
+    const other = await context.newPage();
+    await other.goto(URL);
+    await ready(other);
+    await quiet(pv);
+    const blackOf = (p: Page) => p.getByTestId('black');
+    const n = await logged(pv);
+    await blackOf(other).click();
+    await showing(pv, 'black');
+    await expect(blackOf(page)).toHaveAttribute('aria-pressed', 'true');
+    /* 復原改的是揭開的範圍，不會把黑畫面打開 */
+    await page.bringToFront();
+    await page.keyboard.press('Control+z');
+    await expect(page.getByTestId('ratio')).toHaveText('已揭開 0%');
+    await page.reload();
+    await ready(page);
+    await expect(blackOf(page)).toHaveAttribute('aria-pressed', 'true');
+    await other.close();
+    await quiet(pv);
+    await showing(pv, 'black');
+    expect((await since(pv, n)).filter((k) => k !== 'bye' && k !== 'hello')).toEqual([]);
+    await blackOf(page).click();
+    await showing(pv, 'map');
+  });
+
+  test('匯出縮小的圖：邊緣沒有混到沒揭開的顏色（揭開的地方綠、其他紅；25%、柔化 0）', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    await addImage(page, 'gray.png', await picture(page, 1600, 1200));
+    await ready(page);
+    await page.getByRole('radio', { name: '六角格（尖頂）' }).click();
+    await tap(page, 480, 360);
+    await tool(page, 'brush');
+    await drag(page, [
+      [200, 900],
+      [900, 600],
+    ]);
+    const f = await fogOf(page);
+    const b64 = await page.evaluate(
+      async ([mask64, w, h]) => {
+        const mask = Uint8Array.from(atob(mask64), (c) => c.charCodeAt(0));
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+        const img = ctx.createImageData(w, h);
+        for (let i = 0; i < mask.length; i++) {
+          img.data[i * 4 + (mask[i] ? 1 : 0)] = 255;
+          img.data[i * 4 + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+        return c.toDataURL('image/png').split(',')[1];
+      },
+      [Buffer.from(f.mask).toString('base64'), f.w, f.h] as const,
+    );
+    await addImage(page, 'rg.png', Buffer.from(b64, 'base64'));
+    await expect.poll(async () => (await saved(page)).maps.length).toBe(2);
+    /* 第二張用第一張的揭開範圍 */
+    await page.evaluate((k) => {
+      const o = JSON.parse(localStorage.getItem(k) as string);
+      const d = o.state.data;
+      d.maps[1].fog = d.maps[0].fog;
+      d.maps[1].grid = d.maps[0].grid;
+      d.maps = [d.maps[1]];
+      d.play.soft = 0;
+      localStorage.setItem(k, JSON.stringify(o));
+    }, KEY);
+    await page.reload();
+    await ready(page);
+    await page.getByRole('combobox', { name: '尺寸' }).click();
+    await page.getByRole('option', { name: /^25%/ }).click();
+    for (const clear of [false, true]) {
+      if (clear) await page.getByRole('switch', { name: '沒揭開的地方透明' }).click();
+      const { png } = await exportPng(page);
+      const r = await page.evaluate(async (b64) => {
+        const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+        const c = document.createElement('canvas');
+        c.width = bmp.width;
+        c.height = bmp.height;
+        const ctx = c.getContext('2d') as CanvasRenderingContext2D;
+        ctx.drawImage(bmp, 0, 0);
+        const { data } = ctx.getImageData(0, 0, c.width, c.height);
+        let red = 0;
+        let green = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i] && data[i + 3]) red++;
+          if (data[i + 1] && data[i + 3]) green++;
+        }
+        return { w: c.width, red, green };
+      }, png.toString('base64'));
+      expect(r.w).toBe(400);
+      expect(r.red, `透明 ${clear}`).toBe(0);
+      expect(r.green).toBeGreaterThan(5000);
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test('玩家視窗的按鈕：用滑鼠按過全螢幕之後照樣會藏起來；用鍵盤移到按鈕上時露著', async ({
+    page,
+  }) => {
+    await openSample(page);
+    const { pv } = await openPlayer(page);
+    await showing(pv, 'map');
+    const button = pv.getByRole('button', { name: /全螢幕/ });
+    const bar = button.locator('..');
+    await pv.mouse.move(200, 200);
+    await button.click();
+    await pv.mouse.move(300, 300);
+    await expect(bar).toHaveCSS('opacity', '1');
+    await expect(bar).toHaveCSS('opacity', '0', { timeout: 10_000 });
+    /* 按 F 離開全螢幕也不會讓它露出來 */
+    await pv.keyboard.press('f');
+    await expect(bar).toHaveCSS('opacity', '0');
+    /* 剛按過的按鈕是起點：往下一個再往回 */
+    await pv.keyboard.press('Tab');
+    await pv.keyboard.press('Shift+Tab');
+    await expect(button).toBeFocused();
+    await expect(bar).toHaveCSS('opacity', '1');
+    await expect(pv.getByTestId('player-view')).toHaveClass(/cursor-none/, { timeout: 10_000 });
+    await expect(bar).toHaveCSS('opacity', '1');
   });
 
   for (const width of [390, 360, 320])

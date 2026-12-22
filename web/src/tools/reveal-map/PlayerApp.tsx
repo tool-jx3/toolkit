@@ -135,7 +135,7 @@ export function PlayerApp() {
     };
   }, []);
 
-  /* 按鈕：滑鼠動、點一下、鍵盤聚焦時出現，過一會兒藏起來 */
+  /* 按鈕：滑鼠動、點一下時出現，過一會兒藏起來（用鍵盤移到按鈕上時一直露著，見下面的 has-[:focus-visible]） */
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const show = () => {
@@ -190,7 +190,7 @@ export function PlayerApp() {
         ) : null}
         <div
           className={cn(
-            'absolute top-3 right-3 flex gap-2 transition-opacity duration-300 focus-within:opacity-100',
+            'absolute top-3 right-3 flex gap-2 transition-opacity duration-300 has-[:focus-visible]:opacity-100',
             controls ? 'opacity-100' : 'opacity-0',
           )}
         >
@@ -200,7 +200,11 @@ export function PlayerApp() {
           <IconButton
             label={full ? T.exitFullscreen : T.fullscreen}
             icon={full ? <Minimize /> : <Maximize />}
-            onClick={toggleFullscreen}
+            onClick={(e) => {
+              toggleFullscreen();
+              /* 用滑鼠按的：不要留著焦點，之後按 F 才不會讓按鈕一直露出來 */
+              if (e.detail) e.currentTarget.blur();
+            }}
           />
         </div>
       </main>
