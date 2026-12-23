@@ -1906,6 +1906,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://ohav-assist-maker.pages.dev/',
     },
   },
+  {
+    id: 'log-theater',
+    name: '日誌對話劇',
+    group: 'G5',
+    status: 'live',
+    inspiration: {
+      name: '一幕。',
+      url: 'https://sazano123.com/blog/89071.html',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

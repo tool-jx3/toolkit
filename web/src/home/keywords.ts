@@ -324,4 +324,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '角色圖鑑 角色介紹 手遊 角色卡 立繪 語音 好感度 換裝 造型 差分 檔案 character profile キャラ紹介 立ち絵 ボイス 陣營 名冊 自創角色 OC',
   'hand-prop':
     '手 手勢 道具 小物 立繪 差分 拿東西 杯子 珍珠奶茶 雨傘 花束 貓耳 眼鏡 帽子 頭飾 武器 立ち絵 小物 手 差分 持ち物 prop hand',
+  'log-theater':
+    '日誌 log 回放 重播 リプレイ replay 視覺小說 ギャルゲ ADV galgame 對話 劇場 台本 立繪 字幕 團後 戰報 紀念 자막 로그',
 };

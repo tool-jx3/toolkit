@@ -211,6 +211,7 @@ import {
   Telescope,
   TestTubeDiagonal,
   TextQuote,
+  Theater,
   Ticket,
   Timer,
   ToggleRight,
@@ -626,6 +627,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'glyph-anime': Binary,
   'chara-theater': GalleryHorizontalEnd,
   'hand-prop': HandMetal,
+  'log-theater': Theater,
 };
 
 export function toolIcon(id: string): LucideIcon {

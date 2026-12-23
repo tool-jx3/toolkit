@@ -1,39 +1,26 @@
 /** 範例小人、背景、一張 16:9 的角色圖（給不能放網頁的地方） */
 import { PICTURE_FONT, PICTURE_SERIF, type Picture, pictureSvg, type Shape } from '@/core/vector';
 import { type EmblemId, emblemShapes } from '@/core/vector/emblems';
-import { HEROINE_BOX, heroine } from '@/core/vector/heroine';
 import {
   alpha,
   circle,
   fitSize,
   line,
   linear,
+  text as middleText,
   mix,
   path,
   radial,
   rect,
-  text,
 } from '@/core/vector/kit';
 import { type SceneKind, scenery } from '@/core/vector/scenery';
-import { type Chara, factsOf, SAMPLES, statsOf, type TheaterDoc, type ThemeId } from './model';
+import { type Chara, factsOf, statsOf, type TheaterDoc, type ThemeId } from './model';
 
-export function samplePicture(n: number): Picture {
-  const b = HEROINE_BOX;
-  const pad = 14;
-  const [w, h] = [b.right - b.left + pad * 2, b.bottom - b.top + pad * 2];
-  return {
-    width: w,
-    height: h,
-    items: [
-      {
-        type: 'group',
-        x: pad - b.left,
-        y: pad - b.top,
-        items: heroine(SAMPLES[n % SAMPLES.length]!),
-      },
-    ],
-  };
-}
+/** y 是字的底線（kit 的 text 是中線） */
+const text: typeof middleText = (t, x, y, size, p) => middleText(t, x, y - size * 0.36, size, p);
+
+export { heroineSample as samplePicture } from '@/core/vector/heroineSamples';
+
 export const emblemSvg = (id: EmblemId): string =>
   pictureSvg({
     width: 110,

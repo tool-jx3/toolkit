@@ -1,18 +1,13 @@
 /** 立繪＋手與道具 → 一張圖 */
 import { drawPicture, type Picture, type PictureFinish, type Shape } from '@/core/vector';
 import { HEROINE_BOX, heroine } from '@/core/vector/heroine';
+import { HEROINE_SAMPLES } from '@/core/vector/heroineSamples';
 import { hand } from './hand';
 import type { Ink } from './ink';
 import type { HandDoc, Item } from './model';
 import { drawProp, propOf } from './props';
 
 type Bitmaps = ReadonlyMap<string, ImageBitmap>;
-const LOOKS = [
-  { hair: 'twin', hairColor: '#e58aa8', main: '#d94c73', sub: '#ffe3ec', charm: 'heart' },
-  { hair: 'long', hairColor: '#3c3f63', main: '#3a62b8', sub: '#dfe9ff', charm: 'star' },
-  { hair: 'bob', hairColor: '#e3b352', main: '#c98a1b', sub: '#fff2cf', charm: 'star' },
-  { hair: 'pony', hairColor: '#6a9e6c', main: '#2f8059', sub: '#def3e4', charm: 'heart' },
-] as const;
 /** 範例是半身（手臂可以伸到圖的下面） */
 export function samplePicture(n: number): Picture {
   const [w, h] = [HEROINE_BOX.right - HEROINE_BOX.left + 16, 430];
@@ -28,7 +23,7 @@ export function samplePicture(n: number): Picture {
             type: 'group',
             x: 8 - HEROINE_BOX.left,
             y: 338,
-            items: heroine({ ...LOOKS[n % LOOKS.length]!, weapon: 'none' }),
+            items: heroine({ ...HEROINE_SAMPLES[n % HEROINE_SAMPLES.length]!, weapon: 'none' }),
           },
         ],
       },

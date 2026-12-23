@@ -1526,6 +1526,14 @@ export const TOOL_DOCS = {
     attribution:
       '[立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)（素材是作者的商品，沒有使用；手、道具與頭飾都是本站自己畫的向量圖，只參考「疊手與小物、用橡皮擦修掉超出的部分」這個用法）',
   },
+  'log-theater': {
+    readme:
+      '日誌對話劇：讀 CCFOLIA 的 HTML 日誌（新舊兩種格式、多個分頁檔可以合併），選分頁、去掉擲骰與閒聊，變成一行一句的台本；日誌裡的頭像會變成角色的表情。台本可以直接改，也能從頭自己寫：換背景、登場退場、換表情、音樂、章節、6 種效果。8 種內建風景與自己的背景圖、7 種對話框、16:9／4:3／1:1。匯出單一 HTML：打字機出字、自動播放、快轉、回顧、章節、記住上次看到哪裡；另有封面圖',
+    sources:
+      '[一幕。](https://sazano123.com/blog/89071.html)、[rururu222/ccfolia-novel](https://github.com/rururu222/ccfolia-novel)、[nagamine-rgb/adv-maker](https://github.com/nagamine-rgb/adv-maker)',
+    attribution:
+      '[一幕。](https://sazano123.com/blog/89071.html)、[rururu222/ccfolia-novel](https://github.com/rururu222/ccfolia-novel)、[nagamine-rgb/adv-maker](https://github.com/nagamine-rgb/adv-maker)（都沒有標示授權，只參考「日誌變成視覺小說式的回放」與「一行一個指令的台本」這兩個想法；程式、畫面、範例台本都自己寫）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */

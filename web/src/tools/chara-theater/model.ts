@@ -10,7 +10,7 @@ import {
   createDocTool,
 } from '@/core/storage';
 import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
-import type { HeroineLook } from '@/core/vector/heroine';
+import { HEROINE_SAMPLES } from '@/core/vector/heroineSamples';
 import { SCENES, type SceneKind, type SceneTime, TIMES } from '@/core/vector/scenery';
 import { asImageRef } from '@/ui/DocImage';
 
@@ -208,57 +208,6 @@ export const newChara = (n = 0): Chara => ({
   lines: [newLine('初次見面')],
   sample: n % 6,
 });
-/** 範例小人的樣子（沒有放立繪時） */
-export const SAMPLES: readonly HeroineLook[] = [
-  {
-    hair: 'twin',
-    hairColor: '#e58aa8',
-    main: '#d94c73',
-    sub: '#ffe3ec',
-    charm: 'heart',
-    weapon: 'staff',
-  },
-  {
-    hair: 'long',
-    hairColor: '#3c3f63',
-    main: '#3a62b8',
-    sub: '#dfe9ff',
-    charm: 'star',
-    weapon: 'sword',
-  },
-  {
-    hair: 'bob',
-    hairColor: '#e3b352',
-    main: '#c98a1b',
-    sub: '#fff2cf',
-    charm: 'star',
-    weapon: 'bow',
-  },
-  {
-    hair: 'pony',
-    hairColor: '#6a9e6c',
-    main: '#2f8059',
-    sub: '#def3e4',
-    charm: 'heart',
-    weapon: 'book',
-  },
-  {
-    hair: 'curl',
-    hairColor: '#8b6bd0',
-    main: '#6b3fb0',
-    sub: '#ece2ff',
-    charm: 'star',
-    weapon: 'parasol',
-  },
-  {
-    hair: 'long',
-    hairColor: '#c9ccd6',
-    main: '#50586c',
-    sub: '#eef1f7',
-    charm: 'heart',
-    weapon: 'none',
-  },
-];
 
 type Seed = Partial<Omit<Chara, 'facts' | 'stats' | 'skills' | 'stories' | 'lines' | 'poses'>> & {
   facts: [string, string][];
@@ -489,7 +438,7 @@ function asChara(raw: unknown, seen: Set<string>): Chara {
         sound: asSound(x.sound),
       }),
     ),
-    sample: asInt(r.sample, 0, 0, SAMPLES.length - 1),
+    sample: asInt(r.sample, 0, 0, HEROINE_SAMPLES.length - 1),
   };
 }
 export function normalize(raw: unknown): TheaterDoc {
