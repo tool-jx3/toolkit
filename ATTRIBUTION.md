@@ -99,6 +99,7 @@
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
 [書島 BookIsle](https://book-isle.com/) 與
+[Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
@@ -346,6 +347,7 @@
 | `book-shelf` | 跑團藏書 | [書島 BookIsle](https://book-isle.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `henshin` | 變身演出 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-gem` | 變身寶石 | （本站原創） | —（新收錄，沒有舊版） |
+| `mineral-garden` | 礦石培育 | [Hami／宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（未授權；只參考玩法，程式、模型、礦石的外觀與說明都是本站自己做的） | —（新收錄，沒有舊版） |
 | `magical-girl` | 魔法少女設定 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-barrier` | 魔女結界 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
@@ -752,6 +754,8 @@
 起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [CLEAR RIVERS](https://www.behance.net/gallery/256230085/CLEAR-RIVERS-FUTURISTIC-FONT)：
 那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗厚、扁寬、轉角斜切」這個類型。
 同一個分頁的俐方體 11 號、縫合像素體是 SIL OFL 1.1，授權全文在 `web/src/core/fonts/files/`。
+
+`mineral-garden`（礦石培育，2026-12-23，使用者貼了一則貼文）：玩法參考 Hami 的 [宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（[介紹的貼文](https://x.com/hami_photo/status/2135586210823426406)；沒有寫授權條款）：選種子、每天給一種養分、長出立體的礦物、轉動、換光線、紫外線的螢光、圖鑑。只看過貼文、影片與網頁上看得到的文字，沒有讀它的程式；晶體的形狀與畫法、場景的模型、配方、66 種礦石的外觀與說明、介面都是本站自己做的，沒有收進任何檔案。礦物的成分、晶系、硬度是一般的常識資料。
 
 ## 本 repo 的授權
 
