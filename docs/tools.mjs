@@ -1708,6 +1708,60 @@ export const EXTERNAL_DOCS = {
     readme:
       '118 個像素的道具、魔法、天氣、小怪與平台圖塊，150 個音效（WAV、OGG、MP3），一套像素字型與 6 組多層背景，都是 CC0、可以商用（連到 [SpritePilot](https://spritepilot.com/free-game-assets) 的原站，英文介面）',
   },
+  picrew: {
+    name: 'Picrew 捏角色',
+    url: 'https://picrew.me/en',
+    readme:
+      '各國繪師用自己的圖做的捏角色製作器，畫風非常多，存成頭像或立繪；使用範圍由每個製作器的作者自己訂（連到 [Picrew](https://picrew.me/en) 的原站，日文、英文與韓文介面）',
+  },
+  charat: {
+    name: 'CHARAT 捏角色',
+    url: 'https://charat.me/zh-tw/',
+    readme:
+      '日系畫風的捏角色製作器：全身、頭像、Q 版、像素等好幾種，不用註冊，可以當 VTuber 素材，不可以賣圖檔或接案（連到 [CHARAT](https://charat.me/zh-tw/) 的原站，有繁體中文介面）',
+  },
+  meiker: {
+    name: 'Meiker 換裝捏角色',
+    url: 'https://meiker.io/',
+    readme:
+      '歐美繪師做的換裝與捏角色製作器，也能上傳分圖層的 PSD 做成自己的製作器（連到 [Meiker](https://meiker.io/) 的原站，英文介面）',
+  },
+  'doll-divine': {
+    name: 'Doll Divine 換裝娃娃',
+    url: 'https://www.dolldivine.com/',
+    readme:
+      '2002 年開到現在的換裝與捏角色網站：奇幻種族、歷史服裝、動物、龍，也收著 Rinmaru 的老換裝遊戲；分享時要附上遊戲的連結（連到 [Doll Divine](https://www.dolldivine.com/) 的原站，英文介面）',
+  },
+  'hero-forge': {
+    name: 'Hero Forge 3D 角色模型',
+    url: 'https://www.heroforge.com/',
+    readme:
+      '在瀏覽器裡捏 3D 的冒險者，換種族、裝備、姿勢與底座；設計與存檔免費，STL 檔與實體模型要付費（連到 [Hero Forge](https://www.heroforge.com/) 的原站，英文介面）',
+  },
+  inkarnate: {
+    name: 'Inkarnate 手繪風地圖',
+    url: 'https://inkarnate.com/',
+    readme:
+      '用筆刷與圖章畫世界、區域、城市與戰鬥地圖；要註冊，免費版 3 張、匯出 2K、只能個人使用（連到 [Inkarnate](https://inkarnate.com/) 的原站，英文介面）',
+  },
+  aomaterial: {
+    name: 'AOmaterial 直播素材',
+    url: 'https://aomaterial.com/',
+    readme:
+      '直播與影片用的背景、外框、留言欄、標題字與小裝飾，兩萬多種；個人與商用都可以、不用標示，不可以再散布（連到 [AOmaterial](https://aomaterial.com/) 的原站，日文介面）',
+  },
+  'vtuber-nook': {
+    name: 'VTuber Nook 素材目錄',
+    url: 'https://vtuber-nook.com/',
+    readme:
+      '一千四百多項免費的 VTuber 素材目錄：直播畫面、模型、表情貼圖、配樂與音效、轉場、角色配件，使用條件看各作者（連到 [VTuber Nook](https://vtuber-nook.com/) 的原站，英文介面）',
+  },
+  'vt-resources': {
+    name: 'VTResources 資源清單',
+    url: 'https://vtresources.carrd.co/',
+    readme:
+      'VTuber 資源的整理清單：免費或便宜的素材、直播可以放的音樂、軟體、模型、教學與接委託的繪師（連到 [VTResources](https://vtresources.carrd.co/) 的原站，英文介面）',
+  },
 };
 
 /**
@@ -1808,6 +1862,15 @@ export const ORDER = {
     'fantasy-map',
     'pixel-grove',
     'sprite-pilot',
+    'picrew',
+    'charat',
+    'meiker',
+    'doll-divine',
+    'hero-forge',
+    'inkarnate',
+    'aomaterial',
+    'vtuber-nook',
+    'vt-resources',
     'anime-rig',
     'coc-typesetter',
     'apng-wipe',
