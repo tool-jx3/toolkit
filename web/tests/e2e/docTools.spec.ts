@@ -137,6 +137,7 @@ const CASES: Case[] = [
     canvas: 'poster-canvas',
     noSvg: true,
   },
+  { id: 'slash-logo', label: '標題', canvas: 'slash-canvas' },
   { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
   { id: 'finisher', tab: '招式', label: '招式名' },
   { id: 'mascot-maker', tab: '表情與台詞', label: '名字', canvas: 'mascot-canvas' },

@@ -20,6 +20,7 @@ import {
   type PictureFinish,
   type PictureFormat,
   pictureBlob,
+  type Shape,
 } from '@/core/vector';
 import { Button, IconButton } from './Button';
 import { ExportPanel, type ExportPanelHandle, useWebpSupport } from './ExportPanel';
@@ -228,6 +229,10 @@ const FORMAT_DESC: Record<PictureFormat, string> = {
   webp: '檔案最小，可以透明；CCFOLIA 可以用。',
   svg: '向量檔，放大不糊；文字用開檔那台電腦的字型。',
 };
+/** 圖上沒有文字圖元（字已經換成外框）時的說明 */
+const SVG_SHAPES = '向量檔，放大不糊；全部是外框，不用裝字型。';
+const hasText = (items: readonly Shape[]): boolean =>
+  items.some((s) => s.type === 'text' || (s.type === 'group' && hasText(s.items)));
 const extOf = (f: PictureFormat) => (f === 'jpeg' ? 'jpg' : f);
 
 export function PictureExport({
@@ -300,7 +305,8 @@ export function PictureExport({
         formats={FORMATS.filter((id) => id !== 'svg' || !current.finish).map((id) => ({
           id,
           label: FORMAT_LABEL[id],
-          description: FORMAT_DESC[id],
+          description:
+            id === 'svg' && !hasText(current.picture.items) ? SVG_SHAPES : FORMAT_DESC[id],
           disabled: id === 'webp' && !webp,
           disabledReason: id === 'webp' && !webp ? '這個瀏覽器不支援輸出 WebP。' : undefined,
         }))}
