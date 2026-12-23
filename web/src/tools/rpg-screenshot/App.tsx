@@ -19,6 +19,7 @@ import {
 import {
   type BatchNotice,
   loadBackgroundFiles,
+  loadCastFiles,
   loadFaceFiles,
   loadSampleBackground,
 } from './media';
@@ -217,6 +218,7 @@ function SettingsColumn() {
       <Settings
         onBgFiles={(files) => void loadBackgroundFiles(files).then(notify)}
         onFaceFiles={(files) => void loadFaceFiles(files).then(notify)}
+        onCastFiles={(id, files) => void loadCastFiles(id, files).then(notify)}
         onSample={() => void loadSampleBackground().then(notify)}
       />
       {/* 整個視窗都可以拖放背景圖 */}

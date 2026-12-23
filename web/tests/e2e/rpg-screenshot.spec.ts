@@ -309,6 +309,80 @@ test('頭像：放入後畫在訊息視窗裡、可換邊、可拿掉（F31）',
   expect(errors).toEqual([]);
 });
 
+/** 立繪用的測試圖：中間一塊實心、四周透明 */
+async function figurePng(color: [number, number, number]): Promise<Buffer> {
+  const [w, h] = [200, 400];
+  const px = new Uint8Array(w * h * 4);
+  for (let y = 40; y < h; y++)
+    for (let x = 50; x < 150; x++) px.set([...color, 255], (y * w + x) * 4);
+  return Buffer.from(await encodePng(px, w, h));
+}
+
+test('對話演出：貼上劇本、左右立繪、說話的人亮起來、匯出、重新整理還在（F74～F77）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await loadBg(page);
+  await setDoc(page, { pixelSize: 1, levels: 20, dither: false, scanline: false, vignette: false });
+  await tab(page, '台詞');
+  await page.getByTestId('script-paste').locator('summary').click();
+  await page.getByRole('textbox', { name: '貼上劇本' }).fill('甲：你好。\n乙「嗯。」\n下雪了。');
+  await page.getByRole('button', { name: '換成台詞' }).click();
+  await expect
+    .poll(async () => (await state(page)).dialogue)
+    .toBe('@甲\n你好。\n---\n@乙\n「嗯。」\n---\n@\n下雪了。');
+  /* 立繪旁邊透明的地方（放立繪前後要一樣） */
+  const beside = async () => {
+    const img = readPng(dataUrlBytes(await call<string>(page, 'still')));
+    return at(img, 80, 300).join();
+  };
+  const bare = await beside();
+  const head = page.getByRole('button', { name: '立繪（對話演出）' });
+  if ((await head.getAttribute('aria-expanded')) === 'false') await head.click();
+  const cast = async () =>
+    (await state(page)).cast as { name: string; side: string; image: { name: string } | null }[];
+  for (const [i, color] of (
+    [
+      [220, 60, 60],
+      [60, 90, 220],
+    ] as const
+  ).entries()) {
+    await page.waitForTimeout(450);
+    await page.getByRole('button', { name: '加一個人' }).click();
+    await expect.poll(async () => (await cast()).length).toBe(i + 1);
+    await page
+      .locator('[data-testid=cast-load] input[type=file]')
+      .setInputFiles(file(`p${i}.png`, await figurePng([...color])));
+    await expect.poll(async () => (await cast())[i]?.image?.name).toBe(`p${i}.png`);
+  }
+  expect((await cast()).map((c) => [c.name, c.side])).toEqual([
+    ['甲', 'left'],
+    ['乙', 'right'],
+  ]);
+  /* 兩個人胸口的顏色：說話的亮、另一個暗；旁白時都暗 */
+  const lit = async (n: number) => {
+    await call(page, 'goto', n);
+    const img = readPng(dataUrlBytes(await call<string>(page, 'still')));
+    const sum = (x: number) =>
+      at(img, x, 300)
+        .slice(0, 3)
+        .reduce((a, b) => a + b, 0);
+    return [sum(188) > 250, sum(628) > 250];
+  };
+  expect(await lit(0)).toEqual([true, false]);
+  expect(await lit(1)).toEqual([false, true]);
+  expect(await lit(2)).toEqual([false, false]);
+  expect(await beside()).toBe(bare);
+  await page.waitForTimeout(600);
+  await page.reload();
+  await expect
+    .poll(async () => (await cast()).map((c) => c.image?.name))
+    .toEqual(['p0.png', 'p1.png']);
+  await expect.poll(() => lit(0)).toEqual([true, false]);
+  await exportFile(page, 'PNG');
+  expect(errors).toEqual([]);
+});
+
 /* ---------- 位置 ---------- */
 
 test('位置：拖曳（夾住）、滾輪、方向鍵、＋／－、放大滑桿、重設、鎖定（F05～F11）', async ({

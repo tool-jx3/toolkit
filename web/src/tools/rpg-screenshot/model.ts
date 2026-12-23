@@ -91,6 +91,29 @@ export interface BgView {
 }
 export const DEFAULT_VIEW: Readonly<BgView> = Object.freeze({ zoom: 1, x: 0, y: 0 });
 
+/* ---------- 對話演出的立繪（F74～F77） ---------- */
+
+export type CastSide = 'left' | 'center' | 'right';
+export const CAST_SIDES: readonly CastSide[] = ['left', 'center', 'right'];
+export const CAST_MAX = 4;
+export const CAST_RANGES = {
+  /** 高度（畫面的 %） */
+  scale: { min: 30, max: 160 },
+  /** 左右移動（畫面寬的 %） */
+  shift: { min: -50, max: 50 },
+  dim: { min: 0, max: 90 },
+} as const;
+export interface CastMember {
+  id: string;
+  /** 和台詞的說話者一樣時亮起來；空的＝一直亮著 */
+  name: string;
+  image: ImageRef | null;
+  side: CastSide;
+  scale: number;
+  shift: number;
+  flip: boolean;
+}
+
 export interface RpgState {
   /* 圖片 */
   bg: ImageRef | null;
@@ -130,6 +153,12 @@ export interface RpgState {
   textFx: TextFx;
   /* 打字機 */
   typeSpeed: number;
+  /* 對話演出的立繪 */
+  cast: CastMember[];
+  /** 沒在說話的人變暗多少（%） */
+  castDim: number;
+  /** 立繪也像素化 */
+  castPixel: boolean;
 }
 
 /** 新版的範例（自己寫；清空就和原作的預設相同） */
@@ -173,6 +202,9 @@ export const initialState = (): RpgState => ({
   nameStyle: 'pill',
   textFx: 'outline',
   typeSpeed: 45,
+  cast: [],
+  castDim: 60,
+  castPixel: true,
 });
 
 /* ---------- 台詞 ---------- */
@@ -205,6 +237,39 @@ export function parsePages(dialogue: string, speaker: string): Page[] {
   }
   flush();
   return out;
+}
+
+/** 說這一頁的話的是不是這個人（沒寫名字的立繪一直亮著） */
+export const isSpeaking = (c: Pick<CastMember, 'name'>, speaker: string): boolean =>
+  !c.name.trim() || c.name.trim() === speaker.trim();
+
+/** 加一個立繪：名字先填台詞裡還沒有立繪的說話者，第一個站左邊、第二個站右邊 */
+export function newCast(
+  s: Pick<RpgState, 'dialogue' | 'speaker' | 'cast'>,
+  id: string,
+): CastMember {
+  const used = new Set(s.cast.map((c) => c.name.trim()));
+  const name = parsePages(s.dialogue, s.speaker)
+    .map((p) => p.speaker)
+    .find((n) => n && !used.has(n));
+  const side = (['left', 'right', 'center', 'left'] as const)[s.cast.length] ?? 'left';
+  return { id, name: name ?? '', image: null, side, scale: 90, shift: 0, flip: false };
+}
+
+/** 劇本的一行：「名字：台詞」或「名字「台詞」」 */
+const SCRIPT_LINE = /^([^\s：:「」『』，。！？、…]{1,16})\s*(?:[：:]\s*(.+)|(「.+」|『.+』))$/;
+/** 劇本 → 台詞：一行一頁，沒有名字的行當旁白 */
+export function scriptToDialogue(script: string): string {
+  return script
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !PAGE_BREAKS.has(l))
+    .map((l) => {
+      const m = SCRIPT_LINE.exec(l);
+      return m ? `@${m[1]}\n${m[2] ?? m[3]}` : `@\n${l}`;
+    })
+    .join('\n---\n');
 }
 
 /** 游標在第幾頁（游標前面有幾行「---」） */
@@ -570,6 +635,25 @@ function normalizeImage(v: unknown): ImageRef | null {
   return { id: o.id, name: str(o.name, '', 255), width, height };
 }
 
+function normalizeCast(v: unknown): CastMember[] {
+  const seen = new Set<string>();
+  return (Array.isArray(v) ? v : []).slice(0, CAST_MAX).map((raw, i) => {
+    const o = obj(raw);
+    let id = typeof o.id === 'string' && o.id ? o.id.slice(0, 40) : `cast-${i}`;
+    while (seen.has(id)) id += '-';
+    seen.add(id);
+    return {
+      id,
+      name: str(o.name, '', LIMITS.speaker),
+      image: normalizeImage(o.image),
+      side: oneOf(o.side, CAST_SIDES, 'left'),
+      scale: int(o.scale, 90, CAST_RANGES.scale.min, CAST_RANGES.scale.max),
+      shift: int(o.shift, 0, CAST_RANGES.shift.min, CAST_RANGES.shift.max),
+      flip: bool(o.flip, false),
+    };
+  });
+}
+
 /** 存檔、專案檔讀回來的資料整理成合法的狀態 */
 export function normalizeState(raw: unknown): RpgState {
   const d = initialState();
@@ -620,12 +704,15 @@ export function normalizeState(raw: unknown): RpgState {
     nameStyle: oneOf(o.nameStyle, NAME_STYLES, d.nameStyle),
     textFx: oneOf(o.textFx, TEXT_FXS, d.textFx),
     typeSpeed: stepped(o.typeSpeed, d.typeSpeed, RANGES.typeSpeed),
+    cast: normalizeCast(o.cast),
+    castDim: int(o.castDim, d.castDim, CAST_RANGES.dim.min, CAST_RANGES.dim.max),
+    castPixel: bool(o.castPixel, d.castPixel),
   };
 }
 
 /** 一份狀態用到的圖（資產 id） */
 export const stateAssetIds = (s: RpgState): string[] =>
-  [s.bg?.id, s.face?.id].filter((x): x is string => !!x);
+  [s.bg?.id, s.face?.id, ...s.cast.map((c) => c.image?.id)].filter((x): x is string => !!x);
 
 /** 音高對齊每格 */
 export const normalizePitch = (v: unknown, d = 520): number => stepped(v, d, RANGES.pitch);

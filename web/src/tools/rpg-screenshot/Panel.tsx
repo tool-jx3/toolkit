@@ -12,7 +12,7 @@ import {
   Trash2,
   UserRound,
 } from 'lucide-react';
-import { type ReactNode, useCallback, useMemo, useRef } from 'react';
+import { type ChangeEvent, type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { useAssetImage } from '@/core/assets';
 import { formatBytes } from '@/core/files';
 import { pixelateImage } from '@/core/image';
@@ -33,9 +33,14 @@ import {
   Toggle,
   useToast,
 } from '@/ui';
+import { PickList, pickedIndex } from '@/ui/PickList';
 import { fontBytes, fontGridPx } from './fonts';
 import type { BatchNotice } from './media';
 import {
+  CAST_MAX,
+  CAST_RANGES,
+  CAST_SIDES,
+  type CastSide,
   DEFAULT_NAME_COLOR,
   FACE_SIDES,
   type FaceSide,
@@ -46,6 +51,7 @@ import {
   listLineCount,
   NAME_STYLES,
   type NameStyle,
+  newCast,
   POPUP_POSITIONS,
   POPUP_WHENS,
   type PopupPos,
@@ -58,6 +64,7 @@ import {
   type RetroTone,
   type RpgState,
   screenSize,
+  scriptToDialogue,
   TEXT_FXS,
   type TextFx,
   viewCrop,
@@ -71,6 +78,7 @@ import {
   clearFace,
   docNow,
   edit,
+  editCast,
   gesture,
   goPage,
   setPrefs,
@@ -637,7 +645,172 @@ function FaceSection({ onFaceFiles }: { onFaceFiles: (files: File[]) => void }) 
   );
 }
 
-export function TextPanel({ onFaceFiles }: { onFaceFiles: (files: File[]) => void }) {
+const newId = () => Math.random().toString(36).slice(2, 10);
+/** 對話演出的立繪：左右站著，說話的亮、其他的暗（F74～F76） */
+function CastSection({ onCastFiles }: { onCastFiles: (id: string, files: File[]) => void }) {
+  const cast = useDoc((s) => s.data.cast);
+  const dim = useDoc((s) => s.data.castDim);
+  const pixel = useDoc((s) => s.data.castPixel);
+  const missing = useMissing((m) => m.cast);
+  const [picked, setPicked] = useState<string | null>(null);
+  const c = cast[pickedIndex(cast, picked)];
+  return (
+    <Section title={S.sectionCast} persistKey="rpg-screenshot:cast" defaultOpen={cast.length > 0}>
+      <PickList
+        aria-label={S.castList}
+        items={cast}
+        selectedId={c?.id ?? null}
+        onSelect={setPicked}
+        onItems={(fn) => edit((d) => fn(d.cast))}
+        create={() => newCast(docNow(), newId())}
+        name={(x) => x.name.trim() || S.castNoName}
+        meta={(x) => S.castSides[x.side]}
+        max={CAST_MAX}
+        addLabel={S.castAdd}
+        removeLabel={S.castRemove}
+        empty={S.castEmpty}
+      />
+      {missing !== null ? <Notice tone="warning">{S.castMissing}</Notice> : null}
+      {c ? (
+        <>
+          <ImageSlot
+            name={c.image ? c.image.name : null}
+            area={S.castArea}
+            dropLabel={S.castDrop}
+            hint={S.castHint}
+            current={S.currentCast}
+            choose={S.chooseCast}
+            change={S.changeCast}
+            paste="off"
+            onFiles={(files) => onCastFiles(c.id, files)}
+            testId="cast-load"
+          />
+          <Field label={S.castName} hint={S.castNameHint}>
+            <TextInput
+              value={c.name}
+              maxLength={LIMITS.speaker}
+              onChange={gesture.live((e: ChangeEvent<HTMLInputElement>) => {
+                const v = e.target.value;
+                editCast(c.id, (x) => {
+                  x.name = v;
+                });
+              })}
+              onBlur={gesture.commit}
+            />
+          </Field>
+          <Field label={S.castSide}>
+            <Segmented<CastSide>
+              value={c.side}
+              onValueChange={(v) =>
+                editCast(c.id, (x) => {
+                  x.side = v;
+                })
+              }
+              options={CAST_SIDES.map((v) => ({ value: v, label: S.castSides[v] }))}
+            />
+          </Field>
+          <Field label={S.castScale}>
+            <Slider
+              value={c.scale}
+              {...CAST_RANGES.scale}
+              unit="%"
+              onChange={gesture.live((v: number) =>
+                editCast(c.id, (x) => {
+                  x.scale = v;
+                }),
+              )}
+              onCommit={gesture.commit}
+            />
+          </Field>
+          <Field label={S.castShift}>
+            <Slider
+              value={c.shift}
+              {...CAST_RANGES.shift}
+              unit="%"
+              onChange={gesture.live((v: number) =>
+                editCast(c.id, (x) => {
+                  x.shift = v;
+                }),
+              )}
+              onCommit={gesture.commit}
+            />
+          </Field>
+          <Toggle
+            label={S.castFlip}
+            checked={c.flip}
+            onCheckedChange={(v) =>
+              editCast(c.id, (x) => {
+                x.flip = v;
+              })
+            }
+          />
+          <Field label={S.castDim}>
+            <Slider
+              value={dim}
+              {...CAST_RANGES.dim}
+              unit="%"
+              onChange={gesture.live((v: number) => set('castDim', v))}
+              onCommit={gesture.commit}
+            />
+          </Field>
+          <Toggle
+            label={S.castPixel}
+            checked={pixel}
+            onCheckedChange={(v) => set('castPixel', v)}
+          />
+        </>
+      ) : null}
+    </Section>
+  );
+}
+
+/** 貼上劇本，一行變成一頁（F77） */
+function ScriptField() {
+  const [text, setText] = useState('');
+  const toast = useToast();
+  return (
+    <details className="text-sm" data-testid="script-paste">
+      <summary className="cursor-pointer text-muted">{S.script}</summary>
+      <div className="flex flex-col gap-2 pt-2">
+        <Field label={S.script} hint={S.scriptHint}>
+          <TextArea
+            rows={5}
+            value={text}
+            placeholder={S.scriptPlaceholder}
+            onChange={(e) => setText(e.target.value)}
+          />
+        </Field>
+        <Button
+          disabled={!text.trim()}
+          onClick={() => {
+            const all = scriptToDialogue(text);
+            let pages = all.split('\n---\n');
+            const long = Array.from(all).length > LIMITS.dialogue;
+            while (Array.from(pages.join('\n---\n')).length > LIMITS.dialogue)
+              pages = pages.slice(0, -1);
+            set('dialogue', pages.join('\n---\n'));
+            goPage(0);
+            toast({
+              title: S.scriptDone(pages.length),
+              description: long ? S.scriptLong : undefined,
+              tone: long ? 'warning' : 'success',
+            });
+          }}
+        >
+          {S.scriptUse}
+        </Button>
+      </div>
+    </details>
+  );
+}
+
+export function TextPanel({
+  onFaceFiles,
+  onCastFiles,
+}: {
+  onFaceFiles: (files: File[]) => void;
+  onCastFiles: (id: string, files: File[]) => void;
+}) {
   const popupPos = useDoc((s) => s.data.popupPos);
   const popupWhen = useDoc((s) => s.data.popupWhen);
   return (
@@ -654,7 +827,9 @@ export function TextPanel({ onFaceFiles }: { onFaceFiles: (files: File[]) => voi
           <DocTextInput k="speaker" max={LIMITS.speaker} placeholder={S.speakerPlaceholder} />
         </Field>
         <NameColorField />
+        <ScriptField />
       </Section>
+      <CastSection onCastFiles={onCastFiles} />
       <FaceSection onFaceFiles={onFaceFiles} />
       <Section title={S.sectionChoices} persistKey="rpg-screenshot:choices">
         <Field label={S.choices} hint={S.choicesHint}>
@@ -882,10 +1057,12 @@ export function StylePanel() {
 export function Settings({
   onBgFiles,
   onFaceFiles,
+  onCastFiles,
   onSample,
 }: {
   onBgFiles: (files: File[]) => void;
   onFaceFiles: (files: File[]) => void;
+  onCastFiles: (id: string, files: File[]) => void;
   onSample: () => void;
 }) {
   const items: { value: 'image' | 'text' | 'style'; label: string; content: ReactNode }[] = [
@@ -894,7 +1071,11 @@ export function Settings({
       label: S.tabs.image,
       content: <ImagePanel onBgFiles={onBgFiles} onSample={onSample} />,
     },
-    { value: 'text', label: S.tabs.text, content: <TextPanel onFaceFiles={onFaceFiles} /> },
+    {
+      value: 'text',
+      label: S.tabs.text,
+      content: <TextPanel onFaceFiles={onFaceFiles} onCastFiles={onCastFiles} />,
+    },
     { value: 'style', label: S.tabs.style, content: <StylePanel /> },
   ];
   return <Tabs aria-label={S.tabsLabel} items={items} keepMounted />;
