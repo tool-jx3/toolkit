@@ -73,3 +73,27 @@ test('手機寬度：對話框不會橫向捲動，景可以換一種長相', as
   await expect(page.getByText('洋館.webp')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('手繪：換種類、筆觸與配色，放進分級表', async ({ page }) => {
+  const errors = await open(page, 'tier-list');
+  await page.getByRole('button', { name: '從素材庫選' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('tab', { name: '手繪' }).click();
+  await dialog.getByRole('combobox', { name: '種類' }).click();
+  await page.getByRole('option', { name: /^音樂/ }).click();
+  await dialog.getByRole('button', { name: '留聲機', exact: true }).click();
+  await expect(preview(page)).toHaveAttribute('data-state', 'ok');
+  const shot = () => preview(page).evaluate((e) => (e as HTMLCanvasElement).toDataURL().length);
+  for (const [field, name] of [
+    ['筆觸', '色鉛筆'],
+    ['配色', '紫色'],
+  ] as const) {
+    const before = await shot();
+    await dialog.getByRole('combobox', { name: field }).click();
+    await page.getByRole('option', { name, exact: true }).click();
+    await expect.poll(shot).not.toBe(before);
+  }
+  await use(page).click();
+  await expect(page.getByText('已加入「留聲機」', { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});

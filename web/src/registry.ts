@@ -1877,6 +1877,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'hand-drawn',
+    name: '手繪素材組',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: '愛のむきだし／花に音色',
+      url: 'https://kodamasa.booth.pm/items/9429629',
+    },
+  },
+  {
     id: 'bgm-maker',
     name: '配樂產生器',
     group: 'G8',
