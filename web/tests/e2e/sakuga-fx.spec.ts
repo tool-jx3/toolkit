@@ -1,6 +1,6 @@
 /** 作畫特效：種類、演法、轉場、抽候選、演出、兩色、疊加、匯出、精靈圖、專案檔、視覺回歸 */
 import { readFile } from 'node:fs/promises';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { bytesOf, canvasPrint, download, nextStep, openTool, visualTests } from './docToolHelpers';
 
@@ -109,6 +109,31 @@ test('場面轉換：說好的那幾格整個蓋住，頭尾是空的', async ({
   expect(errors).toEqual([]);
 });
 
+test('手繪火焰轉場：每一種都蓋得滿，從哪裡來、怎麼退開會變', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await openTool(page, 'sakuga-fx');
+  await small(page);
+  await tab(page, '特效');
+  const note = page.getByText(/整個畫面都被蓋住/);
+  await pick(page, '手繪火焰轉場', '火焰漩渦');
+  await page.getByRole('switch', { name: '預覽墊上兩個場景' }).click();
+  /* 40 格加最後一格空的 */
+  const at = (frame: number) => stopAt(page, (frame - 0.5) / 41);
+  for (const name of ['火焰漩渦', '火浪捲過', '火焰噴射', '爆炎吞沒', '火光疾走', '烈焰奔流']) {
+    await pick(page, '手繪火焰轉場', name);
+    const [, from, to] = (await note.innerText()).match(/第 (\d+)～(\d+) 格/)!.map(Number);
+    await at(Math.round((from! + to!) / 2));
+    await expect.poll(async () => (await look(page)).full).toBe(1);
+  }
+  await at(1);
+  await expect.poll(() => painted(page)).toBe(0);
+  await at(5);
+  await changes(page, () => choose(page, '從哪裡過來', '從右上角'));
+  await at(30);
+  await changes(page, () => choose(page, '怎麼退開', '撕成細條'));
+  expect(errors).toEqual([]);
+});
+
 test('抽候選與現成的演出：套用、復原', async ({ page }) => {
   test.setTimeout(90_000);
   const errors = await openTool(page, 'sakuga-fx');
@@ -173,7 +198,7 @@ test('樣子：數值、配色、階數、只用兩色', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('疊加：加、複製、換順序、拿掉、拖曳與方向鍵', async ({ page }) => {
+test('疊加：加、複製、換順序、拿掉；在預覽上拖曳、縮放、旋轉', async ({ page }) => {
   const errors = await openTool(page, 'sakuga-fx');
   await small(page, 640, 360);
   await stopAt(page, 0.3);
@@ -183,7 +208,7 @@ test('疊加：加、複製、換順序、拿掉、拖曳與方向鍵', async ({
   await expect(rows).toHaveCount(2);
   await setNumber(page, '縮放', 60);
   await setNumber(page, '從第幾格開始', 5);
-  const handle = button(page, '移動：閃光');
+  const handle = page.locator('[data-sticker]').and(button(page, '閃光'));
   const b = (await handle.boundingBox())!;
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await page.mouse.down();
@@ -197,6 +222,26 @@ test('疊加：加、複製、換順序、拿掉、拖曳與方向鍵', async ({
   await handle.focus();
   await page.keyboard.press('Shift+ArrowRight');
   await expect.poll(async () => Number(await x.inputValue())).toBeGreaterThan(at);
+  /* 四角縮放、上面的控點旋轉；放開才算一步 */
+  const drag = async (target: Locator, dx: number, dy: number) => {
+    const r = (await target.boundingBox())!;
+    const [px, py] = [r.x + r.width / 2, r.y + r.height / 2];
+    await page.mouse.move(px, py);
+    await page.mouse.down();
+    await page.mouse.move(px + dx, py + dy, { steps: 5 });
+    await page.mouse.up();
+  };
+  const size = page.getByRole('spinbutton', { name: '縮放', exact: true });
+  await changes(page, () => drag(button(page, '縮放「閃光」（右下）'), 40, 40));
+  await expect.poll(async () => Number(await size.inputValue())).toBeGreaterThan(75);
+  await changes(page, () => drag(button(page, '旋轉「閃光」'), 90, 60));
+  await tab(page, '樣子');
+  const turn = page.getByRole('spinbutton', { name: '方向', exact: true });
+  await expect.poll(async () => Number(await turn.inputValue())).toBeLessThan(-30);
+  await nextStep(page);
+  await page.keyboard.press('Control+z');
+  await expect.poll(async () => Number(await turn.inputValue())).toBe(0);
+  await tab(page, '疊加');
   await button(page, '複製這一層').click();
   await expect(rows).toHaveCount(3);
   await expect(rows.first()).toContainText('閃光');
@@ -207,6 +252,54 @@ test('疊加：加、複製、換順序、拿掉、拖曳與方向鍵', async ({
   await nextStep(page);
   await page.getByRole('button', { name: '復原' }).first().click();
   await expect(rows).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test('每一層分開匯出：一層一個檔案，疊回去和預覽一樣', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await openTool(page, 'sakuga-fx');
+  await small(page, 320, 180);
+  await tab(page, '匯出');
+  await expect(page.getByRole('radiogroup', { name: '疊加的圖層' })).toHaveCount(0);
+  await tab(page, '疊加');
+  await button(page, '加一層').click();
+  await stopAt(page, 0.2);
+  await tab(page, '匯出');
+  await pick(page, '疊加的圖層', '每一層分開');
+  await page.getByRole('radio', { name: 'PNG', exact: true }).click();
+  await page.getByRole('button', { name: /匯出 PNG/ }).click();
+  const zip = await download(page, () => button(page, '打包成 ZIP').click());
+  const files = unzipSync(await bytesOf(zip));
+  expect(Object.keys(files).sort()).toEqual(['作畫特效-1-爆炸.png', '作畫特效-2-閃光.png']);
+  const off = await page.getByTestId(ID).evaluate(
+    async (e, list) => {
+      const c = e as HTMLCanvasElement;
+      const ctx = new OffscreenCanvas(c.width, c.height).getContext('2d')!;
+      const pixels = () => ctx.getImageData(0, 0, c.width, c.height).data;
+      const filled: number[] = [];
+      for (const data of list) {
+        ctx.drawImage(await createImageBitmap(new Blob([new Uint8Array(data)])), 0, 0);
+        filled.push(pixels().filter((v, i) => i % 4 === 3 && v > 0).length);
+      }
+      const want = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+      const got = pixels();
+      let worst = 0;
+      for (let i = 0; i < want.length; i += 4)
+        /* 半透明的像素換算時會差一點，用乘過透明度的值比 */
+        for (let k = 0; k < 3; k++)
+          worst = Math.max(
+            worst,
+            Math.abs(want[i + k]! * want[i + 3]! - got[i + k]! * got[i + 3]!) / 255,
+          );
+      return { worst, filled };
+    },
+    Object.keys(files)
+      .sort()
+      .map((f) => [...files[f]!]),
+  );
+  expect(off.filled[0]).toBeGreaterThan(0);
+  expect(off.filled[1]).toBeGreaterThan(off.filled[0]!);
+  expect(off.worst).toBeLessThan(6);
   expect(errors).toEqual([]);
 });
 
