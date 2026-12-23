@@ -4,6 +4,7 @@ import { useCallback, useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { drawPicture, type Shape } from '@/core/vector';
 import { lightness } from '@/core/vector/kit';
+import { type Colors, MOTIFS, type MotifId, motif, motifName } from '@/core/vector/motifs';
 import { Button, Field, Section, ThumbChoice } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
@@ -37,7 +38,6 @@ import {
   shuffle,
   tool,
 } from './model';
-import { type Colors, MOTIFS, type MotifId, motif, motifName } from './motifs';
 import { S } from './strings';
 
 const F = createDocFields(tool);
@@ -260,6 +260,7 @@ function PhotoTab() {
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="照片" persistKey="cute-frame:photo">
         <DocImage
+          library="item"
           assets={assets}
           value={photo}
           maxSide={3000}

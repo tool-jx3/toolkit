@@ -1,4 +1,5 @@
 /** 遊戲標題畫面：標題選單、讀取進度、結局、遊戲結束。規格：docs/refactor/specs/title-screen.md */
+
 import { useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { drawPicture } from '@/core/vector';
@@ -14,6 +15,7 @@ import {
   PictureMotionStage,
   useClipPlayback,
 } from '@/ui/PictureMotion';
+import { clipSample, polishTab, usePictureDoc, usePolishedClip } from '@/ui/Polish';
 import { basePicture, makeThumbs, titleFrame } from './art';
 import { applyPreset, assets, H, imageIds, LOOK_ACCENT, type TitleDoc, tool, W } from './model';
 import { AIR_LABEL, KIND_LABEL, LIST_LABEL, LOOK_LABEL, linesOf, S } from './strings';
@@ -24,7 +26,7 @@ const opts = <V extends string>(m: Record<V, string>) =>
   (Object.keys(m) as V[]).map((v) => ({ value: v, label: m[v] }));
 
 function TextTab() {
-  const { kind, list } = tool.use((d) => d);
+  const { kind, list } = usePictureDoc(tool);
   const count = linesOf(list, 8).length;
   return (
     <Section title="畫面上的字" persistKey="title-screen:text">
@@ -88,6 +90,7 @@ function LookTab() {
       <Section title="背景" persistKey="title-screen:back">
         <Field label="自己的圖" hint="不放就用下面的剪影。">
           <DocImage
+            library="photo"
             assets={assets}
             value={image}
             maxSide={1920}
@@ -122,11 +125,11 @@ function LookTab() {
 const PIXEL = 3;
 
 export function App() {
-  const d: TitleDoc = useDeferredValue(tool.use((v) => v));
+  const d: TitleDoc = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(assets, d.image ? [d.image.id] : []);
   const b = d.image ? bitmaps.get(d.image.id) : undefined;
-  const clip = useMemo<PictureClip>(() => {
+  const raw = useMemo<PictureClip>(() => {
     const img: Bitmap | null = b ? { source: b, width: b.width, height: b.height } : null;
     const canvas = document.createElement('canvas');
     canvas.width = W * 1.5;
@@ -155,6 +158,11 @@ export function App() {
           : undefined,
     };
   }, [d, b]);
+  const clip = usePolishedClip(
+    raw,
+    tool.use((v) => v.polish),
+  );
+  const sample = useMemo(() => clipSample(raw), [raw]);
   const playback = useClipPlayback(clip);
   return (
     <DocToolShell
@@ -168,6 +176,7 @@ export function App() {
           items={[
             { value: 'text', label: '文字', content: <TextTab /> },
             { value: 'look', label: '畫面', content: <LookTab /> },
+            polishTab(tool, sample),
             {
               value: 'output',
               label: '匯出',

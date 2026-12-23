@@ -6,7 +6,7 @@ import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { safeFileName } from '@/core/files';
 import { type AnimationExportFormat, type AnimationSource, exportAnimation } from '@/core/timeline';
 import { drawPicture, type Picture, pictureBlob } from '@/core/vector';
-import { ExportPanel, type ExportSettings, useWebpSupport } from './ExportPanel';
+import { type ExportOutput, ExportPanel, type ExportSettings, useWebpSupport } from './ExportPanel';
 import { Stage, type StageProps } from './Stage';
 import { Transport } from './Transport';
 import { type Playback, usePlayback, usePlaybackFrame } from './usePlayback';
@@ -21,9 +21,12 @@ export interface PictureClip {
   frame: (t: number) => Picture;
   /** 換掉畫法（旗幟的飄動要改像素） */
   render?: (ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, t: number) => void;
+  /** 每一格都很費力（後製）：預覽畫小一點，播放才順；匯出不變 */
+  heavy?: boolean;
 }
 
 const MAX_PREVIEW = 1600;
+const MAX_HEAVY_PREVIEW = 960;
 
 export function PictureMotionStage({
   clip,
@@ -44,7 +47,8 @@ export function PictureMotionStage({
   children?: ReactNode;
 } & Partial<Omit<StageProps, 'width' | 'height' | 'children'>>) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const k = Math.min(1, MAX_PREVIEW / Math.max(clip.width, clip.height));
+  const max = clip.heavy ? MAX_HEAVY_PREVIEW : MAX_PREVIEW;
+  const k = Math.min(1, max / Math.max(clip.width, clip.height));
   const draw = useCallback(
     (t: number) => {
       const ctx = canvas.current?.getContext('2d');
@@ -125,6 +129,7 @@ export function PictureMotionExport({
   fpsOptions = [10, 15, 20, 30],
   scaleOptions = [0.5, 0.75, 1, 1.5, 2],
   sequence = false,
+  parts,
 }: {
   clip: PictureClip;
   name: string;
@@ -146,6 +151,8 @@ export function PictureMotionExport({
   scaleOptions?: readonly number[];
   /** 多一種「連番 PNG」（ZIP），給影片剪輯軟體用 */
   sequence?: boolean;
+  /** 分開存：每一份各一個檔案，可以逐一下載或打包成 ZIP；不給時存 clip 一個檔案 */
+  parts?: readonly { name: string; clip: PictureClip }[];
 }) {
   const webp = useWebpSupport();
   const [chosen, setSettings] = useState({
@@ -179,46 +186,64 @@ export function PictureMotionExport({
       scaleOptions={scaleOptions}
       settings={settings}
       onSettingsChange={setSettings}
-      resetKey={clip}
+      resetKey={parts ?? clip}
       headerShortcut
       onExport={async (s, { signal, onProgress }) => {
-        const base = safeFileName(name);
-        if (s.format === 'png') {
-          const t = playback.clock.time;
-          if (clip.render) {
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.round(clip.width * s.scale);
-            canvas.height = Math.round(clip.height * s.scale);
-            const ctx = canvas.getContext('2d');
-            if (!ctx) throw new Error('這個瀏覽器沒辦法建立畫布。');
-            ctx.scale(s.scale, s.scale);
-            clip.render(ctx, t);
-            const blob = await new Promise<Blob>((ok, no) =>
-              canvas.toBlob((b) => (b ? ok(b) : no(new Error('存不成 PNG。'))), 'image/png'),
-            );
-            return { blob, fileName: `${base}.png`, width: canvas.width, height: canvas.height };
+        const save = async (
+          clip: PictureClip,
+          base: string,
+          onProgress: (ratio: number) => void,
+        ): Promise<ExportOutput> => {
+          if (s.format === 'png') {
+            const t = playback.clock.time;
+            if (clip.render) {
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(clip.width * s.scale);
+              canvas.height = Math.round(clip.height * s.scale);
+              const ctx = canvas.getContext('2d');
+              if (!ctx) throw new Error('這個瀏覽器沒辦法建立畫布。');
+              ctx.scale(s.scale, s.scale);
+              clip.render(ctx, t);
+              const blob = await new Promise<Blob>((ok, no) =>
+                canvas.toBlob((b) => (b ? ok(b) : no(new Error('存不成 PNG。'))), 'image/png'),
+              );
+              return { blob, fileName: `${base}.png`, width: canvas.width, height: canvas.height };
+            }
+            return {
+              ...(await pictureBlob(clip.frame(t), 'png', s.scale)),
+              fileName: `${base}.png`,
+            };
           }
-          return { ...(await pictureBlob(clip.frame(t), 'png', s.scale)), fileName: `${base}.png` };
-        }
-        const r = await exportAnimation(clipSource(clip), {
-          format: s.format as AnimationExportFormat,
-          fps: s.fps,
-          plays: fixedPlays ?? s.plays,
-          ...(colorOptions ? { colors: s.colors ?? 0 } : {}),
-          ...(webpQuality === undefined ? {} : { webpQuality }),
-          scale: s.scale,
-          fileName: base,
-          signal,
-          onProgress,
-        });
-        return {
-          blob: r.blob,
-          fileName: r.fileName,
-          width: r.width,
-          height: r.height,
-          frames: r.frames,
-          duration: r.duration,
+          const r = await exportAnimation(clipSource(clip), {
+            format: s.format as AnimationExportFormat,
+            fps: s.fps,
+            plays: fixedPlays ?? s.plays,
+            ...(colorOptions ? { colors: s.colors ?? 0 } : {}),
+            ...(webpQuality === undefined ? {} : { webpQuality }),
+            scale: s.scale,
+            fileName: base,
+            signal,
+            onProgress,
+          });
+          return {
+            blob: r.blob,
+            fileName: r.fileName,
+            width: r.width,
+            height: r.height,
+            frames: r.frames,
+            duration: r.duration,
+          };
         };
+        const base = safeFileName(name);
+        if (!parts) return save(clip, base, onProgress);
+        const files: ExportOutput[] = [];
+        for (const [i, part] of parts.entries())
+          files.push(
+            await save(part.clip, safeFileName(part.name), (v) =>
+              onProgress((i + v) / parts.length, `第 ${i + 1}／${parts.length} 份`),
+            ),
+          );
+        return { files, zipName: base };
       }}
     />
   );

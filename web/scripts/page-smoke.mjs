@@ -4,6 +4,7 @@
  * - 工具頁的頁首（<header>）只有一個 <h1>，文字等於 registry 的名稱（預覽裡的文件自己的 <h1>，例如 coc-typesetter
  *   書頁的標題，不算；有的話列在結果後面）；
  * - 頁尾的靈感來源（名稱與連結）和 registry 相同；原創工具（沒有 inspiration）沒有靈感來源頁尾；
+ * - 開頁失敗、而且還卡著的全是別的網站的請求（Google Fonts）時，整頁重開一次，檢查照樣全部要過；再卡住就算失敗。
  * - 首頁的工具卡片：每個已上線的工具剛好一張（連到 ./tools/<id>/），其他卡片都是其他網站（另開分頁）。
  *
  * 用法（web/ 底下）：npm run build && npm run smoke:pages
@@ -145,7 +146,7 @@ function trackNetwork(page) {
   };
   page.on('requestfinished', done);
   page.on('requestfailed', done);
-  return async function quiet() {
+  async function quiet() {
     const deadline = Date.now() + PAGE_TIMEOUT;
     while (inflight.size || Date.now() - changed < QUIET_MS) {
       if (Date.now() > deadline) {
@@ -156,7 +157,11 @@ function trackNetwork(page) {
       }
       await new Promise((r) => setTimeout(r, 50));
     }
-  };
+  }
+  /** 還在等的請求全是別的網站的（Google Fonts 偶爾不回應） */
+  const stuckOutside = () =>
+    inflight.size > 0 && [...inflight].every((r) => !r.url().startsWith(BASE));
+  return { quiet, stuckOutside };
 }
 
 async function visit(browser, target) {
@@ -169,7 +174,7 @@ async function visit(browser, target) {
   });
   const page = await context.newPage();
   page.setDefaultTimeout(PAGE_TIMEOUT);
-  const networkQuiet = trackNetwork(page);
+  const network = trackNetwork(page);
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror：${e.message}`));
   page.on('console', (m) => {
@@ -186,10 +191,14 @@ async function visit(browser, target) {
       .first()
       .waitFor({ state: 'visible' });
     /* 延遲載入的區塊與它們的錯誤：等到網路靜下來（連續 0.5 秒沒有進行中的請求） */
-    await networkQuiet();
+    await network.quiet();
     result = await target.check(page);
   } catch (e) {
-    result = { problems: [`開頁失敗：${e instanceof Error ? e.message.split('\n')[0] : e}`] };
+    result = {
+      problems: [`開頁失敗：${e instanceof Error ? e.message.split('\n')[0] : e}`],
+      /* 不是這一頁的問題：main 會整頁重開一次 */
+      outside: network.stuckOutside(),
+    };
   }
   await context.close();
   return { target, ms: Date.now() - started, errors, ...result };
@@ -258,7 +267,11 @@ async function main() {
     await Promise.all(
       Array.from({ length: Math.min(WORKERS, queue.length) }, async () => {
         for (let t = queue.shift(); t; t = queue.shift()) {
-          const r = await visit(browser, t);
+          let r = await visit(browser, t);
+          if (r.outside && !r.errors.length) {
+            console.log(`重開 ${t.path || '（首頁）'}：${r.problems[0]}`);
+            r = await visit(browser, t);
+          }
           results.push(r);
           const bad = r.errors.length + r.problems.length;
           if (bad) failed += 1;

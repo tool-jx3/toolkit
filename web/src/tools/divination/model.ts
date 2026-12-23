@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -71,4 +72,6 @@ export function normalize(raw: unknown): DivinationDoc {
     seed: asInt(d.seed, f.seed, 1, 99999),
   };
 }
-export const tool = createDocTool<DivinationDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<DivinationDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

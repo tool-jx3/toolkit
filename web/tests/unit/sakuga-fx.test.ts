@@ -9,10 +9,10 @@ import * as M from '@/tools/sakuga-fx/model';
 const ASPECT = 16 / 9;
 const numbers = (p: Picture): number[] =>
   p.layers.flatMap((l) =>
-    l.kind === 'wipe' ? Object.values(l.uniforms).flatMap((v) => v as number | number[]) : l.data,
+    'uniforms' in l ? Object.values(l.uniforms).flatMap((v) => v as number | number[]) : l.data,
   );
 const amount = (p: Picture): number =>
-  p.layers.reduce((n, l) => n + (l.kind === 'wipe' ? 1 : l.data.length), 0);
+  p.layers.reduce((n, l) => n + ('uniforms' in l ? 1 : l.data.length), 0);
 const at = (r: X.Recipe, f: number) => X.compose(r, f, ASPECT);
 /** 每一格都要是正常的數字，而且中途有東西 */
 function check(r: X.Recipe, step = 3) {
@@ -117,6 +117,25 @@ describe('場面轉換', () => {
       check({ ...X.preset(id), wipe: { enter: i, leave: X.WAYS.length - 1 - i, hold: 0 } }, 5);
     });
   });
+  it('手繪火焰：每一種來法與退法都不一樣；沒寫的用那一種的預設', () => {
+    for (const id of X.FLAME_IDS) {
+      const [enters, leaves] = X.pathCounts(id);
+      const seen = new Set<string>();
+      for (let enter = 0; enter < enters; enter++)
+        for (let leave = 0; leave < leaves; leave++) {
+          const p = at({ ...X.preset(id), wipe: { enter, leave, hold: 1 } }, 20);
+          expect(numbers(p).every(Number.isFinite)).toBe(true);
+          seen.add(JSON.stringify(p.layers));
+        }
+      expect(seen.size, id).toBe(enters * leaves);
+      const d = M.normalize({ layers: [{ recipe: { effect: id, wipe: { leave: 99 } } }] });
+      expect(d.layers[0]!.recipe.wipe).toEqual({
+        enter: X.preset(id).wipe.enter,
+        leave: leaves - 1,
+        hold: 1,
+      });
+    }
+  });
   it('蓋住的先後順序在 0～1 附近', () => {
     X.WAYS.forEach((_, way) => {
       for (const x of [-ASPECT, 0, ASPECT])
@@ -186,6 +205,28 @@ describe('文件', () => {
     expect(ice!.recipe.look.size).toBe(1);
     expect(ice!.recipe.colors).toEqual(X.preset('ice').colors);
     expect(wipe!.recipe).toMatchObject({ variant: 0, wipe: { enter: X.WAYS.length - 1 } });
+  });
+  it('預覽上的框和圖層互相換算：位置、大小、方向', () => {
+    const l = { ...M.initialDoc().layers[0]!, recipe: X.preset('beam') };
+    for (const [w, h] of [
+      [1280, 720],
+      [600, 900],
+    ] as const) {
+      Object.assign(l, { x: 0.4, y: -0.3, scale: 1.5 });
+      l.recipe.look.angle = 0.25;
+      const box = M.boxOf(l, w, h);
+      expect(box.cy).toBeGreaterThan(h / 2);
+      expect(box.rotation).toBe(-45);
+      M.placeLayer(l, box, w, h);
+      expect(l).toMatchObject({ x: 0.4, y: -0.3, scale: 1.5 });
+      expect(l.recipe.look.angle).toBe(0.25);
+      /* 轉超過半圈會繞回來；大小夾在範圍裡 */
+      M.placeLayer(l, { ...box, rotation: 270, width: h * 9 }, w, h);
+      expect(l.recipe.look.angle).toBe(0.5);
+      expect(l.scale).toBe(M.MAX_SCALE);
+      M.placeLayer(l, { ...box, cx: w / 2, rotation: 0 }, w, h);
+      expect(Object.is(l.x, 0) && Object.is(l.recipe.look.angle, 0)).toBe(true);
+    }
   });
   it('加一層、複製在原來的上面；兩色放進每一層', () => {
     const d = M.initialDoc();

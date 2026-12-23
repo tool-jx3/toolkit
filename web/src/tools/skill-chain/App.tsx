@@ -1,4 +1,5 @@
 /** 技能鏈：每回合抽技能、排順序、算共鳴與資源。規格：docs/refactor/specs/skill-chain.md */
+
 import { ArrowRight, RefreshCw, Sparkle, Undo2 } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Button, Field, Section, Segmented, Select, TextOutputPanel } from '@/ui';
@@ -6,6 +7,7 @@ import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { H, poolPicture, TILE, tileAt, turnPicture, W } from './art';
 import {
   type Board,
@@ -34,7 +36,7 @@ const choose = (id: string, p: Pick) =>
 const skillName = (s: Skill | undefined) => (s ? s.name.trim() || '沒有名字' : '沒有招');
 
 function TurnTab() {
-  const d = tool.use((v) => v);
+  const d = usePictureDoc(tool);
   const board = useMemo(() => boardOf(d), [d]);
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -216,7 +218,7 @@ function TeamTab() {
   );
 }
 function PoolTab() {
-  const d = tool.use((v) => v);
+  const d = usePictureDoc(tool);
   const [id, setId] = useState<string | null>(null);
   const i = pickedIndex(d.ults, id);
   const u = d.ults[i];
@@ -372,7 +374,7 @@ function Tiles({ d, board }: { d: ChainDoc; board: Board }) {
 }
 
 export function App() {
-  const d: ChainDoc = useDeferredValue(tool.use((v) => v));
+  const d: ChainDoc = useDeferredValue(usePictureDoc(tool));
   const board = useMemo(() => boardOf(d), [d]);
   const views = useMemo(
     () => [
@@ -389,6 +391,7 @@ export function App() {
   const list = resonanceList(d, board);
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="chain"
       name={S.name}

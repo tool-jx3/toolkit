@@ -96,7 +96,7 @@ export function App() {
   - `common`：8 成以上的頁都用的小模組（10 kB 以下：外框、設定面板的控制項、自動儲存…），連同它們用到的套件。
   合併的代價是有些頁多載入一點用不到的程式（多半是幾 kB 的圖示）。只有動態載入的模組照預設切。
   2026-12-22：每個 HTML 都有的 modulepreload 補丁（0.7 kB）從 `shared` 分出來自己一個檔（`preload`），附加頁才不會連帶載入 `shared`。
-- **附加頁**（2026-12-22，stream-pack）：工具資料夾裡不是 `index.html` 的頁，給 OBS 這類程式開、不是工具介面（例：`tools/stream-pack/scene.html`）。
+- **附加頁**（2026-12-22，stream-pack）：工具資料夾裡不是 `index.html` 的頁，給 OBS 這類程式開、不是工具介面（例：`tools/stream-pack/scene.html`、`tools/countdown-clock/clock.html`）。
   列在 `vite.config.ts` 的 `EXTRA_PAGES`；和工具頁一起搬到 `next/<id>/`／`tools/<id>/`；`toolkitHtml` 只放 noindex（沒有深淺色、介面字型）；
   它的程式只 import 自己資料夾裡的檔（import `@/core/…`、`@/ui` 會連帶每頁共用的區塊與介面的樣式）。
 - **建置時的檢查**（`bundleBudget`，CI 會建置）：每個入口在 import 時都不做事、入口連帶的模組在 import 時不做事（允許清單除外）、
