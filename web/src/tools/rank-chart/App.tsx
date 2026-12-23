@@ -2,8 +2,10 @@
  * 排行榜產生器：自己的盲選排行榜——放進角色（名字＋照片），一次揭曉一位、決定名次後就不能改，存成圖片。
  * 規格：docs/refactor/specs/rank-chart.md。
  */
+
 import { FileJson, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { pickFiles } from '@/core/files';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
@@ -67,16 +69,6 @@ function useFontSync() {
       alive = false;
     };
   }, [text]);
-}
-
-/** 開頁約 5 秒後清掉以前留下、沒用到的圖（目前的設定與復原紀錄都沒用到的才刪；這次開頁放進來的不刪） */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
 }
 
 /**
@@ -264,7 +256,7 @@ export function App() {
   const { undo, redo } = useUndoRedo(useConfig);
   useImageSync();
   useFontSync();
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
 
   const shortcuts = useMemo<Shortcut[]>(
     () => [

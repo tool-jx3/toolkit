@@ -696,6 +696,7 @@ export function App() {
       }}
       motion={motion}
       bundle={null}
+      pictureFonts={false}
       below={`${logo.width} × ${logo.height} px${notes.length ? `。${notes.join('')}` : ''}`}
     />
   );

@@ -12,10 +12,12 @@ import { ImagePlus, Upload } from 'lucide-react';
 import { type DragEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { filesInMemory, matchesAccept } from '@/core/files';
 import { loadImage } from '@/core/image';
+import { keepPics } from '@/core/mine/shelf';
 import { fileKinds, isPromiseLike, trackDropWork } from '@/core/storage/pending';
 import { ArtLibraryButton, type LibraryTab } from './ArtLibraryButton';
 import { buttonClass } from './Button';
 import { cn } from './cn';
+import { MyPicsButton } from './MyPicsButton';
 import { isEditableTarget } from './shortcuts';
 
 export interface FileDropProps {
@@ -66,9 +68,17 @@ export interface FileDropProps {
   library?: LibraryTab;
   /** 素材庫選完不關、接著選下一張（預設同 multiple；收好幾個檔案卻只用一張的欄位給 false） */
   libraryMultiple?: boolean;
+  /**
+   * 收圖片時多一顆「我的圖」（在別的工具放過、做好的圖；還沒有收過圖時不出現），放進來的圖也會收進去
+   * （2026-12-24；`@/core/mine`）。預設：accept 收圖片就有。false：不要（例如放的是要保密的圖）。
+   */
+  mine?: boolean;
   className?: string;
   'aria-label'?: string;
 }
+
+/** 用來看 accept 收不收圖片 */
+const ANY_IMAGE = { name: 'a.png', type: 'image/png' };
 
 export function FileDrop({
   onFiles,
@@ -87,6 +97,7 @@ export function FileDrop({
   readNow = true,
   library,
   libraryMultiple = multiple,
+  mine = !!accept && matchesAccept(ANY_IMAGE, accept),
   className,
   ...rest
 }: FileDropProps) {
@@ -98,7 +109,8 @@ export function FileDrop({
   const handlers = useRef({ onFiles, onReject, readNow });
   handlers.current = { onFiles, onReject, readNow };
 
-  const deliver = (list: File[]) => {
+  /** known：從素材庫、「我的圖」選的，不用再收一次 */
+  const deliver = (list: File[], known = false) => {
     if (disabled || !list.length) return;
     const pass = (f: File) => !filterByAccept || matchesAccept(f, accept);
     const ok = list.filter(pass);
@@ -111,6 +123,13 @@ export function FileDrop({
      * 帶上檔案的種類（圖片、字型、音檔…）：等到上限時的提示照它寫
      */
     const kinds = fileKinds(picked, accept);
+    const remember = (files: File[]) => {
+      if (mine && !known)
+        keepPics(
+          files.map((blob) => ({ blob, name: blob.name })),
+          false,
+        );
+    };
     if (!handlers.current.readNow) {
       const work = handlers.current.onFiles(picked);
       if (isPromiseLike(work)) trackDropWork(Promise.resolve(work), kinds);
@@ -118,7 +137,10 @@ export function FileDrop({
     }
     /* 在拖放、貼上、選檔的當下就開始讀（filesInMemory 同步開始每個檔案的讀取） */
     trackDropWork(
-      filesInMemory(picked).then((files) => handlers.current.onFiles(files)),
+      filesInMemory(picked).then((files) => {
+        remember(files);
+        return handlers.current.onFiles(files);
+      }),
       kinds,
     );
   };
@@ -153,7 +175,7 @@ export function FileDrop({
       htmlFor={inputId}
       className={cn(
         buttonClass('secondary', 'sm'),
-        library && 'justify-center',
+        (library || mine) && 'justify-center',
         disabled ? 'pointer-events-none' : 'cursor-pointer',
         'focus-within:focus-ring',
       )}
@@ -233,15 +255,25 @@ export function FileDrop({
           ) : null}
         </span>
       </div>
-      {library ? (
+      {library || mine ? (
         <div className={cn('flex gap-1.5', compact ? 'flex-col items-stretch' : 'flex-wrap')}>
           {choose}
-          <ArtLibraryButton
-            first={library}
-            multiple={libraryMultiple}
-            disabled={disabled}
-            onFile={(f) => deliver([f])}
-          />
+          {library ? (
+            <ArtLibraryButton
+              first={library}
+              multiple={libraryMultiple}
+              disabled={disabled}
+              onFile={(f) => deliver([f], true)}
+            />
+          ) : null}
+          {mine ? (
+            <MyPicsButton
+              accept={accept}
+              multiple={libraryMultiple}
+              disabled={disabled}
+              onFile={(f) => deliver([f], true)}
+            />
+          ) : null}
         </div>
       ) : (
         choose

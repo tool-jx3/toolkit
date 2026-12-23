@@ -210,6 +210,7 @@ export function App() {
   return (
     <ThumbsProvider doc={d} entry={entry} fontKey={measure}>
       <PictureToolShell
+        pictureFonts={false}
         tool={tool}
         id="rule"
         name={S.name}

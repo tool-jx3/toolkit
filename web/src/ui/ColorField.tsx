@@ -8,6 +8,7 @@ import { Crosshair, Pipette } from 'lucide-react';
 import { Popover, Slider as S } from 'radix-ui';
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 import { formatHex, type Hsv, hsvToRgb, parseColor, rgbToHsv } from '@/core/color';
+import { rememberColor, setMyColors, useMyColors } from '@/core/mine/shelf';
 import { IconButton } from './Button';
 import { cn, fullWidthUnless } from './cn';
 import { FieldScope, useFieldControl } from './Field';
@@ -57,6 +58,8 @@ export interface ColorPickerProps {
   onPresetsChange?: (next: string[]) => void;
   /** 「我的顏色」最多幾個（預設 24） */
   presetsMax?: number;
+  /** 「最近用過」：最近選的顏色，點一下套用（2026-12-24；空的時候沒有這一排） */
+  recent?: readonly string[];
   /** 色碼欄（prose-card 加的，選填）：取代下方的色碼文字，可以輸入 #rgb、#rrggbb，Enter 或離開時套用 */
   hexInput?: boolean;
 }
@@ -76,6 +79,7 @@ export function ColorPicker({
   presets,
   onPresetsChange,
   presetsMax = COLOR_PRESETS_MAX,
+  recent = [],
   hexInput = false,
 }: ColorPickerProps) {
   const rgba = parseColor(value) ?? { r: 0, g: 0, b: 0, a: 1 };
@@ -248,6 +252,24 @@ export function ColorPicker({
               key={c}
               type="button"
               aria-label={`套用 ${c}`}
+              onClick={() => {
+                const p = parseColor(c);
+                if (p) emit(rgbToHsv(p), alpha ? p.a : 1);
+              }}
+              className="h-6 rounded-sm border border-border-strong"
+              style={{ background: c }}
+            />
+          ))}
+        </fieldset>
+      ) : null}
+      {recent.length ? (
+        <fieldset className="m-0 grid min-w-0 grid-cols-6 gap-1.5 border-0 p-0">
+          <legend className="mb-1 p-0 text-xs text-muted">最近用過</legend>
+          {recent.slice(0, 6).map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-label={`套用最近用過的 ${c}`}
               onClick={() => {
                 const p = parseColor(c);
                 if (p) emit(rgbToHsv(p), alpha ? p.a : 1);
@@ -453,6 +475,9 @@ export function ColorField({
   const field = useFieldControl(rest);
   const [draft, setDraft] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  /* 所有工具共用的「我的顏色」「最近用過」（@/core/mine） */
+  const mine = useMyColors();
+  const opened = useRef(value);
   const rgba = parseColor(value) ?? { r: 0, g: 0, b: 0, a: 1 };
   const solidHex = formatHex({ ...rgba, a: 1 }, false);
   const invalid = draft !== null && parseHexInput(draft, alpha) === null;
@@ -473,7 +498,14 @@ export function ColorField({
         className,
       )}
     >
-      <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Root
+        open={open}
+        onOpenChange={(o) => {
+          setOpen(o);
+          if (o) opened.current = value;
+          else if (value !== opened.current) rememberColor(value);
+        }}
+      >
         <Popover.Trigger
           disabled={disabled}
           aria-label={`${name ? `${name}：` : ''}選擇顏色（目前 ${value}）`}
@@ -486,7 +518,7 @@ export function ColorField({
           <Popover.Content
             sideOffset={6}
             align="start"
-            className="z-50 rounded-lg border border-border bg-surface p-3 shadow-2"
+            className="z-50 max-h-(--radix-popover-content-available-height) overflow-y-auto rounded-lg border border-border bg-surface p-3 shadow-2"
           >
             <FieldScope>
               <ColorPicker
@@ -496,6 +528,9 @@ export function ColorField({
                 swatches={swatches}
                 eyedropper={eyedropper}
                 pickFromCanvasLabel={pickFromCanvasLabel}
+                recent={mine.recent}
+                presets={mine.saved}
+                onPresetsChange={setMyColors}
                 onPickFromCanvas={
                   pickFromCanvas
                     ? () => {

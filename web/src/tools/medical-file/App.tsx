@@ -6,6 +6,7 @@ import { createDocFields } from '@/ui/docFields';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PictureHandles } from '@/ui/PictureHandles';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { markAt, medicalPicture, toBody } from './art';
 import { KINDS, MAX_MARKS, type MedicalDoc, PRESET, tool, WOUNDS } from './model';
@@ -126,7 +127,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d: MedicalDoc = useDeferredValue(tool.use((v) => v));
+  const d: MedicalDoc = useDeferredValue(usePictureDoc(tool));
   const [picked, setPicked] = useState<string | null>(null);
   const tick = usePictureFonts(
     [[HAND_FONT, 400]],
@@ -174,6 +175,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="medical"
       name={S.name}

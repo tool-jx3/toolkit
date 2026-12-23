@@ -2,8 +2,10 @@
  * 大圖分割器：把大地圖、全景背景切成 CCFOLIA 上傳得了的塊，列出每塊在盤面上的位置，匯出 ZIP 或房間 ZIP。
  * 規格：docs/refactor/specs/image-split.md。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   IconButton,
@@ -39,16 +41,6 @@ import {
   useSplit,
 } from './store';
 import { S } from './strings';
-
-/** 開頁約 5 秒後整理圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
 
 /** 目前的切法（純計算） */
 function usePlan(): Plan | null {
@@ -113,7 +105,7 @@ export function App() {
   const webp = useWebpSupport();
   const plan = usePlan();
   const image = useSplit((s) => s.data.image);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
 
   /* 圖片換了（重新整理、復原、開專案檔）：讀回原圖 */
   useEffect(() => {

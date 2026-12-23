@@ -4,6 +4,7 @@ import { HAND_FONT } from '@/core/vector/paper';
 import { Button, Section, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { noticePicture, noticeText } from './art';
 import { LOOKS, MAX_RULES, type NoticeDoc, NUMBERS, PRESET, tool } from './model';
@@ -69,7 +70,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d: NoticeDoc = useDeferredValue(tool.use((v) => v));
+  const d: NoticeDoc = useDeferredValue(usePictureDoc(tool));
   const tick = usePictureFonts(
     [[HAND_FONT, 400]],
     d.look === 'note' ? noticeText(d) : d.rules + d.scrawl,
@@ -81,6 +82,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="notice"
       name={S.name}

@@ -388,6 +388,9 @@ test('變身寶石：隨機抽一顆，做成頭像', async ({ page }) => {
     .getByTestId(id)
     .evaluate((e) => [(e as HTMLCanvasElement).width, (e as HTMLCanvasElement).height]);
   expect(size[0]).toBe(size[1]);
+  /* 隨機抽到的可能本來就是蕾絲：先換成別的 */
+  await page.getByRole('radio', { name: '素色' }).click();
+  await page.waitForTimeout(300);
   await changes(page, id, () => page.getByRole('radio', { name: '蕾絲' }).click());
   expect(errors).toEqual([]);
 });

@@ -2,8 +2,10 @@
  * 技能卡產生器：角色卡與奧義卡（技能、被動、關鍵字）排成一張圖，PNG 匯出；可以載入使用者自己下載的素材包
  * （limbus-id-creator 的圖片資料夾結構）改用那些圖畫。規格：docs/refactor/specs/skill-card.md。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   IconButton,
@@ -40,26 +42,6 @@ import {
 } from './store';
 import { S, type TabId } from './strings';
 
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態、復原紀錄與素材庫都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-      void packAssets.gcStale(packImageIds()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
-
 function Settings() {
   const tab = usePrefs((p) => p.data.tab);
   const items: { value: TabId; label: string; content: React.ReactNode }[] = [
@@ -71,7 +53,6 @@ function Settings() {
   ];
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <SaveErrorNotice />
       <CardsPanel />
       <Tabs<TabId>
         aria-label={S.tabsLabel}
@@ -179,7 +160,9 @@ function useTestHook() {
 
 export function App() {
   const { canUndo, canRedo } = useUndoRedo(useDoc);
-  useAssetCleanup();
+  useStaleAssetCleanup(() =>
+    Promise.all([assets.gcStale(referencedImages()), packAssets.gcStale(packImageIds())]),
+  );
   useTestHook();
   const shortcuts = useMemo<Shortcut[]>(
     () => [

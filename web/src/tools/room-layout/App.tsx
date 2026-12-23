@@ -6,7 +6,7 @@
  */
 import { Layers, LayoutTemplate, Redo2, Shapes, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
-import { importAssetFiles } from '@/core/assets';
+import { importAssetFiles, useStaleAssetCleanup } from '@/core/assets';
 import { downloadBytes, downloadText } from '@/core/files';
 import {
   imageSavesToWait,
@@ -79,16 +79,6 @@ function Usage() {
       </ul>
     </>
   );
-}
-
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
 }
 
 /** 專案檔的檔名（不含副檔名）：房間版面_YYYYMMDD */
@@ -206,7 +196,7 @@ export function App() {
   const hasImages = useMemo(() => docAssetIds(doc).length > 0, [doc]);
   const { undo, redo, canUndo, canRedo } = useUndoRedo(useDoc);
   useDocFonts(doc);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
 
   const shortcuts = useMemo<Shortcut[]>(() => {
     const sel = () => viewNow().selected;

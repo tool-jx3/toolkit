@@ -12,6 +12,7 @@ import { EmblemPicker } from '@/ui/EmblemPicker';
 import { ShareLinkDialog } from '@/ui/InteractiveHtmlDialog';
 import { PickList } from '@/ui/PickList';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import {
   charsOf,
@@ -495,11 +496,12 @@ function Writer({ broken, onDismiss }: { broken: boolean; onDismiss: () => void 
     ],
     [calm, fonts],
   );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fonts 是字型載好了，要重畫
+  const faces = useFacesVersion();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fonts、faces 是字型載好了、換了，要重畫
   const clip = useMemo(() => {
     const back = backdropOf(calm, photo);
     return calm.clip === 'type' ? typeClip(calm, 'front', back) : openClip(calm, back);
-  }, [calm, photo, fonts]);
+  }, [calm, photo, fonts, faces]);
   return (
     <PictureToolShell
       tool={tool}

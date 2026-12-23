@@ -2,8 +2,10 @@
  * 證件與票券產生器：跑團用的證件（員工證、學生證、記者證…，正反兩面、600 dpi 印刷用 PNG）與票券
  * （電影票、登機證、車票、收據，PNG 或浮起加閃光的 GIF）道具圖。規格：docs/refactor/specs/id-ticket.md。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   IconButton,
@@ -52,25 +54,6 @@ import {
   useUi,
 } from './store';
 import { S, type TabId } from './strings';
-
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
 
 function PhotoWindowDrop() {
   const loader = usePhotoLoader();
@@ -145,7 +128,6 @@ function Settings() {
   ];
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <SaveErrorNotice />
       <TemplateSection />
       <Tabs<TabId>
         aria-label={S.tabsLabel}
@@ -237,7 +219,7 @@ function useTestHook() {
 export function App() {
   const { canUndo, canRedo } = useUndoRedo(useDoc);
   const kind = useDoc((s) => s.data.kind);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   useTestHook();
   const shortcuts = useMemo<Shortcut[]>(
     () => [

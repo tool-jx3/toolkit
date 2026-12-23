@@ -5,6 +5,7 @@ import { Button, Field, Section, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { menuPicture, menuText } from './art';
 import { LOOKS, MAX_ITEMS, type MenuDoc, PRESET, tool } from './model';
@@ -88,7 +89,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d: MenuDoc = useDeferredValue(tool.use((v) => v));
+  const d: MenuDoc = useDeferredValue(usePictureDoc(tool));
   const tick = usePictureFonts(
     [[HAND_FONT, 400]],
     d.look === 'cafe' || d.look === 'strips'
@@ -102,6 +103,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="menu"
       name={S.name}

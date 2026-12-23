@@ -2,8 +2,10 @@
  * 社群貼文產生器：做出「相片社群 App」的貼文、留言、限時動態、個人頁畫面，存成 PNG 或可以點的 HTML 檔
  * （跑團用：角色的社群帳號、劇本 handout、宣傳、團後梗圖）。規格：docs/refactor/specs/social-post.md。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { filesInMemory } from '@/core/files';
 import { pageImageSaves, useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
@@ -48,16 +50,6 @@ import {
   usePrefs,
 } from './store';
 import { S, type TabId } from './strings';
-
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪（這次開頁放進來的不刪） */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
 
 /** 拖放、貼上的圖放到哪裡（依分頁；F100） */
 function dropTarget(): ImageTarget {
@@ -105,15 +97,6 @@ function usePasteImages() {
   }, [notify]);
 }
 
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
-
 function Settings() {
   const tab = usePrefs((p) => p.data.tab);
   const notify = useNotify();
@@ -129,7 +112,6 @@ function Settings() {
   ];
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <SaveErrorNotice />
       <Tabs<TabId> aria-label={S.tabsLabel} value={tab} onValueChange={setTab} items={items} />
       <WindowDrop
         label={DROP_LABEL[tab]}
@@ -226,7 +208,7 @@ function useTestHook() {
 
 export function App() {
   const { canUndo, canRedo } = useUndoRedo(useDoc);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   useTestHook();
   const shortcuts = useMemo<Shortcut[]>(
     () => [

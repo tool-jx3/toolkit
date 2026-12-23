@@ -9,6 +9,7 @@ import {
   type Layer,
   layer,
   light,
+  titleFrame,
   titleWriter,
 } from '@/core/vector/stage';
 import type { PictureClip } from '@/ui/PictureMotion';
@@ -30,7 +31,8 @@ import {
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 const TAU = Math.PI * 2;
 export const TITLE_FONT = 'Huninn';
-const words = titleWriter(`"${TITLE_FONT}", ${PICTURE_FONT}`);
+const FONT = `"${TITLE_FONT}", ${PICTURE_FONT}`;
+const words = titleWriter(FONT);
 
 /** 魔法陣的外圈與內圈（兩層反方向轉），畫在邊長 2R 的方形裡 */
 function circleLayers(d: FinisherDoc, R: number): { outer: Layer; inner: Layer } {
@@ -842,7 +844,7 @@ export function finisherClip(d: FinisherDoc, image: ImageBitmap | null): Picture
     height: H,
     duration: T,
     loop: false,
-    frame: () => ({ width: W, height: H, items: [] }),
+    frame: () => titleFrame(W, H, FONT, [d.shout, d.name, d.english]),
     render,
   };
 }

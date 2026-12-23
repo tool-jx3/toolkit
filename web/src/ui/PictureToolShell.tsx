@@ -108,6 +108,7 @@ export function PictureToolShell<D extends object, C = unknown>({
   options,
   files,
   stage,
+  pictureFonts,
 }: {
   tool: DocTool<D>;
   /** testId 與元件 id 的開頭：`<id>-canvas`、`<id>-below`、`<id>-play`、`<id>-html` */
@@ -152,6 +153,8 @@ export function PictureToolShell<D extends object, C = unknown>({
     StageProps,
     'background' | 'onBackgroundChange'
   >;
+  /** 工具自己有完整的字型選擇時給 false（同 DocToolShell） */
+  pictureFonts?: boolean;
 }) {
   const look = tool.use((d) => (polish ? (d as Polished).polish : undefined));
   const views = useMemo(
@@ -191,6 +194,7 @@ export function PictureToolShell<D extends object, C = unknown>({
     <DocToolShell
       tool={tool}
       usage={usage}
+      pictureFonts={pictureFonts}
       {...files}
       settings={
         <Tabs

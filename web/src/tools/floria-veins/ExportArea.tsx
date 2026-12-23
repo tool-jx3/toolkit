@@ -80,6 +80,7 @@ export function ExportArea({ exportRef }: { exportRef?: Ref<ExportPanelHandle> }
 
   return (
     <ExportPanel
+      copyable={false}
       ref={exportRef}
       title={S.exporting.title}
       formats={formats}

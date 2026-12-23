@@ -3,8 +3,10 @@
  * 匯出 PNG、JPEG、WebP、SVG，產生後自動讀一次確認掃得出來。
  * 規格：docs/refactor/specs/qr-maker.md。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { downloadBlob } from '@/core/files';
 import {
   imageSavesToWait,
@@ -46,16 +48,6 @@ import {
 } from './store';
 import { S } from './strings';
 
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
 /** App 在 ToolShell（UiProvider）外面，快捷鍵的通知經由 ToolShell 裡的 ToastBridge */
 const toaster: { current: ((n: Notice) => void) | null } = { current: null };
 const notify = (n: Notice | null) => {
@@ -73,15 +65,6 @@ function ToastBridge() {
   return null;
 }
 
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
-
 function Settings({ exportRef }: { exportRef: React.Ref<ExportPanelHandle> }) {
   const tab = usePrefs((s) => s.data.tab);
   const items: { value: TabId; label: string; content: React.ReactNode }[] = [
@@ -93,7 +76,6 @@ function Settings({ exportRef }: { exportRef: React.Ref<ExportPanelHandle> }) {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <ToastBridge />
-      <SaveErrorNotice />
       <Tabs<TabId>
         aria-label={S.tabsLabel}
         value={tab}
@@ -218,7 +200,7 @@ async function quickDownload() {
 export function App() {
   const { canUndo, canRedo } = useUndoRedo(useDoc);
   const exportRef = useRef<ExportPanelHandle>(null);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   useTestHook();
 
   const shortcuts = useMemo<Shortcut[]>(

@@ -3,8 +3,10 @@
  * 輸出互動 HTML、分享連結與總覽 PNG。規格：docs/refactor/specs/clue-map.md。
  * 網址有分享的內容（#m=…）時只顯示遊玩畫面（Player）。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { clearShareHash } from '@/core/share';
 import { useShareHash } from '@/core/share/react';
 import { pageImageSaves, useSaveError, useUndoRedo } from '@/core/storage';
@@ -37,16 +39,6 @@ import {
   useUi,
 } from './store';
 import { S } from './strings';
-
-/** 開頁約 5 秒後整理一次圖片庫：只清以前留下、沒人用的圖（這次開頁寫進或讀過的都保留，`gcStale`） */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
 
 /** Ctrl＋V 貼上圖片＝換場景圖（焦點在文字欄、線索圖片的拖放區時照常） */
 function useScenePaste() {
@@ -88,7 +80,7 @@ function useScenePaste() {
 function Settings({ brokenShare }: { brokenShare: boolean }) {
   const toast = useToast();
   const tab = useUi((s) => s.tab);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   useScenePaste();
   /* 自動儲存失敗只在「成功 → 失敗」時通知一次（每次寫入都失敗時不重複跳） */
   const saveFailed = !!useSaveError(TOOL_ID);
