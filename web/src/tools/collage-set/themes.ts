@@ -1,15 +1,10 @@
-/** 風格範本：配色、字型、圖片，加上五種版面的元素。用詞與圖片的組合都是本站自己排的 */
-import type { FontValue } from '@/core/fonts';
+/** 風格範本：配色、字型、圖片，加上六種版面的元素。用詞與圖片的組合都是本站自己排的 */
 import {
   BOARDS,
   type Board,
   type BoardId,
-  type Colors,
   el,
-  type Flicker,
-  type FrameStyle,
   fixEl,
-  type Look,
   type Mask,
   makeTool,
   newCast,
@@ -18,121 +13,11 @@ import {
   type PicKey,
   type SetDoc,
   type Slot,
-  type TitleStyle,
   type Words,
+  widen,
 } from './model';
-
-const g = (family: string, weight: number): FontValue => ({ source: 'google', family, weight });
-const SERIF = 'Noto Serif TC';
-const SANS = 'Noto Sans TC';
-
-/** 團務卡、立繪卡、SD 卡、cut-in 照風格換的部分 */
-interface Kit {
-  /** 字、強調、圓盤的顏色；圖片的暗與亮；框、框裡、點綴 */
-  ink: Slot;
-  acc: Slot;
-  disc: Slot;
-  tones: readonly [Slot, Slot];
-  box: readonly [Slot, Slot, Slot];
-  frame: FrameStyle;
-  mask: Mask;
-  line: number;
-  look: Look;
-  title: TitleStyle;
-  /** 整張底圖：壓暗或壓亮 */
-  photo: Look;
-  photoMask: Mask;
-  /** 飄的東西 */
-  fall: Part;
-  /** 四處點綴 */
-  marks: readonly [string, string, string];
-  /** 版面的方向 */
-  flow: 'left' | 'right' | 'center';
-  /** cut-in 後面的帶子 */
-  band: 'brush' | 'smoke' | 'stripes' | 'shape' | 'net' | 'rays';
-  verdict: { style: TitleStyle; enter: 'slice' | 'letters' | 'stamp' | 'zoom' | 'type' };
-}
-export interface Theme {
-  id: string;
-  label: string;
-  hint: string;
-  colors: Colors;
-  fonts: [display: FontValue, body: FontValue, small: FontValue];
-  words: Words;
-  names: readonly (readonly [string, string])[];
-  pics: Record<PicKey, string>;
-  /** 六種判定各配一件物品 */
-  verdictArt: readonly string[];
-  /** 六種判定的字各用哪個顏色（預設見 RESULTS） */
-  verdictTones?: readonly Slot[];
-  bare?: boolean;
-  flicker?: Flicker;
-  scene: Part[];
-  kit: Kit;
-}
-
-const hud = (
-  style: string,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  more: Partial<Part> = {},
-): Part => ({
-  kind: 'hud',
-  style,
-  x,
-  y,
-  w,
-  h,
-  ...more,
-});
-const text = (
-  t: string,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  size: number,
-  more: Partial<Part> = {},
-): Part => ({
-  kind: 'text',
-  text: t,
-  x,
-  y,
-  w,
-  h,
-  size,
-  ...more,
-});
-const title = (
-  t: string,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  more: Partial<Part> = {},
-): Part => ({
-  kind: 'title',
-  text: t,
-  x,
-  y,
-  w,
-  h,
-  align: 'center',
-  ...more,
-});
-/** 左右對稱的一對 */
-const pair = (p: Part, x: number, flip = true): Part[] => [
-  { ...p, x: 960 - x },
-  {
-    ...p,
-    x: 960 + x,
-    flip: flip ? !p.flip : p.flip,
-    turn: -(p.turn ?? 0),
-    seed: (p.seed ?? 1) + 1,
-  },
-];
+import { g, hud, type Kit, pair, SANS, SERIF, type Theme, text, title } from './themeKit';
+import { POP_THEMES } from './themesPop';
 
 /* ---------- 共用的版面 ---------- */
 
@@ -738,7 +623,7 @@ function cutin(k: Kit): Part[] {
 
 /* ---------- 風格 ---------- */
 
-export const THEMES: readonly Theme[] = [
+const FIRST: readonly Theme[] = [
   {
     id: 'whitenight',
     label: '黑白拼貼',
@@ -3201,25 +3086,29 @@ export const THEMES: readonly Theme[] = [
     },
   },
 ];
+export const THEMES: readonly Theme[] = [...FIRST, ...POP_THEMES];
 export const findTheme = (id: string): Theme => THEMES.find((t) => t.id === id) ?? THEMES[0]!;
 
 export function themeBoards(t: Theme): SetDoc['boards'] {
   const parts: Record<BoardId, Part[]> = {
     scene: t.scene,
+    wide: t.wide ?? [],
     card: card(t.kit),
     stand: stand(t.kit),
     mini: mini(t.kit),
     cutin: cutin(t.kit),
   };
-  return Object.fromEntries(
+  const boards = Object.fromEntries(
     BOARDS.map((b): [BoardId, Board] => [
       b,
       {
         els: parts[b].map((p) => fixEl(el(p))!),
-        seconds: b === 'cutin' ? 3 : b === 'scene' ? 8 : 6,
+        seconds: b === 'cutin' ? 3 : b === 'scene' || b === 'wide' ? 8 : 6,
       },
     ]),
   ) as SetDoc['boards'];
+  if (!t.wide) boards.wide.els = widen(boards.scene.els);
+  return boards;
 }
 const RESULTS: readonly (readonly [string, string, Slot])[] = [
   ['決定性成功', '命運站在你這邊', 4],

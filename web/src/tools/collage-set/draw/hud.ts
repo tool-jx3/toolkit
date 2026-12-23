@@ -3,21 +3,9 @@
 import { rng } from '@/core/artlib/photo/plate';
 import type { Hud } from '../model';
 import { type Ctx, rgba } from './base';
+import { fitText, type HudSpec, spark, TAU } from './pen';
+import { POP_DRAW, type PopHud } from './pop';
 
-export interface HudSpec {
-  w: number;
-  h: number;
-  a: string;
-  b: string;
-  c: string;
-  line: number;
-  amount: number;
-  seed: number;
-  text: string;
-  small: string;
-  /** 0～1 */
-  t: number;
-}
 /** 會跟著時間變的（其他的只要畫一次） */
 export const LIVE_HUDS: readonly Hud[] = [
   'radar',
@@ -27,41 +15,9 @@ export const LIVE_HUDS: readonly Hud[] = [
   'dial',
   'code',
   'hazard',
+  'player',
 ];
-const TAU = Math.PI * 2;
-
-function spark(ctx: Ctx, x: number, y: number, r: number, thin = 0.12): void {
-  ctx.beginPath();
-  for (let i = 0; i < 4; i++) {
-    const a = (i * Math.PI) / 2;
-    const q = a + Math.PI / 4;
-    if (!i) ctx.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
-    const e = a + Math.PI / 2;
-    ctx.quadraticCurveTo(
-      x + Math.cos(q) * r * thin,
-      y + Math.sin(q) * r * thin,
-      x + Math.cos(e) * r,
-      y + Math.sin(e) * r,
-    );
-  }
-  ctx.fill();
-}
-const fitText = (
-  ctx: Ctx,
-  text: string,
-  max: number,
-  size: number,
-  small: string,
-  weight = 600,
-): number => {
-  ctx.font = `${weight} ${size}px ${small}`;
-  const w = ctx.measureText(text).width;
-  const s = w > max ? (size * max) / w : size;
-  ctx.font = `${weight} ${s}px ${small}`;
-  return s;
-};
-
-export const HUD_DRAW: Record<Hud, (ctx: Ctx, o: HudSpec) => void> = {
+const DRAW: Record<Exclude<Hud, PopHud>, (ctx: Ctx, o: HudSpec) => void> = {
   brace: (ctx, { w, h, line }) => {
     ctx.lineWidth = line;
     ctx.beginPath();
@@ -827,3 +783,4 @@ export const HUD_DRAW: Record<Hud, (ctx: Ctx, o: HudSpec) => void> = {
     ctx.fill();
   },
 };
+export const HUD_DRAW: Record<Hud, (ctx: Ctx, o: HudSpec) => void> = { ...DRAW, ...POP_DRAW };
