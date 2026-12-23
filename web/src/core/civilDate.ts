@@ -1,4 +1,6 @@
-/** 西曆日期的計算（日曆道具、那一天的天空共用）：幾號星期幾、農曆、年號、中文數字。純計算；農曆用瀏覽器內建的曆法 */
+/** 西曆日期的計算（日曆道具、那一天的天空共用）：幾號星期幾、農曆、年號、中文數字。純計算；農曆查 `lunarCalendar` 的表 */
+import { lunarDate } from './lunarCalendar';
+
 export const MIN_YEAR = 1850;
 export const MAX_YEAR = 2099;
 export const ERAS = ['ad', 'roc', 'meiji', 'taisho', 'showa', 'heisei', 'reiwa', 'none'] as const;
@@ -58,18 +60,12 @@ export const MONTH_EN = [
   'December',
 ];
 
-let format: Intl.DateTimeFormat | null = null;
-/** 農曆：幾月（含「閏」）、幾日 */
+const LUNAR_MONTH = '正二三四五六七八九十冬臘';
+/** 農曆：幾月（含「閏」）、幾日。只有 1850～2099 年 */
 export function lunar(year: number, month: number, day: number): { month: string; day: number } {
-  format ??= new Intl.DateTimeFormat('zh-TW-u-ca-chinese', {
-    month: 'long',
-    day: 'numeric',
-    timeZone: 'UTC',
-  });
-  const parts = format.formatToParts(new Date(Date.UTC(year, month - 1, day)));
-  const m = parts.find((p) => p.type === 'month')?.value ?? '';
-  const d = Number.parseInt(parts.find((p) => p.type === 'day')?.value ?? '1', 10);
-  return { month: m.endsWith('月') ? m : `${m}月`, day: Number.isFinite(d) ? d : 1 };
+  const l = lunarDate(year, month, day);
+  if (!l) throw new RangeError(`沒有 ${year} 年的農曆`);
+  return { month: `${l.leap ? '閏' : ''}${LUNAR_MONTH[l.month - 1]}月`, day: l.day };
 }
 export function lunarDay(n: number): string {
   if (n === 10) return '初十';

@@ -58,6 +58,11 @@ export const S = {
     cubic: '俐方體 11 號（像素、遊戲）',
     fusion: '縫合像素體 10px（像素、小字）',
     'wenkai-mono': '霞鶩文楷等寬（等寬）',
+    'igyou-1': '異形明朝（認不得的怪字）',
+    'igyou-2': '異形明朝（讀得懂、差一點）',
+    'igyou-3': '異形明朝（細體、筆畫錯位）',
+    notauchi: '歪扭手寫體（手抖著描的線）',
+    'notauchi-mawari': '歪扭手寫體（更歪）',
   } satisfies Record<FontId, string>,
   themeFontNote: (name: string) => `這個主題預設用「${name}」。`,
 

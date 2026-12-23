@@ -28,7 +28,7 @@ const ENTRIES = scanEntries(srcDir);
  * 工具的附加頁（不是工具介面、給別的程式開的輕量頁）：和工具的 index.html 放在同一個資料夾，網址是 `…/<id>/<檔名>`。
  * - stream-pack 的 scene.html：OBS 瀏覽器來源開的直播畫面，只載入 `scene/` 的程式。
  */
-const EXTRA_PAGES = ['tools/stream-pack/scene.html'];
+const EXTRA_PAGES = ['tools/stream-pack/scene.html', 'tools/countdown-clock/clock.html'];
 /** 頁面數：首頁、存檔與備份＋每個工具一頁（區塊合併的門檻依這個比例算） */
 const PAGE_COUNT = TOOLS.length + 2;
 
