@@ -78,7 +78,7 @@ export function DatePicker({
               className={cn(
                 'h-9 cursor-pointer rounded-md border text-sm disabled:cursor-default disabled:opacity-40',
                 picked
-                  ? 'border-accent bg-accent font-bold text-on-accent'
+                  ? 'border-accent bg-accent font-bold text-accent-contrast'
                   : 'border-border bg-surface text-fg',
                 id(d) === today && 'underline underline-offset-4',
               )}

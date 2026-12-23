@@ -217,6 +217,14 @@ export const TOOL_DOCS = {
       '[sotsotssi/loading-maker](https://github.com/sotsotssi/loading-maker)（未授權）；載入圖示與文字動態參考 [n3r4zzurr0/svg-spinners](https://github.com/n3r4zzurr0/svg-spinners)、[GriffinJohnston/ldrs](https://github.com/GriffinJohnston/ldrs)、[ConnorAtherton/loaders.css](https://github.com/ConnorAtherton/loaders.css)、[tobiasahlin/SpinKit](https://github.com/tobiasahlin/SpinKit)、[davidhu2000/react-spinners](https://github.com/davidhu2000/react-spinners)、[lukehaas/css-loaders](https://github.com/lukehaas/css-loaders)、[SamHerbert/SVG-Loaders](https://github.com/SamHerbert/SVG-Loaders)、[flohoeller/affectui](https://github.com/flohoeller/affectui)、[dvtng/react-loading-skeleton](https://github.com/dvtng/react-loading-skeleton)（都是 MIT）',
     legacy: '`83fd605`',
   },
+  'motion-layers': {
+    readme:
+      '文字、圖形、紋樣、流光、圖片、Lottie 動畫一層一層疊起來，做成透明的動圖：每一層各自設定登場與退場（21 種）、一直做的動作（13 種）、中途變化（換位置、大小、顏色，或把圖形變成另一個圖形；圖形 68 種），用可以拖的時間表排先後；流光有玻璃條、絲綢、極光等 6 種，可以只顯示在字或圖形裡；32 個現成範例（章節字卡、大成功、警告、雷達、魔法陣…），匯出 APNG、WebP、GIF、連番 PNG',
+    sources:
+      '[Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（清單裡動畫庫的功能，只參考做法）；播放 Lottie 用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT）',
+    attribution:
+      '[Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（一則介紹 15 個動畫開源庫的貼文；只參考這些庫有哪些功能，程式、圖形與範例都是本站自己做的）；播放 Lottie 檔用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT，從 npm 打包）',
+  },
   'bg-motion': {
     readme:
       '讓背景圖搖晃、拉近拉遠、平移、淡入淡出或轉場，也能套上圖片處理，輸出成 CCFOLIA 可用的 WebP 動態背景；「圖片切換」模式把幾張圖接起來，每張各自設定顯示秒數與切到下一張的效果（約 25 種），匯出 WebP、APNG、GIF',
@@ -1040,7 +1048,7 @@ export const TOOL_DOCS = {
   },
   'sakuga-fx': {
     readme:
-      '像手繪動畫（作畫）的透明特效，每一格都用計算畫出來：爆炸、火焰、水花、閃電、閃光、斬擊、煙、集氣、火柱、光束、龍捲風、地裂、煙火、結冰、帶電、飛濺、奔跑煙塵、集中線、閃亮、魔法陣 20 種，每種 3～5 套固定的演法，或自己組合從哪裡出來 × 怎麼動 × 怎麼結束；抽 8 個候選慢慢挑，最多疊 6 層、12 段現成的演出；6 種場面轉換會告訴你第幾格全部蓋住；15 組配色、只用兩色、衝擊格，匯出 WebP、APNG、GIF、連番 PNG 與精靈圖',
+      '像手繪動畫（作畫）的透明特效，每一格都用計算畫出來：爆炸、火焰、水花、閃電、閃光、斬擊、煙、集氣、火柱、光束、龍捲風、地裂、煙火、結冰、帶電、飛濺、奔跑煙塵、集中線、閃亮、魔法陣 20 種，每種 3～5 套固定的演法，或自己組合從哪裡出來 × 怎麼動 × 怎麼結束；抽 8 個候選慢慢挑，最多疊 6 層、12 段現成的演出；6 種場面轉換與 6 種手繪火焰轉場會告訴你第幾格全部蓋住；16 組配色、只用兩色、衝擊格，匯出 WebP、APNG、GIF、連番 PNG 與精靈圖',
     sources: '[852wa／koukaniFX](https://github.com/852wa/koukaniFX)',
     attribution: '[852wa／koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0）',
   },
@@ -1161,6 +1169,14 @@ export const TOOL_DOCS = {
     attribution:
       '[みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的）',
   },
+  'cute-frame': {
+    readme:
+      '少女風的透明相框：26 個範本（緞帶、愛心、蕾絲、櫻花、玫瑰、珍珠、羽翼、寶石、地雷系、黑玫瑰、貓咪…），角落 9 種、邊線 17 種、26 種圖案、底紙與 15 組配色自由搭配；9:16、4:5、3:4、1:1、16:9、4:3 或自訂尺寸，裝飾不會被拉長，六種尺寸可以一次打包；也能放照片、立繪直接套好，下面加一行字',
+    sources:
+      '[Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（只參考題材，圖案自己畫）',
+    attribution:
+      '[Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（可商用、不可重新散布；只參考題材與尺寸，圖案都是本站自己畫的）',
+  },
   'map-fx': {
     readme:
       '在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片',
@@ -1241,6 +1257,13 @@ export const TOOL_DOCS = {
     sources: '[remvze/moodist](https://github.com/remvze/moodist)（只參考程式，音效一個都沒收）',
     attribution:
       '[remvze/moodist](https://github.com/remvze/moodist)（程式 MIT；音效的授權分不清，一個都沒收）',
+  },
+  'terrain-block': {
+    readme:
+      '做一塊可以轉動的立體地形，像紙一層一層疊起來：14 種地形（河谷、群島、峽谷、雪山、火山…）用筆刷堆高、挖低、整平、畫路、種樹，水、冰、岩漿會填進低的地方；9 種植物、7 種風格的村莊自動長出來，26 種地標（城堡、燈塔、拱橋、鳥居、金字塔、傳送門…）和地名點一下就放；時間、天氣、12 組配色與 12 個範本，匯出插圖、轉一圈的動圖與影片、有格線的俯視地圖、GLB 與可以 3D 列印的 STL',
+    sources: '[Piers Cowburn／Topography](https://typo.toys/topography)（未授權，只參考功能）',
+    attribution:
+      '[Piers Cowburn／Topography](https://typo.toys/topography)（未授權；只參考功能，算法、模型、配色與範本都是本站自己做的）',
   },
   'world-map': {
     readme:
@@ -1373,6 +1396,14 @@ export const TOOL_DOCS = {
       '做兩人合作的地圖謎題：兩位 PL 各拿同一棟建築在不同時代的地圖，不給對方看、只用說的交換同一個紋章、時之痕跡或位置的線索，輪流念出地點牌上的數字湊成 3～6 位數的號碼；自動排路線（數字輪流放在 A、B 的牌上，其他牌寫假的數字與假的「下一個」）並照名字實際解一遍檢算，列出要修的地方（房間名重複、牌重疊或超出地圖、公開的文字裡有答案、字太小、兩張圖長寬比不同）；內建洋樓、學校、車站三種平面圖或用自己的圖（1 張共用、2 張各一，疊色），拖曳地點牌（兩邊連動或各自移動、吸附原位、配合圖片排列、方向鍵），三組紙的配色；單人試玩，匯出 A、B 的全尺寸地圖、解答圖、GM 台本與 GM 整組 ZIP；給玩家的 HTML 離線可開，輸入兩人湊出的號碼才解得開結局（只是演出，不是保密；6 種開鎖演出、各自的結局），帶團進行時逐步看該聽到的線索並診斷哪裡念錯，兩圖比較與對照頁；紙質與老化、跨時代的記號與痕跡、UV 隱形墨水；每人一個的 CCFOLIA 房間 ZIP；從間取り圖產生器帶事件前、事件後兩張圖過來並照房間擺牌',
     attribution:
       '[KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382)（使用者上傳的 LITE v1.2.6；檔內沒有授權或規約，視同未授權：只參考功能、演算法與數值，範例、房間名、規則句、內建平面圖、紋章、配色本站自己做）',
+  },
+  'countdown-clock': {
+    readme:
+      '疊在直播畫面上的倒數時鐘：跨年、農曆新年、聖誕節、萬聖節、今晚八點開團一鍵套好，也能自己填日期與時區；海上日出、雲海、城市煙火、雪中鳥居、天燈、鞭炮、聖誕樹、魔法陣、齒輪鐘、星辰歸位、百物語、素色 12 種場景在最後一分鐘慢慢變化，最後十秒換成大數字，歸零時放煙火、彩帶、花瓣或波紋；圓形、橫長、整個畫面三種形狀；貼一條網址就放進 OBS，附觀眾看不到的控制面板（先測試歸零、調整提早幾秒），也能下載不用網路的 HTML 或匯出歸零前後的 WebP、APNG、GIF',
+    sources:
+      '[Katanari／年越しカウントダウン時計](https://katanari-art.com/guide/countdown)（只參考功能）',
+    attribution:
+      '[Katanari／年越しカウントダウン時計](https://katanari-art.com/guide/countdown)（付費素材，不可重新散布；只參考說明頁寫的功能，圖與程式都是本站自己做的）',
   },
   'stream-pack': {
     readme:

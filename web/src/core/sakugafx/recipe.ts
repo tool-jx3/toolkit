@@ -1,8 +1,10 @@
 /** 一個特效的設定（配方）：同樣的配方、同樣的格子，畫出來永遠一樣。變化與抽卡參考 koukaniFX（852wa，Apache-2.0） */
 import { COMPOSED } from './composed';
+import { drawFlame, FLAME_BURN, FLAME_FROM } from './flame';
 import {
   BASE_LOOK,
   type EffectId,
+  isFlame,
   isLoop,
   isWipe,
   KINDS,
@@ -10,6 +12,7 @@ import {
   WIPE_FRAMES,
   WIPE_LOOK,
   WIPES,
+  type WipeInfo,
 } from './kinds';
 import { clamp, each, floor, lerp, min, noise01, type Rand, round } from './math';
 import { brightest, Choreo, END_IDS, FORM_IDS, MOVE_IDS, type Motion } from './motion';
@@ -44,6 +47,12 @@ export interface Recipe {
   look: Look;
 }
 const infoOf = (id: EffectId) => (isWipe(id) ? null : (KINDS[id] as KindInfo));
+const wipeOf = (id: EffectId) => (isWipe(id) ? (WIPES[id] as WipeInfo) : null);
+/** 轉場有幾種來法、幾種退法 */
+export const pathCounts = (id: EffectId): readonly [enter: number, leave: number] =>
+  isFlame(id) ? [FLAME_FROM.length, FLAME_BURN.length] : [WAYS.length, WAYS.length];
+/** 沒有改過的時候多長 */
+const lengthOf = (id: EffectId): number => infoOf(id)?.frames ?? wipeOf(id)?.frames ?? WIPE_FRAMES;
 export const palettesOf = (id: EffectId): readonly PaletteId[] =>
   isWipe(id) ? WIPES[id].palettes : KINDS[id].palettes;
 
@@ -54,11 +63,11 @@ export function preset(effect: EffectId): Recipe {
     seed: isWipe(effect) ? WIPES[effect].seed : KINDS[effect].seed,
     variant: 0,
     motion: { form: info?.forms[0] ?? 'point', move: info?.moves[0] ?? 'fly', end: 'fade' },
-    wipe: { enter: 0, leave: 0, hold: 1 },
+    wipe: { enter: wipeOf(effect)?.path?.[0] ?? 0, leave: wipeOf(effect)?.path?.[1] ?? 0, hold: 1 },
     flow: 'normal',
     repeat: 1,
     step: info ? 0 : 2,
-    frames: info?.frames ?? WIPE_FRAMES,
+    frames: lengthOf(effect),
     shades: 4,
     impact: false,
     colors: [...PALETTES[palettesOf(effect)[0]!].colors],
@@ -152,7 +161,8 @@ export function compose(
       layers,
     );
     const shot = { t: q, frame: count, look: r.look, rand, scene };
-    if (isWipe(r.effect)) drawWipe(shot, r.effect, r.wipe, gapOf(r.step, r.frames));
+    if (isFlame(r.effect)) drawFlame(shot, r.effect, r.wipe, gapOf(r.step, r.frames));
+    else if (isWipe(r.effect)) drawWipe(shot, r.effect, r.wipe, gapOf(r.step, r.frames));
     else if (r.variant === null)
       COMPOSED[r.effect](
         shot,
@@ -311,7 +321,11 @@ export function reroll(
     else look[k] = hundredth(clamp(base.look[k] + around(dice) * (SWING[k] ?? 0.42) * reach));
   }
   const composed = !isWipe(r.effect) && (o.motion !== undefined || dice() < 0.7);
-  const length = info ? (composed ? Math.max(30, info.frames * 1.15) : info.frames) : WIPE_FRAMES;
+  const length = info
+    ? composed
+      ? Math.max(30, info.frames * 1.15)
+      : info.frames
+    : lengthOf(r.effect);
   const frames = info?.loop
     ? composed
       ? Math.max(36, info.frames)
@@ -323,8 +337,8 @@ export function reroll(
     variant: composed ? null : isWipe(r.effect) ? 0 : floor(dice() * info!.variants.length),
     motion: o.motion ?? pickMotions(r.effect, 1, wild, dice)[0]!,
     wipe: {
-      enter: floor(dice() * WAYS.length),
-      leave: floor(dice() * WAYS.length),
+      enter: floor(dice() * pathCounts(r.effect)[0]),
+      leave: floor(dice() * pathCounts(r.effect)[1]),
       hold: floor(dice() * HOLDS.length),
     },
     flow: level && dice() < 0.12 * level ? pick(['windup', 'burst'], dice) : 'normal',

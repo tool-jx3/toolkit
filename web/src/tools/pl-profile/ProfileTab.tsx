@@ -340,7 +340,7 @@ function TagField({ group }: { group: TagGroupKey }) {
           {g.extra.map((label, i) => (
             <li
               key={label}
-              className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-2xl border border-accent bg-accent-soft py-0.5 pr-0.5 pl-3 text-sm text-accent"
+              className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-lg border border-accent bg-accent-soft py-0.5 pr-0.5 pl-3 text-sm text-accent"
             >
               {/* 很長的英數字（沒有空白）也能斷行，窄畫面不會橫向捲動 */}
               <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>

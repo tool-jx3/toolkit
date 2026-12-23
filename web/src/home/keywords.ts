@@ -26,6 +26,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決 閃電 雷 撕紙',
   'loading-maker':
     'loading 載入 等待畫面 進度條 讀取中 載入圖示 轉圈 spinner loader 骨架畫面 skeleton 骰子',
+  'motion-layers':
+    '動態圖形 motion graphics 圖層 時間軸 時間表 關鍵影格 keyframe after effects ae lottie 動畫 標題 片頭 字卡 變形 morph 描線 流光 玻璃 液態 極光 霓虹 大成功 警告 倒數 雷達 魔法陣 apng gif webp 透明',
   'scene-transition': '轉場 過場 換場 淡入 淡出 fade transition 過渡',
   'screenshot-fx': '螢光筆 重點 圈起來 放大鏡 馬賽克 塗黑 標註 劃線 截圖',
 
@@ -47,6 +49,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'message-box': '對話框 直播 css 台詞 字幕框 訊息視窗',
   'obs-tachie': '語音立繪 直播立繪 streamkit 說話 discord dc 通話 頭像 反應立繪',
   'status-bar': '血條 血量 魔力 生命值 hp條 san 理智 狀態欄 直播 css',
+  'countdown-clock':
+    '跨年 新年 倒數 時鐘 計時 直播 開台 開團 農曆新年 過年 聖誕節 萬聖節 日出 煙火 天燈 鞭炮 魔法陣 齒輪 觸手 obs overlay countdown clock new year カウントダウン 年越し',
   'stream-pack': '實況 直播版面 開台 倒數 等待畫面 overlay 實況版面 名牌 聊天室 魔法少女 可愛',
   'ui-frame': '對話框 介面 按鈕 邊框 外框 遊戲介面 文字框 面板',
 
@@ -183,6 +187,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'range-ruler': '射程 移動力 範圍 測距 距離 格數 法術範圍',
   'reveal-map': '戰爭迷霧 迷霧 fog of war 投影 遮罩 探索 揭開',
   'star-map': '宇宙 太空 科幻 行星 星系 銀河 traveller 航線',
+  'terrain-block':
+    '3d 地圖 地形圖 等高線 立體模型 山 島 河 海 火山 峽谷 浮空島 沙盤 diorama terrain topography 地貌 世界觀 場景 村莊 城堡 stl glb 3d 列印',
   'tile-map': '像素地圖 rpg maker 圖塊 tileset 地磚 像素 瓦片',
   'train-timetable': '火車 電車 車站 班次 時刻 發車 列車 看板',
   'treasure-map': '寶藏 海盜 羊皮紙 藏寶 古地圖 島嶼 尋寶',
@@ -252,7 +258,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'number-fx':
     '數字 滾動 翻牌 倒數 計時 拉霸 老虎機 里程表 七段 點陣 san 值 hp 扣血 傷害 骰子結果 回合數 比分 好感度 進度條 正字 蠟燭 counter countdown flip clock odometer slot',
   'sakuga-fx':
-    '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
+    '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 火焰轉場 火焰漩渦 餘燼 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
   finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
   'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
   'magic-wand': '魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact',
@@ -308,4 +314,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '卡片 收藏卡 集換式 閃卡 亮面 全像 雷射 SSR SR 稀有度 推し トレカ ホロ holographic card 交換卡',
   'spell-book':
     '魔法書 魔導書 書本 翻頁 翻開 打開 咒文 詠唱 法術 魔法 演出 素材 透明 specialeffects グリモワール 本 開く',
+  'cute-frame':
+    '相框 邊框 外框 花邊 蕾絲 緞帶 蝴蝶結 愛心 珍珠 玫瑰 櫻花 少女 可愛 量產型 地雷系 透明框 png 限時動態 ig 頭像框 裝飾 フレーム 飾り枠 リボン レース frame lace',
 };

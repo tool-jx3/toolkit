@@ -33,6 +33,7 @@ import {
   resolveFontWeight,
   SCRIPT_LABELS,
   SITE_FONTS,
+  type SiteFontId,
   SYSTEM_FONTS,
   type UploadedFont,
   uploadFont,
@@ -646,7 +647,7 @@ function UploadTab({
   );
 }
 
-/** 本站附帶的字型：打開分頁才下載字型檔來預覽 */
+/** 本站附帶的字型：打開分頁才下載字型檔來預覽（檔案大的只下載樣張用的小檔） */
 function SiteTab({
   value,
   onPick,
@@ -658,8 +659,18 @@ function SiteTab({
 }) {
   const name = useId();
   const fonts = Object.values(SITE_FONTS);
+  const [aliases, setAliases] = useState<Partial<Record<SiteFontId, string>>>({});
   useEffect(() => {
-    for (const f of Object.values(SITE_FONTS)) void ensureFont(f.family);
+    let alive = true;
+    void import('@/core/fonts/bundled').then(({ loadBundledPreview }) => {
+      for (const f of Object.values(SITE_FONTS))
+        void loadBundledPreview(f.id).then((alias) => {
+          if (alive) setAliases((a) => ({ ...a, [f.id]: alias }));
+        });
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
   return (
     <OptionList
@@ -672,10 +683,19 @@ function SiteTab({
         const f = findSiteFont(family)!;
         /* 只有英數的字型：樣張沒有英數時換一句，不然看不出是這套字型 */
         const sample =
-          f.latinOnly && !/[A-Za-z0-9]/.test(previewText) ? 'ABCDE abcde 0123456789' : previewText;
+          f.sample ??
+          (f.latinOnly && !/[A-Za-z0-9]/.test(previewText)
+            ? 'ABCDE abcde 0123456789'
+            : previewText);
         return (
-          <span className="flex min-w-0 flex-col" style={{ fontFamily: fontFamilyCss(family) }}>
-            <span className="truncate text-base text-fg">
+          <span
+            className="flex min-w-0 flex-col"
+            style={{ fontFamily: fontFamilyCss(aliases[f.id] ?? family) }}
+          >
+            <span
+              className="truncate text-base text-fg"
+              style={f.unreadable ? { fontFamily: 'var(--font-ui)' } : undefined}
+            >
               {f.label} {f.family}
             </span>
             <span className="truncate text-sm text-muted">{sample}</span>
@@ -844,7 +864,7 @@ export function FontPicker({
               id={valueId}
               className="truncate"
               style={
-                inherited
+                inherited || site?.unreadable
                   ? undefined
                   : {
                       fontFamily: preset?.stack ?? fontFamilyCss(value.family),

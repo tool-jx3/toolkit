@@ -293,6 +293,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('sotsotssi/loading-maker'),
   },
   {
+    id: 'motion-layers',
+    name: '動態圖形編排',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: 'Alex／15 open-source repos for motion design',
+      url: 'https://x.com/alexpursue/status/2135405099866522061',
+    },
+  },
+  {
     id: 'bg-motion',
     name: '動態背景產生器',
     group: 'G2',
@@ -756,6 +766,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'KIIN／ワールドマップ制作スタジオ', url: 'https://kiin.booth.pm/' },
   },
   {
+    id: 'terrain-block',
+    name: '立體地形沙盤',
+    group: 'G10',
+    status: 'live',
+    inspiration: { name: 'Piers Cowburn／Topography', url: 'https://typo.toys/topography' },
+  },
+  {
     id: 'tile-map',
     name: '圖塊地圖編輯器',
     group: 'G10',
@@ -922,6 +939,16 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G4',
     status: 'live',
     inspiration: github('z00mggwp/obs-overlay-wizard'),
+  },
+  {
+    id: 'countdown-clock',
+    name: '直播倒數時鐘',
+    group: 'G4',
+    status: 'live',
+    inspiration: {
+      name: 'Katanari／年越しカウントダウン時計',
+      url: 'https://katanari-art.com/guide/countdown',
+    },
   },
   {
     id: 'puzzle-sheet',
@@ -1820,6 +1847,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: {
       name: 'りぜ／翻開魔法書的動畫',
       url: 'https://x.com/rize2296/status/2099084903916982538',
+    },
+  },
+  {
+    id: 'cute-frame',
+    name: '可愛相框',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'Kawaii Deco LAB／透過PNGフレーム素材',
+      url: 'https://photorom.booth.pm/items/9172675',
     },
   },
 ];
