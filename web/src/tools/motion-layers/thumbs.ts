@@ -1,4 +1,4 @@
-/** 出場、退場、一直動、範例的示範小圖 */
+/** 登場、退場、一直動、範例的示範小圖 */
 import { type Layer, type MotionDoc, newLayer } from './model';
 import { type OutlineId, outlineOf } from './outlines';
 import { type Preset, presetDoc } from './presets';

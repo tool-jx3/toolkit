@@ -106,7 +106,7 @@ export const PRESETS: readonly Preset[] = [
       inKind: 'left',
       inEase: 'out',
       inSeconds: 0.5,
-      cascade: 0.035,
+      cascade: 0.04,
       outKind: 'left',
       lineColor: '#14121f',
       paint: 'both',

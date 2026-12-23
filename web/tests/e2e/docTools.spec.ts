@@ -155,6 +155,7 @@ const CASES: Case[] = [
   { id: 'status-stacks', tab: '樣子', label: '標題', canvas: 'stacks-canvas' },
   { id: 'skill-chain', tab: '屬性', label: '標題', canvas: 'chain-canvas' },
   { id: 'chibi-sticker', tab: '角色', label: '角色的名字', canvas: 'chibi-canvas' },
+  { id: 'motion-layers', tab: '圖層', label: '寫什麼' },
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
 ];
 

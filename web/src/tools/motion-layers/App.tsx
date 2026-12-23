@@ -1,4 +1,4 @@
-/** 動態圖形編排：一層一層排出場、動作、變化與退場，存成透明的動圖。規格：docs/refactor/specs/motion-layers.md */
+/** 動態圖形編排：一層一層排登場、動作、變化與退場，存成透明的動圖。規格：docs/refactor/specs/motion-layers.md */
 import {
   Clapperboard,
   Copy,
@@ -134,6 +134,11 @@ const KIND_ICON: Record<Kind, ReactNode> = {
   lottie: <Clapperboard />,
 };
 const nameOf = (l: Layer) => layerName(l, outlineLabel(l.shape), emblemName(l.emblem));
+/** 剛打開、換範例時先選最前面的文字：最常改的就是字 */
+const firstPick = (): string | null => {
+  const { layers } = tool.now();
+  return (layers.findLast((l) => l.kind === 'text') ?? layers.at(-1))?.id ?? null;
+};
 const SPARE = newLayer('shape', '', 1);
 const COLORS = [256, 128, 64, 0] as const;
 
@@ -317,7 +322,7 @@ function LayerEditor({
           { value: 'content', label: '內容', content: <ContentPart l={l} b={b} /> },
           {
             value: 'in',
-            label: '出場',
+            label: '登場',
             content: <EntryPart side="in" l={l} b={b} duration={duration} />,
           },
           { value: 'move', label: '動作', content: <MovePart l={l} b={b} /> },
@@ -498,7 +503,7 @@ function ContentPart({ l, b }: { l: Layer; b: Bound }) {
                 label={l.arrange === 'nest' ? '差多少' : '間隔'}
                 hint={l.arrange === 'nest' ? undefined : '自己大小的百分比。'}
                 min={0}
-                max={1000}
+                max={l.arrange === 'random' || l.gap > 1000 ? 5000 : 1000}
                 step={5}
                 unit="%"
                 {...b.on('gap')}
@@ -599,7 +604,7 @@ function EntryPart({
   const many = l.kind === 'text' ? l.unit !== 'all' : l.copies > 1;
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <Section title={isIn ? '出場' : '退場'} fixed>
+      <Section title={isIn ? '登場' : '退場'} fixed>
         {isIn ? (
           <F.Slide
             label="幾秒出現"
@@ -663,7 +668,7 @@ function EntryPart({
           </>
         )}
         <EffectGrid<EntryId>
-          aria-label={isIn ? '出場' : '退場'}
+          aria-label={isIn ? '登場' : '退場'}
           items={isIn ? IN_ITEMS : OUT_ITEMS}
           value={kind}
           onValueChange={(v) => v && b.put(isIn ? 'inKind' : 'outKind', v)}
@@ -1091,7 +1096,7 @@ function Handles({
 
 export function App() {
   const d = useDeferredValue(tool.use((v) => v));
-  const [sel, setSel] = useState<string | null>(() => tool.now().layers.at(-1)?.id ?? null);
+  const [sel, setSel] = useState<string | null>(() => firstPick());
   const [tab, setTab] = useState('preset');
   useAssetCleanup(tool, assets, assetIds);
   const { bitmaps } = useAssetBitmaps(
@@ -1164,7 +1169,7 @@ export function App() {
       usage={S.usage}
       shortcuts={shortcuts}
       {...files}
-      onReset={() => setSel(tool.now().layers.at(-1)?.id ?? null)}
+      onReset={() => setSel(firstPick())}
       settings={
         <Tabs
           aria-label="設定分類"
@@ -1177,7 +1182,7 @@ export function App() {
               content: (
                 <PresetTab
                   onApplied={() => {
-                    setSel(tool.now().layers.at(-1)?.id ?? null);
+                    setSel(firstPick());
                     playback.onRestart();
                   }}
                 />
@@ -1223,6 +1228,8 @@ export function App() {
             testId="motion-canvas"
             surface="plain"
             defaultBackground={{ kind: 'dark' }}
+            /* 矮的螢幕把畫面縮小一點，時間表才看得到 */
+            maxViewportHeight="clamp(16rem, calc(100dvh - 27rem), 560px)"
           >
             <Handles d={d} boxAt={scene.boxAt} playback={playback} sel={sel} setSel={pick} />
           </PictureMotionStage>
@@ -1245,7 +1252,7 @@ export function App() {
             gesture={tool.gesture}
           />
           <p className="m-0 text-xs text-muted">
-            暫停時可以在預覽上拖曳圖層。時間表的綠色是出場、黃色是退場、紫色是中途變化。
+            暫停時可以在預覽上拖曳圖層。時間表的綠色是登場、黃色是退場、紫色是中途變化。
           </p>
         </div>
       }

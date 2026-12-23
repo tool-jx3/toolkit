@@ -327,7 +327,7 @@ function readLayer(raw: unknown, i: number, duration: number): Layer {
     dash: tenth(r.dash, f.dash, 0, 60),
     copies: asInt(r.copies, f.copies, 1, MAX_COPIES),
     arrange: asOneOf(r.arrange, ARRANGES, f.arrange),
-    gap: asInt(r.gap, f.gap, 0, 1000),
+    gap: asInt(r.gap, f.gap, 0, 5000),
     face: asBool(r.face, f.face),
     start,
     end: secs(r.end, duration, start + 0.1, duration),
@@ -371,9 +371,9 @@ export function normalize(raw: unknown): MotionDoc {
     backOn: asBool(d.backOn, EMPTY.backOn),
     back: asHex(d.back, EMPTY.back),
     seed: asInt(d.seed, EMPTY.seed, 1, 99999),
-    layers: layers
-      ? layers.slice(0, MAX_LAYERS).map((l, i) => readLayer(l, i, duration))
-      : firstLayers(duration),
+    layers: (layers ?? firstLayers(duration))
+      .slice(0, MAX_LAYERS)
+      .map((l, i) => readLayer(l, i, duration)),
   };
 }
 /** 第一次打開時的樣子：地點字卡 */

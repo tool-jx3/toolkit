@@ -293,6 +293,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('sotsotssi/loading-maker'),
   },
   {
+    id: 'motion-layers',
+    name: '動態圖形編排',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: 'Alex／15 open-source repos for motion design',
+      url: 'https://x.com/alexpursue/status/2135405099866522061',
+    },
+  },
+  {
     id: 'bg-motion',
     name: '動態背景產生器',
     group: 'G2',

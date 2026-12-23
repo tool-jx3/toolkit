@@ -103,6 +103,7 @@ import {
   Laugh,
   Layers,
   Layers2,
+  LayersPlus,
   LayoutDashboard,
   LayoutGrid,
   Library,
@@ -360,6 +361,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'apng-wipe': Blend,
   'bg-motion': Waves,
   'loading-maker': Loader,
+  'motion-layers': LayersPlus,
   'screenshot-fx': ScanSearch,
   'char-cutin': Drama,
   /* G3 立繪工作台 */
