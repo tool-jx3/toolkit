@@ -85,7 +85,7 @@ export const PRESET: Record<
     dim: 40,
     air: 'petals',
     pick: 0,
-    fade: true,
+    fade: false,
   },
   over: {
     head: 'GAME OVER',
@@ -98,7 +98,7 @@ export const PRESET: Record<
     dim: 55,
     air: 'embers',
     pick: 1,
-    fade: true,
+    fade: false,
   },
 };
 export const applyPreset = (d: TitleDoc, kind: Kind): void => {
