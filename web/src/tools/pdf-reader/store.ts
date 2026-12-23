@@ -4,9 +4,9 @@
  * - useReader：這次開頁的 PDF（不存：PDF、每頁單獨的分欄都只在這一頁的記憶體裡）。
  */
 import { create } from 'zustand';
+import type { ColumnMode } from '@/core/pdf/reading/columns';
+import type { Sheet } from '@/core/pdf/reading/runs';
 import { asBool, asNumber, asOneOf, asRecord, createToolStore } from '@/core/storage';
-import type { ColumnMode } from './columns';
-import type { Sheet } from './runs';
 
 export const TOOL_ID = 'pdf-reader';
 

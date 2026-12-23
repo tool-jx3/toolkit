@@ -100,6 +100,7 @@
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
+[CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
@@ -121,7 +122,7 @@
 [マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 與
 [Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 與
 [愛のむきだし](https://kodamasa.booth.pm/items/9429629) 與
-[Anirudh Pareek](https://letterfield.site) 等人製作的網頁小工具與開源專案為靈感來源的 255 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[Anirudh Pareek](https://letterfield.site) 等人製作的網頁小工具與開源專案為靈感來源的 256 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -339,6 +340,7 @@
 | [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | 角色去問神明、找算命師時按一下就有結果：擲筊（連續三次聖筊會幫忙數）、三枚銅錢起卦的六十四卦（變爻與之後的卦）、盧恩符文一到五顆；附給劇情用的白話意思，也能指定結果，做成圖給玩家看 |
 | [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | 喬團不用註冊：列出可以的日期與時段，傳一個連結給玩家勾可以、也許、不行，玩家把拿到的一段文字貼回群組，整段貼進來就算出哪天人最齊；可以標「少了他不開團」，畫成熱度表。沒有伺服器，資料只在那段文字裡 |
 | [扁平風頭像](https://tool-jx3.github.io/toolkit/tools/flat-avatar/) | 選零件組成一張沒有線稿的扁平風圓形頭像：大眼睛、網點漸層、貼紙白邊；臉、眼睛、嘴、瀏海、後髮、帽子、獸耳與角、眼鏡與面具、耳環、衣服、翅膀與尾巴、手勢、貼圖加起來三百多種，12 組配色、每個顏色都能改，可以拖曳構圖、放貼圖與自己的圖、隨機抽，存成透明的 PNG 或 SVG |
+| [劇本主持台](https://tool-jx3.github.io/toolkit/tools/scenario-desk/) | 寫劇本、主持時邊讀邊送：頁面分層與流程圖，富文字、注音、表格、圖片，全文搜尋與取代；要唸給玩家的段落做成卡片，按一下就複製到 CCFOLIA 貼上，或用 Webhook 直接送到 Discord，送過的打勾；能匯入 PDF、Word、網頁與文字檔，匯出 CCFOLIA 劇本文字、網頁、PDF 與備份 |
 | [跑團藏書](https://tool-jx3.github.io/toolkit/tools/book-shelf/) | 規則書、擴充、劇本與小說漫畫的書架：打書名或 ISBN 就知道有沒有買過、買在哪裡，用鏡頭掃條碼一本接一本加，也能一次加整套或貼上試算表；列出系列缺哪幾集、想買的清單、借給誰、買了兩次的；篩選好的書單可以用連結分享（不含價格與備註），匯出書架圖與 CSV |
 | [變身演出](https://tool-jx3.github.io/toolkit/tools/henshin/) | 魔法少女的變身橋段：放進立繪，象徵發光、剪影轉圈纏上緞帶、分三次由下往上現身，最後定格亮出稱號與名字；四種背景（可以透明）、15 種象徵，沒有立繪時用內建的小人，匯出 WebP、APNG、GIF |
 | [變身寶石](https://tool-jx3.github.io/toolkit/tools/magic-gem/) | 魔法少女的變身寶石：七種形狀、六種外框、四種金屬與 15 種象徵；「混濁」由 0 到 100% 慢慢染黑、裂開，自動做成好幾階的差分圖，連同狀態條複製成 CCFOLIA 棋子；也可以隨機抽一顆，做成 1:1 的頭像（五種背景） |
@@ -636,6 +638,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `divination` | [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | （本站原創） |
 | `time-poll` | [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | （本站原創） |
 | `flat-avatar` | [扁平風頭像](https://tool-jx3.github.io/toolkit/tools/flat-avatar/) | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（只參考畫風） |
+| `scenario-desk` | [劇本主持台](https://tool-jx3.github.io/toolkit/tools/scenario-desk/) | [CuEdit](https://usuitouge.booth.pm/items/9269233) |
 | `book-shelf` | [跑團藏書](https://tool-jx3.github.io/toolkit/tools/book-shelf/) | [書島 BookIsle](https://book-isle.com/) |
 | `henshin` | [變身演出](https://tool-jx3.github.io/toolkit/tools/henshin/) | （本站原創） |
 | `magic-gem` | [變身寶石](https://tool-jx3.github.io/toolkit/tools/magic-gem/) | （本站原創） |

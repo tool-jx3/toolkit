@@ -1,6 +1,6 @@
 /**
  * 行 → 段落：同一段的行接起來（跨欄、跨頁也接），並記住每一行在段落文字裡的位置，
- * 頁面上點的、選的才能換回文字。判斷的方法與門檻參考原作（MIT，見 UPSTREAM_LICENSE）。
+ * 頁面上點的、選的才能換回文字。判斷的方法與門檻參考原作（MIT，見 tools/pdf-reader/UPSTREAM_LICENSE）。
  */
 import { LATIN_END, LATIN_START, type Line, type PageLayout, quantile } from './columns';
 

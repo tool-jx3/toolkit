@@ -1,9 +1,9 @@
 /** 設定欄（PDF、分欄、文字、顯示、使用前請注意）與頁首「說明」的內容 */
 import { FolderOpen } from 'lucide-react';
 import { pickFiles } from '@/core/files';
+import type { ColumnMode } from '@/core/pdf/reading/columns';
 import { Button, Field, Notice, Section, Segmented, Slider, Toggle } from '@/ui';
 import { openFile } from './actions';
-import type { ColumnMode } from './columns';
 import { PDF_ACCEPT } from './Reader';
 import { MODES, RANGES, type Settings, useSettings } from './store';
 import { S } from './strings';
