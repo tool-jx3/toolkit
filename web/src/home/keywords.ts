@@ -279,6 +279,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'witch-barrier':
     '魔法少女 小圓 迷宮 剪貼 詭異 場景 collage labyrinth 夢境 恐怖 背景圖 前景圖 圖層 拖曳',
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
+  'slash-logo':
+    'logo 標題 片名 標誌 標準字 劇本標題 團名 斜體 斜切 漸層 切字 svg 向量 透明 タイトルロゴ ロゴメーカー ロゴ title logo maker 登場動畫 去背',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
   'anime-fx':
     '愛心 心 星星 特效 粒子 爆開 煙火 心動 告白 失戀 心碎 好感度 音符 驚嘆號 生氣 閃光 素材 普普 色塊 手繪 爆炸 煙霧 煙 水花 液體 黏液 毒霧 血 轉場 漫符 情緒 表情 怒筋 青筋 冷汗 流汗 燈泡 靈光 睡覺 zzz 臉紅 哭 眼淚 頭暈 靈魂出竅 閃亮 星芒 集中線 速度線 爆炸框 狀聲詞 碎裂 buff debuff 補血 恢復 升級 防護罩 結界 鬥氣 結冰 中毒 落雷 鎖鏈 眼睛 觸手 裂縫 催眠 手印 恐怖 克蘇魯 particle effect heart pop smoke splash liquid エフェクト ハート ポップ 煙 連番 png キラキラ トランジション',
