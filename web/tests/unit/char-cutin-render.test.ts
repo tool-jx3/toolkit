@@ -68,8 +68,17 @@ describe.runIf(nc)('畫出來', () => {
   const img = portrait();
   const bitmaps = new Map([['img1', img as unknown as ImageBitmap]]);
 
-  it('六種型：停留時有畫、空白時全透明；背景色鋪在最下面', () => {
-    for (const kind of ['strike', 'glide', 'gaze', 'lift', 'impact', 'versus'] as const) {
+  it('八種型：停留時有畫、空白時全透明；背景色鋪在最下面', () => {
+    for (const kind of [
+      'strike',
+      'glide',
+      'gaze',
+      'lift',
+      'impact',
+      'versus',
+      'bolt',
+      'rip',
+    ] as const) {
       const d = docWith(kind);
       const shot = shotOf(d, d.actors[0], bitmaps);
       const c = nc?.createCanvas(320, 180) as Pic;

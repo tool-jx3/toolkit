@@ -1,5 +1,5 @@
 /** 變身寶石：外形、框、混濁的階段。規格：docs/refactor/specs/magic-gem.md */
-import { ClipboardCopy } from 'lucide-react';
+import { ClipboardCopy, Dices } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { copyText } from '@/core/files';
 import { charmOptions, METAL_LABEL, METALS } from '@/core/vector/charms';
@@ -7,9 +7,18 @@ import { Button, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { useToast } from '@/ui/Toast';
-import { gemPicture, stagesPicture } from './art';
-import { BACKS, CUTS, FRAMES, stageLevels, tool } from './model';
-import { BACK_LABEL, CUT_LABEL, ccfoliaGem, FRAME_LABEL, faceLabel, gaugeName, S } from './strings';
+import { avatarPicture, gemPicture, stagesPicture } from './art';
+import { BACKS, CUTS, drawGem, FRAMES, SCENES, stageLevels, tool } from './model';
+import {
+  BACK_LABEL,
+  CUT_LABEL,
+  ccfoliaGem,
+  FRAME_LABEL,
+  faceLabel,
+  gaugeName,
+  S,
+  SCENE_LABEL,
+} from './strings';
 
 const F = createDocFields(tool);
 
@@ -17,6 +26,18 @@ function StoneTab() {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="寶石" persistKey="magic-gem:stone">
+        <Button
+          variant="primary"
+          icon={<Dices />}
+          data-testid="gem-draw"
+          onClick={() =>
+            tool.edit((d) => {
+              Object.assign(d, drawGem(Math.floor(Math.random() * 1e9)));
+            })
+          }
+        >
+          隨機抽一顆
+        </Button>
         <F.Text label="名字" maxLength={24} {...F.on('name')} />
         <F.Seg
           label="形狀"
@@ -60,6 +81,20 @@ function StoneTab() {
         />
       </Section>
     </div>
+  );
+}
+function AvatarTab() {
+  return (
+    <Section title="頭像" persistKey="magic-gem:avatar">
+      <F.Seg
+        label="背景"
+        columns={3}
+        {...F.on('scene')}
+        options={SCENES.map((v) => ({ value: v, label: SCENE_LABEL[v] }))}
+      />
+      <F.Switch label="圓形的金屬框" {...F.on('ring')} />
+      <F.Switch label="寫名字" {...F.on('label')} />
+    </Section>
   );
 }
 function TaintTab() {
@@ -107,6 +142,7 @@ export function App() {
   const views = useMemo(
     () => [
       { value: 'now', label: '現在', picture: () => gemPicture(d, d.taint) },
+      { value: 'avatar', label: '頭像', picture: () => avatarPicture(d) },
       { value: 'stages', label: '每一階', picture: () => stagesPicture(d) },
     ],
     [d],
@@ -121,6 +157,7 @@ export function App() {
       usage={S.usage}
       tabs={[
         { value: 'stone', label: '寶石', content: <StoneTab /> },
+        { value: 'avatar', label: '頭像', content: <AvatarTab /> },
         { value: 'taint', label: '混濁', content: <TaintTab /> },
       ]}
       views={views}

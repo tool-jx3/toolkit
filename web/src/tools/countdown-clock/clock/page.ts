@@ -10,7 +10,7 @@ import { ADDRESS_WORDS, CHANNEL } from './words';
 
 const CSS =
   'html,body{margin:0;overflow:hidden;background:transparent}canvas{display:block;width:100vw;height:100vh}' +
-  '.note{margin:20px;padding:16px 20px;border-radius:10px;background:#1d1c22;color:#f1eef6;font:500 18px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}';
+  '.note{margin:20px;padding:16px 20px;border-radius:10px;background:#101318;color:#e9edf2;font:500 18px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}';
 
 let stop: (() => void) | null = null;
 const added: Element[] = [];

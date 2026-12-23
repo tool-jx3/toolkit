@@ -7,17 +7,17 @@ import { LIMITS } from './spec';
 import { CHANNEL, PANEL } from './words';
 
 const CSS = `
-html{background:#1d1c22;color:#f1eef6;font:500 15px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+html{background:#101318;color:#e9edf2;font:500 15px/1.6 "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
 body{margin:0;padding:14px;display:grid;gap:14px;max-width:420px}
 h1,h2,p{margin:0}h1{font-size:17px}h2{font-size:15px}
-section{display:grid;gap:8px;padding:12px;border-radius:10px;background:#292730}
+section{display:grid;gap:8px;padding:12px;border-radius:10px;background:#191d23}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button{font:inherit;color:inherit;padding:6px 14px;min-height:40px;border-radius:8px;border:1px solid #77728a;background:#36333f;cursor:pointer}
-button:hover{background:#433f4e}button:disabled{opacity:.45;cursor:default}
-button:focus-visible{outline:3px solid #b9a5ff;outline-offset:2px}
-.back{background:#6d4fd6;border-color:#a18cf0}.back:hover{background:#7a5ce3}
+button{font:inherit;color:inherit;padding:6px 14px;min-height:40px;border-radius:8px;border:1px solid #747e8c;background:#22272f;cursor:pointer}
+button:hover{background:#2d343e}button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid #b5d3f6;outline-offset:2px}
+.back{background:#8cb8ea;border-color:#8cb8ea;color:#0d1a29}.back:hover{background:#a9cbf2}
 .time{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
-.note{color:#c5bfd2;font-size:13px}.on{color:#ff9d92}
+.note{color:#a3acb8;font-size:13px}.on{color:#f2877e}
 .early{min-width:3.5em;text-align:center;font-weight:700}
 `;
 

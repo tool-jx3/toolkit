@@ -44,12 +44,14 @@
 [SkyTNT](https://github.com/SkyTNT) 與
 [crobi](https://github.com/crobi) 與
 [kanamori](https://kawaii-moji.com/kao-studio/) 與
+[Alex](https://x.com/alexpursue/status/2135405099866522061) 與
 [TEXTSCENE](https://textscene.netlify.app/) 與
 [롤20세팅](https://trpgdata.tistory.com/35) 與
 [kozakdenys](https://github.com/kozakdenys) 與
 [sonata9x](https://github.com/sonata9x) 與
 [visjs](https://github.com/visjs) 與
 [remvze](https://github.com/remvze) 與
+[Piers Cowburn](https://typo.toys/topography) 與
 [deukrezia](https://github.com/deukrezia) 與
 [Sly Flourish](https://github.com/mshea) 與
 [Nuts-ABCd](https://github.com/Nuts-ABCd) 與
@@ -58,7 +60,6 @@
 [Tetoriapot](https://github.com/Tetoriapot) 與
 [chirorutyoco](https://github.com/chirorutyoco) 與
 [mkapornaky](https://github.com/mkapornaky) 與
-[Midori Tatsuta](https://x.com/midori_tatsuta) 與
 [z00mggwp](https://github.com/z00mggwp) 與
 [Katanari](https://katanari-art.com/guide/countdown) 與
 [monitacodes](https://github.com/monitacodes) 與
@@ -106,7 +107,18 @@
 [SyxP](https://github.com/SyxP) 與
 [RoRoCrate](https://github.com/RoRoCrate) 與
 [Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 與
-[ビブリオPDF](https://10to.sub.jp/tool/biblio/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
+[legions-developer](https://github.com/legions-developer) 與
+[finktheartist](https://github.com/finktheartist) 與
+[Yukihiro](https://hatsugen-matome-maker.yukihiro.work/) 與
+[Hyde](https://hydeylab.com/tools/panel-opener/) 與
+[カップ](https://axcupsoup.com/tools/sothos) 與
+[CSea](https://12move-pattern.cinnamon-studio.workers.dev) 與
+[7M](https://sort.7m.plus/) 與
+[nna66475-tech](https://github.com/nna66475-tech) 與
+[11H](https://milk-tools.com/mulberry/about) 與
+[マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 與
+[Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -148,7 +160,7 @@
 | `obs-tachie` | Discord 通話立繪產生器 | [max-enterme/obs-tachie-generator](https://github.com/max-enterme/obs-tachie-generator) | `b8a22a1` |
 | `ccfolia-cropper` | 立繪裁切器 | [kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（MIT；2026-12 的臉部對齊） | `b8a22a1`（portrait-cutter 沒有舊版，參考的原作 commit `c198848`） |
 | `icon-maker` | 簡易頭像產生器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`kantan-icon-maker`） | `b8a22a1` |
-| `variant-manager` | 角色差分管理器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`chara-sabun-kanri-tool`） | `b8a22a1` |
+| `variant-manager` | 角色差分管理器 | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`chara-sabun-kanri-tool`）；同位置裁切的功能參考 [みそシル／ぴたっとクロップ](https://misosiru714.github.io/pitatto-crop/)（未授權，只參考功能） | `b8a22a1` |
 | `color-palette` | 角色配色條產生器 | [sotsotssi/CharColorPalette](https://github.com/sotsotssi/CharColorPalette)、[saturn97v/Color-shelf](https://github.com/saturn97v/Color-shelf)（캐릭터 컬러 정리함，色票櫃的功能參考；2026-11-15 加了 All rights reserved 的作者條款）、[dearmysn1p3r/Colorpalettecard_Maker](https://github.com/dearmysn1p3r/Colorpalettecard_Maker)（配色卡的功能參考，未授權） | `b8a22a1` |
 | `typewriter` | 打字機動畫產生器 | [sotsotssi/Typewriter-apng](https://github.com/sotsotssi/Typewriter-apng) | `b8a22a1` |
 | `height-board` | 立繪身高比較板 | [woolwag3338/character-height-board](https://github.com/woolwag3338/character-height-board) | `b8a22a1` |
@@ -230,8 +242,10 @@
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
 | `kaomoji` | 顏文字製作器 | [kanamori／かわいい顔文字メーカー（Kao Studio）](https://kawaii-moji.com/kao-studio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `text-deco` | 文字裝飾產生器 | [kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
+| `motion-layers` | 動態圖形編排 | [Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（一則介紹 15 個動畫開源庫的貼文；只參考這些庫有哪些功能，程式、圖形與範例都是本站自己做的）；播放 Lottie 檔用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT，從 npm 打包） | —（新收錄，沒有舊版） |
 | `roll20-import` | Roll20 角色卡匯入 | [롤20세팅／탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（CC BY-NC，改自 kibkibe/roll20-api-scripts；只參考功能）、[Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT；角色卡的屬性名稱與預設值） | —（新收錄，沒有舊版） |
 | `pdf-reader` | PDF 分欄閱讀器 | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader)（MIT） | —（新收錄，沒有舊版） |
+| `terrain-block` | 立體地形沙盤 | [Piers Cowburn／Topography](https://typo.toys/topography)（未授權；只參考功能，算法、模型、配色與範本都是本站自己做的） | —（新收錄，沒有舊版） |
 | `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
 | `table-buttons` | 隨機表按鈕產生器 | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做） | —（新收錄，沒有舊版） |
@@ -363,6 +377,18 @@
 | `chibi-sticker` | Q 版貼圖 | [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（作者的二次創作圖，未授權；只參考粗線平塗的畫風，角色與零件都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
+| `chart-maker` | 動態圖表產生器 | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT） | —（新收錄，沒有舊版） |
+| `pixel-moves` | 像素招式 | [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`） | —（新收錄，沒有舊版） |
+| `quote-wall` | 語錄拼貼圖 | [Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
+| `panel-reveal` | 格子揭圖 | [Hyde／HydeyTools](https://hydeylab.com/tools/panel-opener/)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
+| `house-listing` | 架空租屋網 | [カップ／SOTHOS](https://axcupsoup.com/tools/sothos)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
+| `number-crest` | 數字家紋 | [CSea／十二手紋](https://12move-pattern.cinnamon-studio.workers.dev)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
+| `sort-reveal` | 排序演出 | [7M／SORT](https://sort.7m.plus/)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
+| `pc-roster` | 角色名冊 | [nna66475-tech／探索者一覽](https://nna66475-tech.github.io/1126/)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
+| `magic-school` | 魔法學院入學測驗 | [11H／マルベリー魔法学院](https://milk-tools.com/mulberry/about)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
+| `holo-card` | 角色閃卡 | [マメーオフィス／推しトレカメーカー](https://mamead.mameoffice.com/games/oshi-card)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
+| `spell-book` | 翻開的魔法書 | [りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
+| `cute-frame` | 可愛相框 | [Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（可商用、不可重新散布；只參考題材與尺寸，圖案都是本站自己畫的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -569,7 +595,13 @@
 
 `flat-avatar`（扁平風頭像，2026-12-23，使用者貼了一則貼文說「可以加入繪製像是這類型頭像的功能嗎」）：畫風參考 [구르미 的「아스트랄 파티풍 스타트 포인트」](https://x.com/cloudy_1126/status/2135300561276727649)（9 張圖，作者寫明可以自由使用、不可重新散布）——沒有線稿的色塊、大眼睛與直的橢圓瞳孔、網點漸層、貼紙白邊、圓框。原作的圖沒有收進本站，也沒有照著描；所有零件、範例的人物與配色都是本站自己畫的，程式用本站的共用元件寫。
 
+`cute-frame`（可愛相框，2026-12-23，使用者貼了一則素材的貼文）：題材與尺寸參考 [Kawaii Deco LAB 的「かわいい透過PNGフレーム素材」](https://photorom.booth.pm/items/9172675)（[介紹的貼文](https://x.com/st_photo_02/status/2135261805089865993)；付費的 20 張透明相框，可以商用、不可重新散布，加工過的也不行）。只看過公開的示範圖，沒有購買，圖沒有收進本站，也沒有照著描；圖案、邊線、角落、範本與配色都是本站自己畫的，由程式照尺寸排出來。
+
+`terrain-block`（立體地形沙盤，2026-12-23，使用者貼了一則 X 貼文）：功能參考 Piers Cowburn 的 [Topography](https://typo.toys/topography)（未授權）。地形的算法、切層、著色、樹與房子和地標的模型、配色、範本、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
+
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
+
+`motion-layers`（動態圖形編排，2026-12-23，使用者貼了一則貼文的連結）：[Alex 的貼文](https://x.com/alexpursue/status/2135405099866522061)介紹 15 個動畫開源庫，本站參考這些庫做得到的事（圖層、關鍵影格、變形、描線、流動的光），做成不用寫程式的工具；程式、圖形與範例都是本站自己做的，沒有收進它們的程式或素材。例外是播放 Lottie 檔的 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT），從 npm 打包，授權全文在 `assets/build/THIRD_PARTY_NOTICES.md`。各庫的授權與參考了什麼列在 [docs/refactor/specs/motion-layers.md](docs/refactor/specs/motion-layers.md) 第 0 節。
 
 `book-shelf`（跑團藏書，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[書島 BookIsle](https://book-isle.com/)（snowzai）沒有授權條款，只參考 about 頁列的功能（買書前查重複、多個平台放在一起、系列缺集、掃條碼、待購清單、分享書單），沒有看它的程式，介面、文字與範例都是本站做的。用 ISBN 查書名時由瀏覽器直接問 [Open Library](https://openlibrary.org/developers/api)（Internet Archive）；查館藏是連到[全國圖書書目資訊網](https://nbinet.ncl.edu.tw/)。條碼的讀法照 EAN-13 的公開規格自己寫。
 
@@ -680,6 +712,12 @@
 規模太大、而且原站持續更新，合輯不收副本也不重寫：2026-10-29 起首頁的「其他網站」直接連到
 `https://azgaar.github.io/Fantasy-Map-Generator/`（原站只有英文介面）。
 
+## pixel-grove：像素動畫素材庫（連到原站）
+
+[goemon-labs/pixel-grove](https://github.com/goemon-labs/pixel-grove)（CC0 1.0，[@Goemon_Tokyo](https://x.com/Goemon_Tokyo)）有四千種會動的像素圖，
+每一種五種畫風，原站可以搜尋（日文、英文）並存成 PNG、GIF、SVG、精靈圖。全部收進來要一百多 MB，會讓 repo 大一倍以上，所以合輯不收圖檔：
+2026-12-23 起首頁的「其他網站」直接連到 `https://goemon-labs.github.io/pixel-grove/`。
+
 ## text-fx：文字演出產生器（無塵室開發）
 
 `text-fx` 不是收錄的工具，程式是本 repo 自己寫的（MIT，見根目錄 [LICENSE](LICENSE)；原本是獨立的單頁程式，已移植到新框架 `web/`，
@@ -706,9 +744,15 @@
 
 `roll20-import`（Roll20 角色卡匯入，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（롤20세팅／@TrpgData）改自 [kibkibe/roll20-api-scripts](https://github.com/kibkibe/roll20-api-scripts) 的 magicalogia_install_magic，兩者都是 CC BY-NC，只參考功能（試算表填好的數值用一段指令寫進選取棋子的角色卡）；試算表、指令碼、文字都自己寫。角色卡的屬性名稱與繁中卡的預設值取自 [Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT，2026-12-23 的版本，授權全文在 `web/src/tools/roll20-import/UPSTREAM_LICENSE`）。`!setattr` 的寫法照 [Roll20/roll20-api-scripts](https://github.com/Roll20/roll20-api-scripts) 的 ChatSetAttr 說明。
 
+`chart-maker`（動態圖表產生器，2026-12-23，使用者貼了一則列出介面元件庫的貼文）：[legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（commit `4c2dd7c`，MIT）。參考圖表的種類、長條依序長出來的先後、填色的花樣與曲線的種類。[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（Arc UI，commit `869eddf`，MIT）。參考方格圖的分配、區塊圖的排法、推開重疊的標籤與前後對照圖。原作是網頁元件，本站用自己的向量圖元重寫；長條競賽、「真正的數字」、風格與範例是本站自己做的。貼文裡的其他網站只看過，沒有使用（見規格第 0 節）。
+
 `chibi-sticker`（Q 版貼圖，2026-12-23，使用者貼了一則貼文說「可以也仿照這個風格做工具嗎」）：畫風參考 [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（一張圖，《魔法少女的魔女審判》的二次創作，沒有授權條款）——一樣粗的黑色輪廓線、平塗、大圓眼配上下兩色的眼珠、淡淡的大片臉紅、貓嘴、近距離的大臉。原圖沒有收進本站，也沒有照著描，沒有做成圖裡的那個角色；所有零件、範例角色、表情範本與配色都是本站自己畫的，程式用本站的共用元件寫。
 
+從 X 上找到的一批（2026-12-23，使用者看過清單後說「都做」）：`quote-wall`、`panel-reveal`、`house-listing`、`number-crest`、`sort-reveal`、`pc-roster`、`magic-school`、`holo-card`、`spell-book` 的靈感來源都沒有寫授權條款，只看貼文與網頁上看得到的功能，沒有讀它們的程式；程式、畫法、介面文字、範例（人名、學院、題目、地名、咒文）都是本站自己寫的，沒有收進任何原作的圖。同一批併進現有工具的五項也一樣：`variant-manager` 的同位置裁切參考 [みそシル／ぴたっとクロップ](https://misosiru714.github.io/pitatto-crop/) 的功能；`id-ticket` 的架空條碼、`char-cutin` 的雷裂與撕破、`magic-gem` 的抽選與頭像、`stream-pack` 的魔法少女樣子只參考貼文裡看得到的想法（貼文的網址在各工具的規格）。
+
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
+
+`pixel-moves`（像素招式，2026-12-23，使用者貼了一則貼文指定）改寫自 [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（`ea692c5`，MIT，Copyright (c) 2026 Justin Finkelman；授權全文在 `web/src/tools/pixel-moves/UPSTREAM_LICENSE`）：十四個控制項的動作、時間、色階、像素特效的算法與八位元音效參考原作。本站把每一格累加的狀態改成直接由時間算出來的畫法（才能拖播放列與匯出動圖），文字換成中文點陣字（俐方體 11 號，OFL），內容換成跑團的範例，另外加了編輯、匯出與給玩家的 HTML。原作的文字、展示頁與圖沒有沿用。
 
 ## 艙壁體（TK Bulkhead）：本站自己設計的英文字型
 
@@ -716,6 +760,20 @@
 起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [CLEAR RIVERS](https://www.behance.net/gallery/256230085/CLEAR-RIVERS-FUTURISTIC-FONT)：
 那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗厚、扁寬、轉角斜切」這個類型。
 同一個分頁的俐方體 11 號、縫合像素體是 SIL OFL 1.1，授權全文在 `web/src/core/fonts/files/`。
+
+## 刷痕體（TK Drybrush）：本站自己設計的粗筆刷英文字型
+
+字型選單「本站字型」裡的「刷痕體」（2026-12-23）是本站自己設計的粗筆刷英文字型，MIT 授權：每個字寫成幾筆的骨架（`web/scripts/site-font/brush-glyphs.ts`），刷毛、乾掉的條紋由程式產生（`brush.ts`）。
+起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [ACROSS BEFORE](https://www.behance.net/gallery/253224957/ACROSS-BEFORE-BRUSH-FREE-FONT)：
+那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗筆刷、往右斜、墨快乾掉」這個類型。
+
+## 異形明朝（TK Igyou 1～3）
+
+字型選單「本站字型」與道具卡製作器裡的「異形明朝」（2026-12-23，使用者指定）是月面商店（Mikanixonable）的
+[AI生成フリー漢字フォント「異形明朝」](https://booth.pm/ja/items/4647085)，SIL OFL 1.1，可以改作與再散布。
+原檔只有日文常用漢字與假名，本站補了字：標點、英數、注音與第二、三套缺的繁體字用
+[Noto Serif TC](https://fonts.google.com/noto/specimen/Noto+Serif+TC)（SIL OFL 1.1）；第一套本來就認不得字，缺的字借用原檔裡別的字形。
+因為改過，字型改名為 TK Igyou 1～3，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/igyou.py`，授權全文在 `web/src/core/fonts/files/igyou-*/`。
 
 ## 本 repo 的授權
 

@@ -4,7 +4,14 @@
  * FontPicker 的「本站字型」分頁列的就是這些。選了之後的值和上傳的字型一樣是 `{ source: 'upload', family }`：
  * `ensureFont`、`uploadedFontFile` 認得這些名稱，所以支援上傳字型的工具不用改就能畫、能存進專案檔、能輸出。
  */
-export type SiteFontId = 'bulkhead' | 'cubic-11' | 'fusion-pixel-10';
+export type SiteFontId =
+  | 'bulkhead'
+  | 'cubic-11'
+  | 'drybrush'
+  | 'fusion-pixel-10'
+  | 'igyou-1'
+  | 'igyou-2'
+  | 'igyou-3';
 
 export interface SiteFont {
   id: SiteFontId;
@@ -16,7 +23,16 @@ export interface SiteFont {
   note: string;
   /** 只有英文、數字與符號（中文要接備用字型） */
   latinOnly?: boolean;
+  /**
+   * 選單固定用這句當樣張，只下載含這幾個字的小檔（字型檔很大時用；小檔在 `bundled.ts` 的 `previewUrl`）。
+   * 名稱與樣張用到的字要和 `web/scripts/site-font/igyou.py` 的 `PREVIEW` 一致。
+   */
+  sample?: string;
+  /** 字認不得：介面上的名稱不用這套字型顯示 */
+  unreadable?: boolean;
 }
+
+const IGYOU_SAMPLE = '門後面的人說了什麼？123';
 
 export const SITE_FONTS: Record<SiteFontId, SiteFont> = {
   bulkhead: {
@@ -24,6 +40,13 @@ export const SITE_FONTS: Record<SiteFontId, SiteFont> = {
     family: 'TK Bulkhead',
     label: '艙壁體',
     note: '科幻、機甲風的粗厚英文與數字；中文會用備用字型',
+    latinOnly: true,
+  },
+  drybrush: {
+    id: 'drybrush',
+    family: 'TK Drybrush',
+    label: '刷痕體',
+    note: '粗筆刷、墨快乾掉的英文與數字；大小寫是兩種寫法，中文會用備用字型',
     latinOnly: true,
   },
   'cubic-11': {
@@ -37,6 +60,28 @@ export const SITE_FONTS: Record<SiteFontId, SiteFont> = {
     family: 'Fusion Pixel 10px TC',
     label: '縫合像素體 10px',
     note: '像素字型，含繁體中文',
+  },
+  'igyou-1': {
+    id: 'igyou-1',
+    family: 'TK Igyou 1',
+    label: '異形明朝（認不得）',
+    note: '看起來像漢字，但沒有一個字認得出來；標點與英數正常',
+    sample: IGYOU_SAMPLE,
+    unreadable: true,
+  },
+  'igyou-2': {
+    id: 'igyou-2',
+    family: 'TK Igyou 2',
+    label: '異形明朝（差一點）',
+    note: '乍看是粗明體，細看有些字多一筆、少一筆；讀得懂',
+    sample: IGYOU_SAMPLE,
+  },
+  'igyou-3': {
+    id: 'igyou-3',
+    family: 'TK Igyou 3',
+    label: '異形明朝（細體）',
+    note: '筆畫斷開、錯位的細明體；讀得懂',
+    sample: IGYOU_SAMPLE,
   },
 };
 

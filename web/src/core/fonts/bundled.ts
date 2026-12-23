@@ -14,7 +14,15 @@
  */
 import bulkheadUrl from './files/bulkhead/TKBulkhead.ttf?url';
 import cubic11Url from './files/cubic-11/Cubic_11.woff2?url';
+import drybrushUrl from './files/drybrush/TKDrybrush.ttf?url';
 import fusion10Url from './files/fusion-pixel-10px/fusion-pixel-10px-proportional-tc.woff2?url';
+
+import igyou1PreviewUrl from './files/igyou-1/preview.woff2?url';
+import igyou1Url from './files/igyou-1/TKIgyou1.woff2?url';
+import igyou2PreviewUrl from './files/igyou-2/preview.woff2?url';
+import igyou2Url from './files/igyou-2/TKIgyou2.woff2?url';
+import igyou3PreviewUrl from './files/igyou-3/preview.woff2?url';
+import igyou3Url from './files/igyou-3/TKIgyou3.woff2?url';
 
 import { SITE_FONTS, type SiteFontId } from './site';
 
@@ -28,15 +36,22 @@ export interface BundledFont {
   label: string;
   /** 字型檔的網址（建置後的資產） */
   url: string;
+  /** 只含選單樣張那幾個字的小檔（`SiteFont.sample`） */
+  previewUrl?: string;
   /** 字型檔的大小（位元組） */
   bytes: number;
   /** 像素字型的格子大小（px）：字級是它的整數倍時最清楚；不是像素字型時沒有 */
   gridPx?: number;
+  /** 只有一種粗細的粗字型：要粗體時不要再讓瀏覽器加粗（會糊掉） */
+  heavy?: boolean;
   /** 授權（SPDX） */
   license: string;
   /** 出處 */
   source: string;
 }
+
+/** 月面商店「異形明朝」；補字與改名見 `web/scripts/site-font/igyou.py` */
+const IGYOU_SOURCE = 'https://booth.pm/ja/items/4647085';
 
 export const BUNDLED_FONTS: Record<BundledFontId, BundledFont> = {
   bulkhead: {
@@ -45,6 +60,17 @@ export const BUNDLED_FONTS: Record<BundledFontId, BundledFont> = {
     label: SITE_FONTS.bulkhead.label,
     url: bulkheadUrl,
     bytes: 13_548,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  drybrush: {
+    id: 'drybrush',
+    family: SITE_FONTS.drybrush.family,
+    label: SITE_FONTS.drybrush.label,
+    url: drybrushUrl,
+    bytes: 93_832,
+    heavy: true,
     license: 'MIT',
     source: 'https://github.com/tool-jx3/toolkit',
   },
@@ -67,6 +93,38 @@ export const BUNDLED_FONTS: Record<BundledFontId, BundledFont> = {
     gridPx: 10,
     license: 'OFL-1.1',
     source: 'https://github.com/TakWolf/fusion-pixel-font',
+  },
+  'igyou-1': {
+    id: 'igyou-1',
+    family: SITE_FONTS['igyou-1'].family,
+    label: SITE_FONTS['igyou-1'].label,
+    url: igyou1Url,
+    previewUrl: igyou1PreviewUrl,
+    bytes: 1_409_076,
+    heavy: true,
+    license: 'OFL-1.1',
+    source: IGYOU_SOURCE,
+  },
+  'igyou-2': {
+    id: 'igyou-2',
+    family: SITE_FONTS['igyou-2'].family,
+    label: SITE_FONTS['igyou-2'].label,
+    url: igyou2Url,
+    previewUrl: igyou2PreviewUrl,
+    bytes: 1_879_312,
+    heavy: true,
+    license: 'OFL-1.1',
+    source: IGYOU_SOURCE,
+  },
+  'igyou-3': {
+    id: 'igyou-3',
+    family: SITE_FONTS['igyou-3'].family,
+    label: SITE_FONTS['igyou-3'].label,
+    url: igyou3Url,
+    previewUrl: igyou3PreviewUrl,
+    bytes: 1_817_424,
+    license: 'OFL-1.1',
+    source: IGYOU_SOURCE,
   },
 };
 
@@ -98,8 +156,7 @@ export function loadBundledFont(id: BundledFontId): Promise<boolean> {
     try {
       const face = new FontFace(font.family, `url("${font.url}")`, {
         display: 'swap',
-        /* 只有一種粗細的粗字型：要粗體時不要再讓瀏覽器加粗（會糊掉） */
-        ...(id === 'bulkhead' ? { weight: '100 900' } : {}),
+        ...(font.heavy ? { weight: '100 900' } : {}),
       });
       await face.load();
       document.fonts.add(face);
@@ -111,6 +168,33 @@ export function loadBundledFont(id: BundledFontId): Promise<boolean> {
     }
   })();
   loads.set(id, p);
+  return p;
+}
+
+const previews = new Map<BundledFontId, Promise<string>>();
+
+/**
+ * 選單樣張用的字型：有小檔時只下載小檔，用另一個名稱註冊（不干擾正式的字型）；沒有小檔時載入整套。
+ * 回傳 CSS 的 family 名稱；下載不到時用備用字型顯示。
+ */
+export function loadBundledPreview(id: BundledFontId): Promise<string> {
+  const { family, previewUrl } = BUNDLED_FONTS[id];
+  if (!previewUrl || loaded.has(id)) return loadBundledFont(id).then(() => family);
+  let p = previews.get(id);
+  if (!p) {
+    const alias = `TK Preview ${family}`;
+    p = (async () => {
+      try {
+        const face = new FontFace(alias, `url("${previewUrl}")`, { weight: '100 900' });
+        await face.load();
+        document.fonts.add(face);
+      } catch {
+        previews.delete(id);
+      }
+      return alias;
+    })();
+    previews.set(id, p);
+  }
   return p;
 }
 

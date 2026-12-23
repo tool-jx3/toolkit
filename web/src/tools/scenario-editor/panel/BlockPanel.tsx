@@ -836,7 +836,7 @@ function CommonProps({ blocks }: { blocks: Block[] }) {
                 title={`${r.label}（/${slashCommandsFor(r.mark).join('、/')}）`}
               >
                 <span>{r.label}</span>
-                <span className="text-[10px] text-muted">/{slashCommandsFor(r.mark)[0]}</span>
+                <span className="text-[11px] text-muted">/{slashCommandsFor(r.mark)[0]}</span>
               </button>
             ))}
           </div>
@@ -1007,7 +1007,7 @@ function TextSize() {
                 <b aria-hidden style={{ fontSize: `${Math.min(19, 7 + v * 0.38).toFixed(1)}px` }}>
                   A
                 </b>
-                <small aria-hidden className="text-[10px] text-muted">
+                <small aria-hidden className="text-[11px] text-muted">
                   {v}
                 </small>
               </button>

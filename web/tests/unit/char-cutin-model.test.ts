@@ -56,7 +56,7 @@ describe('cleanDoc', () => {
     expect(cleanDoc([])).toEqual(defaultDoc());
   });
 
-  it('預設：六種型、斬入、重擊字「反擊」、謎之剪影「？？？」、WebP 640 × 360、透明、重複、綠幕的綠', () => {
+  it('預設：八種型、斬入、重擊字「反擊」、謎之剪影「？？？」、WebP 640 × 360、透明、重複、綠幕的綠', () => {
     const d = defaultDoc();
     expect(Object.keys(d.styles)).toEqual([...CUT_KINDS]);
     expect(d.kind).toBe('strike');

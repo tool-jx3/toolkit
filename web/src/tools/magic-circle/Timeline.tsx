@@ -53,7 +53,7 @@ function Ruler({ duration }: { duration: number }) {
   const D = Math.max(0.1, duration);
   const n = D <= 3 ? 6 : D <= 10 ? 10 : 12;
   return (
-    <div className="@container relative h-5 text-[10px] text-muted tabular-nums" aria-hidden>
+    <div className="@container relative h-5 text-[11px] text-muted tabular-nums" aria-hidden>
       {Array.from({ length: n + 1 }, (_, i) => (
         <span
           // biome-ignore lint/suspicious/noArrayIndexKey: 刻度只依位置
@@ -232,10 +232,10 @@ function Tracks({ clock, onSeek }: { clock: PlaybackClock; onSeek: (t: number) =
                 data-bar={el.id}
                 title={S.timeline.bar(round(g.start, 2), round(g.duration, 2))}
                 className={cn(
-                  'absolute top-1 bottom-1 min-w-2 cursor-grab overflow-hidden rounded-[5px] border text-[10px] leading-5 text-white',
+                  'absolute top-1 bottom-1 min-w-2 cursor-grab overflow-hidden rounded-[5px] border text-[11px] leading-5',
                   none
                     ? 'cursor-pointer border-border-strong bg-surface-3 text-muted'
-                    : 'border-accent bg-accent/80',
+                    : 'border-accent bg-accent/80 text-accent-contrast',
                 )}
                 style={{ left: `${g.left}%`, width: `${g.width}%` }}
               >

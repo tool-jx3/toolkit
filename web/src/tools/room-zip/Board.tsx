@@ -170,12 +170,12 @@ function ItemView({
         />
       ) : null}
       {item.text ? (
-        <span className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden p-0.5 text-center text-[10px] leading-tight whitespace-pre-wrap text-[#fff] [text-shadow:0_0_3px_#000]">
+        <span className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden p-0.5 text-center text-[11px] leading-tight whitespace-pre-wrap text-[#fff] [text-shadow:0_0_3px_#000]">
           {item.text}
         </span>
       ) : null}
       {decorations ? (
-        <span className="pointer-events-none absolute top-0 left-0 inline-flex max-w-full items-center gap-0.5 truncate rounded-br-sm bg-[#000000a6] px-1 text-[10px] leading-4 text-[#fff]">
+        <span className="pointer-events-none absolute top-0 left-0 inline-flex max-w-full items-center gap-0.5 truncate rounded-br-sm bg-[#000000a6] px-1 text-[11px] leading-4 text-[#fff]">
           {item.locked ? <Lock className="size-2.5 shrink-0" aria-hidden /> : null}
           {item.label}
           {item.dimmed ? '（CCFOLIA 不顯示）' : ''}
