@@ -1552,6 +1552,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'anime-fx',
+    name: '動畫風特效',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: 'PaRa／アニメ風ハートエフェクト素材',
+      url: 'https://hidfx.booth.pm/items/9319943',
+    },
+  },
+  {
     id: 'mascot-maker',
     name: '契約吉祥物',
     group: 'G3',

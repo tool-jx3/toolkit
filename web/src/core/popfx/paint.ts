@@ -1,0 +1,181 @@
+/** 動畫風特效：把一格畫到畫布上（瀏覽器）。會挖洞，所以要畫在自己的一層；疊在別的東西上用 `drawPopFx`。 */
+import { makeCanvas } from '@/core/image';
+import { PICTURE_FONT } from '@/core/vector';
+import type { Pt } from '@/core/vector/kit';
+import { type Mark, type PopFx, popMarks } from './motions';
+import { GLOSS, type PopShape, popShapePath } from './shapes';
+
+type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+export interface PopLook {
+  /** 1 個以上；主角用第一個，小的隨機挑 */
+  colors: readonly string[];
+  /** 亮點：挖空、塗白、不要 */
+  gloss: 'cut' | 'white' | 'none';
+  /** 描邊的顏色；null＝不描，圖案重疊的地方留一道透明的縫 */
+  outline: string | null;
+  /** 描邊粗細（%，100＝短邊的 0.7%） */
+  outlineWidth: number;
+  /** shape 是 null 時畫的字（可以是表情符號） */
+  text: string;
+}
+export const defaultPopLook = (): PopLook => ({
+  colors: ['#ffffff'],
+  gloss: 'cut',
+  outline: null,
+  outlineWidth: 100,
+  text: '',
+});
+
+const paths = new Map<PopShape, Path2D>();
+const shapePath = (id: PopShape): Path2D => {
+  let p = paths.get(id);
+  if (!p) {
+    p = new Path2D(popShapePath(id));
+    paths.set(id, p);
+  }
+  return p;
+};
+const trace = (ctx: Ctx, pts: readonly Pt[]) => {
+  ctx.beginPath();
+  for (const [i, [x, y]] of pts.entries()) {
+    if (i) ctx.lineTo(x, y);
+    else ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+};
+/** 沿著點走、粗細會變的一筆 */
+function ribbon(points: readonly Pt[], width: number, needle: boolean): Pt[] {
+  let pts = points;
+  if (needle && pts.length === 2) {
+    const [a, b] = pts as [Pt, Pt];
+    pts = Array.from({ length: 9 }, (_, i) => [
+      a[0] + ((b[0] - a[0]) * i) / 8,
+      a[1] + ((b[1] - a[1]) * i) / 8,
+    ]);
+  }
+  const left: Pt[] = [];
+  const right: Pt[] = [];
+  const end = pts.length - 1;
+  pts.forEach(([x, y], i) => {
+    const [p, q] = [pts[Math.max(0, i - 1)]!, pts[Math.min(end, i + 1)]!];
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+    const [nx, ny] = [-(q[1] - p[1]) / d, (q[0] - p[0]) / d];
+    const s = i / end;
+    const w = (width / 2) * (needle ? Math.sin(Math.PI * s) : s ** 1.3);
+    left.push([x + nx * w, y + ny * w]);
+    right.push([x - nx * w, y - ny * w]);
+  });
+  return [...left, ...right.reverse()];
+}
+
+/** 畫一格到已經清空、自己的一層上 */
+export function paintMarks(ctx: Ctx, marks: readonly Mark[], fx: PopFx, look: PopLook): void {
+  const unit = Math.min(fx.width, fx.height) * fx.scale;
+  const colors = look.colors.length ? look.colors : ['#ffffff'];
+  const color = (tone: number) =>
+    colors[Math.min(colors.length - 1, Math.floor(tone * colors.length))]!;
+  const line = look.outline ? (unit * 0.007 * look.outlineWidth) / 100 : 0;
+  const text = [...look.text].length ? look.text : '？';
+  const letters = [...text].length;
+  const font = `900 ${Math.min(92, 128 / letters)}px ${PICTURE_FONT}`;
+  for (const m of marks) {
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    if (m.type === 'streak' || m.type === 'chip') {
+      trace(ctx, m.type === 'chip' ? m.points : ribbon(m.points, m.width, m.needle));
+      if (look.outline) {
+        ctx.strokeStyle = look.outline;
+        ctx.lineWidth = line * 1.4;
+        ctx.stroke();
+      }
+      ctx.fillStyle = color(m.tone);
+      ctx.fill();
+      ctx.restore();
+      continue;
+    }
+    /* 字不能從中間挖空，改成縮小；光圈用圓形 */
+    const isText = m.type === 'shape' && !fx.shape && (m.solid || !!m.clips);
+    const hole = m.type === 'shape' && !isText ? m.hole : 0;
+    const k = (m.size / 100) * (m.type === 'shape' && isText ? Math.sqrt(1 - m.hole) : 1);
+    ctx.translate(m.x, m.y);
+    ctx.rotate((m.rotate * Math.PI) / 180);
+    ctx.scale(k, k);
+    if (m.type === 'cut') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      for (const [i, [x, y]] of m.points.entries()) {
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      }
+      ctx.lineJoin = 'miter';
+      ctx.lineWidth = m.width;
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    }
+    for (const c of m.clips ?? []) {
+      trace(ctx, c);
+      ctx.clip();
+    }
+    const body = shapePath(fx.shape ?? 'dot');
+    if (isText) {
+      ctx.font = font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+    }
+    const fill = () => (isText ? ctx.fillText(text, 0, 4) : ctx.fill(body));
+    const stroke = () => (isText ? ctx.strokeText(text, 0, 4) : ctx.stroke(body));
+    if (m.solid) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = (2 * (line + Math.min(unit * 0.007, m.size * 0.045))) / k;
+      stroke();
+      fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    if (look.outline && (m.solid || m.clips)) {
+      ctx.strokeStyle = look.outline;
+      ctx.lineWidth = (2 * Math.min(line, m.size * 0.08) * (1 - hole)) / k;
+      stroke();
+    }
+    ctx.fillStyle = color(m.tone);
+    fill();
+    const spot = fx.shape ? GLOSS[fx.shape] : undefined;
+    if (spot && look.gloss !== 'none' && hole === 0 && (m.solid || m.clips)) {
+      const [x, y, s] = spot;
+      ctx.save();
+      ctx.clip(body);
+      if (look.gloss === 'cut') ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 7 * s, 11.5 * s, 0.72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x - 6 * s, y + 18 * s, 3.8 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (hole > 0) {
+      /* 上下先挖穿，剩左右兩道弧 */
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.scale(hole, hole * (1 + 0.16 * hole * hole));
+      fill();
+    }
+    ctx.restore();
+  }
+}
+/** 畫在自己的一層：先清空，設好倍率再畫 */
+export function paintPopFx(ctx: Ctx, fx: PopFx, look: PopLook, t: number): void {
+  paintMarks(ctx, popMarks(fx, t), fx, look);
+}
+/** 疊到已經有東西的畫布上（照目前的縮放畫一層再貼上，不會挖到底下的圖） */
+export function drawPopFx(ctx: Ctx, fx: PopFx, look: PopLook, t: number): void {
+  const m = ctx.getTransform();
+  const k = Math.max(0.05, Math.hypot(m.a, m.b));
+  const layer = makeCanvas(Math.ceil(fx.width * k), Math.ceil(fx.height * k));
+  const own = layer.getContext('2d') as Ctx | null;
+  if (!own) return;
+  own.scale(k, k);
+  paintPopFx(own, fx, look, t);
+  ctx.drawImage(layer, 0, 0, layer.width / k, layer.height / k);
+}
