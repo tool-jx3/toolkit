@@ -6,14 +6,25 @@ import { type ArtKind, hasClear, nextPlate } from '@/core/artlib/gallery';
 import {
   type Coloring,
   drawnShapes,
+  handCanvas,
   INKS,
   initialColoring,
   type LibraryPick,
   pickCanvas,
   pickFile,
   pickLabel,
+  type ShapePick,
   type Tint,
 } from '@/core/artlib/make';
+import {
+  PIECE_SETS,
+  pieceName,
+  piecesOf,
+  STYLE_IDS,
+  STYLES,
+  type StyleId,
+  setName,
+} from '@/core/handdrawn';
 import { drawPicture } from '@/core/vector';
 import { MOTIFS, type MotifId, motifName } from '@/core/vector/motifs';
 import { PROP_GROUPS } from '@/core/vector/papercutCatalog';
@@ -109,7 +120,8 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
       lastColoring = { ...c, ...next };
       return lastColoring;
     });
-  const { ink } = coloring;
+  const { ink, style } = coloring;
+  const [group, setGroup] = useState(PIECE_SETS[0]!);
   const drawCut = useCallback(
     (ctx: CanvasRenderingContext2D, id: PropId) => thumb(ctx, { from: 'cut', id }, ink),
     [ink],
@@ -117,6 +129,15 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
   const drawMotif = useCallback(
     (ctx: CanvasRenderingContext2D, id: MotifId) => thumb(ctx, { from: 'motif', id }, ink),
     [ink],
+  );
+  const drawHand = useCallback(
+    (ctx: CanvasRenderingContext2D, id: string) => {
+      const img = handCanvas(id, { ink, style }, THUMB * 0.86);
+      ctx.fillStyle = '#cbc8d2';
+      ctx.fillRect(0, 0, THUMB, THUMB);
+      ctx.drawImage(img as CanvasImageSource, (THUMB - img.width) / 2, (THUMB - img.height) / 2);
+    },
+    [ink, style],
   );
   const art = pick?.from === 'art' ? pick.art : null;
   const clear = art !== null && hasClear(art);
@@ -226,13 +247,24 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
                   </div>
                 </>
               ) : (
-                <Field label="配色">
-                  <Select
-                    value={String(ink)}
-                    onValueChange={(v) => set({ ink: Number(v) })}
-                    options={INKS.map(([label], i) => ({ value: String(i), label }))}
-                  />
-                </Field>
+                <div className="grid grid-cols-2 gap-2">
+                  <Field label="配色">
+                    <Select
+                      value={String(ink)}
+                      onValueChange={(v) => set({ ink: Number(v) })}
+                      options={INKS.map(([label], i) => ({ value: String(i), label }))}
+                    />
+                  </Field>
+                  {pick.from === 'drawn' ? (
+                    <Field label="筆觸">
+                      <Select<StyleId>
+                        value={style}
+                        onValueChange={(v) => set({ style: v })}
+                        options={STYLE_IDS.map((value) => ({ value, label: STYLES[value] }))}
+                      />
+                    </Field>
+                  ) : null}
+                </div>
               )}
             </div>
             <div className="min-w-0 flex-1 sm:hidden">{name}</div>
@@ -287,17 +319,39 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
               />
             ),
           },
+          {
+            value: 'drawn',
+            label: '手繪',
+            content: (
+              <div className="flex min-w-0 flex-col gap-3">
+                <Field label="種類">
+                  <Select
+                    value={group}
+                    onValueChange={setGroup}
+                    options={PIECE_SETS.map((value) => ({
+                      value,
+                      label: `${setName(value)}（${piecesOf(value).length}）`,
+                    }))}
+                  />
+                </Field>
+                <ThumbToggles
+                  aria-label="手繪圖案"
+                  values={pick?.from === 'drawn' ? [pick.id] : []}
+                  onToggle={(id) => setPick({ from: 'drawn', id })}
+                  draw={drawHand}
+                  dim={false}
+                  options={piecesOf(group).map((value) => ({ value, label: pieceName(value) }))}
+                />
+              </div>
+            ),
+          },
         ]}
       />
     </Dialog>
   );
 }
 const THUMB = 96;
-function thumb(
-  ctx: CanvasRenderingContext2D,
-  pick: Exclude<LibraryPick, { from: 'art' }>,
-  ink: number,
-): void {
+function thumb(ctx: CanvasRenderingContext2D, pick: ShapePick, ink: number): void {
   drawPicture(
     ctx,
     {

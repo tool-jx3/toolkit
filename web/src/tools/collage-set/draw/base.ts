@@ -234,6 +234,82 @@ export function maskPts(mask: Mask, w: number, h: number, seed = 1): Pt[] {
         ...end.map((o, i): Pt => [o, h - (h * i) / n]),
       ];
     }
+    case 'heart': {
+      /* 上面兩個圓、下面收成尖的；剛好填滿框 */
+      const raw = Array.from({ length: 90 }, (_, i): Pt => {
+        const t = (i / 90) * Math.PI * 2;
+        const s = Math.sin(t);
+        return [
+          16 * s ** 3,
+          -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)),
+        ];
+      });
+      return raw.map(([x, y]): Pt => [((x + 16) / 32) * w, ((y + 11.93) / 28.93) * h]);
+    }
+    case 'star': {
+      /* 圓角的五角星 */
+      return Array.from({ length: 100 }, (_, i): Pt => {
+        const t = (i / 100) * Math.PI * 2;
+        const v = Math.abs((((i / 100) * 5) % 1) - 0.5) * 2;
+        const q = 0.5 + 0.5 * v ** 1.25;
+        return [w / 2 + Math.sin(t) * q * w * 0.52, h * 0.53 - Math.cos(t) * q * h * 0.53];
+      });
+    }
+    case 'burst': {
+      const r = rng(seed);
+      const n = 14;
+      return Array.from({ length: n * 2 }, (_, i): Pt => {
+        const t = ((i + (r() - 0.5) * 0.5) / n) * Math.PI;
+        const q = i % 2 ? 0.62 + r() * 0.1 : 0.86 + r() * 0.14;
+        return [w / 2 + (Math.sin(t) * q * w) / 2, h / 2 - (Math.cos(t) * q * h) / 2];
+      });
+    }
+    case 'blob': {
+      const r = rng(seed);
+      const f = [2, 3, 5].map((n) => [n, r() * 6.3, (0.05 + r() * 0.09) / (n / 3)] as const);
+      return Array.from({ length: 96 }, (_, i): Pt => {
+        const t = (i / 96) * Math.PI * 2;
+        let q = 0.8;
+        for (const [n, p, s] of f) q += Math.sin(t * n + p) * s;
+        q = Math.min(1, q);
+        return [w / 2 + (Math.sin(t) * q * w) / 2, h / 2 - (Math.cos(t) * q * h) / 2];
+      });
+    }
+    case 'wavy': {
+      /* 上下是波浪，兩邊直的（收據、紙條） */
+      const n = Math.max(3, Math.round(w / Math.max(16, m * 0.09)));
+      const s = Math.min(h * 0.12, (w / n) * 0.3);
+      const top = Array.from({ length: n * 8 + 1 }, (_, i): Pt => {
+        const t = i / (n * 8);
+        return [t * w, s * (1 - Math.cos(t * n * Math.PI * 2)) * 0.5];
+      });
+      return [...top, ...top.map(([x, y]): Pt => [w - x, h - y])];
+    }
+    case 'scallop': {
+      /* 圓圓的花邊 */
+      const rx = w / 2;
+      const ry = h / 2;
+      const n = 16;
+      return Array.from({ length: n * 8 }, (_, i): Pt => {
+        const t = (i / (n * 8)) * Math.PI * 2;
+        const q = 0.9 + 0.1 * Math.abs(Math.sin((t * n) / 2)) ** 0.7;
+        return [rx + Math.sin(t) * q * rx, ry - Math.cos(t) * q * ry];
+      });
+    }
+    case 'stub': {
+      /* 票券：圓角，左右各咬掉一口 */
+      const r = m * 0.05;
+      const bite = m * 0.075;
+      const y = h * 0.72;
+      return [
+        ...arcPts(r, r, r, r, 180, 270, 6),
+        ...arcPts(w - r, r, r, r, 270, 360, 6),
+        ...arcPts(w, y, bite, bite, 270, 90, 14),
+        ...arcPts(w - r, h - r, r, r, 0, 90, 6),
+        ...arcPts(r, h - r, r, r, 90, 180, 6),
+        ...arcPts(0, y, bite, bite, 90, -90, 14),
+      ];
+    }
     default:
       return [
         [0, 0],

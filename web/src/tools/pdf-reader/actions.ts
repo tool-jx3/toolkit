@@ -3,7 +3,7 @@
  * 讀好才換掉畫面上的那一份；讀到一半又開別的檔時，先前的作廢。
  */
 import { createPdfClient, type PageText, PdfError, precheckSource } from '@/core/pdf';
-import { looksJapanese, markRunningHeads, toSheet } from './runs';
+import { looksJapanese, markRunningHeads, toSheet } from '@/core/pdf/reading/runs';
 import { useReader } from './store';
 import { S } from './strings';
 

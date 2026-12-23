@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import { asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { asImageRef } from '@/ui/DocImage';
 
@@ -68,7 +69,9 @@ export function normalize(raw: unknown): RecruitDoc {
     focus: asInt(d.focus, 50, 0, 100),
   };
 }
-export const tool = createDocTool<RecruitDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<RecruitDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const assets = createAssetStore(TOOL_ID);
 export const imageIds = (d: RecruitDoc) => [d.image?.id];
 export const rowsOf = (d: RecruitDoc): [string, string][] =>

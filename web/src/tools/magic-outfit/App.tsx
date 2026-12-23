@@ -1,4 +1,5 @@
 /** 魔法少女服裝：款式、正面與背面的設定圖、隊伍配色。規格：docs/refactor/specs/magic-outfit.md */
+
 import { Dices, Plus, X } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { charmOptions } from '@/core/vector/charms';
@@ -6,6 +7,7 @@ import { HAIR_LABEL, HAIRS } from '@/core/vector/heroine';
 import { Button, IconButton, Section, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { parts, ROUND_FONT, sheetPicture, sidePicture, teamPicture } from './art';
 import {
@@ -137,7 +139,7 @@ const outfitText = (d: OutfitDoc): string =>
     ...d.notes.filter((n) => n.trim()).map((n) => `・${n.trim()}`),
   ].join('\n');
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   const fonts = usePictureFonts([[ROUND_FONT, 400]], `正背面款式色票備註？${d.title}`);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 字型載好（fonts 變了）要重畫
   const views = useMemo(
@@ -151,6 +153,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="outfit"
       name={S.name}

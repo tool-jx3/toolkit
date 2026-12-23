@@ -1,4 +1,5 @@
 /** 語錄拼貼圖：把一次團的名言塞滿一張圖。規格：docs/refactor/specs/quote-wall.md */
+
 import { Dices } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { parseCcfoliaLog } from '@/ccfolia';
@@ -6,6 +7,7 @@ import { decodeText } from '@/core/files';
 import { Button, Field, FileDrop, Section, TextInput, useToast } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { estimate, KAI, type Measure, quoteCount, wallPicture } from './art';
 import {
@@ -214,7 +216,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d: QuoteDoc = useDeferredValue(tool.use((v) => v));
+  const d: QuoteDoc = useDeferredValue(usePictureDoc(tool));
   const tick = usePictureFonts(FONT_LIST, d.lines + d.title + d.credit);
   // biome-ignore lint/correctness/useExhaustiveDependencies: tick＝字型讀好了要重量
   const measure = useMemo(createMeasure, [tick]);
@@ -224,6 +226,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="quote"
       name={S.name}

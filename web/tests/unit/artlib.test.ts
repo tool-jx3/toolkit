@@ -5,6 +5,7 @@ import { type ArtKind, artGroups, artThumb, hasClear, nextPlate } from '@/core/a
 import { drawnShapes, INKS, pickLabel, tintPixels } from '@/core/artlib/make';
 import { PLATES } from '@/core/artlib/photo';
 import { PRINT_ROLES, PRINTS } from '@/core/artlib/prints';
+import { PIECE_IDS } from '@/core/handdrawn';
 import { MOTIFS } from '@/core/vector/motifs';
 import { PROP_IDS } from '@/core/vector/papercuts';
 
@@ -61,5 +62,6 @@ describe('素材庫', () => {
     }
     for (const id of MOTIFS) expect(pickLabel({ from: 'motif', id })).not.toBe('');
     expect(pickLabel({ from: 'art', art: 'violin' })).toBe('小提琴');
+    for (const id of PIECE_IDS) expect(pickLabel({ from: 'drawn', id })).not.toBe('');
   });
 });

@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -192,4 +193,6 @@ export function normalize(raw: unknown): LoopDoc {
     player: asBool(d.player, f.player),
   };
 }
-export const tool = createDocTool<LoopDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<LoopDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

@@ -1,4 +1,4 @@
-/** 拼貼場景組的文件：共用的字、圖片、角色，加上五種版面各自的元素清單。規格：docs/refactor/specs/collage-set.md */
+/** 拼貼場景組的文件：共用的字、圖片、角色，加上六種版面各自的元素清單。規格：docs/refactor/specs/collage-set.md */
 import type { AssetImageRef } from '@/core/assets';
 import type { FontValue } from '@/core/fonts';
 import {
@@ -18,11 +18,13 @@ export const TOOL_ID = 'collage-set';
 
 /* ---------- 選項 ---------- */
 
-export const BOARDS = ['scene', 'card', 'stand', 'mini', 'cutin'] as const;
+export const BOARDS = ['scene', 'wide', 'card', 'stand', 'mini', 'cutin'] as const;
 export type BoardId = (typeof BOARDS)[number];
 /** 每種版面的尺寸（px） */
 export const BOARD_SIZE: Record<BoardId, readonly [number, number]> = {
   scene: [1920, 1080],
+  /* 橫長的房間（12:5）；寬與高都是 24 的倍數，放進 CCFOLIA 剛好 108 × 45 格 */
+  wide: [2592, 1080],
   card: [1920, 1080],
   stand: [1920, 1080],
   mini: [1920, 1080],
@@ -46,6 +48,7 @@ export const KINDS = [
   'title',
   'text',
   'hud',
+  'prop',
   'emblem',
   'net',
   'fall',
@@ -83,6 +86,13 @@ export const MASKS = [
   'notch',
   'torn',
   'brush',
+  'heart',
+  'star',
+  'burst',
+  'blob',
+  'wavy',
+  'scallop',
+  'stub',
 ] as const;
 export type Mask = (typeof MASKS)[number];
 export const SHAPE_STYLES = [
@@ -95,6 +105,11 @@ export const SHAPE_STYLES = [
   'dots',
   'hatch',
   'check',
+  'grid',
+  'mix',
+  'holo',
+  'marble',
+  'crumple',
 ] as const;
 export const FRAME_STYLES = [
   'line',
@@ -111,6 +126,10 @@ export const FRAME_STYLES = [
   'film',
   'photo',
   'plain',
+  'sticker',
+  'window',
+  'player',
+  'ticket',
 ] as const;
 export type FrameStyle = (typeof FRAME_STYLES)[number];
 export const ARRANGES = ['row', 'vee', 'peak', 'arc', 'stairs', 'grid', 'split', 'column'] as const;
@@ -125,6 +144,11 @@ export const TITLE_STYLES = [
   'glow',
   'photo',
   'grain',
+  'holo',
+  'puff',
+  'chrome',
+  'ransom',
+  'arch',
 ] as const;
 export type TitleStyle = (typeof TITLE_STYLES)[number];
 export const TEXT_STYLES = ['plain', 'box', 'strip', 'outline', 'rule'] as const;
@@ -182,8 +206,53 @@ export const HUDS = [
   'chain',
   'torii',
   'sunrays',
+  'heart',
+  'hearts',
+  'bow',
+  'ribbon',
+  'loops',
+  'tape',
+  'lacebar',
+  'scribble',
+  'starburst',
+  'burst',
+  'flower',
+  'butterfly',
+  'cubes',
+  'confetti',
+  'bubble',
+  'badge',
+  'postmark',
+  'ticket',
+  'receipt',
+  'player',
+  'cursor',
+  'staff',
+  'comet',
+  'planets',
+  'ink',
+  'streams',
 ] as const;
 export type Hud = (typeof HUDS)[number];
+
+/** 有光澤、看起來立體的小東西 */
+export const PROPS = [
+  'heartballoon',
+  'starballoon',
+  'chrome',
+  'capsule',
+  'flask',
+  'tube',
+  'liquid',
+  'ice',
+  'gem',
+  'stella',
+  'disc',
+  'candle',
+  'tentacle',
+  'apple',
+] as const;
+export type Prop = (typeof PROPS)[number];
 
 /** 每種元素可以選的樣式（第一個是預設） */
 export const STYLES: Record<Kind, readonly string[]> = {
@@ -196,6 +265,7 @@ export const STYLES: Record<Kind, readonly string[]> = {
   title: TITLE_STYLES,
   text: TEXT_STYLES,
   hud: HUDS,
+  prop: PROPS,
   emblem: ['solid'],
   net: NET_STYLES,
   fall: FALL_STYLES,
@@ -546,6 +616,29 @@ const asFont = (raw: unknown, f: FontValue): FontValue => {
     weight: asInt(d.weight, f.weight, 100, 900),
   };
 };
+/** 把 16:9 的場景排成橫長的：滿版的拉寬，其他的往兩邊散開（大小不變） */
+export function widen(els: readonly El[]): El[] {
+  const [w, h] = BOARD_SIZE.scene;
+  const [W] = BOARD_SIZE.wide;
+  return els.map((e) => {
+    const full = e.w >= w * 0.82;
+    /* 中間的主視窗、角色框也跟著寬一點 */
+    const grow = full
+      ? W / w
+      : (e.kind === 'screen' || e.kind === 'panels') && Math.abs(e.x - w / 2) < w * 0.1
+        ? 1.18
+        : 1;
+    /* 圓的東西拉寬會變扁：等比放大 */
+    const even = full && e.kind === 'item';
+    return fixEl({
+      ...e,
+      id: newId(),
+      x: W / 2 + ((e.x - w / 2) * W) / w,
+      w: e.w * grow,
+      h: e.h * (even ? grow : grow === 1.18 && e.kind === 'screen' && e.h < h * 0.6 ? 1.06 : 1),
+    })!;
+  });
+}
 export function normalizeWith(raw: unknown, f: SetDoc): SetDoc {
   const d = asRecord(raw);
   const colors = asArray(d.colors);
@@ -554,6 +647,20 @@ export function normalizeWith(raw: unknown, f: SetDoc): SetDoc {
   const pics = asRecord(d.pics);
   const boards = asRecord(d.boards);
   const verdicts = asArray(d.verdicts);
+  const elsOf = (raw: unknown): El[] | null => {
+    const seen = new Set<string>();
+    return Array.isArray(raw)
+      ? raw
+          .slice(0, EL_MAX)
+          .map(fixEl)
+          .filter((e) => e !== null)
+          .map((e) => {
+            if (seen.has(e.id)) e.id = newId();
+            seen.add(e.id);
+            return e;
+          })
+      : null;
+  };
   const cast = Array.isArray(d.cast) ? d.cast.slice(0, CAST_MAX).map(fixCast) : f.cast;
   return {
     theme: asText(d.theme, f.theme, 40),
@@ -590,18 +697,9 @@ export function normalizeWith(raw: unknown, f: SetDoc): SetDoc {
     boards: Object.fromEntries(
       BOARDS.map((b) => {
         const r = asRecord(boards[b]);
-        const seen = new Set<string>();
-        const els = Array.isArray(r.els)
-          ? r.els
-              .slice(0, EL_MAX)
-              .map(fixEl)
-              .filter((e) => e !== null)
-              .map((e) => {
-                if (seen.has(e.id)) e.id = newId();
-                seen.add(e.id);
-                return e;
-              })
-          : f.boards[b].els;
+        /* 還沒有橫長版的舊檔：從它自己的場景排出來 */
+        const scene = b === 'wide' && !r.els ? elsOf(asRecord(boards.scene).els) : null;
+        const els = elsOf(r.els) ?? (scene ? widen(scene) : f.boards[b].els);
         return [b, { els, seconds: asInt(r.seconds, f.boards[b].seconds, 1, 12) }];
       }),
     ) as SetDoc['boards'],
@@ -630,6 +728,12 @@ export function artIds(d: SetDoc, boards: readonly BoardId[] = BOARDS): string[]
     ]),
   ].filter(Boolean);
 }
+/** 標題切成兩半，放在左右兩邊（奇數個字時前半多一個） */
+const half = (t: string): [string, string] => {
+  const all = [...t];
+  const n = Math.ceil(all.length / 2);
+  return [all.slice(0, n).join('').trim(), all.slice(n).join('').trim()];
+};
 /** 字裡的代號換成內容：{標題}、{名字}、{名字3}… */
 export function fillWords(d: SetDoc, text: string, who = d.who): string {
   if (!text.includes('{')) return text;
@@ -642,6 +746,10 @@ export function fillWords(d: SetDoc, text: string, who = d.who): string {
     switch (key) {
       case '標題':
         return w.title;
+      case '標題前半':
+        return half(w.title)[0];
+      case '標題後半':
+        return half(w.title)[1];
       case '副標':
         return w.sub;
       case '英文':

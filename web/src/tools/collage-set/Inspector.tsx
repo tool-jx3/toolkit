@@ -67,11 +67,12 @@ const opts = <V extends string>(list: readonly V[], label: Record<V, string>) =>
 const COLORS: Partial<Record<Kind, readonly [string, string?, string?]>> = {
   photo: ['暗的地方', '亮的地方', '外框'],
   item: ['暗的地方', '亮的地方', '外框'],
-  shape: ['顏色', '第二個顏色'],
+  shape: ['顏色', '第二個顏色', '第三個顏色'],
   screen: ['框', '底', '重點'],
   panels: ['框', '底', '重點'],
   person: ['框', '底', '重點'],
   title: ['字', '第二個顏色', '重點'],
+  prop: ['主要', '第二個顏色', '重點'],
   text: ['字', '底色或描邊'],
   hud: ['主要', '第二個顏色', '重點'],
   emblem: ['圖案', '線'],

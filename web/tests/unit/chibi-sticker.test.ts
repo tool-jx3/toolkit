@@ -1,39 +1,35 @@
 /** Q 版貼圖：每一種零件都畫得出來、讀回來一樣、壞資料不會壞、動畫接得起來 */
 import { describe, expect, it } from 'vitest';
-import { type Picture, pictureSvg, type Shape } from '@/core/vector';
-import {
-  cardClip,
-  cardPicture,
-  clipSeconds,
-  pulse,
-  STILL,
-  sheetPicture,
-} from '@/tools/chibi-sticker/art';
+import { CHARACTERS, PALETTES } from '@/core/chibi/cast';
 import {
   CAPTION_STYLES,
-  type Card,
-  type ChibiDoc,
   FACE_KEYS,
   HAIR_KEYS,
-  initialDoc,
-  MAX_CARDS,
-  MAX_PROPS,
-  MOTIONS,
   makeCaption,
-  makeCard,
   makeLook,
   makeMood,
   makeProp,
-  normalize,
   type RollId,
   rollCharacter,
-  SCENES,
   sampleCharacter,
   WEAR_KEYS,
+} from '@/core/chibi/character';
+import { clipSeconds, MOTIONS, pulse, STILL } from '@/core/chibi/motion';
+import * as P from '@/core/chibi/parts';
+import { type Picture, pictureSvg, type Shape } from '@/core/vector';
+import { cardClip, cardPicture, sheetPicture } from '@/tools/chibi-sticker/art';
+import {
+  type Card,
+  type ChibiDoc,
+  initialDoc,
+  MAX_CARDS,
+  MAX_PROPS,
+  makeCard,
+  normalize,
+  SCENES,
 } from '@/tools/chibi-sticker/model';
 import { cardNames } from '@/tools/chibi-sticker/pack';
-import * as P from '@/tools/chibi-sticker/parts';
-import { CHARACTERS, PALETTES, STARTERS, TEMPLATES } from '@/tools/chibi-sticker/presets';
+import { STARTERS, TEMPLATES } from '@/tools/chibi-sticker/presets';
 
 const base = initialDoc();
 const who = { look: makeLook(), colors: base.colors };

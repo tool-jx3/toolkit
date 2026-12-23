@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -230,7 +231,9 @@ export function normalize(raw: unknown): GirlDoc {
     rolls: asInt(d.rolls, 1, 1, 1e9),
   };
 }
-export const tool = createDocTool<GirlDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<GirlDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 /** 下一次抽用的種子（同一份存檔每次不一樣） */
 export const nextSeed = (d: GirlDoc): string => {
   d.rolls += 1;

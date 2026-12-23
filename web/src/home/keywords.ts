@@ -26,6 +26,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決 閃電 雷 撕紙',
   'loading-maker':
     'loading 載入 等待畫面 進度條 讀取中 載入圖示 轉圈 spinner loader 骨架畫面 skeleton 骰子',
+  'rulebook-page':
+    '規則書 職業 流派 種族 技能表 技能 特技 自創職業 房規 擴充 同人誌 排版 手冊 圖鑑 印刷 出血 pdf ネクロニカ ポジション クラス スキル ルールブック サプリ class sourcebook homebrew rulebook',
   'motion-layers':
     '動態圖形 motion graphics 圖層 時間軸 時間表 關鍵影格 keyframe after effects ae lottie 動畫 標題 片頭 字卡 變形 morph 描線 流光 玻璃 液態 極光 霓虹 大成功 警告 倒數 雷達 魔法陣 apng gif webp 透明',
   'scene-transition': '轉場 過場 換場 淡入 淡出 fade transition 過渡',
@@ -49,6 +51,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'message-box': '對話框 直播 css 台詞 字幕框 訊息視窗',
   'obs-tachie': '語音立繪 直播立繪 streamkit 說話 discord dc 通話 頭像 反應立繪',
   'status-bar': '血條 血量 魔力 生命值 hp條 san 理智 狀態欄 直播 css',
+  'countdown-clock':
+    '跨年 新年 倒數 時鐘 計時 直播 開台 開團 農曆新年 過年 聖誕節 萬聖節 日出 煙火 天燈 鞭炮 魔法陣 齒輪 觸手 obs overlay countdown clock new year カウントダウン 年越し',
   'stream-pack': '實況 直播版面 開台 倒數 等待畫面 overlay 實況版面 名牌 聊天室 魔法少女 可愛',
   'ui-frame': '對話框 介面 按鈕 邊框 外框 遊戲介面 文字框 面板',
 
@@ -132,6 +136,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'qr-maker': 'qrcode 二維碼 條碼 掃描 網址 連結',
   'rank-chart': '排名 盲選 名次 top10 排序 人氣投票',
   'recruit-post': '招募 揪團 找人 缺人 徵人 徵pl 海報 開團 募集',
+  'session-poster':
+    '海報 主視覺 封面 宣傳 傳單 招募 開團 平面設計 設計感 風格 排版 poster flyer key visual ig 限動 包浩斯 孟菲斯 賽博龐克 蒸氣波 復古 維多利亞 哥德 蒸汽龐克 像素 塔羅',
   'relation-chart': '人物關係 相關圖 人物圖 關係表 相關図 心智圖 陣營',
   'skill-card': '技能 卡牌 招式 必殺技 角色卡 卡片 數值',
   'social-post': 'ig instagram 限動 貼文 社群 私訊 fb 臉書 threads',
@@ -140,6 +146,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   'ambience-mixer': 'bgm 音效 白噪音 背景音 雨聲 環境聲 音樂 氣氛',
   'geo-bloom': '花紋 圖騰 圖案 曼陀羅 裝飾 背景 科幻 種子',
+  'flash-player':
+    'flash swf ruffle 老遊戲 小遊戲 網頁遊戲 懷舊 播放器 模擬器 轉檔 轉gif 透明 apng webm mp4 素材 取出 解包 閃客',
   'gif-combiner': '合併 拼接 動圖 gif 組合 多張',
   'instrument-screen': '心電圖 雷達 聲納 示波器 監視器 儀表 科幻 醫院 hud',
   'music-frame': '播放器 歌曲 音樂 主題曲 專輯 正在播放 spotify 音波 視覺化',
@@ -164,6 +172,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'log-stats': '擲骰統計 骰運 手氣 大成功 大失敗 聊天紀錄 log 次數 運氣',
   'mystery-cast': '劇本殺 選角 分角 分配角色 配對 謀殺 志願序',
   'npc-names': '取名 人名 姓名 名字 姓氏 日本人名 中文名 隨機名字 命名',
+  'scenario-desk':
+    '劇本 編輯器 主持 GM KP 送出 台詞 描寫 朗讀 discord webhook 流程圖 分頁 word pdf 匯入 cuedit',
   'book-shelf': '書櫃 書架 藏書 規則書 買過 重複 ISBN 條碼 缺集 待購 願望清單 借書 書單 圖書館',
   'party-bag': '物品 行李 裝備 金錢 戰利品 負重 庫存 分錢 道具欄',
   'phase-timer': '倒數 計時 時間 碼表 討論時間 劇本殺 timer 鬧鐘',
@@ -235,7 +245,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'footprint-trail': '腳印 足跡 追蹤 腳步 鞋印 獸爪 蹄印 血腳印 拖行 雪地 沙地 地圖 線索',
   'item-card': '道具卡 裝備卡 法術卡 怪物卡 卡片 物品 武器 魔法 數值 列印 item card spell',
   'collage-set':
-    '맵시트 맵세팅 地圖組 場景組 場景設定 房間 裝飾 拼貼 collage 美編 排版 黑白 和風 霓虹 賽博龐克 hud 哥德 蕾絲 深海 占星 團務卡 立繪框 角色框 判定 大成功 大失敗 切入 cutin 前景 背景 下雪 煙霧 素材 ココフォリア',
+    '맵시트 맵세팅 地圖組 場景組 場景設定 房間 裝飾 拼貼 collage 美編 排版 黑白 和風 霓虹 賽博龐克 hud 哥德 蕾絲 深海 占星 愛心 氣球 全像 雷射 光碟 票券 緞帶 膠囊 燒瓶 氣球字 剪貼字 超寬 橫長 團務卡 立繪框 角色框 判定 大成功 大失敗 切入 cutin 前景 背景 下雪 煙霧 素材 ココフォリア',
   'title-screen': '標題 開始畫面 主選單 存檔 讀檔 結局 end game over 遊戲 rpg galgame 黑畫面 片尾',
   divination: '擲筊 博杯 易經 卜卦 占卜 算命 廟 神明 符文 盧恩 rune 銅錢 籤 聖筊',
   'time-poll': '約時間 投票 時間調查 調整 日程 行程 喬時間 when2meet 調整さん 開團 跑團時間',
@@ -252,11 +262,11 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
   'anime-fx':
-    '愛心 心 星星 特效 粒子 爆開 煙火 心動 告白 失戀 心碎 好感度 音符 驚嘆號 生氣 閃光 素材 普普 色塊 手繪 爆炸 煙霧 煙 水花 液體 黏液 毒霧 血 轉場 particle effect heart pop smoke splash liquid エフェクト ハート ポップ 煙 連番 png',
+    '愛心 心 星星 特效 粒子 爆開 煙火 心動 告白 失戀 心碎 好感度 音符 驚嘆號 生氣 閃光 素材 普普 色塊 手繪 爆炸 煙霧 煙 水花 液體 黏液 毒霧 血 轉場 漫符 情緒 表情 怒筋 青筋 冷汗 流汗 燈泡 靈光 睡覺 zzz 臉紅 哭 眼淚 頭暈 靈魂出竅 閃亮 星芒 集中線 速度線 爆炸框 狀聲詞 碎裂 buff debuff 補血 恢復 升級 防護罩 結界 鬥氣 結冰 中毒 落雷 鎖鏈 眼睛 觸手 裂縫 催眠 手印 恐怖 克蘇魯 particle effect heart pop smoke splash liquid エフェクト ハート ポップ 煙 連番 png キラキラ トランジション',
   'number-fx':
     '數字 滾動 翻牌 倒數 計時 拉霸 老虎機 里程表 七段 點陣 san 值 hp 扣血 傷害 骰子結果 回合數 比分 好感度 進度條 正字 蠟燭 counter countdown flip clock odometer slot',
   'sakuga-fx':
-    '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
+    '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 火焰轉場 火焰漩渦 餘燼 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
   finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
   'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
   'magic-wand': '魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact',
@@ -286,6 +296,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '共鳴 罪孽 七罪 憤怒 色慾 怠惰 暴食 憂鬱 傲慢 嫉妒 ego 資源 技能 牌堆 抽牌 邊獄巴士 limbus 大招 隊伍 resonance',
   'chibi-sticker':
     '捏臉 表情貼圖 表情包 梗圖 sticker 貼圖包 discord line 差分 表情差分 二頭身 chibi sd 動態貼圖 emoji 大成功 大失敗 ちびキャラ スタンプ',
+  'typing-pet':
+    '桌寵 桌面寵物 打字 鍵盤 打字員 typing pet bongo cat 邦哥貓 桌面角色 桌面精靈 直播 obs 疊加 input-overlay 反應 按鍵 立繪 差分 小動物 貓 デスクトップマスコット タイピング キーボード 타이핑펫 apng gif',
   'novel-book':
     '小說 同人誌 同人本 文庫本 直書 直排 縦書き 組版 排版 PDF 印刷 出血 入稿 注音 振假名 ルビ 目錄 版權頁 奥付 書眉 頁碼 自費出版 PNG',
   'image-motion':
@@ -312,8 +324,22 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '卡片 收藏卡 集換式 閃卡 亮面 全像 雷射 SSR SR 稀有度 推し トレカ ホロ holographic card 交換卡',
   'spell-book':
     '魔法書 魔導書 書本 翻頁 翻開 打開 咒文 詠唱 法術 魔法 演出 素材 透明 specialeffects グリモワール 本 開く',
+  'cursor-maker':
+    '滑鼠 游標 鼠標 指標 鼠標指針 箭頭 漏斗 沙漏 忙碌 cursor pointer mouse cur ani inf windows 桌面 主題 theme linux xcursor css stylus 像素 點陣 pixel chibi q版 小人 マウスカーソル カーソル',
   'cute-frame':
     '相框 邊框 外框 花邊 蕾絲 緞帶 蝴蝶結 愛心 珍珠 玫瑰 櫻花 少女 可愛 量產型 地雷系 透明框 png 限時動態 ig 頭像框 裝飾 フレーム 飾り枠 リボン レース frame lace',
+  'crayon-art':
+    '蠟筆 色鉛筆 粉彩 水彩 手繪 手帳 貼紙 插畫 插圖 繪本 可愛 小動物 熊 貓 兔 企鵝 角色 吉祥物 塗鴉 畫圖 繪圖 筆刷 聖誕 倒數 生日 卡片 透明 クレヨン 水彩 ゆるい イラスト ブラシ crayon watercolor doodle drawing sticker',
+  'hand-drawn':
+    '手繪 水彩 色鉛筆 炭筆 墨線 插圖 花 花束 花圈 花圈框 樂器 音樂 唱片 票券 入場券 郵票 數字棋 駒 立繪框 房間 素材 透明 png 霓虹 剪影 筆刷 手描き 水彩 花 素材 ルーム watercolor sketch flower bouquet doodle',
+  'letter-desk':
+    '寫信 書信 信件 信紙 信封 封蠟 火漆 打字機 打字聲 白噪音 環境音 聖誕 卡片 邀請函 遺書 密令 委託 線索 letterfield typewriter letter mail envelope 手紙 封筒',
+  'mineral-garden':
+    '礦石 礦物 寶石 水晶 晶簇 晶體 原石 結晶 魔石 魔晶石 培育 種寶石 種子 養成 圖鑑 收集 立體 3d 模型 stl glb 3d列印 素材 採集 戰利品 寶物 道具卡 螢光 宝石の種 宝石 鉱石 鉱物 水晶 crystal garden gem mineral',
+  'spot-color':
+    '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
+  'pose-doll':
+    '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 ポーズ ポージング デッサン人形 pose reference mannequin',
   'toile-maker':
     '桌布 壁紙 手機桌布 鎖定畫面 花紋 印花布 布料 復古 古典 田園 朱伊 toile de jouy 大馬士革 damask 銅版畫 版畫 木刻 龍 獨角獸 星星 金色 無縫 底紋 紋理 卡背 背景 wallpaper pattern seamless vintage engraving 壁紙 ヴィンテージ トワルドジュイ',
 };

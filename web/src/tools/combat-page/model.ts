@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asHex,
@@ -127,5 +128,7 @@ export function normalize(raw: unknown): PageDoc {
     pace: asNumber(d.pace, f.pace, 0.5, 2),
   };
 }
-export const tool = createDocTool<PageDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<PageDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const imageIds = (d: PageDoc) => [d.a.image?.id, d.b.image?.id];

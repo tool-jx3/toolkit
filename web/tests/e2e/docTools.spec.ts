@@ -129,6 +129,14 @@ const CASES: Case[] = [
   { id: 'magical-girl', tab: '這一位', label: '本名', canvas: 'girl-canvas' },
   { id: 'witch-barrier', tab: '細節', label: '魔女文字' },
   { id: 'witch-file', tab: '檔案', label: '稱號', canvas: 'witch-canvas' },
+  /* 預設的風格附了後製，所以沒有 SVG（沒附的在 session-poster.spec.ts） */
+  {
+    id: 'session-poster',
+    tab: '內容',
+    label: '劇本名',
+    canvas: 'poster-canvas',
+    noSvg: true,
+  },
   { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
   { id: 'finisher', tab: '招式', label: '招式名' },
   { id: 'mascot-maker', tab: '表情與台詞', label: '名字', canvas: 'mascot-canvas' },
@@ -160,6 +168,7 @@ const CASES: Case[] = [
   { id: 'status-stacks', tab: '樣子', label: '標題', canvas: 'stacks-canvas' },
   { id: 'skill-chain', tab: '屬性', label: '標題', canvas: 'chain-canvas' },
   { id: 'chibi-sticker', tab: '角色', label: '角色的名字', canvas: 'chibi-canvas' },
+  { id: 'typing-pet', tab: '角色', label: '桌寵的名字', canvas: 'pet-canvas', view: '這一張' },
   /* 從 X 上找到的一批 */
   { id: 'quote-wall', tab: '句子', label: '標題', canvas: 'quote-canvas' },
   {
@@ -178,7 +187,16 @@ const CASES: Case[] = [
   { id: 'spell-book', tab: '咒文', label: '名稱', canvas: 'book-canvas', view: '攤平的兩頁' },
   { id: 'motion-layers', tab: '圖層', label: '寫什麼' },
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
+  { id: 'cursor-maker', tab: '展示圖', label: '標題' },
   { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
+  { id: 'spot-color', tab: '範本', label: '檔名', canvas: 'spot-canvas', noSvg: true },
+  { id: 'letter-desk', tab: '信封', label: '收信人', canvas: 'letter-canvas', view: '信封' },
+  { id: 'hand-drawn', tab: '筆觸與顏色', label: '檔名', canvas: 'drawn-canvas', noSvg: true },
+  { id: 'crayon-art', tab: '背景', label: '檔名', canvas: 'crayon-canvas', noSvg: true },
+  { id: 'mineral-garden', tab: '說明', label: '名字' },
+  { id: 'rulebook-page', tab: '紙張', label: '書名', canvas: 'rule-canvas' },
+  /* 立體人偶（圖片匯出在 pose-doll.spec.ts） */
+  { id: 'pose-doll', tab: '匯出', label: '檔名' },
   { id: 'toile-maker', tab: '星星與文字', label: '寫什麼', canvas: 'toile-canvas', noSvg: true },
 ];
 
@@ -391,8 +409,13 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['combat-page', 3],
   ['status-stacks', 10],
   ['skill-chain', 2],
+  ['session-poster', 3],
   ['magic-school', 7],
   ['cute-frame', 6],
+  ['letter-desk', 2, (page) => page.getByRole('radio', { name: '信封', exact: true }).click()],
+  ['hand-drawn', 20],
+  ['crayon-art', 1],
+  ['rulebook-page', 4],
   ['toile-maker', 5],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())

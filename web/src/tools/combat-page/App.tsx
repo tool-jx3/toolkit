@@ -1,4 +1,5 @@
 /** 戰鬥書頁：好幾顆骰子的卡片與逐骰拼點。規格：docs/refactor/specs/combat-page.md */
+
 import { ArrowLeftRight, Dices } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
@@ -8,6 +9,7 @@ import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { duelClip, oddsPicture, pagePicture } from './art';
 import { assets, imageIds, newDie, type Page, type PageDie, type PageDoc, tool } from './model';
 import { findDuel, KINDS, type Kind, MAX_DICE, MAX_FACE, pageOdds, type Side } from './rules';
@@ -146,7 +148,7 @@ function ShowTab() {
 }
 
 export function App() {
-  const d: PageDoc = useDeferredValue(tool.use((v) => v));
+  const d: PageDoc = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(
     assets,
@@ -167,6 +169,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="page"
       name={S.name}

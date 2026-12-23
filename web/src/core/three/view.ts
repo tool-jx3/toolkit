@@ -56,6 +56,8 @@ export interface OrbitViewOptions {
   /** 轉動鏡頭的慣性（預設 true） */
   damping?: boolean;
   antialias?: boolean;
+  /** 自己畫（要分好幾層合成的工具）；不給時就是 renderer.render(scene, camera) */
+  draw?: (renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera) => void;
 }
 
 export interface FrameOptions {
@@ -124,6 +126,7 @@ export function createOrbitView(canvas: HTMLCanvasElement, options: OrbitViewOpt
     logarithmicDepth = true,
     damping = true,
     antialias = true,
+    draw,
   } = options;
 
   const renderer = new WebGLRenderer({
@@ -158,7 +161,8 @@ export function createOrbitView(canvas: HTMLCanvasElement, options: OrbitViewOpt
   let last = 0;
 
   const render = () => {
-    renderer.render(scene, camera);
+    if (draw) draw(renderer, scene, camera);
+    else renderer.render(scene, camera);
     dirty = false;
   };
 

@@ -3,11 +3,11 @@
  * 圖只留靠近畫面的那幾頁，捲遠了就放掉，幾百頁的規則書也不會越用越重。
  */
 import { memo, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { PageLayout } from '@/core/pdf/reading/columns';
+import type { Sheet } from '@/core/pdf/reading/runs';
 import { cn, Select } from '@/ui';
-import type { PageLayout } from './columns';
 import { drawPage } from './drawing';
 import type { Hit, Overlay, SideText } from './overlay';
-import type { Sheet } from './runs';
 import { registerSheet, spanData } from './selection';
 import { setOverride } from './store';
 import { S } from './strings';

@@ -12,7 +12,7 @@ export const S = {
   ],
   about: '全部在瀏覽器裡處理，音樂與歌詞不會上傳。',
   tabsAria: '設定分類',
-  tabs: { lyrics: '歌詞', style: '風格', canvas: '畫面', export: '匯出' },
+  tabs: { lyrics: '歌詞', style: '風格', canvas: '畫面', polish: '後製', export: '匯出' },
   undo: '復原',
   redo: '重做',
   keys: {

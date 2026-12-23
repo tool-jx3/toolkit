@@ -132,6 +132,7 @@ export function App() {
         <div className="flex min-w-0 flex-col gap-3">
           <Segmented<BoardId>
             aria-label="版面"
+            className="flex-wrap"
             value={board}
             onValueChange={(b) => {
               setPicked(null);

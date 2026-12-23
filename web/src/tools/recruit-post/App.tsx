@@ -1,11 +1,14 @@
 /** 招團貼產生器。規格：docs/refactor/specs/recruit-post.md */
+
 import { useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
+import { polishFinish } from '@/core/polish';
 import { X_POST_LIMIT, xPostLength } from '@/core/social';
 import { Field, Section, Tabs, TextOutputPanel } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { DocToolShell, PictureExport, PictureStage } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { pictureSample, polishTab, usePictureDoc } from '@/ui/Polish';
 import { recruitPicture } from './art';
 import { assets, discordText, FIELDS, imageIds, type RecruitDoc, tool, xText } from './model';
 import { S, SIZE_LABEL, STYLE_LABEL } from './strings';
@@ -75,7 +78,7 @@ function LookTab() {
 }
 
 export function App() {
-  const live = tool.use((d) => d);
+  const live = usePictureDoc(tool);
   const d: RecruitDoc = useDeferredValue(live);
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(
@@ -83,6 +86,9 @@ export function App() {
     imageIds(d).filter((x): x is string => !!x),
   );
   const picture = useMemo(() => recruitPicture(d, bitmaps), [d, bitmaps]);
+  const look = tool.use((v) => v.polish);
+  const finish = useMemo(() => polishFinish(look), [look]);
+  const sample = useMemo(() => pictureSample(picture), [picture]);
   const name = `招團-${d.title.trim() || S.name}`;
   return (
     <DocToolShell
@@ -96,13 +102,14 @@ export function App() {
           items={[
             { value: 'info', label: '資訊', content: <InfoTab /> },
             { value: 'look', label: '畫面', content: <LookTab /> },
+            polishTab(tool, sample),
             {
               value: 'output',
               label: '匯出',
               content: (
                 <div className="flex min-w-0 flex-col gap-4">
                   <PictureExport
-                    current={{ name, picture }}
+                    current={{ name, picture, finish }}
                     bundle={{
                       label: '三種大小各一張（ZIP）',
                       name,
@@ -110,6 +117,7 @@ export function App() {
                         pictures: (['portrait', 'square', 'wide'] as const).map((size) => ({
                           name: `${name}-${SIZE_LABEL[size].slice(0, SIZE_LABEL[size].indexOf('（'))}`,
                           picture: recruitPicture({ ...d, size }, bitmaps),
+                          finish,
                         })),
                       }),
                     }}
@@ -131,7 +139,14 @@ export function App() {
           ]}
         />
       }
-      preview={<PictureStage picture={picture} label="招團圖預覽" testId="recruit-canvas" />}
+      preview={
+        <PictureStage
+          picture={picture}
+          finish={finish}
+          label="招團圖預覽"
+          testId="recruit-canvas"
+        />
+      }
     />
   );
 }

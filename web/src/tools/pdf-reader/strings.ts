@@ -1,6 +1,6 @@
 /** PDF 分欄閱讀器的介面文字 */
 import type { PdfErrorKind } from '@/core/pdf';
-import type { ColumnMode } from './columns';
+import type { ColumnMode } from '@/core/pdf/reading/columns';
 import type { View } from './store';
 
 const n = (v: number) => v.toLocaleString('en-US');
