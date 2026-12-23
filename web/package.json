@@ -15,6 +15,7 @@
     "e2e:run": "node tests/run-e2e.mjs",
     "e2e:update": "npm run build && node tests/run-e2e.mjs --update-snapshots=all",
     "share-images": "node --experimental-strip-types scripts/share-images.mjs",
+    "site-font": "node --experimental-strip-types scripts/site-font/build.mjs",
     "smoke:pages": "node --experimental-strip-types scripts/page-smoke.mjs",
     "lint": "biome check .",
     "format": "biome check --write .",
