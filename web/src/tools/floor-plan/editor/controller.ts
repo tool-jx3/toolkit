@@ -3,6 +3,7 @@
  * React 只負責外框；畫布的事件與重畫都在這裡，避免每次移動滑鼠都重新渲染元件。
  */
 
+import { onFacesChange } from '@/core/fonts/faces';
 import { drawThemeEffect, drawWear } from '../draw/effects';
 import { labelLayout, textBox } from '../draw/labels';
 import { drawFloor, drawItem, drawOpening, lineWidthFor } from '../draw/render';
@@ -301,6 +302,7 @@ export class EditorController {
     window.addEventListener('blur', blur);
     this.unsubs.push(() => window.removeEventListener('blur', blur));
     this.unsubs.push(useProject.subscribe(() => this.onDataChange()));
+    this.unsubs.push(onFacesChange(() => this.requestRender()));
     this.mode = act.viewMode();
     this.unsubs.push(
       usePrefs.subscribe((s, prev) => {

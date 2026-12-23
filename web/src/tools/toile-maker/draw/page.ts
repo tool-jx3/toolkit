@@ -1,4 +1,5 @@
 /** 整張畫面：底 → 花紋 → 布料 → 暗角與邊 → 星星與主角 → 字 */
+import { faceFont } from '@/core/fonts/faces';
 import { type DrawableImage, imageSize } from '@/core/image';
 import { mix } from '@/core/vector/kit';
 import { COL, makePlan, type Plan } from '../layout';
@@ -434,7 +435,7 @@ function drawText(ctx: Ctx, d: ToileDoc): void {
   const [, family, weight] = FONTS[d.font];
   let size = d.textSize * s;
   const font = () => {
-    ctx.font = `${weight} ${size}px '${family}', 'Noto Serif TC', serif`;
+    ctx.font = faceFont(`${weight} ${size}px '${family}', 'Noto Serif TC', serif`);
   };
   font();
   const wide = Math.max(...lines.map((t) => ctx.measureText(t).width));

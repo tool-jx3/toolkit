@@ -3,7 +3,9 @@
  * 貼紙（白邊＋圖）→ 三個筆畫圖層（各自畫在透明畫布上，橡皮擦只擦自己的圖層）→ 相框外框線。
  * 所有座標是相框單位，畫的時候整個乘上 scale（預覽 2、輸出 3）。貼紙的選取框不在這裡畫（疊在預覽上的操作層）。
  */
+
 import { ensureFont, FALLBACK_STACK } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { canvasToBlob, makeCanvas, roundRectPath } from '@/core/image';
 import {
   CAPTION_MARGIN,
@@ -63,7 +65,7 @@ export function captionFontCss(font: CaptionFont, size: number): string {
     .map((s) => s.trim())
     .filter((s) => s.replace(/['"]/g, '') !== f.cjk)
     .join(', ');
-  return `${f.weight} ${size}px "${f.family}", "${f.cjk}", ${rest}`;
+  return faceFont(`${f.weight} ${size}px "${f.family}", "${f.cjk}", ${rest}`);
 }
 
 /** 有拉丁字母以外的字（中文等）：要另外載入補字的字型 */

@@ -209,3 +209,51 @@ test('圖上的字型：換掉黑體，圖跟著變；重新整理還在；換�
   await expect(box.getByText('黑體', { exact: true })).toBeVisible();
   await expect.poll(look).not.toBe(swapped);
 });
+
+/** 直接記下「黑體換成縫合像素體」再重新整理（選字型的步驟上面那個測試走過了） */
+const swapSans = (page: Page, id: string) =>
+  page.evaluate(
+    (key) =>
+      localStorage.setItem(
+        key,
+        JSON.stringify({
+          'Noto Sans TC': { source: 'local', family: 'Fusion Pixel 10px TC', weight: 400 },
+        }),
+      ),
+    `trpg-toolkit:${id}:picture-fonts`,
+  );
+
+test('自己排版的工具也能換字型：存進專案檔，重設後回到原本，開檔又換回來', async ({ page }) => {
+  await page.goto('/tools/lock-screen/');
+  const box = page.getByTestId('picture-fonts');
+  await page.getByRole('button', { name: '圖上的字型' }).click();
+  await expect(box.getByText('黑體', { exact: true })).toBeVisible();
+  await swapSans(page, 'lock-screen');
+  await page.reload();
+  await expect(box.getByText('黑體換成')).toBeVisible();
+  const menu = page.getByRole('button', { name: '專案', exact: true });
+  await menu.click();
+  const saved = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: /存成專案檔/ }).click();
+  const path = await (await saved).path();
+  await menu.click();
+  await page.getByRole('menuitem', { name: /重設/ }).click();
+  await page.getByRole('alertdialog').getByRole('button').last().click();
+  await expect(box.getByText('黑體', { exact: true })).toBeVisible();
+  await menu.click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('menuitem', { name: /開啟專案檔/ }).click();
+  await page.getByRole('alertdialog').getByRole('button').last().click();
+  await (await chooser).setFiles(path);
+  await expect(box.getByText('黑體換成')).toBeVisible();
+});
+
+test('預覽是網頁文字的工具：換了字型，畫面上的字也換', async ({ page }) => {
+  await page.goto('/tools/family-tree/');
+  const tree = page.getByTestId('tree-content');
+  await expect(tree).toBeAttached();
+  await expect(tree).not.toHaveAttribute('style', /font-family/);
+  await swapSans(page, 'family-tree');
+  await page.reload();
+  await expect(tree).toHaveAttribute('style', /font-family: "?Fusion Pixel 10/);
+});

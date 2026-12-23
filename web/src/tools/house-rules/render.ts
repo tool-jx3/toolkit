@@ -2,7 +2,9 @@
  * 房規表的 PNG（規格 3.5）：先排版（純計算，量字寬的函式由外面給，單元測試可以用假的），再依配色畫到 canvas。
  * 預覽與下載用同一份排版，只有倍率不同（下載 2 倍）。
  */
+
 import { ensureFont, fontFamilyCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { breakText } from '@/core/typeset';
 import { hasNotes, type RowView, type TableModel, type ValueKind } from './model';
 import { OUT } from './strings';
@@ -302,7 +304,7 @@ export function layoutPng(model: TableModel, opts: PngOptions, measure: MeasureF
 /* ---------- 畫到 canvas ---------- */
 
 const FAMILY = fontFamilyCss(PNG_FONT_FAMILY);
-export const fontString = (f: FontSpec) => `${f.weight} ${f.size}px ${FAMILY}`;
+export const fontString = (f: FontSpec) => faceFont(`${f.weight} ${f.size}px ${FAMILY}`);
 
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 

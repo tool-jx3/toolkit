@@ -9,7 +9,9 @@
  * - 祕密區域的偽裝：PL 用、白天・平常的地圖本體，照區域的範圍逐像素裁下來（每個場景的那個範圍都和這張相同）。
  * - KP 操作說明：1280 × 860，上面一條紫色的標題帶，左邊是步驟、右邊是螢幕面板的一覽。
  */
+
 import { ensureFont } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { canvasToBlob } from '@/core/image';
 import { floodFor } from '../draw/export';
 import { rng } from '../draw/kit';
@@ -84,7 +86,7 @@ export function drawScenePlate(
   const size = Math.round(b.cell * 0.42);
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.font = `700 ${size}px ${SANS}`;
+  g.font = faceFont(`700 ${size}px ${SANS}`);
   const text = `${doc.title}　·　${scene.name}`;
   const w = Math.min(g.measureText(text).width + size * 1.4, b.world.w * b.cell);
   g.fillStyle = alpha(p.paper, 0.92);
@@ -167,13 +169,13 @@ function plate(
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   if (label) {
-    g.font = `700 ${Math.round(cell * 0.32)}px ${SANS}`;
+    g.font = faceFont(`700 ${Math.round(cell * 0.32)}px ${SANS}`);
     g.fillText(code, w / 2, y + ph * 0.3, pw - cell * 0.3);
     const size = Math.min(cell * 0.46, (pw - cell * 0.3) / Math.max(3, [...label].length));
-    g.font = `900 ${Math.round(Math.max(cell * 0.24, size))}px ${SANS}`;
+    g.font = faceFont(`900 ${Math.round(Math.max(cell * 0.24, size))}px ${SANS}`);
     g.fillText(label, w / 2, y + ph * 0.68, pw - cell * 0.3);
   } else {
-    g.font = `900 ${Math.round(cell * 0.5)}px ${SANS}`;
+    g.font = faceFont(`900 ${Math.round(cell * 0.5)}px ${SANS}`);
     g.fillText(code, w / 2, y + ph / 2, pw - cell * 0.3);
   }
   g.restore();
@@ -248,7 +250,7 @@ function sign(g: CanvasRenderingContext2D, w: number, h: number, cell: number) {
     g.fillStyle = '#e8c33a';
     g.fillRect(-len / 2, -band / 2, len, band);
     g.fillStyle = '#1d1226';
-    g.font = `900 ${Math.round(band * 0.6)}px ${SANS}`;
+    g.font = faceFont(`900 ${Math.round(band * 0.6)}px ${SANS}`);
     g.textBaseline = 'middle';
     const step = band * 6;
     for (let x = -len / 2 + band * 0.4; x < len / 2; x += step) g.fillText(S.zip.signText, x, 0);
@@ -317,10 +319,10 @@ export async function guidePng(o: GuideInfo): Promise<Uint8Array> {
   g.fillStyle = '#5b3fd1';
   g.fillRect(0, 0, W, 96);
   g.fillStyle = '#ffffff';
-  g.font = `900 30px ${SANS}`;
+  g.font = faceFont(`900 30px ${SANS}`);
   g.textBaseline = 'alphabetic';
   g.fillText(S.zip.guideTitle(o.title), 40, 52, W - 80);
-  g.font = `400 16px ${SANS}`;
+  g.font = faceFont(`400 16px ${SANS}`);
   g.fillStyle = 'rgba(255, 255, 255, 0.82)';
   g.fillText(S.zip.guideSub, 40, 80);
   /* 左：步驟 */
@@ -336,18 +338,18 @@ export async function guidePng(o: GuideInfo): Promise<Uint8Array> {
     steps[6],
   ];
   let y = 136;
-  g.font = `400 17px ${SANS}`;
+  g.font = faceFont(`400 17px ${SANS}`);
   texts.forEach((t, i) => {
     g.fillStyle = '#5b3fd1';
     g.beginPath();
     g.arc(52, y - 6, 13, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = '#ffffff';
-    g.font = `700 15px ${SANS}`;
+    g.font = faceFont(`700 15px ${SANS}`);
     g.textAlign = 'center';
     g.fillText(String(i + 1), 52, y - 1);
     g.textAlign = 'left';
-    g.font = `400 17px ${SANS}`;
+    g.font = faceFont(`400 17px ${SANS}`);
     g.fillStyle = ink;
     for (const line of wrapPx(g, t, 520)) {
       g.fillText(line, 76, y);
@@ -357,18 +359,18 @@ export async function guidePng(o: GuideInfo): Promise<Uint8Array> {
   });
   if (o.inRoom) {
     g.fillStyle = '#7d7da0';
-    g.font = `400 14px ${SANS}`;
+    g.font = faceFont(`400 14px ${SANS}`);
     g.fillText(S.zip.guideFoot, 40, H - 28);
   }
   /* 右：螢幕面板的一覽 */
   const rx = 640;
   g.fillStyle = ink;
-  g.font = `700 20px ${SANS}`;
+  g.font = faceFont(`700 20px ${SANS}`);
   g.fillText(`${S.zip.guideTable}（${o.panels.length}）`, rx, 136);
   g.fillStyle = '#ebe7fb';
   g.fillRect(rx, 152, 600, 30);
   g.fillStyle = ink;
-  g.font = `700 14px ${SANS}`;
+  g.font = faceFont(`700 14px ${SANS}`);
   const T = S.zip.table;
   g.fillText(T.code, rx + 10, 172);
   g.fillText(T.name, rx + 140, 172);
@@ -382,9 +384,9 @@ export async function guidePng(o: GuideInfo): Promise<Uint8Array> {
     }
     const hide = o.safe && (p.kind === 'camo' || p.memo === p.code);
     g.fillStyle = p.kind === 'camo' && !o.safe ? '#b0459e' : ink;
-    g.font = `700 14px ${SANS}`;
+    g.font = faceFont(`700 14px ${SANS}`);
     g.fillText(p.code, rx + 10, ry, 120);
-    g.font = `400 14px ${SANS}`;
+    g.font = faceFont(`400 14px ${SANS}`);
     g.fillText(hide ? S.zip.guideHidden : `${p.place}　${p.name}`, rx + 140, ry, 360);
     g.fillStyle = '#7d7da0';
     g.fillText(p.kind !== 'camo' && p.open ? T.open : T.covered, rx + 520, ry);
@@ -392,7 +394,7 @@ export async function guidePng(o: GuideInfo): Promise<Uint8Array> {
   });
   if (o.panels.length > max) {
     g.fillStyle = '#7d7da0';
-    g.font = `400 14px ${SANS}`;
+    g.font = faceFont(`400 14px ${SANS}`);
     g.fillText(S.zip.guideMore(o.panels.length - max), rx + 10, ry);
   }
   return canvasPng(c);

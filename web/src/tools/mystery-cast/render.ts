@@ -2,7 +2,9 @@
  * 配對結果的圖片（規格 F45、3.8）：先排版成一串畫圖指令（量字寬由外面給，單元測試可以不用 DOM），再畫到 canvas。
  * 固定用淺色的紙張配色（貼到 Discord 的深色、淺色主題都看得清楚）；字型 Noto Sans TC（Google Fonts，用到的字才下載）。
  */
+
 import { ensureFont, fontFamilyCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import type { CastResult } from './assign';
 import type { CastData } from './model';
 import { S } from './strings';
@@ -206,7 +208,7 @@ export const imageText = (l: ImageLayout): string =>
 
 const FAMILY = fontFamilyCss(IMAGE_FONT);
 export const fontString = (size: number, bold: boolean) =>
-  `${bold ? 700 : 400} ${size}px ${FAMILY}`;
+  faceFont(`${bold ? 700 : 400} ${size}px ${FAMILY}`);
 
 export function canvasMeasure(ctx: CanvasRenderingContext2D): MeasureFn {
   const cache = new Map<string, number>();

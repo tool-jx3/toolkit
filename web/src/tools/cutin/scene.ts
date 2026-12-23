@@ -6,6 +6,7 @@
  * 2. 畫的順序：背景（鋪滿）→ 內容縮放 →（文字後面的特效）→ 文字加工（套文字動態）→（文字前面的特效）。
  */
 import { ensureFont } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { drawLoopFx, LOOP_FX_ORDER, type LoopFxEnv } from '@/core/fxlayers';
 import {
   createLayerPool,
@@ -80,7 +81,7 @@ export interface CutinScene {
 export function fontFor(s: Pick<CutinSettings, 'font' | 'text'>): (px: number) => string {
   const f = fontOf(s.font);
   const stack = fontStack({ family: f.font.family, styleClass: f.data.styleClass }, s.text);
-  return (px) => canvasFont(stack, f.font.weight, px);
+  return (px) => faceFont(canvasFont(stack, f.font.weight, px));
 }
 
 /** 自動字級與置中（規格 3.3） */

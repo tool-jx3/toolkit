@@ -1,4 +1,5 @@
 /** 會動的字元畫：圖片、影片、內建畫面變成會動的字。規格：docs/refactor/specs/glyph-anime.md */
+
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { interactiveFileName, mountedHtml } from '@/core/interactive';
 import {
@@ -20,6 +21,7 @@ import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PictureMotionExport, PictureMotionStage, useClipPlayback } from '@/ui/PictureMotion';
 import { PlayerHtmlButton } from '@/ui/PlayerHtml';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import { SCENES as FIELD_SCENES, type SceneId } from './fields';
 import { CHARSET_IDS, CHARSETS } from './glyphs';
 import { addMedia, loadFootage } from './media';
@@ -375,7 +377,9 @@ export function App() {
     };
   }, [id]);
   const footage = got?.id === id ? (got?.footage ?? null) : null;
-  const work = useMemo(() => anime(d, footage), [d, footage]);
+  const faces = useFacesVersion();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: faces：換了字型要重畫
+  const work = useMemo(() => anime(d, footage), [d, footage, faces]);
   const { clip, grid } = work;
   const playback = useClipPlayback(clip);
   const film = !!footage && footage.frames.length > 1;

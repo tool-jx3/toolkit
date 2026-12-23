@@ -3,7 +3,9 @@
  * → 圖片格（空格是淺灰）→ 底部操作列（三個圖示＋主題色的驗證按鈕）→ 勾選標示（主題色框線＋左上的勾勾圓）。
  * 座標一律是卡片單位；呼叫端先 scale 好。
  */
+
 import { ensureFont, fontCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { canvasToBlob, drawPlaced, makeCanvas, type Rect, roundRectPath } from '@/core/image';
 import {
   AVATAR,
@@ -32,7 +34,7 @@ export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
 /** 卡片的字型：思源黑體（本站的字型模組，只下載用到的字） */
 export const CARD_FONT = 'Noto Sans TC';
 export const font = (size: number, weight: number): string =>
-  fontCss({ family: CARD_FONT, weight }, size);
+  faceFont(fontCss({ family: CARD_FONT, weight }, size));
 
 export const COLORS = {
   cardBorder: '#e3e4e8',

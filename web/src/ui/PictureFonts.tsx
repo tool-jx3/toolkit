@@ -1,10 +1,12 @@
 /**
  * 預覽下面的「圖上的字型」（2026-12-24）：列出圖上用到的每一種字型，各自可以換成任何字型。
- * `DocToolShell` 自動放；圖上沒有字時不顯示。
+ * `DocToolShell` 自動放，其他工具在 `ToolShell` 給 `pictureFonts`；圖上沒有字時不顯示。
  */
 import { RotateCcw } from 'lucide-react';
+import { useSyncExternalStore } from 'react';
 import { findGoogleFont, findSiteFont } from '@/core/fonts';
-import type { Swapped } from '@/core/fonts/swaps';
+import type { FontSwaps, Swapped } from '@/core/fonts/swaps';
+import { onToolSwaps, setToolSwaps, toolSwaps } from '@/core/fonts/toolSwaps';
 import type { DocTool } from '@/core/storage';
 import { Button } from './Button';
 import { Field } from './Field';
@@ -24,9 +26,35 @@ const KIND: Record<string, string> = {
 const nameOf = (key: string): string =>
   KIND[key] ?? findGoogleFont(key)?.label ?? findSiteFont(key)?.label ?? key;
 
+/** `createDocTool` 的工具：記在文件裡，可以復原 */
 export function PictureFonts<D extends object>({ tool }: { tool: DocTool<D> }) {
   const doc = tool as unknown as DocTool<Swapped>;
   const swaps = doc.use((d) => d.pictureFonts);
+  return (
+    <FontSwapList
+      swaps={swaps}
+      onChange={(next) =>
+        doc.edit((d) => {
+          d.pictureFonts = next;
+        })
+      }
+    />
+  );
+}
+
+/** 其他工具（`ToolShell` 的 `pictureFonts`）：自己在畫布上寫字，用 `faceFont` 登記字型 */
+export function ToolPictureFonts({ toolId }: { toolId: string }) {
+  const swaps = useSyncExternalStore(onToolSwaps, () => toolSwaps(toolId));
+  return <FontSwapList swaps={swaps} onChange={(next) => setToolSwaps(toolId, next)} />;
+}
+
+function FontSwapList({
+  swaps,
+  onChange,
+}: {
+  swaps: FontSwaps | undefined;
+  onChange: (next: FontSwaps | undefined) => void;
+}) {
   useFontSwaps(swaps);
   const shown = usePreviewFaces();
   const keys = [...new Set([...shown, ...Object.keys(swaps ?? {})])];
@@ -55,31 +83,18 @@ export function PictureFonts<D extends object>({ tool }: { tool: DocTool<D> }) {
                   }
                 }
                 showWeight={false}
-                onChange={(next) =>
-                  doc.edit((d) => {
-                    if (next.family === key) {
-                      if (!d.pictureFonts) return;
-                      delete d.pictureFonts[key];
-                      if (!Object.keys(d.pictureFonts).length) d.pictureFonts = undefined;
-                    } else d.pictureFonts = { ...d.pictureFonts, [key]: next };
-                  })
-                }
+                onChange={(next) => {
+                  const { [key]: _, ...rest } = swaps ?? {};
+                  const all = next.family === key ? rest : { ...rest, [key]: next };
+                  onChange(Object.keys(all).length ? all : undefined);
+                }}
               />
             </Field>
           );
         })}
       </div>
       {count ? (
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={<RotateCcw />}
-          onClick={() =>
-            doc.edit((d) => {
-              d.pictureFonts = undefined;
-            })
-          }
-        >
+        <Button size="sm" variant="ghost" icon={<RotateCcw />} onClick={() => onChange(undefined)}>
           全部換回原本的
         </Button>
       ) : null}

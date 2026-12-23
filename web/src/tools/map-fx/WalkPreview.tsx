@@ -5,6 +5,7 @@
  * 離開分頁（active＝false）時：平面圖與 3D 預覽卸載（WebGL 環境放掉），匯出區留著但藏起來——
  * 匯出用的是另一個看不到的檢視，和分頁無關，做到一半不會被取消，回到分頁時結果卡還在。
  */
+
 import {
   Box,
   DoorOpen,
@@ -37,6 +38,7 @@ import {
   usePlaybackFrame,
 } from '@/ui';
 import { type FxPlayerHandle, useFxSourceImage, useFxVideoMode } from '@/ui/imagefx';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import { Viewport3D } from '@/ui/Viewport3D';
 import type { MapState } from './model';
 import {
@@ -234,7 +236,8 @@ function View3D({
   }, [view, size.width, size.height]);
 
   /* 內容改了：重組場景（房名的字型載好後再組一次） */
-  const [fontTick, setFontTick] = useState(0);
+  const [loadedFonts, setFontTick] = useState(0);
+  const fontTick = loadedFonts + useFacesVersion();
   const names = walk.rooms.map((r) => r.name).join('');
   useEffect(() => {
     let alive = true;

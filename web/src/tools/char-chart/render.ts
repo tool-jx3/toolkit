@@ -2,8 +2,10 @@
  * 畫四象限與關係圖（預覽與下載同一段程式，規格第 3 節）。選取標示、關係圖上點了第一個人的外圈不在這裡畫
  * （疊在預覽上的操作層）。所有座標都是畫布 px；`scale` 是匯出倍率（整張放大，陰影也跟著放大）。
  */
+
 import { readableTextColor } from '@/core/color';
 import { ensureFont, fontCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { canvasToBlob, DEFAULT_PLACEMENT, drawPlacedCrop, makeCanvas } from '@/core/image';
 import {
   axisRadius,
@@ -30,7 +32,7 @@ export type Bitmaps = ReadonlyMap<string, CanvasImageSource>;
 
 /** 畫圖用的字型（思源黑體；載不到時用系統的黑體） */
 export const CHART_FONT = 'Noto Sans TC';
-const font = (weight: number, px: number) => fontCss({ family: CHART_FONT, weight }, px);
+const font = (weight: number, px: number) => faceFont(fontCss({ family: CHART_FONT, weight }, px));
 
 function line(ctx: Ctx2D, x0: number, y0: number, x1: number, y1: number) {
   ctx.beginPath();
