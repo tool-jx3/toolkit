@@ -1,7 +1,15 @@
 /** 使用者的操作：開檔、播放、錄製、剪輯。播放器由 Player.tsx 建立後登記在這裡。 */
 import { downloadBlob, safeFileName, unzipFiles, zipUncompressedSize } from '@/core/files';
 import type { ToastOptions } from '@/ui';
-import { type Box, ClipReader, ClipRecorder, type Cut, findLoopEnd, fitBox, fullBox } from './clip';
+import {
+  type Box,
+  ClipReader,
+  ClipRecorder,
+  type Cut,
+  findLoopEnd,
+  fitBox,
+  middleBox,
+} from './clip';
 import type { AudioChunk } from './engine/audio';
 import type { FileRequest } from './engine/files';
 import type { MovieFile, PlayerHost } from './engine/host';
@@ -223,7 +231,7 @@ async function keep(
     chunks: sound.audio,
     rate: sound.rate,
   });
-  const cut: Cut = { from: 0, to: clip.frames.length, crop: 'none', own: fullBox(clip) };
+  const cut: Cut = { from: 0, to: clip.frames.length, crop: 'none', own: middleBox(clip) };
   useSession.setState({ clip, cut, tab: 'trim' });
   notify({ title: S.toast.recorded, tone: 'success' });
 }

@@ -22,6 +22,8 @@ const [wasmUrl = ''] = Object.values(
 const SAVE_PREFIX = 'trpg-toolkit:flash-player:save:';
 /** 視窗在背景或電腦很忙時，一次最多補這麼多時間 */
 const MAX_GAP_MS = 100;
+/** 播放器一次更新最多補 5 格，再多就跳過：逐格錄製時一次不要走超過 3 格 */
+const MOST_FRAMES = 3;
 
 export interface MovieFile {
   name: string;
@@ -59,6 +61,8 @@ export interface HostEvents {
   /** 動畫想讀、但找不到的檔案 */
   onMissing?: (request: FileRequest) => void;
   onProblem?: (error: PlayerError) => void;
+  /** 沒有硬體加速，播放可能會慢 */
+  onSlow?: () => void;
 }
 
 interface RuffleElement extends HTMLElement {
@@ -82,6 +86,9 @@ const PAGE =
 /** 逐格錄製時每一格交出來的畫面（下一格之前要用完） */
 export type FrameSink = (canvas: HTMLCanvasElement, index: number) => void | Promise<void>;
 
+/** 動畫要了檔案之後，等這麼久讓播放器讀進去，錄到的才和平常播放一樣 */
+const FILE_WAIT_MS = 60;
+
 const yieldTask = () =>
   new Promise<void>((resolve) => {
     const { port1, port2 } = new MessageChannel();
@@ -104,6 +111,10 @@ export class PlayerHost {
   private files: readonly MovieFile[] = [];
   private raf = 0;
   private last = 0;
+  /** 動畫上一次要檔案是什麼時候 */
+  private lastFetch = Number.NEGATIVE_INFINITY;
+  /** 錄製時一次最多走幾毫秒 */
+  private longest = 100;
   private playing = false;
   private stepping = false;
   private dead = false;
@@ -136,6 +147,17 @@ export class PlayerHost {
     this.player = api.createPlayer();
     this.player.style.cssText = 'display:block;width:100%;height:100%';
     doc.body.append(this.player);
+    /* 播放器自己的英文視窗會蓋住畫面、擋住滑鼠；要說的話改由這一頁用中文說 */
+    const style = doc.createElement('style');
+    style.textContent = '.modal,#unmute-overlay,#panic,#message-overlay{display:none!important}';
+    const root = this.player.shadowRoot;
+    root?.append(style);
+    /* 沒有硬體加速時，滑鼠移到畫面上它才會打開那個視窗 */
+    const slow = root?.querySelector('#hardware-acceleration-modal');
+    if (slow)
+      new MutationObserver(() => {
+        if (!slow.classList.contains('hidden')) this.events.onSlow?.();
+      }).observe(slow, { attributeFilter: ['class'] });
     win.addEventListener('error', () => this.checkCrash());
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.loop);
@@ -151,7 +173,7 @@ export class PlayerHost {
     define(win.performance, 'now', { value: clock.now });
     const RealDate = win.Date as DateConstructor;
     const epoch = Date.now();
-    const at = () => epoch + clock.now();
+    const at = () => epoch + clock.before + clock.now();
     win.Date = new Proxy(RealDate, {
       construct: (T, args) => (args.length ? Reflect.construct(T, args) : new T(at())),
       apply: () => new RealDate(at()).toString(),
@@ -162,7 +184,7 @@ export class PlayerHost {
     define(win.document, 'hidden', { get: () => false });
     define(win.document, 'visibilityState', { get: () => 'visible' });
     define(win, 'localStorage', { value: savesOnly(win) });
-    win.fetch = this.fetch;
+    win.fetch = this.fetchFor(win, win.fetch.bind(win));
     win.open = () => null;
     if (win.AudioContext)
       win.AudioContext = virtualAudioContext(win.AudioContext, (audio) => {
@@ -206,19 +228,25 @@ export class PlayerHost {
     };
   }
 
-  /** 播放器只拿得到自己的 WebAssembly 和使用者放進來的檔案 */
-  private fetch = async (input: RequestInfo | URL): Promise<Response> => {
-    const url = typeof input === 'object' && 'url' in input ? input.url : String(input);
-    if (/\/ruffle_web[^/]*\.wasm$/.test(url)) {
-      if (/mvp/.test(url)) throw new PlayerError('unsupported');
-      return fetch(new URL(wasmUrl, document.baseURI));
-    }
-    const request = describeRequest(url, document.baseURI);
-    const file = findFile(this.files, request);
-    if (file) return new Response(file.data);
-    this.events.onMissing?.(request);
-    return new Response(null, { status: 404 });
-  };
+  /**
+   * 播放器只拿得到自己的 WebAssembly 和使用者放進來的檔案。
+   * 回應要用那個視窗自己的 Response 做，播放器才認得。
+   */
+  private fetchFor(win: RuffleWindow, load: typeof fetch): typeof fetch {
+    return async (input) => {
+      const url = typeof input === 'object' && 'url' in input ? input.url : String(input);
+      if (/\/ruffle_web[^/]*\.wasm$/.test(url)) {
+        if (/mvp/.test(url)) throw new PlayerError('unsupported');
+        return load(new URL(wasmUrl, document.baseURI));
+      }
+      this.lastFetch = performance.now();
+      const request = describeRequest(url, document.baseURI);
+      const file = findFile(this.files, request);
+      if (file) return new win.Response(file.data);
+      this.events.onMissing?.(request);
+      return new win.Response(null, { status: 404 });
+    };
+  }
 
   private checkCrash(): boolean {
     if (this.dead) return true;
@@ -263,6 +291,7 @@ export class PlayerHost {
     const player = this.player as RuffleElement;
     this.canvas = null;
     this.live = null;
+    this.clock.restart();
     try {
       await player.ruffle().load({
         data: file.data,
@@ -276,8 +305,11 @@ export class PlayerHost {
     const meta = player.ruffle().metadata;
     this.canvas = player.shadowRoot?.querySelector('canvas') ?? null;
     if (!meta || !this.canvas || this.checkCrash()) throw new PlayerError('broken');
+    const frameMs = 1000 / (meta.frameRate || 24);
+    this.longest = MOST_FRAMES * frameMs;
+    /* 播放器要過一格的時間才會畫出第一格：先走完，之後的時間 0 就是第一格 */
+    this.clock.tick(frameMs);
     this.setPlaying(play);
-    if (!play) this.clock.tick(0);
     return { ...meta };
   }
 
@@ -354,17 +386,26 @@ export class PlayerHost {
     this.ratio = o.ratio;
     this.audio?.hold();
     const forward = (ms: number) => {
-      this.audio?.advance(ms / 1000);
-      clock.tick(ms);
+      const steps = Math.max(1, Math.ceil(ms / this.longest));
+      for (let i = 0; i < steps; i++) {
+        this.audio?.advance(ms / steps / 1000);
+        clock.tick(ms / steps);
+      }
       if (this.checkCrash()) throw new PlayerError('crashed');
+    };
+    const settle = async () => {
+      await yieldTask();
+      while (performance.now() - this.lastFetch < FILE_WAIT_MS)
+        await new Promise((r) => setTimeout(r, 10));
     };
     try {
       clock.tick(0);
+      await settle();
       const pace = 1000 / o.fps;
-      for (let left = (o.skip ?? 0) * 1000, n = 0; left > 0.01; left -= pace, n++) {
+      for (let left = (o.skip ?? 0) * 1000; left > 0.01; left -= pace) {
         if (o.signal?.aborted) throw o.signal.reason;
         forward(Math.min(pace, left));
-        if (n % 8 === 0) await yieldTask();
+        await settle();
       }
       const stop = this.audio?.record();
       const from = clock.time;
@@ -372,7 +413,7 @@ export class PlayerHost {
         if (o.signal?.aborted) throw o.signal.reason;
         forward(from + captureTime(i, o.fps) - clock.time);
         await o.sink(canvas, i);
-        await yieldTask();
+        await settle();
       }
       /* 停在這一段的結尾，之後可以接著錄下一段 */
       forward(from + (o.frames * 1000) / o.fps - clock.time);

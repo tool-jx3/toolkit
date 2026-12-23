@@ -251,6 +251,10 @@ export const fullBox = (c: { width: number; height: number }): Box => ({
   height: c.height,
 });
 
+/** 自己框的起點：中間 80%（一開始就看得出可以拖） */
+export const middleBox = ({ width: w, height: h }: { width: number; height: number }): Box =>
+  fitBox({ x: w * 0.1, y: h * 0.1, width: w * 0.8, height: h * 0.8 }, w, h);
+
 /** 夾在畫面裡、至少 8 px 的整數框 */
 export function fitBox(b: Box, width: number, height: number): Box {
   const w = Math.round(Math.max(Math.min(8, width), Math.min(width, b.width)));

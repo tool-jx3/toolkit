@@ -7,8 +7,10 @@
 const STUCK_MS = 1000;
 
 export class PlayerClock {
-  /** 毫秒 */
+  /** 毫秒；每部動畫從 0 開始 */
   time = 0;
+  /** 之前的動畫一共走了多久（日期要接著往前，不能倒退） */
+  before = 0;
   private callbacks = new Map<number, FrameRequestCallback>();
   private nextId = 1;
   private busySince: number | null = null;
@@ -29,6 +31,11 @@ export class PlayerClock {
     const busy = this.busySince === null ? 0 : this.real() - this.busySince;
     return this.time + (busy > STUCK_MS ? busy : 0);
   };
+  /** 換一部動畫：播放器把新動畫的第一格當成 0，時鐘也要歸零，不然一開始會少掉幾格 */
+  restart(): void {
+    this.before += this.time;
+    this.time = 0;
+  }
   /** 走 ms 毫秒，更新一次畫面（0＝時間不動，只處理大小改變、滑鼠） */
   tick(ms: number): void {
     this.time += ms;

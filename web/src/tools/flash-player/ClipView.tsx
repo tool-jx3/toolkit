@@ -226,7 +226,9 @@ function usePreviewSound(clip: Clip, cut: Cut, playback: ReturnType<typeof usePl
     });
     let node: AudioBufferSourceNode | null = null;
     let offset = 0;
-    const start = (t: number) => {
+    const start = (time: number) => {
+      /* 剛開始播的那一瞬間，時間可能比 0 還小一點點 */
+      const t = Math.max(0, time);
       node?.stop();
       node = ctx.createBufferSource();
       node.buffer = buffer;

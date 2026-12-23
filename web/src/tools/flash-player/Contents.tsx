@@ -2,7 +2,7 @@
 import { Download, FolderDown } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { wavBlob } from '@/core/audio';
-import { downloadBlob, zipFiles } from '@/core/files';
+import { downloadBlob, safeFileName, zipFiles } from '@/core/files';
 import { Button, Section, ThumbnailList } from '@/ui';
 import { AudioPlayer } from '@/ui/AudioFile';
 import type { MovieFile } from './engine/host';
@@ -88,6 +88,19 @@ const soundItem = (s: SwfSound): Item =>
       }
     : { name: `${s.name}.wav`, blob: wavBlob(s.pcm) };
 
+/** 名字是動畫作者取的：換成能當檔名的，重複的加號碼（ZIP 裡不能同名） */
+function tidyNames(items: readonly Item[]): void {
+  const used = new Set<string>();
+  for (const item of items) {
+    const dot = item.name.lastIndexOf('.');
+    const [base, ext] = [safeFileName(item.name.slice(0, dot)), item.name.slice(dot)];
+    let name = base + ext;
+    for (let n = 2; used.has(name); n++) name = `${base}_${n}${ext}`;
+    used.add(name);
+    item.name = name;
+  }
+}
+
 /** 找出全部素材；特殊壓縮、讀不懂的回傳 null */
 async function findContents(file: MovieFile, alive: () => boolean): Promise<Found | null> {
   const swf = readSwf(file.data);
@@ -100,6 +113,7 @@ async function findContents(file: MovieFile, alive: () => boolean): Promise<Foun
     const item = await pictureItem(p).catch(() => null);
     if (item) found.pictures.push(item);
   }
+  tidyNames([...found.pictures, ...found.sounds]);
   return found;
 }
 

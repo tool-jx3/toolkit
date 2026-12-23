@@ -93,6 +93,8 @@ export interface Session {
   meta: MovieMeta | null;
   status: PlayerStatus;
   playing: boolean;
+  /** 沒有硬體加速 */
+  slow: boolean;
   missing: readonly FileRequest[];
   recording: Recording | null;
   clip: Clip | null;
@@ -110,6 +112,7 @@ export const useSession = create<Session>(() => ({
   meta: null,
   status: 'loading',
   playing: false,
+  slow: false,
   missing: [],
   recording: null,
   clip: null,

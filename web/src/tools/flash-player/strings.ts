@@ -65,6 +65,7 @@ export const S = {
   still: '存現在的畫面',
   clipStage: '錄好的一段',
   keysHint: '點一下畫面就可以用鍵盤操作遊戲。',
+  slow: '這個瀏覽器沒有開硬體加速，播放可能會卡；「錄下這一段」不受影響。',
   reopen: '重新打開',
   problems: {
     download: '播放器下載不下來。檢查網路之後再試一次。',

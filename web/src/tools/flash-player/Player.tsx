@@ -49,6 +49,7 @@ function Screen({ width, height }: { width: number; height: number }) {
     const host = new PlayerHost(frame, {
       onPlayingChange: (playing) => useSession.setState({ playing }),
       onMissing: noteMissing,
+      onSlow: () => useSession.setState({ slow: true }),
       onProblem: ({ problem }) => useSession.setState({ status: problem }),
     });
     setHost(host);
@@ -205,6 +206,7 @@ export function Player({ hidden }: { hidden: boolean }) {
   const movie = useSession((s) => s.movie);
   const meta = useSession((s) => s.meta);
   const recording = useSession((s) => s.recording);
+  const slow = useSession((s) => s.slow);
   const volume = useSettings((s) => s.data.volume);
   const transparent = useSettings((s) => s.data.transparent);
   useEffect(() => {
@@ -240,6 +242,7 @@ export function Player({ hidden }: { hidden: boolean }) {
           {movie.file.name}（{formatBytes(movie.file.data.length)}）・{S.keysHint}
         </p>
       )}
+      {slow ? <p className="m-0 text-xs text-muted">{S.slow}</p> : null}
     </div>
   );
 }
