@@ -146,3 +146,47 @@ describe('異形明朝（TK Igyou 1～3）', () => {
       expect(k.hasGlyphForCodePoint(c.codePointAt(0) as number), c).toBe(true);
   });
 });
+
+describe('歪扭手寫體、歪扭點陣體（TK Notauchi）', () => {
+  const files = path.resolve(__dirname, '../../src/core/fonts/files');
+  const open = (p: string) => {
+    const b = new Uint8Array(readFileSync(path.join(files, p)));
+    return { b, kit: (fk.default ?? fk).create(b) };
+  };
+  const IDS = [
+    'notauchi',
+    'notauchi-bold',
+    'notauchi-mawari',
+    'notauchi-dot-16',
+    'notauchi-dot-24',
+  ] as const;
+
+  it.each(IDS)('%s：名稱與大小和名單一致；繁體字、注音、標點、英數、假名都有', (id) => {
+    const f = SITE_FONTS[id];
+    const { b, kit: k } = open(`${id}/${f.family.replace(/ /g, '')}.woff2`);
+    expect(k.familyName).toBe(f.family);
+    expect(BUNDLED_FONTS[id].bytes).toBe(b.length);
+    for (const c of '這是你們的書嗎調查員說夠啟踩絕溼妳裡祂ㄅㄆㄇˊˇˋ˙，。！？「」…—ABCxyz0129あア骨')
+      expect(k.hasGlyphForCodePoint(c.codePointAt(0) as number), c).toBe(true);
+  });
+
+  it.each(IDS)('%s：補的字和原本的字一樣大、一樣寬', (id) => {
+    const { kit: k } = open(`${id}/${SITE_FONTS[id].family.replace(/ /g, '')}.woff2`);
+    const at = (c: string) => k.glyphForCodePoint(c.codePointAt(0) as number);
+    const em = at('書').advanceWidth;
+    for (const c of '說查夠啟踩絕') {
+      const { advanceWidth, bbox } = at(c);
+      expect(advanceWidth, c).toBe(em);
+      expect((bbox.maxY - bbox.minY) / em, c).toBeGreaterThan(0.75);
+      expect((bbox.maxY - bbox.minY) / em, c).toBeLessThan(1.1);
+    }
+  });
+
+  it.each(IDS)('%s：選單用的小檔有名稱與樣張的每個字', (id) => {
+    const f = SITE_FONTS[id];
+    const { b, kit: k } = open(`${id}/preview.woff2`);
+    expect(b.length).toBeLessThan(20_000);
+    for (const c of `${f.label} ${f.family}${f.sample}`)
+      expect(k.hasGlyphForCodePoint(c.codePointAt(0) as number), c).toBe(true);
+  });
+});

@@ -62,6 +62,8 @@ export const S = {
     'igyou-1': '異形明朝（認不得的怪字）',
     'igyou-2': '異形明朝（讀得懂、差一點）',
     'igyou-3': '異形明朝（細體、筆畫錯位）',
+    notauchi: '歪扭手寫體（手抖著描的線）',
+    'notauchi-mawari': '歪扭手寫體（更歪）',
   } satisfies Record<FontId, string>,
   themeFontNote: (name: string) => `這個主題預設用「${name}」。`,
 
