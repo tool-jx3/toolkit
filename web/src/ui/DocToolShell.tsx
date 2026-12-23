@@ -24,7 +24,7 @@ import {
 import { Button, IconButton } from './Button';
 import { ExportPanel, type ExportPanelHandle, useWebpSupport } from './ExportPanel';
 import { ProjectMenu } from './ProjectMenu';
-import { Stage, type StageProps } from './Stage';
+import { Stage, type StageProps, useStageScale } from './Stage';
 import type { Shortcut } from './shortcuts';
 import { withShortcut } from './shortcuts';
 import { useToast } from './Toast';
@@ -137,14 +137,7 @@ export function DocToolShell<D extends object>({
 const previewScale = (p: Picture): number =>
   Math.min(2, 4096 / Math.max(1, p.width), 4096 / Math.max(1, p.height));
 
-export function PictureStage({
-  picture,
-  finish,
-  label,
-  children,
-  testId,
-  ...stage
-}: {
+type PictureStageProps = {
   picture: Picture;
   /** 畫好之後的加工（改像素；要用 useCallback 記住）。有給時預覽不放大，拖滑桿才跟得上 */
   finish?: PictureFinish;
@@ -152,9 +145,19 @@ export function PictureStage({
   /** 疊在圖上的操作層（座標是圖的原始尺寸） */
   children?: ReactNode;
   testId?: string;
-} & Partial<Omit<StageProps, 'width' | 'height' | 'children'>>) {
+  /** 照螢幕上看到的大小畫，縮得很小時細字、細線也清楚（整頁都是小字的圖用；規則書職業頁引入） */
+  sharp?: boolean;
+} & Partial<Omit<StageProps, 'width' | 'height' | 'children'>>;
+function PictureCanvas({
+  picture,
+  finish,
+  testId,
+  sharp,
+}: Pick<PictureStageProps, 'picture' | 'finish' | 'testId' | 'sharp'>) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const k = finish ? Math.min(1, previewScale(picture)) : previewScale(picture);
+  const shown = useStageScale();
+  const most = finish ? Math.min(1, previewScale(picture)) : previewScale(picture);
+  const k = sharp ? Math.min(most, Math.max(0.1, shown * (window.devicePixelRatio || 1))) : most;
   useLayoutEffect(() => {
     const ctx = canvas.current?.getContext('2d', { willReadFrequently: !!finish });
     if (!ctx) return;
@@ -162,14 +165,27 @@ export function PictureStage({
     finish?.(ctx, k);
   }, [picture, finish, k]);
   return (
+    <canvas
+      ref={canvas}
+      width={Math.max(1, Math.round(picture.width * k))}
+      height={Math.max(1, Math.round(picture.height * k))}
+      data-testid={testId}
+      className="block size-full"
+    />
+  );
+}
+export function PictureStage({
+  picture,
+  finish,
+  label,
+  children,
+  testId,
+  sharp,
+  ...stage
+}: PictureStageProps) {
+  return (
     <Stage {...stage} width={picture.width} height={picture.height} aria-label={label}>
-      <canvas
-        ref={canvas}
-        width={Math.max(1, Math.round(picture.width * k))}
-        height={Math.max(1, Math.round(picture.height * k))}
-        data-testid={testId}
-        className="block size-full"
-      />
+      <PictureCanvas picture={picture} finish={finish} testId={testId} sharp={sharp} />
       {children}
     </Stage>
   );

@@ -193,6 +193,7 @@ const CASES: Case[] = [
   { id: 'hand-drawn', tab: '筆觸與顏色', label: '檔名', canvas: 'drawn-canvas', noSvg: true },
   { id: 'crayon-art', tab: '背景', label: '檔名', canvas: 'crayon-canvas', noSvg: true },
   { id: 'mineral-garden', tab: '說明', label: '名字' },
+  { id: 'rulebook-page', tab: '紙張', label: '書名', canvas: 'rule-canvas' },
   /* 立體人偶（圖片匯出在 pose-doll.spec.ts） */
   { id: 'pose-doll', tab: '匯出', label: '檔名' },
 ];
@@ -412,6 +413,7 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['letter-desk', 2, (page) => page.getByRole('radio', { name: '信封', exact: true }).click()],
   ['hand-drawn', 20],
   ['crayon-art', 1],
+  ['rulebook-page', 4],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())
   test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {

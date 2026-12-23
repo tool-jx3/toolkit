@@ -106,6 +106,7 @@ export function PictureToolShell<D extends object, C = unknown>({
   bundle,
   options,
   files,
+  stage,
 }: {
   tool: DocTool<D>;
   /** testId 與元件 id 的開頭：`<id>-canvas`、`<id>-below`、`<id>-play`、`<id>-html` */
@@ -145,6 +146,8 @@ export function PictureToolShell<D extends object, C = unknown>({
   options?: ReactNode;
   /** 專案檔附帶的圖片（`docAssets(tool, assets, ids)`） */
   files?: Pick<DocToolShellProps<D>, 'getFiles' | 'beforeLoad'>;
+  /** 預覽區：最高多高、照螢幕大小畫（整頁小字的圖） */
+  stage?: { maxViewportHeight?: string; sharp?: boolean };
 }) {
   const look = tool.use((d) => (polish ? (d as Polished).polish : undefined));
   const views = useMemo(
@@ -293,6 +296,7 @@ export function PictureToolShell<D extends object, C = unknown>({
             />
           ) : (
             <PictureStage
+              {...stage}
               picture={picture}
               finish={current.finish}
               label={`${name}${views.length > 1 ? `：${current.label}` : '預覽'}`}

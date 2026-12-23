@@ -218,6 +218,13 @@ export const TOOL_DOCS = {
       '[sotsotssi/loading-maker](https://github.com/sotsotssi/loading-maker)（未授權）；載入圖示與文字動態參考 [n3r4zzurr0/svg-spinners](https://github.com/n3r4zzurr0/svg-spinners)、[GriffinJohnston/ldrs](https://github.com/GriffinJohnston/ldrs)、[ConnorAtherton/loaders.css](https://github.com/ConnorAtherton/loaders.css)、[tobiasahlin/SpinKit](https://github.com/tobiasahlin/SpinKit)、[davidhu2000/react-spinners](https://github.com/davidhu2000/react-spinners)、[lukehaas/css-loaders](https://github.com/lukehaas/css-loaders)、[SamHerbert/SVG-Loaders](https://github.com/SamHerbert/SVG-Loaders)、[flohoeller/affectui](https://github.com/flohoeller/affectui)、[dvtng/react-loading-skeleton](https://github.com/dvtng/react-loading-skeleton)（都是 MIT）',
     legacy: '`83fd605`',
   },
+  'rulebook-page': {
+    readme:
+      '把原創的職業、流派、種族排成規則書的一頁：立繪、直排的大字名字、介紹、能力值、技能表；18 套整套風格（黑白同人誌、古老典籍、終端機、雜誌、和風、歌德、藍曬圖、機密檔案、漫畫、水墨…），版面 8 種、名字 9 種、技能表 14 種、紙面 18 種可以混搭；技能的欄位照系統換，可以直接貼上試算表；立繪能轉灰階、加白邊與影子，在頁面上拖曳；技能太多會縮小或接到下一頁；存成文字可以搜尋、有出血的 PDF，或每頁一張圖',
+    sources:
+      '[redscardog／ネクロニカ同人誌的職業頁](https://x.com/red87505775/status/2135656451796603271)（只參考排版的樣子，圖、文字與程式都是自己做的）',
+    attribution:
+      '[redscardog／ネクロニカ同人誌的職業頁](https://x.com/red87505775/status/2135656451796603271)（作品圖，沒有授權；只參考排版的樣子，圖、文字與程式都是本站自己做的）',
   'pose-doll': {
     readme:
       '立體人偶的姿勢庫：12 類、兩百多個現成姿勢（站、坐、刀劍槍弓、施法、調查、奔跑跳躍、受傷倒地、情緒、日常、手勢、雙人、多人），直接在畫面上拖關節改，或一個一個角度調；23 種手的樣子、49 種手上的東西、18 種家具、9 種體型（含矮人、Q 版）、最多 4 個人；從任何角度存成人偶圖、深度圖、OpenPose 骨架（含手指與 JSON）、線稿，可以一次存好幾個角度或排成一張，並照現在的姿勢與鏡頭寫好給 ChatGPT、Stable Diffusion 用的提示詞',
@@ -992,7 +999,7 @@ export const TOOL_DOCS = {
   },
   'collage-set': {
     readme:
-      '用網頁做一整套 CCFOLIA 的場景組：場景、團務卡、立繪卡、SD 卡與六種會動的判定 cut-in 共用同一組顏色、字型和圖，黑白拼貼、單色和風、螢光城市、深海玻璃、白色 HUD、哥德血紅、古董雕花、粉紅蕾絲、雨夜、星空占星、證物室、漂浮（沒有背景）12 種風格；內建 61 件去背的館藏物品、20 張老照片和 20 種程式畫的景，自己的圖也會套上雙色、網點、雕版等質感；每個元素都能拖曳、換樣式、加動態，存成整張、每個元素各一張透明圖、六種判定的動圖或 CCFOLIA 房間 ZIP',
+      '用網頁做一整套 CCFOLIA 的場景組：場景（16:9 與橫長）、團務卡、立繪卡、SD 卡與六種會動的判定 cut-in 共用同一組顏色、字型和圖，黑白拼貼、單色和風、螢光城市、深海玻璃、白色 HUD、哥德血紅、古董雕花、粉紅蕾絲、雨夜、星空占星、證物室、漂浮（沒有背景）、墨書拼貼、螢光剪貼、全像薄荷、票券與蕾絲、白底星圖、光碟播放、黃色實驗室、星燭夜會 20 種風格；內建 61 件去背的館藏物品、20 張老照片和 20 種程式畫的景，還有愛心氣球、膠囊、燒瓶、光碟、票券、緞帶這類小物與氣球字、剪貼字，自己的圖也會套上雙色、網點、雕版等質感；每個元素都能拖曳、換樣式、加動態，存成整張、每個元素各一張透明圖、六種判定的動圖或 CCFOLIA 房間 ZIP',
     sources: '（本站原創；內建圖片是大都會藝術博物館、克里夫蘭美術館、NASA 的公有領域收藏）',
   },
   'title-screen': {

@@ -17,6 +17,7 @@ import {
   cutinZip,
   type Progress,
   piecesZip,
+  type RoomBoard,
   roomZip,
 } from './output';
 import { assets } from './PicPicker';
@@ -89,6 +90,9 @@ export function OutputTab({
   const [format, setFormat] = useState<CutinFormat>('webp');
   const [moving, setMoving] = useState(true);
   const [cutins, setCutins] = useState(true);
+  const [roomBoard, setRoomBoard] = useState<RoomBoard | null>(null);
+  /* 沒挑過就跟著正在看的那一張 */
+  const shape = roomBoard ?? (board === 'wide' ? 'wide' : 'scene');
   const { state, run, cancel } = useJob();
   const busy = state !== null;
   const kind: CutinFormat = format === 'webp' && !webp ? 'apng' : format;
@@ -114,6 +118,16 @@ export function OutputTab({
         </Notice>
       ) : null}
       <Section title="CCFOLIA 房間" persistKey="collage:room" description={S.roomNote}>
+        <Field label="房間的形狀">
+          <Segmented<RoomBoard>
+            value={shape}
+            onValueChange={setRoomBoard}
+            options={[
+              { value: 'scene', label: '16:9' },
+              { value: 'wide', label: '橫長（12:5）' },
+            ]}
+          />
+        </Field>
         <Field label="會動的前景" hint="雪、煙、閃爍做成一張會動的面板。" layout="inline">
           <Toggle checked={moving} onCheckedChange={setMoving} />
         </Field>
@@ -128,7 +142,7 @@ export function OutputTab({
           data-testid="collage-room"
           onClick={() =>
             void run('room', async (d, b, p) => ({
-              bytes: await roomZip(d, b, { moving, cutins }, p),
+              bytes: await roomZip(d, b, { board: shape, moving, cutins }, p),
               name: `${title}-房間`,
             }))
           }

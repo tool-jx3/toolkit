@@ -270,19 +270,20 @@ export async function cutinZip(files: readonly CutinFile[]): Promise<Uint8Array>
 
 /* ---------- CCFOLIA 房間 ---------- */
 
-/** 1 格＝24 px：1920 × 1080 剛好 80 × 45 格 */
+/** 1 格＝24 px：1920 × 1080 是 80 × 45 格，橫長的 2592 × 1080 是 108 × 45 格 */
 export const ROOM_CELL = 24;
-const COLS = BOARD_SIZE.scene[0] / ROOM_CELL;
-const ROWS = BOARD_SIZE.scene[1] / ROOM_CELL;
+export type RoomBoard = 'scene' | 'wide';
 export interface RoomOptions {
+  /** 用哪一張當房間的場景 */
+  board: RoomBoard;
   /** 前景的飄落、煙霧做成會動的面板 */
   moving: boolean;
   /** 放六種判定的 cut-in */
   cutins: boolean;
 }
 /** 前景分成：各自一個面板的，和合成一張動畫的（整個畫面在飄的東西） */
-export function roomPlan(d: SetDoc): { solo: El[]; motion: El[] } {
-  const front = shownEls(d, 'scene', 'front');
+export function roomPlan(d: SetDoc, board: RoomBoard = 'scene'): { solo: El[]; motion: El[] } {
+  const front = shownEls(d, board, 'front');
   return { solo: front.filter((e) => !isMoving(e)), motion: front.filter(isMoving) };
 }
 export class RoomCheckError extends Error {}
@@ -324,17 +325,18 @@ export async function roomZip(
   await step('場景');
   const still = (board: BoardId, view: 'all' | 'back' | 'base', who = d.who) =>
     stillCanvas(boardClip({ ...d, who }, bitmaps, { board, view, still: true }));
-  const main = await pack(still('scene', 'back'), !d.bare);
-  const back = d.bare ? main : await pack(still('scene', 'base'), true);
-  const base = {
-    fieldObjectFit: 'fill',
-    fieldWidth: COLS,
-    fieldHeight: ROWS,
-    displayGrid: false,
-  } as const;
+  const main = await pack(still(o.board, 'back'), !d.bare);
+  const back = d.bare ? main : await pack(still(o.board, 'base'), true);
+  const field = (b: BoardId) =>
+    ({
+      fieldObjectFit: 'fill',
+      fieldWidth: BOARD_SIZE[b][0] / ROOM_CELL,
+      fieldHeight: BOARD_SIZE[b][1] / ROOM_CELL,
+      displayGrid: false,
+    }) as const;
   const scenes: Record<string, CcfoliaScene> = {};
   const ids: string[] = [];
-  const scene = (name: string, fg: string, bg: string) => {
+  const scene = (name: string, board: BoardId, fg: string, bg: string) => {
     const id = newRoomEntityId();
     ids.push(id);
     scenes[id] = createScene({
@@ -342,29 +344,30 @@ export async function roomZip(
       order: ids.length,
       foregroundUrl: fg,
       backgroundUrl: bg,
-      ...base,
+      ...field(board),
     });
   };
-  scene('場景', main, back);
+  scene('場景', o.board, main, back);
   await step('團務卡');
   const card = await pack(still('card', 'all'), !d.bare);
-  scene('團務卡', card, card);
+  scene('團務卡', 'card', card, card);
   for (const [i, c] of d.cast.entries()) {
     await step(`立繪卡：${c.name}`);
     const f = await pack(still('stand', 'all', i), !d.bare);
-    scene(`立繪卡 ${c.name}`, f, f);
+    scene(`立繪卡 ${c.name}`, 'stand', f, f);
   }
 
   await step('前景');
   const items: Record<string, ReturnType<typeof createItem>> = {};
   let z = 10;
+  const [W, H] = BOARD_SIZE[o.board];
   const panel = (memo: string, file: string, x: number, y: number, w: number, h: number) => {
     z += 1;
     items[newRoomEntityId()] = createItem({
       memo,
       imageUrl: file,
-      x: x / ROOM_CELL - COLS / 2,
-      y: y / ROOM_CELL - ROWS / 2,
+      x: (x - W / 2) / ROOM_CELL,
+      y: (y - H / 2) / ROOM_CELL,
       width: Math.max(1, Math.round(w / ROOM_CELL)),
       height: Math.max(1, Math.round(h / ROOM_CELL)),
       z,
@@ -373,10 +376,9 @@ export async function roomZip(
       freezed: true,
     });
   };
-  const { solo, motion } = roomPlan(d);
-  const [W, H] = BOARD_SIZE.scene;
+  const { solo, motion } = roomPlan(d, o.board);
   for (const e of solo) {
-    const clip = boardClip(d, bitmaps, { board: 'scene', els: [e], still: true, paper: false });
+    const clip = boardClip(d, bitmaps, { board: o.board, els: [e], still: true, paper: false });
     const whole = stillCanvas(clip);
     const b = imageOpaqueBounds(whole, 3);
     if (!b?.width || !b.height) continue;
@@ -395,7 +397,7 @@ export async function roomZip(
     );
   }
   if (o.moving && motion.length) {
-    const clip = boardClip(d, bitmaps, { board: 'scene', els: motion, paper: false });
+    const clip = boardClip(d, bitmaps, { board: o.board, els: motion, paper: false });
     let small: Blob | null = null;
     for (const scale of [0.5, 0.35, 0.25]) {
       const r = await exportAnimation(clipSource(clip), {
@@ -415,7 +417,7 @@ export async function roomZip(
       panel('前景：飄落的東西', await add(small), 0, 0, W, H);
     done += 3;
   } else if (motion.length) {
-    const clip = boardClip(d, bitmaps, { board: 'scene', els: motion, paper: false, still: true });
+    const clip = boardClip(d, bitmaps, { board: o.board, els: motion, paper: false, still: true });
     panel('前景：飄落的東西', await pack(stillCanvas(clip), false), 0, 0, W, H);
   }
 
@@ -433,7 +435,7 @@ export async function roomZip(
       });
   }
   const room = createRoom({
-    ...base,
+    ...field(o.board),
     backgroundUrl: back,
     foregroundUrl: main,
     sceneId: ids[0]!,

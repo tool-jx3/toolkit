@@ -28,6 +28,45 @@ const WIDE = new Set([
   'divider',
   'hazard',
   'moons',
+  'tape',
+  'lacebar',
+  'ribbon',
+  'cubes',
+  'planets',
+]);
+/** 橫的、但沒有那麼扁（比例，框寬 420） */
+const BROAD: Record<string, number> = {
+  scribble: 0.3,
+  loops: 0.36,
+  bubble: 0.5,
+  ticket: 0.46,
+  player: 0.4,
+  staff: 0.42,
+  comet: 0.6,
+  postmark: 0.5,
+  ink: 0.56,
+  streams: 0.5,
+  bow: 0.72,
+  butterfly: 0.78,
+  receipt: 1.7,
+  capsule: 0.42,
+  flask: 1.18,
+  heartballoon: 1.3,
+  starballoon: 1.3,
+  candle: 1.5,
+  tentacle: 1.2,
+  tube: 1.6,
+};
+/** 本來就有自己的字，或放短的字才好看 */
+const SHORT = new Set([
+  'burst',
+  'badge',
+  'ribbon',
+  'bubble',
+  'ticket',
+  'receipt',
+  'player',
+  'postmark',
 ]);
 const PRESET: Record<Kind, Omit<Part, 'kind'>> = {
   photo: { src: 'p1', w: 760, h: 460 },
@@ -39,6 +78,7 @@ const PRESET: Record<Kind, Omit<Part, 'kind'>> = {
   title: { w: 1000, h: 240, text: '{標題}', line: 4 },
   text: { w: 620, h: 140, text: '{短句}', size: 30 },
   hud: { w: 260, h: 260, text: '{英文}' },
+  prop: { w: 260, h: 260 },
   emblem: { w: 240, h: 240, art: EMBLEM_IDS[0], line: 0 },
   net: { w: 760, h: 440, line: 2 },
   fall: { layer: 'front', amount: 40 },
@@ -57,11 +97,14 @@ export function makeEl(kind: Kind, style: string, board: BoardId, cast = 4): El 
   const p = PRESET[kind];
   const k = board === 'cutin' ? 0.6 : 1;
   const wide = kind === 'hud' && WIDE.has(style);
-  const w = FULL.has(kind) ? W : (wide ? 520 : (p.w ?? 400)) * k;
-  const h = FULL.has(kind) ? H : (wide ? 60 : (p.h ?? 400)) * k;
+  const ratio = kind === 'hud' || kind === 'prop' ? BROAD[style] : undefined;
+  const base = wide ? 520 : ratio ? (ratio < 1 ? 420 : 300) : (p.w ?? 400);
+  const w = FULL.has(kind) ? W : base * k;
+  const h = FULL.has(kind) ? H : (wide ? 60 : ratio ? base * ratio : (p.h ?? 400)) * k;
   return fixEl(
     el({
       ...p,
+      ...(kind === 'hud' && SHORT.has(style) ? { text: '' } : {}),
       kind,
       style: STYLES[kind].includes(style) ? style : STYLES[kind][0],
       id: newId(),
