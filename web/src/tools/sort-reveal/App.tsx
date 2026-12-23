@@ -47,6 +47,7 @@ function PictureTab() {
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="圖" persistKey="sort-reveal:image">
         <DocImage
+          library="photo"
           assets={assets}
           value={image}
           onChange={(v) =>

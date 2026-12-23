@@ -372,6 +372,7 @@ export function DeckImagesSection() {
     <Section title={DECK.sectionImages} persistKey="bg-motion:deck-images">
       <div className="flex flex-col gap-3">
         <FileDrop
+          library="photo"
           accept="image/*"
           filterByAccept={false}
           multiple

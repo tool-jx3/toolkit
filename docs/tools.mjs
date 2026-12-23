@@ -359,6 +359,14 @@ export const TOOL_DOCS = {
       '把影片選定的區間轉成無損 APNG、Animated WebP 或 256 色 GIF，可裁切範圍、調影格率與逐格檢視',
     legacy: '`83fd605`',
   },
+  'flash-player': {
+    readme:
+      '打開以前的 Flash 動畫與小遊戲（.swf、包成 .exe 的、裝成 ZIP 的），在瀏覽器裡直接播放和操作；一格一格錄下一段（可放大到 4 倍、背景透明），或邊玩邊錄，剪頭尾、裁透明的邊之後存成 APNG、WebP、GIF、連番 PNG、MP4、透明 WebM 或 WAV；也能取出裡面的點陣圖和聲音。檔案不會上傳',
+    sources:
+      '播放用 [ruffle-rs/ruffle](https://github.com/ruffle-rs/ruffle)（MIT 或 Apache-2.0，從 npm 打包）；示範動畫是本站自己做的',
+    attribution:
+      '[ruffle-rs/ruffle](https://github.com/ruffle-rs/ruffle)（MIT 或 Apache-2.0；原封不動從 npm 打包，只在這個工具裡、打開動畫之後才下載）；示範動畫是本站自己做的，沒有收錄別人的 Flash',
+  },
   'gif-combiner': {
     readme: '把多張 GIF 的影格對齊時間軸排進同一張畫面，拖曳排版後合成一張 GIF',
     legacy: '`83fd605`',
@@ -1038,11 +1046,11 @@ export const TOOL_DOCS = {
   },
   'anime-fx': {
     readme:
-      '平塗、沒有漸層的動畫風特效，背景透明。圖案類有爆開、往上飄、心跳、碎裂、煙火等 12 種動作，配愛心、星星、音符、驚嘆號等 31 種圖案或自己打的字；手繪色塊類有普普（色塊爆開、十字閃光、圓圈擴散、蓋滿畫面等 8 種）、軟煙（炸開、落地、衝刺、冒煙）、液體（水花、噴濺、往下流、冒泡、漩渦）共 17 種。最多五個顏色、描邊、平塗影子、光暈、抽格；34 個跑團情境點一下就套上，拖曳對準立繪，匯出 WebP、APNG、GIF 或影片剪輯用的連番 PNG',
+      '平塗、沒有漸層的動畫風特效，背景透明，十類 86 種：角色頭上的情緒符號（怒筋、冷汗、燈泡、呼呼大睡等 18 種）、閃亮、衝擊（打中、漫畫爆炸框、集中線等）、狀態（能力升降、恢復、防護罩、中毒、落雷等 11 種）、適合恐怖劇本的怪異（眼睛、觸手、裂縫、手印等 8 種）、中間會蓋滿畫面的轉場、普普色塊、軟煙、液體，還有 12 種動作配愛心、星星、骰子等 43 種圖案或自己打的字（可以選字型）。最多五個顏色、描邊、貼紙白邊、平塗影子、光暈、抽格，會循環的也可以只播一次；93 個跑團情境點一下就套上，拖曳對準立繪，匯出 WebP、APNG、GIF 或影片剪輯用的連番 PNG',
     sources:
-      '[PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)（只參考動作與畫風）',
+      '[PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集](https://nopia31.booth.pm/items/8912675)、[techmeparty／動く表情エフェクト](https://booth.pm/ja/items/9478760)、[AG Studio／動く感情・漫符](https://booth.pm/ja/items/9039967)、[IrisuWave／PaperPop](https://booth.pm/ja/items/8955696)（只參考動作與畫風）',
     attribution:
-      '[PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)（都可商用、不可重新散布；只參考動作與畫風，圖都是本站自己畫的）',
+      '[PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)、[同作者［キラキラ］](https://nopia31.booth.pm/items/9211636)、[techmeparty／動く表情エフェクト](https://booth.pm/ja/items/9478760)、[AG Studio／動く感情・漫符](https://booth.pm/ja/items/9039967)、[IrisuWave／PaperPop](https://booth.pm/ja/items/8955696)（素材不可重新散布；只參考有哪些題材、動作與畫風，圖都是本站自己畫的）',
   },
   'number-fx': {
     readme:
@@ -1182,6 +1190,14 @@ export const TOOL_DOCS = {
       '[Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（只參考題材，圖案自己畫）',
     attribution:
       '[Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（可商用、不可重新散布；只參考題材與尺寸，圖案都是本站自己畫的）',
+  },
+  'crayon-art': {
+    readme:
+      '蠟筆線加水彩的可愛插圖：20 張範本、45 隻現成的角色，身體、耳朵、花紋、頭髮、帽子、表情、衣服、手上拿的各自能換，63 種小物、43 種小塗鴉、手寫感的文字，在圖上直接拖曳擺放；也能用同樣質感的筆（蠟筆、圈起來塗色、水彩、腮紅、白粉筆）自己畫；背景、毛邊框、散落的小塗鴉、貼紙白邊都能調，可以輸出透明的圖、每個東西各一張，或線條輕輕抖動的 GIF、APNG、WebP',
+    sources:
+      '[てまりまろ／聖誕倒數插圖](https://x.com/temariame14/status/2135503152338059441)（只參考蠟筆與水彩的畫法，圖都是自己畫的）',
+    attribution:
+      '[てまりまろ／聖誕倒數插圖](https://x.com/temariame14/status/2135503152338059441)（作者禁止使用、加工、轉載與 AI 學習；只參考蠟筆線與水彩的畫法，圖沒有收進本站，所有零件都是本站自己畫的）',
   },
   'map-fx': {
     readme:

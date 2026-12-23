@@ -142,6 +142,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   'ambience-mixer': 'bgm 音效 白噪音 背景音 雨聲 環境聲 音樂 氣氛',
   'geo-bloom': '花紋 圖騰 圖案 曼陀羅 裝飾 背景 科幻 種子',
+  'flash-player':
+    'flash swf ruffle 老遊戲 小遊戲 網頁遊戲 懷舊 播放器 模擬器 轉檔 轉gif 透明 apng webm mp4 素材 取出 解包 閃客',
   'gif-combiner': '合併 拼接 動圖 gif 組合 多張',
   'instrument-screen': '心電圖 雷達 聲納 示波器 監視器 儀表 科幻 醫院 hud',
   'music-frame': '播放器 歌曲 音樂 主題曲 專輯 正在播放 spotify 音波 視覺化',
@@ -256,7 +258,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
   'anime-fx':
-    '愛心 心 星星 特效 粒子 爆開 煙火 心動 告白 失戀 心碎 好感度 音符 驚嘆號 生氣 閃光 素材 普普 色塊 手繪 爆炸 煙霧 煙 水花 液體 黏液 毒霧 血 轉場 particle effect heart pop smoke splash liquid エフェクト ハート ポップ 煙 連番 png',
+    '愛心 心 星星 特效 粒子 爆開 煙火 心動 告白 失戀 心碎 好感度 音符 驚嘆號 生氣 閃光 素材 普普 色塊 手繪 爆炸 煙霧 煙 水花 液體 黏液 毒霧 血 轉場 漫符 情緒 表情 怒筋 青筋 冷汗 流汗 燈泡 靈光 睡覺 zzz 臉紅 哭 眼淚 頭暈 靈魂出竅 閃亮 星芒 集中線 速度線 爆炸框 狀聲詞 碎裂 buff debuff 補血 恢復 升級 防護罩 結界 鬥氣 結冰 中毒 落雷 鎖鏈 眼睛 觸手 裂縫 催眠 手印 恐怖 克蘇魯 particle effect heart pop smoke splash liquid エフェクト ハート ポップ 煙 連番 png キラキラ トランジション',
   'number-fx':
     '數字 滾動 翻牌 倒數 計時 拉霸 老虎機 里程表 七段 點陣 san 值 hp 扣血 傷害 骰子結果 回合數 比分 好感度 進度條 正字 蠟燭 counter countdown flip clock odometer slot',
   'sakuga-fx':
@@ -318,4 +320,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '魔法書 魔導書 書本 翻頁 翻開 打開 咒文 詠唱 法術 魔法 演出 素材 透明 specialeffects グリモワール 本 開く',
   'cute-frame':
     '相框 邊框 外框 花邊 蕾絲 緞帶 蝴蝶結 愛心 珍珠 玫瑰 櫻花 少女 可愛 量產型 地雷系 透明框 png 限時動態 ig 頭像框 裝飾 フレーム 飾り枠 リボン レース frame lace',
+  'crayon-art':
+    '蠟筆 色鉛筆 粉彩 水彩 手繪 手帳 貼紙 插畫 插圖 繪本 可愛 小動物 熊 貓 兔 企鵝 角色 吉祥物 塗鴉 畫圖 繪圖 筆刷 聖誕 倒數 生日 卡片 透明 クレヨン 水彩 ゆるい イラスト ブラシ crayon watercolor doodle drawing sticker',
 };

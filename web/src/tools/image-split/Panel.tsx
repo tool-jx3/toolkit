@@ -69,6 +69,7 @@ export function ImageSection({ onFiles }: { onFiles: (files: File[]) => void }) 
         )}
         {/* 有圖時也留著（小一點）：拖放、選檔、Ctrl＋V 貼上都能換圖；輸入框裡的貼上照舊是文字（共用 FileDrop 的規則） */}
         <FileDrop
+          library="photo"
           aria-label={S.dropAreaLabel}
           accept="image/*"
           filterByAccept={false}

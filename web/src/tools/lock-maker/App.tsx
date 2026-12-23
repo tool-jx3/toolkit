@@ -389,6 +389,7 @@ function LockForm({ lock, index }: { lock: LockDef; index: number }) {
           {...text('message')}
         />
         <ImageDrop
+          library="item"
           label="打開後看到的圖片"
           hint="可以不放。"
           onFiles={(f) => pageImageSaves().track(add(f))}

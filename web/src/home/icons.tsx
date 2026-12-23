@@ -149,6 +149,7 @@ import {
   NotebookPen,
   NotebookTabs,
   Orbit,
+  Paintbrush,
   Palette,
   PanelBottom,
   PanelsTopLeft,
@@ -559,6 +560,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'char-chart': ChartScatter,
   polaroid: Camera,
   'cute-frame': ImagePlus,
+  'crayon-art': Paintbrush,
   'relation-chart': Network,
   'prose-card': Feather,
   'captcha-card': Grid2x2Check,
@@ -569,6 +571,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'skill-card': Sword,
   /* G8 影像與動圖 */
   'video-anim': Film,
+  'flash-player': Zap,
   'gif-combiner': Images,
   'music-frame': Music,
   'geo-bloom': Flower,

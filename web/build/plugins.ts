@@ -200,7 +200,7 @@ function noticesMarkdown(tools: readonly ToolEntry[] = [], srcToolsDir = ''): st
     const repo = typeof pkg.repository === 'string' ? pkg.repository : pkg.repository?.url;
     const url = (pkg.homepage || repo || '').replace(/^git\+/, '');
     rows.push(`| ${pkg.name} | ${pkg.version} | ${pkg.license ?? '（未標示）'} | ${url} |`);
-    const licenseFile = readdirSync(dir).find((f) => /^(licen[cs]e|copying)(\.|$)/i.test(f));
+    const licenseFile = readdirSync(dir).find((f) => /^(licen[cs]e|copying)(_mit)?(\.|$)/i.test(f));
     const extra = path.join(SUPPLEMENTARY_LICENSES, `${pkg.name.replace('/', '__')}.txt`);
     if (licenseFile) {
       const body = readText(path.join(dir, licenseFile));

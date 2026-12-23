@@ -1,6 +1,8 @@
 /** 拼貼場景組：12 種風格的資料都合法、標籤齊全、讀回來一樣、換風格留下自己的東西、分開匯出的安排 */
 import { describe, expect, it } from 'vitest';
-import { ARTS, artUrl } from '@/tools/collage-set/arts';
+import { ARTS, artUrl } from '@/core/artlib/arts';
+import { makePlate, PLATES, parsePlate } from '@/core/artlib/photo';
+import { isBuiltin } from '@/core/artlib/sources';
 import { shownEls } from '@/tools/collage-set/draw/board';
 import { panelBoxes } from '@/tools/collage-set/draw/paint';
 import { isBig, makeEl } from '@/tools/collage-set/elements';
@@ -23,8 +25,6 @@ import {
   wrapTurn,
 } from '@/tools/collage-set/model';
 import { roomPlan, splitPanels } from '@/tools/collage-set/output';
-import { makePlate, PLATES, parsePlate } from '@/tools/collage-set/photo';
-import { isBuiltin } from '@/tools/collage-set/sources';
 import { STYLE_LABEL } from '@/tools/collage-set/strings';
 import { applyTheme, fresh, THEMES } from '@/tools/collage-set/themes';
 

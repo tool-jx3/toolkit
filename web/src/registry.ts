@@ -467,6 +467,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('sotsotssi/video-to-pic'),
   },
   {
+    id: 'flash-player',
+    name: 'Flash 播放與轉檔',
+    group: 'G8',
+    status: 'live',
+    inspiration: { name: 'Ruffle', url: 'https://github.com/ruffle-rs/ruffle' },
+  },
+  {
     id: 'gif-combiner',
     name: 'GIF 接合器',
     group: 'G8',
@@ -1864,6 +1871,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: {
       name: 'Kawaii Deco LAB／透過PNGフレーム素材',
       url: 'https://photorom.booth.pm/items/9172675',
+    },
+  },
+  {
+    id: 'crayon-art',
+    name: '蠟筆插圖',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'てまりまろ／聖誕倒數插圖',
+      url: 'https://x.com/temariame14/status/2135503152338059441',
     },
   },
 ];
