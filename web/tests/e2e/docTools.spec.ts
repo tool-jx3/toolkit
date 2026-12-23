@@ -156,6 +156,7 @@ const CASES: Case[] = [
   { id: 'skill-chain', tab: '屬性', label: '標題', canvas: 'chain-canvas' },
   { id: 'chibi-sticker', tab: '角色', label: '角色的名字', canvas: 'chibi-canvas' },
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
+  { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -367,6 +368,7 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['combat-page', 3],
   ['status-stacks', 10],
   ['skill-chain', 2],
+  ['cute-frame', 6],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())
   test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {

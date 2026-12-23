@@ -276,4 +276,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '小說 同人誌 同人本 文庫本 直書 直排 縦書き 組版 排版 PDF 印刷 出血 入稿 注音 振假名 ルビ 目錄 版權頁 奥付 書眉 頁碼 自費出版 PNG',
   'image-motion':
     'apng 動圖 動態圖 動畫 圖片動畫 透明 道具 棋子 立繪 素材 漂浮 搖晃 發光 旋轉 翻牌 硬幣 淡入 淡出 登場 退場 殘影 故障 全像 特效 float gif webp',
+  'cute-frame':
+    '相框 邊框 外框 花邊 蕾絲 緞帶 蝴蝶結 愛心 珍珠 玫瑰 櫻花 少女 可愛 量產型 地雷系 透明框 png 限時動態 ig 頭像框 裝飾 フレーム 飾り枠 リボン レース frame lace',
 };
