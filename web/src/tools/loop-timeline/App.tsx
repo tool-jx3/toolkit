@@ -1,9 +1,11 @@
 /** 輪迴時間線：每一輪走到哪裡、怎麼結束。規格：docs/refactor/specs/loop-timeline.md */
+
 import { CopyPlus, Plus, Trash2, X } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { Button, IconButton, Section, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { clockPicture, linesPicture, ROUND_FONT } from './art';
 import {
@@ -38,7 +40,7 @@ const add = (make: (d: LoopDoc) => Loop) =>
   });
 
 function LoopTab() {
-  const d = tool.use((v) => v);
+  const d = usePictureDoc(tool);
   const stages = stagesOf(d);
   const loop = fitted(d.loops[d.pick]!, stages.length);
   const spots = stages.map((label, i) => ({ value: String(i), label, i }));
@@ -220,7 +222,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   const fonts = usePictureFonts(
     [[ROUND_FONT, 400]],
     `一共第輪岔開記得？${d.title}${d.stages}${d.loops.map((l) => l.name).join('')}${Object.values(RESULT_LABEL).join('')}`,
@@ -235,6 +237,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="loop"
       name={S.name}

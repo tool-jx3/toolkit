@@ -97,7 +97,8 @@ export const TOOL_DOCS = {
     legacy: '`b8a22a1`',
   },
   'variant-manager': {
-    readme: '一次檢查立繪與表情差分、整理好檔名打包成 ZIP，可以以一張為準把其他差分自動裁成同一個位置、同樣大小（看得到多像、可以疊圖微調），並產生 CCFOLIA 用的 @差分 聊天面板',
+    readme:
+      '一次檢查立繪與表情差分、整理好檔名打包成 ZIP，可以以一張為準把其他差分自動裁成同一個位置、同樣大小（看得到多像、可以疊圖微調），並產生 CCFOLIA 用的 @差分 聊天面板',
     attribution:
       '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`chara-sabun-kanri-tool`）；同位置裁切的功能參考 [みそシル／ぴたっとクロップ](https://misosiru714.github.io/pitatto-crop/)（未授權，只參考功能）',
     legacy: '`b8a22a1`',
@@ -683,6 +684,14 @@ export const TOOL_DOCS = {
       '把招募資訊排成一張圖：劇本、系統、名額、時間、平台、注意事項與聯絡方式，五種風格、三種尺寸，可以放主視覺；同時產生貼到 Discord、X 的文字',
     sources: '（本站原創）',
   },
+  'session-poster': {
+    readme:
+      '把劇本名、時間、規則排成一張有設計感的海報：27 種整套風格（包浩斯、像素、孟菲斯、普普漫畫、維多利亞、裝飾藝術、新藝術、青花、塔羅牌、哥德、蒸汽龐克、極光、賽博龐克、蒸氣波、孔版印刷、龐克撕字、廟口吉祥…），每種有自己的排版、字型、圖案、質感與三組配色；放進去的圖自動變成那種風格的樣子（網點、像素、點描、版畫線條），一次出海報、貼文、限時動態三種尺寸',
+    sources:
+      '[PhotoshopVIP／グラフィックデザイン 53 スタイル早見表](https://x.com/photoshopvip/status/2135716357631299755)（只參考有哪些風格）',
+    attribution:
+      '[PhotoshopVIP／グラフィックデザイン 53 スタイル早見表](https://x.com/photoshopvip/status/2135716357631299755)（只參考有哪些風格與各自的特徵；排版、圖案、配色與範例文字都是本站自己做的，沒有使用原圖與原文）',
+  },
   'dice-odds': {
     readme:
       '精確算出骰子的機率分布（不是模擬）：加減乘、取高取低、爆骰、骰池數成功，最多四個算式疊在一起比，看達標機率、平均與百分位；另有 CoC 7 版獎勵骰、懲罰骰與對抗檢定的成功率',
@@ -1191,6 +1200,12 @@ export const TOOL_DOCS = {
     attribution:
       '[Anirudh Pareek／Letterfield](https://letterfield.site)（未授權；只參考功能，背景、圖案、聲音、範例都是本站自己做的）',
   },
+  'mineral-garden': {
+    readme:
+      '種下 8 種種子的其中一種，一天餵一種養分，七天長出一顆立體的礦石：66 種（現實的礦物與奇幻的）、26 種晶形、12 種裡面的東西，光會真的穿過晶體折射；可以自己調形狀、顏色、發光、岩石、場景與燈光（含紫外線）。存成透明圖、轉一圈或慢慢長大的動圖、道具卡、GLB／STL，或給玩家自己種的單檔 HTML（可以放 GM 自訂的礦石與說明）',
+    attribution:
+      '[Hami／宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（未授權；只參考玩法，程式、模型、礦石的外觀與說明都是本站自己做的）',
+  },
   'cute-frame': {
     readme:
       '少女風的透明相框：26 個範本（緞帶、愛心、蕾絲、櫻花、玫瑰、珍珠、羽翼、寶石、地雷系、黑玫瑰、貓咪…），角落 9 種、邊線 17 種、26 種圖案、底紙與 15 組配色自由搭配；9:16、4:5、3:4、1:1、16:9、4:3 或自訂尺寸，裝飾不會被拉長，六種尺寸可以一次打包；也能放照片、立繪直接套好，下面加一行字',
@@ -1486,22 +1501,26 @@ export const TOOL_DOCS = {
   'quote-wall': {
     readme:
       '一行寫一句就把這次團的名言大大小小塞滿一張圖：每一列都剛好撐滿，加 ★ 的那句特別大；黑體、明體、楷體混用，照名字上色，五種底（紙、夜、色塊、標籤帶、霓虹），六種比例。可以從 CCFOLIA 的日誌（HTML）搜尋、點一下加進來',
-    attribution: '[Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/)（未授權；只參考功能，程式與圖自己做）',
   },
   'panel-reveal': {
     readme:
       '把插圖、立繪或真相圖切成格子、磚塊、三角、碎玻璃、斜條、放射狀，或自己畫切線，每一塊蓋起來再一塊一塊打開；每塊可以寫編號、條件與打開後的話，立繪可以只切有圖的部分，還能先給剪影或馬賽克。匯出蓋住、開到一半、全開的圖，照順序打開的動畫，與玩家自己點的 HTML',
-    attribution: '[Hyde／HydeyTools](https://hydeylab.com/tools/panel-opener/)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[Hyde／HydeyTools](https://hydeylab.com/tools/panel-opener/)（未授權；只參考功能，程式與圖自己做）',
   },
   'house-listing': {
     readme:
       '照條件隨機產生架空的租屋物件：八種建築外觀、照坪數與房數畫的格局圖、租金、屋齡、設備與房東的話，全部可以自己改；凶宅會多出告知事項與不自然的地方。匯出物件頁、搜尋結果、格局圖、櫥窗傳單與文字版',
-    attribution: '[カップ／SOTHOS](https://axcupsoup.com/tools/sothos)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[カップ／SOTHOS](https://axcupsoup.com/tools/sothos)（未授權；只參考功能，程式與圖自己做）',
   },
   'number-crest': {
     readme:
       '照固定的規則把一串數字走成線、左右或四面對稱，同樣的數字永遠是同一個紋章；十種外框、四種線條、九種對稱，一次產生一整排，還有規則說明、走法解答、考玩家的題目卷與一筆一筆畫出來的動畫。可以存 SVG',
-    attribution: '[CSea／十二手紋](https://12move-pattern.cinnamon-studio.workers.dev)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[CSea／十二手紋](https://12move-pattern.cinnamon-studio.workers.dev)（未授權；只參考功能，程式與圖自己做）',
   },
   'sort-reveal': {
     readme:
@@ -1511,22 +1530,26 @@ export const TOOL_DOCS = {
   'pc-roster': {
     readme:
       '貼上 CCFOLIA 的角色（一次可以貼很多個）或自己填，把所有探索者排成一張表：照任何一欄排序、平均與最高最低、六版與七版都能放；另外有身高比較圖、單項排行、兩人以上的雷達圖。匯出圖片與 CSV',
-    attribution: '[nna66475-tech／探索者一覽](https://nna66475-tech.github.io/1126/)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[nna66475-tech／探索者一覽](https://nna66475-tech.github.io/1126/)（未授權；只參考功能，程式與圖自己做）',
   },
   'magic-school': {
     readme:
       '回答幾個問題就分到學院、測出三項資質，拿到寫著名字的錄取通知書：最多六個學院、十二題，每個選項要加誰的分自己定，算得出每個學院有多容易抽到。匯出每個學院的通知書與徽章、印出來用的題目卷、主持人計分表，與玩家自己作答、存下通知書的 HTML',
-    attribution: '[11H／マルベリー魔法学院](https://milk-tools.com/mulberry/about)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[11H／マルベリー魔法学院](https://milk-tools.com/mulberry/about)（未授權；只參考功能，程式與圖自己做）',
   },
   'holo-card': {
     readme:
       '把角色的圖做成收藏卡：六種卡框、稀有度、屬性、兩個招式與數值，再貼上八種閃膜（彩虹、星塵、碎冰、斜紋、同心圓、金箔、方格、極光）；匯出正面、背面、左右傾斜反光的動畫，與跟著手指轉動的 HTML',
-    attribution: '[マメーオフィス／推しトレカメーカー](https://mamead.mameoffice.com/games/oshi-card)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[マメーオフィス／推しトレカメーカー](https://mamead.mameoffice.com/games/oshi-card)（未授權；只參考功能，程式與圖自己做）',
   },
   'spell-book': {
     readme:
       '一本書打開、書頁一張張翻過、光點往上飛，頁面浮出咒文的名稱、說明、魔法陣或自己的圖；六種書皮、三種光點，紙的顏色與光的顏色都能改。匯出透明背景的 GIF、WebP、APNG 與打開後的一張圖',
-    attribution: '[りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做）',
   },
 };
 

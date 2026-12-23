@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import { asArray, asBool, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { createRandom, type Random, shuffled } from '@/core/vector/kit';
 
@@ -220,7 +221,9 @@ export function normalize(raw: unknown): SkyDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<SkyDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<SkyDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 
 /** 點了星星 to：和 from 連起來；已經連著就拆開 */
 export function toggleLine(c: Constellation, from: number, to: number): void {

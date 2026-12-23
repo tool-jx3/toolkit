@@ -134,6 +134,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'qr-maker': 'qrcode 二維碼 條碼 掃描 網址 連結',
   'rank-chart': '排名 盲選 名次 top10 排序 人氣投票',
   'recruit-post': '招募 揪團 找人 缺人 徵人 徵pl 海報 開團 募集',
+  'session-poster':
+    '海報 主視覺 封面 宣傳 傳單 招募 開團 平面設計 設計感 風格 排版 poster flyer key visual ig 限動 包浩斯 孟菲斯 賽博龐克 蒸氣波 復古 維多利亞 哥德 蒸汽龐克 像素 塔羅',
   'relation-chart': '人物關係 相關圖 人物圖 關係表 相關図 心智圖 陣營',
   'skill-card': '技能 卡牌 招式 必殺技 角色卡 卡片 數值',
   'social-post': 'ig instagram 限動 貼文 社群 私訊 fb 臉書 threads',
@@ -326,4 +328,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '手繪 水彩 色鉛筆 炭筆 墨線 插圖 花 花束 花圈 花圈框 樂器 音樂 唱片 票券 入場券 郵票 數字棋 駒 立繪框 房間 素材 透明 png 霓虹 剪影 筆刷 手描き 水彩 花 素材 ルーム watercolor sketch flower bouquet doodle',
   'letter-desk':
     '寫信 書信 信件 信紙 信封 封蠟 火漆 打字機 打字聲 白噪音 環境音 聖誕 卡片 邀請函 遺書 密令 委託 線索 letterfield typewriter letter mail envelope 手紙 封筒',
+  'mineral-garden':
+    '礦石 礦物 寶石 水晶 晶簇 晶體 原石 結晶 魔石 魔晶石 培育 種寶石 種子 養成 圖鑑 收集 立體 3d 模型 stl glb 3d列印 素材 採集 戰利品 寶物 道具卡 螢光 宝石の種 宝石 鉱石 鉱物 水晶 crystal garden gem mineral',
 };

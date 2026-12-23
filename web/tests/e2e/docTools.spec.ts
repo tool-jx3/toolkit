@@ -129,6 +129,14 @@ const CASES: Case[] = [
   { id: 'magical-girl', tab: '這一位', label: '本名', canvas: 'girl-canvas' },
   { id: 'witch-barrier', tab: '細節', label: '魔女文字' },
   { id: 'witch-file', tab: '檔案', label: '稱號', canvas: 'witch-canvas' },
+  /* 預設的風格附了後製，所以沒有 SVG（沒附的在 session-poster.spec.ts） */
+  {
+    id: 'session-poster',
+    tab: '內容',
+    label: '劇本名',
+    canvas: 'poster-canvas',
+    noSvg: true,
+  },
   { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
   { id: 'finisher', tab: '招式', label: '招式名' },
   { id: 'mascot-maker', tab: '表情與台詞', label: '名字', canvas: 'mascot-canvas' },
@@ -182,6 +190,7 @@ const CASES: Case[] = [
   { id: 'letter-desk', tab: '信封', label: '收信人', canvas: 'letter-canvas', view: '信封' },
   { id: 'hand-drawn', tab: '筆觸與顏色', label: '檔名', canvas: 'drawn-canvas', noSvg: true },
   { id: 'crayon-art', tab: '背景', label: '檔名', canvas: 'crayon-canvas', noSvg: true },
+  { id: 'mineral-garden', tab: '說明', label: '名字' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -393,6 +402,7 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['combat-page', 3],
   ['status-stacks', 10],
   ['skill-chain', 2],
+  ['session-poster', 3],
   ['magic-school', 7],
   ['cute-frame', 6],
   ['letter-desk', 2, (page) => page.getByRole('radio', { name: '信封', exact: true }).click()],

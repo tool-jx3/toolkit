@@ -1,4 +1,5 @@
 import { daysIn, MAX_YEAR, MIN_YEAR } from '@/core/civilDate';
+import { withPolish } from '@/core/polish';
 import { asBool, asInt, asNumber, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { PLACE_IDS } from './places';
 
@@ -49,4 +50,6 @@ export function normalize(raw: unknown): SkyDoc {
     lunar: asBool(d.lunar, f.lunar),
   };
 }
-export const tool = createDocTool<SkyDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<SkyDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

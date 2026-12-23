@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import { asArray, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
 import { asImageRef } from '@/ui/DocImage';
@@ -220,7 +221,9 @@ export function normalize(raw: unknown): EventDoc {
     scenes: scenes.length ? scenes : f.scenes,
   };
 }
-export const tool = createDocTool<EventDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<EventDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const imageIds = (d: EventDoc) => d.scenes.map((s) => s.image?.id);
 /** 接到的場面被刪掉了＝結束 */
 export const nextOf = (d: EventDoc, to: string): string =>

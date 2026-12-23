@@ -1,4 +1,5 @@
 /** 動態圖形編排：一層一層排登場、動作、變化與退場，存成透明的動圖。規格：docs/refactor/specs/motion-layers.md */
+
 import {
   Clapperboard,
   Copy,
@@ -38,6 +39,7 @@ import { EffectGrid } from '@/ui/EffectGrid';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PictureHandles } from '@/ui/PictureHandles';
 import { PictureMotionExport, PictureMotionStage, useClipPlayback } from '@/ui/PictureMotion';
+import { clipSample, polishTab, usePictureDoc, usePolishedClip } from '@/ui/Polish';
 import { ThumbToggles } from '@/ui/ThumbToggles';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import type { Playback } from '@/ui/usePlayback';
@@ -1100,7 +1102,7 @@ function Handles({
 }
 
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   const [sel, setSel] = useState<string | null>(() => firstPick());
   const [tab, setTab] = useState('preset');
   useAssetCleanup(tool, assets, assetIds);
@@ -1124,7 +1126,12 @@ export function App() {
     () => buildScene(d, { images: bitmaps, films }),
     [d, bitmaps, films, fonts],
   );
-  const playback = useClipPlayback(scene.clip, d.loop ? 0 : 0.8);
+  const clip = usePolishedClip(
+    scene.clip,
+    tool.use((v) => v.polish),
+  );
+  const sample = useMemo(() => clipSample(scene.clip), [scene.clip]);
+  const playback = useClipPlayback(clip, d.loop ? 0 : 0.8);
   const pick = useCallback((id: string | null) => {
     setSel(id);
     if (id) setTab('layers');
@@ -1199,12 +1206,13 @@ export function App() {
               content: <LayersTab sel={sel} setSel={setSel} playback={playback} />,
             },
             { value: 'canvas', label: '畫面', content: <CanvasTab /> },
+            polishTab(tool, sample),
             {
               value: 'output',
               label: '匯出',
               content: (
                 <PictureMotionExport
-                  clip={scene.clip}
+                  clip={clip}
                   name={title}
                   playback={playback}
                   format="apng"
@@ -1227,7 +1235,7 @@ export function App() {
           )}
           {lost && <Notice tone="warning">有 Lottie 檔讀不出來，請重新放一次。</Notice>}
           <PictureMotionStage
-            clip={scene.clip}
+            clip={clip}
             playback={playback}
             label={`${S.name}預覽`}
             testId="motion-canvas"

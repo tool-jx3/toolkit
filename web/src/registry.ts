@@ -1171,6 +1171,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'session-poster',
+    name: '跑團海報',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'PhotoshopVIP／グラフィックデザイン 53 スタイル早見表',
+      url: 'https://x.com/photoshopvip/status/2135716357631299755',
+    },
+  },
+  {
     id: 'dice-odds',
     name: '骰子機率',
     group: 'G9',
@@ -1577,6 +1587,16 @@ export const TOOLS: readonly ToolEntry[] = [
     name: '變身寶石',
     group: 'G12',
     status: 'live',
+  },
+  {
+    id: 'mineral-garden',
+    name: '礦石培育',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'Hami／宝石の種（Crystal Garden）',
+      url: 'https://crystal-garden.thrivingreindeer8.chatgpt.site',
+    },
   },
   {
     id: 'magical-girl',

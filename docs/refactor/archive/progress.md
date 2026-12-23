@@ -405,6 +405,8 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | 共用層（ui：styles.css、tokens.css、ToolShell、ProjectMenu、PartPicker）、約 30 個工具、文件 | 介面檢查（使用者 2026-12-23 貼了一則介紹五個 AI 網頁設計技能庫的 X 貼文）：約 35 種沒有生效的類別修好（黑白色、大字級、圓角、陰影、打錯的名字）、預留字與幾處的對比、標題結構、10 px 的介面字改 11 px；加了擋下這類錯誤的單元測試與 `reference/ui-review.md`；整站配色從紫色配米白換成藍色配冷灰（使用者從三種裡選的），作品的預設顏色不變 | ✅ |
 | sakuga-fx、共用層（core/sakugafx） | 新工具「作畫特效」（使用者 2026-12-23 貼了 koukaniFX 的貼文「還有這個」）：20 種手繪動畫風的特效、6 種場面轉換、抽候選、最多疊 6 層、12 段演出、兩色、衝擊格、精靈圖；引擎改寫自 koukaniFX（Apache-2.0），放在共用層 | ✅ |
 | variant-manager、id-ticket、char-cutin、magic-gem、stream-pack | 從 X 上找到、併進現有工具的五項（使用者 2026-12-23 看過清單後說「都做」）：差分自動裁成同一個位置（variant-manager F40～F43）、架空條碼（id-ticket F101、F102）、雷裂與撕破兩種切入（char-cutin F56、F57）、隨機抽寶石與頭像（magic-gem F10、F11）、魔法少女的樣子（stream-pack F21） | ✅ |
+| 33 個工具、lyric-fx、共用層（core/polish、ui/Polish；ui/PictureToolShell 的 `polish`、ui/PictureMotion 的 `heavy`、ui/ThumbChoice 的 `period`） | 後製與兩種歌詞演出（使用者 2026-12-23 貼了兩則示範製作過程的貼文「參考製作方式，有辦法讓本站的工具有更好的設計感嗎」）：14 種後製疊在整張圖上，預設沒有、舊存檔不變；歌詞演出多了「星線連字」「聚光成句」；規格 `specs/polish.md`、`specs/lyric-fx.md` 7.8 | ✅ |
+| session-poster | 新工具「跑團海報」（使用者 2026-12-23 接著貼了「53 種平面設計風格」的 X 貼文）；G7，27 種整套風格，每種自己的排版、字型、圖案、質感與三組配色，放圖自動變成那種風格，三種尺寸與 A4；只參考有哪些風格 | ✅ |
 | cute-frame | 可愛相框（使用者 2026-12-23 貼了一則透明相框素材的貼文；26 個範本，角落、邊線、中間、散落、底紙分開換，六種尺寸打包，可以套照片） | Kawaii Deco LAB／透過PNGフレーム素材（不可重新散布，只參考題材） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | motion-layers、共用層（core/assets 的 `assetFileInfo` 認得 JSON） | 新工具「動態圖形編排」（使用者 2026-12-23 只貼了一則介紹 15 個動畫開源庫的 X 貼文，解讀成想加進網站）：文字、圖形、紋樣、流光、圖片、Lottie 一層一層排時間，32 個範例，存成透明的動圖；多了一個相依套件 lottie-web（MIT，用到才載入） | ✅ |
 | flash-player | 新工具「Flash 播放與轉檔」（使用者 2026-12-23 只貼了一則介紹 Ruffle 的 X 貼文，解讀成想加進網站）：打開 .swf 播放與操作、逐格錄成透明動圖或影片、邊玩邊錄、修剪、取出圖和聲音，四個自製示範；多了一個相依套件 `@ruffle-rs/ruffle`（MIT 或 Apache-2.0，網站多 15 MB，打開動畫才下載） | ✅ |
@@ -414,3 +416,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | crayon-art | 蠟筆插圖（使用者 2026-12-23 貼了一則插圖的貼文「我很喜歡這種風格，有辦法做成工具能繪製這個風格的嗎?」；20 張範本、45 隻角色、63 種小物、43 種塗鴉，圖上拖曳，也能用同樣質感的筆自己畫，會動的匯出） | てまりまろ／聖誕倒數插圖（禁止使用、加工、轉載與 AI 學習，只參考畫法） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | hand-drawn、共用層（core/handdrawn） | 手繪素材組（使用者 2026-12-23 貼了 kodamasa 的 BOOTH 素材「可以仿作這些素材嗎」；188 種圖案、7 種筆觸、9 種花束排法、9 種版面、抖動動畫、CCFOLIA 房間 ZIP） | 愛のむきだし／花に音色（不可再散布，只參考題材與種類） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | letter-desk、共用層（ui/PictureToolShell 的 `live`、`view`、`play.label`、`play.extra`） | 新工具「打字機寫信」（使用者 2026-12-23 只貼了一則 X 貼文的連結，解讀成想加進網站）：在 14 種會動的背景前面用打字機寫信、封蠟、傳連結給對方拆；參考 Letterfield 的功能，圖與聲音全部自己做 | ✅ |
+| mineral-garden | 新工具「礦石培育」（使用者 2026-12-23 只貼了一則介紹 Hami「宝石の種」的 X 貼文）：8 種種子、8 種養分、66 種礦石、26 種晶形、會折射的 WebGL2 畫法（自己寫的，不用 three.js，玩家的網頁才小）、七種場景、道具卡、GLB／STL、給玩家種的 HTML；群組 G12 | ✅ |

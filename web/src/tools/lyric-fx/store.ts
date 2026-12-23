@@ -78,7 +78,7 @@ export const usePreview = createPreviewStore<PreviewPrefs>(TOOL_ID, {
 });
 
 export type MediaState = 'none' | 'loading' | 'ready' | 'missing' | 'error';
-export type TabId = 'lyrics' | 'style' | 'canvas' | 'export';
+export type TabId = 'lyrics' | 'style' | 'canvas' | 'polish' | 'export';
 
 export interface LoadedAudio {
   id: string;

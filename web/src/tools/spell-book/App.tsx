@@ -1,4 +1,5 @@
 /** 翻開的魔法書：書打開、光點飛起、咒文出現在頁面上。規格：docs/refactor/specs/spell-book.md */
+
 import { Dices } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
@@ -7,6 +8,7 @@ import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { flatPicture } from './art';
 import {
   assets,
@@ -31,7 +33,7 @@ const options = <V extends string>(list: readonly V[], label: Record<V, string>)
   list.map((value) => ({ value, label: label[value] }));
 
 function SpellTab() {
-  const { show, image, mark } = tool.use((d) => d);
+  const { show, image, mark } = usePictureDoc(tool);
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="咒文" persistKey="spell-book:spell">
@@ -134,7 +136,7 @@ function MotionTab() {
 }
 
 export function App() {
-  const d: BookDoc = useDeferredValue(tool.use((v) => v));
+  const d: BookDoc = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(assets, d.image ? [d.image.id] : []);
   const raw = d.image ? bitmaps.get(d.image.id) : undefined;
@@ -155,6 +157,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="book"
       name={S.name}
