@@ -2,6 +2,7 @@
 
 import { peekArt } from '@/core/artlib/sources';
 import type { AssetImageRef } from '@/core/assets';
+import { contrastRatio } from '@/core/color';
 import { FALLBACK_STACK } from '@/core/fonts';
 import type { DrawableImage } from '@/core/image';
 import { imageSize } from '@/core/image';
@@ -316,17 +317,20 @@ function nameTag(ctx: Ctx, env: Env, e: El, i: number, w: number, h: number): vo
     const foot = printedFoot(e.style, w, h);
     const H = h - foot;
     const [x0, w0] = foot ? [edge, w - edge * 2] : [0, w];
+    const ink = lum(env.colors[e.b]) < 0.5 ? brightOf(env.colors) : darkOf(env.colors);
+    const plate = plateFor(env.colors[e.b], ink);
     const g = ctx.createLinearGradient(0, H - bar * 2.2, 0, H);
-    g.addColorStop(0, rgba(env.colors[e.b], 0));
-    g.addColorStop(0.6, rgba(env.colors[e.b], 0.86));
-    g.addColorStop(1, env.colors[e.b]);
+    g.addColorStop(0, rgba(plate, 0));
+    g.addColorStop(0.6, rgba(plate, 0.86));
+    g.addColorStop(1, plate);
     ctx.fillStyle = g;
     ctx.fillRect(x0, H - bar * 2.2, w0, bar * 2.2);
-    ctx.fillStyle = lum(env.colors[e.b]) < 0.5 ? brightOf(env.colors) : darkOf(env.colors);
+    ctx.fillStyle = ink;
     ctx.textAlign = 'center';
     ctx.font = font('display', s);
     put(c.name, w / 2, H - s * 1.05, w * 0.86);
-    ctx.fillStyle = env.colors[e.c];
+    /* 身分的小字用重點色；重點色在墊色上看不清楚時改用名字的顏色 */
+    ctx.fillStyle = contrastRatio(env.colors[e.c], plate) < 3 ? ink : env.colors[e.c];
     ctx.font = font('small', s * 0.5);
     put(c.tag, w / 2, H - s * 2, w * 0.86);
   } else if (e.name === 'side') {
@@ -365,6 +369,14 @@ function nameTag(ctx: Ctx, env: Env, e: El, i: number, w: number, h: number): vo
     put(c.name, w / 2, h + s * 1.7, w * 1.1);
   }
   ctx.restore();
+}
+/** 名字底下的墊色：和字太接近（鮮豔的粉紅配白字）就往反方向調，到看得清楚為止。 */
+function plateFor(base: string, ink: string): string {
+  const away = lum(ink) < 0.5 ? '#ffffff' : '#000000';
+  let plate = base;
+  for (let t = 0.1; t < 0.7 && contrastRatio(ink, plate) < 5.5; t += 0.1)
+    plate = blend(base, away, t);
+  return plate;
 }
 function drawPanels(ctx: Ctx, env: Env, e: El, k: number): void {
   const boxes = panelBoxes(e);
