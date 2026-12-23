@@ -204,4 +204,5 @@
 - 2026-12-23：完成——第二次搜尋的 12 項（使用者「都做」）：十個新工具 bgm-maker、hand-writing、stained-glass、graffiti-wall、glyph-anime、chara-theater、hand-prop、log-theater、mini-room、voxel-walker，辰宇落雁體改名「複寫手寫體」收進本站字型，SpritePilot 放進「其他網站」。TODO 裡更早的「視覺小說風的日誌回放」一列也由 log-theater 完成而刪掉；那一列提過、這次沒有做的：一張立繪分成 2／4 格表情、自己指定畫面像素。這次沒有做上游檢查。
 - 2026-12-24：完成——首頁「其他網站」加 9 個捏角色、地圖與 VTuber 素材的網站（使用者貼了 [NebulysMoonveil 的](https://x.com/NebulysMoonveil/status/2135584643051139420)[兩則貼文](https://x.com/NebulysMoonveil/status/2135254214016221410)）。貼文裡沒有加的兩個：resources.frvtubers.com（只有 34 項、19 項要付費，法文為主）、7mcproductions.com/asset-shop（只有飲料、麥克風等小道具，進站要先過真人驗證；VTResources 的清單裡有列）。
 - 2026-12-24：完成——picker-maker（捏角色網頁；從使用者貼的捏角色網站想到的四個功能裡的第一個）。沒有做的：零件自己拖曳位置與大小、一個零件分好幾段各自換色、把做好的網頁放上網（使用者自己放）。另外三個還在等使用者決定：捏全身立繪、會跟著聲音開合嘴的立繪、姿勢人偶加裝備與底座存 STL。
+- 2026-12-24：#175 加的 9 個外連（Picrew、CHARAT、Meiker、Doll Divine、Hero Forge、Inkarnate、AOmaterial、VTuber Nook、VTResources）拿掉。使用者說「除非我特地要求，不然不要加外連」「我想要的是站內有一樣的功能，做不到的話也不要外連」。
 - 2026-12-23：完成——slash-logo（斜切標題 Logo；使用者貼了 [超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)）。原作沒有標示授權，只參考做法；原作只有一種樣子、能打的字有限，這裡改成讀字型的外框。和 anime-title（整張標題卡）、title-screen（遊戲標題畫面）的差別是只做字、存得成向量。這次沒有做上游檢查。

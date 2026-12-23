@@ -791,21 +791,6 @@
 頁面寫明「Everything listed here is released under CC0 1.0」（2026-12-23 看；同一頁的 Game Kits 是另外的授權）。
 合輯不收檔案，2026-12-23 起首頁的「其他網站」直接連過去。
 
-## 捏角色、地圖與 VTuber 素材的網站（連到原站）
-
-2026-12-24 起首頁的「其他網站」直接連過去，合輯不收這些網站的圖、素材與程式。各站的條款都是當天看的，用之前以原站為準；
-網站清單來自 [@NebulysMoonveil 的](https://x.com/NebulysMoonveil/status/2135584643051139420)[兩則貼文](https://x.com/NebulysMoonveil/status/2135254214016221410)。
-
-- `picrew`：[Picrew](https://picrew.me/en)。圖能怎麼用由每個製作器的作者選（[個人、非商用、商用、能不能加工](https://support.picrew.me/en/create_imagemaker/scope_of_use)）；下載與分享到社群都可以。
-- `charat`：[CHARAT](https://charat.me/zh-tw/)。可以加工、當 VTuber 素材、放進遊戲或小說；不可以賣圖檔、接案、做 NFT（[常見問題](https://charat.me/zh-tw/faq/)）。
-- `meiker`：[meiker.io](https://meiker.io/)。每個製作器的作者各自訂；條款頁擋自動讀取，沒有讀到。
-- `doll-divine`：[Doll Divine](https://www.dolldivine.com/)。可以用與分享，要附遊戲的連結；和別人合作的作品要問原作者（[FAQ](https://www.dolldivine.com/faq)）。
-- `hero-forge`：[Hero Forge](https://www.heroforge.com/)。設計免費，STL 檔與實體模型付費；原站擋自動讀取，這一條是從搜尋結果看的。
-- `inkarnate`：[Inkarnate](https://inkarnate.com/)。免費版 3 張地圖、匯出 2K、只能個人使用；商用要最高的方案（[價目](https://inkarnate.com/pricing)）。
-- `aomaterial`：[AOmaterial](https://aomaterial.com/)（青地図）。個人與商用都可以，不用標示；禁止再散布、賣做成的模板、AI 學習（[使用說明](https://aomaterial.com/tos/)）。
-- `vtuber-nook`：[VTuber Nook](https://vtuber-nook.com/)。素材的目錄，連到各作者的頁面，條件各自不同。
-- `vt-resources`：[VTResources](https://vtresources.carrd.co/)（Faf）。資源的整理清單，條件看各作者。
-
 ## text-fx：文字演出產生器（無塵室開發）
 
 `text-fx` 不是收錄的工具，程式是本 repo 自己寫的（MIT，見根目錄 [LICENSE](LICENSE)；原本是獨立的單頁程式，已移植到新框架 `web/`，
