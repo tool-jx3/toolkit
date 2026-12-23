@@ -4,6 +4,7 @@
  */
 import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
+import { unzipSync } from 'fflate';
 import { encodeWav } from '../../src/core/audio/pcm';
 import { bytesOf, download, openTool } from './docToolHelpers';
 
@@ -14,6 +15,8 @@ interface Case {
   label: string;
   /** 畫圖的工具：這一頁預覽的 canvas */
   canvas?: string;
+  /** 匯出的是這一種預覽（先切過去再比大小） */
+  view?: string;
   /** 有像素加工、不能存 SVG 的 */
   noSvg?: boolean;
 }
@@ -29,6 +32,25 @@ const CASES: Case[] = [
   { id: 'seal-maker', label: '上面的弧', canvas: 'seal-canvas', noSvg: true },
   { id: 'crest-maker', tab: '盾外', label: '格言', canvas: 'crest-canvas' },
   { id: 'world-calendar', label: '曆法的名字', canvas: 'cal-canvas' },
+  /* 2026-12-23 三批 */
+  { id: 'logic-grid', tab: '內容', label: '標題', canvas: 'logic-canvas' },
+  { id: 'clue-board', tab: '板子', label: '標題', canvas: 'clue-canvas' },
+  { id: 'bomb-puzzle', tab: '時間與文字', label: '標題' },
+  { id: 'radio-puzzle', tab: '收音機', label: '標題' },
+  { id: 'spirit-board', tab: '訊息', label: '標題' },
+  { id: 'forensic-match', tab: '嫌疑人', label: '標題', canvas: 'forensic-canvas' },
+  { id: 'coin-maker', tab: '硬幣', label: '面額', canvas: 'money-canvas' },
+  { id: 'flag-maker', tab: '設計', label: '名稱', canvas: 'flag-canvas' },
+  { id: 'glyph-maker', tab: '文字', label: '要寫的話', canvas: 'glyph-canvas' },
+  { id: 'fortune-slip', tab: '內容', label: '吉凶', canvas: 'fortune-canvas' },
+  { id: 'news-screen', tab: '文字', label: '頭條' },
+  { id: 'constellation', tab: '星空', label: '標題', canvas: 'sky-canvas' },
+  { id: 'progress-clock', tab: '整張', label: '標題', canvas: 'clock-canvas', view: '玩家看到的' },
+  { id: 'recruit-post', tab: '資訊', label: '劇本名稱', canvas: 'recruit-canvas' },
+  { id: 'dice-odds', tab: '骰子', label: '算式 1', canvas: 'odds-canvas' },
+  { id: 'bingo-card', tab: '畫面', label: '標題', canvas: 'bingo-canvas' },
+  { id: 'paper-mini', tab: '棋子', label: '名字', canvas: 'mini-canvas' },
+  { id: 'log-stats', tab: '日誌', label: '標題' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -101,6 +123,7 @@ for (const c of CASES)
   if (c.canvas)
     test(`${c.id}：PNG、JPEG、WebP、SVG 與 2 倍`, async ({ page }) => {
       const errors = await openTool(page, c.id);
+      if (c.view) await page.getByRole('radio', { name: c.view, exact: true }).click();
       await tab(page, '匯出');
       const size = await page.getByTestId(c.canvas as string).evaluate((e) => {
         const r = e as HTMLCanvasElement;
@@ -151,4 +174,59 @@ test('複製圖片：剪貼簿裡是 PNG', async ({ page, context }) => {
     (await navigator.clipboard.read()).flatMap((i) => [...i.types]),
   );
   expect(types).toContain('image/png');
+});
+
+/** 整組打包：[工具, 裡面至少幾個檔, 匯出前要先做的事] */
+const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
+  ['logic-grid', 2],
+  ['clue-board', 2],
+  ['bomb-puzzle', 5],
+  ['forensic-match', 2],
+  ['coin-maker', 6],
+  ['coin-maker', 2, (page) => page.getByRole('radio', { name: '鈔票', exact: true }).click()],
+  [
+    'flag-maker',
+    12,
+    (page) => page.getByRole('radio', { name: '一次 12 面', exact: true }).click(),
+  ],
+  ['glyph-maker', 3],
+  ['fortune-slip', 20],
+  ['fortune-slip', 6, (page) => page.getByRole('radio', { name: '符咒', exact: true }).click()],
+  ['constellation', 2],
+  ['progress-clock', 9],
+  ['recruit-post', 3],
+  ['bingo-card', 6],
+  ['paper-mini', 2],
+];
+for (const [i, [id, least, before]] of BUNDLES.entries())
+  test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {
+    const errors = await openTool(page, id);
+    await before?.(page);
+    await tab(page, '匯出');
+    const zip = await download(page, () => page.getByRole('button', { name: /ZIP/ }).click());
+    const files = Object.entries(unzipSync(new Uint8Array(await bytesOf(zip)))).map(
+      ([name, data]) => ({ name, data }),
+    );
+    expect(files.length).toBeGreaterThanOrEqual(least);
+    expect(new Set(files.map((f) => f.name)).size).toBe(files.length);
+    /* 每一張都不一樣，也都不是空的 */
+    expect(new Set(files.map((f) => Buffer.from(f.data).toString('base64'))).size).toBe(
+      files.length,
+    );
+    for (const f of files) expect(f.data.length, f.name).toBeGreaterThan(200);
+    expect(errors).toEqual([]);
+  });
+
+test('log-stats：戰績圖與分布圖的四種格式', async ({ page }) => {
+  const errors = await openTool(page, 'log-stats');
+  await page.getByTestId('log-sample').click();
+  await tab(page, '匯出');
+  for (const format of ['PNG', 'JPEG', 'WebP', 'SVG']) {
+    await page.getByRole('radio', { name: format, exact: true }).click();
+    await page.getByRole('button', { name: `匯出 ${format}`, exact: true }).click();
+    await expect(
+      page.getByTestId('export-result').getByRole('link', { name: '下載' }),
+    ).toHaveAttribute('download', new RegExp(`\\.${ext(format)}$`), { timeout: 20_000 });
+  }
+  expect(errors).toEqual([]);
 });

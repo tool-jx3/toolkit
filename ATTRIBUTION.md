@@ -72,7 +72,18 @@
 [flippelt](https://github.com/flippelt) 與
 [fisher0627](https://github.com/fisher0627) 與
 [TiltTek](https://github.com/TiltTek) 與
-[kanade0525](https://github.com/kanade0525) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[kanade0525](https://github.com/kanade0525) 與
+[tuchandra](https://github.com/tuchandra) 與
+[Wired-Square](https://github.com/Wired-Square) 與
+[ChallengeSY](https://github.com/ChallengeSY) 與
+[pibulus](https://github.com/pibulus) 與
+[stabla](https://github.com/stabla) 與
+[TreeLizarde](https://github.com/TreeLizarde) 與
+[CarlosFdez](https://github.com/CarlosFdez) 與
+[Shiroko7](https://github.com/Shiroko7) 與
+[townsean](https://github.com/townsean) 與
+[cookie-rain](https://github.com/cookie-rain) 與
+[bi9dri](https://github.com/bi9dri) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -221,6 +232,24 @@
 | `crest-maker` | 紋章產生器 | [TiltTek/heraldry](https://github.com/TiltTek/heraldry)（MIT） | —（新收錄，沒有舊版） |
 | `world-calendar` | 架空曆法 | [TiltTek/fantasy-calendar](https://github.com/TiltTek/fantasy-calendar)（MIT） | —（新收錄，沒有舊版） |
 | `retro-sign` | 懷舊招牌產生器 | [kanade0525/showa-retro-css](https://github.com/kanade0525/showa-retro-css)（MIT；形狀比例與老化的方式，畫法、範本、圖案本站自己做，附的字型沒有收）、[pauljcoles/neon-sign](https://github.com/pauljcoles/neon-sign)（MIT；字的中心線）、[QuQuLa89/neon-through-glass](https://github.com/QuQuLa89/neon-through-glass)（MIT；光暈的分層） | —（新收錄，沒有舊版） |
+| `logic-grid` | 推理邏輯題 | [tuchandra/zebra](https://github.com/tuchandra/zebra)（MIT） | —（新收錄，沒有舊版） |
+| `clue-board` | 線索板 | [Wired-Square/Conspiracy-Board](https://github.com/Wired-Square/Conspiracy-Board)（MIT） | —（新收錄，沒有舊版） |
+| `bomb-puzzle` | 拆彈謎題 | [ChallengeSY/katane-blitz](https://github.com/ChallengeSY/katane-blitz)（MIT） | —（新收錄，沒有舊版） |
+| `radio-puzzle` | 收音機謎題 | （本站原創） | —（新收錄，沒有舊版） |
+| `spirit-board` | 通靈板 | [pibulus/ouija](https://github.com/pibulus/ouija)（MIT） | —（新收錄，沒有舊版） |
+| `forensic-match` | 鑑識比對 | （本站原創） | —（新收錄，沒有舊版） |
+| `coin-maker` | 架空貨幣 | [stabla/guillocheJS](https://github.com/stabla/guillocheJS)（MIT） | —（新收錄，沒有舊版） |
+| `flag-maker` | 旗幟產生器 | （本站原創） | —（新收錄，沒有舊版） |
+| `glyph-maker` | 架空文字 | （本站原創） | —（新收錄，沒有舊版） |
+| `fortune-slip` | 籤詩與符咒 | （本站原創） | —（新收錄，沒有舊版） |
+| `news-screen` | 電視新聞畫面 | （本站原創） | —（新收錄，沒有舊版） |
+| `constellation` | 架空星座圖 | [TreeLizarde/night_sky_generator](https://github.com/TreeLizarde/night_sky_generator)（MIT） | —（新收錄，沒有舊版） |
+| `progress-clock` | 進度鐘 | [CarlosFdez/global-progress-clocks](https://github.com/CarlosFdez/global-progress-clocks)（MIT） | —（新收錄，沒有舊版） |
+| `recruit-post` | 招團貼產生器 | （本站原創） | —（新收錄，沒有舊版） |
+| `dice-odds` | 骰子機率 | [Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop)（MIT） | —（新收錄，沒有舊版） |
+| `bingo-card` | 賓果卡產生器 | [townsean/bingo-card-generator](https://github.com/townsean/bingo-card-generator)（MIT） | —（新收錄，沒有舊版） |
+| `paper-mini` | 紙立牌 | [cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool)（MIT） | —（新收錄，沒有舊版） |
+| `log-stats` | 日誌擲骰統計 | [bi9dri/coc-growing-checker](https://github.com/bi9dri/coc-growing-checker)（MIT） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -376,6 +405,21 @@
 - `seal-maker`：[fisher0627/DrawStamp Studio](https://github.com/fisher0627/DrawStamp_Studio)（commit `96fd247`，Apache-2.0）；章面的排字另外看過 [pansyjs/seal](https://github.com/pansyjs/seal)（commit `244edc8`，MIT）與 [uetchy/hankogen](https://github.com/uetchy/hankogen)（commit `eb8d0a9`，MIT）。
 - `crest-maker`：[TiltTek/heraldry](https://github.com/TiltTek/heraldry)（commit `b5ffd99`，MIT）。參考分割、條帶、圖案的分類與顏色規則；共用紋樣 `web/src/core/vector/emblems.ts` 裡百合、新月、星、環、菱形的比例也參考它。
 - `world-calendar`：[TiltTek/fantasy-calendar](https://github.com/TiltTek/fantasy-calendar)（commit `5abe47e`，MIT）。參考功能；日期計算與範例自己寫，沒有用任何既有世界觀的月名。
+
+第三～五批新工具（2026-12-23，使用者說「再加入三批」）18 個，程式都用本站的共用元件重寫。有原作的，授權全文放在各工具的 `UPSTREAM_LICENSE`；原作讀的是 2026-12-23 的 main，沒有記下 commit：
+
+- `logic-grid`：[tuchandra/zebra](https://github.com/tuchandra/zebra)（MIT）。沿用「先隨機產生答案、列出成立的線索、再一條條拿掉仍然唯一的」做法；中文的線索句型、難度、刪去表自己寫。
+- `clue-board`：[Wired-Square/Conspiracy-Board](https://github.com/Wired-Square/Conspiracy-Board)（MIT）。參考釘在板子上的卡片與連線這些功能；卡片的樣子、分次公開自己做。
+- `bomb-puzzle`：[ChallengeSY/katane-blitz](https://github.com/ChallengeSY/katane-blitz)（MIT）。參考「一個人看炸彈、其他人看手冊」與手冊由編號產生的做法；四種機關、規則與手冊文字自己訂，沒有用任何現成遊戲的內容。
+- `spirit-board`：[pibulus/ouija](https://github.com/pibulus/ouija)（MIT）。參考指針在字母之間滑動的表現；字盤的排法、動作與三種板子自己做。
+- `coin-maker`：[stabla/guillocheJS](https://github.com/stabla/guillocheJS)（MIT）。參考用內旋輪線畫防偽花紋；公式照數學自己寫，硬幣是本站加的。
+- `constellation`：[TreeLizarde/night_sky_generator](https://github.com/TreeLizarde/night_sky_generator)（MIT）。參考隨機的星空與銀河；星座、連線、名字與傳說自己做。
+- `progress-clock`：[CarlosFdez/global-progress-clocks](https://github.com/CarlosFdez/global-progress-clocks)（MIT）。參考分段的圓鐘與多個鐘一起顯示；它是 Foundry VTT 的模組，本站改成網頁與另開的玩家視窗。
+- `dice-odds`：[Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop)（MIT）。參考算式的寫法與比較多個算式；改成精確計算。
+- `bingo-card`：[townsean/bingo-card-generator](https://github.com/townsean/bingo-card-generator)（MIT）。參考自己填題目、產生多張卡；題庫、PDF、玩家自己點的 HTML 自己做。
+- `paper-mini`：[cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool)（MIT）。參考對摺的紙棋子與照公釐排版；底座、背面的種類與排頁自己寫。
+- `log-stats`：[bi9dri/coc-growing-checker](https://github.com/bi9dri/coc-growing-checker)（MIT）。參考從日誌找出成功過的技能；讀日誌用本站共用的 `@/ccfolia`，統計與戰績圖自己做。
+- `radio-puzzle`、`forensic-match`、`flag-maker`、`glyph-maker`、`fortune-slip`、`news-screen`、`recruit-post`：本站自己的構想，沒有參考特定的原作；文字、圖案與範例都是本站做的。
 
 `clue-map` 的 360 度場景（2026-12-22）參考 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（commit `a5def8b`，MIT，授權全文在 `UPSTREAM_LICENSE`）：等距柱狀圖投影到畫面、熱點換算位置的做法參考它改寫，其他由本站自己寫，內建的地下室也是本站畫的。
 

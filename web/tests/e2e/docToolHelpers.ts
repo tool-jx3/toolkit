@@ -46,3 +46,21 @@ export function visualTests(id: string, prepare?: (page: Page) => Promise<unknow
       expect(errors).toEqual([]);
     });
 }
+
+/** 按「玩家的 HTML」下載，開成一個獨立的網頁；回傳 HTML */
+export async function openPlayerHtml(page: Page, testId: string): Promise<string> {
+  await page.getByRole('tab', { name: '匯出', exact: true }).click();
+  await page.getByTestId(testId).click();
+  const save = page.getByTestId(`${testId}-dialog`).getByRole('button', { name: '下載 HTML' });
+  await expect(save).toBeEnabled({ timeout: 20_000 });
+  const html = await readFile(await (await download(page, () => save.click())).path(), 'utf8');
+  await page.route('**/player.html', (r) =>
+    r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }),
+  );
+  await page.goto('/player.html');
+  return html;
+}
+
+/** 畫布的內容（換了設定之後是不是真的重畫） */
+export const canvasPrint = (page: Page, testId: string): Promise<string> =>
+  page.getByTestId(testId).evaluate((e) => (e as HTMLCanvasElement).toDataURL('image/jpeg', 0.4));

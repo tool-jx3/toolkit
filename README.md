@@ -71,7 +71,18 @@
 [flippelt](https://github.com/flippelt) 與
 [fisher0627](https://github.com/fisher0627) 與
 [TiltTek](https://github.com/TiltTek) 與
-[kanade0525](https://github.com/kanade0525) 等人製作的網頁小工具與開源專案為靈感來源的 122 個 TRPG 工具合輯（NPC 名字產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[kanade0525](https://github.com/kanade0525) 與
+[tuchandra](https://github.com/tuchandra) 與
+[Wired-Square](https://github.com/Wired-Square) 與
+[ChallengeSY](https://github.com/ChallengeSY) 與
+[pibulus](https://github.com/pibulus) 與
+[stabla](https://github.com/stabla) 與
+[TreeLizarde](https://github.com/TreeLizarde) 與
+[CarlosFdez](https://github.com/CarlosFdez) 與
+[Shiroko7](https://github.com/Shiroko7) 與
+[townsean](https://github.com/townsean) 與
+[cookie-rain](https://github.com/cookie-rain) 與
+[bi9dri](https://github.com/bi9dri) 等人製作的網頁小工具與開源專案為靈感來源的 140 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -204,6 +215,24 @@
 | [三視錯視立體產生器](https://tool-jx3.github.io/toolkit/tools/three-view/) | 做一個從正面、側面、上面看是三個不同圖的立體，當成解謎道具：玩家要轉到對的角度，才看得到密碼、符號或名字；三個面各放文字、本站自己畫的 18 個符號、圖片（照透明或照明暗，門檻自動算）或手繪的格子，也可以只用兩面；自動補正剪影、把離開的零件接成一塊、方形或圓形底座、表面方塊或圓滑，顯示每一面的一致率，太低時說怎麼改；單色或各面不同色、6 種材質、光與背景；自動找三面都讀不出來的角度當謎面或自己設，每一面寫 GM 的備註；匯出旋轉的 APNG、GIF、WebP、影片（一面一面看、轉一圈、搖擺，可以在答案的角度停一下）、各角度的 PNG、GM 的解答圖、玩家自己轉的單檔 HTML（離線可開，可以要求輸入答案，只是演出不是保密）、GLB 與 STL |
 | [地圖揭露台](https://tool-jx3.github.io/toolkit/tools/reveal-map/) | 面對面或直播跑團時，把地圖投影給玩家看：一開始全部蓋著，走到哪裡揭開到哪裡；GM 的頁面看得到整張地圖，另開的玩家視窗只收得到揭開的部分（沒揭開的像素、GM 備註、還沒公開的地點都不會送過去），可以全螢幕、當 OBS 的視窗擷取，重新整理或關掉再開都接得回來；格子（方格、六角格）、圓刷、方塊、多邊形、一間一間的房間揭開或蓋回去，隊伍移動時自動揭開周圍；地點標記與 GM 備註、量距離、好幾張地圖、黑畫面、玩家視窗停在哪裡（整張、跟著 GM、框起來的範圍）；匯出玩家看到的 PNG 或遮罩、專案檔 ZIP；室內平面圖產生器的圖可以直接帶過來 |
 | [懷舊招牌產生器](https://tool-jx3.github.io/toolkit/tools/retro-sign/) | 做昭和年代的店家招牌，當商店街、喫茶店、小酒館、旅館、澡堂場景的道具與前景，或照片線索的素材：琺瑯、燈箱、側掛、霓虹、木招牌、布簾、燈籠、遮雨棚八種，各有自己的外形、材質與老化；改店名、副標、小字（1 字到 40 字都排得下）與 24 個圖案，霓虹的玻璃管沿著字的中心線彎；舊的程度從全新到廢墟，生鏽、掉瓷、發黃、裂痕、補丁可以個別關掉，同一個種子每次都一樣；白天、黃昏、晚上三種光，霓虹、燈箱、燈籠可以點選哪幾個字不亮或忽明忽暗；六種牆或透明，可以稍微轉個角度；字型沒有的字會自動換字型並說明是哪幾個字；18 個範本；匯出 PNG（光暈留在透明裡）、三個時間一次存的 ZIP、首尾相接的閃爍動圖（APNG、WebP、GIF，一秒內閃光不超過三次，可以減少閃爍） |
+| [推理邏輯題](https://tool-jx3.github.io/toolkit/tools/logic-grid/) | 自動出「誰坐哪裡、誰帶了什麼」的推理題：3～5 個位置、2～5 類東西都能自己填，三種難度，線索保證只有一個答案、每一條都用得到；附刪去表、解答圖與純文字 |
+| [線索板](https://tool-jx3.github.io/toolkit/tools/clue-board/) | 調查團的線索牆：照片、拍立得、便條、剪報、名牌釘在軟木板、水泥牆或黑板上，用紅線連起來並寫上關係；每張卡可以設第幾次公開，一次匯出每個階段的圖 |
+| [拆彈謎題](https://tool-jx3.github.io/toolkit/tools/bomb-puzzle/) | 一個人看炸彈、其他人看手冊的合作謎題：電線、符號鍵、字母轉輪、開關四種機關，規則每次重新出；玩家操作的 HTML（倒數、失誤次數）、給隊友的手冊圖與主持人的解答 |
+| [收音機謎題](https://tool-jx3.github.io/toolkit/tools/radio-puzzle/) | 玩家轉動旋鈕，在雜訊裡找出藏著的電台：播報、摩斯電碼、數字電台、旋律與怪聲，越接近頻率越清楚；FM、AM、短波三種刻度，匯出離線的 HTML 與主持人的頻率表 |
+| [通靈板](https://tool-jx3.github.io/toolkit/tools/spirit-board/) | 指針在通靈板上一個字一個字拼出訊息的動畫：英文字母、注音或自己排的字，三種板子、三種指針，會發抖與猶豫；匯出 GIF、WebP、APNG，或只存整張板子 |
+| [鑑識比對](https://tool-jx3.github.io/toolkit/tools/forensic-match/) | 指紋、DNA 條帶、彈頭紋路的比對道具：現場採到的殘缺證據配上 2～8 位嫌疑人的樣本，讓玩家用眼睛找出是誰；可以調殘缺、髒污與歪斜，附主持人的解答圖 |
+| [架空貨幣](https://tool-jx3.github.io/toolkit/tools/coin-maker/) | 架空世界的硬幣與鈔票：五種金屬、五種形狀、正反兩面與磨損的程度；鈔票有防偽的花紋、圖案與編號，可以一次匯出一整疊連號 |
+| [旗幟產生器](https://tool-jx3.github.io/toolkit/tools/flag-maker/) | 國家、勢力、船團的旗幟：19 種分割、54 種圖案與排法、四種旗形，附顏色與圖案的含意；隨機抽一面或一次 12 面，匯出平面圖、隨風飄動的 GIF、WebP |
+| [架空文字](https://tool-jx3.github.io/toolkit/tools/glyph-maker/) | 一鍵產生一整套沒人看過的文字：五種筆觸，英文字母、數字或注音各對應一個不重複的字形；打一句話就變成銘文，橫寫、直寫、由右往左，附對照表與可以只給一部分的殘缺版 |
+| [籤詩與符咒](https://tool-jx3.github.io/toolkit/tools/fortune-slip/) | 廟裡的籤詩、神社的御神籤與符咒：籤號、吉凶、詩句、解曰自己寫，或從本站寫的 20 支裡抽；一次匯出一整筒；符咒的筆畫依種子產生，每次都不同 |
+| [電視新聞畫面](https://tool-jx3.github.io/toolkit/tools/news-screen/) | 把劇本裡的事件做成電視新聞畫面：頭條、副標、跑馬燈、快訊與直播標示、地點與時間，三種年代的樣式，放照片或用內建的四種背景；匯出 PNG 或跑馬燈會動的 GIF、WebP |
+| [架空星座圖](https://tool-jx3.github.io/toolkit/tools/constellation/) | 不存在的星空：隨機產生星座，或自己點星星、連線、取名字、寫傳說；古典星圖、羊皮紙、現代三種畫風，圓形或長方形，附只有星星的玩家版 |
+| [進度鐘](https://tool-jx3.github.io/toolkit/tools/progress-clock/) | 看得見的倒數：圓鐘、進度條、點數三種，2～24 格，點一下填一格；另開玩家視窗同步顯示（主持人專用的不會出現），或把每一格存成一組圖貼進 CCFOLIA |
+| [招團貼產生器](https://tool-jx3.github.io/toolkit/tools/recruit-post/) | 把招募資訊排成一張圖：劇本、系統、名額、時間、平台、注意事項與聯絡方式，五種風格、三種尺寸，可以放主視覺；同時產生貼到 Discord、X 的文字 |
+| [骰子機率](https://tool-jx3.github.io/toolkit/tools/dice-odds/) | 精確算出骰子的機率分布（不是模擬）：加減乘、取高取低、爆骰、骰池數成功，最多四個算式疊在一起比，看達標機率、平均與百分位；另有 CoC 7 版獎勵骰、懲罰骰與對抗檢定的成功率 |
+| [賓果卡產生器](https://tool-jx3.github.io/toolkit/tools/bingo-card/) | 跑團用的賓果卡：四組內建題庫（CoC、奇幻、主持人、年末回顧）或自己的題目，3 × 3～5 × 5、中間免費格，一次最多 60 張不重複的卡；印成 PDF、PNG，或玩家自己點的 HTML |
+| [紙立牌](https://tool-jx3.github.io/toolkit/tools/paper-mini/) | 把立繪印成剪下來、摺一摺就站得住的紙棋子：高度照公釐、一次好幾份並編號，背面可以鏡像、剪影或另一張圖；三種底座，自動排進 A4／A3／Letter 的 PDF，附校正用的尺 |
+| [日誌擲骰統計](https://tool-jx3.github.io/toolkit/tools/log-stats/) | 讀 CCFOLIA 的聊天日誌（或貼上文字），統計每個人的擲骰次數、成功率、大成功與大失敗、平均骰值與骰運，列出可以做成長檢定的技能；匯出戰績圖與 CSV，檔案不會上傳 |
 
 <!-- tools:list:end -->
 
@@ -368,6 +397,24 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `crest-maker` | [紋章產生器](https://tool-jx3.github.io/toolkit/tools/crest-maker/) | [TiltTek/heraldry](https://github.com/TiltTek/heraldry) |
 | `world-calendar` | [架空曆法](https://tool-jx3.github.io/toolkit/tools/world-calendar/) | [TiltTek/fantasy-calendar](https://github.com/TiltTek/fantasy-calendar) |
 | `retro-sign` | [懷舊招牌產生器](https://tool-jx3.github.io/toolkit/tools/retro-sign/) | [kanade0525/showa-retro-css](https://github.com/kanade0525/showa-retro-css)、[pauljcoles/neon-sign](https://github.com/pauljcoles/neon-sign)（字的中心線）、[QuQuLa89/neon-through-glass](https://github.com/QuQuLa89/neon-through-glass)（光暈） |
+| `logic-grid` | [推理邏輯題](https://tool-jx3.github.io/toolkit/tools/logic-grid/) | [tuchandra/zebra](https://github.com/tuchandra/zebra) |
+| `clue-board` | [線索板](https://tool-jx3.github.io/toolkit/tools/clue-board/) | [Wired-Square/Conspiracy-Board](https://github.com/Wired-Square/Conspiracy-Board) |
+| `bomb-puzzle` | [拆彈謎題](https://tool-jx3.github.io/toolkit/tools/bomb-puzzle/) | [ChallengeSY/katane-blitz](https://github.com/ChallengeSY/katane-blitz) |
+| `radio-puzzle` | [收音機謎題](https://tool-jx3.github.io/toolkit/tools/radio-puzzle/) | （本站原創） |
+| `spirit-board` | [通靈板](https://tool-jx3.github.io/toolkit/tools/spirit-board/) | [pibulus/ouija](https://github.com/pibulus/ouija) |
+| `forensic-match` | [鑑識比對](https://tool-jx3.github.io/toolkit/tools/forensic-match/) | （本站原創） |
+| `coin-maker` | [架空貨幣](https://tool-jx3.github.io/toolkit/tools/coin-maker/) | [stabla/guillocheJS](https://github.com/stabla/guillocheJS) |
+| `flag-maker` | [旗幟產生器](https://tool-jx3.github.io/toolkit/tools/flag-maker/) | （本站原創） |
+| `glyph-maker` | [架空文字](https://tool-jx3.github.io/toolkit/tools/glyph-maker/) | （本站原創） |
+| `fortune-slip` | [籤詩與符咒](https://tool-jx3.github.io/toolkit/tools/fortune-slip/) | （本站原創） |
+| `news-screen` | [電視新聞畫面](https://tool-jx3.github.io/toolkit/tools/news-screen/) | （本站原創） |
+| `constellation` | [架空星座圖](https://tool-jx3.github.io/toolkit/tools/constellation/) | [TreeLizarde/night_sky_generator](https://github.com/TreeLizarde/night_sky_generator) |
+| `progress-clock` | [進度鐘](https://tool-jx3.github.io/toolkit/tools/progress-clock/) | [CarlosFdez/global-progress-clocks](https://github.com/CarlosFdez/global-progress-clocks) |
+| `recruit-post` | [招團貼產生器](https://tool-jx3.github.io/toolkit/tools/recruit-post/) | （本站原創） |
+| `dice-odds` | [骰子機率](https://tool-jx3.github.io/toolkit/tools/dice-odds/) | [Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop) |
+| `bingo-card` | [賓果卡產生器](https://tool-jx3.github.io/toolkit/tools/bingo-card/) | [townsean/bingo-card-generator](https://github.com/townsean/bingo-card-generator) |
+| `paper-mini` | [紙立牌](https://tool-jx3.github.io/toolkit/tools/paper-mini/) | [cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool) |
+| `log-stats` | [日誌擲骰統計](https://tool-jx3.github.io/toolkit/tools/log-stats/) | [bi9dri/coc-growing-checker](https://github.com/bi9dri/coc-growing-checker) |
 
 <!-- tools:rewritten:end -->
 

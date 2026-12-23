@@ -19,7 +19,7 @@ export function EmblemGlyph({ id, className }: { id: EmblemId; className?: strin
             // biome-ignore lint/suspicious/noArrayIndexKey: 同一個紋樣的圖元固定不變
             key={i}
             d={s.d}
-            fill={s.fill ?? 'none'}
+            fill={typeof s.fill === 'string' ? s.fill : 'none'}
             stroke={s.stroke}
             strokeWidth={s.width}
             strokeLinecap={s.cap}

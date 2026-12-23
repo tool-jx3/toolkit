@@ -607,6 +607,107 @@ export const TOOL_DOCS = {
     attribution:
       '[TiltTek/fantasy-calendar](https://github.com/TiltTek/fantasy-calendar)（MIT）',
   },
+  'logic-grid': {
+    readme:
+      '自動出「誰坐哪裡、誰帶了什麼」的推理題：3～5 個位置、2～5 類東西都能自己填，三種難度，線索保證只有一個答案、每一條都用得到；附刪去表、解答圖與純文字',
+    attribution:
+      '[tuchandra/zebra](https://github.com/tuchandra/zebra)（MIT）',
+  },
+  'clue-board': {
+    readme:
+      '調查團的線索牆：照片、拍立得、便條、剪報、名牌釘在軟木板、水泥牆或黑板上，用紅線連起來並寫上關係；每張卡可以設第幾次公開，一次匯出每個階段的圖',
+    attribution:
+      '[Wired-Square/Conspiracy-Board](https://github.com/Wired-Square/Conspiracy-Board)（MIT）',
+  },
+  'bomb-puzzle': {
+    readme:
+      '一個人看炸彈、其他人看手冊的合作謎題：電線、符號鍵、字母轉輪、開關四種機關，規則每次重新出；玩家操作的 HTML（倒數、失誤次數）、給隊友的手冊圖與主持人的解答',
+    attribution:
+      '[ChallengeSY/katane-blitz](https://github.com/ChallengeSY/katane-blitz)（MIT）',
+  },
+  'radio-puzzle': {
+    readme:
+      '玩家轉動旋鈕，在雜訊裡找出藏著的電台：播報、摩斯電碼、數字電台、旋律與怪聲，越接近頻率越清楚；FM、AM、短波三種刻度，匯出離線的 HTML 與主持人的頻率表',
+    sources: '（本站原創）',
+  },
+  'spirit-board': {
+    readme:
+      '指針在通靈板上一個字一個字拼出訊息的動畫：英文字母、注音或自己排的字，三種板子、三種指針，會發抖與猶豫；匯出 GIF、WebP、APNG，或只存整張板子',
+    attribution:
+      '[pibulus/ouija](https://github.com/pibulus/ouija)（MIT）',
+  },
+  'forensic-match': {
+    readme:
+      '指紋、DNA 條帶、彈頭紋路的比對道具：現場採到的殘缺證據配上 2～8 位嫌疑人的樣本，讓玩家用眼睛找出是誰；可以調殘缺、髒污與歪斜，附主持人的解答圖',
+    sources: '（本站原創）',
+  },
+  'coin-maker': {
+    readme:
+      '架空世界的硬幣與鈔票：五種金屬、五種形狀、正反兩面與磨損的程度；鈔票有防偽的花紋、圖案與編號，可以一次匯出一整疊連號',
+    attribution:
+      '[stabla/guillocheJS](https://github.com/stabla/guillocheJS)（MIT）',
+  },
+  'flag-maker': {
+    readme:
+      '國家、勢力、船團的旗幟：19 種分割、54 種圖案與排法、四種旗形，附顏色與圖案的含意；隨機抽一面或一次 12 面，匯出平面圖、隨風飄動的 GIF、WebP',
+    sources: '（本站原創）',
+  },
+  'glyph-maker': {
+    readme:
+      '一鍵產生一整套沒人看過的文字：五種筆觸，英文字母、數字或注音各對應一個不重複的字形；打一句話就變成銘文，橫寫、直寫、由右往左，附對照表與可以只給一部分的殘缺版',
+    sources: '（本站原創）',
+  },
+  'fortune-slip': {
+    readme:
+      '廟裡的籤詩、神社的御神籤與符咒：籤號、吉凶、詩句、解曰自己寫，或從本站寫的 20 支裡抽；一次匯出一整筒；符咒的筆畫依種子產生，每次都不同',
+    sources: '（本站原創）',
+  },
+  'news-screen': {
+    readme:
+      '把劇本裡的事件做成電視新聞畫面：頭條、副標、跑馬燈、快訊與直播標示、地點與時間，三種年代的樣式，放照片或用內建的四種背景；匯出 PNG 或跑馬燈會動的 GIF、WebP',
+    sources: '（本站原創）',
+  },
+  'constellation': {
+    readme:
+      '不存在的星空：隨機產生星座，或自己點星星、連線、取名字、寫傳說；古典星圖、羊皮紙、現代三種畫風，圓形或長方形，附只有星星的玩家版',
+    attribution:
+      '[TreeLizarde/night_sky_generator](https://github.com/TreeLizarde/night_sky_generator)（MIT）',
+  },
+  'progress-clock': {
+    readme:
+      '看得見的倒數：圓鐘、進度條、點數三種，2～24 格，點一下填一格；另開玩家視窗同步顯示（主持人專用的不會出現），或把每一格存成一組圖貼進 CCFOLIA',
+    attribution:
+      '[CarlosFdez/global-progress-clocks](https://github.com/CarlosFdez/global-progress-clocks)（MIT）',
+  },
+  'recruit-post': {
+    readme:
+      '把招募資訊排成一張圖：劇本、系統、名額、時間、平台、注意事項與聯絡方式，五種風格、三種尺寸，可以放主視覺；同時產生貼到 Discord、X 的文字',
+    sources: '（本站原創）',
+  },
+  'dice-odds': {
+    readme:
+      '精確算出骰子的機率分布（不是模擬）：加減乘、取高取低、爆骰、骰池數成功，最多四個算式疊在一起比，看達標機率、平均與百分位；另有 CoC 7 版獎勵骰、懲罰骰與對抗檢定的成功率',
+    attribution:
+      '[Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop)（MIT）',
+  },
+  'bingo-card': {
+    readme:
+      '跑團用的賓果卡：四組內建題庫（CoC、奇幻、主持人、年末回顧）或自己的題目，3 × 3～5 × 5、中間免費格，一次最多 60 張不重複的卡；印成 PDF、PNG，或玩家自己點的 HTML',
+    attribution:
+      '[townsean/bingo-card-generator](https://github.com/townsean/bingo-card-generator)（MIT）',
+  },
+  'paper-mini': {
+    readme:
+      '把立繪印成剪下來、摺一摺就站得住的紙棋子：高度照公釐、一次好幾份並編號，背面可以鏡像、剪影或另一張圖；三種底座，自動排進 A4／A3／Letter 的 PDF，附校正用的尺',
+    attribution:
+      '[cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool)（MIT）',
+  },
+  'log-stats': {
+    readme:
+      '讀 CCFOLIA 的聊天日誌（或貼上文字），統計每個人的擲骰次數、成功率、大成功與大失敗、平均骰值與骰運，列出可以做成長檢定的技能；匯出戰績圖與 CSV，檔案不會上傳',
+    attribution:
+      '[bi9dri/coc-growing-checker](https://github.com/bi9dri/coc-growing-checker)（MIT）',
+  },
   'map-fx': {
     readme:
       '在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片',
@@ -1006,7 +1107,7 @@ export const README_INTRO = {
   template:
     '{authors} 等人製作的網頁小工具與開源專案為靈感來源的 {count} 個 TRPG 工具合輯（{notes}），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。',
   notes: [
-    'NPC 名字產生器由本站原創',
+    'NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器由本站原創',
     '「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫',
     '其中{unknown}個工具的作者不明',
   ],
