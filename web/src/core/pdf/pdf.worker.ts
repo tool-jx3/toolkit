@@ -21,12 +21,15 @@ import {
   bundledDataFactory,
   closePdf,
   configurePdfjs,
+  copyAllowed,
   docSignature,
   NoopFilterFactory,
   OffscreenCanvasFactory,
   openPdf,
+  type PageText,
   type PDFDocumentProxy,
   PDFJS_VERSION,
+  pageText,
   REOPEN_EVERY_PAGES,
   renderPage,
 } from './pdfjs';
@@ -302,13 +305,24 @@ const api = {
   },
 
   /** 打開一份要預覽的文件（id 由呼叫端決定；同一個 id 再開會換掉；Blob 分段讀） */
-  async open(id: string, bytes: PdfSource, password?: string | null): Promise<{ pages: number }> {
+  async open(
+    id: string,
+    bytes: PdfSource,
+    password?: string | null,
+  ): Promise<{ pages: number; copyAllowed: boolean }> {
     const prev = opened.get(id);
     opened.delete(id);
     if (prev) await closePdf(prev);
     const doc = await openPdf(bytes, password);
     opened.set(id, doc);
-    return { pages: doc.numPages };
+    return { pages: doc.numPages, copyAllowed: await copyAllowed(doc) };
+  },
+
+  /** 已開啟文件的一頁文字與位置 */
+  async text(id: string, page: number): Promise<PageText> {
+    const doc = opened.get(id);
+    if (!doc) throw new PdfError('internal', 'not opened');
+    return pageText(doc, page);
   },
 
   async render(id: string, page: number, width: number): Promise<RenderedBitmap> {
