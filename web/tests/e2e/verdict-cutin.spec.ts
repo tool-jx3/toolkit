@@ -130,7 +130,7 @@ test('外觀與演出：形狀、花紋、自己的圖；開頭、登場、退�
   await tab(page, '演出');
   await stopAt(page, 0.2);
   await changes(page, () => pick(page, '開頭', '睜開'));
-  await stopAt(page, 0.45);
+  await stopAt(page, 0.5);
   await changes(page, () => pick(page, '判定的字怎麼進來', '從近處縮回'));
   await stopAt(page, 0.94);
   await changes(page, () => pick(page, '退場', '碎開'));
