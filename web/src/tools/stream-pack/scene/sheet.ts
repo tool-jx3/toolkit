@@ -8,7 +8,7 @@
  * - 一行的字都有最大寬度；放不下時由 fit.ts 縮小。上面那一列左右兩邊平分剩下的寬度，短的那邊用不到的給另一邊。
  * - 不用 color-mix、:has()、巢狀的寫法（OBS 30 以前的瀏覽器核心看不懂；規格 D4）。
  */
-import { groundCss } from './art';
+import { groundCss, magicalPin } from './art';
 import { blend, contrast, facesOf, familyList, LOOKS, type Paint, paintOf, veil } from './looks';
 import type { LookId, SceneSpec } from './spec';
 
@@ -237,6 +237,26 @@ ${corners(-11, 5, 28, 'border-color:var(--ink)')}
 .tks .clock b{font-size:26px}
 .tks .foot .link,.tks .who{background:${p.ground}}
 @keyframes tksCaret{50%{opacity:0}}`;
+    case 'magical':
+      return `
+.tks .title{color:var(--main-ink);letter-spacing:.03em;margin-right:-.03em;text-shadow:-5px 0 0 #fff,5px 0 0 #fff,0 -5px 0 #fff,0 5px 0 #fff,-4px -4px 0 #fff,4px -4px 0 #fff,-4px 4px 0 #fff,4px 4px 0 #fff,0 11px 0 ${veil(p.sub, 0.45)}}
+.tks .count{color:var(--sub-ink);text-shadow:-4px 0 0 #fff,4px 0 0 #fff,0 -4px 0 #fff,0 4px 0 #fff}
+.tks .foot{bottom:78px;left:150px;right:150px}
+.tks .spin{position:absolute;animation:tksTurn 140s linear infinite}
+.tks .glint{position:absolute;animation:tksGlint 3s ease-in-out infinite}
+.tks .bowtie{position:absolute}
+.tks .bowtie svg{display:block}
+.tks .who,.tks .link,.tks .clock,.tks .tag{background:${veil('#ffffff', 0.92)};border:4px solid ${blend(p.main, '#ffffff', 0.45)}}
+.tks .box{border:7px solid #fff;box-shadow:0 0 0 5px ${p.main},0 0 24px ${veil(p.main, 0.45)},inset 0 0 0 3px ${blend(p.main, '#ffffff', 0.5)}}
+.tks .board{box-shadow:0 0 0 5px ${p.main},inset 0 0 0 3px ${blend(p.main, '#ffffff', 0.5)}}
+${corners(-23, 0, 46, 'background-repeat:no-repeat;background-size:contain')}
+.tks .k.tl,.tks .k.br{background-image:${magicalPin('heart', p.main)}}
+.tks .k.tr,.tks .k.bl{background-image:${magicalPin('glint', '#ffc13d')}}
+.tks .plate{margin-top:12px;background:${veil('#ffffff', 0.94)};border:3px solid ${blend(p.main, '#ffffff', 0.45)}}
+.tks .topic{border:3px solid #fff}
+.tks .chat h2{text-align:center}
+@keyframes tksTurn{to{transform:rotate(360deg)}}
+@keyframes tksGlint{50%{opacity:.25;transform:scale(.55)}}`;
     default:
       return `
 .tks .title{letter-spacing:-.01em}

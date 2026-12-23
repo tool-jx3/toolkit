@@ -1,5 +1,5 @@
 /**
- * 立繪切入產生器的資料：演員（立繪＋文字＋臉的位置）、六種型各自的樣式、匯出設定。
+ * 立繪切入產生器的資料：演員（立繪＋文字＋臉的位置）、八種型各自的樣式、匯出設定。
  * 全部是純資料（不依賴 React／DOM），存檔、專案檔、復原都搬這一份；立繪本身在資產庫（`store.ts` 的 assets），這裡只記 id。
  */
 import type { FontValue } from '@/core/fonts';
@@ -10,8 +10,8 @@ export const DOC_VERSION = 1;
 
 /* ---------- 型 ---------- */
 
-/** 六種型（規格 F20～F26） */
-export type CutKind = 'strike' | 'glide' | 'gaze' | 'lift' | 'impact' | 'versus';
+/** 八種型（規格 F20～F26、F60、F61） */
+export type CutKind = 'strike' | 'glide' | 'gaze' | 'lift' | 'impact' | 'versus' | 'bolt' | 'rip';
 export const CUT_KINDS: readonly CutKind[] = [
   'strike',
   'glide',
@@ -19,6 +19,8 @@ export const CUT_KINDS: readonly CutKind[] = [
   'lift',
   'impact',
   'versus',
+  'bolt',
+  'rip',
 ];
 
 /* ---------- 範圍 ---------- */
@@ -205,6 +207,10 @@ export function defaultStyle(kind: CutKind): KindStyle {
       return style('#e2533a', '#15121c');
     case 'versus':
       return style('#3f7be0', '#121420', { right: '#d9485f' });
+    case 'bolt':
+      return style('#e5b94a', '#15121c');
+    case 'rip':
+      return style('#d9485f', '#15121c');
   }
 }
 

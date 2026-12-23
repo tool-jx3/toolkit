@@ -1,8 +1,8 @@
 /**
- * 九種風格的顏色與字型，以及從它們算出來的整組顏色（Paint）。
+ * 十種風格的顏色與字型，以及從它們算出來的整組顏色（Paint）。
  *
  * 霓虹、夕陽、黑白、街機、柔光玻璃的四個顏色沿用 z00mggwp/obs-overlay-wizard（MIT；UPSTREAM_LICENSE），名稱與畫法是本站的；
- * 古書、深海、終端機、調查檔案是本站自己設計的。畫法在 art.ts（背景與裝飾）與 sheet.ts（字與框的樣式）。
+ * 古書、深海、終端機、調查檔案、魔法少女是本站自己設計的。畫法在 art.ts（背景與裝飾）與 sheet.ts（字與框的樣式）。
  */
 import type { LookId, SceneSpec } from './spec';
 
@@ -193,6 +193,23 @@ export const LOOKS: Record<LookId, Look> = {
     radius: [28, 12],
     pad: [90, 60],
     room: 1480,
+  },
+  magical: {
+    main: '#d4317a',
+    sub: '#7f53cc',
+    ground: '#ffe8f3',
+    ink: '#55244a',
+    title: [
+      { family: 'Fredoka', weight: 700 },
+      { family: 'Huninn', weight: 400 },
+    ],
+    body: [{ family: 'Huninn', weight: 400 }],
+    digits: { family: 'Fredoka', weight: 700 },
+    titleSize: 140,
+    countSize: 120,
+    radius: [26, 14],
+    pad: [150, 70],
+    room: 1440,
   },
 };
 

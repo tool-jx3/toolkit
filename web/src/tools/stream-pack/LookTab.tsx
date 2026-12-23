@@ -1,4 +1,4 @@
-/** 「風格」分頁：樣子（九種）、主色、字型、動態、自己的背景圖、鏡頭框裡放頭像 */
+/** 「風格」分頁：樣子（十種）、主色、字型、動態、自己的背景圖、鏡頭框裡放頭像 */
 import { RotateCcw, Trash2 } from 'lucide-react';
 import { RadioGroup } from 'radix-ui';
 import { useMemo } from 'react';

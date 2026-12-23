@@ -23,7 +23,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   'apng-wipe': '淡入 淡出 擦除 黑幕 過場 fade 換場',
   'bg-motion': '背景動畫 動圖 搖晃 晃動 震動 天氣 下雨 下雪 起霧 幻燈片',
-  'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決',
+  'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決 閃電 雷 撕紙',
   'loading-maker':
     'loading 載入 等待畫面 進度條 讀取中 載入圖示 轉圈 spinner loader 骨架畫面 skeleton 骰子',
   'scene-transition': '轉場 過場 換場 淡入 淡出 fade transition 過渡',
@@ -40,13 +40,14 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'paper-mini': '紙模型 紙娃娃 立牌 列印 桌上棋子 棋子 miniature 迷你模型 站立',
   'portrait-size': '立繪大小 對齊 縮放 補邊 透明邊 裁邊 統一尺寸 棋子大小',
   'token-maker': 'token 頭像 大頭貼 圓形頭像 圓框 怪物 棋子 標記 foundry roll20',
-  'variant-manager': '差分 表情差分 改檔名 重新命名 批次改名 打包 排序',
+  'variant-manager':
+    '差分 表情差分 改檔名 重新命名 批次改名 打包 排序 裁切 裁成一樣大 對齊 同位置 crop',
 
   'chat-window': '聊天框 聊天室 直播 css 對話紀錄 聊天欄',
   'message-box': '對話框 直播 css 台詞 字幕框 訊息視窗',
   'obs-tachie': '語音立繪 直播立繪 streamkit 說話 discord dc 通話 頭像 反應立繪',
   'status-bar': '血條 血量 魔力 生命值 hp條 san 理智 狀態欄 直播 css',
-  'stream-pack': '實況 直播版面 開台 倒數 等待畫面 overlay 實況版面 名牌 聊天室',
+  'stream-pack': '實況 直播版面 開台 倒數 等待畫面 overlay 實況版面 名牌 聊天室 魔法少女 可愛',
   'ui-frame': '對話框 介面 按鈕 邊框 外框 遊戲介面 文字框 面板',
 
   'ccfolia-batch': 'npc 棋子 批次 大量 角色卡 token json 剪貼簿 駒',
@@ -102,7 +103,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'fortune-slip': '抽籤 御神籤 求籤 神社 廟 運勢 符紙 靈符 籤',
   'handout-maker':
     '報紙 新聞 信件 書信 便條 海報 通緝令 手札 日記 簡訊 文件 證物 handout 道具 信紙 羊皮紙',
-  'id-ticket': '身分證 識別證 名片 票 門票 車票 機票 收據 發票 執照 工作證 證件',
+  'id-ticket':
+    '身分證 識別證 名片 票 門票 車票 機票 收據 發票 執照 工作證 證件 條碼 架空條碼 barcode',
   'lock-screen': '手機 簡訊 通知 line 訊息 待機畫面 桌布',
   'scratch-card': '刮刮樂 抽獎 彩券 刮開 抽籤',
   'seal-maker': '蓋章 圖章 橡皮章 封蠟 火漆 簽名章 公章 印鑑 章',
@@ -232,7 +234,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   /* 魔法少女題材（2026-12-23） */
   henshin: '魔法少女 變身橋段 transformation 光之美少女 美少女戰士 緞帶 剪影 切入 cutin',
-  'magic-gem': '魔法少女 靈魂寶石 胸針 變身器 污濁 理智 san 差分 gem 小圓 契約',
+  'magic-gem': '魔法少女 靈魂寶石 胸針 變身器 污濁 理智 san 差分 gem 小圓 契約 頭像 icon 抽',
   'magical-girl':
     '角色產生 隨機 人設 契約 必殺技 隊伍 光之美少女 小圓 magical girl generator 吉祥物',
   'witch-barrier':
@@ -272,4 +274,22 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '捏臉 表情貼圖 表情包 梗圖 sticker 貼圖包 discord line 差分 表情差分 二頭身 chibi sd 動態貼圖 emoji 大成功 大失敗 ちびキャラ スタンプ',
   'novel-book':
     '小說 同人誌 同人本 文庫本 直書 直排 縦書き 組版 排版 PDF 印刷 出血 入稿 注音 振假名 ルビ 目錄 版權頁 奥付 書眉 頁碼 自費出版 PNG',
+  'quote-wall':
+    '名言 語錄 發言 爆言 迷言 金句 台詞 拼貼 整理 回顧 團後 感想 発言まとめ quote 日誌 紀錄 ログ',
+  'panel-reveal':
+    '揭曉 翻開 掀開 立繪公開 真相 線索圖 遮住 蓋住 拼圖 九宮格 猜圖 パネルオープナー パネル 立ち絵公開 panel 破片 猜猜看',
+  'house-listing':
+    '租房 房子 房屋 租金 房仲 凶宅 事故物件 平面圖 格局圖 公寓 套房 角色的家 住處 間取り 賃貸 不動産 物件 floor plan',
+  'number-crest':
+    '家紋 紋章 紋樣 圖案 暗號 密碼 數字 對稱 十二手紋 徽章 模様 pattern crest 解謎 護符',
+  'sort-reveal':
+    '排序 演算法 轉場 切片 還原 拼回 洗牌 雜訊 故障 氣泡排序 快速排序 sort sorting algorithm 登場 揭曉',
+  'pc-roster':
+    '探索者一覽 角色列表 一覽表 比較 身高 能力值 排行 平均 自創角色 探索者一覧 HP CoC 調查員 名簿 roster',
+  'magic-school':
+    '分院 分類帽 入學 測驗 心理測驗 魔法學校 錄取通知書 學院 入学 診断 組分け 寮 quiz 性格 問卷',
+  'holo-card':
+    '卡片 收藏卡 集換式 閃卡 亮面 全像 雷射 SSR SR 稀有度 推し トレカ ホロ holographic card 交換卡',
+  'spell-book':
+    '魔法書 魔導書 書本 翻頁 翻開 打開 咒文 詠唱 法術 魔法 演出 素材 透明 specialeffects グリモワール 本 開く',
 };
