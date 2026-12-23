@@ -1,20 +1,7 @@
 import type { Picture, Shape } from '@/core/vector';
 import { PICTURE_MONO, PICTURE_SERIF } from '@/core/vector';
-import { emblem } from '@/core/vector/emblems';
-import {
-  circle,
-  createRandom,
-  fitSize,
-  line,
-  linear,
-  mix,
-  path,
-  radial,
-  rect,
-  shadow,
-  smooth,
-  text,
-} from '@/core/vector/kit';
+import { fitSize, line, linear, mix, path, rect, shadow, text } from '@/core/vector/kit';
+import { waxShapes } from '@/core/vector/post';
 import type { Letter, LettersDoc, Paper } from './model';
 import { S } from './strings';
 
@@ -27,48 +14,6 @@ export const PAPER: Record<
   black: { face: '#26252b', edge: '#54525e', ink: '#e4d9bd', page: '#2e2d34', bg: '#131217' },
   kraft: { face: '#c39a68', edge: '#8a673b', ink: '#33220f', page: '#f1e2c8', bg: '#2a2019' },
 };
-/** 封蠟，中心在 (x, y) */
-export function waxShapes(
-  x: number,
-  y: number,
-  r: number,
-  color: string,
-  id: LettersDoc['emblem'],
-): Shape[] {
-  const rnd = createRandom(`wax-${id}`);
-  const pts = Array.from({ length: 16 }, (_, i) => {
-    const a = (i / 16) * Math.PI * 2;
-    const k = r * rnd.range(0.98, 1.16);
-    return [x + Math.cos(a) * k, y + Math.sin(a) * k] as const;
-  });
-  const dark = mix(color, '#000000', 0.42);
-  return [
-    path(
-      smooth(
-        pts.map(([a, b]) => [a + 2, b + 5] as const),
-        true,
-      ),
-      { fill: '#000000', opacity: 0.28 },
-    ),
-    path(smooth(pts, true), {
-      fill: radial(
-        x - r * 0.35,
-        y - r * 0.4,
-        r * 1.7,
-        [0, mix(color, '#ffffff', 0.28)],
-        [0.5, color],
-        [1, dark],
-      ),
-    }),
-    circle(x, y, r * 0.78, {
-      fill: mix(color, '#000000', 0.16),
-      stroke: mix(color, '#ffffff', 0.25),
-      width: r * 0.05,
-    }),
-    emblem(id, x + 1.5, y + 2.5, r * 1.14, { fill: mix(color, '#ffffff', 0.34) }),
-    emblem(id, x, y, r * 1.14, { fill: dark }),
-  ];
-}
 const W = 900;
 const H = 560;
 /** 信封背面（蓋口與封蠟），上面寫名字 */

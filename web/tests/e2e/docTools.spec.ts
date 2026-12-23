@@ -12,7 +12,8 @@ const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: t
 interface Case {
   id: string;
   tab?: string;
-  label: string;
+  /** 試復原與專案檔用的文字欄；沒有文字欄的工具不給（在各批的 spec 自己測） */
+  label?: string;
   /** 畫圖的工具：這一頁預覽的 canvas */
   canvas?: string;
   /** 匯出的是這一種預覽（先切過去再比大小） */
@@ -97,6 +98,30 @@ const CASES: Case[] = [
   { id: 'sound-board', tab: '匯出', label: '名稱' },
   { id: 'npc-sketch', tab: '人物', label: '名字', canvas: 'npc-canvas' },
   { id: 'area-marker', tab: '範圍', label: '名稱', canvas: 'area-canvas' },
+  /* 第十二～十四批（剪影背景沒有文字欄，在 batches-12-14.spec.ts） */
+  { id: 'truth-puzzle', tab: '文字', label: '標題', canvas: 'truth-canvas', view: '題目' },
+  { id: 'hole-letter', tab: '樣子', label: '標題', canvas: 'hole-canvas', view: '疊起來' },
+  { id: 'potion-puzzle', tab: '文字', label: '標題', canvas: 'potion-canvas', view: '紀錄' },
+  {
+    id: 'elevator-panel',
+    tab: '樣子',
+    label: '電梯的牌子',
+    canvas: 'elevator-canvas',
+    view: '面板',
+  },
+  { id: 'maze-walk', tab: '文字', label: '標題', canvas: 'maze-canvas', view: '主持人的地圖' },
+  { id: 'jug-puzzle', tab: '文字', label: '標題', canvas: 'jug-canvas', view: '題目' },
+  { id: 'ledger-prop', label: '標題', canvas: 'ledger-canvas' },
+  { id: 'rule-notice', label: '標題', canvas: 'notice-canvas' },
+  { id: 'menu-prop', label: '店名', canvas: 'menu-canvas' },
+  { id: 'mail-prop', label: '收件人', canvas: 'mail-canvas', view: '寫字的那面' },
+  { id: 'name-card', label: '公司、組織', canvas: 'card-canvas' },
+  { id: 'playing-cards', label: '名字', canvas: 'cards-canvas', view: '發牌' },
+  { id: 'footprint-trail', canvas: 'trail-canvas' },
+  { id: 'title-screen', label: '大字' },
+  { id: 'item-card', label: '名字', canvas: 'item-canvas' },
+  { id: 'divination', label: '問什麼', canvas: 'fate-canvas' },
+  { id: 'time-poll', label: '標題', canvas: 'poll-canvas' },
   /* 魔法少女題材（變身演出、魔女結界是動圖，在 magical-girl-tools.spec.ts） */
   { id: 'henshin', tab: '角色', label: '稱號' },
   { id: 'magic-gem', tab: '寶石', label: '名字', canvas: 'gem-canvas' },
@@ -129,7 +154,7 @@ async function roundTrip(page: Page, reset: () => Promise<void>): Promise<string
   return name;
 }
 
-for (const c of CASES)
+for (const c of CASES.filter((v) => v.label))
   test(`${c.id}：復原、重做、專案檔存了再開`, async ({ page }) => {
     const errors = await openTool(page, c.id);
     if (c.tab) await tab(page, c.tab);
@@ -279,6 +304,17 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['stain-maker', 6],
   ['sky-almanac', 2],
   ['area-marker', 8],
+  ['truth-puzzle', 2],
+  ['hole-letter', 3],
+  ['potion-puzzle', 2],
+  ['elevator-panel', 2],
+  ['maze-walk', 2],
+  ['jug-puzzle', 2],
+  ['mail-prop', 2],
+  ['name-card', 3],
+  ['playing-cards', 53],
+  ['scene-backdrop', 6],
+  ['item-card', 6],
   ['magic-gem', 5],
   ['magical-girl', 6],
   ['witch-file', 3],
