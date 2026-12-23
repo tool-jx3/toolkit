@@ -40,12 +40,12 @@
 
 ## 2. 哪些工具有
 
-`PictureToolShell`：item-card、quote-wall、combat-page、magical-girl、coin-clash、flat-avatar、gacha-pull、spell-book、loop-timeline、name-card、
+`PictureToolShell`：item-card、quote-wall、combat-page、magical-girl、coin-clash、gacha-pull、spell-book、loop-timeline、name-card、
 event-choice、witch-file、anime-title、holo-card、divination、sky-almanac、book-cover、magic-outfit、magic-gem、scene-backdrop、magic-wand、
 skill-chain、pc-roster、panel-reveal、number-crest。
 自己排版的：henshin、finisher、title-screen、motion-layers、witch-barrier、constellation、tarot-deck、recruit-post、lyric-fx。
 
-沒有加的：CCFOLIA 用的透明切入（cutin、char-cutin）——顆粒與光霧會讓檔案超過 1 MB 的上限；謎題與列印用的道具——要看得清楚、印得出來。
+沒有加的：flat-avatar（分頁會擠成兩行，平塗的頭像加了也看不太出來）；CCFOLIA 用的透明切入（cutin、char-cutin）——顆粒與光霧會讓檔案超過 1 MB 的上限；謎題與列印用的道具——要看得清楚、印得出來。
 
 ## 3. 做法
 
@@ -75,7 +75,7 @@ skill-chain、pc-roster、panel-reveal、number-crest。
 
 | 編號 | 結果 | 怎麼驗證 |
 |---|---|---|
-| F01 | ✅ | 34 個工具各套一種，前後並排看過；單元測試檢查每一筆的數值 |
+| F01 | ✅ | 33 個工具各套一種，前後並排看過；單元測試檢查每一筆的數值 |
 | F02 | ✅ | e2e：縮圖各不相同 |
 | F03 | ✅ | e2e：0% 時畫面和「沒有」相同 |
 | F04 | ✅ | e2e：改光源位置，亮的地方跟著移動 |

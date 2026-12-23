@@ -1,5 +1,4 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
-import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -459,6 +458,4 @@ export const imageIds = (d: AvatarDoc): (string | null | undefined)[] =>
   [d.now, ...d.kept].flatMap((a) =>
     a.stickers.map((s) => (s.kind === 'image' ? s.image?.id : null)),
   );
-export const tool = createDocTool(
-  withPolish<AvatarDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
-);
+export const tool = createDocTool<AvatarDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
