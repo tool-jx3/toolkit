@@ -924,6 +924,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('z00mggwp/obs-overlay-wizard'),
   },
   {
+    id: 'countdown-clock',
+    name: '直播倒數時鐘',
+    group: 'G4',
+    status: 'live',
+    inspiration: {
+      name: 'Katanari／年越しカウントダウン時計',
+      url: 'https://katanari-art.com/guide/countdown',
+    },
+  },
+  {
     id: 'puzzle-sheet',
     name: '謎題紙產生器',
     group: 'G11',

@@ -180,3 +180,4 @@
 - 2026-12-23：完成——anime-fx 加普普、軟煙、液體三類（使用者貼了 [NopiA 的手繪特效素材集](https://nopia31.booth.pm/items/8912675) 的貼文「這個也很棒」）。同一位作者另外還有閃亮、轉場、瓦礫、墨、攻擊、火、電擊等付費素材集，沒有做；寫實的爆炸、火、水、閃電由 sakuga-fx 處理。這次沒有做上游檢查。
 - 2026-12-23：完成——number-fx（數字動畫；使用者貼了 [@awe0_io 的貼文](https://x.com/awe0_io/status/2135324772015947954)，列出 number-flow、countUp.js、react-countup、use-count-up、react-slot-counter、flip、FlipClock、number-flow-react-native 八個 MIT 的函式庫）。這次沒有做上游檢查。
 - 2026-12-23：完成——sakuga-fx（作畫特效；使用者貼了 [koukaniFX](https://github.com/852wa/koukaniFX) 的貼文，Apache-2.0）。沒有做的：洋蔥皮（一次看好幾格）、After Effects 的指令稿、用文字分享的設定碼（用專案檔）、收藏（用復原與專案檔）。上游還在更新，之後可以看有沒有新的特效。這次沒有做上游檢查。
+- 2026-12-23：完成——countdown-clock（直播倒數時鐘；使用者貼了 [Katanari 的跨年倒數時鐘](https://x.com/Katanari04/status/2135677247482921271)，付費素材，只參考功能）。沒有做的：わんコメ的範本包（本站的網址本身就能連控制面板，不需要）、日文與韓文介面、歸零的音效。TODO「直播小道具」那一列的倒數疊加層做完了，剩正數計時、BGM 清單、輪盤、跑馬燈、擲骰。這次沒有做上游檢查。
