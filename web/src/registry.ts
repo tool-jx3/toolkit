@@ -1886,6 +1886,13 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://kodamasa.booth.pm/items/9429629',
     },
   },
+  {
+    id: 'letter-desk',
+    name: '打字機寫信',
+    group: 'G12',
+    status: 'live',
+    inspiration: { name: 'Anirudh Pareek／Letterfield', url: 'https://letterfield.site' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
