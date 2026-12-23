@@ -1970,6 +1970,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://x.com/giaaibusi/status/2135676901196972492',
     },
   },
+  {
+    id: 'toile-maker',
+    name: '復古花紋桌布',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'Nythis／Vintage Folklore',
+      url: 'https://x.com/Nythis110929/status/2135714542521090134',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

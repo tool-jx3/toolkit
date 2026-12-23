@@ -407,6 +407,7 @@
 | `letter-desk` | 打字機寫信 | [Anirudh Pareek／Letterfield](https://letterfield.site)（未授權；只參考功能，背景、圖案、聲音、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 | `spot-color` | 限定色立繪 | [鮭まゆ／イラスト「Magic」](https://x.com/syakemayusan/status/2135703863407910946)（一張插圖，不是工具；沒有標示授權，圖沒有收進本站，也沒有照著描，程式、裝飾與內建的人都是本站自己做的） | —（新收錄，沒有舊版） |
 | `pose-doll` | 人物姿勢參考 | [ギア／ポージングデータベース](https://x.com/giaaibusi/status/2135676901196972492)（未授權；只參考功能，人偶、姿勢、道具與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
+| `toile-maker` | 復古花紋桌布 | [Nythis／Vintage Folklore](https://x.com/Nythis110929/status/2135714542521090134)（未標示授權；只參考風格，圖沒有收錄也沒有照著描） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -630,6 +631,8 @@
 `letter-desk`（打字機寫信，2026-12-23，使用者貼了一則貼文的連結）：功能參考 [Anirudh Pareek 的 Letterfield](https://letterfield.site)（[介紹的貼文](https://x.com/AnirudhP/status/2135501985160065351)；網站沒有標示授權）——在會動的冬天風景前面用打字機寫信、有打字聲、封進信封寄給別人。原作的圖、聲音、程式與文字都沒有用到；14 種背景、花飾、信封、封蠟是本站自己畫的，打字聲與環境音是瀏覽器即時合成的，範例的信與題目是本站自己寫的。原作把信存在伺服器上，本站改成把內容放在連結裡，不經過任何伺服器。
 
 `cursor-maker`（滑鼠游標產生器，2026-12-23，使用者貼了一則貼文問「這種游標也可以做成工具嗎?」）：形式參考 [morae（@moraenise）的像素滑鼠游標](https://x.com/moraenise/status/2135705396212084882)——17 個一整組，左上角是符號、旁邊是同一個小人。原作是二次創作的免費素材，禁止擅自散布與分享；只看過貼文裡的預覽，沒有下載游標檔，圖沒有收進本站，也沒有照著描、沒有做它的角色。小人、零件、道具、符號與範例角色都是本站自己畫的，游標檔的格式（`.cur`、`.ani`、Xcursor）照公開的規格自己寫。
+
+`toile-maker`（復古花紋桌布，2026-12-23，使用者貼了 [Nythis 的「Vintage Folklore」](https://x.com/Nythis110929/status/2135714542521090134)）：只參考「單色的古典印花布上放一隻有顏色的龍和金色的星星」這個樣子。貼文沒有標示授權，圖沒有收進本站，也沒有照著描。花紋裡的 193 張版畫是另外從公有領域的收藏找的：克里夫蘭美術館、大都會藝術博物館、芝加哥藝術博物館的 Open Access（CC0 1.0）與 Project Gutenberg、Internet Archive 上著作權已經到期的書（Thomas Bewick《A History of British Birds》、John Ashton《Curious Creatures in Zoology》等），剪下來、去掉底、改成四階的灰；逐張的名稱與來源在 [`web/src/core/artlib/print/SOURCES.md`](web/src/core/artlib/print/SOURCES.md)。這些圖也放在全站共用的素材庫。藤蔓、布料的質感、星星、上色、排法都是本站自己寫的。
 
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
