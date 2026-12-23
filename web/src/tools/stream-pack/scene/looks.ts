@@ -200,11 +200,11 @@ export const LOOKS: Record<LookId, Look> = {
     ground: '#ffe8f3',
     ink: '#55244a',
     title: [
-      { family: 'Fredoka', weight: 700 },
+      { family: 'Poppins', weight: 700 },
       { family: 'Huninn', weight: 400 },
     ],
     body: [{ family: 'Huninn', weight: 400 }],
-    digits: { family: 'Fredoka', weight: 700 },
+    digits: { family: 'M PLUS Rounded 1c', weight: 800 },
     titleSize: 140,
     countSize: 120,
     radius: [26, 14],
