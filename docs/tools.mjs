@@ -1494,6 +1494,14 @@ export const TOOL_DOCS = {
     attribution:
       '[AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)（MIT）',
   },
+  'graffiti-wall': {
+    readme:
+      '噴滿塗鴉的牆：8 種字（立體字、泡泡字、簽名、噴漆、往下流、模板字、刮痕、告示）、13 種手繪圖案與 54 種標誌，7 種牆、4 種光；背景自動塗滿舊塗鴉。打一句暗號，會把那些字藏在不同的塗鴉裡，並另外給一張圈好順序的答案',
+    sources:
+      '[Muur](https://procgrafprot.vercel.app/wall)',
+    attribution:
+      '[Muur](https://procgrafprot.vercel.app/wall)（whtspc64，沒有標示授權，只參考功能；畫法、字與圖案都自己做）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */

@@ -1866,6 +1866,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/AventurineDream/lightwell',
     },
   },
+  {
+    id: 'graffiti-wall',
+    name: '塗鴉牆',
+    group: 'G1',
+    status: 'live',
+    inspiration: {
+      name: 'Muur（whtspc64）',
+      url: 'https://procgrafprot.vercel.app/wall',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

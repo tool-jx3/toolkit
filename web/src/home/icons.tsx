@@ -190,6 +190,7 @@ import {
   Sparkles,
   Spline,
   Split,
+  SprayCan,
   Sprout,
   SquareMousePointer,
   SquareStack,
@@ -620,6 +621,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'bgm-maker': Piano,
   'hand-writing': PenLine,
   'stained-glass': Church,
+  'graffiti-wall': SprayCan,
 };
 
 export function toolIcon(id: string): LucideIcon {
