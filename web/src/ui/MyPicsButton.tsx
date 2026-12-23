@@ -9,13 +9,7 @@ import { Button } from './Button';
 import type { MyPicsProps } from './MyPics';
 import { useToast } from './Toast';
 
-export function MyPicsButton({
-  onFile,
-  accept,
-  multiple,
-  disabled,
-  label = '我的圖',
-}: {
+interface MyPicsButtonProps {
   onFile: (file: File) => void;
   /** 同 <input accept>：不能用的格式不列 */
   accept?: string;
@@ -23,8 +17,24 @@ export function MyPicsButton({
   multiple?: boolean;
   disabled?: boolean;
   label?: string;
-}) {
+}
+
+export function MyPicsButton(props: MyPicsButtonProps) {
   const { n } = usePicsState();
+  /* 在對話框裡刪到一張不剩時，對話框還要留著 */
+  const [had, setHad] = useState(n > 0);
+  if (n > 0 && !had) setHad(true);
+  return had ? <Opener {...props} shown={n > 0} /> : null;
+}
+
+function Opener({
+  onFile,
+  accept,
+  multiple,
+  disabled,
+  label = '我的圖',
+  shown,
+}: MyPicsButtonProps & { shown: boolean }) {
   const toast = useToast();
   const [Pics, setPics] = useState<ComponentType<MyPicsProps> | null>(null);
   const [open, setOpen] = useState(false);
@@ -47,7 +57,7 @@ export function MyPicsButton({
   };
   return (
     <>
-      {n > 0 ? (
+      {shown ? (
         <Button
           ref={button}
           size="sm"
