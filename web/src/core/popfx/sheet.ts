@@ -4,100 +4,166 @@ import type { Pt } from '@/core/vector/kit';
 import { Goo, type GooShape } from './goo';
 import type { PopShape } from './shapes';
 
-export const POP_KINDS = [
-  'burst',
-  'rise',
-  'fountain',
-  'swirl',
-  'beat',
-  'shoot',
-  'crack',
-  'gather',
-  'puff',
-  'orbit',
-  'fall',
-  'firework',
-  'blast',
-  'cross',
-  'ripple',
-  'spin',
-  'beads',
-  'chain',
-  'stripe',
-  'flood',
-  'cloud',
-  'dust',
-  'dash',
-  'steam',
-  'splash',
-  'splat',
-  'drip',
-  'boil',
-  'slosh',
-] as const;
-export type PopKind = (typeof POP_KINDS)[number];
-export const POP_LABEL: Record<PopKind, string> = {
-  burst: '爆開',
-  rise: '往上飄',
-  fountain: '噴泉',
-  swirl: '漩渦',
-  beat: '心跳',
-  shoot: '流星',
-  crack: '碎裂',
-  gather: '聚成形狀',
-  puff: '一個個冒出',
-  orbit: '繞圈',
-  fall: '落下',
-  firework: '煙火',
-  blast: '色塊爆開',
-  cross: '十字閃光',
-  ripple: '圓圈擴散',
-  spin: '弧線繞圈',
-  beads: '圓點四散',
-  chain: '連環爆',
-  stripe: '長條劃過',
-  flood: '蓋滿畫面',
-  cloud: '煙霧炸開',
-  dust: '落地揚塵',
-  dash: '衝刺煙尾',
-  steam: '往上冒煙',
-  splash: '水花濺起',
-  splat: '液體噴開',
-  drip: '往下流',
-  boil: '咕嘟冒泡',
-  slosh: '液體漩渦',
-};
-/** 動作的分類：圖案是一顆一顆的，後三類是會黏在一起、蝕空的色塊 */
-export const POP_GROUPS = [
-  {
-    id: 'shape',
+/** 一種動作：名字與建議的長度（秒） */
+const k = (label: string, seconds: number) => ({ label, seconds });
+/** 動作照種類分。「圖案」是一顆一顆的；普普、軟煙、液體是會黏在一起、蝕空的色塊；其他是平塗的圖形 */
+const CATALOG = {
+  shape: {
     label: '圖案',
-    kinds: [
-      'burst',
-      'rise',
-      'fountain',
-      'swirl',
-      'beat',
-      'shoot',
-      'crack',
-      'gather',
-      'puff',
-      'orbit',
-      'fall',
-      'firework',
-    ],
+    kinds: {
+      burst: k('爆開', 2),
+      rise: k('往上飄', 5),
+      fountain: k('噴泉', 2.5),
+      swirl: k('漩渦', 2.5),
+      beat: k('心跳', 2.4),
+      shoot: k('流星', 2.5),
+      crack: k('碎裂', 2.5),
+      gather: k('聚成形狀', 3),
+      puff: k('一個個冒出', 3),
+      orbit: k('繞圈', 3),
+      fall: k('落下', 5),
+      firework: k('煙火', 3),
+    },
   },
-  {
-    id: 'pop',
+  emote: {
+    label: '情緒',
+    kinds: {
+      vein: k('怒筋跳動', 1.6),
+      huff: k('氣呼呼', 1.6),
+      sweat: k('冒冷汗', 2.4),
+      spray: k('汗水飛濺', 1.4),
+      notice: k('突然注意到', 1.6),
+      bulb: k('靈光燈泡', 2),
+      zzz: k('呼呼大睡', 3.6),
+      snot: k('鼻涕泡泡', 3),
+      gloom: k('陰沉直線', 2.4),
+      blush: k('臉紅', 2),
+      silence: k('沉默點點', 2.4),
+      dizzy: k('頭昏眼花', 2.4),
+      tangle: k('心亂如麻', 3),
+      tears: k('淚流不止', 1.6),
+      shock: k('晴天霹靂', 1.2),
+      glare: k('互瞪火花', 1.2),
+      soul: k('靈魂出竅', 3),
+      bloom: k('心花怒放', 3),
+    },
+  },
+  shine: {
+    label: '閃亮',
+    kinds: {
+      glint: k('星芒綻放', 1.2),
+      prism: k('菱形綻放', 1.2),
+      compass: k('羅盤星芒', 1.4),
+      gleam: k('一道反光', 1.2),
+      comet: k('星塵拖尾', 1.8),
+      twinkle: k('一閃一閃', 3),
+      halo: k('光環環繞', 3),
+      bubbles: k('泡泡上升', 5),
+    },
+  },
+  hit: {
+    label: '衝擊',
+    kinds: {
+      impact: k('打中', 1),
+      comic: k('漫畫爆炸框', 2.4),
+      beams: k('放射光束', 1.4),
+      shockwave: k('地面衝擊波', 1.2),
+      shatter: k('畫面碎裂', 2.2),
+      focus: k('集中線', 1.2),
+      speed: k('速度線', 1.2),
+    },
+  },
+  status: {
+    label: '狀態',
+    kinds: {
+      up: k('能力提升', 2),
+      down: k('能力下降', 2),
+      heal: k('恢復', 2.4),
+      levelup: k('升級', 2.4),
+      guard: k('防護罩', 2.4),
+      aura: k('鬥氣', 1.6),
+      gust: k('旋風', 1.6),
+      freeze: k('結冰', 2.4),
+      poison: k('中毒', 3),
+      strike: k('落雷', 1),
+      bind: k('鎖鏈束縛', 2.4),
+    },
+  },
+  eerie: {
+    label: '怪異',
+    kinds: {
+      eye: k('睜開的眼睛', 3),
+      eyes: k('滿是眼睛', 4),
+      tentacle: k('觸手伸出', 3),
+      rift: k('空間裂縫', 2.6),
+      hypno: k('催眠漩渦', 3),
+      omen: k('星辰連線', 3),
+      creep: k('黑暗侵蝕', 4),
+      hands: k('手印', 3),
+    },
+  },
+  cover: {
+    label: '轉場',
+    kinds: {
+      bands: k('斜帶掃過', 1.8),
+      halftone: k('網點蓋滿', 1.8),
+      tiles: k('菱格翻滿', 1.8),
+      rounds: k('圓形套色', 1.8),
+      stamp: k('圖案蓋滿', 2),
+    },
+  },
+  pop: {
     label: '普普',
-    kinds: ['blast', 'cross', 'ripple', 'spin', 'beads', 'chain', 'stripe', 'flood'],
+    kinds: {
+      blast: k('色塊爆開', 1.6),
+      cross: k('十字閃光', 1.2),
+      ripple: k('圓圈擴散', 1.4),
+      spin: k('弧線繞圈', 1.6),
+      beads: k('圓點四散', 1.5),
+      chain: k('連環爆', 2.4),
+      stripe: k('長條劃過', 1.4),
+      flood: k('蓋滿畫面', 2.4),
+    },
   },
-  { id: 'smoke', label: '軟煙', kinds: ['cloud', 'dust', 'dash', 'steam'] },
-  { id: 'liquid', label: '液體', kinds: ['splash', 'splat', 'drip', 'boil', 'slosh'] },
-] as const satisfies readonly { id: string; label: string; kinds: readonly PopKind[] }[];
-export type PopGroup = (typeof POP_GROUPS)[number]['id'];
+  smoke: {
+    label: '軟煙',
+    kinds: {
+      cloud: k('煙霧炸開', 1.8),
+      dust: k('落地揚塵', 1.6),
+      dash: k('衝刺煙尾', 1.6),
+      steam: k('往上冒煙', 4),
+    },
+  },
+  liquid: {
+    label: '液體',
+    kinds: {
+      splash: k('水花濺起', 1.6),
+      splat: k('液體噴開', 1.6),
+      drip: k('往下流', 4),
+      boil: k('咕嘟冒泡', 4),
+      slosh: k('液體漩渦', 2),
+    },
+  },
+} as const;
+export type PopGroup = keyof typeof CATALOG;
+/** 某幾類的動作 */
+export type PopIn<G extends PopGroup> = { [K in G]: keyof (typeof CATALOG)[K]['kinds'] }[G];
+export type PopKind = PopIn<PopGroup>;
+export const POP_GROUPS = (Object.keys(CATALOG) as PopGroup[]).map((id) => ({
+  id,
+  label: CATALOG[id].label as string,
+  kinds: Object.keys(CATALOG[id].kinds) as PopKind[],
+}));
+export const POP_KINDS: readonly PopKind[] = POP_GROUPS.flatMap((g) => g.kinds);
+const each = <V>(pick: (v: { label: string; seconds: number }) => V) =>
+  Object.fromEntries(
+    Object.values(CATALOG).flatMap((g) => Object.entries(g.kinds).map(([id, v]) => [id, pick(v)])),
+  ) as Record<PopKind, V>;
+export const POP_LABEL = each((v) => v.label);
+/** 建議的長度（秒） */
+export const POP_SECONDS = each((v) => v.seconds);
 export const popGroup = (kind: PopKind): PopGroup =>
-  POP_GROUPS.find((g) => (g.kinds as readonly PopKind[]).includes(kind))!.id;
+  POP_GROUPS.find((g) => g.kinds.includes(kind))!.id;
 
 /** 頭尾相接、可以一直播的 */
 export const LOOPS: ReadonlySet<PopKind> = new Set([
@@ -109,9 +175,56 @@ export const LOOPS: ReadonlySet<PopKind> = new Set([
   'steam',
   'drip',
   'boil',
+  'vein',
+  'huff',
+  'sweat',
+  'spray',
+  'notice',
+  'bulb',
+  'zzz',
+  'snot',
+  'gloom',
+  'blush',
+  'silence',
+  'dizzy',
+  'tangle',
+  'tears',
+  'shock',
+  'glare',
+  'soul',
+  'bloom',
+  'twinkle',
+  'halo',
+  'bubbles',
+  'focus',
+  'speed',
+  'up',
+  'down',
+  'heal',
+  'aura',
+  'gust',
+  'poison',
+  'eyes',
+  'hypno',
+  'creep',
 ]);
 /** 鋪滿整個畫面的（位置不用調） */
-export const WIDE: ReadonlySet<PopKind> = new Set(['rise', 'fall', 'flood', 'drip', 'boil']);
+export const WIDE: ReadonlySet<PopKind> = new Set([
+  'rise',
+  'fall',
+  'flood',
+  'drip',
+  'boil',
+  'twinkle',
+  'bubbles',
+  'speed',
+  'eyes',
+  'creep',
+  'hands',
+  'bands',
+  'halftone',
+  'tiles',
+]);
 /** 可以轉方向的 */
 export const AIMED: ReadonlySet<PopKind> = new Set([
   'fountain',
@@ -121,39 +234,25 @@ export const AIMED: ReadonlySet<PopKind> = new Set([
   'dash',
   'steam',
   'splash',
+  'notice',
+  'spray',
+  'comet',
+  'gleam',
+  'impact',
+  'speed',
+  'up',
+  'down',
+  'tentacle',
+  'rift',
+  'bands',
+  'halftone',
+  'tiles',
 ]);
-/** 建議的長度（秒） */
-export const POP_SECONDS: Record<PopKind, number> = {
-  burst: 2,
-  rise: 5,
-  fountain: 2.5,
-  swirl: 2.5,
-  beat: 2.4,
-  shoot: 2.5,
-  crack: 2.5,
-  gather: 3,
-  puff: 3,
-  orbit: 3,
-  fall: 5,
-  firework: 3,
-  blast: 1.6,
-  cross: 1.2,
-  ripple: 1.4,
-  spin: 1.6,
-  beads: 1.5,
-  chain: 2.4,
-  stripe: 1.4,
-  flood: 2.4,
-  cloud: 1.8,
-  dust: 1.6,
-  dash: 1.6,
-  steam: 4,
-  splash: 1.6,
-  splat: 1.6,
-  drip: 4,
-  boil: 4,
-  slosh: 2,
-};
+/** 在色塊、圖形之外自己就會用到選的圖案（或字）的 */
+export const MARKED: ReadonlySet<PopKind> = new Set(['stamp']);
+/** 會不會一直循環：循環的動作打開「只播一次」就不循環 */
+export const popLoops = (fx: Pick<PopFx, 'kind' | 'once'>): boolean =>
+  LOOPS.has(fx.kind) && !fx.once;
 
 export interface PopFx {
   kind: PopKind;
@@ -174,8 +273,10 @@ export interface PopFx {
   /** 方向（度，0＝照原本的方向，順時針） */
   angle: number;
   seed: number;
-  /** 普普、軟煙、液體：另外撒一些圖案進去 */
+  /** 圖案以外的種類：另外撒一些圖案進去（漫畫爆炸框是放在框的中間） */
   mix: boolean;
+  /** 循環的動作改成只播一次：彈出來、演完、縮回去（鋪滿畫面的用不到） */
+  once: boolean;
 }
 export const defaultPopFx = (kind: PopKind, width: number, height: number): PopFx => ({
   kind,
@@ -192,6 +293,7 @@ export const defaultPopFx = (kind: PopKind, width: number, height: number): PopF
   angle: 0,
   seed: 1,
   mix: false,
+  once: false,
 });
 
 export type Mark =
@@ -234,6 +336,8 @@ export type Mark =
       ink: number;
       /** base＝一塊新的；over＝疊在上面的另一塊；inner＝同一塊裡的內圈；lit＝同一塊的亮面 */
       part: GooPart;
+      /** 直的邊（圖形）；沒有寫的是滑順的曲線、even-odd。solid＝nonzero（重疊不會變成洞，洞要反方向繞）、holes＝even-odd */
+      sharp?: 'solid' | 'holes';
     };
 export type GooPart = 'base' | 'over' | 'inner' | 'lit';
 export interface GooInk {
@@ -357,6 +461,30 @@ export class Sheet {
         part: i === 0 ? (over ? 'over' : 'base') : lit ? 'lit' : 'inner',
       });
     }
+  }
+  /** 平塗的圖形：直接給輪廓（一圈一圈的點）。單一顏色時 lit 不畫，over、inner 用一道縫隔開 */
+  flat(
+    loops: readonly (readonly Pt[])[],
+    ink = 0,
+    part: GooPart = 'base',
+    sharp: 'solid' | 'holes' = 'solid',
+  ): void {
+    const list = loops.filter((l) => l.length > 2);
+    if (!list.length) return;
+    this.marks.push({
+      type: 'goo',
+      loops: list.map((l) => l.map(([x, y]) => this.at(x, y))),
+      ink,
+      part,
+      sharp,
+    });
+  }
+  /** 看得到的範圍（中心為原點）的一半 */
+  get wide(): number {
+    return this.fx.width / this.s / 2;
+  }
+  get tall(): number {
+    return this.fx.height / this.s / 2;
   }
   chip(points: readonly Pt[], tone = 0): void {
     this.marks.push({ type: 'chip', points: points.map(([x, y]) => this.at(x, y)), tone });

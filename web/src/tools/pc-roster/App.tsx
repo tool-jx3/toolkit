@@ -1,4 +1,5 @@
 /** 角色名冊：把自己的探索者排在一起比能力值與身高。規格：docs/refactor/specs/pc-roster.md */
+
 import { FileDown } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
@@ -11,6 +12,7 @@ import { createDocFields } from '@/ui/docFields';
 import { OptionalNumberInput } from '@/ui/OptionalNumberInput';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { bestPicture, heightPicture, listOf, radarPicture, rankPicture, tablePicture } from './art';
 import {
   assets,
@@ -280,7 +282,7 @@ function CompareTab() {
   );
 }
 export function App() {
-  const d: RosterDoc = useDeferredValue(tool.use((v) => v));
+  const d: RosterDoc = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(
     assets,
@@ -305,6 +307,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="roster"
       name={S.name}

@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import { asArray, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
 import { asImageRef } from '@/ui/DocImage';
@@ -160,4 +161,6 @@ export function normalize(raw: unknown): CardDoc {
     backColor: asHex(d.backColor, f.backColor),
   };
 }
-export const tool = createDocTool<CardDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<CardDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -101,7 +102,9 @@ export function normalize(raw: unknown): ClashDoc {
     pace: asNumber(d.pace, f.pace, 0.5, 2),
   };
 }
-export const tool = createDocTool<ClashDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<ClashDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const imageIds = (d: ClashDoc) => [d.a.image?.id, d.b.image?.id];
 
 /** 技能卡產生器存在這個瀏覽器裡的技能（只讀攻擊與防禦） */

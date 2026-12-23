@@ -1,4 +1,5 @@
 /** 角色閃卡：一張會反光的角色收藏卡。規格：docs/refactor/specs/holo-card.md */
+
 import { Dices } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
@@ -8,6 +9,7 @@ import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { backPicture, CARD_H, CARD_W, frontPicture } from './art';
 import { mountCard } from './engine';
 import { buildHtml, htmlFileName, playConfig, playCss } from './exportHtml';
@@ -46,6 +48,7 @@ function PictureTab() {
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="圖" persistKey="holo-card:image">
         <DocImage
+          library="item"
           assets={assets}
           value={image}
           onChange={(v) =>
@@ -170,7 +173,7 @@ const cardImage = (source: CanvasImageSource) => ({
 });
 
 export function App() {
-  const d: CardDoc = useDeferredValue(tool.use((v) => v));
+  const d: CardDoc = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(assets, d.image ? [d.image.id] : []);
   const raw = d.image ? bitmaps.get(d.image.id) : undefined;
@@ -201,6 +204,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="holo"
       name={S.name}

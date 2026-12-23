@@ -80,6 +80,7 @@ import {
   Footprints,
   Frame,
   GalleryHorizontalEnd,
+  GalleryVertical,
   Gamepad2,
   Gauge,
   Gem,
@@ -127,6 +128,7 @@ import {
   Lollipop,
   type LucideIcon,
   Mail,
+  Mailbox,
   MailOpen,
   MailSearch,
   Map as MapIcon,
@@ -139,6 +141,7 @@ import {
   MessagesSquare,
   MicVocal,
   MoonStar,
+  Mountain,
   MountainSnow,
   MousePointerClick,
   Music,
@@ -148,6 +151,8 @@ import {
   NotebookPen,
   NotebookTabs,
   Orbit,
+  Paintbrush,
+  PaintbrushVertical,
   Palette,
   PanelBottom,
   PanelsTopLeft,
@@ -287,6 +292,17 @@ const StreamPack = createLucideIcon('stream-pack', [
 ]);
 
 /**
+ * 直播倒數時鐘（countdown-clock）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 圓形的時鐘，裡面是從地平線升起的太陽。
+ */
+const CountdownClock = createLucideIcon('countdown-clock', [
+  ['circle', { cx: '12', cy: '12', r: '9.5', key: 'rim' }],
+  ['path', { d: 'M3.5 16h17', key: 'horizon' }],
+  ['path', { d: 'M8 16a4 4 0 0 1 8 0', key: 'sun' }],
+  ['path', { d: 'M12 6v3M6.8 8.6l1.7 2M17.2 8.6l-1.7 2', key: 'rays' }],
+]);
+
+/**
  * 謎題紙產生器（puzzle-sheet）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
  * 一張方格紙，裡面有一段迷宮的牆，右下角的格子圈起來（答案格）。
  */
@@ -398,6 +414,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'obs-tachie': SquareUser,
   'ui-frame': PanelBottom,
   'stream-pack': StreamPack,
+  'countdown-clock': CountdownClock,
   /* G5 CCFOLIA 資料 */
   'character-editor': IdCard,
   'room-zip': FolderArchive,
@@ -451,6 +468,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'flag-maker': Flag,
   'news-screen': Tv,
   'recruit-post': Megaphone,
+  'session-poster': GalleryVertical,
   'glyph-maker': Languages,
   constellation: Star,
   'progress-clock': ChartPie,
@@ -495,6 +513,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'scene-backdrop': MountainSnow,
   'footprint-trail': PawPrint,
   'item-card': Shield,
+  'collage-set': Layers2,
   'title-screen': Joystick,
   divination: Coins,
   'time-poll': CalendarClock,
@@ -545,6 +564,9 @@ export const ICONS: Record<string, LucideIcon> = {
   'char-chart': ChartScatter,
   polaroid: Camera,
   'cute-frame': ImagePlus,
+  'letter-desk': Mailbox,
+  'hand-drawn': PaintbrushVertical,
+  'crayon-art': Paintbrush,
   'relation-chart': Network,
   'prose-card': Feather,
   'captcha-card': Grid2x2Check,
@@ -555,6 +577,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'skill-card': Sword,
   /* G8 影像與動圖 */
   'video-anim': Film,
+  'flash-player': Zap,
   'gif-combiner': Images,
   'music-frame': Music,
   'geo-bloom': Flower,
@@ -582,6 +605,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'floor-plan': House,
   'map-fx': Route,
   'world-map': Compass,
+  'terrain-block': Mountain,
   'tile-map': BrickWall,
   'cross-section': Building2,
   'point-map': PointMap,

@@ -1,10 +1,12 @@
 /** 那一天的天空：日出日落、月相、月亮在哪裡。規格：docs/refactor/specs/sky-almanac.md */
+
 import { ChevronLeft, ChevronRight, Moon } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { daysIn, MAX_YEAR, MIN_YEAR, monthGrid } from '@/core/civilDate';
 import { Button, Section, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { dayPicture, MONTH, monthPicture } from './art';
 import { type SkyDoc, tool } from './model';
 import { PLACES } from './places';
@@ -21,7 +23,7 @@ const go = (v: Ymd) => tool.edit((d) => setDate(d, v));
 const GROUPS = [...new Set(PLACES.map((p) => p.group))];
 
 function SkyTab() {
-  const d = tool.use((v) => v);
+  const d = usePictureDoc(tool);
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="日期" persistKey="sky-almanac:date">
@@ -117,7 +119,7 @@ function SkyTab() {
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   const day = useMemo(() => dayOf(d), [d]);
   const now = useMemo(() => momentOf(d, day.start, d.minute), [d, day]);
   const views = useMemo(() => {
@@ -161,6 +163,7 @@ export function App() {
   }, [d, day, now]);
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="sky"
       name={S.name}

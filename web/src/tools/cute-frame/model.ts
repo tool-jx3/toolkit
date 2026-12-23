@@ -1,10 +1,10 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { createRandom } from '@/core/vector/kit';
+import { type Colors, MOTIFS, type MotifId } from '@/core/vector/motifs';
 import { asImageRef } from '@/ui/DocImage';
 import { CORNER_IDS, type CornerId } from './corners';
 import { LINE_IDS, type LineId } from './lines';
-import { type Colors, MOTIFS, type MotifId } from './motifs';
 
 export const TOOL_ID = 'cute-frame';
 
