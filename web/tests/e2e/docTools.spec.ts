@@ -141,6 +141,7 @@ const CASES: Case[] = [
   { id: 'slash-logo', label: '標題', canvas: 'slash-canvas' },
   { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
   { id: 'finisher', tab: '招式', label: '招式名' },
+  { id: 'verdict-cutin', tab: '文字', label: '劇本名' },
   { id: 'mascot-maker', tab: '表情與台詞', label: '名字', canvas: 'mascot-canvas' },
   { id: 'magic-wand', tab: '設定卡', label: '道具的名字', canvas: 'wand-canvas' },
   { id: 'magic-outfit', tab: '說明', label: '稱號', canvas: 'outfit-canvas' },

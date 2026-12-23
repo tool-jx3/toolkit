@@ -24,6 +24,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'apng-wipe': '淡入 淡出 擦除 黑幕 過場 fade 換場',
   'bg-motion': '背景動畫 動圖 搖晃 晃動 震動 天氣 下雨 下雪 起霧 幻燈片',
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決 閃電 雷 撕紙',
+  'verdict-cutin':
+    '判定 cut in cut-in カットイン 切入 成功 失敗 大成功 大失敗 クリティカル ファンブル critical fumble 擲骰 骰子 骰 劇本名 標題 演出 動圖 透明 星球 行星 月亮 日蝕 理智檢定 san ccfolia ココフォリア 컷인 판정',
   'loading-maker':
     'loading 載入 等待畫面 進度條 讀取中 載入圖示 轉圈 spinner loader 骨架畫面 skeleton 骰子',
   'rulebook-page':
@@ -208,6 +210,23 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '點陣圖 像素畫 像素風 素材 免費素材 圖示 icon 棋子 怪物 武器 角色 動物 食物 sprite sheet pixel art 8bit 16bit 復古 ドット絵 スプライト',
   'sprite-pilot':
     '音效 効果音 sound effect sfx wav mp3 像素 免費素材 圖塊 tileset sprite 遊戲素材 道具 特效 背景 parallax spritepilot',
+  picrew:
+    '捏臉 捏人 捏他 大頭貼 頭貼 紙娃娃 換裝 oc 原創角色 角色產生 立繪 ピクルー avatar maker character maker',
+  charat:
+    '捏臉 捏人 大頭貼 頭貼 紙娃娃 換裝 oc 原創角色 角色產生 立繪 q版 像素 獸耳 vtuber pngtuber キャラット avatar maker character maker',
+  meiker:
+    '捏臉 捏人 大頭貼 頭貼 紙娃娃 換裝 oc 原創角色 角色產生 立繪 psd 製作器 dress up avatar maker character creator',
+  'doll-divine':
+    '捏臉 捏人 紙娃娃 換裝 oc 原創角色 角色產生 奇幻 種族 古裝 龍 動物 dress up character creator rinmaru',
+  'hero-forge':
+    '捏臉 捏人 oc 原創角色 角色產生 立體 模型 公仔 棋子 迷你模型 冒險者 dnd 龍與地下城 stl 3d列印 miniature heroforge',
+  inkarnate:
+    '世界地圖 大陸 世界觀 架空 城市 城鎮 地城 戰鬥地圖 場景 奇幻地圖 battlemap fantasy map dnd',
+  aomaterial:
+    '免費素材 フリー素材 背景 外框 框 縮圖 封面 聊天欄 留言 vtuber 實況 配信 obs 可愛 素材網',
+  'vtuber-nook':
+    '免費素材 實況 直播 疊加層 overlay live2d pngtuber 立繪 模型 表情 貼圖 音效 bgm 轉場 obs twitch',
+  'vt-resources': '免費素材 vtuber 實況 直播 音樂 bgm 版權 軟體 教學 委託 繪師 live2d obs',
 
   /* 第九～十一批（2026-12-23） */
   'slide-puzzle': '華容道 車子 停車 推箱子 移動方塊 rush hour 密室 機關 解謎 倉庫番',
