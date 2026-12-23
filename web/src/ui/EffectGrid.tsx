@@ -43,6 +43,8 @@ export interface EffectGridProps<V extends string> {
   period?: number;
   /** 靜止時畫的時間點（預設 0.5） */
   stillTime?: number;
+  /** 示意動畫一秒畫幾格（預設跟著螢幕；很多張一起播時限制一下） */
+  thumbFps?: number;
   animate?: 'hover' | 'always' | 'none';
   /** 固定欄數（寬畫面時）；不給時依 minItemWidth 自動排 */
   columns?: number;
@@ -67,6 +69,8 @@ function EffectThumb<V extends string>({
   playing: boolean;
   stillTime: number;
   period: number;
+  frames?: number;
+  fps?: number;
 }) {
   const paint = useCallback(
     (ctx: CanvasRenderingContext2D, t: number) => draw(ctx, value, t),
@@ -90,6 +94,7 @@ export function EffectGrid<V extends string>({
   thumbHeight = 90,
   period = 2,
   stillTime = 0.5,
+  thumbFps,
   animate = 'hover',
   columns,
   minItemWidth = 132,
@@ -251,6 +256,8 @@ export function EffectGrid<V extends string>({
                         playing={playing}
                         stillTime={stillTime}
                         period={period}
+                        frames={thumbFps ? Math.max(1, Math.round(period * thumbFps)) : undefined}
+                        fps={thumbFps}
                       />
                     </div>
                   ) : null}

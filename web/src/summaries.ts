@@ -123,6 +123,8 @@ export const SUMMARIES: Readonly<Record<string, string>> = {
     'CoC 7 版的技能檢定（獎勵骰、懲罰骰、自動判定成功等級）與自訂算式擲骰，附擲骰紀錄；另有傷害計算：貼上 BCDice 的擲骰結果，扣掉護甲後加總成「:HP-」指令。',
   'coc-npc':
     '一次管理多個 CoC 7 版／6 版的 NPC：用骰子算式擲屬性，自動算出 HP、MP、SAN、DB 與體格，加上技能與攻擊指令，輸出可以直接貼進 CCFOLIA 的角色 JSON 與聊天面板。',
+  'roll20-import':
+    '貼上試算表或 CCFOLIA 的角色，一次填好 Roll20 的 CoC 7 版角色卡。繁體中文的角色卡免費帳號就能用；有 Pro 可以整批建立 NPC。',
   'coc-sheet':
     '在瀏覽器填好 CoC 調查員角色卡（支援 7 版與 6 版）：屬性、HP、SAN、DB、移動力與技能點數自動算，可以管理多張角色卡、裁切頭像，印成 A4 兩頁或存成 PDF、PNG，也能複製成 CCFOLIA 角色。',
   'house-rules':
@@ -450,4 +452,6 @@ export const SUMMARIES: Readonly<Record<string, string>> = {
     '粗黑輪廓線、大圓眼的 Q 版角色：從兩百多種零件拼出自己的角色，一次做一整組表情貼圖，會動、能加字，可以存成 Discord 貼圖。',
   'novel-book':
     '貼上小說或跑團紀錄就排成一本書：直書、橫書、上下兩欄，有注音、目錄、書名頁和版權頁，存成 PDF 送印或用手機看。',
+  'image-motion':
+    '一張去背的圖就能動起來：漂浮、鐘擺、翻硬幣、發光、全像投影、燒掉、化成沙，動作和效果可以疊好幾種，匯出透明的 APNG、WebP。',
 };
