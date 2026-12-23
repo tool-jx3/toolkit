@@ -49,6 +49,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'message-box': '對話框 直播 css 台詞 字幕框 訊息視窗',
   'obs-tachie': '語音立繪 直播立繪 streamkit 說話 discord dc 通話 頭像 反應立繪',
   'status-bar': '血條 血量 魔力 生命值 hp條 san 理智 狀態欄 直播 css',
+  'countdown-clock':
+    '跨年 新年 倒數 時鐘 計時 直播 開台 開團 農曆新年 過年 聖誕節 萬聖節 日出 煙火 天燈 鞭炮 魔法陣 齒輪 觸手 obs overlay countdown clock new year カウントダウン 年越し',
   'stream-pack': '實況 直播版面 開台 倒數 等待畫面 overlay 實況版面 名牌 聊天室 魔法少女 可愛',
   'ui-frame': '對話框 介面 按鈕 邊框 外框 遊戲介面 文字框 面板',
 
@@ -185,6 +187,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'range-ruler': '射程 移動力 範圍 測距 距離 格數 法術範圍',
   'reveal-map': '戰爭迷霧 迷霧 fog of war 投影 遮罩 探索 揭開',
   'star-map': '宇宙 太空 科幻 行星 星系 銀河 traveller 航線',
+  'terrain-block':
+    '3d 地圖 地形圖 等高線 立體模型 山 島 河 海 火山 峽谷 浮空島 沙盤 diorama terrain topography 地貌 世界觀 場景 村莊 城堡 stl glb 3d 列印',
   'tile-map': '像素地圖 rpg maker 圖塊 tileset 地磚 像素 瓦片',
   'train-timetable': '火車 電車 車站 班次 時刻 發車 列車 看板',
   'treasure-map': '寶藏 海盜 羊皮紙 藏寶 古地圖 島嶼 尋寶',
