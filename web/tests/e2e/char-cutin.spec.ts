@@ -2,7 +2,7 @@
  * 立繪切入產生器（建置產物 next/char-cutin/）的端對端測試（規格 docs/refactor/specs/char-cutin.md）：
  * - 開頁沒有錯誤、預設狀態、示意人形、頁尾只有靈感來源。
  * - 放立繪（檔名→名字、自然排序、臉的自動對準）、改名字與小標題、ROUND 編號、排序、拿掉、換圖、復原／重做。
- * - 六種型的預覽有畫；換型時樣式跟著換、這個型回到初始值。
+ * - 八種型的預覽有畫；換型時樣式跟著換、這個型回到初始值。
  * - 匯出：WebP／APNG（存下來解析：尺寸、影格數、每格延遲、播放次數、透明、1 MB 以下）、一次、全員 ZIP（檔名、VS 拿掉對手）、
  *   CCFOLIA 房間 ZIP（切入的名稱與圖）、影片（能編時 MP4，不能時 WebM）。
  * - 自動儲存（重新整理後演員與立繪還在）、專案檔（存、重來、開啟）。
@@ -275,10 +275,10 @@ test.describe('一般操作', () => {
     expect(errors).toEqual([]);
   });
 
-  test('六種型都有畫；換型時樣式跟著換；這個型回到初始值', async ({ page }) => {
+  test('八種型都有畫；換型時樣式跟著換；這個型回到初始值', async ({ page }) => {
     const errors = await open(page);
     await addPortraits(page);
-    for (const k of ['斬入', '橫掠', '眼部特寫', '升起', '重擊', 'VS']) {
+    for (const k of ['斬入', '橫掠', '眼部特寫', '升起', '重擊', 'VS', '雷裂', '撕破']) {
       await chooseKind(page, k);
       await seek(page, 0.9);
       expect(await coverage(page), k).toBeGreaterThan(0.1);
@@ -286,6 +286,7 @@ test.describe('一般操作', () => {
       expect(await coverage(page), k).toBe(0);
     }
     /* VS：對手、謎之剪影的名字 */
+    await chooseKind(page, 'VS');
     await page.getByRole('tab', { name: '樣式' }).click();
     await expect(page.getByRole('textbox', { name: '剪影的名字' })).toHaveValue('？？？');
     await page.getByRole('combobox', { name: '對手' }).click();
