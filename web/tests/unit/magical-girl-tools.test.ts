@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Picture } from '@/core/vector';
 import { CHARM_IDS, charm, METALS } from '@/core/vector/charms';
 import { HAIRS, heroine, WEAPONS } from '@/core/vector/heroine';
+import { PROP_GROUPS } from '@/core/vector/papercutCatalog';
 import { PROP_IDS, propShapes } from '@/core/vector/papercuts';
 import { witchGlyph } from '@/core/vector/witchGlyphs';
 import * as titleArt from '@/tools/anime-title/art';
@@ -15,9 +16,10 @@ import { ccfoliaGem, faceLabel } from '@/tools/magic-gem/strings';
 import * as girlArt from '@/tools/magical-girl/art';
 import * as girl from '@/tools/magical-girl/model';
 import { ccfoliaGirl, girlText, teamText } from '@/tools/magical-girl/strings';
-import { arrange, newPiece, piecesOf } from '@/tools/witch-barrier/layout';
+import { ART_PIECES, artOf, THEME_ARTS } from '@/tools/witch-barrier/arts';
+import { arrange, artsIn, newPiece, piecesOf } from '@/tools/witch-barrier/layout';
 import * as barrier from '@/tools/witch-barrier/model';
-import { PROP_GROUPS, placed, THEME_PROPS } from '@/tools/witch-barrier/props';
+import { pieceName, placed, THEME_PROPS, themeSet } from '@/tools/witch-barrier/props';
 import * as witchArt from '@/tools/witch-file/art';
 import * as witch from '@/tools/witch-file/model';
 import { witchText } from '@/tools/witch-file/strings';
@@ -306,6 +308,40 @@ describe('witch-barrier 的主題', () => {
     expect([p.stand, p.hang, p.float]).toEqual([['tent'], ['chandelier'], ['eye']]);
     expect(placed(['eye']).stand).toEqual(['eye']);
     expect(placed([]).hang).toEqual([]);
+  });
+  it('館藏圖：每個主題混進的都有、三種位置都分得到；沒開時和以前一樣', () => {
+    for (const t of barrier.THEMES) {
+      const arts = THEME_ARTS[t];
+      expect(new Set(arts).size, t).toBe(arts.length);
+      for (const id of arts) {
+        expect(ART_PIECES, id).toContain(id);
+        expect(pieceName(id), id).not.toBe('');
+      }
+      expect(themeSet(t, false)).toBe(THEME_PROPS[t]);
+      const mixed = themeSet(t, true);
+      for (const k of ['stand', 'hang', 'float'] as const)
+        expect(
+          mixed[k].some((id) => artOf(id)),
+          `${t} ${k}`,
+        ).toBe(true);
+      const d = { ...barrier.initialDoc(), theme: t };
+      d.back = { ...d.back, mix: true };
+      expect(artsIn(d).length, t).toBeGreaterThan(5);
+      expect(artsIn({ ...d, back: { ...d.back, mix: false } })).toEqual([]);
+    }
+  });
+  it('館藏圖存了讀回來一樣；認不得的代號丟掉，不會和同名的剪紙混在一起', () => {
+    const d = barrier.normalize({
+      back: {
+        mix: true,
+        props: ['art:violin', 'violin', 'art:nope', 'plate:peaks:1', 'plate:nope:1'],
+        pieces: [{ id: 'art:maskfox' }, { id: 'plate:city:7' }, { id: 'art:nope' }],
+      },
+    });
+    expect(d.back.props).toEqual(['violin', 'art:violin', 'plate:peaks:1']);
+    expect(d.back.pieces!.map((p) => p.id)).toEqual(['art:maskfox', 'plate:city:7']);
+    expect(barrier.normalize(JSON.parse(JSON.stringify(d)))).toEqual(d);
+    expect(barrier.normalize({ theme: 'clock' }).back.mix).toBe(false);
   });
   it('存檔裡認不得的元素丟掉；花紋紙不會變成空的；舊的存檔用全部的花紋', () => {
     const d = barrier.normalize({ props: ['tent', 'x', 'eye', 'eye'], papers: ['x'], doodles: [] });

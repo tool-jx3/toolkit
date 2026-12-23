@@ -48,6 +48,7 @@ function TextTab() {
         <Field label="圖片" hint="會自動處理成那種風格的樣子。">
           <DocImage
             assets={assets}
+            library="photo"
             value={image}
             onChange={(v) =>
               tool.edit((d) => {

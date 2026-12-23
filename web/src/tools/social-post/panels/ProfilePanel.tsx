@@ -283,6 +283,7 @@ export function ProfilePanel() {
       </Section>
       <Section title={S.sectionGrid} description={S.gridHint} persistKey="social-post:grid">
         <FileDrop
+          library="photo"
           aria-label={S.sectionGrid}
           accept="image/*"
           multiple

@@ -112,6 +112,7 @@ function CardTab({ id, setId, linking, setLinking }: Pick) {
           {c.kind === 'photo' || c.kind === 'polaroid' ? (
             <Field label="照片">
               <DocImage
+                library="photo"
                 assets={assets}
                 value={c.image}
                 maxSide={1200}

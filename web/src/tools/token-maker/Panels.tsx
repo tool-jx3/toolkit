@@ -178,6 +178,7 @@ export function ImageTab({
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <ImageDrop
+        library="item"
         aria-label={S.dropArea}
         onFiles={onFiles}
         multiple

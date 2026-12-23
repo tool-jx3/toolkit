@@ -800,6 +800,7 @@ function CardSection() {
             </div>
           ) : (
             <ImageDrop
+              library="photo"
               compact
               paste="focus"
               label={S.cardImageDrop}

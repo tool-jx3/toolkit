@@ -1,8 +1,9 @@
 /** 框：場景視窗、角色框、立繪框共用。外形（mask）和樣式（style）分開，任意搭配 */
+
+import { rng } from '@/core/artlib/photo/plate';
 import type { DrawableImage } from '@/core/image';
 import { imageSize } from '@/core/image';
 import type { FrameStyle, Mask } from '../model';
-import { rng } from '../photo/plate';
 import {
   along,
   blend,

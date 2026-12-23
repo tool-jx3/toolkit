@@ -53,6 +53,7 @@ function LookTab() {
       {PHOTO.includes(kind) && (
         <Field label="封面的圖" hint="不放就用內建的風景。">
           <DocImage
+            library="photo"
             assets={assets}
             value={image}
             onChange={(v) =>

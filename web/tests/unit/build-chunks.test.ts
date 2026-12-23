@@ -337,6 +337,7 @@ describe('moduleWork：一般模組在 import 時有沒有做影響別人的事'
  * 確認它不會只經由入口連帶執行（用到它的檔要直接 import），再加進清單並寫理由。
  */
 const KNOWN_MODULE_WORK: Record<string, string> = {
+  'core/artlib/photo/plate.worker.ts': 'Worker 的入口（exposeApi）：算程式畫的景',
   'core/audio/ambience/ambience.worker.ts': 'Worker 的入口（exposeApi），自己是一個區塊',
   'core/audio/mp3/mp3.worker.ts': 'Worker 的入口（exposeApi）',
   'core/encode/encode.worker.ts': 'Worker 的入口（exposeApi）',

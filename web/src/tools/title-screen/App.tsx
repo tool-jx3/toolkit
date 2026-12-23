@@ -90,6 +90,7 @@ function LookTab() {
       <Section title="背景" persistKey="title-screen:back">
         <Field label="自己的圖" hint="不放就用下面的剪影。">
           <DocImage
+            library="photo"
             assets={assets}
             value={image}
             maxSide={1920}

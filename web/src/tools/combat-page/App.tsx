@@ -79,6 +79,7 @@ function SideTab({ side }: { side: Side }) {
         <F.Text label="書頁的效果" rows={2} maxLength={80} {...on('text')} />
         <F.Color label="顏色" {...on('color')} />
         <DocImage
+          library="item"
           assets={assets}
           value={p.image}
           onChange={(v) =>

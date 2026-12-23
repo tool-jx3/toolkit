@@ -80,6 +80,7 @@ function PoolTab() {
           />
           <F.Text label="說明" hint="抽一張時寫在下面。" maxLength={80} {...on('note')} />
           <DocImage
+            library="item"
             assets={assets}
             value={one.image}
             onChange={(v) =>

@@ -85,6 +85,7 @@ export function ImageSlot({
         ) : null}
       </div>
       <FileDrop
+        library="item"
         compact
         paste="off"
         accept={IMAGE_ACCEPT}

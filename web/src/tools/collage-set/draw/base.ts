@@ -1,7 +1,8 @@
 /** 畫元素共用的東西：畫布、顏色、外形 */
+
+import { rng } from '@/core/artlib/photo/plate';
 import { makeCanvas } from '@/core/image';
 import type { Mask } from '../model';
-import { rng } from '../photo/plate';
 
 export type Ctx = CanvasRenderingContext2D;
 export type Pt = readonly [number, number];

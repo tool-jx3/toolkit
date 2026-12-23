@@ -105,6 +105,7 @@ function CardTab({ card, setId }: { card: Card; setId: (id: string) => void }) {
         <F.Color label="顏色" {...on('color')} />
         <Field label="圖片" hint="放了會在標題下面，字的空間會變小。">
           <DocImage
+            library="item"
             assets={assets}
             value={card.image}
             maxSide={1000}

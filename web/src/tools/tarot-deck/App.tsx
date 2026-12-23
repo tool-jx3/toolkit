@@ -76,6 +76,7 @@ function CardTab({ index, onIndex }: { index: number; onIndex: (i: number) => vo
         <F.Text label="逆位的意思" maxLength={60} {...on('down')} />
         <Field label="換成自己的圖" hint="會裁成直的，填滿中間的框。">
           <DocImage
+            library="item"
             assets={assets}
             value={card.image}
             onChange={(v) =>
