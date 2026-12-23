@@ -62,7 +62,7 @@ test('表格：打字、空白、貼上一整塊、加列加欄、對調、復�
   await paste(page, '十月，大潮天數', '11\t1,200\n12\t13');
   await expect(cell(page, '第 11 筆，數列 3')).toHaveValue('13');
   await expect(cell(page, '十月，數列 3')).toHaveValue('1200');
-  await page.getByRole('button', { name: '復原', exact: true }).click();
+  await page.getByRole('button', { name: '復原' }).click();
   await expect(cell(page, '第 11 筆，數列 3')).toHaveCount(0);
   await page.getByRole('button', { name: '加一列' }).click();
   await page.getByRole('button', { name: '加一欄' }).click();

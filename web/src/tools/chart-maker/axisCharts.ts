@@ -254,6 +254,8 @@ function barsOf(
   at: (v: number) => number,
   side: boolean,
   cols: readonly Col[],
+  /** 疊在上面的折線在這一列的高度 */
+  lineYs: (r: number) => number[] = () => [],
 ): Shape[] {
   const { d, u, look } = s;
   const n = d.rows.length;
@@ -337,18 +339,20 @@ function barsOf(
           ),
         );
       else if (!side && size > 9.5) {
-        /* 有折線的時候寫在長條裡面靠底，才不會和線撞在一起 */
-        const inside = d.kind === 'combo' && rect.h > 30 * u;
+        /* 有折線的時候先寫在長條裡面靠底，再來是長條上面、折線上面，挑第一個不會和折線撞在一起的 */
+        const above = b + (forward ? -13 : 13) * u;
+        const foot = zero + (forward ? -15 : 15) * u;
+        const ys = lineYs(r);
+        const clear = (y: number) => ys.every((o) => Math.abs(o - y) > 17 * u);
+        const inside = d.kind === 'combo' && rect.h > 30 * u && clear(foot);
+        const spot = inside ? foot : clear(above) ? above : Math.min(...ys, above) - 19 * u;
         const plain = inside && (d.fill === 'solid' || d.fill === 'gradient');
         notes.push(
-          tag(
-            s,
-            t2,
-            rect.x + rect.w / 2,
-            inside ? zero + (forward ? -15 : 15) * u : b + (forward ? -13 : 13) * u,
-            Math.min(17, size),
-            { anchor: 'middle', weight: 700, halo: !plain },
-          ),
+          tag(s, t2, rect.x + rect.w / 2, spot, Math.min(17, size), {
+            anchor: 'middle',
+            weight: 700,
+            halo: !plain,
+          }),
         );
       }
     });
@@ -377,16 +381,17 @@ function barsOf(
 export function barChart(s: Scene): Shape[] {
   const p = upright(s);
   const cols = s.d.kind === 'combo' ? s.d.cols.filter((c) => !c.line) : s.d.cols;
+  const lines = s.d.kind === 'combo' ? s.d.cols.filter((c) => c.line) : [];
+  const lineAt = p.right?.at ?? p.at;
+  const lineYs = (r: number) =>
+    lines.flatMap((c) => {
+      const v = valueAt(s.d, c, r, s.m);
+      return v === null ? [] : [lineAt(v)];
+    });
   return [
     ...p.shapes,
-    ...barsOf(s, p.box, p.at, false, cols),
-    ...(s.d.kind === 'combo'
-      ? linesOf(
-          s,
-          p,
-          s.d.cols.filter((c) => c.line),
-        )
-      : []),
+    ...barsOf(s, p.box, p.at, false, cols, lineYs),
+    ...(lines.length > 0 ? linesOf(s, p, lines) : []),
     ...limitLine(s, p.box, p.at, false),
   ];
 }
