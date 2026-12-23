@@ -312,4 +312,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '魔法書 魔導書 書本 翻頁 翻開 打開 咒文 詠唱 法術 魔法 演出 素材 透明 specialeffects グリモワール 本 開く',
   'cute-frame':
     '相框 邊框 外框 花邊 蕾絲 緞帶 蝴蝶結 愛心 珍珠 玫瑰 櫻花 少女 可愛 量產型 地雷系 透明框 png 限時動態 ig 頭像框 裝飾 フレーム 飾り枠 リボン レース frame lace',
+  'toile-maker':
+    '桌布 壁紙 手機桌布 鎖定畫面 花紋 印花布 布料 復古 古典 田園 朱伊 toile de jouy 大馬士革 damask 銅版畫 版畫 木刻 龍 獨角獸 星星 金色 無縫 底紋 紋理 卡背 背景 wallpaper pattern seamless vintage engraving 壁紙 ヴィンテージ トワルドジュイ',
 };

@@ -6,7 +6,7 @@ import { parsePlate } from '@/core/artlib/photo';
 import { loadArt, useArts } from '@/core/artlib/sources';
 import { downloadBlob, safeFileName, zipFiles } from '@/core/files';
 import { canvasToBlob, makeCanvas } from '@/core/image';
-import { createRandom, mix, polygon, shuffled, smooth } from '@/core/vector/kit';
+import { createRandom, mix, polygon, smooth } from '@/core/vector/kit';
 import { PROP_GROUPS } from '@/core/vector/papercutCatalog';
 import type { PropId } from '@/core/vector/papercuts';
 import { Button, Notice, Section, Segmented, Tabs, useToast } from '@/ui';
@@ -22,7 +22,7 @@ import {
 import { ThumbToggles } from '@/ui/ThumbToggles';
 import type { Playback } from '@/ui/usePlayback';
 import { ArrangeBar, ArrangeLayer } from './Arrange';
-import { ALL_PIECES, artOf, type PieceId, pieceOfArt } from './arts';
+import { ALL_PIECES, artOf, type PieceId, pieceOfArt, randomPieces } from './arts';
 import { barrierClip, DOODLES, paper } from './draw';
 import { artsIn } from './layout';
 import {
@@ -167,6 +167,7 @@ type Ctx2D = CanvasRenderingContext2D;
 const ART_KINDS: readonly [ArtKind, string][] = [
   ['item', '館藏物品'],
   ['photo', '老照片與景'],
+  ['print', '古典版畫'],
 ];
 /** 同一種景不管第幾種長相，都算同一格 */
 const plain = (id: PieceId): PieceId => {
@@ -363,7 +364,7 @@ function PickTab() {
                 onClick={() =>
                   editLayer((d) => {
                     d.seed = (d.seed % 99999) + 1;
-                    const got = shuffled(ALL_PIECES, createRandom(`pick-${d.seed}`)).slice(0, 14);
+                    const got = randomPieces(createRandom(`pick-${d.seed}`), 14);
                     d.props = ALL_PIECES.filter((id) => got.includes(id));
                   })
                 }

@@ -1,4 +1,4 @@
-/** 素材庫的對話框（由 ArtLibraryButton 用到才載入）：四類素材、上色、來源；選好變成一個圖檔 */
+/** 素材庫的對話框（由 ArtLibraryButton 用到才載入）：五類素材、上色、來源；選好變成一個圖檔 */
 import { Shuffle } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { findArt } from '@/core/artlib/arts';
@@ -258,6 +258,7 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
         items={[
           { value: 'item', label: '去背物品', content: photos('item') },
           { value: 'photo', label: '照片與景', content: photos('photo') },
+          { value: 'print', label: '古典版畫', content: photos('print') },
           {
             value: 'cut',
             label: '剪紙',

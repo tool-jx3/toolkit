@@ -1,13 +1,14 @@
 /** 素材庫：分類沒有漏、小圖對得到、上色、檔名 */
 import { describe, expect, it } from 'vitest';
-import { ARTS } from '@/core/artlib/arts';
-import { artGroups, artThumb, hasClear, nextPlate } from '@/core/artlib/gallery';
+import { ARTS, artUrl, findArt } from '@/core/artlib/arts';
+import { type ArtKind, artGroups, artThumb, hasClear, nextPlate } from '@/core/artlib/gallery';
 import { drawnShapes, INKS, pickLabel, tintPixels } from '@/core/artlib/make';
 import { PLATES } from '@/core/artlib/photo';
+import { PRINT_ROLES, PRINTS } from '@/core/artlib/prints';
 import { MOTIFS } from '@/core/vector/motifs';
 import { PROP_IDS } from '@/core/vector/papercuts';
 
-const items = (kind: 'item' | 'photo') => artGroups(kind).flatMap((g) => g.items);
+const items = (kind: ArtKind) => artGroups(kind).flatMap((g) => g.items);
 
 describe('素材庫', () => {
   it('每張館藏圖與每種景都在某一類裡，剛好一次，而且有名字與小圖', () => {
@@ -18,6 +19,20 @@ describe('素材庫', () => {
     expect(cells.size).toBe(all.length);
     for (const q of all) expect(q.label, q.art).not.toBe('');
     expect(artThumb('nope')).toBeUndefined();
+  });
+  it('古典版畫每張都有檔案、小圖、出處，分類都用到；畫框都標了中間的空位', () => {
+    const all = items('print');
+    expect(all).toHaveLength(PRINTS.length);
+    expect(artGroups('print').map((g) => g.label)).toEqual(Object.values(PRINT_ROLES));
+    expect(new Set(PRINTS.map((p) => p.id)).size).toBe(PRINTS.length);
+    expect(new Set(PRINTS.map((p) => p.label)).size).toBe(PRINTS.length);
+    expect(new Set(all.map((q) => artThumb(q.art)?.backgroundPosition)).size).toBe(all.length);
+    for (const p of PRINTS) {
+      expect(artUrl(p.id), p.id).toBeTruthy();
+      expect(findArt(p.id)?.page, p.id).toMatch(/^https:/);
+      expect(hasClear(p.id)).toBe(true);
+      expect(!!p.window, p.id).toBe(p.role === 'frame');
+    }
   });
   it('去背物品有透明的地方，照片沒有；景看種類', () => {
     for (const q of items('item')) expect(hasClear(q.art), q.art).toBe(true);

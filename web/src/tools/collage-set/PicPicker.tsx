@@ -1,4 +1,4 @@
-/** 選一張圖：內建圖庫（館藏物品、老照片、程式畫的景）或上傳自己的 */
+/** 選一張圖：內建圖庫（館藏物品、老照片、程式畫的景、古典版畫）或上傳自己的 */
 import { ImagePlus, Shuffle, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import type { ArtKind as Kind } from '@/core/artlib/gallery';
@@ -82,6 +82,11 @@ export function PicField({
               value: 'photo',
               label: '照片與景',
               content: <ArtGallery kind="photo" now={value.image ? '' : value.art} onPick={pick} />,
+            },
+            {
+              value: 'print',
+              label: '古典版畫',
+              content: <ArtGallery kind="print" now={value.image ? '' : value.art} onPick={pick} />,
             },
             {
               value: 'upload',

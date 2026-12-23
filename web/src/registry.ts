@@ -1842,6 +1842,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://photorom.booth.pm/items/9172675',
     },
   },
+  {
+    id: 'toile-maker',
+    name: '復古花紋桌布',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'Nythis／Vintage Folklore',
+      url: 'https://x.com/Nythis110929/status/2135714542521090134',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

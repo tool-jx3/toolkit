@@ -1,11 +1,14 @@
 /** 素材庫的館藏圖與景在結界裡怎麼用：代號、適合的位置、每個主題混進哪些 */
 import { ARTS, findArt } from '@/core/artlib/arts';
 import { PLATES, parsePlate } from '@/core/artlib/photo';
+import { findPrint, PRINTS, type PrintRole } from '@/core/artlib/prints';
+import type { Random } from '@/core/timeline/random';
+import { shuffled } from '@/core/vector/kit';
 import type { Place } from '@/core/vector/papercutCatalog';
 import { PROP_IDS, type PropId } from '@/core/vector/papercuts';
 import type { Theme } from './model';
 
-/** `art:violin`（館藏圖；剪紙也有 violin，所以加字首）或 `plate:peaks:1`（程式畫的景與第幾種長相） */
+/** `art:violin`、`art:print:stag`（館藏圖、古典版畫；剪紙也有 violin，所以加字首）或 `plate:peaks:1`（程式畫的景與第幾種長相） */
 export type ArtPiece = `art:${string}` | `plate:${string}`;
 /** 一張剪紙或一張館藏圖 */
 export type PieceId = PropId | ArtPiece;
@@ -29,8 +32,18 @@ export function asPieceId(v: unknown): PieceId | null {
 export const ART_PIECES: readonly ArtPiece[] = [
   ...ARTS.map((a) => pieceOfArt(a.id)),
   ...Object.keys(PLATES).map((id) => `plate:${id}:1` as const),
+  ...PRINTS.map((a) => pieceOfArt(a.id)),
 ];
 export const ALL_PIECES: readonly PieceId[] = [...PROP_IDS, ...ART_PIECES];
+/** 隨機挑幾種。古典版畫的張數比其他的加起來還多，只讓三十張參加，不然每次都幾乎全是版畫 */
+export function randomPieces(r: Random, count: number): PieceId[] {
+  const isPrint = (id: PieceId) => id.startsWith('art:print:');
+  const pool = [
+    ...ALL_PIECES.filter((id) => !isPrint(id)),
+    ...shuffled(ALL_PIECES.filter(isPrint), r).slice(0, 30),
+  ];
+  return shuffled(pool, r).slice(0, count);
+}
 
 /** 站在地上的、吊下來的；沒寫的飄在空中 */
 const STAND = new Set(
@@ -48,10 +61,21 @@ const GROUND_PLATES = new Set(
     ' ',
   ),
 );
+/** 古典版畫照分類站著或吊著，沒寫的飄著 */
+const PRINT_PLACE: Partial<Record<PrintRole, Place>> = {
+  scene: 'stand',
+  flower: 'stand',
+  beast: 'stand',
+  myth: 'stand',
+  solo: 'stand',
+  drop: 'hang',
+};
 export function artPlaces(id: ArtPiece): readonly Place[] {
   const plate = parsePlate(id);
   if (plate) return GROUND_PLATES.has(plate.id) ? ['stand'] : ['float'];
   const art = id.slice(4);
+  const print = findPrint(art);
+  if (print) return [PRINT_PLACE[print.role] ?? 'float'];
   const stand = STAND.has(art);
   const hang = HANG.has(art);
   /* 又站又吊的不算飄著的：飄著的已經很多 */
