@@ -186,6 +186,7 @@ const CASES: Case[] = [
   { id: 'spell-book', tab: '咒文', label: '名稱', canvas: 'book-canvas', view: '攤平的兩頁' },
   { id: 'motion-layers', tab: '圖層', label: '寫什麼' },
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
+  { id: 'cursor-maker', tab: '展示圖', label: '標題' },
   { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
   { id: 'letter-desk', tab: '信封', label: '收信人', canvas: 'letter-canvas', view: '信封' },
   { id: 'hand-drawn', tab: '筆觸與顏色', label: '檔名', canvas: 'drawn-canvas', noSvg: true },
