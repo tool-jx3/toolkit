@@ -26,6 +26,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決 閃電 雷 撕紙',
   'loading-maker':
     'loading 載入 等待畫面 進度條 讀取中 載入圖示 轉圈 spinner loader 骨架畫面 skeleton 骰子',
+  'motion-layers':
+    '動態圖形 motion graphics 圖層 時間軸 時間表 關鍵影格 keyframe after effects ae lottie 動畫 標題 片頭 字卡 變形 morph 描線 流光 玻璃 液態 極光 霓虹 大成功 警告 倒數 雷達 魔法陣 apng gif webp 透明',
   'scene-transition': '轉場 過場 換場 淡入 淡出 fade transition 過渡',
   'screenshot-fx': '螢光筆 重點 圈起來 放大鏡 馬賽克 塗黑 標註 劃線 截圖',
 
@@ -306,4 +308,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '卡片 收藏卡 集換式 閃卡 亮面 全像 雷射 SSR SR 稀有度 推し トレカ ホロ holographic card 交換卡',
   'spell-book':
     '魔法書 魔導書 書本 翻頁 翻開 打開 咒文 詠唱 法術 魔法 演出 素材 透明 specialeffects グリモワール 本 開く',
+  'cute-frame':
+    '相框 邊框 外框 花邊 蕾絲 緞帶 蝴蝶結 愛心 珍珠 玫瑰 櫻花 少女 可愛 量產型 地雷系 透明框 png 限時動態 ig 頭像框 裝飾 フレーム 飾り枠 リボン レース frame lace',
 };

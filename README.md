@@ -43,6 +43,7 @@
 [SkyTNT](https://github.com/SkyTNT) 與
 [crobi](https://github.com/crobi) 與
 [kanamori](https://kawaii-moji.com/kao-studio/) 與
+[Alex](https://x.com/alexpursue/status/2135405099866522061) 與
 [TEXTSCENE](https://textscene.netlify.app/) 與
 [롤20세팅](https://trpgdata.tistory.com/35) 與
 [kozakdenys](https://github.com/kozakdenys) 與
@@ -57,7 +58,6 @@
 [Tetoriapot](https://github.com/Tetoriapot) 與
 [chirorutyoco](https://github.com/chirorutyoco) 與
 [mkapornaky](https://github.com/mkapornaky) 與
-[Midori Tatsuta](https://x.com/midori_tatsuta) 與
 [z00mggwp](https://github.com/z00mggwp) 與
 [monitacodes](https://github.com/monitacodes) 與
 [ilkkahanninen](https://github.com/ilkkahanninen) 與
@@ -114,7 +114,8 @@
 [7M](https://sort.7m.plus/) 與
 [nna66475-tech](https://github.com/nna66475-tech) 與
 [11H](https://milk-tools.com/mulberry/about) 與
-[マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 等人製作的網頁小工具與開源專案為靈感來源的 240 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 與
+[Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 等人製作的網頁小工具與開源專案為靈感來源的 242 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -241,6 +242,7 @@
 | [RPG 截圖產生器](https://tool-jx3.github.io/toolkit/tools/rpg-screenshot/) | 把一張圖做成老式 RPG 遊戲的截圖：像素化、抖色與色調濾鏡、掃描線，加上訊息視窗、名字、選項、演出文字與地點，台詞可以分頁、換說話者、換顏色，用繁中像素字型匯出 PNG，或逐字打出的 GIF、APNG、WebP；放左右兩邊的立繪就變成對話演出，說話的人亮、其他人暗，劇本整段貼上一行變一頁 |
 | [顏文字製作器](https://tool-jx3.github.io/toolkit/tools/kaomoji/) | 選種類（兔子、貓、懷舊、只有五官的 °꒳°、兩個人、跑團等 13 種）與心情找一個顏文字，再換表情、動物、動作、裝飾，或一個一個挑眼睛、嘴巴、臉頰、耳朵；貼上別處看到的也能拆開來改，點一下複製到聊天欄，可以收藏、存成文字檔；跑團用的擲骰、施法、倒地、理智歸零都有 |
 | [文字裝飾產生器](https://tool-jx3.github.io/toolkit/tools/text-deco/) | 選主題（愛心、月夜、四季與節日、跑團、恐怖、推理等 24 種）與種類，用符號排出分隔線、左右或上下包住的標題、名字旁的小裝飾、好幾行散落的星星；英文與數字可以換成花體、哥德體等 10 種，可以加表情符號，點一下複製，可以收藏、存成文字檔 |
+| [動態圖形編排](https://tool-jx3.github.io/toolkit/tools/motion-layers/) | 文字、圖形、紋樣、流光、圖片、Lottie 動畫一層一層疊起來，做成透明的動圖：每一層各自設定登場與退場（21 種）、一直做的動作（13 種）、中途變化（換位置、大小、顏色，或把圖形變成另一個圖形；圖形 68 種），用可以拖的時間表排先後；流光有玻璃條、絲綢、極光等 6 種，可以只顯示在字或圖形裡；32 個現成範例（章節字卡、大成功、警告、雷達、魔法陣…），匯出 APNG、WebP、GIF、連番 PNG |
 | [Roll20 角色卡匯入](https://tool-jx3.github.io/toolkit/tools/roll20-import/) | 貼上試算表或 CCFOLIA 的角色，轉成貼到 Roll20 就填好的內容（CoC 7 版的英文與繁體中文角色卡，1920 年代與現代）：能力值、技能、武器、背景都對到角色卡的格子，放不下的會提醒。繁中角色卡用內建的 JSON 匯入，免費帳號就能用；Pro 帳號可以用本站的指令碼整批建立 NPC，或用 ChatSetAttr |
 | [PDF 分欄閱讀器](https://tool-jx3.github.io/toolkit/tools/pdf-reader/) | 讀兩欄排版的劇本、規則書 PDF：分辨左右兩欄，頁面照原樣顯示，點一下段落就複製整段，也能拖曳選取、把文字排在頁面旁邊對照、一次複製全部；自動去掉頁首、頁碼與注音，檔案不會上傳 |
 | [房間版面設計](https://tool-jx3.github.io/toolkit/tools/room-layout/) | 設計 CCFOLIA 房間的版面：4 種骨架（16:9 寬窗、4:3 精簡、直式、地圖併用）與參加人數，7 個配色主題或從前景圖自動配色，背景與前景窗（照片自動壓到 1 MB 以下）、黃昏與深夜等時間帶的預覽，標題、規則帶、透明備忘、立繪位等 9 種部件與自己的圖片（動態 PNG 原樣保留、外框圖一鍵挖出前景窗的洞），對照 CCFOLIA 的介面會蓋住哪裡（7 種畫面、安全範圍，標「估計」），匯出整個房間的 PNG，或做成 CCFOLIA 房間 ZIP（每張圖壓到 1 MB 以下；黃昏、深夜等時間帶的場景組、探索地圖場景，封面的裝飾切到地圖就消失） |
@@ -366,6 +368,7 @@
 | [魔法學院入學測驗](https://tool-jx3.github.io/toolkit/tools/magic-school/) | 回答幾個問題就分到學院、測出三項資質，拿到寫著名字的錄取通知書：最多六個學院、十二題，每個選項要加誰的分自己定，算得出每個學院有多容易抽到。匯出每個學院的通知書與徽章、印出來用的題目卷、主持人計分表，與玩家自己作答、存下通知書的 HTML |
 | [角色閃卡](https://tool-jx3.github.io/toolkit/tools/holo-card/) | 把角色的圖做成收藏卡：六種卡框、稀有度、屬性、兩個招式與數值，再貼上八種閃膜（彩虹、星塵、碎冰、斜紋、同心圓、金箔、方格、極光）；匯出正面、背面、左右傾斜反光的動畫，與跟著手指轉動的 HTML |
 | [翻開的魔法書](https://tool-jx3.github.io/toolkit/tools/spell-book/) | 一本書打開、書頁一張張翻過、光點往上飛，頁面浮出咒文的名稱、說明、魔法陣或自己的圖；六種書皮、三種光點，紙的顏色與光的顏色都能改。匯出透明背景的 GIF、WebP、APNG 與打開後的一張圖 |
+| [可愛相框](https://tool-jx3.github.io/toolkit/tools/cute-frame/) | 少女風的透明相框：26 個範本（緞帶、愛心、蕾絲、櫻花、玫瑰、珍珠、羽翼、寶石、地雷系、黑玫瑰、貓咪…），角落 9 種、邊線 17 種、26 種圖案、底紙與 15 組配色自由搭配；9:16、4:5、3:4、1:1、16:9、4:3 或自訂尺寸，裝飾不會被拉長，六種尺寸可以一次打包；也能放照片、立繪直接套好，下面加一行字 |
 
 <!-- tools:list:end -->
 
@@ -505,6 +508,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `skill-card` | [技能卡產生器](https://tool-jx3.github.io/toolkit/tools/skill-card/) | [ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator) |
 | `kaomoji` | [顏文字製作器](https://tool-jx3.github.io/toolkit/tools/kaomoji/) | [kanamori／かわいい顔文字メーカー（Kao Studio）](https://kawaii-moji.com/kao-studio/) |
 | `text-deco` | [文字裝飾產生器](https://tool-jx3.github.io/toolkit/tools/text-deco/) | [kanamori／かわいい文字素材](https://kawaii-moji.com/) |
+| `motion-layers` | [動態圖形編排](https://tool-jx3.github.io/toolkit/tools/motion-layers/) | [Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（清單裡動畫庫的功能，只參考做法）；播放 Lottie 用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT） |
 | `roll20-import` | [Roll20 角色卡匯入](https://tool-jx3.github.io/toolkit/tools/roll20-import/) | [롤20세팅／탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35) |
 | `pdf-reader` | [PDF 分欄閱讀器](https://tool-jx3.github.io/toolkit/tools/pdf-reader/) | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader) |
 | `mystery-cast` | [謀殺之謎配役](https://tool-jx3.github.io/toolkit/tools/mystery-cast/) | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku) |
@@ -648,6 +652,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `magic-school` | [魔法學院入學測驗](https://tool-jx3.github.io/toolkit/tools/magic-school/) | [11H／マルベリー魔法学院](https://milk-tools.com/mulberry/about) |
 | `holo-card` | [角色閃卡](https://tool-jx3.github.io/toolkit/tools/holo-card/) | [マメーオフィス／推しトレカメーカー](https://mamead.mameoffice.com/games/oshi-card) |
 | `spell-book` | [翻開的魔法書](https://tool-jx3.github.io/toolkit/tools/spell-book/) | [りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538) |
+| `cute-frame` | [可愛相框](https://tool-jx3.github.io/toolkit/tools/cute-frame/) | [Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（只參考題材，圖案自己畫） |
 
 <!-- tools:rewritten:end -->
 
