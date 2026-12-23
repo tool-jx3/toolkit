@@ -1176,6 +1176,14 @@ export const TOOL_DOCS = {
     attribution:
       '[finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`）',
   },
+  'cursor-maker': {
+    readme:
+      '像素小人的整套滑鼠游標：28 個範例角色，髮型、帽子、獸耳、衣服等 140 多種零件、8 種顏色都能換，也可以放自己的圖自動變成像素；17 個游標各自換道具（74 種）、表情、姿勢與旁邊的小符號，10 種「一整組的安排」一次換好；箭頭 16 種、手指、忙碌圖示、縮放箭頭與質感另外選。可以在網頁上試用，匯出 Windows 的 `.ani`／`.cur`（附 `install.inf`）、網頁用的 CSS、Linux 游標主題、PNG，與排成一張的展示圖',
+    sources:
+      '[morae（@moraenise）的像素滑鼠游標](https://x.com/moraenise/status/2135705396212084882)（只參考「小人配符號的一整組」這個形式）',
+    attribution:
+      '[morae（@moraenise）的像素滑鼠游標](https://x.com/moraenise/status/2135705396212084882)（二次創作的免費素材，禁止擅自散布與分享；沒有下載也沒有收錄它的檔案，只參考「小人配符號的一整組」這個形式，角色、零件與符號都是本站自己畫的）',
+  },
   'chibi-sticker': {
     readme:
       '粗黑輪廓線、平塗、大圓眼的 Q 版角色：從瀏海、後髮、帽子、獸耳與角、眼鏡、衣服、翅膀等兩百多種零件拼出自己的角色（14 組配色、每個顏色都能改，也可以隨機抽），再一次做一整組表情貼圖：45 張範本（含大成功、大失敗、理智檢定、撕卡這些跑團常用的），眼睛、嘴巴、27 種手勢、台詞、汗與愛心等小東西都能換、能拖曳，還有 10 種動作。存成 PNG、SVG、GIF／WebP／APNG、整組一覽圖、CCFOLIA 差分用的 ZIP，或 Discord 貼圖大小的打包',
@@ -1229,6 +1237,14 @@ export const TOOL_DOCS = {
       '[愛のむきだし／花に音色](https://kodamasa.booth.pm/items/9429629)（只參考題材與種類，圖案自己畫）',
     attribution:
       '[愛のむきだし／花に音色](https://kodamasa.booth.pm/items/9429629)（不可當成素材再散布；只參考題材與種類，圖案、版面都是本站自己畫的）',
+  },
+  'spot-color': {
+    readme:
+      '把立繪或照片變成限定色加大片留白的插圖：亮的地方留白、暗的地方只剩幾個顏色，頭髮和衣服填上花紋，邊緣化成筆觸慢慢消失；再疊上 18 種可以拖曳的裝飾（垂直線、散落方塊、線框、大色塊、粗筆刷、線稿花與蝶、網點、碎片、流下的顏料、文字、館藏圖…），16 個範本、22 組配色、20 種花紋、隨機擺一套；可以存透明圖、分層 PSD，一次存每種配色或每種尺寸；內建 6 位本站畫的人與 7 座雕像可以先試',
+    sources:
+      '[鮭まゆ／イラスト「Magic」](https://x.com/syakemayusan/status/2135703863407910946)（只參考「限定色＋大片留白＋幾何裝飾」的一般做法）',
+    attribution:
+      '[鮭まゆ／イラスト「Magic」](https://x.com/syakemayusan/status/2135703863407910946)（一張插圖，不是工具；沒有標示授權，圖沒有收進本站，也沒有照著描，程式、裝飾與內建的人都是本站自己做的）',
   },
   'map-fx': {
     readme:

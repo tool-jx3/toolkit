@@ -320,6 +320,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '卡片 收藏卡 集換式 閃卡 亮面 全像 雷射 SSR SR 稀有度 推し トレカ ホロ holographic card 交換卡',
   'spell-book':
     '魔法書 魔導書 書本 翻頁 翻開 打開 咒文 詠唱 法術 魔法 演出 素材 透明 specialeffects グリモワール 本 開く',
+  'cursor-maker':
+    '滑鼠 游標 鼠標 指標 鼠標指針 箭頭 漏斗 沙漏 忙碌 cursor pointer mouse cur ani inf windows 桌面 主題 theme linux xcursor css stylus 像素 點陣 pixel chibi q版 小人 マウスカーソル カーソル',
   'cute-frame':
     '相框 邊框 外框 花邊 蕾絲 緞帶 蝴蝶結 愛心 珍珠 玫瑰 櫻花 少女 可愛 量產型 地雷系 透明框 png 限時動態 ig 頭像框 裝飾 フレーム 飾り枠 リボン レース frame lace',
   'crayon-art':
@@ -330,4 +332,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '寫信 書信 信件 信紙 信封 封蠟 火漆 打字機 打字聲 白噪音 環境音 聖誕 卡片 邀請函 遺書 密令 委託 線索 letterfield typewriter letter mail envelope 手紙 封筒',
   'mineral-garden':
     '礦石 礦物 寶石 水晶 晶簇 晶體 原石 結晶 魔石 魔晶石 培育 種寶石 種子 養成 圖鑑 收集 立體 3d 模型 stl glb 3d列印 素材 採集 戰利品 寶物 道具卡 螢光 宝石の種 宝石 鉱石 鉱物 水晶 crystal garden gem mineral',
+  'spot-color':
+    '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
 };

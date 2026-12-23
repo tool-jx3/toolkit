@@ -143,6 +143,7 @@ import {
   MoonStar,
   Mountain,
   MountainSnow,
+  MousePointer2,
   MousePointerClick,
   Music,
   Music2,
@@ -556,6 +557,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'era-map-puzzle': EraMapPuzzle,
   'puzzle-sheet': PuzzleSheet,
   'three-view': ThreeViewCube,
+  'spot-color': Blend,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
   'character-select': Users,
@@ -630,6 +632,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'status-stacks': SquareStack,
   'skill-chain': Link2,
   'pixel-moves': ToggleRight,
+  'cursor-maker': MousePointer2,
   'chibi-sticker': Sticker,
   'image-motion': ImagePlay,
   'chart-maker': ChartColumnIncreasing,

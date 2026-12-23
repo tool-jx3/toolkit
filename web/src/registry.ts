@@ -1753,6 +1753,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'cursor-maker',
+    name: '滑鼠游標產生器',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'morae（@moraenise）的像素滑鼠游標',
+      url: 'https://x.com/moraenise/status/2135705396212084882',
+    },
+  },
+  {
     id: 'chibi-sticker',
     name: 'Q 版貼圖',
     group: 'G3',
@@ -1919,6 +1929,16 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G12',
     status: 'live',
     inspiration: { name: 'Anirudh Pareek／Letterfield', url: 'https://letterfield.site' },
+  },
+  {
+    id: 'spot-color',
+    name: '限定色立繪',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: '鮭まゆ／イラスト「Magic」',
+      url: 'https://x.com/syakemayusan/status/2135703863407910946',
+    },
   },
 ];
 
