@@ -1,0 +1,188 @@
+/** 動畫風特效：動作、圖案、情境、顏色、拖曳、匯出、專案檔、視覺回歸 */
+import { readFile } from 'node:fs/promises';
+import { expect, type Page, test } from '@playwright/test';
+import { unzipSync } from 'fflate';
+import { bytesOf, canvasPrint, download, nextStep, openTool, visualTests } from './docToolHelpers';
+
+test.use({ actionTimeout: 15_000 });
+const ID = 'fx-canvas';
+const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true }).click();
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const pick = (page: Page, group: string, name: string) =>
+  page
+    .getByRole('radiogroup', { name: group, exact: true })
+    .getByRole('radio', { name, exact: true })
+    .click();
+async function changes(page: Page, act: () => Promise<unknown>) {
+  const before = await canvasPrint(page, ID);
+  await act();
+  await expect.poll(() => canvasPrint(page, ID)).not.toBe(before);
+}
+async function setNumber(page: Page, name: string, value: number) {
+  const f = page.getByRole('spinbutton', { name, exact: true });
+  await f.fill(String(value));
+  await f.blur();
+}
+/** 停在時間軸的幾分之幾 */
+async function stopAt(page: Page, part: number) {
+  const stop = button(page, '暫停');
+  if (await stop.count()) await stop.click();
+  const b = (await page.getByRole('slider', { name: '時間軸' }).boundingBox())!;
+  await page.mouse.click(b.x + b.width * part, b.y + b.height / 2);
+}
+const painted = (page: Page) =>
+  page.getByTestId(ID).evaluate((e) => {
+    const c = e as HTMLCanvasElement;
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
+    return n / (d.length / 4);
+  });
+
+test('12 種動作都畫得出來；換圖案、自己打字、方向、換排法', async ({ page }) => {
+  const errors = await openTool(page, 'anime-fx');
+  await stopAt(page, 0.4);
+  const kinds = page.getByRole('radiogroup', { name: '動作', exact: true }).getByRole('radio');
+  await expect(kinds).toHaveCount(12);
+  for (let i = 1; i < 12; i++) {
+    await changes(page, () => kinds.nth(i).click());
+    await expect.poll(() => painted(page)).toBeGreaterThan(0.001);
+  }
+  await expect(page.getByRole('slider', { name: '方向' })).toHaveCount(0);
+  await pick(page, '動作', '噴泉');
+  await changes(page, () => setNumber(page, '方向', 90));
+  await changes(page, () => pick(page, '圖案', '星星'));
+  await changes(page, () => pick(page, '圖案', '自己打字'));
+  await changes(page, () => page.getByRole('textbox', { name: '要放的字' }).fill('怒'));
+  await changes(page, () => button(page, '換一種排法').click());
+  expect(errors).toEqual([]);
+});
+
+test('小圖的底色沒有被挖掉（特效畫在自己的一層）', async ({ page }) => {
+  await openTool(page, 'anime-fx');
+  const holes = await page
+    .getByRole('radiogroup', { name: '動作', exact: true })
+    .locator('canvas')
+    .evaluateAll((list) =>
+      list.map((e) => {
+        const c = e as HTMLCanvasElement;
+        const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+        let n = 0;
+        for (let i = 3; i < d.length; i += 4) if (d[i] !== 255) n++;
+        return n;
+      }),
+    );
+  expect(holes).toEqual(Array(12).fill(0));
+});
+
+test('切換深淺色：圖案的小圖跟著換成看得清楚的顏色', async ({ page }) => {
+  await openTool(page, 'anime-fx');
+  const ink = () =>
+    page
+      .getByRole('radiogroup', { name: '圖案', exact: true })
+      .locator('canvas')
+      .nth(5)
+      .evaluate(
+        (e) => (e as HTMLCanvasElement).getContext('2d')!.getImageData(52, 52, 1, 1).data[0]!,
+      );
+  expect(await ink()).toBeGreaterThan(180);
+  await page.getByRole('button', { name: /淺色/ }).first().click();
+  await expect.poll(ink).toBeLessThan(80);
+});
+
+test('情境、配色、加減顏色、亮點、描邊、份量', async ({ page }) => {
+  const errors = await openTool(page, 'anime-fx');
+  await stopAt(page, 0.3);
+  await changes(page, () => page.getByRole('button', { name: /蝙蝠四散/ }).click());
+  await expect(page.getByRole('radio', { name: '蝙蝠', exact: true })).toBeChecked();
+  await page.getByRole('button', { name: '復原' }).first().click();
+  await expect(page.getByRole('radio', { name: '愛心', exact: true })).toBeChecked();
+  await tab(page, '樣子');
+  await changes(page, () => button(page, '彩色').click());
+  await expect(button(page, '加一個顏色')).toBeDisabled();
+  await changes(page, () => button(page, '拿掉顏色 2').click());
+  await expect(button(page, '加一個顏色')).toBeEnabled();
+  await changes(page, () => page.getByRole('radio', { name: '不要', exact: true }).click());
+  await changes(page, () => page.getByRole('switch', { name: '描邊' }).click());
+  await changes(page, () => setNumber(page, '描邊粗細', 240));
+  await changes(page, () => setNumber(page, '數量', 250));
+  await changes(page, () => setNumber(page, '小圖案的大小', 200));
+  await changes(page, () => setNumber(page, '散開的範圍', 60));
+  expect(errors).toEqual([]);
+});
+
+test('在預覽上拖曳、用方向鍵移動；鋪滿畫面的不用移動', async ({ page }) => {
+  await openTool(page, 'anime-fx');
+  await stopAt(page, 0.3);
+  const handle = button(page, '拖曳移動特效');
+  const b = (await handle.boundingBox())!;
+  await changes(page, async () => {
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2 - 100, b.y + b.height / 2 + 30, { steps: 4 });
+    await page.mouse.up();
+  });
+  await tab(page, '畫面');
+  const x = page.getByRole('spinbutton', { name: '左右位置', exact: true });
+  const at = Number(await x.inputValue());
+  expect(at).toBeLessThan(50);
+  await handle.focus();
+  await page.keyboard.press('Shift+ArrowLeft');
+  await expect(x).toHaveValue(String(at - 2));
+  await tab(page, '特效');
+  await pick(page, '動作', '落下');
+  await expect(handle).toHaveCount(0);
+});
+
+test('匯出：會動的 WebP、連番 PNG；專案檔存了再開', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = await openTool(page, 'anime-fx');
+  await pick(page, '圖案', '音符');
+  await tab(page, '畫面');
+  await setNumber(page, '寬', 160);
+  await setNumber(page, '高', 120);
+  await setNumber(page, '一輪幾秒', 1);
+  await page.getByRole('radio', { name: '每秒 12 格', exact: true }).click();
+  await tab(page, '匯出');
+  const link = page.getByTestId('export-result').getByRole('link', { name: '下載' });
+  await page.getByRole('button', { name: /匯出 WebP/ }).click();
+  await expect(link).toHaveAttribute('download', '動畫風特效-音符爆開.webp', { timeout: 60_000 });
+  const webp = await bytesOf(await download(page, () => link.click()));
+  expect(webp.includes('ANMF')).toBe(true);
+  await page.getByRole('radio', { name: '連番 PNG', exact: true }).click();
+  await page.getByRole('button', { name: /匯出 連番 PNG/ }).click();
+  await expect(link).toHaveAttribute('download', /\.zip$/, { timeout: 60_000 });
+  const files = Object.keys(unzipSync(await bytesOf(await download(page, () => link.click()))));
+  expect(files.filter((f) => f.endsWith('.png'))).toHaveLength(12);
+
+  await nextStep(page);
+  await tab(page, '特效');
+  const menu = button(page, '專案');
+  await menu.click();
+  const file = await download(page, () =>
+    page.getByRole('menuitem', { name: '存成專案檔…' }).click(),
+  );
+  const buffer = await readFile(await file.path());
+  const note = page.getByRole('radio', { name: '音符', exact: true });
+  await menu.click();
+  await page.getByRole('menuitem', { name: '重設…' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: '重設' }).click();
+  await expect(note).not.toBeChecked();
+  await menu.click();
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('menuitem', { name: '開啟專案檔…' }).click(),
+  ]);
+  await chooser.setFiles({
+    name: file.suggestedFilename(),
+    mimeType: 'application/octet-stream',
+    buffer,
+  });
+  await page.getByRole('alertdialog').getByRole('button', { name: '開啟' }).click();
+  await expect(note).toBeChecked();
+  expect(errors).toEqual([]);
+});
+
+test.describe('畫面', () => {
+  visualTests('anime-fx', (page) => stopAt(page, 0.3));
+});
