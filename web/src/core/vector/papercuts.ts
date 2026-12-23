@@ -407,6 +407,871 @@ const PROPS = {
     circle(24, -20, 5, { fill: i.k }),
   ],
   crown: cut('crown', 'c'),
+  /* ---- 2026-12-23 加的一批（使用者「魔女結界增加更多可選擇的元素」） ---- */
+  icecream: (i) => [
+    path('M-20 4L20 4L0 50Z', { fill: i.c }),
+    path('M-14 8L6 38M14 8L-6 38M-2 4L12 22M2 4L-12 22', { stroke: mix(i.c, i.k, 0.4), width: 2 }),
+    circle(-13, -6, 16, { fill: i.a }),
+    circle(13, -6, 16, { fill: i.p }),
+    circle(0, -26, 17, { fill: i.b }),
+    circle(4, -45, 5, { fill: i.a }),
+    path('M-12 -32C-8 -38 -2 -38 2 -36', { stroke: i.p, width: 3, cap: 'round' }),
+  ],
+  pudding: (i) => [
+    path('M-24 -22L24 -22L38 30L-38 30Z', { fill: i.c }),
+    path('M-24 -22L24 -22L29 -4C22 6 18 -4 10 2C2 12 -4 -4 -12 2C-20 8 -24 -2 -29 -4Z', {
+      fill: mix(i.a, i.k, 0.35),
+    }),
+    path('M-48 30L48 30L36 42L-36 42Z', { fill: i.p }),
+    circle(0, -30, 9, { fill: i.a }),
+    path('M2 -38C4 -46 10 -48 14 -48', { stroke: i.b, width: 3, cap: 'round' }),
+  ],
+  macaron: (i) => [
+    path('M-42 -4C-42 -34 42 -34 42 -4Z', { fill: i.a }),
+    path('M-42 14C-42 40 42 40 42 14Z', { fill: i.a }),
+    path(
+      'M-44 -4Q-36 -10 -29 -4Q-22 -10 -15 -4Q-7 -10 0 -4Q7 -10 15 -4Q22 -10 29 -4Q36 -10 44 -4L44 3L-44 3Z',
+      {
+        fill: mix(i.a, i.p, 0.4),
+      },
+    ),
+    rect(-40, 2, 80, 8, { fill: i.p }),
+    path(
+      'M-44 16Q-36 8 -29 16Q-22 8 -15 16Q-7 8 0 16Q7 8 15 16Q22 8 29 16Q36 8 44 16L44 10L-44 10Z',
+      {
+        fill: mix(i.a, i.p, 0.4),
+      },
+    ),
+    path('M-26 -14C-18 -22 -8 -24 0 -24', { stroke: i.p, width: 4, cap: 'round' }),
+  ],
+  candyJar: (i) => [
+    path('M-32 -26C-42 -16 -42 40 -30 46L30 46C42 40 42 -16 32 -26Z', {
+      fill: mix(i.p, i.b, 0.25),
+    }),
+    ...[
+      [-20, 34, 'a'],
+      [0, 36, 'c'],
+      [20, 33, 'b'],
+      [-24, 16, 'c'],
+      [-6, 18, 'a'],
+      [13, 16, 'p'],
+      [28, 14, 'a'],
+      [-14, 0, 'b'],
+      [6, 0, 'c'],
+      [22, -2, 'a'],
+    ].map(([x, y, t]) => circle(x as number, y as number, 9, { fill: i[t as keyof Ink] })),
+    rect(-32, -42, 64, 16, { fill: i.a, radius: 4 }),
+    circle(0, -46, 5, { fill: i.a }),
+    path('M-31 -8L-31 26', { stroke: i.p, width: 5, cap: 'round' }),
+  ],
+  cherry: (i) => [
+    path('M-20 20C-18 -10 0 -34 22 -46M22 22C22 -6 22 -26 22 -46', {
+      stroke: i.b,
+      width: 4,
+      cap: 'round',
+    }),
+    path('M22 -44C4 -50 -18 -44 -26 -30C-8 -26 10 -30 22 -44Z', { fill: i.b }),
+    circle(-20, 28, 19, { fill: i.a }),
+    circle(23, 30, 18, { fill: i.a }),
+    circle(-26, 22, 5, { fill: i.p }),
+    circle(17, 24, 5, { fill: i.p }),
+  ],
+  gingerbread: (i) => [
+    path(
+      'M0 -48C16 -48 22 -34 16 -22L40 -18C48 -14 46 -2 38 -2L18 -2L28 40C28 50 14 52 10 44L0 22L-10 44C-14 52 -28 50 -28 40L-18 -2L-38 -2C-46 -2 -48 -14 -40 -18L-16 -22C-22 -34 -16 -48 0 -48Z',
+      {
+        fill: i.c,
+      },
+    ),
+    circle(-6, -36, 2.6, { fill: i.k }),
+    circle(6, -36, 2.6, { fill: i.k }),
+    path('M-7 -28Q0 -22 7 -28', { stroke: i.k, width: 2.4, cap: 'round' }),
+    circle(0, -10, 3.4, { fill: i.a }),
+    circle(0, 2, 3.4, { fill: i.a }),
+    path('M-40 -14L-34 -6M40 -14L34 -6M-26 38L-14 36M26 38L14 36', {
+      stroke: i.p,
+      width: 3.4,
+      cap: 'round',
+    }),
+  ],
+  fork: (i) => [
+    path(
+      'M-30 -48L-26 -48L-26 -28L-22 -28L-22 -48L-18 -48L-18 -28L-14 -28L-14 -48L-10 -48L-10 -20C-10 -14 -15 -12 -16 -8L-15 48L-25 48L-24 -8C-25 -12 -30 -14 -30 -20Z',
+      {
+        fill: mix(i.p, i.k, 0.2),
+      },
+    ),
+    path('M20 -48C36 -48 38 -14 24 -8L25 48L15 48L16 -8C4 -14 6 -48 20 -48Z', {
+      fill: mix(i.p, i.k, 0.2),
+    }),
+  ],
+  spotlight: (i) => [
+    path('M-14 -12L-50 50L46 50L14 -12Z', { fill: mix(i.c, i.p, 0.5), opacity: 0.75 }),
+    line(0, -50, 0, -38, { stroke: i.k, width: 5 }),
+    path('M-14 -40L14 -40L20 -10L-20 -10Z', { fill: i.k }),
+    path('M-20 -10L20 -10L18 -2L-18 -2Z', { fill: i.a }),
+  ],
+  violin: (i) => [
+    path('M0 -4C14 -8 20 4 14 12C24 18 24 42 0 46C-24 42 -24 18 -14 12C-20 4 -14 -8 0 -4Z', {
+      fill: i.a,
+    }),
+    rect(-4, -40, 8, 52, { fill: i.k }),
+    path('M-7 -40C-7 -52 7 -52 7 -40Z', { fill: i.c }),
+    path('M-10 22C-13 26 -9 30 -11 34M10 22C13 26 9 30 11 34M-6 26L6 26', {
+      stroke: i.k,
+      width: 2.6,
+      cap: 'round',
+    }),
+    path('M-1.5 -38L-1.5 38M1.5 -38L1.5 38', { stroke: i.p, width: 1 }),
+    line(38, -46, 26, 44, { stroke: i.c, width: 3, cap: 'round' }),
+  ],
+  puppet: (i) => [
+    path('M-34 -48L34 -48M0 -54L0 -42M-30 -48L-30 2M30 -48L30 2M0 -48L0 -30', {
+      stroke: i.k,
+      width: 2.6,
+    }),
+    circle(0, -18, 13, { fill: i.p }),
+    path('M-14 -20C-12 -36 12 -36 14 -20Z', { fill: i.a }),
+    path('M-12 -4L12 -4L18 22L-18 22Z', { fill: i.b }),
+    path('M-12 -2L-30 4M12 -2L30 4M-8 22L-14 46M8 22L16 46', {
+      stroke: i.p,
+      width: 6,
+      cap: 'round',
+    }),
+    circle(-4, -18, 1.8, { fill: i.k }),
+    circle(5, -18, 1.8, { fill: i.k }),
+    path('M-3 -11L4 -11M0 -11L0 -6', { stroke: i.k, width: 1.6 }),
+    circle(0, 4, 2.4, { fill: i.c }),
+    circle(0, 13, 2.4, { fill: i.c }),
+  ],
+  balletShoes: (i) => [
+    path(
+      'M-30 -46C-10 -30 -34 -12 -20 4M30 -46C10 -30 34 -12 20 4M-36 -30C-12 -26 -12 -10 -28 2M36 -30C12 -26 12 -10 28 2',
+      {
+        stroke: i.b,
+        width: 4,
+        cap: 'round',
+      },
+    ),
+    path('M-34 0C-26 8 -16 8 -8 2C-2 20 -6 40 -16 48C-26 44 -38 22 -34 0Z', { fill: i.a }),
+    path('M34 0C26 8 16 8 8 2C2 20 6 40 16 48C26 44 38 22 34 0Z', { fill: i.a }),
+    path(
+      'M-30 6C-24 12 -17 12 -11 8L-13 20C-19 24 -26 20 -30 6ZM30 6C24 12 17 12 11 8L13 20C19 24 26 20 30 6Z',
+      {
+        fill: mix(i.a, i.p, 0.6),
+      },
+    ),
+  ],
+  drum: (i) => [
+    path('M-36 -14L36 -14L34 40C20 50 -20 50 -34 40Z', { fill: i.a }),
+    path('M-36 -8L-22 44L-8 -4L6 48L20 -4L32 42', { stroke: i.p, width: 3, join: 'round' }),
+    path('M-38 -14C-38 -26 38 -26 38 -14C38 -2 -38 -2 -38 -14Z', { fill: i.p }),
+    path('M-35 36C-18 46 18 46 35 36L34 43C18 52 -18 52 -34 43Z', { fill: i.c }),
+    line(-34, -48, -6, -16, { stroke: i.b, width: 5, cap: 'round' }),
+    line(34, -48, 8, -14, { stroke: i.b, width: 5, cap: 'round' }),
+  ],
+  musicNote: (i) => [
+    path('M-20 30L-20 -36L30 -48L30 18', { stroke: i.k, width: 6, join: 'round' }),
+    path('M-20 -36L30 -48L30 -32L-20 -20Z', { fill: i.k }),
+    path(
+      'M-44 34C-44 22 -18 18 -17 30C-18 44 -44 46 -44 34ZM6 22C6 10 32 6 33 18C32 32 6 34 6 22Z',
+      { fill: i.a },
+    ),
+  ],
+  sunflower: (i) => [
+    path('M0 4C2 24 -2 36 0 50', { stroke: i.b, width: 6 }),
+    path('M0 38C14 36 26 28 32 16C16 14 4 24 0 38ZM0 44C-14 42 -26 36 -32 24C-16 20 -4 30 0 44Z', {
+      fill: i.b,
+    }),
+    ...Array.from({ length: 12 }, (_, n) => {
+      const [x, y] = at(12, n, 24);
+      return circle(x, y - 14, 9, { fill: i.c });
+    }),
+    circle(0, -14, 18, { fill: mix(i.a, i.k, 0.45) }),
+    path('M-12 -14L12 -14M0 -26L0 -2M-8 -22L8 -6M8 -22L-8 -6', { stroke: i.c, width: 1.6 }),
+  ],
+  dandelion: (i) => [
+    path('M-4 0C0 20 2 34 0 50', { stroke: i.b, width: 4 }),
+    ...Array.from({ length: 14 }, (_, n) => {
+      const [x, y] = at(14, n, 30);
+      return line(-4, -10, x - 4, y - 10, { stroke: i.p, width: 2 });
+    }),
+    ...Array.from({ length: 14 }, (_, n) => {
+      const [x, y] = at(14, n, 32);
+      return circle(x - 4, y - 10, 4, { fill: i.p });
+    }),
+    circle(-4, -10, 7, { fill: i.c }),
+    path('M36 -34L44 -44M44 -44L38 -48M44 -44L50 -40', { stroke: i.p, width: 2.4, cap: 'round' }),
+  ],
+  cactus: (i) => [
+    path('M-12 22L-12 -30C-12 -48 12 -48 12 -30L12 22Z', { fill: i.b }),
+    path('M-12 6C-34 6 -34 -4 -34 -18M12 -2C32 -2 32 -12 32 -26', {
+      stroke: i.b,
+      width: 13,
+      cap: 'round',
+    }),
+    path('M-4 -34L-4 18M4 -34L4 18', { stroke: mix(i.b, i.p, 0.5), width: 2, dash: [3, 5] }),
+    path('M-22 20L22 20L16 48L-16 48Z', { fill: i.a }),
+    rect(-26, 16, 52, 9, { fill: mix(i.a, i.k, 0.25) }),
+    circle(0, -44, 7, { fill: i.c }),
+  ],
+  wateringCan: (i) => [
+    path('M-10 -14L28 -14L32 38L-14 38Z', { fill: i.b }),
+    path('M-12 14L-36 -12M-46 -8L-28 -26', { stroke: i.b, width: 8, cap: 'round' }),
+    path('M30 -4C54 -8 52 34 32 28', { stroke: i.b, width: 6 }),
+    path('M-8 -14C-6 -34 24 -34 26 -14', { stroke: i.b, width: 6 }),
+    charm('flower', 10, 14, 24, { fill: i.a }),
+    ...[-48, -42, -36].map((x, n) =>
+      path(`M${x} ${4 + n * 3}l-3 12`, { stroke: i.p, width: 3, cap: 'round' }),
+    ),
+  ],
+  snail: (i) => [
+    path('M-44 40C-20 42 20 44 34 38C46 32 44 6 38 -4C30 -8 26 0 28 12C18 26 -20 28 -46 34Z', {
+      fill: i.p,
+    }),
+    path('M36 -2L32 -20M40 -2L46 -18', { stroke: i.p, width: 4, cap: 'round' }),
+    circle(32, -22, 4, { fill: i.k }),
+    circle(47, -20, 4, { fill: i.k }),
+    circle(-6, 4, 30, { fill: i.a }),
+    path('M-6 4C-2 -4 8 2 4 10C-2 20 -20 14 -20 0C-18 -18 8 -22 18 -6', {
+      stroke: i.c,
+      width: 5,
+      cap: 'round',
+    }),
+  ],
+  birdhouse: (i) => [
+    rect(-4, 26, 8, 24, { fill: mix(i.c, i.k, 0.4) }),
+    path('M-26 -14L26 -14L26 28L-26 28Z', { fill: i.c }),
+    path('M0 -48L40 -12L34 -6L0 -34L-34 -6L-40 -12Z', { fill: i.a }),
+    circle(0, 2, 11, { fill: i.k }),
+    line(0, 18, 0, 26, { stroke: i.k, width: 4, cap: 'round' }),
+  ],
+  pocketWatch: (i) => [
+    path('M0 -34C-20 -60 -44 -40 -48 -22', { stroke: i.c, width: 4, dash: [5, 4] }),
+    circle(0, -34, 7, { stroke: i.c, width: 4 }),
+    circle(0, 10, 38, { fill: i.c }),
+    circle(0, 10, 31, { fill: i.p }),
+    ...Array.from({ length: 12 }, (_, n) => {
+      const [x, y] = at(12, n, 25);
+      return circle(x, y + 10, n % 3 ? 1.5 : 3, { fill: i.k });
+    }),
+    path('M0 10L0 -10M0 10L14 18', { stroke: i.k, width: 4, cap: 'round' }),
+    circle(0, 10, 3.5, { fill: i.a }),
+  ],
+  cuckoo: (i) => [
+    path('M0 -48L42 -14L32 -14L32 26L-32 26L-32 -14L-42 -14Z', { fill: i.a }),
+    path('M-42 -14L0 -48L42 -14', { stroke: i.b, width: 6, cap: 'round', join: 'round' }),
+    circle(0, 8, 14, { fill: i.p }),
+    path('M0 8L0 -2M0 8L7 12', { stroke: i.k, width: 2.6, cap: 'round' }),
+    path('M-8 -14C-8 -28 8 -28 8 -14Z', { fill: i.k }),
+    path('M-2 -16C4 -24 14 -20 14 -16L22 -14L12 -10Z', { fill: i.c }),
+    path('M-14 26L-14 44M12 26L12 38', { stroke: i.k, width: 2 }),
+    path('M-18 40L-10 40L-12 50L-16 50ZM8 36L16 36L14 46L10 46Z', { fill: i.c }),
+  ],
+  weathervane: (i) => [
+    line(0, -8, 0, 50, { stroke: i.k, width: 4 }),
+    path('M-46 4L46 4M46 4L36 -4M46 4L36 12M-46 -4L-34 4L-46 12', {
+      stroke: i.k,
+      width: 4,
+      cap: 'round',
+    }),
+    charm('moon', 0, -24, 48, { fill: i.a }),
+    text('N', -22, 24, 13, { anchor: 'middle', fill: i.c, weight: 700, family: 'Georgia, serif' }),
+    text('S', 22, 24, 13, { anchor: 'middle', fill: i.c, weight: 700, family: 'Georgia, serif' }),
+  ],
+  inkpot: (i) => [
+    path('M-12 -8L12 -8L12 4C34 8 38 24 36 44L-36 44C-38 24 -34 8 -12 4Z', { fill: i.b }),
+    rect(-17, -16, 34, 10, { fill: i.k, radius: 3 }),
+    path('M-26 24C-10 18 10 30 27 22L28 38L-27 38Z', { fill: i.k }),
+    path('M4 -14C10 -30 24 -44 44 -50C40 -34 28 -20 10 -14Z', { fill: i.p }),
+    path('M6 -12L36 -42', { stroke: i.k, width: 2 }),
+  ],
+  globe: (i) => [
+    path('M-20 48L20 48L12 40L-12 40Z', { fill: i.c }),
+    line(0, 32, 0, 44, { stroke: i.c, width: 6 }),
+    path('M-22 -38C-52 -14 -34 34 4 36C24 36 38 24 42 8', { stroke: i.c, width: 5, cap: 'round' }),
+    circle(2, -6, 32, { fill: i.b }),
+    path(
+      'M-20 -20C-10 -34 2 -30 4 -22C8 -12 -4 -14 -6 -4C-8 6 -22 0 -20 -20ZM12 -10C26 -14 32 -4 26 8C18 18 8 12 12 2Z',
+      {
+        fill: i.c,
+      },
+    ),
+  ],
+  magnifier: (i) => [
+    line(12, 14, 40, 44, { stroke: i.a, width: 12, cap: 'round' }),
+    circle(-8, -8, 34, { fill: i.c }),
+    circle(-8, -8, 26, { fill: mix(i.p, i.b, 0.25) }),
+    path('M-26 -8C-18 -20 2 -20 10 -8C2 4 -18 4 -26 -8Z', { fill: i.p }),
+    circle(-8, -8, 7, { fill: i.k }),
+    path('M-24 -20C-20 -26 -14 -28 -8 -28', { stroke: i.p, width: 4, cap: 'round' }),
+  ],
+  owl: (i) => [
+    path(
+      'M-32 -44L-20 -34C-8 -40 8 -40 20 -34L32 -44C36 -20 36 10 28 30C16 44 -16 44 -28 30C-36 10 -36 -20 -32 -44Z',
+      {
+        fill: i.b,
+      },
+    ),
+    path('M-16 6C-10 0 10 0 16 6C18 22 10 36 0 38C-10 36 -18 22 -16 6Z', { fill: i.c }),
+    circle(-13, -16, 12, { fill: i.p }),
+    circle(13, -16, 12, { fill: i.p }),
+    circle(-12, -15, 5.5, { fill: i.k }),
+    circle(12, -15, 5.5, { fill: i.k }),
+    path('M-5 -8L5 -8L0 2Z', { fill: i.a }),
+    path('M-10 40L-10 48M-4 40L-4 48M4 40L4 48M10 40L10 48', {
+      stroke: i.a,
+      width: 3,
+      cap: 'round',
+    }),
+    path('M-8 14L-4 18L0 14L4 18L8 14M-8 24L-4 28L0 24L4 28L8 24', {
+      stroke: i.k,
+      width: 2,
+      join: 'round',
+    }),
+  ],
+  scroll: (i) => [
+    path('M-30 -36L30 -36L30 36L-30 36Z', { fill: i.p }),
+    rect(-40, -44, 80, 13, { fill: i.a, radius: 6 }),
+    rect(-40, 32, 80, 13, { fill: i.a, radius: 6 }),
+    path('M-20 -20L20 -20M-20 -9L14 -9M-20 2L20 2', { stroke: i.k, width: 3, cap: 'round' }),
+    charm('star', 0, 18, 18, { fill: i.a }),
+  ],
+  typewriter: (i) => [
+    rect(-22, -48, 44, 34, { fill: i.p }),
+    path('M-14 -38L14 -38M-14 -30L8 -30', { stroke: i.k, width: 2.4 }),
+    rect(-44, -16, 88, 9, { fill: i.k, radius: 4 }),
+    path('M-34 -8L34 -8L44 40L-44 40Z', { fill: i.a }),
+    ...[2, 14, 26].flatMap((y, r) =>
+      Array.from({ length: 6 }, (_, n) =>
+        circle(-26 + n * 10.4 + (r - 1) * 1.4, y + 2, 3.8, { fill: i.p }),
+      ),
+    ),
+  ],
+  horse: (i) => [
+    line(4, -50, 4, 50, { stroke: i.c, width: 5 }),
+    path(
+      'M-46 -14C-40 -34 -28 -40 -20 -38L-16 -46L-12 -36C2 -26 8 -8 24 -10C38 -12 46 0 42 16C40 8 36 6 32 8C32 16 26 20 34 34L24 38L16 20C4 24 -6 24 -12 20L-28 36L-34 30L-20 12C-24 0 -22 -8 -26 -14C-32 -14 -38 -8 -44 -8Z',
+      {
+        fill: i.p,
+      },
+    ),
+    path('M-12 -36C-4 -30 0 -20 6 -14L-6 -8C-10 -18 -14 -26 -16 -32Z', { fill: i.a }),
+    path('M-6 -10L16 -10C16 6 -4 8 -6 -10Z', { fill: i.b }),
+    circle(-28, -26, 2.8, { fill: i.k }),
+  ],
+  popcorn: (i) => [
+    path('M-30 -14L30 -14L22 48L-22 48Z', { fill: i.p }),
+    path('M-30 -14L-18 -14L-14 48L-22 48ZM-6 -14L6 -14L4 48L-4 48ZM18 -14L30 -14L22 48L14 48Z', {
+      fill: i.a,
+    }),
+    ...[
+      [-22, -20],
+      [-8, -26],
+      [8, -24],
+      [22, -20],
+      [-14, -36],
+      [2, -40],
+      [16, -35],
+    ].map(([x, y], n) => circle(x!, y!, 10, { fill: n % 3 ? mix(i.c, i.p, 0.7) : i.c })),
+  ],
+  jackBox: (i) => [
+    path('M-32 10L32 10L32 50L-32 50Z', { fill: i.b }),
+    charm('star', 0, 30, 28, { fill: i.c }),
+    path('M-32 10L-44 -10L20 -10L32 10Z', { fill: mix(i.b, i.k, 0.35) }),
+    path('M-4 8L8 2L-8 -4L8 -10L-6 -16', { stroke: i.k, width: 4, join: 'round' }),
+    circle(0, -26, 14, { fill: i.p }),
+    path('M-14 -30C-20 -48 -2 -46 0 -38C2 -46 20 -48 14 -30Z', { fill: i.a }),
+    circle(-16, -46, 4, { fill: i.c }),
+    circle(16, -46, 4, { fill: i.c }),
+    path('M-7 -30L-3 -26M-3 -30L-7 -26M3 -30L7 -26M7 -30L3 -26', { stroke: i.k, width: 2 }),
+    circle(0, -23, 3.4, { fill: i.a }),
+    path('M-7 -18Q0 -12 7 -18', { stroke: i.k, width: 2.2, cap: 'round' }),
+  ],
+  firework: (i) => [
+    ...Array.from({ length: 12 }, (_, n) => {
+      const [x0, y0] = at(12, n, 14);
+      const [x1, y1] = at(12, n, n % 2 ? 34 : 46);
+      return line(x0, y0, x1, y1, { stroke: n % 2 ? i.c : i.a, width: 5, cap: 'round' });
+    }),
+    ...Array.from({ length: 6 }, (_, n) => {
+      const [x, y] = at(6, n, 44, Math.PI / 12);
+      return circle(x, y, 3.6, { fill: i.p });
+    }),
+    circle(0, 0, 7, { fill: i.p }),
+  ],
+  jellyfish: (i) => [
+    ...[-22, -8, 8, 22].map((x, n) =>
+      path(`M${x} 2C${x - 10} 16 ${x + 10} 26 ${x} ${40 + (n % 2) * 9}`, {
+        stroke: n % 2 ? i.b : i.a,
+        width: 4,
+        cap: 'round',
+      }),
+    ),
+    path(
+      'M-38 4C-40 -58 40 -58 38 4Q30 12 25 4Q19 12 13 4Q6 12 0 4Q-6 12 -13 4Q-19 12 -25 4Q-30 12 -38 4Z',
+      { fill: i.a },
+    ),
+    path('M-26 -10C-26 -26 -18 -34 -8 -37', { stroke: i.p, width: 4, cap: 'round' }),
+    circle(-10, -10, 3, { fill: i.k }),
+    circle(10, -10, 3, { fill: i.k }),
+  ],
+  shell: (i) => [
+    path(
+      'M0 42C-34 34 -52 4 -44 -14C-38 -26 -30 -24 -28 -28C-20 -46 -10 -36 0 -44C10 -36 20 -46 28 -28C30 -24 38 -26 44 -14C52 4 34 34 0 42Z',
+      {
+        fill: i.a,
+      },
+    ),
+    path('M0 38L0 -34M-4 36L-22 -28M4 36L22 -28M-8 34L-38 -10M8 34L38 -10', {
+      stroke: i.p,
+      width: 3,
+    }),
+    path('M-14 34L14 34L10 48L-10 48Z', { fill: mix(i.a, i.k, 0.3) }),
+  ],
+  coral: (i) => [
+    path(
+      'M0 50L0 8M0 28C-22 24 -26 6 -26 -10M-26 6C-40 4 -42 -8 -42 -20M0 16C20 12 24 -6 22 -24M22 -6C36 -8 40 -20 40 -32M0 10C-4 -10 4 -26 -4 -44',
+      {
+        stroke: i.a,
+        width: 9,
+        cap: 'round',
+      },
+    ),
+    ...[
+      [-26, -14],
+      [-42, -24],
+      [22, -28],
+      [40, -36],
+      [-4, -46],
+    ].map(([x, y]) => circle(x!, y!, 5, { fill: i.p })),
+  ],
+  bubbles: (i) => [
+    ...[
+      [-14, 12, 28],
+      [22, -20, 20],
+      [-22, -34, 12],
+      [30, 24, 10],
+    ].flatMap(([x, y, q]) => [
+      circle(x!, y!, q!, { fill: mix(i.p, i.b, 0.3) }),
+      circle(x!, y!, q!, { stroke: i.b, width: 3 }),
+      circle(x! - q! * 0.35, y! - q! * 0.35, q! * 0.2, { fill: i.p }),
+    ]),
+  ],
+  anglerfish: (i) => [
+    path('M-10 -22C-14 -44 -38 -48 -42 -34', { stroke: i.k, width: 3 }),
+    circle(-42, -28, 8, { fill: i.c }),
+    path('M34 2L50 -16L46 6L50 26Z', { fill: i.b }),
+    path('M-44 4C-34 -28 26 -32 38 4C28 40 -20 44 -36 26L-14 16Z', { fill: i.b }),
+    path('M-44 4L-34 12L-34 4L-24 14L-24 6L-14 16L-22 18L-24 26L-28 18L-32 26Z', { fill: i.p }),
+    circle(-10, -8, 7, { fill: i.p }),
+    circle(-11, -8, 3, { fill: i.k }),
+    path('M10 4C20 0 22 12 12 14', { stroke: i.k, width: 3 }),
+  ],
+  bottle: (i) => [
+    path(
+      'M-9 -34L9 -34L9 -18C22 -12 24 0 24 12L24 40C24 48 -24 48 -24 40L-24 12C-24 0 -22 -12 -9 -18Z',
+      {
+        fill: mix(i.b, i.p, 0.45),
+      },
+    ),
+    rect(-8, -48, 16, 16, { fill: i.c, radius: 3 }),
+    path('M-14 8L12 2L16 30L-10 36Z', { fill: i.p }),
+    path('M-8 14L8 10M-6 22L10 18', { stroke: i.k, width: 2.4 }),
+    path('M-18 8L-18 34', { stroke: i.p, width: 3, cap: 'round' }),
+  ],
+  syringe: (i) => [
+    {
+      type: 'group',
+      x: 0,
+      y: 0,
+      rotate: 45,
+      items: [
+        rect(-13, -26, 26, 48, { fill: i.p, radius: 3 }),
+        rect(-13, -4, 26, 26, { fill: i.a }),
+        path('M-13 -14L-4 -14M-13 -4L-2 -4M-13 6L-4 6', { stroke: i.k, width: 2.4 }),
+        rect(-3, -48, 6, 24, { fill: i.b }),
+        rect(-14, -52, 28, 6, { fill: i.b, radius: 2 }),
+        rect(-18, -29, 36, 6, { fill: i.b, radius: 2 }),
+        rect(-6, 22, 12, 8, { fill: i.b }),
+        line(0, 30, 0, 54, { stroke: i.k, width: 2.6 }),
+      ],
+    },
+  ],
+  pills: (i) => [
+    {
+      type: 'group',
+      x: -10,
+      y: -12,
+      rotate: -35,
+      items: [
+        path('M-34 -13L0 -13L0 13L-34 13C-50 13 -50 -13 -34 -13Z', { fill: i.a }),
+        path('M34 -13L0 -13L0 13L34 13C50 13 50 -13 34 -13Z', { fill: i.p }),
+        path('M-34 -6L-8 -6', { stroke: i.p, width: 3, cap: 'round' }),
+      ],
+    },
+    circle(24, 28, 17, { fill: i.b }),
+    line(14, 28, 34, 28, { stroke: i.p, width: 3 }),
+    circle(-26, 34, 11, { fill: i.c }),
+  ],
+  hospitalBed: (i) => [
+    path('M-46 -28L-46 38M46 -12L46 38', { stroke: i.k, width: 5, cap: 'round' }),
+    rect(-46, 10, 92, 9, { fill: i.k }),
+    path('M-44 -6C-44 -16 -18 -16 -18 -6L-18 10L-44 10Z', { fill: i.p }),
+    path('M-18 -4C4 -12 30 -8 44 0L44 12L-18 12Z', { fill: i.b }),
+    path('M-18 -4L-10 12M-4 -8L4 12', { stroke: i.p, width: 3 }),
+    circle(-46, 42, 5, { fill: i.a }),
+    circle(46, 42, 5, { fill: i.a }),
+  ],
+  drip: (i) => [
+    path('M20 -48L20 44M4 46L36 46M20 -46L-14 -46', { stroke: i.k, width: 4, cap: 'round' }),
+    path('M-28 -42L0 -42L0 -14C0 -4 -28 -4 -28 -14Z', { fill: i.p }),
+    path('M-28 -28L0 -28L0 -14C0 -4 -28 -4 -28 -14Z', { fill: i.a }),
+    path('M-14 -6C-14 16 -30 20 -24 36C-20 46 -8 44 -4 36', {
+      stroke: i.a,
+      width: 3,
+      cap: 'round',
+    }),
+    path('M-14 -39L-14 -30M-18.5 -34.5L-9.5 -34.5', { stroke: i.a, width: 3 }),
+  ],
+  tooth: (i) => [
+    path(
+      'M-34 -34C-20 -48 -8 -34 0 -34C8 -34 20 -48 34 -34C46 -14 30 4 28 22C26 40 16 52 10 34C6 18 -6 18 -10 34C-16 52 -26 40 -28 22C-30 4 -46 -14 -34 -34Z',
+      {
+        fill: i.p,
+      },
+    ),
+    path('M-28 -26C-24 -34 -18 -34 -12 -32', { stroke: i.b, width: 3, cap: 'round' }),
+    circle(-10, -8, 3, { fill: i.k }),
+    circle(10, -8, 3, { fill: i.k }),
+    path('M-8 4Q0 10 8 4', { stroke: i.k, width: 3, cap: 'round' }),
+  ],
+  mummyDoll: (i) => [
+    path('M-20 -34L-26 -48L-10 -42ZM20 -34L26 -48L10 -42Z', { fill: i.p }),
+    circle(0, -22, 23, { fill: i.p }),
+    path('M-16 0L16 0L22 36L-22 36Z', { fill: i.p }),
+    path('M-16 4L-38 18M16 4L38 18M-10 36L-12 48M10 36L12 48', {
+      stroke: i.p,
+      width: 10,
+      cap: 'round',
+    }),
+    path('M-22 -30L20 -36M-23 -20L10 -26M-20 -8L22 -16M-18 12L18 8M-20 24L20 18M-21 33L20 29', {
+      stroke: i.b,
+      width: 2.6,
+    }),
+    circle(-9, -20, 5, { fill: i.k }),
+    path('M6 -24L14 -16M14 -24L6 -16', { stroke: i.a, width: 3.4, cap: 'round' }),
+    path('M4 10C0 4 -8 8 -4 14L4 22L12 14C16 8 8 4 4 10Z', { fill: i.a }),
+  ],
+  thermometer: (i) => [
+    path('M-9 -40C-9 -52 9 -52 9 -40L9 16C24 24 20 48 0 48C-20 48 -24 24 -9 16Z', { fill: i.p }),
+    circle(0, 32, 11, { fill: i.a }),
+    line(0, 32, 0, -16, { stroke: i.a, width: 6, cap: 'round' }),
+    path('M12 -36L22 -36M12 -24L18 -24M12 -12L22 -12M12 0L18 0', { stroke: i.k, width: 3 }),
+  ],
+  desk: (i) => [
+    path('M-46 -10L46 -10L46 0L-46 0Z', { fill: i.c }),
+    path('M-40 0L40 0L40 14L-40 14Z', { fill: mix(i.c, i.k, 0.3) }),
+    path('M-38 14L-38 50M38 14L38 50M-38 40L38 40', { stroke: i.b, width: 5, cap: 'round' }),
+    path(
+      'M-4 -10L-4 -34M-4 -26C-14 -28 -16 -38 -12 -42C-6 -38 -4 -32 -4 -26M-4 -22C6 -24 8 -32 6 -38C0 -34 -4 -30 -4 -22',
+      {
+        stroke: i.b,
+        width: 2.4,
+      },
+    ),
+    circle(-4, -40, 7, { fill: i.a }),
+    path('M-12 -18L4 -18L2 -10L-10 -10Z', { fill: i.p }),
+  ],
+  blackboard: (i) => [
+    rect(-48, -38, 96, 66, { fill: i.c, radius: 3 }),
+    rect(-42, -32, 84, 54, { fill: mix(i.b, i.k, 0.6) }),
+    path('M-32 -18C-26 -26 -18 -12 -12 -20M-32 -4L-8 -4M-32 8L-14 8', {
+      stroke: i.p,
+      width: 3,
+      cap: 'round',
+    }),
+    charm('heart', 18, -8, 28, { stroke: i.a, width: 8 }),
+    path('M2 10L36 -22', { stroke: i.p, width: 3, cap: 'round' }),
+    path('M-36 28L-42 50M36 28L42 50', { stroke: i.c, width: 5 }),
+  ],
+  pencil: (i) => [
+    {
+      type: 'group',
+      x: 0,
+      y: 0,
+      rotate: 35,
+      items: [
+        rect(-10, -30, 20, 58, { fill: i.c }),
+        rect(-3.5, -30, 7, 58, { fill: mix(i.c, i.p, 0.45) }),
+        path('M-10 28L10 28L0 52Z', { fill: i.p }),
+        path('M-4 42L4 42L0 52Z', { fill: i.k }),
+        rect(-10, -38, 20, 9, { fill: i.b }),
+        path('M-10 -38L10 -38L10 -44C10 -52 -10 -52 -10 -44Z', { fill: i.a }),
+      ],
+    },
+  ],
+  backpack: (i) => [
+    path('M-14 -38C-14 -52 14 -52 14 -38', { stroke: i.k, width: 5 }),
+    path('M-32 -14C-32 -48 32 -48 32 -14L34 46L-34 46Z', { fill: i.a }),
+    path('M-32 -16C-20 -2 20 -2 32 -16L32 -8C20 8 -20 8 -32 -8Z', { fill: mix(i.a, i.k, 0.3) }),
+    rect(-20, 14, 40, 24, { fill: mix(i.a, i.p, 0.3), radius: 5 }),
+    rect(-5, -4, 10, 14, { fill: i.c, radius: 2 }),
+    path('M20 14L26 26', { stroke: i.k, width: 2 }),
+    charm('star', 28, 32, 18, { fill: i.c }),
+  ],
+  paperPlane: (i) => [
+    path('M-48 -4L48 -40L12 40L-4 12Z', { fill: i.p }),
+    path('M48 -40L-4 12L-14 38L-16 6Z', { fill: mix(i.p, i.k, 0.25) }),
+    path('M-46 24C-38 30 -30 26 -26 34', { stroke: i.b, width: 3, dash: [4, 5], cap: 'round' }),
+  ],
+  crane: (i) => [
+    path('M-4 14L-48 -10L-22 22Z', { fill: mix(i.a, i.p, 0.35) }),
+    path('M4 14L48 -30L42 -34L50 -38L32 -34L8 0Z', { fill: mix(i.a, i.p, 0.35) }),
+    path('M-14 -48L18 12L-10 20Z', { fill: i.a }),
+    path('M14 -40L22 14L-6 18Z', { fill: mix(i.a, i.k, 0.22) }),
+    path('M-22 22L0 8L24 18L2 36Z', { fill: i.a }),
+  ],
+  planet: (i) => [
+    circle(0, 0, 28, { fill: i.a }),
+    path('M-27 -8C-10 0 12 -2 26 -10M-26 8C-8 16 12 14 26 6', {
+      stroke: mix(i.a, i.p, 0.4),
+      width: 5,
+    }),
+    path('M-26 -10C-52 6 -54 20 -36 20C-10 20 48 -8 48 -20C48 -28 34 -24 24 -18', {
+      stroke: i.c,
+      width: 6,
+      cap: 'round',
+    }),
+    circle(-10, -14, 4, { fill: i.p }),
+  ],
+  rocket: (i) => [
+    path('M-8 30L0 50L8 30Z', { fill: i.c }),
+    path('M-14 10L-32 34L-12 30ZM14 10L32 34L12 30Z', { fill: i.b }),
+    path('M0 -50C18 -34 20 6 12 32L-12 32C-20 6 -18 -34 0 -50Z', { fill: i.p }),
+    path('M0 -50C8 -43 13 -33 15 -22L-15 -22C-13 -33 -8 -43 0 -50Z', { fill: i.a }),
+    circle(0, -4, 9, { fill: i.b }),
+    circle(0, -4, 5, { fill: i.k }),
+  ],
+  ufo: (i) => [
+    path('M-16 12L-34 50L34 50L16 12Z', { fill: mix(i.c, i.p, 0.4), opacity: 0.7 }),
+    path('M-20 -10C-20 -40 20 -40 20 -10Z', { fill: mix(i.p, i.b, 0.3) }),
+    circle(0, -18, 7, { fill: i.b }),
+    path('M-48 2C-48 -14 48 -14 48 2C48 18 -48 18 -48 2Z', { fill: i.a }),
+    ...[-30, -10, 10, 30].map((x) => circle(x, 4, 4, { fill: i.c })),
+  ],
+  moonFace: (i) => [
+    path(
+      'M14 -46C-30 -46 -46 -14 -40 12C-34 40 -4 52 22 40C-2 34 -14 18 -12 8L-22 0L-10 -6C-10 -26 0 -40 14 -46Z',
+      {
+        fill: i.c,
+      },
+    ),
+    path('M-28 -12C-24 -16 -20 -16 -17 -12', { stroke: i.k, width: 3, cap: 'round' }),
+    path('M-22 16C-18 20 -14 20 -11 17', { stroke: i.k, width: 3, cap: 'round' }),
+    charm('star', 28, -4, 26, { fill: i.p }),
+    line(28, -50, 28, -16, { stroke: i.k, width: 1.8 }),
+  ],
+  sunFace: (i) => [
+    path(polygon(star(0, 0, 49, 12, 0.7)), { fill: i.c }),
+    circle(0, 0, 29, { fill: mix(i.c, i.p, 0.45) }),
+    path('M-14 -6C-10 -11 -6 -11 -3 -6M3 -6C6 -11 10 -11 14 -6M-9 10C-4 15 4 15 9 10', {
+      stroke: i.k,
+      width: 3,
+      cap: 'round',
+    }),
+    circle(-16, 5, 4, { fill: i.a }),
+    circle(16, 5, 4, { fill: i.a }),
+  ],
+  cloudRain: (i) => [
+    path(
+      'M-34 10C-50 8 -48 -14 -30 -14C-28 -38 4 -42 12 -22C28 -32 46 -16 38 -2C46 6 38 12 30 10Z',
+      { fill: i.p },
+    ),
+    path('M-24 20L-28 32M-6 20L-10 32M12 20L8 32M30 20L26 32M-16 36L-20 48M4 36L0 48M22 36L18 48', {
+      stroke: i.b,
+      width: 4,
+      cap: 'round',
+    }),
+  ],
+  mouth: (i) => [
+    path('M-48 -4C-30 -30 -12 -24 0 -16C12 -24 30 -30 48 -4C30 34 -30 34 -48 -4Z', { fill: i.a }),
+    path('M-38 -3C-20 -12 20 -12 38 -3C22 20 -22 20 -38 -3Z', { fill: i.k }),
+    path('M-34 -4L-28 5L-21 -8L-14 6L-7 -9L0 6L7 -9L14 6L21 -8L28 5L34 -4C20 -12 -20 -12 -34 -4Z', {
+      fill: i.p,
+    }),
+  ],
+  brokenHeart: (i) => [
+    path('M0 44C-34 18 -50 -2 -46 -22C-40 -44 -10 -44 0 -22L-8 -8L6 4L-6 18Z', { fill: i.a }),
+    path('M4 44C36 18 50 -2 46 -22C40 -44 14 -44 5 -24L-2 -9L12 4L1 18Z', {
+      fill: mix(i.a, i.k, 0.25),
+    }),
+    path('M-34 -20C-32 -28 -26 -31 -20 -31', { stroke: i.p, width: 4, cap: 'round' }),
+    path('M-22 -4L-14 2M-26 4L-18 10', { stroke: i.p, width: 2.6, cap: 'round' }),
+  ],
+  umbrella: (i) => [
+    path('M0 -40L0 36C0 48 16 48 16 38', { stroke: i.k, width: 4, cap: 'round' }),
+    path(
+      'M-46 4C-44 -30 -20 -42 0 -42C20 -42 44 -30 46 4Q38 -6 31 4Q23 -6 15 4Q8 -6 0 4Q-8 -6 -15 4Q-23 -6 -31 4Q-38 -6 -46 4Z',
+      {
+        fill: i.a,
+      },
+    ),
+    path('M0 -42C-14 -30 -16 -12 -15 4Q-8 -6 0 4Q8 -6 15 4C16 -12 14 -30 0 -42Z', { fill: i.p }),
+    line(0, -50, 0, -40, { stroke: i.k, width: 4, cap: 'round' }),
+  ],
+  telephone: (i) => [
+    path('M-28 -8L28 -8L40 40L-40 40Z', { fill: i.a }),
+    circle(0, 16, 17, { fill: i.p }),
+    ...Array.from({ length: 9 }, (_, n) => {
+      const [x, y] = at(10, n, 11.5);
+      return circle(x, y + 16, 2.4, { fill: i.k });
+    }),
+    path(
+      'M-46 -14C-46 -42 46 -42 46 -14L30 -10C28 -22 24 -24 18 -24L-18 -24C-24 -24 -28 -22 -30 -10Z',
+      { fill: i.k },
+    ),
+    path('M38 36C52 40 46 50 34 48', { stroke: i.k, width: 3 }),
+  ],
+  spool: (i) => [
+    rect(-26, -40, 52, 11, { fill: i.c, radius: 3 }),
+    rect(-26, 24, 52, 11, { fill: i.c, radius: 3 }),
+    rect(-18, -29, 36, 53, { fill: i.a }),
+    path('M-18 -20L18 -26M-18 -10L18 -16M-18 0L18 -6M-18 10L18 4M-18 20L18 14', {
+      stroke: mix(i.a, i.p, 0.45),
+      width: 2.4,
+    }),
+    path('M18 18C40 22 26 42 44 46', { stroke: i.a, width: 2.6 }),
+    line(46, -46, 34, 30, { stroke: i.k, width: 3, cap: 'round' }),
+  ],
+  safetyPin: (i) => [
+    path('M-36 20C-50 20 -50 2 -36 2L30 2', { stroke: i.k, width: 4, cap: 'round' }),
+    path('M-36 20L-10 20L34 -16', { stroke: i.k, width: 4, cap: 'round' }),
+    circle(-39, 11, 5, { stroke: i.k, width: 3 }),
+    path('M26 -26C46 -30 52 6 34 10L24 8L30 -4Z', { fill: i.c }),
+    charm('drop', 4, 32, 18, { fill: i.a }),
+  ],
+  cat: (i) => [
+    path('M20 40C46 40 48 10 36 0', { stroke: i.k, width: 7, cap: 'round' }),
+    path('M-28 46C-34 20 -26 6 -16 0L14 0C26 10 30 28 26 46Z', { fill: i.k }),
+    path('M-30 -44L-14 -34L6 -34L22 -44C24 -20 18 2 -4 2C-26 2 -32 -20 -30 -44Z', { fill: i.k }),
+    circle(-13, -17, 6, { fill: i.c }),
+    circle(6, -17, 6, { fill: i.c }),
+    path('M-13 -22L-13 -12M6 -22L6 -12', { stroke: i.k, width: 2.4 }),
+    path('M-6 -9L-1 -9L-3.5 -6Z', { fill: i.a }),
+    path('M-18 4L10 4', { stroke: i.a, width: 5, cap: 'round' }),
+    circle(-4, 9, 4, { fill: i.c }),
+  ],
+  rabbit: (i) => [
+    path('M-16 -14C-28 -50 -14 -56 -4 -18ZM16 -14C28 -50 14 -56 4 -18Z', { fill: i.p }),
+    path('M-14 -20C-20 -42 -12 -44 -7 -20ZM14 -20C20 -42 12 -44 7 -20Z', { fill: i.a }),
+    circle(0, -4, 19, { fill: i.p }),
+    path('M-18 46C-22 24 -14 12 0 12C14 12 22 24 18 46Z', { fill: i.b }),
+    circle(-7, -6, 3, { fill: i.k }),
+    circle(7, -6, 3, { fill: i.k }),
+    path('M-3 2L3 2L0 5ZM0 5L0 9', { fill: i.a, stroke: i.a, width: 1.4 }),
+    path('M0 16L-12 10L-12 24ZM0 16L12 10L12 24Z', { fill: i.a }),
+    circle(22, 32, 11, { fill: i.c }),
+    path('M22 32L22 25M22 32L27 34', { stroke: i.k, width: 2, cap: 'round' }),
+  ],
+  door: (i) => [
+    path('M-30 50L-30 -20C-30 -56 30 -56 30 -20L30 50Z', { fill: i.c }),
+    path('M-22 50L-22 -18C-22 -44 22 -44 22 -18L22 50Z', { fill: i.k }),
+    path('M-22 50L-22 -18C-22 -32 -10 -39 0 -38L6 42Z', { fill: i.a }),
+    path('M-16 -16L-3 -18L-1 8L-16 12Z', { stroke: i.p, width: 2.4 }),
+    circle(-1, 18, 3.4, { fill: i.c }),
+    circle(14, -4, 3, { fill: i.p }),
+    circle(14, 6, 2, { fill: i.p }),
+  ],
+  window: (i) => [
+    path('M-32 44L-32 -14C-32 -54 32 -54 32 -14L32 44Z', { fill: i.c }),
+    path('M-24 36L-24 -14C-24 -44 24 -44 24 -14L24 36Z', { fill: i.b }),
+    path('M0 -40L0 36M-24 -10L24 -10M-24 14L24 14', { stroke: i.c, width: 5 }),
+    circle(12, -22, 7, { fill: i.p }),
+    rect(-38, 40, 76, 9, { fill: mix(i.c, i.k, 0.25) }),
+  ],
+  mirror: (i) => [
+    path('M-10 30L10 30L16 50L-16 50Z', { fill: i.c }),
+    path(
+      'M0 -50C30 -50 36 -26 32 -6C28 20 14 34 0 34C-14 34 -28 20 -32 -6C-36 -26 -30 -50 0 -50Z',
+      { fill: i.c },
+    ),
+    path(
+      'M0 -42C22 -42 28 -24 25 -7C21 14 11 26 0 26C-11 26 -21 14 -25 -7C-28 -24 -22 -42 0 -42Z',
+      { fill: mix(i.p, i.b, 0.35) },
+    ),
+    path('M-8 -42L4 -14L-6 -4L10 25', { stroke: i.k, width: 2.6, join: 'round' }),
+    path('M4 -14L25 -16M-6 -4L-24 2', { stroke: i.k, width: 2 }),
+    circle(0, -48, 6, { fill: i.a }),
+  ],
+  stairs: (i) => [
+    path('M-48 48L-48 30L-24 30L-24 10L0 10L0 -10L24 -10L24 -30L48 -30L48 48Z', { fill: i.b }),
+    path('M-48 30L-24 30M-24 10L0 10M0 -10L24 -10M24 -30L48 -30', { stroke: i.p, width: 6 }),
+    path('M-46 12L-46 0M-22 -8L-22 -20M2 -28L2 -40M26 -48L26 -36M-46 0L26 -48', {
+      stroke: i.k,
+      width: 3,
+    }),
+  ],
+  lampPost: (i) => [
+    line(0, 46, 0, -18, { stroke: i.k, width: 5 }),
+    path('M-14 50L14 50L8 42L-8 42Z', { fill: i.k }),
+    path('M-14 -40L14 -40L9 -16L-9 -16Z', { fill: i.c }),
+    path('M-18 -40L0 -52L18 -40Z', { fill: i.k }),
+    path('M-12 -8L12 -8', { stroke: i.k, width: 4, cap: 'round' }),
+    path('M-32 -30L-22 -30M32 -30L22 -30M-28 -44L-20 -40M28 -44L20 -40', {
+      stroke: i.c,
+      width: 3,
+      cap: 'round',
+    }),
+  ],
+  train: (i) => [
+    path('M-44 -6L10 -6L10 28L-44 28Z', { fill: i.a }),
+    path('M8 -34L44 -34L44 28L8 28Z', { fill: i.b }),
+    rect(16, -24, 20, 18, { fill: i.p }),
+    path('M4 -42L48 -42L48 -34L4 -34Z', { fill: i.k }),
+    path('M-36 -6L-38 -26L-22 -26L-24 -6Z', { fill: i.k }),
+    path('M-34 -34C-42 -40 -34 -50 -26 -46C-22 -54 -8 -50 -10 -42', {
+      stroke: i.p,
+      width: 4,
+      cap: 'round',
+    }),
+    ...[-32, -10, 14, 36].flatMap((x) => [
+      circle(x, 34, 11, { fill: i.k }),
+      circle(x, 34, 5, { fill: i.c }),
+    ]),
+  ],
+  threadBird: (i) => [
+    path('M-40 6C-30 -30 10 -34 22 -12L44 -16L26 0C24 24 -6 34 -40 6Z', { fill: i.b }),
+    path('M-12 -8C4 -14 12 0 4 12C-6 14 -14 6 -12 -8Z', { fill: i.c }),
+    circle(12, -12, 3.4, { fill: i.k }),
+    path('M-40 6L-50 22L-28 14Z', { fill: i.a }),
+    path('M-8 22L-10 38M2 22L2 38M-16 38L-6 38M-4 38L8 38', {
+      stroke: i.k,
+      width: 2.6,
+      cap: 'round',
+    }),
+  ],
+  wingedShoe: (i) => [
+    path('M-20 -30L4 -30C4 -10 12 4 30 8C44 12 46 24 44 32L-22 32Z', { fill: i.a }),
+    path('M-22 32L44 32L44 40L-22 40Z', { fill: i.k }),
+    path('M4 -14L14 -18M8 -4L18 -10', { stroke: i.p, width: 3, cap: 'round' }),
+    path('M-14 -4C-30 -4 -46 -18 -48 -38C-38 -32 -26 -30 -14 -20Z', { fill: i.p }),
+    path('M-18 -10C-28 -12 -36 -20 -40 -28', { stroke: i.b, width: 2.4 }),
+  ],
+  fish: cut('fish', 'b'),
+  octopus: cut('octopus', 'a'),
+  anchor: cut('anchor', 'k'),
+  ship: cut('ship', 'c'),
+  raven: cut('raven', 'k'),
+  snake: cut('snake', 'b'),
+  tree: cut('tree', 'b'),
+  feather: cut('feather', 'p'),
+  sword: cut('sword', 'c'),
+  scales: cut('scales', 'c'),
+  chalice: cut('chalice', 'c'),
+  comet: cut('comet', 'c'),
+  lightning: cut('lightning', 'c'),
+  flame: cut('flame', 'a'),
 } satisfies Record<string, Draw>;
 /** 剪紙的種類 */
 export type PropId = keyof typeof PROPS;

@@ -2,23 +2,14 @@
 import { ClipboardCopy } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { copyText } from '@/core/files';
-import { charmOptions } from '@/core/vector/charms';
+import { charmOptions, METAL_LABEL, METALS } from '@/core/vector/charms';
 import { Button, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { useToast } from '@/ui/Toast';
 import { gemPicture, stagesPicture } from './art';
-import { BACKS, CUTS, FRAMES, METALS, stageLevels, tool } from './model';
-import {
-  BACK_LABEL,
-  CUT_LABEL,
-  ccfoliaGem,
-  FRAME_LABEL,
-  faceLabel,
-  gaugeName,
-  METAL_LABEL,
-  S,
-} from './strings';
+import { BACKS, CUTS, FRAMES, stageLevels, tool } from './model';
+import { BACK_LABEL, CUT_LABEL, ccfoliaGem, FRAME_LABEL, faceLabel, gaugeName, S } from './strings';
 
 const F = createDocFields(tool);
 

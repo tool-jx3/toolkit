@@ -1,13 +1,11 @@
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
-import { CHARM_IDS, type CharmId } from '@/core/vector/charms';
+import { CHARM_IDS, type CharmId, METALS, type Metal } from '@/core/vector/charms';
 
 export const TOOL_ID = 'magic-gem';
 export const CUTS = ['egg', 'round', 'heart', 'star', 'drop', 'diamond', 'hex'] as const;
 export type Cut = (typeof CUTS)[number];
 export const FRAMES = ['ring', 'wings', 'crown', 'claw', 'ribbon', 'vine'] as const;
 export type FrameId = (typeof FRAMES)[number];
-export const METALS = ['gold', 'silver', 'rose', 'black'] as const;
-export type Metal = (typeof METALS)[number];
 export interface GemDoc {
   name: string;
   cut: Cut;

@@ -332,6 +332,12 @@
 | `witch-barrier` | 魔女結界 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
 | `anime-title` | 動畫標題卡 | （本站原創） | —（新收錄，沒有舊版） |
+| `finisher` | 必殺技演出 | （本站原創） | —（新收錄，沒有舊版） |
+| `mascot-maker` | 契約吉祥物 | （本站原創） | —（新收錄，沒有舊版） |
+| `magic-wand` | 魔杖與變身道具 | （本站原創） | —（新收錄，沒有舊版） |
+| `magic-outfit` | 魔法少女服裝 | （本站原創） | —（新收錄，沒有舊版） |
+| `loop-timeline` | 輪迴時間線 | （本站原創） | —（新收錄，沒有舊版） |
+| `toy-box` | 變身玩具包裝 | （本站原創） | —（新收錄，沒有舊版） |
 | `prescript-pager` | 指令呼叫器 | [Kritzkingvoid/Prescripts](https://github.com/Kritzkingvoid/Prescripts)（未授權；只參考功能，指令、圖與聲音本站自己做） | —（新收錄，沒有舊版） |
 | `coin-clash` | 硬幣拼點 | [SyxP/LimComClashCalc](https://github.com/SyxP/LimComClashCalc)（MIT）、[dhnam/limbusclashcalc_web](https://github.com/dhnam/limbusclashcalc_web)（程式 Unlicense；圖不沿用） | —（新收錄，沒有舊版） |
 | `anomaly-file` | 收容檔案 | （本站原創） | —（新收錄，沒有舊版） |
@@ -546,6 +552,7 @@
 魔法少女題材的新工具（2026-12-23，使用者說「增加跟魔法少女有關的工具」）6 個，程式都用本站的共用元件寫：
 
 - `henshin`、`magic-gem`、`magical-girl`、`witch-barrier`、`witch-file`、`anime-title`：本站自己的構想，沒有參考特定的原作；人物、魔女、剪紙、文字與範例都是本站做的，沒有使用任何作品的角色或圖片。`witch-barrier`、`witch-file`、`anime-title` 會寫魔女文字，字形的設計出自《魔法少女小圓》，說明同上面的 `glyph-maker`。
+- 第二批（同一天，使用者說「都做」）`finisher`、`mascot-maker`、`magic-wand`、`magic-outfit`、`loop-timeline`、`toy-box`：一樣是本站自己的構想與圖案，沒有使用任何作品的角色、圖片或商標。
 
 《Limbus Company》相關的一批（2026-12-23，使用者問有什麼相關的工具可以加入，看過建議後說「都要」）。本站不是 Project Moon 的官方工具；沒有使用遊戲的圖片、標誌、字型、聲音與文字，也不附遊戲資料：
 

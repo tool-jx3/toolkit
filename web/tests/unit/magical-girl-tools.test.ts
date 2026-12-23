@@ -1,7 +1,7 @@
 /** 2026-12-23 魔法少女題材的六個工具：讀回來一模一樣、壞資料不會壞、畫出來的圖沒有 NaN、各自的規則 */
 import { describe, expect, it } from 'vitest';
 import type { Picture } from '@/core/vector';
-import { CHARM_IDS, charm } from '@/core/vector/charms';
+import { CHARM_IDS, charm, METALS } from '@/core/vector/charms';
 import { HAIRS, heroine, WEAPONS } from '@/core/vector/heroine';
 import { PROP_IDS, propShapes } from '@/core/vector/papercuts';
 import { witchGlyph } from '@/core/vector/witchGlyphs';
@@ -16,7 +16,7 @@ import * as girlArt from '@/tools/magical-girl/art';
 import * as girl from '@/tools/magical-girl/model';
 import { ccfoliaGirl, girlText, teamText } from '@/tools/magical-girl/strings';
 import * as barrier from '@/tools/witch-barrier/model';
-import { THEME_PROPS } from '@/tools/witch-barrier/props';
+import { PROP_GROUPS, placed, THEME_PROPS } from '@/tools/witch-barrier/props';
 import * as witchArt from '@/tools/witch-file/art';
 import * as witch from '@/tools/witch-file/model';
 import { witchText } from '@/tools/witch-file/strings';
@@ -93,7 +93,7 @@ const PICTURES: [string, () => Picture[]][] = [
           return [0, 45, 100].map((level) => gemArt.gemPicture(d, level));
         }),
       ).concat(
-        gem.METALS.map((metal) => gemArt.stagesPicture({ ...gem.initialDoc(), metal, stages: 11 })),
+        METALS.map((metal) => gemArt.stagesPicture({ ...gem.initialDoc(), metal, stages: 11 })),
       ),
   ],
   [
@@ -290,6 +290,28 @@ describe('witch-barrier 的主題', () => {
         for (const id of list) expect(PROP_IDS).toContain(id);
       }
     }
+  });
+  it('每一種剪紙都登記了名字、類別與位置，名字不重複', () => {
+    const all = PROP_GROUPS.flatMap((g) => g.items);
+    expect(all.map((q) => q.id).sort()).toEqual([...PROP_IDS].sort());
+    expect(new Set(all.map((q) => q.label)).size).toBe(all.length);
+    for (const q of all) {
+      expect(q.places.length, q.id).toBeGreaterThan(0);
+      expect(q.places.every(Boolean), q.id).toBe(true);
+    }
+  });
+  it('自己挑：適合的放到適合的位置；沒有適合的就用全部的填', () => {
+    const p = placed(['eye', 'chandelier', 'tent']);
+    expect([p.stand, p.hang, p.float]).toEqual([['tent'], ['chandelier'], ['eye']]);
+    expect(placed(['eye']).stand).toEqual(['eye']);
+    expect(placed([]).hang).toEqual([]);
+  });
+  it('存檔裡認不得的元素丟掉；花紋紙不會變成空的；舊的存檔用全部的花紋', () => {
+    const d = barrier.normalize({ props: ['tent', 'x', 'eye', 'eye'], papers: ['x'], doodles: [] });
+    expect(d.props).toEqual(['eye', 'tent']);
+    expect(d.papers).toEqual([...barrier.PAPERS]);
+    expect(d.doodles).toEqual([]);
+    expect(barrier.normalize({ theme: 'clock' }).source).toBe('theme');
   });
 });
 

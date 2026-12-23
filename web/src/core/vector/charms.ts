@@ -185,3 +185,19 @@ export function frill(pts: readonly [Pt, Pt], n: number, depth: number): string 
   }
   return `${d}Z`;
 }
+
+/** 首飾與道具的金屬（變身寶石、魔杖與變身道具、變身玩具包裝） */
+export const METALS = ['gold', 'silver', 'rose', 'black'] as const;
+export type Metal = (typeof METALS)[number];
+export const METAL_LABEL: Record<Metal, string> = {
+  gold: '金',
+  silver: '銀',
+  rose: '玫瑰金',
+  black: '黑鐵',
+};
+export const METAL_TONE: Record<Metal, { deep: string; mid: string; light: string }> = {
+  gold: { deep: '#7a4a12', mid: '#dba636', light: '#fff0b0' },
+  silver: { deep: '#4a5364', mid: '#b9c3d3', light: '#ffffff' },
+  rose: { deep: '#7a3a3a', mid: '#e0998c', light: '#ffe6dc' },
+  black: { deep: '#0d0c12', mid: '#3b3945', light: '#9a97ab' },
+};
