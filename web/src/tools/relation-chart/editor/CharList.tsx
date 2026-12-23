@@ -64,7 +64,7 @@ function Row({
       {handle ? <DragHandle title={S.chars.dragTip} /> : null}
       <CharThumb ctx={ctx} c={c} href={href} size={26} />
       {lv ? (
-        <span className="shrink-0 rounded-sm bg-surface-3 px-1 text-[10px] font-semibold tabular-nums text-muted">
+        <span className="shrink-0 rounded-sm bg-surface-3 px-1 text-[11px] font-semibold tabular-nums text-muted">
           {S.chars.level(lv)}
         </span>
       ) : null}

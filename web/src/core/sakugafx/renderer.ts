@@ -2,6 +2,7 @@
  * WebGL2 的上色器：把 Scene 的圖層畫成一張透明的圖。先用兩倍大小畫，再縮小，邊緣才平滑。
  * 整頁共用一個（瀏覽器同時能開的 WebGL 不多）；畫好的畫布要馬上用 drawImage 拿走。
  */
+import { FLAME_FRAG } from './flameShader';
 import type { Layer } from './scene';
 import {
   BLOB_VERT,
@@ -61,7 +62,7 @@ export class SakugaRenderer {
   readonly #gl: WebGL2RenderingContext;
   readonly #float: boolean;
   readonly #programs: Record<
-    'lump' | 'liquid' | 'lumpShade' | 'liquidShade' | 'ink' | 'wipe' | 'blur' | 'post',
+    'lump' | 'liquid' | 'lumpShade' | 'liquidShade' | 'ink' | 'wipe' | 'flame' | 'blur' | 'post',
     Program
   >;
   readonly #full: WebGLVertexArrayObject;
@@ -89,6 +90,7 @@ export class SakugaRenderer {
       liquidShade: this.#program(FULL_VERT, LIQUID_SHADE),
       ink: this.#program(INK_VERT, INK_FRAG),
       wipe: this.#program(FULL_VERT, WIPE_FRAG),
+      flame: this.#program(FULL_VERT, FLAME_FRAG),
       blur: this.#program(FULL_VERT, BLUR_FRAG),
       post: this.#program(FULL_VERT, POST_FRAG),
     };
@@ -249,10 +251,10 @@ export class SakugaRenderer {
   #layer(layer: Layer, t: Targets, common: Record<string, Uniform>): void {
     const gl = this.#gl;
     const P = this.#programs;
-    if (layer.kind === 'wipe') {
+    if (layer.kind === 'wipe' || layer.kind === 'flame') {
       this.#into(t.scene);
       this.#over(() => {
-        this.#use(P.wipe, { ...common, ...layer.uniforms });
+        this.#use(P[layer.kind], { ...common, ...layer.uniforms });
         this.#fill();
       });
       return;

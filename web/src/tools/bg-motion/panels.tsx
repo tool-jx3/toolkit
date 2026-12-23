@@ -187,7 +187,7 @@ export function EffectTabs() {
                 stillTime={0.35}
                 renderBadge={(it) =>
                   EFFECTS[it.value].loop ? (
-                    <span className="rounded-sm bg-surface/85 px-1 text-[10px] leading-4 text-muted">
+                    <span className="rounded-sm bg-surface/85 px-1 text-[11px] leading-4 text-muted">
                       {S.loopBadge}
                     </span>
                   ) : null

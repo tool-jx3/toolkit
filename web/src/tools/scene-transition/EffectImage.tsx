@@ -89,7 +89,7 @@ export function EffectImageField() {
             <img
               src={url}
               alt={S.image.alt}
-              className="h-10 w-16 shrink-0 rounded border border-border object-cover"
+              className="h-10 w-16 shrink-0 rounded-sm border border-border object-cover"
               data-testid="st-effect-image-thumb"
             />
           ) : null}

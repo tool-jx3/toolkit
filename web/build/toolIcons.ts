@@ -27,7 +27,7 @@ export function faviconSvg(id?: string): string {
   const icon = id ? toolIcon(id) : Dices;
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
-    '<rect width="32" height="32" rx="7" fill="#6b4a9e"/>' +
+    '<rect width="32" height="32" rx="7" fill="#1d5796"/>' +
     '<g transform="translate(5 5) scale(.9167)" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
     `${inner(icon)}</g></svg>`
   );

@@ -344,7 +344,7 @@ function PickTab() {
         ) : null}
         {picking ? (
           <>
-            <p className="text-sm text-fg-muted" data-testid="barrier-count">
+            <p className="text-sm text-muted" data-testid="barrier-count">
               {count ? `挑了 ${count} 種` : '一種都沒挑，畫面上不會有剪紙。'}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -533,7 +533,7 @@ function OutputTab({
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="匯出哪一層" persistKey="barrier:which">
         <ViewPick label="匯出哪一層" />
-        <p className="m-0 text-sm text-fg-muted">{S.layerNote[view]}</p>
+        <p className="m-0 text-sm text-muted">{S.layerNote[view]}</p>
         <LayerZip playback={playback} name={name} />
       </Section>
       {pending ? (
