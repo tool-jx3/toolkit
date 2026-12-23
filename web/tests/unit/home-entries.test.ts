@@ -14,12 +14,13 @@ import {
 } from '@/home/entries';
 import { toolIcon } from '@/home/icons';
 import { TOOLS } from '@/registry';
+import { SUMMARIES } from '@/summaries';
 
 const live = TOOLS.filter((t) => t.status === 'live');
 
 describe('homeEntries', () => {
   it('正式版：列出已上線的工具（連到 tools/<id>/）、還沒上線的舊版工具與其他網站，不列重寫中的', () => {
-    const list = homeEntries();
+    const list = homeEntries(SUMMARIES);
     for (const t of live) {
       expect(list).toContainEqual(
         expect.objectContaining({ id: t.id, href: `./tools/${t.id}/`, kind: 'live' }),
@@ -38,7 +39,7 @@ describe('homeEntries', () => {
   });
 
   it('開發伺服器：連到原始碼的頁面，也列出重寫中的工具與開發用頁面', () => {
-    const list = homeEntries(true);
+    const list = homeEntries(SUMMARIES, true);
     expect(list).toContainEqual(
       expect.objectContaining({ id: '_gallery', href: './tools/_gallery/', kind: 'next' }),
     );
@@ -49,15 +50,20 @@ describe('homeEntries', () => {
   it('舊版工具的新版上線後，自動換成新版（不重複列）', () => {
     for (const e of LEGACY) {
       if (live.some((t) => t.id === e.id)) {
-        expect(homeEntries().filter((x) => x.id === e.id)).toEqual([
+        expect(homeEntries(SUMMARIES).filter((x) => x.id === e.id)).toEqual([
           expect.objectContaining({ kind: 'live' }),
         ]);
       }
     }
   });
 
+  it('每個工具都有一句說明，也沒有多的', () => {
+    expect(Object.keys(SUMMARIES).sort()).toEqual(TOOLS.map((t) => t.id).sort());
+    for (const [id, text] of Object.entries(SUMMARIES)) expect(text.trim(), id).not.toBe('');
+  });
+
   it('每個工具都有自己的圖示（新增工具時記得在 home/icons.tsx 加上）', () => {
-    for (const e of homeEntries(true)) expect(toolIcon(e.id), e.id).not.toBe(Wrench);
+    for (const e of homeEntries(SUMMARIES, true)) expect(toolIcon(e.id), e.id).not.toBe(Wrench);
   });
 });
 
@@ -91,7 +97,7 @@ describe('sections', () => {
   });
 
   it('正式版的分段涵蓋每一張卡片', () => {
-    const list = homeEntries();
+    const list = homeEntries(SUMMARIES);
     expect(sections(list).flatMap((s) => s.entries)).toHaveLength(list.length);
   });
 });
@@ -136,7 +142,7 @@ describe('inspirations', () => {
   });
 
   it('正式版列出每個已上線工具的靈感來源', () => {
-    const names = inspirations(homeEntries()).map((i) => i.name);
+    const names = inspirations(homeEntries(SUMMARIES)).map((i) => i.name);
     for (const t of live) if (t.inspiration) expect(names).toContain(t.inspiration.name);
   });
 });

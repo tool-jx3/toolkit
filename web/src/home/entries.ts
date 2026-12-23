@@ -49,13 +49,14 @@ export const EXTERNAL: readonly HomeEntry[] = [
 
 /**
  * 首頁要列的工具。
+ * @param summaries 每個工具的一句話說明（`@/summaries`）
  * @param dev 開發伺服器：連到原始碼的頁面（`./tools/<id>/`），並列出重寫中的工具與開發用頁面
  */
-export function homeEntries(dev = false): HomeEntry[] {
+export function homeEntries(summaries: Readonly<Record<string, string>>, dev = false): HomeEntry[] {
   const registry: HomeEntry[] = TOOLS.filter((t) => dev || t.status === 'live').map((t) => ({
     id: t.id,
     name: t.name,
-    summary: t.summary,
+    summary: summaries[t.id] ?? '',
     href: dev ? `./tools/${t.id}/` : `./${outputDir(t)}/`,
     group: t.group,
     kind: t.status,

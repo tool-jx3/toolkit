@@ -10,6 +10,8 @@ export const S = {
     { label: '立繪與效果', description: '圖片、位置、說話效果' },
     { label: '組合與輸出', description: '選人與外觀，複製 CSS' },
   ],
+  intro:
+    '用 Discord 語音跑團直播時，把 Streamkit 的小頭像換成常駐立繪：說話時彈跳、發光、閃爍或張嘴，可附名字標籤，也能讓幾位候選人輪流用同一個席位，產生 OBS 瀏覽器來源的自訂 CSS。',
   stepsLabel: '步驟',
 
   /* ---------- 頁首 ---------- */

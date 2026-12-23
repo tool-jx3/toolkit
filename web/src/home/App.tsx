@@ -18,8 +18,8 @@ import { S } from './strings';
 
 const sectionId = (s: EntrySection) => `group-${s.group ?? 'external'}`;
 
-export function App() {
-  const entries = useMemo(() => homeEntries(import.meta.env.DEV), []);
+export function App({ summaries }: { summaries: Readonly<Record<string, string>> }) {
+  const entries = useMemo(() => homeEntries(summaries, import.meta.env.DEV), [summaries]);
   const [query, setQuery] = useState('');
   const q = useDeferredValue(query.trim());
   const shown = useMemo(() => entries.filter((e) => matchEntry(e, q)), [entries, q]);

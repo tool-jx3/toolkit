@@ -5,8 +5,9 @@
 import { expect, type Page, test } from '@playwright/test';
 import { EXTERNAL, homeEntries, LEGACY, matchEntry } from '../../src/home/entries';
 import { getTool, outputDir, TOOLS } from '../../src/registry';
+import { SUMMARIES } from '../../src/summaries';
 
-const entries = homeEntries();
+const entries = homeEntries(SUMMARIES);
 const live = TOOLS.filter((t) => t.status === 'live');
 
 /** 名稱開頭的卡片（連結的名稱＝名稱＋標記＋說明） */
@@ -29,7 +30,7 @@ test('列出每個已上線的工具、還沒重寫完的舊版工具與其他�
   for (const t of live) {
     const card = page.getByRole('link', { name: startsWith(t.name) });
     await expect(card, t.id).toHaveAttribute('href', `./tools/${t.id}/`);
-    await expect(card).toContainText(t.summary);
+    await expect(card).toContainText(SUMMARIES[t.id] ?? '');
   }
   for (const e of LEGACY.filter((e) => !live.some((t) => t.id === e.id))) {
     const card = page.getByRole('link', { name: startsWith(e.name) });

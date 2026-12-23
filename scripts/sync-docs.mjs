@@ -1,7 +1,7 @@
 /**
  * 從工具清單產生文件裡的工具表與工具數。
  *
- * 名稱、群組、上線狀態、一句話說明、頁尾的靈感來源讀 `web/src/registry.ts`（網站用的單一來源）；只有文件才要的欄位
+ * 名稱、群組、上線狀態、頁尾的靈感來源讀 `web/src/registry.ts`，一句話說明讀 `web/src/summaries.ts`（網站用的單一來源）；只有文件才要的欄位
  * （README 的長說明、授權、舊版的 commit、作者的顯示名稱與順序…）讀 `docs/tools.mjs`。改寫的只有文件裡
  * `<!-- tools:<名稱>:begin… -->` 與 `<!-- tools:<名稱>:end -->` 之間的內容，標記以外的手寫段落不動：
  *
@@ -51,6 +51,7 @@ function fail(errors) {
 }
 
 const { GROUPS, TOOLS } = await load('web/src/registry.ts');
+const { SUMMARIES } = await load('web/src/summaries.ts');
 const data = await load('docs/tools.mjs');
 const {
   SITE_URL,
@@ -175,7 +176,7 @@ function readmeList() {
   const rows = ids.map((id) => {
     const t = liveById.get(id);
     if (t) {
-      return row([`[${cell(t.name, id)}](${toolUrl(id)})`, cell(docs(t).readme ?? t.summary, `${id} 的說明`)]);
+      return row([`[${cell(t.name, id)}](${toolUrl(id)})`, cell(docs(t).readme ?? SUMMARIES[id], `${id} 的說明`)]);
     }
     const e = EXTERNAL_DOCS[id];
     return row([`[${cell(e.name, id)}](${e.url})`, cell(e.readme, `${id} 的說明`)]);

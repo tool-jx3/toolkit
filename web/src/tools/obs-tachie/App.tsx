@@ -6,7 +6,6 @@
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSaveStatus, useUndoRedo } from '@/core/storage';
-import { getTool } from '@/registry';
 import {
   IconButton,
   Notice,
@@ -185,7 +184,7 @@ export function App() {
         <>
           <UsageSection persistKey="obs-tachie">{USAGE}</UsageSection>
           <p className="m-0 px-1 text-sm text-muted" data-testid="intro">
-            {getTool(TOOL_ID)?.summary}
+            {S.intro}
           </p>
           <Stepper aria-label={S.stepsLabel} steps={S.steps} value={step} onValueChange={go} />
           {step === 0 ? <StepUsers /> : null}

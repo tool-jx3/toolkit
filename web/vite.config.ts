@@ -54,7 +54,7 @@ export default defineConfig({
     bundleBudget({
       entries: ENTRIES,
       homeEntry: path.join(srcDir, 'index.html'),
-      /* 2026-12：首頁 427 kB（入口標成沒有副作用以前是 800 kB） */
+      /* 2026-12：首頁 427 kB（入口標成沒有副作用以前是 800 kB）；工具的說明文字另外載（src/summaries.ts），不算在這裡 */
       homeMaxBytes: 500_000,
       /* 2026-12：直播畫面 52 kB（OBS 每切一次場景就重新載入） */
       lightPages: EXTRA_PAGES.map((p) => ({ entry: path.join(srcDir, p), maxBytes: 80_000 })),
