@@ -51,6 +51,7 @@
 [sonata9x](https://github.com/sonata9x) 與
 [visjs](https://github.com/visjs) 與
 [remvze](https://github.com/remvze) 與
+[Piers Cowburn](https://typo.toys/topography) 與
 [deukrezia](https://github.com/deukrezia) 與
 [Sly Flourish](https://github.com/mshea) 與
 [Nuts-ABCd](https://github.com/Nuts-ABCd) 與
@@ -243,6 +244,7 @@
 | `motion-layers` | 動態圖形編排 | [Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（一則介紹 15 個動畫開源庫的貼文；只參考這些庫有哪些功能，程式、圖形與範例都是本站自己做的）；播放 Lottie 檔用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT，從 npm 打包） | —（新收錄，沒有舊版） |
 | `roll20-import` | Roll20 角色卡匯入 | [롤20세팅／탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（CC BY-NC，改自 kibkibe/roll20-api-scripts；只參考功能）、[Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT；角色卡的屬性名稱與預設值） | —（新收錄，沒有舊版） |
 | `pdf-reader` | PDF 分欄閱讀器 | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader)（MIT） | —（新收錄，沒有舊版） |
+| `terrain-block` | 立體地形沙盤 | [Piers Cowburn／Topography](https://typo.toys/topography)（未授權；只參考功能，算法、模型、配色與範本都是本站自己做的） | —（新收錄，沒有舊版） |
 | `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
 | `table-buttons` | 隨機表按鈕產生器 | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做） | —（新收錄，沒有舊版） |
@@ -594,6 +596,8 @@
 `flat-avatar`（扁平風頭像，2026-12-23，使用者貼了一則貼文說「可以加入繪製像是這類型頭像的功能嗎」）：畫風參考 [구르미 的「아스트랄 파티풍 스타트 포인트」](https://x.com/cloudy_1126/status/2135300561276727649)（9 張圖，作者寫明可以自由使用、不可重新散布）——沒有線稿的色塊、大眼睛與直的橢圓瞳孔、網點漸層、貼紙白邊、圓框。原作的圖沒有收進本站，也沒有照著描；所有零件、範例的人物與配色都是本站自己畫的，程式用本站的共用元件寫。
 
 `cute-frame`（可愛相框，2026-12-23，使用者貼了一則素材的貼文）：題材與尺寸參考 [Kawaii Deco LAB 的「かわいい透過PNGフレーム素材」](https://photorom.booth.pm/items/9172675)（[介紹的貼文](https://x.com/st_photo_02/status/2135261805089865993)；付費的 20 張透明相框，可以商用、不可重新散布，加工過的也不行）。只看過公開的示範圖，沒有購買，圖沒有收進本站，也沒有照著描；圖案、邊線、角落、範本與配色都是本站自己畫的，由程式照尺寸排出來。
+
+`terrain-block`（立體地形沙盤，2026-12-23，使用者貼了一則 X 貼文）：功能參考 Piers Cowburn 的 [Topography](https://typo.toys/topography)（未授權）。地形的算法、切層、著色、樹與房子和地標的模型、配色、範本、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
 `toile-maker`（復古花紋桌布，2026-12-23，使用者貼了 [Nythis 的「Vintage Folklore」](https://x.com/Nythis110929/status/2135714542521090134)）：只參考「單色的古典印花布上放一隻有顏色的龍和金色的星星」這個樣子。貼文沒有標示授權，圖沒有收進本站，也沒有照著描。花紋裡的 193 張版畫是另外從公有領域的收藏找的：克里夫蘭美術館、大都會藝術博物館、芝加哥藝術博物館的 Open Access（CC0 1.0）與 Project Gutenberg、Internet Archive 上著作權已經到期的書（Thomas Bewick《A History of British Birds》、John Ashton《Curious Creatures in Zoology》等），剪下來、去掉底、改成四階的灰；逐張的名稱與來源在 [`web/src/core/artlib/print/SOURCES.md`](web/src/core/artlib/print/SOURCES.md)。這些圖也放在全站共用的素材庫。藤蔓、布料的質感、星星、上色、排法都是本站自己寫的。
 
