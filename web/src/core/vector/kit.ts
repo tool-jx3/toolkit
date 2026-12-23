@@ -212,7 +212,7 @@ export const shuffled = <T>(list: readonly T[], r: Random): T[] => {
   }
   return a;
 };
-export { createRandom, type Random };
+export { createRandom, num, type Random };
 
 /** #rrggbb 混色：t＝0 是 a、1 是 b */
 export function mix(a: string, b: string, t: number): string {
@@ -234,3 +234,22 @@ export const lightness = (c: string): number =>
 /** #rrggbb＋透明度 → rgba() */
 export const alpha = (c: string, a: number): string =>
   `rgba(${Number.parseInt(c.slice(1, 3), 16)},${Number.parseInt(c.slice(3, 5), 16)},${Number.parseInt(c.slice(5, 7), 16)},${num(a)})`;
+export interface Bitmap {
+  source: CanvasImageSource;
+  width: number;
+  height: number;
+}
+/** 圖片填滿一塊範圍（超出的從中間裁掉） */
+export function coverImage(img: Bitmap, x: number, y: number, w: number, h: number): Shape {
+  const k = Math.max(w / img.width, h / img.height);
+  const [cw, ch] = [w / k, h / k];
+  return {
+    type: 'image',
+    source: img.source,
+    x,
+    y,
+    w,
+    h,
+    crop: { x: (img.width - cw) / 2, y: (img.height - ch) / 2, w: cw, h: ch },
+  };
+}

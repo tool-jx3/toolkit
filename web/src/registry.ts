@@ -1357,6 +1357,116 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G10',
     status: 'live',
   },
+
+  /* 第十二～十四批（2026-12-23） */
+  {
+    id: 'truth-puzzle',
+    name: '誰在說謊',
+    group: 'G11',
+    status: 'live',
+  },
+  {
+    id: 'hole-letter',
+    name: '挖洞密信',
+    group: 'G11',
+    status: 'live',
+  },
+  {
+    id: 'potion-puzzle',
+    name: '調藥推理',
+    group: 'G11',
+    status: 'live',
+  },
+  {
+    id: 'elevator-panel',
+    name: '電梯面板',
+    group: 'G11',
+    status: 'live',
+  },
+  {
+    id: 'maze-walk',
+    name: '第一人稱迷宮',
+    group: 'G11',
+    status: 'live',
+  },
+  {
+    id: 'jug-puzzle',
+    name: '倒水謎題',
+    group: 'G11',
+    status: 'live',
+  },
+  {
+    id: 'ledger-prop',
+    name: '登記簿與借書卡',
+    group: 'G12',
+    status: 'live',
+  },
+  {
+    id: 'rule-notice',
+    name: '規則怪談',
+    group: 'G12',
+    status: 'live',
+  },
+  {
+    id: 'menu-prop',
+    name: '菜單與價目表',
+    group: 'G12',
+    status: 'live',
+  },
+  {
+    id: 'mail-prop',
+    name: '明信片與電報',
+    group: 'G12',
+    status: 'live',
+  },
+  {
+    id: 'name-card',
+    name: '名片',
+    group: 'G12',
+    status: 'live',
+  },
+  {
+    id: 'playing-cards',
+    name: '撲克牌',
+    group: 'G12',
+    status: 'live',
+  },
+  {
+    id: 'scene-backdrop',
+    name: '剪影背景',
+    group: 'G8',
+    status: 'live',
+  },
+  {
+    id: 'footprint-trail',
+    name: '足跡',
+    group: 'G10',
+    status: 'live',
+  },
+  {
+    id: 'item-card',
+    name: '道具與怪物卡',
+    group: 'G12',
+    status: 'live',
+  },
+  {
+    id: 'title-screen',
+    name: '遊戲標題畫面',
+    group: 'G7',
+    status: 'live',
+  },
+  {
+    id: 'divination',
+    name: '卜卦與擲筊',
+    group: 'G9',
+    status: 'live',
+  },
+  {
+    id: 'time-poll',
+    name: '約團時段',
+    group: 'G6',
+    status: 'live',
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
