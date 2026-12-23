@@ -1,4 +1,5 @@
 /** 把素材庫的一張圖上色、存成圖檔，交給放圖的欄位（和使用者自己上傳的一樣用） */
+import { paintFit, pieceMarks, pieceName, type StyleId } from '@/core/handdrawn';
 import { canvasToBlob, imageOpaqueBounds, imageSize, makeCanvas, padRect } from '@/core/image';
 import { drawPicture, type Shape } from '@/core/vector';
 import { type MotifId, motifName, motifShapes } from '@/core/vector/motifs';
@@ -11,7 +12,10 @@ import { artLabel, loadArt, peekArt } from './sources';
 export type LibraryPick =
   | { from: 'art'; art: string }
   | { from: 'cut'; id: PropId }
-  | { from: 'motif'; id: MotifId };
+  | { from: 'motif'; id: MotifId }
+  | { from: 'drawn'; id: string };
+/** 用向量畫的兩類 */
+export type ShapePick = Extract<LibraryPick, { from: 'cut' | 'motif' }>;
 
 /** 館藏圖是黑白的：原本的、泛黃、換成兩個顏色、只留外形 */
 export const TINTS = ['gray', 'sepia', 'duo', 'flat'] as const;
@@ -23,8 +27,10 @@ export interface Coloring {
   bright: string;
   /** 透明的地方填上亮的顏色 */
   fill: boolean;
-  /** 剪紙、小圖案的配色（INKS 的第幾組） */
+  /** 剪紙、小圖案、手繪的配色（INKS 的第幾組） */
   ink: number;
+  /** 手繪的筆觸 */
+  style: StyleId;
 }
 export const initialColoring = (): Coloring => ({
   tint: 'gray',
@@ -32,6 +38,7 @@ export const initialColoring = (): Coloring => ({
   bright: '#ffd9e6',
   fill: false,
   ink: 0,
+  style: 'watercolor',
 });
 /** 剪紙、小圖案的配色：主色、配色、點綴、淺色、線條 */
 export const INKS: readonly (readonly [
@@ -110,17 +117,13 @@ async function artCanvas(art: string, o: Coloring, side: number): Promise<Canvas
   return canvas;
 }
 /** 剪紙或小圖案：畫在 100 × 100、中心 (0, 0) */
-export function drawnShapes(pick: Exclude<LibraryPick, { from: 'art' }>, ink: number): Shape[] {
+export function drawnShapes(pick: ShapePick, ink: number): Shape[] {
   const [, a, b, c, p, k] = INKS[ink] ?? INKS[0]!;
   return pick.from === 'cut'
     ? propShapes(pick.id, { a, b, c, p, k })
     : motifShapes(pick.id, { main: a, sub: p, accent: c, leaf: b });
 }
-function drawnCanvas(
-  pick: Exclude<LibraryPick, { from: 'art' }>,
-  o: Coloring,
-  side: number,
-): Canvas {
+function drawnCanvas(pick: ShapePick, o: Coloring, side: number): Canvas {
   const full = Math.round(side * 1.3);
   const canvas = makeCanvas(full, full);
   drawPicture(
@@ -149,14 +152,39 @@ function drawnCanvas(
   return out;
 }
 
+/** 手繪的圖案：長邊 side */
+export function handCanvas(id: string, o: Pick<Coloring, 'ink' | 'style'>, side: number): Canvas {
+  const [, a, b, c, p, k] = INKS[o.ink] ?? INKS[0]!;
+  return paintFit(
+    pieceMarks(id),
+    {
+      style: o.style,
+      palette: { hues: [a], accent: c, leaf: b, ink: k, paper: p },
+      seed: 1,
+      backing: o.style === 'mono' ? null : 0,
+    },
+    side,
+  ).canvas;
+}
+
 export const pickLabel = (p: LibraryPick): string =>
-  p.from === 'art' ? artLabel(p.art) : p.from === 'cut' ? propName(p.id) : motifName(p.id);
+  p.from === 'drawn'
+    ? pieceName(p.id)
+    : p.from === 'art'
+      ? artLabel(p.art)
+      : p.from === 'cut'
+        ? propName(p.id)
+        : motifName(p.id);
 export const samePick = (a: LibraryPick | null, b: LibraryPick): boolean =>
   !!a && JSON.stringify(a) === JSON.stringify(b);
 
 /** 畫好的圖；side＝長邊最多多少 px（館藏圖不放大） */
 export const pickCanvas = async (p: LibraryPick, o: Coloring, side: number): Promise<Canvas> =>
-  p.from === 'art' ? artCanvas(p.art, o, side) : drawnCanvas(p, o, side);
+  p.from === 'art'
+    ? artCanvas(p.art, o, side)
+    : p.from === 'drawn'
+      ? handCanvas(p.id, o, side)
+      : drawnCanvas(p, o, side);
 
 const EXT: Record<string, string> = { 'image/webp': 'webp', 'image/png': 'png' };
 /** 給放圖欄位的檔案；館藏圖沒上色時就是原本的檔（最小） */
