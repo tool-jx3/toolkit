@@ -8,10 +8,13 @@ import {
   END_IDS,
   echo,
   effectName,
+  FLAME_BURN,
+  FLAME_FROM,
   FLOWS,
   FORM_IDS,
   FORMS,
   HOLDS,
+  isFlame,
   isWipe,
   KIND_IDS,
   KINDS,
@@ -25,6 +28,7 @@ import {
   MOVES,
   type Motion,
   nudge,
+  pathCounts,
   pickMotions,
   preset,
   type Recipe,
@@ -96,6 +100,7 @@ function readRecipe(raw: unknown): Recipe {
   const m = asRecord(d.motion);
   const w = asRecord(d.wipe);
   const colors = asArray(d.colors);
+  const [enters, leaves] = pathCounts(effect);
   const last = isWipe(effect) ? 0 : KINDS[effect].variants.length - 1;
   return {
     effect,
@@ -107,8 +112,8 @@ function readRecipe(raw: unknown): Recipe {
       end: asOneOf(m.end, END_IDS, f.motion.end),
     },
     wipe: {
-      enter: asInt(w.enter, 0, 0, WAYS.length - 1),
-      leave: asInt(w.leave, 0, 0, WAYS.length - 1),
+      enter: asInt(w.enter, f.wipe.enter, 0, enters - 1),
+      leave: asInt(w.leave, f.wipe.leave, 0, leaves - 1),
       hold: asInt(w.hold, 1, 0, HOLDS.length - 1),
     },
     flow: asOneOf(d.flow, FLOWS, 'normal'),
@@ -224,6 +229,7 @@ export interface Candidate {
 }
 const motionName = (m: Motion) => `${FORMS[m.form].name}，${MOVES[m.move].name}`;
 export function recipeName(r: Recipe): string {
+  if (isFlame(r.effect)) return `${FLAME_FROM[r.wipe.enter]![0]}，${FLAME_BURN[r.wipe.leave]}`;
   if (isWipe(r.effect)) return `${WAYS[r.wipe.enter]}蓋住，${WAYS[r.wipe.leave]}退開`;
   return r.variant === null ? motionName(r.motion) : KINDS[r.effect].variants[r.variant]!;
 }

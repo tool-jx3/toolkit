@@ -109,6 +109,31 @@ test('場面轉換：說好的那幾格整個蓋住，頭尾是空的', async ({
   expect(errors).toEqual([]);
 });
 
+test('手繪火焰轉場：每一種都蓋得滿，從哪裡來、怎麼退開會變', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await openTool(page, 'sakuga-fx');
+  await small(page);
+  await tab(page, '特效');
+  const note = page.getByText(/整個畫面都被蓋住/);
+  await pick(page, '手繪火焰轉場', '火焰漩渦');
+  await page.getByRole('switch', { name: '預覽墊上兩個場景' }).click();
+  /* 40 格加最後一格空的 */
+  const at = (frame: number) => stopAt(page, (frame - 0.5) / 41);
+  for (const name of ['火焰漩渦', '火浪捲過', '火焰噴射', '爆炎吞沒', '火光疾走', '烈焰奔流']) {
+    await pick(page, '手繪火焰轉場', name);
+    const [, from, to] = (await note.innerText()).match(/第 (\d+)～(\d+) 格/)!.map(Number);
+    await at(Math.round((from! + to!) / 2));
+    await expect.poll(async () => (await look(page)).full).toBe(1);
+  }
+  await at(1);
+  await expect.poll(() => painted(page)).toBe(0);
+  await at(5);
+  await changes(page, () => choose(page, '從哪裡過來', '從右上角'));
+  await at(30);
+  await changes(page, () => choose(page, '怎麼退開', '撕成細條'));
+  expect(errors).toEqual([]);
+});
+
 test('抽候選與現成的演出：套用、復原', async ({ page }) => {
   test.setTimeout(90_000);
   const errors = await openTool(page, 'sakuga-fx');
