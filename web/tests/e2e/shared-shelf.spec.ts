@@ -180,3 +180,32 @@ test('存檔與備份：共用的東西列在一起，備份、清掉再讀回�
   await mine(page).click();
   await expect(page.getByTestId('my-pics').getByRole('listitem')).toHaveCount(1);
 });
+
+test('圖上的字型：換掉黑體，圖跟著變；重新整理還在；換得回來', async ({ page }) => {
+  await page.goto('/tools/item-card/');
+  const canvas = page.getByTestId('item-canvas');
+  /* 圖的樣子（一個數字，失敗時不會印出整張圖） */
+  const look = () =>
+    canvas.evaluate((c) => {
+      let h = 0;
+      for (const ch of (c as HTMLCanvasElement).toDataURL()) h = (h * 31 + ch.charCodeAt(0)) | 0;
+      return h;
+    });
+  await page.getByRole('button', { name: '圖上的字型' }).click();
+  const box = page.getByTestId('picture-fonts');
+  await expect(box.getByText('黑體', { exact: true })).toBeVisible();
+  const before = await look();
+  await box.getByRole('button').first().click();
+  await page.getByRole('tab', { name: '本站字型' }).click();
+  await page.getByRole('radio', { name: /縫合像素體 10px/ }).click();
+  await page.getByRole('button', { name: '完成' }).click();
+  await expect(box.getByText('黑體換成')).toBeVisible();
+  await expect.poll(look).not.toBe(before);
+  const swapped = await look();
+  await page.reload();
+  await expect(box.getByText('黑體換成')).toBeVisible();
+  await expect.poll(look).not.toBe(before);
+  await page.getByRole('button', { name: '全部換回原本的' }).click();
+  await expect(box.getByText('黑體', { exact: true })).toBeVisible();
+  await expect.poll(look).not.toBe(swapped);
+});
