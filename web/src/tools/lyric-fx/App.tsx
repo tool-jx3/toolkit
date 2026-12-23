@@ -32,6 +32,7 @@ import {
 } from './actions';
 import { savePng, setForceRealtime } from './exporter';
 import { normalizeSettings, type Settings } from './model';
+import { PolishTab } from './PolishTab';
 import {
   Preview,
   previewCanvasEl,
@@ -233,7 +234,7 @@ function useTestHook() {
   }, []);
 }
 
-const TABS: TabId[] = ['lyrics', 'style', 'canvas', 'export'];
+const TABS: TabId[] = ['lyrics', 'style', 'canvas', 'polish', 'export'];
 
 /** 框選避開區域時其他快捷鍵不作用 */
 const free = (fn: () => void) => () => {
@@ -321,6 +322,8 @@ export function App() {
         <StyleTab />
       ) : value === 'canvas' ? (
         <CanvasTab />
+      ) : value === 'polish' ? (
+        <PolishTab />
       ) : (
         <ExportTab />
       ),

@@ -477,6 +477,7 @@ function StickerTab({ id, setId }: { id: string | null; setId: (v: string) => vo
           {s.kind === 'image' && (
             <Field label="圖片" hint="去背的 PNG 會沿著邊緣加白邊。">
               <DocImage
+                library="item"
                 assets={assets}
                 value={s.image}
                 maxSide={1000}

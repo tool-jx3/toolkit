@@ -156,6 +156,7 @@ export function ImagesTab() {
       description="每張圖佔一整頁。加進來之後再選要當封面、插圖還是整頁的圖。"
     >
       <ImageDrop
+        library="photo"
         multiple
         label="拖放或貼上圖片"
         hint={`長邊超過 ${IMAGE_SIDE.toLocaleString('en-US')} px 會縮小。`}

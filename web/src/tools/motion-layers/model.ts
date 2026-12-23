@@ -1,5 +1,6 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
 import type { FontValue } from '@/core/fonts';
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -435,6 +436,8 @@ export function setDuration(d: MotionDoc, seconds: number): void {
     l.start = Math.max(0, Math.min(l.start, secs(l.end - 0.1, 0, 0, next)));
   }
 }
-export const tool = createDocTool<MotionDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<MotionDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const assets = createAssetStore(TOOL_ID);
 export const assetIds = (d: MotionDoc) => d.layers.flatMap((l) => [l.image?.id, l.lottie?.id]);

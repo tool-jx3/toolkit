@@ -122,6 +122,7 @@ export function MaterialsPage() {
     <div className="flex min-w-0 flex-col gap-3 pb-2" data-testid="materials-page">
       <Card title={S.materialsTitle} sub={S.totals(totals.before, totals.after, totals.saved)}>
         <FileDrop
+          library="photo"
           multiple
           accept="image/*"
           filterByAccept={false}

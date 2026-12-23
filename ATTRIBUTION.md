@@ -46,11 +46,13 @@
 [kanamori](https://kawaii-moji.com/kao-studio/) 與
 [Alex](https://x.com/alexpursue/status/2135405099866522061) 與
 [TEXTSCENE](https://textscene.netlify.app/) 與
+[ruffle-rs](https://github.com/ruffle-rs) 與
 [롤20세팅](https://trpgdata.tistory.com/35) 與
 [kozakdenys](https://github.com/kozakdenys) 與
 [sonata9x](https://github.com/sonata9x) 與
 [visjs](https://github.com/visjs) 與
 [remvze](https://github.com/remvze) 與
+[Piers Cowburn](https://typo.toys/topography) 與
 [deukrezia](https://github.com/deukrezia) 與
 [Sly Flourish](https://github.com/mshea) 與
 [Nuts-ABCd](https://github.com/Nuts-ABCd) 與
@@ -60,6 +62,7 @@
 [chirorutyoco](https://github.com/chirorutyoco) 與
 [mkapornaky](https://github.com/mkapornaky) 與
 [z00mggwp](https://github.com/z00mggwp) 與
+[Katanari](https://katanari-art.com/guide/countdown) 與
 [monitacodes](https://github.com/monitacodes) 與
 [ilkkahanninen](https://github.com/ilkkahanninen) 與
 [chihaya369](https://github.com/chihaya369) 與
@@ -99,6 +102,7 @@
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
 [書島 BookIsle](https://book-isle.com/) 與
+[Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
@@ -116,7 +120,9 @@
 [nna66475-tech](https://github.com/nna66475-tech) 與
 [11H](https://milk-tools.com/mulberry/about) 與
 [マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 與
-[Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 與
+[愛のむきだし](https://kodamasa.booth.pm/items/9429629) 與
+[Anirudh Pareek](https://letterfield.site) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -241,8 +247,10 @@
 | `kaomoji` | 顏文字製作器 | [kanamori／かわいい顔文字メーカー（Kao Studio）](https://kawaii-moji.com/kao-studio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `text-deco` | 文字裝飾產生器 | [kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `motion-layers` | 動態圖形編排 | [Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（一則介紹 15 個動畫開源庫的貼文；只參考這些庫有哪些功能，程式、圖形與範例都是本站自己做的）；播放 Lottie 檔用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT，從 npm 打包） | —（新收錄，沒有舊版） |
+| `flash-player` | Flash 播放與轉檔 | [ruffle-rs/ruffle](https://github.com/ruffle-rs/ruffle)（MIT 或 Apache-2.0；原封不動從 npm 打包，只在這個工具裡、打開動畫之後才下載）；示範動畫是本站自己做的，沒有收錄別人的 Flash | —（新收錄，沒有舊版） |
 | `roll20-import` | Roll20 角色卡匯入 | [롤20세팅／탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（CC BY-NC，改自 kibkibe/roll20-api-scripts；只參考功能）、[Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT；角色卡的屬性名稱與預設值） | —（新收錄，沒有舊版） |
 | `pdf-reader` | PDF 分欄閱讀器 | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader)（MIT） | —（新收錄，沒有舊版） |
+| `terrain-block` | 立體地形沙盤 | [Piers Cowburn／Topography](https://typo.toys/topography)（未授權；只參考功能，算法、模型、配色與範本都是本站自己做的） | —（新收錄，沒有舊版） |
 | `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
 | `table-buttons` | 隨機表按鈕產生器 | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做） | —（新收錄，沒有舊版） |
@@ -253,6 +261,7 @@
 | `line-boil` | 線條抖動產生器 | [Midori Tatsuta／LINE BOIL STUDIO](https://x.com/midori_tatsuta)（使用者上傳的檔案，沒有公開網址，連到作者的 X；All rights reserved、沒有授權條款：只參考功能、演算法與數值，程式、介面文字、預設集名稱與範例圖本站自己做） | —（新收錄，沒有舊版） |
 | `era-map-puzzle` | 雙時代地圖謎題 | [KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382)（使用者上傳的 LITE v1.2.6；檔內沒有授權或規約，視同未授權：只參考功能、演算法與數值，範例、房間名、規則句、內建平面圖、紋章、配色本站自己做） | —（新收錄，沒有舊版） |
 | `stream-pack` | 直播畫面包產生器 | [z00mggwp/obs-overlay-wizard](https://github.com/z00mggwp/obs-overlay-wizard)（MIT；時鐘與話題條的功能參考 [garciakim/03.TokiBerry](https://github.com/garciakim/03.TokiBerry)〔CC0〕、[ibukishirou/obs-topic-overlay](https://github.com/ibukishirou/obs-topic-overlay)〔未授權，只參考功能〕，整面版面的功能參考 [knightleft/trpg-overlay](https://github.com/knightleft/trpg-overlay)〔未授權，只參考功能〕） | —（新收錄，沒有舊版） |
+| `countdown-clock` | 直播倒數時鐘 | [Katanari／年越しカウントダウン時計](https://katanari-art.com/guide/countdown)（付費素材，不可重新散布；只參考說明頁寫的功能，圖與程式都是本站自己做的） | —（新收錄，沒有舊版） |
 | `puzzle-sheet` | 謎題紙產生器 | [monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)（MIT；找字）、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（MIT；迷宮、檢查）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（MIT；數獨）；數織只參考 [20leunam/Nonogram-book-generator](https://github.com/20leunam/Nonogram-book-generator)（GPL-3.0）README 寫的功能 | —（新收錄，沒有舊版） |
 | `point-map` | 地點關係圖產生器 | [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker)（沒有授權條款，只參考 README 寫的功能；程式、畫法、符號、配色、範例本站自己做） | —（新收錄，沒有舊版） |
 | `three-view` | 三視錯視立體產生器 | [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu)（MIT；參考功能與做法，程式照本站的結構自己寫，介面文字、符號、範本、配色本站自己做） | —（新收錄，沒有舊版） |
@@ -284,6 +293,7 @@
 | `constellation` | 架空星座圖 | [TreeLizarde/night_sky_generator](https://github.com/TreeLizarde/night_sky_generator)（MIT） | —（新收錄，沒有舊版） |
 | `progress-clock` | 進度鐘 | [CarlosFdez/global-progress-clocks](https://github.com/CarlosFdez/global-progress-clocks)（MIT） | —（新收錄，沒有舊版） |
 | `recruit-post` | 招團貼產生器 | （本站原創） | —（新收錄，沒有舊版） |
+| `session-poster` | 跑團海報 | [PhotoshopVIP／グラフィックデザイン 53 スタイル早見表](https://x.com/photoshopvip/status/2135716357631299755)（只參考有哪些風格與各自的特徵；排版、圖案、配色與範例文字都是本站自己做的，沒有使用原圖與原文） | —（新收錄，沒有舊版） |
 | `dice-odds` | 骰子機率 | [Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop)（MIT） | —（新收錄，沒有舊版） |
 | `bingo-card` | 賓果卡產生器 | [townsean/bingo-card-generator](https://github.com/townsean/bingo-card-generator)（MIT） | —（新收錄，沒有舊版） |
 | `paper-mini` | 紙立牌 | [cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool)（MIT） | —（新收錄，沒有舊版） |
@@ -339,6 +349,7 @@
 | `scene-backdrop` | 剪影背景 | （本站原創） | —（新收錄，沒有舊版） |
 | `footprint-trail` | 足跡 | （本站原創） | —（新收錄，沒有舊版） |
 | `item-card` | 道具與怪物卡 | [crobi/rpg-cards](https://github.com/crobi/rpg-cards)（程式 MIT、圖示 CC BY 3.0；只參考功能） | —（新收錄，沒有舊版） |
+| `collage-set` | 拼貼場景組 | （本站原創；內建圖片是大都會藝術博物館、克里夫蘭美術館、NASA 的公有領域收藏） | —（新收錄，沒有舊版） |
 | `title-screen` | 遊戲標題畫面 | （本站原創） | —（新收錄，沒有舊版） |
 | `divination` | 卜卦與擲筊 | （本站原創） | —（新收錄，沒有舊版） |
 | `time-poll` | 約團時段 | （本站原創） | —（新收錄，沒有舊版） |
@@ -346,12 +357,13 @@
 | `book-shelf` | 跑團藏書 | [書島 BookIsle](https://book-isle.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `henshin` | 變身演出 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-gem` | 變身寶石 | （本站原創） | —（新收錄，沒有舊版） |
+| `mineral-garden` | 礦石培育 | [Hami／宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（未授權；只參考玩法，程式、模型、礦石的外觀與說明都是本站自己做的） | —（新收錄，沒有舊版） |
 | `magical-girl` | 魔法少女設定 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-barrier` | 魔女結界 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
 | `anime-title` | 動畫標題卡 | （本站原創） | —（新收錄，沒有舊版） |
 | `finisher` | 必殺技演出 | （本站原創） | —（新收錄，沒有舊版） |
-| `anime-fx` | 動畫風特效 | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)（都可商用、不可重新散布；只參考動作與畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `anime-fx` | 動畫風特效 | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)、[同作者［キラキラ］](https://nopia31.booth.pm/items/9211636)、[techmeparty／動く表情エフェクト](https://booth.pm/ja/items/9478760)、[AG Studio／動く感情・漫符](https://booth.pm/ja/items/9039967)、[IrisuWave／PaperPop](https://booth.pm/ja/items/8955696)（素材不可重新散布；只參考有哪些題材、動作與畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `number-fx` | 數字動畫 | [barvian/number-flow](https://github.com/barvian/number-flow)（MIT）、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)（MIT）、[pqina/flip](https://github.com/pqina/flip)（MIT）、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)（MIT） | —（新收錄，沒有舊版） |
 | `sakuga-fx` | 作畫特效 | [852wa／koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0） | —（新收錄，沒有舊版） |
 | `mascot-maker` | 契約吉祥物 | （本站原創） | —（新收錄，沒有舊版） |
@@ -386,6 +398,9 @@
 | `holo-card` | 角色閃卡 | [マメーオフィス／推しトレカメーカー](https://mamead.mameoffice.com/games/oshi-card)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
 | `spell-book` | 翻開的魔法書 | [りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
 | `cute-frame` | 可愛相框 | [Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（可商用、不可重新散布；只參考題材與尺寸，圖案都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `crayon-art` | 蠟筆插圖 | [てまりまろ／聖誕倒數插圖](https://x.com/temariame14/status/2135503152338059441)（作者禁止使用、加工、轉載與 AI 學習；只參考蠟筆線與水彩的畫法，圖沒有收進本站，所有零件都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `hand-drawn` | 手繪素材組 | [愛のむきだし／花に音色](https://kodamasa.booth.pm/items/9429629)（不可當成素材再散布；只參考題材與種類，圖案、版面都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `letter-desk` | 打字機寫信 | [Anirudh Pareek／Letterfield](https://letterfield.site)（未授權；只參考功能，背景、圖案、聲音、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -517,6 +532,8 @@
 
 `era-map-puzzle`（雙時代地圖謎題）照新工具引入流程直接在新框架做（2026-12-13，使用者上傳後說「加入這個」，選「新工具，三批全做」；三批都驗證完，2026-12-13 上線）：參考 KIIN 的「ふたりの異時図（Dual Atlas）」（[BOOTH 商品頁](https://kiin.booth.pm/items/9362382)；使用者上傳的 LITE v1.2.6，單一 HTML）。檔內沒有任何授權或規約，照本站對 KIIN 工具一貫的處理視同未授權，只參考功能、互動流程、演算法與數值——路線（答案的每一位輪流放在 A、B 的牌上、其他牌寫假的數字與不指向自己的「下一個」、重新洗牌一定換）、照名字實際解一遍的檢算與錯誤、提醒的條件、牌與整張地圖的尺寸、配合圖片排列、吸附原位的距離、復原步數照原作（原作只在 Playwright 的瀏覽器裡用 `file://` 開、只用 LITE 開放的功能比對過，規格 3.3、3.6）。程式照本站的結構改寫；範例的故事、房間名與痕跡（3 個，房間名避開原作範例的房間）、地圖下方的玩法、提示句與 GM 台本的段落（說法、句數、順序都本站自己編排）、介面文字、三種內建平面圖的格局與畫法（洋樓、學校、車站）、6 個紋章（鑰匙、鈴鐺、王冠、船錨、羽毛、蠟燭）、沙漏、三組紙的配色與名稱都是本站自己做的；原作的範例文字、平面圖、紋章圖、logo、配色、CSS 與系列工具的連結不用。原作 PRO 才有的全尺寸、沒有浮水印的輸出照本站慣例開放。第二批（2026-12-13）的玩家 HTML、號碼鎖（瀏覽器內建的 Web Crypto，數值照原作；只是演出，不是保密）、帶團進行的診斷（判斷順序照原作）、兩圖比較與對照頁同樣只參考功能與數值：程式照本站的結構寫，6 種開鎖演出的畫面與動畫、HTML 的版面、介面與說明文字、演出範例都是本站自己做的，原作 PL 用 HTML 的 CSS、演出動畫與文字都不用。第三批（2026-12-13）的紙質與老化、跨時代的記號、UV 隱形墨水同樣只參考種類與概念：畫法都是本站自己的（handout-maker 原本的紙質、老化、UV 畫法搬進 `core/` 共用，handout-maker 的輸出不變）；CCFOLIA 每人一個房間在原作的檔裡沒有程式，由本站自己設計，只用本站驗證過的欄位值；從間取り圖產生器帶兩張圖過來是本站的功能。
 
+`countdown-clock`（直播倒數時鐘）照新工具引入流程直接在新框架做（2026-12-23，使用者貼了[一則跨年倒數時鐘的貼文](https://x.com/Katanari04/status/2135677247482921271)）：功能參考 Katanari 的 [年越しカウントダウン時計](https://katanari-art.com/guide/countdown)——最後一分鐘日出、最後十秒換成大數字、歸零換成年份與祝賀、兩種形狀、提早幾秒歸零、測試用的面板。原作是付費素材、禁止重新散布，所以只看了公開的說明頁與貼文的影片，沒有取得、也沒有沿用它的檔案、圖或文字；12 種場景、三種形狀與全部程式都是本站自己做的。
+
 `stream-pack`（直播畫面包產生器）照新工具引入流程直接在新框架做（2026-12-22，使用者看過候選清單後說「修問題跟加新工具」）：參考 z00mggwp 的 [obs-overlay-wizard](https://github.com/z00mggwp/obs-overlay-wizard)（commit `5bb4004`，2026-12-21；MIT，Copyright (c) 2026 z00mggwp，授權全文在 `web/src/tools/stream-pack/UPSTREAM_LICENSE`）。沿用的是功能（成套的五個畫面、設定放在網址裡、匯出 OBS 場景集合）、霓虹・夕陽・黑白・街機・柔光玻璃五種風格的顏色數值、OBS 場景集合的欄位、倒數與社群輪播的數字；程式照本站的結構改寫，背景與框的畫法、古書・深海・終端機・調查檔案四種風格、鏡頭框的排法、圖示、範例的團與介面文字都是本站自己做的。原作的平台圖形記號不用（本站用通用圖示），連到作者另一個專案的 Twitch 即時聊天不用（要外部服務）。時鐘的選項（12 小時制、秒、日期）參考 garciakim 的 [03.TokiBerry](https://github.com/garciakim/03.TokiBerry)（`4f51304`，CC0 1.0；沒有沿用程式與配色）；話題條（最多三條、有標籤、空白的不顯示）參考 ibukishirou 的 [obs-topic-overlay](https://github.com/ibukishirou/obs-topic-overlay)（`1b19d1c`，沒有授權條款）、整面的跑團版面參考 knightleft 的 [trpg-overlay](https://github.com/knightleft/trpg-overlay)（沒有授權條款），這兩個只參考功能。OBS 場景集合的欄位另外對照 OBS Studio 與 obs-browser 的原始碼（GPL-2.0），只取檔案格式的事實。原作只在 Playwright 的瀏覽器裡用 `file://` 開來比對（規格 3.7），沒有在 Node 執行。
 
 `puzzle-sheet`（謎題紙產生器）照新工具引入流程直接在新框架做（2026-12-22，使用者看過候選清單後說「修問題跟加新工具」）：參考三個 MIT 的原作——[monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)（`781461f`，Copyright (c) 2026 Monita Sharma；找字的三級方向、長的詞先放、放不下時整張重來、詞的檢查）、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（`e58bba2`，Copyright (c) 2026 DeepDiver (muse-gs32)；做完再找一遍、放不進去的詞要列出來、迷宮的產生與最短路徑、數獨挖一格就數一次解）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（`304dd90`，Copyright (c) 2026 Kartario；數獨四級難度的數值、對稱挖空、解法由易到難的順序與逐步提示）；三份授權全文放在 `web/src/tools/puzzle-sheet/UPSTREAM_LICENSE`。數織的功能參考 [20leunam/Nonogram-book-generator](https://github.com/20leunam/Nonogram-book-generator)（`64bd5b4`，**GPL-3.0**：只看 README 寫的功能，沒有看也沒有用它的程式，演算法是本站自己寫的）。程式都照本站的結構改寫；藏線索（沒圈到的字、迷宮路線上的字、數獨的答案格）、每個詞只有一處、放不下時加大到多少、數織改一格就好與先給幾格的挑法、題目紙的版面與配色、玩家的 HTML、GM 說明、四個範例的情境與圖、介面文字都是本站自己做的；原作的主題詞表、範例、英文說明與樣式不用。文字變成數織用本站附帶的俐方體 11 號（Cubic 11，SIL OFL）。
@@ -588,15 +605,29 @@
 - `item-card`：[crobi/rpg-cards](https://github.com/crobi/rpg-cards)（程式 MIT、圖示 CC BY 3.0）。只參考功能：一種卡一個顏色、數值與可以打勾的格子、一頁印九張；程式、圖示、範例都沒有用，卡面自己畫。
 - `truth-puzzle`、`hole-letter`、`potion-puzzle`、`elevator-panel`、`maze-walk`、`jug-puzzle`、`ledger-prop`、`rule-notice`、`menu-prop`、`mail-prop`、`name-card`、`playing-cards`、`scene-backdrop`、`footprint-trail`、`title-screen`、`divination`、`time-poll`：本站自己的構想，沒有參考特定的原作；文字、圖案、謎題與範例都是本站做的。`divination` 的六十四卦次序與卦名是古籍，白話的意思與符文的說明是本站寫的。
 
+`collage-set`（拼貼場景組，2026-12-23，使用者貼了 [MooN](https://x.com/0PENtheMooN/status/2135689389368057946) 與 [0hae_design](https://x.com/0hae_design/status/2135555999691862221) 的 CCFOLIA 場景組，問能不能用網頁做出這一類的所有元素）：只參考「一套裡面有哪些東西、怎麼動」。兩位作者的圖片、版面、文字、劇本名稱都沒有使用；十二種風格的排版、框、小裝飾、文字與範例的團都是本站自己做的，雪山、城市、海、樹林等二十種景由程式畫出來。內建的去背物品與老照片來自大都會藝術博物館、克里夫蘭美術館的 Open Access（CC0 1.0）與 NASA（公有領域；不代表 NASA 為本站背書），逐張的名稱與作品頁在 [`web/src/core/artlib/art/SOURCES.md`](web/src/core/artlib/art/SOURCES.md)；這些圖也放在全站共用的素材庫，其他工具可以直接選來用。
+
 `flat-avatar`（扁平風頭像，2026-12-23，使用者貼了一則貼文說「可以加入繪製像是這類型頭像的功能嗎」）：畫風參考 [구르미 的「아스트랄 파티풍 스타트 포인트」](https://x.com/cloudy_1126/status/2135300561276727649)（9 張圖，作者寫明可以自由使用、不可重新散布）——沒有線稿的色塊、大眼睛與直的橢圓瞳孔、網點漸層、貼紙白邊、圓框。原作的圖沒有收進本站，也沒有照著描；所有零件、範例的人物與配色都是本站自己畫的，程式用本站的共用元件寫。
 
 `cute-frame`（可愛相框，2026-12-23，使用者貼了一則素材的貼文）：題材與尺寸參考 [Kawaii Deco LAB 的「かわいい透過PNGフレーム素材」](https://photorom.booth.pm/items/9172675)（[介紹的貼文](https://x.com/st_photo_02/status/2135261805089865993)；付費的 20 張透明相框，可以商用、不可重新散布，加工過的也不行）。只看過公開的示範圖，沒有購買，圖沒有收進本站，也沒有照著描；圖案、邊線、角落、範本與配色都是本站自己畫的，由程式照尺寸排出來。
+
+`mineral-garden`（礦石培育，2026-12-23，使用者貼了一則貼文）：玩法參考 Hami 的 [宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（[介紹的貼文](https://x.com/hami_photo/status/2135586210823426406)；沒有寫授權條款）：選種子、每天給一種養分、長出立體的礦物、轉動、換光線、紫外線的螢光、圖鑑。只看過貼文、影片與網頁上看得到的文字，沒有讀它的程式；晶體的形狀與畫法、場景的模型、配方、66 種礦石的外觀與說明、介面都是本站自己做的，沒有收進任何檔案。礦物的成分、晶系、硬度是一般的常識資料。
+
+`hand-drawn`（手繪素材組，2026-12-23，使用者貼了素材的網址說「可以仿作這些素材嗎」）：題材與種類參考 [愛のむきだし 的「花に音色」](https://kodamasa.booth.pm/items/9429629) 與[同一家商店](https://kodamasa.booth.pm/)的其他作品（花、樂器、唱片、入場券、數字棋、房間樣板，與水彩、色鉛筆的筆觸）。免費素材的條款禁止二次散布、當成自己的作品與給 AI 學習，試用版也寫明不能當素材使用，所以原作的圖、文字、版面都沒有收進本站，也沒有照著描；圖案是一筆一筆寫成座標、由程式上色的，版面是另外排的。
+
+`terrain-block`（立體地形沙盤，2026-12-23，使用者貼了一則 X 貼文）：功能參考 Piers Cowburn 的 [Topography](https://typo.toys/topography)（未授權）。地形的算法、切層、著色、樹與房子和地標的模型、配色、範本、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
+
+`crayon-art`（蠟筆插圖，2026-12-23，使用者貼了一則插圖的貼文說「我很喜歡這種風格，有辦法做成工具能繪製這個風格的嗎?」）：畫法參考 [てまりまろ 的聖誕倒數插圖](https://x.com/temariame14/status/2135503152338059441)——斷斷續續的深褐色蠟筆線、淡淡的水彩、斜線的腮紅、白色的小塗鴉與貼紙白邊。作者寫明禁止使用、加工、轉載與 AI 學習：圖沒有收進本站，沒有照著描，也沒有拿去做任何處理或訓練，只用文字整理出畫法的一般特徵。筆觸是本站寫的程式，角色、小物、塗鴉、範本與配色都是本站自己設計的，沒有畫原圖裡的角色，也沒有任何既有作品的角色。
+
+`letter-desk`（打字機寫信，2026-12-23，使用者貼了一則貼文的連結）：功能參考 [Anirudh Pareek 的 Letterfield](https://letterfield.site)（[介紹的貼文](https://x.com/AnirudhP/status/2135501985160065351)；網站沒有標示授權）——在會動的冬天風景前面用打字機寫信、有打字聲、封進信封寄給別人。原作的圖、聲音、程式與文字都沒有用到；14 種背景、花飾、信封、封蠟是本站自己畫的，打字聲與環境音是瀏覽器即時合成的，範例的信與題目是本站自己寫的。原作把信存在伺服器上，本站改成把內容放在連結裡，不經過任何伺服器。
 
 `cursor-maker`（滑鼠游標產生器，2026-12-23，使用者貼了一則貼文問「這種游標也可以做成工具嗎?」）：形式參考 [morae（@moraenise）的像素滑鼠游標](https://x.com/moraenise/status/2135705396212084882)——17 個一整組，左上角是符號、旁邊是同一個小人。原作是二次創作的免費素材，禁止擅自散布與分享；只看過貼文裡的預覽，沒有下載游標檔，圖沒有收進本站，也沒有照著描、沒有做它的角色。小人、零件、道具、符號與範例角色都是本站自己畫的，游標檔的格式（`.cur`、`.ani`、Xcursor）照公開的規格自己寫。
 
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
 `motion-layers`（動態圖形編排，2026-12-23，使用者貼了一則貼文的連結）：[Alex 的貼文](https://x.com/alexpursue/status/2135405099866522061)介紹 15 個動畫開源庫，本站參考這些庫做得到的事（圖層、關鍵影格、變形、描線、流動的光），做成不用寫程式的工具；程式、圖形與範例都是本站自己做的，沒有收進它們的程式或素材。例外是播放 Lottie 檔的 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT），從 npm 打包，授權全文在 `assets/build/THIRD_PARTY_NOTICES.md`。各庫的授權與參考了什麼列在 [docs/refactor/specs/motion-layers.md](docs/refactor/specs/motion-layers.md) 第 0 節。
+
+`flash-player`（Flash 播放與轉檔，2026-12-23，使用者貼了一則介紹 Ruffle 的[貼文](https://x.com/fishjar/status/2135558101139063048)）：播放 .swf 用 [ruffle-rs/ruffle](https://github.com/ruffle-rs/ruffle)（MIT 或 Apache-2.0，本站依 MIT 使用，授權全文在通知檔）的 npm 套件，原封不動打包，只在打開動畫之後才下載。時間控制、錄製、讀寫 SWF、取出素材與介面是本站自己寫的，SWF 的格式照 Adobe 公開的規格書。四個示範動畫由程式產生，沒有收錄任何別人的 Flash 作品。Flash 是 Adobe 的商標，本站與 Adobe、Ruffle 沒有關係。
 
 `book-shelf`（跑團藏書，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[書島 BookIsle](https://book-isle.com/)（snowzai）沒有授權條款，只參考 about 頁列的功能（買書前查重複、多個平台放在一起、系列缺集、掃條碼、待購清單、分享書單），沒有看它的程式，介面、文字與範例都是本站做的。用 ISBN 查書名時由瀏覽器直接問 [Open Library](https://openlibrary.org/developers/api)（Internet Archive）；查館藏是連到[全國圖書書目資訊網](https://nbinet.ncl.edu.tw/)。條碼的讀法照 EAN-13 的公開規格自己寫。
 
@@ -606,9 +637,9 @@
 - `henshin`、`magic-gem`、`magical-girl`、`witch-barrier`、`witch-file`、`anime-title`：本站自己的構想，沒有參考特定的原作；人物、魔女、剪紙、文字與範例都是本站做的，沒有使用任何作品的角色或圖片。`witch-barrier`、`witch-file`、`anime-title` 會寫魔女文字，字形的設計出自《魔法少女小圓》，說明同上面的 `glyph-maker`。
 - 第二批（同一天，使用者說「都做」）`finisher`、`mascot-maker`、`magic-wand`、`magic-outfit`、`loop-timeline`、`toy-box`：一樣是本站自己的構想與圖案，沒有使用任何作品的角色、圖片或商標。
 
-`anime-fx`（動畫風特效，2026-12-23，使用者貼了一則素材配布的貼文說「看看可以加入哪裡」）：動作與畫風參考 [PaRa 的「アニメ風ハートエフェクト素材[Heart]」](https://hidfx.booth.pm/items/9319943)（[介紹的貼文](https://x.com/parafx_studio/status/2135313871007314368)；8 種白色愛心的連番 PNG，可以商用、不可重新散布，加工過的也不行）——平塗、左上角挖空的亮點、從中間挖空再斷成弧線的消失方式。原作的圖沒有收進本站，也沒有照著描；所有圖案與動作都是本站用程式畫的，另外多了四種動作、30 種圖案與自己打字。同一天使用者再貼了一則說「這個也很棒」，普普、軟煙、液體三類的動作與畫風參考 [NopiA 的「アニメ風手書きエフェクト素材集[ポップ]」](https://nopia31.booth.pm/items/8912675)（[介紹的貼文](https://x.com/__NopiA/status/2105251320173306364)；300 種手繪特效的連番 PNG，可以商用、不可重新散布，加工過的也不行）——雲朵色塊爆開後從裡面蝕空、十字閃光、一圈圈套色的弧線、平塗影子與光暈。同樣只看介紹影片，原作的圖沒有收進本站，也沒有照著描；17 種動作都是本站用程式算出來的。
+`anime-fx`（動畫風特效，2026-12-23，使用者貼了一則素材配布的貼文說「看看可以加入哪裡」）：動作與畫風參考 [PaRa 的「アニメ風ハートエフェクト素材[Heart]」](https://hidfx.booth.pm/items/9319943)（[介紹的貼文](https://x.com/parafx_studio/status/2135313871007314368)；8 種白色愛心的連番 PNG，可以商用、不可重新散布，加工過的也不行）——平塗、左上角挖空的亮點、從中間挖空再斷成弧線的消失方式。原作的圖沒有收進本站，也沒有照著描；所有圖案與動作都是本站用程式畫的，另外多了四種動作、30 種圖案與自己打字。同一天使用者再貼了一則說「這個也很棒」，普普、軟煙、液體三類的動作與畫風參考 [NopiA 的「アニメ風手書きエフェクト素材集[ポップ]」](https://nopia31.booth.pm/items/8912675)（[介紹的貼文](https://x.com/__NopiA/status/2105251320173306364)；300 種手繪特效的連番 PNG，可以商用、不可重新散布，加工過的也不行）——雲朵色塊爆開後從裡面蝕空、十字閃光、一圈圈套色的弧線、平塗影子與光暈。同樣只看介紹影片，原作的圖沒有收進本站，也沒有照著描；17 種動作都是本站用程式算出來的。接著使用者說「動畫風特效可以做更多嗎? 搜尋可以參考的」，再加情緒、閃亮、衝擊、狀態、怪異、轉場六類 57 種；有哪些題材、怎麼動參考了這些素材集的介紹圖與影片：[techmeparty 的「動く表情エフェクトAPNG」](https://booth.pm/ja/items/9478760)、[AG Studio 的「動く感情・漫符」](https://booth.pm/ja/items/9039967)、IrisuWave 的 [PaperPop Emotes](https://booth.pm/ja/items/8955696)、[Buff](https://booth.pm/ja/items/8974619)、[Battle](https://booth.pm/ja/items/8973815)、[Eldritch](https://booth.pm/ja/items/8955898)、NopiA 的[［キラキラ］](https://nopia31.booth.pm/items/9211636)與[［トランジション］](https://nopia31.booth.pm/items/9211336)、[カートゥーンFX](https://booth.pm/ja/items/9190322)、[YOU-1 的漫画的表現](https://booth.pm/ja/items/2800992)。這些素材都沒有收進本站，也沒有照著描；怒筋、冷汗、集中線等是漫畫共通的符號，圖形、路徑與時間都是本站用程式畫的。
 
-`sakuga-fx`（作畫特效，2026-12-23，使用者貼了一則[介紹的貼文](https://x.com/i/status/2135360959011237997)說「還有這個」）：[852wa（852話）的 koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0，著作權 2026 852wa；授權全文與 NOTICE 在 `web/src/tools/sakuga-fx/UPSTREAM_LICENSE`）。20 種特效與 6 種場面轉換的畫法、著色的算法、動作的組合、配色與演出的時間安排都參考這個原作，用 TypeScript 重新寫過、改成本站的結構（`web/src/core/sakugafx`），名稱與說明翻成繁體中文；介面、精靈圖、兩個場景的預覽與存檔是本站做的。原作者說明用它做出來的圖與影片不受這份授權限制，可以自由使用。原作的示範影片沒有收進本站。
+`sakuga-fx`（作畫特效，2026-12-23，使用者貼了一則[介紹的貼文](https://x.com/i/status/2135360959011237997)說「還有這個」）：[852wa（852話）的 koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0，著作權 2026 852wa；授權全文與 NOTICE 在 `web/src/tools/sakuga-fx/UPSTREAM_LICENSE`）。20 種特效與 6 種場面轉換的畫法、著色的算法、動作的組合、配色與演出的時間安排都參考這個原作，用 TypeScript 重新寫過、改成本站的結構（`web/src/core/sakugafx`），名稱與說明翻成繁體中文；介面、精靈圖、兩個場景的預覽與存檔是本站做的。原作者說明用它做出來的圖與影片不受這份授權限制，可以自由使用。原作的示範影片沒有收進本站。同一天加的 6 種手繪火焰轉場（火焰漩渦、火浪捲過、火焰噴射、爆炎吞沒、火光疾走、烈焰奔流）是本站自己設計、自己畫的：使用者貼了 [RTFX animation 的貼文](https://x.com/rtfxanimation/status/2135401224522674247)（付費商品 Magic Button 的火焰轉場），只參考「火淹過畫面、再燒出破洞退掉」的效果，沒有使用它的檔案、圖片或程式。
 
 《Limbus Company》相關的一批（2026-12-23，使用者問有什麼相關的工具可以加入，看過建議後說「都要」）。本站不是 Project Moon 的官方工具；沒有使用遊戲的圖片、標誌、字型、聲音與文字，也不附遊戲資料：
 
@@ -755,6 +786,27 @@
 起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [CLEAR RIVERS](https://www.behance.net/gallery/256230085/CLEAR-RIVERS-FUTURISTIC-FONT)：
 那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗厚、扁寬、轉角斜切」這個類型。
 同一個分頁的俐方體 11 號、縫合像素體是 SIL OFL 1.1，授權全文在 `web/src/core/fonts/files/`。
+
+## 刷痕體（TK Drybrush）：本站自己設計的粗筆刷英文字型
+
+字型選單「本站字型」裡的「刷痕體」（2026-12-23）是本站自己設計的粗筆刷英文字型，MIT 授權：每個字寫成幾筆的骨架（`web/scripts/site-font/brush-glyphs.ts`），刷毛、乾掉的條紋由程式產生（`brush.ts`）。
+起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [ACROSS BEFORE](https://www.behance.net/gallery/253224957/ACROSS-BEFORE-BRUSH-FREE-FONT)：
+那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗筆刷、往右斜、墨快乾掉」這個類型。
+
+## 異形明朝（TK Igyou 1～3）
+
+字型選單「本站字型」與道具卡製作器裡的「異形明朝」（2026-12-23，使用者指定）是月面商店（Mikanixonable）的
+[AI生成フリー漢字フォント「異形明朝」](https://booth.pm/ja/items/4647085)，SIL OFL 1.1，可以改作與再散布。
+原檔只有日文常用漢字與假名，本站補了字：標點、英數、注音與第二、三套缺的繁體字用
+[Noto Serif TC](https://fonts.google.com/noto/specimen/Noto+Serif+TC)（SIL OFL 1.1）；第一套本來就認不得字，缺的字借用原檔裡別的字形。
+因為改過，字型改名為 TK Igyou 1～3，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/igyou.py`，授權全文在 `web/src/core/fonts/files/igyou-*/`。
+
+## 歪扭手寫體、歪扭點陣體（TK Notauchi）
+
+字型選單「本站字型」與道具卡製作器裡的「歪扭手寫體」「歪扭點陣體」（2026-12-23，使用者指定）是 hakoniwa（[@8co28](https://x.com/8co28)）的
+[「のたうち」](https://meola.booth.pm/items/9490608)，SIL OFL 1.1，可以改作與再散布（原字型改作自 Noto Sans JP）。
+原檔沒有大部分的繁體字，本站照它的畫法從 [Noto Sans TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC)、Noto Sans SC（SIL OFL 1.1）的骨架補上缺的中文字與注音；原本有的字沒有改。
+因為改過，字型改名為 TK Notauchi，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/notauchi.py`，授權全文在 `web/src/core/fonts/files/notauchi*/`。
 
 ## 本 repo 的授權
 

@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asHex,
@@ -159,7 +160,9 @@ export function normalize(raw: unknown): GachaDoc {
     pace: asNumber(d.pace, f.pace, 0.5, 2),
   };
 }
-export const tool = createDocTool<GachaDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<GachaDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const imageIds = (d: GachaDoc) => d.prizes.map((p) => p.image?.id);
 export const specOf = (
   d: Pick<GachaDoc, 'tiers' | 'prizes' | 'pity' | 'pityTier' | 'floor' | 'floorTier'>,

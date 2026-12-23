@@ -1,4 +1,5 @@
 /** 變身寶石：外形、框、混濁的階段。規格：docs/refactor/specs/magic-gem.md */
+
 import { ClipboardCopy, Dices } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { copyText } from '@/core/files';
@@ -6,6 +7,7 @@ import { charmOptions, METAL_LABEL, METALS } from '@/core/vector/charms';
 import { Button, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { useToast } from '@/ui/Toast';
 import { avatarPicture, gemPicture, stagesPicture } from './art';
 import { BACKS, CUTS, drawGem, FRAMES, SCENES, stageLevels, tool } from './model';
@@ -98,7 +100,7 @@ function AvatarTab() {
   );
 }
 function TaintTab() {
-  const doc = tool.use((d) => d);
+  const doc = usePictureDoc(tool);
   const toast = useToast();
   return (
     <Section title="混濁" persistKey="magic-gem:taint">
@@ -138,7 +140,7 @@ function TaintTab() {
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   const views = useMemo(
     () => [
       { value: 'now', label: '現在', picture: () => gemPicture(d, d.taint) },
@@ -150,6 +152,7 @@ export function App() {
   const base = d.name.trim() || S.name;
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="gem"
       name={S.name}

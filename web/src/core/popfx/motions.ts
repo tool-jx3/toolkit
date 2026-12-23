@@ -4,6 +4,8 @@
  * 循環的動作（LOOPS）頭尾相接；其他的從空的開始、在結束前全部消失，重播也不會跳。
  */
 import type { Pt } from '@/core/vector/kit';
+import { EERIES } from './eerie';
+import { EMOTES } from './emotes';
 import { outline } from './shapes';
 import {
   across,
@@ -23,6 +25,7 @@ import {
   type PopKind,
   pop,
   popGroup,
+  popLoops,
   rnd,
   Sheet,
   scatter,
@@ -32,7 +35,9 @@ import {
   turned,
   WIDE,
 } from './sheet';
+import { SHINES } from './shine';
 import { SPLASHES } from './splash';
+import { STATUSES } from './status';
 
 /** 繞著中心的弧線，越來越短 */
 function arcs(g: Sheet, p: number, r0: number, r1: number, n: number, tag: string): void {
@@ -475,16 +480,31 @@ const MOTIONS: Record<PopKind, Motion> = {
   fall: (g, u) => across(g, u, false),
   firework,
   ...SPLASHES,
+  ...EMOTES,
+  ...SHINES,
+  ...STATUSES,
+  ...EERIES,
 };
 /** 第 t 秒要畫的東西（由後往前）；循環的動作超過一輪會繞回來 */
 export function popMarks(fx: PopFx, t: number): Mark[] {
   const wide = WIDE.has(fx.kind);
-  const g = new Sheet(wide ? { ...fx, x: 0.5, y: 0.5 } : fx);
+  const loop = LOOPS.has(fx.kind);
   const u = t / fx.seconds;
-  const at = LOOPS.has(fx.kind) ? frac(u) : clamp(u);
+  /* 不循環的在開始前與結束後什麼都沒有 */
+  if (!popLoops(fx) && (u <= 0 || u >= 1)) return [];
+  let own = wide ? { ...fx, x: 0.5, y: 0.5 } : fx;
+  if (loop && fx.once && !wide) {
+    /* 只播一次：彈出來、演完、縮回去 */
+    const [inn, out] = [0.3 / fx.seconds, 0.22 / fx.seconds];
+    const k = pop(seg(u, 0, Math.min(0.3, inn))) * (1 - in2(seg(u, 1 - Math.min(0.25, out), 1)));
+    if (k < 0.02) return [];
+    own = { ...own, scale: own.scale * k };
+  }
+  const g = new Sheet(own);
+  const at = loop ? frac(u) : clamp(u);
   MOTIONS[fx.kind](g, at);
-  if (fx.mix && popGroup(fx.kind) !== 'shape') {
-    if (LOOPS.has(fx.kind)) across(g, at, fx.kind !== 'drip', 0.4);
+  if (fx.mix && popGroup(fx.kind) !== 'shape' && fx.kind !== 'comic') {
+    if (loop) across(g, at, fx.kind !== 'drip', 0.4);
     else scatter(g, seg(at, 0.06, 0.98), 'mix', { n: 16, near: 0.2, far: 0.62, big: 0.13 });
   }
   return g.marks;

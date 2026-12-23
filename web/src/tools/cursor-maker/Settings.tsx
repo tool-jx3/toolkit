@@ -454,6 +454,7 @@ export function ActTab({ role, setRole }: { role: P.Role; setRole: (r: P.Role) =
               value={own}
               maxSide={1024}
               label="拖放或貼上這個游標的圖"
+              library="item"
               onChange={(v) => tool.edit((d) => setCardImage(d, role, v))}
             />
             {own && source === 'chibi' && <PixelFields />}

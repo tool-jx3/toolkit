@@ -2,6 +2,7 @@
  * 由設定推出來的東西（快取）：要排的句、目前的風格與它的設定、排好的 plan；以及畫一格（背景＋歌詞）。
  * 預覽、PNG、影片都用這裡的 drawFrame，所以每一格都一樣（規格 F17、3.9）。
  */
+
 import {
   type AnyLyricStyle,
   adjustFonts,
@@ -16,6 +17,7 @@ import {
   type LyricMeasureEnv,
   type LyricRow,
 } from '@/core/lyricfx';
+import { applyPolish } from '@/core/polish';
 import { loopLengthFor, type Settings, sizeOf } from './model';
 
 /* ---------- 要排的句 ---------- */
@@ -174,7 +176,10 @@ export function drawBackground(
   ctx.restore();
 }
 
-/** 畫時間 t 的一格：背景＋歌詞（w × h＝輸出尺寸） */
+/** 後製的光與浮塵幾秒動一輪 */
+const POLISH_TURN = 8;
+
+/** 畫時間 t 的一格：背景＋歌詞＋後製（w × h＝輸出尺寸） */
 export function drawFrame(
   ctx: LyricCtx,
   t: number,
@@ -188,6 +193,7 @@ export function drawFrame(
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   styleOf(s).draw(ctx, t, plan, styleSettings(s), { x: 0, y: 0, width: w, height: h });
   ctx.restore();
+  applyPolish(ctx, s.polish, { time: t, duration: POLISH_TURN });
 }
 
 /** 畫面會用到的字（字型只下載這些字） */
