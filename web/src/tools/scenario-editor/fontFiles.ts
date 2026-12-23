@@ -5,6 +5,8 @@ import { formatBytes } from '@/core/files';
 import {
   extractTtcFace,
   fsTypeRestriction,
+  LocalFontError,
+  localFontFile,
   readFontNames,
   readFontNamesAt,
   readFsType,
@@ -109,27 +111,15 @@ export function fontFromBytes(
 
 /** 讀電腦上的字型（Local Font Access）：優先 Regular／Medium */
 export async function localFontBytes(family: string): Promise<Uint8Array> {
-  const q = (
-    window as unknown as {
-      queryLocalFonts?: () => Promise<
-        { family: string; style: string; blob: () => Promise<Blob> }[]
-      >;
-    }
-  ).queryLocalFonts;
-  if (typeof q !== 'function')
-    throw new FontAddError('這個瀏覽器無法讀取電腦上的字型，請改用「從檔案新增」。');
-  let list: { family: string; style: string; blob: () => Promise<Blob> }[];
   try {
-    list = await q();
-  } catch {
-    throw new FontAddError('沒有取得讀取電腦字型的權限，請改用「從檔案新增」。');
-  }
-  const faces = list.filter((f) => f.family === family);
-  const face = faces.find((f) => /regular|medium|^$/i.test(f.style || '')) ?? faces[0];
-  if (!face) throw new FontAddError(`找不到字型「${family}」。`);
-  try {
-    return new Uint8Array(await (await face.blob()).arrayBuffer());
-  } catch {
+    return await localFontFile(family);
+  } catch (e) {
+    const kind = e instanceof LocalFontError ? e.kind : 'failed';
+    if (kind === 'unsupported')
+      throw new FontAddError('這個瀏覽器無法讀取電腦上的字型，請改用「從檔案新增」。');
+    if (kind === 'denied')
+      throw new FontAddError('沒有取得讀取電腦字型的權限，請改用「從檔案新增」。');
+    if (kind === 'empty') throw new FontAddError(`找不到字型「${family}」。`);
     throw new FontAddError(`無法讀出字型「${family}」的檔案，請改用「從檔案新增」。`);
   }
 }
