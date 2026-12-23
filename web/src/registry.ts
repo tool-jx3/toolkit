@@ -1859,6 +1859,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://photorom.booth.pm/items/9172675',
     },
   },
+  {
+    id: 'crayon-art',
+    name: '蠟筆插圖',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'てまりまろ／聖誕倒數插圖',
+      url: 'https://x.com/temariame14/status/2135503152338059441',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
