@@ -203,9 +203,9 @@ test('witch-barrier：混進館藏的老照片、自己挑一張、自己擺一�
   await expect(page.getByText(/張圖在準備/)).toHaveCount(0);
   await radio(page, '自己挑');
   /* 混進的館藏圖也帶過來 */
-  await expect(button(page, /^館藏物品/)).toContainText('挑了');
+  await expect(page.getByRole('button', { name: /^館藏物品/ })).toContainText('挑了');
   await changes(page, id, () => button(page, '全部不選').click());
-  await button(page, /^館藏物品/).click();
+  await page.getByRole('button', { name: /^館藏物品/ }).click();
   await changes(page, id, () => button(page, '狐面').click());
   await expect(page.getByTestId('barrier-count')).toHaveText('挑了 1 種');
   await page.getByTestId('barrier-arrange').click();

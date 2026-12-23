@@ -64,6 +64,8 @@ export interface FileDropProps {
    * 選好的圖當成一個檔案交給 onFiles，和自己上傳的一樣用（2026-12-23）。
    */
   library?: LibraryTab;
+  /** 素材庫選完不關、接著選下一張（預設同 multiple；收好幾個檔案卻只用一張的欄位給 false） */
+  libraryMultiple?: boolean;
   className?: string;
   'aria-label'?: string;
 }
@@ -84,6 +86,7 @@ export function FileDrop({
   disabled,
   readNow = true,
   library,
+  libraryMultiple = multiple,
   className,
   ...rest
 }: FileDropProps) {
@@ -235,7 +238,7 @@ export function FileDrop({
           {choose}
           <ArtLibraryButton
             first={library}
-            multiple={multiple}
+            multiple={libraryMultiple}
             disabled={disabled}
             onFile={(f) => deliver([f])}
           />

@@ -416,6 +416,7 @@ function ImageSlotControls({
       <div data-testid={`${slot}-load`} data-state={image ? 'loaded' : 'empty'}>
         <FileDrop
           library="photo"
+          libraryMultiple={false}
           aria-label={slot === 'photo' ? S.photoDrop : S.bgImageDrop}
           accept="image/*"
           paste={paste ? 'document' : 'focus'}
