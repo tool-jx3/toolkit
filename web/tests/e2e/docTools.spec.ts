@@ -130,6 +130,18 @@ const CASES: Case[] = [
   { id: 'witch-barrier', tab: '細節', label: '魔女文字' },
   { id: 'witch-file', tab: '檔案', label: '稱號', canvas: 'witch-canvas' },
   { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
+  /* 《Limbus Company》相關（2026-12-23） */
+  {
+    id: 'prescript-pager',
+    tab: '文字與聲音',
+    label: '標題',
+    canvas: 'pager-canvas',
+    view: '這一則',
+  },
+  { id: 'coin-clash', tab: '動畫', label: '標題', canvas: 'clash-canvas', view: '勝率表' },
+  { id: 'anomaly-file', label: '機構', canvas: 'file-canvas', view: '1 階' },
+  { id: 'branch-map', label: '標題', canvas: 'branch-canvas', view: '主持人' },
+  { id: 'limbus-sheet', label: '人格', canvas: 'sheet-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -320,6 +332,15 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['magical-girl', 6],
   ['witch-file', 3],
   ['anime-title', 5],
+  [
+    'prescript-pager',
+    4,
+    (page) => page.getByRole('radio', { name: '這一則', exact: true }).click(),
+  ],
+  ['coin-clash', 2, (page) => page.getByRole('radio', { name: '勝率表', exact: true }).click()],
+  ['anomaly-file', 5, (page) => page.getByRole('radio', { name: '1 階', exact: true }).click()],
+  ['branch-map', 2, (page) => page.getByRole('radio', { name: '主持人', exact: true }).click()],
+  ['limbus-sheet', 2],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())
   test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {

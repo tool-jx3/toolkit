@@ -12,8 +12,10 @@ import {
   FULL_CLOCKS,
   frameTable,
   initialState,
+  isSpeaking,
   listLineCount,
   listLines,
+  newCast,
   normalizeState,
   outputSize,
   type PageInfo,
@@ -23,7 +25,9 @@ import {
   parsePages,
   playClocks,
   popTotal,
+  scriptToDialogue,
   stamp,
+  stateAssetIds,
   type TableFrame,
   tokenCount,
   tokenize,
@@ -379,5 +383,54 @@ describe('名字膠囊的顏色（D16）', () => {
     expect(shade('rgb(230,129,159)', -0.22)).toBe('rgb(179,101,124)');
     expect(shade(shade('#ff8fb1', -0.1), -0.42)).toBe('rgb(133,75,92)');
     expect(shade('#fff', 0.5)).toBe('rgb(255,255,255)');
+  });
+});
+
+describe('對話演出的立繪與劇本（F74～F77）', () => {
+  it('劇本：「名字：台詞」「名字「台詞」」一行一頁，沒有名字的是旁白', () => {
+    const d = scriptToDialogue(
+      '老闆：沒有房間了。\r\n\n旅人「外面在下雪。」\n老闆沉默了一會兒。\n---\nA: OK',
+    );
+    expect(parsePages(d, '預設')).toEqual([
+      { speaker: '老闆', text: '沒有房間了。' },
+      { speaker: '旅人', text: '「外面在下雪。」' },
+      { speaker: '', text: '老闆沉默了一會兒。' },
+      { speaker: 'A', text: 'OK' },
+    ]);
+  });
+  it('句子裡有冒號、引號的不會被當成名字', () => {
+    const d = scriptToDialogue('他說，是這樣的：我不去。\n紙上寫著「不要開門」，字很潦草。');
+    expect(parsePages(d, '').map((p) => p.speaker)).toEqual(['', '']);
+  });
+  it('加人：名字填還沒有立繪的說話者，先左邊再右邊', () => {
+    const s = { ...initialState(), dialogue: '@甲\n一\n---\n@乙\n二\n---\n@甲\n三' };
+    const a = newCast(s, 'a');
+    const b = newCast({ ...s, cast: [a] }, 'b');
+    expect([a, b].map((c) => [c.name, c.side])).toEqual([
+      ['甲', 'left'],
+      ['乙', 'right'],
+    ]);
+    expect(newCast({ ...s, cast: [a, b] }, 'c').name).toBe('');
+  });
+  it('說話的人亮著；沒寫名字的一直亮著；旁白時有名字的都暗', () => {
+    expect(isSpeaking({ name: ' 甲 ' }, '甲')).toBe(true);
+    expect(isSpeaking({ name: '甲' }, '乙')).toBe(false);
+    expect(isSpeaking({ name: '' }, '乙')).toBe(true);
+    expect(isSpeaking({ name: '甲' }, '')).toBe(false);
+  });
+  it('以前的存檔沒有立繪；壞資料整理好，圖算進專案檔的圖', () => {
+    const old: Record<string, unknown> = { ...initialState() };
+    for (const k of ['cast', 'castDim', 'castPixel']) delete old[k];
+    expect(normalizeState(old)).toEqual(initialState());
+    const image = { id: 'x', name: 'x.png', width: 10, height: 20 };
+    const s = normalizeState({
+      cast: [{ id: 'q', image, scale: 999, side: 'up' }, { id: 'q' }, null, 3, {}, {}],
+      castDim: 500,
+    });
+    expect(s.cast).toHaveLength(4);
+    expect(new Set(s.cast.map((c) => c.id)).size).toBe(4);
+    expect(s.cast[0]).toMatchObject({ scale: 160, side: 'left', image });
+    expect(s.castDim).toBe(90);
+    expect(stateAssetIds(s)).toEqual(['x']);
   });
 });

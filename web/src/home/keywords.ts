@@ -13,7 +13,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'discord-color': 'dc 變色 彩色字 ansi 文字顏色 上色 聊天',
   'speech-bubble': '對話框 氣泡 漫畫 台詞框 講話 說話',
   'lyric-fx': '歌詞動畫 mv 字幕 歌曲 lrc 動態歌詞 pv',
-  'rpg-screenshot': '像素 復古遊戲 紅白機 對話視窗 點陣 pixel 勇者鬥惡龍 jrpg',
+  'rpg-screenshot':
+    '像素 復古遊戲 紅白機 對話視窗 點陣 pixel 勇者鬥惡龍 jrpg 劇情 對話 立繪 視覺小說 galgame limbus 台本',
   'glyph-maker':
     '外星文 異世界文字 精靈文 符文 自創文字 造字 字母 語言 盧恩 魔女文字 魔法少女小圓 魔女之夜',
 
@@ -232,4 +233,12 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'witch-barrier': '魔法少女 小圓 迷宮 剪貼 詭異 場景 collage labyrinth 夢境 恐怖 背景圖',
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
+  'prescript-pager':
+    '邊獄巴士 limbus 食指 指令 呼叫器 bb call 傳呼機 亂碼 解碼 命令 pager prescript',
+  'coin-clash': '邊獄巴士 limbus 拼點 clash 勝率 計算 硬幣 威力 理智 對決 戰鬥 san',
+  'anomaly-file':
+    '異想體 幻想體 邊獄巴士 limbus 腦葉公司 lobotomy scp 怪物 收容 機密 塗黑 解鎖 觀察紀錄',
+  'branch-map':
+    '鏡牢 鏡像地牢 邊獄巴士 limbus roguelike 肉鴿 殺戮尖塔 slay the spire 節點 路線 地城 迷宮',
+  'limbus-sheet': '邊獄巴士 limbus trpg 人格 ego 角色卡 角色紙 戰術 罪人 ココフォリア 棋子',
 };

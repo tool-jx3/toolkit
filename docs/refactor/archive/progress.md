@@ -225,6 +225,11 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | witch-barrier | 魔女結界（2026-12-23 魔法少女題材；六種主題的拼貼、抖動、前景框） | —（本站自己做） | — | G8 | ✅ | ✅ | ✅ | ✅ |
 | witch-file | 魔女檔案（2026-12-23 魔法少女題材；逐項公開、魔女文字、拼出來的造型、三種版面） | —（本站自己做） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | anime-title | 動畫標題卡（2026-12-23 魔法少女題材；五張卡、三種風格） | —（本站自己做） | — | G7 | ✅ | ✅ | ✅ | ✅ |
+| prescript-pager | 指令呼叫器（2026-12-23 Limbus 相關；亂碼變成指令，玩家按完成或違背） | Kritzkingvoid/Prescripts | 未授權（只參考功能） | G12 | ✅ | ✅ | ✅ | ✅ |
+| coin-clash | 硬幣拼點（2026-12-23 Limbus 相關；硬幣拼點的精確勝率與對決動畫） | SyxP/LimComClashCalc | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
+| anomaly-file | 收容檔案（2026-12-23 Limbus 相關；輸入授權碼一階一階解開的怪物檔案） | —（本站自己做） | — | G12 | ✅ | ✅ | ✅ | ✅ |
+| branch-map | 分岔路線圖（2026-12-23 Limbus 相關；一層一層選路往前走的節點圖） | —（本站自己做） | — | G10 | ✅ | ✅ | ✅ | ✅ |
+| limbus-sheet | LimbusTRPG 角色卡（2026-12-23 Limbus 相關；CCFOLIA 棋子與角色圖） | RoRoCrate/Limbus-TRPG-Sheet | 未授權（只參考欄位） | G9 | ✅ | ✅ | ✅ | ✅ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 
@@ -351,3 +356,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | pdf-reader、共用層（pdf） | 新工具「PDF 分欄閱讀器」（使用者 2026-12-23 要求；參考 shiki365/pdf-column-reader，MIT）；`core/pdf` 的 `PdfClient` 加 `text()`，`open()` 多回傳 `copyAllowed` | ✅ |
 | flat-avatar | 新工具：扁平風頭像（使用者 2026-12-23 貼了一則貼文，要能畫那一類的頭像）；G3，選零件組成圓框的大頭貼 | ✅ |
 | book-shelf、共用層（core/barcode） | 新工具「跑團藏書」（使用者 2026-12-23 指定書島 BookIsle）：查有沒有買過、ISBN 查書名、掃條碼、整套與試算表、缺集、想買、借出、分享書單、書架圖；Google Drive 同步、頁內館藏、書名搜尋不做（規格第 1 節） | ✅ |
+| rpg-screenshot | 對話演出（使用者 2026-12-23「都要」）：左右中間的立繪、說話的人亮起來其他人變暗、劇本整段貼上一行變一頁（F74～F77）；沒有放立繪時輸出和以前逐像素相同 | ✅ |
