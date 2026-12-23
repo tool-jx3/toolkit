@@ -5,7 +5,7 @@ import { drawItem, type ItemId, itemSpec } from './items';
 import type { Mark } from './marks';
 import { BASE_LOOK, sizeOf } from './model';
 import { type Ink, markBox, paintMarks, placed } from './paint';
-import { type SceneId, sceneDoc } from './presets';
+import { SCENE_IDS, type SceneId, sceneDoc } from './presets';
 import { paintScene } from './scene';
 
 export const THUMB = 132;
@@ -29,7 +29,10 @@ function shrink(
   const s = paintMarks(marks, placed(0, 0, 0, k), INK);
   ctx.drawImage(s.canvas, side / 2 - cx * k + s.x, side / 2 - cy * k + s.y);
 }
-/** 一次畫一點，選單很多格時畫面才不會卡住；同一格又要重畫時，舊的那次不畫了 */
+/** 畫好的縮圖；滑過選單時同一格每一幀都會要求重畫，直接拿畫好的 */
+const cache = new Map<string, HTMLCanvasElement>();
+const MAX_CACHE = 700;
+/** 一次畫一點，選單很多格時畫面才不會卡住；同一格又要畫別的時，舊的那次不畫了 */
 const waiting = new Map<HTMLCanvasElement, () => void>();
 let ticking = false;
 function run() {
@@ -42,9 +45,27 @@ function run() {
   ticking = waiting.size > 0;
   if (ticking) requestAnimationFrame(run);
 }
-/** 排隊畫；畫的時候畫布已經清空、沒有縮放 */
-export function later(ctx: CanvasRenderingContext2D, job: () => void) {
-  waiting.set(ctx.canvas, job);
+type Draw = (ctx: CanvasRenderingContext2D) => void;
+/** 畫過就直接貼上，沒畫過就排隊；key 要包含會影響樣子的東西 */
+function later(ctx: CanvasRenderingContext2D, key: string, draw: Draw) {
+  const hit = cache.get(key);
+  if (hit) {
+    waiting.delete(ctx.canvas);
+    ctx.drawImage(hit, 0, 0);
+    return;
+  }
+  waiting.set(ctx.canvas, () => {
+    const c = document.createElement('canvas');
+    c.width = ctx.canvas.width;
+    c.height = ctx.canvas.height;
+    const g = c.getContext('2d');
+    if (!g) return;
+    draw(g);
+    if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value ?? '');
+    cache.set(key, c);
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.drawImage(c, 0, 0);
+  });
   if (ticking) return;
   ticking = true;
   requestAnimationFrame(run);
@@ -77,8 +98,6 @@ const NEEDS: Partial<Record<keyof Look, readonly (keyof Look)[]>> = {
   hands: ['body'],
 };
 const PLAIN: Look = { ...BASE_LOOK, ears: 'none' };
-const cache = new Map<string, HTMLCanvasElement>();
-const MAX_CACHE = 500;
 export function drawLook<K extends keyof Look>(
   ctx: CanvasRenderingContext2D,
   look: Look,
@@ -89,27 +108,17 @@ export function drawLook<K extends keyof Look>(
   for (const v of NEEDS[key] ?? []) Object.assign(k, { [v]: look[v] });
   Object.assign(k, { [key]: value });
   if (key === 'hold' && value !== 'none') k.holdColor = itemSpec(value as ItemId).a;
-  const id = `${key}|${JSON.stringify(k)}`;
-  let c = cache.get(id);
-  if (!c) {
-    c = document.createElement('canvas');
-    c.width = ctx.canvas.width;
-    c.height = ctx.canvas.height;
-    const g = c.getContext('2d');
-    if (!g) return;
-    shrink(g, drawAnimal(k), LOOK_AT[key]);
-    if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value ?? '');
-    cache.set(id, c);
-  }
-  ctx.drawImage(c, 0, 0);
+  later(ctx, `${key}|${JSON.stringify(k)}`, (g) => shrink(g, drawAnimal(k), LOOK_AT[key]));
 }
 export const drawWhole = (ctx: CanvasRenderingContext2D, look: Look) =>
-  shrink(ctx, drawAnimal(look));
+  later(ctx, `whole|${JSON.stringify(look)}`, (g) => shrink(g, drawAnimal(look)));
 export const drawItemThumb = (ctx: CanvasRenderingContext2D, id: ItemId) => {
   const s = itemSpec(id);
-  shrink(ctx, drawItem(id, s.a, s.b));
+  later(ctx, `item|${id}`, (g) => shrink(g, drawItem(id, s.a, s.b)));
 };
-export function drawDoodleThumb(ctx: CanvasRenderingContext2D, id: DoodleId) {
+export const drawDoodleThumb = (ctx: CanvasRenderingContext2D, id: DoodleId) =>
+  later(ctx, `doodle|${ctx.canvas.width}|${id}`, (g) => doodle(g, id));
+function doodle(ctx: CanvasRenderingContext2D, id: DoodleId) {
   const side = ctx.canvas.width;
   ctx.fillStyle = '#9db7c2';
   ctx.fillRect(0, 0, side, side);
@@ -117,7 +126,13 @@ export function drawDoodleThumb(ctx: CanvasRenderingContext2D, id: DoodleId) {
   const s = paintMarks(drawDoodle(id, '#ffffff'), placed(0, 0, 0, k), { ...INK, pen: 5 });
   ctx.drawImage(s.canvas, side / 2 + s.x, side / 2 + s.y);
 }
-export function drawScene(ctx: CanvasRenderingContext2D, id: SceneId, fonts: number) {
+const WITH_TEXT = new Set(
+  SCENE_IDS.filter((id) => sceneDoc(id, '', true).objs.some((o) => o.kind === 'text')),
+);
+export const drawScene = (ctx: CanvasRenderingContext2D, id: SceneId, fonts: number) =>
+  /* 沒有字的範本不用跟著字型重畫 */
+  later(ctx, `scene|${id}|${WITH_TEXT.has(id) ? fonts : 0}`, (g) => scene(g, id, fonts));
+function scene(ctx: CanvasRenderingContext2D, id: SceneId, fonts: number) {
   const d = sceneDoc(id, '', true);
   const [w, h] = sizeOf(d);
   const side = ctx.canvas.width;

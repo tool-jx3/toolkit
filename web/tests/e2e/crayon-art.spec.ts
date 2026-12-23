@@ -48,6 +48,16 @@ const ring = (x: number, y: number, r: number) =>
 test('範本、現成的角色、隨機', async ({ page }) => {
   const errors = await openTool(page, 'crayon-art');
   await changes(page, () => choose(page, '整張的範本', '下雪天'));
+  /* 滑過去時縮圖還在（滑過會一直重畫） */
+  const thumb = group(page, '整張的範本').getByRole('radio', { name: '下雪天', exact: true });
+  await expect
+    .poll(() =>
+      thumb.locator('canvas').evaluate((e) => {
+        const c = e as HTMLCanvasElement;
+        return c.getContext('2d')!.getImageData(c.width / 2, c.height / 2, 1, 1).data[3];
+      }),
+    )
+    .toBe(255);
   await changes(page, () => undo(page));
   await changes(page, () => choose(page, '現成的角色', '企鵝'));
   await expect(rows(page)).toHaveCount(2);
@@ -206,5 +216,24 @@ test('會動：線條會抖，存成 GIF', async ({ page }) => {
 });
 
 test.describe('畫面', () => {
-  visualTests('crayon-art');
+  /* 選單的縮圖是一次畫幾張：等全部畫完再拍 */
+  visualTests('crayon-art', (page) =>
+    expect
+      .poll(
+        () =>
+          page.getByRole('radio').evaluateAll(
+            (list) =>
+              list
+                .flatMap((e) => [...e.querySelectorAll('canvas')])
+                .filter((c) => {
+                  const { data } = c
+                    .getContext('2d')!
+                    .getImageData(c.width / 2, c.height / 2, 1, 1);
+                  return data[3] === 0;
+                }).length,
+          ),
+        { timeout: 20_000 },
+      )
+      .toBe(0),
+  );
 });

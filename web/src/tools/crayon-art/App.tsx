@@ -66,15 +66,7 @@ import {
 } from './presets';
 import { paintScene, soloPicture } from './scene';
 import { S } from './strings';
-import {
-  drawDoodleThumb,
-  drawItemThumb,
-  drawLook,
-  drawScene,
-  drawWhole,
-  later,
-  THUMB,
-} from './thumbs';
+import { drawDoodleThumb, drawItemThumb, drawLook, drawScene, drawWhole, THUMB } from './thumbs';
 
 const F = createDocFields(tool);
 type Kinded<K extends Obj['kind']> = Extract<Obj, { kind: K }>;
@@ -149,14 +141,13 @@ function SceneTab({
   const fonts = usePictureFonts(SCENE_FONTS, SCENE_TEXT);
   const [last, setLast] = useState<SceneId | ''>('');
   const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, id: SceneId | '') =>
-      id && later(ctx, () => drawScene(ctx, id, fonts)),
+    (ctx: CanvasRenderingContext2D, id: SceneId | '') => id && drawScene(ctx, id, fonts),
     [fonts],
   );
   const [who, setWho] = useState<CharacterId | ''>('');
   const drawWho = useCallback(
     (ctx: CanvasRenderingContext2D, id: CharacterId | '') =>
-      id && later(ctx, () => drawWhole(ctx, CHARACTERS[id][1])),
+      id && drawWhole(ctx, CHARACTERS[id][1]),
     [],
   );
   return (
@@ -294,8 +285,7 @@ function Part({ id, k, closed = true }: { id: string; k: PartKey; closed?: boole
   const o = useObj(id, 'animal');
   const look = useDeferredValue(o?.look);
   const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, v: string) =>
-      look && later(ctx, () => drawLook(ctx, look, k, v)),
+    (ctx: CanvasRenderingContext2D, v: string) => look && drawLook(ctx, look, k, v),
     [look, k],
   );
   if (!o) return null;
@@ -399,10 +389,6 @@ function AnimalPanel({ id }: { id: string }) {
 /* ---------- 小物、塗鴉、文字、自己畫的 ---------- */
 
 const ITEM_OPTIONS = ITEM_IDS.map((value) => ({ value, label: itemSpec(value).name }));
-const itemThumb = (ctx: CanvasRenderingContext2D, id: ItemId) =>
-  later(ctx, () => drawItemThumb(ctx, id));
-const doodleThumb = (ctx: CanvasRenderingContext2D, id: DoodleId) =>
-  later(ctx, () => drawDoodleThumb(ctx, id));
 const DOODLE_OPTIONS = DOODLE_IDS.map((value) => ({ value, label: DOODLES[value][0] }));
 function ObjColor<K extends Obj['kind']>({
   id,
@@ -455,7 +441,7 @@ function ItemPanel({ id }: { id: string }) {
             Object.assign(x, newItem(v));
           })
         }
-        draw={itemThumb}
+        draw={drawItemThumb}
         thumbWidth={THUMB}
         thumbHeight={THUMB}
         minItemWidth={68}
@@ -479,7 +465,7 @@ function DoodlePanel({ id }: { id: string }) {
             x.shape = v;
           })
         }
-        draw={doodleThumb}
+        draw={drawDoodleThumb}
         thumbWidth={THUMB}
         thumbHeight={THUMB}
         minItemWidth={64}
@@ -976,7 +962,7 @@ function BackTab() {
                     else if (d.scatterKinds.length > 1) d.scatterKinds.splice(i, 1);
                   })
                 }
-                draw={doodleThumb}
+                draw={drawDoodleThumb}
                 size={96}
                 minItemWidth={62}
               />
