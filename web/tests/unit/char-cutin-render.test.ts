@@ -3,10 +3,12 @@
  * APNG 匯出（主執行緒的編碼器）的格數、播放次數、尺寸、透明；640 × 360 的自動調整（降級的順序、最後一級還是超過）；
  * CCFOLIA 房間 ZIP 的內容；示意人形的臉。
  */
+
 import { strFromU8, unzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { checkRoomZip } from '@/ccfolia';
-import { buildCutinRoom, ladder, renderAnimation } from '@/tools/char-cutin/exporter';
+import { buildCutinRoom } from '@/ccfolia/cutins';
+import { ladder, renderAnimation } from '@/tools/char-cutin/exporter';
 import { guessFace } from '@/tools/char-cutin/face';
 import { type CutKind, cleanDoc, type defaultDoc } from '@/tools/char-cutin/model';
 import { paintFrame, STAND_IN_FACE, standIn } from '@/tools/char-cutin/paint';

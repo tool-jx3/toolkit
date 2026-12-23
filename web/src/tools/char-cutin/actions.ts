@@ -3,6 +3,7 @@
  * 每個操作是一步復原（加入一批、換圖、拿掉、排序、ROUND 編號、換型、回到初始值、開專案檔）。
  */
 
+import { buildCutinRoom } from '@/ccfolia/cutins';
 import { addImageFile, importAssetFiles, loadAssetBitmaps, splitImageFiles } from '@/core/assets';
 import { abortable, isAbortError, throwIfAborted } from '@/core/encode/cancel';
 import { downloadBlob, formatBytes, naturalSort } from '@/core/files';
@@ -13,7 +14,6 @@ import {
   pageImageSaves,
 } from '@/core/storage';
 import {
-  buildCutinRoom,
   CUTIN_LIMIT,
   loadShotFonts,
   type Rendered,
