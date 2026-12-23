@@ -10,6 +10,7 @@ import type {
   ProgressMode,
   RowPattern,
   RowShape,
+  TextEffect,
   VanishMode,
 } from './settings';
 
@@ -18,7 +19,8 @@ const n2 = (v: number) => v.toFixed(2);
 export const S = {
   usage: [
     '先選一個內建角色，或把角色的動畫檔（APNG、GIF、動態 WebP）或一組連續圖拖進「角色」分頁。',
-    '在「讀取動畫」分頁選進度條、循環動畫或換圖列，調整樣式、顏色與時間；進度條還有開場淡入與結尾消失演出。',
+    '在「讀取動畫」分頁選進度條、循環動畫、載入圖示或換圖列，調整樣式、顏色與時間；進度條還有開場淡入與結尾消失演出。',
+    '載入圖示有 90 多種（骰子、魔法陣、轉圈、跳動的圓點、骨架畫面等）；只要圖示時按「只留圖示」，就是透明背景的小動圖。',
     '在預覽上直接拖曳角色、讀取動畫、進度數字與文字，靠近畫布中線或其他元素時會自動對齊；選取後也能用方向鍵微調。',
     '在右側（手機在下方）的匯出區選 APNG、WebP 或 GIF 匯出，放進 CCFOLIA 等線上跑團平台當讀取畫面。',
     '設定會自動儲存；上傳的圖片與字型存在這個瀏覽器裡，所有處理都在本機完成，不會上傳。',
@@ -42,6 +44,7 @@ export const S = {
     exportCancelled: '已取消匯出。',
     keysReset: '已恢復預設的 4 個節點。',
     percentReset: '已把進度數字的位置歸零。',
+    iconOnly: '已改成只有圖示的透明小畫布；要改回來請按「復原」。',
     shapesAll: (shape: string) => `已把所有位置的底形改成「${shape}」。`,
     seamless: (cycles: number, seconds: string, extended: boolean) =>
       `已對齊為 ${cycles} 圈、${seconds} 秒${extended ? '（不足一圈，已延長）' : ''}，預覽從頭播放。`,
@@ -146,6 +149,7 @@ export const S = {
     types: {
       bar: '進度條',
       loop: '循環動畫',
+      icon: '載入圖示',
       row: '換圖列',
       none: '隱藏',
     } satisfies Record<LoaderType, string>,
@@ -294,6 +298,23 @@ export const S = {
     fitHint: '把長度改成完整轉完的圈數，匯出時首尾無縫。',
   },
 
+  icon: {
+    sectionStyle: '載入圖示',
+    group: '分類',
+    groupOption: (label: string, n: number) => `${label}（${n} 種）`,
+    style: '載入圖示',
+    size: '大小',
+    weight: '粗細',
+    speed: '播放速度',
+    speedHint: '會自動取整數次，匯出時首尾無縫。',
+    reverse: '反方向播放',
+    sectionColor: '顏色',
+    multicolor: '多色',
+    multicolorHint: '圖示的各部分依序取色標的顏色。',
+    only: '只留圖示',
+    onlyHint: '改成 256 × 256 的透明畫布，圖示置中放大，角色設成全透明並關掉文字。',
+  },
+
   row: {
     sectionStart: '起始',
     startMode: '起始內容',
@@ -373,6 +394,21 @@ export const S = {
     bottom: '下方文字',
     enabled: '顯示',
     text: '文字',
+    effect: '動態',
+    effects: {
+      none: '無',
+      shimmer: '流光',
+      wave: '波浪',
+      dots: '刪節號',
+      breathe: '呼吸',
+    } satisfies Record<TextEffect, string>,
+    effectHints: {
+      none: undefined,
+      shimmer: '一道亮光從左掃到右；文字色很淺時用填滿色當亮光。',
+      wave: '一個字一個字輪流往上跳。',
+      dots: '結尾的三個點一個一個出現，不用自己打。',
+      breathe: '整段慢慢變淡再變回來。',
+    } satisfies Record<TextEffect, string | undefined>,
     font: '字型',
     x: '位置 X',
     y: '位置 Y',
@@ -425,6 +461,7 @@ export const S = {
     lengthLabels: {
       bar: '到達 100% 的時間',
       loop: '一輪的長度',
+      icon: '一輪的長度',
       rowLoop: '一輪的長度',
       rowProgress: '全部換完的時間',
       none: '整段長度',
@@ -434,6 +471,8 @@ export const S = {
       `${fade > 0 ? `淡入 ${n2(fade)} ＋ ` : ''}到達 100% ${n2(reach)} ＋ 停留 ${n2(hold)} ＋ 結尾 ${n2(end)} ＝ ${n2(total)} 秒`,
     breakdownLoop: (seconds: string, rotations: string, seamless: boolean) =>
       `總長 ${seconds} 秒 · 轉 ${rotations} 圈${seamless ? ' · 無縫' : ''}`,
+    breakdownIcon: (seconds: string, name: string, cycles: number) =>
+      `總長 ${seconds} 秒 · ${name}播 ${cycles} 次 · 無縫`,
     breakdownRow: (count: number, action: string, total: number) =>
       `${count} 格 · ${action} · 全長 ${n2(total)} 秒`,
     rowActions: {

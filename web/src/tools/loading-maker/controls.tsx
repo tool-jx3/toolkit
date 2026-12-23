@@ -4,9 +4,10 @@
 import { Plus, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { drawVanish, type VanishKind } from '@/core/motion';
+import { SPINNERS, type SpinnerId, spinnerBox } from '@/core/spinner';
 import { Button, ColorField, Field, FileDrop, IconButton, NumberInput, Slider, Toggle } from '@/ui';
 import { insertStop, mixHex, removeStop, vanishColors } from './fill';
-import { drawBar, drawLoop } from './render';
+import { drawBar, drawLoop, paintIcon } from './render';
 import {
   type BarStyle,
   type GradientStopSetting,
@@ -308,4 +309,22 @@ export const drawLoopThumb =
     ctx.clearRect(0, 0, W, H);
     const m = thumbSettings(s, W, H);
     drawLoop(ctx, { ...m, loop: { ...m.loop, style, count: 8, speed: 1 } }, t);
+  };
+
+/** 載入圖示卡片一輪示意動畫的秒數：每種圖示在裡面播整數次，速度接近自然速度 */
+export const ICON_THUMB_PERIOD = 12;
+
+/** 載入圖示的卡片：依外框縮到放得下 */
+export const drawIconThumb =
+  (s: LmSettings) => (ctx: CanvasRenderingContext2D, style: SpinnerId, t: number) => {
+    const { width: W, height: H } = ctx.canvas;
+    ctx.clearRect(0, 0, W, H);
+    const box = spinnerBox(style, 100);
+    paintIcon(ctx, s, {
+      style,
+      cx: W / 2,
+      cy: H / 2,
+      size: Math.min((W * 0.84) / box.width, (H * 0.8) / box.height, H / 100) * 100,
+      phase: t * Math.round(ICON_THUMB_PERIOD / SPINNERS[style].period),
+    });
   };

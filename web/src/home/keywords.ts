@@ -24,7 +24,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'apng-wipe': '淡入 淡出 擦除 黑幕 過場 fade 換場',
   'bg-motion': '背景動畫 動圖 搖晃 晃動 震動 天氣 下雨 下雪 起霧 幻燈片',
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決',
-  'loading-maker': 'loading 載入 等待畫面 進度條 讀取中',
+  'loading-maker':
+    'loading 載入 等待畫面 進度條 讀取中 載入圖示 轉圈 spinner loader 骨架畫面 skeleton 骰子',
   'scene-transition': '轉場 過場 換場 淡入 淡出 fade transition 過渡',
   'screenshot-fx': '螢光筆 重點 圈起來 放大鏡 馬賽克 塗黑 標註 劃線 截圖',
 
@@ -146,6 +147,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'coc-chase': '克蘇魯 追車 逃跑 追逐戰 逃脫 kp 追趕',
   'coc-dice': '克蘇魯 骰子 擲骰 d100 技能檢定 丟骰 傷害 骰',
   'coc-npc': '克蘇魯 神話生物 怪物 敵人 數值 kp 角色卡',
+  'roll20-import':
+    '克蘇魯 roll 20 角色卡 人物卡 npc 批次 整批 試算表 excel google 試算表 匯入 json mod api 指令碼 chatsetattr token 跑團平台',
   'coc-sheet': '克蘇魯 人物卡 角色卡 創角 車卡 pc 調查員 探索者',
   'combat-tracker': '先攻表 行動順序 回合 血量 怪物 initiative 戰鬥輪',
   'dice-odds': '擲骰 期望值 成功率 骰子 統計 機率 優勢 平均',
@@ -271,6 +274,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '捏臉 表情貼圖 表情包 梗圖 sticker 貼圖包 discord line 差分 表情差分 二頭身 chibi sd 動態貼圖 emoji 大成功 大失敗 ちびキャラ スタンプ',
   'novel-book':
     '小說 同人誌 同人本 文庫本 直書 直排 縦書き 組版 排版 PDF 印刷 出血 入稿 注音 振假名 ルビ 目錄 版權頁 奥付 書眉 頁碼 自費出版 PNG',
+  'image-motion':
+    'apng 動圖 動態圖 動畫 圖片動畫 透明 道具 棋子 立繪 素材 漂浮 搖晃 發光 旋轉 翻牌 硬幣 淡入 淡出 登場 退場 殘影 故障 全像 特效 float gif webp',
   'chart-maker':
     '長條圖 直條圖 折線圖 圓餅圖 甜甜圈 雷達圖 面積圖 熱力圖 統計 數據 圖表動畫 bar chart race 票數 選舉 民調 新聞 簡報 儀表板 dashboard グラフ',
 };
