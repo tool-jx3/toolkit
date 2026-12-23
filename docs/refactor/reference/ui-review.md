@@ -12,7 +12,7 @@
   `npx impeccable detect http://localhost:8123/tools/<id>/`（手機加 `--viewport 390x844`）。它只看淺色。整站 228 頁約 4 分鐘，
   同時跑幾個要設 `IMPECCABLE_MAX_CONCURRENT_BROWSERS`。
 - 它的規則是給宣傳網站的，這些在本站是**誤報或刻意的**，不用改：
-  `cream-palette`（淺色的底）、`flat-type-hierarchy`（工具介面的字級本來就密）、`hover-layout-shift`（「跳到預覽」連結）、
+  `flat-type-hierarchy`（工具介面的字級本來就密）、`hover-layout-shift`（「跳到預覽」連結）、
   `nested-cards`（預覽裡的作品）、`text-occlusion`（coc-typesetter 的上色層疊在輸入框下面）、
   作品本身的漸層、光暈、條紋、小字（角色卡、族譜、霓虹字），以及 Discord 自己的顏色。
 
@@ -48,4 +48,4 @@
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | MIT | 沒有：配色與字型組合的資料表，本站的設計系統已經定好 |
 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | MIT | 沒有：各品牌網站的風格描述，照做會變成仿別人的品牌 |
 
-沒有照做的建議：主色改掉紫色、淺色的底改掉米白、按鈕按下時縮小。這些會改變網站的樣子，要使用者決定。
+主色與底色照建議換掉了紫色與米白：使用者 2026-12-23 從黑白、藍色、磚紅三種裡選了藍色。按鈕按下時縮小沒有照做（本站按下是底色深一階）。
