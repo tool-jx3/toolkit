@@ -23,7 +23,7 @@ import { DrawShadow } from './ToolPanels';
 import { removeUserDecor, uploadDecors } from './uploads';
 
 const tile =
-  'relative flex w-full flex-col items-center gap-0.5 overflow-hidden rounded-md border p-1 text-[10px] leading-tight outline-none focus-visible:ring-2 focus-visible:ring-focus';
+  'relative flex w-full flex-col items-center gap-0.5 overflow-hidden rounded-md border p-1 text-[11px] leading-tight outline-none focus-visible:ring-2 focus-visible:ring-focus';
 
 export function DecorPanel() {
   const mp = useMapPrefs();

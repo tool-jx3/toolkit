@@ -46,6 +46,8 @@ export function groundCss(look: LookId, p: Paint): string {
       return `linear-gradient(180deg,${blend(g, '#000000', 0.35)} 0%,${g} 70%,${blend(g, p.sub, 0.18)} 100%)`;
     case 'glass':
       return `radial-gradient(circle at 16% 18%,${veil(p.main, 0.5)} 0%,transparent 44%),radial-gradient(circle at 86% 82%,${veil(p.sub, 0.5)} 0%,transparent 46%),${g}`;
+    case 'magical':
+      return `radial-gradient(ellipse 62% 58% at 50% 44%,#ffffff 0%,${veil(g, 0)} 100%),linear-gradient(180deg,${blend(g, p.sub, 0.34)} 0%,${g} 48%,${blend(g, p.main, 0.3)} 100%)`;
     default:
       return g;
   }
@@ -217,6 +219,79 @@ function glassArt(p: Paint): string {
   );
 }
 
+/** 四角的閃光、愛心、蝴蝶結：中心 (0, 0) */
+const GLINT = 'M0-50Q4-4 50 0Q4 4 0 50Q-4 4-50 0Q-4-4 0-50Z';
+const HEART = 'M0 42C-62-4-44-46-18-42C-8-40-2-32 0-24C2-32 8-40 18-42C44-46 62-4 0 42Z';
+function ribbon(p: Paint, w: number, tails = true): string {
+  const dark = blend(p.main, '#5a1238', 0.35);
+  const pale = blend(p.main, '#ffffff', 0.4);
+  return (
+    `<svg viewBox="-150 -70 300 230" width="${w}" height="${n1((w * 230) / 300)}" fill="none"><g stroke="${dark}" stroke-width="5" stroke-linejoin="round">` +
+    (tails
+      ? `<path fill="${blend(p.main, '#5a1238', 0.16)}" d="M-8 10C-24 60-54 104-84 140L-52 134L-36 156C-8 110 2 60 8 14ZM8 10C24 60 54 104 84 140L52 134L36 156C8 110-2 60-8 14Z"/>`
+      : '') +
+    `<path fill="${p.main}" d="M0 0C-40-56-112-72-136-46C-150-26-150 26-136 44C-112 70-40 50 0 0ZM0 0C40-56 112-72 136-46C150-26 150 26 136 44C112 70 40 50 0 0Z"/>` +
+    `<path fill="${pale}" stroke="none" d="M-34-16C-62-42-104-50-122-34C-106-34-68-26-34-16ZM34-16C62-42 104-50 122-34C106-34 68-26 34-16Z"/>` +
+    `<rect x="-24" y="-26" width="48" height="50" rx="14" fill="${p.main}"/><path fill="#fff" stroke="none" transform="scale(.3)" d="${HEART}"/></g></svg>`
+  );
+}
+function magicalArt(p: Paint): string {
+  const r = scatter(52);
+  const pale = blend(p.main, '#ffffff', 0.5);
+  /* 中間慢慢轉的魔法陣 */
+  const ring = (q: number, n: number, size: number, shape: string, color: string, shift = 0) =>
+    Array.from({ length: n }, (_, k) => {
+      const i = k + shift;
+      const a = (i / n) * Math.PI * 2;
+      return `<path fill="${color}" transform="translate(${n1(Math.cos(a) * q)} ${n1(Math.sin(a) * q)}) rotate(${n1((i / n) * 360 + 90)}) scale(${size})" d="${shape}"/>`;
+    }).join('');
+  const five = Array.from({ length: 5 }, (_, i) => {
+    const a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+    return `${i ? 'L' : 'M'}${n1(Math.cos(a) * 330)} ${n1(Math.sin(a) * 330)}`;
+  }).join('');
+  const circle =
+    `<svg class="spin" viewBox="-460 -460 920 920" width="920" height="920" style="left:500px;top:80px" fill="none"><g opacity=".5"><g stroke="${pale}" stroke-width="5"><circle r="446"/><circle r="424" stroke-width="2"/><circle r="332"/><circle r="150" stroke-width="3"/><path stroke-width="4" stroke-linejoin="round" d="${five}Z"/></g>` +
+    `${ring(378, 10, 0.5, HEART, pale)}${ring(378, 10, 0.32, GLINT, pale, 0.5)}</g></svg>`;
+  const lace = (y: number, flip: boolean) => {
+    const dots = Array.from({ length: 33 }, (_, i) => i * 60);
+    return `<g transform="translate(0 ${y})${flip ? ' scale(1 -1)' : ''}"><path fill="#fff" d="M0-20H1920V26${dots
+      .slice(0, 32)
+      .reverse()
+      .map((x) => `A30 30 0 0 1 ${x} 26`)
+      .join(
+        '',
+      )}Z"/><g fill="${blend(p.main, '#ffffff', 0.45)}">${dots.map((x) => `<circle cx="${x + 30}" cy="34" r="7"/>`).join('')}</g><path stroke="${p.main}" stroke-width="6" d="M0 6H1920"/></g>`;
+  };
+  /* 兩邊垂下來的緞帶 */
+  const drape = (t: string) =>
+    `<g transform="${t}"><path fill="${blend(p.main, '#ffffff', 0.32)}" d="M0 0H92C70 130 150 210 96 340C60 430 96 500 60 590L36 560L8 588C40 500 4 430 34 336C74 214 6 140 0 90Z"/><path fill="${p.main}" opacity=".55" d="M92 0H132C104 120 184 214 128 344C96 430 128 490 96 566L76 546C98 490 66 430 100 338C150 210 74 130 92 0Z"/></g>`;
+  const cloud = (x: number, y: number, k: number, color: string) =>
+    `<path fill="${color}" transform="translate(${x} ${y}) scale(${k})" d="M-190 130V40C-190-20-120-40-90-8C-80-90 30-110 62-34C96-70 170-40 160 20C200 24 210 60 206 130Z"/>`;
+  const glints = Array.from({ length: 34 }, () => {
+    const s = 12 + r() * 38;
+    const x = r() * 1880;
+    const y = 90 + r() * 900;
+    const c = [p.main, p.sub, '#ffc94d', '#ffffff'][Math.floor(r() * 4)];
+    const shape = r() > 0.24 ? GLINT : HEART;
+    return `<svg class="glint" viewBox="-50 -50 100 100" width="${n1(s)}" height="${n1(s)}" style="left:${n1(x)}px;top:${n1(y)}px;animation-delay:-${n1(r() * 4)}s;animation-duration:${n1(2.4 + r() * 2.4)}s"><path fill="${c}" d="${shape}"/></svg>`;
+  }).join('');
+  return (
+    circle +
+    full(
+      `${cloud(120, 960, 1.3, '#fff')}${cloud(1800, 950, 1.4, '#fff')}${cloud(520, 1010, 1, blend(p.ground, '#ffffff', 0.6))}${cloud(1400, 1004, 1.1, blend(p.ground, '#ffffff', 0.6))}${cloud(960, 1030, 1.2, '#fff')}` +
+        `${drape('translate(0 20)')}${drape('translate(1920 20) scale(-1 1)')}${lace(0, false)}${lace(1080, true)}`,
+    ) +
+    glints +
+    `<div class="bowtie" style="left:18px;top:10px">${ribbon(p, 250)}</div><div class="bowtie" style="right:18px;top:10px">${ribbon(p, 250)}</div>`
+  );
+}
+
+/** 框的角上掛的圖（CSS 背景用） */
+export const magicalPin = (kind: 'heart' | 'glint', fill: string): string =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -58 124 116"><path fill="${fill}" stroke="#fff" stroke-width="${kind === 'heart' ? 12 : 8}" stroke-linejoin="round" d="${kind === 'heart' ? HEART : GLINT}"/></svg>`,
+  )}")`;
+
 export function backArt(look: LookId, p: Paint): string {
   switch (look) {
     case 'tome':
@@ -235,6 +310,8 @@ export function backArt(look: LookId, p: Paint): string {
       return retroArt(p);
     case 'glass':
       return glassArt(p);
+    case 'magical':
+      return magicalArt(p);
     default:
       return '';
   }
@@ -274,6 +351,17 @@ export function titleRule(look: LookId, p: Paint): string {
         20,
         `<path d="M6 9C160 3 330 15 500 8S830 4 974 11" stroke="${p.main}" stroke-width="5" stroke-linecap="round" opacity=".85"/>`,
       );
+    case 'magical': {
+      const heart = (x: number, k: number, c: string) =>
+        `<path fill="${c}" transform="translate(${x} 34) scale(${k})" d="${HEART}"/>`;
+      const glint = (x: number, k: number) =>
+        `<path fill="#ffb92e" transform="translate(${x} 34) scale(${k})" d="${GLINT}"/>`;
+      return strip(
+        760,
+        68,
+        `<g stroke="${p.main}" stroke-width="5" stroke-linecap="round"><path d="M20 34H236M524 34H740"/></g>${glint(270, 0.44)}${heart(320, 0.44, p.sub)}${heart(380, 0.68, p.main)}${heart(440, 0.44, p.sub)}${glint(490, 0.44)}${glint(20, 0.3)}${glint(740, 0.3)}`,
+      );
+    }
     default:
       return meter();
   }

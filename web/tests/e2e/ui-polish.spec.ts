@@ -11,8 +11,8 @@ import { getTool, outputDir } from '../../src/registry';
 const GALLERY = `/${outputDir(getTool('_gallery') ?? { id: '_gallery', status: 'next' })}/`;
 const TEXTBOX = `/${outputDir(getTool('textbox') ?? { id: 'textbox', status: 'next' })}/`;
 
-const DARK_BG = 'rgb(18, 17, 22)';
-const LIGHT_BG = 'rgb(246, 244, 240)';
+const DARK_BG = 'rgb(16, 19, 24)';
+const LIGHT_BG = 'rgb(243, 245, 247)';
 
 /** Google Fonts 改成空樣式（離線也能跑） */
 async function noFonts(page: Page) {
@@ -106,14 +106,14 @@ test.describe('輸入框的底色', () => {
     const select = page.getByRole('combobox', { name: '骰子' });
     const number = page.getByRole('spinbutton', { name: '寬度' });
     for (const el of [input, select, number]) {
-      await expect(el).toHaveCSS('background-color', 'rgb(37, 35, 43)');
+      await expect(el).toHaveCSS('background-color', 'rgb(34, 39, 47)');
     }
-    await expect(input).toHaveCSS('border-top-color', 'rgb(119, 114, 127)');
+    await expect(input).toHaveCSS('border-top-color', 'rgb(116, 126, 140)');
     await page.getByRole('button', { name: '切換成淺色' }).click();
     for (const el of [input, select, number]) {
       await expect(el).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     }
-    await expect(input).toHaveCSS('border-top-color', 'rgb(138, 132, 122)');
+    await expect(input).toHaveCSS('border-top-color', 'rgb(124, 135, 148)');
   });
 });
 
@@ -134,8 +134,8 @@ test.describe('對話框與通知的進場', () => {
     await expect(overlay).toHaveCount(1);
     expect(await css(overlay, 'animation-name')).toBe('tk-fade-in');
     expect(await css(overlay, 'backdrop-filter')).toBe('blur(3px)');
-    /* 遮罩帶底色的紫調（不是純黑） */
-    expect(await css(overlay, 'background-color')).toBe('rgba(14, 11, 21, 0.66)');
+    /* 遮罩是偏冷的暗色（不是純黑） */
+    expect(await css(overlay, 'background-color')).toBe('rgba(10, 11, 14, 0.68)');
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await css(overlay, 'backdrop-filter')).toBe('none');
     await page.keyboard.press('Escape');
@@ -235,11 +235,11 @@ test.describe('微互動', () => {
     const box = await secondary.boundingBox();
     if (!box) throw new Error('找不到次要按鈕');
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await expect.poll(() => css(secondary, 'background-color')).toBe('rgb(48, 46, 55)');
+    await expect.poll(() => css(secondary, 'background-color')).toBe('rgb(45, 52, 62)');
     await page.mouse.down();
-    await expect.poll(() => css(secondary, 'background-color')).toBe('rgb(58, 55, 66)');
+    await expect.poll(() => css(secondary, 'background-color')).toBe('rgb(56, 64, 76)');
     await page.mouse.up();
-    await expect.poll(() => css(secondary, 'background-color')).toBe('rgb(48, 46, 55)');
+    await expect.poll(() => css(secondary, 'background-color')).toBe('rgb(45, 52, 62)');
 
     /* 危險按鈕按下：實色的 --danger-active（深色往亮），不是半透明 */
     const danger = page.getByRole('button', { name: '刪除', exact: true }).first();
@@ -259,7 +259,7 @@ test.describe('微互動', () => {
     expect(await css(primary, 'box-shadow')).toBe('rgba(0, 0, 0, 0) 0px 0px 0px 0px');
     await page.mouse.move(0, 0);
     await page.getByRole('button', { name: '切換成淺色' }).click();
-    expect(await css(primary, 'box-shadow')).toContain('rgba(106, 76, 156');
+    expect(await css(primary, 'box-shadow')).toContain('rgba(29, 87, 150');
     /* 淺色往暗 */
     await pressDanger('rgb(140, 28, 22)');
 

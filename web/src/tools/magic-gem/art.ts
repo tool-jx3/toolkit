@@ -5,6 +5,7 @@ import {
   alpha,
   circle,
   createRandom,
+  fitSize,
   linear,
   mix,
   type Pt,
@@ -270,7 +271,7 @@ function stone(d: GemDoc, level: number): Shape[] {
           type: 'group',
           x: -6,
           y: -8,
-          scale: 0.86,
+          scale: 1.1,
           items: [
             {
               type: 'group',
@@ -572,6 +573,155 @@ export function stagesPicture(d: GemDoc): Picture {
           }),
         ];
       }),
+    ],
+  };
+}
+
+/** 頭像的背景（圓形裁切也好看：重要的都在中間） */
+function backdrop(d: GemDoc): Shape[] {
+  const [deep, pale] = [mix(d.color, '#1b1030', 0.55), mix(d.color, '#ffffff', 0.72)];
+  const r = createRandom(`avatar-${d.seed}`);
+  const C = SIDE / 2;
+  const base = (inner: string, outer: string) =>
+    rect(0, 0, SIDE, SIDE, { fill: radial(C, C, SIDE * 0.72, [0, inner], [1, outer]) });
+  const twinkles = (n: number, fill: string) =>
+    Array.from({ length: n }, () =>
+      twinkle(r.range(0, SIDE), r.range(0, SIDE), r.range(9, 38), fill, r.range(0.5, 1)),
+    );
+  switch (d.scene) {
+    case 'rays': {
+      let p = '';
+      for (let i = 0; i < 16; i++) {
+        const [a, b] = [(i / 16) * TAU, ((i + 0.5) / 16) * TAU];
+        p += `M${C} ${C}L${num(C + Math.cos(a) * SIDE)} ${num(C + Math.sin(a) * SIDE)}L${num(C + Math.cos(b) * SIDE)} ${num(C + Math.sin(b) * SIDE)}Z`;
+      }
+      return [
+        base(pale, mix(d.color, d.sub, 0.35)),
+        path(p, { fill: '#ffffff', opacity: 0.22 }),
+        ...twinkles(18, '#ffffff'),
+      ];
+    }
+    case 'sky':
+      return [
+        rect(0, 0, SIDE, SIDE, {
+          fill: linear(
+            0,
+            0,
+            SIDE * 0.4,
+            SIDE,
+            [0, '#14102e'],
+            [0.55, deep],
+            [1, mix(d.sub, d.color, 0.4)],
+          ),
+        }),
+        ...Array.from({ length: 130 }, () =>
+          circle(r.range(0, SIDE), r.range(0, SIDE), r.range(1, 4), {
+            fill: '#ffffff',
+            opacity: r.range(0.3, 0.95),
+          }),
+        ),
+        ...twinkles(14, mix(d.sub, '#ffffff', 0.7)),
+      ];
+    case 'charms': {
+      const out: Shape[] = [rect(0, 0, SIDE, SIDE, { fill: mix(d.color, '#ffffff', 0.55) })];
+      for (let y = -1; y < 8; y++)
+        for (let x = -1; x < 8; x++) {
+          const [cx, cy] = [x * 145 + (y % 2 ? 72 : 0) + 20, y * 135 + 40];
+          out.push(
+            (x + y) % 2
+              ? charm(d.charm, cx, cy, 70, { fill: '#ffffff', opacity: 0.75 }, 14)
+              : circle(cx, cy, 13, { fill: mix(d.sub, '#ffffff', 0.35) }),
+          );
+        }
+      out.push(
+        circle(C, C, 400, {
+          fill: radial(C, C, 400, [0, '#ffffffee'], [0.6, '#ffffff99'], [1, '#ffffff00']),
+        }),
+      );
+      return out;
+    }
+    case 'lace': {
+      const ring: Shape[] = [];
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * TAU;
+        const [x, y] = [C + Math.cos(a) * 420, C + Math.sin(a) * 420];
+        ring.push(
+          circle(x, y, 58, { fill: '#ffffff' }),
+          circle(x, y, 40, {
+            stroke: mix(d.color, '#ffffff', 0.45),
+            width: 4,
+            dash: [2, 9],
+            cap: 'round',
+          }),
+          circle(x, y, 11, { fill: mix(d.sub, '#ffffff', 0.3) }),
+        );
+      }
+      return [
+        rect(0, 0, SIDE, SIDE, { fill: mix(mix(d.sub, d.color, 0.35), '#ffffff', 0.3) }),
+        ...ring,
+        circle(C, C, 420, { fill: '#ffffff' }),
+        circle(C, C, 396, {
+          fill: radial(C, C, 396, [0, '#ffffff'], [1, mix(d.color, '#ffffff', 0.6)]),
+          stroke: mix(d.color, '#ffffff', 0.25),
+          width: 5,
+        }),
+      ];
+    }
+    default:
+      return [base(mix(d.color, '#ffffff', 0.8), mix(d.color, '#ffffff', 0.5))];
+  }
+}
+/** 1:1 的頭像 */
+export function avatarPicture(d: GemDoc): Picture {
+  const metal = METAL[d.metal];
+  const name = d.label ? d.name.trim() : '';
+  const C = SIDE / 2;
+  /* 王冠比較高，縮小一點才不會碰到框 */
+  const k = d.frame === 'crown' ? 0.94 : 1.1;
+  return {
+    width: SIDE,
+    height: SIDE,
+    items: [
+      ...backdrop(d),
+      {
+        type: 'group',
+        x: C - 500 * k,
+        y: C - 530 * k + (d.frame === 'crown' ? 30 : 0) - (name ? 50 : 0),
+        scale: k,
+        items: whole({ ...d, chain: false, glow: Math.min(d.glow, 60) }, d.taint),
+      },
+      ...(d.ring
+        ? [
+            circle(C, C, 484, { stroke: metal.deep, width: 30 }),
+            circle(C, C, 484, { stroke: metal.mid, width: 22 }),
+            circle(C, C, 489, { stroke: metal.light, width: 5 }),
+            ...Array.from({ length: 4 }, (_, i): Shape => {
+              const a = (i / 4 + 0.125) * TAU;
+              return charm(d.charm, C + Math.cos(a) * 484, C + Math.sin(a) * 484, 66, {
+                fill: d.sub,
+                stroke: metal.light,
+                width: 7,
+              });
+            }),
+          ]
+        : []),
+      ...(name
+        ? [
+            text(name, C, 872, fitSize(name, 62, 560), {
+              anchor: 'middle',
+              weight: 900,
+              fill: '#ffffff',
+              stroke: '#ffffff',
+              width: 20,
+              join: 'round',
+            }),
+            text(name, C, 872, fitSize(name, 62, 560), {
+              anchor: 'middle',
+              weight: 900,
+              fill: mix(d.color, '#2a1030', 0.45),
+            }),
+          ]
+        : []),
     ],
   };
 }
