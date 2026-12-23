@@ -179,6 +179,7 @@ const CASES: Case[] = [
   { id: 'motion-layers', tab: '圖層', label: '寫什麼' },
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
   { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
+  { id: 'letter-desk', tab: '信封', label: '收信人', canvas: 'letter-canvas', view: '信封' },
   { id: 'hand-drawn', tab: '筆觸與顏色', label: '檔名', canvas: 'drawn-canvas', noSvg: true },
   { id: 'crayon-art', tab: '背景', label: '檔名', canvas: 'crayon-canvas', noSvg: true },
 ];
@@ -394,6 +395,7 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['skill-chain', 2],
   ['magic-school', 7],
   ['cute-frame', 6],
+  ['letter-desk', 2, (page) => page.getByRole('radio', { name: '信封', exact: true }).click()],
   ['hand-drawn', 20],
   ['crayon-art', 1],
 ];
