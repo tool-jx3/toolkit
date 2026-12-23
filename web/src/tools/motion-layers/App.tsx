@@ -245,7 +245,7 @@ function LayersTab({
         <div role="group" aria-label="加一層" className="flex flex-wrap gap-2">
           {KINDS.map((k) => (
             <Button key={k} size="sm" icon={KIND_ICON[k]} disabled={full} onClick={() => add(k)}>
-              加{KIND_NAME[k]}
+              {k === 'lottie' ? '加 Lottie' : `加${KIND_NAME[k]}`}
             </Button>
           ))}
         </div>

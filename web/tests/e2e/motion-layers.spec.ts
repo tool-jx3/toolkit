@@ -210,7 +210,7 @@ test('圖片與 Lottie：放進來看得到；不是 Lottie 的說清楚；重�
   await expect.poll(async () => (await ink(page)).r).toBeGreaterThan(180);
   await expect.poll(() => names(page)).toEqual(['紅']);
 
-  await only(page, 'Lottie');
+  await only(page, ' Lottie');
   const still = (k: unknown) => ({ a: 0, k });
   const box = {
     v: '5.7.0',
