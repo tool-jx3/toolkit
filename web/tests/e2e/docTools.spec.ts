@@ -97,6 +97,13 @@ const CASES: Case[] = [
   { id: 'sound-board', tab: '匯出', label: '名稱' },
   { id: 'npc-sketch', tab: '人物', label: '名字', canvas: 'npc-canvas' },
   { id: 'area-marker', tab: '範圍', label: '名稱', canvas: 'area-canvas' },
+  /* 魔法少女題材（變身演出、魔女結界是動圖，在 magical-girl-tools.spec.ts） */
+  { id: 'henshin', tab: '角色', label: '稱號' },
+  { id: 'magic-gem', tab: '寶石', label: '名字', canvas: 'gem-canvas' },
+  { id: 'magical-girl', tab: '這一位', label: '本名', canvas: 'girl-canvas' },
+  { id: 'witch-barrier', tab: '細節', label: '魔女文字' },
+  { id: 'witch-file', tab: '檔案', label: '稱號', canvas: 'witch-canvas' },
+  { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -272,6 +279,10 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['stain-maker', 6],
   ['sky-almanac', 2],
   ['area-marker', 8],
+  ['magic-gem', 5],
+  ['magical-girl', 6],
+  ['witch-file', 3],
+  ['anime-title', 5],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())
   test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {

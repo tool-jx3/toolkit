@@ -1,4 +1,5 @@
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import type { WitchKind } from '@/core/vector/witchGlyphs';
 
 export const TOOL_ID = 'glyph-maker';
 export const STYLES = [
@@ -14,7 +15,6 @@ export const STYLES = [
 ] as const;
 /** 《魔法少女小圓》的魔女文字：字形固定，只有英文字母（含德文的四個）與數字（2026-12-23） */
 export const WITCH_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜẞ0123456789';
-export type WitchKind = 'archaic' | 'modern' | 'musical' | 'latin';
 const WITCH: Partial<Record<(typeof STYLES)[number], WitchKind>> = {
   witch: 'archaic',
   witchModern: 'modern',

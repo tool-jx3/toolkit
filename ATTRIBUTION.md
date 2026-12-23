@@ -297,6 +297,12 @@
 | `sky-almanac` | 那一天的天空 | [mourner/suncalc](https://github.com/mourner/suncalc)（BSD-2-Clause） | —（新收錄，沒有舊版） |
 | `npc-sketch` | NPC 速寫 | （本站原創） | —（新收錄，沒有舊版） |
 | `area-marker` | 範圍與狀態標記 | （本站原創） | —（新收錄，沒有舊版） |
+| `henshin` | 變身演出 | （本站原創） | —（新收錄，沒有舊版） |
+| `magic-gem` | 變身寶石 | （本站原創） | —（新收錄，沒有舊版） |
+| `magical-girl` | 魔法少女設定 | （本站原創） | —（新收錄，沒有舊版） |
+| `witch-barrier` | 魔女結界 | （本站原創） | —（新收錄，沒有舊版） |
+| `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
+| `anime-title` | 動畫標題卡 | （本站原創） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -487,6 +493,10 @@
 
 - `sky-almanac`：[mourner/suncalc](https://github.com/mourner/suncalc)（npm `suncalc` 2.1.4，BSD-2-Clause，授權全文在 `UPSTREAM_LICENSE`）。日出日落、月相與位置的天文公式用它的套件；城市與時區、天空的畫面、文字自己做。
 - `slide-puzzle`、`tile-lights`、`melody-puzzle`、`board-game`、`secret-letter`、`balance-puzzle`、`certificate`、`medical-file`、`browser-page`、`notice-sign`、`calendar-prop`、`book-cover`、`sound-board`、`weather-overlay`、`stain-maker`、`npc-sketch`、`area-marker`：本站自己的構想，沒有參考特定的原作；文字、圖案、音效與範例都是本站做的。
+
+魔法少女題材的新工具（2026-12-23，使用者說「增加跟魔法少女有關的工具」）6 個，程式都用本站的共用元件寫：
+
+- `henshin`、`magic-gem`、`magical-girl`、`witch-barrier`、`witch-file`、`anime-title`：本站自己的構想，沒有參考特定的原作；人物、魔女、剪紙、文字與範例都是本站做的，沒有使用任何作品的角色或圖片。`witch-barrier`、`witch-file`、`anime-title` 會寫魔女文字，字形的設計出自《魔法少女小圓》，說明同上面的 `glyph-maker`。
 
 `clue-map` 的 360 度場景（2026-12-22）參考 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（commit `a5def8b`，MIT，授權全文在 `UPSTREAM_LICENSE`）：等距柱狀圖投影到畫面、熱點換算位置的做法參考它改寫，其他由本站自己寫，內建的地下室也是本站畫的。
 

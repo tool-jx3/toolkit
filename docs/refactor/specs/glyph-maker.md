@@ -32,7 +32,7 @@
 
 ## 3. 輸出
 
-- 字形是線段與點（`glyphs.ts`），畫的時候才套筆觸。魔女文字是填滿的輪廓（點在 `witchDrawings.ts`，寫法在檔頭；`witch.ts` 變成路徑）。
+- 字形是線段與點（`glyphs.ts`），畫的時候才套筆觸。魔女文字是填滿的輪廓（點在共用層 `core/vector/witchDrawings.ts`，寫法在檔頭；`core/vector/witchGlyphs.ts` 變成路徑，魔女結界、魔女檔案、動畫標題卡也用）。
 
 ## 4. 互動
 
