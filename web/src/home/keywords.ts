@@ -187,6 +187,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'range-ruler': '射程 移動力 範圍 測距 距離 格數 法術範圍',
   'reveal-map': '戰爭迷霧 迷霧 fog of war 投影 遮罩 探索 揭開',
   'star-map': '宇宙 太空 科幻 行星 星系 銀河 traveller 航線',
+  'terrain-block':
+    '3d 地圖 地形圖 等高線 立體模型 山 島 河 海 火山 峽谷 浮空島 沙盤 diorama terrain topography 地貌 世界觀 場景 村莊 城堡 stl glb 3d 列印',
   'tile-map': '像素地圖 rpg maker 圖塊 tileset 地磚 像素 瓦片',
   'train-timetable': '火車 電車 車站 班次 時刻 發車 列車 看板',
   'treasure-map': '寶藏 海盜 羊皮紙 藏寶 古地圖 島嶼 尋寶',
