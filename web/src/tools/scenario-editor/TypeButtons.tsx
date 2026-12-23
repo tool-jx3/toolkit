@@ -62,7 +62,7 @@ export function TypeButtons({ exclude = [] }: { exclude?: readonly BlockType[] }
               )}
             >
               <span>{t.name}</span>
-              <span className={cn('text-[10px]', current !== t.k && 'text-muted')}>{t.key}</span>
+              <span className={cn('text-[11px]', current !== t.k && 'text-muted')}>{t.key}</span>
             </button>
           ))}
         </div>

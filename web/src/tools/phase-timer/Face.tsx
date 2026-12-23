@@ -22,7 +22,7 @@ export function Face({ state: s, big }: { state: PlayerState; big?: boolean }) {
   const done = s.run.state === 'done';
   return (
     <div
-      className="flex w-full min-w-0 flex-col items-center justify-center gap-[2.5cqw] overflow-hidden rounded-xl bg-[#14161a] p-[5cqw] text-center text-[#f3f1ea]"
+      className="flex w-full min-w-0 flex-col items-center justify-center gap-[2.5cqw] overflow-hidden rounded-lg bg-[#14161a] p-[5cqw] text-center text-[#f3f1ea]"
       style={{ minHeight: big ? '100%' : undefined }}
       data-testid="timer-face"
       data-state={s.run.state}

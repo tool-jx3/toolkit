@@ -2,7 +2,7 @@
  * 設計 token（DESIGN.md 第 2 節）。所有元件只用這些變數，不寫死顏色。
  *
  * - 深色為預設；`<html data-theme="light">` 切成淺色。沒有存過偏好的第一次造訪照系統的深淺色（build/plugins.ts 的 THEME_INIT）。
- * - 主色沿用首頁的紫色系（首頁淺色 #7b5ea7、深色 #b79ce0），整理成一致的色階。
+ * - 主色是藍，底是偏冷的灰（2026-12-23 使用者從黑白、藍色、磚紅三種裡選的；以前是紫色配米白）。
  * - 文字與背景的對比都至少 4.5:1（tests/unit/tokens.test.ts 會檢查）。
  * - Tailwind v4 的主題對應見 styles.css 的 @theme。
  */
@@ -11,29 +11,29 @@
   color-scheme: dark;
 
   /* ---- 色彩：深色（預設） ---- */
-  --bg: #121116;
-  --surface: #1b1a20;
-  --surface-2: #25232b;
-  --surface-3: #302e37;
+  --bg: #101318;
+  --surface: #191d23;
+  --surface-2: #22272f;
+  --surface-3: #2d343e;
   /* 按鈕按下的底色：比 hover（surface-3）再一階（2026-12-13 介面質感第一批） */
-  --surface-active: #3a3742;
+  --surface-active: #38404c;
   /* 輸入框、文字區、選單觸發鈕、數字欄的底色：深色＝surface-2（不變），淺色＝白 */
-  --input-bg: #25232b;
+  --input-bg: #22272f;
   /*
    * 浮起的選取底色（分段選擇、九宮格位置的選取中；2026-12-13 介面質感第二批）：放在 surface-2 的軌道上，
    * 要比軌道「浮起來」——深色往亮一階（surface 比軌道暗，放上去像凹下去），淺色是白（＝surface）
    */
-  --surface-raised: #302e37;
-  --border: #3b3843;
-  --border-strong: #77727f;
-  --text: #eeebe6;
-  --text-muted: #aba59d;
-  --accent: #b79ce0;
-  --accent-hover: #c9b3ea;
+  --surface-raised: #2d343e;
+  --border: #38404b;
+  --border-strong: #747e8c;
+  --text: #e9edf2;
+  --text-muted: #a3acb8;
+  --accent: #8cb8ea;
+  --accent-hover: #a9cbf2;
   /* 主要按鈕按下：比 hover 再一階 */
-  --accent-active: #d6c6ef;
-  --accent-contrast: #1b1426;
-  --accent-soft: rgb(183 156 224 / 0.16);
+  --accent-active: #c5dcf7;
+  --accent-contrast: #0d1a29;
+  --accent-soft: rgb(140 184 234 / 0.16);
   --danger: #f2877e;
   /* 危險按鈕按下：和其他按鈕同方向再一階（深色往亮） */
   --danger-active: #f7aaa3;
@@ -45,20 +45,20 @@
   --success: #7fcf9a;
   --success-contrast: #0c2414;
   --success-soft: rgb(127 207 154 / 0.14);
-  --focus: #d6c2f5;
-  /* 對話框遮罩：帶底色的紫調（寬畫面另外模糊，見 Dialog.tsx） */
-  --overlay: rgb(14 11 21 / 0.66);
-  --checker-a: #2a2830;
-  --checker-b: #1f1e24;
+  --focus: #b5d3f6;
+  /* 對話框遮罩：偏冷的暗色（寬畫面另外模糊，見 Dialog.tsx） */
+  --overlay: rgb(10 11 14 / 0.68);
+  --checker-a: #272c34;
+  --checker-b: #1d2127;
   /*
    * 工作台（2026-12-13 介面質感第三批；Stage 的 surface="desk"、PanZoomViewport 的 surface="desk"）：
    * --desk 比面板（surface）深一階；--desk-dot 很淡的點格（對桌面約 1.37:1，只是裝飾，看得到但不吵）；
    * --sheet-shadow 放在桌上的作品的陰影：一圈貼近的＋一片大而柔的，都帶主色的色調（不用純黑）。
    * 深色的大陰影在暗的桌面上幾乎看不出來（約 1.1:1），所以貼近的那一圈用比桌面亮的淡主色（約 1.37:1），作品的邊才看得出來
    */
-  --desk: #141318;
-  --desk-dot: #302d38;
-  --sheet-shadow: 0 0 0 1px rgb(183 156 224 / 0.18), 0 14px 32px -8px rgb(4 2 10 / 0.75);
+  --desk: #12161b;
+  --desk-dot: #2b313a;
+  --sheet-shadow: 0 0 0 1px rgb(140 184 234 / 0.18), 0 14px 32px -8px rgb(3 4 6 / 0.75);
   /* 預覽裡「來源範圍」的虛線（CssPreviewFrame） */
   --source-outline: #ff6fb0;
 
@@ -70,12 +70,14 @@
     ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Noto Sans Mono', Consolas, 'Liberation Mono',
     monospace;
 
-  /* ---- 字級（12～20 px） ---- */
+  /* ---- 字級（介面 12～20 px；2xl、3xl 只給首頁標題、倒數、機率這類一眼要看到的大字） ---- */
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-base: 0.875rem;
   --text-lg: 1rem;
   --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
 
   /* ---- 間距（4 px 為單位） ---- */
   --space-1: 0.25rem;
@@ -115,22 +117,22 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --bg: #f6f4f0;
+  --bg: #f3f5f7;
   --surface: #ffffff;
-  --surface-2: #f0ede8;
-  --surface-3: #e6e2db;
-  --surface-active: #dbd6ce;
+  --surface-2: #ebeef2;
+  --surface-3: #dfe4ea;
+  --surface-active: #d2d9e1;
   --input-bg: #ffffff;
   --surface-raised: #ffffff;
-  --border: #dcd6cc;
-  --border-strong: #8a847a;
-  --text: #1c1b19;
-  --text-muted: #5b5751;
-  --accent: #6a4c9c;
-  --accent-hover: #5a3e88;
-  --accent-active: #4c3275;
+  --border: #d3dae2;
+  --border-strong: #7c8794;
+  --text: #171b20;
+  --text-muted: #525b66;
+  --accent: #1d5796;
+  --accent-hover: #17477c;
+  --accent-active: #113863;
   --accent-contrast: #ffffff;
-  --accent-soft: rgb(106 76 156 / 0.1);
+  --accent-soft: rgb(29 87 150 / 0.1);
   --danger: #b3261e;
   --danger-active: #8c1c16;
   --danger-contrast: #ffffff;
@@ -141,20 +143,20 @@
   --success: #1b6d3d;
   --success-contrast: #ffffff;
   --success-soft: rgb(29 115 64 / 0.1);
-  --focus: #6a4c9c;
-  --overlay: rgb(40 32 54 / 0.42);
-  --checker-a: #e4e0d9;
-  --checker-b: #f7f5f1;
-  /* 工作台：比白色的面板深一點的暖灰白；點格對桌面約 1.39:1；陰影是深紫的兩層 */
-  --desk: #ece8e1;
-  --desk-dot: #cdc6ba;
-  --sheet-shadow: 0 1px 3px rgb(56 38 92 / 0.22), 0 12px 28px -8px rgb(56 38 92 / 0.28);
+  --focus: #1d5796;
+  --overlay: rgb(28 30 34 / 0.45);
+  --checker-a: #dfe4ea;
+  --checker-b: #f4f6f8;
+  /* 工作台：比白色的面板深一點的冷灰；陰影是深藍的兩層 */
+  --desk: #e6eaef;
+  --desk-dot: #c5cdd7;
+  --sheet-shadow: 0 1px 3px rgb(17 56 99 / 0.22), 0 12px 28px -8px rgb(17 56 99 / 0.28);
   --source-outline: #e0337f;
 
   --shadow-1: 0 1px 2px rgb(28 27 25 / 0.08), 0 1px 1px rgb(28 27 25 / 0.05);
   --shadow-2: 0 10px 30px rgb(28 27 25 / 0.14), 0 2px 8px rgb(28 27 25 / 0.08);
-  --shadow-lift: 0 4px 14px rgb(48 36 70 / 0.12), 0 1px 3px rgb(48 36 70 / 0.1);
-  --shadow-accent: 0 1px 2px rgb(106 76 156 / 0.22), 0 3px 8px -2px rgb(106 76 156 / 0.32);
+  --shadow-lift: 0 4px 14px rgb(17 56 99 / 0.12), 0 1px 3px rgb(17 56 99 / 0.1);
+  --shadow-accent: 0 1px 2px rgb(29 87 150 / 0.22), 0 3px 8px -2px rgb(29 87 150 / 0.32);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -172,11 +174,11 @@
 @media (prefers-contrast: more) {
   :root {
     --desk-dot: transparent;
-    --sheet-shadow: 0 0 0 1px var(--border-strong), 0 14px 32px -8px rgb(4 2 10 / 0.75);
+    --sheet-shadow: 0 0 0 1px var(--border-strong), 0 14px 32px -8px rgb(3 4 6 / 0.75);
   }
 
   :root[data-theme='light'] {
     --desk-dot: transparent;
-    --sheet-shadow: 0 0 0 1px var(--border-strong), 0 12px 28px -8px rgb(56 38 92 / 0.28);
+    --sheet-shadow: 0 0 0 1px var(--border-strong), 0 12px 28px -8px rgb(17 56 99 / 0.28);
   }
 }

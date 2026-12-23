@@ -541,7 +541,13 @@ describe('ProjectMenu', () => {
     expect(dot(status).className).toContain('bg-muted');
     /* 膠囊：圓角、細框、淡底；窄畫面（< 640 px）照舊不顯示 */
     expect(status.className.split(' ')).toEqual(
-      expect.arrayContaining(['hidden', 'sm:inline-flex', 'rounded-xl', 'border', 'bg-surface-2']),
+      expect.arrayContaining([
+        'hidden',
+        'sm:inline-flex',
+        'rounded-full',
+        'border',
+        'bg-surface-2',
+      ]),
     );
 
     rerender(menu({ savedAt: Date.UTC(2026, 11, 13, 3, 11) }));
