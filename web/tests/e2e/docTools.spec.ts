@@ -176,6 +176,7 @@ const CASES: Case[] = [
   { id: 'spell-book', tab: '咒文', label: '名稱', canvas: 'book-canvas', view: '攤平的兩頁' },
   { id: 'motion-layers', tab: '圖層', label: '寫什麼' },
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
+  { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -388,6 +389,7 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['status-stacks', 10],
   ['skill-chain', 2],
   ['magic-school', 7],
+  ['cute-frame', 6],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())
   test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {

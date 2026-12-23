@@ -1826,6 +1826,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://x.com/rize2296/status/2099084903916982538',
     },
   },
+  {
+    id: 'cute-frame',
+    name: '可愛相框',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'Kawaii Deco LAB／透過PNGフレーム素材',
+      url: 'https://photorom.booth.pm/items/9172675',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
