@@ -50,6 +50,7 @@
 [sonata9x](https://github.com/sonata9x) 與
 [visjs](https://github.com/visjs) 與
 [remvze](https://github.com/remvze) 與
+[Topography（typo.toys）](https://typo.toys/topography) 與
 [deukrezia](https://github.com/deukrezia) 與
 [Sly Flourish](https://github.com/mshea) 與
 [Nuts-ABCd](https://github.com/Nuts-ABCd) 與
@@ -230,6 +231,7 @@
 | `text-deco` | 文字裝飾產生器 | [kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `roll20-import` | Roll20 角色卡匯入 | [롤20세팅／탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（CC BY-NC，改自 kibkibe/roll20-api-scripts；只參考功能）、[Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT；角色卡的屬性名稱與預設值） | —（新收錄，沒有舊版） |
 | `pdf-reader` | PDF 分欄閱讀器 | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader)（MIT） | —（新收錄，沒有舊版） |
+| `terrain-block` | 立體地形沙盤 | [Piers Cowburn／Topography](https://typo.toys/topography)（未授權；只參考功能，算法、模型、配色與範本都是本站自己做的） | —（新收錄，沒有舊版） |
 | `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
 | `table-buttons` | 隨機表按鈕產生器 | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做） | —（新收錄，沒有舊版） |
@@ -561,6 +563,8 @@
 - `truth-puzzle`、`hole-letter`、`potion-puzzle`、`elevator-panel`、`maze-walk`、`jug-puzzle`、`ledger-prop`、`rule-notice`、`menu-prop`、`mail-prop`、`name-card`、`playing-cards`、`scene-backdrop`、`footprint-trail`、`title-screen`、`divination`、`time-poll`：本站自己的構想，沒有參考特定的原作；文字、圖案、謎題與範例都是本站做的。`divination` 的六十四卦次序與卦名是古籍，白話的意思與符文的說明是本站寫的。
 
 `flat-avatar`（扁平風頭像，2026-12-23，使用者貼了一則貼文說「可以加入繪製像是這類型頭像的功能嗎」）：畫風參考 [구르미 的「아스트랄 파티풍 스타트 포인트」](https://x.com/cloudy_1126/status/2135300561276727649)（9 張圖，作者寫明可以自由使用、不可重新散布）——沒有線稿的色塊、大眼睛與直的橢圓瞳孔、網點漸層、貼紙白邊、圓框。原作的圖沒有收進本站，也沒有照著描；所有零件、範例的人物與配色都是本站自己畫的，程式用本站的共用元件寫。
+
+`terrain-block`（立體地形沙盤，2026-12-23，使用者貼了一則 X 貼文）：功能參考 Piers Cowburn 的 [Topography](https://typo.toys/topography)（未授權）。地形的算法、切層、著色、樹與房子和地標的模型、配色、範本、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
