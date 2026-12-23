@@ -1,5 +1,8 @@
+import type { FontValue } from '@/core/fonts';
 import {
   AIMED,
+  LOOPS,
+  MARKED,
   POP_GROUPS,
   POP_KINDS,
   POP_SECONDS,
@@ -10,6 +13,7 @@ import {
   type PopLook,
   type PopShape,
   popGroup,
+  WIDE,
 } from '@/core/popfx';
 import {
   asArray,
@@ -41,6 +45,8 @@ export interface AnimeFxDoc {
   kind: PopKind;
   mark: MarkId;
   text: string;
+  /** 自己打的字的字型；family 空白＝預設（系統的繁中黑體） */
+  font: FontValue;
   colors: string[];
   gloss: PopLook['gloss'];
   outlined: boolean;
@@ -62,8 +68,14 @@ export interface AnimeFxDoc {
   width: number;
   height: number;
   seed: number;
-  /** 色塊的動作：另外撒一些圖案 */
+  /** 圖案以外的種類：另外撒一些圖案 */
   mix: boolean;
+  /** 循環的動作改成只播一次 */
+  once: boolean;
+  /** 貼紙白邊 */
+  rim: boolean;
+  rimColor: string;
+  rimWidth: number;
   shadow: boolean;
   shadowColor: string;
   /** 濃度與距離，% */
@@ -77,6 +89,7 @@ export const initialDoc = (): AnimeFxDoc => ({
   kind: 'burst',
   mark: 'heart',
   text: '喜歡',
+  font: { source: 'local', family: '', weight: 900 },
   colors: ['#ff6f9f', '#ffb3cd', '#ffffff'],
   gloss: 'cut',
   outlined: false,
@@ -95,6 +108,10 @@ export const initialDoc = (): AnimeFxDoc => ({
   height: 720,
   seed: 1,
   mix: false,
+  once: false,
+  rim: false,
+  rimColor: '#ffffff',
+  rimWidth: 100,
   shadow: false,
   shadowColor: '#1b1430',
   shadowAlpha: 35,
@@ -107,6 +124,7 @@ export function normalize(raw: unknown): AnimeFxDoc {
   const d = asRecord(raw);
   const f = initialDoc();
   const kind = asOneOf(d.kind, POP_KINDS, f.kind);
+  const font = asRecord(d.font);
   const colors = asArray(d.colors)
     .slice(0, MAX_COLORS)
     .map((c) => asHex(c, f.colors[0]!));
@@ -114,6 +132,11 @@ export function normalize(raw: unknown): AnimeFxDoc {
     kind,
     mark: asOneOf(d.mark, MARKS, f.mark),
     text: asText(d.text, f.text, 8),
+    font: {
+      source: asOneOf(font.source, ['google', 'local', 'upload'] as const, f.font.source),
+      family: asText(font.family, '', 200).trim(),
+      weight: asInt(font.weight, f.font.weight, 100, 900),
+    },
     colors: colors.length ? colors : f.colors,
     gloss: asOneOf(d.gloss, GLOSSES, f.gloss),
     outlined: asBool(d.outlined, f.outlined),
@@ -132,6 +155,10 @@ export function normalize(raw: unknown): AnimeFxDoc {
     height: asInt(d.height, f.height, 100, 1920),
     seed: asInt(d.seed, 1, 1, 99999),
     mix: asBool(d.mix, f.mix),
+    once: asBool(d.once, f.once),
+    rim: asBool(d.rim, f.rim),
+    rimColor: asHex(d.rimColor, f.rimColor),
+    rimWidth: asInt(d.rimWidth, 100, 30, 300),
     shadow: asBool(d.shadow, f.shadow),
     shadowColor: asHex(d.shadowColor, f.shadowColor),
     shadowAlpha: asInt(d.shadowAlpha, f.shadowAlpha, 5, 100),
@@ -143,6 +170,8 @@ export function normalize(raw: unknown): AnimeFxDoc {
 }
 export const tool = createDocTool<AnimeFxDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
 
+/** 循環、而且不是鋪滿畫面的，可以改成只播一次 */
+export const canOnce = (kind: PopKind): boolean => LOOPS.has(kind) && !WIDE.has(kind);
 export const fxOf = (d: AnimeFxDoc): PopFx => ({
   kind: d.kind,
   shape: d.mark === 'text' ? null : d.mark,
@@ -158,6 +187,7 @@ export const fxOf = (d: AnimeFxDoc): PopFx => ({
   angle: AIMED.has(d.kind) ? d.angle : 0,
   seed: d.seed,
   mix: d.mix,
+  once: d.once && canOnce(d.kind),
 });
 export const lookOf = (d: AnimeFxDoc): PopLook => ({
   colors: d.colors,
@@ -165,6 +195,9 @@ export const lookOf = (d: AnimeFxDoc): PopLook => ({
   outline: d.outlined ? d.outline : null,
   outlineWidth: d.outlineWidth,
   text: d.text.trim(),
+  font: d.font,
+  rim: d.rim ? d.rimColor : null,
+  rimWidth: d.rimWidth,
   shadow: d.shadow
     ? d.shadowColor +
       Math.round(d.shadowAlpha * 2.55)
@@ -175,9 +208,9 @@ export const lookOf = (d: AnimeFxDoc): PopLook => ({
   glow: d.glow ? d.glowColor : null,
   glowSize: d.glowSize,
 });
-/** 這個設定會不會畫到圖案（色塊的動作沒有混入圖案時用不到） */
+/** 這個設定會不會畫到圖案（圖案以外的種類沒有混入圖案時，多半用不到） */
 export const usesMark = (d: Pick<AnimeFxDoc, 'kind' | 'mix'>): boolean =>
-  d.mix || popGroup(d.kind) === 'shape';
+  d.mix || popGroup(d.kind) === 'shape' || MARKED.has(d.kind);
 /** 抽格：同一格停久一點，像手繪動畫（一拍二、一拍三） */
 export const stepped = (t: number, steps: AnimeFxDoc['steps']): number => {
   const n = Number(steps);
@@ -190,7 +223,7 @@ export function setKind(d: AnimeFxDoc, kind: PopKind): void {
 }
 /** 換種類：跳到那一類的第一種動作 */
 export function setGroup(d: AnimeFxDoc, id: PopGroup): void {
-  if (popGroup(d.kind) !== id) setKind(d, POP_GROUPS.find((g) => g.id === id)!.kinds[0]);
+  if (popGroup(d.kind) !== id) setKind(d, POP_GROUPS.find((g) => g.id === id)!.kinds[0]!);
 }
 /** 配色 */
 export const PALETTES = [
@@ -209,6 +242,19 @@ export const PALETTES = [
   ['火焰', '#ffd23f', '#ff6a2b', '#fff6c9'],
   ['毒液', '#a5e63f', '#4c8f1f', '#eaffb8'],
   ['魔藥', '#c78bff', '#6a35c9', '#7dffd4'],
+  ['冷汗', '#6cc8ff', '#ffffff', '#2f7fd6'],
+  ['怒火', '#e8263c', '#ff8a3d', '#ffe08a'],
+  ['陰沉', '#4b4a7d', '#7f86c4', '#2a2847'],
+  ['燈泡', '#ffd84a', '#fff7cf', '#7a6248'],
+  ['幽魂', '#ffffff', '#b9cdf2', '#4a5a8a'],
+  ['冰晶', '#8fdcff', '#e4f8ff', '#ffffff'],
+  ['雷光', '#ffe23f', '#ff9d2e', '#ffffff'],
+  ['鬥氣', '#ff5a36', '#c3132f', '#ffd23f'],
+  ['鋼鐵', '#b8c0cc', '#79828f', '#ffd98a'],
+  ['邪眼', '#f4efdc', '#b4182d', '#1a0d14'],
+  ['深淵', '#241a3d', '#6b3fa0', '#7dffd4'],
+  ['觸手', '#8a5bc7', '#4a2b80', '#e7a8ff'],
+  ['漫畫', '#ffdf3f', '#ef4323', '#1d1a22'],
 ] as const satisfies readonly (readonly [name: string, ...colors: string[]])[];
 
 export interface Scene {
@@ -230,6 +276,15 @@ const goo = (
   name,
   set: { mark: 'heart', steps: '12', ...more, kind, colors: colors(palette) },
 });
+/** 平塗圖形的情境：抽格一樣每秒 12 格 */
+const flat = goo;
+const emote = (
+  id: string,
+  name: string,
+  kind: PopKind,
+  palette: (typeof PALETTES)[number][0],
+  more: Partial<AnimeFxDoc> = {},
+): Scene => flat(id, name, kind, palette, { rim: true, ...more });
 /** 跑團常用的情境：套上去只換動作、圖案、顏色與份量，尺寸與位置不動 */
 export const SCENES: readonly Scene[] = [
   { id: 'love', name: '怦然心動', set: { kind: 'beat', mark: 'heart', colors: colors('粉紅') } },
@@ -284,6 +339,74 @@ export const SCENES: readonly Scene[] = [
     name: '蝙蝠四散',
     set: { kind: 'burst', mark: 'bat', colors: colors('黑色'), amount: 130, size: 130 },
   },
+  emote('fury', '火冒三丈', 'vein', '怒火'),
+  emote('hmph', '哼！', 'huff', '幽魂', { outlined: true, outline: '#4a5a8a', rim: false }),
+  emote('nervous', '冷汗直流', 'sweat', '冷汗'),
+  emote('panic', '手忙腳亂', 'spray', '冷汗'),
+  emote('notice', '咦？', 'notice', '金色'),
+  emote('bulb', '想到了！', 'bulb', '燈泡'),
+  emote('asleep', '睡著了', 'zzz', '天空'),
+  emote('doze', '打瞌睡', 'snot', '冰晶'),
+  emote('gloom', '心情低落', 'gloom', '陰沉', { rim: false }),
+  emote('shy', '害羞', 'blush', '粉紅', { rim: false, spread: 110 }),
+  emote('speechless', '無言以對', 'silence', '幽魂', {
+    outlined: true,
+    outline: '#3a3f5c',
+    rim: false,
+  }),
+  emote('stunned', '暈頭轉向', 'dizzy', '金色'),
+  emote('confused', '腦袋打結', 'tangle', '陰沉'),
+  emote('weep', '嚎啕大哭', 'tears', '冷汗'),
+  emote('shocked', '大受打擊', 'shock', '紫夜'),
+  emote('rivals', '針鋒相對', 'glare', '雷光', { rim: false }),
+  emote('spirit', '嚇到魂飛', 'soul', '幽魂', { rim: false, outlined: true, outline: '#4a5a8a' }),
+  emote('happy', '開心得冒花', 'bloom', '粉紅'),
+  flat('sparkling', '閃亮登場', 'glint', '金色'),
+  flat('crystal', '晶瑩剔透', 'prism', '普普'),
+  flat('guiding', '指引之星', 'compass', '天空', { glow: true, glowColor: '#bfe8ff' }),
+  flat('glasses', '眼鏡反光', 'gleam', '冰晶'),
+  flat('comet', '許願流星', 'comet', '金色', { glow: true }),
+  flat('starry', '滿天星光', 'twinkle', '金色', { steps: '0' }),
+  flat('holy', '神聖光環', 'halo', '金色', { glow: true, steps: '0' }),
+  flat('underwater', '水中泡泡', 'bubbles', '天空', { steps: '0' }),
+  flat('punch', '一拳打中', 'impact', '怒火'),
+  flat('boom', '漫畫爆炸', 'comic', '漫畫', { shadow: true }),
+  flat('onomatopoeia', '狀聲詞', 'comic', '漫畫', {
+    shadow: true,
+    mix: true,
+    mark: 'text',
+    text: '碰！',
+  }),
+  flat('cutin', '必殺技登場', 'beams', '普普'),
+  flat('stomp', '震地一擊', 'shockwave', '奶油煙'),
+  flat('mirror', '鏡子碎裂', 'shatter', '冰晶'),
+  flat('attention', '全場注目', 'focus', '白色'),
+  flat('running', '全力奔跑', 'speed', '白色'),
+  flat('buff', '能力提升', 'up', '怒火'),
+  flat('debuff', '能力下降', 'down', '陰沉'),
+  flat('recover', '恢復體力', 'heal', '薄荷'),
+  flat('levelup', '等級提升', 'levelup', '金色', { glow: true }),
+  flat('barrier', '展開結界', 'guard', '天空', { glow: true, glowColor: '#58b8ff' }),
+  flat('aura', '鬥志燃燒', 'aura', '鬥氣'),
+  flat('wind', '風之魔法', 'gust', '薄荷'),
+  flat('frozen', '冰封', 'freeze', '冰晶'),
+  flat('poisoned', '中毒', 'poison', '毒液'),
+  flat('thunder', '天打雷劈', 'strike', '雷光', { glow: true, glowColor: '#fff3b0' }),
+  flat('chained', '鎖鏈束縛', 'bind', '鋼鐵', { outlined: true, outline: '#3b4250' }),
+  flat('watched', '被盯上了', 'eye', '邪眼', { rim: true, rimColor: '#1a0d14' }),
+  flat('paranoia', '到處都是眼睛', 'eyes', '邪眼', { outlined: true, outline: '#1a0d14' }),
+  flat('deepone', '深海的觸手', 'tentacle', '觸手'),
+  flat('gate', '異界之門', 'rift', '深淵', { glow: true, glowColor: '#b48cff' }),
+  flat('trance', '催眠', 'hypno', '紫夜', { steps: '0' }),
+  flat('stars-align', '星辰歸位', 'omen', '白色', { glow: true, glowColor: '#8d5cf6' }),
+  flat('corruption', '理智侵蝕', 'creep', '深淵', { steps: '0' }),
+  flat('bloodhands', '血手印', 'hands', '鮮血'),
+  flat('wipe', '快速換場', 'bands', '普普'),
+  flat('printed', '漫畫網點', 'halftone', '粉紅'),
+  flat('checker', '菱格翻頁', 'tiles', '紫夜'),
+  flat('target', '圓形開場', 'rounds', '汽水'),
+  flat('heart-wipe', '愛心轉場', 'stamp', '粉紅'),
+  flat('cat-wipe', '貓貓轉場', 'stamp', '紫夜', { mark: 'cat' }),
   goo('debut', '華麗登場', 'blast', '普普', { shadow: true }),
   goo('idea', '靈光一閃', 'cross', '普普'),
   goo('explode', '爆炸', 'blast', '火焰', { spread: 120 }),
@@ -303,7 +426,7 @@ export const SCENES: readonly Scene[] = [
   goo('cauldron', '魔藥大釜', 'boil', '魔藥'),
   goo('vortex', '魔力漩渦', 'slosh', '魔藥', { glow: true, glowColor: '#b48cff' }),
 ];
-/** 套上情境：沒寫的份量回到 100%，抽格、影子、光暈照情境 */
+/** 套上情境：沒寫的份量回到 100%，抽格、描邊、白邊、影子、光暈照情境 */
 export function applyScene(d: AnimeFxDoc, s: Scene): void {
   const plain: Partial<AnimeFxDoc> = {
     amount: 100,
@@ -313,6 +436,10 @@ export function applyScene(d: AnimeFxDoc, s: Scene): void {
     gloss: 'cut',
     steps: '0',
     mix: false,
+    once: false,
+    outlined: false,
+    rim: false,
+    rimColor: '#ffffff',
     shadow: false,
     glow: false,
   };
