@@ -368,6 +368,22 @@ describe('每一種圖表', () => {
       fine(truePicture(d));
     }
   });
+  it('圓餅最後一塊很小，掃完的時候名稱也整個出來', () => {
+    const d: ChartDoc = { ...initialDoc(), kind: 'pie' };
+    const rows = [60, 39, 1].map((v, i) => ({ name: `第 ${i} 塊`, values: [v] }));
+    setGrid(d, { cols: ['人'], rows });
+    const seen = new Map<string, number>();
+    const walk = (list: Picture['items'], o: number) => {
+      for (const it of list) {
+        const now = o * (it.opacity ?? 1);
+        if (it.type === 'group') walk(it.items, now);
+        else if (it.type === 'text') seen.set(it.text, now);
+      }
+    };
+    walk(publicPicture(d).items, 1);
+    expect(seen.get('第 2 塊')).toBeGreaterThan(0);
+    expect(seen.get('第 2 塊')).toBeCloseTo(seen.get('第 0 塊')!, 5);
+  });
   it('缺列或缺欄時說清楚', () => {
     const d = initialDoc();
     expect(problem({ ...d, kind: 'radar', rows: d.rows.slice(0, 2) })).toContain('三列');

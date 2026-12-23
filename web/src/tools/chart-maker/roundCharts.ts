@@ -143,7 +143,9 @@ export function pieChart(s: Scene): Shape[] {
         ),
       ],
     });
-    notes.push({ r, mid, g: clamp((turn - (a - (v / (total || 1)) * TAU * 0.5)) / 0.5, 0, 1) });
+    /* 掃到這一塊的一半之後名稱才出來；最後一塊很小時，掃完也要整個出來 */
+    const half = (v / (total || 1)) * TAU * 0.5;
+    notes.push({ r, mid, g: clamp((turn - (a - half)) / Math.min(0.5, half || 0.5), 0, 1) });
   }
   if (d.hole >= 35 && d.labels) {
     const t = show(d, total * easeOut(s.p));
