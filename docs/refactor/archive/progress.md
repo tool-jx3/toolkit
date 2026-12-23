@@ -383,6 +383,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | kaomoji | 新工具「顏文字製作器」（使用者 2026-12-23 貼了 kawaii-moji.com 的 Kao Studio 要求加入）：原作未授權，只參考功能；另外多了跑團的動作與裝飾、貼上的顏文字拆成零件、兩個人分開改、只用常見的符號 | ✅ |
 | text-deco、共用層（core/textart、ui/TextShelf） | 新工具「文字裝飾產生器」（使用者 2026-12-23 接著貼了同站首頁「這個也不錯」）：原作是現成素材的搜尋，未授權，改成用主題的符號產生分隔線、標題框、小裝飾、散落的星星；字寬粗估、收藏與最近複製、文字小卡做成共用的，kaomoji 也用 | ✅ |
 | book-shelf、共用層（core/barcode） | 新工具「跑團藏書」（使用者 2026-12-23 指定書島 BookIsle）：查有沒有買過、ISBN 查書名、掃條碼、整套與試算表、缺集、想買、借出、分享書單、書架圖；Google Drive 同步、頁內館藏、書名搜尋不做（規格第 1 節） | ✅ |
+| scenario-desk、共用層（core/pdf/reading 從 pdf-reader 搬來） | 新工具「劇本主持台」（使用者 2026-12-23 只貼了 CuEdit 的 X 貼文，解讀成要做一個）：寫劇本、主持時邊讀邊送，卡片按一下就複製或送到 Discord；匯入 PDF、Word，匯出 CCFOLIA 劇本文字；CuEdit 不可重新散布，只參考功能；多了相依套件 Tiptap（MIT） | ✅ |
 | 共用層（core/fonts/site、ui/FontPicker、scripts/site-font）、text-fx | 「本站字型」分頁與自己設計的英文字型「艙壁體」（使用者 2026-12-23 貼了一則科幻、機甲風英文字型的 X 貼文）：貼文的 CLEAR RIVERS（177Studio）只限個人、非商業使用，沒有收進來，字形自己設計；俐方體、縫合像素體也列在同一個分頁；text-fx 的 SF 標題可以選 | ✅ |
 | 共用層（core/fonts/site、ui/FontPicker、scripts/site-font）、handout-maker | 「異形明朝」三套（使用者 2026-12-23 貼了 BOOTH 4647085 並上傳字型檔）：OFL，補標點、英數與繁體字後改名 TK Igyou 1～3；「本站字型」分頁與道具卡的字型清單都能選；選單樣張只下載小檔 | ✅ |
 | 共用層（core/fonts/site、scripts/site-font）、handout-maker | 「歪扭手寫體」三套與「歪扭點陣體」兩套（使用者 2026-12-23 貼了「のたうち」的 X 貼文並上傳字型檔，要補中文）：OFL，原檔只有日文漢字，照原字型的畫法（骨架＋位移場＋像素描邊）補 8,851 字後改名 TK Notauchi；道具卡的字型清單加兩套；安裝用的完整 TTF 另外交給使用者，不放進 repo | ✅ |
@@ -405,4 +406,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | cute-frame | 可愛相框（使用者 2026-12-23 貼了一則透明相框素材的貼文；26 個範本，角落、邊線、中間、散落、底紙分開換，六種尺寸打包，可以套照片） | Kawaii Deco LAB／透過PNGフレーム素材（不可重新散布，只參考題材） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | motion-layers、共用層（core/assets 的 `assetFileInfo` 認得 JSON） | 新工具「動態圖形編排」（使用者 2026-12-23 只貼了一則介紹 15 個動畫開源庫的 X 貼文，解讀成想加進網站）：文字、圖形、紋樣、流光、圖片、Lottie 一層一層排時間，32 個範例，存成透明的動圖；多了一個相依套件 lottie-web（MIT，用到才載入） | ✅ |
 | countdown-clock | 新工具「直播倒數時鐘」（使用者 2026-12-23 貼了一則跨年倒數時鐘的 X 貼文）：12 種場景、圓形／橫長／整個畫面、OBS 用的網址與控制面板、不用網路的 HTML、動圖；原作是付費素材，只參考功能 | ✅ |
-| scenario-desk、共用層（core/pdf/reading 從 pdf-reader 搬來） | 新工具「劇本主持台」（使用者 2026-12-23 只貼了 CuEdit 的 X 貼文，解讀成要做一個）：寫劇本、主持時邊讀邊送，卡片按一下就複製或送到 Discord；匯入 PDF、Word，匯出 CCFOLIA 劇本文字；CuEdit 不可重新散布，只參考功能；多了相依套件 Tiptap（MIT） | ✅ |
+| sakuga-fx 的手繪火焰轉場 | 使用者 2026-12-23 貼了 RTFX animation 的火焰轉場貼文：加 6 種手繪風的火焰轉場（F16），8 個方向、4 種退場，配色加「手繪火」；付費商品，只參考效果，全部自己畫 | ✅ |

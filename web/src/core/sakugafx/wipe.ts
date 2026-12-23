@@ -1,5 +1,5 @@
 /** 場面轉換：整個畫面被蓋住再退開。覆蓋的形狀在著色程式裡一個像素一個像素算，這裡決定時間 */
-import { WIPE_IDS, type WipeId } from './kinds';
+import { type FlameId, WIPE_IDS, type WipeId } from './kinds';
 import {
   abs,
   atan2,
@@ -94,7 +94,7 @@ export function holdSpan(hold: number, gap: number): [from: number, to: number] 
 }
 export function drawWipe(
   { t, frame, look, rand, scene }: Shot,
-  id: WipeId,
+  id: Exclude<WipeId, FlameId>,
   path: WipePath,
   gap: number,
 ): void {
