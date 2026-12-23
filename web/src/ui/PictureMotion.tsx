@@ -6,7 +6,7 @@ import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { safeFileName } from '@/core/files';
 import { type AnimationExportFormat, type AnimationSource, exportAnimation } from '@/core/timeline';
 import { drawPicture, type Picture, pictureBlob } from '@/core/vector';
-import { ExportPanel, useWebpSupport } from './ExportPanel';
+import { ExportPanel, type ExportSettings, useWebpSupport } from './ExportPanel';
 import { Stage, type StageProps } from './Stage';
 import { Transport } from './Transport';
 import { type Playback, usePlayback, usePlaybackFrame } from './usePlayback';
@@ -106,6 +106,11 @@ const FORMATS = [
     animated: true,
   },
 ] as const;
+/** APNG 可以減色時，大小的關係反過來：減到 256 色的 APNG 通常比 WebP 小 */
+const WITH_COLORS: Record<string, string> = {
+  webp: '顏色完整；光暈、煙霧多的時候檔案會比 APNG 大。',
+  apng: '透明的邊緣最乾淨；減到 256 色時檔案也不大。CCFOLIA 可以用。',
+};
 
 export function PictureMotionExport({
   clip,
@@ -114,6 +119,9 @@ export function PictureMotionExport({
   fps = 15,
   format = 'gif',
   plays = 0,
+  fixedPlays,
+  colorOptions,
+  webpQuality,
   fpsOptions = [10, 15, 20, 30],
   sequence = false,
 }: {
@@ -125,6 +133,12 @@ export function PictureMotionExport({
   format?: 'gif' | 'webp' | 'apng';
   /** 一開始選播幾次（0＝一直循環） */
   plays?: number;
+  /** 播幾次由工具的設定決定（0＝一直循環）：不管上面的 plays */
+  fixedPlays?: number;
+  /** APNG 的色數選單（0＝全彩）；不給時一律全彩 */
+  colorOptions?: readonly number[];
+  /** WebP 的品質 0～1；不給時無損 */
+  webpQuality?: number;
   /** 可以選的影格率；只有一種時就用那一種（一格一格的定格動畫不必多存重複的格子） */
   fpsOptions?: readonly number[];
   /** 多一種「連番 PNG」（ZIP），給影片剪輯軟體用 */
@@ -137,7 +151,8 @@ export function PictureMotionExport({
     plays,
     scale: 1,
     quantize: false,
-  });
+    ...(colorOptions ? { colors: colorOptions[0] } : {}),
+  } as ExportSettings);
   const settings = fpsOptions.includes(chosen.fps)
     ? chosen
     : { ...chosen, fps: fpsOptions[0] ?? fps };
@@ -145,13 +160,16 @@ export function PictureMotionExport({
     () =>
       FORMATS.filter((f) => sequence || f.id !== 'zip').map((f) => ({
         ...f,
+        ...(colorOptions && WITH_COLORS[f.id] ? { description: WITH_COLORS[f.id] } : {}),
+        supportsColors: f.id === 'apng' && !!colorOptions,
         disabled: f.id === 'webp' && !webp,
         disabledReason: f.id === 'webp' && !webp ? '這個瀏覽器不支援輸出 WebP。' : undefined,
       })),
-    [webp, sequence],
+    [webp, sequence, colorOptions],
   );
   return (
     <ExportPanel
+      colorOptions={colorOptions}
       formats={formats}
       baseSize={{ width: clip.width, height: clip.height }}
       fpsOptions={fpsOptions}
@@ -182,7 +200,9 @@ export function PictureMotionExport({
         const r = await exportAnimation(clipSource(clip), {
           format: s.format as AnimationExportFormat,
           fps: s.fps,
-          plays: s.plays,
+          plays: fixedPlays ?? s.plays,
+          ...(colorOptions ? { colors: s.colors ?? 0 } : {}),
+          ...(webpQuality === undefined ? {} : { webpQuality }),
           scale: s.scale,
           fileName: base,
           signal,

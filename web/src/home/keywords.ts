@@ -147,6 +147,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'coc-chase': '克蘇魯 追車 逃跑 追逐戰 逃脫 kp 追趕',
   'coc-dice': '克蘇魯 骰子 擲骰 d100 技能檢定 丟骰 傷害 骰',
   'coc-npc': '克蘇魯 神話生物 怪物 敵人 數值 kp 角色卡',
+  'roll20-import':
+    '克蘇魯 roll 20 角色卡 人物卡 npc 批次 整批 試算表 excel google 試算表 匯入 json mod api 指令碼 chatsetattr token 跑團平台',
   'coc-sheet': '克蘇魯 人物卡 角色卡 創角 車卡 pc 調查員 探索者',
   'combat-tracker': '先攻表 行動順序 回合 血量 怪物 initiative 戰鬥輪',
   'dice-odds': '擲骰 期望值 成功率 骰子 統計 機率 優勢 平均',
@@ -240,7 +242,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
   'anime-fx':
-    '愛心 心 星星 特效 粒子 爆開 煙火 心動 告白 失戀 心碎 好感度 音符 驚嘆號 生氣 閃光 素材 particle effect heart エフェクト ハート 連番 png',
+    '愛心 心 星星 特效 粒子 爆開 煙火 心動 告白 失戀 心碎 好感度 音符 驚嘆號 生氣 閃光 素材 普普 色塊 手繪 爆炸 煙霧 煙 水花 液體 黏液 毒霧 血 轉場 particle effect heart pop smoke splash liquid エフェクト ハート ポップ 煙 連番 png',
   finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
   'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
   'magic-wand': '魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact',
@@ -272,4 +274,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '捏臉 表情貼圖 表情包 梗圖 sticker 貼圖包 discord line 差分 表情差分 二頭身 chibi sd 動態貼圖 emoji 大成功 大失敗 ちびキャラ スタンプ',
   'novel-book':
     '小說 同人誌 同人本 文庫本 直書 直排 縦書き 組版 排版 PDF 印刷 出血 入稿 注音 振假名 ルビ 目錄 版權頁 奥付 書眉 頁碼 自費出版 PNG',
+  'image-motion':
+    'apng 動圖 動態圖 動畫 圖片動畫 透明 道具 棋子 立繪 素材 漂浮 搖晃 發光 旋轉 翻牌 硬幣 淡入 淡出 登場 退場 殘影 故障 全像 特效 float gif webp',
 };
