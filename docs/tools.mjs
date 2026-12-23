@@ -815,6 +815,12 @@ export const TOOL_DOCS = {
     attribution:
       '[wmudge/hex-flower](https://github.com/wmudge/hex-flower)（MIT）',
   },
+  'book-shelf': {
+    readme:
+      '規則書、擴充、劇本與小說漫畫的書架：打書名或 ISBN 就知道有沒有買過、買在哪裡，用鏡頭掃條碼一本接一本加，也能一次加整套或貼上試算表；列出系列缺哪幾集、想買的清單、借給誰、買了兩次的；篩選好的書單可以用連結分享（不含價格與備註），匯出書架圖與 CSV',
+    attribution:
+      '[書島 BookIsle](https://book-isle.com/)（未授權，只參考功能）',
+  },
   'party-bag': {
     readme:
       '隊伍共用的行囊：誰拿著什麼、有幾個、每個人背了多重（太重會標紅），錢幣的種類與幣值自己訂；公費一鍵平分，可以找錢、也可以照手上的錢幣發，零頭算清楚；匯出清單圖片與文字',
