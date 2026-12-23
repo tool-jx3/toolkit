@@ -1672,6 +1672,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'chibi-sticker',
+    name: 'Q 版貼圖',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'Zzul（@Zzul0714）的 Q 版貼圖',
+      url: 'https://x.com/Zzul0714/status/2135391435394568476',
+    },
+  },
+  {
     id: 'novel-book',
     name: '小說本排版',
     group: 'G6',
