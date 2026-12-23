@@ -1534,6 +1534,14 @@ export const TOOL_DOCS = {
     attribution:
       '[一幕。](https://sazano123.com/blog/89071.html)、[rururu222/ccfolia-novel](https://github.com/rururu222/ccfolia-novel)、[nagamine-rgb/adv-maker](https://github.com/nagamine-rgb/adv-maker)（都沒有標示授權，只參考「日誌變成視覺小說式的回放」與「一行一個指令的台本」這兩個想法；程式、畫面、範例台本都自己寫）',
   },
+  'mini-room': {
+    readme:
+      '微縮房間：一間切開來看的 3D 小房間，轉動時擋住視線的牆會自己收掉（或留矮牆、變透明）。12 種範本（酒館、偵探的書房、地牢、魔女的房間、和室、現代的客廳、教室、地下實驗室、太空船的艦橋、廢棄的聖堂、麵包店、龍的寶庫）、約 120 種家具與小東西、12 種地板、12 種牆；在預覽上點就放、拖曳就搬，小東西會自己放到桌面上，掛牆的會貼牆，立牌與畫可以放自己的圖。白天到只有燈光 4 種時間、從窗戶照進來的光、會搖的火光。匯出這個角度的 PNG／JPEG、轉一圈的 GIF／WebP／APNG／MP4、對齊格線的俯視地圖、GLB',
+    sources:
+      '[three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)',
+    attribution:
+      '[johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)（MIT；參考「面向鏡頭的兩面牆收掉、轉動時自動換邊」「牆和地板露出切面、下面墊一塊底座」的做法與酒館、墓穴、鍊金室三間示範的擺設；改成整面牆升降，家具、花紋、燈光與範本都自己寫）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */

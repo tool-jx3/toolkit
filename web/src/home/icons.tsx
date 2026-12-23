@@ -628,6 +628,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'chara-theater': GalleryHorizontalEnd,
   'hand-prop': HandMetal,
   'log-theater': Theater,
+  'mini-room': House,
 };
 
 export function toolIcon(id: string): LucideIcon {

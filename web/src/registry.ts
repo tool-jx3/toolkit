@@ -1916,6 +1916,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://sazano123.com/blog/89071.html',
     },
   },
+  {
+    id: 'mini-room',
+    name: '微縮房間',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'three-isometric-cutaway。',
+      url: 'https://github.com/johnpolacek/three-isometric-cutaway',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
