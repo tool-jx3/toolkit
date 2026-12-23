@@ -1722,6 +1722,13 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198',
     },
   },
+  {
+    id: 'chart-maker',
+    name: '動態圖表產生器',
+    group: 'G8',
+    status: 'live',
+    inspiration: github('legions-developer/evilcharts'),
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
