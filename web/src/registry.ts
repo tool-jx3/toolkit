@@ -1589,6 +1589,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('barvian/number-flow'),
   },
   {
+    id: 'sakuga-fx',
+    name: '作畫特效',
+    group: 'G2',
+    status: 'live',
+    inspiration: { name: '852wa／koukaniFX', url: 'https://github.com/852wa/koukaniFX' },
+  },
+  {
     id: 'mascot-maker',
     name: '契約吉祥物',
     group: 'G3',
