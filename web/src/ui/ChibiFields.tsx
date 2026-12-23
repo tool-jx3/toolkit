@@ -227,6 +227,7 @@ export function createChibiFields<D extends Character>(
           draw={draw}
           thumbWidth={THUMB}
           thumbHeight={THUMB}
+          animate={false}
           minItemWidth={74}
           options={(P.LISTS[k] as readonly string[]).map((v) => ({ value: v, label: names[v]! }))}
         />
@@ -273,6 +274,7 @@ export function createChibiFields<D extends Character>(
           draw={draw}
           thumbWidth={THUMB}
           thumbHeight={THUMB}
+          animate={false}
           minItemWidth={74}
           options={PALETTE_IDS.map((id) => ({ value: id as string, label: PALETTES[id].name }))}
         />
@@ -362,6 +364,7 @@ export function createChibiFields<D extends Character>(
           draw={draw}
           thumbWidth={THUMB}
           thumbHeight={THUMB}
+          animate={false}
           minItemWidth={74}
           options={list.map((v) => ({ value: v, label: names[v]! }))}
         />
@@ -400,6 +403,7 @@ export function createChibiFields<D extends Character>(
           draw={draw}
           thumbWidth={THUMB}
           thumbHeight={THUMB}
+          animate={false}
           minItemWidth={74}
           options={P.EYES.map((v) => ({ value: v as string, label: N.EYE[v] }))}
         />
@@ -456,6 +460,7 @@ export function createChibiFields<D extends Character>(
           draw={draw}
           thumbWidth={THUMB}
           thumbHeight={THUMB}
+          animate={false}
           minItemWidth={74}
           options={nameOptions(P.POSES, N.POSE)}
         />
@@ -500,6 +505,7 @@ export function createChibiFields<D extends Character>(
           draw={draw}
           thumbWidth={THUMB}
           thumbHeight={THUMB}
+          animate={false}
           minItemWidth={62}
           options={nameOptions(P.PROPS, N.PROP)}
         />

@@ -1706,6 +1706,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'typing-pet',
+    name: '打字桌寵',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'Typing Pet',
+      url: 'https://github.com/swoonqx/TypingPet',
+    },
+  },
+  {
     id: 'novel-book',
     name: '小說本排版',
     group: 'G6',

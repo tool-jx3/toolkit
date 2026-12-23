@@ -158,6 +158,7 @@ const CASES: Case[] = [
   { id: 'status-stacks', tab: '樣子', label: '標題', canvas: 'stacks-canvas' },
   { id: 'skill-chain', tab: '屬性', label: '標題', canvas: 'chain-canvas' },
   { id: 'chibi-sticker', tab: '角色', label: '角色的名字', canvas: 'chibi-canvas' },
+  { id: 'typing-pet', tab: '角色', label: '桌寵的名字', canvas: 'pet-canvas', view: '這一張' },
   /* 從 X 上找到的一批 */
   { id: 'quote-wall', tab: '句子', label: '標題', canvas: 'quote-canvas' },
   {

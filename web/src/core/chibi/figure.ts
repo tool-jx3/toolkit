@@ -11,7 +11,8 @@ import type { Mood, PoseId } from './parts';
 export type Who = Pick<Character, 'look' | 'colors'>;
 export interface Acting {
   mood: Mood;
-  pose: PoseId;
+  /** none＝不畫手（自己另外畫） */
+  pose: PoseId | 'none';
   /** 手勢左右對調 */
   flip: boolean;
   /** 轉頭 -100～100 */
@@ -25,7 +26,8 @@ export function figure(who: Who, act: Acting, lineWidth: number): Shape[] {
   const t = act.turn / 100;
   const cap = hat(k, look);
   const o = outfit(k, look);
-  const { low, high } = arms(k, look, act.pose, act.flip);
+  const { low, high } =
+    act.pose === 'none' ? { low: [], high: [] } : arms(k, look, act.pose, act.flip);
   const wear = glasses(k, look, t);
   const under = LOW_GLASSES.includes(look.glasses);
   const blind = look.glasses === 'blindfold';
