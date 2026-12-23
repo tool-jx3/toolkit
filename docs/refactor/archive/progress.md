@@ -418,4 +418,5 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | mineral-garden | 新工具「礦石培育」（使用者 2026-12-23 只貼了一則介紹 Hami「宝石の種」的 X 貼文）：8 種種子、8 種養分、66 種礦石、26 種晶形、會折射的 WebGL2 畫法（自己寫的，不用 three.js，玩家的網頁才小）、七種場景、道具卡、GLB／STL、給玩家種的 HTML；群組 G12 | ✅ |
 | cursor-maker | 新工具「滑鼠游標產生器」（使用者 2026-12-23 貼了一則像素滑鼠游標素材的貼文，問「這種游標也可以做成工具嗎?」）：像素小人或自己的圖，17 個會動的游標一次做好，存成 Windows、網頁、Linux 用的檔案；原作禁止轉發，只參考形式；沒有在真的 Windows、Linux 上裝過 | ✅ |
 | spot-color | 限定色立繪（使用者 2026-12-23 貼了一張插圖的貼文說「這個風格我很喜歡」；立繪、照片轉成限定色加留白，16 個範本、22 組配色、18 種裝飾，存透明圖與分層 PSD） | 鮭まゆ／イラスト「Magic」（插圖，沒有標示授權，只參考一般做法） | — | G3 | ✅ | ✅ | ✅ | ✅ |
+| rulebook-page | 規則書職業頁（使用者 2026-12-23 貼了一則ネクロニカ同人規則書的貼文；18 套風格，版面、名字、技能表、紙面分開換，貼上試算表，自動接頁，內文是文字的 PDF） | redscardog／ネクロニカ同人誌的職業頁（沒有授權，只參考排版） | — | G6 | ✅ | ✅ | ✅ | ✅ |
 | bgm-maker、hand-writing、stained-glass、graffiti-wall、glyph-anime、chara-theater、hand-prop、log-theater、mini-room、voxel-walker、共用層（core/strokes、core/audio 的循環點、core/vector/heroineSamples、本站字型「複寫手寫體」）、外連 sprite-pilot | 第二次搜尋找到的 12 項（使用者 2026-12-23「根據我給你的項目再搜尋有沒有類似的項目適合加入」，看過清單後說「都做」）：配樂產生器、手寫動畫、彩繪玻璃、塗鴉牆、會動的字元畫、角色檔案劇場、立繪加手與道具、日誌對話劇、微縮房間、會轉身的像素小人十個新工具，辰宇落雁體做成本站字型，SpritePilot 放進其他網站 | ✅ |

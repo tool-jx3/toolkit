@@ -26,6 +26,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決 閃電 雷 撕紙',
   'loading-maker':
     'loading 載入 等待畫面 進度條 讀取中 載入圖示 轉圈 spinner loader 骨架畫面 skeleton 骰子',
+  'rulebook-page':
+    '規則書 職業 流派 種族 技能表 技能 特技 自創職業 房規 擴充 同人誌 排版 手冊 圖鑑 印刷 出血 pdf ネクロニカ ポジション クラス スキル ルールブック サプリ class sourcebook homebrew rulebook',
   'motion-layers':
     '動態圖形 motion graphics 圖層 時間軸 時間表 關鍵影格 keyframe after effects ae lottie 動畫 標題 片頭 字卡 變形 morph 描線 流光 玻璃 液態 極光 霓虹 大成功 警告 倒數 雷達 魔法陣 apng gif webp 透明',
   'scene-transition': '轉場 過場 換場 淡入 淡出 fade transition 過渡',
