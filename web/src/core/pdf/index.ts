@@ -18,6 +18,7 @@ import { canUseWorker, proxy, transfer, type WorkerHandle, wrapWorker } from '..
 import { PdfError, revivePdfError } from './errors';
 import type { ResolvedSettings } from './levels';
 import type { PdfWorkerApi, ProbeResult, RenderedBitmap } from './pdf.worker';
+import type { PageText } from './pdfjs';
 import type { CompressReport, Progress } from './pipeline';
 import type { PdfSource } from './source';
 
@@ -26,6 +27,7 @@ export * from './errors';
 export type { SkipReason } from './images';
 export * from './levels';
 export * from './limits';
+export type { PageText, PageTextRun } from './pdfjs';
 export type {
   CandidateSummary,
   CompressReport,
@@ -59,9 +61,17 @@ export interface PdfClient {
     },
     onProgress?: (p: Progress) => void,
   ): Promise<CompressReport>;
-  /** 預覽：打開、畫一頁（寬 width px）、關掉 */
-  open(id: string, bytes: PdfSource, password?: string | null): Promise<{ pages: number }>;
+  /**
+   * 預覽：打開、畫一頁（寬 width px）、讀一頁的文字與位置、關掉。
+   * copyAllowed：作者允不允許複製內容；取出文字給使用者之前要看它。
+   */
+  open(
+    id: string,
+    bytes: PdfSource,
+    password?: string | null,
+  ): Promise<{ pages: number; copyAllowed: boolean }>;
   render(id: string, page: number, width: number): Promise<RenderedBitmap>;
+  text(id: string, page: number): Promise<PageText>;
   close(id: string): Promise<void>;
   /** 用到的程式庫 */
   info(): Promise<{ libraries: readonly string[]; pdfjs: string }>;
@@ -129,6 +139,7 @@ export function createPdfClient({ name = 'PDF 處理' }: { name?: string } = {})
       call((api) => api.compress(pass(bytes), request, onProgress ? proxy(onProgress) : undefined)),
     open: (id, bytes, password) => call((api) => api.open(id, pass(bytes), password)),
     render: (id, page, width) => call((api) => api.render(id, page, width)),
+    text: (id, page) => call((api) => api.text(id, page)),
     close: (id) => (handle ? call((api) => api.close(id)) : Promise.resolve()),
     info: () => call((api) => api.info()),
     cancel: stop,
