@@ -1486,6 +1486,13 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'book-shelf',
+    name: '跑團藏書',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: '書島 BookIsle', url: 'https://book-isle.com/' },
+  },
+  {
     id: 'henshin',
     name: '變身演出',
     group: 'G2',
