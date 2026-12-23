@@ -223,7 +223,6 @@ export const S = {
     noCanvas: '無法建立畫布。',
     noVideo: '這個瀏覽器不能匯出影片（請用電腦版的 Chrome 或 Edge）。',
     videoFailed: '影片編碼失敗。',
-    roomCheckFailed: '房間 ZIP 的自我檢查沒有通過，沒有下載。',
     noActors: '還沒有演員。',
     rivalSelected: '選取的人是 VS 的對手，不能放在左邊；請先在清單選對手以外的人。',
     missingImage: (name: string) => `「${name}」的立繪讀不到，請換一張圖。`,

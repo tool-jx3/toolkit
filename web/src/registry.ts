@@ -1639,6 +1639,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'verdict-cutin',
+    name: '劇本判定 cut-in',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: 'W_Without_W／劇本專用的判定 cut-in',
+      url: 'https://x.com/W_Without_W/status/2135757419913547794',
+    },
+  },
+  {
     id: 'anime-fx',
     name: '動畫風特效',
     group: 'G2',
