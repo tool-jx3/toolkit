@@ -151,7 +151,7 @@ export function dataUrlBytes(url: string): Uint8Array {
 
 /* ---------- 字型 ---------- */
 
-interface LoadedFont {
+export interface LoadedFont {
   fk: FontkitFont;
   bytes: Uint8Array;
   pdf: PDFFont | null;
@@ -176,7 +176,8 @@ interface ExtraFont {
   src: PdfFontSource;
 }
 
-class FontBook {
+/** 找字型、記用到的字、嵌入子集（pagesToPdf、drawnPagesToPdf、vectorPagesToPdf 共用） */
+export class FontBook {
   private loaded = new Map<PdfFontSource, Promise<LoadedFont | null>>();
   private chains = new Map<string, PdfFontSource[]>();
   /** 補字用的字型（missingGlyphs 回傳的），與排好的順序 */

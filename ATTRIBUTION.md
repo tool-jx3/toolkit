@@ -102,7 +102,8 @@
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
 [SyxP](https://github.com/SyxP) 與
 [RoRoCrate](https://github.com/RoRoCrate) 與
-[Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 與
+[ビブリオPDF](https://10to.sub.jp/tool/biblio/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -352,6 +353,7 @@
 | `combat-page` | 戰鬥書頁 | （本站原創） | —（新收錄，沒有舊版） |
 | `status-stacks` | 狀態層數 | （本站原創） | —（新收錄，沒有舊版） |
 | `skill-chain` | 技能鏈 | （本站原創） | —（新收錄，沒有舊版） |
+| `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -685,6 +687,8 @@
 2026-10-06 起，介面頁尾與上表把くま。的「文字画像APNGメーカー」列為**靈感來源**（與其他くま。的工具一致），首頁徽章改為「本站重寫」。網站整體的利用規約（`terms.html`）只限制站內的圖片與圖示，但這個工具自己的利用規約（工具目錄下的 `terms.html`，「禁止」與第 7 條）明文禁止無斷複製、再散布工具本體或主要部分、公開複製的工具，所以程式維持上述的無塵室版本，不讀原作程式移植。
 
 2026-10 加入第四個模式「SF 標題」，參考 Mellow Noise 的「SF 타이틀 메이커」（韓國創作者在個人主頁 Naru 上發布的單一 HTML 工具，檔內沒有授權條款）：只照功能、選項與數值範圍（標題、副文字、代碼與編號、主色與強調色、光暈、顆粒雜訊、掃描線、故障、三種播放方式、長度、比例、寬度、fps、APNG／WebP 匯出）。第一版的範本畫法照搬了原作的座標，驗證時發現後整組作廢，8 個範本的構圖、名稱、範例文字都由本站重新設計，故障改用本工具既有的雜訊效果（經過與原作的相似度比對，見 [docs/refactor/specs/text-fx.md](docs/refactor/specs/text-fx.md) 第 5 節的主控裁定）。頁尾的靈感來源仍只放くま。。
+
+`novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 
 ## 本 repo 的授權
 

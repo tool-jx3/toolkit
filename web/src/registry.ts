@@ -1661,6 +1661,13 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G9',
     status: 'live',
   },
+  {
+    id: 'novel-book',
+    name: '小說本排版',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: 'ビブリオPDF', url: 'https://10to.sub.jp/tool/biblio/' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
