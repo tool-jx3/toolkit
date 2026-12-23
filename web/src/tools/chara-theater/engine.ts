@@ -129,7 +129,7 @@ export function mountTheater(root: HTMLElement, c: TheaterConfig): { destroy(): 
     scene.replaceChildren();
     scene.className = 'ct-scene ct-list';
     root.style.setProperty('--c', c.charas[0]!.color);
-    const head = make('header', 'ct-head');
+    const head = make('div', 'ct-head');
     const box = make('div');
     if (c.sub) box.append(make('p', 'ct-sub', c.sub));
     box.append(make('h1', 'ct-title', c.title || '角色檔案'));
