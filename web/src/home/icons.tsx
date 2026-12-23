@@ -93,6 +93,7 @@ import {
   House,
   IdCard,
   IdCardLanyard,
+  ImagePlay,
   Images,
   Joystick,
   Keyboard,
@@ -579,6 +580,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'status-stacks': SquareStack,
   'skill-chain': Link2,
   'chibi-sticker': Sticker,
+  'image-motion': ImagePlay,
 };
 
 export function toolIcon(id: string): LucideIcon {

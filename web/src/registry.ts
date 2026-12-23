@@ -1678,6 +1678,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'ビブリオPDF', url: 'https://10to.sub.jp/tool/biblio/' },
   },
+  {
+    id: 'image-motion',
+    name: '圖片動態產生器',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: 'みさき／Float 画像APNGメーカー',
+      url: 'https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
