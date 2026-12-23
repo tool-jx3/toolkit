@@ -106,7 +106,8 @@
 [RoRoCrate](https://github.com/RoRoCrate) 與
 [Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 與
 [ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
-[legions-developer](https://github.com/legions-developer) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[legions-developer](https://github.com/legions-developer) 與
+[finktheartist](https://github.com/finktheartist) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -363,6 +364,7 @@
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `chart-maker` | 動態圖表產生器 | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT） | —（新收錄，沒有舊版） |
+| `pixel-moves` | 像素招式 | [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -709,6 +711,8 @@
 `chibi-sticker`（Q 版貼圖，2026-12-23，使用者貼了一則貼文說「可以也仿照這個風格做工具嗎」）：畫風參考 [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（一張圖，《魔法少女的魔女審判》的二次創作，沒有授權條款）——一樣粗的黑色輪廓線、平塗、大圓眼配上下兩色的眼珠、淡淡的大片臉紅、貓嘴、近距離的大臉。原圖沒有收進本站，也沒有照著描，沒有做成圖裡的那個角色；所有零件、範例角色、表情範本與配色都是本站自己畫的，程式用本站的共用元件寫。
 
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
+
+`pixel-moves`（像素招式，2026-12-23，使用者貼了一則貼文指定）改寫自 [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（`ea692c5`，MIT，Copyright (c) 2026 Justin Finkelman；授權全文在 `web/src/tools/pixel-moves/UPSTREAM_LICENSE`）：十四個控制項的動作、時間、色階、像素特效的算法與八位元音效參考原作。本站把每一格累加的狀態改成直接由時間算出來的畫法（才能拖播放列與匯出動圖），文字換成中文點陣字（俐方體 11 號，OFL），內容換成跑團的範例，另外加了編輯、匯出與給玩家的 HTML。原作的文字、展示頁與圖沒有沿用。
 
 ## 艙壁體（TK Bulkhead）：本站自己設計的英文字型
 

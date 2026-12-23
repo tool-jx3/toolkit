@@ -54,6 +54,11 @@ export interface MotionView {
   /** 用 useMemo 記住 */
   clip: PictureClip;
   fps?: number;
+  fpsOptions?: readonly number[];
+  /** 可以選的倍率（像素畫只給整數倍） */
+  scaleOptions?: readonly number[];
+  /** 預覽每輪播完先停在最後一格幾秒（只播一次的動畫用） */
+  gap?: number;
 }
 const NO_CLIP: PictureClip = {
   width: 1,
@@ -62,6 +67,8 @@ const NO_CLIP: PictureClip = {
   loop: false,
   frame: () => ({ width: 1, height: 1, items: [] }),
 };
+const NO_VIEW: PictureView = { value: '', label: '', picture: () => NO_CLIP.frame(0) };
+const NO_VIEWS: readonly PictureView[] = [];
 export function PictureToolShell<D extends object, C = unknown>({
   tool,
   id,
@@ -71,7 +78,7 @@ export function PictureToolShell<D extends object, C = unknown>({
   tabs,
   play,
   motion,
-  views,
+  views = NO_VIEWS,
   below,
   strip,
   output,
@@ -94,8 +101,8 @@ export function PictureToolShell<D extends object, C = unknown>({
   play?: PlayView<C>;
   /** 動畫的預覽，排在 `play` 後面；testId 是 `<id>-motion`、預覽的值是 'motion' */
   motion?: MotionView;
-  /** 用 useMemo 記住 */
-  views: readonly PictureView[];
+  /** 用 useMemo 記住；有 motion 時可以不給，匯出就一直是動畫（停住的那一格可以存 PNG） */
+  views?: readonly PictureView[];
   /** 預覽下面的一行（最少幾步…） */
   below?: ReactNode;
   /** 預覽下面一整塊的操作（一組圖的縮圖列…） */
@@ -117,9 +124,9 @@ export function PictureToolShell<D extends object, C = unknown>({
 }) {
   const [view, setView] = useState(start ?? (play ? 'play' : motion ? 'motion' : views[0]!.value));
   const playing = !!play && view === 'play';
-  const moving = !!motion && view === 'motion';
-  const playback = useClipPlayback(motion?.clip ?? NO_CLIP);
-  const current = views.find((v) => v.value === view) ?? views[0]!;
+  const moving = !!motion && (view === 'motion' || !views.length);
+  const playback = useClipPlayback(motion?.clip ?? NO_CLIP, motion?.gap);
+  const current = views.find((v) => v.value === view) ?? views[0] ?? NO_VIEW;
   const picture = useMemo(() => current.picture(), [current]);
   const base = title.trim() || name;
   const nameOf = (v: PictureView) => v.name ?? (views.length > 1 ? `${base}-${v.label}` : base);
@@ -163,6 +170,8 @@ export function PictureToolShell<D extends object, C = unknown>({
                       name={base}
                       playback={playback}
                       fps={motion.fps}
+                      fpsOptions={motion.fpsOptions}
+                      scaleOptions={motion.scaleOptions}
                     />
                   ) : (
                     <PictureExport

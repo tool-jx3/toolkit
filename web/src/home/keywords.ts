@@ -282,4 +282,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     'apng 動圖 動態圖 動畫 圖片動畫 透明 道具 棋子 立繪 素材 漂浮 搖晃 發光 旋轉 翻牌 硬幣 淡入 淡出 登場 退場 殘影 故障 全像 特效 float gif webp',
   'chart-maker':
     '長條圖 直條圖 折線圖 圓餅圖 甜甜圈 雷達圖 面積圖 熱力圖 統計 數據 圖表動畫 bar chart race 票數 選舉 民調 新聞 簡報 儀表板 dashboard グラフ',
+  'pixel-moves':
+    '像素 點陣 復古 8bit 掌機 寶可夢 技能 必殺技 按鈕 特效 光束 打雷 閃電 毒 睡眠 冰凍 麻痺 替身 結界 衝浪 挖洞 幽靈 動圖 互動 網頁 pixel art moveset ui button pokemon',
 };
