@@ -1025,6 +1025,20 @@ export const TOOL_DOCS = {
     attribution:
       '[PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)（都可商用、不可重新散布；只參考動作與畫風，圖都是本站自己畫的）',
   },
+  'number-fx': {
+    readme:
+      '一個數字變成另一個數字的 37 種方式：滾動、斬斷、碎成粒子、翻牌、里程表、拉霸、七段顯示器、日曆、電梯、進度條、指針、碼表、骰子、愛心、蠟燭、正字等；可以變一次、一格一格倒數或自己列一串，看得懂千分位、百分比與時間，旁邊寫標題、差多少與結果；20 個跑團情境點一下就套上，匯出透明的 WebP、APNG、GIF',
+    sources:
+      '[barvian/number-flow](https://github.com/barvian/number-flow)、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)、[pqina/flip](https://github.com/pqina/flip)、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)',
+    attribution:
+      '[barvian/number-flow](https://github.com/barvian/number-flow)（MIT）、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)（MIT）、[pqina/flip](https://github.com/pqina/flip)（MIT）、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)（MIT）',
+  },
+  'sakuga-fx': {
+    readme:
+      '像手繪動畫（作畫）的透明特效，每一格都用計算畫出來：爆炸、火焰、水花、閃電、閃光、斬擊、煙、集氣、火柱、光束、龍捲風、地裂、煙火、結冰、帶電、飛濺、奔跑煙塵、集中線、閃亮、魔法陣 20 種，每種 3～5 套固定的演法，或自己組合從哪裡出來 × 怎麼動 × 怎麼結束；抽 8 個候選慢慢挑，最多疊 6 層、12 段現成的演出；6 種場面轉換會告訴你第幾格全部蓋住；15 組配色、只用兩色、衝擊格，匯出 WebP、APNG、GIF、連番 PNG 與精靈圖',
+    sources: '[852wa／koukaniFX](https://github.com/852wa/koukaniFX)',
+    attribution: '[852wa／koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0）',
+  },
   finisher: {
     readme:
       '必殺技的演出動圖：魔法陣展開、集氣、發射、亮出招式名；光束砲、箭雨、象徵風暴、大爆發、連續斬擊五種，往右、往左、往前三個方向，背景可以透明疊在自己的場景上，放立繪或內建的小人，匯出 WebP、APNG、GIF',
@@ -1113,6 +1127,18 @@ export const TOOL_DOCS = {
     readme:
       '每個隊員三招，照張數放進自己的牌堆，每回合兩招選一招或防守；全隊照順序排成一串，自動算出同屬性的共鳴與連續共鳴，也能自動排出最長的。出過的招變成資源，夠了就能放大招。直接點圖上的技能就能選，匯出這回合與資源的圖、文字',
     sources: '（本站原創）',
+  },
+  'chart-maker': {
+    readme:
+      '填數字就長出會動的圖表：直條、橫條、長條競賽、折線、面積、直條＋折線、圓餅、雷達、環狀、方格、區塊、前後對照、熱度 13 種；新聞畫面、開票結果、機密檔案、監控螢幕、黑板等 10 種風格，可以把一列特別標出來、加警戒線；先播公開的數字，過幾秒變成真正的數字；從試算表貼上，13 個跑團範例；匯出 GIF、WebP、APNG 與停住的圖（SVG、PNG）',
+    attribution:
+      '[legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT）',
+  },
+  'pixel-moves': {
+    readme:
+      '按鈕、清單、開關用像素畫的必殺技完成自己的工作：破壞光束、打雷、日光束、結界、異常狀態、劇毒、暗爪、鋼鐵拳套、吸取、念力、衝浪、挖洞、幽靈按鈕、替身 14 招，每招都有兩三個跑團範例，字、清單、數值與訊息列都能改，深色、淺色或透明背景；存成 GIF、WebP、APNG 貼進聊天室，或匯出玩家真的能按、有八位元音效的 HTML',
+    attribution:
+      '[finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`）',
   },
   'chibi-sticker': {
     readme:

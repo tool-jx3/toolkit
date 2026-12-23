@@ -128,7 +128,7 @@ test.describe('1920 寬（放得下）', () => {
   test.use({ viewport: { width: 1920, height: 800 } });
 
   test('不捲動、不淡出', async ({ page }) => {
-    /* 工具最少的一組（G2 在 2026-12-23 加到 11 個，1920 寬剛好放不下） */
+    /* 選工具少的群組：G2 加到 13 個以後，1920 寬也放不下了 */
     await page.goto(url(toolsInGroup('G4')[0]?.id ?? ''));
     const nav = page.getByRole('navigation', { name: 'OBS 疊加工具' });
     await expect(nav).toBeVisible();

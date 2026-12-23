@@ -1572,6 +1572,20 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'number-fx',
+    name: '數字動畫',
+    group: 'G2',
+    status: 'live',
+    inspiration: github('barvian/number-flow'),
+  },
+  {
+    id: 'sakuga-fx',
+    name: '作畫特效',
+    group: 'G2',
+    status: 'live',
+    inspiration: { name: '852wa／koukaniFX', url: 'https://github.com/852wa/koukaniFX' },
+  },
+  {
     id: 'mascot-maker',
     name: '契約吉祥物',
     group: 'G3',
@@ -1697,6 +1711,20 @@ export const TOOLS: readonly ToolEntry[] = [
       name: 'みさき／Float 画像APNGメーカー',
       url: 'https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198',
     },
+  },
+  {
+    id: 'chart-maker',
+    name: '動態圖表產生器',
+    group: 'G8',
+    status: 'live',
+    inspiration: github('legions-developer/evilcharts'),
+  },
+  {
+    id: 'pixel-moves',
+    name: '像素招式',
+    group: 'G2',
+    status: 'live',
+    inspiration: github('finktheartist/moveset-ui'),
   },
   {
     id: 'quote-wall',
