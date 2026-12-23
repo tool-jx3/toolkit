@@ -158,7 +158,25 @@ const CASES: Case[] = [
   { id: 'status-stacks', tab: '樣子', label: '標題', canvas: 'stacks-canvas' },
   { id: 'skill-chain', tab: '屬性', label: '標題', canvas: 'chain-canvas' },
   { id: 'chibi-sticker', tab: '角色', label: '角色的名字', canvas: 'chibi-canvas' },
+  /* 從 X 上找到的一批 */
+  { id: 'quote-wall', tab: '句子', label: '標題', canvas: 'quote-canvas' },
+  {
+    id: 'panel-reveal',
+    tab: '每一塊',
+    label: '標題',
+    canvas: 'panel-canvas',
+    view: '主持人的對照',
+  },
+  { id: 'house-listing', tab: '內容', label: '名稱', canvas: 'house-canvas' },
+  { id: 'number-crest', tab: '數字', label: '數字或名字', canvas: 'crest-canvas' },
+  { id: 'sort-reveal', tab: '排序', label: '寫什麼', canvas: 'sort-canvas', view: '排到一半' },
+  { id: 'pc-roster', tab: '比較', label: '標題', canvas: 'roster-canvas' },
+  { id: 'magic-school', tab: '學校', label: '校名', canvas: 'school-canvas' },
+  { id: 'holo-card', tab: '文字', label: '名字', canvas: 'holo-canvas', view: '不閃的正面' },
+  { id: 'spell-book', tab: '咒文', label: '名稱', canvas: 'book-canvas', view: '攤平的兩頁' },
+  { id: 'motion-layers', tab: '圖層', label: '寫什麼' },
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
+  { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -370,6 +388,8 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['combat-page', 3],
   ['status-stacks', 10],
   ['skill-chain', 2],
+  ['magic-school', 7],
+  ['cute-frame', 6],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())
   test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {

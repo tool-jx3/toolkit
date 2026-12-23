@@ -23,6 +23,7 @@ export const LOOK_IDS = [
   'mono',
   'retro',
   'glass',
+  'magical',
 ] as const;
 export type LookId = (typeof LOOK_IDS)[number];
 
