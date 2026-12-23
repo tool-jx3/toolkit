@@ -1448,6 +1448,7 @@ export const TOOLS: readonly ToolEntry[] = [
     name: '道具與怪物卡',
     group: 'G12',
     status: 'live',
+    inspiration: github('crobi/rpg-cards'),
   },
   {
     id: 'title-screen',

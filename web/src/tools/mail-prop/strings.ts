@@ -1,4 +1,3 @@
-import type { SceneKind, SceneTime } from '@/core/vector/scenery';
 import type { Kind } from './model';
 
 export const KIND_LABEL: Record<Kind, string> = {
@@ -6,24 +5,6 @@ export const KIND_LABEL: Record<Kind, string> = {
   envelope: '西式信封',
   chinese: '直式紅框信封',
   telegram: '電報',
-};
-export const SCENE_LABEL: Record<SceneKind, string> = {
-  mountain: '山',
-  forest: '森林',
-  city: '城市',
-  village: '村莊',
-  sea: '海邊',
-  ruins: '廢墟',
-  desert: '沙漠',
-  snow: '雪地',
-};
-export const TIME_LABEL: Record<SceneTime, string> = {
-  dawn: '清晨',
-  day: '白天',
-  dusk: '黃昏',
-  night: '夜晚',
-  blood: '血月',
-  storm: '陰天',
 };
 export const S = {
   name: '明信片與電報',

@@ -3,7 +3,7 @@ import { useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import type { Bitmap } from '@/core/vector/kit';
 import { HAND_FONT } from '@/core/vector/paper';
-import { SCENES, TIMES } from '@/core/vector/scenery';
+import { SCENE_OPTIONS, TIME_OPTIONS } from '@/core/vector/scenery';
 import { Button, Field, Section } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
@@ -20,7 +20,7 @@ import {
   telegramPicture,
 } from './art';
 import { assets, imageIds, KINDS, type MailDoc, PRESET, tool } from './model';
-import { KIND_LABEL, S, SCENE_LABEL, TIME_LABEL } from './strings';
+import { KIND_LABEL, S } from './strings';
 
 const F = createDocFields(tool);
 const files = docAssets(tool, assets, imageIds);
@@ -147,16 +147,8 @@ function LookTab() {
           </Field>
           {!image && (
             <>
-              <F.Pick
-                label="風景"
-                {...F.on('scene')}
-                options={SCENES.map((v) => ({ value: v, label: SCENE_LABEL[v] }))}
-              />
-              <F.Pick
-                label="時間"
-                {...F.on('time')}
-                options={TIMES.map((v) => ({ value: v, label: TIME_LABEL[v] }))}
-              />
+              <F.Pick label="風景" {...F.on('scene')} options={SCENE_OPTIONS} />
+              <F.Pick label="時間" {...F.on('time')} options={TIME_OPTIONS} />
             </>
           )}
         </>

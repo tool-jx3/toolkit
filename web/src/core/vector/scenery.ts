@@ -31,6 +31,26 @@ export const SCENES = [
 export type SceneKind = (typeof SCENES)[number];
 export const TIMES = ['dawn', 'day', 'dusk', 'night', 'blood', 'storm'] as const;
 export type SceneTime = (typeof TIMES)[number];
+export const SCENE_LABEL: Readonly<Record<SceneKind, string>> = {
+  mountain: '山',
+  forest: '森林',
+  city: '城市',
+  village: '村莊',
+  sea: '海邊',
+  ruins: '廢墟',
+  desert: '沙漠',
+  snow: '雪地',
+};
+export const TIME_LABEL: Readonly<Record<SceneTime, string>> = {
+  dawn: '清晨',
+  day: '白天',
+  dusk: '黃昏',
+  night: '夜晚',
+  blood: '血月',
+  storm: '陰天',
+};
+export const SCENE_OPTIONS = SCENES.map((value) => ({ value, label: SCENE_LABEL[value] }));
+export const TIME_OPTIONS = TIMES.map((value) => ({ value, label: TIME_LABEL[value] }));
 
 export interface SceneOptions {
   scene: SceneKind;
