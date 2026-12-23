@@ -45,6 +45,7 @@
 [crobi](https://github.com/crobi) 與
 [kanamori](https://kawaii-moji.com/kao-studio/) 與
 [TEXTSCENE](https://textscene.netlify.app/) 與
+[롤20세팅](https://trpgdata.tistory.com/35) 與
 [kozakdenys](https://github.com/kozakdenys) 與
 [sonata9x](https://github.com/sonata9x) 與
 [visjs](https://github.com/visjs) 與
@@ -227,6 +228,7 @@
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
 | `kaomoji` | 顏文字製作器 | [kanamori／かわいい顔文字メーカー（Kao Studio）](https://kawaii-moji.com/kao-studio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `text-deco` | 文字裝飾產生器 | [kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
+| `roll20-import` | Roll20 角色卡匯入 | [롤20세팅／탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（CC BY-NC，改自 kibkibe/roll20-api-scripts；只參考功能）、[Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT；角色卡的屬性名稱與預設值） | —（新收錄，沒有舊版） |
 | `pdf-reader` | PDF 分欄閱讀器 | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader)（MIT） | —（新收錄，沒有舊版） |
 | `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
@@ -691,6 +693,8 @@
 2026-10-06 起，介面頁尾與上表把くま。的「文字画像APNGメーカー」列為**靈感來源**（與其他くま。的工具一致），首頁徽章改為「本站重寫」。網站整體的利用規約（`terms.html`）只限制站內的圖片與圖示，但這個工具自己的利用規約（工具目錄下的 `terms.html`，「禁止」與第 7 條）明文禁止無斷複製、再散布工具本體或主要部分、公開複製的工具，所以程式維持上述的無塵室版本，不讀原作程式移植。
 
 2026-10 加入第四個模式「SF 標題」，參考 Mellow Noise 的「SF 타이틀 메이커」（韓國創作者在個人主頁 Naru 上發布的單一 HTML 工具，檔內沒有授權條款）：只照功能、選項與數值範圍（標題、副文字、代碼與編號、主色與強調色、光暈、顆粒雜訊、掃描線、故障、三種播放方式、長度、比例、寬度、fps、APNG／WebP 匯出）。第一版的範本畫法照搬了原作的座標，驗證時發現後整組作廢，8 個範本的構圖、名稱、範例文字都由本站重新設計，故障改用本工具既有的雜訊效果（經過與原作的相似度比對，見 [docs/refactor/specs/text-fx.md](docs/refactor/specs/text-fx.md) 第 5 節的主控裁定）。頁尾的靈感來源仍只放くま。。
+
+`roll20-import`（Roll20 角色卡匯入，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（롤20세팅／@TrpgData）改自 [kibkibe/roll20-api-scripts](https://github.com/kibkibe/roll20-api-scripts) 的 magicalogia_install_magic，兩者都是 CC BY-NC，只參考功能（試算表填好的數值用一段指令寫進選取棋子的角色卡）；試算表、指令碼、文字都自己寫。角色卡的屬性名稱與繁中卡的預設值取自 [Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT，2026-12-23 的版本，授權全文在 `web/src/tools/roll20-import/UPSTREAM_LICENSE`）。`!setattr` 的寫法照 [Roll20/roll20-api-scripts](https://github.com/Roll20/roll20-api-scripts) 的 ChatSetAttr 說明。
 
 `chibi-sticker`（Q 版貼圖，2026-12-23，使用者貼了一則貼文說「可以也仿照這個風格做工具嗎」）：畫風參考 [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（一張圖，《魔法少女的魔女審判》的二次創作，沒有授權條款）——一樣粗的黑色輪廓線、平塗、大圓眼配上下兩色的眼珠、淡淡的大片臉紅、貓嘴、近距離的大臉。原圖沒有收進本站，也沒有照著描，沒有做成圖裡的那個角色；所有零件、範例角色、表情範本與配色都是本站自己畫的，程式用本站的共用元件寫。
 
