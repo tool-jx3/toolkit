@@ -686,6 +686,13 @@
 
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 
+## 艙壁體（TK Bulkhead）：本站自己設計的英文字型
+
+字型選單「本站字型」裡的「艙壁體」（2026-12-23）是本站自己設計的科幻、機甲風英文字型，MIT 授權，字形寫在 `web/scripts/site-font/glyphs.ts`。
+起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [CLEAR RIVERS](https://www.behance.net/gallery/256230085/CLEAR-RIVERS-FUTURISTIC-FONT)：
+那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗厚、扁寬、轉角斜切」這個類型。
+同一個分頁的俐方體 11 號、縫合像素體是 SIL OFL 1.1，授權全文在 `web/src/core/fonts/files/`。
+
 ## 本 repo 的授權
 
 本 repo 的程式、文件與測試以 MIT 授權釋出，見根目錄 [LICENSE](LICENSE)；參考開放授權原作改寫的部分保留原作的著作權與授權（見上）。

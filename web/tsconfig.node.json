@@ -13,7 +13,7 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "types": ["node"],
+    "types": ["node", "vite/client"],
     "paths": { "@/*": ["./src/*"] }
   },
   "include": [
@@ -21,6 +21,7 @@
     "vitest.config.ts",
     "playwright.config.ts",
     "build",
+    "scripts/site-font",
     "tests/e2e",
     "tests/parity",
     "tests/helpers",
