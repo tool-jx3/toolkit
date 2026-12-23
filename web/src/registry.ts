@@ -1726,6 +1726,96 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: github('finktheartist/moveset-ui'),
   },
+  {
+    id: 'quote-wall',
+    name: '語錄拼貼圖',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'Yukihiro／発言まとめメーカー',
+      url: 'https://hatsugen-matome-maker.yukihiro.work/',
+    },
+  },
+  {
+    id: 'panel-reveal',
+    name: '格子揭圖',
+    group: 'G11',
+    status: 'live',
+    inspiration: {
+      name: 'Hyde／HydeyTools',
+      url: 'https://hydeylab.com/tools/panel-opener/',
+    },
+  },
+  {
+    id: 'house-listing',
+    name: '架空租屋網',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'カップ／SOTHOS',
+      url: 'https://axcupsoup.com/tools/sothos',
+    },
+  },
+  {
+    id: 'number-crest',
+    name: '數字家紋',
+    group: 'G11',
+    status: 'live',
+    inspiration: {
+      name: 'CSea／十二手紋',
+      url: 'https://12move-pattern.cinnamon-studio.workers.dev',
+    },
+  },
+  {
+    id: 'sort-reveal',
+    name: '排序演出',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: '7M／SORT',
+      url: 'https://sort.7m.plus/',
+    },
+  },
+  {
+    id: 'pc-roster',
+    name: '角色名冊',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: 'nna66475-tech／探索者一覽',
+      url: 'https://nna66475-tech.github.io/1126/',
+    },
+  },
+  {
+    id: 'magic-school',
+    name: '魔法學院入學測驗',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: '11H／マルベリー魔法学院',
+      url: 'https://milk-tools.com/mulberry/about',
+    },
+  },
+  {
+    id: 'holo-card',
+    name: '角色閃卡',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'マメーオフィス／推しトレカメーカー',
+      url: 'https://mamead.mameoffice.com/games/oshi-card',
+    },
+  },
+  {
+    id: 'spell-book',
+    name: '翻開的魔法書',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: 'りぜ／翻開魔法書的動畫',
+      url: 'https://x.com/rize2296/status/2099084903916982538',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
