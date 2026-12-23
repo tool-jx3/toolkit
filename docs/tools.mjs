@@ -211,7 +211,10 @@ export const TOOL_DOCS = {
     legacy: '`83fd605`',
   },
   'loading-maker': {
-    readme: '把角色動畫、讀取條與上下文字合成一張畫布，輸出為 APNG／WebP／GIF',
+    readme:
+      '把角色動畫、讀取條與上下文字合成一張畫布，輸出為 APNG／WebP／GIF；讀取動畫可以選 96 種載入圖示（骰子、魔法陣、圓環、圓點、骨架畫面等），也能只留圖示做成透明小圖',
+    attribution:
+      '[sotsotssi/loading-maker](https://github.com/sotsotssi/loading-maker)（未授權）；載入圖示與文字動態參考 [n3r4zzurr0/svg-spinners](https://github.com/n3r4zzurr0/svg-spinners)、[GriffinJohnston/ldrs](https://github.com/GriffinJohnston/ldrs)、[ConnorAtherton/loaders.css](https://github.com/ConnorAtherton/loaders.css)、[tobiasahlin/SpinKit](https://github.com/tobiasahlin/SpinKit)、[davidhu2000/react-spinners](https://github.com/davidhu2000/react-spinners)、[lukehaas/css-loaders](https://github.com/lukehaas/css-loaders)、[SamHerbert/SVG-Loaders](https://github.com/SamHerbert/SVG-Loaders)、[flohoeller/affectui](https://github.com/flohoeller/affectui)、[dvtng/react-loading-skeleton](https://github.com/dvtng/react-loading-skeleton)（都是 MIT）',
     legacy: '`83fd605`',
   },
   'bg-motion': {
@@ -1104,6 +1107,14 @@ export const TOOL_DOCS = {
     readme:
       '每個隊員三招，照張數放進自己的牌堆，每回合兩招選一招或防守；全隊照順序排成一串，自動算出同屬性的共鳴與連續共鳴，也能自動排出最長的。出過的招變成資源，夠了就能放大招。直接點圖上的技能就能選，匯出這回合與資源的圖、文字',
     sources: '（本站原創）',
+  },
+  'chibi-sticker': {
+    readme:
+      '粗黑輪廓線、平塗、大圓眼的 Q 版角色：從瀏海、後髮、帽子、獸耳與角、眼鏡、衣服、翅膀等兩百多種零件拼出自己的角色（14 組配色、每個顏色都能改，也可以隨機抽），再一次做一整組表情貼圖：45 張範本（含大成功、大失敗、理智檢定、撕卡這些跑團常用的），眼睛、嘴巴、27 種手勢、台詞、汗與愛心等小東西都能換、能拖曳，還有 10 種動作。存成 PNG、SVG、GIF／WebP／APNG、整組一覽圖、CCFOLIA 差分用的 ZIP，或 Discord 貼圖大小的打包',
+    sources:
+      '[Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（只參考畫風）',
+    attribution:
+      '[Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（作者的二次創作圖，未授權；只參考粗線平塗的畫風，角色與零件都是本站自己畫的）',
   },
   'map-fx': {
     readme:

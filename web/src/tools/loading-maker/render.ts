@@ -2,13 +2,15 @@
  * 繪製（預覽與匯出共用，3.8）：背景 → 角色 → 讀取動畫 → 上方文字 → 下方文字（跟隨進度條時角色改在讀取動畫之上），
  * 再套用開場淡入（淡入期間畫第 0 秒）與結尾動作（core/motion 的結尾消失演出，連背景一起消失）。
  */
+import { parseColor, relativeLuminance } from '@/core/color';
 import { fontCss } from '@/core/fonts';
 import { roundRectPath } from '@/core/image';
 import { drawVanish, type VanishKind } from '@/core/motion';
 import { traceShape } from '@/core/shapes';
+import { drawSpinner, type SpinnerId } from '@/core/spinner';
 import type { Ctx2D } from '@/core/timeline';
 import { BUILTIN_ASPECT, drawBuiltinCharacter } from './characters';
-import { flowPhase, flowStops, gradientLine, staticStops, vanishColors } from './fill';
+import { flowPhase, flowStops, gradientLine, mixHex, staticStops, vanishColors } from './fill';
 import {
   type Bounds,
   barBounds,
@@ -28,11 +30,19 @@ import {
   shimmerBand,
   spacedWidth,
   squeezeOf,
+  TYPING_DOTS,
   textLines,
 } from './geometry';
 import { rowFrameState } from './row';
 import type { LmSettings, LoopStyle, RowShape, TextBlock } from './settings';
-import { barProgress, completionPhase, contentTime, fadeInPhase } from './timing';
+import {
+  barProgress,
+  completionPhase,
+  contentTime,
+  fadeInPhase,
+  iconPhase,
+  textPhase,
+} from './timing';
 
 const TAU = Math.PI * 2;
 const mod = (v: number, m: number) => ((v % m) + m) % m;
@@ -419,6 +429,42 @@ export function drawLoop(ctx: Ctx2D, s: LmSettings, t: number) {
   ctx.restore();
 }
 
+/* ---------- 載入圖示 ---------- */
+
+/** 以目前的顏色畫一格載入圖示（中心在 (cx, cy)；選單的縮圖也用） */
+export function paintIcon(
+  ctx: Ctx2D,
+  s: LmSettings,
+  o: { style: SpinnerId; cx: number; cy: number; size: number; phase: number },
+) {
+  ctx.save();
+  ctx.translate(o.cx, o.cy);
+  drawSpinner(ctx, o.style, o.phase, {
+    size: o.size,
+    ink: s.loader.fillColor,
+    track: s.loader.trackColor,
+    stops: s.icon.multicolor ? staticStops(s.bar.stops) : undefined,
+    weight: s.icon.weight,
+    reverse: s.icon.reverse,
+  });
+  ctx.restore();
+}
+
+/** 載入圖示（F168～F175） */
+export function drawIcon(ctx: Ctx2D, s: LmSettings, ct: number) {
+  const k = loopScale(s);
+  ctx.save();
+  setGlow(ctx, s, k);
+  paintIcon(ctx, s, {
+    style: s.icon.style,
+    cx: (s.canvas.width * s.loader.x) / 100,
+    cy: (s.canvas.height * s.loader.y) / 100,
+    size: s.icon.size * k,
+    phase: iconPhase(s, ct),
+  });
+  ctx.restore();
+}
+
 /* ---------- 換圖列 ---------- */
 
 function drawRowImage(
@@ -535,6 +581,9 @@ export function drawCharacter(ctx: Ctx2D, s: LmSettings, ct: number, media: Scen
 export const textFont = (block: TextBlock, sizePx: number): string =>
   fontCss({ family: block.font.family, weight: block.font.weight }, sizePx);
 
+/** 一個字的動態：上下位移（px）與不透明度 */
+type CharMotion = (index: number, count: number) => { dy: number; alpha: number };
+
 function drawSpaced(
   ctx: Ctx2D,
   line: string,
@@ -542,13 +591,14 @@ function drawSpaced(
   spacing: number,
   stroke: boolean,
   maxWidth: number,
+  motion?: CharMotion,
 ) {
   const chars = Array.from(line);
   if (!chars.length) return;
   const widths = chars.map((c) => ctx.measureText(c).width);
   const raw = widths.reduce((a, b) => a + b, 0) + spacing * Math.max(0, chars.length - 1);
   const squeeze = raw > maxWidth ? maxWidth / raw : 1;
-  if (Math.abs(spacing) < 0.01 && squeeze === 1) {
+  if (!motion && Math.abs(spacing) < 0.01 && squeeze === 1) {
     if (stroke) ctx.strokeText(line, 0, y);
     else ctx.fillText(line, 0, y);
     return;
@@ -559,15 +609,53 @@ function drawSpaced(
   ctx.scale(squeeze, 1);
   let x = 0;
   chars.forEach((c, i) => {
-    if (stroke) ctx.strokeText(c, x, 0);
-    else ctx.fillText(c, x, 0);
+    const m = motion?.(i, chars.length);
+    const alpha = ctx.globalAlpha;
+    if (m) ctx.globalAlpha = alpha * m.alpha;
+    if (stroke) ctx.strokeText(c, x, m?.dy ?? 0);
+    else ctx.fillText(c, x, m?.dy ?? 0);
+    ctx.globalAlpha = alpha;
     x += widths[i] + spacing;
   });
   ctx.restore();
 }
 
-/** 文字區塊（F136～F143、3.7）：多行垂直置中、行距 1.22 倍字級、先畫外框再畫字、太寬的行水平壓縮 */
-export function drawText(ctx: Ctx2D, s: LmSettings, block: TextBlock) {
+/** 流光的漸層：以文字色為底，一道亮光從左掃到右；文字本來就很淺時改用填滿色當亮光，才看得出來 */
+function shimmerFill(ctx: Ctx2D, s: LmSettings, block: TextBlock, half: number, p: number) {
+  const c = parseColor(block.color);
+  const light =
+    c && relativeLuminance(c) > 0.55 ? s.loader.fillColor : mixHex(block.color, '#ffffff', 0.8);
+  const band = Math.max(block.size * canvasScale(s), half * 0.45);
+  const x = -half - band + (half + band) * 2 * p;
+  const g = ctx.createLinearGradient(x - band, 0, x + band, 0);
+  g.addColorStop(0, block.color);
+  g.addColorStop(0.5, light);
+  g.addColorStop(1, block.color);
+  return g;
+}
+
+/** 逐字的動態（波浪、刪節號）；lastLine＝這一行有刪節號 */
+function charMotion(
+  block: TextBlock,
+  p: number,
+  size: number,
+  lastLine: boolean,
+): CharMotion | undefined {
+  if (block.effect === 'wave')
+    return (i) => ({
+      dy: -size * 0.28 * Math.max(0, Math.sin((p - i * 0.07) * TAU)),
+      alpha: 1,
+    });
+  if (block.effect === 'dots' && lastLine)
+    return (i, n) => {
+      const dot = i - (n - TYPING_DOTS.length);
+      return { dy: 0, alpha: dot < 0 || p >= (dot + 1) / 4 ? 1 : 0 };
+    };
+  return undefined;
+}
+
+/** 文字區塊（F136～F143、F176、3.7）：多行垂直置中、行距 1.22 倍字級、先畫外框再畫字、太寬的行水平壓縮 */
+export function drawText(ctx: Ctx2D, s: LmSettings, block: TextBlock, ct = 0) {
   const lines = textLines(block);
   if (!lines.length) return;
   const k = canvasScale(s);
@@ -585,21 +673,32 @@ export function drawText(ctx: Ctx2D, s: LmSettings, block: TextBlock) {
   ctx.fillStyle = block.color;
   ctx.strokeStyle = block.strokeColor;
   ctx.lineWidth = block.strokeWidth * k;
+  const p = block.effect === 'none' ? 0 : textPhase(s, ct);
+  if (block.effect === 'breathe') ctx.globalAlpha *= 0.65 + 0.35 * Math.cos(p * TAU);
+  if (block.effect === 'shimmer') {
+    const widest = Math.max(
+      ...lines.map((l) => spacedWidth(l, size, block.spacing * k, block, measureFont(ctx))),
+    );
+    ctx.fillStyle = shimmerFill(ctx, s, block, Math.min(maxWidth, widest) / 2, p);
+  }
   lines.forEach((line, i) => {
     const y = -total / 2 + i * lineHeight;
-    if (ctx.lineWidth > 0) drawSpaced(ctx, line, y, block.spacing * k, true, maxWidth);
-    drawSpaced(ctx, line, y, block.spacing * k, false, maxWidth);
+    const motion = charMotion(block, p, size, i === lines.length - 1);
+    if (block.strokeWidth > 0) drawSpaced(ctx, line, y, block.spacing * k, true, maxWidth, motion);
+    drawSpaced(ctx, line, y, block.spacing * k, false, maxWidth, motion);
   });
   ctx.restore();
 }
 
+const measureFont = (ctx: Ctx2D) => (text: string, sizePx: number, block: TextBlock) => {
+  ctx.font = textFont(block, sizePx);
+  return ctx.measureText(text).width;
+};
+
 /** 量測函式（給 geometry 的文字範圍用） */
 export function textMeasurer(ctx: Ctx2D) {
   return {
-    measure: (text: string, sizePx: number, block: TextBlock) => {
-      ctx.font = textFont(block, sizePx);
-      return ctx.measureText(text).width;
-    },
+    measure: measureFont(ctx),
     measureLabel: (label: string, sizePx: number) => {
       ctx.font = `700 ${sizePx}px Arial, "Noto Sans TC", sans-serif`;
       return ctx.measureText(label).width;
@@ -638,6 +737,7 @@ export function drawBaseScene(ctx: Ctx2D, s: LmSettings, ct: number, media: Scen
   const loader = () => {
     if (s.loader.type === 'bar') drawBar(ctx, s, ct);
     else if (s.loader.type === 'loop') drawLoop(ctx, s, ct);
+    else if (s.loader.type === 'icon') drawIcon(ctx, s, ct);
     else if (s.loader.type === 'row') drawRow(ctx, s, ct, media);
   };
   if (isFollowing(s)) {
@@ -647,8 +747,8 @@ export function drawBaseScene(ctx: Ctx2D, s: LmSettings, ct: number, media: Scen
     drawCharacter(ctx, s, ct, media);
     loader();
   }
-  drawText(ctx, s, s.text.top);
-  drawText(ctx, s, s.text.bottom);
+  drawText(ctx, s, s.text.top, ct);
+  drawText(ctx, s, s.text.bottom, ct);
   ctx.restore();
 }
 

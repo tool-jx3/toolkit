@@ -24,7 +24,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'apng-wipe': '淡入 淡出 擦除 黑幕 過場 fade 換場',
   'bg-motion': '背景動畫 動圖 搖晃 晃動 震動 天氣 下雨 下雪 起霧 幻燈片',
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決',
-  'loading-maker': 'loading 載入 等待畫面 進度條 讀取中',
+  'loading-maker':
+    'loading 載入 等待畫面 進度條 讀取中 載入圖示 轉圈 spinner loader 骨架畫面 skeleton 骰子',
   'scene-transition': '轉場 過場 換場 淡入 淡出 fade transition 過渡',
   'screenshot-fx': '螢光筆 重點 圈起來 放大鏡 馬賽克 塗黑 標註 劃線 截圖',
 
@@ -267,6 +268,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '燒傷 流血 破裂 沉淪 震顫 呼吸法 充能 中毒 dot buff debuff 層數 疊層 異常狀態 邊獄巴士 limbus 圖示 狀態異常 バフ デバフ',
   'skill-chain':
     '共鳴 罪孽 七罪 憤怒 色慾 怠惰 暴食 憂鬱 傲慢 嫉妒 ego 資源 技能 牌堆 抽牌 邊獄巴士 limbus 大招 隊伍 resonance',
+  'chibi-sticker':
+    '捏臉 表情貼圖 表情包 梗圖 sticker 貼圖包 discord line 差分 表情差分 二頭身 chibi sd 動態貼圖 emoji 大成功 大失敗 ちびキャラ スタンプ',
   'novel-book':
     '小說 同人誌 同人本 文庫本 直書 直排 縦書き 組版 排版 PDF 印刷 出血 入稿 注音 振假名 ルビ 目錄 版權頁 奥付 書眉 頁碼 自費出版 PNG',
 };
