@@ -202,3 +202,4 @@
 - 2026-12-23：完成——rulebook-page（規則書職業頁；使用者貼了 [redscardog 的貼文](https://x.com/red87505775/status/2135656451796603271)，ネクロニカ同人規則書的六頁）。圖與文字沒有授權，只參考排版。和 novel-book（一整本連續的文字）、skill-card（一張技能一張卡）分開：這個是一個職業一頁，立繪、名字、技能表排在一起。這次沒有做上游檢查。
 - 2026-12-23：完成——typing-pet（打字桌寵；使用者貼了 [Typing Pet](https://github.com/swoonqx/TypingPet) 的衍生角色包）。Typing Pet 沒有標示授權，只照公開的說明做它能用的圖；它的預設組 ZIP 內部格式沒有公開，所以圖包是一張一張的圖。要做成一次匯入，得有使用者自己匯出的預設組檔案來對照。這次沒有做上游檢查。
 - 2026-12-23：完成——第二次搜尋的 12 項（使用者「都做」）：十個新工具 bgm-maker、hand-writing、stained-glass、graffiti-wall、glyph-anime、chara-theater、hand-prop、log-theater、mini-room、voxel-walker，辰宇落雁體改名「複寫手寫體」收進本站字型，SpritePilot 放進「其他網站」。TODO 裡更早的「視覺小說風的日誌回放」一列也由 log-theater 完成而刪掉；那一列提過、這次沒有做的：一張立繪分成 2／4 格表情、自己指定畫面像素。這次沒有做上游檢查。
+- 2026-12-23：完成——slash-logo（斜切標題 Logo；使用者貼了 [超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)）。原作沒有標示授權，只參考做法；原作只有一種樣子、能打的字有限，這裡改成讀字型的外框。和 anime-title（整張標題卡）、title-screen（遊戲標題畫面）的差別是只做字、存得成向量。這次沒有做上游檢查。
