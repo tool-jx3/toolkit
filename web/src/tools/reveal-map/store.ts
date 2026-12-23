@@ -32,6 +32,7 @@ import { PLAYER_VIEWS, type PlayerView } from './scene';
 export const mapAssets = createAssetStore(TOOL_ID);
 
 export const useDoc = createToolStore<Doc>(TOOL_ID, emptyDoc(), {
+  otherTabs: 'own',
   version: DATA_VERSION,
   migrate: (raw) => cleanDoc(raw) ?? emptyDoc(),
   historyLimit: HISTORY_LIMIT,

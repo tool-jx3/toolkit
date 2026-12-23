@@ -13,6 +13,7 @@ import {
   sections,
 } from '@/home/entries';
 import { toolIcon } from '@/home/icons';
+import { KEYWORDS } from '@/home/keywords';
 import { TOOLS } from '@/registry';
 import { SUMMARIES } from '@/summaries';
 
@@ -62,6 +63,13 @@ describe('homeEntries', () => {
     for (const [id, text] of Object.entries(SUMMARIES)) expect(text.trim(), id).not.toBe('');
   });
 
+  it('每個工具都有搜尋用的同義詞，也沒有多的（新增工具時記得在 home/keywords.ts 加上）', () => {
+    const known = new Set([...TOOLS, ...LEGACY, ...EXTERNAL].map((e) => e.id));
+    for (const t of TOOLS.filter((t) => t.status === 'live'))
+      expect(KEYWORDS[t.id]?.trim(), t.id).toBeTruthy();
+    for (const id of Object.keys(KEYWORDS)) expect(known.has(id), id).toBe(true);
+  });
+
   it('每個工具都有自己的圖示（新增工具時記得在 home/icons.tsx 加上）', () => {
     for (const e of homeEntries(SUMMARIES, true)) expect(toolIcon(e.id), e.id).not.toBe(Wrench);
   });
@@ -78,7 +86,7 @@ const entry = (over: Partial<HomeEntry>): HomeEntry => ({
 });
 
 describe('sections', () => {
-  it('依群組順序分段（G10 在 G9 後面、開發用與其他網站放最後），沒有工具的群組不列', () => {
+  it('依 registry 的 GROUPS 順序分段（G11、G12 在 G6 後面、開發用與其他網站放最後），沒有工具的群組不列', () => {
     const list = [
       entry({ id: 'a', group: 'G10' }),
       entry({ id: 'b', group: 'dev' }),
@@ -86,9 +94,13 @@ describe('sections', () => {
       entry({ id: 'd', group: 'G2' }),
       entry({ id: 'e', group: 'G9' }),
       entry({ id: 'f', group: 'G2' }),
+      entry({ id: 'g', group: 'G7' }),
+      entry({ id: 'h', group: 'G11' }),
     ];
     expect(sections(list).map((s) => [s.group, s.title, s.entries.map((e) => e.id)])).toEqual([
       ['G2', '轉場與動態', ['d', 'f']],
+      ['G11', '謎題與機關', ['h']],
+      ['G7', '介紹圖與宣傳', ['g']],
       ['G9', '跑團輔助', ['e']],
       ['G10', '地圖與網格', ['a']],
       ['dev', '開發用', ['b']],
@@ -126,6 +138,31 @@ describe('matchEntry', () => {
 
   it('其他網站的工具可以用「其他網站」找到', () => {
     expect(matchEntry(entry({ group: null, kind: 'external' }), '其他網站')).toBe(true);
+  });
+});
+
+describe('同義詞', () => {
+  const list = homeEntries(SUMMARIES);
+  const find = (q: string) => list.filter((e) => matchEntry(e, q, KEYWORDS[e.id])).map((e) => e.id);
+
+  it('只出現在同義詞裡的詞也找得到，可以和名稱混著打', () => {
+    const e = entry({ name: '圓形棋子' });
+    expect(matchEntry(e, 'token')).toBe(false);
+    expect(matchEntry(e, 'TOKEN', 'token 頭像')).toBe(true);
+    expect(matchEntry(e, '圓形 頭像', 'token 頭像')).toBe(true);
+    expect(matchEntry(e, '方形 頭像', 'token 頭像')).toBe(false);
+  });
+
+  it.each([
+    ['大頭貼', 'token-maker'],
+    ['token', 'token-maker'],
+    ['血條', 'status-bar'],
+    ['抽籤', 'spin-wheel'],
+    ['密室', 'lock-maker'],
+    ['克蘇魯', 'coc-sheet'],
+    ['聊天紀錄', 'log-converter'],
+  ])('搜尋「%s」找得到 %s', (q, id) => {
+    expect(find(q)).toContain(id);
   });
 });
 

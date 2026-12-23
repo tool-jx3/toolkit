@@ -6,7 +6,6 @@
  */
 
 import { create } from 'zustand';
-import type { StateStorage } from 'zustand/middleware';
 import { createPreviewStore, createToolStore } from '@/core/storage';
 import { isAsset } from '../model/assets';
 import type { RoomPresetId } from '../model/catalog';
@@ -52,72 +51,19 @@ export function starterProject(): Project {
   };
 }
 
-/**
- * 寫入 localStorage 延後一點（連續變更只寫最後一次），離開頁面或切到背景時立刻寫。
- * 地圖可能很大，拖曳時不必每一格都寫。
- */
-export function deferredStorage(
-  base: () => Storage | null,
-  delayMs = 400,
-  onError?: (e: unknown) => void,
-): StateStorage & { flush: () => void } {
-  const pending = new Map<string, string>();
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  const flush = () => {
-    if (timer) clearTimeout(timer);
-    timer = null;
-    const s = base();
-    for (const [k, v] of pending) {
-      try {
-        s?.setItem(k, v);
-      } catch (e) {
-        onError?.(e);
-      }
-    }
-    pending.clear();
-  };
-  if (typeof window !== 'undefined') {
-    window.addEventListener('pagehide', flush);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') flush();
-    });
-  }
-  return {
-    getItem: (k) => pending.get(k) ?? base()?.getItem(k) ?? null,
-    setItem: (k, v) => {
-      pending.set(k, v);
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(flush, delayMs);
-    },
-    removeItem: (k) => {
-      pending.delete(k);
-      base()?.removeItem(k);
-    },
-    flush,
-  };
-}
-
-const localStore = (): Storage | null => {
-  try {
-    return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
-    return null;
-  }
-};
-
 let persistErrorHandler: ((e: unknown) => void) | null = null;
 /** 自動存檔失敗時的通知（App 設定） */
 export function onPersistError(fn: ((e: unknown) => void) | null): void {
   persistErrorHandler = fn;
 }
 
-export const projectStorage = deferredStorage(localStore, 400, (e) => persistErrorHandler?.(e));
-
 export const useProject = createToolStore<Project>(TOOL_ID, starterProject(), {
   version: DATA_VERSION,
   historyLimit: 120,
   coalesceMs: 0,
-  storage: projectStorage,
+  /* 地圖可能很大，拖曳時不必每一格都寫 */
+  deferMs: 400,
+  onPersistError: (e) => persistErrorHandler?.(e),
   /* 版本 1 → … → 12：欄位只多不少，整理一次就好 */
   migrate: (persisted) => normalizeProject(persisted, isAsset) ?? starterProject(),
 });

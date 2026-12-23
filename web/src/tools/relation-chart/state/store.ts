@@ -6,7 +6,6 @@
  */
 import type { Draft } from 'immer';
 import { create } from 'zustand';
-import type { StateStorage } from 'zustand/middleware';
 import { createAssetStore, referencedAssetIds } from '@/core/assets';
 import {
   createPreviewStore,
@@ -27,58 +26,6 @@ export const TOOL_ID = 'relation-chart';
  */
 export const DATA_VERSION = 5;
 
-/** 寫入 localStorage 延後一點（連續變更只寫最後一次）；離開頁面、切到背景時立刻寫 */
-function deferredStorage(delayMs = 400, onError?: (e: unknown) => void): StateStorage {
-  const base = (): Storage | null => {
-    try {
-      return typeof localStorage === 'undefined' ? null : localStorage;
-    } catch {
-      return null;
-    }
-  };
-  const pending = new Map<string, string>();
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  let since = 0;
-  const flush = () => {
-    if (timer) clearTimeout(timer);
-    timer = null;
-    since = 0;
-    const s = base();
-    for (const [k, v] of pending) {
-      try {
-        s?.setItem(k, v);
-      } catch (e) {
-        onError?.(e);
-      }
-    }
-    pending.clear();
-  };
-  if (typeof window !== 'undefined') {
-    window.addEventListener('pagehide', flush);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') flush();
-    });
-  }
-  return {
-    getItem: (k) => pending.get(k) ?? base()?.getItem(k) ?? null,
-    setItem: (k, v) => {
-      pending.set(k, v);
-      /* 一直有變更（磁鐵、拖曳）時至少每 2 秒寫一次 */
-      if (!since) since = Date.now();
-      else if (Date.now() - since >= 2000) {
-        flush();
-        return;
-      }
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(flush, delayMs);
-    },
-    removeItem: (k) => {
-      pending.delete(k);
-      base()?.removeItem(k);
-    },
-  };
-}
-
 let persistErrorHandler: ((e: unknown) => void) | null = null;
 /** 自動儲存失敗時的通知（App 設定） */
 export function onPersistError(fn: ((e: unknown) => void) | null): void {
@@ -89,7 +36,8 @@ export const useProject = createToolStore<Project>(TOOL_ID, initialProject(), {
   version: DATA_VERSION,
   historyLimit: 150,
   coalesceMs: 0,
-  storage: deferredStorage(400, (e) => persistErrorHandler?.(e)),
+  deferMs: 400,
+  onPersistError: (e) => persistErrorHandler?.(e),
   migrate: (persisted) => normalizeProject(persisted) ?? initialProject(),
 });
 

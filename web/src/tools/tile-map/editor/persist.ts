@@ -7,7 +7,16 @@
  * 自訂圖塊的圖片在資產庫（同一個工具的另一個資料庫，依內容產生 id）。
  * 開頁時：讀圖庫、讀上次的地圖、讀好用到的圖片、清掉沒人用的舊圖片；讀完之前不寫，免得蓋掉上次的地圖。
  */
-import { hasIndexedDb, idbGet, idbSetNow, toolDb } from '@/core/storage';
+import {
+  announceSave,
+  hasIndexedDb,
+  idbGet,
+  idbSetNow,
+  isSavePaused,
+  markUnsaved,
+  toolDb,
+  watchSaves,
+} from '@/core/storage';
 import { decodeMap, encodeMap } from '../model/codec';
 import { readLibrary } from '../model/library';
 import { pruneDefs } from '../model/map';
@@ -46,8 +55,14 @@ let warned = false;
 
 async function writeWorkspace(map: TileMap): Promise<void> {
   if (!hasIndexedDb()) return;
+  /* 別的分頁存過：先不寫，免得蓋掉那邊的（@/core/storage 的 tabs.ts） */
+  if (isSavePaused(TOOL_ID)) {
+    markUnsaved(TOOL_ID);
+    return;
+  }
   try {
     await put(WORKSPACE, encodeMap(pruneDefs(map)));
+    announceSave(TOOL_ID);
     setEditor({ savedAt: Date.now(), saveError: false });
   } catch {
     setEditor({ saveError: true });
@@ -83,7 +98,12 @@ let libTimer: ReturnType<typeof setTimeout> | null = null;
 let libWarned = false;
 
 function writeLibrary(): void {
-  put(LIBRARY, libraryNow()).catch(() => {
+  if (isSavePaused(TOOL_ID)) {
+    markUnsaved(TOOL_ID);
+    return;
+  }
+  const done = put(LIBRARY, libraryNow()).then(() => announceSave(TOOL_ID));
+  done.catch(() => {
     if (!libWarned) {
       libWarned = true;
       notify('libraryFailed');
@@ -178,6 +198,10 @@ async function boot(): Promise<void> {
   await preloadImages(keep).catch(() => []);
   setEditor({ ready: true });
   started = true;
+  watchSaves(TOOL_ID, () => {
+    void writeWorkspace(mapNow());
+    writeLibrary();
+  });
   if (restored) notify('restored');
   /* 沒人用的舊圖片（地圖、復原紀錄、圖庫都沒用到）清掉 */
   void assets.gcStale(keepImages()).catch(() => []);

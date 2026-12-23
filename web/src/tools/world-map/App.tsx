@@ -2,20 +2,20 @@
  * 世界地圖產生器：畫地形（陸地、森林、山地、沙漠、雪原、濕地）、國與路線、城鎮等素材與地名，
  * 自動產生世界，匯出公開用／GM 用的 PNG，或送到地圖演出產生器。
  */
-import { useSaveStatus } from '@/core/storage';
+import { useSaveError, useSaveStatus } from '@/core/storage';
 import { ProjectMenu, ToolShell } from '@/ui';
 import * as act from './editor/actions';
 import { notify } from './editor/actions';
 import { Editor } from './editor/Editor';
 import { openForeign, openProject, PROJECT_ACCEPT, projectFileName } from './editor/files';
 import { SHORTCUT_HELP } from './editor/keys';
-import { DATA_VERSION, docNow, TOOL_ID, useEditor, useSaveHealth } from './editor/store';
+import { DATA_VERSION, docNow, TOOL_ID, useEditor } from './editor/store';
 import { S } from './strings';
 import { Usage } from './Usage';
 
 export function App() {
   const savedAt = useSaveStatus(TOOL_ID);
-  const saveFailed = useSaveHealth((h) => h.failed);
+  const saveFailed = !!useSaveError(TOOL_ID);
   /* 公開預覽（只能看）：會換掉內容的開啟、重設停用，存檔照常（全站的 PL 檢視規則，2026-12-10；同劇本時間表、家系圖） */
   const player = useEditor((s) => s.audience === 'player');
   return (

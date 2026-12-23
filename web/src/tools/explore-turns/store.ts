@@ -53,6 +53,7 @@ function exploreStorage(): StateStorage {
 }
 
 export const useExplore = createToolStore<ExploreData>(TOOL_ID, initialData(), {
+  otherTabs: 'own',
   version: DATA_VERSION,
   storage: exploreStorage(),
 });

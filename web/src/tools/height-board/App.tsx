@@ -48,6 +48,7 @@ import {
   ProjectFileError,
   parseProjectBytes,
   serializeProjectZip,
+  useSaveError,
   useUndoRedo,
 } from '@/core/storage';
 import {
@@ -387,6 +388,8 @@ export function App() {
   const stored = useBoard((s) => s.data.characters);
   const { canUndo, canRedo } = useUndoRedo(useBoard);
   const save = useSaveState();
+  /* 盤面存不進去：狀態用共用的說法（ProjectMenu） */
+  const saveError = !!useSaveError(TOOL_ID);
   useSyncExternalStore(subscribeBitmaps, getBitmapVersion, getBitmapVersion);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -1931,9 +1934,11 @@ export function App() {
       statusText={
         save.failure
           ? S.autosaveOff
-          : save.savedAt
-            ? S.autosaveAt(clockTime(save.savedAt))
-            : S.autosaveOn
+          : saveError
+            ? undefined
+            : save.savedAt
+              ? S.autosaveAt(clockTime(save.savedAt))
+              : S.autosaveOn
       }
       /* 狀態膠囊的點（共用 ProjectMenu，2026-12-13）：存不了琥珀、存好了綠、還沒存灰 */
       statusTone={save.failure ? 'warning' : save.savedAt ? 'success' : 'neutral'}

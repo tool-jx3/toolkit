@@ -27,7 +27,16 @@ import {
 } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { naturalCompare } from '@/core/files';
-import { pageImageSaves, resetToolStore, useSaveStatus, useUndoRedo } from '@/core/storage';
+import {
+  announceSave,
+  isSavePaused,
+  markUnsaved,
+  pageImageSaves,
+  resetToolStore,
+  useSaveStatus,
+  useUndoRedo,
+  watchSaves,
+} from '@/core/storage';
 import {
   Button,
   cn,
@@ -366,11 +375,19 @@ function useAutosave(onSaved: (t: number) => void, onError: () => void) {
       }
       const w = useWorkspace.getState();
       if (!w.assets.length) return;
+      /* 別的分頁存過：先不寫，免得蓋掉那邊的（ToolShell 會提醒） */
+      if (isSavePaused(TOOL_ID)) {
+        markUnsaved(TOOL_ID);
+        return;
+      }
       inflight.current++;
       covered.current = leaving;
       const write = async () => {
         try {
-          if (await saveSession(useWorkspace.getState(), { leaving })) onSaved(Date.now());
+          if (await saveSession(useWorkspace.getState(), { leaving })) {
+            onSaved(Date.now());
+            announceSave(TOOL_ID);
+          }
         } catch {
           onError();
         } finally {
@@ -387,6 +404,7 @@ function useAutosave(onSaved: (t: number) => void, onError: () => void) {
     },
     [onSaved, onError],
   );
+  useEffect(() => watchSaves(TOOL_ID, () => flush()), [flush]);
   useEffect(() => {
     if (!revision || !useWorkspace.getState().assets.length) return;
     if (pending.current !== null) window.clearTimeout(pending.current);

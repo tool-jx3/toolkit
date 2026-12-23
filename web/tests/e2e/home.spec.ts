@@ -4,6 +4,7 @@
  */
 import { expect, type Page, test } from '@playwright/test';
 import { EXTERNAL, homeEntries, LEGACY, matchEntry } from '../../src/home/entries';
+import { KEYWORDS } from '../../src/home/keywords';
 import { getTool, outputDir, TOOLS } from '../../src/registry';
 import { SUMMARIES } from '../../src/summaries';
 
@@ -67,13 +68,14 @@ test('依群組分段，分類連結跳到該段', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 2, name: /^CCFOLIA 資料/ })).toBeInViewport();
 });
 
-test('搜尋：名稱、說明或分類符合每個詞的才列出，沒有結果時說明；清空後全部回來', async ({
+test('搜尋：名稱、說明、分類或同義詞符合每個詞的才列出，沒有結果時說明；清空後全部回來', async ({
   page,
 }) => {
   await page.goto('/');
   const names = () =>
     page.getByRole('main').getByRole('region').getByRole('heading', { level: 3 }).allTextContents();
-  const expected = (q: string) => entries.filter((e) => matchEntry(e, q)).map((e) => e.name);
+  const expected = (q: string) =>
+    entries.filter((e) => matchEntry(e, q, KEYWORDS[e.id])).map((e) => e.name);
   const status = page.getByRole('status');
 
   await search(page).fill('立繪');
@@ -111,6 +113,63 @@ test('搜尋「村鎮」「城市」找得到地圖編輯器（隨機產生村�
   }
 });
 
+test('最近用過、釘選：開過的工具與釘選的列在最上面，重新整理後還在；搜尋時不列', async ({
+  page,
+}) => {
+  const tool = getTool('dice-odds');
+  if (!tool) throw new Error('dice-odds 不在 registry');
+  await page.goto('/');
+  const recent = page.getByRole('navigation', { name: '最近用過' });
+  const pinned = page.getByRole('navigation', { name: '釘選' });
+  await expect(recent).toHaveCount(0);
+  await expect(pinned).toHaveCount(0);
+
+  await page.goto(`/tools/${tool.id}/`);
+  await expect(page.getByRole('heading', { level: 1, name: tool.name })).toBeVisible();
+  await page.goto('/');
+  await expect(recent.getByRole('link')).toHaveText([tool.name]);
+
+  await page.getByRole('button', { name: `釘選「${tool.name}」`, exact: true }).click();
+  await expect(pinned.getByRole('link')).toHaveText([tool.name]);
+  /* 已經釘選的不在最近用過重複列 */
+  await expect(recent).toHaveCount(0);
+  await page.reload();
+  await expect(pinned.getByRole('link')).toHaveAttribute('href', `./tools/${tool.id}/`);
+  await search(page).fill('立繪');
+  await expect(pinned).toHaveCount(0);
+  await search(page).fill('');
+  await page.getByRole('button', { name: `取消釘選「${tool.name}」` }).click();
+  await expect(pinned).toHaveCount(0);
+});
+
+test('分類可以收合並記住；手機預設收合，搜尋時展開結果，不會橫向捲動', async ({ page }) => {
+  await page.goto('/');
+  const g1 = page.getByRole('region', { name: /^文字演出/ });
+  await g1.getByRole('button', { name: /^文字演出/ }).click();
+  await expect(g1.getByRole('listitem')).toHaveCount(0);
+  await page.reload();
+  await expect(g1.getByRole('listitem')).toHaveCount(0);
+  await expect(
+    page.getByRole('region', { name: /^立繪工作台/ }).getByRole('listitem'),
+  ).not.toHaveCount(0);
+  await page.getByRole('button', { name: '全部展開' }).click();
+  await expect(cards(page)).toHaveCount(entries.length);
+
+  await page.evaluate(() => localStorage.clear());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(g1).toBeVisible();
+  await expect(cards(page)).toHaveCount(0);
+  await search(page).fill('大頭貼');
+  await expect(
+    page.getByRole('link', { name: startsWith(getTool('token-maker')?.name ?? '?') }),
+  ).toBeVisible();
+  const wide = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(wide).toBeLessThanOrEqual(0);
+});
+
 test('頁尾只列靈感來源，每個已上線工具的出處都在', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
@@ -145,7 +204,7 @@ for (const width of [1280, 390]) {
   test(`視覺基準 ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    await expect(cards(page).first()).toBeVisible();
+    await expect(page.getByRole('region', { name: /^文字演出/ })).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     /* 分類列的數字會隨工具上線改變，不列入比對 */
     await expect(page).toHaveScreenshot(`home-${width}.png`, {

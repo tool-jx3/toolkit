@@ -11,7 +11,20 @@
 
 export type ToolStatus = 'next' | 'live';
 
-export type GroupId = 'G1' | 'G2' | 'G3' | 'G4' | 'G5' | 'G6' | 'G7' | 'G8' | 'G9' | 'G10' | 'dev';
+export type GroupId =
+  | 'G1'
+  | 'G2'
+  | 'G3'
+  | 'G4'
+  | 'G5'
+  | 'G6'
+  | 'G7'
+  | 'G8'
+  | 'G9'
+  | 'G10'
+  | 'G11'
+  | 'G12'
+  | 'dev';
 
 export interface Inspiration {
   /** 顯示在頁尾「靈感來源：」後面的名稱 */
@@ -31,6 +44,7 @@ export interface ToolEntry {
   inspiration?: Inspiration;
 }
 
+/** 群組；列出的順序就是首頁與分類列的順序（編號只是代號，後來加的 G11、G12 排在 G6 後面） */
 export const GROUPS: Record<GroupId, { name: string }> = {
   G1: { name: '文字演出' },
   G2: { name: '轉場與動態' },
@@ -38,6 +52,8 @@ export const GROUPS: Record<GroupId, { name: string }> = {
   G4: { name: 'OBS 疊加' },
   G5: { name: 'CCFOLIA 資料' },
   G6: { name: '劇本與紀錄' },
+  G11: { name: '謎題與機關' },
+  G12: { name: '線索與道具' },
   G7: { name: '介紹圖與宣傳' },
   G8: { name: '影像與動圖' },
   G9: { name: '跑團輔助' },
@@ -378,28 +394,28 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'crossword',
     name: '填字遊戲產生器',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('sotsotssi/text2crossword'),
   },
   {
     id: 'scratch-card',
     name: '刮刮卡產生器',
-    group: 'G6',
+    group: 'G12',
     status: 'live',
     inspiration: github('sotsotssi/Scratchcard'),
   },
   {
     id: 'lock-screen',
     name: '鎖定畫面訊息產生器',
-    group: 'G6',
+    group: 'G12',
     status: 'live',
     inspiration: { name: 'TEXTSCENE', url: 'https://textscene.netlify.app/' },
   },
   {
     id: 'id-ticket',
     name: '證件與票券產生器',
-    group: 'G6',
+    group: 'G12',
     status: 'live',
     inspiration: {
       name: 'dearmysn1p3r/DearMySn1p3r_20',
@@ -409,7 +425,7 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'clue-map',
     name: '調查熱點圖',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: {
       name: 'momo102938/MUNgs_click（콕콕）',
@@ -636,7 +652,7 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'handout-maker',
     name: '線索道具產生器',
-    group: 'G6',
+    group: 'G12',
     status: 'live',
     inspiration: github('KKumuu/trpgforkk'),
   },
@@ -862,7 +878,7 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'era-map-puzzle',
     name: '雙時代地圖謎題',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: { name: 'KIIN／ふたりの異時図', url: 'https://kiin.booth.pm/items/9362382' },
   },
@@ -876,7 +892,7 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'puzzle-sheet',
     name: '謎題紙產生器',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('monitacodes/large-print-word-search-generator'),
   },
@@ -890,7 +906,7 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'three-view',
     name: '三視錯視立體產生器',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('chihaya369/voxmitsu'),
   },
@@ -904,14 +920,14 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'cipher-maker',
     name: '密碼與符號謎題',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('puzztool/puzztool'),
   },
   {
     id: 'jigsaw',
     name: '拼圖線索',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('weevilgenius/puzzle-generator'),
   },
@@ -932,7 +948,7 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'beam-puzzle',
     name: '光束機關',
-    group: 'G10',
+    group: 'G11',
     status: 'live',
     inspiration: github('jl9937/ttrpg-mirror-puzzle-generator'),
   },
@@ -946,28 +962,28 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'spectro-puzzle',
     name: '聲音頻譜謎題',
-    group: 'G8',
+    group: 'G11',
     status: 'live',
     inspiration: github('alexadam/img-encode'),
   },
   {
     id: 'lock-maker',
     name: '密碼鎖',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('jhcp/escape-the-room-js'),
   },
   {
     id: 'terminal-prop',
     name: '復古終端機',
-    group: 'G6',
+    group: 'G12',
     status: 'live',
     inspiration: github('flippelt/Immersive-Terminal-for-RPGs'),
   },
   {
     id: 'seal-maker',
     name: '印章產生器',
-    group: 'G6',
+    group: 'G12',
     status: 'live',
     inspiration: {
       name: 'fisher0627/DrawStamp Studio',
@@ -998,41 +1014,41 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'logic-grid',
     name: '推理邏輯題',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('tuchandra/zebra'),
   },
   {
     id: 'clue-board',
     name: '線索板',
-    group: 'G6',
+    group: 'G12',
     status: 'live',
     inspiration: github('Wired-Square/Conspiracy-Board'),
   },
   {
     id: 'bomb-puzzle',
     name: '拆彈謎題',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('ChallengeSY/katane-blitz'),
   },
   {
     id: 'radio-puzzle',
     name: '收音機謎題',
-    group: 'G8',
+    group: 'G11',
     status: 'live',
   },
   {
     id: 'spirit-board',
     name: '通靈板',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('pibulus/ouija'),
   },
   {
     id: 'forensic-match',
     name: '鑑識比對',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
   },
   {
@@ -1057,7 +1073,7 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'fortune-slip',
     name: '籤詩與符咒',
-    group: 'G6',
+    group: 'G12',
     status: 'live',
   },
   {
@@ -1096,7 +1112,7 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'bingo-card',
     name: '賓果卡產生器',
-    group: 'G6',
+    group: 'G12',
     status: 'live',
     inspiration: github('townsean/bingo-card-generator'),
   },
@@ -1117,40 +1133,40 @@ export const TOOLS: readonly ToolEntry[] = [
   {
     id: 'lockpick',
     name: '開鎖小遊戲',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('pierretusseau/lockpick-minigame'),
   },
   {
     id: 'stereogram',
     name: '立體視謎圖',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('KilledByAPixel/stereogram'),
   },
   {
     id: 'overlay-cipher',
     name: '疊圖密碼',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('coduri/VisualCrypto'),
   },
   {
     id: 'light-reveal',
     name: '手電筒線索',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
   },
   {
     id: 'phone-puzzle',
     name: '電話謎題',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
   },
   {
     id: 'pipe-puzzle',
     name: '管線機關',
-    group: 'G6',
+    group: 'G11',
     status: 'live',
     inspiration: github('HidayetDurandurdu/the-water-lines-of-farawayland'),
   },

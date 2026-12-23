@@ -55,6 +55,7 @@ function chaseStorage(): StateStorage {
 }
 
 export const useChase = createToolStore<ChaseData>(TOOL_ID, exampleChase(), {
+  otherTabs: 'own',
   version: DATA_VERSION,
   storage: chaseStorage(),
 });

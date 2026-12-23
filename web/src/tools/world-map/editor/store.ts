@@ -29,64 +29,8 @@ export const DATA_VERSION = 2;
 
 export const starterDoc = (): WorldDoc => sampleDoc('continent');
 
-/** 自動儲存是否失敗（寫入是延後的，共用的存檔狀態看不到之後的失敗；頁首的狀態用它，成功寫入後清掉） */
-export const useSaveHealth = create<{ failed: boolean }>(() => ({ failed: false }));
-
-/** 寫入 localStorage 延後一點（連續變更只寫最後一次）；離開頁面或切到背景時立刻寫 */
-function deferredLocal(onError: (e: unknown) => void, delayMs = 350) {
-  const pending = new Map<string, string>();
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  const base = (): Storage | null => {
-    try {
-      return typeof localStorage === 'undefined' ? null : localStorage;
-    } catch {
-      return null;
-    }
-  };
-  const flush = () => {
-    if (timer) clearTimeout(timer);
-    timer = null;
-    if (!pending.size) return;
-    const s = base();
-    if (!s) throw new Error('localStorage unavailable');
-    for (const [k, v] of pending) s.setItem(k, v);
-    pending.clear();
-  };
-  /** 寫出去並記下結果（失敗時留著待寫的內容，下一次變更再試） */
-  const write = () => {
-    try {
-      flush();
-      if (useSaveHealth.getState().failed) useSaveHealth.setState({ failed: false });
-    } catch (e) {
-      useSaveHealth.setState({ failed: true });
-      onError(e);
-    }
-  };
-  if (typeof window !== 'undefined') {
-    window.addEventListener('pagehide', write);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') write();
-    });
-  }
-  return {
-    getItem: (k: string) => pending.get(k) ?? base()?.getItem(k) ?? null,
-    setItem: (k: string, v: string) => {
-      pending.set(k, v);
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(write, delayMs);
-    },
-    removeItem: (k: string) => {
-      pending.delete(k);
-      base()?.removeItem(k);
-    },
-    flush,
-  };
-}
-
 let persistError: ((e: unknown) => void) | null = null;
 /** 寫不進 localStorage（容量不足、被封鎖）時通知（Editor 設定；只通知一次） */
-export const docStorage = deferredLocal((e) => persistError?.(e));
-
 export function onPersistError(fn: ((e: unknown) => void) | null): void {
   persistError = fn;
 }
@@ -95,7 +39,7 @@ export const useDoc = createToolStore<WorldDoc>(TOOL_ID, starterDoc(), {
   version: DATA_VERSION,
   historyLimit: 100,
   coalesceMs: 0,
-  storage: docStorage,
+  deferMs: 350,
   migrate: (persisted) => normalizeDoc(persisted) ?? starterDoc(),
   onPersistError: (e) => persistError?.(e),
 });

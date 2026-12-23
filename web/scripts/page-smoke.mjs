@@ -1,5 +1,5 @@
 /**
- * 開每一頁的 smoke：用 http-server 開建置好的網站（dist/），Chromium 開首頁與每一個已上線的工具頁，檢查
+ * 開每一頁的 smoke：用 http-server 開建置好的網站（dist/），Chromium 開首頁、「存檔與備份」頁與每一個已上線的工具頁，檢查
  * - 開頁到網路靜下來（連續 0.5 秒沒有進行中的請求，含 iframe）之前沒有 pageerror 與 console.error；
  * - 工具頁的頁首（<header>）只有一個 <h1>，文字等於 registry 的名稱（預覽裡的文件自己的 <h1>，例如 coc-typesetter
  *   書頁的標題，不算；有的話列在結果後面）；
@@ -12,7 +12,7 @@
  * 環境變數：
  * - SMOKE_PORT：http-server 的 port（預設 8124）。開始前先確認沒有別的程式佔著，被佔用就失敗（免得測到別份 dist）。
  * - SMOKE_WORKERS：同時開幾頁（預設 4）。
- * - SMOKE_ONLY：只開這些頁（逗號分隔的工具 id，`home` 是首頁），查單一頁時用。
+ * - SMOKE_ONLY：只開這些頁（逗號分隔的工具 id，`home` 是首頁、`saves` 是存檔與備份），查單一頁時用。
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -40,9 +40,10 @@ if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync('/opt/pw-browsers')) {
 
 const live = TOOLS.filter((t) => t.status === 'live');
 
-/** 要開的頁：首頁＋每一個已上線的工具頁 */
+/** 要開的頁：首頁、存檔與備份＋每一個已上線的工具頁 */
 const targets = [
   { key: 'home', path: '', check: checkHome },
+  { key: 'saves', path: 'saves/', check: checkSaves },
   ...live.map((tool) => ({
     key: tool.id,
     path: `tools/${tool.id}/`,
@@ -77,6 +78,12 @@ async function checkHome(page) {
     problems,
     note: `卡片 ${links.length} 張（工具 ${toolCards.length}、其他網站 ${others.length}）`,
   };
+}
+
+async function checkSaves(page) {
+  const h1 = (await page.locator('header h1').allTextContents()).map((s) => s.trim());
+  const ok = h1.length === 1 && h1[0] === '存檔與備份';
+  return { problems: ok ? [] : [`頁首的 <h1> 是 ${JSON.stringify(h1)}`] };
 }
 
 async function checkTool(page, tool) {

@@ -343,12 +343,10 @@ test.describe('觸控螢幕', () => {
   });
 });
 
-test('自動保存無法使用：提示可以關閉，旁邊可以直接存成專案檔', async ({ page }) => {
+test('圖片存不進瀏覽器：提示可以關閉，旁邊可以直接存成專案檔', async ({ page }) => {
   await page.addInitScript(() => {
-    const orig = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (k: string, v: string) {
-      if (k === 'trpg-toolkit:height-board') throw new DOMException('blocked', 'SecurityError');
-      return orig.call(this, k, v);
+    IDBFactory.prototype.open = () => {
+      throw new DOMException('blocked', 'SecurityError');
     };
   });
   const errors = await open(page, { seen: true });

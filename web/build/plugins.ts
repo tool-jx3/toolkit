@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { getTool, outputDir, type ToolEntry } from '../src/registry.ts';
+import { RESCUE_INIT } from './rescueInit.ts';
 import { THEME_INIT } from './themeInit.ts';
 
 const FONT_CSS =
@@ -18,6 +19,8 @@ const FONT_CSS =
 
 /** 首頁（web/src/index.html）在 Vite 裡的路徑 */
 const HOME_PAGE = '/index.html';
+/** 「存檔與備份」頁（web/src/saves/index.html → dist/saves/index.html） */
+const SAVES_PAGE = '/saves/index.html';
 
 /** 工具的附加頁（`tools/<id>/<檔名>.html`，不是 index.html；例如 OBS 開的直播畫面）：只給 OBS 這類程式開 */
 const EXTRA_PAGE = /\/tools\/[^/]+\/(?!index\.html$)[^/]+\.html$/;
@@ -35,13 +38,14 @@ export function toolkitHtml(): Plugin {
       handler(_html, ctx) {
         /* 附加頁不是工具介面：不要深淺色、介面字型（color-scheme 會讓透明的頁面變成深色的底） */
         if (EXTRA_PAGE.test(ctx.path)) return [NO_INDEX];
-        /* 重寫中（next）的頁面不讓搜尋引擎收錄；上線（live）後拿掉。首頁一律收錄。 */
+        /* 重寫中（next）的頁面與「存檔與備份」不讓搜尋引擎收錄；工具上線（live）後拿掉。首頁一律收錄。 */
         const id = /\/tools\/([^/]+)\/index\.html$/.exec(ctx.path)?.[1];
         const live = ctx.path === HOME_PAGE || (id ? getTool(id)?.status === 'live' : false);
         return [
           ...(live ? [] : [NO_INDEX]),
           { tag: 'meta', attrs: { name: 'color-scheme', content: 'dark light' }, injectTo: 'head' },
           { tag: 'script', children: THEME_INIT, injectTo: 'head' },
+          { tag: 'script', children: RESCUE_INIT, injectTo: 'head' },
           {
             tag: 'link',
             attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
@@ -312,6 +316,7 @@ export function assembleSite(opts: SiteOptions): Plugin {
       const { repoRoot, distDir, assetsDir, tools, staticPaths } = opts;
       for (const html of [
         path.join(distDir, 'index.html'),
+        path.join(distDir, SAVES_PAGE),
         ...tools.map((tool) => path.join(distDir, 'tools', tool.id, 'index.html')),
       ]) {
         if (!existsSync(html)) throw new Error(`找不到建置產物：${html}`);
@@ -346,7 +351,7 @@ export function assembleSite(opts: SiteOptions): Plugin {
       }
       await writeFile(path.join(distDir, '.nojekyll'), '');
       this.info?.(
-        `網站已組好（${path.relative(repoRoot, distDir)}/）：首頁、${tools.length} 個工具頁、${copied} 個照原樣複製的檔案（轉址頁）`,
+        `網站已組好（${path.relative(repoRoot, distDir)}/）：首頁、存檔與備份、${tools.length} 個工具頁、${copied} 個照原樣複製的檔案（轉址頁）`,
       );
     },
   };

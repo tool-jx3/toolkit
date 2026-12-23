@@ -204,6 +204,13 @@ export const emptyLibrary = (): Library => ({
 
 export const useLibrary = persisted<Library>('library', emptyLibrary());
 
+/* 收藏與範本是所有專案共用的：在別的分頁加了就跟著更新，這個分頁之後存的才不會蓋掉它們 */
+if (typeof window !== 'undefined')
+  window.addEventListener('storage', (e) => {
+    if (e.key === `trpg-toolkit:${TOOL_ID}:library` && e.newValue)
+      void useLibrary.persist.rehydrate();
+  });
+
 /** 最後一次動作屬於哪個領域（F273：屬於範本領域時，復原先作用在範本領域） */
 export const domain: { current: 'project' | 'template' } = { current: 'project' };
 

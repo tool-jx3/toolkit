@@ -1,5 +1,5 @@
 /**
- * 一份文件的工具的外框（2026-12-22）：ToolShell＋復原／重做、專案檔選單、自動儲存失敗的通知、Ctrl＋Z 等快捷鍵。
+ * 一份文件的工具的外框（2026-12-22）：ToolShell＋復原／重做、專案檔選單、Ctrl＋Z 等快捷鍵。
  * 狀態用 `@/core/storage` 的 createDocTool。另有向量圖（`@/core/vector`）的預覽與匯出：PictureStage、PictureExport。
  */
 import { Redo2, Undo2 } from 'lucide-react';
@@ -7,20 +7,13 @@ import {
   type ReactNode,
   type Ref,
   useCallback,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
 import { copyImage, downloadBlob, safeFileName, type ZipEntry, zipFiles } from '@/core/files';
-import {
-  type DocTool,
-  type ProjectBinary,
-  useSaveError,
-  useSaveStatus,
-  useUndoRedo,
-} from '@/core/storage';
+import { type DocTool, type ProjectBinary, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   drawPicture,
   type Picture,
@@ -41,7 +34,6 @@ const T = {
   undo: '復原',
   redo: '重做',
   edit: '編輯',
-  saveFailed: '自動儲存失敗：瀏覽器的空間不夠或被封鎖，請另外存專案檔。',
 };
 
 export interface DocToolShellProps<D extends object> {
@@ -58,15 +50,6 @@ export interface DocToolShellProps<D extends object> {
   onReset?: () => void;
 }
 
-function SaveErrorNotice({ id }: { id: string }) {
-  const toast = useToast();
-  const failed = !!useSaveError(id);
-  useEffect(() => {
-    if (failed) toast({ title: T.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
-
 export function DocToolShell<D extends object>({
   tool,
   settings,
@@ -80,7 +63,6 @@ export function DocToolShell<D extends object>({
 }: DocToolShellProps<D>) {
   const { canUndo, canRedo } = useUndoRedo(tool.store);
   const savedAt = useSaveStatus(tool.id);
-  const saveError = useSaveError(tool.id);
   const keys = useMemo<Shortcut[]>(
     () => [
       ...(shortcuts ?? []),
@@ -136,16 +118,10 @@ export function DocToolShell<D extends object>({
               onReset?.();
             }}
             savedAt={savedAt}
-            statusText={saveError ? '自動儲存失敗' : undefined}
           />
         </>
       }
-      settings={
-        <div className="flex min-w-0 flex-col gap-3">
-          <SaveErrorNotice id={tool.id} />
-          {settings}
-        </div>
-      }
+      settings={<div className="flex min-w-0 flex-col gap-3">{settings}</div>}
       preview={preview}
     />
   );

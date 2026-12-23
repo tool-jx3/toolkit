@@ -1223,7 +1223,7 @@ test('自動保存：重新整理後原樣還原（沒有選取、倍率 100%、
   expect(errors).toEqual([]);
 });
 
-test('自動保存失敗：狀態列提示，工具照常運作', async ({ page }) => {
+test('自動保存失敗：共用的提醒（ToolShell），工具照常運作', async ({ page }) => {
   await page.addInitScript(() => {
     const orig = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k: string, v: string) {
@@ -1233,7 +1233,8 @@ test('自動保存失敗：狀態列提示，工具照常運作', async ({ page 
   });
   const errors = await open(page);
   await addOne(page, file('A.png', await imgA()), 160);
-  await expect(page.getByTestId('save-status')).toContainText('自動儲存無法使用');
+  await expect(page.getByText('剛才的修改存不進瀏覽器')).toBeVisible();
+  await expect(page.getByText('自動儲存失敗', { exact: true })).toBeVisible();
   await btn(page, '複製').click();
   expect(await chars(page)).toHaveLength(2);
   expect(errors).toEqual([]);
