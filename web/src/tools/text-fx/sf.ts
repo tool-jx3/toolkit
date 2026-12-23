@@ -7,6 +7,7 @@
  */
 
 import type { BundledFontId } from '@/core/fonts/bundled';
+import { SITE_FONTS } from '@/core/fonts/site';
 import { clamp, clamp01, EASE, hashUnit, seedOf, timeSlot } from '@/core/timeline';
 import type { LoopMode, Settings } from './settings';
 
@@ -73,13 +74,14 @@ export const SF_ACCENT_SWATCHES: readonly (readonly [string, string])[] = [
 
 /* ---------- 字型 ---------- */
 
-/** 英文字型（共用字型目錄裡的 Google Fonts） */
+/** 英文字型（共用字型目錄裡的 Google Fonts；最後一個是本站附帶的艙壁體） */
 export const SF_LATIN_FONTS = [
   'Orbitron',
   'Chakra Petch',
   'Rajdhani',
   'Michroma',
   'Share Tech Mono',
+  SITE_FONTS.bulkhead.family,
 ] as const;
 
 /** 代碼、副文字等小字用的等寬字型 */

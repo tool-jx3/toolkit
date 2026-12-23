@@ -7,6 +7,7 @@ import { safeFileName } from '../files';
 import { idbDel, idbGet, idbKeys, idbSet, idbStore } from '../storage/idb';
 import { DEFAULT_FONT_FAMILY, findGoogleFont, googleFontCssUrl, nearestWeight } from './catalog';
 import { extractTtcFace, readFontNames, ttcFaceOffsets } from './sfnt';
+import { findSiteFont, type SiteFont } from './site';
 
 export * from './catalog';
 export {
@@ -25,6 +26,8 @@ export {
   readFsType,
   ttcFaceOffsets,
 } from './sfnt';
+
+export { findSiteFont, SITE_FONTS, type SiteFont, type SiteFontId } from './site';
 
 export type FontSource = 'google' | 'local' | 'upload';
 
@@ -103,6 +106,7 @@ export interface EnsureFontOptions {
  * - Google Fonts：插入 css2 樣式表（同一字型只插一次），再用 document.fonts.load 載入實際用到的字。
  *   中日韓字型被切成很多小檔（unicode-range），傳入 text 只會下載這些字需要的部分。
  * - 電腦字型、上傳字型：等 document.fonts.load。
+ * - 本站附帶的字型（site.ts）：用到才下載字型檔。
  * 回傳字型是否確實可用（false 表示會用備用字型）：逾時、Google Fonts 的樣式表或字型檔載入失敗（離線、被擋）時為 false。
  */
 export async function ensureFont(
@@ -113,9 +117,12 @@ export async function ensureFont(
 ): Promise<boolean> {
   if (typeof document === 'undefined' || !document.fonts) return false;
   const entry = findGoogleFont(family);
+  const site = entry ? undefined : findSiteFont(family);
   const work = (async () => {
     if (entry) await injectStylesheet(googleFontCssUrl(entry.family));
-    else if (!restoredOnce) await registerUploadedFonts().catch(() => []);
+    else if (site) {
+      if (!(await (await import('./bundled')).loadBundledFont(site.id))) return false;
+    } else if (!restoredOnce) await registerUploadedFonts().catch(() => []);
     const spec = `${style === 'italic' ? 'italic ' : ''}${weight} 16px "${(entry?.family ?? family).replace(/"/g, '')}"`;
     const sample = text || '永Aa';
     const faces = await document.fonts.load(spec, sample);
@@ -463,6 +470,15 @@ export interface UploadedFont {
   addedAt: number;
 }
 
+/** 本站附帶的字型寫成上傳字型的樣子（不在字型庫裡，刪不掉） */
+const siteFontMeta = (site: SiteFont, fileName: string, size: number): UploadedFont => ({
+  id: `site:${site.id}`,
+  family: site.family,
+  fileName,
+  size,
+  addedAt: 0,
+});
+
 export const FONT_FILE_ACCEPT =
   '.ttf,.otf,.ttc,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2';
 
@@ -492,6 +508,13 @@ export async function uploadFont(file: File): Promise<UploadedFont> {
       ? (raw.buffer as ArrayBuffer)
       : (bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
   const names = readFontNames(bytes);
+  /* 專案檔帶著的本站字型：不用再存一份 */
+  const site = names && findSiteFont(names.family);
+  if (site) {
+    const { BUNDLED_FONTS, loadBundledFont } = await import('./bundled');
+    if (BUNDLED_FONTS[site.id].bytes === file.size && (await loadBundledFont(site.id)))
+      return siteFontMeta(site, file.name, file.size);
+  }
   const base = safeFileName(file.name.replace(/\.[^.]+$/, ''), { fallback: '上傳字型' });
   const existing = await listUploadedFonts();
   let family = names?.family || base;
@@ -530,15 +553,30 @@ export async function listUploadedFonts(): Promise<UploadedFont[]> {
   }
 }
 
+async function siteFontFile(
+  family: string,
+): Promise<{ meta: UploadedFont; data: ArrayBuffer } | null> {
+  const site = findSiteFont(family);
+  if (!site) return null;
+  try {
+    const { BUNDLED_FONTS, bundledFontData } = await import('./bundled');
+    const data = await bundledFontData(site.id);
+    const ext = /\.(ttf|woff2)(?:[?#]|$)/.exec(BUNDLED_FONTS[site.id].url)?.[1] ?? 'ttf';
+    return { meta: siteFontMeta(site, `${site.id}.${ext}`, data.byteLength), data };
+  } catch {
+    return null;
+  }
+}
+
 /**
- * 某個上傳字型的原始檔（依註冊名稱找；同名有多個時取最後上傳的）。找不到時 null。
+ * 某個上傳字型的原始檔（依註冊名稱找；同名有多個時取最後上傳的；本站附帶的字型回傳附帶的檔案）。找不到時 null。
  * 專案檔要一起帶走字型時用（loading-maker 移植時新增）。
  */
 export async function uploadedFontFile(
   family: string,
 ): Promise<{ meta: UploadedFont; data: ArrayBuffer } | null> {
   const meta = (await listUploadedFonts()).filter((m) => m.family === family).pop();
-  if (!meta) return null;
+  if (!meta) return siteFontFile(family);
   try {
     const data = await idbGet<ArrayBuffer>(`data:${meta.id}`, fontDb());
     return data ? { meta, data } : null;

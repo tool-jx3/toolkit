@@ -86,6 +86,8 @@ async function generateNow(page: Page) {
   await expect(page.getByTestId('generate')).toBeEnabled();
 }
 
+const BULKHEAD = 'src/core/fonts/files/bulkhead/TKBulkhead.ttf';
+
 async function download(page: Page, click: () => Promise<void>) {
   const d = page.waitForEvent('download');
   await click();
@@ -144,7 +146,7 @@ test.describe('1280 寬', () => {
       'href',
       'https://github.com/sotsotssi/text2crossword',
     );
-    await expect(page.getByRole('link', { name: '劇本排版台' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '調查熱點圖' })).toBeVisible();
     await expect(radio(page, '自己列答案')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByTestId('list-count')).toHaveText('12 個答案');
     await expect(page.getByLabel('答案與提示')).toHaveValue(/^神父：在教堂裡/);
@@ -319,6 +321,33 @@ test.describe('1280 寬', () => {
     /* 空格透明：色彩欄停用 */
     await page.getByRole('checkbox', { name: '空格透明' }).click();
     await expect(page.getByRole('textbox', { name: '空格的顏色' })).toBeDisabled();
+    expect(errors).toEqual([]);
+  });
+
+  test('本站字型：下載的 HTML 帶著字型檔，重新整理後還是同一套', async ({ page }) => {
+    const errors = await open(page);
+    await generateNow(page);
+    const picker = page.locator('button[aria-haspopup="dialog"]').filter({ hasText: 'Google' });
+    if (!(await picker.first().isVisible())) await page.getByRole('tab', { name: '外觀' }).click();
+    await picker.first().click();
+    await page.getByRole('tab', { name: '本站字型' }).click();
+    await page.getByRole('radio', { name: /艙壁體/ }).click();
+    await page.getByRole('button', { name: '完成' }).click();
+    const html = await download(page, () =>
+      page.getByRole('button', { name: '題目：下載 HTML' }).click(),
+    );
+    const text = new TextDecoder().decode(html.bytes);
+    const m = /@font-face\{font-family:"TK Bulkhead";src:url\(data:font\/ttf;base64,([^)]+)\)/.exec(
+      text,
+    );
+    expect(Buffer.from(m?.[1] ?? '', 'base64').equals(readFileSync(BULKHEAD))).toBe(true);
+    await page.reload();
+    await expect(page.getByRole('button', { name: /艙壁體/ })).toBeVisible();
+    await expect
+      .poll(() =>
+        page.evaluate(() => [...document.fonts].some((f) => /TK Bulkhead/.test(f.family))),
+      )
+      .toBe(true);
     expect(errors).toEqual([]);
   });
 

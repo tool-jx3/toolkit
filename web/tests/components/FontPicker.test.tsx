@@ -63,6 +63,37 @@ describe('FontPicker', () => {
     expect(screen.getByRole('button', { name: /字型.*霞鶩文楷 TC/ })).toBeInTheDocument();
   });
 
+  it('本站字型：選了之後是上傳字型的值、字重 400；CSS 模式沒有這個分頁', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { unmount } = render(<Controlled onChange={onChange} />);
+    await user.click(screen.getByRole('button', { name: /字型.*思源黑體/ }));
+    const dialog = await screen.findByRole('dialog', { name: '選擇字型' });
+    await user.click(within(dialog).getByRole('tab', { name: '本站字型' }));
+    await user.click(within(dialog).getByRole('radio', { name: /艙壁體/ }));
+    expect(onChange).toHaveBeenLastCalledWith({
+      source: 'upload',
+      family: 'TK Bulkhead',
+      weight: 400,
+    });
+    await user.click(within(dialog).getByRole('button', { name: '完成' }));
+    expect(screen.getByRole('button', { name: /字型.*艙壁體/ })).toHaveTextContent('本站');
+    expect(screen.getByRole('combobox', { name: '字重' })).toBeDisabled();
+    unmount();
+    render(
+      <UiProvider>
+        <FontPicker
+          mode="css"
+          aria-label="名字字型"
+          value={{ source: 'google', family: 'Noto Sans TC', weight: 700 }}
+          onChange={() => {}}
+        />
+      </UiProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: /名字字型/ }));
+    expect(screen.queryByRole('tab', { name: '本站字型' })).toBeNull();
+  });
+
   it('單一字重的字型：字重選單停用', async () => {
     render(<Controlled initial={{ source: 'google', family: 'Huninn', weight: 400 }} />);
     expect(screen.getByRole('combobox', { name: '字重' })).toBeDisabled();
