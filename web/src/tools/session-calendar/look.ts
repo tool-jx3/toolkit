@@ -101,14 +101,14 @@ export function themePalette(): Palette {
   const cs = typeof document !== 'undefined' ? getComputedStyle(document.documentElement) : null;
   const v = (name: string, fallback: string) => cs?.getPropertyValue(name).trim() || fallback;
   return {
-    text: v('--text', '#eeebe6'),
-    muted: v('--text-muted', '#aba59d'),
-    border: v('--border', '#3b3843'),
-    card: v('--surface', '#1b1a20'),
+    text: v('--text', '#e9edf2'),
+    muted: v('--text-muted', '#a3acb8'),
+    border: v('--border', '#38404b'),
+    card: v('--surface', '#191d23'),
     holiday: v('--danger', '#f2877e'),
-    saturday: v('--accent', '#b79ce0'),
-    accent: v('--accent', '#b79ce0'),
-    base: v('--bg', '#121116'),
+    saturday: v('--accent', '#8cb8ea'),
+    accent: v('--accent', '#8cb8ea'),
+    base: v('--bg', '#101318'),
   };
 }
 

@@ -179,9 +179,18 @@ const figure = (layers: readonly Layer[], who = 'hero') =>
 const flash = (layers: readonly Layer[]) =>
   layers.find((l) => l.type === 'shape' && l.fill === '#ffffff' && 'box' in l.outline);
 
-describe('六種型的圖層', () => {
+describe('八種型的圖層', () => {
   it('空白的時間（1.6 秒以後）什麼都不畫', () => {
-    for (const k of ['strike', 'glide', 'gaze', 'lift', 'impact', 'versus'] as const) {
+    for (const k of [
+      'strike',
+      'glide',
+      'gaze',
+      'lift',
+      'impact',
+      'versus',
+      'bolt',
+      'rip',
+    ] as const) {
       expect(compose(k, input(BEAT.blank))).toEqual([]);
       expect(compose(k, input(TAIL_TIME))).toEqual([]);
       expect(compose(k, input(0.9)).length).toBeGreaterThan(0);

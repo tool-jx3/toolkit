@@ -1,5 +1,6 @@
 /** 「屬性」分頁（規格 F56～F58）：7 個屬性的名稱、顏色、用素材包的哪一組圖 */
 import { RotateCcw } from 'lucide-react';
+import { readableTextColor } from '@/core/color';
 import {
   Button,
   ColorField,
@@ -34,8 +35,8 @@ export function AttrsTab() {
             <div className="flex min-w-0 items-center gap-2">
               <span
                 aria-hidden
-                className="flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white"
-                style={{ background: a.color }}
+                className="flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+                style={{ background: a.color, color: readableTextColor(a.color) }}
               >
                 {[...(a.name || '・')][0]}
               </span>

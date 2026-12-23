@@ -1,3 +1,4 @@
+import { readableTextColor } from '@/core/color';
 import { type InteractiveHtml, interactiveFileName, mountedHtml } from '@/core/interactive';
 import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
@@ -69,7 +70,7 @@ export const playCss =
     const mono = 'ui-monospace,Consolas,"Noto Sans TC",monospace';
     return [
       playerCss(s, { max: 860, bg: '#202226' }),
-      `${s} .pz-go{color:#fff}${s} .pz-title{white-space:pre-line}`,
+      `${s} .pz-go{color:${readableTextColor(tier)}}${s} .pz-title{white-space:pre-line}`,
       `${s} .af-page{overflow:hidden;padding-bottom:18px;border-radius:4px;background:${P.bg};color:${P.ink};box-shadow:0 10px 30px #000a;${d.look === 'terminal' ? `font-family:${mono}` : ''}}`,
       `${s} .af-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:12px 22px;border-bottom:6px solid ${tier};background:${P.head};color:${P.headInk};font-weight:700}`,
       `${s} .af-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:18px 22px 6px}`,

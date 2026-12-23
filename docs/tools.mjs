@@ -97,9 +97,9 @@ export const TOOL_DOCS = {
     legacy: '`b8a22a1`',
   },
   'variant-manager': {
-    readme: '一次檢查立繪與表情差分、整理好檔名打包成 ZIP，並產生 CCFOLIA 用的 @差分 聊天面板',
+    readme: '一次檢查立繪與表情差分、整理好檔名打包成 ZIP，可以以一張為準把其他差分自動裁成同一個位置、同樣大小（看得到多像、可以疊圖微調），並產生 CCFOLIA 用的 @差分 聊天面板',
     attribution:
-      '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`chara-sabun-kanri-tool`）',
+      '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`chara-sabun-kanri-tool`）；同位置裁切的功能參考 [みそシル／ぴたっとクロップ](https://misosiru714.github.io/pitatto-crop/)（未授權，只參考功能）',
     legacy: '`b8a22a1`',
   },
   'collage-letter': {
@@ -217,6 +217,14 @@ export const TOOL_DOCS = {
       '[sotsotssi/loading-maker](https://github.com/sotsotssi/loading-maker)（未授權）；載入圖示與文字動態參考 [n3r4zzurr0/svg-spinners](https://github.com/n3r4zzurr0/svg-spinners)、[GriffinJohnston/ldrs](https://github.com/GriffinJohnston/ldrs)、[ConnorAtherton/loaders.css](https://github.com/ConnorAtherton/loaders.css)、[tobiasahlin/SpinKit](https://github.com/tobiasahlin/SpinKit)、[davidhu2000/react-spinners](https://github.com/davidhu2000/react-spinners)、[lukehaas/css-loaders](https://github.com/lukehaas/css-loaders)、[SamHerbert/SVG-Loaders](https://github.com/SamHerbert/SVG-Loaders)、[flohoeller/affectui](https://github.com/flohoeller/affectui)、[dvtng/react-loading-skeleton](https://github.com/dvtng/react-loading-skeleton)（都是 MIT）',
     legacy: '`83fd605`',
   },
+  'motion-layers': {
+    readme:
+      '文字、圖形、紋樣、流光、圖片、Lottie 動畫一層一層疊起來，做成透明的動圖：每一層各自設定登場與退場（21 種）、一直做的動作（13 種）、中途變化（換位置、大小、顏色，或把圖形變成另一個圖形；圖形 68 種），用可以拖的時間表排先後；流光有玻璃條、絲綢、極光等 6 種，可以只顯示在字或圖形裡；32 個現成範例（章節字卡、大成功、警告、雷達、魔法陣…），匯出 APNG、WebP、GIF、連番 PNG',
+    sources:
+      '[Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（清單裡動畫庫的功能，只參考做法）；播放 Lottie 用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT）',
+    attribution:
+      '[Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（一則介紹 15 個動畫開源庫的貼文；只參考這些庫有哪些功能，程式、圖形與範例都是本站自己做的）；播放 Lottie 檔用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT，從 npm 打包）',
+  },
   'bg-motion': {
     readme:
       '讓背景圖搖晃、拉近拉遠、平移、淡入淡出或轉場，也能套上圖片處理，輸出成 CCFOLIA 可用的 WebP 動態背景；「圖片切換」模式把幾張圖接起來，每張各自設定顯示秒數與切到下一張的效果（約 25 種），匯出 WebP、APNG、GIF',
@@ -332,7 +340,7 @@ export const TOOL_DOCS = {
   },
   'id-ticket': {
     readme:
-      '做跑團用的證件與票券道具：員工證、學生證、記者證、刑警證、會員卡、偵探執照，SF 的活動證、公民 ID（含機讀區）、執照卡、操作員 ID、通行證，也可以自己排版面，電影票、登機證、車票、收據；正反面、照片（可加網點、抖色）、浮水印與裝飾圖、真的條碼與 QR code、離線的名字產生器、可以匯出的掛繩孔與掛繩，可匯出印刷尺寸（含出血、600 dpi）的 PNG、手機畫面用的數位證件或閃光 GIF',
+      '做跑團用的證件與票券道具：員工證、學生證、記者證、刑警證、會員卡、偵探執照，SF 的活動證、公民 ID（含機讀區）、執照卡、操作員 ID、通行證，也可以自己排版面，電影票、登機證、車票、收據；正反面、照片（可加網點、抖色）、浮水印與裝飾圖、真的條碼與 QR code、八種只是好看的架空條碼（存 PNG、SVG 或直接放到卡片上）、離線的名字產生器、可以匯出的掛繩孔與掛繩，可匯出印刷尺寸（含出血、600 dpi）的 PNG、手機畫面用的數位證件或閃光 GIF',
     sources:
       '[dearmysn1p3r/DearMySn1p3r_20](https://github.com/dearmysn1p3r/DearMySn1p3r_20)（ID Studio）、[dearmysn1p3r/DearMySn1p3r_36](https://github.com/dearmysn1p3r/DearMySn1p3r_36)（Ticket Studio）、[CyberDelaai/sinforge-ui](https://github.com/CyberDelaai/sinforge-ui)（SF 證件）',
     attribution:
@@ -994,7 +1002,7 @@ export const TOOL_DOCS = {
   },
   'magic-gem': {
     readme:
-      '魔法少女的變身寶石：七種形狀、六種外框、四種金屬與 15 種象徵；「混濁」由 0 到 100% 慢慢染黑、裂開，自動做成好幾階的差分圖，連同狀態條複製成 CCFOLIA 棋子',
+      '魔法少女的變身寶石：七種形狀、六種外框、四種金屬與 15 種象徵；「混濁」由 0 到 100% 慢慢染黑、裂開，自動做成好幾階的差分圖，連同狀態條複製成 CCFOLIA 棋子；也可以隨機抽一顆，做成 1:1 的頭像（五種背景）',
     sources: '（本站原創）',
   },
   'magical-girl': {
@@ -1134,6 +1142,12 @@ export const TOOL_DOCS = {
     attribution:
       '[legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT）',
   },
+  'pixel-moves': {
+    readme:
+      '按鈕、清單、開關用像素畫的必殺技完成自己的工作：破壞光束、打雷、日光束、結界、異常狀態、劇毒、暗爪、鋼鐵拳套、吸取、念力、衝浪、挖洞、幽靈按鈕、替身 14 招，每招都有兩三個跑團範例，字、清單、數值與訊息列都能改，深色、淺色或透明背景；存成 GIF、WebP、APNG 貼進聊天室，或匯出玩家真的能按、有八位元音效的 HTML',
+    attribution:
+      '[finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`）',
+  },
   'chibi-sticker': {
     readme:
       '粗黑輪廓線、平塗、大圓眼的 Q 版角色：從瀏海、後髮、帽子、獸耳與角、眼鏡、衣服、翅膀等兩百多種零件拼出自己的角色（14 組配色、每個顏色都能改，也可以隨機抽），再一次做一整組表情貼圖：45 張範本（含大成功、大失敗、理智檢定、撕卡這些跑團常用的），眼睛、嘴巴、27 種手勢、台詞、汗與愛心等小東西都能換、能拖曳，還有 10 種動作。存成 PNG、SVG、GIF／WebP／APNG、整組一覽圖、CCFOLIA 差分用的 ZIP，或 Discord 貼圖大小的打包',
@@ -1149,6 +1163,14 @@ export const TOOL_DOCS = {
       '[みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（只看過示範影片，只參考功能）',
     attribution:
       '[みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的）',
+  },
+  'cute-frame': {
+    readme:
+      '少女風的透明相框：26 個範本（緞帶、愛心、蕾絲、櫻花、玫瑰、珍珠、羽翼、寶石、地雷系、黑玫瑰、貓咪…），角落 9 種、邊線 17 種、26 種圖案、底紙與 15 組配色自由搭配；9:16、4:5、3:4、1:1、16:9、4:3 或自訂尺寸，裝飾不會被拉長，六種尺寸可以一次打包；也能放照片、立繪直接套好，下面加一行字',
+    sources:
+      '[Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（只參考題材，圖案自己畫）',
+    attribution:
+      '[Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（可商用、不可重新散布；只參考題材與尺寸，圖案都是本站自己畫的）',
   },
   'map-fx': {
     readme:
@@ -1285,7 +1307,7 @@ export const TOOL_DOCS = {
   },
   'char-cutin': {
     readme:
-      '放進立繪與名字，做出跑團用的角色切入動畫：斬入、橫掠、眼部特寫、升起、重擊、VS 六種型，臉的位置自動對準、小標題自動編 ROUND；匯出 WebP／APNG（自動壓到 CCFOLIA 切入的 1 MB 以下）、影片、全員 ZIP 或登錄好切入的 CCFOLIA 房間 ZIP',
+      '放進立繪與名字，做出跑團用的角色切入動畫：斬入、橫掠、眼部特寫、升起、重擊、VS、雷裂、撕破八種型，臉的位置自動對準、小標題自動編 ROUND；匯出 WebP／APNG（自動壓到 CCFOLIA 切入的 1 MB 以下）、影片、全員 ZIP 或登錄好切入的 CCFOLIA 房間 ZIP',
     attribution:
       '[あまやどり／カットインジェネレーター](https://nureenishi.booth.pm/)（BOOTH 販售的工具，使用者上傳的 v1.1.0 體驗版；未授權）',
   },
@@ -1365,7 +1387,7 @@ export const TOOL_DOCS = {
   },
   'stream-pack': {
     readme:
-      '給直播或錄影跑團的人：填一次團名、劇本、系統、GM 與 PL 名單（最多 8 人）、社群帳號，做出一整套風格一致的 1920 × 1080 畫面——開場（倒數幾分鐘或倒數到幾點）、休息、結尾、跑團中（透明的鏡頭框 0～6 格與四種排法、名牌、聊天區的框、話題條、時鐘，也能把框外鋪滿變成整面的版面）、雜談；古書、深海、終端機、調查檔案、霓虹、夕陽、黑白、街機、柔光玻璃 9 種風格，主色、字型、動態可以改；匯出 OBS 的場景群組，匯入一次五個場景全部建好，也能複製瀏覽器來源的網址、下載不用網路的離線包（圖與字型都在檔案裡）與 PNG；聊天視窗與 Discord 通話立繪產生器做的 CSS 可以一起放進場景群組',
+      '給直播或錄影跑團的人：填一次團名、劇本、系統、GM 與 PL 名單（最多 8 人）、社群帳號，做出一整套風格一致的 1920 × 1080 畫面——開場（倒數幾分鐘或倒數到幾點）、休息、結尾、跑團中（透明的鏡頭框 0～6 格與四種排法、名牌、聊天區的框、話題條、時鐘，也能把框外鋪滿變成整面的版面）、雜談；古書、深海、終端機、調查檔案、霓虹、夕陽、黑白、街機、柔光玻璃、魔法少女 10 種風格，主色、字型、動態可以改；匯出 OBS 的場景群組，匯入一次五個場景全部建好，也能複製瀏覽器來源的網址、下載不用網路的離線包（圖與字型都在檔案裡）與 PNG；聊天視窗與 Discord 通話立繪產生器做的 CSS 可以一起放進場景群組',
     attribution:
       '[z00mggwp/obs-overlay-wizard](https://github.com/z00mggwp/obs-overlay-wizard)（MIT；時鐘與話題條的功能參考 [garciakim/03.TokiBerry](https://github.com/garciakim/03.TokiBerry)〔CC0〕、[ibukishirou/obs-topic-overlay](https://github.com/ibukishirou/obs-topic-overlay)〔未授權，只參考功能〕，整面版面的功能參考 [knightleft/trpg-overlay](https://github.com/knightleft/trpg-overlay)〔未授權，只參考功能〕）',
   },
@@ -1403,6 +1425,51 @@ export const TOOL_DOCS = {
     attribution:
       '[kanade0525/showa-retro-css](https://github.com/kanade0525/showa-retro-css)（MIT；形狀比例與老化的方式，畫法、範本、圖案本站自己做，附的字型沒有收）、[pauljcoles/neon-sign](https://github.com/pauljcoles/neon-sign)（MIT；字的中心線）、[QuQuLa89/neon-through-glass](https://github.com/QuQuLa89/neon-through-glass)（MIT；光暈的分層）',
   },
+  'quote-wall': {
+    readme:
+      '一行寫一句就把這次團的名言大大小小塞滿一張圖：每一列都剛好撐滿，加 ★ 的那句特別大；黑體、明體、楷體混用，照名字上色，五種底（紙、夜、色塊、標籤帶、霓虹），六種比例。可以從 CCFOLIA 的日誌（HTML）搜尋、點一下加進來',
+    attribution: '[Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/)（未授權；只參考功能，程式與圖自己做）',
+  },
+  'panel-reveal': {
+    readme:
+      '把插圖、立繪或真相圖切成格子、磚塊、三角、碎玻璃、斜條、放射狀，或自己畫切線，每一塊蓋起來再一塊一塊打開；每塊可以寫編號、條件與打開後的話，立繪可以只切有圖的部分，還能先給剪影或馬賽克。匯出蓋住、開到一半、全開的圖，照順序打開的動畫，與玩家自己點的 HTML',
+    attribution: '[Hyde／HydeyTools](https://hydeylab.com/tools/panel-opener/)（未授權；只參考功能，程式與圖自己做）',
+  },
+  'house-listing': {
+    readme:
+      '照條件隨機產生架空的租屋物件：八種建築外觀、照坪數與房數畫的格局圖、租金、屋齡、設備與房東的話，全部可以自己改；凶宅會多出告知事項與不自然的地方。匯出物件頁、搜尋結果、格局圖、櫥窗傳單與文字版',
+    attribution: '[カップ／SOTHOS](https://axcupsoup.com/tools/sothos)（未授權；只參考功能，程式與圖自己做）',
+  },
+  'number-crest': {
+    readme:
+      '照固定的規則把一串數字走成線、左右或四面對稱，同樣的數字永遠是同一個紋章；十種外框、四種線條、九種對稱，一次產生一整排，還有規則說明、走法解答、考玩家的題目卷與一筆一筆畫出來的動畫。可以存 SVG',
+    attribution: '[CSea／十二手紋](https://12move-pattern.cinnamon-studio.workers.dev)（未授權；只參考功能，程式與圖自己做）',
+  },
+  'sort-reveal': {
+    readme:
+      '把圖切成直條、橫條或方塊打亂，再用十一種排序演算法（氣泡、插入、選擇、雞尾酒、希爾、堆積、合併、快速、基數、奇偶、猴子）一步一步拼回來；可以標出正在比較的兩條、加上資料面板與錯位的顏色，匯出 GIF、WebP、APNG 與跟著步驟響的聲音',
+    attribution: '[7M／SORT](https://sort.7m.plus/)（未授權；只參考功能，程式與圖自己做）',
+  },
+  'pc-roster': {
+    readme:
+      '貼上 CCFOLIA 的角色（一次可以貼很多個）或自己填，把所有探索者排成一張表：照任何一欄排序、平均與最高最低、六版與七版都能放；另外有身高比較圖、單項排行、兩人以上的雷達圖。匯出圖片與 CSV',
+    attribution: '[nna66475-tech／探索者一覽](https://nna66475-tech.github.io/1126/)（未授權；只參考功能，程式與圖自己做）',
+  },
+  'magic-school': {
+    readme:
+      '回答幾個問題就分到學院、測出三項資質，拿到寫著名字的錄取通知書：最多六個學院、十二題，每個選項要加誰的分自己定，算得出每個學院有多容易抽到。匯出每個學院的通知書與徽章、印出來用的題目卷、主持人計分表，與玩家自己作答、存下通知書的 HTML',
+    attribution: '[11H／マルベリー魔法学院](https://milk-tools.com/mulberry/about)（未授權；只參考功能，程式與圖自己做）',
+  },
+  'holo-card': {
+    readme:
+      '把角色的圖做成收藏卡：六種卡框、稀有度、屬性、兩個招式與數值，再貼上八種閃膜（彩虹、星塵、碎冰、斜紋、同心圓、金箔、方格、極光）；匯出正面、背面、左右傾斜反光的動畫，與跟著手指轉動的 HTML',
+    attribution: '[マメーオフィス／推しトレカメーカー](https://mamead.mameoffice.com/games/oshi-card)（未授權；只參考功能，程式與圖自己做）',
+  },
+  'spell-book': {
+    readme:
+      '一本書打開、書頁一張張翻過、光點往上飛，頁面浮出咒文的名稱、說明、魔法陣或自己的圖；六種書皮、三種光點，紙的顏色與光的顏色都能改。匯出透明背景的 GIF、WebP、APNG 與打開後的一張圖',
+    attribution: '[りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
@@ -1418,6 +1485,12 @@ export const EXTERNAL_DOCS = {
     url: 'https://azgaar.github.io/Fantasy-Map-Generator/',
     readme:
       '一鍵產生整片大陸的奇幻世界地圖：地形、氣候、河流、國家、城鎮、文化、宗教與道路都能逐項編輯，匯出 PNG、SVG 或存成地圖檔（連到 Azgaar 的 Fantasy Map Generator 原站，英文介面）',
+  },
+  'pixel-grove': {
+    name: '像素動畫素材庫',
+    url: 'https://goemon-labs.github.io/pixel-grove/',
+    readme:
+      '四千種會動的像素圖：人物、魔物、動物、道具、特效、場景、遊戲介面等，每一種有五種畫風，可以存成透明的 PNG、GIF、SVG 或精靈圖，圖是 CC0、可以商用（連到 [goemon-labs/pixel-grove](https://github.com/goemon-labs/pixel-grove) 的原站，日文與英文介面）',
   },
 };
 
@@ -1517,6 +1590,7 @@ export const ORDER = {
     'cross-section',
     'jizura',
     'fantasy-map',
+    'pixel-grove',
     'anime-rig',
     'coc-typesetter',
     'apng-wipe',

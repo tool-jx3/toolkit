@@ -15,7 +15,7 @@ export const EDITOR_CSS = `
   --fmt-h2:#2a2f34;--fmt-h3:#80868c;--fmt-desc:#6f8fc4;--fmt-judge:#d99a48;--fmt-kp:#9a80c8;--fmt-pl:#4f9c8e;
   --fmt-note:#b3ad9f;--fmt-warn:#d4735b;--fmt-san:#dd8a78;--fmt-table:#8a939b;--fmt-pb:#b9bdc1;
   --hl-head-bg:#eeeeea;--hl-desc:#35507a;--hl-desc-bg:#f1f5fb;--hl-judge:#8f520c;
-  --hl-mark:#7e848a;--hl-table:#4f575d;--hl-code:#767b80;--hl-pb-a:#f1f0ec;
+  --hl-mark:#6b7177;--hl-table:#4f575d;--hl-code:#6b7075;--hl-pb-a:#f1f0ec;
   --hl-in-kp:#f7f3fc;--hl-in-pl:#eff7f4;--hl-in-note:#f7f6f2;--hl-in-warn:#fdf2ee;
   --hl-skill-bg:rgba(0,0,0,.07);--hl-san:#ad3f29;--hl-san-bg:#fbe7e1;--hl-flash:#fff0b0
 }

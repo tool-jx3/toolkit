@@ -478,7 +478,7 @@ function CamPreview() {
         icon={<X />}
         size="sm"
         variant="ghost"
-        className="absolute top-1 right-1 bg-black/60 text-white"
+        className="absolute top-1 right-1 bg-black/60! text-white!"
         onClick={() => setPrefs({ camPreview: false })}
       />
     </div>

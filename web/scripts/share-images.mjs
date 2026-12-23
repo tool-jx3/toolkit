@@ -53,13 +53,13 @@ const card = ({ id, name, summary, icon, shot }) => `<!doctype html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=block">
 <style>
 *{box-sizing:border-box;margin:0}
-body{width:1200px;height:630px;overflow:hidden;background:#16141c;color:#f1eef6;font-family:"Noto Sans TC","Noto Sans CJK TC",sans-serif;position:relative}
+body{width:1200px;height:630px;overflow:hidden;background:#12161b;color:#e9edf2;font-family:"Noto Sans TC","Noto Sans CJK TC",sans-serif;position:relative}
 .text{position:absolute;inset:0 auto 0 56px;width:440px;display:flex;flex-direction:column;justify-content:center;gap:22px}
 .icon{width:84px;height:84px;border-radius:20px}
 h1{font-size:${name.length > 11 ? 42 : 50}px;line-height:1.25;font-weight:700;text-wrap:balance}
-p{font-size:25px;line-height:1.6;color:#c3bccd;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.site{position:absolute;left:56px;bottom:34px;font-size:20px;color:#a08cc4}
-.shot{position:absolute;left:548px;top:56px;width:860px;border-radius:16px;border:1px solid #3b3548;box-shadow:0 24px 70px #000a}
+p{font-size:25px;line-height:1.6;color:#bcc5d0;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.site{position:absolute;left:56px;bottom:34px;font-size:20px;color:#8cb8ea}
+.shot{position:absolute;left:548px;top:56px;width:860px;border-radius:16px;border:1px solid #38404b;box-shadow:0 24px 70px #000a}
 </style></head><body>
 <div class="text"><img class="icon" src="${icon}" alt=""><h1>${escapeHtml(name)}</h1><p>${escapeHtml(lead(summary))}</p></div>
 ${id === 'home' ? '' : '<div class="site">TRPG Toolkit</div>'}
