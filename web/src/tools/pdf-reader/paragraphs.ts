@@ -30,6 +30,7 @@ export interface ParagraphOptions {
 interface FlowLine {
   text: string;
   size: number;
+  mainSize: number;
   ref: Omit<LineRef, 'start' | 'end'>;
   wide: boolean;
   /** 離這一塊文字的左端多遠、右端還差多遠 */
@@ -63,6 +64,9 @@ const markShort = (flow: readonly FlowLine[]) =>
     l.short = l.shortBy > (1.5 + 0.5 * firstWord(flow[i + 1]?.text ?? '')) * l.size;
   });
 const isIndented = (l: FlowLine) => l.indent > 0.6 * l.size;
+/** 標題與內文：字的大小差很多（原作不看，標題會和下面的內文接起來，D8） */
+const resized = (a: FlowLine, b: FlowLine) =>
+  Math.max(a.mainSize, b.mainSize) > 1.25 * Math.min(a.mainSize, b.mainSize);
 const hasWideGap = (l: FlowLine) => l.gap !== null && l.gap > 1.7 * l.pitch;
 
 function flowOf(page: number, layout: PageLayout): FlowLine[] {
@@ -89,6 +93,7 @@ function flowOf(page: number, layout: PageLayout): FlowLine[] {
     return lines.map((l, i) => ({
       text: l.text,
       size: l.size,
+      mainSize: l.mainSize,
       ref: { page, block: b, line: i },
       wide: block.wide,
       indent: l.x0 - left,
@@ -144,7 +149,7 @@ function styleOf(flow: readonly FlowLine[]): Style {
 
 /** b 是不是新的一段 */
 function startsParagraph(a: FlowLine, b: FlowLine, style: Style): boolean {
-  if (a.short || isIndented(b) || startsItem(b.text) || hasWideGap(a)) return true;
+  if (a.short || isIndented(b) || startsItem(b.text) || hasWideGap(a) || resized(a, b)) return true;
   const talk = TALK.test(b.text);
   if (!talk && !ASIDE.test(b.text)) return false;
   if (NUMBER_END.test(a.text)) return true;

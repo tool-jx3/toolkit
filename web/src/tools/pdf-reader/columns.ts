@@ -33,7 +33,10 @@ export interface Line {
   x0: number;
   x1: number;
   baseline: number;
+  /** 最大的字 */
   size: number;
+  /** 多數的字有多大：放大的首字、行內的大數字不算 */
+  mainSize: number;
   pieces: LinePiece[];
 }
 
@@ -110,10 +113,15 @@ const RUBY = /^[\u3040-\u30ffㄅ-ㄯㆠ-ㆿˊˇˋ˙\s]+$/;
 export const LATIN_END = /[A-Za-z0-9,.;:!?'")\]]$/;
 export const LATIN_START = /^[A-Za-z0-9("'[]/;
 
+/** 多數的字有多大：以字數加權（一段最多算 20 個字），標題與小字不會拉走中位數 */
+const mainSize = (runs: readonly Run[]) =>
+  quantile(
+    runs.flatMap((r) => Array<number>(Math.min(r.text.length, 20)).fill(r.size)),
+    0.5,
+  );
+
 function withoutRuby(runs: Run[]): Run[] {
-  /* 內文的字高：以字數加權（一段最多算 20 個字），標題與小字不會拉走中位數 */
-  const sizes = runs.flatMap((r) => Array<number>(Math.min(r.text.length, 20)).fill(r.size));
-  const body = quantile(sizes, 0.5);
+  const body = mainSize(runs);
   return runs.filter((r) => r.size >= body * 0.65 || !RUBY.test(r.text));
 }
 
@@ -140,6 +148,7 @@ function toLine(runs: Run[], baseline: number): Line {
     x1: Math.max(...runs.map((r) => r.x1)),
     baseline,
     size: Math.max(...runs.map((r) => r.size)),
+    mainSize: mainSize(runs),
     pieces,
   };
 }

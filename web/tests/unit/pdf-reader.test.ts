@@ -202,6 +202,16 @@ describe('段落', () => {
     );
   });
 
+  it('標題與內文：字的大小差很多就分段，放大的首字不算', () => {
+    const full = '這一行剛好寫滿了十三個字喔';
+    const title = run('洋館的鋼琴聲與雨', 40, 100, 16.25);
+    expect(read([title, run(full, 40, 122), run(full, 40, 138)])).toBe(
+      `洋館的鋼琴聲與雨\n${full}${full}`,
+    );
+    const initial = [run('這', 40, 100, 20), run('一行剛好寫滿了十三個', 60, 100, 11)];
+    expect(read([...initial, run(full, 40, 122)])).toBe(`這一行剛好寫滿了十三個${full}`);
+  });
+
   it('對話：前一句結束了才分段', () => {
     const full = '這一行剛好寫滿了十三個字喔';
     expect(read(stack([full, '「接著上一句」所以不分段喔']))).not.toContain('\n');
