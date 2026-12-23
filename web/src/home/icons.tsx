@@ -61,6 +61,7 @@ import {
   Droplets,
   Drum,
   Earth,
+  Eclipse,
   Eraser,
   Eye,
   Feather,
@@ -413,6 +414,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'pose-doll': Accessibility,
   'screenshot-fx': ScanSearch,
   'char-cutin': Drama,
+  'verdict-cutin': Eclipse,
   /* G3 立繪工作台 */
   'ccfolia-cropper': Crop,
   'portrait-size': Scaling,

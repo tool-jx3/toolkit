@@ -91,7 +91,7 @@
 | 群組 | 共用引擎 | 工具 |
 |---|---|---|
 | G1 文字演出 | 文字排版（直書、禁則、自動縮小）、逐字動畫時間軸、字型 | textbox、text-fx、text-path、collage-letter、typewriter、cutin、discord-color、kaomoji、text-deco、speech-bubble、lyric-fx、rpg-screenshot、glyph-maker、hand-writing、graffiti-wall |
-| G2 轉場與動態 | 時間軸、遮罩與轉場、圖片動態 | apng-wipe、scene-transition、loading-maker、motion-layers、bg-motion、screenshot-fx、char-cutin、henshin、finisher、anime-fx、number-fx、sakuga-fx、image-motion、pixel-moves、sort-reveal、spell-book |
+| G2 轉場與動態 | 時間軸、遮罩與轉場、圖片動態 | apng-wipe、scene-transition、loading-maker、motion-layers、bg-motion、screenshot-fx、char-cutin、henshin、finisher、verdict-cutin、anime-fx、number-fx、sakuga-fx、image-motion、pixel-moves、sort-reveal、spell-book |
 | G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker、line-boil、paper-mini、flat-avatar、mascot-maker、magic-outfit、cursor-maker、chibi-sticker、typing-pet、spot-color、pose-doll、hand-prop、picker-maker |
 | G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame、stream-pack、countdown-clock、talk-sprite |
 | G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split、room-layout、retro-sign、collage-set、log-theater |

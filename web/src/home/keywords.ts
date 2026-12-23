@@ -24,6 +24,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'apng-wipe': '淡入 淡出 擦除 黑幕 過場 fade 換場',
   'bg-motion': '背景動畫 動圖 搖晃 晃動 震動 天氣 下雨 下雪 起霧 幻燈片',
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決 閃電 雷 撕紙',
+  'verdict-cutin':
+    '判定 cut in cut-in カットイン 切入 成功 失敗 大成功 大失敗 クリティカル ファンブル critical fumble 擲骰 骰子 骰 劇本名 標題 演出 動圖 透明 星球 行星 月亮 日蝕 理智檢定 san ccfolia ココフォリア 컷인 판정',
   'loading-maker':
     'loading 載入 等待畫面 進度條 讀取中 載入圖示 轉圈 spinner loader 骨架畫面 skeleton 骰子',
   'rulebook-page':
