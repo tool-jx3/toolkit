@@ -230,6 +230,15 @@
 | [奇幻世界地圖產生器](https://azgaar.github.io/Fantasy-Map-Generator/) | 一鍵產生整片大陸的奇幻世界地圖：地形、氣候、河流、國家、城鎮、文化、宗教與道路都能逐項編輯，匯出 PNG、SVG 或存成地圖檔（連到 Azgaar 的 Fantasy Map Generator 原站，英文介面） |
 | [像素動畫素材庫](https://goemon-labs.github.io/pixel-grove/) | 四千種會動的像素圖：人物、魔物、動物、道具、特效、場景、遊戲介面等，每一種有五種畫風，可以存成透明的 PNG、GIF、SVG 或精靈圖，圖是 CC0、可以商用（連到 [goemon-labs/pixel-grove](https://github.com/goemon-labs/pixel-grove) 的原站，日文與英文介面） |
 | [遊戲素材包（像素與音效）](https://spritepilot.com/free-game-assets) | 118 個像素的道具、魔法、天氣、小怪與平台圖塊，150 個音效（WAV、OGG、MP3），一套像素字型與 6 組多層背景，都是 CC0、可以商用（連到 [SpritePilot](https://spritepilot.com/free-game-assets) 的原站，英文介面） |
+| [Picrew 捏角色](https://picrew.me/en) | 各國繪師用自己的圖做的捏角色製作器，畫風非常多，存成頭像或立繪；使用範圍由每個製作器的作者自己訂（連到 [Picrew](https://picrew.me/en) 的原站，日文、英文與韓文介面） |
+| [CHARAT 捏角色](https://charat.me/zh-tw/) | 日系畫風的捏角色製作器：全身、頭像、Q 版、像素等好幾種，不用註冊，可以當 VTuber 素材，不可以賣圖檔或接案（連到 [CHARAT](https://charat.me/zh-tw/) 的原站，有繁體中文介面） |
+| [Meiker 換裝捏角色](https://meiker.io/) | 歐美繪師做的換裝與捏角色製作器，也能上傳分圖層的 PSD 做成自己的製作器（連到 [Meiker](https://meiker.io/) 的原站，英文介面） |
+| [Doll Divine 換裝娃娃](https://www.dolldivine.com/) | 2002 年開到現在的換裝與捏角色網站：奇幻種族、歷史服裝、動物、龍，也收著 Rinmaru 的老換裝遊戲；分享時要附上遊戲的連結（連到 [Doll Divine](https://www.dolldivine.com/) 的原站，英文介面） |
+| [Hero Forge 3D 角色模型](https://www.heroforge.com/) | 在瀏覽器裡捏 3D 的冒險者，換種族、裝備、姿勢與底座；設計與存檔免費，STL 檔與實體模型要付費（連到 [Hero Forge](https://www.heroforge.com/) 的原站，英文介面） |
+| [Inkarnate 手繪風地圖](https://inkarnate.com/) | 用筆刷與圖章畫世界、區域、城市與戰鬥地圖；要註冊，免費版 3 張、匯出 2K、只能個人使用（連到 [Inkarnate](https://inkarnate.com/) 的原站，英文介面） |
+| [AOmaterial 直播素材](https://aomaterial.com/) | 直播與影片用的背景、外框、留言欄、標題字與小裝飾，兩萬多種；個人與商用都可以、不用標示，不可以再散布（連到 [AOmaterial](https://aomaterial.com/) 的原站，日文介面） |
+| [VTuber Nook 素材目錄](https://vtuber-nook.com/) | 一千四百多項免費的 VTuber 素材目錄：直播畫面、模型、表情貼圖、配樂與音效、轉場、角色配件，使用條件看各作者（連到 [VTuber Nook](https://vtuber-nook.com/) 的原站，英文介面） |
+| [VTResources 資源清單](https://vtresources.carrd.co/) | VTuber 資源的整理清單：免費或便宜的素材、直播可以放的音樂、軟體、模型、教學與接委託的繪師（連到 [VTResources](https://vtresources.carrd.co/) 的原站，英文介面） |
 | [2.5D 動態立繪](https://tool-jx3.github.io/toolkit/tools/anime-rig/) | 拖進分好部件的 PSD 就自動綁定、當場動起來：眨眼、嘴型、頭髮物理（直接接受 [see-through](https://github.com/shitagaki-lab/see-through) 從單張插圖拆出來的 PSD，連深度 PSD 一起給時轉頭更立體），可以用攝影機（臉部追蹤，模型第一次使用時下載約 3.8 MB）或麥克風帶動，匯出透明 PNG 或影片 |
 | [CoC 劇本排版工具](https://tool-jx3.github.io/toolkit/tools/coc-typesetter/) | 把克蘇魯神話 TRPG 劇本貼進來，排成書本般的紙面：章節自動編號、自動目錄，描述、檢定、KP 資訊、理智檢定各有樣式，印成 A5／B5／A4 的 PDF |
 | [輕量轉場 APNG 產生器](https://tool-jx3.github.io/toolkit/tools/apng-wipe/) | 做出 15×15 px 起跳、只有幾 KB 的透明轉場動畫：淡入淡出或 8 個方向的抹除，可選顏色、秒數、播一次或循環 |
