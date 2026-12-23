@@ -119,7 +119,7 @@
 | [動態對話泡泡產生器](https://tool-jx3.github.io/toolkit/tools/speech-bubble/) | 選一個範本改文字、造型與配色，做出依序彈出、逐字打出、漂浮後退場的對話泡泡與訊息框，匯出透明背景的 APNG／GIF／WebP；也能把整段對話貼上，做成有說話者、日期與卡片底的對話卡片長圖 |
 | [匿名拼貼信產生器](https://tool-jx3.github.io/toolkit/tools/collage-letter/) | 把一段文字做成剪報拼貼的匿名信，可下載圖片或複製成 HTML、Roll20 格式 |
 | [表情產生器](https://tool-jx3.github.io/toolkit/tools/emotion-maker/) | 組合眼睛、眉毛、嘴巴與裝飾，製作表情差分與合本圖 |
-| [讀取動畫產生器](https://tool-jx3.github.io/toolkit/tools/loading-maker/) | 把角色動畫、讀取條與上下文字合成一張畫布，輸出為 APNG／WebP／GIF |
+| [讀取動畫產生器](https://tool-jx3.github.io/toolkit/tools/loading-maker/) | 把角色動畫、讀取條與上下文字合成一張畫布，輸出為 APNG／WebP／GIF；讀取動畫可以選 96 種載入圖示（骰子、魔法陣、圓環、圓點、骨架畫面等），也能只留圖示做成透明小圖 |
 | [前景框產生器](https://tool-jx3.github.io/toolkit/tools/foreground-frame/) | 設計 CCFOLIA 前景用的外框，加上裝飾與天氣、時間帶差分，一次匯出 |
 | [場景轉換素材產生器](https://tool-jx3.github.io/toolkit/tools/scene-transition/) | 製作暗轉、抹除、光圈、故障風、花瓣、蝙蝠群等 57 種場景轉換動畫，輸出為透明背景的 WebP 或 APNG，可加字幕（字型可選 Google Fonts 或電腦上的字型） |
 | [狀態條產生器](https://tool-jx3.github.io/toolkit/tools/status-bar/) | 產生自訂 CSS，把 CCFOLIA 角色的 HP、MP、SAN 以喜歡的樣式顯示在 OBS 上 |

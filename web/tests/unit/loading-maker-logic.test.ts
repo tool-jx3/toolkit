@@ -20,6 +20,7 @@ import {
   characterBounds,
   characterMotion,
   elementOrder,
+  loaderBounds,
   loopElements,
   percentBounds,
   percentPosition,
@@ -30,6 +31,7 @@ import {
   spacedWidth,
   squeezeOf,
   textBounds,
+  textLines,
 } from '@/tools/loading-maker/geometry';
 import {
   imageIndex,
@@ -57,8 +59,11 @@ import {
   fadeInPhase,
   fileStem,
   formatExt,
+  iconCycles,
+  iconPhase,
   progressCurve,
   seamlessLoop,
+  textPhase,
   totalDuration,
 } from '@/tools/loading-maker/timing';
 import LM_JSON from '../../../docs/refactor/specs/loading-maker.examples.json';
@@ -339,6 +344,80 @@ describe('匯出的影格時間軸（3.10）', () => {
       d.export.fps = 2;
     });
     expect(exportFrames(s)).toHaveLength(2);
+  });
+});
+
+describe('載入圖示（F168～F175）', () => {
+  const icon = (style: LmSettings['icon']['style'], recipe: (d: LmSettings) => void = () => {}) =>
+    make((d) => {
+      d.loader.type = 'icon';
+      d.icon.style = style;
+      recipe(d);
+    });
+  it('次數取最接近的整數、至少 1，所以最後一刻剛好播完整數次', () => {
+    /* 四分之一圈一輪 0.75 秒：3 秒 → 4 次；0.6 倍 → 2.4 → 2 次 */
+    expect(iconCycles(icon('ring-quarter'))).toBe(4);
+    const slow = icon('ring-quarter', (d) => {
+      d.icon.speed = 0.6;
+    });
+    expect(iconCycles(slow)).toBe(2);
+    expect(iconPhase(slow, 3)).toBe(2);
+    expect(iconPhase(slow, 1.5)).toBe(1);
+    const short = icon('trpg-circle', (d) => {
+      d.duration = 0.5;
+    });
+    expect(iconCycles(short)).toBe(1);
+  });
+  it('匯出取樣不含終點；長度標籤與組成', () => {
+    const s = icon('trpg-d20', (d) => {
+      d.duration = 1;
+      d.export.fps = 10;
+    });
+    expect(exportFrames(s)[9].t).toBeCloseTo(0.9, 9);
+    expect(lengthLabel(s)).toBe('一輪的長度');
+    expect(breakdown(s)).toBe('總長 1 秒 · 二十面骰播 1 次 · 無縫');
+  });
+  it('範圍：圖示的外框 × 畫布縮放，中心在讀取動畫的位置', () => {
+    const s = icon('skeleton-text', (d) => {
+      d.icon.size = 100;
+      d.canvas.width = 1280;
+      d.canvas.height = 720;
+    });
+    const b = loaderBounds(s);
+    expect(b).toMatchObject({ cx: 640, cy: 540, width: 340, height: 168 });
+  });
+  it('讀回存檔：舊存檔沒有這些欄位時補預設、不認得的圖示換成預設', () => {
+    const old = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    delete old.icon;
+    delete old.text.top.effect;
+    const n = normalizeSettings(old);
+    expect(n?.icon).toEqual(DEFAULT_SETTINGS.icon);
+    expect(n?.text.top.effect).toBe('none');
+    old.icon = { style: 'nope', size: 9999, weight: 0, speed: 'x', multicolor: true };
+    expect(normalizeSettings(old)?.icon).toEqual({
+      ...DEFAULT_SETTINGS.icon,
+      size: 800,
+      weight: 0.5,
+      multicolor: true,
+    });
+  });
+});
+
+describe('文字動態（F176）', () => {
+  it('刪節號：最後一行結尾換成三個點，原本打的點先拿掉', () => {
+    const block = { ...DEFAULT_SETTINGS.text.top, effect: 'dots' as const };
+    expect(textLines({ ...block, text: '讀取中' })).toEqual(['讀取中...']);
+    expect(textLines({ ...block, text: '第一行。\n讀取中……' })).toEqual(['第一行。', '讀取中...']);
+    expect(textLines({ ...block, effect: 'wave', text: '讀取中…' })).toEqual(['讀取中…']);
+    expect(textLines({ ...block, text: '' })).toEqual([]);
+  });
+  it('一段時間裡重複整數次（約 1.8 秒一次）', () => {
+    const s = make((d) => {
+      d.loader.type = 'icon';
+    });
+    expect(textPhase(s, 0)).toBe(0);
+    expect(textPhase(s, 1.5)).toBeCloseTo(0, 9);
+    expect(textPhase(s, 0.75)).toBeCloseTo(0.5, 9);
   });
 });
 
