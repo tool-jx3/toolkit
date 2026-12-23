@@ -398,3 +398,5 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | loading-maker、共用層（core/spinner） | 載入圖示 96 種與文字動態（使用者 2026-12-23 貼了一則介紹九個載入動畫庫的 X 貼文）：九個庫都是 MIT，動作全部改寫成畫布動畫，另外自己設計 9 種跑團主題；「只留圖示」一鍵變成 256 × 256 的透明小圖（F168～F176）；以前的存檔畫面不變 | ✅ |
 | sakuga-fx、共用層（core/sakugafx） | 新工具「作畫特效」（使用者 2026-12-23 貼了 koukaniFX 的貼文「還有這個」）：20 種手繪動畫風的特效、6 種場面轉換、抽候選、最多疊 6 層、12 段演出、兩色、衝擊格、精靈圖；引擎改寫自 koukaniFX（Apache-2.0），放在共用層 | ✅ |
 | variant-manager、id-ticket、char-cutin、magic-gem、stream-pack | 從 X 上找到、併進現有工具的五項（使用者 2026-12-23 看過清單後說「都做」）：差分自動裁成同一個位置（variant-manager F40～F43）、架空條碼（id-ticket F101、F102）、雷裂與撕破兩種切入（char-cutin F56、F57）、隨機抽寶石與頭像（magic-gem F10、F11）、魔法少女的樣子（stream-pack F21） | ✅ |
+| cute-frame | 可愛相框（使用者 2026-12-23 貼了一則透明相框素材的貼文；26 個範本，角落、邊線、中間、散落、底紙分開換，六種尺寸打包，可以套照片） | Kawaii Deco LAB／透過PNGフレーム素材（不可重新散布，只參考題材） | — | G7 | ✅ | ✅ | ✅ | ✅ |
+| motion-layers、共用層（core/assets 的 `assetFileInfo` 認得 JSON） | 新工具「動態圖形編排」（使用者 2026-12-23 只貼了一則介紹 15 個動畫開源庫的 X 貼文，解讀成想加進網站）：文字、圖形、紋樣、流光、圖片、Lottie 一層一層排時間，32 個範例，存成透明的動圖；多了一個相依套件 lottie-web（MIT，用到才載入） | ✅ |
