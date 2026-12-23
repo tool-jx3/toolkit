@@ -41,6 +41,7 @@
 [mrkb-fvtt-modules](https://github.com/mrkb-fvtt-modules) 與
 [ggbb0711](https://github.com/ggbb0711) 與
 [SkyTNT](https://github.com/SkyTNT) 與
+[crobi](https://github.com/crobi) 與
 [TEXTSCENE](https://textscene.netlify.app/) 與
 [kozakdenys](https://github.com/kozakdenys) 與
 [sonata9x](https://github.com/sonata9x) 與
@@ -93,7 +94,7 @@
 [CrazyTim](https://github.com/CrazyTim) 與
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
 [wmudge](https://github.com/wmudge) 與
-[mourner](https://github.com/mourner) 等人製作的網頁小工具與開源專案為靈感來源的 176 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[mourner](https://github.com/mourner) 等人製作的網頁小工具與開源專案為靈感來源的 194 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -280,6 +281,24 @@
 | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | 查某年某月某日某個城市的日出、日落、天黑、月出月落、月相，以及幾點時月亮在哪個方向，寫劇本不會讓滿月出現在新月那天：1850 到 2099 年、內建各地城市或自訂座標，跳到下一個滿月，畫成當晚的天空或整個月的月相圖 |
 | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | 臨時需要一個路人時按一下：名字、長相、口氣、習慣、想要什麼、瞞著什麼、第一句話，四個年代；喜歡的欄位留著重抽其他的，做成卡片圖或直接複製成 CCFOLIA 棋子 |
 | [範圍與狀態標記](https://tool-jx3.github.io/toolkit/tools/area-marker/) | 圓形、扇形、直線、方形、環形的法術範圍，照格子對齊的透明圖，自動標出算到哪些格子；火焰、冰霜、毒霧等七種效果；還有中毒、倒地等 20 個狀態標記，可以改名換圖案，一張一張存或印成 A4 剪下來用 |
+| [誰在說謊](https://tool-jx3.github.io/toolkit/tools/truth-puzzle/) | 自動出「誰在說謊」的推理題：每個人說一句話，找出誰是騙子，或在有幾個人說謊的情況下找出是誰做的，保證只推得出一個答案；做成口供、酒館、深色三種證詞圖，附解答，也能匯出玩家作答的網頁（原始碼裡找不到答案） |
+| [挖洞密信](https://tool-jx3.github.io/toolkit/tools/hole-letter/) | 把一句話藏進一封看起來很普通的信，再做一張挖了洞的紙板，疊上去只剩要說的話（卡爾達諾格）：自己寫信或自動排一片亂字，印成一樣大的 PDF 真的剪下來疊，或匯出讓玩家拖著紙板去對的網頁；直書橫書、三種紙板 |
+| [調藥推理](https://tool-jx3.github.io/toolkit/tools/potion-puzzle/) | 前人留下幾次失敗的調配紀錄，每次寫著幾樣完全對、幾樣順序不對，推出唯一的配方；煉金、實驗室、調酒三種樣子，材料名稱自己取，匯出玩家的網頁可以真的把材料放進去調 |
+| [電梯面板](https://tool-jx3.github.io/toolkit/tools/elevator-panel/) | 做一座電梯的按鈕面板與樓層介紹牌：不鏽鋼、黃銅、老公寓三種，樓層、文字、亮燈自己定，少一層就是不存在的樓層；匯出玩家的網頁可以真的按，門會開、每層看得到不同的景象，照順序按就會到隱藏的樓層（原始碼裡找不到） |
+| [第一人稱迷宮](https://tool-jx3.github.io/toolkit/tools/maze-walk/) | 玩家用第一人稱在迷宮裡走的網頁：地下城、樹籬、醫院走廊、太空船四種場景，沿路撿紙條、找鑰匙開門，可以限時；自動產生、每一格都走得到，附主持人的地圖（路線、紙條、鑰匙）與空白地圖 |
+| [倒水謎題](https://tool-jx3.github.io/toolkit/tools/jug-puzzle/) | 用沒有刻度的容器量出剛好的份量：自動出題（照最少步數分三種難度）或自己寫大小，附步數最少的倒法；陶壺、藥瓶、油桶三種樣子，匯出玩家的網頁可以真的倒 |
+| [登記簿與借書卡](https://tool-jx3.github.io/toolkit/tools/ledger-prop/) | 讓玩家從一排名字裡找線索的登記簿：圖書館借閱卡、旅館登記簿、訪客名單、打卡單、乘客名單五種，一行一筆；同一個名字筆跡一樣，可以劃掉、圈起來、改紅字，加上後來寫上去的話 |
+| [規則怪談](https://tool-jx3.github.io/toolkit/tools/rule-notice/) | 做一張越看越不對勁的守則：公司、旅館、學校、手寫字條、看板五種樣子，規則自動編號、可以少一條、劃掉一條、塗黑幾個字、多一條別人用筆加上去的，附印章與指印 |
+| [菜單與價目表](https://tool-jx3.github.io/toolkit/tools/menu-prop/) | 酒館、西餐廳、咖啡店黑板、居酒屋短冊、當鋪價目表五種菜單：分類、價錢、說明一行一樣，推薦打星、賣完劃掉，錢的寫法自己定，可以排成兩三欄，旁邊能有人用筆寫字 |
+| [明信片與電報](https://tool-jx3.github.io/toolkit/tools/mail-prop/) | 寄來的信長什麼樣子：明信片（內建剪影風景或自己的照片）、西式信封、直式紅框信封、電報，正反兩面；郵票、郵戳的地點與日期、退回與查無此人的章、火漆封口都可以改，線索就藏在郵戳裡 |
+| [名片](https://tool-jx3.github.io/toolkit/tools/name-card/) | NPC 遞過來的名片：現代、典雅、日式、黑金、維多利亞五種樣子，一行一個人、整間公司一次做好；背面可以印口號或有人用筆寫字，印成 A4 一頁十張、雙面對得起來 |
+| [撲克牌](https://tool-jx3.github.io/toolkit/tools/playing-cards/) | 畫一手撲克牌當線索圖，或直接發牌：手牌照你寫的排、從一副牌隨機發給每個人不重複，算出誰的牌型最大與二十一點的點數；整副 54 張一張一個檔給 CCFOLIA 當牌組，或印成 A4 剪下來用 |
+| [剪影背景](https://tool-jx3.github.io/toolkit/tools/scene-backdrop/) | 沒有版權問題的背景圖：山、森林、城市、村莊、海邊、廢墟、沙漠、雪地八種剪影風景，清晨、白天、黃昏、夜晚、血月、陰天六種天色，按一下換一張；同一張風景換時間形狀不變，適合做日夜差分；每一層分開存成透明的圖，放進影片或 CCFOLIA 做出景深 |
+| [足跡](https://tool-jx3.github.io/toolkit/tools/footprint-trail/) | 在地圖上拖幾個點，腳印就沿著路線自己排好：鞋印、赤腳、狗、熊、鳥、馬、蛇的爬痕、觸手拖痕等 17 種，雪地、泥地、血腳印，可以跛腳、拖著腳、越走越淡；匯出透明的 PNG 疊在 CCFOLIA 的地圖上，或放自己的地圖 |
+| [道具與怪物卡](https://tool-jx3.github.io/toolkit/tools/item-card/) | 把道具、武器、法術、怪物、線索、能力做成一疊卡片：數值、說明、可以打勾的次數格、一句話、圖示或自己的圖，說明太長字會自動縮小；從試算表一次貼上整批，印成 A4 一頁九張附卡背，或一張一個檔 |
+| [遊戲標題畫面](https://tool-jx3.github.io/toolkit/tools/title-screen/) | 把劇本做成遊戲的樣子：標題選單、讀取進度、結局、遊戲結束四種畫面，視覺小說、奇幻、復古點陣、恐怖、未來五種風格；內建剪影背景或自己的圖，光點、雪、花瓣會飄，存成圖片或會動的 GIF、WebP、APNG |
+| [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | 角色去問神明、找算命師時按一下就有結果：擲筊（連續三次聖筊會幫忙數）、三枚銅錢起卦的六十四卦（變爻與之後的卦）、盧恩符文一到五顆；附給劇情用的白話意思，也能指定結果，做成圖給玩家看 |
+| [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | 喬團不用註冊：列出可以的日期與時段，傳一個連結給玩家勾可以、也許、不行，玩家把拿到的一段文字貼回群組，整段貼進來就算出哪天人最齊；可以標「少了他不開團」，畫成熱度表。沒有伺服器，資料只在那段文字裡 |
 
 <!-- tools:list:end -->
 
@@ -498,6 +517,24 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `sky-almanac` | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | [mourner/suncalc](https://github.com/mourner/suncalc) |
 | `npc-sketch` | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | （本站原創） |
 | `area-marker` | [範圍與狀態標記](https://tool-jx3.github.io/toolkit/tools/area-marker/) | （本站原創） |
+| `truth-puzzle` | [誰在說謊](https://tool-jx3.github.io/toolkit/tools/truth-puzzle/) | （本站原創） |
+| `hole-letter` | [挖洞密信](https://tool-jx3.github.io/toolkit/tools/hole-letter/) | （本站原創） |
+| `potion-puzzle` | [調藥推理](https://tool-jx3.github.io/toolkit/tools/potion-puzzle/) | （本站原創） |
+| `elevator-panel` | [電梯面板](https://tool-jx3.github.io/toolkit/tools/elevator-panel/) | （本站原創） |
+| `maze-walk` | [第一人稱迷宮](https://tool-jx3.github.io/toolkit/tools/maze-walk/) | （本站原創） |
+| `jug-puzzle` | [倒水謎題](https://tool-jx3.github.io/toolkit/tools/jug-puzzle/) | （本站原創） |
+| `ledger-prop` | [登記簿與借書卡](https://tool-jx3.github.io/toolkit/tools/ledger-prop/) | （本站原創） |
+| `rule-notice` | [規則怪談](https://tool-jx3.github.io/toolkit/tools/rule-notice/) | （本站原創） |
+| `menu-prop` | [菜單與價目表](https://tool-jx3.github.io/toolkit/tools/menu-prop/) | （本站原創） |
+| `mail-prop` | [明信片與電報](https://tool-jx3.github.io/toolkit/tools/mail-prop/) | （本站原創） |
+| `name-card` | [名片](https://tool-jx3.github.io/toolkit/tools/name-card/) | （本站原創） |
+| `playing-cards` | [撲克牌](https://tool-jx3.github.io/toolkit/tools/playing-cards/) | （本站原創） |
+| `scene-backdrop` | [剪影背景](https://tool-jx3.github.io/toolkit/tools/scene-backdrop/) | （本站原創） |
+| `footprint-trail` | [足跡](https://tool-jx3.github.io/toolkit/tools/footprint-trail/) | （本站原創） |
+| `item-card` | [道具與怪物卡](https://tool-jx3.github.io/toolkit/tools/item-card/) | [crobi/rpg-cards](https://github.com/crobi/rpg-cards) |
+| `title-screen` | [遊戲標題畫面](https://tool-jx3.github.io/toolkit/tools/title-screen/) | （本站原創） |
+| `divination` | [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | （本站原創） |
+| `time-poll` | [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | （本站原創） |
 
 <!-- tools:rewritten:end -->
 
