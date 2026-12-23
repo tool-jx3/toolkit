@@ -570,6 +570,7 @@ export const ICONS: Record<string, LucideIcon> = {
   /* 其他網站 */
   jizura: MicVocal,
   'fantasy-map': Earth,
+  'pixel-grove': Ghost,
   'prescript-pager': RadioReceiver,
   'coin-clash': CircleDollarSign,
   'anomaly-file': FileLock2,

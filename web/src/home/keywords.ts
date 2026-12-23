@@ -188,6 +188,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   jizura: '歌詞 mv pv 文字動畫 歌曲 影片',
   'fantasy-map': '大陸 世界觀 國家 azgaar 世界地圖 架空',
+  'pixel-grove':
+    '點陣圖 像素畫 像素風 素材 免費素材 圖示 icon 棋子 怪物 武器 角色 動物 食物 sprite sheet pixel art 8bit 16bit 復古 ドット絵 スプライト',
 
   /* 第九～十一批（2026-12-23） */
   'slide-puzzle': '華容道 車子 停車 推箱子 移動方塊 rush hour 密室 機關 解謎 倉庫番',
