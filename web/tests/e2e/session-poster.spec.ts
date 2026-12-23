@@ -81,7 +81,7 @@ test('放自己的圖：處理成那種風格，縮圖也換，可以放大與�
   expect(errors).toEqual([]);
 });
 
-test('三種尺寸、PNG、A4 的 PDF（F07、F08）', async ({ page }) => {
+test('三種尺寸、PNG、A4 的 PDF、SVG（F06～F08）', async ({ page }) => {
   const errors = await openTool(page, 'session-poster');
   await tab(page, '匯出');
   for (const [name, h] of [
@@ -99,6 +99,13 @@ test('三種尺寸、PNG、A4 的 PDF（F07、F08）', async ({ page }) => {
   }
   const pdf = await bytesOf(await download(page, () => page.getByTestId('poster-pdf').click()));
   expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
+  /* 有後製時沒有 SVG；換成沒附後製的風格就有 */
+  const svg = page.getByRole('radio', { name: 'SVG', exact: true });
+  await expect(svg).toHaveCount(0);
+  await tab(page, '風格');
+  await style(page, '青花').click();
+  await tab(page, '匯出');
+  await expect(svg).toBeVisible();
   expect(errors).toEqual([]);
 });
 

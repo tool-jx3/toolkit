@@ -702,7 +702,6 @@ export const SUBCULTURE: readonly PosterStyle[] = [
     ],
     treat: 'duo',
     ink: [0, 4],
-    polish: 'neon',
     draw: synth,
   },
   {

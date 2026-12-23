@@ -712,7 +712,6 @@ export const CLASSIC: readonly PosterStyle[] = [
     ],
     treat: 'plain',
     ink: [0, 1],
-    polish: 'film',
     draw: chiaroscuro,
   },
 ];
