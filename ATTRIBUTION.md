@@ -117,7 +117,17 @@
 [nna66475-tech](https://github.com/nna66475-tech) 與
 [11H](https://milk-tools.com/mulberry/about) 與
 [マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 與
-[Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 與
+[penguin-penpen-313](https://github.com/penguin-penpen-313) 與
+[gkurt](https://github.com/gkurt) 與
+[AventurineDream](https://github.com/AventurineDream) 與
+[Muur（whtspc64）](https://procgrafprot.vercel.app/wall) 與
+[narsixyz](https://github.com/narsixyz) 與
+[misosiru714](https://github.com/misosiru714) 與
+[立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/) 與
+[一幕。](https://sazano123.com/blog/89071.html) 與
+[johnpolacek](https://github.com/johnpolacek) 與
+[loktar00](https://github.com/loktar00) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -387,6 +397,16 @@
 | `holo-card` | 角色閃卡 | [マメーオフィス／推しトレカメーカー](https://mamead.mameoffice.com/games/oshi-card)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
 | `spell-book` | 翻開的魔法書 | [りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
 | `cute-frame` | 可愛相框 | [Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（可商用、不可重新散布；只參考題材與尺寸，圖案都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `bgm-maker` | 配樂產生器 | [penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)（かんたんBGMメーカー，MIT）；氣氛的方向另參考 [Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)（MIT） | —（新收錄，沒有舊版） |
+| `hand-writing` | 手寫動畫 | [gkurt/tegaki](https://github.com/gkurt/tegaki)（MIT）；筆順資料取自 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（Make Me a Hanzi，Arphic Public License，全文在 `web/src/core/strokes/ARPHICPL.txt`） | —（新收錄，沒有舊版） |
+| `stained-glass` | 彩繪玻璃 | [AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)（MIT） | —（新收錄，沒有舊版） |
+| `graffiti-wall` | 塗鴉牆 | [Muur](https://procgrafprot.vercel.app/wall)（whtspc64，沒有標示授權，只參考功能；畫法、字與圖案都自己做） | —（新收錄，沒有舊版） |
+| `glyph-anime` | 會動的字元畫 | [narsixyz/glyphcast](https://github.com/narsixyz/glyphcast)、[ASCII Motion](https://ascii.kushagraswami.com/)（都沒有標示授權，只參考功能；轉換與內建畫面都自己寫） | —（新收錄，沒有舊版） |
+| `chara-theater` | 角色檔案劇場 | [misosiru714/chara-theater](https://github.com/misosiru714/chara-theater)（沒有標示授權，只參考功能；畫面、範例角色與文字都自己做） | —（新收錄，沒有舊版） |
+| `hand-prop` | 立繪加手與道具 | [立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)（素材是作者的商品，沒有使用；手、道具與頭飾都是本站自己畫的向量圖，只參考「疊手與小物、用橡皮擦修掉超出的部分」這個用法） | —（新收錄，沒有舊版） |
+| `log-theater` | 日誌對話劇 | [一幕。](https://sazano123.com/blog/89071.html)、[rururu222/ccfolia-novel](https://github.com/rururu222/ccfolia-novel)、[nagamine-rgb/adv-maker](https://github.com/nagamine-rgb/adv-maker)（都沒有標示授權，只參考「日誌變成視覺小說式的回放」與「一行一個指令的台本」這兩個想法；程式、畫面、範例台本都自己寫） | —（新收錄，沒有舊版） |
+| `mini-room` | 微縮房間 | [johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)（MIT；參考「面向鏡頭的兩面牆收掉、轉動時自動換邊」「牆和地板露出切面、下面墊一塊底座」的做法與酒館、墓穴、鍊金室三間示範的擺設；改成整面牆升降，家具、花紋、燈光與範本都自己寫） | —（新收錄，沒有舊版） |
+| `voxel-walker` | 會轉身的像素小人 | [loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)（MIT；參考「把每個部位切成一片一片疊起來轉」「腳踩在地上、照走過的距離決定步伐、兩節骨頭算膝蓋」的做法；改成一顆一顆方塊投影並比較前後，角色的零件、動作、範本都自己寫） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -762,6 +782,12 @@
 起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [CLEAR RIVERS](https://www.behance.net/gallery/256230085/CLEAR-RIVERS-FUTURISTIC-FONT)：
 那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗厚、扁寬、轉角斜切」這個類型。
 同一個分頁的俐方體 11 號、縫合像素體是 SIL OFL 1.1，授權全文在 `web/src/core/fonts/files/`。
+
+## 刷痕體（TK Drybrush）：本站自己設計的粗筆刷英文字型
+
+字型選單「本站字型」裡的「刷痕體」（2026-12-23）是本站自己設計的粗筆刷英文字型，MIT 授權：每個字寫成幾筆的骨架（`web/scripts/site-font/brush-glyphs.ts`），刷毛、乾掉的條紋由程式產生（`brush.ts`）。
+起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [ACROSS BEFORE](https://www.behance.net/gallery/253224957/ACROSS-BEFORE-BRUSH-FREE-FONT)：
+那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗筆刷、往右斜、墨快乾掉」這個類型。
 
 ## 異形明朝（TK Igyou 1～3）
 

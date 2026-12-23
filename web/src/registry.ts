@@ -1849,7 +1849,7 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G8',
     status: 'live',
     inspiration: {
-      name: 'ぺんぐいん／かんたんBGMメーカー',
+      name: 'penguin-penpen-313/SimpleBGMMaker',
       url: 'https://github.com/penguin-penpen-313/SimpleBGMMaker',
     },
   },
@@ -1929,7 +1929,7 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G10',
     status: 'live',
     inspiration: {
-      name: 'three-isometric-cutaway。',
+      name: 'johnpolacek/three-isometric-cutaway',
       url: 'https://github.com/johnpolacek/three-isometric-cutaway',
     },
   },
@@ -1939,7 +1939,7 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G10',
     status: 'live',
     inspiration: {
-      name: 'sprite-stack-animation。',
+      name: 'loktar00/sprite-stack-animation',
       url: 'https://github.com/loktar00/sprite-stack-animation',
     },
   },
