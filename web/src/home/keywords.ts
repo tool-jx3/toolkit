@@ -198,5 +198,26 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'sky-almanac': '月相 滿月 新月 日出 日落 月亮 太陽 星象 天文 農曆 幾點天黑 moon',
   'npc-sketch': '路人 角色產生 隨機 npc 村民 店員 臨時角色 人設 名字 性格',
   'area-marker': '法術範圍 aoe 火球 半徑 扇形 狀態 中毒 倒地 buff token 圓圈 模板 格子',
+
+  /* 第十二～十四批（2026-12-23） */
+  'truth-puzzle': '真話 謊話 騎士 無賴 說謊者 邏輯 推理 犯人 證詞 兇手 解謎 knights knaves',
+  'hole-letter': '格柵密碼 卡爾達諾 cardan grille 藏頭 密碼 暗號 信件 挖孔 遮罩 解謎',
+  'potion-puzzle': '煉金術 藥水 魔藥 鍊金 混合 顏色 配方 推理 解謎 女巫 alchemy potion',
+  'elevator-panel': '電梯 樓層 按鈕 異世界 都市傳說 怪談 醫院 大樓 密室 機關 4樓',
+  'maze-walk': '迷宮 3d 地下城 走迷宮 dungeon maze 探索 逃脫 密室 小地圖 fps',
+  'jug-puzzle': '量水 水壺 水桶 終極警探 三公升 五公升 倒水 解謎 密室 機關 water jug',
+  'ledger-prop': '借書卡 圖書館 旅館 住宿 訪客 簽到 打卡 船客 名單 名冊 登記 帳本 線索',
+  'rule-notice': '規則類怪談 守則 須知 員工守則 夜班 注意事項 恐怖 都市傳說 告示 塗改',
+  'menu-prop': '菜單 menu 酒館 餐廳 咖啡 價目表 商店 裝備 價格 料理 酒單 旅店 食堂',
+  'mail-prop': '明信片 信封 郵票 郵戳 電報 postcard telegram 信件 旅行 寄件 地址 線索',
+  'name-card': '名片 business card 偵探 公司 記者 律師 聯絡方式 地址 訪客卡 調查員',
+  'playing-cards': '撲克 樸克 牌 手牌 賭場 賭博 梭哈 鬼牌 joker 黑傑克 21點 poker 發牌 牌組',
+  'scene-backdrop':
+    '背景 風景 山 森林 城市 海 天空 夜景 夕陽 免費素材 ccfolia 背景圖 landscape 場景',
+  'footprint-trail': '腳印 足跡 追蹤 腳步 鞋印 獸爪 蹄印 血腳印 拖行 雪地 沙地 地圖 線索',
+  'item-card': '道具卡 裝備卡 法術卡 怪物卡 卡片 物品 武器 魔法 數值 列印 item card spell',
+  'title-screen': '標題 開始畫面 主選單 存檔 讀檔 結局 end game over 遊戲 rpg galgame 黑畫面 片尾',
+  divination: '擲筊 博杯 易經 卜卦 占卜 算命 廟 神明 符文 盧恩 rune 銅錢 籤 聖筊',
+  'time-poll': '約時間 投票 時間調查 調整 日程 行程 喬時間 when2meet 調整さん 開團 跑團時間',
   'flat-avatar': '捏臉 大頭貼 頭貼 圓形頭像 q版 avatar maker picrew 星引擎 貼紙 棋子 立繪 角色產生',
 };

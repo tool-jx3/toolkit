@@ -42,6 +42,7 @@
 [mrkb-fvtt-modules](https://github.com/mrkb-fvtt-modules) 與
 [ggbb0711](https://github.com/ggbb0711) 與
 [SkyTNT](https://github.com/SkyTNT) 與
+[crobi](https://github.com/crobi) 與
 [TEXTSCENE](https://textscene.netlify.app/) 與
 [kozakdenys](https://github.com/kozakdenys) 與
 [sonata9x](https://github.com/sonata9x) 與
@@ -297,6 +298,24 @@
 | `sky-almanac` | 那一天的天空 | [mourner/suncalc](https://github.com/mourner/suncalc)（BSD-2-Clause） | —（新收錄，沒有舊版） |
 | `npc-sketch` | NPC 速寫 | （本站原創） | —（新收錄，沒有舊版） |
 | `area-marker` | 範圍與狀態標記 | （本站原創） | —（新收錄，沒有舊版） |
+| `truth-puzzle` | 誰在說謊 | （本站原創） | —（新收錄，沒有舊版） |
+| `hole-letter` | 挖洞密信 | （本站原創） | —（新收錄，沒有舊版） |
+| `potion-puzzle` | 調藥推理 | （本站原創） | —（新收錄，沒有舊版） |
+| `elevator-panel` | 電梯面板 | （本站原創） | —（新收錄，沒有舊版） |
+| `maze-walk` | 第一人稱迷宮 | （本站原創） | —（新收錄，沒有舊版） |
+| `jug-puzzle` | 倒水謎題 | （本站原創） | —（新收錄，沒有舊版） |
+| `ledger-prop` | 登記簿與借書卡 | （本站原創） | —（新收錄，沒有舊版） |
+| `rule-notice` | 規則怪談 | （本站原創） | —（新收錄，沒有舊版） |
+| `menu-prop` | 菜單與價目表 | （本站原創） | —（新收錄，沒有舊版） |
+| `mail-prop` | 明信片與電報 | （本站原創） | —（新收錄，沒有舊版） |
+| `name-card` | 名片 | （本站原創） | —（新收錄，沒有舊版） |
+| `playing-cards` | 撲克牌 | （本站原創） | —（新收錄，沒有舊版） |
+| `scene-backdrop` | 剪影背景 | （本站原創） | —（新收錄，沒有舊版） |
+| `footprint-trail` | 足跡 | （本站原創） | —（新收錄，沒有舊版） |
+| `item-card` | 道具與怪物卡 | [crobi/rpg-cards](https://github.com/crobi/rpg-cards)（程式 MIT、圖示 CC BY 3.0；只參考功能） | —（新收錄，沒有舊版） |
+| `title-screen` | 遊戲標題畫面 | （本站原創） | —（新收錄，沒有舊版） |
+| `divination` | 卜卦與擲筊 | （本站原創） | —（新收錄，沒有舊版） |
+| `time-poll` | 約團時段 | （本站原創） | —（新收錄，沒有舊版） |
 | `flat-avatar` | 扁平風頭像 | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（可自由使用、不可重新散布；只參考畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
@@ -488,6 +507,11 @@
 
 - `sky-almanac`：[mourner/suncalc](https://github.com/mourner/suncalc)（npm `suncalc` 2.1.4，BSD-2-Clause，授權全文在 `UPSTREAM_LICENSE`）。日出日落、月相與位置的天文公式用它的套件；城市與時區、天空的畫面、文字自己做。
 - `slide-puzzle`、`tile-lights`、`melody-puzzle`、`board-game`、`secret-letter`、`balance-puzzle`、`certificate`、`medical-file`、`browser-page`、`notice-sign`、`calendar-prop`、`book-cover`、`sound-board`、`weather-overlay`、`stain-maker`、`npc-sketch`、`area-marker`：本站自己的構想，沒有參考特定的原作；文字、圖案、音效與範例都是本站做的。
+
+第十二～十四批新工具（2026-12-23，使用者說「再找一些來做」）18 個，程式都用本站的共用元件寫：
+
+- `item-card`：[crobi/rpg-cards](https://github.com/crobi/rpg-cards)（程式 MIT、圖示 CC BY 3.0）。只參考功能：一種卡一個顏色、數值與可以打勾的格子、一頁印九張；程式、圖示、範例都沒有用，卡面自己畫。
+- `truth-puzzle`、`hole-letter`、`potion-puzzle`、`elevator-panel`、`maze-walk`、`jug-puzzle`、`ledger-prop`、`rule-notice`、`menu-prop`、`mail-prop`、`name-card`、`playing-cards`、`scene-backdrop`、`footprint-trail`、`title-screen`、`divination`、`time-poll`：本站自己的構想，沒有參考特定的原作；文字、圖案、謎題與範例都是本站做的。`divination` 的六十四卦次序與卦名是古籍，白話的意思與符文的說明是本站寫的。
 
 `flat-avatar`（扁平風頭像，2026-12-23，使用者貼了一則貼文說「可以加入繪製像是這類型頭像的功能嗎」）：畫風參考 [구르미 的「아스트랄 파티풍 스타트 포인트」](https://x.com/cloudy_1126/status/2135300561276727649)（9 張圖，作者寫明可以自由使用、不可重新散布）——沒有線稿的色塊、大眼睛與直的橢圓瞳孔、網點漸層、貼紙白邊、圓框。原作的圖沒有收進本站，也沒有照著描；所有零件、範例的人物與配色都是本站自己畫的，程式用本站的共用元件寫。
 
