@@ -1229,7 +1229,7 @@ export function App() {
             surface="plain"
             defaultBackground={{ kind: 'dark' }}
             /* 矮的螢幕把畫面縮小一點，時間表才看得到 */
-            maxViewportHeight="clamp(16rem, calc(100dvh - 27rem), 560px)"
+            maxViewportHeight="clamp(16rem, calc(100dvh - 29.5rem), 560px)"
           >
             <Handles d={d} boxAt={scene.boxAt} playback={playback} sel={sel} setSel={pick} />
           </PictureMotionStage>
