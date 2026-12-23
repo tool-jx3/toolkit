@@ -9,6 +9,7 @@ export {
   AIMED,
   defaultPopFx,
   LOOPS,
+  MARKED,
   type Mark,
   POP_GROUPS,
   POP_KINDS,
@@ -18,5 +19,6 @@ export {
   type PopGroup,
   type PopKind,
   popGroup,
+  popLoops,
   WIDE,
 } from './sheet';

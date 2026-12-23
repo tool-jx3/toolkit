@@ -6,7 +6,7 @@ import {
   defaultPopFx,
   defaultPopLook,
   drawPopFx,
-  LOOPS,
+  MARKED,
   POP_GROUPS,
   POP_LABEL,
   POP_SECONDS,
@@ -14,6 +14,7 @@ import {
   paintMarks,
   paintPopFx,
   popGroup,
+  popLoops,
   popShapeName,
   WIDE,
 } from '@/core/popfx';
@@ -42,6 +43,7 @@ import {
 import {
   type AnimeFxDoc,
   applyScene,
+  canOnce,
   fxOf,
   GLOSSES,
   initialDoc,
@@ -95,6 +97,63 @@ const STILL: Record<PopKind, number> = {
   drip: 0.2,
   boil: 0.75,
   slosh: 0.38,
+  vein: 0.07,
+  huff: 0.14,
+  sweat: 0.3,
+  spray: 0.15,
+  notice: 0.18,
+  bulb: 0.1,
+  zzz: 0.2,
+  snot: 0.68,
+  gloom: 0.2,
+  blush: 0.1,
+  silence: 0.7,
+  dizzy: 0.1,
+  tangle: 0.1,
+  tears: 0.2,
+  shock: 0.1,
+  glare: 0.1,
+  soul: 0.2,
+  bloom: 0.3,
+  glint: 0.32,
+  prism: 0.42,
+  compass: 0.4,
+  gleam: 0.46,
+  comet: 0.48,
+  twinkle: 0.2,
+  halo: 0.1,
+  bubbles: 0.3,
+  impact: 0.28,
+  comic: 0.4,
+  beams: 0.4,
+  shockwave: 0.36,
+  shatter: 0.5,
+  focus: 0.1,
+  speed: 0.3,
+  up: 0.3,
+  down: 0.3,
+  heal: 0.3,
+  levelup: 0.46,
+  guard: 0.42,
+  aura: 0.2,
+  gust: 0.2,
+  freeze: 0.5,
+  poison: 0.3,
+  strike: 0.2,
+  bind: 0.45,
+  eye: 0.45,
+  eyes: 0.3,
+  tentacle: 0.5,
+  rift: 0.55,
+  hypno: 0.1,
+  omen: 0.68,
+  creep: 0.2,
+  hands: 0.7,
+  bands: 0.26,
+  halftone: 0.24,
+  tiles: 0.24,
+  rounds: 0.26,
+  stamp: 0.2,
 };
 const THUMB = { width: 192, height: 120 };
 /** 小圖：深色底，內容照目前的圖案與顏色 */
@@ -172,7 +231,8 @@ function FxTab() {
     <div className="flex min-w-0 flex-col gap-4">
       <F.Seg
         label="種類"
-        hint="「圖案」是一顆一顆的；其他三種是會黏在一起、從裡面蝕空的手繪色塊。"
+        hint="「圖案」是一顆一顆的；「情緒」是放在角色頭上、臉旁邊的漫畫符號；「轉場」中間會蓋滿整個畫面；普普、軟煙、液體是會黏在一起的手繪色塊。"
+        columns={5}
         get={(v) => popGroup(v.kind)}
         set={setGroup}
         options={POP_GROUPS.map((g) => ({ value: g.id, label: g.label }))}
@@ -199,6 +259,13 @@ function FxTab() {
           frames={36}
           fps={15}
         />
+        {canOnce(kind) && (
+          <F.Switch
+            label="只播一次"
+            hint="彈出來、演完、再縮回去；不打開就一直循環。"
+            {...F.on('once')}
+          />
+        )}
         {AIMED.has(kind) && (
           <F.Slide label="方向" min={-180} max={180} unit="°" {...F.on('angle')} />
         )}
@@ -214,9 +281,15 @@ function FxTab() {
       </Section>
       <Section title="圖案" persistKey="anime-fx:mark">
         {group.id !== 'shape' && (
-          <F.Switch label="混入圖案" hint="在色塊之外，再撒一些小圖案。" {...F.on('mix')} />
+          <F.Switch
+            label="混入圖案"
+            hint={
+              kind === 'comic' ? '在爆炸框的中間放一個圖案或字。' : '在特效之外，再撒一些小圖案。'
+            }
+            {...F.on('mix')}
+          />
         )}
-        {(mix || group.id === 'shape') && (
+        {(mix || group.id === 'shape' || MARKED.has(kind)) && (
           <>
             <ThumbChoice<MarkId>
               aria-label="圖案"
@@ -319,6 +392,7 @@ function Colors() {
 }
 function LookTab() {
   const outlined = tool.use((d) => d.outlined);
+  const rim = tool.use((d) => d.rim);
   const shadow = tool.use((d) => d.shadow);
   const glow = tool.use((d) => d.glow);
   const layered = tool.use((d) => popGroup(d.kind) !== 'shape');
@@ -328,7 +402,7 @@ function LookTab() {
         <Colors />
         {layered && (
           <p className="m-0 text-muted text-xs">
-            色塊的上色：主色是最大的一塊，顏色 2 是第二層或陰影，顏色 3 是點綴。
+            主色是最大的一塊，顏色 2 是第二層或陰影，顏色 3 是點綴。
           </p>
         )}
         <F.Seg
@@ -345,7 +419,18 @@ function LookTab() {
           </>
         )}
       </Section>
-      <Section title="影子與光暈" persistKey="anime-fx:depth">
+      <Section title="白邊、影子與光暈" persistKey="anime-fx:depth">
+        <F.Switch
+          label="貼紙白邊"
+          hint="整個特效外面包一圈，放在什麼背景上都看得清楚。"
+          {...F.on('rim')}
+        />
+        {rim && (
+          <>
+            <F.Color label="白邊的顏色" {...F.on('rimColor')} />
+            <F.Slide label="白邊的粗細" min={30} max={300} unit="%" {...F.on('rimWidth')} />
+          </>
+        )}
         <F.Switch label="影子" hint="往右下偏的一層平塗影子。" {...F.on('shadow')} />
         {shadow && (
           <>
@@ -441,7 +526,7 @@ export function App() {
       width: d.width,
       height: d.height,
       duration: fx.seconds,
-      loop: LOOPS.has(d.kind),
+      loop: popLoops(fx),
       frame: () => NO_FRAME,
       render: (ctx, t) => paintPopFx(ctx, fx, look, stepped(t, d.steps)),
     };

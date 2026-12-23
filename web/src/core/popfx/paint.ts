@@ -18,6 +18,10 @@ export interface PopLook {
   outlineWidth: number;
   /** shape 是 null 時畫的字（可以是表情符號） */
   text: string;
+  /** 貼紙白邊：整個特效外面再包一圈；null＝不要 */
+  rim: string | null;
+  /** 白邊的粗細（%，100＝短邊的 1.4%） */
+  rimWidth: number;
   /** 平塗的影子（往右下偏）；null＝不要 */
   shadow: string | null;
   /** 影子偏多遠（%，100＝短邊的 2%） */
@@ -33,6 +37,8 @@ export const defaultPopLook = (): PopLook => ({
   outline: null,
   outlineWidth: 100,
   text: '',
+  rim: null,
+  rimWidth: 100,
   shadow: null,
   shadowFar: 100,
   glow: null,
@@ -95,6 +101,18 @@ const traceGoo = (ctx: Ctx, loops: readonly (readonly Pt[])[]) => {
   }
 };
 
+/** 平塗的圖形：直的邊 */
+const traceFlat = (ctx: Ctx, loops: readonly (readonly Pt[])[]) => {
+  ctx.beginPath();
+  for (const l of loops) {
+    for (const [i, [x, y]] of l.entries()) {
+      if (i) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    }
+    ctx.closePath();
+  }
+};
+
 /** 畫一格到已經清空、自己的一層上 */
 export function paintMarks(ctx: Ctx, marks: readonly Mark[], fx: PopFx, look: PopLook): void {
   const unit = Math.min(fx.width, fx.height) * fx.scale;
@@ -116,7 +134,10 @@ export function paintMarks(ctx: Ctx, marks: readonly Mark[], fx: PopFx, look: Po
         ctx.restore();
         continue;
       }
-      traceGoo(ctx, m.loops);
+      if (m.sharp) traceFlat(ctx, m.loops);
+      else traceGoo(ctx, m.loops);
+      ctx.lineJoin = m.sharp ? 'miter' : 'round';
+      ctx.miterLimit = 3;
       if (plain && m.part !== 'base') {
         ctx.globalCompositeOperation = 'destination-out';
         ctx.lineWidth = unit * 0.012 + line * 2;
@@ -129,7 +150,7 @@ export function paintMarks(ctx: Ctx, marks: readonly Mark[], fx: PopFx, look: Po
         ctx.stroke();
       }
       ctx.fillStyle = colors[m.ink % colors.length]!;
-      ctx.fill('evenodd');
+      ctx.fill(m.sharp === 'solid' ? 'nonzero' : 'evenodd');
       ctx.restore();
       continue;
     }
@@ -221,8 +242,27 @@ const zoom = (ctx: Ctx) => {
 };
 /** 畫在自己空白的一層；有影子或光暈時先畫好一張再加上去 */
 export function paintPopFx(ctx: Ctx, fx: PopFx, look: PopLook, t: number): void {
-  if (look.shadow || look.glow) drawPopFx(ctx, fx, look, t);
+  if (look.shadow || look.glow || look.rim) drawPopFx(ctx, fx, look, t);
   else paintMarks(ctx, popMarks(fx, t), fx, look);
+}
+/** 在一層的外面包一圈同色的邊：把剪影往四周各印一次，墊在下面 */
+function rimmed(layer: ReturnType<typeof makeCanvas>, own: Ctx, color: string, w: number): void {
+  const flat = makeCanvas(layer.width, layer.height);
+  const c = flat.getContext('2d') as Ctx | null;
+  if (!c || w <= 0) return;
+  c.drawImage(layer, 0, 0);
+  c.globalCompositeOperation = 'source-in';
+  c.fillStyle = color;
+  c.fillRect(0, 0, flat.width, flat.height);
+  own.save();
+  own.setTransform(1, 0, 0, 1, 0, 0);
+  own.globalCompositeOperation = 'destination-over';
+  const n = Math.min(40, Math.max(12, Math.ceil(w * 2.4)));
+  for (let i = 0; i < n; i++) {
+    const a = (Math.PI * 2 * i) / n;
+    own.drawImage(flat, Math.cos(a) * w, Math.sin(a) * w);
+  }
+  own.restore();
 }
 /** 疊到已經有東西的畫布上（照目前的縮放畫一層再貼上，不會挖到底下的圖） */
 export function drawPopFx(ctx: Ctx, fx: PopFx, look: PopLook, t: number): void {
@@ -232,9 +272,10 @@ export function drawPopFx(ctx: Ctx, fx: PopFx, look: PopLook, t: number): void {
   if (!own) return;
   own.scale(k, k);
   paintMarks(own, popMarks(fx, t), fx, look);
-  const put = () => ctx.drawImage(layer, 0, 0, layer.width / k, layer.height / k);
   /* 影子的距離與模糊不吃畫布的縮放，要自己乘 */
   const unit = Math.min(fx.width, fx.height) * fx.scale * k;
+  if (look.rim) rimmed(layer, own, look.rim, (unit * 0.014 * look.rimWidth) / 100);
+  const put = () => ctx.drawImage(layer, 0, 0, layer.width / k, layer.height / k);
   ctx.save();
   if (look.glow) {
     ctx.shadowColor = look.glow;
