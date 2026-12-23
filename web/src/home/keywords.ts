@@ -152,7 +152,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'instrument-screen': '心電圖 雷達 聲納 示波器 監視器 儀表 科幻 醫院 hud',
   'music-frame': '播放器 歌曲 音樂 主題曲 專輯 正在播放 spotify 音波 視覺化',
   'vhs-frame': '復古 錄影帶 vhs 老電視 雜訊 故障 glitch crt 監視器 偽紀錄片',
-  'video-anim': '影片轉gif 轉檔 mp4 動圖 剪片 影片',
+  'video-anim': '影片轉gif 轉檔 mp4 動圖 剪片 影片 推特 twitter x 下載gif 存gif',
   'voice-fx': '變聲 錄音 電話音 語音 留言 音效 恐怖 廣播 機器人聲',
 
   '5e-calc': 'dnd d&d 龍與地下城 遭遇 怪物 cr xp 經驗值 dm',
