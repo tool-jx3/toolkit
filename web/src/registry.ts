@@ -1652,6 +1652,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'novel-book',
+    name: '小說本排版',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: 'ビブリオPDF', url: 'https://10to.sub.jp/tool/biblio/' },
+  },
+  {
     id: 'image-motion',
     name: '圖片動態產生器',
     group: 'G2',

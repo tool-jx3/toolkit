@@ -75,7 +75,7 @@ const { undo, redo, canUndo, canRedo } = useUndoRedo(useSettings);
 
 | 元件（引用） | 主要 props | 說明 |
 |---|---|---|
-| `DocToolShell`（`@/ui/DocToolShell`） | `tool`（`createDocTool` 做的）、`settings`、`preview`、`usage`、`shortcuts?`、`headerActions?`、`getFiles?`／`beforeLoad?`（專案檔附的圖或音檔）、`onReset?` | 包好復原／重做、自動儲存失敗的提醒、專案選單（存檔、開啟、重設）、快捷鍵表、使用說明。 |
+| `DocToolShell`（`@/ui/DocToolShell`） | `tool`（`createDocTool` 做的）、`settings`、`preview`、`usage`、`shortcuts?`、`headerActions?`、`getFiles?`／`beforeLoad?`（專案檔附的圖或音檔）、`onReset?`、`settingsResize?`（2026-12-23：設定欄可以拖寬，轉給 `ToolShell`） | 包好復原／重做、自動儲存失敗的提醒、專案選單（存檔、開啟、重設）、快捷鍵表、使用說明。 |
 | `PictureStage`（同上） | `picture`、`label`、`children?`（疊在圖上的操作層，座標是圖的原始尺寸）、`testId?`、`finish?`（畫好之後的像素加工）、其他同 `Stage` | 把一張向量圖畫到 canvas 預覽。有 `finish` 時預覽的倍率最多 1。操作層通常是一個 `viewBox` 同圖尺寸的 SVG。 |
 | `PictureExport`（同上） | `current: { name, picture, finish? }`（有 `finish` 就沒有 SVG）、`bundle?: { label, name, build() }`、`disabled?`（不能匯出的原因）、`children?` | PNG／JPEG／WebP／SVG 與倍率；`bundle` 是整組打包成 ZIP，按下時才算。 |
 | `createDocFields(tool)`（`@/ui/docFields`） | 回傳 `Text`、`Slide`、`Num`、`Switch`、`Color`、`Pick`（下拉）、`Seg`（分段）與 `on('key')` | 綁好 `get`／`set` 的欄位：拖曳、打字中即時套用，放開或離開才記一步。第一層的欄位寫 `<F.Text label="標題" {...F.on('title')} />`，巢狀的自己給 `get`、`set`。 |
