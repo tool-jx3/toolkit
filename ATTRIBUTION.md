@@ -335,6 +335,7 @@
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
 | `anime-title` | 動畫標題卡 | （本站原創） | —（新收錄，沒有舊版） |
 | `finisher` | 必殺技演出 | （本站原創） | —（新收錄，沒有舊版） |
+| `sakuga-fx` | 作畫特效 | [852wa／koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0） | —（新收錄，沒有舊版） |
 | `mascot-maker` | 契約吉祥物 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-wand` | 魔杖與變身道具 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-outfit` | 魔法少女服裝 | （本站原創） | —（新收錄，沒有舊版） |
@@ -562,6 +563,8 @@
 
 - `henshin`、`magic-gem`、`magical-girl`、`witch-barrier`、`witch-file`、`anime-title`：本站自己的構想，沒有參考特定的原作；人物、魔女、剪紙、文字與範例都是本站做的，沒有使用任何作品的角色或圖片。`witch-barrier`、`witch-file`、`anime-title` 會寫魔女文字，字形的設計出自《魔法少女小圓》，說明同上面的 `glyph-maker`。
 - 第二批（同一天，使用者說「都做」）`finisher`、`mascot-maker`、`magic-wand`、`magic-outfit`、`loop-timeline`、`toy-box`：一樣是本站自己的構想與圖案，沒有使用任何作品的角色、圖片或商標。
+
+`sakuga-fx`（作畫特效，2026-12-23，使用者貼了一則[介紹的貼文](https://x.com/i/status/2135360959011237997)說「還有這個」）：[852wa（852話）的 koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0，著作權 2026 852wa；授權全文與 NOTICE 在 `web/src/tools/sakuga-fx/UPSTREAM_LICENSE`）。20 種特效與 6 種場面轉換的畫法、著色的算法、動作的組合、配色與演出的時間安排都參考這個原作，用 TypeScript 重新寫過、改成本站的結構（`web/src/core/sakugafx`），名稱與說明翻成繁體中文；介面、精靈圖、兩個場景的預覽與存檔是本站做的。原作者說明用它做出來的圖與影片不受這份授權限制，可以自由使用。原作的示範影片沒有收進本站。
 
 《Limbus Company》相關的一批（2026-12-23，使用者問有什麼相關的工具可以加入，看過建議後說「都要」）。本站不是 Project Moon 的官方工具；沒有使用遊戲的圖片、標誌、字型、聲音與文字，也不附遊戲資料：
 
