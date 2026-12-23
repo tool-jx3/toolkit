@@ -165,7 +165,7 @@ export function App() {
   const star = sel?.startsWith('star:') ? Number(sel.slice(5)) : null;
   return (
     /* 手機桌布很長，預覽高一點 */
-    <div className="contents xl:[--stage-max-h:calc(100dvh-13rem)]">
+    <div className="contents xl:[--stage-max-h:calc(100dvh-16.5rem)]">
       <PictureToolShell
         tool={tool}
         id="toile"
