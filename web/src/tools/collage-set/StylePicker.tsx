@@ -128,6 +128,7 @@ const ADD: readonly { id: string; label: string; kinds: readonly Kind[] }[] = [
   { id: 'frame', label: '框與角色', kinds: ['screen', 'panels', 'person'] },
   { id: 'type', label: '字', kinds: ['title', 'text'] },
   { id: 'hud', label: '小裝飾', kinds: ['hud', 'emblem', 'net'] },
+  { id: 'prop', label: '立體小物', kinds: ['prop'] },
   { id: 'shape', label: '圖形', kinds: ['shape'] },
   { id: 'air', label: '天氣與光', kinds: ['fall', 'smoke', 'wash'] },
 ];

@@ -382,6 +382,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('sedn14636361/trpg-scenario-editor'),
   },
   {
+    id: 'rulebook-page',
+    name: '規則書職業頁',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'redscardog／ネクロニカ同人誌的職業頁',
+      url: 'https://x.com/red87505775/status/2135656451796603271',
+    },
+  },
+  {
     id: 'session-log',
     name: '跑團紀錄簿',
     group: 'G6',

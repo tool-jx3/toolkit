@@ -26,6 +26,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決 閃電 雷 撕紙',
   'loading-maker':
     'loading 載入 等待畫面 進度條 讀取中 載入圖示 轉圈 spinner loader 骨架畫面 skeleton 骰子',
+  'rulebook-page':
+    '規則書 職業 流派 種族 技能表 技能 特技 自創職業 房規 擴充 同人誌 排版 手冊 圖鑑 印刷 出血 pdf ネクロニカ ポジション クラス スキル ルールブック サプリ class sourcebook homebrew rulebook',
   'motion-layers':
     '動態圖形 motion graphics 圖層 時間軸 時間表 關鍵影格 keyframe after effects ae lottie 動畫 標題 片頭 字卡 變形 morph 描線 流光 玻璃 液態 極光 霓虹 大成功 警告 倒數 雷達 魔法陣 apng gif webp 透明',
   'scene-transition': '轉場 過場 換場 淡入 淡出 fade transition 過渡',
@@ -243,7 +245,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'footprint-trail': '腳印 足跡 追蹤 腳步 鞋印 獸爪 蹄印 血腳印 拖行 雪地 沙地 地圖 線索',
   'item-card': '道具卡 裝備卡 法術卡 怪物卡 卡片 物品 武器 魔法 數值 列印 item card spell',
   'collage-set':
-    '맵시트 맵세팅 地圖組 場景組 場景設定 房間 裝飾 拼貼 collage 美編 排版 黑白 和風 霓虹 賽博龐克 hud 哥德 蕾絲 深海 占星 團務卡 立繪框 角色框 判定 大成功 大失敗 切入 cutin 前景 背景 下雪 煙霧 素材 ココフォリア',
+    '맵시트 맵세팅 地圖組 場景組 場景設定 房間 裝飾 拼貼 collage 美編 排版 黑白 和風 霓虹 賽博龐克 hud 哥德 蕾絲 深海 占星 愛心 氣球 全像 雷射 光碟 票券 緞帶 膠囊 燒瓶 氣球字 剪貼字 超寬 橫長 團務卡 立繪框 角色框 判定 大成功 大失敗 切入 cutin 前景 背景 下雪 煙霧 素材 ココフォリア',
   'title-screen': '標題 開始畫面 主選單 存檔 讀檔 結局 end game over 遊戲 rpg galgame 黑畫面 片尾',
   divination: '擲筊 博杯 易經 卜卦 占卜 算命 廟 神明 符文 盧恩 rune 銅錢 籤 聖筊',
   'time-poll': '約時間 投票 時間調查 調整 日程 行程 喬時間 when2meet 調整さん 開團 跑團時間',
