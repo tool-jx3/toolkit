@@ -96,6 +96,7 @@
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
+[書島 BookIsle](https://book-isle.com/) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
 [SyxP](https://github.com/SyxP) 與
 [RoRoCrate](https://github.com/RoRoCrate) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
@@ -321,6 +322,7 @@
 | `divination` | 卜卦與擲筊 | （本站原創） | —（新收錄，沒有舊版） |
 | `time-poll` | 約團時段 | （本站原創） | —（新收錄，沒有舊版） |
 | `flat-avatar` | 扁平風頭像 | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（可自由使用、不可重新散布；只參考畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `book-shelf` | 跑團藏書 | [書島 BookIsle](https://book-isle.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `prescript-pager` | 指令呼叫器 | [Kritzkingvoid/Prescripts](https://github.com/Kritzkingvoid/Prescripts)（未授權；只參考功能，指令、圖與聲音本站自己做） | —（新收錄，沒有舊版） |
 | `coin-clash` | 硬幣拼點 | [SyxP/LimComClashCalc](https://github.com/SyxP/LimComClashCalc)（MIT）、[dhnam/limbusclashcalc_web](https://github.com/dhnam/limbusclashcalc_web)（程式 Unlicense；圖不沿用） | —（新收錄，沒有舊版） |
 | `anomaly-file` | 收容檔案 | （本站原創） | —（新收錄，沒有舊版） |
@@ -525,6 +527,8 @@
 - `truth-puzzle`、`hole-letter`、`potion-puzzle`、`elevator-panel`、`maze-walk`、`jug-puzzle`、`ledger-prop`、`rule-notice`、`menu-prop`、`mail-prop`、`name-card`、`playing-cards`、`scene-backdrop`、`footprint-trail`、`title-screen`、`divination`、`time-poll`：本站自己的構想，沒有參考特定的原作；文字、圖案、謎題與範例都是本站做的。`divination` 的六十四卦次序與卦名是古籍，白話的意思與符文的說明是本站寫的。
 
 `flat-avatar`（扁平風頭像，2026-12-23，使用者貼了一則貼文說「可以加入繪製像是這類型頭像的功能嗎」）：畫風參考 [구르미 的「아스트랄 파티풍 스타트 포인트」](https://x.com/cloudy_1126/status/2135300561276727649)（9 張圖，作者寫明可以自由使用、不可重新散布）——沒有線稿的色塊、大眼睛與直的橢圓瞳孔、網點漸層、貼紙白邊、圓框。原作的圖沒有收進本站，也沒有照著描；所有零件、範例的人物與配色都是本站自己畫的，程式用本站的共用元件寫。
+
+`book-shelf`（跑團藏書，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[書島 BookIsle](https://book-isle.com/)（snowzai）沒有授權條款，只參考 about 頁列的功能（買書前查重複、多個平台放在一起、系列缺集、掃條碼、待購清單、分享書單），沒有看它的程式，介面、文字與範例都是本站做的。用 ISBN 查書名時由瀏覽器直接問 [Open Library](https://openlibrary.org/developers/api)（Internet Archive）；查館藏是連到[全國圖書書目資訊網](https://nbinet.ncl.edu.tw/)。條碼的讀法照 EAN-13 的公開規格自己寫。
 
 《Limbus Company》相關的一批（2026-12-23，使用者問有什麼相關的工具可以加入，看過建議後說「都要」）。本站不是 Project Moon 的官方工具；沒有使用遊戲的圖片、標誌、字型、聲音與文字，也不附遊戲資料：
 

@@ -349,4 +349,5 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | glyph-maker | 魔女文字再加樂譜體、拉丁體（使用者 2026-12-23「都要」）；作品裡缺的字用古體的 | ✅ |
 | pdf-reader、共用層（pdf） | 新工具「PDF 分欄閱讀器」（使用者 2026-12-23 要求；參考 shiki365/pdf-column-reader，MIT）；`core/pdf` 的 `PdfClient` 加 `text()`，`open()` 多回傳 `copyAllowed` | ✅ |
 | flat-avatar | 新工具：扁平風頭像（使用者 2026-12-23 貼了一則貼文，要能畫那一類的頭像）；G3，選零件組成圓框的大頭貼 | ✅ |
+| book-shelf、共用層（core/barcode） | 新工具「跑團藏書」（使用者 2026-12-23 指定書島 BookIsle）：查有沒有買過、ISBN 查書名、掃條碼、整套與試算表、缺集、想買、借出、分享書單、書架圖；Google Drive 同步、頁內館藏、書名搜尋不做（規格第 1 節） | ✅ |
 | rpg-screenshot | 對話演出（使用者 2026-12-23「都要」）：左右中間的立繪、說話的人亮起來其他人變暗、劇本整段貼上一行變一頁（F74～F77）；沒有放立繪時輸出和以前逐像素相同 | ✅ |

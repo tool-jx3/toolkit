@@ -95,9 +95,10 @@
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
+[書島 BookIsle](https://book-isle.com/) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
 [SyxP](https://github.com/SyxP) 與
-[RoRoCrate](https://github.com/RoRoCrate) 等人製作的網頁小工具與開源專案為靈感來源的 201 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、收容檔案、分岔路線圖由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[RoRoCrate](https://github.com/RoRoCrate) 等人製作的網頁小工具與開源專案為靈感來源的 202 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、收容檔案、分岔路線圖由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -304,6 +305,7 @@
 | [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | 角色去問神明、找算命師時按一下就有結果：擲筊（連續三次聖筊會幫忙數）、三枚銅錢起卦的六十四卦（變爻與之後的卦）、盧恩符文一到五顆；附給劇情用的白話意思，也能指定結果，做成圖給玩家看 |
 | [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | 喬團不用註冊：列出可以的日期與時段，傳一個連結給玩家勾可以、也許、不行，玩家把拿到的一段文字貼回群組，整段貼進來就算出哪天人最齊；可以標「少了他不開團」，畫成熱度表。沒有伺服器，資料只在那段文字裡 |
 | [扁平風頭像](https://tool-jx3.github.io/toolkit/tools/flat-avatar/) | 選零件組成一張沒有線稿的扁平風圓形頭像：大眼睛、網點漸層、貼紙白邊；臉、眼睛、嘴、瀏海、後髮、帽子、獸耳、眼鏡、衣服、手勢加起來一百多種，12 組配色、每個顏色都能改，可以拖曳構圖、放貼圖與自己的圖、隨機抽，存成透明的 PNG 或 SVG |
+| [跑團藏書](https://tool-jx3.github.io/toolkit/tools/book-shelf/) | 規則書、擴充、劇本與小說漫畫的書架：打書名或 ISBN 就知道有沒有買過、買在哪裡，用鏡頭掃條碼一本接一本加，也能一次加整套或貼上試算表；列出系列缺哪幾集、想買的清單、借給誰、買了兩次的；篩選好的書單可以用連結分享（不含價格與備註），匯出書架圖與 CSV |
 | [指令呼叫器](https://tool-jx3.github.io/toolkit/tools/prescript-pager/) | 一台會收到指令的呼叫器：嗶一聲，螢幕上的亂碼一個字一個字變成指令，玩家照做後按「完成」或「違背」，記下各幾次；四種機身、四種亂碼、可以限時，想不到寫什麼就抽一則。存成動畫（GIF／WebP／APNG）放進 CCFOLIA，或匯出玩家真的能按的 HTML |
 | [硬幣拼點](https://tool-jx3.github.io/toolkit/tools/coin-clash/) | 兩邊用硬幣拼點：填基礎威力、硬幣威力（加、減、乘）、數量與理智，算出精確的勝率、剩幾枚硬幣與平均傷害；硬幣一枚一枚翻、輸的那枚碎掉的動畫可以存成 GIF，也能把每一回合寫成文字貼進聊天。技能可以直接從技能卡產生器帶過來 |
 | [收容檔案](https://tool-jx3.github.io/toolkit/tools/anomaly-file/) | 收容機構的怪物檔案：編號、五級危險程度、外觀、處置方式與觀察紀錄，每一段設第幾階才看得到，還沒解開的塗黑；玩家調查到了就輸入密碼解開下一階（內容真的加密，看原始碼也看不到），也能一階一張圖發下去 |
@@ -312,7 +314,7 @@
 
 <!-- tools:list:end -->
 
-所有工具都在瀏覽器本機執行，不會上傳你建立的任何內容。字型從 Google Fonts 載入；用到 AI 模型的工具（立繪去背、2.5D 動態立繪的臉部追蹤）第一次使用時才下載模型，存在瀏覽器裡。
+所有工具都在瀏覽器本機執行，不會上傳你建立的任何內容；只有「跑團藏書」用 ISBN 查書名時會把那組 ISBN 送到 Open Library。字型從 Google Fonts 載入；用到 AI 模型的工具（立繪去背、2.5D 動態立繪的臉部追蹤）第一次使用時才下載模型，存在瀏覽器裡。
 
 ## 本機執行
 
@@ -547,6 +549,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `divination` | [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | （本站原創） |
 | `time-poll` | [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | （本站原創） |
 | `flat-avatar` | [扁平風頭像](https://tool-jx3.github.io/toolkit/tools/flat-avatar/) | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（只參考畫風） |
+| `book-shelf` | [跑團藏書](https://tool-jx3.github.io/toolkit/tools/book-shelf/) | [書島 BookIsle](https://book-isle.com/) |
 | `prescript-pager` | [指令呼叫器](https://tool-jx3.github.io/toolkit/tools/prescript-pager/) | [Kritzkingvoid/Prescripts](https://github.com/Kritzkingvoid/Prescripts) |
 | `coin-clash` | [硬幣拼點](https://tool-jx3.github.io/toolkit/tools/coin-clash/) | [SyxP/LimComClashCalc](https://github.com/SyxP/LimComClashCalc) |
 | `anomaly-file` | [收容檔案](https://tool-jx3.github.io/toolkit/tools/anomaly-file/) | （本站原創） |
