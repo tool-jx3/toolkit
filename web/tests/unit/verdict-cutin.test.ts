@@ -186,12 +186,14 @@ describe('畫面', () => {
     }
   });
   it('匯出一次比一次小', () => {
-    for (const canvas of ['square', 'large', 'wide', 'banner'] as const) {
-      const t = triesFor({ ...base(), canvas });
-      for (let i = 1; i < t.length; i++) {
-        expect(t[i]!.scale).toBeLessThanOrEqual(t[i - 1]!.scale);
-        expect(t[i]!.fps).toBeLessThanOrEqual(t[i - 1]!.fps);
+    for (const canvas of ['square', 'large', 'wide', 'banner'] as const)
+      for (const format of ['apng', 'webp', 'gif'] as const) {
+        const t = triesFor({ ...base(), canvas }, format);
+        for (let i = 1; i < t.length; i++) {
+          expect(t[i]!.scale).toBeLessThanOrEqual(t[i - 1]!.scale);
+          /* 縮小之後可以把影格率調回來 */
+          if (t[i]!.scale === t[i - 1]!.scale) expect(t[i]!.fps).toBeLessThanOrEqual(t[i - 1]!.fps);
+        }
       }
-    }
   });
 });

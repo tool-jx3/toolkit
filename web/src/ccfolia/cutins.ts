@@ -11,13 +11,33 @@ import { EXPORT_TARGETS } from './targets';
 export type CutinFormat = 'webp' | 'apng' | 'gif';
 export const CUTIN_MAX_BYTES = EXPORT_TARGETS['ccfolia-cutin'].maxBytes;
 
-/** 一種試法：倍率、影格率、WebP 品質（預設 0.82）、APNG 色數（預設 256） */
+/**
+ * 一種試法：倍率、影格率、WebP 品質（預設 0.82）、APNG 色數（預設 256）、WebP 透明度分成幾階（不給＝不動）。
+ * WebP 的透明度是無損的，光暈、半透明多的畫面有一大半的容量花在這裡；分成 16 階左右看不太出來，但小很多。
+ */
 export interface CutinTry {
   scale: number;
   fps: number;
   quality?: number;
   colors?: number;
+  alpha?: number;
 }
+/** 畫完把透明度收成 levels 階 */
+const thinAlpha = (source: AnimationSource, levels: number): AnimationSource => {
+  const to = Uint8ClampedArray.from({ length: 256 }, (_, a) =>
+    Math.round((Math.round((a / 255) * levels) * 255) / levels),
+  );
+  return {
+    ...source,
+    render: async (ctx, t) => {
+      await source.render(ctx, t);
+      const { width, height } = ctx.canvas;
+      const image = ctx.getImageData(0, 0, width, height);
+      for (let i = 3; i < image.data.length; i += 4) image.data[i] = to[image.data[i]!]!;
+      ctx.putImageData(image, 0, 0);
+    },
+  };
+};
 export interface CutinFile {
   title: string;
   blob: Blob;
@@ -39,8 +59,14 @@ export async function fitCutin(
   },
 ): Promise<CutinFile> {
   let best: CutinFile | null = null;
-  for (const t of o.tries) {
-    const r = await exportAnimation(source, {
+  let before: { work: number; bytes: number } | null = null;
+  for (const [i, t] of o.tries.entries()) {
+    /* 差太多的試法不必真的做：照像素與格數算，就算再打六折也還是太大 */
+    const work = t.scale ** 2 * t.fps;
+    const guess = before ? (before.bytes * work * 0.6) / before.work : 0;
+    if (guess > CUTIN_MAX_BYTES && i < o.tries.length - 1) continue;
+    const thin = o.format === 'webp' && t.alpha ? thinAlpha(source, t.alpha) : source;
+    const r = await exportAnimation(thin, {
       format: o.format,
       fps: t.fps,
       scale: t.scale,
@@ -59,6 +85,7 @@ export async function fitCutin(
       height: r.height,
       fits: r.blob.size <= CUTIN_MAX_BYTES,
     };
+    before = { work, bytes: r.blob.size };
     if (!best || file.blob.size < best.blob.size) best = file;
     if (file.fits) break;
   }

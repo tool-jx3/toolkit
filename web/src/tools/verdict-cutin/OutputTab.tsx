@@ -43,7 +43,7 @@ async function prepare(d: CutinDoc): Promise<Bitmaps> {
 
 export function OutputTab({ clip, playback }: { clip: PictureClip; playback: Playback }) {
   const webp = useWebpSupport();
-  const [chosen, setFormat] = useState<CutinFormat>('webp');
+  const [chosen, setFormat] = useState<CutinFormat>('apng');
   const format: CutinFormat = chosen === 'webp' && !webp ? 'apng' : chosen;
   const count = tool.use((d) => d.verdicts.length);
   const sheet = tool.use((d) => d.sheet);
@@ -76,13 +76,16 @@ export function OutputTab({ clip, playback }: { clip: PictureClip; playback: Pla
           {...F.on('canvas')}
           options={SIZE_IDS.map((value) => ({ value, label: SIZE_LABEL[value] }))}
         />
-        <Field label="格式" hint="WebP 最小；GIF 的半透明會變硬邊。">
+        <Field
+          label="格式"
+          hint="APNG 動得比較順；WebP 顏色比較細；GIF 的半透明會變硬邊，也縮得比較小。"
+        >
           <Segmented<CutinFormat>
             value={format}
             onValueChange={setFormat}
             options={[
-              { value: 'webp', label: 'WebP', disabled: !webp },
               { value: 'apng', label: 'APNG' },
+              { value: 'webp', label: 'WebP', disabled: !webp },
               { value: 'gif', label: 'GIF' },
             ]}
           />
@@ -124,10 +127,10 @@ export function OutputTab({ clip, playback }: { clip: PictureClip; playback: Pla
           clip={clip}
           name={`${title}-${sheet ? '全部' : word || '判定'}`}
           playback={playback}
-          format="webp"
-          fps={20}
+          format="apng"
+          fps={15}
           plays={sheet ? 0 : 1}
-          colorOptions={[256, 128, 64, 0]}
+          colorOptions={[128, 256, 64, 0]}
           webpQuality={0.82}
           scaleOptions={[0.5, 0.75, 1, 1.5, 2]}
           sequence

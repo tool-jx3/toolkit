@@ -148,6 +148,7 @@ test('整套 ZIP：每種一張、播一次、都在 1 MB 以下', async ({ page
   const errors = await openTool(page, 'verdict-cutin');
   await quick(page);
   await tab(page, '匯出');
+  await radio(page, 'WebP').first().click();
   const { name, files } = await zipOf(page, 'verdict-set');
   expect(name).toMatch(/-判定\.zip$/);
   expect(Object.keys(files)).toEqual([
@@ -177,7 +178,12 @@ test('房間 ZIP：只有切入，名稱照選的方式', async ({ page }) => {
   expect(data.entities.room).toEqual({});
   const cuts = Object.values(data.entities.effects) as { name: string; imageUrl: string }[];
   expect(cuts.map((c) => c.name)).toEqual(['@理智守住', '@理智動搖', '@臨時瘋狂', '@不定性瘋狂']);
-  for (const c of cuts) expect(files[c.imageUrl]).toBeTruthy();
+  for (const c of cuts) {
+    const file = Buffer.from(files[c.imageUrl]!);
+    expect(file.length).toBeLessThanOrEqual(1_000_000);
+    /* acTL：格數、播幾次 */
+    expect(file.readUInt32BE(file.indexOf('acTL') + 8)).toBe(1);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -186,12 +192,12 @@ test('只存正在看的這一種', async ({ page }) => {
   const errors = await openTool(page, 'verdict-cutin');
   await quick(page);
   await tab(page, '匯出');
-  await page.getByRole('button', { name: /^匯出 WebP/ }).click();
+  await page.getByRole('button', { name: /^匯出 APNG/ }).click();
   const link = page.getByTestId('export-result').getByRole('link', { name: '下載' });
   await expect(link).toBeVisible({ timeout: 90_000 });
   const got = await download(page, () => link.click());
   expect(got.suggestedFilename()).toContain('理智守住');
-  expect((await bytesOf(got)).subarray(8, 12).toString()).toBe('WEBP');
+  expect((await bytesOf(got)).includes('acTL')).toBe(true);
   expect(errors).toEqual([]);
 });
 
