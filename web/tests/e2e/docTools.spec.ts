@@ -122,6 +122,7 @@ const CASES: Case[] = [
   { id: 'item-card', label: '名字', canvas: 'item-canvas' },
   { id: 'divination', label: '問什麼', canvas: 'fate-canvas' },
   { id: 'time-poll', label: '標題', canvas: 'poll-canvas' },
+  { id: 'flat-avatar', label: '名字', canvas: 'avatar-canvas' },
   /* 魔法少女題材（變身演出、魔女結界是動圖，在 magical-girl-tools.spec.ts） */
   { id: 'henshin', tab: '角色', label: '稱號' },
   { id: 'magic-gem', tab: '寶石', label: '名字', canvas: 'gem-canvas' },

@@ -1469,6 +1469,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'flat-avatar',
+    name: '扁平風頭像',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: '구르미／아스트랄 파티풍 스타트 포인트',
+      url: 'https://x.com/cloudy_1126/status/2135300561276727649',
+    },
+  },
+  {
     id: 'henshin',
     name: '變身演出',
     group: 'G2',
