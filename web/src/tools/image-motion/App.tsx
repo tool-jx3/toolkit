@@ -701,6 +701,7 @@ export function App() {
                   fixedPlays={d.loop ? 0 : 1}
                   colorOptions={COLORS}
                   webpQuality={0.8}
+                  sequence
                 />
               ),
             },
