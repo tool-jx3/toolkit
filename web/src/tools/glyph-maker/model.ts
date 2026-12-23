@@ -1,7 +1,29 @@
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 
 export const TOOL_ID = 'glyph-maker';
-export const STYLES = ['rune', 'arc', 'wedge', 'brush', 'star'] as const;
+export const STYLES = [
+  'rune',
+  'arc',
+  'wedge',
+  'brush',
+  'star',
+  'witch',
+  'witchModern',
+  'witchMusical',
+  'witchLatin',
+] as const;
+/** 《魔法少女小圓》的魔女文字：字形固定，只有英文字母（含德文的四個）與數字（2026-12-23） */
+export const WITCH_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜẞ0123456789';
+export type WitchKind = 'archaic' | 'modern' | 'musical' | 'latin';
+const WITCH: Partial<Record<(typeof STYLES)[number], WitchKind>> = {
+  witch: 'archaic',
+  witchModern: 'modern',
+  witchMusical: 'musical',
+  witchLatin: 'latin',
+};
+/** 這個筆觸是哪一套魔女文字；不是就沒有 */
+export const witchKind = (style: (typeof STYLES)[number]): WitchKind | undefined => WITCH[style];
+export const isWitch = (style: (typeof STYLES)[number]): boolean => witchKind(style) !== undefined;
 export const ALPHABETS = {
   latin: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
   zhuyin: 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ0123456789',
@@ -22,6 +44,9 @@ export interface GlyphDoc {
   known: number;
   seed: number;
 }
+/** 這套文字有哪些字 */
+export const lettersOf = (d: Pick<GlyphDoc, 'style' | 'set'>): string =>
+  isWitch(d.style) ? WITCH_LETTERS : ALPHABETS[d.set];
 export const initialDoc = (): GlyphDoc => ({
   style: 'rune',
   set: 'latin',

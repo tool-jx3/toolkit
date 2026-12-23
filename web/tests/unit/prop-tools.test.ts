@@ -12,7 +12,12 @@ import { itemsFor, LOTS, numeral, parseItems, rankLevel } from '@/tools/fortune-
 import { applyLot, initialDoc as fortuneDoc } from '@/tools/fortune-slip/model';
 import { knownSet, wrapText } from '@/tools/glyph-maker/art';
 import { difference, footprint, makeAlphabet } from '@/tools/glyph-maker/glyphs';
-import { ALPHABETS, initialDoc as glyphDoc, STYLES } from '@/tools/glyph-maker/model';
+import {
+  ALPHABETS,
+  initialDoc as glyphDoc,
+  STYLES,
+  WITCH_LETTERS,
+} from '@/tools/glyph-maker/model';
 import { clipLength, newsFrame, tickerText } from '@/tools/news-screen/art';
 import { initialDoc as newsDoc } from '@/tools/news-screen/model';
 
@@ -61,7 +66,7 @@ describe('旗幟', () => {
 });
 
 describe('架空文字', () => {
-  it('五種樣子、每套字母：每個字都有，而且認得出不同', () => {
+  it('每種樣子、每套字母：每個字都有，而且認得出不同', () => {
     for (const style of STYLES)
       for (const set of Object.keys(ALPHABETS) as (keyof typeof ALPHABETS)[]) {
         const a = makeAlphabet({ style, set, seed: 5 });
@@ -81,6 +86,26 @@ describe('架空文字', () => {
     const all = knownSet({ ...d, known: 100 }).size;
     expect(knownSet({ ...d, known: 50 }).size).toBeCloseTo(all / 2, -1);
     expect([...knownSet(d)]).toEqual([...knownSet(d)]);
+  });
+  it('魔女文字：字形固定、每個字都在格子裡；德文字母不會被拆掉', () => {
+    const looks = new Set<string>();
+    for (const style of ['witch', 'witchModern', 'witchMusical', 'witchLatin'] as const) {
+      const a = makeAlphabet({ style, set: 'zhuyin', seed: 1 });
+      expect([...a.keys()].join('')).toBe(WITCH_LETTERS);
+      expect(makeAlphabet({ style, set: 'latin', seed: 9 })).toEqual(a);
+      for (const [c, b] of a) {
+        expect(b.solid?.d, c).toMatch(/^M[-\d. MLCQZ]+Z$/);
+        for (const [x, y] of b.solid?.edge.flat() ?? []) {
+          expect(Math.abs(x), c).toBeLessThanOrEqual(50.01);
+          expect(Math.abs(y), c).toBeLessThanOrEqual(56);
+        }
+      }
+      const d = { ...glyphDoc(), style, set: 'zhuyin' as const, text: 'Grüße ㄅ' };
+      expect(wrapText(d)).toEqual({ rows: [[...'GRÜẞE']], missing: ['ㄅ'] });
+      expect(knownSet({ ...d, known: 100 }).size).toBe(WITCH_LETTERS.length);
+      looks.add(a.get('A')?.solid?.d ?? '');
+    }
+    expect(looks.size).toBe(4);
   });
 });
 

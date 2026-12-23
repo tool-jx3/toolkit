@@ -14,7 +14,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'speech-bubble': '對話框 氣泡 漫畫 台詞框 講話 說話',
   'lyric-fx': '歌詞動畫 mv 字幕 歌曲 lrc 動態歌詞 pv',
   'rpg-screenshot': '像素 復古遊戲 紅白機 對話視窗 點陣 pixel 勇者鬥惡龍 jrpg',
-  'glyph-maker': '外星文 異世界文字 精靈文 符文 自創文字 造字 字母 語言 盧恩',
+  'glyph-maker':
+    '外星文 異世界文字 精靈文 符文 自創文字 造字 字母 語言 盧恩 魔女文字 魔法少女小圓 魔女之夜',
 
   'apng-wipe': '淡入 淡出 擦除 黑幕 過場 fade 換場',
   'bg-motion': '背景動畫 動圖 搖晃 晃動 震動 天氣 下雨 下雪 起霧 幻燈片',
