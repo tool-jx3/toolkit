@@ -708,6 +708,106 @@ export const TOOL_DOCS = {
     attribution:
       '[bi9dri/coc-growing-checker](https://github.com/bi9dri/coc-growing-checker)（MIT）',
   },
+  'lockpick': {
+    readme:
+      '玩家在瀏覽器裡真的動手開的鎖：挑一支鎖針、轉到對的角度插進缺口，一圈一圈往裡開；五種難度、限時、能錯幾次，可以先選 CoC 的檢定結果來決定難度；每一把都解得開，附解答圖',
+    attribution:
+      '[pierretusseau/lockpick-minigame](https://github.com/pierretusseau/lockpick-minigame)（MIT）',
+  },
+  'stereogram': {
+    readme:
+      '把一句話、圖案或自己的圖藏進立體視圖案（3D 立體圖），放鬆眼睛才會浮出來：平行視與鬥雞眼兩種看法、四種花紋、可以調浮起來多少，附對眼睛用的點與解答圖',
+    attribution:
+      '[KilledByAPixel/stereogram](https://github.com/KilledByAPixel/stereogram)（MIT）、[dgtized/autostereogram](https://github.com/dgtized/autostereogram)（MIT）',
+  },
+  'overlay-cipher': {
+    readme:
+      '兩張或三張看起來都是雜點的紙，疊在一起才浮出字或圖案，少一張就什麼都看不出來：每張分給不同的玩家，可以印在投影片上、在 CCFOLIA 疊面板，或用拖著紙對齊的 HTML 玩',
+    attribution:
+      '[coduri/VisualCrypto](https://github.com/coduri/VisualCrypto)（MIT）',
+  },
+  'light-reveal': {
+    readme:
+      '一片漆黑的房間，玩家用手電筒、紫外線燈或蠟燭照到哪裡才看得到哪裡：把字、腳印、圖案藏在牆上，照到了就跳出說明，全部找到有最後一段話；三種場景或自己的圖，匯出玩家的 HTML',
+    sources: '（本站原創）',
+  },
+  'phone-puzzle': {
+    readme:
+      '一支真的能撥的電話：轉盤、按鍵、公共電話三種，撥對號碼會接通、忙線、沒人接或聽到傳真聲，接通後還能做語音選單；附一頁混著湊數人家的電話簿與主持人的號碼表，匯出離線的 HTML',
+    sources: '（本站原創）',
+  },
+  'pipe-puzzle': {
+    readme:
+      '點一下轉 90 度的接管線謎題：水管、電路、魔力三種樣子，把源頭接到每個終點就解開；格數、終點數、固定的格子、限時都能調，自動出題而且一定有解；匯出玩家的 HTML、題目與解答圖',
+    attribution:
+      '[HidayetDurandurdu/the-water-lines-of-farawayland](https://github.com/HidayetDurandurdu/the-water-lines-of-farawayland)（MIT）',
+  },
+  'tarot-deck': {
+    readme:
+      '二十二張大牌的塔羅牌組：圖案全部由本站自己畫，木刻、夜金、彩繪三種風格；每一張都能換名字、編號、意思與圖片，做成劇本專用的牌；四種牌陣抽牌、正位逆位、翻牌動圖，整副和牌背存成 ZIP',
+    sources: '（本站原創）',
+  },
+  'forum-thread': {
+    readme:
+      '都市傳說劇本的討論串截圖：黑底 BBS、匿名版、現代卡片三種版面，自動排樓層、時間與每個人的代號，可以回覆某一樓、推噓、標成被刪除；整段對話貼上就分樓，逐樓公開存成一組圖',
+    sources: '（本站原創）',
+  },
+  'instrument-screen': {
+    readme:
+      '生命徵象監視器、雷達／聲納、測謊機／地震儀的動態畫面：設定第幾秒發生什麼事，心跳會加速、漏跳、變成一直線，光點越靠越近，紙上的筆突然大抖；匯出 GIF、WebP、APNG 與圖片',
+    attribution:
+      '[smappaa/live-canvas-ecg-display](https://github.com/smappaa/live-canvas-ecg-display)（MIT）、[junisan/RadarJS](https://github.com/junisan/RadarJS)（MIT）',
+  },
+  'treasure-map': {
+    readme:
+      '自動畫出一座島，拖著放上 15 種地標、虛線路線與打叉的地方，加上海怪、羅盤、燒焦的邊緣；羊皮紙、泡過海水、沾了血三種紙，還能撕成 2～6 片分別存成透明背景的圖，讓玩家一片一片找',
+    sources: '（本站原創）',
+  },
+  'bottle-label': {
+    readme:
+      '藥局藥水、鍊金藥劑、酒標、毒藥、罐頭五種標籤，貼在六種裝著液體的瓶子上（透明背景），或只印標籤貼在真的瓶子上；可以做舊、撕掉一角、留下水漬，再用手寫的字藏線索',
+    sources: '（本站原創）',
+  },
+  'train-timetable': {
+    readme:
+      '填車站與行車分鐘數、幾種車多久一班，就排出整條路線：車站看板（翻牌或燈號）、車站時刻表、全線時刻表、運行圖四種圖；寫上誤點與停駛會一起改，還能查「幾點的人最快幾點到得了」，用來做不在場證明',
+    attribution:
+      '[seanyih/TrainDiagramMaker](https://github.com/seanyih/TrainDiagramMaker)（MIT）',
+  },
+  'tier-list': {
+    readme:
+      '把角色、劇本、怪物拖進 S、A、B、C 的分級表：文字一行一個，圖片一次拖好幾張，級別的名字與顏色自己訂；滑鼠、觸控、鍵盤都能排，匯出圖片與文字版',
+    attribution:
+      '[joeseesun/hangbang](https://github.com/joeseesun/hangbang)（MIT）、[SuperFola/TierListMaker](https://github.com/SuperFola/TierListMaker)（MIT）',
+  },
+  'phase-timer': {
+    readme:
+      '謀殺之謎與跑團的分段倒數：閱讀、搜證、討論、投票一段一段排好，玩家看的大字計時另開視窗，主持人的備忘不會出現在那裡；可以加時、暫停、跳段、自動進下一段，時間到會響；附時程表圖片',
+    sources: '（本站原創）',
+  },
+  'spin-wheel': {
+    readme:
+      '一行一個選項的輪盤，後面加「*3」就有三倍的機會：三種風格、抽中就拿掉、每一格畫成一樣大不洩漏機率、列出每一格的機會與之前的結果；也能匯出停在指定結果的 GIF，或讓玩家自己轉的 HTML',
+    attribution:
+      '[CrazyTim/spin-wheel](https://github.com/CrazyTim/spin-wheel)（MIT）',
+  },
+  'solo-oracle': {
+    readme:
+      '單人跑團或臨時沒有靈感時問的神諭：五種可能性回答「是、不是、但是、而且」，緊張程度越高越容易有轉折；開場景時看它照不照計畫走，再加兩個靈感詞、自己的隨機表與筆記，邊問邊記成一份日誌',
+    attribution:
+      '[WickedCreativeSystems/solo-oracle](https://github.com/WickedCreativeSystems/solo-oracle)（MIT）',
+  },
+  'hex-flower': {
+    readme:
+      '十九格排成一朵花的隨機表：擲 2d6 決定往哪個方向走一格，天氣、旅途、城市氣氛會慢慢變化而不是亂跳；天氣、森林旅行、城市氣氛三組範例，每一格的字與顏色都能改，有紀錄，匯出空白的花與現在的位置',
+    attribution:
+      '[wmudge/hex-flower](https://github.com/wmudge/hex-flower)（MIT）',
+  },
+  'party-bag': {
+    readme:
+      '隊伍共用的行囊：誰拿著什麼、有幾個、每個人背了多重（太重會標紅），錢幣的種類與幣值自己訂；公費一鍵平分，可以找錢、也可以照手上的錢幣發，零頭算清楚；匯出清單圖片與文字',
+    sources: '（本站原創）',
+  },
   'map-fx': {
     readme:
       '在地圖或平面圖上畫區域放大、移動路線與地點、房間遮罩：路線一路畫過去、迷霧散開、房間出現，匯出 PNG、APNG、影片，或給 CCFOLIA 自由探索用的每個房間一張遮罩 PNG；進階 3D 把平面圖變成線框立體空間，鏡頭沿路線走過去並存成影片',
@@ -1107,7 +1207,7 @@ export const README_INTRO = {
   template:
     '{authors} 等人製作的網頁小工具與開源專案為靈感來源的 {count} 個 TRPG 工具合輯（{notes}），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。',
   notes: [
-    'NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器由本站原創',
+    'NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包由本站原創',
     '「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫',
     '其中{unknown}個工具的作者不明',
   ],
