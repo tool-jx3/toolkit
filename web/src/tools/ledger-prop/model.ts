@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import { asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 
 export const TOOL_ID = 'ledger-prop';
@@ -146,4 +147,6 @@ export function normalize(raw: unknown): LedgerDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<LedgerDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<LedgerDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

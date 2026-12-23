@@ -6,6 +6,7 @@ import { charmOptions } from '@/core/vector/charms';
 import { Button, IconButton, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { useToast } from '@/ui/Toast';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { onePicture, ROUND_FONT, sheetPicture } from './art';
@@ -163,7 +164,7 @@ function TalkTab() {
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   const fonts = usePictureFonts(
     [[ROUND_FONT, 400]],
     `？${d.name}${Object.values(FACE_LABEL).join('')}`,
@@ -179,6 +180,7 @@ export function App() {
   const base = d.name.trim() || S.name;
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="mascot"
       name={S.name}

@@ -23,12 +23,14 @@ import {
 } from '@/core/vector';
 import { Button, IconButton } from './Button';
 import { ExportPanel, type ExportPanelHandle, useWebpSupport } from './ExportPanel';
+import { PictureFonts } from './PictureFonts';
 import { ProjectMenu } from './ProjectMenu';
 import { Stage, type StageProps, useStageScale } from './Stage';
 import type { Shortcut } from './shortcuts';
 import { withShortcut } from './shortcuts';
 import { useToast } from './Toast';
 import { type SettingsResize, ToolShell } from './ToolShell';
+import { useShownFaces } from './usePictureFaces';
 
 const T = {
   undo: '復原',
@@ -50,6 +52,8 @@ export interface DocToolShellProps<D extends object> {
   onReset?: () => void;
   /** 設定欄可以拖寬（同 ToolShell；要在設定欄裡寫長文的工具用，例：小說本排版） */
   settingsResize?: SettingsResize;
+  /** 預覽下面的「圖上的字型」（預覽用 PictureStage、PictureMotionStage 就會出現）；工具自己有完整的字型選擇時給 false */
+  pictureFonts?: boolean;
 }
 
 export function DocToolShell<D extends object>({
@@ -63,6 +67,7 @@ export function DocToolShell<D extends object>({
   beforeLoad,
   onReset,
   settingsResize,
+  pictureFonts = true,
 }: DocToolShellProps<D>) {
   const { canUndo, canRedo } = useUndoRedo(tool.store);
   const savedAt = useSaveStatus(tool.id);
@@ -126,7 +131,16 @@ export function DocToolShell<D extends object>({
         </>
       }
       settings={<div className="flex min-w-0 flex-col gap-3">{settings}</div>}
-      preview={preview}
+      preview={
+        pictureFonts ? (
+          <>
+            {preview}
+            <PictureFonts tool={tool} />
+          </>
+        ) : (
+          preview
+        )
+      }
     />
   );
 }
@@ -156,14 +170,16 @@ function PictureCanvas({
 }: Pick<PictureStageProps, 'picture' | 'finish' | 'testId' | 'sharp'>) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const shown = useStageScale();
+  const faces = useShownFaces(() => [picture], picture);
   const most = finish ? Math.min(1, previewScale(picture)) : previewScale(picture);
   const k = sharp ? Math.min(most, Math.max(0.1, shown * (window.devicePixelRatio || 1))) : most;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 換字型、字載好時要重畫
   useLayoutEffect(() => {
     const ctx = canvas.current?.getContext('2d', { willReadFrequently: !!finish });
     if (!ctx) return;
     drawPicture(ctx, picture, k);
     finish?.(ctx, k);
-  }, [picture, finish, k]);
+  }, [picture, finish, k, faces]);
   return (
     <canvas
       ref={canvas}

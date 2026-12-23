@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import { asArray, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 
 export const TOOL_ID = 'medical-file';
@@ -153,4 +154,6 @@ export function normalize(raw: unknown): MedicalDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<MedicalDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<MedicalDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

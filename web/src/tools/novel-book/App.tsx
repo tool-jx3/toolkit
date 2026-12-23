@@ -185,6 +185,7 @@ export function App() {
   return (
     <BookContext value={ctx}>
       <DocToolShell
+        pictureFonts={false}
         tool={tool}
         usage={S.usage}
         shortcuts={shortcuts}

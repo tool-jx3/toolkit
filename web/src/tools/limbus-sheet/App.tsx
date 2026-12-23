@@ -9,6 +9,7 @@ import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { useToast } from '@/ui/Toast';
 import { backPicture, frontPicture } from './art';
 import {
@@ -308,7 +309,7 @@ function CopyPiece() {
 }
 
 export function App() {
-  const d: SheetDoc = useDeferredValue(tool.use((v) => v));
+  const d: SheetDoc = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(
     assets,
@@ -324,6 +325,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="sheet"
       name={S.name}

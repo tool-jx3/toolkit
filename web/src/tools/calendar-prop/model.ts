@@ -1,4 +1,5 @@
 import { daysIn, ERAS, type Era, MAX_YEAR, MIN_YEAR } from '@/core/civilDate';
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -123,4 +124,6 @@ export function normalize(raw: unknown): CalendarDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<CalendarDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<CalendarDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

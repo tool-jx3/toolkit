@@ -482,6 +482,7 @@ export function App() {
   const name = d.motto.trim() ? `紋章-${d.motto.trim()}` : '紋章';
   return (
     <DocToolShell
+      pictureFonts={false}
       tool={tool}
       usage={S.usage}
       settings={
