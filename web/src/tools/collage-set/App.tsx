@@ -77,6 +77,7 @@ export function App() {
   const board = live.board;
   return (
     <DocToolShell
+      pictureFonts={false}
       tool={tool}
       usage={S.usage}
       getFiles={getFiles}

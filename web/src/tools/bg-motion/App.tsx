@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { pickFiles } from '@/core/files';
 import {
   type ExportPanelHandle,
@@ -44,16 +45,6 @@ const DECK_USAGE = (
   </>
 );
 
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪（這次開頁放進來的不刪） */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
 /** 把 ToolShell 裡的 toast 交給 actions（狀態更新的地方不一定在元件裡） */
 function ToastBridge() {
   const toast = useToast();
@@ -74,7 +65,7 @@ export function App() {
   const exportRef = useRef<ExportPanelHandle>(null);
   const previewRef = useRef<PreviewHandle>(null);
   const mode = useSettings((st) => st.data.mode);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
 
   /* 測試與對等驗證用 */
   useEffect(() => {

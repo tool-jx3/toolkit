@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import { asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
 
@@ -153,4 +154,6 @@ export function normalize(raw: unknown): SignDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<SignDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<SignDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

@@ -17,7 +17,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { addImageFiles, splitImageFiles } from '@/core/assets';
+import { addImageFiles, splitImageFiles, useStaleAssetCleanup } from '@/core/assets';
 import { downloadBlob } from '@/core/files';
 import {
   pageImageSaves,
@@ -123,16 +123,6 @@ function Usage() {
       </ul>
     </>
   );
-}
-
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
 }
 
 /**
@@ -312,7 +302,7 @@ export function App() {
   const [cardDragging, setCardDragging] = useState(false);
   const cardPaint = useCardPaint(cardDragging);
   const hasImages = imageIds(s).length > 0;
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   /* 預覽倍率與畫布把手是畫面狀態，不存、不列入復原 */
   const [zoom, setZoom] = useState(1);
   const [handles, setHandles] = useState(false);

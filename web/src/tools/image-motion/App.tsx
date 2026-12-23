@@ -675,6 +675,7 @@ export function App() {
   }, [d]);
   return (
     <DocToolShell
+      pictureFonts={false}
       tool={tool}
       usage={S.usage}
       {...files}

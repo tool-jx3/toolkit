@@ -4,6 +4,7 @@
  * 搭配 `@/ui/DocToolShell`。
  */
 import type { Draft } from 'immer';
+import { normalizeSwaps, type Swapped } from '../fonts/swaps';
 import { createToolStore, historyGesture, type ToolStore } from './index';
 
 export interface DocTool<T extends object> {
@@ -26,13 +27,19 @@ export function createDocTool<T extends object>({
   id,
   version = 1,
   initial,
-  normalize,
+  normalize: tidy,
 }: {
   id: string;
   version?: number;
   initial: () => T;
   normalize: (raw: unknown) => T;
 }): DocTool<T> {
+  /* 「圖上的字型」每個工具的文件都可以有，工具自己的 normalize 不用管 */
+  const normalize = (raw: unknown): T => {
+    const doc = tidy(raw);
+    const pictureFonts = normalizeSwaps((raw as Swapped | null | undefined)?.pictureFonts);
+    return pictureFonts ? { ...doc, pictureFonts } : doc;
+  };
   const store = createToolStore<T>(id, initial(), {
     version,
     migrate: (persisted) => normalize(persisted),

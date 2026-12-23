@@ -5,8 +5,8 @@
  * 版面：設定欄四個分頁（出題、地點、地圖、故事）；預覽欄是可以拖曳地點牌的 A、B 兩張地圖、檢算、試玩、匯出、GM 台本。
  */
 import { Redo2, Undo2 } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
-import { importAssetFiles } from '@/core/assets';
+import { useMemo } from 'react';
+import { importAssetFiles, useStaleAssetCleanup } from '@/core/assets';
 import { downloadBytes, downloadText } from '@/core/files';
 import {
   imageSavesToWait,
@@ -71,16 +71,6 @@ function Usage() {
       </ul>
     </>
   );
-}
-
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的題目與復原紀錄都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      void mapAssets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(timer);
-  }, []);
 }
 
 /** 專案檔的檔名（不含副檔名）：雙時代地圖謎題_YYYYMMDD */
@@ -168,7 +158,7 @@ export function App() {
   const hasImages = useMemo(() => docImageIds(puzzle).length > 0, [puzzle]);
   const { undo, redo, canUndo, canRedo } = useUndoRedo(useDoc);
   useSheetFonts(puzzle);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => mapAssets.gcStale(referencedImages()));
 
   const shortcuts = useMemo<Shortcut[]>(() => {
     const nudge = (dx: number, dy: number, shift: boolean) => (e: KeyboardEvent) => {

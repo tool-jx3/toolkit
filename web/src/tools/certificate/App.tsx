@@ -5,6 +5,7 @@ import { Button, Field, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { certPicture } from './art';
 import { type CertDoc, PRESET, STYLES, tool } from './model';
@@ -79,7 +80,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d: CertDoc = useDeferredValue(tool.use((v) => v));
+  const d: CertDoc = useDeferredValue(usePictureDoc(tool));
   const tick = usePictureFonts([[HAND_FONT, 400]], d.signs + d.to + d.body);
   // biome-ignore lint/correctness/useExhaustiveDependencies: tick＝字型讀好了要重畫
   const views = useMemo(
@@ -88,6 +89,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="certificate"
       name={S.name}

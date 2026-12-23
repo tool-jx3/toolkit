@@ -1177,6 +1177,7 @@ export function App() {
       .sort((a, b) => (b?.length ?? 0) - (a?.length ?? 0))[0] || S.name;
   return (
     <DocToolShell
+      pictureFonts={false}
       tool={tool}
       usage={S.usage}
       shortcuts={shortcuts}

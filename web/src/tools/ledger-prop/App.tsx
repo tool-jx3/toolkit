@@ -4,6 +4,7 @@ import { HAND_FONT } from '@/core/vector/paper';
 import { Button, Section, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { ledgerPicture, ledgerText } from './art';
 import { KINDS, type LedgerDoc, MAX_ROWS, PRESET, tool } from './model';
@@ -60,7 +61,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d: LedgerDoc = useDeferredValue(tool.use((v) => v));
+  const d: LedgerDoc = useDeferredValue(usePictureDoc(tool));
   const tick = usePictureFonts([[HAND_FONT, 400]], d.rows + d.note);
   // biome-ignore lint/correctness/useExhaustiveDependencies: tick＝字型讀好了要重畫
   const views = useMemo(
@@ -69,6 +70,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="ledger"
       name={S.name}

@@ -565,6 +565,7 @@ export function App() {
   const reach = Math.min(d.width, d.height) * 0.4 * (d.scale / 100);
   return (
     <DocToolShell
+      pictureFonts={false}
       tool={tool}
       usage={S.usage}
       settings={

@@ -7,6 +7,7 @@ import { ArrowLeft, Download, FolderOpen, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { downloadBlob, pickFiles } from '@/core/files';
 import { isQuotaError } from '@/core/image/store';
+import { SHARED_ID } from '@/core/mine/shelf';
 import {
   BACKUP_EXT,
   BackupError,
@@ -23,8 +24,9 @@ import { getTool, outputDir, TOOLS } from '@/registry';
 import { Button, buttonClass, Notice, ThemeToggle, useChoice, useConfirm, useToast } from '@/ui';
 import { S } from './strings';
 
-const TOOL_IDS = TOOLS.map((t) => t.id);
-const nameOf = (id: string): string => getTool(id)?.name ?? id;
+/** 每個工具，加上所有工具共用的「我的圖」「我的顏色」（`@/core/mine`） */
+const TOOL_IDS = [SHARED_ID, ...TOOLS.map((t) => t.id)];
+const nameOf = (id: string): string => (id === SHARED_ID ? S.shared : (getTool(id)?.name ?? id));
 const share = (chars: number): string => {
   const p = (chars / LOCAL_LIMIT) * 100;
   return p < 0.1 ? '不到 0.1%' : ` ${p < 10 ? p.toFixed(1) : Math.round(p)}%`;
@@ -225,9 +227,13 @@ function SavedRow({
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-border bg-surface px-3 py-2">
       <div className="min-w-40 flex-1">
-        <a href={`../${toolDir(tool.id)}/`} className="font-medium text-fg">
-          {name}
-        </a>
+        {tool.id === SHARED_ID ? (
+          <span className="font-medium">{name}</span>
+        ) : (
+          <a href={`../${toolDir(tool.id)}/`} className="font-medium text-fg">
+            {name}
+          </a>
+        )}
         <p className="m-0 text-xs text-muted">
           {S.size(share(tool.chars))}
           {tool.dbs.length ? `・${S.hasWorks}` : ''}

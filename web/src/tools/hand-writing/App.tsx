@@ -400,6 +400,7 @@ export function App() {
   const label = d.source === 'own' ? '自己寫' : d.text.replace(/\s+/g, '').slice(0, 12) || '空白';
   return (
     <DocToolShell
+      pictureFonts={false}
       tool={tool}
       usage={S.usage}
       settings={

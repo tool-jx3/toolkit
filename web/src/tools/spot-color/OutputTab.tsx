@@ -129,6 +129,7 @@ export function OutputTab() {
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="一張圖" persistKey="spot-color:out">
         <ExportPanel
+          copyable={false}
           formats={FORMATS.map((f) => ({
             ...f,
             disabled: f.id === 'webp' && !webp,

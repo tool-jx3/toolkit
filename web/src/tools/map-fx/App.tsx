@@ -17,12 +17,7 @@ import {
   WindowDrop,
   withShortcut,
 } from '@/ui';
-import {
-  FxSaveErrorNotice,
-  ImageFxProjectMenu,
-  imageFxShortcuts,
-  useFxAssetCleanup,
-} from '@/ui/imagefx';
+import { ImageFxProjectMenu, imageFxShortcuts, useFxAssetCleanup } from '@/ui/imagefx';
 import { FloorPlanHandoff } from './handoff';
 import { type BatchNotice, loadImageFiles, loadSample } from './media';
 import { Settings } from './Panel';
@@ -52,7 +47,6 @@ function SettingsColumn() {
   const notify = useNotify();
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <FxSaveErrorNotice toolId={TOOL_ID} text={S.saveFailed} />
       <Settings
         onFiles={(files) => void loadImageFiles(files).then(notify)}
         onSample={(demo) => void loadSample(demo).then(notify)}
