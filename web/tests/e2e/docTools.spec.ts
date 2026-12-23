@@ -154,6 +154,7 @@ const CASES: Case[] = [
   { id: 'combat-page', tab: '左邊', label: '書頁的名稱', canvas: 'page-canvas' },
   { id: 'status-stacks', tab: '樣子', label: '標題', canvas: 'stacks-canvas' },
   { id: 'skill-chain', tab: '屬性', label: '標題', canvas: 'chain-canvas' },
+  { id: 'image-motion', tab: '文字', label: '寫什麼' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */

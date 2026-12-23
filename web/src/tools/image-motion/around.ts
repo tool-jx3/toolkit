@@ -1,0 +1,210 @@
+/**
+ * 畫在圖四周的效果：不跟著圖轉或翻面，只跟著圖的中心移動。back 畫在圖的後面、front 畫在前面。
+ * 要加新的一種：rules.ts 的 AROUND_IDS、EFFECTS 加一項，strings.ts 加名字，這裡加畫法。
+ */
+import { hashUnit } from '@/core/timeline';
+import { twinklePath } from '@/core/vector/charms';
+import { alpha, mix } from '@/core/vector/kit';
+import type { Ctx } from './canvas';
+import { type AroundId, clamp01, frac, lerp } from './rules';
+
+const TAU = Math.PI * 2;
+
+export interface AroundEnv {
+  /** 圖的中心、長邊、圖的寬高（像素） */
+  x: number;
+  y: number;
+  u: number;
+  w: number;
+  h: number;
+  /** 整段的進度，p＝0 與 p＝1 一樣 */
+  p: number;
+  strength: number;
+  times: number;
+  random: number;
+  color: string;
+  seed: number;
+  /** 登場退場時跟著淡入淡出（0～1） */
+  presence: number;
+}
+type Paint = (c: Ctx, e: AroundEnv) => void;
+
+/** 一粒一粒的：每粒有自己的起點，在一次裡從 0 活到 1；同一粒每次的位置不同，整段走完回到第一次 */
+function each(
+  e: AroundEnv,
+  n: number,
+  paint: (life: number, r: (channel: number) => number, i: number) => void,
+): void {
+  for (let i = 0; i < n; i++) {
+    const q = e.p * e.times + hashUnit(e.seed, i, 60);
+    const round = ((Math.floor(q) % e.times) + e.times) % e.times;
+    paint(frac(q), (channel) => hashUnit(e.seed, i * 131 + round, 61 + channel), i);
+  }
+}
+const many = (e: AroundEnv, most: number): number => Math.max(2, Math.round(most * e.strength));
+const dot = (c: Ctx, x: number, y: number, r: number, color: string, a: number): void => {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, alpha(color, a));
+  g.addColorStop(0.4, alpha(color, a * 0.6));
+  g.addColorStop(1, alpha(color, 0));
+  c.fillStyle = g;
+  c.fillRect(x - r, y - r, r * 2, r * 2);
+};
+
+export const AROUND: Record<AroundId, { back?: Paint; front?: Paint }> = {
+  rays: {
+    back(c, e) {
+      const n = 12;
+      const r = Math.hypot(e.w, e.h) / 2 + e.u * 0.16;
+      /* 每次轉過兩道光的距離：看起來一直轉，頭尾也接得起來 */
+      const turn = (e.p * e.times * 2 * TAU) / n;
+      const g = c.createRadialGradient(e.x, e.y, e.u * 0.05, e.x, e.y, r);
+      g.addColorStop(0, alpha(e.color, 0.95 * e.strength * e.presence));
+      g.addColorStop(0.55, alpha(e.color, 0.5 * e.strength * e.presence));
+      g.addColorStop(1, alpha(e.color, 0));
+      c.fillStyle = g;
+      c.beginPath();
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * TAU + turn;
+        const half = ((i % 2 ? 0.2 : 0.36) * TAU) / n;
+        c.moveTo(e.x, e.y);
+        c.lineTo(e.x + Math.cos(a - half) * r, e.y + Math.sin(a - half) * r);
+        c.lineTo(e.x + Math.cos(a + half) * r, e.y + Math.sin(a + half) * r);
+        c.closePath();
+      }
+      c.fill();
+    },
+  },
+  /* 殘影要重畫圖本身，在 scene.ts */
+  after: {},
+  sparkle: {
+    front(c, e) {
+      each(e, many(e, 14), (life, r) => {
+        const v = Math.sin(clamp01(life / 0.6) * Math.PI);
+        if (v <= 0.01) return;
+        const x = e.x + (r(1) - 0.5) * e.w * 1.08;
+        const y = e.y + (r(2) - 0.5) * e.h * 1.08;
+        const size = e.u * (0.03 + 0.06 * r(3)) * v;
+        dot(c, x, y, size * 1.1, e.color, 0.5 * v * e.presence);
+        c.globalAlpha = v * e.presence;
+        c.fillStyle = mix(e.color, '#ffffff', 0.55);
+        c.fill(new Path2D(twinklePath(x, y, size)));
+        c.globalAlpha = 1;
+      });
+    },
+  },
+  ember: {
+    front(c, e) {
+      each(e, many(e, 34), (life, r) => {
+        const x =
+          e.x +
+          (r(1) - 0.5) * e.w * 0.95 +
+          Math.sin(life * TAU * (0.6 + r(2)) + r(3) * TAU) * e.u * 0.035;
+        const y = e.y + e.h * (0.5 - r(4) * 0.45) - life * e.u * (0.45 + 0.4 * r(5));
+        const a = Math.min(1, life * 8) * (1 - life) ** 1.2 * e.presence;
+        const s = e.u * (0.005 + 0.009 * r(6)) * (1 - life * 0.5);
+        dot(c, x, y, s * 4, e.color, a * 0.7);
+        c.fillStyle = alpha(mix(e.color, '#fff4c8', 0.7 * (1 - life)), a);
+        c.beginPath();
+        c.arc(x, y, s, 0, TAU);
+        c.fill();
+      });
+    },
+  },
+  bubble: {
+    front(c, e) {
+      each(e, many(e, 18), (life, r) => {
+        const s = e.u * (0.01 + 0.032 * r(1) ** 2) * Math.min(1, 0.4 + life * 2);
+        const x =
+          e.x + (r(2) - 0.5) * e.w * 1.05 + Math.sin(life * TAU * 1.5 + r(3) * TAU) * e.u * 0.025;
+        const y = e.y + e.h * (0.52 - r(4) * 0.3) - life * e.u * (0.5 + 0.35 * r(5));
+        const a = Math.min(1, life * 6) * (life > 0.92 ? (1 - life) / 0.08 : 1) * e.presence;
+        c.lineWidth = Math.max(1, s * 0.14);
+        c.fillStyle = alpha(e.color, a * 0.16);
+        c.strokeStyle = alpha(e.color, a * 0.9);
+        c.beginPath();
+        c.arc(x, y, s, 0, TAU);
+        c.fill();
+        c.stroke();
+        c.fillStyle = alpha('#ffffff', a * 0.9);
+        c.beginPath();
+        c.arc(x - s * 0.36, y - s * 0.36, s * 0.2, 0, TAU);
+        c.fill();
+      });
+    },
+  },
+  smoke: {
+    back(c, e) {
+      each(e, 26, (life, r) => {
+        const a = Math.sin(life * Math.PI) * 0.5 * e.strength * e.presence;
+        const x = e.x + (r(1) - 0.5) * e.w * 1.05 + (r(2) - 0.5) * life * e.u * 0.25;
+        const y = e.y + (r(3) - 0.35) * e.h * 0.9 - life * e.u * 0.3;
+        dot(c, x, y, e.u * lerp(0.1, 0.27, life) * (0.7 + 0.6 * r(4)), e.color, a);
+      });
+    },
+    front(c, e) {
+      each({ ...e, seed: e.seed + 1 }, 10, (life, r) => {
+        const a = Math.sin(life * Math.PI) * 0.26 * e.strength * e.presence;
+        const x = e.x + (r(1) - 0.5) * e.w * 1.1;
+        const y = e.y + e.h * (0.5 - r(3) * 0.25) - life * e.u * 0.16;
+        dot(c, x, y, e.u * lerp(0.09, 0.22, life), e.color, a);
+      });
+    },
+  },
+  spark: {
+    front(c, e) {
+      const slots = 8;
+      const q = e.p * e.times;
+      const i = ((Math.floor(q) % e.times) + e.times) % e.times;
+      const slot = Math.floor(frac(q) * slots);
+      const id = i * slots + slot;
+      const calm = slot < 3;
+      const wild = hashUnit(e.seed, id, 70) < 0.45;
+      if (!(hashUnit(e.seed, i, 71) < e.random ? wild : calm)) return;
+      const n = 1 + Math.round(3 * e.strength);
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+      for (let k = 0; k < n; k++) {
+        const r = (ch: number) => hashUnit(e.seed, id * 17 + k, 72 + ch);
+        /* 從邊緣的一點沿著圖的外圈爬到另一點 */
+        const from = r(1) * TAU;
+        const span = (0.5 + r(2) * 1.1) * (r(3) < 0.5 ? -1 : 1);
+        const pts: [number, number][] = [];
+        for (let j = 0; j <= 9; j++) {
+          const a = from + (span * j) / 9;
+          const off = 0.92 + (hashUnit(e.seed, id * 17 + k, 90 + j) - 0.5) * 0.3;
+          pts.push([e.x + (Math.cos(a) * e.w * off) / 2, e.y + (Math.sin(a) * e.h * off) / 2]);
+        }
+        const line = () => {
+          c.beginPath();
+          for (const [j, [x, y]] of pts.entries()) j ? c.lineTo(x, y) : c.moveTo(x, y);
+          c.stroke();
+        };
+        for (const [wide, color, a] of [
+          [0.03, e.color, 0.22],
+          [0.014, e.color, 0.6],
+          [0.005, '#ffffff', 1],
+        ] as const) {
+          c.lineWidth = Math.max(1, e.u * wide);
+          c.strokeStyle = alpha(color, a * e.presence);
+          line();
+        }
+      }
+    },
+  },
+  ring: {
+    back(c, e) {
+      for (let i = 0; i < 3; i++) {
+        const life = frac(e.p * e.times + i / 3);
+        const k = 1 - (1 - life) ** 2;
+        const a = Math.min(1, life * 6) * (1 - life) ** 1.4 * e.strength * e.presence;
+        const r = Math.max(e.w, e.h) * lerp(0.2, 0.72, k);
+        c.lineWidth = Math.max(1, e.u * 0.022 * (1 - life));
+        c.strokeStyle = alpha(e.color, a);
+        c.beginPath();
+        c.arc(e.x, e.y, r, 0, TAU);
+        c.stroke();
+      }
+    },
+  },
+};

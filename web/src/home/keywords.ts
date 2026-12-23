@@ -265,4 +265,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '燒傷 流血 破裂 沉淪 震顫 呼吸法 充能 中毒 dot buff debuff 層數 疊層 異常狀態 邊獄巴士 limbus 圖示 狀態異常 バフ デバフ',
   'skill-chain':
     '共鳴 罪孽 七罪 憤怒 色慾 怠惰 暴食 憂鬱 傲慢 嫉妒 ego 資源 技能 牌堆 抽牌 邊獄巴士 limbus 大招 隊伍 resonance',
+  'image-motion':
+    'apng 動圖 動態圖 動畫 圖片動畫 透明 道具 棋子 立繪 素材 漂浮 搖晃 發光 旋轉 翻牌 硬幣 淡入 淡出 登場 退場 殘影 故障 全像 特效 float gif webp',
 };
