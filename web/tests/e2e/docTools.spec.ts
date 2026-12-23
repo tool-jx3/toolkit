@@ -275,6 +275,7 @@ test('複製圖片：剪貼簿裡是 PNG', async ({ page, context }) => {
 
 /** 整組打包：[工具, 裡面至少幾個檔, 匯出前要先做的事] */
 const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
+  ['witch-barrier', 2],
   ['logic-grid', 2],
   ['clue-board', 2],
   ['bomb-puzzle', 5],

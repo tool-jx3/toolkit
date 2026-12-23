@@ -16,6 +16,7 @@ export function ThumbToggles<V extends string>({
   draw,
   size = 96,
   minItemWidth = 72,
+  dim = true,
   ...rest
 }: {
   options: readonly { value: V; label: string }[];
@@ -26,6 +27,8 @@ export function ThumbToggles<V extends string>({
   size?: number;
   /** 每格最小寬度（px） */
   minItemWidth?: number;
+  /** 沒選的畫淡一點（點一下就選好的清單關掉） */
+  dim?: boolean;
   'aria-label': string;
 }) {
   return (
@@ -50,7 +53,7 @@ export function ThumbToggles<V extends string>({
               on ? 'border-accent ring-1 ring-accent' : 'border-border',
             )}
           >
-            <span className={cn('block aspect-square w-full', !on && 'opacity-60')}>
+            <span className={cn('block aspect-square w-full', !on && dim && 'opacity-60')}>
               <Thumb value={o.value} draw={draw as Draw<string>} size={size} />
             </span>
             {on ? (
