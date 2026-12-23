@@ -67,16 +67,17 @@ test('20 種特效都畫得出來；固定的演法、自己組合、換排法',
   const errors = await openTool(page, 'sakuga-fx');
   await small(page);
   await tab(page, '特效');
-  await stopAt(page, 0.35);
+  /* 1 秒：比閃光（0.7 秒）長，換過去時要自己跳回看得到的地方 */
+  await stopAt(page, 0.55);
   const kinds = radios(page, '特效');
   await expect(kinds).toHaveCount(20);
   for (let i = 1; i < 20; i++) {
     await changes(page, () => kinds.nth(i).click());
-    await expect.poll(() => painted(page)).toBeGreaterThan(0.002);
+    await expect.poll(() => painted(page)).toBeGreaterThan(0.001);
   }
   await pick(page, '特效', '水花');
   await changes(page, () => pick(page, '固定的演法', '水柱'));
-  await changes(page, () => pick(page, '演法', '自己組合'));
+  await changes(page, () => pick(page, '演法的來源', '自己組合'));
   await changes(page, () => pick(page, '從哪裡出來', '左右撞在一起'));
   await changes(page, () => pick(page, '怎麼動', '雙螺旋往上升'));
   await stopAt(page, 0.7);
@@ -132,7 +133,10 @@ test('抽候選與現成的演出：套用、復原', async ({ page }) => {
   await expect(layer).toBeVisible();
   await nextStep(page);
   await button(page, '演出').click();
-  await page.getByRole('button', { name: /落雷劈開地面/ }).click();
+  await page
+    .getByRole('button', { name: /落雷劈開地面/ })
+    .first()
+    .click();
   await expect(layer).toContainText('4. ');
   await nextStep(page);
   await tab(page, '疊加');

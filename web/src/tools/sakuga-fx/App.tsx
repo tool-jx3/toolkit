@@ -1,5 +1,5 @@
 /** 作畫特效：爆炸、火焰、斬擊、魔法陣……像手繪動畫的透明特效與場面轉換。規格：docs/refactor/specs/sakuga-fx.md */
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   celPainter,
   effectName,
@@ -18,7 +18,7 @@ import { EffectTab } from './EffectTab';
 import { FrameTab } from './FrameTab';
 import { LayerTab } from './LayerTab';
 import { LookTab } from './LookTab';
-import { celsOf, layerOf, titleOf, tool } from './model';
+import { celsOf, layerOf, posterFrame, titleOf, tool } from './model';
 import { CoverNote, OutputTab } from './OutputTab';
 import type { Focus } from './shared';
 import { S } from './strings';
@@ -61,6 +61,15 @@ export function App() {
     [clip, cels, wiping, scenes],
   );
   const playback = useClipPlayback(clip, clip.loop ? 0 : 0.5);
+  /* 停住的時候換成比較短的特效：不要停在播完以後的空白 */
+  const { clock, onTimeChange } = playback;
+  const playing = useRef(playback.playing);
+  playing.current = playback.playing;
+  useEffect(() => {
+    /* 只在特效換了的時候看；自己把時間軸拖到最後不算 */
+    if (!clip.loop && !playing.current && clock.time > clip.duration - 1.5 / FPS)
+      onTimeChange(posterFrame(cels) / FPS);
+  }, [cels, clip, clock, onTimeChange]);
   const title = titleOf(cels);
   const half = d.height / 2;
   const front = [...now.layers].reverse();

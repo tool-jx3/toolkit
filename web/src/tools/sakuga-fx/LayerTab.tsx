@@ -37,9 +37,11 @@ export function LayerTab({ focus }: { focus: Focus }) {
   /* 清單的最上面＝畫面的最前面 */
   const at = (row: number) => layers.length - 1 - row;
   const add = (copy: boolean) => {
+    /* 從存好的資料拿：正在修改的 d 是代理物件，不能直接複製 */
+    const from = copy ? layerOf(tool.now(), id) : undefined;
     let next = id;
     tool.edit((d) => {
-      next = addLayer(d, copy ? layerOf(d, id) : undefined);
+      next = addLayer(d, from);
     });
     focus.set(next);
   };

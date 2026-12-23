@@ -324,7 +324,7 @@ export function EffectTab({ focus }: { focus: Focus }) {
         ) : (
           <>
             <F.Seg
-              label="演法"
+              label="演法的來源"
               get={(d) => (layerOf(d, id).recipe.variant === null ? 'free' : 'fixed')}
               set={(d, v) => {
                 layerOf(d, id).recipe.variant = v === 'free' ? null : 0;
