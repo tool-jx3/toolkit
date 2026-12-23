@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -88,7 +89,9 @@ export function normalize(raw: unknown): WandDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<WandDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<WandDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 
 /** 隨機配一個（種類留著，文字不動） */
 export function shuffle(d: WandDoc): void {

@@ -87,6 +87,7 @@ function BasicTab() {
       </Section>
       <Section title="影像" persistKey="anomaly-file:image">
         <DocImage
+          library="item"
           assets={assets}
           value={image}
           onChange={(v) =>

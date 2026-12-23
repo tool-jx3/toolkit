@@ -1,5 +1,6 @@
 /** 首頁卡片與瀏覽器分頁的圖示（工具 id → lucide 圖示；建置時畫成 SVG，見 build/toolIcons.ts）；沒有列的用扳手 */
 import {
+  Accessibility,
   AppWindow,
   ArrowDownWideNarrow,
   ArrowUpDown,
@@ -18,6 +19,7 @@ import {
   BookOpen,
   BookOpenText,
   BookType,
+  BookUser,
   Box,
   BrickWall,
   Building2,
@@ -81,6 +83,7 @@ import {
   Footprints,
   Frame,
   GalleryHorizontalEnd,
+  GalleryVertical,
   Gamepad2,
   Gauge,
   Gem,
@@ -128,6 +131,7 @@ import {
   Lollipop,
   type LucideIcon,
   Mail,
+  Mailbox,
   MailOpen,
   MailSearch,
   Map as MapIcon,
@@ -142,6 +146,7 @@ import {
   MoonStar,
   Mountain,
   MountainSnow,
+  MousePointer2,
   MousePointerClick,
   Music,
   Music2,
@@ -150,14 +155,18 @@ import {
   NotebookPen,
   NotebookTabs,
   Orbit,
+  Paintbrush,
+  PaintbrushVertical,
   Palette,
   PanelBottom,
   PanelsTopLeft,
   PawPrint,
   PersonStanding,
   Phone,
+  Pickaxe,
   Pin,
   PlayingCardsFan,
+  Presentation,
   PrinterCheck,
   Puzzle,
   QrCode,
@@ -288,6 +297,17 @@ const StreamPack = createLucideIcon('stream-pack', [
 ]);
 
 /**
+ * 直播倒數時鐘（countdown-clock）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
+ * 圓形的時鐘，裡面是從地平線升起的太陽。
+ */
+const CountdownClock = createLucideIcon('countdown-clock', [
+  ['circle', { cx: '12', cy: '12', r: '9.5', key: 'rim' }],
+  ['path', { d: 'M3.5 16h17', key: 'horizon' }],
+  ['path', { d: 'M8 16a4 4 0 0 1 8 0', key: 'sun' }],
+  ['path', { d: 'M12 6v3M6.8 8.6l1.7 2M17.2 8.6l-1.7 2', key: 'rays' }],
+]);
+
+/**
  * 謎題紙產生器（puzzle-sheet）的圖示（本站自己畫，lucide 的 24 × 24 線條規格）：
  * 一張方格紙，裡面有一段迷宮的牆，右下角的格子圈起來（答案格）。
  */
@@ -378,6 +398,8 @@ export const ICONS: Record<string, LucideIcon> = {
   'bg-motion': Waves,
   'loading-maker': Loader,
   'motion-layers': LayersPlus,
+  'rulebook-page': BookUser,
+  'pose-doll': Accessibility,
   'screenshot-fx': ScanSearch,
   'char-cutin': Drama,
   /* G3 立繪工作台 */
@@ -399,6 +421,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'obs-tachie': SquareUser,
   'ui-frame': PanelBottom,
   'stream-pack': StreamPack,
+  'countdown-clock': CountdownClock,
   /* G5 CCFOLIA 資料 */
   'character-editor': IdCard,
   'room-zip': FolderArchive,
@@ -452,6 +475,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'flag-maker': Flag,
   'news-screen': Tv,
   'recruit-post': Megaphone,
+  'session-poster': GalleryVertical,
   'glyph-maker': Languages,
   constellation: Star,
   'progress-clock': ChartPie,
@@ -496,12 +520,14 @@ export const ICONS: Record<string, LucideIcon> = {
   'scene-backdrop': MountainSnow,
   'footprint-trail': PawPrint,
   'item-card': Shield,
+  'collage-set': Layers2,
   'title-screen': Joystick,
   divination: Coins,
   'time-poll': CalendarClock,
   'flat-avatar': CircleUserRound,
   henshin: Wand,
   'magic-gem': Gem,
+  'mineral-garden': Pickaxe,
   'magical-girl': Heart,
   'witch-barrier': Scissors,
   'witch-file': Eye,
@@ -527,6 +553,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'solo-oracle': Sparkle,
   'hex-flower': Hexagon,
   'party-bag': Backpack,
+  'scenario-desk': Presentation,
   'book-shelf': LibraryBig,
   'novel-book': BookType,
   'paper-mini': PersonStanding,
@@ -535,6 +562,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'era-map-puzzle': EraMapPuzzle,
   'puzzle-sheet': PuzzleSheet,
   'three-view': ThreeViewCube,
+  'spot-color': Blend,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
   'character-select': Users,
@@ -545,6 +573,9 @@ export const ICONS: Record<string, LucideIcon> = {
   'char-chart': ChartScatter,
   polaroid: Camera,
   'cute-frame': ImagePlus,
+  'letter-desk': Mailbox,
+  'hand-drawn': PaintbrushVertical,
+  'crayon-art': Paintbrush,
   'relation-chart': Network,
   'prose-card': Feather,
   'captcha-card': Grid2x2Check,
@@ -555,6 +586,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'skill-card': Sword,
   /* G8 影像與動圖 */
   'video-anim': Film,
+  'flash-player': Zap,
   'gif-combiner': Images,
   'music-frame': Music,
   'geo-bloom': Flower,
@@ -605,6 +637,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'status-stacks': SquareStack,
   'skill-chain': Link2,
   'pixel-moves': ToggleRight,
+  'cursor-maker': MousePointer2,
   'chibi-sticker': Sticker,
   'typing-pet': Cat,
   'image-motion': ImagePlay,

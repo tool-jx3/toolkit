@@ -112,6 +112,8 @@ export interface ThumbChoiceProps<V extends string> {
   minItemWidth?: number;
   frames?: number;
   fps?: number;
+  /** 不給 frames 時一個循環幾秒（預設 1） */
+  period?: number;
   stillTime?: number;
   /** 滑鼠停留、聚焦時播放（預設）；縮圖不會動的給 false，不用每一格重畫 */
   animate?: boolean;
@@ -134,6 +136,7 @@ export function ThumbChoice<V extends string>({
   minItemWidth = 88,
   frames,
   fps,
+  period,
   stillTime,
   animate = true,
   renderMeta,
@@ -167,6 +170,7 @@ export function ThumbChoice<V extends string>({
           thumbHeight={thumbHeight}
           frames={frames}
           fps={fps}
+          period={period}
           stillTime={stillTime}
           meta={renderMeta?.(o)}
           onHover={(on) => setHover((h) => (on ? o.value : h === o.value ? null : h))}
@@ -186,6 +190,7 @@ function ThumbChoiceItem<V extends string>({
   thumbHeight,
   frames,
   fps,
+  period,
   stillTime,
   meta,
   onHover,
@@ -199,6 +204,7 @@ function ThumbChoiceItem<V extends string>({
   thumbHeight: number;
   frames?: number;
   fps?: number;
+  period?: number;
   stillTime?: number;
   meta?: ReactNode;
   onHover: (on: boolean) => void;
@@ -236,6 +242,7 @@ function ThumbChoiceItem<V extends string>({
           playing={playing}
           frames={frames}
           fps={fps}
+          period={period}
           stillTime={stillTime}
         />
       </span>

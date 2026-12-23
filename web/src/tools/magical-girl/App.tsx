@@ -1,4 +1,5 @@
 /** 魔法少女設定：抽一位或一整隊。規格：docs/refactor/specs/magical-girl.md */
+
 import { ClipboardCopy, Dices, Lock, LockOpen, RefreshCw, UserPlus, Users, X } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { copyText } from '@/core/files';
@@ -8,6 +9,7 @@ import { HAIR_LABEL, HAIRS, WEAPON_LABEL, WEAPONS } from '@/core/vector/heroine'
 import { Button, Field, IconButton, Section, Select, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { useToast } from '@/ui/Toast';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { cardPicture, ROUND_FONT, teamPicture } from './art';
@@ -97,7 +99,7 @@ const look = <K extends 'hair' | 'hairColor' | 'main' | 'sub' | 'charm' | 'weapo
   },
 });
 function PersonTab() {
-  const { team, pick, secrets } = tool.use((d) => d);
+  const { team, pick, secrets } = usePictureDoc(tool);
   const toast = useToast();
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -170,7 +172,7 @@ function PersonTab() {
   );
 }
 function TeamTab() {
-  const { team, bonds } = tool.use((d) => d);
+  const { team, bonds } = usePictureDoc(tool);
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="抽一整隊" persistKey="magical-girl:team">
@@ -269,7 +271,7 @@ function TeamTab() {
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   const girl = d.team[d.pick]!;
   const dark = d.tone === 'dark';
   const fonts = usePictureFonts(
@@ -295,6 +297,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="girl"
       name={S.name}

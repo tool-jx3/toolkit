@@ -21,7 +21,7 @@ import { LayoutCanvas, type LayoutSticker } from '@/ui/LayoutCanvas';
 import { canvasSize, newPiece, piecesOf } from './layout';
 import { fixPiece, LAYERS, type LayerId, PIECE_MAX, type Piece, tool } from './model';
 import { PropDialog } from './PropPalette';
-import { propName } from './props';
+import { pieceName } from './props';
 import { LAYER_LABEL } from './strings';
 
 interface Props {
@@ -58,7 +58,7 @@ export function ArrangeLayer({ selected, onSelect }: Props) {
     const s = (p.size / 100) * M;
     return {
       id: String(i),
-      label: `${propName(p.id)}（第 ${i + 1} 張）`,
+      label: `${pieceName(p.id)}（第 ${i + 1} 張）`,
       placement: {
         cx: (p.x / 100) * W,
         cy: (p.y / 100) * H,
@@ -167,7 +167,7 @@ export function ArrangeBar({ selected, onSelect }: Props) {
         />
         <p className="m-0 min-w-0 text-sm" data-testid="barrier-selected">
           {p && i !== null
-            ? `${propName(p.id)}（第 ${i + 1} 張，共 ${n} 張）`
+            ? `${pieceName(p.id)}（第 ${i + 1} 張，共 ${n} 張）`
             : n
               ? `點一張剪紙就能拖曳（共 ${n} 張）`
               : '這一層沒有剪紙'}

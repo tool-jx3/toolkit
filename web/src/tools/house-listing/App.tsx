@@ -122,6 +122,7 @@ function HouseTab() {
         <F.Switch label="窗戶裡站著人" {...F.on('figure')} disabled={!!image} />
         <Field label="用自己的照片">
           <DocImage
+            library="photo"
             assets={assets}
             value={image}
             onChange={(v) =>

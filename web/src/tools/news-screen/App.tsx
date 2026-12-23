@@ -72,6 +72,7 @@ function LookTab() {
       />
       <Field label="照片" hint="不放就用下面的背景。">
         <DocImage
+          library="photo"
           assets={assets}
           value={image}
           maxSide={1600}

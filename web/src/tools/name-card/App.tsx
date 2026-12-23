@@ -1,4 +1,5 @@
 /** 名片：五種樣子、正反面、一次做一整間公司的人。規格：docs/refactor/specs/name-card.md */
+
 import { useDeferredValue, useMemo } from 'react';
 import { HAND_FONT } from '@/core/vector/paper';
 import { Button, Field, Section, Select } from '@/ui';
@@ -6,6 +7,7 @@ import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PicturePdfButton } from '@/ui/PicturePdf';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { backPicture, frontPicture, people, personAt, sheetPictures } from './art';
 import { type CardDoc, LOOKS, MAX_PEOPLE, PRESET, tool } from './model';
@@ -14,7 +16,7 @@ import { LOOK_LABEL, S } from './strings';
 const F = createDocFields(tool);
 
 function TextTab() {
-  const d = tool.use((v) => v);
+  const d = usePictureDoc(tool);
   const list = people(d);
   return (
     <Section title="內容" persistKey="name-card:text">
@@ -93,7 +95,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d: CardDoc = useDeferredValue(tool.use((v) => v));
+  const d: CardDoc = useDeferredValue(usePictureDoc(tool));
   const tick = usePictureFonts([[HAND_FONT, 400]], d.note);
   // biome-ignore lint/correctness/useExhaustiveDependencies: tick＝字型讀好了要重畫
   const views = useMemo(
@@ -107,6 +109,7 @@ export function App() {
   const base = d.org.trim() || S.name;
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="card"
       name={S.name}

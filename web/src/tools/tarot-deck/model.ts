@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import { asArray, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { createRandom, shuffled } from '@/core/vector/kit';
 import { asImageRef } from '@/ui/DocImage';
@@ -117,7 +118,9 @@ export function normalize(raw: unknown): TarotDoc {
     reverse: asInt(d.reverse, f.reverse, 0, 100),
   };
 }
-export const tool = createDocTool<TarotDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<TarotDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const assets = createAssetStore(TOOL_ID);
 export const imageIds = (d: TarotDoc): (string | null | undefined)[] =>
   d.cards.map((c) => c.image?.id);

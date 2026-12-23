@@ -1,4 +1,5 @@
 /** 動畫標題卡：把跑團做成電視動畫。規格：docs/refactor/specs/anime-title.md */
+
 import { useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { charmOptions } from '@/core/vector/charms';
@@ -7,6 +8,7 @@ import { Button, Field, Section } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { CARDS, cardPicture, FONTS } from './art';
 import { advance, assets, imageIds, NUMBERINGS, STYLE_COLORS, STYLES, tool } from './model';
@@ -115,7 +117,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(
     assets,
@@ -137,6 +139,7 @@ export function App() {
   }, [d, bitmap, fonts]);
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="anime"
       name={S.name}

@@ -483,6 +483,7 @@ export function CanvasTab() {
         <Show when={s.background.kind === 'image'}>
           <Field label={S.canvas.image}>
             <ImageDrop
+              library="photo"
               compact
               accept={IMAGE_ACCEPT}
               paste="focus"

@@ -382,6 +382,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('sedn14636361/trpg-scenario-editor'),
   },
   {
+    id: 'rulebook-page',
+    name: '規則書職業頁',
+    group: 'G6',
+    status: 'live',
+    inspiration: {
+      name: 'redscardog／ネクロニカ同人誌的職業頁',
+      url: 'https://x.com/red87505775/status/2135656451796603271',
+    },
+  },
+  {
     id: 'session-log',
     name: '跑團紀錄簿',
     group: 'G6',
@@ -465,6 +475,13 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G8',
     status: 'live',
     inspiration: github('sotsotssi/video-to-pic'),
+  },
+  {
+    id: 'flash-player',
+    name: 'Flash 播放與轉檔',
+    group: 'G8',
+    status: 'live',
+    inspiration: { name: 'Ruffle', url: 'https://github.com/ruffle-rs/ruffle' },
   },
   {
     id: 'gif-combiner',
@@ -941,6 +958,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('z00mggwp/obs-overlay-wizard'),
   },
   {
+    id: 'countdown-clock',
+    name: '直播倒數時鐘',
+    group: 'G4',
+    status: 'live',
+    inspiration: {
+      name: 'Katanari／年越しカウントダウン時計',
+      url: 'https://katanari-art.com/guide/countdown',
+    },
+  },
+  {
     id: 'puzzle-sheet',
     name: '謎題紙產生器',
     group: 'G11',
@@ -1152,6 +1179,16 @@ export const TOOLS: readonly ToolEntry[] = [
     name: '招團貼產生器',
     group: 'G7',
     status: 'live',
+  },
+  {
+    id: 'session-poster',
+    name: '跑團海報',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'PhotoshopVIP／グラフィックデザイン 53 スタイル早見表',
+      url: 'https://x.com/photoshopvip/status/2135716357631299755',
+    },
   },
   {
     id: 'dice-odds',
@@ -1502,6 +1539,12 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('crobi/rpg-cards'),
   },
   {
+    id: 'collage-set',
+    name: '拼貼場景組',
+    group: 'G5',
+    status: 'live',
+  },
+  {
     id: 'title-screen',
     name: '遊戲標題畫面',
     group: 'G7',
@@ -1530,6 +1573,13 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'scenario-desk',
+    name: '劇本主持台',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: 'CuEdit', url: 'https://usuitouge.booth.pm/items/9269233' },
+  },
+  {
     id: 'book-shelf',
     name: '跑團藏書',
     group: 'G6',
@@ -1547,6 +1597,16 @@ export const TOOLS: readonly ToolEntry[] = [
     name: '變身寶石',
     group: 'G12',
     status: 'live',
+  },
+  {
+    id: 'mineral-garden',
+    name: '礦石培育',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'Hami／宝石の種（Crystal Garden）',
+      url: 'https://crystal-garden.thrivingreindeer8.chatgpt.site',
+    },
   },
   {
     id: 'magical-girl',
@@ -1703,6 +1763,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'cursor-maker',
+    name: '滑鼠游標產生器',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'morae（@moraenise）的像素滑鼠游標',
+      url: 'https://x.com/moraenise/status/2135705396212084882',
+    },
+  },
+  {
     id: 'chibi-sticker',
     name: 'Q 版貼圖',
     group: 'G3',
@@ -1851,6 +1921,53 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: {
       name: 'Kawaii Deco LAB／透過PNGフレーム素材',
       url: 'https://photorom.booth.pm/items/9172675',
+    },
+  },
+  {
+    id: 'crayon-art',
+    name: '蠟筆插圖',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'てまりまろ／聖誕倒數插圖',
+      url: 'https://x.com/temariame14/status/2135503152338059441',
+    },
+  },
+  {
+    id: 'hand-drawn',
+    name: '手繪素材組',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: '愛のむきだし／花に音色',
+      url: 'https://kodamasa.booth.pm/items/9429629',
+    },
+  },
+  {
+    id: 'letter-desk',
+    name: '打字機寫信',
+    group: 'G12',
+    status: 'live',
+    inspiration: { name: 'Anirudh Pareek／Letterfield', url: 'https://letterfield.site' },
+  },
+  {
+    id: 'spot-color',
+    name: '限定色立繪',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: '鮭まゆ／イラスト「Magic」',
+      url: 'https://x.com/syakemayusan/status/2135703863407910946',
+    },
+  },
+  {
+    id: 'pose-doll',
+    name: '人物姿勢參考',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'ギア／ポージングデータベース',
+      url: 'https://x.com/giaaibusi/status/2135676901196972492',
     },
   },
 ];

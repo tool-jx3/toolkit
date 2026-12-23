@@ -10,7 +10,7 @@
 - 靈感來源：shiki365／2段組PDFリーダー（<https://github.com/shiki365/pdf-column-reader>，v1.2，commit `a071a50`，2026-12-23；MIT，
   授權全文在 `web/src/tools/pdf-reader/UPSTREAM_LICENSE`）。介面文字自己寫；原作的 OGP 圖、圖示、配色與捐款連結不用。
 - 和 pdf-compress 的差別：那個改檔案的大小，這個讀內容；兩個共用 `core/pdf` 的引擎（pdf.js 在 Worker 裡）。
-- 程式：`runs.ts`（文字的整理）→ `columns.ts`（欄、行）→ `paragraphs.ts`（段落）→ `overlay.ts`（頁面上的標示）；
+- 程式（前三個 2026-12-23 搬到 `web/src/core/pdf/reading/`，scenario-desk 也用）：`runs.ts`（文字的整理）→ `columns.ts`（欄、行）→ `paragraphs.ts`（段落）→ `overlay.ts`（頁面上的標示）；
   `selection.ts`、`usePageGestures.ts` 是選取與點按。前四個不碰畫面，單元測試直接測。
 
 ## 1. 功能清單

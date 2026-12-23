@@ -234,6 +234,7 @@ function PortraitSection() {
   return (
     <Section title={S.card.portrait} persistKey="skill-card:portrait">
       <ImageDrop
+        library="item"
         label={S.card.portraitDrop}
         hint={S.card.portraitHint}
         accept="image/png,image/jpeg,image/webp"

@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import {
   asBool,
   asHex,
@@ -142,5 +143,7 @@ export function normalize(raw: unknown): CardDoc {
     text: asBool(d.text, f.text),
   };
 }
-export const tool = createDocTool<CardDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<CardDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const imageIds = (d: CardDoc) => [d.image?.id];

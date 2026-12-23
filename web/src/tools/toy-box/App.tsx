@@ -42,6 +42,7 @@ function ItemTab() {
         {source === 'image' ? (
           <Field label="去背的道具圖">
             <DocImage
+              library="item"
               assets={assets}
               value={image}
               onChange={(v) =>

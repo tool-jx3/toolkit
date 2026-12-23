@@ -105,6 +105,7 @@ function PhotoSection() {
         />
       ) : null}
       <ImageDrop
+        library="photo"
         compact
         paste="off"
         accept={IMAGE_ACCEPT}
