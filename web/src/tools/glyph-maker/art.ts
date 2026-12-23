@@ -14,14 +14,17 @@ import {
   text,
 } from '@/core/vector/kit';
 import { type Alphabet, glyphShapes } from './glyphs';
-import { ALPHABETS, type GlyphDoc } from './model';
+import { type GlyphDoc, isWitch, lettersOf } from './model';
 
 /** 訊息排成行：null 是空格 */
 export function wrapText(d: GlyphDoc): { rows: (string | null)[][]; missing: string[] } {
-  const set = new Set<string>(ALPHABETS[d.set]);
+  const set = new Set<string>(lettersOf(d));
   const missing: string[] = [];
   const rows: (string | null)[][] = [];
-  for (const src of d.text.normalize('NFKC').toUpperCase().split('\n')) {
+  let words = d.text.normalize('NFKC');
+  /* toUpperCase 會把 ß 變成 SS；魔女文字有自己的 ß */
+  if (isWitch(d.style)) words = words.replaceAll('ß', 'ẞ');
+  for (const src of words.toUpperCase().split('\n')) {
     let row: (string | null)[] = [];
     for (const word of src.trim().split(/\s+/)) {
       const cs = [...word].filter((c) => {
@@ -154,12 +157,12 @@ export function inscription(d: GlyphDoc, a: Alphabet): Picture {
 
 /** 殘缺的對照表留下哪些字 */
 export function knownSet(d: GlyphDoc): Set<string> {
-  const all = [...ALPHABETS[d.set]];
-  const r = createRandom(`known-${d.seed}-${d.set}`);
+  const all = [...lettersOf(d)];
+  const r = createRandom(`known-${d.seed}-${isWitch(d.style) ? 'witch' : d.set}`);
   return new Set(shuffled(all, r).slice(0, Math.round((all.length * d.known) / 100)));
 }
 export function keyTable(d: GlyphDoc, a: Alphabet, known: ReadonlySet<string> | null): Picture {
-  const all = [...ALPHABETS[d.set]];
+  const all = [...lettersOf(d)];
   const cols = 9;
   const cw = 150;
   const ch = 190;

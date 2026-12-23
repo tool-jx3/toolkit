@@ -12,17 +12,20 @@ import {
   type Random,
   smooth,
 } from '@/core/vector/kit';
-import { ALPHABETS, type GlyphDoc } from './model';
+import { type GlyphDoc, lettersOf } from './model';
+import { type Solid, witchGlyph } from './witch';
 
 /** 骨架：線（有筆順的點列）與點 */
 export interface Bones {
   lines: { pts: Pt[]; curve: boolean; closed?: boolean }[];
   dots: Pt[];
+  /** 填滿的字形（魔女文字）；有這個就不看線與點 */
+  solid?: Solid;
 }
 export type Alphabet = ReadonlyMap<string, Bones>;
 
 const G = 38;
-const build: Record<GlyphDoc['style'], (r: Random) => Bones> = {
+const build: Record<Exclude<GlyphDoc['style'], 'witch' | 'witchModern'>, (r: Random) => Bones> = {
   /* 一根或兩根直柱，加上斜的短枝 */
   rune(r) {
     const lines: Bones['lines'] = [];
@@ -186,6 +189,7 @@ export function footprint(b: Bones): boolean[] {
         mark([a[0] + ((c[0] - a[0]) * t) / 10, a[1] + ((c[1] - a[1]) * t) / 10]);
     }
   for (const p of b.dots) mark(p);
+  for (const edge of b.solid?.edge ?? []) edge.forEach(mark);
   return on;
 }
 export const difference = (a: readonly boolean[], b: readonly boolean[]): number =>
@@ -193,15 +197,23 @@ export const difference = (a: readonly boolean[], b: readonly boolean[]): number
 
 export function makeAlphabet(d: Pick<GlyphDoc, 'style' | 'set' | 'seed'>): Alphabet {
   const out = new Map<string, Bones>();
+  if (d.style === 'witch' || d.style === 'witchModern') {
+    for (const c of lettersOf(d)) {
+      const solid = witchGlyph(d.style === 'witch' ? 'archaic' : 'modern', c);
+      if (solid) out.set(c, { lines: [], dots: [], solid });
+    }
+    return out;
+  }
+  const make = build[d.style];
   const prints: boolean[][] = [];
   const r = createRandom(`glyph-${d.style}-${d.set}-${d.seed}`);
-  for (const c of ALPHABETS[d.set]) {
+  for (const c of lettersOf(d)) {
     let best: Bones | null = null;
     let score = -1;
     let print: boolean[] = [];
     /* 和其他字至少差 9 格；試很多次還找不到就用最不像的 */
     for (let i = 0; i < 160 && score < 9; i++) {
-      const b = build[d.style](r);
+      const b = make(r);
       const f = footprint(b);
       const s = prints.reduce((m, p) => Math.min(m, difference(p, f)), 64);
       if (s > score) {
@@ -223,6 +235,7 @@ export function glyphShapes(
   color: string,
   weight = 1,
 ): Shape[] {
+  if (b.solid) return [path(b.solid.d, { fill: color })];
   const w = 9 * weight;
   const out: Shape[] = [];
   for (const l of b.lines) {

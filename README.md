@@ -234,7 +234,7 @@
 | [鑑識比對](https://tool-jx3.github.io/toolkit/tools/forensic-match/) | 指紋、DNA 條帶、彈頭紋路的比對道具：現場採到的殘缺證據配上 2～8 位嫌疑人的樣本，讓玩家用眼睛找出是誰；可以調殘缺、髒污與歪斜，附主持人的解答圖 |
 | [架空貨幣](https://tool-jx3.github.io/toolkit/tools/coin-maker/) | 架空世界的硬幣與鈔票：五種金屬、五種形狀、正反兩面與磨損的程度；鈔票有防偽的花紋、圖案與編號，可以一次匯出一整疊連號 |
 | [旗幟產生器](https://tool-jx3.github.io/toolkit/tools/flag-maker/) | 國家、勢力、船團的旗幟：19 種分割、54 種圖案與排法、四種旗形，附顏色與圖案的含意；隨機抽一面或一次 12 面，匯出平面圖、隨風飄動的 GIF、WebP |
-| [架空文字](https://tool-jx3.github.io/toolkit/tools/glyph-maker/) | 一鍵產生一整套沒人看過的文字：五種筆觸，英文字母、數字或注音各對應一個不重複的字形；打一句話就變成銘文，橫寫、直寫、由右往左，附對照表與可以只給一部分的殘缺版 |
+| [架空文字](https://tool-jx3.github.io/toolkit/tools/glyph-maker/) | 一鍵產生一整套沒人看過的文字：五種筆觸，英文字母、數字或注音各對應一個不重複的字形；也有《魔法少女小圓》的魔女文字（古體、現代體）；打一句話就變成銘文，橫寫、直寫、由右往左，附對照表與可以只給一部分的殘缺版 |
 | [籤詩與符咒](https://tool-jx3.github.io/toolkit/tools/fortune-slip/) | 廟裡的籤詩、神社的御神籤與符咒：籤號、吉凶、詩句、解曰自己寫，或從本站寫的 20 支裡抽；一次匯出一整筒；符咒的筆畫依種子產生，每次都不同 |
 | [電視新聞畫面](https://tool-jx3.github.io/toolkit/tools/news-screen/) | 把劇本裡的事件做成電視新聞畫面：頭條、副標、跑馬燈、快訊與直播標示、地點與時間，三種年代的樣式，放照片或用內建的四種背景；匯出 PNG 或跑馬燈會動的 GIF、WebP |
 | [架空星座圖](https://tool-jx3.github.io/toolkit/tools/constellation/) | 不存在的星空：隨機產生星座，或自己點星星、連線、取名字、寫傳說；古典星圖、羊皮紙、現代三種畫風，圓形或長方形，附只有星星的玩家版 |

@@ -1,7 +1,11 @@
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 
 export const TOOL_ID = 'glyph-maker';
-export const STYLES = ['rune', 'arc', 'wedge', 'brush', 'star'] as const;
+export const STYLES = ['rune', 'arc', 'wedge', 'brush', 'star', 'witch', 'witchModern'] as const;
+/** 《魔法少女小圓》的魔女文字：字形固定，只有英文字母（含德文的四個）與數字（2026-12-23） */
+export const WITCH_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜẞ0123456789';
+export const isWitch = (style: (typeof STYLES)[number]): boolean =>
+  style === 'witch' || style === 'witchModern';
 export const ALPHABETS = {
   latin: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
   zhuyin: 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ0123456789',
@@ -22,6 +26,9 @@ export interface GlyphDoc {
   known: number;
   seed: number;
 }
+/** 這套文字有哪些字 */
+export const lettersOf = (d: Pick<GlyphDoc, 'style' | 'set'>): string =>
+  isWitch(d.style) ? WITCH_LETTERS : ALPHABETS[d.set];
 export const initialDoc = (): GlyphDoc => ({
   style: 'rune',
   set: 'latin',
