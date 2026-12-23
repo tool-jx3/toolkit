@@ -12,16 +12,17 @@ const FILE = path.resolve(__dirname, '../../src/core/fonts/files/bulkhead/TKBulk
 const file = new Uint8Array(readFileSync(FILE));
 
 interface Kit {
+  familyName: string;
   hasGlyphForCodePoint(cp: number): boolean;
   glyphForCodePoint(cp: number): {
     advanceWidth: number;
     bbox: { minX: number; maxX: number; minY: number; maxY: number };
   };
 }
-const kit = (
-  (fontkit as unknown as { default?: { create(b: Uint8Array): Kit } }).default ??
-  (fontkit as unknown as { create(b: Uint8Array): Kit })
-).create(file);
+const fk = fontkit as unknown as { default?: { create(b: Uint8Array): Kit } } & {
+  create(b: Uint8Array): Kit;
+};
+const kit = (fk.default ?? fk).create(file);
 const glyph = (c: string) => kit.glyphForCodePoint(c.codePointAt(0) as number);
 
 describe('艙壁體（TK Bulkhead）', () => {
@@ -56,5 +57,29 @@ describe('findSiteFont', () => {
     expect(findSiteFont('"tk bulkhead"')?.id).toBe('bulkhead');
     expect(findSiteFont('Cubic 11')?.id).toBe('cubic-11');
     expect(findSiteFont('Orbitron')).toBeUndefined();
+  });
+});
+
+describe('異形明朝（TK Igyou 1～3）', () => {
+  const files = path.resolve(__dirname, '../../src/core/fonts/files');
+  const open = (p: string) => {
+    const b = new Uint8Array(readFileSync(path.join(files, p)));
+    return { b, kit: (fk.default ?? fk).create(b) };
+  };
+  it.each([1, 2, 3] as const)('第 %i 套：名稱與大小和名單一致；繁體字、標點、英數都有', (n) => {
+    const id = `igyou-${n}` as const;
+    const { b, kit: k } = open(`${id}/TKIgyou${n}.woff2`);
+    expect(k.familyName).toBe(SITE_FONTS[id].family);
+    expect(BUNDLED_FONTS[id].bytes).toBe(b.length);
+    for (const c of '這是你們的書嗎調查員說克蘇魯深淵詛咒妳裡，。！？「」…ABCxyz0129あア')
+      expect(k.hasGlyphForCodePoint(c.codePointAt(0) as number), c).toBe(true);
+  });
+
+  it.each([1, 2, 3] as const)('第 %i 套：選單用的小檔有名稱與樣張的每個字', (n) => {
+    const f = SITE_FONTS[`igyou-${n}`];
+    const { b, kit: k } = open(`igyou-${n}/preview.woff2`);
+    expect(b.length).toBeLessThan(20_000);
+    for (const c of `${f.label} ${f.family}${f.sample}`)
+      expect(k.hasGlyphForCodePoint(c.codePointAt(0) as number), c).toBe(true);
   });
 });

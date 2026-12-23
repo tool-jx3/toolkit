@@ -51,6 +51,7 @@
 [sonata9x](https://github.com/sonata9x) 與
 [visjs](https://github.com/visjs) 與
 [remvze](https://github.com/remvze) 與
+[Piers Cowburn](https://typo.toys/topography) 與
 [deukrezia](https://github.com/deukrezia) 與
 [Sly Flourish](https://github.com/mshea) 與
 [Nuts-ABCd](https://github.com/Nuts-ABCd) 與
@@ -243,6 +244,7 @@
 | `motion-layers` | 動態圖形編排 | [Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（一則介紹 15 個動畫開源庫的貼文；只參考這些庫有哪些功能，程式、圖形與範例都是本站自己做的）；播放 Lottie 檔用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT，從 npm 打包） | —（新收錄，沒有舊版） |
 | `roll20-import` | Roll20 角色卡匯入 | [롤20세팅／탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（CC BY-NC，改自 kibkibe/roll20-api-scripts；只參考功能）、[Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT；角色卡的屬性名稱與預設值） | —（新收錄，沒有舊版） |
 | `pdf-reader` | PDF 分欄閱讀器 | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader)（MIT） | —（新收錄，沒有舊版） |
+| `terrain-block` | 立體地形沙盤 | [Piers Cowburn／Topography](https://typo.toys/topography)（未授權；只參考功能，算法、模型、配色與範本都是本站自己做的） | —（新收錄，沒有舊版） |
 | `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
 | `table-buttons` | 隨機表按鈕產生器 | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做） | —（新收錄，沒有舊版） |
@@ -591,6 +593,8 @@
 
 `cute-frame`（可愛相框，2026-12-23，使用者貼了一則素材的貼文）：題材與尺寸參考 [Kawaii Deco LAB 的「かわいい透過PNGフレーム素材」](https://photorom.booth.pm/items/9172675)（[介紹的貼文](https://x.com/st_photo_02/status/2135261805089865993)；付費的 20 張透明相框，可以商用、不可重新散布，加工過的也不行）。只看過公開的示範圖，沒有購買，圖沒有收進本站，也沒有照著描；圖案、邊線、角落、範本與配色都是本站自己畫的，由程式照尺寸排出來。
 
+`terrain-block`（立體地形沙盤，2026-12-23，使用者貼了一則 X 貼文）：功能參考 Piers Cowburn 的 [Topography](https://typo.toys/topography)（未授權）。地形的算法、切層、著色、樹與房子和地標的模型、配色、範本、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
+
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
 `motion-layers`（動態圖形編排，2026-12-23，使用者貼了一則貼文的連結）：[Alex 的貼文](https://x.com/alexpursue/status/2135405099866522061)介紹 15 個動畫開源庫，本站參考這些庫做得到的事（圖層、關鍵影格、變形、描線、流動的光），做成不用寫程式的工具；程式、圖形與範例都是本站自己做的，沒有收進它們的程式或素材。例外是播放 Lottie 檔的 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT），從 npm 打包，授權全文在 `assets/build/THIRD_PARTY_NOTICES.md`。各庫的授權與參考了什麼列在 [docs/refactor/specs/motion-layers.md](docs/refactor/specs/motion-layers.md) 第 0 節。
@@ -752,6 +756,14 @@
 起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [CLEAR RIVERS](https://www.behance.net/gallery/256230085/CLEAR-RIVERS-FUTURISTIC-FONT)：
 那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗厚、扁寬、轉角斜切」這個類型。
 同一個分頁的俐方體 11 號、縫合像素體是 SIL OFL 1.1，授權全文在 `web/src/core/fonts/files/`。
+
+## 異形明朝（TK Igyou 1～3）
+
+字型選單「本站字型」與道具卡製作器裡的「異形明朝」（2026-12-23，使用者指定）是月面商店（Mikanixonable）的
+[AI生成フリー漢字フォント「異形明朝」](https://booth.pm/ja/items/4647085)，SIL OFL 1.1，可以改作與再散布。
+原檔只有日文常用漢字與假名，本站補了字：標點、英數、注音與第二、三套缺的繁體字用
+[Noto Serif TC](https://fonts.google.com/noto/specimen/Noto+Serif+TC)（SIL OFL 1.1）；第一套本來就認不得字，缺的字借用原檔裡別的字形。
+因為改過，字型改名為 TK Igyou 1～3，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/igyou.py`，授權全文在 `web/src/core/fonts/files/igyou-*/`。
 
 ## 本 repo 的授權
 

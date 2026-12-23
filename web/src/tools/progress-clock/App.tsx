@@ -229,7 +229,7 @@ export function App() {
                   type="button"
                   aria-label={`${nameOf(x, at)}：${x.value} / ${x.size}，填一格`}
                   title="點一下填一格，Shift＋點退一格"
-                  className="absolute cursor-pointer rounded-xl border-0 bg-transparent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-focus"
+                  className="absolute cursor-pointer rounded-lg border-0 bg-transparent hover:bg-accent/10 focus-visible:outline-2 focus-visible:outline-focus"
                   style={{
                     left: pct(p.x, picture.width),
                     top: pct(p.y, picture.height),

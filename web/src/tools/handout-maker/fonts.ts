@@ -1,6 +1,6 @@
 /**
- * 字型（規格 F05、3.4）：主題預設＋10 套繁中字型（黑體、明體、手寫、圓體、像素、等寬）。
- * Google 字型只下載用到的字（共用的 loadSceneFonts）；像素字型是本站附帶的（core/fonts/bundled，選到才下載）。
+ * 字型（規格 F05、3.4）：主題預設＋13 套繁中字型（黑體、明體、手寫、圓體、像素、等寬、異形明朝）。
+ * Google 字型只下載用到的字（共用的 loadSceneFonts）；像素字型與異形明朝是本站附帶的（core/fonts/bundled，選到才下載）。
  * 網頁字型載好之後計數加 1，預覽依它重畫。
  */
 import { useEffect } from 'react';
@@ -40,6 +40,24 @@ export const FONT_SPECS: Record<ConcreteFontId, FontSpec> = {
     bold: 700,
   },
   'wenkai-mono': { family: 'LXGW WenKai Mono TC', regular: 400, bold: 700 },
+  'igyou-1': {
+    family: BUNDLED_FONTS['igyou-1'].family,
+    bundled: 'igyou-1',
+    regular: 400,
+    bold: 700,
+  },
+  'igyou-2': {
+    family: BUNDLED_FONTS['igyou-2'].family,
+    bundled: 'igyou-2',
+    regular: 400,
+    bold: 700,
+  },
+  'igyou-3': {
+    family: BUNDLED_FONTS['igyou-3'].family,
+    bundled: 'igyou-3',
+    regular: 400,
+    bold: 700,
+  },
 };
 
 /** 主題固定用的字型（裝飾文字：視窗標題列、報頭、通緝令的大字） */

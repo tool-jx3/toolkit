@@ -515,7 +515,7 @@ export function ProjectMenu<T>({
         role="status"
         data-tone={tone}
         className={cn(
-          'hidden items-center gap-1.5 rounded-xl border border-border bg-surface-2 px-2 py-0.5 text-xs text-muted tabular-nums sm:inline-flex',
+          'hidden items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2 py-0.5 text-xs text-muted tabular-nums sm:inline-flex',
           'data-compact:gap-0 data-compact:rounded-none data-compact:border-0 data-compact:bg-transparent data-compact:p-0',
         )}
       >

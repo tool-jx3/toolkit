@@ -354,7 +354,7 @@ const Row = memo(function Row({ b, listKey, index, depth, selected, span }: RowP
         title="按一下選取；Shift＋按是範圍、Ctrl＋按是加入；往下拖可以一次選取多段"
       >
         <span className={cn('font-semibold', selected && 'text-accent')}>{ho || label}</span>
-        {span ? <span className="text-[10px] text-muted">全寬</span> : null}
+        {span ? <span className="text-[11px] text-muted">全寬</span> : null}
       </button>
       <div className="relative min-w-0 flex-1">
         {isText ? (
