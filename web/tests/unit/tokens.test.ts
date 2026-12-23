@@ -200,9 +200,9 @@ describe('設計 token 對比度', () => {
           const m = l.match(/rgb\((\d+) (\d+) (\d+) \//);
           expect(m, l).toBeTruthy();
           const [r, g, b] = (m as RegExpMatchArray).slice(1).map(Number);
-          /* 主色（紫）的色調：藍最多、紅比綠多 */
-          expect(b).toBeGreaterThan(r);
-          expect(r).toBeGreaterThan(g);
+          /* 主色（藍）的色調：藍最多、綠比紅多 */
+          expect(b).toBeGreaterThan(g);
+          expect(g).toBeGreaterThan(r);
         }
         /* 大的那一層往下、會模糊 */
         expect(ls[1]).toMatch(/^0 \d+px \d+px -\d+px /);
@@ -233,7 +233,7 @@ describe('設計 token 對比度', () => {
 
   it('主要按鈕的主色陰影只在淺色（深色是看不見的空陰影）', () => {
     expect(dark['shadow-accent']).toBe('0 0 #0000');
-    expect(light['shadow-accent']).toMatch(/rgb\(106 76 156 \//);
+    expect(light['shadow-accent']).toMatch(/rgb\(29 87 150 \//);
   });
 
   it('DESIGN.md 列出的 token 都有定義', () => {

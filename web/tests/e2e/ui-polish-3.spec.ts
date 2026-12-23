@@ -15,14 +15,14 @@ const url = (id: string) => `/${outputDir(getTool(id) ?? { id, status: 'next' })
 
 const T = {
   dark: {
-    desk: 'rgb(20, 19, 24)',
-    dot: 'rgb(48, 45, 56)',
-    borderStrong: 'rgb(119, 114, 127)',
+    desk: 'rgb(18, 22, 27)',
+    dot: 'rgb(43, 49, 58)',
+    borderStrong: 'rgb(116, 126, 140)',
   },
   light: {
-    desk: 'rgb(236, 232, 225)',
-    dot: 'rgb(205, 198, 186)',
-    borderStrong: 'rgb(138, 132, 122)',
+    desk: 'rgb(230, 234, 239)',
+    dot: 'rgb(197, 205, 215)',
+    borderStrong: 'rgb(124, 135, 148)',
   },
 } as const;
 

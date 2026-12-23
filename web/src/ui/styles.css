@@ -17,6 +17,9 @@
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
+  /* 不跟著深淺色的黑白：照片、影片、紙張、玩家畫面上的字與底。介面本身照舊用下面的 token */
+  --color-white: #fff;
+  --color-black: #000;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -61,6 +64,10 @@
   --text-lg--line-height: 1.5;
   --text-xl: var(--text-xl);
   --text-xl--line-height: 1.4;
+  --text-2xl: var(--text-2xl);
+  --text-2xl--line-height: 1.3;
+  --text-3xl: var(--text-3xl);
+  --text-3xl--line-height: 1.25;
 
   --radius-*: initial;
   --radius-sm: var(--radius-sm);
@@ -281,6 +288,12 @@
 
   ::selection {
     background: var(--accent-soft);
+  }
+
+  /* Tailwind 預設是字色的一半（對比約 3.2:1），沒有另外寫 placeholder: 的唯讀輸出框會看不清楚 */
+  ::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
   }
 
   a {
