@@ -342,4 +342,5 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | 首頁、建置、共用層（ui：Stage、PagedViewport、IssueList、Chips、FontPicker）、12 個工具、文件 | 全站檢查的第 6～10 項（使用者 2026-12-23「也做」）：分享預覽圖、說明與分頁圖示；首頁第一次載入的 JS 485 → 276 kB；文字對比與按鈕名稱；套件的已知漏洞 10 → 0；開發文件拆成必讀、`reference/`、`archive/` | — | ✅ |
 | glyph-maker | 加入《魔法少女小圓》的魔女文字（使用者 2026-12-23 要求）：古體、現代體，A～Z、數字、Ä Ö Ü ß；字形自己重新畫，不用現成字型 | ✅ |
 | glyph-maker | 魔女文字再加樂譜體、拉丁體（使用者 2026-12-23「都要」）；作品裡缺的字用古體的 | ✅ |
+| pdf-reader、共用層（pdf） | 新工具「PDF 分欄閱讀器」（使用者 2026-12-23 要求；參考 shiki365/pdf-column-reader，MIT）；`core/pdf` 的 `PdfClient` 加 `text()`，`open()` 多回傳 `copyAllowed` | ✅ |
 | flat-avatar | 新工具：扁平風頭像（使用者 2026-12-23 貼了一則貼文，要能畫那一類的頭像）；G3，選零件組成圓框的大頭貼 | ✅ |

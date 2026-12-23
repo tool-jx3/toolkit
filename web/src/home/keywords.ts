@@ -59,6 +59,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   'card-print': '印卡片 列印 小書 摺頁 pdf 桌遊 撲克牌 雙面列印 裝訂 booklet',
   'coc-typesetter': '克蘇魯 排版 劇本 模組 書 pdf 排書 homebrew 同人誌',
+  'pdf-reader':
+    '兩欄 雙欄 分欄 複製文字 取出文字 劇本 規則書 對照 2段組 column reader extract text',
   'pdf-compress': '壓縮 縮小 檔案太大 瘦身 pdf變小',
   'plot-deck': '劇本發想 靈感 寫劇本 構思 大綱 創作 抽牌 點子',
   'review-grid': '感想 評價 心得 九宮格 通關紀錄 推薦 玩過',
