@@ -79,6 +79,16 @@ describe('FontPicker', () => {
     await user.click(within(dialog).getByRole('button', { name: '完成' }));
     expect(screen.getByRole('button', { name: /字型.*艙壁體/ })).toHaveTextContent('本站');
     expect(screen.getByRole('combobox', { name: '字重' })).toBeDisabled();
+    /* 認不得的字型：名稱用介面字型顯示 */
+    await user.click(screen.getByRole('button', { name: /字型.*艙壁體/ }));
+    await user.click(await screen.findByRole('radio', { name: /異形明朝（認不得）/ }));
+    expect(onChange).toHaveBeenLastCalledWith({
+      source: 'upload',
+      family: 'TK Igyou 1',
+      weight: 400,
+    });
+    await user.click(screen.getByRole('button', { name: '完成' }));
+    expect(screen.getByText('異形明朝（認不得）').style.fontFamily).toBe('');
     unmount();
     render(
       <UiProvider>
