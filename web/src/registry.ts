@@ -1944,6 +1944,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'pose-doll',
+    name: '人物姿勢參考',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'ギア／ポージングデータベース',
+      url: 'https://x.com/giaaibusi/status/2135676901196972492',
+    },
+  },
+  {
     id: 'bgm-maker',
     name: '配樂產生器',
     group: 'G8',

@@ -194,6 +194,8 @@ const CASES: Case[] = [
   { id: 'crayon-art', tab: '背景', label: '檔名', canvas: 'crayon-canvas', noSvg: true },
   { id: 'mineral-garden', tab: '說明', label: '名字' },
   { id: 'rulebook-page', tab: '紙張', label: '書名', canvas: 'rule-canvas' },
+  /* 立體人偶（圖片匯出在 pose-doll.spec.ts） */
+  { id: 'pose-doll', tab: '匯出', label: '檔名' },
   /* 第二次搜尋找到的一批 */
   { id: 'bgm-maker', tab: '匯出', label: '檔名' },
   { id: 'hand-writing', tab: '寫字', label: '要寫的字' },
