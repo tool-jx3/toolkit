@@ -1,0 +1,377 @@
+/** 2026-12-23 魔法少女題材的六個工具：讀回來一模一樣、壞資料不會壞、畫出來的圖沒有 NaN、各自的規則 */
+import { describe, expect, it } from 'vitest';
+import type { Picture } from '@/core/vector';
+import { CHARM_IDS, charm } from '@/core/vector/charms';
+import { HAIRS, heroine, WEAPONS } from '@/core/vector/heroine';
+import { PROP_IDS, propShapes } from '@/core/vector/papercuts';
+import { witchGlyph } from '@/core/vector/witchGlyphs';
+import * as titleArt from '@/tools/anime-title/art';
+import * as title from '@/tools/anime-title/model';
+import * as henshin from '@/tools/henshin/model';
+import { burst, flashAt, helix, PHASE, revealed, turnAt } from '@/tools/henshin/timeline';
+import * as gemArt from '@/tools/magic-gem/art';
+import * as gem from '@/tools/magic-gem/model';
+import { ccfoliaGem, faceLabel } from '@/tools/magic-gem/strings';
+import * as girlArt from '@/tools/magical-girl/art';
+import * as girl from '@/tools/magical-girl/model';
+import { ccfoliaGirl, girlText, teamText } from '@/tools/magical-girl/strings';
+import * as barrier from '@/tools/witch-barrier/model';
+import { THEME_PROPS } from '@/tools/witch-barrier/props';
+import * as witchArt from '@/tools/witch-file/art';
+import * as witch from '@/tools/witch-file/model';
+import { witchText } from '@/tools/witch-file/strings';
+import { BUNDLES, NAMES } from '@/tools/witch-file/tables';
+
+interface Model {
+  TOOL_ID: string;
+  initialDoc: () => unknown;
+  normalize: (v: unknown) => unknown;
+}
+const MODELS = [title, henshin, gem, girl, barrier, witch] as unknown as Model[];
+const spoil = (v: unknown, bad: unknown): unknown =>
+  v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.keys(v).map((k) => [k, bad]))
+    : bad;
+const spoilDeep = (v: unknown, bad: unknown): unknown => {
+  if (Array.isArray(v)) return [...v.map((x) => spoilDeep(x, bad)), bad];
+  if (v && typeof v === 'object')
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, spoilDeep(x, bad)]));
+  return bad;
+};
+describe.each(MODELS.map((m) => [m.TOOL_ID, m] as const))('%s 的內容', (_, m) => {
+  it('存了再讀回來一模一樣', () => {
+    const d = JSON.parse(JSON.stringify(m.initialDoc()));
+    expect(m.normalize(d)).toEqual(d);
+  });
+  it.each([null, 'x', -1, Number.NaN, [], {}, { id: 3 }, [null, 3, 'x', {}]])(
+    '壞資料 %j 也整理成可以用的',
+    (bad) => {
+      for (const raw of [spoil(m.initialDoc(), bad), spoilDeep(m.initialDoc(), bad)]) {
+        const d = m.normalize(raw);
+        expect(m.normalize(JSON.parse(JSON.stringify(d)))).toEqual(d);
+        expect(Object.keys(d as object).sort()).toEqual(
+          Object.keys(m.initialDoc() as object).sort(),
+        );
+      }
+    },
+  );
+});
+
+const sheet = (items: Picture['items']): Picture => ({ width: 1000, height: 1000, items });
+const PICTURES: [string, () => Picture[]][] = [
+  [
+    '共用的象徵、小人、剪紙',
+    () => [
+      sheet(CHARM_IDS.map((id) => charm(id, 50, 50, 80, { fill: '#ff0000' }))),
+      ...HAIRS.flatMap((hair) =>
+        WEAPONS.map((weapon) =>
+          sheet(
+            heroine({
+              hair,
+              hairColor: '#334455',
+              main: '#f0609a',
+              sub: '#8a6be0',
+              charm: 'moon',
+              weapon,
+            }),
+          ),
+        ),
+      ),
+      ...PROP_IDS.map((id) =>
+        sheet(
+          propShapes(id, { a: '#ff0000', b: '#00ff00', c: '#0000ff', p: '#ffffff', k: '#000000' }),
+        ),
+      ),
+    ],
+  ],
+  [
+    'magic-gem',
+    () =>
+      gem.CUTS.flatMap((cut) =>
+        gem.FRAMES.flatMap((frame) => {
+          const d = { ...gem.initialDoc(), cut, frame, chain: true };
+          return [0, 45, 100].map((level) => gemArt.gemPicture(d, level));
+        }),
+      ).concat(
+        gem.METALS.map((metal) => gemArt.stagesPicture({ ...gem.initialDoc(), metal, stages: 11 })),
+      ),
+  ],
+  [
+    'magical-girl',
+    () =>
+      girl.TONES.flatMap((tone) =>
+        [1, 2, 3, 5, 7].flatMap((size) => {
+          const d = { ...girl.initialDoc(), tone, ...girl.rollTeam(tone, size, `t${size}`) };
+          return [
+            girlArt.teamPicture(d),
+            girlArt.cardPicture(d.team[0]!, tone === 'dark', true),
+            girlArt.cardPicture(d.team[0]!, tone === 'dark', false),
+          ];
+        }),
+      ),
+  ],
+  [
+    'witch-file',
+    () => [
+      ...witch.STYLES.flatMap((style) =>
+        (['player', 'keeper'] as const).flatMap((side) =>
+          [true, false].map((silhouette) =>
+            witchArt.witchPicture({ ...witch.initialDoc(), style, silhouette }, side, null),
+          ),
+        ),
+      ),
+      ...witch.HEADS.flatMap((head) =>
+        witch.BODIES.map((body, i) => {
+          const d = witch.initialDoc();
+          return witchArt.figurePicture({
+            ...d,
+            figure: {
+              ...d.figure,
+              head,
+              body,
+              arms: witch.ARMS[i % witch.ARMS.length]!,
+              deco: witch.DECOS[i % witch.DECOS.length]!,
+              seed: i + 1,
+            },
+          });
+        }),
+      ),
+      witchArt.witchPicture(
+        { ...witch.initialDoc(), runes: '', number: '', text: witch.normalize({}).text },
+        'player',
+        null,
+      ),
+    ],
+  ],
+  [
+    'anime-title',
+    () =>
+      title.STYLES.flatMap((style) =>
+        titleArt.CARDS.flatMap((id) => [
+          titleArt.cardPicture({ ...title.initialDoc(), style }, id, null),
+          titleArt.cardPicture(
+            {
+              ...title.initialDoc(),
+              style,
+              title: '',
+              english: '',
+              subtitle: '',
+              eyecatch: '',
+              nextTitle: '',
+              nextText: '',
+              ending: '',
+              endText: '',
+            },
+            id,
+            null,
+          ),
+        ]),
+      ),
+  ],
+];
+describe('畫出來的圖', () => {
+  it.each(PICTURES)('%s：大小正常，沒有 NaN、Infinity、undefined', (_, make) => {
+    for (const p of make()) {
+      expect(p.width).toBeGreaterThan(10);
+      expect(p.height).toBeGreaterThan(10);
+      expect(p.items.length).toBeGreaterThan(0);
+      const s = JSON.stringify(p, (k, v) => {
+        if (typeof v === 'number' && !Number.isFinite(v)) throw new Error(`${k} 是 ${v}`);
+        return v;
+      });
+      expect(s).not.toMatch(/NaN|Infinity|undefined/);
+    }
+  });
+});
+
+describe('henshin 的流程', () => {
+  it('由下往上現身：一直往上、不會退回去，最後整個人都出來', () => {
+    let last = 0;
+    for (let i = 0; i <= 100; i++) {
+      const v = revealed(i / 100);
+      expect(v).toBeGreaterThanOrEqual(last);
+      last = v;
+    }
+    expect(revealed(PHASE.reveal - 0.01)).toBe(0);
+    expect(revealed(1)).toBeGreaterThanOrEqual(1);
+  });
+  it('不轉圈時一直是正面；最後一定停在正面', () => {
+    for (let i = 0; i <= 50; i++) expect(turnAt(i / 50, false)).toBe(1);
+    expect(turnAt(1, true)).toBeCloseTo(1, 5);
+  });
+  it('閃白在 0～1 之間，最後一格沒有閃', () => {
+    for (let i = 0; i <= 200; i++) {
+      expect(flashAt(i / 200)).toBeGreaterThanOrEqual(0);
+      expect(flashAt(i / 200)).toBeLessThanOrEqual(1);
+    }
+    expect(flashAt(1)).toBeLessThan(0.02);
+    expect(burst(0.1)).toBeNull();
+  });
+  it('緞帶的點都是數字', () => {
+    for (const u of [0, 0.2, 0.5, 0.9, 1]) {
+      const h = helix(1, 3, u, { x: 100, top: 0, bottom: 300, radius: 80 });
+      expect(h.pts).toHaveLength(h.depth.length);
+      expect(h.pts.flat().every(Number.isFinite)).toBe(true);
+    }
+  });
+});
+
+describe('magic-gem 的階段', () => {
+  it.each([2, 3, 5, 11])('分成 %i 階：從 0 到 100、每一階都不一樣', (n) => {
+    const levels = gem.stageLevels(n);
+    expect(levels).toHaveLength(n);
+    expect(levels[0]).toBe(0);
+    expect(levels.at(-1)).toBe(100);
+    expect(new Set(levels).size).toBe(n);
+  });
+  it('棋子的資料：數值有上限，差分標籤和圖檔一樣', () => {
+    const d = { ...gem.initialDoc(), gauge: '污濁' };
+    const token = JSON.parse(ccfoliaGem(d));
+    expect(token.kind).toBe('character');
+    expect(JSON.stringify(token.data.status)).toContain('污濁');
+    expect(faceLabel(d, 50)).toBe('污濁50');
+  });
+});
+
+describe('magical-girl 的抽選', () => {
+  it('同一個種子抽到同一隊；人數對；沒有空的欄位', () => {
+    for (const tone of girl.TONES)
+      for (let n = 1; n <= girl.MAX_TEAM; n++) {
+        const t = girl.rollTeam(tone, n, `s${n}`);
+        expect(girl.rollTeam(tone, n, `s${n}`)).toEqual(t);
+        expect(t.team).toHaveLength(n);
+        expect(t.bonds).toHaveLength(girl.bondCount(n));
+        for (const g of t.team) for (const f of girl.FIELDS) expect(g[f].length).toBeGreaterThan(0);
+      }
+  });
+  it('同一隊的代表色、象徵不重複，也不會有兩個一樣的代號', () => {
+    for (let s = 0; s < 60; s++) {
+      const { team } = girl.rollTeam('bright', 7, `dup${s}`);
+      expect(new Set(team.map((g) => g.main)).size).toBe(7);
+      expect(new Set(team.map((g) => g.charm)).size).toBe(7);
+      expect(new Set(team.map((g) => g.title.split('的').at(-1))).size).toBe(7);
+    }
+  });
+  it('留著的欄位重抽時不變', () => {
+    const [a] = girl.rollTeam('dark', 1, 'keep').team;
+    const b = girl.rollGirl('dark', 'other', [], { girl: a!, locks: ['name', 'wish', 'look'] });
+    expect([b.name, b.wish, b.main, b.hair, b.charm]).toEqual([
+      a!.name,
+      a!.wish,
+      a!.main,
+      a!.hair,
+      a!.charm,
+    ]);
+    expect(b.trait + b.item + b.move).not.toBe(a!.trait + a!.item + a!.move);
+  });
+  it('藏起願望與代價時，文字、棋子、圖上都找不到', () => {
+    const d = girl.initialDoc();
+    const g = d.team[0]!;
+    for (const s of [
+      girlText(g, false),
+      ccfoliaGirl(g, false),
+      JSON.stringify(girlArt.cardPicture(g, false, false)),
+      teamText({ ...d, secrets: false }),
+    ]) {
+      expect(s).not.toContain(g.wish);
+      expect(s).not.toContain(g.price);
+    }
+    expect(girlText(g, true)).toContain(g.wish);
+  });
+});
+
+describe('witch-barrier 的主題', () => {
+  it('每個主題三種位置都有東西，站著和吊著的不會是同一批', () => {
+    for (const t of barrier.THEMES) {
+      const p = THEME_PROPS[t];
+      for (const list of [p.stand, p.hang, p.float]) {
+        expect(list.length).toBeGreaterThanOrEqual(4);
+        expect(new Set(list).size).toBe(list.length);
+        for (const id of list) expect(PROP_IDS).toContain(id);
+      }
+    }
+  });
+});
+
+describe('witch-file', () => {
+  it('整張重抽是同一組：文字與造型兜得起來，也不會連抽到同一位', () => {
+    const now = witch.initialDoc();
+    for (let i = 0; i < 80; i++) {
+      const w = witch.rollWitch(`n${i}`, now);
+      expect(w.text.title).not.toBe(now.text.title);
+      const b = BUNDLES.find((x) => x.title === w.text.title)!;
+      expect([w.text.habit, w.text.weak, w.figure.head]).toEqual([b.habit, b.weak, b.head]);
+      Object.assign(now, w);
+    }
+  });
+  it('沒公開的內容不在玩家版的圖和文字裡；主持人版都有', () => {
+    for (const style of witch.STYLES) {
+      const d = { ...witch.initialDoc(), style };
+      /* 圖上會換行：比前六個字 */
+      const has = (side: 'player' | 'keeper', f: witch.FieldId) =>
+        JSON.stringify(witchArt.witchPicture(d, side, null)).includes(d.text[f].slice(0, 6));
+      for (const f of witch.FIELDS) {
+        expect(has('keeper', f), `${style} ${f}`).toBe(true);
+        expect(has('player', f), `${style} ${f}`).toBe(d.open[f]);
+        expect(witchText(d, false).includes(d.text[f])).toBe(d.open[f]);
+      }
+    }
+  });
+  it('蓋住的字跟內容無關：改了弱點，玩家版的圖不變', () => {
+    const d = witch.initialDoc();
+    const e = { ...d, text: { ...d.text, weak: '其實怕貓。' } };
+    expect(witchArt.witchPicture(e, 'player', null)).toEqual(
+      witchArt.witchPicture(d, 'player', null),
+    );
+  });
+  it('重抽名字時魔女文字一起換；每個名字都寫得出來', () => {
+    const d = witch.initialDoc();
+    witch.rollField(d, 'name', 'r1');
+    expect(NAMES.find((n) => n[1] === d.text.name)?.[0]).toBe(d.runes);
+    for (const [latin] of NAMES)
+      for (const ch of latin) expect(witchGlyph('archaic', ch), ch).not.toBeNull();
+  });
+});
+
+describe('anime-title', () => {
+  it('中文的話數', () => {
+    expect([1, 10, 12, 20, 25, 100, 105, 110, 111, 999].map(title.hanNumber)).toEqual([
+      '一',
+      '十',
+      '十二',
+      '二十',
+      '二十五',
+      '一百',
+      '一百零五',
+      '一百一十',
+      '一百一十一',
+      '九百九十九',
+    ]);
+  });
+  it('四種寫法', () => {
+    expect(title.NUMBERINGS.map((n) => title.episodeText(3, n))).toEqual([
+      '第三話',
+      '第 3 話',
+      '#03',
+      'Episode 3',
+    ]);
+  });
+  it('這一話演完了：話數加一、下一話的標題搬過來；沒寫下一話時副標題留著', () => {
+    const d = title.initialDoc();
+    const next = d.nextTitle;
+    title.advance(d);
+    expect([d.episode, d.subtitle, d.nextTitle, d.nextText]).toEqual([2, next, '', '']);
+    title.advance(d);
+    expect([d.episode, d.subtitle]).toEqual([3, next]);
+  });
+  it('五張卡各自寫著該有的字', () => {
+    const d = { ...title.initialDoc(), title: '甲乙' };
+    const words = (id: titleArt.CardId) => JSON.stringify(titleArt.cardPicture(d, id, null));
+    expect(words('title')).toContain('"text":"甲"');
+    expect(words('episode')).toContain('第一話');
+    expect(words('eyecatch')).toContain(d.eyecatch);
+    expect(words('preview')).toContain('第二話');
+    expect(words('preview')).toContain(d.nextTitle);
+    expect(words('ending')).toContain(d.endText);
+  });
+});

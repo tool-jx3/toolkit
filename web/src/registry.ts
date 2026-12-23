@@ -1485,13 +1485,48 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://x.com/cloudy_1126/status/2135300561276727649',
     },
   },
-
   {
     id: 'book-shelf',
     name: '跑團藏書',
     group: 'G6',
     status: 'live',
     inspiration: { name: '書島 BookIsle', url: 'https://book-isle.com/' },
+  },
+  {
+    id: 'henshin',
+    name: '變身演出',
+    group: 'G2',
+    status: 'live',
+  },
+  {
+    id: 'magic-gem',
+    name: '變身寶石',
+    group: 'G12',
+    status: 'live',
+  },
+  {
+    id: 'magical-girl',
+    name: '魔法少女設定',
+    group: 'G9',
+    status: 'live',
+  },
+  {
+    id: 'witch-barrier',
+    name: '魔女結界',
+    group: 'G8',
+    status: 'live',
+  },
+  {
+    id: 'witch-file',
+    name: '魔女檔案',
+    group: 'G7',
+    status: 'live',
+  },
+  {
+    id: 'anime-title',
+    name: '動畫標題卡',
+    group: 'G7',
+    status: 'live',
   },
   {
     id: 'prescript-pager',

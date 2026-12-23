@@ -69,8 +69,9 @@ export function PictureMotionStage({
   );
 }
 
-export const useClipPlayback = (clip: PictureClip): Playback =>
-  usePlayback({ duration: clip.duration });
+/** loopGap：預覽每輪播完先停在最後一格幾秒（只播一次的動畫用） */
+export const useClipPlayback = (clip: PictureClip, loopGap = 0): Playback =>
+  usePlayback({ duration: clip.duration, loopGap });
 
 /** 圖元的動畫 → 匯出用的來源（drawPicture 會自己清空、設變換，所以先記下外面的縮放） */
 export function clipSource(clip: PictureClip): AnimationSource {
@@ -99,6 +100,8 @@ export function PictureMotionExport({
   playback,
   fps = 15,
   format = 'gif',
+  plays = 0,
+  fpsOptions = [10, 15, 20, 30],
 }: {
   clip: PictureClip;
   name: string;
@@ -106,15 +109,22 @@ export function PictureMotionExport({
   fps?: number;
   /** 一開始選哪一種（透明的動畫用 webp；瀏覽器不支援時改 apng） */
   format?: 'gif' | 'webp' | 'apng';
+  /** 一開始選播幾次（0＝一直循環） */
+  plays?: number;
+  /** 可以選的影格率；只有一種時就用那一種（一格一格的定格動畫不必多存重複的格子） */
+  fpsOptions?: readonly number[];
 }) {
   const webp = useWebpSupport();
-  const [settings, setSettings] = useState({
+  const [chosen, setSettings] = useState({
     format: format === 'webp' && !webp ? 'apng' : (format as string),
     fps,
-    plays: 0,
+    plays,
     scale: 1,
     quantize: false,
   });
+  const settings = fpsOptions.includes(chosen.fps)
+    ? chosen
+    : { ...chosen, fps: fpsOptions[0] ?? fps };
   const formats = useMemo(
     () =>
       FORMATS.map((f) => ({
@@ -128,7 +138,7 @@ export function PictureMotionExport({
     <ExportPanel
       formats={formats}
       baseSize={{ width: clip.width, height: clip.height }}
-      fpsOptions={[10, 15, 20, 30]}
+      fpsOptions={fpsOptions}
       scaleOptions={[0.5, 0.75, 1, 1.5, 2]}
       settings={settings}
       onSettingsChange={setSettings}

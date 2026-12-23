@@ -7,9 +7,9 @@
  */
 import { num } from '@/core/vector';
 import type { Pt } from '@/core/vector/kit';
-import type { WitchKind } from './model';
 import { ARCHAIC, LATIN, MODERN, MUSICAL } from './witchDrawings';
 
+export type WitchKind = 'archaic' | 'modern' | 'musical' | 'latin';
 const BOOKS: Record<WitchKind, Readonly<Record<string, string>>> = {
   archaic: ARCHAIC,
   modern: MODERN,

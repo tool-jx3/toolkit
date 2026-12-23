@@ -12,8 +12,8 @@ import {
   type Random,
   smooth,
 } from '@/core/vector/kit';
+import { type Solid, witchGlyph } from '@/core/vector/witchGlyphs';
 import { type GlyphDoc, lettersOf, witchKind } from './model';
-import { type Solid, witchGlyph } from './witch';
 
 /** 骨架：線（有筆順的點列）與點 */
 export interface Bones {
