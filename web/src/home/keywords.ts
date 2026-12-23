@@ -342,6 +342,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'pose-doll':
     '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 ポーズ ポージング デッサン人形 pose reference mannequin',
+  'toile-maker':
+    '桌布 壁紙 手機桌布 鎖定畫面 花紋 印花布 布料 復古 古典 田園 朱伊 toile de jouy 大馬士革 damask 銅版畫 版畫 木刻 龍 獨角獸 星星 金色 無縫 底紋 紋理 卡背 背景 wallpaper pattern seamless vintage engraving 壁紙 ヴィンテージ トワルドジュイ',
   'bgm-maker':
     'bgm 音樂 作曲 背景音樂 配樂 短曲 音效 jingle 循環 免費音樂 戰鬥曲 恐怖 酒館 mp3 wav midi ジングル 作曲 音楽',
   'hand-writing':

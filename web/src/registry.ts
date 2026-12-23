@@ -1971,6 +1971,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'toile-maker',
+    name: '復古花紋桌布',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'Nythis／Vintage Folklore',
+      url: 'https://x.com/Nythis110929/status/2135714542521090134',
+    },
+  },
+  {
     id: 'bgm-maker',
     name: '配樂產生器',
     group: 'G8',

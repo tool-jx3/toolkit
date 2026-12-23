@@ -3,7 +3,9 @@
  * 物品去背、轉成灰階後壓成 WebP；顏色由主題決定。用到才下載。
  */
 
-export type ArtKind = 'item' | 'photo';
+import { PRINTS } from './prints';
+
+export type ArtKind = 'item' | 'photo' | 'print';
 export interface Art {
   id: string;
   kind: ArtKind;
@@ -916,6 +918,12 @@ const urls = import.meta.glob<string>('./art/*.webp', {
   import: 'default',
   eager: true,
 });
-export const artUrl = (id: string): string | undefined => urls[`./art/${id}.webp`];
-const byId = new Map(ARTS.map((a) => [a.id, a]));
+const printUrls = import.meta.glob<string>('./print/*.webp', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+export const artUrl = (id: string): string | undefined =>
+  id.startsWith('print:') ? printUrls[`./print/${id.slice(6)}.webp`] : urls[`./art/${id}.webp`];
+const byId = new Map<string, Art>([...ARTS, ...PRINTS].map((a) => [a.id, a]));
 export const findArt = (id: string): Art | undefined => byId.get(id);
