@@ -1357,6 +1357,13 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G10',
     status: 'live',
   },
+  {
+    id: 'book-shelf',
+    name: '跑團藏書',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: '書島 BookIsle', url: 'https://book-isle.com/' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

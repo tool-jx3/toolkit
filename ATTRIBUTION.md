@@ -94,7 +94,8 @@
 [CrazyTim](https://github.com/CrazyTim) 與
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
 [wmudge](https://github.com/wmudge) 與
-[mourner](https://github.com/mourner) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[mourner](https://github.com/mourner) 與
+[書島 BookIsle](https://book-isle.com/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -297,6 +298,7 @@
 | `sky-almanac` | 那一天的天空 | [mourner/suncalc](https://github.com/mourner/suncalc)（BSD-2-Clause） | —（新收錄，沒有舊版） |
 | `npc-sketch` | NPC 速寫 | （本站原創） | —（新收錄，沒有舊版） |
 | `area-marker` | 範圍與狀態標記 | （本站原創） | —（新收錄，沒有舊版） |
+| `book-shelf` | 跑團藏書 | [書島 BookIsle](https://book-isle.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -487,6 +489,8 @@
 
 - `sky-almanac`：[mourner/suncalc](https://github.com/mourner/suncalc)（npm `suncalc` 2.1.4，BSD-2-Clause，授權全文在 `UPSTREAM_LICENSE`）。日出日落、月相與位置的天文公式用它的套件；城市與時區、天空的畫面、文字自己做。
 - `slide-puzzle`、`tile-lights`、`melody-puzzle`、`board-game`、`secret-letter`、`balance-puzzle`、`certificate`、`medical-file`、`browser-page`、`notice-sign`、`calendar-prop`、`book-cover`、`sound-board`、`weather-overlay`、`stain-maker`、`npc-sketch`、`area-marker`：本站自己的構想，沒有參考特定的原作；文字、圖案、音效與範例都是本站做的。
+
+`book-shelf`（跑團藏書，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[書島 BookIsle](https://book-isle.com/)（snowzai）沒有授權條款，只參考 about 頁列的功能（買書前查重複、多個平台放在一起、系列缺集、掃條碼、待購清單、分享書單），沒有看它的程式，介面、文字與範例都是本站做的。用 ISBN 查書名時由瀏覽器直接問 [Open Library](https://openlibrary.org/developers/api)（Internet Archive）；查館藏是連到[全國圖書書目資訊網](https://nbinet.ncl.edu.tw/)。條碼的讀法照 EAN-13 的公開規格自己寫。
 
 `clue-map` 的 360 度場景（2026-12-22）參考 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（commit `a5def8b`，MIT，授權全文在 `UPSTREAM_LICENSE`）：等距柱狀圖投影到畫面、熱點換算位置的做法參考它改寫，其他由本站自己寫，內建的地下室也是本站畫的。
 

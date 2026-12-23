@@ -93,7 +93,8 @@
 [CrazyTim](https://github.com/CrazyTim) 與
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
 [wmudge](https://github.com/wmudge) 與
-[mourner](https://github.com/mourner) 等人製作的網頁小工具與開源專案為靈感來源的 176 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[mourner](https://github.com/mourner) 與
+[書島 BookIsle](https://book-isle.com/) 等人製作的網頁小工具與開源專案為靈感來源的 177 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -280,10 +281,11 @@
 | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | 查某年某月某日某個城市的日出、日落、天黑、月出月落、月相，以及幾點時月亮在哪個方向，寫劇本不會讓滿月出現在新月那天：1850 到 2099 年、內建各地城市或自訂座標，跳到下一個滿月，畫成當晚的天空或整個月的月相圖 |
 | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | 臨時需要一個路人時按一下：名字、長相、口氣、習慣、想要什麼、瞞著什麼、第一句話，四個年代；喜歡的欄位留著重抽其他的，做成卡片圖或直接複製成 CCFOLIA 棋子 |
 | [範圍與狀態標記](https://tool-jx3.github.io/toolkit/tools/area-marker/) | 圓形、扇形、直線、方形、環形的法術範圍，照格子對齊的透明圖，自動標出算到哪些格子；火焰、冰霜、毒霧等七種效果；還有中毒、倒地等 20 個狀態標記，可以改名換圖案，一張一張存或印成 A4 剪下來用 |
+| [跑團藏書](https://tool-jx3.github.io/toolkit/tools/book-shelf/) | 規則書、擴充、劇本與小說漫畫的書架：打書名或 ISBN 就知道有沒有買過、買在哪裡，用鏡頭掃條碼一本接一本加，也能一次加整套或貼上試算表；列出系列缺哪幾集、想買的清單、借給誰、買了兩次的；篩選好的書單可以用連結分享（不含價格與備註），匯出書架圖與 CSV |
 
 <!-- tools:list:end -->
 
-所有工具都在瀏覽器本機執行，不會上傳你建立的任何內容。字型從 Google Fonts 載入；用到 AI 模型的工具（立繪去背、2.5D 動態立繪的臉部追蹤）第一次使用時才下載模型，存在瀏覽器裡。
+所有工具都在瀏覽器本機執行，不會上傳你建立的任何內容；只有「跑團藏書」用 ISBN 查書名時會把那組 ISBN 送到 Open Library。字型從 Google Fonts 載入；用到 AI 模型的工具（立繪去背、2.5D 動態立繪的臉部追蹤）第一次使用時才下載模型，存在瀏覽器裡。
 
 ## 本機執行
 
@@ -498,6 +500,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `sky-almanac` | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | [mourner/suncalc](https://github.com/mourner/suncalc) |
 | `npc-sketch` | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | （本站原創） |
 | `area-marker` | [範圍與狀態標記](https://tool-jx3.github.io/toolkit/tools/area-marker/) | （本站原創） |
+| `book-shelf` | [跑團藏書](https://tool-jx3.github.io/toolkit/tools/book-shelf/) | [書島 BookIsle](https://book-isle.com/) |
 
 <!-- tools:rewritten:end -->
 
