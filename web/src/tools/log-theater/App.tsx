@@ -548,6 +548,7 @@ function BackTab() {
               assets={assets}
               value={b.image}
               label="拖放或貼上背景"
+              library="photo"
               onChange={(v) => tool.edit((d) => at('image').set(d, v))}
             />
             {!b.image && (

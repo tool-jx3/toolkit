@@ -283,6 +283,7 @@ function ThingsTab({
           {p.picture && (
             <Field label="自己的圖" hint="立牌放去背的立繪；畫、黑板、地毯會照原本的比例放進框裡。">
               <DocImage
+                library="photo"
                 assets={assets}
                 value={t.image}
                 maxSide={1024}

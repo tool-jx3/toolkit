@@ -441,6 +441,7 @@ function LookTab() {
           <DocImage
             assets={assets}
             label="拖放或貼上背景"
+            library="photo"
             value={d.backImage}
             onChange={(v) =>
               tool.edit((x) => {

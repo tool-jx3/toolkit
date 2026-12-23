@@ -278,6 +278,7 @@ function ItemTab({ picked, onPick }: { picked: string | null; onPick: (id: strin
                 assets={assets}
                 value={i.image}
                 label="拖放或貼上道具的圖"
+                library="item"
                 onChange={(v) => tool.edit((d) => at(n, 'image').set(d, v))}
               />
             )}

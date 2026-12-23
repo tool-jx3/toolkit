@@ -208,6 +208,7 @@ function ShapeTab() {
         {layout === 'picture' && (
           <Field label="圖片">
             <DocImage
+              library="photo"
               assets={assets}
               value={image}
               onChange={(v) =>

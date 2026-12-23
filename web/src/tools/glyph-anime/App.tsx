@@ -110,6 +110,7 @@ function MediaField({ footage }: { footage: Footage | null }) {
         hint="PNG、JPG、WebP、GIF、APNG、MP4、WebM。影片取前 12 秒。"
         accept="image/*,video/*"
         compact
+        library="item"
         onFiles={async (list) => {
           const file = list[0];
           if (!file || busy) return;
