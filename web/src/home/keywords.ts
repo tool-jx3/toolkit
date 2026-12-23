@@ -322,4 +322,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     'ascii 字元畫 文字藝術 駭客 終端機 點字 ascii art アスキーアート AA 動畫 矩陣 程式碼雨 復古 螢幕 donut 影片轉文字',
   'chara-theater':
     '角色圖鑑 角色介紹 手遊 角色卡 立繪 語音 好感度 換裝 造型 差分 檔案 character profile キャラ紹介 立ち絵 ボイス 陣營 名冊 自創角色 OC',
+  'hand-prop':
+    '手 手勢 道具 小物 立繪 差分 拿東西 杯子 珍珠奶茶 雨傘 花束 貓耳 眼鏡 帽子 頭飾 武器 立ち絵 小物 手 差分 持ち物 prop hand',
 };

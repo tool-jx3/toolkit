@@ -1518,6 +1518,14 @@ export const TOOL_DOCS = {
     attribution:
       '[misosiru714/chara-theater](https://github.com/misosiru714/chara-theater)（沒有標示授權，只參考功能；畫面、範例角色與文字都自己做）',
   },
+  'hand-prop': {
+    readme:
+      '立繪加手與道具：放一張去背的立繪，點一個道具就連手一起加上去。16 種手勢（握、捏、托、提、比 YA、手指愛心…）、80 種道具（飲料、食物、小東西、武器與法器、玩偶、頭飾、眼鏡）都能換色，也能拿自己的圖；10 種袖子與手套、指甲油、膚色從立繪上點一下取得。可以左右相反、躲到立繪後面、用橡皮擦擦掉多的部分、調線條粗細、整張描邊。存完成圖或只有手與道具的透明圖',
+    sources:
+      '[立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)',
+    attribution:
+      '[立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)（素材是作者的商品，沒有使用；手、道具與頭飾都是本站自己畫的向量圖，只參考「疊手與小物、用橡皮擦修掉超出的部分」這個用法）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */

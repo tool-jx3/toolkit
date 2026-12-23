@@ -1896,6 +1896,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/misosiru714/chara-theater',
     },
   },
+  {
+    id: 'hand-prop',
+    name: '立繪加手與道具',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: '立ち絵着せ替え＆手素材メーカー',
+      url: 'https://ohav-assist-maker.pages.dev/',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

@@ -92,6 +92,7 @@ import {
   Grid2x2,
   Grid2x2Check,
   Grid3x3,
+  HandMetal,
   Headphones,
   Heart,
   HeartHandshake,
@@ -624,6 +625,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'graffiti-wall': SprayCan,
   'glyph-anime': Binary,
   'chara-theater': GalleryHorizontalEnd,
+  'hand-prop': HandMetal,
 };
 
 export function toolIcon(id: string): LucideIcon {
