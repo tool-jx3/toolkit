@@ -27,9 +27,11 @@ export async function encryptPdf(
   bytes: Uint8Array,
   user: string,
   owner = 'owner-pw',
+  /** 沒有開啟密碼時的限制（預設不能列印）；不能複製：--extract=n */
+  restrict = '--print=none',
 ): Promise<Uint8Array> {
   const args = ['--encrypt', user, owner, '256'];
-  if (!user) args.push('--print=none');
+  if (!user) args.push(restrict);
   args.push('--');
   const r = await nodeQpdf()(bytes, args);
   if (!r.out) throw new Error(`encrypt failed: ${r.stderr}`);

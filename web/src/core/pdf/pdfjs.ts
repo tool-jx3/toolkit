@@ -246,6 +246,60 @@ export async function docSignature(
   return sig;
 }
 
+/* ---------- 文字的位置 ---------- */
+
+/** 頁面上的一段文字（座標：pt，左上角是原點、往下是正；已套用頁面的旋轉） */
+export interface PageTextRun {
+  text: string;
+  /** 這段文字的起點（基線的左端） */
+  x: number;
+  baseline: number;
+  /** 沿著書寫方向的長度 */
+  length: number;
+  /** 字高 */
+  size: number;
+  /** 不是由左往右的橫書（直書的字型、轉了方向的字） */
+  sideways: boolean;
+}
+
+export interface PageText {
+  widthPt: number;
+  heightPt: number;
+  runs: PageTextRun[];
+}
+
+/** 一頁的文字與位置（照 PDF 裡的順序；空白的段落不列）。掃描的頁面沒有文字，runs 是空的 */
+export async function pageText(doc: PDFDocumentProxy, pageNumber: number): Promise<PageText> {
+  const page = await doc.getPage(pageNumber);
+  try {
+    const viewport = page.getViewport({ scale: 1 });
+    const content = await page.getTextContent();
+    const runs: PageTextRun[] = [];
+    for (const item of content.items) {
+      if (!('str' in item) || !item.str.trim()) continue;
+      const [a, b, c, d, x, y] = pdfjs.Util.transform(viewport.transform, item.transform);
+      const vertical = !!content.styles[item.fontName]?.vertical;
+      runs.push({
+        text: item.str,
+        x,
+        baseline: y,
+        length: Math.abs(vertical ? item.height : item.width),
+        size: Math.hypot(c, d) || item.height || 1,
+        sideways: vertical || Math.abs(b) > Math.abs(a) * 0.5,
+      });
+    }
+    return { widthPt: viewport.width, heightPt: viewport.height, runs };
+  } finally {
+    page.cleanup();
+  }
+}
+
+/** 作者允不允許複製內容（加密的 PDF 才有這個設定；沒有設定＝允許） */
+export async function copyAllowed(doc: PDFDocumentProxy): Promise<boolean> {
+  const granted = await doc.getPermissions();
+  return !granted || new Set<number>(granted).has(pdfjs.PermissionFlag.COPY);
+}
+
 /* ---------- 畫頁面 ---------- */
 
 export interface RenderedPage {

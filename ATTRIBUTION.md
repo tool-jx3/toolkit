@@ -218,6 +218,7 @@
 | `yuyake-sheet` | 夕色染空角色卡 | [mrkb-fvtt-modules/fvtt-gss](https://github.com/mrkb-fvtt-modules/fvtt-gss)（MIT；Foundry VTT 的ゆうやけこやけ系統） | —（新收錄，沒有舊版） |
 | `skill-card` | 技能卡產生器 | [ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator)（未授權；另讀舊版的重新上傳 AnataAria/limbus-id-creator） | —（新收錄，沒有舊版） |
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
+| `pdf-reader` | PDF 分欄閱讀器 | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader)（MIT） | —（新收錄，沒有舊版） |
 | `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
 | `table-buttons` | 隨機表按鈕產生器 | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做） | —（新收錄，沒有舊版） |
@@ -431,6 +432,8 @@
 `skill-card` 照新工具引入流程直接在新框架做（2026-12-06，使用者問 limbus-id-creator 能不能收之後要求「做技能卡產生器，增加可以載入他們用的素材的功能」）：參考 ggbb0711/limbus-id-creator（commit `e78990b`）的功能、欄位與排版。原作沒有授權條款，只參考功能；程式、卡框、屬性與攻擊類型的圖形、範例卡與關鍵字都由本站自做，遊戲的專有名詞改成通用的說法（角色卡、奧義卡、屬性、精神消耗）。原作前端附的約 600 張圖（從《邊獄公司》〔Project Moon〕拆出或取得，權利在 Project Moon）**不在本 repo、也不由本站下載**：使用者可以自己準備那個圖片資料夾當成「素材包」載入，圖只存在自己的瀏覽器，不放進專案檔；測試用的素材包是程式畫的色塊。
 
 `mystery-cast` 照新工具引入流程直接在新框架做（2026-12-06，使用者從推薦清單選定）：點子來自 azumay-ybk/Madamisu_haiyaku（commit `3fa61bc`），原作只有一行 README（PL 依希望的順序排角色的謀殺之謎配役工具），沒有程式也沒有授權條款，所以沒有沿用任何東西：配對的規則（匈牙利法的總名次最小、隨機順序輪流挑的公平隨機、鎖定、不想要、必選）、填寫連結與回覆碼、介面、說明文字與範例劇本「霧雨山莊的晚餐會」都是本站自己設計、自己寫的。
+`pdf-reader` 照新工具引入流程直接在新框架做（2026-12-23）：參考 shiki365/pdf-column-reader（「2段組PDFリーダー」v1.2，commit `a071a50`，2026-12-23；MIT，授權全文在 `web/src/tools/pdf-reader/UPSTREAM_LICENSE`，併入通知檔）。找欄的分界、排成行、分段落的方法與門檻、相似字的對照照原作，程式照本站的結構改寫；PDF 用本站的 `core/pdf` 讀。自動去掉頁首與頁碼、中文與英文的分段規則是本站加的。介面文字自己寫，原作的 OGP 圖、圖示與配色不用。
+
 `card-print` 照新工具引入流程直接在新框架做（2026-12-06）：卡牌分頁參考 [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（commit `2b9887f`，MIT），沿用卡片尺寸的預設集（數值）、每頁欄列、出血、卡片間距、頁邊裁切標記（離格子 1 mm、長 5 mm）與背面頁鏡射的排法；原作的卡片內容（D&D 的欄位、範本）與 game-icons 圖示字型（CC BY 3.0）不用。小冊子分頁參考 [lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（commit `1e7b3e6`，MIT），沿用騎馬釘與分台的頁序、補空白頁、中縫、爬移補償、雙面偏移與對位測試頁的做法和數值範圍；原作的騎馬釘頁序在 8 頁以上把第 s 張的背面印成第 n − 1 − s 張的裡面，本站照摺紙的順序更正。兩份授權全文在 `UPSTREAM_LICENSE`；程式照本站的結構自己寫，PDF 用 npm 的 pdf-lib 產生，預覽原稿的頁用本站共用的 pdf.js。
 `table-buttons` 照新工具引入流程直接在新框架做（2026-12-09，使用者選定）：功能參考 [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（v0.2.1，commit `692b7a2`）。原作的 repo 只有建置後的網站，沒有原始碼也沒有授權條款，所以只參考功能：隨機表的檢查與指令、按鈕圖的畫法、盤面配置、房間 ZIP 的寫法、介面文字、8 組範本與 4 張範例表都是本站自己做的；按鈕的圖示用本站介面已經在用的 lucide 圖示組（ISC），沒有沿用原作的圖案。CCFOLIA 的點擊動作（`clickAction`）與 `/roll-table` 的格式是外部事實，另外以 BCDice 的自訂表程式（BSD-3-Clause，只讀程式當事實，沒有沿用程式碼）與 KumachanSteps 的 ccfolia-jukebox-maker 的實測紀錄核對（規格 D2～D4）。
 

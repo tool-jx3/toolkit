@@ -78,6 +78,7 @@
 | skill-card | 技能卡產生器（2026-12-05 新收錄；不綁遊戲的「角色卡／奧義卡」技能卡：技能、被動、關鍵字〔[名字] 插入帶圖示的關鍵字〕、7 個可以改的屬性、PNG；可以載入使用者自己下載的 limbus-id-creator 圖片資料夾〔素材包〕改用那些圖畫，本站不打包、不轉存、不下載那些圖） | ggbb0711/limbus-id-creator（另讀舊版的重新上傳 AnataAria/limbus-id-creator） | 未授權（沒有 LICENSE：只參考功能、欄位與排版；前端附的遊戲圖不收、測試用本站產生的假素材包） | G7 |
 | mystery-cast | 謀殺之謎配役（2026-12-06 新收錄；謀殺之謎與多角色劇本的配役：玩家依希望排序角色、標不想要，總名次最小〔匈牙利法〕或公平隨機〔隨機順序輪流挑〕、鎖定、配不出來時說明卡在哪裡；填寫連結與回覆碼收玩家的希望〔沒有後端〕；文字與 PNG） | azumay-ybk/Madamisu_haiyaku（只有一行 README 的點子，沒有程式） | 未授權（沒有 LICENSE；只有點子，功能、演算法與介面本站自己設計） | G9 |
 | card-print | 卡牌與小冊子列印（2026-12-06 新收錄；卡片的圖排成在家印、裁的 PDF〔常見卡片尺寸、張數、共用或各自的背面、每頁張數自動算、間距、出血、裁切線與角落標記、長邊翻／短邊翻、雙面偏移校正與對位測試頁〕；PDF 拼成騎馬釘或分台的小冊子〔空白頁、中縫、爬移補償、預覽〕） | mephitrpg/rpg-cards＋lukaszlasek/imposition-imp | MIT／MIT（rpg-cards 的 game-icons 圖示〔CC BY 3.0〕不用） | G6 |
+| pdf-reader | PDF 分欄閱讀器（2026-12-23 新收錄；兩欄的劇本、規則書照閱讀順序取出文字：點段落複製、拖曳選取、頁面與文字對照） | shiki365／2段組PDFリーダー（shiki365/pdf-column-reader） | MIT | G6 |
 
 ## 3. 群組（共用引擎＋同一套外框）
 
@@ -92,7 +93,7 @@
 | G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker、line-boil、paper-mini、flat-avatar |
 | G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame、stream-pack |
 | G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split、room-layout、retro-sign |
-| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print、time-poll、book-shelf |
+| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、session-calendar、pdf-compress、pdf-reader、scenario-timeline、plot-deck、card-print、time-poll、book-shelf |
 | G11 謎題與機關 | 謎題產生與自動解題、給玩家的互動 HTML、答案加密 | crossword、clue-map、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw、beam-puzzle、spectro-puzzle、lock-maker、logic-grid、bomb-puzzle、radio-puzzle、spirit-board、forensic-match、lockpick、stereogram、overlay-cipher、light-reveal、phone-puzzle、pipe-puzzle、slide-puzzle、tile-lights、melody-puzzle、board-game、balance-puzzle、truth-puzzle、hole-letter、potion-puzzle、elevator-panel、maze-walk、jug-puzzle |
 | G12 線索與道具 | 紙張與材質、向量圖、給玩家的互動 HTML | scratch-card、lock-screen、id-ticket、handout-maker、terminal-prop、seal-maker、clue-board、fortune-slip、bingo-card、secret-letter、certificate、medical-file、browser-page、notice-sign、calendar-prop、book-cover、ledger-prop、rule-notice、menu-prop、mail-prop、name-card、playing-cards、item-card |
 | G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card、crest-maker、coin-maker、flag-maker、news-screen、recruit-post、tarot-deck、forum-thread、bottle-label、tier-list、title-screen |
@@ -105,7 +106,7 @@
 上表的「工具」是各群組目前已上線的工具（registry 的順序）。以前寫在表裡的異動：
 
 - G4：ui-frame 2026-10-27 另外加入。
-- G6：session-calendar（2026-10-27）、pdf-compress（2026-10-28）、plot-deck（2026-11-15）另外加入。
+- G6：session-calendar（2026-10-27）、pdf-compress（2026-10-28）、plot-deck（2026-11-15）、pdf-reader（2026-12-23）另外加入。
 - G9：2026-11-06 由「CoC 跑團輔助」改名（收錄不限 CoC）。coc-dice、coc-npc、coc-sheet 由 trpg-lab 拆出；combat-tracker、5e-calc、fantasy-gen 2026-11 另外加入（系統通用的先攻追蹤、5e 的速查與奇幻隨機產生器，共用 `core/srd5`、`core/combat`、`core/mirror`）；floria-veins 2026-11-10 另外加入（『翠緑のフローリア』的魔法脈繪圖板，用共用的 PanZoomViewport 盤面）；yuyake-sheet 2026-12-01 另外加入（『夕色染空』〔ゆうやけこやけ〕的角色卡，做法照 coc-sheet）。
 - G10：map-editor、grid-maker、range-ruler 由 trpg-lab 拆出；battlemap 從 G8 移來；map-fx 2026-10-25 另外加入（和 screenshot-fx 共用 core/imagefx，進階 3D 用 three.js）；tile-map 2026-11-05 另外加入（點陣圖塊編輯器，共用 PanZoomViewport 盤面與 core/grid，不用 Fabric）。
 
