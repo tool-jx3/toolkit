@@ -139,6 +139,8 @@ test('F03 雕刻：拖一筆是一步、右鍵轉動不會畫到、Shift 相反�
   expect((await doc(page)).strokes).toHaveLength(2);
   await page.keyboard.press('ControlOrMeta+z');
   expect((await doc(page)).strokes).toHaveLength(1);
+  /* 轉動停在哪裡每次不太一樣：先轉回來，才知道刷到的是地面 */
+  await page.getByRole('button', { name: '回到原本的角度' }).click();
   await pickOne(page, '種樹');
   const before = (await counts(page)).trees;
   await drag(page, [0.7, 0.42], [0.78, 0.42]);
