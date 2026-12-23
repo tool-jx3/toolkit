@@ -49,6 +49,18 @@ export interface PlayView<C> {
   /** 「玩家的 HTML」下面的說明 */
   note: string;
   disabled?: boolean;
+  /** 預覽切換的名字（預設「試玩」；2026-12-23 打字機寫信「拆信」） */
+  label?: string;
+  /** 「玩家的 HTML」旁邊再多的按鈕（分享連結…；2026-12-23） */
+  extra?: ReactNode;
+}
+/**
+ * 直接在預覽上操作的那一個（2026-12-23，打字機寫信的寫信桌），排在最前面；預覽的值是 'live'。
+ * 看著它的時候，匯出的是第一張圖。
+ */
+export interface LiveView {
+  label: string;
+  content: ReactNode;
 }
 /** 會動的那一個預覽（2026-12-23，指令呼叫器、拼點對決）：選到它時，匯出換成 GIF／WebP／APNG */
 export interface MotionView {
@@ -78,6 +90,7 @@ export function PictureToolShell<D extends object, C = unknown>({
   title,
   usage,
   tabs,
+  live,
   play,
   motion: rawMotion,
   views: rawViews = NO_VIEWS,
@@ -86,6 +99,8 @@ export function PictureToolShell<D extends object, C = unknown>({
   output,
   polish,
   start,
+  view: shown,
+  onView,
   tab,
   onTab,
   bundle,
@@ -101,6 +116,7 @@ export function PictureToolShell<D extends object, C = unknown>({
   title: string;
   usage: readonly string[];
   tabs: readonly { value: string; label: string; content: ReactNode }[];
+  live?: LiveView;
   play?: PlayView<C>;
   /** 動畫的預覽，排在 `play` 後面；testId 是 `<id>-motion`、預覽的值是 'motion' */
   motion?: MotionView;
@@ -116,6 +132,9 @@ export function PictureToolShell<D extends object, C = unknown>({
   polish?: PolishKit;
   /** 一開始看哪一個（預設：有 play 是試玩，不然是第一張） */
   start?: string;
+  /** 由工具決定看哪一個預覽（和 onView 一起用；不給就自己記） */
+  view?: string;
+  onView?: (view: string) => void;
   /** 由工具決定停在哪個設定分頁（和 onTab 一起用；不給就自己記） */
   tab?: string;
   /** 換設定分頁時（最後一個是 output） */
@@ -142,7 +161,12 @@ export function PictureToolShell<D extends object, C = unknown>({
         : rawMotion,
     [rawMotion, polish, look],
   );
-  const [view, setView] = useState(start ?? (play ? 'play' : motion ? 'motion' : views[0]!.value));
+  const [own, setOwn] = useState(
+    start ?? (live ? 'live' : play ? 'play' : motion ? 'motion' : views[0]!.value),
+  );
+  const view = shown ?? own;
+  const setView = onView ?? setOwn;
+  const lively = !!live && view === 'live';
   const playing = !!play && view === 'play';
   const moving = !!motion && (view === 'motion' || !views.length);
   const playback = useClipPlayback(motion?.clip ?? NO_CLIP, motion?.gap);
@@ -199,6 +223,7 @@ export function PictureToolShell<D extends object, C = unknown>({
                         disabled={play.disabled}
                         testId={`${id}-html`}
                       />
+                      {play.extra}
                     </Section>
                   )}
                   {moving ? (
@@ -236,19 +261,22 @@ export function PictureToolShell<D extends object, C = unknown>({
       }
       preview={
         <div className="flex min-w-0 flex-col gap-3">
-          {(play || motion || views.length > 1) && (
+          {(live || play || motion || views.length > 1) && (
             <Segmented
               aria-label="預覽"
-              value={playing ? 'play' : moving ? 'motion' : current.value}
+              value={lively ? 'live' : playing ? 'play' : moving ? 'motion' : current.value}
               onValueChange={setView}
               options={[
-                ...(play ? [{ value: 'play', label: '試玩' }] : []),
+                ...(live ? [{ value: 'live', label: live.label }] : []),
+                ...(play ? [{ value: 'play', label: play.label ?? '試玩' }] : []),
                 ...(motion ? [{ value: 'motion', label: motion.label }] : []),
                 ...views.map((v) => ({ value: v.value, label: v.label })),
               ]}
             />
           )}
-          {playing ? (
+          {lively ? (
+            live.content
+          ) : playing ? (
             <MountedPlay
               id={`${id}-play`}
               css={play.css}
