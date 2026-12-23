@@ -467,6 +467,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('sotsotssi/video-to-pic'),
   },
   {
+    id: 'flash-player',
+    name: 'Flash 播放與轉檔',
+    group: 'G8',
+    status: 'live',
+    inspiration: { name: 'Ruffle', url: 'https://github.com/ruffle-rs/ruffle' },
+  },
+  {
     id: 'gif-combiner',
     name: 'GIF 接合器',
     group: 'G8',

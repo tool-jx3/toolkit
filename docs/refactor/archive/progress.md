@@ -406,6 +406,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | variant-manager、id-ticket、char-cutin、magic-gem、stream-pack | 從 X 上找到、併進現有工具的五項（使用者 2026-12-23 看過清單後說「都做」）：差分自動裁成同一個位置（variant-manager F40～F43）、架空條碼（id-ticket F101、F102）、雷裂與撕破兩種切入（char-cutin F56、F57）、隨機抽寶石與頭像（magic-gem F10、F11）、魔法少女的樣子（stream-pack F21） | ✅ |
 | cute-frame | 可愛相框（使用者 2026-12-23 貼了一則透明相框素材的貼文；26 個範本，角落、邊線、中間、散落、底紙分開換，六種尺寸打包，可以套照片） | Kawaii Deco LAB／透過PNGフレーム素材（不可重新散布，只參考題材） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | motion-layers、共用層（core/assets 的 `assetFileInfo` 認得 JSON） | 新工具「動態圖形編排」（使用者 2026-12-23 只貼了一則介紹 15 個動畫開源庫的 X 貼文，解讀成想加進網站）：文字、圖形、紋樣、流光、圖片、Lottie 一層一層排時間，32 個範例，存成透明的動圖；多了一個相依套件 lottie-web（MIT，用到才載入） | ✅ |
+| flash-player | 新工具「Flash 播放與轉檔」（使用者 2026-12-23 只貼了一則介紹 Ruffle 的 X 貼文，解讀成想加進網站）：打開 .swf 播放與操作、逐格錄成透明動圖或影片、邊玩邊錄、修剪、取出圖和聲音，四個自製示範；多了一個相依套件 `@ruffle-rs/ruffle`（MIT 或 Apache-2.0，網站多 15 MB，打開動畫才下載） | ✅ |
 | countdown-clock | 新工具「直播倒數時鐘」（使用者 2026-12-23 貼了一則跨年倒數時鐘的 X 貼文）：12 種場景、圓形／橫長／整個畫面、OBS 用的網址與控制面板、不用網路的 HTML、動圖；原作是付費素材，只參考功能 | ✅ |
 | sakuga-fx 的手繪火焰轉場 | 使用者 2026-12-23 貼了 RTFX animation 的火焰轉場貼文：加 6 種手繪風的火焰轉場（F16），8 個方向、4 種退場，配色加「手繪火」；付費商品，只參考效果，全部自己畫 | ✅ |
 | 共用層（core/artlib、ui/ArtLibrary、`FileDrop` 的 `library`）、witch-barrier、collage-set、cute-frame 與放圖的 61 個工具 | 素材庫（使用者 2026-12-23「蒐集的素材可以讓全站適合的工具也使用嗎？例如魔女結界等等」）：拼貼場景組的館藏圖與景、魔女結界的剪紙、可愛相框的小圖案搬到共用層；放物品、照片的欄位多一顆「從素材庫選」，魔女結界可以把老照片混進剪紙裡（F15） | ✅ |
