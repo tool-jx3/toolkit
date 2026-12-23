@@ -95,9 +95,9 @@ export interface FontPickerProps {
   /**
    * 加一個「沿用頁面字型」的選項（不指定字型，沿用頁面原本的字型；例如 Discord Streamkit 的名字）。
    * 選了之後值是 `{ source: 'local', family: '', weight }`；family 空白時欄位顯示這個名稱。
-   * `true` 用預設文字，也可以給 `{ label, description }`。
+   * `true` 用預設文字，也可以給 `{ label, description }`；`badge` 是欄位右邊的小標（預設「頁面」）。
    */
-  inherit?: boolean | { label?: string; description?: string };
+  inherit?: boolean | { label?: string; description?: string; badge?: string };
   /**
    * 工具自己的電腦字型組（foreground-frame 移植時新增，不給時行為不變）：canvas 模式的「電腦字型」分頁改成
    * 列出這些字型組＋手動輸入＋「從清單選」（LocalFontDialog）；值是 `{ source: 'local', family }`，
@@ -878,7 +878,7 @@ export function FontPicker({
               aria-hidden
               className="shrink-0 rounded-sm bg-surface-3 px-1.5 text-xs text-muted"
             >
-              {inherited ? '頁面' : sourceLabel}
+              {inherited ? (inheritOpt?.badge ?? '頁面') : sourceLabel}
             </span>
           </button>
         }
