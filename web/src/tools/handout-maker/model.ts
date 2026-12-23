@@ -60,6 +60,9 @@ export const FONT_IDS = [
   'cubic',
   'fusion',
   'wenkai-mono',
+  'igyou-1',
+  'igyou-2',
+  'igyou-3',
 ] as const;
 export type FontId = (typeof FONT_IDS)[number];
 /** 實際的字型（「主題預設」以外） */
