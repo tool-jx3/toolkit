@@ -187,6 +187,7 @@ const CASES: Case[] = [
   { id: 'motion-layers', tab: '圖層', label: '寫什麼' },
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
   { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
+  { id: 'hand-drawn', tab: '筆觸與顏色', label: '檔名', canvas: 'drawn-canvas', noSvg: true },
   { id: 'crayon-art', tab: '背景', label: '檔名', canvas: 'crayon-canvas', noSvg: true },
 ];
 
@@ -402,6 +403,7 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['session-poster', 3],
   ['magic-school', 7],
   ['cute-frame', 6],
+  ['hand-drawn', 20],
   ['crayon-art', 1],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())

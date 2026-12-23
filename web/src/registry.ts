@@ -1886,6 +1886,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://x.com/temariame14/status/2135503152338059441',
     },
   },
+  {
+    id: 'hand-drawn',
+    name: '手繪素材組',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: '愛のむきだし／花に音色',
+      url: 'https://kodamasa.booth.pm/items/9429629',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
