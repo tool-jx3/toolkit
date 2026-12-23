@@ -2,6 +2,7 @@
  * 時間：總長的組成（3.2）、進度條的進度（F59～F70）、開場淡入與結尾動作的階段、對齊整圈長度（F116）、
  * 匯出的影格取樣（3.10）、檔名（3.11）。全部是純函式。
  */
+import { SPINNERS } from '@/core/spinner';
 import type { EasingFn } from '@/core/timeline';
 import { CURVES, irregularCurve, type Keyframe, sampledFrames, smoothstep } from '@/core/timeline';
 import { DEFAULT_FILE_STEM, type LmSettings, type ProgressCurve } from './settings';
@@ -94,9 +95,26 @@ export function barProgress(s: LmSettings, ct: number): number {
   return clamp(a + (b - a) * eased, 0, 1);
 }
 
-/** 循環型的內容（循環動畫、換圖列循環型）：匯出取樣不含終點 */
+/** 載入圖示在整段裡播幾次：依自然速度 × 倍率取最接近的整數（至少 1），所以首尾一定無縫（F172） */
+export const iconCycles = (s: LmSettings): number =>
+  Math.max(1, Math.round((totalDuration(s) * s.icon.speed) / SPINNERS[s.icon.style].period));
+
+/** 載入圖示在內容時間 ct 的輪數（小數部分是一輪裡的進度） */
+export const iconPhase = (s: LmSettings, ct: number): number =>
+  (ct / totalDuration(s)) * iconCycles(s);
+
+/** 文字動態在內容時間 ct 的進度（0～1）：約 1.8 秒一次，取整數次 */
+export function textPhase(s: LmSettings, ct: number): number {
+  const total = totalDuration(s);
+  const p = (ct / total) * Math.max(1, Math.round(total / 1.8));
+  return p - Math.floor(p);
+}
+
+/** 循環型的內容（循環動畫、載入圖示、換圖列循環型）：匯出取樣不含終點 */
 export const isLooping = (s: LmSettings): boolean =>
-  s.loader.type === 'loop' || (s.loader.type === 'row' && s.row.mode === 'loop');
+  s.loader.type === 'loop' ||
+  s.loader.type === 'icon' ||
+  (s.loader.type === 'row' && s.row.mode === 'loop');
 
 /**
  * 匯出的影格表（3.10）：格數＝總長 × FPS 四捨五入、至少 2；每格延遲相同；
