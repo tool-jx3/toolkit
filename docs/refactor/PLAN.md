@@ -93,12 +93,12 @@
 | G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame、stream-pack |
 | G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split、room-layout、retro-sign |
 | G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print |
-| G11 謎題與機關 | 謎題產生與自動解題、給玩家的互動 HTML、答案加密 | crossword、clue-map、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw、beam-puzzle、spectro-puzzle、lock-maker、logic-grid、bomb-puzzle、radio-puzzle、spirit-board、forensic-match、lockpick、stereogram、overlay-cipher、light-reveal、phone-puzzle、pipe-puzzle |
-| G12 線索與道具 | 紙張與材質、向量圖、給玩家的互動 HTML | scratch-card、lock-screen、id-ticket、handout-maker、terminal-prop、seal-maker、clue-board、fortune-slip、bingo-card |
+| G11 謎題與機關 | 謎題產生與自動解題、給玩家的互動 HTML、答案加密 | crossword、clue-map、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw、beam-puzzle、spectro-puzzle、lock-maker、logic-grid、bomb-puzzle、radio-puzzle、spirit-board、forensic-match、lockpick、stereogram、overlay-cipher、light-reveal、phone-puzzle、pipe-puzzle、slide-puzzle、tile-lights、melody-puzzle、board-game、balance-puzzle |
+| G12 線索與道具 | 紙張與材質、向量圖、給玩家的互動 HTML | scratch-card、lock-screen、id-ticket、handout-maker、terminal-prop、seal-maker、clue-board、fortune-slip、bingo-card、secret-letter、certificate、medical-file、browser-page、notice-sign、calendar-prop、book-cover |
 | G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card、crest-maker、coin-maker、flag-maker、news-screen、recruit-post、tarot-deck、forum-thread、bottle-label、tier-list |
-| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer、voice-fx、instrument-screen |
-| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast、explore-turns、coc-chase、world-calendar、progress-clock、dice-odds、log-stats、phase-timer、spin-wheel、solo-oracle、hex-flower、party-bag |
-| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、point-map、reveal-map、metro-map、star-map、constellation、treasure-map、train-timetable |
+| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer、voice-fx、instrument-screen、sound-board、weather-overlay、stain-maker |
+| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast、explore-turns、coc-chase、world-calendar、progress-clock、dice-odds、log-stats、phase-timer、spin-wheel、solo-oracle、hex-flower、party-bag、sky-almanac、npc-sketch |
+| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、point-map、reveal-map、metro-map、star-map、constellation、treasure-map、train-timetable、area-marker |
 
 <!-- tools:groups:end -->
 
@@ -369,6 +369,24 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | solo-oracle | 單人神諭（2026-12-23 第八批；是非題、緊張程度、場景檢查、靈感詞、隨機表、日誌） | WickedCreativeSystems/solo-oracle | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
 | hex-flower | 六角花隨機表（2026-12-23 第八批；2d6 走一格、三組範例、兩種邊緣、紀錄） | wmudge/hex-flower | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
 | party-bag | 隊伍背包（2026-12-23 第八批；誰拿著什麼、重量、錢幣自訂、兩種平分、清單圖） | —（本站自己做） | — | G9 | ✅ | ✅ | ✅ | ✅ |
+| slide-puzzle | 滑塊機關（2026-12-23 第九批；自動出題、四種難度照最少步數分、三種樣子、柱子、玩家的 HTML） | —（本站自己做） | — | G11 | ✅ | ✅ | ✅ | ✅ |
+| tile-lights | 石板機關（2026-12-23 第九批；四種連動、最少步數、缺格、三種樣子、玩家的 HTML） | —（本站自己做） | — | G11 | ✅ | ✅ | ✅ | ✅ |
+| melody-puzzle | 旋律謎題（2026-12-23 第九批；簡譜輸入、五線譜／簡譜／符號譜、四種音色與音檔、彈對才解開的玩家 HTML） | —（本站自己做） | — | G11 | ✅ | ✅ | ✅ | ✅ |
+| board-game | 棋局道具（2026-12-23 第九批；四種棋、FEN／SFEN、記號、錄走法、玩家走對才開的 HTML） | —（本站自己做） | — | G11 | ✅ | ✅ | ✅ | ✅ |
+| secret-letter | 秘匿信封（2026-12-23 第九批；最多 12 封、各自加密、兩種拆法、密碼表、信封圖） | —（本站自己做） | — | G12 | ✅ | ✅ | ✅ | ✅ |
+| balance-puzzle | 天平謎題（2026-12-23 第九批；3～13 枚、三種假法、最少次數、秤法、不能靠運氣、玩家的 HTML） | —（本站自己做） | — | G11 | ✅ | ✅ | ✅ | ✅ |
+| certificate | 證書與契約（2026-12-23 第十批；五種樣子、關防與簽名、指印與手印、做舊） | —（本站自己做） | — | G12 | ✅ | ✅ | ✅ | ✅ |
+| medical-file | 醫療與驗屍文件（2026-12-23 第十批；四種文件、人體圖標傷痕、超標的檢驗值、藥袋、做舊） | —（本站自己做） | — | G12 | ✅ | ✅ | ✅ | ✅ |
+| browser-page | 網頁道具（2026-12-23 第十批；五種頁面、電腦與手機、深色、分頁與網址） | —（本站自己做） | — | G12 | ✅ | ✅ | ✅ | ✅ |
+| notice-sign | 告示牌（2026-12-23 第十批；六種牌子、內建圖示、鏽與彈孔、噴漆） | —（本站自己做） | — | G12 | ✅ | ✅ | ✅ | ✅ |
+| calendar-prop | 日曆道具（2026-12-23 第十批；月曆與日曆紙、農曆與年號、記號與手寫字、三種紙） | —（本站自己做） | — | G12 | ✅ | ✅ | ✅ | ✅ |
+| book-cover | 書封製作（2026-12-23 第十批；六種書、立體／封面／書脊／展開、自己的圖、列印包書的 PDF） | —（本站自己做） | — | G12 | ✅ | ✅ | ✅ | ✅ |
+| sound-board | 音效板（2026-12-23 第十一批；20 種合成音效、鍵盤觸發、自己的音檔、下載 MP3／WAV） | —（本站自己做） | — | G8 | ✅ | ✅ | ✅ | ✅ |
+| weather-overlay | 天氣粒子（2026-12-23 第十一批；12 種、無接縫循環、透明的 WebP／APNG／GIF） | —（本站自己做） | — | G8 | ✅ | ✅ | ✅ | ✅ |
+| stain-maker | 污漬與破損（2026-12-23 第十一批；12 種、六種變化、拖著蓋在自己的圖上） | —（本站自己做） | — | G8 | ✅ | ✅ | ✅ | ✅ |
+| sky-almanac | 那一天的天空（2026-12-23 第十一批；日出日落、月相與位置、內建城市與時區、整個月） | mourner/suncalc | BSD-2-Clause | G9 | ✅ | ✅ | ✅ | ✅ |
+| npc-sketch | NPC 速寫（2026-12-23 第十一批；十個欄位、四個年代、留著再抽、卡片圖、複製成 CCFOLIA 棋子） | —（本站自己做） | — | G9 | ✅ | ✅ | ✅ | ✅ |
+| area-marker | 範圍與狀態標記（2026-12-23 第十一批；五種形狀、照格子算、七種效果、狀態標記與 A4 列印） | —（本站自己做） | — | G10 | ✅ | ✅ | ✅ | ✅ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 

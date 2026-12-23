@@ -68,6 +68,8 @@ export type Shape =
       stretch?: number;
       /** 左右相反 */
       mirror?: boolean;
+      /** 往右時往下斜幾度（做立體的面；在縮放之前；2026-12-23 書封） */
+      skew?: number;
       opacity?: number;
       /** 只畫這個路徑裡面的部分（群組自己的座標；2026-12-22 紋章） */
       clip?: string;
@@ -121,6 +123,7 @@ function drawShape(ctx: Ctx, s: Shape): void {
   if (s.type === 'group') {
     ctx.translate(s.x ?? 0, s.y ?? 0);
     if (s.rotate) ctx.rotate((s.rotate * Math.PI) / 180);
+    if (s.skew) ctx.transform(1, Math.tan((s.skew * Math.PI) / 180), 0, 1, 0, 0);
     const k = s.scale ?? 1;
     ctx.scale(s.mirror ? -k : k, k * (s.stretch ?? 1));
     if (s.clip) ctx.clip(new Path2D(s.clip));
@@ -176,23 +179,38 @@ const esc = (v: string): string =>
 /** 數字寫成最多 2 位小數 */
 export const num = (v: number): string => String(Math.round(v * 100) / 100 || 0);
 
-/** 寫 SVG 時的編號與漸層定義 */
+/**
+ * 寫 SVG 時的漸層定義：編號由內容算出來，好幾張 SVG 放在同一頁也不會拿到別張的漸層或裁切（2026-12-23），
+ * 一樣的漸層只寫一次。
+ */
 interface SvgIds {
-  n: number;
-  defs: string[];
+  defs: Map<string, string>;
+}
+function contentId(prefix: string, body: string): string {
+  let h = 0x811c9dc5;
+  let k = 5381;
+  for (let i = 0; i < body.length; i++) {
+    const c = body.charCodeAt(i);
+    h = Math.imul(h ^ c, 0x01000193) >>> 0;
+    k = (Math.imul(k, 33) + c) >>> 0;
+  }
+  return `${prefix}${h.toString(36)}${k.toString(36)}`;
 }
 
 function svgFill(f: string | Gradient, ids: SvgIds): string {
   if (typeof f === 'string') return f;
-  const id = `fill${++ids.n}`;
   const stops = f.stops
     .map(([at, color]) => `<stop offset="${num(at)}" stop-color="${esc(color)}"/>`)
     .join('');
-  ids.defs.push(
+  const [tag, at] =
     f.kind === 'linear'
-      ? `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${num(f.x1)}" y1="${num(f.y1)}" x2="${num(f.x2)}" y2="${num(f.y2)}">${stops}</linearGradient>`
-      : `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${num(f.x)}" cy="${num(f.y)}" r="${num(f.r)}">${stops}</radialGradient>`,
-  );
+      ? [
+          'linearGradient',
+          `x1="${num(f.x1)}" y1="${num(f.y1)}" x2="${num(f.x2)}" y2="${num(f.y2)}"`,
+        ]
+      : ['radialGradient', `cx="${num(f.x)}" cy="${num(f.y)}" r="${num(f.r)}"`];
+  const id = contentId('fill', `${tag}${at}${stops}`);
+  ids.defs.set(id, `<${tag} id="${id}" gradientUnits="userSpaceOnUse" ${at}>${stops}</${tag}>`);
   return `url(#${id})`;
 }
 
@@ -222,7 +240,7 @@ function paintAttrs(p: Paint, ids: SvgIds, text = false): string {
   return a;
 }
 
-/** ids：這張圖用掉的 clipPath、漸層編號（同一份圖每次寫出來都一樣） */
+/** ids：這張圖用到的漸層（同一份圖每次寫出來都一樣） */
 function shapeSvg(s: Shape, ids: SvgIds): string {
   switch (s.type) {
     case 'image':
@@ -250,21 +268,20 @@ function shapeSvg(s: Shape, ids: SvgIds): string {
       const t = [
         s.x || s.y ? `translate(${num(s.x ?? 0)} ${num(s.y ?? 0)})` : '',
         s.rotate ? `rotate(${num(s.rotate)})` : '',
+        s.skew ? `skewY(${num(s.skew)})` : '',
         k !== 1 || s.mirror || s.stretch
           ? `scale(${s.mirror ? -k : k} ${k * (s.stretch ?? 1)})`
           : '',
       ]
         .filter(Boolean)
         .join(' ');
-      const clip = s.clip ? `clip${++ids.n}` : '';
+      const clip = s.clip ? contentId('clip', s.clip) : '';
+      if (clip)
+        ids.defs.set(clip, `<clipPath id="${clip}"><path d="${esc(s.clip ?? '')}"/></clipPath>`);
       const inner = s.items.map((i) => shapeSvg(i, ids)).join('');
       return `<g${t ? ` transform="${t}"` : ''}${
         s.opacity !== undefined ? ` opacity="${num(s.opacity)}"` : ''
-      }>${
-        clip
-          ? `<clipPath id="${clip}"><path d="${esc(s.clip ?? '')}"/></clipPath><g clip-path="url(#${clip})">${inner}</g>`
-          : inner
-      }</g>`;
+      }>${clip ? `<g clip-path="url(#${clip})">${inner}</g>` : inner}</g>`;
     }
   }
 }
@@ -272,13 +289,13 @@ function shapeSvg(s: Shape, ids: SvgIds): string {
 export function pictureSvg(pic: Picture, title?: string): string {
   const w = num(pic.width);
   const h = num(pic.height);
-  const ids: SvgIds = { n: 0, defs: [] };
+  const ids: SvgIds = { defs: new Map() };
   const body = pic.items.map((i) => shapeSvg(i, ids)).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${
     title ? `<title>${esc(title)}</title>` : ''
   }${
     pic.background ? `<rect width="${w}" height="${h}" fill="${esc(pic.background)}"/>` : ''
-  }${ids.defs.length ? `<defs>${ids.defs.join('')}</defs>` : ''}${body}</svg>`;
+  }${ids.defs.size ? `<defs>${[...ids.defs.values()].join('')}</defs>` : ''}${body}</svg>`;
 }
 
 export type PictureFormat = 'png' | 'jpeg' | 'webp' | 'svg';

@@ -177,4 +177,24 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   jizura: '歌詞 mv pv 文字動畫 歌曲 影片',
   'fantasy-map': '大陸 世界觀 國家 azgaar 世界地圖 架空',
+
+  /* 第九～十一批（2026-12-23） */
+  'slide-puzzle': '華容道 車子 停車 推箱子 移動方塊 rush hour 密室 機關 解謎 倉庫番',
+  'tile-lights': '點燈 關燈 lights out 踩地板 開關 密室 機關 解謎 符文',
+  'melody-puzzle': '音樂 鋼琴 樂譜 琴鍵 音符 彈琴 音樂盒 解謎 密室 五線譜',
+  'board-game': '西洋棋 象棋 圍棋 將棋 日本將棋 殘局 棋盤 下棋 chess shogi fen 詰棋',
+  'secret-letter': '秘密 祕密 秘匿 ho 個別資訊 角色本 密碼 加密 暗盤 信件 分發 謀殺之謎 劇本殺',
+  'balance-puzzle': '秤重 假幣 偽幣 天秤 硬幣 邏輯 解謎 密室',
+  certificate: '獎狀 畢業證書 合約 契約書 惡魔 獎牌 證明 簽名 印章 感謝狀 賣身契',
+  'medical-file': '病歷 驗屍 法醫 解剖 醫院 藥袋 體檢 屍體 傷口 抽血 診斷書 死亡證明',
+  'browser-page': 'google 維基 wiki 百科 網站 截圖 搜尋 瀏覽器 歷史紀錄 404 新聞網頁 假網頁',
+  'notice-sign': '禁止進入 警告 標誌 看板 路標 告示 招牌 立牌 危險 公告',
+  'calendar-prop': '月曆 行事曆 農曆 民國 昭和 日期 撕日曆 黃曆 宜忌',
+  'book-cover': '書 封面 魔法書 魔導書 小說 雜誌 筆記本 書本 古書 死靈之書 期刊',
+  'sound-board': '音效 se 效果音 敲門 打雷 槍聲 尖叫 罐頭音效 音樂 bgm 聲音 dj',
+  'weather-overlay': '下雨 下雪 櫻花 花瓣 落葉 起霧 螢火蟲 特效 粒子 前景 particle obs 流星',
+  'stain-maker': '血跡 血 血手印 彈孔 裂痕 咖啡 墨水 髒 素材 抓痕 燒焦 指紋',
+  'sky-almanac': '月相 滿月 新月 日出 日落 月亮 太陽 星象 天文 農曆 幾點天黑 moon',
+  'npc-sketch': '路人 角色產生 隨機 npc 村民 店員 臨時角色 人設 名字 性格',
+  'area-marker': '法術範圍 aoe 火球 半徑 扇形 狀態 中毒 倒地 buff token 圓圈 模板 格子',
 };

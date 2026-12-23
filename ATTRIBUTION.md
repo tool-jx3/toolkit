@@ -93,7 +93,8 @@
 [joeseesun](https://github.com/joeseesun) 與
 [CrazyTim](https://github.com/CrazyTim) 與
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
-[wmudge](https://github.com/wmudge) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[wmudge](https://github.com/wmudge) 與
+[mourner](https://github.com/mourner) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -278,6 +279,24 @@
 | `solo-oracle` | 單人神諭 | [WickedCreativeSystems/solo-oracle](https://github.com/WickedCreativeSystems/solo-oracle)（MIT） | —（新收錄，沒有舊版） |
 | `hex-flower` | 六角花隨機表 | [wmudge/hex-flower](https://github.com/wmudge/hex-flower)（MIT） | —（新收錄，沒有舊版） |
 | `party-bag` | 隊伍背包 | （本站原創） | —（新收錄，沒有舊版） |
+| `slide-puzzle` | 滑塊機關 | （本站原創） | —（新收錄，沒有舊版） |
+| `tile-lights` | 石板機關 | （本站原創） | —（新收錄，沒有舊版） |
+| `melody-puzzle` | 旋律謎題 | （本站原創） | —（新收錄，沒有舊版） |
+| `board-game` | 棋局道具 | （本站原創） | —（新收錄，沒有舊版） |
+| `secret-letter` | 秘匿信封 | （本站原創） | —（新收錄，沒有舊版） |
+| `balance-puzzle` | 天平謎題 | （本站原創） | —（新收錄，沒有舊版） |
+| `certificate` | 證書與契約 | （本站原創） | —（新收錄，沒有舊版） |
+| `medical-file` | 醫療與驗屍文件 | （本站原創） | —（新收錄，沒有舊版） |
+| `browser-page` | 網頁道具 | （本站原創） | —（新收錄，沒有舊版） |
+| `notice-sign` | 告示牌 | （本站原創） | —（新收錄，沒有舊版） |
+| `calendar-prop` | 日曆道具 | （本站原創） | —（新收錄，沒有舊版） |
+| `book-cover` | 書封製作 | （本站原創） | —（新收錄，沒有舊版） |
+| `sound-board` | 音效板 | （本站原創） | —（新收錄，沒有舊版） |
+| `weather-overlay` | 天氣粒子 | （本站原創） | —（新收錄，沒有舊版） |
+| `stain-maker` | 污漬與破損 | （本站原創） | —（新收錄，沒有舊版） |
+| `sky-almanac` | 那一天的天空 | [mourner/suncalc](https://github.com/mourner/suncalc)（BSD-2-Clause） | —（新收錄，沒有舊版） |
+| `npc-sketch` | NPC 速寫 | （本站原創） | —（新收錄，沒有舊版） |
+| `area-marker` | 範圍與狀態標記 | （本站原創） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -462,6 +481,11 @@
 - `solo-oracle`：[WickedCreativeSystems/solo-oracle](https://github.com/WickedCreativeSystems/solo-oracle)（commit `57d77dc`，MIT）。參考是非題加上緊張程度、場景檢查、把結果記成日誌的組合。詞表、轉折與機率自己訂，沒有用任何現成規則書的表。
 - `hex-flower`：[wmudge/hex-flower](https://github.com/wmudge/hex-flower)（commit `9889331`，MIT）。參考十九格、2d6 對應方向、走出邊緣時從對面回來的走法。原作是 TypeScript 的函式庫；畫面、範例與編輯自己做。
 - `light-reveal`、`phone-puzzle`、`tarot-deck`、`forum-thread`、`treasure-map`、`bottle-label`、`phase-timer`、`party-bag`：本站自己的構想，沒有參考特定的原作；文字、圖案與範例都是本站做的。
+
+第九～十一批新工具（2026-12-23，使用者說「繼續加入」）18 個，程式都用本站的共用元件寫：
+
+- `sky-almanac`：[mourner/suncalc](https://github.com/mourner/suncalc)（npm `suncalc` 2.1.4，BSD-2-Clause，授權全文在 `UPSTREAM_LICENSE`）。日出日落、月相與位置的天文公式用它的套件；城市與時區、天空的畫面、文字自己做。
+- `slide-puzzle`、`tile-lights`、`melody-puzzle`、`board-game`、`secret-letter`、`balance-puzzle`、`certificate`、`medical-file`、`browser-page`、`notice-sign`、`calendar-prop`、`book-cover`、`sound-board`、`weather-overlay`、`stain-maker`、`npc-sketch`、`area-marker`：本站自己的構想，沒有參考特定的原作；文字、圖案、音效與範例都是本站做的。
 
 `clue-map` 的 360 度場景（2026-12-22）參考 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（commit `a5def8b`，MIT，授權全文在 `UPSTREAM_LICENSE`）：等距柱狀圖投影到畫面、熱點換算位置的做法參考它改寫，其他由本站自己寫，內建的地下室也是本站畫的。
 

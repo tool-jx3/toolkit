@@ -98,15 +98,18 @@ export function PictureMotionExport({
   name,
   playback,
   fps = 15,
+  format = 'gif',
 }: {
   clip: PictureClip;
   name: string;
   playback: Playback;
   fps?: number;
+  /** 一開始選哪一種（透明的動畫用 webp；瀏覽器不支援時改 apng） */
+  format?: 'gif' | 'webp' | 'apng';
 }) {
   const webp = useWebpSupport();
   const [settings, setSettings] = useState({
-    format: 'gif',
+    format: format === 'webp' && !webp ? 'apng' : (format as string),
     fps,
     plays: 0,
     scale: 1,

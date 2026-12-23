@@ -92,7 +92,8 @@
 [joeseesun](https://github.com/joeseesun) 與
 [CrazyTim](https://github.com/CrazyTim) 與
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
-[wmudge](https://github.com/wmudge) 等人製作的網頁小工具與開源專案為靈感來源的 158 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[wmudge](https://github.com/wmudge) 與
+[mourner](https://github.com/mourner) 等人製作的網頁小工具與開源專案為靈感來源的 176 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -261,6 +262,24 @@
 | [單人神諭](https://tool-jx3.github.io/toolkit/tools/solo-oracle/) | 單人跑團或臨時沒有靈感時問的神諭：五種可能性回答「是、不是、但是、而且」，緊張程度越高越容易有轉折；開場景時看它照不照計畫走，再加兩個靈感詞、自己的隨機表與筆記，邊問邊記成一份日誌 |
 | [六角花隨機表](https://tool-jx3.github.io/toolkit/tools/hex-flower/) | 十九格排成一朵花的隨機表：擲 2d6 決定往哪個方向走一格，天氣、旅途、城市氣氛會慢慢變化而不是亂跳；天氣、森林旅行、城市氣氛三組範例，每一格的字與顏色都能改，有紀錄，匯出空白的花與現在的位置 |
 | [隊伍背包](https://tool-jx3.github.io/toolkit/tools/party-bag/) | 隊伍共用的行囊：誰拿著什麼、有幾個、每個人背了多重（太重會標紅），錢幣的種類與幣值自己訂；公費一鍵平分，可以找錢、也可以照手上的錢幣發，零頭算清楚；匯出清單圖片與文字 |
+| [滑塊機關](https://tool-jx3.github.io/toolkit/tools/slide-puzzle/) | 推開擋路的石塊、木箱或車子，讓關鍵的那一塊從缺口滑出去：自動出題、照最少步數分四種難度，可以限步數、限時；拖著滑或用方向鍵，匯出玩家的 HTML、題目與解答圖 |
+| [石板機關](https://tool-jx3.github.io/toolkit/tools/tile-lights/) | 踩一塊，旁邊的石板跟著亮或暗，全部亮起來門才會開：四種連動、3 × 3 到 7 × 7、可以缺格、限次數、限時，一定有解而且算得出最少幾次；匯出玩家的 HTML、題目與解答圖 |
+| [旋律謎題](https://tool-jx3.github.io/toolkit/tools/melody-puzzle/) | 用簡單的數字寫下旋律，變成五線譜、簡譜或只有符號的神祕樂譜，附四種音色的音檔；玩家在鍵盤上彈對才看得到線索（原始碼裡也找不到），可以放譜、讓人聽，或什麼都不給 |
+| [棋局道具](https://tool-jx3.github.io/toolkit/tools/board-game/) | 擺出西洋棋、象棋、圍棋、將棋的盤面當線索圖：讀寫 FEN／SFEN、圈起某一格、附開局與殘局；也能錄下正確的走法，玩家在網頁上走對、對手自動回應，下完才看得到線索 |
+| [秘匿信封](https://tool-jx3.github.io/toolkit/tools/secret-letter/) | 一個網頁裝好每位玩家的祕密：各自輸入密碼拆自己的信，別人的打不開，原始碼裡也看不到；密碼一鍵產生，附主持人的密碼表與每個人的信封圖，適合發暗盤、秘匿任務與謀殺之謎的角色本 |
+| [天平謎題](https://tool-jx3.github.io/toolkit/tools/balance-puzzle/) | 一堆一模一樣的金幣、寶石、蛋或藥瓶裡有一枚假的，用天平秤幾次把它找出來：3 到 13 枚、比較重、比較輕或不知道，算得出最少要秤幾次，附主持人看的完整秤法；可以設成不能靠運氣 |
+| [證書與契約](https://tool-jx3.github.io/toolkit/tools/certificate/) | 獎狀、畢業證書、西式證書、契約書與惡魔的契約五種：花邊、關防、火漆、簽名、指印與手印都畫好，文字與紋樣自己改，還能做舊、加摺痕與破邊，當道具或團後發給玩家的紀念都行 |
+| [醫療與驗屍文件](https://tool-jx3.github.io/toolkit/tools/medical-file/) | 病歷、驗屍報告、檢驗報告與藥袋四種文件：人體圖上拖著標出外傷、瘀傷、咬痕，編號對到旁邊的說明；檢驗值超出參考範圍會標紅；蓋上「機密」、做舊，就是查到的線索 |
+| [網頁道具](https://tool-jx3.github.io/toolkit/tools/browser-page/) | 做一個網頁的截圖當線索：搜尋結果、凌晨的瀏覽紀錄、百科條目、地方新聞與被刪掉的頁面五種，電腦與手機兩種尺寸、深淺兩色，網址、分頁、時間、電量都能寫，網站是虛構的 |
+| [告示牌](https://tool-jx3.github.io/toolkit/tools/notice-sign/) | 禁止進入、注意落石、往車站的指示牌、木牌、路牌與公告六種：大字、圖示、箭頭自己選，加上鏽、彈孔、歪掉與噴漆的字；透明背景，直接插在 CCFOLIA 的場景裡 |
+| [日曆道具](https://tool-jx3.github.io/toolkit/tools/calendar-prop/) | 某年某月的月曆或某一天的日曆紙：1850 到 2099 年星期都對，附農曆、民國、昭和等年號；圈起日期、打叉、劃掉過去的日子、寫上手寫的字，藏「他是哪一天不見的」這種線索 |
+| [書封製作](https://tool-jx3.github.io/toolkit/tools/book-cover/) | 做一本劇本裡的書：皮面古書、小說、學術期刊、童書、雜誌、筆記本六種，有封面、書脊、封底與立體的樣子，可以放自己的圖、做舊；整張展開能印成 PDF 包在真的書上 |
+| [音效板](https://tool-jx3.github.io/toolkit/tools/sound-board/) | 跑團時一按就響的音效：敲門、門軸、玻璃碎、雷聲、槍聲、怪物低吼、心跳、鐘聲等內建 20 種（程式合成，隨便用），也能放自己的音檔；鍵盤就能觸發，Esc 全部停；可以下載成 MP3 放進 CCFOLIA |
+| [天氣粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | 雨、雷雨、雪、花瓣、落葉、火星、螢火蟲、霧、光塵、泡泡、彩紙、流星 12 種透明的循環動畫，沒有接縫；調多寡、快慢、風向與顏色，匯出 WebP、APNG、GIF，疊在 CCFOLIA 的前景或直播畫面上 |
+| [污漬與破損](https://tool-jx3.github.io/toolkit/tools/stain-maker/) | 血濺、手印、鞋印、咖啡漬、墨漬、燒焦、彈孔、裂痕、爪痕等 12 種透明素材，按一下換一個形狀、一次存六種變化；也能直接蓋在自己的圖上，拖到位置、調大小，讓線索看起來出過事 |
+| [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | 查某年某月某日某個城市的日出、日落、天黑、月出月落、月相，以及幾點時月亮在哪個方向，寫劇本不會讓滿月出現在新月那天：1850 到 2099 年、內建各地城市或自訂座標，跳到下一個滿月，畫成當晚的天空或整個月的月相圖 |
+| [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | 臨時需要一個路人時按一下：名字、長相、口氣、習慣、想要什麼、瞞著什麼、第一句話，四個年代；喜歡的欄位留著重抽其他的，做成卡片圖或直接複製成 CCFOLIA 棋子 |
+| [範圍與狀態標記](https://tool-jx3.github.io/toolkit/tools/area-marker/) | 圓形、扇形、直線、方形、環形的法術範圍，照格子對齊的透明圖，自動標出算到哪些格子；火焰、冰霜、毒霧等七種效果；還有中毒、倒地等 20 個狀態標記，可以改名換圖案，一張一張存或印成 A4 剪下來用 |
 
 <!-- tools:list:end -->
 
@@ -461,6 +480,24 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `solo-oracle` | [單人神諭](https://tool-jx3.github.io/toolkit/tools/solo-oracle/) | [WickedCreativeSystems/solo-oracle](https://github.com/WickedCreativeSystems/solo-oracle) |
 | `hex-flower` | [六角花隨機表](https://tool-jx3.github.io/toolkit/tools/hex-flower/) | [wmudge/hex-flower](https://github.com/wmudge/hex-flower) |
 | `party-bag` | [隊伍背包](https://tool-jx3.github.io/toolkit/tools/party-bag/) | （本站原創） |
+| `slide-puzzle` | [滑塊機關](https://tool-jx3.github.io/toolkit/tools/slide-puzzle/) | （本站原創） |
+| `tile-lights` | [石板機關](https://tool-jx3.github.io/toolkit/tools/tile-lights/) | （本站原創） |
+| `melody-puzzle` | [旋律謎題](https://tool-jx3.github.io/toolkit/tools/melody-puzzle/) | （本站原創） |
+| `board-game` | [棋局道具](https://tool-jx3.github.io/toolkit/tools/board-game/) | （本站原創） |
+| `secret-letter` | [秘匿信封](https://tool-jx3.github.io/toolkit/tools/secret-letter/) | （本站原創） |
+| `balance-puzzle` | [天平謎題](https://tool-jx3.github.io/toolkit/tools/balance-puzzle/) | （本站原創） |
+| `certificate` | [證書與契約](https://tool-jx3.github.io/toolkit/tools/certificate/) | （本站原創） |
+| `medical-file` | [醫療與驗屍文件](https://tool-jx3.github.io/toolkit/tools/medical-file/) | （本站原創） |
+| `browser-page` | [網頁道具](https://tool-jx3.github.io/toolkit/tools/browser-page/) | （本站原創） |
+| `notice-sign` | [告示牌](https://tool-jx3.github.io/toolkit/tools/notice-sign/) | （本站原創） |
+| `calendar-prop` | [日曆道具](https://tool-jx3.github.io/toolkit/tools/calendar-prop/) | （本站原創） |
+| `book-cover` | [書封製作](https://tool-jx3.github.io/toolkit/tools/book-cover/) | （本站原創） |
+| `sound-board` | [音效板](https://tool-jx3.github.io/toolkit/tools/sound-board/) | （本站原創） |
+| `weather-overlay` | [天氣粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | （本站原創） |
+| `stain-maker` | [污漬與破損](https://tool-jx3.github.io/toolkit/tools/stain-maker/) | （本站原創） |
+| `sky-almanac` | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | [mourner/suncalc](https://github.com/mourner/suncalc) |
+| `npc-sketch` | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | （本站原創） |
+| `area-marker` | [範圍與狀態標記](https://tool-jx3.github.io/toolkit/tools/area-marker/) | （本站原創） |
 
 <!-- tools:rewritten:end -->
 

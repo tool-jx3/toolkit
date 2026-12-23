@@ -25,8 +25,9 @@ it('每一個紋樣都有名字、有圖、只在一個分組', () => {
   }
 });
 
-it('群組的裁切：每一個都有自己的編號，拉長寫進 transform', () => {
+it('群組的裁切：不同的形狀有自己的編號，一樣的共用一個，拉長寫進 transform', () => {
   const clip = 'M0 0H10V10H0Z';
+  const inner = 'M2 2H8V8H2Z';
   const svg = pictureSvg({
     width: 20,
     height: 20,
@@ -34,8 +35,11 @@ it('群組的裁切：每一個都有自己的編號，拉長寫進 transform', 
       {
         type: 'group',
         clip,
-        items: [{ type: 'group', clip, items: [emblem('star5', 5, 5, 8, { fill: '#123456' })] }],
+        items: [
+          { type: 'group', clip: inner, items: [emblem('star5', 5, 5, 8, { fill: '#123456' })] },
+        ],
       },
+      { type: 'group', clip, items: [] },
       { type: 'group', stretch: 1.5, items: [] },
     ],
   });

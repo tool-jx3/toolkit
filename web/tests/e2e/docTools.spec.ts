@@ -81,6 +81,22 @@ const CASES: Case[] = [
   { id: 'solo-oracle', tab: '名單與表', label: '故事的名字' },
   { id: 'hex-flower', tab: '內容', label: '標題', canvas: 'hex-canvas' },
   { id: 'party-bag', tab: '隊員', label: '標題', canvas: 'bag-canvas' },
+  /* 第九～十一批（天氣粒子、污漬、那一天的天空沒有固定的文字欄，在 batches-9-11.spec.ts） */
+  { id: 'slide-puzzle', tab: '文字', label: '標題', canvas: 'slide-canvas', view: '題目' },
+  { id: 'tile-lights', tab: '文字', label: '標題', canvas: 'tile-canvas', view: '題目' },
+  { id: 'melody-puzzle', tab: '旋律', label: '標題', canvas: 'melody-canvas', view: '五線譜' },
+  { id: 'board-game', tab: '樣子', label: '標題', canvas: 'board-canvas', view: '盤面' },
+  { id: 'secret-letter', tab: '樣子', label: '標題', canvas: 'letter-canvas', view: '密碼表' },
+  { id: 'balance-puzzle', tab: '題目', label: '標題', canvas: 'balance-canvas', view: '秤法' },
+  { id: 'certificate', tab: '內容', label: '標題', canvas: 'certificate-canvas' },
+  { id: 'medical-file', tab: '內容', label: '標題', canvas: 'medical-canvas' },
+  { id: 'browser-page', tab: '瀏覽器', label: '網站名稱', canvas: 'page-canvas' },
+  { id: 'notice-sign', tab: '內容', label: '大字', canvas: 'sign-canvas' },
+  { id: 'calendar-prop', tab: '樣子', label: '最下面的字', canvas: 'calendar-canvas' },
+  { id: 'book-cover', tab: '內容', label: '書名', canvas: 'book-canvas' },
+  { id: 'sound-board', tab: '匯出', label: '名稱' },
+  { id: 'npc-sketch', tab: '人物', label: '名字', canvas: 'npc-canvas' },
+  { id: 'area-marker', tab: '範圍', label: '名稱', canvas: 'area-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -245,6 +261,17 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['bottle-label', 2],
   ['train-timetable', 4],
   ['hex-flower', 2],
+  ['slide-puzzle', 2],
+  ['tile-lights', 2],
+  ['melody-puzzle', 4],
+  ['board-game', 2],
+  ['secret-letter', 4],
+  ['balance-puzzle', 2],
+  ['book-cover', 4],
+  ['sound-board', 20],
+  ['stain-maker', 6],
+  ['sky-almanac', 2],
+  ['area-marker', 8],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())
   test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {
