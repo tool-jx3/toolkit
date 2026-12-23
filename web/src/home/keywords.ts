@@ -238,6 +238,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '魔法少女 小圓 迷宮 剪貼 詭異 場景 collage labyrinth 夢境 恐怖 背景圖 前景圖 圖層 拖曳',
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
+  'anime-fx':
+    '愛心 心 星星 特效 粒子 爆開 煙火 心動 告白 失戀 心碎 好感度 音符 驚嘆號 生氣 閃光 素材 particle effect heart エフェクト ハート 連番 png',
   'sakuga-fx':
     '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
   finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',

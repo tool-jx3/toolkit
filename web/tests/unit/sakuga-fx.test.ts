@@ -35,9 +35,9 @@ describe.each(X.KIND_IDS)('特效 %s', (id) => {
   it('固定的演法、極端的數值、倒著播、一次放好幾個都是正常的數字', () => {
     X.KINDS[id].variants.forEach((_, variant) => {
       check({ ...base, variant });
-      for (const look of EXTREME) check({ ...base, variant, look: { ...base.look, ...look } }, 7);
+      for (const look of EXTREME) check({ ...base, variant, look: { ...base.look, ...look } }, 13);
     });
-    for (const flow of X.FLOWS) check({ ...base, flow }, 5);
+    for (const flow of X.FLOWS) check({ ...base, flow }, 9);
     check({ ...base, repeat: 5, impact: true });
   });
   it('自己組合：每一種來處、軌跡、結束都是正常的數字', () => {
@@ -53,7 +53,7 @@ describe.each(X.KIND_IDS)('特效 %s', (id) => {
             end: X.END_IDS[i % X.END_IDS.length]!,
           },
         },
-        6,
+        11,
       );
   });
   it('同樣的設定畫出同樣的東西，換排法就不一樣', () => {
@@ -138,7 +138,7 @@ describe('抽候選', () => {
         expect(hand).toHaveLength(M.HAND);
         expect(new Set(hand.map((c) => c.id)).size).toBe(M.HAND);
         for (const c of hand)
-          for (const cel of c.cels ?? [{ recipe: c.recipe! }]) check(cel.recipe, 9);
+          for (const cel of c.cels ?? [{ recipe: c.recipe! }]) check(cel.recipe, 17);
       }
   });
   it('這種特效的其他樣子：種類不變；配色沒有打開就不換', () => {

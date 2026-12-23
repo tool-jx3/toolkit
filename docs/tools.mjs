@@ -129,8 +129,7 @@ export const TOOL_DOCS = {
   'text-deco': {
     readme:
       '選主題（愛心、月夜、四季與節日、跑團、恐怖、推理等 24 種）與種類，用符號排出分隔線、左右或上下包住的標題、名字旁的小裝飾、好幾行散落的星星；英文與數字可以換成花體、哥德體等 10 種，可以加表情符號，點一下複製，可以收藏、存成文字檔',
-    attribution:
-      '[kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能）',
+    attribution: '[kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能）',
   },
   'speech-bubble': {
     readme:
@@ -776,8 +775,7 @@ export const TOOL_DOCS = {
   'book-shelf': {
     readme:
       '規則書、擴充、劇本與小說漫畫的書架：打書名或 ISBN 就知道有沒有買過、買在哪裡，用鏡頭掃條碼一本接一本加，也能一次加整套或貼上試算表；列出系列缺哪幾集、想買的清單、借給誰、買了兩次的；篩選好的書單可以用連結分享（不含價格與備註），匯出書架圖與 CSV',
-    attribution:
-      '[書島 BookIsle](https://book-isle.com/)（未授權，只參考功能）',
+    attribution: '[書島 BookIsle](https://book-isle.com/)（未授權，只參考功能）',
   },
   'novel-book': {
     readme:
@@ -1009,6 +1007,14 @@ export const TOOL_DOCS = {
     readme:
       '把跑團做成電視動畫：作品標題、每一話的副標、中場卡、下回預告、待續五張，填一次標題、話數與預告就全部做好；魔法少女、暗黑、復古三種風格，換顏色與象徵、放自己的圖，可以整組打包',
     sources: '（本站原創）',
+  },
+  'anime-fx': {
+    readme:
+      '平塗、沒有漸層的動畫風特效，背景透明：爆開、往上飄、噴泉、漩渦、心跳、流星、碎裂、聚成形狀、一個個冒出、繞圈、落下、煙火 12 種動作，愛心、星星、音符、肉球、驚嘆號、蝙蝠等 31 種圖案或自己打的字，最多五個顏色、描邊、抽格；16 個跑團情境點一下就套上，拖曳對準立繪，匯出 WebP、APNG、GIF 或影片剪輯用的連番 PNG',
+    sources:
+      '[PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)（只參考動作與畫風）',
+    attribution:
+      '[PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)（可商用、不可重新散布；只參考動作與畫風，圖都是本站自己畫的）',
   },
   'sakuga-fx': {
     readme:
