@@ -1,6 +1,5 @@
 /** 2026-12-23 第二次搜尋找到的十個新工具與字型：畫面上做得到的事、玩家的 HTML 真的玩一次、動畫與各種檔案、視覺回歸 */
 import { expect, type Page, test } from '@playwright/test';
-import { unzipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
 import {
   bytesOf,
@@ -17,8 +16,7 @@ const radio = (page: Page, name: string) => page.getByRole('radio', { name, exac
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const box = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
 const spin = (page: Page, name: string) => page.getByRole('spinbutton', { name, exact: true });
-const flip = (page: Page, name: string) =>
-  page.getByRole('switch', { name, exact: true }).click();
+const flip = (page: Page, name: string) => page.getByRole('switch', { name, exact: true }).click();
 const choose = async (page: Page, label: string, option: string) => {
   await page.getByRole('combobox', { name: label, exact: true }).click();
   await page.getByRole('option', { name: option, exact: true }).click();
@@ -29,7 +27,10 @@ const pick = (page: Page, group: string, name: string) =>
     .getByRole('radio', { name, exact: true })
     .click();
 const template = (page: Page, list: string, name: string) =>
-  page.getByRole('listbox', { name: list, exact: true }).getByText(name, { exact: true }).click();
+  page
+    .getByRole('list', { name: list, exact: true })
+    .getByRole('button', { name, exact: true })
+    .click();
 async function fill(page: Page, name: string, value: string) {
   await spin(page, name).fill(value);
   await spin(page, name).blur();
@@ -79,10 +80,7 @@ test('配樂產生器：換氣氛、只換旋律、編號、樂器；播放、�
   const errors = await openTool(page, 'bgm-maker');
   const number = box(page, '編號');
   const roll = () =>
-    page
-      .getByTestId('bgm-roll')
-      .locator('canvas')
-      .evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+    page.getByTestId('bgm-roll').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
   const first = await number.inputValue();
   const print = await roll();
   await page.getByTestId('bgm-new').click();
@@ -93,12 +91,19 @@ test('配樂產生器：換氣氛、只換旋律、編號、樂器；播放、�
   await number.press('Enter');
   await expect.poll(roll).toBe(print);
   await tab(page, '曲子');
-  await pick(page, '氣氛', '恐怖');
+  await pick(page, '氣氛', '恐怖 廢墟、半夜');
   await expect.poll(roll).not.toBe(print);
   await tab(page, '樂器');
   await page.getByRole('switch', { name: '鼓：開', exact: true }).click();
-  await page.getByTestId('bgm-play').click();
-  await expect(page.getByTestId('bgm-status')).toContainText(/播|\d/, { timeout: 60_000 });
+  /* 「作一首新的」會自己開始播；換設定時接著播 */
+  const play = page.getByTestId('bgm-play');
+  await expect(play).toHaveText('暫停', { timeout: 60_000 });
+  await play.click();
+  await expect(play).toHaveText('播放');
+  await expect(page.getByTestId('bgm-status')).not.toContainText('鼓');
+  await button(page, '收藏這一首').click();
+  await tab(page, '收藏');
+  await expect(box(page, '第 1 首的名稱')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -118,11 +123,10 @@ test('配樂產生器：短曲存成 WAV 與 MIDI；循環的 WAV 有循環點',
   expect(midi.subarray(0, 4).toString()).toBe('MThd');
 });
 async function saveAudio(page: Page, format: string) {
-  const area = page.getByTestId('bgm-audio');
-  await area.getByRole('radio', { name: format, exact: true }).click();
+  await radio(page, format);
   const [d] = await Promise.all([
     page.waitForEvent('download', { timeout: 90_000 }),
-    area.getByRole('button', { name: new RegExp(`${format}|下載`) }).first().click(),
+    page.getByTestId('bgm-audio').click(),
   ]);
   return bytesOf(d);
 }
@@ -146,7 +150,8 @@ test('手寫動畫：改字、換墨與紙、方向；手寫板寫自己的筆�
   await page.mouse.down();
   for (let i = 1; i <= 12; i++) await page.mouse.move(at.x + 40 + i * 8, at.y + 40 + (i % 4) * 9);
   await page.mouse.up();
-  await expect(page.getByTestId('hand-facts')).toContainText(/1/);
+  await tab(page, '時間');
+  await expect(page.getByTestId('hand-facts')).toContainText('1 筆');
   await tab(page, '匯出');
   isGif(await save(page, 'GIF', 120_000));
   expect(errors).toEqual([]);
@@ -158,14 +163,20 @@ test('彩繪玻璃：換窗、切法、配色；點一片換顏色；房間裡�
   const errors = await openTool(page, 'stained-glass');
   const id = 'stained-glass-canvas';
   await changes(page, id, () => pick(page, '形狀', '圓窗'));
-  await changes(page, id, () => pick(page, '怎麼切', '玫瑰窗'));
+  await changes(page, id, () => pick(page, '怎麼切', '魚鱗'));
   await changes(page, id, () => page.getByTestId('glass-reseed').click());
   await tab(page, '顏色');
-  await changes(page, id, () => page.getByTestId('stained-glass-pick').click());
+  await page.getByTestId('stained-glass-pick').click();
   await expect(button(page, '不選了')).toBeVisible();
-  await changes(page, id, () => button(page, '不選了').click());
-  await tab(page, '匯出');
+  await changes(page, id, () =>
+    page.getByRole('tabpanel').getByRole('textbox', { name: '選到的這一片' }).fill('#12ff88'),
+  );
+  await button(page, '不選了').click();
+  await expect(button(page, '不選了')).toHaveCount(0);
+  await radio(page, '光在移動');
   await expect(page.getByTestId('stained-glass-motion')).toBeVisible();
+  await tab(page, '匯出');
+  isGif(await save(page, 'GIF', 120_000));
   expect(errors).toEqual([]);
 });
 
@@ -176,7 +187,7 @@ test('塗鴉牆：換牆、加塗鴉；暗號的答案與找不到的字', async
   await changes(page, id, () => page.getByTestId('graffiti-text').fill('午夜的貓'));
   await changes(page, id, () => pick(page, '樣式', '往下流'));
   await tab(page, '牆');
-  await changes(page, id, () => pick(page, '牆的種類', '鐵捲門'));
+  await changes(page, id, () => choose(page, '牆的種類', '鐵捲門'));
   await tab(page, '暗號');
   await page.getByTestId('graffiti-clue').fill('午貓');
   await changes(page, id, () => radio(page, '暗號的答案'));
@@ -190,9 +201,11 @@ test('會動的字元畫：內建畫面、文字、圖片；字的種類；純�
   test.slow();
   const errors = await openTool(page, 'glyph-anime');
   const id = 'glyph-canvas';
-  await changes(page, id, () => radio(page, '文字'));
+  /* 停住，畫布才不會自己變 */
+  await button(page, '暫停').click();
+  await changes(page, id, () => choose(page, '來源', '文字'));
   await changes(page, id, () => page.getByTestId('glyph-text').fill('深淵'));
-  await changes(page, id, () => radio(page, '圖片或影片'));
+  await changes(page, id, () => choose(page, '來源', '圖片或影片'));
   await changes(page, id, async () =>
     page
       .locator('input[type=file]')
@@ -212,11 +225,13 @@ test('會動的字元畫：內建畫面、文字、圖片；字的種類；純�
 test('角色檔案劇場：改名字與資料、換樣式；玩家選角色、說話、看故事', async ({ page }) => {
   test.slow();
   const errors = await openTool(page, 'chara-theater');
-  const id = 'chara-theater-canvas';
+  const id = 'theater-canvas';
+  await radio(page, '緋村 茜');
   await changes(page, id, () => page.getByTestId('theater-name').fill('測試的人'));
+  await tab(page, '內容');
   await changes(page, id, () => page.getByTestId('theater-facts').fill('生日：二月三十日'));
   await tab(page, '畫面');
-  await changes(page, id, () => pick(page, '畫面樣式', '舊書頁'));
+  await changes(page, id, () => choose(page, '畫面樣式', '舊書頁'));
   await page.getByTestId('theater-title').fill('失蹤者名冊');
   await openPlayerHtml(page, 'theater-html');
   const root = page.locator('.ct');
@@ -244,9 +259,11 @@ test('立繪加手與道具：放立繪、加道具、換手勢、取膚色、�
   await changes(page, id, () =>
     page.getByTestId('hand-prop-list').getByRole('button').first().click(),
   );
-  await changes(page, id, () => choose(page, '種類', '武器與法器').then(() =>
-    page.getByTestId('hand-prop-list').getByRole('button').nth(2).click(),
-  ));
+  await changes(page, id, () =>
+    choose(page, '種類', '武器與法器').then(() =>
+      page.getByTestId('hand-prop-list').getByRole('button').nth(2).click(),
+    ),
+  );
   await tab(page, '選到的');
   await changes(page, id, () => pick(page, '手勢', '比 YA'));
   await changes(page, id, () => flip(page, '左右相反（換另一隻手）'));
@@ -276,8 +293,8 @@ test('日誌對話劇：讀 CCFOLIA 的日誌、改台本；播放、回顧、�
   const errors = await openTool(page, 'log-theater');
   const html = `<html><head><title>雨夜 [全部]</title><style>.avatar-image-0{background-image:url(data:image/png;base64,${await avatar()})}</style></head><body><h1 class="log-title">雨夜 [全部]</h1>${message('main', 'GM', '雨下了三天。')}${message('main', '佐藤', '有人在嗎？', 'avatar-image-0')}${message('other', '佐藤', '我去倒水')}${message('main', '佐藤', '門沒鎖。', 'avatar-image-0')}</body></html>`;
   await page
-    .getByTestId('log-theater-import')
     .locator('input[type=file]')
+    .first()
     .setInputFiles(file('log.html', Buffer.from(html), 'text/html'));
   await page.getByTestId('log-theater-make').click();
   const script = page.getByTestId('log-theater-script');
@@ -306,7 +323,10 @@ test('日誌對話劇：讀 CCFOLIA 的日誌、改台本；播放、回顧、�
 
 /* ---------- 微縮房間 ---------- */
 const print3d = (page: Page, id: string) =>
-  page.getByTestId(id).screenshot().then((b) => b.toString('base64'));
+  page
+    .getByTestId(id)
+    .screenshot()
+    .then((b) => b.toString('base64'));
 async function changes3d(page: Page, id: string, act: () => Promise<unknown>) {
   const before = await print3d(page, id);
   await act();
@@ -320,7 +340,7 @@ test('微縮房間：範本、放東西、搬東西、光線；俯視地圖與 3
   const id = 'mini-room-canvas';
   await changes3d(page, id, () => template(page, '範本', '地牢'));
   await tab(page, '東西');
-  const things = page.getByRole('listbox', { name: '放好的東西', exact: true }).getByRole('option');
+  const things = page.getByRole('list', { name: '放好的東西', exact: true }).getByRole('listitem');
   const n = await things.count();
   await page.getByRole('button', { name: /^放「/ }).click();
   await expect(things).toHaveCount(n + 1);
@@ -347,10 +367,10 @@ test('像素小人：現成的角色、隊伍、零件、動作；拖曳轉身�
   const id = 'voxel-walker-canvas';
   const look = () => page.evaluate(() => JSON.stringify(window.__walker?.doc()));
   const before = await look();
-  await page.getByRole('listbox', { name: '隊伍' }).getByRole('option').first().click();
+  await page.getByRole('list', { name: '隊伍', exact: true }).getByRole('button').first().click();
   await expect.poll(look).not.toBe(before);
   await tab(page, '零件');
-  await pick(page, '髮型', '雙馬尾');
+  await pick(page, '頭髮', '雙馬尾');
   await expect.poll(look).toContain('"twin"');
   await tab(page, '動作');
   await pick(page, '動作', '跳舞');
@@ -372,19 +392,41 @@ test('像素小人：現成的角色、隊伍、零件、動作；拖曳轉身�
 });
 
 /* ---------- 視覺回歸 ---------- */
-/** 會動的預覽先停住 */
+/** 會動的預覽停在第一格 */
 const still = async (page: Page) => {
-  const stop = button(page, '暫停');
-  if (await stop.count()) await stop.first().click();
+  await button(page, '暫停').first().click();
+  await button(page, '回到開頭').first().click();
 };
 for (const [id, prepare] of [
-  ['bgm-maker'],
+  /* 聲音算好了才拍 */
+  ['bgm-maker', (page) => expect(page.getByTestId('bgm-play')).toBeEnabled({ timeout: 30_000 })],
   ['hand-writing', still],
   ['stained-glass'],
   ['graffiti-wall'],
   ['glyph-anime', still],
   ['chara-theater'],
   ['hand-prop'],
-  ['log-theater'],
+  [
+    'log-theater',
+    async (page) => {
+      await expect(page.locator('.lt').getByRole('button', { name: '開始' })).toBeVisible();
+      await page.waitForTimeout(600);
+    },
+  ],
+  /* 3D 的畫面每台機器畫出來差一點，只比介面 */
+  [
+    'mini-room',
+    (page) =>
+      page.addStyleTag({ content: '[data-testid="mini-room-canvas"] { visibility: hidden }' }),
+  ],
+  /* 系統設定「減少動態效果」時一開始就是停住的 */
+  [
+    'voxel-walker',
+    async (page) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.reload();
+      await expect(button(page, '播放')).toBeVisible();
+    },
+  ],
 ] as [string, ((page: Page) => Promise<unknown>)?][])
   test.describe(id, () => visualTests(id, prepare));

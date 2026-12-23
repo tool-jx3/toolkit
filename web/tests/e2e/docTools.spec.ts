@@ -177,6 +177,22 @@ const CASES: Case[] = [
   { id: 'motion-layers', tab: '圖層', label: '寫什麼' },
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
   { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
+  /* 第二次搜尋找到的一批 */
+  { id: 'bgm-maker', tab: '匯出', label: '檔名' },
+  { id: 'hand-writing', tab: '寫字', label: '要寫的字' },
+  {
+    id: 'stained-glass',
+    tab: '圖案與光',
+    label: '題字',
+    canvas: 'stained-glass-canvas',
+    view: '只有窗戶',
+  },
+  { id: 'graffiti-wall', tab: '暗號', label: '檔名用的標題', canvas: 'graffiti-wall-canvas' },
+  { id: 'glyph-anime', tab: '匯出', label: '檔名用的標題' },
+  { id: 'chara-theater', tab: '角色', label: '名字', canvas: 'theater-canvas', view: '緋村 茜' },
+  { id: 'hand-prop', canvas: 'hand-prop-canvas' },
+  { id: 'log-theater', tab: '畫面', label: '標題', canvas: 'log-theater-canvas', view: '封面圖' },
+  { id: 'voxel-walker', tab: '角色', label: '名字' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */

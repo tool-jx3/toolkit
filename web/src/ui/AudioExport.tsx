@@ -90,7 +90,9 @@ export function AudioExport({
               for (const [i, a] of bundle.build().entries())
                 files.push({
                   name: `${String(i + 1).padStart(2, '0')}-${safeFileName(a.name)}.${format}`,
-                  data: new Uint8Array(await (await encode(await a.build(), format, a.loop)).arrayBuffer()),
+                  data: new Uint8Array(
+                    await (await encode(await a.build(), format, a.loop)).arrayBuffer(),
+                  ),
                   level: 0,
                 });
               downloadBlob(

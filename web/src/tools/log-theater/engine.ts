@@ -301,9 +301,14 @@ export function mountPlay(root: HTMLElement, c: PlayConfig): { destroy(): void }
     if (end && c.title) cover.append(make('p', 'lt-sub', c.title));
     if (end && c.credit) cover.append(make('p', 'lt-credit', c.credit));
     const row = make('div', 'lt-row');
-    if (steps.length) row.append(button('lt-go', end ? '從頭再看' : '開始', '', () => go(0)));
+    /* 按鈕會跟著封面消失，焦點要還給畫面，鍵盤才能繼續 */
+    const start = (n: number) => () => {
+      go(n);
+      stage.focus();
+    };
+    if (steps.length) row.append(button('lt-go', end ? '從頭再看' : '開始', '', start(0)));
     const from = end ? -1 : saved();
-    if (from > 0) row.append(button('lt-go', '從上次看到的地方', '', () => go(from)));
+    if (from > 0) row.append(button('lt-go', '從上次看到的地方', '', start(from)));
     if (steps.some((s) => s.kind === 'chapter'))
       row.append(button('lt-go', '選章節', '', () => showSheet('chapter')));
     cover.append(row);
