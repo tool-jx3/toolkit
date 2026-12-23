@@ -40,6 +40,7 @@ export const FONT_SPECS: Record<ConcreteFontId, FontSpec> = {
     bold: 700,
   },
   'wenkai-mono': { family: 'LXGW WenKai Mono TC', regular: 400, bold: 700 },
+  fuxie: { family: BUNDLED_FONTS.fuxie.family, bundled: 'fuxie', regular: 400, bold: 700 },
   'igyou-1': {
     family: BUNDLED_FONTS['igyou-1'].family,
     bundled: 'igyou-1',

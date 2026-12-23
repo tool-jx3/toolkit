@@ -1599,6 +1599,79 @@ export const TOOL_DOCS = {
     attribution:
       '[りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做）',
   },
+  'bgm-maker': {
+    readme:
+      '選氣氛就自動作曲的配樂：27 種氣氛（戰鬥、謎團、恐怖、偵探、儀式、深海、酒館、魔法少女…）與 16 種短曲（大成功、理智崩潰、揭曉、變身、升級…），六個聲部、40 種樂器、10 種鼓組都能換；同一個編號永遠是同一首，不喜歡旋律可以只換旋律。循環的曲子首尾相接，匯出 MP3、WAV（有循環點）與 MIDI，收藏起來的可以一次打包',
+    sources:
+      '[penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)、[Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)',
+    attribution:
+      '[penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)（かんたんBGMメーカー，MIT）；氣氛的方向另參考 [Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)（MIT）',
+  },
+  'hand-writing': {
+    readme:
+      '一筆一筆寫出來的字：漢字照真正的筆順（繁簡日 9,574 字），任何字型都行；10 種墨（鋼筆、毛筆、粉筆、會往下流的血、霓虹、燒出來的字、魔法光、擦開玻璃上的霧…）、10 種紙、6 種筆，橫書直書、標點停頓、4 種收尾；也可以在手寫板上寫自己的筆跡照原速重播。匯出 GIF、WebP、APNG、連番 PNG',
+    sources:
+      '[gkurt/tegaki](https://github.com/gkurt/tegaki)、[hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)',
+    attribution:
+      '[gkurt/tegaki](https://github.com/gkurt/tegaki)（MIT）；筆順資料取自 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（Make Me a Hanzi，Arphic Public License，全文在 `web/src/core/strokes/ARPHICPL.txt`）',
+  },
+  'stained-glass': {
+    readme:
+      '教堂的彩繪玻璃：8 種窗（尖拱、圓窗、雙窗加圓、三連窗…）、9 種切法（玫瑰窗、碎塊、菱格、魚鱗、放射、山與日出、海、照著圖片）、12 組配色；54 種紋樣、題字、破損與裂痕，點一片玻璃單獨換色。可以看掛在房間裡、光把顏色投到地板的樣子，存 PNG、SVG 與光在移動的 GIF／WebP／APNG',
+    sources: '[AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)',
+    attribution: '[AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)（MIT）',
+  },
+  'graffiti-wall': {
+    readme:
+      '噴滿塗鴉的牆：8 種字（立體字、泡泡字、簽名、噴漆、往下流、模板字、刮痕、告示）、13 種手繪圖案與 54 種標誌，7 種牆、4 種光；背景自動塗滿舊塗鴉。打一句暗號，會把那些字藏在不同的塗鴉裡，並另外給一張圈好順序的答案',
+    sources: '[Muur](https://procgrafprot.vercel.app/wall)',
+    attribution:
+      '[Muur](https://procgrafprot.vercel.app/wall)（whtspc64，沒有標示授權，只參考功能；畫法、字與圖案都自己做）',
+  },
+  'glyph-anime': {
+    readme:
+      '會動的字元畫：立繪、GIF、影片（前 12 秒）、54 種標誌、打字，或 14 種內建畫面（轉動的環、火、眼睛、極光、掉落的程式碼…）變成一格一格的字；12 組字（英數、片假名、漢字、咒文…）也能自己打，會照濃淡排好，另有點字與方塊。9 種動法、舊螢幕與發光。匯出 GIF、WebP、APNG、純文字與真文字在動的 HTML',
+    sources:
+      '[narsixyz/glyphcast](https://github.com/narsixyz/glyphcast)、[ASCII Motion](https://ascii.kushagraswami.com/)',
+    attribution:
+      '[narsixyz/glyphcast](https://github.com/narsixyz/glyphcast)、[ASCII Motion](https://ascii.kushagraswami.com/)（都沒有標示授權，只參考功能；轉換與內建畫面都自己寫）',
+  },
+  'chara-theater': {
+    readme:
+      '角色檔案劇場：最多 16 個角色做成手機遊戲風的角色畫面。每個角色有立繪與造型（最多 8 張）、星級、標誌、一句話、資料、能力條、技能、故事、語音（可放音檔）。玩家在一覽選角色、點立繪會說話並增加好感度，故事與語音可以設好感度才公開；有背景音樂、只看立繪、手機直式版面。5 種畫面樣式、8 種風景背景或自己的圖。匯出單一 HTML 與每個角色一張 1920×1080 的圖',
+    sources: '[misosiru714/chara-theater](https://github.com/misosiru714/chara-theater)',
+    attribution:
+      '[misosiru714/chara-theater](https://github.com/misosiru714/chara-theater)（沒有標示授權，只參考功能；畫面、範例角色與文字都自己做）',
+  },
+  'hand-prop': {
+    readme:
+      '立繪加手與道具：放一張去背的立繪，點一個道具就連手一起加上去。16 種手勢（握、捏、托、提、比 YA、手指愛心…）、80 種道具（飲料、食物、小東西、武器與法器、玩偶、頭飾、眼鏡）都能換色，也能拿自己的圖；10 種袖子與手套、指甲油、膚色從立繪上點一下取得。可以左右相反、躲到立繪後面、用橡皮擦擦掉多的部分、調線條粗細、整張描邊。存完成圖或只有手與道具的透明圖',
+    sources: '[立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)',
+    attribution:
+      '[立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)（素材是作者的商品，沒有使用；手、道具與頭飾都是本站自己畫的向量圖，只參考「疊手與小物、用橡皮擦修掉超出的部分」這個用法）',
+  },
+  'log-theater': {
+    readme:
+      '日誌對話劇：讀 CCFOLIA 的 HTML 日誌（新舊兩種格式、多個分頁檔可以合併），選分頁、去掉擲骰與閒聊，變成一行一句的台本；日誌裡的頭像會變成角色的表情。台本可以直接改，也能從頭自己寫：換背景、登場退場、換表情、音樂、章節、6 種效果。8 種內建風景與自己的背景圖、7 種對話框、16:9／4:3／1:1。匯出單一 HTML：打字機出字、自動播放、快轉、回顧、章節、記住上次看到哪裡；另有封面圖',
+    sources:
+      '[一幕。](https://sazano123.com/blog/89071.html)、[rururu222/ccfolia-novel](https://github.com/rururu222/ccfolia-novel)、[nagamine-rgb/adv-maker](https://github.com/nagamine-rgb/adv-maker)',
+    attribution:
+      '[一幕。](https://sazano123.com/blog/89071.html)、[rururu222/ccfolia-novel](https://github.com/rururu222/ccfolia-novel)、[nagamine-rgb/adv-maker](https://github.com/nagamine-rgb/adv-maker)（都沒有標示授權，只參考「日誌變成視覺小說式的回放」與「一行一個指令的台本」這兩個想法；程式、畫面、範例台本都自己寫）',
+  },
+  'mini-room': {
+    readme:
+      '微縮房間：一間切開來看的 3D 小房間，轉動時擋住視線的牆會自己收掉（或留矮牆、變透明）。12 種範本（酒館、偵探的書房、地牢、魔女的房間、和室、現代的客廳、教室、地下實驗室、太空船的艦橋、廢棄的聖堂、麵包店、龍的寶庫）、約 120 種家具與小東西、12 種地板、12 種牆；在預覽上點就放、拖曳就搬，小東西會自己放到桌面上，掛牆的會貼牆，立牌與畫可以放自己的圖。白天到只有燈光 4 種時間、從窗戶照進來的光、會搖的火光。匯出這個角度的 PNG／JPEG、轉一圈的 GIF／WebP／APNG／MP4、對齊格線的俯視地圖、GLB',
+    sources: '[johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)',
+    attribution:
+      '[johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)（MIT；參考「面向鏡頭的兩面牆收掉、轉動時自動換邊」「牆和地板露出切面、下面墊一塊底座」的做法與酒館、墓穴、鍊金室三間示範的擺設；改成整面牆升降，家具、花紋、燈光與範本都自己寫）',
+  },
+  'voxel-walker': {
+    readme:
+      '會轉身的像素小人：用小方塊堆出來的角色，從任何方向、任何高度看都是對的。4 種體型、15 種髮型、21 種帽子與頭飾、耳朵與角、14 種臉、18 種衣服、背上與手上的東西，10 個顏色；32 個現成的角色與 6 組隊伍，也可以隨機一個。走路、跑步、躡手躡腳、揮武器、施法、跳舞等 20 種動作，最多 6 個人排一排、三角隊形或繞圈走。匯出 GIF／WebP／APNG／MP4／PNG，與 4／8／16 方向的走路圖、RPG Maker 格式的走路圖',
+    sources: '[loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)',
+    attribution:
+      '[loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)（MIT；參考「把每個部位切成一片一片疊起來轉」「腳踩在地上、照走過的距離決定步伐、兩節骨頭算膝蓋」的做法；改成一顆一顆方塊投影並比較前後，角色的零件、動作、範本都自己寫）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
@@ -1620,6 +1693,12 @@ export const EXTERNAL_DOCS = {
     url: 'https://goemon-labs.github.io/pixel-grove/',
     readme:
       '四千種會動的像素圖：人物、魔物、動物、道具、特效、場景、遊戲介面等，每一種有五種畫風，可以存成透明的 PNG、GIF、SVG 或精靈圖，圖是 CC0、可以商用（連到 [goemon-labs/pixel-grove](https://github.com/goemon-labs/pixel-grove) 的原站，日文與英文介面）',
+  },
+  'sprite-pilot': {
+    name: '遊戲素材包（像素與音效）',
+    url: 'https://spritepilot.com/free-game-assets',
+    readme:
+      '118 個像素的道具、魔法、天氣、小怪與平台圖塊，150 個音效（WAV、OGG、MP3），一套像素字型與 6 組多層背景，都是 CC0、可以商用（連到 [SpritePilot](https://spritepilot.com/free-game-assets) 的原站，英文介面）',
   },
 };
 
@@ -1720,6 +1799,7 @@ export const ORDER = {
     'jizura',
     'fantasy-map',
     'pixel-grove',
+    'sprite-pilot',
     'anime-rig',
     'coc-typesetter',
     'apng-wipe',

@@ -60,6 +60,7 @@ export const FONT_IDS = [
   'cubic',
   'fusion',
   'wenkai-mono',
+  'fuxie',
   'igyou-1',
   'igyou-2',
   'igyou-3',

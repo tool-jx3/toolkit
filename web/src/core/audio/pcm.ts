@@ -177,7 +177,10 @@ export function applyFadeOut(a: PcmAudio, start: number, end: number): PcmAudio 
 }
 
 /** PCM 16-bit little-endian WAV（RIFF） */
-export function encodeWav(a: PcmAudio): Uint8Array<ArrayBuffer> {
+export function encodeWav(
+  a: PcmAudio,
+  { loop = false }: { loop?: boolean } = {},
+): Uint8Array<ArrayBuffer> {
   const nch = Math.max(1, a.channels.length);
   const n = pcmLength(a);
   const dataBytes = n * nch * 2;
@@ -208,13 +211,31 @@ export function encodeWav(a: PcmAudio): Uint8Array<ArrayBuffer> {
       o += 2;
     }
   }
-  return new Uint8Array(buf);
+  const wav = new Uint8Array(buf);
+  return loop ? withLoopPoints(wav, a.sampleRate, n) : wav;
+}
+/** 接上 smpl 區塊（整段從頭到尾一直循環）：遊戲引擎與取樣器會照這個位置重複（bgm-maker 新增） */
+function withLoopPoints(
+  wav: Uint8Array,
+  sampleRate: number,
+  samples: number,
+): Uint8Array<ArrayBuffer> {
+  const out = new Uint8Array(wav.length + 68);
+  out.set(wav);
+  const v = new DataView(out.buffer, wav.length);
+  for (const [i, c] of [...'smpl'].entries()) v.setUint8(i, c.charCodeAt(0));
+  v.setUint32(4, 60, true);
+  v.setUint32(16, Math.round(1e9 / sampleRate), true);
+  v.setUint32(20, 60, true); // 中央 C
+  v.setUint32(36, 1, true); // 一個循環
+  v.setUint32(56, Math.max(0, samples - 1), true);
+  new DataView(out.buffer).setUint32(4, out.length - 8, true);
+  return out;
 }
 
 /** WAV 的 Blob（audio/wav） */
-export function wavBlob(a: PcmAudio): Blob {
-  return new Blob([encodeWav(a)], { type: 'audio/wav' });
-}
+export const wavBlob = (a: PcmAudio, o?: { loop?: boolean }): Blob =>
+  new Blob([encodeWav(a, o)], { type: 'audio/wav' });
 
 /** 讀 PCM 16-bit WAV（測試與驗證用）；不是這種格式時丟錯 */
 export function parseWav(bytes: Uint8Array): PcmAudio {

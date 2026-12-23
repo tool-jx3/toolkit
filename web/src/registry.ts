@@ -1980,6 +1980,106 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://x.com/Nythis110929/status/2135714542521090134',
     },
   },
+  {
+    id: 'bgm-maker',
+    name: '配樂產生器',
+    group: 'G8',
+    status: 'live',
+    inspiration: {
+      name: 'penguin-penpen-313/SimpleBGMMaker',
+      url: 'https://github.com/penguin-penpen-313/SimpleBGMMaker',
+    },
+  },
+  {
+    id: 'hand-writing',
+    name: '手寫動畫',
+    group: 'G1',
+    status: 'live',
+    inspiration: {
+      name: 'gkurt/tegaki',
+      url: 'https://github.com/gkurt/tegaki',
+    },
+  },
+  {
+    id: 'stained-glass',
+    name: '彩繪玻璃',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'AventurineDream/lightwell',
+      url: 'https://github.com/AventurineDream/lightwell',
+    },
+  },
+  {
+    id: 'graffiti-wall',
+    name: '塗鴉牆',
+    group: 'G1',
+    status: 'live',
+    inspiration: {
+      name: 'Muur（whtspc64）',
+      url: 'https://procgrafprot.vercel.app/wall',
+    },
+  },
+  {
+    id: 'glyph-anime',
+    name: '會動的字元畫',
+    group: 'G8',
+    status: 'live',
+    inspiration: {
+      name: 'narsixyz/glyphcast',
+      url: 'https://github.com/narsixyz/glyphcast',
+    },
+  },
+  {
+    id: 'chara-theater',
+    name: '角色檔案劇場',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'misosiru714/chara-theater',
+      url: 'https://github.com/misosiru714/chara-theater',
+    },
+  },
+  {
+    id: 'hand-prop',
+    name: '立繪加手與道具',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: '立ち絵着せ替え＆手素材メーカー',
+      url: 'https://ohav-assist-maker.pages.dev/',
+    },
+  },
+  {
+    id: 'log-theater',
+    name: '日誌對話劇',
+    group: 'G5',
+    status: 'live',
+    inspiration: {
+      name: '一幕。',
+      url: 'https://sazano123.com/blog/89071.html',
+    },
+  },
+  {
+    id: 'mini-room',
+    name: '微縮房間',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'johnpolacek/three-isometric-cutaway',
+      url: 'https://github.com/johnpolacek/three-isometric-cutaway',
+    },
+  },
+  {
+    id: 'voxel-walker',
+    name: '會轉身的像素小人',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'loktar00/sprite-stack-animation',
+      url: 'https://github.com/loktar00/sprite-stack-animation',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
