@@ -98,6 +98,7 @@
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
+[CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
@@ -343,6 +344,7 @@
 | `divination` | 卜卦與擲筊 | （本站原創） | —（新收錄，沒有舊版） |
 | `time-poll` | 約團時段 | （本站原創） | —（新收錄，沒有舊版） |
 | `flat-avatar` | 扁平風頭像 | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（可自由使用、不可重新散布；只參考畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `scenario-desk` | 劇本主持台 | [CuEdit](https://usuitouge.booth.pm/items/9269233)（うすい；不可重新散布，只參考功能） | —（新收錄，沒有舊版） |
 | `book-shelf` | 跑團藏書 | [書島 BookIsle](https://book-isle.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `henshin` | 變身演出 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-gem` | 變身寶石 | （本站原創） | —（新收錄，沒有舊版） |
@@ -594,6 +596,8 @@
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
 `motion-layers`（動態圖形編排，2026-12-23，使用者貼了一則貼文的連結）：[Alex 的貼文](https://x.com/alexpursue/status/2135405099866522061)介紹 15 個動畫開源庫，本站參考這些庫做得到的事（圖層、關鍵影格、變形、描線、流動的光），做成不用寫程式的工具；程式、圖形與範例都是本站自己做的，沒有收進它們的程式或素材。例外是播放 Lottie 檔的 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT），從 npm 打包，授權全文在 `assets/build/THIRD_PARTY_NOTICES.md`。各庫的授權與參考了什麼列在 [docs/refactor/specs/motion-layers.md](docs/refactor/specs/motion-layers.md) 第 0 節。
+
+`scenario-desk`（劇本主持台，2026-12-23，使用者貼了一則貼文的連結）：功能參考 [うすい 的「CuEdit」](https://usuitouge.booth.pm/items/9269233)（Windows 的桌面軟體，不可重新散布）——劇本分頁、流程圖、一按就送出的卡片、匯入 PDF 與 Word。只看商品頁與[介紹的貼文](https://x.com/us808/status/2135691893186928657)寫的功能，沒有安裝、沒有看它的程式；介面、範例劇本《末班纜車》與文字都是本站做的。編輯器用 [Tiptap](https://github.com/ueberdosis/tiptap) 與 [ProseMirror](https://github.com/ProseMirror)（MIT），從 npm 打包，授權全文在 `assets/build/THIRD_PARTY_NOTICES.md`。
 
 `book-shelf`（跑團藏書，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[書島 BookIsle](https://book-isle.com/)（snowzai）沒有授權條款，只參考 about 頁列的功能（買書前查重複、多個平台放在一起、系列缺集、掃條碼、待購清單、分享書單），沒有看它的程式，介面、文字與範例都是本站做的。用 ISBN 查書名時由瀏覽器直接問 [Open Library](https://openlibrary.org/developers/api)（Internet Archive）；查館藏是連到[全國圖書書目資訊網](https://nbinet.ncl.edu.tw/)。條碼的讀法照 EAN-13 的公開規格自己寫。
 

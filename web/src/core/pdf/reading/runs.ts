@@ -2,7 +2,7 @@
  * PDF 引擎給的文字（core/pdf 的 PageTextRun）→ 版面分析用的段落：
  * - 換掉「長得一樣、其實是別的字」的字元（F19）；
  * - 補回 pdf.js 不給寬度的破折號（F20）。
- * 規則與對照表參考原作（MIT，見 UPSTREAM_LICENSE）；部首的字形依文件的語言選，是本站加的（D3）。
+ * 規則與對照表參考原作（MIT，見 tools/pdf-reader/UPSTREAM_LICENSE）；部首的字形依文件的語言選，是本站加的（D3）。
  */
 import type { PageText } from '@/core/pdf';
 import { quantile } from './columns';

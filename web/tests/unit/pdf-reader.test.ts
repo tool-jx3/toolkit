@@ -8,9 +8,8 @@ import {
   type ReadOptions,
   readPage,
   toLines,
-} from '@/tools/pdf-reader/columns';
-import { overlaysOf } from '@/tools/pdf-reader/overlay';
-import { buildParagraphs, textBetween, wholeText } from '@/tools/pdf-reader/paragraphs';
+} from '@/core/pdf/reading/columns';
+import { buildParagraphs, textBetween, wholeText } from '@/core/pdf/reading/paragraphs';
 import {
   looksJapanese,
   markRunningHeads,
@@ -18,7 +17,8 @@ import {
   type Run,
   type Sheet,
   toSheet,
-} from '@/tools/pdf-reader/runs';
+} from '@/core/pdf/reading/runs';
+import { overlaysOf } from '@/tools/pdf-reader/overlay';
 import { DEFAULT_SETTINGS, normalizeSettings } from '@/tools/pdf-reader/store';
 import { blankPdf, columnPages, type PlacedText, placedTextPdf } from '../helpers/pdfFixtures';
 import { encryptPdf, nodeModulePath } from '../helpers/pdfQpdf';

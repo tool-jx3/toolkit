@@ -164,6 +164,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'log-stats': '擲骰統計 骰運 手氣 大成功 大失敗 聊天紀錄 log 次數 運氣',
   'mystery-cast': '劇本殺 選角 分角 分配角色 配對 謀殺 志願序',
   'npc-names': '取名 人名 姓名 名字 姓氏 日本人名 中文名 隨機名字 命名',
+  'scenario-desk':
+    '劇本 編輯器 主持 GM KP 送出 台詞 描寫 朗讀 discord webhook 流程圖 分頁 word pdf 匯入 cuedit',
   'book-shelf': '書櫃 書架 藏書 規則書 買過 重複 ISBN 條碼 缺集 待購 願望清單 借書 書單 圖書館',
   'party-bag': '物品 行李 裝備 金錢 戰利品 負重 庫存 分錢 道具欄',
   'phase-timer': '倒數 計時 時間 碼表 討論時間 劇本殺 timer 鬧鐘',

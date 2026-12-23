@@ -2,8 +2,8 @@
  * 疊在頁面上的東西：每一頁有哪些可以點的段落（範圍、裡面的行）、旁邊要排哪些文字。
  * 一段跨欄、跨頁時分成好幾塊，用同一個段落編號連起來。
  */
-import type { Line, PageLayout } from './columns';
-import type { Paragraph } from './paragraphs';
+import type { Line, PageLayout } from '@/core/pdf/reading/columns';
+import type { Paragraph } from '@/core/pdf/reading/paragraphs';
 
 export interface HitLine {
   block: number;

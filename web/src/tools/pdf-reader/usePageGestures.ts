@@ -4,7 +4,7 @@
  */
 import { type RefObject, useEffect, useRef } from 'react';
 import { copyText } from '@/core/files';
-import type { Paragraph } from './paragraphs';
+import type { Paragraph } from '@/core/pdf/reading/paragraphs';
 import { caretAt, rangeIn, selectedText } from './selection';
 
 export interface GestureCallbacks {

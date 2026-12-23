@@ -2,8 +2,8 @@
  * 頁面上的選取：透明的文字疊在頁面的圖上，用瀏覽器本來的選取，但滑鼠的位置自己換成文字的位置——
  * 瀏覽器碰到空白處會跳到不相干的文字，這裡一律選同一欄裡最近的那一行。複製時從段落的文字切出來。
  */
-import type { Block } from './columns';
-import { type Paragraph, textBetween } from './paragraphs';
+import type { Block } from '@/core/pdf/reading/columns';
+import { type Paragraph, textBetween } from '@/core/pdf/reading/paragraphs';
 
 /** 一頁上疊的文字：每一行在哪裡、有哪些元素 */
 export interface SheetText {

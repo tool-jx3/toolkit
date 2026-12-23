@@ -1523,6 +1523,13 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'scenario-desk',
+    name: '劇本主持台',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: 'CuEdit', url: 'https://usuitouge.booth.pm/items/9269233' },
+  },
+  {
     id: 'book-shelf',
     name: '跑團藏書',
     group: 'G6',

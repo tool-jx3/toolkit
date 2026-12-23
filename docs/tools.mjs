@@ -789,6 +789,12 @@ export const TOOL_DOCS = {
       '十九格排成一朵花的隨機表：擲 2d6 決定往哪個方向走一格，天氣、旅途、城市氣氛會慢慢變化而不是亂跳；天氣、森林旅行、城市氣氛三組範例，每一格的字與顏色都能改，有紀錄，匯出空白的花與現在的位置',
     attribution: '[wmudge/hex-flower](https://github.com/wmudge/hex-flower)（MIT）',
   },
+  'scenario-desk': {
+    readme:
+      '寫劇本、主持時邊讀邊送：頁面分層與流程圖，富文字、注音、表格、圖片，全文搜尋與取代；要唸給玩家的段落做成卡片，按一下就複製到 CCFOLIA 貼上，或用 Webhook 直接送到 Discord，送過的打勾；能匯入 PDF、Word、網頁與文字檔，匯出 CCFOLIA 劇本文字、網頁、PDF 與備份',
+    attribution:
+      '[CuEdit](https://usuitouge.booth.pm/items/9269233)（うすい；不可重新散布，只參考功能）',
+  },
   'book-shelf': {
     readme:
       '規則書、擴充、劇本與小說漫畫的書架：打書名或 ISBN 就知道有沒有買過、買在哪裡，用鏡頭掃條碼一本接一本加，也能一次加整套或貼上試算表；列出系列缺哪幾集、想買的清單、借給誰、買了兩次的；篩選好的書單可以用連結分享（不含價格與備註），匯出書架圖與 CSV',
