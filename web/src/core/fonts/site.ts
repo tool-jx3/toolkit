@@ -7,6 +7,7 @@
 export type SiteFontId =
   | 'bulkhead'
   | 'cubic-11'
+  | 'drybrush'
   | 'fusion-pixel-10'
   | 'igyou-1'
   | 'igyou-2'
@@ -39,6 +40,13 @@ export const SITE_FONTS: Record<SiteFontId, SiteFont> = {
     family: 'TK Bulkhead',
     label: '艙壁體',
     note: '科幻、機甲風的粗厚英文與數字；中文會用備用字型',
+    latinOnly: true,
+  },
+  drybrush: {
+    id: 'drybrush',
+    family: 'TK Drybrush',
+    label: '刷痕體',
+    note: '粗筆刷、墨快乾掉的英文與數字；大小寫是兩種寫法，中文會用備用字型',
     latinOnly: true,
   },
   'cubic-11': {

@@ -14,6 +14,7 @@
  */
 import bulkheadUrl from './files/bulkhead/TKBulkhead.ttf?url';
 import cubic11Url from './files/cubic-11/Cubic_11.woff2?url';
+import drybrushUrl from './files/drybrush/TKDrybrush.ttf?url';
 import fusion10Url from './files/fusion-pixel-10px/fusion-pixel-10px-proportional-tc.woff2?url';
 
 import igyou1PreviewUrl from './files/igyou-1/preview.woff2?url';
@@ -59,6 +60,16 @@ export const BUNDLED_FONTS: Record<BundledFontId, BundledFont> = {
     label: SITE_FONTS.bulkhead.label,
     url: bulkheadUrl,
     bytes: 13_548,
+    heavy: true,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
+  drybrush: {
+    id: 'drybrush',
+    family: SITE_FONTS.drybrush.family,
+    label: SITE_FONTS.drybrush.label,
+    url: drybrushUrl,
+    bytes: 93_832,
     heavy: true,
     license: 'MIT',
     source: 'https://github.com/tool-jx3/toolkit',
