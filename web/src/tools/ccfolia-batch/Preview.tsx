@@ -80,7 +80,7 @@ function BoardPiece({ view }: { view: PieceView }) {
       >
         <div
           className={cn(
-            'flex items-end justify-center overflow-hidden text-center text-[10px] text-muted',
+            'flex items-end justify-center overflow-hidden text-center text-[11px] text-muted',
             !view.active && 'opacity-40',
           )}
           style={{ width: px, height: px }}

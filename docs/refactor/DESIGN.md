@@ -9,7 +9,7 @@
 - **即時**：改設定立刻反映在預覽；耗時的匯出有進度與取消。
 - **在地**：只有台灣繁體中文介面；用詞照第 5 節；字型預設用繁中字型。
 - **無障礙**：鍵盤可操作、焦點清楚、對比足夠、圖示按鈕有文字標籤（Radix 元件為基礎）。
-- **質感細節**（2026-12-13 起，紀錄 [internal/2026-12-ui-polish.md](internal/2026-12-ui-polish.md)）：一個主色（紫）、深淺兩套，第一次造訪照系統的深淺色；
+- **質感細節**（2026-12-13 起，紀錄 [internal/2026-12-ui-polish.md](internal/2026-12-ui-polish.md)）：一個主色（藍；2026-12-23 使用者選的，以前是紫色配米白的底）、深淺兩套，第一次造訪照系統的深淺色；
   回饋做得輕：可以點的卡片滑鼠移上去浮起 1 px、按鈕按下深一階、對話框與通知有短短的進場；動態一律用 `--duration` 類 token，設定減少動態時不動。
   不為了「細緻」降低對比（照第 2 節的 token 測試），不加第二強調色。
   **選取做得輕**（2026-12-13 第二批）：分段選擇、九宮格位置的選取中是軌道上「浮起的按鈕」（`--surface-raised` 底、1 px 主色框、主色粗體字、淡陰影），
@@ -31,6 +31,7 @@
   - 控制項底下的說明（Field 的 `hint`、Section 的 `description`）**一行講完**：講這個控制項做什麼、會影響什麼，不講操作步驟。
   - 長的說明（步驟、注意事項、原理、例子）放進頁首的「使用方式」（ToolShell 的 `usage`／`UsageSection`）。
   - 操作提示（拖曳、滾輪縮放、快捷鍵）寫在預覽的狀態列（預覽下面的一行），不要寫在設定面板裡；快捷鍵另外放進 `shortcuts`（按 `?` 看得到）。
+- **上線前的介面檢查**：[reference/ui-review.md](reference/ui-review.md)（清單、檢查程式怎麼跑、哪些是誤報）。
 
 ## 2. 設計 token（CSS 變數，定義在 `web/src/ui/tokens.css`）
 
@@ -38,18 +39,18 @@
 |---|---|---|
 | 色彩（深色為預設，另有淺色） | `--bg`、`--surface`、`--surface-2`、`--border`、`--text`、`--text-muted`、`--accent`、`--accent-contrast`、`--danger`、`--warning`、`--success` | 主色（accent）沿用首頁的強調色系，對比至少 4.5:1 |
 | 字型 | `--font-ui`（Noto Sans TC 與系統字型堆疊）、`--font-mono` | |
-| 字級 | `--text-xs`～`--text-xl` | 介面字級 12～20 px |
+| 字級 | `--text-xs`～`--text-xl`；`--text-2xl`、`--text-3xl` | 介面字級 12～20 px；24、30 px 只給倒數、機率、頁面標題這類大字 |
 | 間距 | `--space-1`～`--space-8`（4 px 為單位） | |
 | 圓角 | `--radius-sm`、`--radius`、`--radius-lg` | |
 | 陰影 | `--shadow-1`、`--shadow-2`；`--shadow-lift`（可以點的卡片浮起時）、`--shadow-accent`（主要按鈕的主色陰影，只在淺色） | |
 | 動態 | `--ease-out`、`--duration-fast`、`--duration` | 尊重 `prefers-reduced-motion`（減少動態時兩個都是 0）；進場動畫的時間從這兩個算（見下面「進場動畫」） |
 
 另有補充 token：`--surface-3`（hover 底色）、`--surface-active`（按鈕按下的底色，比 hover 再一階）、`--surface-raised`（浮起的選取底：分段選擇、九宮格位置的選取中；
-放在 `--surface-2` 的軌道上要「浮起來」，深色比軌道亮一階〔`#302e37`，和 `--surface-3` 同值；`--surface` 比軌道暗，放上去像凹下去〕、淺色是白；2026-12-13 第二批）、`--input-bg`（輸入框、文字區、選單觸發鈕、數字欄的底色：
+放在 `--surface-2` 的軌道上要「浮起來」，深色比軌道亮一階〔`#2d343e`，和 `--surface-3` 同值；`--surface` 比軌道暗，放上去像凹下去〕、淺色是白；2026-12-13 第二批）、`--input-bg`（輸入框、文字區、選單觸發鈕、數字欄的底色：
 深色＝`--surface-2` 的值、淺色＝白；2026-12-13。工具自己寫的輸入欄也用 `bg-input`，不要用 `bg-surface-2`）、`--border-strong`（輸入框邊框，對比 ≥ 3:1）、`--accent-hover`、`--accent-active`（主要按鈕按下）、`--danger-active`（危險按鈕按下）、`--accent-soft`（選取底色）、
 `--danger-contrast`／`--warning-contrast`／`--success-contrast`（實心底上的文字）、`--danger-soft`／`--warning-soft`／`--success-soft`（淡底）、
-`--focus`（焦點框）、`--overlay`（對話框遮罩：帶底色的紫調，2026-12-13 起不是中性的黑／暖灰）、`--checker-a`／`--checker-b`（透明棋盤格）、
-`--desk`（工作台的底：比面板深一階，深色 `#141318`、淺色暖灰白 `#ece8e1`）／`--desk-dot`（工作台的點格：對桌面約 1.37～1.39:1，裝飾、看得到但不吵；高對比時透明）／
+`--focus`（焦點框）、`--overlay`（對話框遮罩：偏冷的暗色）、`--checker-a`／`--checker-b`（透明棋盤格）、
+`--desk`（工作台的底：比面板深一階，深色 `#12161b`、淺色冷灰 `#e6eaef`）／`--desk-dot`（工作台的點格：對桌面約 1.37～1.39:1，裝飾、看得到但不吵；高對比時透明）／
 `--sheet-shadow`（放在工作台上的作品的陰影：一圈貼近的＋一片大而柔的，都帶主色的色調；深色的貼近那一圈比桌面亮，因為大陰影在暗的桌面上看不出來；高對比時貼近的那一圈改成 `--border-strong`；2026-12-13 第三批）、`--source-outline`（CSS 預覽裡標出來源範圍的粉紅虛線）、`--sticky-top`／`--sticky-bottom`（寬畫面固定欄的上下留白，`sticky-pane` 用；見第 3 節）。深色預設、淺色寫在 `:root[data-theme='light']`；
 對比由 `web/tests/unit/tokens.test.ts` 自動檢查（文字 ≥ 4.5:1、輸入框邊框 ≥ 3:1；2026-12-13 起也檢查輸入框底色上的文字與預留字、邊框，按下的按鈕上的文字，
 深色的 `--input-bg` 等於 `--surface-2`、按下比 hover 再一階、`--shadow-accent` 只在淺色有值；第二批起也檢查選取中的主色字對 `--surface-raised` ≥ 4.5、
@@ -67,14 +68,15 @@
 只有進場、沒有退場：關閉時照舊馬上拿掉。視覺基準圖用 `animations: 'disabled'`，不受影響。
 
 Tailwind v4 的主題直接對應這些變數（`web/src/ui/styles.css` 的 `@theme inline`）；元件只用 token，不寫死顏色。
-Tailwind 預設色票已清空，只能用下列類別：
+Tailwind 預設的顏色、字級、圓角、陰影、字型都清空了，只能用下列類別（寫了別的沒有樣式也不會報錯，`tests/unit/tailwind-classes.test.ts` 會擋下）：
 
 | 用途 | 類別 |
 |---|---|
 | 底色 | `bg-bg`、`bg-surface`、`bg-surface-2`、`bg-surface-3`、`bg-surface-active`、`bg-surface-raised`、`bg-input`、`bg-accent`、`bg-accent-active`、`bg-accent-soft`、`bg-danger-active`、`bg-danger-soft`… |
 | 文字 | `text-fg`（＝`--text`）、`text-muted`（＝`--text-muted`）、`text-accent`、`text-accent-contrast`、`text-danger`… |
 | 邊框 | `border-border`、`border-border-strong`、`border-accent` |
-| 字級 | `text-xs`～`text-xl`（12、13、14、16、20 px） |
+| 字級 | `text-xs`～`text-xl`（12、13、14、16、20 px）、`text-2xl`、`text-3xl`（24、30 px，大字） |
+| 黑白 | `text-white`、`bg-black`、`border-white`…（可以加透明度）：不跟著深淺色，只用在照片、影片、紙張與玩家畫面上 |
 | 圓角／陰影 | `rounded-sm`、`rounded-md`（＝`--radius`）、`rounded-lg`；`shadow-1`、`shadow-2`、`shadow-lift` |
 | 動畫 | `animate-dialog-in`、`animate-overlay-in`、`animate-toast-in`（一律寫成 `motion-safe:animate-*`） |
 | 其他 | `font-ui`、`font-mono`、`ease-out`、`checker`（棋盤格底）、`tk-desk`（工作台：`--desk` 底＋每 18 px 一顆 `--desk-dot` 的點，點固定在元素上；2026-12-13）、`tk-sheet`（工作台上的作品：`--sheet-shadow`，強制色彩模式改成 1 px 外框；2026-12-13）、`focus-ring`、`sticky-pane`（寬畫面的固定欄，見第 3 節）；深色變體 `dark:`；按下變體 `press:`（`:active` 而且沒有停用、沒有 `aria-disabled`）；`tk-accent-shadow`（主要按鈕的主色陰影，在 components 層，工具給的 `shadow-*` 優先）；`tk-bold-reserve`＋`data-tk-label`（選取時字變粗也不改變寬度：用粗體的寬度佔位，Segmented 的文字選項用；2026-12-13。屬性名不用 `data-label`：scenario-editor 用 `[data-label]` 找段落的標籤） |
@@ -142,7 +144,7 @@ props、函式與注意事項在 `reference/`，**要用哪個才讀哪一份**�
 | 查這一份 | 裡面有 |
 |---|---|
 | [儲存、檔案、素材與模型](reference/core-storage.md) | `@/core/storage`、`@/core/handoff`、`@/core/storage/backup`、`@/core/files`、`@/core/models`、`@/core/diagnostics`、`@/core/onnx`、`@/core/assets`、`@/core/share`、`@/core/mirror`、`@/core/worker`、`@/registry` |
-| [圖片、顏色、向量圖](reference/core-image.md) | `@/core/vector`、`@/core/vector/kit`、`@/core/vector/pdf`、`@/core/vector/secret`、`@/core/vector/paper`、`@/core/vector/scenery`、`@/core/vector/post`、`@/core/vector/emblems`、`@/core/vector/charms`、`@/core/vector/heroine`、`@/core/vector/papercuts`、`@/core/vector/witchGlyphs`、`@/core/vector/magicItems`、`@/core/vector/stage`、`@/core/vector/silhouette`、`@/core/popfx`、`@/core/image`、`@/core/compose`、`@/core/sheet`、`@/core/color`、`@/core/colornames`、`@/core/gradient`、`@/core/fxlayers`、`@/core/path`、`@/core/decode`、`@/core/shapes`、`@/core/paperWear`、`@/core/paperTexture`、`@/core/paperAging`、`@/core/uvLight`、`@/core/scene`、`@/core/barcode` |
+| [圖片、顏色、向量圖](reference/core-image.md) | `@/core/vector`、`@/core/vector/kit`、`@/core/vector/pdf`、`@/core/vector/secret`、`@/core/vector/paper`、`@/core/vector/scenery`、`@/core/vector/post`、`@/core/vector/emblems`、`@/core/vector/charms`、`@/core/vector/heroine`、`@/core/vector/papercuts`、`@/core/vector/witchGlyphs`、`@/core/vector/magicItems`、`@/core/vector/stage`、`@/core/sakugafx`、`@/core/vector/silhouette`、`@/core/popfx`、`@/core/image`、`@/core/compose`、`@/core/sheet`、`@/core/color`、`@/core/colornames`、`@/core/gradient`、`@/core/fxlayers`、`@/core/path`、`@/core/decode`、`@/core/shapes`、`@/core/paperWear`、`@/core/paperTexture`、`@/core/paperAging`、`@/core/uvLight`、`@/core/scene`、`@/core/barcode` |
 | [時間軸、動畫、影片與編碼](reference/core-motion.md) | `@/core/encode`、`@/core/timeline`、`@/core/transition`、`@/core/motion`、`@/core/spinner`、`@/core/video`、`@/core/three`、`@/core/audio`、`@/core/audio/ambience`、`@/core/audio/mp3`、`@/core/lyrics`、`@/core/lyricfx`、`@/core/imagefx`、`@/core/css` |
 | [字型、排版、文件與互動網頁](reference/core-text.md) | `@/core/interactive/playerCss`、`@/core/interactive/playerKit`、`@/core/interactive`、`@/core/fonts`、`@/core/fonts/bundled`、`@/core/fonts/site`、`@/core/paged`、`@/core/typeset`、`@/core/qr`、`@/core/textfx`、`@/core/interactive/seal`、`@/core/html`、`@/core/textart`、`@/core/scenarioMarkdown`、`@/core/csv`、`@/core/pdf`、`@/core/richtext` |
 | [地圖、方格、規則資料與團務](reference/core-board.md) | `@/core/weighted`、`@/core/civilDate`、`@/core/coc`、`@/core/layout`、`@/core/ruler`、`@/core/grid`、`@/core/vtt`、`@/core/sessions`、`@/core/holidays`、`@/core/names`、`@/core/names/corpus`、`@/core/srd5`、`@/core/combat`、`@/core/social` |

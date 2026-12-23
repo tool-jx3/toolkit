@@ -158,6 +158,7 @@ export const S = {
       mono: '黑白',
       retro: '街機',
       glass: '柔光玻璃',
+      magical: '魔法少女',
     } satisfies Record<LookId, string>,
     color: '顏色與字型',
     accent: '主色',

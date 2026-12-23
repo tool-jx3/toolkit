@@ -16,6 +16,7 @@ import {
   WindowDrop,
   withShortcut,
 } from '@/ui';
+import { DecorCodeSection } from './DecorCodeDialog';
 import { closeFrame } from './media';
 import { initialState } from './model';
 import {
@@ -137,6 +138,7 @@ function Settings() {
           ) : (
             <TicketStyleSection />
           )}
+          <DecorCodeSection />
         </div>
       ),
     },
