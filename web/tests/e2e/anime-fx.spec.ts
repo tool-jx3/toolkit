@@ -149,6 +149,32 @@ test('只播一次、貼紙白邊、爆炸框裡放字', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('自己打字可以選字型：換了就重畫，重新整理後還是同一套，也能換回預設', async ({ page }) => {
+  const errors = await openTool(page, 'anime-fx');
+  await stopAt(page, 0.3);
+  await pick(page, '圖案', '自己打字');
+  await changes(page, () => page.getByRole('textbox', { name: '要放的字' }).fill('BOOM'));
+  await nextStep(page);
+  const plain = await canvasPrint(page, ID);
+  await page.getByRole('button', { name: /預設的黑體/ }).click();
+  await page.getByRole('tab', { name: '本站字型' }).click();
+  await changes(page, () => page.getByRole('radio', { name: /艙壁體/ }).click());
+  await button(page, '完成').click();
+  await expect
+    .poll(() => page.evaluate(() => [...document.fonts].some((f) => /TK Bulkhead/.test(f.family))))
+    .toBe(true);
+  await nextStep(page);
+  const chosen = await canvasPrint(page, ID);
+  await page.reload();
+  await stopAt(page, 0.3);
+  await expect(page.getByRole('button', { name: /艙壁體/ })).toBeVisible();
+  await expect.poll(() => canvasPrint(page, ID)).toBe(chosen);
+  await page.getByRole('button', { name: /艙壁體/ }).click();
+  await page.getByRole('button', { name: /預設的黑體/ }).click();
+  await expect.poll(() => canvasPrint(page, ID)).toBe(plain);
+  expect(errors).toEqual([]);
+});
+
 test('小圖的底色沒有被挖掉（特效畫在自己的一層）', async ({ page }) => {
   await openTool(page, 'anime-fx');
   const holes = await page

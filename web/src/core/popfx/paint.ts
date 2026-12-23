@@ -1,4 +1,5 @@
 /** 動畫風特效：把一格畫到畫布上（瀏覽器）。會挖洞，所以要畫在自己的一層；疊在別的東西上用 `drawPopFx`。 */
+import { type FontValue, fontCss } from '@/core/fonts';
 import { makeCanvas } from '@/core/image';
 import { PICTURE_FONT } from '@/core/vector';
 import type { Pt } from '@/core/vector/kit';
@@ -18,6 +19,8 @@ export interface PopLook {
   outlineWidth: number;
   /** shape 是 null 時畫的字（可以是表情符號） */
   text: string;
+  /** 字的字型；family 空白＝系統的繁中黑體 */
+  font: Pick<FontValue, 'family' | 'weight'>;
   /** 貼紙白邊：整個特效外面再包一圈；null＝不要 */
   rim: string | null;
   /** 白邊的粗細（%，100＝短邊的 1.4%） */
@@ -37,6 +40,7 @@ export const defaultPopLook = (): PopLook => ({
   outline: null,
   outlineWidth: 100,
   text: '',
+  font: { family: '', weight: 900 },
   rim: null,
   rimWidth: 100,
   shadow: null,
@@ -113,6 +117,26 @@ const traceFlat = (ctx: Ctx, loops: readonly (readonly Pt[])[]) => {
   }
 };
 
+/** 字的字型、大小與要挪多少才會在正中間（在 100 × 100 的格子裡） */
+function lettering(ctx: Ctx, text: string, { family, weight }: PopLook['font']) {
+  const size = Math.min(92, 128 / [...text].length);
+  if (!family) return { font: `${weight} ${size}px ${PICTURE_FONT}`, x: 0, y: 4 };
+  /* 每套字型的字寬與高低差很多：照實際的墨色範圍放到剛好、對齊中間（字型可能晚一點才載好，不快取） */
+  ctx.font = fontCss({ family, weight }, 100);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const m = ctx.measureText(text);
+  const [l, r] = [m.actualBoundingBoxLeft, m.actualBoundingBoxRight];
+  const [up, down] = [m.actualBoundingBoxAscent, m.actualBoundingBoxDescent];
+  if (!(l + r > 0 && up + down > 0)) return { font: fontCss({ family, weight }, size), x: 0, y: 4 };
+  const k = Math.min(128 / (l + r), 92 / (up + down));
+  return {
+    font: fontCss({ family, weight }, 100 * k),
+    x: ((l - r) / 2) * k,
+    y: ((up - down) / 2) * k,
+  };
+}
+
 /** 畫一格到已經清空、自己的一層上 */
 export function paintMarks(ctx: Ctx, marks: readonly Mark[], fx: PopFx, look: PopLook): void {
   const unit = Math.min(fx.width, fx.height) * fx.scale;
@@ -121,8 +145,7 @@ export function paintMarks(ctx: Ctx, marks: readonly Mark[], fx: PopFx, look: Po
     colors[Math.min(colors.length - 1, Math.floor(tone * colors.length))]!;
   const line = look.outline ? (unit * 0.007 * look.outlineWidth) / 100 : 0;
   const text = [...look.text].length ? look.text : '？';
-  const letters = [...text].length;
-  const font = `900 ${Math.min(92, 128 / letters)}px ${PICTURE_FONT}`;
+  const type = fx.shape ? null : lettering(ctx, text, look.font);
   for (const m of marks) {
     ctx.save();
     ctx.lineJoin = 'round';
@@ -167,7 +190,8 @@ export function paintMarks(ctx: Ctx, marks: readonly Mark[], fx: PopFx, look: Po
       continue;
     }
     /* 字不能從中間挖空，改成縮小；光圈用圓形 */
-    const isText = m.type === 'shape' && !fx.shape && (m.solid || !!m.clips);
+    const word = m.type === 'shape' && (m.solid || m.clips) ? type : null;
+    const isText = !!word;
     const hole = m.type === 'shape' && !isText ? m.hole : 0;
     const k = (m.size / 100) * (m.type === 'shape' && isText ? Math.sqrt(1 - m.hole) : 1);
     ctx.translate(m.x, m.y);
@@ -191,13 +215,13 @@ export function paintMarks(ctx: Ctx, marks: readonly Mark[], fx: PopFx, look: Po
       ctx.clip();
     }
     const body = shapePath(fx.shape ?? 'dot');
-    if (isText) {
-      ctx.font = font;
+    if (word) {
+      ctx.font = word.font;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
     }
-    const fill = () => (isText ? ctx.fillText(text, 0, 4) : ctx.fill(body));
-    const stroke = () => (isText ? ctx.strokeText(text, 0, 4) : ctx.stroke(body));
+    const fill = () => (word ? ctx.fillText(text, word.x, word.y) : ctx.fill(body));
+    const stroke = () => (word ? ctx.strokeText(text, word.x, word.y) : ctx.stroke(body));
     if (m.solid) {
       ctx.globalCompositeOperation = 'destination-out';
       ctx.lineWidth = (2 * (line + Math.min(unit * 0.007, m.size * 0.045))) / k;

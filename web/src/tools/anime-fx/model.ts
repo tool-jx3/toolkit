@@ -1,3 +1,4 @@
+import type { FontValue } from '@/core/fonts';
 import {
   AIMED,
   LOOPS,
@@ -44,6 +45,8 @@ export interface AnimeFxDoc {
   kind: PopKind;
   mark: MarkId;
   text: string;
+  /** 自己打的字的字型；family 空白＝預設（系統的繁中黑體） */
+  font: FontValue;
   colors: string[];
   gloss: PopLook['gloss'];
   outlined: boolean;
@@ -86,6 +89,7 @@ export const initialDoc = (): AnimeFxDoc => ({
   kind: 'burst',
   mark: 'heart',
   text: '喜歡',
+  font: { source: 'local', family: '', weight: 900 },
   colors: ['#ff6f9f', '#ffb3cd', '#ffffff'],
   gloss: 'cut',
   outlined: false,
@@ -120,6 +124,7 @@ export function normalize(raw: unknown): AnimeFxDoc {
   const d = asRecord(raw);
   const f = initialDoc();
   const kind = asOneOf(d.kind, POP_KINDS, f.kind);
+  const font = asRecord(d.font);
   const colors = asArray(d.colors)
     .slice(0, MAX_COLORS)
     .map((c) => asHex(c, f.colors[0]!));
@@ -127,6 +132,11 @@ export function normalize(raw: unknown): AnimeFxDoc {
     kind,
     mark: asOneOf(d.mark, MARKS, f.mark),
     text: asText(d.text, f.text, 8),
+    font: {
+      source: asOneOf(font.source, ['google', 'local', 'upload'] as const, f.font.source),
+      family: asText(font.family, '', 200).trim(),
+      weight: asInt(font.weight, f.font.weight, 100, 900),
+    },
     colors: colors.length ? colors : f.colors,
     gloss: asOneOf(d.gloss, GLOSSES, f.gloss),
     outlined: asBool(d.outlined, f.outlined),
@@ -185,6 +195,7 @@ export const lookOf = (d: AnimeFxDoc): PopLook => ({
   outline: d.outlined ? d.outline : null,
   outlineWidth: d.outlineWidth,
   text: d.text.trim(),
+  font: d.font,
   rim: d.rim ? d.rimColor : null,
   rimWidth: d.rimWidth,
   shadow: d.shadow

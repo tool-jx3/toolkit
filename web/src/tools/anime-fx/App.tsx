@@ -22,6 +22,7 @@ import {
   Button,
   ColorField,
   Field,
+  FontPicker,
   IconButton,
   LoopThumb,
   Section,
@@ -40,6 +41,7 @@ import {
   PictureMotionStage,
   useClipPlayback,
 } from '@/ui/PictureMotion';
+import { usePictureFonts } from '@/ui/usePictureFonts';
 import {
   type AnimeFxDoc,
   applyScene,
@@ -205,6 +207,8 @@ function FxTab() {
   const mark = tool.use((v) => v.mark);
   const kind = tool.use((v) => v.kind);
   const mix = tool.use((v) => v.mix);
+  const font = tool.use((v) => v.font);
+  const text = tool.use((v) => v.text.trim());
   const group = POP_GROUPS.find((g) => g.id === popGroup(kind))!;
   const drawKind = useCallback(
     (ctx: CanvasRenderingContext2D, v: PopKind, u: number) =>
@@ -306,12 +310,32 @@ function FxTab() {
               minItemWidth={64}
             />
             {mark === 'text' && (
-              <F.Text
-                label="要放的字"
-                hint="最多 8 個字，也可以放表情符號。"
-                maxLength={8}
-                {...F.on('text')}
-              />
+              <>
+                <F.Text
+                  label="要放的字"
+                  hint="最多 8 個字，也可以放表情符號。"
+                  maxLength={8}
+                  {...F.on('text')}
+                />
+                <Field label="字型">
+                  <FontPicker
+                    value={font}
+                    previewText={text || '字'}
+                    showWeight={!!font.family}
+                    inherit={{
+                      label: '預設的黑體',
+                      description: '裝置上的繁體中文黑體。',
+                      badge: '預設',
+                    }}
+                    onChange={(v) =>
+                      tool.edit((x) => {
+                        /* 預設的黑體固定用最粗的 */
+                        x.font = v.family ? { ...v } : initialDoc().font;
+                      })
+                    }
+                  />
+                </Field>
+              </>
             )}
           </>
         )}
@@ -519,6 +543,11 @@ function FrameTab() {
 const NO_FRAME = { width: 1, height: 1, items: [] };
 export function App() {
   const d = useDeferredValue(tool.use((v) => v));
+  const fonts = usePictureFonts(
+    usesMark(d) && d.mark === 'text' && d.font.family ? [[d.font.family, d.font.weight]] : [],
+    d.text,
+  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 字型載好了要重畫
   const clip = useMemo((): PictureClip => {
     const fx = fxOf(d);
     const look = lookOf(d);
@@ -530,7 +559,7 @@ export function App() {
       frame: () => NO_FRAME,
       render: (ctx, t) => paintPopFx(ctx, fx, look, stepped(t, d.steps)),
     };
-  }, [d]);
+  }, [d, fonts]);
   const playback = useClipPlayback(clip, clip.loop ? 0 : 0.4);
   const name = `${usesMark(d) ? markName(d.mark) : ''}${POP_LABEL[d.kind]}`;
   const reach = Math.min(d.width, d.height) * 0.4 * (d.scale / 100);

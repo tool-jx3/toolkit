@@ -257,6 +257,17 @@ describe('設定', () => {
       expect(finite(popMarks(M.fxOf(d), 0.5))).toBe(true);
     },
   );
+  it('字型：以前的存檔沒有這一項，維持原本的黑體；壞的整理掉', () => {
+    const plain = { source: 'local', family: '', weight: 900 };
+    expect(M.normalize({ mark: 'text', text: '怒' }).font).toEqual(plain);
+    expect(M.normalize({ font: { source: 'x', family: 3, weight: 'a' } }).font).toEqual(plain);
+    const font = { source: 'upload' as const, family: 'TK Bulkhead', weight: 400 };
+    expect(M.lookOf(M.normalize({ font })).font).toEqual(font);
+    /* 套用情境不會把選好的字型換掉 */
+    const d = M.normalize({ font });
+    M.applyScene(d, M.SCENES.find((s) => s.set.mark === 'text')!);
+    expect(d.font).toEqual(font);
+  });
   it('顏色最多五個', () => {
     expect(M.normalize({ colors: Array(9).fill('#123456') }).colors).toHaveLength(M.MAX_COLORS);
   });
