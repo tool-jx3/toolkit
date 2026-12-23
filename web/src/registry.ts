@@ -1886,6 +1886,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/narsixyz/glyphcast',
     },
   },
+  {
+    id: 'chara-theater',
+    name: '角色檔案劇場',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'misosiru714/chara-theater',
+      url: 'https://github.com/misosiru714/chara-theater',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

@@ -1510,6 +1510,14 @@ export const TOOL_DOCS = {
     attribution:
       '[narsixyz/glyphcast](https://github.com/narsixyz/glyphcast)、[ASCII Motion](https://ascii.kushagraswami.com/)（都沒有標示授權，只參考功能；轉換與內建畫面都自己寫）',
   },
+  'chara-theater': {
+    readme:
+      '角色檔案劇場：最多 16 個角色做成手機遊戲風的角色畫面。每個角色有立繪與造型（最多 8 張）、星級、標誌、一句話、資料、能力條、技能、故事、語音（可放音檔）。玩家在一覽選角色、點立繪會說話並增加好感度，故事與語音可以設好感度才公開；有背景音樂、只看立繪、手機直式版面。5 種畫面樣式、8 種風景背景或自己的圖。匯出單一 HTML 與每個角色一張 1920×1080 的圖',
+    sources:
+      '[misosiru714/chara-theater](https://github.com/misosiru714/chara-theater)',
+    attribution:
+      '[misosiru714/chara-theater](https://github.com/misosiru714/chara-theater)（沒有標示授權，只參考功能；畫面、範例角色與文字都自己做）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */

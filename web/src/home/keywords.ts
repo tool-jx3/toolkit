@@ -320,4 +320,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '塗鴉 噴漆 牆 街頭 後巷 幫派 地盤 暗號 線索 藏字 graffiti spray wall グラフィティ 落書き 血字 告示 磚牆 鐵捲門 電車',
   'glyph-anime':
     'ascii 字元畫 文字藝術 駭客 終端機 點字 ascii art アスキーアート AA 動畫 矩陣 程式碼雨 復古 螢幕 donut 影片轉文字',
+  'chara-theater':
+    '角色圖鑑 角色介紹 手遊 角色卡 立繪 語音 好感度 換裝 造型 差分 檔案 character profile キャラ紹介 立ち絵 ボイス 陣營 名冊 自創角色 OC',
 };

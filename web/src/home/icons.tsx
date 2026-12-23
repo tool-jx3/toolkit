@@ -623,6 +623,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'stained-glass': Church,
   'graffiti-wall': SprayCan,
   'glyph-anime': Binary,
+  'chara-theater': GalleryHorizontalEnd,
 };
 
 export function toolIcon(id: string): LucideIcon {
