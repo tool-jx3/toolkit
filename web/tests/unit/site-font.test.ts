@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { findSiteFont, SITE_FONTS } from '@/core/fonts';
 import { BUNDLED_FONTS } from '@/core/fonts/bundled';
 import { readFontNames } from '@/core/fonts/sfnt';
+import { BRUSH_FAMILY, buildBrushFont } from '../../scripts/site-font/brush-font';
+import { BRUSH_ALIAS, BRUSH_GLYPHS } from '../../scripts/site-font/brush-glyphs';
 import { buildFont, FAMILY } from '../../scripts/site-font/font';
 import { ALIAS, GLYPHS } from '../../scripts/site-font/glyphs';
 
@@ -49,6 +51,45 @@ describe('艙壁體（TK Bulkhead）', () => {
 
   it('數字同寬', () => {
     expect(new Set([...'0123456789'].map((c) => glyph(c).advanceWidth)).size).toBe(1);
+  });
+});
+
+describe('刷痕體（TK Drybrush）', () => {
+  const brush = new Uint8Array(
+    readFileSync(path.resolve(__dirname, '../../src/core/fonts/files/drybrush/TKDrybrush.ttf')),
+  );
+  const font = (fk.default ?? fk).create(brush);
+  const at = (c: string) => font.glyphForCodePoint(c.codePointAt(0) as number);
+
+  it('repo 裡的字型檔就是產生程式做出來的（改了筆畫要重跑 npm run site-font）', () => {
+    expect(Buffer.from(buildBrushFont()).equals(Buffer.from(brush))).toBe(true);
+  });
+
+  it('名稱、大小和名單一致', () => {
+    expect(readFontNames(brush)?.family).toBe(BRUSH_FAMILY);
+    expect(SITE_FONTS.drybrush.family).toBe(BRUSH_FAMILY);
+    expect(BUNDLED_FONTS.drybrush.bytes).toBe(brush.length);
+  });
+
+  it('鍵盤打得出來的英數與符號都有，畫得出東西；斜的字只超出字寬一點', () => {
+    for (let cp = 0x20; cp < 0x7f; cp++)
+      expect(font.hasGlyphForCodePoint(cp), `U+${cp}`).toBe(true);
+    for (const c of [...Object.keys(BRUSH_GLYPHS), ...Object.keys(BRUSH_ALIAS)]) {
+      if (!c.trim()) continue;
+      const g = at(c);
+      expect(g.bbox.maxY - g.bbox.minY, c).toBeGreaterThan(60);
+      expect(g.bbox.minX, c).toBeGreaterThan(-100);
+      expect(g.bbox.maxX - g.advanceWidth, c).toBeLessThan(110);
+      /* 行高裡放得下 */
+      expect(g.bbox.maxY, c).toBeLessThanOrEqual(900);
+      expect(g.bbox.minY, c).toBeGreaterThanOrEqual(-220);
+    }
+  });
+
+  it('數字同寬；小寫是矮一點的另一種寫法', () => {
+    expect(new Set([...'0123456789'].map((c) => at(c).advanceWidth)).size).toBe(1);
+    for (const c of 'abcdefghijklmnopqrstuvwxyz')
+      expect(at(c).bbox.maxY, c).toBeLessThan(at(c.toUpperCase()).bbox.maxY);
   });
 });
 
