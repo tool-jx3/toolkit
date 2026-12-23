@@ -89,7 +89,7 @@ function PageImage({ book, sheet }: { book: string; sheet: Sheet }) {
         className="pointer-events-none absolute inset-0 size-full"
       />
       {failed ? (
-        <p className="absolute inset-x-0 top-1/3 m-0 text-center text-sm text-neutral-700">
+        <p className="absolute inset-x-0 top-1/3 m-0 text-center text-sm text-black/70">
           {S.pageFailed}
         </p>
       ) : null}

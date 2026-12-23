@@ -120,8 +120,8 @@ function RunePalette({ el }: { el: TextElement }) {
               onClick={() => insertRuneText(r.glyph)}
               className="flex flex-col items-center rounded-md border border-border bg-surface-2 px-1 py-1 leading-none hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
-              <span className="font-serif text-lg">{r.glyph}</span>
-              <small className="mt-0.5 text-[10px] text-muted">{r.sound}</small>
+              <span className="[font-family:serif] text-lg">{r.glyph}</span>
+              <small className="mt-0.5 text-[11px] text-muted">{r.sound}</small>
             </button>
           ))
         ) : (
@@ -141,7 +141,10 @@ function RunePalette({ el }: { el: TextElement }) {
       </Field>
       <div className="flex items-baseline gap-2 text-sm">
         <span className="shrink-0 text-xs text-muted">{S.rune.result}</span>
-        <output className="min-w-0 break-all font-serif text-base" data-testid="rune-result">
+        <output
+          className="min-w-0 break-all [font-family:serif] text-base"
+          data-testid="rune-result"
+        >
           {converted || '—'}
         </output>
       </div>

@@ -381,3 +381,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | image-motion、共用層（ui/ThumbToggles 的 `animate`、`group`；ui/EffectGrid 的 `thumbFps`；ui/PictureMotion 的 `fixedPlays`、`colorOptions`、`webpQuality`） | 新工具「圖片動態產生器」（使用者 2026-12-23 貼了一則貼文說「這個可以參考並做相同的功能嗎」）：一張去背的圖加上登場、動作、效果、退場與文字，存成透明的動圖；原作沒有公開，只參考示範影片裡的功能 | ✅ |
 | kaomoji | 「只有五官」種類（使用者 2026-12-23 貼了一則 X 貼文「這個表情符號也不錯」）：沒有輪廓的 °꒳°，可以整批同一雙眼睛只換嘴巴；嘴巴多 30 種（貼文裡缺的 14 種、自己挑的 16 種）；`ㅇㅅㅇ` 這種眼睛是字母的也拆得開 | ✅ |
 | loading-maker、共用層（core/spinner） | 載入圖示 96 種與文字動態（使用者 2026-12-23 貼了一則介紹九個載入動畫庫的 X 貼文）：九個庫都是 MIT，動作全部改寫成畫布動畫，另外自己設計 9 種跑團主題；「只留圖示」一鍵變成 256 × 256 的透明小圖（F168～F176）；以前的存檔畫面不變 | ✅ |
+| 共用層（ui：styles.css、tokens.css、ToolShell、ProjectMenu、PartPicker）、約 30 個工具、文件 | 介面檢查（使用者 2026-12-23 貼了一則介紹五個 AI 網頁設計技能庫的 X 貼文）：約 35 種沒有生效的類別修好（黑白色、大字級、圓角、陰影、打錯的名字）、預留字與幾處的對比、標題結構、10 px 的介面字改 11 px；加了擋下這類錯誤的單元測試與 `reference/ui-review.md` | ✅ |

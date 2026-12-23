@@ -99,7 +99,7 @@ function ToolButton({
         {icon}
       </span>
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      <kbd className="text-[10px] text-muted">{keyHint}</kbd>
+      <kbd className="text-[11px] text-muted">{keyHint}</kbd>
     </button>
   );
 }

@@ -31,6 +31,7 @@
   - 控制項底下的說明（Field 的 `hint`、Section 的 `description`）**一行講完**：講這個控制項做什麼、會影響什麼，不講操作步驟。
   - 長的說明（步驟、注意事項、原理、例子）放進頁首的「使用方式」（ToolShell 的 `usage`／`UsageSection`）。
   - 操作提示（拖曳、滾輪縮放、快捷鍵）寫在預覽的狀態列（預覽下面的一行），不要寫在設定面板裡；快捷鍵另外放進 `shortcuts`（按 `?` 看得到）。
+- **上線前的介面檢查**：[reference/ui-review.md](reference/ui-review.md)（清單、檢查程式怎麼跑、哪些是誤報）。
 
 ## 2. 設計 token（CSS 變數，定義在 `web/src/ui/tokens.css`）
 
@@ -38,7 +39,7 @@
 |---|---|---|
 | 色彩（深色為預設，另有淺色） | `--bg`、`--surface`、`--surface-2`、`--border`、`--text`、`--text-muted`、`--accent`、`--accent-contrast`、`--danger`、`--warning`、`--success` | 主色（accent）沿用首頁的強調色系，對比至少 4.5:1 |
 | 字型 | `--font-ui`（Noto Sans TC 與系統字型堆疊）、`--font-mono` | |
-| 字級 | `--text-xs`～`--text-xl` | 介面字級 12～20 px |
+| 字級 | `--text-xs`～`--text-xl`；`--text-2xl`、`--text-3xl` | 介面字級 12～20 px；24、30 px 只給倒數、機率、頁面標題這類大字 |
 | 間距 | `--space-1`～`--space-8`（4 px 為單位） | |
 | 圓角 | `--radius-sm`、`--radius`、`--radius-lg` | |
 | 陰影 | `--shadow-1`、`--shadow-2`；`--shadow-lift`（可以點的卡片浮起時）、`--shadow-accent`（主要按鈕的主色陰影，只在淺色） | |
@@ -67,14 +68,15 @@
 只有進場、沒有退場：關閉時照舊馬上拿掉。視覺基準圖用 `animations: 'disabled'`，不受影響。
 
 Tailwind v4 的主題直接對應這些變數（`web/src/ui/styles.css` 的 `@theme inline`）；元件只用 token，不寫死顏色。
-Tailwind 預設色票已清空，只能用下列類別：
+Tailwind 預設的顏色、字級、圓角、陰影、字型都清空了，只能用下列類別（寫了別的沒有樣式也不會報錯，`tests/unit/tailwind-classes.test.ts` 會擋下）：
 
 | 用途 | 類別 |
 |---|---|
 | 底色 | `bg-bg`、`bg-surface`、`bg-surface-2`、`bg-surface-3`、`bg-surface-active`、`bg-surface-raised`、`bg-input`、`bg-accent`、`bg-accent-active`、`bg-accent-soft`、`bg-danger-active`、`bg-danger-soft`… |
 | 文字 | `text-fg`（＝`--text`）、`text-muted`（＝`--text-muted`）、`text-accent`、`text-accent-contrast`、`text-danger`… |
 | 邊框 | `border-border`、`border-border-strong`、`border-accent` |
-| 字級 | `text-xs`～`text-xl`（12、13、14、16、20 px） |
+| 字級 | `text-xs`～`text-xl`（12、13、14、16、20 px）、`text-2xl`、`text-3xl`（24、30 px，大字） |
+| 黑白 | `text-white`、`bg-black`、`border-white`…（可以加透明度）：不跟著深淺色，只用在照片、影片、紙張與玩家畫面上 |
 | 圓角／陰影 | `rounded-sm`、`rounded-md`（＝`--radius`）、`rounded-lg`；`shadow-1`、`shadow-2`、`shadow-lift` |
 | 動畫 | `animate-dialog-in`、`animate-overlay-in`、`animate-toast-in`（一律寫成 `motion-safe:animate-*`） |
 | 其他 | `font-ui`、`font-mono`、`ease-out`、`checker`（棋盤格底）、`tk-desk`（工作台：`--desk` 底＋每 18 px 一顆 `--desk-dot` 的點，點固定在元素上；2026-12-13）、`tk-sheet`（工作台上的作品：`--sheet-shadow`，強制色彩模式改成 1 px 外框；2026-12-13）、`focus-ring`、`sticky-pane`（寬畫面的固定欄，見第 3 節）；深色變體 `dark:`；按下變體 `press:`（`:active` 而且沒有停用、沒有 `aria-disabled`）；`tk-accent-shadow`（主要按鈕的主色陰影，在 components 層，工具給的 `shadow-*` 優先）；`tk-bold-reserve`＋`data-tk-label`（選取時字變粗也不改變寬度：用粗體的寬度佔位，Segmented 的文字選項用；2026-12-13。屬性名不用 `data-label`：scenario-editor 用 `[data-label]` 找段落的標籤） |

@@ -70,12 +70,14 @@
     ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Noto Sans Mono', Consolas, 'Liberation Mono',
     monospace;
 
-  /* ---- 字級（12～20 px） ---- */
+  /* ---- 字級（介面 12～20 px；2xl、3xl 只給首頁標題、倒數、機率這類一眼要看到的大字） ---- */
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-base: 0.875rem;
   --text-lg: 1rem;
   --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
 
   /* ---- 間距（4 px 為單位） ---- */
   --space-1: 0.25rem;
