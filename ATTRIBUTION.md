@@ -796,7 +796,7 @@
 
 ## 異形明朝（TK Igyou 1～3）
 
-字型選單「本站字型」與道具卡製作器裡的「異形明朝」（2026-12-23，使用者指定）是月面商店（Mikanixonable）的
+字型選單「本站字型」與線索道具產生器裡的「異形明朝」（2026-12-23，使用者指定）是月面商店（Mikanixonable）的
 [AI生成フリー漢字フォント「異形明朝」](https://booth.pm/ja/items/4647085)，SIL OFL 1.1，可以改作與再散布。
 原檔只有日文常用漢字與假名，本站補了字：標點、英數、注音與第二、三套缺的繁體字用
 [Noto Serif TC](https://fonts.google.com/noto/specimen/Noto+Serif+TC)（SIL OFL 1.1）；第一套本來就認不得字，缺的字借用原檔裡別的字形。
@@ -804,14 +804,14 @@
 
 ## 歪扭手寫體、歪扭點陣體（TK Notauchi）
 
-字型選單「本站字型」與道具卡製作器裡的「歪扭手寫體」「歪扭點陣體」（2026-12-23，使用者指定）是 hakoniwa（[@8co28](https://x.com/8co28)）的
+字型選單「本站字型」與線索道具產生器裡的「歪扭手寫體」「歪扭點陣體」（2026-12-23，使用者指定）是 hakoniwa（[@8co28](https://x.com/8co28)）的
 [「のたうち」](https://meola.booth.pm/items/9490608)，SIL OFL 1.1，可以改作與再散布（原字型改作自 Noto Sans JP）。
 原檔沒有大部分的繁體字，本站照它的畫法從 [Noto Sans TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC)、Noto Sans SC（SIL OFL 1.1）的骨架補上缺的中文字與注音；原本有的字沒有改。
 因為改過，字型改名為 TK Notauchi，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/notauchi.py`，授權全文在 `web/src/core/fonts/files/notauchi*/`。
 
 ## 複寫手寫體（TK Fuxie）
 
-字型選單「本站字型」與道具卡製作器裡的「複寫手寫體」（2026-12-23）就是
+字型選單「本站字型」與線索道具產生器裡的「複寫手寫體」（2026-12-23）就是
 [辰宇落雁體 2.0 細體](https://github.com/Chenyu-otf/chenyuluoyan_thin)（劉韋辰書寫、王立宇製作），SIL OFL 1.1。
 字形沒有改，只留繁體中文、注音、英數與符號，讓檔案小一點；「辰宇落雁」「Chenyuluoyan」是保留字型名稱，
 只要取了部分的字就不能再用，所以本站叫它「複寫手寫體」（取自作者的「複寫呢喃，為你成篇」）。
