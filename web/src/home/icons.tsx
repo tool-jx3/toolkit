@@ -553,6 +553,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'skill-card': Sword,
   /* G8 影像與動圖 */
   'video-anim': Film,
+  'flash-player': Zap,
   'gif-combiner': Images,
   'music-frame': Music,
   'geo-bloom': Flower,
