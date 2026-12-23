@@ -7,10 +7,12 @@ import {
   outline,
   POP_GROUPS,
   POP_KINDS,
+  POP_LABEL,
   POP_SECONDS,
   POP_SHAPES,
   type PopFx,
   popGroup,
+  popLoops,
   popMarks,
   popShapePath,
 } from '@/core/popfx';
@@ -67,8 +69,9 @@ describe.each(POP_KINDS)('動作 %s', (kind) => {
   });
   it('換排法就不一樣', () => {
     const fx = defaultPopFx(kind, 640, 360);
-    /* 蓋滿畫面在中間那一刻是整片的，看還沒蓋滿的時候 */
-    const at = fx.seconds * (kind === 'flood' ? 0.25 : 0.4);
+    /* 轉場在中間那一刻是整片的，看還沒蓋滿的時候 */
+    const covers = kind === 'flood' || popGroup(kind) === 'cover';
+    const at = fx.seconds * (covers ? 0.25 : 0.4);
     expect(round(popMarks({ ...fx, seed: 2 }, at))).not.toBe(round(popMarks(fx, at)));
   });
 });
@@ -129,8 +132,11 @@ describe('色塊', () => {
         expect(Math.abs(area(mark.loops))).toBeGreaterThan(w * h);
       }
   });
-  it('分類剛好分完所有的動作', () => {
-    expect(POP_GROUPS.flatMap((g) => [...g.kinds]).sort()).toEqual([...POP_KINDS].sort());
+  it('分類剛好分完所有的動作，名字與長度都有，名字不重複', () => {
+    expect(new Set(POP_KINDS).size).toBe(POP_KINDS.length);
+    expect(POP_GROUPS.flatMap((g) => g.kinds)).toHaveLength(POP_KINDS.length);
+    expect(new Set(POP_KINDS.map((k) => POP_LABEL[k])).size).toBe(POP_KINDS.length);
+    for (const k of POP_KINDS) expect(POP_SECONDS[k]).toBeGreaterThan(0.5);
   });
   it('混入圖案：多了圖案；圖案類的不受影響', () => {
     const shapes = (kind: 'blast' | 'boil' | 'burst', mix: boolean) =>
@@ -141,6 +147,75 @@ describe('色塊', () => {
       expect(shapes(kind, true)).toBeGreaterThan(4);
     }
     expect(shapes('burst', true)).toBe(shapes('burst', false));
+  });
+});
+
+describe('轉場', () => {
+  /** 點在不在一塊裡面（nonzero 看繞了幾圈、even-odd 看單雙） */
+  const inside = (m: Extract<Mark, { type: 'goo' }>, x: number, y: number): boolean => {
+    let turns = 0;
+    let hits = 0;
+    for (const l of m.loops)
+      for (let i = 0; i < l.length; i++) {
+        const [ax, ay] = l[i]!;
+        const [bx, by] = l[(i + 1) % l.length]!;
+        if (ay > y === by > y || x >= ax + ((y - ay) / (by - ay)) * (bx - ax)) continue;
+        hits++;
+        turns += by > ay ? 1 : -1;
+      }
+    return m.sharp === 'solid' ? turns !== 0 : hits % 2 === 1;
+  };
+  const COVERS = POP_GROUPS.find((g) => g.id === 'cover')!.kinds;
+  it.each(COVERS)('%s：中間那一刻整個畫面都蓋住', (kind) => {
+    for (const [w, h] of [
+      [1280, 720],
+      [360, 640],
+    ] as const)
+      for (const v of [
+        {},
+        { amount: 0.2, size: 0.4, seed: 5, angle: 70, shape: 'anger' as const },
+        { amount: 3, size: 2.5, spread: 2, seed: 9, x: 0.1, y: 0.9, angle: -150, shape: null },
+      ]) {
+        const fx = { ...defaultPopFx(kind, w, h), ...v };
+        for (const u of [0.49, 0.53]) {
+          const marks = popMarks(fx, fx.seconds * u).filter((m) => m.type === 'goo');
+          for (let i = 0; i <= 24; i++)
+            for (let j = 0; j <= 24; j++) {
+              const [x, y] = [(w * (i + 0.013)) / 24.03, (h * (j + 0.017)) / 24.04];
+              expect(marks.some((m) => inside(m, x, y))).toBe(true);
+            }
+        }
+      }
+  });
+});
+
+describe('只播一次', () => {
+  it('循環的動作從空的開始、最後縮不見，中間和原本一樣', () => {
+    for (const kind of POP_KINDS.filter(M.canOnce)) {
+      const fx = { ...defaultPopFx(kind, 400, 400), once: true };
+      expect(popMarks(fx, 0)).toEqual([]);
+      expect(popMarks(fx, fx.seconds)).toEqual([]);
+      const at = fx.seconds * 0.6;
+      expect(popMarks(fx, at)).toEqual(popMarks({ ...fx, once: false }, at));
+    }
+  });
+  it('只有循環、不是鋪滿畫面的可以；其他的打開也沒有作用', () => {
+    expect(M.canOnce('vein')).toBe(true);
+    expect(M.canOnce('twinkle')).toBe(false);
+    expect(M.canOnce('glint')).toBe(false);
+    expect(popLoops({ kind: 'vein', once: true })).toBe(false);
+    expect(M.fxOf({ ...M.initialDoc(), kind: 'rise', once: true }).once).toBe(false);
+  });
+});
+
+describe('漫畫爆炸框', () => {
+  it('混入圖案是在正中間放一個，不是撒一把', () => {
+    const fx = defaultPopFx('comic', 640, 360);
+    const shapes = (mix: boolean) =>
+      popMarks({ ...fx, mix }, fx.seconds / 2).filter((m) => m.type === 'shape');
+    expect(shapes(false)).toHaveLength(0);
+    expect(shapes(true)).toHaveLength(1);
+    expect(shapes(true)[0]).toMatchObject({ x: 320, y: 180 });
   });
 });
 
@@ -182,6 +257,17 @@ describe('設定', () => {
       expect(finite(popMarks(M.fxOf(d), 0.5))).toBe(true);
     },
   );
+  it('字型：以前的存檔沒有這一項，維持原本的黑體；壞的整理掉', () => {
+    const plain = { source: 'local', family: '', weight: 900 };
+    expect(M.normalize({ mark: 'text', text: '怒' }).font).toEqual(plain);
+    expect(M.normalize({ font: { source: 'x', family: 3, weight: 'a' } }).font).toEqual(plain);
+    const font = { source: 'upload' as const, family: 'TK Bulkhead', weight: 400 };
+    expect(M.lookOf(M.normalize({ font })).font).toEqual(font);
+    /* 套用情境不會把選好的字型換掉 */
+    const d = M.normalize({ font });
+    M.applyScene(d, M.SCENES.find((s) => s.set.mark === 'text')!);
+    expect(d.font).toEqual(font);
+  });
   it('顏色最多五個', () => {
     expect(M.normalize({ colors: Array(9).fill('#123456') }).colors).toHaveLength(M.MAX_COLORS);
   });
@@ -217,6 +303,19 @@ describe('設定', () => {
     expect(M.lookOf(d).shadow).toBe('#102030ff');
     d.shadowAlpha = 5;
     expect(M.lookOf(d).shadow).toBe('#1020300d');
+  });
+  it('每一種新的動作至少有一個情境；情境不重複', () => {
+    const used = new Set(M.SCENES.map((s) => s.set.kind));
+    for (const g of POP_GROUPS)
+      if (['emote', 'shine', 'hit', 'status', 'eerie', 'cover'].includes(g.id))
+        for (const k of g.kinds) expect(used.has(k), k).toBe(true);
+    expect(new Set(M.SCENES.map((s) => s.id)).size).toBe(M.SCENES.length);
+    expect(new Set(M.SCENES.map((s) => s.name)).size).toBe(M.SCENES.length);
+  });
+  it('貼紙白邊：關掉是 null', () => {
+    const d = M.initialDoc();
+    expect(M.lookOf(d).rim).toBeNull();
+    expect(M.lookOf({ ...d, rim: true, rimColor: '#112233' }).rim).toBe('#112233');
   });
   it('抽格：同一格停住，換格的時間對', () => {
     expect(M.stepped(0.33, '0')).toBe(0.33);

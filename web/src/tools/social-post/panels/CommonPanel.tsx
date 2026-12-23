@@ -46,6 +46,7 @@ export function CommonPanel() {
               />
             </div>
             <FileDrop
+              library="item"
               aria-label={S.avatar}
               accept="image/*"
               paste="off"

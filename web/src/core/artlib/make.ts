@@ -1,0 +1,179 @@
+/** 把素材庫的一張圖上色、存成圖檔，交給放圖的欄位（和使用者自己上傳的一樣用） */
+import { canvasToBlob, imageOpaqueBounds, imageSize, makeCanvas, padRect } from '@/core/image';
+import { drawPicture, type Shape } from '@/core/vector';
+import { type MotifId, motifName, motifShapes } from '@/core/vector/motifs';
+import { propName } from '@/core/vector/papercutCatalog';
+import { type PropId, propShapes } from '@/core/vector/papercuts';
+import { artUrl } from './arts';
+import { hasClear } from './gallery';
+import { artLabel, loadArt, peekArt } from './sources';
+
+export type LibraryPick =
+  | { from: 'art'; art: string }
+  | { from: 'cut'; id: PropId }
+  | { from: 'motif'; id: MotifId };
+
+/** 館藏圖是黑白的：原本的、泛黃、換成兩個顏色、只留外形 */
+export const TINTS = ['gray', 'sepia', 'duo', 'flat'] as const;
+export type Tint = (typeof TINTS)[number];
+export interface Coloring {
+  tint: Tint;
+  /** 暗的地方（只留外形時就是這個顏色）、亮的地方 */
+  dark: string;
+  bright: string;
+  /** 透明的地方填上亮的顏色 */
+  fill: boolean;
+  /** 剪紙、小圖案的配色（INKS 的第幾組） */
+  ink: number;
+}
+export const initialColoring = (): Coloring => ({
+  tint: 'gray',
+  dark: '#3a1030',
+  bright: '#ffd9e6',
+  fill: false,
+  ink: 0,
+});
+/** 剪紙、小圖案的配色：主色、配色、點綴、淺色、線條 */
+export const INKS: readonly (readonly [
+  label: string,
+  a: string,
+  b: string,
+  c: string,
+  p: string,
+  k: string,
+])[] = [
+  ['粉紅', '#f0668f', '#7fd0c8', '#f7c948', '#fff6f8', '#5a2440'],
+  ['暗紅', '#c2203f', '#5b3f8f', '#e8b64a', '#f6ead8', '#12060f'],
+  ['庭園', '#d8446c', '#4e8f55', '#f0a93c', '#f8fbef', '#26331f'],
+  ['黃銅', '#8a4b2a', '#3f6f7d', '#d9a13b', '#fbf4e4', '#2c1f18'],
+  ['藍色', '#3a4f86', '#b5423a', '#c99a4a', '#fbf7ee', '#1f1d2b'],
+  ['深海', '#2fa7a5', '#f0718a', '#f2cf73', '#eaf6f6', '#06182a'],
+  ['紫色', '#8f5bd6', '#5b8def', '#ffd76b', '#f5f0ff', '#1b1033'],
+  ['黑白', '#3a3a3e', '#8d8d94', '#c4c4ca', '#ffffff', '#101012'],
+];
+
+const rgb = (hex: string): [number, number, number] => {
+  const n = Number.parseInt(hex.slice(1, 7), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+type Canvas = HTMLCanvasElement | OffscreenCanvas;
+const context = (c: Canvas) => {
+  const ctx = c.getContext('2d') as CanvasRenderingContext2D | null;
+  if (!ctx) throw new Error('這個瀏覽器沒辦法建立畫布。');
+  return ctx;
+};
+/** 照亮度換成 dark 到 bright 之間的顏色；flat＝全部變成 dark */
+export function tintPixels(
+  d: Uint8ClampedArray,
+  dark: string,
+  bright: string,
+  flat: boolean,
+): void {
+  const a = rgb(dark);
+  const b = rgb(bright);
+  for (let i = 0; i < d.length; i += 4) {
+    const v = flat ? 0 : (d[i]! * 0.3 + d[i + 1]! * 0.59 + d[i + 2]! * 0.11) / 255;
+    for (let c = 0; c < 3; c++) d[i + c] = a[c]! + (b[c]! - a[c]!) * v;
+  }
+}
+const ends = (o: Coloring): readonly [string, string] =>
+  o.tint === 'gray'
+    ? ['#000000', '#ffffff']
+    : o.tint === 'sepia'
+      ? ['#2a180c', '#f5e7c8']
+      : [o.dark, o.bright];
+
+async function artCanvas(art: string, o: Coloring, side: number): Promise<Canvas> {
+  await loadArt(art);
+  const img = peekArt(art);
+  if (!img) throw new Error('找不到這張圖。');
+  const s = imageSize(img);
+  const k = Math.min(1, side / Math.max(s.width, s.height));
+  const canvas = makeCanvas(
+    Math.max(1, Math.round(s.width * k)),
+    Math.max(1, Math.round(s.height * k)),
+  );
+  const ctx = context(canvas);
+  const { width: w, height: h } = canvas;
+  ctx.drawImage(img as CanvasImageSource, 0, 0, w, h);
+  const [dark, bright] = ends(o);
+  if (o.tint !== 'gray') {
+    const data = ctx.getImageData(0, 0, w, h);
+    tintPixels(data.data, dark, bright, o.tint === 'flat');
+    ctx.putImageData(data, 0, 0);
+  }
+  if (o.fill && hasClear(art)) {
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = bright;
+    ctx.fillRect(0, 0, w, h);
+  }
+  return canvas;
+}
+/** 剪紙或小圖案：畫在 100 × 100、中心 (0, 0) */
+export function drawnShapes(pick: Exclude<LibraryPick, { from: 'art' }>, ink: number): Shape[] {
+  const [, a, b, c, p, k] = INKS[ink] ?? INKS[0]!;
+  return pick.from === 'cut'
+    ? propShapes(pick.id, { a, b, c, p, k })
+    : motifShapes(pick.id, { main: a, sub: p, accent: c, leaf: b });
+}
+function drawnCanvas(
+  pick: Exclude<LibraryPick, { from: 'art' }>,
+  o: Coloring,
+  side: number,
+): Canvas {
+  const full = Math.round(side * 1.3);
+  const canvas = makeCanvas(full, full);
+  drawPicture(
+    context(canvas),
+    {
+      width: full,
+      height: full,
+      items: [
+        {
+          type: 'group',
+          x: full / 2,
+          y: full / 2,
+          scale: side / 100,
+          items: drawnShapes(pick, o.ink),
+        },
+      ],
+    },
+    1,
+  );
+  /* 四周的空白裁掉，放進框裡大小才看得準 */
+  const box = imageOpaqueBounds(canvas);
+  if (!box) return canvas;
+  const r = padRect(box, side * 0.02, { width: full, height: full });
+  const out = makeCanvas(Math.round(r.width), Math.round(r.height));
+  context(out).drawImage(canvas as CanvasImageSource, -Math.round(r.x), -Math.round(r.y));
+  return out;
+}
+
+export const pickLabel = (p: LibraryPick): string =>
+  p.from === 'art' ? artLabel(p.art) : p.from === 'cut' ? propName(p.id) : motifName(p.id);
+export const samePick = (a: LibraryPick | null, b: LibraryPick): boolean =>
+  !!a && JSON.stringify(a) === JSON.stringify(b);
+
+/** 畫好的圖；side＝長邊最多多少 px（館藏圖不放大） */
+export const pickCanvas = async (p: LibraryPick, o: Coloring, side: number): Promise<Canvas> =>
+  p.from === 'art' ? artCanvas(p.art, o, side) : drawnCanvas(p, o, side);
+
+const EXT: Record<string, string> = { 'image/webp': 'webp', 'image/png': 'png' };
+/** 給放圖欄位的檔案；館藏圖沒上色時就是原本的檔（最小） */
+export async function pickFile(p: LibraryPick, o: Coloring): Promise<File> {
+  const url = p.from === 'art' && o.tint === 'gray' && !o.fill ? artUrl(p.art) : undefined;
+  let blob: Blob;
+  if (url) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('素材下載失敗，請檢查網路。');
+    blob = await r.blob();
+  } else
+  /* 不支援 WebP 的瀏覽器會給 PNG */
+    blob = await canvasToBlob(
+      await pickCanvas(p, o, p.from === 'art' ? 1600 : 800),
+      'image/webp',
+      0.92,
+    );
+  const type = blob.type in EXT ? blob.type : 'image/webp';
+  return new File([blob], `${pickLabel(p)}.${EXT[type]}`, { type });
+}

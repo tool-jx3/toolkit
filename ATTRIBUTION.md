@@ -358,7 +358,7 @@
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
 | `anime-title` | 動畫標題卡 | （本站原創） | —（新收錄，沒有舊版） |
 | `finisher` | 必殺技演出 | （本站原創） | —（新收錄，沒有舊版） |
-| `anime-fx` | 動畫風特效 | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)（都可商用、不可重新散布；只參考動作與畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `anime-fx` | 動畫風特效 | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)、[同作者［キラキラ］](https://nopia31.booth.pm/items/9211636)、[techmeparty／動く表情エフェクト](https://booth.pm/ja/items/9478760)、[AG Studio／動く感情・漫符](https://booth.pm/ja/items/9039967)、[IrisuWave／PaperPop](https://booth.pm/ja/items/8955696)（素材不可重新散布；只參考有哪些題材、動作與畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `number-fx` | 數字動畫 | [barvian/number-flow](https://github.com/barvian/number-flow)（MIT）、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)（MIT）、[pqina/flip](https://github.com/pqina/flip)（MIT）、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)（MIT） | —（新收錄，沒有舊版） |
 | `sakuga-fx` | 作畫特效 | [852wa／koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0） | —（新收錄，沒有舊版） |
 | `mascot-maker` | 契約吉祥物 | （本站原創） | —（新收錄，沒有舊版） |
@@ -392,6 +392,7 @@
 | `holo-card` | 角色閃卡 | [マメーオフィス／推しトレカメーカー](https://mamead.mameoffice.com/games/oshi-card)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
 | `spell-book` | 翻開的魔法書 | [りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
 | `cute-frame` | 可愛相框 | [Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（可商用、不可重新散布；只參考題材與尺寸，圖案都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `crayon-art` | 蠟筆插圖 | [てまりまろ／聖誕倒數插圖](https://x.com/temariame14/status/2135503152338059441)（作者禁止使用、加工、轉載與 AI 學習；只參考蠟筆線與水彩的畫法，圖沒有收進本站，所有零件都是本站自己畫的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -596,13 +597,15 @@
 - `item-card`：[crobi/rpg-cards](https://github.com/crobi/rpg-cards)（程式 MIT、圖示 CC BY 3.0）。只參考功能：一種卡一個顏色、數值與可以打勾的格子、一頁印九張；程式、圖示、範例都沒有用，卡面自己畫。
 - `truth-puzzle`、`hole-letter`、`potion-puzzle`、`elevator-panel`、`maze-walk`、`jug-puzzle`、`ledger-prop`、`rule-notice`、`menu-prop`、`mail-prop`、`name-card`、`playing-cards`、`scene-backdrop`、`footprint-trail`、`title-screen`、`divination`、`time-poll`：本站自己的構想，沒有參考特定的原作；文字、圖案、謎題與範例都是本站做的。`divination` 的六十四卦次序與卦名是古籍，白話的意思與符文的說明是本站寫的。
 
-`collage-set`（拼貼場景組，2026-12-23，使用者貼了 [MooN](https://x.com/0PENtheMooN/status/2135689389368057946) 與 [0hae_design](https://x.com/0hae_design/status/2135555999691862221) 的 CCFOLIA 場景組，問能不能用網頁做出這一類的所有元素）：只參考「一套裡面有哪些東西、怎麼動」。兩位作者的圖片、版面、文字、劇本名稱都沒有使用；十二種風格的排版、框、小裝飾、文字與範例的團都是本站自己做的，雪山、城市、海、樹林等二十種景由程式畫出來。內建的去背物品與老照片來自大都會藝術博物館、克里夫蘭美術館的 Open Access（CC0 1.0）與 NASA（公有領域；不代表 NASA 為本站背書），逐張的名稱與作品頁在 [`web/src/tools/collage-set/art/SOURCES.md`](web/src/tools/collage-set/art/SOURCES.md)。
+`collage-set`（拼貼場景組，2026-12-23，使用者貼了 [MooN](https://x.com/0PENtheMooN/status/2135689389368057946) 與 [0hae_design](https://x.com/0hae_design/status/2135555999691862221) 的 CCFOLIA 場景組，問能不能用網頁做出這一類的所有元素）：只參考「一套裡面有哪些東西、怎麼動」。兩位作者的圖片、版面、文字、劇本名稱都沒有使用；十二種風格的排版、框、小裝飾、文字與範例的團都是本站自己做的，雪山、城市、海、樹林等二十種景由程式畫出來。內建的去背物品與老照片來自大都會藝術博物館、克里夫蘭美術館的 Open Access（CC0 1.0）與 NASA（公有領域；不代表 NASA 為本站背書），逐張的名稱與作品頁在 [`web/src/core/artlib/art/SOURCES.md`](web/src/core/artlib/art/SOURCES.md)；這些圖也放在全站共用的素材庫，其他工具可以直接選來用。
 
 `flat-avatar`（扁平風頭像，2026-12-23，使用者貼了一則貼文說「可以加入繪製像是這類型頭像的功能嗎」）：畫風參考 [구르미 的「아스트랄 파티풍 스타트 포인트」](https://x.com/cloudy_1126/status/2135300561276727649)（9 張圖，作者寫明可以自由使用、不可重新散布）——沒有線稿的色塊、大眼睛與直的橢圓瞳孔、網點漸層、貼紙白邊、圓框。原作的圖沒有收進本站，也沒有照著描；所有零件、範例的人物與配色都是本站自己畫的，程式用本站的共用元件寫。
 
 `cute-frame`（可愛相框，2026-12-23，使用者貼了一則素材的貼文）：題材與尺寸參考 [Kawaii Deco LAB 的「かわいい透過PNGフレーム素材」](https://photorom.booth.pm/items/9172675)（[介紹的貼文](https://x.com/st_photo_02/status/2135261805089865993)；付費的 20 張透明相框，可以商用、不可重新散布，加工過的也不行）。只看過公開的示範圖，沒有購買，圖沒有收進本站，也沒有照著描；圖案、邊線、角落、範本與配色都是本站自己畫的，由程式照尺寸排出來。
 
 `terrain-block`（立體地形沙盤，2026-12-23，使用者貼了一則 X 貼文）：功能參考 Piers Cowburn 的 [Topography](https://typo.toys/topography)（未授權）。地形的算法、切層、著色、樹與房子和地標的模型、配色、範本、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
+
+`crayon-art`（蠟筆插圖，2026-12-23，使用者貼了一則插圖的貼文說「我很喜歡這種風格，有辦法做成工具能繪製這個風格的嗎?」）：畫法參考 [てまりまろ 的聖誕倒數插圖](https://x.com/temariame14/status/2135503152338059441)——斷斷續續的深褐色蠟筆線、淡淡的水彩、斜線的腮紅、白色的小塗鴉與貼紙白邊。作者寫明禁止使用、加工、轉載與 AI 學習：圖沒有收進本站，沒有照著描，也沒有拿去做任何處理或訓練，只用文字整理出畫法的一般特徵。筆觸是本站寫的程式，角色、小物、塗鴉、範本與配色都是本站自己設計的，沒有畫原圖裡的角色，也沒有任何既有作品的角色。
 
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
@@ -618,7 +621,7 @@
 - `henshin`、`magic-gem`、`magical-girl`、`witch-barrier`、`witch-file`、`anime-title`：本站自己的構想，沒有參考特定的原作；人物、魔女、剪紙、文字與範例都是本站做的，沒有使用任何作品的角色或圖片。`witch-barrier`、`witch-file`、`anime-title` 會寫魔女文字，字形的設計出自《魔法少女小圓》，說明同上面的 `glyph-maker`。
 - 第二批（同一天，使用者說「都做」）`finisher`、`mascot-maker`、`magic-wand`、`magic-outfit`、`loop-timeline`、`toy-box`：一樣是本站自己的構想與圖案，沒有使用任何作品的角色、圖片或商標。
 
-`anime-fx`（動畫風特效，2026-12-23，使用者貼了一則素材配布的貼文說「看看可以加入哪裡」）：動作與畫風參考 [PaRa 的「アニメ風ハートエフェクト素材[Heart]」](https://hidfx.booth.pm/items/9319943)（[介紹的貼文](https://x.com/parafx_studio/status/2135313871007314368)；8 種白色愛心的連番 PNG，可以商用、不可重新散布，加工過的也不行）——平塗、左上角挖空的亮點、從中間挖空再斷成弧線的消失方式。原作的圖沒有收進本站，也沒有照著描；所有圖案與動作都是本站用程式畫的，另外多了四種動作、30 種圖案與自己打字。同一天使用者再貼了一則說「這個也很棒」，普普、軟煙、液體三類的動作與畫風參考 [NopiA 的「アニメ風手書きエフェクト素材集[ポップ]」](https://nopia31.booth.pm/items/8912675)（[介紹的貼文](https://x.com/__NopiA/status/2105251320173306364)；300 種手繪特效的連番 PNG，可以商用、不可重新散布，加工過的也不行）——雲朵色塊爆開後從裡面蝕空、十字閃光、一圈圈套色的弧線、平塗影子與光暈。同樣只看介紹影片，原作的圖沒有收進本站，也沒有照著描；17 種動作都是本站用程式算出來的。
+`anime-fx`（動畫風特效，2026-12-23，使用者貼了一則素材配布的貼文說「看看可以加入哪裡」）：動作與畫風參考 [PaRa 的「アニメ風ハートエフェクト素材[Heart]」](https://hidfx.booth.pm/items/9319943)（[介紹的貼文](https://x.com/parafx_studio/status/2135313871007314368)；8 種白色愛心的連番 PNG，可以商用、不可重新散布，加工過的也不行）——平塗、左上角挖空的亮點、從中間挖空再斷成弧線的消失方式。原作的圖沒有收進本站，也沒有照著描；所有圖案與動作都是本站用程式畫的，另外多了四種動作、30 種圖案與自己打字。同一天使用者再貼了一則說「這個也很棒」，普普、軟煙、液體三類的動作與畫風參考 [NopiA 的「アニメ風手書きエフェクト素材集[ポップ]」](https://nopia31.booth.pm/items/8912675)（[介紹的貼文](https://x.com/__NopiA/status/2105251320173306364)；300 種手繪特效的連番 PNG，可以商用、不可重新散布，加工過的也不行）——雲朵色塊爆開後從裡面蝕空、十字閃光、一圈圈套色的弧線、平塗影子與光暈。同樣只看介紹影片，原作的圖沒有收進本站，也沒有照著描；17 種動作都是本站用程式算出來的。接著使用者說「動畫風特效可以做更多嗎? 搜尋可以參考的」，再加情緒、閃亮、衝擊、狀態、怪異、轉場六類 57 種；有哪些題材、怎麼動參考了這些素材集的介紹圖與影片：[techmeparty 的「動く表情エフェクトAPNG」](https://booth.pm/ja/items/9478760)、[AG Studio 的「動く感情・漫符」](https://booth.pm/ja/items/9039967)、IrisuWave 的 [PaperPop Emotes](https://booth.pm/ja/items/8955696)、[Buff](https://booth.pm/ja/items/8974619)、[Battle](https://booth.pm/ja/items/8973815)、[Eldritch](https://booth.pm/ja/items/8955898)、NopiA 的[［キラキラ］](https://nopia31.booth.pm/items/9211636)與[［トランジション］](https://nopia31.booth.pm/items/9211336)、[カートゥーンFX](https://booth.pm/ja/items/9190322)、[YOU-1 的漫画的表現](https://booth.pm/ja/items/2800992)。這些素材都沒有收進本站，也沒有照著描；怒筋、冷汗、集中線等是漫畫共通的符號，圖形、路徑與時間都是本站用程式畫的。
 
 `sakuga-fx`（作畫特效，2026-12-23，使用者貼了一則[介紹的貼文](https://x.com/i/status/2135360959011237997)說「還有這個」）：[852wa（852話）的 koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0，著作權 2026 852wa；授權全文與 NOTICE 在 `web/src/tools/sakuga-fx/UPSTREAM_LICENSE`）。20 種特效與 6 種場面轉換的畫法、著色的算法、動作的組合、配色與演出的時間安排都參考這個原作，用 TypeScript 重新寫過、改成本站的結構（`web/src/core/sakugafx`），名稱與說明翻成繁體中文；介面、精靈圖、兩個場景的預覽與存檔是本站做的。原作者說明用它做出來的圖與影片不受這份授權限制，可以自由使用。原作的示範影片沒有收進本站。同一天加的 6 種手繪火焰轉場（火焰漩渦、火浪捲過、火焰噴射、爆炎吞沒、火光疾走、烈焰奔流）是本站自己設計、自己畫的：使用者貼了 [RTFX animation 的貼文](https://x.com/rtfxanimation/status/2135401224522674247)（付費商品 Magic Button 的火焰轉場），只參考「火淹過畫面、再燒出破洞退掉」的效果，沒有使用它的檔案、圖片或程式。
 

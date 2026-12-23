@@ -1,7 +1,8 @@
 /** 雪、雨、花瓣、散景、煙、整個畫面的光與雜點、連線；t 是一輪的進度，頭尾接得起來 */
+
+import { clamp, lerp, rng, step } from '@/core/artlib/photo/plate';
 import { makeCanvas } from '@/core/image';
 import type { FallStyle } from '../model';
-import { clamp, lerp, rng, step } from '../photo/plate';
 import { type Ctx, type Layer, layer, rgba, speckle } from './base';
 
 const TAU = Math.PI * 2;

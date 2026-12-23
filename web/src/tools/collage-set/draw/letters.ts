@@ -1,6 +1,7 @@
 /** 字：撐滿框的大標題（裁切、錯位、填圖…）與一般的字（自動換行、直排） */
+
+import { rng } from '@/core/artlib/photo/plate';
 import type { El } from '../model';
-import { rng } from '../photo/plate';
 import { blend, type Ctx, grainOver, type Layer, layer, rgba } from './base';
 
 export interface TypeSpec {

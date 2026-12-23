@@ -94,6 +94,87 @@ test('普普、軟煙、液體：每一種都畫得出來，混入圖案、方�
   expect(errors).toEqual([]);
 });
 
+test('情緒、閃亮、衝擊、狀態、怪異、轉場：每一種都畫得出來', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors = await openTool(page, 'anime-fx');
+  await stopAt(page, 0.3);
+  const kinds = page.getByRole('radiogroup', { name: '動作', exact: true }).getByRole('radio');
+  for (const [group, n] of [
+    ['情緒', 18],
+    ['閃亮', 8],
+    ['衝擊', 7],
+    ['狀態', 11],
+    ['怪異', 8],
+    ['轉場', 5],
+  ] as const) {
+    await changes(page, () => pick(page, '種類', group));
+    await expect(kinds).toHaveCount(n);
+    for (let i = 1; i < n; i++) {
+      await changes(page, () => kinds.nth(i).click());
+      await expect.poll(() => painted(page)).toBeGreaterThan(0.001);
+    }
+  }
+  /* 轉場的中間蓋滿；圖案蓋滿可以換圖案 */
+  await expect(page.getByRole('radio', { name: '圖案蓋滿', exact: true })).toBeChecked();
+  await changes(page, () => pick(page, '圖案', '貓'));
+  await stopAt(page, 0.51);
+  await expect.poll(() => painted(page)).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('只播一次、貼紙白邊、爆炸框裡放字', async ({ page }) => {
+  const errors = await openTool(page, 'anime-fx');
+  await stopAt(page, 0.4);
+  await pick(page, '種類', '情緒');
+  await pick(page, '動作', '靈光燈泡');
+  const once = page.getByRole('switch', { name: '只播一次' });
+  await once.click();
+  /* 一開始還沒彈出來，中間才是完整的大小 */
+  await changes(page, () => stopAt(page, 0.5));
+  const plain = await painted(page);
+  await stopAt(page, 0.02);
+  await expect.poll(() => painted(page)).toBeLessThan(plain * 0.5);
+  await changes(page, () => stopAt(page, 0.5));
+  await tab(page, '樣子');
+  await changes(page, () => page.getByRole('switch', { name: '貼紙白邊' }).click());
+  expect(await painted(page)).toBeGreaterThan(plain);
+  await changes(page, () => setNumber(page, '白邊的粗細', 250));
+  await tab(page, '特效');
+  await pick(page, '種類', '衝擊');
+  await expect(once).toHaveCount(0);
+  await pick(page, '動作', '漫畫爆炸框');
+  await changes(page, () => page.getByRole('switch', { name: '混入圖案' }).click());
+  await changes(page, () => pick(page, '圖案', '自己打字'));
+  await changes(page, () => page.getByRole('textbox', { name: '要放的字' }).fill('碰！'));
+  expect(errors).toEqual([]);
+});
+
+test('自己打字可以選字型：換了就重畫，重新整理後還是同一套，也能換回預設', async ({ page }) => {
+  const errors = await openTool(page, 'anime-fx');
+  await stopAt(page, 0.3);
+  await pick(page, '圖案', '自己打字');
+  await changes(page, () => page.getByRole('textbox', { name: '要放的字' }).fill('BOOM'));
+  await nextStep(page);
+  const plain = await canvasPrint(page, ID);
+  await page.getByRole('button', { name: /預設的黑體/ }).click();
+  await page.getByRole('tab', { name: '本站字型' }).click();
+  await changes(page, () => page.getByRole('radio', { name: /艙壁體/ }).click());
+  await button(page, '完成').click();
+  await expect
+    .poll(() => page.evaluate(() => [...document.fonts].some((f) => /TK Bulkhead/.test(f.family))))
+    .toBe(true);
+  await nextStep(page);
+  const chosen = await canvasPrint(page, ID);
+  await page.reload();
+  await stopAt(page, 0.3);
+  await expect(page.getByRole('button', { name: /艙壁體/ })).toBeVisible();
+  await expect.poll(() => canvasPrint(page, ID)).toBe(chosen);
+  await page.getByRole('button', { name: /艙壁體/ }).click();
+  await page.getByRole('button', { name: /預設的黑體/ }).click();
+  await expect.poll(() => canvasPrint(page, ID)).toBe(plain);
+  expect(errors).toEqual([]);
+});
+
 test('小圖的底色沒有被挖掉（特效畫在自己的一層）', async ({ page }) => {
   await openTool(page, 'anime-fx');
   const holes = await page

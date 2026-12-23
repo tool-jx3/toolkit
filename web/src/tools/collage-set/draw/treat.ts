@@ -1,7 +1,8 @@
 /** 圖片的質感：把任何一張圖轉成兩色的高反差、網點、雕版線、剪影…（結果記在快取裡） */
+
+import { clamp, rng, step } from '@/core/artlib/photo/plate';
 import { type DrawableImage, imageSize } from '@/core/image';
 import type { Look } from '../model';
-import { clamp, rng, step } from '../photo/plate';
 import { type Ctx, type Layer, layer, rgb } from './base';
 
 export interface Treat {
