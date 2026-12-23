@@ -389,6 +389,7 @@
 | [手繪素材組](https://tool-jx3.github.io/toolkit/tools/hand-drawn/) | 手繪筆觸的透明素材：188 種圖案（花、葉、樂器、緞帶、星月與魔法、點心、古董、生物、怪異、和風、筆刷記號），水彩、色鉛筆、炭筆、墨線、平塗、剪影、霓虹燈七種筆觸，14 組配色；把花組成花束、花圈、角落、花串、拱門等 9 種排法；九種版面（入場券、唱片房規卡、播放列、數字棋、郵票、圓章標籤、立繪框、網格底板、房間樣板）；整類圖案、全部配色、數字 1～12 一次打包，也能存成手繪抖動的 GIF、WebP、APNG，房間樣板可以存成 CCFOLIA 房間 ZIP |
 | [打字機寫信](https://tool-jx3.github.io/toolkit/tools/letter-desk/) | 在 14 種會動的風景前面用打字機寫信（雪夜的郵筒、流星、極光、壁爐、雨窗、燈塔、血月廢墟、海底…，也能放自己的圖）：每打一個字都有打字聲，快到行尾會響鈴，寫錯的字打叉留在紙上，也有紅色色帶；換信紙、花飾、信封、內裡與封蠟，正反兩面，12 封範本與 24 個寫信題目。封起來以後把連結傳給對方（內容只在網址裡，不會上傳），對方點開封蠟、信自己打出來，還能寫回信；也有離線的玩家 HTML、拆信與打字的動圖、信紙和信封的圖 |
 | [限定色立繪](https://tool-jx3.github.io/toolkit/tools/spot-color/) | 把立繪或照片變成限定色加大片留白的插圖：亮的地方留白、暗的地方只剩幾個顏色，頭髮和衣服填上花紋，邊緣化成筆觸慢慢消失；再疊上 18 種可以拖曳的裝飾（垂直線、散落方塊、線框、大色塊、粗筆刷、線稿花與蝶、網點、碎片、流下的顏料、文字、館藏圖…），16 個範本、22 組配色、20 種花紋、隨機擺一套；可以存透明圖、分層 PSD，一次存每種配色或每種尺寸；內建 6 位本站畫的人與 7 座雕像可以先試 |
+| [人物姿勢參考](https://tool-jx3.github.io/toolkit/tools/pose-doll/) | 立體人偶的姿勢庫：12 類、兩百多個現成姿勢（站、坐、刀劍槍弓、施法、調查、奔跑跳躍、受傷倒地、情緒、日常、手勢、雙人、多人），直接在畫面上拖關節改，或一個一個角度調；23 種手的樣子、49 種手上的東西、18 種家具、9 種體型（含矮人、Q 版）、最多 4 個人；從任何角度存成人偶圖、深度圖、OpenPose 骨架（含手指與 JSON）、線稿，可以一次存好幾個角度或排成一張，並照現在的姿勢與鏡頭寫好給 ChatGPT、Stable Diffusion 用的提示詞 |
 
 <!-- tools:list:end -->
 
@@ -686,6 +687,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `hand-drawn` | [手繪素材組](https://tool-jx3.github.io/toolkit/tools/hand-drawn/) | [愛のむきだし／花に音色](https://kodamasa.booth.pm/items/9429629)（只參考題材與種類，圖案自己畫） |
 | `letter-desk` | [打字機寫信](https://tool-jx3.github.io/toolkit/tools/letter-desk/) | [Anirudh Pareek／Letterfield](https://letterfield.site)（只參考功能，背景、圖案、聲音自己做） |
 | `spot-color` | [限定色立繪](https://tool-jx3.github.io/toolkit/tools/spot-color/) | [鮭まゆ／イラスト「Magic」](https://x.com/syakemayusan/status/2135703863407910946)（只參考「限定色＋大片留白＋幾何裝飾」的一般做法） |
+| `pose-doll` | [人物姿勢參考](https://tool-jx3.github.io/toolkit/tools/pose-doll/) | [ギア／ポージングデータベース](https://x.com/giaaibusi/status/2135676901196972492)（未授權，只參考功能） |
 
 <!-- tools:rewritten:end -->
 

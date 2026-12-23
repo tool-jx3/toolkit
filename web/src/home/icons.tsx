@@ -1,5 +1,6 @@
 /** 首頁卡片與瀏覽器分頁的圖示（工具 id → lucide 圖示；建置時畫成 SVG，見 build/toolIcons.ts）；沒有列的用扳手 */
 import {
+  Accessibility,
   AppWindow,
   ArrowDownWideNarrow,
   ArrowUpDown,
@@ -397,6 +398,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'loading-maker': Loader,
   'motion-layers': LayersPlus,
   'rulebook-page': BookUser,
+  'pose-doll': Accessibility,
   'screenshot-fx': ScanSearch,
   'char-cutin': Drama,
   /* G3 立繪工作台 */

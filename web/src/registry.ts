@@ -1950,6 +1950,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://x.com/syakemayusan/status/2135703863407910946',
     },
   },
+  {
+    id: 'pose-doll',
+    name: '人物姿勢參考',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'ギア／ポージングデータベース',
+      url: 'https://x.com/giaaibusi/status/2135676901196972492',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
