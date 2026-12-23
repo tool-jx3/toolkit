@@ -1,5 +1,5 @@
 /**
- * 六種型的畫面（規格 3.1、3.3）：給一個時間點，回傳那一格要畫的圖層（純資料，不碰畫布）。
+ * 八種型的畫面（規格 3.1、3.3）：給一個時間點，回傳那一格要畫的圖層（純資料，不碰畫布）。
  * 座標一律以 1280 × 720 計（匯出別的尺寸時由 `paint.ts` 整體縮放）；文字的實際字級（放不下時縮小）由 paint 量字後決定。
  *
  * 圖層：group（位移、旋轉、縮放、透明度、裁切）、shape（多邊形、矩形、圓弧；填色、描邊；可以只塗在有圖案的地方）、figure（立繪：眼睛放在哪、
@@ -902,6 +902,334 @@ function versus(s: SceneInput): Layer[] {
   return [{ type: 'group', at: [qx, qy], children: layers }, ...flash(s, 0.24)];
 }
 
+/* ---------- 雷裂 ---------- */
+
+/** 閃電的折線：由上到下，x 是離中線的距離 */
+const BOLT: readonly XY[] = [
+  [150, -40],
+  [26, 128],
+  [98, 150],
+  [-46, 330],
+  [44, 352],
+  [-112, 560],
+  [-34, 580],
+  [-168, 780],
+];
+/** 旁邊跳出來的小閃電（起點在折線的第幾段、往哪邊、長度） */
+const SPARKS = (() => {
+  const r = createRandom('char-cutin:bolt');
+  return Array.from({ length: 14 }, () => {
+    const side = r.pick([-1, 1] as const);
+    let [x, y] = [0, 0];
+    const path: XY[] = [[0, 0]];
+    for (let i = 0; i < 4; i++) {
+      x += side * r.range(26, 74);
+      y += r.range(-46, 52);
+      path.push([x, y]);
+    }
+    return { knot: r.int(1, BOLT.length - 2), side, path, from: r.range(0.1, 0.5) };
+  });
+})();
+/** 折線走到 k（0～1）為止 */
+function partial(pts: readonly XY[], k: number): XY[] {
+  const last = (pts.length - 1) * k;
+  const n = Math.floor(last);
+  const out = pts.slice(0, n + 1) as XY[];
+  const [a, b] = [pts[n], pts[n + 1]];
+  if (a && b) out.push([a[0] + (b[0] - a[0]) * (last - n), a[1] + (b[1] - a[1]) * (last - n)]);
+  return out;
+}
+
+/** 雷裂：一道閃電由上劈下，畫面沿著閃電裂開，立繪在裂縫裡；退場時裂縫合起來 */
+function bolt(s: SceneInput): Layer[] {
+  const { t } = s;
+  const strike = span(t, 0, BEAT.land * 0.7);
+  const open = dash(span(t, BEAT.land * 0.7, BEAT.land + 0.2));
+  const shut = rush(span(t, BEAT.leave, BEAT.gone));
+  const gap = (open + Math.max(0, t - BEAT.land) * 0.05) * (1 - shut) * W * 0.27;
+  const [qx, qy] = quake(t, BEAT.land);
+  const cx = W * 0.58;
+  const side = (k: number): XY[] => BOLT.map(([x, y]) => [cx + x + k * gap, y]);
+  const [left, right] = [side(-1), side(1)];
+  const layers: Layer[] = [];
+  if (gap > 1) {
+    const hole: Outline = { poly: [...left, ...[...right].reverse()] };
+    layers.push(
+      shape(hole, {
+        from: [cx - gap, 0],
+        to: [cx + gap, H],
+        stops: [
+          [0, blend(s.main, '#ffffff', 0.35)],
+          [0.45, s.main],
+          [1, blend(s.main, s.base, 0.7)],
+        ],
+      }),
+      {
+        type: 'group',
+        clip: hole,
+        children: [
+          {
+            type: 'figure',
+            who: 'hero',
+            eye: [cx + 14 + (1 - open) * 60, H * 0.34],
+            reach: H * 1.75 * (1.04 + 0.05 * (t - BEAT.land)),
+            white: whiteout(t, BEAT.land, BEAT.land + 0.18, true),
+          },
+        ],
+      },
+    );
+    for (const [edge, k] of [
+      [left, -1],
+      [right, 1],
+    ] as const)
+      layers.push(
+        shape({ poly: shift(edge, k * 9), open: true }, undefined, { paint: s.base, width: 30 }),
+        shape({ poly: shift(edge, k * 5), open: true }, undefined, { paint: s.main, width: 17 }),
+        shape({ poly: edge, open: true }, undefined, { paint: '#ffffff', width: 7 }),
+      );
+  }
+  /* 劈下來的那一道 */
+  const glow = 1 - span(t, BEAT.land, BEAT.land + 0.16);
+  if (glow > 0 && strike > 0) {
+    const way = partial(side(0), strike);
+    layers.push(
+      shape({ poly: way, open: true }, undefined, { paint: s.main, width: 46 * glow }, 0.55),
+      shape({ poly: way, open: true }, undefined, { paint: '#ffffff', width: 20 * glow + 2 }),
+    );
+  }
+  /* 兩邊跳動的小閃電：每 1/20 秒換一次長短 */
+  const beat = Math.floor(t * 20);
+  for (const [i, p] of SPARKS.entries()) {
+    const age = t - p.from;
+    if (age < 0 || age > 0.45 || (beat + i) % 3 === 0 || shut > 0) continue;
+    const [x, y] = (p.side < 0 ? left : right)[p.knot]!;
+    const way = p.path.map(([a, b]): XY => [x + a, y + b * ((beat + i) % 2 ? 1 : -1)]);
+    layers.push(
+      shape({ poly: way, open: true }, undefined, { paint: s.main, width: 11 }, 0.8),
+      shape({ poly: way, open: true }, undefined, { paint: '#ffffff', width: 4 }),
+    );
+  }
+  const words = dash(span(t, 0.2, 0.42));
+  const text: Layer[] = [];
+  if (s.tag)
+    text.push({
+      type: 'tag',
+      text: s.tag,
+      at: [0, -146],
+      size: 30,
+      plate: { height: 40, pad: 24, slant: 12 },
+      fill: s.main,
+      ink: s.base,
+    });
+  text.push({
+    type: 'text',
+    role: 'name',
+    text: s.name,
+    at: [0, 20],
+    size: 132,
+    fit: { width: W * 0.36, min: 40, step: 4 },
+    fill: '#ffffff',
+    pens: [
+      { paint: s.main, width: 26 },
+      { paint: s.base, width: 16 },
+    ],
+  });
+  if (s.quote)
+    text.push({
+      type: 'text',
+      role: 'quote',
+      text: s.quote,
+      at: [4, 78],
+      size: 32,
+      fill: '#ffffff',
+      pens: [{ paint: s.base, width: 8 }],
+    });
+  layers.push({
+    type: 'group',
+    at: [W * 0.05 - (1 - words) * 90 - shut * W * 0.5, H * 0.72],
+    turn: -0.05,
+    alpha: words * (1 - shut),
+    children: text,
+  });
+  return [{ type: 'group', at: [qx, qy], children: layers }, ...flash(s, BEAT.land)];
+}
+
+/* ---------- 撕破 ---------- */
+
+/** 撕開的邊：每一點的高低（上下各一條；粗的起伏加細的毛邊） */
+const TORN = (() => {
+  const r = createRandom('char-cutin:rip');
+  const line = (n: number) => {
+    let v = 0;
+    return Array.from({ length: n }, () => {
+      v = v * 0.72 + r.range(-15, 15);
+      return v + r.range(-6, 6);
+    });
+  };
+  return { n: 64, top: line(65), low: line(65), topFuzz: line(65), lowFuzz: line(65) };
+})();
+/** 飛出去的紙片 */
+const SCRAPS = (() => {
+  const r = createRandom('char-cutin:scrap');
+  return Array.from({ length: 22 }, () => ({
+    x: r.range(0.04, 0.96),
+    up: r.next() < 0.5,
+    vx: r.range(-150, 150),
+    vy: r.range(180, 520),
+    spin: r.range(-9, 9),
+    size: r.range(8, 30),
+    cut: Array.from({ length: 5 }, () => r.range(0.5, 1.1)),
+  }));
+})();
+
+/** 撕破：畫面像紙一樣從左到右被撕開，立繪在破洞裡；退場時破洞合起來 */
+function rip(s: SceneInput): Layer[] {
+  const { t } = s;
+  const tear = (1 - (1 - span(t, 0, 0.24)) ** 2) * 1.35;
+  const shut = rush(span(t, BEAT.leave, BEAT.gone));
+  if (shut >= 1) return [];
+  const [qx, qy] = quake(t, BEAT.land);
+  const slow = Math.max(0, t - BEAT.land) * 26;
+  /* 破洞的中線由左下往右上斜 */
+  const mid = (u: number) => H * (0.6 - 0.16 * u);
+  /* 撕到哪裡開到哪裡；兩端尖 */
+  const half = (u: number) => {
+    const reach = Math.max(0, Math.min(1, (tear - u) * 3.2));
+    return (
+      reach *
+      (H * 0.27 + slow) *
+      (1 - shut) *
+      (0.72 + 0.28 * Math.sin(Math.PI * Math.min(1, u * 1.1)))
+    );
+  };
+  const edge = (dir: -1 | 1, grow: number): XY[] => {
+    const [big, fuzz] = dir < 0 ? [TORN.top, TORN.topFuzz] : [TORN.low, TORN.lowFuzz];
+    return Array.from({ length: TORN.n + 1 }, (_, i): XY => {
+      const u = i / TORN.n;
+      const h = half(u);
+      const k = Math.min(1, h / 40);
+      return [
+        -20 + u * (W + 40),
+        mid(u) + dir * (h + grow * k) + (big[i]! + (grow ? fuzz[i]! * 0.9 : 0)) * k,
+      ];
+    });
+  };
+  const ring = (grow: number): Outline => ({
+    poly: [...edge(-1, grow), ...edge(1, grow).reverse()],
+  });
+  const hole = ring(0);
+  const layers: Layer[] = [
+    /* 紙的厚度：陰影、白色的毛邊 */
+    { type: 'group', at: [0, 10], children: [shape(ring(26), 'rgba(0,0,0,0.35)')] },
+    shape(ring(24), '#fbf7ee'),
+    shape(ring(9), '#d9d2c3'),
+    shape(hole, {
+      from: [0, H * 0.2],
+      to: [W * 0.2, H * 0.9],
+      stops: [
+        [0, blend(s.base, s.main, 0.25)],
+        [1, s.base],
+      ],
+    }),
+    {
+      type: 'group',
+      clip: hole,
+      children: [
+        ...Array.from({ length: 7 }, (_, i) =>
+          shape(
+            poly(
+              [W * (0.1 + i * 0.16) + 120, 0],
+              [W * (0.1 + i * 0.16) + 190, 0],
+              [W * (0.1 + i * 0.16) - 130, H],
+              [W * (0.1 + i * 0.16) - 200, H],
+            ),
+            faded(s.main, 0.34),
+          ),
+        ),
+        {
+          type: 'figure',
+          who: 'hero',
+          eye: [W * 0.66 - (t - BEAT.land) * 22 + (1 - Math.min(1, tear)) * 200, H * 0.45],
+          reach: H * 1.9,
+          white: whiteout(t, BEAT.land, BEAT.land + 0.18, true),
+        },
+        /* 上緣的紙蓋在人物上的影子 */
+        shape({ poly: edge(-1, 0), open: true }, undefined, {
+          paint: 'rgba(0,0,0,0.4)',
+          width: 26,
+        }),
+      ],
+    },
+  ];
+  for (const p of SCRAPS) {
+    const age = t - p.x * 0.14;
+    if (age <= 0 || age > 0.95) continue;
+    const y0 = mid(p.x) + (p.up ? -1 : 1) * H * 0.2;
+    layers.push({
+      type: 'group',
+      at: [
+        p.x * W + p.vx * age,
+        y0 + (p.up ? -p.vy * age + 620 * age * age : p.vy * 0.3 * age + 620 * age * age),
+      ],
+      turn: p.spin * age,
+      alpha: 1 - span(age, 0.6, 0.95),
+      children: [
+        shape(
+          {
+            poly: p.cut.map((q, i): XY => {
+              const a = (i / 5) * Math.PI * 2;
+              return [Math.cos(a) * p.size * q, Math.sin(a) * p.size * q * 0.7];
+            }),
+          },
+          '#fbf7ee',
+          { paint: '#cfc6b4', width: 2 },
+        ),
+      ],
+    });
+  }
+  const words = dash(span(t, 0.18, 0.4));
+  const text: Layer[] = [];
+  if (s.tag)
+    text.push({
+      type: 'text',
+      role: 'tag',
+      text: s.tag,
+      at: [4, -104],
+      size: 30,
+      weight: TAG_WEIGHT,
+      fill: '#ffffff',
+      pens: [{ paint: s.main, width: 12 }],
+    });
+  text.push({
+    type: 'text',
+    role: 'name',
+    text: s.name,
+    at: [0, 14],
+    size: 116,
+    fit: { width: W * 0.4, min: 36, step: 4 },
+    fill: '#ffffff',
+    pens: [{ paint: s.base, width: 16 }],
+  });
+  if (s.quote)
+    text.push({
+      type: 'text',
+      role: 'quote',
+      text: s.quote,
+      at: [6, 72],
+      size: 32,
+      fill: '#ffffff',
+      pens: [{ paint: s.base, width: 8 }],
+    });
+  layers.push({
+    type: 'group',
+    at: [W * 0.06 - (1 - words) * 80, H * 0.6],
+    turn: -0.09,
+    alpha: words * (1 - shut),
+    children: text,
+  });
+  return [{ type: 'group', at: [qx, qy], children: layers }, ...flash(s, BEAT.land)];
+}
+
 /* ---------- 入口 ---------- */
 
 const BUILDERS: Record<CutKind, (s: SceneInput) => Layer[]> = {
@@ -911,6 +1239,8 @@ const BUILDERS: Record<CutKind, (s: SceneInput) => Layer[]> = {
   lift,
   impact,
   versus,
+  bolt,
+  rip,
 };
 
 /** 這個型在 t 秒的圖層（空白的時間回傳空陣列） */
