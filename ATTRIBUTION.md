@@ -467,7 +467,7 @@
 - `paper-mini`：[cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool)（MIT）。參考對摺的紙棋子與照公釐排版；底座、背面的種類與排頁自己寫。
 - `log-stats`：[bi9dri/coc-growing-checker](https://github.com/bi9dri/coc-growing-checker)（MIT）。參考從日誌找出成功過的技能；讀日誌用本站共用的 `@/ccfolia`，統計與戰績圖自己做。
 - `radio-puzzle`、`forensic-match`、`flag-maker`、`glyph-maker`、`fortune-slip`、`news-screen`、`recruit-post`：本站自己的構想，沒有參考特定的原作；文字、圖案與範例都是本站做的。
-- `glyph-maker` 的「魔女古體」「魔女現代體」（2026-12-23 加入）：字形的設計出自《魔法少女小圓》（劇團狗咖哩），由本站對照 [Puella Magi Wiki](https://wiki.puella-magi.net/Witch_Runes) 的字母表重新畫；沒有使用任何現成的字型檔或圖片。這是愛好者製作的內容，和作品的權利人無關，字形的設計不在本站的 MIT 授權範圍內。
+- `glyph-maker` 名字有「魔女」的四種字（古體、現代體、樂譜體、拉丁體；2026-12-23 加入）：字形的設計出自《魔法少女小圓》與《Magia Record》《Magia Exedra》（劇團狗咖哩），由本站對照 [Puella Magi Wiki](https://wiki.puella-magi.net/Witch_Runes) 的字母表重新畫；沒有使用任何現成的字型檔或圖片。這是愛好者製作的內容，和作品的權利人無關，字形的設計不在本站的 MIT 授權範圍內。
 
 第六～八批新工具（2026-12-23，使用者說「再做三批」）18 個，程式都用本站的共用元件重寫。有原作的都是 MIT，授權全文放在各工具的 `UPSTREAM_LICENSE`：
 

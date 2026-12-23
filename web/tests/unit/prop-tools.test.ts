@@ -88,7 +88,8 @@ describe('架空文字', () => {
     expect([...knownSet(d)]).toEqual([...knownSet(d)]);
   });
   it('魔女文字：字形固定、每個字都在格子裡；德文字母不會被拆掉', () => {
-    for (const style of ['witch', 'witchModern'] as const) {
+    const looks = new Set<string>();
+    for (const style of ['witch', 'witchModern', 'witchMusical', 'witchLatin'] as const) {
       const a = makeAlphabet({ style, set: 'zhuyin', seed: 1 });
       expect([...a.keys()].join('')).toBe(WITCH_LETTERS);
       expect(makeAlphabet({ style, set: 'latin', seed: 9 })).toEqual(a);
@@ -102,7 +103,9 @@ describe('架空文字', () => {
       const d = { ...glyphDoc(), style, set: 'zhuyin' as const, text: 'Grüße ㄅ' };
       expect(wrapText(d)).toEqual({ rows: [[...'GRÜẞE']], missing: ['ㄅ'] });
       expect(knownSet({ ...d, known: 100 }).size).toBe(WITCH_LETTERS.length);
+      looks.add(a.get('A')?.solid?.d ?? '');
     }
+    expect(looks.size).toBe(4);
   });
 });
 
