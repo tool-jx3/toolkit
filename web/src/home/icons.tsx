@@ -193,6 +193,7 @@ import {
   TextQuote,
   Ticket,
   Timer,
+  ToggleRight,
   ToyBrick,
   TrainFront,
   TrainTrack,
@@ -578,6 +579,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'combat-page': BookOpenText,
   'status-stacks': SquareStack,
   'skill-chain': Link2,
+  'pixel-moves': ToggleRight,
   'chibi-sticker': Sticker,
 };
 

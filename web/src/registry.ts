@@ -1678,6 +1678,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'ビブリオPDF', url: 'https://10to.sub.jp/tool/biblio/' },
   },
+  {
+    id: 'pixel-moves',
+    name: '像素招式',
+    group: 'G2',
+    status: 'live',
+    inspiration: github('finktheartist/moveset-ui'),
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

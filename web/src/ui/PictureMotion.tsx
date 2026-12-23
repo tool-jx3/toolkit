@@ -115,6 +115,7 @@ export function PictureMotionExport({
   format = 'gif',
   plays = 0,
   fpsOptions = [10, 15, 20, 30],
+  scaleOptions = [0.5, 0.75, 1, 1.5, 2],
   sequence = false,
 }: {
   clip: PictureClip;
@@ -127,6 +128,8 @@ export function PictureMotionExport({
   plays?: number;
   /** 可以選的影格率；只有一種時就用那一種（一格一格的定格動畫不必多存重複的格子） */
   fpsOptions?: readonly number[];
+  /** 可以選的倍率（像素畫只給整數倍，點才不會糊） */
+  scaleOptions?: readonly number[];
   /** 多一種「連番 PNG」（ZIP），給影片剪輯軟體用 */
   sequence?: boolean;
 }) {
@@ -155,7 +158,7 @@ export function PictureMotionExport({
       formats={formats}
       baseSize={{ width: clip.width, height: clip.height }}
       fpsOptions={fpsOptions}
-      scaleOptions={[0.5, 0.75, 1, 1.5, 2]}
+      scaleOptions={scaleOptions}
       settings={settings}
       onSettingsChange={setSettings}
       resetKey={clip}
