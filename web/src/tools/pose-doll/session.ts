@@ -1,11 +1,11 @@
 /** 不列入復原的狀態：目前的分頁、看哪一種圖、鏡頭、選了誰、匯出設定；自己存的姿勢；這次開頁的 3D 畫面。 */
 import { useSyncExternalStore } from 'react';
+import type { AngleId } from '@/core/doll/angles';
+import type { Joint, Side } from '@/core/doll/skeleton';
+import type { Crop, DollStage, Look, MapKind } from '@/core/doll/stage';
 import { asArray, asRecord, asText, createPreviewStore } from '@/core/storage';
-import type { AngleId } from './angles';
 import { type DollDoc, type Figure, figureOf, normalizeDoc, type Thing, TOOL_ID } from './model';
 import type { PromptKind } from './prompt';
-import type { Joint, Side } from './skeleton';
-import type { Crop, DollStage, Look, MapKind } from './stage';
 
 export const TABS = ['poses', 'adjust', 'people', 'camera', 'scene', 'output'] as const;
 export type TabId = (typeof TABS)[number];

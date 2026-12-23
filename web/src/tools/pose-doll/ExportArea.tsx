@@ -1,6 +1,8 @@
 /** 匯出那一頁：存圖（幾種圖 × 幾個角度）、提示詞。 */
 import { Copy } from 'lucide-react';
 import { useState } from 'react';
+import { ANGLE_IDS, type AngleId } from '@/core/doll/angles';
+import { type DollStage, KINDS, type MapKind } from '@/core/doll/stage';
 import { copyImage } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import {
@@ -19,12 +21,10 @@ import {
 } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { TextOutputPanel } from '@/ui/TextOutputPanel';
-import { ANGLE_IDS, type AngleId } from './angles';
 import { exportPictures } from './exporting';
 import { ASPECTS, frameSize, tool } from './model';
 import { PROMPTS, type PromptKind, promptOf } from './prompt';
 import { getStage, patchView, useView, viewNow } from './session';
-import { type DollStage, KINDS, type MapKind } from './stage';
 import {
   ANGLE_LABEL,
   ASPECT_LABEL,

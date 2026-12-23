@@ -1,6 +1,22 @@
 /** 人物姿勢參考：立體人偶擺姿勢，存成人偶圖、深度圖、骨架、線稿與提示詞。規格：docs/refactor/specs/pose-doll.md */
 import { Dices, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { BODIES, bodyId } from '@/core/doll/bodies';
+import { bondFrom, copySide, mirrored } from '@/core/doll/edit';
+import { HAND_SHAPES, type HandShape, hand, shapeOf } from '@/core/doll/hands';
+import { CATEGORIES, type Entry, POSES, poseOf } from '@/core/doll/library';
+import type { Held, Scenery } from '@/core/doll/props';
+import { SCENERY } from '@/core/doll/props';
+import {
+  BODY_KEYS,
+  FINGER_KEYS,
+  type Joint,
+  limbOf,
+  other,
+  type Side,
+  zeroJoints,
+} from '@/core/doll/skeleton';
+import { CROPS, type Crop, FOV } from '@/core/doll/stage';
 import {
   Button,
   Chips,
@@ -28,11 +44,7 @@ import {
   ownId,
   posed,
 } from './actions';
-import { BODIES, bodyId } from './bodies';
 import { ExportArea } from './ExportArea';
-import { bondFrom, copySide, mirrored } from './edit';
-import { HAND_SHAPES, type HandShape, hand, shapeOf } from './hands';
-import { CATEGORIES, type Entry, POSES, poseOf } from './library';
 import {
   BODY_RANGE,
   DETAILS,
@@ -52,8 +64,6 @@ import {
 } from './model';
 import { Preview } from './Preview';
 import { promptOf } from './prompt';
-import type { Held, Scenery } from './props';
-import { SCENERY } from './props';
 import {
   getStage,
   MAX_SAVED,
@@ -65,16 +75,6 @@ import {
   useView,
   viewNow,
 } from './session';
-import {
-  BODY_KEYS,
-  FINGER_KEYS,
-  type Joint,
-  limbOf,
-  other,
-  type Side,
-  zeroJoints,
-} from './skeleton';
-import { CROPS, type Crop, FOV } from './stage';
 import {
   AXES,
   BODY_LABEL,

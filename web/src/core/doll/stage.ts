@@ -39,10 +39,10 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import { createOrbitView, type OrbitView } from '@/core/three';
+import type { DollDoc, Figure, Hold, Thing } from './doc';
 import { HANDLES, type Handle, handlePoint } from './edit';
 import { stageSpheres, standing } from './figures';
 import { bodyPieces, handPieces } from './flesh';
-import type { DollDoc, Figure, Hold, Thing } from './model';
 import { COLORS, HAND_LINKS, handColor, LIMBS, skeletonOf } from './openpose';
 import { heldParts, type Part, sceneryParts } from './props';
 import { COMPOSE_FRAGMENT, SCREEN_VERTEX, TAG_FRAGMENT, TAG_VERTEX } from './shaders';

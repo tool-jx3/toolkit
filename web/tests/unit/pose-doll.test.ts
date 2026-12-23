@@ -1,8 +1,8 @@
 /** 人物姿勢參考（pose-doll）的計算：骨架、姿勢庫、拖曳、OpenPose、提示詞、匯出尺寸。規格第 6 節。 */
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { ANGLES, angleOf, nearAngle, wrap } from '@/tools/pose-doll/angles';
-import { BODIES, bodyId } from '@/tools/pose-doll/bodies';
+import { ANGLES, angleOf, nearAngle, wrap } from '@/core/doll/angles';
+import { BODIES, bodyId } from '@/core/doll/bodies';
 import {
   bondFrom,
   copySide,
@@ -13,12 +13,27 @@ import {
   type Handle,
   handlePoint,
   mirrored,
-} from '@/tools/pose-doll/edit';
+} from '@/core/doll/edit';
+import { standing } from '@/core/doll/figures';
+import { bodyPieces, handPieces } from '@/core/doll/flesh';
+import { HAND_SHAPES, hand, shapeOf } from '@/core/doll/hands';
+import { CATEGORIES, castEntry, POSES, poseOf, thingsOf } from '@/core/doll/library';
+import { KEYPOINTS, LIMBS, poseJson, skeletonOf } from '@/core/doll/openpose';
+import { HELD, heldParts, SCENERY, sceneryParts } from '@/core/doll/props';
+import {
+  fromQuat,
+  JOINTS,
+  lowest,
+  metricsOf,
+  SIDES,
+  STANDARD,
+  toQuat,
+  type V3,
+} from '@/core/doll/skeleton';
+import { solvePose } from '@/core/doll/solve';
+import { eyeOf, fitLook } from '@/core/doll/stage';
+import { heightWords, sideWords } from '@/core/doll/words';
 import { MAX_SIDE, sheetSize } from '@/tools/pose-doll/exporting';
-import { standing } from '@/tools/pose-doll/figures';
-import { bodyPieces, handPieces } from '@/tools/pose-doll/flesh';
-import { HAND_SHAPES, hand, shapeOf } from '@/tools/pose-doll/hands';
-import { CATEGORIES, castEntry, POSES, poseOf, thingsOf } from '@/tools/pose-doll/library';
 import {
   ASPECTS,
   type Figure,
@@ -30,21 +45,7 @@ import {
   plainFigure,
   START_POSE,
 } from '@/tools/pose-doll/model';
-import { KEYPOINTS, LIMBS, poseJson, skeletonOf } from '@/tools/pose-doll/openpose';
-import { heightWords, type PromptInput, promptOf, sideWords } from '@/tools/pose-doll/prompt';
-import { HELD, heldParts, SCENERY, sceneryParts } from '@/tools/pose-doll/props';
-import {
-  fromQuat,
-  JOINTS,
-  lowest,
-  metricsOf,
-  SIDES,
-  STANDARD,
-  toQuat,
-  type V3,
-} from '@/tools/pose-doll/skeleton';
-import { solvePose } from '@/tools/pose-doll/solve';
-import { eyeOf, fitLook } from '@/tools/pose-doll/stage';
+import { type PromptInput, promptOf } from '@/tools/pose-doll/prompt';
 import { AXES, HELD_GROUP, JOINT_GROUP, limbLabel } from '@/tools/pose-doll/strings';
 
 const one = (id: string): Figure => castEntry(poseOf(id)!)[0]!;
