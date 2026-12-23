@@ -252,6 +252,7 @@ function ImageSlot({
   return (
     <div data-testid={testId} data-state={name !== null ? 'loaded' : 'empty'}>
       <ImageDrop
+        library="photo"
         aria-label={area}
         paste={paste}
         filterByAccept={false}

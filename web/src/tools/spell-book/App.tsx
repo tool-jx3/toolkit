@@ -55,6 +55,7 @@ function SpellTab() {
         />
         {show === 'image' ? (
           <DocImage
+            library="item"
             assets={assets}
             value={image}
             onChange={(v) =>

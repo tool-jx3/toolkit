@@ -321,6 +321,7 @@ function SceneTab() {
           value={photo}
           onChange={(v) => setOne('photo', v)}
           maxSide={1920}
+          library="photo"
         />
         <p className="m-0 text-sm text-muted">
           環境音照上面選的背景。分享連結帶不走自己的圖，請用玩家的 HTML。

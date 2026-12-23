@@ -56,7 +56,11 @@ export interface WipeLayer {
   kind: 'wipe';
   uniforms: Record<string, number | readonly number[]>;
 }
-export type Layer = LumpLayer | LiquidLayer | InkLayer | WipeLayer;
+export interface FlameLayer {
+  kind: 'flame';
+  uniforms: Record<string, number | readonly number[]>;
+}
+export type Layer = LumpLayer | LiquidLayer | InkLayer | WipeLayer | FlameLayer;
 
 /** 由外到內四層：越外面越暗、越粗 */
 export type Nest = readonly (readonly [width: number, tone: Tone])[];
@@ -171,6 +175,9 @@ export class Scene {
   }
   wipe(uniforms: WipeLayer['uniforms']): void {
     this.layers.push({ kind: 'wipe', uniforms });
+  }
+  flame(uniforms: FlameLayer['uniforms']): void {
+    this.layers.push({ kind: 'flame', uniforms });
   }
 }
 

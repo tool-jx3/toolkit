@@ -5,7 +5,7 @@
 import type { Shape } from '@/core/vector';
 import { twinklePath } from '@/core/vector/charms';
 import { circle, type Pt, path, polygon, smooth } from '@/core/vector/kit';
-import { type Colors, deep, leaf, type MotifId, motif, pale, pearl } from './motifs';
+import { type Colors, deep, leaf, type MotifId, motif, pale, pearl } from '@/core/vector/motifs';
 import { disc, hole } from './track';
 
 /** 名稱、邊線要空多長（0＝邊線照樣連過去） */

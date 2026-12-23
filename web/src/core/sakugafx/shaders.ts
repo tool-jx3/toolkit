@@ -2,13 +2,13 @@
  * 著色：把團塊、流體、圖形變成賽璐璐動畫的平塗色塊。
  * 做法參考 koukaniFX（852wa，Apache-2.0）的 fx-core.js，拆成小函式重寫。
  */
-const HEAD = `#version 300 es
+export const HEAD = `#version 300 es
 precision highp float;
 precision highp int;
 uniform float uSeed;
 `;
 /** 固定的亂數與雜訊；period 是縱向幾格重複一次（0＝不重複） */
-const NOISE = `
+export const NOISE = `
 float hash(ivec2 cell) {
   uvec2 q = uvec2(cell + ivec2(40000)) * uvec2(1597334673u, 3812015801u);
   uint n = (q.x ^ q.y ^ uint(int(uSeed) + 7) * 2798796415u) * 1597334673u;
