@@ -1658,6 +1658,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'ビブリオPDF', url: 'https://10to.sub.jp/tool/biblio/' },
   },
+  {
+    id: 'chart-maker',
+    name: '動態圖表產生器',
+    group: 'G8',
+    status: 'live',
+    inspiration: github('legions-developer/evilcharts'),
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

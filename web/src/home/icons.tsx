@@ -26,6 +26,7 @@ import {
   CassetteTape,
   ChartBarStacked,
   ChartColumn,
+  ChartColumnIncreasing,
   ChartGantt,
   ChartNoAxesColumnIncreasing,
   ChartNoAxesCombined,
@@ -575,6 +576,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'combat-page': BookOpenText,
   'status-stacks': SquareStack,
   'skill-chain': Link2,
+  'chart-maker': ChartColumnIncreasing,
 };
 
 export function toolIcon(id: string): LucideIcon {

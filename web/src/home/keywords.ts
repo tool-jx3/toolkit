@@ -267,4 +267,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '共鳴 罪孽 七罪 憤怒 色慾 怠惰 暴食 憂鬱 傲慢 嫉妒 ego 資源 技能 牌堆 抽牌 邊獄巴士 limbus 大招 隊伍 resonance',
   'novel-book':
     '小說 同人誌 同人本 文庫本 直書 直排 縦書き 組版 排版 PDF 印刷 出血 入稿 注音 振假名 ルビ 目錄 版權頁 奥付 書眉 頁碼 自費出版 PNG',
+  'chart-maker':
+    '長條圖 直條圖 折線圖 圓餅圖 甜甜圈 雷達圖 面積圖 熱力圖 統計 數據 圖表動畫 bar chart race 票數 選舉 民調 新聞 簡報 儀表板 dashboard グラフ',
 };
