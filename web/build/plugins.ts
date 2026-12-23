@@ -1,7 +1,7 @@
 /**
  * 建置用的 Vite 外掛。
  *
- * - toolkitHtml：每個工具頁共用的 <head>（字型、配色、主題初始化）。
+ * - toolkitHtml：每個工具頁共用的 <head>（字型、配色、主題初始化、說明與分享預覽、分頁圖示）。
  * - collectNotices：記下實際打包進去的 npm 套件，用來產生 THIRD_PARTY_NOTICES.md。
  * - assembleSite：把 web/dist 整理成整個網站（index.html、tools/<id>/、next/<id>/、assets/build/、舊網址的轉址頁）。
  */
@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { getTool, outputDir, type ToolEntry } from '../src/registry.ts';
+import { metaFor } from './pageMeta.ts';
 import { RESCUE_INIT } from './rescueInit.ts';
 import { THEME_INIT } from './themeInit.ts';
 
@@ -43,6 +44,7 @@ export function toolkitHtml(): Plugin {
         const live = ctx.path === HOME_PAGE || (id ? getTool(id)?.status === 'live' : false);
         return [
           ...(live ? [] : [NO_INDEX]),
+          ...metaFor(ctx.path),
           { tag: 'meta', attrs: { name: 'color-scheme', content: 'dark light' }, injectTo: 'head' },
           { tag: 'script', children: THEME_INIT, injectTo: 'head' },
           { tag: 'script', children: RESCUE_INIT, injectTo: 'head' },

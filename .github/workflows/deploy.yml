@@ -1,7 +1,7 @@
 # 檢查、建置網站，main 有新 commit 時推到 gh-pages 分支（GitHub Pages 從 gh-pages 的根目錄發布）。
 #
 # - pull request 與 main：repo 的靜態檢查（npm test；含文件的工具表和 registry 一致）、web/ 的 lint、typecheck、
-#   單元測試、建置，以及開每一頁的 smoke（首頁與每一個工具頁沒有錯誤、標題與靈感來源和 registry 相同）。
+#   單元測試、建置、開每一頁的 smoke（首頁與每一個工具頁沒有錯誤、標題與靈感來源和 registry 相同），以及產生分享預覽圖。
 # - 只有 main：把建置好的 web/dist（整個網站）推到 gh-pages。gh-pages 是 orphan 分支，
 #   每次部署都是一個沒有歷史的新 commit（強制推送），repo 不會因為建置產物越長越大。
 #   要退回舊版：在 Actions 頁面對舊的 main commit 重新執行這個 workflow（Re-run all jobs）。
@@ -72,6 +72,11 @@ jobs:
       - name: 開每一頁的 smoke
         working-directory: web
         run: npm run smoke:pages
+
+      # 分享連結時的預覽圖（web/scripts/share-images.mjs）：拍每一頁，寫到 dist/assets/share/。圖不提交進 repo。
+      - name: 產生分享預覽圖
+        working-directory: web
+        run: npm run share-images
 
       - name: 推到 gh-pages
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

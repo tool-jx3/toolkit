@@ -26,7 +26,7 @@ describe('Stage：surface="desk"', () => {
   it('surface="plain" 和以前不給時相同：舞台區域鋪棋盤格、p-3，內容沒有陰影', () => {
     const { region, content } = renderStage({ surface: 'plain' });
     expect(region.className).toBe(
-      'relative flex max-h-[var(--stage-max-h,min(60dvh,560px))] min-h-64 w-full overflow-auto p-3 checker',
+      'relative flex max-h-[var(--stage-max-h,min(60dvh,560px))] min-h-64 w-full overflow-auto focus-visible:focus-ring p-3 checker',
     );
     expect(content.className).toBe('relative m-auto shrink-0');
     expect(content.hasAttribute('data-stage-sheet')).toBe(false);
@@ -62,7 +62,7 @@ describe('Stage：surface="desk"', () => {
     const region = screen.getByRole('region', { name: '預覽' });
     const content = screen.getByTestId('c').parentElement?.parentElement as HTMLElement;
     expect(region.className).toBe(
-      'relative flex max-h-[var(--stage-max-h,min(60dvh,560px))] min-h-64 w-full overflow-auto p-3 bg-surface-2',
+      'relative flex max-h-[var(--stage-max-h,min(60dvh,560px))] min-h-64 w-full overflow-auto focus-visible:focus-ring p-3 bg-surface-2',
     );
     expect(content.className).toBe('relative m-auto shrink-0 checker');
     expect(content.getAttribute('data-stage-background')).toBe('checker');

@@ -1,8 +1,8 @@
 # web/：TRPG Toolkit 新框架
 
 所有工具重寫後都放在這個 Vite＋React＋TypeScript 專案裡，共用同一套元件、核心模組與設計 token。
-整體計畫見 [`docs/refactor/PLAN.md`](../docs/refactor/PLAN.md)，元件與模組的用法見
-[`docs/refactor/DESIGN.md`](../docs/refactor/DESIGN.md) 第 4 節，實作流程見 [`docs/refactor/PROCESS.md`](../docs/refactor/PROCESS.md)。
+整體計畫見 [`docs/refactor/PLAN.md`](../docs/refactor/PLAN.md)，元件與模組的索引見
+[`docs/refactor/DESIGN.md`](../docs/refactor/DESIGN.md) 第 4 節（用法在 `docs/refactor/reference/`），實作流程見 [`docs/refactor/PROCESS.md`](../docs/refactor/PROCESS.md)。
 
 ## 需求
 
@@ -22,6 +22,7 @@ npm run e2e         # 先 build，再用 Playwright 測建置產物（http-serve
 npm run e2e:run -- tests/e2e/<檔名>.spec.ts   # 不重新 build；可以只跑某些檔案，或加 -g <測試名稱>
 npm run e2e:update  # 同上，並重產視覺回歸基準圖（tests/__screenshots__/）
 npm run smoke:pages # 開首頁、存檔與備份、每一個已上線的工具頁：沒有錯誤、標題與靈感來源和 registry 相同（先 build；CI 也跑）
+npm run share-images # 分享連結的預覽圖：拍每一頁，寫到 dist/assets/share/（先 build；CI 在部署前跑，不提交）
 npm run lint        # Biome（格式＋檢查）；npm run format 自動修正
 npm run typecheck   # tsc（瀏覽器端與 Node 端兩份設定）
 ```
@@ -46,7 +47,7 @@ npm run typecheck   # tsc（瀏覽器端與 Node 端兩份設定）
 頁面用相對路徑（`base: './'`）引用 `../../assets/build/…`，放在 GitHub Pages 的子路徑下也能運作。
 
 **建置產物不提交進 repo。** GitHub Actions（`.github/workflows/deploy.yml`）在 pull request 與 main 上跑 repo 的靜態檢查（含文件的
-工具表和 registry 一致）、lint、typecheck、單元測試、建置與開每一頁的 smoke（`npm run smoke:pages`，`scripts/page-smoke.mjs`）；
+工具表和 registry 一致）、lint、typecheck、單元測試、建置與開每一頁的 smoke（`npm run smoke:pages`，`scripts/page-smoke.mjs`）、產生分享預覽圖（`npm run share-images`）；
 main 有新 commit 時把 `web/dist/` 強制推到 `gh-pages` 分支（orphan，只有最新一次部署的一個 commit），
 GitHub Pages 從 `gh-pages` 的根目錄發布。端對端測試在本機跑（`npm run e2e`）。
 
@@ -93,13 +94,13 @@ web/
 7. 上線時文件用的欄位（README 的說明、授權、舊版的 commit）寫在 repo 的 `docs/tools.mjs`，在 repo 根目錄跑 `npm run sync-docs`
    產生 README、ATTRIBUTION 的工具表（PROCESS.md 第 5 節）；這些不放進 registry（registry 會打包進每一頁，`src/` 底下的檔案也會被 Tailwind 掃描）。
 
-缺少的元件先做成共用元件（`src/ui/` 或 `src/core/`），放進元件展示頁並登記在 DESIGN.md 第 4 節。
+缺少的元件先做成共用元件（`src/ui/` 或 `src/core/`），放進元件展示頁並登記在 `docs/refactor/reference/` 與 DESIGN.md 第 4 節的索引。
 
 ## 注意事項
 
 - **無塵室**：實作者不得開啟舊版工具（`tools/<id>/` 舊檔、`vendor/`、上游原作）的程式碼，只看規格與本框架（見 PROCESS.md）。
 - 所有程式相依都從 npm 打包，不從 CDN 載入 JS；只有 Google Fonts 的字型走 CDN。
-- 介面只有台灣繁體中文，用詞照 DESIGN.md 第 5 節；文字放在各工具的 `strings.ts`。
+- 介面只有台灣繁體中文，用詞照 `docs/refactor/reference/glossary.md`；文字放在各工具的 `strings.ts`。
 - 測試環境沒有設定系統語系時，Chromium 會把中文下載檔名換成「download」，所以 `playwright.config.ts` 讓瀏覽器以 `LANG=C.UTF-8` 啟動。
 - e2e 會把 Google Fonts 的請求換成空樣式（離線可跑、截圖穩定），所以截圖裡的中文是系統備用字型。
 - 視覺回歸基準圖與執行環境（字型、Chromium 版本）有關；換環境後先用 `npm run e2e:update` 重產再比對。

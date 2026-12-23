@@ -256,10 +256,12 @@ test.describe('6 版與新的輸入輸出', () => {
     await btn(dialog, '讀入貼上的內容').click();
     const title = page.getByText(`已讀入「${long}」`).first();
     await expect(title).toBeVisible();
-    const box = await title.evaluate((e) => {
+    const box = await title.evaluate(async (e) => {
+      const li = e.closest('li') as HTMLElement;
+      /* 等滑進來的動畫結束再量，不然量到的是還在畫面外的位置 */
+      await Promise.all(li.getAnimations().map((a) => a.finished));
       const range = document.createRange();
       range.selectNodeContents(e);
-      const li = e.closest('li') as HTMLElement;
       return { text: range.getBoundingClientRect().right, inner: li.clientWidth - li.scrollWidth };
     });
     expect(box.text).toBeLessThanOrEqual(320 - 16);

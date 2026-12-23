@@ -233,7 +233,7 @@ export const S = {
     string
   >,
   stateCard: (state: string, w: number, h: number) => `${state}（${w} × ${h} px）`,
-  stateDownload: (name: string) => `存成 PNG：${name}`,
+  stateDownload: (card: string, name: string) => `${card}，存成 PNG：${name}`,
 
   /* ---------- 匯出 ---------- */
   exportBar: '匯出：畫面大小與下載',

@@ -59,7 +59,7 @@ export function Chips({
               'rounded-full border outline-none transition-colors focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-50',
               size === 'sm' ? 'h-7 px-2.5 text-xs' : 'h-8 px-3 text-sm',
               on
-                ? 'border-accent bg-accent-soft text-accent'
+                ? 'border-accent bg-accent-soft text-accent-hover'
                 : 'border-border bg-surface-2 text-fg hover:border-border-strong hover:bg-surface-3',
             )}
           >

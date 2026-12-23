@@ -80,7 +80,7 @@ function FieldSection({
     <Section title={title} persistKey={persist(field)} actions={<ShowToggle field={field} />}>
       <div className="flex flex-col gap-3" data-field={field} data-shown={on ? '1' : '0'}>
         {on ? null : <p className="m-0 text-xs text-muted">{S.show.hiddenHint}</p>}
-        <div className={on ? 'flex flex-col gap-3' : 'flex flex-col gap-3 opacity-60'}>
+        <div className={on ? 'flex flex-col gap-3' : 'flex flex-col gap-3 opacity-90'}>
           {children}
         </div>
       </div>
@@ -162,7 +162,7 @@ function BasicSection() {
             { value: 'unset', label: S.profile.ageNone },
             ...AGE_CHOICES.map((a) => ({ value: a, label: OUT.age[a] })),
           ]}
-          className={showAge ? undefined : 'opacity-60'}
+          className={showAge ? undefined : 'opacity-90'}
         />
       </Field>
     </Section>

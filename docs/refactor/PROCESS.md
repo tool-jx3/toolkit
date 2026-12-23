@@ -70,10 +70,10 @@ ATTRIBUTION「本站重寫的工具」表的 commit 取回——理解功能、�
 
 ## 3. 實作守則
 
-- 只用 `web/src/ui` 的元件與 `web/src/core`、`web/src/ccfolia` 的模組；缺的先做成共用元件（放對位置、寫進 DESIGN.md），
+- 只用 `web/src/ui` 的元件與 `web/src/core`、`web/src/ccfolia` 的模組；缺的先做成共用元件（放對位置、寫進 `reference/` 與 DESIGN.md 的索引），
   工具專屬的才放在工具目錄。
 - 範本、範例文字、預設集、圖片素材全部自己做（繁中）。
-- 介面文字放在 `web/src/tools/<id>/strings.ts`，用詞照 DESIGN.md 的用詞表。
+- 介面文字放在 `web/src/tools/<id>/strings.ts`，用詞照 `reference/glossary.md`。
 - 頁尾只放「靈感來源：<名稱>」連結，不放原作者的其他標示。
 
 ## 4. 對等驗證
@@ -95,7 +95,7 @@ ATTRIBUTION「本站重寫的工具」表的 commit 取回——理解功能、�
 1. 規格的功能清單全部驗證通過（或差異已確認）。
 2. `web/` 的單元測試與該工具的 Playwright 測試通過；視覺回歸基準圖已更新；建置後開每一頁的 smoke（`npm run smoke:pages`）通過。
 3. `web/src/registry.ts` 把該工具改成「已上線」（名稱、一句話說明、群組、頁尾的靈感來源都只寫在這裡），建置後產物寫到 `tools/<id>/`；
-   刪除舊版檔案、字典、`vendor/` 原始碼、舊的 smoke 測試段落。首頁卡片從 registry 自動產生（圖示在 `web/src/home/icons.tsx`、搜尋的同義詞在 `web/src/home/keywords.ts`）；
+   刪除舊版檔案、字典、`vendor/` 原始碼、舊的 smoke 測試段落。首頁卡片從 registry 自動產生（圖示在 `web/src/home/icons.tsx`，也是瀏覽器分頁的圖示；搜尋的同義詞在 `web/src/home/keywords.ts`）；
    舊版拆成好幾個工具時（例如 trpg-lab），全部上線後把它從 `web/src/home/entries.ts` 的 `LEGACY` 移除。
 4. 文件才要的欄位寫在 `docs/tools.mjs`（以工具 id 對應，欄位見檔案開頭）：README 上半部的說明（`readme`）、README 與 ATTRIBUTION
    的靈感來源欄（`sources`、`attribution`，含原作的授權）、舊版所在的 `main` commit（`legacy`；刪除前最後一個含舊版的 commit。
@@ -107,7 +107,7 @@ ATTRIBUTION「本站重寫的工具」表的 commit 取回——理解功能、�
    ATTRIBUTION 的「本站重寫的工具（靈感來源）」表、PLAN.md 第 3 節的群組表照 registry 與資料檔重新產生（只改 `<!-- tools:…:begin/end -->` 之間；
    ATTRIBUTION 每個工具的說明段落等標記以外的段落照舊手寫）。根目錄的 `npm test`（CI 也跑）會跑 `--check`，忘了同步時失敗並印出差異。
    **ATTRIBUTION 每個工具的說明段落（「`<id>` 照新工具引入流程直接在新框架做：…」，原作的 commit、授權與沿用了什麼）仍要手寫**，
-   sync-docs 不產生也不檢查。sync-docs 要 Node 22.18 以上。PLAN.md 進度表打勾。
+   sync-docs 不產生也不檢查。sync-docs 要 Node 22.18 以上。進度記在 `archive/progress.md`。
 
 ## 6. 新工具引入流程（往後一律如此）
 

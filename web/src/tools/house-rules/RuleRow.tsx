@@ -225,16 +225,16 @@ function RowShell({
         onClick={onToggleVisible}
         className="[grid-area:eye]"
       />
-      <div className={cn('min-w-0 [grid-area:name]', !vis && 'opacity-45')}>{nameCell}</div>
+      <div className={cn('min-w-0 [grid-area:name]', !vis && 'opacity-90')}>{nameCell}</div>
       <div
         className={cn(
           'flex min-w-0 flex-wrap items-center gap-1.5 [grid-area:value]',
-          !vis && 'opacity-45 @max-lg:hidden',
+          !vis && 'opacity-90 @max-lg:hidden',
         )}
       >
         {valueCell}
       </div>
-      <div className={cn('min-w-0 [grid-area:note]', !vis && 'opacity-45 @max-lg:hidden')}>
+      <div className={cn('min-w-0 [grid-area:note]', !vis && 'opacity-90 @max-lg:hidden')}>
         {noteCell}
       </div>
       <div className="[grid-area:trash]">

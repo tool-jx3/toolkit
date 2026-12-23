@@ -19,7 +19,7 @@ export const S = {
     valueUp: '技能值：增加',
     valueDown: '技能值：減少',
     roll: '擲 1D100',
-    rollAria: '技能檢定：擲骰',
+    rollAria: '技能檢定：擲 1D100',
   },
 
   custom: {

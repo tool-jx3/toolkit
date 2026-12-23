@@ -487,10 +487,10 @@ test('打光、自動旋轉、重設鏡頭、鍵盤轉動鏡頭、背景', async
     .poll(async () => (await engine(page)).keyLight.intensity)
     .toBeCloseTo(1.2 * Math.PI, 5);
   expect((await engine(page)).ambient).toBeCloseTo(0.3 * Math.PI, 5);
-  await page.getByRole('button', { name: '打光回到預設值' }).click();
+  await page.getByRole('button', { name: '重設打光' }).click();
   await expect.poll(async () => (await engine(page)).keyLight.position).toEqual([200, 300, 200]);
   expect((await engine(page)).ambient).toBeCloseTo(0.6 * Math.PI, 5);
-  await expect(page.getByRole('button', { name: '打光回到預設值' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '重設打光' })).toBeDisabled();
 
   /* 自動旋轉 */
   await setNumber(page, '自動旋轉', 6);

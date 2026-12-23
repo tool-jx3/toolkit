@@ -20,7 +20,7 @@ describe('IconButton pressed', () => {
     const on = classesOf('按下');
     expect(on).toContain('bg-accent-soft');
     expect(on.filter((c) => /^bg-/.test(c))).toEqual(['bg-accent-soft']);
-    expect(on.filter((c) => /^text-(?!xs|sm|base)/.test(c))).toEqual(['text-accent']);
+    expect(on.filter((c) => /^text-(?!xs|sm|base)/.test(c))).toEqual(['text-accent-hover']);
     const off = classesOf('沒按下');
     expect(off).not.toContain('bg-accent-soft');
   });

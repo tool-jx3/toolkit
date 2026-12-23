@@ -187,7 +187,7 @@ export const S = {
     occupied: (names: string[]) => `${list(names)} 還在這個地點，先把人移開。`,
     title: '地點軌',
     add: '加一個地點',
-    edit: (n: number) => `編輯地點 ${n}`,
+    edit: (n: number, name: string) => `編輯地點 ${n}. ${name}`,
     dialogTitle: (n: number) => `地點 ${n}`,
     name: '名字',
     namePlaceholder: (n: number) => `空白＝地點 ${n}`,

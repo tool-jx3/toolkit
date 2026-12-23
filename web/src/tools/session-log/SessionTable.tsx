@@ -45,7 +45,7 @@ import {
 import { S } from './strings';
 
 const SYSTEM_PILL: Readonly<Record<string, string>> = {
-  coc7: 'bg-accent-soft text-accent',
+  coc7: 'bg-accent-soft text-accent-hover',
   coc6: 'bg-success-soft text-success',
   emoklore: 'bg-warning-soft text-warning',
   madamisu: 'bg-danger-soft text-danger',
@@ -53,7 +53,7 @@ const SYSTEM_PILL: Readonly<Record<string, string>> = {
 };
 
 const ROLE_PILL: Readonly<Record<string, string>> = {
-  pl: 'bg-accent-soft text-accent',
+  pl: 'bg-accent-soft text-accent-hover',
   gm: 'bg-warning-soft text-warning',
   other: 'bg-surface-3 text-muted',
 };

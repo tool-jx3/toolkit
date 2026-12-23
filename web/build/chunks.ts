@@ -580,11 +580,12 @@ const PRELOAD_POLYFILL = /modulepreload-polyfill/;
 
 /**
  * 區塊的合併（`build.rolldownOptions.output.codeSplitting.groups`）。只合第一次載入的模組（`$initial`），
- * 只有動態載入的照預設切。`pages`＝頁面數（首頁＋registry 的工具頁）；門檻是頁數的比例，工具增加時跟著變。
+ * 只有動態載入的照預設切。`pages`＝頁面數（首頁、存檔與備份＋registry 的工具頁）；門檻是頁數的比例，工具增加時跟著變。
  *
  * - preload：每個 HTML 都有的 modulepreload 補丁，自己一個檔。不放進 shared：不是工具介面的附加頁（vite.config.ts 的
  *   `EXTRA_PAGES`，例如給 OBS 開的直播畫面）只用到它，放在一起就會載入整個 shared 與介面的樣式（約 520 kB）。
- * - shared：每一頁都用的（React、Radix 的對話框與提示、按鈕、文字欄、主題、registry、樣式）。
+ * - shared：每一頁（最多缺一頁）都用的，再照是哪些頁分成幾個檔（entriesAware）：全部的頁都用的（React、文字欄、主題、
+ *   registry、樣式），以及首頁沒有用到的（Radix 的對話框與提示、按鈕、通知…）——首頁不必載入後者。
  * - icons-common、icons：lucide 圖示依用到的頁數分兩層（6 成以上、15% 以上）；用到的頁更少的照預設切。
  * - common：8 成以上的頁都用的小模組（10 kB 以下，例如外框、設定面板的控制項、自動儲存），連同它們用到的套件。
  *
@@ -595,7 +596,15 @@ export function pageChunkGroups(pages: number): Rolldown.CodeSplittingGroup[] {
   const share = (ratio: number) => Math.max(2, Math.ceil(pages * ratio));
   return [
     { name: 'preload', test: PRELOAD_POLYFILL, tags: ['$initial'], priority: 50 },
-    { name: 'shared', tags: ['$initial'], minShareCount: pages, priority: 40 },
+    {
+      name: 'shared',
+      tags: ['$initial'],
+      minShareCount: pages - 1,
+      priority: 40,
+      entriesAware: true,
+      /* 太小的一份併進最接近的；再大一點首頁就會連不需要的一起載（2026-12-23 量過） */
+      entriesAwareMergeThreshold: 12_000,
+    },
     {
       name: 'icons-common',
       test: LUCIDE_ICON,

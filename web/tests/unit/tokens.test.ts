@@ -106,7 +106,7 @@ describe('設計 token 對比度', () => {
     expect(light['surface-raised']).toBe(light.surface);
   });
 
-  it('按下的切換鈕（PRESSED_CLASS：淡主色底上的主色字）≥ 4.5:1，淡底疊在底色、面板、surface-2 上都是', () => {
+  it('按下的切換鈕（PRESSED_CLASS：淡主色底上的 accent-hover）≥ 4.5:1，淡底疊在底色、面板、surface-2 上都是；面板已經是淡主色底（選取中的一列）時也是', () => {
     /** rgb(r g b / a) 疊在不透明的底色上 */
     const over = (rgba: string, bg: string) => {
       const m = rgba.match(/rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)/);
@@ -124,7 +124,12 @@ describe('設計 token 對比度', () => {
     for (const theme of [dark, light]) {
       for (const bg of ['bg', 'surface', 'surface-2']) {
         expect(
-          contrastRatio(theme.accent, over(theme['accent-soft'], theme[bg])),
+          contrastRatio(theme['accent-hover'], over(theme['accent-soft'], theme[bg])),
+          bg,
+        ).toBeGreaterThanOrEqual(4.5);
+        const row = over(theme['accent-soft'], theme[bg]);
+        expect(
+          contrastRatio(theme['accent-hover'], over(theme['accent-soft'], row)),
           bg,
         ).toBeGreaterThanOrEqual(4.5);
       }

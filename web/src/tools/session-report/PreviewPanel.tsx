@@ -39,7 +39,11 @@ function StyleBar() {
           size="sm"
           variant="secondary"
           pressed={fontStyle === st.id}
-          icon={<span className="font-ui text-[15px] leading-none">{st.sample}</span>}
+          icon={
+            <span aria-hidden className="font-ui text-[15px] leading-none">
+              {st.sample}
+            </span>
+          }
           onClick={() => {
             /* F11：快速切換列先記一步復原（選單、快捷鍵不記） */
             preview.push();

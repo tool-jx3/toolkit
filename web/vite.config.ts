@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { bundleBudget, entrySideEffects, pageChunkGroups, scanEntries } from './build/chunks.ts';
 import { assembleSite, collectNotices, toolkitHtml } from './build/plugins.ts';
+import { homeIconsPlugin } from './build/toolIcons.ts';
 import { TOOLS } from './src/registry.ts';
 
 const webDir = path.dirname(fileURLToPath(import.meta.url));
@@ -28,11 +29,8 @@ const ENTRIES = scanEntries(srcDir);
  * - stream-pack 的 scene.html：OBS 瀏覽器來源開的直播畫面，只載入 `scene/` 的程式。
  */
 const EXTRA_PAGES = ['tools/stream-pack/scene.html'];
-/**
- * 頁面數：首頁＋每個工具一頁（區塊合併的門檻依這個比例算）。「存檔與備份」不算：算進去的話，
- * 首頁與工具頁都用、只有它沒用到的小模組就不會進 shared，首頁會為了它載入整個 common。
- */
-const PAGE_COUNT = TOOLS.length + 1;
+/** 頁面數：首頁、存檔與備份＋每個工具一頁（區塊合併的門檻依這個比例算） */
+const PAGE_COUNT = TOOLS.length + 2;
 
 export default defineConfig({
   root: srcDir,
@@ -45,6 +43,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    homeIconsPlugin(),
     toolkitHtml(),
     collectNotices(),
     assembleSite({
@@ -57,8 +56,8 @@ export default defineConfig({
     bundleBudget({
       entries: ENTRIES,
       homeEntry: path.join(srcDir, 'index.html'),
-      /* 2026-12：首頁 427 kB（入口標成沒有副作用以前是 800 kB）；工具的說明文字另外載（src/summaries.ts），不算在這裡 */
-      homeMaxBytes: 500_000,
+      /* 2026-12-23：首頁 278 kB（以前 485 kB：載了用不到的對話框與提示，圖示也各自一個檔）；工具的說明、同義詞與圖示另外載，不算在這裡 */
+      homeMaxBytes: 330_000,
       /* 2026-12：直播畫面 52 kB（OBS 每切一次場景就重新載入） */
       lightPages: EXTRA_PAGES.map((p) => ({ entry: path.join(srcDir, p), maxBytes: 80_000 })),
     }),
@@ -99,6 +98,10 @@ export default defineConfig({
       },
       treeshake: entrySideEffects(ENTRIES.marked),
       output: {
+        /* shared 分成幾份時，打包器把用到的每一頁都串進檔名（`shared~index~saves~…`）：只留第一段 */
+        chunkFileNames: (chunk) => `${ASSETS_DIR}/${chunk.name.split('~', 1)[0]}-[hash].js`,
+        assetFileNames: (asset) =>
+          `${ASSETS_DIR}/${(asset.names[0] ?? '').split('~', 1)[0]?.replace(/\.[^.]+$/, '') || 'asset'}-[hash][extname]`,
         /* 太碎的小區塊合起來（每一頁都用的、多數頁用的小模組、lucide 圖示） */
         codeSplitting: { groups: pageChunkGroups(PAGE_COUNT) },
       },
