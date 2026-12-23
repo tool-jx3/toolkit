@@ -385,6 +385,7 @@
 | `holo-card` | 角色閃卡 | [マメーオフィス／推しトレカメーカー](https://mamead.mameoffice.com/games/oshi-card)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
 | `spell-book` | 翻開的魔法書 | [りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
 | `cute-frame` | 可愛相框 | [Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（可商用、不可重新散布；只參考題材與尺寸，圖案都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `pose-doll` | 人物姿勢參考 | [ギア／ポージングデータベース](https://x.com/giaaibusi/status/2135676901196972492)（未授權；只參考功能，人偶、姿勢、道具與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -592,6 +593,8 @@
 `cute-frame`（可愛相框，2026-12-23，使用者貼了一則素材的貼文）：題材與尺寸參考 [Kawaii Deco LAB 的「かわいい透過PNGフレーム素材」](https://photorom.booth.pm/items/9172675)（[介紹的貼文](https://x.com/st_photo_02/status/2135261805089865993)；付費的 20 張透明相框，可以商用、不可重新散布，加工過的也不行）。只看過公開的示範圖，沒有購買，圖沒有收進本站，也沒有照著描；圖案、邊線、角落、範本與配色都是本站自己畫的，由程式照尺寸排出來。
 
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
+
+`pose-doll`（人物姿勢參考，2026-12-23，使用者貼了一則 X 貼文）：功能參考 ギア 的「ポージングデータベース」（[介紹的貼文](https://x.com/giaaibusi/status/2135676901196972492)，未授權，原站要密碼才進得去，沒有進去看）：同一個姿勢有人偶、深度圖、OpenPose 骨架和線稿四種圖，可以拿去換 AI 角色的姿勢。人偶的模型、每一個姿勢、道具、四種圖的畫法、提示詞和介面都是本站自己寫的，沒有用到原作的圖或文字。OpenPose 的 18 個點與顏色照公開的格式。
 
 `motion-layers`（動態圖形編排，2026-12-23，使用者貼了一則貼文的連結）：[Alex 的貼文](https://x.com/alexpursue/status/2135405099866522061)介紹 15 個動畫開源庫，本站參考這些庫做得到的事（圖層、關鍵影格、變形、描線、流動的光），做成不用寫程式的工具；程式、圖形與範例都是本站自己做的，沒有收進它們的程式或素材。例外是播放 Lottie 檔的 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT），從 npm 打包，授權全文在 `assets/build/THIRD_PARTY_NOTICES.md`。各庫的授權與參考了什麼列在 [docs/refactor/specs/motion-layers.md](docs/refactor/specs/motion-layers.md) 第 0 節。
 
