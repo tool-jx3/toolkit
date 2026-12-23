@@ -211,7 +211,7 @@ export function Board({
       {ghost && held ? (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rotate-3 opacity-90 shadow-lg"
+          className="pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rotate-3 opacity-90 shadow-2"
           style={{ left: ghost.x, top: ghost.y }}
         >
           <Tile

@@ -223,14 +223,14 @@ export function SlimPanel({ busy, onRun }: { busy: boolean; onRun: (download: bo
                     >
                       {shortName(r.name)}
                       {/* 窄畫面：大小接在檔名底下（兩個大小欄藏起來） */}
-                      <span className="mt-0.5 block font-sans whitespace-nowrap text-muted tabular-nums sm:hidden">
+                      <span className="mt-0.5 block font-ui whitespace-nowrap text-muted tabular-nums sm:hidden">
                         {S.slimSizes(formatBytes(r.before), formatBytes(r.after))}
                       </span>
                     </td>
                     <td className="px-2 py-1.5">
                       <span
                         className={cn(
-                          'inline-block rounded px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap',
+                          'inline-block rounded-sm px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap',
                           VERDICT_CLASS[r.verdict],
                         )}
                       >

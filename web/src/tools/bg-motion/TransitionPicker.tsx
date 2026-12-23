@@ -61,7 +61,7 @@ export function drawPickThumb(ctx: CanvasRenderingContext2D, kind: TransKind, t:
     ctx.drawImage(a, 0, 0, w, h);
     ctx.fillStyle = 'rgba(255,255,255,0.7)';
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#7b5ea7';
+    ctx.fillStyle = '#1d5796';
     ctx.font = `bold ${Math.round(h * 0.6)}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

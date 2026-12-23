@@ -1252,7 +1252,7 @@ export function App() {
             gesture={tool.gesture}
           />
           <p className="m-0 text-xs text-muted">
-            暫停時可以在預覽上拖曳圖層。時間表的綠色是登場、黃色是退場、紫色是中途變化。
+            暫停時可以在預覽上拖曳圖層。時間表的綠色是登場、黃色是退場、藍色是中途變化。
           </p>
         </div>
       }

@@ -356,7 +356,7 @@ function GmTab({ r }: { r: Result }) {
         }
       >
         <p
-          className="m-0 max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-md bg-sunken p-3 font-mono text-sm"
+          className="m-0 max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-md bg-surface-2 p-3 font-mono text-sm"
           data-testid="cipher-text"
         >
           {r.e.text}
