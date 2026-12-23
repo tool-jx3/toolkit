@@ -843,6 +843,8 @@ const model = useModelCache(ANIME_SEG_MODEL);
 | `DocImage`、`docAssets(tool, store, ids)`、`useAssetCleanup`、`asImageRef`（`@/ui/DocImage`，2026-12-23） | `assets`、`value`、`onChange`、`maxSide?` | 文件裡的一張圖：存進圖片庫、專案檔帶著走、不用的清掉。`docAssets` 的結果直接展開給 `DocToolShell`。 |
 | `SecretFields`（`@/ui/SecretFields`，2026-12-23） | `tool`、`fields`、`assets`、`testId?`；文件裡要有 `Secret` 的欄位（`@/core/vector/secret`） | 「藏什麼」的欄位：字、54 種圖案或自己的圖（stereogram、overlay-cipher）。 |
 | `PictureHandles`（`@/ui/PictureHandles`，2026-12-23） | 放在 `PictureStage` 裡面；每個東西的位置與大小、選取、移動 | 在向量圖上拖曳擺位置，也能用方向鍵（按住 Shift 走大步）；拖曳中只算一步復原（light-reveal、treasure-map）。 |
+| `PictureToolShell`（`@/ui/PictureToolShell`，2026-12-23） | `tool`、`id`（testId 的開頭）、`tabs`、`views`（一種預覽一筆：`label`、`picture()`、`overlay?`）、`play?`（玩家的 HTML：`config`、`css`、`mount`、`build`）、`bundle?`、`output?`、`below?` | 「左邊設定、右邊一張或幾張向量圖」的整頁：預覽的切換、試玩、四種圖檔、ZIP、玩家 HTML 的下載都接好。**新的這類工具先用它**，不要自己排 `DocToolShell`。 |
+| `AudioExport`（`@/ui/AudioExport`，2026-12-23） | `current`（名稱與 `build()`）、`bundle?`、`disabled?`、`testId` | 下載 MP3／WAV，或整組 ZIP（melody-puzzle、sound-board）。 |
 | `usePictureFonts`（`@/ui/usePictureFonts`，2026-12-23） | 字型清單與要用到的字 | 圖裡用網路字型（手寫字）時先載入，載好再重畫。 |
 
 ### 4.2 模組（`web/src/core/`、`web/src/ccfolia/`）
@@ -868,6 +870,9 @@ const model = useModelCache(ANIME_SEG_MODEL);
 | `@/core/vector/secret`（2026-12-23） | `SECRET_KINDS`、`Secret`、`normalizeSecret`、`secretLines`、`secretPicture`、`pictureDark(pic)`（每個像素多黑）、`pixelsCanvas` | 把字、圖案、圖片變成一張黑白的圖再讀成數字，給「藏東西」的工具用。 |
 | `@/core/weighted`（2026-12-23） | `parseWeighted(source, max?)`、`totalWeight`、`pickWeighted(list, at)` | 一行一個、後面寫「*3」就有三倍機會的清單（spin-wheel、solo-oracle）；寫 0 就抽不到。 |
 | `@/core/interactive/playerCss`（2026-12-23） | `playerCss(selector, { max? })` | 玩家 HTML 共用的樣式（`pz-` 開頭的類別：標題、說明、按鈕、狀態列），各工具再加自己的。 |
+| `@/core/interactive/playerKit`（2026-12-23） | `playerKit(root, { title, accent, labels })` → `make`、`button`、`say`、`live`、`later`、`fresh`、`cover`、`countdown`；`withKit(mount)` | 玩家 HTML 的互動程式共用的小工具：開始與結束的畫面、按鈕、倒數。匯出時放進 `libs: { kit: playerKit }`；裡面不能用函式外面的東西。 |
+| `@/core/vector/paper`（2026-12-23） | `paperSheet`、`raggedEdge`、`verticalBlock`、`squareSeal`、`roundSeal`、`signature`、`fingerprint`、`handprint`、`mistyPhoto` | 紙類道具共用的形狀：舊紙與破邊、直書、關防與圓章、手寫簽名、指印、霧裡的風景照（certificate、medical-file、calendar-prop、book-cover…）。 |
+| `@/core/civilDate`（2026-12-23） | `weekday`、`daysIn`、`monthGrid`、`lunar`、`lunarCell`、`yearText`、`han` | 西曆 1850～2099 年的星期、農曆（瀏覽器內建的曆法）、民國與日本年號（calendar-prop、sky-almanac）。架空的曆法是 `world-calendar`。 |
 | `@/core/coc`（機率，2026-12-23） | `levelOdds(skill, bonus)` → 每種成功程度的機率、`successOdds(levels)` | 把每一種骰面都算一遍。骰子機率、日誌擲骰統計共用。 |
 | `@/core/vector/emblems`（2026-12-22） | `EMBLEM_IDS`（54 個）、`emblemName(id)`、`EMBLEM_GROUPS`、`emblemOptions()`、`emblem(id, x, y, size, { fill, outline?, line? })`、`emblemShapes(id, paint)` | 本站畫的單色紋樣：動物、器物、植物、天象、符號、幾何。印章、紋章、密碼鎖、頻譜謎題共用。 |
 | `@/core/interactive`（`mountedHtml`，2026-12-22） | `mountedHtml({ name, prefix, title, page?, css, mount, config, libs? })` → `{ standalone, snippet }` | 把 `mount(root, config, libs)` 用 `toString()` 放進玩家的單一 HTML。`mount` 與 `libs` 裡的函式不可以用到外面的東西。 |
@@ -1283,6 +1288,24 @@ loading-maker 預設（透明）、不透明背景＋預設的結尾動作（最
 | 單人神諭（solo-oracle 2026-12-23 登記）：神諭、可能性、但是、而且、轉折、緊張程度、第幾幕、靈感詞、還沒解決的事 | Oracle、Chaos Factor、GM 模擬器 |
 | 六角花隨機表（hex-flower 2026-12-23 登記）：六角花、走一步、走出邊緣、從對面回來、留在原地、現在的位置 | Hex Flower、六邊形、節點 |
 | 隊伍背包（party-bag 2026-12-23 登記）：公用袋、誰拿著、背得動多重、公費、平分、找錢、分掉 | インベントリ、負重上限、共有財産 |
+| 滑塊機關（slide-puzzle 2026-12-23 登記）：塊、關鍵那一塊、出口、滑、最少步數、不會動的柱子、退一步 | Rush Hour、sliding block、車車華容道 |
+| 石板機關（tile-lights 2026-12-23 登記）：石板、亮、暗、連動、缺格、目標、最少按幾次 | Lights Out、點燈遊戲 |
+| 旋律謎題（melody-puzzle 2026-12-23 登記）：旋律、簡譜、五線譜、符號譜、對照表、彈對、從頭彈 | MIDI、音階、ドレミ |
+| 棋局道具（board-game 2026-12-23 登記）：盤面、擺棋、走法、玩家、對手、打入、升變、殘局、記號 | 局面エディタ、Puzzle Mode |
+| 秘匿信封（secret-letter 2026-12-23 登記）：信、密碼、拆開、封蠟、密碼表、挑自己的信、只輸入密碼 | 秘匿 HO、パスワード、暗盤（寫「祕密」） |
+| 天平謎題（balance-puzzle 2026-12-23 登記）：枚、假的那一枚、左盤、右盤、秤、秤法、不能靠運氣 | 偽コイン問題、最壞情況（寫不能靠運氣） |
+| 證書與契約（certificate 2026-12-23 登記）：獎狀、契約、關防、簽名、指印、手印、花邊、摺痕 | Certificate、賞状 |
+| 醫療與驗屍文件（medical-file 2026-12-23 登記）：病歷、驗屍報告、傷痕、人體圖、大章、檢驗報告、藥袋 | カルテ、Autopsy |
+| 網頁道具（browser-page 2026-12-23 登記）：網頁、搜尋結果、瀏覽紀錄、條目、分頁、網址 | ブラウザ、Mockup |
+| 告示牌（notice-sign 2026-12-23 登記）：牌子、大字、圖示、彈孔、噴漆、歪幾度 | 標識、サイン |
+| 日曆道具（calendar-prop 2026-12-23 登記）：月曆、日曆紙、記號、圈起來、劃掉、宜、忌、農曆 | カレンダー、日めくり |
+| 書封製作（book-cover 2026-12-23 登記）：書封、書脊、封底、書腰、整張展開、立體 | ブックカバー、Mockup |
+| 音效板（sound-board 2026-12-23 登記）：音效、格、按鍵、全部停止、重複到再按一次 | ポン出し、SE、Soundboard |
+| 天氣粒子（weather-overlay 2026-12-23 登記）：天氣、多寡、風、一輪、透明、換一種排法 | パーティクル、エフェクト、FPS |
+| 污漬與破損（stain-maker 2026-12-23 登記）：污漬、破損、程度、換一個形狀、六種變化、蓋在圖上 | シミ、Splatter、血糊 |
+| 那一天的天空（sky-almanac 2026-12-23 登記）：這一天、整個月、月相、亮幾成、天黑、下一個滿月、地平線 | 薄明、Civil twilight、方位角（寫方向） |
+| NPC 速寫（npc-sketch 2026-12-23 登記）：抽一個人、留著、放開、留下來、想要、瞞著、第一句話 | ランダムNPC、Lock |
+| 範圍與狀態標記（area-marker 2026-12-23 登記）：範圍、半徑、張開的角度、起點、算到的格子、狀態標記、圓牌、小旗、外圈 | AoE、テンプレート、Buff |
 
 標點用全形；英文與數字前後加半形空白。
 
