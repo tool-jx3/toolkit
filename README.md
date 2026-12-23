@@ -210,6 +210,7 @@
 | [斷面圖產生器](https://tool-jx3.github.io/toolkit/tools/cross-section/) | 把建築或列車從側面切開畫成斷面圖：建築地上與地下最多 12 層（隔間與 13 種用途、電梯與樓梯等縱向通道），列車最多 10 節（機關車與 8 種車廂、兩段折返、車頂的路線與床下的祕密空間），36 種側面的設備，6 種圖面樣式、白天／夜雨／停電／事件後與淹水，GM 用與 PL 用（祕密區域偽裝），匯出可以對齊 VTT 格子的 PNG，或 CCFOLIA 房間 ZIP（每個區域的遮罩、切入、KP 準備包） |
 | [JIZURA 字面](https://tool-jx3.github.io/toolkit/tools/jizura/) | 貼上歌詞、點按拍點，自動排出文字 PV（歌詞動態影片）：一鍵換方案，版面、登場、特效等可以逐段替換，匯出 MP4、綠幕、黑幕或 PNG 序列（連到原作者網站的官方繁中版） |
 | [奇幻世界地圖產生器](https://azgaar.github.io/Fantasy-Map-Generator/) | 一鍵產生整片大陸的奇幻世界地圖：地形、氣候、河流、國家、城鎮、文化、宗教與道路都能逐項編輯，匯出 PNG、SVG 或存成地圖檔（連到 Azgaar 的 Fantasy Map Generator 原站，英文介面） |
+| [像素動畫素材庫](https://goemon-labs.github.io/pixel-grove/) | 四千種會動的像素圖：人物、魔物、動物、道具、特效、場景、遊戲介面等，每一種有五種畫風，可以存成透明的 PNG、GIF、SVG 或精靈圖，圖是 CC0、可以商用（連到 [goemon-labs/pixel-grove](https://github.com/goemon-labs/pixel-grove) 的原站，日文與英文介面） |
 | [2.5D 動態立繪](https://tool-jx3.github.io/toolkit/tools/anime-rig/) | 拖進分好部件的 PSD 就自動綁定、當場動起來：眨眼、嘴型、頭髮物理（直接接受 [see-through](https://github.com/shitagaki-lab/see-through) 從單張插圖拆出來的 PSD，連深度 PSD 一起給時轉頭更立體），可以用攝影機（臉部追蹤，模型第一次使用時下載約 3.8 MB）或麥克風帶動，匯出透明 PNG 或影片 |
 | [CoC 劇本排版工具](https://tool-jx3.github.io/toolkit/tools/coc-typesetter/) | 把克蘇魯神話 TRPG 劇本貼進來，排成書本般的紙面：章節自動編號、自動目錄，描述、檢定、KP 資訊、理智檢定各有樣式，印成 A5／B5／A4 的 PDF |
 | [輕量轉場 APNG 產生器](https://tool-jx3.github.io/toolkit/tools/apng-wipe/) | 做出 15×15 px 起跳、只有幾 KB 的透明轉場動畫：淡入淡出或 8 個方向的抹除，可選顏色、秒數、播一次或循環 |

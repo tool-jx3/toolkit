@@ -697,6 +697,12 @@
 規模太大、而且原站持續更新，合輯不收副本也不重寫：2026-10-29 起首頁的「其他網站」直接連到
 `https://azgaar.github.io/Fantasy-Map-Generator/`（原站只有英文介面）。
 
+## pixel-grove：像素動畫素材庫（連到原站）
+
+[goemon-labs/pixel-grove](https://github.com/goemon-labs/pixel-grove)（CC0 1.0，[@Goemon_Tokyo](https://x.com/Goemon_Tokyo)）有四千種會動的像素圖，
+每一種五種畫風，原站可以搜尋（日文、英文）並存成 PNG、GIF、SVG、精靈圖。全部收進來要一百多 MB，會讓 repo 大一倍以上，所以合輯不收圖檔：
+2026-12-23 起首頁的「其他網站」直接連到 `https://goemon-labs.github.io/pixel-grove/`。
+
 ## text-fx：文字演出產生器（無塵室開發）
 
 `text-fx` 不是收錄的工具，程式是本 repo 自己寫的（MIT，見根目錄 [LICENSE](LICENSE)；原本是獨立的單頁程式，已移植到新框架 `web/`，
