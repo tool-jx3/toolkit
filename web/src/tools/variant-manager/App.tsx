@@ -35,6 +35,7 @@ import {
   useConfirm,
   useToast,
 } from '@/ui';
+import { AlignSection } from './AlignDialog';
 import {
   autoMainName,
   chatPalette,
@@ -71,6 +72,8 @@ interface Item {
   key: string;
   /** 差分名（使用者輸入的原樣） */
   variant: string;
+  /** 裁切前的檔案（裁過才有） */
+  before?: File;
 }
 
 interface Status {
@@ -385,6 +388,27 @@ export function App() {
     setStatus({ tone: 'info', text: on ? S.status.numberedOn : S.status.numberedOff });
   };
 
+  /* ---------- 裁成同一個位置 ---------- */
+
+  const swapFile = (it: Item, file: File, before?: File): Item => {
+    URL.revokeObjectURL(it.url);
+    return { ...it, file, url: URL.createObjectURL(file), before };
+  };
+  /** 裁好的圖換進清單（差分名、順序、判斷重複的鍵不變） */
+  const applyCrops = (files: ReadonlyMap<string, File>) => {
+    commitItems(
+      itemsRef.current.map((it) => {
+        const file = files.get(it.id);
+        return file ? swapFile(it, file, it.before ?? it.file) : it;
+      }),
+    );
+    setStatus({ tone: 'success', text: S.align.applied(files.size) });
+  };
+  const undoCrops = () => {
+    commitItems(itemsRef.current.map((it) => (it.before ? swapFile(it, it.before) : it)));
+    setStatus({ tone: 'info', text: S.align.undone });
+  };
+
   /* ---------- 匯出、複製、重設 ---------- */
 
   const exportZip = async () => {
@@ -580,6 +604,11 @@ export function App() {
           ))}
         </datalist>
       </Section>
+      <AlignSection
+        items={items}
+        onApply={applyCrops}
+        onUndo={items.some((it) => it.before) ? undoCrops : undefined}
+      />
       <Section title={S.sectionNaming} fixed>
         <Field label={S.mainName} hint={S.mainHint}>
           <TextInput

@@ -1,5 +1,5 @@
 /**
- * 直播畫面包：排版掃描。九種樣子 × 幾組極端的文字 × 四個畫面，量每一塊的位置：
+ * 直播畫面包：排版掃描。十種樣子 × 幾組極端的文字 × 四個畫面，量每一塊的位置：
  * 不超出畫面、互不重疊、字不超出自己的那一塊、每段字至少看得到開頭；標題先縮小、縮到下限才截斷。
  * 改了樣式、字級或版面之後跑這一支。字型擋掉（用電腦上的備用字型）：版面是量出來的，不靠某一套字型的寬度。
  */
@@ -166,7 +166,7 @@ function scan(page: Page, hash: string): Promise<string[]> {
   }, hash);
 }
 
-test('排版掃描：九種樣子 × 極端的文字，不出界、不重疊', async ({ browser }) => {
+test('排版掃描：十種樣子 × 極端的文字，不出界、不重疊', async ({ browser }) => {
   test.setTimeout(120_000);
   const ctx = await browser.newContext({
     viewport: { width: 1920, height: 1080 },
