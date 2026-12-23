@@ -1,4 +1,5 @@
 /** 匯出：每個元素各一張、每位角色各一張卡、六種判定、CCFOLIA 房間 ZIP */
+import { type CutinFile, type CutinFormat, fitCutin } from '@/ccfolia/cutins';
 import {
   type CcfoliaScene,
   createEffect,
@@ -9,7 +10,7 @@ import {
   newRoomEntityId,
 } from '@/ccfolia/room';
 import { buildRoomZip, checkRoomZip, packRoomImage, type RoomImageFile } from '@/ccfolia/roomZip';
-import { CCFOLIA_IMAGE_MAX_BYTES, EXPORT_TARGETS } from '@/ccfolia/targets';
+import { CCFOLIA_IMAGE_MAX_BYTES } from '@/ccfolia/targets';
 import { supportsWebpEncoding } from '@/core/encode';
 import { safeFileName, zipFiles } from '@/core/files';
 import {
@@ -183,7 +184,6 @@ export async function castZip(
 
 /* ---------- 判定 cut-in ---------- */
 
-export type CutinFormat = 'webp' | 'apng' | 'gif';
 /** 超過 CCFOLIA 的 1 MB 時依序再試的大小與影格率 */
 const TRIES = [
   { scale: 0.5, fps: 15 },
@@ -191,50 +191,19 @@ const TRIES = [
   { scale: 0.4, fps: 10 },
   { scale: 0.3, fps: 10 },
 ] as const;
-export const CUTIN_MAX = EXPORT_TARGETS['ccfolia-cutin'].maxBytes;
-export interface CutinFile {
-  title: string;
-  blob: Blob;
-  ext: string;
-  width: number;
-  height: number;
-  fits: boolean;
-}
-export async function cutinFile(
+export const cutinFile = (
   d: SetDoc,
   bitmaps: Bitmaps,
   i: number,
   format: CutinFormat,
   p: Progress = {},
-): Promise<CutinFile> {
-  const clip = boardClip({ ...d, verdict: i }, bitmaps, { board: 'cutin' });
-  const title = d.verdicts[i]!.title || `判定 ${i + 1}`;
-  let best: CutinFile | null = null;
-  for (const t of TRIES) {
-    const r = await exportAnimation(clipSource(clip), {
-      format,
-      fps: t.fps,
-      scale: t.scale,
-      plays: 1,
-      ...(format === 'apng' ? { colors: 256 } : {}),
-      webpQuality: 0.82,
-      fileName: safeFileName(title),
-      signal: p.signal,
-      onProgress: p.onProgress,
-    });
-    const file = {
-      title,
-      blob: r.blob,
-      ext: format === 'apng' ? 'png' : format,
-      width: r.width,
-      height: r.height,
-      fits: r.blob.size <= CUTIN_MAX,
-    };
-    if (!best || file.blob.size < best.blob.size) best = file;
-    if (file.fits) break;
-  }
-  return best!;
-}
+): Promise<CutinFile> =>
+  fitCutin(clipSource(boardClip({ ...d, verdict: i }, bitmaps, { board: 'cutin' })), {
+    title: d.verdicts[i]!.title || `判定 ${i + 1}`,
+    format,
+    tries: TRIES,
+    ...p,
+  });
 export async function cutinFiles(
   d: SetDoc,
   bitmaps: Bitmaps,
@@ -257,17 +226,6 @@ export async function cutinFiles(
   }
   return out;
 }
-export async function cutinZip(files: readonly CutinFile[]): Promise<Uint8Array> {
-  const entries = [];
-  for (const [i, f] of files.entries())
-    entries.push({
-      name: `${i + 1}-${safeFileName(f.title)}.${f.ext}`,
-      data: await bytesOf(f.blob),
-      level: 0 as const,
-    });
-  return zipFiles(entries);
-}
-
 /* ---------- CCFOLIA 房間 ---------- */
 
 /** 1 格＝24 px：1920 × 1080 是 80 × 45 格，橫長的 2592 × 1080 是 108 × 45 格 */
