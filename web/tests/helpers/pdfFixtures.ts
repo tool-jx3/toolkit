@@ -454,3 +454,85 @@ export async function cjkPdf(embedded: boolean) {
   page.node.set(PDFName.of('Contents'), content);
   return doc.save({ useObjectStreams: false });
 }
+
+export interface PlacedText {
+  text: string;
+  /** 左端與基線（pt，左上角是原點） */
+  x: number;
+  y: number;
+  size?: number;
+}
+
+/**
+ * 每一行放在指定位置的 PDF（一個字寬＝字高，英數也是），用來測閱讀順序：字型沒有內嵌，CMap 是 UniCNS-UCS2-H，
+ * 取出的文字和給的一樣；頁面上的字由瀏覽器的字型代畫。
+ */
+export async function placedTextPdf(
+  pages: readonly (readonly PlacedText[])[],
+  [width, height] = [420, 595],
+): Promise<Uint8Array> {
+  const doc = await PDFDocument.create({ updateMetadata: false });
+  const ctx = doc.context;
+  const font = ctx.register(
+    ctx.obj({
+      Type: 'Font',
+      Subtype: 'Type0',
+      BaseFont: 'MSung-Light',
+      Encoding: 'UniCNS-UCS2-H',
+      DescendantFonts: [
+        ctx.obj({
+          Type: 'Font',
+          Subtype: 'CIDFontType0',
+          BaseFont: 'MSung-Light',
+          CIDSystemInfo: {
+            Registry: PDFString.of('Adobe'),
+            Ordering: PDFString.of('CNS1'),
+            Supplement: 0,
+          },
+          DW: 1000,
+          FontDescriptor: ctx.register(
+            ctx.obj({ Type: 'FontDescriptor', FontName: 'MSung-Light', Flags: 4 }),
+          ),
+        }),
+      ],
+    }),
+  );
+  const hex = (text: string) =>
+    [...text].map((c) => c.charCodeAt(0).toString(16).padStart(4, '0')).join('');
+  for (const lines of pages) {
+    const page = doc.addPage([width, height]);
+    page.node.setFontDictionary(PDFName.of('F1'), font);
+    const ops = lines.map(
+      ({ text, x, y, size = 10 }) =>
+        `BT /F1 ${size} Tf 1 0 0 1 ${x} ${height - y} Tm <${hex(text)}> Tj ET`,
+    );
+    page.node.set(
+      PDFName.of('Contents'),
+      ctx.register(ctx.stream(new TextEncoder().encode(ops.join('\n')))),
+    );
+  }
+  return doc.save({ useObjectStreams: false });
+}
+
+/** 兩欄的劇本：第 1 頁封面，之後每頁頁首、橫跨兩欄的章名、左右兩欄、頁碼。最後一段接到下一欄 */
+export function columnPages(chapters = 2): PlacedText[][] {
+  const column = (tag: string, x: number, from: number): PlacedText[] =>
+    [
+      `　${tag}第一段寫滿整行的文字喔喔`,
+      `接著第二行才結束。`,
+      `　${tag}第二段一樣寫滿整行的字喔`,
+      `到這裡還是同一段的內容文字喔`,
+      `結束。`,
+      `　${tag}最後一段沒有在這裡結束哦`,
+    ].map((text, i) => ({ text, x, y: from + i * 16 }));
+  const cover: PlacedText[] = [{ text: '洋館的鋼琴聲', x: 120, y: 260, size: 28 }];
+  const pages = Array.from({ length: chapters }, (_, i) => [
+    { text: '洋館的鋼琴聲', x: 180, y: 20, size: 7 },
+    { text: `第${i + 1}章　每個人都聽得到的那個聲音`, x: 90, y: 70, size: 14 },
+    ...column('左', 40, 110),
+    { text: '這一行接在左欄的後面喔。', x: 225, y: 110 },
+    ...column('右', 225, 126),
+    { text: `${i + 2}`, x: 206, y: 580, size: 8 },
+  ]);
+  return [cover, ...pages];
+}

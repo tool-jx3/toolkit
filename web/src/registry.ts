@@ -681,6 +681,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('mrflamingchad67/qcompress'),
   },
   {
+    id: 'pdf-reader',
+    name: 'PDF 分欄閱讀器',
+    group: 'G6',
+    status: 'live',
+    inspiration: github('shiki365/pdf-column-reader'),
+  },
+  {
     id: 'npc-names',
     name: 'NPC 名字產生器',
     group: 'G9',
