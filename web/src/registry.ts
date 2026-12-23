@@ -1696,6 +1696,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'cursor-maker',
+    name: '滑鼠游標產生器',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'morae（@moraenise）的像素滑鼠游標',
+      url: 'https://x.com/moraenise/status/2135705396212084882',
+    },
+  },
+  {
     id: 'chibi-sticker',
     name: 'Q 版貼圖',
     group: 'G3',
