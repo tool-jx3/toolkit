@@ -592,9 +592,7 @@ export function Desk({
         />
         {blank && (
           <p className="pointer-events-none absolute inset-x-0 bottom-4 m-0 text-center text-sm">
-            <span className="rounded-full bg-surface px-4 py-1.5 text-fg shadow-md">
-              點信紙開始打字
-            </span>
+            <span className="rounded-full bg-surface px-4 py-1.5 text-fg">點信紙開始打字</span>
           </p>
         )}
       </div>
