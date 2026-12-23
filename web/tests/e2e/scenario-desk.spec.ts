@@ -78,7 +78,7 @@ test('主持模式：不能改內文，按一下複製並打勾，進度跟著�
   await button(page, '主持模式').click();
   await expect(body(page)).toHaveAttribute('contenteditable', 'false');
   await button(page, '複製「月台」').click();
-  await expect(page.getByText('已複製，到聊天欄貼上')).toBeVisible();
+  await expect(page.getByText('已複製，到聊天欄貼上', { exact: true })).toBeVisible();
   expect(await clip(page)).toBe(
     '月台上只剩一盞燈還亮著。\n纜車停在軌道邊，門開著，車廂裡的座椅鋪著褪色（ㄊㄨㄟˋ ㄙㄜˋ）的紅色絨布。',
   );
@@ -134,7 +134,7 @@ test('Discord：設定 Webhook、測試、用說話者的名字送出；失敗�
   await expect(button(page, '複製「車掌的制服」')).toBeVisible();
   await expect(button(page, '把「車掌的制服」送到 Discord')).toHaveCount(0);
   await button(page, '把「招呼」送到 Discord').click();
-  await expect(page.getByText('已送到 Discord')).toBeVisible();
+  await expect(page.getByText('已送到 Discord', { exact: true })).toBeVisible();
   expect(got[1]).toEqual({
     content: '「末班車要開了。各位，請往裡面坐。」',
     username: '車掌・何敏',
@@ -142,7 +142,7 @@ test('Discord：設定 Webhook、測試、用說話者的名字送出；失敗�
   });
   status = 404;
   await button(page, '把「月台」送到 Discord').click();
-  await expect(page.getByText(/這個 Webhook 已經失效/)).toBeVisible();
+  await expect(page.getByText(/^這個 Webhook 已經失效/)).toBeVisible();
   await expect(row(page, '山下的車站')).toContainText('1/3');
 
   await fresh(page);
@@ -304,7 +304,7 @@ test('匯出：CCFOLIA 劇本文字、網頁（給玩家的版本）、複製給
   await view.close();
 
   await d.getByRole('button', { name: '複製給劇本排版台' }).click();
-  await expect(page.getByText('已複製，到劇本排版台貼上')).toBeVisible();
+  await expect(page.getByText('已複製，到劇本排版台貼上', { exact: true })).toBeVisible();
   expect(await clip(page)).toContain(':::dialog[車掌・何敏]');
   expect(errors).toEqual([]);
 });
@@ -720,7 +720,7 @@ test('小視窗：只有這一頁的卡片，換頁、複製都和主畫面同�
   await expect(mini.getByRole('heading', { name: '山下的車站' })).toBeVisible();
   await expect(mini.getByRole('listitem')).toHaveCount(3);
   await mini.getByRole('button', { name: '複製「招呼」' }).click();
-  await expect(mini.getByText('已複製，到聊天欄貼上')).toBeVisible();
+  await expect(mini.getByText('已複製，到聊天欄貼上', { exact: true })).toBeVisible();
   await expect(row(page, '山下的車站')).toContainText('1/3');
   await mini.getByRole('button', { name: '下一頁' }).click();
   await expect(current(page)).toContainText('車廂裡');

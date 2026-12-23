@@ -108,7 +108,7 @@ export async function postDiscord(hook: string, m: DiscordMessage): Promise<void
 
 export const SEND_ERRORS: Record<SendFailure, string> = {
   network: '連不到 Discord，請確認網路後再試一次。',
-  gone: '這個 Webhook 已經失效或被刪除，請到「說話者與送出」換一個。',
+  gone: '這個 Webhook 已經失效或被刪除，請到「劇本設定」的「送出的地方」換一個。',
   busy: 'Discord 說送得太快了，等幾秒再試。',
   refused: 'Discord 沒有收下這一則。',
 };

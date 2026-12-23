@@ -187,7 +187,7 @@ function Find({ onClose }: { onClose: () => void }) {
                   onClick={() => go(h)}
                 >
                   {h.around[0]}
-                  <mark className="rounded-xs bg-warning text-warning-contrast">{h.around[1]}</mark>
+                  <mark className="rounded-sm bg-warning text-warning-contrast">{h.around[1]}</mark>
                   {h.around[2]}
                 </button>
               </li>
