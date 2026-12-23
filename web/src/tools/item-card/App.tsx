@@ -1,4 +1,5 @@
 /** 道具與怪物卡：做一疊卡片，印成 A4 或一張一張的圖。規格：docs/refactor/specs/item-card.md */
+
 import { ClipboardPaste } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
@@ -9,6 +10,7 @@ import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PicturePdfButton } from '@/ui/PicturePdf';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { backPicture, cardPicture, type Images, overviewPicture, printPages } from './art';
 import {
   assets,
@@ -176,7 +178,7 @@ function DeckTab({ kind }: { kind: Kind }) {
   );
 }
 export function App() {
-  const d: CardDoc = useDeferredValue(tool.use((v) => v));
+  const d: CardDoc = useDeferredValue(usePictureDoc(tool));
   const [id, setId] = useState<string | null>(null);
   const card = d.cards[pickedIndex(d.cards, id)]!;
   useAssetCleanup(tool, assets, imageIds);
@@ -207,6 +209,7 @@ export function App() {
   const total = d.cards.reduce((a, c) => a + c.copies, 0);
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="item"
       name={S.name}

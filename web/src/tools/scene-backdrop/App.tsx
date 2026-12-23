@@ -1,4 +1,5 @@
 /** 剪影背景：層層剪影的風景，分層匯出、六種時間。規格：docs/refactor/specs/scene-backdrop.md */
+
 import { Shuffle } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { SCENE_LABEL, SCENE_OPTIONS, TIME_LABEL, TIME_OPTIONS } from '@/core/vector/scenery';
@@ -6,6 +7,7 @@ import { Button, Field, Section, Segmented } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureHandles } from '@/ui/PictureHandles';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { backdropPicture, layerPictures, timePictures } from './art';
 import { type BackdropDoc, SIZE, SIZES, tool } from './model';
 import { S, SIZE_LABEL } from './strings';
@@ -56,7 +58,7 @@ function SceneTab() {
   );
 }
 export function App() {
-  const d: BackdropDoc = useDeferredValue(tool.use((v) => v));
+  const d: BackdropDoc = useDeferredValue(usePictureDoc(tool));
   const [pack, setPack] = useState<'layers' | 'times'>('layers');
   const [w, h] = SIZE[d.size];
   const views = useMemo(
@@ -98,6 +100,7 @@ export function App() {
   const base = `${SCENE_LABEL[d.scene]}-${TIME_LABEL[d.time]}`;
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="backdrop"
       name={S.name}

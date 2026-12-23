@@ -1,9 +1,11 @@
 /** 卜卦與擲筊：擲筊、六十四卦、盧恩符文。規格：docs/refactor/specs/divination.md */
+
 import { Dices, RotateCcw } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { Button, Field, Section, Select, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { picture } from './art';
 import { type DivinationDoc, MAX_TOSS, RUNE_COUNTS, runeIds, tool } from './model';
 import {
@@ -59,7 +61,7 @@ const next = (d: DivinationDoc) => {
 };
 
 function AskTab() {
-  const d = tool.use((v) => v);
+  const d = usePictureDoc(tool);
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="問" persistKey="divination:ask">
@@ -189,7 +191,7 @@ function AskTab() {
   );
 }
 export function App() {
-  const d: DivinationDoc = useDeferredValue(tool.use((v) => v));
+  const d: DivinationDoc = useDeferredValue(usePictureDoc(tool));
   const views = useMemo(
     () => [{ value: 'result', label: KIND_LABEL[d.kind], picture: () => picture(d) }],
     [d],
@@ -204,6 +206,7 @@ export function App() {
         : d.runes.map((r) => `${RUNE[r.id]!.name}${r.turned ? '（倒著）' : ''}`).join('、');
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="fate"
       name={S.name}

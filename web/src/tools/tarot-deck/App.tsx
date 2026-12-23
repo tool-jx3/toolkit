@@ -1,7 +1,9 @@
 /** 塔羅牌製作：二十二張大牌、牌背、牌陣、翻牌動畫。規格：docs/refactor/specs/tarot-deck.md */
+
 import { RotateCcw, Shuffle } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
+import { polishFinish } from '@/core/polish';
 import { Button, Field, Section, Segmented, Select, Tabs, TextOutputPanel } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { DocToolShell, PictureExport, PictureStage } from '@/ui/DocToolShell';
@@ -12,6 +14,7 @@ import {
   PictureMotionStage,
   useClipPlayback,
 } from '@/ui/PictureMotion';
+import { clipSample, pictureSample, polishTab, usePictureDoc, usePolishedClip } from '@/ui/Polish';
 import { backPicture, cardPicture, deckPicture, FLIP, flipPicture, spreadPicture } from './art';
 import {
   assets,
@@ -102,7 +105,7 @@ function DrawTab() {
   const spread = tool.use((d) => d.spread);
   const cards = tool.use((d) => d.cards);
   const drawn = tool.use((d) => d.drawn);
-  const doc = tool.use((d) => d);
+  const doc = usePictureDoc(tool);
   const options = cardOptions({ cards } as TarotDoc);
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -184,7 +187,7 @@ function DrawTab() {
 
 export function App() {
   useAssetCleanup(tool, assets, imageIds);
-  const live = tool.use((d) => d);
+  const live = usePictureDoc(tool);
   const d = useDeferredValue(live);
   const { bitmaps } = useAssetBitmaps(
     assets,
@@ -203,7 +206,7 @@ export function App() {
     [view, d, index, bitmaps],
   );
   const one = view === 'flip' ? (d.drawn.find((x) => x.card === index) ?? d.drawn[0]!) : null;
-  const clip = useMemo<PictureClip>(() => {
+  const raw = useMemo<PictureClip>(() => {
     const it = one ?? { card: 0, reversed: false };
     return {
       ...sizeOf(flipPicture(d, it, 0)),
@@ -212,6 +215,13 @@ export function App() {
       frame: (t) => flipPicture(d, it, t, bitmaps),
     };
   }, [d, one, bitmaps]);
+  const look = tool.use((v) => v.polish);
+  const clip = usePolishedClip(raw, look);
+  const finish = useMemo(() => polishFinish(look), [look]);
+  const sample = useMemo(
+    () => (view === 'flip' ? clipSample(raw) : pictureSample(picture)),
+    [view, raw, picture],
+  );
   const playback = useClipPlayback(clip);
   const name = d.title.trim() || S.name;
   const cardName = (i: number) =>
@@ -245,6 +255,7 @@ export function App() {
               ),
             },
             { value: 'draw', label: '抽牌', content: <DrawTab /> },
+            polishTab(tool, sample),
             {
               value: 'output',
               label: '匯出',
@@ -263,6 +274,7 @@ export function App() {
                           ? cardName(index)
                           : `${name}-${view === 'deck' ? '整副牌' : SPREAD_LABEL[d.spread]}`,
                       picture,
+                      finish,
                     }}
                     bundle={{
                       label: '整副牌（22 張和牌背，ZIP）',
@@ -272,8 +284,9 @@ export function App() {
                           ...d.cards.map((_, i) => ({
                             name: cardName(i),
                             picture: cardPicture(d, i, bitmaps),
+                            finish,
                           })),
-                          { name: '牌背', picture: backPicture(d) },
+                          { name: '牌背', picture: backPicture(d), finish },
                         ],
                       }),
                     }}
@@ -316,7 +329,12 @@ export function App() {
               />
             </>
           ) : (
-            <PictureStage picture={picture} label="塔羅牌預覽" testId="tarot-canvas" />
+            <PictureStage
+              picture={picture}
+              finish={finish}
+              label="塔羅牌預覽"
+              testId="tarot-canvas"
+            />
           )}
         </div>
       }

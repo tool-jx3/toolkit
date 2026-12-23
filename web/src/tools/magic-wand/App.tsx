@@ -1,4 +1,5 @@
 /** 魔杖與變身道具：配零件、發動的樣子、設定卡。規格：docs/refactor/specs/magic-wand.md */
+
 import { Dices, Plus, X } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { charmOptions, METAL_LABEL, METALS } from '@/core/vector/charms';
@@ -14,6 +15,7 @@ import {
 import { Button, IconButton, Section, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { cardPicture, itemPicture, ROUND_FONT, setPicture } from './art';
 import { MAX_NOTES, shuffle, tool } from './model';
@@ -134,7 +136,7 @@ function CardTab() {
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   const fonts = usePictureFonts(
     [[ROUND_FONT, 400]],
     `持有者「」？${d.name}${d.owner}${d.phrase}${d.notes.map((n) => n.label).join('')}`,
@@ -150,6 +152,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="wand"
       name={S.name}

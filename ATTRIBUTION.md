@@ -302,6 +302,7 @@
 | `constellation` | 架空星座圖 | [TreeLizarde/night_sky_generator](https://github.com/TreeLizarde/night_sky_generator)（MIT） | —（新收錄，沒有舊版） |
 | `progress-clock` | 進度鐘 | [CarlosFdez/global-progress-clocks](https://github.com/CarlosFdez/global-progress-clocks)（MIT） | —（新收錄，沒有舊版） |
 | `recruit-post` | 招團貼產生器 | （本站原創） | —（新收錄，沒有舊版） |
+| `session-poster` | 跑團海報 | [PhotoshopVIP／グラフィックデザイン 53 スタイル早見表](https://x.com/photoshopvip/status/2135716357631299755)（只參考有哪些風格與各自的特徵；排版、圖案、配色與範例文字都是本站自己做的，沒有使用原圖與原文） | —（新收錄，沒有舊版） |
 | `dice-odds` | 骰子機率 | [Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop)（MIT） | —（新收錄，沒有舊版） |
 | `bingo-card` | 賓果卡產生器 | [townsean/bingo-card-generator](https://github.com/townsean/bingo-card-generator)（MIT） | —（新收錄，沒有舊版） |
 | `paper-mini` | 紙立牌 | [cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool)（MIT） | —（新收錄，沒有舊版） |

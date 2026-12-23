@@ -4,6 +4,7 @@
  * - 工具頁的頁首（<header>）只有一個 <h1>，文字等於 registry 的名稱（預覽裡的文件自己的 <h1>，例如 coc-typesetter
  *   書頁的標題，不算；有的話列在結果後面）；
  * - 頁尾的靈感來源（名稱與連結）和 registry 相同；原創工具（沒有 inspiration）沒有靈感來源頁尾；
+ * - 開頁失敗、而且還卡著的全是別的網站的請求（Google Fonts）時，整頁重開一次，檢查照樣全部要過；再卡住就算失敗。
  * - 首頁的工具卡片：每個已上線的工具剛好一張（連到 ./tools/<id>/），其他卡片都是其他網站（另開分頁）。
  *
  * 用法（web/ 底下）：npm run build && npm run smoke:pages
@@ -32,10 +33,6 @@ const BASE = `http://127.0.0.1:${PORT}/`;
 const PAGE_TIMEOUT = 30_000;
 /* 網路要連續這麼久沒有進行中的請求，才算靜下來（同 Playwright 的 networkidle） */
 const QUIET_MS = 500;
-/* Google Fonts 的請求最多等這麼久，之後不再算進行中：外面的服務偶爾一個請求停住半分鐘以上，和頁面對不對無關。
-   這段時間內回來的錯誤（例如字型名稱打錯的 400）照樣會被抓到 */
-const FONT_WAIT_MS = 10_000;
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 /* 同 playwright.config.ts：沒有指定瀏覽器的位置時用系統預裝的 */
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync('/opt/pw-browsers')) {
@@ -137,11 +134,10 @@ async function checkTool(page, tool) {
  * （例如 OBS 工具的預覽 iframe 晚一點才載的字型）結束時不會重新計時，偶爾就永遠等不到（2026-12-06 修正輪查到）。
  */
 function trackNetwork(page) {
-  /** 進行中的請求與開始的時間 */
-  const inflight = new Map();
+  const inflight = new Set();
   let changed = Date.now();
   page.on('request', (r) => {
-    inflight.set(r, Date.now());
+    inflight.add(r);
     changed = Date.now();
   });
   const done = (r) => {
@@ -150,25 +146,22 @@ function trackNetwork(page) {
   };
   page.on('requestfinished', done);
   page.on('requestfailed', done);
-  const waiting = () =>
-    [...inflight].filter(
-      ([r, since]) =>
-        !FONT_HOSTS.includes(new URL(r.url()).hostname) || Date.now() - since < FONT_WAIT_MS,
-    );
-  return async function quiet() {
+  async function quiet() {
     const deadline = Date.now() + PAGE_TIMEOUT;
-    while (waiting().length || Date.now() - changed < QUIET_MS) {
+    while (inflight.size || Date.now() - changed < QUIET_MS) {
       if (Date.now() > deadline) {
-        const urls = waiting()
-          .slice(0, 3)
-          .map(([r]) => r.url());
+        const urls = [...inflight].slice(0, 3).map((r) => r.url());
         throw new Error(
           `網路 ${PAGE_TIMEOUT / 1000} 秒內沒有靜下來（還在等：${urls.join('、') || '—'}）`,
         );
       }
       await new Promise((r) => setTimeout(r, 50));
     }
-  };
+  }
+  /** 還在等的請求全是別的網站的（Google Fonts 偶爾不回應） */
+  const stuckOutside = () =>
+    inflight.size > 0 && [...inflight].every((r) => !r.url().startsWith(BASE));
+  return { quiet, stuckOutside };
 }
 
 async function visit(browser, target) {
@@ -181,7 +174,7 @@ async function visit(browser, target) {
   });
   const page = await context.newPage();
   page.setDefaultTimeout(PAGE_TIMEOUT);
-  const networkQuiet = trackNetwork(page);
+  const network = trackNetwork(page);
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror：${e.message}`));
   page.on('console', (m) => {
@@ -198,10 +191,14 @@ async function visit(browser, target) {
       .first()
       .waitFor({ state: 'visible' });
     /* 延遲載入的區塊與它們的錯誤：等到網路靜下來（連續 0.5 秒沒有進行中的請求） */
-    await networkQuiet();
+    await network.quiet();
     result = await target.check(page);
   } catch (e) {
-    result = { problems: [`開頁失敗：${e instanceof Error ? e.message.split('\n')[0] : e}`] };
+    result = {
+      problems: [`開頁失敗：${e instanceof Error ? e.message.split('\n')[0] : e}`],
+      /* 不是這一頁的問題：main 會整頁重開一次 */
+      outside: network.stuckOutside(),
+    };
   }
   await context.close();
   return { target, ms: Date.now() - started, errors, ...result };
@@ -270,7 +267,11 @@ async function main() {
     await Promise.all(
       Array.from({ length: Math.min(WORKERS, queue.length) }, async () => {
         for (let t = queue.shift(); t; t = queue.shift()) {
-          const r = await visit(browser, t);
+          let r = await visit(browser, t);
+          if (r.outside && !r.errors.length) {
+            console.log(`重開 ${t.path || '（首頁）'}：${r.problems[0]}`);
+            r = await visit(browser, t);
+          }
           results.push(r);
           const bad = r.errors.length + r.problems.length;
           if (bad) failed += 1;

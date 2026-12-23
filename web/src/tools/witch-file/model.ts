@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { createRandom, type Random } from '@/core/timeline/random';
 import { asImageRef } from '@/ui/DocImage';
@@ -197,6 +198,8 @@ export function normalize(raw: unknown): WitchDoc {
     rolls: asInt(d.rolls, 0, 0, 999999),
   };
 }
-export const tool = createDocTool<WitchDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<WitchDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const assets = createAssetStore(TOOL_ID);
 export const imageIds = (d: WitchDoc) => [d.image?.id];

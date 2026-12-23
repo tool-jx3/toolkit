@@ -1,4 +1,5 @@
 /** 硬幣拼點：兩邊的勝率（精確計算）與拼點的動畫。規格：docs/refactor/specs/coin-clash.md */
+
 import { ArrowLeftRight, Dices } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
@@ -7,6 +8,7 @@ import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { clashClip, clashPicture, oddsPicture, schedule } from './art';
 import {
   assets,
@@ -166,7 +168,7 @@ function ShowTab() {
 }
 
 export function App() {
-  const d: ClashDoc = useDeferredValue(tool.use((v) => v));
+  const d: ClashDoc = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(
     assets,
@@ -191,6 +193,7 @@ export function App() {
   const missed = want !== 'any' && clash.winner !== want;
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="clash"
       name={S.name}

@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import { asArray, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
 import { type Hand, handOf, type Pick, type Resonance, resonate, SINS } from './rules';
@@ -217,7 +218,9 @@ export function normalize(raw: unknown): ChainDoc {
     pool: Array.isArray(d.pool) ? seven(d.pool, 999) : f.pool,
   };
 }
-export const tool = createDocTool<ChainDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<ChainDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 
 export interface Row {
   member: Member;

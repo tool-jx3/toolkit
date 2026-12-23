@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import { asArray, asBool, asHex, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { asImageRef } from '@/ui/DocImage';
 import { colorAt } from './read';
@@ -154,5 +155,7 @@ export function normalize(raw: unknown): RosterDoc {
     jobs: asBool(d.jobs, f.jobs),
   };
 }
-export const tool = createDocTool<RosterDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<RosterDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const imageIds = (d: RosterDoc) => d.people.map((p) => p.image?.id);

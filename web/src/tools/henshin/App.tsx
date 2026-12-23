@@ -1,4 +1,5 @@
 /** 變身演出：剪影、緞帶、現身、亮出名字。規格：docs/refactor/specs/henshin.md */
+
 import { useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { charmOptions } from '@/core/vector/charms';
@@ -8,6 +9,7 @@ import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
 import { PictureMotionExport, PictureMotionStage, useClipPlayback } from '@/ui/PictureMotion';
+import { clipSample, polishTab, usePictureDoc, usePolishedClip } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { henshinClip, TITLE_FONT } from './draw';
 import { assets, BACKDROPS, imageIds, SIZES, tool } from './model';
@@ -97,7 +99,7 @@ function ShowTab() {
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(
     assets,
@@ -106,7 +108,12 @@ export function App() {
   const fonts = usePictureFonts([[TITLE_FONT, 400]], `${d.shout}${d.title}${d.name}`);
   const image = (d.image && bitmaps.get(d.image.id)) || null;
   // biome-ignore lint/correctness/useExhaustiveDependencies: fonts 變了要重畫
-  const clip = useMemo(() => henshinClip(d, image), [d, image, fonts]);
+  const raw = useMemo(() => henshinClip(d, image), [d, image, fonts]);
+  const clip = usePolishedClip(
+    raw,
+    tool.use((v) => v.polish),
+  );
+  const sample = useMemo(() => clipSample(raw), [raw]);
   const playback = useClipPlayback(clip, 1.5);
   return (
     <DocToolShell
@@ -120,6 +127,7 @@ export function App() {
           items={[
             { value: 'cast', label: '角色', content: <CastTab /> },
             { value: 'show', label: '演出', content: <ShowTab /> },
+            polishTab(tool, sample),
             {
               value: 'output',
               label: '匯出',
