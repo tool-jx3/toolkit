@@ -182,3 +182,4 @@
 - 2026-12-23：完成——sakuga-fx（作畫特效；使用者貼了 [koukaniFX](https://github.com/852wa/koukaniFX) 的貼文，Apache-2.0）。沒有做的：洋蔥皮（一次看好幾格）、After Effects 的指令稿、用文字分享的設定碼（用專案檔）、收藏（用復原與專案檔）。上游還在更新，之後可以看有沒有新的特效。這次沒有做上游檢查。
 - 2026-12-23：完成——chart-maker（動態圖表產生器；使用者貼了列出 9 個介面元件庫的[貼文](https://x.com/Ethanm876/status/2135391724923228248)）。九個網站的授權與決定寫在 `specs/chart-maker.md` 第 0 節，不用再看一次。
 - 2026-12-23：使用者貼了 [Pixel Grove](https://github.com/goemon-labs/pixel-grove)（CC0，4,000 種 × 5 畫風的像素動畫）的貼文。試做過站上的圖庫，但圖檔太大（三種小圖約 34 MB、加上高色數約 114 MB），使用者決定先不做，改連到原站（首頁的「其他網站」）。
+- 2026-12-23：完成——collage-set（拼貼場景組；使用者貼了 [MooN](https://x.com/0PENtheMooN/status/2135689389368057946) 與 [0hae_design](https://x.com/0hae_design/status/2135555999691862221) 的場景組貼文，問能不能用網頁做出這一類的所有元素）。沒有做的：直接連到 CCFOLIA 的房間（用房間 ZIP 匯入）、把元素存成 PSD（用分開的透明 PNG）。

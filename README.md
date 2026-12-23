@@ -106,7 +106,7 @@
 [Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 與
 [ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
 [legions-developer](https://github.com/legions-developer) 與
-[finktheartist](https://github.com/finktheartist) 等人製作的網頁小工具與開源專案為靈感來源的 231 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[finktheartist](https://github.com/finktheartist) 等人製作的網頁小工具與開源專案為靈感來源的 232 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -313,6 +313,7 @@
 | [剪影背景](https://tool-jx3.github.io/toolkit/tools/scene-backdrop/) | 沒有版權問題的背景圖：山、森林、城市、村莊、海邊、廢墟、沙漠、雪地八種剪影風景，清晨、白天、黃昏、夜晚、血月、陰天六種天色，按一下換一張；同一張風景換時間形狀不變，適合做日夜差分；每一層分開存成透明的圖，放進影片或 CCFOLIA 做出景深 |
 | [足跡](https://tool-jx3.github.io/toolkit/tools/footprint-trail/) | 在地圖上拖幾個點，腳印就沿著路線自己排好：鞋印、赤腳、狗、熊、鳥、馬、蛇的爬痕、觸手拖痕等 17 種，雪地、泥地、血腳印，可以跛腳、拖著腳、越走越淡；匯出透明的 PNG 疊在 CCFOLIA 的地圖上，或放自己的地圖 |
 | [道具與怪物卡](https://tool-jx3.github.io/toolkit/tools/item-card/) | 把道具、武器、法術、怪物、線索、能力做成一疊卡片：數值、說明、可以打勾的次數格、一句話、圖示或自己的圖，說明太長字會自動縮小；從試算表一次貼上整批，印成 A4 一頁九張附卡背，或一張一個檔 |
+| [拼貼場景組](https://tool-jx3.github.io/toolkit/tools/collage-set/) | 用網頁做一整套 CCFOLIA 的場景組：場景、團務卡、立繪卡、SD 卡與六種會動的判定 cut-in 共用同一組顏色、字型和圖，黑白拼貼、單色和風、螢光城市、深海玻璃、白色 HUD、哥德血紅、古董雕花、粉紅蕾絲、雨夜、星空占星、證物室、漂浮（沒有背景）12 種風格；內建 61 件去背的館藏物品、20 張老照片和 20 種程式畫的景，自己的圖也會套上雙色、網點、雕版等質感；每個元素都能拖曳、換樣式、加動態，存成整張、每個元素各一張透明圖、六種判定的動圖或 CCFOLIA 房間 ZIP |
 | [遊戲標題畫面](https://tool-jx3.github.io/toolkit/tools/title-screen/) | 把劇本做成遊戲的樣子：標題選單、讀取進度、結局、遊戲結束四種畫面，視覺小說、奇幻、復古點陣、恐怖、未來五種風格；內建剪影背景或自己的圖，光點、雪、花瓣會飄，存成圖片或會動的 GIF、WebP、APNG |
 | [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | 角色去問神明、找算命師時按一下就有結果：擲筊（連續三次聖筊會幫忙數）、三枚銅錢起卦的六十四卦（變爻與之後的卦）、盧恩符文一到五顆；附給劇情用的白話意思，也能指定結果，做成圖給玩家看 |
 | [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | 喬團不用註冊：列出可以的日期與時段，傳一個連結給玩家勾可以、也許、不行，玩家把拿到的一段文字貼回群組，整段貼進來就算出哪天人最齊；可以標「少了他不開團」，畫成熱度表。沒有伺服器，資料只在那段文字裡 |
@@ -586,6 +587,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `scene-backdrop` | [剪影背景](https://tool-jx3.github.io/toolkit/tools/scene-backdrop/) | （本站原創） |
 | `footprint-trail` | [足跡](https://tool-jx3.github.io/toolkit/tools/footprint-trail/) | （本站原創） |
 | `item-card` | [道具與怪物卡](https://tool-jx3.github.io/toolkit/tools/item-card/) | [crobi/rpg-cards](https://github.com/crobi/rpg-cards) |
+| `collage-set` | [拼貼場景組](https://tool-jx3.github.io/toolkit/tools/collage-set/) | （本站原創；內建圖片是大都會藝術博物館、克里夫蘭美術館、NASA 的公有領域收藏） |
 | `title-screen` | [遊戲標題畫面](https://tool-jx3.github.io/toolkit/tools/title-screen/) | （本站原創） |
 | `divination` | [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | （本站原創） |
 | `time-poll` | [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | （本站原創） |
