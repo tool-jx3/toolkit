@@ -332,6 +332,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '寫信 書信 信件 信紙 信封 封蠟 火漆 打字機 打字聲 白噪音 環境音 聖誕 卡片 邀請函 遺書 密令 委託 線索 letterfield typewriter letter mail envelope 手紙 封筒',
   'mineral-garden':
     '礦石 礦物 寶石 水晶 晶簇 晶體 原石 結晶 魔石 魔晶石 培育 種寶石 種子 養成 圖鑑 收集 立體 3d 模型 stl glb 3d列印 素材 採集 戰利品 寶物 道具卡 螢光 宝石の種 宝石 鉱石 鉱物 水晶 crystal garden gem mineral',
+  'spot-color':
+    '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'bgm-maker':
     'bgm 音樂 作曲 背景音樂 配樂 短曲 音效 jingle 循環 免費音樂 戰鬥曲 恐怖 酒館 mp3 wav midi ジングル 作曲 音楽',
   'hand-writing':

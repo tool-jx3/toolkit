@@ -562,6 +562,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'era-map-puzzle': EraMapPuzzle,
   'puzzle-sheet': PuzzleSheet,
   'three-view': ThreeViewCube,
+  'spot-color': Blend,
   /* G7 介紹圖與宣傳 */
   'pair-maker': HeartHandshake,
   'character-select': Users,
