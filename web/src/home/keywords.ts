@@ -146,6 +146,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'coc-chase': '克蘇魯 追車 逃跑 追逐戰 逃脫 kp 追趕',
   'coc-dice': '克蘇魯 骰子 擲骰 d100 技能檢定 丟骰 傷害 骰',
   'coc-npc': '克蘇魯 神話生物 怪物 敵人 數值 kp 角色卡',
+  'roll20-import':
+    '克蘇魯 roll 20 角色卡 人物卡 npc 批次 整批 試算表 excel google 試算表 匯入 json mod api 指令碼 chatsetattr token 跑團平台',
   'coc-sheet': '克蘇魯 人物卡 角色卡 創角 車卡 pc 調查員 探索者',
   'combat-tracker': '先攻表 行動順序 回合 血量 怪物 initiative 戰鬥輪',
   'dice-odds': '擲骰 期望值 成功率 骰子 統計 機率 優勢 平均',
