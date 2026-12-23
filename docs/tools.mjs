@@ -1425,6 +1425,12 @@ export const EXTERNAL_DOCS = {
     readme:
       '一鍵產生整片大陸的奇幻世界地圖：地形、氣候、河流、國家、城鎮、文化、宗教與道路都能逐項編輯，匯出 PNG、SVG 或存成地圖檔（連到 Azgaar 的 Fantasy Map Generator 原站，英文介面）',
   },
+  'pixel-grove': {
+    name: '像素動畫素材庫',
+    url: 'https://goemon-labs.github.io/pixel-grove/',
+    readme:
+      '四千種會動的像素圖：人物、魔物、動物、道具、特效、場景、遊戲介面等，每一種有五種畫風，可以存成透明的 PNG、GIF、SVG 或精靈圖，圖是 CC0、可以商用（連到 [goemon-labs/pixel-grove](https://github.com/goemon-labs/pixel-grove) 的原站，日文與英文介面）',
+  },
 };
 
 /**
@@ -1523,6 +1529,7 @@ export const ORDER = {
     'cross-section',
     'jizura',
     'fantasy-map',
+    'pixel-grove',
     'anime-rig',
     'coc-typesetter',
     'apng-wipe',
