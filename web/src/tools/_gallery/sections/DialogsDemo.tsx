@@ -38,9 +38,9 @@ import { InteractiveHtmlDialog, ShareLinkDialog } from '@/ui/InteractiveHtmlDial
 import { PolishDemo } from './PolishDemo';
 
 const SAMPLE_TABS: ToolEntry[] = [
-  { id: 'demo-a', name: '狀態條', summary: '', group: 'G4', status: 'next' },
-  { id: 'demo-b', name: '聊天視窗', summary: '', group: 'G4', status: 'next' },
-  { id: 'demo-c', name: '訊息框', summary: '', group: 'G4', status: 'next' },
+  { id: 'demo-a', name: '狀態條', group: 'G4', status: 'next' },
+  { id: 'demo-b', name: '聊天視窗', group: 'G4', status: 'next' },
+  { id: 'demo-c', name: '訊息框', group: 'G4', status: 'next' },
 ];
 
 /** 出錯時附上「複製錯誤資訊」：core/diagnostics 整理文字（哪一步、瀏覽器回報的錯誤、檔案、裝置），CopyDiagnostics 複製 */
