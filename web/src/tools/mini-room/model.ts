@@ -133,6 +133,7 @@ const FIRST: readonly [PieceKind, number, number, number, string, number?][] = [
   ['plant', -2.5, -1.2, 0, '#4f8a45'],
   ['door', -3, 0.9, 0, '#8a5a36'],
 ];
+const spot = (v: unknown) => Math.round(asNumber(v, 0.5, 0, 1) * 10000) / 10000;
 export const firstDoc = (): RoomDoc => {
   const d = initialDoc();
   return {
@@ -140,8 +141,8 @@ export const firstDoc = (): RoomDoc => {
     items: FIRST.map(([kind, x, z, turn, color, raise = 0], i) => ({
       id: `f${i}`,
       kind,
-      x: x / d.w + 0.5,
-      z: z / d.d + 0.5,
+      x: spot(x / d.w + 0.5),
+      z: spot(z / d.d + 0.5),
       raise,
       turn: (turn + 360) % 360,
       size: 100,
@@ -150,8 +151,6 @@ export const firstDoc = (): RoomDoc => {
     })),
   };
 };
-
-const spot = (v: unknown) => Math.round(asNumber(v, 0.5, 0, 1) * 10000) / 10000;
 
 export function normalizeDoc(raw: unknown): RoomDoc {
   const r = asRecord(raw);

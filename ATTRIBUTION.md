@@ -714,6 +714,12 @@
 每一種五種畫風，原站可以搜尋（日文、英文）並存成 PNG、GIF、SVG、精靈圖。全部收進來要一百多 MB，會讓 repo 大一倍以上，所以合輯不收圖檔：
 2026-12-23 起首頁的「其他網站」直接連到 `https://goemon-labs.github.io/pixel-grove/`。
 
+## sprite-pilot：遊戲素材包（連到原站）
+
+[SpritePilot 的免費素材頁](https://spritepilot.com/free-game-assets)有 118 個像素素材、150 個音效、一套像素字型與 6 組多層背景，
+頁面寫明「Everything listed here is released under CC0 1.0」（2026-12-23 看；同一頁的 Game Kits 是另外的授權）。
+合輯不收檔案，2026-12-23 起首頁的「其他網站」直接連過去。
+
 ## text-fx：文字演出產生器（無塵室開發）
 
 `text-fx` 不是收錄的工具，程式是本 repo 自己寫的（MIT，見根目錄 [LICENSE](LICENSE)；原本是獨立的單頁程式，已移植到新框架 `web/`，
@@ -764,6 +770,14 @@
 原檔只有日文常用漢字與假名，本站補了字：標點、英數、注音與第二、三套缺的繁體字用
 [Noto Serif TC](https://fonts.google.com/noto/specimen/Noto+Serif+TC)（SIL OFL 1.1）；第一套本來就認不得字，缺的字借用原檔裡別的字形。
 因為改過，字型改名為 TK Igyou 1～3，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/igyou.py`，授權全文在 `web/src/core/fonts/files/igyou-*/`。
+
+## 複寫手寫體（TK Fuxie）
+
+字型選單「本站字型」與道具卡製作器裡的「複寫手寫體」（2026-12-23）就是
+[辰宇落雁體 2.0 細體](https://github.com/Chenyu-otf/chenyuluoyan_thin)（劉韋辰書寫、王立宇製作），SIL OFL 1.1。
+字形沒有改，只留繁體中文、假名、注音、英數與符號，讓檔案小一點；「辰宇落雁」「Chenyuluoyan」是保留字型名稱，
+只要取了部分的字就不能再用，所以本站叫它「複寫手寫體」（取自作者的「複寫呢喃，為你成篇」）。
+產生的程式在 `web/scripts/site-font/fuxie.py`，授權全文在 `web/src/core/fonts/files/fuxie/`。
 
 ## 本 repo 的授權
 

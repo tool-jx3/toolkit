@@ -69,7 +69,7 @@ function arm(p: Pen, h: HandLook, full: Arm, skin: string): Shape[] {
   const a: Arm = { ...full, to: lerp(full.from, full.to, (h.arm ?? 100) / 100) };
   const [w0, w1] = [(a.w0 ?? 58) / 2, (a.w1 ?? 84) / 2];
   const { l, at } = along(a);
-  const half = (u: number) => w0 + (w1 - w0) * (u / l) ** 0.8;
+  const half = (u: number) => w0 + (w1 - w0) * (Math.max(0, u) / l) ** 0.8;
   const out: Shape[] = [];
   const edge: Pt[] = [];
   const back: Pt[] = [];

@@ -54,6 +54,15 @@ export const EXTERNAL: readonly HomeEntry[] = [
     group: null,
     kind: 'external',
   },
+  {
+    id: 'sprite-pilot',
+    name: '遊戲素材包（像素與音效）',
+    summary:
+      'SpritePilot 的免費素材：118 個像素的道具、魔法、天氣、小怪與平台圖塊（精靈圖、GIF、PNG），還有 150 個音效、一套像素字型與 6 組多層背景；CC0，可以商用，不用註冊；英文介面。',
+    href: 'https://spritepilot.com/free-game-assets',
+    group: null,
+    kind: 'external',
+  },
 ];
 
 /**

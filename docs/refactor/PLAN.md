@@ -67,6 +67,7 @@
 | jizura | JIZURA 字面 | 852wa/JIZURA | MIT | 外部連結（不重寫，維持轉址） |
 | fantasy-map | 奇幻世界地圖產生器 | Azgaar/Fantasy-Map-Generator | MIT | 外部連結（不重寫；2026-10-29 使用者要求加到首頁的「其他網站」） |
 | pixel-grove | 像素動畫素材庫 | goemon-labs/pixel-grove | CC0 | 外部連結（不收圖檔；2026-12-23 使用者要求加到首頁的「其他網站」） |
+| sprite-pilot | 遊戲素材包（像素與音效） | SpritePilot（spritepilot.com/free-game-assets） | CC0（網站標示） | 外部連結（不收檔案；2026-12-23 使用者要求加入） |
 | combat-tracker | 先攻與戰鬥追蹤（2026-11 新收錄；系統通用，5e 的死亡豁免與狀態可以關掉） | Sly Flourish／Lazy GM Tools（mshea/lazy_gm_tools 的 combat_tracker） | 程式 CC0；狀態等規則 SRD 5.2.1（CC BY 4.0，本站翻譯、頁面內署名） | G9 |
 | 5e-calc | 5e 速查計算（2026-11 新收錄；遭遇預算、快速怪物數值、能力值點數購買） | Sly Flourish／Lazy GM Tools（encounter_calculator、quick_monster_stats、point_buy_calculator） | 程式 CC0（quick_monster_stats 沒寫，只參考功能）；規則與數值 SRD 5.2.1、SRD 5.1、Lazy GM's 5e Monster Builder Resource Document（都是 CC BY 4.0，本站翻譯、頁面內署名） | G9 |
 | fantasy-gen | 奇幻隨機產生器（2026-11 新收錄；NPC、委託、陷阱、地點、地名、地標、遺物、法術捲軸、法術書、武器、護甲、寶藏、自訂產生器） | Sly Flourish／Lazy GM Tools（generators） | 引擎 CC0；名稱 SRD 5.1、SRD 5.2.1、BFRD 1.0、5e Artisanal Database 的共用詞（都是 CC BY 4.0，本站翻譯、頁面內署名）；其餘清單本站自己寫 | G9 |

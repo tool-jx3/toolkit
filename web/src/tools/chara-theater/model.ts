@@ -119,21 +119,21 @@ export const newPose = (n = 1): Pose => ({
   image: null,
 });
 /** 「欄位：內容」一行一項；沒有冒號的整行當成欄位 */
-const rows = (text: string, max: number): [string, string][] =>
+const rows = (text: string, max: number, split = /^(.*?)\s*[：:]\s*(.*)$/): [string, string][] =>
   text
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean)
     .slice(0, max)
     .map((l) => {
-      const m = /^(.*?)\s*[：:]\s*(.*)$/.exec(l);
+      const m = split.exec(l);
       return m ? [m[1]!.trim(), m[2]!.trim()] : [l, ''];
     });
 export const factsOf = (c: Pick<Chara, 'facts'>): Fact[] =>
   rows(c.facts, MAX.facts).map(([label, value]) => ({ label, value }));
-/** 全形數字也認得；沒有寫數字＝0 */
+/** 全形數字也認得；「敏捷 9」沒有寫冒號也可以；沒有寫數字＝0 */
 export const statsOf = (c: Pick<Chara, 'stats'>): Stat[] =>
-  rows(c.stats, MAX.stats).map(([label, v]) => ({
+  rows(c.stats, MAX.stats, /^(.*?)(?:\s*[：:]\s*|\s+(?=[\d０-９]))(.*)$/).map(([label, v]) => ({
     label,
     value: Math.min(999, Number.parseInt(v.normalize('NFKC'), 10) || 0),
   }));

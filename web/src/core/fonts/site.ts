@@ -7,6 +7,7 @@
 export type SiteFontId =
   | 'bulkhead'
   | 'cubic-11'
+  | 'fuxie'
   | 'fusion-pixel-10'
   | 'igyou-1'
   | 'igyou-2'
@@ -24,7 +25,7 @@ export interface SiteFont {
   latinOnly?: boolean;
   /**
    * 選單固定用這句當樣張，只下載含這幾個字的小檔（字型檔很大時用；小檔在 `bundled.ts` 的 `previewUrl`）。
-   * 名稱與樣張用到的字要和 `web/scripts/site-font/igyou.py` 的 `PREVIEW` 一致。
+   * 名稱與樣張用到的字要和 `web/scripts/site-font/` 的 `igyou.py`、`fuxie.py` 的 `PREVIEW` 一致。
    */
   sample?: string;
   /** 字認不得：介面上的名稱不用這套字型顯示 */
@@ -46,6 +47,13 @@ export const SITE_FONTS: Record<SiteFontId, SiteFont> = {
     family: 'Cubic 11',
     label: '俐方體 11 號',
     note: '像素字型，含繁體中文',
+  },
+  fuxie: {
+    id: 'fuxie',
+    family: 'TK Fuxie',
+    label: '複寫手寫體（細）',
+    note: '像用細筆寫在紙條上的字，含繁體中文；檔案約 4 MB，第一次選要等一下',
+    sample: '這封信，是昨天晚上寫的。123',
   },
   'fusion-pixel-10': {
     id: 'fusion-pixel-10',

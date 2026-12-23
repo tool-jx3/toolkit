@@ -97,7 +97,8 @@ export const TOOL_DOCS = {
     legacy: '`b8a22a1`',
   },
   'variant-manager': {
-    readme: '一次檢查立繪與表情差分、整理好檔名打包成 ZIP，可以以一張為準把其他差分自動裁成同一個位置、同樣大小（看得到多像、可以疊圖微調），並產生 CCFOLIA 用的 @差分 聊天面板',
+    readme:
+      '一次檢查立繪與表情差分、整理好檔名打包成 ZIP，可以以一張為準把其他差分自動裁成同一個位置、同樣大小（看得到多像、可以疊圖微調），並產生 CCFOLIA 用的 @差分 聊天面板',
     attribution:
       '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`chara-sabun-kanri-tool`）；同位置裁切的功能參考 [みそシル／ぴたっとクロップ](https://misosiru714.github.io/pitatto-crop/)（未授權，只參考功能）',
     legacy: '`b8a22a1`',
@@ -1435,22 +1436,26 @@ export const TOOL_DOCS = {
   'quote-wall': {
     readme:
       '一行寫一句就把這次團的名言大大小小塞滿一張圖：每一列都剛好撐滿，加 ★ 的那句特別大；黑體、明體、楷體混用，照名字上色，五種底（紙、夜、色塊、標籤帶、霓虹），六種比例。可以從 CCFOLIA 的日誌（HTML）搜尋、點一下加進來',
-    attribution: '[Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/)（未授權；只參考功能，程式與圖自己做）',
   },
   'panel-reveal': {
     readme:
       '把插圖、立繪或真相圖切成格子、磚塊、三角、碎玻璃、斜條、放射狀，或自己畫切線，每一塊蓋起來再一塊一塊打開；每塊可以寫編號、條件與打開後的話，立繪可以只切有圖的部分，還能先給剪影或馬賽克。匯出蓋住、開到一半、全開的圖，照順序打開的動畫，與玩家自己點的 HTML',
-    attribution: '[Hyde／HydeyTools](https://hydeylab.com/tools/panel-opener/)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[Hyde／HydeyTools](https://hydeylab.com/tools/panel-opener/)（未授權；只參考功能，程式與圖自己做）',
   },
   'house-listing': {
     readme:
       '照條件隨機產生架空的租屋物件：八種建築外觀、照坪數與房數畫的格局圖、租金、屋齡、設備與房東的話，全部可以自己改；凶宅會多出告知事項與不自然的地方。匯出物件頁、搜尋結果、格局圖、櫥窗傳單與文字版',
-    attribution: '[カップ／SOTHOS](https://axcupsoup.com/tools/sothos)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[カップ／SOTHOS](https://axcupsoup.com/tools/sothos)（未授權；只參考功能，程式與圖自己做）',
   },
   'number-crest': {
     readme:
       '照固定的規則把一串數字走成線、左右或四面對稱，同樣的數字永遠是同一個紋章；十種外框、四種線條、九種對稱，一次產生一整排，還有規則說明、走法解答、考玩家的題目卷與一筆一筆畫出來的動畫。可以存 SVG',
-    attribution: '[CSea／十二手紋](https://12move-pattern.cinnamon-studio.workers.dev)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[CSea／十二手紋](https://12move-pattern.cinnamon-studio.workers.dev)（未授權；只參考功能，程式與圖自己做）',
   },
   'sort-reveal': {
     readme:
@@ -1460,22 +1465,26 @@ export const TOOL_DOCS = {
   'pc-roster': {
     readme:
       '貼上 CCFOLIA 的角色（一次可以貼很多個）或自己填，把所有探索者排成一張表：照任何一欄排序、平均與最高最低、六版與七版都能放；另外有身高比較圖、單項排行、兩人以上的雷達圖。匯出圖片與 CSV',
-    attribution: '[nna66475-tech／探索者一覽](https://nna66475-tech.github.io/1126/)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[nna66475-tech／探索者一覽](https://nna66475-tech.github.io/1126/)（未授權；只參考功能，程式與圖自己做）',
   },
   'magic-school': {
     readme:
       '回答幾個問題就分到學院、測出三項資質，拿到寫著名字的錄取通知書：最多六個學院、十二題，每個選項要加誰的分自己定，算得出每個學院有多容易抽到。匯出每個學院的通知書與徽章、印出來用的題目卷、主持人計分表，與玩家自己作答、存下通知書的 HTML',
-    attribution: '[11H／マルベリー魔法学院](https://milk-tools.com/mulberry/about)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[11H／マルベリー魔法学院](https://milk-tools.com/mulberry/about)（未授權；只參考功能，程式與圖自己做）',
   },
   'holo-card': {
     readme:
       '把角色的圖做成收藏卡：六種卡框、稀有度、屬性、兩個招式與數值，再貼上八種閃膜（彩虹、星塵、碎冰、斜紋、同心圓、金箔、方格、極光）；匯出正面、背面、左右傾斜反光的動畫，與跟著手指轉動的 HTML',
-    attribution: '[マメーオフィス／推しトレカメーカー](https://mamead.mameoffice.com/games/oshi-card)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[マメーオフィス／推しトレカメーカー](https://mamead.mameoffice.com/games/oshi-card)（未授權；只參考功能，程式與圖自己做）',
   },
   'spell-book': {
     readme:
       '一本書打開、書頁一張張翻過、光點往上飛，頁面浮出咒文的名稱、說明、魔法陣或自己的圖；六種書皮、三種光點，紙的顏色與光的顏色都能改。匯出透明背景的 GIF、WebP、APNG 與打開後的一張圖',
-    attribution: '[りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做）',
+    attribution:
+      '[りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做）',
   },
   'bgm-maker': {
     readme:
@@ -1496,16 +1505,13 @@ export const TOOL_DOCS = {
   'stained-glass': {
     readme:
       '教堂的彩繪玻璃：8 種窗（尖拱、圓窗、雙窗加圓、三連窗…）、9 種切法（玫瑰窗、碎塊、菱格、魚鱗、放射、山與日出、海、照著圖片）、12 組配色；54 種紋樣、題字、破損與裂痕，點一片玻璃單獨換色。可以看掛在房間裡、光把顏色投到地板的樣子，存 PNG、SVG 與光在移動的 GIF／WebP／APNG',
-    sources:
-      '[AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)',
-    attribution:
-      '[AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)（MIT）',
+    sources: '[AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)',
+    attribution: '[AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)（MIT）',
   },
   'graffiti-wall': {
     readme:
       '噴滿塗鴉的牆：8 種字（立體字、泡泡字、簽名、噴漆、往下流、模板字、刮痕、告示）、13 種手繪圖案與 54 種標誌，7 種牆、4 種光；背景自動塗滿舊塗鴉。打一句暗號，會把那些字藏在不同的塗鴉裡，並另外給一張圈好順序的答案',
-    sources:
-      '[Muur](https://procgrafprot.vercel.app/wall)',
+    sources: '[Muur](https://procgrafprot.vercel.app/wall)',
     attribution:
       '[Muur](https://procgrafprot.vercel.app/wall)（whtspc64，沒有標示授權，只參考功能；畫法、字與圖案都自己做）',
   },
@@ -1520,16 +1526,14 @@ export const TOOL_DOCS = {
   'chara-theater': {
     readme:
       '角色檔案劇場：最多 16 個角色做成手機遊戲風的角色畫面。每個角色有立繪與造型（最多 8 張）、星級、標誌、一句話、資料、能力條、技能、故事、語音（可放音檔）。玩家在一覽選角色、點立繪會說話並增加好感度，故事與語音可以設好感度才公開；有背景音樂、只看立繪、手機直式版面。5 種畫面樣式、8 種風景背景或自己的圖。匯出單一 HTML 與每個角色一張 1920×1080 的圖',
-    sources:
-      '[misosiru714/chara-theater](https://github.com/misosiru714/chara-theater)',
+    sources: '[misosiru714/chara-theater](https://github.com/misosiru714/chara-theater)',
     attribution:
       '[misosiru714/chara-theater](https://github.com/misosiru714/chara-theater)（沒有標示授權，只參考功能；畫面、範例角色與文字都自己做）',
   },
   'hand-prop': {
     readme:
       '立繪加手與道具：放一張去背的立繪，點一個道具就連手一起加上去。16 種手勢（握、捏、托、提、比 YA、手指愛心…）、80 種道具（飲料、食物、小東西、武器與法器、玩偶、頭飾、眼鏡）都能換色，也能拿自己的圖；10 種袖子與手套、指甲油、膚色從立繪上點一下取得。可以左右相反、躲到立繪後面、用橡皮擦擦掉多的部分、調線條粗細、整張描邊。存完成圖或只有手與道具的透明圖',
-    sources:
-      '[立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)',
+    sources: '[立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)',
     attribution:
       '[立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)（素材是作者的商品，沒有使用；手、道具與頭飾都是本站自己畫的向量圖，只參考「疊手與小物、用橡皮擦修掉超出的部分」這個用法）',
   },
@@ -1544,16 +1548,14 @@ export const TOOL_DOCS = {
   'mini-room': {
     readme:
       '微縮房間：一間切開來看的 3D 小房間，轉動時擋住視線的牆會自己收掉（或留矮牆、變透明）。12 種範本（酒館、偵探的書房、地牢、魔女的房間、和室、現代的客廳、教室、地下實驗室、太空船的艦橋、廢棄的聖堂、麵包店、龍的寶庫）、約 120 種家具與小東西、12 種地板、12 種牆；在預覽上點就放、拖曳就搬，小東西會自己放到桌面上，掛牆的會貼牆，立牌與畫可以放自己的圖。白天到只有燈光 4 種時間、從窗戶照進來的光、會搖的火光。匯出這個角度的 PNG／JPEG、轉一圈的 GIF／WebP／APNG／MP4、對齊格線的俯視地圖、GLB',
-    sources:
-      '[three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)',
+    sources: '[three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)',
     attribution:
       '[johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)（MIT；參考「面向鏡頭的兩面牆收掉、轉動時自動換邊」「牆和地板露出切面、下面墊一塊底座」的做法與酒館、墓穴、鍊金室三間示範的擺設；改成整面牆升降，家具、花紋、燈光與範本都自己寫）',
   },
   'voxel-walker': {
     readme:
       '會轉身的像素小人：用小方塊堆出來的角色，從任何方向、任何高度看都是對的。4 種體型、16 種髮型、21 種帽子與頭飾、耳朵與角、14 種臉、18 種衣服、背上與手上的東西，10 個顏色；32 個現成的角色與 6 組隊伍，也可以隨機一個。走路、跑步、躡手躡腳、揮武器、施法、跳舞等 20 種動作，最多 6 個人排一排、三角隊形或繞圈走。匯出 GIF／WebP／APNG／MP4／PNG，與 4／8／16 方向的走路圖、RPG Maker 格式的走路圖',
-    sources:
-      '[sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)',
+    sources: '[sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)',
     attribution:
       '[loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)（MIT；參考「把每個部位切成一片一片疊起來轉」「腳踩在地上、照走過的距離決定步伐、兩節骨頭算膝蓋」的做法；改成一顆一顆方塊投影並比較前後，角色的零件、動作、範本都自己寫）',
   },
@@ -1578,6 +1580,12 @@ export const EXTERNAL_DOCS = {
     url: 'https://goemon-labs.github.io/pixel-grove/',
     readme:
       '四千種會動的像素圖：人物、魔物、動物、道具、特效、場景、遊戲介面等，每一種有五種畫風，可以存成透明的 PNG、GIF、SVG 或精靈圖，圖是 CC0、可以商用（連到 [goemon-labs/pixel-grove](https://github.com/goemon-labs/pixel-grove) 的原站，日文與英文介面）',
+  },
+  'sprite-pilot': {
+    name: '遊戲素材包（像素與音效）',
+    url: 'https://spritepilot.com/free-game-assets',
+    readme:
+      '118 個像素的道具、魔法、天氣、小怪與平台圖塊，150 個音效（WAV、OGG、MP3），一套像素字型與 6 組多層背景，都是 CC0、可以商用（連到 [SpritePilot](https://spritepilot.com/free-game-assets) 的原站，英文介面）',
   },
 };
 
@@ -1678,6 +1686,7 @@ export const ORDER = {
     'jizura',
     'fantasy-map',
     'pixel-grove',
+    'sprite-pilot',
     'anime-rig',
     'coc-typesetter',
     'apng-wipe',
