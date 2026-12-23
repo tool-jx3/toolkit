@@ -4,13 +4,14 @@
  * - 角色資料很小，用 createToolStore 存 localStorage（鍵名 trpg-toolkit:height-board），但寫入延後約 0.4 秒
  *   （規格 F48：每次變更後約 0.4 秒保存）；離開頁面時立即寫入。
  * - 原始圖片存 IndexedDB（core/assets），角色只記圖片的 id。
- * - 寫不進去（瀏覽器不允許、空間不足）時記下原因、之後不再嘗試；工具其餘功能照常。
+ * - 盤面寫不進去時由共用的提醒處理（ToolShell，清出空間後會再存）；圖片存不進去時記下原因、之後不再自動保存；
+ *   工具其餘功能照常。
  */
 
 import { create } from 'zustand';
 import type { StateStorage } from 'zustand/middleware';
 import { createAssetStore, referencedAssetIds } from '@/core/assets';
-import { type ImageSaveFailure, imageOpaqueBounds, isQuotaError } from '@/core/image';
+import { type ImageSaveFailure, imageOpaqueBounds } from '@/core/image';
 import { createToolStore, pageImageSaves } from '@/core/storage';
 import {
   AUTOSAVE_DELAY_MS,
@@ -37,8 +38,6 @@ interface SaveState {
 export const useSaveState = create<SaveState>(() => ({ savedAt: null, failure: null }));
 
 let disabled = false;
-let timer: ReturnType<typeof setTimeout> | undefined;
-let pending: { name: string; value: string } | null = null;
 
 function local(): Storage | null {
   try {
@@ -48,39 +47,19 @@ function local(): Storage | null {
   }
 }
 
-/** 自動保存無法使用：記下原因，之後不再嘗試 */
-export function disableAutosave(reason: ImageSaveFailure | SaveFailure | undefined): void {
+/** 圖片存不進瀏覽器：盤面存了也會缺圖，之後不再自動保存 */
+export function disableAutosave(reason: ImageSaveFailure | undefined): void {
   if (disabled) return;
   disabled = true;
-  pending = null;
-  clearTimeout(timer);
   useSaveState.setState({ failure: reason === 'quota' ? 'quota' : 'unavailable' });
 }
 
 export const autosaveDisabled = (): boolean => disabled;
 
 /** 立即寫入還沒寫的變更 */
-export function flushAutosave(): void {
-  clearTimeout(timer);
-  timer = undefined;
-  const p = pending;
-  pending = null;
-  if (!p || disabled) return;
-  const ls = local();
-  if (!ls) {
-    disableAutosave('unavailable');
-    return;
-  }
-  try {
-    ls.setItem(p.name, p.value);
-    useSaveState.setState({ savedAt: Date.now() });
-  } catch (e) {
-    disableAutosave(isQuotaError(e) ? 'quota' : 'unavailable');
-  }
-}
+export const flushAutosave = (): void => useBoard.flushSave();
 
-/** 延後寫入的 localStorage（給 createToolStore） */
-const delayedStorage: StateStorage = {
+const boardStorage: StateStorage = {
   getItem: (key) => {
     try {
       return local()?.getItem(key) ?? null;
@@ -90,9 +69,10 @@ const delayedStorage: StateStorage = {
   },
   setItem: (key, value) => {
     if (disabled) return;
-    pending = { name: key, value };
-    clearTimeout(timer);
-    timer = setTimeout(flushAutosave, AUTOSAVE_DELAY_MS);
+    const ls = local();
+    if (!ls) throw new Error('localStorage 無法使用');
+    ls.setItem(key, value);
+    useSaveState.setState({ savedAt: Date.now() });
   },
   removeItem: (key) => {
     try {
@@ -103,19 +83,13 @@ const delayedStorage: StateStorage = {
   },
 };
 
-if (typeof window !== 'undefined') {
-  window.addEventListener('pagehide', flushAutosave);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') flushAutosave();
-  });
-}
-
 /** 角色清單（每個動作各自一步復原；連續動作用 beginGesture／endGesture 合成一步） */
 export const useBoard = createToolStore<BoardData>(TOOL_ID, EMPTY_BOARD, {
   version: 1,
   historyLimit: HISTORY_LIMIT,
   coalesceMs: 0,
-  storage: delayedStorage,
+  storage: boardStorage,
+  deferMs: AUTOSAVE_DELAY_MS,
 });
 
 /* ---------- 圖片 ---------- */

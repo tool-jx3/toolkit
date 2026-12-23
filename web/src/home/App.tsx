@@ -1,9 +1,11 @@
 /**
  * 首頁：工具依群組分段列出，可以搜尋；頁尾只放靈感來源（CLAUDE.md 第 5 條）。
  * 工具清單從 registry 產生（entries.ts），上線一個工具就自動多一張卡片。
+ * 常用的工具可以釘選，最近用過的自動列出；分類可以收合（手機預設收合），都記在這個瀏覽器裡（shelf.ts）。
  */
-import { ExternalLink, Search } from 'lucide-react';
-import { Fragment, useDeferredValue, useMemo, useState } from 'react';
+import { ChevronRight, ExternalLink, HardDrive, Pin, Search } from 'lucide-react';
+import { Fragment, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { recentTools } from '@/core/recent';
 import { cn, LIFT_ON_HOVER, TextInput, ThemeToggle } from '@/ui';
 import {
   type EntrySection,
@@ -14,17 +16,46 @@ import {
   sections,
 } from './entries';
 import { toolIcon } from './icons';
+import { useOpenGroups, usePins } from './shelf';
 import { S } from './strings';
+
+/** 「最近用過」列幾個 */
+const RECENT_SHOWN = 6;
 
 const sectionId = (s: EntrySection) => `group-${s.group ?? 'external'}`;
 
-export function App({ summaries }: { summaries: Readonly<Record<string, string>> }) {
+export interface AppProps {
+  /** 每個工具的一句話說明（`@/summaries`） */
+  summaries: Readonly<Record<string, string>>;
+  /** 搜尋用的同義詞（keywords.ts） */
+  keywords?: Readonly<Record<string, string>>;
+}
+
+export function App({ summaries, keywords = {} }: AppProps) {
   const entries = useMemo(() => homeEntries(summaries, import.meta.env.DEV), [summaries]);
   const [query, setQuery] = useState('');
   const q = useDeferredValue(query.trim());
-  const shown = useMemo(() => entries.filter((e) => matchEntry(e, q)), [entries, q]);
+  const shown = useMemo(
+    () => entries.filter((e) => matchEntry(e, q, keywords[e.id])),
+    [entries, q, keywords],
+  );
   const groups = useMemo(() => sections(shown), [shown]);
   const credits = useMemo(() => inspirations(entries), [entries]);
+  const pins = usePins();
+  const open = useOpenGroups();
+  const [recent, setRecent] = useState(recentTools);
+  /* 用上一頁回到首頁時（瀏覽器保留了這一頁）更新 */
+  useEffect(() => {
+    const update = () => setRecent(recentTools());
+    window.addEventListener('pageshow', update);
+    return () => window.removeEventListener('pageshow', update);
+  }, []);
+  const byId = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries]);
+  const pick = (ids: readonly string[]) => ids.flatMap((id) => byId.get(id) ?? []);
+  const pinned = pick(pins.ids);
+  const lately = pick(recent.filter((id) => !pins.ids.includes(id))).slice(0, RECENT_SHOWN);
+  const groupIds = groups.map(sectionId);
+  const allOpen = groupIds.every(open.isOpen);
   const total = entries.filter((e) => e.kind !== 'external').length;
 
   return (
@@ -35,6 +66,14 @@ export function App({ summaries }: { summaries: Readonly<Record<string, string>>
             <h1 className="m-0 text-2xl font-bold text-fg">{S.heading}</h1>
             <p className="m-0 text-sm text-muted">{S.tagline(total)}</p>
           </div>
+          <a
+            href="./saves/"
+            title={S.saves}
+            className="inline-flex shrink-0 items-center gap-1 rounded-sm text-sm text-muted no-underline hover:text-fg"
+          >
+            <HardDrive aria-hidden className="size-4" />
+            <span className="sr-only sm:not-sr-only">{S.saves}</span>
+          </a>
           <ThemeToggle />
         </div>
       </header>
@@ -60,13 +99,21 @@ export function App({ summaries }: { summaries: Readonly<Record<string, string>>
           <p role="status" className={cn('m-0 text-sm text-muted', !q && 'sr-only')}>
             {q ? (shown.length ? S.found(shown.length) : S.notFound(q)) : ''}
           </p>
+          {q ? null : (
+            <>
+              <Shortcuts title={S.pinned} entries={pinned} />
+              <Shortcuts title={S.recent} entries={lately} />
+            </>
+          )}
           {groups.length > 1 ? (
-            <nav aria-label={S.groupNav}>
+            /* 手機上分類預設收合，下面的標題列本身就是目錄，不重複列 */
+            <nav aria-label={S.groupNav} className="hidden sm:block">
               <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
                 {groups.map((s) => (
                   <li key={sectionId(s)}>
                     <a
                       href={`#${sectionId(s)}`}
+                      onClick={() => open.set([sectionId(s)], true)}
                       className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs text-fg no-underline hover:border-accent"
                     >
                       {s.title}
@@ -77,6 +124,15 @@ export function App({ summaries }: { summaries: Readonly<Record<string, string>>
               </ul>
             </nav>
           ) : null}
+          {q ? null : (
+            <button
+              type="button"
+              onClick={() => open.set(groupIds, !allOpen)}
+              className="cursor-pointer self-end rounded-sm border-0 bg-transparent p-1 text-xs text-muted hover:text-fg"
+            >
+              {allOpen ? S.closeAll : S.openAll}
+            </button>
+          )}
         </div>
 
         {groups.map((s) => (
@@ -86,20 +142,41 @@ export function App({ summaries }: { summaries: Readonly<Record<string, string>>
             aria-labelledby={`${sectionId(s)}-title`}
             className="flex scroll-mt-4 flex-col gap-3"
           >
-            <h2
-              id={`${sectionId(s)}-title`}
-              className="m-0 flex items-baseline gap-2 text-lg font-semibold text-fg"
-            >
-              {s.title}
-              <span className="text-xs font-normal text-muted">{S.count(s.entries.length)}</span>
+            <h2 id={`${sectionId(s)}-title`} className="m-0 text-lg font-semibold text-fg">
+              {q ? (
+                <GroupTitle section={s} />
+              ) : (
+                <button
+                  type="button"
+                  aria-expanded={open.isOpen(sectionId(s))}
+                  onClick={() => open.set([sectionId(s)], !open.isOpen(sectionId(s)))}
+                  className="flex w-full cursor-pointer items-center gap-1 rounded-sm border-0 bg-transparent p-0 py-1 text-left font-[inherit] text-fg hover:text-accent"
+                >
+                  <ChevronRight
+                    aria-hidden
+                    className={cn(
+                      'size-4 shrink-0 text-muted transition-transform',
+                      open.isOpen(sectionId(s)) && 'rotate-90',
+                    )}
+                  />
+                  <GroupTitle section={s} />
+                </button>
+              )}
             </h2>
-            <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-              {s.entries.map((e) => (
-                <li key={`${e.kind}:${e.id}`}>
-                  <ToolCard entry={e} />
-                </li>
-              ))}
-            </ul>
+            {q || open.isOpen(sectionId(s)) ? (
+              <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                {s.entries.map((e) => (
+                  <li key={`${e.kind}:${e.id}`} className="relative">
+                    <ToolCard entry={e} />
+                    <PinButton
+                      name={e.name}
+                      pinned={pins.ids.includes(e.id)}
+                      onToggle={() => pins.toggle(e.id)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </section>
         ))}
       </main>
@@ -127,6 +204,68 @@ export function App({ summaries }: { summaries: Readonly<Record<string, string>>
   );
 }
 
+function GroupTitle({ section }: { section: EntrySection }) {
+  return (
+    <span className="flex items-baseline gap-2">
+      {section.title}
+      <span className="text-xs font-normal text-muted">{S.count(section.entries.length)}</span>
+    </span>
+  );
+}
+
+/** 一排小連結（釘選、最近用過）；沒有時不佔位置 */
+function Shortcuts({ title, entries }: { title: string; entries: readonly HomeEntry[] }) {
+  if (!entries.length) return null;
+  return (
+    <nav aria-label={title} className="flex flex-wrap items-center gap-1.5">
+      <span aria-hidden className="mr-1 text-xs text-muted">
+        {title}
+      </span>
+      {entries.map((e) => {
+        const Icon = toolIcon(e.id);
+        return (
+          <a
+            key={e.id}
+            href={e.href}
+            {...(e.kind === 'external' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1 text-sm text-fg no-underline hover:border-accent"
+          >
+            <Icon aria-hidden className="size-4 text-accent" />
+            {e.name}
+          </a>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** 卡片右上角的釘選（卡片本身是連結，按鈕疊在上面） */
+function PinButton({
+  name,
+  pinned,
+  onToggle,
+}: {
+  name: string;
+  pinned: boolean;
+  onToggle: () => void;
+}) {
+  const label = pinned ? S.unpin(name) : S.pin(name);
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onToggle}
+      className={cn(
+        'absolute top-1.5 right-1.5 grid size-8 cursor-pointer place-items-center rounded-md border-0 bg-transparent hover:bg-surface-3 hover:text-fg',
+        pinned ? 'text-accent' : 'text-muted',
+      )}
+    >
+      <Pin aria-hidden className={cn('size-4', pinned && 'fill-current')} />
+    </button>
+  );
+}
+
 function ToolCard({ entry }: { entry: HomeEntry }) {
   const Icon = toolIcon(entry.id);
   const external = entry.kind === 'external';
@@ -136,7 +275,7 @@ function ToolCard({ entry }: { entry: HomeEntry }) {
       href={entry.href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       className={cn(
-        'flex h-full gap-3 rounded-lg border border-border bg-surface p-3 text-fg no-underline hover:border-accent hover:bg-surface-2',
+        'flex h-full gap-3 rounded-lg border border-border bg-surface p-3 pr-10 text-fg no-underline hover:border-accent hover:bg-surface-2',
         LIFT_ON_HOVER,
       )}
     >

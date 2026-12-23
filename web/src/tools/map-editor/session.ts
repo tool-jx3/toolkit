@@ -5,8 +5,9 @@
  * 寫入是一個交易、寫完就提交（storage.ts 的 putMap）。
  */
 import { isQuotaError } from '@/core/image';
+import { announceSave, isSavePaused, markUnsaved, watchSaves } from '@/core/storage';
 import type { MapEngine } from './engine/engine';
-import type { MapMeta } from './model';
+import { type MapMeta, TOOL_ID } from './model';
 import { putMap } from './storage';
 import { setEditor, useAutoSave, useMapPrefs } from './stores';
 
@@ -32,6 +33,12 @@ export class MapSession {
       useAutoSave.subscribe((s, prev) => {
         if (s.enabled && !prev.enabled && this.dirty) this.markDirty();
       }),
+      /* 別的分頁存了同一張地圖：這邊先不存，免得蓋掉（ToolShell 會提醒） */
+      watchSaves(
+        TOOL_ID,
+        () => void this.save(),
+        () => this.meta.id,
+      ),
     );
     const onHidden = () => {
       if (document.visibilityState === 'hidden' && this.dirty && useAutoSave.getState().enabled)
@@ -82,6 +89,10 @@ export class MapSession {
       clearTimeout(this.timer);
       this.timer = null;
     }
+    if (isSavePaused(TOOL_ID)) {
+      markUnsaved(TOOL_ID);
+      return false;
+    }
     if (this.saving && !leaving) {
       this.again = true;
       return this.saving;
@@ -116,6 +127,7 @@ export class MapSession {
         thumbnail: thumb ?? this.meta.thumbnail,
       };
       await putMap(this.meta, data);
+      announceSave(TOOL_ID, this.meta.id);
       if (!this.disposed) setEditor({ saveStatus: this.dirty ? 'dirty' : 'saved' });
       return true;
     } catch (e) {

@@ -19,6 +19,7 @@ import {
   useState,
 } from 'react';
 import { downloadBytes, downloadText, fileNameWithExt, pickFiles, readAsBytes } from '@/core/files';
+import { useAnySaveError, useSavePaused } from '@/core/storage';
 import { PENDING_STALLED_NOTICE, type PendingWork, pageImageSaves } from '@/core/storage/pending';
 import {
   type ParsedProject,
@@ -138,6 +139,7 @@ export interface ProjectMenuProps<T> {
   openDisabled?: boolean;
   /**
    * 取代旁邊的自動存檔狀態文字（例如「自動保存無法使用」）；讀取／準備專案檔中仍顯示進度。
+   * 不給時，存不進瀏覽器會自己換成「自動儲存失敗」（2026-12-23）；別的分頁改過而暫停時一律是「自動儲存已暫停」。
    * height-board 實作時新增，不給時行為不變。
    */
   statusText?: ReactNode;
@@ -313,8 +315,8 @@ export function ProjectMenu<T>({
   extraItems,
   resetDisabled,
   openDisabled,
-  statusText,
-  statusTone,
+  statusText: ownStatus,
+  statusTone: ownTone,
   openAccept,
   onForeignFile,
   pending,
@@ -487,6 +489,13 @@ export function ProjectMenu<T>({
 
   useImperativeHandle(ref, () => ({ openFile: () => void open() }));
 
+  /* 存不進去、因為別的分頁改過而暫停時，不可以還寫著「自動儲存」（ToolShell 另外有一條說明與按鈕） */
+  const failed = useAnySaveError(toolId);
+  const paused = useSavePaused(toolId);
+  const statusText = paused
+    ? '自動儲存已暫停'
+    : (ownStatus ?? (failed ? '自動儲存失敗' : undefined));
+  const statusTone = paused || failed ? 'warning' : ownTone;
   const statusRef = useRef<HTMLSpanElement>(null);
   useStatusPillFit(statusRef);
   const tone =

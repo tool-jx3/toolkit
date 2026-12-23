@@ -9,6 +9,13 @@ export const S = {
   found: (n: number) => `找到 ${n} 個工具`,
   notFound: (q: string) => `沒有符合「${q}」的工具`,
   groupNav: '工具分類',
+  pinned: '釘選',
+  recent: '最近用過',
+  pin: (name: string) => `釘選「${name}」`,
+  unpin: (name: string) => `取消釘選「${name}」`,
+  openAll: '全部展開',
+  closeAll: '全部收合',
+  saves: '存檔與備份',
   count: (n: number) => `${n} 個`,
   badge: {
     next: '重寫中',

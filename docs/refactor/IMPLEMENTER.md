@@ -23,7 +23,7 @@
 4. 參考已完成的工具：`web/src/tools/` 底下同群組或已上線的工具、元件展示頁 `web/src/tools/_gallery/`
 
 ## 4. 要做的事
-1. `web/src/registry.ts` 的 `TOOLS` 陣列最後加一筆：id、group、`status: 'next'`、inspiration（原創工具不填）；name 用你自己寫的繁中。一句話說明加在 `web/src/summaries.ts`（只有首頁載入）。
+1. `web/src/registry.ts` 的 `TOOLS` 陣列最後加一筆：id、group、`status: 'next'`、inspiration（原創工具不填）；name 用你自己寫的繁中。一句話說明加在 `web/src/summaries.ts`、搜尋的同義詞加在 `web/src/home/keywords.ts`（都只有首頁載入）。
 2. 建 `web/src/tools/<id>/`：`index.html`（照 `_gallery/index.html`，**不要**加 robots meta）、`main.tsx`、`App.tsx`、`strings.ts`（所有介面文字）、純邏輯模組（不依賴 React，方便單元測試）。範本、範例文字、預設集、圖片素材全部**自己做**（繁中）。
    - **規格第 1 節每一個功能編號都要做到**（標「不移植」或「由共用外框提供」的除外）；第 2～5 節的數值、規則、檔名都照做；第 7 節的裁定照做。
    - 用 `ToolShell` 外框（回首頁、群組分頁、頁尾靈感來源由它提供）；說明文字自己寫。

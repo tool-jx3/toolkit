@@ -95,7 +95,7 @@ ATTRIBUTION「本站重寫的工具」表的 commit 取回——理解功能、�
 1. 規格的功能清單全部驗證通過（或差異已確認）。
 2. `web/` 的單元測試與該工具的 Playwright 測試通過；視覺回歸基準圖已更新；建置後開每一頁的 smoke（`npm run smoke:pages`）通過。
 3. `web/src/registry.ts` 把該工具改成「已上線」（名稱、一句話說明、群組、頁尾的靈感來源都只寫在這裡），建置後產物寫到 `tools/<id>/`；
-   刪除舊版檔案、字典、`vendor/` 原始碼、舊的 smoke 測試段落。首頁卡片從 registry 自動產生（圖示在 `web/src/home/icons.tsx`）；
+   刪除舊版檔案、字典、`vendor/` 原始碼、舊的 smoke 測試段落。首頁卡片從 registry 自動產生（圖示在 `web/src/home/icons.tsx`、搜尋的同義詞在 `web/src/home/keywords.ts`）；
    舊版拆成好幾個工具時（例如 trpg-lab），全部上線後把它從 `web/src/home/entries.ts` 的 `LEGACY` 移除。
 4. 文件才要的欄位寫在 `docs/tools.mjs`（以工具 id 對應，欄位見檔案開頭）：README 上半部的說明（`readme`）、README 與 ATTRIBUTION
    的靈感來源欄（`sources`、`attribution`，含原作的授權）、舊版所在的 `main` commit（`legacy`；刪除前最後一個含舊版的 commit。

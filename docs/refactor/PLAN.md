@@ -92,11 +92,13 @@
 | G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker、line-boil、paper-mini |
 | G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame、stream-pack |
 | G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split、room-layout、retro-sign |
-| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw、lock-maker、terminal-prop、seal-maker、logic-grid、clue-board、bomb-puzzle、spirit-board、forensic-match、fortune-slip、bingo-card、lockpick、stereogram、overlay-cipher、light-reveal、phone-puzzle、pipe-puzzle |
+| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print |
+| G11 謎題與機關 | 謎題產生與自動解題、給玩家的互動 HTML、答案加密 | crossword、clue-map、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw、beam-puzzle、spectro-puzzle、lock-maker、logic-grid、bomb-puzzle、radio-puzzle、spirit-board、forensic-match、lockpick、stereogram、overlay-cipher、light-reveal、phone-puzzle、pipe-puzzle |
+| G12 線索與道具 | 紙張與材質、向量圖、給玩家的互動 HTML | scratch-card、lock-screen、id-ticket、handout-maker、terminal-prop、seal-maker、clue-board、fortune-slip、bingo-card |
 | G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card、crest-maker、coin-maker、flag-maker、news-screen、recruit-post、tarot-deck、forum-thread、bottle-label、tier-list |
-| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer、voice-fx、spectro-puzzle、radio-puzzle、instrument-screen |
+| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer、voice-fx、instrument-screen |
 | G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast、explore-turns、coc-chase、world-calendar、progress-clock、dice-odds、log-stats、phase-timer、spin-wheel、solo-oracle、hex-flower、party-bag |
-| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、point-map、reveal-map、metro-map、beam-puzzle、star-map、constellation、treasure-map、train-timetable |
+| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、point-map、reveal-map、metro-map、star-map、constellation、treasure-map、train-timetable |
 
 <!-- tools:groups:end -->
 
@@ -265,24 +267,24 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | char-chart | 角色分析圖產生器（性格四象限＋關係圖） | sotsotssi/char-quadrant、visual-coupling-map | 未授權 | G7 | ✅ | ✅ | ✅ | ✅ |
 | review-grid | 劇本心得九宮格 | sotsotssi/scenario-review | 未授權 | G6 | ✅ | ✅ | ✅ | ✅ |
 | polaroid | 拍立得相框產生器 | swoonqx/sw-polaroid | 未授權 | G7 | ✅ | ✅ | ✅ | ✅ |
-| crossword | 填字遊戲產生器 | sotsotssi/text2crossword | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
-| scratch-card | 刮刮卡產生器 | sotsotssi/Scratchcard | 未授權 | G6 | ✅ | ✅ | ✅ | ✅ |
+| crossword | 填字遊戲產生器 | sotsotssi/text2crossword | MIT | G11 | ✅ | ✅ | ✅ | ✅ |
+| scratch-card | 刮刮卡產生器 | sotsotssi/Scratchcard | 未授權 | G12 | ✅ | ✅ | ✅ | ✅ |
 | discord-color | Discord 彩色文字產生器 | rebane2001（gist：discord-colored-text-generator） | 公有領域（Unlicense） | G1 | ✅ | ✅ | ✅ | ✅ |
-| lock-screen | 鎖定畫面訊息產生器（2026-10-09 另外加入） | TEXTSCENE（textscene.netlify.app） | 未授權 | G6 | ✅ | ✅ | ✅ | ✅ |
+| lock-screen | 鎖定畫面訊息產生器（2026-10-09 另外加入） | TEXTSCENE（textscene.netlify.app） | 未授權 | G12 | ✅ | ✅ | ✅ | ✅ |
 | relation-chart | 角色關係圖產生器（2026-10-15 另外加入；分批，第一批＝核心） | PaiTei4234／Relationship Chart Maker（itch.io） | CC BY-NC-SA 4.0（繼承：工具目錄以同一授權釋出，見 LICENSE 的例外） | G7 | ✅ | ✅ | ✅ | ✅ |
 | prose-card | 短文圖片產生器（2026-10-15 另外加入） | dan0030/writeediter2（문장 엽서 v2） | 未授權 | G7 | ✅ | ✅ | ✅ | ✅ |
 | captcha-card | 驗證題梗圖產生器（2026-10-15 另外加入） | dearmysn1p3r/DearMySn1p3r_44（reCAPTCHA Maker） | 未授權 | G7 | ✅ | ✅ | ✅ | ✅ |
 | social-post | 社群貼文產生器（2026-10-16 另外加入；通用的相片社群 App 樣式，不用 Instagram 的名稱與標誌） | s2ndrome/4layout（인스타 메이커） | 未授權 | G7 | ✅ | ✅ | ✅ | ✅ |
 | geo-bloom | 幾何花紋產生器（2026-10-17 另外加入） | al1scut/tkmizGeo（Geometric Bloom） | 未授權 | G8 | ✅ | ✅ | ✅ | ✅ |
-| id-ticket | 證件與票券產生器（2026-10-19 第一批） | dearmysn1p3r/DearMySn1p3r_20（ID Studio）＋DearMySn1p3r_36（Ticket Studio） | 未授權 | G6 | ✅ | ✅ | ✅ | ✅ |
+| id-ticket | 證件與票券產生器（2026-10-19 第一批） | dearmysn1p3r/DearMySn1p3r_20（ID Studio）＋DearMySn1p3r_36（Ticket Studio） | 未授權 | G12 | ✅ | ✅ | ✅ | ✅ |
 | vhs-frame | 錄影帶畫面產生器（2026-10-19 第一批） | dearmysn1p3r/VHS_Maker | 未授權 | G8 | ✅ | ✅ | ✅ | ✅ |
 | lyric-fx | 歌詞演出產生器（2026-10-21 另外加入；第一種風格「散落」，保留之後加其他風格與併入音樂播放畫面產生器的擴充性） | YouRanCoder/LimbusLyricSimulator | GPL-3.0（只參考效果與做法，程式自己寫） | G1 | ✅ | ✅ | ✅ | ✅ |
 | rpg-screenshot | RPG 截圖產生器（2026-10-23 另外加入） | dearmysn1p3r/DearMySn1p3r_43（RPG Screenshot Maker） | 未授權 | G1 | ✅ | ✅ | ✅ | ✅ |
 | family-tree | 家系圖產生器（2026-10-23 另外加入；分兩批：第一批＝樹的核心、第二批＝過繼、母系外孫、跨家系的婚姻連結、框選範圍匯出、狀態、GM 專用與 PL 版、頭像、SVG，都已上線） | 가계도 편집기（gagyedo.j-segrc.workers.dev） | 未授權 | G7 | ✅ | ✅ | ✅ | ✅ |
-| clue-map | 調查熱點圖（2026-10-23 另外加入；本站自己的構想：場景圖上的熱點點開是線索、可以設「先找到某個線索才解鎖」，只借原作「熱區＋解鎖」的想法） | momo102938/MUNgs_click（콕콕） | 未授權 | G6 | ✅ | ✅ | ✅ | ✅ |
+| clue-map | 調查熱點圖（2026-10-23 另外加入；本站自己的構想：場景圖上的熱點點開是線索、可以設「先找到某個線索才解鎖」，只借原作「熱區＋解鎖」的想法） | momo102938/MUNgs_click（콕콕） | 未授權 | G11 | ✅ | ✅ | ✅ | ✅ |
 | screenshot-fx | 截圖演出產生器（2026-10-23 另外加入；分兩批：第一批＝截圖、畫面、放大框／螢光筆／塗黑、時間軸、PNG／APNG／影片、專案檔；第二批＝運鏡、塗黑的邊界演出、三種 ZIP、細部編輯） | KIIN／スクショ演出スタジオ（BOOTH 付費工具，只參考 Lite 版的頁面） | 未授權（條款禁止再散布程式、固有意匠與範例） | G2 | ✅ | ✅ | ✅ | ✅ |
 | map-fx | 地圖演出產生器（2026-10-25 另外加入；分兩批：第一批＝2D 地圖演出〔區域放大、路線・地點、房間遮罩、時間軸、PNG／APNG／影片、X 用 MP4、房間遮罩 ZIP、逐步公開／圖層／連番 PNG 的 ZIP、專案檔〕；第二批＝進階 3D〔房間與走廊、入口、移動路線、沿路線走過去的預覽與 MP4〕；引入時把 screenshot-fx 的引擎抽成共用的 core/imagefx） | KIIN／マップ・見取り図 演出スタジオ（BOOTH 付費工具，只參考 Lite 版的頁面） | 未授權（條款禁止再散布程式、固有意匠與範例） | G10 | ✅ | ✅ | ✅ | ✅ |
-| handout-maker | 線索道具產生器（2026-10-27 另外加入；11 種主題的 handout：報紙、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、簡訊、電子郵件，塗黑、印章、紙張質感、附圖濾鏡、清單與 ZIP） | KKumuu/trpgforkk（`D.html`） | 未授權 | G6 | ✅ | ✅ | ✅ | ✅ |
+| handout-maker | 線索道具產生器（2026-10-27 另外加入；11 種主題的 handout：報紙、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、簡訊、電子郵件，塗黑、印章、紙張質感、附圖濾鏡、清單與 ZIP） | KKumuu/trpgforkk（`D.html`） | 未授權 | G12 | ✅ | ✅ | ✅ | ✅ |
 | session-calendar | 團期行事曆（2026-10-27 另外加入；合併兩個原作：場次＋準備事項、年曆＋月曆、多日預定與配色、空檔日期、PNG、JSON／iCal；台灣的國定假日〔新增共用模組 core/holidays〕；送到跑團紀錄簿〔session-log F117〕） | くま。／卓準備カレンダー v0.13、utiyoso/taku_calendar | 未授權 | G6 | ✅ | ✅ | ✅ | ✅ |
 | ui-frame | UI 框素材產生器（2026-10-27 另外加入；TRPG・直播與文字冒險兩種用途的透明 UI 框 PNG、世界觀預設與主色配色、TyranoScript 配置程式碼、ZIP） | KIIN／ノベワク STUDIO（BOOTH 販售，只參考免費體驗版的頁面） | 未授權（條款禁止再散布程式） | G4 | ✅ | ✅ | ✅ | ✅ |
 | pdf-compress | PDF 壓縮器（2026-10-28 另外加入；qpdf 的結構整理、影像重新壓縮與依解析度縮小、整頁轉圖，批次、前後比對、ZIP；共用模組 core/pdf） | mrflamingchad67/qcompress＋ECgear/wise-pdf | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
@@ -312,49 +314,49 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | coc-chase | CoC 追逐面板（2026-12-10 另外加入；標準規則〔速度檢定與開始前的逃脫、地點軌與朗讀文字、地點之間的險境與障礙、隨機險境、依 DEX 的順序與對抗 DEX、移動行動與欠下的行動、延後、謹慎的獎勵骰、衝突、載具的全速前進・衝撞・乘客導航、中途加入、突發險境〕與簡易規則〔《Keeper Companion》的移動點數：失去 1D6、花幸運、孤注一擲、幫忙同伴、重傷〕；擲骰盒〔面板內擲／複製 CCFOLIA 指令＋填入外部的骰值〕、日誌、卡庫〔MOV 自動算、貼上 CCFOLIA 的角色資料〕、準備檔與隊伍名單〔讀得懂 coc-chase-manager 第 1～3 版〕；規則速查與範例本站自己寫） | mkapornaky/coc-chase-manager＋ModifyGG-cyber/coc7-mvp-chase | MIT＋MIT | G9 | ✅ | ✅ | ✅ | ✅ |
 | room-layout | 房間版面設計（2026-12-12 另外加入；分兩批：第一批＝4 種骨架與窗〔格數照原作〕、參加人數〔一對一／2 人／4 人與先隱藏待機／不限人數〕、7 個配色主題與強調色、從前景圖自動配色三組〔對比 ≥ 4.5〕、背景與前景窗〔照片自動壓到 1 MB 以下〕、時間帶的預覽〔黃昏、深夜、停電、驚悚、回想；core/image 的濾鏡〕、9 種內建部件與 9 種外框、圖片與 APNG〔原樣保留〕、挖洞〔一鍵挖出和前景窗 0 px 對齊的洞，翻轉也算〕、圖層、CCFOLIA 介面遮擋的預覽〔7 種畫面 × 1～4 人，標「估計」；共用 ccfolia/uiGeometry〕、格線與吸附與安全範圍、PNG〔全解析度〕、自動儲存、專案檔、原作的作業檔；第二批＝房間 ZIP〔一個部件一張螢幕面板、規則帶一項一張、透明備忘、每張圖壓到 1 MB 以下、文字與介面部件 2 倍、匯出前的檢查；只用本站驗證過的 CCFOLIA 欄位值，原作的 `plane`、`contain` 等等使用者核對〕、時間帶的場景組〔一開始的場景〕、探索地圖場景〔封面的裝飾用共用標記，切到地圖就消失；部件的「出現的場景」〕） | KIIN／Room Atelier（Web 體驗版 LITE v1.0.0，使用者 2026-12-12 上傳） | 未授權（沒有授權條款，禁止再散布程式；照 KIIN 一貫的處理只參考功能） | G5 | ✅ | ✅ | ✅ | ✅ |
 | line-boil | 線條抖動產生器（2026-12-12 另外加入；插圖、立繪、文字的圖做成手繪動畫的線條抖動〔line boil〕：讀圖〔選檔、拖放、貼上；長邊上限 512／800／1200／1600／原尺寸；去背的圖四周留白〕、四種模式〔輪廓優先、全體抖動、手繪色偏、線稿化〕、張數與每秒張數、抖動幅度・起伏的週期・筆尖的粗糙・筆壓・紙的晃動・輪廓集中度・色偏幅度・墨色・線稿門檻・保留原色、預設集 6 組與換一組亂數、固定筆刷〔塗、擦、粗細、柔邊〕、預覽〔一張一張看、洋蔥皮、按住看原圖〕、背景、匯出 GIF／APNG／WebP／影片／連番 PNG／精靈圖、專案檔；分析與每一張在 Worker 裡算；共用層：simplex 雜訊搬進 core/timeline、core/image 的方框模糊） | Midori Tatsuta／LINE BOIL STUDIO（使用者上傳） | 未授權（All rights reserved：只參考功能、演算法與數值） | G3 | ✅ | ✅ | ✅ | ✅ |
-| era-map-puzzle | 雙時代地圖謎題（2026-12-13 另外加入；分三批：第一批＝答案〔3～6 位數，全形與連字號自動整理〕、先開口的人、三種線索〔同一個紋章：本站自己畫的 6 個紋章／時之痕跡／只看位置〕、標題與兩個時代名、6 組地點、路線〔輪流放在 A、B 的牌上、假的數字與「下一個」、重新洗牌、手動指定〕、照名字實際解一遍的檢算與提醒、本站自己畫的內建平面圖三種〔洋樓、學校、車站〕與自己的圖〔1 張共用、2 張各一、疊色〕、地點牌〔大小、拖曳、連動或各自移動、吸附原位與 Alt、原位、配合圖片排列、方向鍵、重設〕、三組紙的配色與對調、單人試玩、A、B 的全尺寸 PNG、解答圖、GM 台本、GM 整組 ZIP、專案檔、本站自己寫的範例 3 個；第二批＝玩家的 HTML〔號碼鎖（Web Crypto，只是演出）、本站自己設計的開鎖演出 6 種、各自的結局〕、給玩家的 ZIP、GM 整組加 HTML、帶團進行與診斷、兩圖比較、對照頁、演出範例；第三批＝紙質與老化〔handout-maker 的紙張質感、老化、UV 燈搬進 core 共用〕、跨時代的記號與痕跡〔6 種，本站自己畫〕、UV 隱形墨水〔UV 版地圖、玩家 HTML 的 UV 燈〕、CCFOLIA 每人一個房間〔本站自己設計，等使用者核對〕、從 floor-plan 帶事件前後兩張圖過來〔自動擺牌〕；規格 D1～D54） | KIIN／ふたりの異時図（LITE v1.2.6，使用者 2026-12-13 上傳） | 未授權（檔內沒有授權或規約；照 KIIN 一貫的處理只參考功能） | G6 | ✅ | ✅ | ✅ | ✅ |
+| era-map-puzzle | 雙時代地圖謎題（2026-12-13 另外加入；分三批：第一批＝答案〔3～6 位數，全形與連字號自動整理〕、先開口的人、三種線索〔同一個紋章：本站自己畫的 6 個紋章／時之痕跡／只看位置〕、標題與兩個時代名、6 組地點、路線〔輪流放在 A、B 的牌上、假的數字與「下一個」、重新洗牌、手動指定〕、照名字實際解一遍的檢算與提醒、本站自己畫的內建平面圖三種〔洋樓、學校、車站〕與自己的圖〔1 張共用、2 張各一、疊色〕、地點牌〔大小、拖曳、連動或各自移動、吸附原位與 Alt、原位、配合圖片排列、方向鍵、重設〕、三組紙的配色與對調、單人試玩、A、B 的全尺寸 PNG、解答圖、GM 台本、GM 整組 ZIP、專案檔、本站自己寫的範例 3 個；第二批＝玩家的 HTML〔號碼鎖（Web Crypto，只是演出）、本站自己設計的開鎖演出 6 種、各自的結局〕、給玩家的 ZIP、GM 整組加 HTML、帶團進行與診斷、兩圖比較、對照頁、演出範例；第三批＝紙質與老化〔handout-maker 的紙張質感、老化、UV 燈搬進 core 共用〕、跨時代的記號與痕跡〔6 種，本站自己畫〕、UV 隱形墨水〔UV 版地圖、玩家 HTML 的 UV 燈〕、CCFOLIA 每人一個房間〔本站自己設計，等使用者核對〕、從 floor-plan 帶事件前後兩張圖過來〔自動擺牌〕；規格 D1～D54） | KIIN／ふたりの異時図（LITE v1.2.6，使用者 2026-12-13 上傳） | 未授權（檔內沒有授權或規約；照 KIIN 一貫的處理只參考功能） | G11 | ✅ | ✅ | ✅ | ✅ |
 | stream-pack | 直播畫面包產生器（2026-12-22 另外加入；使用者看過候選清單後說「修問題跟加新工具」；團名・劇本・系統・名單〔身分、名字、角色名、頭像〕・社群、開場〔倒數幾分鐘或到幾點〕・休息・結尾三個整面的畫面與跑團中・雜談兩個透明的畫面〔鏡頭框 0～6 格、下排／上排／側欄／大格、三種比例、名牌、聊天區、話題條、時鐘、LIVE、社群輪播、盤面的框、框外鋪滿背景〕、9 種風格〔原作 5 種的顏色＋本站設計 4 種〕、主色、字型、動態、背景圖；OBS 場景群組 JSON、瀏覽器來源的網址〔設定在「#」後面，有版本號〕、離線包 ZIP〔單檔 HTML、字型嵌入、`./` 相對路徑〕、PNG、接上聊天視窗與通話立繪、專案檔；給 OBS 開的輕量頁 `scene.html`；共用層：`googleFontSubsetCss` 的 `space`、建置的附加頁；規格 D1～D17；等使用者在 OBS 匯入實測） | z00mggwp/obs-overlay-wizard（`5bb4004`） | MIT | G4 | ✅ | ✅ | ✅ | ✅ |
-| puzzle-sheet | 謎題紙產生器（2026-12-22 另外加入；四種謎題共用標題、說明、外觀與輸出：找字〔詞表與提示、中文、注音、英文、數字，三級方向，自動或指定大小，填充字三種來源，每個詞只有一處，沒圈到的字讀得出一句話，放不下時加大到多少〕、迷宮〔5～40 格、三級難度、四種入口出口，只有一條路，走對的路讀得出一句話〕、數織〔手繪、像素字、圖片與門檻，5～40 格，唯一解與要不要猜的檢查，改一格就好的建議，先給幾格〕、數獨〔四級難度、唯一解，答案格讀出指定的數字，文字數獨〕；題號可以重現；8 組配色、共用的紙質與污漬；題目與解答的 PNG〔透明或紙底〕、A4／A3 列印（長詞表換到下一張）、玩家在瀏覽器裡解的單檔 HTML〔解對了顯示加密的一段文字〕、GM 說明、整組 ZIP、專案檔、本站自己寫的範例 4 個；規格 D1～D15） | monitacodes/large-print-word-search-generator、muse-gs32/printable-puzzle-generator、kartarioofficial-cmd/sudoku-engine；數織只參考 20leunam/Nonogram-book-generator 的 README | MIT／MIT／MIT；GPL-3.0（只參考功能） | G6 | ✅ | ✅ | ✅ | ✅ |
+| puzzle-sheet | 謎題紙產生器（2026-12-22 另外加入；四種謎題共用標題、說明、外觀與輸出：找字〔詞表與提示、中文、注音、英文、數字，三級方向，自動或指定大小，填充字三種來源，每個詞只有一處，沒圈到的字讀得出一句話，放不下時加大到多少〕、迷宮〔5～40 格、三級難度、四種入口出口，只有一條路，走對的路讀得出一句話〕、數織〔手繪、像素字、圖片與門檻，5～40 格，唯一解與要不要猜的檢查，改一格就好的建議，先給幾格〕、數獨〔四級難度、唯一解，答案格讀出指定的數字，文字數獨〕；題號可以重現；8 組配色、共用的紙質與污漬；題目與解答的 PNG〔透明或紙底〕、A4／A3 列印（長詞表換到下一張）、玩家在瀏覽器裡解的單檔 HTML〔解對了顯示加密的一段文字〕、GM 說明、整組 ZIP、專案檔、本站自己寫的範例 4 個；規格 D1～D15） | monitacodes/large-print-word-search-generator、muse-gs32/printable-puzzle-generator、kartarioofficial-cmd/sudoku-engine；數織只參考 20leunam/Nonogram-book-generator 的 README | MIT／MIT／MIT；GPL-3.0（只參考功能） | G11 | ✅ | ✅ | ✅ | ✅ |
 | point-map | 地點關係圖產生器（2026-12-22 另外加入；使用者看過候選清單後說「修問題跟加新工具」；不畫平面圖，只畫有哪些地點、怎麼去：地點〔7 種外形含多邊形、名字、給玩家的描述、GM 備註、出沒、標籤、未公開〕、路線〔走路、門、上鎖的門、祕道、樓梯、車程，標示文字、單向、彎折；自動接到外框的邊上、繞開擋路的地點、同一對並排〕、樓層與區域〔連續編號、跨頁的連結〕、符號 22 個與塗鴉、背景圖；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格共 16 組配色；自動排列；GM 版與玩家版〔公開的資料只做一次，編號重新數〕；檢查；PNG、整組 ZIP、列印、地點清單〔純文字、Markdown、劇本排版台〕、專案檔；範例兩個；沒有做的寫在規格 1.7） | ilkkahanninen/mapmaker（`1da0441`） | 未授權（只參考 README 寫的功能；程式、畫法、符號、配色、範例、文字本站自己做） | G10 | ✅ | ✅ | ✅ | ✅ |
-| three-view | 三視錯視立體產生器（2026-12-22 另外加入；一個立體，正面、側面、上面看是三個不同的圖，當解謎道具：三個面各放文字〔橫排、直排、共用字型〕、本站自己畫的 18 個符號、圖片〔照透明或照明暗、門檻自動算、反過來〕、手繪的格子〔16～32 格〕，或只用兩面；撐滿／保持比例、加粗；解析度 16～128、自動補正與優先照顧、丟掉沒有貢獻的碎塊、接成一塊〔至少 2 格粗〕、表面一定封閉、方形／圓形底座、方塊／圓滑；每一面的一致率、看得到連接時提醒、怎麼改；單色或各面不同色、6 種材質、光、背景；自動找三面都讀不出來的謎面角度或自己設、GM 的備註、選填的答案；匯出 APNG／GIF／WebP／影片〔一面一面看、轉一圈、搖擺、在答案的角度停一下〕、各角度的 PNG、解答圖、玩家自己轉的單檔 HTML〔約 25 KB、離線可開、可以選靠近時吸住與顯示角度〕、GLB、STL；Worker 裡算、可以取消；共用層：號碼鎖搬到 core/interactive/seal） | chihaya369/voxmitsu | MIT（參考做法，程式、符號、範本本站自己做） | G6 | ✅ | ✅ | ✅ | ✅ |
+| three-view | 三視錯視立體產生器（2026-12-22 另外加入；一個立體，正面、側面、上面看是三個不同的圖，當解謎道具：三個面各放文字〔橫排、直排、共用字型〕、本站自己畫的 18 個符號、圖片〔照透明或照明暗、門檻自動算、反過來〕、手繪的格子〔16～32 格〕，或只用兩面；撐滿／保持比例、加粗；解析度 16～128、自動補正與優先照顧、丟掉沒有貢獻的碎塊、接成一塊〔至少 2 格粗〕、表面一定封閉、方形／圓形底座、方塊／圓滑；每一面的一致率、看得到連接時提醒、怎麼改；單色或各面不同色、6 種材質、光、背景；自動找三面都讀不出來的謎面角度或自己設、GM 的備註、選填的答案；匯出 APNG／GIF／WebP／影片〔一面一面看、轉一圈、搖擺、在答案的角度停一下〕、各角度的 PNG、解答圖、玩家自己轉的單檔 HTML〔約 25 KB、離線可開、可以選靠近時吸住與顯示角度〕、GLB、STL；Worker 裡算、可以取消；共用層：號碼鎖搬到 core/interactive/seal） | chihaya369/voxmitsu | MIT（參考做法，程式、符號、範本本站自己做） | G11 | ✅ | ✅ | ✅ | ✅ |
 | reveal-map | 地圖揭露台（2026-12-22 另外加入；面對面與直播用：GM 的頁面看得到整張地圖，另開的玩家視窗只收得到揭開的像素〔送之前擦掉，不是蓋住〕；揭開與蓋住〔格子＋周圍幾圈、圓刷、方塊、多邊形、從平面圖帶來的房間、整張；Alt 反過來、貼齊格子、鍵盤〕、邊緣柔化〔只往揭開的一側〕與淡入；方格與六角格的對齊〔大小、橫向幾格、拖曳格線、框格子〕；隊伍的棋子〔移動時自動揭開、拖曳經過的也揭開、方向鍵〕、地點標記〔10 種本站自己畫的圖示、GM 備註、揭開後玩家看得到什麼〕、量距離；好幾張地圖、黑畫面、玩家視窗停在哪裡〔整張、跟著 GM、框起來的範圍、自己移動〕、重新整理與關掉再開都接得回來、兩個 GM 分頁不會互相蓋掉；匯出玩家看到的 PNG 與遮罩；自動儲存、專案檔、復原、範例；室內平面圖產生器加「在地圖揭露台開啟」〔F345〕；共用層：core/mirror 一段一段送〔選填〕；規格 D1～D22） | jkfrydendahl/Hex-Atlas（另外只參考 winddramon/TMW、the-lich-king/TRPG-Map-Helper 的功能） | MIT（另外兩個未授權） | G10 | ✅ | ✅ | ✅ | ✅ |
-| cipher-maker | 密碼與符號謎題（2026-12-22 另外加入；16 種密碼與符號、解答、對照表、三層提示、檢算） | puzztool/puzzle-lib、puzztool/puzztool | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
-| jigsaw | 拼圖線索（2026-12-22 另外加入；圖或文字切成拼片、先不給的片、玩家自己拼的 HTML、單片透明 PNG、切線 SVG） | weevilgenius/puzzle-generator | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| cipher-maker | 密碼與符號謎題（2026-12-22 另外加入；16 種密碼與符號、解答、對照表、三層提示、檢算） | puzztool/puzzle-lib、puzztool/puzztool | MIT | G11 | ✅ | ✅ | ✅ | ✅ |
+| jigsaw | 拼圖線索（2026-12-22 另外加入；圖或文字切成拼片、先不給的片、玩家自己拼的 HTML、單片透明 PNG、切線 SVG） | weevilgenius/puzzle-generator | MIT | G11 | ✅ | ✅ | ✅ | ✅ |
 | metro-map | 路線圖（2026-12-22 另外加入；放站、接線、45 度自動走線、不存在的車站、玩家版與主持人版、車廂路線條、站名牌） | fibo3090-code/transit-diagram-studio、tnf-inc/metro-map-maker | MIT | G10 | ✅ | ✅ | ✅ | ✅ |
 | voice-fx | 錄音道具（2026-12-22 另外加入；17 種聲音、剪、消音、底噪與環境音、提示音、MP3／WAV） | Inkesk-Dozing/Awaaz | Apache-2.0 | G8 | ✅ | ✅ | ✅ | ✅ |
-| beam-puzzle | 光束機關（2026-12-22 另外加入；推鏡子、轉鏡子的機關房：出題時確認解得開、解答圖、步驟、玩家自己推的 HTML） | jl9937/ttrpg-mirror-puzzle-generator | 未授權 | G10 | ✅ | ✅ | ✅ | ✅ |
+| beam-puzzle | 光束機關（2026-12-22 另外加入；推鏡子、轉鏡子的機關房：出題時確認解得開、解答圖、步驟、玩家自己推的 HTML） | jl9937/ttrpg-mirror-puzzle-generator | 未授權 | G11 | ✅ | ✅ | ✅ | ✅ |
 | star-map | 星域圖（2026-12-22 另外加入；六角格星圖、星系與行星、勢力、航線、玩家版與主持人版、星系檔案、航程） | satoru-suzukii/swn-sector-forge | MIT | G10 | ✅ | ✅ | ✅ | ✅ |
-| spectro-puzzle | 聲音頻譜謎題（2026-12-22 第二批；文字、圖案或圖片藏進聲音、蓋上環境音、看得清不清楚的檢查、玩家自己打開頻譜圖的 HTML） | alexadam/img-encode | MIT | G8 | ✅ | ✅ | ✅ | ✅ |
-| lock-maker | 密碼鎖（2026-12-22 第二批；六種鎖一道接一道、提示與等待、答案加密的玩家 HTML、主持人的答案表） | jhcp/escape-the-room-js | CC0-1.0 | G6 | ✅ | ✅ | ✅ | ✅ |
-| terminal-prop | 復古終端機（2026-12-22 第二批；檔案、信件、自訂指令、密碼與登入、玩家自己操作的 HTML、畫面圖片） | flippelt/Immersive-Terminal-for-RPGs | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
-| seal-maker | 印章產生器（2026-12-22 第二批；圓章、方印、長條章、日期章、郵戳、火漆；缺墨與暈開；一次蓋 6 次） | fisher0627/DrawStamp_Studio、pansyjs/seal、uetchy/hankogen | Apache-2.0、MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| spectro-puzzle | 聲音頻譜謎題（2026-12-22 第二批；文字、圖案或圖片藏進聲音、蓋上環境音、看得清不清楚的檢查、玩家自己打開頻譜圖的 HTML） | alexadam/img-encode | MIT | G11 | ✅ | ✅ | ✅ | ✅ |
+| lock-maker | 密碼鎖（2026-12-22 第二批；六種鎖一道接一道、提示與等待、答案加密的玩家 HTML、主持人的答案表） | jhcp/escape-the-room-js | CC0-1.0 | G11 | ✅ | ✅ | ✅ | ✅ |
+| terminal-prop | 復古終端機（2026-12-22 第二批；檔案、信件、自訂指令、密碼與登入、玩家自己操作的 HTML、畫面圖片） | flippelt/Immersive-Terminal-for-RPGs | MIT | G12 | ✅ | ✅ | ✅ | ✅ |
+| seal-maker | 印章產生器（2026-12-22 第二批；圓章、方印、長條章、日期章、郵戳、火漆；缺墨與暈開；一次蓋 6 次） | fisher0627/DrawStamp_Studio、pansyjs/seal、uetchy/hankogen | Apache-2.0、MIT | G12 | ✅ | ✅ | ✅ | ✅ |
 | crest-maker | 紋章產生器（2026-12-22 第二批；盾形、分割、條帶、圖案、冠冕與格言、顏色規則、隨機、一次 12 面） | TiltTek/heraldry | MIT | G7 | ✅ | ✅ | ✅ | ✅ |
 | world-calendar | 架空曆法（2026-12-22 第二批；月份、插入的節日、閏年、月亮、紀元、事件、今天往前走、月曆與年曆） | TiltTek/fantasy-calendar | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
 | retro-sign | 懷舊招牌產生器（2026-12-22 另外加入；使用者說「我想增加一個懷舊招牌產生器，用來產生昭和時代的店家招牌圖案」；八種招牌各有自己的外形、材質與老化〔琺瑯、燈箱、側掛〔左右、燈箱面或鐵板面〕、霓虹〔玻璃管沿著字的中心線〕、木招牌〔刻字或寫字、金箔〕、布簾〔字跟著每一片走〕、燈籠〔筒形、圓形、一字一個〕、遮雨棚〕；店名、副標、小字、24 個本站自己畫的圖案、直書橫書、字型〔沒有的字換字型並說明〕；舊的程度與種子、個別關掉的痕跡；霓虹、燈箱、燈籠逐字不亮或忽明忽暗；白天、黃昏、晚上與上照的燈；六種牆或透明；角度；18 個範本；PNG、三個時間的 ZIP、閃爍的 APNG／WebP／GIF〔一秒內最多三次、減少閃爍〕、複製圖片、專案檔；共用層：`core/fonts` 的 `missingGlyphs`；規格 D1～D10；驗證三輪，規格 6、7） | kanade0525/showa-retro-css（`2f6e713`）、pauljcoles/neon-sign（`8827280`）、QuQuLa89/neon-through-glass（`ab47fcc`） | MIT／MIT／MIT | G5 | ✅ | ✅ | ✅ | ✅ |
-| logic-grid | 推理邏輯題（2026-12-23 第三批；自己填位置與類別、只有一個答案的線索、三種難度、刪去表、解答） | tuchandra/zebra | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
-| clue-board | 線索板（2026-12-23 第三批；六種卡片、紅線與關係、分次公開、每個階段一張圖） | Wired-Square/Conspiracy-Board | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
-| bomb-puzzle | 拆彈謎題（2026-12-23 第三批；四種機關、手冊編號與炸彈編號分開、玩家的 HTML、解答） | ChallengeSY/katane-blitz | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
-| radio-puzzle | 收音機謎題（2026-12-23 第三批；三種波段、語音與摩斯電碼與數字電台、越近越清楚、玩家的 HTML、頻率表） | —（本站自己做） | — | G8 | ✅ | ✅ | ✅ | ✅ |
-| spirit-board | 通靈板（2026-12-23 第三批；英文、注音、自己排的字盤、發抖與猶豫、動圖、可以印的板子） | pibulus/ouija | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
-| forensic-match | 鑑識比對（2026-12-23 第三批；指紋、DNA 條帶、彈頭紋路、三種難度、都不是、解答） | —（本站自己做） | — | G6 | ✅ | ✅ | ✅ | ✅ |
+| logic-grid | 推理邏輯題（2026-12-23 第三批；自己填位置與類別、只有一個答案的線索、三種難度、刪去表、解答） | tuchandra/zebra | MIT | G11 | ✅ | ✅ | ✅ | ✅ |
+| clue-board | 線索板（2026-12-23 第三批；六種卡片、紅線與關係、分次公開、每個階段一張圖） | Wired-Square/Conspiracy-Board | MIT | G12 | ✅ | ✅ | ✅ | ✅ |
+| bomb-puzzle | 拆彈謎題（2026-12-23 第三批；四種機關、手冊編號與炸彈編號分開、玩家的 HTML、解答） | ChallengeSY/katane-blitz | MIT | G11 | ✅ | ✅ | ✅ | ✅ |
+| radio-puzzle | 收音機謎題（2026-12-23 第三批；三種波段、語音與摩斯電碼與數字電台、越近越清楚、玩家的 HTML、頻率表） | —（本站自己做） | — | G11 | ✅ | ✅ | ✅ | ✅ |
+| spirit-board | 通靈板（2026-12-23 第三批；英文、注音、自己排的字盤、發抖與猶豫、動圖、可以印的板子） | pibulus/ouija | MIT | G11 | ✅ | ✅ | ✅ | ✅ |
+| forensic-match | 鑑識比對（2026-12-23 第三批；指紋、DNA 條帶、彈頭紋路、三種難度、都不是、解答） | —（本站自己做） | — | G11 | ✅ | ✅ | ✅ | ✅ |
 | coin-maker | 架空貨幣（2026-12-23 第四批；硬幣與鈔票、浮雕與磨損、花紋、整套面額、流水號） | stabla/guillocheJS | MIT | G7 | ✅ | ✅ | ✅ | ✅ |
 | flag-maker | 旗幟產生器（2026-12-23 第四批；19 種分割、54 種圖案、隨機、一次 12 面、含意、飄動） | —（本站自己做） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | glyph-maker | 架空文字（2026-12-23 第四批；五種筆觸、銘文、完整與殘缺的對照表） | —（本站自己做） | — | G1 | ✅ | ✅ | ✅ | ✅ |
-| fortune-slip | 籤詩與符咒（2026-12-23 第四批；籤詩、御神籤、符咒；20 支籤、一整筒） | —（本站自己做） | — | G6 | ✅ | ✅ | ✅ | ✅ |
+| fortune-slip | 籤詩與符咒（2026-12-23 第四批；籤詩、御神籤、符咒；20 支籤、一整筒） | —（本站自己做） | — | G12 | ✅ | ✅ | ✅ | ✅ |
 | news-screen | 電視新聞畫面（2026-12-23 第四批；三種年代、跑馬燈、直播、收訊不良、動圖） | —（本站自己做） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | constellation | 架空星座圖（2026-12-23 第四批；隨機或自己連、名字與傳說、玩家版） | TreeLizarde/night_sky_generator | MIT | G10 | ✅ | ✅ | ✅ | ✅ |
 | progress-clock | 進度鐘（2026-12-23 第五批；圓鐘、進度條、點數；玩家視窗、主持人專用、每一格一張） | CarlosFdez/global-progress-clocks | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
 | recruit-post | 招團貼產生器（2026-12-23 第五批；五種風格、三種大小、主視覺、Discord 與 X 的文字） | —（本站自己做） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | dice-odds | 骰子機率（2026-12-23 第五批；精確的分布、四個算式比較、CoC 7 版的獎勵骰與對抗） | Shiroko7/dice-slop | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
-| bingo-card | 賓果卡產生器（2026-12-23 第五批；四組題庫、最多 60 張、PDF、玩家自己點的 HTML） | townsean/bingo-card-generator | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| bingo-card | 賓果卡產生器（2026-12-23 第五批；四組題庫、最多 60 張、PDF、玩家自己點的 HTML） | townsean/bingo-card-generator | MIT | G12 | ✅ | ✅ | ✅ | ✅ |
 | paper-mini | 紙立牌（2026-12-23 第五批；公釐的高度、背面、三種底座、自動排頁、校正尺、PDF） | cookie-rain/ttrpg-paper-mini-tool | MIT | G3 | ✅ | ✅ | ✅ | ✅ |
 | log-stats | 日誌擲骰統計（2026-12-23 第五批；讀 CCFOLIA 的日誌、戰績圖、骰運、成長名單、CSV） | bi9dri/coc-growing-checker | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
-| lockpick | 開鎖小遊戲（2026-12-23 第六批；三種金屬、五級難度、檢定結果換難度、限時、解答圖） | pierretusseau/lockpick-minigame | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
-| stereogram | 立體視謎圖（2026-12-23 第六批；四種花紋、平行視與鬥雞眼、斜坡、對焦點、解答圖） | KilledByAPixel/stereogram、dgtized/autostereogram | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
-| overlay-cipher | 疊圖密碼（2026-12-23 第六批；兩張或三張、對齊記號、透明底、拖著疊的 HTML） | coduri/VisualCrypto | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
-| light-reveal | 手電筒線索（2026-12-23 第六批；三種燈、三種場景、字與腳印、照到的說明、玩家的 HTML） | —（本站自己做） | — | G6 | ✅ | ✅ | ✅ | ✅ |
-| phone-puzzle | 電話謎題（2026-12-23 第六批；三種電話、語音選單、忙線與傳真、電話簿、號碼表） | —（本站自己做） | — | G6 | ✅ | ✅ | ✅ | ✅ |
-| pipe-puzzle | 管線機關（2026-12-23 第六批；三種樣子、自動出題、固定的格子、限時、玩家的 HTML） | HidayetDurandurdu/the-water-lines-of-farawayland | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| lockpick | 開鎖小遊戲（2026-12-23 第六批；三種金屬、五級難度、檢定結果換難度、限時、解答圖） | pierretusseau/lockpick-minigame | MIT | G11 | ✅ | ✅ | ✅ | ✅ |
+| stereogram | 立體視謎圖（2026-12-23 第六批；四種花紋、平行視與鬥雞眼、斜坡、對焦點、解答圖） | KilledByAPixel/stereogram、dgtized/autostereogram | MIT | G11 | ✅ | ✅ | ✅ | ✅ |
+| overlay-cipher | 疊圖密碼（2026-12-23 第六批；兩張或三張、對齊記號、透明底、拖著疊的 HTML） | coduri/VisualCrypto | MIT | G11 | ✅ | ✅ | ✅ | ✅ |
+| light-reveal | 手電筒線索（2026-12-23 第六批；三種燈、三種場景、字與腳印、照到的說明、玩家的 HTML） | —（本站自己做） | — | G11 | ✅ | ✅ | ✅ | ✅ |
+| phone-puzzle | 電話謎題（2026-12-23 第六批；三種電話、語音選單、忙線與傳真、電話簿、號碼表） | —（本站自己做） | — | G11 | ✅ | ✅ | ✅ | ✅ |
+| pipe-puzzle | 管線機關（2026-12-23 第六批；三種樣子、自動出題、固定的格子、限時、玩家的 HTML） | HidayetDurandurdu/the-water-lines-of-farawayland | MIT | G11 | ✅ | ✅ | ✅ | ✅ |
 | tarot-deck | 塔羅牌製作（2026-12-23 第七批；22 張自畫、三種風格、四種牌陣、翻牌動圖、整副 ZIP） | —（本站自己做） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | forum-thread | 匿名論壇產生器（2026-12-23 第七批；三種版面、代號、時間、一次貼上、逐樓公開） | —（本站自己做） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | instrument-screen | 儀器畫面產生器（2026-12-23 第七批；生命徵象、雷達、測謊機與地震儀、時間表、GIF） | smappaa/live-canvas-ecg-display、junisan/RadarJS | MIT | G8 | ✅ | ✅ | ✅ | ✅ |

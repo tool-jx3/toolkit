@@ -55,6 +55,7 @@ function combatStorage(): StateStorage {
 }
 
 export const useCombat = createToolStore<CombatData>(TOOL_ID, initialData(), {
+  otherTabs: 'own',
   version: DATA_VERSION,
   storage: combatStorage(),
 });

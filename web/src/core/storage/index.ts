@@ -13,6 +13,8 @@ import { type Draft, produce } from 'immer';
 import { type TemporalState, temporal } from 'zundo';
 import { create, type StoreApi, type UseBoundStore, useStore } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { registerLive } from './live';
+import { belongsTo, isSavePaused, markUnsaved, pauseSaves } from './tabs';
 
 export * from './docTool';
 export * from './idb';
@@ -20,6 +22,7 @@ export * from './pending';
 export * from './pendingHooks';
 export * from './project';
 export * from './startScreen';
+export * from './tabs';
 
 export interface ToolState<T> {
   data: T;
@@ -49,6 +52,8 @@ export type ToolStore<T> = UseBoundStore<StoreApi<ToolState<T>>> & {
   endGesture: () => void;
   /** 目前是不是在手勢中 */
   inGesture: () => boolean;
+  /** 延後的自動儲存（deferMs）現在就寫；沒有等著寫的時候不做事 */
+  flushSave: () => void;
   /**
    * 連續的輸入（按住方向鍵的自動重複、連續滾輪）併成一步復原，看**輸入的時間**（事件的 `timeStamp`），不看處理的時間：
    * 和上一下相隔 `ms` 以內、`key` 相同、中間沒有別的變更（含復原、重做）時併進這一串的第一步（不記新的一步）；
@@ -87,8 +92,10 @@ export interface ToolStoreOptions<T> {
   historyLimit?: number;
   /** 這段時間內的連續變更（例如拖曳滑桿）只算一步，毫秒（預設 400） */
   coalesceMs?: number;
-  /** 自訂儲存位置（測試用） */
+  /** 自訂儲存位置（讀回時要先整理的工具；寫不進去要丟例外，才會有提醒） */
   storage?: StateStorage;
+  /** 延後這麼久才寫（毫秒；內容很大、拖曳時不必每一格都寫）；離開頁面、切到背景時立刻寫 */
+  deferMs?: number;
   /**
    * 只存一部分欄位（其餘欄位不寫進 localStorage，重新整理後回到初始值）：
    * `partialize: (d) => ({ aspect: d.aspect, range: d.range })`。復原／重做仍涵蓋全部欄位。
@@ -96,6 +103,12 @@ export interface ToolStoreOptions<T> {
   partialize?: (data: T) => Partial<T>;
   /** 寫入 localStorage 失敗（容量不足、被封鎖）時呼叫；不給也不會讓工具停擺（錯誤會被攔下） */
   onPersistError?: (error: unknown) => void;
+  /**
+   * 同一個工具開在別的分頁、那邊存了不一樣的內容時（見 tabs.ts）：
+   * - pause（預設）：這個分頁暫停自動儲存，ToolShell 顯示提醒讓使用者選。
+   * - own：工具自己跟著別的分頁更新（例如 combat-tracker），這裡不管。
+   */
+  otherTabs?: 'pause' | 'own';
 }
 
 /* ---------- 自動存檔狀態 ---------- */
@@ -118,31 +131,87 @@ export function useSaveError(toolId: string): unknown {
   return saveErrors((s) => s[toolId] ?? null);
 }
 
+/** 這個工具有沒有任何一份內容存不進去（包括 `<id>:<名稱>` 的，例如 pair-maker 每個版型各一份；ToolShell 的提醒用） */
+export function useAnySaveError(toolId: string): boolean {
+  return saveErrors((s) => Object.keys(s).some((k) => s[k] && belongsTo(k, toolId)));
+}
+
 /** useSaveError 的非 React 版（room-zip 讀入房間 ZIP 後確認專案存不存得進瀏覽器） */
 export function getSaveError(toolId: string): unknown {
   return saveErrors.getState()[toolId] ?? null;
 }
 
+const retries = new Map<string, () => void>();
+
+/** 上次沒存進去的再存一次（清出空間之後） */
+export function retryFailedSaves(toolId: string): void {
+  for (const [id, save] of retries) if (belongsTo(id, toolId) && getSaveError(id)) save();
+}
+
+interface TrackingStorage extends StateStorage {
+  /** 還沒寫的（deferMs）立刻寫 */
+  flush: () => void;
+}
+
+/** 一直有變更時，延後的寫入最多等這麼久（毫秒） */
+const DEFER_LIMIT_MS = 2000;
+
 function trackingStorage(
   toolId: string,
   base: StateStorage,
   onError?: (error: unknown) => void,
-): StateStorage {
+  deferMs = 0,
+): TrackingStorage {
+  const write = (name: string, value: string): void => {
+    /* 別的分頁改過：先不寫，免得整份蓋掉那邊的（tabs.ts） */
+    if (isSavePaused(toolId)) {
+      markUnsaved(toolId);
+      return;
+    }
+    try {
+      void base.setItem(name, value);
+      saveTimes.setState({ [toolId]: Date.now() });
+      if (saveErrors.getState()[toolId]) saveErrors.setState({ [toolId]: null });
+    } catch (error) {
+      /* 容量不足或被封鎖：記下來（useSaveError）並通知，工具其餘功能照常 */
+      saveErrors.setState({ [toolId]: error });
+      onError?.(error);
+    }
+  };
+
+  /* 延後的寫入：連續變更只寫最後一次 */
+  let waiting: { name: string; value: string; since: number } | null = null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const flush = () => {
+    clearTimeout(timer);
+    const w = waiting;
+    waiting = null;
+    if (w) write(w.name, w.value);
+  };
+  if (deferMs > 0 && typeof window !== 'undefined') {
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flush();
+    });
+  }
+
   return {
-    getItem: (name) => safeGet(base, name),
+    getItem: (name) => (waiting?.name === name ? waiting.value : safeGet(base, name)),
     setItem: (name, value) => {
-      try {
-        const r = base.setItem(name, value);
-        saveTimes.setState({ [toolId]: Date.now() });
-        if (saveErrors.getState()[toolId]) saveErrors.setState({ [toolId]: null });
-        return r;
-      } catch (error) {
-        /* 容量不足或被封鎖：記下來（useSaveError）並通知，工具其餘功能照常 */
-        saveErrors.setState({ [toolId]: error });
-        onError?.(error);
+      if (deferMs <= 0) {
+        write(name, value);
+        return;
       }
+      waiting = { name, value, since: waiting?.since ?? Date.now() };
+      clearTimeout(timer);
+      if (Date.now() - waiting.since >= DEFER_LIMIT_MS) flush();
+      else timer = setTimeout(flush, deferMs);
     },
-    removeItem: (name) => safeRemove(base, name),
+    removeItem: (name) => {
+      if (waiting?.name === name) waiting = null;
+      safeRemove(base, name);
+    },
+    flush,
   };
 }
 
@@ -241,6 +310,25 @@ export function sameData(a: unknown, b: unknown): boolean {
   return true;
 }
 
+/** 別的分頁寫了這個鍵（清掉的不算） */
+function watchStorageKey(key: string, on: (value: string) => void): void {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('storage', (e) => {
+    if (e.key === key && e.newValue !== null && e.storageArea === defaultStorage()) on(e.newValue);
+  });
+}
+
+/** 別的分頁存的內容和這裡的不一樣（讀不懂的不算） */
+function storedElsewhere(value: string, here: unknown): boolean {
+  try {
+    const there = (JSON.parse(value) as { state?: { data?: unknown } } | null)?.state?.data;
+    /* 這裡的也轉成 JSON 再比：值是 undefined 的欄位存檔時本來就不寫 */
+    return there !== undefined && !sameData(there, JSON.parse(JSON.stringify(here)));
+  } catch {
+    return false;
+  }
+}
+
 /**
  * 建立工具的設定 store：自動存檔（localStorage，鍵名 `trpg-toolkit:<id>`）＋復原／重做。
  * 只有 `data` 會被存檔與記錄歷史。
@@ -289,6 +377,12 @@ export function createToolStore<T extends object>(
     },
   );
 
+  const storage = trackingStorage(
+    toolId,
+    options.storage ?? defaultStorage(),
+    options.onPersistError,
+    options.deferMs,
+  );
   const store =
     options.persist === false
       ? create<ToolState<T>>()(creator)
@@ -296,9 +390,7 @@ export function createToolStore<T extends object>(
           persist(creator, {
             name: storageKey,
             version,
-            storage: createJSONStorage(() =>
-              trackingStorage(toolId, options.storage ?? defaultStorage(), options.onPersistError),
-            ),
+            storage: createJSONStorage(() => storage),
             partialize: (s) => ({
               data: options.partialize ? (options.partialize(s.data) as T) : s.data,
             }),
@@ -316,6 +408,26 @@ export function createToolStore<T extends object>(
   const out = store as unknown as ToolStore<T>;
   out.storageKey = storageKey;
   out.initial = initial;
+  out.flushSave = storage.flush;
+  /* 沒有變更也寫一次（persist 在 setState 時寫） */
+  const saveNow = () => {
+    out.setState({});
+    storage.flush();
+  };
+  if (options.persist !== false) {
+    const stored = (): unknown => {
+      const { data } = out.getState();
+      return options.partialize ? options.partialize(data) : data;
+    };
+    /* 備份用記憶體裡的內容：自動儲存失敗時 localStorage 裡的是舊的（live.ts） */
+    registerLive(storageKey, () => JSON.stringify({ state: { data: stored() }, version }));
+    if (options.otherTabs !== 'own') {
+      watchStorageKey(storageKey, (value) => {
+        if (storedElsewhere(value, stored())) pauseSaves(toolId, saveNow);
+      });
+    }
+  }
+  retries.set(toolId, saveNow);
   out.beginGesture = () => {
     if (gesture.active) return;
     gesture.active = true;

@@ -1231,6 +1231,8 @@ export const PLAN_GROUPS = {
   G4: { engine: 'CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽' },
   G5: { engine: '房間 ZIP、角色 JSON、聊天面板、日誌解析' },
   G6: { engine: '富文本與分頁排版、列印／PDF、紀錄資料庫' },
+  G11: { engine: '謎題產生與自動解題、給玩家的互動 HTML、答案加密' },
+  G12: { engine: '紙張與材質、向量圖、給玩家的互動 HTML' },
   G7: { engine: '版型畫布（Konva）、3D（three.js）' },
   G8: { engine: '影片解碼、動圖編碼、程序生成' },
   G9: {

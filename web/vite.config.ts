@@ -28,7 +28,10 @@ const ENTRIES = scanEntries(srcDir);
  * - stream-pack 的 scene.html：OBS 瀏覽器來源開的直播畫面，只載入 `scene/` 的程式。
  */
 const EXTRA_PAGES = ['tools/stream-pack/scene.html'];
-/** 頁面數：首頁＋每個工具一頁（區塊合併的門檻依這個比例算） */
+/**
+ * 頁面數：首頁＋每個工具一頁（區塊合併的門檻依這個比例算）。「存檔與備份」不算：算進去的話，
+ * 首頁與工具頁都用、只有它沒用到的小模組就不會進 shared，首頁會為了它載入整個 common。
+ */
 const PAGE_COUNT = TOOLS.length + 1;
 
 export default defineConfig({
@@ -78,10 +81,12 @@ export default defineConfig({
     rolldownOptions: {
       /*
        * 首頁：web/src/index.html → dist/index.html（發布到 repo 根目錄的 index.html）；
+       * 存檔與備份：web/src/saves/index.html → dist/saves/index.html；
        * 每個工具一頁：web/src/tools/<id>/index.html → dist/tools/<id>/index.html
        */
       input: {
         index: path.join(srcDir, 'index.html'),
+        saves: path.join(srcDir, 'saves/index.html'),
         ...Object.fromEntries(
           TOOLS.map((t) => [t.id, path.join(srcDir, 'tools', t.id, 'index.html')]),
         ),

@@ -66,14 +66,8 @@ export function homeEntries(summaries: Readonly<Record<string, string>>, dev = f
   return [...registry, ...LEGACY.filter((e) => !live.has(e.id)), ...EXTERNAL];
 }
 
-/** 群組順序（開發用放最後） */
-export const GROUP_ORDER: readonly GroupId[] = (Object.keys(GROUPS) as GroupId[]).sort(
-  (a, b) => groupRank(a) - groupRank(b),
-);
-
-function groupRank(id: GroupId): number {
-  return id === 'dev' ? Number.POSITIVE_INFINITY : Number(id.slice(1));
-}
+/** 群組順序（照 GROUPS 寫的順序，開發用在最後） */
+export const GROUP_ORDER = Object.keys(GROUPS) as readonly GroupId[];
 
 export interface EntrySection {
   /** null：其他網站 */
@@ -99,12 +93,14 @@ function fold(s: string): string {
   return s.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ');
 }
 
-/** 搜尋：以空白分開的每個詞都要出現在名稱、說明或群組名稱裡（不分大小寫、全半形） */
-export function matchEntry(entry: HomeEntry, query: string): boolean {
+/** 搜尋：以空白分開的每個詞都要出現在名稱、說明、群組名稱或同義詞（keywords.ts）裡（不分大小寫、全半形） */
+export function matchEntry(entry: HomeEntry, query: string, keywords = ''): boolean {
   const terms = fold(query).split(' ').filter(Boolean);
   if (!terms.length) return true;
   const hay = fold(
-    [entry.name, entry.summary, entry.group ? GROUPS[entry.group].name : '其他網站'].join(' '),
+    [entry.name, entry.summary, entry.group ? GROUPS[entry.group].name : '其他網站', keywords].join(
+      ' ',
+    ),
   );
   return terms.every((t) => hay.includes(t));
 }
