@@ -28,7 +28,7 @@ import { Stage, type StageProps } from './Stage';
 import type { Shortcut } from './shortcuts';
 import { withShortcut } from './shortcuts';
 import { useToast } from './Toast';
-import { ToolShell } from './ToolShell';
+import { type SettingsResize, ToolShell } from './ToolShell';
 
 const T = {
   undo: '復原',
@@ -48,6 +48,8 @@ export interface DocToolShellProps<D extends object> {
   /** 換掉內容之前（把附帶的檔案放回資產庫等）；丟錯＝不開 */
   beforeLoad?: (next: D, files: Map<string, Uint8Array>) => Promise<void> | void;
   onReset?: () => void;
+  /** 設定欄可以拖寬（同 ToolShell；要在設定欄裡寫長文的工具用，例：小說本排版） */
+  settingsResize?: SettingsResize;
 }
 
 export function DocToolShell<D extends object>({
@@ -60,6 +62,7 @@ export function DocToolShell<D extends object>({
   getFiles,
   beforeLoad,
   onReset,
+  settingsResize,
 }: DocToolShellProps<D>) {
   const { canUndo, canRedo } = useUndoRedo(tool.store);
   const savedAt = useSaveStatus(tool.id);
@@ -79,6 +82,7 @@ export function DocToolShell<D extends object>({
   return (
     <ToolShell
       toolId={tool.id}
+      settingsResize={settingsResize}
       usage={
         <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5">
           {usage.map((t) => (

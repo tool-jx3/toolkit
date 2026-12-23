@@ -393,6 +393,32 @@ export async function queryLocalFontFamilies({
 }
 
 /**
+ * 讀出電腦上某個字型家族的檔案（優先 Regular／Medium；會跳出權限詢問，必須在使用者點擊時呼叫）。
+ * 失敗時丟 LocalFontError：找不到這個家族是 `empty`、檔案讀不出來是 `failed`。回傳的可能是字型集合（TTC）。
+ */
+export async function localFontFile(family: string): Promise<Uint8Array> {
+  if (!canQueryLocalFonts()) throw new LocalFontError('unsupported');
+  let list: (LocalFontData & { blob: () => Promise<Blob> })[];
+  try {
+    list = await (
+      window as unknown as {
+        queryLocalFonts: () => Promise<(LocalFontData & { blob: () => Promise<Blob> })[]>;
+      }
+    ).queryLocalFonts();
+  } catch {
+    throw new LocalFontError('denied');
+  }
+  const faces = list.filter((f) => f.family === family);
+  const face = faces.find((f) => /regular|medium|^$/i.test(f.style || '')) ?? faces[0];
+  if (!face) throw new LocalFontError('empty');
+  try {
+    return new Uint8Array(await (await face.blob()).arrayBuffer());
+  } catch {
+    throw new LocalFontError('failed');
+  }
+}
+
+/**
  * 搜尋電腦字型：以空白分隔多個關鍵字，全部都要符合（不分大小寫，比對家族名稱與完整名稱）。
  */
 export function filterLocalFonts(
