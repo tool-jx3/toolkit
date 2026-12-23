@@ -188,6 +188,7 @@ const CASES: Case[] = [
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
   { id: 'cursor-maker', tab: '展示圖', label: '標題' },
   { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
+  { id: 'spot-color', tab: '範本', label: '檔名', canvas: 'spot-canvas', noSvg: true },
   { id: 'letter-desk', tab: '信封', label: '收信人', canvas: 'letter-canvas', view: '信封' },
   { id: 'hand-drawn', tab: '筆觸與顏色', label: '檔名', canvas: 'drawn-canvas', noSvg: true },
   { id: 'crayon-art', tab: '背景', label: '檔名', canvas: 'crayon-canvas', noSvg: true },

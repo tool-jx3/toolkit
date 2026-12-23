@@ -1923,6 +1923,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'Anirudh Pareek／Letterfield', url: 'https://letterfield.site' },
   },
+  {
+    id: 'spot-color',
+    name: '限定色立繪',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: '鮭まゆ／イラスト「Magic」',
+      url: 'https://x.com/syakemayusan/status/2135703863407910946',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
