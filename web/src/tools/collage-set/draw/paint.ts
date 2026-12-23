@@ -288,6 +288,8 @@ function nameTag(ctx: Ctx, env: Env, e: El, i: number, w: number, h: number): vo
   const s = e.size;
   const font = (role: FontRole, size: number) =>
     `${env.d.fonts[role].weight} ${size}px ${familyOf(env.d, role)}`;
+  /* 寫在框外面：看底色決定用亮的還是暗的（框的顏色常常太接近底色） */
+  const outside = lum(env.colors[0]) < 0.5 ? brightOf(env.colors) : darkOf(env.colors);
   /* 底下可能是任何東西：字後面墊一圈相反的明暗 */
   const put = (text: string, x: number, y: number, max?: number) => {
     if (e.name !== 'inside') {
@@ -295,7 +297,7 @@ function nameTag(ctx: Ctx, env: Env, e: El, i: number, w: number, h: number): vo
         lum(String(ctx.fillStyle)) < 0.5 ? brightOf(env.colors) : darkOf(env.colors),
         0.85,
       );
-      ctx.lineWidth = s * 0.14;
+      ctx.lineWidth = s * 0.2;
       ctx.strokeText(text, x, y, max);
     }
     ctx.fillText(text, x, y, max);
@@ -320,7 +322,7 @@ function nameTag(ctx: Ctx, env: Env, e: El, i: number, w: number, h: number): vo
     put(c.tag, w / 2, h - s * 2, w * 0.86);
   } else if (e.name === 'side') {
     /* 直排在右邊 */
-    ctx.fillStyle = env.colors[e.a];
+    ctx.fillStyle = outside;
     ctx.textAlign = 'center';
     ctx.font = font('display', s);
     const chars = [...c.name];
@@ -347,9 +349,9 @@ function nameTag(ctx: Ctx, env: Env, e: El, i: number, w: number, h: number): vo
   } else {
     ctx.textAlign = 'center';
     ctx.fillStyle = env.colors[e.c];
-    ctx.font = font('small', s * 0.5);
-    put(c.tag, w / 2, h + s * 0.78, w);
-    ctx.fillStyle = env.colors[e.a];
+    ctx.font = font('small', s * 0.55);
+    put(c.tag, w / 2, h + s * 0.75, w);
+    ctx.fillStyle = outside;
     ctx.font = font('display', s);
     put(c.name, w / 2, h + s * 1.7, w * 1.1);
   }

@@ -310,7 +310,7 @@ function card(k: Kit): Part[] {
     }),
     text('{副標}', X(560), 440, 880, 44, 30, { align: r ? 'right' : 'left', a: A, track: 14 }),
     hud('divider', X(560), 500, 880, 26, { a: D, line: 2 }),
-    text('{簡介}', X(560), 660, 880, 260, 27, { align: 'left', a: D }),
+    text('{簡介}', X(515), 660, 790, 260, 27, { align: 'left', a: D }),
     {
       kind: 'panels',
       style: k.frame,
