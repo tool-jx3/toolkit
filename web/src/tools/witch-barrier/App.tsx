@@ -325,7 +325,7 @@ function PickTab() {
             set={(d, v) => {
               const l = d[d.layer];
               l.source = v;
-              if (v === 'pick' && !l.props.length) l.props = themeProps(d.theme);
+              if (v === 'pick' && !l.props.length) l.props = themeProps(d.theme, l.mix);
             }}
             options={[
               { value: 'theme', label: '主題的' },
@@ -351,7 +351,8 @@ function PickTab() {
               <Button
                 onClick={() =>
                   tool.edit((d) => {
-                    d[d.layer].props = themeProps(d.theme);
+                    const l = d[d.layer];
+                    l.props = themeProps(d.theme, l.mix);
                   })
                 }
               >

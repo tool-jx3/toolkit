@@ -29,9 +29,10 @@ test('角色閃卡：選一張館藏物品、換成兩個顏色，放進卡片',
       for (let i = 0; i < d.length; i += 4) color += Math.abs(d[i]! - d[i + 1]!);
       return color;
     });
-  expect(await sum()).toBe(0);
+  /* 原本是黑白的（壓縮過，差一兩階） */
+  expect(await sum()).toBeLessThan(5000);
   await dialog.getByRole('radio', { name: '兩個顏色' }).click();
-  await expect.poll(sum).toBeGreaterThan(1000);
+  await expect.poll(sum).toBeGreaterThan(100_000);
   await use(page).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText('狐面.webp')).toBeVisible();
@@ -50,10 +51,8 @@ test('分級表：可以連續加好幾張，名字跟著素材', async ({ page 
   }
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  const names = await page
-    .getByRole('textbox')
-    .evaluateAll((list) => list.map((e) => (e as HTMLInputElement).value));
-  expect(names).toEqual(expect.arrayContaining(['黑貓', '貓頭鷹']));
+  for (const name of ['黑貓', '貓頭鷹'])
+    await expect(page.getByRole('button', { name: `${name}（還沒排）` }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 

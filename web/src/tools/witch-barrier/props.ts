@@ -28,9 +28,9 @@ export function themeSet(t: Theme, mix: boolean): Places {
   const at = (k: Place) => [...p[k], ...THEME_ARTS[t].filter((id) => artPlaces(id).includes(k))];
   return { stand: at('stand'), hang: at('hang'), float: at('float') };
 }
-/** 一個主題用到的全部剪紙 */
-export const themeProps = (t: Theme): PropId[] => {
-  const p = THEME_PROPS[t];
+/** 一個主題用到的全部；mix＝連混進的館藏圖 */
+export const themeProps = (t: Theme, mix: boolean): PieceId[] => {
+  const p = themeSet(t, mix);
   return [...new Set([...p.stand, ...p.hang, ...p.float])];
 };
 
