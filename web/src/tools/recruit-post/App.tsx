@@ -56,6 +56,7 @@ function LookTab() {
       <F.Pick label="大小" {...F.on('size')} options={opts(SIZE_LABEL)} />
       <Field label="主視覺圖">
         <DocImage
+          library="photo"
           assets={assets}
           value={image}
           maxSide={1800}

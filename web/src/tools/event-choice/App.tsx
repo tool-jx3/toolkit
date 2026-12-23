@@ -65,6 +65,7 @@ function SceneTab({ at, onPick }: { at: number; onPick: (id: string) => void }) 
         <F.Text label="場面的名稱" maxLength={20} {...on('name')} />
         <F.Text label="場面的文字" rows={6} maxLength={600} testId="event-text" {...on('text')} />
         <DocImage
+          library="photo"
           assets={assets}
           value={one.image}
           onChange={(v) =>

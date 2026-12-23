@@ -1,4 +1,6 @@
 /** 一個元素怎麼畫：先畫內容（以框的左上角為原點），再套邊緣淡出、陰影、位置與動態 */
+
+import { peekArt } from '@/core/artlib/sources';
 import type { AssetImageRef } from '@/core/assets';
 import { FALLBACK_STACK } from '@/core/fonts';
 import type { DrawableImage } from '@/core/image';
@@ -18,7 +20,6 @@ import {
   personIndex,
   type SetDoc,
 } from '../model';
-import { peekArt } from '../sources';
 import { blend, type Ctx, type Layer, layer, lum, maskPath, rgba } from './base';
 import { figure } from './figure';
 import { drawFrame, drawShape } from './frame';

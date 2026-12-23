@@ -1,6 +1,7 @@
 /** 疊在畫面上的操作層、下面的快速列、元素清單 */
 import { ChevronDown, ChevronUp, Copy, Eye, FlipHorizontal2, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { artLabel } from '@/core/artlib/sources';
 import type { Placement } from '@/core/scene';
 import { Button, Field, IconButton, LayerList, Segmented } from '@/ui';
 import { LayoutCanvas, type LayoutSticker } from '@/ui/LayoutCanvas';
@@ -8,7 +9,6 @@ import { shownEls, type ViewId } from './draw/board';
 import { addEl, elsOf, findEl, isBig, patchEl, removeEl, reorder } from './elements';
 import { BOARD_SIZE, type El, fillWords, LAYERS, type LayerId, newId, type SetDoc } from './model';
 import { AddDialog } from './StylePicker';
-import { artLabel } from './sources';
 import { KIND_LABEL, LAYER_LABEL, STYLE_LABEL } from './strings';
 import { tool } from './themes';
 

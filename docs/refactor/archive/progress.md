@@ -407,4 +407,5 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | motion-layers、共用層（core/assets 的 `assetFileInfo` 認得 JSON） | 新工具「動態圖形編排」（使用者 2026-12-23 只貼了一則介紹 15 個動畫開源庫的 X 貼文，解讀成想加進網站）：文字、圖形、紋樣、流光、圖片、Lottie 一層一層排時間，32 個範例，存成透明的動圖；多了一個相依套件 lottie-web（MIT，用到才載入） | ✅ |
 | countdown-clock | 新工具「直播倒數時鐘」（使用者 2026-12-23 貼了一則跨年倒數時鐘的 X 貼文）：12 種場景、圓形／橫長／整個畫面、OBS 用的網址與控制面板、不用網路的 HTML、動圖；原作是付費素材，只參考功能 | ✅ |
 | sakuga-fx 的手繪火焰轉場 | 使用者 2026-12-23 貼了 RTFX animation 的火焰轉場貼文：加 6 種手繪風的火焰轉場（F16），8 個方向、4 種退場，配色加「手繪火」；付費商品，只參考效果，全部自己畫 | ✅ |
+| 共用層（core/artlib、ui/ArtLibrary、`FileDrop` 的 `library`）、witch-barrier、collage-set、cute-frame 與放圖的 61 個工具 | 素材庫（使用者 2026-12-23「蒐集的素材可以讓全站適合的工具也使用嗎？例如魔女結界等等」）：拼貼場景組的館藏圖與景、魔女結界的剪紙、可愛相框的小圖案搬到共用層；放物品、照片的欄位多一顆「從素材庫選」，魔女結界可以把老照片混進剪紙裡（F15） | ✅ |
 | bgm-maker、hand-writing、stained-glass、graffiti-wall、glyph-anime、chara-theater、hand-prop、log-theater、mini-room、voxel-walker、共用層（core/strokes、core/audio 的循環點、core/vector/heroineSamples、本站字型「複寫手寫體」）、外連 sprite-pilot | 第二次搜尋找到的 12 項（使用者 2026-12-23「根據我給你的項目再搜尋有沒有類似的項目適合加入」，看過清單後說「都做」）：配樂產生器、手寫動畫、彩繪玻璃、塗鴉牆、會動的字元畫、角色檔案劇場、立繪加手與道具、日誌對話劇、微縮房間、會轉身的像素小人十個新工具，辰宇落雁體做成本站字型，SpritePilot 放進其他網站 | ✅ |
