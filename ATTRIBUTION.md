@@ -317,6 +317,7 @@
 | `title-screen` | 遊戲標題畫面 | （本站原創） | —（新收錄，沒有舊版） |
 | `divination` | 卜卦與擲筊 | （本站原創） | —（新收錄，沒有舊版） |
 | `time-poll` | 約團時段 | （本站原創） | —（新收錄，沒有舊版） |
+| `flat-avatar` | 扁平風頭像 | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（可自由使用、不可重新散布；只參考畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -514,6 +515,8 @@
 
 - `item-card`：[crobi/rpg-cards](https://github.com/crobi/rpg-cards)（程式 MIT、圖示 CC BY 3.0）。只參考功能：一種卡一個顏色、數值與可以打勾的格子、一頁印九張；程式、圖示、範例都沒有用，卡面自己畫。
 - `truth-puzzle`、`hole-letter`、`potion-puzzle`、`elevator-panel`、`maze-walk`、`jug-puzzle`、`ledger-prop`、`rule-notice`、`menu-prop`、`mail-prop`、`name-card`、`playing-cards`、`scene-backdrop`、`footprint-trail`、`title-screen`、`divination`、`time-poll`：本站自己的構想，沒有參考特定的原作；文字、圖案、謎題與範例都是本站做的。`divination` 的六十四卦次序與卦名是古籍，白話的意思與符文的說明是本站寫的。
+
+`flat-avatar`（扁平風頭像，2026-12-23，使用者貼了一則貼文說「可以加入繪製像是這類型頭像的功能嗎」）：畫風參考 [구르미 的「아스트랄 파티풍 스타트 포인트」](https://x.com/cloudy_1126/status/2135300561276727649)（9 張圖，作者寫明可以自由使用、不可重新散布）——沒有線稿的色塊、大眼睛與直的橢圓瞳孔、網點漸層、貼紙白邊、圓框。原作的圖沒有收進本站，也沒有照著描；所有零件、範例的人物與配色都是本站自己畫的，程式用本站的共用元件寫。
 
 `clue-map` 的 360 度場景（2026-12-22）參考 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（commit `a5def8b`，MIT，授權全文在 `UPSTREAM_LICENSE`）：等距柱狀圖投影到畫面、熱點換算位置的做法參考它改寫，其他由本站自己寫，內建的地下室也是本站畫的。
 
