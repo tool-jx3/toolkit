@@ -771,6 +771,13 @@
 [Noto Serif TC](https://fonts.google.com/noto/specimen/Noto+Serif+TC)（SIL OFL 1.1）；第一套本來就認不得字，缺的字借用原檔裡別的字形。
 因為改過，字型改名為 TK Igyou 1～3，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/igyou.py`，授權全文在 `web/src/core/fonts/files/igyou-*/`。
 
+## 歪扭手寫體、歪扭點陣體（TK Notauchi）
+
+字型選單「本站字型」與道具卡製作器裡的「歪扭手寫體」「歪扭點陣體」（2026-12-23，使用者指定）是 hakoniwa（[@8co28](https://x.com/8co28)）的
+[「のたうち」](https://meola.booth.pm/items/9490608)，SIL OFL 1.1，可以改作與再散布（原字型改作自 Noto Sans JP）。
+原檔沒有大部分的繁體字，本站照它的畫法從 [Noto Sans TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC)、Noto Sans SC（SIL OFL 1.1）的骨架補上缺的中文字與注音；原本有的字沒有改。
+因為改過，字型改名為 TK Notauchi，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/notauchi.py`，授權全文在 `web/src/core/fonts/files/notauchi*/`。
+
 ## 本 repo 的授權
 
 本 repo 的程式、文件與測試以 MIT 授權釋出，見根目錄 [LICENSE](LICENSE)；參考開放授權原作改寫的部分保留原作的著作權與授權（見上）。
