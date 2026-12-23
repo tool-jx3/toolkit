@@ -1,4 +1,4 @@
-/** 動畫風特效：平塗的愛心、星星…爆開、飄升、碎裂，透明的動圖。規格：docs/refactor/specs/anime-fx.md */
+/** 動畫風特效：平塗的愛心、星星…與手繪色塊、軟煙、液體，透明的動圖。規格：docs/refactor/specs/anime-fx.md */
 import { Plus, X } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo } from 'react';
 import {
@@ -7,12 +7,13 @@ import {
   defaultPopLook,
   drawPopFx,
   LOOPS,
-  POP_KINDS,
+  POP_GROUPS,
   POP_LABEL,
   POP_SECONDS,
   type PopKind,
   paintMarks,
   paintPopFx,
+  popGroup,
   popShapeName,
   WIDE,
 } from '@/core/popfx';
@@ -53,9 +54,11 @@ import {
   type Scene,
   SIZES,
   STEPS,
+  setGroup,
   setKind,
   stepped,
   tool,
+  usesMark,
 } from './model';
 import { GLOSS_LABEL, S, STEP_LABEL } from './strings';
 
@@ -75,6 +78,23 @@ const STILL: Record<PopKind, number> = {
   orbit: 0.2,
   fall: 0.3,
   firework: 0.42,
+  blast: 0.4,
+  cross: 0.34,
+  ripple: 0.36,
+  spin: 0.44,
+  beads: 0.34,
+  chain: 0.36,
+  stripe: 0.36,
+  flood: 0.27,
+  cloud: 0.44,
+  dust: 0.4,
+  dash: 0.42,
+  steam: 0.3,
+  splash: 0.32,
+  splat: 0.34,
+  drip: 0.2,
+  boil: 0.75,
+  slosh: 0.38,
 };
 const THUMB = { width: 192, height: 120 };
 /** 小圖：深色底，內容照目前的圖案與顏色 */
@@ -125,6 +145,8 @@ function FxTab() {
   const d = useDeferredValue(tool.use((v) => v));
   const mark = tool.use((v) => v.mark);
   const kind = tool.use((v) => v.kind);
+  const mix = tool.use((v) => v.mix);
+  const group = POP_GROUPS.find((g) => g.id === popGroup(kind))!;
   const drawKind = useCallback(
     (ctx: CanvasRenderingContext2D, v: PopKind, u: number) =>
       paintThumb(ctx, withKind(d, v), u < 0 ? STILL[v] : u),
@@ -148,11 +170,18 @@ function FxTab() {
   );
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      <F.Seg
+        label="種類"
+        hint="「圖案」是一顆一顆的；其他三種是會黏在一起、從裡面蝕空的手繪色塊。"
+        get={(v) => popGroup(v.kind)}
+        set={setGroup}
+        options={POP_GROUPS.map((g) => ({ value: g.id, label: g.label }))}
+      />
       <Section title="情境" persistKey="anime-fx:scene">
         <TemplateGallery
           size="sm"
           confirm={false}
-          templates={TEMPLATES}
+          templates={TEMPLATES.filter((t) => popGroup(t.data.set.kind) === group.id)}
           onApply={(t) => tool.edit((v) => applyScene(v, t.data))}
         />
       </Section>
@@ -161,7 +190,7 @@ function FxTab() {
           aria-label="動作"
           value={kind}
           onValueChange={(v) => tool.edit((x) => setKind(x, v))}
-          options={POP_KINDS.map((value) => ({ value, label: POP_LABEL[value] }))}
+          options={group.kinds.map((value) => ({ value, label: POP_LABEL[value] }))}
           draw={drawKind}
           thumbWidth={THUMB.width}
           thumbHeight={THUMB.height}
@@ -184,27 +213,34 @@ function FxTab() {
         </Button>
       </Section>
       <Section title="圖案" persistKey="anime-fx:mark">
-        <ThumbChoice<MarkId>
-          aria-label="圖案"
-          value={mark}
-          onValueChange={(v) =>
-            tool.edit((x) => {
-              x.mark = v;
-            })
-          }
-          options={MARKS.map((value) => ({ value, label: markName(value) }))}
-          draw={drawMark}
-          thumbWidth={96}
-          thumbHeight={96}
-          minItemWidth={64}
-        />
-        {mark === 'text' && (
-          <F.Text
-            label="要放的字"
-            hint="最多 8 個字，也可以放表情符號。"
-            maxLength={8}
-            {...F.on('text')}
-          />
+        {group.id !== 'shape' && (
+          <F.Switch label="混入圖案" hint="在色塊之外，再撒一些小圖案。" {...F.on('mix')} />
+        )}
+        {(mix || group.id === 'shape') && (
+          <>
+            <ThumbChoice<MarkId>
+              aria-label="圖案"
+              value={mark}
+              onValueChange={(v) =>
+                tool.edit((x) => {
+                  x.mark = v;
+                })
+              }
+              options={MARKS.map((value) => ({ value, label: markName(value) }))}
+              draw={drawMark}
+              thumbWidth={96}
+              thumbHeight={96}
+              minItemWidth={64}
+            />
+            {mark === 'text' && (
+              <F.Text
+                label="要放的字"
+                hint="最多 8 個字，也可以放表情符號。"
+                maxLength={8}
+                {...F.on('text')}
+              />
+            )}
+          </>
         )}
       </Section>
     </div>
@@ -283,10 +319,18 @@ function Colors() {
 }
 function LookTab() {
   const outlined = tool.use((d) => d.outlined);
+  const shadow = tool.use((d) => d.shadow);
+  const glow = tool.use((d) => d.glow);
+  const layered = tool.use((d) => popGroup(d.kind) !== 'shape');
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="顏色" persistKey="anime-fx:color">
         <Colors />
+        {layered && (
+          <p className="m-0 text-muted text-xs">
+            色塊的上色：主色是最大的一塊，顏色 2 是第二層或陰影，顏色 3 是點綴。
+          </p>
+        )}
         <F.Seg
           label="亮點"
           hint="圖案左上角的反光；有些圖案沒有。"
@@ -298,6 +342,27 @@ function LookTab() {
           <>
             <F.Color label="描邊的顏色" {...F.on('outline')} />
             <F.Slide label="描邊粗細" min={40} max={250} unit="%" {...F.on('outlineWidth')} />
+          </>
+        )}
+      </Section>
+      <Section title="影子與光暈" persistKey="anime-fx:depth">
+        <F.Switch label="影子" hint="往右下偏的一層平塗影子。" {...F.on('shadow')} />
+        {shadow && (
+          <>
+            <F.Color label="影子的顏色" {...F.on('shadowColor')} />
+            <F.Slide label="影子的濃度" min={5} max={100} unit="%" {...F.on('shadowAlpha')} />
+            <F.Slide label="影子的距離" min={20} max={400} unit="%" {...F.on('shadowFar')} />
+          </>
+        )}
+        <F.Switch
+          label="光暈"
+          hint="在深色背景上最明顯；GIF 沒有半透明，要光暈請匯出 WebP 或 APNG。"
+          {...F.on('glow')}
+        />
+        {glow && (
+          <>
+            <F.Color label="光暈的顏色" {...F.on('glowColor')} />
+            <F.Slide label="光暈的大小" min={20} max={400} unit="%" {...F.on('glowSize')} />
           </>
         )}
       </Section>
@@ -382,7 +447,7 @@ export function App() {
     };
   }, [d]);
   const playback = useClipPlayback(clip, clip.loop ? 0 : 0.4);
-  const name = `${markName(d.mark)}${POP_LABEL[d.kind]}`;
+  const name = `${usesMark(d) ? markName(d.mark) : ''}${POP_LABEL[d.kind]}`;
   const reach = Math.min(d.width, d.height) * 0.4 * (d.scale / 100);
   return (
     <DocToolShell
@@ -402,7 +467,7 @@ export function App() {
               content: (
                 <PictureMotionExport
                   clip={clip}
-                  name={`${S.name}-${d.mark === 'text' ? d.text.trim() || '字' : popShapeName(d.mark)}${POP_LABEL[d.kind]}`}
+                  name={`${S.name}-${usesMark(d) ? (d.mark === 'text' ? d.text.trim() || '字' : popShapeName(d.mark)) : ''}${POP_LABEL[d.kind]}`}
                   playback={playback}
                   format="webp"
                   sequence
