@@ -17,14 +17,16 @@ import {
   type Hud,
   type Look,
   type Pic,
+  type Prop,
   personIndex,
   type SetDoc,
 } from '../model';
 import { blend, type Ctx, type Layer, layer, lum, maskPath, rgba } from './base';
 import { figure } from './figure';
-import { drawFrame, drawShape } from './frame';
+import { drawFrame, drawShape, printedFoot } from './frame';
 import { HUD_DRAW, LIVE_HUDS } from './hud';
 import { drawText, drawTitle, softInk, type TypeSpec } from './letters';
+import { drawProp } from './prop';
 import { type Treat, treat } from './treat';
 import { drawFall, drawNet, drawSmoke, drawWash } from './weather';
 
@@ -281,6 +283,8 @@ function framed(
   paint(c);
   stamp(ctx, canvas, -p, -p, w + p * 2, h + p * 2);
 }
+/** 自己有挖洞的小裝飾 */
+const CUT_HUDS = new Set(['heart', 'lacebar']);
 const cuts = (e: El) => e.style === 'lace' || e.style === 'film';
 
 function nameTag(ctx: Ctx, env: Env, e: El, i: number, w: number, h: number): void {
@@ -308,19 +312,23 @@ function nameTag(ctx: Ctx, env: Env, e: El, i: number, w: number, h: number): vo
   ctx.textBaseline = 'middle';
   if (e.name === 'inside') {
     const bar = s * 1.7;
-    const g = ctx.createLinearGradient(0, h - bar * 2.2, 0, h);
+    const edge = Math.min(w, h) * 0.05;
+    const foot = printedFoot(e.style, w, h);
+    const H = h - foot;
+    const [x0, w0] = foot ? [edge, w - edge * 2] : [0, w];
+    const g = ctx.createLinearGradient(0, H - bar * 2.2, 0, H);
     g.addColorStop(0, rgba(env.colors[e.b], 0));
     g.addColorStop(0.6, rgba(env.colors[e.b], 0.86));
     g.addColorStop(1, env.colors[e.b]);
     ctx.fillStyle = g;
-    ctx.fillRect(0, h - bar * 2.2, w, bar * 2.2);
+    ctx.fillRect(x0, H - bar * 2.2, w0, bar * 2.2);
     ctx.fillStyle = lum(env.colors[e.b]) < 0.5 ? brightOf(env.colors) : darkOf(env.colors);
     ctx.textAlign = 'center';
     ctx.font = font('display', s);
-    put(c.name, w / 2, h - s * 1.05, w * 0.86);
+    put(c.name, w / 2, H - s * 1.05, w * 0.86);
     ctx.fillStyle = env.colors[e.c];
     ctx.font = font('small', s * 0.5);
-    put(c.tag, w / 2, h - s * 2, w * 0.86);
+    put(c.tag, w / 2, H - s * 2, w * 0.86);
   } else if (e.name === 'side') {
     /* 直排在右邊 */
     ctx.fillStyle = outside;
@@ -471,6 +479,7 @@ export function content(ctx: Ctx, env: Env, e: El, t: number, p: number, k: numb
           h,
           a,
           b,
+          c,
           line: e.line,
           amount: e.amount,
           seed: e.seed,
@@ -540,26 +549,44 @@ export function content(ctx: Ctx, env: Env, e: El, t: number, p: number, k: numb
     case 'text':
       drawText(ctx, e, typeSpec(env, e, p));
       break;
-    case 'hud': {
-      ctx.save();
-      ctx.fillStyle = a;
-      ctx.strokeStyle = a;
-      HUD_DRAW[e.style as Hud](ctx, {
-        w,
-        h,
-        a,
-        b,
-        c,
-        line: e.line,
-        amount: e.amount,
-        seed: e.seed,
-        text: fillWords(env.d, e.text),
-        small: familyOf(env.d, 'small'),
-        t: (t * e.times) % 1,
+    case 'hud':
+      framed(ctx, w, h, k, CUT_HUDS.has(e.style), (q) => {
+        q.save();
+        q.fillStyle = a;
+        q.strokeStyle = a;
+        HUD_DRAW[e.style as Hud](q, {
+          w,
+          h,
+          a,
+          b,
+          c,
+          line: e.line,
+          amount: e.amount,
+          seed: e.seed,
+          text: fillWords(env.d, e.text),
+          small: familyOf(env.d, 'small'),
+          t: (t * e.times) % 1,
+        });
+        q.restore();
       });
-      ctx.restore();
       break;
-    }
+    case 'prop':
+      drawProp(
+        ctx,
+        {
+          style: e.style as Prop,
+          w,
+          h,
+          a,
+          b,
+          c,
+          line: e.line,
+          amount: e.amount,
+          seed: e.seed,
+        },
+        k,
+      );
+      break;
     case 'emblem': {
       const id = (EMBLEM.has(e.pic.art) ? e.pic.art : EMBLEM_IDS[0]) as EmblemId;
       const s = Math.min(w, h) / 104;
