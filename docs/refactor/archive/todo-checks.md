@@ -185,3 +185,4 @@
 - 2026-12-23：使用者貼了 [Pixel Grove](https://github.com/goemon-labs/pixel-grove)（CC0，4,000 種 × 5 畫風的像素動畫）的貼文。試做過站上的圖庫，但圖檔太大（三種小圖約 34 MB、加上高色數約 114 MB），使用者決定先不做，改連到原站（首頁的「其他網站」）。
 - 2026-12-23：完成——從 X 上找到的 14 項（使用者「都做」）：九個新工具語錄拼貼圖（quote-wall）、格子揭圖（panel-reveal）、架空租屋網（house-listing）、數字家紋（number-crest）、排序演出（sort-reveal）、角色名冊（pc-roster）、魔法學院入學測驗（magic-school）、角色閃卡（holo-card）、翻開的魔法書（spell-book），五項併進 variant-manager、id-ticket、char-cutin、magic-gem、stream-pack。原作都沒有標示授權，只參考功能。這次沒有做上游檢查。
 - 2026-12-23：完成——motion-layers（動態圖形編排；使用者貼了 [Alex 的貼文](https://x.com/alexpursue/status/2135405099866522061)，介紹 affectui、anime.js、Blender、lottie-web、konva、motion、lume、manim、gifenc、remotion-dev/skills、ola、two.js、motion-canvas、shifty、TweenJS）。授權與各自參考了什麼在規格第 0 節，不用再查。這次沒有做上游檢查。
+- 2026-12-23：完成——crayon-art（蠟筆插圖；使用者貼了 [てまりまろ 的插圖](https://x.com/temariame14/status/2135503152338059441) 說喜歡這種風格）。作者禁止使用、加工、轉載與 AI 學習，只參考蠟筆線與水彩的畫法，零件全部自己畫。和 chibi-sticker 分開：那個是粗線平塗的表情貼圖組。這次沒有做上游檢查。
