@@ -34,7 +34,7 @@ test('職業：改文字、加、複製、刪、換頁', async ({ page }) => {
   await changes(page, () => page.getByTestId('rule-stats').fill('體力 20\n運氣：3'));
   await button(page, '第 8 頁：鐘樓信使').click();
   await expect(page.getByTestId('rule-name')).toHaveValue('鐘樓信使');
-  await expect(below(page)).toContainText('第 8 頁');
+  await expect(below(page)).toContainText('頁碼 8');
   await button(page, '複製這個職業').click();
   await expect(below(page)).toContainText('頁碼 9，一共 5 頁');
   await button(page, '刪掉選取的').click();
