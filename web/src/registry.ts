@@ -1614,6 +1614,43 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: github('RoRoCrate/Limbus-TRPG-Sheet'),
   },
+  {
+    id: 'gacha-pull',
+    name: '抽取演出',
+    group: 'G9',
+    status: 'live',
+    inspiration: github('Jongmin-Lee-DEV/limbus-pity-calculator'),
+  },
+  {
+    id: 'event-choice',
+    name: '抉擇事件',
+    group: 'G11',
+    status: 'live',
+  },
+  {
+    id: 'work-shift',
+    name: '收容作業',
+    group: 'G9',
+    status: 'live',
+  },
+  {
+    id: 'combat-page',
+    name: '戰鬥書頁',
+    group: 'G9',
+    status: 'live',
+  },
+  {
+    id: 'status-stacks',
+    name: '狀態層數',
+    group: 'G9',
+    status: 'live',
+  },
+  {
+    id: 'skill-chain',
+    name: '技能鏈',
+    group: 'G9',
+    status: 'live',
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
