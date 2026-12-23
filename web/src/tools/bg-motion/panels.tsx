@@ -88,6 +88,7 @@ export function ImagePanel({ exportRef }: { exportRef: RefObject<ExportPanelHand
     <Section title={S.sectionImage} persistKey="bg-motion:image">
       <div className="flex flex-col gap-3">
         <FileDrop
+          library="photo"
           onFiles={(files) => void loadFiles(files)}
           accept={ACCEPT}
           filterByAccept={false}

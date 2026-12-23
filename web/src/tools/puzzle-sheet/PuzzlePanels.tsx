@@ -438,6 +438,7 @@ function ImageSource() {
     <>
       <Field label={S.nonogram.image} hint={n.photo?.name || S.nonogram.imageHint}>
         <ImageDrop
+          library="item"
           compact
           label={S.nonogram.imageDrop}
           onError={() => toast({ title: S.nonogram.imageBad, tone: 'danger' })}

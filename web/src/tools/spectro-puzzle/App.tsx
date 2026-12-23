@@ -118,6 +118,7 @@ function HideTab() {
           <F.Pick label="圖案" options={emblemOptions()} {...F.on('emblem')} />
         ) : null}
         <ImageDrop
+          library="item"
           label="拖放或貼上圖片"
           hint="黑底白圖最清楚；照片要對比強。"
           onFiles={(f) => pageImageSaves().track(add(f))}

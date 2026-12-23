@@ -73,6 +73,7 @@ function ItemsTab({ id, setId }: { id: string | null; setId: (id: string | null)
           加這 {Math.min(names.length, room)} 個
         </Button>
         <ImageDrop
+          library="item"
           label="拖放或貼上圖片"
           hint="可以一次很多張，檔名會變成名字。"
           compact

@@ -9,7 +9,7 @@ import {
   asText,
   createDocTool,
 } from '@/core/storage';
-import { PROP_IDS, type PropId } from '@/core/vector/papercuts';
+import { ALL_PIECES, asPieceId, type PieceId } from './arts';
 
 export const TOOL_ID = 'witch-barrier';
 export const THEMES = [
@@ -79,9 +79,9 @@ export type DoodleId = (typeof DOODLE_IDS)[number];
 /** 背景：一整張；前景：只有四周、中間透明，疊在角色前面 */
 export const LAYERS = ['back', 'front'] as const;
 export type LayerId = (typeof LAYERS)[number];
-/** 一張剪紙：位置是畫面寬高的 %（中心點），大小是短邊的 % */
+/** 一張剪紙（或館藏圖）：位置是畫面寬高的 %（中心點），大小是短邊的 % */
 export interface Piece {
-  id: PropId;
+  id: PieceId;
   x: number;
   y: number;
   size: number;
@@ -100,7 +100,9 @@ export const PIECE_MAX = 150;
 export interface LayerDoc {
   /** theme＝用主題的剪紙；pick＝只用自己挑的 */
   source: 'theme' | 'pick';
-  props: PropId[];
+  /** 用主題的時候也混進館藏的老照片與物品 */
+  mix: boolean;
+  props: PieceId[];
   doodles: DoodleId[];
   /** 東西有多少、多大（%） */
   amount: number;
@@ -136,6 +138,7 @@ export interface BarrierDoc {
 }
 const initialLayer = (more: Partial<LayerDoc> = {}): LayerDoc => ({
   source: 'theme',
+  mix: false,
   props: [],
   doodles: [...DOODLE_IDS],
   amount: 100,
@@ -176,7 +179,7 @@ const r2 = (v: number): number => Math.round(v * 100) / 100;
 /** 夾在範圍裡、只留兩位小數；認不得的剪紙回傳 null */
 export function fixPiece(raw: unknown): Piece | null {
   const p = asRecord(raw);
-  const id = PROP_IDS.find((v) => v === p.id);
+  const id = asPieceId(p.id);
   if (!id) return null;
   const turn = asNumber(p.turn, 0, -36000, 36000) % 360;
   return {
@@ -195,7 +198,8 @@ function normalizeLayer(raw: unknown, f: LayerDoc): LayerDoc {
   const d = asRecord(raw);
   return {
     source: asOneOf(d.source, ['theme', 'pick'] as const, f.source),
-    props: known(d.props, PROP_IDS, f.props),
+    mix: asBool(d.mix, f.mix),
+    props: known(d.props, ALL_PIECES, f.props),
     doodles: known(d.doodles, DOODLE_IDS, f.doodles),
     amount: asInt(d.amount, f.amount, 20, 200),
     size: asInt(d.size, f.size, 50, 200),

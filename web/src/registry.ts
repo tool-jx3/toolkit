@@ -1495,6 +1495,12 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('crobi/rpg-cards'),
   },
   {
+    id: 'collage-set',
+    name: '拼貼場景組',
+    group: 'G5',
+    status: 'live',
+  },
+  {
     id: 'title-screen',
     name: '遊戲標題畫面',
     group: 'G7',

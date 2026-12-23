@@ -244,6 +244,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | roll20-import | Roll20 角色卡匯入（使用者 2026-12-23 貼了一則 X 貼文；試算表或 CCFOLIA 角色 → Roll20 的 CoC 7 版角色卡，三種貼法） | 롤20세팅（@TrpgData）的 탐사자 시트 입력기 | CC BY-NC（只參考功能） | G9 | ✅ | ✅ | ✅ | ✅ |
 | novel-book | 小說本排版（使用者 2026-12-23 指定；貼上小說排成直書、橫書、兩欄的書，存成向量 PDF 與 PNG） | ビブリオPDF（10to.sub.jp） | 未授權（只參考功能） | G6 | ✅ | ✅ | ✅ | ✅ |
 | skill-chain | 技能鏈（2026-12-23 Limbus 相關第二批；牌堆抽技能、屬性共鳴與資源） | —（本站自己做） | — | G9 | ✅ | ✅ | ✅ | ✅ |
+| collage-set | 拼貼場景組（使用者 2026-12-23 貼文指定；12 種風格 × 場景、團務卡、立繪卡、SD 卡、六種判定 cut-in，存成 CCFOLIA 房間） | —（本站自己做） | — | G5 | ✅ | ✅ | ✅ | ✅ |
 | pixel-moves | 像素招式（使用者 2026-12-23 貼文指定；14 種像素必殺技的動圖與玩家自己按的 HTML） | finktheartist/moveset-ui | MIT | G2 | ✅ | ✅ | ✅ | ✅ |
 | quote-wall | 語錄拼貼圖（2026-12-23 從 X 上找到的一批；大小不一的名言塞滿一張圖、從日誌挑句子） | Yukihiro／発言まとめメーカー | 未授權（只參考功能） | G6 | ✅ | ✅ | ✅ | ✅ |
 | panel-reveal | 格子揭圖（2026-12-23 從 X 上找到的一批；八種切法、六種蓋子、動畫、玩家自己點的 HTML） | Hyde／HydeyTools | 未授權（只參考功能） | G11 | ✅ | ✅ | ✅ | ✅ |
@@ -400,3 +401,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | variant-manager、id-ticket、char-cutin、magic-gem、stream-pack | 從 X 上找到、併進現有工具的五項（使用者 2026-12-23 看過清單後說「都做」）：差分自動裁成同一個位置（variant-manager F40～F43）、架空條碼（id-ticket F101、F102）、雷裂與撕破兩種切入（char-cutin F56、F57）、隨機抽寶石與頭像（magic-gem F10、F11）、魔法少女的樣子（stream-pack F21） | ✅ |
 | cute-frame | 可愛相框（使用者 2026-12-23 貼了一則透明相框素材的貼文；26 個範本，角落、邊線、中間、散落、底紙分開換，六種尺寸打包，可以套照片） | Kawaii Deco LAB／透過PNGフレーム素材（不可重新散布，只參考題材） | — | G7 | ✅ | ✅ | ✅ | ✅ |
 | motion-layers、共用層（core/assets 的 `assetFileInfo` 認得 JSON） | 新工具「動態圖形編排」（使用者 2026-12-23 只貼了一則介紹 15 個動畫開源庫的 X 貼文，解讀成想加進網站）：文字、圖形、紋樣、流光、圖片、Lottie 一層一層排時間，32 個範例，存成透明的動圖；多了一個相依套件 lottie-web（MIT，用到才載入） | ✅ |
+| 共用層（core/artlib、ui/ArtLibrary、`FileDrop` 的 `library`）、witch-barrier、collage-set、cute-frame 與放圖的 61 個工具 | 素材庫（使用者 2026-12-23「蒐集的素材可以讓全站適合的工具也使用嗎？例如魔女結界等等」）：拼貼場景組的館藏圖與景、魔女結界的剪紙、可愛相框的小圖案搬到共用層；放物品、照片的欄位多一顆「從素材庫選」，魔女結界可以把老照片混進剪紙裡（F15） | ✅ |

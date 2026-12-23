@@ -13,6 +13,7 @@ import { type DragEvent, type ReactNode, useEffect, useId, useRef, useState } fr
 import { filesInMemory, matchesAccept } from '@/core/files';
 import { loadImage } from '@/core/image';
 import { fileKinds, isPromiseLike, trackDropWork } from '@/core/storage/pending';
+import { ArtLibraryButton, type LibraryTab } from './ArtLibraryButton';
 import { buttonClass } from './Button';
 import { cn } from './cn';
 import { isEditableTarget } from './shortcuts';
@@ -58,6 +59,11 @@ export interface FileDropProps {
    * 讀取權限之後會失效）。onFiles 因此晚一點（讀完）才呼叫。false：直接交出原本的 File（例如要自己邊讀邊處理的大檔）。
    */
   readNow?: boolean;
+  /**
+   * 多一顆「從素材庫選」（館藏物品、老照片、剪紙、小圖案；`ArtLibraryButton`）。值是先開哪一類。
+   * 選好的圖當成一個檔案交給 onFiles，和自己上傳的一樣用（2026-12-23）。
+   */
+  library?: LibraryTab;
   className?: string;
   'aria-label'?: string;
 }
@@ -77,6 +83,7 @@ export function FileDrop({
   clickable = false,
   disabled,
   readNow = true,
+  library,
   className,
   ...rest
 }: FileDropProps) {
@@ -138,6 +145,32 @@ export function FileDrop({
     setOver(depth.current > 0);
   };
 
+  const choose = (
+    <label
+      htmlFor={inputId}
+      className={cn(
+        buttonClass('secondary', 'sm'),
+        library && 'justify-center',
+        disabled ? 'pointer-events-none' : 'cursor-pointer',
+        'focus-within:focus-ring',
+      )}
+    >
+      {buttonLabel}
+      <input
+        ref={input}
+        id={inputId}
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        disabled={disabled}
+        className="sr-only"
+        onChange={(e) => {
+          deliver(Array.from(e.target.files ?? []));
+          e.target.value = '';
+        }}
+      />
+    </label>
+  );
   return (
     // biome-ignore lint/a11y/useSemanticElements: 拖放區是一組控制項（拖放＋選檔按鈕），不是表單分組
     // biome-ignore lint/a11y/useKeyWithClickEvents: clickable 只是讓滑鼠點空白處也能選檔；鍵盤用裡面的選檔按鈕
@@ -197,29 +230,19 @@ export function FileDrop({
           ) : null}
         </span>
       </div>
-      <label
-        htmlFor={inputId}
-        className={cn(
-          buttonClass('secondary', 'sm'),
-          disabled ? 'pointer-events-none' : 'cursor-pointer',
-          'focus-within:focus-ring',
-        )}
-      >
-        {buttonLabel}
-        <input
-          ref={input}
-          id={inputId}
-          type="file"
-          accept={accept}
-          multiple={multiple}
-          disabled={disabled}
-          className="sr-only"
-          onChange={(e) => {
-            deliver(Array.from(e.target.files ?? []));
-            e.target.value = '';
-          }}
-        />
-      </label>
+      {library ? (
+        <div className={cn('flex gap-1.5', compact ? 'flex-col items-stretch' : 'flex-wrap')}>
+          {choose}
+          <ArtLibraryButton
+            first={library}
+            multiple={multiple}
+            disabled={disabled}
+            onFile={(f) => deliver([f])}
+          />
+        </div>
+      ) : (
+        choose
+      )}
     </div>
   );
 }

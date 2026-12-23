@@ -355,6 +355,7 @@ function ImageSection({ t, missing }: { t: RollTable; missing: boolean }) {
     <Section title={S.style.imageSection} persistKey="table-buttons:image">
       <div className="flex flex-col gap-3">
         <ImageDrop
+          library="item"
           onFiles={onFiles}
           accept="image/png,image/jpeg,image/webp,image/gif"
           label={S.style.imageDrop}

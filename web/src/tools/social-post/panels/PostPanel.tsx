@@ -124,6 +124,7 @@ function PhotosSection({ post }: { post: Post }) {
   return (
     <Section title={S.sectionPhotos} persistKey="social-post:photos">
       <FileDrop
+        library="photo"
         aria-label={S.addPhotos}
         accept="image/*"
         multiple

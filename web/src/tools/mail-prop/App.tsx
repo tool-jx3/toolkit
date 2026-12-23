@@ -136,6 +136,7 @@ function LookTab() {
         <>
           <Field label="自己的照片" hint="不放就用下面的風景。">
             <DocImage
+              library="photo"
               assets={assets}
               value={image}
               onChange={(v) =>

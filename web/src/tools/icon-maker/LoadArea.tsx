@@ -52,6 +52,7 @@ export function LoadArea({
       }}
     >
       <FileDrop
+        library="item"
         aria-label={S.dropAreaLabel}
         accept={PICK_ACCEPT}
         filterByAccept={false}
