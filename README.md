@@ -103,6 +103,7 @@
 [CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
+[rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
@@ -360,6 +361,7 @@
 | [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | 魔女結界那種拼貼風的異空間：甜點、劇場、花園、鐘塔、書庫、遊樂園、深海、病院、教室、宇宙十種主題，剪紙、花紋紙與塗鴉隨機排出來，每次都不一樣，也可以從 138 種剪紙裡自己挑、在畫面上拖曳擺放；背景與透明的前景分開編輯、分開匯出，可以像定格動畫一樣抖動，寫上魔女文字，匯出圖片或動圖 |
 | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | 魔女（或其他怪異）的介紹卡：從頭、身體、手與裝飾隨機拼出魔女的樣子，或放自己的圖；名字用魔女文字寫，性質、願望、弱點、手下可以一項一項決定公開了沒，沒公開的蓋成魔女文字；三種版面，玩家版與主持人版一起存 |
 | [動畫標題卡](https://tool-jx3.github.io/toolkit/tools/anime-title/) | 把跑團做成電視動畫：作品標題、每一話的副標、中場卡、下回預告、待續五張，填一次標題、話數與預告就全部做好；魔法少女、暗黑、復古三種風格，換顏色與象徵、放自己的圖，可以整組打包 |
+| [斜切標題 Logo](https://tool-jx3.github.io/toolkit/tools/slash-logo/) | 把標題的字換成向量外框，傾斜、拉寬、修角，再斜斜切開、一部分塗上漸層色，做成動畫片名那種 Logo：14 種樣子、10 種切法、14 組漸層，也能單獨改一個字的大小、切法、顏色，或把筆畫拉長；繁中、日文、韓文、英文都能打，附副標與圖示。存透明 PNG、不用裝字型的 SVG，或登場動畫（GIF、WebP、APNG）。 |
 | [必殺技演出](https://tool-jx3.github.io/toolkit/tools/finisher/) | 必殺技的演出動圖：魔法陣展開、集氣、發射、亮出招式名；光束砲、箭雨、象徵風暴、大爆發、連續斬擊五種，往右、往左、往前三個方向，背景可以透明疊在自己的場景上，放立繪或內建的小人，匯出 WebP、APNG、GIF |
 | [劇本判定 cut-in](https://tool-jx3.github.io/toolkit/tools/verdict-cutin/) | 替自己的劇本做一整套判定 cut-in：前段一角亮起、逐字報出劇本名，後段變成整個主題形狀（行星、月亮、日蝕、太陽、眼睛、時鐘、齒輪、唱片、花窗、花、水、寶石、漩渦、魔法陣、雪花、封蠟、蛛網、骰子，或自己的圖），亮出成功、困難成功、極限成功、大成功、失敗、大失敗；18 個範本、10 種會流動的表面花紋、10 種特效（星光、衝擊波、裂開、畫面壞掉…），判定的種類可以自己加到 12 種，文字、字型、顏色都能換。全部排在一起看，一次匯出整套透明的 WebP／APNG／GIF（自動壓到 CCFOLIA 切入的 1 MB 以下），或只追加切入的 CCFOLIA 房間 ZIP |
 | [動畫風特效](https://tool-jx3.github.io/toolkit/tools/anime-fx/) | 平塗、沒有漸層的動畫風特效，背景透明，十類 86 種：角色頭上的情緒符號（怒筋、冷汗、燈泡、呼呼大睡等 18 種）、閃亮、衝擊（打中、漫畫爆炸框、集中線等）、狀態（能力升降、恢復、防護罩、中毒、落雷等 11 種）、適合恐怖劇本的怪異（眼睛、觸手、裂縫、手印等 8 種）、中間會蓋滿畫面的轉場、普普色塊、軟煙、液體，還有 12 種動作配愛心、星星、骰子等 43 種圖案或自己打的字（可以選字型）。最多五個顏色、描邊、貼紙白邊、平塗影子、光暈、抽格，會循環的也可以只播一次；93 個跑團情境點一下就套上，拖曳對準立繪，匯出 WebP、APNG、GIF 或影片剪輯用的連番 PNG |
@@ -671,6 +673,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `witch-barrier` | [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | （本站原創） |
 | `witch-file` | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | （本站原創） |
 | `anime-title` | [動畫標題卡](https://tool-jx3.github.io/toolkit/tools/anime-title/) | （本站原創） |
+| `slash-logo` | [斜切標題 Logo](https://tool-jx3.github.io/toolkit/tools/slash-logo/) | [rnarr_／超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)（只參考做法；字形、配色與程式都是自己做的） |
 | `finisher` | [必殺技演出](https://tool-jx3.github.io/toolkit/tools/finisher/) | （本站原創） |
 | `verdict-cutin` | [劇本判定 cut-in](https://tool-jx3.github.io/toolkit/tools/verdict-cutin/) | [W_Without_W／劇本專用的判定 cut-in](https://x.com/W_Without_W/status/2135757419913547794)（只參考「先報劇本名、再亮結果」的演出形式） |
 | `anime-fx` | [動畫風特效](https://tool-jx3.github.io/toolkit/tools/anime-fx/) | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集](https://nopia31.booth.pm/items/8912675)、[techmeparty／動く表情エフェクト](https://booth.pm/ja/items/9478760)、[AG Studio／動く感情・漫符](https://booth.pm/ja/items/9039967)、[IrisuWave／PaperPop](https://booth.pm/ja/items/8955696)（只參考動作與畫風） |

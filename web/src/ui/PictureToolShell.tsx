@@ -24,6 +24,7 @@ import { MountedPlay, PlayerHtmlButton } from './PlayerHtml';
 import type { PolishKit, PolishTool } from './Polish';
 import { Section } from './Section';
 import { Segmented } from './Segmented';
+import type { StageProps } from './Stage';
 import { Tabs } from './Tabs';
 
 export interface PictureView {
@@ -147,8 +148,11 @@ export function PictureToolShell<D extends object, C = unknown>({
   options?: ReactNode;
   /** 專案檔附帶的圖片（`docAssets(tool, assets, ids)`） */
   files?: Pick<DocToolShellProps<D>, 'getFiles' | 'beforeLoad'>;
-  /** 預覽區：最高多高、照螢幕大小畫（整頁小字的圖） */
-  stage?: { maxViewportHeight?: string; sharp?: boolean };
+  /** 預覽區：最高多高、照螢幕大小畫（整頁小字的圖）、背景（由工具決定時；2026-12-23 斜切標題 Logo） */
+  stage?: { maxViewportHeight?: string; sharp?: boolean } & Pick<
+    StageProps,
+    'background' | 'onBackgroundChange'
+  >;
   /** 工具自己有完整的字型選擇時給 false（同 DocToolShell） */
   pictureFonts?: boolean;
 }) {
@@ -293,6 +297,8 @@ export function PictureToolShell<D extends object, C = unknown>({
             />
           ) : moving ? (
             <PictureMotionStage
+              background={stage?.background}
+              onBackgroundChange={stage?.onBackgroundChange}
               clip={motion.clip}
               label={`${name}：${motion.label}`}
               testId={`${id}-motion`}

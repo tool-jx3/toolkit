@@ -1633,6 +1633,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'slash-logo',
+    name: '斜切標題 Logo',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'rnarr_／超ロゴメーカー！',
+      url: 'https://cpk-logo-maker.rnarron.workers.dev/',
+    },
+  },
+  {
     id: 'finisher',
     name: '必殺技演出',
     group: 'G2',
