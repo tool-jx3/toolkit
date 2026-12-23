@@ -250,7 +250,8 @@ function cmapTable(map: readonly [number, number][]): Uint8Array {
   return w.done();
 }
 
-function nameTable(records: readonly [number, string][]): Uint8Array {
+/** name 表（Windows、英文）；site-font 的產生程式也用 */
+export function nameTable(records: readonly [number, string][]): Uint8Array {
   const strs = records.map(([id, s]) => {
     const b = new Writer();
     for (const ch of s) {
@@ -291,7 +292,8 @@ function checksum(b: Uint8Array): number {
   return sum;
 }
 
-function sfnt(tables: Record<string, Uint8Array>): Uint8Array {
+/** 把幾個表組成字型檔（算好檢查碼）；site-font 的產生程式也用 */
+export function sfnt(tables: Record<string, Uint8Array>): Uint8Array {
   const tags = Object.keys(tables).sort();
   const n = tags.length;
   const sr = 2 ** Math.floor(Math.log2(n)) * 16;

@@ -1,12 +1,15 @@
 import {
   AIMED,
+  POP_GROUPS,
   POP_KINDS,
   POP_SECONDS,
   POP_SHAPES,
   type PopFx,
+  type PopGroup,
   type PopKind,
   type PopLook,
   type PopShape,
+  popGroup,
 } from '@/core/popfx';
 import {
   asArray,
@@ -59,6 +62,16 @@ export interface AnimeFxDoc {
   width: number;
   height: number;
   seed: number;
+  /** 色塊的動作：另外撒一些圖案 */
+  mix: boolean;
+  shadow: boolean;
+  shadowColor: string;
+  /** 濃度與距離，% */
+  shadowAlpha: number;
+  shadowFar: number;
+  glow: boolean;
+  glowColor: string;
+  glowSize: number;
 }
 export const initialDoc = (): AnimeFxDoc => ({
   kind: 'burst',
@@ -81,6 +94,14 @@ export const initialDoc = (): AnimeFxDoc => ({
   width: 1280,
   height: 720,
   seed: 1,
+  mix: false,
+  shadow: false,
+  shadowColor: '#1b1430',
+  shadowAlpha: 35,
+  shadowFar: 100,
+  glow: false,
+  glowColor: '#fff3b0',
+  glowSize: 100,
 });
 export function normalize(raw: unknown): AnimeFxDoc {
   const d = asRecord(raw);
@@ -110,6 +131,14 @@ export function normalize(raw: unknown): AnimeFxDoc {
     width: asInt(d.width, f.width, 100, 1920),
     height: asInt(d.height, f.height, 100, 1920),
     seed: asInt(d.seed, 1, 1, 99999),
+    mix: asBool(d.mix, f.mix),
+    shadow: asBool(d.shadow, f.shadow),
+    shadowColor: asHex(d.shadowColor, f.shadowColor),
+    shadowAlpha: asInt(d.shadowAlpha, f.shadowAlpha, 5, 100),
+    shadowFar: asInt(d.shadowFar, 100, 20, 400),
+    glow: asBool(d.glow, f.glow),
+    glowColor: asHex(d.glowColor, f.glowColor),
+    glowSize: asInt(d.glowSize, 100, 20, 400),
   };
 }
 export const tool = createDocTool<AnimeFxDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
@@ -128,6 +157,7 @@ export const fxOf = (d: AnimeFxDoc): PopFx => ({
   spread: d.spread / 100,
   angle: AIMED.has(d.kind) ? d.angle : 0,
   seed: d.seed,
+  mix: d.mix,
 });
 export const lookOf = (d: AnimeFxDoc): PopLook => ({
   colors: d.colors,
@@ -135,7 +165,19 @@ export const lookOf = (d: AnimeFxDoc): PopLook => ({
   outline: d.outlined ? d.outline : null,
   outlineWidth: d.outlineWidth,
   text: d.text.trim(),
+  shadow: d.shadow
+    ? d.shadowColor +
+      Math.round(d.shadowAlpha * 2.55)
+        .toString(16)
+        .padStart(2, '0')
+    : null,
+  shadowFar: d.shadowFar,
+  glow: d.glow ? d.glowColor : null,
+  glowSize: d.glowSize,
 });
+/** 這個設定會不會畫到圖案（色塊的動作沒有混入圖案時用不到） */
+export const usesMark = (d: Pick<AnimeFxDoc, 'kind' | 'mix'>): boolean =>
+  d.mix || popGroup(d.kind) === 'shape';
 /** 抽格：同一格停久一點，像手繪動畫（一拍二、一拍三） */
 export const stepped = (t: number, steps: AnimeFxDoc['steps']): number => {
   const n = Number(steps);
@@ -145,6 +187,10 @@ export const stepped = (t: number, steps: AnimeFxDoc['steps']): number => {
 export function setKind(d: AnimeFxDoc, kind: PopKind): void {
   if (d.tenths === POP_SECONDS[d.kind] * 10) d.tenths = POP_SECONDS[kind] * 10;
   d.kind = kind;
+}
+/** 換種類：跳到那一類的第一種動作 */
+export function setGroup(d: AnimeFxDoc, id: PopGroup): void {
+  if (popGroup(d.kind) !== id) setKind(d, POP_GROUPS.find((g) => g.id === id)!.kinds[0]);
 }
 /** 配色 */
 export const PALETTES = [
@@ -157,6 +203,12 @@ export const PALETTES = [
   ['紫夜', '#8d5cf6', '#d6b8ff', '#ff8ad4'],
   ['鮮血', '#c3132f', '#7d0a20', '#ff5a5a'],
   ['黑色', '#1d1a22'],
+  ['普普', '#fdf3a0', '#79ecc8', '#ef3b6e'],
+  ['汽水', '#a5ecff', '#2f8fe0', '#ffffff'],
+  ['奶油煙', '#fffaf0', '#d3c2b8', '#a98f86'],
+  ['火焰', '#ffd23f', '#ff6a2b', '#fff6c9'],
+  ['毒液', '#a5e63f', '#4c8f1f', '#eaffb8'],
+  ['魔藥', '#c78bff', '#6a35c9', '#7dffd4'],
 ] as const satisfies readonly (readonly [name: string, ...colors: string[]])[];
 
 export interface Scene {
@@ -166,6 +218,18 @@ export interface Scene {
 }
 const colors = (name: (typeof PALETTES)[number][0]): string[] =>
   PALETTES.find((p) => p[0] === name)!.slice(1);
+/** 色塊的情境：像手繪動畫一樣每秒 12 格 */
+const goo = (
+  id: string,
+  name: string,
+  kind: PopKind,
+  palette: (typeof PALETTES)[number][0],
+  more: Partial<AnimeFxDoc> = {},
+): Scene => ({
+  id,
+  name,
+  set: { mark: 'heart', steps: '12', ...more, kind, colors: colors(palette) },
+});
 /** 跑團常用的情境：套上去只換動作、圖案、顏色與份量，尺寸與位置不動 */
 export const SCENES: readonly Scene[] = [
   { id: 'love', name: '怦然心動', set: { kind: 'beat', mark: 'heart', colors: colors('粉紅') } },
@@ -220,10 +284,39 @@ export const SCENES: readonly Scene[] = [
     name: '蝙蝠四散',
     set: { kind: 'burst', mark: 'bat', colors: colors('黑色'), amount: 130, size: 130 },
   },
+  goo('debut', '華麗登場', 'blast', '普普', { shadow: true }),
+  goo('idea', '靈光一閃', 'cross', '普普'),
+  goo('explode', '爆炸', 'blast', '火焰', { spread: 120 }),
+  goo('barrage', '連環爆破', 'chain', '火焰', { amount: 150 }),
+  goo('curtain', '換場景', 'flood', '普普'),
+  goo('halo', '變身光環', 'ripple', '粉紅', { mix: true, mark: 'star', glow: true }),
+  goo('ribbon', '緞帶環繞', 'spin', '天空', { amount: 150 }),
+  goo('candy', '糖果散落', 'beads', '彩色', { amount: 160, shadow: true }),
+  goo('rush', '高速劃過', 'stripe', '紫夜', { amount: 160 }),
+  goo('vanish', '煙霧消失', 'cloud', '奶油煙'),
+  goo('landing', '重重落地', 'dust', '奶油煙'),
+  goo('dashing', '衝刺', 'dash', '奶油煙'),
+  goo('miasma', '毒霧', 'steam', '毒液'),
+  goo('plunge', '落水', 'splash', '汽水'),
+  goo('blood', '血跡噴濺', 'splat', '鮮血'),
+  goo('slime', '黏液流下', 'drip', '毒液'),
+  goo('cauldron', '魔藥大釜', 'boil', '魔藥'),
+  goo('vortex', '魔力漩渦', 'slosh', '魔藥', { glow: true, glowColor: '#b48cff' }),
 ];
-/** 套上情境：沒寫的份量回到 100% */
+/** 套上情境：沒寫的份量回到 100%，抽格、影子、光暈照情境 */
 export function applyScene(d: AnimeFxDoc, s: Scene): void {
-  Object.assign(d, { amount: 100, size: 100, spread: 100, angle: 0, gloss: 'cut' }, s.set, {
+  const plain: Partial<AnimeFxDoc> = {
+    amount: 100,
+    size: 100,
+    spread: 100,
+    angle: 0,
+    gloss: 'cut',
+    steps: '0',
+    mix: false,
+    shadow: false,
+    glow: false,
+  };
+  Object.assign(d, plain, s.set, {
     colors: [...(s.set.colors ?? d.colors)],
     tenths: POP_SECONDS[s.set.kind] * 10,
   });

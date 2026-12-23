@@ -6,6 +6,7 @@ import {
   Award,
   Backpack,
   Badge,
+  Binary,
   Biohazard,
   Blend,
   Blocks,
@@ -26,6 +27,7 @@ import {
   CassetteTape,
   ChartBarStacked,
   ChartColumn,
+  ChartColumnIncreasing,
   ChartGantt,
   ChartNoAxesColumnIncreasing,
   ChartNoAxesCombined,
@@ -196,6 +198,7 @@ import {
   Ticket,
   Timer,
   ToggleRight,
+  Tornado,
   ToyBrick,
   TrainFront,
   TrainTrack,
@@ -490,6 +493,8 @@ export const ICONS: Record<string, LucideIcon> = {
   'witch-file': Eye,
   'anime-title': Ribbon,
   'anime-fx': HeartPlus,
+  'number-fx': Binary,
+  'sakuga-fx': Tornado,
   finisher: Flame,
   'mascot-maker': Squirrel,
   'magic-wand': Lollipop,
@@ -585,6 +590,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'pixel-moves': ToggleRight,
   'chibi-sticker': Sticker,
   'image-motion': ImagePlay,
+  'chart-maker': ChartColumnIncreasing,
 };
 
 export function toolIcon(id: string): LucideIcon {

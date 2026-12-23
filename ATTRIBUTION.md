@@ -100,11 +100,13 @@
 [mourner](https://github.com/mourner) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
+[barvian](https://github.com/barvian) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
 [SyxP](https://github.com/SyxP) 與
 [RoRoCrate](https://github.com/RoRoCrate) 與
 [Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 與
 [ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
+[legions-developer](https://github.com/legions-developer) 與
 [finktheartist](https://github.com/finktheartist) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
@@ -339,7 +341,9 @@
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
 | `anime-title` | 動畫標題卡 | （本站原創） | —（新收錄，沒有舊版） |
 | `finisher` | 必殺技演出 | （本站原創） | —（新收錄，沒有舊版） |
-| `anime-fx` | 動畫風特效 | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)（可商用、不可重新散布；只參考動作與畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `anime-fx` | 動畫風特效 | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)（都可商用、不可重新散布；只參考動作與畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `number-fx` | 數字動畫 | [barvian/number-flow](https://github.com/barvian/number-flow)（MIT）、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)（MIT）、[pqina/flip](https://github.com/pqina/flip)（MIT）、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)（MIT） | —（新收錄，沒有舊版） |
+| `sakuga-fx` | 作畫特效 | [852wa／koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0） | —（新收錄，沒有舊版） |
 | `mascot-maker` | 契約吉祥物 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-wand` | 魔杖與變身道具 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-outfit` | 魔法少女服裝 | （本站原創） | —（新收錄，沒有舊版） |
@@ -359,6 +363,7 @@
 | `chibi-sticker` | Q 版貼圖 | [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（作者的二次創作圖，未授權；只參考粗線平塗的畫風，角色與零件都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
+| `chart-maker` | 動態圖表產生器 | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT） | —（新收錄，沒有舊版） |
 | `pixel-moves` | 像素招式 | [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
@@ -570,10 +575,13 @@
 
 魔法少女題材的新工具（2026-12-23，使用者說「增加跟魔法少女有關的工具」）6 個，程式都用本站的共用元件寫：
 
+- `number-fx`（數字動畫，2026-12-23，使用者貼了[一則介紹 8 個數字動畫開源庫的貼文](https://x.com/awe0_io/status/2135324772015947954)問「這個能加入嗎」）：[barvian/number-flow](https://github.com/barvian/number-flow)（commit `c5906cf`，MIT）參考一格一格滾動的方向與寬度；[inorganik/countUp.js](https://github.com/inorganik/countUp.js)（commit `a477320`，MIT）參考跳數字與數字的寫法；[pqina/flip](https://github.com/pqina/flip)（commit `5ba01ae`，MIT）參考翻牌與點陣；[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)（commit `a7ff427`，MIT）參考倒數。貼文另外四個（react-countup、use-count-up、react-slot-counter、number-flow-react-native）是同類功能的 React 版，看過但沒有另外沿用。貼文的影片示範了 36 種數字變化，沒有寫授權，只參考「有哪些變法」，沒有取用畫面。37 種變化都是本站用畫布自己畫的，沒有使用這些函式庫的程式碼、樣式或圖。
 - `henshin`、`magic-gem`、`magical-girl`、`witch-barrier`、`witch-file`、`anime-title`：本站自己的構想，沒有參考特定的原作；人物、魔女、剪紙、文字與範例都是本站做的，沒有使用任何作品的角色或圖片。`witch-barrier`、`witch-file`、`anime-title` 會寫魔女文字，字形的設計出自《魔法少女小圓》，說明同上面的 `glyph-maker`。
 - 第二批（同一天，使用者說「都做」）`finisher`、`mascot-maker`、`magic-wand`、`magic-outfit`、`loop-timeline`、`toy-box`：一樣是本站自己的構想與圖案，沒有使用任何作品的角色、圖片或商標。
 
-`anime-fx`（動畫風特效，2026-12-23，使用者貼了一則素材配布的貼文說「看看可以加入哪裡」）：動作與畫風參考 [PaRa 的「アニメ風ハートエフェクト素材[Heart]」](https://hidfx.booth.pm/items/9319943)（[介紹的貼文](https://x.com/parafx_studio/status/2135313871007314368)；8 種白色愛心的連番 PNG，可以商用、不可重新散布，加工過的也不行）——平塗、左上角挖空的亮點、從中間挖空再斷成弧線的消失方式。原作的圖沒有收進本站，也沒有照著描；所有圖案與動作都是本站用程式畫的，另外多了四種動作、30 種圖案與自己打字。
+`anime-fx`（動畫風特效，2026-12-23，使用者貼了一則素材配布的貼文說「看看可以加入哪裡」）：動作與畫風參考 [PaRa 的「アニメ風ハートエフェクト素材[Heart]」](https://hidfx.booth.pm/items/9319943)（[介紹的貼文](https://x.com/parafx_studio/status/2135313871007314368)；8 種白色愛心的連番 PNG，可以商用、不可重新散布，加工過的也不行）——平塗、左上角挖空的亮點、從中間挖空再斷成弧線的消失方式。原作的圖沒有收進本站，也沒有照著描；所有圖案與動作都是本站用程式畫的，另外多了四種動作、30 種圖案與自己打字。同一天使用者再貼了一則說「這個也很棒」，普普、軟煙、液體三類的動作與畫風參考 [NopiA 的「アニメ風手書きエフェクト素材集[ポップ]」](https://nopia31.booth.pm/items/8912675)（[介紹的貼文](https://x.com/__NopiA/status/2105251320173306364)；300 種手繪特效的連番 PNG，可以商用、不可重新散布，加工過的也不行）——雲朵色塊爆開後從裡面蝕空、十字閃光、一圈圈套色的弧線、平塗影子與光暈。同樣只看介紹影片，原作的圖沒有收進本站，也沒有照著描；17 種動作都是本站用程式算出來的。
+
+`sakuga-fx`（作畫特效，2026-12-23，使用者貼了一則[介紹的貼文](https://x.com/i/status/2135360959011237997)說「還有這個」）：[852wa（852話）的 koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0，著作權 2026 852wa；授權全文與 NOTICE 在 `web/src/tools/sakuga-fx/UPSTREAM_LICENSE`）。20 種特效與 6 種場面轉換的畫法、著色的算法、動作的組合、配色與演出的時間安排都參考這個原作，用 TypeScript 重新寫過、改成本站的結構（`web/src/core/sakugafx`），名稱與說明翻成繁體中文；介面、精靈圖、兩個場景的預覽與存檔是本站做的。原作者說明用它做出來的圖與影片不受這份授權限制，可以自由使用。原作的示範影片沒有收進本站。
 
 《Limbus Company》相關的一批（2026-12-23，使用者問有什麼相關的工具可以加入，看過建議後說「都要」）。本站不是 Project Moon 的官方工具；沒有使用遊戲的圖片、標誌、字型、聲音與文字，也不附遊戲資料：
 
@@ -698,11 +706,20 @@
 
 `roll20-import`（Roll20 角色卡匯入，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（롤20세팅／@TrpgData）改自 [kibkibe/roll20-api-scripts](https://github.com/kibkibe/roll20-api-scripts) 的 magicalogia_install_magic，兩者都是 CC BY-NC，只參考功能（試算表填好的數值用一段指令寫進選取棋子的角色卡）；試算表、指令碼、文字都自己寫。角色卡的屬性名稱與繁中卡的預設值取自 [Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT，2026-12-23 的版本，授權全文在 `web/src/tools/roll20-import/UPSTREAM_LICENSE`）。`!setattr` 的寫法照 [Roll20/roll20-api-scripts](https://github.com/Roll20/roll20-api-scripts) 的 ChatSetAttr 說明。
 
+`chart-maker`（動態圖表產生器，2026-12-23，使用者貼了一則列出介面元件庫的貼文）：[legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（commit `4c2dd7c`，MIT）。參考圖表的種類、長條依序長出來的先後、填色的花樣與曲線的種類。[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（Arc UI，commit `869eddf`，MIT）。參考方格圖的分配、區塊圖的排法、推開重疊的標籤與前後對照圖。原作是網頁元件，本站用自己的向量圖元重寫；長條競賽、「真正的數字」、風格與範例是本站自己做的。貼文裡的其他網站只看過，沒有使用（見規格第 0 節）。
+
 `chibi-sticker`（Q 版貼圖，2026-12-23，使用者貼了一則貼文說「可以也仿照這個風格做工具嗎」）：畫風參考 [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（一張圖，《魔法少女的魔女審判》的二次創作，沒有授權條款）——一樣粗的黑色輪廓線、平塗、大圓眼配上下兩色的眼珠、淡淡的大片臉紅、貓嘴、近距離的大臉。原圖沒有收進本站，也沒有照著描，沒有做成圖裡的那個角色；所有零件、範例角色、表情範本與配色都是本站自己畫的，程式用本站的共用元件寫。
 
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 
 `pixel-moves`（像素招式，2026-12-23，使用者貼了一則貼文指定）改寫自 [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（`ea692c5`，MIT，Copyright (c) 2026 Justin Finkelman；授權全文在 `web/src/tools/pixel-moves/UPSTREAM_LICENSE`）：十四個控制項的動作、時間、色階、像素特效的算法與八位元音效參考原作。本站把每一格累加的狀態改成直接由時間算出來的畫法（才能拖播放列與匯出動圖），文字換成中文點陣字（俐方體 11 號，OFL），內容換成跑團的範例，另外加了編輯、匯出與給玩家的 HTML。原作的文字、展示頁與圖沒有沿用。
+
+## 艙壁體（TK Bulkhead）：本站自己設計的英文字型
+
+字型選單「本站字型」裡的「艙壁體」（2026-12-23）是本站自己設計的科幻、機甲風英文字型，MIT 授權，字形寫在 `web/scripts/site-font/glyphs.ts`。
+起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [CLEAR RIVERS](https://www.behance.net/gallery/256230085/CLEAR-RIVERS-FUTURISTIC-FONT)：
+那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗厚、扁寬、轉角斜切」這個類型。
+同一個分頁的俐方體 11 號、縫合像素體是 SIL OFL 1.1，授權全文在 `web/src/core/fonts/files/`。
 
 ## 本 repo 的授權
 

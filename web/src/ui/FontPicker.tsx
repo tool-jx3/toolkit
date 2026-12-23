@@ -1,11 +1,12 @@
 /**
- * 字型選擇：Google Fonts／電腦字型／上傳字型三合一，含字重。
+ * 字型選擇：Google Fonts／電腦字型／上傳字型三合一，含字重。能用上傳字型的地方另有「本站字型」分頁
+ * （core/fonts/site.ts；選了之後的值和上傳字型一樣是 source: 'upload'）。
  *
  * - 欄位本身是一個按鈕（以該字型顯示名稱）＋字重選單；按鈕開啟選擇對話框。
  * - Google 字型清單的預覽只下載用到的幾個字（Google Fonts 的 text= 子集），不會一次載入整套字型。
  * - 選定後會呼叫 ensureFont 載入正式字型；工具畫 canvas 前仍應自己 await ensureFont。
  */
-import { HardDrive, ListFilter, Search, Trash2, Type, Upload } from 'lucide-react';
+import { HardDrive, ListFilter, Package, Search, Trash2, Type, Upload } from 'lucide-react';
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { formatBytes } from '@/core/files';
 import {
@@ -17,6 +18,7 @@ import {
   type FontScript,
   type FontValue,
   findGoogleFont,
+  findSiteFont,
   findSystemFont,
   fontFamilyCss,
   GOOGLE_FONTS,
@@ -30,6 +32,7 @@ import {
   removeUploadedFont,
   resolveFontWeight,
   SCRIPT_LABELS,
+  SITE_FONTS,
   SYSTEM_FONTS,
   type UploadedFont,
   uploadFont,
@@ -112,6 +115,7 @@ export interface FontPickerProps {
 /** 這個值可以選的字重 */
 export function availableWeights(value: Pick<FontValue, 'source' | 'family'>): readonly number[] {
   if (value.source === 'google') return findGoogleFont(value.family)?.weights ?? [400];
+  if (value.source === 'upload' && findSiteFont(value.family)) return [400];
   return ALL_WEIGHTS;
 }
 
@@ -642,6 +646,49 @@ function UploadTab({
   );
 }
 
+/** 本站附帶的字型：打開分頁才下載字型檔來預覽 */
+function SiteTab({
+  value,
+  onPick,
+  previewText,
+}: {
+  value: FontValue;
+  onPick: (family: string) => void;
+  previewText: string;
+}) {
+  const name = useId();
+  const fonts = Object.values(SITE_FONTS);
+  useEffect(() => {
+    for (const f of Object.values(SITE_FONTS)) void ensureFont(f.family);
+  }, []);
+  return (
+    <OptionList
+      name={name}
+      label="本站字型"
+      items={fonts.map((f) => f.family)}
+      selected={value.source === 'upload' ? value.family : null}
+      onSelect={onPick}
+      render={(family) => {
+        const f = findSiteFont(family)!;
+        /* 只有英數的字型：樣張沒有英數時換一句，不然看不出是這套字型 */
+        const sample =
+          f.latinOnly && !/[A-Za-z0-9]/.test(previewText) ? 'ABCDE abcde 0123456789' : previewText;
+        return (
+          <span className="flex min-w-0 flex-col" style={{ fontFamily: fontFamilyCss(family) }}>
+            <span className="truncate text-base text-fg">
+              {f.label} {f.family}
+            </span>
+            <span className="truncate text-sm text-muted">{sample}</span>
+            <span className="mt-0.5 text-xs text-muted" style={{ fontFamily: 'var(--font-ui)' }}>
+              {f.note}
+            </span>
+          </span>
+        );
+      }}
+    />
+  );
+}
+
 export function FontPicker({
   value,
   onChange,
@@ -664,7 +711,9 @@ export function FontPicker({
   const field = useFieldControl(rest);
   const [open, setOpen] = useState(false);
   const valueId = useId();
-  const [tab, setTab] = useState<FontValue['source']>(value.source);
+  const site = value.source === 'upload' ? findSiteFont(value.family) : undefined;
+  const homeTab = site ? 'site' : value.source;
+  const [tab, setTab] = useState<FontValue['source'] | 'site'>(homeTab);
   const css = mode === 'css';
   const uploadAllowed = allowUpload ?? !css;
   const weights = weightOptions ?? (css ? CSS_WEIGHT_CHOICES : availableWeights(value));
@@ -676,7 +725,8 @@ export function FontPicker({
     ? inheritLabel
     : value.source === 'google'
       ? (findGoogleFont(value.family)?.label ?? value.family)
-      : (preset?.label ?? findSystemFont(value.family)?.label ?? value.family);
+      : (site?.label ?? preset?.label ?? findSystemFont(value.family)?.label ?? value.family);
+  const sourceLabel = site ? '本站' : SOURCE_LABEL[value.source];
   /* css 模式：實際輸出的字重（字型沒有選的字重時換成最接近的） */
   const resolved = css ? resolveFontWeight(value, value.weight) : value.weight;
 
@@ -705,6 +755,16 @@ export function FontPicker({
         />
       ),
     },
+    ...(uploadAllowed
+      ? [
+          {
+            value: 'site' as const,
+            label: '本站字型',
+            icon: <Package />,
+            content: <SiteTab value={value} onPick={pick('upload')} previewText={previewText} />,
+          },
+        ]
+      : []),
     ...(allowLocal
       ? [
           {
@@ -758,12 +818,10 @@ export function FontPicker({
         open={open}
         onOpenChange={(o) => {
           setOpen(o);
-          if (o) setTab(value.source);
+          if (o) setTab(homeTab);
         }}
         title="選擇字型"
-        description={
-          inherited ? `目前：${display}` : `目前：${display}（${SOURCE_LABEL[value.source]}）`
-        }
+        description={inherited ? `目前：${display}` : `目前：${display}（${sourceLabel}）`}
         size="md"
         trigger={
           <button
@@ -800,7 +858,7 @@ export function FontPicker({
               aria-hidden
               className="shrink-0 rounded-sm bg-surface-3 px-1.5 text-xs text-muted"
             >
-              {inherited ? '頁面' : SOURCE_LABEL[value.source]}
+              {inherited ? '頁面' : sourceLabel}
             </span>
           </button>
         }

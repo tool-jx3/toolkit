@@ -148,6 +148,7 @@ const CASES: Case[] = [
   { id: 'anomaly-file', label: '機構', canvas: 'file-canvas', view: '1 階' },
   { id: 'branch-map', label: '標題', canvas: 'branch-canvas', view: '主持人' },
   { id: 'limbus-sheet', label: '人格', canvas: 'sheet-canvas' },
+  { id: 'chart-maker', tab: '資料', label: '標題', canvas: 'chart-canvas', view: '公開的' },
   /* 像素招式（動圖，匯出在 pixel-moves.spec.ts） */
   { id: 'pixel-moves', tab: '內容', label: '按鈕' },
   { id: 'gacha-pull', tab: '抽取', label: '標題', canvas: 'gacha-canvas', view: '結果' },
