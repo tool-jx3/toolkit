@@ -901,7 +901,7 @@ export const POP_THEMES: readonly Theme[] = [
       }),
       text('{簡介}', r.pick(255, 360), 955, r.pick(360, 480), 150, r.pick(18, 21), { a: D }),
       hud('comet', r.R(r.pick(250, 380)), 190, 420, 260, { a: 3, amount: 60 }),
-      hud('planets', r.R(r.pick(118, 300)), r.pick(1000, 970), r.pick(200, 440), 46, {
+      hud('planets', r.R(r.pick(118, 215)), r.pick(1000, 985), r.pick(200, 330), 46, {
         a: D,
         c: 4,
         line: 3,
