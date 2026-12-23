@@ -74,6 +74,25 @@ test('只用常見的符號：清單與部位都少了少見的', async ({ page 
   await expect(page.getByRole('button', { name: 'ω', exact: true })).toBeVisible();
 });
 
+test('只有五官：整批同一雙眼睛，換眼睛，每個不一樣', async ({ page }) => {
+  await openTool(page, 'kaomoji');
+  await pill(page, '只有五官');
+  const faces = page.getByTestId('kao-list').locator('li > button > span');
+  const texts = () => faces.allTextContents();
+  await expect.poll(async () => (await texts()).every((t) => /^°.°$/u.test(t))).toBe(true);
+  await pill(page, '• •');
+  await expect.poll(async () => (await texts()).every((t) => /^•.•$/u.test(t))).toBe(true);
+  const want = (await texts())[0]!;
+  await faces.first().click();
+  await expect.poll(() => heroText(page)).toBe(want);
+  await pill(page, '每個不一樣');
+  await expect.poll(async () => new Set((await texts()).map((t) => t[0])).size).toBeGreaterThan(3);
+  await pill(page, 'ㅠ ㅠ');
+  await page.getByRole('switch', { name: '只用常見的符號' }).click();
+  await expect(page.getByRole('button', { name: 'ㅠ ㅠ', exact: true })).toHaveCount(0);
+  await expect.poll(async () => (await texts()).every((t) => /^°.°$/u.test(t))).toBe(true);
+});
+
 test('換個樣子：五種都有，換一批，點了套用', async ({ page }) => {
   await openTool(page, 'kaomoji');
   const cards = page.getByTestId('kao-changes').locator('li');
