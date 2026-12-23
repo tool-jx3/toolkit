@@ -27,7 +27,7 @@ function LetterTab({ missing }: { missing: string[] }) {
         {isWitch(style) ? (
           <Notice>
             {S.witch}
-            {style === 'witchModern' ? S.witchModern : null}
+            {S.witchNote[style]}
           </Notice>
         ) : (
           <>

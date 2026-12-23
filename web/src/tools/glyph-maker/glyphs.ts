@@ -12,7 +12,7 @@ import {
   type Random,
   smooth,
 } from '@/core/vector/kit';
-import { type GlyphDoc, lettersOf } from './model';
+import { type GlyphDoc, lettersOf, witchKind } from './model';
 import { type Solid, witchGlyph } from './witch';
 
 /** 骨架：線（有筆順的點列）與點 */
@@ -25,7 +25,7 @@ export interface Bones {
 export type Alphabet = ReadonlyMap<string, Bones>;
 
 const G = 38;
-const build: Record<Exclude<GlyphDoc['style'], 'witch' | 'witchModern'>, (r: Random) => Bones> = {
+const build: Record<Exclude<GlyphDoc['style'], `witch${string}`>, (r: Random) => Bones> = {
   /* 一根或兩根直柱，加上斜的短枝 */
   rune(r) {
     const lines: Bones['lines'] = [];
@@ -197,14 +197,15 @@ export const difference = (a: readonly boolean[], b: readonly boolean[]): number
 
 export function makeAlphabet(d: Pick<GlyphDoc, 'style' | 'set' | 'seed'>): Alphabet {
   const out = new Map<string, Bones>();
-  if (d.style === 'witch' || d.style === 'witchModern') {
+  const kind = witchKind(d.style);
+  if (kind) {
     for (const c of lettersOf(d)) {
-      const solid = witchGlyph(d.style === 'witch' ? 'archaic' : 'modern', c);
+      const solid = witchGlyph(kind, c);
       if (solid) out.set(c, { lines: [], dots: [], solid });
     }
     return out;
   }
-  const make = build[d.style];
+  const make = build[d.style as keyof typeof build];
   const prints: boolean[][] = [];
   const r = createRandom(`glyph-${d.style}-${d.set}-${d.seed}`);
   for (const c of lettersOf(d)) {

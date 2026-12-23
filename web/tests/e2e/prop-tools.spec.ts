@@ -53,7 +53,8 @@ test('架空文字：改字、換一套文字、殘缺的對照表', async ({ pa
     await changes(page, 'glyph-canvas', () => views.nth(i).click());
   await changes(page, 'glyph-canvas', () => radio(page, '魔女古體'));
   await expect(page.getByTestId('glyph-again')).toHaveCount(0);
-  await changes(page, 'glyph-canvas', () => radio(page, '魔女現代體'));
+  for (const name of ['魔女現代體', '魔女樂譜體', '魔女拉丁體'])
+    await changes(page, 'glyph-canvas', () => radio(page, name));
   await radio(page, '刻痕');
   await expect(page.getByTestId('glyph-again')).toBeVisible();
   expect(errors).toEqual([]);
