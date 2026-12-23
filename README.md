@@ -60,6 +60,7 @@
 [chirorutyoco](https://github.com/chirorutyoco) 與
 [mkapornaky](https://github.com/mkapornaky) 與
 [z00mggwp](https://github.com/z00mggwp) 與
+[Katanari](https://katanari-art.com/guide/countdown) 與
 [monitacodes](https://github.com/monitacodes) 與
 [ilkkahanninen](https://github.com/ilkkahanninen) 與
 [chihaya369](https://github.com/chihaya369) 與
@@ -116,7 +117,7 @@
 [nna66475-tech](https://github.com/nna66475-tech) 與
 [11H](https://milk-tools.com/mulberry/about) 與
 [マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 與
-[Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 等人製作的網頁小工具與開源專案為靈感來源的 243 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 等人製作的網頁小工具與開源專案為靈感來源的 244 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -251,6 +252,7 @@
 | [線條抖動產生器](https://tool-jx3.github.io/toolkit/tools/line-boil/) | 把插圖、立繪或文字的圖做成手繪動畫那種線條一直微微抖動的循環動畫（line boil）：輪廓優先（臉不走樣）、全體抖動、線與塗色分開抖的手繪色偏、照片也能變成手繪線稿；抖動幅度、起伏、筆尖的粗糙、筆壓、紙的晃動都能調，6 組預設集與「換一組亂數」，眼睛、小字用固定筆刷塗起來不抖；預覽可以一張一張看、開洋蔥皮、按住看原圖；匯出 GIF、APNG、WebP、影片、連番 PNG、精靈圖 |
 | [雙時代地圖謎題](https://tool-jx3.github.io/toolkit/tools/era-map-puzzle/) | 做兩人合作的地圖謎題：兩位 PL 各拿同一棟建築在不同時代的地圖，不給對方看、只用說的交換同一個紋章、時之痕跡或位置的線索，輪流念出地點牌上的數字湊成 3～6 位數的號碼；自動排路線（數字輪流放在 A、B 的牌上，其他牌寫假的數字與假的「下一個」）並照名字實際解一遍檢算，列出要修的地方（房間名重複、牌重疊或超出地圖、公開的文字裡有答案、字太小、兩張圖長寬比不同）；內建洋樓、學校、車站三種平面圖或用自己的圖（1 張共用、2 張各一，疊色），拖曳地點牌（兩邊連動或各自移動、吸附原位、配合圖片排列、方向鍵），三組紙的配色；單人試玩，匯出 A、B 的全尺寸地圖、解答圖、GM 台本與 GM 整組 ZIP；給玩家的 HTML 離線可開，輸入兩人湊出的號碼才解得開結局（只是演出，不是保密；6 種開鎖演出、各自的結局），帶團進行時逐步看該聽到的線索並診斷哪裡念錯，兩圖比較與對照頁；紙質與老化、跨時代的記號與痕跡、UV 隱形墨水；每人一個的 CCFOLIA 房間 ZIP；從間取り圖產生器帶事件前、事件後兩張圖過來並照房間擺牌 |
 | [直播畫面包產生器](https://tool-jx3.github.io/toolkit/tools/stream-pack/) | 給直播或錄影跑團的人：填一次團名、劇本、系統、GM 與 PL 名單（最多 8 人）、社群帳號，做出一整套風格一致的 1920 × 1080 畫面——開場（倒數幾分鐘或倒數到幾點）、休息、結尾、跑團中（透明的鏡頭框 0～6 格與四種排法、名牌、聊天區的框、話題條、時鐘，也能把框外鋪滿變成整面的版面）、雜談；古書、深海、終端機、調查檔案、霓虹、夕陽、黑白、街機、柔光玻璃、魔法少女 10 種風格，主色、字型、動態可以改；匯出 OBS 的場景群組，匯入一次五個場景全部建好，也能複製瀏覽器來源的網址、下載不用網路的離線包（圖與字型都在檔案裡）與 PNG；聊天視窗與 Discord 通話立繪產生器做的 CSS 可以一起放進場景群組 |
+| [直播倒數時鐘](https://tool-jx3.github.io/toolkit/tools/countdown-clock/) | 疊在直播畫面上的倒數時鐘：跨年、農曆新年、聖誕節、萬聖節、今晚八點開團一鍵套好，也能自己填日期與時區；海上日出、雲海、城市煙火、雪中鳥居、天燈、鞭炮、聖誕樹、魔法陣、齒輪鐘、星辰歸位、百物語、素色 12 種場景在最後一分鐘慢慢變化，最後十秒換成大數字，歸零時放煙火、彩帶、花瓣或波紋；圓形、橫長、整個畫面三種形狀；貼一條網址就放進 OBS，附觀眾看不到的控制面板（先測試歸零、調整提早幾秒），也能下載不用網路的 HTML 或匯出歸零前後的 WebP、APNG、GIF |
 | [謎題紙產生器](https://tool-jx3.github.io/toolkit/tools/puzzle-sheet/) | 出解謎線索用的謎題紙，答案裡都藏得進線索：找字（中文、注音、英文、數字；三級方向，沒圈到的字依序讀得出一句話）、迷宮（走對的路讀得出一句話，岔路放別的字）、數織（手繪、文字或圖片變成 5～40 格的圖，檢查只有一個解、不用猜，不行時建議改哪一格或先給幾格）、數獨（四級難度，圈起來的格子讀出指定的數字，也能換成 9 個字）；每一題做好都自己解一遍，同樣的設定與題號可以再做出同一張；8 組配色、紙質、污漬與摺痕；匯出題目與解答的 PNG（可以透明）、A4 列印、離線也能解的玩家 HTML（解對了顯示一段文字）、附提示的 GM 說明 |
 | [地點關係圖產生器](https://tool-jx3.github.io/toolkit/tools/point-map/) | 給寫城市調查、大宅探索、地城劇本的人：不畫平面圖，只畫有哪些地點、怎麼去、每個地點有什麼；地點（矩形、圓、多邊形等 7 種外形）寫給玩家的描述、GM 備註、出沒的人與標籤，路線有走路、門、上鎖的門、祕道、樓梯、車程、標示文字、單向與彎折，自動接到邊上、繞開擋路的地點；好幾個樓層或區域互相連結、連續編號，也能一鍵自動排列；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格共 16 組配色，22 個符號、手寫塗鴉與背景圖；地點、路線、整頁都能設「未公開」，玩家版自動拿掉並重新編號；檢查沒有名字、走不到、只有單向與說溜嘴的地方；匯出兩版的 PNG、整組 ZIP、列印，以及每個地點通到哪裡的清單（純文字、Markdown，或貼進劇本排版台） |
 | [三視錯視立體產生器](https://tool-jx3.github.io/toolkit/tools/three-view/) | 做一個從正面、側面、上面看是三個不同圖的立體，當成解謎道具：玩家要轉到對的角度，才看得到密碼、符號或名字；三個面各放文字、本站自己畫的 18 個符號、圖片（照透明或照明暗，門檻自動算）或手繪的格子，也可以只用兩面；自動補正剪影、把離開的零件接成一塊、方形或圓形底座、表面方塊或圓滑，顯示每一面的一致率，太低時說怎麼改；單色或各面不同色、6 種材質、光與背景；自動找三面都讀不出來的角度當謎面或自己設，每一面寫 GM 的備註；匯出旋轉的 APNG、GIF、WebP、影片（一面一面看、轉一圈、搖擺，可以在答案的角度停一下）、各角度的 PNG、GM 的解答圖、玩家自己轉的單檔 HTML（離線可開，可以要求輸入答案，只是演出不是保密）、GLB 與 STL |
@@ -524,6 +526,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `line-boil` | [線條抖動產生器](https://tool-jx3.github.io/toolkit/tools/line-boil/) | [Midori Tatsuta／LINE BOIL STUDIO](https://x.com/midori_tatsuta) |
 | `era-map-puzzle` | [雙時代地圖謎題](https://tool-jx3.github.io/toolkit/tools/era-map-puzzle/) | [KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382) |
 | `stream-pack` | [直播畫面包產生器](https://tool-jx3.github.io/toolkit/tools/stream-pack/) | [z00mggwp/obs-overlay-wizard](https://github.com/z00mggwp/obs-overlay-wizard) |
+| `countdown-clock` | [直播倒數時鐘](https://tool-jx3.github.io/toolkit/tools/countdown-clock/) | [Katanari／年越しカウントダウン時計](https://katanari-art.com/guide/countdown)（只參考功能） |
 | `puzzle-sheet` | [謎題紙產生器](https://tool-jx3.github.io/toolkit/tools/puzzle-sheet/) | [monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（迷宮）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（數獨） |
 | `point-map` | [地點關係圖產生器](https://tool-jx3.github.io/toolkit/tools/point-map/) | [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker) |
 | `three-view` | [三視錯視立體產生器](https://tool-jx3.github.io/toolkit/tools/three-view/) | [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu) |
