@@ -73,6 +73,7 @@ export function PictureToolShell<D extends object, C = unknown>({
   motion,
   views,
   below,
+  strip,
   output,
   start,
   tab,
@@ -97,6 +98,8 @@ export function PictureToolShell<D extends object, C = unknown>({
   views: readonly PictureView[];
   /** 預覽下面的一行（最少幾步…） */
   below?: ReactNode;
+  /** 預覽下面一整塊的操作（一組圖的縮圖列…） */
+  strip?: ReactNode;
   /** 匯出分頁最下面再多的東西 */
   output?: ReactNode;
   /** 一開始看哪一個（預設：有 play 是試玩，不然是第一張） */
@@ -229,6 +232,7 @@ export function PictureToolShell<D extends object, C = unknown>({
               {below}
             </p>
           )}
+          {strip}
         </div>
       }
     />
