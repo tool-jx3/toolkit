@@ -247,6 +247,7 @@
 | `kaomoji` | 顏文字製作器 | [kanamori／かわいい顔文字メーカー（Kao Studio）](https://kawaii-moji.com/kao-studio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `text-deco` | 文字裝飾產生器 | [kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `motion-layers` | 動態圖形編排 | [Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（一則介紹 15 個動畫開源庫的貼文；只參考這些庫有哪些功能，程式、圖形與範例都是本站自己做的）；播放 Lottie 檔用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT，從 npm 打包） | —（新收錄，沒有舊版） |
+| `rulebook-page` | 規則書職業頁 | [redscardog／ネクロニカ同人誌的職業頁](https://x.com/red87505775/status/2135656451796603271)（作品圖，沒有授權；只參考排版的樣子，圖、文字與程式都是本站自己做的） | —（新收錄，沒有舊版） |
 | `flash-player` | Flash 播放與轉檔 | [ruffle-rs/ruffle](https://github.com/ruffle-rs/ruffle)（MIT 或 Apache-2.0；原封不動從 npm 打包，只在這個工具裡、打開動畫之後才下載）；示範動畫是本站自己做的，沒有收錄別人的 Flash | —（新收錄，沒有舊版） |
 | `roll20-import` | Roll20 角色卡匯入 | [롤20세팅／탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（CC BY-NC，改自 kibkibe/roll20-api-scripts；只參考功能）、[Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT；角色卡的屬性名稱與預設值） | —（新收錄，沒有舊版） |
 | `pdf-reader` | PDF 分欄閱讀器 | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader)（MIT） | —（新收錄，沒有舊版） |

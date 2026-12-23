@@ -18,6 +18,7 @@ import {
   BookOpen,
   BookOpenText,
   BookType,
+  BookUser,
   Box,
   BrickWall,
   Building2,
@@ -394,6 +395,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'bg-motion': Waves,
   'loading-maker': Loader,
   'motion-layers': LayersPlus,
+  'rulebook-page': BookUser,
   'screenshot-fx': ScanSearch,
   'char-cutin': Drama,
   /* G3 立繪工作台 */
