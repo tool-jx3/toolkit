@@ -43,7 +43,7 @@ export const celsKey = (cels: readonly Cel[], frame: number): string =>
 
 /**
  * 畫第 frame 格，範圍是 ctx 目前座標的 (0, 0, width, height)。照 ctx 的縮放決定實際畫多大，所以縮小的預覽比較快。
- * 不能用 WebGL2 時回傳 false。
+ * 不能用 WebGL2 時回傳 false。給 only 就只畫第幾個（從 0 算）、不塗底色：每一層分開存，疊起來要和一起畫的一樣。
  */
 export function paintCels(
   ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
@@ -51,6 +51,7 @@ export function paintCels(
   frame: number,
   width: number,
   height: number,
+  only?: number,
 ): boolean {
   const renderer = sakugaRenderer();
   if (!renderer) return false;
@@ -58,11 +59,12 @@ export function paintCels(
   const w = Math.max(1, Math.round(width * k));
   const h = Math.max(1, Math.round(height * k));
   const duo = cels[0]?.recipe.duo;
-  if (duo?.fill) {
+  if (duo?.fill && only === undefined) {
     ctx.fillStyle = duo.back;
     ctx.fillRect(0, 0, width, height);
   }
-  for (const c of cels) {
+  for (const [i, c] of cels.entries()) {
+    if (only !== undefined && i !== only) continue;
     const f = frame - c.start;
     if (f < 0 || f >= celFrames(c) || frame >= MAX_TOTAL) continue;
     const place = isWipe(c.recipe.effect)
@@ -82,7 +84,7 @@ export function paintCels(
 }
 
 /** 同一格、同樣大小時沿用上一次畫好的圖：播放時一張圖會停好幾格，不必一直重算 */
-export function celPainter(cels: readonly Cel[], width: number, height: number) {
+export function celPainter(cels: readonly Cel[], width: number, height: number, only?: number) {
   const canvas = document.createElement('canvas');
   let last = '';
   return (
@@ -98,7 +100,7 @@ export function celPainter(cels: readonly Cel[], width: number, height: number) 
       canvas.height = h;
       const own = canvas.getContext('2d')!;
       own.scale(k, k);
-      if (!paintCels(own, cels, frame, width, height)) return;
+      if (!paintCels(own, cels, frame, width, height, only)) return;
       last = key;
     }
     ctx.drawImage(canvas, 0, 0, width, height);

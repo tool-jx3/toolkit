@@ -41,6 +41,7 @@ import {
   WIPE_IDS,
   type Wild,
 } from '@/core/sakugafx';
+import type { Placement } from '@/core/scene';
 import {
   asArray,
   asBool,
@@ -78,6 +79,8 @@ export interface SakugaDoc {
   width: number;
   height: number;
 }
+export const MIN_SCALE = 0.1;
+export const MAX_SCALE = 3;
 const cel = (recipe: Recipe): Cel => ({ recipe, start: 0, x: 0, y: 0, scale: 1, laps: 1 });
 export const withIds = (cels: readonly Cel[]): Layer[] => cels.map((c, i) => ({ ...c, id: i + 1 }));
 export const initialDoc = (): SakugaDoc => ({
@@ -142,7 +145,7 @@ export function normalize(raw: unknown): SakugaDoc {
         start: asInt(r.start, 0, 0, MAX_START),
         x: asNumber(r.x, 0, -4, 4),
         y: asNumber(r.y, 0, -4, 4),
-        scale: asNumber(r.scale, 1, 0.1, 3),
+        scale: asNumber(r.scale, 1, MIN_SCALE, MAX_SCALE),
         laps: asInt(r.laps, 1, 1, MAX_LAPS),
       };
     });
@@ -167,6 +170,28 @@ export const layerOf = (d: SakugaDoc, id: number): Layer =>
 export const inDuo = (r: Recipe, { on, ...duo }: SakugaDoc['duo']): Recipe =>
   on ? { ...r, duo } : r;
 /** 真的要畫的圖層：兩色放進每一層 */
+/** 預覽上的框：縮放 100% 時佔畫面高度的多少（放到最大時控點還在畫面裡） */
+export const BOX = 0.25;
+export function boxOf(l: Layer, width: number, height: number): Placement {
+  const size = height * BOX * l.scale;
+  return {
+    cx: width / 2 + (l.x * height) / 2,
+    cy: height / 2 - (l.y * height) / 2,
+    width: size,
+    height: size,
+    rotation: -l.recipe.look.angle * 180,
+  };
+}
+const fine = (v: number, lo: number, hi: number) =>
+  Math.round(Math.min(hi, Math.max(lo, v)) * 1000) / 1000 || 0;
+/** 把框的位置、大小、角度寫回這一層；特效的「方向」是逆時針、±1＝半圈 */
+export function placeLayer(l: Layer, p: Placement, width: number, height: number): void {
+  l.x = fine((p.cx - width / 2) / (height / 2), -4, 4);
+  l.y = fine((height / 2 - p.cy) / (height / 2), -4, 4);
+  l.scale = fine(p.width / (height * BOX), MIN_SCALE, MAX_SCALE);
+  const turn = -p.rotation / 180;
+  l.recipe.look.angle = fine(turn - 2 * Math.round(turn / 2), -1, 1);
+}
 export const celsOf = (d: Pick<SakugaDoc, 'layers' | 'duo'>): Cel[] =>
   d.layers.map((l) => ({ ...l, recipe: inDuo(l.recipe, d.duo) }));
 
