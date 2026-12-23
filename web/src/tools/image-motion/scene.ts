@@ -504,7 +504,7 @@ export function measure(d: MotionDoc, art: Art): Box {
   for (let i = 0; i <= n; i++) {
     x.clearRect(0, 0, W, H);
     r.draw(x, (r.total * i) / n, k, W / 2, H / 2);
-    const b = opaqueBounds(x.getImageData(0, 0, W, H), 14);
+    const b = opaqueBounds(x.getImageData(0, 0, W, H), 3);
     if (!b) continue;
     const next = { left: b.x, right: b.x + b.width, top: b.y, bottom: b.y + b.height };
     box = box
