@@ -149,6 +149,8 @@ const CASES: Case[] = [
   { id: 'branch-map', label: '標題', canvas: 'branch-canvas', view: '主持人' },
   { id: 'limbus-sheet', label: '人格', canvas: 'sheet-canvas' },
   { id: 'chart-maker', tab: '資料', label: '標題', canvas: 'chart-canvas', view: '公開的' },
+  /* 像素招式（動圖，匯出在 pixel-moves.spec.ts） */
+  { id: 'pixel-moves', tab: '內容', label: '按鈕' },
   { id: 'gacha-pull', tab: '抽取', label: '標題', canvas: 'gacha-canvas', view: '結果' },
   { id: 'event-choice', tab: '場面', label: '場面的名稱', canvas: 'event-canvas' },
   { id: 'work-shift', tab: '對象', label: '編號', canvas: 'shift-canvas', view: '待命' },

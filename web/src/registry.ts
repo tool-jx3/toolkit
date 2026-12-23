@@ -1729,6 +1729,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: github('legions-developer/evilcharts'),
   },
+  {
+    id: 'pixel-moves',
+    name: '像素招式',
+    group: 'G2',
+    status: 'live',
+    inspiration: github('finktheartist/moveset-ui'),
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
