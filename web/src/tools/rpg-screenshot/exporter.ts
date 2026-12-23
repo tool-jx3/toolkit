@@ -23,7 +23,15 @@ import {
   screenSize,
   type TableFrame,
 } from './model';
-import { type AnyCanvas, buildBackground, buildFace, type Ctx, drawScene } from './render';
+import {
+  type AnyCanvas,
+  buildBackground,
+  buildCast,
+  buildFace,
+  type CastImage,
+  type Ctx,
+  drawScene,
+} from './render';
 import { S } from './strings';
 import { THEMES } from './themes';
 
@@ -33,6 +41,8 @@ export const WEBP_QUALITY = 0.9;
 export interface SceneImages {
   bg: AnyCanvas | null;
   face: AnyCanvas | null;
+  /** 對話演出的立繪 */
+  cast?: readonly CastImage[];
 }
 
 /** 原圖 → 像素化後的背景圖與頭像 */
@@ -40,10 +50,15 @@ export function buildImages(
   s: RpgState,
   bg: RetroSource | null | undefined,
   face: RetroSource | null | undefined,
+  cast: ReadonlyMap<string, RetroSource> = new Map(),
 ): SceneImages {
   return {
     bg: bg && s.bg ? buildBackground(bg, s) : null,
     face: face && s.face ? buildFace(face, s) : null,
+    cast: s.cast.flatMap((m) => {
+      const img = m.image && cast.get(m.image.id);
+      return img ? [buildCast(img, m, s)] : [];
+    }),
   };
 }
 
@@ -72,6 +87,7 @@ export function renderFrame(
     page,
     bg: images.bg,
     face: images.face,
+    cast: images.cast,
     font: fontStack(s.font),
     clocks,
     noScanline,

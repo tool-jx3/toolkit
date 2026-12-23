@@ -1485,6 +1485,39 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://x.com/cloudy_1126/status/2135300561276727649',
     },
   },
+  {
+    id: 'prescript-pager',
+    name: '指令呼叫器',
+    group: 'G12',
+    status: 'live',
+    inspiration: github('Kritzkingvoid/Prescripts'),
+  },
+  {
+    id: 'coin-clash',
+    name: '硬幣拼點',
+    group: 'G9',
+    status: 'live',
+    inspiration: github('SyxP/LimComClashCalc'),
+  },
+  {
+    id: 'anomaly-file',
+    name: '收容檔案',
+    group: 'G12',
+    status: 'live',
+  },
+  {
+    id: 'branch-map',
+    name: '分岔路線圖',
+    group: 'G10',
+    status: 'live',
+  },
+  {
+    id: 'limbus-sheet',
+    name: 'LimbusTRPG 角色卡',
+    group: 'G9',
+    status: 'live',
+    inspiration: github('RoRoCrate/Limbus-TRPG-Sheet'),
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

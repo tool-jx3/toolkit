@@ -53,6 +53,7 @@ import {
   FerrisWheel,
   FileArchive,
   FileImage,
+  FileLock2,
   FileWarning,
   Film,
   Fingerprint,
@@ -132,6 +133,7 @@ import {
   QrCode,
   Rabbit,
   Radio,
+  RadioReceiver,
   Route,
   Ruler,
   Scale,
@@ -149,10 +151,12 @@ import {
   Sparkle,
   Sparkles,
   Spline,
+  Split,
   Sprout,
   SquareMousePointer,
   SquareTerminal,
   SquareUser,
+  SquareUserRound,
   Stamp,
   Star,
   Stethoscope,
@@ -522,6 +526,11 @@ export const ICONS: Record<string, LucideIcon> = {
   /* 其他網站 */
   jizura: MicVocal,
   'fantasy-map': Earth,
+  'prescript-pager': RadioReceiver,
+  'coin-clash': CircleDollarSign,
+  'anomaly-file': FileLock2,
+  'branch-map': Split,
+  'limbus-sheet': SquareUserRound,
 };
 
 export function toolIcon(id: string): LucideIcon {

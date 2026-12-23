@@ -11,6 +11,7 @@ import { createAssetStore, referencedAssetIds } from '@/core/assets';
 import { createPreviewStore, createToolStore, historyGesture } from '@/core/storage';
 import {
   type BgView,
+  type CastMember,
   clampView,
   DEFAULT_VIEW,
   EXPORT_FORMATS,
@@ -166,9 +167,14 @@ export function referencedImages(): Set<string> {
 }
 
 /** 讀不回來的圖（提醒用；換上新的圖時清掉） */
-export const useMissing = create<{ bg: string | null; face: string | null }>(() => ({
+export const useMissing = create<{
+  bg: string | null;
+  face: string | null;
+  cast: string | null;
+}>(() => ({
   bg: null,
   face: null,
+  cast: null,
 }));
 
 /** 圖讀不回來（已從這個瀏覽器清除）：從內容裡拿掉，不記成一步復原；提醒留著直到換上新的圖 */
@@ -187,6 +193,36 @@ export function dropMissingImage(kind: 'bg' | 'face', id: string): void {
   } finally {
     t.resume();
   }
+}
+
+/** 立繪讀不回來：留著那個人，只拿掉圖 */
+export function dropMissingCast(id: string): void {
+  const ref = docNow().cast.find((c) => c.image?.id === id)?.image;
+  if (!ref) return;
+  useMissing.setState({ cast: ref.name });
+  const t = useDoc.temporal.getState();
+  t.pause();
+  try {
+    useDoc.getState().update((d) => {
+      for (const c of d.cast) if (c.image?.id === id) c.image = null;
+    });
+  } finally {
+    t.resume();
+  }
+}
+
+/** 改一個人的立繪（找不到就不做事） */
+export function editCast(id: string, recipe: (c: CastMember) => void): void {
+  edit((d) => {
+    const c = d.cast.find((x) => x.id === id);
+    if (c) recipe(c);
+  });
+}
+export function setCastImage(id: string, image: ImageRef | null): void {
+  if (image) useMissing.setState({ cast: null });
+  editCast(id, (c) => {
+    c.image = image && { ...image };
+  });
 }
 
 /** 換上背景圖：位置回到初始（一步復原） */
