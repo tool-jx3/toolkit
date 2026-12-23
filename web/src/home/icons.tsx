@@ -202,6 +202,7 @@ import {
   Spade,
   Sparkle,
   Sparkles,
+  Speech,
   Spline,
   Split,
   SprayCan,
@@ -673,6 +674,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'hand-prop': HandMetal,
   'log-theater': Theater,
   'picker-maker': SwatchBook,
+  'talk-sprite': Speech,
   'mini-room': House,
   'voxel-walker': PersonStanding,
 };

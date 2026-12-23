@@ -2100,6 +2100,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://meiker.io/',
     },
   },
+  {
+    id: 'talk-sprite',
+    name: '說話立繪',
+    group: 'G4',
+    status: 'live',
+    inspiration: {
+      name: 'veadotube mini',
+      url: 'https://olmewe.itch.io/veadotube-mini',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

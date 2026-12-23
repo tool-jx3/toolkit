@@ -29,6 +29,7 @@ export function PlayerHtmlButton({
   note,
   disabled,
   testId,
+  label,
 }: {
   /** 用 useCallback 記住 */
   build: () => Promise<InteractiveHtml>;
@@ -36,6 +37,8 @@ export function PlayerHtmlButton({
   note: string;
   disabled?: boolean;
   testId?: string;
+  /** 按鈕與對話框的字（預設「玩家的 HTML」；2026-12-24 說話立繪「OBS 用的 HTML」） */
+  label?: string;
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -49,12 +52,12 @@ export function PlayerHtmlButton({
         onClick={() => setOpen(true)}
         data-testid={testId}
       >
-        玩家的 HTML
+        {label ?? '玩家的 HTML'}
       </Button>
       <InteractiveHtmlDialog
         open={open}
         onOpenChange={setOpen}
-        strings={{ ...STRINGS, note }}
+        strings={{ ...STRINGS, ...(label ? { title: label } : {}), note }}
         build={build}
         fileName={fileName}
         returnFocus={trigger.current}

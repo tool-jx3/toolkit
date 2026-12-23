@@ -135,7 +135,8 @@
 [一幕。](https://sazano123.com/blog/89071.html) 與
 [johnpolacek](https://github.com/johnpolacek) 與
 [loktar00](https://github.com/loktar00) 與
-[Meiker](https://meiker.io/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[Meiker](https://meiker.io/) 與
+[veadotube mini](https://olmewe.itch.io/veadotube-mini) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -432,6 +433,7 @@
 | `mini-room` | 微縮房間 | [johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)（MIT；參考「面向鏡頭的兩面牆收掉、轉動時自動換邊」「牆和地板露出切面、下面墊一塊底座」的做法與酒館、墓穴、鍊金室三間示範的擺設；改成整面牆升降，家具、花紋、燈光與範本都自己寫） | —（新收錄，沒有舊版） |
 | `voxel-walker` | 會轉身的像素小人 | [loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)（MIT；參考「把每個部位切成一片一片疊起來轉」「腳踩在地上、照走過的距離決定步伐、兩節骨頭算膝蓋」的做法；改成一顆一顆方塊投影並比較前後，角色的零件、動作、範本都自己寫） | —（新收錄，沒有舊版） |
 | `picker-maker` | 捏角色網頁 | [Meiker](https://meiker.io/)（只參考「分圖層的 PSD 變成換裝遊戲」這個想法，沒有讀它的程式，也沒有使用任何製作器裡的圖與文字；介面、規則與範例的零件都是本站自己做的） | —（新收錄，沒有舊版） |
+| `talk-sprite` | 說話立繪 | [veadotube mini](https://olmewe.itch.io/veadotube-mini)（只參考「用幾張圖就能跟著聲音說話」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；規則、動作、嘴巴的樣子都是本站自己做的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -831,6 +833,8 @@
 - 沒有標示授權、只參考功能的：`graffiti-wall`、`glyph-anime`、`chara-theater`、`log-theater`；`hand-prop` 的原作是商品，也只參考用法。程式、畫法、文字、範例角色與台本都是本站自己做的，沒有收進任何原作的圖。
 
 `picker-maker`（捏角色網頁，2026-12-24，使用者貼了兩則介紹捏角色網站的貼文後想到的）：只參考 [Meiker](https://meiker.io/) 的製作器「上傳分圖層的 PSD」這個做法，沒有讀它的程式，也沒有使用 Meiker、Picrew 或其他網站上任何人的圖與文字。範例的零件是本站 Q 版貼圖的零件（`web/src/core/chibi`，自己畫的向量圖）。
+
+`talk-sprite`（說話立繪，2026-12-24，同一次想到的第二個）：只參考 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 這類軟體「用幾張圖跟著聲音說話」的做法，沒有讀它的程式，也沒有使用它的圖與文字。接 OBS 的部分照 [obs-websocket](https://github.com/obsproject/obs-websocket)（GPL-2.0）公開的通訊協定文件自己寫，沒有使用它的程式。內建人物是本站 Q 版貼圖的零件。
 
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 
