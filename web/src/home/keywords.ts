@@ -236,6 +236,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '背景 風景 山 森林 城市 海 天空 夜景 夕陽 免費素材 ccfolia 背景圖 landscape 場景',
   'footprint-trail': '腳印 足跡 追蹤 腳步 鞋印 獸爪 蹄印 血腳印 拖行 雪地 沙地 地圖 線索',
   'item-card': '道具卡 裝備卡 法術卡 怪物卡 卡片 物品 武器 魔法 數值 列印 item card spell',
+  'collage-set':
+    '맵시트 맵세팅 地圖組 場景組 場景設定 房間 裝飾 拼貼 collage 美編 排版 黑白 和風 霓虹 賽博龐克 hud 哥德 蕾絲 深海 占星 團務卡 立繪框 角色框 判定 大成功 大失敗 切入 cutin 前景 背景 下雪 煙霧 素材 ココフォリア',
   'title-screen': '標題 開始畫面 主選單 存檔 讀檔 結局 end game over 遊戲 rpg galgame 黑畫面 片尾',
   divination: '擲筊 博杯 易經 卜卦 占卜 算命 廟 神明 符文 盧恩 rune 銅錢 籤 聖筊',
   'time-poll': '約時間 投票 時間調查 調整 日程 行程 喬時間 when2meet 調整さん 開團 跑團時間',

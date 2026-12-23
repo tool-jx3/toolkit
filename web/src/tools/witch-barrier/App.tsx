@@ -1,10 +1,16 @@
 /** 魔女結界：剪紙拼貼的異空間，一格一格抖。規格：docs/refactor/specs/witch-barrier.md */
 import { Hand } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { type ArtKind, artGroups } from '@/core/artlib/gallery';
+import { parsePlate } from '@/core/artlib/photo';
+import { loadArt, useArts } from '@/core/artlib/sources';
 import { downloadBlob, safeFileName, zipFiles } from '@/core/files';
 import { canvasToBlob, makeCanvas } from '@/core/image';
 import { createRandom, mix, polygon, shuffled, smooth } from '@/core/vector/kit';
+import { PROP_GROUPS } from '@/core/vector/papercutCatalog';
+import type { PropId } from '@/core/vector/papercuts';
 import { Button, Notice, Section, Segmented, Tabs, useToast } from '@/ui';
+import { ArtGallery } from '@/ui/ArtGallery';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
 import {
@@ -16,7 +22,9 @@ import {
 import { ThumbToggles } from '@/ui/ThumbToggles';
 import type { Playback } from '@/ui/usePlayback';
 import { ArrangeBar, ArrangeLayer } from './Arrange';
+import { ALL_PIECES, artOf, type PieceId, pieceOfArt } from './arts';
 import { barrierClip, DOODLES, paper } from './draw';
+import { artsIn } from './layout';
 import {
   DOODLE_IDS,
   type DoodleId,
@@ -34,7 +42,7 @@ import {
   viewOf,
 } from './model';
 import { usePropDraw } from './PropPalette';
-import { PROP_GROUPS, themeProps } from './props';
+import { themeProps } from './props';
 import {
   COLOR_LABEL,
   DOODLE_LABEL,
@@ -153,11 +161,60 @@ const THUMB = 96;
 /** 有就拿掉、沒有就加上（照 all 的順序放） */
 const toggled = <V extends string>(list: readonly V[], v: V, all: readonly V[]): V[] =>
   all.filter((x) => (x === v ? !list.includes(v) : list.includes(x)));
-const ALL_PROPS = PROP_GROUPS.flatMap((g) => g.items.map((q) => q.id));
 type Ctx2D = CanvasRenderingContext2D;
 
-function PropGroups() {
+/** 素材庫的館藏圖與景：和剪紙一樣可以挑好幾種 */
+const ART_KINDS: readonly [ArtKind, string][] = [
+  ['item', '館藏物品'],
+  ['photo', '老照片與景'],
+];
+/** 同一種景不管第幾種長相，都算同一格 */
+const plain = (id: PieceId): PieceId => {
+  const p = parsePlate(id);
+  return p ? `plate:${p.id}:1` : id;
+};
+function ArtGroups() {
   const props = useLayer((l) => l.props);
+  return ART_KINDS.map(([kind, title]) => {
+    const ids = artGroups(kind).flatMap((g) => g.items.map((q) => pieceOfArt(q.art)));
+    const on = ids.filter((id) => props.includes(id)).length;
+    return (
+      <Section
+        key={kind}
+        title={title}
+        persistKey={`barrier:arts:${kind}`}
+        defaultOpen={false}
+        summary={on ? `挑了 ${on} 種` : `${ids.length} 種`}
+      >
+        <ArtGallery
+          kind={kind}
+          now={props.map(artOf).filter((v) => v !== null)}
+          onPick={(art) =>
+            editLayer((d) => {
+              d.props = toggled(d.props, plain(pieceOfArt(art)), ALL_PIECES);
+            })
+          }
+        />
+        <Button
+          size="sm"
+          onClick={() =>
+            editLayer((d) => {
+              d.props = ALL_PIECES.filter((id) =>
+                (ids as PieceId[]).includes(id) ? on < ids.length : d.props.includes(id),
+              );
+            })
+          }
+        >
+          {on < ids.length ? '這一類全部選' : '這一類全部不選'}
+        </Button>
+      </Section>
+    );
+  });
+}
+const isProp = (id: PieceId): id is PropId => artOf(id) === null;
+function PropGroups() {
+  const chosen = useLayer((l) => l.props);
+  const props = useMemo(() => chosen.filter(isProp), [chosen]);
   const draw = usePropDraw(THUMB);
   return (
     <>
@@ -177,7 +234,7 @@ function PropGroups() {
               values={props}
               onToggle={(id) =>
                 editLayer((d) => {
-                  d.props = toggled(d.props, id, ALL_PROPS);
+                  d.props = toggled(d.props, id, ALL_PIECES);
                 })
               }
               draw={draw}
@@ -188,8 +245,8 @@ function PropGroups() {
               size="sm"
               onClick={() =>
                 editLayer((d) => {
-                  d.props = ALL_PROPS.filter((id) =>
-                    ids.includes(id) ? on < ids.length : d.props.includes(id),
+                  d.props = ALL_PIECES.filter((id) =>
+                    (ids as PieceId[]).includes(id) ? on < ids.length : d.props.includes(id),
                   );
                 })
               }
@@ -268,7 +325,7 @@ function PickTab() {
             set={(d, v) => {
               const l = d[d.layer];
               l.source = v;
-              if (v === 'pick' && !l.props.length) l.props = themeProps(d.theme);
+              if (v === 'pick' && !l.props.length) l.props = themeProps(d.theme, l.mix);
             }}
             options={[
               { value: 'theme', label: '主題的' },
@@ -278,6 +335,13 @@ function PickTab() {
         ) : (
           <ManualNote count={manual} />
         )}
+        {manual === null && source === 'theme' ? (
+          <F.Switch
+            label="混進老照片與館藏物品"
+            hint="真的雕像、面具、鐘錶與風景，換成這個主題的顏色。"
+            {...ofLayer('mix')}
+          />
+        ) : null}
         {picking ? (
           <>
             <p className="text-sm text-muted" data-testid="barrier-count">
@@ -287,7 +351,8 @@ function PickTab() {
               <Button
                 onClick={() =>
                   tool.edit((d) => {
-                    d[d.layer].props = themeProps(d.theme);
+                    const l = d[d.layer];
+                    l.props = themeProps(d.theme, l.mix);
                   })
                 }
               >
@@ -298,8 +363,8 @@ function PickTab() {
                 onClick={() =>
                   editLayer((d) => {
                     d.seed = (d.seed % 99999) + 1;
-                    const got = shuffled(ALL_PROPS, createRandom(`pick-${d.seed}`)).slice(0, 14);
-                    d.props = ALL_PROPS.filter((id) => got.includes(id));
+                    const got = shuffled(ALL_PIECES, createRandom(`pick-${d.seed}`)).slice(0, 14);
+                    d.props = ALL_PIECES.filter((id) => got.includes(id));
                   })
                 }
               >
@@ -319,6 +384,7 @@ function PickTab() {
           </>
         ) : null}
       </Section>
+      {picking ? <ArtGroups /> : null}
       {picking ? <PropGroups /> : null}
       {layer === 'back' ? (
         <Section title="花紋紙" persistKey="barrier:papers" summary={`${papers.length} 種`}>
@@ -410,6 +476,7 @@ function LayerZip({ playback, name }: { playback: Playback; name: string }) {
     setBusy(true);
     try {
       const entries = [];
+      await Promise.all(artsIn(tool.now()).map(loadArt));
       for (const v of LAYERS) {
         const clip = barrierClip(tool.now(), v);
         const canvas = makeCanvas(clip.width, clip.height);
@@ -448,7 +515,16 @@ function LayerZip({ playback, name }: { playback: Playback; name: string }) {
     </Button>
   );
 }
-function OutputTab({ clip, playback }: { clip: PictureClip; playback: Playback }) {
+function OutputTab({
+  clip,
+  playback,
+  pending,
+}: {
+  clip: PictureClip;
+  playback: Playback;
+  /** 還沒下載好的館藏圖有幾張 */
+  pending: number;
+}) {
   const theme = tool.use((d) => d.theme);
   const rate = tool.use((d) => d.rate);
   const view = tool.use(viewOf);
@@ -460,14 +536,18 @@ function OutputTab({ clip, playback }: { clip: PictureClip; playback: Playback }
         <p className="m-0 text-sm text-muted">{S.layerNote[view]}</p>
         <LayerZip playback={playback} name={name} />
       </Section>
-      <PictureMotionExport
-        clip={clip}
-        name={`${name}-${VIEW_LABEL[view]}`}
-        playback={playback}
-        format="webp"
-        fps={rate}
-        fpsOptions={[rate]}
-      />
+      {pending ? (
+        <p className="m-0 text-sm text-muted">還有 {pending} 張圖在準備，好了就可以匯出…</p>
+      ) : (
+        <PictureMotionExport
+          clip={clip}
+          name={`${name}-${VIEW_LABEL[view]}`}
+          playback={playback}
+          format="webp"
+          fps={rate}
+          fpsOptions={[rate]}
+        />
+      )}
     </div>
   );
 }
@@ -475,9 +555,15 @@ export function App() {
   const d = useDeferredValue(tool.use((v) => v));
   const [arranging, setArranging] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
-  const clip = useMemo(() => barrierClip(d), [d]);
+  const arts = useArts(useMemo(() => artsIn(d), [d]));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 館藏圖下載好一張就重畫一次
+  const clip = useMemo(() => barrierClip(d), [d, arts.tick]);
   /* 擺剪紙的時候停住不抖，框才對得準 */
-  const still = useMemo(() => (arranging ? barrierClip(d, undefined, true) : null), [d, arranging]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 同上
+  const still = useMemo(
+    () => (arranging ? barrierClip(d, undefined, true) : null),
+    [d, arranging, arts.tick],
+  );
   const playback = useClipPlayback(clip);
   return (
     <DocToolShell
@@ -494,7 +580,7 @@ export function App() {
             {
               value: 'output',
               label: '匯出',
-              content: <OutputTab clip={clip} playback={playback} />,
+              content: <OutputTab clip={clip} playback={playback} pending={arts.pending} />,
             },
           ]}
         />
@@ -528,6 +614,20 @@ export function App() {
           >
             {arranging ? <ArrangeLayer selected={selected} onSelect={setSelected} /> : null}
           </PictureMotionStage>
+          {arts.failed ? (
+            <Notice
+              tone="warning"
+              action={
+                <Button size="sm" onClick={() => location.reload()}>
+                  重新整理
+                </Button>
+              }
+            >
+              有館藏的圖沒有下載成功，請檢查網路。
+            </Notice>
+          ) : arts.pending ? (
+            <p className="m-0 text-sm text-muted">還有 {arts.pending} 張圖在準備…</p>
+          ) : null}
           {arranging ? <ArrangeBar selected={selected} onSelect={setSelected} /> : null}
         </div>
       }

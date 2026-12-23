@@ -2,7 +2,9 @@
  * 結界：剪紙拼貼，一格一格抖（定格動畫）。每張剪紙先畫成帶紙邊與影子的貼紙，每一格只換位置與角度。背景、前景各畫一層（`layerPainter`）。
  * 同一格重複要的時候用上一次畫好的，不重畫。
  */
-import { makeCanvas } from '@/core/image';
+import { tintPixels } from '@/core/artlib/make';
+import { peekArt } from '@/core/artlib/sources';
+import { imageSize, makeCanvas } from '@/core/image';
 import { drawPicture } from '@/core/vector';
 import { charmPath } from '@/core/vector/charms';
 import {
@@ -19,6 +21,7 @@ import {
 import { type Ink, type PropId, propShapes } from '@/core/vector/papercuts';
 import { witchGlyph } from '@/core/vector/witchGlyphs';
 import type { PictureClip } from '@/ui/PictureMotion';
+import { type ArtPiece, artOf, isPhoto, type PieceId } from './arts';
 import { arrange, canvasSize } from './layout';
 import {
   type BarrierDoc,
@@ -29,6 +32,7 @@ import {
   type View,
   viewOf,
 } from './model';
+import { firstPlace } from './props';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Layer = HTMLCanvasElement | OffscreenCanvas;
@@ -41,11 +45,48 @@ const layer = (w: number, h: number, paint: (ctx: Ctx) => void): Layer => {
   return c;
 };
 
+/** 館藏圖：只剩兩個顏色，跟著主題；照片加白邊，像剪下來的相片 */
+function paintArt(
+  c: Ctx,
+  id: ArtPiece,
+  full: number,
+  size: number,
+  dark: string,
+  bright: string,
+  edge: string,
+): void {
+  const img = peekArt(artOf(id)!);
+  if (!img) return;
+  const s = imageSize(img);
+  const k = size / Math.max(s.width, s.height);
+  const [w, h] = [Math.max(1, Math.round(s.width * k)), Math.max(1, Math.round(s.height * k))];
+  const art = layer(w, h, (g) => {
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img as CanvasImageSource, 0, 0, w, h);
+    const data = g.getImageData(0, 0, w, h);
+    tintPixels(data.data, dark, bright, false);
+    g.putImageData(data, 0, 0);
+  });
+  const x = (full - w) / 2;
+  /* 站著的貼齊框的下緣，寬寬的景才不會浮在半空中 */
+  const y = firstPlace(id) === 'stand' ? (full + size) / 2 - h : (full - h) / 2;
+  if (isPhoto(id)) {
+    const m = size * 0.03;
+    c.fillStyle = edge;
+    c.fillRect(x - m, y - m, w + m * 2, h + m * 2);
+  }
+  c.drawImage(art as CanvasImageSource, x, y);
+}
+
 /** 一張貼紙：剪紙＋紙邊＋影子（正方形，中心在圖的中間） */
-function sticker(id: PropId, size: number, ink: Ink, edge: string): Layer {
+function sticker(id: PieceId, size: number, ink: Ink, edge: string, bright: string): Layer {
   const e = Math.max(1.5, size * 0.035);
   const full = size * 1.12 + e * 4;
-  const plain = layer(full, full, (c) =>
+  const plain = layer(full, full, (c) => {
+    if (artOf(id)) {
+      paintArt(c, id as ArtPiece, full, size, ink.k, bright, edge);
+      return;
+    }
     drawPicture(
       c,
       {
@@ -57,13 +98,13 @@ function sticker(id: PropId, size: number, ink: Ink, edge: string): Layer {
             x: full / 2,
             y: full / 2,
             scale: size / 100,
-            items: propShapes(id, ink),
+            items: propShapes(id as PropId, ink),
           },
         ],
       },
       1,
-    ),
-  );
+    );
+  });
   const tint = (color: string) =>
     layer(full, full, (c) => {
       c.drawImage(plain, 0, 0);
@@ -368,12 +409,23 @@ export const DOODLES: Record<DoodleId, { soft: boolean; pts: (r: Random) => Pt[]
 const HOT_MAX = 120;
 let hot = new Map<string, Layer>();
 let cold = new Map<string, Layer>();
-function artOf(id: PropId, px: number, ink: Ink, edge: string): { art: Layer; size: number } {
+function stickerOf(
+  id: PieceId,
+  px: number,
+  ink: Ink,
+  edge: string,
+  bright: string,
+): { art: Layer; size: number } {
   /* 每 16 px 一種大小，其餘用縮放的（0.01：四捨五入過的位置算回來不要多跳一級） */
   const size = Math.max(24, Math.ceil(px / 16 - 0.01) * 16);
-  const key = [id, size, edge, ink.a, ink.b, ink.c, ink.p, ink.k].join();
+  const key = [id, size, edge, ink.a, ink.b, ink.c, ink.p, ink.k, bright].join();
   let art = hot.get(key) ?? cold.get(key);
-  if (!art) art = sticker(id, size, ink, edge);
+  if (!art) {
+    art = sticker(id, size, ink, edge, bright);
+    /* 館藏圖還沒下載好：先空著，不要記住 */
+    const pic = artOf(id);
+    if (pic && !peekArt(pic)) return { art, size };
+  }
   if (hot.size > HOT_MAX) {
     cold = hot;
     hot = new Map();
@@ -708,7 +760,10 @@ function layerPainter(d: BarrierDoc, which: LayerId): (g: Ctx, f: number) => voi
   const inks: Ink[] = [ink, { ...ink, a: b, b: c, c: a }, { ...ink, a: c, b: a, c: b }];
   const pieces = (L.pieces ?? arrange(d, which).pieces).map((p) => {
     const size = (p.size / 100) * M;
-    const { art, size: made } = artOf(p.id, size, inks[p.tone]!, p.dark ? dark : white);
+    const tone = inks[p.tone]!;
+    /* 館藏圖亮的地方：三種配色是紙的白色、淡淡的主色、淡淡的點綴 */
+    const bright = p.tone ? mix(tone.a, white, 0.38) : white;
+    const { art, size: made } = stickerOf(p.id, size, tone, p.dark ? dark : white, bright);
     return {
       art,
       half: (art.width * size) / made / 2,

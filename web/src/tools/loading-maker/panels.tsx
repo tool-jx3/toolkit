@@ -116,6 +116,8 @@ function CharacterSource() {
   return (
     <Section title={S.character.sectionImage} persistKey="loading-maker:char-image">
       <FileDrop
+        library="item"
+        libraryMultiple={false}
         aria-label={S.character.sectionImage}
         label={S.character.dropLabel}
         buttonLabel={S.character.dropButton}

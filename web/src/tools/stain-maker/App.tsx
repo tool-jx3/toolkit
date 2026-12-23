@@ -109,6 +109,7 @@ function StainTab({ stain, setId }: { stain: Stain; setId: (id: string) => void 
       <Section title="蓋在圖上" persistKey="stain-maker:over">
         <Field label="自己的圖" hint="不放就蓋在一張筆記紙上。">
           <DocImage
+            library="photo"
             assets={assets}
             value={image}
             maxSide={2400}
