@@ -58,6 +58,42 @@ test('12 種動作都畫得出來；換圖案、自己打字、方向、換排�
   expect(errors).toEqual([]);
 });
 
+test('普普、軟煙、液體：每一種都畫得出來，混入圖案、方向、影子、光暈', async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors = await openTool(page, 'anime-fx');
+  await stopAt(page, 0.35);
+  const kinds = page.getByRole('radiogroup', { name: '動作', exact: true }).getByRole('radio');
+  for (const [group, n] of [
+    ['軟煙', 4],
+    ['液體', 5],
+    ['普普', 8],
+  ] as const) {
+    await changes(page, () => pick(page, '種類', group));
+    await expect(kinds).toHaveCount(n);
+    await expect(kinds.first()).toBeChecked();
+    for (let i = 1; i < n; i++) {
+      await changes(page, () => kinds.nth(i).click());
+      await expect.poll(() => painted(page)).toBeGreaterThan(0.001);
+    }
+  }
+  /* 圖案用不到就不顯示，混入時才出現 */
+  await expect(page.getByRole('radiogroup', { name: '圖案', exact: true })).toHaveCount(0);
+  await pick(page, '動作', '長條劃過');
+  await changes(page, () => setNumber(page, '方向', 60));
+  await changes(page, () => page.getByRole('switch', { name: '混入圖案' }).click());
+  await changes(page, () => pick(page, '圖案', '星星'));
+  await tab(page, '樣子');
+  const plain = await painted(page);
+  await changes(page, () => page.getByRole('switch', { name: '影子' }).click());
+  const shaded = await painted(page);
+  expect(shaded).toBeGreaterThan(plain);
+  await changes(page, () => setNumber(page, '影子的距離', 300));
+  await changes(page, () => page.getByRole('switch', { name: '光暈' }).click());
+  expect(await painted(page)).toBeGreaterThan(shaded);
+  await changes(page, () => setNumber(page, '光暈的大小', 300));
+  expect(errors).toEqual([]);
+});
+
 test('小圖的底色沒有被挖掉（特效畫在自己的一層）', async ({ page }) => {
   await openTool(page, 'anime-fx');
   const holes = await page
@@ -96,6 +132,16 @@ test('情境、配色、加減顏色、亮點、描邊、份量', async ({ page 
   await changes(page, () => page.getByRole('button', { name: /蝙蝠四散/ }).click());
   await expect(page.getByRole('radio', { name: '蝙蝠', exact: true })).toBeChecked();
   await page.getByRole('button', { name: '復原' }).first().click();
+  await expect(page.getByRole('radio', { name: '愛心', exact: true })).toBeChecked();
+  /* 情境跟著種類換 */
+  await expect(page.getByRole('button', { name: /魔力漩渦/ })).toHaveCount(0);
+  await pick(page, '種類', '液體');
+  await nextStep(page);
+  await changes(page, () => page.getByRole('button', { name: /魔力漩渦/ }).click());
+  await expect(page.getByRole('radio', { name: '液體漩渦', exact: true })).toBeChecked();
+  await page.getByRole('button', { name: '復原' }).first().click();
+  await expect(page.getByRole('radio', { name: '水花濺起', exact: true })).toBeChecked();
+  await pick(page, '種類', '圖案');
   await expect(page.getByRole('radio', { name: '愛心', exact: true })).toBeChecked();
   await tab(page, '樣子');
   await changes(page, () => button(page, '彩色').click());
