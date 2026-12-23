@@ -234,7 +234,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'magic-gem': '魔法少女 靈魂寶石 胸針 變身器 污濁 理智 san 差分 gem 小圓 契約',
   'magical-girl':
     '角色產生 隨機 人設 契約 必殺技 隊伍 光之美少女 小圓 magical girl generator 吉祥物',
-  'witch-barrier': '魔法少女 小圓 迷宮 剪貼 詭異 場景 collage labyrinth 夢境 恐怖 背景圖',
+  'witch-barrier':
+    '魔法少女 小圓 迷宮 剪貼 詭異 場景 collage labyrinth 夢境 恐怖 背景圖 前景圖 圖層 拖曳',
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
   finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
@@ -252,4 +253,16 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'branch-map':
     '鏡牢 鏡像地牢 邊獄巴士 limbus roguelike 肉鴿 殺戮尖塔 slay the spire 節點 路線 地城 迷宮',
   'limbus-sheet': '邊獄巴士 limbus trpg 人格 ego 角色卡 角色紙 戰術 罪人 ココフォリア 棋子',
+  'gacha-pull':
+    '抽卡 轉蛋 扭蛋 gacha 十連 單抽 保底 機率 卡池 邊獄巴士 limbus 提取 ガチャ 福袋 抽獎',
+  'event-choice':
+    '選項 分支 事件 選擇 檢定 文字冒險 遊戲書 互動小說 cyoa 邊獄巴士 limbus 異想體 遭遇 選択肢 イベント',
+  'work-shift':
+    '腦葉公司 lobotomy 異想體 幻想體 邊獄巴士 limbus scp 收容 工作 暴走 熔毀 能源 管理 怪物 計數器',
+  'combat-page':
+    '廢墟圖書館 library of ruina 邊獄巴士 limbus 骰子 拼點 clash 卡片 戰鬥書頁 斬擊 突刺 打擊 防禦 迴避 混亂 勝率',
+  'status-stacks':
+    '燒傷 流血 破裂 沉淪 震顫 呼吸法 充能 中毒 dot buff debuff 層數 疊層 異常狀態 邊獄巴士 limbus 圖示 狀態異常 バフ デバフ',
+  'skill-chain':
+    '共鳴 罪孽 七罪 憤怒 色慾 怠惰 暴食 憂鬱 傲慢 嫉妒 ego 資源 技能 牌堆 抽牌 邊獄巴士 limbus 大招 隊伍 resonance',
 };

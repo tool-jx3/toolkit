@@ -15,6 +15,7 @@ import { ccfoliaGem, faceLabel } from '@/tools/magic-gem/strings';
 import * as girlArt from '@/tools/magical-girl/art';
 import * as girl from '@/tools/magical-girl/model';
 import { ccfoliaGirl, girlText, teamText } from '@/tools/magical-girl/strings';
+import { arrange, newPiece, piecesOf } from '@/tools/witch-barrier/layout';
 import * as barrier from '@/tools/witch-barrier/model';
 import { PROP_GROUPS, placed, THEME_PROPS } from '@/tools/witch-barrier/props';
 import * as witchArt from '@/tools/witch-file/art';
@@ -308,10 +309,51 @@ describe('witch-barrier 的主題', () => {
   });
   it('存檔裡認不得的元素丟掉；花紋紙不會變成空的；舊的存檔用全部的花紋', () => {
     const d = barrier.normalize({ props: ['tent', 'x', 'eye', 'eye'], papers: ['x'], doodles: [] });
-    expect(d.props).toEqual(['eye', 'tent']);
+    expect(d.back.props).toEqual(['eye', 'tent']);
     expect(d.papers).toEqual([...barrier.PAPERS]);
-    expect(d.doodles).toEqual([]);
-    expect(barrier.normalize({ theme: 'clock' }).source).toBe('theme');
+    expect(d.back.doodles).toEqual([]);
+    expect(barrier.normalize({ theme: 'clock' }).back.source).toBe('theme');
+  });
+  it('只有一層時的存檔：整張背景放到背景層，前景框放到前景層', () => {
+    const old = { theme: 'clock', amount: 80, seed: 7, runes: 'TICK' };
+    const scene = barrier.normalize({ ...old, layer: 'scene' });
+    expect([scene.layer, scene.back.amount, scene.back.seed]).toEqual(['back', 80, 7]);
+    expect(scene.front).toEqual(barrier.initialDoc().front);
+    const frame = barrier.normalize({ ...old, layer: 'frame' });
+    expect([frame.layer, frame.front.amount, frame.front.runes]).toEqual(['front', 80, 'TICK']);
+  });
+  it('自動排的剪紙：每種主題、空間、尺寸都排得出來，整理成自己擺的之後位置一樣', () => {
+    for (const theme of barrier.THEMES)
+      for (const canvas of barrier.SIZES)
+        for (const which of barrier.LAYERS) {
+          const d = { ...barrier.initialDoc(), theme, canvas };
+          const auto = arrange(d, which).pieces;
+          const fixed = piecesOf(d, which);
+          expect(fixed.length).toBe(auto.length);
+          expect(fixed.length).toBeGreaterThan(8);
+          fixed.forEach((p, i) => {
+            expect(Math.abs(p.x - auto[i]!.x)).toBeLessThan(0.01);
+            expect(Math.abs(p.size - auto[i]!.size)).toBeLessThan(0.01);
+          });
+          /* 飄著的不蓋到中間 */
+          for (const p of fixed)
+            if (p.id === 'eye' && !p.hang)
+              expect(Math.hypot(p.x - 50, p.y - 50)).toBeGreaterThan(15);
+        }
+  });
+  it('自己擺的：換主題、換排法都不動；認不得的、超出範圍的整理好', () => {
+    const d = barrier.initialDoc();
+    d.back.pieces = [newPiece('eye'), newPiece('chandelier')];
+    d.theme = 'space';
+    d.back.seed = 9;
+    expect(piecesOf(d, 'back')).toEqual(d.back.pieces);
+    expect(d.back.pieces[1]!.hang).toBe(true);
+    const bad = barrier.normalize({
+      back: { pieces: [{ id: 'nope' }, { id: 'eye', x: 999, size: -1, turn: 270 }, 3] },
+    });
+    expect(bad.back.pieces).toHaveLength(1);
+    expect(bad.back.pieces![0]).toMatchObject({ x: 130, size: 2, turn: -90 });
+    expect(barrier.normalize({ back: { pieces: [] } }).back.pieces).toEqual([]);
   });
 });
 

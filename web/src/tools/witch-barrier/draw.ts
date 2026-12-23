@@ -1,5 +1,5 @@
 /**
- * 結界：剪紙拼貼，一格一格抖（定格動畫）。每張剪紙先畫成帶紙邊與影子的貼紙，每一格只換位置與角度。
+ * 結界：剪紙拼貼，一格一格抖（定格動畫）。每張剪紙先畫成帶紙邊與影子的貼紙，每一格只換位置與角度。背景、前景各畫一層（`layerPainter`）。
  * 同一格重複要的時候用上一次畫好的，不重畫。
  */
 import { makeCanvas } from '@/core/image';
@@ -19,8 +19,16 @@ import {
 import { type Ink, type PropId, propShapes } from '@/core/vector/papercuts';
 import { witchGlyph } from '@/core/vector/witchGlyphs';
 import type { PictureClip } from '@/ui/PictureMotion';
-import type { BarrierDoc, DoodleId, Paper } from './model';
-import { placed, THEME_PROPS } from './props';
+import { arrange, canvasSize } from './layout';
+import {
+  type BarrierDoc,
+  type DoodleId,
+  LAYERS,
+  type LayerId,
+  type Paper,
+  type View,
+  viewOf,
+} from './model';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Layer = HTMLCanvasElement | OffscreenCanvas;
@@ -356,111 +364,60 @@ export const DOODLES: Record<DoodleId, { soft: boolean; pts: (r: Random) => Pt[]
   },
 };
 
-export function barrierClip(d: BarrierDoc): PictureClip {
-  const [W, H] = d.canvas.split('x').map(Number) as [number, number];
-  const M = Math.min(W, H);
+/* ---------- 剪紙的貼紙：拖曳時每一步都要重畫，畫過的留著 ---------- */
+const HOT_MAX = 120;
+let hot = new Map<string, Layer>();
+let cold = new Map<string, Layer>();
+function artOf(id: PropId, px: number, ink: Ink, edge: string): { art: Layer; size: number } {
+  /* 每 16 px 一種大小，其餘用縮放的（0.01：四捨五入過的位置算回來不要多跳一級） */
+  const size = Math.max(24, Math.ceil(px / 16 - 0.01) * 16);
+  const key = [id, size, edge, ink.a, ink.b, ink.c, ink.p, ink.k].join();
+  let art = hot.get(key) ?? cold.get(key);
+  if (!art) art = sticker(id, size, ink, edge);
+  if (hot.size > HOT_MAX) {
+    cold = hot;
+    hot = new Map();
+  }
+  hot.set(key, art);
+  return { art, size };
+}
+
+/** 一層裡剪紙以外的東西：剪紙底下的（紙、變暗、紙條）與剪紙上面的（塗鴉、紙的顆粒） */
+interface Scenery {
+  under: (f: number) => Layer;
+  over: (g: Ctx, f: number) => void;
+  j: (k: number, n: number) => number;
+}
+const sceneries = new Map<string, Scenery>();
+/** 只動剪紙時不重畫背景：內容一樣就用上次的（最多留 4 份） */
+function sceneryOf(d: BarrierDoc, which: LayerId): Scenery {
+  const L = { ...d[which], pieces: null };
+  const { colors, canvas, boil, rate, seconds, theme } = d;
+  const own = which === 'back' ? [d.layout, d.papers, d.gloom] : [];
+  const key = JSON.stringify([which, L, colors, canvas, boil, rate, seconds, theme, own]);
+  const got = sceneries.get(key) ?? makeScenery(d, which);
+  sceneries.delete(key);
+  sceneries.set(key, got);
+  for (const old of sceneries.keys()) {
+    if (sceneries.size <= 4) break;
+    sceneries.delete(old);
+  }
+  return got;
+}
+function makeScenery(d: BarrierDoc, which: LayerId): Scenery {
+  const L = d[which];
+  const { W, H, M, clear, far, center, r } = arrange(d, which);
+  const [cx, cy] = center;
   const px = M / 1080;
   const [base, a, b, c, dark] = d.colors;
   const white = mix(base, '#ffffff', 0.82);
-  const ink: Ink = { a, b, c, p: white, k: dark };
-  const scene = d.layer === 'scene';
+  const scene = which === 'back';
   const frames = d.boil ? d.rate * d.seconds : 1;
   const wob = d.boil / 100;
-  const r = createRandom(`barrier-${d.theme}-${d.layout}-${d.seed}`);
-  const [cx, cy] = [
-    W * r.range(0.45, 0.55),
-    H * (d.layout === 'stage' ? 0.42 : r.range(0.42, 0.52)),
-  ];
-  const clear = scene ? d.clear / 100 : 0.52 + (d.clear / 100) * 0.42;
-  const far = (x: number, y: number) => Math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2));
-  const set = d.source === 'theme' ? THEME_PROPS[d.theme] : placed(d.props);
   /* 每一格各自的晃動，所有東西共用一份亂數表 */
-  const shake = createRandom(`boil-${d.seed}`);
+  const shake = createRandom(`boil-${L.seed}`);
   const jig = Array.from({ length: frames * 97 }, () => shake.signed());
   const j = (k: number, n: number) => jig[(k * 97 + n * 31) % jig.length]! * wob;
-
-  /* ---- 剪紙 ---- */
-  interface Piece {
-    art: Layer;
-    x: number;
-    y: number;
-    turn: number;
-    flip: number;
-    size: number;
-    /** 吊線的長度；0＝沒有 */
-    hang: number;
-    spin: number;
-  }
-  const inks: Ink[] = [ink, { ...ink, a: b, b: c, c: a }, { ...ink, a: c, b: a, c: b }];
-  const cache = new Map<string, Layer>();
-  const art = (id: PropId, size: number): Layer => {
-    const s = Math.max(24, Math.round(size / 16) * 16);
-    const tone = r.int(0, 2);
-    const edge = r.next() < 0.2 ? dark : white;
-    const key = `${id}-${s}-${tone}-${edge}`;
-    let got = cache.get(key);
-    if (!got) {
-      got = sticker(id, s, inks[tone]!, edge);
-      cache.set(key, got);
-    }
-    return got;
-  };
-  const pieces: Piece[] = [];
-  const amount = d.amount / 100;
-  const k = (d.size / 100) * M;
-  const deal = (ids: readonly PropId[]) => {
-    let bag: PropId[] = [];
-    return () => {
-      if (!bag.length) bag = shuffled(ids, r);
-      return bag.pop()!;
-    };
-  };
-  const put = (id: PropId, x: number, y: number, size: number, more: Partial<Piece> = {}) =>
-    pieces.push({
-      art: art(id, size),
-      x,
-      y,
-      size,
-      turn: r.signed() * 0.35,
-      flip: r.next() < 0.5 ? -1 : 1,
-      hang: 0,
-      spin: /gear/.test(id) ? r.pick([-1, 1]) : 0,
-      ...more,
-    });
-  /* 自己挑但一個都沒挑：不放剪紙 */
-  const some = set.float.length > 0;
-  const floats = deal(set.float);
-  const taken: [number, number, number][] = [];
-  for (let i = 0, tries = 0; some && i < Math.round(30 * amount) && tries < 1500; tries++) {
-    const [x, y] = [r.range(-0.02, 1.02) * W, r.range(0, 1) * H];
-    const q = far(x, y);
-    const size = k * r.range(0.09, 0.17) * (0.5 + 0.75 * q);
-    if (q < clear + (size / M) * 0.7) continue;
-    if (taken.some(([u, v, s]) => Math.hypot(u - x, v - y) < (s + size) * 0.47)) continue;
-    taken.push([x, y, size]);
-    put(floats(), x, y, size);
-    i++;
-  }
-  const hangs = deal(set.hang);
-  const nh = !some ? 0 : Math.max(2, Math.round((W / M) * 4.2 * amount));
-  for (let i = 0; i < nh; i++) {
-    const x = ((i + r.range(0.25, 0.75)) / nh) * W;
-    const size = k * r.range(0.13, 0.2);
-    const edge = Math.abs(x / W - 0.5) * 2;
-    const len = H * (0.03 + r.range(0.02, 0.2) * (0.25 + edge)) * (scene ? 1 : 0.6);
-    put(hangs(), x, len + size / 2, size, { hang: len, turn: r.signed() * 0.08 });
-  }
-  const stands = deal(set.stand);
-  const ns = !some ? 0 : Math.max(3, Math.round((W / M) * 5 * amount));
-  for (const i of shuffled(
-    Array.from({ length: ns }, (_, n) => n),
-    r,
-  )) {
-    const x = ((i + r.range(0.2, 0.8)) / ns) * W;
-    const edge = Math.abs(x / W - 0.5) * 2;
-    const size = k * r.range(0.2, 0.27) * (0.55 + 0.75 * edge);
-    put(stands(), x, H - size * r.range(0.4, 0.5), size, { turn: r.signed() * 0.1 });
-  }
 
   /* ---- 背景的紙 ---- */
   const tones = [
@@ -513,14 +470,14 @@ export function barrierClip(d: BarrierDoc): PictureClip {
 
   /* ---- 塗鴉與文字 ---- */
   const doodles = Array.from(
-    { length: d.doodles.length ? Math.round((26 * d.scribble) / 100) : 0 },
+    { length: L.doodles.length ? Math.round((26 * L.scribble) / 100) : 0 },
     (_, i) => {
       let [x, y] = [0, 0];
       for (let n = 0; n < 30; n++) {
         [x, y] = [r.range(0.02, 0.98) * W, r.range(0.04, 0.96) * H];
         if (far(x, y) > clear + 0.06) break;
       }
-      const kind = DOODLES[d.doodles[i % d.doodles.length]!];
+      const kind = DOODLES[L.doodles[i % L.doodles.length]!];
       return {
         pts: kind.pts(r),
         soft: kind.soft,
@@ -533,7 +490,7 @@ export function barrierClip(d: BarrierDoc): PictureClip {
       };
     },
   );
-  const glyphs = [...d.runes.toUpperCase()]
+  const glyphs = [...L.runes.toUpperCase()]
     .map((ch) => (ch === ' ' ? null : witchGlyph('archaic', ch)))
     .filter((g, i, all) => g || (i > 0 && all[i - 1]));
   const runePaths = glyphs.map((g) => (g ? new Path2D(g.d) : null));
@@ -688,7 +645,87 @@ export function barrierClip(d: BarrierDoc): PictureClip {
       }
       g.restore();
     }
-    /* 剪紙 */
+  };
+  const store = makeCanvas(W, H);
+  const sctx = store.getContext('2d') as Ctx | null;
+  let last = -1;
+  return {
+    j,
+    under: (f) => {
+      if (sctx && f !== last) {
+        paint(sctx, f);
+        last = f;
+      }
+      return store;
+    },
+    over: (g, f) => {
+      /* 蠟筆塗鴉：同一條線畫三次，每次歪一點 */
+      doodles.forEach((q, i) => {
+        g.save();
+        g.translate(q.x, q.y);
+        g.rotate(q.turn);
+        g.strokeStyle = q.color;
+        for (let n = 0; n < 3; n++) {
+          g.globalAlpha = 0.55 + n * 0.15;
+          g.lineWidth = q.w * (1 - n * 0.2);
+          const pts = q.pts.map(
+            ([x, y], m): Pt => [
+              x * q.s +
+                (jig[(m * 13 + n * 7 + i) % jig.length]! * 1.6 + j(f, m + n * 11 + i)) * 2 * px,
+              y * q.s +
+                (jig[(m * 17 + n * 5 + i) % jig.length]! * 1.6 + j(f, m + n * 19 + i)) * 2 * px,
+            ],
+          );
+          g.stroke(new Path2D(q.soft ? smooth(pts) : polygon(pts, false)));
+        }
+        g.restore();
+      });
+      if (grain) {
+        const p = g.createPattern(grain as CanvasImageSource, 'repeat');
+        if (p) {
+          g.save();
+          g.translate((f * 83) % 256, (f * 47) % 256);
+          g.fillStyle = p;
+          g.fillRect(-256, -256, W + 512, H + 512);
+          g.restore();
+        }
+      }
+    },
+  };
+}
+
+/** 一層的畫法：第 f 格畫到 g 上（疊上去，不清空） */
+function layerPainter(d: BarrierDoc, which: LayerId): (g: Ctx, f: number) => void {
+  const L = d[which];
+  const { W, H, M } = canvasSize(d);
+  const px = M / 1080;
+  const [base, a, b, c, dark] = d.colors;
+  const white = mix(base, '#ffffff', 0.82);
+  const frames = d.boil ? d.rate * d.seconds : 1;
+  const wob = d.boil / 100;
+  const { under, over, j } = sceneryOf(d, which);
+  const ink: Ink = { a, b, c, p: white, k: dark };
+  const inks: Ink[] = [ink, { ...ink, a: b, b: c, c: a }, { ...ink, a: c, b: a, c: b }];
+  const pieces = (L.pieces ?? arrange(d, which).pieces).map((p) => {
+    const size = (p.size / 100) * M;
+    const { art, size: made } = artOf(p.id, size, inks[p.tone]!, p.dark ? dark : white);
+    return {
+      art,
+      half: (art.width * size) / made / 2,
+      x: (p.x / 100) * W,
+      y: (p.y / 100) * H,
+      size,
+      turn: (p.turn * Math.PI) / 180,
+      flip: p.flip ? -1 : 1,
+      hang: p.hang,
+      /* 齒輪會慢慢轉 */
+      spin: /gear/.test(p.id) ? (p.flip ? -1 : 1) : 0,
+    };
+  });
+  return (g, f) => {
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    g.drawImage(under(f) as CanvasImageSource, 0, 0);
     pieces.forEach((q, i) => {
       const u = f / frames;
       const swing = q.hang ? Math.sin(TAU * (u + i * 0.29)) * 0.05 * wob : 0;
@@ -696,7 +733,7 @@ export function barrierClip(d: BarrierDoc): PictureClip {
       if (q.hang) {
         g.translate(q.x, 0);
         g.rotate(swing + j(f, i) * 0.01);
-        g.strokeStyle = scene ? white : dark;
+        g.strokeStyle = which === 'back' ? white : dark;
         g.lineWidth = 3 * px;
         g.beginPath();
         g.moveTo(0, -4);
@@ -706,57 +743,42 @@ export function barrierClip(d: BarrierDoc): PictureClip {
       } else g.translate(q.x + j(f, i + 5) * 5 * px, q.y + j(f, i + 17) * 5 * px);
       g.rotate(q.turn + j(f, i + 29) * 0.045 + q.spin * u * (TAU / 5) * (wob ? 1 : 0));
       g.scale(q.flip, 1);
-      const s = q.art.width;
-      g.drawImage(q.art, -s / 2, -s / 2);
+      g.drawImage(q.art as CanvasImageSource, -q.half, -q.half, q.half * 2, q.half * 2);
       g.restore();
     });
-    /* 蠟筆塗鴉：同一條線畫三次，每次歪一點 */
-    doodles.forEach((q, i) => {
-      g.save();
-      g.translate(q.x, q.y);
-      g.rotate(q.turn);
-      g.strokeStyle = q.color;
-      for (let n = 0; n < 3; n++) {
-        g.globalAlpha = 0.55 + n * 0.15;
-        g.lineWidth = q.w * (1 - n * 0.2);
-        const pts = q.pts.map(
-          ([x, y], m): Pt => [
-            x * q.s +
-              (jig[(m * 13 + n * 7 + i) % jig.length]! * 1.6 + j(f, m + n * 11 + i)) * 2 * px,
-            y * q.s +
-              (jig[(m * 17 + n * 5 + i) % jig.length]! * 1.6 + j(f, m + n * 19 + i)) * 2 * px,
-          ],
-        );
-        g.stroke(new Path2D(q.soft ? smooth(pts) : polygon(pts, false)));
-      }
-      g.restore();
-    });
-    if (grain) {
-      const p = g.createPattern(grain as CanvasImageSource, 'repeat');
-      if (p) {
-        g.save();
-        g.translate((f * 83) % 256, (f * 47) % 256);
-        g.fillStyle = p;
-        g.fillRect(-256, -256, W + 512, H + 512);
-        g.restore();
-      }
-    }
+    over(g, f);
   };
+}
 
-  const store = makeCanvas(W, H);
-  const sctx = store.getContext('2d') as Ctx | null;
+/** view 不給就是現在看到的；still＝停住不抖（擺剪紙的時候） */
+export function barrierClip(doc: BarrierDoc, view: View = viewOf(doc), still = false): PictureClip {
+  const d = still ? { ...doc, boil: 0 } : doc;
+  const { W, H } = canvasSize(d);
+  const frames = d.boil ? d.rate * d.seconds : 1;
+  const views = LAYERS.filter((v) => view === 'both' || view === v);
+  /* 要畫了才準備：擺剪紙時會動的那一份一直換、卻用不到 */
+  let made: { layers: ((g: Ctx, f: number) => void)[]; store: Layer; ctx: Ctx | null } | null =
+    null;
+  const prepare = () => {
+    const store = makeCanvas(W, H);
+    const layers = views.map((v) => layerPainter(d, v));
+    made = { layers, store, ctx: store.getContext('2d') as Ctx | null };
+    return made;
+  };
   let last = -1;
   return {
     width: W,
     height: H,
-    duration: d.boil ? d.seconds : 0.1,
+    duration: doc.boil ? d.seconds : 0.1,
     loop: true,
     frame: () => ({ width: W, height: H, items: [] }),
     render: (ctx: Ctx, t: number) => {
       const f =
         Math.min(frames - 1, Math.max(0, Math.floor((t / d.seconds) * frames + 1e-6))) % frames;
-      if (sctx && f !== last) {
-        paint(sctx, f);
+      const { layers, store, ctx: g } = made ?? prepare();
+      if (g && f !== last) {
+        g.clearRect(0, 0, W, H);
+        for (const paint of layers) paint(g, f);
         last = f;
       }
       ctx.drawImage(store as CanvasImageSource, 0, 0);

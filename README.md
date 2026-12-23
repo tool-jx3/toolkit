@@ -99,7 +99,8 @@
 [書島 BookIsle](https://book-isle.com/) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
 [SyxP](https://github.com/SyxP) 與
-[RoRoCrate](https://github.com/RoRoCrate) 等人製作的網頁小工具與開源專案為靈感來源的 216 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[RoRoCrate](https://github.com/RoRoCrate) 與
+[Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 等人製作的網頁小工具與開源專案為靈感來源的 222 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -312,7 +313,7 @@
 | [變身演出](https://tool-jx3.github.io/toolkit/tools/henshin/) | 魔法少女的變身橋段：放進立繪，象徵發光、剪影轉圈纏上緞帶、分三次由下往上現身，最後定格亮出稱號與名字；四種背景（可以透明）、15 種象徵，沒有立繪時用內建的小人，匯出 WebP、APNG、GIF |
 | [變身寶石](https://tool-jx3.github.io/toolkit/tools/magic-gem/) | 魔法少女的變身寶石：七種形狀、六種外框、四種金屬與 15 種象徵；「混濁」由 0 到 100% 慢慢染黑、裂開，自動做成好幾階的差分圖，連同狀態條複製成 CCFOLIA 棋子 |
 | [魔法少女設定](https://tool-jx3.github.io/toolkit/tools/magical-girl/) | 一鍵產生魔法少女的設定：稱號、代表色、象徵、武器、魔法、變身台詞、必殺技、願望與代價，閃亮、日常、黑暗三種調性；喜歡的欄位留著再抽，一次抽一整隊（顏色與武器不重複、附彼此的關係），做成角色卡與隊伍圖，複製成 CCFOLIA 棋子 |
-| [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | 魔女結界那種拼貼風的異空間：甜點、劇場、花園、鐘塔、書庫、遊樂園、深海、病院、教室、宇宙十種主題，剪紙、花紋紙與塗鴉隨機排出來，每次都不一樣，也可以從 138 種剪紙裡自己挑；背景與透明的前景框兩種，可以像定格動畫一樣抖動，寫上魔女文字，匯出圖片或動圖 |
+| [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | 魔女結界那種拼貼風的異空間：甜點、劇場、花園、鐘塔、書庫、遊樂園、深海、病院、教室、宇宙十種主題，剪紙、花紋紙與塗鴉隨機排出來，每次都不一樣，也可以從 138 種剪紙裡自己挑、在畫面上拖曳擺放；背景與透明的前景分開編輯、分開匯出，可以像定格動畫一樣抖動，寫上魔女文字，匯出圖片或動圖 |
 | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | 魔女（或其他怪異）的介紹卡：從頭、身體、手與裝飾隨機拼出魔女的樣子，或放自己的圖；名字用魔女文字寫，性質、願望、弱點、手下可以一項一項決定公開了沒，沒公開的蓋成魔女文字；三種版面，玩家版與主持人版一起存 |
 | [動畫標題卡](https://tool-jx3.github.io/toolkit/tools/anime-title/) | 把跑團做成電視動畫：作品標題、每一話的副標、中場卡、下回預告、待續五張，填一次標題、話數與預告就全部做好；魔法少女、暗黑、復古三種風格，換顏色與象徵、放自己的圖，可以整組打包 |
 | [必殺技演出](https://tool-jx3.github.io/toolkit/tools/finisher/) | 必殺技的演出動圖：魔法陣展開、集氣、發射、亮出招式名；光束砲、箭雨、象徵風暴、大爆發、連續斬擊五種，往右、往左、往前三個方向，背景可以透明疊在自己的場景上，放立繪或內建的小人，匯出 WebP、APNG、GIF |
@@ -326,6 +327,12 @@
 | [收容檔案](https://tool-jx3.github.io/toolkit/tools/anomaly-file/) | 收容機構的怪物檔案：編號、五級危險程度、外觀、處置方式與觀察紀錄，每一段設第幾階才看得到，還沒解開的塗黑；玩家調查到了就輸入密碼解開下一階（內容真的加密，看原始碼也看不到），也能一階一張圖發下去 |
 | [分岔路線圖](https://tool-jx3.github.io/toolkit/tools/branch-map/) | 自動長出一層一層分岔的節點圖：戰鬥、強敵、事件、商店、休息、寶物、頭目的比例自己調，每一種都能放自己的清單；玩家選路往前走，走到了才知道前面是什麼，走過的路會留下。匯出玩家看的圖、主持人的完整圖、給玩家點的 HTML 與文字清單 |
 | [LimbusTRPG 角色卡](https://tool-jx3.github.io/toolkit/tools/limbus-sheet/) | LimbusTRPG（同人規則）的角色卡：人格、HP、SAN、速度、三種抗性、精神、被動、戰術 0～4、五個等級的 E.G.O、物品；一鍵複製成 CCFOLIA 棋子（HP／SAN 是狀態，速度和威力骰自動變成聊天面板的指令），也能存成角色卡圖片。規則與角色資料要自己照規則書填 |
+| [抽取演出](https://tool-jx3.github.io/toolkit/tools/gacha-pull/) | 把道具、怪物、角色放進抽取池，分成四級，單抽或十連做成一張一張翻開的動畫（鐵門、隧道、流星三種開場）；機率、比重與兩道保底自己調，算得出抽到想要的那一個平均要幾抽。匯出動畫、結果圖、機率表、文字紀錄，與玩家自己抽的 HTML（可以限制次數） |
+| [抉擇事件](https://tool-jx3.github.io/toolkit/tools/event-choice/) | 一個場面有圖、文字和最多 5 個選項，選項可以先做檢定（丟硬幣、擲骰、百分比），成功與失敗各有結果，再接到別的場面，做成好幾段的事件；寫上每個人的能力，就能選派誰去、看到成功率。匯出玩家看的圖、主持人的總表、文字稿，與玩家自己選、自己丟的 HTML |
+| [收容作業](https://tool-jx3.github.io/toolkit/tools/work-shift/) | 對收容中的怪物選四種作業之一，一格一格判定成功與失敗，失敗會受傷，成功的格數決定良好、普通或惡劣，計數器降到 0 就暴走；成功率、傷害、計數器都能改，附精確的機率表。匯出作業的動畫、結果圖、紀錄，與玩家自己值班的 HTML |
+| [戰鬥書頁](https://tool-jx3.github.io/toolkit/tools/combat-page/) | 一張書頁最多 5 顆骰子，每顆有種類（斬擊、突刺、打擊、防禦、迴避）與點數範圍，做成卡片圖；兩張對打時一顆對一顆，精確算出誰打出的傷害多、平均傷害與震退、每一顆對每一顆的勝率，再播一段逐骰拼點的動畫。匯出兩張卡、勝負表、動畫、文字紀錄 |
+| [狀態層數](https://tool-jx3.github.io/toolkit/tools/status-stacks/) | 有「強度」和「次數」兩個數字的狀態（燒傷、流血、破裂…八種，可以全部換掉）：設定什麼時候發作、扣體力或理智、發作之後怎麼減少，帶團時按出手、被打中、回合結束就自動結算並寫紀錄。匯出場上的總表、狀態一覽，與每種狀態的透明圖示 |
+| [技能鏈](https://tool-jx3.github.io/toolkit/tools/skill-chain/) | 每個隊員三招，照張數放進自己的牌堆，每回合兩招選一招或防守；全隊照順序排成一串，自動算出同屬性的共鳴與連續共鳴，也能自動排出最長的。出過的招變成資源，夠了就能放大招。直接點圖上的技能就能選，匯出這回合與資源的圖、文字 |
 
 <!-- tools:list:end -->
 
@@ -584,6 +591,12 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `anomaly-file` | [收容檔案](https://tool-jx3.github.io/toolkit/tools/anomaly-file/) | （本站原創） |
 | `branch-map` | [分岔路線圖](https://tool-jx3.github.io/toolkit/tools/branch-map/) | （本站原創） |
 | `limbus-sheet` | [LimbusTRPG 角色卡](https://tool-jx3.github.io/toolkit/tools/limbus-sheet/) | [RoRoCrate/Limbus-TRPG-Sheet](https://github.com/RoRoCrate/Limbus-TRPG-Sheet) |
+| `gacha-pull` | [抽取演出](https://tool-jx3.github.io/toolkit/tools/gacha-pull/) | [Jongmin-Lee-DEV/limbus-pity-calculator](https://github.com/Jongmin-Lee-DEV/limbus-pity-calculator) |
+| `event-choice` | [抉擇事件](https://tool-jx3.github.io/toolkit/tools/event-choice/) | （本站原創） |
+| `work-shift` | [收容作業](https://tool-jx3.github.io/toolkit/tools/work-shift/) | （本站原創） |
+| `combat-page` | [戰鬥書頁](https://tool-jx3.github.io/toolkit/tools/combat-page/) | （本站原創） |
+| `status-stacks` | [狀態層數](https://tool-jx3.github.io/toolkit/tools/status-stacks/) | （本站原創） |
+| `skill-chain` | [技能鏈](https://tool-jx3.github.io/toolkit/tools/skill-chain/) | （本站原創） |
 
 <!-- tools:rewritten:end -->
 

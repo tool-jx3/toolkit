@@ -142,22 +142,25 @@ test('magical-girl：抽一整隊、拿掉一位、換人看、留著再抽、�
 });
 
 /* ---------- 魔女結界 ---------- */
-test('witch-barrier：主題連顏色一起換、前景框中間是透明的、不抖動就不會變', async ({ page }) => {
+test('witch-barrier：主題連顏色一起換、前景中間是透明的、不抖動就不會變', async ({ page }) => {
   const errors = await openTool(page, 'witch-barrier');
   const id = 'barrier-canvas';
   await stopAt(page, false);
   await changes(page, id, () => pick(page, '主題', '花園'));
   await expect(box(page, '底')).toHaveValue('#dfe9c4');
-  await changes(page, id, () => pick(page, '空間', '有地板的房間'));
-  await changes(page, id, () => button(page, '換一種排法').click());
+  await changes(page, id, () => pick(page, '背景的空間', '有地板的房間'));
+  await changes(page, id, () => button(page, '背景換一種排法').click());
   const middle = () =>
     page.getByTestId(id).evaluate((e) => {
       const c = e as HTMLCanvasElement;
       return c.getContext('2d')!.getImageData(c.width / 2, c.height / 2, 1, 1).data[3];
     });
   expect(await middle()).toBe(255);
-  await changes(page, id, () => radio(page, '透明的前景框'));
+  await changes(page, id, () => radio(page, '前景'));
   await expect.poll(middle).toBe(0);
+  await changes(page, id, () => button(page, '前景換一種排法').click());
+  await changes(page, id, () => radio(page, '合起來'));
+  await expect.poll(middle).toBe(255);
   await tab(page, '細節');
   await setNumber(page, '幅度', 0);
   await expect(page.getByRole('spinbutton', { name: '一秒換幾次' })).toHaveCount(0);
@@ -189,6 +192,100 @@ test('witch-barrier：自己挑元素：一個一個、整類、隨機、全部�
     for (let i = 0; i < (await papers.count()); i++) await papers.nth(i).click();
   });
   await expect(papers.and(page.locator('[aria-pressed=true]'))).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+test('witch-barrier：自己擺剪紙：拖曳、復原、鍵盤、加一張、換前後、移到前景、刪除、改回自動排', async ({
+  page,
+}) => {
+  const errors = await openTool(page, 'witch-barrier');
+  const id = 'barrier-canvas';
+  await stopAt(page, false);
+  await page.getByTestId('barrier-arrange').click();
+  const pieces = page.locator('[data-sticker]');
+  const now = page.getByTestId('barrier-selected');
+  const auto = button(page, '改回自動排').last();
+  const n = await pieces.count();
+  expect(n).toBeGreaterThan(20);
+  /* 最上面的一張：點一下只選取，不改內容 */
+  const top = pieces.last();
+  const at = () => top.getAttribute('data-placement');
+  const home = await at();
+  const b = (await top.boundingBox())!;
+  const [x, y] = [b.x + b.width / 2, b.y + b.height / 4];
+  await page.mouse.click(x, y);
+  await expect(now).toContainText(`第 ${n} 張，共 ${n} 張`);
+  await expect(auto).toBeDisabled();
+  /* 拖曳是一步復原 */
+  await changes(page, id, async () => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 60, y - 80, { steps: 6 });
+    await page.mouse.up();
+  });
+  await expect(auto).toBeEnabled();
+  expect(await at()).not.toBe(home);
+  await page.getByRole('button', { name: /^復原/ }).first().click();
+  await expect.poll(at).toBe(home);
+  await expect(auto).toBeDisabled();
+  /* 方向鍵、大小與角度 */
+  await nextStep(page);
+  await page.keyboard.press('Shift+ArrowUp');
+  await expect.poll(at).not.toBe(home);
+  await setNumber(page, '大小', 40);
+  await setNumber(page, '角度', 90);
+  await expect.poll(at).toMatch(/,432,432,90$/);
+  /* 加一張，放到最後面 */
+  await button(page, '加一張').click();
+  await changes(page, id, () =>
+    page.getByRole('dialog').getByRole('button', { name: '黑貓' }).click(),
+  );
+  await expect(now).toHaveText(`黑貓（第 ${n + 1} 張，共 ${n + 1} 張）`);
+  await changes(page, id, () => button(page, '最後面').click());
+  await expect(now).toHaveText(`黑貓（第 1 張，共 ${n + 1} 張）`);
+  await button(page, '換一種').click();
+  await changes(page, id, () =>
+    page.getByRole('dialog').getByRole('button', { name: '眼睛' }).click(),
+  );
+  await expect(now).toContainText('眼睛');
+  /* 換主題、換排法都不會動到自己擺的 */
+  const first = await pieces.first().getAttribute('data-placement');
+  await pick(page, '主題', '宇宙');
+  await button(page, '背景換一種排法').click();
+  await expect(pieces.first()).toHaveAttribute('data-placement', first!);
+  /* 移到前景：兩層一起看，背景少一張、前景多一張 */
+  await button(page, '移到前景').click();
+  await expect(page.getByRole('radio', { name: '合起來', exact: true })).toBeChecked();
+  await expect(pieces).toHaveCount(n);
+  await radio(page, '擺前景');
+  await pieces.last().focus();
+  await page.keyboard.press('Enter');
+  await expect(now).toContainText('眼睛');
+  const front = await pieces.count();
+  await page.keyboard.press('Delete');
+  await expect(pieces).toHaveCount(front - 1);
+  await button(page, '全部拿掉').click();
+  await expect(pieces).toHaveCount(0);
+  await auto.click();
+  await expect(pieces).not.toHaveCount(0);
+  await page.getByTestId('barrier-arrange').click();
+  await expect(pieces).toHaveCount(0);
+  await expect(page.getByRole('slider', { name: '時間軸' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test('witch-barrier：背景和前景各有自己的設定，互不影響', async ({ page }) => {
+  const errors = await openTool(page, 'witch-barrier');
+  const id = 'barrier-canvas';
+  await stopAt(page, false);
+  const back = await canvasPrint(page, id);
+  await tab(page, '細節');
+  const layer = page.getByRole('radiogroup', { name: '編輯哪一層' });
+  await changes(page, id, () => layer.getByRole('radio', { name: '前景' }).click());
+  await expect(page.getByRole('spinbutton', { name: '四周變暗' })).toHaveCount(0);
+  await changes(page, id, () => setNumber(page, '數量', 100));
+  await changes(page, id, () => box(page, '魔女文字').fill('HELLO'));
+  await layer.getByRole('radio', { name: '背景' }).click();
+  await expect.poll(() => canvasPrint(page, id)).toBe(back);
+  await expect(box(page, '魔女文字')).not.toHaveValue('HELLO');
   expect(errors).toEqual([]);
 });
 test('witch-barrier：存成會抖動的 WebP', async ({ page }) => {

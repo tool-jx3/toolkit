@@ -2,7 +2,7 @@
  * 會動的向量圖（2026-12-23，通靈板、新聞畫面、旗幟共用）：預覽加播放列、匯出 GIF／WebP／APNG 與一張 PNG。
  * 動畫是「給時間、回傳一張圖」的函式 `frame(t)`（`@/core/vector` 的 Picture），同樣的時間一定畫出同樣的圖。
  */
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { safeFileName } from '@/core/files';
 import { type AnimationExportFormat, type AnimationSource, exportAnimation } from '@/core/timeline';
 import { drawPicture, type Picture, pictureBlob } from '@/core/vector';
@@ -30,12 +30,18 @@ export function PictureMotionStage({
   label,
   testId,
   playback,
+  transport = true,
+  children,
   ...stage
 }: {
   clip: PictureClip;
   label: string;
   testId?: string;
   playback: Playback;
+  /** 下面的播放列（停住編輯時關掉） */
+  transport?: boolean;
+  /** 疊在畫面上的操作層（座標是圖的原始尺寸） */
+  children?: ReactNode;
 } & Partial<Omit<StageProps, 'width' | 'height' | 'children'>>) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const k = Math.min(1, MAX_PREVIEW / Math.max(clip.width, clip.height));
@@ -63,8 +69,9 @@ export function PictureMotionStage({
           data-testid={testId}
           className="block size-full"
         />
+        {children}
       </Stage>
-      <Transport {...playback} />
+      {transport ? <Transport {...playback} /> : null}
     </div>
   );
 }

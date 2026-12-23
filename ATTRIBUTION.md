@@ -100,7 +100,8 @@
 [書島 BookIsle](https://book-isle.com/) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
 [SyxP](https://github.com/SyxP) 與
-[RoRoCrate](https://github.com/RoRoCrate) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[RoRoCrate](https://github.com/RoRoCrate) 與
+[Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -343,6 +344,12 @@
 | `anomaly-file` | 收容檔案 | （本站原創） | —（新收錄，沒有舊版） |
 | `branch-map` | 分岔路線圖 | （本站原創） | —（新收錄，沒有舊版） |
 | `limbus-sheet` | LimbusTRPG 角色卡 | [RoRoCrate/Limbus-TRPG-Sheet](https://github.com/RoRoCrate/Limbus-TRPG-Sheet)（未授權；只參考欄位，不附資料） | —（新收錄，沒有舊版） |
+| `gacha-pull` | 抽取演出 | [Jongmin-Lee-DEV/limbus-pity-calculator](https://github.com/Jongmin-Lee-DEV/limbus-pity-calculator)（MIT；只參考機率的算法） | —（新收錄，沒有舊版） |
+| `event-choice` | 抉擇事件 | （本站原創） | —（新收錄，沒有舊版） |
+| `work-shift` | 收容作業 | （本站原創） | —（新收錄，沒有舊版） |
+| `combat-page` | 戰鬥書頁 | （本站原創） | —（新收錄，沒有舊版） |
+| `status-stacks` | 狀態層數 | （本站原創） | —（新收錄，沒有舊版） |
+| `skill-chain` | 技能鏈 | （本站原創） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -560,6 +567,7 @@
 - `prescript-pager`：[Kritzkingvoid/Prescripts](https://github.com/Kritzkingvoid/Prescripts) 與 [GalaxyJammed/PrescriptBeeper](https://github.com/GalaxyJammed/PrescriptBeeper)（都沒有標示授權）。只參考玩法；指令、機身、聲音自己做。
 - `limbus-sheet`：[RoRoCrate/Limbus-TRPG-Sheet](https://github.com/RoRoCrate/Limbus-TRPG-Sheet)（沒有標示授權）。只參考要填哪些欄位；不附規則書的內容，範例角色是虛構的。
 - `anomaly-file`、`branch-map`，以及 `rpg-screenshot` 的對話演出（左右立繪、貼上劇本）：本站自己做，沒有參考特定的原作。
+- 第二批（同一天，使用者說「全做」）：`gacha-pull` 的「算出幾抽之內抽到」參考 [Jongmin-Lee-DEV/limbus-pity-calculator](https://github.com/Jongmin-Lee-DEV/limbus-pity-calculator)（commit `b24c381`，MIT，授權全文在 `UPSTREAM_LICENSE`）改寫，不附遊戲的卡池與機率。`event-choice`、`work-shift`、`combat-page`、`status-stacks`、`skill-chain` 本站自己做，玩法是這類遊戲常見的規則，沒有參考特定的程式。
 
 `clue-map` 的 360 度場景（2026-12-22）參考 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（commit `a5def8b`，MIT，授權全文在 `UPSTREAM_LICENSE`）：等距柱狀圖投影到畫面、熱點換算位置的做法參考它改寫，其他由本站自己寫，內建的地下室也是本站畫的。
 
