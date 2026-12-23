@@ -223,4 +223,13 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   divination: '擲筊 博杯 易經 卜卦 占卜 算命 廟 神明 符文 盧恩 rune 銅錢 籤 聖筊',
   'time-poll': '約時間 投票 時間調查 調整 日程 行程 喬時間 when2meet 調整さん 開團 跑團時間',
   'flat-avatar': '捏臉 大頭貼 頭貼 圓形頭像 q版 avatar maker picrew 星引擎 貼紙 棋子 立繪 角色產生',
+
+  /* 魔法少女題材（2026-12-23） */
+  henshin: '魔法少女 變身橋段 transformation 光之美少女 美少女戰士 緞帶 剪影 切入 cutin',
+  'magic-gem': '魔法少女 靈魂寶石 胸針 變身器 污濁 理智 san 差分 gem 小圓 契約',
+  'magical-girl':
+    '角色產生 隨機 人設 契約 必殺技 隊伍 光之美少女 小圓 magical girl generator 吉祥物',
+  'witch-barrier': '魔法少女 小圓 迷宮 剪貼 詭異 場景 collage labyrinth 夢境 恐怖 背景圖',
+  'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
+  'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
 };
