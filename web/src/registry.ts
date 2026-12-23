@@ -530,6 +530,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('ihoukentiku/ihoukentiku.github.io'),
   },
   {
+    id: 'roll20-import',
+    name: 'Roll20 角色卡匯入',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: '롤20세팅／탐사자 시트 데이터 입력기',
+      url: 'https://trpgdata.tistory.com/35',
+    },
+  },
+  {
     id: 'coc-sheet',
     name: 'CoC 調查員角色卡',
     group: 'G9',
@@ -1677,6 +1687,16 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G6',
     status: 'live',
     inspiration: { name: 'ビブリオPDF', url: 'https://10to.sub.jp/tool/biblio/' },
+  },
+  {
+    id: 'image-motion',
+    name: '圖片動態產生器',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: 'みさき／Float 画像APNGメーカー',
+      url: 'https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198',
+    },
   },
   {
     id: 'pixel-moves',

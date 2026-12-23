@@ -57,6 +57,7 @@ import {
   FerrisWheel,
   FileArchive,
   FileImage,
+  FileInput,
   FileLock2,
   FileWarning,
   Film,
@@ -93,6 +94,7 @@ import {
   House,
   IdCard,
   IdCardLanyard,
+  ImagePlay,
   Images,
   Joystick,
   Keyboard,
@@ -542,6 +544,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'coc-dice': Dices,
   'coc-npc': UserCog,
   'house-rules': ListChecks,
+  'roll20-import': FileInput,
   'coc-sheet': NotebookTabs,
   'npc-names': Contact,
   'fantasy-gen': WandSparkles,
@@ -581,6 +584,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'skill-chain': Link2,
   'pixel-moves': ToggleRight,
   'chibi-sticker': Sticker,
+  'image-motion': ImagePlay,
 };
 
 export function toolIcon(id: string): LucideIcon {
