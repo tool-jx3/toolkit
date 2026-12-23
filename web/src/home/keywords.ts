@@ -142,6 +142,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   'ambience-mixer': 'bgm 音效 白噪音 背景音 雨聲 環境聲 音樂 氣氛',
   'geo-bloom': '花紋 圖騰 圖案 曼陀羅 裝飾 背景 科幻 種子',
+  'flash-player':
+    'flash swf ruffle 老遊戲 小遊戲 網頁遊戲 懷舊 播放器 模擬器 轉檔 轉gif 透明 apng webm mp4 素材 取出 解包 閃客',
   'gif-combiner': '合併 拼接 動圖 gif 組合 多張',
   'instrument-screen': '心電圖 雷達 聲納 示波器 監視器 儀表 科幻 醫院 hud',
   'music-frame': '播放器 歌曲 音樂 主題曲 專輯 正在播放 spotify 音波 視覺化',
