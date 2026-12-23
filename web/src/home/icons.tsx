@@ -218,6 +218,7 @@ import {
   Sticker,
   Subtitles,
   Sunset,
+  SwatchBook,
   Sword,
   Swords,
   Table,
@@ -682,6 +683,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'chara-theater': GalleryHorizontalEnd,
   'hand-prop': HandMetal,
   'log-theater': Theater,
+  'picker-maker': SwatchBook,
   'mini-room': House,
   'voxel-walker': PersonStanding,
 };

@@ -2090,6 +2090,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/loktar00/sprite-stack-animation',
     },
   },
+  {
+    id: 'picker-maker',
+    name: '捏角色網頁',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'Meiker',
+      url: 'https://meiker.io/',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
