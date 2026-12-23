@@ -157,6 +157,7 @@ export function PhotoSection({ onFiles }: { onFiles: (files: File[]) => void }) 
     <Section title={S.sectionPhoto}>
       <div data-testid="load-area" data-state={photo ? 'loaded' : 'empty'}>
         <FileDrop
+          library="photo"
           aria-label={S.dropAreaLabel}
           accept="image/*"
           paste="document"
@@ -564,6 +565,7 @@ export function StickersSection({ onFiles }: { onFiles: (files: File[]) => void 
         }}
       >
         <FileDrop
+          library="motif"
           aria-label={S.stickerDropLabel}
           accept="image/*"
           multiple

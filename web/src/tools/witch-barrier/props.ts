@@ -1,204 +1,31 @@
+import { artLabel } from '@/core/artlib/sources';
+import { type Place, propName, propPlaces } from '@/core/vector/papercutCatalog';
 import type { PropId } from '@/core/vector/papercuts';
+import { type ArtPiece, artOf, artPlaces, type PieceId, THEME_ARTS } from './arts';
 import type { Theme } from './model';
 
-/** 放在哪裡：stand 站在地上、hang 從上面吊下來、float 哪裡都可以 */
-export type Place = 'stand' | 'hang' | 'float';
-interface PropInfo {
-  id: PropId;
-  label: string;
-  places: readonly Place[];
-}
-const PLACE: Record<string, Place> = { s: 'stand', h: 'hang', f: 'float' };
-/** 名字後面的字母：s 站著、h 吊著、f 飄著 */
-const group = (
-  label: string,
-  items: readonly (readonly [PropId, string, string])[],
-): { label: string; items: readonly PropInfo[] } => ({
-  label,
-  items: items.map(([id, name, at]) => ({
-    id,
-    label: name,
-    places: [...at].map((c) => PLACE[c]!),
-  })),
-});
-/** 所有的剪紙，照類別分 */
-export const PROP_GROUPS = [
-  group('常見的', [
-    ['eye', '眼睛', 'f'],
-    ['hand', '手', 'sf'],
-    ['mouth', '嘴巴', 'f'],
-    ['scissors', '剪刀', 'hf'],
-    ['button', '鈕釦', 'f'],
-    ['key', '鑰匙', 'hf'],
-    ['skull', '骷髏', 'f'],
-    ['brokenHeart', '碎掉的心', 'hf'],
-    ['spool', '針線', 'sf'],
-    ['safetyPin', '別針', 'f'],
-    ['chair', '椅子', 's'],
-    ['door', '半開的門', 's'],
-    ['window', '窗戶', 'hf'],
-    ['mirror', '破鏡子', 'sf'],
-    ['stairs', '樓梯', 's'],
-    ['ladder', '梯子', 's'],
-    ['umbrella', '雨傘', 'hf'],
-    ['telephone', '電話', 'sf'],
-  ]),
-  group('手下與動物', [
-    ['minionBow', '蝴蝶結手下', 's'],
-    ['minionTop', '禮帽手下', 's'],
-    ['minionLeaf', '葉子手下', 's'],
-    ['mummyDoll', '繃帶娃娃', 'sh'],
-    ['puppet', '吊線木偶', 'h'],
-    ['cat', '黑貓', 's'],
-    ['rabbit', '懷錶兔', 's'],
-    ['owl', '貓頭鷹', 'sf'],
-    ['raven', '烏鴉', 'sf'],
-    ['threadBird', '小鳥', 'sf'],
-    ['snail', '蝸牛', 's'],
-    ['snake', '蛇', 'f'],
-    ['spider', '蜘蛛', 'h'],
-    ['butterfly', '蝴蝶', 'f'],
-    ['moth', '飛蛾', 'f'],
-  ]),
-  group('甜點', [
-    ['cupcake', '杯子蛋糕', 'sf'],
-    ['cake', '切片蛋糕', 'sf'],
-    ['pudding', '布丁', 'sf'],
-    ['macaron', '馬卡龍', 'f'],
-    ['icecream', '冰淇淋', 'sf'],
-    ['lolly', '棒棒糖', 'sh'],
-    ['donut', '甜甜圈', 'hf'],
-    ['candy', '糖果', 'hf'],
-    ['candyJar', '糖果罐', 's'],
-    ['gingerbread', '薑餅人', 'shf'],
-    ['cherry', '櫻桃', 'hf'],
-    ['teacup', '茶杯', 'sf'],
-    ['fork', '刀叉', 'hf'],
-  ]),
-  group('劇場與音樂', [
-    ['curtain', '布幕', 'sh'],
-    ['spotlight', '聚光燈', 'h'],
-    ['chandelier', '吊燈', 'h'],
-    ['mask', '笑臉面具', 'hf'],
-    ['mask2', '哭臉面具', 'hf'],
-    ['card', '撲克牌', 'f'],
-    ['crown', '皇冠', 'f'],
-    ['violin', '小提琴', 'sf'],
-    ['drum', '鼓', 's'],
-    ['musicNote', '音符', 'hf'],
-    ['balletShoes', '芭蕾舞鞋', 'hf'],
-  ]),
-  group('花園', [
-    ['rose', '玫瑰', 'hf'],
-    ['tulip', '鬱金香', 'sf'],
-    ['sunflower', '向日葵', 's'],
-    ['dandelion', '蒲公英', 'sf'],
-    ['mushroom', '蘑菇', 's'],
-    ['cactus', '仙人掌', 's'],
-    ['tree', '樹', 's'],
-    ['fence', '柵欄', 's'],
-    ['gate', '城門', 's'],
-    ['cage', '鳥籠', 'h'],
-    ['birdhouse', '鳥屋', 'sh'],
-    ['wateringCan', '澆水壺', 'sf'],
-  ]),
-  group('時鐘與機械', [
-    ['clockA', '時鐘 10 點', 'f'],
-    ['clockB', '時鐘 4 點', 'f'],
-    ['clockC', '時鐘 1 點', 'hf'],
-    ['pocketWatch', '懷錶', 'hf'],
-    ['cuckoo', '咕咕鐘', 'hf'],
-    ['pendulum', '擺鐘', 's'],
-    ['hourglass', '沙漏', 'sf'],
-    ['gearA', '齒輪', 'hf'],
-    ['gearB', '大齒輪', 'f'],
-    ['bell', '鐘', 'h'],
-    ['weathervane', '風向儀', 's'],
-    ['train', '火車', 's'],
-    ['tower', '高塔', 's'],
-  ]),
-  group('書房與教室', [
-    ['book', '書', 'f'],
-    ['shelf', '書架', 's'],
-    ['scroll', '捲軸', 'hf'],
-    ['letter', '信', 'hf'],
-    ['pen', '羽毛筆', 'f'],
-    ['feather', '羽毛', 'f'],
-    ['inkpot', '墨水瓶', 'sf'],
-    ['typewriter', '打字機', 's'],
-    ['globe', '地球儀', 's'],
-    ['magnifier', '放大鏡', 'f'],
-    ['lamp', '蠟燭', 'sh'],
-    ['desk', '課桌', 's'],
-    ['blackboard', '黑板', 's'],
-    ['pencil', '鉛筆', 'f'],
-    ['backpack', '書包', 'sf'],
-    ['paperPlane', '紙飛機', 'hf'],
-    ['crane', '紙鶴', 'hf'],
-  ]),
-  group('遊樂園', [
-    ['tent', '帳篷', 's'],
-    ['wheel', '摩天輪', 's'],
-    ['horse', '旋轉木馬', 'sh'],
-    ['jackBox', '驚嚇箱', 's'],
-    ['popcorn', '爆米花', 'sf'],
-    ['balloon', '氣球', 'hf'],
-    ['ticket', '票', 'hf'],
-    ['starball', '星星球', 'hf'],
-    ['firework', '煙火', 'f'],
-  ]),
-  group('深海', [
-    ['jellyfish', '水母', 'hf'],
-    ['anglerfish', '鮟鱇魚', 'f'],
-    ['fish', '魚', 'hf'],
-    ['octopus', '章魚', 'sf'],
-    ['shell', '貝殼', 'sf'],
-    ['coral', '珊瑚', 's'],
-    ['bubbles', '泡泡', 'f'],
-    ['bottle', '瓶中信', 'sf'],
-    ['anchor', '船錨', 'sh'],
-    ['ship', '帆船', 'sf'],
-  ]),
-  group('病院', [
-    ['syringe', '針筒', 'f'],
-    ['pills', '藥丸', 'f'],
-    ['hospitalBed', '病床', 's'],
-    ['drip', '點滴', 's'],
-    ['tooth', '牙齒', 'hf'],
-    ['thermometer', '溫度計', 'hf'],
-  ]),
-  group('天空與宇宙', [
-    ['moonFace', '月亮', 'hf'],
-    ['sunFace', '太陽', 'hf'],
-    ['cloudRain', '雨雲', 'hf'],
-    ['comet', '彗星', 'f'],
-    ['lightning', '閃電', 'hf'],
-    ['planet', '行星', 'hf'],
-    ['rocket', '火箭', 'sf'],
-    ['ufo', '飛碟', 'f'],
-  ]),
-  group('奇幻', [
-    ['sword', '劍', 'sf'],
-    ['scales', '天秤', 'sf'],
-    ['chalice', '聖杯', 'sf'],
-    ['flame', '火焰', 'sf'],
-    ['lampPost', '路燈', 's'],
-    ['wingedShoe', '長翅膀的靴子', 'f'],
-  ]),
-];
-const INFO = new Map(PROP_GROUPS.flatMap((g) => g.items.map((q) => [q.id, q] as const)));
-export const propName = (id: PropId): string => INFO.get(id)?.label ?? id;
-
+type Places<V = PieceId> = Record<Place, readonly V[]>;
+export const pieceName = (id: PieceId): string => {
+  const art = artOf(id);
+  return art ? artLabel(art) : propName(id as PropId);
+};
+const placesOf = (id: PieceId): readonly Place[] =>
+  artOf(id) ? artPlaces(id as ArtPiece) : propPlaces(id as PropId);
 /** 最適合的位置 */
-export const firstPlace = (id: PropId): Place => INFO.get(id)?.places[0] ?? 'float';
-
-type Places = Record<Place, readonly PropId[]>;
+export const firstPlace = (id: PieceId): Place => placesOf(id)[0] ?? 'float';
 /** 自己挑的東西分到三個位置；某個位置沒有適合的，就用全部挑的來填 */
-export function placed(ids: readonly PropId[]): Places {
+export function placed(ids: readonly PieceId[]): Places {
   const at = (p: Place) => {
-    const fit = ids.filter((id) => INFO.get(id)?.places.includes(p));
+    const fit = ids.filter((id) => placesOf(id).includes(p));
     return fit.length ? fit : ids;
   };
+  return { stand: at('stand'), hang: at('hang'), float: at('float') };
+}
+/** 主題的剪紙；mix＝再混進這個主題的館藏圖 */
+export function themeSet(t: Theme, mix: boolean): Places {
+  const p = THEME_PROPS[t];
+  if (!mix) return p;
+  const at = (k: Place) => [...p[k], ...THEME_ARTS[t].filter((id) => artPlaces(id).includes(k))];
   return { stand: at('stand'), hang: at('hang'), float: at('float') };
 }
 /** 一個主題用到的全部剪紙 */
@@ -208,7 +35,7 @@ export const themeProps = (t: Theme): PropId[] => {
 };
 
 /** 每個主題的東西 */
-export const THEME_PROPS: Record<Theme, Places> = {
+export const THEME_PROPS: Record<Theme, Places<PropId>> = {
   sweets: {
     stand: [
       'cupcake',

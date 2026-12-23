@@ -376,7 +376,12 @@ function ContentPart({ l, b }: { l: Layer; b: Bound }) {
         )}
         {l.kind === 'image' && (
           <Field label="圖片" hint="去背的 PNG、WebP 最好看。">
-            <DocImage assets={assets} value={l.image} onChange={(v) => b.put('image', v)} />
+            <DocImage
+              library="item"
+              assets={assets}
+              value={l.image}
+              onChange={(v) => b.put('image', v)}
+            />
           </Field>
         )}
         {l.kind === 'lottie' && <LottiePart l={l} b={b} />}

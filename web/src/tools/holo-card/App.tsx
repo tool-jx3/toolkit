@@ -46,6 +46,7 @@ function PictureTab() {
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="圖" persistKey="holo-card:image">
         <DocImage
+          library="item"
           assets={assets}
           value={image}
           onChange={(v) =>

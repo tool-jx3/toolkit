@@ -2,7 +2,7 @@
 import type { Shape } from '@/core/vector';
 import { twinklePath } from '@/core/vector/charms';
 import { num, type Pt, path, polygon } from '@/core/vector/kit';
-import { type Colors, deep, leaf, type MotifId, motif, pearl } from './motifs';
+import { type Colors, deep, leaf, type MotifId, motif, pearl } from '@/core/vector/motifs';
 import {
   type Box,
   bandPath,

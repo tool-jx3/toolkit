@@ -1,5 +1,6 @@
 /** 拼貼場景組：場景、團務卡、立繪卡、SD 卡與判定 cut-in 一次做一整套。規格：docs/refactor/specs/collage-set.md */
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { useArts } from '@/core/artlib/sources';
 import { useAssetBitmaps } from '@/core/assets';
 import { Button, Notice, Segmented, Tabs } from '@/ui';
 import { docAssets, useAssetCleanup } from '@/ui/DocImage';
@@ -13,7 +14,6 @@ import { Inspector } from './Inspector';
 import { artIds, BOARDS, type BoardId, imageIds, type SetDoc } from './model';
 import { OutputTab } from './OutputTab';
 import { assets } from './PicPicker';
-import { useArts } from './sources';
 import { BOARD_LABEL, S } from './strings';
 import { CastTab, StyleTab, VerdictTab, WordsTab } from './tabs';
 import { tool } from './themes';

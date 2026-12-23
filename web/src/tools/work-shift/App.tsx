@@ -119,6 +119,7 @@ function TargetTab() {
         <F.Text label="說明" rows={3} maxLength={200} {...F.on('note')} />
         <F.Color label="顏色" {...F.on('color')} />
         <DocImage
+          library="item"
           assets={assets}
           value={image}
           onChange={(v) =>

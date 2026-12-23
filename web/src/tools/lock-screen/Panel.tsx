@@ -285,6 +285,7 @@ function PhotoDrop({
     <>
       <div data-testid={`${slot}-load`} data-state={image ? 'loaded' : 'empty'}>
         <FileDrop
+          library="photo"
           aria-label={slot === 'wallpaper' ? S.wallpaperDropArea : S.outerDropArea}
           accept="image/*"
           paste={paste ? 'document' : 'focus'}

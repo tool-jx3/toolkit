@@ -1,5 +1,6 @@
 /** 匯出分頁：整張（圖或動畫）、分開的元素、每位角色、六種判定、CCFOLIA 房間 ZIP */
 import { useRef, useState } from 'react';
+import { loadArt } from '@/core/artlib/sources';
 import { loadAssetBitmaps } from '@/core/assets';
 import { downloadBlob, safeFileName } from '@/core/files';
 import { Button, Field, Notice, ProgressBar, Section, Segmented, Toggle, useToast } from '@/ui';
@@ -19,7 +20,6 @@ import {
   roomZip,
 } from './output';
 import { assets } from './PicPicker';
-import { loadArt } from './sources';
 import { BOARD_LABEL, S, VIEW_LABEL } from './strings';
 import { tool } from './themes';
 import { ViewPick } from './ViewPick';

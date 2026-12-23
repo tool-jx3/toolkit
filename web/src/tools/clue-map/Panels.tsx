@@ -419,6 +419,7 @@ export function SceneTab() {
           ) : null}
         </div>
         <FileDrop
+          library="photo"
           aria-label={S.scene.dropLabel}
           accept="image/*"
           paste="off"
@@ -650,6 +651,7 @@ function ClueImageField({ spot }: { spot: Spot }) {
       ) : (
         <div className="flex min-w-0 flex-col gap-2" data-clue-drop>
           <FileDrop
+            library="item"
             aria-label={S.spot.imageDrop}
             accept="image/*"
             paste="focus"

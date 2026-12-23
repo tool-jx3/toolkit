@@ -194,6 +194,26 @@ test('witch-barrier：自己挑元素：一個一個、整類、隨機、全部�
   await expect(papers.and(page.locator('[aria-pressed=true]'))).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+test('witch-barrier：混進館藏的老照片、自己挑一張、自己擺一張', async ({ page }) => {
+  const errors = await openTool(page, 'witch-barrier');
+  const id = 'barrier-canvas';
+  await stopAt(page, false);
+  await tab(page, '元素');
+  await changes(page, id, () => page.getByRole('switch', { name: '混進老照片與館藏物品' }).click());
+  await expect(page.getByText(/張圖在準備/)).toHaveCount(0);
+  await radio(page, '自己挑');
+  await changes(page, id, () => button(page, '全部不選').click());
+  await button(page, /^館藏物品/).click();
+  await changes(page, id, () => button(page, '狐面').click());
+  await expect(page.getByTestId('barrier-count')).toHaveText('挑了 1 種');
+  await page.getByTestId('barrier-arrange').click();
+  await button(page, '加一張').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('tab', { name: '老照片與景' }).click();
+  await changes(page, id, () => dialog.getByRole('button', { name: '洋館' }).click());
+  await expect(page.getByTestId('barrier-selected')).toContainText('洋館');
+  expect(errors).toEqual([]);
+});
 test('witch-barrier：自己擺剪紙：拖曳、復原、鍵盤、加一張、換前後、移到前景、刪除、改回自動排', async ({
   page,
 }) => {

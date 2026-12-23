@@ -1,8 +1,8 @@
 /** 剪紙自動排的位置（純計算）：飄著的避開中間、不互相蓋住，上面吊一排、下面站一排 */
 import { createRandom, type Random, shuffled } from '@/core/vector/kit';
-import type { PropId } from '@/core/vector/papercuts';
-import { type BarrierDoc, fixPiece, type LayerId, PIECE_MAX, type Piece } from './model';
-import { firstPlace, placed, THEME_PROPS } from './props';
+import { artOf, type PieceId } from './arts';
+import { type BarrierDoc, fixPiece, LAYERS, type LayerId, PIECE_MAX, type Piece } from './model';
+import { firstPlace, placed, themeSet } from './props';
 
 export function canvasSize(d: Pick<BarrierDoc, 'canvas'>): { W: number; H: number; M: number } {
   const [W, H] = d.canvas.split('x').map(Number) as [number, number];
@@ -35,19 +35,19 @@ export function arrange(d: BarrierDoc, which: LayerId): Arrangement {
   ];
   const clear = scene ? L.clear / 100 : 0.52 + (L.clear / 100) * 0.42;
   const far = (x: number, y: number) => Math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2));
-  const set = L.source === 'theme' ? THEME_PROPS[d.theme] : placed(L.props);
+  const set = L.source === 'theme' ? themeSet(d.theme, L.mix) : placed(L.props);
   const pieces: Piece[] = [];
   const amount = L.amount / 100;
   const k = (L.size / 100) * M;
-  const deal = (ids: readonly PropId[]) => {
-    let bag: PropId[] = [];
+  const deal = (ids: readonly PieceId[]) => {
+    let bag: PieceId[] = [];
     return () => {
       if (!bag.length) bag = shuffled(ids, r);
       return bag.pop()!;
     };
   };
   const put = (
-    id: PropId,
+    id: PieceId,
     x: number,
     y: number,
     size: number,
@@ -114,8 +114,14 @@ export const piecesOf = (d: BarrierDoc, which: LayerId): Piece[] =>
     .pieces.map(fixPiece)
     .filter((p) => p !== null)
     .slice(0, PIECE_MAX);
+/** 兩層用到的館藏圖（素材庫的代號） */
+export const artsIn = (d: BarrierDoc): string[] => [
+  ...new Set(
+    LAYERS.flatMap((v) => piecesOf(d, v).map((p) => artOf(p.id))).filter((v) => v !== null),
+  ),
+];
 /** 新加的一張：吊著的在上面、站著的在下面，其他在正中間 */
-export function newPiece(id: PropId): Piece {
+export function newPiece(id: PieceId): Piece {
   const place = firstPlace(id);
   return {
     id,

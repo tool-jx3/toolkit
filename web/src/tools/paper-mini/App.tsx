@@ -59,6 +59,7 @@ function MiniTab({ id, setId }: { id: string | null; setId: (v: string) => void 
   const image = (label: string, k: 'image' | 'backImage') => (
     <Field label={label}>
       <DocImage
+        library="item"
         assets={assets}
         value={m?.[k] ?? null}
         maxSide={2000}
