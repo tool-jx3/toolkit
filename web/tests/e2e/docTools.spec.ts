@@ -51,6 +51,36 @@ const CASES: Case[] = [
   { id: 'bingo-card', tab: '畫面', label: '標題', canvas: 'bingo-canvas' },
   { id: 'paper-mini', tab: '棋子', label: '名字', canvas: 'mini-canvas' },
   { id: 'log-stats', tab: '日誌', label: '標題' },
+  /* 第六～八批 */
+  { id: 'lockpick', tab: '文字與外觀', label: '標題', canvas: 'lock-canvas', view: '解答' },
+  { id: 'stereogram', tab: '花紋與大小', label: '下面的字', canvas: 'stereo-canvas' },
+  {
+    id: 'overlay-cipher',
+    tab: '外觀與文字',
+    label: '標題',
+    canvas: 'overlay-canvas',
+  },
+  { id: 'light-reveal', tab: '燈與場景', label: '標題', canvas: 'light-canvas' },
+  {
+    id: 'phone-puzzle',
+    tab: '電話與電話簿',
+    label: '標題',
+    canvas: 'phone-canvas',
+    view: '電話簿',
+  },
+  { id: 'pipe-puzzle', tab: '文字', label: '標題', canvas: 'pipe-canvas', view: '題目的圖' },
+  { id: 'tarot-deck', tab: '抽牌', label: '標題', canvas: 'tarot-canvas' },
+  { id: 'forum-thread', tab: '版面', label: '標題', canvas: 'forum-canvas' },
+  { id: 'instrument-screen', label: '名字' },
+  { id: 'treasure-map', tab: '島與紙', label: '標題', canvas: 'map-canvas' },
+  { id: 'bottle-label', tab: '標籤', label: '名稱', canvas: 'label-canvas' },
+  { id: 'train-timetable', tab: '車站', label: '路線名稱', canvas: 'train-canvas' },
+  { id: 'tier-list', tab: '級別與外觀', label: '標題', canvas: 'tier-canvas', view: '匯出的圖' },
+  { id: 'phase-timer', tab: '設定', label: '標題', canvas: 'timer-canvas', view: '時程表' },
+  { id: 'spin-wheel', tab: '選項', label: '標題' },
+  { id: 'solo-oracle', tab: '名單與表', label: '故事的名字' },
+  { id: 'hex-flower', tab: '內容', label: '標題', canvas: 'hex-canvas' },
+  { id: 'party-bag', tab: '隊員', label: '標題', canvas: 'bag-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -197,6 +227,24 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['recruit-post', 3],
   ['bingo-card', 6],
   ['paper-mini', 2],
+  ['stereogram', 2],
+  ['overlay-cipher', 2],
+  ['light-reveal', 2],
+  ['phone-puzzle', 2],
+  ['pipe-puzzle', 2],
+  ['tarot-deck', 23],
+  ['forum-thread', 6],
+  [
+    'treasure-map',
+    4,
+    async (page) => {
+      await tab(page, '島與紙');
+      await page.getByRole('radio', { name: '4', exact: true }).click();
+    },
+  ],
+  ['bottle-label', 2],
+  ['train-timetable', 4],
+  ['hex-flower', 2],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())
   test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {

@@ -840,6 +840,8 @@ const model = useModelCache(ANIME_SEG_MODEL);
 | `PlayerHtmlButton`、`MountedPlay`（`@/ui/PlayerHtml`，2026-12-23） | `build`（`useCallback` 記住，回傳 `mountedHtml` 的結果）、`fileName`、`note`、`testId?`；`id`、`css`、`mount`、`config` | 「玩家的 HTML」按鈕（下載、複製、開新視窗試用）與在預覽裡直接試玩同一份互動程式。 |
 | `PicturePdfButton`（`@/ui/PicturePdf`，2026-12-23） | `label`、`name`、`size`（公釐）、`build(): PdfPage[]`、`dpi?`、`disabled?` | 每張向量圖一頁的 PDF，按下時才載入 pdf-lib、才算，按鈕上寫第幾頁。 |
 | `DocImage`、`docAssets(tool, store, ids)`、`useAssetCleanup`、`asImageRef`（`@/ui/DocImage`，2026-12-23） | `assets`、`value`、`onChange`、`maxSide?` | 文件裡的一張圖：存進圖片庫、專案檔帶著走、不用的清掉。`docAssets` 的結果直接展開給 `DocToolShell`。 |
+| `SecretFields`（`@/ui/SecretFields`，2026-12-23） | `tool`、`fields`、`assets`、`testId?`；文件裡要有 `Secret` 的欄位（`@/core/vector/secret`） | 「藏什麼」的欄位：字、54 種圖案或自己的圖（stereogram、overlay-cipher）。 |
+| `PictureHandles`（`@/ui/PictureHandles`，2026-12-23） | 放在 `PictureStage` 裡面；每個東西的位置與大小、選取、移動 | 在向量圖上拖曳擺位置，也能用方向鍵（按住 Shift 走大步）；拖曳中只算一步復原（light-reveal、treasure-map）。 |
 | `usePictureFonts`（`@/ui/usePictureFonts`，2026-12-23） | 字型清單與要用到的字 | 圖裡用網路字型（手寫字）時先載入，載好再重畫。 |
 
 ### 4.2 模組（`web/src/core/`、`web/src/ccfolia/`）
@@ -858,6 +860,9 @@ const model = useModelCache(ANIME_SEG_MODEL);
 | `@/core/vector`（2026-12-23） | 圖元 `image`（`source`、`x`、`y`、`w`、`h`、`crop?`、`opacity?`；存 SVG 時嵌成 PNG）；`fill`、`stroke` 可以是漸層（`@/core/vector/kit` 的 `linear`、`radial`） | 需要照片、漸層的工具不用再另外加工像素。 |
 | `@/core/vector/kit`（2026-12-23） | `path`、`line`、`rect`、`circle`、`text`、`linear`、`radial`、`fitSize`、`polygon`、`star`（`inner` 是比例）、`smooth`、`arcText`、`vertical`、`shadow`、`paperGrain`、`shuffled`、`mix`、`lightness`、`alpha`、`createRandom` | 畫圖常用的小工具：弧形字、直排、紙的紋理、平滑曲線。 |
 | `@/core/vector/pdf`（2026-12-23） | `picturesPdf(pages, { width, height }, { dpi?, title? }, onProgress?)` → `Blob` | 每張圖一頁，紙張照公釐。 |
+| `@/core/vector/secret`（2026-12-23） | `SECRET_KINDS`、`Secret`、`normalizeSecret`、`secretLines`、`secretPicture`、`pictureDark(pic)`（每個像素多黑）、`pixelsCanvas` | 把字、圖案、圖片變成一張黑白的圖再讀成數字，給「藏東西」的工具用。 |
+| `@/core/weighted`（2026-12-23） | `parseWeighted(source, max?)`、`totalWeight`、`pickWeighted(list, at)` | 一行一個、後面寫「*3」就有三倍機會的清單（spin-wheel、solo-oracle）；寫 0 就抽不到。 |
+| `@/core/interactive/playerCss`（2026-12-23） | `playerCss(selector, { max? })` | 玩家 HTML 共用的樣式（`pz-` 開頭的類別：標題、說明、按鈕、狀態列），各工具再加自己的。 |
 | `@/core/coc`（機率，2026-12-23） | `levelOdds(skill, bonus)` → 每種成功程度的機率、`successOdds(levels)` | 把每一種骰面都算一遍。骰子機率、日誌擲骰統計共用。 |
 | `@/core/vector/emblems`（2026-12-22） | `EMBLEM_IDS`（54 個）、`emblemName(id)`、`EMBLEM_GROUPS`、`emblemOptions()`、`emblem(id, x, y, size, { fill, outline?, line? })`、`emblemShapes(id, paint)` | 本站畫的單色紋樣：動物、器物、植物、天象、符號、幾何。印章、紋章、密碼鎖、頻譜謎題共用。 |
 | `@/core/interactive`（`mountedHtml`，2026-12-22） | `mountedHtml({ name, prefix, title, page?, css, mount, config, libs? })` → `{ standalone, snippet }` | 把 `mount(root, config, libs)` 用 `toString()` 放進玩家的單一 HTML。`mount` 與 `libs` 裡的函式不可以用到外面的東西。 |
@@ -1255,6 +1260,24 @@ loading-maker 預設（透明）、不透明背景＋預設的結尾動作（最
 | 賓果卡產生器（bingo-card 2026-12-23 登記）：題庫、題目、免費格、換一批、蓋章、連線 | ビンゴ、free space |
 | 紙立牌（paper-mini 2026-12-23 登記）：紙立牌、立繪、背面、左右相反、剪影、底座、往外摺的腳、三角帳篷、校正用的尺 | ペーパーミニチュア、standee |
 | 日誌擲骰統計（log-stats 2026-12-23 登記）：擲骰、檢定、成功率、平均骰值、骰運、戰績、骰值分布、成長檢定 | ログ、統計圖表 |
+| 開鎖小遊戲（lockpick 2026-12-23 登記）：鎖針、齒、缺口、第幾圈、插進去、收回、換一把鎖 | lockpick、pin、環形卡榫、撬鎖 |
+| 立體視謎圖（stereogram 2026-12-23 登記）：藏起來的東西、浮起來多少、鬥雞眼看、對眼睛用的點、花紋 | autostereogram、裸眼 3D、交叉視（介面不寫） |
+| 疊圖密碼（overlay-cipher 2026-12-23 登記）：紙、疊起來、第幾張、墨色、對齊記號、打散重來 | share、視覺密碼、圖層 |
+| 手電筒線索（light-reveal 2026-12-23 登記）：痕跡、手電筒、紫外線燈、照多大、沒照到的地方、開燈 | 黑光、ブラックライト、遮罩 |
+| 電話謎題（phone-puzzle 2026-12-23 登記）：撥號、拿起話筒、掛斷、忙線、空號、語音選單、電話簿、湊數的人家 | IVR、黑電話、DTMF |
+| 管線機關（pipe-puzzle 2026-12-23 登記）：管線、源頭、終點、固定的格子、接通、題號 | パイプ、pipe、水道管 |
+| 塔羅牌製作（tarot-deck 2026-12-23 登記）：大牌、正位、逆位、牌陣、牌背、抽牌、翻牌、木刻、夜金、彩繪 | 大阿爾克那、Arcana、カード |
+| 匿名論壇產生器（forum-thread 2026-12-23 登記）：樓、樓主、代號、看板、推、噓、被刪除、逐樓公開 | 串、スレ、ID（介面寫代號）、PTT、5ch |
+| 儀器畫面產生器（instrument-screen 2026-12-23 登記）：生命徵象、心搏過速、漏跳、停止、光點、掃一圈、反應、紙帶 | 心電圖波形的英文縮寫、バイタル、blip |
+| 藏寶圖製作（treasure-map 2026-12-23 登記）：島、地標、路線、寶藏（叉）、海怪、羅盤、撕成幾片、燒焦 | トレジャーマップ、X 標記、碎片（拼圖才用） |
+| 瓶身標籤產生器（bottle-label 2026-12-23 登記）：標籤、瓶子、裝多滿、手寫的字、多舊、撕掉一角、水漬 | ラベル、貼紙、酒標（只指酒的那一種） |
+| 列車時刻表（train-timetable 2026-12-23 登記）：車次、往終點、往起點、首班、末班、誤點、停駛、運行圖、翻牌、燈號 | ダイヤ、上下行（介面寫往起點、往終點）、班距 |
+| 分級表製作（tier-list 2026-12-23 登記）：級別、還沒排、東西、每格多大 | Tier、階層、池子 |
+| 階段計時器（phase-timer 2026-12-23 登記）：階段、下一段、這段重來、剩多久、主持人的備忘、玩家視窗、時程表 | フェーズ、Phase、鬧鐘 |
+| 命運輪盤（spin-wheel 2026-12-23 登記）：輪盤、選項、機會、每一格一樣大、抽中就拿掉、全部放回去 | ルーレット、權重（介面寫機會）、扇區 |
+| 單人神諭（solo-oracle 2026-12-23 登記）：神諭、可能性、但是、而且、轉折、緊張程度、第幾幕、靈感詞、還沒解決的事 | Oracle、Chaos Factor、GM 模擬器 |
+| 六角花隨機表（hex-flower 2026-12-23 登記）：六角花、走一步、走出邊緣、從對面回來、留在原地、現在的位置 | Hex Flower、六邊形、節點 |
+| 隊伍背包（party-bag 2026-12-23 登記）：公用袋、誰拿著、背得動多重、公費、平分、找錢、分掉 | インベントリ、負重上限、共有財産 |
 
 標點用全形；英文與數字前後加半形空白。
 

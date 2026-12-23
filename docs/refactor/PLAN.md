@@ -92,11 +92,11 @@
 | G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker、line-boil、paper-mini |
 | G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame、stream-pack |
 | G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split、room-layout、retro-sign |
-| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw、lock-maker、terminal-prop、seal-maker、logic-grid、clue-board、bomb-puzzle、spirit-board、forensic-match、fortune-slip、bingo-card |
-| G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card、crest-maker、coin-maker、flag-maker、news-screen、recruit-post |
-| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer、voice-fx、spectro-puzzle、radio-puzzle |
-| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast、explore-turns、coc-chase、world-calendar、progress-clock、dice-odds、log-stats |
-| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、point-map、reveal-map、metro-map、beam-puzzle、star-map、constellation |
+| G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、session-log、session-report、coc-typesetter、review-grid、crossword、scratch-card、lock-screen、id-ticket、clue-map、handout-maker、session-calendar、pdf-compress、scenario-timeline、plot-deck、card-print、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw、lock-maker、terminal-prop、seal-maker、logic-grid、clue-board、bomb-puzzle、spirit-board、forensic-match、fortune-slip、bingo-card、lockpick、stereogram、overlay-cipher、light-reveal、phone-puzzle、pipe-puzzle |
+| G7 介紹圖與宣傳 | 版型畫布（Konva）、3D（three.js） | magic-circle、pair-maker、character-select、acrylic-goods、ai-fail、char-chart、rank-chart、polaroid、relation-chart、prose-card、captcha-card、social-post、family-tree、qr-maker、pl-profile、skill-card、crest-maker、coin-maker、flag-maker、news-screen、recruit-post、tarot-deck、forum-thread、bottle-label、tier-list |
+| G8 影像與動圖 | 影片解碼、動圖編碼、程序生成 | video-anim、gif-combiner、music-frame、geo-bloom、vhs-frame、ambience-mixer、voice-fx、spectro-puzzle、radio-puzzle、instrument-screen |
+| G9 跑團輔助 | CoC 規則（骰子算式、成功等級、DB／體格、衍生值）、5e 的規則資料（`core/srd5`）、戰鬥追蹤 | coc-dice、coc-npc、coc-sheet、house-rules、npc-names、combat-tracker、5e-calc、fantasy-gen、floria-veins、yuyake-sheet、mystery-cast、explore-turns、coc-chase、world-calendar、progress-clock、dice-odds、log-stats、phase-timer、spin-wheel、solo-oracle、hex-flower、party-bag |
+| G10 地圖與網格 | 格子幾何（方格／六角格、座標、距離）、地圖畫布（Fabric） | battlemap、grid-maker、range-ruler、map-editor、floor-plan、map-fx、world-map、tile-map、cross-section、point-map、reveal-map、metro-map、beam-puzzle、star-map、constellation、treasure-map、train-timetable |
 
 <!-- tools:groups:end -->
 
@@ -349,6 +349,24 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | bingo-card | 賓果卡產生器（2026-12-23 第五批；四組題庫、最多 60 張、PDF、玩家自己點的 HTML） | townsean/bingo-card-generator | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
 | paper-mini | 紙立牌（2026-12-23 第五批；公釐的高度、背面、三種底座、自動排頁、校正尺、PDF） | cookie-rain/ttrpg-paper-mini-tool | MIT | G3 | ✅ | ✅ | ✅ | ✅ |
 | log-stats | 日誌擲骰統計（2026-12-23 第五批；讀 CCFOLIA 的日誌、戰績圖、骰運、成長名單、CSV） | bi9dri/coc-growing-checker | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
+| lockpick | 開鎖小遊戲（2026-12-23 第六批；三種金屬、五級難度、檢定結果換難度、限時、解答圖） | pierretusseau/lockpick-minigame | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| stereogram | 立體視謎圖（2026-12-23 第六批；四種花紋、平行視與鬥雞眼、斜坡、對焦點、解答圖） | KilledByAPixel/stereogram、dgtized/autostereogram | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| overlay-cipher | 疊圖密碼（2026-12-23 第六批；兩張或三張、對齊記號、透明底、拖著疊的 HTML） | coduri/VisualCrypto | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| light-reveal | 手電筒線索（2026-12-23 第六批；三種燈、三種場景、字與腳印、照到的說明、玩家的 HTML） | —（本站自己做） | — | G6 | ✅ | ✅ | ✅ | ✅ |
+| phone-puzzle | 電話謎題（2026-12-23 第六批；三種電話、語音選單、忙線與傳真、電話簿、號碼表） | —（本站自己做） | — | G6 | ✅ | ✅ | ✅ | ✅ |
+| pipe-puzzle | 管線機關（2026-12-23 第六批；三種樣子、自動出題、固定的格子、限時、玩家的 HTML） | HidayetDurandurdu/the-water-lines-of-farawayland | MIT | G6 | ✅ | ✅ | ✅ | ✅ |
+| tarot-deck | 塔羅牌製作（2026-12-23 第七批；22 張自畫、三種風格、四種牌陣、翻牌動圖、整副 ZIP） | —（本站自己做） | — | G7 | ✅ | ✅ | ✅ | ✅ |
+| forum-thread | 匿名論壇產生器（2026-12-23 第七批；三種版面、代號、時間、一次貼上、逐樓公開） | —（本站自己做） | — | G7 | ✅ | ✅ | ✅ | ✅ |
+| instrument-screen | 儀器畫面產生器（2026-12-23 第七批；生命徵象、雷達、測謊機與地震儀、時間表、GIF） | smappaa/live-canvas-ecg-display、junisan/RadarJS | MIT | G8 | ✅ | ✅ | ✅ | ✅ |
+| treasure-map | 藏寶圖製作（2026-12-23 第七批；自動的島、15 種地標、路線、三種紙、撕成幾片） | —（本站自己做） | — | G10 | ✅ | ✅ | ✅ | ✅ |
+| bottle-label | 瓶身標籤產生器（2026-12-23 第七批；五種標籤、六種瓶子、液體、做舊、手寫的字） | —（本站自己做） | — | G7 | ✅ | ✅ | ✅ | ✅ |
+| train-timetable | 列車時刻表（2026-12-23 第七批；四種圖、誤點與停駛、最快的車、換車） | seanyih/TrainDiagramMaker | MIT | G10 | ✅ | ✅ | ✅ | ✅ |
+| tier-list | 分級表製作（2026-12-23 第八批；拖曳與鍵盤、級別自訂、文字與圖片、文字版） | joeseesun/hangbang、SuperFola/TierListMaker | MIT | G7 | ✅ | ✅ | ✅ | ✅ |
+| phase-timer | 階段計時器（2026-12-23 第八批；分段倒數、玩家視窗、備忘、自動進下一段、時程表） | —（本站自己做） | — | G9 | ✅ | ✅ | ✅ | ✅ |
+| spin-wheel | 命運輪盤（2026-12-23 第八批；權重、抽中就拿掉、停在指定結果的 GIF、玩家的 HTML） | CrazyTim/spin-wheel | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
+| solo-oracle | 單人神諭（2026-12-23 第八批；是非題、緊張程度、場景檢查、靈感詞、隨機表、日誌） | WickedCreativeSystems/solo-oracle | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
+| hex-flower | 六角花隨機表（2026-12-23 第八批；2d6 走一格、三組範例、兩種邊緣、紀錄） | wmudge/hex-flower | MIT | G9 | ✅ | ✅ | ✅ | ✅ |
+| party-bag | 隊伍背包（2026-12-23 第八批；誰拿著什麼、重量、錢幣自訂、兩種平分、清單圖） | —（本站自己做） | — | G9 | ✅ | ✅ | ✅ | ✅ |
 
 上游更新的跟進（已上線的工具加功能，照一般的規格修訂與驗證）：
 

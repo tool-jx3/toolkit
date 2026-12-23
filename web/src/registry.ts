@@ -47,6 +47,9 @@ export const GROUPS: Record<GroupId, { name: string }> = {
   dev: { name: '開發用' },
 };
 
+/** 名稱就是 GitHub 的「作者/專案」的靈感來源（這個檔案每一頁都載入，網址不重複寫） */
+const github = (name: string): Inspiration => ({ name, url: `https://github.com/${name}` });
+
 export const TOOLS: readonly ToolEntry[] = [
   {
     id: '_gallery',
@@ -61,7 +64,7 @@ export const TOOLS: readonly ToolEntry[] = [
     summary: '把文字排成框線方框或純文字表格，貼到 CCFOLIA 聊天欄也能左右對齊。',
     group: 'G1',
     status: 'live',
-    inspiration: { name: 'sotsotssi/TextBoxGen', url: 'https://github.com/sotsotssi/TextBoxGen' },
+    inspiration: github('sotsotssi/TextBoxGen'),
   },
   {
     id: 'portrait-size',
@@ -69,10 +72,7 @@ export const TOOLS: readonly ToolEntry[] = [
     summary: '裁掉立繪四周的透明留白，再左右補透明邊統一寬度，切換差分時棋子大小不再忽大忽小。',
     group: 'G3',
     status: 'live',
-    inspiration: {
-      name: 'woolwag3338/character-image-size',
-      url: 'https://github.com/woolwag3338/character-image-size',
-    },
+    inspiration: github('woolwag3338/character-image-size'),
   },
   {
     id: 'apng-wipe',
@@ -90,10 +90,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '一鍵產生俯視的地下城戰鬥地圖：房間、洞窟、迷宮等 6 種生成法，石砌地城、洞穴、墓室三種地形，可調格數與每格 px，匯出 PNG 當 VTT 背景。',
     group: 'G10',
     status: 'live',
-    inspiration: {
-      name: 'usagineko7865-debug/battlemap-generator',
-      url: 'https://github.com/usagineko7865-debug/battlemap-generator',
-    },
+    inspiration: github('usagineko7865-debug/battlemap-generator'),
   },
   {
     id: 'message-box',
@@ -102,10 +99,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把 CCFOLIA 房間畫面發言時跳出的訊息框改成直播用的樣式：產生貼進 OBS 瀏覽器來源的自訂 CSS，畫面上只留訊息框。',
     group: 'G4',
     status: 'live',
-    inspiration: {
-      name: 'shiki365/message-box-maker',
-      url: 'https://github.com/shiki365/message-box-maker',
-    },
+    inspiration: github('shiki365/message-box-maker'),
   },
   {
     id: 'chat-window',
@@ -114,10 +108,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '做出 OBS 瀏覽器來源用的自訂 CSS，把 CCFOLIA 的聊天另開視窗變成直播畫面上的聊天／擲骰視窗，可以只列擲骰、依成敗上色。',
     group: 'G4',
     status: 'live',
-    inspiration: {
-      name: 'shiki365/chat-window-maker',
-      url: 'https://github.com/shiki365/chat-window-maker',
-    },
+    inspiration: github('shiki365/chat-window-maker'),
   },
   {
     id: 'text-fx',
@@ -138,10 +129,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '用 Discord 語音跑團直播時，把 Streamkit 的小頭像換成常駐立繪：說話時彈跳、發光、閃爍或張嘴，可附名字標籤，也能讓幾位候選人輪流用同一個席位，產生 OBS 瀏覽器來源的自訂 CSS。',
     group: 'G4',
     status: 'live',
-    inspiration: {
-      name: 'max-enterme/obs-tachie-generator',
-      url: 'https://github.com/max-enterme/obs-tachie-generator',
-    },
+    inspiration: github('max-enterme/obs-tachie-generator'),
   },
   {
     id: 'status-bar',
@@ -150,10 +138,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把 CCFOLIA 的角色狀態頁變成直播用的 HP／MP 狀態條：調好外觀後複製 CSS 貼進 OBS 瀏覽器來源，數值會即時連動。',
     group: 'G4',
     status: 'live',
-    inspiration: {
-      name: 'shiki365/status-bar-maker',
-      url: 'https://github.com/shiki365/status-bar-maker',
-    },
+    inspiration: github('shiki365/status-bar-maker'),
   },
   {
     id: 'text-path',
@@ -162,10 +147,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把一段文字沿著圓、螺旋、愛心或自己畫的線排成文字圖案，輸出可以直接貼到聊天室或社群平台的純文字。',
     group: 'G1',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/text-path-generator',
-      url: 'https://github.com/sotsotssi/text-path-generator',
-    },
+    inspiration: github('sotsotssi/text-path-generator'),
   },
   {
     id: 'variant-manager',
@@ -186,10 +168,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把一段文字做成「從雜誌剪字拼貼」的匿名信圖片：每個字是一張歪斜的彩色紙片，可下載透明 PNG、紙張底 JPG，或複製成 HTML、Roll20 格式。',
     group: 'G1',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/collage-letter',
-      url: 'https://github.com/sotsotssi/collage-letter',
-    },
+    inspiration: github('sotsotssi/collage-letter'),
   },
   {
     id: 'typewriter',
@@ -198,10 +177,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把一段文字做成逐字出現、亂碼閃爍、片尾名單捲動或卡拉 OK 變色的透明動畫，匯出 APNG、GIF、WebP，打字還能配上節奏對應的音效。',
     group: 'G1',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/Typewriter-apng',
-      url: 'https://github.com/sotsotssi/Typewriter-apng',
-    },
+    inspiration: github('sotsotssi/Typewriter-apng'),
   },
   {
     id: 'cutin',
@@ -210,10 +186,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把擲骰結果、勝負或一句喊話做成無縫循環的透明動畫：加工、配色、特效一次套好，匯出 CCFOLIA 切入或 Discord 貼圖用的 APNG、GIF。',
     group: 'G1',
     status: 'live',
-    inspiration: {
-      name: 'Taku-Taku-Taku/cutin-maker',
-      url: 'https://github.com/Taku-Taku-Taku/cutin-maker',
-    },
+    inspiration: github('Taku-Taku-Taku/cutin-maker'),
   },
   {
     id: 'discord-color',
@@ -234,10 +207,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '選造型、填文字，做出會彈出、打字、漂浮再退場的對話泡泡、通知視窗與 RPG 對話框，匯出透明背景的 APNG、GIF、WebP 動畫。',
     group: 'G1',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/TextBubbleMaker-preview',
-      url: 'https://github.com/sotsotssi/TextBubbleMaker-preview',
-    },
+    inspiration: github('sotsotssi/TextBubbleMaker-preview'),
   },
   {
     id: 'lyric-fx',
@@ -246,10 +216,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '放進音樂與有時間的歌詞，讓每一句帶著傾斜與透視落在畫面上逐字打出、抖動，唱完往上飄著淡出；匯出有聲影片、透明 WebM 或 PNG 連番，給直播疊加或 MV 用。',
     group: 'G1',
     status: 'live',
-    inspiration: {
-      name: 'YouRanCoder/LimbusLyricSimulator',
-      url: 'https://github.com/YouRanCoder/LimbusLyricSimulator',
-    },
+    inspiration: github('YouRanCoder/LimbusLyricSimulator'),
   },
   {
     id: 'rpg-screenshot',
@@ -270,10 +237,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把去背的全身立繪裁成 3:4 或 1:1 的上半身頭像：自動對準頭部，左右拖曳微調；或像證件照一樣把每一張的臉對到導引、裁成固定尺寸。可加描邊、光暈或陰影，逐張或整批下載 PNG。',
     group: 'G3',
     status: 'live',
-    inspiration: {
-      name: 'kimtaehee2018-maker/ccfolia-cropper',
-      url: 'https://github.com/kimtaehee2018-maker/ccfolia-cropper',
-    },
+    inspiration: github('kimtaehee2018-maker/ccfolia-cropper'),
   },
   {
     id: 'icon-maker',
@@ -294,10 +258,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '替每位角色做一條直立的膠囊形配色條：由上到下排出髮色、膚色、衣服等顏色，長度依身高換算、底部對齊並排，可從立繪取色，匯出 PNG。同一份角色清單也能排成色票櫃（圓形頭像與髮色、瞳色一覽，依顏色排序、點色塊複製色碼）與配色卡（照片＋自動取出的顏色、色名與 HEX，PNG／GIF）。',
     group: 'G3',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/CharColorPalette',
-      url: 'https://github.com/sotsotssi/CharColorPalette',
-    },
+    inspiration: github('sotsotssi/CharColorPalette'),
   },
   {
     id: 'height-board',
@@ -306,10 +267,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把多位角色的立繪依身高換成同一個比例尺並排在公分刻度上，一眼看出誰高誰矮：可調頭頂與腳底基準線、拖曳排位，匯出含刻度的 PNG。',
     group: 'G3',
     status: 'live',
-    inspiration: {
-      name: 'woolwag3338/character-height-board',
-      url: 'https://github.com/woolwag3338/character-height-board',
-    },
+    inspiration: github('woolwag3338/character-height-board'),
   },
   {
     id: 'emotion-maker',
@@ -318,10 +276,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '用眼睛、眉毛、嘴巴和汗滴、怒筋、臉紅等漫畫符號拼出 Q 版表情，存成清單後排成一張附文字的合輯圖，匯出透明 PNG。',
     group: 'G3',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/emotion-maker',
-      url: 'https://github.com/sotsotssi/emotion-maker',
-    },
+    inspiration: github('sotsotssi/emotion-maker'),
   },
   {
     id: 'bg-remover',
@@ -330,10 +285,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '去掉立繪、角色圖的背景：AI 模型認得動漫角色，白底與單色底也能依顏色去掉，再用筆刷修邊，存成透明 PNG／WebP。',
     group: 'G3',
     status: 'live',
-    inspiration: {
-      name: 'SkyTNT/anime-segmentation',
-      url: 'https://github.com/SkyTNT/anime-segmentation',
-    },
+    inspiration: github('SkyTNT/anime-segmentation'),
   },
   {
     id: 'anime-rig',
@@ -342,7 +294,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '拖進分好部件的 PSD 就自動綁定、當場動起來：眨眼、嘴型、頭髮物理，可以用攝影機或麥克風帶動，匯出透明 PNG 或影片。',
     group: 'G3',
     status: 'live',
-    inspiration: { name: '852wa/Anime2.5DRig', url: 'https://github.com/852wa/Anime2.5DRig' },
+    inspiration: github('852wa/Anime2.5DRig'),
   },
   {
     id: 'scene-transition',
@@ -351,10 +303,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '做出拉滿畫面的換場動畫：淡出、擦除、圓形收束、溶解、血液垂流、花瓣、蝙蝠群等 57 種效果，可加字幕，匯出透明背景的 WebP 或 APNG。不需要伺服器，圖片不會離開你的電腦。',
     group: 'G2',
     status: 'live',
-    inspiration: {
-      name: 'shiki365/scene-transition-maker',
-      url: 'https://github.com/shiki365/scene-transition-maker',
-    },
+    inspiration: github('shiki365/scene-transition-maker'),
   },
   {
     id: 'loading-maker',
@@ -363,10 +312,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把角色和進度條、轉圈圖示或換圖列組成跑團用的讀取畫面：可上傳角色動畫、拖曳排版，加上開場淡入與結尾消失演出，匯出 APNG、WebP、GIF。',
     group: 'G2',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/loading-maker',
-      url: 'https://github.com/sotsotssi/loading-maker',
-    },
+    inspiration: github('sotsotssi/loading-maker'),
   },
   {
     id: 'bg-motion',
@@ -399,10 +345,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把自己的背景、立繪、面板圖整理成 CCFOLIA 可以直接匯入的房間 ZIP：設計共用部件、一次排好多個場景的立繪與演出，再加上棋子與劇本文字；也可以讀入 CCFOLIA 匯出的房間 ZIP 繼續改。全部在瀏覽器裡完成。',
     group: 'G5',
     status: 'live',
-    inspiration: {
-      name: 'johnko00/ccfolia-room-zip-maker-demo',
-      url: 'https://github.com/johnko00/ccfolia-room-zip-maker-demo',
-    },
+    inspiration: github('johnko00/ccfolia-room-zip-maker-demo'),
   },
   {
     id: 'character-editor',
@@ -411,10 +354,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '讀入角色 JSON、CCFOLIA 編輯畫面的文字或 .json 檔，逐項確認差異後再覆寫；編輯狀態、參數與聊天面板，輸出可以直接貼進 CCFOLIA 的角色資料。',
     group: 'G5',
     status: 'live',
-    inspiration: {
-      name: 'organon-torah/ccfoliaCharacterEditor',
-      url: 'https://github.com/organon-torah/ccfoliaCharacterEditor',
-    },
+    inspiration: github('organon-torah/ccfoliaCharacterEditor'),
   },
   {
     id: 'foreground-frame',
@@ -423,10 +363,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '做出 CCFOLIA「前景」用的框圖片：中間的窗透明、框上加線條、陰影、藤蔓與鎖鏈等裝飾，還能依時間帶、天氣做出好幾張差分，一次匯出成 ZIP。',
     group: 'G5',
     status: 'live',
-    inspiration: {
-      name: 'shiki365/foreground-frame-maker',
-      url: 'https://github.com/shiki365/foreground-frame-maker',
-    },
+    inspiration: github('shiki365/foreground-frame-maker'),
   },
   {
     id: 'log-converter',
@@ -435,10 +372,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把 CCFOLIA 匯出的聊天日誌轉成小說、時間軸或 CCFOLIA 風格的網頁：指定旁白與閒聊、嵌入頭像與插圖、分割檔案，也能做成貼進部落格的版本。全部在瀏覽器裡處理。',
     group: 'G5',
     status: 'live',
-    inspiration: {
-      name: 'Eon-00/eon-ccfolia-log-converter',
-      url: 'https://github.com/Eon-00/eon-ccfolia-log-converter',
-    },
+    inspiration: github('Eon-00/eon-ccfolia-log-converter'),
   },
   {
     id: 'psd-studio',
@@ -447,10 +381,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '一次替房間 ZIP、PSD 的每個圖層或一整批圖片調色：色相、曲線、漸層對應，也能單張微調；房間 ZIP 會自動改名並同步房間資料，還能補邊到 24 px 倍數、把 APNG 壓到上傳限制以內。',
     group: 'G5',
     status: 'live',
-    inspiration: {
-      name: 'fyam-hamu/F_Ccfolia-PSD-Studio',
-      url: 'https://github.com/fyam-hamu/F_Ccfolia-PSD-Studio',
-    },
+    inspiration: github('fyam-hamu/F_Ccfolia-PSD-Studio'),
   },
   {
     id: 'scenario-cards',
@@ -471,10 +402,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '貼上台本或描寫，切成一則一則的 CCFOLIA 劇本文字（シナリオテキスト），台詞帶說話者的立繪與差分、描寫與 HO 附圖，匯出成可以直接讀入房間的 ZIP。',
     group: 'G5',
     status: 'live',
-    inspiration: {
-      name: 'shiki365/scenario-text-maker',
-      url: 'https://github.com/shiki365/scenario-text-maker',
-    },
+    inspiration: github('shiki365/scenario-text-maker'),
   },
   {
     id: 'scenario-editor',
@@ -483,10 +411,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '左邊逐段寫劇本、右邊即時排成 A4 書頁：標題、對話、檢定框、表格、流程圖、NPC 卡、目錄與彈出視窗，可以列印、下載 PDF 或匯出附目錄的閱覽 HTML；作品存在瀏覽器裡，保留過去的版本。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'sedn14636361/trpg-scenario-editor',
-      url: 'https://github.com/sedn14636361/trpg-scenario-editor',
-    },
+    inspiration: github('sedn14636361/trpg-scenario-editor'),
   },
   {
     id: 'session-log',
@@ -531,10 +456,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把跑過的劇本排成九宮格或清單：每格放劇本的圖、規則、作者，挑最多 3 個心得標籤（標籤可以自己改），存成 PNG 分享；收集團員的檔案還能排出同一個劇本的心得比較圖。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/scenario-review',
-      url: 'https://github.com/sotsotssi/scenario-review',
-    },
+    inspiration: github('sotsotssi/scenario-review'),
   },
   {
     id: 'crossword',
@@ -543,10 +465,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把答案與提示（或從劇本、跑團日誌挑出的單字與句子）自動排成填字遊戲，當作劇本的謎題講義；題目版與解答版都能下載 PNG、HTML 或列印。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/text2crossword',
-      url: 'https://github.com/sotsotssi/text2crossword',
-    },
+    inspiration: github('sotsotssi/text2crossword'),
   },
   {
     id: 'scratch-card',
@@ -555,10 +474,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '做一張可以用滑鼠或手指刮開的刮刮卡當 handout：底下藏著隨機抽出的圖示、句子或圖片，刮開時噴出彩帶；可以存成能刮的互動 HTML，或複製分享連結給玩家。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/Scratchcard',
-      url: 'https://github.com/sotsotssi/Scratchcard',
-    },
+    inspiration: github('sotsotssi/Scratchcard'),
   },
   {
     id: 'lock-screen',
@@ -600,10 +516,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把影片的一段剪成循環播放的 APNG、WebP 或 GIF：選起點與終點、框出要的範圍、調整每秒格數、尺寸與播放速度，全部在瀏覽器裡轉換。',
     group: 'G8',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/video-to-pic',
-      url: 'https://github.com/sotsotssi/video-to-pic',
-    },
+    inspiration: github('sotsotssi/video-to-pic'),
   },
   {
     id: 'gif-combiner',
@@ -612,10 +525,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把好幾張 GIF 動圖排進同一張畫布，各自照原本的速度循環：拖曳排版、拉角落改大小，或依格數一鍵排成格線，再合成一張 GIF（也能存成 APNG、WebP）。',
     group: 'G8',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/GIF-Combiner',
-      url: 'https://github.com/sotsotssi/GIF-Combiner',
-    },
+    inspiration: github('sotsotssi/GIF-Combiner'),
   },
   {
     id: 'music-frame',
@@ -654,10 +564,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '用鋼筆、手繪、圓與星形加上對稱尺畫出魔法陣、印記或簽名，放上盧恩文字與發光效果，再排好出場動態，匯出 PNG、GIF、APNG 或 WebP。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/magic-circle-maker',
-      url: 'https://github.com/sotsotssi/magic-circle-maker',
-    },
+    inspiration: github('sotsotssi/magic-circle-maker'),
   },
   {
     id: 'pair-maker',
@@ -666,10 +573,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '挑一個版型，在畫布上點哪裡就改哪裡：兩人資料、配對、花紋橫幅、多人資料卡、置頂貼文與會自動分頁的文字記錄，加上可自由旋轉的貼紙，下載 PNG 或 PDF。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'baegop157902/PairMaker',
-      url: 'https://github.com/baegop157902/PairMaker',
-    },
+    inspiration: github('baegop157902/PairMaker'),
   },
   {
     id: 'character-select',
@@ -678,10 +582,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '做出格鬥遊戲風格的選角畫面動畫：放進角色圖片、設定每位玩家要選誰，游標依序移動並確定，可加大主格與選取效果，存成 APNG、WebP、GIF、MP4，或做成能自己選的互動 HTML。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/select-your-chara',
-      url: 'https://github.com/sotsotssi/select-your-chara',
-    },
+    inspiration: github('sotsotssi/select-your-chara'),
   },
   {
     id: 'acrylic-goods',
@@ -690,10 +591,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把去背圖做成可以轉動的 3D 壓克力立牌、會晃動的搖搖樂與多層的立體透視，調整厚度、留白與打光，存成會旋轉的 APNG、GIF、WebP 或 GLB 模型。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/acrylic-goods',
-      url: 'https://github.com/sotsotssi/acrylic-goods',
-    },
+    inspiration: github('sotsotssi/acrylic-goods'),
   },
   {
     id: 'coc-dice',
@@ -702,10 +600,7 @@ export const TOOLS: readonly ToolEntry[] = [
       'CoC 7 版的技能檢定（獎勵骰、懲罰骰、自動判定成功等級）與自訂算式擲骰，附擲骰紀錄；另有傷害計算：貼上 BCDice 的擲骰結果，扣掉護甲後加總成「:HP-」指令。',
     group: 'G9',
     status: 'live',
-    inspiration: {
-      name: 'ihoukentiku/ihoukentiku.github.io',
-      url: 'https://github.com/ihoukentiku/ihoukentiku.github.io',
-    },
+    inspiration: github('ihoukentiku/ihoukentiku.github.io'),
   },
   {
     id: 'coc-npc',
@@ -714,10 +609,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '一次管理多個 CoC 7 版／6 版的 NPC：用骰子算式擲屬性，自動算出 HP、MP、SAN、DB 與體格，加上技能與攻擊指令，輸出可以直接貼進 CCFOLIA 的角色 JSON 與聊天面板。',
     group: 'G9',
     status: 'live',
-    inspiration: {
-      name: 'ihoukentiku/ihoukentiku.github.io',
-      url: 'https://github.com/ihoukentiku/ihoukentiku.github.io',
-    },
+    inspiration: github('ihoukentiku/ihoukentiku.github.io'),
   },
   {
     id: 'coc-sheet',
@@ -726,10 +618,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '在瀏覽器填好 CoC 調查員角色卡（支援 7 版與 6 版）：屬性、HP、SAN、DB、移動力與技能點數自動算，可以管理多張角色卡、裁切頭像，印成 A4 兩頁或存成 PDF、PNG，也能複製成 CCFOLIA 角色。',
     group: 'G9',
     status: 'live',
-    inspiration: {
-      name: 'ihoukentiku/ihoukentiku.github.io',
-      url: 'https://github.com/ihoukentiku/ihoukentiku.github.io',
-    },
+    inspiration: github('ihoukentiku/ihoukentiku.github.io'),
   },
   {
     id: 'house-rules',
@@ -750,10 +639,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '產生透明背景的方格或六角格 PNG：設定格數、大小、線條與發光，可以加上 1-1、A1、流水號等座標；六角格能網格化成 CCFOLIA 對得齊的尺寸。',
     group: 'G10',
     status: 'live',
-    inspiration: {
-      name: 'ihoukentiku/ihoukentiku.github.io',
-      url: 'https://github.com/ihoukentiku/ihoukentiku.github.io',
-    },
+    inspiration: github('ihoukentiku/ihoukentiku.github.io'),
   },
   {
     id: 'range-ruler',
@@ -762,10 +648,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '以中心格為起點，把每一格的距離寫在格子上、依距離上色，做成可以疊在地圖上的方格或六角格量尺 PNG；點格子就能個別改文字與顏色。',
     group: 'G10',
     status: 'live',
-    inspiration: {
-      name: 'ihoukentiku/ihoukentiku.github.io',
-      url: 'https://github.com/ihoukentiku/ihoukentiku.github.io',
-    },
+    inspiration: github('ihoukentiku/ihoukentiku.github.io'),
   },
   {
     id: 'map-editor',
@@ -774,10 +657,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '在方格或六角格上畫戰鬥地圖與平面圖：地面、牆壁、房間、家具與地圖符號、格子填色、手繪與文字，可以群組與布林運算；也能依種子隨機產生村鎮（建築的室內擺好家具）與城市平面圖再接著改；地圖自動存在瀏覽器，選範圍匯出 PNG、JPEG、SVG。',
     group: 'G10',
     status: 'live',
-    inspiration: {
-      name: 'ihoukentiku/ihoukentiku.github.io',
-      url: 'https://github.com/ihoukentiku/ihoukentiku.github.io',
-    },
+    inspiration: github('ihoukentiku/ihoukentiku.github.io'),
   },
   {
     id: 'ai-fail',
@@ -795,10 +675,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '同一份角色清單做成兩種圖：把角色拖到性格四象限上（可以好幾頁，還能算兩人的契合度），或排成一圈畫關係圖、用不同的線連起來，存成 PNG。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/char-quadrant',
-      url: 'https://github.com/sotsotssi/char-quadrant',
-    },
+    inspiration: github('sotsotssi/char-quadrant'),
   },
   {
     id: 'floor-plan',
@@ -819,10 +696,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '盲選排行榜：放進角色的名字與照片，一次揭曉一位、當場決定名次，下一位是誰事先不知道、名次確定後就不能改，排完存成 PNG 或 WebP。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'sotsotssi/would-you-rank',
-      url: 'https://github.com/sotsotssi/would-you-rank',
-    },
+    inspiration: github('sotsotssi/would-you-rank'),
   },
   {
     id: 'polaroid',
@@ -852,10 +726,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把台詞、後日談、劇本宣傳文句或心得排成 1200 × 1600 的直式圖片：封面、內文頁或照片＋文字三種版面，文字可以加粗、換色、螢光筆，放不下時自動接到下一頁，存成 PNG 或 ZIP。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'dan0030/writeediter2',
-      url: 'https://github.com/dan0030/writeediter2',
-    },
+    inspiration: github('dan0030/writeediter2'),
   },
   {
     id: 'captcha-card',
@@ -897,10 +768,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把劇本販售頁、handout 的線索、角色卡的連結做成有樣式的 QR code：點與三個角的形狀和顏色（單色或漸層）、背景、中間放 Logo 或頭像、圓形，挑一組外觀預設就好看；產生後自動讀一次確認掃得出來，匯出 PNG、JPEG、WebP、SVG 或直接複製。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'kozakdenys/qr-code-styling',
-      url: 'https://github.com/kozakdenys/qr-code-styling',
-    },
+    inspiration: github('kozakdenys/qr-code-styling'),
   },
   {
     id: 'map-fx',
@@ -921,7 +789,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '做跑團用的線索道具圖：報紙剪報、通緝令、便條、便利貼、拍立得、系統視窗、遊戲的系統通知、終端機、手機簡訊、電子郵件、古文書・手記，可以塗黑、蓋狀態印章、換紙張質感，匯出 PNG 或直接複製貼到 CCFOLIA；也能做證據資料：UV 下才發光的隱形墨水與血跡、解讀後的原文、證據小物、紙張老化、直書、撕碎的拼圖碎片。',
     group: 'G6',
     status: 'live',
-    inspiration: { name: 'KKumuu/trpgforkk', url: 'https://github.com/KKumuu/trpgforkk' },
+    inspiration: github('KKumuu/trpgforkk'),
   },
   {
     id: 'ui-frame',
@@ -951,10 +819,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把劇本、手冊、角色卡的 PDF 縮小，方便傳 Discord（免費帳號 10 MB）、上傳 BOOTH 或雲端：整理結構、合併重複的圖片、照片依解析度重新壓縮，或整頁轉成圖片；一次可以壓很多個、留最小的、比原檔大就不換，檔案不會上傳。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'mrflamingchad67/qcompress',
-      url: 'https://github.com/mrflamingchad67/qcompress',
-    },
+    inspiration: github('mrflamingchad67/qcompress'),
   },
   {
     id: 'npc-names',
@@ -971,10 +836,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把立繪、頭像做成 CCFOLIA、Roll20、Foundry 等 VTT 用的圓形棋子：放進有花紋的外框，頭、角、武器可以出框蓋在外框上，敵人可以做成編號 1～N 的一組，存成透明背景的 PNG；檔案不會上傳。',
     group: 'G3',
     status: 'live',
-    inspiration: {
-      name: 'arcana-hanna/token-workshop',
-      url: 'https://github.com/arcana-hanna/token-workshop',
-    },
+    inspiration: github('arcana-hanna/token-workshop'),
   },
   {
     id: 'pl-profile',
@@ -983,10 +845,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '揪團、開團前的自我介紹卡＋地雷表：暱稱、頭像、玩過的系統、喜歡的風格、可以的時段，跑團常見的題材用「盡量來～地雷」五級標出來；存成圖片、純文字或分享連結，KP 還能把幾個 PL 的地雷表合成對照表。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'sonata9x/trpg-profile-maker',
-      url: 'https://github.com/sonata9x/trpg-profile-maker',
-    },
+    inspiration: github('sonata9x/trpg-profile-maker'),
   },
   {
     id: 'scenario-timeline',
@@ -995,7 +854,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把劇本的事件經過、NPC 的行動排在可以縮放的時間軸上：1925 年這類真實日期、「第 N 天 21:00」或架空曆的年份都可以，依角色、NPC、地點分泳道，拖曳改時間；也能轉成年表列印或複製，PL 檢視拿掉 GM 專用的事件給玩家看，匯出 PNG、SVG、文字年表與 CSV。',
     group: 'G6',
     status: 'live',
-    inspiration: { name: 'visjs/vis-timeline', url: 'https://github.com/visjs/vis-timeline' },
+    inspiration: github('visjs/vis-timeline'),
   },
   {
     id: 'ambience-mixer',
@@ -1004,7 +863,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把雨聲、風、雷、海浪、營火、時鐘、心跳、遠方的人聲等環境音疊成跑團場景的背景聲：預設組合一鍵套用，各自調音量與強度，分享連結，再匯出可以無縫循環的 MP3 或 WAV 放進 CCFOLIA 當 BGM；聲音都是程式合成的，可以自由使用。',
     group: 'G8',
     status: 'live',
-    inspiration: { name: 'remvze/moodist', url: 'https://github.com/remvze/moodist' },
+    inspiration: github('remvze/moodist'),
   },
   {
     id: 'world-map',
@@ -1121,10 +980,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '『夕色染空』（ゆうやけこやけ）的角色卡：能力值、特技與弱點、對小鎮與同伴的緣分；奇妙、思念、夢的增減都有紀錄，依緣分的深度幕間結算、花費夢加強緣分，場景結束時一次把夢分給同桌的每個角色。印成角色卡或 PNG，也能複製成 CCFOLIA 的棋子。規則書的特技與弱點不內建，自己填。',
     group: 'G9',
     status: 'live',
-    inspiration: {
-      name: 'mrkb-fvtt-modules/fvtt-gss',
-      url: 'https://github.com/mrkb-fvtt-modules/fvtt-gss',
-    },
+    inspiration: github('mrkb-fvtt-modules/fvtt-gss'),
   },
   {
     id: 'skill-card',
@@ -1133,10 +989,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把角色的技能排成一張卡：角色卡（立繪、稱號、稀有度、特徵、HP 與速度、三種攻擊類型的抗性）與奧義卡（等級、精神與各屬性的消耗、屬性抗性），技能有屬性、攻擊類型、硬幣、威力與等級，說明裡用 [名字] 插入帶圖示的關鍵字。7 個屬性與關鍵字都能自己改；也可以載入自己準備的素材包，改用那些圖畫。匯出 PNG（一張或全部）。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'ggbb0711/limbus-id-creator',
-      url: 'https://github.com/ggbb0711/limbus-id-creator',
-    },
+    inspiration: github('ggbb0711/limbus-id-creator'),
   },
   {
     id: 'mystery-cast',
@@ -1145,10 +998,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '謀殺之謎與多角色劇本的配役：每位玩家把角色依想演的順序排好、標出不想要的，就得到配對結果——讓大家拿到的名次加起來最小，或公平地隨機輪流挑；可以鎖定某人演某角，配不出來時說明卡在哪裡。產生填寫連結讓玩家自己排、把回覆碼傳回來；結果複製成文字或下載圖片。',
     group: 'G9',
     status: 'live',
-    inspiration: {
-      name: 'azumay-ybk/Madamisu_haiyaku',
-      url: 'https://github.com/azumay-ybk/Madamisu_haiyaku',
-    },
+    inspiration: github('azumay-ybk/Madamisu_haiyaku'),
   },
   {
     id: 'card-print',
@@ -1157,10 +1007,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把卡片的圖排成可以在家印、裁的 PDF：撲克、橋牌、塔羅等常見尺寸或自訂，每張設張數、背面共用或各自設定，A4、A3、Letter 等紙張自動算每頁張數，加間距、出血、裁切線與角落標記，雙面長邊翻、短邊翻並能校正偏移。也能把劇本 PDF 拼成騎馬釘或分台的小冊子，自動補空白頁、爬移補償。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'mephitrpg/rpg-cards',
-      url: 'https://github.com/mephitrpg/rpg-cards',
-    },
+    inspiration: github('mephitrpg/rpg-cards'),
   },
   {
     id: 'table-buttons',
@@ -1169,10 +1016,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把隨機表做成 CCFOLIA 的按鈕：編好表名、骰子算式與每個骰值的結果（可以寫範圍，缺少、重複的骰值會提醒），試擲、看機率；按鈕圖可以調字型、圖示、背景、邊框、圓角與底圖，排在盤面上對齊、等間隔，匯出成點一下就送出 /roll-table 的螢幕面板房間 ZIP，也能加進自己的房間 ZIP。',
     group: 'G5',
     status: 'live',
-    inspiration: {
-      name: 'Tetoriapot/scenebutton-maker',
-      url: 'https://github.com/Tetoriapot/scenebutton-maker',
-    },
+    inspiration: github('Tetoriapot/scenebutton-maker'),
   },
   {
     id: 'image-split',
@@ -1202,10 +1046,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '跑團時推進時間、擲隨機遭遇的 GM 工具（不限系統）：每按一次推進一個回合（長度自訂，時間軌與遊戲內的時刻），每 N 回合擲遭遇檢定（也收 BCDice 的寫法），命中時從遭遇表抽一列、數量先擲好；遭遇表可以自己編、讀入 CSV／JSON，依區域切換；火把、法術等計時器照真實時間或遊戲時間倒數，關掉頁面也照樣算。5e 的 XP 分配可以打開，遭遇能一鍵送到先攻與戰鬥追蹤。',
     group: 'G9',
     status: 'live',
-    inspiration: {
-      name: 'Sectr99/DungeonTracker',
-      url: 'https://github.com/Sectr99/DungeonTracker',
-    },
+    inspiration: github('Sectr99/DungeonTracker'),
   },
   {
     id: 'coc-chase',
@@ -1214,10 +1055,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '《克蘇魯的呼喚》7 版追逐的 KP 面板：速度檢定與開始前的逃脫、地點軌與地點之間的險境與障礙（也能擲隨機險境）、依 DEX 的行動順序、移動行動與欠下的行動、衝突、載具的全速前進與衝撞、中途加入；另有《Keeper Companion》的移動點數簡易規則。面板內擲骰或複製 CCFOLIA 指令讓玩家擲、再填回骰值，每一步寫進日誌、都能復原；地點與 NPC 存成準備檔，讀得懂 coc-chase-manager 的檔案。',
     group: 'G9',
     status: 'live',
-    inspiration: {
-      name: 'mkapornaky/coc-chase-manager',
-      url: 'https://github.com/mkapornaky/coc-chase-manager',
-    },
+    inspiration: github('mkapornaky/coc-chase-manager'),
   },
   {
     id: 'line-boil',
@@ -1244,10 +1082,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '填一次團名、劇本、GM 與 PL 名單，做出一整套風格一致的直播畫面：開場倒數、休息、結尾、跑團中（透明的鏡頭框、名牌、聊天區、話題條、時鐘）、雜談；古書、深海、終端機、調查檔案等 9 種風格與主色。匯出 OBS 的場景群組，匯入一次五個場景全部建好，也能複製瀏覽器來源的網址、下載離線包與 PNG，還能一起放上聊天視窗與 Discord 通話立繪。',
     group: 'G4',
     status: 'live',
-    inspiration: {
-      name: 'z00mggwp/obs-overlay-wizard',
-      url: 'https://github.com/z00mggwp/obs-overlay-wizard',
-    },
+    inspiration: github('z00mggwp/obs-overlay-wizard'),
   },
   {
     id: 'puzzle-sheet',
@@ -1256,10 +1091,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '出解謎線索用的謎題紙：找字（沒圈到的字讀得出一句話）、迷宮（走對的路讀得出一句話）、數織（填完看到線索的圖）、數獨（圈起來的格子是你要的數字）。每一題做好都會自己解一遍，確認每個詞只有一處、只有一條路、只有一個解；同樣的設定與題號可以再做出同一張。匯出題目與解答的 PNG、列印成 A4、GM 說明，或給玩家一個沒有網路也能解的 HTML。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'monitacodes/large-print-word-search-generator',
-      url: 'https://github.com/monitacodes/large-print-word-search-generator',
-    },
+    inspiration: github('monitacodes/large-print-word-search-generator'),
   },
   {
     id: 'point-map',
@@ -1268,10 +1100,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '不畫平面圖，只畫有哪些地點、怎麼去：城市調查、大宅探索、地城都適用。地點寫給玩家的描述、GM 備註、出沒的人與標籤，路線有門、上鎖的門、祕道、樓梯、車程與單向，樓層之間互相連結；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格。未公開的地點與路線不會出現在玩家版；匯出兩版的 PNG、列印，以及每個地點通到哪裡的清單。',
     group: 'G10',
     status: 'live',
-    inspiration: {
-      name: 'ilkkahanninen/mapmaker',
-      url: 'https://github.com/ilkkahanninen/mapmaker',
-    },
+    inspiration: github('ilkkahanninen/mapmaker'),
   },
   {
     id: 'three-view',
@@ -1280,10 +1109,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '做一個從正面、側面、上面看是三個不同圖的立體，當成解謎道具：玩家要轉到對的角度，才看得到密碼、符號或名字。三個面各放文字、18 種符號、圖片或手繪的格子（也可以只用兩面），自動補正剪影、接起離開的零件、顯示每一面的一致率與怎麼改；顏色、材質、光、底座都能調，自動找三面都讀不出來的角度當謎面。匯出旋轉的 APNG、GIF、WebP 與影片、GM 的解答圖、玩家自己轉的單檔 HTML（可以要求輸入答案），以及 GLB 與 STL。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'chihaya369/voxmitsu',
-      url: 'https://github.com/chihaya369/voxmitsu',
-    },
+    inspiration: github('chihaya369/voxmitsu'),
   },
   {
     id: 'reveal-map',
@@ -1292,10 +1118,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '面對面或直播跑團時，把地圖投影給玩家看：一開始全部蓋著，走到哪裡揭開到哪裡。GM 的畫面看得到整張地圖，另開的玩家視窗只收得到揭開的部分。用格子（方格、六角格）、圓刷、方塊、多邊形、一間一間的房間揭開或蓋回去，隊伍移動時自動揭開周圍；地點標記與 GM 備註、量距離、好幾張地圖、黑畫面，匯出玩家看到的 PNG 或遮罩。',
     group: 'G10',
     status: 'live',
-    inspiration: {
-      name: 'jkfrydendahl/Hex-Atlas',
-      url: 'https://github.com/jkfrydendahl/Hex-Atlas',
-    },
+    inspiration: github('jkfrydendahl/Hex-Atlas'),
   },
   {
     id: 'cipher-maker',
@@ -1304,7 +1127,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '打一句話，做成密碼或符號的道具圖：豬圈密碼、摩斯電碼、點字、旗語、國際信號旗、凱撒、維吉尼亞、數字編碼等 16 種，中文有注音鍵盤、中文電碼、換行抄寫、柵欄和挖洞的格板。附解答、對照表與由淺到深的三層提示，做好會照密文解一次確認解得開，匯出 PNG、JPEG、WebP、SVG 或整包 ZIP。',
     group: 'G6',
     status: 'live',
-    inspiration: { name: 'puzztool/puzztool', url: 'https://github.com/puzztool/puzztool' },
+    inspiration: github('puzztool/puzztool'),
   },
   {
     id: 'jigsaw',
@@ -1313,10 +1136,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把地圖、照片或一段文字切成拼片，存成玩家用瀏覽器打開就能拼的 HTML：拖曳、靠近自動接上、可以要求旋轉，拼好時顯示線索，進度會記住。方格或不規則的切法、圓頭／尖角／波浪的接縫，可以先扣住幾片之後再給；也能存成單片透明 PNG（放到 CCFOLIA 一起拼）與印出來剪的切線 SVG。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'weevilgenius/puzzle-generator',
-      url: 'https://github.com/weevilgenius/puzzle-generator',
-    },
+    inspiration: github('weevilgenius/puzzle-generator'),
   },
   {
     id: 'metro-map',
@@ -1325,10 +1145,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '畫虛構城市的捷運與鐵路圖：放站、接線，自動走水平、垂直與 45 度，同一段的線並排、站名避開線；轉乘站、支線、環狀線、快車跳站、停用的站都有。「不存在的車站」只有主持人版看得到，另外能做車廂裡的橫式路線條與月台站名牌，存成 PNG、SVG 或整組 ZIP。',
     group: 'G10',
     status: 'live',
-    inspiration: {
-      name: 'fibo3090-code/transit-diagram-studio',
-      url: 'https://github.com/fibo3090-code/transit-diagram-studio',
-    },
+    inspiration: github('fibo3090-code/transit-diagram-studio'),
   },
   {
     id: 'voice-fx',
@@ -1337,10 +1154,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '用麥克風錄一段話或放一個音檔，變成電話、答錄機、錄音帶、對講機、老收音機、怪物、幽靈、機器人的聲音：17 種效果可以再微調，某一段可以消音或蓋上雜訊，加上底噪、環境音與電話嘟嘟聲，存成 MP3 或 WAV。錄音只留在瀏覽器，不會上傳。',
     group: 'G8',
     status: 'live',
-    inspiration: {
-      name: 'Inkesk-Dozing/Awaaz',
-      url: 'https://github.com/Inkesk-Dozing/Awaaz',
-    },
+    inspiration: github('Inkesk-Dozing/Awaaz'),
   },
   {
     id: 'beam-puzzle',
@@ -1349,10 +1163,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '出一間「推鏡子、轉鏡子，把光束引到水晶」的機關房：三種難度、只能轉／只能推／混著，附陷阱水晶、坑、玻璃與不相干的鏡子。每一題都確認解得開、沒有動一面就過的捷徑；給起始圖、解答圖、空房間、解法步驟與危險的動作，還能做成玩家自己動手玩的 HTML。',
     group: 'G10',
     status: 'live',
-    inspiration: {
-      name: 'jl9937/ttrpg-mirror-puzzle-generator',
-      url: 'https://github.com/jl9937/ttrpg-mirror-puzzle-generator',
-    },
+    inspiration: github('jl9937/ttrpg-mirror-puzzle-generator'),
   },
   {
     id: 'star-map',
@@ -1361,10 +1172,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '科幻團的六角格星圖：隨機產生星系、行星、勢力範圍與航線，再逐格修改、搬移、接航線。每個星系可以設定玩家知道多少，分成主持人版與玩家版；有單一星系的檔案頁、兩地最快的走法、整組打包的主持人手冊。不綁規則。',
     group: 'G10',
     status: 'live',
-    inspiration: {
-      name: 'satoru-suzukii/swn-sector-forge',
-      url: 'https://github.com/satoru-suzukii/swn-sector-forge',
-    },
+    inspiration: github('satoru-suzukii/swn-sector-forge'),
   },
   {
     id: 'spectro-puzzle',
@@ -1373,7 +1181,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把一句話或一張圖藏進怪聲裡，玩家打開頻譜圖才看得到；可以蓋上雨聲或自己的配樂，匯出 MP3 或玩家的 HTML。',
     group: 'G8',
     status: 'live',
-    inspiration: { name: 'alexadam/img-encode', url: 'https://github.com/alexadam/img-encode' },
+    inspiration: github('alexadam/img-encode'),
   },
   {
     id: 'lock-maker',
@@ -1382,10 +1190,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '數字、文字、方向、圖形、轉盤、圖案六種鎖，可以一道接一道；玩家在瀏覽器解開才看得到線索，答案加密。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'jhcp/escape-the-room-js',
-      url: 'https://github.com/jhcp/escape-the-room-js',
-    },
+    inspiration: github('jhcp/escape-the-room-js'),
   },
   {
     id: 'terminal-prop',
@@ -1394,10 +1199,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '玩家自己打指令、輸入密碼翻檔案的舊電腦：資料夾、上鎖的檔案、信件與開機畫面，存成一個離線的 HTML。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'flippelt/Immersive-Terminal-for-RPGs',
-      url: 'https://github.com/flippelt/Immersive-Terminal-for-RPGs',
-    },
+    inspiration: github('flippelt/Immersive-Terminal-for-RPGs'),
   },
   {
     id: 'seal-maker',
@@ -1418,7 +1220,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '貴族、騎士團、學院的盾徽：分割、條帶、54 種圖案、冠冕與格言飾帶，自動檢查配色，也可以隨機產生一整批家族。',
     group: 'G7',
     status: 'live',
-    inspiration: { name: 'TiltTek/heraldry', url: 'https://github.com/TiltTek/heraldry' },
+    inspiration: github('TiltTek/heraldry'),
   },
   {
     id: 'world-calendar',
@@ -1427,10 +1229,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '自己訂月份、星期、閏年、月亮與節日的曆法：月曆圖、年曆、月相、日期換算，記下劇情發生在哪一天。',
     group: 'G9',
     status: 'live',
-    inspiration: {
-      name: 'TiltTek/fantasy-calendar',
-      url: 'https://github.com/TiltTek/fantasy-calendar',
-    },
+    inspiration: github('TiltTek/fantasy-calendar'),
   },
   {
     id: 'retro-sign',
@@ -1439,10 +1238,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '做昭和年代的店家招牌：琺瑯、燈箱、側掛、霓虹、木招牌、布簾、燈籠、遮雨棚八種，各有自己的材質與老化。改店名、副標、小字與圖案，拉新舊的程度，選白天、黃昏、晚上與牆；霓虹、燈箱、燈籠可以讓哪幾個字不亮或忽明忽暗。匯出透明或連牆的 PNG、閃爍的 APNG、WebP、GIF，當商店街、喫茶店、旅館場景的道具與前景，或照片線索的素材。',
     group: 'G5',
     status: 'live',
-    inspiration: {
-      name: 'kanade0525/showa-retro-css',
-      url: 'https://github.com/kanade0525/showa-retro-css',
-    },
+    inspiration: github('kanade0525/showa-retro-css'),
   },
   {
     id: 'logic-grid',
@@ -1451,10 +1247,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '自動出「誰坐哪裡、誰帶了什麼」的推理題：自己填人物、職業、物品，線索保證只有一個答案，也沒有多餘的一條；附玩家用的刪去表、解答圖與可以貼上的文字。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'tuchandra/zebra',
-      url: 'https://github.com/tuchandra/zebra',
-    },
+    inspiration: github('tuchandra/zebra'),
   },
   {
     id: 'clue-board',
@@ -1463,10 +1256,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把照片、便條、剪報釘在軟木板上，用紅線連起來，做成調查團的線索牆；每張卡可以排在第幾次公開，一次匯出每個階段的圖。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'Wired-Square/Conspiracy-Board',
-      url: 'https://github.com/Wired-Square/Conspiracy-Board',
-    },
+    inspiration: github('Wired-Square/Conspiracy-Board'),
   },
   {
     id: 'bomb-puzzle',
@@ -1475,10 +1265,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '一個人看炸彈、其他人看手冊的合作謎題：電線、符號鍵、字母轉輪、開關四種機關，每次的規則都不一樣；匯出玩家操作的 HTML、給隊友的手冊與主持人的解答。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'ChallengeSY/katane-blitz',
-      url: 'https://github.com/ChallengeSY/katane-blitz',
-    },
+    inspiration: github('ChallengeSY/katane-blitz'),
   },
   {
     id: 'radio-puzzle',
@@ -1495,10 +1282,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '讓指針在通靈板上一個字一個字拼出訊息的動畫：英文字母、注音或自己的字，三種板子，指針會發抖、會猶豫；匯出 GIF、WebP 或整張板子的圖。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'pibulus/ouija',
-      url: 'https://github.com/pibulus/ouija',
-    },
+    inspiration: github('pibulus/ouija'),
   },
   {
     id: 'forensic-match',
@@ -1515,10 +1299,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '設計架空世界的硬幣與鈔票：金屬、形狀、圖案、面額與環繞的字，鈔票有防偽花紋與連續編號，可以一次印出一整疊。',
     group: 'G7',
     status: 'live',
-    inspiration: {
-      name: 'stabla/guillocheJS',
-      url: 'https://github.com/stabla/guillocheJS',
-    },
+    inspiration: github('stabla/guillocheJS'),
   },
   {
     id: 'flag-maker',
@@ -1559,10 +1340,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '畫一張不存在的星空：隨機產生星座或自己點星星、連線、取名字、寫傳說；古典、羊皮紙、現代三種畫風，還能匯出只有星星的玩家版當謎題。',
     group: 'G10',
     status: 'live',
-    inspiration: {
-      name: 'TreeLizarde/night_sky_generator',
-      url: 'https://github.com/TreeLizarde/night_sky_generator',
-    },
+    inspiration: github('TreeLizarde/night_sky_generator'),
   },
   {
     id: 'progress-clock',
@@ -1571,10 +1349,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '看得見的倒數：把「邪教的儀式」「警方的懷疑」畫成分格的圓鐘或進度條，點一下填一格；另開玩家視窗同步顯示，也能把每一格存成一組圖。',
     group: 'G9',
     status: 'live',
-    inspiration: {
-      name: 'CarlosFdez/global-progress-clocks',
-      url: 'https://github.com/CarlosFdez/global-progress-clocks',
-    },
+    inspiration: github('CarlosFdez/global-progress-clocks'),
   },
   {
     id: 'recruit-post',
@@ -1591,10 +1366,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '算出骰子的機率：2d6+3、4d6 取最高 3 顆、爆骰、骰池數成功都行，最多四個算式疊在一起比；另有 CoC 獎勵骰、懲罰骰的成功率表。',
     group: 'G9',
     status: 'live',
-    inspiration: {
-      name: 'Shiroko7/dice-slop',
-      url: 'https://github.com/Shiroko7/dice-slop',
-    },
+    inspiration: github('Shiroko7/dice-slop'),
   },
   {
     id: 'bingo-card',
@@ -1603,10 +1375,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '做跑團用的賓果卡：內建四組「跑團常見事件」，也能用自己的題庫；一次產生好幾張不重複的卡，印成 PDF 或存成玩家自己點的 HTML。',
     group: 'G6',
     status: 'live',
-    inspiration: {
-      name: 'townsean/bingo-card-generator',
-      url: 'https://github.com/townsean/bingo-card-generator',
-    },
+    inspiration: github('townsean/bingo-card-generator'),
   },
   {
     id: 'paper-mini',
@@ -1615,10 +1384,7 @@ export const TOOLS: readonly ToolEntry[] = [
       '把立繪印成可以剪下來、摺一摺就站得住的紙棋子：設定幾公分高、幾份、編號，正反兩面自動排進 A4；三種底座，印出來就是實際大小。',
     group: 'G3',
     status: 'live',
-    inspiration: {
-      name: 'cookie-rain/ttrpg-paper-mini-tool',
-      url: 'https://github.com/cookie-rain/ttrpg-paper-mini-tool',
-    },
+    inspiration: github('cookie-rain/ttrpg-paper-mini-tool'),
   },
   {
     id: 'log-stats',
@@ -1627,10 +1393,161 @@ export const TOOLS: readonly ToolEntry[] = [
       '讀 CCFOLIA 的日誌，算出每個人擲了幾次、成功率、大成功與大失敗、平均骰值，列出可以成長的技能；做成一張戰績圖分享。檔案不會上傳。',
     group: 'G9',
     status: 'live',
-    inspiration: {
-      name: 'bi9dri/coc-growing-checker',
-      url: 'https://github.com/bi9dri/coc-growing-checker',
-    },
+    inspiration: github('bi9dri/coc-growing-checker'),
+  },
+  {
+    id: 'lockpick',
+    name: '開鎖小遊戲',
+    summary:
+      '玩家動手開的鎖：挑鎖針、轉到對的角度插進缺口，一圈一圈往裡開。可調難度與限時，也能先問檢定結果；匯出玩家的 HTML 與解答圖。',
+    group: 'G6',
+    status: 'live',
+    inspiration: github('pierretusseau/lockpick-minigame'),
+  },
+  {
+    id: 'stereogram',
+    name: '立體視謎圖',
+    summary:
+      '把文字、圖案或自己的圖藏進立體視圖案（3D 立體圖），放鬆眼睛才看得出來。四種花紋，附對眼睛用的點與解答圖。',
+    group: 'G6',
+    status: 'live',
+    inspiration: github('KilledByAPixel/stereogram'),
+  },
+  {
+    id: 'overlay-cipher',
+    name: '疊圖密碼',
+    summary:
+      '兩三張看起來都是雜點的紙，疊在一起才浮出文字或圖案，少一張就看不出來。可以印在投影片上，或讓玩家拖著對齊。',
+    group: 'G6',
+    status: 'live',
+    inspiration: github('coduri/VisualCrypto'),
+  },
+  {
+    id: 'light-reveal',
+    name: '手電筒線索',
+    summary:
+      '一片漆黑的房間，玩家用手電筒、蠟燭或紫外線燈照到哪裡才看得到哪裡。藏字、腳印與圖案，匯出玩家的 HTML。',
+    group: 'G6',
+    status: 'live',
+  },
+  {
+    id: 'phone-puzzle',
+    name: '電話謎題',
+    summary:
+      '一支真的能撥的電話：撥對號碼會接通、忙線、沒人接，或進語音選單。三種電話，附一頁混著湊數人家的電話簿。',
+    group: 'G6',
+    status: 'live',
+  },
+  {
+    id: 'pipe-puzzle',
+    name: '管線機關',
+    summary:
+      '轉動一格一格的水管、電路或魔力迴路，把源頭接到每個終點。自動出題、一定有解，可以限時；匯出玩家的 HTML 與解答。',
+    group: 'G6',
+    status: 'live',
+    inspiration: github('HidayetDurandurdu/the-water-lines-of-farawayland'),
+  },
+  {
+    id: 'tarot-deck',
+    name: '塔羅牌製作',
+    summary:
+      '二十二張自畫的塔羅大牌、三種風格，每一張都能換名字、意思與圖片。抽牌陣、正逆位、翻牌動圖，整副存成圖片。',
+    group: 'G7',
+    status: 'live',
+  },
+  {
+    id: 'forum-thread',
+    name: '匿名論壇產生器',
+    summary:
+      '做一串留言板的對話截圖：黑底 BBS、匿名版、現代卡片三種版面，自動排時間與代號，能逐樓公開。',
+    group: 'G7',
+    status: 'live',
+  },
+  {
+    id: 'instrument-screen',
+    name: '儀器畫面產生器',
+    summary:
+      '生命徵象監視器、雷達、測謊機與地震儀的動態畫面：心跳在你設定的時間停下來，光點越靠越近。匯出 GIF 與圖片。',
+    group: 'G8',
+    status: 'live',
+    inspiration: github('smappaa/live-canvas-ecg-display'),
+  },
+  {
+    id: 'treasure-map',
+    name: '藏寶圖製作',
+    summary:
+      '自動畫出一座島，放上地標、虛線路線與打叉的地方，加上海怪與燒焦的邊緣；可以撕成幾片，讓玩家一片一片找回來。',
+    group: 'G10',
+    status: 'live',
+  },
+  {
+    id: 'bottle-label',
+    name: '瓶身標籤產生器',
+    summary:
+      '藥水、鍊金藥劑、酒標、毒藥與罐頭的標籤，可以只要標籤，或貼在裝著液體的瓶子上；能做舊、撕破、加上手寫的字。',
+    group: 'G7',
+    status: 'live',
+  },
+  {
+    id: 'train-timetable',
+    name: '列車時刻表',
+    summary:
+      '填車站與行車分鐘數就排出時刻表、車站看板與運行圖，還能查「最快幾點到得了」，用來做不在場證明的謎題。',
+    group: 'G10',
+    status: 'live',
+    inspiration: github('seanyih/TrainDiagramMaker'),
+  },
+  {
+    id: 'tier-list',
+    name: '分級表製作',
+    summary:
+      '把角色、劇本或怪物拖進 S、A、B、C 的分級表。文字與圖片都能放，級別自己訂，用鍵盤也能排，匯出圖片。',
+    group: 'G7',
+    status: 'live',
+    inspiration: github('joeseesun/hangbang'),
+  },
+  {
+    id: 'phase-timer',
+    name: '階段計時器',
+    summary:
+      '把跑團或謀殺之謎分成閱讀、搜證、討論、投票等階段倒數；玩家看的大字計時另開視窗，可加時、暫停，時間到會響。',
+    group: 'G9',
+    status: 'live',
+  },
+  {
+    id: 'spin-wheel',
+    name: '命運輪盤',
+    summary:
+      '把選項寫進輪盤，轉一下讓命運決定。能調每一格的機會、抽中就拿掉；也能匯出停在指定結果的 GIF，或讓玩家自己轉。',
+    group: 'G9',
+    status: 'live',
+    inspiration: github('CrazyTim/spin-wheel'),
+  },
+  {
+    id: 'solo-oracle',
+    name: '單人神諭',
+    summary:
+      '單人跑團時問的神諭：依可能性回答是或不是、附帶轉折，還有場景檢查、靈感詞與自己的隨機表，邊問邊記成日誌。',
+    group: 'G9',
+    status: 'live',
+    inspiration: github('WickedCreativeSystems/solo-oracle'),
+  },
+  {
+    id: 'hex-flower',
+    name: '六角花隨機表',
+    summary:
+      '十九格的六角花：擲 2d6 決定往哪一格走，天氣、旅途與城市氣氛會慢慢變化而不是亂跳。內容自訂，匯出圖片。',
+    group: 'G9',
+    status: 'live',
+    inspiration: github('wmudge/hex-flower'),
+  },
+  {
+    id: 'party-bag',
+    name: '隊伍背包',
+    summary:
+      '記下隊伍的錢、道具與誰拿著什麼，算出每個人背了多重；戰利品一鍵平分，零頭也算清楚。匯出清單與圖片。',
+    group: 'G9',
+    status: 'live',
   },
 ];
 

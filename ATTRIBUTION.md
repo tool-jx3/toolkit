@@ -83,7 +83,17 @@
 [Shiroko7](https://github.com/Shiroko7) 與
 [townsean](https://github.com/townsean) 與
 [cookie-rain](https://github.com/cookie-rain) 與
-[bi9dri](https://github.com/bi9dri) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[bi9dri](https://github.com/bi9dri) 與
+[pierretusseau](https://github.com/pierretusseau) 與
+[KilledByAPixel](https://github.com/KilledByAPixel) 與
+[coduri](https://github.com/coduri) 與
+[HidayetDurandurdu](https://github.com/HidayetDurandurdu) 與
+[smappaa](https://github.com/smappaa) 與
+[seanyih](https://github.com/seanyih) 與
+[joeseesun](https://github.com/joeseesun) 與
+[CrazyTim](https://github.com/CrazyTim) 與
+[WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
+[wmudge](https://github.com/wmudge) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -250,6 +260,24 @@
 | `bingo-card` | 賓果卡產生器 | [townsean/bingo-card-generator](https://github.com/townsean/bingo-card-generator)（MIT） | —（新收錄，沒有舊版） |
 | `paper-mini` | 紙立牌 | [cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool)（MIT） | —（新收錄，沒有舊版） |
 | `log-stats` | 日誌擲骰統計 | [bi9dri/coc-growing-checker](https://github.com/bi9dri/coc-growing-checker)（MIT） | —（新收錄，沒有舊版） |
+| `lockpick` | 開鎖小遊戲 | [pierretusseau/lockpick-minigame](https://github.com/pierretusseau/lockpick-minigame)（MIT） | —（新收錄，沒有舊版） |
+| `stereogram` | 立體視謎圖 | [KilledByAPixel/stereogram](https://github.com/KilledByAPixel/stereogram)（MIT）、[dgtized/autostereogram](https://github.com/dgtized/autostereogram)（MIT） | —（新收錄，沒有舊版） |
+| `overlay-cipher` | 疊圖密碼 | [coduri/VisualCrypto](https://github.com/coduri/VisualCrypto)（MIT） | —（新收錄，沒有舊版） |
+| `light-reveal` | 手電筒線索 | （本站原創） | —（新收錄，沒有舊版） |
+| `phone-puzzle` | 電話謎題 | （本站原創） | —（新收錄，沒有舊版） |
+| `pipe-puzzle` | 管線機關 | [HidayetDurandurdu/the-water-lines-of-farawayland](https://github.com/HidayetDurandurdu/the-water-lines-of-farawayland)（MIT） | —（新收錄，沒有舊版） |
+| `tarot-deck` | 塔羅牌製作 | （本站原創） | —（新收錄，沒有舊版） |
+| `forum-thread` | 匿名論壇產生器 | （本站原創） | —（新收錄，沒有舊版） |
+| `instrument-screen` | 儀器畫面產生器 | [smappaa/live-canvas-ecg-display](https://github.com/smappaa/live-canvas-ecg-display)（MIT）、[junisan/RadarJS](https://github.com/junisan/RadarJS)（MIT） | —（新收錄，沒有舊版） |
+| `treasure-map` | 藏寶圖製作 | （本站原創） | —（新收錄，沒有舊版） |
+| `bottle-label` | 瓶身標籤產生器 | （本站原創） | —（新收錄，沒有舊版） |
+| `train-timetable` | 列車時刻表 | [seanyih/TrainDiagramMaker](https://github.com/seanyih/TrainDiagramMaker)（MIT） | —（新收錄，沒有舊版） |
+| `tier-list` | 分級表製作 | [joeseesun/hangbang](https://github.com/joeseesun/hangbang)（MIT）、[SuperFola/TierListMaker](https://github.com/SuperFola/TierListMaker)（MIT） | —（新收錄，沒有舊版） |
+| `phase-timer` | 階段計時器 | （本站原創） | —（新收錄，沒有舊版） |
+| `spin-wheel` | 命運輪盤 | [CrazyTim/spin-wheel](https://github.com/CrazyTim/spin-wheel)（MIT） | —（新收錄，沒有舊版） |
+| `solo-oracle` | 單人神諭 | [WickedCreativeSystems/solo-oracle](https://github.com/WickedCreativeSystems/solo-oracle)（MIT） | —（新收錄，沒有舊版） |
+| `hex-flower` | 六角花隨機表 | [wmudge/hex-flower](https://github.com/wmudge/hex-flower)（MIT） | —（新收錄，沒有舊版） |
+| `party-bag` | 隊伍背包 | （本站原創） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -420,6 +448,20 @@
 - `paper-mini`：[cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool)（MIT）。參考對摺的紙棋子與照公釐排版；底座、背面的種類與排頁自己寫。
 - `log-stats`：[bi9dri/coc-growing-checker](https://github.com/bi9dri/coc-growing-checker)（MIT）。參考從日誌找出成功過的技能；讀日誌用本站共用的 `@/ccfolia`，統計與戰績圖自己做。
 - `radio-puzzle`、`forensic-match`、`flag-maker`、`glyph-maker`、`fortune-slip`、`news-screen`、`recruit-post`：本站自己的構想，沒有參考特定的原作；文字、圖案與範例都是本站做的。
+
+第六～八批新工具（2026-12-23，使用者說「再做三批」）18 個，程式都用本站的共用元件重寫。有原作的都是 MIT，授權全文放在各工具的 `UPSTREAM_LICENSE`：
+
+- `lockpick`：[pierretusseau/lockpick-minigame](https://github.com/pierretusseau/lockpick-minigame)（commit `2154a27`，MIT）。參考環形鎖孔與鎖針的玩法、先做好答案再反過來拆的出題方式、依擲骰結果改難度。原作是法文、要連資料庫的網站；本站改成離線的 HTML，畫面與文字自己做。
+- `stereogram`：[KilledByAPixel/stereogram](https://github.com/KilledByAPixel/stereogram)（commit `69f9d51`，MIT）。參考用深度圖產生自動立體圖與「平行視／交叉視」的選項。[dgtized/autostereogram](https://github.com/dgtized/autostereogram)（commit `ee9d9a9`，MIT）。參考用同色連結（同一列裡哪兩點要同色）取代逐點複製、去掉被遮住的點的做法。
+- `overlay-cipher`：[coduri/VisualCrypto](https://github.com/coduri/VisualCrypto)（commit `afb3cd3`，MIT）。參考把一張黑白圖拆成幾張雜點的流程；拆法照 Naor 與 Shamir 1994 年的視覺密碼學自己寫。
+- `pipe-puzzle`：[HidayetDurandurdu/the-water-lines-of-farawayland](https://github.com/HidayetDurandurdu/the-water-lines-of-farawayland)（commit `db4ea1f`，MIT）。參考轉水管把水送到終點的玩法。出題、圖案、文字都自己做。
+- `instrument-screen`：[smappaa/live-canvas-ecg-display](https://github.com/smappaa/live-canvas-ecg-display)（commit `ff2dfdd`，MIT）。參考掃描式的心電圖畫面。波形用高斯曲線自己寫。[junisan/RadarJS](https://github.com/junisan/RadarJS)（commit `c329177`，MIT）。參考掃描線掃過去才更新、之後慢慢變暗的雷達。
+- `train-timetable`：[seanyih/TrainDiagramMaker](https://github.com/seanyih/TrainDiagramMaker)（commit `43148e1`，MIT）。參考把時刻表畫成運行圖，以及由起訖時間與班距排出班次。計算與畫面自己寫。
+- `tier-list`：[joeseesun/hangbang](https://github.com/joeseesun/hangbang)（commit `6f02a4f`，MIT）。參考拖進級別、還沒排的放在下面、匯出圖片。[SuperFola/TierListMaker](https://github.com/SuperFola/TierListMaker)（commit `dbe8195`，MIT）。參考級別可以增減、改名、改顏色。
+- `spin-wheel`：[CrazyTim/spin-wheel](https://github.com/CrazyTim/spin-wheel)（commit `819c1c1`，MIT）。參考有權重的格子、轉動慢慢停下來、停在指定的一格。沒有用它的程式庫，畫面自己畫。
+- `solo-oracle`：[WickedCreativeSystems/solo-oracle](https://github.com/WickedCreativeSystems/solo-oracle)（commit `57d77dc`，MIT）。參考是非題加上緊張程度、場景檢查、把結果記成日誌的組合。詞表、轉折與機率自己訂，沒有用任何現成規則書的表。
+- `hex-flower`：[wmudge/hex-flower](https://github.com/wmudge/hex-flower)（commit `9889331`，MIT）。參考十九格、2d6 對應方向、走出邊緣時從對面回來的走法。原作是 TypeScript 的函式庫；畫面、範例與編輯自己做。
+- `light-reveal`、`phone-puzzle`、`tarot-deck`、`forum-thread`、`treasure-map`、`bottle-label`、`phase-timer`、`party-bag`：本站自己的構想，沒有參考特定的原作；文字、圖案與範例都是本站做的。
 
 `clue-map` 的 360 度場景（2026-12-22）參考 [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（commit `a5def8b`，MIT，授權全文在 `UPSTREAM_LICENSE`）：等距柱狀圖投影到畫面、熱點換算位置的做法參考它改寫，其他由本站自己寫，內建的地下室也是本站畫的。
 
