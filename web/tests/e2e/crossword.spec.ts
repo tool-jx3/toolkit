@@ -146,7 +146,7 @@ test.describe('1280 寬', () => {
       'href',
       'https://github.com/sotsotssi/text2crossword',
     );
-    await expect(page.getByRole('link', { name: '劇本排版台' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '調查熱點圖' })).toBeVisible();
     await expect(radio(page, '自己列答案')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByTestId('list-count')).toHaveText('12 個答案');
     await expect(page.getByLabel('答案與提示')).toHaveValue(/^神父：在教堂裡/);
