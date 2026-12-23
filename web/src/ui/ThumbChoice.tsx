@@ -115,6 +115,8 @@ export interface ThumbChoiceProps<V extends string> {
   /** 不給 frames 時一個循環幾秒（預設 1） */
   period?: number;
   stillTime?: number;
+  /** 滑鼠停留、聚焦時播放（預設）；縮圖不會動的給 false，不用每一格重畫 */
+  animate?: boolean;
   /** 選項名稱下方的小字 */
   renderMeta?: (option: ThumbChoiceOption<V>) => ReactNode;
   'aria-label'?: string;
@@ -136,6 +138,7 @@ export function ThumbChoice<V extends string>({
   fps,
   period,
   stillTime,
+  animate = true,
   renderMeta,
   disabled,
   className,
@@ -161,7 +164,7 @@ export function ThumbChoice<V extends string>({
           key={o.value}
           option={o}
           active={o.value === value}
-          playing={hover === o.value || focus === o.value}
+          playing={animate && (hover === o.value || focus === o.value)}
           draw={draw}
           thumbWidth={thumbWidth}
           thumbHeight={thumbHeight}

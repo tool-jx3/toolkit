@@ -387,6 +387,7 @@
 | `skill-chain` | 技能鏈 | （本站原創） | —（新收錄，沒有舊版） |
 | `cursor-maker` | 滑鼠游標產生器 | [morae（@moraenise）的像素滑鼠游標](https://x.com/moraenise/status/2135705396212084882)（二次創作的免費素材，禁止擅自散布與分享；沒有下載也沒有收錄它的檔案，只參考「小人配符號的一整組」這個形式，角色、零件與符號都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `chibi-sticker` | Q 版貼圖 | [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（作者的二次創作圖，未授權；只參考粗線平塗的畫風，角色與零件都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `typing-pet` | 打字桌寵 | [Typing Pet](https://github.com/swoonqx/TypingPet)（swoonqx；沒有標示授權，只照公開的說明做它能用的圖，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `chart-maker` | 動態圖表產生器 | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT） | —（新收錄，沒有舊版） |
@@ -784,6 +785,8 @@
 `chart-maker`（動態圖表產生器，2026-12-23，使用者貼了一則列出介面元件庫的貼文）：[legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（commit `4c2dd7c`，MIT）。參考圖表的種類、長條依序長出來的先後、填色的花樣與曲線的種類。[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（Arc UI，commit `869eddf`，MIT）。參考方格圖的分配、區塊圖的排法、推開重疊的標籤與前後對照圖。原作是網頁元件，本站用自己的向量圖元重寫；長條競賽、「真正的數字」、風格與範例是本站自己做的。貼文裡的其他網站只看過，沒有使用（見規格第 0 節）。
 
 `chibi-sticker`（Q 版貼圖，2026-12-23，使用者貼了一則貼文說「可以也仿照這個風格做工具嗎」）：畫風參考 [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（一張圖，《魔法少女的魔女審判》的二次創作，沒有授權條款）——一樣粗的黑色輪廓線、平塗、大圓眼配上下兩色的眼珠、淡淡的大片臉紅、貓嘴、近距離的大臉。原圖沒有收進本站，也沒有照著描，沒有做成圖裡的那個角色；所有零件、範例角色、表情範本與配色都是本站自己畫的，程式用本站的共用元件寫。
+
+`typing-pet`（打字桌寵，2026-12-23，使用者貼了一則 Typing Pet 衍生角色包的貼文）：做出來的圖給 [Typing Pet](https://github.com/swoonqx/TypingPet)（swoonqx，免費的桌面小程式，沒有標示授權）用。圖的大小、張數、觸發的按鍵照它的說明文件與更新紀錄；沒有下載、拆開它的程式，也沒有用它的圖。貼文裡的衍生角色包沒有下載，本站也不內建任何既有作品的角色。人物沿用 Q 版貼圖的零件，小動物、桌子、鍵盤、手、特效、反應範本都是本站自己畫的。OBS 版接收按鍵的方式照 [input-overlay](https://github.com/univrsal/input-overlay)（univrsal，GPL-2.0）公開的 WebSocket 訊息格式，由本站自己寫，沒有用它的程式。
 
 從 X 上找到的一批（2026-12-23，使用者看過清單後說「都做」）：`quote-wall`、`panel-reveal`、`house-listing`、`number-crest`、`sort-reveal`、`pc-roster`、`magic-school`、`holo-card`、`spell-book` 的靈感來源都沒有寫授權條款，只看貼文與網頁上看得到的功能，沒有讀它們的程式；程式、畫法、介面文字、範例（人名、學院、題目、地名、咒文）都是本站自己寫的，沒有收進任何原作的圖。同一批併進現有工具的五項也一樣：`variant-manager` 的同位置裁切參考 [みそシル／ぴたっとクロップ](https://misosiru714.github.io/pitatto-crop/) 的功能；`id-ticket` 的架空條碼、`char-cutin` 的雷裂與撕破、`magic-gem` 的抽選與頭像、`stream-pack` 的魔法少女樣子只參考貼文裡看得到的想法（貼文的網址在各工具的規格）。
 
