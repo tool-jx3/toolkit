@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { CHARM_IDS, type CharmId } from '@/core/vector/charms';
 import { HAIRS, type HairId, WEAPONS, type WeaponId } from '@/core/vector/heroine';
@@ -83,6 +84,8 @@ export function normalize(raw: unknown): HenshinDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<HenshinDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<HenshinDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const assets = createAssetStore(TOOL_ID);
 export const imageIds = (d: HenshinDoc) => [d.image?.id];

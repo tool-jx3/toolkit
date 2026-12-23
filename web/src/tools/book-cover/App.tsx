@@ -1,4 +1,5 @@
 /** 書封製作：六種書的封面、書脊、立體與整張展開。規格：docs/refactor/specs/book-cover.md */
+
 import { useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { HAND_FONT } from '@/core/vector/paper';
@@ -8,6 +9,7 @@ import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PicturePdfButton } from '@/ui/PicturePdf';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { type Cover, frontPicture, spinePicture, spreadPicture, standingPicture } from './art';
 import { assets, type BookText, changeKind, imageIds, KINDS, type Kind, tool } from './model';
@@ -45,7 +47,7 @@ function TextTab() {
   );
 }
 function LookTab() {
-  const { kind, image, emblem } = tool.use((d) => d);
+  const { kind, image, emblem } = usePictureDoc(tool);
   return (
     <Section title="樣子" persistKey="book-cover:look">
       {PHOTO.includes(kind) && (
@@ -89,7 +91,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(assets, d.image ? [d.image.id] : []);
   const tick = usePictureFonts(
@@ -111,6 +113,7 @@ export function App() {
   const mm = (px: number) => px / 6;
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="book"
       name={S.name}

@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import {
   asBool,
   asHex,
@@ -93,7 +94,9 @@ export function normalize(raw: unknown): QuoteDoc {
     seed: asInt(d.seed, f.seed, 1, 99999),
   };
 }
-export const tool = createDocTool<QuoteDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<QuoteDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 
 export interface Quote {
   text: string;

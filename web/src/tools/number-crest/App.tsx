@@ -1,9 +1,11 @@
 /** 數字家紋：一串數字照固定的規則變成對稱的紋章。規格：docs/refactor/specs/number-crest.md */
+
 import { Dices } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { Button, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import {
   crestClip,
   crestPicture,
@@ -101,7 +103,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d: CrestDoc = useDeferredValue(tool.use((v) => v));
+  const d: CrestDoc = useDeferredValue(usePictureDoc(tool));
   const clip = useMemo(() => crestClip(d), [d]);
   const views = useMemo(
     () => [
@@ -116,6 +118,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="crest"
       name={S.name}

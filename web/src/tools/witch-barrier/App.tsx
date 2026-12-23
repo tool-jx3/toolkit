@@ -19,6 +19,7 @@ import {
   PictureMotionStage,
   useClipPlayback,
 } from '@/ui/PictureMotion';
+import { clipSample, polishTab, usePictureDoc, usePolishedClip } from '@/ui/Polish';
 import { ThumbToggles } from '@/ui/ThumbToggles';
 import type { Playback } from '@/ui/usePlayback';
 import { ArrangeBar, ArrangeLayer } from './Arrange';
@@ -552,18 +553,23 @@ function OutputTab({
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   const [arranging, setArranging] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const arts = useArts(useMemo(() => artsIn(d), [d]));
   // biome-ignore lint/correctness/useExhaustiveDependencies: 館藏圖下載好一張就重畫一次
-  const clip = useMemo(() => barrierClip(d), [d, arts.tick]);
+  const raw = useMemo(() => barrierClip(d), [d, arts.tick]);
   /* 擺剪紙的時候停住不抖，框才對得準 */
   // biome-ignore lint/correctness/useExhaustiveDependencies: 同上
   const still = useMemo(
     () => (arranging ? barrierClip(d, undefined, true) : null),
     [d, arranging, arts.tick],
   );
+  const clip = usePolishedClip(
+    raw,
+    tool.use((v) => v.polish),
+  );
+  const sample = useMemo(() => clipSample(raw), [raw]);
   const playback = useClipPlayback(clip);
   return (
     <DocToolShell
@@ -577,6 +583,7 @@ export function App() {
             { value: 'scene', label: '結界', content: <SceneTab /> },
             { value: 'pick', label: '元素', content: <PickTab /> },
             { value: 'detail', label: '細節', content: <DetailTab /> },
+            polishTab(tool, sample),
             {
               value: 'output',
               label: '匯出',

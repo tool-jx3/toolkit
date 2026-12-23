@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import {
   asBool,
   asHex,
@@ -90,7 +91,9 @@ export function normalize(raw: unknown): CrestDoc {
     seed: asInt(d.seed, f.seed, 1, 99999),
   };
 }
-export const tool = createDocTool<CrestDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<CrestDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const listOf = (d: Pick<CrestDoc, 'list'>): string[] =>
   d.list
     .split(/\n/)
