@@ -710,6 +710,14 @@
 那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗厚、扁寬、轉角斜切」這個類型。
 同一個分頁的俐方體 11 號、縫合像素體是 SIL OFL 1.1，授權全文在 `web/src/core/fonts/files/`。
 
+## 異形明朝（TK Igyou 1～3）
+
+字型選單「本站字型」與道具卡製作器裡的「異形明朝」（2026-12-23，使用者指定）是月面商店（Mikanixonable）的
+[AI生成フリー漢字フォント「異形明朝」](https://booth.pm/ja/items/4647085)，SIL OFL 1.1，可以改作與再散布。
+原檔只有日文常用漢字與假名，本站補了字：標點、英數、注音與第二、三套缺的繁體字用
+[Noto Serif TC](https://fonts.google.com/noto/specimen/Noto+Serif+TC)（SIL OFL 1.1）；第一套本來就認不得字，缺的字借用原檔裡別的字形。
+因為改過，字型改名為 TK Igyou 1～3，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/igyou.py`，授權全文在 `web/src/core/fonts/files/igyou-*/`。
+
 ## 本 repo 的授權
 
 本 repo 的程式、文件與測試以 MIT 授權釋出，見根目錄 [LICENSE](LICENSE)；參考開放授權原作改寫的部分保留原作的著作權與授權（見上）。
