@@ -7,6 +7,7 @@ import { Button, Field, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { calendarPicture, layout, PAGE } from './art';
 import { type CalendarDoc, LOOKS, MARKS, type Mark, MODES, TOPS, tool } from './model';
@@ -185,7 +186,7 @@ function LookTab() {
   );
 }
 export function App() {
-  const d: CalendarDoc = useDeferredValue(tool.use((v) => v));
+  const d: CalendarDoc = useDeferredValue(usePictureDoc(tool));
   const [picked, setPicked] = useState(9);
   const day = d.mode === 'day' ? d.day : Math.min(picked, daysIn(d.year, d.month));
   const tick = usePictureFonts([[HAND_FONT, 400]], d.marks.map((m) => m.note).join(''));
@@ -229,6 +230,7 @@ export function App() {
   const shown = useMemo(() => [view!], [picture, day]);
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="calendar"
       name={S.name}

@@ -9,6 +9,7 @@ import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PictureToolShell, type PictureView } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import {
   cardBackPicture,
@@ -192,7 +193,7 @@ function viewsOf(d: MailDoc, img: Bitmap | null): PictureView[] {
   }
 }
 export function App() {
-  const d: MailDoc = useDeferredValue(tool.use((v) => v));
+  const d: MailDoc = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(assets, d.image ? [d.image.id] : []);
   const tick = usePictureFonts(
@@ -206,6 +207,7 @@ export function App() {
   }, [d, bitmaps, tick]);
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="mail"
       name={S.name}

@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import { asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
 import { SCENES, type SceneKind, type SceneTime, TIMES } from '@/core/vector/scenery';
@@ -155,4 +156,6 @@ export function normalize(raw: unknown): MailDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<MailDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<MailDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

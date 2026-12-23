@@ -3,8 +3,10 @@
  * 手機簡訊、電子郵件），可以塗黑、蓋狀態印章、換紙張質感與背景圖，匯出 PNG 或直接複製，貼到 CCFOLIA 或 Discord。
  * 好幾張存成清單（自動存在瀏覽器），也可以存成專案檔。規格：docs/refactor/specs/handout-maker.md。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import { getTool, hrefToTool } from '@/registry';
 import {
@@ -63,25 +65,6 @@ import {
 } from './store';
 import { S } from './strings';
 
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
-
 function Settings() {
   const load = useImageLoader();
   const tab = usePrefs((p) => p.data.tab);
@@ -136,7 +119,6 @@ function Settings() {
   ];
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <SaveErrorNotice />
       <ListSection />
       <Tabs<TabId>
         aria-label={S.tabsLabel}
@@ -259,7 +241,7 @@ function useTestHook() {
 export function App() {
   const { canUndo, canRedo } = useUndoRedo(useDoc);
   const exportRef = useRef<ExportPanelHandle>(null);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   useTestHook();
 
   const shortcuts = useMemo<Shortcut[]>(

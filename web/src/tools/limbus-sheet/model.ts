@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -318,7 +319,9 @@ export function normalize(raw: unknown): SheetDoc {
     withText: asBool(d.withText, f.withText),
   };
 }
-export const tool = createDocTool<SheetDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<SheetDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const imageIds = (d: SheetDoc) => d.chars.map((c) => c.image?.id);
 export const currentOf = (d: SheetDoc): Sinner =>
   d.chars.find((c) => c.id === d.currentId) ?? d.chars[0]!;

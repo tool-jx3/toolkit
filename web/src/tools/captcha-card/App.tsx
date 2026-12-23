@@ -3,8 +3,10 @@
  * 下面是 3 × 3 或 4 × 4 的圖片格，可以勾選），匯出靜態的 PNG，或游標一格一格點選、最後按「驗證」的動畫（GIF／APNG／WebP）。
  * 規格：docs/refactor/specs/captcha-card.md。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   type ExportPanelHandle,
@@ -50,25 +52,6 @@ import {
   useUi,
 } from './store';
 import { S } from './strings';
-
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪（這次開頁放進來的不刪） */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
 
 /** 調整範圍（代表圖、格子）：圖片一定蓋滿框，套用時只換位置（一步復原） */
 function FrameHost() {
@@ -124,7 +107,6 @@ function Settings({ onExportGif }: { onExportGif: () => void }) {
   ];
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <SaveErrorNotice />
       <Tabs<TabId>
         aria-label={S.tabsLabel}
         value={tab}
@@ -221,7 +203,7 @@ function useTestHook() {
 export function App() {
   const { canUndo, canRedo } = useUndoRedo(useDoc);
   const exportRef = useRef<ExportPanelHandle>(null);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   useTestHook();
 
   const shortcuts = useMemo<Shortcut[]>(

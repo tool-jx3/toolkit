@@ -20,6 +20,7 @@ function Menu() {
   const toast = useToast();
   return (
     <ProjectMenu<unknown>
+      works={false}
       toolId={TOOL_ID}
       version={DATA_VERSION}
       newerMessage={S.project.newer}

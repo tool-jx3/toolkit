@@ -323,6 +323,7 @@ export function ImageFxExportArea<F extends FrameBase, S extends FxDoc<F>>({
     fmt === 'steps' || fmt === 'layers' || fmt === 'sequence' || !!extraNow?.noEstimate;
   return (
     <ExportPanel
+      copyable={false}
       ref={exportRef}
       formats={formats}
       headerShortcut={headerShortcut}

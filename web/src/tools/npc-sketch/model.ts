@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import { asArray, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { createRandom, type Random } from '@/core/timeline/random';
 import { AGES, HABITS, ITEMS, JOBS, LINES, LOOKS, NAMES, SECRETS, VOICES, WANTS } from './tables';
@@ -127,7 +128,9 @@ export function normalize(raw: unknown): SketchDoc {
     rolls: asInt(d.rolls, 1, 1, 1e9),
   };
 }
-export const tool = createDocTool<SketchDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<SketchDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 /** 下一次抽用的種子（同一份存檔每次不一樣） */
 export const nextSeed = (d: SketchDoc): string => {
   d.rolls += 1;

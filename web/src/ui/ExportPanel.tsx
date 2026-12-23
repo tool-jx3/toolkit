@@ -39,12 +39,14 @@
  *   />
  */
 import {
+  Copy,
   Download,
   File,
   FileArchive,
   FileCode,
   FileText,
   Minimize2,
+  Share2,
   TriangleAlert,
   X,
 } from 'lucide-react';
@@ -62,6 +64,8 @@ import {
 import { abortable, throwIfAborted } from '@/core/encode/cancel';
 import { supportsWebpEncoding } from '@/core/encode/webp';
 import {
+  canShareFile,
+  copyImage,
   downloadSequentially,
   downloadUrl,
   fileNameWithExt,
@@ -69,9 +73,11 @@ import {
   formatDataSize,
   formatLimitBytes,
   SIZE_WARNING_BYTES,
+  shareFile,
   usagePercent,
   zipFiles,
 } from '@/core/files';
+import { canKeep, keepPics } from '@/core/mine/shelf';
 import { PENDING_STALLED_NOTICE, pageImageSaves, pendingWaitLabel } from '@/core/storage/pending';
 import { type AnimationExportFormat, EXPORT_FORMATS } from '@/core/timeline/export';
 import { estimateExport } from '@/core/timeline/sampling';
@@ -224,6 +230,10 @@ export interface ExportPanelProps {
    * 不給時和以前一樣（2026-12-13 介面質感第四批）。
    */
   headerShortcut?: boolean;
+  /**
+   * 結果卡上的「複製圖片」（靜態的圖才有；2026-12-24）。工具旁邊已經有自己的「複製圖片」時給 false。
+   */
+  copyable?: boolean;
 }
 
 export interface ExportPanelHandle {
@@ -345,6 +355,7 @@ export function ExportPanel({
   fpsInput = null,
   resetKey,
   headerShortcut = false,
+  copyable = true,
 }: ExportPanelProps) {
   const firstEnabled = formats.find((f) => !f.disabled) ?? formats[0];
   const [inner, setInner] = useState<ExportSettings>(() => ({
@@ -502,6 +513,14 @@ export function ExportPanel({
         urlRef.current = [url];
         setStatus({ kind: 'done', output, url, sized: f.sized !== false });
       }
+      /* 圖片收進「我的圖」（`@/core/mine`）：別的工具放圖時可以直接選 */
+      keepPics(
+        (isBatch(output) ? output.files : [output]).map((o) => ({
+          blob: o.blob,
+          name: o.fileName,
+        })),
+        true,
+      );
       onResult?.(output);
     } catch (e) {
       const aborted = (e instanceof DOMException && e.name === 'AbortError') || ctrl.signal.aborted;
@@ -804,6 +823,8 @@ export function ExportPanel({
           limit={limit}
           sizeWarningBytes={sizeWarningBytes}
           sizeWarningHint={sizeWarningHint}
+          copyable={copyable}
+          single
           onClear={() => {
             clearResult();
             setStatus({ kind: 'idle' });
@@ -907,6 +928,8 @@ function ResultCard({
   limit,
   sizeWarningBytes,
   sizeWarningHint,
+  copyable = false,
+  single = false,
   onClear,
   footer,
 }: {
@@ -917,6 +940,10 @@ function ResultCard({
   limit: { bytes: number; label?: string } | null;
   sizeWarningBytes: number;
   sizeWarningHint?: ReactNode;
+  /** 有「複製圖片」（多檔的結果沒有） */
+  copyable?: boolean;
+  /** 只有這一個檔案：說明圖收進「我的圖」 */
+  single?: boolean;
   onClear?: () => void;
   footer?: ReactNode;
 }) {
@@ -925,6 +952,22 @@ function ResultCard({
   /* 尺寸：格式有像素尺寸、輸出也給了寬高才顯示（以前一律顯示） */
   const dims = sized && output.width !== undefined && output.height !== undefined;
   const Icon = sized ? FileArchive : fileIcon(output.blob.type);
+  const toast = useToastIfProvided();
+  /* 會動的圖複製出來只剩一格，不放「複製圖片」 */
+  const still =
+    /^image\/(png|jpeg|webp)$/.test(output.blob.type) && !(output.frames && output.frames > 1);
+  const file = useMemo(() => {
+    const f = new globalThis.File([output.blob], output.fileName, { type: output.blob.type });
+    return canShareFile(f) ? f : null;
+  }, [output]);
+  const copy = async () => {
+    const r = await copyImage(output.blob);
+    toast?.(
+      r.ok
+        ? { title: '已複製圖片', tone: 'success' }
+        : { title: '無法複製圖片，請改用下載', tone: 'warning' },
+    );
+  };
   return (
     <div
       data-testid="export-result"
@@ -1001,18 +1044,36 @@ function ResultCard({
             {sizeWarningHint ?? '可以降低 FPS、縮小尺寸或開啟減色。'}
           </p>
         ) : null}
-        <a
-          href={url}
-          download={output.fileName}
-          className={buttonClass(
-            'primary',
-            'sm',
-            'mt-1 self-start no-underline hover:text-accent-contrast',
-          )}
-        >
-          <Download aria-hidden className="size-4" />
-          下載
-        </a>
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          <a
+            href={url}
+            download={output.fileName}
+            className={buttonClass('primary', 'sm', 'no-underline hover:text-accent-contrast')}
+          >
+            <Download aria-hidden className="size-4" />
+            下載
+          </a>
+          {copyable && still ? (
+            <Button size="sm" icon={<Copy />} onClick={() => void copy()}>
+              複製圖片
+            </Button>
+          ) : null}
+          {file ? (
+            <Button
+              size="sm"
+              icon={<Share2 />}
+              onClick={async () => {
+                if (!(await shareFile(file)))
+                  toast?.({ title: '沒辦法分享，請改用下載', tone: 'warning' });
+              }}
+            >
+              分享
+            </Button>
+          ) : null}
+        </div>
+        {single && canKeep(output.blob) ? (
+          <p className="m-0 text-xs text-muted">已收進「我的圖」，別的工具放圖時可以直接選。</p>
+        ) : null}
         {footer}
       </div>
     </div>

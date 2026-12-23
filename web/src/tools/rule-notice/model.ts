@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 
 export const TOOL_ID = 'rule-notice';
@@ -175,4 +176,6 @@ export function normalize(raw: unknown): NoticeDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<NoticeDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<NoticeDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

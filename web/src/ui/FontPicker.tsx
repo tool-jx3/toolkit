@@ -38,6 +38,7 @@ import {
   type UploadedFont,
   uploadFont,
 } from '@/core/fonts';
+import { type RecentFont, rememberFont, useRecentFonts } from '@/core/mine/shelf';
 import { Button, IconButton } from './Button';
 import { cn } from './cn';
 import { Dialog, DialogClose } from './Dialog';
@@ -709,6 +710,59 @@ function SiteTab({
   );
 }
 
+/** 字型的顯示名稱 */
+const fontLabel = ({ source, family }: RecentFont): string =>
+  (source === 'google'
+    ? findGoogleFont(family)?.label
+    : source === 'upload'
+      ? findSiteFont(family)?.label
+      : findSystemFont(family)?.label) ?? family;
+
+/** 所有工具共用的「最近用過的字型」（@/core/mine）：這裡不能用的來源、不在清單裡的字型不列 */
+function RecentFonts({
+  value,
+  fonts,
+  labelOf,
+  onPick,
+}: {
+  value: FontValue;
+  fonts: readonly RecentFont[];
+  labelOf: (f: RecentFont) => string;
+  onPick: (f: RecentFont) => void;
+}) {
+  /* 上傳過的字型要先登記，名字才會用那套字型顯示 */
+  const uploaded = fonts.some((f) => f.source === 'upload');
+  useEffect(() => {
+    if (uploaded) void registerUploadedFonts().catch(() => {});
+  }, [uploaded]);
+  useEffect(() => {
+    for (const f of fonts) if (f.source === 'google') void ensureFont(f.family, 400, labelOf(f));
+  }, [fonts, labelOf]);
+  return (
+    <div className="mb-3 flex min-w-0 flex-col gap-1.5">
+      <h3 className="m-0 text-xs font-semibold text-muted">最近用過</h3>
+      <div className="flex flex-wrap gap-1.5">
+        {fonts.map((f) => {
+          const on = f.source === value.source && f.family === value.family;
+          return (
+            <Button
+              key={`${f.source}:${f.family}`}
+              size="sm"
+              pressed={on}
+              onClick={() => onPick(f)}
+              className="max-w-52"
+            >
+              <span className="truncate" style={{ fontFamily: fontFamilyCss(f.family) }}>
+                {labelOf(f)}
+              </span>
+            </Button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function FontPicker({
   value,
   onChange,
@@ -730,6 +784,8 @@ export function FontPicker({
 }: FontPickerProps) {
   const field = useFieldControl(rest);
   const [open, setOpen] = useState(false);
+  /* 打開對話框時的字型：關掉時換了才記進「最近用過」 */
+  const opened = useRef(value.family);
   const valueId = useId();
   const site = value.source === 'upload' ? findSiteFont(value.family) : undefined;
   const homeTab = site ? 'site' : value.source;
@@ -754,6 +810,19 @@ export function FontPicker({
     if (!value.family.trim()) return;
     ensureFont(value.family, resolved, display);
   }, [value.family, resolved, display]);
+
+  const recentAll = useRecentFonts();
+  const recent = useMemo(
+    () =>
+      recentAll.filter((f) => {
+        if (f.source === 'google') {
+          const g = findGoogleFont(f.family);
+          return !!g && (!scripts || g.scripts.some((s) => scripts.includes(s)));
+        }
+        return f.source === 'local' ? allowLocal : uploadAllowed;
+      }),
+    [recentAll, scripts, allowLocal, uploadAllowed],
+  );
 
   const pick = (source: FontValue['source']) => (family: string) => {
     if (css) return onChange({ source, family, weight: value.weight });
@@ -838,7 +907,11 @@ export function FontPicker({
         open={open}
         onOpenChange={(o) => {
           setOpen(o);
-          if (o) setTab(homeTab);
+          if (o) {
+            setTab(homeTab);
+            opened.current = value.family;
+          } else if (value.family.trim() && value.family !== opened.current)
+            rememberFont({ source: value.source, family: value.family });
         }}
         title="選擇字型"
         description={inherited ? `目前：${display}` : `目前：${display}（${sourceLabel}）`}
@@ -902,6 +975,14 @@ export function FontPicker({
               {inheritOpt.description ?? INHERIT_DESCRIPTION}
             </span>
           </button>
+        ) : null}
+        {recent.length ? (
+          <RecentFonts
+            value={value}
+            fonts={recent}
+            labelOf={fontLabel}
+            onPick={(f) => pick(f.source)(f.family)}
+          />
         ) : null}
         <Tabs aria-label="字型來源" items={tabs} value={tab} onValueChange={setTab} />
       </Dialog>

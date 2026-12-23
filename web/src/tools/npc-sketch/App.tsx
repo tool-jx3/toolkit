@@ -6,6 +6,7 @@ import { createRandom } from '@/core/timeline/random';
 import { Button, IconButton, Section, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { useToast } from '@/ui/Toast';
 import { cardPicture } from './art';
 import {
@@ -199,13 +200,14 @@ function KeptTab() {
   );
 }
 export function App() {
-  const { now, secrets, kept } = useDeferredValue(tool.use((d) => d));
+  const { now, secrets, kept } = useDeferredValue(usePictureDoc(tool));
   const views = useMemo(
     () => [{ value: 'card', label: '卡片', picture: () => cardPicture(now, secrets) }],
     [now, secrets],
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="npc"
       name={S.name}

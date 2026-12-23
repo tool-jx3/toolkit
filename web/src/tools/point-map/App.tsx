@@ -5,7 +5,7 @@
  */
 import { Images, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { importAssetFiles } from '@/core/assets';
+import { importAssetFiles, useStaleAssetCleanup } from '@/core/assets';
 import { downloadBytes, downloadText } from '@/core/files';
 import {
   imageSavesToWait,
@@ -82,16 +82,6 @@ function Usage() {
       </ul>
     </>
   );
-}
-
-/** 開頁約 5 秒後整理一次圖片庫：目前的地圖、復原紀錄、上次的作業都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(timer);
-  }, []);
 }
 
 /** 快捷鍵在 ToolShell 的通知範圍外綁定：由頁面裡的元件把 toast 交出來 */
@@ -350,7 +340,7 @@ export function App() {
   const menu = useRef<ProjectMenuHandle>(null);
   const hasImages = useMemo(() => docImageIds(doc).length > 0, [doc]);
   useMapFonts(doc);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   const shortcuts = useMemo(() => buildShortcuts(undo, redo), [undo, redo]);
 
   return (

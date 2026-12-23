@@ -4,7 +4,7 @@
  */
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect } from 'react';
-import { useAssetBitmaps } from '@/core/assets';
+import { useAssetBitmaps, useStaleAssetCleanup } from '@/core/assets';
 import { useSaveError, useUndoRedo } from '@/core/storage';
 import { IconButton, type Shortcut, ToolShell, useToast, withShortcut } from '@/ui';
 import { CompareSection } from './CompareSection';
@@ -14,16 +14,6 @@ import { PreviewArea } from './Preview';
 import { ProjectActions } from './ProjectActions';
 import { assets, historyStep, referencedImages, TOOL_ID, useReview } from './store';
 import { S } from './strings';
-
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖片才刪（這次開頁放進來的不刪） */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
 
 function Settings() {
   const toast = useToast();
@@ -59,7 +49,7 @@ export function App() {
   const { canUndo, canRedo } = useUndoRedo(useReview);
   const undo = () => historyStep('undo');
   const redo = () => historyStep('redo');
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   const shortcuts: Shortcut[] = [
     { keys: 'mod+z', label: S.undo, group: S.groupEdit, handler: undo },
     { keys: ['shift+mod+z', 'mod+y'], label: S.redo, group: S.groupEdit, handler: redo },

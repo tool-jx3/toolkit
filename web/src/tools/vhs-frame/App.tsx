@@ -4,8 +4,10 @@
  * 匯出 PNG 或字幕逐字打出的 GIF（可以加轉台的開場、關機的收尾；CoC 的錄影帶、監視器截圖這類 handout）。
  * 規格：docs/refactor/specs/vhs-frame.md。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   type ExportPanelHandle,
@@ -49,16 +51,6 @@ import {
 } from './store';
 import { S } from './strings';
 
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪（這次開頁放進來的不刪） */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
 function useNotify() {
   const toast = useToast();
   return (n: BatchNotice | null) => {
@@ -66,21 +58,11 @@ function useNotify() {
   };
 }
 
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
-
 function Settings({ onResetView }: { onResetView: () => void }) {
   const notify = useNotify();
   const load = (files: File[]) => void loadPhotoFiles(files).then(notify);
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <SaveErrorNotice />
       <PhotoSection onFiles={load} onResetView={onResetView} />
       <LooksSection />
       <CaptionSection />
@@ -203,7 +185,7 @@ export function App() {
   const { canUndo, canRedo } = useUndoRedo(useDoc);
   const screenRef = useRef<ScreenHandle>(null);
   const exportRef = useRef<ExportPanelHandle>(null);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   useTestHook(screenRef);
 
   const shortcuts = useMemo<Shortcut[]>(

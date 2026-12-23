@@ -4,7 +4,7 @@
  */
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect } from 'react';
-import { useAssetImage } from '@/core/assets';
+import { useAssetImage, useStaleAssetCleanup } from '@/core/assets';
 import { pickFiles } from '@/core/files';
 import { arrowDelta } from '@/core/layout';
 import { pageImageSaves, useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
@@ -38,19 +38,6 @@ import {
   useUi,
 } from './store';
 import { S } from './strings';
-
-/**
- * 開頁約 5 秒後整理一次照片庫：以前留下、目前的狀態與復原紀錄都沒用到的照片才刪
- * （這次開頁放進來、還在解碼還沒換上的照片不刪）
- */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedPhotos()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
 
 /** 照片的載入（選檔、拖放、貼上都走這裡）；要在 ToolShell 裡面用（通知） */
 function usePhotoLoader() {
@@ -140,7 +127,7 @@ export function App() {
   const saveError = useSaveError(TOOL_ID);
   const ui = useUi();
   const hasSelection = useMeme((s) => s.data.boxes.some((b) => b.id === ui.selectedId));
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedPhotos()));
 
   /* 復原之後選取的框不見了：取消選取 */
   useEffect(() => {
