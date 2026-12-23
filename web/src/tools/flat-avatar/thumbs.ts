@@ -16,6 +16,7 @@ export const VIEW = {
   tall: { zoom: 84, y: 560 },
   long: { zoom: 86, y: 400 },
   body: { zoom: 104, y: 240 },
+  wide: { zoom: 70, y: 430 },
 } as const satisfies Record<string, Partial<Frame>>;
 export type ViewId = keyof typeof VIEW;
 

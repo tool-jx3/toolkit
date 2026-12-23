@@ -1,8 +1,9 @@
 /** 貼圖：放在人物旁邊的小東西，中心 (0, 0)、約 100 × 100 */
 import type { Shape } from '@/core/vector';
+import { num } from '@/core/vector';
 import { type EmblemId, emblemShapes } from '@/core/vector/emblems';
 import { circle, fitSize, mix, polygon, rect, star, text } from '@/core/vector/kit';
-import { bar, fill, group, pair } from './draw';
+import { bar, fill, group, pair, WHITE } from './draw';
 import type { StickerId } from './parts';
 
 export interface StickerArt {
@@ -12,7 +13,6 @@ export interface StickerArt {
   emblem: EmblemId;
   text: string;
 }
-const WHITE = '#fffdfb';
 
 export function stickerShapes(s: StickerArt): Shape[] {
   const c = s.color;
@@ -148,6 +148,190 @@ export function stickerShapes(s: StickerArt): Shape[] {
           4,
         ),
         ...[-22, 0, 22].map((x) => circle(x, -9, 6.5, { fill: WHITE })),
+      ];
+    case 'cloud':
+      return [
+        fill(
+          'M-40 30C-64 28 -62 -6 -38 -8C-38 -38 4 -46 14 -20C36 -30 56 -10 46 8C62 18 54 34 38 32Z',
+          c,
+          6,
+        ),
+        bar('M-22 -6C-20 -18 -8 -24 2 -20', light, 6),
+      ];
+    case 'snow':
+      return [0, 60, 120].map((r) =>
+        group([bar('M0 -48V48M-13 -40L0 -27L13 -40M-13 40L0 27L13 40', c, 9)], { rotate: r }),
+      );
+    case 'leaf':
+      return [
+        fill('M-34 40C-60 -8 -20 -52 48 -48C52 16 16 56 -34 40Z', c, 4),
+        bar('M-46 52L26 -26M-14 18V-14M-14 18H20', dark, 5),
+      ];
+    case 'rose':
+      return [
+        bar('M0 0C4 24 0 40 -6 54', '#5f8f4a', 7),
+        fill('M0 34C12 14 34 14 44 22C36 38 18 44 0 34Z', '#7fb55f', 3),
+        circle(0, -16, 35, { fill: c }),
+        bar(
+          'M-4 -18C4 -26 14 -16 6 -8C-6 0 -20 -12 -12 -26C-2 -42 26 -32 24 -10C20 10 -10 14 -24 -2',
+          dark,
+          6,
+        ),
+      ];
+    case 'feather':
+      return [
+        group(
+          [
+            fill('M0 40C-28 14 -26 -30 4 -56C30 -26 28 16 0 40Z', c, 4),
+            bar('M0 56L3 -36M1 10L-14 -4M2 -8L18 -22', light, 5),
+          ],
+          { rotate: 28 },
+        ),
+      ];
+    case 'planet':
+      return [
+        circle(0, 0, 33, { fill: c }),
+        bar('M-22 -12C-8 -6 10 -8 24 -18M-28 8C-10 14 14 12 30 2', light, 6),
+        group([bar('M-36 -6C-66 6 -50 18 0 16C50 14 66 2 36 -10', dark, 8)], { rotate: -16 }),
+      ];
+    case 'paw':
+      return [
+        fill(
+          'M0 -4C22 -4 40 18 34 34C28 48 12 40 0 40C-12 40 -28 48 -34 34C-40 18 -22 -4 0 -4Z',
+          c,
+          4,
+        ),
+        ...pair([circle(15, -34, 13, { fill: c }), circle(40, -10, 12, { fill: c })]),
+      ];
+    case 'cat':
+      return [
+        fill(
+          'M-44 6C-46 -20 -44 -40 -38 -50L-16 -34C-6 -38 6 -38 16 -34L38 -50C44 -40 46 -20 44 6C42 32 22 44 0 44C-22 44 -42 32 -44 6Z',
+          c,
+          5,
+        ),
+        ...pair([circle(18, 2, 6, { fill: dark }), bar('M34 14L54 10M34 22L54 26', dark, 4)]),
+        bar('M-10 18C-6 26 0 24 0 18C0 24 6 26 10 18', dark, 5),
+      ];
+    case 'fish':
+      return [
+        fill(
+          'M-52 -24C-40 -10 -40 10 -52 24C-34 24 -24 16 -18 8C6 34 38 26 54 0C38 -26 6 -34 -18 -8C-24 -16 -34 -24 -52 -24Z',
+          c,
+          5,
+        ),
+        circle(30, -5, 6, { fill: dark }),
+        bar('M8 -14C14 -4 14 6 8 16', dark, 5),
+      ];
+    case 'ghost':
+      return [
+        fill(
+          'M-36 46C-40 -10 -34 -52 0 -52C34 -52 40 -10 36 46C28 38 20 38 12 48C6 38 -6 38 -12 48C-20 38 -28 38 -36 46Z',
+          c,
+          5,
+        ),
+        ...pair([group([circle(0, 0, 6, { fill: dark })], { x: 13, y: -16, stretch: 1.5 })]),
+        group([circle(0, 0, 7, { fill: dark })], { y: 8, stretch: 1.3 }),
+      ];
+    case 'eye':
+      return [
+        fill('M-54 0C-28 -38 28 -38 54 0C28 38 -28 38 -54 0Z', WHITE, 6),
+        circle(0, 0, 24, { fill: c }),
+        fill('M0 -18C8 -6 8 6 0 18C-8 6 -8 -6 0 -18Z', dark),
+        bar('M-54 0C-28 -38 28 -38 54 0C28 38 -28 38 -54 0Z', dark, 7),
+        bar('M-30 -34L-38 -48M0 -40V-56M30 -34L38 -48', dark, 7),
+      ];
+    case 'crown':
+      return [
+        fill('M-42 34L-50 -26L-22 -2L0 -44L22 -2L50 -26L42 34Z', c, 9),
+        bar('M-36 26H36', dark, 6),
+        circle(0, 6, 7, { fill: light }),
+      ];
+    case 'candy':
+      return [
+        group(
+          [
+            ...pair([fill('M26 0L54 -22V22Z', c, 7)]),
+            circle(0, 0, 30, { fill: c }),
+            bar('M-14 -22C-2 -8 -2 8 -14 22M10 -26C22 -8 22 8 10 26', light, 8),
+          ],
+          { rotate: -24 },
+        ),
+      ];
+    case 'potion':
+      return [
+        fill(
+          'M-12 -46H12V-16C36 -4 42 16 36 32C30 48 -30 48 -36 32C-42 16 -36 -4 -12 -16Z',
+          WHITE,
+          8,
+        ),
+        fill(
+          'M-32 10C-16 2 16 18 32 8C36 22 34 32 28 38C12 44 -12 44 -28 38C-34 32 -36 22 -32 10Z',
+          c,
+          3,
+        ),
+        rect(-16, -56, 32, 14, { fill: '#a9764a', radius: 5 }),
+        circle(-6, 26, 5, { fill: light }),
+        circle(12, 20, 4, { fill: light }),
+      ];
+    case 'sword':
+      return [
+        group(
+          [
+            fill('M-8 14V-44L0 -58L8 -44V14Z', WHITE, 5),
+            bar('M0 10V-42', mix(c, '#ffffff', 0.7), 4),
+            bar('M-22 18H22', c, 11),
+            bar('M0 22V46', dark, 10),
+            circle(0, 52, 8, { fill: c }),
+          ],
+          { rotate: 40 },
+        ),
+      ];
+    case 'key':
+      return [
+        group(
+          [circle(0, -28, 19, { stroke: c, width: 12 }), bar('M0 -8V50M2 30H20M2 48H16', c, 11)],
+          {
+            rotate: 36,
+          },
+        ),
+      ];
+    case 'candle':
+      return [
+        rect(-17, -12, 34, 62, { fill: WHITE, radius: 7 }),
+        fill('M-17 -6C-8 -14 8 -14 17 -6V10C10 18 8 4 0 6C-6 8 -8 24 -17 14Z', light, 3),
+        bar('M0 -14V-22', dark, 5),
+        fill('M0 -58C14 -42 14 -24 0 -22C-14 -24 -14 -42 0 -58Z', c, 4),
+      ];
+    case 'magnifier':
+      return [
+        bar('M18 18L44 46', dark, 16),
+        circle(-8, -8, 34, { fill: WHITE }),
+        circle(-8, -8, 34, { stroke: c, width: 12 }),
+        bar('M-26 -12C-24 -22 -18 -26 -10 -28', light, 6),
+      ];
+    case 'd20': {
+      const at = (deg: number, r = 50): string => {
+        const a = (deg * Math.PI) / 180;
+        return `${num(Math.cos(a) * r)} ${num(Math.sin(a) * r)}`;
+      };
+      return [
+        fill(`M${[-90, -30, 30, 90, 150, 210].map((d) => at(d)).join('L')}Z`, c, 7),
+        bar(
+          `M${[-90, 30, 150].map((d) => at(d, 31)).join('L')}Z${[-90, 30, 150]
+            .flatMap((d) => [-60, 0, 60].map((x) => `M${at(d, 31)}L${at(d + x)}`))
+            .join('')}`,
+          light,
+          3.5,
+        ),
+        text('20', 0, 5, 24, { fill: WHITE, weight: 900, anchor: 'middle' }),
+      ];
+    }
+    case 'zzz':
+      return [
+        bar('M-48 12H-14L-48 50H-14', c, 11),
+        bar('M-6 -20H20L-6 10H20', c, 9),
+        bar('M26 -48H46L26 -26H46', c, 7),
       ];
     case 'emblem':
       return emblemShapes(s.emblem, { fill: c, line: light });

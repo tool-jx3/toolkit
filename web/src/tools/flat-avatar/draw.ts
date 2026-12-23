@@ -1,7 +1,7 @@
 /** 畫扁平風零件的小工具：整個剪影（貼紙白邊用）、網點、彎彎的髮束、左右一對 */
 import type { Shape } from '@/core/vector';
 import { num } from '@/core/vector';
-import { type Pt, path } from '@/core/vector/kit';
+import { mix, type Pt, path, rect } from '@/core/vector/kit';
 
 /** 填色的路徑；邊緣加一點同色的線，尖角才不會太利 */
 export const fill = (d: string, color: string, soft = 0): Shape =>
@@ -113,3 +113,18 @@ export function fringe(start: Pt, pts: readonly Pt[], lean = 0): string {
   }
   return d;
 }
+
+export const WHITE = '#fffdfb';
+export const dark = (c: string, t = 0.24): string => mix(c, '#1c1a2e', t);
+export const light = (c: string, t = 0.4): string => mix(c, '#ffffff', t);
+
+/** 蝴蝶結（中心 (0, 0)、寬約 230） */
+export const bowShape = (color: string, knot: string): Shape[] => [
+  fill(
+    'M0 0C-34 -54 -96 -62 -108 -40C-118 -10 -116 24 -104 40C-84 54 -34 40 0 0ZM0 0C34 -54 96 -62 108 -40C118 -10 116 24 104 40C84 54 34 40 0 0Z',
+    color,
+    8,
+  ),
+  bar('M-30 -6L-74 -14M-28 10L-66 18M30 -6L74 -14M28 10L66 18', dark(color), 7),
+  rect(-20, -23, 40, 46, { fill: knot, radius: 13 }),
+];

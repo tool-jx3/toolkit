@@ -43,6 +43,15 @@ test.describe('扁平風頭像', () => {
     await tab(page, '穿戴');
     await page.getByRole('radio', { name: '魔女帽' }).click();
     await changed();
+    for (const [title, name] of [
+      ['耳環', '流蘇'],
+      ['背後', '天使翅膀'],
+    ] as const) {
+      const section = page.getByRole('button', { name: title });
+      if ((await section.getAttribute('aria-expanded')) === 'false') await section.click();
+      await page.getByRole('radio', { name, exact: true }).click();
+      await changed();
+    }
     await tab(page, '顏色');
     await page.getByRole('radio', { name: '葡萄汽水' }).click();
     await expect(page.getByRole('radio', { name: '葡萄汽水' })).toBeChecked();

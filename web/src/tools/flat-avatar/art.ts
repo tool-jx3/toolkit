@@ -1,14 +1,19 @@
 /** 把零件疊成一個人，再放進圓框裡。規格：docs/refactor/specs/flat-avatar.md */
 import type { Picture, Shape } from '@/core/vector';
 import { num } from '@/core/vector';
+import { behind } from './behind';
+import { clothes, neckwear } from './clothes';
 import { group, silhouette } from './draw';
 import { brows, ears, eyes, facePath, marks, mouth } from './face';
-import { backHair, bangs, braids, innerHair, sides, tops } from './hair';
+import { facewear } from './facewear';
+import { backHair, bangs, frontHair, innerHair, sides, tops } from './hair';
+import { hand } from './hands';
+import { hatBack, hatFront } from './hats';
+import { earrings, gear, halo, horns } from './head';
 import type { Avatar, Sticker, Style } from './model';
 import { SIZE } from './model';
 import type { ShapeId } from './parts';
 import { stickerShapes } from './stickers';
-import { clothes, facewear, gear, halo, hand, hatBack, hatFront, horns, neckwear } from './wear';
 
 /** 自己放的圖 */
 export interface StickerImage {
@@ -29,12 +34,13 @@ export function figure(a: Avatar, dotted: boolean): Shape[] {
   const blind = look.wear === 'blindfold';
   const wear = facewear(look, c, t);
   return [
+    ...behind(look, c),
     ...hatBack(look, c),
     ...backHair(look, c, dotted),
     ...innerHair(look, c),
     ...clothes(look, c, dotted),
     ...neckwear(look, c),
-    ...braids(look, c),
+    ...frontHair(look, c),
     ...ears(look, c),
     { type: 'path', d: facePath(look.face, t * 26), fill: c.skin },
     ...marks(look, c, t, true),
@@ -44,6 +50,7 @@ export function figure(a: Avatar, dotted: boolean): Shape[] {
     ...(front ? [] : wear),
     ...horns(look, c),
     ...sides(look, c),
+    ...earrings(look, c),
     ...tops(look, c),
     group(bangs(look, c, dotted), { x: t * 12, y: -8 }),
     ...(blind ? [] : eyes(look, c, t, frame.eyeSize / 100, true)),
@@ -80,6 +87,28 @@ export function shapePath(shape: ShapeId, inset: number): string {
     case 'shield': {
       const p = (x: number, y: number) => `${num(m + x * r)} ${num(m + y * r)}`;
       return `M${p(-0.9, -0.88)}Q${p(-0.4, -0.84)} ${p(0, -1)}Q${p(0.4, -0.84)} ${p(0.9, -0.88)}V${num(m + 0.1 * r)}C${p(0.9, 0.56)} ${p(0.42, 0.86)} ${p(0, 1)}C${p(-0.42, 0.86)} ${p(-0.9, 0.56)} ${p(-0.9, 0.1)}Z`;
+    }
+    case 'heart': {
+      const p = (x: number, y: number) => `${num(m + x * r)} ${num(m + y * r)}`;
+      return `M${p(0, 0.98)}C${p(-0.5, 0.66)} ${p(-1, 0.3)} ${p(-1, -0.28)}C${p(-1, -0.72)} ${p(-0.72, -0.94)} ${p(-0.46, -0.94)}C${p(-0.24, -0.94)} ${p(-0.08, -0.84)} ${p(0, -0.68)}C${p(0.08, -0.84)} ${p(0.24, -0.94)} ${p(0.46, -0.94)}C${p(0.72, -0.94)} ${p(1, -0.72)} ${p(1, -0.28)}C${p(1, 0.3)} ${p(0.5, 0.66)} ${p(0, 0.98)}Z`;
+    }
+    case 'flower': {
+      /* 八片花瓣：谷在內圈，花瓣用圓弧接起來 */
+      const at8 = (i: number) => {
+        const a = ((i * 45 - 67.5) * Math.PI) / 180;
+        return `${num(m + Math.cos(a) * r * 0.765)} ${num(m + Math.sin(a) * r * 0.765)}`;
+      };
+      const k = num(r * 0.294);
+      return `M${at8(0)}${Array.from({ length: 8 }, (_, i) => `A${k} ${k} 0 0 1 ${at8(i + 1)}`).join('')}Z`;
+    }
+    case 'diamond': {
+      const p = (x: number, y: number) => `${num(m + x * r)} ${num(m + y * r)}`;
+      return `M${p(-0.1, -0.94)}Q${p(0, -1.03)} ${p(0.1, -0.94)}L${p(0.94, -0.1)}Q${p(1.03, 0)} ${p(0.94, 0.1)}L${p(0.1, 0.94)}Q${p(0, 1.03)} ${p(-0.1, 0.94)}L${p(-0.94, 0.1)}Q${p(-1.03, 0)} ${p(-0.94, -0.1)}Z`;
+    }
+    case 'arch': {
+      const [a, b] = [num(m - r * 0.86), num(m + r * 0.86)];
+      const [k, low] = [num(r * 0.86), num(m + r)];
+      return `M${a} ${num(m - r * 0.14)}A${k} ${k} 0 0 1 ${b} ${num(m - r * 0.14)}V${num(m + r - 34)}Q${b} ${low} ${num(m + r * 0.86 - 34)} ${low}H${num(m - r * 0.86 + 34)}Q${a} ${low} ${a} ${num(m + r - 34)}Z`;
     }
     case 'none':
       return `M0 0H${SIZE}V${SIZE}H0Z`;
@@ -126,7 +155,7 @@ export function avatarPicture(a: Avatar, style: Style, images: StickerImages = N
   const at = { x: frame.x, y: frame.y, rotate: frame.tilt, scale, mirror: frame.mirror };
   const edge = style.edge;
   const h = a.hand;
-  const palm = hand(h.kind, h.glove ? c.gear2 : c.skin, c.cloth);
+  const palm = hand(h.kind, h.glove ? c.gear2 : c.skin, c.cloth, c);
   const small = edge * 0.75;
   const put = (behind: boolean) =>
     a.stickers.filter((s) => s.behind === behind).flatMap((s) => sticker(s, small, c.edge, images));

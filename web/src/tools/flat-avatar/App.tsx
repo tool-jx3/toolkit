@@ -294,7 +294,7 @@ function FaceTab() {
         persistKey="flat-avatar:face"
         summary={tool.use((d) => L.FACE_LABEL[d.now.look.face])}
       >
-        <F.Seg
+        <F.Pick
           label="臉型"
           get={(d) => d.now.look.face}
           set={(d, v) => {
@@ -302,7 +302,7 @@ function FaceTab() {
           }}
           options={P.FACES.map((v) => ({ value: v, label: L.FACE_LABEL[v] }))}
         />
-        <F.Seg
+        <F.Pick
           label="耳朵"
           hint="動物的耳朵在「穿戴」。"
           get={(d) => d.now.look.ear}
@@ -368,8 +368,10 @@ function WearTab() {
       {part('horn', '耳朵與角', P.HORNS, L.HORN_LABEL, 'tall', true)}
       {part('gear', '頭飾', P.GEARS, L.GEAR_LABEL, 'tall', true)}
       {part('wear', '眼鏡與面罩', P.FACEWEAR, L.WEAR_LABEL, 'head', true)}
+      {part('earring', '耳環', P.EARRINGS, L.EARRING_LABEL, 'head', true)}
       {part('clothes', '衣服', P.CLOTHES, L.CLOTHES_LABEL, 'body')}
       {part('neck', '脖子上', P.NECKS, L.NECK_LABEL, 'body', true)}
+      {part('behind', '背後', P.BEHINDS, L.BEHIND_LABEL, 'wide', true)}
       <Section title="手" persistKey="flat-avatar:hand" summary={L.HAND_LABEL[hand]}>
         <F.Pick
           label="手勢"

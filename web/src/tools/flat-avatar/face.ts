@@ -3,7 +3,7 @@ import type { Shape } from '@/core/vector';
 import { num } from '@/core/vector';
 import { circle, mix, polygon, star } from '@/core/vector/kit';
 import { bar, fill, group, mirrored, pair, strand } from './draw';
-import type { BangsId, Colors, EyeId, FaceId, LashId, Look, MarkId, PupilId } from './parts';
+import type { BangsId, Colors, EarId, EyeId, FaceId, LashId, Look, MarkId, PupilId } from './parts';
 
 export const EYE_X = 96;
 export const EYE_Y = 46;
@@ -14,6 +14,8 @@ export function facePath(face: FaceId, c = 0): string {
     round: { w: 198, jaw: 158, jy: 128, chin: 202, flat: 62 },
     slim: { w: 188, jaw: 140, jy: 122, chin: 222, flat: 34 },
     soft: { w: 204, jaw: 176, jy: 136, chin: 192, flat: 88 },
+    sharp: { w: 192, jaw: 136, jy: 104, chin: 228, flat: 14 },
+    square: { w: 194, jaw: 174, jy: 144, chin: 212, flat: 104 },
   }[face];
   const side = (s: 1 | -1) => (v: number) => num(s * v + c * 0.4);
   const [r, l] = [side(1), side(-1)];
@@ -31,60 +33,106 @@ export function facePath(face: FaceId, c = 0): string {
 export function ears(look: Look, c: Colors): Shape[] {
   if (look.ear === 'none') return [];
   const inner = mix(c.skin, c.mouth, 0.42);
-  return pair(
-    look.ear === 'human'
-      ? [
-          fill('M180 -10C204 -38 244 -24 238 18C234 52 206 74 184 58Z', c.skin),
-          bar('M203 6C216 -4 226 8 220 24', inner, 7),
-        ]
-      : [
-          fill('M176 -22C222 -40 300 -76 356 -96C330 -28 262 54 184 62Z', c.skin, 6),
-          fill('M202 -4C240 -22 284 -46 318 -66C292 -22 246 24 204 34Z', inner),
-        ],
-  );
+  const draw: Record<Exclude<EarId, 'none'>, () => Shape[]> = {
+    human: () => [
+      fill('M180 -10C204 -38 244 -24 238 18C234 52 206 74 184 58Z', c.skin),
+      bar('M203 6C216 -4 226 8 220 24', inner, 7),
+    ],
+    elf: () => [
+      fill('M176 -22C222 -40 300 -76 356 -96C330 -28 262 54 184 62Z', c.skin, 6),
+      fill('M202 -4C240 -22 284 -46 318 -66C292 -22 246 24 204 34Z', inner),
+    ],
+    droop: () => [
+      fill('M176 -14C230 -34 312 6 372 74C310 92 236 90 182 62Z', c.skin, 6),
+      fill('M204 6C246 0 296 30 330 62C286 68 240 64 206 44Z', inner),
+    ],
+    fin: () => [
+      fill(
+        'M178 -20C220 -76 280 -112 342 -122C330 -92 326 -72 330 -50C348 -40 362 -22 370 -2C348 8 334 20 328 38C334 56 336 74 332 94C276 96 220 84 180 60Z',
+        c.accent,
+        6,
+      ),
+      bar('M206 6L312 -88M210 20L336 -8M206 36L304 74', mix(c.accent, c.line, 0.3), 8),
+    ],
+  };
+  return pair(draw[look.ear]());
 }
 
 /* ---------- 眼睛（畫的是右邊的，外側在 +x；左邊的左右相反） ---------- */
 
 /** 睫毛：中線（決定眼珠的上緣）、粗細、外側多的東西 */
-const LASH: Record<LashId, { d: (y: number) => string; w: number; extra: (y: number) => string }> =
+const LASH: Record<
+  LashId,
   {
-    soft: {
-      d: (y) => `M-58 ${y + 6}C-40 ${y - 26} 26 ${y - 34} 60 ${y + 4}`,
-      w: 17,
-      extra: (y) =>
-        `M40 ${y - 20}C62 ${y - 8} 72 ${y + 8} 78 ${y + 26}C64 ${y + 24} 50 ${y + 14} 44 ${y + 2}Z`,
-    },
-    bold: {
-      d: (y) => `M-60 ${y + 2}C-34 ${y - 16} 24 ${y - 18} 64 ${y + 2}`,
-      w: 29,
-      extra: (y) => `M50 ${y - 6}L76 ${y + 8}L74 ${y + 30}L52 ${y + 16}Z`,
-    },
-    cat: {
-      d: (y) => `M-60 ${y + 14}C-40 ${y - 20} 20 ${y - 36} 62 ${y - 10}`,
-      w: 20,
-      extra: (y) =>
-        `M28 ${y - 34}C54 ${y - 32} 80 ${y - 38} 98 ${y - 50}C94 ${y - 26} 82 ${y + 2} 64 ${y + 20}C64 ${y + 6} 52 ${y - 8} 34 ${y - 14}Z`,
-    },
-    droop: {
-      d: (y) => `M-58 ${y - 4}C-34 ${y - 30} 24 ${y - 26} 62 ${y + 14}`,
-      w: 19,
-      extra: (y) =>
-        `M34 ${y - 18}C64 ${y - 4} 82 ${y + 20} 96 ${y + 40}C76 ${y + 40} 56 ${y + 32} 44 ${y + 12}Z`,
-    },
-    spiky: {
-      d: (y) => `M-58 ${y + 6}C-38 ${y - 28} 26 ${y - 36} 62 ${y + 2}`,
-      w: 18,
-      extra: (y) =>
-        `M26 ${y - 28}C46 ${y - 30} 66 ${y - 40} 78 ${y - 54}C78 ${y - 36} 74 ${y - 26} 66 ${y - 18}C80 ${y - 18} 94 ${y - 24} 104 ${y - 32}C100 ${y - 14} 90 ${y - 2} 78 ${y + 4}C88 ${y + 8} 98 ${y + 8} 106 ${y + 4}C98 ${y + 22} 82 ${y + 30} 66 ${y + 28}C60 ${y + 8} 46 ${y - 6} 28 ${y - 14}Z`,
-    },
-    sharp: {
-      d: (y) => `M-64 ${y + 24}C-30 ${y - 2} 22 ${y - 24} 66 ${y - 22}`,
-      w: 22,
-      extra: (y) =>
-        `M40 ${y - 34}C62 ${y - 36} 84 ${y - 44} 98 ${y - 54}C96 ${y - 26} 84 ${y - 2} 66 ${y + 10}C62 ${y - 4} 54 ${y - 12} 42 ${y - 14}Z`,
-    },
-  };
+    d: (y: number) => string;
+    w: number;
+    extra: (y: number) => string;
+    /** 另外的細線（雙眼皮、下睫毛） */
+    line?: (y: number) => string;
+  }
+> = {
+  soft: {
+    d: (y) => `M-58 ${y + 6}C-40 ${y - 26} 26 ${y - 34} 60 ${y + 4}`,
+    w: 17,
+    extra: (y) =>
+      `M40 ${y - 20}C62 ${y - 8} 72 ${y + 8} 78 ${y + 26}C64 ${y + 24} 50 ${y + 14} 44 ${y + 2}Z`,
+  },
+  bold: {
+    d: (y) => `M-60 ${y + 2}C-34 ${y - 16} 24 ${y - 18} 64 ${y + 2}`,
+    w: 29,
+    extra: (y) => `M50 ${y - 6}L76 ${y + 8}L74 ${y + 30}L52 ${y + 16}Z`,
+  },
+  cat: {
+    d: (y) => `M-60 ${y + 14}C-40 ${y - 20} 20 ${y - 36} 62 ${y - 10}`,
+    w: 20,
+    extra: (y) =>
+      `M28 ${y - 34}C54 ${y - 32} 80 ${y - 38} 98 ${y - 50}C94 ${y - 26} 82 ${y + 2} 64 ${y + 20}C64 ${y + 6} 52 ${y - 8} 34 ${y - 14}Z`,
+  },
+  droop: {
+    d: (y) => `M-58 ${y - 4}C-34 ${y - 30} 24 ${y - 26} 62 ${y + 14}`,
+    w: 19,
+    extra: (y) =>
+      `M34 ${y - 18}C64 ${y - 4} 82 ${y + 20} 96 ${y + 40}C76 ${y + 40} 56 ${y + 32} 44 ${y + 12}Z`,
+  },
+  spiky: {
+    d: (y) => `M-58 ${y + 6}C-38 ${y - 28} 26 ${y - 36} 62 ${y + 2}`,
+    w: 18,
+    extra: (y) =>
+      `M26 ${y - 28}C46 ${y - 30} 66 ${y - 40} 78 ${y - 54}C78 ${y - 36} 74 ${y - 26} 66 ${y - 18}C80 ${y - 18} 94 ${y - 24} 104 ${y - 32}C100 ${y - 14} 90 ${y - 2} 78 ${y + 4}C88 ${y + 8} 98 ${y + 8} 106 ${y + 4}C98 ${y + 22} 82 ${y + 30} 66 ${y + 28}C60 ${y + 8} 46 ${y - 6} 28 ${y - 14}Z`,
+  },
+  sharp: {
+    d: (y) => `M-64 ${y + 24}C-30 ${y - 2} 22 ${y - 24} 66 ${y - 22}`,
+    w: 22,
+    extra: (y) =>
+      `M40 ${y - 34}C62 ${y - 36} 84 ${y - 44} 98 ${y - 54}C96 ${y - 26} 84 ${y - 2} 66 ${y + 10}C62 ${y - 4} 54 ${y - 12} 42 ${y - 14}Z`,
+  },
+  thin: {
+    d: (y) => `M-58 ${y + 8}C-40 ${y - 24} 26 ${y - 32} 60 ${y + 6}`,
+    w: 9,
+    extra: (y) => `M48 ${y - 8}L82 ${y - 2}L62 ${y + 10}Z`,
+  },
+  double: {
+    d: (y) => `M-58 ${y + 8}C-40 ${y - 22} 26 ${y - 30} 60 ${y + 6}`,
+    w: 16,
+    extra: (y) =>
+      `M40 ${y - 16}C62 ${y - 6} 76 ${y + 2} 90 ${y + 4}C84 ${y + 18} 66 ${y + 22} 48 ${y + 12}Z`,
+    line: (y) => `M-44 ${y - 22}C-22 ${y - 46} 26 ${y - 50} 62 ${y - 22}`,
+  },
+  lower: {
+    d: (y) => `M-58 ${y + 6}C-40 ${y - 26} 26 ${y - 34} 60 ${y + 4}`,
+    w: 18,
+    extra: (y) =>
+      `M40 ${y - 20}C62 ${y - 8} 74 ${y + 6} 84 ${y + 18}C68 ${y + 22} 52 ${y + 14} 44 ${y + 2}Z`,
+    line: () => 'M-22 72C0 78 28 74 50 56M50 56L66 66M34 67L46 80M12 74L18 88',
+  },
+  doll: {
+    d: (y) => `M-58 ${y + 8}C-40 ${y - 26} 26 ${y - 34} 60 ${y + 6}`,
+    w: 15,
+    extra: (y) => `M46 ${y - 10}L70 ${y + 6}L62 ${y + 20}L46 ${y + 8}Z`,
+    line: (y) =>
+      `M-34 ${y - 14}L-42 ${y - 36}M-8 ${y - 24}L-10 ${y - 50}M20 ${y - 24}L28 ${y - 50}M44 ${y - 12}L62 ${y - 34}M62 ${y + 6}L88 ${y - 6}M-14 72L-18 86M12 75V90M36 68L46 82`,
+  },
+};
 
 function pupil(id: PupilId, color: string): Shape[] {
   switch (id) {
@@ -111,11 +159,56 @@ function pupil(id: PupilId, color: string): Shape[] {
       return [circle(-2, 8, 23, { stroke: color, width: 9 }), circle(-2, 8, 7, { fill: color })];
     case 'diamond':
       return [fill('M-2 -28L20 8L-2 44L-24 8Z', color, 4)];
+    case 'double':
+      return [
+        group([circle(0, 0, 15, { fill: color })], { x: 12, y: -14, rotate: 20, stretch: 1.3 }),
+        circle(-18, 34, 9, { fill: color }),
+      ];
+    case 'flower':
+      return [0, 72, 144, 216, 288].map((r) =>
+        group([group([circle(0, 0, 11, { fill: color })], { y: -17, stretch: 1.3 })], {
+          x: -2,
+          y: 8,
+          rotate: r,
+        }),
+      );
+    case 'moon':
+      return [
+        fill(
+          'M10 -26C-22 -26 -36 -8 -36 12C-36 34 -16 46 8 42C-8 34 -14 22 -12 6C-10 -8 0 -20 10 -26Z',
+          color,
+          3,
+        ),
+      ];
+    case 'x':
+      return [bar('M-22 -12L18 30M18 -12L-22 30', color, 13)];
+    case 'spiral':
+      return [
+        bar(
+          'M-2 8C6 2 12 12 2 18C-14 24 -24 4 -10 -8C10 -22 32 0 24 24C16 42 -10 46 -26 34',
+          color,
+          8,
+        ),
+      ];
+    case 'snow':
+      return [
+        bar('M-2 -20V36M-26 -6L22 22M22 -6L-26 22', color, 7),
+        bar('M-10 -16L-2 -8L6 -16M-10 32L-2 24L6 32', color, 5),
+      ];
     default:
       return [];
   }
 }
 
+/** 睜著的眼睛，睫毛在多高的地方；沒有列的就是閉著或畫成符號的 */
+const OPEN_Y: Partial<Record<EyeId, number>> = {
+  open: -34,
+  wide: -48,
+  half: -8,
+  glare: -22,
+  sleepy: 16,
+  teary: -38,
+};
 /** 眼睛分成兩層：眼珠在頭髮下面，睫毛蓋在瀏海上面 */
 function eye(
   lash: LashId,
@@ -126,10 +219,26 @@ function eye(
   layer: 'iris' | 'lash',
 ): Shape[] {
   const line = c.line;
-  const open = !['closed', 'happy', 'squeeze'].includes(state);
+  const open = OPEN_Y[state] !== undefined;
   if (!open) {
     if (layer === 'iris') return [];
     if (state === 'happy') return [bar('M-58 30C-40 -20 32 -26 60 26', line, 18)];
+    if (state === 'cross') return [bar('M-36 -26L36 46M36 -26L-36 46', line, 18)];
+    if (state === 'spiral')
+      return [
+        bar(
+          'M2 12C10 4 18 18 6 24C-12 30 -24 6 -8 -8C16 -26 44 2 34 30C22 60 -22 60 -40 34C-56 6 -44 -28 -16 -40',
+          line,
+          11,
+        ),
+      ];
+    if (state === 'blank')
+      return [
+        group([circle(0, 0, 46, { fill: '#fffdfb', stroke: line, width: 12 })], {
+          y: 10,
+          stretch: 1.1,
+        }),
+      ];
     if (state === 'squeeze') return [bar('M48 -20L-36 10L50 38', line, 17)];
     return [
       bar('M-60 6C-34 34 28 38 62 12', line, 16),
@@ -137,22 +246,40 @@ function eye(
     ];
   }
   const L = LASH[lash];
-  const y = { open: -34, wide: -48, half: -8, glare: -22 }[
-    state as 'open' | 'wide' | 'half' | 'glare'
-  ];
+  const y = OPEN_Y[state] ?? 0;
   const mid = L.d(y);
   /* 眼珠只畫睫毛的中線以下 */
   const below = `${mid}L120 60V140H-120V60Z`;
-  const ry = state === 'wide' ? 64 : 58;
+  const ry = state === 'wide' || state === 'teary' ? 64 : 58;
   return [
     group(
       layer === 'lash'
-        ? [bar(mid, line, L.w), fill(L.extra(y), line, 5)]
+        ? [
+            bar(mid, line, L.w),
+            fill(L.extra(y), line, 5),
+            ...(L.line && state !== 'sleepy' ? [bar(L.line(y), line, 6)] : []),
+          ]
         : [
             group(
               [
                 group([circle(0, 0, 50, { fill: iris })], { y: 8, stretch: ry / 50 }),
                 ...pupil(pupilId, c.pupil),
+                ...(state === 'teary'
+                  ? [
+                      /* 下面積著眼淚：只畫在眼珠裡面 */
+                      group(
+                        [
+                          fill(
+                            'M-60 40C-40 26 -20 26 -4 38C12 28 34 26 60 38V90H-60Z',
+                            mix(iris, '#ffffff', 0.55),
+                          ),
+                        ],
+                        { clip: 'M-50 8A50 64 0 1 0 50 8A50 64 0 1 0 -50 8Z' },
+                      ),
+                      circle(28, -20, 11, { fill: '#fffdfb' }),
+                      circle(-27, 22, 7, { fill: '#fffdfb' }),
+                    ]
+                  : []),
               ],
               { clip: below },
             ),
@@ -201,6 +328,13 @@ export function brows(look: Look, c: Colors, t: number): Shape[] {
     worried: fill('M-42 -16C-14 -14 22 0 48 18C20 10 -12 0 -44 -4Z', color, 5),
     raised: fill('M-40 -8C-16 -34 26 -34 50 -6C26 -20 -8 -20 -36 0Z', color, 5),
     short: fill('M-16 -6C-4 -14 12 -14 22 -6C24 4 10 8 -2 8C-14 8 -22 2 -16 -6Z', color, 3),
+    thin: bar('M-38 2C-16 -14 20 -16 48 0', color, 6),
+    thick: fill('M-46 -10C-14 -28 26 -26 58 -6C54 8 48 12 40 12C14 0 -14 2 -42 12Z', color, 6),
+    split: group([
+      fill('M-42 -2C-20 -12 -4 -15 10 -14L4 0C-10 0 -24 4 -40 10Z', color, 5),
+      fill('M26 -13C36 -11 46 -8 54 -2C42 0 32 0 20 0Z', color, 5),
+    ]),
+    wavy: bar('M-42 2C-32 -14 -20 -14 -10 -4C0 6 12 6 22 -6C30 -14 42 -12 50 -2', color, 11),
   }[look.brow];
   return ([-1, 1] as const).map((s) =>
     group([s > 0 ? d : mirrored([d])], { x: s * (EYE_X - 2) + t * 44, y: -46 }),
@@ -264,6 +398,71 @@ export function mouth(look: Look, c: Colors, t: number): Shape[] {
           fill('M-30 28C-14 10 16 10 32 28C30 48 12 54 0 54C-14 54 -28 48 -30 28Z', c.mouth),
           fill('M-26 -32C-10 -40 12 -40 28 -30L24 -18C8 -24 -8 -24 -22 -19Z', white),
         ];
+      case 'pout':
+        return [bar('M-22 8L0 -8L22 8', line, 9)];
+      case 'whistle':
+        return [
+          group([circle(0, 0, 13, { fill: dark, stroke: line, width: 7 })], { stretch: 1.25 }),
+        ];
+      case 'triangle':
+        return [fill('M0 -18L26 18H-26Z', c.mouth, 10)];
+      case 'clench':
+        return [
+          {
+            type: 'rect',
+            x: -50,
+            y: -18,
+            w: 100,
+            h: 42,
+            radius: 15,
+            fill: white,
+            stroke: line,
+            width: 9,
+          },
+          bar('M-46 3H46M-24 -14V20M0 -14V20M24 -14V20', line, 5),
+        ];
+      case 'vampire':
+        return [
+          fill('M-44 -16C-16 -8 16 -8 44 -16C44 14 22 34 0 34C-22 34 -44 14 -44 -16Z', dark, 5),
+          fill('M-20 34C-12 20 12 20 20 34Z', c.mouth, 3),
+          fill('M-34 -11L-14 -8L-23 16ZM34 -11L14 -8L23 16Z', white, 3),
+        ];
+      case 'zip':
+        return [
+          bar('M-52 -4C-20 6 20 6 52 -4', line, 8),
+          bar('M-38 -15L-34 14M-14 -11L-12 18M12 -11L14 18M36 -15L38 14', line, 7),
+        ];
+      case 'drool':
+        return [
+          fill('M-28 -14C-10 -4 14 -4 32 -14C32 12 18 24 2 24C-14 24 -28 12 -28 -14Z', c.mouth, 4),
+          fill('M20 8C30 22 40 40 30 52C18 60 8 48 12 32Z', '#8fbbe8', 3),
+          circle(23, 42, 5, { fill: white }),
+        ];
+      case 'lollipop':
+        return [
+          bar('M-26 4C-8 14 10 12 26 -2', line, 9),
+          bar('M16 6L84 40', white, 8),
+          circle(100, 48, 30, { fill: c.accent }),
+          bar('M100 48C106 40 116 48 108 58C96 66 82 52 92 38', mix(c.accent, '#ffffff', 0.6), 6),
+        ];
+      case 'toast':
+        return [
+          fill(
+            'M-58 -4C-76 -34 -40 -52 0 -48C40 -52 76 -34 58 -4L54 62C52 74 -52 74 -54 62Z',
+            '#b9763d',
+            8,
+          ),
+          fill('M-46 -6C-58 -30 -30 -40 0 -37C30 -40 58 -30 46 -6L43 56H-43Z', '#fbe6b8', 6),
+          fill('M-20 -2H22V34H-20Z', '#ffd45e', 7),
+          bar('M-52 -46C-24 -56 24 -56 52 -46', line, 9),
+        ];
+      case 'leaf':
+        return [
+          bar('M-28 2C-8 12 10 10 26 -4', line, 9),
+          bar('M14 4C44 14 66 12 88 0', '#5f8f4a', 7),
+          fill('M84 2C90 -26 118 -40 146 -36C142 -8 116 12 84 2Z', '#7fb55f', 4),
+          bar('M92 -4L130 -26', '#5f8f4a', 5),
+        ];
       default:
         return [];
     }
@@ -271,6 +470,16 @@ export function mouth(look: Look, c: Colors, t: number): Shape[] {
   return items.length ? [group(items, { x: t * 52, y: 134 })] : [];
 }
 
+const UNDER: readonly MarkId[] = [
+  'blush',
+  'shy',
+  'freckles',
+  'warpaint',
+  'eyeshadow',
+  'tired',
+  'scales',
+  'dirt',
+];
 /** 臉上的記號；under：畫在眼睛下面的（腮紅），其他畫在眼睛上面 */
 export function marks(look: Look, c: Colors, t: number, under: boolean): Shape[] {
   const x = t * 46;
@@ -300,7 +509,7 @@ export function marks(look: Look, c: Colors, t: number, under: boolean): Shape[]
     ],
     freckles: () =>
       [-118, -96, -76, 76, 96, 118].map((v, i) =>
-        circle(v + x, i % 3 === 1 ? 112 : 100, 5, { fill: mix(c.skin, c.line, 0.4) }),
+        circle(v + x, i % 3 === 1 ? 136 : 126, 5, { fill: mix(c.skin, c.line, 0.4) }),
       ),
     mole: () => [circle(108 + x, 108, 6, { fill: line })],
     tears: () =>
@@ -316,13 +525,12 @@ export function marks(look: Look, c: Colors, t: number, under: boolean): Shape[]
         ),
       ]),
     sweat: () => [
-      fill(
-        `M${166 + x * 0.5} -46C${196 + x * 0.5} 0 ${192 + x * 0.5} 34 ${166 + x * 0.5} 34C${140 + x * 0.5} 34 ${136 + x * 0.5} 0 ${166 + x * 0.5} -46Z`,
-        '#8fbbe8',
-      ),
-      fill(
-        `M${166 + x * 0.5} -20C${184 + x * 0.5} 6 ${180 + x * 0.5} 25 ${166 + x * 0.5} 25C${152 + x * 0.5} 25 ${148 + x * 0.5} 6 ${166 + x * 0.5} -20Z`,
-        white,
+      group(
+        [
+          fill('M0 -40C30 6 26 40 0 40C-26 40 -30 6 0 -40Z', '#8fbbe8'),
+          fill('M0 -14C18 12 14 31 0 31C-14 31 -18 12 0 -14Z', white),
+        ],
+        { x: 158 + x * 0.6, y: 112 },
       ),
     ],
     scar: () => [
@@ -352,8 +560,97 @@ export function marks(look: Look, c: Colors, t: number, under: boolean): Shape[]
         fill(strand([176, 74], [70, 96], 15, 2), c.accent),
         fill(strand([170, 100], [84, 118], 14, 2), c.accent),
       ]).map((s) => group([s], { x })),
+    nose: () => [
+      bar(`M${-4 + t * 56} 86L${6 + t * 56} 92L${-2 + t * 56} 98`, mix(c.skin, c.mouth, 0.7), 6),
+    ],
+    eyeshadow: () =>
+      pair([
+        fill(
+          'M72 -10C108 -22 146 -8 172 22C180 52 166 78 144 92C150 50 126 10 72 -10Z',
+          mix(c.skin, c.mouth, 0.7),
+          4,
+        ),
+      ]).map((s) => group([s], { x })),
+    tired: () =>
+      pair([
+        fill(
+          'M48 98C76 122 124 122 152 92C150 126 124 140 98 140C72 138 52 122 48 98Z',
+          mix(c.skin, c.line, 0.26),
+          4,
+        ),
+      ]).map((s) => group([s], { x })),
+    heartmark: () => [
+      fill(
+        `M${138 + x} 146c-34 -22 -26 -46 -11 -44c6 1 9 5 11 10c2 -5 5 -9 11 -10c15 -2 23 22 -11 44Z`,
+        c.mouth,
+        3,
+      ),
+    ],
+    starmark: () => [fill(polygon(star(-124 + x, 110, 23, 5, 0.48)), c.accent, 6)],
+    clown: () => [
+      fill(`M${-98 + x} 92L${-80 + x} 122L${-98 + x} 168L${-116 + x} 122Z`, c.accent, 4),
+      fill(`M${98 + x} -86L${113 + x} -50L${98 + x} -10L${83 + x} -50Z`, c.accent, 4),
+      circle(t * 58, 92, 22, { fill: c.mouth }),
+      circle(t * 58 + 7, 85, 6, { fill: white }),
+    ],
+    whiskers: () =>
+      pair([bar('M118 98L204 82M120 118L208 120M116 138L196 158', line, 6)]).map((s) =>
+        group([s], { x }),
+      ),
+    crack: () => [
+      bar(
+        `M${-186 + x} -4L${-150 + x} 24L${-162 + x} 52L${-120 + x} 82L${-132 + x} 110L${-104 + x} 138`,
+        line,
+        8,
+      ),
+      bar(
+        `M${-150 + x} 24L${-118 + x} 16M${-120 + x} 82L${-88 + x} 92M${-162 + x} 52L${-184 + x} 66`,
+        line,
+        6,
+      ),
+    ],
+    scales: () =>
+      pair(
+        (
+          [
+            [158, 62],
+            [178, 84],
+            [146, 92],
+            [166, 112],
+            [134, 122],
+            [150, 140],
+          ] as const
+        ).map(([a, b]) =>
+          fill(
+            `M${a - 14} ${b - 10}C${a - 14} ${b + 8} ${a - 6} ${b + 14} ${a} ${b + 18}C${a + 6} ${b + 14} ${a + 14} ${b + 8} ${a + 14} ${b - 10}Z`,
+            mix(c.accent, c.skin, 0.15),
+            3,
+          ),
+        ),
+      ).map((s) => group([s], { x: x * 0.6 })),
+    gem: () => [
+      fill(`M${t * 40} -104L${t * 40 + 18} -74L${t * 40} -38L${t * 40 - 18} -74Z`, c.accent, 5),
+      fill(
+        `M${t * 40} -98L${t * 40 + 9} -74L${t * 40} -68L${t * 40 - 9} -74Z`,
+        mix(c.accent, '#ffffff', 0.6),
+      ),
+    ],
+    nosetape: () => [
+      { type: 'rect', x: -44 + t * 54, y: 60, w: 88, h: 27, radius: 9, fill: '#f0cfa4' },
+      bar(`M${-20 + t * 54} 60V87M${20 + t * 54} 60V87`, '#cfa06c', 5),
+    ],
+    dirt: () => [
+      bar(
+        `M${-150 + x} 96L${-112 + x} 84M${-146 + x} 114L${-96 + x} 98M${-128 + x} 126L${-104 + x} 118`,
+        mix(c.skin, c.line, 0.42),
+        9,
+      ),
+      bar(
+        `M${70 + t * 40} -80L${104 + t * 40} -90M${84 + t * 40} -66L${106 + t * 40} -72`,
+        mix(c.skin, c.line, 0.42),
+        8,
+      ),
+    ],
   };
-  return look.marks
-    .filter((m) => ['blush', 'shy', 'freckles', 'warpaint'].includes(m) === under)
-    .flatMap((m) => draw[m]());
+  return look.marks.filter((m) => UNDER.includes(m) === under).flatMap((m) => draw[m]());
 }

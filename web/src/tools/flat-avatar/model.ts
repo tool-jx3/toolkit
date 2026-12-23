@@ -15,10 +15,12 @@ import { asImageRef } from '@/ui/DocImage';
 import {
   BACKS,
   BANGS,
+  BEHINDS,
   BROWS,
   CLOTHES,
   COLORS,
   type Colors,
+  EARRINGS,
   EARS,
   EYES,
   FACES,
@@ -167,6 +169,8 @@ export const makeLook = (over: Partial<Look> = {}): Look => ({
   wear: 'none',
   clothes: 'hoodie',
   neck: 'none',
+  earring: 'none',
+  behind: 'none',
   ...over,
 });
 
@@ -186,22 +190,24 @@ export function rollLook(r: Random): Look {
         ? 'half'
         : mood < 0.82
           ? 'glare'
-          : mood < 0.9
+          : mood < 0.88
             ? 'wide'
-            : 'happy';
+            : mood < 0.94
+              ? 'happy'
+              : r.pick(['sleepy', 'teary', 'cross', 'spiral', 'blank'] as const);
   const wink = mood < 0.62 && r.next() < 0.16;
   const hat = maybe(r, HATS, 0.34);
   const covered = hat !== 'none';
   return {
     face: r.pick(FACES),
-    ear: r.next() < 0.14 ? 'elf' : 'none',
+    ear: r.next() < 0.18 ? r.pick(['elf', 'elf', 'droop', 'fin'] as const) : 'none',
     lash,
     eyeL: both,
     eyeR: wink ? r.pick(['closed', 'happy', 'squeeze'] as const) : both,
     pupil: r.next() < 0.7 ? 'oval' : r.pick(PUPILS.slice(1, -1)),
     brow: both === 'glare' ? 'angry' : r.pick(BROWS),
     mouth: r.pick(MOUTHS.slice(1)),
-    marks: MARKS.filter((m) => r.next() < (m === 'blush' ? 0.36 : 0.05)),
+    marks: MARKS.filter((m) => r.next() < (m === 'blush' ? 0.36 : 0.03)),
     bangs: r.pick(BANGS.slice(0, -1)),
     side: r.next() < 0.22 ? 'none' : r.pick(SIDES.slice(1)),
     backHair: r.pick(BACKS.slice(1)),
@@ -213,6 +219,8 @@ export function rollLook(r: Random): Look {
     wear: maybe(r, FACEWEAR, 0.22),
     clothes: r.pick(CLOTHES),
     neck: maybe(r, NECKS, 0.4),
+    earring: maybe(r, EARRINGS, 0.2),
+    behind: maybe(r, BEHINDS, 0.14),
   };
 }
 export function rollFrame(r: Random): Frame {
@@ -239,6 +247,14 @@ export function rollStickers(r: Random, colors: Colors): Sticker[] {
     'note',
     'dash',
     'stitch',
+    'snow',
+    'leaf',
+    'rose',
+    'feather',
+    'paw',
+    'candy',
+    'ghost',
+    'd20',
   ] as const);
   const at = r.pick([-1, 1]) > 0 ? 0 : 180;
   return Array.from({ length: r.int(1, 3) }, (_, i) => {
@@ -304,7 +320,16 @@ export const FACE_KEYS = [
   'marks',
 ] as const;
 export const HAIR_KEYS = ['bangs', 'side', 'backHair', 'top', 'streak'] as const;
-export const WEAR_KEYS = ['hat', 'horn', 'gear', 'wear', 'clothes', 'neck'] as const;
+export const WEAR_KEYS = [
+  'hat',
+  'horn',
+  'gear',
+  'wear',
+  'clothes',
+  'neck',
+  'earring',
+  'behind',
+] as const;
 
 /* ---------- 範例與讀回 ---------- */
 
@@ -350,6 +375,8 @@ function asLook(raw: unknown): Look {
     wear: asOneOf(l.wear, FACEWEAR, f.wear),
     clothes: asOneOf(l.clothes, CLOTHES, f.clothes),
     neck: asOneOf(l.neck, NECKS, f.neck),
+    earring: asOneOf(l.earring, EARRINGS, f.earring),
+    behind: asOneOf(l.behind, BEHINDS, f.behind),
   };
 }
 function asStickers(raw: unknown): Sticker[] {
