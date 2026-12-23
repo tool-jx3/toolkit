@@ -29,19 +29,19 @@ const below = (page: Page) => page.getByTestId('rule-below');
 
 test('職業：改文字、加、複製、刪、換頁', async ({ page }) => {
   const errors = await openTool(page, 'rulebook-page');
-  await expect(below(page)).toContainText('第 6 頁，一共 4 頁');
+  await expect(below(page)).toContainText('頁碼 6，一共 4 頁');
   await changes(page, () => page.getByTestId('rule-name').fill('守燈人'));
   await changes(page, () => page.getByTestId('rule-stats').fill('體力 20\n運氣：3'));
   await button(page, '第 8 頁：鐘樓信使').click();
   await expect(page.getByTestId('rule-name')).toHaveValue('鐘樓信使');
   await expect(below(page)).toContainText('第 8 頁');
   await button(page, '複製這個職業').click();
-  await expect(below(page)).toContainText('第 9 頁，一共 5 頁');
+  await expect(below(page)).toContainText('頁碼 9，一共 5 頁');
   await button(page, '刪掉選取的').click();
   await expect(below(page)).toContainText('一共 4 頁');
   await button(page, '加一個職業').click();
   await expect(page.getByTestId('rule-name')).toHaveValue('新職業');
-  await expect(below(page)).toContainText('第 10 頁，一共 5 頁');
+  await expect(below(page)).toContainText('頁碼 10，一共 5 頁');
   expect(errors).toEqual([]);
 });
 
@@ -149,13 +149,13 @@ test('跨頁：立繪頁和技能頁在同一面，前面補空白頁', async ({
   expect(w).toBeGreaterThan(1.3);
   await tab(page, '細節');
   await changes(page, () => choose(page, '版面', '跨頁'));
-  await expect(below(page)).toContainText('第 6 頁，一共 8 頁');
+  await expect(below(page)).toContainText('頁碼 6，一共 8 頁');
   await tab(page, '紙張');
   const first = page.getByRole('spinbutton', { name: '從第幾頁開始', exact: true });
   await first.fill('7');
   await first.blur();
   await expect(button(page, '第 7 頁：空白')).toBeVisible();
-  await expect(below(page)).toContainText('第 8 頁，一共 9 頁');
+  await expect(below(page)).toContainText('頁碼 8，一共 9 頁');
   await pick(page, '紙的大小', '正方（182 × 182）');
   await expect
     .poll(() => page.getByTestId(ID).evaluate((c: HTMLCanvasElement) => c.width / c.height))

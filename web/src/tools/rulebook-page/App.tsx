@@ -233,7 +233,7 @@ export function App() {
         stage={STAGE}
         below={
           page
-            ? `第 ${page.number} 頁，一共 ${pages.length} 頁${loading ? '。字型下載中' : pending ? '。立繪處理中' : ''}${
+            ? `頁碼 ${page.number}，一共 ${pages.length} 頁${loading ? '。字型下載中' : pending ? '。立繪處理中' : ''}${
                 page.scale < 100 ? `。這一頁的技能縮到 ${page.scale}%` : ''
               }${small > 1 && page.scale === 100 ? `。有 ${small} 頁的技能縮小了` : ''}。`
             : '還沒有職業。在「職業」加一個。'
