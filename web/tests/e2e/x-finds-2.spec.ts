@@ -365,7 +365,10 @@ test('像素小人：現成的角色、隊伍、零件、動作；拖曳轉身�
   test.slow();
   const errors = await openTool(page, 'voxel-walker');
   const id = 'voxel-walker-canvas';
-  const look = () => page.evaluate(() => JSON.stringify(window.__walker?.doc()));
+  const look = () =>
+    page.evaluate(() =>
+      JSON.stringify((window as unknown as { __walker?: { doc: () => unknown } }).__walker?.doc()),
+    );
   const before = await look();
   await page.getByRole('list', { name: '隊伍', exact: true }).getByRole('button').first().click();
   await expect.poll(look).not.toBe(before);
