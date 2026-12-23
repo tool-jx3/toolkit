@@ -151,6 +151,8 @@ const CASES: Case[] = [
   { id: 'chart-maker', tab: '資料', label: '標題', canvas: 'chart-canvas', view: '公開的' },
   /* 像素招式（動圖，匯出在 pixel-moves.spec.ts） */
   { id: 'pixel-moves', tab: '內容', label: '按鈕' },
+  /* 拼貼場景組（匯出在 collage-set.spec.ts） */
+  { id: 'collage-set', tab: '字與圖', label: '標題' },
   { id: 'gacha-pull', tab: '抽取', label: '標題', canvas: 'gacha-canvas', view: '結果' },
   { id: 'event-choice', tab: '場面', label: '場面的名稱', canvas: 'event-canvas' },
   { id: 'work-shift', tab: '對象', label: '編號', canvas: 'shift-canvas', view: '待命' },
@@ -178,6 +180,7 @@ const CASES: Case[] = [
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
   { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
   { id: 'hand-drawn', tab: '筆觸與顏色', label: '檔名', canvas: 'drawn-canvas', noSvg: true },
+  { id: 'crayon-art', tab: '背景', label: '檔名', canvas: 'crayon-canvas', noSvg: true },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -392,6 +395,7 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['magic-school', 7],
   ['cute-frame', 6],
   ['hand-drawn', 20],
+  ['crayon-art', 1],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())
   test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {

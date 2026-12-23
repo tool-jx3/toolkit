@@ -113,6 +113,7 @@ function CoverField() {
           ) : null}
         </div>
         <FileDrop
+          library="photo"
           compact
           accept={IMAGE_ACCEPT}
           paste="document"

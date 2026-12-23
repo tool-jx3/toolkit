@@ -113,6 +113,7 @@ function FaceFields({ side }: { side: Side }) {
       {f.center === 'image' ? (
         <Field label="圖片" hint="去背或黑白的圖效果最好；方孔的硬幣不會用到。">
           <DocImage
+            library="item"
             assets={assets}
             value={f.image}
             maxSide={1000}
@@ -169,6 +170,7 @@ function NoteTab() {
         </Field>
         <Field label="換成肖像" hint="有放圖片時，正面用圖片。">
           <DocImage
+            library="item"
             assets={assets}
             value={image}
             maxSide={1000}

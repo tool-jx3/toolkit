@@ -1,5 +1,5 @@
 /**
- * 動畫風特效的圖案（單色，畫在 100 × 100、中心 (0, 0)）：象徵 15 個（`core/vector/charms`）加這裡的 16 個。純資料，Node 也能用。
+ * 動畫風特效的圖案（單色，畫在 100 × 100、中心 (0, 0)）：象徵 15 個（`core/vector/charms`）加這裡的 28 個。純資料，Node 也能用。
  */
 import { num } from '@/core/vector';
 import { CHARM_IDS, type CharmId, charmName, charmPath, twinklePath } from '@/core/vector/charms';
@@ -22,6 +22,24 @@ function quarters(d: string): string {
     out += turned;
   }
   return out;
+}
+/** 蛛網的一根（穿過中心的細桿）與一圈（八段往裡彎的線） */
+function webLine(a: number): string {
+  const [c, s] = [Math.cos(a), Math.sin(a)];
+  const at = (r: number, w: number) => `${num(c * r - s * w)} ${num(s * r + c * w)}`;
+  return `M${at(-51, -1.6)}L${at(51, -1.6)}L${at(51, 1.6)}L${at(-51, 1.6)}Z`;
+}
+function webRing(r: number): string {
+  const edge = (d: number, step: 1 | -1) => {
+    const at = (i: number, k: number) => {
+      const a = (step * Math.PI * i) / 4;
+      return `${num(Math.cos(a) * k)} ${num(Math.sin(a) * k)}`;
+    };
+    let out = `M${at(0, d)}`;
+    for (let i = 0; i < 8; i++) out += `Q${at(i + 0.5, d * 0.76)} ${at(i + 1, d)}`;
+    return `${out}Z`;
+  };
+  return edge(r, 1) + edge(r - 3.6, -1);
 }
 const RAW = {
   sparkle: ['閃光', twinklePath(0, 0, 50, 0.2)],
@@ -66,6 +84,42 @@ const RAW = {
     `M-29 -20C-29 -39 -16 -49 1 -49C19 -49 31 -38 31 -22C31 0 9 0 9 17L-10 17C-10 -9 11 -10 11 -22C11 -28 7 -32 1 -32C-5 -32 -10 -28 -10 -20Z${oval(0, 37, 12, 12)}`,
   ],
   anger: ['生氣', quarters('M9 -48C9 -24 24 -9 48 -9L48 -21C32 -21 21 -32 21 -48Z')],
+  zed: ['呼嚕', 'M-42 -50L44 -50L44 -27L-8 26L44 26L44 50L-46 50L-46 27L6 -26L-42 -26Z'],
+  plus: [
+    '十字',
+    'M-17 -48L17 -48L17 -17L48 -17L48 17L17 17L17 48L-17 48L-17 17L-48 17L-48 -17L-17 -17Z',
+  ],
+  arrow: ['箭頭', 'M0 -48L42 -6L19 -6L19 48L-19 48L-19 -6L-42 -6Z'],
+  bubble: ['泡泡', `${oval(0, 0, 47, 47)}${oval(0, 0, 38, 38, true)}${oval(-14, -17, 7, 10)}`],
+  cloud: [
+    '雲朵',
+    'M-26 28C-44 28 -50 14 -47 3C-44 -7 -36 -11 -29 -10C-26 -27 -12 -35 2 -33C15 -32 24 -23 26 -12C40 -14 50 -4 49 9C48 21 38 28 28 28Z',
+  ],
+  fish: [
+    '小魚',
+    `M-49 0C-34 -28 6 -32 26 -8L49 -26C43 -10 43 10 49 26L26 8C6 32 -34 28 -49 0Z${oval(-26, -6, 5, 5, true)}`,
+  ],
+  mushroom: [
+    '蘑菇',
+    `M-47 4C-47 -30 -22 -46 0 -46C22 -46 47 -30 47 4C47 13 24 13 17 11L20 36C21 49 -21 49 -20 36L-17 11C-24 13 -47 13 -47 4Z${oval(-22, -14, 9, 8, true)}${oval(8, -26, 9, 8, true)}${oval(26, -6, 6, 6, true)}`,
+  ],
+  sword: [
+    '劍',
+    'M0 -52L8 -38L8 14L25 14L25 23L6 23L6 40L10 46L0 53L-10 46L-6 40L-6 23L-25 23L-25 14L-8 14L-8 -38Z',
+  ],
+  shield: [
+    '盾牌',
+    'M0 -48C14 -38 30 -34 42 -34C45 4 30 34 0 50C-30 34 -45 4 -42 -34C-30 -34 -14 -38 0 -48Z',
+  ],
+  dice: [
+    '骰子',
+    'M0 -50L43 -25L43 25L0 50L-43 25L-43 -25ZM0 -32L-30 20L30 20ZM0 -19L19 14L-19 14Z',
+  ],
+  eye: ['眼睛', `M-51 0Q0 -48 51 0Q0 48 -51 0Z${oval(0, 0, 19, 19, true)}${oval(0, 0, 10, 10)}`],
+  web: [
+    '蛛網',
+    `${[0, 1, 2, 3].map((i) => webLine((Math.PI * i) / 4)).join('')}${[50, 33, 17].map(webRing).join('')}`,
+  ],
   zigzag: [
     '火花',
     'M0 -50L10 -20L36 -36L20 -10L50 0L20 10L36 36L10 20L0 50L-10 20L-36 36L-20 10L-50 0L-20 -10L-36 -36L-10 -20Z',
@@ -90,12 +144,24 @@ export const POP_SHAPES: readonly PopShape[] = [
   'question',
   'anger',
   'zigzag',
+  'zed',
+  'plus',
+  'arrow',
+  'bubble',
+  'cloud',
+  'fish',
+  'mushroom',
   ...CHARM_IDS.filter((v) => !['heart', 'star', 'flower', 'note'].includes(v)),
   'leaf',
   'spade',
   'bat',
   'ghost',
   'skull',
+  'eye',
+  'web',
+  'sword',
+  'shield',
+  'dice',
 ];
 const own = (id: PopShape): id is keyof typeof RAW => id in RAW;
 export const popShapeName = (id: PopShape): string => (own(id) ? RAW[id][0] : charmName(id));
@@ -115,6 +181,9 @@ export const GLOSS: Partial<Record<PopShape, readonly [x: number, y: number, k: 
   paw: [-11, 15, 0.7],
   leaf: [-2, -12, 0.8],
   crown: [-24, 16, 0.6],
+  cloud: [-26, 8, 0.6],
+  shield: [-22, -14, 0.8],
+  mushroom: [-6, 26, 0.4],
 };
 
 /* ---------- 外圍的點（聚成形狀用） ---------- */

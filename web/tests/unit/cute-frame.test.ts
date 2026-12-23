@@ -1,11 +1,11 @@
 /** 可愛相框（docs/refactor/specs/cute-frame.md）：存檔、範本、每種零件都畫得出來、邊線的斷點與對稱 */
 import { describe, expect, it } from 'vitest';
 import { type Picture, pictureSvg, type Shape } from '@/core/vector';
+import { MOTIFS } from '@/core/vector/motifs';
 import { framePicture, outlined, photoRect, sizeOf } from '@/tools/cute-frame/art';
 import { CORNER_IDS } from '@/tools/cute-frame/corners';
 import { LINE_IDS } from '@/tools/cute-frame/lines';
 import * as m from '@/tools/cute-frame/model';
-import { MOTIFS } from '@/tools/cute-frame/motifs';
 import { type Box, parts, perimeter, spotAt, spots, tracks } from '@/tools/cute-frame/track';
 
 const doc = (o: Partial<m.FrameDoc> = {}): m.FrameDoc => ({ ...m.initialDoc(), ...o });

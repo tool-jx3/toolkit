@@ -18,6 +18,7 @@ const p = (name: string, colors: string): { name: string; colors: Palette } => (
 });
 export const PALETTES = {
   ember: p('烈火', 'fffbe6 ffd84a ff7b1c c9261d 36080f a5797a 5f3b4b 2b1a2d'),
+  flare: p('手繪火', 'fdff9b ffdf3e f58a16 e31c08 3a0508 b0705c 6b3c40 2f1622'),
   dusk: p('夕陽', 'fff6d8 ffb35c f2603c a02a4a 2c0f2e f0c9a4 b5786f 5d3a58'),
   azure: p('青炎', 'f4ffff 93f1ff 2f9bff 2541cf 0b1140 8ea4d8 4a5a9c 20285e'),
   water: p('水', 'ffffff b9f0ff 4fc0f2 1f74cf 0f3277 d8f2fa 8cc4e2 4b83b4'),

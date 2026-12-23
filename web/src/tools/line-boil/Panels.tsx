@@ -121,6 +121,7 @@ export function ImageSection() {
   return (
     <Section title={S.image.title} persistKey="line-boil:image">
       <ImageDrop
+        library="item"
         compact
         accept="image/*"
         paste="document"

@@ -17,10 +17,10 @@ import {
   smooth,
   text,
 } from '@/core/vector/kit';
+import { type Colors, deep, motif, pale } from '@/core/vector/motifs';
 import { CORNERS, cornerShapes } from './corners';
 import { lineShapes, spotsMid } from './lines';
 import { FONTS, type FrameDoc, SIZES } from './model';
-import { type Colors, deep, motif, pale } from './motifs';
 import {
   type Box,
   disc,

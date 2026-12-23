@@ -138,6 +138,7 @@ function SceneTab() {
         {scene === 'image' ? (
           <Field label="圖片" hint="會裁成 1280 × 800。">
             <DocImage
+              library="photo"
               assets={assets}
               value={image}
               maxSide={1800}
