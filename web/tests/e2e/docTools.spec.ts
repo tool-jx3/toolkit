@@ -148,6 +148,12 @@ const CASES: Case[] = [
   { id: 'anomaly-file', label: '機構', canvas: 'file-canvas', view: '1 階' },
   { id: 'branch-map', label: '標題', canvas: 'branch-canvas', view: '主持人' },
   { id: 'limbus-sheet', label: '人格', canvas: 'sheet-canvas' },
+  { id: 'gacha-pull', tab: '抽取', label: '標題', canvas: 'gacha-canvas', view: '結果' },
+  { id: 'event-choice', tab: '場面', label: '場面的名稱', canvas: 'event-canvas' },
+  { id: 'work-shift', tab: '對象', label: '編號', canvas: 'shift-canvas', view: '待命' },
+  { id: 'combat-page', tab: '左邊', label: '書頁的名稱', canvas: 'page-canvas' },
+  { id: 'status-stacks', tab: '樣子', label: '標題', canvas: 'stacks-canvas' },
+  { id: 'skill-chain', tab: '屬性', label: '標題', canvas: 'chain-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -352,6 +358,12 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['anomaly-file', 5, (page) => page.getByRole('radio', { name: '1 階', exact: true }).click()],
   ['branch-map', 2, (page) => page.getByRole('radio', { name: '主持人', exact: true }).click()],
   ['limbus-sheet', 2],
+  ['gacha-pull', 2, (page) => page.getByRole('radio', { name: '結果', exact: true }).click()],
+  ['event-choice', 3],
+  ['work-shift', 3, (page) => page.getByRole('radio', { name: '待命', exact: true }).click()],
+  ['combat-page', 3],
+  ['status-stacks', 10],
+  ['skill-chain', 2],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())
   test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {
