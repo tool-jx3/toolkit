@@ -66,8 +66,15 @@ ${id === 'home' ? '' : '<div class="site">TRPG Toolkit</div>'}
 <img class="shot" src="data:image/jpeg;base64,${shot}" alt="">
 </body></html>`;
 
-async function make(context, cards, target) {
+async function capture(context, target) {
   const page = await context.newPage();
+  try {
+    return await shoot(page, target);
+  } finally {
+    await page.close();
+  }
+}
+async function shoot(page, target) {
   await page.goto(BASE + target.path, { waitUntil: 'load' });
   await page.locator('h1').first().waitFor({ state: 'visible' });
   await page.evaluate(() => document.fonts.ready);
@@ -76,8 +83,18 @@ async function make(context, cards, target) {
   await page.waitForTimeout(400);
   const shot = (await page.screenshot({ type: 'jpeg', quality: 90 })).toString('base64');
   const icon = await page.locator('link[rel="icon"]').getAttribute('href');
-  await page.close();
-
+  return { shot, icon };
+}
+/**
+ * 同時拍好幾頁時，Chromium 偶爾會回「Unable to capture screenshot」（和頁面的內容無關）：
+ * 只有這個錯誤換一個新分頁再拍一次；頁面本身的錯誤照樣算失敗。
+ */
+async function make(context, cards, target) {
+  const { shot, icon } = await capture(context, target).catch((e) => {
+    if (!String(e).includes('Unable to capture screenshot')) throw e;
+    console.warn(`再拍一次 ${target.id}：Chromium 沒有拍到`);
+    return capture(context, target);
+  });
   await cards.setContent(card({ ...target, icon, shot }), { waitUntil: 'load' });
   await cards.evaluate(() => document.fonts.ready);
   const file = path.join(outDir, `${target.id}.jpg`);
