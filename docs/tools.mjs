@@ -129,8 +129,7 @@ export const TOOL_DOCS = {
   'text-deco': {
     readme:
       '選主題（愛心、月夜、四季與節日、跑團、恐怖、推理等 24 種）與種類，用符號排出分隔線、左右或上下包住的標題、名字旁的小裝飾、好幾行散落的星星；英文與數字可以換成花體、哥德體等 10 種，可以加表情符號，點一下複製，可以收藏、存成文字檔',
-    attribution:
-      '[kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能）',
+    attribution: '[kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能）',
   },
   'speech-bubble': {
     readme:
@@ -776,8 +775,7 @@ export const TOOL_DOCS = {
   'book-shelf': {
     readme:
       '規則書、擴充、劇本與小說漫畫的書架：打書名或 ISBN 就知道有沒有買過、買在哪裡，用鏡頭掃條碼一本接一本加，也能一次加整套或貼上試算表；列出系列缺哪幾集、想買的清單、借給誰、買了兩次的；篩選好的書單可以用連結分享（不含價格與備註），匯出書架圖與 CSV',
-    attribution:
-      '[書島 BookIsle](https://book-isle.com/)（未授權，只參考功能）',
+    attribution: '[書島 BookIsle](https://book-isle.com/)（未授權，只參考功能）',
   },
   'party-bag': {
     readme:
@@ -1093,6 +1091,14 @@ export const TOOL_DOCS = {
     readme:
       '每個隊員三招，照張數放進自己的牌堆，每回合兩招選一招或防守；全隊照順序排成一串，自動算出同屬性的共鳴與連續共鳴，也能自動排出最長的。出過的招變成資源，夠了就能放大招。直接點圖上的技能就能選，匯出這回合與資源的圖、文字',
     sources: '（本站原創）',
+  },
+  'chibi-sticker': {
+    readme:
+      '粗黑輪廓線、平塗、大圓眼的 Q 版角色：從瀏海、後髮、帽子、獸耳與角、眼鏡、衣服、翅膀等兩百多種零件拼出自己的角色（14 組配色、每個顏色都能改，也可以隨機抽），再一次做一整組表情貼圖：45 張範本（含大成功、大失敗、理智檢定、撕卡這些跑團常用的），眼睛、嘴巴、27 種手勢、台詞、汗與愛心等小東西都能換、能拖曳，還有 10 種動作。存成 PNG、SVG、GIF／WebP／APNG、整組一覽圖、CCFOLIA 差分用的 ZIP，或 Discord 貼圖大小的打包',
+    sources:
+      '[Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（只參考畫風）',
+    attribution:
+      '[Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（作者的二次創作圖，未授權；只參考粗線平塗的畫風，角色與零件都是本站自己畫的）',
   },
   'map-fx': {
     readme:

@@ -374,3 +374,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | rpg-screenshot | 對話演出（使用者 2026-12-23「都要」）：左右中間的立繪、說話的人亮起來其他人變暗、劇本整段貼上一行變一頁（F74～F77）；沒有放立繪時輸出和以前逐像素相同 | ✅ |
 | witch-barrier、共用層（core/vector/papercuts、ui/ThumbToggles） | 更多可以選的元素（使用者 2026-12-23「魔女結界增加更多可選擇的元素」）：剪紙 52 → 138 種、可以自己挑；主題 6 → 10；花紋紙 7 → 14、塗鴉 5 → 12，都能選；原本六個主題也多了剪紙，所以同一個排法會和之前不同 | ✅ |
 | witch-barrier、共用層（ui/PictureMotion 的 `children`、`transport`；ui/ThumbToggles 的 `dim`） | 自己擺剪紙與兩層（使用者 2026-12-23「可以做讓人手動移動物件在畫面上的位置的嗎」「背景跟前景增加功能可以分別編輯與匯出」）：用 LayoutCanvas 拖曳、縮放、旋轉，換前後、複製、換一種、移到另一層；背景與前景各有自己的設定，分開或一起匯出；以前的存檔照原來的樣子放到對應的那一層 | ✅ |
+| chibi-sticker、共用層（core/vector/silhouette、ui/PictureToolShell 的 `strip`） | 新工具「Q 版貼圖」（使用者 2026-12-23 貼了一則貼文「可以也仿照這個風格做工具嗎」）；G3，粗線 Q 版角色一次做一整組表情貼圖，會動、能加字、打包成 Discord 貼圖；`silhouette`（貼紙白邊）從 flat-avatar 搬到共用 | ✅ |

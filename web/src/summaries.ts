@@ -444,4 +444,6 @@ export const SUMMARIES: Readonly<Record<string, string>> = {
     '燒傷 3 次、每次 7 點這種有強度又有次數的狀態：發作、減少、扣多少血自動算，圖示可以貼到 CCFOLIA。',
   'skill-chain':
     '每回合從自己的牌堆抽兩招選一招，全隊排成一串；同一種屬性排在一起就共鳴，還會累積成放大招的資源。',
+  'chibi-sticker':
+    '粗黑輪廓線、大圓眼的 Q 版角色：從兩百多種零件拼出自己的角色，一次做一整組表情貼圖，會動、能加字，可以存成 Discord 貼圖。',
 };

@@ -1651,6 +1651,16 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G9',
     status: 'live',
   },
+  {
+    id: 'chibi-sticker',
+    name: 'Q 版貼圖',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'Zzul（@Zzul0714）的 Q 版貼圖',
+      url: 'https://x.com/Zzul0714/status/2135391435394568476',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
