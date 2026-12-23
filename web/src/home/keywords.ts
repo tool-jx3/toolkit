@@ -24,7 +24,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'apng-wipe': '淡入 淡出 擦除 黑幕 過場 fade 換場',
   'bg-motion': '背景動畫 動圖 搖晃 晃動 震動 天氣 下雨 下雪 起霧 幻燈片',
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決',
-  'loading-maker': 'loading 載入 等待畫面 進度條 讀取中',
+  'loading-maker':
+    'loading 載入 等待畫面 進度條 讀取中 載入圖示 轉圈 spinner loader 骨架畫面 skeleton 骰子',
   'scene-transition': '轉場 過場 換場 淡入 淡出 fade transition 過渡',
   'screenshot-fx': '螢光筆 重點 圈起來 放大鏡 馬賽克 塗黑 標註 劃線 截圖',
 

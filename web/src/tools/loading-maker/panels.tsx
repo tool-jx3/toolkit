@@ -1,10 +1,18 @@
 /**
  * 設定面板的四個分頁：角色、讀取動畫（進度條／循環動畫／換圖列）、文字、畫布。
  */
-import { Dices, Eye, Play, RotateCcw, Upload } from 'lucide-react';
+import { Dices, Eye, Play, RotateCcw, Shapes, Upload } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { pickFiles } from '@/core/files';
 import { FONT_FILE_ACCEPT, uploadFont } from '@/core/fonts';
+import {
+  SPINNER_GROUPS,
+  SPINNERS,
+  type SpinnerGroupId,
+  type SpinnerId,
+  spinnerBox,
+  spinnerGroup,
+} from '@/core/spinner';
 import { pageImageSaves } from '@/core/storage';
 import {
   Button,
@@ -24,15 +32,18 @@ import { KeyframeTable } from '@/ui/KeyframeTable';
 import {
   ColorRow,
   drawBarThumb,
+  drawIconThumb,
   drawLoopThumb,
   drawModeThumb,
   drawVanishThumb,
+  ICON_THUMB_PERIOD,
   ImageSetDrop,
   namesLine,
   SliderField,
   StopList,
   ToggleField,
 } from './controls';
+import { loopScale } from './geometry';
 import { addCharacterFiles, addImageSet } from './media';
 import { requestSeek, setMedia, setStatus, showError, useRuntime, withBusy } from './runtime';
 import {
@@ -56,6 +67,7 @@ import {
   type RowShape,
   SEGMENT_STYLES,
   SIZE_PRESETS,
+  TEXT_EFFECTS,
   type TextBlock,
   VANISH_MODES,
   type VanishMode,
@@ -904,6 +916,143 @@ function LoopPanel() {
   );
 }
 
+/** 載入圖示的分組與卡片（F168） */
+const ICON_ITEMS = Object.fromEntries(
+  SPINNER_GROUPS.map((g) => [
+    g.id,
+    g.items.map((v): EffectGridItem<SpinnerId> => ({ value: v, label: SPINNERS[v].label })),
+  ]),
+) as Record<SpinnerGroupId, EffectGridItem<SpinnerId>[]>;
+const ICON_GROUP_OPTIONS = SPINNER_GROUPS.map((g) => ({
+  value: g.id,
+  label: S.icon.groupOption(g.label, g.items.length),
+}));
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** 只留圖示的畫布邊長（F175） */
+const ICON_ONLY_SIDE = 256;
+
+/** 只留圖示（F175）：透明的正方形畫布、圖示置中放大，角色設成全透明、關掉文字 */
+function keepIconOnly() {
+  edit((d) => {
+    d.canvas.width = ICON_ONLY_SIDE;
+    d.canvas.height = ICON_ONLY_SIDE;
+    d.canvas.transparent = true;
+    d.character.opacity = 0;
+    d.text.top.enabled = false;
+    d.text.bottom.enabled = false;
+    d.loader.x = 50;
+    d.loader.y = 50;
+    const box = spinnerBox(d.icon.style, 1);
+    const room = ICON_ONLY_SIDE * (d.loader.glow ? 0.76 : 0.9);
+    d.icon.size = clampTo(
+      Math.floor(room / Math.max(box.width, box.height) / loopScale(d as LmSettings)),
+      RANGE.iconSizeInput,
+    );
+  });
+  setStatus('success', S.status.iconOnly);
+}
+
+function IconPanel() {
+  const s = useSettings();
+  const ic = s.icon;
+  const set = <K extends keyof LmSettings['icon']>(k: K, v: LmSettings['icon'][K]) =>
+    edit((d) => {
+      d.icon[k] = v;
+    });
+  const [group, setGroup] = useState<SpinnerGroupId>(() => spinnerGroup(ic.style));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 只在顏色、粗細、方向改變時換縮圖
+  const iconThumb = useCallback(drawIconThumb(useLm.getState().data), [
+    s.loader.trackColor,
+    s.loader.fillColor,
+    s.bar.stops,
+    ic.multicolor,
+    ic.weight,
+    ic.reverse,
+  ]);
+  return (
+    <>
+      <Section title={S.icon.sectionStyle} persistKey="loading-maker:icon">
+        <Field label={S.icon.group}>
+          <Select value={group} onValueChange={setGroup} options={ICON_GROUP_OPTIONS} />
+        </Field>
+        <EffectGrid<SpinnerId>
+          aria-label={S.icon.style}
+          items={ICON_ITEMS[group]}
+          value={ic.style}
+          onValueChange={(v) => v && set('style', v)}
+          draw={iconThumb}
+          animate={reducedMotion() ? 'hover' : 'always'}
+          period={ICON_THUMB_PERIOD}
+          stillTime={0.02}
+          thumbHeight={90}
+          minItemWidth={96}
+        />
+        <SliderField
+          label={S.icon.size}
+          value={ic.size}
+          onChange={(v) => set('size', v)}
+          range={RANGE.iconSize}
+          input={RANGE.iconSizeInput}
+          unit="px"
+        />
+        {SPINNERS[ic.style].noWeight ? null : (
+          <SliderField
+            label={S.icon.weight}
+            value={ic.weight}
+            onChange={(v) => set('weight', v)}
+            range={RANGE.iconWeight}
+            step={0.05}
+            unit="倍"
+          />
+        )}
+        <SliderField
+          label={S.icon.speed}
+          value={ic.speed}
+          onChange={(v) => set('speed', v)}
+          range={RANGE.iconSpeed}
+          step={0.05}
+          unit="倍"
+          hint={S.icon.speedHint}
+        />
+        <ToggleField
+          label={S.icon.reverse}
+          checked={ic.reverse}
+          onChange={(v) => set('reverse', v)}
+        />
+      </Section>
+      <Section title={S.icon.sectionColor} persistKey="loading-maker:icon-color">
+        <ToggleField
+          label={S.icon.multicolor}
+          checked={ic.multicolor}
+          onChange={(v) => set('multicolor', v)}
+          hint={S.icon.multicolorHint}
+        />
+        {ic.multicolor ? (
+          <Field label={S.bar.stops}>
+            <StopList
+              value={s.bar.stops}
+              onChange={(stops) =>
+                edit((d) => {
+                  d.bar.stops = stops;
+                })
+              }
+            />
+          </Field>
+        ) : null}
+        <ColorsFields loop />
+        <div className="flex flex-col gap-1">
+          <Button className="self-start" icon={<Shapes />} onClick={keepIconOnly}>
+            {S.icon.only}
+          </Button>
+          <p className="m-0 text-xs text-muted">{S.icon.onlyHint}</p>
+        </div>
+      </Section>
+    </>
+  );
+}
+
 /** 換圖列的圖片組（F119、F122） */
 /** 換圖用的圖片（回傳的工作由拖放區登記在 pageImageSaves：匯出、存專案檔前會等它；2026-12-10） */
 async function loadRowImages(which: 'start' | 'target', files: File[]): Promise<void> {
@@ -1222,6 +1371,7 @@ export function LoaderPanel() {
       </Section>
       {ld.type === 'bar' ? <BarPanel /> : null}
       {ld.type === 'loop' ? <LoopPanel /> : null}
+      {ld.type === 'icon' ? <IconPanel /> : null}
       {ld.type === 'row' ? <RowPanel /> : null}
     </div>
   );
@@ -1271,6 +1421,13 @@ function TextBlockSection({ which }: { which: 'top' | 'bottom' }) {
           rows={2}
           onChange={(e) => set('text', e.target.value)}
           data-testid={`text-${which}`}
+        />
+      </Field>
+      <Field label={S.text.effect} hint={S.text.effectHints[block.effect]}>
+        <Select
+          value={block.effect}
+          onValueChange={(v) => set('effect', v)}
+          options={TEXT_EFFECTS.map((v) => ({ value: v, label: S.text.effects[v] }))}
         />
       </Field>
       <Field label={S.text.font}>
