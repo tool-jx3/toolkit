@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { isCommon, joinArts, splitArts } from '@/core/textart';
 import { asFace, asFinder, initialDoc, shelf, tool } from '@/tools/kaomoji/model';
 import {
+  BARE_BEST,
   DECO_GROUPS,
   EYES,
   GENRES,
@@ -10,6 +11,7 @@ import {
   MOODS,
   MOUTHS,
   POSES,
+  SAME_EYES,
   SHELLS,
   TOPS,
 } from '@/tools/kaomoji/parts';
@@ -100,6 +102,11 @@ describe('組合與拆解', () => {
     const more = compose({ ...f, pose: 'dice', deco: '%♪' });
     expect(more).toContain('🎲♪');
   });
+  it('沒有輪廓的也拆得開，連眼睛是字母的；一般的單字不拆', () => {
+    expect(parse('°꒳°').a).toMatchObject({ shell: '', eyes: ['°', '°'], mouth: '꒳' });
+    expect(parse('ㅇㅅㅇ').a).toMatchObject({ shell: '', eyes: ['ㅇ', 'ㅇ'], mouth: 'ㅅ' });
+    for (const t of ['orz', 'abc', 'hello', '哈哈哈']) expect(parse(t).a.raw).toBe(t);
+  });
   it('空白行與行尾的空白拿掉，行首的留著', () => {
     expect(compose(parse('\n  a b  \n\n'))).toBe('  a b');
   });
@@ -115,6 +122,23 @@ describe('隨機產生', () => {
       /* 再多一些：前面的不動 */
       expect(roll(g, 12).map(compose)).toEqual(texts.slice(0, 12));
     }
+  });
+  it('只有五官：同一雙眼睛、每一種嘴巴一個，合心情的在前面', () => {
+    const o = { genre: 'bare', mood: 'all', common: false, seed: 1, eyes: '° °' } as const;
+    const all = rollFaces(o, 200).map(compose);
+    expect(all).toHaveLength(MOUTHS.length);
+    /* 使用者貼的那一組 */
+    for (const m of 'ᜊ౿ᴥv꒳ꈊ⌓Ⱉ꒫⩊ᗝヮεoᆺㅂω⌂ᴖ□⏠▾з⍢') expect(all).toContain(`°${m}°`);
+    expect(rollFaces(o, 12).map(compose)).toEqual(all.slice(0, 12));
+    for (const { a } of rollFaces(o, 24)) expect(BARE_BEST).toContain(a.mouth);
+    const sad = rollFaces({ ...o, mood: 'cry' }, 12);
+    for (const { a } of sad) expect(MOUTHS.find((m) => m.text === a.mouth)?.moods).toContain('cry');
+    for (const eyes of SAME_EYES) {
+      expect(EYES.map((e) => `${e.l} ${e.r}`)).toContain(eyes);
+      for (const f of rollFaces({ ...o, eyes }, 200)) expect(parse(compose(f))).toEqual(f);
+    }
+    for (const f of rollFaces({ ...o, common: true }, 200)) expect(isCommon(compose(f))).toBe(true);
+    expect(asFinder({ ...o, eyes: 'ㅠ ㅠ', common: true, count: 12 }).eyes).toBe('° °');
   });
   it('指定心情時眼睛合那個心情', () => {
     for (const genre of GENRES)
@@ -204,6 +228,7 @@ describe('收藏與存檔', () => {
       genre: 'plain',
       mood: 'all',
       common: false,
+      eyes: '° °',
       seed: 1,
       count: 96,
     });

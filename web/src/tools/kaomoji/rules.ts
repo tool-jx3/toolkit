@@ -3,6 +3,7 @@ import { BLANK, centeredLine, cleanArt, emWidth, isCommon, shuffle } from '@/cor
 import { createRandom, type Random } from '@/core/timeline/random';
 import {
   ANIMALS,
+  BARE_BEST,
   CHEEKS,
   DECOS,
   type DecoGroup,
@@ -21,6 +22,7 @@ import {
   type Pair,
   POSES,
   type Pose,
+  type SameEyes,
   SHELLS,
   TOPS,
 } from './parts';
@@ -177,8 +179,11 @@ function parseHead(text: string, p: Pose): Head | null {
 /** 沒有輪廓的（T_T、^_^） */
 const parseBare = (text: string): Head | null => {
   const g = glyphs(text);
-  if (g.length < 3 || g.length > 5 || /[\p{L}\p{N}]{3}/u.test(text)) return null;
-  return parseInner(text, '', POSES[0]!);
+  if (g.length < 3 || g.length > 5) return null;
+  const h = parseInner(text, '', POSES[0]!);
+  /* 都是字母的（ㅇㅅㅇ、TㅅT）要認得眼睛和嘴巴才算，不然一般的單字也會被拆開 */
+  const word = /[\p{L}\p{N}]{3}/u.test(text);
+  return h && word && !(eyesOf(h) && mouthOf(h)) ? null : h;
 };
 
 const cleanText = (raw: string): string => cleanArt(raw, MAX_TEXT, 6);
@@ -256,8 +261,8 @@ const early = <T>(list: readonly T[], r: Random): T =>
 const SAME = [
   '-–ー－￣_',
   '.･·・˙｡•◦',
-  'ᵕ◡⌣‿ᴗ﹀',
-  'ᴖ⌒︵',
+  'ᵕ◡⌣‿ᴗ﹀∪⌄',
+  'ᴖ⌒︵◠∩',
   '^ˆ＾ᵔ',
   'oоO0○ＯОㅇᵒ°',
   '♡♥',
@@ -291,7 +296,7 @@ function drawHead(genre: Genre, mood: Mood, common: boolean, r: Random): Head {
   const only = g.mouths;
   const mouthPool = MOUTHS.filter(
     (m) =>
-      m.retro === !!g.retro &&
+      (g.retro === 'both' || m.retro === !!g.retro) &&
       see(m.text) &&
       (g.animal || !m.animal) &&
       (!only || only.includes(m.text)),
@@ -336,12 +341,27 @@ export function randomFace(genre: Genre, mood: Mood, common: boolean, r: Random)
     deco: decos.length && r.next() < g.deco ? r.pick(decos) : NO_DECO,
   });
 }
-/** 一頁：不重複、不太長；心情不指定時輪流出 */
+/** 只有五官、同一雙眼睛：每一種嘴巴一個，合心情的在前面，其中好看的再往前 */
+function sameEyes(o: { mood: Mood | 'all'; common: boolean }, eyes: string, r: Random): Face[] {
+  const [l = '', right = ''] = eyes.split(' ');
+  const fits = (m: Mouth) => o.mood === 'all' || m.moods.includes(o.mood);
+  const usable = shuffle(
+    MOUTHS.filter((m) => m.text !== l && (!o.common || isCommon(m.text))),
+    r,
+  );
+  const rank = (m: Mouth) => (fits(m) ? 0 : 2) + (BARE_BEST.includes(m.text) ? 0 : 1);
+  return usable
+    .sort((x, y) => rank(x) - rank(y))
+    .map((m) => makeFace({ a: makeHead({ shell: '', eyes: [l, right], mouth: m.text }) }));
+}
+/** 一頁：不重複、不太長；心情不指定時輪流出。`eyes` 只有「只有五官」用到 */
 export function rollFaces(
-  o: { genre: Genre; mood: Mood | 'all'; common: boolean; seed: number },
+  o: { genre: Genre; mood: Mood | 'all'; common: boolean; seed: number; eyes?: SameEyes | 'any' },
   count: number,
 ): Face[] {
   const r = createRandom(`kaomoji-${o.genre}-${o.mood}-${o.common}-${o.seed}`);
+  if (o.genre === 'bare' && o.eyes && o.eyes !== 'any')
+    return sameEyes(o, o.eyes, r).slice(0, count);
   const seen = new Set<string>();
   const out: Face[] = [];
   for (let n = 0; out.length < count && n < count * 40; n++) {
