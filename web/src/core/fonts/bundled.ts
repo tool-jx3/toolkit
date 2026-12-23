@@ -23,6 +23,16 @@ import igyou2PreviewUrl from './files/igyou-2/preview.woff2?url';
 import igyou2Url from './files/igyou-2/TKIgyou2.woff2?url';
 import igyou3PreviewUrl from './files/igyou-3/preview.woff2?url';
 import igyou3Url from './files/igyou-3/TKIgyou3.woff2?url';
+import notauchiPreviewUrl from './files/notauchi/preview.woff2?url';
+import notauchiUrl from './files/notauchi/TKNotauchi.woff2?url';
+import notauchiBoldPreviewUrl from './files/notauchi-bold/preview.woff2?url';
+import notauchiBoldUrl from './files/notauchi-bold/TKNotauchiBold.woff2?url';
+import notauchiDot16PreviewUrl from './files/notauchi-dot-16/preview.woff2?url';
+import notauchiDot16Url from './files/notauchi-dot-16/TKNotauchiDot16.woff2?url';
+import notauchiDot24PreviewUrl from './files/notauchi-dot-24/preview.woff2?url';
+import notauchiDot24Url from './files/notauchi-dot-24/TKNotauchiDot24.woff2?url';
+import notauchiMawariPreviewUrl from './files/notauchi-mawari/preview.woff2?url';
+import notauchiMawariUrl from './files/notauchi-mawari/TKNotauchiMawari.woff2?url';
 
 import { SITE_FONTS, type SiteFontId } from './site';
 
@@ -52,6 +62,9 @@ export interface BundledFont {
 
 /** 月面商店「異形明朝」；補字與改名見 `web/scripts/site-font/igyou.py` */
 const IGYOU_SOURCE = 'https://booth.pm/ja/items/4647085';
+
+/** hakoniwa「のたうち」；補字與改名見 `web/scripts/site-font/notauchi.py` */
+const NOTAUCHI_SOURCE = 'https://meola.booth.pm/items/9490608';
 
 export const BUNDLED_FONTS: Record<BundledFontId, BundledFont> = {
   bulkhead: {
@@ -125,6 +138,59 @@ export const BUNDLED_FONTS: Record<BundledFontId, BundledFont> = {
     bytes: 1_817_424,
     license: 'OFL-1.1',
     source: IGYOU_SOURCE,
+  },
+  notauchi: {
+    id: 'notauchi',
+    family: SITE_FONTS.notauchi.family,
+    label: SITE_FONTS.notauchi.label,
+    url: notauchiUrl,
+    previewUrl: notauchiPreviewUrl,
+    bytes: 1_886_296,
+    license: 'OFL-1.1',
+    source: NOTAUCHI_SOURCE,
+  },
+  'notauchi-bold': {
+    id: 'notauchi-bold',
+    family: SITE_FONTS['notauchi-bold'].family,
+    label: SITE_FONTS['notauchi-bold'].label,
+    url: notauchiBoldUrl,
+    previewUrl: notauchiBoldPreviewUrl,
+    bytes: 1_881_060,
+    heavy: true,
+    license: 'OFL-1.1',
+    source: NOTAUCHI_SOURCE,
+  },
+  'notauchi-mawari': {
+    id: 'notauchi-mawari',
+    family: SITE_FONTS['notauchi-mawari'].family,
+    label: SITE_FONTS['notauchi-mawari'].label,
+    url: notauchiMawariUrl,
+    previewUrl: notauchiMawariPreviewUrl,
+    bytes: 1_909_236,
+    license: 'OFL-1.1',
+    source: NOTAUCHI_SOURCE,
+  },
+  'notauchi-dot-16': {
+    id: 'notauchi-dot-16',
+    family: SITE_FONTS['notauchi-dot-16'].family,
+    label: SITE_FONTS['notauchi-dot-16'].label,
+    url: notauchiDot16Url,
+    previewUrl: notauchiDot16PreviewUrl,
+    bytes: 723_424,
+    gridPx: 16,
+    license: 'OFL-1.1',
+    source: NOTAUCHI_SOURCE,
+  },
+  'notauchi-dot-24': {
+    id: 'notauchi-dot-24',
+    family: SITE_FONTS['notauchi-dot-24'].family,
+    label: SITE_FONTS['notauchi-dot-24'].label,
+    url: notauchiDot24Url,
+    previewUrl: notauchiDot24PreviewUrl,
+    bytes: 1_005_592,
+    gridPx: 24,
+    license: 'OFL-1.1',
+    source: NOTAUCHI_SOURCE,
   },
 };
 

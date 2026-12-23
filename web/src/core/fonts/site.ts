@@ -11,7 +11,12 @@ export type SiteFontId =
   | 'fusion-pixel-10'
   | 'igyou-1'
   | 'igyou-2'
-  | 'igyou-3';
+  | 'igyou-3'
+  | 'notauchi'
+  | 'notauchi-bold'
+  | 'notauchi-mawari'
+  | 'notauchi-dot-16'
+  | 'notauchi-dot-24';
 
 export interface SiteFont {
   id: SiteFontId;
@@ -25,14 +30,14 @@ export interface SiteFont {
   latinOnly?: boolean;
   /**
    * 選單固定用這句當樣張，只下載含這幾個字的小檔（字型檔很大時用；小檔在 `bundled.ts` 的 `previewUrl`）。
-   * 名稱與樣張用到的字要和 `web/scripts/site-font/igyou.py` 的 `PREVIEW` 一致。
+   * 名稱與樣張用到的字要和 `web/scripts/site-font/` 裡 igyou.py、notauchi.py 的 `PREVIEW` 一致。
    */
   sample?: string;
   /** 字認不得：介面上的名稱不用這套字型顯示 */
   unreadable?: boolean;
 }
 
-const IGYOU_SAMPLE = '門後面的人說了什麼？123';
+const LARGE_SAMPLE = '門後面的人說了什麼？123';
 
 export const SITE_FONTS: Record<SiteFontId, SiteFont> = {
   bulkhead: {
@@ -66,7 +71,7 @@ export const SITE_FONTS: Record<SiteFontId, SiteFont> = {
     family: 'TK Igyou 1',
     label: '異形明朝（認不得）',
     note: '看起來像漢字，但沒有一個字認得出來；標點與英數正常',
-    sample: IGYOU_SAMPLE,
+    sample: LARGE_SAMPLE,
     unreadable: true,
   },
   'igyou-2': {
@@ -74,14 +79,49 @@ export const SITE_FONTS: Record<SiteFontId, SiteFont> = {
     family: 'TK Igyou 2',
     label: '異形明朝（差一點）',
     note: '乍看是粗明體，細看有些字多一筆、少一筆；讀得懂',
-    sample: IGYOU_SAMPLE,
+    sample: LARGE_SAMPLE,
   },
   'igyou-3': {
     id: 'igyou-3',
     family: 'TK Igyou 3',
     label: '異形明朝（細體）',
     note: '筆畫斷開、錯位的細明體；讀得懂',
-    sample: IGYOU_SAMPLE,
+    sample: LARGE_SAMPLE,
+  },
+  notauchi: {
+    id: 'notauchi',
+    family: 'TK Notauchi',
+    label: '歪扭手寫體',
+    note: '手抖著慢慢描出來的細線；含繁體中文、注音',
+    sample: LARGE_SAMPLE,
+  },
+  'notauchi-bold': {
+    id: 'notauchi-bold',
+    family: 'TK Notauchi Bold',
+    label: '歪扭手寫體（粗）',
+    note: '同一套的粗線版，適合標題；含繁體中文、注音',
+    sample: LARGE_SAMPLE,
+  },
+  'notauchi-mawari': {
+    id: 'notauchi-mawari',
+    family: 'TK Notauchi Mawari',
+    label: '歪扭手寫體（更歪）',
+    note: '字形歪得更厲害；含繁體中文、注音',
+    sample: LARGE_SAMPLE,
+  },
+  'notauchi-dot-16': {
+    id: 'notauchi-dot-16',
+    family: 'TK Notauchi Dot 16',
+    label: '歪扭點陣體 16px',
+    note: '像素字型，字級用 16 的倍數最清楚；含繁體中文、注音',
+    sample: LARGE_SAMPLE,
+  },
+  'notauchi-dot-24': {
+    id: 'notauchi-dot-24',
+    family: 'TK Notauchi Dot 24',
+    label: '歪扭點陣體 24px',
+    note: '像素字型，字級用 24 的倍數最清楚；含繁體中文、注音',
+    sample: LARGE_SAMPLE,
   },
 };
 
