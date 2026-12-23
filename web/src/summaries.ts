@@ -35,6 +35,10 @@ export const SUMMARIES: Readonly<Record<string, string>> = {
     '把擲骰結果、勝負或一句喊話做成無縫循環的透明動畫：加工、配色、特效一次套好，匯出 CCFOLIA 切入或 Discord 貼圖用的 APNG、GIF。',
   'discord-color':
     '選取文字套上粗體、底線、經典 8 色、自訂色或彩虹、漸層效果，預覽 Discord 四種主題，複製成 ANSI 程式碼區塊貼進 Discord 就是彩色訊息。',
+  kaomoji:
+    '選種類和心情找一個顏文字，再換眼睛、嘴巴、耳朵、動作與裝飾，做成自己的，點一下複製到聊天欄；有擲骰、施法、倒地等跑團動作，可以收藏。',
+  'text-deco':
+    '選主題，用符號排出分隔線、標題框、小裝飾和散落的星星，英文可以換花體，點一下複製到聊天欄、公告或角色名字旁邊。',
   'speech-bubble':
     '選造型、填文字，做出會彈出、打字、漂浮再退場的對話泡泡、通知視窗與 RPG 對話框，匯出透明背景的 APNG、GIF、WebP 動畫。',
   'lyric-fx':

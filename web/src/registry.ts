@@ -186,6 +186,23 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'kaomoji',
+    name: '顏文字製作器',
+    group: 'G1',
+    status: 'live',
+    inspiration: {
+      name: 'kanamori／かわいい顔文字メーカー（Kao Studio）',
+      url: 'https://kawaii-moji.com/kao-studio/',
+    },
+  },
+  {
+    id: 'text-deco',
+    name: '文字裝飾產生器',
+    group: 'G1',
+    status: 'live',
+    inspiration: { name: 'kanamori／かわいい文字素材', url: 'https://kawaii-moji.com/' },
+  },
+  {
     id: 'speech-bubble',
     name: '動態對話泡泡產生器',
     group: 'G1',

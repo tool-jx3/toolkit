@@ -43,6 +43,7 @@
 [ggbb0711](https://github.com/ggbb0711) 與
 [SkyTNT](https://github.com/SkyTNT) 與
 [crobi](https://github.com/crobi) 與
+[kanamori](https://kawaii-moji.com/kao-studio/) 與
 [TEXTSCENE](https://textscene.netlify.app/) 與
 [kozakdenys](https://github.com/kozakdenys) 與
 [sonata9x](https://github.com/sonata9x) 與
@@ -217,6 +218,8 @@
 | `yuyake-sheet` | 夕色染空角色卡 | [mrkb-fvtt-modules/fvtt-gss](https://github.com/mrkb-fvtt-modules/fvtt-gss)（MIT；Foundry VTT 的ゆうやけこやけ系統） | —（新收錄，沒有舊版） |
 | `skill-card` | 技能卡產生器 | [ggbb0711/limbus-id-creator](https://github.com/ggbb0711/limbus-id-creator)（未授權；另讀舊版的重新上傳 AnataAria/limbus-id-creator） | —（新收錄，沒有舊版） |
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
+| `kaomoji` | 顏文字製作器 | [kanamori／かわいい顔文字メーカー（Kao Studio）](https://kawaii-moji.com/kao-studio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
+| `text-deco` | 文字裝飾產生器 | [kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `pdf-reader` | PDF 分欄閱讀器 | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader)（MIT） | —（新收錄，沒有舊版） |
 | `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
@@ -328,6 +331,10 @@
 `ai-fail` 照新工具引入流程直接在新框架做（2026-10-09 使用者選定）：原作（commit `8ce1f07`）沒有授權條款，只照原作的功能、版面與數值，程式、介面文字、說明與範例都由本站自做；預設標籤「object」是 AI 物件辨識介面的通用詞。原作的 repo（swoonqx/ai-fails-meme-maker）2026-12-22 起查不到，頁尾改連作者的 GitHub。
 
 `discord-color` 照新工具引入流程直接在新框架做：原作（gist commit `f8daa79`）是公有領域（Unlicense，全文在通知檔），ANSI 輸出的算法照原作，介面與說明翻成繁中；原作在三種格式下會吃掉字或換行，新版修正（見規格第 7 節）。
+
+`kaomoji` 照新工具引入流程直接在新框架做（2026-12-23 使用者要求）：原作沒有授權條款，只參考功能（選種類與心情、換表情／動物／動作／裝飾、逐個部位改、收藏與複製紀錄）；原作的顏文字清單、零件表、裝飾與組合方式都不沿用，零件由本站自己挑選分類，用自己的規則組合與拆解。
+
+`text-deco` 照新工具引入流程直接在新框架做（2026-12-23 使用者要求）：原作是約 7,000 筆文字素材的搜尋與複製，沒有授權條款，只參考功能（種類、主題、季節與節日、表情符號、收藏與複製紀錄）；素材一筆都不沿用，改成由本站自己挑的符號照規則排出來。
 
 `scenario-text` 照新工具引入流程直接在新框架做：原作（commit `a71e9ac`）是 MIT（授權全文在通知檔），台本的解析與房間 ZIP 的組裝照原作，範例文字與預設說話者翻成繁中；名字結尾的冒號、繁中的引號照規格第 5 節的裁定處理。
 

@@ -11,6 +11,9 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   cutin: 'cut in cut-in 切入動畫 大成功 大失敗 成功 失敗 貼圖 插入圖 擲骰結果 critical fumble',
   'collage-letter': '勒索信 恐嚇信 綁架信 剪報 威脅信 預告信',
   'discord-color': 'dc 變色 彩色字 ansi 文字顏色 上色 聊天',
+  kaomoji: '表情符號 表情文字 顏文字 kaomoji 顔文字 emoticon 可愛 兔子 貓 聊天 特殊符號 翻桌',
+  'text-deco':
+    '特殊符號 分隔線 花邊 裝飾 符號 花體字 特殊字體 標題 公告 可愛 星星 愛心 unicode 線 邊框',
   'speech-bubble': '對話框 氣泡 漫畫 台詞框 講話 說話',
   'lyric-fx': '歌詞動畫 mv 字幕 歌曲 lrc 動態歌詞 pv',
   'rpg-screenshot': '像素 復古遊戲 紅白機 對話視窗 點陣 pixel 勇者鬥惡龍 jrpg',

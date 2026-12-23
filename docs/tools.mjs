@@ -128,6 +128,18 @@ export const TOOL_DOCS = {
     attribution:
       '[rebane2001／Discord Colored Text Generator](https://gist.github.com/rebane2001/07f2d8e80df053c70a1576d27eabe97c)（公有領域，Unlicense）',
   },
+  kaomoji: {
+    readme:
+      '選種類（兔子、貓、懷舊、兩個人、跑團等 12 種）與心情找一個顏文字，再換表情、動物、動作、裝飾，或一個一個挑眼睛、嘴巴、臉頰、耳朵；貼上別處看到的也能拆開來改，點一下複製到聊天欄，可以收藏、存成文字檔；跑團用的擲骰、施法、倒地、理智歸零都有',
+    attribution:
+      '[kanamori／かわいい顔文字メーカー（Kao Studio）](https://kawaii-moji.com/kao-studio/)（未授權，只參考功能）',
+  },
+  'text-deco': {
+    readme:
+      '選主題（愛心、月夜、四季與節日、跑團、恐怖、推理等 24 種）與種類，用符號排出分隔線、左右或上下包住的標題、名字旁的小裝飾、好幾行散落的星星；英文與數字可以換成花體、哥德體等 10 種，可以加表情符號，點一下複製，可以收藏、存成文字檔',
+    attribution:
+      '[kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能）',
+  },
   'speech-bubble': {
     readme:
       '選一個範本改文字、造型與配色，做出依序彈出、逐字打出、漂浮後退場的對話泡泡與訊息框，匯出透明背景的 APNG／GIF／WebP；也能把整段對話貼上，做成有說話者、日期與卡片底的對話卡片長圖',
