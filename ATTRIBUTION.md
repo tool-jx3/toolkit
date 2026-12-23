@@ -100,6 +100,7 @@
 [mourner](https://github.com/mourner) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
+[barvian](https://github.com/barvian) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
 [SyxP](https://github.com/SyxP) 與
 [RoRoCrate](https://github.com/RoRoCrate) 與
@@ -339,6 +340,7 @@
 | `anime-title` | 動畫標題卡 | （本站原創） | —（新收錄，沒有舊版） |
 | `finisher` | 必殺技演出 | （本站原創） | —（新收錄，沒有舊版） |
 | `anime-fx` | 動畫風特效 | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)（都可商用、不可重新散布；只參考動作與畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `number-fx` | 數字動畫 | [barvian/number-flow](https://github.com/barvian/number-flow)（MIT）、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)（MIT）、[pqina/flip](https://github.com/pqina/flip)（MIT）、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)（MIT） | —（新收錄，沒有舊版） |
 | `mascot-maker` | 契約吉祥物 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-wand` | 魔杖與變身道具 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-outfit` | 魔法少女服裝 | （本站原創） | —（新收錄，沒有舊版） |
@@ -568,6 +570,7 @@
 
 魔法少女題材的新工具（2026-12-23，使用者說「增加跟魔法少女有關的工具」）6 個，程式都用本站的共用元件寫：
 
+- `number-fx`（數字動畫，2026-12-23，使用者貼了[一則介紹 8 個數字動畫開源庫的貼文](https://x.com/awe0_io/status/2135324772015947954)問「這個能加入嗎」）：[barvian/number-flow](https://github.com/barvian/number-flow)（commit `c5906cf`，MIT）參考一格一格滾動的方向與寬度；[inorganik/countUp.js](https://github.com/inorganik/countUp.js)（commit `a477320`，MIT）參考跳數字與數字的寫法；[pqina/flip](https://github.com/pqina/flip)（commit `5ba01ae`，MIT）參考翻牌與點陣；[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)（commit `a7ff427`，MIT）參考倒數。貼文另外四個（react-countup、use-count-up、react-slot-counter、number-flow-react-native）是同類功能的 React 版，看過但沒有另外沿用。貼文的影片示範了 36 種數字變化，沒有寫授權，只參考「有哪些變法」，沒有取用畫面。37 種變化都是本站用畫布自己畫的，沒有使用這些函式庫的程式碼、樣式或圖。
 - `henshin`、`magic-gem`、`magical-girl`、`witch-barrier`、`witch-file`、`anime-title`：本站自己的構想，沒有參考特定的原作；人物、魔女、剪紙、文字與範例都是本站做的，沒有使用任何作品的角色或圖片。`witch-barrier`、`witch-file`、`anime-title` 會寫魔女文字，字形的設計出自《魔法少女小圓》，說明同上面的 `glyph-maker`。
 - 第二批（同一天，使用者說「都做」）`finisher`、`mascot-maker`、`magic-wand`、`magic-outfit`、`loop-timeline`、`toy-box`：一樣是本站自己的構想與圖案，沒有使用任何作品的角色、圖片或商標。
 

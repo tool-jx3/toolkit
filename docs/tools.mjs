@@ -1025,6 +1025,14 @@ export const TOOL_DOCS = {
     attribution:
       '[PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)（都可商用、不可重新散布；只參考動作與畫風，圖都是本站自己畫的）',
   },
+  'number-fx': {
+    readme:
+      '一個數字變成另一個數字的 37 種方式：滾動、斬斷、碎成粒子、翻牌、里程表、拉霸、七段顯示器、日曆、電梯、進度條、指針、碼表、骰子、愛心、蠟燭、正字等；可以變一次、一格一格倒數或自己列一串，看得懂千分位、百分比與時間，旁邊寫標題、差多少與結果；20 個跑團情境點一下就套上，匯出透明的 WebP、APNG、GIF',
+    sources:
+      '[barvian/number-flow](https://github.com/barvian/number-flow)、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)、[pqina/flip](https://github.com/pqina/flip)、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)',
+    attribution:
+      '[barvian/number-flow](https://github.com/barvian/number-flow)（MIT）、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)（MIT）、[pqina/flip](https://github.com/pqina/flip)（MIT）、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)（MIT）',
+  },
   finisher: {
     readme:
       '必殺技的演出動圖：魔法陣展開、集氣、發射、亮出招式名；光束砲、箭雨、象徵風暴、大爆發、連續斬擊五種，往右、往左、往前三個方向，背景可以透明疊在自己的場景上，放立繪或內建的小人，匯出 WebP、APNG、GIF',
