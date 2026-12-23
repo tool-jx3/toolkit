@@ -113,6 +113,7 @@ export function AvatarSection() {
       <div data-testid="avatar-load" data-state={image ? 'loaded' : 'empty'}>
         <FileDrop
           library="item"
+          libraryMultiple={false}
           aria-label={S.avatarDropArea}
           accept="image/*"
           paste="focus"
