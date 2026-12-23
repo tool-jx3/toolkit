@@ -459,7 +459,16 @@ test('壞掉的檔案說打不開，換一個就能繼續', async ({ page }) => 
 test('素材：聲音可以試聽，圖片與聲音打包下載', async ({ page }) => {
   const errors = await open(page);
   /* 一張 2 × 1、有透明度的點陣圖 */
-  const image = [101, 0, 5, 2, 0, 1, 0, ...zlibSync(Uint8Array.from([128, 64, 0, 0, 255, 9, 8, 7]))];
+  const image = [
+    101,
+    0,
+    5,
+    2,
+    0,
+    1,
+    0,
+    ...zlibSync(Uint8Array.from([128, 64, 0, 0, 255, 9, 8, 7])),
+  ];
   const w = new ByteWriter();
   w.u16((36 << 6) | 63);
   w.u32(image.length);
