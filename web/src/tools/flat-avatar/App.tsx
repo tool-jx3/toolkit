@@ -34,7 +34,15 @@ import {
 import * as P from './parts';
 import { PALETTES, SAMPLES } from './presets';
 import * as L from './strings';
-import { drawPart, drawSticker, drawWhole, THUMB, type ViewId } from './thumbs';
+import {
+  drawPart,
+  drawSticker,
+  drawWhole,
+  THUMB,
+  type ThumbLook,
+  thumbKey,
+  type ViewId,
+} from './thumbs';
 
 const { S } = L;
 const F = createDocFields(tool);
@@ -55,7 +63,8 @@ function Part<K extends keyof P.Look>({
   names: Record<P.Look[K] & string, string>;
   view: ViewId;
 }) {
-  const a = useDeferredValue(tool.use((d) => d.now));
+  const key = useDeferredValue(tool.use((d) => thumbKey(d.now, k)));
+  const a = useMemo(() => JSON.parse(key) as ThumbLook, [key]);
   const value = tool.use((d) => d.now.look[k]) as P.Look[K] & string;
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D, v: P.Look[K] & string) =>
@@ -294,7 +303,7 @@ function FaceTab() {
         persistKey="flat-avatar:face"
         summary={tool.use((d) => L.FACE_LABEL[d.now.look.face])}
       >
-        <F.Seg
+        <F.Pick
           label="臉型"
           get={(d) => d.now.look.face}
           set={(d, v) => {
@@ -302,7 +311,7 @@ function FaceTab() {
           }}
           options={P.FACES.map((v) => ({ value: v, label: L.FACE_LABEL[v] }))}
         />
-        <F.Seg
+        <F.Pick
           label="耳朵"
           hint="動物的耳朵在「穿戴」。"
           get={(d) => d.now.look.ear}
@@ -368,8 +377,10 @@ function WearTab() {
       {part('horn', '耳朵與角', P.HORNS, L.HORN_LABEL, 'tall', true)}
       {part('gear', '頭飾', P.GEARS, L.GEAR_LABEL, 'tall', true)}
       {part('wear', '眼鏡與面罩', P.FACEWEAR, L.WEAR_LABEL, 'head', true)}
+      {part('earring', '耳環', P.EARRINGS, L.EARRING_LABEL, 'head', true)}
       {part('clothes', '衣服', P.CLOTHES, L.CLOTHES_LABEL, 'body')}
       {part('neck', '脖子上', P.NECKS, L.NECK_LABEL, 'body', true)}
+      {part('behind', '背後', P.BEHINDS, L.BEHIND_LABEL, 'wide', true)}
       <Section title="手" persistKey="flat-avatar:hand" summary={L.HAND_LABEL[hand]}>
         <F.Pick
           label="手勢"

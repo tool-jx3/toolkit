@@ -46,6 +46,8 @@ const LISTS = {
   wear: P.FACEWEAR,
   clothes: P.CLOTHES,
   neck: P.NECKS,
+  earring: P.EARRINGS,
+  behind: P.BEHINDS,
 } as const;
 
 describe('零件', () => {
@@ -167,6 +169,13 @@ describe('存檔', () => {
   it('讀回來一模一樣', () => {
     expect(normalize(structuredClone(base))).toEqual(base);
     expect(normalize(structuredClone(full))).toEqual(full);
+  });
+  it('加零件之前存的檔照樣能開，新的兩類是「沒有」', () => {
+    const old = structuredClone(base) as { now: { look: Record<string, unknown> } } & AvatarDoc;
+    const look = old.now.look as Record<string, unknown>;
+    delete look.earring;
+    delete look.behind;
+    expect(normalize(old)).toEqual(base);
   });
   it('壞資料整理成畫得出來的樣子', () => {
     const spoil = (v: unknown, bad: unknown): unknown =>

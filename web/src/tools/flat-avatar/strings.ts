@@ -2,10 +2,12 @@ import type { LockId } from './model';
 import type {
   BackId,
   BangsId,
+  BehindId,
   BrowId,
   ClothesId,
   ColorId,
   EarId,
+  EarringId,
   EyeId,
   FaceId,
   FacewearId,
@@ -24,8 +26,20 @@ import type {
   TopId,
 } from './parts';
 
-export const FACE_LABEL: Record<FaceId, string> = { round: '圓臉', slim: '瓜子臉', soft: '包子臉' };
-export const EAR_LABEL: Record<EarId, string> = { none: '不畫', human: '人耳', elf: '尖耳' };
+export const FACE_LABEL: Record<FaceId, string> = {
+  round: '圓臉',
+  slim: '瓜子臉',
+  soft: '包子臉',
+  sharp: '尖下巴',
+  square: '方臉',
+};
+export const EAR_LABEL: Record<EarId, string> = {
+  none: '不畫',
+  human: '人耳',
+  elf: '尖耳',
+  droop: '垂尖耳',
+  fin: '魚鰭耳',
+};
 export const LASH_LABEL: Record<LashId, string> = {
   soft: '柔和',
   bold: '粗眼線',
@@ -33,6 +47,10 @@ export const LASH_LABEL: Record<LashId, string> = {
   droop: '垂眼',
   spiky: '濃睫毛',
   sharp: '銳利',
+  thin: '細眼線',
+  double: '雙眼皮',
+  lower: '下睫毛',
+  doll: '洋娃娃',
 };
 export const EYE_LABEL: Record<EyeId, string> = {
   open: '睜開',
@@ -42,6 +60,11 @@ export const EYE_LABEL: Record<EyeId, string> = {
   closed: '閉上',
   happy: '笑眼',
   squeeze: '擠眼',
+  sleepy: '快睡著',
+  teary: '淚汪汪',
+  cross: '打叉',
+  spiral: '頭暈',
+  blank: '翻白眼',
 };
 export const PUPIL_LABEL: Record<PupilId, string> = {
   oval: '橢圓',
@@ -53,6 +76,12 @@ export const PUPIL_LABEL: Record<PupilId, string> = {
   ring: '圓環',
   diamond: '菱形',
   none: '沒有',
+  double: '兩點亮光',
+  flower: '花',
+  moon: '月牙',
+  x: '叉叉',
+  spiral: '漩渦',
+  snow: '雪花',
 };
 export const BROW_LABEL: Record<BrowId, string> = {
   none: '不畫',
@@ -62,6 +91,10 @@ export const BROW_LABEL: Record<BrowId, string> = {
   worried: '擔心',
   raised: '挑高',
   short: '豆眉',
+  thin: '細眉',
+  thick: '粗眉',
+  split: '斷眉',
+  wavy: '波浪',
 };
 export const MOUTH_LABEL: Record<MouthId, string> = {
   none: '不畫',
@@ -78,6 +111,16 @@ export const MOUTH_LABEL: Record<MouthId, string> = {
   fang: '虎牙',
   tongue: '吐舌頭',
   shout: '大喊',
+  pout: '噘嘴',
+  whistle: '吹口哨',
+  triangle: '三角嘴',
+  clench: '咬牙',
+  vampire: '吸血鬼牙',
+  zip: '縫起來',
+  drool: '流口水',
+  lollipop: '棒棒糖',
+  toast: '咬吐司',
+  leaf: '叼著草',
 };
 export const MARK_LABEL: Record<MarkId, string> = {
   blush: '腮紅',
@@ -90,6 +133,18 @@ export const MARK_LABEL: Record<MarkId, string> = {
   stitches: '縫線',
   plaster: 'OK 繃',
   warpaint: '臉上的彩繪',
+  nose: '鼻子',
+  eyeshadow: '紅眼影',
+  tired: '黑眼圈',
+  heartmark: '臉上的愛心',
+  starmark: '臉上的星星',
+  clown: '小丑妝',
+  whiskers: '貓鬍鬚',
+  crack: '裂紋',
+  scales: '鱗片',
+  gem: '額頭寶石',
+  nosetape: '鼻梁貼布',
+  dirt: '灰塵',
 };
 export const BANGS_LABEL: Record<BangsId, string> = {
   full: '一般',
@@ -104,6 +159,13 @@ export const BANGS_LABEL: Record<BangsId, string> = {
   heavy: '遮住眼睛',
   slick: '往後梳',
   none: '沒有',
+  airy: '空氣瀏海',
+  parted: '三七分',
+  slant: '斜剪',
+  mshape: 'M 字',
+  wave: '波浪',
+  cross: '交叉',
+  micro: '眉上齊瀏海',
 };
 export const SIDE_LABEL: Record<SideId, string> = {
   none: '沒有',
@@ -113,6 +175,12 @@ export const SIDE_LABEL: Record<SideId, string> = {
   curl: '捲',
   tied: '綁起來',
   outward: '外翹',
+  hime: '公主切',
+  wisp: '細細幾根',
+  wave: '波浪',
+  ringlet: '螺旋捲',
+  braid: '小辮子',
+  wrapped: '纏布條',
 };
 export const BACK_LABEL: Record<BackId, string> = {
   none: '沒有',
@@ -127,12 +195,26 @@ export const BACK_LABEL: Record<BackId, string> = {
   buns: '丸子頭',
   braids: '麻花辮',
   drill: '公主捲',
+  hime: '剪齊長髮',
+  flip: '外翹中長',
+  mullet: '鯔魚頭',
+  hedgehog: '刺蝟頭',
+  afro: '爆炸頭',
+  topbun: '頭頂丸子',
+  highpony: '高馬尾',
+  loops: '髮圈雙環',
+  shoulder: '單邊放前面',
+  onebraid: '單邊麻花辮',
 };
 export const TOP_LABEL: Record<TopId, string> = {
   none: '沒有',
   ahoge: '一根',
   double: '兩根',
   tuft: '一撮',
+  curl: '捲一圈',
+  heart: '愛心',
+  bolt: '閃電',
+  sprout: '小芽',
 };
 export const HAT_LABEL: Record<HatId, string> = {
   none: '不戴',
@@ -149,6 +231,20 @@ export const HAT_LABEL: Record<HatId, string> = {
   nurse: '護理師帽',
   crown: '王冠',
   veil: '修女頭巾',
+  bucket: '漁夫帽',
+  newsboy: '報童帽',
+  sailor: '水手帽',
+  police: '大盤帽',
+  chef: '廚師帽',
+  santa: '聖誕帽',
+  party: '派對帽',
+  kerchief: '三角巾',
+  pirate: '海盜帽',
+  kasa: '斗笠',
+  grad: '學士帽',
+  turban: '包頭巾',
+  mushroom: '蘑菇帽',
+  beasthood: '熊熊兜帽',
 };
 export const HORN_LABEL: Record<HornId, string> = {
   none: '沒有',
@@ -161,6 +257,16 @@ export const HORN_LABEL: Record<HornId, string> = {
   ram: '羊角',
   antlers: '鹿角',
   halo: '光環',
+  mouse: '鼠耳',
+  lop: '垂兔耳',
+  cow: '牛角牛耳',
+  oni: '鬼角',
+  unicorn: '獨角',
+  dragon: '龍角',
+  antenna: '觸角',
+  headwings: '頭上小翅膀',
+  mech: '機械耳',
+  brokenhalo: '破掉的光環',
 };
 export const GEAR_LABEL: Record<GearId, string> = {
   none: '沒有',
@@ -172,6 +278,16 @@ export const GEAR_LABEL: Record<GearId, string> = {
   headband: '髮箍',
   goggles: '護目鏡',
   pins: '別針',
+  maid: '荷葉髮箍',
+  tiara: '小皇冠',
+  wreath: '花環',
+  laurel: '桂冠',
+  kanzashi: '髮簪',
+  ribbons: '雙邊緞帶',
+  feather: '羽毛',
+  bandage: '繃帶',
+  forehead: '護額',
+  earmuffs: '耳罩',
 };
 export const WEAR_LABEL: Record<FacewearId, string> = {
   none: '沒有',
@@ -185,6 +301,16 @@ export const WEAR_LABEL: Record<FacewearId, string> = {
   blackmask: '黑面罩',
   blindfold: '蒙眼布',
   fox: '狐狸面具',
+  halfrim: '半框眼鏡',
+  cateye: '貓眼眼鏡',
+  heart: '愛心墨鏡',
+  starglass: '星星眼鏡',
+  visor: '電子護目鏡',
+  bandeye: '繃帶遮眼',
+  opera: '舞會面具',
+  oni: '鬼面罩',
+  gas: '防毒面具',
+  plague: '鳥嘴面具',
 };
 export const CLOTHES_LABEL: Record<ClothesId, string> = {
   tee: 'T 恤',
@@ -199,6 +325,19 @@ export const CLOTHES_LABEL: Record<ClothesId, string> = {
   ruffle: '荷葉領',
   coat: '大衣',
   fur: '毛領',
+  gakuran: '立領制服',
+  blazer: '西裝制服',
+  vest: '背心',
+  jersey: '運動外套',
+  overalls: '吊帶褲',
+  leather: '皮衣',
+  labcoat: '白袍',
+  maid: '女僕裝',
+  qipao: '旗袍',
+  priest: '神父裝',
+  uniform: '軍服',
+  poncho: '披肩',
+  spacesuit: '太空衣',
 };
 export const NECK_LABEL: Record<NeckId, string> = {
   none: '沒有',
@@ -208,6 +347,14 @@ export const NECK_LABEL: Record<NeckId, string> = {
   pearls: '珠鍊',
   scarf: '圍巾',
   ribbon: '緞帶',
+  tie: '鬆領帶',
+  bowtie: '領結',
+  kerchief: '領巾',
+  cross: '十字架',
+  key: '鑰匙',
+  headphones: '掛著耳機',
+  bandage: '繃帶',
+  lei: '花圈',
 };
 export const HAND_LABEL: Record<HandId, string> = {
   none: '沒有',
@@ -217,6 +364,41 @@ export const HAND_LABEL: Record<HandId, string> = {
   wave: '張開手',
   cover: '橫著擋',
   chin: '撐下巴',
+  thumb: '比讚',
+  ok: 'OK',
+  gun: '手槍手勢',
+  rock: '搖滾',
+  claw: '爪子',
+  paw: '貓掌',
+  cup: '拿杯子',
+  phone: '拿手機',
+  card: '夾著卡片',
+  dice: '拿骰子',
+};
+export const EARRING_LABEL: Record<EarringId, string> = {
+  none: '沒有',
+  stud: '耳釘',
+  hoop: '圈圈',
+  drop: '垂墜',
+  star: '星星',
+  moon: '月亮',
+  cross: '十字架',
+  tassel: '流蘇',
+  chain: '耳骨鍊',
+};
+export const BEHIND_LABEL: Record<BehindId, string> = {
+  none: '沒有',
+  angel: '天使翅膀',
+  devil: '惡魔翅膀',
+  butterfly: '蝴蝶翅膀',
+  fairy: '精靈翅膀',
+  mech: '機械翅膀',
+  tail: '貓尾巴',
+  foxtails: '九尾',
+  tentacle: '觸手',
+  flame: '火焰',
+  rays: '光芒',
+  sword: '背著劍',
 };
 export const STICKER_LABEL: Record<StickerId, string> = {
   star: '星星',
@@ -240,6 +422,26 @@ export const STICKER_LABEL: Record<StickerId, string> = {
   emblem: '圖案',
   text: '字',
   image: '自己的圖',
+  cloud: '雲',
+  snow: '雪花',
+  leaf: '葉子',
+  rose: '玫瑰',
+  feather: '羽毛',
+  planet: '星球',
+  paw: '腳印',
+  cat: '貓',
+  fish: '魚',
+  ghost: '幽靈',
+  eye: '眼睛',
+  crown: '王冠',
+  candy: '糖果',
+  potion: '藥水',
+  sword: '劍',
+  key: '鑰匙',
+  candle: '蠟燭',
+  magnifier: '放大鏡',
+  d20: '二十面骰',
+  zzz: '睡著',
 };
 export const SHAPE_LABEL: Record<ShapeId, string> = {
   circle: '圓形',
@@ -247,6 +449,10 @@ export const SHAPE_LABEL: Record<ShapeId, string> = {
   hex: '六角形',
   shield: '盾形',
   none: '不要框',
+  heart: '愛心',
+  flower: '花形',
+  diamond: '菱形',
+  arch: '拱門',
 };
 export const LOCK_LABEL: Record<LockId, string> = {
   face: '臉',
