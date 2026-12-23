@@ -93,7 +93,7 @@
 [CrazyTim](https://github.com/CrazyTim) 與
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
 [wmudge](https://github.com/wmudge) 與
-[mourner](https://github.com/mourner) 等人製作的網頁小工具與開源專案為靈感來源的 176 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[mourner](https://github.com/mourner) 等人製作的網頁小工具與開源專案為靈感來源的 177 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -280,6 +280,7 @@
 | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | 查某年某月某日某個城市的日出、日落、天黑、月出月落、月相，以及幾點時月亮在哪個方向，寫劇本不會讓滿月出現在新月那天：1850 到 2099 年、內建各地城市或自訂座標，跳到下一個滿月，畫成當晚的天空或整個月的月相圖 |
 | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | 臨時需要一個路人時按一下：名字、長相、口氣、習慣、想要什麼、瞞著什麼、第一句話，四個年代；喜歡的欄位留著重抽其他的，做成卡片圖或直接複製成 CCFOLIA 棋子 |
 | [範圍與狀態標記](https://tool-jx3.github.io/toolkit/tools/area-marker/) | 圓形、扇形、直線、方形、環形的法術範圍，照格子對齊的透明圖，自動標出算到哪些格子；火焰、冰霜、毒霧等七種效果；還有中毒、倒地等 20 個狀態標記，可以改名換圖案，一張一張存或印成 A4 剪下來用 |
+| [扁平風頭像](https://tool-jx3.github.io/toolkit/tools/flat-avatar/) | 選零件組成一張沒有線稿的扁平風圓形頭像：大眼睛、網點漸層、貼紙白邊；臉、眼睛、嘴、瀏海、後髮、帽子、獸耳、眼鏡、衣服、手勢加起來一百多種，12 組配色、每個顏色都能改，可以拖曳構圖、放貼圖與自己的圖、隨機抽，存成透明的 PNG 或 SVG |
 
 <!-- tools:list:end -->
 
@@ -498,6 +499,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `sky-almanac` | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | [mourner/suncalc](https://github.com/mourner/suncalc) |
 | `npc-sketch` | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | （本站原創） |
 | `area-marker` | [範圍與狀態標記](https://tool-jx3.github.io/toolkit/tools/area-marker/) | （本站原創） |
+| `flat-avatar` | [扁平風頭像](https://tool-jx3.github.io/toolkit/tools/flat-avatar/) | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（只參考畫風） |
 
 <!-- tools:rewritten:end -->
 

@@ -198,4 +198,5 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'sky-almanac': '月相 滿月 新月 日出 日落 月亮 太陽 星象 天文 農曆 幾點天黑 moon',
   'npc-sketch': '路人 角色產生 隨機 npc 村民 店員 臨時角色 人設 名字 性格',
   'area-marker': '法術範圍 aoe 火球 半徑 扇形 狀態 中毒 倒地 buff token 圓圈 模板 格子',
+  'flat-avatar': '捏臉 大頭貼 頭貼 圓形頭像 q版 avatar maker picrew 星引擎 貼紙 棋子 立繪 角色產生',
 };

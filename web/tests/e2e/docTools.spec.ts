@@ -97,6 +97,7 @@ const CASES: Case[] = [
   { id: 'sound-board', tab: '匯出', label: '名稱' },
   { id: 'npc-sketch', tab: '人物', label: '名字', canvas: 'npc-canvas' },
   { id: 'area-marker', tab: '範圍', label: '名稱', canvas: 'area-canvas' },
+  { id: 'flat-avatar', label: '名字', canvas: 'avatar-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
