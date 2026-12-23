@@ -1887,6 +1887,13 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'letter-desk',
+    name: '打字機寫信',
+    group: 'G12',
+    status: 'live',
+    inspiration: { name: 'Anirudh Pareek／Letterfield', url: 'https://letterfield.site' },
+  },
+  {
     id: 'bgm-maker',
     name: '配樂產生器',
     group: 'G8',
