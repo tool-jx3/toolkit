@@ -766,6 +766,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'KIIN／ワールドマップ制作スタジオ', url: 'https://kiin.booth.pm/' },
   },
   {
+    id: 'terrain-block',
+    name: '立體地形沙盤',
+    group: 'G10',
+    status: 'live',
+    inspiration: { name: 'Piers Cowburn／Topography', url: 'https://typo.toys/topography' },
+  },
+  {
     id: 'tile-map',
     name: '圖塊地圖編輯器',
     group: 'G10',
@@ -932,6 +939,16 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G4',
     status: 'live',
     inspiration: github('z00mggwp/obs-overlay-wizard'),
+  },
+  {
+    id: 'countdown-clock',
+    name: '直播倒數時鐘',
+    group: 'G4',
+    status: 'live',
+    inspiration: {
+      name: 'Katanari／年越しカウントダウン時計',
+      url: 'https://katanari-art.com/guide/countdown',
+    },
   },
   {
     id: 'puzzle-sheet',

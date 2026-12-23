@@ -11,6 +11,7 @@ import {
   weekday,
   yearText,
 } from '@/core/civilDate';
+import { lunarFestivals } from '@/core/holidays';
 import { type Picture, pictureSvg } from '@/core/vector';
 import { extent, hitCells, inside } from '@/tools/area-marker/geometry';
 import * as area from '@/tools/area-marker/model';
@@ -83,6 +84,54 @@ describe('西曆日期', () => {
       '廿一',
       '三十',
     ]);
+  });
+  it('農曆：新月接近午夜的月份照天文台的對照表（瀏覽器的 Intl 會差一天）', () => {
+    const FIRST_DAYS: [number, number, number, string][] = [
+      [1890, 1, 21, '正月'],
+      [1896, 2, 13, '正月'],
+      [1897, 7, 29, '七月'],
+      [1917, 3, 23, '閏二月'],
+      [1922, 6, 25, '閏五月'],
+      [1954, 2, 3, '正月'],
+      [1955, 2, 22, '二月'],
+      [1987, 7, 26, '閏六月'],
+      [1999, 1, 17, '臘月'],
+      [2012, 8, 17, '七月'],
+      [2018, 11, 8, '十月'],
+      [2027, 2, 6, '正月'],
+      [2030, 2, 3, '正月'],
+      [2057, 9, 28, '九月'],
+      [2070, 3, 12, '二月'],
+    ];
+    for (const [y, m, d, month] of FIRST_DAYS)
+      expect(lunar(y, m, d), `${y}-${m}-${d}`).toEqual({ month, day: 1 });
+    /* 冬月有閏月的年份、表的頭尾 */
+    expect(lunar(2033, 12, 22)).toEqual({ month: '閏冬月', day: 1 });
+    expect(lunar(1850, 1, 1)).toEqual({ month: '冬月', day: 19 });
+    expect(lunar(2099, 12, 31)).toEqual({ month: '冬月', day: 20 });
+    expect(() => lunar(1849, 12, 31)).toThrow();
+    expect(() => lunar(2100, 1, 1)).toThrow();
+  });
+  it('農曆：1850～2099 年每天都接得上，節日和國定假日的表（另一個來源）一致', () => {
+    let prev = lunar(1850, 1, 1);
+    for (let t = Date.UTC(1850, 0, 2); t < Date.UTC(2100, 0, 1); t += 86_400_000) {
+      const at = new Date(t);
+      const now = lunar(at.getUTCFullYear(), at.getUTCMonth() + 1, at.getUTCDate());
+      const next = now.month === prev.month && now.day === prev.day + 1;
+      const turn = now.month !== prev.month && now.day === 1 && prev.day >= 29;
+      if (!next && !turn) throw new Error(at.toISOString());
+      prev = now;
+    }
+    const on = (date: string) => {
+      const [y, m, d] = date.split('-').map(Number);
+      return lunar(y!, m!, d!);
+    };
+    for (let y = 2017; y <= 2099; y++) {
+      const f = lunarFestivals(y)!;
+      expect(on(f.newYear), f.newYear).toEqual({ month: '正月', day: 1 });
+      expect(on(f.dragonBoat), f.dragonBoat).toEqual({ month: '五月', day: 5 });
+      expect(on(f.midAutumn), f.midAutumn).toEqual({ month: '八月', day: 15 });
+    }
   });
 });
 

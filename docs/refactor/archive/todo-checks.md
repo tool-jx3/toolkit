@@ -186,3 +186,6 @@
 - 2026-12-23：使用者貼了 [Pixel Grove](https://github.com/goemon-labs/pixel-grove)（CC0，4,000 種 × 5 畫風的像素動畫）的貼文。試做過站上的圖庫，但圖檔太大（三種小圖約 34 MB、加上高色數約 114 MB），使用者決定先不做，改連到原站（首頁的「其他網站」）。
 - 2026-12-23：完成——從 X 上找到的 14 項（使用者「都做」）：九個新工具語錄拼貼圖（quote-wall）、格子揭圖（panel-reveal）、架空租屋網（house-listing）、數字家紋（number-crest）、排序演出（sort-reveal）、角色名冊（pc-roster）、魔法學院入學測驗（magic-school）、角色閃卡（holo-card）、翻開的魔法書（spell-book），五項併進 variant-manager、id-ticket、char-cutin、magic-gem、stream-pack。原作都沒有標示授權，只參考功能。這次沒有做上游檢查。
 - 2026-12-23：完成——motion-layers（動態圖形編排；使用者貼了 [Alex 的貼文](https://x.com/alexpursue/status/2135405099866522061)，介紹 affectui、anime.js、Blender、lottie-web、konva、motion、lume、manim、gifenc、remotion-dev/skills、ola、two.js、motion-canvas、shifty、TweenJS）。授權與各自參考了什麼在規格第 0 節，不用再查。這次沒有做上游檢查。
+- 2026-12-23：完成——countdown-clock（直播倒數時鐘；使用者貼了 [Katanari 的跨年倒數時鐘](https://x.com/Katanari04/status/2135677247482921271)，付費素材，只參考功能）。沒有做的：わんコメ的範本包（本站的網址本身就能連控制面板，不需要）、日文與韓文介面、歸零的音效。TODO「直播小道具」那一列的倒數疊加層做完了，剩正數計時、BGM 清單、輪盤、跑馬燈、擲骰。這次沒有做上游檢查。
+- 2026-12-23：完成——sakuga-fx 加手繪火焰轉場 6 種（使用者貼了 [RTFX animation 的貼文](https://x.com/rtfxanimation/status/2135401224522674247)；付費商品，沒有用到它的檔案，形狀與上色都自己寫）。這次沒有做上游檢查。
+- 2026-12-23：完成——sakuga-fx 補原作的兩個操作：在畫面上直接縮放與旋轉、疊加時每一層分開匯出（對照 koukaniFX 當天的最新版，使用者同意）。洋蔥皮、After Effects 指令稿、文字設定碼仍然不做。

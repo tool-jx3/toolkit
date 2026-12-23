@@ -3,6 +3,8 @@
  * 改寫自 koukaniFX（852wa，Apache-2.0；https://github.com/852wa/koukaniFX）。
  * 用法：paintCels(ctx, [{ recipe: preset('boom'), start: 0, x: 0, y: 0, scale: 1, laps: 1 }], 第幾格, 寬, 高)
  */
+
+export { FLAME_BURN, FLAME_FROM } from './flame';
 export * from './kinds';
 export {
   END_IDS,
