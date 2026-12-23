@@ -234,7 +234,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'magic-gem': '魔法少女 靈魂寶石 胸針 變身器 污濁 理智 san 差分 gem 小圓 契約',
   'magical-girl':
     '角色產生 隨機 人設 契約 必殺技 隊伍 光之美少女 小圓 magical girl generator 吉祥物',
-  'witch-barrier': '魔法少女 小圓 迷宮 剪貼 詭異 場景 collage labyrinth 夢境 恐怖 背景圖',
+  'witch-barrier':
+    '魔法少女 小圓 迷宮 剪貼 詭異 場景 collage labyrinth 夢境 恐怖 背景圖 前景圖 圖層 拖曳',
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
   finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',

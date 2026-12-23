@@ -1,15 +1,24 @@
-import type { DoodleId, Layout, Paper, SizeId, Theme } from './model';
+import type { DoodleId, LayerId, Layout, Paper, SizeId, Theme, View } from './model';
 
 export const S = {
   name: '魔女結界',
   usage: [
-    '選一種主題，再按「換一種排法」換到喜歡的為止。',
+    '選一種主題，再按「背景換一種排法」換到喜歡的為止。',
+    '背景和前景是分開的兩層，各有自己的剪紙、塗鴉與排法；預覽上面可以切換看哪一層，或合起來看。',
+    '按「自己擺剪紙」，就能在畫面上拖曳每一張剪紙；下面有大小、角度、換前後、複製、刪除，也可以加一張新的，或把它移到另一層。電腦可以用方向鍵微調，手機可以用兩指縮放旋轉。',
     '在「元素」把來源換成「自己挑」，就能從一百多種剪紙裡選要出現的；花紋紙和塗鴉也可以選。',
     '要放進場景當背景就存一張 PNG；要會抖動的就存 WebP 或 APNG。',
-    '「前景框」中間是透明的，疊在自己的場景上，角色就像被拉進結界。',
+    '前景中間是透明的：背景放進場景的背景、前景放進場景的前景，角色就夾在中間，像被拉進結界。',
     '魔女文字只寫得出英文字母與數字。',
   ],
+  layerNote: {
+    back: '一整張，不透明，放在角色後面。',
+    front: '只有剪紙和塗鴉，其他地方透明，疊在角色前面。',
+    both: '前景疊在背景上，存成一張。',
+  },
 } as const;
+export const LAYER_LABEL: Record<LayerId, string> = { back: '背景', front: '前景' };
+export const VIEW_LABEL: Record<View, string> = { ...LAYER_LABEL, both: '合起來' };
 export const THEME_LABEL: Record<Theme, string> = {
   sweets: '甜點',
   theater: '劇場',

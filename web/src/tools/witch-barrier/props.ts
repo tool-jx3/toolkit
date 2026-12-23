@@ -189,6 +189,9 @@ export const PROP_GROUPS = [
 const INFO = new Map(PROP_GROUPS.flatMap((g) => g.items.map((q) => [q.id, q] as const)));
 export const propName = (id: PropId): string => INFO.get(id)?.label ?? id;
 
+/** 最適合的位置 */
+export const firstPlace = (id: PropId): Place => INFO.get(id)?.places[0] ?? 'float';
+
 type Places = Record<Place, readonly PropId[]>;
 /** 自己挑的東西分到三個位置；某個位置沒有適合的，就用全部挑的來填 */
 export function placed(ids: readonly PropId[]): Places {
