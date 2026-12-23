@@ -1876,6 +1876,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://procgrafprot.vercel.app/wall',
     },
   },
+  {
+    id: 'glyph-anime',
+    name: '會動的字元畫',
+    group: 'G8',
+    status: 'live',
+    inspiration: {
+      name: 'narsixyz/glyphcast',
+      url: 'https://github.com/narsixyz/glyphcast',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

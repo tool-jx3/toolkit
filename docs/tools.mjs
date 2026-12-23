@@ -1502,6 +1502,14 @@ export const TOOL_DOCS = {
     attribution:
       '[Muur](https://procgrafprot.vercel.app/wall)（whtspc64，沒有標示授權，只參考功能；畫法、字與圖案都自己做）',
   },
+  'glyph-anime': {
+    readme:
+      '會動的字元畫：立繪、GIF、影片（前 12 秒）、54 種標誌、打字，或 14 種內建畫面（轉動的環、火、眼睛、極光、掉落的程式碼…）變成一格一格的字；12 組字（英數、片假名、漢字、咒文…）也能自己打，會照濃淡排好，另有點字與方塊。10 種動法、舊螢幕與發光。匯出 GIF、WebP、APNG、純文字與真文字在動的 HTML',
+    sources:
+      '[narsixyz/glyphcast](https://github.com/narsixyz/glyphcast)、[ASCII Motion](https://ascii.kushagraswami.com/)',
+    attribution:
+      '[narsixyz/glyphcast](https://github.com/narsixyz/glyphcast)、[ASCII Motion](https://ascii.kushagraswami.com/)（都沒有標示授權，只參考功能；轉換與內建畫面都自己寫）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */

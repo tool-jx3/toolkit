@@ -622,6 +622,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'hand-writing': PenLine,
   'stained-glass': Church,
   'graffiti-wall': SprayCan,
+  'glyph-anime': Binary,
 };
 
 export function toolIcon(id: string): LucideIcon {

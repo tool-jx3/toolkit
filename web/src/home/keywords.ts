@@ -318,4 +318,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '彩繪玻璃 花窗 教堂 教會 玫瑰窗 哥德 邪教 祭壇 stained glass rose window ステンドグラス 馬賽克 廢墟 場景 魔女結界',
   'graffiti-wall':
     '塗鴉 噴漆 牆 街頭 後巷 幫派 地盤 暗號 線索 藏字 graffiti spray wall グラフィティ 落書き 血字 告示 磚牆 鐵捲門 電車',
+  'glyph-anime':
+    'ascii 字元畫 文字藝術 駭客 終端機 點字 ascii art アスキーアート AA 動畫 矩陣 程式碼雨 復古 螢幕 donut 影片轉文字',
 };
