@@ -766,6 +766,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'KIIN／ワールドマップ制作スタジオ', url: 'https://kiin.booth.pm/' },
   },
   {
+    id: 'terrain-block',
+    name: '立體地形沙盤',
+    group: 'G10',
+    status: 'live',
+    inspiration: { name: 'Piers Cowburn／Topography', url: 'https://typo.toys/topography' },
+  },
+  {
     id: 'tile-map',
     name: '圖塊地圖編輯器',
     group: 'G10',
