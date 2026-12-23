@@ -5,6 +5,7 @@
  * 「依畫布縮放」以畫布高 360 為基準（k＝高 ÷ 360）；循環動畫以「寬 ÷ 640 與高 ÷ 360 較小者」縮放。
  */
 
+import { spinnerBox } from '@/core/spinner';
 import { type LmSettings, SEGMENT_STYLES, type TextBlock } from './settings';
 import { barProgress, contentTime } from './timing';
 
@@ -174,6 +175,19 @@ export function ringArc(s: LmSettings, t: number) {
   };
 }
 
+/* ---------- 載入圖示 ---------- */
+
+/** 載入圖示的範圍：圖示的外框 × 縮放（F169） */
+export function iconBounds(s: LmSettings): Bounds {
+  const box = spinnerBox(s.icon.style, s.icon.size * loopScale(s));
+  return boundsFromCenter(
+    (s.canvas.width * s.loader.x) / 100,
+    (s.canvas.height * s.loader.y) / 100,
+    box.width,
+    box.height,
+  );
+}
+
 /* ---------- 換圖列 ---------- */
 
 export interface RowLayout {
@@ -226,6 +240,7 @@ export function rowBounds(s: LmSettings): Bounds {
 export function loaderBounds(s: LmSettings): Bounds | null {
   if (s.loader.type === 'bar') return barBounds(s);
   if (s.loader.type === 'loop') return loopBounds(s);
+  if (s.loader.type === 'icon') return iconBounds(s);
   if (s.loader.type === 'row') return rowBounds(s);
   return null;
 }
@@ -361,9 +376,22 @@ export const squeezeOf = (width: number, canvasWidth: number): number => {
   return width > max ? max / width : 1;
 };
 
-/** 文字的行（保留換行；空白或關閉時沒有） */
-export const textLines = (b: TextBlock): string[] =>
-  b.enabled && b.text.length ? b.text.split(/\r?\n/) : [];
+/** 刪節號動態的三個點（F176） */
+export const TYPING_DOTS = '...';
+
+/**
+ * 文字的行（保留換行；空白或關閉時沒有）。刪節號動態時最後一行結尾換成三個點（原本就有的點或刪節號先拿掉），
+ * 位置一律照三個點都在的寬度排，點出現時字不會跳動。
+ */
+export function textLines(b: TextBlock): string[] {
+  if (!b.enabled || !b.text.length) return [];
+  const lines = b.text.split(/\r?\n/);
+  if (b.effect === 'dots') {
+    const last = lines.length - 1;
+    lines[last] = lines[last].replace(/[.．。…⋯・\s]+$/u, '') + TYPING_DOTS;
+  }
+  return lines;
+}
 
 /**
  * 文字區塊的範圍（點選、吸附用）：寬＝最寬的一行（壓縮後），高＝字級＋(行數 − 1) × 1.22 字級，
