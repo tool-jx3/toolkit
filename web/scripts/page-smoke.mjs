@@ -32,6 +32,10 @@ const BASE = `http://127.0.0.1:${PORT}/`;
 const PAGE_TIMEOUT = 30_000;
 /* 網路要連續這麼久沒有進行中的請求，才算靜下來（同 Playwright 的 networkidle） */
 const QUIET_MS = 500;
+/* Google Fonts 的請求最多等這麼久，之後不再算進行中：外面的服務偶爾一個請求停住半分鐘以上，和頁面對不對無關。
+   這段時間內回來的錯誤（例如字型名稱打錯的 400）照樣會被抓到 */
+const FONT_WAIT_MS = 10_000;
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 /* 同 playwright.config.ts：沒有指定瀏覽器的位置時用系統預裝的 */
 if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync('/opt/pw-browsers')) {
@@ -133,10 +137,11 @@ async function checkTool(page, tool) {
  * （例如 OBS 工具的預覽 iframe 晚一點才載的字型）結束時不會重新計時，偶爾就永遠等不到（2026-12-06 修正輪查到）。
  */
 function trackNetwork(page) {
-  const inflight = new Set();
+  /** 進行中的請求與開始的時間 */
+  const inflight = new Map();
   let changed = Date.now();
   page.on('request', (r) => {
-    inflight.add(r);
+    inflight.set(r, Date.now());
     changed = Date.now();
   });
   const done = (r) => {
@@ -145,11 +150,18 @@ function trackNetwork(page) {
   };
   page.on('requestfinished', done);
   page.on('requestfailed', done);
+  const waiting = () =>
+    [...inflight].filter(
+      ([r, since]) =>
+        !FONT_HOSTS.includes(new URL(r.url()).hostname) || Date.now() - since < FONT_WAIT_MS,
+    );
   return async function quiet() {
     const deadline = Date.now() + PAGE_TIMEOUT;
-    while (inflight.size || Date.now() - changed < QUIET_MS) {
+    while (waiting().length || Date.now() - changed < QUIET_MS) {
       if (Date.now() > deadline) {
-        const urls = [...inflight].slice(0, 3).map((r) => r.url());
+        const urls = waiting()
+          .slice(0, 3)
+          .map(([r]) => r.url());
         throw new Error(
           `網路 ${PAGE_TIMEOUT / 1000} 秒內沒有靜下來（還在等：${urls.join('、') || '—'}）`,
         );
