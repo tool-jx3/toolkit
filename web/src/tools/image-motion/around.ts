@@ -2,10 +2,21 @@
  * 畫在圖四周的效果：不跟著圖轉或翻面，只跟著圖的中心移動。back 畫在圖的後面、front 畫在前面。
  * 要加新的一種：rules.ts 的 AROUND_IDS、EFFECTS 加一項，strings.ts 加名字，這裡加畫法。
  */
+import { makeCanvas } from '@/core/image';
+import {
+  defaultPopFx,
+  defaultPopLook,
+  type Mark,
+  type PopFx,
+  type PopKind,
+  type PopShape,
+  paintMarks,
+  popMarks,
+} from '@/core/popfx';
 import { hashUnit } from '@/core/timeline';
 import { twinklePath } from '@/core/vector/charms';
 import { alpha, mix } from '@/core/vector/kit';
-import type { Ctx } from './canvas';
+import { type Ctx, ctxOf, type Layer } from './canvas';
 import { type AroundId, clamp01, frac, lerp } from './rules';
 
 const TAU = Math.PI * 2;
@@ -50,6 +61,57 @@ const dot = (c: Ctx, x: number, y: number, r: number, color: string, a: number):
   c.fillStyle = g;
   c.fillRect(x - r, y - r, r * 2, r * 2);
 };
+
+/* 動畫風的圖案會挖洞，要先畫在自己的一層；各處輪流用同一張 */
+let popLayer: Layer | null = null;
+/** 動畫風的平塗圖案（core/popfx）鋪在圖的四周；keep 只留一部分（繞圈時分成圖前面與後面） */
+function pop(
+  kind: PopKind,
+  shape: PopShape,
+  change: Partial<PopFx> = {},
+  keep: (m: Mark, fx: PopFx) => boolean = () => true,
+): Paint {
+  return (c, e) => {
+    if (e.strength <= 0 || e.presence <= 0) return;
+    const [w, h] = [Math.ceil(e.w + e.u * 0.5), Math.ceil(e.h + e.u * 0.5)];
+    const fx: PopFx = {
+      ...defaultPopFx(kind, w, h),
+      shape,
+      seconds: 1,
+      amount: lerp(0.4, 1.8, e.strength),
+      seed: e.seed,
+      ...change,
+    };
+    /* 圖案有大小，留一圈邊才不會被切齊 */
+    const pad = Math.ceil(Math.min(w, h) * 0.2);
+    const [W, H] = [w + pad * 2, h + pad * 2];
+    popLayer ??= makeCanvas(W, H);
+    popLayer.width = W;
+    popLayer.height = H;
+    const x = ctxOf(popLayer);
+    x.translate(pad, pad);
+    const marks = popMarks(fx, frac(e.p * e.times)).filter((m) => keep(m, fx));
+    paintMarks(x, marks, fx, { ...defaultPopLook(), colors: [e.color] });
+    if (kind === 'fall') {
+      /* 從上面落到下面：進來和出去的地方淡掉 */
+      const g = x.createLinearGradient(0, -pad / 2, 0, h + pad / 2);
+      for (const [at, v] of [
+        [0, 0],
+        [0.2, 1],
+        [0.8, 1],
+        [1, 0],
+      ] as const)
+        g.addColorStop(at, alpha('#000000', v));
+      x.globalCompositeOperation = 'destination-in';
+      x.fillStyle = g;
+      x.fillRect(-pad, -pad, W, H);
+    }
+    c.globalAlpha = e.presence;
+    c.drawImage(popLayer, e.x - W / 2, e.y - H / 2);
+  };
+}
+/** 繞圈的圖案在圖的前面還是後面 */
+const nearSide = (m: Mark, fx: PopFx): boolean => m.type === 'shape' && m.y >= fx.y * fx.height;
 
 export const AROUND: Record<AroundId, { back?: Paint; front?: Paint }> = {
   rays: {
@@ -207,4 +269,12 @@ export const AROUND: Record<AroundId, { back?: Paint; front?: Paint }> = {
       }
     },
   },
+  hearts: { front: pop('rise', 'heart') },
+  puff: { front: pop('puff', 'heart', { y: 0.3 }) },
+  stars: {
+    back: pop('orbit', 'star', {}, (m, fx) => !nearSide(m, fx)),
+    front: pop('orbit', 'star', {}, nearSide),
+  },
+  petals: { front: pop('fall', 'flower') },
+  notes: { front: pop('rise', 'note') },
 };

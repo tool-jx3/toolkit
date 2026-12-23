@@ -68,6 +68,7 @@ export const EFFECT_GROUP: Record<EffectGroup, string> = {
   color: '顏色與對焦',
   digital: '數位',
   matter: '質感與四周',
+  pop: '動畫風圖案',
 };
 export const EFFECT_LABEL: Record<EffectId, string> = {
   shine: '反光掃過',
@@ -98,6 +99,11 @@ export const EFFECT_LABEL: Record<EffectId, string> = {
   smoke: '黑霧',
   spark: '電光',
   ring: '波紋',
+  hearts: '愛心飄',
+  puff: '愛心冒出',
+  stars: '星星環繞',
+  petals: '花瓣飄落',
+  notes: '音符飄',
 };
 export const ENTRY_GROUP: Record<EntryGroup, string> = {
   basic: '基本',

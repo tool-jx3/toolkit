@@ -73,9 +73,9 @@ describe('存檔', () => {
 
 describe('有哪些', () => {
   it('每一種都有名字，同一格清單裡不重複', () => {
-    expect([MOTION_IDS.length, EFFECT_IDS.length]).toEqual([23, 28]);
+    expect([MOTION_IDS.length, EFFECT_IDS.length]).toEqual([23, 33]);
     expect([IN_IDS.length - 1, OUT_IDS.length - 1]).toEqual([39, 38]);
-    expect(PRESETS).toHaveLength(21);
+    expect(PRESETS).toHaveLength(23);
     const lists = [
       MOTION_IDS.map((v) => MOTION_LABEL[v]),
       EFFECT_IDS.map((v) => EFFECT_LABEL[v]),

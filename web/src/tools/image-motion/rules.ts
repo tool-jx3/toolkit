@@ -113,6 +113,11 @@ export const AROUND_IDS = [
   'smoke',
   'spark',
   'ring',
+  'hearts',
+  'puff',
+  'stars',
+  'petals',
+  'notes',
 ] as const;
 export type SkinId = (typeof SKIN_IDS)[number];
 export type AroundId = (typeof AROUND_IDS)[number];
@@ -120,7 +125,7 @@ export type EffectId = SkinId | AroundId;
 export const EFFECT_IDS: readonly EffectId[] = [...SKIN_IDS, ...AROUND_IDS];
 export const isAround = (id: EffectId): id is AroundId =>
   (AROUND_IDS as readonly string[]).includes(id);
-export type EffectGroup = 'light' | 'color' | 'digital' | 'matter';
+export type EffectGroup = 'light' | 'color' | 'digital' | 'matter' | 'pop';
 export interface EffectSpec {
   group: EffectGroup;
   strength: number;
@@ -161,6 +166,11 @@ export const EFFECTS: Record<EffectId, EffectSpec> = {
   smoke: { group: 'matter', strength: 60, times: 1, color: '#2a1036' },
   spark: { group: 'matter', strength: 60, times: 3, color: '#a9d4ff', random: 60 },
   ring: { group: 'matter', strength: 60, times: 2, color: '#ffffff' },
+  hearts: { group: 'pop', strength: 50, times: 1, color: '#ff7fab' },
+  puff: { group: 'pop', strength: 50, times: 1, color: '#ff5c8a' },
+  stars: { group: 'pop', strength: 50, times: 1, color: '#ffd84d' },
+  petals: { group: 'pop', strength: 50, times: 1, color: '#ffc0d8' },
+  notes: { group: 'pop', strength: 50, times: 1, color: '#7fd0ff' },
 };
 
 export type EntryGroup = 'basic' | 'move' | 'mask' | 'light' | 'digital' | 'matter';

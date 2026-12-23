@@ -90,6 +90,22 @@ export const PRESETS: readonly Preset[] = [
     },
   },
   {
+    id: 'crush',
+    name: '心動',
+    group: LOOP,
+    part: {
+      motions: [mv('heartbeat', 10, 2)],
+      effects: [fx('puff', { times: 1, strength: 75 })],
+      main: 2.4,
+    },
+  },
+  {
+    id: 'prize',
+    name: '得獎了',
+    group: LOOP,
+    part: { motions: [mv('sway', 4, 1)], effects: [fx('shine'), fx('stars')] },
+  },
+  {
     id: 'hologram',
     name: '全像投影',
     group: LOOP,
