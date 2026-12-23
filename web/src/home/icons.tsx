@@ -183,6 +183,7 @@ import {
   Stamp,
   Star,
   Stethoscope,
+  Sticker,
   Subtitles,
   Sunset,
   Sword,
@@ -578,6 +579,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'combat-page': BookOpenText,
   'status-stacks': SquareStack,
   'skill-chain': Link2,
+  'chibi-sticker': Sticker,
   'image-motion': ImagePlay,
 };
 
