@@ -271,6 +271,7 @@ function LayoutFields() {
             value={image}
             maxSide={2400}
             label="拖放或貼上立繪、照片"
+            library="item"
             onChange={(v) =>
               tool.edit((d) => {
                 d.image = v;
