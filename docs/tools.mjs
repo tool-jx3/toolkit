@@ -1488,7 +1488,7 @@ export const TOOL_DOCS = {
   },
   'bgm-maker': {
     readme:
-      '選氣氛就自動作曲的配樂：27 種氣氛（戰鬥、謎團、恐怖、偵探、儀式、深海、酒館、魔法少女…）與 16 種短曲（大成功、理智崩潰、揭曉、變身、升級…），六個聲部、41 種樂器、10 種鼓組都能換；同一個編號永遠是同一首，不喜歡旋律可以只換旋律。循環的曲子首尾相接，匯出 MP3、WAV（有循環點）與 MIDI，收藏起來的可以一次打包',
+      '選氣氛就自動作曲的配樂：27 種氣氛（戰鬥、謎團、恐怖、偵探、儀式、深海、酒館、魔法少女…）與 16 種短曲（大成功、理智崩潰、揭曉、變身、升級…），六個聲部、40 種樂器、10 種鼓組都能換；同一個編號永遠是同一首，不喜歡旋律可以只換旋律。循環的曲子首尾相接，匯出 MP3、WAV（有循環點）與 MIDI，收藏起來的可以一次打包',
     sources:
       '[penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)、[Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)',
     attribution:
@@ -1517,7 +1517,7 @@ export const TOOL_DOCS = {
   },
   'glyph-anime': {
     readme:
-      '會動的字元畫：立繪、GIF、影片（前 12 秒）、54 種標誌、打字，或 14 種內建畫面（轉動的環、火、眼睛、極光、掉落的程式碼…）變成一格一格的字；12 組字（英數、片假名、漢字、咒文…）也能自己打，會照濃淡排好，另有點字與方塊。10 種動法、舊螢幕與發光。匯出 GIF、WebP、APNG、純文字與真文字在動的 HTML',
+      '會動的字元畫：立繪、GIF、影片（前 12 秒）、54 種標誌、打字，或 14 種內建畫面（轉動的環、火、眼睛、極光、掉落的程式碼…）變成一格一格的字；12 組字（英數、片假名、漢字、咒文…）也能自己打，會照濃淡排好，另有點字與方塊。9 種動法、舊螢幕與發光。匯出 GIF、WebP、APNG、純文字與真文字在動的 HTML',
     sources:
       '[narsixyz/glyphcast](https://github.com/narsixyz/glyphcast)、[ASCII Motion](https://ascii.kushagraswami.com/)',
     attribution:
@@ -1554,7 +1554,7 @@ export const TOOL_DOCS = {
   },
   'voxel-walker': {
     readme:
-      '會轉身的像素小人：用小方塊堆出來的角色，從任何方向、任何高度看都是對的。4 種體型、16 種髮型、21 種帽子與頭飾、耳朵與角、14 種臉、18 種衣服、背上與手上的東西，10 個顏色；32 個現成的角色與 6 組隊伍，也可以隨機一個。走路、跑步、躡手躡腳、揮武器、施法、跳舞等 20 種動作，最多 6 個人排一排、三角隊形或繞圈走。匯出 GIF／WebP／APNG／MP4／PNG，與 4／8／16 方向的走路圖、RPG Maker 格式的走路圖',
+      '會轉身的像素小人：用小方塊堆出來的角色，從任何方向、任何高度看都是對的。4 種體型、15 種髮型、21 種帽子與頭飾、耳朵與角、14 種臉、18 種衣服、背上與手上的東西，10 個顏色；32 個現成的角色與 6 組隊伍，也可以隨機一個。走路、跑步、躡手躡腳、揮武器、施法、跳舞等 20 種動作，最多 6 個人排一排、三角隊形或繞圈走。匯出 GIF／WebP／APNG／MP4／PNG，與 4／8／16 方向的走路圖、RPG Maker 格式的走路圖',
     sources: '[loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)',
     attribution:
       '[loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)（MIT；參考「把每個部位切成一片一片疊起來轉」「腳踩在地上、照走過的距離決定步伐、兩節骨頭算膝蓋」的做法；改成一顆一顆方塊投影並比較前後，角色的零件、動作、範本都自己寫）',
