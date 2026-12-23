@@ -48,11 +48,11 @@ test('換風格、換版面；自己寫的標題留著；復原', async ({ page 
   await tab(page, '字與圖');
   await changes(page, () => page.getByTestId('collage-word-title').fill('自己的劇本'));
   await tab(page, '風格');
-  for (const name of [/^單色和風/, /^深海玻璃/, /^漂浮/]) {
+  for (const name of [/^單色和風/, /^螢光剪貼/, /^光碟播放/, /^漂浮/]) {
     await changes(page, () => button(page, name).click());
     await expect(button(page, name)).toHaveAttribute('aria-pressed', 'true');
   }
-  for (const name of ['團務卡', '立繪卡', 'SD 卡', '判定 cut-in', '場景'])
+  for (const name of ['橫長場景', '團務卡', '立繪卡', 'SD 卡', '判定 cut-in', '場景'])
     await changes(page, () => board(page, name));
   await tab(page, '字與圖');
   await expect(page.getByTestId('collage-word-title')).toHaveValue('自己的劇本');
@@ -99,6 +99,10 @@ test('拖曳標題、快速列、清單、加元素、改設定', async ({ page 
   await button(page, /^樣式：鳥居/).click();
   await changes(page, () => dialog.getByRole('button', { name: '雷達', exact: true }).click());
   await expect(picked).toContainText('小裝飾：雷達');
+  await button(page, '加元素').click();
+  await dialog.getByRole('tab', { name: '立體小物', exact: true }).click();
+  await changes(page, () => dialog.getByRole('button', { name: '愛心氣球', exact: true }).click());
+  await expect(picked).toContainText('立體小物：愛心氣球');
   expect(errors).toEqual([]);
 });
 
@@ -193,6 +197,23 @@ test('CCFOLIA 房間：場景、面板、cut-in 用到的圖都在裡面', async
     entities.room.backgroundUrl,
   ])
     expect(files[url], url).toBeTruthy();
+  expect(errors).toEqual([]);
+});
+
+test('橫長的房間：場景 108 × 45 格，團務卡還是 80 格', async ({ page }) => {
+  test.slow();
+  const errors = await open(page);
+  await changes(page, () => board(page, '橫長場景'));
+  await tab(page, '匯出');
+  await expect(page.getByRole('radio', { name: '橫長（12:5）' })).toBeChecked();
+  for (const name of ['會動的前景', '放六種判定的 cut-in'])
+    await page.getByRole('switch', { name }).click();
+  const { files } = await zipOf(page, 'collage-room');
+  const { entities } = JSON.parse(Buffer.from(files['__data.json']!).toString('utf8'));
+  expect(entities.room).toMatchObject({ fieldWidth: 108, fieldHeight: 45 });
+  const scenes = Object.values(entities.scenes) as { name: string; fieldWidth: number }[];
+  expect(scenes.map((s) => s.fieldWidth)).toEqual([108, 80, 80, 80, 80, 80]);
+  expect(Object.values(entities.items).length).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
 

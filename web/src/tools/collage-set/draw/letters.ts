@@ -2,7 +2,9 @@
 
 import { rng } from '@/core/artlib/photo/plate';
 import type { El } from '../model';
-import { blend, type Ctx, grainOver, type Layer, layer, rgba } from './base';
+import { blend, type Ctx, grainOver, type Layer, layer, lum, rgba } from './base';
+import { fillLayer, holoFill } from './fill';
+import { puff } from './puff';
 
 export interface TypeSpec {
   text: string;
@@ -20,6 +22,9 @@ interface Glyph {
   ch: string;
   x: number;
   y: number;
+  /** 字寬、角度（弧度） */
+  w: number;
+  turn?: number;
 }
 const S = 200;
 const fontOf = (o: TypeSpec, size: number, italic: boolean) =>
@@ -48,7 +53,12 @@ function glyphs(
       long = Math.max(long, l.length);
       l.forEach((ch, j) => {
         const q = ctx.measureText(ch).width;
-        list.push({ ch, x: (lines.length - 1 - i) * wide + (S - q) / 2, y: j * step + S * 0.86 });
+        list.push({
+          ch,
+          x: (lines.length - 1 - i) * wide + (S - q) / 2,
+          y: j * step + S * 0.86,
+          w: q,
+        });
       });
     });
     return { list, x: 0, y: 0, w: (lines.length - 1) * wide + S, h: long * step - gap };
@@ -71,11 +81,34 @@ function glyphs(
       e.align === 'left' ? 0 : e.align === 'right' ? width - wide[i]! : (width - wide[i]!) / 2;
     let before = '';
     l.forEach((ch, j) => {
-      list.push({ ch, x: x0 + ctx.measureText(before).width + j * gap, y });
+      list.push({
+        ch,
+        x: x0 + ctx.measureText(before).width + j * gap,
+        y,
+        w: ctx.measureText(ch).width,
+      });
       before += ch;
     });
   });
   return { list, x: 0, y: top, w: width, h: Math.max(1, bottom - top) };
+}
+
+/** 拱形：字站在圓弧上，兩端往下垂（half＝半邊的弧度） */
+function onArch(g: ReturnType<typeof glyphs>, half: number): void {
+  const r = g.w / 2 / half;
+  const up = -g.y;
+  const mid = g.w / 2;
+  const span = Math.sin(half) * (r + up);
+  for (const q of g.list) {
+    const t = (q.x + q.w / 2 - mid) / r;
+    const R = r - q.y;
+    q.x = mid + Math.sin(t) * R - Math.cos(t) * (q.w / 2);
+    q.y = r - Math.cos(t) * R - Math.sin(t) * (q.w / 2);
+    q.turn = t;
+  }
+  g.h += r * (1 - Math.cos(half));
+  g.x = mid - span;
+  g.w = span * 2;
 }
 
 /** 標題：字撐滿 w × h；picture＝「填圖」用的圖 */
@@ -84,6 +117,7 @@ export function drawTitle(ctx: Ctx, e: El, o: TypeSpec, k: number, picture: Laye
   const { w, h } = e;
   const g = glyphs(ctx, o, e);
   const keep = 1 - Math.abs(e.crop) / 100;
+  if (e.style === 'arch' && !e.vertical) onArch(g, 0.3 + (e.amount / 100) * 0.95);
   let sy = h / (g.h * keep);
   let sx = w / g.w;
   if (!e.stretch) {
@@ -93,7 +127,8 @@ export function drawTitle(ctx: Ctx, e: El, o: TypeSpec, k: number, picture: Laye
   }
   /* 錯開登場的字會跑到框外 */
   const pad = Math.max(e.line * 2, 20, h * (o.p < 1 && o.enter !== 'type' ? 0.7 : 0.18));
-  const { canvas, ctx: c } = layer(w + pad * 2, h + pad * 2, k);
+  const made = layer(w + pad * 2, h + pad * 2, k);
+  const { canvas, ctx: c } = made;
   const seen = g.h * sy * keep;
   const ox =
     pad +
@@ -113,7 +148,7 @@ export function drawTitle(ctx: Ctx, e: El, o: TypeSpec, k: number, picture: Laye
   const rand = rng(e.seed + 9);
   const offs = g.list.map(() => [rand() - 0.5, rand() - 0.5] as const);
   /** 照登場的進度畫每個字 */
-  const each = (fn: (c: Ctx, ch: string) => void) => {
+  const each = (fn: (c: Ctx, ch: string, i: number) => void, c: Ctx = made.ctx) => {
     c.save();
     c.translate(ox, oy);
     c.scale(sx, sy);
@@ -140,12 +175,13 @@ export function drawTitle(ctx: Ctx, e: El, o: TypeSpec, k: number, picture: Laye
       c.save();
       c.globalAlpha *= show;
       c.translate(x, y);
+      if (q.turn) c.rotate(q.turn);
       if (e.vertical && TURN.test(q.ch)) {
         c.translate(S * 0.12, -S * 0.72);
         c.rotate(Math.PI / 2);
         c.translate(0, S * 0.02);
       }
-      fn(c, q.ch);
+      fn(c, q.ch, i);
       c.restore();
     });
     c.restore();
@@ -235,16 +271,114 @@ export function drawTitle(ctx: Ctx, e: El, o: TypeSpec, k: number, picture: Laye
       c.fillStyle = '#000';
       const count = Math.round((w * h) / 90 + e.amount * 20);
       for (let i = 0; i < Math.min(count, 9000); i++) {
-        const q = (r() ** 6 * h) / 22 + 0.7;
+        const q = (r() ** 6 * Math.min(w, h)) / 22 + 0.7;
         c.fillRect(pad + r() * w, pad + r() * h, q * (1 + r()), q * 0.7);
       }
       c.globalCompositeOperation = 'source-over';
       break;
     }
+    case 'holo':
+      fill(o.a);
+      c.globalCompositeOperation = 'source-atop';
+      c.drawImage(
+        fillLayer(w, h, k, (q) => holoFill(q, w, h, o.a, o.c, e.seed)) as CanvasImageSource,
+        pad,
+        pad,
+        w,
+        h,
+      );
+      c.globalCompositeOperation = 'source-over';
+      break;
+    case 'puff':
+    case 'chrome': {
+      /* 筆畫先撐胖，再鼓起來 */
+      const foil = e.style === 'puff';
+      const size = S * Math.min(sx, sy);
+      const fat = foil ? size * (e.amount / 100) * 0.05 : size * 0.012;
+      const body = puff(
+        w + pad * 2,
+        h + pad * 2,
+        k,
+        {
+          finish: foil ? 'foil' : 'chrome',
+          round: size * (foil ? 0.085 : 0.065),
+          crease: foil ? 0.12 : 0,
+          seed: e.seed,
+        },
+        (p) => {
+          const g2 = p.createLinearGradient(0, pad, 0, pad + h);
+          g2.addColorStop(0, foil ? o.a : blend(o.a, '#ffffff', 0.62));
+          g2.addColorStop(1, foil ? blend(o.a, o.c, 0.25) : blend(o.a, '#ffffff', 0.3));
+          each((q, ch) => {
+            q.fillStyle = '#000';
+            q.strokeStyle = '#000';
+            q.lineWidth = fat * unit;
+            q.fillText(ch, 0, 0);
+            q.strokeText(ch, 0, 0);
+          }, p);
+          p.globalCompositeOperation = 'source-in';
+          p.fillStyle = g2;
+          p.fillRect(0, 0, w + pad * 2, h + pad * 2);
+        },
+      );
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(body as CanvasImageSource, 0, 0, w + pad * 2, h + pad * 2);
+      break;
+    }
+    case 'ransom': {
+      /* 從不同地方剪下來的字：每個字自己一張紙、自己的顏色和角度 */
+      const pick = rng(e.seed + 3);
+      const inks = [o.a, o.b, o.c];
+      const looks = g.list.map(() => {
+        const paper = Math.floor(pick() * 3);
+        return {
+          paper: inks[paper]!,
+          turn: (pick() - 0.5) * 0.3 * (0.3 + e.amount / 70),
+          jump: (pick() - 0.5) * S * 0.16 * (e.amount / 50),
+          size: 0.72 + pick() * 0.24,
+          cut: Array.from({ length: 8 }, () => (pick() - 0.5) * S * 0.09),
+          round: pick() < 0.2,
+        };
+      });
+      each((q, ch, i) => {
+        if (!ch.trim()) return;
+        const l = looks[i]!;
+        const gw = g.list[i]!.w;
+        const top = e.vertical ? -S * 0.86 : g.y;
+        const mid = e.vertical ? -S * 0.36 : (g.y + Math.min(0, g.y + g.h)) / 2;
+        const W = Math.max(gw * 0.98, S * 0.44) / 2;
+        const H = (mid - top) * 1.12;
+        q.translate(gw / 2, mid + l.jump);
+        q.rotate(l.turn);
+        q.shadowColor = 'rgba(0,0,0,0.35)';
+        q.shadowBlur = h * 0.03 * k;
+        q.shadowOffsetY = h * 0.014 * k;
+        q.fillStyle = l.paper;
+        q.beginPath();
+        if (l.round) q.ellipse(0, 0, Math.max(W, H * 0.86), H, 0, 0, 7);
+        else {
+          const v = l.cut;
+          q.moveTo(-W + v[0]!, -H + v[1]!);
+          q.lineTo(W + v[2]!, -H + v[3]!);
+          q.lineTo(W + v[4]!, H + v[5]!);
+          q.lineTo(-W + v[6]!, H + v[7]!);
+        }
+        q.fill();
+        q.shadowColor = 'transparent';
+        /* 和紙差最多的那個顏色 */
+        q.fillStyle = [...inks, '#141216', '#ffffff'].reduce((p, v) =>
+          Math.abs(lum(v) - lum(l.paper)) > Math.abs(lum(p) - lum(l.paper)) + 0.12 ? v : p,
+        );
+        q.scale(l.size, l.size);
+        q.textAlign = 'center';
+        q.fillText(ch, 0, -mid);
+      });
+      break;
+    }
     default:
       fill(o.a);
   }
-  if (e.line && e.style !== 'outline') {
+  if (e.line && e.style !== 'outline' && e.style !== 'ransom') {
     c.globalCompositeOperation = 'destination-over';
     line(o.b, e.line * 2);
     c.globalCompositeOperation = 'source-over';
