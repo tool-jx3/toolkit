@@ -99,6 +99,12 @@ const FORMATS = [
   { id: 'webp', label: 'WebP', description: '檔案小、顏色完整；CCFOLIA 可以用。', animated: true },
   { id: 'apng', label: 'APNG', description: '最清楚，檔案最大。', animated: true },
   { id: 'png', label: 'PNG', description: '現在停住的這一格，不會動。', animated: false },
+  {
+    id: 'zip',
+    label: '連番 PNG',
+    description: '每一格一張透明的 PNG，打包成 ZIP，給影片剪輯軟體用。',
+    animated: true,
+  },
 ] as const;
 
 export function PictureMotionExport({
@@ -109,6 +115,7 @@ export function PictureMotionExport({
   format = 'gif',
   plays = 0,
   fpsOptions = [10, 15, 20, 30],
+  sequence = false,
 }: {
   clip: PictureClip;
   name: string;
@@ -120,6 +127,8 @@ export function PictureMotionExport({
   plays?: number;
   /** 可以選的影格率；只有一種時就用那一種（一格一格的定格動畫不必多存重複的格子） */
   fpsOptions?: readonly number[];
+  /** 多一種「連番 PNG」（ZIP），給影片剪輯軟體用 */
+  sequence?: boolean;
 }) {
   const webp = useWebpSupport();
   const [chosen, setSettings] = useState({
@@ -134,12 +143,12 @@ export function PictureMotionExport({
     : { ...chosen, fps: fpsOptions[0] ?? fps };
   const formats = useMemo(
     () =>
-      FORMATS.map((f) => ({
+      FORMATS.filter((f) => sequence || f.id !== 'zip').map((f) => ({
         ...f,
         disabled: f.id === 'webp' && !webp,
         disabledReason: f.id === 'webp' && !webp ? '這個瀏覽器不支援輸出 WebP。' : undefined,
       })),
-    [webp],
+    [webp, sequence],
   );
   return (
     <ExportPanel
