@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -156,7 +157,9 @@ export function normalize(raw: unknown): PanelDoc {
     hold: asNumber(d.hold, f.hold, 0.2, 10),
   };
 }
-export const tool = createDocTool<PanelDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<PanelDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const imageIds = (d: PanelDoc) => [d.image?.id];
 
 /** 圖的大小：長邊 1600（沒有放圖時是 1600×1000） */

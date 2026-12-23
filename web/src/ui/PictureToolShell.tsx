@@ -4,6 +4,7 @@
  */
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
 import type { InteractiveHtml } from '@/core/interactive';
+import type { Polished } from '@/core/polish';
 import type { DocTool } from '@/core/storage';
 import type { Picture, PictureFinish } from '@/core/vector';
 import {
@@ -20,6 +21,7 @@ import {
   useClipPlayback,
 } from './PictureMotion';
 import { MountedPlay, PlayerHtmlButton } from './PlayerHtml';
+import type { PolishKit, PolishTool } from './Polish';
 import { Section } from './Section';
 import { Segmented } from './Segmented';
 import { Tabs } from './Tabs';
@@ -77,11 +79,12 @@ export function PictureToolShell<D extends object, C = unknown>({
   usage,
   tabs,
   play,
-  motion,
-  views = NO_VIEWS,
+  motion: rawMotion,
+  views: rawViews = NO_VIEWS,
   below,
   strip,
   output,
+  polish,
   start,
   tab,
   onTab,
@@ -109,6 +112,8 @@ export function PictureToolShell<D extends object, C = unknown>({
   strip?: ReactNode;
   /** 匯出分頁最下面再多的東西 */
   output?: ReactNode;
+  /** 多一個「後製」分頁（傳 `@/ui/Polish` 的 `POLISH`；文件要用 `withPolish` 包過） */
+  polish?: PolishKit;
   /** 一開始看哪一個（預設：有 play 是試玩，不然是第一張） */
   start?: string;
   /** 由工具決定停在哪個設定分頁（和 onTab 一起用；不給就自己記） */
@@ -122,18 +127,34 @@ export function PictureToolShell<D extends object, C = unknown>({
   /** 專案檔附帶的圖片（`docAssets(tool, assets, ids)`） */
   files?: Pick<DocToolShellProps<D>, 'getFiles' | 'beforeLoad'>;
 }) {
+  const look = tool.use((d) => (polish ? (d as Polished).polish : undefined));
+  const views = useMemo(
+    () =>
+      polish && look
+        ? rawViews.map((v) => ({ ...v, finish: polish.finish(look, v.finish) }))
+        : rawViews,
+    [rawViews, polish, look],
+  );
+  const motion = useMemo(
+    () =>
+      polish && look && rawMotion
+        ? { ...rawMotion, clip: polish.clip(rawMotion.clip, look) }
+        : rawMotion,
+    [rawMotion, polish, look],
+  );
   const [view, setView] = useState(start ?? (play ? 'play' : motion ? 'motion' : views[0]!.value));
   const playing = !!play && view === 'play';
   const moving = !!motion && (view === 'motion' || !views.length);
   const playback = useClipPlayback(motion?.clip ?? NO_CLIP, motion?.gap);
   const current = views.find((v) => v.value === view) ?? views[0] ?? NO_VIEW;
-  const picture = useMemo(() => current.picture(), [current]);
+  /* 只跟著原圖重畫：調後製時 current 會換，圖沒有變 */
+  const picture = useMemo(() => current.picture(), [current.picture]);
   const base = title.trim() || name;
   const nameOf = (v: PictureView) => v.name ?? (views.length > 1 ? `${base}-${v.label}` : base);
   const build = play?.build;
   const html = useCallback(async () => build!(), [build]);
   const all = () =>
-    bundle?.pictures() ??
+    bundle?.pictures().map((p) => (polish ? { ...p, finish: polish.finish(look, p.finish) } : p)) ??
     views.map((v) => ({ name: nameOf(v), picture: v.picture(), finish: v.finish }));
   return (
     <DocToolShell
@@ -148,6 +169,22 @@ export function PictureToolShell<D extends object, C = unknown>({
           onValueChange={onTab}
           items={[
             ...tabs,
+            ...(polish
+              ? [
+                  {
+                    value: 'polish',
+                    label: '後製',
+                    content: (
+                      <polish.Tab
+                        tool={tool as unknown as PolishTool<Polished>}
+                        picture={picture}
+                        finish={rawViews.find((v) => v.value === current.value)?.finish}
+                        clip={moving ? rawMotion?.clip : undefined}
+                      />
+                    ),
+                  },
+                ]
+              : []),
             {
               value: 'output',
               label: '匯出',

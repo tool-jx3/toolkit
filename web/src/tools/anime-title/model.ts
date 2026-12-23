@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { withPolish } from '@/core/polish';
 import { asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { CHARM_IDS, type CharmId } from '@/core/vector/charms';
 import { HAIRS, type HairId, WEAPONS, type WeaponId } from '@/core/vector/heroine';
@@ -107,6 +108,8 @@ export function advance(d: TitleDoc): void {
   d.nextTitle = '';
   d.nextText = '';
 }
-export const tool = createDocTool<TitleDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<TitleDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 export const assets = createAssetStore(TOOL_ID);
 export const imageIds = (d: TitleDoc) => [d.image?.id];

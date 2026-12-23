@@ -21,9 +21,12 @@ export interface PictureClip {
   frame: (t: number) => Picture;
   /** 換掉畫法（旗幟的飄動要改像素） */
   render?: (ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, t: number) => void;
+  /** 每一格都很費力（後製）：預覽畫小一點，播放才順；匯出不變 */
+  heavy?: boolean;
 }
 
 const MAX_PREVIEW = 1600;
+const MAX_HEAVY_PREVIEW = 960;
 
 export function PictureMotionStage({
   clip,
@@ -44,7 +47,8 @@ export function PictureMotionStage({
   children?: ReactNode;
 } & Partial<Omit<StageProps, 'width' | 'height' | 'children'>>) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const k = Math.min(1, MAX_PREVIEW / Math.max(clip.width, clip.height));
+  const max = clip.heavy ? MAX_HEAVY_PREVIEW : MAX_PREVIEW;
+  const k = Math.min(1, max / Math.max(clip.width, clip.height));
   const draw = useCallback(
     (t: number) => {
       const ctx = canvas.current?.getContext('2d');

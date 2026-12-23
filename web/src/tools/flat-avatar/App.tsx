@@ -1,4 +1,5 @@
 /** 扁平風頭像：選零件組成一張圓框的大頭貼。規格：docs/refactor/specs/flat-avatar.md */
+
 import { BookmarkPlus, Dices, FlipHorizontal2, X } from 'lucide-react';
 import { type ReactNode, useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
@@ -10,6 +11,7 @@ import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PictureHandles } from '@/ui/PictureHandles';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { LoopThumb } from '@/ui/ThumbChoice';
 import { useToast } from '@/ui/Toast';
 import { avatarPicture } from './art';
@@ -628,7 +630,7 @@ function FrameTab() {
 const PERSON = '#person';
 const HAND = '#hand';
 export function App() {
-  const live = tool.use((d) => d);
+  const live = usePictureDoc(tool);
   const { now, style, kept } = useDeferredValue(live);
   const [picked, setPicked] = useState<string | null>(null);
   useAssetCleanup(tool, assets, imageIds);
@@ -692,6 +694,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="avatar"
       name={S.name}

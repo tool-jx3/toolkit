@@ -1,4 +1,5 @@
 /** 架空星座圖。規格：docs/refactor/specs/constellation.md */
+
 import { Dices } from 'lucide-react';
 import {
   type KeyboardEvent,
@@ -8,10 +9,12 @@ import {
   useRef,
   useState,
 } from 'react';
+import { polishFinish } from '@/core/polish';
 import { Button, Section, Segmented, Tabs, TextOutputPanel } from '@/ui';
 import { DocToolShell, PictureExport, PictureStage } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
 import { PickList, pickedIndex } from '@/ui/PickList';
+import { pictureSample, polishTab, usePictureDoc } from '@/ui/Polish';
 import { chartTop, mythText, skyPicture } from './art';
 import {
   type Constellation,
@@ -303,12 +306,15 @@ function Overlay({
 }
 
 export function App() {
-  const live = tool.use((d) => d);
+  const live = usePictureDoc(tool);
   const d = useDeferredValue(live);
   const [side, setSide] = useState<'full' | 'player'>('full');
   const [tab, setTab] = useState('sky');
   const [picked, setPicked] = useState<Picked>({ set: null, star: null });
   const picture = useMemo(() => skyPicture(d, side === 'player'), [d, side]);
+  const look = tool.use((v) => v.polish);
+  const finish = useMemo(() => polishFinish(look), [look]);
+  const sample = useMemo(() => pictureSample(picture), [picture]);
   const name = d.title.trim() || S.name;
   return (
     <DocToolShell
@@ -326,20 +332,21 @@ export function App() {
               label: '星座',
               content: <SetTab picked={picked} setPicked={setPicked} />,
             },
+            polishTab(tool, sample),
             {
               value: 'output',
               label: '匯出',
               content: (
                 <div className="flex min-w-0 flex-col gap-4">
                   <PictureExport
-                    current={{ name: side === 'player' ? `${name}-玩家版` : name, picture }}
+                    current={{ name: side === 'player' ? `${name}-玩家版` : name, picture, finish }}
                     bundle={{
                       label: '完整版和玩家版（ZIP）',
                       name,
                       build: () => ({
                         pictures: [
-                          { name, picture: skyPicture(tool.now(), false) },
-                          { name: `${name}-玩家版`, picture: skyPicture(tool.now(), true) },
+                          { name, picture: skyPicture(tool.now(), false), finish },
+                          { name: `${name}-玩家版`, picture: skyPicture(tool.now(), true), finish },
                         ],
                       }),
                     }}
@@ -362,7 +369,7 @@ export function App() {
               { value: 'player', label: '玩家版（只有星星）' },
             ]}
           />
-          <PictureStage picture={picture} label="星空預覽" testId="sky-canvas">
+          <PictureStage picture={picture} finish={finish} label="星空預覽" testId="sky-canvas">
             {tab === 'sets' && side === 'full' ? (
               <Overlay d={live} height={picture.height} picked={picked} setPicked={setPicked} />
             ) : null}

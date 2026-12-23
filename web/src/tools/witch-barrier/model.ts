@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -236,4 +237,6 @@ export function normalize(raw: unknown): BarrierDoc {
     front: normalizeLayer(wasFrame ? d : d.front, f.front),
   };
 }
-export const tool = createDocTool<BarrierDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<BarrierDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

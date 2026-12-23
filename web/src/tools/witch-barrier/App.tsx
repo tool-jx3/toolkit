@@ -1,4 +1,5 @@
 /** 魔女結界：剪紙拼貼的異空間，一格一格抖。規格：docs/refactor/specs/witch-barrier.md */
+
 import { Hand } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { downloadBlob, safeFileName, zipFiles } from '@/core/files';
@@ -13,6 +14,7 @@ import {
   PictureMotionStage,
   useClipPlayback,
 } from '@/ui/PictureMotion';
+import { clipSample, polishTab, usePictureDoc, usePolishedClip } from '@/ui/Polish';
 import { ThumbToggles } from '@/ui/ThumbToggles';
 import type { Playback } from '@/ui/usePlayback';
 import { ArrangeBar, ArrangeLayer } from './Arrange';
@@ -472,12 +474,17 @@ function OutputTab({ clip, playback }: { clip: PictureClip; playback: Playback }
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   const [arranging, setArranging] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
-  const clip = useMemo(() => barrierClip(d), [d]);
+  const raw = useMemo(() => barrierClip(d), [d]);
   /* 擺剪紙的時候停住不抖，框才對得準 */
   const still = useMemo(() => (arranging ? barrierClip(d, undefined, true) : null), [d, arranging]);
+  const clip = usePolishedClip(
+    raw,
+    tool.use((v) => v.polish),
+  );
+  const sample = useMemo(() => clipSample(raw), [raw]);
   const playback = useClipPlayback(clip);
   return (
     <DocToolShell
@@ -491,6 +498,7 @@ export function App() {
             { value: 'scene', label: '結界', content: <SceneTab /> },
             { value: 'pick', label: '元素', content: <PickTab /> },
             { value: 'detail', label: '細節', content: <DetailTab /> },
+            polishTab(tool, sample),
             {
               value: 'output',
               label: '匯出',

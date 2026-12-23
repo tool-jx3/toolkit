@@ -1,4 +1,5 @@
 /** 魔女檔案：一張一張的魔女介紹卡。規格：docs/refactor/specs/witch-file.md */
+
 import { Dices, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
@@ -8,6 +9,7 @@ import { Button, Field, IconButton, Section, TextOutputPanel } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { figurePicture, type WitchImage, witchPicture } from './art';
 import {
@@ -206,7 +208,7 @@ function toShadow(b: ImageBitmap, color: string): HTMLCanvasElement {
   return c;
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(
     assets,
@@ -239,6 +241,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="witch"
       name={S.name}

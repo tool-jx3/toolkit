@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -109,7 +110,9 @@ export function normalize(raw: unknown): OutfitDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<OutfitDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<OutfitDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 
 type Colors = Pick<OutfitLook, 'main' | 'sub' | 'base' | 'trim' | 'hairColor'>;
 const set = (main: string, sub: string, base: string, trim: string, hairColor: string): Colors => ({

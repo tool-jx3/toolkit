@@ -1,4 +1,5 @@
 /** 抉擇事件：有檢定的選項與分支。規格：docs/refactor/specs/event-choice.md */
+
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { Field, Section, Select, TextOutputPanel } from '@/ui';
@@ -7,6 +8,7 @@ import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { hostPicture, resultPicture, scenePicture } from './art';
 import { type EventConfig, mountEvent } from './engine';
 import { buildHtml, htmlFileName, libs, playConfig, playCss } from './exportHtml';
@@ -99,7 +101,7 @@ function ChoiceTab({
   pick: number;
   onPick: (id: string) => void;
 }) {
-  const d = tool.use((v) => v);
+  const d = usePictureDoc(tool);
   const scene = d.scenes[at]!;
   const { choices } = scene;
   const one = choices[pick];
@@ -256,7 +258,7 @@ function LookTab() {
 }
 
 export function App() {
-  const d: EventDoc = useDeferredValue(tool.use((v) => v));
+  const d: EventDoc = useDeferredValue(usePictureDoc(tool));
   const live = tool.use((v) => v.scenes);
   const [sceneId, setScene] = useState<string | null>(null);
   const [choiceId, setChoice] = useState<string | null>(null);
@@ -299,6 +301,7 @@ export function App() {
   const build = useCallback(() => buildHtml(tool.now(), bitmaps), [bitmaps]);
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="event"
       name={S.name}

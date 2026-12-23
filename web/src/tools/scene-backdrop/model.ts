@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import { asBool, asInt, asOneOf, asRecord, createDocTool } from '@/core/storage';
 import { SCENES, type SceneKind, type SceneTime, TIMES } from '@/core/vector/scenery';
 
@@ -58,4 +59,6 @@ export function normalize(raw: unknown): BackdropDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<BackdropDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<BackdropDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);

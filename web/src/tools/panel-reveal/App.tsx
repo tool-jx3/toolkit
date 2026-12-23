@@ -1,4 +1,5 @@
 /** 格子揭圖：把一張圖切成好幾塊蓋住，再一塊一塊打開。規格：docs/refactor/specs/panel-reveal.md */
+
 import { Dices } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
@@ -10,6 +11,7 @@ import { createDocFields } from '@/ui/docFields';
 import { PickList } from '@/ui/PickList';
 import { PictureHandles } from '@/ui/PictureHandles';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { type Art, keyPicture, linesPicture, openOrder, revealClip, stagePicture } from './art';
 import { CUTS, type Cut, type Panel } from './cuts';
 import { mountPanels } from './engine';
@@ -235,7 +237,7 @@ function LineLayer({ d }: { d: PanelDoc }) {
 }
 
 export function App() {
-  const d: PanelDoc = useDeferredValue(tool.use((v) => v));
+  const d: PanelDoc = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(assets, d.image ? [d.image.id] : []);
   const raw = d.image ? bitmaps.get(d.image.id) : undefined;
@@ -281,6 +283,7 @@ export function App() {
   const closed = list.map((_, i) => i).filter((i) => !d.opened.includes(i));
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="panel"
       name={S.name}

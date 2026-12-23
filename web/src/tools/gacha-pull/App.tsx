@@ -1,4 +1,5 @@
 /** 抽取演出：自訂抽取池的抽卡動畫與機率。規格：docs/refactor/specs/gacha-pull.md */
+
 import { Dices } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
@@ -8,6 +9,7 @@ import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { oddsPicture, pullClip, schedule, showPicture } from './art';
 import { type GachaConfig, mountGacha } from './engine';
 import { buildHtml, htmlFileName, libs, playConfig, playCss } from './exportHtml';
@@ -35,7 +37,7 @@ const tierOptions = (d: Pick<GachaDoc, 'tiers'>) =>
   TIERS.map((v) => ({ value: v, label: d.tiers[Number(v)]!.name || `第 ${Number(v) + 1} 級` }));
 
 function PoolTab() {
-  const d = tool.use((v) => v);
+  const d = usePictureDoc(tool);
   const [id, setId] = useState<string | null>(null);
   const { prizes } = d;
   const i = pickedIndex(prizes, id);
@@ -105,7 +107,7 @@ function PoolTab() {
   );
 }
 function RatesTab() {
-  const d = tool.use((v) => v);
+  const d = usePictureDoc(tool);
   const options = tierOptions(d);
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -202,7 +204,7 @@ function ShowTab() {
 }
 
 export function App() {
-  const d: GachaDoc = useDeferredValue(tool.use((v) => v));
+  const d: GachaDoc = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(
     assets,
@@ -235,6 +237,7 @@ export function App() {
   const target = d.prizes[goal];
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="gacha"
       name={S.name}
