@@ -61,7 +61,7 @@ export interface Mouth {
   /** 動物的嘴巴（隨機產生時人不用） */
   animal: boolean;
 }
-const ANIMAL_MOUTHS = 'ᴥﻌㅅᆺ';
+const ANIMAL_MOUTHS = 'ᴥﻌㅅᆺᜊᵜ';
 const mouths = (table: string, retro: boolean): Mouth[] =>
   table.split('|').map((row) => {
     const [text = '', keys = ''] = row.split(' ');
@@ -69,7 +69,9 @@ const mouths = (table: string, retro: boolean): Mouth[] =>
   });
 export const MOUTHS: readonly Mouth[] = [
   ...mouths(
-    'ᵕ hlsz|ᴗ hlsz|◡ hlg|⩊ hlg|ᗜ hw|﹏ csw|ᴖ ca|⌓ cw|˕ bz|- bza|_ baz|· bs|. bs|֊ sb|‿ hlg|³ ls|₃ lsz|ヮ hw|ᗢ hw|⌒ ca|~ sbg|ㅁ wc|o wz|О w|ᯅ ca|ʌ ac|‸ ac|﹃ zl|ᴥ hlbzca|ﻌ hlbzwc|ㅅ bhsc|ᆺ hbgw|x bs|ε ls|︿ ca|益 a|⌣ hs|﹀ hl|< a|ₒ wz|⤙ ca|Θ wa|︵ c|ᵌ hg|ʖ g',
+    'ᵕ hlsz|ᴗ hlsz|◡ hlg|⩊ hlg|ᗜ hw|﹏ csw|ᴖ ca|⌓ cw|˕ bz|- bza|_ baz|· bs|. bs|֊ sb|‿ hlg|³ ls|₃ lsz|ヮ hw|ᗢ hw|⌒ ca|~ sbg|ㅁ wc|o wz|О w|ᯅ ca|ʌ ac|‸ ac|﹃ zl|ᴥ hlbzca|ﻌ hlbzwc|ㅅ bhsc|ᆺ hbgw|x bs|ε ls|︿ ca|益 a|⌣ hs|﹀ hl|< a|ₒ wz|⤙ ca|Θ wa|︵ c|ᵌ hg|ʖ g|' +
+      'ᜊ hlsb|౿ bsg|v hlg|꒳ hlsz|ꈊ bwh|Ⱉ wca|꒫ scg|ᗝ hw|ㅂ hwa|⌂ bw|⏠ cab|▾ hb|з lsz|⍢ whb|' +
+      'ᗨ hlg|ᗣ wca|ꇴ hwl|᎑ hsbz|ᗩ wca|▿ hls|◠ cab|∩ cab|⩌ hl|∪ hlz|ᨓ csw|⌄ hlsg|ᐞ bsz|⌔ bsz|ᗕ gah|ᵜ hsb',
     false,
   ),
   ...mouths(
@@ -398,6 +400,7 @@ export const MOOD_DECOS: Record<Mood, readonly string[]> = {
 /* ---------- 種類 ---------- */
 export const GENRES = [
   'plain',
+  'bare',
   'tiny',
   'soft',
   'sweet',
@@ -420,7 +423,7 @@ export interface GenreRule {
   /** 只用這幾組眼睛 */
   eyes: readonly EyeGroup[];
   mouths?: readonly string[];
-  retro?: boolean;
+  retro?: true | 'both';
   /** 可以用動物的嘴巴 */
   animal?: boolean;
   poses: readonly PoseGroup[];
@@ -432,6 +435,16 @@ export interface GenreRule {
 const NEW_EYES: readonly EyeGroup[] = ['dot', 'smile', 'tear', 'mad', 'odd'];
 export const GENRE_RULES: Record<Genre, GenreRule> = {
   plain: { shells: ['('], eyes: NEW_EYES, poses: ['hand', 'move'], still: 0.6, deco: 0.2 },
+  /* 沒有輪廓，只有眼睛和嘴巴（°꒳°） */
+  bare: {
+    shells: [''],
+    retro: 'both',
+    animal: true,
+    eyes: NEW_EYES,
+    poses: ['hand'],
+    still: 1,
+    deco: 0,
+  },
   tiny: {
     shells: ['₍', '꒰'],
     cheeks: ['', '˶', '｡'],
@@ -534,3 +547,22 @@ export const GENRE_RULES: Record<Genre, GenreRule> = {
     deco: 0.15,
   },
 };
+/** 「只有五官」可以整批用同一雙眼睛，只換嘴巴（左眼 右眼，都在 `EYES` 裡） */
+export const SAME_EYES = [
+  '° °',
+  '˙ ˙',
+  '• •',
+  '^ ^',
+  'ᵔ ᵔ',
+  '˘ ˘',
+  '˃ ˂',
+  'T T',
+  'ㅠ ㅠ',
+  '•̀ •́',
+  '◕ ◕',
+  '★ ★',
+  '♡ ♡',
+] as const;
+/** 沒有輪廓時特別好看的嘴巴：排在前面 */
+export const BARE_BEST = 'ᜊ౿ᴥv꒳ꈊ⌓Ⱉ꒫⩊ᗝヮεoᆺㅂω⌂ᴖ□⏠▾з⍢ᵕᴗ◡▽∀ㅅᗜᗢᗨꇴ᎑';
+export type SameEyes = (typeof SAME_EYES)[number];
