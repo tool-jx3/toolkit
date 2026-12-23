@@ -212,7 +212,10 @@ export const TOOL_DOCS = {
     legacy: '`83fd605`',
   },
   'loading-maker': {
-    readme: '把角色動畫、讀取條與上下文字合成一張畫布，輸出為 APNG／WebP／GIF',
+    readme:
+      '把角色動畫、讀取條與上下文字合成一張畫布，輸出為 APNG／WebP／GIF；讀取動畫可以選 96 種載入圖示（骰子、魔法陣、圓環、圓點、骨架畫面等），也能只留圖示做成透明小圖',
+    attribution:
+      '[sotsotssi/loading-maker](https://github.com/sotsotssi/loading-maker)（未授權）；載入圖示與文字動態參考 [n3r4zzurr0/svg-spinners](https://github.com/n3r4zzurr0/svg-spinners)、[GriffinJohnston/ldrs](https://github.com/GriffinJohnston/ldrs)、[ConnorAtherton/loaders.css](https://github.com/ConnorAtherton/loaders.css)、[tobiasahlin/SpinKit](https://github.com/tobiasahlin/SpinKit)、[davidhu2000/react-spinners](https://github.com/davidhu2000/react-spinners)、[lukehaas/css-loaders](https://github.com/lukehaas/css-loaders)、[SamHerbert/SVG-Loaders](https://github.com/SamHerbert/SVG-Loaders)、[flohoeller/affectui](https://github.com/flohoeller/affectui)、[dvtng/react-loading-skeleton](https://github.com/dvtng/react-loading-skeleton)（都是 MIT）',
     legacy: '`83fd605`',
   },
   'bg-motion': {

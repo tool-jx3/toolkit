@@ -6,6 +6,7 @@
  * - 上傳角色：三格 100／200／300 ms 的 APNG、自然排序的連續圖、錯誤；改回內建（F13～F18、F32～F34）。
  * - 跟著進度條、拖曳與吸附（F36～F42、F150、F151）；時間表、漸層色標、底形清單、對齊整圈長度（F70、F74、F116、F133、F134）。
  * - 本機字型（F135）；不透明背景時結尾連背景一起消失（3.3）。
+ * - 載入圖示：分類、縮圖、播放次數、反方向、多色、只留圖示的透明小圖匯出（F168～F175）；文字動態（F176）。
  * - 專案檔（存成 JSON／ZIP、開啟、錯誤）、新專案（F01～F04）；390 寬沒有橫向捲動；1280／390 視覺基準圖。
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -362,6 +363,132 @@ test('循環動畫的匯出：循環型取樣不含終點；對齊整圈長度',
   await expect(status(page)).toHaveText('所有處理都在你的瀏覽器裡完成，圖片與字型不會上傳。', {
     timeout: 9000,
   });
+  expect(errors).toEqual([]);
+});
+
+test('載入圖示：分類與縮圖、整數次播放、反方向、多色', async ({ page }) => {
+  const errors = await open(page);
+  await page.getByRole('tab', { name: '讀取動畫' }).click();
+  await page.getByRole('radio', { name: '載入圖示' }).click();
+  await expect(page.getByTestId('breakdown')).toHaveText('總長 3 秒 · 二十面骰播 2 次 · 無縫');
+  await expect(page.getByRole('radio', { name: '二十面骰' })).toBeChecked();
+  await page.getByRole('radio', { name: '翻書' }).click();
+  expect((await hook<{ icon: { style: string } }>(page, '(lm) => lm.settings()')).icon.style).toBe(
+    'trpg-book',
+  );
+  /* 換分類只換清單，選了才換圖示 */
+  await page.getByRole('combobox', { name: '分類' }).click();
+  await page.getByRole('option', { name: /^骨架畫面/ }).click();
+  await expect(page.getByRole('radio', { name: '翻書' })).toHaveCount(0);
+  await expect(page.getByTestId('breakdown')).toContainText('翻書');
+
+  /* 只看圖示：角色全透明、關掉文字與光暈 */
+  await set(page, 'character.opacity', 0);
+  await set(page, 'text.top.enabled', false);
+  await set(page, 'text.bottom.enabled', false);
+  await set(page, 'loader.glow', false);
+  await set(page, 'icon.style', 'ring-quarter');
+  await set(page, 'icon.size', 100);
+  const same = (a: number, b: number) =>
+    hook<number>(
+      page,
+      `(lm, a) => {
+        const p = lm.render(a[0]).data, q = lm.render(a[1]).data;
+        let n = 0;
+        for (let i = 3; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) > 24) n++;
+        return n;
+      }`,
+      [a, b],
+    );
+  /* 一輪的頭尾接得起來，中間會動 */
+  expect(await same(0, 3)).toBe(0);
+  expect(await same(0, 0.4)).toBeGreaterThan(50);
+  /* 不透明處的外接框在大小（置中 100 px）裡 */
+  const box = (await stats(page, 0.4)).box as number[];
+  expect(box[0]).toBeGreaterThanOrEqual(268);
+  expect(box[2]).toBeLessThanOrEqual(372);
+  /* 播放速度：次數變多，一樣無縫 */
+  const plays = async () =>
+    Number(/播 (\d+) 次/.exec((await page.getByTestId('breakdown').textContent()) ?? '')?.[1]);
+  const before = await plays();
+  await set(page, 'icon.speed', 2);
+  await expect.poll(plays).toBeGreaterThan(before);
+  expect(await same(0, 3)).toBe(0);
+  /* 反方向：t 秒的畫面＝正方向時「總長 − t」秒的畫面 */
+  await set(page, 'icon.speed', 1);
+  const forward = await stats(page, 2.6);
+  await page.getByRole('switch', { name: '反方向播放' }).click();
+  const backward = await stats(page, 0.4);
+  expect(backward.box).toEqual(forward.box);
+  /* 多色：出現色標編輯器，畫面的顏色變多 */
+  const hues = () =>
+    hook<number>(
+      page,
+      `(lm) => {
+        const d = lm.render(0.4).data, set = new Set();
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 250) set.add((d[i] >> 5) + ',' + (d[i + 1] >> 5) + ',' + (d[i + 2] >> 5));
+        return set.size;
+      }`,
+    );
+  await set(page, 'icon.style', 'dots-chase');
+  const mono = await hues();
+  await page.getByRole('switch', { name: '多色' }).click();
+  await expect(page.getByRole('button', { name: '新增色標' })).toBeVisible();
+  expect(await hues()).toBeGreaterThan(mono);
+  expect(errors).toEqual([]);
+});
+
+test('只留圖示：256 × 256 的透明小圖，匯出無縫的 APNG，可以復原', async ({ page }) => {
+  const errors = await open(page);
+  await page.getByRole('tab', { name: '讀取動畫' }).click();
+  await page.getByRole('radio', { name: '載入圖示' }).click();
+  await page.getByRole('radio', { name: '魔法陣' }).click();
+  await page.getByRole('button', { name: '只留圖示' }).click();
+  await expect(page.getByText('256 × 256px')).toBeVisible();
+  await expect(status(page)).toContainText('復原');
+  for (const t of [0, 0.7, 1.9]) {
+    const { box } = await stats(page, t);
+    const [x0, y0, x1, y1] = box as number[];
+    /* 連光暈都在畫布裡，而且夠大 */
+    expect(Math.min(x0, y0)).toBeGreaterThan(0);
+    expect(Math.max(x1, y1)).toBeLessThan(255);
+    expect(x1 - x0).toBeGreaterThan(150);
+  }
+  const apng = await exportAs(page, 'APNG');
+  const info = parseApng(new Uint8Array(apng.bytes));
+  expect([info.ihdr.width, info.ihdr.height]).toEqual([256, 256]);
+  expect(info.frames.length).toBeGreaterThan(20);
+  expect(info.numPlays).toBe(0);
+  await page.getByRole('button', { name: '復原' }).click();
+  await expect(page.getByText('640 × 360px')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('文字動態：四種都會動，「無」時不動', async ({ page }) => {
+  const errors = await open(page);
+  await page.getByRole('tab', { name: '讀取動畫' }).click();
+  await page.getByRole('radio', { name: '隱藏' }).click();
+  await set(page, 'character.opacity', 0);
+  await set(page, 'text.bottom.enabled', false);
+  await page.getByRole('tab', { name: '文字' }).click();
+  const diff = (a: number, b: number) =>
+    hook<number>(
+      page,
+      `(lm, a) => {
+        const p = lm.render(a[0]).data, q = lm.render(a[1]).data;
+        let n = 0;
+        for (let i = 0; i < p.length; i++) if (Math.abs(p[i] - q[i]) > 24) n++;
+        return n;
+      }`,
+      [a, b],
+    );
+  expect(await diff(0.2, 1.1)).toBe(0);
+  for (const name of ['流光', '波浪', '刪節號', '呼吸']) {
+    await page.getByRole('combobox', { name: '動態' }).first().click();
+    await page.getByRole('option', { name }).click();
+    const moves = Math.max(await diff(0.2, 0.7), await diff(0.2, 1.1), await diff(0.2, 1.6));
+    expect(moves, name).toBeGreaterThan(20);
+  }
   expect(errors).toEqual([]);
 });
 
@@ -724,7 +851,7 @@ test.describe('版面', () => {
       await noHorizontalScroll(page);
     }
     await page.getByRole('tab', { name: '讀取動畫' }).click();
-    for (const type of ['循環動畫', '換圖列', '進度條']) {
+    for (const type of ['循環動畫', '載入圖示', '換圖列', '進度條']) {
       await page.getByRole('radio', { name: type }).click();
       await noHorizontalScroll(page);
     }
