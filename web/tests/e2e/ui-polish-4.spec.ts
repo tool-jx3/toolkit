@@ -16,11 +16,11 @@ const url = (id: string) => `/${outputDir(getTool(id) ?? { id, status: 'next' })
 
 const C = {
   dark: {
-    accent: 'rgb(183, 156, 224)',
+    accent: 'rgb(140, 184, 234)',
     success: 'rgb(127, 207, 154)',
-    muted: 'rgb(171, 165, 157)',
+    muted: 'rgb(163, 172, 184)',
   },
-  light: { accent: 'rgb(106, 76, 156)', success: 'rgb(29, 115, 64)', muted: 'rgb(91, 87, 81)' },
+  light: { accent: 'rgb(29, 87, 150)', success: 'rgb(27, 109, 61)', muted: 'rgb(82, 91, 102)' },
 } as const;
 
 /** 每一頁的錯誤；Google Fonts 改成空樣式（離線也能跑） */

@@ -45,6 +45,15 @@ export const EXTERNAL: readonly HomeEntry[] = [
     group: null,
     kind: 'external',
   },
+  {
+    id: 'pixel-grove',
+    name: '像素動畫素材庫',
+    summary:
+      'Pixel Grove：四千種會動的像素圖，人物、魔物、道具、場景都有，每一種有五種畫風，可以存成透明的 PNG、GIF、SVG 或精靈圖；CC0，可以商用；日文與英文介面。',
+    href: 'https://goemon-labs.github.io/pixel-grove/',
+    group: null,
+    kind: 'external',
+  },
 ];
 
 /**

@@ -149,7 +149,7 @@ export function PartPicker({
                   </span>
                   <span className="flex w-full min-w-0 items-center justify-center gap-1 text-xs text-fg">
                     {o.custom ? (
-                      <span className="shrink-0 rounded-sm bg-surface-3 px-1 text-[10px] text-muted">
+                      <span className="shrink-0 rounded-sm bg-surface-3 px-1 text-[11px] text-muted">
                         自訂
                       </span>
                     ) : null}
