@@ -122,6 +122,7 @@ const CASES: Case[] = [
   { id: 'item-card', label: '名字', canvas: 'item-canvas' },
   { id: 'divination', label: '問什麼', canvas: 'fate-canvas' },
   { id: 'time-poll', label: '標題', canvas: 'poll-canvas' },
+  { id: 'flat-avatar', label: '名字', canvas: 'avatar-canvas' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
