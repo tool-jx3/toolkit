@@ -191,4 +191,5 @@
 - 2026-12-23：完成——sakuga-fx 加手繪火焰轉場 6 種（使用者貼了 [RTFX animation 的貼文](https://x.com/rtfxanimation/status/2135401224522674247)；付費商品，沒有用到它的檔案，形狀與上色都自己寫）。這次沒有做上游檢查。
 - 2026-12-23：完成——sakuga-fx 補原作的兩個操作：在畫面上直接縮放與旋轉、疊加時每一層分開匯出（對照 koukaniFX 當天的最新版，使用者同意）。洋蔥皮、After Effects 指令稿、文字設定碼仍然不做。
 - 2026-12-23：完成——collage-set（拼貼場景組；使用者貼了 [MooN](https://x.com/0PENtheMooN/status/2135689389368057946) 與 [0hae_design](https://x.com/0hae_design/status/2135555999691862221) 的場景組貼文，問能不能用網頁做出這一類的所有元素）。沒有做的：直接連到 CCFOLIA 的房間（用房間 ZIP 匯入）、把元素存成 PSD（用分開的透明 PNG）。
+- 2026-12-23：完成——crayon-art（蠟筆插圖；使用者貼了 [てまりまろ 的插圖](https://x.com/temariame14/status/2135503152338059441) 說喜歡這種風格）。作者禁止使用、加工、轉載與 AI 學習，只參考蠟筆線與水彩的畫法，零件全部自己畫。和 chibi-sticker 分開：那個是粗線平塗的表情貼圖組。這次沒有做上游檢查。
 - 2026-12-23：完成——第二次搜尋的 12 項（使用者「都做」）：十個新工具 bgm-maker、hand-writing、stained-glass、graffiti-wall、glyph-anime、chara-theater、hand-prop、log-theater、mini-room、voxel-walker，辰宇落雁體改名「複寫手寫體」收進本站字型，SpritePilot 放進「其他網站」。TODO 裡更早的「視覺小說風的日誌回放」一列也由 log-theater 完成而刪掉；那一列提過、這次沒有做的：一張立繪分成 2／4 格表情、自己指定畫面像素。這次沒有做上游檢查。

@@ -179,6 +179,7 @@ const CASES: Case[] = [
   { id: 'motion-layers', tab: '圖層', label: '寫什麼' },
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
   { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
+  { id: 'crayon-art', tab: '背景', label: '檔名', canvas: 'crayon-canvas', noSvg: true },
   /* 第二次搜尋找到的一批 */
   { id: 'bgm-maker', tab: '匯出', label: '檔名' },
   { id: 'hand-writing', tab: '寫字', label: '要寫的字' },
@@ -408,6 +409,7 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['skill-chain', 2],
   ['magic-school', 7],
   ['cute-frame', 6],
+  ['crayon-art', 1],
 ];
 for (const [i, [id, least, before]] of BUNDLES.entries())
   test(`${id}：整組打包成 ZIP（${i + 1}）`, async ({ page }) => {

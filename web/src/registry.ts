@@ -1860,6 +1860,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'crayon-art',
+    name: '蠟筆插圖',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'てまりまろ／聖誕倒數插圖',
+      url: 'https://x.com/temariame14/status/2135503152338059441',
+    },
+  },
+  {
     id: 'bgm-maker',
     name: '配樂產生器',
     group: 'G8',
