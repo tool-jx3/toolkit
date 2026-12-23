@@ -1,7 +1,7 @@
 /**
  * 字型：設定裡的字型參照 → 畫布用的字型字串（含自動替代）、要先載入的字型清單。
  */
-import { ensureFont, findGoogleFont } from '@/core/fonts';
+import { ensureFont, findGoogleFont, findSiteFont } from '@/core/fonts';
 import { type BundledFontId, loadBundledFont } from '@/core/fonts/bundled';
 import {
   canvasFont,
@@ -60,9 +60,9 @@ export function fontMeta(ref: FontRef | null | undefined): FontMeta {
   if (r.source === 'upload')
     return {
       family: r.family,
-      weights: [400, 700],
+      weights: findSiteFont(r.family) ? [400] : [400, 700],
       styleClass: 'sans',
-      latinOnly: false,
+      latinOnly: !!findSiteFont(r.family)?.latinOnly,
       google: false,
     };
   return {
