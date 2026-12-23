@@ -1,5 +1,5 @@
 /** Q 版貼圖：一個角色、一整組粗線 Q 版表情貼圖。規格：docs/refactor/specs/chibi-sticker.md */
-import { ArrowLeft, ArrowRight, Copy, Dices, FlipHorizontal2, Package, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Copy, FlipHorizontal2, Package, Trash2 } from 'lucide-react';
 import {
   type ReactNode,
   useCallback,
@@ -9,20 +9,22 @@ import {
   useRef,
   useState,
 } from 'react';
+import { ROUND_FONT } from '@/core/chibi/caption';
+import { makeProp, uid } from '@/core/chibi/character';
+import { MOTIONS } from '@/core/chibi/motion';
+import * as N from '@/core/chibi/names';
+import type * as P from '@/core/chibi/parts';
 import { downloadBlob, safeFileName } from '@/core/files';
-import { mix } from '@/core/vector/kit';
-import { Button, Field, FieldRow, Section, ThumbChoice } from '@/ui';
+import { Button, Field, FieldRow, Section } from '@/ui';
+import { createChibiFields, nameOptions, THUMB_GRID, ThumbButton } from '@/ui/ChibiFields';
 import { createDocFields } from '@/ui/docFields';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PictureHandles } from '@/ui/PictureHandles';
 import { PictureToolShell } from '@/ui/PictureToolShell';
-import { LoopThumb } from '@/ui/ThumbChoice';
 import { useToast } from '@/ui/Toast';
 import { usePictureFonts } from '@/ui/usePictureFonts';
-import { cardClip, cardPicture, ROUND_FONT, sheetPicture, signSpot } from './art';
+import { cardClip, cardPicture, sheetPicture, signSpot } from './art';
 import {
-  CAPTION_STYLES,
-  type Caption,
   type Card,
   type ChibiDoc,
   FRAMES,
@@ -30,235 +32,48 @@ import {
   type FrameId,
   MAX_CARDS,
   MAX_PROPS,
-  MOTIONS,
   makeCard,
-  makeProp,
-  type Prop,
-  ROLLS,
-  rollCharacter,
   SCENES,
   SIZE,
   type Style,
-  sampleCharacter,
   tool,
-  uid,
 } from './model';
 import { cardNames, discordPack } from './pack';
-import * as P from './parts';
-import { CHARACTERS, PALETTES, TEMPLATES } from './presets';
-import { PROP_COLOR } from './props';
+import { TEMPLATES } from './presets';
 import * as L from './strings';
-import {
-  drawCard,
-  drawMood,
-  drawPart,
-  drawProp,
-  drawTemplate,
-  parseThumb,
-  THUMB,
-  thumbKey,
-} from './thumbs';
+import { drawCard, drawTemplate } from './thumbs';
 
 const { S } = L;
 const F = createDocFields(tool);
-const opts = <V extends string>(list: readonly V[], names: Record<V, string>) =>
-  list.map((value) => ({ value, label: names[value] }));
-const SAMPLES = CHARACTERS.map((_, i) => sampleCharacter(i));
+const C = createChibiFields(tool, { line: (d) => d.style.line, testId: 'chibi' });
+const opts = nameOptions;
 const plainCard = makeCard(
   { name: '', mood: {}, frame: 'close', at: { zoom: 78, y: 350 } },
   'plain',
 );
-const wholeCard = makeCard({ name: '', mood: {}, frame: 'full' }, 'whole');
-const GRID = 'm-0 grid list-none grid-cols-[repeat(auto-fill,minmax(84px,1fr))] gap-2 p-0';
 
-/** 一格一張縮圖的按鈕 */
-function Pic({
-  label,
-  draw,
-  onClick,
-  pressed,
-}: {
-  label: string;
-  draw: (ctx: CanvasRenderingContext2D) => void;
-  onClick: () => void;
-  pressed?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={pressed}
-      className={`focus-visible:focus-ring flex w-full min-w-0 cursor-pointer flex-col gap-1 rounded-md border p-1.5 text-center hover:border-accent ${
-        pressed ? 'border-accent bg-accent-soft' : 'border-border bg-surface-2'
-      }`}
-    >
-      <span className="block aspect-square w-full">
-        <LoopThumb width={THUMB} height={THUMB} draw={draw} playing={false} />
-      </span>
-      <span className="w-full truncate text-xs text-fg">{label}</span>
-    </button>
-  );
-}
-
-/* ---------- 角色的零件 ---------- */
-const PART: Record<P.PartKey, { title: string; names: Record<string, string> }> = {
-  face: { title: '臉型', names: L.FACE },
-  ear: { title: '耳朵', names: L.EAR },
-  shape: { title: '眼睛的形狀', names: L.SHAPE },
-  iris: { title: '眼珠', names: L.IRIS },
-  lash: { title: '睫毛', names: L.LASH },
-  bangs: { title: '瀏海', names: L.BANG },
-  side: { title: '兩側的頭髮', names: L.SIDE },
-  backHair: { title: '後面的頭髮', names: L.BACK },
-  top: { title: '呆毛', names: L.TOP },
-  shine: { title: '頭髮的亮光', names: L.SHINE },
-  hat: { title: '帽子', names: L.HAT },
-  horn: { title: '耳朵與角', names: L.HORN },
-  gear: { title: '頭飾', names: L.GEAR },
-  glasses: { title: '眼鏡與面罩', names: L.GLASSES },
-  clothes: { title: '衣服', names: L.CLOTHES },
-  neck: { title: '脖子上', names: L.NECK },
-  behind: { title: '背後', names: L.BEHIND },
-};
-function Part({ k, closed }: { k: P.PartKey; closed?: boolean }) {
-  const key = useDeferredValue(tool.use((d) => thumbKey(d, k)));
-  const a = useMemo(() => parseThumb(key), [key]);
-  const value = tool.use((d) => d.look[k]) as string;
-  const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, v: string) => drawPart(ctx, a, k, v),
-    [a, k],
-  );
-  const { title, names } = PART[k];
-  return (
-    <Section
-      title={title}
-      persistKey={`chibi-sticker:${k}`}
-      defaultOpen={!closed}
-      summary={names[value]}
-    >
-      <ThumbChoice
-        aria-label={title}
-        value={value}
-        onValueChange={(v) =>
-          tool.edit((d) => {
-            (d.look as unknown as Record<string, string>)[k] = v;
-          })
-        }
-        draw={draw}
-        thumbWidth={THUMB}
-        thumbHeight={THUMB}
-        minItemWidth={74}
-        options={(P.LISTS[k] as readonly string[]).map((v) => ({ value: v, label: names[v]! }))}
+/* ---------- 角色 ---------- */
+const CharacterTab = () => (
+  <div className="flex min-w-0 flex-col gap-4">
+    <C.Roll>
+      <F.Text
+        label="角色的名字"
+        hint="存檔時的檔名，不會出現在圖上。"
+        maxLength={40}
+        {...F.on('name')}
       />
-    </Section>
-  );
-}
-
-function CharacterTab() {
-  const style = useDeferredValue(tool.use((d) => d.style));
-  const details = tool.use((d) => d.look.details);
-  const plain = useMemo(() => ({ ...style, scene: 'none' as const }), [style]);
-  const draws = useMemo(
-    () => SAMPLES.map((c) => (ctx: CanvasRenderingContext2D) => drawCard(ctx, c, plainCard, plain)),
-    [plain],
-  );
-  return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <Section title="抽一個" persistKey="chibi-sticker:roll">
-        <div className="grid grid-cols-2 gap-2">
-          {ROLLS.map((what) => (
-            <div key={what} className={what === 'all' ? 'col-span-2 grid' : 'grid'}>
-              <Button
-                variant={what === 'all' ? 'primary' : undefined}
-                icon={what === 'all' ? <Dices /> : undefined}
-                data-testid={`chibi-roll-${what}`}
-                onClick={() =>
-                  tool.edit((d) => {
-                    const next = rollCharacter(Math.floor(Math.random() * 1e9), tool.now(), what);
-                    Object.assign(d, next);
-                  })
-                }
-              >
-                {L.ROLL[what]}
-              </Button>
-            </div>
-          ))}
-        </div>
-        <F.Text
-          label="角色的名字"
-          hint="存檔時的檔名，不會出現在圖上。"
-          maxLength={40}
-          {...F.on('name')}
-        />
-      </Section>
-      <Section title="範例角色" persistKey="chibi-sticker:samples">
-        <ul className={GRID}>
-          {SAMPLES.map((c, i) => (
-            <li key={c.name} className="min-w-0">
-              <Pic
-                label={c.name}
-                draw={draws[i]!}
-                onClick={() => tool.edit((d) => void Object.assign(d, structuredClone(c)))}
-              />
-            </li>
-          ))}
-        </ul>
-      </Section>
-      <Part k="shape" />
-      <Part k="iris" />
-      <Part k="lash" closed />
-      <Part k="face" closed />
-      <Part k="ear" closed />
-      <Section title="臉上的特徵" persistKey="chibi-sticker:details">
-        <Toggles
-          list={P.DETAILS}
-          names={L.DETAIL}
-          values={details}
-          onChange={(v) =>
-            tool.edit((d) => {
-              d.look.details = v;
-            })
-          }
-        />
-      </Section>
-    </div>
-  );
-}
-function Toggles<V extends string>({
-  list,
-  names,
-  values,
-  onChange,
-}: {
-  list: readonly V[];
-  names: Record<V, string>;
-  values: readonly V[];
-  onChange: (v: V[]) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {list.map((v) => (
-        <Button
-          key={v}
-          size="sm"
-          pressed={values.includes(v)}
-          onClick={() =>
-            onChange(list.filter((x) => (x === v ? !values.includes(x) : values.includes(x))))
-          }
-        >
-          {names[v]}
-        </Button>
-      ))}
-    </div>
-  );
-}
+    </C.Roll>
+    <C.Samples />
+    <C.Part k="shape" />
+    <C.Part k="iris" />
+    <C.Part k="lash" closed />
+    <C.Part k="face" closed />
+    <C.Part k="ear" closed />
+    <C.Details />
+  </div>
+);
 
 /* ---------- 顏色與畫風 ---------- */
-const COLOR_GROUPS: readonly { title: string; ids: readonly P.ColorId[] }[] = [
-  { title: '頭髮與臉', ids: ['hair', 'shade', 'skin', 'blush', 'mouth', 'line'] },
-  { title: '眼睛', ids: ['eye', 'eye2', 'eyeR', 'eyeR2'] },
-  { title: '穿戴的顏色', ids: ['cloth', 'cloth2', 'cloth3', 'hat', 'hat2', 'accent'] },
-];
 const onStyle = <K extends keyof Style>(k: K) => ({
   get: (d: ChibiDoc) => d.style[k],
   set: (d: ChibiDoc, v: Style[K]) => {
@@ -266,78 +81,12 @@ const onStyle = <K extends keyof Style>(k: K) => ({
   },
 });
 function ColorTab() {
-  const look = useDeferredValue(tool.use((d) => d.look));
-  const colors = tool.use((d) => d.colors);
-  const style = useDeferredValue(tool.use((d) => d.style));
   const scene = tool.use((d) => d.style.scene);
   const sheetBack = tool.use((d) => d.style.sheetBack);
-  const ids = Object.keys(PALETTES) as (keyof typeof PALETTES)[];
-  const current = ids.find((id) => P.COLORS.every((k) => PALETTES[id].colors[k] === colors[k]));
-  const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, id: string) =>
-      drawCard(ctx, { look, colors: PALETTES[id as keyof typeof PALETTES].colors }, wholeCard, {
-        ...style,
-        scene: 'none',
-      }),
-    [look, style],
-  );
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <Section title="整組配色" persistKey="chibi-sticker:palette">
-        <ThumbChoice
-          aria-label="整組配色"
-          value={current ?? ''}
-          onValueChange={(id) =>
-            tool.edit((d) => {
-              d.colors = { ...PALETTES[id as keyof typeof PALETTES].colors };
-            })
-          }
-          draw={draw}
-          thumbWidth={THUMB}
-          thumbHeight={THUMB}
-          minItemWidth={74}
-          options={ids.map((id) => ({ value: id as string, label: PALETTES[id].name }))}
-        />
-      </Section>
-      {COLOR_GROUPS.map((g) => (
-        <Section key={g.title} title={g.title} persistKey={`chibi-sticker:color-${g.ids[0]}`}>
-          <FieldRow columns={2}>
-            {g.ids.map((k) => (
-              <F.Color
-                key={k}
-                label={L.COLOR[k]}
-                get={(d) => d.colors[k]}
-                set={(d, v) => {
-                  d.colors[k] = v;
-                }}
-              />
-            ))}
-          </FieldRow>
-          {g.ids[0] === 'hair' && (
-            <Button
-              onClick={() =>
-                tool.edit((d) => {
-                  d.colors.shade = mix(d.colors.hair, '#2c2350', 0.32);
-                })
-              }
-            >
-              影子照頭髮的顏色調
-            </Button>
-          )}
-          {g.ids[0] === 'eye' && (
-            <Button
-              onClick={() =>
-                tool.edit((d) => {
-                  d.colors.eyeR = d.colors.eye;
-                  d.colors.eyeR2 = d.colors.eye2;
-                })
-              }
-            >
-              右眼和左眼一樣
-            </Button>
-          )}
-        </Section>
-      ))}
+      <C.Palettes />
+      <C.ColorGroups />
       <Section title="線條與白邊" persistKey="chibi-sticker:line">
         <F.Slide label="輪廓線粗細" min={6} max={28} {...onStyle('line')} />
         <F.Slide
@@ -376,10 +125,7 @@ function ColorTab() {
 
 /* ---------- 整組 ---------- */
 function SetTab({ i, setId }: { i: number; setId: (id: string) => void }) {
-  const key = useDeferredValue(
-    tool.use((d) => JSON.stringify({ look: d.look, colors: d.colors, line: d.style.line })),
-  );
-  const a = useMemo(() => parseThumb(key), [key]);
+  const a = C.useBase();
   const count = tool.use((d) => d.cards.length);
   const names = tool.use((d) => d.cards.map((c) => c.name).join('\n'));
   const toast = useToast();
@@ -451,10 +197,10 @@ function SetTab({ i, setId }: { i: number; setId: (id: string) => void }) {
         >
           還沒有的全部加進來
         </Button>
-        <ul className={GRID} data-testid="chibi-templates">
+        <ul className={THUMB_GRID} data-testid="chibi-templates">
           {TEMPLATES.map((t, n) => (
             <li key={t.name} className="min-w-0">
-              <Pic label={t.name} draw={draws[n]!} onClick={() => add(makeCard(t))} />
+              <ThumbButton label={t.name} draw={draws[n]!} onClick={() => add(makeCard(t))} />
             </li>
           ))}
         </ul>
@@ -464,166 +210,7 @@ function SetTab({ i, setId }: { i: number; setId: (id: string) => void }) {
 }
 
 /* ---------- 表情 ---------- */
-type MoodKey = 'mouth' | 'brow' | 'blush';
-function MoodPart({
-  i,
-  k,
-  title,
-  list,
-  names,
-  closed,
-}: {
-  i: number;
-  k: MoodKey;
-  title: string;
-  list: readonly string[];
-  names: Record<string, string>;
-  closed?: boolean;
-}) {
-  const key = useDeferredValue(
-    tool.use((d) =>
-      JSON.stringify({
-        look: d.look,
-        colors: d.colors,
-        line: d.style.line,
-        mood: { ...d.cards[i]?.mood, [k]: undefined },
-      }),
-    ),
-  );
-  const a = useMemo(
-    () => JSON.parse(key) as ReturnType<typeof parseThumb> & { mood: P.Mood },
-    [key],
-  );
-  const value = tool.use((d) => d.cards[i]?.mood[k] ?? '') as string;
-  const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, v: string) => drawMood(ctx, a, { ...a.mood, [k]: v } as P.Mood),
-    [a, k],
-  );
-  return (
-    <Section
-      title={title}
-      persistKey={`chibi-sticker:${k}`}
-      defaultOpen={!closed}
-      summary={names[value]}
-    >
-      <ThumbChoice
-        aria-label={title}
-        value={value}
-        onValueChange={(v) =>
-          tool.edit((d) => {
-            const m = d.cards[i]?.mood as unknown as Record<string, string> | undefined;
-            if (m) m[k] = v;
-          })
-        }
-        draw={draw}
-        thumbWidth={THUMB}
-        thumbHeight={THUMB}
-        minItemWidth={74}
-        options={list.map((v) => ({ value: v, label: names[v]! }))}
-      />
-    </Section>
-  );
-}
-function EyesPart({ i }: { i: number }) {
-  const key = useDeferredValue(
-    tool.use((d) =>
-      JSON.stringify({
-        look: d.look,
-        colors: d.colors,
-        line: d.style.line,
-        mood: { ...d.cards[i]?.mood, eyeL: undefined, eyeR: undefined },
-      }),
-    ),
-  );
-  const a = useMemo(
-    () => JSON.parse(key) as ReturnType<typeof parseThumb> & { mood: P.Mood },
-    [key],
-  );
-  const mood = tool.use((d) => d.cards[i]?.mood);
-  const both = mood && mood.eyeL === mood.eyeR ? mood.eyeL : '';
-  const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, v: string) =>
-      drawMood(ctx, a, { ...a.mood, eyeL: v, eyeR: v } as P.Mood),
-    [a],
-  );
-  const side = (k: 'eyeL' | 'eyeR') => ({
-    get: (d: ChibiDoc) => d.cards[i]?.mood[k] ?? 'open',
-    set: (d: ChibiDoc, v: P.Mood['eyeL']) => {
-      const m = d.cards[i]?.mood;
-      if (m) m[k] = v;
-    },
-  });
-  return (
-    <Section title="眼睛" persistKey="chibi-sticker:eyes" summary={both ? L.EYE[both] : '左右不同'}>
-      <ThumbChoice
-        aria-label="兩隻眼睛"
-        value={both as string}
-        onValueChange={(v) =>
-          tool.edit((d) => {
-            side('eyeL').set(d, v as P.Mood['eyeL']);
-            side('eyeR').set(d, v as P.Mood['eyeL']);
-          })
-        }
-        draw={draw}
-        thumbWidth={THUMB}
-        thumbHeight={THUMB}
-        minItemWidth={74}
-        options={P.EYES.map((v) => ({ value: v as string, label: L.EYE[v] }))}
-      />
-      <FieldRow columns={2}>
-        <F.Pick label="左邊的眼睛" {...side('eyeL')} options={opts(P.EYES, L.EYE)} />
-        <F.Pick label="右邊的眼睛" {...side('eyeR')} options={opts(P.EYES, L.EYE)} />
-      </FieldRow>
-    </Section>
-  );
-}
-function PosePart({ i }: { i: number }) {
-  const key = useDeferredValue(
-    tool.use((d) => JSON.stringify({ look: d.look, colors: d.colors, line: d.style.line })),
-  );
-  const a = useMemo(() => parseThumb(key), [key]);
-  const value = tool.use((d) => d.cards[i]?.pose ?? 'down');
-  const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, v: P.PoseId) =>
-      drawTemplate(ctx, a, {
-        name: '',
-        mood: {},
-        pose: v,
-        frame: 'bust',
-        at: { zoom: 66, y: 280 },
-      }),
-    [a],
-  );
-  return (
-    <Section title="手勢" persistKey="chibi-sticker:pose" summary={L.POSE[value]}>
-      <ThumbChoice
-        aria-label="手勢"
-        value={value}
-        onValueChange={(v) =>
-          tool.edit((d) => {
-            const c = d.cards[i];
-            if (c) c.pose = v;
-          })
-        }
-        draw={draw}
-        thumbWidth={THUMB}
-        thumbHeight={THUMB}
-        minItemWidth={74}
-        options={opts(P.POSES, L.POSE)}
-      />
-      <F.Switch
-        label="左右對調"
-        get={(d) => d.cards[i]?.flip ?? false}
-        set={(d, v) => {
-          const c = d.cards[i];
-          if (c) c.flip = v;
-        }}
-      />
-    </Section>
-  );
-}
 function MoodTab({ i }: { i: number }) {
-  const marks = tool.use((d) => d.cards[i]?.mood.marks) ?? [];
   const toast = useToast();
   const onFrame = <K extends keyof Frame>(k: K) => ({
     get: (d: ChibiDoc) => (d.cards[i] ?? plainCard).frame[k],
@@ -634,24 +221,8 @@ function MoodTab({ i }: { i: number }) {
   });
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <EyesPart i={i} />
-      <MoodPart i={i} k="mouth" title="嘴巴" list={P.MOUTHS} names={L.MOUTH} />
-      <MoodPart i={i} k="brow" title="眉毛" list={P.BROWS} names={L.BROW} closed />
-      <MoodPart i={i} k="blush" title="臉紅" list={P.BLUSHES} names={L.BLUSH} closed />
-      <Section title="眼淚與臉色" persistKey="chibi-sticker:marks">
-        <Toggles
-          list={P.MARKS}
-          names={L.MARK}
-          values={marks}
-          onChange={(v) =>
-            tool.edit((d) => {
-              const c = d.cards[i];
-              if (c) c.mood.marks = v;
-            })
-          }
-        />
-      </Section>
-      <PosePart i={i} />
+      <C.Moods get={(d) => d.cards[i]?.mood} />
+      <C.Pose get={(d) => d.cards[i]} />
       <Section
         title="動作"
         description="整組一起動，看「動起來」。"
@@ -664,7 +235,7 @@ function MoodTab({ i }: { i: number }) {
             const c = d.cards[i];
             if (c) c.motion = v;
           }}
-          options={opts(MOTIONS, L.MOTION)}
+          options={opts(MOTIONS, N.MOTION)}
         />
         <F.Slide
           label="快慢"
@@ -742,68 +313,33 @@ function MoodTab({ i }: { i: number }) {
 /* ---------- 字與小東西 ---------- */
 function WordTab({ i, id, setId }: { i: number; id: string | null; setId: (v: string) => void }) {
   const card = tool.use((d) => d.cards[i]) ?? plainCard;
-  const colors = tool.use((d) => d.colors);
-  const lineWidth = tool.use((d) => d.style.line);
   const n = pickedIndex(card.props, id);
   const p = card.props[n];
-  const onCaption = <K extends keyof Caption>(k: K) => ({
-    get: (d: ChibiDoc) => (d.cards[i] ?? plainCard).caption[k],
-    set: (d: ChibiDoc, v: Caption[K]) => {
-      const c = d.cards[i];
-      if (c) c.caption[k] = v;
-    },
-  });
-  const onProp = <K extends keyof Prop>(k: K) => ({
-    get: (d: ChibiDoc) => (d.cards[i]?.props[n] ?? p ?? makeProp('sweat'))[k],
-    set: (d: ChibiDoc, v: Prop[K]) => {
-      const x = d.cards[i]?.props[n];
-      if (x) x[k] = v;
-    },
-  });
-  const draw = useCallback(
-    (ctx: CanvasRenderingContext2D, kind: P.PropId) =>
-      drawProp(ctx, { colors, line: lineWidth }, kind, PROP_COLOR[kind]),
-    [colors, lineWidth],
-  );
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <Section title="字" persistKey="chibi-sticker:caption">
-        <F.Text
-          label="台詞"
-          hint="可以換行；空的就不放。"
-          rows={2}
-          maxLength={40}
-          testId="chibi-caption"
-          {...onCaption('text')}
-        />
-        {card.pose === 'sign' && (
-          <Button
-            onClick={() =>
-              tool.edit((d) => {
-                const c = d.cards[i];
-                if (c)
-                  Object.assign(c.caption, signSpot(c), {
-                    style: 'plain',
-                    rotate: 0,
-                    vertical: false,
-                  });
-              })
-            }
-          >
-            寫在牌子上
-          </Button>
-        )}
-        <F.Seg
-          label="樣式"
-          columns={2}
-          {...onCaption('style')}
-          options={opts(CAPTION_STYLES, L.CAPTION_STYLE)}
-        />
-        <F.Color label="字的顏色" {...onCaption('color')} />
-        <F.Slide label="字的大小" unit="px" min={24} max={200} {...onCaption('size')} />
-        <F.Slide label="字轉角度" unit="°" min={-180} max={180} {...onCaption('rotate')} />
-        <F.Switch label="直書" {...onCaption('vertical')} />
-      </Section>
+      <C.Words
+        get={(d) => d.cards[i]?.caption}
+        now={card.caption}
+        extra={
+          card.pose === 'sign' && (
+            <Button
+              onClick={() =>
+                tool.edit((d) => {
+                  const c = d.cards[i];
+                  if (c)
+                    Object.assign(c.caption, signSpot(c), {
+                      style: 'plain',
+                      rotate: 0,
+                      vertical: false,
+                    });
+                })
+              }
+            >
+              寫在牌子上
+            </Button>
+          )
+        }
+      />
       <Section title="小東西" persistKey="chibi-sticker:props">
         <PickList
           aria-label="小東西"
@@ -822,37 +358,14 @@ function WordTab({ i, id, setId }: { i: number; id: string | null; setId: (v: st
               y: 110 + Math.floor(card.props.length / 2) * 110,
             })
           }
-          name={(x) => L.PROP[x.kind]}
+          name={(x) => N.PROP[x.kind]}
           max={MAX_PROPS}
           addLabel="加一個"
           removeLabel="拿掉這個"
           empty="還沒有小東西。"
         />
       </Section>
-      {p && (
-        <Section title="這個小東西" persistKey="chibi-sticker:prop">
-          <ThumbChoice
-            aria-label="小東西的種類"
-            value={p.kind}
-            onValueChange={(v) =>
-              tool.edit((d) => {
-                onProp('kind').set(d, v);
-                onProp('color').set(d, PROP_COLOR[v]);
-              })
-            }
-            draw={draw}
-            thumbWidth={THUMB}
-            thumbHeight={THUMB}
-            minItemWidth={62}
-            options={opts(P.PROPS, L.PROP)}
-          />
-          <F.Color label="顏色" {...onProp('color')} />
-          <F.Slide label="大小" unit="%" min={30} max={400} {...onProp('size')} />
-          <F.Slide label="轉角度" unit="°" min={-180} max={180} {...onProp('rotate')} />
-          <F.Switch label="左右相反" {...onProp('mirror')} />
-          <F.Switch label="放在人物後面" {...onProp('behind')} />
-        </Section>
-      )}
+      {p && <C.PropPart get={(d) => d.cards[i]?.props[n]} now={p} />}
     </div>
   );
 }
@@ -976,7 +489,7 @@ function StripItem({
     (ctx: CanvasRenderingContext2D) => drawCard(ctx, { look, colors }, card, style),
     [look, colors, card, style],
   );
-  return <Pic label={label} draw={draw} pressed={pressed} onClick={() => setId(card.id)} />;
+  return <ThumbButton label={label} draw={draw} pressed={pressed} onClick={() => setId(card.id)} />;
 }
 
 const PERSON = '#person';
@@ -1021,7 +534,7 @@ export function App() {
         { id: PERSON, label: '人物', x: frame.x, y: frame.y, w: head, h: head },
         ...card.props.map((p, n) => ({
           id: p.id,
-          label: `${L.PROP[p.kind]} ${n + 1}`,
+          label: `${N.PROP[p.kind]} ${n + 1}`,
           x: p.x,
           y: p.y,
           w: p.size,
@@ -1086,11 +599,11 @@ export function App() {
           label: '頭髮',
           content: (
             <div className="flex min-w-0 flex-col gap-4">
-              <Part k="bangs" />
-              <Part k="backHair" />
-              <Part k="side" />
-              <Part k="top" closed />
-              <Part k="shine" closed />
+              <C.Part k="bangs" />
+              <C.Part k="backHair" />
+              <C.Part k="side" />
+              <C.Part k="top" closed />
+              <C.Part k="shine" closed />
             </div>
           ),
         },
@@ -1099,13 +612,13 @@ export function App() {
           label: '穿戴',
           content: (
             <div className="flex min-w-0 flex-col gap-4">
-              <Part k="clothes" />
-              <Part k="hat" />
-              <Part k="horn" closed />
-              <Part k="gear" closed />
-              <Part k="glasses" closed />
-              <Part k="neck" closed />
-              <Part k="behind" closed />
+              <C.Part k="clothes" />
+              <C.Part k="hat" />
+              <C.Part k="horn" closed />
+              <C.Part k="gear" closed />
+              <C.Part k="glasses" closed />
+              <C.Part k="neck" closed />
+              <C.Part k="behind" closed />
             </div>
           ),
         },
