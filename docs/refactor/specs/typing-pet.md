@@ -6,7 +6,7 @@
 
 做一隻坐在桌子後面、你打字它就跟著打的角色：平常、左手、右手三張，加上最多 20 張按到特定按鍵才出現的反應。
 可以在網頁裡直接打字試，做好的圖匯出成 Typing Pet 用的圖包、單一網頁，或 OBS 的瀏覽器來源。
-靈感來源：Typing Pet（<https://github.com/swoonqx/TypingPet>，Windows 桌面程式）。
+靈感來源：Typing Pet（<https://github.com/swoonqx/TypingPet>，Windows、Mac 的桌面程式）。
 
 原作沒有授權條款，所以不沿用它的程式、圖片與文字；貼文裡的角色包是別人作品的二次創作，沒有下載，也不收進 repo。
 這裡沒有任何現成作品的角色，零件全部自己畫；人物用 Q 版貼圖的零件（`@/core/chibi`）。
@@ -79,7 +79,7 @@
 ## 6. 對等驗證紀錄
 
 2026-12-23，實作者自己驗證（沒有另外找人複查）。「單元」＝`tests/unit/typing-pet.test.ts`，「e2e」＝`tests/e2e/typing-pet.spec.ts`；「目視」＝開發時逐張看過，沒有留在 repo。
-**沒有實際試過**：放進真正的 Typing Pet（這裡沒有 Windows）、真正的 OBS 與 input-overlay（e2e 用假的 WebSocket 送同樣格式的訊息）。
+**沒有實際試過**：放進真正的 Typing Pet（開發環境沒有桌面系統）、真正的 OBS 與 input-overlay（e2e 用假的 WebSocket 送同樣格式的訊息）。
 
 | 功能 | 結果 | 方法 |
 |---|---|---|

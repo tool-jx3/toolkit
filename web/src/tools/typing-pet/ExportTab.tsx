@@ -137,7 +137,7 @@ export function ExportTab({
         {bar(['pack'])}
         <Steps>
           <li>
-            到
+            到{' '}
             <a
               className={LINK}
               href="https://github.com/swoonqx/TypingPet"
@@ -205,7 +205,7 @@ export function ExportTab({
         {bar(['obs'])}
         <Steps>
           <li>
-            安裝
+            安裝{' '}
             <a
               className={LINK}
               href="https://github.com/univrsal/input-overlay/releases"
