@@ -5,17 +5,20 @@
  * 只在用到時下載：`loadBundledFont(id)` 第一次呼叫才建立 FontFace、下載並加進 `document.fonts`，之後回傳同一個結果。
  * 畫 canvas 前 `await loadBundledFont(id)`，再用 `bundledFontStack(id)` 當 `ctx.font` 的字型（後面接替代字型，字型沒有的字由它補）。
  *
- * 不從 `@/core/fonts` 匯出（字型檔的網址只在 import 這個檔的工具裡）；用 `import { … } from '@/core/fonts/bundled'`。
+ * 不從 `@/core/fonts` 匯出（字型檔的網址只在 import 這個檔的工具裡）；`@/core/fonts` 的 ensureFont 用到時才動態載入這個檔；用 `import { … } from '@/core/fonts/bundled'`。
  *
  * ```ts
  * await loadBundledFont('cubic-11');
  * ctx.font = `24px ${bundledFontStack('cubic-11')}`; // 24px "Cubic 11", monospace
  * ```
  */
+import bulkheadUrl from './files/bulkhead/TKBulkhead.ttf?url';
 import cubic11Url from './files/cubic-11/Cubic_11.woff2?url';
 import fusion10Url from './files/fusion-pixel-10px/fusion-pixel-10px-proportional-tc.woff2?url';
 
-export type BundledFontId = 'cubic-11' | 'fusion-pixel-10';
+import { SITE_FONTS, type SiteFontId } from './site';
+
+export type BundledFontId = SiteFontId;
 
 export interface BundledFont {
   id: BundledFontId;
@@ -25,10 +28,10 @@ export interface BundledFont {
   label: string;
   /** 字型檔的網址（建置後的資產） */
   url: string;
-  /** 字型檔的大小（位元組，WOFF2） */
+  /** 字型檔的大小（位元組） */
   bytes: number;
-  /** 像素字型的格子大小（px）：字級是它的整數倍時最清楚 */
-  gridPx: number;
+  /** 像素字型的格子大小（px）：字級是它的整數倍時最清楚；不是像素字型時沒有 */
+  gridPx?: number;
   /** 授權（SPDX） */
   license: string;
   /** 出處 */
@@ -36,10 +39,19 @@ export interface BundledFont {
 }
 
 export const BUNDLED_FONTS: Record<BundledFontId, BundledFont> = {
+  bulkhead: {
+    id: 'bulkhead',
+    family: SITE_FONTS.bulkhead.family,
+    label: SITE_FONTS.bulkhead.label,
+    url: bulkheadUrl,
+    bytes: 13_548,
+    license: 'MIT',
+    source: 'https://github.com/tool-jx3/toolkit',
+  },
   'cubic-11': {
     id: 'cubic-11',
-    family: 'Cubic 11',
-    label: '俐方體 11 號',
+    family: SITE_FONTS['cubic-11'].family,
+    label: SITE_FONTS['cubic-11'].label,
     url: cubic11Url,
     bytes: 400_228,
     gridPx: 12,
@@ -48,8 +60,8 @@ export const BUNDLED_FONTS: Record<BundledFontId, BundledFont> = {
   },
   'fusion-pixel-10': {
     id: 'fusion-pixel-10',
-    family: 'Fusion Pixel 10px TC',
-    label: '縫合像素體 10px',
+    family: SITE_FONTS['fusion-pixel-10'].family,
+    label: SITE_FONTS['fusion-pixel-10'].label,
     url: fusion10Url,
     bytes: 409_368,
     gridPx: 10,
@@ -84,8 +96,10 @@ export function loadBundledFont(id: BundledFontId): Promise<boolean> {
     if (typeof FontFace === 'undefined' || typeof document === 'undefined' || !document.fonts)
       return false;
     try {
-      const face = new FontFace(font.family, `url("${font.url}") format("woff2")`, {
+      const face = new FontFace(font.family, `url("${font.url}")`, {
         display: 'swap',
+        /* 只有一種粗細的粗字型：要粗體時不要再讓瀏覽器加粗（會糊掉） */
+        ...(id === 'bulkhead' ? { weight: '100 900' } : {}),
       });
       await face.load();
       document.fonts.add(face);
@@ -98,4 +112,11 @@ export function loadBundledFont(id: BundledFontId): Promise<boolean> {
   })();
   loads.set(id, p);
   return p;
+}
+
+/** 字型檔的內容（輸出成 HTML、PDF、專案檔時用）；下載不到時丟錯 */
+export async function bundledFontData(id: BundledFontId): Promise<ArrayBuffer> {
+  const res = await fetch(BUNDLED_FONTS[id].url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.arrayBuffer();
 }

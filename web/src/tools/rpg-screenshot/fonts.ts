@@ -28,7 +28,7 @@ export const fontStack = (id: FontId): string => {
 /** 像素字型的格子大小（字級是它的整數倍時最清楚；系統字型 null） */
 export const fontGridPx = (id: FontId): number | null => {
   const b = BUNDLE[id];
-  return b ? BUNDLED_FONTS[b].gridPx : null;
+  return b ? (BUNDLED_FONTS[b].gridPx ?? null) : null;
 };
 
 /** 字型檔的大小（位元組；系統字型 null） */

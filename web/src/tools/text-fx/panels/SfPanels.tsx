@@ -6,6 +6,7 @@
 import { RotateCcw } from 'lucide-react';
 import { RadioGroup } from 'radix-ui';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { findSiteFont } from '@/core/fonts/site';
 import { frameCount } from '@/core/timeline';
 import {
   Button,
@@ -325,7 +326,10 @@ export function SfStylePanel() {
           <Select
             value={sf.latin}
             onValueChange={(v) => setCfg('sf.latin', v)}
-            options={SF_LATIN_FONTS.map((f) => ({ value: f, label: f }))}
+            options={SF_LATIN_FONTS.map((f) => ({
+              value: f,
+              label: findSiteFont(f) ? `${findSiteFont(f)?.label}（${f}）` : f,
+            }))}
           />
         </Field>
         <Field label={S.sf.cjk}>
