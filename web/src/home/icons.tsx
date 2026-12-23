@@ -27,6 +27,7 @@ import {
   CassetteTape,
   ChartBarStacked,
   ChartColumn,
+  ChartColumnIncreasing,
   ChartGantt,
   ChartNoAxesColumnIncreasing,
   ChartNoAxesCombined,
@@ -587,6 +588,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'skill-chain': Link2,
   'chibi-sticker': Sticker,
   'image-motion': ImagePlay,
+  'chart-maker': ChartColumnIncreasing,
 };
 
 export function toolIcon(id: string): LucideIcon {
