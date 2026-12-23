@@ -1552,6 +1552,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'anime-fx',
+    name: '動畫風特效',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: 'PaRa／アニメ風ハートエフェクト素材',
+      url: 'https://hidfx.booth.pm/items/9319943',
+    },
+  },
+  {
     id: 'mascot-maker',
     name: '契約吉祥物',
     group: 'G3',
@@ -1650,6 +1660,16 @@ export const TOOLS: readonly ToolEntry[] = [
     name: '技能鏈',
     group: 'G9',
     status: 'live',
+  },
+  {
+    id: 'chibi-sticker',
+    name: 'Q 版貼圖',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'Zzul（@Zzul0714）的 Q 版貼圖',
+      url: 'https://x.com/Zzul0714/status/2135391435394568476',
+    },
   },
   {
     id: 'novel-book',

@@ -238,6 +238,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '魔法少女 小圓 迷宮 剪貼 詭異 場景 collage labyrinth 夢境 恐怖 背景圖 前景圖 圖層 拖曳',
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
+  'anime-fx':
+    '愛心 心 星星 特效 粒子 爆開 煙火 心動 告白 失戀 心碎 好感度 音符 驚嘆號 生氣 閃光 素材 particle effect heart エフェクト ハート 連番 png',
   finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
   'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
   'magic-wand': '魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact',
@@ -265,6 +267,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '燒傷 流血 破裂 沉淪 震顫 呼吸法 充能 中毒 dot buff debuff 層數 疊層 異常狀態 邊獄巴士 limbus 圖示 狀態異常 バフ デバフ',
   'skill-chain':
     '共鳴 罪孽 七罪 憤怒 色慾 怠惰 暴食 憂鬱 傲慢 嫉妒 ego 資源 技能 牌堆 抽牌 邊獄巴士 limbus 大招 隊伍 resonance',
+  'chibi-sticker':
+    '捏臉 表情貼圖 表情包 梗圖 sticker 貼圖包 discord line 差分 表情差分 二頭身 chibi sd 動態貼圖 emoji 大成功 大失敗 ちびキャラ スタンプ',
   'novel-book':
     '小說 同人誌 同人本 文庫本 直書 直排 縦書き 組版 排版 PDF 印刷 出血 入稿 注音 振假名 ルビ 目錄 版權頁 奥付 書眉 頁碼 自費出版 PNG',
   'chart-maker':

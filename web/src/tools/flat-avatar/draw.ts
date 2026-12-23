@@ -1,7 +1,9 @@
-/** 畫扁平風零件的小工具：整個剪影（貼紙白邊用）、網點、彎彎的髮束、左右一對 */
+/** 畫扁平風零件的小工具：網點、彎彎的髮束、左右一對 */
 import type { Shape } from '@/core/vector';
 import { num } from '@/core/vector';
 import { mix, type Pt, path, rect } from '@/core/vector/kit';
+
+export { silhouette } from '@/core/vector/silhouette';
 
 /** 填色的路徑；邊緣加一點同色的線，尖角才不會太利 */
 export const fill = (d: string, color: string, soft = 0): Shape =>
@@ -23,37 +25,6 @@ type GroupShape = Extract<Shape, { type: 'group' }>;
 export const mirrored = (items: readonly Shape[]): Shape => group(items, { mirror: true });
 /** 右邊一份、左邊相反的一份 */
 export const pair = (items: readonly Shape[]): Shape[] => [group(items), mirrored(items)];
-
-/** 整個圖形往外長一圈的單色剪影；裁切的群組（網點）不算 */
-export function silhouette(items: readonly Shape[], color: string, grow: number): Shape[] {
-  const out: Shape[] = [];
-  for (const s of items) {
-    if (s.type === 'group') {
-      if (s.clip) continue;
-      const inner = silhouette(s.items, color, grow / (s.scale ?? 1));
-      if (inner.length) out.push({ ...s, opacity: undefined, items: inner });
-    } else if (s.type === 'text') {
-      out.push({
-        ...s,
-        fill: color,
-        stroke: color,
-        width: (s.stroke ? (s.width ?? 1) : 0) + grow * 2,
-      });
-    } else if (s.type !== 'image') {
-      out.push({
-        ...s,
-        fill: s.fill ? color : undefined,
-        stroke: color,
-        width: (s.stroke ? (s.width ?? 1) : 0) + grow * 2,
-        join: 'round',
-        cap: 'round',
-        dash: undefined,
-        opacity: undefined,
-      });
-    }
-  }
-  return out;
-}
 
 /**
  * 網點：斜的格子，從 from 到 to 越來越大（from 那邊沒有）。只算 box 裡面的，再用 clip 裁成零件的形狀。

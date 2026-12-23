@@ -98,6 +98,7 @@
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
 [書島 BookIsle](https://book-isle.com/) 與
+[PaRa](https://hidfx.booth.pm/items/9319943) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
 [SyxP](https://github.com/SyxP) 與
 [RoRoCrate](https://github.com/RoRoCrate) 與
@@ -335,6 +336,7 @@
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
 | `anime-title` | 動畫標題卡 | （本站原創） | —（新收錄，沒有舊版） |
 | `finisher` | 必殺技演出 | （本站原創） | —（新收錄，沒有舊版） |
+| `anime-fx` | 動畫風特效 | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)（可商用、不可重新散布；只參考動作與畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `mascot-maker` | 契約吉祥物 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-wand` | 魔杖與變身道具 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-outfit` | 魔法少女服裝 | （本站原創） | —（新收錄，沒有舊版） |
@@ -351,6 +353,7 @@
 | `combat-page` | 戰鬥書頁 | （本站原創） | —（新收錄，沒有舊版） |
 | `status-stacks` | 狀態層數 | （本站原創） | —（新收錄，沒有舊版） |
 | `skill-chain` | 技能鏈 | （本站原創） | —（新收錄，沒有舊版） |
+| `chibi-sticker` | Q 版貼圖 | [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（作者的二次創作圖，未授權；只參考粗線平塗的畫風，角色與零件都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
@@ -563,6 +566,8 @@
 - `henshin`、`magic-gem`、`magical-girl`、`witch-barrier`、`witch-file`、`anime-title`：本站自己的構想，沒有參考特定的原作；人物、魔女、剪紙、文字與範例都是本站做的，沒有使用任何作品的角色或圖片。`witch-barrier`、`witch-file`、`anime-title` 會寫魔女文字，字形的設計出自《魔法少女小圓》，說明同上面的 `glyph-maker`。
 - 第二批（同一天，使用者說「都做」）`finisher`、`mascot-maker`、`magic-wand`、`magic-outfit`、`loop-timeline`、`toy-box`：一樣是本站自己的構想與圖案，沒有使用任何作品的角色、圖片或商標。
 
+`anime-fx`（動畫風特效，2026-12-23，使用者貼了一則素材配布的貼文說「看看可以加入哪裡」）：動作與畫風參考 [PaRa 的「アニメ風ハートエフェクト素材[Heart]」](https://hidfx.booth.pm/items/9319943)（[介紹的貼文](https://x.com/parafx_studio/status/2135313871007314368)；8 種白色愛心的連番 PNG，可以商用、不可重新散布，加工過的也不行）——平塗、左上角挖空的亮點、從中間挖空再斷成弧線的消失方式。原作的圖沒有收進本站，也沒有照著描；所有圖案與動作都是本站用程式畫的，另外多了四種動作、30 種圖案與自己打字。
+
 《Limbus Company》相關的一批（2026-12-23，使用者問有什麼相關的工具可以加入，看過建議後說「都要」）。本站不是 Project Moon 的官方工具；沒有使用遊戲的圖片、標誌、字型、聲音與文字，也不附遊戲資料：
 
 - `coin-clash`：[SyxP/LimComClashCalc](https://github.com/SyxP/LimComClashCalc)（MIT，授權全文在 `UPSTREAM_LICENSE`）與 [dhnam/limbusclashcalc_web](https://github.com/dhnam/limbusclashcalc_web)（程式 Unlicense，圖不是）。拼點的規則與機率的算法參考這兩個改寫；畫面、動畫自己做。
@@ -683,6 +688,8 @@
 2026-10-06 起，介面頁尾與上表把くま。的「文字画像APNGメーカー」列為**靈感來源**（與其他くま。的工具一致），首頁徽章改為「本站重寫」。網站整體的利用規約（`terms.html`）只限制站內的圖片與圖示，但這個工具自己的利用規約（工具目錄下的 `terms.html`，「禁止」與第 7 條）明文禁止無斷複製、再散布工具本體或主要部分、公開複製的工具，所以程式維持上述的無塵室版本，不讀原作程式移植。
 
 2026-10 加入第四個模式「SF 標題」，參考 Mellow Noise 的「SF 타이틀 메이커」（韓國創作者在個人主頁 Naru 上發布的單一 HTML 工具，檔內沒有授權條款）：只照功能、選項與數值範圍（標題、副文字、代碼與編號、主色與強調色、光暈、顆粒雜訊、掃描線、故障、三種播放方式、長度、比例、寬度、fps、APNG／WebP 匯出）。第一版的範本畫法照搬了原作的座標，驗證時發現後整組作廢，8 個範本的構圖、名稱、範例文字都由本站重新設計，故障改用本工具既有的雜訊效果（經過與原作的相似度比對，見 [docs/refactor/specs/text-fx.md](docs/refactor/specs/text-fx.md) 第 5 節的主控裁定）。頁尾的靈感來源仍只放くま。。
+
+`chibi-sticker`（Q 版貼圖，2026-12-23，使用者貼了一則貼文說「可以也仿照這個風格做工具嗎」）：畫風參考 [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（一張圖，《魔法少女的魔女審判》的二次創作，沒有授權條款）——一樣粗的黑色輪廓線、平塗、大圓眼配上下兩色的眼珠、淡淡的大片臉紅、貓嘴、近距離的大臉。原圖沒有收進本站，也沒有照著描，沒有做成圖裡的那個角色；所有零件、範例角色、表情範本與配色都是本站自己畫的，程式用本站的共用元件寫。
 
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 

@@ -87,6 +87,7 @@ import {
   Headphones,
   Heart,
   HeartHandshake,
+  HeartPlus,
   HeartPulse,
   Hexagon,
   Highlighter,
@@ -182,6 +183,7 @@ import {
   Stamp,
   Star,
   Stethoscope,
+  Sticker,
   Subtitles,
   Sunset,
   Sword,
@@ -485,6 +487,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'witch-barrier': Scissors,
   'witch-file': Eye,
   'anime-title': Ribbon,
+  'anime-fx': HeartPlus,
   finisher: Flame,
   'mascot-maker': Squirrel,
   'magic-wand': Lollipop,
@@ -576,6 +579,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'combat-page': BookOpenText,
   'status-stacks': SquareStack,
   'skill-chain': Link2,
+  'chibi-sticker': Sticker,
   'chart-maker': ChartColumnIncreasing,
 };
 
