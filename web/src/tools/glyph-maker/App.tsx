@@ -6,7 +6,7 @@ import { DocToolShell, PictureExport, PictureStage } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
 import { inscription, keyTable, knownSet, wrapText } from './art';
 import { makeAlphabet } from './glyphs';
-import { type GlyphDoc, INKS, STYLES, tool } from './model';
+import { type GlyphDoc, INKS, isWitch, STYLES, tool } from './model';
 import { FLOW_LABEL, PAPER_LABEL, S, SET_LABEL, STYLE_LABEL } from './strings';
 
 const F = createDocFields(tool);
@@ -14,6 +14,7 @@ const opts = <V extends string>(m: Record<V, string>) =>
   (Object.keys(m) as V[]).map((v) => ({ value: v, label: m[v] }));
 
 function LetterTab({ missing }: { missing: string[] }) {
+  const style = tool.use((d) => d.style);
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="這套文字" persistKey="glyph-maker:set">
@@ -23,20 +24,29 @@ function LetterTab({ missing }: { missing: string[] }) {
           {...F.on('style')}
           options={STYLES.map((v) => ({ value: v, label: STYLE_LABEL[v] }))}
         />
-        <F.Seg label="對應" hint="數字也有字形。" {...F.on('set')} options={opts(SET_LABEL)} />
-        <F.Num label="文字編號" min={1} max={99999} {...F.on('seed')} />
-        <Button
-          icon={<Dices />}
-          variant="primary"
-          data-testid="glyph-again"
-          onClick={() =>
-            tool.edit((d) => {
-              d.seed = (d.seed % 99999) + 1;
-            })
-          }
-        >
-          換一套文字
-        </Button>
+        {isWitch(style) ? (
+          <Notice>
+            {S.witch}
+            {style === 'witchModern' ? S.witchModern : null}
+          </Notice>
+        ) : (
+          <>
+            <F.Seg label="對應" hint="數字也有字形。" {...F.on('set')} options={opts(SET_LABEL)} />
+            <F.Num label="文字編號" min={1} max={99999} {...F.on('seed')} />
+            <Button
+              icon={<Dices />}
+              variant="primary"
+              data-testid="glyph-again"
+              onClick={() =>
+                tool.edit((d) => {
+                  d.seed = (d.seed % 99999) + 1;
+                })
+              }
+            >
+              換一套文字
+            </Button>
+          </>
+        )}
       </Section>
       <Section title="銘文" persistKey="glyph-maker:text">
         <F.Text label="要寫的話" rows={4} maxLength={300} testId="glyph-text" {...F.on('text')} />
@@ -53,6 +63,7 @@ function LetterTab({ missing }: { missing: string[] }) {
 }
 
 function LookTab() {
+  const style = tool.use((d) => d.style);
   return (
     <Section title="外觀" persistKey="glyph-maker:look">
       <F.Seg
@@ -66,7 +77,9 @@ function LookTab() {
         options={opts(PAPER_LABEL)}
       />
       <F.Color label="墨色" {...F.on('ink')} />
-      <F.Slide label="粗細" unit="%" min={50} max={180} step={5} {...F.on('weight')} />
+      {isWitch(style) ? null : (
+        <F.Slide label="粗細" unit="%" min={50} max={180} step={5} {...F.on('weight')} />
+      )}
       <F.Switch label="銘文的外框" {...F.on('frame')} />
       <F.Slide label="殘缺的對照表給幾成" unit="%" min={0} max={100} step={5} {...F.on('known')} />
     </Section>
@@ -88,7 +101,8 @@ export function App() {
       : keyTable(d, letters, v === 'part' ? knownSet(d) : null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: make 只用到 d 與 letters
   const picture = useMemo(() => make(view), [d, letters, view]);
-  const nameOf = (v: View) => `${S.name}${d.seed}-${VIEW[v]}`;
+  const title = isWitch(style) ? `${S.name}-${STYLE_LABEL[style]}` : `${S.name}${d.seed}`;
+  const nameOf = (v: View) => `${title}-${VIEW[v]}`;
   return (
     <DocToolShell
       tool={tool}
@@ -112,7 +126,7 @@ export function App() {
                   current={{ name: nameOf(view), picture }}
                   bundle={{
                     label: '銘文和兩種對照表（ZIP）',
-                    name: `${S.name}${d.seed}`,
+                    name: title,
                     build: () => ({
                       pictures: (['text', 'key', 'part'] as const).map((v) => ({
                         name: nameOf(v),
