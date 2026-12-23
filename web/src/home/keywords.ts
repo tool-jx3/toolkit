@@ -310,4 +310,10 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '魔法書 魔導書 書本 翻頁 翻開 打開 咒文 詠唱 法術 魔法 演出 素材 透明 specialeffects グリモワール 本 開く',
   'cute-frame':
     '相框 邊框 外框 花邊 蕾絲 緞帶 蝴蝶結 愛心 珍珠 玫瑰 櫻花 少女 可愛 量產型 地雷系 透明框 png 限時動態 ig 頭像框 裝飾 フレーム 飾り枠 リボン レース frame lace',
+  'bgm-maker':
+    'bgm 音樂 作曲 背景音樂 配樂 短曲 音效 jingle 循環 免費音樂 戰鬥曲 恐怖 酒館 mp3 wav midi ジングル 作曲 音楽',
+  'hand-writing':
+    '手寫 寫字 筆順 書法 筆跡 簽名 血字 黑板 粉筆 遺書 信 動畫 handwriting stroke 手書き 書き順 霓虹 咒語',
+  'stained-glass':
+    '彩繪玻璃 花窗 教堂 教會 玫瑰窗 哥德 邪教 祭壇 stained glass rose window ステンドグラス 馬賽克 廢墟 場景 魔女結界',
 };

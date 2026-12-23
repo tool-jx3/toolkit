@@ -36,6 +36,7 @@ import {
   ChartNoAxesCombined,
   ChartPie,
   ChartScatter,
+  Church,
   CircleDashed,
   CircleDollarSign,
   CircleUser,
@@ -152,8 +153,10 @@ import {
   PanelBottom,
   PanelsTopLeft,
   PawPrint,
+  PenLine,
   PersonStanding,
   Phone,
+  Piano,
   Pin,
   PlayingCardsFan,
   PrinterCheck,
@@ -614,6 +617,9 @@ export const ICONS: Record<string, LucideIcon> = {
   'magic-school': GraduationCap,
   'holo-card': CreditCard,
   'spell-book': BookImage,
+  'bgm-maker': Piano,
+  'hand-writing': PenLine,
+  'stained-glass': Church,
 };
 
 export function toolIcon(id: string): LucideIcon {

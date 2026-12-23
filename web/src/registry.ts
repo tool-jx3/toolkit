@@ -1836,6 +1836,36 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://photorom.booth.pm/items/9172675',
     },
   },
+  {
+    id: 'bgm-maker',
+    name: '配樂產生器',
+    group: 'G8',
+    status: 'live',
+    inspiration: {
+      name: 'ぺんぐいん／かんたんBGMメーカー',
+      url: 'https://github.com/penguin-penpen-313/SimpleBGMMaker',
+    },
+  },
+  {
+    id: 'hand-writing',
+    name: '手寫動畫',
+    group: 'G1',
+    status: 'live',
+    inspiration: {
+      name: 'gkurt/tegaki',
+      url: 'https://github.com/gkurt/tegaki',
+    },
+  },
+  {
+    id: 'stained-glass',
+    name: '彩繪玻璃',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'AventurineDream/lightwell',
+      url: 'https://github.com/AventurineDream/lightwell',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

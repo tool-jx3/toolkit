@@ -1470,6 +1470,30 @@ export const TOOL_DOCS = {
       '一本書打開、書頁一張張翻過、光點往上飛，頁面浮出咒文的名稱、說明、魔法陣或自己的圖；六種書皮、三種光點，紙的顏色與光的顏色都能改。匯出透明背景的 GIF、WebP、APNG 與打開後的一張圖',
     attribution: '[りぜ／翻開魔法書的動畫](https://x.com/rize2296/status/2099084903916982538)（未授權；只參考功能，程式與圖自己做）',
   },
+  'bgm-maker': {
+    readme:
+      '選氣氛就自動作曲的配樂：27 種氣氛（戰鬥、謎團、恐怖、偵探、儀式、深海、酒館、魔法少女…）與 16 種短曲（大成功、理智崩潰、揭曉、變身、升級…），六個聲部、41 種樂器、10 種鼓組都能換；同一個編號永遠是同一首，不喜歡旋律可以只換旋律。循環的曲子首尾相接，匯出 MP3、WAV（有循環點）與 MIDI，收藏起來的可以一次打包',
+    sources:
+      '[penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)、[Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)',
+    attribution:
+      '[penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)（かんたんBGMメーカー，MIT）；氣氛的方向另參考 [Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)（MIT）',
+  },
+  'hand-writing': {
+    readme:
+      '一筆一筆寫出來的字：漢字照真正的筆順（繁簡日 9,574 字），任何字型都行；10 種墨（鋼筆、毛筆、粉筆、會往下流的血、霓虹、燒出來的字、魔法光、擦開玻璃上的霧…）、10 種紙、6 種筆，橫書直書、標點停頓、4 種收尾；也可以在手寫板上寫自己的筆跡照原速重播。匯出 GIF、WebP、APNG、連番 PNG',
+    sources:
+      '[gkurt/tegaki](https://github.com/gkurt/tegaki)、[hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)',
+    attribution:
+      '[gkurt/tegaki](https://github.com/gkurt/tegaki)（MIT）；筆順資料取自 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（Make Me a Hanzi，Arphic Public License，全文在 `web/src/core/strokes/ARPHICPL.txt`）',
+  },
+  'stained-glass': {
+    readme:
+      '教堂的彩繪玻璃：8 種窗（尖拱、圓窗、雙窗加圓、三連窗…）、9 種切法（玫瑰窗、碎塊、菱格、魚鱗、放射、山與日出、海、照著圖片）、12 組配色；54 種紋樣、題字、破損與裂痕，點一片玻璃單獨換色。可以看掛在房間裡、光把顏色投到地板的樣子，存 PNG、SVG 與光在移動的 GIF／WebP／APNG',
+    sources:
+      '[AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)',
+    attribution:
+      '[AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)（MIT）',
+  },
 };
 
 /** README 上半部工具表裡的其他網站（首頁「其他網站」的工具；不在 registry） */
