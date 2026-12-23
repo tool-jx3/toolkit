@@ -308,7 +308,7 @@ export function LineOverlay({
             tabIndex={-1}
             aria-label={S.pick.rotate(n)}
             title={S.pick.rotate(n)}
-            className="absolute cursor-grab touch-none rounded-full border-accent bg-accent shadow-md"
+            className="absolute cursor-grab touch-none rounded-full border-accent bg-accent shadow-1"
             style={{
               left: pct(handle.x),
               top: pct(handle.y),

@@ -104,7 +104,7 @@ export function CanvasTabs() {
             >
               <span className="truncate">{c.name || S.canvas.untitled}</span>
               {c.size !== SIZE_CHARACTER ? (
-                <span className="text-[10px] text-muted tabular-nums">{c.size}</span>
+                <span className="text-[11px] text-muted tabular-nums">{c.size}</span>
               ) : null}
             </button>
           );

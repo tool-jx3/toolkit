@@ -289,7 +289,7 @@ function EmptyPick({
         <span style={{ fontSize: s * 0.055, fontWeight: 600, color: '#5f666d' }}>
           {S.emptyTitle}
         </span>
-        <span style={{ fontSize: s * 0.034 }}>{S.emptyHint}</span>
+        <span style={{ fontSize: s * 0.034, color: '#5f666d' }}>{S.emptyHint}</span>
       </span>
     </button>
   );

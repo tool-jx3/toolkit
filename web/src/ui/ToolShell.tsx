@@ -313,6 +313,8 @@ export function ToolShell({
               aria-label="設定"
               className="order-2 flex min-w-0 flex-col gap-3 lg:order-1"
             >
+              {/* 看不見的標題：螢幕閱讀器用標題跳段時有「設定、預覽」兩段，底下的區塊標題（h3）才不會跳一級 */}
+              <h2 className="sr-only">設定</h2>
               {settings}
             </aside>
             {settingsResize ? (
@@ -328,6 +330,7 @@ export function ToolShell({
                   : 'order-1 flex min-w-0 flex-col gap-3 outline-none lg:sticky-pane lg:order-2'
               }
             >
+              <h2 className="sr-only">預覽</h2>
               {preview}
             </section>
           </main>
