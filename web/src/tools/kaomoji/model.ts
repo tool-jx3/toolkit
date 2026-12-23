@@ -8,8 +8,21 @@ import {
   createDocTool,
   createPreviewStore,
 } from '@/core/storage';
+import { isCommon } from '@/core/textart';
 import { createTextShelf } from '@/ui/TextShelf';
-import { CHEEKS, EARS, GENRES, type Genre, MOODS, type Mood, POSES, SHELLS, TOPS } from './parts';
+import {
+  CHEEKS,
+  EARS,
+  GENRES,
+  type Genre,
+  MOODS,
+  type Mood,
+  POSES,
+  SAME_EYES,
+  type SameEyes,
+  SHELLS,
+  TOPS,
+} from './parts';
 import { compose, type Face, type Head, MAX_TEXT, makeFace, makeHead, parse } from './rules';
 
 export const TOOL_ID = 'kaomoji';
@@ -90,6 +103,8 @@ export interface Finder {
   genre: Genre;
   mood: Mood | 'all';
   common: boolean;
+  /** 「只有五官」整批用的眼睛 */
+  eyes: SameEyes | 'any';
   seed: number;
   count: number;
 }
@@ -99,14 +114,19 @@ export const useFinder = createPreviewStore<Finder>(TOOL_ID, {
   genre: 'plain',
   mood: 'all',
   common: false,
+  eyes: SAME_EYES[0],
   seed: 1,
   count: PAGE,
 });
 /** 存檔可能被改壞：用之前整理一次 */
-export const asFinder = (d: Finder): Finder => ({
-  genre: asOneOf(d.genre, GENRES, 'plain'),
-  mood: asOneOf(d.mood, ['all', ...MOODS] as const, 'all'),
-  common: d.common === true,
-  seed: Number.isSafeInteger(d.seed) ? d.seed : 1,
-  count: Number.isSafeInteger(d.count) ? Math.min(MAX_COUNT, Math.max(PAGE, d.count)) : PAGE,
-});
+export const asFinder = (d: Finder): Finder => {
+  const eyes = asOneOf(d.eyes, ['any', ...SAME_EYES] as const, SAME_EYES[0]);
+  return {
+    genre: asOneOf(d.genre, GENRES, 'plain'),
+    mood: asOneOf(d.mood, ['all', ...MOODS] as const, 'all'),
+    common: d.common === true,
+    eyes: d.common === true && !isCommon(eyes) ? SAME_EYES[0] : eyes,
+    seed: Number.isSafeInteger(d.seed) ? d.seed : 1,
+    count: Number.isSafeInteger(d.count) ? Math.min(MAX_COUNT, Math.max(PAGE, d.count)) : PAGE,
+  };
+};

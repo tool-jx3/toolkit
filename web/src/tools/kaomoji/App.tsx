@@ -1,6 +1,7 @@
 /** 顏文字製作器：找一個、換個樣子、複製。規格：docs/refactor/specs/kaomoji.md */
 import { Dices, Plus, RefreshCw } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { isCommon } from '@/core/textart';
 import { Button, Field, Section, Segmented, Tabs, Toggle } from '@/ui';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { optionsOf, Pills, TextCard, TextHero } from '@/ui/TextShelf';
@@ -17,7 +18,16 @@ import {
   useFinder,
 } from './model';
 import { PartsTab } from './PartsTab';
-import { DECO_GROUPS, type DecoGroup, GENRES, type Genre, MOODS, type Mood } from './parts';
+import {
+  DECO_GROUPS,
+  type DecoGroup,
+  GENRES,
+  type Genre,
+  MOODS,
+  type Mood,
+  SAME_EYES,
+  type SameEyes,
+} from './parts';
 import {
   CHANGES,
   type Change,
@@ -48,6 +58,22 @@ function FindTab() {
             onChange={(genre) => set({ genre })}
           />
         </Field>
+        {f.genre === 'bare' ? (
+          <Field label="眼睛">
+            <Pills<SameEyes | 'any'>
+              label="眼睛"
+              value={f.eyes}
+              options={[
+                ...SAME_EYES.filter((e) => !f.common || isCommon(e)).map((value) => ({
+                  value,
+                  label: value,
+                })),
+                { value: 'any', label: '每個不一樣' },
+              ]}
+              onChange={(eyes) => set({ eyes })}
+            />
+          </Field>
+        ) : null}
         <Field label="心情">
           <Pills<Mood | 'all'>
             label="心情"

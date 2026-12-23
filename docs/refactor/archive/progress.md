@@ -375,3 +375,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | witch-barrier、共用層（core/vector/papercuts、ui/ThumbToggles） | 更多可以選的元素（使用者 2026-12-23「魔女結界增加更多可選擇的元素」）：剪紙 52 → 138 種、可以自己挑；主題 6 → 10；花紋紙 7 → 14、塗鴉 5 → 12，都能選；原本六個主題也多了剪紙，所以同一個排法會和之前不同 | ✅ |
 | witch-barrier、共用層（ui/PictureMotion 的 `children`、`transport`；ui/ThumbToggles 的 `dim`） | 自己擺剪紙與兩層（使用者 2026-12-23「可以做讓人手動移動物件在畫面上的位置的嗎」「背景跟前景增加功能可以分別編輯與匯出」）：用 LayoutCanvas 拖曳、縮放、旋轉，換前後、複製、換一種、移到另一層；背景與前景各有自己的設定，分開或一起匯出；以前的存檔照原來的樣子放到對應的那一層 | ✅ |
 | image-motion、共用層（ui/ThumbToggles 的 `animate`、`group`；ui/EffectGrid 的 `thumbFps`；ui/PictureMotion 的 `fixedPlays`、`colorOptions`、`webpQuality`） | 新工具「圖片動態產生器」（使用者 2026-12-23 貼了一則貼文說「這個可以參考並做相同的功能嗎」）：一張去背的圖加上登場、動作、效果、退場與文字，存成透明的動圖；原作沒有公開，只參考示範影片裡的功能 | ✅ |
+| kaomoji | 「只有五官」種類（使用者 2026-12-23 貼了一則 X 貼文「這個表情符號也不錯」）：沒有輪廓的 °꒳°，可以整批同一雙眼睛只換嘴巴；嘴巴多 30 種（貼文裡缺的 14 種、自己挑的 16 種）；`ㅇㅅㅇ` 這種眼睛是字母的也拆得開 | ✅ |
