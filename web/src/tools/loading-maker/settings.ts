@@ -4,10 +4,11 @@
  */
 import type { FontValue } from '@/core/fonts';
 import type { VanishKind } from '@/core/motion';
+import { SPINNER_IDS, type SpinnerId } from '@/core/spinner';
 import type { Keyframe } from '@/core/timeline';
 
-export type LoaderType = 'bar' | 'loop' | 'row' | 'none';
-export const LOADER_TYPES: readonly LoaderType[] = ['bar', 'loop', 'row', 'none'];
+export type LoaderType = 'bar' | 'loop' | 'icon' | 'row' | 'none';
+export const LOADER_TYPES: readonly LoaderType[] = ['bar', 'loop', 'icon', 'row', 'none'];
 
 export type BarStyle = 'rounded' | 'segmented' | 'pixel' | 'hearts' | 'bubbles';
 export const BAR_STYLES: readonly BarStyle[] = [
@@ -69,6 +70,10 @@ export const LOOP_STYLES: readonly LoopStyle[] = [
   'hearts',
   'ring',
 ];
+
+/** 文字的動態（F176） */
+export type TextEffect = 'none' | 'shimmer' | 'wave' | 'dots' | 'breathe';
+export const TEXT_EFFECTS: readonly TextEffect[] = ['none', 'shimmer', 'wave', 'dots', 'breathe'];
 
 export type MotionKind = 'none' | 'float' | 'bounce' | 'sway' | 'squish' | 'step' | 'wiggle';
 export const MOTION_KINDS: readonly MotionKind[] = [
@@ -142,6 +147,7 @@ export interface GradientStopSetting {
 export interface TextBlock {
   enabled: boolean;
   text: string;
+  effect: TextEffect;
   /** 區塊中心（畫布百分比） */
   x: number;
   y: number;
@@ -249,6 +255,18 @@ export interface LmSettings {
     clockwise: boolean;
     trail: boolean;
     pulse: boolean;
+  };
+  /** 載入圖示（F168～F175）；顏色用基本色、強調色，多色時用進度條的漸層色標 */
+  icon: {
+    style: SpinnerId;
+    /** 標準的高 px（縮放同循環動畫） */
+    size: number;
+    /** 粗細倍率 */
+    weight: number;
+    /** 播放速度（倍） */
+    speed: number;
+    reverse: boolean;
+    multicolor: boolean;
   };
   row: {
     mode: RowMode;
@@ -385,6 +403,14 @@ export const DEFAULT_SETTINGS: LmSettings = {
     trail: true,
     pulse: true,
   },
+  icon: {
+    style: 'trpg-d20',
+    size: 76,
+    weight: 1,
+    speed: 1,
+    reverse: false,
+    multicolor: false,
+  },
   row: {
     mode: 'progress',
     start: 'shape',
@@ -406,6 +432,7 @@ export const DEFAULT_SETTINGS: LmSettings = {
     top: {
       enabled: true,
       text: '冒險準備中',
+      effect: 'none',
       x: 50,
       y: 13,
       rotation: 0,
@@ -419,6 +446,7 @@ export const DEFAULT_SETTINGS: LmSettings = {
     bottom: {
       enabled: true,
       text: '正在整理角色卡與骰子，請稍候',
+      effect: 'none',
       x: 50,
       y: 91,
       rotation: 0,
@@ -484,6 +512,10 @@ export const RANGE = {
   loopRadius: [6, 90],
   loopSize: [2, 30],
   loopSpeed: [0.05, 4],
+  iconSize: [20, 300],
+  iconSizeInput: [10, 800],
+  iconWeight: [0.5, 1.8],
+  iconSpeed: [0.25, 3],
   rowCount: [1, 30],
   rowLength: [8, 120],
   rowSize: [4, 64],
@@ -576,6 +608,7 @@ function textBlock(v: unknown, d: TextBlock): TextBlock {
   return {
     enabled: bool(s.enabled, d.enabled),
     text: str(s.text, d.text),
+    effect: pick(s.effect, TEXT_EFFECTS, d.effect),
     x: num(s.x, RANGE.posInput, d.x),
     y: num(s.y, RANGE.posInput, d.y),
     rotation: num(s.rotation, RANGE.rotation, d.rotation),
@@ -627,6 +660,7 @@ export function normalizeSettings(input: unknown): LmSettings | null {
   const ld = isObj(input.loader) ? input.loader : {};
   const br = isObj(input.bar) ? input.bar : {};
   const lp = isObj(input.loop) ? input.loop : {};
+  const ic = isObj(input.icon) ? input.icon : {};
   const rw = isObj(input.row) ? input.row : {};
   const tx = isObj(input.text) ? input.text : {};
   const ex = isObj(input.export) ? input.export : {};
@@ -720,6 +754,14 @@ export function normalizeSettings(input: unknown): LmSettings | null {
       clockwise: bool(lp.clockwise, D.loop.clockwise),
       trail: bool(lp.trail, D.loop.trail),
       pulse: bool(lp.pulse, D.loop.pulse),
+    },
+    icon: {
+      style: pick(ic.style, SPINNER_IDS, D.icon.style),
+      size: num(ic.size, RANGE.iconSizeInput, D.icon.size),
+      weight: num(ic.weight, RANGE.iconWeight, D.icon.weight),
+      speed: num(ic.speed, RANGE.iconSpeed, D.icon.speed),
+      reverse: bool(ic.reverse, D.icon.reverse),
+      multicolor: bool(ic.multicolor, D.icon.multicolor),
     },
     row: {
       mode: rw.mode === 'loop' ? 'loop' : 'progress',
