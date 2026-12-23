@@ -770,7 +770,7 @@ export const TOOLS: readonly ToolEntry[] = [
     name: '立體地形沙盤',
     group: 'G10',
     status: 'live',
-    inspiration: { name: 'Topography（typo.toys）', url: 'https://typo.toys/topography' },
+    inspiration: { name: 'Piers Cowburn／Topography', url: 'https://typo.toys/topography' },
   },
   {
     id: 'tile-map',
