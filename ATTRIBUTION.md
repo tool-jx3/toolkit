@@ -61,6 +61,7 @@
 [chirorutyoco](https://github.com/chirorutyoco) 與
 [mkapornaky](https://github.com/mkapornaky) 與
 [z00mggwp](https://github.com/z00mggwp) 與
+[Katanari](https://katanari-art.com/guide/countdown) 與
 [monitacodes](https://github.com/monitacodes) 與
 [ilkkahanninen](https://github.com/ilkkahanninen) 與
 [chihaya369](https://github.com/chihaya369) 與
@@ -255,6 +256,7 @@
 | `line-boil` | 線條抖動產生器 | [Midori Tatsuta／LINE BOIL STUDIO](https://x.com/midori_tatsuta)（使用者上傳的檔案，沒有公開網址，連到作者的 X；All rights reserved、沒有授權條款：只參考功能、演算法與數值，程式、介面文字、預設集名稱與範例圖本站自己做） | —（新收錄，沒有舊版） |
 | `era-map-puzzle` | 雙時代地圖謎題 | [KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382)（使用者上傳的 LITE v1.2.6；檔內沒有授權或規約，視同未授權：只參考功能、演算法與數值，範例、房間名、規則句、內建平面圖、紋章、配色本站自己做） | —（新收錄，沒有舊版） |
 | `stream-pack` | 直播畫面包產生器 | [z00mggwp/obs-overlay-wizard](https://github.com/z00mggwp/obs-overlay-wizard)（MIT；時鐘與話題條的功能參考 [garciakim/03.TokiBerry](https://github.com/garciakim/03.TokiBerry)〔CC0〕、[ibukishirou/obs-topic-overlay](https://github.com/ibukishirou/obs-topic-overlay)〔未授權，只參考功能〕，整面版面的功能參考 [knightleft/trpg-overlay](https://github.com/knightleft/trpg-overlay)〔未授權，只參考功能〕） | —（新收錄，沒有舊版） |
+| `countdown-clock` | 直播倒數時鐘 | [Katanari／年越しカウントダウン時計](https://katanari-art.com/guide/countdown)（付費素材，不可重新散布；只參考說明頁寫的功能，圖與程式都是本站自己做的） | —（新收錄，沒有舊版） |
 | `puzzle-sheet` | 謎題紙產生器 | [monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)（MIT；找字）、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（MIT；迷宮、檢查）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（MIT；數獨）；數織只參考 [20leunam/Nonogram-book-generator](https://github.com/20leunam/Nonogram-book-generator)（GPL-3.0）README 寫的功能 | —（新收錄，沒有舊版） |
 | `point-map` | 地點關係圖產生器 | [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker)（沒有授權條款，只參考 README 寫的功能；程式、畫法、符號、配色、範例本站自己做） | —（新收錄，沒有舊版） |
 | `three-view` | 三視錯視立體產生器 | [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu)（MIT；參考功能與做法，程式照本站的結構自己寫，介面文字、符號、範本、配色本站自己做） | —（新收錄，沒有舊版） |
@@ -519,6 +521,8 @@
 
 `era-map-puzzle`（雙時代地圖謎題）照新工具引入流程直接在新框架做（2026-12-13，使用者上傳後說「加入這個」，選「新工具，三批全做」；三批都驗證完，2026-12-13 上線）：參考 KIIN 的「ふたりの異時図（Dual Atlas）」（[BOOTH 商品頁](https://kiin.booth.pm/items/9362382)；使用者上傳的 LITE v1.2.6，單一 HTML）。檔內沒有任何授權或規約，照本站對 KIIN 工具一貫的處理視同未授權，只參考功能、互動流程、演算法與數值——路線（答案的每一位輪流放在 A、B 的牌上、其他牌寫假的數字與不指向自己的「下一個」、重新洗牌一定換）、照名字實際解一遍的檢算與錯誤、提醒的條件、牌與整張地圖的尺寸、配合圖片排列、吸附原位的距離、復原步數照原作（原作只在 Playwright 的瀏覽器裡用 `file://` 開、只用 LITE 開放的功能比對過，規格 3.3、3.6）。程式照本站的結構改寫；範例的故事、房間名與痕跡（3 個，房間名避開原作範例的房間）、地圖下方的玩法、提示句與 GM 台本的段落（說法、句數、順序都本站自己編排）、介面文字、三種內建平面圖的格局與畫法（洋樓、學校、車站）、6 個紋章（鑰匙、鈴鐺、王冠、船錨、羽毛、蠟燭）、沙漏、三組紙的配色與名稱都是本站自己做的；原作的範例文字、平面圖、紋章圖、logo、配色、CSS 與系列工具的連結不用。原作 PRO 才有的全尺寸、沒有浮水印的輸出照本站慣例開放。第二批（2026-12-13）的玩家 HTML、號碼鎖（瀏覽器內建的 Web Crypto，數值照原作；只是演出，不是保密）、帶團進行的診斷（判斷順序照原作）、兩圖比較與對照頁同樣只參考功能與數值：程式照本站的結構寫，6 種開鎖演出的畫面與動畫、HTML 的版面、介面與說明文字、演出範例都是本站自己做的，原作 PL 用 HTML 的 CSS、演出動畫與文字都不用。第三批（2026-12-13）的紙質與老化、跨時代的記號、UV 隱形墨水同樣只參考種類與概念：畫法都是本站自己的（handout-maker 原本的紙質、老化、UV 畫法搬進 `core/` 共用，handout-maker 的輸出不變）；CCFOLIA 每人一個房間在原作的檔裡沒有程式，由本站自己設計，只用本站驗證過的欄位值；從間取り圖產生器帶兩張圖過來是本站的功能。
 
+`countdown-clock`（直播倒數時鐘）照新工具引入流程直接在新框架做（2026-12-23，使用者貼了[一則跨年倒數時鐘的貼文](https://x.com/Katanari04/status/2135677247482921271)）：功能參考 Katanari 的 [年越しカウントダウン時計](https://katanari-art.com/guide/countdown)——最後一分鐘日出、最後十秒換成大數字、歸零換成年份與祝賀、兩種形狀、提早幾秒歸零、測試用的面板。原作是付費素材、禁止重新散布，所以只看了公開的說明頁與貼文的影片，沒有取得、也沒有沿用它的檔案、圖或文字；12 種場景、三種形狀與全部程式都是本站自己做的。
+
 `stream-pack`（直播畫面包產生器）照新工具引入流程直接在新框架做（2026-12-22，使用者看過候選清單後說「修問題跟加新工具」）：參考 z00mggwp 的 [obs-overlay-wizard](https://github.com/z00mggwp/obs-overlay-wizard)（commit `5bb4004`，2026-12-21；MIT，Copyright (c) 2026 z00mggwp，授權全文在 `web/src/tools/stream-pack/UPSTREAM_LICENSE`）。沿用的是功能（成套的五個畫面、設定放在網址裡、匯出 OBS 場景集合）、霓虹・夕陽・黑白・街機・柔光玻璃五種風格的顏色數值、OBS 場景集合的欄位、倒數與社群輪播的數字；程式照本站的結構改寫，背景與框的畫法、古書・深海・終端機・調查檔案四種風格、鏡頭框的排法、圖示、範例的團與介面文字都是本站自己做的。原作的平台圖形記號不用（本站用通用圖示），連到作者另一個專案的 Twitch 即時聊天不用（要外部服務）。時鐘的選項（12 小時制、秒、日期）參考 garciakim 的 [03.TokiBerry](https://github.com/garciakim/03.TokiBerry)（`4f51304`，CC0 1.0；沒有沿用程式與配色）；話題條（最多三條、有標籤、空白的不顯示）參考 ibukishirou 的 [obs-topic-overlay](https://github.com/ibukishirou/obs-topic-overlay)（`1b19d1c`，沒有授權條款）、整面的跑團版面參考 knightleft 的 [trpg-overlay](https://github.com/knightleft/trpg-overlay)（沒有授權條款），這兩個只參考功能。OBS 場景集合的欄位另外對照 OBS Studio 與 obs-browser 的原始碼（GPL-2.0），只取檔案格式的事實。原作只在 Playwright 的瀏覽器裡用 `file://` 開來比對（規格 3.7），沒有在 Node 執行。
 
 `puzzle-sheet`（謎題紙產生器）照新工具引入流程直接在新框架做（2026-12-22，使用者看過候選清單後說「修問題跟加新工具」）：參考三個 MIT 的原作——[monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)（`781461f`，Copyright (c) 2026 Monita Sharma；找字的三級方向、長的詞先放、放不下時整張重來、詞的檢查）、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（`e58bba2`，Copyright (c) 2026 DeepDiver (muse-gs32)；做完再找一遍、放不進去的詞要列出來、迷宮的產生與最短路徑、數獨挖一格就數一次解）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（`304dd90`，Copyright (c) 2026 Kartario；數獨四級難度的數值、對稱挖空、解法由易到難的順序與逐步提示）；三份授權全文放在 `web/src/tools/puzzle-sheet/UPSTREAM_LICENSE`。數織的功能參考 [20leunam/Nonogram-book-generator](https://github.com/20leunam/Nonogram-book-generator)（`64bd5b4`，**GPL-3.0**：只看 README 寫的功能，沒有看也沒有用它的程式，演算法是本站自己寫的）。程式都照本站的結構改寫；藏線索（沒圈到的字、迷宮路線上的字、數獨的答案格）、每個詞只有一處、放不下時加大到多少、數織改一格就好與先給幾格的挑法、題目紙的版面與配色、玩家的 HTML、GM 說明、四個範例的情境與圖、介面文字都是本站自己做的；原作的主題詞表、範例、英文說明與樣式不用。文字變成數織用本站附帶的俐方體 11 號（Cubic 11，SIL OFL）。
@@ -759,6 +763,27 @@
 起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [CLEAR RIVERS](https://www.behance.net/gallery/256230085/CLEAR-RIVERS-FUTURISTIC-FONT)：
 那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗厚、扁寬、轉角斜切」這個類型。
 同一個分頁的俐方體 11 號、縫合像素體是 SIL OFL 1.1，授權全文在 `web/src/core/fonts/files/`。
+
+## 刷痕體（TK Drybrush）：本站自己設計的粗筆刷英文字型
+
+字型選單「本站字型」裡的「刷痕體」（2026-12-23）是本站自己設計的粗筆刷英文字型，MIT 授權：每個字寫成幾筆的骨架（`web/scripts/site-font/brush-glyphs.ts`），刷毛、乾掉的條紋由程式產生（`brush.ts`）。
+起因是使用者貼的一則 X 貼文，介紹 177Studio 的 [ACROSS BEFORE](https://www.behance.net/gallery/253224957/ACROSS-BEFORE-BRUSH-FREE-FONT)：
+那套字型只限個人、非商業使用，本站沒有收錄它的字型檔，也沒有描它的字形；同樣的只有「粗筆刷、往右斜、墨快乾掉」這個類型。
+
+## 異形明朝（TK Igyou 1～3）
+
+字型選單「本站字型」與道具卡製作器裡的「異形明朝」（2026-12-23，使用者指定）是月面商店（Mikanixonable）的
+[AI生成フリー漢字フォント「異形明朝」](https://booth.pm/ja/items/4647085)，SIL OFL 1.1，可以改作與再散布。
+原檔只有日文常用漢字與假名，本站補了字：標點、英數、注音與第二、三套缺的繁體字用
+[Noto Serif TC](https://fonts.google.com/noto/specimen/Noto+Serif+TC)（SIL OFL 1.1）；第一套本來就認不得字，缺的字借用原檔裡別的字形。
+因為改過，字型改名為 TK Igyou 1～3，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/igyou.py`，授權全文在 `web/src/core/fonts/files/igyou-*/`。
+
+## 歪扭手寫體、歪扭點陣體（TK Notauchi）
+
+字型選單「本站字型」與道具卡製作器裡的「歪扭手寫體」「歪扭點陣體」（2026-12-23，使用者指定）是 hakoniwa（[@8co28](https://x.com/8co28)）的
+[「のたうち」](https://meola.booth.pm/items/9490608)，SIL OFL 1.1，可以改作與再散布（原字型改作自 Noto Sans JP）。
+原檔沒有大部分的繁體字，本站照它的畫法從 [Noto Sans TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC)、Noto Sans SC（SIL OFL 1.1）的骨架補上缺的中文字與注音；原本有的字沒有改。
+因為改過，字型改名為 TK Notauchi，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/notauchi.py`，授權全文在 `web/src/core/fonts/files/notauchi*/`。
 
 ## 本 repo 的授權
 
