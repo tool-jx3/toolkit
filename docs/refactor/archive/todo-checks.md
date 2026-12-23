@@ -189,4 +189,5 @@
 - 2026-12-23：完成——countdown-clock（直播倒數時鐘；使用者貼了 [Katanari 的跨年倒數時鐘](https://x.com/Katanari04/status/2135677247482921271)，付費素材，只參考功能）。沒有做的：わんコメ的範本包（本站的網址本身就能連控制面板，不需要）、日文與韓文介面、歸零的音效。TODO「直播小道具」那一列的倒數疊加層做完了，剩正數計時、BGM 清單、輪盤、跑馬燈、擲骰。這次沒有做上游檢查。
 - 2026-12-23：完成——sakuga-fx 加手繪火焰轉場 6 種（使用者貼了 [RTFX animation 的貼文](https://x.com/rtfxanimation/status/2135401224522674247)；付費商品，沒有用到它的檔案，形狀與上色都自己寫）。這次沒有做上游檢查。
 - 2026-12-23：完成——sakuga-fx 補原作的兩個操作：在畫面上直接縮放與旋轉、疊加時每一層分開匯出（對照 koukaniFX 當天的最新版，使用者同意）。洋蔥皮、After Effects 指令稿、文字設定碼仍然不做。
+- 2026-12-23：完成——collage-set（拼貼場景組；使用者貼了 [MooN](https://x.com/0PENtheMooN/status/2135689389368057946) 與 [0hae_design](https://x.com/0hae_design/status/2135555999691862221) 的場景組貼文，問能不能用網頁做出這一類的所有元素）。沒有做的：直接連到 CCFOLIA 的房間（用房間 ZIP 匯入）、把元素存成 PSD（用分開的透明 PNG）。
 - 2026-12-23：完成——第二次搜尋的 12 項（使用者「都做」）：十個新工具 bgm-maker、hand-writing、stained-glass、graffiti-wall、glyph-anime、chara-theater、hand-prop、log-theater、mini-room、voxel-walker，辰宇落雁體改名「複寫手寫體」收進本站字型，SpritePilot 放進「其他網站」。TODO 裡更早的「視覺小說風的日誌回放」一列也由 log-theater 完成而刪掉；那一列提過、這次沒有做的：一張立繪分成 2／4 格表情、自己指定畫面像素。這次沒有做上游檢查。
