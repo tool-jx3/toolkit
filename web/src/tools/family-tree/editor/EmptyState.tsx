@@ -17,7 +17,7 @@ export function EmptyState() {
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
       <div
         data-overlay
-        className="pointer-events-auto flex max-w-sm flex-col items-center gap-2.5 rounded-xl border border-border bg-surface px-6 py-7 text-center shadow-2"
+        className="pointer-events-auto flex max-w-sm flex-col items-center gap-2.5 rounded-lg border border-border bg-surface px-6 py-7 text-center shadow-2"
       >
         <h2 className="m-0 text-lg font-semibold">{S.emptyTitle}</h2>
         <p className="m-0 text-sm leading-relaxed text-muted">{S.emptyBody}</p>

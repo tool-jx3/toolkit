@@ -222,15 +222,12 @@ export function App() {
                 }}
               >
                 {p.key && (
-                  <kbd className="absolute top-2 left-3 font-mono text-sm font-bold text-[#ffffffbf]">
+                  <kbd className="absolute top-2 left-3 font-mono text-sm font-bold text-white">
                     {p.key}
                   </kbd>
                 )}
                 {p.loop && (
-                  <Repeat
-                    aria-hidden
-                    className="absolute top-2.5 right-3 size-4 text-[#ffffffbf]"
-                  />
+                  <Repeat aria-hidden className="absolute top-2.5 right-3 size-4 text-white" />
                 )}
                 <span className="min-w-0 break-words">{padName(p)}</span>
               </button>

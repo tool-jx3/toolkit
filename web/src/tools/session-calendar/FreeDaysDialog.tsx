@@ -90,7 +90,7 @@ function MiniCalendar({
         aria-label={S.free.miniCal(monthTitle(ym))}
       >
         {weekOrder(weekStart).map((w) => (
-          <span key={`h${w}`} aria-hidden className="text-center text-[10px] text-muted">
+          <span key={`h${w}`} aria-hidden className="text-center text-[11px] text-muted">
             {WEEKDAY_NAMES[w]}
           </span>
         ))}

@@ -15,18 +15,18 @@ const GALLERY = url('_gallery');
 
 const THEMES = {
   dark: {
-    raised: 'rgb(48, 46, 55)',
-    accent: 'rgb(183, 156, 224)',
-    focus: 'rgb(214, 194, 245)',
+    raised: 'rgb(45, 52, 62)',
+    accent: 'rgb(140, 184, 234)',
+    focus: 'rgb(181, 211, 246)',
     success: 'rgb(127, 207, 154)',
-    muted: 'rgb(171, 165, 157)',
+    muted: 'rgb(163, 172, 184)',
   },
   light: {
     raised: 'rgb(255, 255, 255)',
-    accent: 'rgb(106, 76, 156)',
-    focus: 'rgb(106, 76, 156)',
-    success: 'rgb(29, 115, 64)',
-    muted: 'rgb(91, 87, 81)',
+    accent: 'rgb(29, 87, 150)',
+    focus: 'rgb(29, 87, 150)',
+    success: 'rgb(27, 109, 61)',
+    muted: 'rgb(82, 91, 102)',
   },
 } as const;
 

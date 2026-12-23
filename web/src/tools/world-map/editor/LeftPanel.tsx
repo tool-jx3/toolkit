@@ -60,7 +60,7 @@ function ToolButton({ tool, icon, keyHint }: { tool: ToolId; icon: ReactNode; ke
         {icon}
       </span>
       <span className="min-w-0 flex-1 truncate">{S.tools[tool]}</span>
-      {keyHint ? <kbd className="text-[10px] text-muted">{keyHint}</kbd> : null}
+      {keyHint ? <kbd className="text-[11px] text-muted">{keyHint}</kbd> : null}
     </button>
   );
 }

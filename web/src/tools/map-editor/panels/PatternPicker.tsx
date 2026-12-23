@@ -81,7 +81,7 @@ export function PatternPicker({ value, onChange, label, testId }: PatternPickerP
             title={S.pattern.solid}
             data-pattern="solid"
           >
-            <span className="rounded-sm bg-surface/80 px-1 text-[10px] text-fg">
+            <span className="rounded-sm bg-surface/80 px-1 text-[11px] text-fg">
               {S.pattern.solid}
             </span>
           </button>
