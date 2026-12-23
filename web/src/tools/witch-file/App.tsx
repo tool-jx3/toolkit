@@ -178,6 +178,7 @@ function LookTab() {
       <Section title="自己的圖" persistKey="witch-file:image">
         <Field label="魔女的圖" hint="放了就不用上面拼的造型；去背的最好看。">
           <DocImage
+            library="item"
             assets={assets}
             value={image}
             onChange={(v) =>

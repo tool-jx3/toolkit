@@ -492,6 +492,7 @@ function ImageDropField({
       data-state={ref ? 'loaded' : 'empty'}
     >
       <FileDrop
+        library="item"
         aria-label={t.area}
         accept="image/*"
         paste={paste}

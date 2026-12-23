@@ -173,6 +173,7 @@ export function IconPicker({
           ) : null}
           {source === 'upload' ? (
             <ImageDrop
+              library="item"
               label={S.icon.uploadDrop}
               hint={S.icon.uploadHint}
               paste="focus"
