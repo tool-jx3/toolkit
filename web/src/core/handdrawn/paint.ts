@@ -539,7 +539,8 @@ export function paintMarks(
     const size = m.line ? m.line.w : Math.min(b.w, b.h);
     /* 小的東西抖少一點，不然認不出來 */
     const path = pathOf(shaky(m.pts, r, amp * Math.min(1, 0.22 + size / 32)), k, at.x, at.y);
-    paths.push(path);
+    /* 暗部、光澤疊在別的東西上面，不用自己墊底 */
+    if (!m.veil) paths.push(path);
     const pad = SPREAD[style] * k + 2;
     const x = Math.max(0, Math.floor((b.x - at.x) * k - pad));
     const y = Math.max(0, Math.floor((b.y - at.y) * k - pad));
