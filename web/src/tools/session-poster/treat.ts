@@ -16,7 +16,9 @@ export function treat(img: Bitmap, how: Treat, ink: Ink): Bitmap {
   const k = Math.min(1, MAX / Math.max(img.width, img.height)) / cell;
   const [w, h] = [Math.max(2, Math.round(img.width * k)), Math.max(2, Math.round(img.height * k))];
   const canvas = makeCanvas(w, h);
-  const ctx = canvas.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D | null;
+  const ctx = canvas.getContext('2d', {
+    willReadFrequently: true,
+  }) as CanvasRenderingContext2D | null;
   if (!ctx) return img;
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img.source, 0, 0, w, h);
@@ -50,11 +52,14 @@ export function treat(img: Bitmap, how: Treat, ink: Ink): Bitmap {
         const d = (Math.cos((u * Math.PI * 2) / s) + Math.cos((q * Math.PI * 2) / s)) / 4 + 0.5;
         c = d * 0.92 + 0.04 > v ? dark : light;
       } else if (how === 'stipple') {
-        const n = Math.abs(Math.sin(Math.floor(x / 2) * 12.9898 + Math.floor(y / 2) * 78.233) * 43758.5453) % 1;
+        const n =
+          Math.abs(
+            Math.sin(Math.floor(x / 2) * 12.9898 + Math.floor(y / 2) * 78.233) * 43758.5453,
+          ) % 1;
         c = n * 0.86 + 0.07 > v ? dark : light;
       } else if (how === 'engrave') {
         const wave = Math.sin(x * 0.02) * 5 + (v - 0.5) * 7;
-        const d = Math.abs((((y + wave) % 6) + 6) % 6 - 3) / 3;
+        const d = Math.abs(((((y + wave) % 6) + 6) % 6) - 3) / 3;
         c = d < 1 - v * 1.12 + 0.03 ? dark : light;
       } else c = v < 0.34 ? dark : v < 0.62 ? mid : light;
       p[i * 4] = c[0]!;

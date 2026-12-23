@@ -116,7 +116,7 @@
 [nna66475-tech](https://github.com/nna66475-tech) 與
 [11H](https://milk-tools.com/mulberry/about) 與
 [マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 與
-[Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 等人製作的網頁小工具與開源專案為靈感來源的 243 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 等人製作的網頁小工具與開源專案為靈感來源的 244 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -270,6 +270,7 @@
 | [架空星座圖](https://tool-jx3.github.io/toolkit/tools/constellation/) | 不存在的星空：隨機產生星座，或自己點星星、連線、取名字、寫傳說；古典星圖、羊皮紙、現代三種畫風，圓形或長方形，附只有星星的玩家版 |
 | [進度鐘](https://tool-jx3.github.io/toolkit/tools/progress-clock/) | 看得見的倒數：圓鐘、進度條、點數三種，2～24 格，點一下填一格；另開玩家視窗同步顯示（主持人專用的不會出現），或把每一格存成一組圖貼進 CCFOLIA |
 | [招團貼產生器](https://tool-jx3.github.io/toolkit/tools/recruit-post/) | 把招募資訊排成一張圖：劇本、系統、名額、時間、平台、注意事項與聯絡方式，五種風格、三種尺寸，可以放主視覺；同時產生貼到 Discord、X 的文字 |
+| [跑團海報](https://tool-jx3.github.io/toolkit/tools/session-poster/) | 把劇本名、時間、規則排成一張有設計感的海報：27 種整套風格（包浩斯、像素、孟菲斯、普普漫畫、維多利亞、裝飾藝術、新藝術、青花、塔羅牌、哥德、蒸汽龐克、極光、賽博龐克、蒸氣波、孔版印刷、龐克撕字、廟口吉祥…），每種有自己的排版、字型、圖案、質感與三組配色；放進去的圖自動變成那種風格的樣子（網點、像素、點描、版畫線條），一次出海報、貼文、限時動態三種尺寸 |
 | [骰子機率](https://tool-jx3.github.io/toolkit/tools/dice-odds/) | 精確算出骰子的機率分布（不是模擬）：加減乘、取高取低、爆骰、骰池數成功，最多四個算式疊在一起比，看達標機率、平均與百分位；另有 CoC 7 版獎勵骰、懲罰骰與對抗檢定的成功率 |
 | [賓果卡產生器](https://tool-jx3.github.io/toolkit/tools/bingo-card/) | 跑團用的賓果卡：四組內建題庫（CoC、奇幻、主持人、年末回顧）或自己的題目，3 × 3～5 × 5、中間免費格，一次最多 60 張不重複的卡；印成 PDF、PNG，或玩家自己點的 HTML |
 | [紙立牌](https://tool-jx3.github.io/toolkit/tools/paper-mini/) | 把立繪印成剪下來、摺一摺就站得住的紙棋子：高度照公釐、一次好幾份並編號，背面可以鏡像、剪影或另一張圖；三種底座，自動排進 A4／A3／Letter 的 PDF，附校正用的尺 |
@@ -555,6 +556,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `constellation` | [架空星座圖](https://tool-jx3.github.io/toolkit/tools/constellation/) | [TreeLizarde/night_sky_generator](https://github.com/TreeLizarde/night_sky_generator) |
 | `progress-clock` | [進度鐘](https://tool-jx3.github.io/toolkit/tools/progress-clock/) | [CarlosFdez/global-progress-clocks](https://github.com/CarlosFdez/global-progress-clocks) |
 | `recruit-post` | [招團貼產生器](https://tool-jx3.github.io/toolkit/tools/recruit-post/) | （本站原創） |
+| `session-poster` | [跑團海報](https://tool-jx3.github.io/toolkit/tools/session-poster/) | [PhotoshopVIP／グラフィックデザイン 53 スタイル早見表](https://x.com/photoshopvip/status/2135716357631299755)（只參考有哪些風格） |
 | `dice-odds` | [骰子機率](https://tool-jx3.github.io/toolkit/tools/dice-odds/) | [Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop) |
 | `bingo-card` | [賓果卡產生器](https://tool-jx3.github.io/toolkit/tools/bingo-card/) | [townsean/bingo-card-generator](https://github.com/townsean/bingo-card-generator) |
 | `paper-mini` | [紙立牌](https://tool-jx3.github.io/toolkit/tools/paper-mini/) | [cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool) |

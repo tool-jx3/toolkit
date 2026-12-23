@@ -1,6 +1,17 @@
 /** 現代、極簡：包浩斯、貨運標籤、日系留白、剪紙有機形 */
 import type { Shape } from '@/core/vector';
-import { circle, line, mix, path, polygon, rect, smooth, star, text, vertical } from '@/core/vector/kit';
+import {
+  circle,
+  line,
+  mix,
+  path,
+  polygon,
+  rect,
+  smooth,
+  star,
+  text,
+  vertical,
+} from '@/core/vector/kit';
 import {
   type Board,
   block,
@@ -45,7 +56,13 @@ function bauhaus(b: Board): Shape[] {
     path(burst(w * 0.2, h * 0.88, w * 0.2, 24, 180, 0.42), { fill: ink, opacity: 0.12 }),
     ...hero(
       b,
-      { x: cx - R * 0.74, y: cy - R * 0.74, w: R * 1.48, h: R * 1.48, clip: circleClip(cx, cy, R * 0.74) },
+      {
+        x: cx - R * 0.74,
+        y: cy - R * 0.74,
+        w: R * 1.48,
+        h: R * 1.48,
+        clip: circleClip(cx, cy, R * 0.74),
+      },
       { x: cx, y: cy, size: R * 1.24, fill: bg, line: ink, outline: ink, outlineWidth: 2.4 },
     ),
     line(-20, h * 0.86, w + 20, h * 0.86 - (w + 40) * 0.98, { stroke: ink, width: 22 }),
@@ -53,11 +70,28 @@ function bauhaus(b: Board): Shape[] {
     line(w * 0.4, h * 0.6, w * 0.4, h, { stroke: ink, width: 9 }),
     ...t.shapes,
     rect(70, t.bottom + 14, 150, 10, { fill: ink }),
-    fitted(words.english.toUpperCase(), 70, t.bottom + 62, 34, w * 0.36, { fill: ink, weight: 700, family: SANS }),
-    fitted(words.tagline, 70, t.bottom + 106, 26, w * 0.36, { fill: ink, weight: 500, family: SANS }),
+    fitted(words.english.toUpperCase(), 70, t.bottom + 62, 34, w * 0.36, {
+      fill: ink,
+      weight: 700,
+      family: SANS,
+    }),
+    fitted(words.tagline, 70, t.bottom + 106, 26, w * 0.36, {
+      fill: ink,
+      weight: 500,
+      family: SANS,
+    }),
     line(w * 0.6, h * 0.79, w - 70, h * 0.79, { stroke: ink, width: 5 }),
-    ...rows(words.info, w * 0.6, h * 0.79 + 44, 30, 46, w * 0.4 - 70, { fill: ink, weight: 700, family: SANS }),
-    fitted(words.credit, w - 70, h - 50, 22, w * 0.4, { fill: ink, weight: 500, anchor: 'end', family: SANS }),
+    ...rows(words.info, w * 0.6, h * 0.79 + 44, 30, 46, w * 0.4 - 70, {
+      fill: ink,
+      weight: 700,
+      family: SANS,
+    }),
+    fitted(words.credit, w - 70, h - 50, 22, w * 0.4, {
+      fill: ink,
+      weight: 500,
+      anchor: 'end',
+      family: SANS,
+    }),
     ...wear(b, bg, 0.7),
   ];
 }
@@ -83,16 +117,25 @@ function cargo(b: Board): Shape[] {
   const s = y[1] - y[0];
   return [
     full(b, bg),
-    ...['top', 'side'].map(
-      (): Shape =>
-        fitted([words.english.toUpperCase(), words.tagline].filter(Boolean).join('　●　'), m + 14, h / 2, 21, h - 180, {
-          fill: ink,
-          rotate: -90,
-          anchor: 'middle',
-          weight: 500,
-          family: SANS,
-        }),
-    ).slice(0, 1),
+    ...['top', 'side']
+      .map(
+        (): Shape =>
+          fitted(
+            [words.english.toUpperCase(), words.tagline].filter(Boolean).join('　●　'),
+            m + 14,
+            h / 2,
+            21,
+            h - 180,
+            {
+              fill: ink,
+              rotate: -90,
+              anchor: 'middle',
+              weight: 500,
+              family: SANS,
+            },
+          ),
+      )
+      .slice(0, 1),
     cell(y[0], y[4] - y[0]),
     ...y.slice(1, 4).map((v) => line(x0, v, x1, v, { stroke: ink, width: 7 })),
     /* 上：警告圖示與主圖 */
@@ -103,7 +146,11 @@ function cargo(b: Board): Shape[] {
       { x: x1 - s / 2, y: cy, size: s * 0.76, fill: ink, line: bg },
     ),
     text('↑↑', x0 + 26, y[0] + 78, 120, { fill: ink, weight: 900, family: SANS }),
-    fitted(words.credit, x0 + 28, y[1] - 40, 30, W - s - 60, { fill: ink, weight: 700, family: SANS }),
+    fitted(words.credit, x0 + 28, y[1] - 40, 30, W - s - 60, {
+      fill: ink,
+      weight: 700,
+      family: SANS,
+    }),
     text(`NO. ${code}`, x0 + 28, y[1] - 86, 30, { fill: red, weight: 700, family: SANS }),
     /* 中：標題 */
     ...block(words.title, x0 + 26, y[1] + 12, W - 52, y[2] - y[1] - 24, {
@@ -134,7 +181,11 @@ function cargo(b: Board): Shape[] {
       const at = y[3] + k * i;
       return [
         ...(i ? [line(x0 + W * 0.56, at, x1, at, { stroke: ink, width: 4 })] : []),
-        fitted(t, x0 + W * 0.56 + 22, at + k / 2, 34, W * 0.44 - 44, { fill: ink, weight: 700, family: SANS }),
+        fitted(t, x0 + W * 0.56 + 22, at + k / 2, 34, W * 0.44 - 44, {
+          fill: ink,
+          weight: 700,
+          family: SANS,
+        }),
       ];
     }),
     ...wear(b, bg, 1.2),
@@ -144,7 +195,10 @@ function cargo(b: Board): Shape[] {
 function calm(b: Board): Shape[] {
   const { w, h, words, r } = b;
   const [bg, ink, sand, stone, clay] = b.c;
-  const layer = (y: number, amp: number, c: string) => path(ridge(r, w, h * y, amp, 4, h), { fill: c });
+  const lines = splitTitle(words.title, words.title.length > 9 ? 2 : 1);
+  const cx = w * (lines.length > 1 ? 0.54 : 0.62);
+  const layer = (y: number, amp: number, c: string) =>
+    path(ridge(r, w, h * y, amp, 4, h), { fill: c });
   return [
     full(b, bg),
     circle(w * 0.4, h * 0.3, w * 0.25, { fill: sand }),
@@ -154,12 +208,14 @@ function calm(b: Board): Shape[] {
     ...hero(
       b,
       { x: w * 0.34, y: h * 0.17, w: w * 0.44, h: h * 0.42 },
-      { x: w * 0.64, y: h * 0.42, size: w * 0.42, fill: ink, line: bg },
+      { x: cx, y: h * 0.42, size: w * 0.42, fill: ink, line: bg },
     ),
     layer(0.66, 60, stone),
     layer(0.75, 40, mix(stone, ink, 0.45)),
-    path(`M0 ${h * 0.83}Q${w * 0.3} ${h * 0.79} ${w * 0.6} ${h * 0.83}T${w} ${h * 0.82}V${h}H0Z`, { fill: bg }),
-    ...splitTitle(words.title, words.title.length > 9 ? 2 : 1).flatMap((l, col, all) => {
+    path(`M0 ${h * 0.83}Q${w * 0.3} ${h * 0.79} ${w * 0.6} ${h * 0.83}T${w} ${h * 0.82}V${h}H0Z`, {
+      fill: bg,
+    }),
+    ...lines.flatMap((l, col, all) => {
       const most = Math.max(...all.map((t) => t.length));
       const s = Math.min(all.length > 1 ? 74 : 104, (h * 0.58) / most / 1.14);
       return vertical(l, w - 112 - col * s * 1.4, 112 + s / 2 + col * s, s, {
@@ -169,10 +225,27 @@ function calm(b: Board): Shape[] {
         family: SERIF,
       });
     }),
-    ...tracked(words.english.toUpperCase(), 76, h * 0.88, 26, 10, { fill: ink, family: SERIF, weight: 500, fit: w * 0.5 }),
-    fitted(words.tagline, 76, h * 0.88 + 50, 30, w * 0.5, { fill: ink, family: SERIF, weight: 500 }),
-    fitted(words.credit, 76, h * 0.88 + 96, 22, w * 0.5, { fill: mix(ink, bg, 0.3), family: SERIF }),
-    ...rows(words.info, w - 76, h * 0.88 - 10, 24, 38, w * 0.36, { fill: ink, anchor: 'end', family: SERIF, weight: 500 }),
+    ...tracked(words.english.toUpperCase(), 76, h * 0.88, 26, 10, {
+      fill: ink,
+      family: SERIF,
+      weight: 500,
+      fit: w * 0.5,
+    }),
+    fitted(words.tagline, 76, h * 0.88 + 50, 30, w * 0.5, {
+      fill: ink,
+      family: SERIF,
+      weight: 500,
+    }),
+    fitted(words.credit, 76, h * 0.88 + 96, 22, w * 0.5, {
+      fill: mix(ink, bg, 0.3),
+      family: SERIF,
+    }),
+    ...rows(words.info, w - 76, h * 0.88 - 10, 24, 38, w * 0.36, {
+      fill: ink,
+      anchor: 'end',
+      family: SERIF,
+      weight: 500,
+    }),
     rect(30, 30, w - 60, h - 60, { stroke: ink, width: 2, opacity: 0.5 }),
     ...wear(b, ink, 0.5),
   ];
@@ -190,7 +263,10 @@ function organic(b: Board): Shape[] {
       { fill: c },
     );
   const [vineStem, vineLeaf] = vine(
-    Array.from({ length: 7 }, (_, i) => [w * 0.17 + Math.sin(i * 0.7) * 34, h * (0.66 - i * 0.065)] as const),
+    Array.from(
+      { length: 7 },
+      (_, i) => [w * 0.17 + Math.sin(i * 0.7) * 34, h * (0.66 - i * 0.065)] as const,
+    ),
     120,
     1,
     0.24,
@@ -204,17 +280,52 @@ function organic(b: Board): Shape[] {
     blob(w * 0.8, h * 0.8, 120, blue),
     path(vineStem, { stroke: green, width: 9, cap: 'round' }),
     path(vineLeaf, { fill: green }),
-    ...[0, 1, 2, 3, 4].map((i) => path(leaf(w * 0.9, h * 0.94, 190, -150 + i * 30, 0.2), { fill: gold })),
-    path(star(w * 0.42, h * 0.27, 40, 8, 0.4).length ? polygon(star(w * 0.42, h * 0.27, 40, 8, 0.4)) : '', { fill: ink }),
+    ...[0, 1, 2, 3, 4].map((i) =>
+      path(leaf(w * 0.9, h * 0.94, 190, -150 + i * 30, 0.2), { fill: gold }),
+    ),
+    path(
+      star(w * 0.42, h * 0.27, 40, 8, 0.4).length
+        ? polygon(star(w * 0.42, h * 0.27, 40, 8, 0.4))
+        : '',
+      { fill: ink },
+    ),
     ...hero(
       b,
-      { x: w * 0.22, y: h * 0.31, w: w * 0.56, h: w * 0.56, clip: circleClip(w * 0.5, h * 0.31 + w * 0.28, w * 0.28) },
+      {
+        x: w * 0.22,
+        y: h * 0.31,
+        w: w * 0.56,
+        h: w * 0.56,
+        clip: circleClip(w * 0.5, h * 0.31 + w * 0.28, w * 0.28),
+      },
       { x: w * 0.52, y: h * 0.5, size: w * 0.5, fill: ink, line: bg },
     ),
-    ...block(words.title, w / 2, 50, w - 130, h * 0.17, { anchor: 'middle', weight: 900, fill: ink, family: SANS }).shapes,
-    ...block(words.tagline, w / 2, h * 0.725, w * 0.62, h * 0.06, { anchor: 'middle', weight: 700, fill: ink, family: SANS, max: 36 }).shapes,
-    ...rows(everything(words), w / 2, h * 0.795, 28, 42, w * 0.5, { anchor: 'middle', fill: ink, weight: 700, family: SANS }),
-    ...tracked(words.english.toUpperCase(), w / 2, h - 46, 24, 9, { anchor: 'middle', fill: ink, weight: 700, family: SANS, fit: w * 0.8 }),
+    ...block(words.title, w / 2, 50, w - 130, h * 0.17, {
+      anchor: 'middle',
+      weight: 900,
+      fill: ink,
+      family: SANS,
+    }).shapes,
+    ...block(words.tagline, w / 2, h * 0.725, w * 0.62, h * 0.06, {
+      anchor: 'middle',
+      weight: 700,
+      fill: ink,
+      family: SANS,
+      max: 36,
+    }).shapes,
+    ...rows(everything(words), w / 2, h * 0.795, 28, 42, w * 0.5, {
+      anchor: 'middle',
+      fill: ink,
+      weight: 700,
+      family: SANS,
+    }),
+    ...tracked(words.english.toUpperCase(), w / 2, h - 46, 24, 9, {
+      anchor: 'middle',
+      fill: ink,
+      weight: 700,
+      family: SANS,
+      fit: w * 0.8,
+    }),
     ...wear(b, bg, 0.6),
   ];
 }
@@ -230,7 +341,11 @@ export const MODERN: readonly PosterStyle[] = [
       ['#1b1c22', '#f3ead8', '#e8562c', '#2f7d86', '#e9c46a'],
       ['#f2efe9', '#22242c', '#6b4ea0', '#22242c', '#e37ca2'],
     ],
-    fonts: [['Noto Sans TC', 900], ['Noto Sans TC', 700], ['Noto Sans TC', 500]],
+    fonts: [
+      ['Noto Sans TC', 900],
+      ['Noto Sans TC', 700],
+      ['Noto Sans TC', 500],
+    ],
     treat: 'duo',
     ink: [1, 0],
     polish: 'print',
@@ -246,7 +361,12 @@ export const MODERN: readonly PosterStyle[] = [
       ['#f2c230', '#17140c', '#17140c', '#17140c', '#17140c'],
       ['#1b1d1f', '#eceae2', '#ff7a2e', '#eceae2', '#eceae2'],
     ],
-    fonts: [['Noto Sans TC', 900], ['Noto Sans TC', 700], ['Noto Sans TC', 500], ['Bebas Neue', 400]],
+    fonts: [
+      ['Noto Sans TC', 900],
+      ['Noto Sans TC', 700],
+      ['Noto Sans TC', 500],
+      ['Bebas Neue', 400],
+    ],
     treat: 'halftone',
     ink: [1, 0],
     polish: 'print',
@@ -262,7 +382,11 @@ export const MODERN: readonly PosterStyle[] = [
       ['#e8ecea', '#26353a', '#b9c8c5', '#7c9696', '#d08a6a'],
       ['#23262b', '#ece4d4', '#c2703f', '#4a5058', '#d8a25a'],
     ],
-    fonts: [['Noto Serif TC', 700], ['Noto Serif TC', 500], ['Noto Serif TC', 400]],
+    fonts: [
+      ['Noto Serif TC', 700],
+      ['Noto Serif TC', 500],
+      ['Noto Serif TC', 400],
+    ],
     treat: 'duo',
     ink: [1, 0],
     polish: 'print',
@@ -278,7 +402,10 @@ export const MODERN: readonly PosterStyle[] = [
       ['#20233a', '#fdf3df', '#f0705a', '#5a8de0', '#5fb98a'],
       ['#f6e9ea', '#3a2438', '#d2557c', '#7a68b8', '#5a8f7a'],
     ],
-    fonts: [['Noto Sans TC', 900], ['Noto Sans TC', 700]],
+    fonts: [
+      ['Noto Sans TC', 900],
+      ['Noto Sans TC', 700],
+    ],
     treat: 'cut',
     ink: [1, 0, 3],
     polish: 'print',

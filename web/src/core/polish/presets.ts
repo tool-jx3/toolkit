@@ -264,7 +264,7 @@ export const POLISH_PRESETS: readonly PolishPreset[] = [
     shade: '#3a3550',
     light: '#fff4e0',
     tone: 22,
-    shift: 20,
+    shift: 11,
     vignette: 10,
     grain: 42,
   }),

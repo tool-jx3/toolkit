@@ -5,8 +5,8 @@ import { type EmblemId, type EmblemPaint, emblem } from '@/core/vector/emblems';
 import {
   type Bitmap,
   circle,
-  coverImage,
   createRandom,
+  lightness,
   type Pt,
   path,
   polygon,
@@ -36,6 +36,8 @@ export interface Board {
   emblem: EmblemId;
   /** 處理成這種風格的圖；沒放圖時是 null */
   image: Bitmap | null;
+  /** 圖要露出哪裡：x、y 是 0～100，zoom 是放大的倍率 */
+  focus: { x: number; y: number; zoom: number };
   r: Random;
   seed: number;
 }
@@ -186,7 +188,8 @@ export function flow(
 ): Shape[] {
   const { sep = '　・　', ...paint } = p;
   const one = list.join(sep);
-  if (list.length < 2 || estimateTextWidth(one, size * 0.86) <= w) return [fitted(one, x, y, size, w, paint)];
+  if (list.length < 2 || estimateTextWidth(one, size * 0.86) <= w)
+    return [fitted(one, x, y, size, w, paint)];
   /* 切在兩行最接近一樣長的地方，兩行用同一個字級 */
   const wide = (l: readonly string[]) => estimateTextWidth(l.join(sep), size);
   let best = { cut: 1, w: 1e9 };
@@ -208,6 +211,31 @@ export const boxClip = (x: number, y: number, w: number, h: number): string =>
   `M${num(x)} ${num(y)}h${num(w)}v${num(h)}h${num(-w)}Z`;
 export const archClip = (x: number, y: number, w: number, h: number): string =>
   `M${num(x)} ${num(y + h)}V${num(y + w / 2)}a${num(w / 2)} ${num(w / 2)} 0 0 1 ${num(w)} 0V${num(y + h)}Z`;
+function placed(
+  img: Bitmap,
+  box: { x: number; y: number; w: number; h: number },
+  focus: Board['focus'],
+): Shape {
+  const k = Math.max(box.w / img.width, box.h / img.height) * focus.zoom;
+  const [w, h] = [box.w / k, box.h / k];
+  return {
+    type: 'image',
+    source: img.source,
+    x: box.x,
+    y: box.y,
+    w: box.w,
+    h: box.h,
+    crop: {
+      x: ((img.width - w) * focus.x) / 100,
+      y: ((img.height - h) * focus.y) / 100,
+      w,
+      h,
+    },
+  };
+}
+/** 放在 back 上比較看得清楚的那個顏色 */
+export const readable = (back: string, a: string, b: string): string =>
+  Math.abs(lightness(a) - lightness(back)) >= Math.abs(lightness(b) - lightness(back)) ? a : b;
 /** 放了圖就用圖填滿 clip 的範圍，沒有就放圖案 */
 export function hero(
   b: Board,
@@ -219,7 +247,7 @@ export function hero(
       {
         type: 'group',
         clip: box.clip ?? boxClip(box.x, box.y, box.w, box.h),
-        items: [coverImage(b.image, box.x, box.y, box.w, box.h)],
+        items: [placed(b.image, box, b.focus)],
       },
     ];
   const { x, y, size, ...paint } = mark;
@@ -293,9 +321,17 @@ export function ridge(
   pts[n] = [w + 20, pts[n]![1]];
   return `${smooth(pts)}L${w + 20} ${num(floor)}L-20 ${num(floor)}Z`;
 }
-export function peaks(r: Random, w: number, y: number, amp: number, n: number, floor: number): string {
+export function peaks(
+  r: Random,
+  w: number,
+  y: number,
+  amp: number,
+  n: number,
+  floor: number,
+): string {
   const pts: Pt[] = [[-10, floor]];
-  for (let i = 0; i <= n; i++) pts.push([(w * i) / n, y - (i % 2 ? r.range(0.5, 1) : r.range(0, 0.35)) * amp]);
+  for (let i = 0; i <= n; i++)
+    pts.push([(w * i) / n, y - (i % 2 ? r.range(0.5, 1) : r.range(0, 0.35)) * amp]);
   pts.push([w + 10, floor]);
   return polygon(pts);
 }
@@ -337,14 +373,28 @@ export function vine(pts: readonly Pt[], size: number, every = 1, fat = 0.32): [
   return [smooth(pts), leaves];
 }
 /** 捲起來的線（裝飾的角）：從外往內 */
-export function curl(x: number, y: number, r: number, turns: number, from: number, dir: 1 | -1 = 1): Pt[] {
+export function curl(
+  x: number,
+  y: number,
+  r: number,
+  turns: number,
+  from: number,
+  dir: 1 | -1 = 1,
+): Pt[] {
   const n = Math.max(8, Math.round(turns * 14));
   return Array.from({ length: n + 1 }, (_, i) =>
     polar(x, y, r * (1 - (i / n) * 0.86), from + dir * turns * 360 * (i / n)),
   );
 }
 /** 玫瑰：一圈圈往內的花瓣 */
-export function rose(x: number, y: number, s: number, dark: string, light: string, edge: string): Shape[] {
+export function rose(
+  x: number,
+  y: number,
+  s: number,
+  dark: string,
+  light: string,
+  edge: string,
+): Shape[] {
   const out: Shape[] = [];
   for (const [ring, n] of [
     [1, 6],
@@ -363,7 +413,11 @@ export function rose(x: number, y: number, s: number, dark: string, light: strin
       );
     }
   out.push(
-    path(smooth(curl(x, y, s * 0.24, 1.5, 40)), { stroke: edge, width: Math.max(1, s * 0.05), cap: 'round' }),
+    path(smooth(curl(x, y, s * 0.24, 1.5, 40)), {
+      stroke: edge,
+      width: Math.max(1, s * 0.05),
+      cap: 'round',
+    }),
   );
   return out;
 }
@@ -388,11 +442,7 @@ export function banner(
       ]),
       { fill: p.back, ...o },
     );
-  return [
-    tail(-1, l),
-    tail(1, l + w),
-    path(boxClip(l, t, w, h), { fill: p.fill, ...o }),
-  ];
+  return [tail(-1, l), tail(1, l + w), path(boxClip(l, t, w, h), { fill: p.fill, ...o })];
 }
 /** 撕過的紙：四邊不齊 */
 export function torn(r: Random, x: number, y: number, w: number, h: number, rough = 6): string {
@@ -414,7 +464,7 @@ export function torn(r: Random, x: number, y: number, w: number, h: number, roug
 export function floor(w: number, y0: number, h: number, cols = 14, lines = 9): string {
   let d = '';
   const at = (i: number) => y0 + h * (i / lines) ** 1.9;
-  const x = (c: number, y: number) => w / 2 + ((c - cols / 2) * w * 0.16 * (0.28 + (y - y0) / h)) ;
+  const x = (c: number, y: number) => w / 2 + (c - cols / 2) * w * 0.16 * (0.28 + (y - y0) / h);
   for (let i = 0; i < lines; i++)
     for (let c = -6; c < cols + 6; c++)
       if ((i + c) % 2 === 0)
