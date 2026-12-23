@@ -2,8 +2,10 @@
  * 拍立得相框產生器：照片放進拍立得相框、下方寫字，用壓克力筆在三個圖層上塗鴉、貼上加白邊的貼紙，存成 PNG。
  * 規格：docs/refactor/specs/polaroid.md。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { pickFiles } from '@/core/files';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
@@ -48,16 +50,6 @@ import {
 } from './store';
 import { S, type TabId } from './strings';
 
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪（這次開頁放進來的不刪） */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
 /** 一批檔案的結果（照片、貼紙）：一則通知 */
 function useBatchToast() {
   const toast = useToast();
@@ -80,15 +72,6 @@ function usePhotoLoader() {
 function useStickerLoader() {
   const notify = useBatchToast();
   return async (files: File[]) => notify(await addStickerFiles(files));
-}
-
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
 }
 
 /**
@@ -147,7 +130,6 @@ function Settings() {
   ];
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <SaveErrorNotice />
       <Tabs<TabId>
         aria-label={S.tabsLabel}
         value={tab}
@@ -247,7 +229,7 @@ export function App() {
   const hasPhoto = useDoc((s) => !!s.data.photo);
   const stickerIds = useDoc((s) => s.data.stickers.map((x) => x.id).join('|'));
   const selected = useUi((s) => s.selectedSticker);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   useTestHook();
 
   /* 復原之後選取的貼紙不見了：取消選取 */

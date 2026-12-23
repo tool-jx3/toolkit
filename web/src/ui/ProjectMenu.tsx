@@ -7,9 +7,10 @@
  * 剛套用、還在背景存的圖：給 pending 時存檔前先等它（2026-12-09）；這一頁的加圖（`pageImageSaves()`：選檔、拖放、貼上
  * 之後還在存的圖）一律先等（2026-12-10），等完用最新的 getData／getFiles（有圖時才給 getFiles 的工具也存得到圖）。
  */
-import { ChevronDown, FolderOpen, RotateCcw, Save } from 'lucide-react';
+import { ChevronDown, FolderOpen, Library, RotateCcw, Save } from 'lucide-react';
 import { DropdownMenu } from 'radix-ui';
 import {
+  type ComponentType,
   type ReactNode,
   type Ref,
   useEffect,
@@ -31,11 +32,13 @@ import {
   serializeProject,
   serializeProjectZip,
 } from '@/core/storage/project';
+import { titleOf, worksAvailable } from '@/core/storage/works';
 import { buttonClass } from './Button';
 import { cn } from './cn';
 import { type ConfirmOptions, useConfirm } from './Dialog';
 import { useToast } from './Toast';
 import { useNextCommit } from './useNextCommit';
+import type { ProjectPack, WorksDialogProps } from './WorksDialog';
 
 /** 專案選單的結果通知（給了 onNotify 時改用它，不跳通知；工具可以寫進自己的狀態列） */
 export interface ProjectNotice {
@@ -174,6 +177,11 @@ export interface ProjectMenuProps<T> {
    * getData、getFiles、beforeSave、檔名（工具的閉包換成加圖後的那一份）。
    */
   pending?: PendingWork;
+  /**
+   * 選單裡的「我的作品…」（同一個工具存好幾份，2026-12-24；`@/core/storage/works`）。
+   * 工具已經有自己的存檔格、快照時給 false。
+   */
+  works?: boolean;
   className?: string;
   /**
    * 從選單以外打開「開啟專案檔…」（例：開頁畫面的「開啟專案檔」按鈕；2026-12-13 介面質感第四批）。
@@ -320,6 +328,7 @@ export function ProjectMenu<T>({
   openAccept,
   onForeignFile,
   pending,
+  works = true,
   className,
   ref,
 }: ProjectMenuProps<T>) {
@@ -331,7 +340,11 @@ export function ProjectMenu<T>({
   live.current = { getData, getFiles, beforeSave, exactFileName, saveFileName, fileNameFor };
   const nextCommit = useNextCommit();
 
-  const save = async () => {
+  /**
+   * 現在的內容 → 專案檔（「存成專案檔」與「我的作品」共用）。工具說不能存（beforeSave）時說明原因、回傳 null；
+   * 做不出來時丟錯。
+   */
+  const pack = async (): Promise<ProjectPack | null> => {
     /*
      * 剛套用、剛加進來還在背景存的圖先寫進內容（沒有時不等，和以前一樣在同一輪存檔）；
      * 等到上限還沒好就照存、提示可能不含它
@@ -354,42 +367,50 @@ export function ProjectMenu<T>({
     const blocked = beforeSave?.();
     if (blocked) {
       toast({ title: blocked, tone: 'warning' });
-      return;
+      return null;
     }
     const stamp = new Date();
     const exact = exactFileName ?? saveFileName?.();
     const base =
       fileNameFor?.(stamp) ??
       `${fileName ?? toolId}_${stamp.getFullYear()}${pad2(stamp.getMonth() + 1)}${pad2(stamp.getDate())}`;
-    const done = (name: string) => {
-      if (onNotify) onNotify({ kind: 'saved', tone: 'success', fileName: name });
-      else toast({ title: '已存成專案檔', description: name, tone: 'success' });
-      onSaved?.(name);
-    };
     try {
       if (getFiles) {
         setBusy('save');
         const files = await getFiles();
-        const name = exact ?? fileNameWithExt(base, 'zip');
-        downloadBytes(
-          serializeProjectZip(toolId, version, getData(), files, stamp),
-          name,
-          'application/zip',
-        );
-        done(name);
-      } else {
-        const name = exact ?? fileNameWithExt(base, 'json');
-        downloadText(serializeProject(toolId, version, getData(), stamp), name, 'application/json');
-        done(name);
+        const data = getData();
+        return {
+          name: exact ?? fileNameWithExt(base, 'zip'),
+          content: serializeProjectZip(toolId, version, data, files, stamp),
+          title: titleOf(data),
+        };
       }
+      const data = getData();
+      return {
+        name: exact ?? fileNameWithExt(base, 'json'),
+        content: serializeProject(toolId, version, data, stamp),
+        title: titleOf(data),
+      };
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const save = async () => {
+    try {
+      const p = await pack();
+      if (!p) return;
+      if (typeof p.content === 'string') downloadText(p.content, p.name, 'application/json');
+      else downloadBytes(p.content, p.name, 'application/zip');
+      if (onNotify) onNotify({ kind: 'saved', tone: 'success', fileName: p.name });
+      else toast({ title: '已存成專案檔', description: p.name, tone: 'success' });
+      onSaved?.(p.name);
     } catch (e) {
       toast({
         title: '無法存成專案檔',
         description: e instanceof Error ? e.message : String(e),
         tone: 'danger',
       });
-    } finally {
-      setBusy(null);
     }
   };
 
@@ -407,6 +428,11 @@ export function ProjectMenu<T>({
         (getFiles ? '.zip,.json,application/zip,application/json' : '.json,application/json'),
     });
     if (!file) return;
+    await openFile(file, confirmOpen === undefined || confirmOpen === true);
+  };
+
+  /** 讀專案檔、（要問就）問過之後換上；回傳有沒有換成 */
+  const openFile = async (file: File, ask: boolean, opened = openedMessage): Promise<boolean> => {
     setBusy('open');
     try {
       const bytes = await readAsBytes(file);
@@ -424,16 +450,16 @@ export function ProjectMenu<T>({
           !(e instanceof ProjectNewerError) &&
           (await onForeignFile(file, bytes, e))
         )
-          return;
+          return true;
         throw e;
       }
-      if (confirmOpen === undefined || confirmOpen === true) {
+      if (ask) {
         const ok = await confirm({
           title: '開啟專案檔？',
           description: `目前的設定會被「${file.name}」取代。`,
           confirmLabel: '開啟',
         });
-        if (!ok) return;
+        if (!ok) return false;
       }
       const loaded = await onLoad(project.data, project, project.files, file);
       if (loaded === false) throw new ProjectFileError('專案檔的內容無法使用。');
@@ -447,7 +473,7 @@ export function ProjectMenu<T>({
         );
       else
         toast({
-          title: openedMessage,
+          title: opened,
           description: warnings.length ? (
             <>
               {file.name}
@@ -462,11 +488,13 @@ export function ProjectMenu<T>({
           ),
           tone: warnings.length ? 'warning' : 'success',
         });
+      return true;
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       if (onNotify) onNotify({ kind: 'open-failed', tone: 'danger', fileName: file.name, message });
       else toast({ title: '無法開啟專案檔', description: message, tone: 'danger' });
       onLoadError?.(message);
+      return false;
     } finally {
       setBusy(null);
     }
@@ -488,6 +516,23 @@ export function ProjectMenu<T>({
   };
 
   useImperativeHandle(ref, () => ({ openFile: () => void open() }));
+
+  /* 「我的作品」：對話框按了才載入 */
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [Works, setWorks] = useState<ComponentType<WorksDialogProps> | null>(null);
+  const [worksOpen, setWorksOpen] = useState(false);
+  const showWorks = async () => {
+    if (!Works) {
+      try {
+        const m = await import('./WorksDialog');
+        setWorks(() => m.WorksDialog);
+      } catch {
+        toast({ title: '「我的作品」載入失敗，請檢查網路後再試一次', tone: 'danger' });
+        return;
+      }
+    }
+    setWorksOpen(true);
+  };
 
   /* 存不進去、因為別的分頁改過而暫停時，不可以還寫著「自動儲存」（ToolShell 另外有一條說明與按鈕） */
   const failed = useAnySaveError(toolId);
@@ -538,6 +583,7 @@ export function ProjectMenu<T>({
       </span>
       <DropdownMenu.Root>
         <DropdownMenu.Trigger
+          ref={trigger}
           className={buttonClass('secondary', 'sm')}
           disabled={busy !== null}
           aria-busy={busy !== null || undefined}
@@ -551,6 +597,15 @@ export function ProjectMenu<T>({
             sideOffset={6}
             className="z-50 min-w-48 rounded-md border border-border bg-surface p-1 shadow-2"
           >
+            {works && worksAvailable() ? (
+              <>
+                <DropdownMenu.Item className={itemClass} onSelect={() => void showWorks()}>
+                  <Library aria-hidden />
+                  我的作品…
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="my-1 h-px bg-border" />
+              </>
+            ) : null}
             <DropdownMenu.Item className={itemClass} onSelect={save}>
               <Save aria-hidden />
               存成專案檔…
@@ -579,6 +634,16 @@ export function ProjectMenu<T>({
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
+      {Works && worksOpen ? (
+        <Works
+          toolId={toolId}
+          pack={pack}
+          openDisabled={openDisabled}
+          open={(file, name) => openFile(file, false, `已換成「${name}」`)}
+          onClose={() => setWorksOpen(false)}
+          returnFocus={trigger.current}
+        />
+      ) : null}
     </div>
   );
 }

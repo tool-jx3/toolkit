@@ -16,7 +16,7 @@
  * const map = await loadAssetBitmaps(assets, ids);                          // 下載
  * ```
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { canvasToBlob, detectImageType, loadImage, resizeImage } from '../image';
 import type { AssetStore } from './index';
 
@@ -140,6 +140,22 @@ export async function splitImageFiles(
     else others.push(f);
   }
   return { images, others };
+}
+
+/**
+ * 開頁一陣子後做一次清理（預設 5 秒：開頁的讀取、復原紀錄都就緒之後），離開頁面就不做。
+ * 給圖片庫清掉沒人用的圖用：`useStaleAssetCleanup(() => assets.gcStale(referencedImages()))`。清不掉就算了。
+ * （一份文件的工具用 `@/ui/DocImage` 的 `useAssetCleanup`。）
+ */
+export function useStaleAssetCleanup(clean: () => unknown, ms = 5000): void {
+  const latest = useRef(clean);
+  latest.current = clean;
+  useEffect(() => {
+    const t = setTimeout(() => {
+      void (async () => latest.current())().catch(() => undefined);
+    }, ms);
+    return () => clearTimeout(t);
+  }, [ms]);
 }
 
 /**

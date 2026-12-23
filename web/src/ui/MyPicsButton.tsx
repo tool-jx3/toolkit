@@ -1,0 +1,73 @@
+/**
+ * 「我的圖」按鈕（2026-12-24）：在任何工具放過的圖、做好的成品，直接拿來用。還沒有收過圖時不出現。
+ * `FileDrop`／`ImageDrop`／`DocImage` 收圖片時自動有；沒有拖放區的地方才自己放這顆。對話框按了才下載。
+ */
+import { History } from 'lucide-react';
+import { type ComponentType, useRef, useState } from 'react';
+import { usePicsState } from '@/core/mine/shelf';
+import { Button } from './Button';
+import type { MyPicsProps } from './MyPics';
+import { useToast } from './Toast';
+
+export function MyPicsButton({
+  onFile,
+  accept,
+  multiple,
+  disabled,
+  label = '我的圖',
+}: {
+  onFile: (file: File) => void;
+  /** 同 <input accept>：不能用的格式不列 */
+  accept?: string;
+  /** 選完不關，可以接著選下一張 */
+  multiple?: boolean;
+  disabled?: boolean;
+  label?: string;
+}) {
+  const { n } = usePicsState();
+  const toast = useToast();
+  const [Pics, setPics] = useState<ComponentType<MyPicsProps> | null>(null);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const show = async () => {
+    if (!Pics) {
+      setBusy(true);
+      try {
+        const m = await import('./MyPics');
+        setPics(() => m.MyPics);
+      } catch {
+        toast({ title: '「我的圖」載入失敗，請檢查網路後再試一次', tone: 'danger' });
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+    setOpen(true);
+  };
+  return (
+    <>
+      {n > 0 ? (
+        <Button
+          ref={button}
+          size="sm"
+          icon={<History />}
+          loading={busy}
+          disabled={disabled}
+          onClick={() => void show()}
+        >
+          {label}
+        </Button>
+      ) : null}
+      {Pics && open ? (
+        <Pics
+          accept={accept}
+          multiple={multiple}
+          onFile={onFile}
+          onClose={() => setOpen(false)}
+          returnFocus={button.current}
+        />
+      ) : null}
+    </>
+  );
+}

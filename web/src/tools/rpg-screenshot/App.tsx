@@ -3,8 +3,10 @@
  * 演出文字、地點標示、掃描線與暗角；預覽可以逐字打出（有打字音效），匯出 PNG、複製圖片、逐字打出的 GIF（可以包含所有頁）。
  * 規格：docs/refactor/specs/rpg-screenshot.md。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useMemo, useRef } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   type ExportPanelHandle,
@@ -43,25 +45,6 @@ import {
   usePrefs,
 } from './store';
 import { S } from './strings';
-
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
 
 function ProjectActions() {
   const toast = useToast();
@@ -128,7 +111,7 @@ export function App() {
   const { canUndo, canRedo } = useUndoRedo(useDoc);
   const screenRef = useRef<ScreenHandle>(null);
   const exportRef = useRef<ExportPanelHandle>(null);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   useTestHook(screenRef);
 
   const shortcuts = useMemo<Shortcut[]>(
@@ -214,7 +197,6 @@ function SettingsColumn() {
   const notify = useNotify();
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <SaveErrorNotice />
       <Settings
         onBgFiles={(files) => void loadBackgroundFiles(files).then(notify)}
         onFaceFiles={(files) => void loadFaceFiles(files).then(notify)}

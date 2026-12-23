@@ -294,6 +294,7 @@ export function PictureExport({
         onSettingsChange={setSettings}
         resetKey={current.finish ?? current.picture}
         headerShortcut
+        copyable={false}
         extra={children}
         onExport={async (s) => {
           guard();

@@ -1,8 +1,8 @@
 /**
- * 圖片演出工具的外框零件（截圖演出、地圖演出共用）：「專案」選單（存成專案檔、開啟、重設）、自動儲存失敗的提醒、
+ * 圖片演出工具的外框零件（截圖演出、地圖演出共用）：「專案」選單（存成專案檔、開啟、重設）、
  * 開頁約 5 秒後整理圖片庫、整個視窗拖放圖片、快捷鍵表。
  */
-import { useEffect } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { type FxStore, type ImportedProject, importFxProject } from '@/core/imagefx';
 import { useSaveError, useSaveStatus } from '@/core/storage';
 import { ProjectMenu } from './ProjectMenu';
@@ -15,22 +15,7 @@ type AnyFxStore = FxStore<any, any, any, any>;
 
 /** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪 */
 export function useFxAssetCleanup(fx: AnyFxStore): void {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void fx.assets.gcStale(fx.referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, [fx]);
-}
-
-/** 自動儲存失敗時提醒一次 */
-export function FxSaveErrorNotice({ toolId, text }: { toolId: string; text: string }) {
-  const toast = useToast();
-  const failed = !!useSaveError(toolId);
-  useEffect(() => {
-    if (failed) toast({ title: text, tone: 'warning' });
-  }, [failed, toast, text]);
-  return null;
+  useStaleAssetCleanup(() => fx.assets.gcStale(fx.referencedImages()));
 }
 
 export interface ImageFxProjectText {

@@ -2,9 +2,11 @@
  * 短文圖片產生器：把一段文字（台詞、後日談、劇本宣傳文句、心得）排成 1200 × 1600 的直式圖片，放不下時自動接到下一頁。
  * 規格：docs/refactor/specs/prose-card.md。
  */
+
 import { Download, Eye, PenLine, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   cn,
@@ -38,25 +40,6 @@ import {
   usePrefs,
 } from './store';
 import { S } from './strings';
-
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
 
 /** 「調整位置與縮放」對話框：照片（框＝照片框的比例）、背景圖片（框＝整頁） */
 function FrameHost() {
@@ -241,7 +224,7 @@ export function App() {
   const [view, setView] = useState<MobileView>('edit');
   /* 寬畫面（≥ 1024 px）兩欄都在；窄畫面只有「預覽」時匯出區在畫面上（「編輯」時藏起來，頁首的「匯出」捷徑也不放） */
   const wide = useMediaQuery('(min-width: 1024px)', true);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
 
   useEffect(() => {
     window.__proseCard = { doc: () => docNow(), pages: () => planInfo.plan.pages.length };
@@ -311,7 +294,6 @@ export function App() {
           )}
           data-testid="settings"
         >
-          <SaveErrorNotice />
           <LayoutPicker />
           <SettingsTabs pages={pages} />
           <WindowDropHost />

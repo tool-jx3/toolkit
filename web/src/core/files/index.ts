@@ -2,6 +2,7 @@
  * 檔案：下載、讀檔、選檔、ZIP（fflate；不壓縮、內容不複製的大檔 ZIP 見 zipBlobs.ts）、檔名規則、大小格式、內容雜湊（SHA-256，見 hash.ts）。
  */
 import { strToU8, unzipSync, type Zippable, zipSync } from 'fflate';
+import { keepPics } from '@/core/mine/shelf';
 import { fileKinds, pageImageSaves } from '@/core/storage/pending';
 
 export { bytesToHex, type HashInput, sha256, sha256Hex, sha256Sync, subtleSha256 } from './hash';
@@ -16,8 +17,15 @@ export { decodeZipFileName, readZipNames, type ZipNameInfo, zipNameFixes } from 
 
 /* ---------- 下載 ---------- */
 
-/** 讓瀏覽器下載一個 Blob。物件網址一分鐘後才釋放，避免部分瀏覽器還沒開始下載就失效。 */
+/**
+ * 讓瀏覽器下載一個 Blob。物件網址一分鐘後才釋放，避免部分瀏覽器還沒開始下載就失效。
+ * 圖片順便收進「我的圖」（`@/core/mine`）：別的工具可以直接拿來用。
+ */
 export function downloadBlob(blob: Blob, fileName: string): void {
+  keepPics([{ blob, name: fileName }], true);
+  saveBlob(blob, fileName);
+}
+function saveBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob);
   downloadUrl(url, fileName);
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -95,7 +103,7 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
  */
 export async function downloadSequentially(
   items: readonly SequentialDownloadItem[],
-  { intervalMs = 500, signal, onProgress, download = downloadBlob }: SequentialDownloadOptions = {},
+  { intervalMs = 500, signal, onProgress, download = saveBlob }: SequentialDownloadOptions = {},
 ): Promise<{ name: string; blob: Blob }[]> {
   const done: { name: string; blob: Blob }[] = [];
   let last = Number.NEGATIVE_INFINITY;
@@ -111,6 +119,7 @@ export async function downloadSequentially(
     last = performance.now();
     done.push({ name: item.name, blob });
   }
+  keepPics(done, true);
   return done;
 }
 
@@ -175,7 +184,14 @@ export function pickFiles({
         /* 讀檔登記在 pageImageSaves（filesInMemory 不會失敗：讀不到的照原樣交出） */
         const read = filesInMemory(picked);
         void pageImageSaves().track(read, fileKinds(picked, accept));
-        void read.then(done);
+        void read.then((files) => {
+          /* 圖片收進「我的圖」（`@/core/mine`） */
+          keepPics(
+            files.map((blob) => ({ blob, name: blob.name })),
+            false,
+          );
+          done(files);
+        });
       },
       { once: true },
     );
@@ -331,6 +347,7 @@ export async function copyImage(source: Blob | Promise<Blob>): Promise<CopyImage
     });
   try {
     await clip.write([new Item({ 'image/png': png })]);
+    void png.then((blob) => keepPics([{ blob, name: '複製的圖.png' }], true));
     return { ok: true };
   } catch (error) {
     if (encodeError) return { ok: false, reason: 'encode', error: encodeError };
@@ -340,6 +357,27 @@ export async function copyImage(source: Blob | Promise<Blob>): Promise<CopyImage
       reason: name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'failed',
       error,
     };
+  }
+}
+
+/* ---------- 分享 ---------- */
+
+/** 這台裝置能不能把檔案交給別的 App（手機、平板與部分電腦的「分享」） */
+export function canShareFile(file: File): boolean {
+  try {
+    return typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [file] });
+  } catch {
+    return false;
+  }
+}
+
+/** 打開系統的分享選單。使用者關掉不算失敗；失敗時回傳 false */
+export async function shareFile(file: File): Promise<boolean> {
+  try {
+    await navigator.share({ files: [file] });
+    return true;
+  } catch (e) {
+    return (e as { name?: string } | null)?.name === 'AbortError';
   }
 }
 

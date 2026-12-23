@@ -16,6 +16,7 @@
 import { ImagePlus } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { filesInMemory, matchesAccept } from '@/core/files';
+import { keepPics } from '@/core/mine/shelf';
 import { fileKinds, isPromiseLike, trackDropWork } from '@/core/storage/pending';
 import { cn } from './cn';
 
@@ -108,7 +109,14 @@ export function WindowDrop({
         return;
       }
       trackDropWork(
-        filesInMemory(ok).then((list) => cb.current.onDrop(list, at)),
+        filesInMemory(ok).then((list) => {
+          /* 收進「我的圖」（@/core/mine） */
+          keepPics(
+            list.map((blob) => ({ blob, name: blob.name })),
+            false,
+          );
+          return cb.current.onDrop(list, at);
+        }),
         kinds,
       );
     };

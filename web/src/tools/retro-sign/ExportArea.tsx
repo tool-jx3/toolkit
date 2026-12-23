@@ -65,6 +65,7 @@ export function ExportArea() {
   const base = size ? { width: size.w, height: size.h } : undefined;
   return (
     <ExportPanel
+      copyable={false}
       headerShortcut
       formats={formats}
       settings={{ format, fps: v.fps, plays: v.plays, scale, quantize: v.quantize }}

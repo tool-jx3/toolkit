@@ -353,6 +353,7 @@ export function Preview({
         <Notice tone="danger">{S.tooManyFrames(frames, DEFAULT_MAX_FRAMES)}</Notice>
       ) : null}
       <ExportPanel
+        copyable={false}
         ref={exportRef}
         title={S.exportTitle}
         formats={formats}

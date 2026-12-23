@@ -815,6 +815,7 @@ export function Preview({
         {S.previewHint}
       </p>
       <ExportPanel
+        copyable={false}
         ref={exportRef}
         title={S.exportTitle}
         formats={formats}

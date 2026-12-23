@@ -132,4 +132,4 @@ const model = useModelCache(ANIME_SEG_MODEL);
 | `ImageFxFramesSection` | `fx`、`text`、`frameName`、`icon(f)`、`summary(f)`、`editor(f)`、`notes` | 演出框清單：序號、圖示、名稱、摘要、上移／下移／複製／刪除、全部刪除（先確認）、選取的那一列展開 `editor(f)`、上限提醒、清單下方的注意事項。 |
 | `ImageFxZoomControls` | `v`、`set(patch, live?)`、`commit`、`styles`、`text` | 放大框的倍率（1.05～1.65）、樣式（選項與說明由工具給）、邊框粗細（細、標準、粗）。 |
 | `FxDocSlider`、`FxRangeSlider`、`fxRangeText`、`fxFrameName(kinds, f, frames)` | — | 內容的滑桿（拖曳中即時、放開記一步）、框的設定用的滑桿、數值寫法、「放大框 2」這種名稱。 |
-| `ImageFxProjectMenu`、`FxSaveErrorNotice`、`useFxAssetCleanup(fx)`、`imageFxShortcuts(fx, text, { toggle, rewind }, extra?)` | — | 「專案」選單（存成專案檔＝設定＋圖、開啟、重設）、自動儲存失敗的提醒、開頁 5 秒後整理圖片庫、快捷鍵表（含空白鍵播放／暫停與 Home 回到開頭，用 `playbackShortcuts`；預覽的 `FxPlayerHandle` 有 `toggle`、`rewind`）。 |
+| `ImageFxProjectMenu`、`useFxAssetCleanup(fx)`、`imageFxShortcuts(fx, text, { toggle, rewind }, extra?)` | — | 「專案」選單（存成專案檔＝設定＋圖、開啟、重設）、開頁 5 秒後整理圖片庫、快捷鍵表（含空白鍵播放／暫停與 Home 回到開頭，用 `playbackShortcuts`；預覽的 `FxPlayerHandle` 有 `toggle`、`rewind`）。 |

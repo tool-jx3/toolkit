@@ -347,6 +347,11 @@ export const S = {
   cardSaveGif: '存成 GIF',
   cardCopy: '複製 HEX',
   cardCopied: '已複製色碼與色名',
+  cardKeep: '存進我的顏色',
+  cardKept: (n: number) =>
+    n
+      ? `已把 ${n} 個顏色存進「我的顏色」，每個工具的調色盤都能用`
+      : '這些顏色已經在「我的顏色」裡，或已經存滿了',
   cardFile: '配色卡',
   cardGifBusy: (p: number) => `正在做 GIF…（${p}%）`,
   cardGifDone: (name: string, w: number, h: number, f: number) =>

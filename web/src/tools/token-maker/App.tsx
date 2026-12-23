@@ -2,8 +2,10 @@
  * VTT 棋子產生器：把角色圖放進有花紋的圓形外框，頭、角、武器可以「出框」蓋在外框上，匯出透明背景的 PNG。
  * 規格：docs/refactor/specs/token-maker.md。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { downloadBlob, pickFiles } from '@/core/files';
 import {
   imageSavesToWait,
@@ -64,16 +66,6 @@ import {
 } from './store';
 import { S, type TabId } from './strings';
 import { TextTab } from './TextTab';
-
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
 
 /**
  * 通知：App 本身在 ToolShell（UiProvider）外面，拿不到 useToast；由 ToolShell 裡的 ToastBridge 接上，
@@ -152,15 +144,6 @@ function useHeldKeys() {
   }, []);
 }
 
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
-
 function Settings() {
   const loader = useImageLoader();
   const tab = usePrefs((s) => s.data.tab);
@@ -179,7 +162,6 @@ function Settings() {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <ToastBridge />
-      <SaveErrorNotice />
       <Tabs<TabId>
         aria-label={S.tabsLabel}
         value={tab}
@@ -339,7 +321,7 @@ export function App() {
   const loader = useImageLoader();
   const notify = useNotify();
   const quickDownload = useQuickDownload();
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   useTestHook();
   useHeldKeys();
 

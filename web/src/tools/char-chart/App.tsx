@@ -4,7 +4,12 @@
  */
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { addImageFiles, splitImageFiles, useAssetBitmaps } from '@/core/assets';
+import {
+  addImageFiles,
+  splitImageFiles,
+  useAssetBitmaps,
+  useStaleAssetCleanup,
+} from '@/core/assets';
 import { arrowDelta } from '@/core/layout';
 import { useSaveError, useUndoRedo } from '@/core/storage';
 import { IconButton, type Shortcut, ToolShell, useToast, WindowDrop, withShortcut } from '@/ui';
@@ -32,16 +37,6 @@ import {
   useUi,
 } from './store';
 import { S } from './strings';
-
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖片才刪（這次開頁放進來的不刪） */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
 
 /**
  * 一次加入多張圖片（選檔、拖放、貼上都走這裡）；要在 ToolShell 裡面用（通知）。
@@ -144,7 +139,7 @@ export function App() {
     const p = s.data.pages[Math.min(page, s.data.pages.length - 1)];
     return !!(ui.selectedId && p?.positions[ui.selectedId]);
   });
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
 
   /* 復原之後選取的角色不見了：取消選取 */
   useEffect(() => {

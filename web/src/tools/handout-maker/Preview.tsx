@@ -486,6 +486,7 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
         </Notice>
       ) : null}
       <ExportPanel
+        copyable={false}
         ref={exportRef}
         title={S.exportTitle}
         formats={formats}

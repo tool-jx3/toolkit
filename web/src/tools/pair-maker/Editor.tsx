@@ -258,6 +258,7 @@ export function Editor({
             disabled={!canRedo}
           />
           <ProjectMenu<unknown>
+            works={false}
             toolId={TOOL_ID}
             version={PROJECT_VERSION}
             getData={() => projectData(def, store.getState().data)}
