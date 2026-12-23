@@ -49,6 +49,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'message-box': '對話框 直播 css 台詞 字幕框 訊息視窗',
   'obs-tachie': '語音立繪 直播立繪 streamkit 說話 discord dc 通話 頭像 反應立繪',
   'status-bar': '血條 血量 魔力 生命值 hp條 san 理智 狀態欄 直播 css',
+  'countdown-clock':
+    '跨年 新年 倒數 時鐘 計時 直播 開台 開團 農曆新年 過年 聖誕節 萬聖節 日出 煙火 天燈 鞭炮 魔法陣 齒輪 觸手 obs overlay countdown clock new year カウントダウン 年越し',
   'stream-pack': '實況 直播版面 開台 倒數 等待畫面 overlay 實況版面 名牌 聊天室 魔法少女 可愛',
   'ui-frame': '對話框 介面 按鈕 邊框 外框 遊戲介面 文字框 面板',
 
