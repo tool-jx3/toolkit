@@ -123,14 +123,16 @@ export function OutputTab({ clip, playback }: { clip: PictureClip; playback: Pla
         title={sheet ? '全部排在一起（展示圖）' : `只存「${word || '這一種'}」`}
         persistKey="verdict-cutin:one"
       >
+        {/* 展示圖有好幾組顏色，一開始就用多一點色數；換過去時設定重新來 */}
         <PictureMotionExport
+          key={sheet ? 'all' : 'one'}
           clip={clip}
           name={`${title}-${sheet ? '全部' : word || '判定'}`}
           playback={playback}
           format="apng"
           fps={15}
           plays={sheet ? 0 : 1}
-          colorOptions={[128, 256, 64, 0]}
+          colorOptions={sheet ? [256, 128, 0] : [128, 256, 64, 0]}
           webpQuality={0.82}
           scaleOptions={[0.5, 0.75, 1, 1.5, 2]}
           sequence
