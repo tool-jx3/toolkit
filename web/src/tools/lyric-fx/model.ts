@@ -1,6 +1,7 @@
 /**
  * 設定的型別、預設值、選項與正規化（規格 1、3.10）。不依賴 React 與瀏覽器。
  */
+
 import {
   DEFAULT_CREDIT_WORDS,
   DEFAULT_FILTERS,
@@ -14,6 +15,7 @@ import {
   normalizeLineAdjust,
   normalizeRegion,
 } from '@/core/lyricfx';
+import { normalizePolish, type Polish } from '@/core/polish';
 import { SAMPLE_LYRICS } from './sample';
 
 export const TOOL_ID = 'lyric-fx';
@@ -71,6 +73,8 @@ export interface Settings {
   canvas: { size: SizeId };
   background: { kind: BackgroundKind; color: string; image: MediaRef; fit: BackgroundFit };
   audio: MediaRef;
+  /** 整個畫面的後製；沒有這一項就是不加 */
+  polish?: Polish;
   export: {
     fps: VideoFps;
     range: RangeMode;
@@ -234,6 +238,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const rawStyles = obj(o.styles);
   for (const s of LYRIC_STYLES) styles[s.id] = s.normalize(rawStyles[s.id]);
   const styleId = getLyricStyle(typeof o.styleId === 'string' ? o.styleId : null).id;
+  const polish = normalizePolish(o.polish);
   return {
     lyrics: {
       text: str(ly.text, d.lyrics.text),
@@ -267,6 +272,7 @@ export function normalizeSettings(raw: unknown): Settings {
       fit: oneOf(bg.fit, ['cover', 'contain'] as const, d.background.fit),
     },
     audio: media(o.audio),
+    ...(polish ? { polish } : {}),
     export: {
       fps: oneOf(ex.fps, FPS_CHOICES, d.export.fps),
       range: oneOf(ex.range, ['all', 'part'] as const, d.export.range),

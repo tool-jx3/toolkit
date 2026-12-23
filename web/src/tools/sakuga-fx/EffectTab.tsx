@@ -2,10 +2,14 @@ import { Dices } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import {
   type Cel,
+  FLAME_BURN,
+  FLAME_FROM,
+  FLAME_IDS,
   FORM_IDS,
   FORMS,
   type FormId,
   HOLDS,
+  isFlame,
   isWipe,
   KIND_IDS,
   KINDS,
@@ -162,17 +166,22 @@ function Motions({ id, recipe, duo }: { id: number; recipe: Recipe; duo: string 
     </>
   );
 }
-const WAY_OPTIONS = WAYS.map((label, i) => ({ value: String(i), label }));
-function WipeFields({ id }: { id: number }) {
+const numbered = (labels: readonly string[]) =>
+  labels.map((label, i) => ({ value: String(i), label }));
+const WAY_OPTIONS = numbered(WAYS);
+const FROM_OPTIONS = numbered(FLAME_FROM.map(([label]) => label));
+const BURN_OPTIONS = numbered(FLAME_BURN);
+const PLAIN_WIPES = WIPE_IDS.filter((id) => !isFlame(id));
+function WipeFields({ id, flame }: { id: number; flame: boolean }) {
   return (
     <>
       <F.Pick
-        label="怎麼蓋住"
+        label={flame ? '從哪裡過來' : '怎麼蓋住'}
         get={(d) => String(layerOf(d, id).recipe.wipe.enter)}
         set={(d, v) => {
           layerOf(d, id).recipe.wipe.enter = Number(v);
         }}
-        options={WAY_OPTIONS}
+        options={flame ? FROM_OPTIONS : WAY_OPTIONS}
       />
       <F.Pick
         label="怎麼退開"
@@ -180,7 +189,7 @@ function WipeFields({ id }: { id: number }) {
         set={(d, v) => {
           layerOf(d, id).recipe.wipe.leave = Number(v);
         }}
-        options={WAY_OPTIONS}
+        options={flame ? BURN_OPTIONS : WAY_OPTIONS}
       />
       <F.Seg
         label="蓋住多久"
@@ -188,7 +197,7 @@ function WipeFields({ id }: { id: number }) {
         set={(d, v) => {
           layerOf(d, id).recipe.wipe.hold = Number(v);
         }}
-        options={HOLDS.map(([label], i) => ({ value: String(i), label }))}
+        options={numbered(HOLDS.map(([label]) => label))}
       />
     </>
   );
@@ -313,14 +322,24 @@ export function EffectTab({ focus }: { focus: Focus }) {
           aria-label="場面轉換"
           value={effect}
           onValueChange={change}
-          options={WIPE_IDS.map((value) => ({ value, label: WIPES[value].name }))}
+          options={PLAIN_WIPES.map((value) => ({ value, label: WIPES[value].name }))}
+          draw={drawPreset}
+          {...THUMBS}
+        />
+      </Section>
+      <Section title="手繪火焰轉場" persistKey="sakuga-fx:flame">
+        <ThumbChoice<Recipe['effect']>
+          aria-label="手繪火焰轉場"
+          value={effect}
+          onValueChange={change}
+          options={FLAME_IDS.map((value) => ({ value, label: WIPES[value].name }))}
           draw={drawPreset}
           {...THUMBS}
         />
       </Section>
       <Section title="演法" persistKey="sakuga-fx:motion">
         {isWipe(effect) ? (
-          <WipeFields id={id} />
+          <WipeFields id={id} flame={isFlame(effect)} />
         ) : (
           <>
             <F.Seg

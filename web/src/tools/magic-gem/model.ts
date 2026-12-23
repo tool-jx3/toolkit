@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { CHARM_IDS, type CharmId, METALS, type Metal } from '@/core/vector/charms';
 import { createRandom } from '@/core/vector/kit';
@@ -90,7 +91,9 @@ export function normalize(raw: unknown): GemDoc {
     label: asBool(d.label, f.label),
   };
 }
-export const tool = createDocTool<GemDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<GemDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 /** 每一階的混濁程度 */
 export const stageLevels = (n: number): number[] =>
   Array.from({ length: n }, (_, i) => Math.round((100 * i) / (n - 1)));

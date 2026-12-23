@@ -90,6 +90,7 @@ export function PhotoSection({
     <Section title={S.sectionPhoto}>
       <div data-testid="photo-load" data-state={photo ? 'loaded' : 'empty'}>
         <ImageDrop
+          library="photo"
           aria-label={S.dropArea}
           paste="document"
           filterByAccept={false}

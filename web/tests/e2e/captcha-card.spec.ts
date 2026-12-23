@@ -1069,7 +1069,7 @@ test('7.1 F06：焦點在代表圖載入區時貼上只換代表圖（格子不�
       .map((c, i) => (c.image?.kind === 'asset' ? i : -1))
       .filter((i) => i >= 0);
   await page.mouse.move(5, 5);
-  await page.getByRole('group', { name: '代表圖載入區' }).getByRole('button').focus();
+  await page.getByRole('group', { name: '代表圖載入區' }).getByRole('button').first().focus();
   await paste(page, 'focus.png', await solidPng('#f2711c'));
   await expect.poll(async () => (await state(page)).avatar.image?.name).toBe('focus.png');
   await page.waitForTimeout(600);

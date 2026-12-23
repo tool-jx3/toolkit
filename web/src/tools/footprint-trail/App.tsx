@@ -190,6 +190,7 @@ function GroundTab() {
     <Section title="地面" persistKey="footprint-trail:ground">
       <Field label="自己的地圖或照片" hint="會填滿 1600 × 1000 的範圍，超出的裁掉。">
         <DocImage
+          library="photo"
           assets={assets}
           value={image}
           maxSide={2400}

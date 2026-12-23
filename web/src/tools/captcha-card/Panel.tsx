@@ -112,6 +112,8 @@ export function AvatarSection() {
     <Section title={S.sectionAvatar} description={S.avatarHint}>
       <div data-testid="avatar-load" data-state={image ? 'loaded' : 'empty'}>
         <FileDrop
+          library="item"
+          libraryMultiple={false}
           aria-label={S.avatarDropArea}
           accept="image/*"
           paste="focus"

@@ -12,6 +12,7 @@ import {
 } from '@/core/assets';
 import type { ProjectBinary } from '@/core/storage';
 import { asInt, asRecord, asText, type DocTool } from '@/core/storage';
+import type { LibraryTab } from './ArtLibraryButton';
 import { Button } from './Button';
 import { ImageDrop } from './ImageDrop';
 import { useToast } from './Toast';
@@ -36,18 +37,22 @@ export function DocImage({
   onChange,
   maxSide = 1600,
   label = '拖放或貼上圖片',
+  library,
 }: {
   assets: AssetStore;
   value: AssetImageRef | null;
   onChange: (v: AssetImageRef | null) => void;
   maxSide?: number;
   label?: string;
+  /** 多一顆「從素材庫選」；值是先開哪一類（見 FileDrop 的 library） */
+  library?: LibraryTab;
 }) {
   const toast = useToast();
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <ImageDrop
         label={label}
+        library={library}
         hint={`長邊超過 ${maxSide} px 會縮小。`}
         compact
         onFiles={async (files) => {
