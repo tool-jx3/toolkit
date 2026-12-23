@@ -327,8 +327,28 @@ export interface WipeInfo {
   palettes: readonly PaletteId[];
   look: Partial<Look>;
   seed: number;
+  frames?: number;
+  /** 預設從哪裡來、怎麼退（WipePath 的 enter、leave） */
+  path?: readonly [number, number];
 }
-/** 順序就是著色程式裡的 uSkin */
+/** 手繪風的火焰轉場（flame.ts）。順序就是著色程式裡的 uForm */
+const FLAME: Pick<WipeInfo, 'palettes' | 'frames' | 'look'> = {
+  palettes: ['flare', 'ember', 'azure', 'charm', 'venom', 'abyss', 'blood'],
+  frames: 40,
+  look: { glow: 0.35, line: 0, snap: 0.5 },
+};
+export const FLAMES = {
+  'flame-vortex': { name: '火焰漩渦', ...FLAME, seed: 103, path: [2, 0] },
+  'flame-roll': { name: '火浪捲過', ...FLAME, seed: 110, path: [5, 0] },
+  'flame-jet': { name: '火焰噴射', ...FLAME, seed: 117, path: [0, 2] },
+  'flame-blast': { name: '爆炎吞沒', ...FLAME, seed: 124, path: [0, 0] },
+  'flame-streak': { name: '火光疾走', ...FLAME, seed: 131, path: [4, 3] },
+  'flame-flow': { name: '烈焰奔流', ...FLAME, seed: 138, path: [0, 1] },
+} as const satisfies Record<string, WipeInfo>;
+export type FlameId = keyof typeof FLAMES;
+export const FLAME_IDS = Object.keys(FLAMES) as FlameId[];
+
+/** 前六個的順序就是著色程式裡的 uSkin */
 export const WIPES = {
   'wipe-fire': {
     name: '火焰蓋過',
@@ -366,9 +386,11 @@ export const WIPES = {
     look: { line: 0 },
     seed: 96,
   },
+  ...FLAMES,
 } as const satisfies Record<string, WipeInfo>;
 export type WipeId = keyof typeof WIPES;
 export const WIPE_IDS = Object.keys(WIPES) as WipeId[];
+export const isFlame = (id: EffectId): id is FlameId => id in FLAMES;
 export const WIPE_LOOK: Partial<Look> = { snap: 0.3, rough: 0.35, glow: 0 };
 export const WIPE_FRAMES = 32;
 
