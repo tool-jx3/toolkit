@@ -326,7 +326,7 @@ test('預覽：滑過與按下（拖出去就取消）、四種狀態跟著切�
   const grid = page.getByTestId('state-grid');
   await expect(grid.getByRole('button')).toHaveCount(4);
   await expect(grid.getByRole('button').first()).toHaveAccessibleName(
-    '存成 PNG：btn_load_normal.png',
+    /^一般（\d+ × \d+ px），存成 PNG：btn_load_normal\.png$/,
   );
   /* 放大鏡關掉 */
   await page.getByRole('button', { name: '放大鏡' }).click();

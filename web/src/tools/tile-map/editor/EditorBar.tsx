@@ -107,7 +107,7 @@ export function EditorBar() {
         <button
           type="button"
           className="h-7 min-w-14 rounded-sm px-1 text-xs text-muted tabular-nums hover:bg-surface-3 focus-visible:focus-ring"
-          aria-label={S.bar.zoom}
+          aria-label={`${S.bar.zoom} ${Math.round(zoom * 100)}%`}
           title={S.bar.zoom}
           onClick={() => zoomTo(1)}
           data-testid="zoom"

@@ -48,6 +48,7 @@ import { ColorField } from './ColorField';
 import { cn } from './cn';
 import { Segmented } from './Segmented';
 import { stageSceneUrl } from './stageScene';
+import { useScrollFocus } from './useScrollFocus';
 
 export type StageBackgroundKind = 'checker' | 'dark' | 'light' | 'color' | 'image';
 
@@ -272,6 +273,7 @@ export function Stage<K extends StageAnyBackgroundKind = StageBackgroundKind>({
   };
 
   const viewport = useRef<HTMLDivElement>(null);
+  useScrollFocus(viewport);
   /* 舞台區域交給工具的 ref（物件 ref 或函式 ref 都可以） */
   const setViewport = useCallback(
     (el: HTMLDivElement | null) => {
@@ -493,7 +495,7 @@ export function Stage<K extends StageAnyBackgroundKind = StageBackgroundKind>({
         aria-label={label}
         data-zoom={Math.round(level * 100)}
         className={cn(
-          'relative flex max-h-[var(--stage-max-h,min(60dvh,560px))] min-h-64 w-full overflow-auto',
+          'relative flex max-h-[var(--stage-max-h,min(60dvh,560px))] min-h-64 w-full overflow-auto focus-visible:focus-ring',
           desk ? 'tk-desk p-4 sm:p-6' : 'p-3',
           desk ? null : onContent ? 'bg-surface-2' : look.className,
           dragPan && 'touch-none',

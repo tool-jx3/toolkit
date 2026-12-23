@@ -99,7 +99,7 @@ test.describe('減少動態（立刻揭曉）', () => {
     await skillInput(page).fill('50');
     /* 個位 3 → 十位 80、10 → 候選 83、13 → 13（困難成功） */
     await setRandom(page, [0.35, 0.85, 0.15]);
-    await btn(page, '技能檢定：擲骰').click();
+    await btn(page, '技能檢定：擲 1D100').click();
     await expect(total(page)).toHaveText('13');
     await expect(level(page)).toHaveText('困難成功');
     await expect(level(page)).toHaveAttribute('data-level', 'hard');
@@ -116,7 +116,7 @@ test.describe('減少動態（立刻揭曉）', () => {
     /* 懲罰骰 2 顆：取最大；00＋0＝100 → 大失敗（技能值 50 以上只有 100） */
     await page.getByRole('radio', { name: '懲罰骰 2 顆' }).click();
     await setRandom(page, [r(1, 10), r(5, 10), r(1, 10), r(3, 10)]);
-    await btn(page, '技能檢定：擲骰').click();
+    await btn(page, '技能檢定：擲 1D100').click();
     await expect(total(page)).toHaveText('100');
     await expect(level(page)).toHaveText('大失敗');
     expect((await diceFaces(page)).map((d) => [d.face, d.dimmed])).toEqual([
@@ -132,7 +132,7 @@ test.describe('減少動態（立刻揭曉）', () => {
     /* 沒有獎勵骰：一顆十位骰、不變暗；出 1 → 大成功 */
     await page.getByRole('radio', { name: '不加獎勵骰或懲罰骰' }).click();
     await setRandom(page, [r(2, 10), r(1, 10)]);
-    await btn(page, '技能檢定：擲骰').click();
+    await btn(page, '技能檢定：擲 1D100').click();
     await expect(total(page)).toHaveText('1');
     await expect(level(page)).toHaveText('大成功');
     expect(await diceFaces(page)).toEqual([
@@ -150,7 +150,7 @@ test.describe('減少動態（立刻揭曉）', () => {
     /* 沒填技能值：只擲 1D100、不判定 */
     await skillInput(page).fill('');
     await setRandom(page, [r(6, 10), r(5, 10)]);
-    await btn(page, '技能檢定：擲骰').click();
+    await btn(page, '技能檢定：擲 1D100').click();
     await expect(total(page)).toHaveText('45');
     await expect(level(page)).toHaveCount(0);
     expect((await storedLog(page))[0].text).toBe('技能值[] BD/PD[0] ＞ 45 ＞ 45');
@@ -172,7 +172,7 @@ test.describe('減少動態（立刻揭曉）', () => {
     /* 指數寫法：擲骰和增減鈕用同一個值（1e2 是 100；對等驗證後修正） */
     await skillInput(page).fill('1e2');
     await setRandom(page, [r(1, 10), r(10, 10)]);
-    await btn(page, '技能檢定：擲骰').click();
+    await btn(page, '技能檢定：擲 1D100').click();
     await expect(total(page)).toHaveText('90');
     expect((await storedLog(page))[0].text).toContain('技能值[100]');
     await btn(page, '技能值：增加').click();
@@ -192,7 +192,7 @@ test.describe('減少動態（立刻揭曉）', () => {
       const tens = Math.floor((roll % 100) / 10);
       const ones = roll % 10;
       await setRandom(page, [r(ones + 1, 10), r(tens + 1, 10)]);
-      await btn(page, '技能檢定：擲骰').click();
+      await btn(page, '技能檢定：擲 1D100').click();
       await expect(total(page)).toHaveText(String(roll));
       await expect(level(page)).toHaveText(label);
     }
@@ -266,7 +266,7 @@ test.describe('減少動態（立刻揭曉）', () => {
     const errors = await open(page);
     await expect(page.getByTestId('log-list')).toBeHidden();
     await setRandom(page, [0.1, 0.2, 0.3, 0.4]);
-    await btn(page, '技能檢定：擲骰').click();
+    await btn(page, '技能檢定：擲 1D100').click();
     await exprInput(page).fill('2D6');
     await btn(page, '自訂擲骰：擲骰').click();
     await btn(page, '顯示紀錄').click();
@@ -308,7 +308,7 @@ test.describe('減少動態（立刻揭曉）', () => {
     }, PREFS_KEY);
     await page.reload();
     await expect(page.getByTestId('log-count')).toHaveText('（200 筆）');
-    await btn(page, '技能檢定：擲骰').click();
+    await btn(page, '技能檢定：擲 1D100').click();
     await expect(page.getByTestId('log-count')).toHaveText('（200 筆）');
     const log = await storedLog(page);
     expect(log).toHaveLength(200);
@@ -334,7 +334,7 @@ test.describe('減少動態（立刻揭曉）', () => {
     await expect(skillInput(page)).toHaveValue('');
     await expect(page.getByRole('radio', { name: '不加獎勵骰或懲罰骰' })).toBeChecked();
     await expect(page.getByTestId('log-count')).toHaveText('（0 筆）');
-    await btn(page, '技能檢定：擲骰').click();
+    await btn(page, '技能檢定：擲 1D100').click();
     await expect(page.getByTestId('log-count')).toHaveText('（1 筆）');
     expect(errors).toEqual([]);
   });
@@ -442,7 +442,7 @@ test.describe('減少動態（立刻揭曉）', () => {
     await page.keyboard.press('Control+Shift+z');
     await expect(page.getByRole('radio', { name: '獎勵骰 2 顆' })).toBeChecked();
     await setRandom(page, [0.5, 0.5, 0.5, 0.5]);
-    await btn(page, '技能檢定：擲骰').click();
+    await btn(page, '技能檢定：擲 1D100').click();
 
     /* 重新整理：輸入還在 */
     await page.reload();
@@ -483,7 +483,7 @@ test.describe('減少動態（立刻揭曉）', () => {
     await page.getByRole('radio', { name: '獎勵骰 1 顆' }).click();
     await skillInput(page).fill('60');
     await setRandom(page, [0.35, 0.85, 0.15]);
-    await btn(page, '技能檢定：擲骰').click();
+    await btn(page, '技能檢定：擲 1D100').click();
     await expect(total(page)).toHaveText('13');
     await page.mouse.move(0, 0);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -528,7 +528,7 @@ test.describe('動畫', () => {
     await skillInput(page).fill('40');
     await setRandom(page, [r(5, 10), r(3, 10), r(8, 10)]);
     const t0 = Date.now();
-    await btn(page, '技能檢定：擲骰').click();
+    await btn(page, '技能檢定：擲 1D100').click();
     await expect(result(page)).toHaveAttribute('data-phase', 'rolling');
     await expect(total(page)).toHaveCount(0);
     await expect(level(page)).toHaveCount(0);

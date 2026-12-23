@@ -28,6 +28,7 @@ import {
 } from 'react';
 import { cn } from './cn';
 import { isEditableTarget } from './shortcuts';
+import { useScrollFocus } from './useScrollFocus';
 
 export interface PagedViewportHandle {
   /** 捲動的容器 */
@@ -75,6 +76,7 @@ export function PagedViewport({
   ref,
 }: PagedViewportProps) {
   const scroller = useRef<HTMLElement>(null);
+  useScrollFocus(scroller);
   const content = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
   const [panning, setPanning] = useState(false);
@@ -241,7 +243,7 @@ export function PagedViewport({
         if (e.button === 1) e.preventDefault();
       }}
       className={cn(
-        'relative min-h-0 min-w-0 overflow-auto overscroll-contain',
+        'relative min-h-0 min-w-0 overflow-auto overscroll-contain focus-visible:focus-ring',
         (spaceDown || panning) && 'select-none',
         panning ? 'cursor-grabbing' : spaceDown ? 'cursor-grab' : undefined,
         className,

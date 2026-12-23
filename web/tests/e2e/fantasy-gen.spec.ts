@@ -240,7 +240,7 @@ test.describe('複製與匯出', () => {
     await expect.poll(() => clipboard(page)).toBe(await field(page, 0, '種族').textContent());
 
     /* CCFOLIA 棋子：名稱是 NPC 的名字，全文在備註 */
-    await btn(page, '第 1 筆的其他動作').click();
+    await btn(page, '第 1 筆的更多動作').click();
     await page.getByTestId('card-ccfolia').click();
     await expect.poll(() => clipboard(page)).toContain('"kind": "character"');
     const json = JSON.parse(await clipboard(page));
@@ -275,7 +275,7 @@ test.describe('複製與匯出', () => {
 test('我的清單、自動儲存；專案檔存讀往返；紀錄放回', async ({ page }) => {
   const errors = await open(page);
   const all = await texts(page);
-  await btn(page, '第 2 筆的其他動作').click();
+  await btn(page, '第 2 筆的更多動作').click();
   await page.getByTestId('card-save').click();
   await expect(page.getByTestId('saved-item')).toHaveCount(1);
   await expect(page.getByTestId('saved-item')).toContainText(all[1].slice(0, 10));

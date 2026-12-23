@@ -796,7 +796,10 @@ export function FontPicker({
             >
               {display}
             </span>
-            <span className="shrink-0 rounded-sm bg-surface-3 px-1.5 text-xs text-muted">
+            <span
+              aria-hidden
+              className="shrink-0 rounded-sm bg-surface-3 px-1.5 text-xs text-muted"
+            >
               {inherited ? '頁面' : SOURCE_LABEL[value.source]}
             </span>
           </button>

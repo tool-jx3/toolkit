@@ -15,7 +15,7 @@ export const S = {
   partsTitle: '部件',
   partsHint: '眼睛、眉毛、嘴巴各選一種（再點一次取消），裝飾可以疊很多個。',
   addImage: '加圖片',
-  addImageLabel: (category: string) => `在「${category}」加入自訂圖片`,
+  addImageLabel: (category: string) => `在「${category}」加圖片`,
   partsEmpty: '這一類沒有選項。',
 
   /* 編輯區 */

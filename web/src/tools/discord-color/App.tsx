@@ -74,7 +74,7 @@ function Usage() {
 const LEVEL_CLASS = { ok: 'text-muted', nitro: 'text-warning', over: 'text-danger' } as const;
 /** 編輯區角落的字數（Discord 預覽裡的顏色，照原作：一般淡色、Nitro 橘色、超過紅色） */
 const COUNTER_STYLE = {
-  ok: { opacity: 0.4 },
+  ok: { opacity: 0.65 },
   nitro: { color: 'orange' },
   over: { color: 'red', opacity: 0.8 },
 } as const;

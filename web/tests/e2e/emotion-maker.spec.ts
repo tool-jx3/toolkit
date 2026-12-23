@@ -131,7 +131,7 @@ async function addImages(
 ) {
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser'),
-    page.getByRole('button', { name: `在「${category}」加入自訂圖片` }).click(),
+    page.getByRole('button', { name: `在「${category}」加圖片` }).click(),
   ]);
   expect(chooser.isMultiple()).toBe(true);
   expect(await chooser.element().getAttribute('accept')).toBe('image/*');
@@ -200,7 +200,7 @@ test('開頁沒有錯誤；四類選項數、單選／複選標示、空白狀�
     const p = picker(page, name);
     await expect(p.locator('[data-part]')).toHaveCount(n);
     await expect(p.getByText(name === '裝飾' ? '複選' : '單選', { exact: true })).toBeVisible();
-    await expect(p.getByRole('button', { name: `在「${name}」加入自訂圖片` })).toBeVisible();
+    await expect(p.getByRole('button', { name: `在「${name}」加圖片` })).toBeVisible();
   }
   /* 每個選項都有名稱，沒有任何選取 */
   await expect(page.locator('[data-part][aria-pressed="true"]')).toHaveCount(0);

@@ -17,7 +17,7 @@
 - 規格還沒有功能清單時，先讀原作程式寫 `docs/refactor/specs/<id>.md` 第 1 節（每個控制項、輸出、快捷鍵一個編號），對等驗證以此為準。
 
 ## 3. 先讀
-1. `CLAUDE.md`、`docs/refactor/PROCESS.md`（第 3 節實作守則）、`docs/refactor/DESIGN.md`（第 4 節：每個元件與模組的 API；第 5 節：用詞表）、`web/README.md`
+1. `CLAUDE.md`、`docs/refactor/PROCESS.md`（第 3 節實作守則）、`docs/refactor/DESIGN.md`（第 4 節的索引；要用的元件與模組再讀 `docs/refactor/reference/` 裡的那一份）、`docs/refactor/reference/glossary.md`（用詞表）、`web/README.md`
 2. `docs/refactor/specs/<id>.md` 全文（含附件 JSON）——**第 7 節「主控裁定」優先於前面的「需主控確認」**
 3. `docs/refactor/hints/<群組>.md`：共用層作者給這個群組各工具的使用提醒
 4. 參考已完成的工具：`web/src/tools/` 底下同群組或已上線的工具、元件展示頁 `web/src/tools/_gallery/`
@@ -27,13 +27,13 @@
 2. 建 `web/src/tools/<id>/`：`index.html`（照 `_gallery/index.html`，**不要**加 robots meta）、`main.tsx`、`App.tsx`、`strings.ts`（所有介面文字）、純邏輯模組（不依賴 React，方便單元測試）。範本、範例文字、預設集、圖片素材全部**自己做**（繁中）。
    - **規格第 1 節每一個功能編號都要做到**（標「不移植」或「由共用外框提供」的除外）；第 2～5 節的數值、規則、檔名都照做；第 7 節的裁定照做。
    - 用 `ToolShell` 外框（回首頁、群組分頁、頁尾靈感來源由它提供）；說明文字自己寫。
-   - 缺的共用元件或模組：別的工具也會用到就做成共用的（放 `web/src/ui`／`web/src/core`／`web/src/ccfolia`，登記到 `docs/refactor/DESIGN.md` 第 4 節）；只有這個工具用的放工具目錄。**修改既有共用元件一律向下相容**（同時有其他實作者在別的 worktree 改框架）。
+   - 缺的共用元件或模組：別的工具也會用到就做成共用的（放 `web/src/ui`／`web/src/core`／`web/src/ccfolia`，登記到 `docs/refactor/reference/` 與 DESIGN.md 第 4 節的索引）；只有這個工具用的放工具目錄。**修改既有共用元件一律向下相容**（同時有其他實作者在別的 worktree 改框架）。
 3. 測試：
    - 單元測試 `web/tests/unit/<id>-*.test.ts`：規格裡的數字規則、輸出格式、附件 JSON 的逐字或逐值範例。
    - e2e `web/tests/e2e/<id>.spec.ts`：URL 用 `` `/${outputDir(getTool('<id>') ?? { id: '<id>', status: 'next' })}/` ``（從 `../../src/registry` import）；開頁無 console error、主要操作與規格的關鍵行為、輸出（下載的檔案要解析驗證）、390 寬沒有橫向捲動、1280／390 視覺基準圖 `web/tests/__screenshots__/<id>-1280.png`、`<id>-390.png`。
    - **跑 e2e 一律用主控給的 port**：`E2E_PORT=<port> npm run e2e`；自己開伺服器也用那個 port。
 4. `npm run lint`、`npm run typecheck`、`npm test`、`E2E_PORT=<port> npm run e2e` 全部通過。
-5. 提交：**只 `git add web docs/refactor/DESIGN.md`**（由你寫了功能清單時，加上 `docs/refactor/specs/<id>.md`）（不要提交 `next/`、`assets/build/`、`tools/`、`.impl-tmp/`），在目前 worktree 的分支 commit，英文標題＋說明，結尾加：
+5. 提交：**只 `git add web docs/refactor/DESIGN.md docs/refactor/reference`**（由你寫了功能清單時，加上 `docs/refactor/specs/<id>.md`）（不要提交 `next/`、`assets/build/`、`tools/`、`.impl-tmp/`），在目前 worktree 的分支 commit，英文標題＋說明，結尾加：
    ```
    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
    Claude-Session: https://claude.ai/code/session_01332NS3NmLC5jAqKc7jB5X7

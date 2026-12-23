@@ -3,6 +3,7 @@
     "target": "ES2022",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "module": "ESNext",
+    "jsx": "react-jsx",
     "moduleResolution": "Bundler",
     "strict": true,
     "noUnusedLocals": true,
@@ -23,6 +24,8 @@
     "tests/e2e",
     "tests/parity",
     "tests/helpers",
-    "src/registry.ts"
+    "src/registry.ts",
+    "src/summaries.ts",
+    "src/home/icons.tsx"
   ]
 }

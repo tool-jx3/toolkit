@@ -68,25 +68,27 @@ export function IssueList({
           {notice.message}
         </p>
       ) : null}
-      <ul role="status" aria-label={ariaLabel} className="m-0 flex list-none flex-col gap-1 p-0">
-        {sorted.length === 0 && empty ? <li className="text-xs text-muted">{empty}</li> : null}
-        {sorted.map(({ it, i }) => (
-          <li
-            key={it.id ?? i}
-            data-level={it.level}
-            className={cn(
-              'flex items-start gap-2 rounded-md px-2.5 py-1.5 text-sm',
-              STYLE[it.level].row,
-            )}
-          >
-            <span aria-hidden className="mt-0.5 inline-flex shrink-0 [&_svg]:size-4">
-              {STYLE[it.level].icon}
-            </span>
-            <span className="sr-only">{ISSUE_LEVEL_LABELS[it.level]}：</span>
-            <span className="min-w-0 flex-1">{it.message}</span>
-          </li>
-        ))}
-      </ul>
+      <div role="status" aria-label={ariaLabel}>
+        <ul className="m-0 flex list-none flex-col gap-1 p-0">
+          {sorted.length === 0 && empty ? <li className="text-xs text-muted">{empty}</li> : null}
+          {sorted.map(({ it, i }) => (
+            <li
+              key={it.id ?? i}
+              data-level={it.level}
+              className={cn(
+                'flex items-start gap-2 rounded-md px-2.5 py-1.5 text-sm',
+                STYLE[it.level].row,
+              )}
+            >
+              <span aria-hidden className="mt-0.5 inline-flex shrink-0 [&_svg]:size-4">
+                {STYLE[it.level].icon}
+              </span>
+              <span className="sr-only">{ISSUE_LEVEL_LABELS[it.level]}：</span>
+              <span className="min-w-0 flex-1">{it.message}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

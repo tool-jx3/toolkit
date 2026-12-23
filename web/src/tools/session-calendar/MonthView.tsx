@@ -289,7 +289,7 @@ export function MonthView() {
           onClick={(ev) => entryClick(ev, e, e.start)}
           className={cn(
             'pointer-events-auto block w-full truncate rounded-sm px-1 text-left text-[11px] leading-4 text-[var(--cal-muted)] hover:bg-[var(--cal-border)]/40',
-            c.task.done && 'line-through opacity-70',
+            c.task.done && 'line-through',
           )}
         >
           {c.task.done ? '☑' : '☐'} {c.task.title}
@@ -402,7 +402,7 @@ export function MonthView() {
                     'relative flex min-w-0 touch-manipulation flex-col items-stretch border-[var(--cal-border)] text-left outline-none focus-visible:z-20 focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset',
                     i < 6 && 'border-r',
                     'bg-[var(--cal-card)] hover:brightness-[1.04]',
-                    other && 'opacity-45',
+                    other && 'opacity-85',
                     selected && 'ring-2 ring-[var(--cal-accent)] ring-inset',
                     inDrag(date) && 'bg-[color-mix(in_srgb,var(--cal-accent)_22%,var(--cal-card))]',
                   )}

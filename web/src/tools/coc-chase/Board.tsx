@@ -256,7 +256,7 @@ export function Track() {
                   <button
                     type="button"
                     className="focus-visible:focus-ring rounded-sm text-left text-sm font-semibold hover:underline"
-                    aria-label={P.edit(i + 1)}
+                    aria-label={P.edit(i + 1, spotLabel(d.spots, i))}
                     onClick={() => useUi.setState({ dialog: { kind: 'spot', index: i } })}
                   >
                     {i + 1}. {spotLabel(d.spots, i)}

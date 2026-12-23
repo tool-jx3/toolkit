@@ -747,7 +747,7 @@ test('送到團報產生器：確認、交接資料、開新分頁；團報勾�
   expect((await storedRows(page)).find((x) => x.scenario === '（範例）雨夜的郵差')?.reported).toBe(
     true,
   );
-  await r.getByRole('button', { name: '把「（範例）雨夜的郵差」送到團報產生器' }).click();
+  await r.getByRole('button', { name: '送出「（範例）雨夜的郵差」到團報產生器' }).click();
   const confirm = page.getByRole('alertdialog', { name: '送到團報產生器' });
   await expect(confirm).toBeVisible();
   await expect(confirm.getByTestId('send-overwrite')).toHaveCount(0);
@@ -774,7 +774,7 @@ test('送到團報產生器：確認、交接資料、開新分頁；團報勾�
   });
   expect(payload.items[0].players).toHaveLength(3);
   /* 還有沒被讀取的資料時提醒會覆寫；取消就不做事 */
-  await r.getByRole('button', { name: '把「（範例）雨夜的郵差」送到團報產生器' }).click();
+  await r.getByRole('button', { name: '送出「（範例）雨夜的郵差」到團報產生器' }).click();
   await expect(confirm.getByTestId('send-overwrite')).toBeVisible();
   await confirm.getByRole('button', { name: '取消' }).click();
   await expect(confirm).toHaveCount(0);

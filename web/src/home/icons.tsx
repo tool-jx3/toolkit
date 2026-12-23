@@ -1,4 +1,4 @@
-/** 首頁卡片的圖示（工具 id → lucide 圖示）；沒有列的用扳手 */
+/** 首頁卡片與瀏覽器分頁的圖示（工具 id → lucide 圖示；建置時畫成 SVG，見 build/toolIcons.ts）；沒有列的用扳手 */
 import {
   AppWindow,
   AudioLines,
@@ -292,7 +292,7 @@ const RetroSign = createLucideIcon('retro-sign', [
   ['path', { d: 'M12 18.5h5', key: 'line-b' }],
 ]);
 
-const ICONS: Record<string, LucideIcon> = {
+export const ICONS: Record<string, LucideIcon> = {
   _gallery: LayoutDashboard,
   /* G1 文字演出 */
   'text-fx': Sparkles,

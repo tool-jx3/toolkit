@@ -610,7 +610,10 @@ function StateTray() {
             key={p.id}
             type="button"
             data-state={BUTTON_STATES[i]}
-            aria-label={S.stateDownload(fileBaseName(p.file))}
+            aria-label={S.stateDownload(
+              S.stateCard(S.states[BUTTON_STATES[i]], p.width, p.height),
+              fileBaseName(p.file),
+            )}
             className="checker flex flex-col items-center gap-1 rounded-md border border-border p-2 text-xs text-fg hover:border-accent focus-visible:focus-ring"
             onClick={() =>
               void downloadPart(doc, p).then((name) =>

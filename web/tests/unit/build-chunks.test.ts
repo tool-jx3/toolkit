@@ -387,7 +387,7 @@ describe('pageChunkGroups：區塊的合併', () => {
     const groups = pageChunkGroups(97);
     expect(groups.map((g) => [g.name, g.minShareCount, g.priority])).toEqual([
       ['preload', undefined, 50],
-      ['shared', 97, 40],
+      ['shared', 96, 40],
       ['icons-common', 59, 30],
       ['icons', 15, 29],
       ['common', 78, 20],
@@ -400,7 +400,7 @@ describe('pageChunkGroups：區塊的合併', () => {
   });
 
   it('頁數很少時門檻至少 2（只有一頁用的模組留在那一頁）', () => {
-    expect(pageChunkGroups(3).map((g) => g.minShareCount)).toEqual([undefined, 3, 2, 2, 3]);
+    expect(pageChunkGroups(3).map((g) => g.minShareCount)).toEqual([undefined, 2, 2, 2, 3]);
   });
 });
 

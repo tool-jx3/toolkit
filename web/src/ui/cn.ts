@@ -37,7 +37,7 @@ export const RAISED_SELECTED = 'border-accent bg-surface-raised font-bold text-a
  * `bg-accent text-accent-contrast`（實心主色只留給主要按鈕）。
  * 例：`cn('rounded-full border px-2.5', on ? PRESSED_CLASS : 'border-border bg-surface-2')`
  */
-export const PRESSED_CLASS = 'border-accent bg-accent-soft text-accent';
+export const PRESSED_CLASS = 'border-accent bg-accent-soft text-accent-hover';
 
 /**
  * 區塊標題（Section 的標題、和 Section 同一層的卡片標題：ExportPanel、TextOutputPanel、PostEditor）：14 px、700

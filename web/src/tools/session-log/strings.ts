@@ -202,7 +202,7 @@ export const S = {
     reportedAria: (scenario: string) => `「${scenario || '未命名'}」已發團報`,
     send: '送出',
     sendTitle: '送到團報產生器',
-    sendAria: (scenario: string) => `把「${scenario || '未命名'}」送到團報產生器`,
+    sendAria: (scenario: string) => `送出「${scenario || '未命名'}」到團報產生器`,
     empty: '沒有符合搜尋或篩選的團。',
     emptyAll: '還沒有任何紀錄。按「新增團」開始記錄吧。',
     sample: '範例',

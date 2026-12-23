@@ -14,6 +14,7 @@
     "e2e": "npm run build && node tests/run-e2e.mjs",
     "e2e:run": "node tests/run-e2e.mjs",
     "e2e:update": "npm run build && node tests/run-e2e.mjs --update-snapshots=all",
+    "share-images": "node --experimental-strip-types scripts/share-images.mjs",
     "smoke:pages": "node --experimental-strip-types scripts/page-smoke.mjs",
     "lint": "biome check .",
     "format": "biome check --write .",
@@ -73,5 +74,11 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.2",
     "vitest": "^5.0.3"
+  },
+  "overrides": {
+    "fabric": {
+      "jsdom": "$jsdom"
+    },
+    "parse5": "^8.1.1"
   }
 }

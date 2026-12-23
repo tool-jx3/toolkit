@@ -56,7 +56,7 @@ export const S = {
     defaultName: (n: number) => `角色 ${n}`,
     copySuffix: ' 複本',
     replace: '替換圖片',
-    replaceAria: (name: string) => `替換「${name}」的圖片`,
+    replaceAria: (name: string) => `替換圖片：${name}`,
     up: '往前移',
     down: '往後移',
     duplicate: '複製角色',

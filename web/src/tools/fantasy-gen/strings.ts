@@ -172,7 +172,7 @@ export const S = {
     unlock: (i: number) => `解除鎖定第 ${i} 筆`,
     save: '加到清單',
     saveLabel: (i: number) => `把第 ${i} 筆加到我的清單`,
-    more: (i: number) => `第 ${i} 筆的其他動作`,
+    more: (i: number) => `第 ${i} 筆的更多動作`,
     moreShort: '更多',
     ccfolia: '複製成 CCFOLIA 棋子',
     ccfoliaHint: '在 CCFOLIA 的房間按 Ctrl＋V（Mac 為 ⌘＋V）貼上，就會新增一個角色，內容放在備註',

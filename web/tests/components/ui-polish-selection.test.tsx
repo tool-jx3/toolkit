@@ -132,7 +132,7 @@ describe('浮起的選取', () => {
 
   it('Button pressedLook：只有按下的樣子、不加 aria-pressed（開合面板用 aria-expanded）；PRESSED_CLASS 和 pressed 同一組', () => {
     expect(PRESSED_CLASS.split(' ').sort()).toEqual(
-      ['bg-accent-soft', 'border-accent', 'text-accent'].sort(),
+      ['bg-accent-soft', 'border-accent', 'text-accent-hover'].sort(),
     );
     render(
       <>

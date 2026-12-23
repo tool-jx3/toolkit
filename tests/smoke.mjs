@@ -2,6 +2,8 @@
  * 全站已改寫到 web/ 新框架（P10）：repo 裡只剩新框架的程式、文件與舊網址的轉址頁。
  * 新框架本身的檢查在 web/（lint、typecheck、單元測試、端對端測試）；這裡檢查 repo 的組成與文件。 */
 import { spawnSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { check, section, summary, read, exists, listFiles, root } from './harness.mjs';
 
 /* 日文只查平假名與片假名「字母」（漢字與中文重疊，不能當判準）。 */
@@ -118,6 +120,18 @@ for (const id of REWRITTEN) {
 
 /* ---- 文件 ---- */
 section('docs');
+/* 每次開工都要讀的三份：用法寫到 docs/refactor/reference/、紀錄寫到 docs/refactor/archive/，不要再長回來（2026-12-23 以前合計約 760 kB） */
+for (const f of ['PLAN.md', 'PROCESS.md', 'DESIGN.md']) {
+  const size = Buffer.byteLength(read(`docs/refactor/${f}`));
+  check(`docs/refactor/${f} 不超過 40 kB`, size <= 40_000, `${size} bytes`);
+}
+/* 文件之間的相對連結都連得到 */
+for (const dir of ['docs/refactor', 'docs/refactor/reference', 'docs/refactor/archive']) {
+  const broken = readdirSync(join(root, dir)).filter(f => f.endsWith('.md')).flatMap(f =>
+    [...read(`${dir}/${f}`).matchAll(/\]\((?!https?:|#)([^)#\s]+)[^)]*\)/g)]
+      .filter(m => !exists(`${dir}/${m[1]}`)).map(m => `${f} → ${m[1]}`));
+  check(`${dir}/ 的相對連結都存在`, broken.length === 0, broken.join('、'));
+}
 /* README、ATTRIBUTION、PLAN 標記之間的工具表由 scripts/sync-docs.mjs 從 registry 與 docs/tools.mjs 產生；
  * registry 或資料檔改了卻沒有同步時失敗（差異印在下面）。 */
 const sync = spawnSync(process.execPath, ['scripts/sync-docs.mjs', '--check'], { cwd: root, encoding: 'utf8' });

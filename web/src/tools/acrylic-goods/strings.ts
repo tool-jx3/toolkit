@@ -122,7 +122,7 @@ export const S = {
   light: {
     title: '打光',
     reset: '重設',
-    resetLabel: '打光回到預設值',
+    resetLabel: '重設打光',
     direction: '光源方向',
     directionHint: '拖曳圓盤上的點（或用方向鍵）改變主光照過來的方向；往下是從前方照。',
     directionText: (x: number, y: number) =>

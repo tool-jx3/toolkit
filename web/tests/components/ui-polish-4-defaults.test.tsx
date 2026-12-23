@@ -22,6 +22,8 @@ import {
  */
 const html = (el: Element) =>
   el.innerHTML
+    /* parse5 8.1 起屬性值裡的 < > 也轉義：換回來，和基準的寫法相同 */
+    .replaceAll('&gt;', '>')
     .replace(/radix-[^"\s]+|«[^»]+»|:r[0-9a-z]+:|_r_[0-9a-z]+_/g, 'ID')
     .replace(
       /<svg\b([^>]*)>[\s\S]*?<\/svg>/g,
