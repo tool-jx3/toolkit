@@ -17,6 +17,7 @@ import {
   rgba,
   toPath,
 } from './base';
+import { crumpleFill, gridFill, holoFill, marbleFill, mixFill } from './fill';
 
 export interface FrameSpec {
   style: FrameStyle;
@@ -39,6 +40,13 @@ export interface FrameSpec {
 type Inside = (ctx: Ctx, o: { x: number; y: number; w: number; h: number }) => void;
 
 const isBox = (m: Mask) => m === 'rect' || m === 'round' || m === 'notch';
+/** 電腦視窗上面那一條、播放器下面的面板多高 */
+const bar = (f: FrameSpec) => Math.max(18, Math.min(f.w, f.h) * 0.075);
+const h2 = (f: { w: number; h: number }) =>
+  Math.min(f.h * 0.3, Math.max(46, Math.min(f.w, f.h) * 0.2));
+/** 框的下面有字或按鈕的那一截多高（名字要寫在它上面） */
+export const printedFoot = (style: string, w: number, h: number): number =>
+  style === 'ticket' ? h * 0.28 : style === 'player' ? h2({ w, h }) : 0;
 /** 樣式會把內容往內縮多少（px） */
 function padding(f: FrameSpec): [t: number, r: number, b: number, l: number] {
   const m = Math.min(f.w, f.h);
@@ -62,6 +70,16 @@ function padding(f: FrameSpec): [t: number, r: number, b: number, l: number] {
       return [m * 0.045, m * 0.045, isBox(f.mask) ? m * 0.16 : m * 0.045, m * 0.045];
     case 'double':
       return [n * 3, n * 3, n * 3, n * 3];
+    case 'sticker':
+      return [n * 1.6, n * 1.6, n * 1.6, n * 1.6];
+    case 'window': {
+      const q = Math.max(1.5, n * 0.5);
+      return [bar(f) + q, q + n * 0.8, q + n * 0.8, q + n * 0.8];
+    }
+    case 'player':
+      return [m * 0.05, m * 0.05, h2(f), m * 0.05];
+    case 'ticket':
+      return [m * 0.05, m * 0.05, f.h * 0.28, m * 0.05];
     case 'lace':
       return [m * 0.05, m * 0.05, m * 0.05, m * 0.05];
     default:
@@ -108,14 +126,72 @@ function steel(ctx: Ctx, w: number, h: number, a: string): CanvasGradient {
   return g;
 }
 
+const PRINTED = new Set(['window', 'player', 'ticket']);
+const BOXY = new Set(['rect', 'round', 'notch', 'torn', 'wavy', 'stub']);
+const WINDOWS = ['untitled', 'chapter_01', 'memo.txt', 'NOW PLAYING', 'photo.bmp', 'secret'];
+/** 播放器的五顆鈕：隨機、上一首、播放、下一首、愛心（中心、大小、間隔） */
+export function buttons(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  r: number,
+  gap: number,
+  pen: string,
+  hot: string,
+): void {
+  ctx.save();
+  ctx.fillStyle = pen;
+  ctx.strokeStyle = pen;
+  ctx.lineWidth = Math.max(1.4, r * 0.2);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  for (const s of [-1, 1]) {
+    const u = x + s * gap;
+    ctx.beginPath();
+    ctx.moveTo(u + s * r * 0.45, y);
+    ctx.lineTo(u - s * r * 0.55, y - r * 0.62);
+    ctx.lineTo(u - s * r * 0.55, y + r * 0.62);
+    ctx.fill();
+    ctx.fillRect(u + (s > 0 ? r * 0.45 : -r * 0.63), y - r * 0.62, r * 0.18, r * 1.24);
+  }
+  ctx.beginPath();
+  ctx.arc(x, y, r * 1.5, 0, 7);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x + r * 0.8, y);
+  ctx.lineTo(x - r * 0.46, y - r * 0.74);
+  ctx.lineTo(x - r * 0.46, y + r * 0.74);
+  ctx.fill();
+  /* 隨機播放 */
+  const u = x - gap * 2 + r * 0.2;
+  ctx.beginPath();
+  ctx.moveTo(u - r * 0.8, y - r * 0.4);
+  ctx.bezierCurveTo(u, y - r * 0.4, u, y + r * 0.4, u + r * 0.7, y + r * 0.4);
+  ctx.moveTo(u - r * 0.8, y + r * 0.4);
+  ctx.bezierCurveTo(u, y + r * 0.4, u, y - r * 0.4, u + r * 0.7, y - r * 0.4);
+  for (const s of [-1, 1]) {
+    ctx.moveTo(u + r * 0.4, y + s * r * 0.4 - r * 0.28);
+    ctx.lineTo(u + r * 0.74, y + s * r * 0.4);
+    ctx.lineTo(u + r * 0.4, y + s * r * 0.4 + r * 0.28);
+  }
+  ctx.stroke();
+  ctx.fillStyle = hot;
+  const p = new Path2D();
+  p.addPath(maskPath('heart', r * 1.6, r * 1.45), { e: x + gap * 2 - r, f: y - r * 0.7 });
+  ctx.fill(p);
+  ctx.restore();
+}
+
 export function drawFrame(ctx: Ctx, f: FrameSpec, inside?: Inside): void {
-  const { w, h, a, b, c, line: n, style, mask, seed } = f;
+  const { w, h, a, b, c, line: n, style, seed } = f;
+  /* 有字和按鈕的框只配得上方方的外形 */
+  const mask = PRINTED.has(style) && !BOXY.has(f.mask) ? 'round' : f.mask;
   const m = Math.min(w, h);
   const outer = maskPath(mask, w, h, seed);
   const [pt, pr, pb, pl] = padding(f);
   const o = { x: pl, y: pt, w: w - pl - pr, h: h - pt - pb };
   const hole = new Path2D();
-  hole.addPath(maskPath(mask, o.w, o.h, seed), { e: o.x, f: o.y });
+  hole.addPath(maskPath(mask === 'stub' ? 'round' : mask, o.w, o.h, seed), { e: o.x, f: o.y });
   const dark = lum(b) < 0.5;
 
   /* ---------- 後面 ---------- */
@@ -175,6 +251,16 @@ export function drawFrame(ctx: Ctx, f: FrameSpec, inside?: Inside): void {
     ctx.fill(outer);
   } else if (style === 'metal' || style === 'board' || style === 'monitor') {
     ctx.fillStyle = steel(ctx, w, h, a);
+    ctx.fill(outer);
+  } else if (style === 'sticker') {
+    /* 白邊的貼紙，貼在底下有一點影子 */
+    ctx.shadowColor = rgba('#000000', 0.4);
+    ctx.shadowBlur = n * 1.6 * f.k;
+    ctx.shadowOffsetY = n * 0.5 * f.k;
+    ctx.fillStyle = a;
+    ctx.fill(outer);
+  } else if (style === 'window' || style === 'ticket' || style === 'player') {
+    ctx.fillStyle = style === 'player' ? blend(a, '#ffffff', 0.08) : a;
     ctx.fill(outer);
   } else if (style === 'film') {
     ctx.fillStyle = a;
@@ -263,9 +349,131 @@ export function drawFrame(ctx: Ctx, f: FrameSpec, inside?: Inside): void {
   /* ---------- 框 ---------- */
   ctx.save();
   ctx.lineJoin = 'miter';
+  const pen = lum(a) > 0.55 ? blend(a, '#000000', 0.78) : blend(a, '#ffffff', 0.88);
   switch (style) {
     case 'plain':
       break;
+    case 'sticker':
+      stroke(ctx, outer, rgba('#000000', 0.16), Math.max(1, n * 0.12));
+      break;
+    case 'window': {
+      /* 舊電腦的視窗：上面一條標題列、三個鈕 */
+      const q = bar(f);
+      const s = q * 0.42;
+      ctx.save();
+      ctx.clip(outer);
+      ctx.fillStyle = c;
+      ctx.fillRect(0, 0, w, q);
+      ctx.fillStyle = lum(c) > 0.55 ? blend(c, '#000000', 0.8) : blend(c, '#ffffff', 0.9);
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = Math.max(1.4, q * 0.07);
+      for (let i = 0; i < 3; i++) {
+        const x = w - q * 0.75 - i * q * 0.78;
+        const y = q / 2;
+        ctx.strokeRect(x - s * 0.62, y - s * 0.62, s * 1.24, s * 1.24);
+        ctx.beginPath();
+        if (!i) {
+          ctx.moveTo(x - s * 0.3, y - s * 0.3);
+          ctx.lineTo(x + s * 0.3, y + s * 0.3);
+          ctx.moveTo(x + s * 0.3, y - s * 0.3);
+          ctx.lineTo(x - s * 0.3, y + s * 0.3);
+        } else if (i === 1) ctx.rect(x - s * 0.3, y - s * 0.28, s * 0.6, s * 0.56);
+        else {
+          ctx.moveTo(x - s * 0.3, y + s * 0.28);
+          ctx.lineTo(x + s * 0.3, y + s * 0.28);
+        }
+        ctx.stroke();
+      }
+      ctx.font = `700 ${q * 0.5}px ${f.small}`;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${WINDOWS[seed % WINDOWS.length]}`, q * 0.5, q * 0.54, w * 0.5);
+      ctx.restore();
+      stroke(ctx, outer, pen, Math.max(1.5, n * 0.5));
+      ctx.lineWidth = Math.max(1.2, n * 0.35);
+      ctx.strokeStyle = pen;
+      ctx.beginPath();
+      ctx.moveTo(0, q);
+      ctx.lineTo(w, q);
+      ctx.stroke();
+      stroke(ctx, hole, rgba(pen, 0.6), Math.max(1, n * 0.25));
+      break;
+    }
+    case 'player': {
+      /* 下面是播放器：時間軸、五顆鈕 */
+      const q = h2(f);
+      const y = h - q;
+      const L = m * 0.09;
+      const at = 0.2 + rng(seed)() * 0.6;
+      ctx.fillStyle = pen;
+      ctx.strokeStyle = pen;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(1.5, q * 0.035);
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.moveTo(L, y + q * 0.27);
+      ctx.lineTo(w - L, y + q * 0.27);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = c;
+      ctx.beginPath();
+      ctx.moveTo(L, y + q * 0.27);
+      ctx.lineTo(L + (w - L * 2) * at, y + q * 0.27);
+      ctx.stroke();
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(L + (w - L * 2) * at, y + q * 0.27, q * 0.07, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = pen;
+      const t = q * 0.12;
+      ctx.font = `600 ${t}px ${f.small}`;
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText(`0${1 + (seed % 4)}:${10 + (seed % 49)}`, L, y + q * 0.44);
+      ctx.textAlign = 'right';
+      ctx.fillText(`0${4 + (seed % 3)}:${10 + ((seed * 7) % 49)}`, w - L, y + q * 0.44);
+      buttons(ctx, w / 2, y + q * 0.7, q * 0.15, Math.min(q * 0.55, (w - L * 2) / 5), pen, c);
+      stroke(ctx, outer, pen, Math.max(1.5, n * 0.45));
+      stroke(ctx, hole, rgba(pen, 0.5), Math.max(1, n * 0.25));
+      break;
+    }
+    case 'ticket': {
+      /* 下面是撕下來的那一截：虛線、編號、條碼 */
+      const y = h * 0.72;
+      const q = h * 0.28;
+      ctx.strokeStyle = pen;
+      ctx.fillStyle = pen;
+      stroke(ctx, hole, rgba(pen, 0.55), Math.max(1, n * 0.3));
+      ctx.setLineDash([m * 0.03, m * 0.026]);
+      ctx.lineWidth = Math.max(1.5, n * 0.4);
+      ctx.beginPath();
+      ctx.moveTo(m * 0.1, y);
+      ctx.lineTo(w - m * 0.1, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const L = m * 0.09;
+      const s = Math.min(q * 0.34, w * 0.13);
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.font = `700 ${s}px ${f.small}`;
+      ctx.fillText(
+        `No.${String((seed * 137 + 208) % 1000).padStart(3, '0')}`,
+        L,
+        y + q * 0.33,
+        w * 0.5,
+      );
+      ctx.fillStyle = c;
+      ctx.font = `600 ${s * 0.45}px ${f.small}`;
+      ctx.fillText('ADMIT ONE', L, y + q * 0.72, w * 0.4);
+      ctx.fillStyle = pen;
+      const r = rng(seed);
+      for (let x = w * 0.58; x < w - L; ) {
+        const v = (1 + Math.floor(r() * 3)) * (w / 190);
+        ctx.fillRect(x, y + q * 0.2, Math.min(v, w - L - x), q * 0.56);
+        x += v + (1 + Math.floor(r() * 2)) * (w / 190);
+      }
+      stroke(ctx, outer, rgba(pen, 0.8), Math.max(1.2, n * 0.35));
+      break;
+    }
     case 'double':
       stroke(ctx, outer, a, n * 1.5);
       stroke(ctx, insetPath(mask, w, h, n * 3, seed), a, Math.max(1, n * 0.5));
@@ -491,6 +699,7 @@ export function drawFrame(ctx: Ctx, f: FrameSpec, inside?: Inside): void {
   ctx.restore();
 }
 
+const FANCY = new Set(['grid', 'mix', 'holo', 'marble', 'crumple']);
 /** 圖形的填法 */
 export function drawShape(
   ctx: Ctx,
@@ -501,6 +710,7 @@ export function drawShape(
     h: number;
     a: string;
     b: string;
+    c: string;
     line: number;
     amount: number;
     seed: number;
@@ -552,6 +762,20 @@ export function drawShape(
       }
       g.restore();
     }
+  } else if (FANCY.has(style)) {
+    g.save();
+    g.clip(p);
+    const put = (q: CanvasImageSource) => {
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(q, 0, 0, w, h);
+    };
+    if (style === 'grid') gridFill(g, w, h, a, b, s.amount, Math.max(1.6, n));
+    else if (style === 'mix') mixFill(g, w, h, [a, b, s.c], seed);
+    else if (style === 'holo') holoFill(g, w, h, a, s.c, seed);
+    else if (style === 'marble')
+      put(marbleFill(w, h, k, [a, b, s.c], s.amount, seed) as CanvasImageSource);
+    else put(crumpleFill(w, h, k, a, s.amount, seed) as CanvasImageSource);
+    g.restore();
   } else {
     g.save();
     g.clip(p);

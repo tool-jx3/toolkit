@@ -39,6 +39,14 @@ function remember(key: string, c: Layer): Layer {
   }
   return c;
 }
+/** 算起來慢的一張圖（立體的東西、大理石…）：同一個字串只算一次 */
+export function memo(key: string, make: () => Layer): Layer {
+  const hit = cache.get(key);
+  if (!hit) return remember(key, make());
+  cache.delete(key);
+  cache.set(key, hit);
+  return hit;
+}
 /** 固定的雜訊（顆粒） */
 const NOISE = (() => {
   const r = rng(5);
@@ -115,12 +123,9 @@ export function treat(t: Treat, k: number): Layer {
     t.px,
     t.py,
   ].join('|');
-  const hit = cache.get(key);
-  if (hit) {
-    cache.delete(key);
-    cache.set(key, hit);
-    return hit;
-  }
+  return memo(key, () => develop(t, k));
+}
+function develop(t: Treat, k: number): Layer {
   /* 糊的圖用小一點的畫布算，放大回去一樣糊 */
   const radius = ((t.blur / 100) ** 1.5 * Math.min(t.w, t.h) * k) / 5;
   const down = Math.max(1, Math.min(8, Math.floor(radius / 6)));
@@ -130,8 +135,7 @@ export function treat(t: Treat, k: number): Layer {
   const h = canvas.height;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   place(ctx, t, w, h, radius / down);
-  if (t.look === 'color' && !t.blur && !t.light && !t.contrast && !t.grain)
-    return remember(key, canvas);
+  if (t.look === 'color' && !t.blur && !t.light && !t.contrast && !t.grain) return canvas;
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
   if (radius >= 1) {
@@ -161,7 +165,7 @@ export function treat(t: Treat, k: number): Layer {
       for (let c = 0; c < 3; c++) d[i + c] = (d[i + c]! - 128) * gain + 128 + e;
     }
     ctx.putImageData(img, 0, 0);
-    return remember(key, canvas);
+    return canvas;
   }
   const [r0, g0, b0] = rgb(t.dark);
   const [r1, g1, b1] = rgb(t.bright);
@@ -247,5 +251,5 @@ export function treat(t: Treat, k: number): Layer {
       d[i + 2] = b1;
     }
   ctx.putImageData(img, 0, 0);
-  return remember(key, canvas);
+  return canvas;
 }

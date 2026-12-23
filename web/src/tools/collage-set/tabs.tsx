@@ -169,7 +169,7 @@ export function WordsTab() {
       <Section
         title="圖片"
         persistKey="collage:pics"
-        description="五種版面共用這六張圖，換一張，用到它的地方都會換。"
+        description="六種版面共用這六張圖，換一張，用到它的地方都會換。"
       >
         {PIC_KEYS.map((k) => (
           <PicField

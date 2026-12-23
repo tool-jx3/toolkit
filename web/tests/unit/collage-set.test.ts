@@ -1,4 +1,4 @@
-/** 拼貼場景組：12 種風格的資料都合法、標籤齊全、讀回來一樣、換風格留下自己的東西、分開匯出的安排 */
+/** 拼貼場景組：20 種風格的資料都合法、標籤齊全、讀回來一樣、換風格留下自己的東西、分開匯出的安排 */
 import { describe, expect, it } from 'vitest';
 import { ARTS, artUrl } from '@/core/artlib/arts';
 import { makePlate, PLATES, parsePlate } from '@/core/artlib/photo';
@@ -22,6 +22,7 @@ import {
   personIndex,
   STYLES,
   VERDICTS,
+  widen,
   wrapTurn,
 } from '@/tools/collage-set/model';
 import { roomPlan, splitPanels } from '@/tools/collage-set/output';
@@ -124,6 +125,13 @@ describe('整理讀進來的資料', () => {
     expect(d.boards.card.els).toEqual(base.boards.card.els);
     expect(normalizeWith(null, base)).toEqual(base);
   });
+  it('還沒有橫長版的舊檔：從它自己的場景排出來', () => {
+    const { wide: _, ...boards } = fresh('rain').boards;
+    const d = normalizeWith({ ...fresh('rain'), boards }, base);
+    const plain = (list: typeof d.boards.wide.els) => list.map(({ id: _id, ...e }) => e);
+    expect(plain(d.boards.wide.els)).toEqual(plain(widen(boards.scene.els)));
+    expect(d.boards.scene).toEqual(boards.scene);
+  });
   it('號碼重複的元素會換號碼', () => {
     const e = { ...el({ kind: 'shape' }), id: 'same' };
     const d = normalizeWith({ boards: { scene: { els: [e, e] } } }, base);
@@ -133,6 +141,28 @@ describe('整理讀進來的資料', () => {
     expect([wrapTurn(190), wrapTurn(-190), wrapTurn(180), wrapTurn(720)]).toEqual([
       -170, 170, 180, 0,
     ]);
+  });
+});
+
+describe('橫長場景', () => {
+  it('滿版的拉滿，靠左、中間、靠右的東西還是在左、中、右', () => {
+    const [W, H] = BOARD_SIZE.wide;
+    const at = (x: number, w = 100) => el({ kind: 'hud', x, w });
+    const [full, left, mid, right] = widen([at(960, 1920), at(0), at(960), at(1920)]);
+    expect(full).toMatchObject({ x: W / 2, w: W });
+    expect([left!.x, mid!.x, right!.x]).toEqual([0, W / 2, W]);
+    expect([left!.w, mid!.w]).toEqual([100, 100]);
+    /* 1 格 24 px，剛好整數格 */
+    expect([W % 24, H % 24]).toEqual([0, 0]);
+  });
+  it('每種風格都有，而且視窗、角色框都在畫面裡', () => {
+    const [W] = BOARD_SIZE.wide;
+    for (const t of THEMES)
+      for (const e of fresh(t.id).boards.wide.els)
+        if (e.kind === 'screen' || e.kind === 'panels') {
+          expect(e.x - e.w / 2, t.id).toBeGreaterThanOrEqual(0);
+          expect(e.x + e.w / 2, t.id).toBeLessThanOrEqual(W);
+        }
   });
 });
 
@@ -156,6 +186,11 @@ describe('換風格', () => {
 
 describe('文字的代號與角色', () => {
   const d = fresh();
+  it('標題切成兩半，放在左右兩邊', () => {
+    const at = (title: string) =>
+      fillWords({ ...d, words: { ...d.words, title } }, '{標題前半}|{標題後半}');
+    expect([at('夜渡百鬼'), at('無光帶'), at('雨')]).toEqual(['夜渡|百鬼', '無光|帶', '雨|']);
+  });
   d.cast = [newCast('甲', 'A'), newCast('乙', 'B')];
   it('{名字} 是現在這一位，{名字2} 是第 2 位，沒有這一位就空著', () => {
     d.who = 1;
