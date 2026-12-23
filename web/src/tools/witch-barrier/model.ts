@@ -1,7 +1,19 @@
 import { asArray, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { PROP_IDS, type PropId } from '@/core/vector/papercuts';
 
 export const TOOL_ID = 'witch-barrier';
-export const THEMES = ['sweets', 'theater', 'garden', 'clock', 'library', 'carnival'] as const;
+export const THEMES = [
+  'sweets',
+  'theater',
+  'garden',
+  'clock',
+  'library',
+  'carnival',
+  'ocean',
+  'hospital',
+  'school',
+  'space',
+] as const;
 export type Theme = (typeof THEMES)[number];
 export const LAYOUTS = ['tunnel', 'stage', 'float'] as const;
 export type Layout = (typeof LAYOUTS)[number];
@@ -16,9 +28,51 @@ export const PALETTES: Record<Theme, Palette> = {
   clock: ['#e4d5b4', '#8a4b2a', '#3f6f7d', '#d9a13b', '#2c1f18'],
   library: ['#efe6d2', '#3a4f86', '#b5423a', '#c99a4a', '#1f1d2b'],
   carnival: ['#19204a', '#ef4d5c', '#35b6c9', '#ffd04f', '#0c0d24'],
+  ocean: ['#123a56', '#f0718a', '#2fa7a5', '#f2cf73', '#06182a'],
+  hospital: ['#e4eee9', '#c8324a', '#6fa9a4', '#e6c06a', '#24343a'],
+  school: ['#f3e3c0', '#d9553f', '#3f7f6b', '#efb63a', '#2d2a33'],
+  space: ['#1b1440', '#e56bb0', '#5b8def', '#ffd76b', '#0a0720'],
 };
+/** 花紋紙、塗鴉的種類 */
+export const PAPERS = [
+  'check',
+  'stripe',
+  'dot',
+  'diamond',
+  'zigzag',
+  'heart',
+  'plain',
+  'grid',
+  'plaid',
+  'star',
+  'wave',
+  'scale',
+  'letters',
+  'eyes',
+] as const;
+export type Paper = (typeof PAPERS)[number];
+export const DOODLE_IDS = [
+  'swirl',
+  'zigzag',
+  'star',
+  'heart',
+  'loops',
+  'crown',
+  'flower',
+  'house',
+  'moon',
+  'ghost',
+  'infinity',
+  'arrow',
+] as const;
+export type DoodleId = (typeof DOODLE_IDS)[number];
 export interface BarrierDoc {
   theme: Theme;
+  /** theme＝用主題的剪紙；pick＝只用自己挑的 */
+  source: 'theme' | 'pick';
+  props: PropId[];
+  papers: Paper[];
+  doodles: DoodleId[];
   layout: Layout;
   /** scene＝整張背景；frame＝只有四周、中間透明 */
   layer: 'scene' | 'frame';
@@ -43,6 +97,10 @@ export interface BarrierDoc {
 }
 export const initialDoc = (): BarrierDoc => ({
   theme: 'sweets',
+  source: 'theme',
+  props: [],
+  papers: [...PAPERS],
+  doodles: [...DOODLE_IDS],
   layout: 'tunnel',
   layer: 'scene',
   colors: [...PALETTES.sweets],
@@ -58,13 +116,24 @@ export const initialDoc = (): BarrierDoc => ({
   canvas: '1920x1080',
   seed: 1,
 });
+/** 清單裡認得的、不重複的，照固定的順序 */
+const known = <V extends string>(raw: unknown, all: readonly V[], fallback: readonly V[]): V[] => {
+  if (!Array.isArray(raw)) return [...fallback];
+  const got = new Set<unknown>(raw);
+  return all.filter((v) => got.has(v));
+};
 export function normalize(raw: unknown): BarrierDoc {
   const d = asRecord(raw);
   const f = initialDoc();
   const theme = asOneOf(d.theme, THEMES, f.theme);
   const colors = asArray(d.colors);
+  const papers = known(d.papers, PAPERS, f.papers);
   return {
     theme,
+    source: asOneOf(d.source, ['theme', 'pick'] as const, f.source),
+    props: known(d.props, PROP_IDS, f.props),
+    papers: papers.length ? papers : f.papers,
+    doodles: known(d.doodles, DOODLE_IDS, f.doodles),
     layout: asOneOf(d.layout, LAYOUTS, f.layout),
     layer: asOneOf(d.layer, ['scene', 'frame'] as const, f.layer),
     colors: PALETTES[theme].map((c, i) => asHex(colors[i], c)) as Palette,

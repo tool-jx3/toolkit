@@ -237,6 +237,13 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'witch-barrier': '魔法少女 小圓 迷宮 剪貼 詭異 場景 collage labyrinth 夢境 恐怖 背景圖',
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
+  finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
+  'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
+  'magic-wand': '魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact',
+  'magic-outfit':
+    '魔法少女 衣服 服裝 設定圖 三視圖 制服 裙子 配色 色票 costume outfit 換裝 委託 繪師',
+  'loop-timeline': '輪迴 迴圈 時間迴圈 時間循環 重來 loop 穿越 分歧 時間軸 平行世界 懷錶 魔法少女',
+  'toy-box': '魔法少女 玩具 盒子 包裝 吊卡 周邊 商品 食玩 變身器 toy package 廣告 線索',
   'prescript-pager':
     '邊獄巴士 limbus 食指 指令 呼叫器 bb call 傳呼機 亂碼 解碼 命令 pager prescript',
   'coin-clash': '邊獄巴士 limbus 拼點 clash 勝率 計算 硬幣 威力 理智 對決 戰鬥 san',

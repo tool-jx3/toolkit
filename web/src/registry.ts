@@ -1546,6 +1546,42 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'finisher',
+    name: '必殺技演出',
+    group: 'G2',
+    status: 'live',
+  },
+  {
+    id: 'mascot-maker',
+    name: '契約吉祥物',
+    group: 'G3',
+    status: 'live',
+  },
+  {
+    id: 'magic-wand',
+    name: '魔杖與變身道具',
+    group: 'G12',
+    status: 'live',
+  },
+  {
+    id: 'magic-outfit',
+    name: '魔法少女服裝',
+    group: 'G3',
+    status: 'live',
+  },
+  {
+    id: 'loop-timeline',
+    name: '輪迴時間線',
+    group: 'G6',
+    status: 'live',
+  },
+  {
+    id: 'toy-box',
+    name: '變身玩具包裝',
+    group: 'G12',
+    status: 'live',
+  },
+  {
     id: 'prescript-pager',
     name: '指令呼叫器',
     group: 'G12',

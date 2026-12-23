@@ -1,5 +1,5 @@
 import { type CcfoliaCharacterData, serializeCharacterClipboard } from '@/ccfolia/characterData';
-import { type Cut, type FrameId, type GemDoc, type Metal, stageLevels } from './model';
+import { type Cut, type FrameId, type GemDoc, stageLevels } from './model';
 
 export const CUT_LABEL: Record<Cut, string> = {
   egg: '蛋形',
@@ -17,12 +17,6 @@ export const FRAME_LABEL: Record<FrameId, string> = {
   claw: '爪托',
   ribbon: '蝴蝶結',
   vine: '捲草',
-};
-export const METAL_LABEL: Record<Metal, string> = {
-  gold: '金',
-  silver: '銀',
-  rose: '玫瑰金',
-  black: '黑鐵',
 };
 export const BACK_LABEL: Record<GemDoc['back'], string> = {
   none: '透明',

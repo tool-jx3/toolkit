@@ -130,6 +130,12 @@ const CASES: Case[] = [
   { id: 'witch-barrier', tab: '細節', label: '魔女文字' },
   { id: 'witch-file', tab: '檔案', label: '稱號', canvas: 'witch-canvas' },
   { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
+  { id: 'finisher', tab: '招式', label: '招式名' },
+  { id: 'mascot-maker', tab: '表情與台詞', label: '名字', canvas: 'mascot-canvas' },
+  { id: 'magic-wand', tab: '設定卡', label: '道具的名字', canvas: 'wand-canvas' },
+  { id: 'magic-outfit', tab: '說明', label: '稱號', canvas: 'outfit-canvas' },
+  { id: 'loop-timeline', tab: '階段與樣子', label: '標題', canvas: 'loop-canvas' },
+  { id: 'toy-box', tab: '文字', label: '品名', canvas: 'toy-canvas' },
   /* 《Limbus Company》相關（2026-12-23） */
   {
     id: 'prescript-pager',
@@ -332,6 +338,11 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['magical-girl', 6],
   ['witch-file', 3],
   ['anime-title', 5],
+  ['mascot-maker', 10],
+  ['magic-wand', 11],
+  ['magic-outfit', 4],
+  ['loop-timeline', 4],
+  ['toy-box', 3],
   [
     'prescript-pager',
     4,

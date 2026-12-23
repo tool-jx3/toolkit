@@ -163,6 +163,34 @@ test('witch-barrier：主題連顏色一起換、前景框中間是透明的、�
   await expect(page.getByRole('spinbutton', { name: '一秒換幾次' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+test('witch-barrier：自己挑元素：一個一個、整類、隨機、全部不選；花紋紙最後一種關不掉', async ({
+  page,
+}) => {
+  const errors = await openTool(page, 'witch-barrier');
+  const id = 'barrier-canvas';
+  await stopAt(page, false);
+  await tab(page, '元素');
+  const count = page.getByTestId('barrier-count');
+  await radio(page, '自己挑');
+  await expect(count).toHaveText(/^挑了 \d+ 種$/);
+  await changes(page, id, () => button(page, '全部不選').click());
+  await expect(count).toContainText('一種都沒挑');
+  await changes(page, id, () => button(page, '眼睛').first().click());
+  await expect(count).toHaveText('挑了 1 種');
+  await changes(page, id, () => button(page, '這一類全部選').click());
+  await expect(count).toHaveText('挑了 18 種');
+  await changes(page, id, () => page.getByTestId('barrier-random').click());
+  await expect(count).toHaveText('挑了 14 種');
+  await changes(page, id, () => radio(page, '主題的'));
+  await expect(count).toHaveCount(0);
+
+  const papers = page.getByRole('group', { name: '花紋紙' }).getByRole('button');
+  await changes(page, id, async () => {
+    for (let i = 0; i < (await papers.count()); i++) await papers.nth(i).click();
+  });
+  await expect(papers.and(page.locator('[aria-pressed=true]'))).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
 test('witch-barrier：存成會抖動的 WebP', async ({ page }) => {
   test.slow();
   const errors = await openTool(page, 'witch-barrier');

@@ -19,8 +19,8 @@ import {
 import { type Ink, type PropId, propShapes } from '@/core/vector/papercuts';
 import { witchGlyph } from '@/core/vector/witchGlyphs';
 import type { PictureClip } from '@/ui/PictureMotion';
-import type { BarrierDoc } from './model';
-import { THEME_PROPS } from './props';
+import type { BarrierDoc, DoodleId, Paper } from './model';
+import { placed, THEME_PROPS } from './props';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Layer = HTMLCanvasElement | OffscreenCanvas;
@@ -88,11 +88,10 @@ function sticker(id: PropId, size: number, ink: Ink, edge: string): Layer {
   });
 }
 
-const PAPERS = ['check', 'stripe', 'dot', 'diamond', 'zigzag', 'heart', 'plain'] as const;
 /** 花紋紙 */
-function paper(
+export function paper(
   ctx: Ctx,
-  kind: (typeof PAPERS)[number],
+  kind: Paper,
   a: string,
   b: string,
   s: number,
@@ -118,7 +117,7 @@ function paper(
         c.fill();
       }
     else if (kind === 'diamond') c.fill(new Path2D(`M${n} 0L${n * 2} ${n}L${n} ${n * 2}L0 ${n}Z`));
-    else if (kind === 'heart') {
+    else if (kind === 'heart' || kind === 'star') {
       for (const [x, y] of [
         [0.5, 0.5],
         [1.5, 1.5],
@@ -126,8 +125,75 @@ function paper(
         c.save();
         c.translate(x * n, y * n);
         c.scale(n * 0.0062, n * 0.0062);
-        c.fill(new Path2D(charmPath('heart')));
+        c.fill(new Path2D(charmPath(kind)));
         c.restore();
+      }
+    } else if (kind === 'grid') {
+      c.lineWidth = Math.max(1, n * 0.07);
+      for (const q of [0.25, 0.75, 1.25, 1.75]) {
+        c.moveTo(q * n, 0);
+        c.lineTo(q * n, n * 2);
+        c.moveTo(0, q * n);
+        c.lineTo(n * 2, q * n);
+      }
+      c.stroke();
+    } else if (kind === 'plaid') {
+      c.globalAlpha = 0.5;
+      for (const [q, w] of [
+        [0.1, 0.8],
+        [1.3, 0.2],
+        [1.65, 0.12],
+      ] as const) {
+        c.fillRect(q * n, 0, w * n, n * 2);
+        c.fillRect(0, q * n, n * 2, w * n);
+      }
+    } else if (kind === 'wave' || kind === 'scale') {
+      c.lineWidth = n * (kind === 'wave' ? 0.22 : 0.1);
+      for (const [y, dx] of [
+        [0, 0],
+        [0.5, 0.5],
+        [1, 0],
+        [1.5, 0.5],
+        [2, 0],
+      ] as const) {
+        c.beginPath();
+        if (kind === 'scale')
+          for (let k = -1; k < 3; k++) {
+            c.moveTo((k + dx + 1) * n, y * n);
+            c.arc((k + dx + 0.5) * n, y * n, n * 0.5, 0, Math.PI);
+          }
+        else if (!dx)
+          for (let k = 0; k <= 16; k++)
+            c.lineTo((k / 8) * n, y * n + Math.sin((k / 8) * TAU) * n * 0.2);
+        c.stroke();
+      }
+    } else if (kind === 'letters') {
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = `700 ${n * 0.62}px Georgia, serif`;
+      for (const [i, ch] of [...'WITCHDREAMSAGNUS'].entries()) {
+        c.save();
+        c.translate(((i % 4) + 0.5) * n * 0.5, (Math.floor(i / 4) + 0.5) * n * 0.5);
+        c.rotate(((i * 7) % 5) * 0.09 - 0.18);
+        c.fillText(ch, 0, 0, n * 0.46);
+        c.restore();
+      }
+    } else if (kind === 'eyes') {
+      for (const [x, y] of [
+        [0.5, 0.5],
+        [1.5, 1.5],
+      ] as const) {
+        c.beginPath();
+        c.ellipse(x * n, y * n, n * 0.42, n * 0.24, 0, 0, TAU);
+        c.fill();
+        c.fillStyle = a;
+        c.beginPath();
+        c.arc(x * n, y * n, n * 0.15, 0, TAU);
+        c.fill();
+        c.fillStyle = b;
+        c.beginPath();
+        c.arc(x * n, y * n, n * 0.07, 0, TAU);
+        c.fill();
       }
     } else {
       c.lineWidth = n * 0.34;
@@ -165,43 +231,130 @@ function ringPath(r: Random, kind: number): string {
 }
 
 /** 塗鴉：一條線的點，中心 (0, 0)、大約 ±1 */
-const DOODLES: ((r: Random) => Pt[])[] = [
-  (r) =>
-    Array.from(
-      { length: 34 },
-      (_, i): Pt => [
-        Math.cos(i * 0.62) * (i / 34),
-        Math.sin(i * 0.62) * (i / 34) * r.range(0.92, 1.08),
-      ],
-    ),
-  (r) =>
-    Array.from(
-      { length: 9 },
-      (_, i): Pt => [i / 4 - 1, (i % 2 ? -0.35 : 0.35) * r.range(0.7, 1.2)],
-    ),
-  () =>
-    Array.from(
-      { length: 6 },
-      (_, i): Pt => [
-        Math.cos((TAU * i * 2) / 5 - Math.PI / 2),
-        Math.sin((TAU * i * 2) / 5 - Math.PI / 2),
-      ],
-    ),
-  () =>
-    Array.from({ length: 25 }, (_, i): Pt => {
-      const t = (TAU * i) / 24;
-      return [
+const ring = (n: number, at: (t: number) => Pt): Pt[] =>
+  Array.from({ length: n + 1 }, (_, i) => at((TAU * i) / n));
+export const DOODLES: Record<DoodleId, { soft: boolean; pts: (r: Random) => Pt[] }> = {
+  swirl: {
+    soft: true,
+    pts: (r) =>
+      Array.from(
+        { length: 34 },
+        (_, i): Pt => [
+          Math.cos(i * 0.62) * (i / 34),
+          Math.sin(i * 0.62) * (i / 34) * r.range(0.92, 1.08),
+        ],
+      ),
+  },
+  zigzag: {
+    soft: false,
+    pts: (r) =>
+      Array.from(
+        { length: 9 },
+        (_, i): Pt => [i / 4 - 1, (i % 2 ? -0.35 : 0.35) * r.range(0.7, 1.2)],
+      ),
+  },
+  star: {
+    soft: false,
+    pts: () => ring(5, (t) => [Math.cos(t * 2 - Math.PI / 2), Math.sin(t * 2 - Math.PI / 2)]),
+  },
+  heart: {
+    soft: true,
+    pts: () =>
+      ring(24, (t) => [
         Math.sin(t) ** 3,
         -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17,
-      ];
-    }),
-  () =>
-    Array.from(
-      { length: 30 },
-      (_, i): Pt => [i / 14.5 - 1 + Math.cos(i * 1.1) * 0.16, Math.sin(i * 1.1) * 0.26],
-    ),
-];
-const SMOOTH = [true, false, false, true, true];
+      ]),
+  },
+  loops: {
+    soft: true,
+    pts: () =>
+      Array.from(
+        { length: 30 },
+        (_, i): Pt => [i / 14.5 - 1 + Math.cos(i * 1.1) * 0.16, Math.sin(i * 1.1) * 0.26],
+      ),
+  },
+  crown: {
+    soft: false,
+    pts: () => [
+      [-0.8, 0.55],
+      [-1, -0.5],
+      [-0.45, 0.05],
+      [0, -0.75],
+      [0.45, 0.05],
+      [1, -0.5],
+      [0.8, 0.55],
+      [-0.8, 0.55],
+    ],
+  },
+  flower: {
+    soft: true,
+    pts: () =>
+      ring(50, (t) => {
+        const q = 0.62 + 0.38 * Math.cos(5 * t);
+        return [Math.cos(t) * q, Math.sin(t) * q];
+      }),
+  },
+  house: {
+    soft: false,
+    pts: () => [
+      [-0.65, 0.8],
+      [-0.65, -0.1],
+      [0.65, -0.1],
+      [0.65, 0.8],
+      [-0.65, 0.8],
+      [0.65, -0.1],
+      [0, -0.85],
+      [-0.65, -0.1],
+      [0.65, 0.8],
+    ],
+  },
+  moon: {
+    soft: true,
+    pts: () => [
+      ...Array.from({ length: 13 }, (_, i): Pt => {
+        const t = -1.2 - ((TAU - 2.4) * i) / 12;
+        return [Math.cos(t), Math.sin(t)];
+      }),
+      ...Array.from({ length: 9 }, (_, i): Pt => {
+        const t = 1.75 + ((TAU - 3.5) * i) / 8;
+        return [0.55 + Math.cos(t) * 0.95, Math.sin(t) * 0.95];
+      }),
+    ],
+  },
+  ghost: {
+    soft: true,
+    pts: () => [
+      [-0.7, 0.9],
+      [-0.7, -0.2],
+      [-0.4, -0.85],
+      [0, -1],
+      [0.4, -0.85],
+      [0.7, -0.2],
+      [0.7, 0.9],
+      [0.45, 0.6],
+      [0.22, 0.9],
+      [0, 0.6],
+      [-0.22, 0.9],
+      [-0.45, 0.6],
+      [-0.7, 0.9],
+    ],
+  },
+  infinity: {
+    soft: true,
+    pts: () => ring(32, (t) => [Math.sin(t), Math.sin(t) * Math.cos(t) * 0.9]),
+  },
+  arrow: {
+    soft: false,
+    pts: () => [
+      [-1, 0.3],
+      [-0.3, -0.15],
+      [0.9, -0.1],
+      [0.45, -0.5],
+      [0.95, -0.1],
+      [0.5, 0.35],
+    ],
+  },
+};
 
 export function barrierClip(d: BarrierDoc): PictureClip {
   const [W, H] = d.canvas.split('x').map(Number) as [number, number];
@@ -220,7 +373,7 @@ export function barrierClip(d: BarrierDoc): PictureClip {
   ];
   const clear = scene ? d.clear / 100 : 0.52 + (d.clear / 100) * 0.42;
   const far = (x: number, y: number) => Math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2));
-  const set = THEME_PROPS[d.theme];
+  const set = d.source === 'theme' ? THEME_PROPS[d.theme] : placed(d.props);
   /* 每一格各自的晃動，所有東西共用一份亂數表 */
   const shake = createRandom(`boil-${d.seed}`);
   const jig = Array.from({ length: frames * 97 }, () => shake.signed());
@@ -274,9 +427,11 @@ export function barrierClip(d: BarrierDoc): PictureClip {
       spin: /gear/.test(id) ? r.pick([-1, 1]) : 0,
       ...more,
     });
+  /* 自己挑但一個都沒挑：不放剪紙 */
+  const some = set.float.length > 0;
   const floats = deal(set.float);
   const taken: [number, number, number][] = [];
-  for (let i = 0, tries = 0; i < Math.round(30 * amount) && tries < 1500; tries++) {
+  for (let i = 0, tries = 0; some && i < Math.round(30 * amount) && tries < 1500; tries++) {
     const [x, y] = [r.range(-0.02, 1.02) * W, r.range(0, 1) * H];
     const q = far(x, y);
     const size = k * r.range(0.09, 0.17) * (0.5 + 0.75 * q);
@@ -287,7 +442,7 @@ export function barrierClip(d: BarrierDoc): PictureClip {
     i++;
   }
   const hangs = deal(set.hang);
-  const nh = Math.max(2, Math.round((W / M) * 4.2 * amount));
+  const nh = !some ? 0 : Math.max(2, Math.round((W / M) * 4.2 * amount));
   for (let i = 0; i < nh; i++) {
     const x = ((i + r.range(0.25, 0.75)) / nh) * W;
     const size = k * r.range(0.13, 0.2);
@@ -296,7 +451,7 @@ export function barrierClip(d: BarrierDoc): PictureClip {
     put(hangs(), x, len + size / 2, size, { hang: len, turn: r.signed() * 0.08 });
   }
   const stands = deal(set.stand);
-  const ns = Math.max(3, Math.round((W / M) * 5 * amount));
+  const ns = !some ? 0 : Math.max(3, Math.round((W / M) * 5 * amount));
   for (const i of shuffled(
     Array.from({ length: ns }, (_, n) => n),
     r,
@@ -320,7 +475,7 @@ export function barrierClip(d: BarrierDoc): PictureClip {
   ];
   const sheet = () => {
     const [m, n] = shuffled(tones, r);
-    return { kind: r.pick(PAPERS), a: m!, b: mix(m!, n!, 0.55), s: r.range(16, 42) * px };
+    return { kind: r.pick(d.papers), a: m!, b: mix(m!, n!, 0.55), s: r.range(16, 42) * px };
   };
   const rings = Array.from({ length: 8 }, (_, i) => ({
     path: new Path2D(ringPath(r, i % 3)),
@@ -357,24 +512,27 @@ export function barrierClip(d: BarrierDoc): PictureClip {
   const horizon = H * 0.72;
 
   /* ---- 塗鴉與文字 ---- */
-  const doodles = Array.from({ length: Math.round((26 * d.scribble) / 100) }, (_, i) => {
-    let [x, y] = [0, 0];
-    for (let n = 0; n < 30; n++) {
-      [x, y] = [r.range(0.02, 0.98) * W, r.range(0.04, 0.96) * H];
-      if (far(x, y) > clear + 0.06) break;
-    }
-    const kind = i % DOODLES.length;
-    return {
-      pts: DOODLES[kind]!(r),
-      soft: SMOOTH[kind]!,
-      x,
-      y,
-      s: r.range(24, 74) * px,
-      turn: r.signed() * 0.6,
-      color: r.pick([white, a, b, c, dark, white]),
-      w: r.range(2.4, 5) * px,
-    };
-  });
+  const doodles = Array.from(
+    { length: d.doodles.length ? Math.round((26 * d.scribble) / 100) : 0 },
+    (_, i) => {
+      let [x, y] = [0, 0];
+      for (let n = 0; n < 30; n++) {
+        [x, y] = [r.range(0.02, 0.98) * W, r.range(0.04, 0.96) * H];
+        if (far(x, y) > clear + 0.06) break;
+      }
+      const kind = DOODLES[d.doodles[i % d.doodles.length]!];
+      return {
+        pts: kind.pts(r),
+        soft: kind.soft,
+        x,
+        y,
+        s: r.range(24, 74) * px,
+        turn: r.signed() * 0.6,
+        color: r.pick([white, a, b, c, dark, white]),
+        w: r.range(2.4, 5) * px,
+      };
+    },
+  );
   const glyphs = [...d.runes.toUpperCase()]
     .map((ch) => (ch === ' ' ? null : witchGlyph('archaic', ch)))
     .filter((g, i, all) => g || (i > 0 && all[i - 1]));

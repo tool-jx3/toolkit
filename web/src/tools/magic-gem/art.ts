@@ -1,6 +1,6 @@
 import type { Picture, Shape } from '@/core/vector';
 import { num } from '@/core/vector';
-import { bow, charm, twinkle } from '@/core/vector/charms';
+import { bow, charm, METAL_TONE as METAL, type Metal, twinkle } from '@/core/vector/charms';
 import {
   alpha,
   circle,
@@ -16,16 +16,10 @@ import {
   star,
   text,
 } from '@/core/vector/kit';
-import { type Cut, type GemDoc, type Metal, stageLevels } from './model';
+import { type Cut, type GemDoc, stageLevels } from './model';
 import { faceLabel } from './strings';
 
 const TAU = Math.PI * 2;
-const METAL: Record<Metal, { deep: string; mid: string; light: string }> = {
-  gold: { deep: '#7a4a12', mid: '#dba636', light: '#fff0b0' },
-  silver: { deep: '#4a5364', mid: '#b9c3d3', light: '#ffffff' },
-  rose: { deep: '#7a3a3a', mid: '#e0998c', light: '#ffe6dc' },
-  black: { deep: '#0d0c12', mid: '#3b3945', light: '#9a97ab' },
-};
 /** 寶石的外形：中心 (0, 0)，高約 420；round＝邊是圓滑的 */
 export function outline(cut: Cut): { pts: Pt[]; round: boolean } {
   const ring = (n: number, f: (a: number) => Pt): Pt[] =>

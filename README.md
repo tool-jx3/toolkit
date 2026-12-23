@@ -99,7 +99,7 @@
 [書島 BookIsle](https://book-isle.com/) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
 [SyxP](https://github.com/SyxP) 與
-[RoRoCrate](https://github.com/RoRoCrate) 等人製作的網頁小工具與開源專案為靈感來源的 210 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、收容檔案、分岔路線圖由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[RoRoCrate](https://github.com/RoRoCrate) 等人製作的網頁小工具與開源專案為靈感來源的 216 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -312,9 +312,15 @@
 | [變身演出](https://tool-jx3.github.io/toolkit/tools/henshin/) | 魔法少女的變身橋段：放進立繪，象徵發光、剪影轉圈纏上緞帶、分三次由下往上現身，最後定格亮出稱號與名字；四種背景（可以透明）、15 種象徵，沒有立繪時用內建的小人，匯出 WebP、APNG、GIF |
 | [變身寶石](https://tool-jx3.github.io/toolkit/tools/magic-gem/) | 魔法少女的變身寶石：七種形狀、六種外框、四種金屬與 15 種象徵；「混濁」由 0 到 100% 慢慢染黑、裂開，自動做成好幾階的差分圖，連同狀態條複製成 CCFOLIA 棋子 |
 | [魔法少女設定](https://tool-jx3.github.io/toolkit/tools/magical-girl/) | 一鍵產生魔法少女的設定：稱號、代表色、象徵、武器、魔法、變身台詞、必殺技、願望與代價，閃亮、日常、黑暗三種調性；喜歡的欄位留著再抽，一次抽一整隊（顏色與武器不重複、附彼此的關係），做成角色卡與隊伍圖，複製成 CCFOLIA 棋子 |
-| [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | 魔女結界那種拼貼風的異空間：甜點、劇場、花園、鐘塔、書庫、遊樂園六種主題，剪紙、花紋紙與塗鴉隨機排出來，每次都不一樣；背景與透明的前景框兩種，可以像定格動畫一樣抖動，寫上魔女文字，匯出圖片或動圖 |
+| [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | 魔女結界那種拼貼風的異空間：甜點、劇場、花園、鐘塔、書庫、遊樂園、深海、病院、教室、宇宙十種主題，剪紙、花紋紙與塗鴉隨機排出來，每次都不一樣，也可以從 138 種剪紙裡自己挑；背景與透明的前景框兩種，可以像定格動畫一樣抖動，寫上魔女文字，匯出圖片或動圖 |
 | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | 魔女（或其他怪異）的介紹卡：從頭、身體、手與裝飾隨機拼出魔女的樣子，或放自己的圖；名字用魔女文字寫，性質、願望、弱點、手下可以一項一項決定公開了沒，沒公開的蓋成魔女文字；三種版面，玩家版與主持人版一起存 |
 | [動畫標題卡](https://tool-jx3.github.io/toolkit/tools/anime-title/) | 把跑團做成電視動畫：作品標題、每一話的副標、中場卡、下回預告、待續五張，填一次標題、話數與預告就全部做好；魔法少女、暗黑、復古三種風格，換顏色與象徵、放自己的圖，可以整組打包 |
+| [必殺技演出](https://tool-jx3.github.io/toolkit/tools/finisher/) | 必殺技的演出動圖：魔法陣展開、集氣、發射、亮出招式名；光束砲、箭雨、象徵風暴、大爆發、連續斬擊五種，往右、往左、往前三個方向，背景可以透明疊在自己的場景上，放立繪或內建的小人，匯出 WebP、APNG、GIF |
+| [契約吉祥物](https://tool-jx3.github.io/toolkit/tools/mascot-maker/) | 說要和你簽契約的吉祥物：四種身體、八種耳朵、尾巴、翅膀、花紋、飾品、帽子與毛色自由搭配，九種表情與表情表一次打包，台詞自動加上語尾，複製成帶差分的 CCFOLIA 棋子 |
+| [魔杖與變身道具](https://tool-jx3.github.io/toolkit/tools/magic-wand/) | 魔法少女的變身道具：魔杖、粉餅盒、胸針、手鏡、懷錶五種，換外框、象徵、翅膀、皇冠、蝴蝶結與配色，平常與發動兩種樣子；透明圖可以當棋子，也能做成寫著口令與用法的設定卡，或同一套配色做五種 |
+| [魔法少女服裝](https://tool-jx3.github.io/toolkit/tools/magic-outfit/) | 魔法少女的服裝設定圖：五種領子、五種袖子、四種上身、五種下身、鞋襪、手套、背飾與頭飾，正面背面並排，附色票、款式與備註；一鍵隨機、隊伍五色的配色圖，附給繪師的文字 |
+| [輪迴時間線](https://tool-jx3.github.io/toolkit/tools/loop-timeline/) | 給會重來好幾次的劇本：每一輪從哪裡開始、走到哪裡、在哪裡和上一輪岔開、怎麼結束、誰還記得，畫成時間線或一輪一圈的懷錶；秘密的事件在玩家版寫成？？？，主持人與玩家兩個版本一起匯出，附文字版 |
+| [變身玩具包裝](https://tool-jx3.github.io/toolkit/tools/toy-box/) | 把變身道具裝進玩具盒：開窗的盒子或吊卡，裡面放內建的道具或自己的圖，寫品名、宣傳字、年齡標示與價格貼紙；背面有玩法與注意事項，還能只剩空的底座，當成道具被拿走的線索 |
 | [指令呼叫器](https://tool-jx3.github.io/toolkit/tools/prescript-pager/) | 一台會收到指令的呼叫器：嗶一聲，螢幕上的亂碼一個字一個字變成指令，玩家照做後按「完成」或「違背」，記下各幾次；四種機身、四種亂碼、可以限時，想不到寫什麼就抽一則。存成動畫（GIF／WebP／APNG）放進 CCFOLIA，或匯出玩家真的能按的 HTML |
 | [硬幣拼點](https://tool-jx3.github.io/toolkit/tools/coin-clash/) | 兩邊用硬幣拼點：填基礎威力、硬幣威力（加、減、乘）、數量與理智，算出精確的勝率、剩幾枚硬幣與平均傷害；硬幣一枚一枚翻、輸的那枚碎掉的動畫可以存成 GIF，也能把每一回合寫成文字貼進聊天。技能可以直接從技能卡產生器帶過來 |
 | [收容檔案](https://tool-jx3.github.io/toolkit/tools/anomaly-file/) | 收容機構的怪物檔案：編號、五級危險程度、外觀、處置方式與觀察紀錄，每一段設第幾階才看得到，還沒解開的塗黑；玩家調查到了就輸入密碼解開下一階（內容真的加密，看原始碼也看不到），也能一階一張圖發下去 |
@@ -567,6 +573,12 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `witch-barrier` | [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | （本站原創） |
 | `witch-file` | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | （本站原創） |
 | `anime-title` | [動畫標題卡](https://tool-jx3.github.io/toolkit/tools/anime-title/) | （本站原創） |
+| `finisher` | [必殺技演出](https://tool-jx3.github.io/toolkit/tools/finisher/) | （本站原創） |
+| `mascot-maker` | [契約吉祥物](https://tool-jx3.github.io/toolkit/tools/mascot-maker/) | （本站原創） |
+| `magic-wand` | [魔杖與變身道具](https://tool-jx3.github.io/toolkit/tools/magic-wand/) | （本站原創） |
+| `magic-outfit` | [魔法少女服裝](https://tool-jx3.github.io/toolkit/tools/magic-outfit/) | （本站原創） |
+| `loop-timeline` | [輪迴時間線](https://tool-jx3.github.io/toolkit/tools/loop-timeline/) | （本站原創） |
+| `toy-box` | [變身玩具包裝](https://tool-jx3.github.io/toolkit/tools/toy-box/) | （本站原創） |
 | `prescript-pager` | [指令呼叫器](https://tool-jx3.github.io/toolkit/tools/prescript-pager/) | [Kritzkingvoid/Prescripts](https://github.com/Kritzkingvoid/Prescripts) |
 | `coin-clash` | [硬幣拼點](https://tool-jx3.github.io/toolkit/tools/coin-clash/) | [SyxP/LimComClashCalc](https://github.com/SyxP/LimComClashCalc) |
 | `anomaly-file` | [收容檔案](https://tool-jx3.github.io/toolkit/tools/anomaly-file/) | （本站原創） |

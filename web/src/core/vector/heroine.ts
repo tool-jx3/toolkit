@@ -48,7 +48,7 @@ export interface HeroineLook {
   weapon: WeaponId;
 }
 
-const SKIN = '#fbe3d3';
+export const SKIN = '#fbe3d3';
 const GOLD = '#e9bd55';
 
 /** 拿在右手（畫面左邊）的長柄：中心 (0, 0) 是手握的地方 */
@@ -266,10 +266,88 @@ function backHair(h: HairId, c: string, dark: string): Shape[] {
   }
 }
 
-export function heroine(l: HeroineLook): Shape[] {
+/** 頭（臉的中心約 (0, -222)、下巴 y＝-168、頭頂 y＝-297）：後面的頭髮、臉、前髮、髮飾分開給 */
+export function heroineHead(l: Omit<HeroineLook, 'weapon'>): {
+  back: Shape[];
+  face: Shape[];
+  bangs: Shape[];
+  trims: Shape[];
+} {
   const { main, sub, hairColor: hair } = l;
   const hairDark = mix(hair, '#2a1030', 0.28);
   const hairLight = mix(hair, '#ffffff', 0.4);
+  const white = '#ffffff';
+  const p = (d: string, fill: string): Shape => path(d, { fill });
+  return {
+    back: backHair(l.hair, hair, hairDark),
+    face: [
+      /* 臉 */
+      p(
+        'M-49 -232C-49 -272 49 -272 49 -232C49 -204 28 -178 0 -168C-28 -178 -49 -204 -49 -232Z',
+        SKIN,
+      ),
+      circle(-31, -200, 8, { fill: '#f7a8a0', opacity: 0.55 }),
+      circle(31, -200, 8, { fill: '#f7a8a0', opacity: 0.55 }),
+      ...[-1, 1].flatMap((s): Shape[] => [
+        path(
+          `M${s * 21 - 9} -219C${s * 21 - 9} -232 ${s * 21 + 9} -232 ${s * 21 + 9} -219C${s * 21 + 9} -204 ${s * 21 - 9} -204 ${s * 21 - 9} -219Z`,
+          { fill: mix(main, '#1c1030', 0.45) },
+        ),
+        path(`M${s * 21 - 6} -213C${s * 21 - 5} -205 ${s * 21 + 5} -205 ${s * 21 + 6} -213Z`, {
+          fill: mix(main, white, 0.35),
+        }),
+        circle(s * 21 - 3, -222, 3.4, { fill: white }),
+        path(`M${s * 21 - 11} -224C${s * 21 - 7} -233 ${s * 21 + 7} -233 ${s * 21 + 11} -224`, {
+          stroke: '#3a2036',
+          width: 3.6,
+          cap: 'round',
+        }),
+        path(`M${s * 21 - 8} -241Q${s * 21} -245 ${s * 21 + 8} -241`, {
+          stroke: hairDark,
+          width: 2.4,
+          cap: 'round',
+        }),
+      ]),
+      path('M-7 -191Q0 -184 7 -191', { stroke: '#b4505a', width: 2.8, cap: 'round' }),
+    ],
+    bangs: [
+      /* 前髮 */
+      p(
+        'M-55 -200C-68 -262 -46 -296 0 -297C46 -296 68 -262 55 -200C52 -212 50 -222 45 -234C40 -240 34 -246 30 -256C26 -246 20 -240 12 -236C14 -246 12 -254 8 -262C-2 -246 -18 -238 -34 -236C-32 -242 -32 -246 -33 -250C-44 -236 -50 -216 -55 -200Z',
+        hair,
+      ),
+      p(
+        'M-54 -214C-62 -196 -62 -172 -56 -154C-50 -168 -46 -188 -46 -214ZM54 -214C62 -196 62 -172 56 -154C50 -168 46 -188 46 -214Z',
+        hair,
+      ),
+      path('M-36 -276C-18 -286 18 -286 38 -274', {
+        stroke: hairLight,
+        width: 6,
+        cap: 'round',
+        opacity: 0.85,
+      }),
+      path(
+        'M8 -262C6 -274 2 -284 -4 -292M-33 -250C-32 -262 -28 -272 -22 -282M30 -256C32 -266 30 -276 26 -284',
+        { stroke: hairDark, width: 2.4, cap: 'round', opacity: 0.55 },
+      ),
+    ],
+    trims: [
+      ...(l.hair === 'twin' || l.hair === 'curl'
+        ? [
+            bow(-62, -256, 46, sub, { tails: 34, rotate: -24 }),
+            bow(62, -256, 46, sub, { tails: 34, rotate: 24 }),
+          ]
+        : l.hair === 'pony'
+          ? [bow(38, -286, 56, sub, { tails: 40, rotate: 20 })]
+          : [bow(44, -276, 42, sub, { tails: 26, rotate: 26 })]),
+      charm(l.charm, -40, -272, 26, { fill: main, stroke: white, width: 12 }, -14),
+    ],
+  };
+}
+
+export function heroine(l: HeroineLook): Shape[] {
+  const { main, sub } = l;
+  const head = heroineHead(l);
   const mainDark = mix(main, '#2a0f38', 0.26);
   const mainLight = mix(main, '#ffffff', 0.42);
   const skinDark = mix(SKIN, '#d98a78', 0.4);
@@ -300,7 +378,7 @@ export function heroine(l: HeroineLook): Shape[] {
     bow(s * 30, 184, 26, sub, { tails: 0 }),
   ];
   return [
-    ...backHair(l.hair, hair, hairDark),
+    ...head.back,
     /* 腰後的大蝴蝶結 */
     p(
       'M-10 -52C-60 -92 -118 -78 -122 -52C-122 -26 -66 -18 -10 -46ZM10 -52C60 -92 118 -78 122 -52C122 -26 66 -18 10 -46Z',
@@ -410,62 +488,9 @@ export function heroine(l: HeroineLook): Shape[] {
     circle(0, -128, 10, { fill: GOLD }),
     circle(0, -128, 7, { fill: main }),
     circle(-2.5, -131, 2.4, { fill: white }),
-    /* 臉 */
-    p(
-      'M-49 -232C-49 -272 49 -272 49 -232C49 -204 28 -178 0 -168C-28 -178 -49 -204 -49 -232Z',
-      SKIN,
-    ),
-    circle(-31, -200, 8, { fill: '#f7a8a0', opacity: 0.55 }),
-    circle(31, -200, 8, { fill: '#f7a8a0', opacity: 0.55 }),
-    ...[-1, 1].flatMap((s): Shape[] => [
-      path(
-        `M${s * 21 - 9} -219C${s * 21 - 9} -232 ${s * 21 + 9} -232 ${s * 21 + 9} -219C${s * 21 + 9} -204 ${s * 21 - 9} -204 ${s * 21 - 9} -219Z`,
-        { fill: mix(main, '#1c1030', 0.45) },
-      ),
-      path(`M${s * 21 - 6} -213C${s * 21 - 5} -205 ${s * 21 + 5} -205 ${s * 21 + 6} -213Z`, {
-        fill: mix(main, white, 0.35),
-      }),
-      circle(s * 21 - 3, -222, 3.4, { fill: white }),
-      path(`M${s * 21 - 11} -224C${s * 21 - 7} -233 ${s * 21 + 7} -233 ${s * 21 + 11} -224`, {
-        stroke: '#3a2036',
-        width: 3.6,
-        cap: 'round',
-      }),
-      path(`M${s * 21 - 8} -241Q${s * 21} -245 ${s * 21 + 8} -241`, {
-        stroke: hairDark,
-        width: 2.4,
-        cap: 'round',
-      }),
-    ]),
-    path('M-7 -191Q0 -184 7 -191', { stroke: '#b4505a', width: 2.8, cap: 'round' }),
-    /* 前髮 */
-    p(
-      'M-55 -200C-68 -262 -46 -296 0 -297C46 -296 68 -262 55 -200C52 -212 50 -222 45 -234C40 -240 34 -246 30 -256C26 -246 20 -240 12 -236C14 -246 12 -254 8 -262C-2 -246 -18 -238 -34 -236C-32 -242 -32 -246 -33 -250C-44 -236 -50 -216 -55 -200Z',
-      hair,
-    ),
-    p(
-      'M-54 -214C-62 -196 -62 -172 -56 -154C-50 -168 -46 -188 -46 -214ZM54 -214C62 -196 62 -172 56 -154C50 -168 46 -188 46 -214Z',
-      hair,
-    ),
-    path('M-36 -276C-18 -286 18 -286 38 -274', {
-      stroke: hairLight,
-      width: 6,
-      cap: 'round',
-      opacity: 0.85,
-    }),
-    path(
-      'M8 -262C6 -274 2 -284 -4 -292M-33 -250C-32 -262 -28 -272 -22 -282M30 -256C32 -266 30 -276 26 -284',
-      { stroke: hairDark, width: 2.4, cap: 'round', opacity: 0.55 },
-    ),
-    ...(l.hair === 'twin' || l.hair === 'curl'
-      ? [
-          bow(-62, -256, 46, sub, { tails: 34, rotate: -24 }),
-          bow(62, -256, 46, sub, { tails: 34, rotate: 24 }),
-        ]
-      : l.hair === 'pony'
-        ? [bow(38, -286, 56, sub, { tails: 40, rotate: 20 })]
-        : [bow(44, -276, 42, sub, { tails: 26, rotate: 26 })]),
-    charm(l.charm, -40, -272, 26, { fill: main, stroke: white, width: 12 }, -14),
+    ...head.face,
+    ...head.bangs,
+    ...head.trims,
     /* 武器與握著的手 */
     {
       type: 'group',
