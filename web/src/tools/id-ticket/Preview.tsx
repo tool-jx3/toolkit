@@ -439,6 +439,7 @@ function IdExport({ photo }: { photo: ImageBitmap | null }) {
   );
   return (
     <ExportPanel
+      copyable={false}
       title={S.exportTitle}
       formats={formats}
       settings={settings}
@@ -633,6 +634,7 @@ function TicketExport({ photo }: { photo: ImageBitmap | null }) {
     );
   return (
     <ExportPanel
+      copyable={false}
       title={S.exportTitle}
       formats={formats}
       settings={settings}

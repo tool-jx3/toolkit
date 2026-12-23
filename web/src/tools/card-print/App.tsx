@@ -2,8 +2,10 @@
  * 卡牌與小冊子列印：卡片的圖排成可以雙面列印、裁切的 PDF；PDF 拼成騎馬釘或分台的小冊子。
  * 規格：docs/refactor/specs/card-print.md。
  */
+
 import { Crosshair, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   Button,
@@ -61,32 +63,12 @@ import {
 } from './store';
 import { type Mode, S } from './strings';
 
-/** 開頁約 5 秒後整理一次資產庫：以前留下、目前的狀態與復原紀錄都沒用到的圖與 PDF 才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-      void pdfAssets.gcStale(referencedPdfs()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
 /** 目前的 PDF 變了（開頁、復原、開專案檔、拿掉）：重新讀頁面資訊 */
 function usePdfSync() {
   const id = useDoc((s) => s.data.booklet.source?.id ?? null);
   useEffect(() => {
     void syncPdf(id);
   }, [id]);
-}
-
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
 }
 
 /** 檔名裡的紙張名稱（自訂、原稿兩頁並排寫中文） */
@@ -181,7 +163,6 @@ function Settings() {
   ];
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <SaveErrorNotice />
       <Tabs<Mode>
         aria-label={S.modesLabel}
         value={mode}
@@ -278,7 +259,9 @@ function useTestHook() {
 
 export function App() {
   const { canUndo, canRedo } = useUndoRedo(useDoc);
-  useAssetCleanup();
+  useStaleAssetCleanup(() =>
+    Promise.all([assets.gcStale(referencedImages()), pdfAssets.gcStale(referencedPdfs())]),
+  );
   usePdfSync();
   useTestHook();
   const shortcuts = useMemo<Shortcut[]>(

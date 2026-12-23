@@ -4,6 +4,7 @@
  */
 import { makeCanvas } from '@/core/image';
 import { type CharmId, charmPath, twinklePath } from './charms';
+import { textFace } from './faces';
 import { HEROINE_BOX, type HeroineLook, heroine } from './heroine';
 import { drawPicture, type Picture } from './index';
 import { alpha, mix } from './kit';
@@ -182,7 +183,13 @@ export const titleWriter =
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-    ctx.font = `700 ${size}px ${font}`;
+    /* 換了字型也照 max 縮，不用再對齊原本的寬度 */
+    const face = textFace(
+      { type: 'text', x, y, text: t, size, weight: 700, family: font },
+      font,
+      null,
+    );
+    ctx.font = `${face.weight} ${size}px ${face.family}`;
     const w = ctx.measureText(t).width;
     const k = Math.min(1, max / Math.max(1, w));
     ctx.save();
@@ -197,3 +204,23 @@ export const titleWriter =
     ctx.fillText(t, 0, 0);
     ctx.restore();
   };
+
+/** 自己畫的動畫（clip.render）給「圖上的字型」看的字：frame 回傳這個，不會真的畫出來 */
+export const titleFrame = (
+  width: number,
+  height: number,
+  font: string,
+  texts: readonly string[],
+): Picture => ({
+  width,
+  height,
+  items: texts.map((text) => ({
+    type: 'text' as const,
+    x: 0,
+    y: 0,
+    text,
+    size: 40,
+    weight: 700,
+    family: font,
+  })),
+});

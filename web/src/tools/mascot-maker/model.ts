@@ -1,3 +1,4 @@
+import { withPolish } from '@/core/polish';
 import {
   asArray,
   asBool,
@@ -112,7 +113,9 @@ export function normalize(raw: unknown): MascotDoc {
     seed: asInt(d.seed, 1, 1, 99999),
   };
 }
-export const tool = createDocTool<MascotDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+export const tool = createDocTool(
+  withPolish<MascotDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
+);
 
 /** 毛色：毛、第二色、飾品、眼睛 */
 export const COATS: readonly (readonly [string, string, string, string, string])[] = [

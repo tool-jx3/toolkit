@@ -7,6 +7,7 @@
  * - SVG 的文字保留成文字（不轉外框），字型用使用者電腦裡的；要保證一樣時匯出 PNG。
  */
 import { canvasToBlob, makeCanvas } from '@/core/image';
+import { facesReady, textFace } from './faces';
 
 /** 漸層（座標同圖元自己的座標；2026-12-23 硬幣、新聞畫面、星空用） */
 export type Gradient = {
@@ -131,7 +132,8 @@ function drawShape(ctx: Ctx, s: Shape): void {
   } else if (s.type === 'text') {
     ctx.translate(s.x, s.y);
     if (s.rotate) ctx.rotate((s.rotate * Math.PI) / 180);
-    ctx.font = `${s.weight ?? 400} ${s.size}px ${s.family ?? PICTURE_FONT}`;
+    const face = textFace(s, PICTURE_FONT, ctx);
+    ctx.font = `${face.weight} ${face.size}px ${face.family}`;
     ctx.textAlign = s.anchor === 'middle' ? 'center' : s.anchor === 'end' ? 'right' : 'left';
     ctx.textBaseline = 'middle';
     if (s.stroke) {
@@ -255,14 +257,16 @@ function shapeSvg(s: Shape, ids: SvgIds): string {
       return `<rect x="${num(s.x)}" y="${num(s.y)}" width="${num(s.w)}" height="${num(s.h)}"${
         s.radius ? ` rx="${num(s.radius)}"` : ''
       }${paintAttrs(s, ids)}/>`;
-    case 'text':
-      return `<text x="${num(s.x)}" y="${num(s.y)}" font-size="${num(s.size)}" font-weight="${
-        s.weight ?? 400
-      }" font-family="${esc(s.family ?? PICTURE_FONT)}" text-anchor="${
+    case 'text': {
+      const face = textFace(s, PICTURE_FONT);
+      return `<text x="${num(s.x)}" y="${num(s.y)}" font-size="${num(face.size)}" font-weight="${
+        face.weight
+      }" font-family="${esc(face.family)}" text-anchor="${
         s.anchor ?? 'start'
       }" dominant-baseline="central"${
         s.rotate ? ` transform="rotate(${num(s.rotate)} ${num(s.x)} ${num(s.y)})"` : ''
       }${paintAttrs(s, ids, true)} xml:space="preserve">${esc(s.text)}</text>`;
+    }
     case 'group': {
       const k = s.scale ?? 1;
       const t = [
@@ -315,6 +319,7 @@ export async function pictureBlob(
   scale = 1,
   finish?: PictureFinish,
 ): Promise<{ blob: Blob; width: number; height: number }> {
+  await facesReady(() => [pic]);
   if (format === 'svg')
     return {
       blob: new Blob([pictureSvg(pic)], { type: 'image/svg+xml' }),

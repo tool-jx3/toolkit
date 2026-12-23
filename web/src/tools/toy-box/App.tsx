@@ -16,6 +16,7 @@ import { Button, Field, Section, TextOutputPanel } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { backPicture, frontPicture, ROUND_FONT, TITLE_FONT } from './art';
 import { assets, FORMS, HEROES, imageIds, SOURCES, shuffle, tool } from './model';
@@ -148,7 +149,7 @@ function BackTab() {
   );
 }
 export function App() {
-  const d = useDeferredValue(tool.use((v) => v));
+  const d = useDeferredValue(usePictureDoc(tool));
   useAssetCleanup(tool, assets, imageIds);
   const { bitmaps } = useAssetBitmaps(
     assets,
@@ -178,6 +179,7 @@ export function App() {
   );
   return (
     <PictureToolShell
+      polish={POLISH}
       tool={tool}
       id="toy"
       name={S.name}

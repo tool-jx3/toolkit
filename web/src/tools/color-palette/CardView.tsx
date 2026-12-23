@@ -3,7 +3,7 @@
  * 標題、照片比例、自動取幾色、色名、混色帶、GIF 畫質）與預覽欄（卡片；照片上拖曳移動、滾輪或兩指縮放；
  * 空的照片框點一下選照片；存成 PNG、GIF，複製 HEX）。
  */
-import { Clipboard, Download, Film, ImagePlus, Plus, Trash2 } from 'lucide-react';
+import { Clipboard, Download, Film, ImagePlus, Palette, Plus, Trash2 } from 'lucide-react';
 import { type PointerEvent, useEffect, useMemo, useRef, useState, type WheelEvent } from 'react';
 import { addImageFile, loadAssetBitmaps, useAssetBitmaps } from '@/core/assets';
 import { copyText, downloadBlob, fileNameWithExt, pickFiles } from '@/core/files';
@@ -15,6 +15,7 @@ import {
   placedCrop,
   regionPixels,
 } from '@/core/image';
+import { addMyColors } from '@/core/mine/shelf';
 import { pageImageSaves } from '@/core/storage';
 import {
   Button,
@@ -734,6 +735,12 @@ export function CardPreview({
     );
   };
 
+  /** 每一欄的顏色存進所有工具共用的「我的顏色」 */
+  const keep = () => {
+    const n = addMyColors(paint.resolved.flatMap((c) => c.swatches.map((s) => s.color)));
+    toast({ title: S.cardKept(n), tone: n ? 'success' : 'info', replace: true });
+  };
+
   return (
     <div className="flex min-w-0 flex-col gap-3" ref={setHost}>
       <Stage width={L.width} height={L.height} backgrounds={[]} aria-label={S.cardStage}>
@@ -769,6 +776,9 @@ export function CardPreview({
         </Button>
         <Button icon={<Clipboard />} disabled={!!busy} onClick={() => void copy()}>
           {S.cardCopy}
+        </Button>
+        <Button icon={<Palette />} disabled={!!busy || !anyColor} onClick={keep}>
+          {S.cardKeep}
         </Button>
       </div>
       {busy === 'gif' ? (

@@ -5,8 +5,8 @@
  * 版面：設定欄四個分頁（隨機表、按鈕圖、盤面、匯出）；預覽欄跟著分頁換：試擲與機率、按鈕圖、盤面。
  */
 import { Download, LayoutDashboard, Paintbrush, Redo2, Table2, Undo2 } from 'lucide-react';
-import { useEffect, useMemo } from 'react';
-import { importAssetFiles } from '@/core/assets';
+import { useMemo } from 'react';
+import { importAssetFiles, useStaleAssetCleanup } from '@/core/assets';
 import { resetToolStore, useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   IconButton,
@@ -48,16 +48,6 @@ function Usage() {
   );
 }
 
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
 /** 專案檔的檔名（不含副檔名）：隨機表按鈕_YYYYMMDD */
 export function projectFileBase(now: Date): string {
   const p2 = (n: number) => String(n).padStart(2, '0');
@@ -97,7 +87,7 @@ export function App() {
   const hasImages = useDoc((s) => docAssetIds(s.data).length > 0);
   const { undo, redo, canUndo, canRedo } = useUndoRedo(useDoc);
   useTableFonts(tables);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   const shortcuts = useMemo<Shortcut[]>(
     () => [
       { keys: 'mod+z', label: S.undo, group: S.keys.edit, handler: undo },

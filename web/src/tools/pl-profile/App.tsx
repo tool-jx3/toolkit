@@ -6,8 +6,10 @@
  * 版面：設定欄四個分頁（自介卡、地雷表、外觀、KP 對照）；預覽欄是輸出（圖片／純文字），在「KP 對照」分頁時是對照表。
  * 網址有分享內容（#p=…）時是唯讀檢視。
  */
+
 import { Contact, Palette, Redo2, ShieldAlert, Undo2, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { downloadBytes, downloadText } from '@/core/files';
 import { clearShareHash } from '@/core/share';
 import { useShareHash } from '@/core/share/react';
@@ -114,16 +116,6 @@ async function saveProjectNow() {
   }
 }
 
-/** 開頁約 5 秒後整理一次圖片庫：以前留下、目前的狀態與復原紀錄都沒用到的圖片才刪 */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
-
 /** 讀不出來的分享連結：通知一次、清掉網址的 #，照一般開頁 */
 function BrokenShare({ broken }: { broken: boolean }) {
   const toast = useToast();
@@ -163,7 +155,7 @@ function Editor({ brokenShare }: { brokenShare: boolean }) {
   const saveError = useSaveError(TOOL_ID);
   const { undo, redo, canUndo, canRedo } = useUndoRedo(useProfile);
   const hasAvatar = useProfile((s) => !!s.data.profile.avatar);
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
 
   const shortcuts = useMemo<Shortcut[]>(
     () => [

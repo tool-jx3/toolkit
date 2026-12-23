@@ -212,6 +212,7 @@ function SfExport() {
   };
   return (
     <ExportPanel
+      copyable={false}
       title={S.exportTitle}
       formats={formats}
       settings={settings}

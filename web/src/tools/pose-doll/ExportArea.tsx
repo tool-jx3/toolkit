@@ -165,6 +165,7 @@ function Pictures() {
         )}
       </Section>
       <ExportPanel
+        copyable={false}
         formats={[
           { id: 'png', label: 'PNG', description: '最清楚；給 AI 用的選這個。' },
           { id: 'jpeg', label: 'JPEG', description: '檔案小，不能透明。' },

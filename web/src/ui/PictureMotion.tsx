@@ -6,9 +6,11 @@ import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import { safeFileName } from '@/core/files';
 import { type AnimationExportFormat, type AnimationSource, exportAnimation } from '@/core/timeline';
 import { drawPicture, type Picture, pictureBlob } from '@/core/vector';
+import { facesReady } from '@/core/vector/faces';
 import { type ExportOutput, ExportPanel, type ExportSettings, useWebpSupport } from './ExportPanel';
 import { Stage, type StageProps } from './Stage';
 import { Transport } from './Transport';
+import { useShownFaces } from './usePictureFaces';
 import { type Playback, usePlayback, usePlaybackFrame } from './usePlayback';
 
 export interface PictureClip {
@@ -23,6 +25,11 @@ export interface PictureClip {
   render?: (ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, t: number) => void;
   /** 每一格都很費力（後製）：預覽畫小一點，播放才順；匯出不變 */
   heavy?: boolean;
+}
+
+/** 平均取幾格（看用到哪些字型、先載好字） */
+function* clipSamples(clip: PictureClip, n: number): Generator<Picture> {
+  for (let i = 0; i < n; i++) yield clip.frame((clip.duration * (i + 0.5)) / n);
 }
 
 const MAX_PREVIEW = 1600;
@@ -49,6 +56,8 @@ export function PictureMotionStage({
   const canvas = useRef<HTMLCanvasElement>(null);
   const max = clip.heavy ? MAX_HEAVY_PREVIEW : MAX_PREVIEW;
   const k = Math.min(1, max / Math.max(clip.width, clip.height));
+  const faces = useShownFaces(() => clipSamples(clip, 6), clip);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 換字型、字載好時要重畫
   const draw = useCallback(
     (t: number) => {
       const ctx = canvas.current?.getContext('2d');
@@ -60,7 +69,7 @@ export function PictureMotionStage({
         clip.render(ctx, t);
       } else drawPicture(ctx, clip.frame(t), k);
     },
-    [clip, k],
+    [clip, k, faces],
   );
   usePlaybackFrame(playback.clock, draw, { layout: true });
   return (
@@ -194,6 +203,7 @@ export function PictureMotionExport({
           base: string,
           onProgress: (ratio: number) => void,
         ): Promise<ExportOutput> => {
+          await facesReady(() => clipSamples(clip, 24));
           if (s.format === 'png') {
             const t = playback.clock.time;
             if (clip.render) {

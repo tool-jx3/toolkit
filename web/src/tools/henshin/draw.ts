@@ -1,7 +1,15 @@
 /** 把變身畫到畫布上 */
 import { PICTURE_FONT } from '@/core/vector';
 import { alpha, createRandom, mix, type Pt } from '@/core/vector/kit';
-import { actor, brushes, type Layer, layer, light, titleWriter } from '@/core/vector/stage';
+import {
+  actor,
+  brushes,
+  type Layer,
+  layer,
+  light,
+  titleFrame,
+  titleWriter,
+} from '@/core/vector/stage';
 import type { PictureClip } from '@/ui/PictureMotion';
 import type { HenshinDoc } from './model';
 import {
@@ -419,7 +427,7 @@ export function henshinClip(d: HenshinDoc, image: ImageBitmap | null): PictureCl
     height: H,
     duration: T,
     loop: false,
-    frame: () => ({ width: W, height: H, items: [] }),
+    frame: () => titleFrame(W, H, FONT, [d.shout, d.title, d.name]),
     render,
   };
 }

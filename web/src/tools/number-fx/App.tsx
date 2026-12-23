@@ -334,6 +334,7 @@ export function App() {
   const label = d.caption.trim() || STYLE_LABEL[d.style];
   return (
     <DocToolShell
+      pictureFonts={false}
       tool={tool}
       usage={S.usage}
       settings={

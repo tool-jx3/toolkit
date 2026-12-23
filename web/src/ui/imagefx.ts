@@ -3,7 +3,6 @@
  * 不放進 `@/ui` 的總入口：這些元件連帶 core/imagefx（編碼、影片），放進總入口會讓每個工具都載入它們。
  */
 export {
-  FxSaveErrorNotice,
   ImageFxProjectMenu,
   type ImageFxProjectText,
   type ImageFxShortcutText,

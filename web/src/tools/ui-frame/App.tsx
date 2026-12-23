@@ -47,15 +47,6 @@ function useAssetCleanup() {
   }, []);
 }
 
-function SaveErrorNotice() {
-  const toast = useToast();
-  const failed = !!useSaveError(TOOL_ID);
-  useEffect(() => {
-    if (failed) toast({ title: S.saveFailed, tone: 'warning' });
-  }, [failed, toast]);
-  return null;
-}
-
 function ProjectActions() {
   const toast = useToast();
   const savedAt = useSaveStatus(TOOL_ID);
@@ -116,7 +107,6 @@ function Settings() {
   const tab = usePrefs((s) => s.data.tab);
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <SaveErrorNotice />
       <ModeSwitch />
       <Tabs<TabId>
         aria-label={S.tabsAria}

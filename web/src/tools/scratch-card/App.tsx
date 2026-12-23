@@ -3,8 +3,10 @@
  * 匯出可以刮的互動 HTML，或複製只顯示這張卡的分享連結。規格：docs/refactor/specs/scratch-card.md。
  * 網址有分享的內容（#c=…）時只顯示卡片（Player）。
  */
+
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect } from 'react';
+import { useStaleAssetCleanup } from '@/core/assets';
 import { clearShareHash } from '@/core/share';
 import { useShareHash } from '@/core/share/react';
 import { useSaveError, useUndoRedo } from '@/core/storage';
@@ -32,16 +34,6 @@ import {
   useScratch,
 } from './store';
 import { S } from './strings';
-
-/** 開頁約 5 秒後整理一次圖片庫：只清以前留下、沒人用的圖（這次開頁寫進或讀過的都保留，`gcStale`） */
-function useAssetCleanup() {
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void assets.gcStale(referencedImages()).catch(() => undefined);
-    }, 5000);
-    return () => clearTimeout(t);
-  }, []);
-}
 
 function Settings({ brokenShare }: { brokenShare: boolean }) {
   const toast = useToast();
@@ -85,7 +77,7 @@ function Editor({ brokenShare }: { brokenShare: boolean }) {
   const { canUndo, canRedo } = useUndoRedo(useScratch);
   const undo = () => historyStep('undo');
   const redo = () => historyStep('redo');
-  useAssetCleanup();
+  useStaleAssetCleanup(() => assets.gcStale(referencedImages()));
   const shortcuts: Shortcut[] = [
     { keys: 'mod+z', label: S.undo, group: S.groupEdit, handler: undo },
     { keys: ['shift+mod+z', 'mod+y'], label: S.redo, group: S.groupEdit, handler: redo },

@@ -444,6 +444,7 @@ export function App() {
   );
   return (
     <DocToolShell
+      pictureFonts={false}
       tool={tool}
       usage={S.usage}
       settings={

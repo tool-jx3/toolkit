@@ -627,6 +627,7 @@ export function ExportTab({ exportRef }: { exportRef: React.Ref<ExportPanelHandl
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <ExportPanel
+        copyable={false}
         ref={exportRef}
         title={S.exportTitle}
         formats={formats}
