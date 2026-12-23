@@ -12,10 +12,12 @@ import { useToast } from './Toast';
 export interface NamedAudio {
   name: string;
   build: () => PcmAudio | Promise<PcmAudio>;
+  /** 首尾接得起來的循環：WAV 會寫進循環點 */
+  loop?: boolean;
 }
 type Format = 'mp3' | 'wav';
-async function encode(a: PcmAudio, format: Format): Promise<Blob> {
-  if (format === 'wav') return wavBlob(a);
+async function encode(a: PcmAudio, format: Format, loop?: boolean): Promise<Blob> {
+  if (format === 'wav') return wavBlob(a, { loop });
   return new Blob([(await encodeMp3(a, { kbps: 192 })) as BlobPart], { type: 'audio/mpeg' });
 }
 export function AudioExport({
@@ -68,7 +70,7 @@ export function AudioExport({
         onClick={() =>
           run(async () =>
             downloadBlob(
-              await encode(await current.build(), format),
+              await encode(await current.build(), format, current.loop),
               `${safeFileName(current.name)}.${format}`,
             ),
           )
@@ -88,7 +90,9 @@ export function AudioExport({
               for (const [i, a] of bundle.build().entries())
                 files.push({
                   name: `${String(i + 1).padStart(2, '0')}-${safeFileName(a.name)}.${format}`,
-                  data: new Uint8Array(await (await encode(await a.build(), format)).arrayBuffer()),
+                  data: new Uint8Array(
+                    await (await encode(await a.build(), format, a.loop)).arrayBuffer(),
+                  ),
                   level: 0,
                 });
               downloadBlob(

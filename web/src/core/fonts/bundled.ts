@@ -16,6 +16,8 @@ import bulkheadUrl from './files/bulkhead/TKBulkhead.ttf?url';
 import cubic11Url from './files/cubic-11/Cubic_11.woff2?url';
 import drybrushUrl from './files/drybrush/TKDrybrush.ttf?url';
 import fusion10Url from './files/fusion-pixel-10px/fusion-pixel-10px-proportional-tc.woff2?url';
+import fuxiePreviewUrl from './files/fuxie/preview.woff2?url';
+import fuxieUrl from './files/fuxie/TKFuxie.woff2?url';
 
 import igyou1PreviewUrl from './files/igyou-1/preview.woff2?url';
 import igyou1Url from './files/igyou-1/TKIgyou1.woff2?url';
@@ -96,6 +98,16 @@ export const BUNDLED_FONTS: Record<BundledFontId, BundledFont> = {
     gridPx: 12,
     license: 'OFL-1.1',
     source: 'https://github.com/ACh-K/Cubic-11',
+  },
+  fuxie: {
+    id: 'fuxie',
+    family: SITE_FONTS.fuxie.family,
+    label: SITE_FONTS.fuxie.label,
+    url: fuxieUrl,
+    previewUrl: fuxiePreviewUrl,
+    bytes: 4_000_728,
+    license: 'OFL-1.1',
+    source: 'https://github.com/Chenyu-otf/chenyuluoyan_thin',
   },
   'fusion-pixel-10': {
     id: 'fusion-pixel-10',

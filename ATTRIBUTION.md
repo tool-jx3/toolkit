@@ -123,7 +123,17 @@
 [マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 與
 [Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 與
 [愛のむきだし](https://kodamasa.booth.pm/items/9429629) 與
-[Anirudh Pareek](https://letterfield.site) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[Anirudh Pareek](https://letterfield.site) 與
+[penguin-penpen-313](https://github.com/penguin-penpen-313) 與
+[gkurt](https://github.com/gkurt) 與
+[AventurineDream](https://github.com/AventurineDream) 與
+[Muur（whtspc64）](https://procgrafprot.vercel.app/wall) 與
+[narsixyz](https://github.com/narsixyz) 與
+[misosiru714](https://github.com/misosiru714) 與
+[立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/) 與
+[一幕。](https://sazano123.com/blog/89071.html) 與
+[johnpolacek](https://github.com/johnpolacek) 與
+[loktar00](https://github.com/loktar00) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -408,6 +418,16 @@
 | `spot-color` | 限定色立繪 | [鮭まゆ／イラスト「Magic」](https://x.com/syakemayusan/status/2135703863407910946)（一張插圖，不是工具；沒有標示授權，圖沒有收進本站，也沒有照著描，程式、裝飾與內建的人都是本站自己做的） | —（新收錄，沒有舊版） |
 | `pose-doll` | 人物姿勢參考 | [ギア／ポージングデータベース](https://x.com/giaaibusi/status/2135676901196972492)（未授權；只參考功能，人偶、姿勢、道具與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
 | `toile-maker` | 復古花紋桌布 | [Nythis／Vintage Folklore](https://x.com/Nythis110929/status/2135714542521090134)（未標示授權；只參考風格，圖沒有收錄也沒有照著描） | —（新收錄，沒有舊版） |
+| `bgm-maker` | 配樂產生器 | [penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)（かんたんBGMメーカー，MIT）；氣氛的方向另參考 [Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)（MIT） | —（新收錄，沒有舊版） |
+| `hand-writing` | 手寫動畫 | [gkurt/tegaki](https://github.com/gkurt/tegaki)（MIT）；筆順資料取自 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（Make Me a Hanzi，Arphic Public License，全文在 `web/src/core/strokes/ARPHICPL.txt`） | —（新收錄，沒有舊版） |
+| `stained-glass` | 彩繪玻璃 | [AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)（MIT） | —（新收錄，沒有舊版） |
+| `graffiti-wall` | 塗鴉牆 | [Muur](https://procgrafprot.vercel.app/wall)（whtspc64，沒有標示授權，只參考功能；畫法、字與圖案都自己做） | —（新收錄，沒有舊版） |
+| `glyph-anime` | 會動的字元畫 | [narsixyz/glyphcast](https://github.com/narsixyz/glyphcast)、[ASCII Motion](https://ascii.kushagraswami.com/)（都沒有標示授權，只參考功能；轉換與內建畫面都自己寫） | —（新收錄，沒有舊版） |
+| `chara-theater` | 角色檔案劇場 | [misosiru714/chara-theater](https://github.com/misosiru714/chara-theater)（沒有標示授權，只參考功能；畫面、範例角色與文字都自己做） | —（新收錄，沒有舊版） |
+| `hand-prop` | 立繪加手與道具 | [立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)（素材是作者的商品，沒有使用；手、道具與頭飾都是本站自己畫的向量圖，只參考「疊手與小物、用橡皮擦修掉超出的部分」這個用法） | —（新收錄，沒有舊版） |
+| `log-theater` | 日誌對話劇 | [一幕。](https://sazano123.com/blog/89071.html)、[rururu222/ccfolia-novel](https://github.com/rururu222/ccfolia-novel)、[nagamine-rgb/adv-maker](https://github.com/nagamine-rgb/adv-maker)（都沒有標示授權，只參考「日誌變成視覺小說式的回放」與「一行一個指令的台本」這兩個想法；程式、畫面、範例台本都自己寫） | —（新收錄，沒有舊版） |
+| `mini-room` | 微縮房間 | [johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)（MIT；參考「面向鏡頭的兩面牆收掉、轉動時自動換邊」「牆和地板露出切面、下面墊一塊底座」的做法與酒館、墓穴、鍊金室三間示範的擺設；改成整面牆升降，家具、花紋、燈光與範本都自己寫） | —（新收錄，沒有舊版） |
+| `voxel-walker` | 會轉身的像素小人 | [loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)（MIT；參考「把每個部位切成一片一片疊起來轉」「腳踩在地上、照走過的距離決定步伐、兩節骨頭算膝蓋」的做法；改成一顆一顆方塊投影並比較前後，角色的零件、動作、範本都自己寫） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -759,6 +779,12 @@
 每一種五種畫風，原站可以搜尋（日文、英文）並存成 PNG、GIF、SVG、精靈圖。全部收進來要一百多 MB，會讓 repo 大一倍以上，所以合輯不收圖檔：
 2026-12-23 起首頁的「其他網站」直接連到 `https://goemon-labs.github.io/pixel-grove/`。
 
+## sprite-pilot：遊戲素材包（連到原站）
+
+[SpritePilot 的免費素材頁](https://spritepilot.com/free-game-assets)有 118 個像素素材、150 個音效、一套像素字型與 6 組多層背景，
+頁面寫明「Everything listed here is released under CC0 1.0」（2026-12-23 看；同一頁的 Game Kits 是另外的授權）。
+合輯不收檔案，2026-12-23 起首頁的「其他網站」直接連過去。
+
 ## text-fx：文字演出產生器（無塵室開發）
 
 `text-fx` 不是收錄的工具，程式是本 repo 自己寫的（MIT，見根目錄 [LICENSE](LICENSE)；原本是獨立的單頁程式，已移植到新框架 `web/`，
@@ -793,6 +819,11 @@
 
 從 X 上找到的一批（2026-12-23，使用者看過清單後說「都做」）：`quote-wall`、`panel-reveal`、`house-listing`、`number-crest`、`sort-reveal`、`pc-roster`、`magic-school`、`holo-card`、`spell-book` 的靈感來源都沒有寫授權條款，只看貼文與網頁上看得到的功能，沒有讀它們的程式；程式、畫法、介面文字、範例（人名、學院、題目、地名、咒文）都是本站自己寫的，沒有收進任何原作的圖。同一批併進現有工具的五項也一樣：`variant-manager` 的同位置裁切參考 [みそシル／ぴたっとクロップ](https://misosiru714.github.io/pitatto-crop/) 的功能；`id-ticket` 的架空條碼、`char-cutin` 的雷裂與撕破、`magic-gem` 的抽選與頭像、`stream-pack` 的魔法少女樣子只參考貼文裡看得到的想法（貼文的網址在各工具的規格）。
 
+第二次搜尋找到的一批（2026-12-23，使用者看過清單後說「都做」）：
+- 有授權、讀過程式再改寫的：`bgm-maker`（SimpleBGMMaker、infinite-bgm，MIT）、`hand-writing`（tegaki，MIT）、`stained-glass`（lightwell，MIT）、`mini-room`（three-isometric-cutaway，MIT）、`voxel-walker`（sprite-stack-animation，MIT）。授權全文在各工具的 `UPSTREAM_LICENSE`，網站上在 `assets/build/THIRD_PARTY_NOTICES.md`。
+- `hand-writing` 的筆順資料取自 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（Make Me a Hanzi，字形出自文鼎科技的字型，Arphic Public License）：只取每一筆的中線並縮小精度，檔案是 `web/src/core/strokes/hanzi.bin`，授權全文在旁邊的 `ARPHICPL.txt`，產生的程式是 `web/scripts/stroke-order/build.mjs`。
+- 沒有標示授權、只參考功能的：`graffiti-wall`、`glyph-anime`、`chara-theater`、`log-theater`；`hand-prop` 的原作是商品，也只參考用法。程式、畫法、文字、範例角色與台本都是本站自己做的，沒有收進任何原作的圖。
+
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 
 `pixel-moves`（像素招式，2026-12-23，使用者貼了一則貼文指定）改寫自 [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（`ea692c5`，MIT，Copyright (c) 2026 Justin Finkelman；授權全文在 `web/src/tools/pixel-moves/UPSTREAM_LICENSE`）：十四個控制項的動作、時間、色階、像素特效的算法與八位元音效參考原作。本站把每一格累加的狀態改成直接由時間算出來的畫法（才能拖播放列與匯出動圖），文字換成中文點陣字（俐方體 11 號，OFL），內容換成跑團的範例，另外加了編輯、匯出與給玩家的 HTML。原作的文字、展示頁與圖沒有沿用。
@@ -812,7 +843,7 @@
 
 ## 異形明朝（TK Igyou 1～3）
 
-字型選單「本站字型」與道具卡製作器裡的「異形明朝」（2026-12-23，使用者指定）是月面商店（Mikanixonable）的
+字型選單「本站字型」與線索道具產生器裡的「異形明朝」（2026-12-23，使用者指定）是月面商店（Mikanixonable）的
 [AI生成フリー漢字フォント「異形明朝」](https://booth.pm/ja/items/4647085)，SIL OFL 1.1，可以改作與再散布。
 原檔只有日文常用漢字與假名，本站補了字：標點、英數、注音與第二、三套缺的繁體字用
 [Noto Serif TC](https://fonts.google.com/noto/specimen/Noto+Serif+TC)（SIL OFL 1.1）；第一套本來就認不得字，缺的字借用原檔裡別的字形。
@@ -820,10 +851,18 @@
 
 ## 歪扭手寫體、歪扭點陣體（TK Notauchi）
 
-字型選單「本站字型」與道具卡製作器裡的「歪扭手寫體」「歪扭點陣體」（2026-12-23，使用者指定）是 hakoniwa（[@8co28](https://x.com/8co28)）的
+字型選單「本站字型」與線索道具產生器裡的「歪扭手寫體」「歪扭點陣體」（2026-12-23，使用者指定）是 hakoniwa（[@8co28](https://x.com/8co28)）的
 [「のたうち」](https://meola.booth.pm/items/9490608)，SIL OFL 1.1，可以改作與再散布（原字型改作自 Noto Sans JP）。
 原檔沒有大部分的繁體字，本站照它的畫法從 [Noto Sans TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC)、Noto Sans SC（SIL OFL 1.1）的骨架補上缺的中文字與注音；原本有的字沒有改。
 因為改過，字型改名為 TK Notauchi，一樣是 SIL OFL 1.1；產生的程式在 `web/scripts/site-font/notauchi.py`，授權全文在 `web/src/core/fonts/files/notauchi*/`。
+
+## 複寫手寫體（TK Fuxie）
+
+字型選單「本站字型」與線索道具產生器裡的「複寫手寫體」（2026-12-23）就是
+[辰宇落雁體 2.0 細體](https://github.com/Chenyu-otf/chenyuluoyan_thin)（劉韋辰書寫、王立宇製作），SIL OFL 1.1。
+字形沒有改，只留繁體中文、注音、英數與符號，讓檔案小一點；「辰宇落雁」「Chenyuluoyan」是保留字型名稱，
+只要取了部分的字就不能再用，所以本站叫它「複寫手寫體」（取自作者的「複寫呢喃，為你成篇」）。
+產生的程式在 `web/scripts/site-font/fuxie.py`，授權全文在 `web/src/core/fonts/files/fuxie/`。
 
 ## 本 repo 的授權
 

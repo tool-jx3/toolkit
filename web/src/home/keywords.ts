@@ -206,6 +206,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'fantasy-map': '大陸 世界觀 國家 azgaar 世界地圖 架空',
   'pixel-grove':
     '點陣圖 像素畫 像素風 素材 免費素材 圖示 icon 棋子 怪物 武器 角色 動物 食物 sprite sheet pixel art 8bit 16bit 復古 ドット絵 スプライト',
+  'sprite-pilot':
+    '音效 効果音 sound effect sfx wav mp3 像素 免費素材 圖塊 tileset sprite 遊戲素材 道具 特效 背景 parallax spritepilot',
 
   /* 第九～十一批（2026-12-23） */
   'slide-puzzle': '華容道 車子 停車 推箱子 移動方塊 rush hour 密室 機關 解謎 倉庫番',
@@ -342,4 +344,24 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 ポーズ ポージング デッサン人形 pose reference mannequin',
   'toile-maker':
     '桌布 壁紙 手機桌布 鎖定畫面 花紋 印花布 布料 復古 古典 田園 朱伊 toile de jouy 大馬士革 damask 銅版畫 版畫 木刻 龍 獨角獸 星星 金色 無縫 底紋 紋理 卡背 背景 wallpaper pattern seamless vintage engraving 壁紙 ヴィンテージ トワルドジュイ',
+  'bgm-maker':
+    'bgm 音樂 作曲 背景音樂 配樂 短曲 音效 jingle 循環 免費音樂 戰鬥曲 恐怖 酒館 mp3 wav midi ジングル 作曲 音楽',
+  'hand-writing':
+    '手寫 寫字 筆順 書法 筆跡 簽名 血字 黑板 粉筆 遺書 信 動畫 handwriting stroke 手書き 書き順 霓虹 咒語',
+  'stained-glass':
+    '彩繪玻璃 花窗 教堂 教會 玫瑰窗 哥德 邪教 祭壇 stained glass rose window ステンドグラス 馬賽克 廢墟 場景 魔女結界',
+  'graffiti-wall':
+    '塗鴉 噴漆 牆 街頭 後巷 幫派 地盤 暗號 線索 藏字 graffiti spray wall グラフィティ 落書き 血字 告示 磚牆 鐵捲門 電車',
+  'glyph-anime':
+    'ascii 字元畫 文字藝術 駭客 終端機 點字 ascii art アスキーアート AA 動畫 矩陣 程式碼雨 復古 螢幕 donut 影片轉文字',
+  'chara-theater':
+    '角色圖鑑 角色介紹 手遊 角色卡 立繪 語音 好感度 換裝 造型 差分 檔案 character profile キャラ紹介 立ち絵 ボイス 陣營 名冊 自創角色 OC',
+  'hand-prop':
+    '手 手勢 道具 小物 立繪 差分 拿東西 杯子 珍珠奶茶 雨傘 花束 貓耳 眼鏡 帽子 頭飾 武器 立ち絵 小物 手 差分 持ち物 prop hand',
+  'log-theater':
+    '日誌 log 回放 重播 リプレイ replay 視覺小說 ギャルゲ ADV galgame 對話 劇場 台本 立繪 字幕 團後 戰報 紀念 자막 로그',
+  'mini-room':
+    '房間 室內 3D 立體 模型 娃娃屋 dollhouse diorama isometric 等角 切面 家具 裝潢 場景 地圖 battlemap 酒館 地牢 教室 書房 ジオラマ ミニチュア 部屋 room',
+  'voxel-walker':
+    '像素 小人 角色 走路 動畫 sprite 精靈圖 行走圖 走路圖 rpg maker 方塊 voxel 體素 棋子 token 八方向 轉身 ドット絵 歩行グラフィック walk cycle',
 };

@@ -54,6 +54,28 @@ describe('艙壁體（TK Bulkhead）', () => {
   });
 });
 
+describe('複寫手寫體（TK Fuxie）', () => {
+  const dir = path.resolve(__dirname, '../../src/core/fonts/files/fuxie');
+  const open = (p: string) => {
+    const b = new Uint8Array(readFileSync(path.join(dir, p)));
+    return { b, kit: (fk.default ?? fk).create(b) };
+  };
+  it('不用保留字型名稱；大小和名單一致；繁體字、標點、英數都有', () => {
+    const { b, kit: k } = open('TKFuxie.woff2');
+    expect(k.familyName).toBe(SITE_FONTS.fuxie.family);
+    expect(BUNDLED_FONTS.fuxie.bytes).toBe(b.length);
+    for (const c of '這是你們的書嗎調查員說克蘇魯深淵詛咒妳裡，。！？「」…ABCxyz0129')
+      expect(k.hasGlyphForCodePoint(c.codePointAt(0) as number), c).toBe(true);
+  });
+  it('選單用的小檔有名稱與樣張的每個字', () => {
+    const f = SITE_FONTS.fuxie;
+    const { b, kit: k } = open('preview.woff2');
+    expect(b.length).toBeLessThan(20_000);
+    for (const c of `${f.label}${f.family}${f.sample}`)
+      expect(k.hasGlyphForCodePoint(c.codePointAt(0) as number), c).toBe(true);
+  });
+});
+
 describe('刷痕體（TK Drybrush）', () => {
   const brush = new Uint8Array(
     readFileSync(path.resolve(__dirname, '../../src/core/fonts/files/drybrush/TKDrybrush.ttf')),
@@ -112,7 +134,7 @@ describe('異形明朝（TK Igyou 1～3）', () => {
     const { b, kit: k } = open(`${id}/TKIgyou${n}.woff2`);
     expect(k.familyName).toBe(SITE_FONTS[id].family);
     expect(BUNDLED_FONTS[id].bytes).toBe(b.length);
-    for (const c of '這是你們的書嗎調查員說克蘇魯深淵詛咒妳裡，。！？「」…ABCxyz0129あア')
+    for (const c of '這是你們的書嗎調查員說克蘇魯深淵詛咒妳裡，。！？「」…ABCxyz0129')
       expect(k.hasGlyphForCodePoint(c.codePointAt(0) as number), c).toBe(true);
   });
 

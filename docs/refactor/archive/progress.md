@@ -423,3 +423,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | rulebook-page | 規則書職業頁（使用者 2026-12-23 貼了一則ネクロニカ同人規則書的貼文；18 套風格，版面、名字、技能表、紙面分開換，貼上試算表，自動接頁，內文是文字的 PDF） | redscardog／ネクロニカ同人誌的職業頁（沒有授權，只參考排版） | — | G6 | ✅ | ✅ | ✅ | ✅ |
 | pose-doll、共用層（`core/three` 的 `createOrbitView` 加 `draw`） | 新工具「人物姿勢參考」（使用者 2026-12-23 只貼了一則姿勢資料庫的 X 貼文，解讀成想要同類工具）；G3，立體人偶、兩百多個姿勢、拖關節、四種圖、提示詞；原作未授權，只參考功能 | ✅ |
 | typing-pet、共用層（core/chibi、ui/ChibiFields 從 chibi-sticker 搬出來） | 新工具「打字桌寵」（使用者 2026-12-23 貼了一則 Typing Pet 衍生角色包的貼文）；G3，拼人、小動物或自己的立繪，加桌面與最多 20 個按鍵反應，存成 Typing Pet 圖包、網頁版、OBS 版；Q 版貼圖畫出來的圖和搬之前相同 | ✅ |
+| bgm-maker、hand-writing、stained-glass、graffiti-wall、glyph-anime、chara-theater、hand-prop、log-theater、mini-room、voxel-walker、共用層（core/strokes、core/audio 的循環點、core/vector/heroineSamples、本站字型「複寫手寫體」）、外連 sprite-pilot | 第二次搜尋找到的 12 項（使用者 2026-12-23「根據我給你的項目再搜尋有沒有類似的項目適合加入」，看過清單後說「都做」）：配樂產生器、手寫動畫、彩繪玻璃、塗鴉牆、會動的字元畫、角色檔案劇場、立繪加手與道具、日誌對話劇、微縮房間、會轉身的像素小人十個新工具，辰宇落雁體做成本站字型，SpritePilot 放進其他網站 | ✅ |

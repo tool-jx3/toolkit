@@ -50,6 +50,8 @@ export interface AudioPlayer {
   seek(t: number): void;
   /** 喇叭的音量（0＝靜音；不影響分析與錄影的聲音） */
   setMonitorVolume(v: number): void;
+  /** 播完從頭接著播、中間沒有空隙（bgm-maker 新增；預設 false） */
+  setLoop(on: boolean): void;
   /** 錄影用的聲音出口（播放的聲音也送到這裡） */
   recordingStream(): MediaStream | null;
   /** 狀態改變（播放、暫停、播完、載入、拿掉）時通知；回傳取消訂閱 */
@@ -78,6 +80,7 @@ export function createAudioPlayer({
   let playing = false;
   let offset = 0;
   let startAt = 0;
+  let loop = false;
   const listeners = new Set<() => void>();
   const emit = () => {
     for (const fn of [...listeners]) fn();
@@ -121,7 +124,9 @@ export function createAudioPlayer({
 
   const time = (): number => {
     if (!buffer || !ctx) return 0;
-    return playing ? Math.min(buffer.duration, ctx.currentTime - startAt) : offset;
+    if (!playing) return offset;
+    const t = Math.max(0, ctx.currentTime - startAt);
+    return loop ? t % buffer.duration : Math.min(buffer.duration, t);
   };
 
   const start = (from: number) => {
@@ -129,6 +134,7 @@ export function createAudioPlayer({
     stopSource();
     const s = ctx.createBufferSource();
     s.buffer = buffer;
+    s.loop = loop;
     s.connect(analyser);
     if (recDest) s.connect(recDest);
     s.onended = () => {
@@ -220,6 +226,15 @@ export function createAudioPlayer({
     },
     setMonitorVolume(v) {
       if (monitor) monitor.gain.value = Math.max(0, v);
+    },
+    setLoop(on) {
+      if (loop === on) return;
+      /* 先記下現在的位置（循環時是餘數），再換 */
+      const t = time();
+      loop = on;
+      if (!playing || !ctx) return;
+      startAt = ctx.currentTime - t;
+      if (source) source.loop = on;
     },
     recordingStream: () => recDest?.stream ?? null,
     subscribe(fn) {

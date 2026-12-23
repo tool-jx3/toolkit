@@ -1,0 +1,7 @@
+{
+  "name": "複寫手寫體／TK Fuxie",
+  "version": "2.100（辰宇落雁體 2.0 細體，只留繁體中文、假名、注音、英數與符號；由 web/scripts/site-font/fuxie.py 產生）",
+  "license": "OFL-1.1",
+  "copyright": "Copyright (c) 2022, Wang, Li-Yu and Liu, Wei-Chen",
+  "url": "https://github.com/Chenyu-otf/chenyuluoyan_thin"
+}
