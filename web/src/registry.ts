@@ -1572,6 +1572,13 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'number-fx',
+    name: '數字動畫',
+    group: 'G2',
+    status: 'live',
+    inspiration: github('barvian/number-flow'),
+  },
+  {
     id: 'sakuga-fx',
     name: '作畫特效',
     group: 'G2',

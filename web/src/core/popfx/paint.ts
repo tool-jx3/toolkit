@@ -2,8 +2,9 @@
 import { makeCanvas } from '@/core/image';
 import { PICTURE_FONT } from '@/core/vector';
 import type { Pt } from '@/core/vector/kit';
-import { type Mark, type PopFx, popMarks } from './motions';
+import { popMarks } from './motions';
 import { GLOSS, type PopShape, popShapePath } from './shapes';
+import type { Mark, PopFx } from './sheet';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 export interface PopLook {
@@ -17,6 +18,14 @@ export interface PopLook {
   outlineWidth: number;
   /** shape 是 null 時畫的字（可以是表情符號） */
   text: string;
+  /** 平塗的影子（往右下偏）；null＝不要 */
+  shadow: string | null;
+  /** 影子偏多遠（%，100＝短邊的 2%） */
+  shadowFar: number;
+  /** 光暈的顏色；null＝不要 */
+  glow: string | null;
+  /** 光暈的大小（%，100＝短邊的 4%） */
+  glowSize: number;
 }
 export const defaultPopLook = (): PopLook => ({
   colors: ['#ffffff'],
@@ -24,6 +33,10 @@ export const defaultPopLook = (): PopLook => ({
   outline: null,
   outlineWidth: 100,
   text: '',
+  shadow: null,
+  shadowFar: 100,
+  glow: null,
+  glowSize: 100,
 });
 
 const paths = new Map<PopShape, Path2D>();
@@ -68,6 +81,20 @@ function ribbon(points: readonly Pt[], width: number, needle: boolean): Pt[] {
   return [...left, ...right.reverse()];
 }
 
+/** 融在一起的色塊：用中點連成滑順的曲線 */
+const traceGoo = (ctx: Ctx, loops: readonly (readonly Pt[])[]) => {
+  ctx.beginPath();
+  for (const l of loops) {
+    const last = l[l.length - 1]!;
+    ctx.moveTo((last[0] + l[0]![0]) / 2, (last[1] + l[0]![1]) / 2);
+    for (const [i, [x, y]] of l.entries()) {
+      const next = l[(i + 1) % l.length]!;
+      ctx.quadraticCurveTo(x, y, (x + next[0]) / 2, (y + next[1]) / 2);
+    }
+    ctx.closePath();
+  }
+};
+
 /** 畫一格到已經清空、自己的一層上 */
 export function paintMarks(ctx: Ctx, marks: readonly Mark[], fx: PopFx, look: PopLook): void {
   const unit = Math.min(fx.width, fx.height) * fx.scale;
@@ -82,6 +109,30 @@ export function paintMarks(ctx: Ctx, marks: readonly Mark[], fx: PopFx, look: Po
     ctx.save();
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
+    if (m.type === 'goo') {
+      /* 只有一個顏色時分不出層次：亮面不畫，疊上去的和內圈用一道透明的縫隔開 */
+      const plain = new Set(colors).size === 1;
+      if (plain && m.part === 'lit') {
+        ctx.restore();
+        continue;
+      }
+      traceGoo(ctx, m.loops);
+      if (plain && m.part !== 'base') {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = unit * 0.012 + line * 2;
+        ctx.stroke();
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      if (look.outline && (m.part === 'base' || m.part === 'over')) {
+        ctx.strokeStyle = look.outline;
+        ctx.lineWidth = line * 2;
+        ctx.stroke();
+      }
+      ctx.fillStyle = colors[m.ink % colors.length]!;
+      ctx.fill('evenodd');
+      ctx.restore();
+      continue;
+    }
     if (m.type === 'streak' || m.type === 'chip') {
       trace(ctx, m.type === 'chip' ? m.points : ribbon(m.points, m.width, m.needle));
       if (look.outline) {
@@ -164,18 +215,39 @@ export function paintMarks(ctx: Ctx, marks: readonly Mark[], fx: PopFx, look: Po
     ctx.restore();
   }
 }
-/** 畫在自己的一層：先清空，設好倍率再畫 */
+const zoom = (ctx: Ctx) => {
+  const m = ctx.getTransform();
+  return Math.max(0.05, Math.hypot(m.a, m.b));
+};
+/** 畫在自己空白的一層；有影子或光暈時先畫好一張再加上去 */
 export function paintPopFx(ctx: Ctx, fx: PopFx, look: PopLook, t: number): void {
-  paintMarks(ctx, popMarks(fx, t), fx, look);
+  if (look.shadow || look.glow) drawPopFx(ctx, fx, look, t);
+  else paintMarks(ctx, popMarks(fx, t), fx, look);
 }
 /** 疊到已經有東西的畫布上（照目前的縮放畫一層再貼上，不會挖到底下的圖） */
 export function drawPopFx(ctx: Ctx, fx: PopFx, look: PopLook, t: number): void {
-  const m = ctx.getTransform();
-  const k = Math.max(0.05, Math.hypot(m.a, m.b));
+  const k = zoom(ctx);
   const layer = makeCanvas(Math.ceil(fx.width * k), Math.ceil(fx.height * k));
   const own = layer.getContext('2d') as Ctx | null;
   if (!own) return;
   own.scale(k, k);
-  paintPopFx(own, fx, look, t);
-  ctx.drawImage(layer, 0, 0, layer.width / k, layer.height / k);
+  paintMarks(own, popMarks(fx, t), fx, look);
+  const put = () => ctx.drawImage(layer, 0, 0, layer.width / k, layer.height / k);
+  /* 影子的距離與模糊不吃畫布的縮放，要自己乘 */
+  const unit = Math.min(fx.width, fx.height) * fx.scale * k;
+  ctx.save();
+  if (look.glow) {
+    ctx.shadowColor = look.glow;
+    ctx.shadowBlur = (unit * 0.04 * look.glowSize) / 100;
+    put();
+    put();
+    ctx.shadowBlur = 0;
+  }
+  if (look.shadow) {
+    ctx.shadowColor = look.shadow;
+    ctx.shadowOffsetX = (unit * 0.014 * look.shadowFar) / 100;
+    ctx.shadowOffsetY = (unit * 0.014 * look.shadowFar) / 100;
+  }
+  if (look.shadow || !look.glow) put();
+  ctx.restore();
 }
