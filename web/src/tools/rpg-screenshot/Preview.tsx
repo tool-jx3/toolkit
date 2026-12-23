@@ -44,7 +44,7 @@ import {
   type SceneImages,
 } from './exporter';
 import { ensureFont, fontStack, isFontReady, useFontTick } from './fonts';
-import { assetElement, useAssetElement } from './media';
+import { assetElement, useAssetElement, useCastElements } from './media';
 import {
   ANIM_MAX_SCALE,
   type BgView,
@@ -70,11 +70,12 @@ import {
   WHEEL_ZOOM,
   zoomView,
 } from './model';
-import { buildBackground, buildFace, drawScene, overflowPages } from './render';
+import { buildBackground, buildCast, buildFace, drawScene, overflowPages } from './render';
 import { blip } from './sound';
 import {
   assets,
   docNow,
+  dropMissingCast,
   dropMissingImage,
   gesture,
   goPage,
@@ -195,6 +196,41 @@ function Screen({ ref }: { ref: Ref<ScreenHandle> }) {
     [faceBitmap, face, pixelSize, levels, dither, tone, brightness, contrast, saturation],
   );
 
+  const { cast, castPixel } = s;
+  const castImages = useCastElements(
+    cast.flatMap((c) => (c.image ? [c.image.id] : [])),
+    dropMissingCast,
+  );
+  const castCanvases = useMemo(() => {
+    const grade = {
+      ratio,
+      castPixel,
+      pixelSize,
+      levels,
+      dither,
+      tone,
+      brightness,
+      contrast,
+      saturation,
+    };
+    return cast.flatMap((m) => {
+      const img = m.image && castImages.get(m.image.id);
+      return img ? [buildCast(img, m, grade)] : [];
+    });
+  }, [
+    cast,
+    castImages,
+    ratio,
+    castPixel,
+    pixelSize,
+    levels,
+    dither,
+    tone,
+    brightness,
+    contrast,
+    saturation,
+  ]);
+
   /* 這一頁的字（音效、播放的長度） */
   const pageTokens = useMemo(() => {
     const pages = parsePages(s.dialogue, s.speaker);
@@ -206,8 +242,8 @@ function Screen({ ref }: { ref: Ref<ScreenHandle> }) {
   const anim = useRef<AnimState>(idleAnim());
   const raf = useRef(0);
   const drawn = useRef(0);
-  const latest = useRef({ s, page, bgCanvas, faceCanvas, pageTokens });
-  latest.current = { s, page, bgCanvas, faceCanvas, pageTokens };
+  const latest = useRef({ s, page, bgCanvas, faceCanvas, castCanvases, pageTokens });
+  latest.current = { s, page, bgCanvas, faceCanvas, castCanvases, pageTokens };
 
   /** 畫目前的時間；回傳要不要繼續畫下一格 */
   const drawAt = useCallback((now: number): boolean => {
@@ -251,6 +287,7 @@ function Screen({ ref }: { ref: Ref<ScreenHandle> }) {
       page: L.page,
       bg: L.bgCanvas,
       face: L.faceCanvas,
+      cast: L.castCanvases,
       font: fontStack(L.s.font),
       clocks,
       now: still ? undefined : now,
@@ -287,7 +324,7 @@ function Screen({ ref }: { ref: Ref<ScreenHandle> }) {
       raf.current = 0;
     }
     if (drawAt(performance.now())) kick();
-  }, [s, page, bgCanvas, faceCanvas, pageTokens, tick, drawAt, kick]);
+  }, [s, page, bgCanvas, faceCanvas, castCanvases, pageTokens, tick, drawAt, kick]);
 
   const play = useCallback(() => {
     if (!latest.current.bgCanvas) {
@@ -380,7 +417,11 @@ function Screen({ ref }: { ref: Ref<ScreenHandle> }) {
   useImperativeHandle(ref, () => ({
     play,
     showAll,
-    images: () => ({ bg: latest.current.bgCanvas, face: latest.current.faceCanvas }),
+    images: () => ({
+      bg: latest.current.bgCanvas,
+      face: latest.current.faceCanvas,
+      cast: latest.current.castCanvases,
+    }),
     state: () => ({
       playing: anim.current.typeStart !== null,
       anim: { ...anim.current },
@@ -848,7 +889,12 @@ export function useTestHook(screen: React.RefObject<ScreenHandle | null>) {
       const s = docNow();
       const bg = s.bg ? await assetElement(s.bg.id) : null;
       const face = s.face ? await assetElement(s.face.id) : null;
-      return buildImages(s, bg, face);
+      const cast = new Map<string, HTMLImageElement>();
+      for (const m of s.cast) {
+        const img = m.image && (await assetElement(m.image.id));
+        if (m.image && img) cast.set(m.image.id, img);
+      }
+      return buildImages(s, bg, face, cast);
     };
     const render = async (clocks: FrameClocks, pageIndex: number, noScanline = false) => {
       const s = docNow();

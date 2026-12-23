@@ -13,6 +13,12 @@ import {
   PictureExport,
   PictureStage,
 } from './DocToolShell';
+import {
+  type PictureClip,
+  PictureMotionExport,
+  PictureMotionStage,
+  useClipPlayback,
+} from './PictureMotion';
 import { MountedPlay, PlayerHtmlButton } from './PlayerHtml';
 import { Section } from './Section';
 import { Segmented } from './Segmented';
@@ -42,6 +48,20 @@ export interface PlayView<C> {
   note: string;
   disabled?: boolean;
 }
+/** 會動的那一個預覽（2026-12-23，指令呼叫器、拼點對決）：選到它時，匯出換成 GIF／WebP／APNG */
+export interface MotionView {
+  label: string;
+  /** 用 useMemo 記住 */
+  clip: PictureClip;
+  fps?: number;
+}
+const NO_CLIP: PictureClip = {
+  width: 1,
+  height: 1,
+  duration: 1,
+  loop: false,
+  frame: () => ({ width: 1, height: 1, items: [] }),
+};
 export function PictureToolShell<D extends object, C = unknown>({
   tool,
   id,
@@ -50,10 +70,12 @@ export function PictureToolShell<D extends object, C = unknown>({
   usage,
   tabs,
   play,
+  motion,
   views,
   below,
   output,
   start,
+  tab,
   onTab,
   bundle,
   options,
@@ -69,6 +91,8 @@ export function PictureToolShell<D extends object, C = unknown>({
   usage: readonly string[];
   tabs: readonly { value: string; label: string; content: ReactNode }[];
   play?: PlayView<C>;
+  /** 動畫的預覽，排在 `play` 後面；testId 是 `<id>-motion`、預覽的值是 'motion' */
+  motion?: MotionView;
   /** 用 useMemo 記住 */
   views: readonly PictureView[];
   /** 預覽下面的一行（最少幾步…） */
@@ -77,6 +101,8 @@ export function PictureToolShell<D extends object, C = unknown>({
   output?: ReactNode;
   /** 一開始看哪一個（預設：有 play 是試玩，不然是第一張） */
   start?: string;
+  /** 由工具決定停在哪個設定分頁（和 onTab 一起用；不給就自己記） */
+  tab?: string;
   /** 換設定分頁時（最後一個是 output） */
   onTab?: (tab: string) => void;
   /** 打包的內容和右邊看得到的不一樣時（每人一張…）；null 是不要打包 */
@@ -86,8 +112,10 @@ export function PictureToolShell<D extends object, C = unknown>({
   /** 專案檔附帶的圖片（`docAssets(tool, assets, ids)`） */
   files?: Pick<DocToolShellProps<D>, 'getFiles' | 'beforeLoad'>;
 }) {
-  const [view, setView] = useState(start ?? (play ? 'play' : views[0]!.value));
+  const [view, setView] = useState(start ?? (play ? 'play' : motion ? 'motion' : views[0]!.value));
   const playing = !!play && view === 'play';
+  const moving = !!motion && view === 'motion';
+  const playback = useClipPlayback(motion?.clip ?? NO_CLIP);
   const current = views.find((v) => v.value === view) ?? views[0]!;
   const picture = useMemo(() => current.picture(), [current]);
   const base = title.trim() || name;
@@ -106,6 +134,7 @@ export function PictureToolShell<D extends object, C = unknown>({
         <Tabs
           aria-label="設定分類"
           defaultValue={tabs[0]!.value}
+          value={tab}
           onValueChange={onTab}
           items={[
             ...tabs,
@@ -125,21 +154,30 @@ export function PictureToolShell<D extends object, C = unknown>({
                       />
                     </Section>
                   )}
-                  <PictureExport
-                    current={{ name: nameOf(current), picture, finish: current.finish }}
-                    bundle={
-                      bundle === null || (!bundle && views.length < 2)
-                        ? undefined
-                        : {
-                            label:
-                              bundle?.label ?? `${views.map((v) => v.label).join('、')}（ZIP）`,
-                            name: base,
-                            build: () => ({ pictures: all() }),
-                          }
-                    }
-                  >
-                    {options}
-                  </PictureExport>
+                  {moving ? (
+                    <PictureMotionExport
+                      clip={motion.clip}
+                      name={base}
+                      playback={playback}
+                      fps={motion.fps}
+                    />
+                  ) : (
+                    <PictureExport
+                      current={{ name: nameOf(current), picture, finish: current.finish }}
+                      bundle={
+                        bundle === null || (!bundle && views.length < 2)
+                          ? undefined
+                          : {
+                              label:
+                                bundle?.label ?? `${views.map((v) => v.label).join('、')}（ZIP）`,
+                              name: base,
+                              build: () => ({ pictures: all() }),
+                            }
+                      }
+                    >
+                      {options}
+                    </PictureExport>
+                  )}
                   {output}
                 </div>
               ),
@@ -149,13 +187,14 @@ export function PictureToolShell<D extends object, C = unknown>({
       }
       preview={
         <div className="flex min-w-0 flex-col gap-3">
-          {(play || views.length > 1) && (
+          {(play || motion || views.length > 1) && (
             <Segmented
               aria-label="預覽"
-              value={playing ? 'play' : current.value}
+              value={playing ? 'play' : moving ? 'motion' : current.value}
               onValueChange={setView}
               options={[
                 ...(play ? [{ value: 'play', label: '試玩' }] : []),
+                ...(motion ? [{ value: 'motion', label: motion.label }] : []),
                 ...views.map((v) => ({ value: v.value, label: v.label })),
               ]}
             />
@@ -167,6 +206,13 @@ export function PictureToolShell<D extends object, C = unknown>({
               mount={play.mount}
               config={play.config}
               testId={`${id}-play`}
+            />
+          ) : moving ? (
+            <PictureMotionStage
+              clip={motion.clip}
+              label={`${name}：${motion.label}`}
+              testId={`${id}-motion`}
+              playback={playback}
             />
           ) : (
             <PictureStage

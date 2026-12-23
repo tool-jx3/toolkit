@@ -5,13 +5,15 @@
  * 照原作保留的細節（規格第 5 節）：台詞與演出文字一個字一個字畫；名字畫兩次（往右 bo）；顏色換算失敗時
  * （名字底是算出來的 rgb() 色、再加深一次）畫布會沿用上一個顏色——膠囊的厚度與名字的描邊因此是淡白色，看起來和原作相同。
  */
-import { pixelateImage, type RetroSource } from '@/core/image';
+import { makeCanvas, pixelateImage, type RetroSource } from '@/core/image';
 import {
   BASE_WIDTH,
+  type CastMember,
   clamp01,
   easeBack,
   easeOut,
   type FrameClocks,
+  isSpeaking,
   LOC_IN,
   listLines,
   NAME_IN,
@@ -163,6 +165,79 @@ export function buildFace(img: RetroSource, s: GradeFields): AnyCanvas {
   });
 }
 
+/** 一個人的立繪：畫好大小的圖與同樣形狀的黑影（蓋上去就變暗） */
+export interface CastImage {
+  member: CastMember;
+  picture: AnyCanvas;
+  dark: AnyCanvas;
+}
+export function buildCast(
+  img: RetroSource,
+  member: CastMember,
+  s: GradeFields & Pick<RpgState, 'ratio' | 'castPixel'>,
+): CastImage {
+  const { height: H } = screenSize(s.ratio);
+  const ref = member.image ?? { width: 1, height: 1 };
+  const height = Math.max(1, Math.round((H * member.scale) / 100));
+  const width = Math.max(1, Math.round((height * ref.width) / ref.height));
+  let picture: AnyCanvas;
+  if (s.castPixel) picture = pixelateImage(img, width, height, { ...s, crop: null });
+  else {
+    picture = makeCanvas(width, height);
+    const c = picture.getContext('2d') as Ctx | null;
+    if (c) {
+      c.imageSmoothingQuality = 'high';
+      c.drawImage(img, 0, 0, width, height);
+    }
+  }
+  const dark = makeCanvas(width, height);
+  const d = dark.getContext('2d') as Ctx | null;
+  if (d) {
+    d.drawImage(picture, 0, 0);
+    d.globalCompositeOperation = 'source-in';
+    d.fillStyle = '#05060c';
+    d.fillRect(0, 0, width, height);
+  }
+  return { member, picture, dark };
+}
+/** 立繪站的位置（中心在畫面寬的幾成；同一邊有好幾個人時往中間錯開） */
+const CAST_X = { left: 0.23, center: 0.5, right: 0.77 } as const;
+/** 換人說話時亮暗的過渡（毫秒，跟著名字出現的時間） */
+const CAST_FADE = 260;
+
+/** 立繪：沒在說話的先畫、變暗；說話的在最前面 */
+function drawCast(
+  ctx: Ctx,
+  cast: readonly CastImage[],
+  o: { W: number; H: number; dim: number; speaker: string; before: string | null; clock: number },
+): void {
+  const k = Number.isFinite(o.clock) ? easeOut(o.clock / CAST_FADE) : 1;
+  const sides = { left: 0, center: 0, right: 0 };
+  const list = cast.map((c) => {
+    const n = sides[c.member.side]++;
+    const step = c.member.side === 'right' ? -0.13 : 0.13;
+    const on = isSpeaking(c.member, o.speaker) ? 1 : 0;
+    const was = o.before === null ? on : isSpeaking(c.member, o.before) ? 1 : 0;
+    return {
+      c,
+      on,
+      lit: was + (on - was) * k,
+      x: (CAST_X[c.member.side] + n * step + c.member.shift / 100) * o.W,
+    };
+  });
+  for (const { c, lit, x } of [...list].sort((a, b) => a.on - b.on)) {
+    const { width: w, height: h } = c.picture;
+    ctx.save();
+    /* 說話的人往上一點，腳底多出來的部分在畫面外 */
+    ctx.translate(Math.round(x), Math.round(o.H + (1 - lit) * o.H * 0.015));
+    if (c.member.flip) ctx.scale(-1, 1);
+    ctx.drawImage(c.picture, -Math.round(w / 2), -h);
+    ctx.globalAlpha = (o.dim / 100) * (1 - lit);
+    if (ctx.globalAlpha > 0) ctx.drawImage(c.dark, -Math.round(w / 2), -h);
+    ctx.restore();
+  }
+}
+
 /* ---------- 一格 ---------- */
 
 export interface SceneInput {
@@ -180,6 +255,8 @@ export interface SceneInput {
   now?: number;
   /** 不畫掃描線（輕量 GIF） */
   noScanline?: boolean;
+  /** 對話演出的立繪（清單的順序） */
+  cast?: readonly CastImage[];
 }
 
 export interface SceneResult {
@@ -230,6 +307,16 @@ export function drawScene(ctx: Ctx, input: SceneInput): SceneResult {
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
   }
+
+  if (input.cast?.length)
+    drawCast(ctx, input.cast, {
+      W,
+      H,
+      dim: S.castDim,
+      speaker: pg.speaker,
+      before: pageIndex > 0 ? (pages[pageIndex - 1]?.speaker ?? null) : null,
+      clock: input.clocks.name,
+    });
 
   const fs = S.fontSize;
   const alpha = S.boxOpacity / 100;

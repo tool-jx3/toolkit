@@ -9,7 +9,7 @@ import { canvasToBlob, loadImage, makeCanvas } from '@/core/image';
 import { pageImageSaves } from '@/core/storage';
 import { STAGE_SCENE_SVG } from '@/ui';
 import type { ImageRef } from './model';
-import { assets, setBackground, setFace } from './store';
+import { assets, setBackground, setCastImage, setFace } from './store';
 import { S } from './strings';
 
 export interface BatchNotice {
@@ -80,6 +80,11 @@ export const loadBackgroundFiles = (files: readonly File[]) =>
 
 export const loadFaceFiles = (files: readonly File[]) =>
   pageImageSaves().track(loadFiles(files, setFace, S.faceFailed, S.faceApplied));
+
+export const loadCastFiles = (id: string, files: readonly File[]) =>
+  pageImageSaves().track(
+    loadFiles(files, (ref) => setCastImage(id, ref), S.castFailed, S.castApplied),
+  );
 
 /**
  * 範例圖：示意場景畫成 960 × 540 的 PNG，當背景圖。畫圖、存圖、換上的這段登記在 pageImageSaves
@@ -161,4 +166,27 @@ export function useAssetElement(id: string | null | undefined): HTMLImageElement
     };
   }, [id]);
   return state.id === id ? state.img : null;
+}
+
+/** 立繪用的 <img>：都載好的放在表裡；讀不到的 id 交給 onMissing */
+export function useCastElements(
+  ids: readonly string[],
+  onMissing: (id: string) => void,
+): ReadonlyMap<string, HTMLImageElement> {
+  const [map, setMap] = useState<ReadonlyMap<string, HTMLImageElement>>(() => new Map());
+  const key = ids.join('\n');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: onMissing 是固定的函式，ids 用 key 比
+  useEffect(() => {
+    let alive = true;
+    const list = key ? key.split('\n') : [];
+    void Promise.all(list.map(async (id) => [id, await assetElement(id)] as const)).then((all) => {
+      if (!alive) return;
+      setMap(new Map(all.flatMap(([id, img]) => (img ? [[id, img] as const] : []))));
+      for (const [id, img] of all) if (!img) onMissing(id);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [key]);
+  return map;
 }
