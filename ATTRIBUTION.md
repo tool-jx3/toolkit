@@ -102,6 +102,7 @@
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
 [書島 BookIsle](https://book-isle.com/) 與
+[Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
@@ -366,6 +367,7 @@
 | `book-shelf` | 跑團藏書 | [書島 BookIsle](https://book-isle.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `henshin` | 變身演出 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-gem` | 變身寶石 | （本站原創） | —（新收錄，沒有舊版） |
+| `mineral-garden` | 礦石培育 | [Hami／宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（未授權；只參考玩法，程式、模型、礦石的外觀與說明都是本站自己做的） | —（新收錄，沒有舊版） |
 | `magical-girl` | 魔法少女設定 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-barrier` | 魔女結界 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
@@ -627,6 +629,8 @@
 `flat-avatar`（扁平風頭像，2026-12-23，使用者貼了一則貼文說「可以加入繪製像是這類型頭像的功能嗎」）：畫風參考 [구르미 的「아스트랄 파티풍 스타트 포인트」](https://x.com/cloudy_1126/status/2135300561276727649)（9 張圖，作者寫明可以自由使用、不可重新散布）——沒有線稿的色塊、大眼睛與直的橢圓瞳孔、網點漸層、貼紙白邊、圓框。原作的圖沒有收進本站，也沒有照著描；所有零件、範例的人物與配色都是本站自己畫的，程式用本站的共用元件寫。
 
 `cute-frame`（可愛相框，2026-12-23，使用者貼了一則素材的貼文）：題材與尺寸參考 [Kawaii Deco LAB 的「かわいい透過PNGフレーム素材」](https://photorom.booth.pm/items/9172675)（[介紹的貼文](https://x.com/st_photo_02/status/2135261805089865993)；付費的 20 張透明相框，可以商用、不可重新散布，加工過的也不行）。只看過公開的示範圖，沒有購買，圖沒有收進本站，也沒有照著描；圖案、邊線、角落、範本與配色都是本站自己畫的，由程式照尺寸排出來。
+
+`mineral-garden`（礦石培育，2026-12-23，使用者貼了一則貼文）：玩法參考 Hami 的 [宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（[介紹的貼文](https://x.com/hami_photo/status/2135586210823426406)；沒有寫授權條款）：選種子、每天給一種養分、長出立體的礦物、轉動、換光線、紫外線的螢光、圖鑑。只看過貼文、影片與網頁上看得到的文字，沒有讀它的程式；晶體的形狀與畫法、場景的模型、配方、66 種礦石的外觀與說明、介面都是本站自己做的，沒有收進任何檔案。礦物的成分、晶系、硬度是一般的常識資料。
 
 `hand-drawn`（手繪素材組，2026-12-23，使用者貼了素材的網址說「可以仿作這些素材嗎」）：題材與種類參考 [愛のむきだし 的「花に音色」](https://kodamasa.booth.pm/items/9429629) 與[同一家商店](https://kodamasa.booth.pm/)的其他作品（花、樂器、唱片、入場券、數字棋、房間樣板，與水彩、色鉛筆的筆觸）。免費素材的條款禁止二次散布、當成自己的作品與給 AI 學習，試用版也寫明不能當素材使用，所以原作的圖、文字、版面都沒有收進本站，也沒有照著描；圖案是一筆一筆寫成座標、由程式上色的，版面是另外排的。
 

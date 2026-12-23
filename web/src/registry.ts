@@ -1582,6 +1582,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'mineral-garden',
+    name: '礦石培育',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'Hami／宝石の種（Crystal Garden）',
+      url: 'https://crystal-garden.thrivingreindeer8.chatgpt.site',
+    },
+  },
+  {
     id: 'magical-girl',
     name: '魔法少女設定',
     group: 'G9',
