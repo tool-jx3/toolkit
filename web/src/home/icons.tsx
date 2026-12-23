@@ -507,6 +507,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'scene-backdrop': MountainSnow,
   'footprint-trail': PawPrint,
   'item-card': Shield,
+  'collage-set': Layers2,
   'title-screen': Joystick,
   divination: Coins,
   'time-poll': CalendarClock,

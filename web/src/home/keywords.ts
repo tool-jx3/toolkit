@@ -238,6 +238,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '背景 風景 山 森林 城市 海 天空 夜景 夕陽 免費素材 ccfolia 背景圖 landscape 場景',
   'footprint-trail': '腳印 足跡 追蹤 腳步 鞋印 獸爪 蹄印 血腳印 拖行 雪地 沙地 地圖 線索',
   'item-card': '道具卡 裝備卡 法術卡 怪物卡 卡片 物品 武器 魔法 數值 列印 item card spell',
+  'collage-set':
+    '맵시트 맵세팅 地圖組 場景組 場景設定 房間 裝飾 拼貼 collage 美編 排版 黑白 和風 霓虹 賽博龐克 hud 哥德 蕾絲 深海 占星 團務卡 立繪框 角色框 判定 大成功 大失敗 切入 cutin 前景 背景 下雪 煙霧 素材 ココフォリア',
   'title-screen': '標題 開始畫面 主選單 存檔 讀檔 結局 end game over 遊戲 rpg galgame 黑畫面 片尾',
   divination: '擲筊 博杯 易經 卜卦 占卜 算命 廟 神明 符文 盧恩 rune 銅錢 籤 聖筊',
   'time-poll': '約時間 投票 時間調查 調整 日程 行程 喬時間 when2meet 調整さん 開團 跑團時間',
@@ -258,7 +260,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'number-fx':
     '數字 滾動 翻牌 倒數 計時 拉霸 老虎機 里程表 七段 點陣 san 值 hp 扣血 傷害 骰子結果 回合數 比分 好感度 進度條 正字 蠟燭 counter countdown flip clock odometer slot',
   'sakuga-fx':
-    '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
+    '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 火焰轉場 火焰漩渦 餘燼 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
   finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
   'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
   'magic-wand': '魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact',

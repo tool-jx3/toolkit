@@ -1,5 +1,6 @@
 import {
   DUOS,
+  isFlame,
   isLoop,
   isWipe,
   type Look,
@@ -204,7 +205,7 @@ export function LookTab({ focus: { id } }: { focus: Focus }) {
         </Button>
       </Section>
       <Section title="形狀" persistKey="sakuga-fx:shape">
-        <Dial id={id} name="rough" />
+        {(!wipe || isFlame(effect)) && <Dial id={id} name="rough" />}
         <Dial id={id} name="line" />
         <Dial id={id} name="glow" />
         <Dial id={id} name="angle" />

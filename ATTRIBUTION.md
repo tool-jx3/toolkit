@@ -345,6 +345,7 @@
 | `scene-backdrop` | 剪影背景 | （本站原創） | —（新收錄，沒有舊版） |
 | `footprint-trail` | 足跡 | （本站原創） | —（新收錄，沒有舊版） |
 | `item-card` | 道具與怪物卡 | [crobi/rpg-cards](https://github.com/crobi/rpg-cards)（程式 MIT、圖示 CC BY 3.0；只參考功能） | —（新收錄，沒有舊版） |
+| `collage-set` | 拼貼場景組 | （本站原創；內建圖片是大都會藝術博物館、克里夫蘭美術館、NASA 的公有領域收藏） | —（新收錄，沒有舊版） |
 | `title-screen` | 遊戲標題畫面 | （本站原創） | —（新收錄，沒有舊版） |
 | `divination` | 卜卦與擲筊 | （本站原創） | —（新收錄，沒有舊版） |
 | `time-poll` | 約團時段 | （本站原創） | —（新收錄，沒有舊版） |
@@ -595,6 +596,8 @@
 - `item-card`：[crobi/rpg-cards](https://github.com/crobi/rpg-cards)（程式 MIT、圖示 CC BY 3.0）。只參考功能：一種卡一個顏色、數值與可以打勾的格子、一頁印九張；程式、圖示、範例都沒有用，卡面自己畫。
 - `truth-puzzle`、`hole-letter`、`potion-puzzle`、`elevator-panel`、`maze-walk`、`jug-puzzle`、`ledger-prop`、`rule-notice`、`menu-prop`、`mail-prop`、`name-card`、`playing-cards`、`scene-backdrop`、`footprint-trail`、`title-screen`、`divination`、`time-poll`：本站自己的構想，沒有參考特定的原作；文字、圖案、謎題與範例都是本站做的。`divination` 的六十四卦次序與卦名是古籍，白話的意思與符文的說明是本站寫的。
 
+`collage-set`（拼貼場景組，2026-12-23，使用者貼了 [MooN](https://x.com/0PENtheMooN/status/2135689389368057946) 與 [0hae_design](https://x.com/0hae_design/status/2135555999691862221) 的 CCFOLIA 場景組，問能不能用網頁做出這一類的所有元素）：只參考「一套裡面有哪些東西、怎麼動」。兩位作者的圖片、版面、文字、劇本名稱都沒有使用；十二種風格的排版、框、小裝飾、文字與範例的團都是本站自己做的，雪山、城市、海、樹林等二十種景由程式畫出來。內建的去背物品與老照片來自大都會藝術博物館、克里夫蘭美術館的 Open Access（CC0 1.0）與 NASA（公有領域；不代表 NASA 為本站背書），逐張的名稱與作品頁在 [`web/src/tools/collage-set/art/SOURCES.md`](web/src/tools/collage-set/art/SOURCES.md)。
+
 `flat-avatar`（扁平風頭像，2026-12-23，使用者貼了一則貼文說「可以加入繪製像是這類型頭像的功能嗎」）：畫風參考 [구르미 的「아스트랄 파티풍 스타트 포인트」](https://x.com/cloudy_1126/status/2135300561276727649)（9 張圖，作者寫明可以自由使用、不可重新散布）——沒有線稿的色塊、大眼睛與直的橢圓瞳孔、網點漸層、貼紙白邊、圓框。原作的圖沒有收進本站，也沒有照著描；所有零件、範例的人物與配色都是本站自己畫的，程式用本站的共用元件寫。
 
 `cute-frame`（可愛相框，2026-12-23，使用者貼了一則素材的貼文）：題材與尺寸參考 [Kawaii Deco LAB 的「かわいい透過PNGフレーム素材」](https://photorom.booth.pm/items/9172675)（[介紹的貼文](https://x.com/st_photo_02/status/2135261805089865993)；付費的 20 張透明相框，可以商用、不可重新散布，加工過的也不行）。只看過公開的示範圖，沒有購買，圖沒有收進本站，也沒有照著描；圖案、邊線、角落、範本與配色都是本站自己畫的，由程式照尺寸排出來。
@@ -617,7 +620,7 @@
 
 `anime-fx`（動畫風特效，2026-12-23，使用者貼了一則素材配布的貼文說「看看可以加入哪裡」）：動作與畫風參考 [PaRa 的「アニメ風ハートエフェクト素材[Heart]」](https://hidfx.booth.pm/items/9319943)（[介紹的貼文](https://x.com/parafx_studio/status/2135313871007314368)；8 種白色愛心的連番 PNG，可以商用、不可重新散布，加工過的也不行）——平塗、左上角挖空的亮點、從中間挖空再斷成弧線的消失方式。原作的圖沒有收進本站，也沒有照著描；所有圖案與動作都是本站用程式畫的，另外多了四種動作、30 種圖案與自己打字。同一天使用者再貼了一則說「這個也很棒」，普普、軟煙、液體三類的動作與畫風參考 [NopiA 的「アニメ風手書きエフェクト素材集[ポップ]」](https://nopia31.booth.pm/items/8912675)（[介紹的貼文](https://x.com/__NopiA/status/2105251320173306364)；300 種手繪特效的連番 PNG，可以商用、不可重新散布，加工過的也不行）——雲朵色塊爆開後從裡面蝕空、十字閃光、一圈圈套色的弧線、平塗影子與光暈。同樣只看介紹影片，原作的圖沒有收進本站，也沒有照著描；17 種動作都是本站用程式算出來的。
 
-`sakuga-fx`（作畫特效，2026-12-23，使用者貼了一則[介紹的貼文](https://x.com/i/status/2135360959011237997)說「還有這個」）：[852wa（852話）的 koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0，著作權 2026 852wa；授權全文與 NOTICE 在 `web/src/tools/sakuga-fx/UPSTREAM_LICENSE`）。20 種特效與 6 種場面轉換的畫法、著色的算法、動作的組合、配色與演出的時間安排都參考這個原作，用 TypeScript 重新寫過、改成本站的結構（`web/src/core/sakugafx`），名稱與說明翻成繁體中文；介面、精靈圖、兩個場景的預覽與存檔是本站做的。原作者說明用它做出來的圖與影片不受這份授權限制，可以自由使用。原作的示範影片沒有收進本站。
+`sakuga-fx`（作畫特效，2026-12-23，使用者貼了一則[介紹的貼文](https://x.com/i/status/2135360959011237997)說「還有這個」）：[852wa（852話）的 koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0，著作權 2026 852wa；授權全文與 NOTICE 在 `web/src/tools/sakuga-fx/UPSTREAM_LICENSE`）。20 種特效與 6 種場面轉換的畫法、著色的算法、動作的組合、配色與演出的時間安排都參考這個原作，用 TypeScript 重新寫過、改成本站的結構（`web/src/core/sakugafx`），名稱與說明翻成繁體中文；介面、精靈圖、兩個場景的預覽與存檔是本站做的。原作者說明用它做出來的圖與影片不受這份授權限制，可以自由使用。原作的示範影片沒有收進本站。同一天加的 6 種手繪火焰轉場（火焰漩渦、火浪捲過、火焰噴射、爆炎吞沒、火光疾走、烈焰奔流）是本站自己設計、自己畫的：使用者貼了 [RTFX animation 的貼文](https://x.com/rtfxanimation/status/2135401224522674247)（付費商品 Magic Button 的火焰轉場），只參考「火淹過畫面、再燒出破洞退掉」的效果，沒有使用它的檔案、圖片或程式。
 
 《Limbus Company》相關的一批（2026-12-23，使用者問有什麼相關的工具可以加入，看過建議後說「都要」）。本站不是 Project Moon 的官方工具；沒有使用遊戲的圖片、標誌、字型、聲音與文字，也不附遊戲資料：
 
