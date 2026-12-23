@@ -1,6 +1,6 @@
 /**
  * 一頁的閱讀順序：找出欄的分界，把頁面切成一塊一塊（左欄、右欄、橫跨兩欄的標題），每塊的文字排成行。
- * 只看文字的位置，不碰 pdf.js 與畫面。判斷的方法與門檻參考原作（MIT，見 UPSTREAM_LICENSE）。
+ * 只看文字的位置，不碰 pdf.js 與畫面。判斷的方法與門檻參考原作（MIT，見 tools/pdf-reader/UPSTREAM_LICENSE）。
  */
 import type { Run, Sheet } from './runs';
 

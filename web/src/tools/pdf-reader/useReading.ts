@@ -1,9 +1,9 @@
 /** 目前的設定 → 每頁的版面、段落、頁面上的標示 */
 import { useDeferredValue, useMemo, useRef } from 'react';
-import { type PageLayout, type ReadOptions, readPage } from './columns';
+import { type PageLayout, type ReadOptions, readPage } from '@/core/pdf/reading/columns';
+import { buildParagraphs, type Paragraph, wholeText } from '@/core/pdf/reading/paragraphs';
+import type { Sheet } from '@/core/pdf/reading/runs';
 import { type Overlay, overlaysOf } from './overlay';
-import { buildParagraphs, type Paragraph, wholeText } from './paragraphs';
-import type { Sheet } from './runs';
 import { type Book, type Overrides, type Settings, useReader, useSettings } from './store';
 
 export interface Reading {

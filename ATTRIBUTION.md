@@ -101,6 +101,7 @@
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
+[CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
@@ -365,6 +366,7 @@
 | `divination` | 卜卦與擲筊 | （本站原創） | —（新收錄，沒有舊版） |
 | `time-poll` | 約團時段 | （本站原創） | —（新收錄，沒有舊版） |
 | `flat-avatar` | 扁平風頭像 | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（可自由使用、不可重新散布；只參考畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `scenario-desk` | 劇本主持台 | [CuEdit](https://usuitouge.booth.pm/items/9269233)（うすい；不可重新散布，只參考功能） | —（新收錄，沒有舊版） |
 | `book-shelf` | 跑團藏書 | [書島 BookIsle](https://book-isle.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `henshin` | 變身演出 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-gem` | 變身寶石 | （本站原創） | —（新收錄，沒有舊版） |
@@ -653,6 +655,8 @@
 `pose-doll`（人物姿勢參考，2026-12-23，使用者貼了一則 X 貼文）：功能參考 ギア 的「ポージングデータベース」（[介紹的貼文](https://x.com/giaaibusi/status/2135676901196972492)，未授權，原站要密碼才進得去，沒有進去看）：同一個姿勢有人偶、深度圖、OpenPose 骨架和線稿四種圖，可以拿去換 AI 角色的姿勢。人偶的模型、每一個姿勢、道具、四種圖的畫法、提示詞和介面都是本站自己寫的，沒有用到原作的圖或文字。OpenPose 的 18 個點與顏色照公開的格式。
 
 `motion-layers`（動態圖形編排，2026-12-23，使用者貼了一則貼文的連結）：[Alex 的貼文](https://x.com/alexpursue/status/2135405099866522061)介紹 15 個動畫開源庫，本站參考這些庫做得到的事（圖層、關鍵影格、變形、描線、流動的光），做成不用寫程式的工具；程式、圖形與範例都是本站自己做的，沒有收進它們的程式或素材。例外是播放 Lottie 檔的 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT），從 npm 打包，授權全文在 `assets/build/THIRD_PARTY_NOTICES.md`。各庫的授權與參考了什麼列在 [docs/refactor/specs/motion-layers.md](docs/refactor/specs/motion-layers.md) 第 0 節。
+
+`scenario-desk`（劇本主持台，2026-12-23，使用者貼了一則貼文的連結）：功能參考 [うすい 的「CuEdit」](https://usuitouge.booth.pm/items/9269233)（Windows 的桌面軟體，不可重新散布）——劇本分頁、流程圖、一按就送出的卡片、匯入 PDF 與 Word。只看商品頁與[介紹的貼文](https://x.com/us808/status/2135691893186928657)寫的功能，沒有安裝、沒有看它的程式；介面、範例劇本《末班纜車》與文字都是本站做的。編輯器用 [Tiptap](https://github.com/ueberdosis/tiptap) 與 [ProseMirror](https://github.com/ProseMirror)（MIT），從 npm 打包，授權全文在 `assets/build/THIRD_PARTY_NOTICES.md`。
 
 `flash-player`（Flash 播放與轉檔，2026-12-23，使用者貼了一則介紹 Ruffle 的[貼文](https://x.com/fishjar/status/2135558101139063048)）：播放 .swf 用 [ruffle-rs/ruffle](https://github.com/ruffle-rs/ruffle)（MIT 或 Apache-2.0，本站依 MIT 使用，授權全文在通知檔）的 npm 套件，原封不動打包，只在打開動畫之後才下載。時間控制、錄製、讀寫 SWF、取出素材與介面是本站自己寫的，SWF 的格式照 Adobe 公開的規格書。四個示範動畫由程式產生，沒有收錄任何別人的 Flash 作品。Flash 是 Adobe 的商標，本站與 Adobe、Ruffle 沒有關係。
 
