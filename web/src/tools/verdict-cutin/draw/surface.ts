@@ -58,8 +58,7 @@ const FIELDS: Record<SurfaceId, Field> = {
     return spread(fbm(u + w * 0.2, v, 12, 2, s + 4, 3), 2.2) * (0.55 + 0.45 * wave(v + w));
   },
   ripple: (u, v, s) => 0.75 * wave(v * 6 + fbm(u, v, 6, 3, s, 2) * 0.6) + 0.25 * fbm(u, v, 5, 5, s),
-  rays: (u, v, s) =>
-    spread(0.75 * fbm(u, v * 0.25, 48, 4, s, 2) + 0.25 * fbm(u, v, 9, 4, s + 2), 2.1),
+  rays: (u, v, s) => spread(0.75 * fbm(u, v, 48, 2, s, 2) + 0.25 * fbm(u, v, 9, 4, s + 2), 2.1),
   dots: (u, v, s) => {
     const n = 26;
     const x = u * n;

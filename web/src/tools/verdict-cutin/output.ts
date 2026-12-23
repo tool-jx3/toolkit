@@ -33,19 +33,37 @@ export async function buildSet(
   format: CutinFormat,
   p: ZipProgress,
 ): Promise<CutinFile[]> {
-  const out: CutinFile[] = [];
   const n = d.verdicts.length;
-  for (const [i, v] of d.verdicts.entries()) {
-    const title = v.title.trim() || `判定 ${i + 1}`;
-    out.push(
-      await fitCutin(clipSource(polishClip(cutinClip(d, v, bitmaps), d.polish)), {
-        title,
+  const out: CutinFile[] = [];
+  const part = d.verdicts.map(() => 0);
+  let next = 0;
+  let done = 0;
+  const tell = () => p.onProgress(part.reduce((a, b) => a + b, 0) / n, `做好 ${done}／${n} 種`);
+  const line = async () => {
+    while (next < n) {
+      const i = next++;
+      const v = d.verdicts[i]!;
+      out[i] = await fitCutin(clipSource(polishClip(cutinClip(d, v, bitmaps), d.polish)), {
+        title: v.title.trim() || `判定 ${i + 1}`,
         format,
         tries: triesFor(d),
         signal: p.signal,
-        onProgress: (r) => p.onProgress((i + Math.min(1, r)) / n, `第 ${i + 1}／${n} 種：${title}`),
-      }),
-    );
+        onProgress: (r) => {
+          part[i] = Math.min(0.99, r);
+          tell();
+        },
+      });
+      part[i] = 1;
+      done++;
+      tell();
+    }
+  };
+  /* 壓縮在 worker 裡做，同時做三種快很多；圖層都在同一次畫完就用掉，不會互相蓋到 */
+  try {
+    await Promise.all(Array.from({ length: Math.min(3, n) }, line));
+  } finally {
+    /* 有一種失敗就不要再開始下一種 */
+    next = n;
   }
   return out;
 }

@@ -186,7 +186,16 @@ export const verdict = (
   tone: ToneId,
   effects: EffectId[] = [],
   cue = '',
-): Verdict => ({ id: newId(), title, sub, arc, cue, tone, effects });
+): Verdict => ({
+  id: newId(),
+  title,
+  sub,
+  arc,
+  cue,
+  tone,
+  /* 和讀回來時一樣的順序，載入後才不會被當成改過 */
+  effects: EFFECTS.filter((e) => effects.includes(e)),
+});
 
 /** 一整套判定的字；cue 照 CCFOLIA 用的骰子（BCDice）繁中版顯示的結果，2026-12-24 查 */
 export const SETS = {

@@ -10,6 +10,7 @@ import { type PictureClip, PictureMotionExport } from '@/ui/PictureMotion';
 import type { Playback } from '@/ui/usePlayback';
 import { useZipJob, type ZipProgress, type ZipResult } from '@/ui/useZipJob';
 import type { Bitmaps } from './draw/base';
+import { restOf } from './draw/clip';
 import { lettersOf } from './draw/letters';
 import { assets, type CutinDoc, cueOf, imageIds, SIZE_IDS, TRIGGERS, tool } from './model';
 import { roomZip, setZip } from './output';
@@ -50,12 +51,18 @@ export function OutputTab({ clip, playback }: { clip: PictureClip; playback: Pla
   const word = tool.use((d) => d.verdicts[d.current]?.title.trim() ?? '');
   const cue = tool.use((d) => cueOf(d.verdicts[d.current] ?? d.verdicts[0]!, d.trigger));
   const zip = useZipJob();
-  const run = (id: string, job: Job) =>
-    void zip.run(id, async (p) => {
+  const run = async (id: string, job: Job) => {
+    const d = tool.now();
+    /* 打包時預覽先停在成品，兩邊一起畫會慢很多 */
+    const { playing } = playback;
+    playback.pause();
+    playback.onTimeChange(restOf(d));
+    await zip.run(id, async (p) => {
       p.onProgress(0, '準備圖片與字型');
-      const d = tool.now();
       return job(d, await prepare(d), format, p);
     });
+    if (playing) playback.play();
+  };
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {zip.notice}
@@ -86,7 +93,7 @@ export function OutputTab({ clip, playback }: { clip: PictureClip; playback: Pla
           disabled={zip.busy}
           loading={zip.id === 'set'}
           data-testid="verdict-set"
-          onClick={() => run('set', setZip)}
+          onClick={() => void run('set', setZip)}
         >
           {count} 種判定一次下載（ZIP）
         </Button>
@@ -104,7 +111,7 @@ export function OutputTab({ clip, playback }: { clip: PictureClip; playback: Pla
           disabled={zip.busy}
           loading={zip.id === 'room'}
           data-testid="verdict-room"
-          onClick={() => run('room', roomZip)}
+          onClick={() => void run('room', roomZip)}
         >
           下載房間 ZIP（只加切入）
         </Button>

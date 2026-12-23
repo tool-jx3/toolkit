@@ -818,6 +818,8 @@
 
 `typing-pet`（打字桌寵，2026-12-23，使用者貼了一則 Typing Pet 衍生角色包的貼文）：做出來的圖給 [Typing Pet](https://github.com/swoonqx/TypingPet)（swoonqx，免費的桌面小程式，沒有標示授權）用。圖的大小、張數、觸發的按鍵照它的說明文件與更新紀錄；沒有下載、拆開它的程式，也沒有用它的圖。貼文裡的衍生角色包沒有下載，本站也不內建任何既有作品的角色。人物沿用 Q 版貼圖的零件，小動物、桌子、鍵盤、手、特效、反應範本都是本站自己畫的。OBS 版接收按鍵的方式照 [input-overlay](https://github.com/univrsal/input-overlay)（univrsal，GPL-2.0）公開的 WebSocket 訊息格式，由本站自己寫，沒有用它的程式。
 
+`verdict-cutin`（劇本判定 cut-in，2026-12-24，使用者貼了 [W_Without_W 免費配布的判定 cut-in](https://x.com/i/status/2135757419913547794)）：只參考「先在一角的光裡報出劇本名，再整個亮起來、把結果大字打在前面」的演出與構圖。貼文沒有給改作的授權，所以圖、劇本名、文字、星球的花紋都沒有收進本站，也沒有照著描；19 種形狀、花紋、特效、範本與範例文字都是本站自己寫的。
+
 從 X 上找到的一批（2026-12-23，使用者看過清單後說「都做」）：`quote-wall`、`panel-reveal`、`house-listing`、`number-crest`、`sort-reveal`、`pc-roster`、`magic-school`、`holo-card`、`spell-book` 的靈感來源都沒有寫授權條款，只看貼文與網頁上看得到的功能，沒有讀它們的程式；程式、畫法、介面文字、範例（人名、學院、題目、地名、咒文）都是本站自己寫的，沒有收進任何原作的圖。同一批併進現有工具的五項也一樣：`variant-manager` 的同位置裁切參考 [みそシル／ぴたっとクロップ](https://misosiru714.github.io/pitatto-crop/) 的功能；`id-ticket` 的架空條碼、`char-cutin` 的雷裂與撕破、`magic-gem` 的抽選與頭像、`stream-pack` 的魔法少女樣子只參考貼文裡看得到的想法（貼文的網址在各工具的規格）。
 
 第二次搜尋找到的一批（2026-12-23，使用者看過清單後說「都做」）：
