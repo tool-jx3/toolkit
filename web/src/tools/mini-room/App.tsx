@@ -22,6 +22,7 @@ import {
   assetIds,
   assets,
   CUTS,
+  firstDoc,
   type Item,
   initialDoc,
   MAX_ITEMS,
@@ -54,7 +55,10 @@ const TEMPLATES: TemplateItem<Sample>[] = SAMPLES.map((s) => ({
 }));
 const workOf = (d: Pick<RoomDoc, 'items'>) =>
   JSON.stringify(d.items.map((i) => [i.kind, i.x, i.z, i.turn, i.size, i.color]));
-const SAMPLE_WORK = new Set(SAMPLES.map((s) => workOf(sampleDoc(s))));
+const SAMPLE_WORK = new Set([
+  ...SAMPLES.map((s) => workOf(sampleDoc(s))),
+  workOf(tool.normalize(firstDoc())),
+]);
 /** 自己擺過東西（剛套用的範本不算，連著看幾個範本不用一直確認） */
 const ownWork = (d: RoomDoc): boolean => d.items.length > 0 && !SAMPLE_WORK.has(workOf(d));
 

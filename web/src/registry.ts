@@ -1926,6 +1926,16 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://github.com/johnpolacek/three-isometric-cutaway',
     },
   },
+  {
+    id: 'voxel-walker',
+    name: '會轉身的像素小人',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'sprite-stack-animation。',
+      url: 'https://github.com/loktar00/sprite-stack-animation',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

@@ -119,6 +119,38 @@ export const initialDoc = (): RoomDoc => ({
   mapGridColor: '#1f2937',
 });
 
+/** 第一次打開時擺的幾樣東西：[東西、左右、前後（公尺）、方向、顏色] */
+const FIRST: readonly [PieceKind, number, number, number, string, number?][] = [
+  ['rug', 0, 0.3, 0, '#7f2d2a'],
+  ['table', 0, 0.3, 0, '#8a5a36'],
+  ['chair', 0, -0.45, 0, '#8a5a36'],
+  ['chair', 0, 1.05, 180, '#8a5a36'],
+  ['tea', 0, 0.3, 0, '#5f8f86', 76],
+  ['bookshelf', -1.9, -2.3, 0, '#5b3a24'],
+  ['curtainWindow', 0.7, -2.5, 0, '#a4453f', 50],
+  ['floorLamp', 2.5, -2, 0, '#f3dfb4'],
+  ['armchair', 2.1, -1, -60, '#8c3b35'],
+  ['plant', -2.5, -1.2, 0, '#4f8a45'],
+  ['door', -3, 0.9, 0, '#8a5a36'],
+];
+export const firstDoc = (): RoomDoc => {
+  const d = initialDoc();
+  return {
+    ...d,
+    items: FIRST.map(([kind, x, z, turn, color, raise = 0], i) => ({
+      id: `f${i}`,
+      kind,
+      x: x / d.w + 0.5,
+      z: z / d.d + 0.5,
+      raise,
+      turn: (turn + 360) % 360,
+      size: 100,
+      color,
+      image: null,
+    })),
+  };
+};
+
 const spot = (v: unknown) => Math.round(asNumber(v, 0.5, 0, 1) * 10000) / 10000;
 
 export function normalizeDoc(raw: unknown): RoomDoc {
@@ -183,7 +215,7 @@ export function normalizeDoc(raw: unknown): RoomDoc {
 
 export const tool = createDocTool<RoomDoc>({
   id: TOOL_ID,
-  initial: initialDoc,
+  initial: firstDoc,
   normalize: normalizeDoc,
 });
 export const assets = createAssetStore(TOOL_ID);
