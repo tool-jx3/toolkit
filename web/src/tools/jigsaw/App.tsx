@@ -120,6 +120,7 @@ function PictureTab() {
           ]}
         />
         <ImageDrop
+          library="photo"
           label="拖放或貼上圖片"
           hint={`長邊超過 ${IMAGE_MAX} px 會縮小。`}
           onFiles={(f) => pageImageSaves().track(add(f))}

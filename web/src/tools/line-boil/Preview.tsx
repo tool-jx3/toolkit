@@ -415,6 +415,7 @@ function EmptyPreview() {
         {status === 'missing' ? S.image.missing : S.image.empty}
       </p>
       <ImageDrop
+        library="item"
         accept="image/*"
         paste="off"
         label={S.image.drop}

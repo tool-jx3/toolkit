@@ -885,6 +885,7 @@ export function ElementsSection({ target }: { target: 'sf' | 'id' }) {
       }
     >
       <FileDrop
+        library="item"
         aria-label={S.elementsDrop}
         accept="image/*"
         paste="focus"

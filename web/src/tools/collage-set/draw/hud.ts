@@ -1,6 +1,7 @@
 /** 散落在畫面上的小裝飾（大括號、準星、儀表、和風紋樣…）；t 是一輪的進度，有些會動 */
+
+import { rng } from '@/core/artlib/photo/plate';
 import type { Hud } from '../model';
-import { rng } from '../photo/plate';
 import { type Ctx, rgba } from './base';
 
 export interface HudSpec {

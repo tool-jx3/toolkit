@@ -353,6 +353,7 @@ export function ImagesSection() {
       description={images.length ? undefined : S.imagesEmpty}
     >
       <FileDrop
+        library="item"
         aria-label={S.imagesDrop}
         accept="image/*"
         multiple
@@ -584,6 +585,7 @@ export function BackgroundSection() {
             </div>
           ) : null}
           <FileDrop
+            library="photo"
             aria-label={S.bgDrop}
             accept="image/*"
             paste="off"
