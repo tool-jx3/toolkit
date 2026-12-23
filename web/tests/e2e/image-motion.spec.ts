@@ -197,6 +197,7 @@ test('匯出 APNG、WebP、GIF、PNG：會動、播幾次照設定', async ({ pa
   expect((await save(page, 'GIF')).subarray(0, 6).toString()).toBe('GIF89a');
   const png = await save(page, 'PNG');
   expect(png.indexOf('acTL')).toBe(-1);
+  expect((await save(page, '連番 PNG')).subarray(0, 2).toString()).toBe('PK');
 
   await tab(page, '圖片');
   await radio(page, '只播一次');
