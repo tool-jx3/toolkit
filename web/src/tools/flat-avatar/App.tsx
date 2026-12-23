@@ -34,7 +34,15 @@ import {
 import * as P from './parts';
 import { PALETTES, SAMPLES } from './presets';
 import * as L from './strings';
-import { drawPart, drawSticker, drawWhole, THUMB, type ViewId } from './thumbs';
+import {
+  drawPart,
+  drawSticker,
+  drawWhole,
+  THUMB,
+  type ThumbLook,
+  thumbKey,
+  type ViewId,
+} from './thumbs';
 
 const { S } = L;
 const F = createDocFields(tool);
@@ -55,7 +63,8 @@ function Part<K extends keyof P.Look>({
   names: Record<P.Look[K] & string, string>;
   view: ViewId;
 }) {
-  const a = useDeferredValue(tool.use((d) => d.now));
+  const key = useDeferredValue(tool.use((d) => thumbKey(d.now, k)));
+  const a = useMemo(() => JSON.parse(key) as ThumbLook, [key]);
   const value = tool.use((d) => d.now.look[k]) as P.Look[K] & string;
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D, v: P.Look[K] & string) =>

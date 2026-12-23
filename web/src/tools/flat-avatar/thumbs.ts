@@ -20,9 +20,22 @@ export const VIEW = {
 } as const satisfies Record<string, Partial<Frame>>;
 export type ViewId = keyof typeof VIEW;
 
+/** 縮圖用到的部分 */
+export type ThumbLook = Pick<Avatar, 'look' | 'colors'> & { eyeSize: number };
+/**
+ * 某一種零件的選單要用的資料，寫成字串：不管那一種零件自己選了什麼、也不管構圖與貼圖，
+ * 這樣選了一個零件之後，沒受影響的選單不用整排重畫。背後的翅膀只在它自己的選單畫，不然每一格都是翅膀。
+ */
+export const thumbKey = (a: Avatar, k: keyof Look): string =>
+  JSON.stringify({
+    look: { ...a.look, behind: 'none', [k]: undefined },
+    colors: a.colors,
+    eyeSize: a.frame.eyeSize,
+  } satisfies { [K in keyof ThumbLook]: unknown });
+
 export function drawPart(
   ctx: CanvasRenderingContext2D,
-  a: Avatar,
+  a: ThumbLook,
   view: ViewId,
   over: Partial<Look>,
 ): void {
@@ -34,9 +47,10 @@ export function drawPart(
     ctx,
     avatarPicture(
       {
-        ...a,
+        name: '',
+        colors: a.colors,
         look: { ...a.look, ...bare, ...over },
-        frame: makeFrame({ ...VIEW[view], eyeSize: a.frame.eyeSize }),
+        frame: makeFrame({ ...VIEW[view], eyeSize: a.eyeSize }),
         hand: makeHand(),
         stickers: [],
       },
