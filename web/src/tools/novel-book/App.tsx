@@ -11,7 +11,7 @@ import { ImagesTab } from './ImagesTab';
 import { importFiles } from './importFiles';
 import { LayoutTab } from './LayoutTab';
 import { ManuscriptTab, TEXT_ACCEPT } from './ManuscriptTab';
-import { assets, imageIds, tool, useBookView } from './model';
+import { assets, type BookDoc, imageIds, tool, useBookView } from './model';
 import { PartsTab } from './PartsTab';
 import { Preview } from './Preview';
 import { S } from './strings';
@@ -97,6 +97,12 @@ export function App() {
   const areas = useRef(new Map<string, HighlightTextAreaHandle>());
   const narrow = useMediaQuery('(max-width: 1023px)');
   useAssetCleanup(tool, assets, imageIds);
+  /** 換成另一本：從第一頁、第一章看起 */
+  const start = (d: BookDoc) => {
+    setAt(0);
+    setSpot(null);
+    setOpened(new Set(d.chapters.slice(0, 1).map((c) => c.id)));
+  };
   const page = Math.max(0, Math.min(at, book.pages.length - 1));
 
   const setPage = useCallback((n: number) => {
@@ -183,19 +189,12 @@ export function App() {
         usage={S.usage}
         shortcuts={shortcuts}
         settingsResize={narrow ? undefined : RESIZE}
-        {...FILES}
-        onReset={() => {
-          setAt(0);
-          setSpot(null);
-          setOpened(
-            new Set(
-              tool
-                .now()
-                .chapters.slice(0, 1)
-                .map((c) => c.id),
-            ),
-          );
+        getFiles={FILES.getFiles}
+        beforeLoad={async (next, files) => {
+          await FILES.beforeLoad(next, files);
+          start(next);
         }}
+        onReset={() => start(tool.now())}
         settings={
           <Settings tab={tab} setTab={setTab} opened={opened} setOpened={setOpened} areas={areas} />
         }

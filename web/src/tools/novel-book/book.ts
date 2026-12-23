@@ -234,6 +234,17 @@ function layoutToc(d: BookDoc, geo: Geometry, env: Env, size: number): TocPage[]
   return pages;
 }
 
+/** 每一串空行少一行；整章只有空行隔開的段落就變成緊接著 */
+function tightBlocks(list: readonly Block[]): Block[] {
+  let before = false;
+  return list.filter((b) => {
+    const empty = b.kind === 'text' && !b.units.length;
+    const drop = empty && !before;
+    before = empty;
+    return !drop;
+  });
+}
+
 /* ---------- 整本 ---------- */
 
 export function buildBook(d: BookDoc, env: Env, cacheKey = ''): Book {
@@ -309,7 +320,7 @@ export function buildBook(d: BookDoc, env: Env, cacheKey = ''): Book {
     book.chars[index] = hit.parsed.count;
     const title = d.chapter.showTitle ? ch.title.trim() : '';
     const titleLines = title ? layoutTitle(title, d, fo, po) : [];
-    const blocks = [...hit.parsed.blocks];
+    const blocks = d.text.tight ? tightBlocks(hit.parsed.blocks) : [...hit.parsed.blocks];
     /* 章尾的空行不排，不然會多出一頁空白 */
     while (blocks.length) {
       const b = blocks[blocks.length - 1];

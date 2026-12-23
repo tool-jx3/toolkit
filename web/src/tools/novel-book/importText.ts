@@ -108,6 +108,7 @@ export function fromBiblio(v: unknown): BookDoc {
   d.text.size = Math.round(num(r.font, 14, 8, 26) * 0.75 * 4) / 4;
   d.text.leading = num(r.line, 1.9, 1.2, 3);
   d.text.indent = r.indent === false ? 0 : 1;
+  d.text.tight = false;
   d.text.punct = 'jp';
   d.text.bareRuby = true;
   d.text.font = { source: 'google', family: 'Noto Serif JP', weight: 400 };

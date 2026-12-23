@@ -112,7 +112,7 @@ function PageView({
   const spotRect = spot?.page === index ? lineRect(book, index, spot.column, spot.line) : null;
   const spine =
     shadow && page?.side
-      ? `linear-gradient(to ${page.side === 'left' ? 'left' : 'right'}, rgb(0 0 0 / .22), rgb(0 0 0 / .06) 5%, transparent 14%)`
+      ? `linear-gradient(to ${page.side === 'left' ? 'left' : 'right'}, rgb(0 0 0 / .18), rgb(0 0 0 / .05) 4%, transparent 11%)`
       : undefined;
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: 雙擊是捷徑；鍵盤用原稿的「看游標在哪一頁」與檢查清單
@@ -182,6 +182,7 @@ function Rows({
   current,
   children,
   viewport,
+  onSeen,
 }: {
   rows: number;
   height: number;
@@ -189,6 +190,8 @@ function Rows({
   current: number;
   children: (row: number) => ReactNode;
   viewport: React.RefObject<HTMLDivElement | null>;
+  /** 自己捲到別的列（目前的頁跟著換） */
+  onSeen?: (row: number) => void;
 }) {
   const v = useVirtualRows({
     count: rows,
@@ -200,9 +203,26 @@ function Rows({
   });
   const jump = useRef(v.scrollToIndex);
   jump.current = v.scrollToIndex;
+  const seen = useRef({ row: -1, onSeen });
+  seen.current.onSeen = onSeen;
+  const follow = !!onSeen;
   useEffect(() => {
     const el = viewport.current;
-    if (!el) return;
+    if (!el || !follow) return;
+    const onScroll = () => {
+      const row = Math.floor((el.scrollTop + el.clientHeight / 2 - PAD) / height);
+      const next = Math.max(0, Math.min(rows - 1, row));
+      if (next === seen.current.row) return;
+      seen.current.row = next;
+      seen.current.onSeen?.(next);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [viewport, follow, height, rows]);
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el || seen.current.row === current) return;
+    seen.current.row = current;
     const top = PAD + current * height;
     if (top < el.scrollTop - 1 || top + height > el.scrollTop + el.clientHeight + 1) {
       if (height < el.clientHeight) jump.current(current);
@@ -320,7 +340,13 @@ export function Preview() {
       );
     else if (mode === 'scroll')
       content = (
-        <Rows rows={count} height={geo.h * scale + PAD} current={page} viewport={viewport}>
+        <Rows
+          rows={count}
+          height={geo.h * scale + PAD}
+          current={page}
+          viewport={viewport}
+          onSeen={setPage}
+        >
           {(i) => view(i)}
         </Rows>
       );
@@ -404,7 +430,7 @@ export function Preview() {
       {book.error ? <Notice tone="danger">{book.error}</Notice> : null}
       <div
         ref={viewport}
-        className="relative h-[min(76vh,56rem)] min-w-0 overflow-auto rounded-lg border border-border bg-surface-2 max-lg:h-[62vh]"
+        className="relative h-[clamp(20rem,calc(100dvh-16rem),64rem)] min-w-0 overflow-auto rounded-lg border border-border bg-surface-2 max-lg:h-[62dvh]"
         data-testid="book-view"
       >
         {content ?? (

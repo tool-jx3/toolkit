@@ -240,6 +240,14 @@ export function LayoutTab() {
             }}
           />
         </Show>
+        <F.Switch
+          label="段落間空的那一行不印"
+          hint="網路上的稿子常常一段隔一行。空兩行以上的地方還是會空。"
+          get={(d) => d.text.tight}
+          set={(d, x) => {
+            d.text.tight = x;
+          }}
+        />
         <F.Seg
           label="標點的位置"
           hint="台灣的書放在格子正中間，日文的書靠右上。"

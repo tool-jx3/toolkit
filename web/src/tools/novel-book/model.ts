@@ -98,6 +98,8 @@ export interface BookDoc {
     leading: number;
     /** 段落開頭空幾個字 */
     indent: number;
+    /** 段落之間隔的那一個空行不印（網路上貼來的稿子常見；隔兩行以上的留著，少一行） */
+    tight: boolean;
     /** 「開頭的段落也空 */
     indentTalk: boolean;
     /** 標點：台灣（置中）、日文（靠右上） */
@@ -198,6 +200,7 @@ export const initial = (): BookDoc => ({
     size: 10.5,
     leading: 1.8,
     indent: 2,
+    tight: true,
     indentTalk: true,
     punct: 'tw',
     hang: false,
@@ -340,6 +343,7 @@ export function normalize(raw: unknown): BookDoc {
       size: asNumber(text.size, d.text.size, 6, 20),
       leading: asNumber(text.leading, d.text.leading, 1.2, 3),
       indent: asInt(text.indent, d.text.indent, 0, 4),
+      tight: asBool(text.tight, true),
       indentTalk: asBool(text.indentTalk, true),
       punct: asOneOf(text.punct, ['tw', 'jp'] as const, 'tw'),
       hang: asBool(text.hang, false),
@@ -523,8 +527,10 @@ export interface BookView {
   shadow: boolean;
   marks: boolean;
 }
+/** 手機上兩頁並排太小，第一次開是單頁 */
+const phone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 639px)').matches;
 export const useBookView = createPreviewStore<BookView>(TOOL_ID, {
-  mode: 'spread',
+  mode: phone() ? 'page' : 'spread',
   zoom: 0,
   shadow: true,
   marks: false,

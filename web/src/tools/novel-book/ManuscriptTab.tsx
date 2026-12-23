@@ -135,7 +135,11 @@ export function ManuscriptTab({
     if (!c) return;
     if (
       c.body.trim() &&
-      !(await confirm({ title: `刪掉「${c.title.trim() || '這一章'}」？`, danger: true }))
+      !(await confirm({
+        title: `刪掉「${c.title.trim() || '這一章'}」？`,
+        confirmLabel: '刪除',
+        danger: true,
+      }))
     )
       return;
     tool.edit((d) => {

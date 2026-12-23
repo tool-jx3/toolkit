@@ -1,18 +1,5 @@
 /** 原稿的一章：章名、內文、加記號的按鈕 */
-import {
-  Bold,
-  BookOpen,
-  ChevronDown,
-  FlipHorizontal2,
-  GripVertical,
-  type LucideIcon,
-  Move,
-  PanelTopOpen,
-  RectangleHorizontal,
-  SeparatorHorizontal,
-  Trash2,
-  Type,
-} from 'lucide-react';
+import { BookOpen, ChevronDown, GripVertical, SeparatorHorizontal, Trash2 } from 'lucide-react';
 import { type ReactNode, type Ref, useMemo, useRef } from 'react';
 import { cn, IconButton, MenuButton, TextInput } from '@/ui';
 import {
@@ -45,6 +32,13 @@ const RUBY: Wrap = {
 const DOTS: Wrap = { label: '著重號', before: '《《', after: '》》' };
 const SIZES = [0.7, 0.85, 1.3, 1.6, 2].map((n) => pair(`${n} 倍`, '大小', `=${n}`));
 const SHIFTS = (['上', '下', '左', '右'] as const).map((d) => pair(`往${d}`, '偏移', `=${d},0.3`));
+
+const EFFECTS = [
+  { wrap: pair('粗體', '粗體') },
+  { wrap: pair('塗黑', '塗黑'), description: '印成黑塊，PDF 裡也找不到原本的字' },
+  { wrap: pair('反白', '反白'), description: '黑底白字' },
+  { wrap: pair('鏡像', '鏡像'), description: '左右翻過來' },
+];
 
 /** 原稿上色：記號用主色，字照舊 */
 function paint(body: string): HighlightLine[] {
@@ -103,6 +97,8 @@ export function ChapterCard({
       const c = d.chapters.find((x) => x.id === chapter.id);
       if (c) Object.assign(c, patch);
     });
+  /* 從選單按的：等選單關好、焦點還完再改，不然選好的地方會被還焦點蓋掉 */
+  const later = (w: Wrap) => setTimeout(() => wrap(w), 30);
   const wrap = (w: Wrap) => {
     const t = inner.current?.textarea;
     if (!t) return;
@@ -123,9 +119,6 @@ export function ChapterCard({
     const tail = t.value[at] !== '\n' ? '\n' : '';
     inner.current?.insertText(`${head}${text}${tail}`, at, at);
   };
-  const tool1 = (w: Wrap, Icon: LucideIcon) => (
-    <IconButton size="sm" label={w.label} icon={<Icon />} onClick={() => wrap(w)} />
-  );
   return (
     <div className="flex min-w-0 flex-col gap-2" data-testid="chapter">
       <div className="flex min-w-0 items-center gap-1">
@@ -170,31 +163,38 @@ export function ChapterCard({
                 {
                   label: '注音、讀音',
                   description: '｜漢字《讀音》，字的旁邊',
-                  onSelect: () => wrap(RUBY),
+                  onSelect: () => later(RUBY),
                 },
                 {
                   label: '著重號',
                   description: '《《這樣》》，每個字旁邊一點',
-                  onSelect: () => wrap(DOTS),
+                  onSelect: () => later(DOTS),
                 },
               ]}
             />
             <MenuButton
               size="sm"
               label="大小"
-              icon={<Type />}
-              items={SIZES.map((w) => ({ label: w.label, onSelect: () => wrap(w) }))}
+              items={SIZES.map((w) => ({ label: w.label, onSelect: () => later(w) }))}
             />
             <MenuButton
               size="sm"
               label="偏移"
-              icon={<Move />}
-              items={SHIFTS.map((w) => ({ label: w.label, onSelect: () => wrap(w) }))}
+              items={SHIFTS.map((w, i) => ({
+                label: w.label,
+                description: i ? undefined : '越後面的字偏得越遠',
+                onSelect: () => later(w),
+              }))}
             />
-            {tool1(pair('粗體', '粗體'), Bold)}
-            {tool1(pair('鏡像（左右翻過來）', '鏡像'), FlipHorizontal2)}
-            {tool1(pair('塗黑', '塗黑'), RectangleHorizontal)}
-            {tool1(pair('反白', '反白'), PanelTopOpen)}
+            <MenuButton
+              size="sm"
+              label="效果"
+              items={EFFECTS.map(({ wrap: w, description }) => ({
+                label: w.label,
+                description,
+                onSelect: () => later(w),
+              }))}
+            />
             <IconButton
               size="sm"
               label="換頁"
@@ -214,7 +214,7 @@ export function ChapterCard({
               if (typeof area === 'function') area(h);
             }}
             aria-label={`「${name}」的內文`}
-            placeholder="貼上內文。空一行就是空一行。"
+            placeholder="貼上內文"
             className="h-72 min-h-32 w-full resize-y rounded-md border border-border bg-surface focus-within:border-accent"
             textClassName="p-3 text-[15px] leading-[1.8]"
             spellCheck={false}

@@ -238,6 +238,8 @@ const RUBY = /《《([^《》\n]+)》》|[｜|]([^｜|《》\n]+)《([^《》\n]
 const RUBY_BARE =
   /《《([^《》\n]+)》》|(?:[｜|]([^｜|《》\n]+)|([\u4e00-\u9fff々〆ヵヶ]+))《([^《》\n]+)》/g;
 
+const SYLLABLE = /˙?(?:[ㄅ-ㄙ][ㄧㄨㄩ]?[ㄚ-ㄦ]?|[ㄧㄨㄩ][ㄚ-ㄦ]?|[ㄚ-ㄦ])[ˊˇˋ]?/g;
+
 function pushRuby(
   out: Unit[],
   base: string,
@@ -258,6 +260,14 @@ function pushRuby(
     return;
   }
   const one = parts.join('');
+  /* 注音符號沒有用空白隔開：照音節切得剛好一字一個時，各自排在字旁邊 */
+  const syllables = units.length > 1 ? one.match(SYLLABLE) : null;
+  if (syllables?.length === units.length && syllables.join('') === one) {
+    units.forEach((u, i) => {
+      u.ruby = { text: syllables[i], bopomofo: true, count: 1 };
+    });
+    return;
+  }
   units[0].ruby = {
     text: one,
     bopomofo: units.length === 1 && BOPOMOFO.test(one),

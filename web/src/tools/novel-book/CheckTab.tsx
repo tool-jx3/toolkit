@@ -124,7 +124,6 @@ export function CheckTab() {
                 const i = rows.start + k;
                 return (
                   <button
-                    // biome-ignore lint/suspicious/noArrayIndexKey: 順序就是身分
                     key={i}
                     type="button"
                     aria-current={i === now || undefined}
