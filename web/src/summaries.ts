@@ -105,6 +105,8 @@ export const SUMMARIES: Readonly<Record<string, string>> = {
     '在場景圖上畫出可以點的熱點，每個熱點藏著一則線索（文字、圖片、檢定提示），可以設成先找到別的線索才出現或隱藏；PL 點一點就翻出線索卡，匯出能玩的互動 HTML、分享連結與 KP 用的總覽 PNG。',
   'video-anim':
     '把影片的一段剪成循環播放的 APNG、WebP 或 GIF：選起點與終點、框出要的範圍、調整每秒格數、尺寸與播放速度，全部在瀏覽器裡轉換。',
+  'flash-player':
+    '打開以前的 Flash 動畫與小遊戲（.swf）直接播放，錄下一段做成透明動圖或影片給 CCFOLIA 用，也能取出裡面的圖片和聲音。檔案不會上傳。',
   'gif-combiner':
     '把好幾張 GIF 動圖排進同一張畫布，各自照原本的速度循環：拖曳排版、拉角落改大小，或依格數一鍵排成格線，再合成一張 GIF（也能存成 APNG、WebP）。',
   'music-frame':
