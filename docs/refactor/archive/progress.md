@@ -345,3 +345,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | pdf-reader、共用層（pdf） | 新工具「PDF 分欄閱讀器」（使用者 2026-12-23 要求；參考 shiki365/pdf-column-reader，MIT）；`core/pdf` 的 `PdfClient` 加 `text()`，`open()` 多回傳 `copyAllowed` | ✅ |
 | flat-avatar | 新工具：扁平風頭像（使用者 2026-12-23 貼了一則貼文，要能畫那一類的頭像）；G3，選零件組成圓框的大頭貼 | ✅ |
 | flat-avatar | 加約 190 種零件（使用者 2026-12-23「可以話更多零件嗎」）：每一類都加，多了耳環、背後（翅膀、尾巴、光芒）；範例 12 → 20 | ✅ |
+| book-shelf、共用層（core/barcode） | 新工具「跑團藏書」（使用者 2026-12-23 指定書島 BookIsle）：查有沒有買過、ISBN 查書名、掃條碼、整套與試算表、缺集、想買、借出、分享書單、書架圖；Google Drive 同步、頁內館藏、書名搜尋不做（規格第 1 節） | ✅ |

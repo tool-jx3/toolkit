@@ -1485,6 +1485,14 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://x.com/cloudy_1126/status/2135300561276727649',
     },
   },
+
+  {
+    id: 'book-shelf',
+    name: '跑團藏書',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: '書島 BookIsle', url: 'https://book-isle.com/' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
