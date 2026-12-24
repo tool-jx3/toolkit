@@ -1913,6 +1913,13 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'focus-zoom',
+    name: '集中線放大動畫',
+    group: 'G2',
+    status: 'live',
+    inspiration: { name: '集中線ズームメーカー', url: 'https://asonde.me/zoom/' },
+  },
+  {
     id: 'cinemagraph',
     name: '局部動態圖',
     group: 'G2',
