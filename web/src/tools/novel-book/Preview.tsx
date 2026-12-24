@@ -11,12 +11,14 @@ import {
   useState,
 } from 'react';
 import { cn, IconButton, Notice, Segmented, Select, Slider, Toggle } from '@/ui';
+import { SamplePicture } from '@/ui/SampleCover';
 import { useScrollFocus } from '@/ui/useScrollFocus';
 import { useVirtualRows } from '@/ui/useVirtualRows';
 import { type Book, drawPage, lineRect, type Mark, type Spread, spreads } from './book';
 import { MARK_LABEL } from './check';
 import { pageCanvas } from './draw';
 import { useBookView, type ViewMode } from './model';
+import samplePicture from './sample.webp';
 import { useBookCtx } from './useBook';
 
 const MODES: readonly { value: ViewMode; label: string }[] = [
@@ -434,7 +436,12 @@ export function Preview() {
         data-testid="book-view"
       >
         {content ?? (
-          <div className="flex h-full flex-col items-center justify-center gap-1 px-6 text-center">
+          <div className="flex h-full flex-col items-center justify-center gap-1 p-6 text-center">
+            <SamplePicture
+              src={samplePicture}
+              alt="排好的直書小說，左右兩頁"
+              className="mb-3 max-h-[70%] flex-initial shadow-2"
+            />
             <strong>還沒有內容</strong>
             <p className="m-0 max-w-sm text-muted text-sm">
               在「原稿」貼上小說，或把 TXT 檔拖進來。想先看看樣子，按「放進範例」。

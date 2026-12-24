@@ -41,6 +41,7 @@ import {
   useStageView,
   useWebpSupport,
 } from '@/ui';
+import { SampleCover } from '@/ui/SampleCover';
 import type { Shot } from './camera';
 import { digitalFrameAt } from './digital';
 import { type DigitalCamera, openDigitalCamera } from './digitalClient';
@@ -87,6 +88,8 @@ import {
   zoomViewAt,
 } from './model';
 import { type Master, placePhoto, VhsRenderer } from './render';
+import { isFresh, loadSample } from './sample';
+import samplePicture from './sample.webp';
 import {
   assets,
   COMPARE_RANGE,
@@ -803,6 +806,16 @@ function Screen({ mode, ref }: { mode: PreviewMode; ref: Ref<ScreenHandle> }) {
         defaultBackground={{ kind: 'dark' }}
         aria-label={S.previewModeAria[mode]}
         className="shrink-0"
+        cover={
+          isFresh(s) ? (
+            <SampleCover
+              src={samplePicture}
+              alt="醫院走廊的錄影帶畫面"
+              note="這是範例，放進照片就會換掉。"
+              onUse={loadSample}
+            />
+          ) : null
+        }
       >
         <ScaleProbe onWidth={onWidth} />
         <div

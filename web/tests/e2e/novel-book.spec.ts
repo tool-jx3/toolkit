@@ -126,7 +126,7 @@ test('讀檔：TXT 照章名切開、Markdown、原作的 JSON、讀不了的檔
     );
   };
   await pick([{ name: 'a.txt', text: '第一章　雨\n下雨了。\n第二章　晴\n放晴了。' }]);
-  await expect(page.getByText('加了 2 章')).toBeVisible();
+  await expect(page.getByText('加了 2 章', { exact: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: '第 2 章的章名' })).toHaveValue('第二章　晴');
   await pick([{ name: 'b.md', text: '# 書\n## 三\n內文' }]);
   await expect(stats(page)).toContainText('章3');

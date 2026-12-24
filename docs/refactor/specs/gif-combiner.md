@@ -11,6 +11,8 @@
 原作以 MIT 釋出，介面文字可以翻用；舊版從 CDN 載入的 GIF 解碼（gifuct-js）與編碼（gif.js）新版一律改用共用的 `core/decode`、`core/encode`。
 下文的「舊版」指 `tools/gif-combiner/`（收錄時的上游程式加上繁中介面）。
 
+**還沒有內容時（2026-12-25）**：預覽上先給人看一張做好的成品（`sample.webp`，用 `web/scripts/sample-pictures.mjs` 拍），下面有「用這個範例試試」（`sample.ts`）；已經有內容時不會出現。圖不寫進文件、不匯出。
+
 ## 1. 功能清單（對等驗證以此為準）
 
 「px」一律指畫布座標（輸出倍率 100% 時的像素），與排版區目前的縮放無關。

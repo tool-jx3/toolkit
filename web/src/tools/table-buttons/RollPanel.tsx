@@ -5,10 +5,12 @@ import { Dices, Eraser } from 'lucide-react';
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { Button, IconButton, TextOutputPanel, withShortcut } from '@/ui';
+import { SamplePicture } from '@/ui/SampleCover';
 import { ButtonCanvas } from './ButtonCanvas';
 import { rollDice } from './dice';
 import { useBaseImages } from './images';
 import type { RollTable } from './model';
+import samplePicture from './sample.webp';
 import { currentTable, docNow, useCurrentTable, viewNow } from './store';
 import { S } from './strings';
 import { pct } from './TablesTab';
@@ -160,7 +162,13 @@ export function RollPanel() {
   const list = useMemo(() => (t ? [t] : []), [t]);
   const { bitmaps } = useBaseImages(list);
   const command = useMemo(() => (t ? commandText(t) : null), [t]);
-  if (!t) return <p className="p-4 text-sm text-muted">{S.list.empty}</p>;
+  if (!t)
+    return (
+      <div className="flex flex-col items-center gap-3 rounded-lg border border-border border-dashed p-6 text-center text-muted text-sm">
+        <SamplePicture src={samplePicture} alt="做好的隨機表按鈕" className="max-h-80" />
+        <p className="m-0">{S.list.empty}</p>
+      </div>
+    );
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex justify-center rounded-lg border border-border bg-surface-2 p-3">

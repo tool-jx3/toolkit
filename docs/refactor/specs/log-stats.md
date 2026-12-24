@@ -9,6 +9,8 @@
 - 原作：[bi9dri/coc-growing-checker](https://github.com/bi9dri/coc-growing-checker)（MIT）。授權全文在 `UPSTREAM_LICENSE`。只參考功能與做法，程式重寫，畫面與文字自己做。原作的 commit 沒有記下來，讀的是 2026-12-23 的 main。
 - 本站加的：戰績圖、骰運、骰值分布、合併名字、CSV；原作只列成長的技能。
 
+**還沒有內容時（2026-12-25）**：預覽上先給人看一張做好的成品（`sample.webp`，用 `web/scripts/sample-pictures.mjs` 拍），原本的範例按鈕照舊。圖不寫進文件、不匯出。
+
 ## 1. 功能清單
 
 | 編號 | 功能 |

@@ -11,11 +11,14 @@ import { drawScene, type HitRegion, hitRegionAt } from '@/core/scene';
 import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Button, isEditableTarget, Notice, Segmented, Stage, useToast, WindowDrop } from '@/ui';
 import { LayoutCanvas } from '@/ui/LayoutCanvas';
+import { SampleCover } from '@/ui/SampleCover';
 import { useFacesVersion } from '@/ui/usePictureFaces';
 import { layoutView, viewFontUses } from './course';
 import { COURSES, imageIds } from './model';
 import { layoutEnv, loadCardFonts, outputScale, renderCardPng } from './render';
 import { revealSection } from './reveal';
+import { isFresh, loadSample } from './sample';
+import samplePicture from './sample.webp';
 import {
   assets,
   type ExportScale,
@@ -144,6 +147,16 @@ export function PreviewArea() {
           height={layout.height}
           backgrounds={[]}
           aria-label={S.previewLabel}
+          cover={
+            isFresh(d) ? (
+              <SampleCover
+                src={samplePicture}
+                alt="九個劇本的心得九宮格"
+                note="這是範例，填了任何一格就會收起來。"
+                onUse={loadSample}
+              />
+            ) : null
+          }
         >
           <canvas
             ref={canvas}

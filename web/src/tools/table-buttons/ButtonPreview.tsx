@@ -3,9 +3,11 @@
  */
 import { useMemo } from 'react';
 import { cn, Stage } from '@/ui';
+import { SamplePicture } from '@/ui/SampleCover';
 import { ButtonCanvas } from './ButtonCanvas';
 import { useBaseImages } from './images';
 import { buttonPixelSize } from './render';
+import samplePicture from './sample.webp';
 import { selectTable, useCurrentTable, useDoc } from './store';
 import { S } from './strings';
 import { commandName } from './table';
@@ -19,7 +21,13 @@ export function ButtonPreview() {
     () => (t ? buttonPixelSize(t.style, quality) : { width: 1, height: 1 }),
     [t, quality],
   );
-  if (!t) return <p className="p-4 text-sm text-muted">{S.list.empty}</p>;
+  if (!t)
+    return (
+      <div className="flex flex-col items-center gap-3 rounded-lg border border-border border-dashed p-6 text-center text-muted text-sm">
+        <SamplePicture src={samplePicture} alt="做好的隨機表按鈕" className="max-h-80" />
+        <p className="m-0">{S.list.empty}</p>
+      </div>
+    );
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <Stage

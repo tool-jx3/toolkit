@@ -20,6 +20,7 @@ import {
   useToast,
 } from '@/ui';
 import { ShareLinkDialog } from '@/ui/InteractiveHtmlDialog';
+import { SampleCover } from '@/ui/SampleCover';
 import { useFacesVersion } from '@/ui/usePictureFaces';
 import type { ProfileData } from './model';
 import {
@@ -36,6 +37,8 @@ import {
   paintImage,
   renderImage,
 } from './render';
+import { isFresh, loadSample } from './sample';
+import samplePicture from './sample.webp';
 import { SHARE_MAX_LENGTH, shareUrlFor } from './share';
 import { assets, type OutputView, useProfile, useView } from './store';
 import { S } from './strings';
@@ -380,7 +383,17 @@ export function OutputPanel() {
         </Button>
       </div>
       {view === 'image' ? (
-        <ImagesPreview data={data} avatar={avatar} />
+        <div className={isFresh(data) ? 'relative min-h-96' : 'relative'}>
+          <ImagesPreview data={data} avatar={avatar} />
+          {isFresh(data) ? (
+            <SampleCover
+              src={samplePicture}
+              alt="寫好的自介卡與地雷表"
+              note="這是範例，寫了任何一欄就會收起來。"
+              onUse={loadSample}
+            />
+          ) : null}
+        </div>
       ) : (
         <TextOutput data={data} />
       )}

@@ -5,6 +5,7 @@ import { clearShareHash } from '@/core/share';
 import { useShareHash } from '@/core/share/react';
 import { Button, Segmented, StatGrid, Tabs, ToolShell, useMediaQuery, useToast } from '@/ui';
 import { DocToolShell, PictureStage } from '@/ui/DocToolShell';
+import { SamplePicture } from '@/ui/SampleCover';
 import { AddTab } from './AddTab';
 import { addOne, useView, type View } from './actions';
 import { shelfPicture } from './art';
@@ -26,6 +27,7 @@ import {
 import { OutputTab } from './OutputTab';
 import { SharedView } from './SharedView';
 import { BookList, Filters, SeriesList } from './Shelf';
+import samplePicture from './sample.webp';
 import { readList } from './share';
 import { S } from './strings';
 
@@ -206,6 +208,11 @@ function Shelf({ broken }: { broken: boolean }) {
             </>
           ) : (
             <div className="flex flex-col items-center gap-3 rounded-lg border border-border border-dashed px-6 py-12 text-center">
+              <SamplePicture
+                src={samplePicture}
+                alt="擺滿規則書與劇本的書架"
+                className="max-h-80"
+              />
               <strong>書架還是空的</strong>
               <p className="m-0 max-w-md text-muted text-sm">
                 在「加書」打書名或 ISBN、掃條碼，或貼上現有的清單。想先看看樣子，可以放進範例。

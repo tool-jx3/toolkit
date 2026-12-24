@@ -26,6 +26,7 @@ import {
   useStageScale,
   useToast,
 } from '@/ui';
+import { SampleCover } from '@/ui/SampleCover';
 import { changeMask, lassoSelect, retuneWand, selectionText, wandAt } from './actions';
 import { bandFraction, dragHandle, handleAngles, hideStart } from './hide';
 import { badgeText, labelText, type OverlayKind, overlayAt, snapOverlay } from './labels';
@@ -49,6 +50,8 @@ import {
 import { drawOverlay, type OverlayInput } from './overlay';
 import { type Drawable, renderToken } from './render';
 import { openSuggestions, SuggestDialog } from './SuggestDialog';
+import { isFresh, loadSample } from './sample';
+import samplePicture from './sample.webp';
 import {
   haloImage,
   hardMaskCanvas,
@@ -240,6 +243,7 @@ function releaseFocus(): boolean {
 
 export function Preview({ onPick }: { onPick: () => void }) {
   const look = useDoc((s) => s.data.look);
+  const fresh = useDoc((s) => isFresh(s.data));
   const token = useDoc((s) => currentToken(s.data));
   const tool = usePrefs((s) => s.data.tool);
   const showOutline = usePrefs((s) => s.data.showOutline);
@@ -478,7 +482,16 @@ export function Preview({ onPick }: { onPick: () => void }) {
     <div className="flex min-w-0 flex-col gap-2">
       <ToolBar disabled={!hasImage} />
       <div className="relative">
-        <Stage width={N} height={N} aria-label={S.previewLabel}>
+        <Stage
+          width={N}
+          height={N}
+          aria-label={S.previewLabel}
+          cover={
+            fresh ? (
+              <SampleCover src={samplePicture} alt="金框的魔女棋子" onUse={loadSample} />
+            ) : null
+          }
+        >
           <canvas
             ref={main}
             width={N}

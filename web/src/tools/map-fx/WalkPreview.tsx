@@ -38,9 +38,11 @@ import {
   usePlaybackFrame,
 } from '@/ui';
 import { type FxPlayerHandle, useFxSourceImage, useFxVideoMode } from '@/ui/imagefx';
+import { SamplePicture } from '@/ui/SampleCover';
 import { useFacesVersion } from '@/ui/usePictureFaces';
 import { Viewport3D } from '@/ui/Viewport3D';
 import type { MapState } from './model';
+import samplePicture from './sample-walk.webp';
 import {
   docNow,
   fx,
@@ -463,7 +465,11 @@ function EmptyWalk({ onSample }: { onSample: (demo: boolean) => void }) {
       className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border-strong bg-surface-2 p-6 text-center text-sm text-muted"
       data-testid="walk-empty"
     >
-      <ImagePlus aria-hidden className="size-8 text-muted" />
+      <SamplePicture
+        src={samplePicture}
+        alt="照著平面圖走的立體房間"
+        className="max-h-[55%] flex-initial"
+      />
       <p className="m-0 text-base font-semibold text-fg">{S.walk.emptyTitle}</p>
       <p className="m-0 max-w-[36em]">{S.walk.needImage}</p>
       <div className="flex flex-wrap justify-center gap-2">

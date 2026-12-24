@@ -8,6 +8,7 @@ import { importAssetFiles } from '@/core/assets';
 import { downloadBytes, pickFiles, readAsBytes } from '@/core/files';
 import { ProjectFileError, parseProjectBytes, serializeProjectZip } from '@/core/storage';
 import { Button, useChoice, useConfirm } from '@/ui';
+import { SamplePicture } from '@/ui/SampleCover';
 import { SelectableCardList } from '@/ui/SelectableCardList';
 import { useLayerResolver, useNotify, usePartNames } from './hooks';
 import {
@@ -27,6 +28,7 @@ import { BUILTIN_PARTS, builtinPart } from './parts';
 import { PRESETS } from './presets';
 import { type LayerResolver, renderStack, stackOf } from './render';
 import { SheetDialog } from './SheetDialog';
+import samplePicture from './sample.webp';
 import { newId, partAssets, TOOL_ID, useCustomImages, useEditor, useEmotions } from './store';
 import { S } from './strings';
 
@@ -302,7 +304,16 @@ export function ListPanel() {
         onDeleteChecked={() => void removeChecked()}
         untitled={S.untitled}
         checkedLabel={S.checkedLabel}
-        empty={S.listEmpty}
+        empty={
+          <span className="flex flex-col items-center gap-3">
+            <SamplePicture
+              src={samplePicture}
+              alt="二十個表情排成的合輯圖"
+              className="bg-white p-3 max-h-96"
+            />
+            {S.listEmpty}
+          </span>
+        }
         actions={
           <Button
             size="sm"
