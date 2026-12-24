@@ -145,6 +145,7 @@ export const AIM = {
   icon: T('頭像', 'portrait icon'),
   moods: T('表情差分', 'expression sheet'),
   scene: T('場景插圖', 'scene illustration'),
+  cast: T('出場圖', 'character key visual'),
   swap: T('照圖換姿勢', 'pose transfer'),
   dress: T('照圖換衣服', 'outfit swap'),
 } satisfies Record<string, Term>;
@@ -152,16 +153,34 @@ export type AimId = keyof typeof AIM;
 export const AIM_HINT: Record<AimId, string> = {
   sprite: '一個人、全身、素色背景，去背後放進跑團房間。',
   sheet: '正面、側面、背面三個角度排成一張。',
-  card: '三視圖、每件衣服的正面背面與細節、配色，全部排在同一張。',
+  card: '整張排好的角色卡，四種版型可以選。',
   items: '一個全身，旁邊把每一件衣服、配件分開畫。',
   icon: '胸口以上，背景簡單，適合棋子與頭像。',
   moods: '同一個人的六種表情排成一張。',
   scene: '人在場景裡，背景、光線都會寫進去。',
+  cast: '一個人的直式主視覺，適合把好幾張參考圖合成同一個角色。背景在「畫面」挑。',
   swap: '先貼角色的圖，再貼姿勢的圖。角色照第一張，姿勢照第二張。',
   dress: '先貼角色的圖。臉和髮型照原本的，只換成這裡選的衣服。',
 };
 /** 這幾種用得到姿勢與鏡頭 */
-export const AIM_POSED: readonly AimId[] = ['sprite', 'icon', 'scene', 'swap'];
+export const AIM_POSED: readonly AimId[] = ['sprite', 'icon', 'scene', 'cast', 'swap'];
+/** 參考圖用不到的：自己有固定的貼圖方式 */
+export const AIM_FIXED: readonly AimId[] = ['swap', 'dress'];
+
+/** 角色設定卡的版型：設定圖和提示詞共用 */
+export const LAYOUT = {
+  outfit: T('服裝拆解', 'outfit reference'),
+  classic: T('經典設定表', 'classic setting sheet'),
+  studio: T('攝影棚四格', 'studio four-panel'),
+  lineup: T('白底並排', 'white lineup'),
+} satisfies Record<string, Term>;
+export type LayoutId = keyof typeof LAYOUT;
+export const LAYOUT_HINT: Record<LayoutId, string> = {
+  outfit: '三視圖、每一件衣服的正面背面與細節、配色。',
+  classic: '4:3。個人資料欄、全身、頭部的角度與表情、衣服細節。',
+  studio: '3:2。左邊臉部特寫，右邊正面、側面、背面，灰色攝影棚。',
+  lineup: '16:9。三視圖加三個頭部角度，純白背景，沒有字。',
+};
 
 export const STYLE = {
   none: T('不指定', ''),
@@ -342,6 +361,7 @@ export const RATIO = {
   '9:16': T('9:16 直式', '9:16 vertical', '9:16 直式'),
   '1:1': T('1:1 方形', '1:1 square', '1:1 方形'),
   '4:3': T('4:3 橫式', '4:3 horizontal', '4:3 橫式'),
+  '3:2': T('3:2 橫式', '3:2 horizontal', '3:2 橫式'),
   '16:9': T('16:9 橫式', '16:9 horizontal', '16:9 橫式'),
 } satisfies Record<string, Term>;
 export type RatioId = keyof typeof RATIO;
