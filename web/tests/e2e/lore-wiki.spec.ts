@@ -244,6 +244,8 @@ test('樣式、主色、標題編號都會換；刪除的頁可以復原', async
       .or(page.getByRole('button', { name: t }))
       .first()
       .click();
+    // 換樣式要等重畫，每一種的紙色都和前面的不同
+    if (seen.size) await expect.poll(async () => seen.has(await paper())).toBe(false);
     seen.add(await paper());
   }
   expect(seen.size).toBe(9);
