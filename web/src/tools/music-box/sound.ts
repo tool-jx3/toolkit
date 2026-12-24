@@ -92,15 +92,18 @@ export function boxKit() {
       }
       return out;
     }
-    const tau = 1.15 * v.long * (523 / f) ** 0.62;
-    const len = Math.min(5, Math.max(0.5, tau * 5.2));
+    /* 小音樂盒的齒：低音約 4 秒、高音約 2 秒聽不見（tau 是掉到 0.37 倍的秒數） */
+    const tau = 0.44 * v.long * (523 / f) ** 0.55;
+    const len = Math.min(5, Math.max(0.5, tau * 7));
     const n = Math.round(len * rate);
     const out = new Float32Array(n);
     const lean = 0.9 + rnd(p, 5) * 0.2;
     const split = 1 + (0.0004 + 0.0007 * rnd(p, 3)) * v.beat;
     const parts: number[][] = [
-      [1, 0.72, tau],
-      [split, 0.26, tau * 0.8],
+      [1, 0.46, tau],
+      [split, 0.18, tau * 0.8],
+      /* 剛撥下去的那一下比較響，很快就掉下來 */
+      [1, 0.42, tau * 0.16],
       [2.002, 0.1 * v.high * lean, tau * 0.42],
       [3.01, 0.045 * v.high, tau * 0.25],
       [6.267 * lean ** 0.12, 0.17 * v.high, 0.07 * v.long + tau * 0.05],
@@ -113,7 +116,9 @@ export function boxKit() {
       const hz = f * k;
       if (hz > limit) continue;
       /* 高的部分在老的盒子裡比較悶 */
-      const amp = a / Math.sqrt(1 + (hz / (9000 * v.dark)) ** 2);
+      const dull = 1 / Math.sqrt(1 + (hz / (9000 * v.dark)) ** 2);
+      /* 盒子很小，推不動低音：太低的部分變小聲，旋律才在上面 */
+      const amp = a * dull * (1 / Math.sqrt(1 + (700 / hz) ** 2));
       /* 旋轉的複數，比每格算 sin 快 */
       const w = (2 * Math.PI * hz) / rate;
       const d = Math.exp(-1 / (fall * rate));
@@ -157,8 +162,8 @@ export function boxKit() {
         out[i] += q * 0.09 * v.buzz * Math.abs(out[i]!) * 4 * Math.exp(-i / rate / 0.07);
       }
     }
-    /* 低音大聲一點，聽起來才平均；頭尾收乾淨 */
-    const level = 0.62 * (700 / Math.max(260, f)) ** 0.22;
+    /* 頭尾收乾淨 */
+    const level = 0.85;
     const tail = Math.round(rate * 0.04);
     for (let i = 0; i < n; i++)
       out[i] = Math.tanh(out[i]! * 1.15) * level * Math.min(1, i / 24, (n - i) / tail);
@@ -250,9 +255,9 @@ export function boxKit() {
     conv.normalize = false;
     /* 很多音一起響時不要破 */
     const guard = ctx.createDynamicsCompressor();
-    guard.threshold.value = -9;
-    guard.knee.value = 9;
-    guard.ratio.value = 5;
+    guard.threshold.value = -6;
+    guard.knee.value = 6;
+    guard.ratio.value = 4;
     guard.attack.value = 0.004;
     guard.release.value = 0.16;
     const wave = ctx.createOscillator();
