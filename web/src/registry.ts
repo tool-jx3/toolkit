@@ -2259,6 +2259,16 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G12',
     status: 'live',
   },
+  {
+    id: 'spin-viewer',
+    name: '旋轉立繪',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'ojigineko_tips／立繪轉一圈的文章',
+      url: 'https://x.com/ojigineko_tips/status/2135696937953468557',
+    },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
