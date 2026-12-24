@@ -216,6 +216,20 @@ const CASES: Case[] = [
   { id: 'hand-prop', canvas: 'hand-prop-canvas' },
   { id: 'log-theater', tab: '畫面', label: '標題', canvas: 'log-theater-canvas', view: '封面圖' },
   { id: 'voxel-walker', tab: '角色', label: '名字' },
+  {
+    id: 'talk-sprite',
+    tab: '畫面',
+    label: '角色的名字',
+    canvas: 'talk-canvas',
+    view: '圖',
+  },
+  {
+    id: 'picker-maker',
+    tab: '網頁',
+    label: '標題',
+    canvas: 'picker-maker-canvas',
+    view: '一開始的樣子',
+  },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
