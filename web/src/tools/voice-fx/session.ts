@@ -9,6 +9,7 @@ import {
   resampleAudio,
   waveformPeaks,
 } from '@/core/audio';
+import { canRecord, type Recording, startRecording } from '@/core/audio/recorder';
 import { canUseWorker, transfer, type WorkerHandle, wrapWorker } from '@/core/worker';
 import { RATE } from './dsp';
 import { assets, MAX_SECONDS, tool } from './model';
@@ -281,66 +282,25 @@ export async function takeBlob(
 
 /* ---------- 錄音 ---------- */
 
-let stopRecording: (() => void) | null = null;
-
-export const canRecord = (): boolean =>
-  typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
+let recording: Recording | null = null;
 
 /** 開始錄；錄完（按停止或滿 3 分鐘）回傳錄音 */
 export async function record(): Promise<Blob> {
   player.pause();
-  /* 效果要自己加，瀏覽器的降噪與自動音量會把聲音弄怪；回音消除照開（可能開著喇叭） */
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true },
-  });
-  const close = () => {
-    for (const t of stream.getTracks()) t.stop();
-  };
   try {
-    const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find((t) =>
-      MediaRecorder.isTypeSupported(t),
-    );
-    const rec = new MediaRecorder(
-      stream,
-      type ? { mimeType: type, audioBitsPerSecond: 128000 } : undefined,
-    );
-    const chunks: Blob[] = [];
-    rec.ondataavailable = (e) => {
-      if (e.data.size) chunks.push(e.data);
-    };
-    const ctx = new AudioContext();
-    const an = ctx.createAnalyser();
-    an.fftSize = 1024;
-    ctx.createMediaStreamSource(stream).connect(an);
-    const buf = new Float32Array(an.fftSize);
-    const t0 = performance.now();
+    recording = await startRecording({
+      maxSeconds: MAX_SECONDS,
+      /* 可能開著喇叭 */
+      echoCancellation: true,
+      autoGainControl: true,
+      onTick: (now) => set({ recording: now }),
+    });
     set({ recording: { seconds: 0, level: 0 } });
-    const tick = window.setInterval(() => {
-      an.getFloatTimeDomainData(buf);
-      let p = 0;
-      for (const v of buf) p = Math.max(p, Math.abs(v));
-      const seconds = (performance.now() - t0) / 1000;
-      set({ recording: { seconds, level: Math.min(1, p * 1.6) } });
-      if (seconds >= MAX_SECONDS) stopRecording?.();
-    }, 100);
-    try {
-      return await new Promise<Blob>((resolve, reject) => {
-        rec.onstop = () =>
-          resolve(new Blob(chunks, { type: rec.mimeType || type || 'audio/webm' }));
-        rec.onerror = () => reject(new Error('錄音中斷了。'));
-        stopRecording = () => {
-          if (rec.state !== 'inactive') rec.stop();
-        };
-        rec.start(500);
-      });
-    } finally {
-      window.clearInterval(tick);
-      void ctx.close();
-    }
+    return await recording.done;
   } finally {
-    stopRecording = null;
-    close();
+    recording = null;
     set({ recording: null });
   }
 }
-export const stopRecord = (): void => stopRecording?.();
+export const stopRecord = (): void => recording?.stop();
+export { canRecord };

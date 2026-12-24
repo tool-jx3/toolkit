@@ -272,6 +272,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('SkyTNT/anime-segmentation'),
   },
   {
+    id: 'illust-touchup',
+    name: '插圖調整與消除',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'shin_no_kokera／AIイラストの調整屋さん',
+      url: 'https://x.com/shin_no_kokera/status/2135058051510264109',
+    },
+  },
+  {
     id: 'anime-rig',
     name: '2.5D 動態立繪',
     group: 'G3',
@@ -1729,6 +1739,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: '852wa／koukaniFX', url: 'https://github.com/852wa/koukaniFX' },
   },
   {
+    id: 'skill-fx',
+    name: '立體技能特效',
+    group: 'G2',
+    status: 'live',
+    inspiration: { name: 'TsubuNova', url: 'https://github.com/HarukiExplorer/tsubunova' },
+  },
+  {
     id: 'mascot-maker',
     name: '契約吉祥物',
     group: 'G3',
@@ -1886,6 +1903,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'video-check',
+    name: '影片交件檢查',
+    group: 'G8',
+    status: 'live',
+    inspiration: {
+      name: 'rillvela／AI 漫畫動畫交件前檢查表的貼文',
+      url: 'https://x.com/rillvela/status/2135729728019460104',
+    },
+  },
+  {
     id: 'chart-maker',
     name: '動態圖表產生器',
     group: 'G8',
@@ -1898,6 +1925,13 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G2',
     status: 'live',
     inspiration: github('finktheartist/moveset-ui'),
+  },
+  {
+    id: 'game-feel',
+    name: '遊戲手感圖解',
+    group: 'G2',
+    status: 'live',
+    inspiration: github('gamedev-superpowers/gamedev-superpowers'),
   },
   {
     id: 'quote-wall',
@@ -2020,6 +2054,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'pixel-icon',
+    name: '像素圖示',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'Sugar Pixel（intobrand）',
+      url: 'https://intobrand.design/icons/sugar-pixel',
+    },
+  },
+  {
     id: 'letter-desk',
     name: '打字機寫信',
     group: 'G12',
@@ -2045,6 +2089,13 @@ export const TOOLS: readonly ToolEntry[] = [
       name: 'ギア／ポージングデータベース',
       url: 'https://x.com/giaaibusi/status/2135676901196972492',
     },
+  },
+  {
+    id: 'motion-capture',
+    name: '影片動作捕捉',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Google／GNM', url: 'https://github.com/google/GNM' },
   },
   {
     id: 'chara-prompt',
@@ -2201,6 +2252,12 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'Hero Forge', url: 'https://www.heroforge.com/' },
   },
   {
+    id: 'slime-squish',
+    name: '史萊姆捏捏樂',
+    group: 'G3',
+    status: 'live',
+  },
+  {
     id: 'cloth-folds',
     name: '布料皺褶參考',
     group: 'G3',
@@ -2230,6 +2287,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('Deep-Fold/PixelPlanets'),
   },
   {
+    id: 'vocal-harmony',
+    name: '歌聲和聲產生器',
+    group: 'G8',
+    status: 'live',
+    inspiration: github('852wa/UTAMITAI'),
+  },
+  {
     id: 'memory-reel',
     name: '走馬燈影片',
     group: 'G8',
@@ -2248,6 +2312,51 @@ export const TOOLS: readonly ToolEntry[] = [
     name: '模擬畫像',
     group: 'G12',
     status: 'live',
+  },
+  {
+    id: 'spin-viewer',
+    name: '旋轉立繪',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'ojigineko_tips／立繪轉一圈的文章',
+      url: 'https://x.com/ojigineko_tips/status/2135696937953468557',
+    },
+  },
+  {
+    id: 'map-grow',
+    name: '範例長地圖',
+    group: 'G10',
+    status: 'live',
+    inspiration: github('mxgmn/WaveFunctionCollapse'),
+  },
+  {
+    id: 'texture-maker',
+    name: '材質底紋',
+    group: 'G8',
+    status: 'live',
+    inspiration: github('RodZill4/material-maker'),
+  },
+  {
+    id: 'ink-story',
+    name: 'ink 分支劇情',
+    group: 'G6',
+    status: 'live',
+    inspiration: github('inkle/ink'),
+  },
+  {
+    id: 'iso-pixel',
+    name: '等距像素場景',
+    group: 'G10',
+    status: 'live',
+    inspiration: github('cayden970207/pixel-barista'),
+  },
+  {
+    id: 'modeling-terms',
+    name: '3D 建模用語圖解',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'コトカタ', url: 'https://kotokata.makery.co.jp/modeling' },
   },
 ];
 

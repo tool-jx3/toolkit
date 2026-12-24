@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { unitStrokes } from '@/core/lettering/glyph';
-import { cutsOf, inlineGlyph, tidy } from '@/core/lettering/inline';
+import { cutsOf, evenWeight, inlineGlyph, tidy } from '@/core/lettering/inline';
 import { centreLines, type Pt, type Stroke } from '@/core/lettering/skeleton';
 
 const line = (points: Pt[], free: [boolean, boolean] = [true, true]): Stroke => ({
@@ -116,14 +116,20 @@ describe('寫成平頭粗線', () => {
       ]);
     });
 
-  it('筆畫多的字自動細一點，而且留得出空隙', () => {
-    const few = inlineGlyph(rows(2), 0.145);
-    const many = inlineGlyph(rows(9), 0.145);
-    expect(few.weight).toBeCloseTo(0.145);
-    expect(many.weight).toBeLessThan(0.09);
+  it('放在一起的字一樣粗：照筆畫最密的字變細，而且留得出空隙', () => {
+    expect(evenWeight([rows(2), rows(3)], 0.145)).toBeCloseTo(0.145);
+    const both = [rows(2), rows(9)];
+    const weight = evenWeight(both, 0.145);
     /* 9 橫的間隔是 0.1 */
-    expect(many.weight).toBeGreaterThan(0.03);
-    expect(many.cut).toBeLessThan(many.weight * 0.3);
+    expect(weight).toBeLessThan(0.09);
+    expect(weight).toBeGreaterThan(0.03);
+    for (const lines of both) expect(inlineGlyph(lines, weight).weight).toBeCloseTo(weight);
+    expect(inlineGlyph(rows(9), weight).cut).toBeLessThan(weight * 0.3);
+  });
+
+  it('有一個字特別密時，別的字不會跟著細到看不清楚', () => {
+    expect(evenWeight([rows(2), rows(40)], 0.145)).toBeCloseTo(0.145 * 0.45);
+    expect(inlineGlyph(rows(40), 0.145 * 0.45).weight).toBeLessThan(0.03);
   });
 
   it('很短的點往兩頭拉長，不會變成歪的方塊', () => {

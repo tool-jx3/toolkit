@@ -1,6 +1,6 @@
 /** 字 → 中心線：字畫成點陣再削細；同一個字型的同一個字只算一次。 */
 import { makeCanvas } from '@/core/image';
-import { type InlineGlyph, inlineGlyph, tidy } from './inline';
+import { evenWeight, type InlineGlyph, inlineGlyph, tidy } from './inline';
 import { type Bitmap, centreLines, erode, inkWidth, type Pt, type Stroke } from './skeleton';
 
 /** 要畫的字：css 是 `ctx.font` 的寫法；adv 是字寬、mid 是字身中心在基線上方多少（都是字級的倍數） */
@@ -71,6 +71,13 @@ export function glyphLines(g: GlyphSource): GlyphLines {
 export const tooHeavy = ({ thick, length }: GlyphLines): boolean =>
   thick > 0.125 || thick * length > 0.6;
 
-/** 平頭粗線的字（bold 是筆畫最粗幾個字身） */
+/** 放在一起的字（一個店名）要用的粗細：整組一樣粗，照筆畫最密的字；bold 是最粗幾個字身 */
+export const evenBold = (list: readonly GlyphSource[], bold: number): number =>
+  evenWeight(
+    list.map((g) => glyphLines(g).lines),
+    bold,
+  );
+
+/** 平頭粗線的字（bold 是筆畫幾個字身；同一組字先用 evenBold 算） */
 export const penGlyph = (g: GlyphSource, bold: number): InlineGlyph =>
   inlineGlyph(glyphLines(g).lines, bold);

@@ -214,3 +214,9 @@
 - 2026-12-24：完成——world-map 自己的圖與六種主題。沒有做的：自己的圖跟著主題換顏色、自己的紙紋（要的話放一張大圖墊底）。
 - 2026-12-24：完成——cinemagraph（局部動態圖）。沒有做的：自動認出窗、眼睛、頭髮，補出東西移開後露出來的背景（要 AI 模型），影片的聲音與配樂。
 - 2026-12-24：第三次搜尋新工具（X 與 GitHub），完成六個——gamebook、any-dice、pixel-planet、memory-reel、chara-qa、photofit。NPC 棋子（shiki365/npc-piece-maker）和 ccfolia-batch 重複，不做。沒有選的三個放進 TODO.md 的新工具候選。沒有做的：遊戲書的存檔點與計時選項、擲骰接 CCFOLIA 的房間、走馬燈的 WebM 有聲影片。這次沒有做上游檢查。
+- 2026-12-24：完成——skill-fx（立體技能特效；使用者貼了 [TsubuNova](https://github.com/HarukiExplorer/tsubunova) 的網址，v5.0.1，MIT）。沒有做的：給 Unreal、Unity、Godot 的匯出與外掛、即時連線、AI 產生特效與音效、節點編輯器、匯入 3D 模型、環繞聲道（理由在 `specs/skill-fx.md` 第 0 節）。上游還在更新，之後可以看有沒有新的零件與招式。這次沒有做上游檢查。
+- 2026-12-24：完成——video-check（影片交件檢查）。沒有做的：自動判斷是不是同一個人、字幕的錯字（要 AI 模型），修好影片、認出淡入淡出的轉場。
+- 2026-12-24：完成——illust-touchup（插圖調整與消除；使用者貼了 [shin_no_kokera 的貼文](https://x.com/shin_no_kokera/status/2135058051510264109)）。原作是 Windows 軟體，只參考功能。沒有做的：自動找出多的手指、文字、浮水印（要自己塗），放大畫質，曲線與分區調整，每張圖用不同的調整。
+- 2026-12-24：完成——spin-viewer（旋轉立繪）。沒有做的：上下的角度、自動把一張圖變成三視圖或轉圈影片（要 AI；附提示詞給外部的 AI 用）、把鼓起來的立體存成 3D 模型。
+- 2026-12-24：完成——pixel-icon（像素圖示；使用者貼了 [DunbenVisual 的貼文](https://x.com/i/status/2135766415559037256)）。Sugar Pixel 的授權不准放進別的素材庫，圖示全部自己畫。沒有做的：28 格以外的大小、每一格任意色碼（一格只能是 12 個色系的四階）、一格一格自己畫的動畫、直接連到 AI 服務（要金鑰）。
+- 2026-12-24：使用者貼的「遊戲開發第二彈」清單（17 個開源庫），完成——map-grow、texture-maker、ink-story、iso-pixel 四個新工具，tile-map 讀寫 Tiled、讀 LDtk、照範例長滿，gamebook 轉成 ink。沒有做的：Godot、Unity、Unreal、Aseprite 的 MCP（要先裝引擎或編輯器，給 AI 操作用的）、Game-Dev-Agentic-Skills（給 AI 的說明文件）、agent-sprite-forge（要接畫圖模型）、TRELLIS、ComfyUI、AudioCraft（要顯示卡與大模型）、Phaser（寫遊戲的框架，本站用不到）。這次沒有做上游檢查。
