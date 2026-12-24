@@ -109,6 +109,7 @@
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
+[HarukiExplorer](https://github.com/HarukiExplorer) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
 [SyxP](https://github.com/SyxP) 與
 [RoRoCrate](https://github.com/RoRoCrate) 與
@@ -399,6 +400,7 @@
 | `anime-fx` | 動畫風特效 | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)、[同作者［キラキラ］](https://nopia31.booth.pm/items/9211636)、[techmeparty／動く表情エフェクト](https://booth.pm/ja/items/9478760)、[AG Studio／動く感情・漫符](https://booth.pm/ja/items/9039967)、[IrisuWave／PaperPop](https://booth.pm/ja/items/8955696)（素材不可重新散布；只參考有哪些題材、動作與畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `number-fx` | 數字動畫 | [barvian/number-flow](https://github.com/barvian/number-flow)（MIT）、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)（MIT）、[pqina/flip](https://github.com/pqina/flip)（MIT）、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)（MIT） | —（新收錄，沒有舊版） |
 | `sakuga-fx` | 作畫特效 | [852wa／koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0） | —（新收錄，沒有舊版） |
+| `skill-fx` | 立體技能特效 | [HarukiExplorer/tsubunova](https://github.com/HarukiExplorer/tsubunova)（MIT；音效是 BigSoundBank 的 CC0 錄音） | —（新收錄，沒有舊版） |
 | `mascot-maker` | 契約吉祥物 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-wand` | 魔杖與變身道具 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-outfit` | 魔法少女服裝 | （本站原創） | —（新收錄，沒有舊版） |
@@ -714,6 +716,8 @@
 - 第二批（同一天，使用者說「都做」）`finisher`、`mascot-maker`、`magic-wand`、`magic-outfit`、`loop-timeline`、`toy-box`：一樣是本站自己的構想與圖案，沒有使用任何作品的角色、圖片或商標。
 
 `anime-fx`（動畫風特效，2026-12-23，使用者貼了一則素材配布的貼文說「看看可以加入哪裡」）：動作與畫風參考 [PaRa 的「アニメ風ハートエフェクト素材[Heart]」](https://hidfx.booth.pm/items/9319943)（[介紹的貼文](https://x.com/parafx_studio/status/2135313871007314368)；8 種白色愛心的連番 PNG，可以商用、不可重新散布，加工過的也不行）——平塗、左上角挖空的亮點、從中間挖空再斷成弧線的消失方式。原作的圖沒有收進本站，也沒有照著描；所有圖案與動作都是本站用程式畫的，另外多了四種動作、30 種圖案與自己打字。同一天使用者再貼了一則說「這個也很棒」，普普、軟煙、液體三類的動作與畫風參考 [NopiA 的「アニメ風手書きエフェクト素材集[ポップ]」](https://nopia31.booth.pm/items/8912675)（[介紹的貼文](https://x.com/__NopiA/status/2105251320173306364)；300 種手繪特效的連番 PNG，可以商用、不可重新散布，加工過的也不行）——雲朵色塊爆開後從裡面蝕空、十字閃光、一圈圈套色的弧線、平塗影子與光暈。同樣只看介紹影片，原作的圖沒有收進本站，也沒有照著描；17 種動作都是本站用程式算出來的。接著使用者說「動畫風特效可以做更多嗎? 搜尋可以參考的」，再加情緒、閃亮、衝擊、狀態、怪異、轉場六類 57 種；有哪些題材、怎麼動參考了這些素材集的介紹圖與影片：[techmeparty 的「動く表情エフェクトAPNG」](https://booth.pm/ja/items/9478760)、[AG Studio 的「動く感情・漫符」](https://booth.pm/ja/items/9039967)、IrisuWave 的 [PaperPop Emotes](https://booth.pm/ja/items/8955696)、[Buff](https://booth.pm/ja/items/8974619)、[Battle](https://booth.pm/ja/items/8973815)、[Eldritch](https://booth.pm/ja/items/8955898)、NopiA 的[［キラキラ］](https://nopia31.booth.pm/items/9211636)與[［トランジション］](https://nopia31.booth.pm/items/9211336)、[カートゥーンFX](https://booth.pm/ja/items/9190322)、[YOU-1 的漫画的表現](https://booth.pm/ja/items/2800992)。這些素材都沒有收進本站，也沒有照著描；怒筋、冷汗、集中線等是漫畫共通的符號，圖形、路徑與時間都是本站用程式畫的。
+
+`skill-fx`（立體技能特效，2026-12-24，使用者貼了網址指定）改寫自 [HarukiExplorer/tsubunova](https://github.com/HarukiExplorer/tsubunova)（v5.0.1，MIT，Copyright (c) 2026 TsubuNova contributors；授權全文在 `web/src/tools/skill-fx/UPSTREAM_LICENSE`）。粒子、光帶、光紋、煙霧、岩石、黑洞的畫法，試放的時間與鏡頭，自動配音的規則都參考原作重新寫成 TypeScript（`web/src/core/spellfx`），零件、組合、精選、招式與光紋的資料沿用原作，名稱翻成繁體中文；介面、縮圖、動圖與影片的匯出是本站做的。音效是原作剪接好的 42 個聲音，來源是 [BigSoundBank](https://bigsoundbank.com/) 的 34 個 CC0 錄音（多數由 Joseph SARDIN 錄製，清單也在 `UPSTREAM_LICENSE`），轉成單聲道 MP3 收在工具裡。給 Unreal、Unity、Godot 用的匯出與外掛、AI 產生的功能沒有收進本站。
 
 `sakuga-fx`（作畫特效，2026-12-23，使用者貼了一則[介紹的貼文](https://x.com/i/status/2135360959011237997)說「還有這個」）：[852wa（852話）的 koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0，著作權 2026 852wa；授權全文與 NOTICE 在 `web/src/tools/sakuga-fx/UPSTREAM_LICENSE`）。20 種特效與 6 種場面轉換的畫法、著色的算法、動作的組合、配色與演出的時間安排都參考這個原作，用 TypeScript 重新寫過、改成本站的結構（`web/src/core/sakugafx`），名稱與說明翻成繁體中文；介面、精靈圖、兩個場景的預覽與存檔是本站做的。原作者說明用它做出來的圖與影片不受這份授權限制，可以自由使用。原作的示範影片沒有收進本站。同一天加的 6 種手繪火焰轉場（火焰漩渦、火浪捲過、火焰噴射、爆炎吞沒、火光疾走、烈焰奔流）是本站自己設計、自己畫的：使用者貼了 [RTFX animation 的貼文](https://x.com/rtfxanimation/status/2135401224522674247)（付費商品 Magic Button 的火焰轉場），只參考「火淹過畫面、再燒出破洞退掉」的效果，沒有使用它的檔案、圖片或程式。
 

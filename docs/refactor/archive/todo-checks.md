@@ -214,3 +214,4 @@
 - 2026-12-24：完成——world-map 自己的圖與六種主題。沒有做的：自己的圖跟著主題換顏色、自己的紙紋（要的話放一張大圖墊底）。
 - 2026-12-24：完成——cinemagraph（局部動態圖）。沒有做的：自動認出窗、眼睛、頭髮，補出東西移開後露出來的背景（要 AI 模型），影片的聲音與配樂。
 - 2026-12-24：第三次搜尋新工具（X 與 GitHub），完成六個——gamebook、any-dice、pixel-planet、memory-reel、chara-qa、photofit。NPC 棋子（shiki365/npc-piece-maker）和 ccfolia-batch 重複，不做。沒有選的三個放進 TODO.md 的新工具候選。沒有做的：遊戲書的存檔點與計時選項、擲骰接 CCFOLIA 的房間、走馬燈的 WebM 有聲影片。這次沒有做上游檢查。
+- 2026-12-24：完成——skill-fx（立體技能特效；使用者貼了 [TsubuNova](https://github.com/HarukiExplorer/tsubunova) 的網址，v5.0.1，MIT）。沒有做的：給 Unreal、Unity、Godot 的匯出與外掛、即時連線、AI 產生特效與音效、節點編輯器、匯入 3D 模型、環繞聲道（理由在 `specs/skill-fx.md` 第 0 節）。上游還在更新，之後可以看有沒有新的零件與招式。這次沒有做上游檢查。

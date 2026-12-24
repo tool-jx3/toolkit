@@ -1,5 +1,4 @@
 /** 挑特效：精選、招式、組合、零件；整個換掉，或調整過再疊上去 */
-import { useState } from 'react';
 import { MAX_LAYERS } from '@/core/spellfx';
 import {
   Field,
@@ -93,11 +92,29 @@ const FIT_FIELDS: readonly { key: keyof Fit; label: string; unit?: string }[] = 
 const match = (t: TemplateItem<Sample>, query: string) =>
   query.split(/\s+/).every((w) => t.data.words.includes(w));
 
-export function PickTab({ focus }: { focus: Focus }) {
-  const [shelf, setShelf] = useState<Shelf>('show');
-  const [adding, setAdding] = useState(false);
-  const [fit, setFit] = useState<Fit>(PLAIN_FIT);
-  const [last, setLast] = useState<string | null>(null);
+/** 挑到哪裡：換到別的分頁再回來要還在 */
+export interface Picking {
+  shelf: Shelf;
+  adding: boolean;
+  fit: Fit;
+  last: string | null;
+}
+export const PICKING: Picking = { shelf: 'show', adding: false, fit: PLAIN_FIT, last: null };
+
+export function PickTab({
+  focus,
+  picking,
+  onPicking,
+  onWear,
+}: {
+  focus: Focus;
+  picking: Picking;
+  onPicking: (next: Picking) => void;
+  /** 整個換掉了；at 是縮圖那一刻（秒） */
+  onWear: (at: number) => void;
+}) {
+  const { shelf, adding, fit, last } = picking;
+  const set = (part: Partial<Picking>) => onPicking({ ...picking, ...part });
   const layers = tool.use((d) => d.spell.layers.length);
   const toast = useToast();
   const apply = (s: Sample) => {
@@ -121,8 +138,9 @@ export function PickTab({ focus }: { focus: Focus }) {
     } else {
       tool.edit((d) => wear(d, s.wear()));
       focus.set(tool.now().spell.layers[0]!.id);
+      onWear(s.play[2]);
     }
-    setLast(s.id);
+    set({ last: s.id });
   };
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -134,7 +152,7 @@ export function PickTab({ focus }: { focus: Focus }) {
       >
         <Segmented<'swap' | 'add'>
           value={adding ? 'add' : 'swap'}
-          onValueChange={(v) => setAdding(v === 'add')}
+          onValueChange={(v) => set({ adding: v === 'add' })}
           options={[
             { value: 'swap', label: '換成這個' },
             { value: 'add', label: '加進來' },
@@ -152,7 +170,7 @@ export function PickTab({ focus }: { focus: Focus }) {
                 step={FIT_LIMITS[key][2]}
                 unit={unit}
                 value={fit[key]}
-                onChange={(v) => setFit((f) => ({ ...f, [key]: v }))}
+                onChange={(v) => set({ fit: { ...fit, [key]: v } })}
               />
             </Field>
           ))}
@@ -161,7 +179,7 @@ export function PickTab({ focus }: { focus: Focus }) {
       <Field label="從哪裡挑" hint={SHELF_HINT[shelf]}>
         <Segmented<Shelf>
           value={shelf}
-          onValueChange={setShelf}
+          onValueChange={(v) => set({ shelf: v })}
           options={SHELF_OPTIONS}
           fullWidth
         />

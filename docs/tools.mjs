@@ -1115,6 +1115,13 @@ export const TOOL_DOCS = {
     sources: '[852wa／koukaniFX](https://github.com/852wa/koukaniFX)',
     attribution: '[852wa／koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0）',
   },
+  'skill-fx': {
+    readme:
+      '立體的技能特效，從哪個角度看都可以：6 份精選、10 招技能、88 種組合、256 個零件，直接用或一個一個疊起來（最多 24 層）。23 種動作（漩渦、爆開、閃電、光束、刀光、光紋、衝擊波、黑洞、火球、煙霧與火焰、冰柱、岩石、碎塊…）、94 種光紋，也能貼自己的圖或自己寫算式；一層接一層、沿路線飛、被風吹、碰到地板彈起來。聲音照每一層的動作自動配好，3 種風格、8 種配法。招式可以試放：按住蓄力、拖曳瞄準、放開發射，看命中、被擋下、打在地上。匯出 WebP、APNG、GIF、連番 PNG、精靈圖、透明 WebM、MP4 與聲音檔',
+    sources: '[HarukiExplorer/tsubunova](https://github.com/HarukiExplorer/tsubunova)',
+    attribution:
+      '[HarukiExplorer/tsubunova](https://github.com/HarukiExplorer/tsubunova)（MIT；音效是 BigSoundBank 的 CC0 錄音）',
+  },
   finisher: {
     readme:
       '必殺技的演出動圖：魔法陣展開、集氣、發射、亮出招式名；光束砲、箭雨、象徵風暴、大爆發、連續斬擊五種，往右、往左、往前三個方向，背景可以透明疊在自己的場景上，放立繪或內建的小人，匯出 WebP、APNG、GIF',

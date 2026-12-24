@@ -1,5 +1,5 @@
 /** 立體技能特效：立體的魔法陣、光束、火球、斬擊……配好聲音的透明動畫，還能自己按著試放。規格：docs/refactor/specs/skill-fx.md */
-import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { spellRenderer } from '@/core/spellfx';
 import { Field, Notice, Tabs, Toggle } from '@/ui';
@@ -13,7 +13,7 @@ import { LayerTab, layerName } from './LayerTab';
 import { assets, imageIds, layerOf, type SkillDoc, tool } from './model';
 import { OpenFile } from './OpenFile';
 import { OutputTab } from './OutputTab';
-import { PickTab } from './PickTab';
+import { PICKING, PickTab } from './PickTab';
 import { type Fired, PlayPad } from './PlayPad';
 import type { Marks, Outcome } from './rules';
 import { SoundTab } from './SoundTab';
@@ -33,6 +33,7 @@ export function App() {
     imageIds(later).filter((x): x is string => !!x),
   );
   const [tab, setTab] = useState<Tab>('pick');
+  const [picking, setPicking] = useState(PICKING);
   const [picked, setPicked] = useState<number | null>(null);
   const [outcome, setOutcome] = useState<Outcome>('hit');
   const [fired, setFired] = useState<{ spell: SkillDoc['spell']; shot: Fired } | null>(null);
@@ -57,6 +58,15 @@ export function App() {
   );
   const playback = useClipPlayback(clip, clip.loop ? 0 : 0.4);
 
+  /* 停住的時候換特效：跳到看得到的那一刻，不要停在演完的空白 */
+  const poster = useRef<number | null>(null);
+  const { playing, onTimeChange } = playback;
+  useEffect(() => {
+    const at = poster.current;
+    poster.current = null;
+    if (at !== null && !playing) onTimeChange(Math.min(at, clip.duration));
+  }, [clip, playing, onTimeChange]);
+
   const range = useMemo(() => later.marks && rangeOf(later.spell, later.marks), [later]);
   const trying = tab === 'try' && !!range;
   const make = useCallback((d: SkillDoc) => (trying ? wholeSound(d) : soundOf(d)), [trying]);
@@ -79,7 +89,14 @@ export function App() {
               label: '特效',
               content: (
                 <div className="flex min-w-0 flex-col gap-4">
-                  <PickTab focus={focus} />
+                  <PickTab
+                    focus={focus}
+                    picking={picking}
+                    onPicking={setPicking}
+                    onWear={(at) => {
+                      poster.current = at;
+                    }}
+                  />
                   <OpenFile focus={focus} />
                 </div>
               ),

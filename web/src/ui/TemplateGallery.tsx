@@ -187,9 +187,10 @@ export function TemplateGallery<T>({
                   active ? 'border-accent ring-1 ring-accent' : 'border-border',
                 )}
               >
+                {/* 不接指標：按下去的瞬間縮圖換成會動的那一個時，瀏覽器會因為按到的東西不見了而不算點擊 */}
                 <span
                   className={cn(
-                    'checker relative flex w-full items-center justify-center overflow-hidden',
+                    'checker pointer-events-none relative flex w-full items-center justify-center overflow-hidden',
                     sm ? 'aspect-video' : 'aspect-[4/3]',
                   )}
                 >

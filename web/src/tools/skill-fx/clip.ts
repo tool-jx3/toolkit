@@ -1,6 +1,6 @@
 /** 特效 → 會動的圖（預覽與匯出共用）、縮圖、聲音 */
 import type { PcmAudio } from '@/core/audio';
-import { type Camera, FRONT, paintSpell, type Vec3, viewOf } from '@/core/spellfx';
+import { type Camera, checkPattern, FRONT, paintSpell, type Vec3, viewOf } from '@/core/spellfx';
 import type { PictureClip } from '@/ui/PictureMotion';
 import { aimFor, beatAt, castView, powerOf, rangeOf, shotActs, shotLength, spanOf } from './cast';
 import { codeOf, type FxLayer, type FxSpell } from './catalog';
@@ -15,6 +15,13 @@ export type Pics = ReadonlyMap<string, ImageBitmap>;
 const NO_FRAME = { width: 1, height: 1, items: [] };
 /** 一次最多畫多大（像素）：匯出時先畫大再縮小，邊緣才順 */
 const MAX_DRAWN = 6_000_000;
+
+/** 自己寫的算式還有錯時先不畫那一層（正在打字，或檔案裡的內容壞了） */
+const safeCode = (l: { motion: string; pattern: string; code: string }): string | null => {
+  const code = codeOf(l);
+  if (code === null || l.pattern !== 'own') return code;
+  return checkPattern(code, l.motion === 'rock' ? 'rock' : 'surface') ? null : code;
+};
 
 export interface Paint {
   spell: FxSpell;
@@ -52,7 +59,7 @@ export function paintInto(
   const { view, ...rest } = shot(w, h);
   const canvas = paintSpell(p.spell, time, view, w, h, {
     ...rest,
-    code: codeOf,
+    code: safeCode,
     pic: picOf,
     pics,
     only: p.only ?? null,

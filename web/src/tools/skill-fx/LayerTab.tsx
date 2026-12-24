@@ -1,6 +1,6 @@
 /** 圖層：清單、換動作、顏色與數值、光紋、先後、位置與路線、變化、風與地板 */
 import { Copy, Eraser, Plus, X } from 'lucide-react';
-import { type ReactNode, useCallback, useDeferredValue, useMemo } from 'react';
+import { type ReactNode, useCallback, useDeferredValue, useMemo, useRef } from 'react';
 import {
   CHANNELS,
   type Channel,
@@ -23,7 +23,6 @@ import {
   NO_POSE,
   NO_TRAVEL,
   PIC_LIMITS,
-  PLAIN_LOOK,
   POSE_LIMITS,
   type Pose,
   SURFACES,
@@ -48,6 +47,7 @@ import {
 import { DocImage } from '@/ui/DocImage';
 import { KeyframeTable } from '@/ui/KeyframeTable';
 import { codeOf, type FxLayer, type FxSpell, isStone, PATTERN_IDS, PATTERNS } from './catalog';
+import { alone, drawChoice, useChoiceSheet, wearing } from './choices';
 import { type Pics, paintThumb, THUMB } from './clip';
 import { FOCUS } from './fit';
 import { assets, dropLayer, layerOf, newLayer, type SkillDoc, tool } from './model';
@@ -71,7 +71,8 @@ import {
 const THUMBS = {
   thumbWidth: THUMB.width,
   thumbHeight: THUMB.height,
-  stillTime: 0.4,
+  /* 小於 0＝靜止，用拍好的小圖 */
+  stillTime: -1,
   minItemWidth: 96,
 };
 const OWN_PATTERN: Record<string, string> = { pic: '自己的圖', own: '自己寫的' };
@@ -82,22 +83,6 @@ export const layerName = (l: FxLayer) =>
       ? (OWN_PATTERN[l.pattern] ?? PATTERNS[l.pattern]?.name.replace('石紋：', ''))
       : undefined,
   );
-/** 只有這一層、從頭開始的一份（縮圖用） */
-const alone = (l: FxLayer, spell?: FxSpell): FxSpell => {
-  const layer = { ...l, on: true, delay: 0, after: 0 };
-  const round = l.motion === 'horizon' ? 5.5 : 2.3;
-  const wide = Math.max(60, Math.abs(l.radius) * round, Math.abs(l.height) * 1.5, l.size * 2.6);
-  return {
-    seed: spell?.seed ?? 7,
-    duration: l.life,
-    focus:
-      l.offset +
-      (l.motion === 'gather' || l.motion === 'nova' || l.motion === 'burst' ? 0 : l.height / 2),
-    span: Math.min(700, wide),
-    look: spell?.look ?? PLAIN_LOOK,
-    layers: [layer],
-  };
-};
 /** 改了哪一層只重畫哪一層 */
 const posters = new WeakMap<FxLayer, { pics: Pics; canvas: HTMLCanvasElement }>();
 function posterOf(l: FxLayer, spell: FxSpell, pics: Pics): HTMLCanvasElement {
@@ -138,13 +123,14 @@ function Num({ id, k, motion }: Of & { k: LayerNumber; motion: Motion }) {
 }
 const MOTION_OPTIONS = MOTIONS.map((value) => ({ value, label: MOTION_LABEL[value] }));
 function MotionPicker({ layer }: { layer: FxLayer }) {
-  const { color, endColor } = useDeferredValue(layer);
+  const sheet = useChoiceSheet();
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D, m: Motion, u: number) => {
-      const l = { ...starterOf(m), color, endColor };
+      if (u < 0) return drawChoice(ctx, sheet, `motion:${m}`);
+      const l = starterOf(m);
       paintThumb(ctx, alone(l), u * l.life);
     },
-    [color, endColor],
+    [sheet],
   );
   return (
     <ThumbChoice<Motion>
@@ -180,24 +166,16 @@ function MotionPicker({ layer }: { layer: FxLayer }) {
 function PatternPicker({ layer }: { layer: FxLayer }) {
   const rock = layer.motion === 'rock';
   const later = useDeferredValue(layer);
+  const { color } = later;
+  const sheet = useChoiceSheet();
+  const live = useRef(later);
+  live.current = later;
   const draw = useCallback(
     (ctx: CanvasRenderingContext2D, pattern: string, u: number) => {
-      const l: FxLayer = {
-        ...later,
-        pattern,
-        pose: null,
-        travel: null,
-        keys: [],
-        pic: null,
-        offset: 0,
-        height: 0,
-        glow: Math.max(0.8, later.glow),
-        radius: rock ? 0 : 60,
-        ...(rock ? { size: 60 } : {}),
-      };
-      paintThumb(ctx, { ...alone(l), focus: 0, span: 150 }, u * l.life);
+      if (u < 0) return drawChoice(ctx, sheet, `pattern:${pattern}`, color);
+      paintThumb(ctx, wearing(live.current, pattern), u * live.current.life);
     },
-    [later, rock],
+    [sheet, color],
   );
   const options = useMemo(
     () =>
@@ -238,7 +216,7 @@ function OwnCode({ layer }: { layer: FxLayer }) {
         rows={9}
         maxLength={3072}
         testId="own-code"
-        error={problem ?? undefined}
+        error={problem || undefined}
         get={(d) => layerOf(d, layer.id).code}
         set={(d, v) => {
           layerOf(d, layer.id).code = v;

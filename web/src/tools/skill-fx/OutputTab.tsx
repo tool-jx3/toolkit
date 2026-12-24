@@ -8,6 +8,7 @@ import type { Playback } from '@/ui/usePlayback';
 import { soundOf } from './clip';
 import { tool } from './model';
 import { FPS_CHOICES } from './rules';
+import { F } from './shared';
 
 const RATES = [24, 30, 60] as const;
 const onto = (clip: PictureClip, color: string): PictureClip => ({
@@ -37,6 +38,7 @@ export function OutputTab({
   const audible = tool.use((d) => d.mix.on);
   return (
     <div className="flex min-w-0 flex-col gap-4">
+      <F.Text label="檔名用的標題" maxLength={60} {...F.on('title')} />
       <Segmented<'picture' | 'movie'>
         aria-label="要存成"
         value={kind}

@@ -1,4 +1,4 @@
-/** 立體技能特效的引擎（用法見 docs/refactor/reference/core-motion.md） */
+/** 立體技能特效的引擎（用法見 docs/refactor/reference/core-image.md） */
 export * from './camera';
 export * from './clock';
 export * from './defaults';
