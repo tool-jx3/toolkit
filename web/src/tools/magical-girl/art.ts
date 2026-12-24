@@ -211,13 +211,13 @@ export function teamPicture(d: GirlDoc): Picture {
     });
     if (i) items.push(line(x0 + slant / 2, 0, x0 - slant / 2, V, { stroke: paper, width: 10 }));
   });
-  const k = Math.min(1, (band / 330) * 0.96);
+  const k = Math.min(1, (band / 330) * 0.88);
   d.team.forEach((g, i) => {
     const cx = i * band + band / 2;
     items.push({
       type: 'group',
       x: cx + 14,
-      y: 470 + (i % 2 ? 26 : 0),
+      y: 492 + (i % 2 ? 22 : 0),
       scale: k,
       items: heroine(g),
     });
