@@ -1,9 +1,28 @@
 /** 「文字」分頁：店名、副標、小字、圖案、字型（字型沒有的字在這裡提醒）。 */
-import { Field, FontPicker, Notice, Section, TextArea, TextInput, ThumbChoice } from '@/ui';
+import {
+  Field,
+  FontPicker,
+  Notice,
+  Section,
+  Segmented,
+  Slider,
+  TextArea,
+  TextInput,
+  ThumbChoice,
+} from '@/ui';
 import { glyphNote, latinFrom } from './fonts';
 import { ICON_IDS, ICONS, type IconId } from './icons';
 import { lampKeeper } from './lamps';
-import { type Doc, type FontRef, NAME_MAX, NOTE_ROWS, SUB_MAX, tidyNotes } from './model';
+import {
+  type Doc,
+  type FontRef,
+  type LetteringStyle,
+  NAME_MAX,
+  NOTE_ROWS,
+  SUB_MAX,
+  tidyNotes,
+  WIDE,
+} from './model';
 import { docNow, type FontNote, gesture, step, tweak, useDoc, useSession } from './store';
 import { S } from './strings';
 
@@ -15,6 +34,7 @@ function FontNotes({ note, testId }: { note: FontNote | null; testId: string }) 
     <Notice tone="warning">
       <div data-testid={testId}>
         {note.failed ? <p className="m-0">{T.failed(note.family)}</p> : null}
+        {note.redrawn ? <p className="m-0">{T.redrawn(note.redrawn)}</p> : null}
         {note.bent ? <p className="m-0">{T.bent(note.bent)}</p> : null}
         {note.absent ? <p className="m-0">{T.absent(note.family)}</p> : null}
         {note.swapped.map((g) => (
@@ -99,7 +119,9 @@ function fontHint(font: FontRef, neon = false): string | undefined {
 export function WordsTab() {
   const d = useDoc((s) => s.data);
   const notes = useSession((s) => s.notes);
-  const font = d.looks[d.kind].font;
+  const look = d.looks[d.kind];
+  const { font } = look;
+  const neon = d.kind === 'neon';
   const each = d.kind === 'lantern' && d.looks.lantern.each;
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -140,7 +162,7 @@ export function WordsTab() {
         </Field>
       </Section>
       <Section title={T.fonts} fixed>
-        <Field label={T.font} hint={fontHint(font, d.kind === 'neon')}>
+        <Field label={T.font} hint={fontHint(font, neon)}>
           <FontPicker
             value={font}
             previewText={d.name || undefined}
@@ -152,6 +174,48 @@ export function WordsTab() {
           />
         </Field>
         <FontNotes note={notes.name} testId="font-note" />
+        <Field label={T.lettering} hint={neon ? T.letteringNeonHint : T.letteringHint}>
+          <Segmented<LetteringStyle>
+            value={look.lettering}
+            onValueChange={(v) =>
+              step((x) => {
+                x.looks[x.kind].lettering = v;
+              })
+            }
+            options={Object.entries(neon ? T.letteringsNeon : T.letterings).map(([v, label]) => ({
+              value: v as LetteringStyle,
+              label,
+            }))}
+          />
+        </Field>
+        {look.lettering !== 'font' ? (
+          <Field label={T.bold} hint={T.boldHint}>
+            <Slider
+              value={look.bold}
+              min={0}
+              max={100}
+              onChange={(v) =>
+                tweak((x) => {
+                  x.looks[x.kind].bold = v;
+                })
+              }
+            />
+          </Field>
+        ) : null}
+        <Field label={T.wide}>
+          <Slider
+            value={look.wide}
+            min={WIDE.min}
+            max={WIDE.max}
+            step={5}
+            valueText={(v) => `${v}%`}
+            onChange={(v) =>
+              tweak((x) => {
+                x.looks[x.kind].wide = v;
+              })
+            }
+          />
+        </Field>
         <Field label={T.smallFont} hint={fontHint(d.smallFont)}>
           <FontPicker
             value={d.smallFont}

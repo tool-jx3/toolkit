@@ -389,3 +389,28 @@ describe('畫出來的圖', () => {
     }
   });
 });
+
+describe('菜單：店名的寫法', () => {
+  const fake = {
+    line: (t: string) => ({
+      width: 10,
+      shapes: [{ type: 'path' as const, d: `M0 0L${t.length} 0` }],
+    }),
+  };
+  const has = (look: (typeof menu.LOOKS)[number], lettering: menu.LetteringStyle, pen = true) => {
+    const d = { ...menu.initialDoc(), ...menu.PRESET[look], look, lettering, title: '月光' };
+    const text = JSON.stringify(menuArt.menuPicture(d, pen ? fake : null));
+    return { path: text.includes('"M0 0L2 0"'), plain: text.includes('"月光"') };
+  };
+  it('每一種樣子都能換；字型還沒載好、寫不出來時用一般的字', () => {
+    for (const look of menu.LOOKS) {
+      expect(has(look, 'inline')).toEqual({ path: true, plain: false });
+      expect(has(look, 'bold')).toEqual({ path: true, plain: false });
+      expect(has(look, 'font')).toMatchObject({ plain: true });
+      expect(has(look, 'inline', false)).toEqual({ path: false, plain: true });
+    }
+  });
+  it('以前存的菜單照原本的字型', () => {
+    expect(menu.normalize({ look: 'tavern', title: '舊的店' }).lettering).toBe('font');
+  });
+});
