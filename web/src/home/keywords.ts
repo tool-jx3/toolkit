@@ -270,6 +270,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'x-banner':
     'twitter 推特 橫幅 封面 首圖 header banner ヘッダー ヘッダー画像 個人頁面 尺寸 5:2 3:1 1500 500 3000 1200 裁切 安全範圍 參考線 頭像 vtuber プロフィール',
+  'block-title':
+    'minecraft 麥塊 麦块 當個創世神 我的世界 方塊 像素 立體字 3d 字 3d title logo 標題 片名 體素 voxel mctitle mc 材質 石頭字 金屬字 透明 svg glb gif 去背',
   'slash-logo':
     'logo 標題 片名 標誌 標準字 劇本標題 團名 斜體 斜切 漸層 切字 svg 向量 透明 タイトルロゴ ロゴメーカー ロゴ title logo maker 登場動畫 去背',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',

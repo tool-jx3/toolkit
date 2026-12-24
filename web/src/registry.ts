@@ -1699,6 +1699,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'block-title',
+    name: '方塊立體標題',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'Minecraft Title Generator',
+      url: 'https://mctitlegenerator.com/',
+    },
+  },
+  {
     id: 'slash-logo',
     name: '斜切標題 Logo',
     group: 'G7',
