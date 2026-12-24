@@ -269,7 +269,7 @@ test('複製一頁、換順序、改封面的字', async ({ page }) => {
   await page.getByRole('button', { name: /^封面橫幅/ }).click();
   await page.getByRole('textbox', { name: '上面的小字' }).fill('另一個她');
   await mode(page, '閱讀');
-  await expect(wiki(page).locator('.hero')).toContainText('另一個她');
+  await expect(wiki(page).locator('.cover')).toContainText('另一個她');
   expect(errors).toEqual([]);
 });
 
