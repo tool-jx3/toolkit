@@ -33,6 +33,10 @@ export interface Word {
   deg?: number;
   bold?: boolean;
   tone?: 'main' | 'gather' | 'fold' | 'soft';
+  /** 寫在一條線旁邊的字：離開那條線的方向（字放大時要離遠一點） */
+  away?: P2;
+  /** 那條線旁邊放得下多寬（公分） */
+  span?: number;
 }
 export interface Sheet {
   id: string;
@@ -136,6 +140,8 @@ function sheetOf(v: Draft, p: Piece, notches: readonly Notch[], o: SheetOptions)
       const [from, to] = [(z.to - z.from) * k, z.finish * k];
       const text = `${p.part === 'skirt' && v.skirt?.pleat ? '打褶' : '抽皺'} ${cm(from)} → ${cm(to)} 公分`;
       const size = Math.min(usual * 0.75, (lengthOf(l) * 0.9) / wordWidth(text));
+      const [p0, p1] = [l[0]!, l.at(-1)!];
+      const chord = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
       let deg = (Math.atan2(m.dir[1], m.dir[0]) * 180) / Math.PI;
       if (deg > 91 || deg < -89) deg += 180;
       words.push({
@@ -144,6 +150,8 @@ function sheetOf(v: Draft, p: Piece, notches: readonly Notch[], o: SheetOptions)
         size,
         deg,
         tone: 'gather',
+        away: [-m.dir[1], m.dir[0]],
+        span: chord * (chord > lengthOf(l) * 0.995 ? 0.95 : 0.78),
       });
     }
   }

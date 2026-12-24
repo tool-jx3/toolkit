@@ -134,18 +134,34 @@ export function boardPicture(
       }),
     );
     for (const i of s.inks) items.push(inkShape(i, at, mm));
-    for (const w of s.words) {
+    /* 片名先放，抽皺的字讓開它 */
+    let name: { x0: number; x1: number; y0: number; y1: number } | null = null;
+    for (const w of [...s.words].sort((p, q) => Number(!!q.bold) - Number(!!p.bold))) {
       if (o.big && !w.bold && w.tone !== 'gather') continue;
       /* 放大的字不可以比那一片還寬 */
-      const room = ((w.deg ? l.h : l.w) * k * 0.86) / wordWidth(w.text);
+      const room = ((w.span ?? (w.deg ? l.h : l.w) * 0.86) * k) / wordWidth(w.text);
       const size = Math.max(w.size * k, Math.min(o.big ?? 0, room));
       if (size < 4.5) continue;
-      const spot = at(w.at);
+      const more = w.away ? (size / k - w.size) * 0.9 : 0;
+      const spot = at(w.away ? [w.at[0] + w.away[0] * more, w.at[1] + w.away[1] * more] : w.at);
       /* 放大了就推回那一片的範圍裡 */
       const half = (wordWidth(w.text) * size) / 2;
       const [left, right] = [(l.x + pad) * k + half, (l.x + l.w + pad) * k - half];
-      const [x, y] =
-        w.deg || right < left ? spot : [Math.min(right, Math.max(left, spot[0])), spot[1]];
+      const y = spot[1];
+      let x = w.deg || right < left ? spot[0] : Math.min(right, Math.max(left, spot[0]));
+      if (w.bold) name = { x0: x - half, x1: x + half, y0: y - size / 2, y1: y + size / 2 };
+      else if (
+        name &&
+        w.away &&
+        Math.abs(w.deg ?? 0) < 20 &&
+        x + half > name.x0 &&
+        x - half < name.x1 &&
+        y + size / 2 > name.y0 &&
+        y - size / 2 < name.y1
+      ) {
+        x = name.x1 + size * 0.5 + half;
+        if (x > right) continue;
+      }
       const t = text(w.text, w.deg ? 0 : x, (w.deg ? 0 : y) + size * 0.35, size, {
         fill: WORD_COLORS[w.tone ?? 'main'],
         anchor: 'middle',
