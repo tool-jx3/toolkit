@@ -143,6 +143,7 @@ const CASES: Case[] = [
   { id: 'slash-logo', label: '標題', canvas: 'slash-canvas' },
   { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
   { id: 'finisher', tab: '招式', label: '招式名' },
+  { id: 'focus-zoom', tab: '文字', label: '要放的字' },
   { id: 'verdict-cutin', tab: '文字', label: '劇本名' },
   { id: 'mascot-maker', tab: '表情與台詞', label: '名字', canvas: 'mascot-canvas' },
   { id: 'magic-wand', tab: '設定卡', label: '道具的名字', canvas: 'wand-canvas' },
@@ -237,6 +238,7 @@ const CASES: Case[] = [
   { id: 'avatar-studio', label: '名字' },
   { id: 'animal-booth', label: '名字' },
   { id: 'glass-light', tab: '匯出', label: '檔名' },
+  { id: 'birthstone-roll', tab: '匯出', label: '檔名' },
   {
     id: 'talk-sprite',
     tab: '畫面',

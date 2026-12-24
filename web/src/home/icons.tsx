@@ -60,6 +60,7 @@ import {
   Crop,
   Crown,
   createLucideIcon,
+  Diamond,
   Dice5,
   Dices,
   DoorOpen,
@@ -281,6 +282,7 @@ import {
   Wine,
   Wrench,
   Zap,
+  ZoomIn,
 } from 'lucide-react';
 
 /** 房間版面設計（本站自己畫）：房間的外框、挖出來的前景窗、上面的標題線、下面兩個立繪位的名牌 */
@@ -572,6 +574,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'mineral-garden': Pickaxe,
   'parfait-maker': IceCreamBowl,
   'glass-light': Wine,
+  'birthstone-roll': Diamond,
   'magical-girl': Heart,
   'witch-barrier': Scissors,
   'witch-file': Eye,
@@ -691,6 +694,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'chibi-sticker': Sticker,
   'typing-pet': Cat,
   'image-motion': ImagePlay,
+  'focus-zoom': ZoomIn,
   cinemagraph: LassoSelect,
   'video-check': ListVideo,
   'chart-maker': ChartColumnIncreasing,

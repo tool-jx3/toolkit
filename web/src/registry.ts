@@ -1665,6 +1665,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'birthstone-roll',
+    name: '誕生石登場',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'Ning Everhart／拾光石 Tumblelight',
+      url: 'https://github.com/Ning-Everhart/Tumblelight',
+    },
+  },
+  {
     id: 'magical-girl',
     name: '魔法少女設定',
     group: 'G9',
@@ -1901,6 +1911,13 @@ export const TOOLS: readonly ToolEntry[] = [
       name: 'みさき／Float 画像APNGメーカー',
       url: 'https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198',
     },
+  },
+  {
+    id: 'focus-zoom',
+    name: '集中線放大動畫',
+    group: 'G2',
+    status: 'live',
+    inspiration: { name: '集中線ズームメーカー', url: 'https://asonde.me/zoom/' },
   },
   {
     id: 'cinemagraph',

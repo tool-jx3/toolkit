@@ -358,6 +358,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '芭菲 百匯 帕菲 聖代 甜點 甜品 冰淇淋 冰品 飲料 咖啡廳 咖啡館 下午茶 菜單 食物 料理 蛋糕 水果 鮮奶油 布丁 巧克力 角色特調 應援 聯名 生日 留言 小紙條 展示架 立體 3d glb 素材 道具 パフェ カフェ スイーツ コラボカフェ parfait sundae dessert cafe',
   'glass-light':
     '玻璃 杯子 酒杯 瓶子 酒瓶 藥水 藥水瓶 魔藥 毒藥 飲料 調酒 雞尾酒 啤酒 威士忌 紅酒 酒館 香水 寶石 鑽石 水晶球 三稜鏡 彩虹 光紋 焦散 折射 透光 影子 標籤 燙金 立體 3d 素材 道具 透明 去背 ガラス ポーション カクテル 薬瓶 宝石 コースティクス glass potion bottle drink cocktail caustics gem prism crystal ball blender prismforge',
+  'birthstone-roll':
+    '誕生石 生日石 寶石 鑽石 紅寶石 藍寶石 水晶 生日 慶生 壽星 角色生日 月份 登場 出場 滾動 翻滾 旋轉 骰子 光斑 焦散 折射 信紙 動畫 動圖 影片 立體 3d glb 素材 直播 obs 透明 去背 誕生日 宝石 登場演出 birthstone birthday gem diamond ruby sapphire roll tumble entrance dice caustics tumblelight',
   'spot-color':
     '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'pose-doll':
@@ -382,6 +384,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '角色圖鑑 角色介紹 手遊 角色卡 立繪 語音 好感度 換裝 造型 差分 檔案 character profile キャラ紹介 立ち絵 ボイス 陣營 名冊 自創角色 OC',
   'hand-prop':
     '手 手勢 道具 小物 立繪 差分 拿東西 杯子 珍珠奶茶 雨傘 花束 貓耳 眼鏡 帽子 頭飾 武器 立ち絵 小物 手 差分 持ち物 prop hand',
+  'focus-zoom':
+    '集中線 放大 拉近 特寫 鏡頭 推近 臉 眼睛 震驚 衝擊 咚 迷因 梗圖 吐槽 反應圖 效果線 速度線 漫畫 漫畫線 閃光 大失敗 大成功 兇手 動圖 gif 影片 音效 立繪 角色 cut-in 切入 ズーム ドン 集中線ズーム 効果線 ドアップ zoom punch in focus lines speed lines meme reaction 집중선 줌',
   cinemagraph:
     '動態插圖 動態背景 動態桌布 會動的圖 局部 只有一部分動 循環 無縫 雨 下雨 窗戶 雪 花瓣 熱氣 蒸氣 煙 眨眼 水面 湖 海 雲 火 壁爐 蠟燭 燈光 霓虹 星星 頭髮 搖擺 呼吸 電視 螢幕 影片 直播 待機畫面 背景 シネマグラフ 雨 湯気 瞬き ループ lofi cinemagraph live2d 微動 wallpaper loop',
   'video-check':

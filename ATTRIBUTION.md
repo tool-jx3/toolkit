@@ -106,6 +106,7 @@
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [lokilily](https://github.com/lokilily) 與
+[Ning Everhart](https://github.com/Ning-Everhart) 與
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
@@ -115,6 +116,7 @@
 [RoRoCrate](https://github.com/RoRoCrate) 與
 [Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 與
 [ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
+[集中線ズームメーカー](https://asonde.me/zoom/) 與
 [legions-developer](https://github.com/legions-developer) 與
 [finktheartist](https://github.com/finktheartist) 與
 [gamedev-superpowers](https://github.com/gamedev-superpowers) 與
@@ -404,6 +406,7 @@
 | `mineral-garden` | 礦石培育 | [Hami／宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（未授權；只參考玩法，程式、模型、礦石的外觀與說明都是本站自己做的） | —（新收錄，沒有舊版） |
 | `parfait-maker` | 立體芭菲調製 | [lokilily／芭菲 Parfait for Two](https://github.com/lokilily/parfait-for-two)（程式 PolyForm Noncommercial 1.0.0、文字與美術 CC BY-NC 4.0，都限制商業使用；只參考玩法，沒有讀它的程式碼，也沒有使用它的模型、圖片與文字；形狀、材質、菜單與介面都是本站自己做的） | —（新收錄，沒有舊版） |
 | `glass-light` | 玻璃光影 | [Voyde Procedural／PrismForge](https://x.com/i/status/2135924127206944952)（付費的 Blender 外掛；只看過介紹的貼文與示範影片，參考「玻璃、飲料、光紋做成一套」這個想法，沒有它的程式與檔案；畫法、形狀、材質、範本都是本站自己做的） | —（新收錄，沒有舊版） |
+| `birthstone-roll` | 誕生石登場 | [Ning Everhart／拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight)（美術與動畫 CC BY-NC 4.0，程式另有非商用許可；只參考「誕生石滾進來、自轉、光落在紙上」這個想法，沒有使用它的模型、動作資料、紙樣與程式；寶石的形狀、物理、畫法、紙和範本都是本站自己做的） | —（新收錄，沒有舊版） |
 | `magical-girl` | 魔法少女設定 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-barrier` | 魔女結界 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
@@ -437,6 +440,7 @@
 | `typing-pet` | 打字桌寵 | [Typing Pet](https://github.com/swoonqx/TypingPet)（swoonqx；沒有標示授權，只照公開的說明做它能用的圖，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
+| `focus-zoom` | 集中線放大動畫 | [れとるときゃりー／集中線ズームメーカー](https://asonde.me/zoom/)（未標示授權；只參考功能，程式、集中線的畫法、聲音、示範的圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `cinemagraph` | 局部動態圖 | [shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（未標示授權；只參考「用遮罩決定哪裡會動、其他地方留原圖、每一種動作都是整數圈」的做法，沒有使用文章的圖、影片與文字，程式與四張範例圖都是自己做的） | —（新收錄，沒有舊版） |
 | `video-check` | 影片交件檢查 | [rillvela／AI 漫畫動畫交件前檢查表的貼文](https://x.com/rillvela/status/2135729728019460104)（檢查表禁止再散布；只參考「影片交件前照表檢查」這個題目，沒有下載、沒有使用檢查表的檔案與文字，檢查項目、分類與程式都是本站自己寫的） | —（新收錄，沒有舊版） |
 | `chart-maker` | 動態圖表產生器 | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT） | —（新收錄，沒有舊版） |
@@ -726,11 +730,15 @@
 
 `glass-light`（玻璃光影，2026-12-24，使用者貼了[一則介紹的貼文](https://x.com/i/status/2135924127206944952)）：貼文介紹的是 Voyde Procedural 的 Blender 外掛 PrismForge（付費），內容是現成的玻璃材質、可以調份量的飲料、玻璃上的標籤，和光穿過玻璃在桌上的光紋。本站只看過貼文的文字與示範影片，沒有買、也沒有看過外掛的檔案；光線追蹤與光紋的程式（WebGL2）、杯瓶的輪廓、玻璃與飲料的顏色、桌面、背景、標籤、範本與介面文字都是自己做的，沒有收進任何檔案。
 
+`birthstone-roll`（誕生石登場，2026-12-25，使用者貼了[一則介紹的貼文](https://x.com/i/status/2136121785578082637)）：貼文介紹的是 Ning Everhart 的 [拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight)——十二顆誕生石各有性格地滾進畫面，停下來慢慢自轉，折射的光落在紙上，附三十張紙樣。它的美術與動畫是 CC BY-NC 4.0、程式另有非商用許可，不能放進 MIT 的本站，所以模型、動作資料、紙樣、程式都沒有收進來，也沒有照著改寫；只參考「滾進來、自轉、光落在紙上」這個想法。寶石的切面、剛體的翻滾、折射與光斑（WebGL2）、37 種紙、寶石的顏色、範本與介面文字都是本站自己做的。哪個月是哪一種寶石，照日本 2021 年改訂的誕生石與美國珠寶商協會公布的清單。
+
 `x-banner`（X 橫幅預覽與裁切，2026-12-24，使用者貼了 [kentax 的貼文](https://x.com/kentax/status/2135738550599717293)）：原作「KTX X Header Preview」是可以下載的網頁工具，貼文沒有標示授權。沒有下載它，只從貼文的截圖參考「3:1 與 5:2 的參考線、手機與電腦的預覽、存透明參考線」的做法；安全範圍的數字沒有沿用，照 X 的設計師 Alex Abraham 2026-12-16 公布的 [5:2 版型](https://x.com/alexabraham/status/2133274289201610958)自己量（版型圖沒有收進 repo）。手機與電腦的畫面是自己畫的示意，沒有 X 的標誌與圖示；範例圖用本站的剪影風景（`core/vector/scenery`）。
 
 `slash-logo`（斜切標題 Logo，2026-12-23，使用者貼了 [rnarr_ 的「超ロゴメーカー！」](https://cpk-logo-maker.rnarron.workers.dev/)）：原作是《超かぐや姫！》的非官方粉絲工具，沒有標示授權，字形是作者自己畫的。只從操作畫面與示範影片參考「斜切上色的片名 Logo、點字改字、存透明 PNG 與 SVG」的做法；字形資料、配色、程式與作品的官方 Logo 都沒有沿用。這裡的字是讀字型檔（預設思源黑體，OFL）的外框再加工，樣子與漸層是自己配的。
 
 `toile-maker`（復古花紋桌布，2026-12-23，使用者貼了 [Nythis 的「Vintage Folklore」](https://x.com/Nythis110929/status/2135714542521090134)）：只參考「單色的古典印花布上放一隻有顏色的龍和金色的星星」這個樣子。貼文沒有標示授權，圖沒有收進本站，也沒有照著描。花紋裡的 193 張版畫是另外從公有領域的收藏找的：克里夫蘭美術館、大都會藝術博物館、芝加哥藝術博物館的 Open Access（CC0 1.0）與 Project Gutenberg、Internet Archive 上著作權已經到期的書（Thomas Bewick《A History of British Birds》、John Ashton《Curious Creatures in Zoology》等），剪下來、去掉底、改成四階的灰；逐張的名稱與來源在 [`web/src/core/artlib/print/SOURCES.md`](web/src/core/artlib/print/SOURCES.md)。這些圖也放在全站共用的素材庫。藤蔓、布料的質感、星星、上色、排法都是本站自己寫的。
+
+`focus-zoom`（集中線放大動畫，2026-12-25，使用者貼了一則貼文說「加入這個」）：功能參考 [れとるときゃりー 的「集中線ズームメーカー」](https://asonde.me/zoom/)（[貼文](https://x.com/retoruto_carry/status/2136050489544614324)）。原作沒有標示授權，所以只參考有哪些功能；拉近的時間與鏡頭、七種集中線、字的排法、每一下的聲音、12 個現成的效果都是本站自己寫的，示範的人是本站內建的人物，沒有收進原作的程式、圖片與文字。
 
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
