@@ -724,6 +724,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'any-dice': Dice5,
   'pixel-icon': Cherry,
   'pixel-planet': Globe,
+  'pixel-walk': Footprints,
   'memory-reel': Projector,
   'vocal-harmony': Music4,
   'chara-qa': MessageCircleQuestionMark,

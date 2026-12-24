@@ -140,6 +140,7 @@
 [立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/) 與
 [一幕。](https://sazano123.com/blog/89071.html) 與
 [johnpolacek](https://github.com/johnpolacek) 與
+[yiqiangchen2026](https://github.com/yiqiangchen2026) 與
 [loktar00](https://github.com/loktar00) 與
 [Meiker](https://meiker.io/) 與
 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 與
@@ -156,7 +157,7 @@
 [inkle](https://github.com/inkle) 與
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
-[それもうあった？](https://existed.tools.niwatoliver.dev/) 等人製作的網頁小工具與開源專案為靈感來源的 304 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[それもうあった？](https://existed.tools.niwatoliver.dev/) 等人製作的網頁小工具與開源專案為靈感來源的 305 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -451,6 +452,7 @@
 | [立繪加手與道具](https://tool-jx3.github.io/toolkit/tools/hand-prop/) | 立繪加手與道具：放一張去背的立繪，點一個道具就連手一起加上去。16 種手勢（握、捏、托、提、比 YA、手指愛心…）、80 種道具（飲料、食物、小東西、武器與法器、玩偶、頭飾、眼鏡）都能換色，也能拿自己的圖；10 種袖子與手套、指甲油、膚色從立繪上點一下取得。可以左右相反、躲到立繪後面、用橡皮擦擦掉多的部分、調線條粗細、整張描邊。存完成圖或只有手與道具的透明圖 |
 | [日誌對話劇](https://tool-jx3.github.io/toolkit/tools/log-theater/) | 日誌對話劇：讀 CCFOLIA 的 HTML 日誌（新舊兩種格式、多個分頁檔可以合併），選分頁、去掉擲骰與閒聊，變成一行一句的台本；日誌裡的頭像會變成角色的表情。台本可以直接改，也能從頭自己寫：換背景、登場退場、換表情、音樂、章節、6 種效果。8 種內建風景與自己的背景圖、7 種對話框、16:9／4:3／1:1。匯出單一 HTML：打字機出字、自動播放、快轉、回顧、章節、記住上次看到哪裡；另有封面圖 |
 | [微縮房間](https://tool-jx3.github.io/toolkit/tools/mini-room/) | 微縮房間：一間切開來看的 3D 小房間，轉動時擋住視線的牆會自己收掉（或留矮牆、變透明）。12 種範本（酒館、偵探的書房、地牢、魔女的房間、和室、現代的客廳、教室、地下實驗室、太空船的艦橋、廢棄的聖堂、麵包店、龍的寶庫）、約 120 種家具與小東西、12 種地板、12 種牆；在預覽上點就放、拖曳就搬，小東西會自己放到桌面上，掛牆的會貼牆，立牌與畫可以放自己的圖。白天到只有燈光 4 種時間、從窗戶照進來的光、會搖的火光。匯出這個角度的 PNG／JPEG、轉一圈的 GIF／WebP／APNG／MP4、對齊格線的俯視地圖、GLB |
+| [像素角色動畫](https://tool-jx3.github.io/toolkit/tools/pixel-walk/) | 選零件配出一個 Q 版像素小人，側面會走會跳：14 種瀏海、22 種頭髮、獸耳與角、26 種帽子、24 種衣服、26 種武器與道具、背上的東西、尾巴，共兩百多種，13 個顏色；30 個現成的角色，也可以隨機一個。走路、站著、跑、跳、攻擊、施法、防禦、受傷、倒下、揮手、歡呼、說話、坐、睡 14 種動作，最多 8 個人排成一排。匯出透明的 GIF／WebP／APNG、連續圖加 JSON 說明（給遊戲引擎），或一群人在畫面底部走來走去的 HTML（OBS 用）；也可以放自己的走路連續圖 |
 | [會轉身的像素小人](https://tool-jx3.github.io/toolkit/tools/voxel-walker/) | 會轉身的像素小人：用小方塊堆出來的角色，從任何方向、任何高度看都是對的。4 種體型、15 種髮型、21 種帽子與頭飾、耳朵與角、14 種臉、18 種衣服、背上與手上的東西，10 個顏色；32 個現成的角色與 6 組隊伍，也可以隨機一個。走路、跑步、躡手躡腳、揮武器、施法、跳舞等 20 種動作，最多 6 個人排一排、三角隊形或繞圈走。匯出 GIF／WebP／APNG／MP4／PNG，與 4／8／16 方向的走路圖、RPG Maker 格式的走路圖 |
 | [捏角色網頁](https://tool-jx3.github.io/toolkit/tools/picker-maker/) | 捏角色網頁：把自己畫的分層圖變成大家可以捏角色的網頁。放一個 PSD，群組就是部位（瀏海、衣服…）、圖層就是零件，遮色片、剪裁與色彩增值都照著疊；沒有 PSD 也可以放一組 PNG 或 ZIP。每個部位可以設一定要選、可以選好幾個、跟著別的部位、選到誰時藏起誰，給一組可以換的顏色（黑線與亮部會留著）。匯出單一 HTML：挑零件、換色、隨機（可以鎖住）、存全身與頭像的 PNG、用一串造型碼分享，還會寫上你訂的使用範圍。內建 15 個部位、99 個零件的範例，可以下載範例的 PSD 照著畫 |
 | [說話立繪](https://tool-jx3.github.io/toolkit/tools/talk-sprite/) | 說話立繪：放閉嘴和張嘴兩張去背的圖，角色就會跟著聲音張嘴、彈跳，有閉眼的圖還會眨眼；只有一張圖時可以在圖上畫一個嘴巴（八種樣子，可以用膚色蓋掉原本的嘴）。最多 12 個表情，直播時按數字鍵換；大聲時跳起來、換成別的表情。匯出一個 HTML 放進 OBS 的瀏覽器來源，直接讀 OBS 混音器的音量，不用麥克風的權限；也可以照一段台詞的聲音檔存成透明的動圖、有聲音的 MP4 或透明 WebM。沒有圖時有 16 個內建人物、6 種表情可以先玩 |
@@ -797,6 +799,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `hand-prop` | [立繪加手與道具](https://tool-jx3.github.io/toolkit/tools/hand-prop/) | [立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/) |
 | `log-theater` | [日誌對話劇](https://tool-jx3.github.io/toolkit/tools/log-theater/) | [一幕。](https://sazano123.com/blog/89071.html)、[rururu222/ccfolia-novel](https://github.com/rururu222/ccfolia-novel)、[nagamine-rgb/adv-maker](https://github.com/nagamine-rgb/adv-maker) |
 | `mini-room` | [微縮房間](https://tool-jx3.github.io/toolkit/tools/mini-room/) | [johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway) |
+| `pixel-walk` | [像素角色動畫](https://tool-jx3.github.io/toolkit/tools/pixel-walk/) | [yiqiangchen2026/pixel-ai-chan](https://github.com/yiqiangchen2026/pixel-ai-chan) |
 | `voxel-walker` | [會轉身的像素小人](https://tool-jx3.github.io/toolkit/tools/voxel-walker/) | [loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation) |
 | `picker-maker` | [捏角色網頁](https://tool-jx3.github.io/toolkit/tools/picker-maker/) | [Meiker](https://meiker.io/) |
 | `talk-sprite` | [說話立繪](https://tool-jx3.github.io/toolkit/tools/talk-sprite/) | [veadotube mini](https://olmewe.itch.io/veadotube-mini) |
