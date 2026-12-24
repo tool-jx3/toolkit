@@ -139,7 +139,7 @@
 [Meiker](https://meiker.io/) 與
 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 與
 [CHARAT](https://charat.me/) 與
-[Hero Forge](https://www.heroforge.com/) 等人製作的網頁小工具與開源專案為靈感來源的 279 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[Hero Forge](https://www.heroforge.com/) 等人製作的網頁小工具與開源專案為靈感來源的 280 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -398,6 +398,7 @@
 | [打字桌寵](https://tool-jx3.github.io/toolkit/tools/typing-pet/) | 跟著打字的桌面小角色：和 Q 版貼圖同一套零件拼一個人、28 種小動物（貓、寶箱怪、二十面骰、克蘇魯…），或放自己的立繪與差分；桌子 15 種、鍵盤到大釜 21 種、擺設 28 種、整套桌面 24 組。平常、左手、右手之外最多 20 個按鍵反應（49 個範本：Enter 拍桌、Esc 躲起來、大成功、理智歸零…），姿勢、表情、28 種特效、台詞都能換，在頁面上打字就能試。存成 Typing Pet 用的圖包（PNG／APNG）、單一檔案的網頁版，或配合 OBS 的 input-overlay 外掛、在任何視窗打字都會動的 OBS 版 |
 | [小說本排版](https://tool-jx3.github.io/toolkit/tools/novel-book/) | 貼上小說或跑團紀錄，馬上排成一本書：直書、橫書、上下兩欄，25 開、文庫本、四六判等紙張；注音與讀音、著重號、縱中橫、避頭尾，書名頁、目錄、頁碼、書眉、版權頁、插圖與封面；會列出要改的地方，在書頁上按兩下就跳回原稿；存成向量文字的 PDF（可以加出血）或 PNG |
 | [圖片動態產生器](https://tool-jx3.github.io/toolkit/tools/image-motion/) | 一張去背的圖（道具、立繪、標誌）做成透明的動圖：23 種動作（漂浮、鐘擺、硬幣翻轉、卡片翻面、心跳、旗子…）與 33 種效果（反光、發光、光芒、全像投影、故障、火星、黑霧、愛心、花瓣…）可以疊好幾個、各自調幅度與次數，登場 39 種、退場 38 種（從火中出現、化成沙、碎掉、傳送…），加上文字、背面的圖與 23 個現成的組合；循環一定接得起來，畫面自動留邊，匯出 APNG、WebP、GIF |
+| [局部動態圖](https://tool-jx3.github.io/toolkit/tools/cinemagraph/) | 圈出插圖或照片裡的幾個地方讓它們動，其他地方和原圖一模一樣：窗外的雨與玻璃上的水滴、雪和花瓣、熱氣、水面、流動的雲、搖擺的頭髮與樹枝、呼吸、爐火與蠟燭、霓虹燈、星星、眨眼（可以幫忙畫閉眼），電視和手機的畫面可以放自己的影片。範圍用拖的圈，可以再補上、擦掉，或只挑暗的、亮的、某個顏色的地方；每一種都能調快慢、大小、顏色，頭尾一定接得起來。存成 WebP、GIF、APNG、MP4。沒有圖時有四張範例可以先玩 |
 | [動態圖表產生器](https://tool-jx3.github.io/toolkit/tools/chart-maker/) | 填數字就長出會動的圖表：直條、橫條、長條競賽、折線、面積、直條＋折線、圓餅、雷達、環狀、方格、區塊、前後對照、熱度 13 種；新聞畫面、開票結果、機密檔案、監控螢幕、黑板等 10 種風格，可以把一列特別標出來、加警戒線；先播公開的數字，過幾秒變成真正的數字；從試算表貼上，13 個跑團範例；匯出 GIF、WebP、APNG 與停住的圖（SVG、PNG） |
 | [像素招式](https://tool-jx3.github.io/toolkit/tools/pixel-moves/) | 按鈕、清單、開關用像素畫的必殺技完成自己的工作：破壞光束、打雷、日光束、結界、異常狀態、劇毒、暗爪、鋼鐵拳套、吸取、念力、衝浪、挖洞、幽靈按鈕、替身 14 招，每招都有兩三個跑團範例，字、清單、數值與訊息列都能改，深色、淺色或透明背景；存成 GIF、WebP、APNG 貼進聊天室，或匯出玩家真的能按、有八位元音效的 HTML |
 | [語錄拼貼圖](https://tool-jx3.github.io/toolkit/tools/quote-wall/) | 一行寫一句就把這次團的名言大大小小塞滿一張圖：每一列都剛好撐滿，加 ★ 的那句特別大；黑體、明體、楷體混用，照名字上色，五種底（紙、夜、色塊、標籤帶、霓虹），六種比例。可以從 CCFOLIA 的日誌（HTML）搜尋、點一下加進來 |
@@ -719,6 +720,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `typing-pet` | [打字桌寵](https://tool-jx3.github.io/toolkit/tools/typing-pet/) | [Typing Pet](https://github.com/swoonqx/TypingPet)（只照公開的說明做它能用的圖，沒有用它的程式與圖） |
 | `novel-book` | [小說本排版](https://tool-jx3.github.io/toolkit/tools/novel-book/) | [ビブリオPDF](https://10to.sub.jp/tool/biblio/) |
 | `image-motion` | [圖片動態產生器](https://tool-jx3.github.io/toolkit/tools/image-motion/) | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（只看過示範影片，只參考功能） |
+| `cinemagraph` | [局部動態圖](https://tool-jx3.github.io/toolkit/tools/cinemagraph/) | [shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（只參考做法） |
 | `chart-maker` | [動態圖表產生器](https://tool-jx3.github.io/toolkit/tools/chart-maker/) | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts) |
 | `pixel-moves` | [像素招式](https://tool-jx3.github.io/toolkit/tools/pixel-moves/) | [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui) |
 | `quote-wall` | [語錄拼貼圖](https://tool-jx3.github.io/toolkit/tools/quote-wall/) | [Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/) |

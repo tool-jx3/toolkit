@@ -190,6 +190,7 @@ const CASES: Case[] = [
   { id: 'spell-book', tab: '咒文', label: '名稱', canvas: 'book-canvas', view: '攤平的兩頁' },
   { id: 'motion-layers', tab: '圖層', label: '寫什麼' },
   { id: 'image-motion', tab: '文字', label: '寫什麼' },
+  { id: 'cinemagraph', tab: '會動的地方', label: '名字' },
   { id: 'cursor-maker', tab: '展示圖', label: '標題' },
   { id: 'cute-frame', tab: '照片與文字', label: '檔名', canvas: 'frame-canvas' },
   { id: 'spot-color', tab: '範本', label: '檔名', canvas: 'spot-canvas', noSvg: true },
