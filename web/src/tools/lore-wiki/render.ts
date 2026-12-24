@@ -346,7 +346,7 @@ function pageHtml(pg: Page, c: Context, back: readonly Page[]): string {
     ),
     pg.updated ? `<span class="date">最後更新 ${dateText(pg.updated)}</span>` : '',
   ].join('');
-  return `<article class="page">${coverHtml(pg, c)}<header class="top"><h1>${escapeHtml(pg.title)}</h1><p class="meta">${meta}</p></header>${infoHtml(pg, c)}<div class="body">${lead}${pg.toc && sections.length > 1 ? tocHtml(sections, c) : ''}${body}${notes}</div>${rel ? `<footer class="rel">${rel}</footer>` : ''}</article>`;
+  return `<article class="page">${coverHtml(pg, c)}<div class="top"><h1>${escapeHtml(pg.title)}</h1><p class="meta">${meta}</p></div>${infoHtml(pg, c)}<div class="body">${lead}${pg.toc && sections.length > 1 ? tocHtml(sections, c) : ''}${body}${notes}</div>${rel ? `<footer class="rel">${rel}</footer>` : ''}</article>`;
 }
 
 /** 哪些頁提到哪一頁（標題的 key → 頁面） */
@@ -422,7 +422,7 @@ function homeHtml(d: WikiDoc, c: Context): string {
         )
         .join('')}</div></section>`
     : '';
-  return `<article class="page home"><header class="hero"><h1>${escapeHtml(d.title)}</h1>${d.lead ? `<p>${escapeHtml(d.lead)}</p>` : ''}</header>${about ? `<div class="about">${about}</div>` : ''}${groups ? `<div class="groups">${groups}</div>` : ''}${charts}${recent.length > 1 ? `<section><h2 class="hd">最近更新</h2><ul class="recent">${recent.map((x) => `<li><a href="${pageHref(x.id)}" data-go="p:${escapeHtmlAttr(x.id)}">${escapeHtml(x.title)}</a><small>${dateText(x.updated)}</small></li>`).join('')}</ul></section>` : ''}${c.pages.length ? '' : '<p class="todo">還沒有頁面。</p>'}</article>`;
+  return `<article class="page home"><div class="hero"><h1>${escapeHtml(d.title)}</h1>${d.lead ? `<p>${escapeHtml(d.lead)}</p>` : ''}</div>${about ? `<div class="about">${about}</div>` : ''}${groups ? `<div class="groups">${groups}</div>` : ''}${charts}${recent.length > 1 ? `<section><h2 class="hd">最近更新</h2><ul class="recent">${recent.map((x) => `<li><a href="${pageHref(x.id)}" data-go="p:${escapeHtmlAttr(x.id)}">${escapeHtml(x.title)}</a><small>${dateText(x.updated)}</small></li>`).join('')}</ul></section>` : ''}${c.pages.length ? '' : '<p class="todo">還沒有頁面。</p>'}</article>`;
 }
 
 /** 整份維基；`images` 是用到的圖（順序＝HTML 裡 data-i 的編號） */
