@@ -706,6 +706,8 @@ export const ICONS: Record<string, LucideIcon> = {
   'memory-reel': Projector,
   'chara-qa': MessageCircleQuestionMark,
   photofit: UserSearch,
+  'map-grow': Sprout,
+  'texture-maker': BrickWall,
 };
 
 export function toolIcon(id: string): LucideIcon {

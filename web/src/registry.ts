@@ -2232,6 +2232,20 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G12',
     status: 'live',
   },
+  {
+    id: 'map-grow',
+    name: '範例長地圖',
+    group: 'G10',
+    status: 'live',
+    inspiration: github('mxgmn/WaveFunctionCollapse'),
+  },
+  {
+    id: 'texture-maker',
+    name: '材質底紋',
+    group: 'G8',
+    status: 'live',
+    inspiration: github('RodZill4/material-maker'),
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

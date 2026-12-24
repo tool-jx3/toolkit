@@ -50,6 +50,7 @@
     "gifenc": "^1.0.3",
     "idb-keyval": "^6.3.0",
     "immer": "^11.1.18",
+    "inkjs": "2.4.1",
     "lottie-web": "^5.13.0",
     "lucide-react": "^1.49.0",
     "marked": "^18.0.14",

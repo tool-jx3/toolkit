@@ -400,4 +400,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '問答 訪談 角色 題目 十問 百問 自介 自我介紹 設定 深掘 角色設定 創作 oc 調查員 pc pl 一問一答 質問 バトン q&a interview 문답 백문백답',
   photofit:
     '畫像 肖像 嫌犯 目擊 證人 證詞 警察 通緝 素描 鉛筆 臉 五官 拼臉 犯人 失蹤 模擬畫 モンタージュ 似顔絵 facial composite identikit sketch 몽타주',
+  'map-grow':
+    'wfc wave function collapse 波函數坍縮 隨機地圖 自動生成 程序生成 procedural 地城 洞窟 村莊 島嶼 迷宮 battlemap 戰鬥地圖 花紋 pattern 自動マップ生成 ダンジョン 던전 맵',
+  'texture-maker':
+    '材質 貼圖 紋理 texture material seamless 無縫 底紋 背景 石頭 木頭 金屬 磚牆 地板 法線 normal map 粗糙度 roughness 3D 貼図 テクスチャ シームレス 재질 텍스처',
 };
