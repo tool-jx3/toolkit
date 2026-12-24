@@ -486,10 +486,10 @@ void main(){
   float t=.6,hitT=-1.;const float FAR=520.;
   if(rd.y<.5){float lt=0.,dy=9.,top=uFam==1?12.:1.9*(5.2+30.*uRel)+5.;
     /* 離地面還遠的時候算粗的就好；高過最高的山就不用再找 */
-    for(int i=0;i<120;i++){vec3 p=ro+rd*t;if(rd.y>0.&&p.y>top)break;int fine=t<60.?7:t<200.?6:5;
+    for(int i=0;i<400;i++){vec3 p=ro+rd*t;if(rd.y>0.&&p.y>top)break;int fine=t<60.?7:t<200.?6:5;
       dy=p.y+t*t*3e-6-hill(p.xz,dy>8.?3:dy>3.?4:fine);
       if(dy<.0012*t){float a=lt,b=t;for(int k=0;k<5;k++){float m=(a+b)*.5;vec3 q=ro+rd*m;if(q.y+m*m*3e-6-hill(q.xz,7)<0.)b=m;else a=m;}hitT=b;break;}
-      lt=t;t+=max(dy*.55,.013*t);if(t>FAR)break;}}
+      lt=t;t+=max(dy*.4,.004*t);if(t>FAR)break;}}
   float ws=rd.y<-1e-4?(sea-ro.y)/rd.y:-1.;bool water=false;
   if(ws>0.&&(hitT<0.||ws<hitT)){hitT=ws;water=true;}
   if(hitT<0.&&rd.y>=0.)discard;
