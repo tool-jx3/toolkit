@@ -42,6 +42,8 @@ describe('設定', () => {
     const d = newDoc();
     expect(normalizeDoc(d)).toEqual(d);
     expect(normalizeDoc({})).toEqual(d);
+    /* 連欄位的順序都要一樣：store 用 JSON 比，不一樣就當成改過，第一次造訪會跳過範本畫面 */
+    expect(JSON.stringify(normalizeDoc(d))).toBe(JSON.stringify(d));
     for (const s of SAMPLES) expect(normalizeDoc(s.doc)).toEqual(s.doc);
   });
 
@@ -71,6 +73,19 @@ describe('設定', () => {
     expect(d.looks.neon.colors.ink).toBe('#abcdef');
     expect(d.looks.neon.colors.trim).toBe(n.looks.neon.colors.trim);
     expect(d.motion.seconds).toBe(n.motion.seconds);
+  });
+
+  it('店名的寫法：以前存的檔案照字型；霓虹沒有「中間挖線」；粗細與寬度收在範圍裡', () => {
+    const d = normalizeDoc({
+      looks: {
+        enamel: { lettering: 'inline', bold: 300, wide: 10 },
+        neon: { lettering: 'inline' },
+        wood: { lettering: 'comic' },
+      },
+    });
+    expect(d.looks.enamel).toMatchObject({ lettering: 'inline', bold: 100, wide: 70 });
+    expect(d.looks.neon.lettering).toBe('bold');
+    expect(d.looks.wood).toMatchObject({ lettering: 'font', bold: 50, wide: 100 });
   });
 
   it('小字最多三行、每行最多 32 字', () => {

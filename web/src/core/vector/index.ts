@@ -26,6 +26,8 @@ export interface Paint {
   dash?: readonly number[];
   cap?: 'butt' | 'round' | 'square';
   join?: 'miter' | 'round' | 'bevel';
+  /** 尖角最多伸出線寬的幾倍（預設照畫布的 10、SVG 的 4） */
+  miter?: number;
   opacity?: number;
 }
 
@@ -114,6 +116,7 @@ function paintPath(ctx: Ctx, path: Path2D, p: Paint): void {
     ctx.setLineDash([...(p.dash ?? [])]);
     ctx.lineCap = p.cap ?? 'butt';
     ctx.lineJoin = p.join ?? 'miter';
+    ctx.miterLimit = p.miter ?? 10;
     ctx.stroke(path);
   }
 }
@@ -236,6 +239,7 @@ function paintAttrs(p: Paint, ids: SvgIds, text = false): string {
     if (p.dash?.length) a += ` stroke-dasharray="${p.dash.map(num).join(' ')}"`;
     if (p.cap) a += ` stroke-linecap="${p.cap}"`;
     if (p.join || text) a += ` stroke-linejoin="${p.join ?? 'round'}"`;
+    if (p.miter) a += ` stroke-miterlimit="${num(p.miter)}"`;
     if (text) a += ' paint-order="stroke"';
   }
   if (p.opacity !== undefined) a += ` opacity="${num(p.opacity)}"`;
