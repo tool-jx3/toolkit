@@ -270,6 +270,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'x-banner':
     'twitter 推特 橫幅 封面 首圖 header banner ヘッダー ヘッダー画像 個人頁面 尺寸 5:2 3:1 1500 500 3000 1200 裁切 安全範圍 參考線 頭像 vtuber プロフィール',
+  'block-title':
+    'minecraft 麥塊 麦块 當個創世神 我的世界 方塊 像素 立體字 3d 字 3d title logo 標題 片名 體素 voxel mctitle mc 材質 石頭字 金屬字 透明 svg glb gif 去背',
   'slash-logo':
     'logo 標題 片名 標誌 標準字 劇本標題 團名 斜體 斜切 漸層 切字 svg 向量 透明 タイトルロゴ ロゴメーカー ロゴ title logo maker 登場動畫 去背',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
@@ -408,12 +410,16 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '史萊姆 史莱姆 凝膠 果凍 布丁 麻糬 軟糖 軟體 軟泥怪 黏液 怪物 怪獸 魔物 寶箱 眼球 幽靈 捏捏 捏捏樂 戳 戳戳 拉扯 彈跳 解壓 紓壓 療癒 Q彈 物理 模擬 3D 立體 棋子 token 待機 動圖 透明 gif webp apng obs 直播 互動 スライム ぷにぷに ゼリー プリン もち つつく モンスター 슬라임 젤리 말랑 slime jelly pudding mochi squish squishy squeeze poke soft body softbody physics toy stress relief ooze gelatinous cube blob monster',
   'hand-motion':
     '手 手部 手勢 手指 手掌 手背 手腕 手形 手姿 畫手 動作 參考 資料 作畫資料 練習 握劍 持劍 握刀 持槍 手槍 拿法 施法 結印 忍術 手印 擲骰 骰子 比讚 剪刀石頭布 數字 比心 指 握拳 牽手 握手 機械手 義肢 3D 立體 模型 線稿 lineart 深度圖 depth 骨架 openpose controlnet AI 崩手 手指數量 參考圖 glb hand hands gesture finger fingers grip fist pointing mudra robot reference drawing handcraft 手の資料 ハンドサイン 手 指 印 持ち方 손 손가락 제스처 자료',
+  'gym-motion':
+    '健身 運動 動作 健身房 重訓 重量訓練 訓練 深蹲 硬舉 臥推 肩推 划船 引體向上 伏地挺身 仰臥起坐 棒式 弓箭步 啞鈴 槓鈴 壺鈴 滑輪 機器 彈力帶 TRX 懸吊 有氧 跑步 腳踏車 游泳 跳繩 伸展 拉筋 瑜伽 肌肉 肌群 解剖 胸肌 背肌 腹肌 二頭肌 三頭肌 臀 腿 姿勢 錯誤 正確 參考 作畫資料 練習 3D 立體 線稿 lineart 深度圖 depth 骨架 openpose controlnet AI 參考圖 動圖 glb bvh gym fitness exercise workout squat deadlift bench press pull up push up lunge plank stretch cardio muscle muscles anatomy form mistake dumbbell barbell kettlebell talktofit pose reference 筋トレ 運動 筋肉 トレーニング フォーム ポーズ 資料 스쿼트 운동 헬스 근육 자세 자료',
   'cloth-folds':
     '布料 布 皺褶 褶子 皺摺 摺痕 衣褶 衣服 衣紋 衣摺 裙子 百褶裙 和服 披風 斗篷 洋裝 窗簾 旗子 模擬 物理 素描 繪畫 參考 資料 作畫資料 練習 姿勢 人偶 3D 立體 線稿 lineart 法線圖 normal map 深度圖 depth controlnet AI 參考圖 cloth fabric fold folds wrinkle wrinkles drapery drape simulation reference marvelous designer threadfit 布 しわ シワ 皺 ひだ 服のシワ 資料 옷주름 주름 천',
   'modeling-terms':
     '3D 建模 模型 造型 用語 術語 名詞 詞彙 字典 辭典 圖解 教學 學習 入門 測驗 練習 指令 提示詞 prompt AI claude chatgpt gemini blender maya three.js threejs mcp 倒角 bevel 擠出 extrude 布林 boolean 拓撲 topology 細分 uv 法線 normal 骨架 rig 權重 著色器 shader 材質 貼圖 低面數 low poly 雕刻 sculpt lod 3D列印 モデリング 用語 用語集 コトカタ 言葉 3D用語 모델링 용어 glossary modeling modelling vocabulary',
   'avatar-studio':
     '捏角色 捏臉 捏人 換裝 角色製作 角色建立 立體 3D 模型 虛擬人偶 紙娃娃 立繪 差分 表情差分 VRM VRoid VTuber 皮套 vroid studio 髮型 剪頭髮 染髮 梳頭髮 鬍子 山羊鬍 衣服 服裝 制服 女僕 獸耳 翅膀 異色瞳 姿勢 GLB blender 動漫 二次元 character creator avatar maker humanoit anime 3d キャラクリ キャラメイク アバター 着せ替え 立ち絵 表情差分 髪型 캐릭터 커스터마이징 아바타',
+  'sheet-model':
+    '設定圖 三視圖 四視圖 八面圖 三面図 キャラシート 設定画 3D 建模 模型 立體 草模 灰模 白模 比對 對照 對齊 疊圖 剪影 輪廓 穿模 破洞 法線 骨架 權重 姿勢 blender glb vrm fbx obj stl 轉一圈 turnaround character sheet model sheet reference silhouette overlay clay turntable dollkit 캐릭터 시트 모델링',
   'log-theater':
     '日誌 log 回放 重播 リプレイ replay 視覺小說 ギャルゲ ADV galgame 對話 劇場 台本 立繪 字幕 團後 戰報 紀念 자막 로그',
   'mini-room':
@@ -449,4 +455,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '等距 等角 isometric 像素 點陣 pixel art 場景 背景 小島 小鎮 酒館 瀑布 海 水面 動圖 星露谷 2.5D ドット絵 クォータービュー 마을 도트',
   'era-check':
     '時代考證 年代 歷史 穿幫 時代錯誤 考據 考証 時代考証 那個時代有沒有 發明 什麼時候 大正 昭和 明治 民國 日治 清朝 維多利亞 1920 1890 coc 克蘇魯 劇本檢查 電話 手槍 指紋 台灣 日本 美國 英國 anachronism period accuracy それもうあった 고증 시대',
+  'lore-wiki':
+    '維基 wiki 百科 設定集 設定書 世界觀 角色 人設 oc 創作 原創 角色設定 資料庫 名鑑 圖鑑 年表 關係圖 種族 組織 國家 連結 筆記 fandom worldbuilding lore world anvil obsidian 創作キャラウィキ キャラ設定 世界観 위키 세계관 설정집',
 };

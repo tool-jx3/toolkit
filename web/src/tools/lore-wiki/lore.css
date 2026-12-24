@@ -1,0 +1,266 @@
+/* 角色與世界觀維基：內文編輯器。閱讀畫面的樣式在 themes.ts。顏色的對照見 core/tiptap/tints.ts */
+:root {
+  --lw-red: #f5938c;
+  --lw-orange: #f0a868;
+  --lw-yellow: #e6cc66;
+  --lw-green: #86d19c;
+  --lw-blue: #8bb8f5;
+  --lw-purple: #c3a5f0;
+  --lw-pink: #f09bc4;
+}
+:root[data-theme='light'] {
+  --lw-red: #b3261e;
+  --lw-orange: #934a00;
+  --lw-yellow: #735900;
+  --lw-green: #1c6b3b;
+  --lw-blue: #1f5fae;
+  --lw-purple: #6b44a8;
+  --lw-pink: #a8326e;
+}
+/* 閱讀畫面自己有一套（themes.ts），那裡的選擇器比較強 */
+[data-tint='red'],
+[data-marker='red'] {
+  --k: var(--lw-red);
+}
+[data-tint='orange'],
+[data-marker='orange'] {
+  --k: var(--lw-orange);
+}
+[data-tint='yellow'],
+[data-marker='yellow'] {
+  --k: var(--lw-yellow);
+}
+[data-tint='green'],
+[data-marker='green'] {
+  --k: var(--lw-green);
+}
+[data-tint='blue'],
+[data-marker='blue'] {
+  --k: var(--lw-blue);
+}
+[data-tint='purple'],
+[data-marker='purple'] {
+  --k: var(--lw-purple);
+}
+[data-tint='pink'],
+[data-marker='pink'] {
+  --k: var(--lw-pink);
+}
+[data-tint='none'] {
+  --k: var(--text-muted);
+}
+
+.lw-doc {
+  outline: none;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.85;
+  overflow-wrap: anywhere;
+}
+.lw-doc > * + *,
+.lw-body > * + *,
+.lw-doc blockquote > * + *,
+.lw-doc li > * + * {
+  margin-top: 0.7em;
+}
+.lw-doc h1,
+.lw-doc h2,
+.lw-doc h3 {
+  margin-top: 1.3em;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.lw-doc h1 {
+  padding-bottom: 0.2em;
+  border-bottom: 2px solid var(--border-strong);
+  font-size: 1.38em;
+}
+.lw-doc h2 {
+  font-size: 1.16em;
+}
+.lw-doc h3 {
+  color: var(--text-muted);
+  font-size: 1em;
+}
+.lw-doc > :first-child {
+  margin-top: 0;
+}
+.lw-doc ul,
+.lw-doc ol {
+  padding-left: 1.6em;
+}
+.lw-doc ul {
+  list-style: disc;
+}
+.lw-doc ol {
+  list-style: decimal;
+}
+.lw-doc blockquote {
+  padding-left: 1em;
+  border-left: 3px solid var(--border-strong);
+}
+.lw-doc hr {
+  margin: 1.6em 0;
+  border: 0;
+  border-top: 1px solid var(--border-strong);
+}
+.lw-doc a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lw-doc .tableWrapper {
+  overflow-x: auto;
+}
+.lw-doc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+.lw-doc th,
+.lw-doc td {
+  min-width: 5em;
+  padding: 0.35em 0.7em;
+  border: 1px solid var(--border-strong);
+  text-align: left;
+  vertical-align: top;
+}
+.lw-doc th {
+  background: var(--surface-2);
+  font-weight: 700;
+}
+.lw-doc .selectedCell {
+  background: var(--accent-soft);
+}
+.lw-doc span[data-tint] {
+  color: var(--k);
+}
+.lw-doc span[data-marker] {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--k) 28%, transparent);
+}
+.lw-doc span[data-size='sm'] {
+  font-size: 0.82em;
+}
+.lw-doc span[data-size='lg'] {
+  font-size: 1.3em;
+}
+.lw-doc span[data-size='xl'] {
+  font-size: 1.8em;
+  line-height: 1.4;
+}
+.lw-doc span[data-rt] {
+  position: relative;
+  white-space: nowrap;
+}
+.lw-doc span[data-rt]::before {
+  content: attr(data-rt);
+  position: absolute;
+  bottom: calc(100% - 0.35em);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--text-muted);
+  font-size: 0.52em;
+  font-weight: 400;
+  line-height: 1.1;
+  pointer-events: none;
+}
+/* 編輯時遮字看得到內容，用斜紋標出來 */
+.lw-doc span[data-mask],
+.lw-doc .lw-maskmark {
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--text) 26%, transparent) 0 3px,
+    color-mix(in srgb, var(--text) 9%, transparent) 3px 6px
+  );
+}
+.lw-doc .lw-link {
+  color: var(--accent);
+}
+.lw-doc .lw-link.new {
+  color: var(--danger);
+}
+.lw-doc p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.lw-box {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--k, var(--border-strong)) 45%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--k, var(--border-strong)) 8%, transparent);
+}
+.lw-box[data-kind='secret'] {
+  border-style: dashed;
+}
+.lw-doc .ProseMirror-selectednode > .lw-box,
+.lw-doc .ProseMirror-selectednode img {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.ProseMirror-gapcursor {
+  position: relative;
+  display: none;
+}
+.ProseMirror-focused .ProseMirror-gapcursor {
+  display: block;
+}
+.ProseMirror-gapcursor::after {
+  content: '';
+  position: absolute;
+  top: -0.4em;
+  width: 1.4em;
+  border-top: 2px solid var(--accent);
+}
+/* 能力圖在編輯器裡的小樣（畫法在 blocks.ts） */
+.lw-preview .abi {
+  margin: 0;
+}
+.lw-preview figcaption {
+  display: none;
+}
+.lw-preview svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: auto;
+}
+.lw-preview text {
+  fill: var(--text);
+  font-size: 15px;
+}
+.lw-preview .v {
+  fill: var(--accent);
+  font-weight: 700;
+}
+.lw-preview .ring {
+  fill: none;
+  stroke: var(--border-strong);
+  opacity: 0.6;
+}
+.lw-preview .rim {
+  fill: var(--surface);
+  stroke: var(--text-muted);
+}
+.lw-preview .bars {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.3em 0.8em;
+}
+.lw-preview .bt {
+  display: grid;
+  gap: 2px;
+}
+.lw-preview .bt i {
+  display: block;
+  height: 8px;
+  border-radius: 9px;
+}
+.lw-preview .key {
+  display: none;
+}

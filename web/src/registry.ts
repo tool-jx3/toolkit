@@ -1709,6 +1709,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'block-title',
+    name: '方塊立體標題',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'Minecraft Title Generator',
+      url: 'https://mctitlegenerator.com/',
+    },
+  },
+  {
     id: 'slash-logo',
     name: '斜切標題 Logo',
     group: 'G7',
@@ -2299,6 +2309,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'Handcraft', url: 'https://github.com/kevintngo/handcraft' },
   },
   {
+    id: 'gym-motion',
+    name: '健身與運動動作',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'TalktoFit 3D Exercises',
+      url: 'https://github.com/cihataykas/talktofit-3d-exercises',
+    },
+  },
+  {
     id: 'cloth-folds',
     name: '布料皺褶參考',
     group: 'G3',
@@ -2321,6 +2341,13 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G3',
     status: 'live',
     inspiration: { name: 'Humanoit', url: 'https://github.com/azakhary/humanoit' },
+  },
+  {
+    id: 'sheet-model',
+    name: '設定圖與 3D 模型',
+    group: 'G3',
+    status: 'live',
+    inspiration: github('king78122/dollkit'),
   },
 
   /* 第三次搜尋的一批（2026-12-24） */
@@ -2422,6 +2449,13 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G6',
     status: 'live',
     inspiration: { name: 'それもうあった？', url: 'https://existed.tools.niwatoliver.dev/' },
+  },
+  {
+    id: 'lore-wiki',
+    name: '角色與世界觀維基',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: '創作キャラウィキ', url: 'https://oc-wiki-a4c.pages.dev/ja/' },
   },
 ];
 
