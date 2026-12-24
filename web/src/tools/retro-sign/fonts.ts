@@ -10,8 +10,13 @@ import {
   missingGlyphs,
   nearestWeight,
 } from '@/core/fonts';
+import { PEN_FACES } from '@/core/lettering';
 import type { FontRef } from './model';
 import { type Face, forgetMetrics, type Letters } from './text';
+
+/** 字型最細的字重（平頭粗線照字的中心線寫，越細削得越準） */
+const lightest = (family: string, or: number): number =>
+  Math.min(...(findGoogleFont(family)?.weights ?? [or]));
 
 export interface FontReport {
   letters: Letters;
@@ -25,10 +30,15 @@ export interface FontReport {
   absent?: boolean;
   /** 霓虹：筆畫太密、彎不成管子，整個店名改照哪個字型彎（介面顯示用） */
   bent?: string;
+  /** 平頭粗線：這個字型太粗，整個店名改照哪個字型的字形寫（介面顯示用） */
+  redrawn?: string;
 }
 
 /** 霓虹彎不出來時改用的字型：筆畫一樣細、圓頭，最像彎出來的管子 */
 export const TUBE_FONT: FontRef = { source: 'google', family: 'Huninn', weight: 400 };
+
+/** 平頭粗線：字型太粗、削不出中心線時改用的字型（細、方正，常用的繁中字都有） */
+export const PEN_FONT: FontRef = { source: 'google', ...PEN_FACES[0] };
 
 /**
  * 英文與數字不好讀的字型 → 改用哪個字型畫英數：Yuji Boku 的英數是草寫（BAR 讀不出來），
@@ -109,8 +119,14 @@ async function onThisComputer(ref: FontRef, text: string): Promise<boolean> {
   return isLocalFontAvailable(ref.family);
 }
 
-export async function prepareLetters(ref: FontRef, text: string): Promise<FontReport> {
-  const face = mainFace(ref);
+/** thin：字要重新寫成平頭粗線，全部用最細的字重 */
+export async function prepareLetters(
+  ref: FontRef,
+  text: string,
+  thin = false,
+): Promise<FontReport> {
+  const lean = (f: Face): Face => (thin ? { ...f, weight: lightest(f.family, f.weight) } : f);
+  const face = lean(mainFace(ref));
   const chars = [...new Set(Array.from(text.replace(/\s/g, '')))].join('');
   const plain = (loaded: boolean): FontReport => ({
     letters: { face, swap: new Map() },
@@ -123,6 +139,7 @@ export async function prepareLetters(ref: FontRef, text: string): Promise<FontRe
     const other = await prepareLetters(
       { source: 'google', family: LAST[0].family, weight: LAST[0].weight },
       chars,
+      thin,
     );
     return { ...other, absent: true, loaded: true };
   }
@@ -143,7 +160,7 @@ export async function prepareLetters(ref: FontRef, text: string): Promise<FontRe
   }
   let rest = (await missingGlyphs(face, chars)).filter((c) => !swap.has(c));
   const swapped: FontReport['swapped'] = [];
-  for (const next of rest.length ? [standIn(ref), ...LAST] : []) {
+  for (const next of rest.length ? [standIn(ref), ...LAST].map(lean) : []) {
     if (!rest.length) break;
     const text2 = rest.join('');
     if (!(await ensureFont(next.family, next.weight, text2))) continue;
