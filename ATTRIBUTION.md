@@ -463,6 +463,7 @@
 | `memory-reel` | 走馬燈影片 | [走馬灯メーカー](https://somato.hitorikoubou.com/)（未授權；只參考想法） | —（新收錄，沒有舊版） |
 | `chara-qa` | 角色一問一答 | [創作一問一答メーカー](https://o-ta.work/creative-qa/)（未授權；只參考想法，題目自己寫） | —（新收錄，沒有舊版） |
 | `photofit` | 模擬畫像 | （本站原創） | —（新收錄，沒有舊版） |
+| `spin-viewer` | 旋轉立繪 | [ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（未標示授權；只參考「角度各一張圖、相鄰兩張淡入淡出、用手指拖著轉」的做法與功能，沒有使用文章的提示詞、圖、影片與網頁程式；鼓成立體的算法、介面、提示詞、內建人物都是自己做的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -932,6 +933,8 @@
 `illust-touchup`（插圖調整與消除，2026-12-24，使用者只貼了三則貼文，解讀成想在站內有一樣的功能）：功能參考 [shin_no_kokera 的「AIイラストの調整屋さん」](https://x.com/shin_no_kokera/status/2135058051510264109)（Windows 軟體，未標示授權），只看過貼文的說明與示範，沒有下載、執行或拆解它，程式、介面與兩張範例圖都是自己做的。
 AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使用者按「下載模型」時，瀏覽器從 Hugging Face 的 [Liiesl/lama-manga-onnx-quant](https://huggingface.co/Liiesl/lama-manga-onnx-quant)（Apache-2.0）固定 revision `51d07e18` 下載，驗證 SHA-256 後存在瀏覽器裡。它是 [mayocream/lama-manga-onnx](https://huggingface.co/mayocream/lama-manga-onnx)（Apache-2.0）壓小的版本，權重來自 [dreMaz/AnimeMangaInpainting](https://huggingface.co/dreMaz/AnimeMangaInpainting)（MIT），架構是 [LaMa](https://github.com/advimman/lama)（Apache-2.0）。推論用 onnxruntime-web（MIT）。
 不用模型的「快速補圖」是照 PatchMatch（Barnes 等人，2009）論文的想法自己寫的。
+
+`spin-viewer`（旋轉立繪，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [ojigineko_tips 的文章](https://x.com/ojigineko_tips/status/2135696937953468557)——用影片生成 AI 做角色原地轉一圈的影片，每隔幾度抽一張圖，相鄰兩張淡入淡出，用手指拖著轉。本站沒有 AI，所以另外自己寫了把一到三張立繪鼓成立體的算法；影片抽圖、找出轉完一圈的地方、檢視器也都是自己寫的。文章的提示詞、圖、影片與示範網頁的程式都沒有使用，兩段給外部 AI 的提示詞是本站重寫的，內建人物是 `chara-prompt` 用程式畫的。
 
 ## 本 repo 的授權
 

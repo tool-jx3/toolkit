@@ -193,6 +193,7 @@ import {
   RadioReceiver,
   Repeat,
   Ribbon,
+  Rotate3d,
   Route,
   Ruler,
   Scale,
@@ -711,6 +712,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'memory-reel': Projector,
   'chara-qa': MessageCircleQuestionMark,
   photofit: UserSearch,
+  'spin-viewer': Rotate3d,
 };
 
 export function toolIcon(id: string): LucideIcon {
