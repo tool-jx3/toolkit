@@ -15,5 +15,9 @@ export const HEAVY = new Set([
   'avatar-studio',
   'figure-viewer',
   'glass-light',
+  'birthstone-roll',
   'hand-motion',
+  'gym-motion',
+  'sheet-model',
+  'sewing-pattern',
 ]);

@@ -140,6 +140,7 @@ const CASES: Case[] = [
     noSvg: true,
   },
   { id: 'x-banner', tab: '預覽', label: '名字' },
+  { id: 'block-title', tab: '匯出', label: '檔名' },
   { id: 'slash-logo', label: '標題', canvas: 'slash-canvas' },
   { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
   { id: 'finisher', tab: '招式', label: '招式名' },
@@ -230,13 +231,18 @@ const CASES: Case[] = [
   { id: 'full-figure', label: '名字', canvas: 'figure-canvas' },
   { id: 'hero-mini', label: '名字' },
   { id: 'hand-motion', tab: '匯出', label: '檔名' },
+  { id: 'gym-motion', tab: '匯出', label: '檔名' },
   { id: 'cloth-folds', tab: '匯出', label: '檔名' },
+  { id: 'sewing-pattern', label: '名字' },
   { id: 'modeling-terms', tab: '步驟', label: '要做什麼' },
   { id: 'skill-fx', tab: '匯出', label: '檔名用的標題' },
   /* 影片動作捕捉（抓動作、匯出在 motion-capture.spec.ts） */
   { id: 'motion-capture', tab: '匯出', label: '檔名' },
   { id: 'avatar-studio', label: '名字' },
+  /* 圖片匯出在 sheet-model.spec.ts */
+  { id: 'sheet-model', tab: '動畫', label: '角色的名字' },
   { id: 'glass-light', tab: '匯出', label: '檔名' },
+  { id: 'birthstone-roll', tab: '匯出', label: '檔名' },
   {
     id: 'talk-sprite',
     tab: '畫面',

@@ -39,6 +39,8 @@ export interface Part {
   thick?: number;
   /** 布碰布時隔多開（1＝照格子大小；百褶這種本來就疊在一起的要小） */
   gap?: number;
+  /** 哪些點比較硬（貼了布襯的領子）：0～1，比布料本身硬才算 */
+  stiff?: (i: number) => number;
 }
 export interface SolverOptions {
   /** 格子大小（公分） */
@@ -214,7 +216,14 @@ export class Solver {
       push(0, c.edges, c.length, (e) => (along + (slant - along) * c.bias[e]!) * unit);
       push(1, c.folds, c.foldLength, () => 6 * unit);
       const bend = 1500 * 0.0022 ** stiff * unit;
-      push(2, c.bends, c.bendLength, () => bend);
+      const { stiff: more } = p;
+      push(2, c.bends, c.bendLength, (e) =>
+        more
+          ? 1500 *
+            0.0022 ** Math.max(stiff, Math.min(more(c.bends[e * 2]!), more(c.bends[e * 2 + 1]!))) *
+            unit
+          : bend,
+      );
       if (stiff > 0.05) {
         const long = 2600 * 0.0022 ** stiff * unit;
         push(3, c.longs, c.longLength, () => long);

@@ -1,4 +1,10 @@
-import { PICTURE_SERIF, type Picture, type Shape, wrapEstimated } from '@/core/vector';
+import {
+  estimateTextWidth,
+  PICTURE_SERIF,
+  type Picture,
+  type Shape,
+  wrapEstimated,
+} from '@/core/vector';
 import { emblem } from '@/core/vector/emblems';
 import {
   type Bitmap,
@@ -16,6 +22,7 @@ import {
   text,
 } from '@/core/vector/kit';
 import type { Card, CardDoc, Frame } from './model';
+import { plateShapes } from './plate';
 import { KIND_LABEL, statRows } from './strings';
 
 /** 6.3 × 8.8 公分，1 公釐 = 10 */
@@ -28,6 +35,36 @@ const PAPER: Record<Frame, { face: string; ink: string; soft: string }> = {
   ornate: { face: '#f6ecd2', ink: '#2b2118', soft: '#7a6548' },
   dark: { face: '#20222b', ink: '#eceae2', soft: '#a7a9b4' },
 };
+/** 說明縮到放得下的字級與換行 */
+function fitBody(
+  body: string,
+  inner: number,
+  room: number,
+): { s: number; rows: { t: string; gap: boolean }[] } {
+  const wrap = (n: number) => {
+    const rows: { t: string; gap: boolean }[] = [];
+    for (const p of body.split('\n')) {
+      /* 句尾的「。」」會掛在行外：掛太多就換窄一點，不要碰到框 */
+      const hung = wrapEstimated(p, n, inner);
+      const list = hung.some((t) => estimateTextWidth(t, n) > inner + 12)
+        ? wrapEstimated(p, n, inner - n * 1.2)
+        : hung;
+      for (const [i, t] of list.entries()) rows.push({ t, gap: i === list.length - 1 });
+    }
+    return rows;
+  };
+  const tall = (rows: { gap: boolean }[], n: number) =>
+    rows.reduce((a, r) => a + n * (r.gap ? 1.78 : 1.42), 0);
+  let s = 33;
+  let rows = wrap(s);
+  while (tall(rows, s) > room && s > 11) {
+    s -= 0.8;
+    rows = wrap(s);
+  }
+  return { s, rows };
+}
+/** 插圖可以用的高度，大的先試 */
+const PLATES = [420, 380, 340, 300, 260, 220, 180] as const;
 /** 一張卡，左上角在 (0, 0) */
 export function cardShapes(d: CardDoc, c: Card, img: Bitmap | null): Shape[] {
   const P = PAPER[d.frame];
@@ -62,23 +99,40 @@ export function cardShapes(d: CardDoc, c: Card, img: Bitmap | null): Shape[] {
       opacity: 0.86,
     }),
   );
-  let y = 142;
-  if (img) {
-    const h = 214;
-    items.push(
-      coverImage(img, m, 126, CW - m * 2, h),
-      line(m, 126 + h, CW - m, 126 + h, { stroke: dark, width: 4 }),
-    );
-    y = 126 + h + 16;
-  }
   const flavor = c.flavor.trim();
   const flavorRows = flavor ? wrapEstimated(flavor, 23, inner) : [];
   const bottom =
     CH - m - 44 - (c.boxes ? 62 : 0) - (flavorRows.length ? flavorRows.length * 32 + 16 : 0);
   const stats = statRows(c.stats);
+  const statH = (y: number): number => Math.min(42, ((bottom - y) * 0.5) / stats.length);
+  const body = c.body.trim();
+  /** 從 y 開始排：說明能用多大的字 */
+  const fitAt = (y: number): number =>
+    body
+      ? fitBody(body, inner, bottom - y - (stats.length ? stats.length * statH(y) + 32 : 0)).s
+      : 33;
+  let y = 142;
+  if (img || d.plate) {
+    const w = CW - m * 2;
+    /* 插圖：字不會因此變小太多的最大高度；太多字就不畫 */
+    const h = img
+      ? 214
+      : (PLATES.find((p) => fitAt(142 + p) >= Math.min(27, fitAt(142)) && statH(142 + p) >= 30) ??
+        0);
+    if (h) {
+      items.push(
+        img
+          ? coverImage(img, m, 126, w, h)
+          : { type: 'group', x: m, y: 126, items: plateShapes(c.kind, c.icon, c.color, w, h) },
+        line(m, 126 + h, CW - m, 126 + h, { stroke: dark, width: 4 }),
+      );
+      y = 126 + h + 16;
+    }
+  }
+  const pictured = y > 142;
   if (stats.length) {
     /* 兩欄排得下就排兩欄 */
-    const h = Math.min(42, ((bottom - y) * 0.5) / stats.length);
+    const h = statH(y);
     stats.forEach(([a, b], i) => {
       const cy = y + (i + 0.5) * h;
       if (i % 2 === 0)
@@ -104,24 +158,8 @@ export function cardShapes(d: CardDoc, c: Card, img: Bitmap | null): Shape[] {
     y += 20;
   }
   /* 說明：縮到放得下 */
-  const body = c.body.trim();
   if (body) {
-    const wrap = (n: number) => {
-      const rows: { t: string; gap: boolean }[] = [];
-      for (const p of body.split('\n')) {
-        const list = wrapEstimated(p, n, inner);
-        for (const [i, t] of list.entries()) rows.push({ t, gap: i === list.length - 1 });
-      }
-      return rows;
-    };
-    const tall = (rows: { gap: boolean }[], n: number) =>
-      rows.reduce((a, r) => a + n * (r.gap ? 1.78 : 1.42), 0);
-    let s = 33;
-    let rows = wrap(s);
-    while (tall(rows, s) > bottom - y && s > 11) {
-      s -= 0.8;
-      rows = wrap(s);
-    }
+    const { s, rows } = fitBody(body, inner, bottom - y);
     for (const r of rows) {
       const head = /^([^：:]{1,9})([：:])(.*)$/.exec(r.t);
       const first = rows.indexOf(r) === 0 || rows[rows.indexOf(r) - 1]!.gap;
@@ -138,7 +176,7 @@ export function cardShapes(d: CardDoc, c: Card, img: Bitmap | null): Shape[] {
       } else items.push(text(r.t, x0, y + s * 0.7, s, { fill: P.ink }));
       y += s * (r.gap ? 1.78 : 1.42);
     }
-  } else if (!stats.length && !img)
+  } else if (!stats.length && !pictured)
     items.push({
       type: 'group',
       opacity: 0.16,

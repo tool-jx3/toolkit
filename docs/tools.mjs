@@ -1104,6 +1104,13 @@ export const TOOL_DOCS = {
     attribution:
       '[rnarr_／超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)（非官方的粉絲工具，未標示授權；只參考「斜切上色的片名 Logo、點字改字」的做法，字形、配色與程式都沒有沿用）',
   },
+  'block-title': {
+    readme:
+      '把劇本名、團名變成一格一格方塊堆成的立體標題：繁中、日文、英文都能打，像素材質、粗描邊、從下面往上看的鏡頭。35 種材質（石磚、黃金、熔岩、冰、符文、血肉、電路板…，也能用自己的圖）、17 種光澤與裝飾（反光、積雪、往下滴、裂縫…），兩端拉長、拱形、扇形、圍成一圈；主標題、副標、小字可以各用不同的材質，加上 390 個像素圖示、自己的圖或一塊板子，也能一格一格改字形。20 個範本，存成透明 PNG（長邊到 8192）、每一段一張的分層 PNG、SVG、會動的 GIF／WebP／APNG／MP4，或 3D 模型 GLB',
+    sources: '[Ewan Howell／Minecraft Title Generator](https://mctitlegenerator.com/)（只參考功能）',
+    attribution:
+      '[Ewan Howell／Minecraft Title Generator](https://mctitlegenerator.com/)（原作保留所有權利；只看過介紹的文章與說明，參考有哪些功能，沒有看它的程式；字形、材質、範本、程式都是本站自己做的）',
+  },
   'anime-title': {
     readme:
       '把跑團做成電視動畫：作品標題、每一話的副標、中場卡、下回預告、待續五張，填一次標題、話數與預告就全部做好；魔法少女、暗黑、復古三種風格，換顏色與象徵、放自己的圖，可以整組打包',
@@ -1325,6 +1332,12 @@ export const TOOL_DOCS = {
       '玻璃杯瓶、藥水和飲料的立體場景：光線真的照著玻璃的形狀彎折，在桌上留下有顏色的影子和亮亮的光紋。55 種杯瓶與寶石（酒杯、藥水瓶、骷髏瓶、水晶球、三稜鏡…）、51 種玻璃與金屬、8 種雕花、62 種飲料與藥水（三層顏色、混濁、發光、氣泡、泡沫、亮粉），裡面可以放冰塊、檸檬、眼珠、鑰匙等 30 種東西；十種標籤可以改字、換圖案或放自己的圖，做成貼紙、蝕刻或燙金。21 種桌面、16 種背景、10 種光、窗格與樹葉的影子，一次最多擺 8 個，在畫面上直接拖。22 個範本，存成 PNG（可以透明，也可以連影子和光紋一起留著）、JPEG、會動的 WebP／GIF／APNG 與 MP4',
     attribution:
       '[Voyde Procedural／PrismForge](https://x.com/i/status/2135924127206944952)（付費的 Blender 外掛；只看過介紹的貼文與示範影片，參考「玻璃、飲料、光紋做成一套」這個想法，沒有它的程式與檔案；畫法、形狀、材質、範本都是本站自己做的）',
+  },
+  'birthstone-roll': {
+    readme:
+      '寶石從畫面外滾進來、停好、浮起來慢慢轉，光穿過每一個切面落在底下的紙上。47 種寶石（日本與美國的誕生石、星光藍寶、蛋白石、賢者之石、魔力結晶…）、26 種切工（含六種骰子）、12 種登場方式（慌慌張張、半夢半醒、先探個頭、從天而降…），翻滾是真的照形狀算出來的，按一下就換一次滾法；37 種畫好的紙或自己的圖、8 種光、可以加名字（橫書、直書）。一次最多 12 顆，在畫面上直接拖。25 個範本，存成動態 WebP／GIF／APNG／MP4、透明的 WebM 與 PNG（可以連影子和光斑一起留著）、頭尾接得起來的循環，或連動作一起的 GLB',
+    attribution:
+      '[Ning Everhart／拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight)（美術與動畫 CC BY-NC 4.0，程式另有非商用許可；只參考「誕生石滾進來、自轉、光落在紙上」這個想法，沒有使用它的模型、動作資料、紙樣與程式；寶石的形狀、物理、畫法、紙和範本都是本站自己做的）',
   },
   'cute-frame': {
     readme:
@@ -1798,7 +1811,8 @@ export const TOOL_DOCS = {
   'spin-viewer': {
     readme:
       '把立繪做成可以用手指轉一圈的角色，不用 AI、也不用 3D 模型：放一張去背的全身圖就會鼓成立體，再放側面、背面，那幾個角度就和原圖一樣；三視圖放進來會自動切開。有原地轉一圈的影片（MP4、WebM、GIF）或每個角度各一張圖時直接用它們，會自動找出轉完一圈的地方。檢視器可以拖、甩、照八個方向跳，四種速度，相鄰兩張淡入淡出，點一下換表情差分，也可以只在正面左右擺。存成一個不用連網的 HTML（放進 OBS 只有角色）、GIF／WebP／APNG、MP4、透明 WebM、八個方向的圖或每一張 PNG。沒有圖時有 24 個內建人物可以先玩；附兩段給外部 AI 畫三視圖、做轉圈影片的提示詞',
-    sources: '[ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（只參考做法）',
+    sources:
+      '[ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（只參考做法）',
     attribution:
       '[ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（未標示授權；只參考「角度各一張圖、相鄰兩張淡入淡出、用手指拖著轉」的做法與功能，沒有使用文章的提示詞、圖、影片與網頁程式；鼓成立體的算法、介面、提示詞、內建人物都是自己做的）',
   },
@@ -1816,6 +1830,13 @@ export const TOOL_DOCS = {
     attribution:
       '[Hero Forge](https://www.heroforge.com/)（只參考「選零件組成可以列印的立體棋子」這個想法，沒有讀它的程式，也沒有使用它的模型、圖與文字；模型、姿勢、配色、範例都是本站自己做的）',
   },
+  'sewing-pattern': {
+    readme:
+      '服裝紙型產生器：選每個部位的樣子，做出可以剪布的實際大小紙型。女性、男性、兒童、娃娃、布偶五種身體共 27 個尺寸，也能填自己量的 16 個數字；上衣、洋裝、裙子、褲子、披風，8 種領子、3 種領口、5 種穿脫方式、6 種袖子、4 種袖口、5 種裙子、4 種褲管，長短與抽皺的量用滑桿調，會寫「140 公分縮成 70 公分」。旁邊用布料模擬把紙型縫起來穿在人台上，點衣服的部位就能改，改到的紙型變成淡藍色；16 個範本、9 種布料、5 種花色。紙型帶縫份、合印、摺雙、布紋線，附這件衣服自己的縫製順序圖、布要買多長、材料清單與每對縫線的長度檢查。存成分頁 PDF（A4、A3、Letter，有拼法與 5 公分校正方塊）、一整張的 PDF、公釐單位的 SVG、總圖與正面背面的 PNG。紙型是算出來的，沒有實際縫過，要先試做',
+    sources: '[sion（@tamamoclub）的型紙作成工具](https://x.com/tamamoclub/status/2136020184922267975)',
+    attribution:
+      '[sion（@tamamoclub）的型紙作成工具](https://x.com/tamamoclub/status/2136020184922267975)（開發中、還沒公開的工具；只看過貼文的說明與截圖，參考「選部位、看立體、出紙型」的功能，沒有使用它的紙型、圖片與文字，版型、算式、圖都是本站自己做的）',
+  },
   'slime-squish': {
     readme:
       '史萊姆捏捏樂：一隻會晃、會彈的軟軟的史萊姆，用滑鼠、手指或鍵盤戳、拉、捏、拍、壓扁，力氣、範圍、軟硬、會晃多久都能調。23 種造型（圓頂、水滴、方塊、布丁、貓耳、熊、幽靈、章魚…）、13 種質感（果凍、麻糬、液態金屬、珍珠、岩漿…）、19 種眼睛、14 種嘴巴，肚子裡可以放劍、骨頭、金幣或自己的圖，頭上可以戴王冠、帽子；16 個範本與隨機配一隻。15 種動作與錄下自己怎麼玩，存成背景透明的動態 WebP、APNG、GIF、MP4，一次存一整組（待機、攻擊、被打、倒下加六張表情差分），或做成玩家可以自己戳、戳滿幾下給線索的網頁，也有放進 OBS 的版本',
@@ -1827,6 +1848,15 @@ export const TOOL_DOCS = {
     sources: '[kevintngo/handcraft](https://github.com/kevintngo/handcraft)',
     attribution:
       '[kevintngo/handcraft](https://github.com/kevintngo/handcraft)（MIT，64 個手部動作與機械手的模型轉換自它的資料，中文名稱與說明重寫；播放、改彎、畫法、匯出是本站自己寫的。人手的模型、69 個跑團手勢、手上的東西都是本站自己做的）',
+  },
+  'gym-motion': {
+    inspirationName: 'TalktoFit 3D Exercises',
+    readme:
+      '健身與運動動作：畫運動、打鬥、健身場景時的立體參考，也能當畫圖 AI 的參考圖。680 個會動的動作分 17 類（深蹲、弓步、硬舉、臥推、伏地挺身、推舉、肩膀、手臂、划船、引體向上、核心、爆發、懸吊、伸展、有氧與游泳…），用中文、英文、肌肉或器材都找得到；男性與女性各一套，槓鈴、啞鈴、滑輪、機器跟著動。用到的肌肉照用力的程度變紅，可以只看一塊，也能點身體找練那裡的動作；每個動作有兩三種常見的錯誤，正確與錯誤一鍵互換，畫面會轉到看得清楚的角度。四種圖：立體、線稿、深度圖、OpenPose 骨架；存成透明的圖、分解動作排成一張、動圖與影片（正確與錯誤並排、轉一圈）、會動的 GLB、BVH、給 AI 的提示詞，也能把姿勢送到人物姿勢參考、角色提示詞、布料皺褶參考與立體捏角色',
+    sources:
+      '[cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)',
+    attribution:
+      '[cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，680 個動作、常見的錯誤、男女身體與肌肉的範圍轉換自它的資料，壓成約十七分之一；中文名稱是本站翻譯，播放、畫法、篩選、匯出是本站自己寫的；沒有使用它的名稱與標誌）、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT，機器與長椅的模型，隨 TalktoFit 3D Exercises 一起取得）',
   },
   'cloth-folds': {
     readme:
@@ -1856,6 +1886,13 @@ export const TOOL_DOCS = {
       '[azakhary/humanoit](https://github.com/azakhary/humanoit)、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)',
     attribution:
       '[azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的）',
+  },
+  'sheet-model': {
+    readme:
+      '設定圖與 3D 模型：放一張角色設定圖（三視圖、四視圖、八面圖），自動去背、切成一個一個角度，量好中心軸、頭頂和鞋底，再檢查正面和背面、左側和右側有沒有互相矛盾，圈出差在哪裡。照每個角度的剪影在瀏覽器裡捏出有顏色的立體草模，可以轉、可以存成 GLB。自己做好的模型（GLB、VRM、FBX、OBJ、STL、PLY）放進來會自動對齊，用外框線、疊在一起、左右各半、差異圖比對每個角度，算出重疊幾 %；還能看灰模、檢查破洞、藏起某幾件、擺姿勢找穿模。存全部角度對照圖、繞一圈的圖、設定圖→灰模→上色→對照→轉一圈的展示動畫、輪廓表，也能打包給 dollkit',
+    sources: '[king78122/dollkit](https://github.com/king78122/dollkit)',
+    attribution:
+      '[king78122/dollkit](https://github.com/king78122/dollkit)（MIT；切開設定圖、互相矛盾的檢查、剪影重疊的算法、破洞與穿模的檢查、展示動畫的順序參考它改寫。原作是 Claude Code 技能加 Blender 腳本，由 AI 在自己電腦上建模；本站沒有 AI，草模是自己寫的算法從剪影捏出來的，範例的設定圖與模型也是本站自己做的）',
   },
   'log-theater': {
     readme:
@@ -1949,6 +1986,12 @@ export const TOOL_DOCS = {
     readme:
       '照目擊者的說法拼出一張警方畫像：臉型、頭髮、眼睛、眉毛、鼻子、嘴、耳朵、鬍子、皺紋、疤、眼鏡、帽子一項一項選與調，鉛筆、炭筆、鋼筆、電腦合成、條狀拼臉五種畫法；設定每個目擊者記得多準，自動畫出不一樣的版本，附案件資料的畫像單',
     sources: '（本站原創）',
+  },
+  'lore-wiki': {
+    readme:
+      '把自己的角色與世界觀寫成一個維基：八種分類的頁面（角色、世界、種族、地點、組織、事件、物品、其他），打 `[[名字]]` 就連過去，改標題時連結一起改；有封面、資料表、目錄、折疊、註腳、按了才看得到的防雷、年表、能力圖、作者筆記，還能把角色頁排成人物關係圖；10 種樣式，可以貼上 CCFOLIA 的角色；整份存成一個 HTML 檔給別人看（不公開的頁不放），或用連結傳一頁',
+    attribution:
+      '[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/)（未授權；只參考功能，版面、圖與文字自己做）',
   },
 };
 

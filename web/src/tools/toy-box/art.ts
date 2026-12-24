@@ -339,8 +339,8 @@ export function frontPicture(d: ToyDoc, pics: Pictures, empty = d.empty): Pictur
     face.push({
       type: 'group',
       x: X + 210,
-      y: Y + 958,
-      scale: 0.98,
+      y: Y + 872,
+      scale: 0.86,
       items: [
         circle(0, 0, 210, { fill: '#ffffff', opacity: 0.28 }),
         ...heroine({

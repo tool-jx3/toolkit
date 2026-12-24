@@ -75,6 +75,7 @@
 | 併進 | 來源 | 授權 | 補什麼 | 工作量 |
 |---|---|---|---|---|
 | game-feel | 本站（2026-12-24 引入時沒做的；規格第 0 節；原作 [gamedev-superpowers/gamedev-superpowers](https://github.com/gamedev-superpowers/gamedev-superpowers) `678a709`） | MIT（網站的圖片、部分內容另有授權） | 原作四百多課裡還沒做的：3D 光影與著色器、動畫混合與動作捕捉、多人連線（預測、回溯）、聲音設計、效能（批次、分區、記憶體）、地圖生成的更多做法、關卡與教學設計；「從零做一個」的分步專案（光線投射、物理、回溯連線）；給 AI 代理人用的外掛形式；調數字、找錯誤的其他題型 | 大（可以一類一類加） |
+| sheet-model | 本站（2026-12-25 引入時沒做的；參考 [king78122/dollkit](https://github.com/king78122/dollkit)） | **MIT** | 讀 Draco、KTX2 壓縮的模型；草模分件（頭髮、衣服、身體各一件）、自動裝上骨架；穿模檢查用自己選的姿勢；把立體捏角色的角色直接送過來比（`core/handoff`） | 中 |
 | figure-viewer | 本站（2026-12-25 引入時沒做的） | 本站 | 先拿真的 DAZ 商品試（Genesis 3、8、9），修讀不到的地方。沒做的：髮絲型的頭髮（dForce 的線、fibermesh 以外）、HD 變形（`.dhdm`）、dForce 的布料模擬、Iray 專用的材質層、TIFF 貼圖、會動的 DAZ 姿勢檔（現在只取第一格）、同時看兩個人、場景與燈光檔、記住整個素材庫（檔案系統的權限可以留下來，不用每次重選） | 中～大 |
 | avatar-studio | 本站（2026-12-24 引入時沒做的；參考 [azakhary/humanoit](https://github.com/azakhary/humanoit)） | **MIT**（程式；附的角色素材另有條款，不可以用） | 原作有、這裡沒做的：寫實的皮膚與打光；放自己的衣服模型（GLB）進來；從照片對出臉型；衣服的版型與布料模擬（`core/cloth` 可以用）；讓 AI 操作的介面。[mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT）有、這裡沒做的：一根一根的寫實髮絲、從 GLB 頭像把頭髮抽出來、存成 Alembic。另外想到的：坐姿的椅子、靠著的牆；兩個人站在一起；把 VRM 直接送到讀 VRM 的工具（`core/handoff`） | 中～大 |
 | stream-pack | 本站（2026-12-22 引入時沒做的；規格第 5 節、D5、D11） | — | 即時讀 Twitch／YouTube 的聊天（要連外部服務，主控定不做）；OBS 的 websocket 控制（不做）；從聊天視窗、通話立繪產生器直接「送到直播畫面包」（現在是貼上 CSS；`core/handoff` 可以用）；開場畫面放劇本封面圖；直式（9:16）的一套 | 小～中 |
@@ -158,6 +159,8 @@
 | card-print | [Ksisu/card-generator](https://github.com/Ksisu/card-generator)（`b7bab76`，2026-12-16） | 未授權（只參考功能） | 設計一張卡，讀試算表每一列印一張（文字與圖片欄位）：線索卡、道具卡、名牌一次做一整疊 | 中 |
 | variant-manager | [kou0197/TRPG_Palette](https://github.com/kou0197/TRPG_Palette)（`34f9c3f`，2026-12-19） | 未授權（只參考功能） | 角色、衣裝、表情差分的常用盤：直接拖進 CCFOLIA、記錄哪個劇本用過哪些差分 | 小～中 |
 | clue-map | [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（`a5def8b`，2026-12-19） | MIT（投影的做法參考改寫，附 UPSTREAM_LICENSE） | 360 度場景 2026-12-22 做了一個場景的版本。還沒做的：好幾個場景用箭頭熱點連起來走動；開場轉到指定的方向後自動慢慢轉 | 中 |
+
+- gym-motion 還沒做的（2026-12-25，規格 `specs/gym-motion.md`）：把整段動作直接送到影片動作捕捉、套在自己的 VRM 上（現在是先存 BVH 或 GLB）；送姿勢到人物姿勢參考時，手上的器材一起過去。
 
 ## 內部改善
 

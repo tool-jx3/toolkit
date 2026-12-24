@@ -4,6 +4,7 @@
  */
 import type { JSONContent } from '@tiptap/core';
 import { asArray, asBool, asNumber, asOneOf, asRecord, asText } from '@/core/storage';
+import { TINTS, type Tint } from '@/core/tiptap/tints';
 
 export const TOOL_ID = 'scenario-desk';
 export const FORMAT_VERSION = 1;
@@ -21,17 +22,7 @@ export interface Page {
 
 export const SHAPES = ['box', 'round', 'diamond'] as const;
 export type Shape = (typeof SHAPES)[number];
-export const TINTS = [
-  'none',
-  'red',
-  'orange',
-  'yellow',
-  'green',
-  'blue',
-  'purple',
-  'pink',
-] as const;
-export type Tint = (typeof TINTS)[number];
+export { TINTS, type Tint };
 
 export interface FlowNode {
   id: string;
