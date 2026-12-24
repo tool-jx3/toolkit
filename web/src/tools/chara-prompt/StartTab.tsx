@@ -46,7 +46,7 @@ function load(p: Preset, part: PartId): void {
     if (part === 'look' || part === 'wear') return;
     Object.assign(d.shot, { pose: p.pose, staged: null, light: p.light, tone: p.tone });
     /* 立繪這類用素色背景的不換 */
-    if (d.shot.aim === 'scene') d.shot.backdrop = p.backdrop;
+    if (d.shot.aim === 'scene' || d.shot.aim === 'cast') d.shot.backdrop = p.backdrop;
     else d.shot.light = 'none';
   });
 }
