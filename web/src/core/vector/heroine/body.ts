@@ -35,7 +35,7 @@ export interface Pose {
   sway: number;
 }
 export const POSES = {
-  /** 武器舉起來、一腳往後勾 */
+  /** 武器舉起來、兩腳站穩 */
   cheer: {
     hold: {
       pts: [
@@ -57,20 +57,20 @@ export const POSES = {
     legs: [
       {
         pts: [
-          [14, -20],
-          [33, 66],
-          [62, 116],
+          [15, -20],
+          [21, 68],
+          [27, 162],
         ],
-        turn: -40,
+        turn: -12,
         side: 1,
       },
       {
         pts: [
-          [-11, -20],
-          [-17, 70],
-          [-8, 163],
+          [-15, -20],
+          [-21, 68],
+          [-25, 162],
         ],
-        turn: 3,
+        turn: 10,
         side: -1,
       },
     ],

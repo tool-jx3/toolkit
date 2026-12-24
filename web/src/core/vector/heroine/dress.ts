@@ -61,7 +61,7 @@ const TORSO =
   'M-32 -133C-19 -141 19 -141 32 -133C35 -121 33 -109 31 -98C29 -86 26.5 -76 26.5 -64C27.5 -52 33 -42 36 -30H-36C-33 -42 -27.5 -52 -26.5 -64C-26.5 -76 -29 -86 -31 -98C-33 -109 -35 -121 -32 -133Z';
 /** 只到腰的上身（下面接裙子） */
 const BODICE =
-  'M-32 -133C-19 -141 19 -141 32 -133C35 -121 33 -109 31 -98C29 -86 26.5 -76 26.5 -60Q0 -52 -26.5 -60C-26.5 -76 -29 -86 -31 -98C-33 -109 -35 -121 -32 -133Z';
+  'M-32 -133C-19 -141 19 -141 32 -133C35 -121 33 -109 31 -98C29 -86 28.5 -76 28.5 -60Q0 -52 -28.5 -60C-28.5 -76 -29 -86 -31 -98C-33 -109 -35 -121 -32 -133Z';
 const sideShade = (t: Tone): Shape =>
   path('M14 -150C22 -110 10 -80 12 -20H60V-150ZM-60 -150H-32C-28 -110 -20 -80 -26 -20H-60Z', {
     fill: t.shade,
@@ -69,7 +69,7 @@ const sideShade = (t: Tone): Shape =>
   });
 
 /** 一層裙子：陰影、皺褶的線、蕾絲邊、滾邊 */
-function tier(
+function layer(
   s: Skirt,
   t: Tone,
   o: {
@@ -129,7 +129,7 @@ const badge = (f: Fabric, x: number, y: number, size: number): Shape[] => [
 ];
 const belt = (t: Tone, y = -64, h = 9): Shape[] =>
   cel(
-    `M-27.5 ${y - h / 2}Q0 ${y - h / 2 + 5} 27.5 ${y - h / 2}L28.5 ${y + h / 2}Q0 ${y + h / 2 + 6} -28.5 ${y + h / 2}Z`,
+    `M-29.5 ${y - h / 2}Q0 ${y - h / 2 + 5} 29.5 ${y - h / 2}L30.5 ${y + h / 2}Q0 ${y + h / 2 + 6} -30.5 ${y + h / 2}Z`,
     t,
     [path(`M4 ${y - 20}H40V${y + 20}H4Z`, { fill: t.shade, opacity: 0.6 })],
     1.9,
@@ -310,7 +310,7 @@ function bigBow(t: Tone, sway: number, scale = 1.4): Shape[] {
       14,
       t,
     ),
-    group(ribbon(t), { y: -58, scale: scale * 1.25 }),
+    group(ribbon(t), { y: -58, scale: scale * 1.05 }),
   ];
 }
 
@@ -319,10 +319,20 @@ const BELOW_COLLAR = 'M-120 -103H140V0H-120Z';
 /** 披肩蓋住上臂，前臂從披肩下面伸出來 */
 const BELOW_CAPE = 'M-60 -112H30L48 -88L90 -90V0H-60Z';
 
-export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
+/** 裙子要接上多寬的腰、裙長與裙寬是原本的幾倍 */
+export interface SkirtFit {
+  waist: number;
+  long: number;
+  wide: number;
+}
+export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): DressShapes {
   const { main, sub, white, gold, deep } = f;
   const s = pose.sway;
-  const waist = [0, -64, 26] as const;
+  const waist = [0, -64, fit.waist] as const;
+  const tier = (k: Skirt, ...rest: [Tone, Parameters<typeof layer>[2]?]): Shape[] => {
+    const [x, y, half, drop] = k.hem;
+    return layer({ ...k, hem: [x, -64 + (y + 64) * fit.long, half * fit.wide, drop] }, ...rest);
+  };
   const skinLeg = (l: LimbPose): Shape[] => limbCel(l, 'leg', FLESH);
   const skinArm = (l: LimbPose): Shape[] => limbCel(l, 'arm', FLESH);
   /* 手套的手比皮膚後畫 */
@@ -376,8 +386,8 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
         back: bigBow(sub, s),
         leg: (l, side) => [
           ...skinLeg(l),
-          ...limbCel(l, 'leg', white, 0.46, 1, 1),
-          ring(l, 'leg', 0.46, frillRing(white, sub)),
+          ...limbCel(l, 'leg', white, 0.55, 1, 1),
+          ring(l, 'leg', 0.55, frillRing(white, sub)),
           shoeAt(l, side, shoe(main, sub, true)),
         ],
         skirt: [
@@ -409,7 +419,7 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
         arm: (l, side, hand) => [
           ...skinArm(l),
           ...glove(l, side, hand, 0.72, white, frillRing(white, sub, 2)),
-          shoulderAt(l, puff({ ...main, base: mix(main.base, '#ffffff', 0.12) }, sub), side),
+          shoulderAt(l, puff({ ...main, base: mix(main.base, '#ffffff', 0.12) }, sub, 0.92), side),
         ],
         collar: [
           cell(
