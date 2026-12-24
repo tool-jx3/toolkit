@@ -452,3 +452,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | chara-qa | 新工具「角色一問一答」（同上）；G7，12 套題組、10 種樣子、分頁、只帶題目的分享連結 | ✅ |
 | photofit | 新工具「模擬畫像」（同上）；G12，五種畫法、三個目擊者各自記得的臉與證詞、畫像單；本站原創 | ✅ |
 | vocal-harmony | 新工具「歌聲和聲產生器」（2026-12-24，使用者貼了介紹 UTAMITAI 的貼文）；G8，參考 852wa/UTAMITAI（MIT）改寫：找旋律、配和聲、合成、混音、八種畫面的影片；麥克風錄音從 voice-fx 搬成共用的 `core/audio/recorder` | ✅ |
+| 共用層、family-tree、combat-tracker、5e-calc、scenario-desk | 程式檢查的 8 個較小問題（使用者 2026-12-24「修」）：備份包含上傳的字型、復原後馬上再改算新的一步、「我的圖」出錯後照樣收、字型恢復連線後再載、開關的名稱、檔名用使用者的時區、劇本清單不讀全文、刪掉沒用到的檔案；`tests/unit/{font-retry,local-date,my-pics-queue}` | ✅ |
