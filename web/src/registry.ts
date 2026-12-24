@@ -2344,6 +2344,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: github('cayden970207/pixel-barista'),
   },
+  {
+    id: 'modeling-terms',
+    name: '3D 建模用語圖解',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'コトカタ', url: 'https://kotokata.makery.co.jp/modeling' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

@@ -11,4 +11,5 @@ export const HEAVY = new Set([
   'skill-fx',
   'motion-capture',
   'slime-squish',
+  'modeling-terms',
 ]);

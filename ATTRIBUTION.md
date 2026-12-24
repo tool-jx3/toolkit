@@ -153,7 +153,8 @@
 [mxgmn](https://github.com/mxgmn) 與
 [RodZill4](https://github.com/RodZill4) 與
 [inkle](https://github.com/inkle) 與
-[cayden970207](https://github.com/cayden970207) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[cayden970207](https://github.com/cayden970207) 與
+[コトカタ](https://kotokata.makery.co.jp/modeling) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -480,6 +481,7 @@
 | `texture-maker` | 材質底紋 | [RodZill4/material-maker](https://github.com/RodZill4/material-maker)（MIT；由雜訊與圖樣算出高低、再算出整套貼圖的做法參考它改寫，沒有節點編輯器；材質與現成的組合都是本站自己做的） | —（新收錄，沒有舊版） |
 | `ink-story` | ink 分支劇情 | [inkle/ink](https://github.com/inkle/ink)（MIT，劇情語言）；編譯與執行用 [y-lohse/inkjs](https://github.com/y-lohse/inkjs)（MIT，npm 套件）；範例劇本、小抄與玩家的畫面都是本站自己做的 | —（新收錄，沒有舊版） |
 | `iso-pixel` | 等距像素場景 | [cayden970207/pixel-barista](https://github.com/cayden970207/pixel-barista)、[nb3-pixel-scene-craft](https://github.com/cayden970207/nb3-pixel-scene-craft)、[pixel-water-and-25d-layers](https://github.com/cayden970207/pixel-water-and-25d-layers)（程式 MIT、示範圖 CC0；角度、水與瀑布的動法參考它們改寫；所有的東西與場景都是本站用程式畫的，沒有使用原作的圖） | —（新收錄，沒有舊版） |
+| `modeling-terms` | 3D 建模用語圖解 | [コトカタ](https://kotokata.makery.co.jp/modeling)（未授權；只參考「用會動的 3D 示範講解建模用語、附上給 AI 的指令與練習」這個想法和常見用語的範圍，沒有使用它的文字、指令、示範與程式，全部是本站自己寫、自己做的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -954,6 +956,7 @@
 
 `cinemagraph`（局部動態圖，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [shironagasu_ai 的文章](https://x.com/shironagasu_ai/status/2105793357452829056)——用遮罩決定哪裡會動、其他地方留原本的像素、電視的四個角貼上影片、雨分成遠近幾層、每一種動作在一圈裡都跑整數次。文章用 AI 生圖與影片軟體合成，本站的是在瀏覽器裡即時畫的，動作的算法都是自己寫的；沒有使用文章的圖、影片與文字，四張範例圖用程式畫。
 
+`modeling-terms`（3D 建模用語圖解，2026-12-24，使用者只貼了一則介紹它的貼文，解讀成想在站內有一樣的功能）參考 [コトカタ](https://kotokata.makery.co.jp/modeling) 的想法：建模用語配上會動的 3D 示範、給 AI 的指令、說得太含糊的後果與練習題。原站沒有開放授權，所以說明、指令、範例、測驗題目全部自己寫，100 個示範的模型與動作都是用算式做的（`web/src/tools/modeling-terms/`），沒有翻譯或複製原站的任何文字、圖與程式。建模用語本身（倒角、布林、法線…）是各軟體通用的名稱。
 `video-check`（影片交件檢查，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：題目參考 [rillvela 的貼文](https://x.com/rillvela/status/2135729728019460104)——AI 漫畫動畫、短片交件前照著檢查的一張表。那張表禁止再散布，所以沒有下載，也沒有使用它的檔案、項目與文字；本站的檢查項目、分類、挑問題的算法與範例影片都是自己做的。拆影片檔用 npm 的 [mediabunny](https://mediabunny.dev/)（MPL-2.0，原封不動打包，授權全文在通知檔），放影片之後才下載。
 
 `illust-touchup`（插圖調整與消除，2026-12-24，使用者只貼了三則貼文，解讀成想在站內有一樣的功能）：功能參考 [shin_no_kokera 的「AIイラストの調整屋さん」](https://x.com/shin_no_kokera/status/2135058051510264109)（Windows 軟體，未標示授權），只看過貼文的說明與示範，沒有下載、執行或拆解它，程式、介面與兩張範例圖都是自己做的。
