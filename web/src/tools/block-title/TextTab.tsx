@@ -194,7 +194,7 @@ function GlyphEditor({ l }: { l: LayerDoc }) {
     >
       <Chips aria-label="改哪個字" items={chars} value={char} onPick={setPick} />
       <div
-        className="relative mx-auto w-full overflow-hidden rounded-md border border-line bg-inset"
+        className="relative mx-auto w-full overflow-hidden rounded-md border border-border-strong bg-surface-2"
         style={{
           aspectRatio: `${grid.w} / ${grid.h}`,
           maxWidth: `${Math.min(22, (grid.w / grid.h) * 20)}rem`,
@@ -213,7 +213,7 @@ function GlyphEditor({ l }: { l: LayerDoc }) {
             ).join('')}
           />
           <path
-            className="stroke-line"
+            className="stroke-border-strong"
             strokeWidth={0.04}
             d={
               Array.from({ length: grid.w - 1 }, (_, x) => `M${x + 1} 0V${grid.h}`).join('') +
