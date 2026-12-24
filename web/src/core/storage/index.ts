@@ -121,6 +121,8 @@ export interface ToolStoreOptions<T> {
    * - own：工具自己跟著別的分頁更新（例如 combat-tracker），這裡不管。
    */
   otherTabs?: 'pause' | 'own';
+  /** 備份時用記憶體裡的內容蓋過 localStorage 的（預設 true）；內容不存在 localStorage 的（dbSave.ts）給 false */
+  live?: boolean;
 }
 
 /* ---------- 自動存檔狀態 ---------- */
@@ -180,14 +182,22 @@ function trackingStorage(
       markUnsaved(toolId);
       return;
     }
-    try {
-      void base.setItem(name, value);
+    const done = () => {
       saveTimes.setState({ [toolId]: Date.now() });
       if (saveErrors.getState()[toolId]) saveErrors.setState({ [toolId]: null });
-    } catch (error) {
-      /* 容量不足或被封鎖：記下來（useSaveError）並通知，工具其餘功能照常 */
+    };
+    /* 容量不足或被封鎖：記下來（useSaveError）並通知，工具其餘功能照常 */
+    const failed = (error: unknown) => {
       saveErrors.setState({ [toolId]: error });
       onError?.(error);
+    };
+    try {
+      const writing = base.setItem(name, value);
+      /* 背景寫入（dbSave.ts）：寫完才算存好 */
+      if (writing instanceof Promise) writing.then(done, failed);
+      else done();
+    } catch (error) {
+      failed(error);
     }
   };
 
@@ -432,7 +442,8 @@ export function createToolStore<T extends object>(
       return options.partialize ? options.partialize(data) : data;
     };
     /* 備份用記憶體裡的內容：自動儲存失敗時 localStorage 裡的是舊的（live.ts） */
-    registerLive(storageKey, () => JSON.stringify({ state: { data: stored() }, version }));
+    if (options.live !== false)
+      registerLive(storageKey, () => JSON.stringify({ state: { data: stored() }, version }));
     if (options.otherTabs !== 'own') {
       watchStorageKey(storageKey, (value) => {
         if (storedElsewhere(value, stored())) pauseSaves(toolId, saveNow);

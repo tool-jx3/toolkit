@@ -1665,6 +1665,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'birthstone-roll',
+    name: '誕生石登場',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'Ning Everhart／拾光石 Tumblelight',
+      url: 'https://github.com/Ning-Everhart/Tumblelight',
+    },
+  },
+  {
     id: 'magical-girl',
     name: '魔法少女設定',
     group: 'G9',
@@ -2312,6 +2322,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'Humanoit', url: 'https://github.com/azakhary/humanoit' },
   },
+  {
+    id: 'sheet-model',
+    name: '設定圖與 3D 模型',
+    group: 'G3',
+    status: 'live',
+    inspiration: github('king78122/dollkit'),
+  },
 
   /* 第三次搜尋的一批（2026-12-24） */
   {
@@ -2412,6 +2429,13 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G6',
     status: 'live',
     inspiration: { name: 'それもうあった？', url: 'https://existed.tools.niwatoliver.dev/' },
+  },
+  {
+    id: 'lore-wiki',
+    name: '角色與世界觀維基',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: '創作キャラウィキ', url: 'https://oc-wiki-a4c.pages.dev/ja/' },
   },
 ];
 

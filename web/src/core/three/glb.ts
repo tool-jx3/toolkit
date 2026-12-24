@@ -26,7 +26,7 @@ export interface ExportGlbOptions {
    * 不給時照 three.js 現行的 0／1；MeshBasicMaterial 一律是不受光照（KHR_materials_unlit），不受影響。
    */
   nonPbr?: NonPbrFactors;
-  /** 動作（選填）：軌道用節點的名稱找節點，名稱不能重複 */
+  /** 一起存的動畫（birthstone-roll 新增，選填） */
   animations?: AnimationClip[];
 }
 

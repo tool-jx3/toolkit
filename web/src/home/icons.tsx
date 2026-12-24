@@ -20,6 +20,7 @@ import {
   BookImage,
   BookOpen,
   BookOpenText,
+  BookText,
   BookType,
   BookUser,
   Box,
@@ -60,6 +61,7 @@ import {
   Crop,
   Crown,
   createLucideIcon,
+  Diamond,
   Dice5,
   Dices,
   DoorOpen,
@@ -232,6 +234,7 @@ import {
   Sprout,
   SquareMousePointer,
   SquareStack,
+  SquaresIntersect,
   SquareTerminal,
   SquareUser,
   SquareUserRound,
@@ -573,6 +576,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'mineral-garden': Pickaxe,
   'parfait-maker': IceCreamBowl,
   'glass-light': Wine,
+  'birthstone-roll': Diamond,
   'magical-girl': Heart,
   'witch-barrier': Scissors,
   'witch-file': Eye,
@@ -726,6 +730,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'cloth-folds': Waves,
   'modeling-terms': Shapes,
   'avatar-studio': CircleUserRound,
+  'sheet-model': SquaresIntersect,
   'mini-room': House,
   'voxel-walker': PersonStanding,
   gamebook: Milestone,
@@ -743,6 +748,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'ink-story': GitFork,
   'iso-pixel': Blocks,
   'era-check': CalendarSearch,
+  'lore-wiki': BookText,
 };
 
 export function toolIcon(id: string): LucideIcon {

@@ -5,12 +5,15 @@
  */
 import type { Draft } from 'immer';
 import { normalizeSwaps, type Swapped } from '../fonts/swaps';
+import type { DbSave } from './dbSave';
 import { createToolStore, historyGesture, type ToolStore } from './index';
 
 export interface DocTool<T extends object> {
   id: string;
   version: number;
   store: ToolStore<T>;
+  /** 存檔讀好了（有給 `save` 的工具要等它再畫畫面；其他的一開始就好了） */
+  ready: Promise<void>;
   /** 滑桿、文字欄：放開（離開）才記一步 */
   gesture: ReturnType<typeof historyGesture<T>>;
   initial: () => T;
@@ -28,11 +31,14 @@ export function createDocTool<T extends object>({
   version = 1,
   initial,
   normalize: tidy,
+  save,
 }: {
   id: string;
   version?: number;
   initial: () => T;
   normalize: (raw: unknown) => T;
+  /** 內容很多時改存 IndexedDB（見 dbSave.ts）；不給就存 localStorage */
+  save?: DbSave;
 }): DocTool<T> {
   /* 「圖上的字型」每個工具的文件都可以有，工具自己的 normalize 不用管 */
   const normalize = (raw: unknown): T => {
@@ -44,16 +50,31 @@ export function createDocTool<T extends object>({
     version,
     migrate: (persisted) => normalize(persisted),
     historyLimit: 100,
+    ...(save ? { storage: save, deferMs: 600, live: false } : {}),
   });
   /* 存檔可能缺欄位或被改壞：開頁時整理一次（沒有變化時不寫回），清空復原紀錄 */
-  const cur = store.getState().data;
-  const fixed = normalize(cur);
-  if (JSON.stringify(fixed) !== JSON.stringify(cur)) store.getState().replace(fixed);
-  store.temporal.getState().clear();
+  const tidyUp = () => {
+    const cur = store.getState().data;
+    const fixed = normalize(cur);
+    if (JSON.stringify(fixed) !== JSON.stringify(cur)) store.getState().replace(fixed);
+    store.temporal.getState().clear();
+  };
+  tidyUp();
+  const ready = save
+    ? save.load().then(async () => {
+        await (store as unknown as { persist: { rehydrate: () => unknown } }).persist.rehydrate();
+        tidyUp();
+        save.watch(() => {
+          store.setState({});
+          store.flushSave();
+        });
+      })
+    : Promise.resolve();
   return {
     id,
     version,
     store,
+    ready,
     gesture: historyGesture(store),
     initial,
     normalize,
