@@ -1,3 +1,4 @@
+import type { Lettering } from '@/core/lettering';
 import {
   estimateTextWidth,
   PICTURE_SERIF,
@@ -38,18 +39,60 @@ const SKIN: Record<Exclude<Look, 'strips'>, Skin> = {
   tavern: { col: 500, size: 35, title: 92, family: PICTURE_SERIF, head: 42 },
   bistro: { col: 620, size: 31, title: 82, family: PICTURE_SERIF, head: 32 },
   cafe: { col: 470, size: 39, title: 92, family: HAND, head: 46 },
+  kissa: { col: 480, size: 34, title: 132, head: 36 },
   shop: { col: 500, size: 33, title: 78, head: 34 },
 };
+/** 紙的顏色（舊了會偏黃，和 paperSheet 的底一樣）：挖空的細線透出來的顏色 */
+const paperTone = (d: MenuDoc): string => mix(d.paper, '#b98f4f', (d.wear / 100) * 0.3);
+/** 店名：照設定的寫法；沒有字型可以寫時回傳 null，改用一般的字 */
+const written = (
+  d: MenuDoc,
+  pen: Lettering | null,
+  t: string,
+  [x, y, size, max]: readonly [number, number, number, number],
+  fill: string,
+  hole: string,
+): Shape[] | null =>
+  d.lettering === 'font'
+    ? null
+    : (pen?.line(t, x, y, size, {
+        fill,
+        max,
+        bold: 0.17,
+        ...(d.lettering === 'inline' ? { cut: hole } : {}),
+      })?.shapes ?? null);
 const groupsOf = (d: MenuDoc): Group[] => parseMenu(d.items, d.money, MAX_ITEMS);
 
 /** 一個分類（標題＋品項）畫在 (0, 0)，寬 w；回傳用掉的高 */
-function block(d: MenuDoc, K: Skin, g: Group, w: number): { items: Shape[]; h: number } {
+function block(
+  d: MenuDoc,
+  K: Skin,
+  g: Group,
+  w: number,
+  pen: Lettering | null,
+): { items: Shape[]; h: number } {
   const out: Shape[] = [];
   const soft = mix(d.ink, d.paper, 0.35);
   let y = 0;
   if (g.title) {
     const s = fitSize(g.title, K.head, w - 80);
-    if (d.look === 'shop') {
+    if (d.look === 'kissa') {
+      /* 磚紅的圓角條，字用同一套平頭粗線 */
+      const paper = paperTone(d);
+      const line = pen?.line(g.title, w / 2, y + 30, K.head * 1.06, {
+        fill: paper,
+        max: w - 60,
+        bold: 0.14,
+      });
+      out.push(
+        rect(0, y, w, 60, { fill: d.accent, radius: 30 }),
+        rect(6, y + 6, w - 12, 48, { stroke: paper, width: 2, radius: 24 }),
+        ...(line?.shapes ?? [
+          text(g.title, w / 2, y + 30, s, { anchor: 'middle', weight: 700, fill: paper }),
+        ]),
+      );
+      y += 84;
+    } else if (d.look === 'shop') {
       out.push(
         rect(0, y, w, s * 1.6, { fill: d.accent, radius: 4 }),
         text(g.title, 18, y + s * 0.8, s, { weight: 700, fill: '#ffffff' }),
@@ -92,14 +135,14 @@ function block(d: MenuDoc, K: Skin, g: Group, w: number): { items: Shape[]; h: n
       ...(it.star
         ? [
             path(polygon(star(K.size * 0.4, cy, K.size * 0.36, 5, 0.42)), {
-              fill: d.look === 'cafe' ? d.accent : '#c98a1b',
+              fill: d.look === 'cafe' || d.look === 'kissa' ? d.accent : '#c98a1b',
             }),
           ]
         : []),
       text(it.name, left, cy, s, {
         fill: ink,
         family: K.family,
-        weight: d.look === 'tavern' || d.look === 'shop' ? 700 : 400,
+        weight: d.look === 'tavern' || d.look === 'shop' ? 700 : d.look === 'kissa' ? 500 : 400,
       }),
       text(it.price, w, cy, K.size, { anchor: 'end', fill: ink, family: K.family }),
     );
@@ -160,18 +203,18 @@ export function layoutColumns(heights: readonly number[], columns: number): numb
   }
   return pack(hi);
 }
-function sheet(d: MenuDoc, look: Exclude<Look, 'strips'>): Picture {
+function sheet(d: MenuDoc, look: Exclude<Look, 'strips'>, pen: Lettering | null): Picture {
   const K = SKIN[look];
-  const M = look === 'bistro' ? 120 : 84;
+  const M = look === 'bistro' ? 120 : look === 'kissa' ? 112 : 84;
   const gap = 76;
-  const blocks = groupsOf(d).map((g) => block(d, K, g, K.col));
+  const blocks = groupsOf(d).map((g) => block(d, K, g, K.col, pen));
   const cols = layoutColumns(
     blocks.map((b) => b.h),
     d.columns,
   );
   const W = M * 2 + cols.length * K.col + (cols.length - 1) * gap;
   const items: Shape[] = [];
-  let y = look === 'bistro' ? 110 : 80;
+  let y = look === 'bistro' || look === 'kissa' ? 110 : 80;
   if (d.emblem) {
     const s = look === 'shop' ? 96 : 118;
     items.push(emblem(d.emblem, W / 2, y + s / 2, s, { fill: d.accent }));
@@ -179,15 +222,20 @@ function sheet(d: MenuDoc, look: Exclude<Look, 'strips'>): Picture {
   }
   const title = d.title.trim() || S.name;
   const ts = fitSize(title, K.title, W - M * 2);
+  const own = look === 'kissa' ? d.accent : d.ink;
+  const hole = look === 'cafe' ? d.paper : paperTone(d);
+  const art = written(d, pen, title, [W / 2, y + ts * 0.6, K.title, W - M * 2], own, hole);
   items.push(
-    text(title, W / 2, y + ts * 0.6, ts, {
-      anchor: 'middle',
-      weight: look === 'cafe' ? 400 : 700,
-      family: K.family,
-      fill: d.ink,
-    }),
+    ...(art ?? [
+      text(title, W / 2, y + ts * 0.6, ts, {
+        anchor: 'middle',
+        weight: look === 'cafe' ? 400 : 700,
+        family: K.family,
+        fill: own,
+      }),
+    ]),
   );
-  y += ts * 1.28;
+  y += ts * (look === 'kissa' ? 1.36 : 1.28);
   if (d.sub.trim()) {
     items.push(
       text(d.sub.trim(), W / 2, y + 20, fitSize(d.sub.trim(), 30, W - M * 2), {
@@ -250,7 +298,8 @@ function sheet(d: MenuDoc, look: Exclude<Look, 'strips'>): Picture {
     });
     y += 64;
   }
-  const H = Math.round(y + (look === 'bistro' ? 90 : 56));
+  const H = Math.round(y + (look === 'bistro' ? 90 : look === 'kissa' ? 138 : 56));
+  if (look === 'kissa') items.push(...kissaFrame(d, W, H));
   if (look === 'bistro')
     items.push(
       ...[44, 58].map((m, i) =>
@@ -287,6 +336,23 @@ function sheet(d: MenuDoc, look: Exclude<Look, 'strips'>): Picture {
       },
     ],
   };
+}
+/** 昭和喫茶店：粗的圓角外框、裡面一條細線，最下面一排棋盤格 */
+function kissaFrame(d: MenuDoc, W: number, H: number): Shape[] {
+  const n = Math.round((W - 144) / 24 / 2) * 2 + 1;
+  const s = (W - 144) / n;
+  return [
+    rect(34, 34, W - 68, H - 68, { stroke: d.accent, width: 13, radius: 40 }),
+    rect(51, 51, W - 102, H - 102, { stroke: d.accent, width: 3, radius: 26 }),
+    ...[0, 1].map((row) =>
+      path(
+        Array.from({ length: n }, (_, i) =>
+          i % 2 === row ? `M${72 + i * s} ${H - 72 - (2 - row) * s}h${s}v${s}h${-s}z` : '',
+        ).join(''),
+        { fill: d.accent },
+      ),
+    ),
+  ];
 }
 /** 木框的黑板：粉筆擦過的痕跡 */
 function chalkboard(W: number, H: number, d: MenuDoc, content: readonly Shape[]): Shape[] {
@@ -325,7 +391,7 @@ function chalkboard(W: number, H: number, d: MenuDoc, content: readonly Shape[])
   ];
 }
 /** 居酒屋牆上的一排短冊；推薦的用紅紙 */
-function strips(d: MenuDoc): Picture {
+function strips(d: MenuDoc, pen: Lettering | null): Picture {
   const all = groupsOf(d).flatMap((g) => g.items);
   const r = createRandom(`strips-${d.seed}`);
   const [w, h, gap] = [136, 640, 30];
@@ -421,13 +487,15 @@ function strips(d: MenuDoc): Picture {
         ),
         rect(0, i * 92 + 89, W, 3, { fill: '#000000', opacity: 0.35 }),
       ]).flat(),
-      text(title, W / 2, 80, fitSize(title, 76, W - 100), {
-        anchor: 'middle',
-        fill: '#f7e6bf',
-        family: HAND,
-        stroke: '#2a1a0c',
-        width: 8,
-      }),
+      ...(written(d, pen, title, [W / 2, 80, 88, W - 100], '#f7e6bf', '#2a1a0c') ?? [
+        text(title, W / 2, 80, fitSize(title, 76, W - 100), {
+          anchor: 'middle',
+          fill: '#f7e6bf',
+          family: HAND,
+          stroke: '#2a1a0c',
+          width: 8,
+        }),
+      ]),
       ...rows.flatMap((list, n) =>
         list.map((it, i) =>
           strip(
@@ -441,8 +509,8 @@ function strips(d: MenuDoc): Picture {
     ],
   };
 }
-export const menuPicture = (d: MenuDoc): Picture =>
-  d.look === 'strips' ? strips(d) : sheet(d, d.look);
+export const menuPicture = (d: MenuDoc, pen: Lettering | null = null): Picture =>
+  d.look === 'strips' ? strips(d, pen) : sheet(d, d.look, pen);
 export const menuText = (d: MenuDoc): string =>
   [
     d.title.trim() || S.name,

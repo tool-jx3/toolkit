@@ -3,7 +3,6 @@
  * 用真的字型畫出來的點陣（Huninn、Zen Maru Gothic）鎖住：不斷掉、沒有毛刺、相鄰的筆畫不黏在一起、短的點不會不見。
  */
 import { describe, expect, it } from 'vitest';
-import { bendOf, muddled } from '@/tools/retro-sign/draw/neon';
 import {
   type Bitmap,
   centreLines,
@@ -12,7 +11,8 @@ import {
   type Pt,
   rimOf,
   type Stroke,
-} from '@/tools/retro-sign/skeleton';
+} from '@/core/lettering/skeleton';
+import { bendOf, muddled } from '@/tools/retro-sign/draw/neon';
 import glyphs from './fixtures/retro-sign-glyphs.json';
 
 const SIZE = glyphs.size;
