@@ -543,6 +543,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('sotsotssi/acrylic-goods'),
   },
   {
+    id: 'online-table',
+    name: '線上跑團桌',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: 'たいたい竹流／どどんとふ２',
+      url: 'https://funi.onlinesession.app/DodontoF2',
+    },
+  },
+  {
     id: 'coc-dice',
     name: 'CoC 擲骰工具',
     group: 'G9',
@@ -788,6 +798,16 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G10',
     status: 'live',
     inspiration: { name: 'Piers Cowburn／Topography', url: 'https://typo.toys/topography' },
+  },
+  {
+    id: 'planet-system',
+    name: '架空恆星系',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'GAJDVXHJ／アナンティア',
+      url: 'https://x.com/i/status/2135823718060569081',
+    },
   },
   {
     id: 'tile-map',

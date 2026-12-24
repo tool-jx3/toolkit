@@ -5,6 +5,7 @@
  *   書頁的標題，不算；有的話列在結果後面）；
  * - 頁尾的靈感來源（名稱與連結）和 registry 相同；原創工具（沒有 inspiration）沒有靈感來源頁尾；
  * - 開頁失敗、而且還卡著的全是別的網站的請求（Google Fonts）時，整頁重開一次，檢查照樣全部要過；再卡住就算失敗。
+ * - 很重的 3D 頁（HEAVY）最後一頁一頁開：CI 用軟體繪圖，和別頁同時開時遇到慢的機器會超過 30 秒。檢查與時限都一樣。
  * - 首頁的工具卡片：每個已上線的工具剛好一張（連到 ./tools/<id>/），其他卡片都是其他網站（另開分頁）。
  *
  * 用法（web/ 底下）：npm run build && npm run smoke:pages
@@ -31,6 +32,8 @@ const ONLY = process.env.SMOKE_ONLY?.split(',').filter(Boolean);
 const BASE = `http://127.0.0.1:${PORT}/`;
 /* 單一頁的上限：開頁、等 <h1>、等網路靜下來各自的逾時 */
 const PAGE_TIMEOUT = 30_000;
+/* 開頁時畫很多 WebGL 的工具：不和別頁搶 CPU。CI 的紀錄裡和別頁同時開要 10 秒以上的放這裡 */
+const HEAVY = new Set(['sakuga-fx', 'parfait-maker', 'terrain-block', 'cloth-folds']);
 /* 網路要連續這麼久沒有進行中的請求，才算靜下來（同 Playwright 的 networkidle） */
 const QUIET_MS = 500;
 
@@ -262,17 +265,14 @@ async function main() {
   try {
     await waitForServer(server);
     browser = await chromium.launch();
-    const queue = [...targets];
-    const results = [];
-    await Promise.all(
-      Array.from({ length: Math.min(WORKERS, queue.length) }, async () => {
+    const run = async (queue, workers) => {
+      const lane = async () => {
         for (let t = queue.shift(); t; t = queue.shift()) {
           let r = await visit(browser, t);
           if (r.outside && !r.errors.length) {
             console.log(`重開 ${t.path || '（首頁）'}：${r.problems[0]}`);
             r = await visit(browser, t);
           }
-          results.push(r);
           const bad = r.errors.length + r.problems.length;
           if (bad) failed += 1;
           const label = r.target.path || '（首頁）';
@@ -281,7 +281,16 @@ async function main() {
           );
           for (const line of [...r.problems, ...r.errors]) console.log(`       ${line}`);
         }
-      }),
+      };
+      await Promise.all(Array.from({ length: Math.min(workers, queue.length) }, lane));
+    };
+    await run(
+      targets.filter((t) => !HEAVY.has(t.key)),
+      WORKERS,
+    );
+    await run(
+      targets.filter((t) => HEAVY.has(t.key)),
+      1,
     );
     console.log(
       `\n${targets.length} 頁，${failed ? `${failed} 頁失敗` : '全部通過'}；共 ${((Date.now() - t0) / 1000).toFixed(1)} 秒（同時開 ${WORKERS} 頁）`,
