@@ -159,6 +159,8 @@ function trackNetwork(page) {
   const inflight = new Set();
   let changed = Date.now();
   page.on('request', (r) => {
+    /* 整頁換到別的網址（舊網址的轉址頁一載入就轉走）：上一頁沒收完的請求都作廢了，瀏覽器不一定會回報它們結束 */
+    if (r.isNavigationRequest() && r.frame() === page.mainFrame()) inflight.clear();
     inflight.add(r);
     changed = Date.now();
   });
