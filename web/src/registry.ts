@@ -2289,6 +2289,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'ThreadFit', url: 'https://github.com/ycwdjb599-hub/ThreadFit' },
   },
   {
+    id: 'sewing-pattern',
+    name: '服裝紙型產生器',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'sion（@tamamoclub）的型紙作成工具',
+      url: 'https://x.com/tamamoclub/status/2136020184922267975',
+    },
+  },
+  {
     id: 'avatar-studio',
     name: '立體捏角色',
     group: 'G3',
