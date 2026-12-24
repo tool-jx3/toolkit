@@ -482,5 +482,6 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | 16 個謎題與機關工具、共用層（core/vector/openings、core/interactive 的 `opening`） | 使用者 2026-12-24 要求檢查所有工具的表現與設計：玩家的 HTML 一開始只有灰底標題，改成鋪滿一張場景圖（21 張），過關變亮、失敗變暗；可以自己選或不放。換「樣子」時跟著換。規格 `specs/openings.md` | ✅ |
 | npc-sketch、message-box、char-cutin、paper-mini、height-board、icon-maker、id-ticket、共用層（`core/figure` 從 full-figure 搬出來、`ui/useSamplePerson`） | 同一次檢查：示範人物原本是火柴人、灰剪影、色塊。NPC 速寫改成有臉的人，年代、年紀、職業、長相會影響髮型與衣服；其他六個用全身立繪內建的人，使用者放了圖就換掉 | ✅ |
 | 23 個一打開是空白的工具、共用層（`ui/SampleCover`、`core/figure/photo`、`core/figure/store`、`scripts/sample-pictures.mjs`） | 同一次檢查：空白的預覽上先給人看一張做好的成品，按「用這個範例試試」就放進來（原本有範例按鈕的 11 個照舊）；只在還沒動過的時候出現，不蓋掉已有的內容，一步可以復原 | ✅ |
+| 內建的魔法少女小人第二次重畫（`core/vector/heroine/hair`、`tail`、`head`） | 使用者 2026-12-25 說「頭髮還是不太好看」，又貼了一則覺得角色可愛的貼文（只參考比例與髮束的做法，沒有照著畫）：頭放大成約三頭身、圓臉、淡線條，五種髮型的正面與背面重畫；看了對照圖後說「後面的頭髮還是怪怪的」，雙馬尾、馬尾、長髮再重畫一次（根部收緊、髮梢長短不一、收成一個尾巴）；holo-card、toy-box、hand-prop 的範例位置跟著調整 | ✅ |
 | focus-zoom | 新工具「集中線放大動畫」（使用者 2026-12-25 貼了「集中線ズームメーカー」的貼文說「加入這個」）；G2，1～6 下拉近或慢慢逼近、七種集中線、直書與一下一行的字、12 個現成的效果，存 GIF／WebP／APNG 與有音效的影片。只加新工具，沒有改共用的模組 | ✅ |
 | birthstone-roll、共用層（`exportGlb` 多一個選填的 `animations`） | 新工具「誕生石登場」（使用者 2026-12-25 只貼了介紹「拾光石 Tumblelight」的 X 貼文，解讀成想在站內有一樣的功能）：G12；剛體模擬的 12 種登場、自己寫的 WebGL2 折射與光斑、47 種寶石、26 種切工、37 種紙、8 種光、25 個範本；動圖、影片、透明圖、循環、含動作的 GLB。原作限非商用，只參考想法 | ✅ |
