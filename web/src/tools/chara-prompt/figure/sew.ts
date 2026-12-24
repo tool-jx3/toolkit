@@ -9,6 +9,7 @@ import {
   band,
   bodyAt,
   cloth,
+  type Depth,
   dark,
   fabric,
   fillOnly,
@@ -34,6 +35,7 @@ import {
   torso,
   Y,
 } from './body';
+import { sideShoe, sideSock } from './side/feet';
 
 const p2 = (x: number, y: number) => `${num(x)} ${num(y)}`;
 
@@ -1309,6 +1311,7 @@ export function sock(
   top?: 'rib' | 'lace' | 'stripe',
   sheer = false,
 ): Shape[] {
+  if (k.side) return sideSock(k, k.side, y, ease, top, sheer);
   const l = legOf(k.f);
   const w = (t: number) => l.skin(t) + ease;
   const t0 = Math.max(0.03, legT(y));
@@ -1352,8 +1355,11 @@ export interface ShoeSpec {
   mouth?: number;
   heel?: boolean;
   extra?: (k: Pen, x: number, w: number, l: Limb) => Shape[];
+  /** 側面的細節 */
+  profile?: (k: Pen, d: Depth) => Shape[];
 }
 export function drawShoe(k: Pen, s: ShoeSpec): Shape[] {
+  if (k.side) return sideShoe(k, k.side, s);
   const l = legOf(k.f);
   const [x] = l.at(1);
   const w = 13.5 * Math.max(0.94, k.f.leg);

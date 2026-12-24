@@ -65,7 +65,7 @@ export function frameOf(sex: Sex, build: Build): Frame {
 }
 
 /** 平滑內插（兩端水平） */
-function ramp(y: number, stops: readonly Pt[]): number {
+export function ramp(y: number, stops: readonly Pt[]): number {
   if (y <= stops[0]![0]) return stops[0]![1];
   for (let i = 1; i < stops.length; i++) {
     const [y1, v1] = stops[i]!;
@@ -85,6 +85,49 @@ export const half = (f: Frame, y: number): number =>
     [Y.hip, f.hip],
     [Y.crotch, f.hip * 0.98],
   ]);
+
+/** 側面：這個高度的身體往前、往後各多厚 */
+export interface Depth {
+  front: (y: number) => number;
+  back: (y: number) => number;
+}
+/** 規格 3.8：`bust` 是胸前要不要比較厚（成年女性） */
+export function depthOf(f: Frame, bust: boolean): Depth {
+  const { neck, chest, waist, hip, leg } = f;
+  return {
+    front: (y) =>
+      ramp(y, [
+        [118, neck * 0.5],
+        [172, neck * 0.7],
+        [204, chest * 0.38],
+        [238, chest * (bust ? 0.52 : 0.48)],
+        [Y.bust, chest * (bust ? 0.68 : 0.53)],
+        [306, chest * (bust ? 0.5 : 0.49)],
+        [Y.waist, waist * 0.55],
+        [Y.hip - 20, waist * 0.32 + hip * 0.24],
+        [Y.crotch, hip * 0.44],
+        [530, 30 * leg],
+        [Y.knee, 20 * leg],
+        [Y.calf, 15 * leg],
+        [Y.ankle, 10.5 * leg],
+      ]),
+    back: (y) =>
+      ramp(y, [
+        [118, neck * 0.95],
+        [168, neck * 0.86],
+        [204, chest * 0.43],
+        [250, chest * 0.5],
+        [Y.waist, waist * 0.42],
+        [Y.hip + 6, hip * 0.6],
+        [Y.crotch + 6, hip * 0.5],
+        [540, 28 * leg],
+        [Y.knee - 6, 18 * leg],
+        [Y.calf, 27 * leg],
+        [870, 16 * leg],
+        [Y.ankle, 12 * leg],
+      ]),
+  };
+}
 
 /* ---------- 四肢：沿著中線、每一點有半寬 ---------- */
 
@@ -292,6 +335,8 @@ export interface Pen {
   c2: string;
   rear: boolean;
   pattern: PatternId;
+  /** 直接畫成側面（襪子、鞋子）：身體前後各多厚。衣服不用，由 side/turn.ts 轉過去 */
+  side?: Depth;
 }
 export const dark = (c: string, t = 0.2): string =>
   lightness(c) < 0.18 ? mix(c, '#ffffff', t * 0.55) : mix(c, '#1c1026', t);

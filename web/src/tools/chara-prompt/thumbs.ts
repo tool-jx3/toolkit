@@ -87,7 +87,7 @@ export const baseKey = (c: Chara): string => {
   });
 };
 const dressed = (b: Base, more: Partial<Person> = {}): Person => ({
-  ...personOf({ ...b, name: '', wear: noWear(), extras: [], moreZh: '', moreEn: '' }),
+  ...personOf({ ...b, name: '', height: 0, wear: noWear(), extras: [], moreZh: '', moreEn: '' }),
   ...more,
 });
 /** 換髮型、種族、表情…的樣子 */

@@ -251,12 +251,12 @@ export const BANGS = [
 ] as const;
 export type BangId = (typeof BANGS)[number];
 
-interface Strand {
+export interface Strand {
   c: string;
   /** 髮尾的顏色 */
   tip: string;
 }
-type Draw = (h: Strand) => Shape[];
+export type Draw = (h: Strand) => Shape[];
 export interface Hair {
   id: string;
   zh: string;
@@ -272,10 +272,10 @@ export interface Hair {
   rear: Draw;
   /** 不蓋瀏海（平頭、油頭） */
   bare?: boolean;
-  /** 正面不要一般的髮頂 */
+  /** 正面不要一般的髮頂（側面也跟著） */
   noCap?: boolean;
 }
-const hairFill = (h: Strand, d: string): Shape[] => {
+export const hairFill = (h: Strand, d: string): Shape[] => {
   if (h.tip === h.c || !h.tip) return [cloth(d, h.c)];
   const y = [...d.matchAll(/[\d.-]+ ([\d.-]+)/g)].map((m) => Number(m[1]));
   const y1 = Math.max(...y);
@@ -294,10 +294,10 @@ const hairFill = (h: Strand, d: string): Shape[] => {
     }),
   ];
 };
-const hl = (h: Strand, d: string, o = 0.4): Shape => fold(d, h.c, o, 2.2);
+export const hl = (h: Strand, d: string, o = 0.4): Shape => fold(d, h.c, o, 2.2);
 /** 垂下來的一片頭髮：從頭的兩側到 `len`，寬 `w` */
 type End = 'straight' | 'wavy' | 'curly' | 'layer' | 'point' | 'blunt';
-function fall(h: Strand, len: number, w: number, end: End, top = -9): Shape[] {
+export function fall(h: Strand, len: number, w: number, end: End, top = -9): Shape[] {
   const n = 10;
   const R: Pt[] = [];
   const amp = end === 'wavy' ? 6 : end === 'curly' ? 9 : 0;
@@ -359,7 +359,7 @@ const pull = (h: Strand, x: number, y: number): Shape =>
       .join(''),
   );
 /** 辮子：從 a 到 b */
-function braid(h: Strand, pts: readonly Pt[], w: number, tie = '#c9544d'): Shape[] {
+export function braid(h: Strand, pts: readonly Pt[], w: number, tie = '#c9544d'): Shape[] {
   const out: Shape[] = [];
   const n = pts.length - 1;
   const steps = Math.max(
@@ -406,7 +406,7 @@ function braid(h: Strand, pts: readonly Pt[], w: number, tie = '#c9544d'): Shape
   return out;
 }
 /** 一束馬尾：從 (x, y) 甩到旁邊再垂下 */
-function tail(
+export function tail(
   h: Strand,
   x: number,
   y: number,
@@ -428,9 +428,9 @@ function tail(
     ),
   ];
 }
-const tie = (x: number, y: number, c = '#c9544d', r = 8): Shape =>
+export const tie = (x: number, y: number, c = '#c9544d', r = 8): Shape =>
   cloth(oval(x, y, r, r * 0.72), c);
-const bun = (h: Strand, x: number, y: number, r: number): Shape[] => [
+export const bun = (h: Strand, x: number, y: number, r: number): Shape[] => [
   cloth(oval(x, y, r, r * 0.92), h.c),
   hl(
     h,
