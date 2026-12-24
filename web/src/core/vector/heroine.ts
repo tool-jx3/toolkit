@@ -1,7 +1,7 @@
 /**
  * 魔法少女的小人（變身演出、魔法少女設定、動畫標題卡沒放立繪時用）：本站自己畫的動畫風格，
  * 髮型、髮色、服裝與兩個顏色、象徵、武器都能換；姿勢與表情跟著武器。
- * 站在 (0, 0) 上面：腳底 y＝300、下巴 y＝-152、頭頂約 -370。純資料。
+ * 站在 (0, 0) 上面：腳底 y＝300、下巴約 y＝-165、頭頂約 -377（全身約 3.2 個頭高）。純資料。
  * 零件在 heroine/：頭（head）、身體與姿勢（body）、服裝（dress）、武器（weapon）、共用的畫法（kit）。
  */
 import type { CharmId } from './charms';
@@ -98,34 +98,36 @@ const ACT: Record<WeaponId, readonly [PoseId, Mood]> = {
 
 /** 頭（和頭髮）比 headShapes 畫的大幾倍 */
 const HEAD_SCALE = 1.48;
-/** 身體的比例。頭不變，改的是身體 */
-export interface Build {
+/**
+ * 身體的比例（使用者 2026-12-25 從三種裡選的：全身約 3.2 個頭高）。`body.ts`、`dress.ts`
+ * 照原本的尺寸畫，這裡再分上下半身放大；頭不受影響。
+ */
+const BUILD = {
   /** 上身與手臂的倍率（從下巴往下長） */
-  upper: number;
+  upper: 1.42,
   /** 裙子與腿的倍率（從腰往下長） */
-  lower: number;
+  lower: 1.3,
   /** 腿長、裙長、裙寬再乘的倍率 */
-  leg: number;
-  skirt: number;
-  wide: number;
-  /** 全身放大幾倍（腳底 y＝300 不變） */
-  scale: number;
-}
-const BUILD: Build = { upper: 1.42, lower: 1.3, leg: 1.06, skirt: 0.9, wide: 0.95, scale: 1 };
-
+  leg: 1.06,
+  skirt: 0.9,
+  wide: 0.95,
+  /** 全身的倍率（腳底 y＝300 不變） */
+  scale: 0.95,
+} as const;
 const NECK = -146;
 const WAIST = -64;
 const ANKLE = 162;
 
-export function heroine(l: HeroineLook, b: Build = BUILD): Shape[] {
+export function heroine(l: HeroineLook): Shape[] {
+  const b = BUILD;
   const [poseId, mood] = ACT[l.weapon];
   const base = POSES[poseId];
-  /* 腿只縮短大腿與小腿，腳掌的大小不變 */
-  const shorten = <T extends { pts: readonly (readonly [number, number])[] }>(k: T): T => ({
+  /* 只改大腿與小腿的長度，腳掌的大小不變 */
+  const stretch = <T extends { pts: readonly (readonly [number, number])[] }>(k: T): T => ({
     ...k,
     pts: k.pts.map(([x, y]) => [x, WAIST + (y - WAIST) * b.leg]),
   });
-  const pose = { ...base, legs: [shorten(base.legs[0]), shorten(base.legs[1])] } as Pose;
+  const pose = { ...base, legs: [stretch(base.legs[0]), stretch(base.legs[1])] } as Pose;
   const waistY = NECK + (WAIST - NECK) * b.upper;
   const sole = waistY + ((ANKLE - WAIST) * b.leg + SOLE - ANKLE) * b.lower;
   const up = (items: readonly Shape[]): Shape =>
@@ -139,7 +141,7 @@ export function heroine(l: HeroineLook, b: Build = BUILD): Shape[] {
     long: b.skirt,
     wide: b.wide,
   });
-  /* 頭從下巴放大（約三頭身），繞著脖子歪 */
+  /* 頭從下巴放大，繞著脖子歪 */
   const tilted = (items: readonly Shape[]): Shape =>
     group([group(items, { y: 146 + 157 * (HEAD_SCALE - 1) + 11, scale: HEAD_SCALE })], {
       y: -146,
@@ -200,4 +202,4 @@ export function heroine(l: HeroineLook, b: Build = BUILD): Shape[] {
   return [group(body, { scale: b.scale, y: 300 - sole * b.scale })];
 }
 /** 小人的範圍（含武器；給排版用） */
-export const HEROINE_BOX = { left: -304, right: 252, top: -408, bottom: 304 } as const;
+export const HEROINE_BOX = { left: -298, right: 228, top: -433, bottom: 304 } as const;
