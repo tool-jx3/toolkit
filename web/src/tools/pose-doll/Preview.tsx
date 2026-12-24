@@ -1,5 +1,5 @@
 /** 預覽：轉鏡頭、拖關節、搬位置，切換四種圖。 */
-import { FlipVertical2, Minus, Plus, Scan } from 'lucide-react';
+import { Columns3, FlipVertical2, Minus, Plus, Scan } from 'lucide-react';
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 import { Vector3 } from 'three';
 import { ANGLES, angleOf, nearAngle } from '@/core/doll/angles';
@@ -14,6 +14,7 @@ import { filmAt, filmTiming } from './film';
 import { aspectOf, SPREAD, tool } from './model';
 import { PictureLayer } from './PhotoDialog';
 import { backToPicture, turnedAway, useOverlay } from './photo';
+import { Sides } from './Sides';
 import {
   getStage,
   isRecording,
@@ -364,6 +365,15 @@ export function Preview() {
             ]}
           />
           <span className="flex-1" />
+          {!film && (
+            <IconButton
+              size="sm"
+              label="三個角度一起看"
+              icon={<Columns3 />}
+              pressed={view.three}
+              onClick={() => patchView({ three: !view.three })}
+            />
+          )}
           <IconButton
             size="sm"
             label="姿勢左右相反"
@@ -378,6 +388,7 @@ export function Preview() {
       footer={
         <div className="flex w-full min-w-0 flex-col gap-2">
           {film && <Transport {...playback} />}
+          {view.three && !film && <Sides doc={doc} />}
           <Chips
             aria-label="角度"
             items={ANGLES.map((a) => ({ value: a.id, label: ANGLE_LABEL[a.id] }))}

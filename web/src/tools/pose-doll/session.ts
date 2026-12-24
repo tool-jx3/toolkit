@@ -41,6 +41,8 @@ interface View {
   angles: AngleId[];
   /** 斜前、側面、斜後從另一邊看 */
   flip: boolean;
+  /** 預覽下面一起看三個角度 */
+  three: boolean;
   sheet: boolean;
   mirror: boolean;
   names: boolean;
@@ -71,6 +73,7 @@ export const useView = createPreviewStore<View>(TOOL_ID, {
   kinds: ['doll'],
   angles: ['now'],
   flip: false,
+  three: false,
   sheet: false,
   mirror: false,
   names: true,

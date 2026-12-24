@@ -1,5 +1,5 @@
 /**
- * 人物姿勢參考（F01～F24）。規格：docs/refactor/specs/pose-doll.md 第 6 節。
+ * 人物姿勢參考（F01～F25）。規格：docs/refactor/specs/pose-doll.md 第 6 節。
  * 畫面用軟體繪圖，所以比對的是文件的內容、圓點的位置與匯出檔的幾個像素，好不好看另外目視。
  */
 import { expect, type Page, test } from '@playwright/test';
@@ -674,6 +674,48 @@ test('F23 接自己的姿勢：加、改時間、擺回去、從我的姿勢加�
   await page.reload();
   await page.waitForFunction(() => (window.__pose as Hook | undefined)?.stage());
   expect(await steps()).toHaveLength(3);
+  expect(errors).toEqual([]);
+});
+
+test('F01 新的五類都有姿勢，搜尋「瑜伽」找得到', async ({ page }) => {
+  const errors = await open(page);
+  const tags = group(page, '範本分類');
+  for (const [tag, name] of [
+    ['躺與趴', /仰躺/],
+    ['運動與瑜伽', /樹式/],
+    ['舞蹈', /芭蕾/],
+    ['英雄與電影感', /往前飛/],
+    ['時尚', /走秀|伸展台/],
+  ] as const) {
+    await tags.getByRole('radio', { name: tag, exact: true }).click();
+    await expect(page.getByRole('button', { name }).first(), tag).toBeVisible();
+  }
+  await tags.getByRole('radio', { name: '全部', exact: true }).click();
+  await page.getByLabel('找姿勢').fill('瑜伽');
+  await page.getByRole('button', { name: /樹式/ }).click();
+  expect((await doc(page)).figures[0].pose).toBe('yoga-tree');
+  expect(errors).toEqual([]);
+});
+
+test('F25 三個角度一起看：都有畫、跟著姿勢變、按一張轉過去', async ({ page }) => {
+  const errors = await open(page);
+  const sides = page.getByTestId('three-sides');
+  await expect(sides).toHaveCount(0);
+  const toggle = page.getByRole('button', { name: '三個角度一起看' });
+  await toggle.click();
+  const shots = () =>
+    sides
+      .locator('canvas')
+      .evaluateAll((list) => list.map((c) => (c as HTMLCanvasElement).toDataURL()));
+  await expect.poll(async () => new Set(await shots()).size).toBe(3);
+  await page.waitForTimeout(300);
+  const before = await shots();
+  await apply(page, 'kick-high');
+  await expect.poll(async () => (await shots()).filter((v, i) => v !== before[i]).length).toBe(3);
+  await sides.getByRole('button', { name: '轉到側面' }).click();
+  expect(Math.abs((await look(page)).yaw)).toBeCloseTo(90, 0);
+  await toggle.click();
+  await expect(sides).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

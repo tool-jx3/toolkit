@@ -454,4 +454,5 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | chara-prompt | 角色提示詞第三輪（使用者 2026-12-24 貼了介紹 SleepyZone 角色工坊的貼文，對照功能說明補上缺的）：四種版型、個人資料、自己的參考圖（分類、標籤、裁切、混搭、拼成一張、打包）、「出場圖」與拆圖提示詞；原作是 PolyForm Noncommercial，只參考功能；規格 F23～F28 | ✅ |
 | pose-doll 第二輪第一批、共用層（`core/doll` 的 `detect`、`photo`、`photoView`；`core/vision/mediapipe`、`core/camera` 從 anime-rig、book-shelf 抽出來） | 使用者 2026-12-24 又貼了三則同類工具的貼文：從照片做姿勢（在瀏覽器裡認，照片不外傳）、照片疊著對照、女性與男性的體型、存自己的體型、左右相反也存一份、常用的五個角度一次選好 | ✅ |
 | pose-doll 第二輪第二批、共用層（`core/doll` 的 `human`、`humans`、`skin`、`motions`、`tween`；`core/sdf/mesh` 多了 `soft`、`within`） | 同上：木頭人偶可以換成人體（肌肉、脂肪、胸部），26 種現成的動作，把自己的姿勢接成動畫，存成動圖、影片或一格一張的 PNG | ✅ |
+| pose-doll 第二輪第三批、共用層（`core/doll/poses` 的 `stage`、`rest`、`pairs`） | 使用者 2026-12-24 貼的第四則貼文（姿勢圖庫）：對照分類補 113 個姿勢（舞蹈、時尚、英雄、躺、運動與瑜伽、情侶與雙人等），預覽下面一起看三個角度；角色提示詞、布料皺褶參考也跟著多；閨房、挑逗這類不做 | ✅ |
 | 共用層、family-tree、combat-tracker、5e-calc、scenario-desk | 程式檢查的 8 個較小問題（使用者 2026-12-24「修」）：備份包含上傳的字型、復原後馬上再改算新的一步、「我的圖」出錯後照樣收、字型恢復連線後再載、開關的名稱、檔名用使用者的時區、劇本清單不讀全文、刪掉沒用到的檔案；`tests/unit/{font-retry,local-date,my-pics-queue}` | ✅ |

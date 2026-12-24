@@ -212,6 +212,8 @@ export interface PaintOptions {
   target: WebGLRenderTarget | null;
   handles?: { figure: Figure; hot: Handle | null } | null;
   transparent?: boolean;
+  /** 人體的細網格還沒做好時先用粗的，不等 */
+  quick?: boolean;
 }
 
 export class DollStage {
@@ -669,7 +671,7 @@ export class DollStage {
     const human = doc.flesh === 'human';
     if (human !== this.human) for (const d of this.dolls) d.seen = null;
     this.human = human;
-    this.exact = !!target;
+    this.exact = !!target && !o.quick;
     this.syncDolls(figures);
     this.syncThings(things);
     this.aim(o.look, width / height);
