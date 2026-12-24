@@ -1,13 +1,19 @@
 /**
  * 玩家 HTML 的互動程式共用的小工具（2026-12-23，滑塊機關、石板機關、旋律謎題、棋局、秘匿信封、天平謎題）：建立元素、按鈕、
- * 開始與結束的畫面、倒數。樣式用 `playerCss` 的 `pz-` 類別。
+ * 開始與結束的畫面（可以有開場圖）、倒數。樣式用 `playerCss` 的 `pz-` 類別。
  *
  * 自給自足的函式：匯出時當 `mountedHtml` 的 `libs` 用 `toString()` 放進 HTML（`libs: { kit: playerKit }`），
  * 試玩時用 `withKit(mount)`。裡面不可以用到函式外面的東西。
  */
 export function playerKit(
   root: HTMLElement,
-  o: { title: string; accent: string; labels: Record<string, string> },
+  o: {
+    title: string;
+    accent: string;
+    labels: Record<string, string>;
+    /** 開場圖（`openingSvg`）；空字串或不給＝不放 */
+    opening?: string;
+  },
 ) {
   const make = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
     const e = document.createElement(tag);
@@ -50,7 +56,12 @@ export function playerKit(
   /** 開始（kind 不給）或結束的畫面 */
   const cover = (text: string, actions: HTMLElement[], kind?: 'win' | 'lose') => {
     fresh();
-    const box = make('div', 'pz-cover');
+    const box = make('div', o.opening ? 'pz-cover pz-scene' : 'pz-cover');
+    if (o.opening) {
+      const art = make('div', 'pz-art');
+      art.innerHTML = o.opening;
+      box.append(art);
+    }
     if (!kind && o.title) box.append(make('h1', 'pz-title', o.title));
     if (text) {
       const p = make('p', 'pz-text', text);

@@ -1,6 +1,7 @@
 /** 秘匿信封：每個人用自己的密碼拆自己的信。規格：docs/refactor/specs/secret-letter.md */
 import { RefreshCw } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Field, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
@@ -93,6 +94,7 @@ function LookTab() {
       <Section title="玩家的網頁" persistKey="secret-letter:page">
         <F.Text label="標題" maxLength={40} {...F.on('title')} />
         <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+        <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
         <F.Seg
           label="怎麼拆"
           {...F.on('way')}

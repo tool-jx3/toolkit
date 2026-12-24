@@ -1,6 +1,7 @@
 import { type InteractiveHtml, interactiveFileName, mountedHtml } from '@/core/interactive';
 import { playerCss } from '@/core/interactive/playerCss';
 import { pictureSvg } from '@/core/vector';
+import { openingSvg } from '@/core/vector/openings';
 import { cellShapes, LOOK } from './art';
 import { mountPipes, type PipeConfig } from './engine';
 import type { PipeDoc } from './model';
@@ -34,6 +35,7 @@ export const playConfig = (d: PipeDoc, p: Pipes): PipeConfig => {
     intro: d.intro.trim(),
     win: d.win.trim(),
     lose: d.lose.trim(),
+    opening: openingSvg(d.opening),
     accent: d.color,
     cols: p.cols,
     rows: p.rows,

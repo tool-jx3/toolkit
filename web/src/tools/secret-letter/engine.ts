@@ -7,6 +7,8 @@ export interface LettersConfig {
   title: string;
   intro: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   /** 沒有時是「只輸入密碼」 */
   names: string[] | null;
   /** 信封的圖（names 有時每人一張，沒有時一張空白的） */

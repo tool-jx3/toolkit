@@ -1,13 +1,14 @@
 /** 調藥推理：從失敗的紀錄推出配方。規格：docs/refactor/specs/potion-puzzle.md */
 import { Shuffle } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo } from 'react';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { nameOf, notesPicture } from './art';
 import { mountPotion, type PotionConfig } from './engine';
 import { buildHtml, htmlFileName, libs, playConfig, playCss, potionOf } from './exportHtml';
-import { NAMES, type PotionDoc, TEXT, THEMES, tool } from './model';
+import { NAMES, OPENING, type PotionDoc, TEXT, THEMES, tool } from './model';
 import { MAX_KINDS, MAX_SLOTS, MIN_KINDS, MIN_SLOTS } from './rules';
 import { S, THEME_LABEL } from './strings';
 
@@ -26,6 +27,7 @@ function PuzzleTab() {
             for (const k of ['title', 'intro', 'win', 'lose'] as const)
               if (d[k] === TEXT[d.theme][k]) d[k] = TEXT[v][k];
             d.names = d.names.map((n, i) => (n === NAMES[d.theme][i] ? NAMES[v][i]! : n));
+            if (d.opening === OPENING[d.theme]) d.opening = OPENING[v];
             d.theme = v;
           }}
           options={THEMES.map((v) => ({ value: v, label: THEME_LABEL[v] }))}
@@ -78,6 +80,7 @@ function TextTab() {
         }}
       />
       <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+      <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
       <F.Text label="調對了" rows={3} maxLength={300} {...F.on('win')} />
       <F.Text label="次數用完" rows={2} maxLength={300} {...F.on('lose')} />
     </Section>

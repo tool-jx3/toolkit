@@ -7,6 +7,8 @@ export interface MelodyConfig {
   title: string;
   intro: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   voice: Voice;
   /** 鍵盤，從低到高 */
   keys: { midi: number; black: boolean; name: string; mark: string }[];

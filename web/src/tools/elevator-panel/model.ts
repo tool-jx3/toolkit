@@ -1,4 +1,5 @@
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 
 export const TOOL_ID = 'elevator-panel';
 export const LOOKS = ['steel', 'brass', 'old'] as const;
@@ -6,6 +7,8 @@ export type Look = (typeof LOOKS)[number];
 export interface ElevatorDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   floors: string;
   /** 一開始停在哪一層 */
   start: string;
@@ -27,6 +30,7 @@ export interface ElevatorDoc {
 export const initialDoc = (): ElevatorDoc => ({
   title: '不存在的樓層',
   intro: '凌晨兩點，大樓只剩一部電梯還亮著。有人說，照著對的順序按，就會到那一層。',
+  opening: 'elevator',
   floors: [
     '10｜瞭望餐廳｜桌上的餐具擺得整整齊齊，椅子全都面向窗外。',
     '9｜會議室｜投影機還開著，牆上是一片空白的光。',
@@ -57,6 +61,7 @@ export function normalize(raw: unknown): ElevatorDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, f.opening),
     floors: asText(d.floors, f.floors, 3000),
     start: asText(d.start, f.start, 4),
     order: asText(d.order, f.order, 80),

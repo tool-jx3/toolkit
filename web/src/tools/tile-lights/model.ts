@@ -1,4 +1,5 @@
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import { LEVEL_IDS, type LevelId, LINKS, type Link } from './rules';
 
 export const TOOL_ID = 'tile-lights';
@@ -7,6 +8,8 @@ export type Theme = (typeof THEMES)[number];
 export interface LightsDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   win: string;
   lose: string;
   theme: Theme;
@@ -27,12 +30,19 @@ export interface LightsDoc {
   seed: number;
 }
 export const GLOW: Record<Theme, string> = { rune: '#5fd6e6', lamp: '#ffcf5c', crystal: '#c58bff' };
+/** 每種樣子配的開場圖 */
+export const OPENING: Record<Theme, OpeningPick> = {
+  rune: 'runes',
+  lamp: 'elevator',
+  crystal: 'runes',
+};
 export const initialDoc = (): LightsDoc => ({
   title: '會發光的石板',
   intro: '地上鋪著刻了符文的石板，踩上去，光就跟著腳步亮起又熄滅。讓整片石板都亮起來。',
   win: '最後一道符文亮起，正前方的石門無聲地滑開。',
   lose: '所有的光同時熄滅，石板又回到一開始的樣子。',
   theme: 'rune',
+  opening: OPENING.rune,
   cols: 4,
   rows: 4,
   holes: 0,
@@ -51,6 +61,7 @@ export function normalize(raw: unknown): LightsDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, OPENING[asOneOf(d.theme, THEMES, f.theme)]),
     win: asText(d.win, f.win, 300),
     lose: asText(d.lose, f.lose, 300),
     theme: asOneOf(d.theme, THEMES, f.theme),

@@ -20,6 +20,8 @@ export interface PagerConfig {
   /** 紋樣（SVG 的內容，畫在 -55～55 的框裡） */
   emblem: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   labels: Record<string, string>;
 }
 export function mountPager(
@@ -27,7 +29,12 @@ export function mountPager(
   cfg: PagerConfig,
   libs: PlayerLibs & { scramble: typeof scramble },
 ): { destroy(): void } {
-  const K = libs.kit(root, { title: cfg.title, accent: cfg.accent, labels: cfg.labels });
+  const K = libs.kit(root, {
+    title: cfg.title,
+    accent: cfg.accent,
+    labels: cfg.labels,
+    opening: cfg.opening,
+  });
   const quick = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let audio: AudioContext | null = null;
   let sound = cfg.sound;

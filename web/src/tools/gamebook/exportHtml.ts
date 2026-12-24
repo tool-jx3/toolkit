@@ -2,6 +2,7 @@ import { type InteractiveHtml, interactiveFileName, mountedHtml } from '@/core/i
 import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
 import { alpha, mix } from '@/core/vector/kit';
+import { openingSvg } from '@/core/vector/openings';
 import { type BookConfig, mountBook } from './engine';
 import { type BookDoc, itemsOf, type Look } from './model';
 import { S } from './strings';
@@ -85,6 +86,7 @@ export function playConfig(
   const go = (id: string) => at.get(id) ?? -1;
   const st = (id: string) => stat.get(id) ?? -1;
   return {
+    opening: openingSvg(d.opening),
     title: d.title.trim(),
     author: d.author.trim(),
     intro: d.intro.trim(),

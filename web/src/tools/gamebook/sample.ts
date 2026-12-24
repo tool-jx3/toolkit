@@ -41,6 +41,7 @@ export const sampleBook = (): BookDoc => ({
   author: '',
   intro:
     '你在末班車上睡過了站。\n醒來時車廂裡只剩你一個人，門開著，月台的燈一盞一盞熄掉。站名牌上的字，你一個也不認得。',
+  opening: 'platform',
   look: 'night',
   stats: [{ id: 'nerve', name: '鎮定', start: 6, max: 8, zero: 'lost' }],
   bag: '手機',

@@ -1,4 +1,5 @@
 import { asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 
 export const TOOL_ID = 'maze-walk';
 export const THEMES = ['dungeon', 'hedge', 'hospital', 'ship'] as const;
@@ -9,6 +10,8 @@ export type MapKind = (typeof MAPS)[number];
 export interface MazeDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   win: string;
   lose: string;
   theme: Theme;
@@ -56,9 +59,17 @@ export const TEXT: Record<Theme, Pick<MazeDoc, 'title' | 'intro' | 'win' | 'lose
       '壞掉的面罩，裂痕是從裡面往外的。\n終端機的最後一筆紀錄：「它在通風管裡。」\n一枚識別證，照片被刮掉了。',
   },
 };
+/** 每種樣子配的開場圖 */
+export const OPENING: Record<Theme, OpeningPick> = {
+  dungeon: 'stairs',
+  hedge: 'fountain',
+  hospital: 'ward',
+  ship: 'ship',
+};
 export const initialDoc = (): MazeDoc => ({
   ...TEXT.dungeon,
   theme: 'dungeon',
+  opening: OPENING.dungeon,
   cols: 6,
   rows: 6,
   loops: 25,
@@ -73,6 +84,7 @@ export function normalize(raw: unknown): MazeDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, OPENING[asOneOf(d.theme, THEMES, f.theme)]),
     win: asText(d.win, f.win, 300),
     lose: asText(d.lose, f.lose, 300),
     theme: asOneOf(d.theme, THEMES, f.theme),

@@ -5,6 +5,7 @@ import { playerKit } from '@/core/interactive/playerKit';
 import { openSealed, sealText } from '@/core/interactive/seal';
 import { pictureSvg } from '@/core/vector';
 import { emblem } from '@/core/vector/emblems';
+import { openingSvg } from '@/core/vector/openings';
 import { scorePicture } from './art';
 import { type MelodyConfig, mountMelody } from './engine';
 import type { MelodyDoc } from './model';
@@ -51,6 +52,7 @@ export function playConfig(d: MelodyDoc): MelodyConfig {
   return {
     title: d.title.trim(),
     intro: d.intro.trim(),
+    opening: openingSvg(d.opening),
     accent: '#d9a441',
     voice: d.voice,
     keys: Array.from({ length: to - from + 1 }, (_, i) => {

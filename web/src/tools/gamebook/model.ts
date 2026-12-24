@@ -9,6 +9,7 @@ import {
   createDocTool,
   type DocTool,
 } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import { asImageRef } from '@/ui/DocImage';
 import { sampleBook } from './sample';
 
@@ -73,6 +74,8 @@ export interface BookDoc {
   title: string;
   author: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   look: Look;
   stats: Stat[];
   /** 一開始就有的東西 */
@@ -225,6 +228,7 @@ export function normalize(raw: unknown): BookDoc {
     title: asText(d.title, '', 60),
     author: asText(d.author, '', 40),
     intro: asText(d.intro, '', 1000),
+    opening: asOneOf(d.opening, OPENING_PICKS, 'none'),
     look: asOneOf(d.look, LOOKS, 'parchment'),
     stats,
     bag: asText(d.bag, '', 200),

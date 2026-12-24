@@ -7,6 +7,8 @@ export interface SlideConfig {
   win: string;
   lose: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   size: number;
   /** 地板的圖（含邊框，邊框寬 rim 格） */
   floor: string;

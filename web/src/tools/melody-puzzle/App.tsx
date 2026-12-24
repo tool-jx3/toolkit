@@ -1,5 +1,6 @@
 /** 旋律謎題：寫旋律 → 譜的圖、音檔、玩家彈對才解開的網頁。規格：docs/refactor/specs/melody-puzzle.md */
 import { useCallback, useDeferredValue, useMemo } from 'react';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Notice, Section, Select } from '@/ui';
 import { AudioExport } from '@/ui/AudioExport';
 import { createDocFields } from '@/ui/docFields';
@@ -113,6 +114,7 @@ function PlayTab() {
   return (
     <Section title="玩家的網頁" persistKey="melody-puzzle:play">
       <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+      <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
       <F.Text label="彈對之後" rows={4} maxLength={600} {...F.on('win')} />
       <F.Pick
         label="放哪一種譜"

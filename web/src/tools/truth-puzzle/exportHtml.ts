@@ -3,6 +3,7 @@ import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
 import { openSealed, sealText } from '@/core/interactive/seal';
 import { pictureSvg } from '@/core/vector';
+import { openingSvg } from '@/core/vector/openings';
 import { faceShapes, LOOK } from './art';
 import { mountTruth, type TruthConfig } from './engine';
 import type { Look, TruthDoc } from './model';
@@ -16,6 +17,7 @@ export function playConfig(d: TruthDoc, t: Truth): TruthConfig {
     title: d.title.trim(),
     intro: d.intro.trim(),
     lose: d.lose.trim(),
+    opening: openingSvg(d.opening),
     accent: d.look === 'dark' ? LOOK.dark.accent : '#e0a93a',
     culprit: t.mode === 'culprit',
     rule: ruleText(t, t.claims.length),

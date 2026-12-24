@@ -4,6 +4,7 @@ import { playerKit } from '@/core/interactive/playerKit';
 import { pictureSvg } from '@/core/vector';
 import { emblemShapes } from '@/core/vector/emblems';
 import { mix } from '@/core/vector/kit';
+import { openingSvg } from '@/core/vector/openings';
 import { BODY } from './art';
 import { mountPager, type PagerConfig } from './engine';
 import type { PagerDoc } from './model';
@@ -33,6 +34,7 @@ export const playConfig = (d: PagerDoc): PagerConfig => ({
   tally: d.tally,
   sound: d.sound,
   emblem: emblemSvg(d),
+  opening: openingSvg(d.opening),
   accent: d.color,
   labels: { ...S.player },
 });

@@ -5,6 +5,8 @@ export interface PipeConfig {
   win: string;
   lose: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   cols: number;
   rows: number;
   start: number[];
@@ -43,6 +45,12 @@ export function mountPipes(root: HTMLElement, cfg: PipeConfig): { destroy(): voi
     root.className = 'pz';
     root.style.setProperty('--pz-accent', cfg.accent);
     const box = make('div', 'pz-cover');
+    if (cfg.opening) {
+      box.classList.add('pz-scene');
+      const art = make('div', 'pz-art');
+      art.innerHTML = cfg.opening;
+      box.append(art);
+    }
     if (first && cfg.title) box.append(make('h1', 'pz-title', cfg.title));
     if (text) {
       const p = make('p', 'pz-text', text);

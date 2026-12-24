@@ -1,5 +1,6 @@
 /** 電梯面板：照對的順序按，電梯會到不存在的樓層。規格：docs/refactor/specs/elevator-panel.md */
 import { useCallback, useDeferredValue, useMemo } from 'react';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
@@ -62,6 +63,7 @@ function LookTab() {
       <Section title="玩家的網頁" persistKey="elevator-panel:page">
         <F.Text label="標題" maxLength={40} {...F.on('title')} />
         <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+        <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
       </Section>
     </div>
   );

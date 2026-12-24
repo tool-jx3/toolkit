@@ -1,6 +1,7 @@
 /** 天平謎題：一堆裡找出假的那一枚。規格：docs/refactor/specs/balance-puzzle.md */
 import { useCallback, useDeferredValue, useMemo } from 'react';
 import { withKit } from '@/core/interactive/playerKit';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
@@ -55,6 +56,7 @@ function PuzzleTab() {
       <Section title="文字" persistKey="balance-puzzle:text">
         <F.Text label="標題" maxLength={40} {...F.on('title')} />
         <F.Text label="開場白" rows={4} maxLength={300} testId="balance-intro" {...F.on('intro')} />
+        <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
         <Button
           onClick={() =>
             tool.edit((d) => {

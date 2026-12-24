@@ -9,6 +9,8 @@ export interface FileConfig {
   title: string;
   intro: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   org: string;
   code: string;
   tier: string;

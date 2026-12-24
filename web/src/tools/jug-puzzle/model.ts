@@ -1,4 +1,5 @@
 import { asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import { KINDS, type Kind, LEVEL_IDS, type LevelId, MAX_SIZE } from './rules';
 
 export const TOOL_ID = 'jug-puzzle';
@@ -7,6 +8,8 @@ export type Theme = (typeof THEMES)[number];
 export interface JugDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   win: string;
   lose: string;
   theme: Theme;
@@ -45,9 +48,16 @@ export const TEXT: Record<Theme, Pick<JugDoc, 'title' | 'intro' | 'win' | 'lose'
     unit: '公升',
   },
 };
+/** 每種樣子配的開場圖 */
+export const OPENING: Record<Theme, OpeningPick> = {
+  spring: 'fountain',
+  alchemy: 'lab',
+  fuel: 'ship',
+};
 export const initialDoc = (): JugDoc => ({
   ...TEXT.spring,
   theme: 'spring',
+  opening: OPENING.spring,
   from: 'auto',
   kind: 'closed',
   count: 3,
@@ -63,6 +73,7 @@ export function normalize(raw: unknown): JugDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, OPENING[asOneOf(d.theme, THEMES, f.theme)]),
     win: asText(d.win, f.win, 300),
     lose: asText(d.lose, f.lose, 300),
     theme: asOneOf(d.theme, THEMES, f.theme),

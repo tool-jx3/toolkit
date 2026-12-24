@@ -1,4 +1,5 @@
 import { asArray, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import {
   type Bomb,
   type Manual,
@@ -15,6 +16,8 @@ export const MAX_MODULES = 9;
 export interface BombDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   /** 拆掉之後、爆炸之後的字 */
   win: string;
   lose: string;
@@ -31,6 +34,7 @@ export const uid = (): string => Math.random().toString(36).slice(2, 10);
 export const initialDoc = (): BombDoc => ({
   title: '地下車站的炸彈',
   intro: '箱子的蓋子打開了，裡面的計時器開始倒數。',
+  opening: 'tunnel',
   win: '倒數停了。所有的燈一起熄滅，你終於能好好呼吸。',
   lose: '白光淹沒了一切。',
   minutes: 5,
@@ -64,6 +68,7 @@ export function normalize(raw: unknown): BombDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, f.opening),
     win: asText(d.win, f.win, 300),
     lose: asText(d.lose, f.lose, 300),
     minutes,

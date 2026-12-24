@@ -18,6 +18,8 @@ export interface BombConfig {
   batteries: number;
   modules: PlayModule[];
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   labels: Record<string, string>;
 }
 
@@ -59,11 +61,20 @@ export function mountBomb(root: HTMLElement, cfg: BombConfig): { destroy(): void
 
   const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
+  /** 封面鋪上開場圖 */
+  const scene = (box: HTMLElement) => {
+    if (!cfg.opening) return;
+    box.classList.add('pz-scene');
+    const art = make('div', 'pz-art');
+    art.innerHTML = cfg.opening;
+    box.append(art);
+  };
   const intro = () => {
     root.replaceChildren();
     root.className = 'bm';
     root.style.setProperty('--bm-accent', cfg.accent);
     const box = make('div', 'bm-cover');
+    scene(box);
     if (cfg.title) box.append(make('h1', 'bm-title', cfg.title));
     if (cfg.intro) box.append(make('p', 'bm-text', cfg.intro));
     box.append(
@@ -111,6 +122,8 @@ export function mountBomb(root: HTMLElement, cfg: BombConfig): { destroy(): void
       over = true;
       clearInterval(timer);
       const box = make('div', `bm-cover ${won ? 'bm-won' : 'bm-lost'}`);
+      box.dataset.result = won ? 'win' : 'lose';
+      scene(box);
       const text = make('p', 'bm-text bm-ending', won ? cfg.win : cfg.lose);
       text.setAttribute('role', 'status');
       const rest = Math.max(0, Math.ceil((end - Date.now()) / 1000));

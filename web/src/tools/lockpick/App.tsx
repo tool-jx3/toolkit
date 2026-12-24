@@ -1,6 +1,7 @@
 /** 開鎖：把鎖針轉到對的角度插進缺口。規格：docs/refactor/specs/lockpick.md */
 import { KeyRound } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Section, Segmented, Tabs } from '@/ui';
 import { DocToolShell, PictureExport, PictureStage } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
@@ -75,6 +76,7 @@ function StoryTab() {
       <Section title="文字" persistKey="lockpick:text">
         <F.Text label="標題" maxLength={40} {...F.on('title')} />
         <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+        <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
         <F.Text label="打開之後" rows={3} maxLength={300} {...F.on('win')} />
         <F.Text label="失敗之後" rows={3} maxLength={300} {...F.on('lose')} />
       </Section>

@@ -3,6 +3,7 @@ import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
 import { openSealed, sealText } from '@/core/interactive/seal';
 import { pictureSvg } from '@/core/vector';
+import { openingSvg } from '@/core/vector/openings';
 import { buttonShapes, LOOK } from './art';
 import { type ElevatorConfig, mountElevator } from './engine';
 import type { ElevatorDoc } from './model';
@@ -28,6 +29,7 @@ export function playConfig(d: ElevatorDoc): ElevatorConfig {
   return {
     title: d.title.trim(),
     intro: d.intro.trim(),
+    opening: openingSvg(d.opening),
     accent: '#e0a93a',
     columns: Math.min(d.columns, floors.length),
     floors: floors.map((f) => ({

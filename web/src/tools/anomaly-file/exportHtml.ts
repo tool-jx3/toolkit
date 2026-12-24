@@ -4,6 +4,7 @@ import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
 import { openSealed, sealText } from '@/core/interactive/seal';
 import { drawPicture } from '@/core/vector';
+import { openingSvg } from '@/core/vector/openings';
 import { filePicture, type Images, SKIN, TIER_COLOR, tierName } from './art';
 import { type FileConfig, mountFile, type Shown } from './engine';
 import { type FileDoc, stageOf } from './model';
@@ -44,6 +45,7 @@ export function playConfig(d: FileDoc, images: Images): FileConfig {
   return {
     title: `${d.org.trim()}\n${d.code.trim()}`.trim(),
     intro: d.intro.trim(),
+    opening: openingSvg(d.opening),
     accent: TIER_COLOR[d.tier],
     org: d.org.trim(),
     code: d.code.trim() || '—',
@@ -87,7 +89,7 @@ export const playCss =
       `${s} .af-form{position:sticky;bottom:10px;z-index:1;width:fit-content;max-width:100%;margin:16px auto 0;padding:10px;border-radius:14px;background:#202226ee}`,
       `${s} .af-input{width:11em;max-width:100%;min-height:44px;padding:6px 14px;border:2px solid ${tier};border-radius:9px;background:#fff;color:#17181b;font:inherit;font-size:18px;text-align:center}`,
       `${s} .af-no{animation:af-no .35s}@keyframes af-no{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}`,
-      `@media (max-width:560px){${s}{padding:10px}${s} .af-info{grid-template-columns:minmax(0,1fr)}${s} .af-pic{max-width:240px}${s} .af-code{font-size:32px}}`,
+      `@media (max-width:560px){${s}{--pz-pad:10px}${s} .af-info{grid-template-columns:minmax(0,1fr)}${s} .af-pic{max-width:240px}${s} .af-code{font-size:32px}}`,
     ].join('\n');
   };
 export async function buildHtml(d: FileDoc, images: Images): Promise<InteractiveHtml> {

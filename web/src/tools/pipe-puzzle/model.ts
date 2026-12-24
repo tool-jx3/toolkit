@@ -1,4 +1,5 @@
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 
 export const TOOL_ID = 'pipe-puzzle';
 export const THEMES = ['water', 'circuit', 'mana'] as const;
@@ -6,6 +7,8 @@ export type Theme = (typeof THEMES)[number];
 export interface PipeDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   win: string;
   lose: string;
   theme: Theme;
@@ -29,6 +32,7 @@ export const FLOW: Record<Theme, string> = {
 export const initialDoc = (): PipeDoc => ({
   title: '地下水道的閥門室',
   intro: '牆上的水管全被人轉亂了。水從左邊進來，要讓每個水槽都有水。',
+  opening: 'pipes',
   win: '水聲一路響過牆壁，盡頭的石門慢慢升起。',
   lose: '水壓表的指針頂到了底，管線爆開了。',
   theme: 'water',
@@ -47,6 +51,7 @@ export function normalize(raw: unknown): PipeDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, f.opening),
     win: asText(d.win, f.win, 300),
     lose: asText(d.lose, f.lose, 300),
     theme: asOneOf(d.theme, THEMES, f.theme),

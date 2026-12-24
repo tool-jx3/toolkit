@@ -1,6 +1,7 @@
 /** 誰在說謊：每個人說一句話，推出是誰做的。規格：docs/refactor/specs/truth-puzzle.md */
 import { Shuffle } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo } from 'react';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Section, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
@@ -77,6 +78,7 @@ function TextTab() {
     <Section title="文字與樣子" persistKey="truth-puzzle:text">
       <F.Text label="標題" maxLength={40} {...F.on('title')} />
       <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+      <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
       <F.Text label="答對之後" rows={3} maxLength={300} testId="truth-win" {...F.on('win')} />
       <F.Text label="答錯太多次" rows={2} maxLength={300} {...F.on('lose')} />
       <F.Num
