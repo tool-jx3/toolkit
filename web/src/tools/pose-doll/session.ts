@@ -15,7 +15,7 @@ import {
 } from './model';
 import type { PromptKind } from './prompt';
 
-export const TABS = ['poses', 'adjust', 'people', 'camera', 'scene', 'output'] as const;
+export const TABS = ['poses', 'adjust', 'people', 'camera', 'scene', 'film', 'output'] as const;
 export type TabId = (typeof TABS)[number];
 export const MODES = ['pose', 'move', 'look'] as const;
 /** 滑鼠做什麼：拖關節、搬位置、只轉鏡頭 */
@@ -36,7 +36,7 @@ interface View {
   hand: Side;
   pinFeet: boolean;
   pinHands: boolean;
-  output: 'image' | 'prompt';
+  output: 'image' | 'film' | 'prompt';
   kinds: MapKind[];
   angles: AngleId[];
   /** 斜前、側面、斜後從另一邊看 */
@@ -82,6 +82,20 @@ export const useView = createPreviewStore<View>(TOOL_ID, {
   photoHeavy: false,
   photoFingers: false,
 });
+/** 預覽正在播動畫 */
+export const showsFilm = (v: Pick<View, 'tab' | 'output'>): boolean =>
+  v.tab === 'film' || (v.tab === 'output' && v.output === 'film');
+/** 正在存動畫：預覽先停住，不和它搶著畫 */
+let recording = false;
+export const isRecording = () => recording;
+export async function whileRecording<T>(run: () => Promise<T>): Promise<T> {
+  recording = true;
+  try {
+    return await run();
+  } finally {
+    recording = false;
+  }
+}
 export const viewNow = () => useView.getState().data;
 export const patchView = (v: Partial<View>) => useView.getState().patch(v);
 
