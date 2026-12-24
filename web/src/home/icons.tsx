@@ -96,6 +96,7 @@ import {
   Gem,
   Ghost,
   Gift,
+  GitFork,
   Glasses,
   GlassWater,
   Globe,
@@ -720,6 +721,10 @@ export const ICONS: Record<string, LucideIcon> = {
   'chara-qa': MessageCircleQuestionMark,
   photofit: UserSearch,
   'spin-viewer': Rotate3d,
+  'map-grow': Sprout,
+  'texture-maker': BrickWall,
+  'ink-story': GitFork,
+  'iso-pixel': Blocks,
 };
 
 export function toolIcon(id: string): LucideIcon {

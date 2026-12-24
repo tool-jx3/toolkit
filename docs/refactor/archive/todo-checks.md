@@ -218,3 +218,4 @@
 - 2026-12-24：完成——illust-touchup（插圖調整與消除；使用者貼了 [shin_no_kokera 的貼文](https://x.com/shin_no_kokera/status/2135058051510264109)）。原作是 Windows 軟體，只參考功能。沒有做的：自動找出多的手指、文字、浮水印（要自己塗），放大畫質，曲線與分區調整，每張圖用不同的調整。
 - 2026-12-24：完成——spin-viewer（旋轉立繪）。沒有做的：上下的角度、自動把一張圖變成三視圖或轉圈影片（要 AI；附提示詞給外部的 AI 用）、把鼓起來的立體存成 3D 模型。
 - 2026-12-24：完成——pixel-icon（像素圖示；使用者貼了 [DunbenVisual 的貼文](https://x.com/i/status/2135766415559037256)）。Sugar Pixel 的授權不准放進別的素材庫，圖示全部自己畫。沒有做的：28 格以外的大小、每一格任意色碼（一格只能是 12 個色系的四階）、一格一格自己畫的動畫、直接連到 AI 服務（要金鑰）。
+- 2026-12-24：使用者貼的「遊戲開發第二彈」清單（17 個開源庫），完成——map-grow、texture-maker、ink-story、iso-pixel 四個新工具，tile-map 讀寫 Tiled、讀 LDtk、照範例長滿，gamebook 轉成 ink。沒有做的：Godot、Unity、Unreal、Aseprite 的 MCP（要先裝引擎或編輯器，給 AI 操作用的）、Game-Dev-Agentic-Skills（給 AI 的說明文件）、agent-sprite-forge（要接畫圖模型）、TRELLIS、ComfyUI、AudioCraft（要顯示卡與大模型）、Phaser（寫遊戲的框架，本站用不到）。這次沒有做上游檢查。
