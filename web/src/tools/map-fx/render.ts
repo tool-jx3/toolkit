@@ -3,6 +3,7 @@
  * 房間遮罩的四種樣子（黑暗＋「？房名」、禁止進入斜線、戰爭迷霧、馬賽克）、區域放大的四種框。
  * 畫一格的流程、背景、陰影、塗黑的剪裁與淡出、邊界演出、圖層都在共用的圖片演出引擎（core/imagefx 的 renderFrame）。
  */
+import { faceFont } from '@/core/fonts/faces';
 import { roundRectPath } from '@/core/image';
 import {
   type CardEnv,
@@ -67,7 +68,7 @@ export const MAP_COLORS = {
   tactical: '#4dff9a',
 } as const;
 
-const font = (px: number) => `700 ${px}px ${UI_FONT_STACK}`;
+const font = (px: number) => faceFont(`700 ${px}px ${UI_FONT_STACK}`);
 const rgba = (hex: string, a: number) => {
   const n = Number.parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${clamp01(a).toFixed(3)})`;

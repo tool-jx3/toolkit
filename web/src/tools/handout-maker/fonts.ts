@@ -3,6 +3,7 @@
  * Google 字型只下載用到的字（共用的 loadSceneFonts）；像素字型、異形明朝、歪扭手寫體是本站附帶的（core/fonts/bundled，選到才下載）。
  * 網頁字型載好之後計數加 1，預覽依它重畫。
  */
+
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import {
@@ -12,6 +13,7 @@ import {
   loadBundledFont,
 } from '@/core/fonts/bundled';
 import { clearTextCache, type FontUse, loadSceneFonts } from '@/core/scene';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import type { ConcreteFontId } from './model';
 
 export interface FontSpec {
@@ -112,7 +114,7 @@ export const bumpFontTick = (): void => useTick.setState((s) => ({ tick: s.tick 
 
 /** 字型載入的計數（放進畫圖的依賴，載好後重畫） */
 export function useFontTick(): number {
-  return useTick((s) => s.tick);
+  return useTick((s) => s.tick) + useFacesVersion();
 }
 
 /**

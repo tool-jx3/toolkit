@@ -3,7 +3,9 @@
  * 右欄（排名者照片或裝飾）→ 名次列 → 下一位的卡片 → 頁尾（出場順序）；完成後可以在下方附上沒出場的角色。
  * 擺放模式的虛線框與控點、名次的點選區都在預覽的操作層（DOM），不畫進圖。
  */
+
 import { ensureFont, FALLBACK_STACK } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { canvasToBlob, makeCanvas, roundRectPath } from '@/core/image';
 import {
   buildLayout,
@@ -42,7 +44,7 @@ type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 /** 圖上所有文字用的字型（思源黑體；字重 500～900） */
 export const FONT_FAMILY = 'Noto Sans TC';
 export const FONT_WEIGHTS = [500, 600, 700, 800, 900] as const;
-const fontCss = (size: number, weight: number) => `${weight} ${size}px ${FALLBACK_STACK}`;
+const fontCss = (size: number, weight: number) => faceFont(`${weight} ${size}px ${FALLBACK_STACK}`);
 
 export interface SceneInput {
   config: Config;

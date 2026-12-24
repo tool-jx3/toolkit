@@ -2,6 +2,7 @@
  * 色票櫃（規格 1.1）：設定欄（角色的新增、範例、從立繪補取色、全部清除；總覽櫃的排序、分組、每列幾位、
  * 顯示名字／代表色）與預覽欄（圓形頭像的格子：點頭像編輯、點色塊複製色碼、拖曳卡片調整順序；整櫃存成 PNG）。
  */
+
 import { Download, Eraser, ImagePlus, Pipette, Sparkles } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { loadAssetBitmaps, useAssetBitmaps } from '@/core/assets';
@@ -26,6 +27,7 @@ import {
   useSortable,
   useToast,
 } from '@/ui';
+import { useFaceFamily } from '@/ui/usePictureFaces';
 import { AvatarThumb } from './Avatar';
 import {
   colorLabel,
@@ -550,6 +552,7 @@ export function ShelfPreview({
         className="min-h-48 rounded-lg border border-border bg-surface p-3"
         aria-label={S.shelfLabel}
         data-testid="shelf"
+        style={{ fontFamily: useFaceFamily() }}
         data-sort={shelf.sort}
       >
         {!bars.length ? (

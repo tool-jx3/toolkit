@@ -6,6 +6,7 @@
  * PL 檢視（F86）：畫 PL 版的人物，只能選取（給「選取的人以下」匯出用），不能拖曳、就地編輯。
  * 框選範圍匯出（F83）：畫布上蓋一層，拖一個框，碰到的卡片都算。
  */
+
 import { produce } from 'immer';
 import { Minus, Plus, Scan } from 'lucide-react';
 import {
@@ -22,6 +23,7 @@ import {
 import { create } from 'zustand';
 import { useAssetBitmaps } from '@/core/assets';
 import { Button, cn, IconButton } from '@/ui';
+import { useFaceFamily } from '@/ui/usePictureFaces';
 import {
   cancelInline,
   canvasApi,
@@ -220,6 +222,7 @@ export function TreeCanvas() {
     [cardMode, memo, avatarOn, spouses, maternal, stubs, daughterName, align, collapsed],
   );
   const dims = opts.dims;
+  const fontFamily = useFaceFamily();
   const L = useMemo(() => layoutTree(people, opts), [people, opts]);
   const G = useMemo(() => guides(L), [L]);
   const lb = useMemo(() => linkedBy(people), [people]);
@@ -850,7 +853,7 @@ export function TreeCanvas() {
         ref={canvas}
         data-testid="tree-content"
         className="absolute top-0 left-0 origin-top-left"
-        style={{ transform: 'translate(60px, 40px) scale(1)' }}
+        style={{ transform: 'translate(60px, 40px) scale(1)', fontFamily }}
       >
         {G.rows.map((r) => (
           <div

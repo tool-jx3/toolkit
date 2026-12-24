@@ -1,7 +1,9 @@
 /**
  * 畫布上的文字：字型清單、逐字的字距、縮到放得下、直書（一字一格往下排）。
  */
+
 import { defineFontChoices, FALLBACK_STACK } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import type { FontId, RuleStyle } from '../model';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -79,7 +81,7 @@ export const UI_FONT: FontSpec = {
 };
 
 export const fontOf = (spec: FontSpec, size: number, weight = spec.weight): string =>
-  `${weight} ${Math.max(1, size).toFixed(2)}px ${spec.stack}`;
+  faceFont(`${weight} ${Math.max(1, size).toFixed(2)}px ${spec.stack}`);
 
 /** 逐字加字距的寬度 */
 export function trackedWidth(ctx: Ctx, chars: readonly string[], tracking: number): number {

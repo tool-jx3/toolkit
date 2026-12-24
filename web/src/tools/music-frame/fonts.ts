@@ -2,7 +2,9 @@
  * 字型（規格 5. D1）：六種字型對應本站從 Google Fonts 載入的字型；拉丁、像素、手寫、等寬字型沒有的中文字
  * 退回思源黑體。像素體與手寫體只有一種字重（一律用 400）。
  */
+
 import { ensureFont, findGoogleFont } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import type { FontId } from './model';
 
 export interface FontChoice {
@@ -79,7 +81,7 @@ export const weightFor = (id: FontId, weight: number) => (FONT_CHOICES[id].singl
 
 /** canvas 的 font 字串 */
 export const fontCss = (id: FontId, weight: number, size: number) =>
-  `${weightFor(id, weight)} ${size}px ${fontStack(id)}`;
+  faceFont(`${weightFor(id, weight)} ${size}px ${fontStack(id)}`);
 
 /** 畫面會用到的字重 */
 const WEIGHTS = [400, 500, 600, 700];

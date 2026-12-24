@@ -9,7 +9,9 @@
  * （在牌的下面：放不下而蓋到牌時，牌上的字照樣看得到）→ 牌 → 老化（日曬、污漬、摺痕；紙整張舊了，牌也一起舊）
  * → 解答圖的框與順序 → UV 版時 UV 燈。
  */
+
 import { FALLBACK_STACK } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { canvasToBlob, makeCanvas } from '@/core/image';
 import type { PaperCache } from '@/core/paperAging';
 import { drawCrossMarks } from './crossMarks';
@@ -47,8 +49,10 @@ export type MapBitmap = ImageBitmap | HTMLCanvasElement | HTMLImageElement | Off
 
 /** 字型（Google Fonts 的思源宋體、思源黑體與 Roboto Mono；fonts.ts 先載好） */
 export const FACES = {
-  serif: (weight: number, px: number) => `${weight} ${px}px "Noto Serif TC", ${FALLBACK_STACK}`,
-  sans: (weight: number, px: number) => `${weight} ${px}px "Noto Sans TC", ${FALLBACK_STACK}`,
+  serif: (weight: number, px: number) =>
+    faceFont(`${weight} ${px}px "Noto Serif TC", ${FALLBACK_STACK}`),
+  sans: (weight: number, px: number) =>
+    faceFont(`${weight} ${px}px "Noto Sans TC", ${FALLBACK_STACK}`),
   mono: (weight: number, px: number) =>
     `${weight} ${px}px "Roboto Mono", ui-monospace, "Noto Sans TC", monospace`,
 };

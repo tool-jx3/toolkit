@@ -2,6 +2,7 @@
  * 預覽欄（規格 1.7、1.8）：最上面是匯出列（畫面大小、ZIP、TyranoScript 配置程式碼），接著是整個遊戲畫面的預覽
  * （滑過與按下、放大鏡、截圖）、預覽背景與試看的圖、按鈕的四種狀態、素材清單（單張 PNG）。
  */
+
 import {
   Camera,
   Code2,
@@ -33,6 +34,7 @@ import {
   useAfterImageSaves,
   useToast,
 } from '@/ui';
+import { useFacesRepaint } from '@/ui/usePictureFaces';
 import {
   assetText,
   buildZip,
@@ -113,6 +115,7 @@ export function usePreviewImages(): { bg: PreviewImage | null; char: PreviewImag
 
 /** 用到的字型：換字型或文字時載入，載好了重畫（只有換字型時才顯示「載入中」） */
 export function useFontLoading() {
+  useFacesRepaint(bump);
   const doc = useDoc((s) => s.data);
   const font = doc.design.font;
   const text = stageText(doc) + assetText(doc);

@@ -1,5 +1,6 @@
 import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { onFacesChange } from '@/core/fonts/faces';
 import { useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   IconButton,
@@ -95,7 +96,11 @@ function useFontSync() {
     if (!fonts?.addEventListener) return;
     const bump = () => useSession.setState((st) => ({ fontTick: st.fontTick + 1 }));
     fonts.addEventListener('loadingdone', bump);
-    return () => fonts.removeEventListener('loadingdone', bump);
+    const off = onFacesChange(bump);
+    return () => {
+      off();
+      fonts.removeEventListener('loadingdone', bump);
+    };
   }, []);
 }
 
@@ -233,6 +238,7 @@ export function App() {
   return (
     <ToolShell
       toolId={TOOL_ID}
+      pictureFonts
       usage={USAGE}
       shortcuts={shortcuts}
       headerActions={

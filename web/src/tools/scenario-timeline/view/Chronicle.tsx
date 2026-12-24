@@ -3,11 +3,13 @@
  * 雙擊或 Enter 編輯；列印、複製成文字。照目前的 GM／PL 檢視；篩選中只列符合的（列印、複製也是）。
  * 每個事件下面列它的關聯線（F111，「列出關聯線」開關；列印、複製也照這個開關）。
  */
+
 import { Copy, Printer } from 'lucide-react';
 import { memo, useMemo } from 'react';
 import { copyText } from '@/core/files';
 import { PAPER_SIZES, printPages } from '@/core/paged';
 import { Button, cn, Toggle } from '@/ui';
+import { useFaceFamily } from '@/ui/usePictureFaces';
 import {
   type ChronRow,
   chronicle,
@@ -111,6 +113,7 @@ export function Chronicle() {
     <section
       aria-label={S.chronicle}
       data-testid="chronicle"
+      style={{ fontFamily: useFaceFamily() }}
       className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-surface p-3 sm:p-4 lg:max-h-[calc(100dvh-13rem)] lg:min-h-[28rem] lg:overflow-y-auto"
     >
       <header className="flex flex-wrap items-start justify-between gap-2">

@@ -674,6 +674,7 @@ export function App() {
   return (
     <ToolShell
       toolId={TOOL_ID}
+      pictureFonts
       usage={usage}
       shortcuts={shortcuts}
       headerActions={headerActions}

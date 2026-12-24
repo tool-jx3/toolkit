@@ -3,9 +3,11 @@
  * 用「等寬」Noto Sans Mono 600 或「像素」VT323（× 1.3），字型沒有的字（中文、符號）用思源黑體補。
  * 畫之前只下載用到的字；網頁字型每載好一批就加 1，預覽依它重畫。
  */
+
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { ensureFont, FALLBACK_STACK } from '@/core/fonts';
+import { faceFont, onFacesChange } from '@/core/fonts/faces';
 import {
   type CaptionFont,
   captionScenes,
@@ -43,14 +45,16 @@ const MONO_REST =
 
 export const captionFont = (size: number, font: CaptionFont = 'sans'): string => {
   const f = CAPTION_FONT_SPEC[font];
-  return font === 'sans'
-    ? `${f.weight} ${size}px "${f.family}", ${FALLBACK_STACK}`
-    : `${f.weight} ${size}px "${f.family}", ${SERIF_REST}, ${FALLBACK_STACK}`;
+  return faceFont(
+    font === 'sans'
+      ? `${f.weight} ${size}px "${f.family}", ${FALLBACK_STACK}`
+      : `${f.weight} ${size}px "${f.family}", ${SERIF_REST}, ${FALLBACK_STACK}`,
+  );
 };
 
 export const osdFontCss = (font: OsdFont, size: number): string => {
   const f = OSD_FONT_SPEC[font];
-  return `${f.weight} ${size}px "${f.family}", ${MONO_REST}`;
+  return faceFont(`${f.weight} ${size}px "${f.family}", ${MONO_REST}`);
 };
 
 /** 時間碼可能用到的字 */
@@ -93,6 +97,7 @@ function listen(): void {
   if (listening || typeof document === 'undefined' || !document.fonts) return;
   listening = true;
   document.fonts.addEventListener?.('loadingdone', bump);
+  onFacesChange(bump);
 }
 
 /** 字型載入的計數（放進畫圖的依賴，載好後重畫） */

@@ -4,8 +4,10 @@
  * 代表色不在色票裡時色票下面多一列標出來；混色帶是細的漸層條、兩端的 HEX 寫在下面；最後是綜合色。
  * GIF 的動畫：色票一列一列（再來是代表色、混色帶、綜合色）由左往右展開、同時淡入。
  */
+
 import { createEncoder } from '@/core/encode';
 import { ensureFont, fontCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import {
   canvasToBlob,
   clampPlacement,
@@ -20,7 +22,7 @@ import { type Ctx2D, fitText } from './paint';
 import { S } from './strings';
 
 export const CARD_FONT = 'Noto Sans TC';
-const font = (weight: number, px: number) => fontCss({ family: CARD_FONT, weight }, px);
+const font = (weight: number, px: number) => faceFont(fontCss({ family: CARD_FONT, weight }, px));
 
 const MAT = '#efebe4';
 const PAPER = '#fffdf9';

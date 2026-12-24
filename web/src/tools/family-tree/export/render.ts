@@ -4,7 +4,9 @@
  * 第二批：「出」字小卡與紅色虛線、「入」與狀態的印記、說明行（過繼、外孫、婚姻）、女兒的寫法、婚姻連線、
  * 框選範圍、PL 用／GM 用（PL 用拿掉 GM 專用的人與欄位；GM 用標題列寫「GM 用」、GM 專用的人畫斜線）、頭像。
  */
+
 import { ensureFont, googleFontSubsetCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { DEFAULT_PLACEMENT, drawPlacedCrop, roundRectPath } from '@/core/image';
 import { hasSecrets, hiddenIds, plPeople } from '../model/gm';
 import {
@@ -399,7 +401,7 @@ function exportLinks(
 /** 匯出用的字型：思源黑體，載不到時用系統的黑體 */
 export const EXPORT_FONT = 'Noto Sans TC';
 const FAMILY = `"${EXPORT_FONT}", "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", sans-serif`;
-const font = (weight: number, px: number) => `${weight} ${px}px ${FAMILY}`;
+const font = (weight: number, px: number) => faceFont(`${weight} ${px}px ${FAMILY}`);
 
 /** 畫法用到的 canvas 功能（真的 canvas 與 SvgContext 都有） */
 export type DrawCtx = Pick<

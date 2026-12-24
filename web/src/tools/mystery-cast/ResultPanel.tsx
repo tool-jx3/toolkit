@@ -2,6 +2,7 @@
  * 配對結果（規格 F40～F47）：配對方式與種子、卡住時的說明、結果表（鎖定）、滿意度摘要、文字與圖片、希望一覽。
  * 結果不存：從目前的資料算出來（castResult），改了希望、鎖定、種子立刻重算。
  */
+
 import { Copy, Dices, Download, Lock, LockOpen } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyImage, downloadBlob, safeFileName } from '@/core/files';
@@ -19,6 +20,7 @@ import {
   TextOutputPanel,
   useToast,
 } from '@/ui';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import { reroll, setLock, setMethod, setSeed } from './actions';
 import { type CastIssue, type CastResult, castResult } from './assign';
 import { type CastData, LIMITS, type Method } from './model';
@@ -274,7 +276,8 @@ function Summary({ result }: { result: CastResult }) {
 }
 
 function useImageLayout(data: CastData, result: CastResult, showRank: boolean): ImageLayout {
-  const [fontTick, setFontTick] = useState(0);
+  const [loadedFonts, setFontTick] = useState(0);
+  const fontTick = loadedFonts + useFacesVersion();
   // biome-ignore lint/correctness/useExhaustiveDependencies: 字型載入後（fontTick）要重新量字寬
   const layout = useMemo(
     () => layoutImage(data, result, { showRank }, canvasMeasure(measureContext())),

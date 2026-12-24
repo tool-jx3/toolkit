@@ -3,6 +3,7 @@
  * 標題、照片比例、自動取幾色、色名、混色帶、GIF 畫質）與預覽欄（卡片；照片上拖曳移動、滾輪或兩指縮放；
  * 空的照片框點一下選照片；存成 PNG、GIF，複製 HEX）。
  */
+
 import { Clipboard, Download, Film, ImagePlus, Palette, Plus, Trash2 } from 'lucide-react';
 import { type PointerEvent, useEffect, useMemo, useRef, useState, type WheelEvent } from 'react';
 import { addImageFile, loadAssetBitmaps, useAssetBitmaps } from '@/core/assets';
@@ -35,6 +36,7 @@ import {
   useStageScale,
   useToast,
 } from '@/ui';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import {
   cardCopyText,
   cardFileBase,
@@ -660,12 +662,14 @@ export function CardPreview({
   const { layout: L } = paint;
   useNoPageScroll(host);
 
+  const faces = useFacesVersion();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: faces：換了字型（圖上的字型）要重畫
   useEffect(() => {
     const c = canvas.current;
     const ctx = c?.getContext('2d');
     if (!c || !ctx) return;
     drawCard(ctx, paint, 1);
-  }, [paint]);
+  }, [paint, faces]);
 
   /** 拖曳中：只重畫那一張照片 */
   const redrawPhoto = (i: number, p: FramePlacement) => {

@@ -1,6 +1,7 @@
 /**
  * 畫布上的字：世界座標的字級常常小於 1（格），先放大 100 倍設字型再縮回去（瀏覽器對很小的字級處理不一）。
  */
+import { faceFont } from '@/core/fonts/faces';
 import type { Ctx } from './kit';
 
 export const SANS =
@@ -21,7 +22,7 @@ export interface TextStyle {
 }
 
 const font = (s: Pick<TextStyle, 'weight' | 'family'>) =>
-  `${s.weight ?? 400} ${K}px ${s.family ?? SANS}`;
+  faceFont(`${s.weight ?? 400} ${K}px ${s.family ?? SANS}`);
 
 /** 字的寬（格） */
 export function textWidth(
