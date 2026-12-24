@@ -337,21 +337,20 @@ export const GROUNDS: Record<string, Ground> = {
   },
 };
 
-const made = new Map<string, Promise<string>>();
-export function mapUrl(ref: string): Promise<string> {
+const made = new Map<string, string>();
+/** 內建地圖的網址。用 toDataURL 直接轉：toBlob 要等瀏覽器有空，立體桌面一直在動時會拖好幾秒，地圖就一片空白 */
+export function mapUrl(ref: string): string {
   const id = ref.slice(4);
   const ground = Object.hasOwn(GROUNDS, id) ? GROUNDS[id] : undefined;
-  if (!ground) return Promise.resolve('');
-  let p = made.get(id);
-  if (!p) {
-    p = new Promise((resolve) => {
-      const c = document.createElement('canvas');
-      c.width = W;
-      c.height = H;
-      ground.paint(c.getContext('2d')!, random(id.length * 7919 + id.charCodeAt(0) * 104729));
-      c.toBlob((b) => resolve(b ? URL.createObjectURL(b) : ''), 'image/jpeg', 0.9);
-    });
-    made.set(id, p);
+  if (!ground) return '';
+  let url = made.get(id);
+  if (!url) {
+    const c = document.createElement('canvas');
+    c.width = W;
+    c.height = H;
+    ground.paint(c.getContext('2d')!, random(id.length * 7919 + id.charCodeAt(0) * 104729));
+    url = c.toDataURL('image/jpeg', 0.9);
+    made.set(id, url);
   }
-  return p;
+  return url;
 }

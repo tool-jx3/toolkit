@@ -465,6 +465,8 @@ function start(tables = room()) {
       net.enter(identity),
     );
     guest.enter({ name: identity, color: '#445566', role: 'player', pass: '', ...hello });
+    /* 密碼的雜湊在背景算，機器忙的時候會慢：等到真的有回音，不要猜時間 */
+    await vi.waitFor(() => expect(seen.me !== '' || seen.no.length > 0).toBe(true));
     await settle();
     return { guest, seen, files: own };
   };

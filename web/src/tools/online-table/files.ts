@@ -48,7 +48,7 @@ export function useFileUrl(ref: string): string {
         if (v) done(v);
         else want(id);
       });
-    else if (ref.startsWith('map:')) void mapUrl(ref).then(done);
+    else if (ref.startsWith('map:')) done(mapUrl(ref));
     return () => {
       live = false;
     };
