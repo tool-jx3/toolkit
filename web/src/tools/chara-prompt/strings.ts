@@ -2,7 +2,7 @@
 import type { Slot } from './figure/clothes';
 import type { ExtraGroup } from './figure/extras';
 import type { HAIRS } from './figure/head';
-import type { AngleChoice, CropChoice, LockId } from './model';
+import type { AngleChoice, CropChoice, LockId, PartId } from './model';
 
 export const SLOT_LABEL: Record<Slot, string> = {
   top: '上衣',
@@ -26,6 +26,12 @@ export const HAIR_GROUP: Record<(typeof HAIRS)[number]['group'], string> = {
   long: '長髮',
   tied: '綁起來',
   special: '特別的',
+};
+export const PART_LABEL: Record<PartId, string> = {
+  all: '整個人',
+  look: '頭髮與臉',
+  wear: '衣服與配件',
+  shot: '姿勢與場景',
 };
 export const LOCK_LABEL: Record<LockId, string> = {
   person: '身分',

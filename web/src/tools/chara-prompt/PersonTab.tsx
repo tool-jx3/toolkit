@@ -17,7 +17,7 @@ import {
   RACE_BY_ID,
   RACES,
 } from './figure/head';
-import { type Chara, tool } from './model';
+import { type Chara, MAX_HEIGHT, tool } from './model';
 import { HAIR_GROUP } from './strings';
 import { type Base, drawLook } from './thumbs';
 
@@ -168,6 +168,7 @@ export function PersonTab() {
         <FieldRow columns={2}>
           <F.Pick label="年紀" {...of('age')} options={options(AGE)} />
           <F.Pick label="體型" {...of('build')} options={options(BUILD)} />
+          <F.Num label="身高（公分）" hint="0 ＝不寫" {...of('height')} min={0} max={MAX_HEIGHT} />
         </FieldRow>
         <Hue
           label="膚色"

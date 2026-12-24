@@ -2,6 +2,7 @@
 import type { Shape } from '@/core/vector';
 import { circle, path, rect } from '@/core/vector/kit';
 import {
+  at,
   bodyAt,
   cloth,
   dark,
@@ -37,6 +38,8 @@ import {
   type TopSpec,
 } from './sew';
 
+import { creases, cuff, sideLaces, strapOver } from './side/feet';
+
 export const SLOTS = ['top', 'dress', 'bottom', 'outer', 'legwear', 'shoes'] as const;
 export type Slot = (typeof SLOTS)[number];
 /** 疊在一起時的位置 */
@@ -53,6 +56,8 @@ export interface Garment {
   en: string;
   c: string;
   c2: string;
+  /** 高跟：側面的腳跟要抬起來 */
+  heel?: boolean;
   /** 上衣塞進下身裡 */
   tuck?: boolean;
   /** 一開始的花紋 */
@@ -1876,7 +1881,7 @@ const LEGWEAR: Garment[] = [
   ),
   wear('leg-wraps', '綁腿', 'cloth leg wraps', '#cdbd9c', '#cdbd9c', (k) => [
     ...sock(k, 730, 3.5),
-    ...pair([
+    ...(k.side ? (v: Shape[]) => [at(-k.f.hip * 0.5 - 6, 0, v)] : pair)([
       fold(
         [748, 772, 796, 820, 844, 868, 892]
           .map(
@@ -1897,6 +1902,7 @@ const shoe = (id: string, zh: string, en: string, c: string, c2: string, s: Shoe
   en,
   c,
   c2,
+  heel: s.heel,
   draw: (k) => ({ items: drawShoe(k, s) }),
 });
 const laces =
@@ -1911,6 +1917,10 @@ const laces =
 const RUBBER = '#f3f1ea';
 const SHOES: Garment[] = [
   shoe('oxford', '牛津鞋', 'leather oxford shoes', '#4b3021', '#d8c3a0', {
+    profile: (k, d) => [
+      ...sideLaces(942, 958)(k, d),
+      fold('M-38 966Q-34 956 -26 954M-8 978V956L10 950', k.c, 0.7),
+    ],
     toe: 'round',
     extra: (k, x, w) => [
       ...laces(940, 956)(k, x),
@@ -1918,6 +1928,7 @@ const SHOES: Garment[] = [
     ],
   }),
   shoe('loafer', '樂福鞋', 'loafers', '#5a3324', '#5a3324', {
+    profile: (k) => [cloth('M-40 958L-22 952L-14 966L-30 973Z', dark(k.c, 0.1))],
     mouth: 3,
     extra: (k, x, w) =>
       k.rear
@@ -1930,6 +1941,7 @@ const SHOES: Garment[] = [
           ],
   }),
   shoe('maryjane', '瑪莉珍鞋', 'Mary Jane shoes', '#2b2529', '#2b2529', {
+    profile: (k) => [...strapOver(k.c), button(2, 948, GOLD, 2.4)],
     mouth: 8,
     extra: (k, x, w) =>
       k.rear
@@ -1943,6 +1955,11 @@ const SHOES: Garment[] = [
           ],
   }),
   shoe('sneaker', '帆布鞋', 'canvas sneakers', '#ffffff', '#b9bfc7', {
+    profile: (k, d) => [
+      ...sideLaces(940, 958)(k, d),
+      fold('M-42 975Q-42 962 -32 958', k.c, 0.7),
+      circle(4, 958, 4.5, { stroke: k.c2, width: 1.8 }),
+    ],
     toe: 'round',
     sole: 9,
     soleColor: RUBBER,
@@ -1952,6 +1969,10 @@ const SHOES: Garment[] = [
     ],
   }),
   shoe('hightop', '高筒帆布鞋', 'high-top sneakers', '#a83a3a', '#ffffff', {
+    profile: (k, d) => [
+      ...sideLaces(894)(k, d),
+      circle(4, 914, 6, { fill: k.c2, stroke: INK, width: 1.4 }),
+    ],
     shaft: 886,
     ease: 5,
     sole: 9,
@@ -1959,6 +1980,7 @@ const SHOES: Garment[] = [
     extra: laces(894, 956),
   }),
   shoe('runner', '運動鞋', 'chunky running shoes', '#e7e9ec', '#e2743a', {
+    profile: (k, d) => [...sideLaces(938, 958)(k, d), seam('M12 948Q-6 972 -34 966', k.c2, 4.5)],
     toe: 'chunky',
     sole: 13,
     soleColor: '#ffffff',
@@ -1968,11 +1990,13 @@ const SHOES: Garment[] = [
     ],
   }),
   shoe('ankle-boots', '短靴', 'ankle boots', '#3a2c28', '#3a2c28', {
+    profile: (k) => [fold('M-4 886L0 932L8 886', k.c, 0.7)],
     shaft: 878,
     ease: 5,
     extra: (k, x, w) => (k.rear ? [] : [fold(`M${x + w - 5} 884V940`, k.c, 0.7)]),
   }),
   shoe('combat', '軍靴', 'lace-up combat boots', '#2a282b', '#8b8678', {
+    profile: (k, d) => [...sideLaces(832)(k, d), creases(k, d)],
     shaft: 822,
     ease: 6,
     toe: 'chunky',
@@ -1980,6 +2004,7 @@ const SHOES: Garment[] = [
     extra: laces(832, 958),
   }),
   shoe('work', '工作靴', 'worn leather work boots', '#8a5f38', '#d9c49b', {
+    profile: (k, d) => [...sideLaces(856)(k, d), creases(k, d)],
     shaft: 846,
     ease: 6,
     toe: 'chunky',
@@ -1988,6 +2013,11 @@ const SHOES: Garment[] = [
     extra: laces(856, 958),
   }),
   shoe('knee-boots', '長靴', 'knee-high leather boots', '#4b3022', GOLD, {
+    profile: (k, d) => [
+      cuff(d, 736, 7, 6, dark(k.c, 0.3)),
+      rect(-6, 734, 12, 12, { stroke: k.c2, width: 2.6 }),
+      creases(k, d),
+    ],
     shaft: 726,
     ease: 5,
     extra: (k, x, w, l) => {
@@ -2004,6 +2034,7 @@ const SHOES: Garment[] = [
     },
   }),
   shoe('thigh-boots', '過膝長靴', 'thigh-high boots', '#26232a', '#26232a', {
+    profile: (k, d) => [creases(k, d)],
     shaft: 616,
     ease: 4,
     heel: true,
@@ -2011,6 +2042,7 @@ const SHOES: Garment[] = [
     extra: (k, x, w) => [fold(`M${x - w} 912Q${x} 920 ${x + w} 911`, k.c)],
   }),
   shoe('fold-boots', '反摺長靴', 'cuffed adventurer boots', '#6e4a30', '#8d6545', {
+    profile: (k, d) => [cuff(d, 746, 38, 13, k.c2), creases(k, d)],
     shaft: 752,
     ease: 6,
     extra: (k, _x, _w, l) => {
@@ -2025,6 +2057,10 @@ const SHOES: Garment[] = [
     },
   }),
   shoe('riding', '馬靴', 'polished riding boots', '#231f22', '#6e4a30', {
+    profile: (k, d) => [
+      cuff(d, 716, 23, 5.5, k.c2),
+      path('M-6 764V860', { stroke: '#ffffff', width: 4, opacity: 0.4, cap: 'round' }),
+    ],
     shaft: 716,
     ease: 4,
     extra: (k, _x, _w, l) => {
@@ -2045,6 +2081,7 @@ const SHOES: Garment[] = [
     },
   }),
   shoe('armored', '鐵靴', 'steel sabatons and greaves', STEEL, '#7d8795', {
+    profile: (k) => [fold('M-4 752V900M-20 946L10 940M-30 954L10 952M-42 964L10 964', k.c, 0.8)],
     shaft: 740,
     ease: 6,
     toe: 'point',
@@ -2066,6 +2103,10 @@ const SHOES: Garment[] = [
     sole: 3,
   }),
   shoe('strap-heels', '繫帶高跟鞋', 'T-strap heels', '#c9a24c', '#c9a24c', {
+    profile: (k) => [
+      seam('M-13 924L13 920M-13 924L-36 966', INK, 6.4),
+      seam('M-13 924L13 920M-13 924L-36 966', k.c, 3.6),
+    ],
     toe: 'point',
     heel: true,
     mouth: 12,
@@ -2079,6 +2120,7 @@ const SHOES: Garment[] = [
           ],
   }),
   shoe('flats', '平底娃娃鞋', 'ballet flats', '#c98d92', '#c98d92', {
+    profile: (k) => [cloth('M-42 966l-7 -7v11ZM-42 966l9 -4v9Z', k.c)],
     mouth: 13,
     sole: 3,
     extra: (k, x) => (k.rear ? [] : [cloth(`M${x} 967l-9 -5v10ZM${x} 967l9 -5v10Z`, k.c)]),
@@ -2091,6 +2133,14 @@ const SHOES: Garment[] = [
     c: '#7a4f30',
     c2: '#7a4f30',
     draw: (k) => {
+      if (k.side)
+        return {
+          items: [
+            cloth('M-52 975H19V987H-46Q-54 984 -52 975Z', dark(k.c, 0.15)),
+            seam('M-12 928L13 924M-12 928L-40 972M-22 972L-30 954L-14 948L6 972', INK, 7),
+            seam('M-12 928L13 924M-12 928L-40 972M-22 972L-30 954L-14 948L6 972', k.c, 4.4),
+          ],
+        };
       const l = k.f.hip * 0.5 + 11;
       const w = 14 * Math.max(0.94, k.f.leg);
       return {
@@ -2121,6 +2171,14 @@ const SHOES: Garment[] = [
     c: '#b98a54',
     c2: RED,
     draw: (k) => {
+      if (k.side)
+        return {
+          items: [
+            cloth('M-36 984H-24V1000H-36ZM-2 984H10V1000H-2Z', dark(k.c, 0.2)),
+            cloth('M-54 974H22V986H-54Z', k.c),
+            seam('M-36 973Q-28 950 -4 973', k.c2, 5),
+          ],
+        };
       const l = k.f.hip * 0.5 + 13;
       return {
         items: pair([
@@ -2143,6 +2201,11 @@ const SHOES: Garment[] = [
     },
   },
   shoe('cloth-shoes', '繡花布鞋', 'embroidered cloth shoes', '#3a4a6b', '#e9b9b9', {
+    profile: (k) => [
+      circle(-36, 966, 4, { fill: k.c2, stroke: INK, width: 1 }),
+      circle(-27, 969, 2.6, { fill: k.c2 }),
+      circle(-43, 971, 2.4, { fill: k.c2 }),
+    ],
     mouth: 9,
     sole: 5,
     soleColor: '#f3efe4',
@@ -2161,9 +2224,18 @@ const SHOES: Garment[] = [
     'ancient Chinese cloth boots with upturned toes and white soles',
     '#2a2a30',
     '#f3efe4',
-    { shaft: 800, ease: 6, sole: 9, soleColor: '#f3efe4' },
+    {
+      shaft: 800,
+      ease: 6,
+      sole: 9,
+      soleColor: '#f3efe4',
+      profile: (k) => [cloth('M-46 974C-66 976 -70 958 -58 952Q-60 964 -44 960Z', k.c)],
+    },
   ),
   shoe('rain-boots', '雨鞋', 'rubber rain boots', '#f0c03a', '#f0c03a', {
+    profile: () => [
+      path('M-6 816V884', { stroke: '#ffffff', width: 5, opacity: 0.55, cap: 'round' }),
+    ],
     shaft: 790,
     ease: 9,
     toe: 'chunky',
