@@ -211,3 +211,84 @@ test('「存檔與備份」：讀到不是備份的檔案時說明，390 寬不�
   );
   expect(wide).toBeLessThanOrEqual(0);
 });
+
+/** 一張純色的 PNG */
+const png = async (page: Page) =>
+  Buffer.from(
+    await page.evaluate(() => {
+      const el = document.createElement('canvas');
+      el.width = el.height = 32;
+      el.getContext('2d')!.fillRect(0, 0, 32, 32);
+      return el.toDataURL('image/png').split(',')[1]!;
+    }),
+    'base64',
+  );
+/** 招募貼文存在 IndexedDB 裡的圖有幾張 */
+const pictures = (page: Page) =>
+  page.evaluate(async () => {
+    const name = 'trpg-toolkit:tool:recruit-post:assets';
+    /* 還沒建立的不打開（打開就會建出一個空的） */
+    if (!(await indexedDB.databases()).some((d) => d.name === name)) return 0;
+    return new Promise<number>((resolve, reject) => {
+      const open = indexedDB.open(name);
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        const count = db.transaction('kv').objectStore('kv').count();
+        count.onsuccess = () => {
+          db.close();
+          resolve(count.result);
+        };
+      };
+    });
+  });
+
+test('兩個分頁：還沒存進設定的圖，不會被後開的分頁清掉', async ({ page, context }) => {
+  await open(page);
+  const other = await context.newPage();
+  await open(other);
+  await type(other, '第二個分頁');
+  await expect(page.getByText(PAUSED)).toBeVisible();
+  /* 這個分頁暫停中加了圖：圖在資料庫裡，設定還沒寫進去 */
+  await page.getByRole('tab', { name: '畫面', exact: true }).click();
+  await page
+    .getByRole('tabpanel', { name: '畫面' })
+    .locator('input[type="file"][accept="image/*"]')
+    .setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: await png(page) });
+  await expect.poll(() => pictures(page)).toBe(1);
+  const third = await context.newPage();
+  await open(third);
+  /* 開頁 5 秒後清沒人用的圖 */
+  await third.waitForTimeout(6500);
+  expect(await pictures(third)).toBe(1);
+  await page.getByRole('button', { name: '改用這個分頁的內容' }).click();
+  await expect.poll(() => stored(page)).toContain('a.png');
+  await other.close();
+  await third.close();
+  await page.reload();
+  await page.waitForTimeout(6500);
+  expect(await pictures(page)).toBe(1);
+});
+
+test('網站更新後，舊的頁面要載入的功能不在了：說明並可以重新整理', async ({ page }) => {
+  await open(page);
+  await type(page, '要留著的');
+  await expect.poll(() => stored(page)).toContain('要留著的');
+  await page.route(/assets\/.*WorksDialog.*\.js/, (r) => r.fulfill({ status: 404, body: '' }));
+  const old = (await page.locator('script[type="module"][src]').first().getAttribute('src')) ?? '';
+  /* 重新拿到的頁面用的是新的主程式 */
+  await page.route(`**/tools/${TOOL}/`, async (r) => {
+    if (r.request().resourceType() === 'document') return r.continue();
+    const res = await r.fetch();
+    await r.fulfill({ response: res, body: (await res.text()).replaceAll(old, '/new.js') });
+  });
+  await page.getByRole('button', { name: '專案', exact: true }).click();
+  await page.getByRole('menuitem', { name: /我的作品/ }).click();
+  await expect(
+    page.getByText('網站更新了，要重新整理才能用這個功能', { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText('沒有打開「我的作品」', { exact: true })).toBeVisible();
+  await page.unroute(/assets\/.*WorksDialog.*\.js/);
+  await page.getByRole('button', { name: '重新整理' }).click();
+  await expect(field(page)).toHaveValue('要留著的');
+});

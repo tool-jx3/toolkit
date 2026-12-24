@@ -14,8 +14,9 @@ import {
   type Shortcut,
   Tabs,
   ToolShell,
+  useConfirm,
 } from '@/ui';
-import { openFromHash, restoreLook } from './actions';
+import { applyShared, openFromHash, restoreLook } from './actions';
 import { TargetPicker, TargetSummary } from './controls';
 import { ExportArea } from './ExportArea';
 import { failNextExport } from './exporter';
@@ -23,7 +24,7 @@ import { Gallery } from './Gallery';
 import { isModified, switchTarget, TOOL_ID } from './model';
 import { crashPreview, Preview, previewState } from './Preview';
 import { ExportSettingsPanel, LookPanel, MotionPanel, TextField } from './panels';
-import { normalizeSettings } from './settings';
+import { normalizeSettings, settingsFromHash } from './settings';
 import { setSettings, usePrefs, useSettings, useUi } from './store';
 import { S, USAGE_LINES } from './strings';
 import { templateOf } from './templates';
@@ -158,6 +159,34 @@ class Boundary extends Component<{ children: ReactNode }, { error: Error | null 
   }
 }
 
+/** 打開分享連結，但已經有正在做的素材：先問，換掉之後可以復原（F62）；在同一頁貼上連結時也一樣 */
+function OpenShared() {
+  const confirm = useConfirm();
+  useEffect(() => {
+    const check = async () => {
+      const shared = settingsFromHash(location.hash);
+      if (!shared) return;
+      clearShareHash();
+      const same = JSON.stringify(shared) === JSON.stringify(useSettings.getState().data);
+      const ok =
+        same ||
+        !usePrefs.getState().data.started ||
+        (await confirm({
+          title: S.sharedTitle,
+          description: S.sharedText,
+          confirmLabel: S.sharedConfirm,
+          cancelLabel: S.sharedKeep,
+        }));
+      if (ok) applyShared(shared);
+    };
+    void check();
+    const on = () => void check();
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, [confirm]);
+  return null;
+}
+
 function Tool() {
   const screen = useUi((u) => u.screen);
   const fatal = useUi((u) => u.fatal);
@@ -184,6 +213,7 @@ function Tool() {
   ];
   const headerActions = (
     <>
+      <OpenShared />
       <IconButton
         label={`${S.undo}（Ctrl＋Z）`}
         icon={<Undo2 />}
@@ -249,7 +279,7 @@ function Tool() {
   );
 }
 
-/* 開頁：網址帶有效的分享設定時直接進編輯畫面（F62） */
+/* 開頁：網址帶有效的分享設定、又沒有正在做的素材時直接進編輯畫面（F62） */
 if (typeof location !== 'undefined') openFromHash(location.hash);
 
 export function App() {

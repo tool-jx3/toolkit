@@ -163,6 +163,23 @@ test.describe('開頁與預覽', () => {
     expect(errors).toEqual([]);
   });
 
+  test('改一條的設定：危急演出、名稱；其他條與條數不變，重新整理還在', async ({ page }) => {
+    const errors = await open(page);
+    await tab(page, '條');
+    const critical = page.locator('[aria-label="第 1 條：套用危急演出"]');
+    const before = await critical.isChecked();
+    await critical.click();
+    await expect(critical).toBeChecked({ checked: !before });
+    await expect(frame(page).locator('div[variant="bar"] > div')).toHaveCount(3);
+    await expect(page.locator('[aria-label$="條：套用危急演出"]')).toHaveCount(3);
+    await expect(status(page)).toContainText('自動儲存');
+    await page.reload();
+    await tab(page, '條');
+    await expect(critical).toBeChecked({ checked: !before });
+    await expect(page.locator('[aria-label$="條：套用危急演出"]')).toHaveCount(3);
+    expect(errors).toEqual([]);
+  });
+
   test('隱藏多餘的條：預覽多放兩個狀態時看得出差別', async ({ page }) => {
     const errors = await open(page);
     await page.getByRole('switch', { name: '預覽時多放兩個狀態' }).click();
