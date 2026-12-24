@@ -123,8 +123,9 @@ export function createAudioPlayer({
   };
 
   const time = (): number => {
-    if (!buffer || !ctx) return 0;
-    if (!playing) return offset;
+    if (!buffer) return 0;
+    /* 還沒播過時沒有 AudioContext（直接 use 算好的聲音），也可以先跳到某一秒 */
+    if (!playing || !ctx) return offset;
     const t = Math.max(0, ctx.currentTime - startAt);
     return loop ? t % buffer.duration : Math.min(buffer.duration, t);
   };
