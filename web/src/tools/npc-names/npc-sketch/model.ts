@@ -1,7 +1,8 @@
 import { withPolish } from '@/core/polish';
 import { asArray, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { createRandom, type Random } from '@/core/timeline/random';
-import { AGES, HABITS, ITEMS, JOBS, LINES, LOOKS, NAMES, SECRETS, VOICES, WANTS } from './tables';
+import { NAME_SETS, type NameSet, pickName } from './names';
+import { AGES, HABITS, ITEMS, JOBS, LINES, LOOKS, SECRETS, VOICES, WANTS } from './tables';
 
 export const TOOL_ID = 'npc-sketch';
 export const ERAS = ['modern', 'twenties', 'fantasy', 'scifi'] as const;
@@ -31,6 +32,8 @@ export interface Npc extends Record<FieldId, string> {
 export interface SketchDoc {
   era: Era;
   gender: Gender | 'any';
+  /** 名字從哪裡抽（換年代時不適用就用那個年代的第一個） */
+  names: NameSet;
   now: Npc;
   locks: FieldId[];
   /** 留下來的 */
@@ -40,20 +43,17 @@ export interface SketchDoc {
   /** 第幾次抽 */
   rolls: number;
 }
-const fullName = (era: Era, gender: Gender, r: Random): string => {
-  const t = NAMES[era];
-  const [family, given] = [r.pick(t.family), r.pick(t[gender])];
-  return t.style === 'cn'
-    ? `${family}${given}`
-    : t.style === 'west'
-      ? `${given}・${family}`
-      : `${given}${family}`;
-};
 /** 抽一個欄位 */
-export function rollField(f: FieldId, era: Era, gender: Gender, r: Random): string {
+export function rollField(
+  f: FieldId,
+  era: Era,
+  gender: Gender,
+  r: Random,
+  names: NameSet = 'short',
+): string {
   switch (f) {
     case 'name':
-      return fullName(era, gender, r);
+      return pickName(names, era, gender, r);
     case 'age':
       return `${gender === 'male' ? '男' : '女'}，${r.pick(AGES)}`;
     case 'job':
@@ -79,6 +79,7 @@ export function rollNpc(
   choice: Gender | 'any',
   seed: string | number,
   keep?: { npc: Npc; locks: readonly FieldId[] },
+  names: NameSet = 'short',
 ): Npc {
   const r = createRandom(`npc-${seed}`);
   const locked = (f: FieldId) => !!keep?.locks.includes(f);
@@ -91,7 +92,7 @@ export function rollNpc(
         : choice;
   const out = { era, gender, seed: r.int(1, 99999) } as Npc;
   for (const f of FIELDS) {
-    const v = rollField(f, era, gender, r);
+    const v = rollField(f, era, gender, r, names);
     out[f] = keep && locked(f) ? keep.npc[f] : v;
   }
   return out;
@@ -99,6 +100,7 @@ export function rollNpc(
 export const initialDoc = (): SketchDoc => ({
   era: 'modern',
   gender: 'any',
+  names: 'tw-now',
   now: rollNpc('modern', 'any', 'first'),
   locks: [],
   kept: [],
@@ -121,6 +123,7 @@ export function normalize(raw: unknown): SketchDoc {
   return {
     era: asOneOf(d.era, ERAS, 'modern'),
     gender: asOneOf(d.gender, ['any', ...GENDERS] as const, 'any'),
+    names: asOneOf(d.names, NAME_SETS, 'tw-now'),
     now: asNpc(d.now),
     locks: FIELDS.filter((f) => asArray(d.locks).includes(f)),
     kept: asArray(d.kept).slice(0, MAX_KEPT).map(asNpc),

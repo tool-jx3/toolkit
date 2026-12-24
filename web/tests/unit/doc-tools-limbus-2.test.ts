@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { createRandom } from '@/core/timeline/random';
 import type { Picture } from '@/core/vector';
-import * as pageArt from '@/tools/combat-page/art';
-import * as page from '@/tools/combat-page/model';
+import * as pageArt from '@/tools/coin-clash/combat-page/art';
+import * as page from '@/tools/coin-clash/combat-page/model';
 import {
   type Die,
   type Kind as DieKind,
@@ -13,8 +13,8 @@ import {
   percent as pagePercent,
   playPages,
   resolve,
-} from '@/tools/combat-page/rules';
-import { duelLog } from '@/tools/combat-page/strings';
+} from '@/tools/coin-clash/combat-page/rules';
+import { duelLog } from '@/tools/coin-clash/combat-page/strings';
 import * as eventArt from '@/tools/event-choice/art';
 import * as event from '@/tools/event-choice/model';
 import {

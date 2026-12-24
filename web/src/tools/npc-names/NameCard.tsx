@@ -4,7 +4,7 @@
  * 依人數的名單的名字在語料裡查得到涵義時（F57）：涵義一段一行（不附備註），下面一行小字標出處（純文字，不做連結：
  * 每張卡不多一個 Tab 停點；連到原站與授權的連結在使用方式與說明對話框）。
  */
-import { Lock, LockOpen } from 'lucide-react';
+import { Lock, LockOpen, UserRoundPlus } from 'lucide-react';
 import { type CorpusRegion, type CountNameMeanings, INKNOMU_SOURCE } from '@/core/names/corpus';
 import { cn, IconButton } from '@/ui';
 import {
@@ -26,6 +26,8 @@ export interface NameCardProps {
   countMeaning?: CountNameMeanings | null;
   onCopy: (text: string) => void;
   onToggleLock: (text: string) => void;
+  /** 拿這個名字去「整個人」 */
+  onSketch: (name: NpcName) => void;
 }
 
 /** 依人數的名單的涵義的出處（純文字）：「涵義：弄墨 Inknomu《角色姓名產生器》（日本・平成令和時代）」 */
@@ -45,6 +47,7 @@ export function NameCard({
   countMeaning,
   onCopy,
   onToggleLock,
+  onSketch,
 }: NameCardProps) {
   const readings = shownReadings(name, show);
   const corpus = isCorpusName(name) && show.meaning ? name : null;
@@ -94,6 +97,13 @@ export function NameCard({
             size="sm"
             variant="ghost"
             onClick={() => onToggleLock(name.text)}
+          />
+          <IconButton
+            label={S.list.sketch(name.text)}
+            icon={<UserRoundPlus />}
+            size="sm"
+            variant="ghost"
+            onClick={() => onSketch(name)}
           />
         </div>
       </div>

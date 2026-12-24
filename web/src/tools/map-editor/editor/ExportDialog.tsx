@@ -9,7 +9,7 @@ import { exceedsCanvasLimit } from '@/core/grid';
 import { canvasToBlob } from '@/core/image';
 import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { buildUvtt, cropScene } from '@/core/vtt';
-import { getTool, hrefToTool } from '@/registry';
+import { getTool, hrefToToolId } from '@/registry';
 import { Button, Dialog, Field, Notice, NumberInput, Segmented, Toggle, useToast } from '@/ui';
 import { renderRegion, renderSvg } from '../engine/export';
 import { exportFileName } from '../geometry';
@@ -80,9 +80,8 @@ export function ExportDialog() {
   }, [open, rect, format, vttStat]);
   const kind = S.exportDialog.kinds[isHex ? 'hex' : 'square'];
   const links = useMemo(() => {
-    const g = getTool('grid-maker');
-    const r = getTool('range-ruler');
-    return { grid: g ? hrefToTool(g) : null, ruler: r ? hrefToTool(r) : null };
+    const to = (id: string) => (getTool(id) ? hrefToToolId(id) : null);
+    return { grid: to('grid-maker'), ruler: to('range-ruler') };
   }, []);
 
   const close = () => setEditor({ exportMode: 'off', exportRect: null });

@@ -177,7 +177,7 @@ export function GroupTabs({ toolId, tools, className }: GroupTabsProps) {
     >
       <ul className="m-0 flex w-max list-none gap-1 p-0">
         {siblings.map((t) => {
-          const current = t.id === toolId;
+          const current = t.id === tool.id;
           return (
             <li key={t.id}>
               <a

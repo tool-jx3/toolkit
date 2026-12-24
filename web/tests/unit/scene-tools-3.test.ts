@@ -13,12 +13,12 @@ import {
 } from '@/core/civilDate';
 import { lunarFestivals } from '@/core/holidays';
 import { type Picture, pictureSvg } from '@/core/vector';
-import { extent, hitCells, inside } from '@/tools/area-marker/geometry';
-import * as area from '@/tools/area-marker/model';
 import * as book from '@/tools/book-cover/model';
 import { PRESETS } from '@/tools/book-cover/strings';
-import * as npc from '@/tools/npc-sketch/model';
-import { ccfoliaNpc, npcText, shownFields } from '@/tools/npc-sketch/strings';
+import { extent, hitCells, inside } from '@/tools/grid-maker/area-marker/geometry';
+import * as area from '@/tools/grid-maker/area-marker/model';
+import * as npc from '@/tools/npc-names/npc-sketch/model';
+import { ccfoliaNpc, npcText, shownFields } from '@/tools/npc-names/npc-sketch/strings';
 import { initialDoc as skyDoc } from '@/tools/sky-almanac/model';
 import { PLACES } from '@/tools/sky-almanac/places';
 import {

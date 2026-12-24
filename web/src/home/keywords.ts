@@ -98,7 +98,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   lockpick: '撬鎖 開鎖 盜賊 解鎖 小遊戲 密室 鎖頭',
   'lock-maker': '保險箱 密碼 鎖頭 密室 逃脫 解鎖 解謎 上鎖',
   'logic-grid': '邏輯 推理 兇手 不在場證明 愛因斯坦 解謎 誰是',
-  'overlay-cipher': '投影片 透明片 重疊 視覺密碼 解謎 密室',
   'phone-puzzle': '撥號 打電話 語音信箱 電話號碼 按鍵 解謎 密室',
   'pipe-puzzle': '水管 接水管 機關 密室 解謎 管道',
   'puzzle-sheet': '找字 迷宮 數獨 數織 單字搜尋 解謎 密室 謎題 nonogram',
@@ -161,13 +160,13 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   '5e-calc': 'dnd d&d 龍與地下城 遭遇 怪物 cr xp 經驗值 dm',
   'coc-chase': '克蘇魯 追車 逃跑 追逐戰 逃脫 kp 追趕',
-  'coc-dice': '克蘇魯 骰子 擲骰 d100 技能檢定 丟骰 傷害 骰',
+  'coc-dice':
+    'CoC 擲骰工具 萬用擲骰 骰子機率 克蘇魯 骰子 擲骰 d100 技能檢定 丟骰 傷害 骰 骰娘 bcdice ダイス ダイスボット coc dx3 雙重十字 忍神 シノビガミ インセイン sw2.5 劍世界 emoklore 指令 判定 成功率 機率 表格 隨機表 dice roller roll 주사위 期望值 統計 優勢 平均',
   'coc-npc': '克蘇魯 神話生物 怪物 敵人 數值 kp 角色卡',
   'roll20-import':
     '克蘇魯 roll 20 角色卡 人物卡 npc 批次 整批 試算表 excel google 試算表 匯入 json mod api 指令碼 chatsetattr token 跑團平台',
   'coc-sheet': '克蘇魯 人物卡 角色卡 創角 車卡 pc 調查員 探索者',
   'combat-tracker': '先攻表 行動順序 回合 血量 怪物 initiative 戰鬥輪',
-  'dice-odds': '擲骰 期望值 成功率 骰子 統計 機率 優勢 平均',
   'explore-turns': '地城 地下城 火把 遭遇表 osr 時間 隨機遭遇 回合',
   'fantasy-gen': 'dnd d&d 寶藏 任務 委託 陷阱 地名 魔法物品 隨機表 靈感',
   'floria-veins': '翠緑のフローリア floria 魔法 同人 trpg 盤面 線圖',
@@ -175,7 +174,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'house-rules': '克蘇魯 房規 村規 自訂規則 規則表 大成功 大失敗 kp',
   'log-stats': '擲骰統計 骰運 手氣 大成功 大失敗 聊天紀錄 log 次數 運氣',
   'mystery-cast': '劇本殺 選角 分角 分配角色 配對 謀殺 志願序',
-  'npc-names': '取名 人名 姓名 名字 姓氏 日本人名 中文名 隨機名字 命名',
+  'npc-names':
+    'NPC 名字產生器 速寫 取名 人名 姓名 名字 姓氏 日本人名 中文名 隨機名字 命名 路人 角色產生 隨機 npc 村民 店員 臨時角色 人設 性格',
   'scenario-desk':
     '劇本 編輯器 主持 GM KP 送出 台詞 描寫 朗讀 discord webhook 流程圖 分頁 word pdf 匯入 cuedit',
   'book-shelf': '書櫃 書架 藏書 規則書 買過 重複 ISBN 條碼 缺集 待購 願望清單 借書 書單 圖書館',
@@ -191,12 +191,12 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   constellation: '星座 星星 星圖 夜空 占星 神話 天文',
   'cross-section': '剖面圖 大樓 列車 電車 建築 樓層 側面 房屋',
   'floor-plan': '格局圖 房間 房屋 樓層 公寓 洋館 家具 室內 地圖 平面',
-  'grid-maker': '方格 六角格 格線 棋盤 座標 hex 格子 網格',
+  'grid-maker':
+    '網格產生器 距離量尺產生器 範圍與狀態標記 方格 六角格 格線 棋盤 座標 hex 格子 網格 射程 移動力 範圍 測距 距離 格數 法術範圍 aoe 火球 半徑 扇形 狀態 中毒 倒地 buff token 圓圈 模板',
   'map-editor': '畫地圖 戰鬥地圖 平面圖 城鎮 dungeondraft 城市 村莊 地城 編輯',
   'map-fx': '地圖動畫 迷霧 移動路線 探索 開場 演出 路線動畫',
   'metro-map': '捷運 地鐵 鐵路 車站 交通圖 電車 路網',
   'point-map': '地點 節點圖 pointcrawl 城市 探索 流程圖 地城 關係',
-  'range-ruler': '射程 移動力 範圍 測距 距離 格數 法術範圍',
   'reveal-map': '戰爭迷霧 迷霧 fog of war 投影 遮罩 探索 揭開',
   'star-map': '宇宙 太空 科幻 行星 星系 銀河 traveller 航線',
   'terrain-block':
@@ -231,12 +231,11 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '下雨 下雪 櫻花 花瓣 落葉 起霧 螢火蟲 特效 粒子 前景 particle obs 流星 稜鏡 彩虹 色散 玻璃碎片 碎玻璃 金粉 鑽石塵 光斑 散景 bokeh 星芒 閃光 prism glitter パーティクル プリズム 素材 濾色 screen webm mp4 mv 剪片',
   'stain-maker': '血跡 血 血手印 彈孔 裂痕 咖啡 墨水 髒 素材 抓痕 燒焦 指紋',
   'sky-almanac': '月相 滿月 新月 日出 日落 月亮 太陽 星象 天文 農曆 幾點天黑 moon',
-  'npc-sketch': '路人 角色產生 隨機 npc 村民 店員 臨時角色 人設 名字 性格',
-  'area-marker': '法術範圍 aoe 火球 半徑 扇形 狀態 中毒 倒地 buff token 圓圈 模板 格子',
 
   /* 第十二～十四批（2026-12-23） */
   'truth-puzzle': '真話 謊話 騎士 無賴 說謊者 邏輯 推理 犯人 證詞 兇手 解謎 knights knaves',
-  'hole-letter': '格柵密碼 卡爾達諾 cardan grille 藏頭 密碼 暗號 信件 挖孔 遮罩 解謎',
+  'hole-letter':
+    '挖洞密信 疊圖密碼 格柵密碼 卡爾達諾 cardan grille 藏頭 密碼 暗號 信件 挖孔 遮罩 解謎 投影片 透明片 重疊 視覺密碼 密室',
   'potion-puzzle': '煉金術 藥水 魔藥 鍊金 混合 顏色 配方 推理 解謎 女巫 alchemy potion',
   'elevator-panel': '電梯 樓層 按鈕 異世界 都市傳說 怪談 醫院 大樓 密室 機關 4樓',
   'maze-walk': '迷宮 3d 地下城 走迷宮 dungeon maze 探索 逃脫 密室 小地圖 fps',
@@ -283,14 +282,15 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '技能 特效 招式 魔法 立體 3D 粒子 魔法陣 傳送門 火球 閃電 雷 冰 光束 雷射 斬擊 刀光 爆炸 衝擊波 煙霧 火焰 漩渦 黑洞 岩石 護盾 蓄力 發射 命中 音效 配音 遊戲 精靈圖 sprite sheet vfx effect particle spell magic skill エフェクト 技 必殺技 スキル 魔法陣 tsubunova シェーダー shader glsl',
   finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
   'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
-  'magic-wand': '魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact',
+  'magic-wand':
+    '魔杖與變身道具 變身玩具包裝 魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact 玩具 盒子 包裝 吊卡 周邊 商品 食玩 toy package 廣告 線索',
   'magic-outfit':
     '魔法少女 衣服 服裝 設定圖 三視圖 制服 裙子 配色 色票 costume outfit 換裝 委託 繪師',
   'loop-timeline': '輪迴 迴圈 時間迴圈 時間循環 重來 loop 穿越 分歧 時間軸 平行世界 懷錶 魔法少女',
-  'toy-box': '魔法少女 玩具 盒子 包裝 吊卡 周邊 商品 食玩 變身器 toy package 廣告 線索',
   'prescript-pager':
     '邊獄巴士 limbus 食指 指令 呼叫器 bb call 傳呼機 亂碼 解碼 命令 pager prescript',
-  'coin-clash': '邊獄巴士 limbus 拼點 clash 勝率 計算 硬幣 威力 理智 對決 戰鬥 san',
+  'coin-clash':
+    '硬幣拼點 戰鬥書頁 邊獄巴士 limbus 拼點 clash 勝率 計算 硬幣 威力 理智 對決 戰鬥 san 廢墟圖書館 library of ruina 骰子 卡片 斬擊 突刺 打擊 防禦 迴避 混亂',
   'anomaly-file':
     '異想體 幻想體 邊獄巴士 limbus 腦葉公司 lobotomy scp 怪物 收容 機密 塗黑 解鎖 觀察紀錄',
   'branch-map':
@@ -302,8 +302,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '選項 分支 事件 選擇 檢定 文字冒險 遊戲書 互動小說 cyoa 邊獄巴士 limbus 異想體 遭遇 選択肢 イベント',
   'work-shift':
     '腦葉公司 lobotomy 異想體 幻想體 邊獄巴士 limbus scp 收容 工作 暴走 熔毀 能源 管理 怪物 計數器',
-  'combat-page':
-    '廢墟圖書館 library of ruina 邊獄巴士 limbus 骰子 拼點 clash 卡片 戰鬥書頁 斬擊 突刺 打擊 防禦 迴避 混亂 勝率',
   'status-stacks':
     '燒傷 流血 破裂 沉淪 震顫 呼吸法 充能 中毒 dot buff debuff 層數 疊層 異常狀態 邊獄巴士 limbus 圖示 狀態異常 バフ デバフ',
   'skill-chain':
@@ -422,8 +420,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '恆星系 星系 太陽系 行星 星球 衛星 月亮 月相 太陽 恆星 黑洞 彗星 小行星 星環 軌道 宇宙 太空 天文 天空 星空 世界觀 設定 架空世界 異世界 科幻 行星儀 模擬 3D 立體 惑星 恒星系 天体 宇宙探索 太陽系シミュレーター worldbuilding planet solar system orrery space sci-fi universe sandbox',
   gamebook:
     '選擇 分支 冒險 互動小說 互動故事 結局 多重結局 單人 solo 自己玩 選項 AVG CYOA choose your own adventure gamebook ゲームブック twine ink 문자 게임북 死路 流程圖 段落',
-  'any-dice':
-    '骰子 擲骰 丟骰 骰娘 bcdice ダイス ダイスボット coc 克蘇魯 dx3 雙重十字 忍神 シノビガミ インセイン sw2.5 劍世界 emoklore 指令 判定 成功率 機率 表格 隨機表 dice roller roll 주사위',
   'pixel-planet':
     '行星 星球 恆星 太陽 月球 黑洞 星系 銀河 小行星 氣態巨行星 熔岩 宇宙 太空 科幻 像素 點陣 自轉 動圖 sprite ドット絵 惑星 planet star galaxy black hole asteroid 스프라이트 행성',
   'vocal-harmony': '和聲 合音 合唱 ハモリ 唱歌 翻唱 歌聲 混音 伴奏 音樂 影片 harmony 人聲',

@@ -30,7 +30,14 @@ export function checkData({ TOOLS, GROUPS }, data) {
   const liveById = new Map(live.map((t) => [t.id, t]));
   const errors = [];
 
-  for (const t of live) {
+  /* 合併的工具（parts）：每個部分各一筆，工具自己那一筆就是第一個部分（id 相同） */
+  const partIds = new Set(live.flatMap((t) => (t.parts ?? []).map((p) => p.id)));
+  const units = live.flatMap((t) => [
+    t,
+    ...(t.parts ?? []).filter((p) => p.id !== t.id).map((p) => ({ ...p, tool: t.name })),
+  ]);
+
+  for (const t of units) {
     const d = TOOL_DOCS[t.id];
     if (!d) {
       errors.push(`docs/tools.mjs 的 TOOL_DOCS 沒有「${t.id}」：每個已上線的工具都要有一筆（欄位見檔案開頭的說明）`);
@@ -38,7 +45,7 @@ export function checkData({ TOOLS, GROUPS }, data) {
     const insp = t.inspiration;
     if (!insp) {
       if (!d?.sources) errors.push(`「${t.id}」是原創工具（registry 沒有 inspiration）：TOOL_DOCS 要寫 sources`);
-      if (!README_INTRO.notes.some((n) => n.includes(t.name))) {
+      if (!README_INTRO.notes.some((n) => n.includes(t.name) || (t.tool && n.includes(t.tool)))) {
         errors.push(`「${t.name}」是原創工具：README_INTRO.notes 要有一條提到它`);
       }
       continue;
@@ -73,7 +80,7 @@ export function checkData({ TOOLS, GROUPS }, data) {
     if (!a.name || !a.url) errors.push(`AUTHORS 的每一位都要有 name 與 url：${JSON.stringify(a)}`);
   }
   for (const id of Object.keys(TOOL_DOCS)) {
-    if (!liveById.has(id)) errors.push(`TOOL_DOCS 的「${id}」不在 registry 或還沒上線（status 不是 live）`);
+    if (!liveById.has(id) && !partIds.has(id)) errors.push(`TOOL_DOCS 的「${id}」不在 registry 或還沒上線（status 不是 live）`);
   }
   for (const id of Object.keys(EXTERNAL_DOCS)) {
     if (liveById.has(id)) errors.push(`EXTERNAL_DOCS 的「${id}」和 registry 的工具同 id`);

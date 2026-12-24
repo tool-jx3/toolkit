@@ -47,6 +47,8 @@
 [TEXTSCENE](https://textscene.netlify.app/) 與
 [ruffle-rs](https://github.com/ruffle-rs) 與
 [たいたい竹流](https://funi.onlinesession.app/DodontoF2) 與
+[bcdice](https://github.com/bcdice) 與
+[Shiroko7](https://github.com/Shiroko7) 與
 [롤20세팅](https://trpgdata.tistory.com/35) 與
 [kozakdenys](https://github.com/kozakdenys) 與
 [sonata9x](https://github.com/sonata9x) 與
@@ -86,13 +88,11 @@
 [stabla](https://github.com/stabla) 與
 [TreeLizarde](https://github.com/TreeLizarde) 與
 [CarlosFdez](https://github.com/CarlosFdez) 與
-[Shiroko7](https://github.com/Shiroko7) 與
 [townsean](https://github.com/townsean) 與
 [cookie-rain](https://github.com/cookie-rain) 與
 [bi9dri](https://github.com/bi9dri) 與
 [pierretusseau](https://github.com/pierretusseau) 與
 [KilledByAPixel](https://github.com/KilledByAPixel) 與
-[coduri](https://github.com/coduri) 與
 [HidayetDurandurdu](https://github.com/HidayetDurandurdu) 與
 [smappaa](https://github.com/smappaa) 與
 [seanyih](https://github.com/seanyih) 與
@@ -101,6 +101,7 @@
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
+[coduri](https://github.com/coduri) 與
 [CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
@@ -150,7 +151,6 @@
 [kevintngo](https://github.com/kevintngo) 與
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [azakhary](https://github.com/azakhary) 與
-[bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
 [創作一問一答メーカー](https://o-ta.work/creative-qa/) 與
@@ -159,7 +159,7 @@
 [inkle](https://github.com/inkle) 與
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
-[それもうあった？](https://existed.tools.niwatoliver.dev/) 等人製作的網頁小工具與開源專案為靈感來源的 308 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[それもうあった？](https://existed.tools.niwatoliver.dev/) 等人製作的網頁小工具與開源專案為靈感來源的 300 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -231,13 +231,12 @@
 | [聲音頻譜謎題](https://tool-jx3.github.io/toolkit/tools/spectro-puzzle/) | 把一句話、圖案或一張圖藏進聲音，打開頻譜圖才看得到：調長度與頻率、線性或對數刻度，蓋上環境音或自己的配樂，並檢查還看不看得清楚；存成 MP3、WAV，或玩家自己打開頻譜圖的 HTML |
 | [幾何花紋產生器](https://tool-jx3.github.io/toolkit/tools/geo-bloom/) | 一鍵產生從中央的圓長出線條、圓、方形與三角形的幾何花紋，像星座圖、魔法陣或科幻介面：同一個種子畫出同一張，可以加摩斯電碼的環、把種子刻進圖裡再從圖片讀回；調數量、大小、重疊與配色，匯出 PNG 或 SVG |
 | [錄影帶畫面產生器](https://tool-jx3.github.io/toolkit/tools/vhs-frame/) | 把照片做成 VHS 錄影帶或監視器畫面：磨損、掃描線、雜訊與偏色、色調與弧面，左上的 PLAY／REC、播放時間或日期時間碼、錄影機的日期戳記與頻道、兩行字幕（可以分成好幾個場景），映像管的螢光粉遮罩與光暈、更真實的 NTSC 訊號、網路攝影機、MiniDV 或早期 CD-ROM 影片轉錄的方塊雜訊、方塊色與 datamosh、攝影機拍電視的畫面隧道（Screen Loop），可以和原圖左右比較，存成 PNG，或字幕逐字打出、有開場雪花與關機的 GIF、APNG、WebP |
-| [CoC 擲骰工具](https://tool-jx3.github.io/toolkit/tools/coc-dice/) | CoC 7 版的技能檢定（獎勵骰、懲罰骰、自動判定成功等級）與自訂算式擲骰，附擲骰紀錄；另有傷害計算：貼上 BCDice 的結果扣護甲後加總成「:HP-」指令 |
+| [擲骰與機率](https://tool-jx3.github.io/toolkit/tools/coc-dice/) | 三種擲骰放在一起，技能值與算式切過去還在。CoC 檢定與傷害：獎勵骰、懲罰骰、自動判定成功等級，貼上 BCDice 的結果扣護甲後加總成「:HP-」指令。各種系統：擲骰程式 BCDice 的 336 個規則系統，祕密擲骰、常用指令、連擲一萬次畫分布，也能做自己的表貼進 CCFOLIA。機率：精確算出骰子的機率分布，最多四個算式疊在一起比，另有 CoC 7 版的成功率與對抗檢定 |
 | [CoC 調查員角色卡](https://tool-jx3.github.io/toolkit/tools/coc-sheet/) | 在瀏覽器填好 CoC 調查員角色卡（支援 7 版與 6 版）：屬性、HP、SAN、DB、移動力與技能點數自動算，可以管理多張角色卡、裁切頭像，印成 A4 兩頁或存成 PDF、PNG，也能複製成 CCFOLIA 角色 |
 | [CoC NPC 產生器](https://tool-jx3.github.io/toolkit/tools/coc-npc/) | 一次管理多個 CoC 7 版／6 版的 NPC：擲屬性、自動算衍生值、加技能與攻擊指令、隨機取名，輸出可以直接貼進 CCFOLIA 的角色 JSON 與聊天面板 |
-| [NPC 名字產生器](https://tool-jx3.github.io/toolkit/tools/npc-names/) | 臨時要幫 NPC 取名時一鍵產生一批：日本（現代、昭和、大正～昭和初期，附假名與羅馬拼音）、台灣、1920 年代的美國依實際的人數抽；另有弄墨 Inknomu 的考據語料（日本、台灣、韓國、英國、美國、俄羅斯、北歐、奇幻共 29 個年代與種族，每個姓與名附涵義；依人數抽到的姓或名若語料裡也有，同樣附上涵義），可以只要名或只要姓、在語料裡查名字；同一批不重複，點一下就複製 |
+| [NPC 名字與速寫](https://tool-jx3.github.io/toolkit/tools/npc-names/) | 臨時要幫 NPC 取名時一鍵產生一批：日本、台灣、1920 年代的美國依實際的人數抽，另有弄墨 Inknomu 的考據語料（日本、台灣、韓國、英國、美國、俄羅斯、北歐、奇幻共 29 個年代與種族，每個姓與名附涵義），可以在語料裡查名字，點一下就複製。喜歡的名字可以接著做成整個人：長相、口氣、習慣、想要什麼、瞞著什麼、第一句話，喜歡的欄位留著重抽其他的，做成卡片圖或 CCFOLIA 棋子 |
 | [CoC 房規表產生器](https://tool-jx3.github.io/toolkit/tools/house-rules/) | 把 CoC 6 版／7 版團的房規整理成一張表：從常見的規則勾選、調整數值、寫注記，匯出 PNG、純文字或 Markdown |
-| [網格產生器](https://tool-jx3.github.io/toolkit/tools/grid-maker/) | 產生透明背景的方格或六角格 PNG：格數、大小、線條與發光，可以加上 1-1、A1、流水號等座標；六角格能網格化成 CCFOLIA 對得齊的尺寸 |
-| [距離量尺產生器](https://tool-jx3.github.io/toolkit/tools/range-ruler/) | 以中心格為起點，把每一格的距離寫在格子上、依距離上色，做成可以疊在地圖上的方格或六角格量尺 PNG |
+| [格線、量尺與範圍](https://tool-jx3.github.io/toolkit/tools/grid-maker/) | 疊在地圖上的三種透明圖，格子大小設一次就好。網格：方格或六角格，可以加 1-1、A1、流水號等座標，六角格能做成 CCFOLIA 對得齊的尺寸。距離量尺：把每一格離中心多遠寫在格子上、依距離上色。範圍與狀態標記：圓形、扇形、直線等法術範圍照格子對齊，七種效果，另有中毒、倒地等 20 個狀態標記，可以印成 A4 剪下來用 |
 | [地圖編輯器](https://tool-jx3.github.io/toolkit/tools/map-editor/) | 在方格或六角格上畫戰鬥地圖與平面圖：地面、牆壁、房間、家具與地圖符號、格子填色、手繪與文字，可以群組與布林運算；也能依種子隨機產生村鎮（建築的室內擺好家具）與城市平面圖再接著改；現成的戰鬥地圖圖片可以對齊格線，自動產生 VTT 用的牆、門、窗與光源；地圖自動存在瀏覽器，選範圍匯出 PNG、JPEG、SVG 或 .dd2vtt |
 | [室內平面圖產生器](https://tool-jx3.github.io/toolkit/tools/floor-plan/) | 探索場景用的室內平面圖：從住宅、洋館、飯店、醫院、廢墟等範本開始擺房間（牆自動產生）、門窗與家具（可以一鍵套用書房、臥室等內裝），圓形、八角形、船體等曲線的房間與船的甲板，夜裡只有燭台與窗邊亮著的光源，所有樓層疊起來的立體樓層圖與樓層總覽、PL 看不到的祕密樓層，把房間藏成「？？？」再沿著移動路線一步步公開的演出（影片、逐步公開 ZIP），事件前與事件後兩個狀態（血跡只在事件後、家具倒下、窗戶破掉、停電），和室的榻榻米與暖桌、屏風、石燈籠等和風素材，GM 用、PL 用與揭露用分開匯出 PNG |
 | [世界地圖產生器](https://tool-jx3.github.io/toolkit/tools/world-map/) | 畫跑團用的奇幻世界地圖：陸地、森林、山脈、沙漠、雪原、濕地，圈出國家、畫川與街道、航路與城牆，擺上王都、港口、遺跡等 32 種素材、自己的圖與地名，有羊皮紙、墨線、藏寶圖、藍曬圖、水墨等九種畫風，也能一鍵自動產生整個世界；算得出街道與航路要走幾天，GM 專用的據點與路線不會出現在公開用的 PNG，還能直接送到地圖演出產生器 |
@@ -322,13 +321,11 @@
 | [進度鐘](https://tool-jx3.github.io/toolkit/tools/progress-clock/) | 看得見的倒數：圓鐘、進度條、點數三種，2～24 格，點一下填一格；另開玩家視窗同步顯示（主持人專用的不會出現），或把每一格存成一組圖貼進 CCFOLIA |
 | [招團貼產生器](https://tool-jx3.github.io/toolkit/tools/recruit-post/) | 把招募資訊排成一張圖：劇本、系統、名額、時間、平台、注意事項與聯絡方式，五種風格、三種尺寸，可以放主視覺；同時產生貼到 Discord、X 的文字 |
 | [跑團海報](https://tool-jx3.github.io/toolkit/tools/session-poster/) | 把劇本名、時間、規則排成一張有設計感的海報：27 種整套風格（包浩斯、像素、孟菲斯、普普漫畫、維多利亞、裝飾藝術、新藝術、青花、塔羅牌、哥德、蒸汽龐克、極光、賽博龐克、蒸氣波、孔版印刷、龐克撕字、廟口吉祥…），每種有自己的排版、字型、圖案、質感與三組配色；放進去的圖自動變成那種風格的樣子（網點、像素、點描、版畫線條），一次出海報、貼文、限時動態三種尺寸 |
-| [骰子機率](https://tool-jx3.github.io/toolkit/tools/dice-odds/) | 精確算出骰子的機率分布（不是模擬）：加減乘、取高取低、爆骰、骰池數成功，最多四個算式疊在一起比，看達標機率、平均與百分位；另有 CoC 7 版獎勵骰、懲罰骰與對抗檢定的成功率 |
 | [賓果卡產生器](https://tool-jx3.github.io/toolkit/tools/bingo-card/) | 跑團用的賓果卡：四組內建題庫（CoC、奇幻、主持人、年末回顧）或自己的題目，3 × 3～5 × 5、中間免費格，一次最多 60 張不重複的卡；印成 PDF、PNG，或玩家自己點的 HTML |
 | [紙立牌](https://tool-jx3.github.io/toolkit/tools/paper-mini/) | 把立繪印成剪下來、摺一摺就站得住的紙棋子：高度照公釐、一次好幾份並編號，背面可以鏡像、剪影或另一張圖；三種底座，自動排進 A4／A3／Letter 的 PDF，附校正用的尺 |
 | [日誌擲骰統計](https://tool-jx3.github.io/toolkit/tools/log-stats/) | 讀 CCFOLIA 的聊天日誌（或貼上文字），統計每個人的擲骰次數、成功率、大成功與大失敗、平均骰值與骰運，列出可以做成長檢定的技能；匯出戰績圖與 CSV，檔案不會上傳 |
 | [開鎖小遊戲](https://tool-jx3.github.io/toolkit/tools/lockpick/) | 玩家在瀏覽器裡真的動手開的鎖：挑一支鎖針、轉到對的角度插進缺口，一圈一圈往裡開；五種難度、限時、能錯幾次，可以先選 CoC 的檢定結果來決定難度；每一把都解得開，附解答圖 |
 | [立體視謎圖](https://tool-jx3.github.io/toolkit/tools/stereogram/) | 把一句話、圖案或自己的圖藏進立體視圖案（3D 立體圖），放鬆眼睛才會浮出來：平行視與鬥雞眼兩種看法、四種花紋、可以調浮起來多少，附對眼睛用的點與解答圖 |
-| [疊圖密碼](https://tool-jx3.github.io/toolkit/tools/overlay-cipher/) | 兩張或三張看起來都是雜點的紙，疊在一起才浮出字或圖案，少一張就什麼都看不出來：每張分給不同的玩家，可以印在投影片上、在 CCFOLIA 疊面板，或用拖著紙對齊的 HTML 玩 |
 | [手電筒線索](https://tool-jx3.github.io/toolkit/tools/light-reveal/) | 一片漆黑的房間，玩家用手電筒、紫外線燈或蠟燭照到哪裡才看得到哪裡：把字、腳印、圖案藏在牆上，照到了就跳出說明，全部找到有最後一段話；三種場景或自己的圖，匯出玩家的 HTML |
 | [電話謎題](https://tool-jx3.github.io/toolkit/tools/phone-puzzle/) | 一支真的能撥的電話：轉盤、按鍵、公共電話三種，撥對號碼會接通、忙線、沒人接或聽到傳真聲，接通後還能做語音選單；附一頁混著湊數人家的電話簿與主持人的號碼表，匯出離線的 HTML |
 | [管線機關](https://tool-jx3.github.io/toolkit/tools/pipe-puzzle/) | 點一下轉 90 度的接管線謎題：水管、電路、魔力三種樣子，把源頭接到每個終點就解開；格數、終點數、固定的格子、限時都能調，自動出題而且一定有解；匯出玩家的 HTML、題目與解答圖 |
@@ -360,10 +357,8 @@
 | [天氣與彩光粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | 雨、雷雨、雪、花瓣、落葉、火星、螢火蟲、霧、光塵、泡泡、彩紙、流星 12 種天氣，加上稜鏡碎光、玻璃碎片、鑽石塵、金粉、光斑、星芒、光花瓣 7 種邊緣有彩虹色散的彩光，都是透明、沒有接縫的循環動畫；調多寡、快慢、方向、色散、景深與顏色，也能疊在自己的圖上，匯出 WebP、APNG、GIF、透明的 WebM 或剪影片用的黑底 MP4 |
 | [污漬與破損](https://tool-jx3.github.io/toolkit/tools/stain-maker/) | 血濺、手印、鞋印、咖啡漬、墨漬、燒焦、彈孔、裂痕、爪痕等 12 種透明素材，按一下換一個形狀、一次存六種變化；也能直接蓋在自己的圖上，拖到位置、調大小，讓線索看起來出過事 |
 | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | 查某年某月某日某個城市的日出、日落、天黑、月出月落、月相，以及幾點時月亮在哪個方向，寫劇本不會讓滿月出現在新月那天：1850 到 2099 年、內建各地城市或自訂座標，跳到下一個滿月，畫成當晚的天空或整個月的月相圖 |
-| [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | 臨時需要一個路人時按一下：名字、長相、口氣、習慣、想要什麼、瞞著什麼、第一句話，四個年代；喜歡的欄位留著重抽其他的，做成卡片圖或直接複製成 CCFOLIA 棋子 |
-| [範圍與狀態標記](https://tool-jx3.github.io/toolkit/tools/area-marker/) | 圓形、扇形、直線、方形、環形的法術範圍，照格子對齊的透明圖，自動標出算到哪些格子；火焰、冰霜、毒霧等七種效果；還有中毒、倒地等 20 個狀態標記，可以改名換圖案，一張一張存或印成 A4 剪下來用 |
 | [誰在說謊](https://tool-jx3.github.io/toolkit/tools/truth-puzzle/) | 自動出「誰在說謊」的推理題：每個人說一句話，找出誰是騙子，或在有幾個人說謊的情況下找出是誰做的，保證只推得出一個答案；做成口供、酒館、深色三種證詞圖，附解答，也能匯出玩家作答的網頁（原始碼裡找不到答案） |
-| [挖洞密信](https://tool-jx3.github.io/toolkit/tools/hole-letter/) | 把一句話藏進一封看起來很普通的信，再做一張挖了洞的紙板，疊上去只剩要說的話（卡爾達諾格）：自己寫信或自動排一片亂字，印成一樣大的 PDF 真的剪下來疊，或匯出讓玩家拖著紙板去對的網頁；直書橫書、三種紙板 |
+| [疊起來才看得到](https://tool-jx3.github.io/toolkit/tools/hole-letter/) | 兩種疊起來才看得到的密信。挖洞的紙板：一封看起來很普通的信，疊上挖了洞的紙板只剩要說的話，可以自己寫信或自動排一片亂字。疊起來的透明片：兩張或三張看起來都是雜點的紙，疊在一起才浮出字或圖案，少一張就什麼都看不出來。都能印出來剪，或匯出讓玩家拖著對的網頁 |
 | [調藥推理](https://tool-jx3.github.io/toolkit/tools/potion-puzzle/) | 前人留下幾次失敗的調配紀錄，每次寫著幾樣完全對、幾樣順序不對，推出唯一的配方；煉金、實驗室、調酒三種樣子，材料名稱自己取，匯出玩家的網頁可以真的把材料放進去調 |
 | [電梯面板](https://tool-jx3.github.io/toolkit/tools/elevator-panel/) | 做一座電梯的按鈕面板與樓層介紹牌：不鏽鋼、黃銅、老公寓三種，樓層、文字、亮燈自己定，少一層就是不存在的樓層；匯出玩家的網頁可以真的按，門會開、每層看得到不同的景象，照順序按就會到隱藏的樓層（原始碼裡找不到） |
 | [第一人稱迷宮](https://tool-jx3.github.io/toolkit/tools/maze-walk/) | 玩家用第一人稱在迷宮裡走的網頁：地下城、樹籬、醫院走廊、太空船四種場景，沿路撿紙條、找鑰匙開門，可以限時；自動產生、每一格都走得到，附主持人的地圖（路線、紙條、鑰匙）與空白地圖 |
@@ -402,19 +397,17 @@
 | [作畫特效](https://tool-jx3.github.io/toolkit/tools/sakuga-fx/) | 像手繪動畫（作畫）的透明特效，每一格都用計算畫出來：爆炸、火焰、水花、閃電、閃光、斬擊、煙、集氣、火柱、光束、龍捲風、地裂、煙火、結冰、帶電、飛濺、奔跑煙塵、集中線、閃亮、魔法陣 20 種，每種 3～5 套固定的演法，或自己組合從哪裡出來 × 怎麼動 × 怎麼結束；抽 8 個候選慢慢挑，最多疊 6 層、12 段現成的演出；6 種場面轉換與 6 種手繪火焰轉場會告訴你第幾格全部蓋住；16 組配色、只用兩色、衝擊格，匯出 WebP、APNG、GIF、連番 PNG 與精靈圖 |
 | [立體技能特效](https://tool-jx3.github.io/toolkit/tools/skill-fx/) | 立體的技能特效，從哪個角度看都可以：6 份精選、10 招技能、88 種組合、256 個零件，直接用或一個一個疊起來（最多 24 層）。23 種動作（漩渦、爆開、閃電、光束、刀光、光紋、衝擊波、黑洞、火球、煙霧與火焰、冰柱、岩石、碎塊…）、94 種光紋，也能貼自己的圖或自己寫算式；一層接一層、沿路線飛、被風吹、碰到地板彈起來。聲音照每一層的動作自動配好，3 種風格、8 種配法。招式可以試放：按住蓄力、拖曳瞄準、放開發射，看命中、被擋下、打在地上。匯出 WebP、APNG、GIF、連番 PNG、精靈圖、透明 WebM、MP4 與聲音檔 |
 | [契約吉祥物](https://tool-jx3.github.io/toolkit/tools/mascot-maker/) | 說要和你簽契約的吉祥物：四種身體、八種耳朵、尾巴、翅膀、花紋、飾品、帽子與毛色自由搭配，九種表情與表情表一次打包，台詞自動加上語尾，複製成帶差分的 CCFOLIA 棋子 |
-| [魔杖與變身道具](https://tool-jx3.github.io/toolkit/tools/magic-wand/) | 魔法少女的變身道具：魔杖、粉餅盒、胸針、手鏡、懷錶五種，換外框、象徵、翅膀、皇冠、蝴蝶結與配色，平常與發動兩種樣子；透明圖可以當棋子，也能做成寫著口令與用法的設定卡，或同一套配色做五種 |
+| [變身道具與玩具包裝](https://tool-jx3.github.io/toolkit/tools/magic-wand/) | 魔法少女的變身道具與它的玩具盒。道具：魔杖、粉餅盒、胸針、手鏡、懷錶五種，換外框、象徵、翅膀與配色，平常與發動兩種樣子，透明圖可以當棋子，也能做成設定卡。玩具包裝：同一件道具直接裝進開窗的盒子或吊卡，寫品名、宣傳字與價格貼紙，還能只剩空的底座，當成道具被拿走的線索 |
 | [魔法少女服裝](https://tool-jx3.github.io/toolkit/tools/magic-outfit/) | 魔法少女的服裝設定圖：五種領子、五種袖子、四種上身、五種下身、鞋襪、手套、背飾與頭飾，正面背面並排，附色票、款式與備註；一鍵隨機、隊伍五色的配色圖，附給繪師的文字 |
 | [輪迴時間線](https://tool-jx3.github.io/toolkit/tools/loop-timeline/) | 給會重來好幾次的劇本：每一輪從哪裡開始、走到哪裡、在哪裡和上一輪岔開、怎麼結束、誰還記得，畫成時間線或一輪一圈的懷錶；秘密的事件在玩家版寫成？？？，主持人與玩家兩個版本一起匯出，附文字版 |
-| [變身玩具包裝](https://tool-jx3.github.io/toolkit/tools/toy-box/) | 把變身道具裝進玩具盒：開窗的盒子或吊卡，裡面放內建的道具或自己的圖，寫品名、宣傳字、年齡標示與價格貼紙；背面有玩法與注意事項，還能只剩空的底座，當成道具被拿走的線索 |
 | [指令呼叫器](https://tool-jx3.github.io/toolkit/tools/prescript-pager/) | 一台會收到指令的呼叫器：嗶一聲，螢幕上的亂碼一個字一個字變成指令，玩家照做後按「完成」或「違背」，記下各幾次；四種機身、四種亂碼、可以限時，想不到寫什麼就抽一則。存成動畫（GIF／WebP／APNG）放進 CCFOLIA，或匯出玩家真的能按的 HTML |
-| [硬幣拼點](https://tool-jx3.github.io/toolkit/tools/coin-clash/) | 兩邊用硬幣拼點：填基礎威力、硬幣威力（加、減、乘）、數量與理智，算出精確的勝率、剩幾枚硬幣與平均傷害；硬幣一枚一枚翻、輸的那枚碎掉的動畫可以存成 GIF，也能把每一回合寫成文字貼進聊天。技能可以直接從技能卡產生器帶過來 |
+| [拼點對決](https://tool-jx3.github.io/toolkit/tools/coin-clash/) | 兩種拼點規則，名字、立繪與顏色設一次。硬幣拼點：填基礎威力、硬幣威力、數量與理智，算出精確的勝率、剩幾枚硬幣與平均傷害，硬幣一枚一枚翻的動畫可以存成 GIF，技能可以從技能卡產生器帶過來。戰鬥書頁：一張書頁最多 5 顆骰子，兩張一顆對一顆，算出誰打出的傷害多、平均傷害與震退，再播一段逐骰拼點的動畫 |
 | [收容檔案](https://tool-jx3.github.io/toolkit/tools/anomaly-file/) | 收容機構的怪物檔案：編號、五級危險程度、外觀、處置方式與觀察紀錄，每一段設第幾階才看得到，還沒解開的塗黑；玩家調查到了就輸入密碼解開下一階（內容真的加密，看原始碼也看不到），也能一階一張圖發下去 |
 | [分岔路線圖](https://tool-jx3.github.io/toolkit/tools/branch-map/) | 自動長出一層一層分岔的節點圖：戰鬥、強敵、事件、商店、休息、寶物、頭目的比例自己調，每一種都能放自己的清單；玩家選路往前走，走到了才知道前面是什麼，走過的路會留下。匯出玩家看的圖、主持人的完整圖、給玩家點的 HTML 與文字清單 |
 | [LimbusTRPG 角色卡](https://tool-jx3.github.io/toolkit/tools/limbus-sheet/) | LimbusTRPG（同人規則）的角色卡：人格、HP、SAN、速度、三種抗性、精神、被動、戰術 0～4、五個等級的 E.G.O、物品；一鍵複製成 CCFOLIA 棋子（HP／SAN 是狀態，速度和威力骰自動變成聊天面板的指令），也能存成角色卡圖片。規則與角色資料要自己照規則書填 |
 | [抽取演出](https://tool-jx3.github.io/toolkit/tools/gacha-pull/) | 把道具、怪物、角色放進抽取池，分成四級，單抽或十連做成一張一張翻開的動畫（鐵門、隧道、流星三種開場）；機率、比重與兩道保底自己調，算得出抽到想要的那一個平均要幾抽。匯出動畫、結果圖、機率表、文字紀錄，與玩家自己抽的 HTML（可以限制次數） |
 | [抉擇事件](https://tool-jx3.github.io/toolkit/tools/event-choice/) | 一個場面有圖、文字和最多 5 個選項，選項可以先做檢定（丟硬幣、擲骰、百分比），成功與失敗各有結果，再接到別的場面，做成好幾段的事件；寫上每個人的能力，就能選派誰去、看到成功率。匯出玩家看的圖、主持人的總表、文字稿，與玩家自己選、自己丟的 HTML |
 | [收容作業](https://tool-jx3.github.io/toolkit/tools/work-shift/) | 對收容中的怪物選四種作業之一，一格一格判定成功與失敗，失敗會受傷，成功的格數決定良好、普通或惡劣，計數器降到 0 就暴走；成功率、傷害、計數器都能改，附精確的機率表。匯出作業的動畫、結果圖、紀錄，與玩家自己值班的 HTML |
-| [戰鬥書頁](https://tool-jx3.github.io/toolkit/tools/combat-page/) | 一張書頁最多 5 顆骰子，每顆有種類（斬擊、突刺、打擊、防禦、迴避）與點數範圍，做成卡片圖；兩張對打時一顆對一顆，精確算出誰打出的傷害多、平均傷害與震退、每一顆對每一顆的勝率，再播一段逐骰拼點的動畫。匯出兩張卡、勝負表、動畫、文字紀錄 |
 | [狀態層數](https://tool-jx3.github.io/toolkit/tools/status-stacks/) | 有「強度」和「次數」兩個數字的狀態（燒傷、流血、破裂…八種，可以全部換掉）：設定什麼時候發作、扣體力或理智、發作之後怎麼減少，帶團時按出手、被打中、回合結束就自動結算並寫紀錄。匯出場上的總表、狀態一覽，與每種狀態的透明圖示 |
 | [技能鏈](https://tool-jx3.github.io/toolkit/tools/skill-chain/) | 每個隊員三招，照張數放進自己的牌堆，每回合兩招選一招或防守；全隊照順序排成一串，自動算出同屬性的共鳴與連續共鳴，也能自動排出最長的。出過的招變成資源，夠了就能放大招。直接點圖上的技能就能選，匯出這回合與資源的圖、文字 |
 | [滑鼠游標產生器](https://tool-jx3.github.io/toolkit/tools/cursor-maker/) | 像素小人的整套滑鼠游標：28 個範例角色，髮型、帽子、獸耳、衣服等 140 多種零件、8 種顏色都能換，也可以放自己的圖自動變成像素；17 個游標各自換道具（74 種）、表情、姿勢與旁邊的小符號，10 種「一整組的安排」一次換好；箭頭 16 種、手指、忙碌圖示、縮放箭頭與質感另外選。可以在網頁上試用，匯出 Windows 的 `.ani`／`.cur`（附 `install.inf`）、網頁用的 CSS、Linux 游標主題、PNG，與排成一張的展示圖 |
@@ -467,7 +460,6 @@
 | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | 布料皺褶參考：把衣服穿到立體人偶身上，用真的布料模擬算出皺褶，給畫衣服時參考，也能當畫圖 AI 的參考圖。30 件衣服（襯衫、帽 T、百褶裙、長禮服、大衣、斗篷、和服、袴…）、16 組整套、9 種布料，鬆緊、長短、顏色都能改；沿用人物姿勢參考的 245 個姿勢，椅子、王座也坐得下去。可以直接用手拉布、釘住，加風，轉圈、走路、跑、跳，停在喜歡的那一刻。另有七種基本褶子（管狀、垂墜、之字、螺旋、半鎖、落、靜止）與桌巾、窗簾、旗子等 8 種練習。六種看法：立體、明暗分階、線稿、法線圖、深度圖、拉扯圖；存成多角度的圖、動圖與影片、GLB、給 AI 的提示詞 |
 | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | 立體捏角色：在瀏覽器裡做一個動漫風的立體角色，手機也能用。25 個現成角色、10 種體型，隨機一鍵換長相、髮型、衣服或配色；眼型、瞳孔、睫毛、眉毛、異色瞳，25 種表情還能細調；瀏海、鬢髮、後髮、綁髮分開挑，也可以直接在畫面上一縷一縷梳、撫平、捏成束、弄蓬、剪、染、加、拔，還有九種鬍子；上衣、下身、外套、襪子、鞋子、手套、領口、腰間八個部位，16 種花紋，另有帽子、眼鏡、獸耳、角、光環、翅膀、尾巴等配件；沿用人物姿勢參考的姿勢，也能拖圓點自己擺，手上可以拿武器和道具。存透明 PNG、位置都一樣的整組表情差分（ZIP）、呼吸眨眼或轉圈的動圖（WebP、GIF、APNG、MP4）、GLB，以及有骨架、手指、表情、會搖的頭髮與裙子的 VRM 1.0 |
 | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | 一段一段寫有分支的故事：選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路、走不到的段落與還沒接的選項，地圖上點一格就能改，也能整本用純文字寫。匯出傳給別人就能玩的 HTML（會記得看過的結局）、段落號碼打散的 A5 書（PDF），或 ink 的寫法 |
-| [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | 日本線上跑團通用的擲骰程式 BCDice 的 336 個規則系統：打 `CC<=50`、`2D6+3>=9` 這類指令就算出骰面、成功等級與各系統的表；祕密擲骰、一次擲好幾次、常用指令、擲骰紀錄，連擲一萬次畫出成功率與分布，也能做自己的表貼進 CCFOLIA |
 | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | 同一個編號永遠是同一顆的像素星球：地球型、乾燥、冰、熔岩、海洋群島、沒有大氣、氣態巨星、有環的、恆星、小行星、星系、黑洞共 12 種，大小、顏色、雲量、光的方向、傾斜都能調，一直自轉也沒有接縫。匯出動圖、一格一格的圖、PNG 與隨機寫好的行星資料卡 |
 | [歌聲和聲產生器](https://tool-jx3.github.io/toolkit/tools/vocal-harmony/) | 放一段清唱（音檔、影片，或直接用麥克風錄），自動找出旋律、調與和弦，用同一個人的聲音配上一部高的、一部低的和聲；哪一段加和聲、加多厚、每個音唱什麼都能改，有音色、殘響與回聲的效果，可以加伴奏；存成 MP3、WAV（也可以只存其中一部），或有畫面的 MP4，八種樣子、22 種配色 |
 | [走馬燈影片](https://tool-jx3.github.io/toolkit/tools/memory-reel/) | 把照片與幾句話做成瀕死前跑過眼前的走馬燈：每一張慢慢推近、淡入淡出，配上字幕、開頭與結尾的字、飄過去的彈幕、舊底片的顆粒與漏光；配樂用內建的或自己的音檔，存成有聲音的 MP4 或沒有聲音的動圖 |
@@ -569,11 +561,10 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `acrylic-goods` | [壓克力周邊工房](https://tool-jx3.github.io/toolkit/tools/acrylic-goods/) | [sotsotssi/acrylic-goods](https://github.com/sotsotssi/acrylic-goods) |
 | `music-frame` | [音樂播放畫面產生器](https://tool-jx3.github.io/toolkit/tools/music-frame/) | [zZnaptime／MVmaker](https://github.com/zZnaptime)（原作的 repo 2026-11 起不公開） |
 | `bg-remover` | [立繪去背工具](https://tool-jx3.github.io/toolkit/tools/bg-remover/) | [SkyTNT/anime-segmentation](https://github.com/SkyTNT/anime-segmentation) |
-| `coc-dice` | [CoC 擲骰工具](https://tool-jx3.github.io/toolkit/tools/coc-dice/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io) |
+| `coc-dice` | [擲骰與機率](https://tool-jx3.github.io/toolkit/tools/coc-dice/) | CoC 檢定與傷害：[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)；各種系統：[bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)；機率：[Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop) |
 | `coc-npc` | [CoC NPC 產生器](https://tool-jx3.github.io/toolkit/tools/coc-npc/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（參照式聊天面板） |
-| `npc-names` | [NPC 名字產生器](https://tool-jx3.github.io/toolkit/tools/npc-names/) | 本站原創（名字資料：willnet/gimei、japanese-personal-name-dataset、內政部姓名統計、美國社會安全局與人口普查；考據語料：[弄墨 Inknomu《角色姓名產生器》](https://inknomu.com/namegen/)〔CC BY 4.0〕） |
-| `grid-maker` | [網格產生器](https://tool-jx3.github.io/toolkit/tools/grid-maker/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io) |
-| `range-ruler` | [距離量尺產生器](https://tool-jx3.github.io/toolkit/tools/range-ruler/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io) |
+| `npc-names` | [NPC 名字與速寫](https://tool-jx3.github.io/toolkit/tools/npc-names/) | 只要名字：本站原創（名字資料：willnet/gimei、japanese-personal-name-dataset、內政部姓名統計、美國社會安全局與人口普查；考據語料：[弄墨 Inknomu《角色姓名產生器》](https://inknomu.com/namegen/)〔CC BY 4.0〕）；整個人：（本站原創） |
+| `grid-maker` | [格線、量尺與範圍](https://tool-jx3.github.io/toolkit/tools/grid-maker/) | 網格、距離量尺：[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)；範圍與狀態標記：（本站原創） |
 | `anime-rig` | [2.5D 動態立繪](https://tool-jx3.github.io/toolkit/tools/anime-rig/) | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)、[shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（手臂與表情圖層） |
 | `coc-sheet` | [CoC 調查員角色卡](https://tool-jx3.github.io/toolkit/tools/coc-sheet/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（參照式聊天面板）、[curryudondon/trpg-palette-format](https://github.com/curryudondon/trpg-palette-format)、[Ndo-trpg/CoC6-](https://github.com/Ndo-trpg/CoC6-)（整形聊天面板） |
 | `map-editor` | [地圖編輯器](https://tool-jx3.github.io/toolkit/tools/map-editor/) | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io) |
@@ -672,13 +663,11 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `progress-clock` | [進度鐘](https://tool-jx3.github.io/toolkit/tools/progress-clock/) | [CarlosFdez/global-progress-clocks](https://github.com/CarlosFdez/global-progress-clocks) |
 | `recruit-post` | [招團貼產生器](https://tool-jx3.github.io/toolkit/tools/recruit-post/) | （本站原創） |
 | `session-poster` | [跑團海報](https://tool-jx3.github.io/toolkit/tools/session-poster/) | [PhotoshopVIP／グラフィックデザイン 53 スタイル早見表](https://x.com/photoshopvip/status/2135716357631299755)（只參考有哪些風格） |
-| `dice-odds` | [骰子機率](https://tool-jx3.github.io/toolkit/tools/dice-odds/) | [Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop) |
 | `bingo-card` | [賓果卡產生器](https://tool-jx3.github.io/toolkit/tools/bingo-card/) | [townsean/bingo-card-generator](https://github.com/townsean/bingo-card-generator) |
 | `paper-mini` | [紙立牌](https://tool-jx3.github.io/toolkit/tools/paper-mini/) | [cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool) |
 | `log-stats` | [日誌擲骰統計](https://tool-jx3.github.io/toolkit/tools/log-stats/) | [bi9dri/coc-growing-checker](https://github.com/bi9dri/coc-growing-checker) |
 | `lockpick` | [開鎖小遊戲](https://tool-jx3.github.io/toolkit/tools/lockpick/) | [pierretusseau/lockpick-minigame](https://github.com/pierretusseau/lockpick-minigame) |
 | `stereogram` | [立體視謎圖](https://tool-jx3.github.io/toolkit/tools/stereogram/) | [KilledByAPixel/stereogram](https://github.com/KilledByAPixel/stereogram) |
-| `overlay-cipher` | [疊圖密碼](https://tool-jx3.github.io/toolkit/tools/overlay-cipher/) | [coduri/VisualCrypto](https://github.com/coduri/VisualCrypto) |
 | `light-reveal` | [手電筒線索](https://tool-jx3.github.io/toolkit/tools/light-reveal/) | （本站原創） |
 | `phone-puzzle` | [電話謎題](https://tool-jx3.github.io/toolkit/tools/phone-puzzle/) | （本站原創） |
 | `pipe-puzzle` | [管線機關](https://tool-jx3.github.io/toolkit/tools/pipe-puzzle/) | [HidayetDurandurdu/the-water-lines-of-farawayland](https://github.com/HidayetDurandurdu/the-water-lines-of-farawayland) |
@@ -710,10 +699,8 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `weather-overlay` | [天氣與彩光粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | （本站原創） |
 | `stain-maker` | [污漬與破損](https://tool-jx3.github.io/toolkit/tools/stain-maker/) | （本站原創） |
 | `sky-almanac` | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | [mourner/suncalc](https://github.com/mourner/suncalc) |
-| `npc-sketch` | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | （本站原創） |
-| `area-marker` | [範圍與狀態標記](https://tool-jx3.github.io/toolkit/tools/area-marker/) | （本站原創） |
 | `truth-puzzle` | [誰在說謊](https://tool-jx3.github.io/toolkit/tools/truth-puzzle/) | （本站原創） |
-| `hole-letter` | [挖洞密信](https://tool-jx3.github.io/toolkit/tools/hole-letter/) | （本站原創） |
+| `hole-letter` | [疊起來才看得到](https://tool-jx3.github.io/toolkit/tools/hole-letter/) | 挖洞的紙板：（本站原創）；疊起來的透明片：[coduri/VisualCrypto](https://github.com/coduri/VisualCrypto) |
 | `potion-puzzle` | [調藥推理](https://tool-jx3.github.io/toolkit/tools/potion-puzzle/) | （本站原創） |
 | `elevator-panel` | [電梯面板](https://tool-jx3.github.io/toolkit/tools/elevator-panel/) | （本站原創） |
 | `maze-walk` | [第一人稱迷宮](https://tool-jx3.github.io/toolkit/tools/maze-walk/) | （本站原創） |
@@ -752,19 +739,17 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `sakuga-fx` | [作畫特效](https://tool-jx3.github.io/toolkit/tools/sakuga-fx/) | [852wa／koukaniFX](https://github.com/852wa/koukaniFX) |
 | `skill-fx` | [立體技能特效](https://tool-jx3.github.io/toolkit/tools/skill-fx/) | [HarukiExplorer/tsubunova](https://github.com/HarukiExplorer/tsubunova) |
 | `mascot-maker` | [契約吉祥物](https://tool-jx3.github.io/toolkit/tools/mascot-maker/) | （本站原創） |
-| `magic-wand` | [魔杖與變身道具](https://tool-jx3.github.io/toolkit/tools/magic-wand/) | （本站原創） |
+| `magic-wand` | [變身道具與玩具包裝](https://tool-jx3.github.io/toolkit/tools/magic-wand/) | （本站原創） |
 | `magic-outfit` | [魔法少女服裝](https://tool-jx3.github.io/toolkit/tools/magic-outfit/) | （本站原創） |
 | `loop-timeline` | [輪迴時間線](https://tool-jx3.github.io/toolkit/tools/loop-timeline/) | （本站原創） |
-| `toy-box` | [變身玩具包裝](https://tool-jx3.github.io/toolkit/tools/toy-box/) | （本站原創） |
 | `prescript-pager` | [指令呼叫器](https://tool-jx3.github.io/toolkit/tools/prescript-pager/) | [Kritzkingvoid/Prescripts](https://github.com/Kritzkingvoid/Prescripts) |
-| `coin-clash` | [硬幣拼點](https://tool-jx3.github.io/toolkit/tools/coin-clash/) | [SyxP/LimComClashCalc](https://github.com/SyxP/LimComClashCalc) |
+| `coin-clash` | [拼點對決](https://tool-jx3.github.io/toolkit/tools/coin-clash/) | 硬幣拼點：[SyxP/LimComClashCalc](https://github.com/SyxP/LimComClashCalc)；戰鬥書頁：（本站原創） |
 | `anomaly-file` | [收容檔案](https://tool-jx3.github.io/toolkit/tools/anomaly-file/) | （本站原創） |
 | `branch-map` | [分岔路線圖](https://tool-jx3.github.io/toolkit/tools/branch-map/) | （本站原創） |
 | `limbus-sheet` | [LimbusTRPG 角色卡](https://tool-jx3.github.io/toolkit/tools/limbus-sheet/) | [RoRoCrate/Limbus-TRPG-Sheet](https://github.com/RoRoCrate/Limbus-TRPG-Sheet) |
 | `gacha-pull` | [抽取演出](https://tool-jx3.github.io/toolkit/tools/gacha-pull/) | [Jongmin-Lee-DEV/limbus-pity-calculator](https://github.com/Jongmin-Lee-DEV/limbus-pity-calculator) |
 | `event-choice` | [抉擇事件](https://tool-jx3.github.io/toolkit/tools/event-choice/) | （本站原創） |
 | `work-shift` | [收容作業](https://tool-jx3.github.io/toolkit/tools/work-shift/) | （本站原創） |
-| `combat-page` | [戰鬥書頁](https://tool-jx3.github.io/toolkit/tools/combat-page/) | （本站原創） |
 | `status-stacks` | [狀態層數](https://tool-jx3.github.io/toolkit/tools/status-stacks/) | （本站原創） |
 | `skill-chain` | [技能鏈](https://tool-jx3.github.io/toolkit/tools/skill-chain/) | （本站原創） |
 | `cursor-maker` | [滑鼠游標產生器](https://tool-jx3.github.io/toolkit/tools/cursor-maker/) | [morae（@moraenise）的像素滑鼠游標](https://x.com/moraenise/status/2135705396212084882)（只參考「小人配符號的一整組」這個形式） |
@@ -817,7 +802,6 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `cloth-folds` | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit) |
 | `avatar-studio` | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | [azakhary/humanoit](https://github.com/azakhary/humanoit)、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) |
 | `gamebook` | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | （本站原創） |
-| `any-dice` | [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js) |
 | `pixel-planet` | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets) |
 | `vocal-harmony` | [歌聲和聲產生器](https://tool-jx3.github.io/toolkit/tools/vocal-harmony/) | [852wa/UTAMITAI](https://github.com/852wa/UTAMITAI) |
 | `memory-reel` | [走馬燈影片](https://tool-jx3.github.io/toolkit/tools/memory-reel/) | [走馬灯メーカー](https://somato.hitorikoubou.com/) |

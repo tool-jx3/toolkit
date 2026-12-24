@@ -3,6 +3,13 @@ import { readFile } from 'node:fs/promises';
 import { type Download, expect, type Page, test } from '@playwright/test';
 import { getTool, outputDir } from '../../src/registry';
 
+/** 工具的網址；併進別的工具的部分是那一頁的 `#<部分的 id>` */
+export function toolUrl(id: string): string {
+  const tool = getTool(id);
+  if (!tool) throw new Error(`registry 沒有 ${id}`);
+  return `/${outputDir(tool)}/${tool.id === id ? '' : `#${id}`}`;
+}
+
 export async function openTool(page: Page, id: string): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
@@ -12,10 +19,8 @@ export async function openTool(page: Page, id: string): Promise<string[]> {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) =>
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
-  const tool = getTool(id);
-  if (!tool) throw new Error(`registry 沒有 ${id}`);
-  await page.goto(`/${outputDir(tool)}/`);
-  await expect(page.getByRole('heading', { level: 1, name: tool.name })).toBeVisible();
+  await page.goto(toolUrl(id));
+  await expect(page.getByRole('heading', { level: 1, name: getTool(id)?.name })).toBeVisible();
   return errors;
 }
 

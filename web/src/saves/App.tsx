@@ -26,8 +26,17 @@ import { Button, buttonClass, Notice, ThemeToggle, useChoice, useConfirm, useToa
 import { S } from './strings';
 
 /** 每個工具，加上所有工具共用的「我的圖」「我的顏色」（`@/core/mine`） */
-const TOOL_IDS = [SHARED_ID, ...TOOLS.map((t) => t.id)];
-const nameOf = (id: string): string => (id === SHARED_ID ? S.shared : (getTool(id)?.name ?? id));
+const TOOL_IDS = [
+  SHARED_ID,
+  ...TOOLS.flatMap((t) => [t.id, ...(t.parts ?? []).map((p) => p.id).filter((id) => id !== t.id)]),
+];
+/** 合併的工具每個部分各存各的：後面寫是哪一個部分 */
+const nameOf = (id: string): string => {
+  if (id === SHARED_ID) return S.shared;
+  const t = getTool(id);
+  const part = t?.parts?.find((p) => p.id === id);
+  return t ? `${t.name}${part ? `：${part.name}` : ''}` : id;
+};
 /** 工具的名稱，最多列 6 個 */
 const someNames = (ids: readonly string[]): string =>
   `${ids.slice(0, 6).map(nameOf).join('、')}${ids.length > 6 ? S.andMore(ids.length) : ''}`;
@@ -133,8 +142,11 @@ export function App() {
   };
 
   const full = usage / LOCAL_LIMIT;
-  const focused = focus && saved ? saved.find((t) => t.id === focus) : undefined;
-  const rest = saved?.filter((t) => t !== focused) ?? [];
+  /* 合併的工具：從哪一個部分過來都把整個工具放在上面 */
+  const home = focus ? getTool(focus) : undefined;
+  const focused =
+    focus && saved ? saved.filter((t) => t.id === focus || (home && getTool(t.id) === home)) : [];
+  const rest = saved?.filter((t) => !focused.includes(t)) ?? [];
   const row = (t: SavedTool) => (
     <SavedRow
       key={t.id}
@@ -167,15 +179,17 @@ export function App() {
             <Notice
               tone="warning"
               action={
-                <a href={`../${toolDir(focus)}/`} className={buttonClass('secondary', 'sm')}>
+                <a href={toolHref(focus)} className={buttonClass('secondary', 'sm')}>
                   {S.open}
                 </a>
               }
             >
               <strong className="block">{S.focusTitle(nameOf(focus))}</strong>
-              {focused ? S.focusBody : S.focusEmpty}
+              {focused.length ? S.focusBody : S.focusEmpty}
             </Notice>
-            {focused ? <ul className="m-0 list-none p-0">{row(focused)}</ul> : null}
+            {focused.length ? (
+              <ul className="m-0 flex list-none flex-col gap-2 p-0">{focused.map(row)}</ul>
+            ) : null}
           </section>
         ) : null}
 
@@ -211,7 +225,7 @@ export function App() {
           </p>
         ) : rest.length ? (
           <ul className="m-0 flex list-none flex-col gap-2 p-0">{rest.map(row)}</ul>
-        ) : focused ? null : (
+        ) : focused.length ? null : (
           <p className="m-0 text-sm text-muted">{S.empty}</p>
         )}
       </main>
@@ -219,9 +233,9 @@ export function App() {
   );
 }
 
-function toolDir(id: string): string {
+function toolHref(id: string): string {
   const t = getTool(id);
-  return t ? outputDir(t) : '';
+  return t ? `../${outputDir(t)}/${t.id === id ? '' : `#${id}`}` : '../';
 }
 
 function SavedRow({
@@ -242,7 +256,7 @@ function SavedRow({
         {tool.id === SHARED_ID ? (
           <span className="font-medium">{name}</span>
         ) : (
-          <a href={`../${toolDir(tool.id)}/`} className="font-medium text-fg">
+          <a href={toolHref(tool.id)} className="font-medium text-fg">
             {name}
           </a>
         )}

@@ -48,6 +48,8 @@
 [TEXTSCENE](https://textscene.netlify.app/) 與
 [ruffle-rs](https://github.com/ruffle-rs) 與
 [たいたい竹流](https://funi.onlinesession.app/DodontoF2) 與
+[bcdice](https://github.com/bcdice) 與
+[Shiroko7](https://github.com/Shiroko7) 與
 [롤20세팅](https://trpgdata.tistory.com/35) 與
 [kozakdenys](https://github.com/kozakdenys) 與
 [sonata9x](https://github.com/sonata9x) 與
@@ -87,13 +89,11 @@
 [stabla](https://github.com/stabla) 與
 [TreeLizarde](https://github.com/TreeLizarde) 與
 [CarlosFdez](https://github.com/CarlosFdez) 與
-[Shiroko7](https://github.com/Shiroko7) 與
 [townsean](https://github.com/townsean) 與
 [cookie-rain](https://github.com/cookie-rain) 與
 [bi9dri](https://github.com/bi9dri) 與
 [pierretusseau](https://github.com/pierretusseau) 與
 [KilledByAPixel](https://github.com/KilledByAPixel) 與
-[coduri](https://github.com/coduri) 與
 [HidayetDurandurdu](https://github.com/HidayetDurandurdu) 與
 [smappaa](https://github.com/smappaa) 與
 [seanyih](https://github.com/seanyih) 與
@@ -102,6 +102,7 @@
 [WickedCreativeSystems](https://github.com/WickedCreativeSystems) 與
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
+[coduri](https://github.com/coduri) 與
 [CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
@@ -151,7 +152,6 @@
 [kevintngo](https://github.com/kevintngo) 與
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [azakhary](https://github.com/azakhary) 與
-[bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
 [創作一問一答メーカー](https://o-ta.work/creative-qa/) 與
@@ -231,11 +231,10 @@
 | `acrylic-goods` | 壓克力周邊工房 | [sotsotssi/acrylic-goods](https://github.com/sotsotssi/acrylic-goods) | `83fd605` |
 | `music-frame` | 音樂播放畫面產生器 | [zZnaptime／MVmaker](https://github.com/zZnaptime)（未授權；原作的 repo 2026-11 起不公開，連到作者的 GitHub） | —（新收錄，沒有舊版） |
 | `bg-remover` | 立繪去背工具 | [SkyTNT/anime-segmentation](https://github.com/SkyTNT/anime-segmentation)（Apache-2.0） | —（新收錄，沒有舊版） |
-| `coc-dice` | CoC 擲骰工具 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的擲骰頁與 BCDice 傷害加總頁合併） | `6957b28` |
+| `coc-dice` | 擲骰與機率 | CoC 檢定與傷害：[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的擲骰頁與 BCDice 傷害加總頁合併）；各種系統：[bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用）；機率：[Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop)（MIT） | CoC 檢定與傷害：`6957b28`；各種系統、機率：—（新收錄，沒有舊版） |
 | `coc-npc` | CoC NPC 產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的 NPC 頁）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板） | `6957b28` |
-| `npc-names` | NPC 名字產生器 | 本站原創，沒有原作（名字資料的出處見下方；考據語料：[弄墨 Inknomu《角色姓名產生器》](https://inknomu.com/namegen/)，CC BY 4.0） | —（新收錄，沒有舊版） |
-| `grid-maker` | 網格產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格產生器合併） | `6957b28` |
-| `range-ruler` | 距離量尺產生器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格量尺合併） | `6957b28` |
+| `npc-names` | NPC 名字與速寫 | 只要名字：本站原創，沒有原作（名字資料的出處見下方；考據語料：[弄墨 Inknomu《角色姓名產生器》](https://inknomu.com/namegen/)，CC BY 4.0）；整個人：（本站原創） | —（新收錄，沒有舊版） |
+| `grid-maker` | 格線、量尺與範圍 | 網格：[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格產生器合併）；距離量尺：[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格量尺合併）；範圍與狀態標記：（本站原創） | 網格、距離量尺：`6957b28`；範圍與狀態標記：—（新收錄，沒有舊版） |
 | `coc-sheet` | CoC 調查員角色卡 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的調查員角色卡）、[65256619ko-sudo/TRPG_Char_Maker](https://github.com/65256619ko-sudo/TRPG_Char_Maker)（MIT；參照式聊天面板、6 版模式、多個傷害式、成長紀錄、PNG 嵌入、讀回 CCFOLIA）、[curryudondon/trpg-palette-format](https://github.com/curryudondon/trpg-palette-format)、[Ndo-trpg/CoC6-](https://github.com/Ndo-trpg/CoC6-)（都未授權；整形聊天面板的功能參考） | `6b497bd` |
 | `map-editor` | 地圖編輯器 | [ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的地圖一覽與地圖編輯器合併）、[AlexisRodenas/eugea-map-maker](https://github.com/AlexisRodenas/eugea-map-maker)（MIT；2026-12 的村鎮與城市隨機產生）、[Santoro-Capital-UG/gridwallvtt](https://github.com/Santoro-Capital-UG/gridwallvtt)（MIT；2026-12 的地圖圖片對齊格線、VTT 的牆與光源、.dd2vtt 匯出）、[CyberDelaai/gridmap-ui](https://github.com/CyberDelaai/gridmap-ui)（MIT；格線的自動偵測） | `6b497bd`（eugea-map-maker、gridwallvtt、gridmap-ui 沒有舊版，參考的原作 commit `a46c068`、`42e9119`、`a26c788`） |
 | `ai-fail` | AI 誤判梗圖產生器 | [swoonqx／ai-fails-meme-maker](https://github.com/swoonqx)（未授權；原作的 repo 2026-12 起不公開，連到作者的 GitHub） | —（新收錄，沒有舊版） |
@@ -337,13 +336,11 @@
 | `progress-clock` | 進度鐘 | [CarlosFdez/global-progress-clocks](https://github.com/CarlosFdez/global-progress-clocks)（MIT） | —（新收錄，沒有舊版） |
 | `recruit-post` | 招團貼產生器 | （本站原創） | —（新收錄，沒有舊版） |
 | `session-poster` | 跑團海報 | [PhotoshopVIP／グラフィックデザイン 53 スタイル早見表](https://x.com/photoshopvip/status/2135716357631299755)（只參考有哪些風格與各自的特徵；排版、圖案、配色與範例文字都是本站自己做的，沒有使用原圖與原文） | —（新收錄，沒有舊版） |
-| `dice-odds` | 骰子機率 | [Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop)（MIT） | —（新收錄，沒有舊版） |
 | `bingo-card` | 賓果卡產生器 | [townsean/bingo-card-generator](https://github.com/townsean/bingo-card-generator)（MIT） | —（新收錄，沒有舊版） |
 | `paper-mini` | 紙立牌 | [cookie-rain/ttrpg-paper-mini-tool](https://github.com/cookie-rain/ttrpg-paper-mini-tool)（MIT） | —（新收錄，沒有舊版） |
 | `log-stats` | 日誌擲骰統計 | [bi9dri/coc-growing-checker](https://github.com/bi9dri/coc-growing-checker)（MIT） | —（新收錄，沒有舊版） |
 | `lockpick` | 開鎖小遊戲 | [pierretusseau/lockpick-minigame](https://github.com/pierretusseau/lockpick-minigame)（MIT） | —（新收錄，沒有舊版） |
 | `stereogram` | 立體視謎圖 | [KilledByAPixel/stereogram](https://github.com/KilledByAPixel/stereogram)（MIT）、[dgtized/autostereogram](https://github.com/dgtized/autostereogram)（MIT） | —（新收錄，沒有舊版） |
-| `overlay-cipher` | 疊圖密碼 | [coduri/VisualCrypto](https://github.com/coduri/VisualCrypto)（MIT） | —（新收錄，沒有舊版） |
 | `light-reveal` | 手電筒線索 | （本站原創） | —（新收錄，沒有舊版） |
 | `phone-puzzle` | 電話謎題 | （本站原創） | —（新收錄，沒有舊版） |
 | `pipe-puzzle` | 管線機關 | [HidayetDurandurdu/the-water-lines-of-farawayland](https://github.com/HidayetDurandurdu/the-water-lines-of-farawayland)（MIT） | —（新收錄，沒有舊版） |
@@ -375,10 +372,8 @@
 | `weather-overlay` | 天氣與彩光粒子 | （本站原創） | —（新收錄，沒有舊版） |
 | `stain-maker` | 污漬與破損 | （本站原創） | —（新收錄，沒有舊版） |
 | `sky-almanac` | 那一天的天空 | [mourner/suncalc](https://github.com/mourner/suncalc)（BSD-2-Clause） | —（新收錄，沒有舊版） |
-| `npc-sketch` | NPC 速寫 | （本站原創） | —（新收錄，沒有舊版） |
-| `area-marker` | 範圍與狀態標記 | （本站原創） | —（新收錄，沒有舊版） |
 | `truth-puzzle` | 誰在說謊 | （本站原創） | —（新收錄，沒有舊版） |
-| `hole-letter` | 挖洞密信 | （本站原創） | —（新收錄，沒有舊版） |
+| `hole-letter` | 疊起來才看得到 | 挖洞的紙板：（本站原創）；疊起來的透明片：[coduri/VisualCrypto](https://github.com/coduri/VisualCrypto)（MIT） | —（新收錄，沒有舊版） |
 | `potion-puzzle` | 調藥推理 | （本站原創） | —（新收錄，沒有舊版） |
 | `elevator-panel` | 電梯面板 | （本站原創） | —（新收錄，沒有舊版） |
 | `maze-walk` | 第一人稱迷宮 | （本站原創） | —（新收錄，沒有舊版） |
@@ -417,19 +412,17 @@
 | `sakuga-fx` | 作畫特效 | [852wa／koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0） | —（新收錄，沒有舊版） |
 | `skill-fx` | 立體技能特效 | [HarukiExplorer/tsubunova](https://github.com/HarukiExplorer/tsubunova)（MIT；音效是 BigSoundBank 的 CC0 錄音） | —（新收錄，沒有舊版） |
 | `mascot-maker` | 契約吉祥物 | （本站原創） | —（新收錄，沒有舊版） |
-| `magic-wand` | 魔杖與變身道具 | （本站原創） | —（新收錄，沒有舊版） |
+| `magic-wand` | 變身道具與玩具包裝 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-outfit` | 魔法少女服裝 | （本站原創） | —（新收錄，沒有舊版） |
 | `loop-timeline` | 輪迴時間線 | （本站原創） | —（新收錄，沒有舊版） |
-| `toy-box` | 變身玩具包裝 | （本站原創） | —（新收錄，沒有舊版） |
 | `prescript-pager` | 指令呼叫器 | [Kritzkingvoid/Prescripts](https://github.com/Kritzkingvoid/Prescripts)（未授權；只參考功能，指令、圖與聲音本站自己做） | —（新收錄，沒有舊版） |
-| `coin-clash` | 硬幣拼點 | [SyxP/LimComClashCalc](https://github.com/SyxP/LimComClashCalc)（MIT）、[dhnam/limbusclashcalc_web](https://github.com/dhnam/limbusclashcalc_web)（程式 Unlicense；圖不沿用） | —（新收錄，沒有舊版） |
+| `coin-clash` | 拼點對決 | 硬幣拼點：[SyxP/LimComClashCalc](https://github.com/SyxP/LimComClashCalc)（MIT）、[dhnam/limbusclashcalc_web](https://github.com/dhnam/limbusclashcalc_web)（程式 Unlicense；圖不沿用）；戰鬥書頁：（本站原創） | —（新收錄，沒有舊版） |
 | `anomaly-file` | 收容檔案 | （本站原創） | —（新收錄，沒有舊版） |
 | `branch-map` | 分岔路線圖 | （本站原創） | —（新收錄，沒有舊版） |
 | `limbus-sheet` | LimbusTRPG 角色卡 | [RoRoCrate/Limbus-TRPG-Sheet](https://github.com/RoRoCrate/Limbus-TRPG-Sheet)（未授權；只參考欄位，不附資料） | —（新收錄，沒有舊版） |
 | `gacha-pull` | 抽取演出 | [Jongmin-Lee-DEV/limbus-pity-calculator](https://github.com/Jongmin-Lee-DEV/limbus-pity-calculator)（MIT；只參考機率的算法） | —（新收錄，沒有舊版） |
 | `event-choice` | 抉擇事件 | （本站原創） | —（新收錄，沒有舊版） |
 | `work-shift` | 收容作業 | （本站原創） | —（新收錄，沒有舊版） |
-| `combat-page` | 戰鬥書頁 | （本站原創） | —（新收錄，沒有舊版） |
 | `status-stacks` | 狀態層數 | （本站原創） | —（新收錄，沒有舊版） |
 | `skill-chain` | 技能鏈 | （本站原創） | —（新收錄，沒有舊版） |
 | `cursor-maker` | 滑鼠游標產生器 | [morae（@moraenise）的像素滑鼠游標](https://x.com/moraenise/status/2135705396212084882)（二次創作的免費素材，禁止擅自散布與分享；沒有下載也沒有收錄它的檔案，只參考「小人配符號的一整組」這個形式，角色、零件與符號都是本站自己畫的） | —（新收錄，沒有舊版） |
@@ -482,7 +475,6 @@
 | `cloth-folds` | 布料皺褶參考 | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，布料模擬、裁片縫合、布碰身體的做法參考它改寫；原作附的 AC03 衣服、貼圖、人體、動作與碰撞資料不在 MIT 範圍內，全部沒有使用，衣服的版型、布料、姿勢、練習都是本站自己做的） | —（新收錄，沒有舊版） |
 | `avatar-studio` | 立體捏角色 | [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的） | —（新收錄，沒有舊版） |
 | `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
-| `any-dice` | 萬用擲骰 | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用） | —（新收錄，沒有舊版） |
 | `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
 | `vocal-harmony` | 歌聲和聲產生器 | [852wa/UTAMITAI](https://github.com/852wa/UTAMITAI)（MIT） | —（新收錄，沒有舊版） |
 | `memory-reel` | 走馬燈影片 | [走馬灯メーカー](https://somato.hitorikoubou.com/)（未授權；只參考想法） | —（新收錄，沒有舊版） |
@@ -808,7 +800,7 @@
 | `coc7_Investigator_sheet.html` | CoC7 探索者シート | `coc-sheet` |
 | `trpg_map_maker/map_list.html`、`map_editor.html` | TRPGマップエディタ | `map-editor`（一覽與編輯器合成一個工具） |
 | `grid_maker.html`、`hex_maker.html` | グリッド作成、ヘクス作成 | `grid-maker` |
-| `grid_ruler.html`、`hex_ruler.html` | グリッド定規作成、ヘクス定規作成 | `range-ruler` |
+| `grid_ruler.html`、`hex_ruler.html` | グリッド定規作成、ヘクス定規作成 | `range-ruler`（2026-12-25 起在 `grid-maker` 裡） |
 
 舊網址都留著轉址頁（`tools/trpg-lab/`）：各頁轉到對應的新工具（地圖編輯器的 `?id=` 照樣帶過去），實驗室首頁轉到合輯首頁的
 「跑團輔助」（2026-11 以前叫「CoC 跑團輔助」），授權頁轉到網站的通知檔。舊版存在這個瀏覽器裡的資料（同一個網域）由新版第一次開啟時讀進來（擲骰紀錄、NPC、角色卡、地圖）。

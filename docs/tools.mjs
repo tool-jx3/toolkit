@@ -32,6 +32,9 @@ export const NO_LEGACY = '—（新收錄，沒有舊版）';
  * （不看最後的（…）、全形與半形的斜線、大小寫）；寫了 `inspirationName` 的工具改成檢查它和 registry 的名稱相同。
  * 對不上時 sync-docs 失敗，說是哪個工具、哪一欄。
  *
+ * 合併的工具（registry 的 `parts`）：每個部分照自己的 id 各一筆（`sources`、`attribution`、`legacy`、`authorUnknown`），
+ * 文件裡接成一列；`readme` 只寫在工具自己那一筆，寫整個工具。
+ *
  * 順序不影響產生的表（見下面的 `ORDER`）；這裡照 registry 的順序排。
  */
 export const TOOL_DOCS = {
@@ -453,7 +456,7 @@ export const TOOL_DOCS = {
   },
   'coc-dice': {
     readme:
-      'CoC 7 版的技能檢定（獎勵骰、懲罰骰、自動判定成功等級）與自訂算式擲骰，附擲骰紀錄；另有傷害計算：貼上 BCDice 的結果扣護甲後加總成「:HP-」指令',
+      '三種擲骰放在一起，技能值與算式切過去還在。CoC 檢定與傷害：獎勵骰、懲罰骰、自動判定成功等級，貼上 BCDice 的結果扣護甲後加總成「:HP-」指令。各種系統：擲骰程式 BCDice 的 336 個規則系統，祕密擲骰、常用指令、連擲一萬次畫分布，也能做自己的表貼進 CCFOLIA。機率：精確算出骰子的機率分布，最多四個算式疊在一起比，另有 CoC 7 版的成功率與對抗檢定',
     attribution:
       '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的擲骰頁與 BCDice 傷害加總頁合併）',
     legacy: '`6957b28`',
@@ -491,14 +494,12 @@ export const TOOL_DOCS = {
   },
   'grid-maker': {
     readme:
-      '產生透明背景的方格或六角格 PNG：格數、大小、線條與發光，可以加上 1-1、A1、流水號等座標；六角格能網格化成 CCFOLIA 對得齊的尺寸',
+      '疊在地圖上的三種透明圖，格子大小設一次就好。網格：方格或六角格，可以加 1-1、A1、流水號等座標，六角格能做成 CCFOLIA 對得齊的尺寸。距離量尺：把每一格離中心多遠寫在格子上、依距離上色。範圍與狀態標記：圓形、扇形、直線等法術範圍照格子對齊，七種效果，另有中毒、倒地等 20 個狀態標記，可以印成 A4 剪下來用',
     attribution:
       '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格產生器合併）',
     legacy: '`6957b28`',
   },
   'range-ruler': {
-    readme:
-      '以中心格為起點，把每一格的距離寫在格子上、依距離上色，做成可以疊在地圖上的方格或六角格量尺 PNG',
     attribution:
       '[ihoukentiku/ihoukentiku.github.io](https://github.com/ihoukentiku/ihoukentiku.github.io)（MIT；舊版 trpg-lab 的方格與六角格量尺合併）',
     legacy: '`6957b28`',
@@ -733,8 +734,6 @@ export const TOOL_DOCS = {
       '[PhotoshopVIP／グラフィックデザイン 53 スタイル早見表](https://x.com/photoshopvip/status/2135716357631299755)（只參考有哪些風格與各自的特徵；排版、圖案、配色與範例文字都是本站自己做的，沒有使用原圖與原文）',
   },
   'dice-odds': {
-    readme:
-      '精確算出骰子的機率分布（不是模擬）：加減乘、取高取低、爆骰、骰池數成功，最多四個算式疊在一起比，看達標機率、平均與百分位；另有 CoC 7 版獎勵骰、懲罰骰與對抗檢定的成功率',
     attribution: '[Shiroko7/dice-slop](https://github.com/Shiroko7/dice-slop)（MIT）',
   },
   'bingo-card': {
@@ -768,8 +767,6 @@ export const TOOL_DOCS = {
       '[KilledByAPixel/stereogram](https://github.com/KilledByAPixel/stereogram)（MIT）、[dgtized/autostereogram](https://github.com/dgtized/autostereogram)（MIT）',
   },
   'overlay-cipher': {
-    readme:
-      '兩張或三張看起來都是雜點的紙，疊在一起才浮出字或圖案，少一張就什麼都看不出來：每張分給不同的玩家，可以印在投影片上、在 CCFOLIA 疊面板，或用拖著紙對齊的 HTML 玩',
     attribution: '[coduri/VisualCrypto](https://github.com/coduri/VisualCrypto)（MIT）',
   },
   'light-reveal': {
@@ -949,13 +946,9 @@ export const TOOL_DOCS = {
     attribution: '[mourner/suncalc](https://github.com/mourner/suncalc)（BSD-2-Clause）',
   },
   'npc-sketch': {
-    readme:
-      '臨時需要一個路人時按一下：名字、長相、口氣、習慣、想要什麼、瞞著什麼、第一句話，四個年代；喜歡的欄位留著重抽其他的，做成卡片圖或直接複製成 CCFOLIA 棋子',
     sources: '（本站原創）',
   },
   'area-marker': {
-    readme:
-      '圓形、扇形、直線、方形、環形的法術範圍，照格子對齊的透明圖，自動標出算到哪些格子；火焰、冰霜、毒霧等七種效果；還有中毒、倒地等 20 個狀態標記，可以改名換圖案，一張一張存或印成 A4 剪下來用',
     sources: '（本站原創）',
   },
   'truth-puzzle': {
@@ -965,7 +958,7 @@ export const TOOL_DOCS = {
   },
   'hole-letter': {
     readme:
-      '把一句話藏進一封看起來很普通的信，再做一張挖了洞的紙板，疊上去只剩要說的話（卡爾達諾格）：自己寫信或自動排一片亂字，印成一樣大的 PDF 真的剪下來疊，或匯出讓玩家拖著紙板去對的網頁；直書橫書、三種紙板',
+      '兩種疊起來才看得到的密信。挖洞的紙板：一封看起來很普通的信，疊上挖了洞的紙板只剩要說的話，可以自己寫信或自動排一片亂字。疊起來的透明片：兩張或三張看起來都是雜點的紙，疊在一起才浮出字或圖案，少一張就什麼都看不出來。都能印出來剪，或匯出讓玩家拖著對的網頁',
     sources: '（本站原創）',
   },
   'potion-puzzle': {
@@ -1150,7 +1143,7 @@ export const TOOL_DOCS = {
   },
   'magic-wand': {
     readme:
-      '魔法少女的變身道具：魔杖、粉餅盒、胸針、手鏡、懷錶五種，換外框、象徵、翅膀、皇冠、蝴蝶結與配色，平常與發動兩種樣子；透明圖可以當棋子，也能做成寫著口令與用法的設定卡，或同一套配色做五種',
+      '魔法少女的變身道具與它的玩具盒。道具：魔杖、粉餅盒、胸針、手鏡、懷錶五種，換外框、象徵、翅膀與配色，平常與發動兩種樣子，透明圖可以當棋子，也能做成設定卡。玩具包裝：同一件道具直接裝進開窗的盒子或吊卡，寫品名、宣傳字與價格貼紙，還能只剩空的底座，當成道具被拿走的線索',
     sources: '（本站原創）',
   },
   'magic-outfit': {
@@ -1164,8 +1157,6 @@ export const TOOL_DOCS = {
     sources: '（本站原創）',
   },
   'toy-box': {
-    readme:
-      '把變身道具裝進玩具盒：開窗的盒子或吊卡，裡面放內建的道具或自己的圖，寫品名、宣傳字、年齡標示與價格貼紙；背面有玩法與注意事項，還能只剩空的底座，當成道具被拿走的線索',
     sources: '（本站原創）',
   },
   'prescript-pager': {
@@ -1176,7 +1167,7 @@ export const TOOL_DOCS = {
   },
   'coin-clash': {
     readme:
-      '兩邊用硬幣拼點：填基礎威力、硬幣威力（加、減、乘）、數量與理智，算出精確的勝率、剩幾枚硬幣與平均傷害；硬幣一枚一枚翻、輸的那枚碎掉的動畫可以存成 GIF，也能把每一回合寫成文字貼進聊天。技能可以直接從技能卡產生器帶過來',
+      '兩種拼點規則，名字、立繪與顏色設一次。硬幣拼點：填基礎威力、硬幣威力、數量與理智，算出精確的勝率、剩幾枚硬幣與平均傷害，硬幣一枚一枚翻的動畫可以存成 GIF，技能可以從技能卡產生器帶過來。戰鬥書頁：一張書頁最多 5 顆骰子，兩張一顆對一顆，算出誰打出的傷害多、平均傷害與震退，再播一段逐骰拼點的動畫',
     attribution:
       '[SyxP/LimComClashCalc](https://github.com/SyxP/LimComClashCalc)（MIT）、[dhnam/limbusclashcalc_web](https://github.com/dhnam/limbusclashcalc_web)（程式 Unlicense；圖不沿用）',
   },
@@ -1213,8 +1204,6 @@ export const TOOL_DOCS = {
     sources: '（本站原創）',
   },
   'combat-page': {
-    readme:
-      '一張書頁最多 5 顆骰子，每顆有種類（斬擊、突刺、打擊、防禦、迴避）與點數範圍，做成卡片圖；兩張對打時一顆對一顆，精確算出誰打出的傷害多、平均傷害與震退、每一顆對每一顆的勝率，再播一段逐骰拼點的動畫。匯出兩張卡、勝負表、動畫、文字紀錄',
     sources: '（本站原創）',
   },
   'status-stacks': {
@@ -1418,7 +1407,7 @@ export const TOOL_DOCS = {
   },
   'npc-names': {
     readme:
-      '臨時要幫 NPC 取名時一鍵產生一批：日本（現代、昭和、大正～昭和初期，附假名與羅馬拼音）、台灣、1920 年代的美國依實際的人數抽；另有弄墨 Inknomu 的考據語料（日本、台灣、韓國、英國、美國、俄羅斯、北歐、奇幻共 29 個年代與種族，每個姓與名附涵義；依人數抽到的姓或名若語料裡也有，同樣附上涵義），可以只要名或只要姓、在語料裡查名字；同一批不重複，點一下就複製',
+      '臨時要幫 NPC 取名時一鍵產生一批：日本、台灣、1920 年代的美國依實際的人數抽，另有弄墨 Inknomu 的考據語料（日本、台灣、韓國、英國、美國、俄羅斯、北歐、奇幻共 29 個年代與種族，每個姓與名附涵義），可以在語料裡查名字，點一下就複製。喜歡的名字可以接著做成整個人：長相、口氣、習慣、想要什麼、瞞著什麼、第一句話，喜歡的欄位留著重抽其他的，做成卡片圖或 CCFOLIA 棋子',
     sources:
       '本站原創（名字資料：willnet/gimei、japanese-personal-name-dataset、內政部姓名統計、美國社會安全局與人口普查；考據語料：[弄墨 Inknomu《角色姓名產生器》](https://inknomu.com/namegen/)〔CC BY 4.0〕）',
     attribution:
@@ -1911,8 +1900,6 @@ export const TOOL_DOCS = {
     sources: '（本站原創）',
   },
   'any-dice': {
-    readme:
-      '日本線上跑團通用的擲骰程式 BCDice 的 336 個規則系統：打 `CC<=50`、`2D6+3>=9` 這類指令就算出骰面、成功等級與各系統的表；祕密擲骰、一次擲好幾次、常用指令、擲骰紀錄，連擲一萬次畫出成功率與分布，也能做自己的表貼進 CCFOLIA',
     attribution:
       '[bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用）',
   },
@@ -2051,7 +2038,6 @@ export const ORDER = {
     'npc-names',
     'house-rules',
     'grid-maker',
-    'range-ruler',
     'map-editor',
     'floor-plan',
     'world-map',
@@ -2152,7 +2138,6 @@ export const ORDER = {
     'coc-npc',
     'npc-names',
     'grid-maker',
-    'range-ruler',
     'anime-rig',
     'coc-sheet',
     'map-editor',
@@ -2246,7 +2231,6 @@ export const ORDER = {
     'coc-npc',
     'npc-names',
     'grid-maker',
-    'range-ruler',
     'coc-sheet',
     'map-editor',
     'ai-fail',
@@ -2362,7 +2346,7 @@ export const README_INTRO = {
   template:
     '{authors} 等人製作的網頁小工具與開源專案為靈感來源的 {count} 個 TRPG 工具合輯（{notes}），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。',
   notes: [
-    'NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創',
+    'NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創',
     '「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫',
     '其中{unknown}個工具的作者不明',
   ],

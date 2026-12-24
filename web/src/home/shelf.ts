@@ -1,5 +1,6 @@
 /** 首頁記在這個瀏覽器裡的東西：釘選的工具、分類的展開與收合。讀寫失敗時只在這次開啟有效。 */
 import { useState } from 'react';
+import { currentIds } from '@/registry';
 
 const PINS = 'trpg-toolkit:home-pins';
 const GROUPS_OPEN = 'trpg-toolkit:home-groups';
@@ -29,7 +30,7 @@ export interface Pins {
 export function usePins(): Pins {
   const [ids, setIds] = useState<readonly string[]>(() => {
     const v = read(PINS);
-    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+    return Array.isArray(v) ? currentIds(v.filter((x) => typeof x === 'string')) : [];
   });
   return {
     ids,

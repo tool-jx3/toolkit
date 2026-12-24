@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PEOPLE, personNamed, personPicture } from '@/core/figure/people';
 import { pictureSvg } from '@/core/vector';
-import { npcPerson } from '@/tools/npc-sketch/face';
-import { ERAS, GENDERS, rollNpc } from '@/tools/npc-sketch/model';
-import { JOBS } from '@/tools/npc-sketch/tables';
+import { npcPerson } from '@/tools/npc-names/npc-sketch/face';
+import { ERAS, GENDERS, rollNpc } from '@/tools/npc-names/npc-sketch/model';
+import { JOBS } from '@/tools/npc-names/npc-sketch/tables';
 
 const TOOLS = [
   'message-box',

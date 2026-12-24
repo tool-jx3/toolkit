@@ -6,6 +6,7 @@
  * - 頁尾的靈感來源（名稱與連結）和 registry 相同；原創工具（沒有 inspiration）沒有靈感來源頁尾；
  * - 開頁失敗、而且還卡著的全是別的網站的請求（Google Fonts）時，整頁重開一次，檢查照樣全部要過；再卡住就算失敗。
  * - 很重的 3D 頁（heavy-pages.mjs）最後一頁一頁開：CI 用軟體繪圖，和別頁同時開時遇到慢的機器會超過 30 秒。檢查與時限都一樣。
+ * - 合併的工具：併進來的部分的舊網址會轉過去、打開那個部分，頁首與頁尾照樣檢查。
  * - 首頁的工具卡片：每個已上線的工具剛好一張（連到 ./tools/<id>/），其他卡片都是其他網站（另開分頁）。
  *
  * 用法（web/ 底下）：npm run build && npm run smoke:pages
@@ -52,6 +53,16 @@ const targets = [
     path: `tools/${tool.id}/`,
     check: (page) => checkTool(page, tool),
   })),
+  /* 合併的工具（parts）：併進來的部分從舊網址進去，要轉到新的一頁、打開那個部分 */
+  ...live.flatMap((tool) =>
+    (tool.parts ?? [])
+      .filter((p) => p.id !== tool.id)
+      .map((part) => ({
+        key: part.id,
+        path: `tools/${part.id}/`,
+        check: (page) => checkPart(page, tool, part),
+      })),
+  ),
 ].filter((t) => !ONLY || ONLY.includes(t.key));
 
 async function checkHome(page) {
@@ -87,6 +98,15 @@ async function checkSaves(page) {
   const h1 = (await page.locator('header h1').allTextContents()).map((s) => s.trim());
   const ok = h1.length === 1 && h1[0] === '存檔與備份';
   return { problems: ok ? [] : [`頁首的 <h1> 是 ${JSON.stringify(h1)}`] };
+}
+
+async function checkPart(page, tool, part) {
+  const problems = [];
+  if (page.url() !== `${BASE}tools/${tool.id}/#${part.id}`) problems.push(`轉到 ${page.url()}`);
+  const current = await page.locator('nav [aria-current=page]').allTextContents();
+  if (!current.includes(part.name)) problems.push(`打開的是 ${JSON.stringify(current)}`);
+  const rest = await checkTool(page, { ...tool, inspiration: part.inspiration });
+  return { ...rest, problems: [...problems, ...rest.problems] };
 }
 
 async function checkTool(page, tool) {

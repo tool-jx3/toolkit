@@ -14,12 +14,12 @@ import * as outfit from '@/tools/magic-outfit/model';
 import * as wandArt from '@/tools/magic-wand/art';
 import * as wand from '@/tools/magic-wand/model';
 import { wandText } from '@/tools/magic-wand/strings';
+import * as toyArt from '@/tools/magic-wand/toy-box/art';
+import * as toy from '@/tools/magic-wand/toy-box/model';
+import { toyText } from '@/tools/magic-wand/toy-box/strings';
 import * as mascotArt from '@/tools/mascot-maker/art';
 import * as mascot from '@/tools/mascot-maker/model';
 import { ccfoliaMascot, withEnding } from '@/tools/mascot-maker/strings';
-import * as toyArt from '@/tools/toy-box/art';
-import * as toy from '@/tools/toy-box/model';
-import { toyText } from '@/tools/toy-box/strings';
 
 interface Model {
   TOOL_ID: string;

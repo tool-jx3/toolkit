@@ -1,6 +1,6 @@
 /** NPC 速寫：按一下就有一個可以演的人。規格：docs/refactor/specs/npc-sketch.md */
 import { BookmarkPlus, ClipboardCopy, Dices, Lock, LockOpen, RefreshCw, X } from 'lucide-react';
-import { useDeferredValue, useMemo } from 'react';
+import { useDeferredValue, useEffect, useMemo } from 'react';
 import { copyText } from '@/core/files';
 import { createRandom } from '@/core/timeline/random';
 import { Button, IconButton, Section, TextOutputPanel } from '@/ui';
@@ -21,11 +21,18 @@ import {
   type SketchDoc,
   tool,
 } from './model';
+import { ERA_NAMES, loadNames, type NameSet, nameSetLabel, nameSetOf } from './names';
 import { ccfoliaNpc, ERA_LABEL, FIELD_LABEL, npcText, S } from './strings';
 
 const F = createDocFields(tool);
 const roll = (d: SketchDoc) => {
-  d.now = rollNpc(d.era, d.gender, nextSeed(d), { npc: d.now, locks: d.locks });
+  d.now = rollNpc(
+    d.era,
+    d.gender,
+    nextSeed(d),
+    { npc: d.now, locks: d.locks },
+    nameSetOf(d.names, d.era),
+  );
 };
 function Row({ f }: { f: FieldId }) {
   const locked = tool.use((d) => d.locks.includes(f));
@@ -49,7 +56,13 @@ function Row({ f }: { f: FieldId }) {
         disabled={locked}
         onClick={() =>
           tool.edit((d) => {
-            d.now[f] = rollField(f, d.era, d.now.gender, createRandom(nextSeed(d)));
+            d.now[f] = rollField(
+              f,
+              d.era,
+              d.now.gender,
+              createRandom(nextSeed(d)),
+              nameSetOf(d.names, d.era),
+            );
           })
         }
       />
@@ -67,7 +80,9 @@ function Row({ f }: { f: FieldId }) {
   );
 }
 function PersonTab() {
-  const { now, secrets } = tool.use((d) => d);
+  const { now, secrets, era, names } = tool.use((d) => d);
+  /* 完整的名字資料用到才下載 */
+  useEffect(() => void loadNames(nameSetOf(names, era)), [names, era]);
   const toast = useToast();
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -99,6 +114,15 @@ function PersonTab() {
             { value: 'male', label: '男' },
             { value: 'female', label: '女' },
           ]}
+        />
+        <F.Pick<NameSet>
+          label="名字"
+          testId="npc-name-set"
+          get={(d) => nameSetOf(d.names, d.era)}
+          set={(d, v) => {
+            d.names = v;
+          }}
+          options={ERA_NAMES[era].map((v) => ({ value: v, label: nameSetLabel(v, era) }))}
         />
         <Button
           variant="primary"

@@ -24,7 +24,7 @@ async function open(page: Page) {
     route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: 'NPC 名字產生器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'NPC 名字與速寫' })).toBeVisible();
   await expect(cards(page)).toHaveCount(10);
   return errors;
 }
@@ -373,8 +373,12 @@ test('資料讀不到：提示重新整理頁面（瀏覽器會記住失敗的�
   await btn(page, '產生').click();
   await expect(notice).toBeVisible();
   await page.unroute(/names-tw-[\w-]+\.js$/);
-  await btn(page, '重新整理').click();
-  await expect(page.getByRole('heading', { level: 1, name: 'NPC 名字產生器' })).toBeVisible();
+  /* 全站的「程式檔載不到」通知也有一顆，按預覽裡的這一顆 */
+  await page
+    .getByRole('region', { name: '預覽' })
+    .getByRole('button', { name: '重新整理' })
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'NPC 名字與速寫' })).toBeVisible();
   await expect(radio(page, '台灣')).toHaveAttribute('aria-checked', 'true');
   /* 重新整理後地區是台灣、上一批還是日本的名字 → 開頁時換一批 */
   await expect

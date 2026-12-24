@@ -14,6 +14,22 @@
 | `InspirationFooter` | `inspiration?: { name, url? } \| null` | 只顯示「靈感來源：<名稱>」；原創工具不顯示。出處不明、沒有網址（registry 的 `url` 不填）時只顯示名稱、不加連結。 |
 | `ThemeToggle` | `size?` | 深／淺色切換（ToolShell 已放在頁首）。按了就記住；沒按過時跟著系統的深淺色（2026-12-13，第 2 節「第一次造訪照系統」）。 |
 
+## 合併的工具：一頁有好幾個部分（2026-12-25）
+
+功能接近的工具放在同一頁，頁首下面一列切換（使用者 2026-12-25 選的，11 組）。每個部分照樣是一個完整的工具：自己的 `App.tsx`、`ToolShell`、store、規格；**併進來的部分沿用原本的 id**，所以自動儲存、圖檔、專案檔、我的作品、備份都不用搬。
+
+| 要改的地方 | 做法 |
+|---|---|
+| registry | 工具寫 `parts: [{ id, name, inspiration? }]`。第一個部分的 id 就是工具的 id（靈感來源寫在工具上），其他的是併進來的 id；舊的條目刪掉 |
+| 程式 | 第一個部分的畫面是 `web/src/tools/<工具>/MainPart.tsx`，其他的整個資料夾搬到 `web/src/tools/<工具>/<部分>/`（留 `App.tsx`、`strings.ts`，刪 `index.html`、`main.tsx`）；工具的 `App.tsx` 只放 `<ToolParts tool parts links />`（`@/ui/ToolParts`），部分用 `lazyPart(() => import(…))`，用到才載入 |
+| 共通的設定 | `link.ts` 用 `linkParts<S>({ 部分的 id: async () => ({ read, write }) })`（`@/core/parts`）：切換時把**這次開頁之後改過**的共通欄位帶過去，沒改過的不動；`write` 要自己夾範圍 |
+| 帶著東西切過去 | 先寫進那個部分的 store，再 `openPart('<部分的 id>')`（例：名字「做成整個人」） |
+| 切換列 | `PartNav`，`ToolShell` 自動放，不用自己放。切走的畫面留在頁面裡（`Activity`，看不見、effect 停掉），所以測試找東西用 `getByRole`，不要用 `getByLabel` |
+| 網址 | 每個部分是 `tools/<工具>/#<部分>`，記得上次看的；舊網址 `tools/<部分>/` 由建置自動轉址。站內連到某個部分用 registry 的 `hrefToToolId(id)`，`getTool(部分的 id)` 傳回整個工具 |
+| 文件 | `docs/tools.mjs` 每個部分留自己的一筆（來源、舊版），`readme` 只寫在工具那一筆；規格每個部分一份；`home/keywords.ts` 留著舊名字 |
+
+開到另一個部分的專案檔時，`ProjectMenu` 會切過去打開；首頁的釘選與最近用過由 `currentIds` 換成新的 id。
+
 ## 設定面板的結構
 
 | 元件 | 主要 props | 說明 |
