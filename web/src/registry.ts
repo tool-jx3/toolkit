@@ -2170,6 +2170,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'Hero Forge', url: 'https://www.heroforge.com/' },
   },
+  {
+    id: 'cloth-folds',
+    name: '布料皺褶參考',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'ThreadFit', url: 'https://github.com/ycwdjb599-hub/ThreadFit' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

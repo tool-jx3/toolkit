@@ -31,7 +31,10 @@ void main() {
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }`;
 
-/** uKind：0＝人偶、1＝深度圖、2＝線稿 */
+/**
+ * uKind：0＝人偶、1＝深度圖、2＝線稿、3＝法線圖。
+ * 後面四個布料皺褶才用（0＝不要）：uFold 皺褶線、uDeep 凹進去的地方變暗、uSteps 明暗分幾階；uFocal＝一公尺外一公分佔幾格 × 100。
+ */
 export const COMPOSE_FRAGMENT = /* glsl */ `
 uniform sampler2D tTag;
 uniform sampler2D tDepth;
@@ -48,6 +51,10 @@ uniform vec2 uClip;
 uniform vec2 uRange;
 uniform float uFar;
 uniform float uFloor;
+uniform float uFold;
+uniform float uFocal;
+uniform float uDeep;
+uniform float uSteps;
 varying vec2 vUv;
 
 float far(vec2 p) {
@@ -56,6 +63,42 @@ float far(vec2 p) {
 }
 bool same(vec4 a, vec4 b, int c) {
   return c == 0 ? abs(a.a - b.a) < 0.002 : abs(a.b - b.b) < 0.002;
+}
+bool cloth(vec4 g) {
+  return g.b > 0.23 && g.b < 0.376;
+}
+/** 皺褶線：布在這裡往裡面凹（兩邊的表面朝著彼此） */
+float crease(vec2 p, vec4 g, float z) {
+  float r = clamp(1.25 * uFocal / z, 1.6, 48.0);
+  float best = 0.0;
+  for (int i = 0; i < 6; i++) {
+    float a = float(i) * 0.5235988;
+    vec2 d = vec2(cos(a), sin(a));
+    vec2 k = d * uTexel * r;
+    vec4 s = texture2D(tTag, p + k);
+    vec4 t = texture2D(tTag, p - k);
+    if (!same(g, s, 1) || !same(g, t, 1)) continue;
+    if (abs(far(p + k) + far(p - k) - 2.0 * z) > 2.5) continue;
+    float u = dot(s.xy * 2.0 - 1.0, d);
+    float v = dot(t.xy * 2.0 - 1.0, d);
+    float dip = v - u;
+    best = max(best, smoothstep(uFold, uFold + 0.3, dip) * (1.0 - smoothstep(0.35, 0.7, abs(u + v) / max(dip, 0.01))));
+  }
+  return best;
+}
+/** 凹進去、被旁邊擋住的地方：周圍比較近的有多少 */
+float deepness(vec2 p, float z) {
+  float sum = 0.0;
+  for (int i = 0; i < 20; i++) {
+    float k = (float(i) + 0.5) / 20.0;
+    float a = float(i) * 2.3999632;
+    float r = sqrt(k) * 5.0;
+    vec2 q = p + vec2(cos(a), sin(a)) * uTexel * (r * uFocal / z);
+    if (texture2D(tTag, q).a == 0.0) continue;
+    float dz = z - far(q);
+    sum += smoothstep(0.1, 0.4, dz / r) * (1.0 - smoothstep(6.0, 14.0, dz));
+  }
+  return clamp(sum / 20.0 * 1.7 - 0.12, 0.0, 1.0);
 }
 /** x＝輪廓與前後的落差、y＝同一個人身上兩塊的交界 */
 vec2 edge(vec2 p) {
@@ -72,7 +115,7 @@ vec2 edge(vec2 p) {
     if (!same(g, s, 1)) hit.x = 1.0;
     else if (g.a > 0.0) {
       float dz = abs(far(q) - z);
-      if (dz > 2.6 + z * 0.0045 * uWide / max(0.12, nz)) hit.x = 1.0;
+      if (dz > (uFold > 0.0 && cloth(g) ? 0.9 : 2.6) + z * 0.0045 * uWide / max(0.12, nz)) hit.x = 1.0;
       if (uDetail < 2) {
         vec4 t = texture2D(tTag, p + d * uTexel * uSeam);
         bool limb = !same(g, t, 0);
@@ -83,6 +126,7 @@ vec2 edge(vec2 p) {
       }
     }
   }
+  if (uFold > 0.0 && hit.x == 0.0 && cloth(g)) hit.y = max(hit.y, crease(p, g, z));
   return hit;
 }
 void main() {
@@ -103,12 +147,24 @@ void main() {
     gl_FragColor = vec4(vec3(deep), 1.0);
     return;
   }
+  if (uKind == 3) {
+    vec4 g = texture2D(tTag, vUv);
+    vec2 n = g.a > 0.0 ? g.xy * 2.0 - 1.0 : vec2(0.0);
+    gl_FragColor = vec4(vec3(n, sqrt(max(0.0, 1.0 - dot(n, n)))) * 0.5 + 0.5, 1.0);
+    return;
+  }
   float line = max(e.x, e.y * (uKind == 2 ? 0.8 : 0.55)) * uLine;
   vec4 c = uBack;
   if (uKind == 0) {
     vec4 s = texture2D(tColor, vUv);
     vec3 l = s.a > 0.0 ? s.rgb / s.a : vec3(0.0);
     l = mix(l * 12.92, 1.055 * pow(max(l, vec3(0.0031308)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, l));
+    if (uDeep > 0.0 && texture2D(tTag, vUv).a > 0.0) l *= 1.0 - uDeep * deepness(vUv, far(vUv));
+    if (uSteps > 0.0 && texture2D(tTag, vUv).a > 0.0) {
+      float y = clamp(dot(l, vec3(0.3, 0.59, 0.11)) * 1.25 - 0.22, 0.0, 0.999) * uSteps;
+      float w = clamp(fwidth(y), 0.001, 0.5);
+      l = vec3(clamp((floor(y) + smoothstep(1.0 - w, 1.0, fract(y))) / (uSteps - 1.0), 0.0, 1.0) * 0.86 + 0.13);
+    }
     c = vec4(clamp(l, 0.0, 1.0) * s.a, s.a) + uBack * (1.0 - s.a);
   }
   gl_FragColor = vec4(uInk, 1.0) * line + c * (1.0 - line);

@@ -1,5 +1,5 @@
 /**
- * 人物姿勢參考（pose-doll）和角色提示詞（chara-prompt）互相送東西（2026-12-24）。
+ * 人物姿勢參考（pose-doll）和角色提示詞（chara-prompt）互相送東西；布料皺褶（cloth-folds）收姿勢（2026-12-24）。
  * 送擺好的樣子（人偶、家具、鏡頭）與角色的說明；怎麼送見 `@/core/handoff`。
  */
 import { beginHandoff, handoffHref, sendHandoff } from '@/core/handoff';
@@ -10,6 +10,7 @@ import { CROPS, type Crop } from './stage';
 
 export const POSE_DOLL_ID = 'pose-doll';
 export const CHARA_PROMPT_ID = 'chara-prompt';
+export const CLOTH_FOLDS_ID = 'cloth-folds';
 const FORMAT = 'trpg-toolkit:pose';
 
 /** 擺好的樣子 */
@@ -56,7 +57,7 @@ export function parsePacket(text: string): PosePacket | null {
 
 /** 在點擊的當下呼叫：開新分頁，再把資料寫好。opened＝分頁開了沒（被擋住時一天內打開那個工具就會問） */
 export async function sendPose(
-  to: typeof POSE_DOLL_ID | typeof CHARA_PROMPT_ID,
+  to: typeof POSE_DOLL_ID | typeof CHARA_PROMPT_ID | typeof CLOTH_FOLDS_ID,
   from: string,
   packet: PosePacket,
 ): Promise<{ opened: boolean; sent: boolean }> {

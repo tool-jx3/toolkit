@@ -1,0 +1,184 @@
+/**
+ * 人偶 → 布會碰到的身體；從「穿衣服的姿勢」慢慢動到想要的姿勢（規格 3.2）。純計算。
+ * 全部用人偶自己的座標（還沒乘身高），所以體型再小，格子的數目都一樣。
+ */
+import { BufferGeometry, Matrix4, type Quaternion, Vector3 } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import {
+  type Block,
+  blockOf,
+  type Lathe,
+  latheDistance,
+  latheOf,
+  type Mover,
+  POSE_SIZE,
+} from '@/core/cloth';
+import type { Figure, Thing } from '@/core/doll/doc';
+import { standing } from '@/core/doll/figures';
+import { bodyPieces, handPieces } from '@/core/doll/flesh';
+import { sceneryParts } from '@/core/doll/props';
+import {
+  type Body,
+  type Joint,
+  JOINTS,
+  type Joints,
+  type Metrics,
+  metricsOf,
+  parentOf,
+  type Placement,
+  toQuat,
+  zeroJoints,
+} from '@/core/doll/skeleton';
+import { splitParts } from './split';
+
+const SKIP = new Set(['nose', 'ears']);
+export interface Rig {
+  body: Body;
+  m: Metrics;
+  movers: Mover[];
+}
+export function rigOf(f: Pick<Figure, 'body' | 'hands'>): Rig {
+  const m = metricsOf(f.body);
+  const movers: Mover[] = [];
+  for (const p of bodyPieces(f.body, m)) {
+    if (SKIP.has(p.part)) continue;
+    movers.push({
+      shape: latheOf(p.geometry, p.part === 'foot' || p.part === 'toe' ? 2 : 1),
+      bone: JOINTS.indexOf(p.joint),
+    });
+    p.geometry.dispose();
+  }
+  for (const side of ['L', 'R'] as const) {
+    /* 手指太細，整隻手當成一塊 */
+    const list = handPieces(f.hands[side], side, f.body.hand / 100);
+    const whole = mergeGeometries(
+      list.map((p) => {
+        const g = new BufferGeometry();
+        g.setAttribute('position', p.geometry.getAttribute('position'));
+        const index = p.geometry.getIndex();
+        return index ? g.setIndex(index).toNonIndexed() : g;
+      }),
+    );
+    movers.push({ shape: latheOf(whole), bone: JOINTS.indexOf(side === 'L' ? 'handL' : 'handR') });
+    whole.dispose();
+    for (const p of list) p.geometry.dispose();
+  }
+  return { body: f.body, m, movers };
+}
+
+/** 一個姿勢：骨盆在哪裡、每個關節自己轉多少 */
+export interface Stance {
+  at: Vector3;
+  turn: Record<Joint, Quaternion>;
+}
+export function stanceOf(f: Figure): Stance {
+  const { place } = standing(f);
+  return { at: place.hips.p.clone(), turn: turnsOf(f.joints) };
+}
+export const turnsOf = (joints: Joints): Record<Joint, Quaternion> =>
+  Object.fromEntries(JOINTS.map((j) => [j, toQuat(j, joints[j])])) as Record<Joint, Quaternion>;
+export function between(a: Stance, b: Stance, t: number): Stance {
+  return {
+    at: a.at.clone().lerp(b.at, t),
+    turn: Object.fromEntries(
+      JOINTS.map((j) => [j, a.turn[j].clone().slerp(b.turn[j], t)]),
+    ) as Stance['turn'],
+  };
+}
+export function placeStance(m: Metrics, s: Stance): Placement {
+  const out = {} as Placement;
+  for (const j of JOINTS) {
+    const parent = parentOf(j);
+    if (!parent) {
+      out[j] = { p: s.at.clone(), q: s.turn[j].clone() };
+      continue;
+    }
+    const base = out[parent];
+    out[j] = {
+      p: m.offset[j].clone().applyQuaternion(base.q).add(base.p),
+      q: base.q.clone().multiply(s.turn[j]),
+    };
+  }
+  return out;
+}
+export function writePose(p: Placement, out: Float32Array): Float32Array {
+  JOINTS.forEach((j, i) => {
+    const { p: at, q } = p[j];
+    out.set([q.x, q.y, q.z, q.w, at.x, at.y, at.z, 1], i * POSE_SIZE);
+  });
+  return out;
+}
+
+/** 穿衣服時的姿勢：手往旁邊張開多少度（0＝平舉、90＝垂下）、腳張開一點 */
+export function dressing(f: Pick<Figure, 'body' | 'hands'>, down: number): Figure {
+  const joints = zeroJoints();
+  joints.armL = [0, 0, 90 - down];
+  joints.armR = [0, 0, 90 - down];
+  joints.thighL = [0, 0, 7];
+  joints.thighR = [0, 0, 7];
+  return {
+    ...({ id: '', pose: '', x: 0, z: 0, turn: 0, lift: 0, hip: [0, 0], bond: null } as const),
+    hip: [0, 0],
+    joints,
+    hands: f.hands,
+    held: {} as Figure['held'],
+    body: f.body,
+    color: '',
+    propColor: '',
+  };
+}
+
+/** 量身：某個姿勢下，任何一點離身體多遠 */
+export class Fitting {
+  private readonly parts: { shape: Lathe; inv: Matrix4 }[];
+  constructor(
+    readonly rig: Rig,
+    readonly place: Placement,
+    skip?: (j: Joint) => boolean,
+  ) {
+    this.parts = rig.movers.flatMap((v) => {
+      const j = JOINTS[v.bone]!;
+      if (skip?.(j)) return [];
+      const inv = new Matrix4()
+        .compose(place[j].p, place[j].q, new Vector3(1, 1, 1))
+        .invert();
+      return [{ shape: v.shape, inv }];
+    });
+  }
+  private readonly v = new Vector3();
+  private readonly out = [0, 0, 0, 0];
+  distance(x: number, y: number, z: number): number {
+    let best = Infinity;
+    for (const { shape, inv } of this.parts) {
+      this.v.set(x, y, z).applyMatrix4(inv);
+      if (latheDistance(shape, this.v.x, this.v.y, this.v.z, this.out))
+        best = Math.min(best, this.out[0]!);
+    }
+    return best;
+  }
+  /** 從外面往中心走，碰到身體前停下來：這個方向上離中心多遠 */
+  reach(x: number, y: number, z: number, dx: number, dz: number, pad: number, most = 60): number {
+    for (let r = most; r > 0; r -= 0.5)
+      if (this.distance(x + dx * r, y, z + dz * r) < pad) return r + 0.5;
+    return 0;
+  }
+}
+
+/** 家具 → 凸的塊（換成人偶自己的座標） */
+export function blocksOf(things: readonly Thing[], f: Figure | null): Block[] {
+  const inverse = f ? standing(f).inverse : new Matrix4();
+  return things.flatMap((t) => {
+    const m = new Matrix4()
+      .makeRotationY((t.turn * Math.PI) / 180)
+      .scale(new Vector3(t.size / 100, (t.size * t.tall) / 1e4, t.size / 100))
+      .setPosition(t.x, t.raise, t.z)
+      .premultiply(inverse);
+    return sceneryParts(t.kind).flatMap((p) =>
+      splitParts(p.geometry).map((g) => {
+        const b = blockOf(g, m);
+        g.dispose();
+        return b;
+      }),
+    );
+  });
+}

@@ -123,12 +123,12 @@ const CROP_PARTS: Record<Crop, (limb: string) => boolean> = {
   face: (l) => l === 'head',
 };
 
-interface Tagged extends Mesh<BufferGeometry, MeshStandardMaterial | ShaderMaterial> {
+export interface Tagged extends Mesh<BufferGeometry, MeshStandardMaterial | ShaderMaterial> {
   look: MeshStandardMaterial;
   tag: ShaderMaterial;
-  role: 'body' | 'prop' | 'thing';
+  role: 'body' | 'prop' | 'thing' | 'cloth';
 }
-interface Doll {
+export interface Doll {
   group: Group;
   joints: Map<string, Group>;
   meshes: Tagged[];
@@ -138,7 +138,7 @@ interface Doll {
   hold: Record<Side, Group>;
   seen: Figure | null;
 }
-interface Item {
+export interface Item {
   group: Group;
   meshes: Tagged[];
   kind: string;
@@ -171,8 +171,11 @@ const PARTS = [
 const idOf = (part: string, left: boolean) =>
   part === 'head' ? 1 : 10 + PARTS.indexOf(part) + (left ? 40 : 0);
 
+/** 人偶的四種圖，加上布料皺褶用的三種：明暗分階、法線、拉扯 */
+export type PaintKind = MapKind | 'steps' | 'normal' | 'strain';
+
 export interface PaintOptions {
-  kind: MapKind;
+  kind: PaintKind;
   doc: DollDoc;
   figures: readonly Figure[];
   look: Look;
@@ -186,24 +189,24 @@ export interface PaintOptions {
 
 export class DollStage {
   readonly view: OrbitView;
-  private readonly dolls: Doll[] = [];
-  private readonly items: Item[] = [];
+  protected readonly dolls: Doll[] = [];
+  protected readonly items: Item[] = [];
   private readonly ground: Mesh<PlaneGeometry, ShadowMaterial>;
   private readonly floor: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly grid: GridHelper;
   private readonly sun = new DirectionalLight(0xffffff, 2.4);
   private readonly fill = new HemisphereLight(0xffffff, 0xb9aea4, 1.5);
   private readonly ambient = new AmbientLight(0xffffff, 0.25);
-  private readonly screen: Mesh<PlaneGeometry, ShaderMaterial>;
+  protected readonly screen: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly screenScene = new Scene();
   private readonly flat = new Scene();
   private readonly flatCamera = new OrthographicCamera(0, 1, 1, 0, -1, 1);
   private readonly shapes: Mesh<BufferGeometry, ShaderMaterial>;
-  private readonly tagTarget: WebGLRenderTarget;
-  private readonly colorTarget: WebGLRenderTarget;
-  private readonly camera = new PerspectiveCamera(FOV, 1, 1, 2000);
-  private doc: DollDoc | null = null;
-  private kind: MapKind = 'doll';
+  protected readonly tagTarget: WebGLRenderTarget;
+  protected readonly colorTarget: WebGLRenderTarget;
+  protected readonly camera = new PerspectiveCamera(FOV, 1, 1, 2000);
+  protected doc: DollDoc | null = null;
+  protected kind: PaintKind = 'doll';
   private handles: { figure: Figure; hot: Handle | null } | null = null;
   private quiet = false;
   onLook: ((l: Look) => void) | null = null;
@@ -280,6 +283,10 @@ export class DollStage {
           uRange: { value: new Vector2() },
           uFar: { value: 0.25 },
           uFloor: { value: 0.6 },
+          uFold: { value: 0 },
+          uFocal: { value: 1 },
+          uDeep: { value: 0 },
+          uSteps: { value: 0 },
         },
       }),
     );
@@ -315,7 +322,7 @@ export class DollStage {
       uniforms: { uId: { value: id }, uGroup: { value: group }, uFace: { value: face } },
     });
   }
-  private tagged(
+  protected tagged(
     geometry: BufferGeometry,
     id: number,
     group: number,
@@ -336,7 +343,7 @@ export class DollStage {
     mesh.frustumCulled = false;
     return mesh;
   }
-  private drop(meshes: Tagged[], under: Object3D): Tagged[] {
+  protected drop(meshes: Tagged[], under: Object3D): Tagged[] {
     const keep: Tagged[] = [];
     for (const v of meshes) {
       let p: Object3D | null = v;
@@ -353,9 +360,34 @@ export class DollStage {
     return keep;
   }
 
+  /* ---------- 給別的工具接上去的地方（布料皺褶） ---------- */
+
+  /** 人偶以外的模型（衣服） */
+  protected extras(): readonly Tagged[] {
+    return [];
+  }
+  /** 畫面裡的東西在哪裡：遠近與光照的範圍 */
+  protected spots(figures: readonly Figure[]): Dot[] {
+    return figures.flatMap(stageSpheres);
+  }
+  /** 人偶現在擺成什麼樣子 */
+  protected placed(f: Figure): ReturnType<typeof standing> {
+    return standing(f);
+  }
+  /** 做好的一塊身體 */
+  protected shaped(g: BufferGeometry): BufferGeometry {
+    return g;
+  }
+  protected shows(v: Tagged, props: boolean): boolean {
+    return v.role === 'body' || v.role === 'cloth' || props;
+  }
+  /** 上色之後、畫之前 */
+  protected recolor(_o: PaintOptions): void {}
+  protected compose(_u: Record<string, { value: unknown }>, _o: PaintOptions): void {}
+
   /* ---------- 人偶 ---------- */
 
-  private syncDolls(figures: readonly Figure[]): void {
+  protected syncDolls(figures: readonly Figure[]): void {
     while (this.dolls.length > figures.length) {
       const d = this.dolls.pop()!;
       this.drop(d.meshes, d.group);
@@ -389,12 +421,12 @@ export class DollStage {
       this.syncDoll(d, f, i);
     });
   }
-  private syncDoll(d: Doll, f: Figure, i: number): void {
+  protected syncDoll(d: Doll, f: Figure, i: number): void {
     if (d.seen === f) return;
     d.seen = f;
     const group = 100 + i * 20;
     const key = BODY_KEYS.map((k) => f.body[k]).join();
-    const { m, place, matrix } = standing(f);
+    const { m, place, matrix } = this.placed(f);
     if (d.bodyKey !== key) {
       d.bodyKey = key;
       d.handKey = { L: '', R: '' };
@@ -402,7 +434,7 @@ export class DollStage {
       d.meshes = d.meshes.filter((v) => v.role !== 'body');
       for (const p of bodyPieces(f.body, m)) {
         const mesh = this.tagged(
-          p.geometry,
+          this.shaped(p.geometry),
           idOf(p.part, p.joint.endsWith('L')),
           group,
           'body',
@@ -422,7 +454,12 @@ export class DollStage {
         for (const v of old) this.drop([v], v);
         d.meshes = d.meshes.filter((v) => v.userData.hand !== s);
         for (const p of handPieces(f.hands[s], s, f.body.hand / 100)) {
-          const mesh = this.tagged(p.geometry, idOf(p.part, s === 'L'), group, 'body');
+          const mesh = this.tagged(
+            this.shaped(p.geometry),
+            idOf(p.part, s === 'L'),
+            group,
+            'body',
+          );
           mesh.name = p.tone;
           mesh.userData.hand = s;
           d.joints.get(p.joint)!.add(mesh);
@@ -514,7 +551,7 @@ export class DollStage {
 
   setScene(
     doc: DollDoc,
-    kind: MapKind,
+    kind: PaintKind,
     handles: { figure: Figure; hot: Handle | null } | null,
   ): void {
     this.doc = doc;
@@ -522,7 +559,7 @@ export class DollStage {
     this.handles = handles;
     this.view.invalidate();
   }
-  private draw(): void {
+  protected draw(): void {
     if (!this.doc) return;
     const { width, height } = this.view.size;
     this.paint({
@@ -536,7 +573,7 @@ export class DollStage {
       handles: this.handles,
     });
   }
-  private aim(look: Look, aspect: number): void {
+  protected aim(look: Look, aspect: number): void {
     const c = this.camera;
     c.fov = look.fov;
     c.aspect = aspect;
@@ -555,7 +592,7 @@ export class DollStage {
     this.syncThings(things);
     this.aim(o.look, width / height);
     const c = this.camera;
-    const dots = figures.flatMap(stageSpheres);
+    const dots = this.spots(figures);
     const depths = dots.map((s) => ({
       d: -s.p.clone().applyMatrix4(c.matrixWorldInverse).z,
       r: s.r,
@@ -575,9 +612,14 @@ export class DollStage {
       renderer.setRenderTarget(null);
       return;
     }
-    const all = [...this.dolls.flatMap((d) => d.meshes), ...this.items.flatMap((d) => d.meshes)];
-    const showProps = kind === 'doll' || doc.props;
-    for (const v of all) v.visible = v.role === 'body' || showProps;
+    const all = [
+      ...this.dolls.flatMap((d) => d.meshes),
+      ...this.items.flatMap((d) => d.meshes),
+      ...this.extras(),
+    ];
+    const shaded = kind === 'doll' || kind === 'steps' || kind === 'strain';
+    const showProps = shaded || doc.props;
+    for (const v of all) v.visible = this.shows(v, showProps);
 
     /* 1. 每一塊的編號 */
     const max = renderer.capabilities.maxTextureSize;
@@ -602,8 +644,9 @@ export class DollStage {
     for (const v of all) v.material = v.look;
 
     /* 2. 有光影的人偶 */
-    if (kind === 'doll') {
+    if (shaded) {
       this.light(doc, dots);
+      this.recolor(o);
       this.ground.visible = doc.shadow && doc.shade !== 'paper';
       this.grid.visible = doc.grid;
       this.colorTarget.setSize(width, height);
@@ -617,7 +660,7 @@ export class DollStage {
     /* 3. 合成 */
     const u = this.screen.material.uniforms;
     const unit = Math.min(width, height) / 1000;
-    u.uKind!.value = kind === 'doll' ? 0 : kind === 'depth' ? 1 : 2;
+    u.uKind!.value = shaded ? 0 : kind === 'depth' ? 1 : kind === 'line' ? 2 : 3;
     u.uDetail!.value = doc.detail === 'all' ? 0 : doc.detail === 'body' ? 1 : 2;
     u.uTexel!.value.set(1 / (width * twice), 1 / (height * twice));
     const wide = Math.max(0.75, unit * 1.35 * (doc.lineWidth / 100)) * twice;
@@ -630,9 +673,10 @@ export class DollStage {
     const ink = kind === 'line' ? (doc.lineart === 'white' ? '#ffffff' : '#000000') : doc.ink;
     const back =
       kind === 'line' ? (doc.lineart === 'white' ? '#000000' : '#ffffff') : doc.background;
-    const clear = kind === 'doll' && (o.transparent ?? !doc.backdrop);
+    const clear = shaded && (o.transparent ?? !doc.backdrop);
     u.uInk!.value.set(...rgb(ink));
     u.uBack!.value.set(...(clear ? ([0, 0, 0] as const) : rgb(back)), clear ? 0 : 1);
+    this.compose(u, o);
     renderer.setRenderTarget(target);
     renderer.clear();
     renderer.render(this.screenScene, this.flatCamera);
@@ -682,7 +726,7 @@ export class DollStage {
 
   /* ---------- 骨架、把手：直接畫在畫面上（px） ---------- */
 
-  private flatten(width: number, height: number, list: Shape[]): void {
+  protected flatten(width: number, height: number, list: Shape[]): void {
     const pos: number[] = [];
     const tint: number[] = [];
     for (const s of list) {
@@ -712,7 +756,7 @@ export class DollStage {
     geo.dispose();
   }
   /** 舞台的點 → 畫面（px）；在鏡頭後面是 null */
-  private toScreen(p: Vector3, width: number, height: number): [number, number] | null {
+  protected toScreen(p: Vector3, width: number, height: number): [number, number] | null {
     const v = p.clone().project(this.camera);
     if (v.z > 1 || v.z < -1.5) return null;
     return [((v.x + 1) / 2) * width, ((1 - v.y) / 2) * height];
@@ -808,7 +852,7 @@ export class DollStage {
     });
   }
   /** 繪圖緩衝區的 px ÷ 畫面的 px */
-  private get pixel(): number {
+  protected get pixel(): number {
     const w = this.view.canvas.getBoundingClientRect().width;
     return w > 0 ? this.view.size.width / w : 1;
   }
@@ -915,7 +959,7 @@ export class DollStage {
     look(this.items, 'thing');
     return best;
   }
-  private rayAt(clientX: number, clientY: number): Raycaster {
+  protected rayAt(clientX: number, clientY: number): Raycaster {
     const { width, height } = this.view.size;
     this.aim(this.getLook(), width / height);
     const [x, y] = this.local(clientX, clientY);
@@ -995,7 +1039,7 @@ export class DollStage {
   }
 }
 
-interface Shape {
+export interface Shape {
   x: number;
   y: number;
   rx: number;
