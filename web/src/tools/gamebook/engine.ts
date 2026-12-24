@@ -32,6 +32,8 @@ export interface BookConfig {
   author: string;
   intro: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   stats: { name: string; start: number; max: number; zero: number }[];
   bag: string[];
   parts: PlayPart[];

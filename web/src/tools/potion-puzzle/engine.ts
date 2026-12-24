@@ -8,6 +8,8 @@ export interface PotionConfig {
   win: string;
   lose: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   items: { name: string; art: string }[];
   slots: number;
   repeat: boolean;

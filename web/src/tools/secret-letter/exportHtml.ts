@@ -3,6 +3,7 @@ import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
 import { openSealed, sealText } from '@/core/interactive/seal';
 import { pictureSvg } from '@/core/vector';
+import { openingSvg } from '@/core/vector/openings';
 import { envelopeShapes, PAPER } from './art';
 import { type LettersConfig, mountLetters } from './engine';
 import type { LettersDoc } from './model';
@@ -21,6 +22,7 @@ export function playConfig(d: LettersDoc): LettersConfig {
   return {
     title: d.title.trim(),
     intro: d.intro.trim(),
+    opening: openingSvg(d.opening),
     accent: '#d9a441',
     names: pick ? list.map((l) => l.name.trim()) : null,
     art: pick ? list.map((l) => art(l.name)) : [art('')],

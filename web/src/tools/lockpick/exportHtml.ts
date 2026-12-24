@@ -1,5 +1,6 @@
 import { type InteractiveHtml, interactiveFileName, mountedHtml } from '@/core/interactive';
 import { playerCss } from '@/core/interactive/playerCss';
+import { openingSvg } from '@/core/vector/openings';
 import { type LockConfig, mountLock } from './engine';
 import { type Built, type LockDoc, levelFor, OUTCOMES } from './model';
 import { SLOTS } from './rules';
@@ -15,6 +16,7 @@ export const playConfig = (d: LockDoc, built: readonly Built[]): LockConfig => (
   intro: d.intro.trim(),
   win: d.win.trim(),
   lose: d.lose.trim(),
+  opening: openingSvg(d.opening),
   accent: d.accent,
   metal: METAL[d.metal],
   time: d.time,

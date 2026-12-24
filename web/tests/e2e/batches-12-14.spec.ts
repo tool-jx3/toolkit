@@ -263,6 +263,21 @@ test('倒水謎題：倒不出來會說；照解法倒對；次數用完', async
   await expect(lost(page)).toBeVisible();
   expect(errors).toEqual([]);
 });
+test('倒水謎題：開場圖跟著樣子換，可以不放', async ({ page }) => {
+  const errors = await openTool(page, 'jug-puzzle');
+  const art = page.locator('.pz-scene .pz-art');
+  await expect(art).toHaveCount(1);
+  const first = await art.innerHTML();
+  await radio(page, '藥瓶');
+  await expect.poll(async () => (await art.innerHTML()) !== first).toBe(true);
+  await tab(page, '文字');
+  await expect(page.getByTestId('opening')).toContainText('煉金工作室');
+  await page.getByTestId('opening').click();
+  await page.getByRole('option', { name: '不放圖', exact: true }).click();
+  await expect(page.locator('.pz-cover')).toBeVisible();
+  await expect(art).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
 test('倒水謎題：自己寫的大小倒不出來時有提醒', async ({ page }) => {
   const errors = await openTool(page, 'jug-puzzle');
   await radio(page, '自己寫');

@@ -6,6 +6,8 @@ export interface ElevatorConfig {
   title: string;
   intro: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   columns: number;
   floors: { label: string; scene: string; on: string; off: string }[];
   /** 沒有字的按鈕 */

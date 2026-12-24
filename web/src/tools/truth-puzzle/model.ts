@@ -1,4 +1,5 @@
 import { asArray, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import { LEVEL_IDS, type LevelId, MAX_PEOPLE, MIN_PEOPLE, MODES, type Mode } from './rules';
 
 export const TOOL_ID = 'truth-puzzle';
@@ -7,6 +8,8 @@ export type Look = (typeof LOOKS)[number];
 export interface TruthDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   win: string;
   lose: string;
   mode: Mode;
@@ -21,6 +24,7 @@ export interface TruthDoc {
 export const initialDoc = (): TruthDoc => ({
   title: '五個人的證詞',
   intro: '管家倒在書房裡，窗戶從裡面鎖著。昨晚留在宅子裡的五個人，各說了一句話。',
+  opening: 'study',
   win: '那個人慢慢放下手裡的茶杯，不再說話。',
   lose: '所有人都看著你。真正的那個人，悄悄鬆了一口氣。',
   mode: 'culprit',
@@ -43,6 +47,7 @@ export function normalize(raw: unknown): TruthDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, f.opening),
     win: asText(d.win, f.win, 300),
     lose: asText(d.lose, f.lose, 300),
     mode: asOneOf(d.mode, MODES, f.mode),

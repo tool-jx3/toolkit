@@ -8,6 +8,8 @@ export interface LockConfig {
   win: string;
   lose: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   metal: { face: string; edge: string; dark: string; pick: string };
   time: number;
   tries: number;
@@ -79,6 +81,12 @@ export function mountLock(root: HTMLElement, cfg: LockConfig): { destroy(): void
     root.className = 'pz';
     root.style.setProperty('--pz-accent', cfg.accent);
     const box = make('div', 'pz-cover');
+    if (cfg.opening) {
+      box.classList.add('pz-scene');
+      const art = make('div', 'pz-art');
+      art.innerHTML = cfg.opening;
+      box.append(art);
+    }
     if (big && cfg.title) box.append(make('h1', 'pz-title', cfg.title));
     if (text) {
       const p = make('p', 'pz-text', text);

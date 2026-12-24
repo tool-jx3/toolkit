@@ -1,4 +1,5 @@
 import { asBool, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import { KEYS, type Key } from './rules';
 import type { Voice } from './tone';
 
@@ -25,6 +26,8 @@ export interface MelodyDoc {
   paper: Paper;
   symbols: SymbolSet;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   win: string;
   /** 玩家的網頁上放哪一種譜；none 是不放 */
   clue: Score | 'none';
@@ -43,6 +46,7 @@ export const initialDoc = (): MelodyDoc => ({
   paper: 'old',
   symbols: 'sky',
   intro: '壞掉的音樂盒旁邊有一架小鋼琴，琴蓋內側貼著半張譜。',
+  opening: 'piano',
   win: '最後一個音落下，音樂盒的底板彈開，裡面有一把生鏽的鑰匙。',
   clue: 'staff',
   marks: 'letter',
@@ -62,6 +66,7 @@ export function normalize(raw: unknown): MelodyDoc {
     paper: asOneOf(d.paper, PAPERS, f.paper),
     symbols: asOneOf(d.symbols, SYMBOL_SETS, f.symbols),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, f.opening),
     win: asText(d.win, f.win, 600),
     clue: asOneOf(d.clue, ['none', ...SCORES] as const, f.clue),
     marks: asOneOf(d.marks, KEY_MARKS, f.marks),

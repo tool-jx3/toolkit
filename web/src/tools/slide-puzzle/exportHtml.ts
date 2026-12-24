@@ -2,6 +2,7 @@ import { type InteractiveHtml, interactiveFileName, mountedHtml } from '@/core/i
 import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
 import { pictureSvg } from '@/core/vector';
+import { openingSvg } from '@/core/vector/openings';
 import { blockShapes, CELL, floorShapes, LOOK } from './art';
 import { mountSlide, type SlideConfig } from './engine';
 import type { SlideDoc } from './model';
@@ -16,6 +17,7 @@ export const playConfig = (d: SlideDoc, s: Slide): SlideConfig => {
     intro: d.intro.trim(),
     win: d.win.trim(),
     lose: d.lose.trim(),
+    opening: openingSvg(d.opening),
     accent: d.color,
     size: s.size,
     rim: RIM,

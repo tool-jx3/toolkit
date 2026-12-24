@@ -1,5 +1,6 @@
 import { asArray, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 
 export const TOOL_ID = 'secret-letter';
 export const MAX_LETTERS = 12;
@@ -18,6 +19,8 @@ export interface Letter {
 export interface LettersDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   way: Way;
   letters: Letter[];
   paper: Paper;
@@ -31,6 +34,7 @@ export interface LettersDoc {
 export const initialDoc = (): LettersDoc => ({
   title: '桌上的信',
   intro: '燭台旁整整齊齊排著幾封信，每一封都寫著名字。只能拆自己的那一封。',
+  opening: 'letters',
   way: 'pick',
   letters: [
     {
@@ -77,6 +81,7 @@ export function normalize(raw: unknown): LettersDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, f.opening),
     way: asOneOf(d.way, WAYS, f.way),
     letters: list.length ? list : f.letters,
     paper: asOneOf(d.paper, PAPERS, f.paper),

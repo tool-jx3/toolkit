@@ -10,6 +10,7 @@ import {
   createDocTool,
 } from '@/core/storage';
 import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import { GLYPH_SETS, type GlyphSet } from './rules';
 import { MOODS, type Mood } from './tables';
 
@@ -29,6 +30,8 @@ export interface Order {
 export interface PagerDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   orders: Order[];
   turn: Turn;
   /** 機身上刻的字 */
@@ -57,6 +60,7 @@ export const newOrder = (text = ''): Order => ({ id: uid(), text, limit: 0 });
 export const initialDoc = (): PagerDoc => ({
   title: '口袋裡的呼叫器',
   intro: '它從來沒有響過，直到你踏進這座城市。',
+  opening: 'alley',
   orders: [
     { id: 'o1', text: '在鐘敲響之前，把一扇關著的門打開。不可以說明理由。', limit: 0 },
     { id: 'o2', text: '向第三個遇見的人借一枚硬幣。事成之後，敲三下桌子。', limit: 0 },
@@ -96,6 +100,7 @@ export function normalize(raw: unknown): PagerDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, f.opening),
     orders: orders.length ? orders : f.orders,
     turn: asOneOf(d.turn, TURNS, f.turn),
     mark: asText(d.mark, f.mark, 16),

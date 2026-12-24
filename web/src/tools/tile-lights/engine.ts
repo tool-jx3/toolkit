@@ -7,6 +7,8 @@ export interface LightsConfig {
   win: string;
   lose: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   cols: number;
   /** 每一格亮、暗的圖；缺格是 null */
   art: ({ on: string; off: string } | null)[];

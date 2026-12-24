@@ -2,6 +2,7 @@
 import { Dices } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { playerKit } from '@/core/interactive/playerKit';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Field, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
@@ -132,6 +133,7 @@ function TextTab() {
       <Section title="開場與結束" persistKey="prescript-pager:text">
         <F.Text label="標題" maxLength={40} {...F.on('title')} />
         <F.Text label="開場的說明" rows={2} maxLength={300} {...F.on('intro')} />
+        <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
         <F.Text label="發完之後" maxLength={60} {...F.on('endText')} />
       </Section>
       <Section title="回報" persistKey="prescript-pager:answer">

@@ -1,6 +1,7 @@
 /** 管線機關：轉動格子，把源頭接到每個終點。規格：docs/refactor/specs/pipe-puzzle.md */
 import { Shuffle } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Section, Segmented, Tabs } from '@/ui';
 import { DocToolShell, PictureExport, PictureStage } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
@@ -78,6 +79,7 @@ function TextTab() {
     <Section title="文字與顏色" persistKey="pipe-puzzle:text">
       <F.Text label="標題" maxLength={40} {...F.on('title')} />
       <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+      <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
       <F.Text label="解開之後" rows={3} maxLength={300} {...F.on('win')} />
       <F.Text label="時間到" rows={2} maxLength={300} {...F.on('lose')} />
       <F.Color label="流過的顏色" {...F.on('color')} />

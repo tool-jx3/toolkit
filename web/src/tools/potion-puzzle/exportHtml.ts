@@ -2,6 +2,7 @@ import { type InteractiveHtml, interactiveFileName, mountedHtml } from '@/core/i
 import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
 import { pictureSvg } from '@/core/vector';
+import { openingSvg } from '@/core/vector/openings';
 import { bottleShapes, LOOK, nameOf } from './art';
 import { mountPotion, type PotionConfig } from './engine';
 import type { PotionDoc, Theme } from './model';
@@ -16,6 +17,7 @@ export const playConfig = (d: PotionDoc, p: Potion): PotionConfig => ({
   intro: d.intro.trim(),
   win: d.win.trim(),
   lose: d.lose.trim(),
+  opening: openingSvg(d.opening),
   accent: '#e0a93a',
   items: Array.from({ length: p.kinds }, (_, i) => ({
     name: nameOf(d, i),

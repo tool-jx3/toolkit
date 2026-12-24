@@ -1,6 +1,7 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
 import { asArray, asBool, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import { asImageRef } from '@/ui/DocImage';
 import { tidyCode } from './rules';
 
@@ -46,6 +47,8 @@ export interface FileDoc {
   look: Look;
   stamp: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
 }
 export const uid = (): string => Math.random().toString(36).slice(2, 10);
 export const newPart = (): Part => ({ id: uid(), title: '新的段落', text: '', stage: 0 });
@@ -110,6 +113,7 @@ export const initialDoc = (): FileDoc => ({
   look: 'archive',
   stamp: '機密',
   intro: '你的權限只能閱讀一部分。取得授權碼之後，再回來輸入。',
+  opening: 'archive',
 });
 export function normalize(raw: unknown): FileDoc {
   const d = asRecord(raw);
@@ -160,6 +164,7 @@ export function normalize(raw: unknown): FileDoc {
     look: asOneOf(d.look, LOOKS, f.look),
     stamp: asText(d.stamp, f.stamp, 6),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, f.opening),
   };
 }
 export const tool = createDocTool<FileDoc>({ id: TOOL_ID, initial: initialDoc, normalize });

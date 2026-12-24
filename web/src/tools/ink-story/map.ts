@@ -40,6 +40,7 @@ export function mapBook(nodes: readonly Node[]): BookDoc {
     title: '',
     author: '',
     intro: '',
+    opening: 'none',
     look: 'paper',
     stats: [],
     bag: '',

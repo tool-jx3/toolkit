@@ -1,4 +1,5 @@
 import { asArray, asBool, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import { MAX_KINDS, MAX_SLOTS, MIN_KINDS, MIN_SLOTS } from './rules';
 
 export const TOOL_ID = 'potion-puzzle';
@@ -7,6 +8,8 @@ export type Theme = (typeof THEMES)[number];
 export interface PotionDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   win: string;
   lose: string;
   theme: Theme;
@@ -46,9 +49,12 @@ export const TEXT: Record<Theme, Pick<PotionDoc, 'title' | 'intro' | 'win' | 'lo
     lose: '老闆把吧檯擦乾淨，打烊了。',
   },
 };
+/** 每種樣子配的開場圖 */
+export const OPENING: Record<Theme, OpeningPick> = { potion: 'lab', lab: 'ward', bar: 'bar' };
 export const initialDoc = (): PotionDoc => ({
   ...TEXT.potion,
   theme: 'potion',
+  opening: OPENING.potion,
   names: [...NAMES.potion],
   kinds: 6,
   slots: 4,
@@ -64,6 +70,7 @@ export function normalize(raw: unknown): PotionDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, OPENING[asOneOf(d.theme, THEMES, f.theme)]),
     win: asText(d.win, f.win, 300),
     lose: asText(d.lose, f.lose, 300),
     theme: asOneOf(d.theme, THEMES, f.theme),

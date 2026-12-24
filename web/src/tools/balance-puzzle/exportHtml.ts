@@ -2,6 +2,7 @@ import { type InteractiveHtml, interactiveFileName, mountedHtml } from '@/core/i
 import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
 import { pictureSvg } from '@/core/vector';
+import { openingSvg } from '@/core/vector/openings';
 import { beamShapes, standShapes, thingShapes, timesOf } from './art';
 import { type BalanceConfig, mountBalance } from './engine';
 import type { BalanceDoc } from './model';
@@ -12,6 +13,7 @@ export const playConfig = (d: BalanceDoc): BalanceConfig => ({
   intro: d.intro.trim(),
   win: d.win.trim(),
   lose: d.lose.trim(),
+  opening: openingSvg(d.opening),
   accent: '#e0b04a',
   art: Array.from({ length: d.count }, (_, i) =>
     pictureSvg({ width: 100, height: 100, items: thingShapes(d.thing, i + 1) }),

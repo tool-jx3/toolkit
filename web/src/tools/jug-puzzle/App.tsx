@@ -1,13 +1,14 @@
 /** 倒水謎題：用沒有刻度的容器量出剛好的份量。規格：docs/refactor/specs/jug-puzzle.md */
 import { Shuffle } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo } from 'react';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { jugPicture } from './art';
 import { type JugConfig, mountJugs } from './engine';
 import { buildHtml, htmlFileName, libs, playConfig, playCss, puzzleOf } from './exportHtml';
-import { type JugDoc, TEXT, THEMES, tool } from './model';
+import { type JugDoc, OPENING, TEXT, THEMES, tool } from './model';
 import { KINDS, LEVEL_IDS, MAX_SIZE } from './rules';
 import { KIND_LABEL, LEVEL_LABEL, S, THEME_LABEL } from './strings';
 
@@ -26,6 +27,7 @@ function PuzzleTab({ problem }: { problem: string | null }) {
             /* 還沒改過的文字跟著換 */
             for (const k of ['title', 'intro', 'win', 'lose', 'unit'] as const)
               if (d[k] === TEXT[d.theme][k]) d[k] = TEXT[v][k];
+            if (d.opening === OPENING[d.theme]) d.opening = OPENING[v];
             d.theme = v;
           }}
           options={THEMES.map((v) => ({ value: v, label: THEME_LABEL[v] }))}
@@ -98,6 +100,7 @@ function TextTab() {
     <Section title="文字" persistKey="jug-puzzle:text">
       <F.Text label="標題" maxLength={40} {...F.on('title')} />
       <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+      <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
       <F.Text label="量對了" rows={3} maxLength={300} {...F.on('win')} />
       <F.Text label="次數用完" rows={2} maxLength={300} {...F.on('lose')} />
     </Section>

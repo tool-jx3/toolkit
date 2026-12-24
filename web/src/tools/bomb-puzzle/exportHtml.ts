@@ -1,6 +1,8 @@
 import { type InteractiveHtml, interactiveFileName, mountedHtml } from '@/core/interactive';
+import { openingCss } from '@/core/interactive/playerCss';
 import { pictureSvg } from '@/core/vector';
 import { emblem, emblemName } from '@/core/vector/emblems';
+import { openingSvg } from '@/core/vector/openings';
 import { type BombConfig, mountBomb, type PlayModule } from './engine';
 import type { BombDoc, Built } from './model';
 import { type ColorId, colorOf, type Module } from './rules';
@@ -35,6 +37,7 @@ export const playConfig = (d: BombDoc, b: Built): BombConfig => ({
   serial: b.bomb.serial,
   batteries: b.bomb.batteries,
   modules: b.modules.map(playModule),
+  opening: openingSvg(d.opening),
   accent: d.accent,
   labels: { ...S.player },
 });
@@ -45,6 +48,7 @@ export const playCss = (s: string): string =>
     `${s} *{box-sizing:border-box}`,
     `${s} button{font:inherit;color:inherit;cursor:pointer}${s} button:disabled{cursor:default}`,
     `${s} :focus-visible{outline:3px solid #ffd166;outline-offset:2px}`,
+    openingCss(`${s} .bm-cover`, 290),
     `${s} .bm-cover{display:flex;flex-direction:column;align-items:center;gap:14px;min-height:320px;justify-content:center;padding:20px;text-align:center}`,
     `${s} .bm-title{margin:0;font-size:28px;line-height:1.35;overflow-wrap:anywhere}`,
     `${s} .bm-text{margin:0;max-width:36em;white-space:pre-line;overflow-wrap:anywhere}`,

@@ -3,6 +3,7 @@ import { CircleCheck, FileText, Play, Plus, Shuffle, Trash2, TriangleAlert } fro
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { withKit } from '@/core/interactive/playerKit';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Field, Notice, Section, Select, TextArea, TextOutputPanel, useToast } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
@@ -72,6 +73,7 @@ function BookTab() {
         <F.Text label="書名" maxLength={60} testId="gamebook-title" {...F.on('title')} />
         <F.Text label="作者" maxLength={40} {...F.on('author')} />
         <F.Text label="開始之前的話" rows={4} maxLength={1000} {...F.on('intro')} />
+        <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
         <F.Seg
           label="樣子"
           columns={3}

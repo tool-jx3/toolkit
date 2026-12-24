@@ -1,4 +1,5 @@
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import { LEVELS, type Lock, makeLock } from './rules';
 
 export const TOOL_ID = 'lockpick';
@@ -17,6 +18,8 @@ export const AUTO = -1;
 export interface LockDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   win: string;
   lose: string;
   /** 1～5 */
@@ -37,6 +40,7 @@ export const METALS = ['brass', 'iron', 'rust'] as const;
 export const initialDoc = (): LockDoc => ({
   title: '地下室的鐵門',
   intro: '鎖孔裡積滿了灰，但鎖心還能轉。你把工具攤在地上。',
+  opening: 'door',
   win: '喀。最後一道卡榫鬆開，門往裡面滑開了一條縫。',
   lose: '鎖針斷在裡面，樓上傳來腳步聲。',
   level: 2,
@@ -54,6 +58,7 @@ export function normalize(raw: unknown): LockDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, f.opening),
     win: asText(d.win, f.win, 300),
     lose: asText(d.lose, f.lose, 300),
     level: asInt(d.level, f.level, 1, LEVELS.length),

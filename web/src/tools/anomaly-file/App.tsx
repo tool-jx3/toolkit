@@ -1,6 +1,7 @@
 /** 收容檔案：分階段解開的怪物檔案。規格：docs/refactor/specs/anomaly-file.md */
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Field, Section, Select } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
@@ -231,6 +232,7 @@ function LookTab() {
       <F.Text label="蓋的章" maxLength={6} {...F.on('stamp')} />
       <F.Switch label="沒解開的段落看得到標題" hint="關掉的話，標題也塗黑。" {...F.on('titles')} />
       <F.Text label="打開之前的話" rows={2} maxLength={300} {...F.on('intro')} />
+      <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
     </Section>
   );
 }

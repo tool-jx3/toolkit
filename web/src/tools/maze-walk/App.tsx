@@ -2,13 +2,14 @@
 import { Shuffle } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo } from 'react';
 import { withKit } from '@/core/interactive/playerKit';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { mapPicture } from './art';
 import { mountMaze } from './engine';
 import { buildHtml, htmlFileName, mazeOf, playConfig, playCss } from './exportHtml';
-import { MAPS, type MazeDoc, TEXT, THEMES, tool } from './model';
+import { MAPS, type MazeDoc, OPENING, TEXT, THEMES, tool } from './model';
 import { fullRoute, MAX_NOTES } from './rules';
 import { MAP_LABEL, S, THEME_LABEL } from './strings';
 
@@ -27,6 +28,7 @@ function MazeTab() {
             /* 還沒改過的文字跟著換 */
             for (const k of ['title', 'intro', 'win', 'lose', 'notes'] as const)
               if (d[k] === TEXT[d.theme][k]) d[k] = TEXT[v][k];
+            if (d.opening === OPENING[d.theme]) d.opening = OPENING[v];
             d.theme = v;
           }}
           options={THEMES.map((v) => ({ value: v, label: THEME_LABEL[v] }))}
@@ -72,6 +74,7 @@ function TextTab() {
     <Section title="文字" persistKey="maze-walk:text">
       <F.Text label="標題" maxLength={40} {...F.on('title')} />
       <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+      <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
       <F.Text
         label="撿得到的東西"
         hint={`一行一張，最多 ${MAX_NOTES} 張，前面的離起點近。`}

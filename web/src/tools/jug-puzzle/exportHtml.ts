@@ -2,6 +2,7 @@ import { type InteractiveHtml, interactiveFileName, mountedHtml } from '@/core/i
 import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
 import { pictureSvg } from '@/core/vector';
+import { openingSvg } from '@/core/vector/openings';
 import { JUG, jugShapes, LOOK } from './art';
 import { type JugConfig, mountJugs } from './engine';
 import type { JugDoc, Theme } from './model';
@@ -37,6 +38,7 @@ export const playConfig = (d: JugDoc, p: Puzzle): JugConfig => ({
   intro: d.intro.trim(),
   win: d.win.trim(),
   lose: d.lose.trim(),
+  opening: openingSvg(d.opening),
   accent: '#e0a93a',
   goal: goalText(p, d.unit.trim()),
   rule: ruleText(p.kind),

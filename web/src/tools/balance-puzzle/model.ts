@@ -1,4 +1,5 @@
 import { asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import { FAKES, type Fake, MAX_COINS, MIN_COINS } from './rules';
 
 export const TOOL_ID = 'balance-puzzle';
@@ -10,6 +11,8 @@ export type Mode = (typeof MODES)[number];
 export interface BalanceDoc {
   title: string;
   intro: string;
+  /** 開場與結束畫面的圖 */
+  opening: OpeningPick;
   win: string;
   lose: string;
   thing: Thing;
@@ -23,6 +26,7 @@ export const initialDoc = (): BalanceDoc => ({
   title: '守門人的天平',
   intro:
     '桌上有九枚一模一樣的金幣，其中一枚是假的，比真的重一點點。\n「只能秤兩次。」守門人說，「把假的給我，門就為你打開。」',
+  opening: 'scales',
   win: '守門人咬了一口金幣，滿意地點點頭，側身讓開。',
   lose: '「這一枚是真的。」守門人搖搖頭，把天平收進斗篷裡。',
   thing: 'coin',
@@ -37,6 +41,7 @@ export function normalize(raw: unknown): BalanceDoc {
   return {
     title: asText(d.title, f.title, 40),
     intro: asText(d.intro, f.intro, 300),
+    opening: asOneOf(d.opening, OPENING_PICKS, f.opening),
     win: asText(d.win, f.win, 300),
     lose: asText(d.lose, f.lose, 300),
     thing: asOneOf(d.thing, THINGS, f.thing),

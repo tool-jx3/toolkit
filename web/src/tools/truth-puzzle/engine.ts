@@ -7,6 +7,8 @@ export interface TruthConfig {
   intro: string;
   lose: string;
   accent: string;
+  /** 開場圖（SVG）；空字串＝不放 */
+  opening: string;
   culprit: boolean;
   rule: string;
   people: { name: string; says: string; art: string }[];

@@ -1,6 +1,7 @@
 import { type InteractiveHtml, interactiveFileName, mountedHtml } from '@/core/interactive';
 import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
+import { openingSvg } from '@/core/vector/openings';
 import { LOOK } from './art';
 import { type MazeConfig, mountMaze } from './engine';
 import type { MazeDoc, Theme } from './model';
@@ -19,6 +20,7 @@ export const playConfig = (d: MazeDoc, m: Maze): MazeConfig => ({
   intro: d.intro.trim(),
   win: d.win.trim(),
   lose: d.lose.trim(),
+  opening: openingSvg(d.opening),
   accent: LOOK[d.theme].accent,
   maze: m,
   notes: notesOf(d),

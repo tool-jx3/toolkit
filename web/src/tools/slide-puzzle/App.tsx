@@ -2,13 +2,14 @@
 import { Shuffle } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo } from 'react';
 import { withKit } from '@/core/interactive/playerKit';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { slidePicture } from './art';
 import { mountSlide } from './engine';
 import { buildHtml, htmlFileName, playConfig, playCss } from './exportHtml';
-import { KEY_COLOR, SIZES, type SlideDoc, THEMES, tool } from './model';
+import { KEY_COLOR, OPENING, SIZES, type SlideDoc, THEMES, tool } from './model';
 import { LEVEL_IDS, makeSlide } from './rules';
 import { LEVEL_LABEL, S, THEME_LABEL, THEME_TEXT } from './strings';
 
@@ -30,6 +31,7 @@ function PuzzleTab() {
             for (const k of ['title', 'intro', 'win', 'lose'] as const)
               if (d[k] === old[k]) d[k] = THEME_TEXT[v][k];
             if (d.color === KEY_COLOR[d.theme]) d.color = KEY_COLOR[v];
+            if (d.opening === OPENING[d.theme]) d.opening = OPENING[v];
             d.theme = v;
           }}
           options={THEMES.map((v) => ({ value: v, label: THEME_LABEL[v] }))}
@@ -80,6 +82,7 @@ function TextTab() {
     <Section title="文字與顏色" persistKey="slide-puzzle:text">
       <F.Text label="標題" maxLength={40} {...F.on('title')} />
       <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+      <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
       <F.Text label="解開之後" rows={3} maxLength={300} {...F.on('win')} />
       <F.Text label="步數用完或時間到" rows={2} maxLength={300} {...F.on('lose')} />
       <F.Color label="關鍵那一塊" {...F.on('color')} />

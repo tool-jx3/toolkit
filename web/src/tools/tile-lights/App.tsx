@@ -2,13 +2,14 @@
 import { Shuffle } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo } from 'react';
 import { withKit } from '@/core/interactive/playerKit';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { lightsPicture } from './art';
 import { mountLights } from './engine';
 import { buildHtml, htmlFileName, lightsOf, playConfig, playCss } from './exportHtml';
-import { GLOW, type LightsDoc, THEMES, tool } from './model';
+import { GLOW, type LightsDoc, OPENING, THEMES, tool } from './model';
 import { LEVEL_IDS, LINKS } from './rules';
 import { LEVEL_LABEL, LINK_LABEL, S, THEME_LABEL, THEME_TEXT } from './strings';
 
@@ -28,6 +29,7 @@ function PuzzleTab() {
             for (const k of ['title', 'intro', 'win', 'lose'] as const)
               if (d[k] === old[k]) d[k] = THEME_TEXT[v][k];
             if (d.glow === GLOW[d.theme]) d.glow = GLOW[v];
+            if (d.opening === OPENING[d.theme]) d.opening = OPENING[v];
             d.theme = v;
           }}
           options={THEMES.map((v) => ({ value: v, label: THEME_LABEL[v] }))}
@@ -92,6 +94,7 @@ function TextTab() {
     <Section title="文字與顏色" persistKey="tile-lights:text">
       <F.Text label="標題" maxLength={40} {...F.on('title')} />
       <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+      <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
       <F.Text label="解開之後" rows={3} maxLength={300} {...F.on('win')} />
       <F.Text label="次數用完或時間到" rows={2} maxLength={300} {...F.on('lose')} />
       <F.Color label="亮起來的顏色" {...F.on('glow')} />

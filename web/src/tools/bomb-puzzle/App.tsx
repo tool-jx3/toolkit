@@ -1,6 +1,7 @@
 /** 拆彈謎題：一個人看炸彈、其他人看手冊。規格：docs/refactor/specs/bomb-puzzle.md */
 import { Bomb, BookOpen } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Section, Segmented, Tabs } from '@/ui';
 import { DocToolShell, PictureExport, PictureStage } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
@@ -96,6 +97,7 @@ function StoryTab() {
       <Section title="文字" persistKey="bomb-puzzle:text">
         <F.Text label="標題" maxLength={40} {...F.on('title')} />
         <F.Text label="開始前" rows={3} maxLength={300} {...F.on('intro')} />
+        <F.Pick label="開場圖" {...F.on('opening')} options={OPENING_OPTIONS} testId="opening" />
         <F.Text label="拆掉之後" rows={3} maxLength={300} {...F.on('win')} />
         <F.Text label="爆炸之後" rows={3} maxLength={300} {...F.on('lose')} />
       </Section>
