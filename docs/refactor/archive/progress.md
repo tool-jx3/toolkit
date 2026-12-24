@@ -451,3 +451,9 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | memory-reel | 新工具「走馬燈影片」（同上）；G8，五種放映方式、舊底片、彈幕、配樂，存有聲音的 MP4；影片匯出從 talk-sprite 搬成共用的 `ui/clipMovie` | ✅ |
 | chara-qa | 新工具「角色一問一答」（同上）；G7，12 套題組、10 種樣子、分頁、只帶題目的分享連結 | ✅ |
 | photofit | 新工具「模擬畫像」（同上）；G12，五種畫法、三個目擊者各自記得的臉與證詞、畫像單；本站原創 | ✅ |
+| map-grow | 新工具「範例長地圖」（使用者 2026-12-24 貼的「遊戲開發第二彈」清單，17 個開源庫）；G10，參考 WaveFunctionCollapse（MIT），新的共用模組 `core/wfc`、共用元件 `CellPainter` | ✅ |
+| texture-maker | 新工具「材質底紋」（同上）；G8，38 種四邊相接的材質、弄舊、整套 3D 貼圖，參考 material-maker（MIT） | ✅ |
+| ink-story | 新工具「ink 分支劇情」（同上）；G6，inkjs（MIT，npm），自動試玩、玩家的網頁；`mountedHtml` 多了 `scripts` | ✅ |
+| iso-pixel | 新工具「等距像素場景」（同上）；G10，八十多種東西、14 個場景、會流的水與晚上的燈，參考 cayden970207 的三個專案（MIT／CC0），全部由程式算圖 | ✅ |
+| tile-map | 讀 Tiled、LDtk，存成 Tiled，照框起來的一塊長滿整張地圖（同上，F67～F71） | ✅ |
+| gamebook | 整本轉成 ink 的寫法（同上，F15） | ✅ |

@@ -214,3 +214,4 @@
 - 2026-12-24：完成——world-map 自己的圖與六種主題。沒有做的：自己的圖跟著主題換顏色、自己的紙紋（要的話放一張大圖墊底）。
 - 2026-12-24：完成——cinemagraph（局部動態圖）。沒有做的：自動認出窗、眼睛、頭髮，補出東西移開後露出來的背景（要 AI 模型），影片的聲音與配樂。
 - 2026-12-24：第三次搜尋新工具（X 與 GitHub），完成六個——gamebook、any-dice、pixel-planet、memory-reel、chara-qa、photofit。NPC 棋子（shiki365/npc-piece-maker）和 ccfolia-batch 重複，不做。沒有選的三個放進 TODO.md 的新工具候選。沒有做的：遊戲書的存檔點與計時選項、擲骰接 CCFOLIA 的房間、走馬燈的 WebM 有聲影片。這次沒有做上游檢查。
+- 2026-12-24：使用者貼的「遊戲開發第二彈」清單（17 個開源庫），完成——map-grow、texture-maker、ink-story、iso-pixel 四個新工具，tile-map 讀寫 Tiled、讀 LDtk、照範例長滿，gamebook 轉成 ink。沒有做的：Godot、Unity、Unreal、Aseprite 的 MCP（要先裝引擎或編輯器，給 AI 操作用的）、Game-Dev-Agentic-Skills（給 AI 的說明文件）、agent-sprite-forge（要接畫圖模型）、TRELLIS、ComfyUI、AudioCraft（要顯示卡與大模型）、Phaser（寫遊戲的框架，本站用不到）。這次沒有做上游檢查。

@@ -115,6 +115,8 @@ export function joinLost(
     const y = Math.floor(i / width);
     return !x || !y || x === width - 1 || y === height - 1;
   };
+  /* 先不挖最外圈的牆；只剩貼著邊的走不通時才挖 */
+  let rim = true;
   for (let round = 0; round < 400; round++) {
     const r = reach(out, width, height, palette);
     if (r.open === r.main) break;
@@ -132,7 +134,7 @@ export function joinLost(
         for (const j of around(i)) {
           if (from[j] !== -2 || out[j]! < 0 || (pinned && pinned[j]! >= 0 && r.area[j]! < 0))
             continue;
-          if (wall >= 0 && edge(j) && r.area[j]! < 0) continue;
+          if (rim && wall >= 0 && edge(j) && r.area[j]! < 0) continue;
           from[j] = i;
           if (r.area[j]! >= 0) {
             hit = j;
@@ -144,7 +146,11 @@ export function joinLost(
       }
       todo = later;
     }
-    if (hit < 0) break;
+    if (hit < 0) {
+      if (!rim) break;
+      rim = false;
+      continue;
+    }
     /* 路上鋪的地：起點那一格的地形（門、橋不算） */
     const path: number[] = [];
     for (let i = from[hit]!; from[i] !== -1; i = from[i]!) path.push(i);
