@@ -50,12 +50,12 @@ export function sampleOf(i: number): HTMLCanvasElement {
     drawPicture(g, back);
     if (s.who !== undefined) {
       const p = heroineSample(s.who);
-      const k = 1.02;
+      const k = 0.92;
       const one = canvasOf(p.width, p.height);
       drawPicture(one.getContext('2d')!, p);
       const hh = h * k;
       g.setTransform(1, 0, 0, 1, 0, 0);
-      g.drawImage(one, w * 0.12, h * 0.1, (hh * p.width) / p.height, hh);
+      g.drawImage(one, w * 0.14, h * 0.18, (hh * p.width) / p.height, hh);
     }
     samples.set(n, c);
   }
