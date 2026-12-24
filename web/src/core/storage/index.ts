@@ -9,7 +9,7 @@
  * const { undo, redo, canUndo } = useUndoRedo(useSettings);
  * ```
  */
-import { type Draft, produce } from 'immer';
+import { type Draft, isDraft, produce } from 'immer';
 import { type TemporalState, temporal } from 'zundo';
 import { create, type StoreApi, type UseBoundStore, useStore } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
@@ -37,6 +37,18 @@ export interface ToolState<T> {
 }
 
 type Tracked<T> = { data: T };
+
+/**
+ * 用 Immer 的寫法改一份資料。修改函式順便傳回的值不算數：`update((d) => count(d))` 這種寫法在 TypeScript 裡合法，
+ * 直接交給 Immer 卻會丟錯、修改全部不見（按鈕沒反應；2026-12-24）。只有傳回一份新的物件時才當成整份換掉。
+ */
+function change<T>(data: T, recipe: (draft: Draft<T>) => void): T {
+  return produce(data, (draft) => {
+    const out = recipe(draft as Draft<T>) as unknown;
+    const whole = !!out && typeof out === 'object' && !isDraft(out) && !Array.isArray(out);
+    return whole ? (out as typeof draft) : undefined;
+  });
+}
 
 export type ToolStore<T> = UseBoundStore<StoreApi<ToolState<T>>> & {
   temporal: StoreApi<TemporalState<Tracked<T>>>;
@@ -348,7 +360,7 @@ export function createToolStore<T extends object>(
   const creator = temporal<ToolState<T>, [], [], Tracked<T>>(
     (set, get) => ({
       data: initial,
-      update: (recipe) => set({ data: produce(get().data, recipe) }),
+      update: (recipe) => set({ data: change(get().data, recipe) }),
       patch: (partial) => set({ data: { ...get().data, ...partial } }),
       replace: (data) => set({ data }),
       reset: () => set({ data: initial }),
@@ -588,7 +600,7 @@ export function createPreviewStore<T extends object>(
   const storageKey = `trpg-toolkit:${toolId}:preview`;
   const creator = (set: StoreApi<SideState<T>>['setState'], get: () => SideState<T>) => ({
     data: initial,
-    update: (recipe: (draft: Draft<T>) => void) => set({ data: produce(get().data, recipe) }),
+    update: (recipe: (draft: Draft<T>) => void) => set({ data: change(get().data, recipe) }),
     patch: (partial: Partial<T>) => set({ data: { ...get().data, ...partial } }),
     replace: (data: T) => set({ data }),
     reset: () => set({ data: initial }),

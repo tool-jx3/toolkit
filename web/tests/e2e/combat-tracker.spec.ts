@@ -144,6 +144,10 @@ test.describe('1280 寬', () => {
     await add(page, '狼', { init: 5 });
     await add(page, '艾琳', { side: '玩家角色', init: 18 });
     expect(await names(page)).toEqual(['艾琳', '狼 A', '狼 B', '狼 C']);
+    /* 單獨幫一隻擲先攻（固定 11） */
+    await btn(page, '幫「狼 C」擲先攻').click();
+    await expect(page.getByLabel('狼 C的先攻')).toHaveValue('11');
+    await expect(page.getByLabel('狼 A的先攻')).toHaveValue('14');
     /* 改先攻 → 重新排序 */
     await page.getByLabel('狼 C的先攻').fill('20');
     await page.getByLabel('狼 C的先攻').press('Enter');

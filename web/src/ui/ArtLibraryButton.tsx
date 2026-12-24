@@ -39,7 +39,7 @@ export function ArtLibraryButton({
         const m = await import('./ArtLibrary');
         setLibrary(() => m.ArtLibrary);
       } catch {
-        toast({ title: '素材庫載入失敗，請檢查網路後再試一次', tone: 'danger' });
+        toast({ title: '沒有打開素材庫', tone: 'danger' });
         return;
       } finally {
         setBusy(false);
