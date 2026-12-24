@@ -723,7 +723,7 @@ function ExportMore({ view }: { view: ViewId }) {
         </div>
       </Section>
       <Section title="分層 PSD" persistKey="full-figure:psd">
-        <p className="m-0 text-sm text-fg-muted">
+        <p className="m-0 text-sm text-muted">
           頭髮、眼睛、嘴巴、衣服、手各一層，可以用繪圖軟體接著畫，也可以放進「捏角色網頁」。
         </p>
         <div className="grid grid-cols-2 gap-2">
