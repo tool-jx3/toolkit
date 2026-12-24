@@ -63,7 +63,7 @@ export const SAMPLES: readonly Sample[] = [
   {
     id: 'forest',
     name: '林間小屋',
-    description: '樹皮、葉子和雪',
+    description: '長青苔的樹皮，配骨頭色的副標',
     tag: '奇幻冒險',
     data: make([
       { text: '森之守人', tex: 'bark', finish: [{ kind: 'moss', power: 95 }] },
@@ -176,7 +176,7 @@ export const SAMPLES: readonly Sample[] = [
   {
     id: 'mansion',
     name: '洋館殺人事件',
-    description: '紅磚、門牌一樣的銅色小字',
+    description: '紅磚大標分兩行，配米白色小字',
     tag: '恐怖懸疑',
     data: make(
       [
@@ -190,7 +190,7 @@ export const SAMPLES: readonly Sample[] = [
   {
     id: 'cyber',
     name: '霓虹都市',
-    description: '電路板大標，掃描線與藍光',
+    description: '電路板大標，外面一圈青綠色的光',
     tag: '科幻現代',
     data: make(
       [
@@ -229,7 +229,7 @@ export const SAMPLES: readonly Sample[] = [
   {
     id: 'hazard',
     name: '封鎖區',
-    description: '警戒條紋與生鏽鐵板',
+    description: '鐵板大標，配警戒斜紋的副標',
     tag: '科幻現代',
     data: make([
       { text: '封鎖區', tex: 'iron', finish: ['worn', 'dusk'] },
