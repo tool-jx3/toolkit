@@ -73,7 +73,7 @@ export const SAMPLES: readonly Sample[] = [
   {
     id: 'dragon',
     name: '熔岩巨龍',
-    description: '岩漿大標、黑曜石副標，加發光',
+    description: '熔岩大標、黑曜石副標，加發光',
     tag: '奇幻冒險',
     data: make(
       [

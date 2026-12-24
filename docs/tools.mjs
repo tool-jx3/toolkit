@@ -1104,6 +1104,13 @@ export const TOOL_DOCS = {
     attribution:
       '[rnarr_／超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)（非官方的粉絲工具，未標示授權；只參考「斜切上色的片名 Logo、點字改字」的做法，字形、配色與程式都沒有沿用）',
   },
+  'block-title': {
+    readme:
+      '把劇本名、團名變成一格一格方塊堆成的立體標題：繁中、日文、英文都能打，像素材質、粗描邊、從下面往上看的鏡頭。35 種材質（石磚、黃金、熔岩、冰、符文、血肉、電路板…，也能用自己的圖）、17 種光澤與裝飾（反光、積雪、往下滴、裂縫…），兩端拉長、拱形、扇形、圍成一圈；主標題、副標、小字可以各用不同的材質，加上 390 個像素圖示、自己的圖或一塊板子，也能一格一格改字形。20 個範本，存成透明 PNG（長邊到 8192）、每一段一張的分層 PNG、SVG、會動的 GIF／WebP／APNG／MP4，或 3D 模型 GLB',
+    sources: '[Ewan Howell／Minecraft Title Generator](https://mctitlegenerator.com/)（只參考功能）',
+    attribution:
+      '[Ewan Howell／Minecraft Title Generator](https://mctitlegenerator.com/)（原作保留所有權利；只看過介紹的文章與說明，參考有哪些功能，沒有看它的程式；字形、材質、範本、程式都是本站自己做的）',
+  },
   'anime-title': {
     readme:
       '把跑團做成電視動畫：作品標題、每一話的副標、中場卡、下回預告、待續五張，填一次標題、話數與預告就全部做好；魔法少女、暗黑、復古三種風格，換顏色與象徵、放自己的圖，可以整組打包',

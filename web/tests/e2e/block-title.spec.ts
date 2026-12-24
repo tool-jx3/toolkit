@@ -109,8 +109,8 @@ test('範本、打字、排法、接在右邊、材質、光澤；復原', async
 
   await tab(page, '材質');
   await page.getByRole('list', { name: '標題的每一段' }).getByText('魔塔 X').click();
-  await chip(page, '材質的種類', '魔法');
-  await redraws(page, () => radio(page, '岩漿'));
+  await chip(page, '材質的種類', '自然');
+  await redraws(page, () => radio(page, '熔岩'));
   expect((await layer(page, 0)).tex).toBe('lava');
   await button(page, '加一種').click();
   await radio(page, '積雪');

@@ -106,6 +106,7 @@
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [lokilily](https://github.com/lokilily) 與
+[Minecraft Title Generator](https://mctitlegenerator.com/) 與
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
@@ -409,6 +410,7 @@
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
 | `anime-title` | 動畫標題卡 | （本站原創） | —（新收錄，沒有舊版） |
 | `x-banner` | X 橫幅預覽與裁切 | [kentax／KTX X Header Preview](https://x.com/kentax/status/2135738550599717293)（未標示授權；沒有下載或讀它的程式，只從貼文的截圖參考「3:1 與 5:2 的參考線、手機與電腦的預覽、匯出」的做法，尺寸照 [X 的設計師公布的版型](https://x.com/alexabraham/status/2133274289201610958)自己量，程式、範例圖與介面都是自己做的） | —（新收錄，沒有舊版） |
+| `block-title` | 方塊立體標題 | [Ewan Howell／Minecraft Title Generator](https://mctitlegenerator.com/)（原作保留所有權利；只看過介紹的文章與說明，參考有哪些功能，沒有看它的程式；字形、材質、範本、程式都是本站自己做的） | —（新收錄，沒有舊版） |
 | `slash-logo` | 斜切標題 Logo | [rnarr_／超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)（非官方的粉絲工具，未標示授權；只參考「斜切上色的片名 Logo、點字改字」的做法，字形、配色與程式都沒有沿用） | —（新收錄，沒有舊版） |
 | `finisher` | 必殺技演出 | （本站原創） | —（新收錄，沒有舊版） |
 | `verdict-cutin` | 劇本判定 cut-in | [W_Without_W／劇本專用的判定 cut-in](https://x.com/W_Without_W/status/2135757419913547794)（為特定劇本做的免費配布素材，沒有開放授權；沒有下載也沒有收錄它的檔案，只參考「先報劇本名、再亮結果」的演出形式） | —（新收錄，沒有舊版） |
@@ -727,6 +729,8 @@
 `glass-light`（玻璃光影，2026-12-24，使用者貼了[一則介紹的貼文](https://x.com/i/status/2135924127206944952)）：貼文介紹的是 Voyde Procedural 的 Blender 外掛 PrismForge（付費），內容是現成的玻璃材質、可以調份量的飲料、玻璃上的標籤，和光穿過玻璃在桌上的光紋。本站只看過貼文的文字與示範影片，沒有買、也沒有看過外掛的檔案；光線追蹤與光紋的程式（WebGL2）、杯瓶的輪廓、玻璃與飲料的顏色、桌面、背景、標籤、範本與介面文字都是自己做的，沒有收進任何檔案。
 
 `x-banner`（X 橫幅預覽與裁切，2026-12-24，使用者貼了 [kentax 的貼文](https://x.com/kentax/status/2135738550599717293)）：原作「KTX X Header Preview」是可以下載的網頁工具，貼文沒有標示授權。沒有下載它，只從貼文的截圖參考「3:1 與 5:2 的參考線、手機與電腦的預覽、存透明參考線」的做法；安全範圍的數字沒有沿用，照 X 的設計師 Alex Abraham 2026-12-16 公布的 [5:2 版型](https://x.com/alexabraham/status/2133274289201610958)自己量（版型圖沒有收進 repo）。手機與電腦的畫面是自己畫的示意，沒有 X 的標誌與圖示；範例圖用本站的剪影風景（`core/vector/scenery`）。
+
+`block-title`（方塊立體標題，2026-12-25，使用者貼了[一則介紹的貼文](https://x.com/i/status/2136122669342830903)）：功能參考 Ewan Howell 的 [Minecraft Title Generator](https://mctitlegenerator.com/)——打字、選材質、疊光澤、彎曲、轉鏡頭、存圖。原作的 repo 寫「All rights reserved」，不能複製、修改、重新散布，字型與一部分材質重現的是 Mojang 的素材，所以只看了貼文的圖、介紹的文章、README 與授權條款，沒有看程式，也沒有收進任何檔案。英文與數字的字形（厚磚體）、35 種材質、17 種光澤、20 個範本與程式都是本站自己做的；中文是把字型（預設本站附帶的 Cubic 11，OFL）的外框切成格子。和 Mojang、Microsoft 沒有關係。
 
 `slash-logo`（斜切標題 Logo，2026-12-23，使用者貼了 [rnarr_ 的「超ロゴメーカー！」](https://cpk-logo-maker.rnarron.workers.dev/)）：原作是《超かぐや姫！》的非官方粉絲工具，沒有標示授權，字形是作者自己畫的。只從操作畫面與示範影片參考「斜切上色的片名 Logo、點字改字、存透明 PNG 與 SVG」的做法；字形資料、配色、程式與作品的官方 Logo 都沒有沿用。這裡的字是讀字型檔（預設思源黑體，OFL）的外框再加工，樣子與漸層是自己配的。
 
