@@ -56,6 +56,39 @@ test.describe('角色提示詞', () => {
     expect(errors).toEqual([]);
   });
 
+  test('依性別挑、只拿一部分：頭髮、衣服、姿勢各拿各的', async ({ page }) => {
+    const errors = await openTool(page, ID);
+    const ready = page.getByTestId('chara-ready');
+    const lines = async () => {
+      const list = (await prompt(page).inputValue()).split('\n');
+      const at = (head: string) => list.find((l) => l.startsWith(head));
+      return { hair: at('頭髮'), wear: at('服裝'), pose: at('姿勢') };
+    };
+    await ready.getByRole('button', { name: '富家千金' }).waitFor();
+    await page.getByRole('button', { name: '男性', exact: true }).click();
+    await expect(ready.getByRole('button', { name: '富家千金' })).toHaveCount(0);
+    await page.getByRole('button', { name: '不分性別', exact: true }).click();
+    await page.getByRole('button', { name: '日常穿搭', exact: true }).click();
+
+    const take = page.getByRole('group', { name: '點角色時拿' });
+    const a = await lines();
+    await take.getByRole('button', { name: '衣服與配件' }).click();
+    await changes(page, () => ready.getByRole('button', { name: '逛書店的人' }).click());
+    const b = await lines();
+    expect([b.hair, b.pose]).toEqual([a.hair, a.pose]);
+    expect(b.wear).not.toBe(a.wear);
+    await take.getByRole('button', { name: '頭髮與臉' }).click();
+    await changes(page, () => ready.getByRole('button', { name: '牛仔外套女孩' }).click());
+    const c = await lines();
+    expect([c.wear, c.pose]).toEqual([b.wear, b.pose]);
+    expect(c.hair).not.toBe(b.hair);
+    await take.getByRole('button', { name: '姿勢與場景' }).click();
+    await ready.getByRole('button', { name: '逛書店的人' }).click();
+    await expect.poll(async () => (await lines()).pose).not.toBe(c.pose);
+    expect({ ...(await lines()), pose: c.pose }).toEqual(c);
+    expect(errors).toEqual([]);
+  });
+
   test('隨機時不換的留著', async ({ page }) => {
     await openTool(page, ID);
     const lines = async (head: string) =>
@@ -80,6 +113,8 @@ test.describe('角色提示詞', () => {
     await expect(prompt(page)).toHaveValue(/鮑伯頭/);
     await changes(page, () => page.getByRole('switch', { name: '異色瞳' }).click());
     await expect(prompt(page)).toHaveValue(/右眼.*左眼/);
+    await page.getByRole('spinbutton', { name: /身高/ }).fill('168');
+    await expect(prompt(page)).toHaveValue(/身高約 168 公分/);
     await page.getByRole('textbox', { name: '還有什麼特徵' }).fill('左手少一根手指');
     await expect(prompt(page)).toHaveValue(/左手少一根手指/);
     await page.getByRole('button', { name: /^種族/ }).click();
@@ -132,6 +167,8 @@ test.describe('角色提示詞', () => {
     await expect(prompt(page)).toHaveValue(/燒焦的信/);
     await page.getByRole('button', { name: '三視圖設定圖' }).click();
     await expect(page.getByText('用固定的站姿，不用挑姿勢')).toBeVisible();
+    await page.getByRole('button', { name: '角色設定卡' }).click();
+    await expect(prompt(page)).toHaveValue(/每件都畫正面和背面[\s\S]*配色：.*#/);
     await page.getByRole('radio', { name: '標籤' }).click();
     await expect(page.getByRole('textbox', { name: '負面提示詞' })).toHaveValue(/watermark/);
     await page.getByRole('radio', { name: '英文' }).click();
@@ -144,16 +181,19 @@ test.describe('角色提示詞', () => {
     expect(errors).toEqual([]);
   });
 
-  test('設定圖上要有什麼、背面是透明的、一次存三張', async ({ page }) => {
+  test('設定圖上要有什麼、背面是透明的、一次存四張', async ({ page }) => {
     const errors = await openTool(page, ID);
     await tab(page, '匯出');
     await changes(page, () => page.getByRole('switch', { name: '配色' }).click());
+    await changes(page, () => page.getByRole('switch', { name: '衣服的背面與細節' }).click());
+    await changes(page, () => page.getByRole('switch', { name: '側面' }).click());
     await changes(page, () => page.getByRole('radio', { name: '直式' }).click());
     const zip = await download(page, () =>
-      page.getByRole('button', { name: '設定圖、正面、背面（ZIP）' }).click(),
+      page.getByRole('button', { name: '設定圖、正面、側面、背面（ZIP）' }).click(),
     );
-    expect(Object.keys(unzipSync(new Uint8Array(await bytesOf(zip))))).toHaveLength(3);
-    await changes(page, () => page.getByRole('radio', { name: '背面' }).click());
+    expect(Object.keys(unzipSync(new Uint8Array(await bytesOf(zip))))).toHaveLength(4);
+    await changes(page, () => page.getByRole('radio', { name: '側面', exact: true }).click());
+    await changes(page, () => page.getByRole('radio', { name: '背面', exact: true }).click());
     const corner = await page.getByTestId('chara-canvas').evaluate((el) => {
       const c = el as HTMLCanvasElement;
       return c.getContext('2d')!.getImageData(3, 3, 1, 1).data[3];
