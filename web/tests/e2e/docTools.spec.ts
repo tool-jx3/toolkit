@@ -253,6 +253,7 @@ const CASES: Case[] = [
   { id: 'gamebook', label: '書名', canvas: 'gamebook-canvas', view: '地圖' },
   { id: 'pixel-icon', tab: '排成一張', label: '標題', canvas: 'icon-canvas', view: '排成一張' },
   { id: 'pixel-planet', tab: '資料卡', label: '名字', canvas: 'planet-canvas', view: '資料卡' },
+  { id: 'pixel-walk', label: '名字' },
   { id: 'memory-reel', tab: '文字', label: '存檔用的名字' },
   { id: 'vocal-harmony', tab: '畫面', label: '歌名' },
   { id: 'chara-qa', label: '標題', canvas: 'qa-canvas' },

@@ -410,6 +410,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '日誌 log 回放 重播 リプレイ replay 視覺小說 ギャルゲ ADV galgame 對話 劇場 台本 立繪 字幕 團後 戰報 紀念 자막 로그',
   'mini-room':
     '房間 室內 3D 立體 模型 娃娃屋 dollhouse diorama isometric 等角 切面 家具 裝潢 場景 地圖 battlemap 酒館 地牢 教室 書房 ジオラマ ミニチュア 部屋 room',
+  'pixel-walk':
+    '像素 角色 小人 走路 跑步 動畫 待機 攻擊 受傷 Q版 二頭身 獸耳 貓耳 尾巴 武器 換裝 捏角色 棋子 token 精靈圖 行走圖 連續圖 素材 遊戲 橫向 側面 obs 直播 桌寵 掛件 走來走去 rpg maker godot unity ドット絵 歩行 ドットキャラ チビ sprite sheet walk cycle idle chibi pixel art character 도트 캐릭터',
   'voxel-walker':
     '像素 小人 角色 走路 動畫 sprite 精靈圖 行走圖 走路圖 rpg maker 方塊 voxel 體素 棋子 token 八方向 轉身 ドット絵 歩行グラフィック walk cycle',
   'planet-system':
