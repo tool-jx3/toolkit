@@ -1452,7 +1452,7 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'weather-overlay',
-    name: '天氣粒子',
+    name: '天氣與彩光粒子',
     group: 'G8',
     status: 'live',
   },
@@ -2271,6 +2271,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'ThreadFit', url: 'https://github.com/ycwdjb599-hub/ThreadFit' },
   },
+  {
+    id: 'avatar-studio',
+    name: '立體捏角色',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Humanoit', url: 'https://github.com/azakhary/humanoit' },
+  },
 
   /* 第三次搜尋的一批（2026-12-24） */
   {
@@ -2364,6 +2371,13 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G3',
     status: 'live',
     inspiration: { name: 'コトカタ', url: 'https://kotokata.makery.co.jp/modeling' },
+  },
+  {
+    id: 'era-check',
+    name: '年代考證查詢',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: 'それもうあった？', url: 'https://existed.tools.niwatoliver.dev/' },
   },
 ];
 

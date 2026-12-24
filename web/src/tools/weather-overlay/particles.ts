@@ -3,7 +3,7 @@
  * 走得慢、一輪走不完整條路的，就讓好幾顆排在同一條路上，一輪各往前一個位置，最後剛好接上，所以不管多慢都沒有接縫。
  */
 import { createRandom } from '@/core/timeline/random';
-import type { Kind, WeatherDoc } from './model';
+import { isLight, type Weather, type WeatherDoc } from './model';
 
 export interface Track {
   /** 起點（px）與整條路的位移 */
@@ -43,7 +43,7 @@ interface Style {
   spin: number;
 }
 /** 沿著一條路走的（螢火蟲、光塵在原地繞，流星另外算） */
-const STYLES: Record<Exclude<Kind, 'fireflies' | 'dust' | 'meteors' | 'fog'>, Style> = {
+const STYLES: Record<Exclude<Weather, 'fireflies' | 'dust' | 'meteors' | 'fog'>, Style> = {
   rain: {
     count: 260,
     size: [30, 96],
@@ -145,6 +145,8 @@ export function tracks(d: WeatherDoc): Track[] {
   const px = scaleOf(d) * (d.size / 100);
   const out: Track[] = [];
   const { kind } = d;
+  /* 彩光有自己的走法（glints.ts） */
+  if (isLight(kind)) return [];
   if (kind === 'fog') {
     /* 橫著飄的霧團 */
     const total = Math.max(3, Math.round(12 * (d.amount / 100)));

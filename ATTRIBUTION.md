@@ -148,6 +148,7 @@
 [CHARAT](https://charat.me/) 與
 [Hero Forge](https://www.heroforge.com/) 與
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
+[azakhary](https://github.com/azakhary) 與
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
@@ -156,7 +157,8 @@
 [RodZill4](https://github.com/RodZill4) 與
 [inkle](https://github.com/inkle) 與
 [cayden970207](https://github.com/cayden970207) 與
-[コトカタ](https://kotokata.makery.co.jp/modeling) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[コトカタ](https://kotokata.makery.co.jp/modeling) 與
+[それもうあった？](https://existed.tools.niwatoliver.dev/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -368,7 +370,7 @@
 | `calendar-prop` | 日曆道具 | （本站原創） | —（新收錄，沒有舊版） |
 | `book-cover` | 書封製作 | （本站原創） | —（新收錄，沒有舊版） |
 | `sound-board` | 音效板 | （本站原創） | —（新收錄，沒有舊版） |
-| `weather-overlay` | 天氣粒子 | （本站原創） | —（新收錄，沒有舊版） |
+| `weather-overlay` | 天氣與彩光粒子 | （本站原創） | —（新收錄，沒有舊版） |
 | `stain-maker` | 污漬與破損 | （本站原創） | —（新收錄，沒有舊版） |
 | `sky-almanac` | 那一天的天空 | [mourner/suncalc](https://github.com/mourner/suncalc)（BSD-2-Clause） | —（新收錄，沒有舊版） |
 | `npc-sketch` | NPC 速寫 | （本站原創） | —（新收錄，沒有舊版） |
@@ -473,6 +475,7 @@
 | `hero-mini` | 立體冒險者棋子 | [Hero Forge](https://www.heroforge.com/)（只參考「選零件組成可以列印的立體棋子」這個想法，沒有讀它的程式，也沒有使用它的模型、圖與文字；模型、姿勢、配色、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 | `slime-squish` | 史萊姆捏捏樂 | （本站原創） | —（新收錄，沒有舊版） |
 | `cloth-folds` | 布料皺褶參考 | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，布料模擬、裁片縫合、布碰身體的做法參考它改寫；原作附的 AC03 衣服、貼圖、人體、動作與碰撞資料不在 MIT 範圍內，全部沒有使用，衣服的版型、布料、姿勢、練習都是本站自己做的） | —（新收錄，沒有舊版） |
+| `avatar-studio` | 立體捏角色 | [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的） | —（新收錄，沒有舊版） |
 | `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
 | `any-dice` | 萬用擲骰 | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用） | —（新收錄，沒有舊版） |
 | `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
@@ -486,6 +489,7 @@
 | `ink-story` | ink 分支劇情 | [inkle/ink](https://github.com/inkle/ink)（MIT，劇情語言）；編譯與執行用 [y-lohse/inkjs](https://github.com/y-lohse/inkjs)（MIT，npm 套件）；範例劇本、小抄與玩家的畫面都是本站自己做的 | —（新收錄，沒有舊版） |
 | `iso-pixel` | 等距像素場景 | [cayden970207/pixel-barista](https://github.com/cayden970207/pixel-barista)、[nb3-pixel-scene-craft](https://github.com/cayden970207/nb3-pixel-scene-craft)、[pixel-water-and-25d-layers](https://github.com/cayden970207/pixel-water-and-25d-layers)（程式 MIT、示範圖 CC0；角度、水與瀑布的動法參考它們改寫；所有的東西與場景都是本站用程式畫的，沒有使用原作的圖） | —（新收錄，沒有舊版） |
 | `modeling-terms` | 3D 建模用語圖解 | [コトカタ](https://kotokata.makery.co.jp/modeling)（未授權；只參考「用會動的 3D 示範講解建模用語、附上給 AI 的指令與練習」這個想法和常見用語的範圍，沒有使用它的文字、指令、示範與程式，全部是本站自己寫、自己做的） | —（新收錄，沒有舊版） |
+| `era-check` | 年代考證查詢 | [それもうあった？](https://existed.tools.niwatoliver.dev/)（おりばー／@oliver_diary；未標示授權，只參考功能，沒有使用它的考證資料、文字與圖；資料是本站另外查的，出處寫在每一條） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -919,6 +923,8 @@
 
 `cloth-folds`（布料皺褶參考，2026-12-24，使用者貼了一則介紹它的貼文）參考 [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，授權全文在 `web/src/tools/cloth-folds/UPSTREAM_LICENSE`）改寫：位置式的布料計算（XPBD）、把裁片縫起來、布碰布與布碰身體、用手拉布的做法。原作的授權說明寫明 AC03 衣服、貼圖、人體、動作、碰撞資料與它們的算圖**不在 MIT 範圍內**，本站完全沒有使用：衣服的版型（`cut.ts`、`wardrobe.ts`）、布料的數值、練習、縮圖都是本站自己做的，人偶與姿勢是人物姿勢參考那一份（`web/src/core/doll`）。
 
+`avatar-studio`（立體捏角色，2026-12-24，使用者貼了它的 GitHub 連結）參考 [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，授權全文在 `web/src/tools/avatar-studio/UPSTREAM_LICENSE`）改寫：在瀏覽器裡捏身體與臉、梳剪頭髮、穿衣服、擺姿勢、存 VRM 的整套流程。原作的 `LICENSES.md` 寫明它附的角色、衣服、頭髮、貼圖另外照發行者的條款，本站完全沒有使用：身體、頭、五官、髮型、衣服、配件、花紋、瞳孔、縮圖都是本站用算式做的（`web/src/tools/avatar-studio/`），姿勢與手上的東西是人物姿勢參考那一份（`web/src/core/doll`）。頭髮的撫平、捏成束、蓬鬆、長短筆刷與鬍子，功能參考 [vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT）的說明，程式是自己寫的，沒有沿用它的程式碼。
+
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 
 `game-feel`（遊戲手感圖解，2026-12-24，使用者貼了一則介紹它的貼文）參考 [gamedev-superpowers/gamedev-superpowers](https://github.com/gamedev-superpowers/gamedev-superpowers)（`678a709`，MIT，Copyright (c) 2026 GameDev Superpowers contributors；授權全文在 `web/src/tools/game-feel/UPSTREAM_LICENSE`）改寫：「沒做」和「有做」並排比較、從症狀找原因、給 AI 用的檢查重點這些形式，以及技巧的選材、做法與常用的數值範圍。本站另外寫了自己的畫布小引擎、角色與場景、每一個示範的情境與程式、繁體中文的說明與虛擬碼、指令的格式與測驗。原作網站的圖片、影片、遊戲主機插圖與案例研究的內容（部分不在 MIT 範圍內）沒有使用。
@@ -971,6 +977,8 @@ AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使
 不用模型的「快速補圖」是照 PatchMatch（Barnes 等人，2009）論文的想法自己寫的。
 
 `spin-viewer`（旋轉立繪，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [ojigineko_tips 的文章](https://x.com/ojigineko_tips/status/2135696937953468557)——用影片生成 AI 做角色原地轉一圈的影片，每隔幾度抽一張圖，相鄰兩張淡入淡出，用手指拖著轉。本站沒有 AI，所以另外自己寫了把一到三張立繪鼓成立體的算法；影片抽圖、找出轉完一圈的地方、檢視器也都是自己寫的。文章的提示詞、圖、影片與示範網頁的程式都沒有使用，兩段給外部 AI 的提示詞是本站重寫的，內建人物是 `chara-prompt` 用程式畫的。
+
+`era-check`（年代考證查詢，2026-12-24，使用者只貼了介紹網站的貼文，解讀成想在站內有一樣的功能）：功能參考 [それもうあった？](https://existed.tools.niwatoliver.dev/)（おりばー／@oliver_diary）——選地方與年份看東西有沒有出現、可以改畫成什麼、貼文字檢查、照場面看、每日十題。網站沒有標示授權，所以它的考證資料、文字與圖都沒有使用；本站的資料是另外一條一條查的，出處的名稱寫在畫面上，網址在 `web/src/tools/era-check/data/sources.ts`。
 
 ## 本 repo 的授權
 

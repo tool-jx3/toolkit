@@ -147,6 +147,7 @@
 [CHARAT](https://charat.me/) 與
 [Hero Forge](https://www.heroforge.com/) 與
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
+[azakhary](https://github.com/azakhary) 與
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
@@ -155,7 +156,8 @@
 [RodZill4](https://github.com/RodZill4) 與
 [inkle](https://github.com/inkle) 與
 [cayden970207](https://github.com/cayden970207) 與
-[コトカタ](https://kotokata.makery.co.jp/modeling) 等人製作的網頁小工具與開源專案為靈感來源的 303 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[コトカタ](https://kotokata.makery.co.jp/modeling) 與
+[それもうあった？](https://existed.tools.niwatoliver.dev/) 等人製作的網頁小工具與開源專案為靈感來源的 305 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -353,7 +355,7 @@
 | [日曆道具](https://tool-jx3.github.io/toolkit/tools/calendar-prop/) | 某年某月的月曆或某一天的日曆紙：1850 到 2099 年星期都對，附農曆、民國、昭和等年號；圈起日期、打叉、劃掉過去的日子、寫上手寫的字，藏「他是哪一天不見的」這種線索 |
 | [書封製作](https://tool-jx3.github.io/toolkit/tools/book-cover/) | 做一本劇本裡的書：皮面古書、小說、學術期刊、童書、雜誌、筆記本六種，有封面、書脊、封底與立體的樣子，可以放自己的圖、做舊；整張展開能印成 PDF 包在真的書上 |
 | [音效板](https://tool-jx3.github.io/toolkit/tools/sound-board/) | 跑團時一按就響的音效：敲門、門軸、玻璃碎、雷聲、槍聲、怪物低吼、心跳、鐘聲等內建 20 種（程式合成，隨便用），也能放自己的音檔；鍵盤就能觸發，Esc 全部停；可以下載成 MP3 放進 CCFOLIA |
-| [天氣粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | 雨、雷雨、雪、花瓣、落葉、火星、螢火蟲、霧、光塵、泡泡、彩紙、流星 12 種透明的循環動畫，沒有接縫；調多寡、快慢、風向與顏色，匯出 WebP、APNG、GIF，疊在 CCFOLIA 的前景或直播畫面上 |
+| [天氣與彩光粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | 雨、雷雨、雪、花瓣、落葉、火星、螢火蟲、霧、光塵、泡泡、彩紙、流星 12 種天氣，加上稜鏡碎光、玻璃碎片、鑽石塵、金粉、光斑、星芒、光花瓣 7 種邊緣有彩虹色散的彩光，都是透明、沒有接縫的循環動畫；調多寡、快慢、方向、色散、景深與顏色，也能疊在自己的圖上，匯出 WebP、APNG、GIF、透明的 WebM 或剪影片用的黑底 MP4 |
 | [污漬與破損](https://tool-jx3.github.io/toolkit/tools/stain-maker/) | 血濺、手印、鞋印、咖啡漬、墨漬、燒焦、彈孔、裂痕、爪痕等 12 種透明素材，按一下換一個形狀、一次存六種變化；也能直接蓋在自己的圖上，拖到位置、調大小，讓線索看起來出過事 |
 | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | 查某年某月某日某個城市的日出、日落、天黑、月出月落、月相，以及幾點時月亮在哪個方向，寫劇本不會讓滿月出現在新月那天：1850 到 2099 年、內建各地城市或自訂座標，跳到下一個滿月，畫成當晚的天空或整個月的月相圖 |
 | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | 臨時需要一個路人時按一下：名字、長相、口氣、習慣、想要什麼、瞞著什麼、第一句話，四個年代；喜歡的欄位留著重抽其他的，做成卡片圖或直接複製成 CCFOLIA 棋子 |
@@ -458,6 +460,7 @@
 | [立體冒險者棋子](https://tool-jx3.github.io/toolkit/tools/hero-mini/) | 立體冒險者棋子：選零件捏一個可以 3D 列印的角色棋子。12 個種族（精靈、矮人、獸人、哥布林、龍人、貓人、骷髏…）、男女與四種體型、14 種髮型、12 種上衣與盔甲、8 種褲子與裙子、12 種帽子與頭盔、34 種武器與道具（盾牌有 7 種紋章）、披風與翅膀、20 種姿勢，手會真的握住武器；5 種底座、12 種地面，可以刻名字、留磁鐵洞。18 個範例、隨機抽一個、12 組配色。存成一整塊封閉的 STL（28～75 mm 或自己打）、有顏色的 GLB、透明的圖、轉一圈的動圖與影片，一整團的 STL 一次存成 ZIP |
 | [史萊姆捏捏樂](https://tool-jx3.github.io/toolkit/tools/slime-squish/) | 史萊姆捏捏樂：一隻會晃、會彈的軟軟的史萊姆，用滑鼠、手指或鍵盤戳、拉、捏、拍、壓扁，力氣、範圍、軟硬、會晃多久都能調。23 種造型（圓頂、水滴、方塊、布丁、貓耳、熊、幽靈、章魚…）、13 種質感（果凍、麻糬、液態金屬、珍珠、岩漿…）、19 種眼睛、14 種嘴巴，肚子裡可以放劍、骨頭、金幣或自己的圖，頭上可以戴王冠、帽子；16 個範本與隨機配一隻。15 種動作與錄下自己怎麼玩，存成背景透明的動態 WebP、APNG、GIF、MP4，一次存一整組（待機、攻擊、被打、倒下加六張表情差分），或做成玩家可以自己戳、戳滿幾下給線索的網頁，也有放進 OBS 的版本 |
 | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | 布料皺褶參考：把衣服穿到立體人偶身上，用真的布料模擬算出皺褶，給畫衣服時參考，也能當畫圖 AI 的參考圖。30 件衣服（襯衫、帽 T、百褶裙、長禮服、大衣、斗篷、和服、袴…）、16 組整套、9 種布料，鬆緊、長短、顏色都能改；沿用人物姿勢參考的 245 個姿勢，椅子、王座也坐得下去。可以直接用手拉布、釘住，加風，轉圈、走路、跑、跳，停在喜歡的那一刻。另有七種基本褶子（管狀、垂墜、之字、螺旋、半鎖、落、靜止）與桌巾、窗簾、旗子等 8 種練習。六種看法：立體、明暗分階、線稿、法線圖、深度圖、拉扯圖；存成多角度的圖、動圖與影片、GLB、給 AI 的提示詞 |
+| [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | 立體捏角色：在瀏覽器裡做一個動漫風的立體角色，手機也能用。25 個現成角色、10 種體型，隨機一鍵換長相、髮型、衣服或配色；眼型、瞳孔、睫毛、眉毛、異色瞳，25 種表情還能細調；瀏海、鬢髮、後髮、綁髮分開挑，也可以直接在畫面上一縷一縷梳、撫平、捏成束、弄蓬、剪、染、加、拔，還有九種鬍子；上衣、下身、外套、襪子、鞋子、手套、領口、腰間八個部位，16 種花紋，另有帽子、眼鏡、獸耳、角、光環、翅膀、尾巴等配件；沿用人物姿勢參考的姿勢，也能拖圓點自己擺，手上可以拿武器和道具。存透明 PNG、位置都一樣的整組表情差分（ZIP）、呼吸眨眼或轉圈的動圖（WebP、GIF、APNG、MP4）、GLB，以及有骨架、手指、表情、會搖的頭髮與裙子的 VRM 1.0 |
 | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | 一段一段寫有分支的故事：選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路、走不到的段落與還沒接的選項，地圖上點一格就能改，也能整本用純文字寫。匯出傳給別人就能玩的 HTML（會記得看過的結局）、段落號碼打散的 A5 書（PDF），或 ink 的寫法 |
 | [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | 日本線上跑團通用的擲骰程式 BCDice 的 336 個規則系統：打 `CC<=50`、`2D6+3>=9` 這類指令就算出骰面、成功等級與各系統的表；祕密擲骰、一次擲好幾次、常用指令、擲骰紀錄，連擲一萬次畫出成功率與分布，也能做自己的表貼進 CCFOLIA |
 | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | 同一個編號永遠是同一顆的像素星球：地球型、乾燥、冰、熔岩、海洋群島、沒有大氣、氣態巨星、有環的、恆星、小行星、星系、黑洞共 12 種，大小、顏色、雲量、光的方向、傾斜都能調，一直自轉也沒有接縫。匯出動圖、一格一格的圖、PNG 與隨機寫好的行星資料卡 |
@@ -471,6 +474,7 @@
 | [ink 分支劇情](https://tool-jx3.github.io/toolkit/tools/ink-story/) | 用 ink（inkle 做《80 Days》的劇情語言）寫有分支的劇情：左邊寫、右邊馬上玩，寫錯的地方用中文說是哪一行；自動試玩幾百次，列出到得了的結局、斷掉的地方與從來沒走到的節。附五篇範例與點一下就插進去的小抄，三種排法（往下接、一次一頁、聊天）、頭像與插圖；存成傳給別人就能玩的網頁，或給 Unity、Godot 用的 .ink、.json |
 | [等距像素場景](https://tool-jx3.github.io/toolkit/tools/iso-pixel/) | 從斜上方看下去的像素小場景：在圖上點一下就擺上房子、樹、家具、人與動物（八十多種），堆高、挖低、鋪水就有懸崖和瀑布；四季、白天到晚上、下雨下雪，晚上的窗戶與營火會照亮旁邊，水會流。14 個現成的場景（酒館、港口、雪村、地城…），存成圖、頭尾相接的動圖，或把每樣東西單獨存成透明背景的棋子 |
 | [3D 建模用語圖解](https://tool-jx3.github.io/toolkit/tools/modeling-terms/) | 3D 建模用語圖解：請 AI 做 3D 模型時，知道那一招叫什麼、要講到什麼程度。100 個用語分 12 類（基本構造、編輯網格、長出形狀、細分與變形、雕刻與布線、材質與貼圖、燈光與鏡頭、著色器、骨架、減量與輸出、3D 列印…），每一個都有可以轉、可以停在任何一步、可以看線框的立體示範，拉數值時示範和指令裡的數字一起變。附什麼時候用、說得太含糊會怎樣、常見的錯、Blender／Maya／three.js 各叫什麼。「步驟」把好幾個用語排成一整份指令（8 個現成的：寶箱、藥水瓶、可以列印的棋子、地城磚…），「規則」寫好單位、座標、命名，「測驗」練習看示範認名字、從白話找用語、自己寫指令。示範可以存成圖、動圖、影片與 GLB |
+| [年代考證查詢](https://tool-jx3.github.io/toolkit/tools/era-check/) | 選地方（台灣、日本、中國、英國、歐洲大陸、美國）與年份，列出一百多樣東西那時候還沒有、有但少見、常見，還是已經少見：手電筒、電話、指紋、手槍、速食麵都有。每一段都寫年份、普及到哪裡、資料的名稱，查不到的就寫沒查到，還沒有的會建議可以改寫成什麼。可以照種類或場面（案發現場、醫院、廚房…）看；把大綱或劇本貼進去，會標出那一年還沒有的東西；還有每天換一組的十題小測驗 |
 
 <!-- tools:list:end -->
 
@@ -698,7 +702,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `calendar-prop` | [日曆道具](https://tool-jx3.github.io/toolkit/tools/calendar-prop/) | （本站原創） |
 | `book-cover` | [書封製作](https://tool-jx3.github.io/toolkit/tools/book-cover/) | （本站原創） |
 | `sound-board` | [音效板](https://tool-jx3.github.io/toolkit/tools/sound-board/) | （本站原創） |
-| `weather-overlay` | [天氣粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | （本站原創） |
+| `weather-overlay` | [天氣與彩光粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | （本站原創） |
 | `stain-maker` | [污漬與破損](https://tool-jx3.github.io/toolkit/tools/stain-maker/) | （本站原創） |
 | `sky-almanac` | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | [mourner/suncalc](https://github.com/mourner/suncalc) |
 | `npc-sketch` | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | （本站原創） |
@@ -803,6 +807,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `hero-mini` | [立體冒險者棋子](https://tool-jx3.github.io/toolkit/tools/hero-mini/) | [Hero Forge](https://www.heroforge.com/) |
 | `slime-squish` | [史萊姆捏捏樂](https://tool-jx3.github.io/toolkit/tools/slime-squish/) | （本站原創） |
 | `cloth-folds` | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit) |
+| `avatar-studio` | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | [azakhary/humanoit](https://github.com/azakhary/humanoit)、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) |
 | `gamebook` | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | （本站原創） |
 | `any-dice` | [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js) |
 | `pixel-planet` | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets) |
@@ -816,6 +821,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `ink-story` | [ink 分支劇情](https://tool-jx3.github.io/toolkit/tools/ink-story/) | [inkle/ink](https://github.com/inkle/ink) |
 | `iso-pixel` | [等距像素場景](https://tool-jx3.github.io/toolkit/tools/iso-pixel/) | [cayden970207/pixel-barista](https://github.com/cayden970207/pixel-barista) |
 | `modeling-terms` | [3D 建模用語圖解](https://tool-jx3.github.io/toolkit/tools/modeling-terms/) | [コトカタ](https://kotokata.makery.co.jp/modeling) |
+| `era-check` | [年代考證查詢](https://tool-jx3.github.io/toolkit/tools/era-check/) | [それもうあった？](https://existed.tools.niwatoliver.dev/)（只參考功能） |
 
 <!-- tools:rewritten:end -->
 
