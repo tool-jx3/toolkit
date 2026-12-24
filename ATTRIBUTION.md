@@ -146,7 +146,11 @@
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
-[創作一問一答メーカー](https://o-ta.work/creative-qa/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[創作一問一答メーカー](https://o-ta.work/creative-qa/) 與
+[mxgmn](https://github.com/mxgmn) 與
+[RodZill4](https://github.com/RodZill4) 與
+[inkle](https://github.com/inkle) 與
+[cayden970207](https://github.com/cayden970207) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -461,6 +465,10 @@
 | `memory-reel` | 走馬燈影片 | [走馬灯メーカー](https://somato.hitorikoubou.com/)（未授權；只參考想法） | —（新收錄，沒有舊版） |
 | `chara-qa` | 角色一問一答 | [創作一問一答メーカー](https://o-ta.work/creative-qa/)（未授權；只參考想法，題目自己寫） | —（新收錄，沒有舊版） |
 | `photofit` | 模擬畫像 | （本站原創） | —（新收錄，沒有舊版） |
+| `map-grow` | 範例長地圖 | [mxgmn/WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)（MIT；重疊模型的演算法改寫，加上撞牆時只重長附近、挖路接通；範例與畫法都是本站自己做的） | —（新收錄，沒有舊版） |
+| `texture-maker` | 材質底紋 | [RodZill4/material-maker](https://github.com/RodZill4/material-maker)（MIT；由雜訊與圖樣算出高低、再算出整套貼圖的做法參考它改寫，沒有節點編輯器；材質與現成的組合都是本站自己做的） | —（新收錄，沒有舊版） |
+| `ink-story` | ink 分支劇情 | [inkle/ink](https://github.com/inkle/ink)（MIT，劇情語言）；編譯與執行用 [y-lohse/inkjs](https://github.com/y-lohse/inkjs)（MIT，npm 套件）；範例劇本、小抄與玩家的畫面都是本站自己做的 | —（新收錄，沒有舊版） |
+| `iso-pixel` | 等距像素場景 | [cayden970207/pixel-barista](https://github.com/cayden970207/pixel-barista)、[nb3-pixel-scene-craft](https://github.com/cayden970207/nb3-pixel-scene-craft)、[pixel-water-and-25d-layers](https://github.com/cayden970207/pixel-water-and-25d-layers)（程式 MIT、示範圖 CC0；角度、水與瀑布的動法參考它們改寫；所有的東西與場景都是本站用程式畫的，沒有使用原作的圖） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
