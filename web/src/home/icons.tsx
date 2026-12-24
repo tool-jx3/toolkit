@@ -20,6 +20,7 @@ import {
   BookImage,
   BookOpen,
   BookOpenText,
+  BookText,
   BookType,
   BookUser,
   Box,
@@ -745,6 +746,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'ink-story': GitFork,
   'iso-pixel': Blocks,
   'era-check': CalendarSearch,
+  'lore-wiki': BookText,
 };
 
 export function toolIcon(id: string): LucideIcon {
