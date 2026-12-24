@@ -11,7 +11,7 @@ export interface ToggleProps {
   onCheckedChange: (checked: boolean) => void;
   /** 直接寫在開關右邊的文字；放在 Field 裡時不用給 */
   label?: string;
-  /** 沒有可見文字時的無障礙名稱 */
+  /** 無障礙名稱：沒有可見文字時，或同一頁有好幾個 label 一樣的開關時（例：「第 1 條：套用危急演出」，要包含 label） */
   'aria-label'?: string;
   disabled?: boolean;
   id?: string;
@@ -36,7 +36,8 @@ export function Toggle({
       onCheckedChange={onCheckedChange}
       disabled={disabled}
       aria-label={rest['aria-label']}
-      aria-labelledby={labelId ?? (rest['aria-label'] ? undefined : field['aria-labelledby'])}
+      /* aria-labelledby 會蓋過 aria-label，所以有給 aria-label 時不寫 */
+      aria-labelledby={rest['aria-label'] ? undefined : (labelId ?? field['aria-labelledby'])}
       aria-describedby={field['aria-describedby']}
       className={cn(
         'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border border-border-strong transition-colors',

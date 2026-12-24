@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 /** 工具存檔的備份、讀回、清除（core/storage/backup.ts，2026-12-23）；localStorage 的部分（IndexedDB 的由 e2e 驗證）。 */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SHARED_ID } from '@/core/mine/shelf';
 import {
   BackupError,
   backupFileName,
@@ -41,6 +42,9 @@ it('鍵與資料庫屬於哪個工具；共用的設定、別的網站的鍵不�
   expect(toolOfKey('coc-sheet', IDS)).toBeNull();
   expect(toolOfDb('trpg-toolkit:tool:tile-map:maps', IDS)).toBe('tile-map');
   expect(toolOfDb('trpg-toolkit:assets', IDS)).toBeNull();
+  /* 上傳的字型：和「我的圖」一起算共用的 */
+  expect(toolOfDb('trpg-toolkit:fonts', IDS)).toBeNull();
+  expect(toolOfDb('trpg-toolkit:fonts', [SHARED_ID, ...IDS])).toBe(SHARED_ID);
 });
 
 it('備份檔名帶工具與日期', () => {
