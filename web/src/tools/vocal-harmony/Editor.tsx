@@ -320,7 +320,7 @@ export function NoteEditor({ take, plan, clock, seek }: EditorProps) {
                 top: (high - at) * ROW_HEIGHT,
                 height: ROW_HEIGHT - 1,
               };
-              const look = cn('absolute rounded-xs', ROW_LOOK[row]);
+              const look = cn('absolute rounded-sm', ROW_LOOK[row]);
               if (row === 'lead')
                 return (
                   <span key={`lead${n.start}`} aria-hidden="true" className={look} style={style} />
