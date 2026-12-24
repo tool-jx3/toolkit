@@ -127,6 +127,29 @@ describe('動作庫', () => {
   });
 });
 
+describe('別種說法', () => {
+  const clipNames = CLIPS.map((c) => c.name);
+  const names = (q: string) => CLIPS.filter((c) => finds(c, q)).map((c) => c.name);
+  it.each([
+    ['游泳', '蛙式', '青蛙式臀推'],
+    ['平板支撐', '肘撐棒式', '槓鈴深蹲'],
+    ['單槓', '引體向上', '機器下拉'],
+    ['俯臥撐', '伏地挺身', '椅上撐體'],
+    ['弓箭步', '弓步走', '單腳腿推'],
+    ['腳踏車', '室內飛輪', '跳繩'],
+    ['拳擊', '空拳對打', '跳繩'],
+    ['瑜珈', '貓駝式', '跳繩'],
+    ['二頭彎舉', '槓鈴彎舉', '腿後彎舉'],
+    ['肩推', '坐姿啞鈴推舉', '機器夾胸'],
+    ['trx', '懸吊帶划船', '引體向上'],
+  ])('%s 找得到「%s」，不會混進「%s」', (q, yes, no) => {
+    expect(clipNames).toContain(yes);
+    expect(clipNames).toContain(no);
+    expect(names(q)).toContain(yes);
+    expect(names(q)).not.toContain(no);
+  });
+});
+
 describe('資料', () => {
   it('每一段男女都讀得出來：關節正常、頭尾接得起來、器材與錯誤的做法都在', () => {
     const gears = new Set(readdirSync(new URL('gear/', root)).map((f) => f.replace('.bin', '')));

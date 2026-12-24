@@ -145,22 +145,51 @@ export const FIRST = 'barbell-squat';
 /** 練得到這塊肌肉：至少用三成的力 */
 export const trains = (c: Clip, muscle: number): boolean =>
   c.muscles.some(([i, share]) => i === muscle && share >= 0.3);
+/**
+ * 同一件事的別種說法：前面的符合動作的名稱、肌肉、器材（中文），就連後面的字一起找得到。
+ * 不看分類：「推舉與夾胸」這種名稱會把整類都算進去。
+ * 名稱裡已經有的字不用寫。
+ */
+const ALSO: readonly (readonly [when: RegExp, words: string])[] = [
+  [/自由式|踢水|仰式|(?<!青)蛙式|蝶式/, '游泳 游水'],
+  [/棒式/, '平板支撐 平板式'],
+  [/引體|暴力上槓|懸吊抬|懸吊停留|腳尖碰槓/, '單槓 拉單槓'],
+  [/伏地挺身/, '俯臥撐 掌上壓'],
+  [/弓步|分腿蹲/, '弓箭步 箭步蹲'],
+  [/硬舉/, '硬拉'],
+  [/臥推/, '仰臥推舉'],
+  [/推舉/, '肩推'],
+  [/(?<!手腕|腿|腿後)彎舉/, '二頭彎舉'],
+  [/臀橋/, '橋式'],
+  [/踮腳/, '提踵 墊腳'],
+  [/跳躍深蹲/, '深蹲跳'],
+  [/空拳/, '拳擊 打拳 出拳'],
+  [/飛輪|風扇車/, '腳踏車 單車 自行車'],
+  [/長跑|跑後緩跑|節奏跑|跑步機跑步/, '慢跑 跑步'],
+  [/健行/, '爬山 走路'],
+  [/貓駝|鳥狗|撐起伸展脊椎/, '瑜珈 瑜伽'],
+  [/懸吊帶/, 'TRX'],
+  [/槓鈴|啞鈴|壺鈴|滑輪|機器/, '重訓 重量訓練'],
+  [/臀肌/, '屁股'],
+  [/背闊肌/, '闊背肌'],
+  [/側腹/, '腹斜肌'],
+  [/大腿後側/, '腿後肌'],
+];
+const GROUP_ALSO: Partial<Record<GroupId, string>> = { mobility: '拉筋 暖身' };
 const words = new Map(
-  CLIPS.map((c) => [
-    c.id,
-    [
+  CLIPS.map((c) => {
+    const zh = [
       c.name,
-      c.en,
-      c.id,
-      GROUP_LABEL[c.group],
-      ...c.muscles.map(([i]) => `${MUSCLES[i]} ${LIST.muscles[i]}`),
+      ...c.muscles.map(([i]) => MUSCLES[i]),
       ...c.tools.map((i) => TOOLS[i]),
-    ]
-      .join(' ')
-      .toLowerCase(),
-  ]),
+    ].join(' ');
+    const also = ALSO.filter(([when]) => when.test(zh)).map(([, w]) => w);
+    const group = [GROUP_LABEL[c.group], GROUP_ALSO[c.group] ?? ''];
+    const en = [c.en, c.id, ...c.muscles.map(([i]) => LIST.muscles[i])];
+    return [c.id, [zh, ...group, ...also, ...en].join(' ').toLowerCase()];
+  }),
 );
-/** 打的每個字都要有（中文、英文、肌肉、器材都找） */
+/** 打的每個字都要有（中文、英文、肌肉、器材、別種說法都找） */
 export const finds = (c: Clip, query: string): boolean =>
   query
     .toLowerCase()
