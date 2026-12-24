@@ -19,13 +19,17 @@ import { FIT_LIMITS, type Fit, PLAIN_FIT } from './rules';
 import type { Focus } from './shared';
 import sheet from './thumbs.webp?url';
 
-/** 平常是大圖裡的一格，滑鼠停上去才真的畫 */
+/**
+ * 平常是大圖裡的一格，滑鼠停上去才真的畫。
+ * 不接指標：按下去的瞬間換成會動的那一個時，瀏覽器會因為按到的東西不見了而不算點擊。
+ */
 function Thumb({ index, sample, playing }: { index: number; sample: Sample; playing: boolean }) {
   const [from, to, still] = sample.play;
   if (playing)
     return (
       <LoopThumb
         {...THUMB}
+        className="pointer-events-none"
         playing
         period={to - from}
         stillTime={-1}
@@ -37,7 +41,7 @@ function Thumb({ index, sample, playing }: { index: number; sample: Sample; play
   return (
     <span
       aria-hidden="true"
-      className="block size-full"
+      className="pointer-events-none block size-full"
       style={{
         backgroundImage: `url(${sheet})`,
         backgroundSize: `${SHEET_COLUMNS * 100}% ${SHEET_ROWS * 100}%`,
