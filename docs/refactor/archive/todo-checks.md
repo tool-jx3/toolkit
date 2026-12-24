@@ -207,3 +207,4 @@
 - 2026-12-24：#175 加的 9 個外連（Picrew、CHARAT、Meiker、Doll Divine、Hero Forge、Inkarnate、AOmaterial、VTuber Nook、VTResources）拿掉。使用者說「除非我特地要求，不然不要加外連」「我想要的是站內有一樣的功能，做不到的話也不要外連」。
 - 2026-12-24：完成——talk-sprite（說話立繪）。沒有做的：只有一張圖時自動畫閉眼、頭髮的物理晃動（anime-rig 有）、好幾個人一起說話（obs-tachie 用 Discord 分得出誰在說話）、Twitch 聊天室指令換表情。
 - 2026-12-23：完成——slash-logo（斜切標題 Logo；使用者貼了 [超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)）。原作沒有標示授權，只參考做法；原作只有一種樣子、能打的字有限，這裡改成讀字型的外框。和 anime-title（整張標題卡）、title-screen（遊戲標題畫面）的差別是只做字、存得成向量。這次沒有做上游檢查。
+- 2026-12-24：完成——x-banner（X 橫幅預覽與裁切；使用者貼了 [kentax 的貼文](https://x.com/kentax/status/2135738550599717293)）。尺寸另外查證，依據寫在規格第 2 節。X 可能再改，之後有人說尺寸又變了就改 `logic.ts`。這次沒有做上游檢查。
