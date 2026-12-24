@@ -12,6 +12,7 @@ import {
   BUILD,
   EYE,
   keysOf,
+  LAYOUT,
   LIGHT,
   MOOD,
   PATTERN,
@@ -33,6 +34,7 @@ import {
 import { GARMENTS, SLOTS } from '@/tools/chara-prompt/figure/clothes';
 import { EXTRA_GROUPS, EXTRAS } from '@/tools/chara-prompt/figure/extras';
 import { BANGS, HAIRS, RACES } from '@/tools/chara-prompt/figure/head';
+import { boardPicture, cardPicture } from '@/tools/chara-prompt/layouts';
 import {
   baseChara,
   baseShot,
@@ -52,8 +54,27 @@ import {
 } from '@/tools/chara-prompt/model';
 import { itemsOf } from '@/tools/chara-prompt/pieces';
 import { PRESETS, THEMES } from '@/tools/chara-prompt/presets';
-import { linesOf, negativeOf, promptOf, shortWho } from '@/tools/chara-prompt/prompt';
+import {
+  givenNow,
+  linesOf,
+  negativeOf,
+  promptOf,
+  shortWho,
+  usedOf,
+} from '@/tools/chara-prompt/prompt';
 import { recolor, roll } from '@/tools/chara-prompt/random';
+import {
+  findRefs,
+  givenOf,
+  OWN,
+  type Picks,
+  REF_KINDS,
+  type Ref,
+  type RefKind,
+  TEAR_KINDS,
+  tagsOf,
+  tearPrompt,
+} from '@/tools/chara-prompt/refs';
 import { FACINGS, sheetPicture, turned, viewPicture } from '@/tools/chara-prompt/sheet';
 import { swatchesOf } from '@/tools/chara-prompt/swatches';
 
@@ -234,12 +255,15 @@ describe('穿脫與整理', () => {
     const old = JSON.parse(JSON.stringify(initialDoc()));
     for (const k of ['side', 'heads', 'detail']) delete old.sheet[k];
     delete old.now.height;
+    delete old.now.facts;
+    for (const k of ['refs', 'picks', 'board']) delete old[k];
+    delete old.sheet.layout;
     expect(normalizeDoc(old)).toEqual(initialDoc());
   });
 });
 
 describe('提示詞', () => {
-  it('每個現成角色 × 9 種要畫什麼 × 三種寫法：沒有漏字、英文和標籤裡沒有中文', () => {
+  it('每個現成角色 × 10 種要畫什麼 × 三種寫法：沒有漏字、英文和標籤裡沒有中文', () => {
     for (const p of PRESETS)
       for (const aim of keysOf(AIM)) {
         const s = shot({ aim, pose: p.pose, backdrop: p.backdrop, light: p.light, tone: p.tone });
@@ -347,6 +371,177 @@ describe('設定圖', () => {
       expect(b.y + b.h).toBeLessThanOrEqual(p.height + 1);
     }
     expect(viewPicture(c, 'back').background).toBeUndefined();
+  });
+});
+
+const ref = (id: string, kind: RefKind, v: Partial<Ref> = {}): Ref => ({
+  id,
+  kind,
+  image: { id: `a-${id}`, name: '圖', width: 30, height: 40 },
+  name: '',
+  tags: '',
+  note: '',
+  ...v,
+});
+describe('設定卡的版型', () => {
+  const layouts = keysOf(LAYOUT);
+  it('四種版型都畫得出來，東西在紙裡；比例照版型', () => {
+    const { sheet } = initialDoc();
+    const want = { outfit: 1754 / 1240, classic: 4 / 3, studio: 3 / 2, lineup: 16 / 9 };
+    const full = chara({
+      height: 180,
+      facts: Array.from({ length: 12 }, (_, i) => ({ k: `項目${i}`, v: '很長的內容'.repeat(9) })),
+    });
+    for (const c of [initialDoc().now, PRESETS.find((p) => p.id === 'wizard')!.chara, full])
+      for (const layout of layouts) {
+        const p = cardPicture(c, { ...sheet, layout });
+        expect(p.width / p.height, layout).toBeCloseTo(want[layout], 2);
+        const b = shapeBounds(p.items)!;
+        expect(b.x, layout).toBeGreaterThanOrEqual(-1);
+        expect(b.y, layout).toBeGreaterThanOrEqual(-1);
+        expect(b.x + b.w, layout).toBeLessThanOrEqual(p.width + 1);
+        expect(b.y + b.h, layout).toBeLessThanOrEqual(p.height + 1);
+      }
+  });
+  it('每種版型的提示詞不一樣，沒有漏字；資料欄寫自己填的', () => {
+    const c = chara({
+      name: '阿勒',
+      facts: [
+        { k: '職業', v: '鐘錶匠' },
+        { k: '', v: '沒有名稱' },
+      ],
+    });
+    const s = shot({ aim: 'card' });
+    for (const lang of ['zh', 'en', 'tags'] as const) {
+      const all = layouts.map((layout) => promptOf(c, s, lang, { layout }));
+      expect(new Set(all).size).toBe(4);
+      for (const t of all) expect(BROKEN.exec(t)?.[0], t).toBeUndefined();
+    }
+    const zh = promptOf(c, s, 'zh', { layout: 'classic' });
+    expect(zh).toMatch(/個人資料欄：姓名 阿勒；.*職業 鐘錶匠/);
+    expect(zh).not.toContain('沒有名稱');
+    expect(zh).toContain('4:3');
+    expect(promptOf(c, s, 'zh', { layout: 'lineup' })).not.toContain('鐘錶匠');
+    expect(promptOf(c, { ...s, ratio: '1:1' }, 'zh', { layout: 'lineup' })).toContain('1:1');
+  });
+});
+
+describe('參考圖', () => {
+  const { now } = initialDoc();
+  const all = (d: { refs: Ref[]; picks: Picks }) => givenOf(d);
+  it('照固定的順序編號；有圖的部分不寫字，沒有圖的照寫', () => {
+    const given = all({
+      refs: [ref('w', 'wear', { note: '只要外套。' }), ref('h', 'hair'), ref('s', 'shoes')],
+      picks: { shoes: 's', wear: 'w', hair: 'h' },
+    });
+    const zh = promptOf(now, shot({ aim: 'cast' }), 'zh', { given });
+    expect(zh).toMatch(
+      /第 1 張（頭髮）[\s\S]*第 2 張（服裝）.*鞋子不照這張.*重點：只要外套。\n[\s\S]*第 3 張（鞋子）.*取代/,
+    );
+    for (const w of ['手推波紋', '風衣', '牛津鞋']) expect(zh).not.toContain(w);
+    for (const w of ['紳士帽', '棕色杏眼', '3:4']) expect(zh).toContain(w);
+    expect(BROKEN.exec(zh)?.[0], zh).toBeUndefined();
+    const only = promptOf(now, shot({ aim: 'cast' }), 'zh', {
+      given: all({ refs: [ref('s', 'shoes')], picks: { shoes: 's' } }),
+    });
+    expect(only).toContain('風衣');
+    expect(only).not.toContain('牛津鞋');
+  });
+  it('角色的圖管全部，另外挑的蓋過去；標籤照樣寫外觀', () => {
+    const given = all({
+      refs: [ref('c', 'chara'), ref('h', 'hair')],
+      picks: { chara: 'c', hair: 'h' },
+    });
+    const zh = promptOf(now, shot(), 'zh', { given });
+    expect(zh).toMatch(/第 1 張（角色）：臉、體型、膚色、服裝、鞋子、配件都照這張。/);
+    expect(zh).not.toMatch(/風衣|年輕女性|杏眼/);
+    expect(zh).toContain('表情：');
+    expect(promptOf(now, shot(), 'tags', { given })).toBe(promptOf(now, shot(), 'tags'));
+    const en = promptOf(now, shot(), 'en', { given, board: true });
+    expect(en).toMatch(/one board with 2 numbered panels[\s\S]*Panel 2 \(hair\)/);
+    expect(HAN.test(en)).toBe(false);
+  });
+  it('這一頁畫的設定圖和文字都寫；不能挑姿勢的不算姿勢圖；照圖換的用不到', () => {
+    const given = all({ refs: [], picks: { chara: OWN, pose: OWN } });
+    expect(promptOf(now, shot(), 'zh', { given })).toMatch(
+      /第 2 張（姿勢）[\s\S]*風衣[\s\S]*三七步/,
+    );
+    expect(usedOf(given, 'sheet').map((g) => g.kind)).toEqual(['chara']);
+    expect(usedOf(given, 'swap')).toEqual([]);
+    expect(promptOf(now, shot({ aim: 'dress' }), 'zh', { given })).toBe(
+      promptOf(now, shot({ aim: 'dress' }), 'zh'),
+    );
+    const d = { ...initialDoc(), picks: { pose: OWN } };
+    expect(givenNow(d)).toHaveLength(1);
+    expect(givenNow({ ...d, shot: shot({ pose: '' }) })).toEqual([]);
+  });
+  it('每一種圖單獨挑、全部一起挑，中英文都沒有漏字', () => {
+    const refs = REF_KINDS.map((k) => ref(k, k));
+    const every = Object.fromEntries(REF_KINDS.map((k) => [k, k])) as Picks;
+    for (const picks of [every, ...REF_KINDS.map((k) => ({ [k]: k }) as Picks)])
+      for (const aim of keysOf(AIM))
+        for (const lang of ['zh', 'en'] as const)
+          for (const board of [false, true]) {
+            const t = promptOf(now, shot({ aim }), lang, { given: all({ refs, picks }), board });
+            expect(BROKEN.exec(t)?.[0], t).toBeUndefined();
+            if (lang === 'en') expect(HAN.test(t), t).toBe(false);
+          }
+  });
+  it('用名字、標籤、分類找', () => {
+    const list = [
+      ref('a', 'wear', { name: '長大衣', tags: '冬天、黑色' }),
+      ref('b', 'shoes', { tags: '黑色 正式' }),
+    ];
+    expect(findRefs(list, '', '黑色').map((r) => r.id)).toEqual(['a', 'b']);
+    expect(findRefs(list, '', '黑色 鞋子').map((r) => r.id)).toEqual(['b']);
+    expect(findRefs(list, 'wear', '正式')).toEqual([]);
+    expect(tagsOf(list[0]!)).toEqual(['冬天', '黑色']);
+  });
+  it('壞掉的專案檔：沒有圖的、重複的拿掉，挑到不在的不算', () => {
+    const d = normalizeDoc({
+      refs: [
+        ref('a', 'hair'),
+        ref('a', 'wear'),
+        { id: 'b' },
+        null,
+        { ...ref('c', 'wear'), kind: 'x' },
+      ],
+      picks: { hair: 'a', wear: 'a', shoes: 'zz', chara: OWN, style: OWN },
+      board: 1,
+      sheet: { layout: 'nope' },
+      now: { facts: ['x', { k: '職業', v: '鎖匠' }] },
+    });
+    expect(d.refs.map((r) => [r.id, r.kind])).toEqual([
+      ['a', 'hair'],
+      ['c', 'chara'],
+    ]);
+    expect(d.picks).toEqual({ chara: OWN, hair: 'a' });
+    expect([d.sheet.layout, d.now.facts[1]]).toEqual(['outfit', { k: '職業', v: '鎖匠' }]);
+    expect(normalizeDoc(JSON.parse(JSON.stringify(d)))).toEqual(d);
+  });
+  it('拼成一張：每張一格，等比例放得下', () => {
+    for (let n = 0; n <= 8; n++) {
+      const list = REF_KINDS.slice(0, n).map((kind, i) => ({
+        given: { kind, ref: ref(kind, kind) },
+        tile: i % 2 ? null : { picture: viewPicture(now, 'front') },
+      }));
+      const p = boardPicture(list);
+      if (!n) {
+        expect(JSON.stringify(p)).toContain('還沒有挑');
+        continue;
+      }
+      const b = shapeBounds(p.items)!;
+      expect(b.x >= 0 && b.y >= 0 && b.x + b.w <= p.width && b.y + b.h <= p.height, `${n}`).toBe(
+        true,
+      );
+      expect(p.items.filter((v) => v.type === 'circle')).toHaveLength(n);
+    }
+  });
+  it('請 AI 拆圖的文字，英文裡沒有中文', () => {
+    for (const k of TEAR_KINDS) {
+      expect(tearPrompt(k, true)).toContain('我貼的圖');
+      expect(HAN.test(tearPrompt(k, false))).toBe(false);
+    }
   });
 });
 

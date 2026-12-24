@@ -29,7 +29,7 @@ export function fitInto(
     items: shapes,
   };
 }
-const text = (
+export const text = (
   x: number,
   y: number,
   t: string,
@@ -40,7 +40,7 @@ const text = (
 /** 太長的字縮小（寬估計：中文一格、英文半格） */
 const widthOf = (t: string, size: number) =>
   [...t].reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.55 : 1), 0) * size;
-const fitted = (
+export const fitted = (
   x: number,
   y: number,
   t: string,
@@ -74,10 +74,14 @@ export function viewPicture(c: Chara, facing: Facing, background?: string): Pict
   };
 }
 
-const clipTo = (d: string, items: readonly Shape[]): Shape => ({ type: 'group', clip: d, items });
-const disc = (x: number, y: number, r: number) =>
+export const clipTo = (d: string, items: readonly Shape[]): Shape => ({
+  type: 'group',
+  clip: d,
+  items,
+});
+export const disc = (x: number, y: number, r: number) =>
   `M${x - r} ${y}A${r} ${r} 0 1 1 ${x + r} ${y}A${r} ${r} 0 1 1 ${x - r} ${y}Z`;
-interface Box {
+export interface Box {
   x: number;
   y: number;
   w: number;
@@ -117,17 +121,105 @@ function spread(it: Item, q: Box, zooms: boolean, k: Ink): Shape[] {
     const cx = q.x + q.w - r;
     const step = q.h / list.length;
     const cy = q.y + step * i + (step - 16) / 2;
-    const s = r / z.r;
-    out.push(
-      { type: 'circle', x: cx, y: cy, r, fill: k.card },
-      clipTo(disc(cx, cy, r), [
-        { type: 'group', x: cx - z.x * s, y: cy - z.y * s, scale: s, items: it.views[0]!.shapes },
-      ]),
-      { type: 'circle', x: cx, y: cy, r, stroke: k.soft, width: 1.8 },
-      text(cx, cy + r + 10, z.label, 12, k.soft, { anchor: 'middle' }),
-    );
+    out.push(...zoomIn(it.views[0]!.shapes, z, { x: cx, y: cy, r }, k));
   });
   return out;
+}
+
+/** 站好的一個人：中線在 x＝0，腳底在 y＝985 */
+export interface Standing {
+  shapes: Shape[];
+  /** 中線左邊、右邊各佔多寬 */
+  left: number;
+  right: number;
+  top: number;
+}
+export function standing(shapes: Shape[]): Standing {
+  const b = shapeBounds(shapes)!;
+  /* 腳底的陰影至少這麼寬 */
+  return {
+    shapes,
+    left: Math.max(100, -b.x),
+    right: Math.max(100, b.x + b.w),
+    top: Math.min(-24, b.y),
+  };
+}
+/** 排成一排：一樣的倍率、腳底對齊，多出來的寬度平均放在中間和兩邊 */
+export function lineUp(
+  people: readonly Standing[],
+  q: Box,
+  look: { shadow?: string; labels?: readonly string[]; ink?: string; gap?: number } = {},
+): Shape[] {
+  const { shadow, labels, ink = '#666666', gap: least = 14 } = look;
+  const foot = labels ? 58 : 22;
+  const wide = people.reduce((n, p) => n + p.left + p.right, 0);
+  const k = Math.min(
+    (q.w - least * (people.length - 1)) / wide,
+    (q.h - foot - 8) / (985 - Math.min(...people.map((p) => p.top))),
+  );
+  const footing = q.y + q.h - foot;
+  const gap = (q.w - wide * k) / people.length;
+  let x = q.x + gap / 2;
+  return people.flatMap((p, i): Shape[] => {
+    const cx = x + p.left * k;
+    x += (p.left + p.right) * k + gap;
+    const a = ((p.left + p.right) / 2) * k * 0.92;
+    const b = 20 * k;
+    return [
+      ...(shadow
+        ? [
+            {
+              type: 'path',
+              d: `M${cx - a} ${footing}A${a} ${b} 0 1 0 ${cx + a} ${footing}A${a} ${b} 0 1 0 ${cx - a} ${footing}Z`,
+              fill: shadow,
+            } as const,
+          ]
+        : []),
+      { type: 'group', x: cx, y: footing - 985 * k + 4, scale: k, items: p.shapes },
+      ...(labels
+        ? [text(cx, q.y + q.h - 14, labels[i]!, 22, ink, { anchor: 'middle', weight: 600 })]
+        : []),
+    ];
+  });
+}
+/** 幾顆頭放大時共用的上緣（帽子最高的那一個） */
+export const headTop = (people: readonly Standing[]): number =>
+  Math.max(-150, Math.min(...people.map((v) => v.top))) - 6;
+/** 頭到肩膀放進一格裡 */
+export function headIn(
+  p: Standing,
+  q: Box,
+  top = headTop([p]),
+  bottom = 212,
+  across = 196,
+): Shape[] {
+  const scale = Math.min((q.w - 6) / across, q.h / (bottom - top));
+  const cx = q.x + q.w / 2;
+  const [half, h] = [Math.min(q.w / 2 - 3, 112 * scale), (bottom - top) * scale];
+  const y = q.y + (q.h - h) / 2;
+  return [
+    clipTo(`M${cx - half} ${y}H${cx + half}V${y + h}H${cx - half}Z`, [
+      { type: 'group', x: cx, y: y - top * scale, scale, items: p.shapes },
+    ]),
+  ];
+}
+/** 正面圖上的一小塊放大成圓形 */
+export function zoomIn(
+  shapes: readonly Shape[],
+  z: { label: string; x: number; y: number; r: number },
+  at: { x: number; y: number; r: number },
+  k: { soft: string; card: string },
+  size = 12,
+): Shape[] {
+  const s = at.r / z.r;
+  return [
+    { type: 'circle', ...at, fill: k.card },
+    clipTo(disc(at.x, at.y, at.r), [
+      { type: 'group', x: at.x - z.x * s, y: at.y - z.y * s, scale: s, items: shapes },
+    ]),
+    { type: 'circle', ...at, stroke: k.soft, width: 1.8 },
+    text(at.x, at.y + at.r + size * 0.85, z.label, size, k.soft, { anchor: 'middle' }),
+  ];
 }
 
 /** 一格：佔幾格寬、名稱、裡面畫什麼 */
@@ -185,44 +277,18 @@ export function sheetPicture(
 
   /* 人：橫式在左邊，直式在上面 */
   const facings = FACINGS.filter((v) => s.side || v !== 'side');
-  const people = facings.map((v) => {
-    const shapes = turned(c, v);
-    const b = shapeBounds(shapes)!;
-    /* 腳底的陰影至少這麼寬 */
-    return {
-      v,
-      shapes,
-      left: Math.max(100, -b.x),
-      right: Math.max(100, b.x + b.w),
-      top: Math.min(-24, b.y),
-    };
-  });
+  const people = facings.map((v) => standing(turned(c, v)));
   const rest = s.items || s.heads || s.colors || pose;
   const stage: Box = s.tall
     ? { x: M, y: top, w: W - M * 2, h: rest ? (s.side ? 800 : 860) : H - top - M }
     : { x: M, y: top, w: rest ? (s.side ? 900 : 780) : W - M * 2, h: H - top - M };
-  const wide = people.reduce((n, p) => n + p.left + p.right, 0);
-  const room = stage.w - 14 * (people.length - 1);
-  const k = Math.min(room / wide, (stage.h - 66) / (985 - Math.min(...people.map((p) => p.top))));
-  const footing = stage.y + stage.h - 58;
-  /* 多出來的寬度平均放在兩個人中間和兩邊 */
-  const gap = (stage.w - wide * k) / people.length;
-  let x = stage.x + gap / 2;
-  for (const p of people) {
-    const cx = x + p.left * k;
-    x += (p.left + p.right) * k + gap;
-    const a = ((p.left + p.right) / 2) * k * 0.92;
-    const b = 20 * k;
-    items.push(
-      {
-        type: 'path',
-        d: `M${cx - a} ${footing}A${a} ${b} 0 1 0 ${cx + a} ${footing}A${a} ${b} 0 1 0 ${cx - a} ${footing}Z`,
-        fill: mix(s.paper, ink, 0.12),
-      },
-      { type: 'group', x: cx, y: footing - 985 * k + 4, scale: k, items: p.shapes },
-      text(cx, stage.y + stage.h - 14, FACING_ZH[p.v], 22, soft, { anchor: 'middle', weight: 600 }),
-    );
-  }
+  items.push(
+    ...lineUp(people, stage, {
+      shadow: mix(s.paper, ink, 0.12),
+      labels: facings.map((v) => FACING_ZH[v]),
+      ink: soft,
+    }),
+  );
 
   /* 右邊（下面）：姿勢、頭、每一件、配色 */
   const box: Box = s.tall
@@ -258,19 +324,13 @@ export function sheetPicture(
       zh: '頭部',
       en: `head: ${facings.join(', ')}`,
       draw: (q) =>
-        people.flatMap((p, i): Shape[] => {
-          const w = q.w / people.length;
-          const y0 = Math.max(-150, Math.min(...people.map((v) => v.top))) - 6;
-          const scale = Math.min((w - 6) / 196, q.h / (212 - y0));
-          const cx = q.x + w * (i + 0.5);
-          const [half, h] = [Math.min(w / 2 - 3, 112 * scale), (212 - y0) * scale];
-          const y = q.y + (q.h - h) / 2;
-          return [
-            clipTo(`M${cx - half} ${y}H${cx + half}V${y + h}H${cx - half}Z`, [
-              { type: 'group', x: cx, y: y - y0 * scale, scale, items: p.shapes },
-            ]),
-          ];
-        }),
+        people.flatMap((p, i) =>
+          headIn(
+            p,
+            { x: q.x + (q.w / people.length) * i, y: q.y, w: q.w / people.length, h: q.h },
+            headTop(people),
+          ),
+        ),
     });
   if (s.items)
     for (const it of itemsOf(c)) {
