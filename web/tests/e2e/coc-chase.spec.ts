@@ -139,9 +139,16 @@ test.describe('1280 寬', () => {
       .locator('[data-testid="card"][data-name="計程車"]')
       .getByRole('button', { name: '計程車 的選單' })
       .click();
+    await page.getByRole('menuitem', { name: '複製一張' }).click();
+    await expect(page.getByTestId('card')).toHaveCount(4);
+    await expect(page.locator('[data-testid="card"][data-name^="計程車"]')).toHaveCount(2);
+    await page
+      .locator('[data-testid="card"][data-name="計程車"]')
+      .getByRole('button', { name: '計程車 的選單' })
+      .click();
     await page.getByRole('menuitem', { name: '刪除' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: '刪除' }).click();
-    await expect(page.getByTestId('card')).toHaveCount(2);
+    await expect(page.getByTestId('card')).toHaveCount(3);
     await btn(page, '專案').click();
     await page.getByRole('menuitem', { name: /全部重來/ }).click();
     await expect(page.getByRole('alertdialog')).toContainText('卡庫也變回範例的三張卡');

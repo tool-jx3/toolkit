@@ -7,6 +7,7 @@
 import * as Comlink from 'comlink';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createEncoder } from '@/core/encode/client';
+import { LOAD_FAILED_MESSAGE } from '@/core/loadFailure';
 import { WORKER_FAILED_MESSAGE, WorkerFailedError, wrapWorker } from '@/core/worker';
 
 const api = {
@@ -15,6 +16,10 @@ const api = {
   hang: () => new Promise<number>(() => {}),
   boom: () => {
     throw new Error('Worker 裡的錯誤');
+  },
+  /** Worker 裡用到才載入的程式檔不見了（網站更新過） */
+  missing: () => {
+    throw new TypeError('Failed to fetch dynamically imported module: https://x.test/a.js');
   },
 };
 type Api = typeof api;
@@ -139,4 +144,11 @@ describe('createEncoder：編碼 Worker 載不到', () => {
       proc.off('unhandledRejection', onUnhandled);
     }
   });
+});
+
+it('Worker 裡的程式檔載不到：換成看得懂的訊息；其他錯誤照原本的', async () => {
+  const w = wrapWorker<Api>(new FakeWorker() as unknown as Worker);
+  await expect(w.api.missing()).rejects.toThrow(LOAD_FAILED_MESSAGE);
+  await expect(w.api.boom()).rejects.toThrow('Worker 裡的錯誤');
+  w.terminate();
 });

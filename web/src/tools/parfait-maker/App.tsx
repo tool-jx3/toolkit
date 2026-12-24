@@ -898,12 +898,13 @@ function ShelfTab() {
             </Button>
             <Button
               icon={<Copy />}
-              onClick={() =>
+              onClick={() => {
+                const recipe = structuredClone(tool.now().recipe);
                 tool.edit((d) => {
                   const x = d.shelf[i];
-                  if (x) d.shelf[i] = { ...structuredClone(d.recipe), id: x.id };
-                })
-              }
+                  if (x) d.shelf[i] = { ...recipe, id: x.id };
+                });
+              }}
             >
               換成現在這杯
             </Button>

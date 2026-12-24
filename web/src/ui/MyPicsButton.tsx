@@ -47,7 +47,7 @@ function Opener({
         const m = await import('./MyPics');
         setPics(() => m.MyPics);
       } catch {
-        toast({ title: '「我的圖」載入失敗，請檢查網路後再試一次', tone: 'danger' });
+        toast({ title: '沒有打開「我的圖」', tone: 'danger' });
         return;
       } finally {
         setBusy(false);

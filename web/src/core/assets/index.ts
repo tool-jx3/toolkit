@@ -21,6 +21,7 @@ import { AUDIO_FILE_INFO, detectAudioType } from '../audio/analysis';
 import { bytesToHex, subtleSha256 } from '../files/hash';
 import { createImageStore, detectImageType, type ImageSaveFailure, loadImage } from '../image';
 import type { ToolStore } from '../storage';
+import { markOpen, onKeepThisTab, openElsewhere } from '../storage/tabs';
 
 export * from './images';
 
@@ -57,7 +58,7 @@ export interface AssetStore {
   remove(id: string): Promise<void>;
   /**
    * 使用中釋放刪掉的圖（重設、開了別的專案檔之後）：刪掉 keep 以外的所有圖（記憶體與 IndexedDB），回傳刪掉的 id；
-   * 寫入中與 gc 開始之後才寫入的圖不刪
+   * 寫入中與 gc 開始之後才寫入的圖不刪；別的分頁也開著這個工具時什麼都不刪（那邊可能正在用，gcStale 也一樣）
    */
   gc(keep: Iterable<string>): Promise<string[]>;
   /**
@@ -178,6 +179,9 @@ export function createAssetStore(toolId: string, { name = 'assets' } = {}): Asse
    */
   const touched = new Set<string>();
 
+  const openName = `trpg-toolkit:assets:${toolId}:${name}`;
+  markOpen(openName);
+
   const forget = (id: string) => {
     blobs.delete(id);
     saved.delete(id);
@@ -225,6 +229,11 @@ export function createAssetStore(toolId: string, { name = 'assets' } = {}): Asse
     /* gc 開始時還在寫的、開始之後才寫的都不刪（在 gc 跑的期間寫完的也算） */
     for (const id of writing) k.add(id);
     const start = putCount;
+    /*
+     * 別的分頁也開著同一個工具時不清：那邊剛加、還沒存進設定（或只在復原紀錄裡）的圖，這個分頁不知道有人在用，
+     * 會把它刪掉。留下來的下次只開一個分頁時再清。
+     */
+    if (await openElsewhere(openName)) return [];
     const removed: string[] = [];
     for (const id of await store.ids()) {
       if (k.has(id) || writing.has(id) || (putOrder.get(id) ?? 0) > start) continue;
@@ -234,6 +243,14 @@ export function createAssetStore(toolId: string, { name = 'assets' } = {}): Asse
     }
     return removed;
   };
+
+  /** 改用這個分頁的內容：記憶體裡有、資料庫裡已經沒有的圖（被別的分頁刪掉）存回去 */
+  onKeepThisTab(toolId, () => {
+    void db.keys().then(async (keys) => {
+      const there = new Set(keys);
+      for (const [id, blob] of blobs) if (!there.has(id)) await put(id, blob);
+    });
+  });
 
   const store: AssetStore = {
     async add(blob) {

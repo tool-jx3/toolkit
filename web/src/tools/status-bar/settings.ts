@@ -593,15 +593,18 @@ export const DEFAULT_PREVIEW: PreviewData = {
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
 
+/** 路徑裡可以走進去的：物件，或陣列（`bars.0.critical` 的 `bars`） */
+const canEnter = (v: unknown): v is Obj => !!v && typeof v === 'object';
+
 export function getPath(obj: unknown, path: string): unknown {
-  return path.split('.').reduce<unknown>((o, k) => (isObj(o) ? o[k] : undefined), obj);
+  return path.split('.').reduce<unknown>((o, k) => (canEnter(o) ? o[k] : undefined), obj);
 }
 
 export function setPath(obj: Obj, path: string, value: unknown): void {
   const keys = path.split('.');
   let o = obj;
   for (let i = 0; i < keys.length - 1; i++) {
-    if (!isObj(o[keys[i]])) o[keys[i]] = {};
+    if (!canEnter(o[keys[i]])) o[keys[i]] = {};
     o = o[keys[i]] as Obj;
   }
   o[keys[keys.length - 1]] = value;
