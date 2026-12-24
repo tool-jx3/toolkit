@@ -9,8 +9,10 @@ import { type GlassEngine, glassEngine } from './engine';
 import { labelWords, paintLabel } from './label';
 import { aspectOf, assets, type GlassDoc, MAX_PROPS, tool } from './model';
 import { paintShade, paintStudio } from './rooms';
+import { SAMPLES } from './samples';
 import { getStudio, lease, patchView, setStudio, useView, viewNow, whenFree } from './session';
 import { S } from './strings';
+import { thumbUrl } from './thumbs';
 
 /** 停住之後累加到幾次為止 */
 const ENOUGH = 320;
@@ -119,7 +121,6 @@ export function Preview() {
       if (!begun) {
         if (!made.ready()) return;
         begun = true;
-        setWaiting(false);
         getStudio()?.redraw();
       }
       const { play: on } = viewNow();
@@ -151,6 +152,7 @@ export function Preview() {
       /* 沒有顯示卡時畫一段、停一下，按鈕才按得動 */
       if (made.soft) rest = performance.now() + 50;
       if (done) {
+        setWaiting(false);
         shown = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(gl, 0, 0, el.width, el.height);
@@ -411,6 +413,13 @@ export function Preview() {
   }, []);
 
   const name = useMemo(() => props.find((p) => p.id === picked)?.name, [props, picked]);
+  const sample = waiting && SAMPLES.find((v) => v.name === d.title);
+  const cover = sample ? thumbUrl('sample', sample.id) : undefined;
+  /* 第一張畫好之前，先放範本的縮圖 */
+  useEffect(() => {
+    const el = canvas.current;
+    if (el) el.style.background = cover ? `center / cover url("${cover}")` : '';
+  }, [cover]);
   if (!webgl) return <Notice tone="warning">{S.noWebgl}</Notice>;
   return (
     <Viewport3D
