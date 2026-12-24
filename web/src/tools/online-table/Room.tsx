@@ -453,7 +453,7 @@ function InviteDialog() {
               />
             </svg>
           ) : null}
-          <p className="m-0 text-sm text-text-muted">
+          <p className="m-0 text-sm text-muted">
             只傳給認識的人：有連結的人都進得來，要擋人就在「房間」分頁設密碼。
           </p>
         </div>

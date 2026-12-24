@@ -77,7 +77,7 @@ export function PictureField({
               {url ? (
                 <img src={url} alt={label} className="size-full object-contain" />
               ) : (
-                <span className="text-xs text-text-muted">載入中</span>
+                <span className="text-xs text-muted">載入中</span>
               )}
             </span>
             <IconButton

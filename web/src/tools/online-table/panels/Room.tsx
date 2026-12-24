@@ -101,7 +101,7 @@ function Members() {
             <span className="min-w-0 flex-1 truncate">
               {m.name}
               {m.id === me.id ? '（我）' : ''}
-              <span className="text-sm text-text-muted">
+              <span className="text-sm text-muted">
                 　{S.roles[m.role]}
                 {m.online ? '' : '・不在'}
               </span>
@@ -142,7 +142,7 @@ function Members() {
           </li>
         ))}
       </ul>
-      {isHost ? null : <p className="m-0 text-sm text-text-muted">{S.privacy[1]}</p>}
+      {isHost ? null : <p className="m-0 text-sm text-muted">{S.privacy[1]}</p>}
     </Section>
   );
 }
@@ -415,7 +415,7 @@ function Records() {
           純文字
         </Button>
       </div>
-      <p className="m-0 text-sm text-text-muted">
+      <p className="m-0 text-sm text-muted">
         HTML 和 CCFOLIA 的紀錄同一種格式，本站讀紀錄的工具都打得開。別人的密語與祕密擲骰不在裡面（GM
         的有）。
       </p>
@@ -436,7 +436,7 @@ function Records() {
           >
             存成房間檔
           </Button>
-          <p className="m-0 text-sm text-text-muted">
+          <p className="m-0 text-sm text-muted">
             {saved.error ||
               (saved.at
                 ? `已自動存在這個瀏覽器（${new Date(saved.at).toLocaleTimeString('zh-TW', { hour12: false })}）。`

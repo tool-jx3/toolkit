@@ -84,7 +84,7 @@ export function ShowPanel() {
               act({ k: 'meta', id: 'bgm', v: { sound, name, playing: false } })
             }
           />
-          {bgm.name ? <p className="m-0 truncate text-text-muted">{bgm.name}</p> : null}
+          {bgm.name ? <p className="m-0 truncate text-muted">{bgm.name}</p> : null}
           {bgm.sound ? (
             <>
               <Button
@@ -102,7 +102,7 @@ export function ShowPanel() {
           ) : null}
         </Section>
       ) : bgm.playing ? (
-        <p className="m-0 text-text-muted">正在播：{bgm.name || '背景音樂'}</p>
+        <p className="m-0 text-muted">正在播：{bgm.name || '背景音樂'}</p>
       ) : null}
       <Section
         title="自訂表"
@@ -131,7 +131,7 @@ export function ShowPanel() {
             >
               <span className="min-w-0 flex-1 truncate">
                 {d.name}
-                <span className="text-sm text-text-muted">
+                <span className="text-sm text-muted">
                   {d.cmd ? `　打「${d.cmd}」` : '　還沒有指令'}
                 </span>
               </span>
@@ -288,13 +288,11 @@ export function VoteCard() {
               {o}
               <b className="tabular-nums">{names.length}</b>
             </span>
-            {names.length ? (
-              <span className="text-xs text-text-muted">{names.join('、')}</span>
-            ) : null}
+            {names.length ? <span className="text-xs text-muted">{names.join('、')}</span> : null}
           </button>
         );
       })}
-      <p className="m-0 text-sm text-text-muted">
+      <p className="m-0 text-sm text-muted">
         {waiting.length ? `還沒回應：${waiting.map((m) => m.name).join('、')}` : '大家都回應了'}
       </p>
       {me.role === 'gm' || v.by === me.id ? (

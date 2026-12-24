@@ -33,7 +33,7 @@ const Said = memo(function Said({
 }) {
   if (!m.by)
     return (
-      <li className="py-0.5 text-center text-xs text-text-muted" data-testid="message">
+      <li className="py-0.5 text-center text-xs text-muted" data-testid="message">
         {m.text}
       </li>
     );
@@ -56,15 +56,13 @@ const Said = memo(function Said({
           />
           <span className="min-w-0 truncate font-bold">{m.name}</span>
           {whisper ? <span className="shrink-0 text-xs text-accent">只給 {names}</span> : null}
-          <span className="ml-auto shrink-0 text-xs text-text-muted tabular-nums">
-            {clock(m.at)}
-          </span>
+          <span className="ml-auto shrink-0 text-xs text-muted tabular-nums">{clock(m.at)}</span>
         </div>
         {m.text ? (
           <p className="m-0 leading-relaxed break-words whitespace-pre-wrap">{m.text}</p>
         ) : null}
         {m.masked ? (
-          <p className="m-0 text-text-muted">祕密擲骰（只有本人和 GM 看得到結果）</p>
+          <p className="m-0 text-muted">祕密擲骰（只有本人和 GM 看得到結果）</p>
         ) : m.dice ? (
           <p
             data-testid="dice-result"
@@ -78,7 +76,7 @@ const Said = memo(function Said({
           </p>
         ) : null}
         {m.secret && !m.masked ? (
-          <div className="mt-1 flex items-center gap-2 text-xs text-text-muted">
+          <div className="mt-1 flex items-center gap-2 text-xs text-muted">
             <Lock className="size-3.5" aria-hidden />
             祕密擲骰
             {mine || gm ? (
@@ -152,7 +150,7 @@ export function Chat({ active = true }: { active?: boolean }) {
                 'flex min-h-9 shrink-0 items-center gap-1 rounded-t-sm border border-b-0 px-3 text-sm',
                 v.id === now
                   ? 'border-border bg-surface-2 font-bold'
-                  : 'border-transparent text-text-muted hover:text-text',
+                  : 'border-transparent text-muted hover:text-fg',
               )}
               onClick={() => pickTab(v.id)}
               onKeyDown={(e) => {
@@ -195,7 +193,7 @@ export function Chat({ active = true }: { active?: boolean }) {
             </div>
           ) : null}
           {list.length === 0 ? (
-            <p className="m-0 px-3 py-6 text-center text-text-muted">
+            <p className="m-0 px-3 py-6 text-center text-muted">
               還沒有人說話。直接打字，或打 2D6 擲骰。
             </p>
           ) : null}
@@ -260,9 +258,7 @@ function Composer({ tab }: { tab: string }) {
   );
   if (me.role === 'watch' && !t.tabs[tab]?.open)
     return (
-      <p className="m-0 border-t border-border p-3 text-center text-text-muted">
-        觀眾只能看這個分頁。
-      </p>
+      <p className="m-0 border-t border-border p-3 text-center text-muted">觀眾只能看這個分頁。</p>
     );
 
   const say = (what: string) => {
@@ -416,7 +412,7 @@ function DiceTray({ onPick }: { onPick: (command: string) => void }) {
               onClick={() => putText(command)}
             >
               <span className="truncate font-mono font-bold">{command}</span>
-              <span className="truncate text-xs text-text-muted">{what}</span>
+              <span className="truncate text-xs text-muted">{what}</span>
             </button>
           </li>
         ))}
@@ -430,7 +426,7 @@ function DiceTray({ onPick }: { onPick: (command: string) => void }) {
                 onClick={() => onPick(d.cmd)}
               >
                 <span className="truncate font-bold">{d.cmd}</span>
-                <span className="truncate text-xs text-text-muted">自訂表：{d.name}</span>
+                <span className="truncate text-xs text-muted">自訂表：{d.name}</span>
               </button>
             </li>
           ))}
@@ -444,7 +440,7 @@ function DiceTray({ onPick }: { onPick: (command: string) => void }) {
         ) : error ? (
           <Notice tone="danger">{error}</Notice>
         ) : (
-          <p className="m-0 text-text-muted">載入中…</p>
+          <p className="m-0 text-muted">載入中…</p>
         )
       ) : null}
     </div>

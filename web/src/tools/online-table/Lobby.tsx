@@ -192,7 +192,7 @@ export function Lobby() {
         >
           開房間
         </Button>
-        <ul className="m-0 flex flex-col gap-1 pl-5 text-sm text-text-muted">
+        <ul className="m-0 flex flex-col gap-1 pl-5 text-sm text-muted">
           {S.privacy.map((t) => (
             <li key={t}>{t}</li>
           ))}
@@ -229,7 +229,7 @@ export function Lobby() {
           </form>
           {recent.length ? (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-sm text-text-muted">最近去過</span>
+              <span className="text-sm text-muted">最近去過</span>
               {recent.map((r) => (
                 <Button key={r.id} size="sm" onClick={() => goTo(r.id)}>
                   {r.name}
@@ -253,7 +253,7 @@ export function Lobby() {
               >
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{r.name}</span>
-                  <span className="block truncate text-xs text-text-muted">
+                  <span className="block truncate text-xs text-muted">
                     {new Date(r.at).toLocaleString('zh-TW', {
                       dateStyle: 'medium',
                       timeStyle: 'short',
@@ -375,7 +375,7 @@ export function Doorway() {
             還沒找到。請 GM 確認房間的頁面還開著；開著的話等一下就會自己連上，不用重新整理。
           </Notice>
         ) : (
-          <p className="m-0 text-text-muted">通常幾秒就會連上。GM 的房間頁面要開著。</p>
+          <p className="m-0 text-muted">通常幾秒就會連上。GM 的房間頁面要開著。</p>
         )}
         <Button onClick={goHome} className="self-center">
           回大廳
@@ -418,7 +418,7 @@ export function Doorway() {
       ) : null}
       {no && no !== 'pass' ? <Notice tone="danger">{S.no[no]}</Notice> : null}
       {door.full && no !== 'full' ? <Notice tone="warning">{S.no.full}</Notice> : null}
-      <p className="m-0 text-sm text-text-muted">{S.privacy[1]}</p>
+      <p className="m-0 text-sm text-muted">{S.privacy[1]}</p>
       <div className="flex gap-2">
         <Button
           type="submit"

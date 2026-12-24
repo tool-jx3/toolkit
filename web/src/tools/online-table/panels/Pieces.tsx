@@ -81,7 +81,7 @@ function PieceRow({ p, onChat }: { p: Piece; onChat: () => void }) {
         <Avatar image={p.image} name={p.name} color={p.color} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-bold">{p.name}</span>
-          <span className="block truncate text-xs text-text-muted">
+          <span className="block truncate text-xs text-muted">
             {[
               p.owner ? (t.members[p.owner]?.name ?? '離開的人') : '大家的',
               p.hidden ? '藏著' : '',
@@ -186,7 +186,7 @@ export function StatEdit({
     <label className="flex items-center gap-1 text-sm" title="直接打新的數字，或打 -3、+5 加減">
       {bare ? null : <span className="max-w-20 truncate">{s.name}</span>}
       <input
-        className="h-7 w-14 rounded-sm border border-border bg-input-bg px-1 text-right tabular-nums disabled:opacity-70"
+        className="h-7 w-14 rounded-sm border border-border bg-input px-1 text-right tabular-nums disabled:opacity-70"
         aria-label={`${piece.name}的${s.name}`}
         inputMode="text"
         disabled={disabled}
@@ -201,7 +201,7 @@ export function StatEdit({
           if (e.key === 'Enter') e.currentTarget.blur();
         }}
       />
-      {s.max !== null ? <span className="text-text-muted tabular-nums">／{s.max}</span> : null}
+      {s.max !== null ? <span className="text-muted tabular-nums">／{s.max}</span> : null}
     </label>
   );
 }

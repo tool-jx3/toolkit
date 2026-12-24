@@ -95,7 +95,7 @@ export function ScenesPanel() {
         persistKey="online-table:scenes"
         summary={`${list.length} 個`}
       >
-        <p className="m-0 text-text-muted">
+        <p className="m-0 text-muted">
           把現在的地圖、遮罩、範圍、牌子、畫的線存成一個場景，之後一按就換過去。
         </p>
         <div className="flex gap-1.5">
@@ -134,7 +134,7 @@ export function ScenesPanel() {
             >
               <span className="min-w-0 flex-1 truncate">
                 {s.name}
-                {s.pieces ? <span className="text-xs text-text-muted">（含棋子）</span> : null}
+                {s.pieces ? <span className="text-xs text-muted">（含棋子）</span> : null}
               </span>
               <Button size="sm" onClick={() => act({ k: 'scene', do: 'load', id: s.id })}>
                 換到這裡

@@ -93,7 +93,7 @@ export function CardsPanel() {
           ))}
         </ul>
         {others.some((m) => held(m.id)) ? (
-          <p className="m-0 text-sm text-text-muted">
+          <p className="m-0 text-sm text-muted">
             {others
               .filter((m) => held(m.id))
               .map((m) => `${m.name} ${held(m.id)} 張`)
@@ -119,7 +119,7 @@ export function CardsPanel() {
             >
               <span className="size-4 rounded-sm" style={{ background: d.color }} aria-hidden />
               <span className="min-w-0 flex-1 truncate font-bold">{d.name}</span>
-              <span className="text-sm text-text-muted">剩 {d.left} 張</span>
+              <span className="text-sm text-muted">剩 {d.left} 張</span>
               <span className="flex w-full flex-wrap gap-1.5">
                 <Button
                   size="sm"

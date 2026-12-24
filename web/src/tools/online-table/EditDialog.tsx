@@ -350,7 +350,7 @@ function PieceForm({ v, set, gm, isNew }: { v: Piece; set: Set; gm: boolean; isN
             </>
           )}
         </Rows>
-        <p className="m-0 text-sm text-text-muted">說話時句尾打 @笑，就會換成這個差分。</p>
+        <p className="m-0 text-sm text-muted">說話時句尾打 @笑，就會換成這個差分。</p>
       </Section>
       <Section
         title="參數與聊天面板"

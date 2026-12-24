@@ -21,13 +21,13 @@ export function Panel({
   );
 }
 export const Empty = ({ children }: { children: ReactNode }) => (
-  <p className="m-0 rounded-sm bg-surface-2 p-3 text-text-muted">{children}</p>
+  <p className="m-0 rounded-sm bg-surface-2 p-3 text-muted">{children}</p>
 );
 export const Heading = ({ children, count }: { children: ReactNode; count?: number }) => (
   <h3 className="m-0 flex items-baseline gap-1.5 text-base font-bold">
     {children}
     {count !== undefined ? (
-      <span className="text-sm font-normal text-text-muted tabular-nums">{count}</span>
+      <span className="text-sm font-normal text-muted tabular-nums">{count}</span>
     ) : null}
   </h3>
 );
@@ -79,7 +79,7 @@ export function SystemPicker({
                 >
                   <span>{s.name}</span>
                   {s.native && s.native !== s.name ? (
-                    <span className="text-xs text-text-muted">{s.native}</span>
+                    <span className="text-xs text-muted">{s.native}</span>
                   ) : null}
                 </button>
               </li>

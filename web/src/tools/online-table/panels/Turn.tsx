@@ -88,7 +88,7 @@ export function TurnPanel() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="text-left text-text-muted">
+              <tr className="text-left text-muted">
                 <th className="py-1 pr-2 font-normal">棋子</th>
                 <th className="py-1 pr-2 font-normal">先攻</th>
                 {names.map((n) => (

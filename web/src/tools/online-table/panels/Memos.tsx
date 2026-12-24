@@ -51,7 +51,7 @@ export function MemosPanel() {
               onClick={() => setOpen(m.id)}
             >
               <span className="w-full truncate font-bold">{m.title || '沒有標題'}</span>
-              <span className="w-full truncate text-xs text-text-muted">
+              <span className="w-full truncate text-xs text-muted">
                 {m.owner ? `${members[m.owner]?.name ?? '離開的人'}・` : ''}
                 {shareLabel(m, members)}
               </span>
@@ -151,7 +151,7 @@ function MemoEdit({ m, onBack }: { m: Memo; onBack: () => void }) {
           />
           {all ? null : (
             <div className="flex flex-col gap-1.5">
-              <span className="text-sm text-text-muted">還要給誰看（GM 一定看得到）</span>
+              <span className="text-sm text-muted">還要給誰看（GM 一定看得到）</span>
               {Object.values(members)
                 .filter((p) => p.id !== m.owner && p.role !== 'gm')
                 .map((p) => (
@@ -178,7 +178,7 @@ function MemoEdit({ m, onBack }: { m: Memo; onBack: () => void }) {
           />
         </>
       ) : (
-        <p className="m-0 text-sm text-text-muted">{shareLabel(m, members)}</p>
+        <p className="m-0 text-sm text-muted">{shareLabel(m, members)}</p>
       )}
     </Panel>
   );
