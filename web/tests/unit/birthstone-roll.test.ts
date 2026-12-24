@@ -263,7 +263,7 @@ describe('文件', () => {
       }
     const d = initialDoc();
     expect(spanOf(d, 'all')).toEqual({ from: 0, seconds: totalOf(d) });
-    expect(spanOf(d, 'enter').seconds).toBe(d.enter);
+    expect(spanOf(d, 'enter').seconds).toBe(spanOf(d, 'loop').from);
     const loop = spanOf(d, 'loop');
     expect(loop.from + loop.seconds).toBeCloseTo(totalOf(d));
   });

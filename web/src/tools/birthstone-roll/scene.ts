@@ -162,7 +162,7 @@ export function shotAt(d: RollDoc, t: number): Shot {
     shadow: d.light.shadow / 100,
     grain: d.paper.grain / 100,
     look: d.look,
-    ink: ease(Math.min(1, Math.max(0, (t - d.enter * 0.92) / 1.1))),
+    ink: ease(Math.min(1, Math.max(0, (t - d.enter) / RISE))),
   };
 }
 /** 點到畫面上（0～1，左上是原點）的哪一顆 */

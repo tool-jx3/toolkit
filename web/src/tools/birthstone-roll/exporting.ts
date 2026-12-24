@@ -16,7 +16,7 @@ import { paintInk } from './text';
 export const MAX_SIDE = 4096;
 /** 整個畫面、連影子和光斑、只有寶石 */
 export type Ground = 'full' | 'light' | 'gem';
-/** 整段、只有登場、只有慢慢轉的那一圈 */
+/** 整段、只有登場（到浮起來擺正為止，剛好接得上下一段）、只有慢慢轉的那一圈 */
 export type Part = 'all' | 'enter' | 'loop';
 
 export const isMovie = (format: string): boolean => format === 'mp4' || format === 'webm';
@@ -38,7 +38,7 @@ export function viewSize(
 export const baseName = (d: Pick<RollDoc, 'title'>): string =>
   safeFileName(d.title.trim() || S.name, { fallback: S.name, maxLength: 40 });
 export function spanOf(d: RollDoc, part: Part): { from: number; seconds: number } {
-  if (part === 'enter') return { from: 0, seconds: d.enter };
+  if (part === 'enter') return { from: 0, seconds: loopStart(d) };
   if (part === 'loop') return { from: loopStart(d), seconds: d.after };
   return { from: 0, seconds: totalOf(d) };
 }

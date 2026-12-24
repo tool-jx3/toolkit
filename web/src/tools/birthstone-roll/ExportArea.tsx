@@ -96,7 +96,7 @@ export function ExportArea() {
         {moving && (
           <Field
             label="哪一段"
-            hint={`這一段 ${spanOf(d, part).seconds.toFixed(1)} 秒。只要「慢慢轉」時頭尾接得起來，可以一直重播。`}
+            hint={`這一段 ${spanOf(d, part).seconds.toFixed(1)} 秒。「只有登場」播完剛好接到「慢慢轉」；「慢慢轉」頭尾接得起來，可以一直重播。`}
           >
             <Segmented<Part>
               fullWidth
