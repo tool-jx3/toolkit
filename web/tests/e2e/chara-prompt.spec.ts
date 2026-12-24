@@ -16,6 +16,20 @@ async function changes(page: Page, act: () => Promise<unknown>): Promise<void> {
   await expect.poll(() => shot(page)).not.toBe(before);
 }
 
+/** 一張單色的圖 */
+const plainPng = async (page: Page, color: string): Promise<Buffer> => {
+  const url = await page.evaluate((c) => {
+    const el = document.createElement('canvas');
+    el.width = 120;
+    el.height = 160;
+    const ctx = el.getContext('2d')!;
+    ctx.fillStyle = c;
+    ctx.fillRect(0, 0, 120, 160);
+    return el.toDataURL('image/png');
+  }, color);
+  return Buffer.from(url.split(',')[1]!, 'base64');
+};
+
 test.describe('角色提示詞', () => {
   /* 立體人偶每台電腦畫得不太一樣，設定圖上不放姿勢 */
   visualTests(ID, async (page) => {
@@ -199,6 +213,98 @@ test.describe('角色提示詞', () => {
       return c.getContext('2d')!.getImageData(3, 3, 1, 1).data[3];
     });
     expect(corner).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('參考圖：分類放進來、標籤、裁一塊、混搭、拼成一張、打包；重新整理還在', async ({ page }) => {
+    const errors = await openTool(page, ID);
+    await tab(page, '參考');
+    const kinds = page.getByRole('group', { name: '參考圖的分類' });
+    const refs = page.getByTestId('chara-refs');
+    for (const [kind, name] of [
+      ['角色', '調查員'],
+      ['服裝', '黑色大衣'],
+    ] as const) {
+      await kinds.getByRole('button', { name: kind }).click();
+      await page
+        .getByRole('group', { name: `放進${kind}` })
+        .locator('input[type=file]')
+        .setInputFiles({
+          name: `${name}.png`,
+          mimeType: 'image/png',
+          buffer: await plainPng(page, kind === '角色' ? '#aa3344' : '#223355'),
+        });
+      await refs.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+    }
+    await expect(prompt(page)).toHaveValue(/第 1 張（角色）[\s\S]*第 2 張（服裝）/);
+    await expect(prompt(page)).not.toHaveValue(/風衣/);
+    await page.getByRole('button', { name: '用人偶當姿勢' }).click();
+    await page.getByRole('button', { name: '把這些圖合成一張出場圖' }).click();
+    await expect(prompt(page)).toHaveValue(/單人出場圖[\s\S]*第 3 張（姿勢）/);
+
+    const zip = await download(page, () =>
+      page.getByRole('button', { name: '下載編好號的圖和提示詞（ZIP）' }).click(),
+    );
+    expect(Object.keys(unzipSync(new Uint8Array(await bytesOf(zip)))).sort()).toEqual([
+      '1-角色.png',
+      '2-服裝.png',
+      '3-姿勢.png',
+      '提示詞.txt',
+    ]);
+
+    await refs.getByRole('button', { name: '編輯黑色大衣' }).click();
+    await page.getByRole('textbox', { name: '標籤' }).fill('冬天 正式');
+    await page.getByRole('textbox', { name: '重點' }).fill('只要外套');
+    await page.getByRole('button', { name: '從這張裁一塊出來' }).click();
+    await page.getByRole('spinbutton', { name: '寬' }).fill('40');
+    await page.getByRole('spinbutton', { name: '寬' }).press('Tab');
+    await page.getByRole('button', { name: '變成新的一張' }).click();
+    await expect(refs.getByRole('listitem')).toHaveCount(2);
+    await expect(prompt(page)).toHaveValue(/重點：只要外套/);
+    await page.getByRole('textbox', { name: '找參考圖' }).fill('冬天');
+    await expect(refs.getByRole('listitem')).toHaveCount(2);
+    await kinds.getByRole('button', { name: '全部' }).click();
+    await expect(refs.getByRole('listitem')).toHaveCount(2);
+    await page.getByRole('textbox', { name: '找參考圖' }).fill('');
+    await expect(refs.getByRole('listitem')).toHaveCount(3);
+
+    await changes(page, () => page.getByRole('radio', { name: '正面', exact: true }).click());
+    await changes(page, () => page.getByRole('radio', { name: '參考圖', exact: true }).click());
+    await page.getByRole('radio', { name: '拼成一張' }).click();
+    await expect(prompt(page)).toHaveValue(/一張拼圖，裡面有 3 格/);
+
+    await nextStep(page);
+    await expect(page.getByText(/已自動儲存/)).toBeVisible();
+    await page.reload();
+    await tab(page, '參考');
+    await expect(refs.getByRole('listitem')).toHaveCount(3);
+    await page.getByRole('button', { name: '不用服裝的圖' }).click();
+    await expect(prompt(page)).toHaveValue(/2 號（姿勢）/);
+    expect(errors).toEqual([]);
+  });
+
+  test('設定卡的版型和個人資料；拆圖提示詞', async ({ page }) => {
+    const errors = await openTool(page, ID);
+    await tab(page, '人物');
+    await page.getByRole('button', { name: /^個人資料/ }).click();
+    await page.getByRole('button', { name: '＋職業' }).click();
+    await page.getByRole('textbox', { name: '職業', exact: true }).fill('鐘錶匠');
+    await page.getByRole('button', { name: '角色設定卡' }).click();
+    const layouts = page.getByRole('group', { name: '設定卡的版型' });
+    await changes(page, () => layouts.getByRole('button', { name: '經典設定表' }).click());
+    await expect(prompt(page)).toHaveValue(/個人資料欄：.*職業 鐘錶匠/);
+    await changes(page, () => layouts.getByRole('button', { name: '攝影棚四格' }).click());
+    await changes(page, () => layouts.getByRole('button', { name: '白底並排' }).click());
+    await expect(prompt(page)).toHaveValue(/16:9/);
+    await tab(page, '匯出');
+    await expect(page.getByRole('switch', { name: '配色' })).toHaveCount(0);
+    await tab(page, '參考');
+    await page.getByRole('button', { name: /^請 AI 把一張圖拆開/ }).click();
+    await page
+      .getByRole('group', { name: '要拆出什麼' })
+      .getByRole('button', { name: '鞋子' })
+      .click();
+    await expect(page.getByRole('textbox', { name: '拆圖提示詞' })).toHaveValue(/只把鞋子/);
     expect(errors).toEqual([]);
   });
 
