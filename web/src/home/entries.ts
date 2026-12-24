@@ -63,6 +63,87 @@ export const EXTERNAL: readonly HomeEntry[] = [
     group: null,
     kind: 'external',
   },
+  {
+    id: 'picrew',
+    name: 'Picrew 捏角色',
+    summary:
+      '各國繪師自己畫零件做的捏角色網站：挑髮型、五官、衣服，存成頭像或立繪，畫風非常多；免費。每一個製作器的使用範圍（個人、非商用、商用、能不能加工）由作者自己訂，用之前看一下它的說明；日文、英文與韓文介面。',
+    href: 'https://picrew.me/en',
+    group: null,
+    kind: 'external',
+  },
+  {
+    id: 'charat',
+    name: 'CHARAT 捏角色',
+    summary:
+      '日系畫風的捏角色網站：全身、頭像、Q 版、像素、獸耳等好幾種製作器，不用註冊；可以當 VTuber 素材，也可以放進遊戲或小說（要販售時標示 CHARAT），不可以賣圖檔、接案或做 NFT；有繁體中文介面。',
+    href: 'https://charat.me/zh-tw/',
+    group: null,
+    kind: 'external',
+  },
+  {
+    id: 'meiker',
+    name: 'Meiker 換裝捏角色',
+    summary:
+      '歐美繪師做的換裝與捏角色製作器，奇幻、動漫、動物都有；自己畫好分圖層的 PSD 上傳，也能做成自己的製作器。免費；作品能怎麼用，看每個製作器作者的說明；英文介面。',
+    href: 'https://meiker.io/',
+    group: null,
+    kind: 'external',
+  },
+  {
+    id: 'doll-divine',
+    name: 'Doll Divine 換裝娃娃',
+    summary:
+      '2002 年開到現在的換裝與捏角色網站：奇幻種族、歷史服裝、動物、龍、情侶，也收著 Rinmaru 的老換裝遊戲。免費；分享時要附上那個遊戲的連結，和別的繪師合作的要另外問；英文介面。',
+    href: 'https://www.dolldivine.com/',
+    group: null,
+    kind: 'external',
+  },
+  {
+    id: 'hero-forge',
+    name: 'Hero Forge 3D 角色模型',
+    summary:
+      '在瀏覽器裡捏 3D 的冒險者：種族、裝備、姿勢、底座都能換，可以當角色的參考圖或桌上的棋子。設計與存檔免費，下載 STL 檔、買印好的模型要付費；英文介面。',
+    href: 'https://www.heroforge.com/',
+    group: null,
+    kind: 'external',
+  },
+  {
+    id: 'inkarnate',
+    name: 'Inkarnate 手繪風地圖',
+    summary:
+      '用筆刷與圖章畫奇幻地圖：世界、區域、城市、戰鬥地圖都能做。要註冊；免費版可以存 3 張、匯出 2K、只能個人使用，要商用或更多素材得訂閱；英文介面。',
+    href: 'https://inkarnate.com/',
+    group: null,
+    kind: 'external',
+  },
+  {
+    id: 'aomaterial',
+    name: 'AOmaterial 直播素材',
+    summary:
+      '直播與影片用的免費素材：背景、外框、留言欄、標題字、小裝飾，兩萬多種，大多有好幾種顏色。個人、商用都可以，也能改色加工，不用標示；不可以再散布、賣做成的模板或拿去訓練 AI；日文介面。',
+    href: 'https://aomaterial.com/',
+    group: null,
+    kind: 'external',
+  },
+  {
+    id: 'vtuber-nook',
+    name: 'VTuber Nook 素材目錄',
+    summary:
+      '一千四百多項免費的 VTuber 素材，可以分類找：直播畫面、Live2D 與 PNGTuber 模型、表情貼圖、配樂與音效、轉場、角色配件。點進去會到作者的頁面下載，使用條件各自不同；英文介面。',
+    href: 'https://vtuber-nook.com/',
+    group: null,
+    kind: 'external',
+  },
+  {
+    id: 'vt-resources',
+    name: 'VTResources 資源清單',
+    summary:
+      '一位 VTuber 整理的資源清單：免費或便宜的素材、直播可以放的音樂、好用的軟體、模型與教學、接委託的繪師。每一列都寫了能怎麼用，實際條件以作者的頁面為準；英文介面。',
+    href: 'https://vtresources.carrd.co/',
+    group: null,
+    kind: 'external',
+  },
 ];
 
 /**

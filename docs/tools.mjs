@@ -1432,6 +1432,14 @@ export const TOOL_DOCS = {
     attribution:
       '[あまやどり／カットインジェネレーター](https://nureenishi.booth.pm/)（BOOTH 販售的工具，使用者上傳的 v1.1.0 體驗版；未授權）',
   },
+  'verdict-cutin': {
+    readme:
+      '替自己的劇本做一整套判定 cut-in：前段一角亮起、逐字報出劇本名，後段變成整個主題形狀（行星、月亮、日蝕、太陽、眼睛、時鐘、齒輪、唱片、花窗、花、水、寶石、漩渦、魔法陣、雪花、封蠟、蛛網、骰子，或自己的圖），亮出成功、困難成功、極限成功、大成功、失敗、大失敗；18 個範本、10 種會流動的表面花紋、10 種特效（星光、衝擊波、裂開、畫面壞掉…），判定的種類可以自己加到 12 種，文字、字型、顏色都能換。全部排在一起看，一次匯出整套透明的 WebP／APNG／GIF（自動壓到 CCFOLIA 切入的 1 MB 以下），或只追加切入的 CCFOLIA 房間 ZIP',
+    sources:
+      '[W_Without_W／劇本專用的判定 cut-in](https://x.com/W_Without_W/status/2135757419913547794)（只參考「先報劇本名、再亮結果」的演出形式）',
+    attribution:
+      '[W_Without_W／劇本專用的判定 cut-in](https://x.com/W_Without_W/status/2135757419913547794)（為特定劇本做的免費配布素材，沒有開放授權；沒有下載也沒有收錄它的檔案，只參考「先報劇本名、再亮結果」的演出形式）',
+  },
   'cross-section': {
     readme:
       '把建築或列車從側面切開畫成斷面圖：建築地上與地下最多 12 層（隔間與 13 種用途、電梯與樓梯等縱向通道），列車最多 10 節（機關車與 8 種車廂、兩段折返、車頂的路線與床下的祕密空間），36 種側面的設備，6 種圖面樣式、白天／夜雨／停電／事件後與淹水，GM 用與 PL 用（祕密區域偽裝），匯出可以對齊 VTT 格子的 PNG，或 CCFOLIA 房間 ZIP（每個區域的遮罩、切入、KP 準備包）',
@@ -1708,6 +1716,60 @@ export const EXTERNAL_DOCS = {
     readme:
       '118 個像素的道具、魔法、天氣、小怪與平台圖塊，150 個音效（WAV、OGG、MP3），一套像素字型與 6 組多層背景，都是 CC0、可以商用（連到 [SpritePilot](https://spritepilot.com/free-game-assets) 的原站，英文介面）',
   },
+  picrew: {
+    name: 'Picrew 捏角色',
+    url: 'https://picrew.me/en',
+    readme:
+      '各國繪師用自己的圖做的捏角色製作器，畫風非常多，存成頭像或立繪；使用範圍由每個製作器的作者自己訂（連到 [Picrew](https://picrew.me/en) 的原站，日文、英文與韓文介面）',
+  },
+  charat: {
+    name: 'CHARAT 捏角色',
+    url: 'https://charat.me/zh-tw/',
+    readme:
+      '日系畫風的捏角色製作器：全身、頭像、Q 版、像素等好幾種，不用註冊，可以當 VTuber 素材，不可以賣圖檔或接案（連到 [CHARAT](https://charat.me/zh-tw/) 的原站，有繁體中文介面）',
+  },
+  meiker: {
+    name: 'Meiker 換裝捏角色',
+    url: 'https://meiker.io/',
+    readme:
+      '歐美繪師做的換裝與捏角色製作器，也能上傳分圖層的 PSD 做成自己的製作器（連到 [Meiker](https://meiker.io/) 的原站，英文介面）',
+  },
+  'doll-divine': {
+    name: 'Doll Divine 換裝娃娃',
+    url: 'https://www.dolldivine.com/',
+    readme:
+      '2002 年開到現在的換裝與捏角色網站：奇幻種族、歷史服裝、動物、龍，也收著 Rinmaru 的老換裝遊戲；分享時要附上遊戲的連結（連到 [Doll Divine](https://www.dolldivine.com/) 的原站，英文介面）',
+  },
+  'hero-forge': {
+    name: 'Hero Forge 3D 角色模型',
+    url: 'https://www.heroforge.com/',
+    readme:
+      '在瀏覽器裡捏 3D 的冒險者，換種族、裝備、姿勢與底座；設計與存檔免費，STL 檔與實體模型要付費（連到 [Hero Forge](https://www.heroforge.com/) 的原站，英文介面）',
+  },
+  inkarnate: {
+    name: 'Inkarnate 手繪風地圖',
+    url: 'https://inkarnate.com/',
+    readme:
+      '用筆刷與圖章畫世界、區域、城市與戰鬥地圖；要註冊，免費版 3 張、匯出 2K、只能個人使用（連到 [Inkarnate](https://inkarnate.com/) 的原站，英文介面）',
+  },
+  aomaterial: {
+    name: 'AOmaterial 直播素材',
+    url: 'https://aomaterial.com/',
+    readme:
+      '直播與影片用的背景、外框、留言欄、標題字與小裝飾，兩萬多種；個人與商用都可以、不用標示，不可以再散布（連到 [AOmaterial](https://aomaterial.com/) 的原站，日文介面）',
+  },
+  'vtuber-nook': {
+    name: 'VTuber Nook 素材目錄',
+    url: 'https://vtuber-nook.com/',
+    readme:
+      '一千四百多項免費的 VTuber 素材目錄：直播畫面、模型、表情貼圖、配樂與音效、轉場、角色配件，使用條件看各作者（連到 [VTuber Nook](https://vtuber-nook.com/) 的原站，英文介面）',
+  },
+  'vt-resources': {
+    name: 'VTResources 資源清單',
+    url: 'https://vtresources.carrd.co/',
+    readme:
+      'VTuber 資源的整理清單：免費或便宜的素材、直播可以放的音樂、軟體、模型、教學與接委託的繪師（連到 [VTResources](https://vtresources.carrd.co/) 的原站，英文介面）',
+  },
 };
 
 /**
@@ -1808,6 +1870,15 @@ export const ORDER = {
     'fantasy-map',
     'pixel-grove',
     'sprite-pilot',
+    'picrew',
+    'charat',
+    'meiker',
+    'doll-divine',
+    'hero-forge',
+    'inkarnate',
+    'aomaterial',
+    'vtuber-nook',
+    'vt-resources',
     'anime-rig',
     'coc-typesetter',
     'apng-wipe',
