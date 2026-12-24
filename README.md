@@ -137,7 +137,9 @@
 [johnpolacek](https://github.com/johnpolacek) 與
 [loktar00](https://github.com/loktar00) 與
 [Meiker](https://meiker.io/) 與
-[veadotube mini](https://olmewe.itch.io/veadotube-mini) 等人製作的網頁小工具與開源專案為靈感來源的 275 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[veadotube mini](https://olmewe.itch.io/veadotube-mini) 與
+[CHARAT](https://charat.me/) 與
+[Hero Forge](https://www.heroforge.com/) 等人製作的網頁小工具與開源專案為靈感來源的 277 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -425,6 +427,8 @@
 | [會轉身的像素小人](https://tool-jx3.github.io/toolkit/tools/voxel-walker/) | 會轉身的像素小人：用小方塊堆出來的角色，從任何方向、任何高度看都是對的。4 種體型、15 種髮型、21 種帽子與頭飾、耳朵與角、14 種臉、18 種衣服、背上與手上的東西，10 個顏色；32 個現成的角色與 6 組隊伍，也可以隨機一個。走路、跑步、躡手躡腳、揮武器、施法、跳舞等 20 種動作，最多 6 個人排一排、三角隊形或繞圈走。匯出 GIF／WebP／APNG／MP4／PNG，與 4／8／16 方向的走路圖、RPG Maker 格式的走路圖 |
 | [捏角色網頁](https://tool-jx3.github.io/toolkit/tools/picker-maker/) | 捏角色網頁：把自己畫的分層圖變成大家可以捏角色的網頁。放一個 PSD，群組就是部位（瀏海、衣服…）、圖層就是零件，遮色片、剪裁與色彩增值都照著疊；沒有 PSD 也可以放一組 PNG 或 ZIP。每個部位可以設一定要選、可以選好幾個、跟著別的部位、選到誰時藏起誰，給一組可以換的顏色（黑線與亮部會留著）。匯出單一 HTML：挑零件、換色、隨機（可以鎖住）、存全身與頭像的 PNG、用一串造型碼分享，還會寫上你訂的使用範圍。內建 15 個部位、99 個零件的範例，可以下載範例的 PSD 照著畫 |
 | [說話立繪](https://tool-jx3.github.io/toolkit/tools/talk-sprite/) | 說話立繪：放閉嘴和張嘴兩張去背的圖，角色就會跟著聲音張嘴、彈跳，有閉眼的圖還會眨眼；只有一張圖時可以在圖上畫一個嘴巴（八種樣子，可以用膚色蓋掉原本的嘴）。最多 12 個表情，直播時按數字鍵換；大聲時跳起來、換成別的表情。匯出一個 HTML 放進 OBS 的瀏覽器來源，直接讀 OBS 混音器的音量，不用麥克風的權限；也可以照一段台詞的聲音檔存成透明的動圖、有聲音的 MP4 或透明 WebM。沒有圖時有 16 個內建人物、6 種表情可以先玩 |
+| [全身立繪](https://tool-jx3.github.io/toolkit/tools/full-figure/) | 全身立繪：選零件組成一個全身的角色。八種體型（含魁梧、圓潤、少年少女、小孩）、兩隻手各 15 種姿勢、六種站法；28 件上衣、21 種外套與披風、23 種褲子與裙子、19 種鞋子、47 種手上的東西，加上扁平風頭像的髮型、五官、帽子、獸耳、翅膀；衣服會跟著體型變。36 套衣服一鍵整套換，14 組人的配色、18 組衣服的配色，也可以一個一個顏色改；可以隨機抽、鎖住不想換的部分。切換全身、半身、胸像，存成透明的 PNG／WebP／SVG，16 種表情的差分一次存成 ZIP，還能存分層 PSD 到繪圖軟體接著畫 |
+| [立體冒險者棋子](https://tool-jx3.github.io/toolkit/tools/hero-mini/) | 立體冒險者棋子：選零件捏一個可以 3D 列印的角色棋子。12 個種族（精靈、矮人、獸人、哥布林、龍人、貓人、骷髏…）、男女與四種體型、14 種髮型、12 種上衣與盔甲、8 種褲子與裙子、12 種帽子與頭盔、34 種武器與道具（盾牌有 7 種紋章）、披風與翅膀、20 種姿勢，手會真的握住武器；5 種底座、12 種地面，可以刻名字、留磁鐵洞。18 個範例、隨機抽一個、12 組配色。存成一整塊封閉的 STL（28～75 mm 或自己打）、有顏色的 GLB、透明的圖、轉一圈的動圖與影片，一整團的 STL 一次存成 ZIP |
 
 <!-- tools:list:end -->
 
@@ -742,6 +746,8 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `voxel-walker` | [會轉身的像素小人](https://tool-jx3.github.io/toolkit/tools/voxel-walker/) | [loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation) |
 | `picker-maker` | [捏角色網頁](https://tool-jx3.github.io/toolkit/tools/picker-maker/) | [Meiker](https://meiker.io/) |
 | `talk-sprite` | [說話立繪](https://tool-jx3.github.io/toolkit/tools/talk-sprite/) | [veadotube mini](https://olmewe.itch.io/veadotube-mini) |
+| `full-figure` | [全身立繪](https://tool-jx3.github.io/toolkit/tools/full-figure/) | [CHARAT](https://charat.me/) |
+| `hero-mini` | [立體冒險者棋子](https://tool-jx3.github.io/toolkit/tools/hero-mini/) | [Hero Forge](https://www.heroforge.com/) |
 
 <!-- tools:rewritten:end -->
 

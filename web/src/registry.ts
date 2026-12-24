@@ -2150,6 +2150,20 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://olmewe.itch.io/veadotube-mini',
     },
   },
+  {
+    id: 'full-figure',
+    name: '全身立繪',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'CHARAT', url: 'https://charat.me/' },
+  },
+  {
+    id: 'hero-mini',
+    name: '立體冒險者棋子',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Hero Forge', url: 'https://www.heroforge.com/' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

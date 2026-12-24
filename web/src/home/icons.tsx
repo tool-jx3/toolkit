@@ -39,6 +39,7 @@ import {
   ChartNoAxesCombined,
   ChartPie,
   ChartScatter,
+  ChessKnight,
   Church,
   CircleDashed,
   CircleDollarSign,
@@ -683,6 +684,8 @@ export const ICONS: Record<string, LucideIcon> = {
   'log-theater': Theater,
   'picker-maker': SwatchBook,
   'talk-sprite': Speech,
+  'full-figure': UserRoundPen,
+  'hero-mini': ChessKnight,
   'mini-room': House,
   'voxel-walker': PersonStanding,
 };

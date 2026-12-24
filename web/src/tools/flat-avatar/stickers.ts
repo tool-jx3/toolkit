@@ -1,10 +1,11 @@
 /** 貼圖：放在人物旁邊的小東西，中心 (0, 0)、約 100 × 100 */
+
+import { bar, fill, group, pair, WHITE } from '@/core/flat/draw';
+import type { StickerId } from '@/core/flat/parts';
 import type { Shape } from '@/core/vector';
 import { num } from '@/core/vector';
 import { type EmblemId, emblemShapes } from '@/core/vector/emblems';
 import { circle, fitSize, mix, polygon, rect, star, text } from '@/core/vector/kit';
-import { bar, fill, group, pair, WHITE } from './draw';
-import type { StickerId } from './parts';
 
 export interface StickerArt {
   kind: StickerId;

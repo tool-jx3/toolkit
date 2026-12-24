@@ -1,18 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
 import {
-  asArray,
-  asBool,
-  asHex,
-  asInt,
-  asOneOf,
-  asRecord,
-  asText,
-  createDocTool,
-} from '@/core/storage';
-import { createRandom, type Random } from '@/core/timeline/random';
-import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
-import { asImageRef } from '@/ui/DocImage';
-import {
   BACKS,
   BANGS,
   BEHINDS,
@@ -42,7 +29,20 @@ import {
   STICKERS,
   type StickerId,
   TOPS,
-} from './parts';
+} from '@/core/flat/parts';
+import {
+  asArray,
+  asBool,
+  asHex,
+  asInt,
+  asOneOf,
+  asRecord,
+  asText,
+  createDocTool,
+} from '@/core/storage';
+import { createRandom, type Random } from '@/core/timeline/random';
+import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
+import { asImageRef } from '@/ui/DocImage';
 import { PALETTES, SAMPLES } from './presets';
 
 export const TOOL_ID = 'flat-avatar';

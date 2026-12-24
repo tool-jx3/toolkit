@@ -1,18 +1,14 @@
 /** 把零件疊成一個人，再放進圓框裡。規格：docs/refactor/specs/flat-avatar.md */
+
+import { clothes, neckwear } from '@/core/flat/clothes';
+import { group, silhouette } from '@/core/flat/draw';
+import { hand } from '@/core/flat/hands';
+import type { ShapeId } from '@/core/flat/parts';
+import { headBehind, headFront, type Layer } from '@/core/flat/person';
 import type { Picture, Shape } from '@/core/vector';
 import { num } from '@/core/vector';
-import { behind } from './behind';
-import { clothes, neckwear } from './clothes';
-import { group, silhouette } from './draw';
-import { brows, ears, eyes, facePath, marks, mouth } from './face';
-import { facewear } from './facewear';
-import { backHair, bangs, frontHair, innerHair, sides, tops } from './hair';
-import { hand } from './hands';
-import { hatBack, hatFront } from './hats';
-import { earrings, gear, halo, horns } from './head';
 import type { Avatar, Sticker, Style } from './model';
 import { SIZE } from './model';
-import type { ShapeId } from './parts';
 import { stickerShapes } from './stickers';
 
 /** 自己放的圖 */
@@ -28,38 +24,12 @@ export type StickerImages = ReadonlyMap<string, StickerImage>;
 /** 一個人（中心是臉，還沒放大） */
 export function figure(a: Avatar, dotted: boolean): Shape[] {
   const { look, colors: c, frame } = a;
-  const t = frame.turn / 100;
-  /* 口罩在瀏海下面，其他的在上面 */
-  const front = look.wear !== 'mask' && look.wear !== 'blackmask';
-  const blind = look.wear === 'blindfold';
-  const wear = facewear(look, c, t);
+  const all = (list: readonly Layer[]): Shape[] => list.flatMap((l) => l.items);
   return [
-    ...behind(look, c),
-    ...hatBack(look, c),
-    ...backHair(look, c, dotted),
-    ...innerHair(look, c),
+    ...all(headBehind(look, c, dotted)),
     ...clothes(look, c, dotted),
     ...neckwear(look, c),
-    ...frontHair(look, c),
-    ...ears(look, c),
-    { type: 'path', d: facePath(look.face, t * 26), fill: c.skin },
-    ...marks(look, c, t, true),
-    ...mouth(look, c, t),
-    ...(blind ? [] : eyes(look, c, t, frame.eyeSize / 100, false)),
-    ...marks(look, c, t, false),
-    ...(front ? [] : wear),
-    ...horns(look, c),
-    ...sides(look, c),
-    ...earrings(look, c),
-    ...tops(look, c),
-    group(bangs(look, c, dotted), { x: t * 12, y: -8 }),
-    ...(blind ? [] : eyes(look, c, t, frame.eyeSize / 100, true)),
-    ...brows(look, c, t),
-    ...(front && look.wear !== 'fox' ? wear : []),
-    ...gear(look, c),
-    ...hatFront(look, c, dotted),
-    ...(look.wear === 'fox' ? wear : []),
-    ...halo(look, c),
+    ...all(headFront(look, c, { turn: frame.turn, eyeSize: frame.eyeSize, dotted })),
   ];
 }
 
