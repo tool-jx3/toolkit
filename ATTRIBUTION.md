@@ -459,6 +459,7 @@
 | `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
 | `any-dice` | 萬用擲骰 | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用） | —（新收錄，沒有舊版） |
 | `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
+| `vocal-harmony` | 歌聲和聲產生器 | [852wa/UTAMITAI](https://github.com/852wa/UTAMITAI)（MIT） | —（新收錄，沒有舊版） |
 | `memory-reel` | 走馬燈影片 | [走馬灯メーカー](https://somato.hitorikoubou.com/)（未授權；只參考想法） | —（新收錄，沒有舊版） |
 | `chara-qa` | 角色一問一答 | [創作一問一答メーカー](https://o-ta.work/creative-qa/)（未授權；只參考想法，題目自己寫） | —（新收錄，沒有舊版） |
 | `photofit` | 模擬畫像 | （本站原創） | —（新收錄，沒有舊版） |
@@ -874,6 +875,8 @@
 `talk-sprite`（說話立繪，2026-12-24，同一次想到的第二個）：只參考 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 這類軟體「用幾張圖跟著聲音說話」的做法，沒有讀它的程式，也沒有使用它的圖與文字。接 OBS 的部分照 [obs-websocket](https://github.com/obsproject/obs-websocket)（GPL-2.0）公開的通訊協定文件自己寫，沒有使用它的程式。內建人物是本站 Q 版貼圖的零件。
 
 `full-figure`（全身立繪，2026-12-24，同一次想到的第三個）：只參考 [CHARAT](https://charat.me/) 這類網站「選零件組成全身的角色」的做法，沒有讀它的程式，也沒有使用它或其他捏角色網站上任何人的圖與文字。頭的零件和扁平風頭像同一份（`web/src/core/flat`），身體、衣服、手上的東西都是本站自己畫的向量圖。
+
+`vocal-harmony`（歌聲和聲產生器，2026-12-24，使用者貼了[作者的貼文](https://x.com/i/status/2135946350714056750)）改寫自 [852wa/UTAMITAI](https://github.com/852wa/UTAMITAI)（commit `61b59b5`，MIT，Copyright (c) 2026 hakoniwa；授權全文在 `web/src/tools/vocal-harmony/UPSTREAM_LICENSE`）：找音高、猜調、分音符、配和聲、合成、各段的音量、效果的組合與六種影片畫面的想法參考原作，照本站的模組重寫；22 種配色的色碼沿用。「捲動音符」「合唱團」兩種畫面、編輯每一個音的介面與示範的歌聲是本站自己做的。沒有使用原作的示範音檔（`demo_aroa.wav` 沒有寫明能不能散布）、標誌與文字。
 
 `online-table`（線上跑團桌，2026-12-24，使用者貼了作者的貼文）：功能與操作對照 [たいたい竹流](https://x.com/torgtaitai) 的 [どどんとふ２](https://funi.onlinesession.app/DodontoF2)。原作的網頁沒有寫授權，所以沒有使用它的程式、圖、範本與文字；連線方式也不一樣（原作有伺服器，本站是瀏覽器直接互連）。內建的地圖是用程式畫的，範例的角色與句子是自己寫的。連線用 [Trystero](https://github.com/dmotz/trystero)（MIT），擲骰用 [bcdice-js](https://github.com/bcdice/bcdice-js)（BSD-3-Clause），立體骰子用 three.js 與 cannon-es（MIT）。
 

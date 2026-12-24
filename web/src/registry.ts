@@ -2240,6 +2240,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('Deep-Fold/PixelPlanets'),
   },
   {
+    id: 'vocal-harmony',
+    name: '歌聲和聲產生器',
+    group: 'G8',
+    status: 'live',
+    inspiration: github('852wa/UTAMITAI'),
+  },
+  {
     id: 'memory-reel',
     name: '走馬燈影片',
     group: 'G8',

@@ -452,6 +452,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | memory-reel | 新工具「走馬燈影片」（同上）；G8，五種放映方式、舊底片、彈幕、配樂，存有聲音的 MP4；影片匯出從 talk-sprite 搬成共用的 `ui/clipMovie` | ✅ |
 | chara-qa | 新工具「角色一問一答」（同上）；G7，12 套題組、10 種樣子、分頁、只帶題目的分享連結 | ✅ |
 | photofit | 新工具「模擬畫像」（同上）；G12，五種畫法、三個目擊者各自記得的臉與證詞、畫像單；本站原創 | ✅ |
+| vocal-harmony | 新工具「歌聲和聲產生器」（2026-12-24，使用者貼了介紹 UTAMITAI 的貼文）；G8，參考 852wa/UTAMITAI（MIT）改寫：找旋律、配和聲、合成、混音、八種畫面的影片；麥克風錄音從 voice-fx 搬成共用的 `core/audio/recorder` | ✅ |
 | chara-prompt | 角色提示詞第三輪（使用者 2026-12-24 貼了介紹 SleepyZone 角色工坊的貼文，對照功能說明補上缺的）：四種版型、個人資料、自己的參考圖（分類、標籤、裁切、混搭、拼成一張、打包）、「出場圖」與拆圖提示詞；原作是 PolyForm Noncommercial，只參考功能；規格 F23～F28 | ✅ |
 | pose-doll 第二輪第一批、共用層（`core/doll` 的 `detect`、`photo`、`photoView`；`core/vision/mediapipe`、`core/camera` 從 anime-rig、book-shelf 抽出來） | 使用者 2026-12-24 又貼了三則同類工具的貼文：從照片做姿勢（在瀏覽器裡認，照片不外傳）、照片疊著對照、女性與男性的體型、存自己的體型、左右相反也存一份、常用的五個角度一次選好 | ✅ |
 | 共用層、family-tree、combat-tracker、5e-calc、scenario-desk | 程式檢查的 8 個較小問題（使用者 2026-12-24「修」）：備份包含上傳的字型、復原後馬上再改算新的一步、「我的圖」出錯後照樣收、字型恢復連線後再載、開關的名稱、檔名用使用者的時區、劇本清單不讀全文、刪掉沒用到的檔案；`tests/unit/{font-retry,local-date,my-pics-queue}` | ✅ |
