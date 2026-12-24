@@ -5,8 +5,9 @@
 import { detectImageType, loadImage } from '@/core/image';
 import { pageImageSaves } from '@/core/storage';
 import { clamp } from '@/core/timeline';
+import { drawPicture } from '@/core/vector';
 import type { ToastOptions } from '@/ui';
-import { demoCharacters, demoIndexOf, demoSvg, isDemoImage } from './demo';
+import { demoCharacters, demoIndexOf, demoPicture, isDemoImage } from './demo';
 import {
   applyCanvasPreset,
   applyShowcasePreset,
@@ -93,13 +94,21 @@ export async function storableImage(file: Blob): Promise<Blob> {
   return png;
 }
 
+/** 選取時主格會放大，畫大一點才清楚 */
+const DEMO_SCALE = 2;
 const demoCache = new Map<number, Promise<ImageBitmap>>();
 
 /** 內建角色的圖 */
 export function demoBitmap(index: number): Promise<ImageBitmap> {
   let p = demoCache.get(index);
   if (!p) {
-    p = loadImage(new Blob([demoSvg(index)], { type: 'image/svg+xml' }));
+    p = demoPicture(index).then((pic) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = pic.width * DEMO_SCALE;
+      canvas.height = pic.height * DEMO_SCALE;
+      drawPicture(canvas.getContext('2d')!, pic, DEMO_SCALE);
+      return createImageBitmap(canvas);
+    });
     demoCache.set(index, p);
   }
   return p;

@@ -103,7 +103,7 @@ const sideShade = (t: Tone): Shape =>
   });
 
 /** 一層裙子：陰影、皺褶的線、蕾絲邊、滾邊 */
-function layer(
+export function layer(
   s: Skirt,
   t: Tone,
   o: {
@@ -172,7 +172,7 @@ const belt = (t: Tone, y = -64, h = 9): Shape[] =>
 /* ---------- 腿 ---------- */
 
 /** 鞋子：腳踝在 (0, 0)、鞋底 y＝42；圓頭、有厚底。從前面看，腳尖略往外 */
-function shoe(t: Tone, trim: Tone, strap: boolean, boot = false): Shape[] {
+export function shoe(t: Tone, trim: Tone, strap: boolean, boot = false): Shape[] {
   return [
     ...cel(
       'M-12 -2C-6 2 6 2 12 -2C12.4 6 13.4 12 16.6 18C21 25 21.6 33 17.6 37.5H-14C-17.4 33 -16.8 25 -14 18C-12.4 12 -12.2 6 -12 -2Z',
@@ -219,7 +219,7 @@ const ring = (
   const { p, w, turn } = part(l, kind).at(at);
   return group(items(w), { x: p[0], y: p[1], rotate: turn });
 };
-const frillRing =
+export const frillRing =
   (t: Tone, trim: Tone, more = 3) =>
   (w: number): Shape[] => {
     const r = w + more;
@@ -256,7 +256,7 @@ const frillRing =
       stroke(`M${-r} 0Q0 5 ${r} 0`, trim.base, 3.2),
     ];
   };
-const cuff =
+export const cuff =
   (t: Tone, trim: Tone, h = 11, more = 3) =>
   (w: number): Shape[] => {
     const r = w + more;
@@ -274,7 +274,7 @@ const cuff =
 /* ---------- 袖子 ---------- */
 
 /** 泡泡袖：肩膀在 (0, 0)、往下 */
-function puff(t: Tone, trim: Tone, k = 1): Shape[] {
+export function puff(t: Tone, trim: Tone, k = 1): Shape[] {
   return [
     group(
       [
