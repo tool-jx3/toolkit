@@ -433,6 +433,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'ccfolia-cropper': Crop,
   'portrait-size': Scaling,
   'bg-remover': Eraser,
+  'illust-touchup': WandSparkles,
   'icon-maker': CircleUser,
   'variant-manager': Layers,
   'height-board': ChartNoAxesColumnIncreasing,
