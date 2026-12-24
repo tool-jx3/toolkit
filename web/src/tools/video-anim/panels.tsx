@@ -1,14 +1,28 @@
 /**
  * 設定欄：影片（換影片、範例影片、資訊）、裁切、尺寸與速度、逐格檢視、格式比較；還沒載入影片時的整頁載入區。
  */
-import { Crop, Film, Images, Sparkles } from 'lucide-react';
+import { Crop, Download, Film, Images, Link2, Sparkles } from 'lucide-react';
 import { Fragment, useState } from 'react';
-import { Button, Field, FileDrop, Section, Segmented, Select, ThumbnailList, Toggle } from '@/ui';
+import {
+  Button,
+  cn,
+  Field,
+  FileDrop,
+  Section,
+  Segmented,
+  Select,
+  TextInput,
+  ThumbnailList,
+  Toggle,
+} from '@/ui';
 import { CropDialog } from '@/ui/CropDialog';
 import {
+  downloadTweetOriginal,
   loadSample,
+  loadTweet,
   loadVideoFile,
   makeThumbnails,
+  pickTweetMedia,
   previewFrameBitmap,
   setCropOn,
   setCropPixels,
@@ -16,9 +30,107 @@ import {
 import { cropPixels, outputSize, SCALE_CHOICES, SPEED_CHOICES, sourceRect } from './logic';
 import { patchSettings, useSession, useSettings } from './store';
 import { S } from './strings';
+import { tweetIdOf } from './tweet';
 
 /** 選檔視窗列的類型（拖放時另外依副檔名判斷，見 isVideoFile） */
 export const VIDEO_ACCEPT = 'video/*,.mp4,.m4v,.webm,.mov,.mkv,.ogv,.avi';
+
+/* ---------- 推特貼文 ---------- */
+
+/** 貼文連結的輸入欄：貼上完整的連結就直接讀，也可以按「讀取」或 Enter */
+function TweetForm() {
+  const [text, setText] = useState('');
+  const busy = useSession((s) => s.tweetBusy);
+  const blocked = useSession((s) => s.loading || s.sampling || s.exporting);
+  const read = async (link: string) => {
+    if (await loadTweet(link)) setText('');
+  };
+  return (
+    <form
+      className="min-w-0"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void read(text);
+      }}
+    >
+      <Field label={S.tweet.label} hint={busy ? S.tweet.busy : S.tweet.hint}>
+        <div className="flex min-w-0 items-center gap-2">
+          <TextInput
+            className="min-w-0 flex-1"
+            value={text}
+            inputMode="url"
+            autoComplete="off"
+            placeholder={S.tweet.placeholder}
+            readOnly={busy}
+            onChange={(e) => setText(e.target.value)}
+            onPaste={(e) => {
+              const pasted = e.clipboardData.getData('text');
+              if (busy || blocked || !tweetIdOf(pasted)) return;
+              e.preventDefault();
+              setText(pasted.trim());
+              void read(pasted);
+            }}
+          />
+          <Button
+            type="submit"
+            icon={<Link2 />}
+            loading={busy}
+            disabled={busy || blocked || !text.trim()}
+          >
+            {S.tweet.read}
+          </Button>
+        </div>
+      </Field>
+    </form>
+  );
+}
+
+/** 目前的影片來自推特時：換成同一則的另一個、下載原檔 */
+function TweetSource() {
+  const tweet = useSession((s) => s.tweet);
+  const blocked = useSession((s) => s.tweetBusy || s.loading || s.sampling || s.exporting);
+  if (!tweet) return null;
+  const { media } = tweet.post;
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      {media.length > 1 ? (
+        <fieldset className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0">
+          <legend className="mb-1 p-0 text-xs text-muted">{S.tweet.pick}</legend>
+          {media.map((m, i) => (
+            <button
+              key={m.url}
+              type="button"
+              aria-pressed={i === tweet.index}
+              aria-label={S.tweet.item(i + 1, m.gif)}
+              disabled={blocked}
+              onClick={() => {
+                if (i !== tweet.index) void pickTweetMedia(i);
+              }}
+              className={cn(
+                'size-16 focus-visible:focus-ring overflow-hidden rounded-md border bg-surface-2 p-0 text-xs text-muted disabled:opacity-50',
+                i === tweet.index ? 'border-accent shadow-1' : 'border-border',
+              )}
+            >
+              {m.thumb ? (
+                <img
+                  src={m.thumb}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="size-full object-cover"
+                />
+              ) : (
+                i + 1
+              )}
+            </button>
+          ))}
+        </fieldset>
+      ) : null}
+      <Button size="sm" icon={<Download />} className="self-start" onClick={downloadTweetOriginal}>
+        {S.tweet.original}
+      </Button>
+    </div>
+  );
+}
 
 /* ---------- 還沒載入影片：整頁的載入區 ---------- */
 
@@ -43,6 +155,7 @@ export function Landing() {
         className="min-h-56 justify-center py-10"
         aria-label={S.dropLabel}
       />
+      <TweetForm />
       <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0 text-xs text-muted">
         {S.dropBadges.map((b) => (
           <li key={b} className="rounded-full border border-border bg-surface-2 px-2.5 py-1">
@@ -90,6 +203,7 @@ export function VideoPanel() {
         disabled={loading || exporting}
         aria-label={S.replaceLabel}
       />
+      <TweetForm />
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
@@ -116,6 +230,7 @@ export function VideoPanel() {
           <span className="text-muted">{S.noVideo}</span>
         )}
       </p>
+      <TweetSource />
     </Section>
   );
 }
