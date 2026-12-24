@@ -165,8 +165,13 @@ export class ModelBody implements Body {
       const mats = materialsOf(mesh)
         .map((m) => m.name)
         .join(' ');
-      const label = tidy(mesh.name) || tidy(mats) || '模型';
-      const shelf = this.human.size ? shelfOf(`${mesh.name} ${mats}`) : 'prop';
+      /* 一個東西有好幾種材質時，GLB 會拆成幾塊叫 mesh_0、mesh_1 的：用上一層的名字 */
+      const name =
+        /^mesh[_\d]*$/i.test(mesh.name) && mesh.parent && mesh.parent !== this.inner
+          ? mesh.parent.name || mesh.name
+          : mesh.name;
+      const label = tidy(name) || tidy(mats) || '模型';
+      const shelf = this.human.size ? shelfOf(`${name} ${mats}`) : 'prop';
       const id = `${shelf} ${label}`;
       const p = groups.get(id);
       if (p) p.meshes.push(mesh);

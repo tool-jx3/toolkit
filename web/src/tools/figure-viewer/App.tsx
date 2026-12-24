@@ -444,7 +444,7 @@ export function App() {
           keepMounted
           items={[
             { value: 'who', label: '角色', content: <WhoTab /> },
-            { value: 'shape', label: '體型', content: <ShapeTab /> },
+            { value: 'shape', label: '體型與表情', content: <ShapeTab /> },
             { value: 'move', label: '動作', content: <MoveTab /> },
             {
               value: 'gravity',

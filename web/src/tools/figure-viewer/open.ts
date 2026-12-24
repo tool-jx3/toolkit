@@ -1,5 +1,5 @@
 /** 讀 VRM、GLB、FBX、BVH（規格 3.7）。這個檔案要用 import() 載入 */
-import type { AnimationClip, Group, Object3D } from 'three';
+import { type AnimationClip, type Group, type Object3D, Vector3 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { kindOfFile } from './kinds';
 import { ModelBody } from './modelBody';
@@ -54,7 +54,13 @@ export async function readModel(bytes: ArrayBuffer, name: string): Promise<Model
     if (kind === 'bvh') {
       const { BVHLoader } = await import('three/addons/loaders/BVHLoader.js');
       const { skeleton, clip } = new BVHLoader().parse(new TextDecoder().decode(bytes));
-      return new ModelBody('fbx', label, skeleton.bones[0]!, clipsOf([clip]));
+      const root = skeleton.bones[0]!;
+      /* BVH 的動作寫的是離地多高，骨架自己卻常常把臀放在原點：先讓腳踩在 0 的高度 */
+      root.updateMatrixWorld(true);
+      const at = new Vector3();
+      const low = Math.min(...skeleton.bones.map((b) => b.getWorldPosition(at).y));
+      root.position.y -= low;
+      return new ModelBody('fbx', label, root, clipsOf([clip]));
     }
     const g = await gltf(bytes);
     /* VRM 只是改了副檔名的 GLB */

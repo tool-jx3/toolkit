@@ -54,7 +54,8 @@ function painter(stage: FigureStage, d: FigureDoc, move: Move) {
     g.drawImage(picture, 0, 0, dw, dh);
   };
 }
-async function taking<T>(run: (stage: FigureStage) => Promise<T>): Promise<T> {
+/** played：有往前播過，存完要從頭站好；只拍現在這一格的就維持原樣（癱倒的還是癱著） */
+async function taking<T>(played: boolean, run: (stage: FigureStage) => Promise<T>): Promise<T> {
   const { stage } = live();
   if (!stage?.body) throw new Error('角色還沒讀好，請等一下再試。');
   const look = stage.getLook();
@@ -67,7 +68,7 @@ async function taking<T>(run: (stage: FigureStage) => Promise<T>): Promise<T> {
   } finally {
     stage.setLook(look);
     stage.resize(width, height);
-    stage.restand();
+    if (played) stage.restand();
     patchLive({ exporting: false });
   }
 }
@@ -78,7 +79,7 @@ export const exportScreen = (
   set: ExportSettings,
   { signal, onProgress }: ExportContext,
 ): Promise<ExportOutput> =>
-  taking(async (stage) => {
+  taking(set.format !== 'png', async (stage) => {
     const { width: W, height: H } = sizeOf(d);
     const even = (v: number) => 2 * Math.max(1, Math.round((v * set.scale) / 2));
     const size = { width: even(W), height: even(H) };
@@ -190,7 +191,7 @@ export const exportScreen = (
 
 /** 整個人存成一個 GLB：站在原本的站姿，骨架和貼圖都在裡面 */
 export const saveGlb = (d: FigureDoc): Promise<{ blob: Blob; fileName: string }> =>
-  taking(async (stage) => {
+  taking(true, async (stage) => {
     const body = stage.body!;
     body.toRest();
     body.settle(0);
