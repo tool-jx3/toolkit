@@ -3,7 +3,7 @@ import { Dices } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { charmOptions, METAL_LABEL, METALS } from '@/core/vector/charms';
-import { HAIR_LABEL, HAIRS } from '@/core/vector/heroine';
+import { DRESS_OPTIONS, HAIR_LABEL, HAIRS } from '@/core/vector/heroine';
 import {
   ITEM_FRAME_LABEL,
   ITEM_FRAMES,
@@ -95,6 +95,7 @@ function HeroTab() {
         <>
           <F.Pick label="髮型" {...F.on('hair')} options={opts(HAIRS, HAIR_LABEL)} />
           <F.Color label="髮色" {...F.on('hairColor')} />
+          <F.Pick label="服裝" {...F.on('dress')} options={DRESS_OPTIONS} />
         </>
       )}
     </Section>

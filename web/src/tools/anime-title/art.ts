@@ -83,6 +83,7 @@ function cast(
     items: heroine({
       hair: d.hair,
       hairColor: d.hairColor,
+      dress: d.dress,
       main: d.colors[0],
       sub: d.colors[1],
       charm: d.charm,

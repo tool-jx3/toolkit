@@ -2,7 +2,14 @@ import { type AssetImageRef, createAssetStore } from '@/core/assets';
 import { withPolish } from '@/core/polish';
 import { asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { CHARM_IDS, type CharmId } from '@/core/vector/charms';
-import { HAIRS, type HairId, WEAPONS, type WeaponId } from '@/core/vector/heroine';
+import {
+  DRESS_PICKS,
+  type DressPick,
+  HAIRS,
+  type HairId,
+  WEAPONS,
+  type WeaponId,
+} from '@/core/vector/heroine';
 import { asImageRef } from '@/ui/DocImage';
 
 export const TOOL_ID = 'anime-title';
@@ -35,6 +42,7 @@ export interface TitleDoc {
   scale: number;
   hair: HairId;
   hairColor: string;
+  dress: DressPick;
   weapon: WeaponId;
   seed: number;
 }
@@ -57,6 +65,7 @@ export const initialDoc = (): TitleDoc => ({
   scale: 100,
   hair: 'twin',
   hairColor: '#f7b6cb',
+  dress: 'auto',
   weapon: 'staff',
   seed: 1,
 });
@@ -83,6 +92,7 @@ export function normalize(raw: unknown): TitleDoc {
     scale: asInt(d.scale, f.scale, 40, 220),
     hair: asOneOf(d.hair, HAIRS, f.hair),
     hairColor: asHex(d.hairColor, f.hairColor),
+    dress: asOneOf(d.dress, DRESS_PICKS, f.dress),
     weapon: asOneOf(d.weapon, WEAPONS, f.weapon),
     seed: asInt(d.seed, 1, 1, 99999),
   };

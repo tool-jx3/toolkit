@@ -2,7 +2,14 @@ import { type AssetImageRef, createAssetStore } from '@/core/assets';
 import { withPolish } from '@/core/polish';
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { CHARM_IDS, type CharmId } from '@/core/vector/charms';
-import { HAIRS, type HairId, WEAPONS, type WeaponId } from '@/core/vector/heroine';
+import {
+  DRESS_PICKS,
+  type DressPick,
+  HAIRS,
+  type HairId,
+  WEAPONS,
+  type WeaponId,
+} from '@/core/vector/heroine';
 import { asImageRef } from '@/ui/DocImage';
 
 export const TOOL_ID = 'henshin';
@@ -14,6 +21,7 @@ export interface HenshinDoc {
   image: AssetImageRef | null;
   hair: HairId;
   hairColor: string;
+  dress: DressPick;
   weapon: WeaponId;
   main: string;
   sub: string;
@@ -40,6 +48,7 @@ export const initialDoc = (): HenshinDoc => ({
   image: null,
   hair: 'twin',
   hairColor: '#f7b6cb',
+  dress: 'auto',
   weapon: 'staff',
   main: '#f2719f',
   sub: '#8b5fd6',
@@ -65,6 +74,7 @@ export function normalize(raw: unknown): HenshinDoc {
     image: asImageRef(d.image),
     hair: asOneOf(d.hair, HAIRS, f.hair),
     hairColor: asHex(d.hairColor, f.hairColor),
+    dress: asOneOf(d.dress, DRESS_PICKS, f.dress),
     weapon: asOneOf(d.weapon, WEAPONS, f.weapon),
     main: asHex(d.main, f.main),
     sub: asHex(d.sub, f.sub),

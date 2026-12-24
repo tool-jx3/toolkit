@@ -346,6 +346,7 @@ export function frontPicture(d: ToyDoc, pics: Pictures, empty = d.empty): Pictur
         ...heroine({
           hair: d.hair,
           hairColor: d.hairColor,
+          dress: d.dress,
           main: d.main,
           sub: d.sub,
           charm: d.charm,

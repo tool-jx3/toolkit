@@ -2,7 +2,7 @@ import { type AssetImageRef, createAssetStore } from '@/core/assets';
 import { withPolish } from '@/core/polish';
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { CHARM_IDS, METALS } from '@/core/vector/charms';
-import { HAIRS, type HairId } from '@/core/vector/heroine';
+import { DRESS_PICKS, type DressPick, HAIRS, type HairId } from '@/core/vector/heroine';
 import { createRandom } from '@/core/vector/kit';
 import {
   ITEM_FRAMES,
@@ -30,6 +30,7 @@ export interface ToyDoc extends Omit<ItemLook, 'lit'> {
   heroImage: AssetImageRef | null;
   hair: HairId;
   hairColor: string;
+  dress: DressPick;
   brand: string;
   series: string;
   name: string;
@@ -65,6 +66,7 @@ export const initialDoc = (): ToyDoc => ({
   heroImage: null,
   hair: 'twin',
   hairColor: '#ffc7d9',
+  dress: 'auto',
   brand: '願望玩具',
   series: '星光少女史黛拉',
   name: '流星權杖',
@@ -108,6 +110,7 @@ export function normalize(raw: unknown): ToyDoc {
     heroImage: asImageRef(d.heroImage),
     hair: asOneOf(d.hair, HAIRS, f.hair),
     hairColor: asHex(d.hairColor, f.hairColor),
+    dress: asOneOf(d.dress, DRESS_PICKS, f.dress),
     brand: asText(d.brand, f.brand, 12),
     series: asText(d.series, f.series, 18),
     name: asText(d.name, f.name, 12),
@@ -141,4 +144,5 @@ export function shuffle(d: ToyDoc): void {
   d.crown = r.next() < 0.6;
   d.ribbon = r.next() < 0.75;
   d.hair = r.pick(HAIRS);
+  d.dress = r.pick(DRESS_PICKS);
 }

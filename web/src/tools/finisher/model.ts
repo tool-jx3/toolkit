@@ -2,7 +2,14 @@ import { type AssetImageRef, createAssetStore } from '@/core/assets';
 import { withPolish } from '@/core/polish';
 import { asBool, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { CHARM_IDS, type CharmId } from '@/core/vector/charms';
-import { HAIRS, type HairId, WEAPONS, type WeaponId } from '@/core/vector/heroine';
+import {
+  DRESS_PICKS,
+  type DressPick,
+  HAIRS,
+  type HairId,
+  WEAPONS,
+  type WeaponId,
+} from '@/core/vector/heroine';
 import { asImageRef } from '@/ui/DocImage';
 
 export const TOOL_ID = 'finisher';
@@ -31,6 +38,7 @@ export interface FinisherDoc {
   image: AssetImageRef | null;
   hair: HairId;
   hairColor: string;
+  dress: DressPick;
   weapon: WeaponId;
   /** 人物大小（%） */
   scale: number;
@@ -57,6 +65,7 @@ export const initialDoc = (): FinisherDoc => ({
   image: null,
   hair: 'twin',
   hairColor: '#f7b6cb',
+  dress: 'auto',
   weapon: 'staff',
   scale: 100,
   seconds: 5,
@@ -84,6 +93,7 @@ export function normalize(raw: unknown): FinisherDoc {
     image: asImageRef(d.image),
     hair: asOneOf(d.hair, HAIRS, f.hair),
     hairColor: asHex(d.hairColor, f.hairColor),
+    dress: asOneOf(d.dress, DRESS_PICKS, f.dress),
     weapon: asOneOf(d.weapon, WEAPONS, f.weapon),
     scale: asInt(d.scale, f.scale, 40, 220),
     seconds: asInt(d.seconds, f.seconds, 3, 10),
