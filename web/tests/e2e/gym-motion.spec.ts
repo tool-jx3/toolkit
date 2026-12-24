@@ -20,7 +20,9 @@ interface Hook {
     paint: string;
     muscle: number;
     gear: string;
+    speed: number;
   };
+  edit(run: (d: { speed: number }) => void): void;
   moment(): number;
   ready(): boolean;
   stage(): { getLook(): { yaw: number; pitch: number; far: number } };
@@ -239,6 +241,12 @@ test('會動的圖：正確與錯誤並排的 GIF @serial', async ({ page }) => 
   await tab(page, '匯出');
   await radio(page, '會動的圖');
   await radio(page, '正確與錯誤並排');
+  /* 播快一點，只要 40 格：沒有顯示卡時一格要畫半秒 */
+  await on(page, (c) =>
+    c.edit((d) => {
+      d.speed = 200;
+    }),
+  );
   await page.getByRole('radio', { name: 'GIF', exact: true }).click();
   const gif = await save(page, '匯出 GIF');
   expect(gif.name).toBe('槓鈴深蹲_膝蓋往內夾_正確與錯誤.gif');
