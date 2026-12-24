@@ -39,7 +39,7 @@ export function DrawPad({
         role="img"
         aria-label="在這裡畫巧克力"
         data-testid="parfait-pad"
-        className="aspect-square w-full max-w-72 touch-none rounded-md border border-line bg-white"
+        className="aspect-square w-full max-w-72 touch-none rounded-md border border-border bg-white"
         onPointerDown={(e) => {
           if (e.button !== 0 || used >= MAX_POINTS || strokes.length >= 60) return;
           e.currentTarget.setPointerCapture(e.pointerId);

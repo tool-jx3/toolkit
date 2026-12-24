@@ -422,7 +422,7 @@ function LayersTab() {
             <span className="flex min-w-0 items-center gap-2">
               <span
                 aria-hidden
-                className="size-4 shrink-0 rounded-full border border-line"
+                className="size-4 shrink-0 rounded-full border border-border"
                 style={{ background: v.color }}
               />
               <span className="truncate">{layerLabel(v)}</span>
