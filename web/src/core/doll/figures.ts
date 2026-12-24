@@ -1,6 +1,6 @@
 /** 一個人偶現在的位置（規格 3.2）：自動站在地上；外形的範圍給取景與深度圖用。純計算。 */
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import type { Figure } from './model';
+import type { Figure } from './doc';
 import {
   lowest,
   type Metrics,

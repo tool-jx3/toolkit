@@ -1,0 +1,188 @@
+/** 角色提示詞（復原、專案檔、四種圖檔在 docTools.spec.ts） */
+import { expect, type Page, test } from '@playwright/test';
+import { unzipSync } from 'fflate';
+import { bytesOf, canvasPrint, download, nextStep, openTool, visualTests } from './docToolHelpers';
+
+const ID = 'chara-prompt';
+test.describe.configure({ timeout: 60_000 });
+
+const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true }).click();
+const prompt = (page: Page) => page.getByRole('textbox', { name: '提示詞', exact: true });
+const shot = (page: Page) => canvasPrint(page, 'chara-canvas');
+/** 做了之後預覽會變 */
+async function changes(page: Page, act: () => Promise<unknown>): Promise<void> {
+  const before = await shot(page);
+  await act();
+  await expect.poll(() => shot(page)).not.toBe(before);
+}
+
+test.describe('角色提示詞', () => {
+  /* 立體人偶每台電腦畫得不太一樣，設定圖上不放姿勢 */
+  visualTests(ID, async (page) => {
+    await tab(page, '匯出');
+    await changes(page, () => page.getByRole('switch', { name: '姿勢' }).click());
+    await tab(page, '現成');
+    await page.evaluate(() => document.fonts.ready);
+    /* 「已自動儲存（時間）」每次不同 */
+    await page
+      .getByRole('status')
+      .filter({ hasText: '自動儲存' })
+      .evaluateAll((list) => {
+        for (const e of list as HTMLElement[]) e.style.visibility = 'hidden';
+      });
+  });
+
+  test('現成角色：分類、搜尋、套用；留下來再拿掉', async ({ page }) => {
+    const errors = await openTool(page, ID);
+    const ready = page.getByTestId('chara-ready');
+    await expect(ready.getByRole('button', { name: '私家偵探' })).toBeVisible();
+    await page.getByRole('button', { name: '奇幻', exact: true }).click();
+    await expect(ready.getByRole('button', { name: '私家偵探' })).toHaveCount(0);
+    await page.getByRole('textbox', { name: '找角色' }).fill('護士帽');
+    await expect(ready.getByRole('button').first()).toBeVisible();
+    await changes(page, () => ready.getByRole('button', { name: '護理師' }).click());
+    await expect(prompt(page)).toHaveValue(/護士帽/);
+    await page.getByRole('textbox', { name: '找角色' }).fill('沒有這種東西');
+    await expect(page.getByText('找不到。')).toBeVisible();
+
+    await page.getByTestId('chara-keep').click();
+    await nextStep(page);
+    await changes(page, () => page.getByTestId('chara-roll').click());
+    const kept = page.getByTestId('chara-kept');
+    await changes(page, () => kept.getByRole('button', { name: '護理師', exact: true }).click());
+    await expect(prompt(page)).toHaveValue(/護士帽/);
+    await kept.getByRole('button', { name: '拿掉護理師' }).click();
+    await expect(kept).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('隨機時不換的留著', async ({ page }) => {
+    await openTool(page, ID);
+    const lines = async (head: string) =>
+      (await prompt(page).inputValue()).split('\n').find((l) => l.startsWith(head));
+    const hair = await lines('頭髮');
+    const wear = await lines('服裝');
+    await page.getByRole('button', { name: '頭髮', exact: true }).click();
+    await page.getByRole('button', { name: '衣服', exact: true }).click();
+    for (let i = 0; i < 4; i++) {
+      await changes(page, () => page.getByTestId('chara-roll').click());
+      expect(await lines('頭髮')).toBe(hair);
+      expect(await lines('服裝')).toBe(wear);
+    }
+  });
+
+  test('人物：性別、髮型、表情、異色瞳、種族、自己補的特徵', async ({ page }) => {
+    const errors = await openTool(page, ID);
+    await tab(page, '人物');
+    await changes(page, () => page.getByRole('radio', { name: '男性' }).click());
+    await expect(prompt(page)).toHaveValue(/年輕男性/);
+    await changes(page, () => page.getByRole('radio', { name: '鮑伯頭' }).click());
+    await expect(prompt(page)).toHaveValue(/鮑伯頭/);
+    await changes(page, () => page.getByRole('switch', { name: '異色瞳' }).click());
+    await expect(prompt(page)).toHaveValue(/右眼.*左眼/);
+    await page.getByRole('textbox', { name: '還有什麼特徵' }).fill('左手少一根手指');
+    await expect(prompt(page)).toHaveValue(/左手少一根手指/);
+    await page.getByRole('button', { name: /^種族/ }).click();
+    await changes(page, () => page.getByRole('radio', { name: /狐/ }).first().click());
+    await expect(prompt(page)).toHaveValue(/狐/);
+    expect(errors).toEqual([]);
+  });
+
+  test('衣服與配件：換、不穿、花紋、整套換色、加上、拿掉', async ({ page }) => {
+    const errors = await openTool(page, ID);
+    await tab(page, '衣服');
+    await changes(page, () => page.getByRole('radio', { name: '高領毛衣' }).click());
+    await expect(prompt(page)).toHaveValue(/高領毛衣/);
+    await page.getByRole('combobox', { name: '花紋' }).click();
+    await changes(page, () => page.getByRole('option', { name: '直條紋' }).click());
+    await page.getByRole('button', { name: /^外套/ }).click();
+    await changes(page, () => page.getByRole('radio', { name: '不穿' }).click());
+    await expect(prompt(page)).not.toHaveValue(/風衣/);
+    await page.getByRole('button', { name: '連身', exact: true }).click();
+    await changes(page, () => page.getByRole('radio').nth(2).click());
+    await expect(prompt(page)).not.toHaveValue(/高領毛衣/);
+    await page.getByRole('button', { name: '整套換色' }).click();
+    await changes(page, () => page.getByRole('button', { name: '酒紅', exact: true }).click());
+
+    await tab(page, '配件');
+    const worn = page.getByTestId('chara-extras').getByRole('listitem');
+    await expect(worn).toHaveCount(2);
+    await changes(page, () => page.getByRole('button', { name: '巫師帽' }).click());
+    await expect(worn).toHaveCount(3);
+    await expect(prompt(page)).toHaveValue(/巫師帽/);
+    await changes(page, () => page.getByRole('button', { name: '拿掉紳士帽' }).click());
+    await expect(prompt(page)).not.toHaveValue(/紳士帽/);
+    expect(errors).toEqual([]);
+  });
+
+  test('畫面：畫風、姿勢、要求；三種提示詞、複製', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const errors = await openTool(page, ID);
+    await tab(page, '畫面');
+    await page.getByRole('combobox', { name: '畫風' }).click();
+    await page.getByRole('option', { name: '水彩' }).first().click();
+    await expect(prompt(page)).toHaveValue(/畫風：.*水彩/);
+    await page.getByRole('searchbox', { name: '找姿勢' }).fill('立正');
+    await page.getByRole('button', { name: '立正' }).first().click();
+    await expect(prompt(page)).toHaveValue(/姿勢：立正/);
+    await page.getByRole('button', { name: '不指定姿勢' }).click();
+    await expect(prompt(page)).not.toHaveValue(/姿勢：/);
+    await page.getByRole('button', { name: '其他要求' }).click();
+    await page.getByRole('textbox', { name: '還有什麼要求' }).fill('手上拿著燒焦的信');
+    await expect(prompt(page)).toHaveValue(/燒焦的信/);
+    await page.getByRole('button', { name: '三視圖設定圖' }).click();
+    await expect(page.getByText('用固定的站姿，不用挑姿勢')).toBeVisible();
+    await page.getByRole('radio', { name: '標籤' }).click();
+    await expect(page.getByRole('textbox', { name: '負面提示詞' })).toHaveValue(/watermark/);
+    await page.getByRole('radio', { name: '英文' }).click();
+    await expect(prompt(page)).toHaveValue(/trench coat/);
+    await page.getByRole('button', { name: '複製提示詞' }).click();
+    await expect(page.getByText('已複製到剪貼簿').first()).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      await prompt(page).inputValue(),
+    );
+    expect(errors).toEqual([]);
+  });
+
+  test('設定圖上要有什麼、背面是透明的、一次存三張', async ({ page }) => {
+    const errors = await openTool(page, ID);
+    await tab(page, '匯出');
+    await changes(page, () => page.getByRole('switch', { name: '配色' }).click());
+    await changes(page, () => page.getByRole('radio', { name: '直式' }).click());
+    const zip = await download(page, () =>
+      page.getByRole('button', { name: '設定圖、正面、背面（ZIP）' }).click(),
+    );
+    expect(Object.keys(unzipSync(new Uint8Array(await bytesOf(zip))))).toHaveLength(3);
+    await changes(page, () => page.getByRole('radio', { name: '背面' }).click());
+    const corner = await page.getByTestId('chara-canvas').evaluate((el) => {
+      const c = el as HTMLCanvasElement;
+      return c.getContext('2d')!.getImageData(3, 3, 1, 1).data[3];
+    });
+    expect(corner).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('和人物姿勢參考互相送姿勢', async ({ page, context }) => {
+    await openTool(page, ID);
+    await tab(page, '畫面');
+    const [doll] = await Promise.all([
+      context.waitForEvent('page'),
+      page.getByTestId('chara-to-pose').click(),
+    ]);
+    await expect(doll.getByText('收到姿勢了').first()).toBeVisible({ timeout: 20_000 });
+    await doll.getByRole('searchbox', { name: '找姿勢' }).fill('雙手叉腰');
+    await doll.getByRole('button', { name: '雙手叉腰' }).first().click();
+    await doll.getByRole('tab', { name: '匯出', exact: true }).click();
+    await doll.getByRole('radio', { name: '提示詞' }).click();
+    await expect(doll.getByRole('textbox', { name: '角色的樣子' })).toHaveValue(/風衣/);
+    await nextStep(doll);
+    const [back] = await Promise.all([
+      context.waitForEvent('page'),
+      doll.getByTestId('pose-to-chara').click(),
+    ]);
+    await expect(back.getByText('收到姿勢了').first()).toBeVisible({ timeout: 20_000 });
+    await expect(prompt(back)).toHaveValue(/姿勢：雙手叉腰/);
+    await back.getByRole('button', { name: '不用了' }).click();
+    await expect(prompt(back)).toHaveValue(/姿勢：三七步/);
+  });
+});

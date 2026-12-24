@@ -1,6 +1,9 @@
 /** 匯出那一頁：存圖（幾種圖 × 幾個角度）、提示詞。 */
-import { Copy } from 'lucide-react';
+import { Copy, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
+import { ANGLE_IDS, type AngleId } from '@/core/doll/angles';
+import { CHARA_PROMPT_ID, POSE_DOLL_ID, sendPose } from '@/core/doll/share';
+import { type DollStage, KINDS, type MapKind } from '@/core/doll/stage';
 import { copyImage } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import {
@@ -19,12 +22,11 @@ import {
 } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { TextOutputPanel } from '@/ui/TextOutputPanel';
-import { ANGLE_IDS, type AngleId } from './angles';
+import { currentFigure } from './actions';
 import { exportPictures } from './exporting';
 import { ASPECTS, frameSize, tool } from './model';
 import { PROMPTS, type PromptKind, promptOf } from './prompt';
 import { getStage, patchView, useView, viewNow } from './session';
-import { type DollStage, KINDS, type MapKind } from './stage';
 import {
   ANGLE_LABEL,
   ASPECT_LABEL,
@@ -230,6 +232,27 @@ function Prompts() {
         : { title: '沒辦法複製圖片，請到「圖片」存成 PNG。', tone: 'warning' },
     );
   };
+  const send = async () => {
+    const now = tool.now();
+    const { yaw, pitch } = getStage()?.getLook() ?? { yaw: 25, pitch: 6 };
+    const r = await sendPose(CHARA_PROMPT_ID, POSE_DOLL_ID, {
+      staged: {
+        figures: [currentFigure(now)],
+        things: now.things,
+        yaw,
+        pitch,
+        crop: viewNow().crop,
+      },
+      who: '',
+    });
+    if (!r.sent) toast({ title: '沒辦法送過去，這個瀏覽器可能關掉了儲存空間。', tone: 'warning' });
+    else if (!r.opened)
+      toast({
+        title: '新分頁被瀏覽器擋住了',
+        description: '打開「角色提示詞」就會收到。',
+        tone: 'warning',
+      });
+  };
   return (
     <>
       <Section title="圖" fixed description="複製預覽現在的樣子，直接貼進 AI 的對話。">
@@ -297,6 +320,15 @@ function Prompts() {
           copyLabel="複製提示詞"
           count={(t) => `${t.length} 字`}
         />
+      </Section>
+      <Section
+        title="角色還沒想好"
+        fixed
+        description="到「角色提示詞」挑髮型、衣服、配件，這個姿勢會一起寫進提示詞。"
+      >
+        <Button icon={<ExternalLink />} onClick={send} data-testid="pose-to-chara">
+          {d.figures.length > 1 ? '把選到的人送過去' : '把姿勢送過去'}
+        </Button>
       </Section>
       <Section title="怎麼用" persistKey="pose-doll:how">
         <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5 text-sm">
