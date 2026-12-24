@@ -8,6 +8,10 @@ export const HEAVY = new Set([
   'parfait-maker',
   'terrain-block',
   'cloth-folds',
+  'skill-fx',
+  'motion-capture',
   'slime-squish',
+  'modeling-terms',
+  'avatar-studio',
   'glass-light',
 ]);

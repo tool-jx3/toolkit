@@ -1,0 +1,333 @@
+import { EARLIER, type Item } from './types';
+
+export const MOVE: readonly Item[] = [
+  {
+    id: 'bicycle',
+    name: '腳踏車',
+    topic: 'move',
+    words: ['自行車', '自轉車', '單車', '鐵馬', '孔明車'],
+    what: '人騎的兩輪車。1885 年以前沒有鏈條，前輪很大或要用腳蹬地；之後才是現在的樣子。',
+    instead: '走路、騎馬、坐人力車。1870、80 年代是前輪很大的高輪車，貴又難騎。',
+    first: 'eu',
+    at: {
+      tw: [
+        EARLIER,
+        [
+          1938,
+          'common',
+          '1930 年代後期台灣人有 35 萬輛以上，大約每百戶 35 輛。',
+          'twbike',
+          'about',
+        ],
+      ],
+      jp: [
+        EARLIER,
+        [1898, 'rare', '全國約 2.6 萬輛，多半是進口的。', 'jpbike'],
+        [
+          1912,
+          'common',
+          '1907 年已有約 13 萬輛；進入大正以後地方上也很常見。',
+          'jpbike aomoribike',
+          'about',
+        ],
+      ],
+      cn: [
+        EARLIER,
+        [1900, 'rare', '上海看得到外國人騎。', 'virtualshanghai', 'about'],
+        [1985, 'common', '都市每百戶約 152 輛。', 'cnstat2001'],
+      ],
+      uk: [
+        EARLIER,
+        [1885, 'rare', '「羅孚」安全腳踏車上市，大致就是現在的樣子。', 'roadccrover'],
+        [
+          1895,
+          'common',
+          '1888 年有了充氣輪胎；九〇年代中期，中產和工人階級也存錢買車。',
+          'roadccrover encycling',
+          'about',
+        ],
+      ],
+      eu: [[1817, 'rare', '德國出現用腳蹬地前進的兩輪車，1860 年代才有踏板。', 'henryfordbike']],
+      us: [EARLIER, [1895, 'common', '九〇年代掀起騎腳踏車的熱潮。', 'henryfordbike', 'about']],
+    },
+  },
+  {
+    id: 'rickshaw',
+    name: '人力車',
+    topic: 'move',
+    words: ['黃包車', '東洋車', '拉車的', '車伕'],
+    what: '人在前面拉的兩輪車。用腳踩的三輪車更晚才有。',
+    instead: '轎子、馬、走路。',
+    after: '計程車、公車。觀光區還看得到。',
+    first: 'jp',
+    at: {
+      jp: [
+        [1870, 'rare', '1869 年發明，這一年在東京得到營業許可。', 'mlitrick kotorick'],
+        [1872, 'common', '東京已有約 1.1 萬輛，1876 年約 2.4 萬輛。', 'kotorick mlitrick'],
+        [1926, 'gone', '1896 年最多，之後被電車、計程車取代，慢慢變少。', 'tenkirick', 'guess'],
+      ],
+    },
+  },
+  {
+    id: 'railway',
+    name: '火車',
+    topic: 'move',
+    words: ['鐵路', '火車站', '蒸汽火車', '列車', '車廂', '月臺', '臥鋪'],
+    what: '載客的鐵路。',
+    instead: '坐船、騎馬、坐馬車或轎子，路上要好幾天。',
+    first: 'uk',
+    at: {
+      cn: [
+        [1876, 'rare', '上海到吳淞通車，隔年就被清廷買下來拆掉。', 'jiemianrail'],
+        [1881, 'rare', '唐山到胥各莊的鐵路通車，運煤用。', 'jiemianrail thepapertangxu'],
+      ],
+      eu: [
+        EARLIER,
+        [
+          1835,
+          'rare',
+          '5 月，比利時的布魯塞爾到梅赫倫通車，是歐洲大陸第一條蒸汽火車的路線；更早的法國鐵路多半用馬拉。',
+          'unilurail',
+        ],
+      ],
+      tw: [
+        [1891, 'rare', '台北到基隆通車，1893 年通到新竹。', 'twrail ttrail'],
+        [1908, 'common', '縱貫線全線通車，基隆到高雄一天可到。', 'twrail ttrail'],
+      ],
+      jp: [[1872, 'rare', '新橋到橫濱通車。', 'naojrail']],
+      uk: [
+        [
+          1825,
+          'rare',
+          '斯托克頓到達靈頓的鐵路通車；1830 年利物浦到曼徹斯特開始定期載客。',
+          'openrail spartrail',
+        ],
+        [1850, 'common', '1840 年代大舉興建鐵路，主要城市都連起來了。', 'openrail', 'about'],
+      ],
+      us: [[1830, 'rare', '巴爾的摩與俄亥俄鐵路 5 月開始載客，最早還用馬拉。', 'borail']],
+    },
+  },
+  {
+    id: 'highway',
+    name: '高速公路',
+    topic: 'move',
+    words: ['交流道', '休息站', '收費站', '國道'],
+    what: '只給汽車走、沒有紅綠燈的公路。',
+    instead: '走一般省道、坐火車。',
+    at: {
+      cn: [[1988, 'rare', '上海到嘉定 10 月底通車，約 16 公里。', 'cnhujia']],
+      eu: [EARLIER, [1932, 'rare', '德國科隆到波昂 8 月通車，全長 20 公里。', 'irishautobahn']],
+      uk: [[1958, 'rare', '12 月，普雷斯頓的外環道通車，是英國第一段高速公路。', 'roadspreston']],
+      tw: [
+        [1974, 'rare', '中山高速公路的北段先完工。', 'tnlfreeway'],
+        [1978, 'common', '中山高速公路 10 月全線通車。', 'tnlfreeway'],
+      ],
+      jp: [[1963, 'rare', '名神高速公路栗東到尼崎 7 月通車，1965 年全線通車。', 'nexcomeishin']],
+    },
+  },
+  {
+    id: 'car',
+    name: '汽車',
+    topic: 'move',
+    words: ['轎車', '自用車', '開車', '小客車', '司機', '方向盤', '油門', '後車廂'],
+    what: '自己家的汽車。「有但少見」時多半是有錢人、公司或官員在坐，由司機開。',
+    instead: '馬車、轎子、人力車、火車；鄉下走路或騎馬。',
+    first: 'eu',
+    at: {
+      eu: [[1886, 'rare', '賓士在德國申請專利，7 月開上街。', 'benz1886']],
+      tw: [
+        EARLIER,
+        [
+          1912,
+          'rare',
+          '多半是日本官員在坐；1914 年有五輛車在台北和北投之間出租。',
+          'twcar',
+          'about',
+        ],
+        [1996, 'common', '過半數家庭有汽車；1991 年約三分之一。', 'twstatcn'],
+      ],
+      jp: [
+        EARLIER,
+        [1912, 'rare', '這一年東京有了計程車，汽車還很稀奇。', 'jptaxi', 'guess'],
+        [1978, 'common', '過半數家庭有自用車；1966 年才一成。', 'jpdurable'],
+      ],
+      cn: [
+        [1901, 'rare', '上海最早的汽車是外國人帶來的，1908 年有 119 輛。', 'thepapercar', 'about'],
+        [2000, 'rare', '都市每百戶只有 0.5 輛自用車。', 'cnstat2004'],
+      ],
+      uk: [
+        [
+          1895,
+          'rare',
+          '第一批汽油車從歐洲進口；1896 年取消要人舉紅旗在前面走的規定。',
+          'heritagecar',
+        ],
+        [1969, 'common', '約 970 萬戶有汽車，大約一半的家庭。', 'hansard70a'],
+      ],
+      us: [
+        EARLIER,
+        [1915, 'rare', '約一成家庭有汽車。', 'owidus'],
+        [1926, 'common', '過半數家庭有汽車。', 'owidus'],
+      ],
+    },
+  },
+  {
+    id: 'taxi',
+    name: '計程車',
+    topic: 'move',
+    words: ['出租車', '小黃', '叫車', '計程車司機'],
+    what: '載客收費的汽車。',
+    instead: '人力車、出租馬車、轎子。',
+    at: {
+      jp: [
+        [1912, 'rare', '東京有六輛福特 T 型車開始載客。', 'jptaxi jptaxi2'],
+        [
+          1926,
+          'common',
+          '1923 年關東大地震後大增，出現市區一律一圓的「圓計程車」。',
+          'jptaxi jptaxi2',
+          'about',
+        ],
+      ],
+      uk: [
+        [
+          1897,
+          'rare',
+          '倫敦先有電動計程車，1903 年才有燒汽油的；街上多數還是馬車。',
+          'smtaxi londontaxi',
+        ],
+      ],
+    },
+  },
+  {
+    id: 'bus',
+    name: '公車',
+    topic: 'move',
+    words: ['巴士', '公共汽車', '公車站', '車掌'],
+    what: '有固定路線的載客汽車。馬拉的公共馬車更早就有。',
+    instead: '路面電車、公共馬車、人力車。',
+    at: {
+      jp: [EARLIER, [1924, 'rare', '東京在大地震後用卡車底盤改裝成公車。', 'entaro']],
+      uk: [
+        [1899, 'rare', '倫敦出現汽油公車。', 'londonbus'],
+        [
+          1910,
+          'common',
+          '汽油公車和公共馬車一樣多，1914 年最後一班公共馬車停駛。',
+          'londonbus',
+          'about',
+        ],
+      ],
+    },
+  },
+  {
+    id: 'subway',
+    name: '地下鐵、捷運',
+    topic: 'move',
+    words: ['地鐵', '捷運', '地下鐵', '地下鉄', '捷運站'],
+    what: '市區裡主要走地下的鐵路。',
+    instead: '路面電車、公車、人力車。',
+    first: 'uk',
+    at: {
+      cn: [
+        [
+          1971,
+          'rare',
+          '北京地鐵開始試營運，要有介紹信才能坐；1981 年才正式營運。',
+          'sinasubway bjnewssubway',
+        ],
+      ],
+      tw: [[1996, 'seen', '台北木柵線 3 月通車，是台灣第一條捷運。', 'cnamrt']],
+      jp: [[1927, 'rare', '東京上野到淺草 12 月通車。', 'tokyometro27 smtrcmetro']],
+      uk: [[1863, 'seen', '倫敦開通世界第一條地下鐵，用蒸汽火車頭。', 'ebsubway']],
+      eu: [[1900, 'seen', '巴黎地鐵通車。', 'ebsubway']],
+      us: [[1897, 'rare', '波士頓最早，紐約在 1904 年通車。', 'ebsubway']],
+    },
+  },
+  {
+    id: 'airliner',
+    name: '客機',
+    topic: 'move',
+    words: ['飛機', '搭飛機', '班機', '機場', '空姐', '空服員'],
+    what: '可以買票搭的定期班機。',
+    instead: '坐船、坐火車。橫越太平洋要坐兩個星期左右的船。',
+    first: 'us',
+    at: {
+      jp: [EARLIER, [1929, 'rare', '日本航空輸送開始定期載客。', 'ndlair', 'about']],
+      uk: [[1919, 'rare', '倫敦到巴黎 8 月開始每天有班機。', 'rafair smair']],
+      us: [[1914, 'rare', '佛羅里達的水上飛機載客航線，只飛了三、四個月。', 'iataair']],
+    },
+  },
+  {
+    id: 'traffic-light',
+    name: '紅綠燈',
+    topic: 'move',
+    words: ['交通號誌', '號誌燈', '闖紅燈', '斑馬線'],
+    what: '路口的電動號誌燈。',
+    instead: '警察站在路口用手勢指揮；日本也用過寫著「停」「行」的轉牌。',
+    first: 'uk',
+    at: {
+      eu: [
+        EARLIER,
+        [
+          1924,
+          'rare',
+          '12 月，柏林波茨坦廣場的號誌塔啟用，由警察在上面操作。',
+          'berlinampel dmampel',
+        ],
+      ],
+      jp: [
+        [1930, 'rare', '東京日比谷路口 3 月裝了第一座自動號誌，是美國貨。', 'npahibiya'],
+        [1931, 'seen', '銀座、京橋等路口一次裝了許多座。', 'gendaisignal'],
+      ],
+      uk: [
+        [1868, 'rare', '國會外裝了煤氣燈號誌，不久爆炸就拆掉了。', 'smithsignal itvsignal'],
+        [
+          1927,
+          'seen',
+          '1926 年倫敦試用電燈號誌，隔年伍爾弗漢普頓有了自動的。',
+          'stoneacre expressstar',
+        ],
+      ],
+      us: [[1914, 'rare', '克里夫蘭 8 月裝了第一座電動號誌。', 'historysignal']],
+    },
+  },
+  {
+    id: 'motorbike',
+    name: '機車',
+    topic: 'move',
+    words: ['摩托車', '歐兜邁', '機車騎士', '偉士牌'],
+    what: '有引擎的兩輪車。',
+    instead: '腳踏車、走路、公車。',
+    since: [1885, '德國的戴姆勒做出第一輛裝汽油引擎的兩輪車。', 'catawikimoto vintagemoto'],
+    at: {
+      uk: [EARLIER, [1902, 'rare', '凱旋在腳踏車上裝比利時的引擎來賣。', 'triumph1901']],
+      tw: [
+        EARLIER,
+        [1947, 'rare', '開始有人把小引擎裝到車架上組裝機車。', 'ucarmoto'],
+        [
+          1965,
+          'common',
+          '1961 年起有國產廠，這一年登記的機車廠超過四十家；八〇年代中期市場飽和。',
+          'idemoto',
+          'guess',
+        ],
+      ],
+    },
+  },
+  {
+    id: 'elevator',
+    name: '電梯',
+    topic: 'move',
+    words: ['升降機', '流籠', '電梯小姐', '手扶梯', '電扶梯'],
+    what: '載人的電梯。',
+    instead: '爬樓梯。房子通常不會超過五、六層。',
+    first: 'us',
+    at: {
+      uk: [EARLIER, [1861, 'rare', '倫敦的大旅館開始裝載客電梯。', 'elevatorworlduk']],
+      tw: [EARLIER, [1932, 'rare', '台北的菊元百貨開幕，有載客電梯，俗稱流籠。', 'gvmkikumoto']],
+      jp: [EARLIER, [1914, 'rare', '三越日本橋本店新館裝了電梯和手扶梯。', 'chuomitsukoshi']],
+      us: [[1857, 'rare', '紐約一家五層樓的百貨店裝了第一座載客電梯。', 'otishist ebscolift']],
+    },
+  },
+];

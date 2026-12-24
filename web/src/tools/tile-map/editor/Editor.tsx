@@ -21,6 +21,7 @@ import { ImportDialog } from './ImportDialog';
 import { handleKeyDown } from './keys';
 import { LayerPanel } from './LayerPanel';
 import { MapCanvas, useHover } from './MapCanvas';
+import { MapsDialog } from './MapsDialog';
 import { Palette } from './Palette';
 import { bindPersistNotify, bootPersistence } from './persist';
 import { useEditor, useMap } from './store';
@@ -83,7 +84,7 @@ export function Editor() {
   return (
     <div className="flex min-w-0 flex-col gap-2" data-testid="tile-map">
       <WindowDrop
-        accept=".zip,.json,image/png,image/jpeg,image/webp,application/zip,application/json"
+        accept=".zip,.json,.tmj,.tmx,.tsx,.tsj,.ldtk,.ldtkl,image/png,image/jpeg,image/webp,application/zip,application/json"
         label={S.project.dropHint}
         onDrop={(files) => dropFiles(files)}
       />
@@ -121,6 +122,7 @@ export function Editor() {
       <TilesetManager />
       <ImportDialog />
       <ExportDialog />
+      <MapsDialog />
     </div>
   );
 }

@@ -1452,7 +1452,7 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'weather-overlay',
-    name: '天氣粒子',
+    name: '天氣與彩光粒子',
     group: 'G8',
     status: 'live',
   },
@@ -1749,6 +1749,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: '852wa／koukaniFX', url: 'https://github.com/852wa/koukaniFX' },
   },
   {
+    id: 'skill-fx',
+    name: '立體技能特效',
+    group: 'G2',
+    status: 'live',
+    inspiration: { name: 'TsubuNova', url: 'https://github.com/HarukiExplorer/tsubunova' },
+  },
+  {
     id: 'mascot-maker',
     name: '契約吉祥物',
     group: 'G3',
@@ -1930,6 +1937,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('finktheartist/moveset-ui'),
   },
   {
+    id: 'game-feel',
+    name: '遊戲手感圖解',
+    group: 'G2',
+    status: 'live',
+    inspiration: github('gamedev-superpowers/gamedev-superpowers'),
+  },
+  {
     id: 'quote-wall',
     name: '語錄拼貼圖',
     group: 'G6',
@@ -2050,6 +2064,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'pixel-icon',
+    name: '像素圖示',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'Sugar Pixel（intobrand）',
+      url: 'https://intobrand.design/icons/sugar-pixel',
+    },
+  },
+  {
     id: 'letter-desk',
     name: '打字機寫信',
     group: 'G12',
@@ -2075,6 +2099,13 @@ export const TOOLS: readonly ToolEntry[] = [
       name: 'ギア／ポージングデータベース',
       url: 'https://x.com/giaaibusi/status/2135676901196972492',
     },
+  },
+  {
+    id: 'motion-capture',
+    name: '影片動作捕捉',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Google／GNM', url: 'https://github.com/google/GNM' },
   },
   {
     id: 'chara-prompt',
@@ -2243,6 +2274,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'ThreadFit', url: 'https://github.com/ycwdjb599-hub/ThreadFit' },
   },
+  {
+    id: 'avatar-studio',
+    name: '立體捏角色',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Humanoit', url: 'https://github.com/azakhary/humanoit' },
+  },
 
   /* 第三次搜尋的一批（2026-12-24） */
   {
@@ -2301,6 +2339,48 @@ export const TOOLS: readonly ToolEntry[] = [
       name: 'ojigineko_tips／立繪轉一圈的文章',
       url: 'https://x.com/ojigineko_tips/status/2135696937953468557',
     },
+  },
+  {
+    id: 'map-grow',
+    name: '範例長地圖',
+    group: 'G10',
+    status: 'live',
+    inspiration: github('mxgmn/WaveFunctionCollapse'),
+  },
+  {
+    id: 'texture-maker',
+    name: '材質底紋',
+    group: 'G8',
+    status: 'live',
+    inspiration: github('RodZill4/material-maker'),
+  },
+  {
+    id: 'ink-story',
+    name: 'ink 分支劇情',
+    group: 'G6',
+    status: 'live',
+    inspiration: github('inkle/ink'),
+  },
+  {
+    id: 'iso-pixel',
+    name: '等距像素場景',
+    group: 'G10',
+    status: 'live',
+    inspiration: github('cayden970207/pixel-barista'),
+  },
+  {
+    id: 'modeling-terms',
+    name: '3D 建模用語圖解',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'コトカタ', url: 'https://kotokata.makery.co.jp/modeling' },
+  },
+  {
+    id: 'era-check',
+    name: '年代考證查詢',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: 'それもうあった？', url: 'https://existed.tools.niwatoliver.dev/' },
   },
 ];
 

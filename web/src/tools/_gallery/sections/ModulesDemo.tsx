@@ -4,6 +4,7 @@ import { Section } from '@/ui';
 import { CocDemo } from './CocDemo';
 import { FlowDemo } from './FlowDemo';
 import { EdgeRunsDemo, GridDemo, MapGridDemo } from './GridDemo';
+import { GrowDemo } from './GrowDemo';
 import { LyricFxDemo } from './LyricFxDemo';
 import { ModelDemo } from './ModelDemo';
 import { MusicDemo } from './MusicDemo';
@@ -96,6 +97,7 @@ export function ModulesDemo() {
       <GridDemo />
       <MapGridDemo />
       <EdgeRunsDemo />
+      <GrowDemo />
       <QrDemo />
       <QrEmbedDemo />
     </div>

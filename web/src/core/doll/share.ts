@@ -11,6 +11,7 @@ import { CROPS, type Crop } from './stage';
 export const POSE_DOLL_ID = 'pose-doll';
 export const CHARA_PROMPT_ID = 'chara-prompt';
 export const CLOTH_FOLDS_ID = 'cloth-folds';
+export const AVATAR_STUDIO_ID = 'avatar-studio';
 const FORMAT = 'trpg-toolkit:pose';
 
 /** 擺好的樣子 */
@@ -57,7 +58,11 @@ export function parsePacket(text: string): PosePacket | null {
 
 /** 在點擊的當下呼叫：開新分頁，再把資料寫好。opened＝分頁開了沒（被擋住時一天內打開那個工具就會問） */
 export async function sendPose(
-  to: typeof POSE_DOLL_ID | typeof CHARA_PROMPT_ID | typeof CLOTH_FOLDS_ID,
+  to:
+    | typeof POSE_DOLL_ID
+    | typeof CHARA_PROMPT_ID
+    | typeof CLOTH_FOLDS_ID
+    | typeof AVATAR_STUDIO_ID,
   from: string,
   packet: PosePacket,
 ): Promise<{ opened: boolean; sent: boolean }> {

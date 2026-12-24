@@ -13,6 +13,7 @@ import { BOX, bookPages, type MapLayout, mapLayout, mapPicture, PAGE } from './a
 import { checkBook, isSerious, problemText, type Report } from './check';
 import { mountBook } from './engine';
 import { buildHtml, htmlFileName, playConfig, playCss } from './exportHtml';
+import { toInk } from './ink';
 import {
   assets,
   type BookDoc,
@@ -714,6 +715,11 @@ export function App() {
             build={() => pages.map((picture) => ({ picture }))}
           />
           <TextOutputPanel title="整本的文字" text={plainBook(d)} />
+          <TextOutputPanel
+            title="ink 的寫法"
+            hint="貼到「ink 分支劇情」的內文，可以再加變數、條件，或拿去遊戲引擎用。"
+            text={toInk(d)}
+          />
         </Section>
       }
     />

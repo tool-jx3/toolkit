@@ -33,8 +33,11 @@ import {
   shiftDay,
 } from '@/tools/sky-almanac/sky';
 import { RATE, SOUND_IDS, synth } from '@/tools/sound-board/synth';
+import { glints, poseAt, RECIPES } from '@/tools/weather-overlay/glints';
+import { lightTint, SPECTRUM, shineOf, tone } from '@/tools/weather-overlay/lightSprites';
 import * as weather from '@/tools/weather-overlay/model';
 import { flash, pace, progress, tracks } from '@/tools/weather-overlay/particles';
+import { KIND_COLOR, LIGHT_ANGLE, LIGHT_SECOND } from '@/tools/weather-overlay/strings';
 
 describe('西曆日期', () => {
   it('星期、天數、一個月的格子', () => {
@@ -197,6 +200,90 @@ describe('天氣粒子', () => {
     expect(flash(0, 6)).toBe(0);
     expect(flash(6, 6)).toBe(0);
     expect(flash(6 * 0.55 + 0.17, 6)).toBeGreaterThan(0.5);
+  });
+});
+
+describe('彩光粒子', () => {
+  it.each(weather.LIGHTS)('%s：一輪走完剛好接回開頭，數字都正常', (kind) => {
+    for (const over of [
+      {},
+      { angle: 200, speed: 20, seconds: 2, dof: 100 },
+      { amount: 250, speed: 250, size: 250, seconds: 12, width: 1920, height: 1920 },
+      { amount: 10, width: 200, height: 200, dof: 0 },
+    ]) {
+      const d = weather.normalize({ ...weather.initialDoc(), kind, ...over });
+      const list = glints(d, kind);
+      expect(list.length).toBeGreaterThan(0);
+      expect(list.length).toBeLessThan(9000);
+      const T = d.seconds;
+      for (const g of list) {
+        const at = (t: number) =>
+          Array.from({ length: g.copies }, (_, j) => poseAt(g, j, t, T)).sort((a, b) => a.y - b.y);
+        const [head, tail] = [at(0), at(T)];
+        for (const [i, p] of head.entries())
+          for (const [k, v] of Object.entries(p)) {
+            expect(Number.isFinite(v), k).toBe(true);
+            expect(Math.abs(v - tail[i]![k as keyof typeof p]), k).toBeLessThan(1e-6);
+          }
+        /* 出現與消失的那一刻是全暗的，不會突然跳出來 */
+        expect(poseAt(g, 0, g.birth * T, T).alpha).toBeLessThan(1e-3);
+      }
+      expect(glints(d, kind)).toEqual(list);
+    }
+  });
+  it('快慢不影響畫面裡的顆數：走得快的從畫面外開始排', () => {
+    const shown = (speed: number) => {
+      const d = weather.normalize({ ...weather.initialDoc(), kind: 'prism', speed, seconds: 8 });
+      let n = 0;
+      for (const g of glints(d, 'prism'))
+        for (let t = 0; t < 8; t++) {
+          const p = poseAt(g, 0, t, 8);
+          if (p.x > 0 && p.x < d.width && p.y > 0 && p.y < d.height) n++;
+        }
+      return n / 8;
+    };
+    const want = RECIPES.prism.layers.reduce((s, l) => s + l.count, 0);
+    for (const speed of [20, 100, 250]) {
+      expect(shown(speed)).toBeGreaterThan(want * 0.7);
+      expect(shown(speed)).toBeLessThan(want * 1.35);
+    }
+  });
+  it('光譜：三個顏色收到的光一樣多，紅在一頭、藍在另一頭', () => {
+    for (const c of [0, 1, 2])
+      expect(SPECTRUM.reduce((s, v) => s + v.weight[c]!, 0)).toBeCloseTo(1);
+    const [red, , blue] = [0, 1, 2].map((c) =>
+      SPECTRUM.reduce((s, v) => s + v.at * v.weight[c]!, 0),
+    );
+    expect(red).toBeLessThan(-0.5);
+    expect(blue).toBeGreaterThan(0.5);
+  });
+  it('亮度收得進 0～1；碎片側面比正面亮；黑色也看得見', () => {
+    expect(tone(0)).toBe(0);
+    expect(tone(50)).toBeLessThanOrEqual(1);
+    expect(shineOf('shard', 0.1)).toBeGreaterThan(shineOf('shard', 1) * 4);
+    expect(Math.max(...lightTint('#000000', 20))).toBeGreaterThan(0.1);
+  });
+  it('換種類：沒改過的顏色與方向跟著換，改過的留著', () => {
+    const d = weather.initialDoc();
+    weather.setKind(d, 'gold');
+    expect([d.color, d.second, d.angle]).toEqual([
+      KIND_COLOR.gold,
+      LIGHT_SECOND.gold,
+      LIGHT_ANGLE.gold,
+    ]);
+    d.second = '#123456';
+    weather.setKind(d, 'rain');
+    weather.setKind(d, 'glass');
+    expect([d.color, d.second, d.angle]).toEqual([KIND_COLOR.glass, '#123456', LIGHT_ANGLE.glass]);
+  });
+  it('以前存的專案沒有彩光的欄位，讀進來不變', () => {
+    const { second, angle, chroma, dof, back, backColor, image, ...old } = weather.initialDoc();
+    expect(weather.normalize({ ...old, kind: 'snow' })).toMatchObject({
+      kind: 'snow',
+      back: 'none',
+    });
+    expect(image).toBeNull();
+    expect([second, angle, chroma, dof, back, backColor]).toHaveLength(6);
   });
 });
 
