@@ -1,6 +1,7 @@
 /** 匯出（規格 3.8）：選幾種圖、幾個角度，一張一個檔或排成一張；OpenPose 的 JSON。 */
 
 import { type AngleId, angleOf } from '@/core/doll/angles';
+import { mirrored } from '@/core/doll/edit';
 import { poseJson } from '@/core/doll/openpose';
 import type { Crop, DollStage, Look, MapKind } from '@/core/doll/stage';
 import { throwIfAborted } from '@/core/encode/cancel';
@@ -24,21 +25,42 @@ export interface Plan {
   look: Look;
   sheet: boolean;
   names: boolean;
+  /** 左右相反的也存一份 */
+  mirror: boolean;
 }
 export interface Shot {
   angle: AngleId;
   look: Look;
+  doc: DollDoc;
+  mirror: boolean;
 }
+/**
+ * 整個場面左右相反：人換手、站到另一邊，光也換邊。不是把圖翻過來，所以骨架的左右手顏色還是對的。
+ */
+export const mirrorDoc = (d: DollDoc): DollDoc => ({
+  ...d,
+  figures: d.figures.map((f) => ({ ...mirrored(f), x: -f.x || 0, turn: -f.turn || 0 })),
+  things: d.things.map((t) => ({ ...t, x: -t.x || 0, turn: -t.turn || 0 })),
+  sun: (360 - d.sun) % 360,
+});
+const mirrorLook = (l: Look): Look => ({
+  ...l,
+  yaw: -l.yaw || 0,
+  at: [-l.at[0] || 0, l.at[1], l.at[2]],
+});
+/** 檔名與標籤：哪一個角度、是不是左右相反 */
+const shotName = (s: Shot, many: boolean): string =>
+  [many ? ANGLE_LABEL[s.angle] : '', s.mirror ? '左右相反' : ''].filter(Boolean).join('・');
 export function shotsOf(stage: DollStage, d: DollDoc, p: Plan): Shot[] {
-  return p.angles.map((angle) => {
-    const a = angleOf(angle, p.flip);
-    return {
-      angle,
-      look: a
+  const one = (doc: DollDoc, mirror: boolean): Shot[] =>
+    p.angles.map((angle) => {
+      const a = angleOf(angle, p.flip);
+      const look = a
         ? stage.fit(d.figures, { ...a, fov: p.look.fov }, aspectOf(d.aspect), p.crop)
-        : p.look,
-    };
-  });
+        : p.look;
+      return { angle, look: mirror ? mirrorLook(look) : look, doc, mirror };
+    });
+  return p.mirror ? [...one(d, false), ...one(mirrorDoc(d), true)] : one(d, false);
 }
 const baseName = (d: DollDoc) =>
   safeFileName(d.title.trim() || S.file, { fallback: S.file, maxLength: 40 });
@@ -87,14 +109,15 @@ export async function exportPictures(
     throw new Error(`單邊最多 ${MAX_SIDE} px，請把尺寸縮小。`);
   const shots = shotsOf(stage, d, plan);
   const name = baseName(d);
+  const many = plan.angles.length > 1;
   if (set.format === 'json') {
-    const files = shots.map(({ angle, look }): ExportOutput => {
+    const files = shots.map((shot): ExportOutput => {
       const people = stage
-        .bones(d, d.figures, look, size.width, size.height)
+        .bones(shot.doc, shot.doc.figures, shot.look, size.width, size.height)
         .map((p) => ({ body: p.body, hands: d.boneHands ? p.hands : null }));
       return {
         blob: new Blob([poseJson(people, size.width, size.height)], { type: 'application/json' }),
-        fileName: `${name}${shots.length > 1 ? `_${ANGLE_LABEL[angle]}` : ''}_骨架.json`,
+        fileName: `${[name, shotName(shot, many), '骨架'].filter(Boolean).join('_')}.json`,
         details: [{ label: '畫布', value: `${size.width} × ${size.height} px` }],
       };
     });
@@ -114,7 +137,9 @@ export async function exportPictures(
     const [cols, rows] =
       plan.kinds.length > 1
         ? [plan.kinds.length, shots.length]
-        : [Math.min(shots.length, 4), Math.ceil(shots.length / 4)];
+        : plan.mirror && plan.angles.length <= 6
+          ? [plan.angles.length, 2]
+          : [Math.min(shots.length, 4), Math.ceil(shots.length / 4)];
     const s = sheetSize(size, cols, rows, plan.names);
     const canvas = document.createElement('canvas');
     canvas.width = s.width;
@@ -126,21 +151,26 @@ export async function exportPictures(
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     let i = 0;
-    for (const { angle, look } of shots)
+    for (const one of shots)
       for (const kind of plan.kinds) {
         const x = (i % cols) * s.cell.width;
         const y = Math.floor(i / cols) * (s.cell.height + s.head);
-        const shot = stage.shoot({ kind, doc: d, figures: d.figures, look, ...s.cell });
+        const shot = stage.shoot({
+          kind,
+          doc: one.doc,
+          figures: one.doc.figures,
+          look: one.look,
+          ...s.cell,
+        });
         ctx.drawImage(shot, x, y + s.head);
         if (s.head) {
           ctx.fillStyle = '#2b2622';
           ctx.fillRect(x, y, s.cell.width, s.head);
           ctx.fillStyle = '#ffffff';
           ctx.font = `600 ${Math.round(s.head * 0.55)}px "Noto Sans TC", sans-serif`;
-          const label = [
-            shots.length > 1 ? ANGLE_LABEL[angle] : '',
-            plan.kinds.length > 1 ? KIND_LABEL[kind] : '',
-          ].filter(Boolean);
+          const label = [shotName(one, many), plan.kinds.length > 1 ? KIND_LABEL[kind] : ''].filter(
+            Boolean,
+          );
           ctx.fillText(label.join('・'), x + s.cell.width / 2, y + s.head / 2, s.cell.width - 8);
         }
         i++;
@@ -154,11 +184,12 @@ export async function exportPictures(
     };
   }
   const files: ExportOutput[] = [];
-  for (const { angle, look } of shots)
+  for (const one of shots)
     for (const kind of plan.kinds) {
-      const shot = stage.shoot({ kind, doc: d, figures: d.figures, look, ...size });
+      const { doc, look } = one;
+      const shot = stage.shoot({ kind, doc, figures: doc.figures, look, ...size });
       const part = [
-        shots.length > 1 ? ANGLE_LABEL[angle] : '',
+        shotName(one, many),
         plan.kinds.length > 1 || kind !== 'doll' ? KIND_LABEL[kind] : '',
       ].filter(Boolean);
       files.push({

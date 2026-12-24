@@ -43,6 +43,8 @@ const needStage = (): DollStage => {
   if (!s) throw new Error(S.noWebgl);
   return s;
 };
+/** 正面、斜前、側面、俯視、仰視 */
+const USUAL_ANGLES: readonly AngleId[] = ['front', 'quarter', 'side', 'high', 'low'];
 /** 至少留一個 */
 const toggle = <V,>(list: readonly V[], v: V, order: readonly V[]): V[] => {
   const next = list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -61,7 +63,7 @@ function Pictures() {
     quantize: false,
   });
   const json = set.format === 'json';
-  const count = v.angles.length * (json ? 1 : v.kinds.length);
+  const count = v.angles.length * (json ? 1 : v.kinds.length) * (v.mirror ? 2 : 1);
   const size = frameSize(d);
   return (
     <>
@@ -90,12 +92,27 @@ function Pictures() {
             onPick={(a) => patchView({ angles: toggle(v.angles, a as AngleId, ANGLE_IDS) })}
           />
         </Field>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" onClick={() => patchView({ angles: [...USUAL_ANGLES] })}>
+            選常用的五個角度
+          </Button>
+          <Button
+            size="sm"
+            disabled={v.angles.length === 1 && v.angles[0] === 'now'}
+            onClick={() => patchView({ angles: ['now'] })}
+          >
+            只要現在的角度
+          </Button>
+        </div>
+        <Field label="左右相反的也存一份" hint="人換邊擺，骨架的左右手也是對的。" layout="inline">
+          <Toggle checked={v.mirror} onCheckedChange={(mirror) => patchView({ mirror })} />
+        </Field>
         {v.angles.some((a) => a !== 'now' && a !== 'front' && a !== 'back' && a !== 'top') && (
           <Field label="從另一邊看" layout="inline">
             <Toggle checked={v.flip} onCheckedChange={(flip) => patchView({ flip })} />
           </Field>
         )}
-        {!json && v.angles.length * v.kinds.length > 1 && (
+        {!json && count > 1 && (
           <>
             <Field label="放法">
               <Segmented

@@ -5,11 +5,22 @@ import { Vector3 } from 'three';
 import { ANGLES, angleOf, nearAngle } from '@/core/doll/angles';
 import { drag, type Grab, grab, HANDLE_JOINT, type Handle, mirrored } from '@/core/doll/edit';
 import { DollStage, KINDS, type MapKind } from '@/core/doll/stage';
-import { Chips, IconButton, Notice, Segmented } from '@/ui';
+import { Button, Chips, IconButton, Notice, Segmented } from '@/ui';
 import { Viewport3D } from '@/ui/Viewport3D';
 import { changeFigure, figureIndex, frame, look, pickHandle } from './actions';
 import { aspectOf, SPREAD, tool } from './model';
-import { getStage, type Mode, patchView, setStage, type TabId, useView, viewNow } from './session';
+import { PictureLayer } from './PhotoDialog';
+import { backToPicture, turnedAway, useOverlay } from './photo';
+import {
+  getStage,
+  type Mode,
+  patchView,
+  setStage,
+  type TabId,
+  takeHold,
+  useView,
+  viewNow,
+} from './session';
 import { ANGLE_LABEL, KIND_HINT, KIND_LABEL, S } from './strings';
 import { holdThumbs } from './thumbs';
 
@@ -44,6 +55,7 @@ export function Preview() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const doc = tool.use((d) => d);
   const view = useView((s) => s.data);
+  const photo = useOverlay();
   const [webgl, setWebgl] = useState(true);
   const [hot, setHot] = useState<Handle | null>(null);
   const aspect = aspectOf(doc.aspect);
@@ -100,7 +112,7 @@ export function Preview() {
   useEffect(() => {
     if (shape.current === doc.aspect) return;
     shape.current = doc.aspect;
-    frame();
+    if (!takeHold()) frame();
   }, [doc.aspect]);
 
   /* ---------- 滑鼠與手指 ---------- */
@@ -256,6 +268,9 @@ export function Preview() {
     run();
   };
 
+  const away = !!photo && turnedAway(photo, view.look);
+  const size = (photo?.size ?? 100) / 100;
+
   const status = {
     pose: '拖圓點改姿勢（按著 Shift 往前後移），拖空白的地方轉鏡頭，滾輪縮放，右鍵拖曳平移。',
     move: '拖人或家具搬位置：往上拖＝往後退。拖空白的地方轉鏡頭。',
@@ -270,6 +285,29 @@ export function Preview() {
       background={null}
       maxViewportHeight="min(72dvh, 780px)"
       canvasLabel={S.canvas}
+      layer={
+        photo?.show &&
+        !away && (
+          <PictureLayer
+            picture={photo.picture}
+            opacity={photo.opacity}
+            rect={{
+              x: photo.rect.x + (photo.rect.w * (1 - size)) / 2 + photo.x / 100,
+              y: photo.rect.y + (photo.rect.h * (1 - size)) / 2 + photo.y / 100,
+              w: photo.rect.w * size,
+              h: photo.rect.h * size,
+            }}
+          />
+        )
+      }
+      overlay={
+        photo?.show &&
+        away && (
+          <Button size="sm" onClick={backToPicture}>
+            回到照片的角度
+          </Button>
+        )
+      }
       canvasProps={{
         tabIndex: 0,
         'data-testid': 'pose-canvas',
