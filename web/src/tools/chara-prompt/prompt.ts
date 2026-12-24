@@ -36,6 +36,7 @@ import { GARMENT_BY_ID, SLOTS } from './figure/clothes';
 import { EXTRA_BY_ID } from './figure/extras';
 import { HAIR_BY_ID, RACE_BY_ID } from './figure/head';
 import type { Chara, Extra, Piece, Shot } from './model';
+import { swatchesOf } from './swatches';
 
 export type Lang = 'zh' | 'en' | 'tags';
 type Pair = readonly [zh: string, en: string];
@@ -226,6 +227,10 @@ const OPEN: Record<Exclude<Shot['aim'], 'swap' | 'dress'>, Pair> = {
     '畫一張角色三視圖設定圖：同一個角色的正面、側面、背面全身，並排站直，手自然放在兩側，三個角度的臉、髮型、服裝細節要一致。',
     'A character turnaround sheet: full-body front, side and back views of the same character standing upright side by side in a neutral pose, with identical face, hair and outfit details in every view.',
   ],
+  card: [
+    '畫一張橫式的角色設定卡，全部排在同一張圖上：左半邊是同一個角色的正面、側面、背面全身，站直、手自然垂下，三個人一樣高、腳底對齊；右半邊把身上的每一件衣服平放拆開，每件都畫正面和背面，旁邊加上領口、袖口、下襬、布料的放大圖，鞋子畫側面，配件另外排；最下面是一排配色色票。每一格的臉、髮型、款式和顏色都要一致，排列整齊，留白乾淨，像動畫公司的設定稿。',
+    'A landscape character design card with everything on one sheet. Left half: full-body front, side and back views of the same character, standing straight with relaxed arms, equal in height with the feet on one line. Right half: every garment laid flat on its own, each drawn front and back, with close-up insets of the collar, cuffs, hem and fabric, the shoes in profile, and the accessories in their own row. Bottom: one row of color swatches. Keep the face, hair, garment shapes and colors identical across all panels, tidy spacing, like an animation studio model sheet.',
+  ],
   items: [
     '畫一張服裝拆解圖：左邊是角色的全身，右邊把每一件衣服、鞋子和配件分開平放，整齊排列，旁邊附上配色的色票。',
     'An outfit breakdown sheet: the full-body character on the left, and every garment, shoe and accessory laid out separately in a tidy grid on the right, with color swatches.',
@@ -244,6 +249,7 @@ const AIM_TAG: Record<Shot['aim'], string> = {
   sprite: 'solo, centered',
   sheet:
     'character turnaround, reference sheet, multiple views, front view, side view, back view, full body',
+  card: 'character design sheet, character turnaround, multiple views, front view, side view, back view, full body, clothing laid out, detail insets, color palette',
   items: 'character reference sheet, outfit breakdown, clothing laid out, color palette, full body',
   icon: 'solo, portrait, centered',
   moods: 'expression sheet, multiple expressions, same character, upper body, grid',
@@ -303,7 +309,10 @@ export function linesOf(c: Chara, s: Shot): Lines {
     const build = BUILD[c.build];
     put(
       ['角色', 'Character'],
-      [`${who[0]}，${said(build)}，${skin.zh}`, `${who[1]}, ${build.en}, ${skin.en}`],
+      [
+        `${who[0]}，${said(build)}${c.height ? `，身高約 ${c.height} 公分` : ''}，${skin.zh}`,
+        `${who[1]}, ${build.en}${c.height ? `, about ${c.height} cm tall` : ''}, ${skin.en}`,
+      ],
     );
     put(['頭髮', 'Hair'], hairWords(c));
     const eyes = eyeWords(c);
@@ -328,6 +337,18 @@ export function linesOf(c: Chara, s: Shot): Lines {
       [listZh(extras.map((v) => v[0])), extras.map((v) => v[1]).join(', ')],
     );
   put(['其他', 'Details'], [more[0], more[1]]);
+  /* 要畫色票的才寫色碼 */
+  if (s.aim === 'card' || s.aim === 'items') {
+    const list = swatchesOf(c);
+    put(
+      ['配色', 'Palette'],
+      [
+        listZh(list.map((v) => `${v.name}${v.hex}`)),
+        list.map((v) => `${v.en} ${v.hex}`).join(', '),
+      ],
+      '',
+    );
+  }
 
   /* 姿勢與鏡頭 */
   if (AIM_POSED.includes(s.aim)) {
@@ -372,7 +393,7 @@ export function avoidOf(s: Pick<Shot, 'aim' | 'backdrop' | 'style'>): {
   zh: string[];
   en: string[];
 } {
-  const many = s.aim === 'sheet' || s.aim === 'items' || s.aim === 'moods';
+  const many = s.aim === 'sheet' || s.aim === 'card' || s.aim === 'items' || s.aim === 'moods';
   const zh = ['文字', '浮水印', '簽名', '多出來的手指', '多出來的手腳', '變形的手', '模糊'];
   const en = [
     'text',
@@ -393,7 +414,7 @@ export function avoidOf(s: Pick<Shot, 'aim' | 'backdrop' | 'style'>): {
     zh.push('背景裡的東西');
     en.push('background objects');
   }
-  if (s.aim === 'sprite' || s.aim === 'sheet') {
+  if (s.aim === 'sprite' || s.aim === 'sheet' || s.aim === 'card') {
     zh.push('裁掉的頭或腳');
     en.push('cropped head', 'cropped feet');
   }

@@ -77,7 +77,7 @@ export const penOf = (
 });
 
 /** 光著的身體：四肢、軀幹（沒有穿上衣時套一件素色的背心短褲） */
-function bare(
+export function bare(
   f: Frame,
   skin: string,
   vest: boolean,

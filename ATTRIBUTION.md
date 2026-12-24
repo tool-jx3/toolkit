@@ -683,7 +683,7 @@
 
 `pose-doll`（人物姿勢參考，2026-12-23，使用者貼了一則 X 貼文）：功能參考 ギア 的「ポージングデータベース」（[介紹的貼文](https://x.com/giaaibusi/status/2135676901196972492)，未授權，原站要密碼才進得去，沒有進去看）：同一個姿勢有人偶、深度圖、OpenPose 骨架和線稿四種圖，可以拿去換 AI 角色的姿勢。人偶的模型、每一個姿勢、道具、四種圖的畫法、提示詞和介面都是本站自己寫的，沒有用到原作的圖或文字。OpenPose 的 18 個點與顏色照公開的格式。
 
-`chara-prompt`（角色提示詞，2026-12-23，使用者貼了一則 X 貼文）：功能參考 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（[介紹的貼文](https://x.com/kkkm2238/status/2135746057544061218)）：角色、姿勢、穿搭各挑一個，組成中英文提示詞。網站沒有清楚的授權，所以圖片、選項清單、提示詞一張、一句都沒有收；人物與衣服的畫法、現成角色、選項、提示詞的寫法和介面都是本站自己做的。姿勢用的是本站人物姿勢參考的姿勢庫。
+`chara-prompt`（角色提示詞，2026-12-23，使用者貼了一則 X 貼文）：功能參考 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（[介紹的貼文](https://x.com/kkkm2238/status/2135746057544061218)）：角色、姿勢、穿搭各挑一個，組成中英文提示詞。網站沒有清楚的授權，所以圖片、選項清單、提示詞一張、一句都沒有收；人物與衣服的畫法、現成角色、選項、提示詞的寫法和介面都是本站自己做的。姿勢用的是本站人物姿勢參考的姿勢庫。2026-12-24 使用者又貼了同一個網站的[角色卡貼文](https://x.com/i/status/2135407238366056916)，補上側面、服裝拆解的背面與細節、角色設定卡提示詞、更多風格的現成角色、依性別挑、只拿一部分；同樣只參考功能，角色卡的圖與提示詞一張、一句都沒有收。
 
 `motion-layers`（動態圖形編排，2026-12-23，使用者貼了一則貼文的連結）：[Alex 的貼文](https://x.com/alexpursue/status/2135405099866522061)介紹 15 個動畫開源庫，本站參考這些庫做得到的事（圖層、關鍵影格、變形、描線、流動的光），做成不用寫程式的工具；程式、圖形與範例都是本站自己做的，沒有收進它們的程式或素材。例外是播放 Lottie 檔的 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT），從 npm 打包，授權全文在 `assets/build/THIRD_PARTY_NOTICES.md`。各庫的授權與參考了什麼列在 [docs/refactor/specs/motion-layers.md](docs/refactor/specs/motion-layers.md) 第 0 節。
 
