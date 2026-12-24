@@ -543,6 +543,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('sotsotssi/acrylic-goods'),
   },
   {
+    id: 'online-table',
+    name: '線上跑團桌',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: 'たいたい竹流／どどんとふ２',
+      url: 'https://funi.onlinesession.app/DodontoF2',
+    },
+  },
+  {
     id: 'coc-dice',
     name: 'CoC 擲骰工具',
     group: 'G9',

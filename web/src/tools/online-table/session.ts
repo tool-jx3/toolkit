@@ -217,7 +217,7 @@ export async function openSaved(base: string, { me, turn }: OpenOptions): Promis
   leave(false);
   if (!(await holdLock(`${TOOL_ID}:host:${base}`)))
     throw new Error('這間房間已經在另一個分頁打開了');
-  useSession.setState({ ...idle(), phase: 'in', host: true, tables });
+  useSession.setState({ ...idle(), phase: 'in', host: true, tables, roomId: base });
   host = new Host(
     { ...raw, tables, seats: { ...raw.seats }, lock: String(raw.lock ?? '') },
     me,

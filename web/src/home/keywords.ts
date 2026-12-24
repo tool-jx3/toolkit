@@ -372,6 +372,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '捏臉 捏人 捏他 紙娃娃 換裝 角色產生 頭像 大頭貼 oc 原創角色 npc picrew meiker psd 分層 圖層 零件 製作器 dress up avatar maker 立繪',
   'talk-sprite':
     'pngtuber vtuber png 立繪 說話 張嘴 對嘴 口型 嘴型 麥克風 聲音 音量 直播 實況 obs 眨眼 表情 差分 veadotube 口パク ずんだもん 影片 台詞',
+  'online-table':
+    '線上 線上團 連線 多人 即時 同步 房間 開房 邀請 虛擬桌面 桌面 vtt virtual tabletop 戰鬥地圖 棋盤 格子 座標 棋子 立繪 聊天 擲骰 骰子 骰子機器人 bcdice 先攻 牌組 塔羅 撲克牌 切入 cut-in bgm 投票 點名 遮罩 戰爭迷霧 量距離 ccfolia roll20 foundry どどんとふ dodontof ユドナリウム udonarium オンセ オンラインセッション 온라인 세션',
   'stream-goods':
     '直播 實況 開台 vtuber twitch youtube 時間表 行程表 週表 課表 公告 追隨 訂閱 贊助 通知 提示 alert 動畫 streamelements streamlabs obs 面板 panel 頻道 徽章 badge 會員 配信 スケジュール 配信予定 アラート パネル バッジ schedule',
   'full-figure':
