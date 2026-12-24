@@ -360,12 +360,12 @@ export function poseFromPerson(person: Person, o: PhotoOptions): PhotoPose {
   setWorld(joints, 'chest', new Quaternion(), part(twist, 0.5));
   let place = placeJoints(m, joints, new Vector3());
 
-  /* 頭：耳朵的連線與鼻子；鼻尖比耳朵低一點 */
+  /* 頭：左右轉多少看兩耳的連線（模型猜的鼻子遠近常常不夠深，側臉會變成斜的），抬頭低頭看鼻子；鼻尖比耳朵低一點 */
   const ears = at('earL').clone().sub(at('earR'));
   const nose = at('nose')
     .clone()
     .sub(mid(at('earL'), at('earR')));
-  const headQ = frameZY(nose, ears.clone().cross(nose).negate());
+  const headQ = frameXY(ears, nose.cross(ears));
   headQ.multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -NOSE_DROP * RAD));
   const turn = place.chest.q.clone().invert().multiply(headQ);
   setWorld(joints, 'neck', new Quaternion(), part(turn, 0.45));

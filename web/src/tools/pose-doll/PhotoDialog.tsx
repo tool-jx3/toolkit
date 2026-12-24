@@ -1,6 +1,14 @@
 /** 從照片做姿勢的對話框（F18）：放照片或用鏡頭拍 → 認出人 → 選哪一個 → 套到人偶上 */
 import { Camera, ImageUp, RotateCcw } from 'lucide-react';
-import { type PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type PointerEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { cameraError, closeCamera, openCamera } from '@/core/camera';
 import type { PhotoReader } from '@/core/doll/detect';
 import { guessPitch, type Person } from '@/core/doll/photo';
@@ -178,6 +186,11 @@ function CameraShot({ onShot, onBack }: { onShot: (p: Picture) => void; onBack: 
 
 /* ---------- 選人 ---------- */
 
+/** 寬度撐滿，太高時縮到半個畫面以內 */
+const fitBox = (aspect: number): CSSProperties => ({
+  aspectRatio: String(aspect),
+  width: `min(100%, calc(42dvh * ${aspect}))`,
+});
 const HEAD = 0;
 const LINES: readonly (readonly [number, number])[] = [
   [11, 12],
@@ -219,8 +232,8 @@ function PersonPicker({
     <div
       ref={root}
       data-testid="photo-pick"
-      className="relative mx-auto max-w-full touch-none cursor-crosshair overflow-hidden rounded-md select-none"
-      style={{ aspectRatio: `${width} / ${height}`, maxHeight: '44dvh' }}
+      className="relative mx-auto touch-none cursor-crosshair overflow-hidden rounded-md select-none"
+      style={fitBox(width / height)}
       onPointerDown={(e) => {
         if (e.button) return;
         start.current = at(e);
@@ -272,23 +285,38 @@ function PersonPicker({
             <g
               // biome-ignore lint/suspicious/noArrayIndexKey: 照片裡的第幾個人
               key={i}
-              opacity={on ? 1 : 0.5}
             >
-              {LINES.map(([a, b]) => (
-                <line
-                  key={`${a}-${b}`}
-                  x1={p.image[a]!.x * width}
-                  y1={p.image[a]!.y * height}
-                  x2={p.image[b]!.x * width}
-                  y2={p.image[b]!.y * height}
-                  stroke={on ? 'var(--accent)' : '#ffffff'}
-                  strokeWidth={2.2 * k}
+              {/* 底下墊一條深色的，淺色、深色的衣服上都看得到 */}
+              {[
+                { color: '#1d1b1a', wide: 4 },
+                { color: on ? 'var(--accent)' : '#ffffff', wide: 2.2 },
+              ].map(({ color, wide }) => (
+                <path
+                  key={wide}
+                  d={LINES.map(([a, b]) =>
+                    [a, b]
+                      .map((n, j) => {
+                        const v = p.image[n]!;
+                        return `${j ? 'L' : 'M'}${(v.x * width).toFixed(1)} ${(v.y * height).toFixed(1)}`;
+                      })
+                      .join(''),
+                  ).join('')}
+                  fill="none"
+                  stroke={color}
+                  strokeWidth={wide * k}
                   strokeLinecap="round"
                 />
               ))}
               {people.length > 1 && (
                 <>
-                  <circle cx={x} cy={y} r={10 * k} fill={on ? 'var(--accent)' : '#555555'} />
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r={10 * k}
+                    fill={on ? 'var(--accent)' : '#4a4644'}
+                    stroke="#ffffff"
+                    strokeWidth={1.4 * k}
+                  />
                   <text
                     x={x}
                     y={y}
@@ -352,8 +380,8 @@ function PlanPreview({ picture, plan }: { picture: Picture; plan: Plan }) {
       role="img"
       aria-label="套上去的樣子"
       data-testid="photo-plan"
-      className="checker relative mx-auto max-w-full overflow-hidden rounded-md"
-      style={{ aspectRatio: String(aspect), maxHeight: '44dvh' }}
+      className="checker relative mx-auto overflow-hidden rounded-md"
+      style={fitBox(aspect)}
     >
       <PictureLayer picture={picture} rect={plan.rect} opacity={55} />
       <div ref={host} />
@@ -489,7 +517,7 @@ export function PhotoDialog({
       mine={false}
       clickable
       compact={!!picture}
-      label={picture ? '換一張照片' : '把照片拖到這裡，或直接貼上'}
+      label={picture ? '換一張照片' : '把照片拖到這裡'}
       buttonLabel="選照片"
       hint={picture ? undefined : '全身都拍到、手腳沒有被擋住的最準。漫畫、插圖的人多半也認得。'}
       icon={<ImageUp />}
@@ -569,7 +597,7 @@ export function PhotoDialog({
         {error && <Notice tone="danger">{error}</Notice>}
         {picture && !camera && (
           <>
-            <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+            <div className="grid min-w-0 items-start gap-3 sm:grid-cols-2">
               <PersonPicker
                 picture={picture}
                 people={people ?? []}

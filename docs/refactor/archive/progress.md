@@ -450,3 +450,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | memory-reel | 新工具「走馬燈影片」（同上）；G8，五種放映方式、舊底片、彈幕、配樂，存有聲音的 MP4；影片匯出從 talk-sprite 搬成共用的 `ui/clipMovie` | ✅ |
 | chara-qa | 新工具「角色一問一答」（同上）；G7，12 套題組、10 種樣子、分頁、只帶題目的分享連結 | ✅ |
 | photofit | 新工具「模擬畫像」（同上）；G12，五種畫法、三個目擊者各自記得的臉與證詞、畫像單；本站原創 | ✅ |
+| pose-doll 第二輪第一批、共用層（`core/doll` 的 `detect`、`photo`、`photoView`；`core/vision/mediapipe`、`core/camera` 從 anime-rig、book-shelf 抽出來） | 使用者 2026-12-24 又貼了三則同類工具的貼文：從照片做姿勢（在瀏覽器裡認，照片不外傳）、照片疊著對照、女性與男性的體型、存自己的體型、左右相反也存一份、常用的五個角度一次選好 | ✅ |
