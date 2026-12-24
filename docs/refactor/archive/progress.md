@@ -482,3 +482,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | 16 個謎題與機關工具、共用層（core/vector/openings、core/interactive 的 `opening`） | 使用者 2026-12-24 要求檢查所有工具的表現與設計：玩家的 HTML 一開始只有灰底標題，改成鋪滿一張場景圖（21 張），過關變亮、失敗變暗；可以自己選或不放。換「樣子」時跟著換。規格 `specs/openings.md` | ✅ |
 | npc-sketch、message-box、char-cutin、paper-mini、height-board、icon-maker、id-ticket、共用層（`core/figure` 從 full-figure 搬出來、`ui/useSamplePerson`） | 同一次檢查：示範人物原本是火柴人、灰剪影、色塊。NPC 速寫改成有臉的人，年代、年紀、職業、長相會影響髮型與衣服；其他六個用全身立繪內建的人，使用者放了圖就換掉 | ✅ |
 | 23 個一打開是空白的工具、共用層（`ui/SampleCover`、`core/figure/photo`、`core/figure/store`、`scripts/sample-pictures.mjs`） | 同一次檢查：空白的預覽上先給人看一張做好的成品，按「用這個範例試試」就放進來（原本有範例按鈕的 11 個照舊）；只在還沒動過的時候出現，不蓋掉已有的內容，一步可以復原 | ✅ |
+| 內建的魔法少女小人第二次重畫（`core/vector/heroine/hair`、`head`） | 使用者 2026-12-25 說「頭髮還是不太好看」，又貼了一則覺得角色可愛的貼文（只參考比例與髮束的做法，沒有照著畫）：頭放大成約三頭身、圓臉、淡線條，五種髮型的正面與背面重畫；holo-card、toy-box、hand-prop 的範例位置跟著調整 | ✅ |

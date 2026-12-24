@@ -10,7 +10,7 @@ import { drawProp, propOf } from './props';
 type Bitmaps = ReadonlyMap<string, ImageBitmap>;
 /** 範例是半身（手臂可以伸到圖的下面） */
 export function samplePicture(n: number): Picture {
-  const [w, h] = [HEROINE_BOX.right - HEROINE_BOX.left + 16, 430];
+  const [w, h] = [HEROINE_BOX.right - HEROINE_BOX.left + 16, 514];
   return {
     width: w,
     height: h,
@@ -22,7 +22,7 @@ export function samplePicture(n: number): Picture {
           {
             type: 'group',
             x: 8 - HEROINE_BOX.left,
-            y: 338,
+            y: 422,
             items: heroine({ ...HEROINE_SAMPLES[n % HEROINE_SAMPLES.length]!, weapon: 'none' }),
           },
         ],

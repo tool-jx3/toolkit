@@ -1,7 +1,7 @@
 /**
  * 魔法少女的小人（變身演出、魔法少女設定、動畫標題卡沒放立繪時用）：本站自己畫的動畫風格，
  * 髮型、髮色、服裝與兩個顏色、象徵、武器都能換；姿勢與表情跟著武器。
- * 站在 (0, 0) 上面：腳底 y＝300、下巴 y＝-157、頭頂約 -302。純資料。
+ * 站在 (0, 0) 上面：腳底 y＝300、下巴 y＝-152、頭頂約 -370。純資料。
  * 零件在 heroine/：頭（head）、身體與姿勢（body）、服裝（dress）、武器（weapon）、共用的畫法（kit）。
  */
 import type { CharmId } from './charms';
@@ -96,15 +96,21 @@ const ACT: Record<WeaponId, readonly [PoseId, Mood]> = {
   none: ['cheer', 'smile'],
 };
 
+/** 頭（和頭髮）比 headShapes 畫的大幾倍 */
+const HEAD_SCALE = 1.48;
+
 export function heroine(l: HeroineLook): Shape[] {
   const [poseId, mood] = ACT[l.weapon];
   const pose = POSES[poseId];
   const f = fabric(l.main, l.sub, l.charm);
   const head = headShapes(l, mood);
   const dress = dressShapes(!l.dress || l.dress === 'auto' ? DRESS_OF[l.hair] : l.dress, f, pose);
-  /* 頭繞著脖子歪 */
+  /* 頭從下巴放大（約三頭身），繞著脖子歪 */
   const tilted = (items: readonly Shape[]): Shape =>
-    group([group(items, { y: 146 })], { y: -146, rotate: pose.tilt });
+    group([group(items, { y: 146 + 157 * (HEAD_SCALE - 1) + 5, scale: HEAD_SCALE })], {
+      y: -146,
+      rotate: pose.tilt,
+    });
   const [far, near] = pose.legs;
   const [hx, hy] = pose.hold.pts[2];
   const free = dress.arm(pose.free, 1, pose.free.hand);
@@ -148,4 +154,4 @@ export function heroine(l: HeroineLook): Shape[] {
   ];
 }
 /** 小人的範圍（含武器；給排版用） */
-export const HEROINE_BOX = { left: -250, right: 190, top: -470, bottom: 302 } as const;
+export const HEROINE_BOX = { left: -282, right: 222, top: -436, bottom: 302 } as const;
