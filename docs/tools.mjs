@@ -44,13 +44,11 @@ export const TOOL_DOCS = {
   },
   'portrait-size': {
     readme:
-      '把同一角色的差分立繪裁掉透明邊並統一寬度，切換立繪時棋子圖就不會忽大忽小；也能單張拿來裁邊與轉 WebP',
+      '同一角色的差分立繪，圖放一次就能一路處理完：統一寬度（裁掉透明邊，切換時棋子不會忽大忽小），依 CCFOLIA 的版面或臉部位置批次裁切，再整理檔名打包成 ZIP，並產生 CCFOLIA 用的 @差分 聊天面板；也能以一張為準把其他差分裁成同一個位置、同樣大小',
     legacy: '`cb0c619`',
   },
   'apng-wipe': {
     authorUnknown: true,
-    readme:
-      '做出 15×15 px 起跳、只有幾 KB 的透明轉場動畫：淡入淡出或 8 個方向的抹除，可選顏色、秒數、播一次或循環',
     attribution: '出處不明的轉場 APNG 小工具（使用者提供的單檔 HTML，沒有可連結的網址）',
     legacy: '`cb0c619`',
   },
@@ -100,8 +98,6 @@ export const TOOL_DOCS = {
     legacy: '`b8a22a1`',
   },
   'variant-manager': {
-    readme:
-      '一次檢查立繪與表情差分、整理好檔名打包成 ZIP，可以以一張為準把其他差分自動裁成同一個位置、同樣大小（看得到多像、可以疊圖微調），並產生 CCFOLIA 用的 @差分 聊天面板',
     attribution:
       '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`chara-sabun-kanri-tool`）；同位置裁切的功能參考 [みそシル／ぴたっとクロップ](https://misosiru714.github.io/pitatto-crop/)（未授權，只參考功能）',
     legacy: '`b8a22a1`',
@@ -158,8 +154,6 @@ export const TOOL_DOCS = {
       '[dearmysn1p3r/DearMySn1p3r_43](https://github.com/dearmysn1p3r/DearMySn1p3r_43)（RPG Screenshot Maker，未授權）',
   },
   'ccfolia-cropper': {
-    readme:
-      '依 CCFOLIA 的版面比例自動對齊頭部或角色中央，批次裁切立繪；也能像證件照一樣把每一張的臉對到導引，裁成固定尺寸（臉一樣大、位置一致）',
     sources:
       '[kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（臉部對齊）',
     attribution:
@@ -215,7 +209,7 @@ export const TOOL_DOCS = {
   },
   'scene-transition': {
     readme:
-      '製作暗轉、抹除、光圈、故障風、花瓣、蝙蝠群等 57 種場景轉換動畫，輸出為透明背景的 WebP 或 APNG，可加字幕（字型可選 Google Fonts 或電腦上的字型）',
+      '製作暗轉、抹除、光圈、故障風、花瓣、蝙蝠群等 57 種場景轉換動畫，輸出為透明背景的 WebP 或 APNG，可加字幕（字型可選 Google Fonts 或電腦上的字型）；也能做 15×15 px 起跳、只有幾 KB 的輕量小圖（淡入淡出或 8 個方向的抹除），顏色、方向與秒數兩邊共用',
     sources:
       '[shiki365/scene-transition-maker](https://github.com/shiki365/scene-transition-maker)、[くま。／演出APNGメーカー](https://github.com/KumachanSteps/trpg-web-tools)（剪影轉場、碎裂與燃燒、預覽的立繪）',
     attribution:
@@ -317,8 +311,6 @@ export const TOOL_DOCS = {
     legacy: '`83fd605`',
   },
   'scenario-cards': {
-    readme:
-      '把劇本內文裡的場景、探索地點、資料、技能成功等資訊做成卡片，複製成 CCFOLIA／Discord 用的文字或 CCFOLIA 的卡片 JSON',
     attribution:
       '[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`scenario-snippet-builder`）',
     legacy: '`83fd605`',
@@ -845,7 +837,7 @@ export const TOOL_DOCS = {
   },
   'scenario-desk': {
     readme:
-      '寫劇本、主持時邊讀邊送：頁面分層與流程圖，富文字、注音、表格、圖片，全文搜尋與取代；要唸給玩家的段落做成卡片，按一下就複製到 CCFOLIA 貼上，或用 Webhook 直接送到 Discord，送過的打勾；能匯入 PDF、Word、網頁與文字檔，匯出 CCFOLIA 劇本文字、網頁、PDF 與備份',
+      '寫劇本、主持時邊讀邊送：頁面分層與流程圖，富文字、注音、表格、圖片，全文搜尋與取代；要唸給玩家的段落做成卡片，按一下就複製到 CCFOLIA 貼上，或用 Webhook 直接送到 Discord，送過的打勾；能匯入 PDF、Word、網頁與文字檔，匯出 CCFOLIA 劇本文字、網頁、PDF 與備份。也能只貼上劇本，選一段就做成場景、探索地點、資料、技能成功等 12 種資訊卡片，複製成固定格式的文字，或整批放進主持台',
     attribution:
       '[CuEdit](https://usuitouge.booth.pm/items/9269233)（うすい；不可重新散布，只參考功能）',
   },
@@ -1058,7 +1050,7 @@ export const TOOL_DOCS = {
   },
   henshin: {
     readme:
-      '魔法少女的變身橋段：放進立繪，象徵發光、剪影轉圈纏上緞帶、分三次由下往上現身，最後定格亮出稱號與名字；四種背景（可以透明）、15 種象徵，沒有立繪時用內建的小人，匯出 WebP、APNG、GIF',
+      '魔法少女的變身與必殺技，角色與顏色設一次兩段都用。變身：象徵發光、剪影轉圈纏上緞帶、由下往上現身，最後定格亮出稱號與名字。必殺技：魔法陣展開、集氣、發射、亮出招式名，光束砲、箭雨、象徵風暴、大爆發、連續斬擊五種。背景可以透明，放立繪或用內建的小人，匯出 WebP、APNG、GIF',
     sources: '（本站原創）',
   },
   'magic-gem': {
@@ -1132,8 +1124,6 @@ export const TOOL_DOCS = {
       '[HarukiExplorer/tsubunova](https://github.com/HarukiExplorer/tsubunova)（MIT；音效是 BigSoundBank 的 CC0 錄音）',
   },
   finisher: {
-    readme:
-      '必殺技的演出動圖：魔法陣展開、集氣、發射、亮出招式名；光束砲、箭雨、象徵風暴、大爆發、連續斬擊五種，往右、往左、往前三個方向，背景可以透明疊在自己的場景上，放立繪或內建的小人，匯出 WebP、APNG、GIF',
     sources: '（本站原創）',
   },
   'mascot-maker': {
@@ -1194,8 +1184,6 @@ export const TOOL_DOCS = {
       '[Jongmin-Lee-DEV/limbus-pity-calculator](https://github.com/Jongmin-Lee-DEV/limbus-pity-calculator)（MIT；只參考機率的算法）',
   },
   'event-choice': {
-    readme:
-      '一個場面有圖、文字和最多 5 個選項，選項可以先做檢定（丟硬幣、擲骰、百分比），成功與失敗各有結果，再接到別的場面，做成好幾段的事件；寫上每個人的能力，就能選派誰去、看到成功率。匯出玩家看的圖、主持人的總表、文字稿，與玩家自己選、自己丟的 HTML',
     sources: '（本站原創）',
   },
   'work-shift': {
@@ -1314,6 +1302,12 @@ export const TOOL_DOCS = {
       '玻璃杯瓶、藥水和飲料的立體場景：光線真的照著玻璃的形狀彎折，在桌上留下有顏色的影子和亮亮的光紋。55 種杯瓶與寶石（酒杯、藥水瓶、骷髏瓶、水晶球、三稜鏡…）、51 種玻璃與金屬、8 種雕花、62 種飲料與藥水（三層顏色、混濁、發光、氣泡、泡沫、亮粉），裡面可以放冰塊、檸檬、眼珠、鑰匙等 30 種東西；十種標籤可以改字、換圖案或放自己的圖，做成貼紙、蝕刻或燙金。21 種桌面、16 種背景、10 種光、窗格與樹葉的影子，一次最多擺 8 個，在畫面上直接拖。22 個範本，存成 PNG（可以透明，也可以連影子和光紋一起留著）、JPEG、會動的 WebP／GIF／APNG 與 MP4',
     attribution:
       '[Voyde Procedural／PrismForge](https://x.com/i/status/2135924127206944952)（付費的 Blender 外掛；只看過介紹的貼文與示範影片，參考「玻璃、飲料、光紋做成一套」這個想法，沒有它的程式與檔案；畫法、形狀、材質、範本都是本站自己做的）',
+  },
+  'birthstone-roll': {
+    readme:
+      '寶石從畫面外滾進來、停好、浮起來慢慢轉，光穿過每一個切面落在底下的紙上。47 種寶石（日本與美國的誕生石、星光藍寶、蛋白石、賢者之石、魔力結晶…）、26 種切工（含六種骰子）、12 種登場方式（慌慌張張、半夢半醒、先探個頭、從天而降…），翻滾是真的照形狀算出來的，按一下就換一次滾法；37 種畫好的紙或自己的圖、8 種光、可以加名字（橫書、直書）。一次最多 12 顆，在畫面上直接拖。25 個範本，存成動態 WebP／GIF／APNG／MP4、透明的 WebM 與 PNG（可以連影子和光斑一起留著）、頭尾接得起來的循環，或連動作一起的 GLB',
+    attribution:
+      '[Ning Everhart／拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight)（美術與動畫 CC BY-NC 4.0，程式另有非商用許可；只參考「誕生石滾進來、自轉、光落在紙上」這個想法，沒有使用它的模型、動作資料、紙樣與程式；寶石的形狀、物理、畫法、紙和範本都是本站自己做的）',
   },
   'cute-frame': {
     readme:
@@ -1896,7 +1890,7 @@ export const TOOL_DOCS = {
   },
   gamebook: {
     readme:
-      '一段一段寫有分支的故事：選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路、走不到的段落與還沒接的選項，地圖上點一格就能改，也能整本用純文字寫。匯出傳給別人就能玩的 HTML（會記得看過的結局）、段落號碼打散的 A5 書（PDF），或 ink 的寫法',
+      '遊戲書：一段一段寫有分支的故事，選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路與走不到的段落，匯出傳給別人就能玩的 HTML、段落號碼打散的 A5 書（PDF），或 ink 的寫法。抉擇事件：一個場面有圖、文字和最多 5 個選項，可以先丟硬幣、擲骰或看百分比，選派誰去做，匯出玩家看的圖、主持人的總表與玩家自己選的 HTML；寫長了可以接著變成一整本遊戲書',
     sources: '（本站原創）',
   },
   'any-dice': {
@@ -1981,7 +1975,6 @@ export const ORDER = {
     'scene-transition',
     'status-bar',
     'cutin',
-    'ccfolia-cropper',
     'character-select',
     'character-editor',
     'chat-window',
@@ -2059,7 +2052,6 @@ export const ORDER = {
     'sprite-pilot',
     'anime-rig',
     'coc-typesetter',
-    'apng-wipe',
     'scenario-editor',
     'obs-tachie',
     'bg-motion',
@@ -2076,8 +2068,6 @@ export const ORDER = {
     'world-calendar',
     'scenario-timeline',
     'pdf-compress',
-    'variant-manager',
-    'scenario-cards',
     'log-converter',
     'psd-studio',
     'textbox',
@@ -2088,7 +2078,6 @@ export const ORDER = {
   ],
   readmeRewritten: [
     'battlemap',
-    'apng-wipe',
     'text-fx',
     'lyric-fx',
     'rpg-screenshot',
@@ -2100,9 +2089,7 @@ export const ORDER = {
     'message-box',
     'chat-window',
     'obs-tachie',
-    'ccfolia-cropper',
     'icon-maker',
-    'variant-manager',
     'color-palette',
     'typewriter',
     'height-board',
@@ -2118,7 +2105,6 @@ export const ORDER = {
     'foreground-frame',
     'room-zip',
     'log-converter',
-    'scenario-cards',
     'psd-studio',
     'session-log',
     'session-report',
@@ -2184,7 +2170,6 @@ export const ORDER = {
   ],
   attribution: [
     'battlemap',
-    'apng-wipe',
     'text-fx',
     'lyric-fx',
     'rpg-screenshot',
@@ -2196,9 +2181,7 @@ export const ORDER = {
     'message-box',
     'chat-window',
     'obs-tachie',
-    'ccfolia-cropper',
     'icon-maker',
-    'variant-manager',
     'color-palette',
     'typewriter',
     'height-board',
@@ -2213,7 +2196,6 @@ export const ORDER = {
     'foreground-frame',
     'room-zip',
     'log-converter',
-    'scenario-cards',
     'psd-studio',
     'session-log',
     'session-report',
@@ -2346,7 +2328,7 @@ export const README_INTRO = {
   template:
     '{authors} 等人製作的網頁小工具與開源專案為靈感來源的 {count} 個 TRPG 工具合輯（{notes}），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。',
   notes: [
-    'NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創',
+    'NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創',
     '「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫',
     '其中{unknown}個工具的作者不明',
   ],

@@ -1,5 +1,5 @@
 /**
- * 角色差分管理器（建置產物 tools/variant-manager/）的端對端測試：
+ * 角色差分管理器（建置產物 tools/portrait-size/variant-manager/）的端對端測試：
  * - 開頁沒有 pageerror／console error；初始狀態、按鈕啟用規則；頁尾只放靈感來源；
  * - 載入：點整個載入區選檔（只列 PNG／JPEG／WebP）、拖放（醒目狀態）、類型過濾、累加、去重（檔名＋大小＋修改時間）、主名稱自動帶入；
  * - 命名：主名稱清理與 character、編號開關、差分名即時更新輸出檔名／大圖標籤／聊天面板、建議詞、自動完成候選；
@@ -14,10 +14,10 @@ import { readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import { type Download, expect, type Locator, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { encodePng } from '../../src/core/encode/png';
-import { getTool, outputDir } from '../../src/registry';
 import { waitForFileChooser } from '../helpers/fileChooser';
+import { toolUrl } from './docToolHelpers';
 
-const URL = `/${outputDir(getTool('variant-manager') ?? { id: 'variant-manager', status: 'next' })}/`;
+const URL = toolUrl('variant-manager');
 
 /** 透明畫布中央一塊不透明的色塊 */
 async function png(w: number, h: number, rgb: [number, number, number]): Promise<Buffer> {
@@ -51,7 +51,7 @@ async function open(page: Page) {
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: '角色差分管理器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '立繪差分整理' })).toBeVisible();
   return errors;
 }
 

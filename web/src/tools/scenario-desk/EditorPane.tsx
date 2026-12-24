@@ -55,6 +55,7 @@ export function EditorPane() {
   const fontSize = usePrefs((s) => s.data.fontSize);
   const toast = useToast();
 
+  /* 切到「資訊卡片」時編輯器會收掉，切回來重新開一個；中間有一瞬間是 null */
   const editor = useEditor({
     extensions,
     editorProps: {
@@ -88,7 +89,7 @@ export function EditorPane() {
       },
     },
     onUpdate: ({ editor: e }) => onEdited(e),
-  });
+  }) as Editor | null;
 
   const addImages = async (files: File[], at?: number) => {
     for (const file of files) {
@@ -100,8 +101,8 @@ export function EditorPane() {
           type: 'picture',
           attrs: { asset: ref.id, alt: ref.name.replace(/\.\w+$/, ''), width: 60 },
         };
-        if (at === undefined) editor.chain().focus().insertContent(content).run();
-        else editor.chain().focus().insertContentAt(at, content).run();
+        if (at === undefined) editor?.chain().focus().insertContent(content).run();
+        else editor?.chain().focus().insertContentAt(at, content).run();
         if (!persisted) toast({ title: '這張圖存不進瀏覽器，重新整理後會不見', tone: 'warning' });
       } catch (e) {
         toast({
@@ -113,6 +114,7 @@ export function EditorPane() {
   };
 
   useEffect(() => {
+    if (!editor) return;
     bindEditor(editor);
     syncPage();
     return () => bindEditor(null);
@@ -120,7 +122,7 @@ export function EditorPane() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: 換劇本、換頁、內文從外面改過時重新讀
   useEffect(syncPage, [id, page, stamp]);
   useEffect(() => {
-    editor.setEditable(!host, false);
+    editor?.setEditable(!host, false);
   }, [editor, host]);
 
   return (
@@ -130,7 +132,7 @@ export function EditorPane() {
       style={{ '--sd-size': `${fontSize}px` } as CSSProperties}
     >
       <PageHead />
-      {host ? null : (
+      {host || !editor ? null : (
         <div className="sticky top-(--sticky-top) z-20">
           <Toolbar editor={editor} onImages={addImages} />
         </div>

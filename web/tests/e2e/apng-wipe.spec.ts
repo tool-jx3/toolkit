@@ -5,9 +5,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
-import { getTool, outputDir } from '../../src/registry';
+import { toolUrl } from './docToolHelpers';
 
-const URL = `/${outputDir(getTool('apng-wipe') ?? { id: 'apng-wipe', status: 'next' })}/`;
+const URL = toolUrl('apng-wipe');
 
 async function open(page: Page) {
   const errors: string[] = [];
@@ -19,7 +19,7 @@ async function open(page: Page) {
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: '輕量轉場 APNG 產生器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '場景轉換素材' })).toBeVisible();
   return errors;
 }
 

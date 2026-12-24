@@ -94,17 +94,26 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'portrait-size',
-    name: '立繪尺寸統一器',
+    name: '立繪差分整理',
     group: 'G3',
     status: 'live',
     inspiration: github('woolwag3338/character-image-size'),
-  },
-  {
-    id: 'apng-wipe',
-    name: '輕量轉場 APNG 產生器',
-    group: 'G2',
-    status: 'live',
-    inspiration: { name: '出處不明的轉場 APNG 小工具' },
+    parts: [
+      { id: 'portrait-size', name: '統一尺寸' },
+      {
+        id: 'ccfolia-cropper',
+        name: '裁切',
+        inspiration: github('kimtaehee2018-maker/ccfolia-cropper'),
+      },
+      {
+        id: 'variant-manager',
+        name: '命名與打包',
+        inspiration: {
+          name: 'くま。／TRPG WEBツール観測所',
+          url: 'https://kumachansteps.github.io/trpg-web-tools/',
+        },
+      },
+    ],
   },
   {
     id: 'battlemap',
@@ -157,16 +166,6 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G1',
     status: 'live',
     inspiration: github('sotsotssi/text-path-generator'),
-  },
-  {
-    id: 'variant-manager',
-    name: '角色差分管理器',
-    group: 'G3',
-    status: 'live',
-    inspiration: {
-      name: 'くま。／TRPG WEBツール観測所',
-      url: 'https://kumachansteps.github.io/trpg-web-tools/',
-    },
   },
   {
     id: 'collage-letter',
@@ -241,13 +240,6 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
-    id: 'ccfolia-cropper',
-    name: '立繪裁切器',
-    group: 'G3',
-    status: 'live',
-    inspiration: github('kimtaehee2018-maker/ccfolia-cropper'),
-  },
-  {
     id: 'icon-maker',
     name: '簡易頭像產生器',
     group: 'G3',
@@ -304,10 +296,14 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'scene-transition',
-    name: '場景轉換素材產生器',
+    name: '場景轉換素材',
     group: 'G2',
     status: 'live',
     inspiration: github('shiki365/scene-transition-maker'),
+    parts: [
+      { id: 'scene-transition', name: '場景轉換' },
+      { id: 'apng-wipe', name: '輕量小圖', inspiration: { name: '出處不明的轉場 APNG 小工具' } },
+    ],
   },
   {
     id: 'loading-maker',
@@ -380,16 +376,6 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G5',
     status: 'live',
     inspiration: github('fyam-hamu/F_Ccfolia-PSD-Studio'),
-  },
-  {
-    id: 'scenario-cards',
-    name: '劇本資訊卡片產生器',
-    group: 'G5',
-    status: 'live',
-    inspiration: {
-      name: 'くま。／TRPG WEBツール観測所',
-      url: 'https://kumachansteps.github.io/trpg-web-tools/',
-    },
   },
   {
     id: 'scenario-text',
@@ -1617,6 +1603,17 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G6',
     status: 'live',
     inspiration: { name: 'CuEdit', url: 'https://usuitouge.booth.pm/items/9269233' },
+    parts: [
+      { id: 'scenario-desk', name: '主持台' },
+      {
+        id: 'scenario-cards',
+        name: '資訊卡片',
+        inspiration: {
+          name: 'くま。／TRPG WEBツール観測所',
+          url: 'https://kumachansteps.github.io/trpg-web-tools/',
+        },
+      },
+    ],
   },
   {
     id: 'book-shelf',
@@ -1627,9 +1624,13 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'henshin',
-    name: '變身演出',
+    name: '變身與必殺技演出',
     group: 'G2',
     status: 'live',
+    parts: [
+      { id: 'henshin', name: '變身' },
+      { id: 'finisher', name: '必殺技' },
+    ],
   },
   {
     id: 'magic-gem',
@@ -1665,6 +1666,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: {
       name: 'Voyde Procedural／PrismForge',
       url: 'https://x.com/i/status/2135924127206944952',
+    },
+  },
+  {
+    id: 'birthstone-roll',
+    name: '誕生石登場',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'Ning Everhart／拾光石 Tumblelight',
+      url: 'https://github.com/Ning-Everhart/Tumblelight',
     },
   },
   {
@@ -1710,12 +1721,6 @@ export const TOOLS: readonly ToolEntry[] = [
       name: 'rnarr_／超ロゴメーカー！',
       url: 'https://cpk-logo-maker.rnarron.workers.dev/',
     },
-  },
-  {
-    id: 'finisher',
-    name: '必殺技演出',
-    group: 'G2',
-    status: 'live',
   },
   {
     id: 'verdict-cutin',
@@ -1829,12 +1834,6 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G9',
     status: 'live',
     inspiration: github('Jongmin-Lee-DEV/limbus-pity-calculator'),
-  },
-  {
-    id: 'event-choice',
-    name: '抉擇事件',
-    group: 'G11',
-    status: 'live',
   },
   {
     id: 'work-shift',
@@ -2305,9 +2304,13 @@ export const TOOLS: readonly ToolEntry[] = [
   /* 第三次搜尋的一批（2026-12-24） */
   {
     id: 'gamebook',
-    name: '遊戲書製作',
+    name: '遊戲書與抉擇事件',
     group: 'G6',
     status: 'live',
+    parts: [
+      { id: 'gamebook', name: '遊戲書' },
+      { id: 'event-choice', name: '抉擇事件' },
+    ],
   },
   {
     id: 'pixel-planet',

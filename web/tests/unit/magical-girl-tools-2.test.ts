@@ -4,8 +4,16 @@ import type { Picture } from '@/core/vector';
 import { METALS } from '@/core/vector/charms';
 import { HAIRS } from '@/core/vector/heroine';
 import { ITEM_FRAMES, ITEM_KINDS, ITEM_WINGS } from '@/core/vector/magicItems';
-import * as finisher from '@/tools/finisher/model';
-import { charged, fadeAt, fired, flashAt, opened, PHASE, shakeAt } from '@/tools/finisher/timeline';
+import * as finisher from '@/tools/henshin/finisher/model';
+import {
+  charged,
+  fadeAt,
+  fired,
+  flashAt,
+  opened,
+  PHASE,
+  shakeAt,
+} from '@/tools/henshin/finisher/timeline';
 import * as loopArt from '@/tools/loop-timeline/art';
 import * as loop from '@/tools/loop-timeline/model';
 import { HIDDEN, loopText } from '@/tools/loop-timeline/strings';

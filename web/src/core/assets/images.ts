@@ -38,6 +38,22 @@ export interface AssetImageRef {
   height: number;
 }
 
+/**
+ * 把一張圖從一個工具（或部分）的資產庫複製到另一個，傳回給那邊用的參照。
+ * 沒有圖時傳回 null；原本的圖已經不在時傳回 undefined（那邊的不要動）。
+ */
+export async function copyAssetImage(
+  image: AssetImageRef | null,
+  from: Pick<AssetStore, 'get'>,
+  to: Pick<AssetStore, 'put'>,
+): Promise<AssetImageRef | null | undefined> {
+  if (!image) return null;
+  const blob = await from.get(image.id);
+  if (!blob) return undefined;
+  await to.put(image.id, blob);
+  return { ...image };
+}
+
 export interface AddedImage {
   ref: AssetImageRef;
   /** 有存進 IndexedDB（false：這次可以用，重新整理後就沒了） */

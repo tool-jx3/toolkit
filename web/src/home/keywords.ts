@@ -21,7 +21,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'glyph-maker':
     '外星文 異世界文字 精靈文 符文 自創文字 造字 字母 語言 盧恩 魔女文字 魔法少女小圓 魔女之夜',
 
-  'apng-wipe': '淡入 淡出 擦除 黑幕 過場 fade 換場',
   'bg-motion': '背景動畫 動圖 搖晃 晃動 震動 天氣 下雨 下雪 起霧 幻燈片',
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決 閃電 雷 撕紙',
   'verdict-cutin':
@@ -32,24 +31,23 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '規則書 職業 流派 種族 技能表 技能 特技 自創職業 房規 擴充 同人誌 排版 手冊 圖鑑 印刷 出血 pdf ネクロニカ ポジション クラス スキル ルールブック サプリ class sourcebook homebrew rulebook',
   'motion-layers':
     '動態圖形 motion graphics 圖層 時間軸 時間表 關鍵影格 keyframe after effects ae lottie 動畫 標題 片頭 字卡 變形 morph 描線 流光 玻璃 液態 極光 霓虹 大成功 警告 倒數 雷達 魔法陣 apng gif webp 透明',
-  'scene-transition': '轉場 過場 換場 淡入 淡出 fade transition 過渡',
+  'scene-transition':
+    '場景轉換素材產生器 輕量轉場 APNG 產生器 轉場 過場 換場 淡入 淡出 fade transition 過渡 擦除 黑幕',
   'screenshot-fx': '螢光筆 重點 圈起來 放大鏡 馬賽克 塗黑 標註 劃線 截圖',
 
   'anime-rig': 'live2d vtuber 皮套 會動的立繪 眨眼 嘴型 骨架',
   'bg-remover': '去背 摳圖 退地 移除背景 透明背景 去除背景 remove background',
   'illust-touchup':
     '修圖 調色 調整 補正 亮度 對比 飽和度 清晰 銳利 柔光 濾鏡 lightroom 消除 去除 擦掉 橡皮擦 魔法橡皮擦 魔術橡皮擦 補圖 修補 去浮水印 去文字 inpaint lama 多餘的手指 ai繪圖 簽名 署名 浮水印 批次 資料夾 調整屋 補正 消しゴム サイン',
-  'ccfolia-cropper': '大頭貼 頭像 裁圖 裁切 剪裁 證件照 頭部 胸像 棋子圖',
   'color-palette': '色票 配色 代表色 調色盤 髮色 瞳色 取色 色卡',
   'emotion-maker': '表情差分 顏藝 emoji 臉 貼圖 q版 情緒',
   'height-board': '身高差 身高表 比身高 身高圖 角色比例',
   'icon-maker': '大頭貼 頭貼 頭像 個人圖示 avatar icon ho牌',
   'line-boil': '手繪動畫 抖動 逐格 線條動畫 手抖 wiggle',
   'paper-mini': '紙模型 紙娃娃 立牌 列印 桌上棋子 棋子 miniature 迷你模型 站立',
-  'portrait-size': '立繪大小 對齊 縮放 補邊 透明邊 裁邊 統一尺寸 棋子大小',
+  'portrait-size':
+    '立繪尺寸統一器 立繪裁切器 角色差分管理器 立繪大小 對齊 縮放 補邊 透明邊 裁邊 統一尺寸 棋子大小 大頭貼 頭像 裁圖 裁切 剪裁 證件照 頭部 胸像 棋子圖 差分 表情差分 改檔名 重新命名 批次改名 打包 排序 裁成一樣大 同位置 crop',
   'token-maker': 'token 頭像 大頭貼 圓形頭像 圓框 怪物 棋子 標記 foundry roll20',
-  'variant-manager':
-    '差分 表情差分 改檔名 重新命名 批次改名 打包 排序 裁切 裁成一樣大 對齊 同位置 crop',
 
   'chat-window': '聊天框 聊天室 直播 css 對話紀錄 聊天欄',
   'message-box': '對話框 直播 css 台詞 字幕框 訊息視窗',
@@ -69,7 +67,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'retro-sign': '霓虹燈 看板 店招 路牌 廣告 招牌 昭和 neon 復古 喫茶店 空心字',
   'room-layout': '排版 盤面 房間配置 介面設計 背景 前景 版型',
   'room-zip': '開房間 盤面 素材包 匯入房間 場景 房間備份',
-  'scenario-cards': '線索卡 情報卡 筆記 ho 秘匿 地點 整理 資訊',
   'scenario-text': '台本 描述文 旁白 朗讀 台詞 劇情文字 シナリオテキスト',
   'table-buttons': '隨機表 骰表 抽選 抽籤 亂數表 按鈕 d100',
 
@@ -177,7 +174,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'npc-names':
     'NPC 名字產生器 速寫 取名 人名 姓名 名字 姓氏 日本人名 中文名 隨機名字 命名 路人 角色產生 隨機 npc 村民 店員 臨時角色 人設 性格',
   'scenario-desk':
-    '劇本 編輯器 主持 GM KP 送出 台詞 描寫 朗讀 discord webhook 流程圖 分頁 word pdf 匯入 cuedit',
+    '劇本主持台 劇本資訊卡片產生器 劇本 編輯器 主持 GM KP 送出 台詞 描寫 朗讀 discord webhook 流程圖 分頁 word pdf 匯入 cuedit 線索卡 情報卡 筆記 ho 秘匿 地點 整理 資訊',
   'book-shelf': '書櫃 書架 藏書 規則書 買過 重複 ISBN 條碼 缺集 待購 願望清單 借書 書單 圖書館',
   'party-bag': '物品 行李 裝備 金錢 戰利品 負重 庫存 分錢 道具欄',
   'phase-timer': '倒數 計時 時間 碼表 討論時間 劇本殺 timer 鬧鐘',
@@ -260,7 +257,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '捏臉 大頭貼 頭貼 圓形頭像 q版 avatar maker picrew 星引擎 貼紙 棋子 立繪 角色產生 翅膀 獸耳 面具 耳環',
 
   /* 魔法少女題材（2026-12-23） */
-  henshin: '魔法少女 變身橋段 transformation 光之美少女 美少女戰士 緞帶 剪影 切入 cutin',
+  henshin:
+    '變身演出 必殺技演出 魔法少女 變身橋段 transformation 光之美少女 美少女戰士 緞帶 剪影 切入 cutin 大招 奧義 特效 光束砲 魔法陣 招式 演出 攻擊 finisher special move',
   'magic-gem': '魔法少女 靈魂寶石 胸針 變身器 污濁 理智 san 差分 gem 小圓 契約 頭像 icon 抽',
   'magical-girl':
     '角色產生 隨機 人設 契約 必殺技 隊伍 光之美少女 小圓 magical girl generator 吉祥物',
@@ -280,7 +278,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 火焰轉場 火焰漩渦 餘燼 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
   'skill-fx':
     '技能 特效 招式 魔法 立體 3D 粒子 魔法陣 傳送門 火球 閃電 雷 冰 光束 雷射 斬擊 刀光 爆炸 衝擊波 煙霧 火焰 漩渦 黑洞 岩石 護盾 蓄力 發射 命中 音效 配音 遊戲 精靈圖 sprite sheet vfx effect particle spell magic skill エフェクト 技 必殺技 スキル 魔法陣 tsubunova シェーダー shader glsl',
-  finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
   'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
   'magic-wand':
     '魔杖與變身道具 變身玩具包裝 魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact 玩具 盒子 包裝 吊卡 周邊 商品 食玩 toy package 廣告 線索',
@@ -298,8 +295,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'limbus-sheet': '邊獄巴士 limbus trpg 人格 ego 角色卡 角色紙 戰術 罪人 ココフォリア 棋子',
   'gacha-pull':
     '抽卡 轉蛋 扭蛋 gacha 十連 單抽 保底 機率 卡池 邊獄巴士 limbus 提取 ガチャ 福袋 抽獎',
-  'event-choice':
-    '選項 分支 事件 選擇 檢定 文字冒險 遊戲書 互動小說 cyoa 邊獄巴士 limbus 異想體 遭遇 選択肢 イベント',
   'work-shift':
     '腦葉公司 lobotomy 異想體 幻想體 邊獄巴士 limbus scp 收容 工作 暴走 熔毀 能源 管理 怪物 計數器',
   'status-stacks':
@@ -356,6 +351,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '芭菲 百匯 帕菲 聖代 甜點 甜品 冰淇淋 冰品 飲料 咖啡廳 咖啡館 下午茶 菜單 食物 料理 蛋糕 水果 鮮奶油 布丁 巧克力 角色特調 應援 聯名 生日 留言 小紙條 展示架 立體 3d glb 素材 道具 パフェ カフェ スイーツ コラボカフェ parfait sundae dessert cafe',
   'glass-light':
     '玻璃 杯子 酒杯 瓶子 酒瓶 藥水 藥水瓶 魔藥 毒藥 飲料 調酒 雞尾酒 啤酒 威士忌 紅酒 酒館 香水 寶石 鑽石 水晶球 三稜鏡 彩虹 光紋 焦散 折射 透光 影子 標籤 燙金 立體 3d 素材 道具 透明 去背 ガラス ポーション カクテル 薬瓶 宝石 コースティクス glass potion bottle drink cocktail caustics gem prism crystal ball blender prismforge',
+  'birthstone-roll':
+    '誕生石 生日石 寶石 鑽石 紅寶石 藍寶石 水晶 生日 慶生 壽星 角色生日 月份 登場 出場 滾動 翻滾 旋轉 骰子 光斑 焦散 折射 信紙 動畫 動圖 影片 立體 3d glb 素材 直播 obs 透明 去背 誕生日 宝石 登場演出 birthstone birthday gem diamond ruby sapphire roll tumble entrance dice caustics tumblelight',
   'spot-color':
     '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'pose-doll':
@@ -419,7 +416,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'planet-system':
     '恆星系 星系 太陽系 行星 星球 衛星 月亮 月相 太陽 恆星 黑洞 彗星 小行星 星環 軌道 宇宙 太空 天文 天空 星空 世界觀 設定 架空世界 異世界 科幻 行星儀 模擬 3D 立體 惑星 恒星系 天体 宇宙探索 太陽系シミュレーター worldbuilding planet solar system orrery space sci-fi universe sandbox',
   gamebook:
-    '選擇 分支 冒險 互動小說 互動故事 結局 多重結局 單人 solo 自己玩 選項 AVG CYOA choose your own adventure gamebook ゲームブック twine ink 문자 게임북 死路 流程圖 段落',
+    '遊戲書製作 抉擇事件 選擇 分支 冒險 互動小說 互動故事 結局 多重結局 單人 solo 自己玩 選項 AVG CYOA choose your own adventure gamebook ゲームブック twine ink 문자 게임북 死路 流程圖 段落 事件 檢定 文字冒險 遊戲書 cyoa 邊獄巴士 limbus 異想體 遭遇 選択肢 イベント',
   'pixel-planet':
     '行星 星球 恆星 太陽 月球 黑洞 星系 銀河 小行星 氣態巨行星 熔岩 宇宙 太空 科幻 像素 點陣 自轉 動圖 sprite ドット絵 惑星 planet star galaxy black hole asteroid 스프라이트 행성',
   'vocal-harmony': '和聲 合音 合唱 ハモリ 唱歌 翻唱 歌聲 混音 伴奏 音樂 影片 harmony 人聲',

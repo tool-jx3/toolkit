@@ -72,7 +72,7 @@ async function open(page: Page) {
     };
   });
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: '立繪尺寸統一器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '立繪差分整理' })).toBeVisible();
   return errors;
 }
 

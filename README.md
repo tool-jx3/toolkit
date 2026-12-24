@@ -106,6 +106,7 @@
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [lokilily](https://github.com/lokilily) 與
+[Ning Everhart](https://github.com/Ning-Everhart) 與
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
@@ -159,7 +160,7 @@
 [inkle](https://github.com/inkle) 與
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
-[それもうあった？](https://existed.tools.niwatoliver.dev/) 等人製作的網頁小工具與開源專案為靈感來源的 300 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[それもうあった？](https://existed.tools.niwatoliver.dev/) 等人製作的網頁小工具與開源專案為靈感來源的 295 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -177,16 +178,15 @@
 | [表情產生器](https://tool-jx3.github.io/toolkit/tools/emotion-maker/) | 組合眼睛、眉毛、嘴巴與裝飾，製作表情差分與合本圖 |
 | [讀取動畫產生器](https://tool-jx3.github.io/toolkit/tools/loading-maker/) | 把角色動畫、讀取條與上下文字合成一張畫布，輸出為 APNG／WebP／GIF；讀取動畫可以選 96 種載入圖示（骰子、魔法陣、圓環、圓點、骨架畫面等），也能只留圖示做成透明小圖 |
 | [前景框產生器](https://tool-jx3.github.io/toolkit/tools/foreground-frame/) | 設計 CCFOLIA 前景用的外框，加上裝飾與天氣、時間帶差分，一次匯出 |
-| [場景轉換素材產生器](https://tool-jx3.github.io/toolkit/tools/scene-transition/) | 製作暗轉、抹除、光圈、故障風、花瓣、蝙蝠群等 57 種場景轉換動畫，輸出為透明背景的 WebP 或 APNG，可加字幕（字型可選 Google Fonts 或電腦上的字型） |
+| [場景轉換素材](https://tool-jx3.github.io/toolkit/tools/scene-transition/) | 製作暗轉、抹除、光圈、故障風、花瓣、蝙蝠群等 57 種場景轉換動畫，輸出為透明背景的 WebP 或 APNG，可加字幕（字型可選 Google Fonts 或電腦上的字型）；也能做 15×15 px 起跳、只有幾 KB 的輕量小圖（淡入淡出或 8 個方向的抹除），顏色、方向與秒數兩邊共用 |
 | [狀態條產生器](https://tool-jx3.github.io/toolkit/tools/status-bar/) | 產生自訂 CSS，把 CCFOLIA 角色的 HP、MP、SAN 以喜歡的樣式顯示在 OBS 上 |
 | [切入素材產生器](https://tool-jx3.github.io/toolkit/tools/cutin/) | 把文字做成集中線、描邊字與彩虹漸層的循環動畫，輸出為 APNG／GIF／PNG |
-| [立繪裁切器](https://tool-jx3.github.io/toolkit/tools/ccfolia-cropper/) | 依 CCFOLIA 的版面比例自動對齊頭部或角色中央，批次裁切立繪；也能像證件照一樣把每一張的臉對到導引，裁成固定尺寸（臉一樣大、位置一致） |
 | [選角畫面產生器](https://tool-jx3.github.io/toolkit/tools/character-select/) | 做出格鬥遊戲那樣的選角畫面，1P～4P 游標依序挑角色，輸出成動畫或可互動的 HTML |
 | [角色資料編輯器](https://tool-jx3.github.io/toolkit/tools/character-editor/) | 在 CCFOLIA 外編輯角色的 JSON：狀態、參數、聊天面板都能改，也能直接讀編輯畫面貼上的文字 |
 | [聊天視窗產生器](https://tool-jx3.github.io/toolkit/tools/chat-window/) | 做出自訂 CSS，把 CCFOLIA 的骰子結果與秘匿聊天以喜歡的樣式顯示在 OBS 上，可在預覽中一邊送訊息一邊調整；訊息消失後整個視窗也能跟著淡出、長訊息可以只捲本文，另有「隱藏介面」分頁產生直播用、隱藏 CCFOLIA 介面的房間 CSS |
 | [訊息框產生器](https://tool-jx3.github.io/toolkit/tools/message-box/) | 做出自訂 CSS，把 CCFOLIA 發言時出現在畫面下方、附立繪的訊息框以喜歡的樣式顯示在 OBS 上；8 種範本可再細調，預覽中能送出範例訊息、一邊看一邊調整 |
 | [UI 框素材產生器](https://tool-jx3.github.io/toolkit/tools/ui-frame/) | 選一組世界觀預設與主色，做出整套透明 PNG 的 UI 框：CCFOLIA 螢幕面板與 OBS 用的畫面外框、角色框、狀態徽章、骰子面板、留言板，或文字冒險遊戲的訊息框、名字框、四種狀態的選項與系統按鈕（附 TyranoScript 配置程式碼），一次打包 ZIP |
-| [立繪尺寸統一器](https://tool-jx3.github.io/toolkit/tools/portrait-size/) | 把同一角色的差分立繪裁掉透明邊並統一寬度，切換立繪時棋子圖就不會忽大忽小；也能單張拿來裁邊與轉 WebP |
+| [立繪差分整理](https://tool-jx3.github.io/toolkit/tools/portrait-size/) | 同一角色的差分立繪，圖放一次就能一路處理完：統一寬度（裁掉透明邊，切換時棋子不會忽大忽小），依 CCFOLIA 的版面或臉部位置批次裁切，再整理檔名打包成 ZIP，並產生 CCFOLIA 用的 @差分 聊天面板；也能以一張為準把其他差分裁成同一個位置、同樣大小 |
 | [立繪去背工具](https://tool-jx3.github.io/toolkit/tools/bg-remover/) | 去掉立繪的背景：AI 模型（第一次使用時下載約 176 MB，之後存在瀏覽器）認得動漫角色，白底與單色底也能依顏色去掉；用筆刷修邊，可以批次處理，存成透明 PNG／WebP 或 ZIP |
 | [立繪身高比較板](https://tool-jx3.github.io/toolkit/tools/height-board/) | 填上身高就自動統一縮尺，把立繪並排比較高矮；可調頭頂與腳底線（蹲姿、半身可以拖到圖外）、匯出高解析 PNG、存成專案檔，也能開啟原作的 .hboard 檔；手機與平板可以兩指縮放，第一次開有操作導覽 |
 | [房間 ZIP 產生器](https://tool-jx3.github.io/toolkit/tools/room-zip/) | 放入素材、排好場景、共用部件與棋子，直接產生 CCFOLIA 房間匯入用的 ZIP；也能讀入 CCFOLIA 匯出的房間 ZIP 再編輯；工作進度可存成 .rzproj 檔 |
@@ -258,7 +258,6 @@
 | [遊戲素材包（像素與音效）](https://spritepilot.com/free-game-assets) | 118 個像素的道具、魔法、天氣、小怪與平台圖塊，150 個音效（WAV、OGG、MP3），一套像素字型與 6 組多層背景，都是 CC0、可以商用（連到 [SpritePilot](https://spritepilot.com/free-game-assets) 的原站，英文介面） |
 | [2.5D 動態立繪](https://tool-jx3.github.io/toolkit/tools/anime-rig/) | 拖進分好部件的 PSD 就自動綁定、當場動起來：眨眼、嘴型、頭髮物理（直接接受 [see-through](https://github.com/shitagaki-lab/see-through) 從單張插圖拆出來的 PSD，連深度 PSD 一起給時轉頭更立體），可以用攝影機（臉部追蹤，模型第一次使用時下載約 3.8 MB）或麥克風帶動，匯出透明 PNG 或影片 |
 | [CoC 劇本排版工具](https://tool-jx3.github.io/toolkit/tools/coc-typesetter/) | 把克蘇魯神話 TRPG 劇本貼進來，排成書本般的紙面：章節自動編號、自動目錄，描述、檢定、KP 資訊、理智檢定各有樣式，印成 A5／B5／A4 的 PDF |
-| [輕量轉場 APNG 產生器](https://tool-jx3.github.io/toolkit/tools/apng-wipe/) | 做出 15×15 px 起跳、只有幾 KB 的透明轉場動畫：淡入淡出或 8 個方向的抹除，可選顏色、秒數、播一次或循環 |
 | [劇本排版台](https://tool-jx3.github.io/toolkit/tools/scenario-editor/) | 左邊寫稿、右邊即時排成 A4 書頁的 TRPG 劇本排版工具：標題、對話、檢定框、表格、流程圖、NPC 卡、目錄，可以印成 PDF 或匯出閱覽用 HTML；原稿存在瀏覽器裡，也能存成 JSON 檔 |
 | [Discord 通話立繪產生器](https://tool-jx3.github.io/toolkit/tools/obs-tachie/) | 產生 OBS 瀏覽器來源用的 Discord Streamkit 自訂 CSS，把通話成員換成常駐顯示的立繪，說話時彈跳、發光、換成張嘴的圖，還能加上名字字幕條，或讓幾位候選人輪流出現在同一個席位 |
 | [動態背景產生器](https://tool-jx3.github.io/toolkit/tools/bg-motion/) | 讓背景圖搖晃、拉近拉遠、平移、淡入淡出或轉場，也能套上圖片處理，輸出成 CCFOLIA 可用的 WebP 動態背景；「圖片切換」模式把幾張圖接起來，每張各自設定顯示秒數與切到下一張的效果（約 25 種），匯出 WebP、APNG、GIF |
@@ -275,8 +274,6 @@
 | [架空曆法](https://tool-jx3.github.io/toolkit/tools/world-calendar/) | 架空世界的曆法：自己訂月份、插入的節日、星期、閏年、月亮與紀元，加上節日與劇情事件；「今天」跟著跑團往前走，算差幾天與下一次滿月；月曆、年曆圖片分玩家版與主持人版 |
 | [劇本時間表](https://tool-jx3.github.io/toolkit/tools/scenario-timeline/) | 把劇本的事件經過、NPC 的行動排在可以縮放的時間軸上（真實日期、「第 N 天 21:00」或架空曆的年月日），依角色、地點分泳道、拖曳改時間、畫事件之間的關聯線；轉成年表列印或複製，PL 檢視拿掉 GM 專用的事件；推理劇本用的證詞與真相（偽裝的不在場證明、伏字、完全保密、調查後公開）、人物別的視角與資料、退場時刻、時刻／日程／倒數／階段的標示、整段插入或縮短時間，自動列出不在場證明的空白與同席調書、某個時刻每個房間有誰、遊戲中一步步公開，匯出 PNG（紙的樣式、A4 自動分頁）、SVG、文字年表與 CSV |
 | [PDF 壓縮器](https://tool-jx3.github.io/toolkit/tools/pdf-compress/) | 在瀏覽器裡縮小劇本、手冊、角色卡的 PDF：無損整理結構、重新壓縮照片並依解析度縮小，或整頁轉成圖片；可以一次多個檔案、看前後比對、打包成 ZIP，檔案不會上傳 |
-| [角色差分管理器](https://tool-jx3.github.io/toolkit/tools/variant-manager/) | 一次檢查立繪與表情差分、整理好檔名打包成 ZIP，可以以一張為準把其他差分自動裁成同一個位置、同樣大小（看得到多像、可以疊圖微調），並產生 CCFOLIA 用的 @差分 聊天面板 |
-| [劇本資訊卡片產生器](https://tool-jx3.github.io/toolkit/tools/scenario-cards/) | 把劇本內文裡的場景、探索地點、資料、技能成功等資訊做成卡片，複製成 CCFOLIA／Discord 用的文字或 CCFOLIA 的卡片 JSON |
 | [CCFOLIA 日誌轉換器](https://tool-jx3.github.io/toolkit/tools/log-converter/) | 把 CCFOLIA 匯出的日誌 HTML 轉成小說、時間軸或 CCFOLIA 風格的網頁；可指定旁白、插入插圖、依則數分割檔案，或轉成部落格貼文用的格式；也能匯出 EPUB 電子書 |
 | [CCFOLIA & 圖片調色工作室](https://tool-jx3.github.io/toolkit/tools/psd-studio/) | 把 CCFOLIA 房間 ZIP、PSD 或圖片一次統一調色（色相、曲線、漸層對應），APNG 自動壓到 5 MB 以下，再輸出成房間 ZIP；房間 ZIP 也能只壓小（刪掉沒用到的圖、大的靜態圖轉 WebP、可以讀 BOOTH 的雙層 ZIP） |
 | [文字方框產生器](https://tool-jx3.github.io/toolkit/tools/textbox/) | 用框線字元和全形空白排出可以直接貼進聊天欄的文字方框與表格，自動補正全形字寬 |
@@ -377,20 +374,20 @@
 | [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | 角色去問神明、找算命師時按一下就有結果：擲筊（連續三次聖筊會幫忙數）、三枚銅錢起卦的六十四卦（變爻與之後的卦）、盧恩符文一到五顆；附給劇情用的白話意思，也能指定結果，做成圖給玩家看 |
 | [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | 喬團不用註冊：列出可以的日期與時段，傳一個連結給玩家勾可以、也許、不行，玩家把拿到的一段文字貼回群組，整段貼進來就算出哪天人最齊；可以標「少了他不開團」，畫成熱度表。沒有伺服器，資料只在那段文字裡 |
 | [扁平風頭像](https://tool-jx3.github.io/toolkit/tools/flat-avatar/) | 選零件組成一張沒有線稿的扁平風圓形頭像：大眼睛、網點漸層、貼紙白邊；臉、眼睛、嘴、瀏海、後髮、帽子、獸耳與角、眼鏡與面具、耳環、衣服、翅膀與尾巴、手勢、貼圖加起來三百多種，12 組配色、每個顏色都能改，可以拖曳構圖、放貼圖與自己的圖、隨機抽，存成透明的 PNG 或 SVG |
-| [劇本主持台](https://tool-jx3.github.io/toolkit/tools/scenario-desk/) | 寫劇本、主持時邊讀邊送：頁面分層與流程圖，富文字、注音、表格、圖片，全文搜尋與取代；要唸給玩家的段落做成卡片，按一下就複製到 CCFOLIA 貼上，或用 Webhook 直接送到 Discord，送過的打勾；能匯入 PDF、Word、網頁與文字檔，匯出 CCFOLIA 劇本文字、網頁、PDF 與備份 |
+| [劇本主持台](https://tool-jx3.github.io/toolkit/tools/scenario-desk/) | 寫劇本、主持時邊讀邊送：頁面分層與流程圖，富文字、注音、表格、圖片，全文搜尋與取代；要唸給玩家的段落做成卡片，按一下就複製到 CCFOLIA 貼上，或用 Webhook 直接送到 Discord，送過的打勾；能匯入 PDF、Word、網頁與文字檔，匯出 CCFOLIA 劇本文字、網頁、PDF 與備份。也能只貼上劇本，選一段就做成場景、探索地點、資料、技能成功等 12 種資訊卡片，複製成固定格式的文字，或整批放進主持台 |
 | [跑團藏書](https://tool-jx3.github.io/toolkit/tools/book-shelf/) | 規則書、擴充、劇本與小說漫畫的書架：打書名或 ISBN 就知道有沒有買過、買在哪裡，用鏡頭掃條碼一本接一本加，也能一次加整套或貼上試算表；列出系列缺哪幾集、想買的清單、借給誰、買了兩次的；篩選好的書單可以用連結分享（不含價格與備註），匯出書架圖與 CSV |
-| [變身演出](https://tool-jx3.github.io/toolkit/tools/henshin/) | 魔法少女的變身橋段：放進立繪，象徵發光、剪影轉圈纏上緞帶、分三次由下往上現身，最後定格亮出稱號與名字；四種背景（可以透明）、15 種象徵，沒有立繪時用內建的小人，匯出 WebP、APNG、GIF |
+| [變身與必殺技演出](https://tool-jx3.github.io/toolkit/tools/henshin/) | 魔法少女的變身與必殺技，角色與顏色設一次兩段都用。變身：象徵發光、剪影轉圈纏上緞帶、由下往上現身，最後定格亮出稱號與名字。必殺技：魔法陣展開、集氣、發射、亮出招式名，光束砲、箭雨、象徵風暴、大爆發、連續斬擊五種。背景可以透明，放立繪或用內建的小人，匯出 WebP、APNG、GIF |
 | [變身寶石](https://tool-jx3.github.io/toolkit/tools/magic-gem/) | 魔法少女的變身寶石：七種形狀、六種外框、四種金屬與 15 種象徵；「混濁」由 0 到 100% 慢慢染黑、裂開，自動做成好幾階的差分圖，連同狀態條複製成 CCFOLIA 棋子；也可以隨機抽一顆，做成 1:1 的頭像（五種背景） |
 | [礦石培育](https://tool-jx3.github.io/toolkit/tools/mineral-garden/) | 種下 8 種種子的其中一種，一天餵一種養分，七天長出一顆立體的礦石：66 種（現實的礦物與奇幻的）、26 種晶形、12 種裡面的東西，光會真的穿過晶體折射；可以自己調形狀、顏色、發光、岩石、場景與燈光（含紫外線）。存成透明圖、轉一圈或慢慢長大的動圖、道具卡、GLB／STL，或給玩家自己種的單檔 HTML（可以放 GM 自訂的礦石與說明） |
 | [立體芭菲調製](https://tool-jx3.github.io/toolkit/tools/parfait-maker/) | 調一杯立體的芭菲：14 種杯子（含聖杯、燒瓶、燒杯），17 種夾層由下往上疊，裡面可以封骰子、金魚、眼珠；119 種配料（冰淇淋、水果、餅乾、八種骰子、墓碑、史萊姆、觸手、藥水…）點了就放好，也能在畫面上拖曳，巧克力可以自己畫、餅乾可以印圖。26 份現成菜單，或照角色的顏色和感覺調一杯，也能把聊天 AI 寫的配方貼回來。八種光線、桌面與背景；存成透明圖、圖解／菜單／手寫信／夜色／道具卡五種圖卡、轉動或一層一層疊起來的動畫、展示架與 GLB |
 | [玻璃光影](https://tool-jx3.github.io/toolkit/tools/glass-light/) | 玻璃杯瓶、藥水和飲料的立體場景：光線真的照著玻璃的形狀彎折，在桌上留下有顏色的影子和亮亮的光紋。55 種杯瓶與寶石（酒杯、藥水瓶、骷髏瓶、水晶球、三稜鏡…）、51 種玻璃與金屬、8 種雕花、62 種飲料與藥水（三層顏色、混濁、發光、氣泡、泡沫、亮粉），裡面可以放冰塊、檸檬、眼珠、鑰匙等 30 種東西；十種標籤可以改字、換圖案或放自己的圖，做成貼紙、蝕刻或燙金。21 種桌面、16 種背景、10 種光、窗格與樹葉的影子，一次最多擺 8 個，在畫面上直接拖。22 個範本，存成 PNG（可以透明，也可以連影子和光紋一起留著）、JPEG、會動的 WebP／GIF／APNG 與 MP4 |
+| [誕生石登場](https://tool-jx3.github.io/toolkit/tools/birthstone-roll/) | 寶石從畫面外滾進來、停好、浮起來慢慢轉，光穿過每一個切面落在底下的紙上。47 種寶石（日本與美國的誕生石、星光藍寶、蛋白石、賢者之石、魔力結晶…）、26 種切工（含六種骰子）、12 種登場方式（慌慌張張、半夢半醒、先探個頭、從天而降…），翻滾是真的照形狀算出來的，按一下就換一次滾法；37 種畫好的紙或自己的圖、8 種光、可以加名字（橫書、直書）。一次最多 12 顆，在畫面上直接拖。25 個範本，存成動態 WebP／GIF／APNG／MP4、透明的 WebM 與 PNG（可以連影子和光斑一起留著）、頭尾接得起來的循環，或連動作一起的 GLB |
 | [魔法少女設定](https://tool-jx3.github.io/toolkit/tools/magical-girl/) | 一鍵產生魔法少女的設定：稱號、代表色、象徵、武器、魔法、變身台詞、必殺技、願望與代價，閃亮、日常、黑暗三種調性；喜歡的欄位留著再抽，一次抽一整隊（顏色與武器不重複、附彼此的關係），做成角色卡與隊伍圖，複製成 CCFOLIA 棋子 |
 | [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | 魔女結界那種拼貼風的異空間：甜點、劇場、花園、鐘塔、書庫、遊樂園、深海、病院、教室、宇宙十種主題，剪紙、花紋紙與塗鴉隨機排出來，每次都不一樣，也可以從 138 種剪紙裡自己挑、在畫面上拖曳擺放；背景與透明的前景分開編輯、分開匯出，可以像定格動畫一樣抖動，寫上魔女文字，匯出圖片或動圖 |
 | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | 魔女（或其他怪異）的介紹卡：從頭、身體、手與裝飾隨機拼出魔女的樣子，或放自己的圖；名字用魔女文字寫，性質、願望、弱點、手下可以一項一項決定公開了沒，沒公開的蓋成魔女文字；三種版面，玩家版與主持人版一起存 |
 | [動畫標題卡](https://tool-jx3.github.io/toolkit/tools/anime-title/) | 把跑團做成電視動畫：作品標題、每一話的副標、中場卡、下回預告、待續五張，填一次標題、話數與預告就全部做好；魔法少女、暗黑、復古三種風格，換顏色與象徵、放自己的圖，可以整組打包 |
 | [X 橫幅預覽與裁切](https://tool-jx3.github.io/toolkit/tools/x-banner/) | X（Twitter）的個人頁面橫幅 2026 年 12 月改成顯示 5:2：放進圖就看得到哪裡會被裁掉，哪裡在手機上會被時間、前鏡頭、返回鍵、右上的按鈕與頭像蓋住。把臉、Logo、標題框起來會說被擋住多少，也能自動移到看得到的地方；手機與電腦的個人頁面預覽可以換自己的頭像與名字。存成 3:1 或 5:2 的上傳用圖、透明的參考線（有字、無字），或手機與電腦的對照圖。 |
 | [斜切標題 Logo](https://tool-jx3.github.io/toolkit/tools/slash-logo/) | 把標題的字換成向量外框，傾斜、拉寬、修角，再斜斜切開、一部分塗上漸層色，做成動畫片名那種 Logo：14 種樣子、10 種切法、14 組漸層，也能單獨改一個字的大小、切法、顏色，或把筆畫拉長；繁中、日文、韓文、英文都能打，附副標與圖示。存透明 PNG、不用裝字型的 SVG，或登場動畫（GIF、WebP、APNG）。 |
-| [必殺技演出](https://tool-jx3.github.io/toolkit/tools/finisher/) | 必殺技的演出動圖：魔法陣展開、集氣、發射、亮出招式名；光束砲、箭雨、象徵風暴、大爆發、連續斬擊五種，往右、往左、往前三個方向，背景可以透明疊在自己的場景上，放立繪或內建的小人，匯出 WebP、APNG、GIF |
 | [劇本判定 cut-in](https://tool-jx3.github.io/toolkit/tools/verdict-cutin/) | 替自己的劇本做一整套判定 cut-in：前段一角亮起、逐字報出劇本名，後段變成整個主題形狀（行星、月亮、日蝕、太陽、眼睛、時鐘、齒輪、唱片、花窗、花、水、寶石、漩渦、魔法陣、雪花、封蠟、蛛網、骰子，或自己的圖），亮出成功、困難成功、極限成功、大成功、失敗、大失敗；18 個範本、10 種會流動的表面花紋、10 種特效（星光、衝擊波、裂開、畫面壞掉…），判定的種類可以自己加到 12 種，文字、字型、顏色都能換。全部排在一起看，一次匯出整套透明的 WebP／APNG／GIF（自動壓到 CCFOLIA 切入的 1 MB 以下），或只追加切入的 CCFOLIA 房間 ZIP |
 | [動畫風特效](https://tool-jx3.github.io/toolkit/tools/anime-fx/) | 平塗、沒有漸層的動畫風特效，背景透明，十類 86 種：角色頭上的情緒符號（怒筋、冷汗、燈泡、呼呼大睡等 18 種）、閃亮、衝擊（打中、漫畫爆炸框、集中線等）、狀態（能力升降、恢復、防護罩、中毒、落雷等 11 種）、適合恐怖劇本的怪異（眼睛、觸手、裂縫、手印等 8 種）、中間會蓋滿畫面的轉場、普普色塊、軟煙、液體，還有 12 種動作配愛心、星星、骰子等 43 種圖案或自己打的字（可以選字型）。最多五個顏色、描邊、貼紙白邊、平塗影子、光暈、抽格，會循環的也可以只播一次；93 個跑團情境點一下就套上，拖曳對準立繪，匯出 WebP、APNG、GIF 或影片剪輯用的連番 PNG |
 | [數字動畫](https://tool-jx3.github.io/toolkit/tools/number-fx/) | 一個數字變成另一個數字的 37 種方式：滾動、斬斷、碎成粒子、翻牌、里程表、拉霸、七段顯示器、日曆、電梯、進度條、指針、碼表、骰子、愛心、蠟燭、正字等；可以變一次、一格一格倒數或自己列一串，看得懂千分位、百分比與時間，旁邊寫標題、差多少與結果；20 個跑團情境點一下就套上，匯出透明的 WebP、APNG、GIF |
@@ -406,7 +403,6 @@
 | [分岔路線圖](https://tool-jx3.github.io/toolkit/tools/branch-map/) | 自動長出一層一層分岔的節點圖：戰鬥、強敵、事件、商店、休息、寶物、頭目的比例自己調，每一種都能放自己的清單；玩家選路往前走，走到了才知道前面是什麼，走過的路會留下。匯出玩家看的圖、主持人的完整圖、給玩家點的 HTML 與文字清單 |
 | [LimbusTRPG 角色卡](https://tool-jx3.github.io/toolkit/tools/limbus-sheet/) | LimbusTRPG（同人規則）的角色卡：人格、HP、SAN、速度、三種抗性、精神、被動、戰術 0～4、五個等級的 E.G.O、物品；一鍵複製成 CCFOLIA 棋子（HP／SAN 是狀態，速度和威力骰自動變成聊天面板的指令），也能存成角色卡圖片。規則與角色資料要自己照規則書填 |
 | [抽取演出](https://tool-jx3.github.io/toolkit/tools/gacha-pull/) | 把道具、怪物、角色放進抽取池，分成四級，單抽或十連做成一張一張翻開的動畫（鐵門、隧道、流星三種開場）；機率、比重與兩道保底自己調，算得出抽到想要的那一個平均要幾抽。匯出動畫、結果圖、機率表、文字紀錄，與玩家自己抽的 HTML（可以限制次數） |
-| [抉擇事件](https://tool-jx3.github.io/toolkit/tools/event-choice/) | 一個場面有圖、文字和最多 5 個選項，選項可以先做檢定（丟硬幣、擲骰、百分比），成功與失敗各有結果，再接到別的場面，做成好幾段的事件；寫上每個人的能力，就能選派誰去、看到成功率。匯出玩家看的圖、主持人的總表、文字稿，與玩家自己選、自己丟的 HTML |
 | [收容作業](https://tool-jx3.github.io/toolkit/tools/work-shift/) | 對收容中的怪物選四種作業之一，一格一格判定成功與失敗，失敗會受傷，成功的格數決定良好、普通或惡劣，計數器降到 0 就暴走；成功率、傷害、計數器都能改，附精確的機率表。匯出作業的動畫、結果圖、紀錄，與玩家自己值班的 HTML |
 | [狀態層數](https://tool-jx3.github.io/toolkit/tools/status-stacks/) | 有「強度」和「次數」兩個數字的狀態（燒傷、流血、破裂…八種，可以全部換掉）：設定什麼時候發作、扣體力或理智、發作之後怎麼減少，帶團時按出手、被打中、回合結束就自動結算並寫紀錄。匯出場上的總表、狀態一覽，與每種狀態的透明圖示 |
 | [技能鏈](https://tool-jx3.github.io/toolkit/tools/skill-chain/) | 每個隊員三招，照張數放進自己的牌堆，每回合兩招選一招或防守；全隊照順序排成一串，自動算出同屬性的共鳴與連續共鳴，也能自動排出最長的。出過的招變成資源，夠了就能放大招。直接點圖上的技能就能選，匯出這回合與資源的圖、文字 |
@@ -459,7 +455,7 @@
 | [手部動作參考](https://tool-jx3.github.io/toolkit/tools/hand-motion/) | 手部動作參考：畫手用的立體參考，也能當畫圖 AI 的參考圖。133 個動作：69 個自己擺的跑團手勢（單手與雙手握劍、匕首、斧頭、弓、手槍、法杖、施法、結印、抽牌、擲骰、彈硬幣、開卷軸、比心、數字、牽手、握手…）與 64 個會動的手部動作（招手、敲桌、按、滑、抓握、攀爬、兩手接力…）。停在任何一格、轉到任何角度，手背、掌心、指尖正面等七個角度一按就到；拖指尖就能自己彎手指，整段動作都跟著改。人手與機械手、左右手、膚色、指甲、胖瘦，手上的東西約 80 種可以換。四種圖：立體、線稿（含指甲與皺褶）、深度圖、OpenPose 骨架；存成透明的圖、分解動作排成一張、動圖與影片、轉一圈、GLB、給 AI 的提示詞 |
 | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | 布料皺褶參考：把衣服穿到立體人偶身上，用真的布料模擬算出皺褶，給畫衣服時參考，也能當畫圖 AI 的參考圖。30 件衣服（襯衫、帽 T、百褶裙、長禮服、大衣、斗篷、和服、袴…）、16 組整套、9 種布料，鬆緊、長短、顏色都能改；沿用人物姿勢參考的 245 個姿勢，椅子、王座也坐得下去。可以直接用手拉布、釘住，加風，轉圈、走路、跑、跳，停在喜歡的那一刻。另有七種基本褶子（管狀、垂墜、之字、螺旋、半鎖、落、靜止）與桌巾、窗簾、旗子等 8 種練習。六種看法：立體、明暗分階、線稿、法線圖、深度圖、拉扯圖；存成多角度的圖、動圖與影片、GLB、給 AI 的提示詞 |
 | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | 立體捏角色：在瀏覽器裡做一個動漫風的立體角色，手機也能用。25 個現成角色、10 種體型，隨機一鍵換長相、髮型、衣服或配色；眼型、瞳孔、睫毛、眉毛、異色瞳，25 種表情還能細調；瀏海、鬢髮、後髮、綁髮分開挑，也可以直接在畫面上一縷一縷梳、撫平、捏成束、弄蓬、剪、染、加、拔，還有九種鬍子；上衣、下身、外套、襪子、鞋子、手套、領口、腰間八個部位，16 種花紋，另有帽子、眼鏡、獸耳、角、光環、翅膀、尾巴等配件；沿用人物姿勢參考的姿勢，也能拖圓點自己擺，手上可以拿武器和道具。存透明 PNG、位置都一樣的整組表情差分（ZIP）、呼吸眨眼或轉圈的動圖（WebP、GIF、APNG、MP4）、GLB，以及有骨架、手指、表情、會搖的頭髮與裙子的 VRM 1.0 |
-| [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | 一段一段寫有分支的故事：選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路、走不到的段落與還沒接的選項，地圖上點一格就能改，也能整本用純文字寫。匯出傳給別人就能玩的 HTML（會記得看過的結局）、段落號碼打散的 A5 書（PDF），或 ink 的寫法 |
+| [遊戲書與抉擇事件](https://tool-jx3.github.io/toolkit/tools/gamebook/) | 遊戲書：一段一段寫有分支的故事，選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路與走不到的段落，匯出傳給別人就能玩的 HTML、段落號碼打散的 A5 書（PDF），或 ink 的寫法。抉擇事件：一個場面有圖、文字和最多 5 個選項，可以先丟硬幣、擲骰或看百分比，選派誰去做，匯出玩家看的圖、主持人的總表與玩家自己選的 HTML；寫長了可以接著變成一整本遊戲書 |
 | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | 同一個編號永遠是同一顆的像素星球：地球型、乾燥、冰、熔岩、海洋群島、沒有大氣、氣態巨星、有環的、恆星、小行星、星系、黑洞共 12 種，大小、顏色、雲量、光的方向、傾斜都能調，一直自轉也沒有接縫。匯出動圖、一格一格的圖、PNG 與隨機寫好的行星資料卡 |
 | [歌聲和聲產生器](https://tool-jx3.github.io/toolkit/tools/vocal-harmony/) | 放一段清唱（音檔、影片，或直接用麥克風錄），自動找出旋律、調與和弦，用同一個人的聲音配上一部高的、一部低的和聲；哪一段加和聲、加多厚、每個音唱什麼都能改，有音色、殘響與回聲的效果，可以加伴奏；存成 MP3、WAV（也可以只存其中一部），或有畫面的 MP4，八種樣子、22 種配色 |
 | [走馬燈影片](https://tool-jx3.github.io/toolkit/tools/memory-reel/) | 把照片與幾句話做成瀕死前跑過眼前的走馬燈：每一張慢慢推近、淡入淡出，配上字幕、開頭與結尾的字、飄過去的彈幕、舊底片的顆粒與漏光；配樂用內建的或自己的音檔，存成有聲音的 MP4 或沒有聲音的動圖 |
@@ -515,27 +511,24 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | 工具 | 名稱 | 靈感來源 |
 |---|---|---|
 | `battlemap` | [戰鬥地圖產生器](https://tool-jx3.github.io/toolkit/tools/battlemap/) | [usagineko7865-debug/battlemap-generator](https://github.com/usagineko7865-debug/battlemap-generator)、[ondras/rot.js](https://github.com/ondras/rot.js)（格局的演算法） |
-| `apng-wipe` | [輕量轉場 APNG 產生器](https://tool-jx3.github.io/toolkit/tools/apng-wipe/) | 出處不明的轉場 APNG 小工具 |
 | `text-fx` | [文字演出產生器](https://tool-jx3.github.io/toolkit/tools/text-fx/) | [くま。／文字画像APNGメーカー](https://kumachansteps.github.io/trpg-web-tools/tools/text-apng-maker/)（無塵室開發）、[Mellow Noise／SF 타이틀 메이커](https://mellow-noise.naru.pub/#sf_title_maker)（SF 標題模式） |
 | `lyric-fx` | [歌詞演出產生器](https://tool-jx3.github.io/toolkit/tools/lyric-fx/) | [YouRanCoder/LimbusLyricSimulator](https://github.com/YouRanCoder/LimbusLyricSimulator) |
 | `rpg-screenshot` | [RPG 截圖產生器](https://tool-jx3.github.io/toolkit/tools/rpg-screenshot/) | [dearmysn1p3r/DearMySn1p3r_43](https://github.com/dearmysn1p3r/DearMySn1p3r_43)（RPG Screenshot Maker） |
 | `textbox` | [文字方框產生器](https://tool-jx3.github.io/toolkit/tools/textbox/) | [sotsotssi/TextBoxGen](https://github.com/sotsotssi/TextBoxGen) |
-| `portrait-size` | [立繪尺寸統一器](https://tool-jx3.github.io/toolkit/tools/portrait-size/) | [woolwag3338/character-image-size](https://github.com/woolwag3338/character-image-size) |
+| `portrait-size` | [立繪差分整理](https://tool-jx3.github.io/toolkit/tools/portrait-size/) | 統一尺寸：[woolwag3338/character-image-size](https://github.com/woolwag3338/character-image-size)；裁切：[kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（臉部對齊）；命名與打包：[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `text-path` | [文字軌跡產生器](https://tool-jx3.github.io/toolkit/tools/text-path/) | [sotsotssi/text-path-generator](https://github.com/sotsotssi/text-path-generator) |
 | `collage-letter` | [匿名拼貼信產生器](https://tool-jx3.github.io/toolkit/tools/collage-letter/) | [sotsotssi/collage-letter](https://github.com/sotsotssi/collage-letter) |
 | `status-bar` | [狀態條產生器](https://tool-jx3.github.io/toolkit/tools/status-bar/) | [shiki365/status-bar-maker](https://github.com/shiki365/status-bar-maker) |
 | `message-box` | [訊息框產生器](https://tool-jx3.github.io/toolkit/tools/message-box/) | [shiki365/message-box-maker](https://github.com/shiki365/message-box-maker) |
 | `chat-window` | [聊天視窗產生器](https://tool-jx3.github.io/toolkit/tools/chat-window/) | [shiki365/chat-window-maker](https://github.com/shiki365/chat-window-maker)、[yudukiak/ccfoliaCSS](https://github.com/yudukiak/ccfoliaCSS)（隱藏介面） |
 | `obs-tachie` | [Discord 通話立繪產生器](https://tool-jx3.github.io/toolkit/tools/obs-tachie/) | [max-enterme/obs-tachie-generator](https://github.com/max-enterme/obs-tachie-generator) |
-| `ccfolia-cropper` | [立繪裁切器](https://tool-jx3.github.io/toolkit/tools/ccfolia-cropper/) | [kimtaehee2018-maker/ccfolia-cropper](https://github.com/kimtaehee2018-maker/ccfolia-cropper)、[retzrs-ops/portrait-cutter](https://github.com/retzrs-ops/portrait-cutter)（臉部對齊） |
 | `icon-maker` | [簡易頭像產生器](https://tool-jx3.github.io/toolkit/tools/icon-maker/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
-| `variant-manager` | [角色差分管理器](https://tool-jx3.github.io/toolkit/tools/variant-manager/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `color-palette` | [角色配色條產生器](https://tool-jx3.github.io/toolkit/tools/color-palette/) | [sotsotssi/CharColorPalette](https://github.com/sotsotssi/CharColorPalette)、[saturn97v/Color-shelf](https://github.com/saturn97v/Color-shelf)（色票櫃）、[dearmysn1p3r/Colorpalettecard_Maker](https://github.com/dearmysn1p3r/Colorpalettecard_Maker)（配色卡） |
 | `typewriter` | [打字機動畫產生器](https://tool-jx3.github.io/toolkit/tools/typewriter/) | [sotsotssi/Typewriter-apng](https://github.com/sotsotssi/Typewriter-apng) |
 | `height-board` | [立繪身高比較板](https://tool-jx3.github.io/toolkit/tools/height-board/) | [woolwag3338/character-height-board](https://github.com/woolwag3338/character-height-board) |
 | `emotion-maker` | [表情產生器](https://tool-jx3.github.io/toolkit/tools/emotion-maker/) | [sotsotssi/emotion-maker](https://github.com/sotsotssi/emotion-maker) |
 | `cutin` | [切入素材產生器](https://tool-jx3.github.io/toolkit/tools/cutin/) | [Taku-Taku-Taku/cutin-maker](https://github.com/Taku-Taku-Taku/cutin-maker) |
-| `scene-transition` | [場景轉換素材產生器](https://tool-jx3.github.io/toolkit/tools/scene-transition/) | [shiki365/scene-transition-maker](https://github.com/shiki365/scene-transition-maker)、[くま。／演出APNGメーカー](https://github.com/KumachanSteps/trpg-web-tools)（剪影轉場、碎裂與燃燒、預覽的立繪） |
+| `scene-transition` | [場景轉換素材](https://tool-jx3.github.io/toolkit/tools/scene-transition/) | 場景轉換：[shiki365/scene-transition-maker](https://github.com/shiki365/scene-transition-maker)、[くま。／演出APNGメーカー](https://github.com/KumachanSteps/trpg-web-tools)（剪影轉場、碎裂與燃燒、預覽的立繪）；輕量小圖：出處不明的轉場 APNG 小工具 |
 | `loading-maker` | [讀取動畫產生器](https://tool-jx3.github.io/toolkit/tools/loading-maker/) | [sotsotssi/loading-maker](https://github.com/sotsotssi/loading-maker) |
 | `bg-motion` | [動態背景產生器](https://tool-jx3.github.io/toolkit/tools/bg-motion/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)、[utiyoso/kirikae-maker](https://github.com/utiyoso/kirikae-maker)（圖片切換） |
 | `screenshot-fx` | [截圖演出產生器](https://tool-jx3.github.io/toolkit/tools/screenshot-fx/) | [KIIN／スクショ演出スタジオ](https://screenshot-studio-8n8.pages.dev/) |
@@ -545,7 +538,6 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `foreground-frame` | [前景框產生器](https://tool-jx3.github.io/toolkit/tools/foreground-frame/) | [shiki365/foreground-frame-maker](https://github.com/shiki365/foreground-frame-maker) |
 | `room-zip` | [房間 ZIP 產生器](https://tool-jx3.github.io/toolkit/tools/room-zip/) | [johnko00/ccfolia-room-zip-maker-demo](https://github.com/johnko00/ccfolia-room-zip-maker-demo) |
 | `log-converter` | [CCFOLIA 日誌轉換器](https://tool-jx3.github.io/toolkit/tools/log-converter/) | [Eon-00/eon-ccfolia-log-converter](https://github.com/Eon-00/eon-ccfolia-log-converter)、[sotsotssi/CcfoliaLogConverter](https://github.com/sotsotssi/CcfoliaLogConverter)（EPUB 匯出） |
-| `scenario-cards` | [劇本資訊卡片產生器](https://tool-jx3.github.io/toolkit/tools/scenario-cards/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `psd-studio` | [CCFOLIA & 圖片調色工作室](https://tool-jx3.github.io/toolkit/tools/psd-studio/) | [fyam-hamu/F_Ccfolia-PSD-Studio](https://github.com/fyam-hamu/F_Ccfolia-PSD-Studio)、[KIIN／Room Atelier](https://room-atelier.pages.dev/)（房間 ZIP 的壓小） |
 | `session-log` | [跑團紀錄簿](https://tool-jx3.github.io/toolkit/tools/session-log/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `session-report` | [團報產生器](https://tool-jx3.github.io/toolkit/tools/session-report/) | [くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
@@ -719,20 +711,20 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `divination` | [卜卦與擲筊](https://tool-jx3.github.io/toolkit/tools/divination/) | （本站原創） |
 | `time-poll` | [約團時段](https://tool-jx3.github.io/toolkit/tools/time-poll/) | （本站原創） |
 | `flat-avatar` | [扁平風頭像](https://tool-jx3.github.io/toolkit/tools/flat-avatar/) | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（只參考畫風） |
-| `scenario-desk` | [劇本主持台](https://tool-jx3.github.io/toolkit/tools/scenario-desk/) | [CuEdit](https://usuitouge.booth.pm/items/9269233) |
+| `scenario-desk` | [劇本主持台](https://tool-jx3.github.io/toolkit/tools/scenario-desk/) | 主持台：[CuEdit](https://usuitouge.booth.pm/items/9269233)；資訊卡片：[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/) |
 | `book-shelf` | [跑團藏書](https://tool-jx3.github.io/toolkit/tools/book-shelf/) | [書島 BookIsle](https://book-isle.com/) |
-| `henshin` | [變身演出](https://tool-jx3.github.io/toolkit/tools/henshin/) | （本站原創） |
+| `henshin` | [變身與必殺技演出](https://tool-jx3.github.io/toolkit/tools/henshin/) | （本站原創） |
 | `magic-gem` | [變身寶石](https://tool-jx3.github.io/toolkit/tools/magic-gem/) | （本站原創） |
 | `mineral-garden` | [礦石培育](https://tool-jx3.github.io/toolkit/tools/mineral-garden/) | [Hami／宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site) |
 | `parfait-maker` | [立體芭菲調製](https://tool-jx3.github.io/toolkit/tools/parfait-maker/) | [lokilily／芭菲 Parfait for Two](https://github.com/lokilily/parfait-for-two) |
 | `glass-light` | [玻璃光影](https://tool-jx3.github.io/toolkit/tools/glass-light/) | [Voyde Procedural／PrismForge](https://x.com/i/status/2135924127206944952) |
+| `birthstone-roll` | [誕生石登場](https://tool-jx3.github.io/toolkit/tools/birthstone-roll/) | [Ning Everhart／拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight) |
 | `magical-girl` | [魔法少女設定](https://tool-jx3.github.io/toolkit/tools/magical-girl/) | （本站原創） |
 | `witch-barrier` | [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | （本站原創） |
 | `witch-file` | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | （本站原創） |
 | `anime-title` | [動畫標題卡](https://tool-jx3.github.io/toolkit/tools/anime-title/) | （本站原創） |
 | `x-banner` | [X 橫幅預覽與裁切](https://tool-jx3.github.io/toolkit/tools/x-banner/) | [kentax／KTX X Header Preview](https://x.com/kentax/status/2135738550599717293)（只參考做法；尺寸照 [X 設計師公布的版型](https://x.com/alexabraham/status/2133274289201610958)另外量） |
 | `slash-logo` | [斜切標題 Logo](https://tool-jx3.github.io/toolkit/tools/slash-logo/) | [rnarr_／超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)（只參考做法；字形、配色與程式都是自己做的） |
-| `finisher` | [必殺技演出](https://tool-jx3.github.io/toolkit/tools/finisher/) | （本站原創） |
 | `verdict-cutin` | [劇本判定 cut-in](https://tool-jx3.github.io/toolkit/tools/verdict-cutin/) | [W_Without_W／劇本專用的判定 cut-in](https://x.com/W_Without_W/status/2135757419913547794)（只參考「先報劇本名、再亮結果」的演出形式） |
 | `anime-fx` | [動畫風特效](https://tool-jx3.github.io/toolkit/tools/anime-fx/) | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集](https://nopia31.booth.pm/items/8912675)、[techmeparty／動く表情エフェクト](https://booth.pm/ja/items/9478760)、[AG Studio／動く感情・漫符](https://booth.pm/ja/items/9039967)、[IrisuWave／PaperPop](https://booth.pm/ja/items/8955696)（只參考動作與畫風） |
 | `number-fx` | [數字動畫](https://tool-jx3.github.io/toolkit/tools/number-fx/) | [barvian/number-flow](https://github.com/barvian/number-flow)、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)、[pqina/flip](https://github.com/pqina/flip)、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock) |
@@ -748,7 +740,6 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `branch-map` | [分岔路線圖](https://tool-jx3.github.io/toolkit/tools/branch-map/) | （本站原創） |
 | `limbus-sheet` | [LimbusTRPG 角色卡](https://tool-jx3.github.io/toolkit/tools/limbus-sheet/) | [RoRoCrate/Limbus-TRPG-Sheet](https://github.com/RoRoCrate/Limbus-TRPG-Sheet) |
 | `gacha-pull` | [抽取演出](https://tool-jx3.github.io/toolkit/tools/gacha-pull/) | [Jongmin-Lee-DEV/limbus-pity-calculator](https://github.com/Jongmin-Lee-DEV/limbus-pity-calculator) |
-| `event-choice` | [抉擇事件](https://tool-jx3.github.io/toolkit/tools/event-choice/) | （本站原創） |
 | `work-shift` | [收容作業](https://tool-jx3.github.io/toolkit/tools/work-shift/) | （本站原創） |
 | `status-stacks` | [狀態層數](https://tool-jx3.github.io/toolkit/tools/status-stacks/) | （本站原創） |
 | `skill-chain` | [技能鏈](https://tool-jx3.github.io/toolkit/tools/skill-chain/) | （本站原創） |
@@ -801,7 +792,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `hand-motion` | [手部動作參考](https://tool-jx3.github.io/toolkit/tools/hand-motion/) | [kevintngo/handcraft](https://github.com/kevintngo/handcraft) |
 | `cloth-folds` | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit) |
 | `avatar-studio` | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | [azakhary/humanoit](https://github.com/azakhary/humanoit)、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) |
-| `gamebook` | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | （本站原創） |
+| `gamebook` | [遊戲書與抉擇事件](https://tool-jx3.github.io/toolkit/tools/gamebook/) | （本站原創） |
 | `pixel-planet` | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets) |
 | `vocal-harmony` | [歌聲和聲產生器](https://tool-jx3.github.io/toolkit/tools/vocal-harmony/) | [852wa/UTAMITAI](https://github.com/852wa/UTAMITAI) |
 | `memory-reel` | [走馬燈影片](https://tool-jx3.github.io/toolkit/tools/memory-reel/) | [走馬灯メーカー](https://somato.hitorikoubou.com/) |

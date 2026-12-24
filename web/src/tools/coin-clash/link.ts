@@ -1,5 +1,5 @@
 /** 硬幣拼點與戰鬥書頁共通的：兩邊是誰（名字、顏色、紋樣、立繪）與標題（`linkParts`） */
-import type { AssetImageRef, AssetStore } from '@/core/assets';
+import { type AssetImageRef, type AssetStore, copyAssetImage } from '@/core/assets';
 import { linkParts, type PartLink } from '@/core/parts';
 import type { EmblemId } from '@/core/vector/emblems';
 
@@ -15,19 +15,6 @@ export type Duel = { title: string } & {
   [K in `${Side}.${keyof Who}`]: K extends `${Side}.${infer F extends keyof Who}` ? Who[F] : never;
 };
 const SIDES = ['a', 'b'] as const;
-
-/** 圖存在各自的資產庫裡，要一起搬過去 */
-async function copyImage(
-  image: AssetImageRef | null,
-  from: AssetStore,
-  to: AssetStore,
-): Promise<AssetImageRef | null | undefined> {
-  if (!image) return null;
-  const blob = await from.get(image.id);
-  if (!blob) return undefined;
-  await to.put(image.id, blob);
-  return { ...image };
-}
 
 type Doc<N extends string> = { title: string } & Record<
   Side,
@@ -65,7 +52,7 @@ function duelLink<N extends string>(
       for (const s of SIDES) {
         const image = c[`${s}.image`];
         if (image === undefined) continue;
-        const copied = await copyImage(image, await other(), mine);
+        const copied = await copyAssetImage(image, await other(), mine);
         if (copied !== undefined) images.set(s, copied);
       }
       tool.edit((d) => {
