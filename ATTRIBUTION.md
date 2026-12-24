@@ -138,7 +138,8 @@
 [loktar00](https://github.com/loktar00) 與
 [Meiker](https://meiker.io/) 與
 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 與
-[CHARAT](https://charat.me/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[CHARAT](https://charat.me/) 與
+[Hero Forge](https://www.heroforge.com/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -440,6 +441,7 @@
 | `picker-maker` | 捏角色網頁 | [Meiker](https://meiker.io/)（只參考「分圖層的 PSD 變成換裝遊戲」這個想法，沒有讀它的程式，也沒有使用任何製作器裡的圖與文字；介面、規則與範例的零件都是本站自己做的） | —（新收錄，沒有舊版） |
 | `talk-sprite` | 說話立繪 | [veadotube mini](https://olmewe.itch.io/veadotube-mini)（只參考「用幾張圖就能跟著聲音說話」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；規則、動作、嘴巴的樣子都是本站自己做的） | —（新收錄，沒有舊版） |
 | `full-figure` | 全身立繪 | [CHARAT](https://charat.me/)（只參考「選零件組成全身的角色」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；零件、配色、範例的人都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `hero-mini` | 立體冒險者棋子 | [Hero Forge](https://www.heroforge.com/)（只參考「選零件組成可以列印的立體棋子」這個想法，沒有讀它的程式，也沒有使用它的模型、圖與文字；模型、姿勢、配色、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -849,6 +851,8 @@
 `talk-sprite`（說話立繪，2026-12-24，同一次想到的第二個）：只參考 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 這類軟體「用幾張圖跟著聲音說話」的做法，沒有讀它的程式，也沒有使用它的圖與文字。接 OBS 的部分照 [obs-websocket](https://github.com/obsproject/obs-websocket)（GPL-2.0）公開的通訊協定文件自己寫，沒有使用它的程式。內建人物是本站 Q 版貼圖的零件。
 
 `full-figure`（全身立繪，2026-12-24，同一次想到的第三個）：只參考 [CHARAT](https://charat.me/) 這類網站「選零件組成全身的角色」的做法，沒有讀它的程式，也沒有使用它或其他捏角色網站上任何人的圖與文字。頭的零件和扁平風頭像同一份（`web/src/core/flat`），身體、衣服、手上的東西都是本站自己畫的向量圖。
+
+`hero-mini`（立體冒險者棋子，2026-12-24，同一次想到的第四個）：只參考 [Hero Forge](https://www.heroforge.com/) 這類網站「選零件組成可以列印的立體棋子」的做法，沒有讀它的程式，也沒有使用它的模型、圖與文字。身體、臉、衣服、武器、底座都是本站用算式做的形狀（`web/src/core/sdf`），骨架和人物姿勢參考同一份（`web/src/core/doll`）。
 
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 

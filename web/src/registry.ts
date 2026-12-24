@@ -2147,6 +2147,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'CHARAT', url: 'https://charat.me/' },
   },
+  {
+    id: 'hero-mini',
+    name: '立體冒險者棋子',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Hero Forge', url: 'https://www.heroforge.com/' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

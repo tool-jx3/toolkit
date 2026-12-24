@@ -219,6 +219,7 @@ const CASES: Case[] = [
   { id: 'log-theater', tab: '畫面', label: '標題', canvas: 'log-theater-canvas', view: '封面圖' },
   { id: 'voxel-walker', tab: '角色', label: '名字' },
   { id: 'full-figure', label: '名字', canvas: 'figure-canvas' },
+  { id: 'hero-mini', label: '名字' },
   {
     id: 'talk-sprite',
     tab: '畫面',

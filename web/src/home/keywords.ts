@@ -372,6 +372,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     'pngtuber vtuber png 立繪 說話 張嘴 對嘴 口型 嘴型 麥克風 聲音 音量 直播 實況 obs 眨眼 表情 差分 veadotube 口パク ずんだもん 影片 台詞',
   'full-figure':
     '捏人 捏他 捏角色 紙娃娃 換裝 全身 立繪 半身 角色產生 角色產生器 oc 原創角色 npc 人物 衣服 服裝 制服 和服 鎧甲 武器 體型 姿勢 差分 表情 棋子 token 分層 psd 扁平風 avatar maker character creator dress up charat picrew 立ち絵 キャラメーカー 스탠딩',
+  'hero-mini':
+    '3D 立體 棋子 公仔 模型 迷你 miniature mini token 列印 3D列印 stl glb 光固化 樹脂 切片 底座 磁鐵 戰棋 dnd 5e 冒險者 角色產生 角色產生器 捏人 捏角色 種族 精靈 矮人 獸人 盔甲 武器 heroforge hero forge eldritch foundry figure フィギュア ミニチュア 3Dプリント 駒 피규어 미니어처',
   'log-theater':
     '日誌 log 回放 重播 リプレイ replay 視覺小說 ギャルゲ ADV galgame 對話 劇場 台本 立繪 字幕 團後 戰報 紀念 자막 로그',
   'mini-room':
