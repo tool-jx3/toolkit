@@ -500,7 +500,7 @@ test.describe('P11 新增：登場開關、理智範本、我的範本、一次�
     /* 開著：第一格（開始前空白）是空的 */
     await hook(page, '(t) => t.seek(0)');
     await expect.poll(() => blankHash(page)).toBe(true);
-    const bar = page.getByRole('switch', { name: '登場', exact: true });
+    const bar = page.getByRole('switch', { name: '登場（關掉時從第一格就是完成狀態）' });
     await expect(bar).toBeChecked();
     await bar.click();
     expect(await hook<boolean>(page, '(t) => t.app.cfg().introOn')).toBe(false);
@@ -984,7 +984,7 @@ test.describe('SF 標題', () => {
       ),
     ).toEqual([true, false, 'once']);
     /* 預覽下方的退場開關打開＝自訂的組合 */
-    await page.getByRole('switch', { name: '退場', exact: true }).click();
+    await page.getByRole('switch', { name: '退場（關掉時停在完成狀態）' }).click();
     await expect(play).toContainText('自訂的組合');
 
     /* 時間與尺寸：比例 2:1、寬 800、fps 10、長度 */
