@@ -482,4 +482,5 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | 16 個謎題與機關工具、共用層（core/vector/openings、core/interactive 的 `opening`） | 使用者 2026-12-24 要求檢查所有工具的表現與設計：玩家的 HTML 一開始只有灰底標題，改成鋪滿一張場景圖（21 張），過關變亮、失敗變暗；可以自己選或不放。換「樣子」時跟著換。規格 `specs/openings.md` | ✅ |
 | npc-sketch、message-box、char-cutin、paper-mini、height-board、icon-maker、id-ticket、共用層（`core/figure` 從 full-figure 搬出來、`ui/useSamplePerson`） | 同一次檢查：示範人物原本是火柴人、灰剪影、色塊。NPC 速寫改成有臉的人，年代、年紀、職業、長相會影響髮型與衣服；其他六個用全身立繪內建的人，使用者放了圖就換掉 | ✅ |
 | 23 個一打開是空白的工具、共用層（`ui/SampleCover`、`core/figure/photo`、`core/figure/store`、`scripts/sample-pictures.mjs`） | 同一次檢查：空白的預覽上先給人看一張做好的成品，按「用這個範例試試」就放進來（原本有範例按鈕的 11 個照舊）；只在還沒動過的時候出現，不蓋掉已有的內容，一步可以復原 | ✅ |
+| focus-zoom | 新工具「集中線放大動畫」（使用者 2026-12-25 貼了「集中線ズームメーカー」的貼文說「加入這個」）；G2，1～6 下拉近或慢慢逼近、七種集中線、直書與一下一行的字、12 個現成的效果，存 GIF／WebP／APNG 與有音效的影片。只加新工具，沒有改共用的模組 | ✅ |
 | sheet-model | 新工具「設定圖與 3D 模型」（使用者 2026-12-25 只貼了介紹 dollkit 的 X 貼文，解讀成想在站內有一樣的功能）；G3，切開設定圖、找互相矛盾的地方、照剪影捏出有顏色的草模（存 GLB），自己的模型（GLB、VRM、FBX、OBJ、STL、PLY）逐角度比對、檢查破洞、擺姿勢找穿模、展示動畫；參考 king78122/dollkit（MIT）改寫，原作靠 AI 與 Blender 建模的部分改成自己寫的算法 | ✅ |
