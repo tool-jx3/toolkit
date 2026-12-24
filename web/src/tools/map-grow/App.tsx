@@ -395,14 +395,20 @@ function useGrown(d: GrowDoc) {
     key: string;
     grown: Grown | null;
     problem: LearnProblem | 'failed' | null;
-  }>({ key: '', grown: null, problem: null });
+    /** 長的時候的地形：還沒長好就換了範例，先照原本的畫 */
+    palette: GrowDoc['palette'];
+  }>({ key: '', grown: null, problem: null, palette: d.palette });
+  const { palette } = d;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 只改顏色、名字不用重長
   useEffect(() => {
     let live = true;
     growAway(JSON.parse(key)).then(
       (r) => {
         if (live)
           setState((s) =>
-            typeof r === 'string' ? { ...s, key, problem: r } : { key, grown: r, problem: null },
+            typeof r === 'string'
+              ? { ...s, key, problem: r }
+              : { key, grown: r, problem: null, palette },
           );
       },
       () => {
@@ -421,12 +427,20 @@ export function App() {
   const [brush, setBrush] = useState(2);
   const [rub, setRub] = useState(false);
   const [view, setView] = useState('map');
-  const { grown, problem, busy } = useGrown(d);
-  const { palette, style, seed, blank, reach: way, seconds } = d;
+  const { grown, problem, busy, palette: old } = useGrown(d);
+  /* 範例換成地形比較少的、新的還沒長好：格子的編號在新的地形裡找不到，先用原本的 */
+  const palette = useMemo(
+    () => (grown?.cells.some((c) => c >= d.palette.length) ? old : d.palette),
+    [grown, old, d.palette],
+  );
+  const { style, seed, blank, reach: way, seconds } = d;
   const cell = cellOf(d);
   /* 走不到的地方處理完的格子；設定改了、新的還沒長好時先用舊的 */
   // biome-ignore lint/correctness/useExhaustiveDependencies: 固定的格子跟著 grown 一起換
-  const cells = useMemo(() => (grown ? finished(d, grown) : null), [grown, way, palette]);
+  const cells = useMemo(
+    () => (grown ? finished({ ...d, palette }, grown) : null),
+    [grown, way, palette],
+  );
   const art = useMemo(() => {
     const g = grown && cells ? { ...grown, cells } : { width: 1, height: 1, cells: [-1] };
     return toCanvas(render(drawingOf({ palette, style, seed, blank }, g, cell)));
@@ -448,19 +462,15 @@ export function App() {
     () => ({ label: '長出來的過程', clip, fps: 20, fpsOptions: [12, 20, 30], gap: 1.5 }),
     [clip],
   );
-  const pick = Math.min(brush, palette.length - 1);
+  const pick = Math.min(brush, d.palette.length - 1);
   const pins = Object.keys(d.pins).length;
   const walk = useMemo(
     () => (cells && grown ? reach(cells, grown.width, grown.height, palette) : null),
     [cells, grown, palette],
   );
   const picture = useCallback(
-    () =>
-      mapPicture(
-        grown ? { ...d, width: grown.width, height: grown.height } : { ...d, width: 1, height: 1 },
-        art,
-      ),
-    [d, art, grown],
+    () => mapPicture({ ...d, palette, width: grown?.width ?? 1, height: grown?.height ?? 1 }, art),
+    [d, palette, art, grown],
   );
   const views = useMemo(
     () => [
@@ -513,6 +523,9 @@ export function App() {
       ]}
       motion={motion}
       views={views}
+      exact
+      stage={{ maxViewportHeight: 'min(48dvh, 560px)' }}
+      waiting={busy}
       below={
         busy
           ? '正在長…'

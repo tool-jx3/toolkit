@@ -468,6 +468,8 @@ export function App() {
       ]}
       motion={motion}
       views={views}
+      exact
+      waiting={busy}
       bundle={bundle}
       pictureFonts={false}
       stage={{ maxViewportHeight: '72dvh' }}

@@ -413,6 +413,8 @@ export function App() {
       ]}
       motion={motion}
       views={views}
+      exact
+      waiting={busy}
       bundle={bundle}
       pictureFonts={false}
       below={busy ? '正在做…' : `${d.size} × ${d.size}，四邊接得起來`}

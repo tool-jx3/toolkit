@@ -49,7 +49,7 @@ export function GrowDemo() {
       <Segmented
         aria-label="畫什麼"
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         options={[
           { value: '1', label: '路' },
           { value: '0', label: '空地' },

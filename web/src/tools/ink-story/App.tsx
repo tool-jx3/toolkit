@@ -684,6 +684,8 @@ export function App() {
   const d: InkDoc = tool.use((v) => v);
   const { source } = d;
   const { json, problems, good, busy } = useCompiled(source);
+  /* 剛打開、第一次還沒檢查完 */
+  const first = busy && !json;
   const nodes = useMemo(() => scan(source), [source]);
   const [tab, setTab] = useState('write');
   const [view, setView] = useState('play');
@@ -710,8 +712,9 @@ export function App() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: round 用來再掛一次；內文看 json
   const config = useMemo(() => {
     replay.from = from;
-    return playConfig({ ...(JSON.parse(key) as InkDoc) }, json, urls, { replay });
-  }, [key, json, urls, from, round]);
+    const c = playConfig({ ...(JSON.parse(key) as InkDoc) }, json, urls, { replay });
+    return first ? { ...c, labels: { ...c.labels, broken: '正在準備…' } } : c;
+  }, [key, json, urls, from, round, first]);
   const { look, size } = d;
   const css = useMemo(() => playCss({ look, size }), [look, size]);
   /** 換到「內文」、捲到那一行、游標放過去 */
