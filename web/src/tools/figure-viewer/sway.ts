@@ -183,7 +183,7 @@ export class Sway {
     if (any < Math.max(20, n * 0.01)) return null;
     const c = clusters(points, free);
     const count = c.free.length;
-    const by = nearest(points, c.at, 8);
+    const by = nearest(points, c.at);
     const at = new Float32Array(n * 4);
     const weight = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {

@@ -136,6 +136,8 @@ export class FigureStage {
   /** 上一格的目標姿勢 */
   private aimed: Pose | null = null;
   private tall = 1.65;
+  /** 站著時整個人（含帽子、頭髮）的最高點，公尺 */
+  private top = 1.7;
 
   constructor(private readonly canvas: HTMLCanvasElement) {
     this.view = createOrbitView(canvas, {
@@ -206,6 +208,8 @@ export class FigureStage {
       this.tall =
         (stand.get('head')!.y - (stand.get('leftFoot')!.y + stand.get('rightFoot')!.y) / 2) / 0.82;
     }
+    const box = boundsOf(b.scene);
+    this.top = box.isEmpty() ? this.tall : box.max.y;
     if (this.doll && this.rig) {
       const old = this.doll;
       this.doll = new Ragdoll(this.rig.rest);
@@ -214,6 +218,9 @@ export class FigureStage {
     } else this.doll = null;
     this.bindSway();
     this.last = null;
+  }
+  high(): number {
+    return this.top;
   }
   /** 哪些東西會晃：頭髮、離身體遠的衣服。VRM 有自己的 */
   private bindSway(): void {
@@ -427,6 +434,16 @@ export class FigureStage {
               new Vector3(0, 10 * k, crop === 'face' ? 2 : 0).applyQuaternion(pose.world.get(b)!),
             );
           dots.push({ p: at, r: size(b) * k });
+          /* 帽子、高馬尾 */
+          const over = (this.top - rig.stand.get('head')!.y) * 100;
+          if (b === 'head' && crop !== 'face' && over > 23 * k)
+            dots.push({
+              p: p
+                .clone()
+                .divideScalar(M)
+                .add(new Vector3(0, over - 4, 0).applyQuaternion(pose.world.get(b)!)),
+              r: 5 * k,
+            });
         }
       }
     }

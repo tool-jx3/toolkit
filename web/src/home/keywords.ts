@@ -408,6 +408,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '布料 布 皺褶 褶子 皺摺 摺痕 衣褶 衣服 衣紋 衣摺 裙子 百褶裙 和服 披風 斗篷 洋裝 窗簾 旗子 模擬 物理 素描 繪畫 參考 資料 作畫資料 練習 姿勢 人偶 3D 立體 線稿 lineart 法線圖 normal map 深度圖 depth controlnet AI 參考圖 cloth fabric fold folds wrinkle wrinkles drapery drape simulation reference marvelous designer threadfit 布 しわ シワ 皺 ひだ 服のシワ 資料 옷주름 주름 천',
   'modeling-terms':
     '3D 建模 模型 造型 用語 術語 名詞 詞彙 字典 辭典 圖解 教學 學習 入門 測驗 練習 指令 提示詞 prompt AI claude chatgpt gemini blender maya three.js threejs mcp 倒角 bevel 擠出 extrude 布林 boolean 拓撲 topology 細分 uv 法線 normal 骨架 rig 權重 著色器 shader 材質 貼圖 低面數 low poly 雕刻 sculpt lod 3D列印 モデリング 用語 用語集 コトカタ 言葉 3D用語 모델링 용어 glossary modeling modelling vocabulary',
+  'figure-viewer':
+    '3D 角色 模型 檢視 檢視器 看模型 打開 daz daz3d daz studio duf dsf genesis victoria michael vrm vroid glb gltf fbx mixamo bvh 換裝 換衣服 髮型 姿勢 動作 走路 跳舞 物理 重力 布娃娃 ragdoll 肌力 頭髮 裙子 搖晃 立繪 去背 動圖 光影 viewer model poser ビューア モデルビューア ダズ 3Dモデル 着せ替え 揺れもの ラグドール 뷰어 3D 모델',
   'avatar-studio':
     '捏角色 捏臉 捏人 換裝 角色製作 角色建立 立體 3D 模型 虛擬人偶 紙娃娃 立繪 差分 表情差分 VRM VRoid VTuber 皮套 vroid studio 髮型 剪頭髮 染髮 梳頭髮 鬍子 山羊鬍 衣服 服裝 制服 女僕 獸耳 翅膀 異色瞳 姿勢 GLB blender 動漫 二次元 character creator avatar maker humanoit anime 3d キャラクリ キャラメイク アバター 着せ替え 立ち絵 表情差分 髪型 캐릭터 커스터마이징 아바타',
   'log-theater':

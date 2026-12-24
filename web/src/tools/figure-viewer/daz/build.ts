@@ -149,50 +149,100 @@ export interface Near {
   at: Uint32Array;
   weight: Float32Array;
 }
+/** k-d 樹：把點的順序排成「中間那個是分界，左邊比較小、右邊比較大」，不另外存節點 */
+function kdOrder(body: Float32Array): { order: Uint32Array; axis: Uint8Array } {
+  const n = body.length / 3;
+  const order = Uint32Array.from({ length: n }, (_, i) => i);
+  const axis = new Uint8Array(n);
+  const todo: [number, number][] = [[0, n]];
+  while (todo.length) {
+    const [from, to] = todo.pop()!;
+    if (to - from < 2) continue;
+    let ax = 0;
+    let wide = -1;
+    for (let k = 0; k < 3; k++) {
+      let lo = Number.POSITIVE_INFINITY;
+      let hi = Number.NEGATIVE_INFINITY;
+      for (let i = from; i < to; i++) {
+        const v = body[order[i]! * 3 + k]!;
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+      }
+      if (hi - lo > wide) {
+        wide = hi - lo;
+        ax = k;
+      }
+    }
+    const mid = (from + to) >> 1;
+    /* quickselect：把第 mid 名放到它的位置 */
+    let l = from;
+    let r = to - 1;
+    while (l < r) {
+      const pivot = body[order[(l + r) >> 1]! * 3 + ax]!;
+      let i = l;
+      let j = r;
+      while (i <= j) {
+        while (body[order[i]! * 3 + ax]! < pivot) i++;
+        while (body[order[j]! * 3 + ax]! > pivot) j--;
+        if (i <= j) {
+          const t = order[i]!;
+          order[i++] = order[j]!;
+          order[j--] = t;
+        }
+      }
+      if (mid <= j) r = j;
+      else if (mid >= i) l = i;
+      else break;
+    }
+    axis[mid] = ax;
+    todo.push([from, mid], [mid + 1, to]);
+  }
+  return { order, axis };
+}
+
 /** 衣服的每個點 → 最近的四個身體的點 */
-export function nearest(points: Float32Array, body: Float32Array, cell = 4): Near {
+export function nearest(points: Float32Array, body: Float32Array): Near {
   const n = points.length / 3;
   const at = new Uint32Array(n * 4);
   const weight = new Float32Array(n * 4);
-  const grid = new Map<number, number[]>();
-  const key = (x: number, y: number, z: number) =>
-    (x + 512) * 1048576 + (y + 512) * 1024 + (z + 512);
-  const c = (v: number) => Math.max(-500, Math.min(500, Math.floor(v / cell)));
-  for (let i = 0; i < body.length / 3; i++) {
-    const k = key(c(body[i * 3]!), c(body[i * 3 + 1]!), c(body[i * 3 + 2]!));
-    const l = grid.get(k);
-    if (l) l.push(i);
-    else grid.set(k, [i]);
-  }
+  const { order, axis } = kdOrder(body);
   const best = [0, 0, 0, 0];
-  const far = [0, 0, 0, 0];
+  const far = new Float64Array(4);
+  let x = 0;
+  let y = 0;
+  let z = 0;
+  const walk = (from: number, to: number): void => {
+    if (from >= to) return;
+    const mid = (from + to) >> 1;
+    const b = order[mid]! * 3;
+    const dx = x - body[b]!;
+    const dy = y - body[b + 1]!;
+    const dz = z - body[b + 2]!;
+    const d = dx * dx + dy * dy + dz * dz;
+    if (d < far[3]!) {
+      let k = 3;
+      for (; k > 0 && d < far[k - 1]!; k--) {
+        far[k] = far[k - 1]!;
+        best[k] = best[k - 1]!;
+      }
+      far[k] = d;
+      best[k] = order[mid]!;
+    }
+    const side = axis[mid] === 0 ? dx : axis[mid] === 1 ? dy : dz;
+    if (side < 0) walk(from, mid);
+    else walk(mid + 1, to);
+    if (side * side < far[3]!) {
+      if (side < 0) walk(mid + 1, to);
+      else walk(from, mid);
+    }
+  };
   for (let i = 0; i < n; i++) {
-    const [x, y, z] = [points[i * 3]!, points[i * 3 + 1]!, points[i * 3 + 2]!];
-    const [cx, cy, cz] = [c(x), c(y), c(z)];
+    x = points[i * 3]!;
+    y = points[i * 3 + 1]!;
+    z = points[i * 3 + 2]!;
     best.fill(0);
     far.fill(Number.POSITIVE_INFINITY);
-    /* 一圈一圈往外找；第四近的比這一圈還近就可以停 */
-    for (let r = 0; r < 40; r++) {
-      if (far[3]! <= ((r - 1) * cell) ** 2) break;
-      for (let gx = cx - r; gx <= cx + r; gx++)
-        for (let gy = cy - r; gy <= cy + r; gy++) {
-          const edge = Math.abs(gx - cx) === r || Math.abs(gy - cy) === r;
-          for (let gz = cz - r; gz <= cz + r; gz += edge || !r ? 1 : 2 * r)
-            for (const b of grid.get(key(gx, gy, gz)) ?? []) {
-              let d =
-                (body[b * 3]! - x) ** 2 + (body[b * 3 + 1]! - y) ** 2 + (body[b * 3 + 2]! - z) ** 2;
-              let who = b;
-              for (let k = 0; k < 4; k++)
-                if (d < far[k]!) {
-                  const [d2, w2] = [far[k]!, best[k]!];
-                  far[k] = d;
-                  best[k] = who;
-                  d = d2;
-                  who = w2;
-                }
-            }
-        }
-    }
+    walk(0, order.length);
     let sum = 0;
     for (let k = 0; k < 4; k++) {
       const w = far[k]! < Number.POSITIVE_INFINITY ? 1 / (far[k]! + 0.01) : 0;

@@ -86,7 +86,10 @@ export function Preview({ move, playback }: { move: Move; playback: Playback }) 
     if (!body) return;
     if (body instanceof DazBody)
       body.onReshape = () => {
+        const before = stage.high();
         stage.measure();
+        /* 戴上高帽子、換成高跟鞋：頭或腳會跑出畫面，重新取景 */
+        if (stage.high() > before * 1.03 && viewNow().crop === 'full') frame(now.current.move);
         bump();
       };
     const key = whoKey(tool.now().who);

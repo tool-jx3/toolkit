@@ -2302,6 +2302,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'Humanoit', url: 'https://github.com/azakhary/humanoit' },
   },
+  {
+    id: 'figure-viewer',
+    name: '3D 角色檢視器',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'かぶきんがー／AI製DAZモデルビューア',
+      url: 'https://x.com/kabukinger/status/2135885810968981926',
+    },
+  },
 
   /* 第三次搜尋的一批（2026-12-24） */
   {

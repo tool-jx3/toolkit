@@ -1,8 +1,8 @@
 /** 角色：放檔案、素材庫的清單、身上有什麼 */
 import { Eye, EyeOff, FolderOpen, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { pickFolder } from '@/core/files/pickFolder';
 import { SAMPLES } from '@/tools/avatar-studio/characters';
-import { pickFolder } from '@/tools/skill-card/AssetsTab';
 import {
   Button,
   Chips,
@@ -114,6 +114,7 @@ function DazList() {
           }}
         />
       ) : null}
+      {/* biome-ignore lint/a11y/useSemanticElements: 一組按鈕，不是表單分組 */}
       <div
         className="grid max-h-[420px] grid-cols-3 gap-2 overflow-y-auto"
         role="group"
@@ -245,7 +246,7 @@ export function WhoTab() {
           icon={<FolderOpen />}
           className="self-start"
           disabled={!!busy}
-          onClick={() => void pickFolder().then((l) => l.length && takeFiles(l))}
+          onClick={() => void pickFolder().then(takeFiles)}
         >
           選 DAZ 素材庫的資料夾
         </Button>
@@ -256,7 +257,8 @@ export function WhoTab() {
         ) : null}
         {error ? <Notice tone="danger">{error}</Notice> : null}
         {notes.length ? (
-          <Notice tone="warning" title="有些東西沒有放上來">
+          <Notice tone="warning">
+            有些東西沒有放上來：
             <ul className="m-0 pl-4">
               {notes.map((n) => (
                 <li key={n} className="break-all">
