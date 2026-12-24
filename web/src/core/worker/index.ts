@@ -5,6 +5,7 @@
  * `new URL(..., import.meta.url)` 這個寫法要直接寫在呼叫端，Vite 才會把 Worker 一起打包。
  */
 import * as Comlink from 'comlink';
+import { translateLoadFailure } from '../loadFailure';
 
 export type { Remote } from 'comlink';
 export { proxy, transfer } from 'comlink';
@@ -75,6 +76,9 @@ export function wrapWorker<T>(worker: Worker): WorkerHandle<T> {
   worker.addEventListener('message', (ev) => {
     const id = idOf(ev.data);
     if (id) pending.delete(id);
+    /* Worker 裡用到才載入的程式檔載不到：換成看得懂的訊息、請使用者重新整理（Comlink 的錯誤：value.value 是 {name, message}） */
+    if (ev.data?.name === 'throw' && ev.data.value?.isError)
+      translateLoadFailure(ev.data.value.value);
   });
   const fail = () => {
     if (failure) return;

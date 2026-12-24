@@ -17,6 +17,7 @@ import {
   LOCAL_LIMIT,
   listSaved,
   localUsage,
+  RestoreHalfDoneError,
   readBackup,
   type SavedTool,
 } from '@/core/storage/backup';
@@ -27,6 +28,9 @@ import { S } from './strings';
 /** 每個工具，加上所有工具共用的「我的圖」「我的顏色」（`@/core/mine`） */
 const TOOL_IDS = [SHARED_ID, ...TOOLS.map((t) => t.id)];
 const nameOf = (id: string): string => (id === SHARED_ID ? S.shared : (getTool(id)?.name ?? id));
+/** 工具的名稱，最多列 6 個 */
+const someNames = (ids: readonly string[]): string =>
+  `${ids.slice(0, 6).map(nameOf).join('、')}${ids.length > 6 ? S.andMore(ids.length) : ''}`;
 const share = (chars: number): string => {
   const p = (chars / LOCAL_LIMIT) * 100;
   return p < 0.1 ? '不到 0.1%' : ` ${p < 10 ? p.toFixed(1) : Math.round(p)}%`;
@@ -60,6 +64,15 @@ export function App() {
     try {
       await job();
     } catch (e) {
+      if (e instanceof RestoreHalfDoneError) {
+        toast({
+          title: S.restoreHalf,
+          description: S.restoreHalfBody(someNames(e.toolIds)),
+          tone: 'danger',
+          duration: 60_000,
+        });
+        return;
+      }
       const description = isQuotaError(e)
         ? S.noSpace
         : e instanceof BackupError
@@ -83,12 +96,11 @@ export function App() {
     if (!file) return;
     await run(S.restoreFailed, async () => {
       const b = await readBackup(file, TOOL_IDS);
-      const names = b.toolIds.slice(0, 6).map(nameOf).join('、');
       const when = new Date(b.savedAt);
       const ok = await confirm({
         title: S.restoreTitle,
         description: S.restoreBody(
-          b.toolIds.length > 6 ? `${names}${S.andMore(b.toolIds.length)}` : names,
+          someNames(b.toolIds),
           Number.isNaN(when.getTime()) ? '' : when.toLocaleString('zh-TW'),
         ),
         confirmLabel: S.restoreConfirm,

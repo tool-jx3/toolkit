@@ -6,8 +6,9 @@
  * Node 沒有 IndexedDB：換成假的圖片庫（同一個工具 id 的資料在不同的 createAssetStore 之間共用＝重新整理之前存的），
  * 寫入可以卡住（模擬很慢的儲存空間），讓整理在一批寫到一半時發生。
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { assetIdFor, createAssetStore, importAssetFiles } from '@/core/assets';
+import { keepThisTab } from '@/core/storage';
 
 const disk = vi.hoisted(() => ({
   dbs: new Map<string, Map<string, Blob>>(),
@@ -144,5 +145,52 @@ describe('core/assets：開頁的整理（gcStale）', () => {
     await writing;
     expect(sorted(removed)).toEqual(sorted([old, done]));
     expect(stored('t-gc')).toEqual([writingId]);
+  });
+});
+
+describe('同一個工具開在兩個分頁', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  /** 假的 Web Locks：held 是現在被占著的名字（每個分頁各一個） */
+  const locks = (held: string[]) =>
+    vi.stubGlobal('navigator', {
+      locks: {
+        request: (name: string) => {
+          held.push(name);
+          return new Promise(() => {});
+        },
+        query: async () => ({ held: held.map((name) => ({ name })) }),
+      },
+    });
+
+  it('別的分頁也開著：什麼都不清；只剩一個分頁時照常清', async () => {
+    const [old] = await previousSession('t-two', ['old']);
+    const held: string[] = [];
+    locks(held);
+    const assets = createAssetStore('t-two');
+    held.push(...held);
+    expect(await assets.gcStale([])).toEqual([]);
+    expect(await assets.gc([])).toEqual([]);
+    expect(stored('t-two')).toEqual([old]);
+    held.pop();
+    expect(await assets.gcStale([])).toEqual([old]);
+  });
+
+  it('等著看有沒有別的分頁時才寫進來的圖，gc 不刪', async () => {
+    locks([]);
+    const assets = createAssetStore('t-late');
+    const removing = assets.gc([]);
+    const { id } = await assets.add(blob('late'));
+    expect(await removing).toEqual([]);
+    expect(stored('t-late')).toEqual([id]);
+  });
+
+  it('改用這個分頁的內容：被別的分頁刪掉的圖存回去', async () => {
+    const assets = createAssetStore('t-keep');
+    const { id: gone } = await assets.add(blob('gone'));
+    const { id: here } = await assets.add(blob('here'));
+    disk.dbs.get('t-keep:assets')?.delete(gone);
+    keepThisTab('t-keep');
+    await until(() => stored('t-keep').length === 2);
+    expect(stored('t-keep')).toEqual(sorted([gone, here]));
   });
 });

@@ -547,6 +547,7 @@ test.describe('分享連結與錯誤畫面', () => {
   test('分享連結：複製、開啟後直接進編輯畫面（自訂）；損壞的連結照一般開頁', async ({
     page,
     context,
+    browser,
   }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const errors = await open(page);
@@ -555,14 +556,38 @@ test.describe('分享連結與錯誤畫面', () => {
     await page.getByRole('textbox', { name: '文字', exact: true }).fill('分享\n測試');
     await page.getByRole('button', { name: '複製分享連結' }).click();
     await expect(page.getByText('已複製分享連結')).toBeVisible();
-    const url = page.url();
+    const url = await page.evaluate(() => navigator.clipboard.readText());
     expect(url).toContain('#s=');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
-    /* 之後再改設定不會自動更新網址 */
+    /* 自己的網址不變：複製之後再改、重新整理，後來的修改都還在 */
+    expect(page.url()).not.toContain('#');
     await page.getByRole('textbox', { name: '文字', exact: true }).fill('改掉');
-    expect(page.url()).toBe(url);
-    const other = await context.newPage();
-    const errors2 = await open(other, url.slice(url.indexOf('#')));
+    await page.getByRole('textbox', { name: '文字', exact: true }).blur();
+    await expect(page.getByRole('status').filter({ hasText: '已自動儲存' })).toBeVisible();
+    await page.reload();
+    await page.getByRole('button', { name: '繼續編輯' }).click();
+    expect((await settings(page)).text).toBe('改掉');
+    /* 自己有正在做的素材時打開別人的連結：先問；留著自己的就不動 */
+    const hash = url.slice(url.indexOf('#'));
+    await page.goto(`about:blank`);
+    await page.goto(url);
+    const ask = page.getByRole('alertdialog');
+    await expect(ask).toContainText('換成分享連結裡的設定？');
+    expect(page.url()).not.toContain('#');
+    await ask.getByRole('button', { name: '留著我的' }).click();
+    expect((await settings(page)).text).toBe('改掉');
+    /* 換掉之後可以復原 */
+    await page.evaluate((h) => {
+      location.hash = h;
+    }, hash);
+    await ask.getByRole('button', { name: '換成連結裡的' }).click();
+    await expect.poll(async () => (await settings(page)).text).toBe('分享\n測試');
+    await page.getByRole('button', { name: '復原（Ctrl＋Z）' }).click();
+    await expect.poll(async () => (await settings(page)).text).toBe('改掉');
+    /* 另一個瀏覽器（沒有自己的素材）：直接打開 */
+    const fresh = await browser.newContext();
+    const other = await fresh.newPage();
+    const errors2 = await open(other, hash);
+    expect(other.url()).not.toContain('#');
     await expect(other.getByTestId('gallery')).toHaveCount(0);
     await expect(templateName(other)).toContainText('自訂');
     await expect(other.getByRole('textbox', { name: '文字', exact: true })).toHaveValue(
@@ -581,7 +606,7 @@ test.describe('分享連結與錯誤畫面', () => {
       format: true,
       gifMatte: true,
     });
-    await other.close();
+    await fresh.close();
     /* 損壞的連結 */
     const bad = await context.newPage();
     const errors3 = await open(bad, '#s=AAAAbroken');
@@ -590,11 +615,9 @@ test.describe('分享連結與錯誤畫面', () => {
     expect([...errors, ...errors2, ...errors3]).toEqual([]);
   });
 
-  test('錯誤畫面：繪製途中出錯時整頁換掉，「從頭來過」清掉網址的設定', async ({ page }) => {
+  test('錯誤畫面：繪製途中出錯時整頁換掉，「從頭來過」回到範本一覽', async ({ page }) => {
     await open(page);
     await choose(page, '成功');
-    await page.getByRole('button', { name: '複製分享連結' }).click();
-    expect(page.url()).toContain('#s=');
     await page.evaluate(() =>
       (window as unknown as { __cutin: { crash(m: string): void } }).__cutin.crash(
         '測試用的繪製錯誤',
@@ -605,7 +628,6 @@ test.describe('分享連結與錯誤畫面', () => {
     await expect(page.getByTestId('crash-screen')).toContainText('測試用的繪製錯誤');
     await page.getByRole('button', { name: '從頭來過' }).click();
     await expect(page.getByTestId('gallery')).toBeVisible();
-    expect(page.url()).not.toContain('#s=');
   });
 });
 

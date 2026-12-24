@@ -3,6 +3,7 @@
  * - ≥ 1024 px：左邊設定、右邊預覽（預覽固定在畫面上，內容太長時自己捲動）。
  * - < 1024 px：上下排列，預覽在上。
  * - 已包好 UiProvider（提示、通知、確認對話框）；傳入 shortcuts 會自動綁定，並可按「?」看說明。
+ * - 用到才載入的功能載不到（網站更新後的舊頁面）時請使用者重新整理（LoadFailureToast）。
  * - 頁首下面的提醒（SaveAlerts）：自動儲存失敗、別的分頁改過同一個工具的內容；平常不顯示。
  * - settingsResize（選填）：≥ 1024 px 時兩欄之間有分隔線，拖曳調整設定欄的寬度（按兩下回到預設、方向鍵 16 px、
  *   Shift 64 px、Home／End 到最窄／最寬），寬度記在這個瀏覽器。height-board 跟進原作 2026-10 更新時新增，不給時版面不變。
@@ -20,6 +21,7 @@ import { rememberTool } from '@/core/recent';
 import { getTool, type Inspiration } from '@/registry';
 import { Dialog, DialogClose } from './Dialog';
 import { InspirationFooter } from './InspirationFooter';
+import { LoadFailureToast } from './LoadFailureToast';
 import { ToolPictureFonts } from './PictureFonts';
 import { SaveAlerts } from './SaveAlerts';
 import { ShortcutHelp } from './ShortcutHelp';
@@ -290,6 +292,7 @@ export function ToolShell({
           }
         />
         <SaveAlerts toolId={toolId} />
+        <LoadFailureToast toolId={toolId} />
         {body !== undefined ? (
           <main className="mx-auto flex w-full max-w-[1600px] min-w-0 flex-1 flex-col gap-4 p-3 lg:p-4">
             {body}

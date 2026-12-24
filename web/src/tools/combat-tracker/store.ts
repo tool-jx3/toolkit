@@ -70,8 +70,11 @@ export function edit(recipe: (d: CombatData) => void): void {
 /** 一定算新的一步（緊接著的兩個動作不合併：例如加入參戰者、下一位） */
 export function step(recipe: (d: CombatData) => void): void {
   useCombat.beginGesture();
-  edit(recipe);
-  useCombat.endGesture();
+  try {
+    edit(recipe);
+  } finally {
+    useCombat.endGesture();
+  }
 }
 
 /** 另一個分頁改了存檔：讀進來（不列入復原、清掉這一邊的復原紀錄） */
