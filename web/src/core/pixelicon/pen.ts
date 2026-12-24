@@ -186,8 +186,7 @@ export function face(
 ): Pen {
   const [l, r] = [Math.floor(cx) - gap, Math.ceil(cx) + gap];
   p.d('ink', 0, l, y, l, y + 1, r, y, r, y + 1);
-  if (big)
-    p.d('ink', 0, l - 1, y, l - 1, y + 1, r + 1, y, r + 1, y + 1).d('cream', 0, l - 1, y, r, y);
+  if (big) for (const x of [l - 1, r]) p.k(kit.rect(x, y - 1, 2, 3)).d('cream', 0, x, y - 1);
   if (blush) p.d('pink', 1, l - 2, y + 2, l - 1, y + 2, r + 1, y + 2, r + 2, y + 2);
   const [a, b] = [Math.floor(cx), Math.ceil(cx)];
   if (mouth === 'w')

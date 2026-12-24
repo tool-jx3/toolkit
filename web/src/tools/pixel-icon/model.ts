@@ -1,4 +1,4 @@
-import { ICON_SETS, iconCells, iconName, iconSetOf, isIcon } from '@/core/pixelicon';
+import { ICON_SETS, iconCells, iconName, iconSetOf, isIcon } from '@/core/pixelicon/catalog';
 import { PALETTES, rampFrom } from '@/core/pixelicon/colors';
 import {
   type IconColors,

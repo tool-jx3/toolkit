@@ -1,4 +1,4 @@
-import type { IconSet } from '..';
+import type { IconSet } from '../catalog';
 import { box, ell, kit, MID, sym, within } from '../pen';
 
 const { rect, poly, limb, line, blob, or, sub, from } = kit;

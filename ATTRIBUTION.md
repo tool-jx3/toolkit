@@ -126,6 +126,7 @@
 [マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 與
 [Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 與
 [愛のむきだし](https://kodamasa.booth.pm/items/9429629) 與
+[Sugar Pixel（intobrand）](https://intobrand.design/icons/sugar-pixel) 與
 [Anirudh Pareek](https://letterfield.site) 與
 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters) 與
 [penguin-penpen-313](https://github.com/penguin-penpen-313) 與
@@ -435,6 +436,7 @@
 | `cute-frame` | 可愛相框 | [Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（可商用、不可重新散布；只參考題材與尺寸，圖案都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `crayon-art` | 蠟筆插圖 | [てまりまろ／聖誕倒數插圖](https://x.com/temariame14/status/2135503152338059441)（作者禁止使用、加工、轉載與 AI 學習；只參考蠟筆線與水彩的畫法，圖沒有收進本站，所有零件都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `hand-drawn` | 手繪素材組 | [愛のむきだし／花に音色](https://kodamasa.booth.pm/items/9429629)（不可當成素材再散布；只參考題材與種類，圖案、版面都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `pixel-icon` | 像素圖示 | [Sugar Pixel（intobrand）](https://intobrand.design/icons/sugar-pixel)（可以商用，但不可把整組圖示放進別的素材庫；只參考畫風，圖示都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `letter-desk` | 打字機寫信 | [Anirudh Pareek／Letterfield](https://letterfield.site)（未授權；只參考功能，背景、圖案、聲音、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 | `spot-color` | 限定色立繪 | [鮭まゆ／イラスト「Magic」](https://x.com/syakemayusan/status/2135703863407910946)（一張插圖，不是工具；沒有標示授權，圖沒有收進本站，也沒有照著描，程式、裝飾與內建的人都是本站自己做的） | —（新收錄，沒有舊版） |
 | `pose-doll` | 人物姿勢參考 | [ギア／ポージングデータベース](https://x.com/giaaibusi/status/2135676901196972492)（未授權；只參考功能，人偶、姿勢、道具與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
@@ -676,6 +678,8 @@
 `mineral-garden`（礦石培育，2026-12-23，使用者貼了一則貼文）：玩法參考 Hami 的 [宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（[介紹的貼文](https://x.com/hami_photo/status/2135586210823426406)；沒有寫授權條款）：選種子、每天給一種養分、長出立體的礦物、轉動、換光線、紫外線的螢光、圖鑑。只看過貼文、影片與網頁上看得到的文字，沒有讀它的程式；晶體的形狀與畫法、場景的模型、配方、66 種礦石的外觀與說明、介面都是本站自己做的，沒有收進任何檔案。礦物的成分、晶系、硬度是一般的常識資料。
 
 `hand-drawn`（手繪素材組，2026-12-23，使用者貼了素材的網址說「可以仿作這些素材嗎」）：題材與種類參考 [愛のむきだし 的「花に音色」](https://kodamasa.booth.pm/items/9429629) 與[同一家商店](https://kodamasa.booth.pm/)的其他作品（花、樂器、唱片、入場券、數字棋、房間樣板，與水彩、色鉛筆的筆觸）。免費素材的條款禁止二次散布、當成自己的作品與給 AI 學習，試用版也寫明不能當素材使用，所以原作的圖、文字、版面都沒有收進本站，也沒有照著描；圖案是一筆一筆寫成座標、由程式上色的，版面是另外排的。
+
+`pixel-icon`（像素圖示，2026-12-24，使用者貼了一則介紹的貼文）：畫風參考 [intobrand 的 Sugar Pixel](https://intobrand.design/icons/sugar-pixel)（100 個 28 × 28 的像素圖示，加上教 AI 畫同一種風格的說明檔）。它的[授權](https://intobrand.design/license)可以免費商用、不用標註，但不可以把圖示組或其中一大部分放進別的素材包、圖庫再散布，所以原作的圖示、說明檔都沒有收進本站，也沒有照著描。390 個圖示是本站用程式一個一個畫的，參考的只有「28 格、一格寬的深色外框、每種顏色三階明暗加一點高光」這個一般的畫法；配色、給 AI 的提示詞也是本站自己寫的。
 
 `terrain-block`（立體地形沙盤，2026-12-23，使用者貼了一則 X 貼文）：功能參考 Piers Cowburn 的 [Topography](https://typo.toys/topography)（未授權）。地形的算法、切層、著色、樹與房子和地標的模型、配色、範本、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 

@@ -340,6 +340,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '蠟筆 色鉛筆 粉彩 水彩 手繪 手帳 貼紙 插畫 插圖 繪本 可愛 小動物 熊 貓 兔 企鵝 角色 吉祥物 塗鴉 畫圖 繪圖 筆刷 聖誕 倒數 生日 卡片 透明 クレヨン 水彩 ゆるい イラスト ブラシ crayon watercolor doodle drawing sticker',
   'hand-drawn':
     '手繪 水彩 色鉛筆 炭筆 墨線 插圖 花 花束 花圈 花圈框 樂器 音樂 唱片 票券 入場券 郵票 數字棋 駒 立繪框 房間 素材 透明 png 霓虹 剪影 筆刷 手描き 水彩 花 素材 ルーム watercolor sketch flower bouquet doodle',
+  'pixel-icon':
+    '像素 點陣 圖示 圖標 icon 小圖 素材 可愛 甜點 食物 動物 道具 裝備 藥水 武器 物品欄 背包 圖鑑 狀態 骰子 怪物 節日 像素畫 編輯器 畫像素 改格子 調色 花紋 貼紙 svg png 免費 ドット絵 アイコン pixel art icons sprite item inventory 도트 아이콘',
   'letter-desk':
     '寫信 書信 信件 信紙 信封 封蠟 火漆 打字機 打字聲 白噪音 環境音 聖誕 卡片 邀請函 遺書 密令 委託 線索 letterfield typewriter letter mail envelope 手紙 封筒',
   'mineral-garden':

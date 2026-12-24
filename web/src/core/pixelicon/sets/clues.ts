@@ -1,4 +1,4 @@
-import type { IconSet } from '..';
+import type { IconSet } from '../catalog';
 import { box, ell, kit, MID, sym } from '../pen';
 
 const { rect, poly, limb, line, blob, or, sub, from, chain } = kit;
@@ -96,30 +96,19 @@ export const CLUES: IconSet = {
   footprint: [
     '腳印',
     (p) => {
-      const foot = (x: number, y: number) => {
-        p.f(
-          blob(
-            x,
-            y - 5,
-            x + 3,
-            y - 3,
-            x + 2.6,
-            y + 1,
-            x + 1.6,
-            y + 3,
-            x - 2,
-            y + 3,
-            x - 2.4,
-            y - 3,
-          ),
-          'brown',
-          3,
-        ).f(blob(x - 1.6, y + 5, x + 2, y + 5, x + 1.6, y + 8, x - 1.4, y + 8), 'brown', 3);
-      };
-      foot(8, 15);
-      foot(19, 8);
+      for (const [x, y] of [
+        [7.5, 15],
+        [19.5, 7],
+      ] as const) {
+        p.o(ell(x, y, 3.6, 4.6), 'brown', { g: 0, s: 1 }).o(ell(x, y + 8, 2.4, 2.2), 'brown', {
+          g: 0,
+          s: 1,
+        });
+        p.on(or(rect(x - 2, y - 1, 5, 1), rect(x - 2, y + 1, 5, 1)), 'brown', 3);
+      }
     },
   ],
+
   blood: [
     '血跡',
     (p) => {

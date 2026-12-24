@@ -1,5 +1,5 @@
 /** 一格一格的顏色變成圖（每種顏色一條路徑，所以存 SVG 是真的向量）、會動的、排成一張 */
-import { iconCells } from '@/core/pixelicon';
+import { iconCells } from '@/core/pixelicon/catalog';
 import { mixHex, rampFrom } from '@/core/pixelicon/colors';
 import { cellRects, toAbgr } from '@/core/pixelicon/raster';
 import type { Picture, Shape } from '@/core/vector';
@@ -111,7 +111,7 @@ export function sheetPicture(d: IconDoc): Picture {
   const edge = 5;
   const card = d.layout === 'cards';
   const cellW = card ? side + 8 : side + 4;
-  const cellH = card ? side + 21 : side + 4;
+  const cellH = card ? side + 24 : side + 4;
   const stepX = cellW + d.gap;
   const stepY = cellH + d.gap;
   const g = grid(
@@ -138,12 +138,12 @@ export function sheetPicture(d: IconDoc): Picture {
       );
       const no = String(i + 1).padStart(3, '0');
       letters(g, no, toAbgr(dark), x + 4, y + 4);
-      blit(g, icons[i]!, x + 4, y + 7);
-      for (let k = 3; k < cellW - 3; k += 2) put(g, x + k, y + side + 8, toAbgr(light));
+      blit(g, icons[i]!, x + 4, y + 10);
+      for (let k = 3; k < cellW - 3; k += 2) put(g, x + k, y + side + 11, toAbgr(light));
       const label = s.name.trim() || nameOf(d, s.icon);
       const room = (cellW - 6) * dot;
       labels.push(
-        text(label, (x + cellW / 2) * dot, (y + side + 14.4) * dot, fitSize(label, 7 * dot, room), {
+        text(label, (x + cellW / 2) * dot, (y + side + 17.4) * dot, fitSize(label, 7 * dot, room), {
           fill: colors.ink,
           weight: 700,
           anchor: 'middle',

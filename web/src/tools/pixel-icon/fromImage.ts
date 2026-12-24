@@ -1,7 +1,7 @@
 /** 自己的圖 → 28 × 28 的圖示：去掉底色、縮小、每格換成最接近的顏色 */
 import { colorKeyMask, estimateBackground } from '@/core/image/colorkey';
 import { bounds, type PixelSource, shrink } from '@/core/pixel/shrink';
-import { ICON_SIZE as N } from '@/core/pixelicon';
+import { ICON_SIZE as N } from '@/core/pixelicon/catalog';
 import type { IconColors } from '@/core/pixelicon/ramps';
 import { codeColors } from '@/core/pixelicon/raster';
 import { outlined } from './draw';

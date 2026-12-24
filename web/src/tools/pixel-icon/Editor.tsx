@@ -14,7 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { type PointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { ICON_SIZE as N } from '@/core/pixelicon';
+import { ICON_SIZE as N } from '@/core/pixelicon/catalog';
 import { code, INK, RAMP_LABEL, RAMPS, type Step } from '@/core/pixelicon/ramps';
 import { cellRects, codeColors } from '@/core/pixelicon/raster';
 import { Button, cn, Field, IconButton, Segmented, Toggle, useToast } from '@/ui';
@@ -129,133 +129,139 @@ export function Editor({ pencil, onPencil }: { pencil: Pencil; onPencil: (p: Pen
   );
   const eyedrop = pencil.brush === 'rubber' ? null : pencil.color;
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="checker mx-auto w-full max-w-[min(100%,70vh)] overflow-hidden rounded-md border border-border">
-        {/* biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: 可以用鍵盤畫的畫布，按鍵自己處理 */}
-        <canvas
-          ref={canvas}
-          width={SIDE}
-          height={SIDE}
-          role="application"
-          aria-label="改格子的畫布：方向鍵移動、空白鍵畫"
-          tabIndex={0}
-          data-testid="icon-editor"
-          className="focus-visible:focus-ring block aspect-square w-full cursor-crosshair touch-none"
-          onPointerDown={(e) => {
-            if (e.button) return;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            setCursor(null);
-            const p = at(e);
-            tool.gesture.begin();
-            last.current = p;
-            if (!touch(p, p)) done();
-          }}
-          onPointerMove={(e) => {
-            if (!last.current) return;
-            const p = at(e);
-            if (p[0] === last.current[0] && p[1] === last.current[1]) return;
-            touch(p, last.current);
-            last.current = p;
-          }}
-          onPointerUp={done}
-          onPointerCancel={done}
-          onBlur={() => setCursor(null)}
-          onKeyDown={(e) => {
-            const now = cursor ?? ([13, 13] as const);
-            const step: Record<string, Cell> = {
-              ArrowLeft: [-1, 0],
-              ArrowRight: [1, 0],
-              ArrowUp: [0, -1],
-              ArrowDown: [0, 1],
-            };
-            const go = step[e.key];
-            if (go) {
-              e.preventDefault();
-              const next = [
-                Math.max(0, Math.min(N - 1, now[0] + go[0])),
-                Math.max(0, Math.min(N - 1, now[1] + go[1])),
-              ] as const;
-              setCursor(cursor ? next : now);
-            } else if (e.key === ' ' || e.key === 'Enter') {
-              e.preventDefault();
-              setCursor(now);
-              touch(now, now);
-            }
-          }}
-        />
-      </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <Segmented<Brush>
-          aria-label="工具"
-          value={pencil.brush}
-          onValueChange={(brush) => set({ brush })}
-          options={BRUSHES.map((value) => ({
-            value,
-            label: BRUSH_LABEL[value],
-            icon: ICONS[value],
-          }))}
-        />
-        <Segmented<string>
-          aria-label="筆的粗細"
-          value={String(pencil.size)}
-          onValueChange={(v) => set({ size: Number(v) as Pencil['size'] })}
-          options={['1', '2', '3'].map((value) => ({ value, label: `${value} 格` }))}
-        />
-      </div>
-      <div className="flex min-w-0 flex-col gap-1">
-        {/* biome-ignore lint/a11y/useSemanticElements: 一組顏色按鈕，不是表單分組 */}
-        <div role="group" aria-label="顏色" className="flex min-w-0 items-stretch gap-1.5">
-          <Swatch
-            label="外框"
-            color={table[INK]!}
-            on={eyedrop === INK}
-            onPick={() => set({ color: INK, brush: pencil.brush === 'fill' ? 'fill' : 'pen' })}
-            className="w-6 shrink-0 sm:w-8"
+    <div className="@container min-w-0">
+      <div className="flex min-w-0 flex-col gap-3 @2xl:flex-row @2xl:items-start">
+        <div className="checker mx-auto w-full max-w-[min(100%,68vh)] overflow-hidden rounded-md border border-border @2xl:mx-0 @2xl:min-w-0 @2xl:flex-1">
+          {/* biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: 可以用鍵盤畫的畫布，按鍵自己處理 */}
+          <canvas
+            ref={canvas}
+            width={SIDE}
+            height={SIDE}
+            role="application"
+            aria-label="改格子的畫布：方向鍵移動、空白鍵畫"
+            tabIndex={0}
+            data-testid="icon-editor"
+            className="focus-visible:focus-ring block aspect-square w-full cursor-crosshair touch-none"
+            onPointerDown={(e) => {
+              if (e.button) return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              setCursor(null);
+              const p = at(e);
+              tool.gesture.begin();
+              last.current = p;
+              if (!touch(p, p)) done();
+            }}
+            onPointerMove={(e) => {
+              if (!last.current) return;
+              const p = at(e);
+              if (p[0] === last.current[0] && p[1] === last.current[1]) return;
+              touch(p, last.current);
+              last.current = p;
+            }}
+            onPointerUp={done}
+            onPointerCancel={done}
+            onBlur={() => setCursor(null)}
+            onKeyDown={(e) => {
+              const now = cursor ?? ([13, 13] as const);
+              const step: Record<string, Cell> = {
+                ArrowLeft: [-1, 0],
+                ArrowRight: [1, 0],
+                ArrowUp: [0, -1],
+                ArrowDown: [0, 1],
+              };
+              const go = step[e.key];
+              if (go) {
+                e.preventDefault();
+                const next = [
+                  Math.max(0, Math.min(N - 1, now[0] + go[0])),
+                  Math.max(0, Math.min(N - 1, now[1] + go[1])),
+                ] as const;
+                setCursor(cursor ? next : now);
+              } else if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                setCursor(now);
+                touch(now, now);
+              }
+            }}
           />
-          <div className="grid min-w-0 flex-1 grid-cols-12 gap-0.5 sm:gap-1">
-            {([0, 1, 2, 3] as Step[]).flatMap((step) =>
-              RAMPS.map((r) => {
-                const c = code(r, step);
-                return (
-                  <Swatch
-                    key={c}
-                    label={`${RAMP_LABEL[r]}（${STEP_LABEL[step]}）`}
-                    color={table[c]!}
-                    on={eyedrop === c}
-                    onPick={() =>
-                      set({ color: c, brush: pencil.brush === 'fill' ? 'fill' : 'pen' })
-                    }
-                    className="aspect-square"
-                  />
-                );
-              }),
-            )}
+        </div>
+        <div className="flex min-w-0 flex-col gap-3 @2xl:w-80 @2xl:shrink-0">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Segmented<Brush>
+              aria-label="工具"
+              value={pencil.brush}
+              onValueChange={(brush) => set({ brush })}
+              options={BRUSHES.map((value) => ({
+                value,
+                label: BRUSH_LABEL[value],
+                icon: ICONS[value],
+              }))}
+            />
+            <Segmented<string>
+              aria-label="筆的粗細"
+              value={String(pencil.size)}
+              onValueChange={(v) => set({ size: Number(v) as Pencil['size'] })}
+              options={['1', '2', '3'].map((value) => ({ value, label: `${value} 格` }))}
+            />
+          </div>
+          {/* biome-ignore lint/a11y/useSemanticElements: 一組顏色按鈕，不是表單分組 */}
+          <div role="group" aria-label="顏色" className="flex min-w-0 items-stretch gap-1.5">
+            <Swatch
+              label="外框"
+              color={table[INK]!}
+              on={eyedrop === INK}
+              onPick={() => set({ color: INK, brush: pencil.brush === 'fill' ? 'fill' : 'pen' })}
+              className="w-6 shrink-0"
+            />
+            <div className="grid min-w-0 flex-1 grid-cols-12 gap-0.5">
+              {([0, 1, 2, 3] as Step[]).flatMap((step) =>
+                RAMPS.map((r) => {
+                  const c = code(r, step);
+                  return (
+                    <Swatch
+                      key={c}
+                      label={`${RAMP_LABEL[r]}（${STEP_LABEL[step]}）`}
+                      color={table[c]!}
+                      on={eyedrop === c}
+                      onPick={() =>
+                        set({ color: c, brush: pencil.brush === 'fill' ? 'fill' : 'pen' })
+                      }
+                      className="aspect-square"
+                    />
+                  );
+                }),
+              )}
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Button icon={<Sun />} onClick={() => edit(shaded)} data-testid="icon-shade">
+              自動加明暗
+            </Button>
+            <Button
+              icon={<SquareDashed />}
+              onClick={() => edit(outlined)}
+              data-testid="icon-outline"
+            >
+              自動加外框
+            </Button>
+            <span className="flex items-center gap-1">
+              {whole('往左一格', <ArrowLeft />, (c) => move(c, -1, 0))}
+              {whole('往上一格', <ArrowUp />, (c) => move(c, 0, -1))}
+              {whole('往下一格', <ArrowDown />, (c) => move(c, 0, 1))}
+              {whole('往右一格', <ArrowRight />, (c) => move(c, 1, 0))}
+              {whole('左右翻面', <FlipHorizontal2 />, mirrored)}
+              {whole('全部擦掉', <Trash2 />, () => new Uint8Array(N * N))}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
+            <Field label="左右一起畫" layout="inline">
+              <Toggle checked={pencil.mirror} onCheckedChange={(mirror) => set({ mirror })} />
+            </Field>
+            <Field label="格線" layout="inline">
+              <Toggle checked={grid} onCheckedChange={setGrid} />
+            </Field>
           </div>
         </div>
-      </div>
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <Button icon={<Sun />} onClick={() => edit(shaded)} data-testid="icon-shade">
-          自動加明暗
-        </Button>
-        <Button icon={<SquareDashed />} onClick={() => edit(outlined)} data-testid="icon-outline">
-          自動加外框
-        </Button>
-        <span className="flex items-center gap-1">
-          {whole('往左一格', <ArrowLeft />, (c) => move(c, -1, 0))}
-          {whole('往上一格', <ArrowUp />, (c) => move(c, 0, -1))}
-          {whole('往下一格', <ArrowDown />, (c) => move(c, 0, 1))}
-          {whole('往右一格', <ArrowRight />, (c) => move(c, 1, 0))}
-          {whole('左右翻面', <FlipHorizontal2 />, mirrored)}
-          {whole('全部擦掉', <Trash2 />, () => new Uint8Array(N * N))}
-        </span>
-      </div>
-      <div className="flex flex-wrap gap-x-6 gap-y-2">
-        <Field label="左右一起畫" layout="inline">
-          <Toggle checked={pencil.mirror} onCheckedChange={(mirror) => set({ mirror })} />
-        </Field>
-        <Field label="格線" layout="inline">
-          <Toggle checked={grid} onCheckedChange={setGrid} />
-        </Field>
       </div>
     </div>
   );

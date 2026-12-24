@@ -2,7 +2,7 @@
 import { Dices, Plus, RotateCcw, Shuffle, Trash2 } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { getImageData, resizeImage } from '@/core/image';
-import { ICON_IDS, ICON_SETS, ICON_SIZE, iconName, iconSetOf } from '@/core/pixelicon';
+import { ICON_IDS, ICON_SETS, ICON_SIZE, iconName, iconSetOf } from '@/core/pixelicon/catalog';
 import { PALETTES } from '@/core/pixelicon/colors';
 import { RAMP_LABEL, RAMPS, type Ramp } from '@/core/pixelicon/ramps';
 import { cellsToText, codeColors, textToCells } from '@/core/pixelicon/raster';
@@ -61,12 +61,10 @@ const FOUND_MAX = 90;
 function Picker({
   values,
   onToggle,
-  dim,
   label,
 }: {
   values: readonly string[];
   onToggle: (id: string) => void;
-  dim?: boolean;
   label: string;
 }) {
   const [query, setQuery] = useState('');
@@ -132,7 +130,7 @@ function Picker({
           draw={draw}
           size={THUMB}
           minItemWidth={68}
-          dim={dim ?? false}
+          dim={false}
         />
       ) : null}
       {q && !found.length ? (
@@ -148,7 +146,7 @@ function Picker({
           draw={draw}
           size={THUMB}
           minItemWidth={68}
-          dim={dim ?? false}
+          dim={false}
         />
       )}
       {found.length > FOUND_MAX ? (
@@ -635,7 +633,6 @@ export function SheetTab() {
         <Picker
           label="放進這一張"
           values={values}
-          dim
           onToggle={(id) => {
             setSelected(id);
             tool.edit((d) => toggleSheet(d, id));

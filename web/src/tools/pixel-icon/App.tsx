@@ -1,6 +1,6 @@
 /** 像素圖示：390 個可愛的像素圖示，可以換色、改格子、自己畫、排成一張。規格：docs/refactor/specs/pixel-icon.md */
 import { useDeferredValue, useMemo, useState } from 'react';
-import { ICON_IDS, ICON_SETS } from '@/core/pixelicon';
+import { ICON_IDS, ICON_SETS } from '@/core/pixelicon/catalog';
 import { INK } from '@/core/pixelicon/ramps';
 import { Field, Select } from '@/ui';
 import { PictureToolShell } from '@/ui/PictureToolShell';

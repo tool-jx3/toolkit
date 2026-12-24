@@ -1,5 +1,5 @@
 /** 給 AI 看的說明：這一套圖示的畫法、每個字是什麼顏色、照抄格式的範例 */
-import { ICON_SIZE as N } from '@/core/pixelicon';
+import { ICON_SIZE as N } from '@/core/pixelicon/catalog';
 import { CHARS, type IconColors, RAMP_LABEL, RAMPS } from '@/core/pixelicon/ramps';
 import { cellsToText } from '@/core/pixelicon/raster';
 

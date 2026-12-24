@@ -1,5 +1,5 @@
 /** 一個圖示加上外圍白邊、影子、底板、角標，再照動作搬動；算出來還是一格一格的顏色 */
-import { ICON_SIZE as N } from '@/core/pixelicon';
+import { ICON_SIZE as N } from '@/core/pixelicon/catalog';
 import { rampFrom } from '@/core/pixelicon/colors';
 import {
   code,
@@ -141,7 +141,7 @@ const ROOM: Record<Anim, number> = {
   float: 2,
   bounce: 4,
   sway: 3,
-  beat: 2,
+  beat: 1,
   spin: 0,
   shake: 2,
   shine: 1,
@@ -162,7 +162,8 @@ function source(anim: Anim, t: number, x: number, y: number): readonly [number, 
   }
   if (anim === 'sway') return [x - Math.round((wave * 3 * (N - 1 - y)) / (N - 1)), y];
   if (anim === 'beat') {
-    const k = 1 + 0.13 * Math.max(0, Math.sin(t * Math.PI * 4)) * (t < 0.5 ? 1 : 0.5);
+    /* 噗、噗、停：放大兩格 */
+    const k = (t > 0.05 && t < 0.24) || (t > 0.4 && t < 0.56) ? (N + 2) / N : 1;
     return [Math.round(C + (x - C) / k), Math.round(C + (y - C) / k)];
   }
   if (anim === 'spin') {
@@ -253,6 +254,9 @@ export function compose(
           shape[y * s + x] = 1;
       }
   }
+  /* 有底板時影子只落在底板上 */
+  const plate = l.plate === 'none' ? null : g.px.slice();
+  const room = (x: number, y: number) => !plate || !!plate[y * s + x];
   if (l.shadow === 'floor') {
     const c = withAlpha(toAbgr(l.shadowColor), 0.32);
     let half = 0;
@@ -270,7 +274,7 @@ export function compose(
   } else if (l.shadow !== 'none') {
     const c = withAlpha(toAbgr(l.shadowColor), l.shadow === 'soft' ? 0.32 : 1);
     for (let y = 2; y < s; y++)
-      for (let x = 2; x < s; x++) if (shape[(y - 2) * s + x - 2]) put(g, x, y, c);
+      for (let x = 2; x < s; x++) if (shape[(y - 2) * s + x - 2] && room(x, y)) put(g, x, y, c);
   }
   const table = codeColors(colors).map((h) => (h ? toAbgr(h) : EMPTY));
   const ring = toAbgr(l.ringColor);

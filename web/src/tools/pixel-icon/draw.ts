@@ -1,5 +1,5 @@
 /** 改格子：畫、填滿、搬、翻、自動加外框與明暗 */
-import { ICON_SIZE as N } from '@/core/pixelicon';
+import { ICON_SIZE as N } from '@/core/pixelicon/catalog';
 import { kit, shade } from '@/core/pixelicon/pen';
 import { EMPTY, INK, rampOf } from '@/core/pixelicon/ramps';
 

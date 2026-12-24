@@ -1,4 +1,4 @@
-import type { IconSet } from '..';
+import type { IconSet } from '../catalog';
 import { box, ell, erode, kit, MID, sym, within } from '../pen';
 
 const { rect, poly, limb, line, blob, or, sub, from, chain } = kit;
@@ -43,8 +43,12 @@ export const FOOD: IconSet = {
     '草莓蛋糕',
     (p) => {
       p.o(poly(3, 13, 18, 7, 25, 11, 25, 23, 3, 23), 'cream', { g: 0, s: 1 });
-      p.f(rect(3, 15, 23, 3), 'yellow', 1).f(rect(3, 19, 23, 3), 'yellow', 1);
-      p.f(rect(3, 17, 23, 1), 'yellow', 2).f(rect(3, 21, 23, 1), 'yellow', 2);
+      p.on(rect(4, 15, 22, 3), 'yellow', 1).on(rect(4, 19, 22, 3), 'yellow', 1);
+      p.on(rect(4, 17, 22, 1), 'yellow', 2)
+        .on(rect(4, 21, 22, 1), 'yellow', 2)
+        .on(rect(25, 15, 1, 7), 'yellow', 2)
+        .on(rect(25, 18, 1, 1), 'cream', 2)
+        .k(rect(3, 14, 1, 9));
       p.d('red', 1, 6, 18, 7, 18, 12, 18, 13, 18, 18, 18, 19, 18, 23, 18);
       p.k(rect(3, 13, 22, 1)).f(rect(4, 13, 21, 1), 'cream', 2);
       p.o(ell(9, 9, 3), 'cream', { s: 1, g: 0 });

@@ -1,4 +1,4 @@
-import type { IconSet } from '..';
+import type { IconSet } from '../catalog';
 import { box, ell, face, kit, MID, sym, within } from '../pen';
 import type { Ramp } from '../ramps';
 import { starShape } from './status';
