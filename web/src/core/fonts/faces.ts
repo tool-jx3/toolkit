@@ -51,6 +51,8 @@ export const hasSwaps = (): boolean => faces.size > 0;
 
 const asked = new Map<string, Set<string>>();
 const loading = new Set<Promise<unknown>>();
+/** 有沒有哪一批沒載成 */
+let failed = false;
 export function needFace(face: PictureFace, weight: number, text: string): void {
   const key = `${weight} ${face.css}`;
   let had = asked.get(key);
@@ -63,13 +65,26 @@ export function needFace(face: PictureFace, weight: number, text: string): void 
   for (const c of chars) had.add(c);
   const work = face
     .load(weight, chars.join(''))
-    .catch(() => {})
+    .catch(() => false)
+    .then((ok) => {
+      if (ok === false) failed = true;
+    })
     .finally(() => {
       loading.delete(work);
       /* 同時好幾批字：最後一批好了再重畫一次 */
       if (!loading.size) changed();
     });
   loading.add(work);
+}
+/** 恢復連線：有沒載成的就全部重新要一次（`core/fonts` 呼叫） */
+export function retryFaces(): void {
+  if (!failed) return;
+  failed = false;
+  asked.clear();
+  changed();
+  for (const [key, face] of faces)
+    for (const [weight, chars] of wanted.get(key) ?? [])
+      needFace(face, face.weight(weight), [...chars].join(''));
 }
 export const facesLoaded = (): Promise<unknown> => Promise.all(loading);
 
