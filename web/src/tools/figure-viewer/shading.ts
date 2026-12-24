@@ -108,6 +108,8 @@ interface Note {
   /** 還沒加著色之前的 */
   before?: Material['onBeforeCompile'];
   key?: () => string;
+  /** three 原本的打光算式 */
+  physical?: string;
 }
 /* 不放 userData：存 GLB 時會被一起寫出去 */
 const notes = new WeakMap<Material, Note>();
@@ -122,8 +124,9 @@ const noteOf = (m: Material): Note => {
 export const surfaceIn = (m: Material): Surface | undefined => notes.get(m)?.surface;
 
 /** 幫材質加上這幾種著色（可以疊；之前加過的留著） */
-export function addTricks(m: Material, add: Tricks, physical: string): void {
+export function addTricks(m: Material, add: Tricks, physical = ''): void {
   const note = noteOf(m);
+  if (physical) note.physical = physical;
   const now: Tricks = { ...note.tricks, ...add };
   note.tricks = now;
   note.before ??= m.onBeforeCompile;
@@ -174,7 +177,7 @@ export function addTricks(m: Material, add: Tricks, physical: string): void {
         s.fragmentShader,
         '#include <lights_physical_pars_fragment>',
         swap(
-          swap(physical, DOT_LINE, SOFT),
+          swap(note.physical ?? '', DOT_LINE, SOFT),
           DIFFUSE_LINE,
           'reflectedLight.directDiffuse += softEdge * directLight.color * BRDF_Lambert( material.diffuseContribution ) * ( 1.0 - F );',
         ),
@@ -183,6 +186,14 @@ export function addTricks(m: Material, add: Tricks, physical: string): void {
   m.customProgramCacheKey = () =>
     `${key.call(m)}|${now.dual ? 'd' : ''}${now.soft ? 's' : ''}${now.sway ? 'w' : ''}`;
   m.needsUpdate = true;
+}
+
+/** 不晃了：把晃動的貼圖拿掉 */
+export function dropSway(m: Material): void {
+  const t = notes.get(m)?.tricks;
+  if (!t?.sway) return;
+  delete t.sway;
+  addTricks(m, {});
 }
 
 /* ---------- DAZ 的材質 ---------- */

@@ -166,9 +166,13 @@ export function applyPose(rig: Rig, pose: Pose): void {
     }
     facing.set(n, up.clone().multiply(n.quaternion));
   }
+  placeHips(rig, pose.hips);
+}
+/** 整個人移到骨盆在這裡（世界座標） */
+export function placeHips({ body }: Rig, at: Vector3): void {
   const root = body.human.get('hips')!;
   root.parent?.updateMatrixWorld(true);
-  root.position.copy(root.parent ? root.parent.worldToLocal(v.copy(pose.hips)) : pose.hips);
+  root.position.copy(root.parent ? root.parent.worldToLocal(v.copy(at)) : at);
   body.scene.updateMatrixWorld(true);
 }
 /** 反過來：現在擺成什麼樣子 */

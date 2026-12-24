@@ -1,5 +1,6 @@
 /** 站在畫面上的人（或東西）：不管是從 DAZ、VRM、GLB 還是 FBX 來的，都用同一套方法擺（規格 3.5） */
 import type { AnimationClip, Mesh, Object3D } from 'three';
+import type { DazPose } from './daz/pack';
 
 export type Shelf = 'figure' | 'hair' | 'wear' | 'prop';
 export interface Part {
@@ -35,7 +36,8 @@ export interface Body {
   clips: AnimationClip[];
   /** 體型、表情的滑桿 */
   dials: Dial[];
-  dial(id: string): number;
+  /** 檔案裡原本的值 */
+  first(id: string): number;
   setDial(id: string, value: number): void;
   /** 全部的節點回到原本的站姿 */
   toRest(): void;
@@ -43,5 +45,7 @@ export interface Body {
   settle(dt: number): void;
   /** 頭髮從頭開始晃 */
   still?(): void;
+  /** DAZ 的姿勢檔；回傳動到幾根骨頭 */
+  applyDazPose?(pose: DazPose): number;
   dispose(): void;
 }

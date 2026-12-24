@@ -120,6 +120,8 @@ export class DazBody implements Body {
   readonly parts: Part[] = [];
   readonly clips = [];
   dials: Dial[] = [];
+  /** 同一個檔裡沒有放上來的人 */
+  readonly left: string[] = [];
   /** 衣服往外放鬆幾公分 */
   loose = 0;
   /** 形狀改了：外面要重新量身高、頭髮重新綁 */
@@ -156,7 +158,12 @@ export class DazBody implements Body {
       for (const [k, i] of found.twist) this.twist.set(k, this.joints.get(main.nodes[i]!.id)!.bone);
       this.addPiece(main);
     }
-    for (const p of loaded.pieces) if (p !== main) this.addPiece(p);
+    for (const p of loaded.pieces) {
+      if (p === main) continue;
+      /* 一次看一個人：第二個人的骨頭名字一樣，會疊在一起 */
+      if (main && p.shelf === 'figure' && p.skin && !p.follows) this.left.push(p.label);
+      else this.addPiece(p);
+    }
   }
   get isFigure(): boolean {
     return this.joints.size > 0;
@@ -475,6 +482,8 @@ export class DazBody implements Body {
   }
   private readonly scanned = new WeakSet<Skinned>();
   private listDials(s: Skinned): void {
+    const from = new Map(s.piece.dials);
+    for (const [id, x] of s.shapes) this.start.set(id, from.get(id) ?? x.morph.value);
     this.dials = [...s.shapes.values()]
       .map((x) => x.morph)
       .filter(
@@ -492,10 +501,12 @@ export class DazBody implements Body {
         max: Math.min(2, Math.max(m.max, m.min + 0.01)),
       }));
   }
-  dial(id: string): number {
-    return this.graph.value(keyFor(id, 'value'));
+  private readonly start = new Map<string, number>();
+  first(id: string): number {
+    return this.start.get(id) ?? 0;
   }
   setDial(id: string, value: number): void {
+    if (this.graph.raw(keyFor(id, 'value')) === value) return;
     this.graph.set(keyFor(id, 'value'), value);
     this.soon();
   }
