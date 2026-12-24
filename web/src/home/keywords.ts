@@ -388,4 +388,16 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '房間 室內 3D 立體 模型 娃娃屋 dollhouse diorama isometric 等角 切面 家具 裝潢 場景 地圖 battlemap 酒館 地牢 教室 書房 ジオラマ ミニチュア 部屋 room',
   'voxel-walker':
     '像素 小人 角色 走路 動畫 sprite 精靈圖 行走圖 走路圖 rpg maker 方塊 voxel 體素 棋子 token 八方向 轉身 ドット絵 歩行グラフィック walk cycle',
+  gamebook:
+    '選擇 分支 冒險 互動小說 互動故事 結局 多重結局 單人 solo 自己玩 選項 AVG CYOA choose your own adventure gamebook ゲームブック twine ink 문자 게임북 死路 流程圖 段落',
+  'any-dice':
+    '骰子 擲骰 丟骰 骰娘 bcdice ダイス ダイスボット coc 克蘇魯 dx3 雙重十字 忍神 シノビガミ インセイン sw2.5 劍世界 emoklore 指令 判定 成功率 機率 表格 隨機表 dice roller roll 주사위',
+  'pixel-planet':
+    '行星 星球 恆星 太陽 月球 黑洞 星系 銀河 小行星 氣態巨行星 熔岩 宇宙 太空 科幻 像素 點陣 自轉 動圖 sprite ドット絵 惑星 planet star galaxy black hole asteroid 스프라이트 행성',
+  'memory-reel':
+    '跑馬燈 走馬燈 走馬灯 回憶 瀕死 死亡 退場 角色死亡 追悼 紀念 影片 幻燈片 相片 照片 彈幕 底片 膠卷 配樂 mp4 slideshow flashback memorial 회상 주마등',
+  'chara-qa':
+    '問答 訪談 角色 題目 十問 百問 自介 自我介紹 設定 深掘 角色設定 創作 oc 調查員 pc pl 一問一答 質問 バトン q&a interview 문답 백문백답',
+  photofit:
+    '畫像 肖像 嫌犯 目擊 證人 證詞 警察 通緝 素描 鉛筆 臉 五官 拼臉 犯人 失蹤 模擬畫 モンタージュ 似顔絵 facial composite identikit sketch 몽타주',
 };

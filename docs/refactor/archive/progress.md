@@ -443,3 +443,9 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | cinemagraph | 新工具「局部動態圖」（使用者 2026-12-24 只貼了 shironagasu_ai 介紹插圖做成循環動圖的文章，解讀成想在站內有一樣的功能）；G2，圈出圖裡的幾個地方讓它們動（十二種動作），其他地方和原圖一樣，電視可以放自己的影片；存 WebP、GIF、APNG、MP4；只參考做法，程式與範例圖都是本站自己做的 | ✅ |
 | 共用層、status-bar、cutin、combat-tracker、coc-chase、parfait-maker | 整個專案的程式檢查（使用者 2026-12-24「對整個專案code review」，看完報告選「7 個都修」）：狀態條逐條的設定、切入素材的分享連結、備份讀回（全部成功或全部不變）與不帶出 Webhook、網站更新後載入失敗的說明、三個沒反應的按鈕、兩個分頁時圖片不會被刪；`tests/unit/{storage-backup-restore,load-failure}`、`tests/e2e/storage-safety` | ✅ |
 | chara-prompt、共用層（core/vector/trace；core/vector/bounds 的裁切範圍） | 角色提示詞第二輪（使用者 2026-12-24 只貼了同一個網站「1000 個角色卡」的貼文，對照現在的版本補上缺的）：側面、頭部放大、每件衣服的正面背面與細節、「角色設定卡」提示詞、身高、多 5 類 63 個現成角色（共 164 個）、依性別挑、點角色時只拿一部分；規格 F18～F22 | ✅ |
+| gamebook | 新工具「遊戲書製作」（使用者 2026-12-24「再找一批工具來做」，第三次搜尋的六個之一）；G6，段落與選項、條件、擲骰、檢查死路、地圖、純文字、玩家的 HTML、打散號碼的 PDF；本站原創 | ✅ |
+| any-dice | 新工具「萬用擲骰」（同上）；G9，BCDice 336 個系統，新的共用模組 `core/bcdice` | ✅ |
+| pixel-planet | 新工具「像素星球」（同上）；G10，12 種，參考 Deep-Fold/PixelPlanets（MIT）改寫成逐格計算 | ✅ |
+| memory-reel | 新工具「走馬燈影片」（同上）；G8，五種放映方式、舊底片、彈幕、配樂，存有聲音的 MP4；影片匯出從 talk-sprite 搬成共用的 `ui/clipMovie` | ✅ |
+| chara-qa | 新工具「角色一問一答」（同上）；G7，12 套題組、10 種樣子、分頁、只帶題目的分享連結 | ✅ |
+| photofit | 新工具「模擬畫像」（同上）；G12，五種畫法、三個目擊者各自記得的臉與證詞、畫像單；本站原創 | ✅ |
