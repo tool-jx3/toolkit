@@ -121,7 +121,7 @@ function paintPath(ctx: Ctx, path: Path2D, p: Paint): void {
   }
 }
 
-function drawShape(ctx: Ctx, s: Shape): void {
+export function drawShape(ctx: Ctx, s: Shape): void {
   ctx.save();
   if (s.opacity !== undefined) ctx.globalAlpha *= s.opacity;
   if (s.type === 'group') {

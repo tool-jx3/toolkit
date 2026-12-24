@@ -225,6 +225,7 @@ const CASES: Case[] = [
   { id: 'full-figure', label: '名字', canvas: 'figure-canvas' },
   { id: 'hero-mini', label: '名字' },
   { id: 'cloth-folds', tab: '匯出', label: '檔名' },
+  { id: 'glass-light', tab: '匯出', label: '檔名' },
   {
     id: 'talk-sprite',
     tab: '畫面',

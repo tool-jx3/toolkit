@@ -266,6 +266,7 @@ import {
   WandSparkles,
   Waves,
   Waypoints,
+  Wine,
   Wrench,
   Zap,
 } from 'lucide-react';
@@ -556,6 +557,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'magic-gem': Gem,
   'mineral-garden': Pickaxe,
   'parfait-maker': IceCreamBowl,
+  'glass-light': Wine,
   'magical-girl': Heart,
   'witch-barrier': Scissors,
   'witch-file': Eye,
