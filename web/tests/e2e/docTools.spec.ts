@@ -197,6 +197,7 @@ const CASES: Case[] = [
   { id: 'hand-drawn', tab: '筆觸與顏色', label: '檔名', canvas: 'drawn-canvas', noSvg: true },
   { id: 'crayon-art', tab: '背景', label: '檔名', canvas: 'crayon-canvas', noSvg: true },
   { id: 'mineral-garden', tab: '說明', label: '名字' },
+  { id: 'parfait-maker', tab: '圖卡', label: '名字' },
   { id: 'rulebook-page', tab: '紙張', label: '書名', canvas: 'rule-canvas' },
   /* 立體人偶（圖片匯出在 pose-doll.spec.ts） */
   { id: 'pose-doll', tab: '匯出', label: '檔名' },
