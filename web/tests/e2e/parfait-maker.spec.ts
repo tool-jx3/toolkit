@@ -190,6 +190,17 @@ test('圖卡與展示架：五種圖卡、收進來、拿出來、三種架子',
   }
   expect(shelf.size).toBe(3);
   await page.getByTestId('parfait-cups').getByText('給未來的我', { exact: true }).click();
+  /* 換成現在這杯：架上的那一杯換成調到一半的 */
+  await page.evaluate(() =>
+    (window as unknown as Win).__parfait.edit((d) => {
+      d.recipe.name = '改過的這杯';
+    }),
+  );
+  await button(page, '換成現在這杯').click();
+  expect((await now(page)).shelf).toHaveLength(7);
+  await expect(
+    page.getByTestId('parfait-cups').getByText('改過的這杯', { exact: true }),
+  ).toBeVisible();
   await button(page, '拿出來改').click();
   await expect(page.getByRole('tab', { name: '配料' })).toHaveAttribute('aria-selected', 'true');
   expect(errors).toEqual([]);

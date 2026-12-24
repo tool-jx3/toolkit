@@ -224,7 +224,7 @@ export function Row({
               icon={<Dices />}
               size="sm"
               variant="ghost"
-              onClick={() => step((d) => rollInitiatives(d, c.id))}
+              onClick={() => step((d) => void rollInitiatives(d, c.id))}
             />
           ) : null}
         </div>

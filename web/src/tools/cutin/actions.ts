@@ -2,7 +2,7 @@
  * 操作：套用範本、開啟分享連結、匯出（三個按鈕共用）、自動縮小檔案、複製分享連結。
  */
 import { copyText } from '@/core/files';
-import { encodeShareHash } from '@/core/share';
+import { clearShareHash, shareUrl } from '@/core/share';
 import { runExport } from './exporter';
 import {
   applyTemplate,
@@ -30,14 +30,24 @@ export function restoreLook(): void {
   if (t) setSettings((s) => restoreTemplateLook(s, t));
 }
 
-/** 開頁時：網址帶有效的分享設定就直接進編輯畫面（F62） */
+/** 換成分享連結裡的設定，進編輯畫面 */
+export function applyShared(s: CutinSettings): void {
+  useSettings.getState().replace(s);
+  usePrefs.getState().patch({ started: true });
+  useUi.setState({ screen: 'editor', lastBytes: null, notice: null });
+}
+
+/**
+ * 開頁時（畫面出現之前）：網址帶有效的分享設定、這個瀏覽器裡又沒有正在做的素材，就直接進編輯畫面（F62）。
+ * 有正在做的素材時不動，由 OpenShared 先問。
+ */
 export function openFromHash(hash: string): boolean {
+  if (usePrefs.getState().data.started) return false;
   const s = settingsFromHash(hash);
   if (!s) return false;
-  useSettings.getState().replace(s);
+  clearShareHash();
+  applyShared(s);
   useSettings.temporal.getState().clear();
-  usePrefs.getState().patch({ started: true });
-  useUi.setState({ screen: 'editor' });
   return true;
 }
 
@@ -113,14 +123,14 @@ export function autoShrink(): void {
 
 /* ---------- 分享連結（F61） ---------- */
 
+/** 自己的網址不改：改了的話，之後重新整理會用連結裡的舊設定蓋掉後來的修改 */
 export async function copyShareLink(): Promise<void> {
-  const hash = encodeShareHash(shareData(useSettings.getState().data), { version: SHARE_VERSION });
-  history.replaceState(history.state, '', `${location.pathname}${location.search}${hash}`);
-  const ok = await copyText(location.href);
+  const url = shareUrl(shareData(useSettings.getState().data), { version: SHARE_VERSION });
+  const ok = await copyText(url);
   setNotice(
     ok
       ? { tone: 'success', message: S.shareCopied }
-      : { tone: 'error', message: S.shareCopyFailed },
+      : { tone: 'error', message: S.shareCopyFailed(url) },
   );
 }
 
