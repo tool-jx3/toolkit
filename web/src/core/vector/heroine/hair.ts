@@ -7,6 +7,7 @@ import type { Gradient, Shape } from '../index';
 import { num } from '../index';
 import { linear, mix, type Pt, path } from '../kit';
 import { band, bandSide, group, SKIN, type Tone } from './kit';
+import { mirrorTail, type TailSpec, tailShapes } from './tail';
 
 export const HAIRS = ['twin', 'long', 'bob', 'pony', 'curl'] as const;
 export type HairId = (typeof HAIRS)[number];
@@ -66,7 +67,7 @@ export function hairTone(color: string, main: string): HairTone {
       [0, shift(color, 5, 0.92, 0.95)],
       [0.5, color],
       /* 髮尾透一點皮膚的顏色，看起來比較輕 */
-      [1, mix(color, SKIN, 0.26)],
+      [1, mix(color, SKIN, 0.15)],
     ),
   };
 }
@@ -284,7 +285,6 @@ const CHEEK: Record<HairId, readonly Lock[]> = {
       ],
       w: 21,
       at: 0.55,
-      gloss: 0.42,
     },
   ],
   pony: [
@@ -361,10 +361,10 @@ const STRAY: Record<HairId, readonly Lock[]> = {
   ],
   curl: [],
 };
-/** 頭頂比臉高、比臉寬一點，不是正圓；接上一撮一撮的髮尾 */
-function crown(from: Pt, list: readonly Tuft[]): string {
+/** 一撮一撮的髮尾：從 from 往右接 */
+function tufts(from: Pt, list: readonly Tuft[]): string {
   let [x, y] = from;
-  let d = `M118 24C140 -56 116 -140 58 -162C26 -175 -20 -174 -52 -163C-114 -140 -140 -56 ${num(x)} ${num(y)}`;
+  let d = '';
   for (const [tx, ty, gx, gy] of list) {
     /* 往哪邊倒，那一邊就凹進去；另一邊鼓起來 */
     const lean = Math.max(-1, Math.min(1, (tx - (x + gx) / 2) / 14));
@@ -374,8 +374,11 @@ function crown(from: Pt, list: readonly Tuft[]): string {
     d += `C${num(tx + w * (0.2 - lean * 0.12))} ${num(ty - (ty - gy) * 0.2)} ${num(gx + w * b)} ${num(gy + (ty - gy) * 0.48)} ${num(gx)} ${num(gy)}`;
     [x, y] = [gx, gy];
   }
-  return `${d}Z`;
+  return d;
 }
+/** 頭頂比臉高、比臉寬一點，不是正圓；接上瀏海的髮尾 */
+const crown = (from: Pt, list: readonly Tuft[]): string =>
+  `M118 24C140 -56 116 -140 58 -162C26 -175 -20 -174 -52 -163C-114 -140 -140 -56 ${num(from[0])} ${num(from[1])}${tufts(from, list)}Z`;
 /** 從縫往髮旋走的線：照著頭的圓弧，畫到 k 為止 */
 function toWhorl([gx, gy]: Pt, [px, py]: Pt, k: number): Pt[] {
   const c: Pt = [gx + (gx - px) * 0.16, py + (gy - py) * 0.42];
@@ -461,317 +464,152 @@ export function bangs(h: HairId, t: HairTone): Shape[] {
 /* ---------- 垂在背後的頭髮 ---------- */
 
 /** 右邊的馬尾；g：風往右吹，右邊飄得比較開 */
-const TWIN = (g: number): Lock[] => [
-  {
-    pts: [
-      [60, -262],
-      [95, -280],
-      [120, -231],
-      [118, -164],
-      [120 + g * 8, -109],
-      [136 + g * 12, -68],
-    ],
-    w: 16,
-    back: true,
-  },
-  {
-    pts: [
-      [60, -259],
-      [75, -248],
-      [80, -191],
-      [72, -127],
-      [72 + g * 8, -77],
-      [82 + g * 12, -38],
-    ],
-    w: 14,
-    back: true,
-  },
-  {
-    pts: [
-      [60, -265],
-      [100, -281],
-      [122, -236],
-      [122, -185],
-      [125 + g * 4, -146],
-      [141 + g * 6, -121],
-    ],
-    w: 11,
-    gloss: 0.36,
-  },
-  {
-    pts: [
-      [60, -261],
-      [81, -262],
-      [87, -204],
-      [80, -141],
-      [81 + g * 6, -91],
-      [67 + g * 12, -54],
-    ],
-    w: 16,
-    side: -1,
-    gloss: 0.34,
-  },
-  {
-    pts: [
-      [60, -263],
-      [91, -276],
-      [107, -220],
-      [102, -153],
-      [101 + g * 8, -96],
-      [115 + g * 8, -51],
-    ],
-    w: 20,
-    gloss: 0.33,
-  },
-  {
-    pts: [
-      [61, -262],
-      [86, -268],
-      [96, -213],
-      [90, -150],
-      [95 + g * 6, -106],
-      [90 + g * 8, -75],
-    ],
-    w: 9,
-    a: 0.3,
-  },
-];
-const LONG: Lock[] = [
-  {
-    pts: [
-      [-8, -262],
-      [-27, -169],
-      [-21, -63],
-      [-35, 21],
-    ],
-    w: 37,
-    at: 0.6,
-    back: true,
-    side: -1,
-  },
-  {
-    pts: [
-      [8, -262],
-      [29, -169],
-      [32, -63],
-      [48, 22],
-    ],
-    w: 37,
-    at: 0.6,
-    back: true,
-  },
-  {
-    pts: [
-      [0, -262],
-      [0, -169],
-      [5, -63],
-      [3, 30],
-    ],
-    w: 30,
-    at: 0.6,
-    back: true,
-  },
-  {
-    pts: [
-      [-32, -262],
-      [-69, -197],
-      [-74, -116],
-      [-88, -55],
-      [-115, -23],
-    ],
-    w: 18,
-    at: 0.5,
-    side: -1,
-    gloss: 0.3,
-  },
-  {
-    pts: [
-      [32, -262],
-      [70, -197],
-      [78, -116],
-      [99, -55],
-      [134, -28],
-    ],
-    w: 18,
-    at: 0.5,
-    gloss: 0.3,
-  },
-  {
-    pts: [
-      [-27, -262],
-      [-56, -192],
-      [-56, -101],
-      [-64, -32],
-      [-85, 12],
-    ],
-    w: 24,
-    at: 0.55,
-    side: -1,
-    gloss: 0.34,
-  },
-  {
-    pts: [
-      [27, -262],
-      [58, -192],
-      [62, -101],
-      [75, -32],
-      [102, 10],
-    ],
-    w: 24,
-    at: 0.55,
-    gloss: 0.34,
-  },
-];
-/** 短髮：往外蓬、髮尾往下巴收 */
-const BOB: Lock[] = pair([
-  {
-    pts: [
-      [20, -286],
-      [58, -250],
-      [62, -186],
-      [30, -134],
-    ],
-    w: 26,
-    at: 0.55,
-    back: true,
-  },
-  {
-    pts: [
-      [34, -284],
-      [68, -248],
-      [70, -188],
-      [88, -152],
-    ],
-    w: 12,
-    at: 0.5,
-  },
-  {
-    pts: [
-      [30, -288],
-      [66, -250],
-      [70, -188],
-      [46, -130],
-    ],
-    w: 17,
-    at: 0.58,
-    gloss: 0.5,
-  },
-]);
-const PONY: Lock[] = [
-  {
-    pts: [
-      [27, -291],
-      [73, -322],
-      [107, -272],
-      [103, -193],
-      [113, -128],
-      [131, -87],
-    ],
-    w: 18,
-    back: true,
-  },
-  {
-    pts: [
-      [28, -287],
-      [56, -294],
-      [73, -240],
-      [63, -167],
-      [72, -102],
-      [65, -54],
-    ],
-    w: 16,
-    back: true,
-    side: -1,
-  },
-  {
-    pts: [
-      [28, -293],
-      [80, -326],
-      [112, -276],
-      [111, -216],
-      [122, -173],
-      [141, -151],
-    ],
-    w: 13,
-    gloss: 0.36,
-  },
-  {
-    pts: [
-      [28, -289],
-      [63, -304],
-      [80, -249],
-      [72, -175],
-      [80, -113],
-      [73, -72],
-    ],
-    w: 18,
-    side: -1,
-    gloss: 0.34,
-  },
-  {
-    pts: [
-      [28, -291],
-      [73, -316],
-      [96, -260],
-      [89, -182],
-      [99, -119],
-      [112, -67],
-    ],
-    w: 21,
-    gloss: 0.33,
-  },
-  {
-    pts: [
-      [29, -290],
-      [67, -308],
-      [86, -249],
-      [80, -180],
-      [89, -133],
-      [85, -98],
-    ],
-    w: 9,
-    a: 0.3,
-  },
-];
+const TWIN = (g: number): TailSpec => ({
+  pts: [
+    [60, -262],
+    [86, -278],
+    [109, -242],
+    [109, -192],
+    [98 + g * 2, -140],
+    [98 + g * 6, -98],
+    [124 + g * 10, -66],
+  ],
+  w: 28,
+  root: 0.24,
+  at: 0.4,
+  taper: 1.4,
+  gloss: 0.34,
+  flicks: [
+    { u: [0.35, 1.7], t: [0.26, 0.68], w: 0.32 },
+    { u: [-0.3, -1.55], t: [0.36, 0.8], w: 0.34 },
+    { u: [-0.35, -0.7], t: [0.46, 1], w: 0.3, back: true },
+    { u: [0.25, 1.45], t: [0.48, 0.9], w: 0.3 },
+  ],
+  strands: [
+    [-0.42, 0.06, 0.6],
+    [0.12, 0.04, 0.82],
+    [0.55, 0.1, 0.5],
+  ],
+});
+/** 披在背後的長髮（右半邊）：往外鼓一點，髮尾往裡收 */
+const LONG: TailSpec = {
+  pts: [
+    [18, -270],
+    [42, -232],
+    [52, -170],
+    [56, -100],
+    [60, -40],
+    [48, 26],
+  ],
+  w: 36,
+  root: 0.7,
+  at: 0.55,
+  taper: 2.2,
+  gloss: 0.3,
+  flicks: [
+    { u: [0.4, 1.3], t: [0.4, 0.84], w: 0.3 },
+    { u: [0.1, 0.8], t: [0.5, 0.95], w: 0.32 },
+    { u: [-0.4, -0.9], t: [0.45, 0.93], w: 0.34 },
+  ],
+  strands: [
+    [0.55, 0.12, 0.6],
+    [0.1, 0.1, 0.8],
+    [-0.4, 0.15, 0.7],
+  ],
+};
+/** 短髮（右半邊）：往外蓬、髮尾往下巴收 */
+const BOB: TailSpec = {
+  pts: [
+    [22, -290],
+    [52, -258],
+    [60, -206],
+    [48, -160],
+    [22, -126],
+  ],
+  w: 27,
+  root: 0.6,
+  at: 0.5,
+  taper: 2,
+  flicks: [
+    { u: [0.3, 1.25], t: [0.35, 0.84], w: 0.3 },
+    { u: [0, 0.7], t: [0.5, 0.95], w: 0.3 },
+  ],
+  strands: [
+    [0.45, 0.2, 0.66],
+    [0, 0.2, 0.8],
+  ],
+};
+const PONY: TailSpec = {
+  pts: [
+    [28, -291],
+    [56, -310],
+    [87, -290],
+    [100, -242],
+    [90, -182],
+    [86, -134],
+    [112, -88],
+  ],
+  w: 29,
+  root: 0.24,
+  at: 0.42,
+  taper: 1.4,
+  gloss: 0.36,
+  flicks: [
+    { u: [0.35, 1.7], t: [0.26, 0.68], w: 0.32 },
+    { u: [-0.3, -1.55], t: [0.36, 0.8], w: 0.34 },
+    { u: [-0.35, -0.7], t: [0.46, 1], w: 0.3, back: true },
+    { u: [0.25, 1.45], t: [0.48, 0.9], w: 0.3 },
+  ],
+  strands: [
+    [-0.42, 0.06, 0.6],
+    [0.12, 0.04, 0.82],
+    [0.55, 0.1, 0.5],
+  ],
+};
 /** 大波浪：左右擺著往下、尾巴往外勾 */
-const wave = (x: number, swing: number, long: number, w: number, o: Partial<Lock>): Lock => ({
+const CURL: TailSpec = {
   pts: [
     [60, -258],
-    [60 + (x - 60) * 0.66, -272 + (x - 60) * 0.06],
-    [x + swing, -212],
-    [x - swing, -212 + long * 0.34],
-    [x + swing, -212 + long * 0.64],
-    [x + swing * 0.2, -212 + long * 0.88],
-    [x + 13, -205 + long],
-    [x + 34, -204 + long],
+    [88, -270],
+    [110, -236],
+    [96, -196],
+    [98, -160],
+    [116, -128],
+    [104, -94],
+    [84, -76],
+    [96, -58],
   ],
-  w,
-  at: 0.3,
-  a: 0.4,
-  ...o,
-});
-const CURL: Lock[] = [
-  wave(104, 7, 146, 15, { back: true }),
-  wave(78, -6, 120, 13, { back: true, side: -1 }),
-  wave(117, 7, 94, 12, { gloss: 0.24 }),
-  wave(83, 7, 134, 14, { side: -1, gloss: 0.22 }),
-  wave(100, 8, 118, 17, { gloss: 0.22 }),
-];
-function tailLocks(h: HairId): Lock[][] {
+  w: 24,
+  root: 0.3,
+  at: 0.36,
+  taper: 1.9,
+  gloss: 0.26,
+  flicks: [
+    { u: [0.3, 1.5], t: [0.24, 0.62], w: 0.34 },
+    { u: [-0.2, -1.4], t: [0.36, 0.76], w: 0.36 },
+    { u: [0.2, 1.5], t: [0.5, 0.92], w: 0.32 },
+  ],
+  strands: [
+    [-0.4, 0.06, 0.55],
+    [0.15, 0.04, 0.8],
+  ],
+};
+function tailSpecs(h: HairId): TailSpec[] {
   switch (h) {
     case 'twin':
-      return [TWIN(0).map(flip), TWIN(1)];
+      return [mirrorTail(TWIN(0)), TWIN(1)];
     case 'long':
-      return [LONG];
+      return [mirrorTail(LONG), LONG];
     case 'bob':
-      return [BOB];
+      return [mirrorTail(BOB), BOB];
     case 'pony':
       return [PONY];
     case 'curl':
-      return [CURL.map(flip), CURL];
+      return [mirrorTail(CURL), CURL];
   }
 }
-export const tails = (h: HairId, t: HairTone): Shape[] => tailLocks(h).flatMap((l) => mass(l, t));
+export const tails = (h: HairId, t: HairTone): Shape[] =>
+  tailSpecs(h).flatMap((s) => tailShapes(s, t));
 
 export function nape(h: HairId, t: HairTone): Shape[] {
   const low = h === 'bob' ? 96 : h === 'long' ? 120 : 66;
@@ -790,9 +628,6 @@ export function nape(h: HairId, t: HairTone): Shape[] {
 /** 後腦杓（頭的座標）：頭頂和正面一樣，下緣往脖子收 */
 const SKULL =
   'M118 24C140 -56 116 -140 58 -162C26 -175 -20 -174 -52 -163C-114 -140 -140 -56 -118 24C-104 62 -68 84 -34 90L-24 106L-12 93L2 110L14 93L28 104L36 90C70 84 104 62 118 24Z';
-/** 同一個形狀，換成身體的座標，和披下來的頭髮一起描邊 */
-const SKULL_LOW =
-  'M64 -203C76 -246 63 -292 31 -303C14 -310 -11 -310 -28 -304C-62 -292 -76 -246 -64 -203C-50 -170 50 -170 64 -203Z';
 /** 綁起來的：從中間往兩邊的髮飾梳 */
 const COMBED: readonly (readonly Pt[])[] = [
   [
@@ -841,72 +676,69 @@ const SWEPT: readonly (readonly Pt[])[] = [
 ];
 const sheen = (t: HairTone, clip: string): Shape =>
   onHead([group([...GLOW.map((d) => path(d, { fill: t.light, opacity: 0.55 }))], { clip })]);
-const REAR_BOB: Lock[] = [
-  {
-    pts: [
-      [0, -286],
-      [0, -240],
-      [2, -190],
-      [2, -134],
+/** 放下來的，從後面看（身體的座標）：頭頂到髮尾是一整片，髮尾一撮一撮 */
+interface Drape {
+  /** 右邊的輪廓：從髮尾往上到頭頂 */
+  edge: string;
+  from: Pt;
+  list: readonly Tuft[];
+}
+const DRAPE: Record<'long' | 'bob', Drape> = {
+  long: {
+    edge: 'M72 -60C78 -96 66 -128 64 -166C66 -190 72 -204 70 -240C68 -290 38 -312 0 -312C-38 -312 -68 -290 -70 -240C-72 -204 -66 -190 -64 -166C-66 -128 -78 -96 -72 -60',
+    from: [-72, -60],
+    list: [
+      [-76, -8, -60, -34, 0.42],
+      [-54, 20, -34, -26, 0.8],
+      [-24, 28, -16, 2, 0.3],
+      [6, 40, 20, -28, 0.86],
+      [32, 26, 40, -2, 0.36],
+      [58, 14, 62, -36, 0.7],
+      [78, -12, 72, -60],
     ],
-    w: 30,
-    at: 0.6,
-    back: true,
   },
-  ...pair([
-    {
-      pts: [
-        [14, -284],
-        [62, -254],
-        [66, -196],
-        [80, -152],
-      ],
-      w: 17,
-      at: 0.55,
-      back: true,
-    },
-    {
-      pts: [
-        [12, -284],
-        [56, -254],
-        [62, -190],
-        [40, -132],
-      ],
-      w: 21,
-      at: 0.62,
-    },
-  ]),
-  {
-    pts: [
-      [-4, -286],
-      [-26, -240],
-      [-28, -186],
-      [-14, -128],
+  bob: {
+    edge: 'M74 -176C80 -196 78 -216 74 -240C68 -290 38 -312 0 -312C-38 -312 -68 -290 -74 -240C-78 -216 -80 -196 -74 -176',
+    from: [-74, -176],
+    list: [
+      [-66, -138, -50, -162, 0.5],
+      [-36, -124, -24, -154, 0.72],
+      [-14, -122, -8, -140, 0.3],
+      [16, -118, 26, -158, 0.76],
+      [38, -126, 48, -162, 0.45],
+      [68, -138, 74, -176],
     ],
-    w: 20,
-    at: 0.62,
-    side: -1,
   },
-  {
-    pts: [
-      [4, -286],
-      [24, -240],
-      [26, -186],
-      [18, -124],
+};
+function drape(h: 'long' | 'bob', t: HairTone): Shape[] {
+  const { edge, from, list } = DRAPE[h];
+  const d = `${edge}${tufts(from, list)}Z`;
+  const gaps = list.slice(0, -1).map(([, , gx, gy, k = 0.5]) => ({
+    pts: toWhorl([gx, gy + 6], [4, -300], k),
+    s: (gx >= 0 ? -1 : 1) as 1 | -1,
+  }));
+  return mass([], t, {
+    extra: d,
+    inside: [
+      path('M46 -320C62 -250 42 -170 46 -90L36 50H120V-320Z', { fill: t.shade, opacity: 0.8 }),
+      ...gaps.map(({ pts, s }) =>
+        path(
+          bandSide(pts, (v) => 9 * Math.min(1, v / 0.1) * (1 - v) ** 1.2, 0, -s, 5),
+          { fill: t.shade, opacity: 0.9 },
+        ),
+      ),
+      ...gaps.map(({ pts }) =>
+        path(
+          band(pts, (v) => 0.8 * (1 - v) ** 0.7, 5),
+          { fill: t.ink, opacity: 0.85 },
+        ),
+      ),
     ],
-    w: 21,
-    at: 0.62,
-  },
-];
+  });
+}
 /** 從後面看的頭髮：綁起來的看得到脖子，放下來的蓋到背上；aside＝長髮撥到前面，露出背 */
 export function rearHair(h: HairId, t: HairTone, aside: boolean): Shape[] {
-  if (h === 'bob' || (h === 'long' && !aside))
-    return [
-      ...mass(h === 'bob' ? REAR_BOB : LONG.map((l) => ({ ...l, back: false })), t, {
-        extra: SKULL_LOW,
-      }),
-      sheen(t, SKULL),
-    ];
+  if (h === 'bob' || (h === 'long' && !aside)) return [...drape(h, t), sheen(t, SKULL)];
   const lines =
     h === 'pony'
       ? SWEPT
