@@ -8,5 +8,6 @@ export const HEAVY = new Set([
   'parfait-maker',
   'terrain-block',
   'cloth-folds',
+  'slime-squish',
   'glass-light',
 ]);
