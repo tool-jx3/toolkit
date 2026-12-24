@@ -1633,6 +1633,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'x-banner',
+    name: 'X 橫幅預覽與裁切',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'kentax／KTX X Header Preview',
+      url: 'https://x.com/kentax/status/2135738550599717293',
+    },
+  },
+  {
     id: 'slash-logo',
     name: '斜切標題 Logo',
     group: 'G7',
