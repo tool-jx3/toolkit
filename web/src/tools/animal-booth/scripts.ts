@@ -260,7 +260,7 @@ export const THEME_LIST = {
   sky: {
     label: '晴天',
     paper: 'plain:bfe0f7',
-    ink: '#ffffff',
+    ink: '#3a78b0',
     cuts: ['sky', 'meadow', 'sea', 'sunset'],
     light: 'warm',
   },
@@ -328,7 +328,7 @@ export const THEME_LIST = {
   xmas: {
     label: '聖誕節',
     paper: 'snow:c8404b:ffffff',
-    ink: '#ffffff',
+    ink: '#b52f3c',
     cuts: ['xmas', 'snow', 'xmas', 'snow'],
     light: 'warm',
     trim: 'line',
@@ -466,7 +466,7 @@ export const SAMPLE_LIST = {
   },
   table: {
     label: '跑團小隊',
-    who: ['fox:ranger:阿楓', 'rabbit:wizard:米米', 'bear:knight:大福', 'cat:cleric:小白'],
+    who: ['fox:ranger:阿楓', 'bear:knight:大福', 'rabbit:wizard:米米', 'cat:cleric:小白'],
     script: 'adventure',
     theme: 'castle',
     layout: 'grid4',
@@ -475,7 +475,7 @@ export const SAMPLE_LIST = {
     marks: () => [
       sticker('d20', 0, -380, -520, 210, -10),
       sticker('sword', 2, 390, -540, 190, 8),
-      phrase('大成功！', 'hollow', '#e2574c', 3, 0, -560, 130, -5),
+      phrase('大成功！', 'hollow', '#e2574c', 3, 190, -570, 120, -5),
       sticker('crown', -1, 400, 620, 120, 14),
     ],
   },

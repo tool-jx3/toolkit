@@ -28,7 +28,7 @@ import type { CutDoc, DollDoc, Light } from './types';
 
 const RAD = Math.PI / 180;
 /** 後排台子的高度 */
-const RISER = 9.6;
+const RISER = 10.8;
 interface Lamp {
   sky: string;
   ground: string;
@@ -198,7 +198,8 @@ export class Studio {
         const b = i >= front;
         const m = b ? n - front : front;
         const j = b ? i - front : i;
-        const gap = 14;
+        /* 後排站開一點，臉才不會被前面的耳朵和帽子擋住 */
+        const gap = b ? 17.5 : 14;
         return [(j - (m - 1) / 2) * gap, b ? RISER : 0, b ? -9 : 0, 0, 0];
       });
     }
@@ -278,7 +279,7 @@ export class Studio {
     const riser = cut.group === 'rows' && n >= 3;
     this.step.visible = riser;
     if (riser) {
-      this.step.scale.set((n - 2) * 14 + 5, RISER, 9.5);
+      this.step.scale.set((n - 2) * 17.5 + 3, RISER, 9.5);
       this.step.position.set(0, RISER / 2, -9);
       const s = (BACK_LIST as Record<string, { a: string }>)[cut.back.id];
       this.step.material.color
