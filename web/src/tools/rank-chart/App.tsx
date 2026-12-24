@@ -20,6 +20,7 @@ import {
   WindowDrop,
   withShortcut,
 } from '@/ui';
+import { useFacesRepaint } from '@/ui/usePictureFaces';
 import { endGame } from './game';
 import { fileNamePart } from './model';
 import { PoolTab, usePhotoAdder } from './PoolTab';
@@ -55,15 +56,18 @@ function useImageSync() {
   }, [characters, portrait]);
 }
 
+const bumpFonts = () => useSession.setState((s) => ({ fontTick: s.fontTick + 1 }));
+
 /** 字型：圖上的文字換了就載入用到的字，好了再重畫 */
 function useFontSync() {
   const c = useConfig((s) => s.data);
   const text = sceneText(c);
+  useFacesRepaint(bumpFonts);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 只在文字改變時載入
   useEffect(() => {
     let alive = true;
     void ensureSceneFonts(configNow()).then(() => {
-      if (alive) useSession.setState((s) => ({ fontTick: s.fontTick + 1 }));
+      if (alive) bumpFonts();
     });
     return () => {
       alive = false;
@@ -274,6 +278,7 @@ export function App() {
   return (
     <ToolShell
       toolId={TOOL_ID}
+      pictureFonts
       usage={<Usage />}
       shortcuts={shortcuts}
       headerActions={<HeaderActions />}

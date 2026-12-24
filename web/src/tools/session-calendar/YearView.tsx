@@ -2,10 +2,12 @@
  * 年曆（F22～F24）：12 個月的小月曆；有預定的日子塗上那一筆的顏色（連續的日子頭尾圓角），國定假日與週末上色。
  * 點月份（整張卡片是按鈕）打開那個月的月曆。
  */
+
 import { useMemo } from 'react';
 import { readableTextColor } from '@/core/color';
 import { dayNumber, holidayOf, weekdayOf } from '@/core/holidays';
 import { cn } from '@/ui';
+import { useFaceFamily } from '@/ui/usePictureFaces';
 import { addDays, daysInMonth, firstOfMonth, WEEKDAY_NAMES, weekOrder } from './dates';
 import { yearMarks } from './layout';
 import { colorCss, colorSlice, spanDays } from './model';
@@ -23,6 +25,7 @@ export function YearView() {
     // biome-ignore lint/a11y/useSemanticElements: 12 個月的按鈕，不是表單的 fieldset
     <div
       role="group"
+      style={{ fontFamily: useFaceFamily() }}
       aria-label={S.calendar.yearLabel(year)}
       data-cal-year={year}
       className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4"

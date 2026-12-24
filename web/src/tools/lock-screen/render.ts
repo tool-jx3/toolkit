@@ -5,7 +5,9 @@
  * - 完整構圖（1200 × 1200）：外框背景（照片或預設的漸層）＋變暗＋漸層 → 手機（陰影、機身、側鍵）→ 手機畫面 → 前鏡頭。
  * 桌布、模糊的桌布、外框背景、手機機身各自先畫成一張快取，播放時每一格只要疊起來。
  */
+
 import { FALLBACK_STACK } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { drawPlaced, makeCanvas, roundRectPath } from '@/core/image';
 import { renderQrEmbed } from '@/core/qr';
 import { blurCanvas } from '@/core/scene';
@@ -53,7 +55,7 @@ const REST_STACK = FALLBACK_STACK.split(',')
   .join(', ');
 
 export const fontOf = (weight: number, size: number): string =>
-  `${weight} ${size}px "${FONT_FAMILY}", ${REST_STACK}`;
+  faceFont(`${weight} ${size}px "${FONT_FAMILY}", ${REST_STACK}`);
 
 /** 畫面用到的字（字型只下載這些字需要的部分） */
 export function fontLoads(s: LockScreenState): { family: string; weight: number; text: string }[] {

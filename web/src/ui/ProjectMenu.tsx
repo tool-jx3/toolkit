@@ -20,6 +20,7 @@ import {
   useState,
 } from 'react';
 import { downloadBytes, downloadText, fileNameWithExt, pickFiles, readAsBytes } from '@/core/files';
+import { setToolSwaps, toolSwaps } from '@/core/fonts/toolSwaps';
 import { useAnySaveError, useSavePaused } from '@/core/storage';
 import { PENDING_STALLED_NOTICE, type PendingWork, pageImageSaves } from '@/core/storage/pending';
 import {
@@ -381,14 +382,14 @@ export function ProjectMenu<T>({
         const data = getData();
         return {
           name: exact ?? fileNameWithExt(base, 'zip'),
-          content: serializeProjectZip(toolId, version, data, files, stamp),
+          content: serializeProjectZip(toolId, version, data, files, stamp, toolSwaps(toolId)),
           title: titleOf(data),
         };
       }
       const data = getData();
       return {
         name: exact ?? fileNameWithExt(base, 'json'),
-        content: serializeProject(toolId, version, data, stamp),
+        content: serializeProject(toolId, version, data, stamp, toolSwaps(toolId)),
         title: titleOf(data),
       };
     } finally {
@@ -463,6 +464,7 @@ export function ProjectMenu<T>({
       }
       const loaded = await onLoad(project.data, project, project.files, file);
       if (loaded === false) throw new ProjectFileError('專案檔的內容無法使用。');
+      setToolSwaps(toolId, project.pictureFonts);
       /* 開啟成功但有要提醒的事：同一則通知，警告色 */
       const warnings = loadWarnings(loaded);
       if (onNotify)
@@ -510,6 +512,7 @@ export function ProjectMenu<T>({
     });
     if (ok) {
       onReset();
+      setToolSwaps(toolId, undefined);
       if (onNotify) onNotify({ kind: 'reset', tone: 'info' });
       else toast({ title: '已重設' });
     }

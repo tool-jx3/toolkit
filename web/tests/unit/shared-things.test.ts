@@ -1,21 +1,23 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { normalizeSwaps } from '@/core/fonts/swaps';
-import { type MyPic, PICS_MAX, PICS_MAX_BYTES, picsToDrop, toolOfPath } from '@/core/mine/pics';
-import { addMyColors, MY_COLORS_MAX, rememberColor, rememberFont } from '@/core/mine/shelf';
-import { createDocTool } from '@/core/storage';
-import { freeName, titleOf } from '@/core/storage/works';
-import { type Picture, pictureSvg } from '@/core/vector';
 import {
+  faceFont,
   faceKey,
-  facesReady,
   facesVersion,
   type PictureFace,
-  pictureFaces,
   setPictureFaces,
   showFaces,
   shownFaces,
-} from '@/core/vector/faces';
+  wantChars,
+} from '@/core/fonts/faces';
+import { normalizeSwaps } from '@/core/fonts/swaps';
+import { setToolSwaps, toolSwaps } from '@/core/fonts/toolSwaps';
+import { type MyPic, PICS_MAX, PICS_MAX_BYTES, picsToDrop, toolOfPath } from '@/core/mine/pics';
+import { addMyColors, MY_COLORS_MAX, rememberColor, rememberFont } from '@/core/mine/shelf';
+import { createDocTool, parseProject, serializeProject } from '@/core/storage';
+import { freeName, titleOf } from '@/core/storage/works';
+import { type Picture, pictureSvg } from '@/core/vector';
+import { facesReady, pictureFaces } from '@/core/vector/faces';
 
 const stored = (name: string) =>
   JSON.parse(localStorage.getItem(`trpg-toolkit:_shared:${name}`) ?? 'null');
@@ -78,7 +80,7 @@ describe('圖上的字型', () => {
     ],
   };
   const load = vi.fn(async () => true);
-  const face: PictureFace = { css: '"新字型"', weight: () => 400, load };
+  const face: PictureFace = { family: '新字型', css: '"新字型"', weight: () => 400, load };
   afterEach(() => {
     setPictureFaces(new Map());
     load.mockClear();
@@ -106,19 +108,51 @@ describe('圖上的字型', () => {
     expect(load).toHaveBeenCalledWith(400, '標題');
     expect(facesVersion()).toBeGreaterThan(v);
   });
+  it('先載過的字，之後才換字型也會載入換上的那一個；沒換的不理', () => {
+    wantChars('LXGW WenKai TC', 700, '先前的字');
+    expect(load).not.toHaveBeenCalled();
+    setPictureFaces(new Map([['LXGW WenKai TC', { ...face, css: '"後來換的"' }]]));
+    expect(load).toHaveBeenCalledWith(400, '先前的字');
+  });
+  it('存進專案檔、讀得回來；沒換的檔案和以前一樣', () => {
+    const now = new Date(0);
+    expect(serializeProject('t', 1, { a: 1 }, now)).not.toContain('pictureFonts');
+    const swaps = { 'Noto Sans TC': { source: 'google', family: 'Iansui', weight: 400 } } as const;
+    const text = serializeProject('t', 1, { a: 1 }, now, swaps);
+    expect(parseProject(text, 't')).toMatchObject({ data: { a: 1 }, pictureFonts: swaps });
+  });
+  it('每個工具各記各的，換回原本就不留', () => {
+    setToolSwaps('a', { 黑: { source: 'google', family: 'Iansui', weight: 400 } });
+    expect(toolSwaps('a')?.黑?.family).toBe('Iansui');
+    expect(toolSwaps('b')).toBeUndefined();
+    expect(localStorage.getItem('trpg-toolkit:a:picture-fonts')).toContain('Iansui');
+    setToolSwaps('a', undefined);
+    expect(localStorage.getItem('trpg-toolkit:a:picture-fonts')).toBeNull();
+  });
   it('沒有換字型時不用畫圖來檢查', async () => {
     const pictures = vi.fn(() => [pic]);
     await facesReady(pictures);
     expect(pictures).not.toHaveBeenCalled();
   });
   it('預覽收掉之後不再列出', () => {
-    const a = showFaces(['A', 'B']);
-    const b = showFaces(['B', 'C']);
+    const a = {};
+    const b = {};
+    showFaces(a, ['A', 'B']);
+    showFaces(b, ['B', 'C']);
     expect(shownFaces()).toEqual(['A', 'B', 'C']);
-    a();
+    showFaces(a, null);
     expect(shownFaces()).toEqual(['B', 'C']);
-    b();
+    showFaces(b, null);
     expect(shownFaces()).toEqual([]);
+  });
+  it('自己在畫布上寫字的工具：沒換時原樣，換了改字型與字重，大小與斜體不動', () => {
+    const css = 'italic 700 20.5px "Noto Serif TC", serif';
+    expect(faceFont(css)).toBe(css);
+    setPictureFaces(new Map([['Noto Serif TC', face]]));
+    expect(faceFont(css)).toBe('italic 400 20.5px "新字型"');
+    expect(faceFont('bold 12px "Noto Sans TC"')).toBe('bold 12px "Noto Sans TC"');
+    setPictureFaces(new Map());
+    expect(faceFont(css)).toBe(css);
   });
   it('讀回來的替換：壞掉的丟掉，都壞掉就當成沒有', () => {
     expect(

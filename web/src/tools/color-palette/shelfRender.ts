@@ -2,9 +2,11 @@
  * 色票櫃的 PNG（整櫃存成圖片）與角色的色碼表 PNG（規格 1.1 F71、F68；3.6、3.7）。版面是本站自己設計的。
  * 預覽是 DOM（ShelfView），存檔時用這裡的 canvas 畫法；兩倍解析度、最長邊不超過 16000 px。
  */
+
 import { formatHex, parseColor, readableTextColor } from '@/core/color';
 import { COLOR_FAMILY_LABELS, COLOR_FAMILY_SWATCHES, type ColorFamily } from '@/core/colornames';
 import { ensureFont, fontCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { canvasToBlob, makeCanvas, roundRectPath } from '@/core/image';
 import {
   colorLabel,
@@ -22,7 +24,7 @@ import { type Ctx2D, drawAvatar, drawSwatch, fitText } from './paint';
 import { S } from './strings';
 
 export const SHELF_FONT = 'Noto Sans TC';
-const font = (weight: number, px: number) => fontCss({ family: SHELF_FONT, weight }, px);
+const font = (weight: number, px: number) => faceFont(fontCss({ family: SHELF_FONT, weight }, px));
 
 const INK = '#1d1d21';
 const MUTED = '#86868e';

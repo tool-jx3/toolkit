@@ -3,14 +3,17 @@
  * 第三批加芫荽（Iansui，手寫字：便利貼上的字、UV 隱形訊息），只在有這些字時載入。
  * CCFOLIA 房間的說明板（room.ts）的字也一起。只下載用到的字；載入好之後 tick 加 1，預覽重畫（底的快取以 tick 為鍵的一部分）。
  */
+
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { ensureFont } from '@/core/fonts';
+import { useFacesRepaint } from '@/ui/usePictureFaces';
 import { type Doc, SIDES } from './model';
 import { hintLines, roomGuide, sheetPlay } from './puzzle';
 import { S } from './strings';
 
 export const useFontTick = create<{ tick: number }>(() => ({ tick: 0 }));
+const bump = () => useFontTick.setState((s) => ({ tick: s.tick + 1 }));
 
 const loads = new Map<string, Promise<boolean>>();
 
@@ -78,11 +81,12 @@ export async function ensureSheetFonts(d: Doc): Promise<void> {
     }
   if (!jobs.length) return;
   await Promise.all(jobs);
-  useFontTick.setState((s) => ({ tick: s.tick + 1 }));
+  bump();
 }
 
 /** React：題目變了就確保字型（0.3 秒防抖） */
 export function useSheetFonts(d: Doc): void {
+  useFacesRepaint(bump);
   useEffect(() => {
     const timer = setTimeout(() => {
       void ensureSheetFonts(d);

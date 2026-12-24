@@ -5,6 +5,7 @@
  * 房間是直長的（深 > 寬 × 1.3）而且是中日韓文字、直排放得下 → 直排；直長的英數名字轉 90° 比縮小大 → 轉向；
  * 其他一律縮小到放得下（至少 0.34 格）。面積文字在名字下方，字級 × 0.72。名字可以用 lx、ly 拖到別的位置。
  */
+import { faceFont } from '@/core/fonts/faces';
 import { BADGE_DIAMETER, BADGE_PAD } from '../model/catalog';
 import { badgeLabel, sizeText } from '../model/geometry';
 import { roomMainRect } from '../model/shape';
@@ -116,7 +117,7 @@ export const fontCss = (f: FontSpec): string => `${f.weight} ${f.size * TEXT_K}p
 
 /** 文字寬（格） */
 export function measureText(c: CanvasRenderingContext2D, text: string, f: FontSpec): number {
-  c.font = fontCss(f);
+  c.font = faceFont(fontCss(f), text);
   return c.measureText(text).width / TEXT_K;
 }
 
@@ -134,7 +135,7 @@ export function haloText(
   c.save();
   c.translate(x, y);
   c.scale(1 / TEXT_K, 1 / TEXT_K);
-  c.font = fontCss(f);
+  c.font = faceFont(fontCss(f), text);
   if (halo) {
     c.strokeStyle = halo;
     c.lineWidth = width * TEXT_K;

@@ -2,6 +2,7 @@
  * 預覽欄：匯出列（下載 PNG、大小）→ Stage 裡的畫布（與下載同一份版面）＋點選區（LayoutCanvas）→ 說明。
  * 也負責把圖片拖到預覽上的某一格（整個視窗的拖放）與 Ctrl＋V 貼上（滑鼠指著的格子，沒有時是選取的格子）。
  */
+
 import { Download } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { loadAssetBitmaps, useAssetBitmaps } from '@/core/assets';
@@ -10,6 +11,7 @@ import { drawScene, type HitRegion, hitRegionAt } from '@/core/scene';
 import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Button, isEditableTarget, Notice, Segmented, Stage, useToast, WindowDrop } from '@/ui';
 import { LayoutCanvas } from '@/ui/LayoutCanvas';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import { layoutView, viewFontUses } from './course';
 import { COURSES, imageIds } from './model';
 import { layoutEnv, loadCardFonts, outputScale, renderCardPng } from './render';
@@ -44,7 +46,8 @@ export function PreviewArea() {
 
   /* 字型：用到的字載入後重新排版（字寬會變） */
   const fontsKey = useMemo(() => JSON.stringify(viewFontUses(d)), [d]);
-  const [fontTick, setFontTick] = useState(0);
+  const [loadedFonts, setFontTick] = useState(0);
+  const fontTick = loadedFonts + useFacesVersion();
   // biome-ignore lint/correctness/useExhaustiveDependencies: fontsKey 代表用到的字
   useEffect(() => {
     let alive = true;

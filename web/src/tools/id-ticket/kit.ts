@@ -6,6 +6,7 @@
  * - 「點預覽上的字」需要的範圍（Region）在畫的時候順便記下來；
  * - 畫一次就知道用到哪些字型與哪些字（`fonts`），先載好字型再畫正式的。
  */
+import { faceFont } from '@/core/fonts/faces';
 import { clampPlacement, drawPlacedCrop, type FramePlacement, roundRectPath } from '@/core/image';
 import { qrMatrix } from '@/core/qr/encode';
 import { CODE128_QUIET, code128Modules, code128Widths } from './code128';
@@ -160,7 +161,9 @@ export interface TextOpts {
 
 export function fontString(font: FontKey, size: number, weight = 400, italic = false): string {
   const f = FONTS[font];
-  return `${italic ? 'italic ' : ''}${nearestWeight(f.family, weight)} ${size}px ${f.stack}`;
+  return faceFont(
+    `${italic ? 'italic ' : ''}${nearestWeight(f.family, weight)} ${size}px ${f.stack}`,
+  );
 }
 
 export function recordFont(env: DrawEnv, font: FontKey, weight: number, text: string): void {

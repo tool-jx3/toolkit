@@ -6,6 +6,7 @@
  * - 預覽與匯出共用：匯出時另外開一個看不到的 WalkView（同樣的場景），一格一格擷取（capture），不動到預覽。
  * - 外觀（顏色、線寬、標籤）是本站自訂（規格 3.12）；1 原圖 px＝1 單位，地圖左上角在原點。
  */
+
 import {
   BufferGeometry,
   CanvasTexture,
@@ -27,6 +28,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { ensureFont } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { makeCanvas, roundRectPath } from '@/core/image';
 import {
   computeLayout,
@@ -192,7 +194,7 @@ function roomParts(
 function labelSprite(text: string, color: string, border: string, height: number): Sprite {
   const fs = 44;
   const pad = 16;
-  const font = `${LABEL_FONT} ${fs}px ${UI_FONT_STACK}`;
+  const font = faceFont(`${LABEL_FONT} ${fs}px ${UI_FONT_STACK}`);
   const probe = makeCanvas(8, 8).getContext('2d') as CanvasRenderingContext2D;
   probe.font = font;
   const tw = Math.ceil(probe.measureText(text).width);

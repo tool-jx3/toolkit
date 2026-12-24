@@ -2,6 +2,7 @@
  * 外框（本站的設計）：雙線的邊框、左上的標題與副標、右上的方位（八方位的羅盤，N 在上）、右下的比例尺。
  * 比例尺的長度與旅程用同一個縮尺（model/scale.ts）。
  */
+import { faceFont } from '@/core/fonts/faces';
 import { formatKm, niceScaleBar } from '../model/scale';
 import { CELL, type WorldDoc } from '../model/types';
 import { familyCss, nameStyle } from './labels';
@@ -33,11 +34,11 @@ export function drawFrame(ctx: Ctx, doc: WorldDoc): void {
   ctx.fillStyle = fc;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `600 30px ${main}`;
+  ctx.font = faceFont(`600 30px ${main}`);
   ctx.letterSpacing = '4px';
   ctx.fillText(doc.title, 44, 64);
   if (doc.settings.subtitle) {
-    ctx.font = `500 10px ${sub}`;
+    ctx.font = faceFont(`500 10px ${sub}`);
     ctx.letterSpacing = '3px';
     ctx.globalAlpha = 0.72;
     ctx.fillText(doc.settings.subtitle, 46, 86);
@@ -88,7 +89,7 @@ export function drawFrame(ctx: Ctx, doc: WorldDoc): void {
     ctx.closePath();
     ctx.stroke();
   }
-  ctx.font = `700 12px ${sub}`;
+  ctx.font = faceFont(`700 12px ${sub}`);
   ctx.textAlign = 'center';
   ctx.fillText('N', 0, -40);
   ctx.restore();
@@ -117,7 +118,7 @@ export function drawFrame(ctx: Ctx, doc: WorldDoc): void {
     ctx.lineTo(x, y + 2);
   }
   ctx.stroke();
-  ctx.font = `500 10px ${sub}`;
+  ctx.font = faceFont(`500 10px ${sub}`);
   ctx.textAlign = 'center';
   ctx.fillText('0', x1, y - 9);
   ctx.fillText(formatKm(bar.km / 2), x1 + bar.px / 2, y - 9);

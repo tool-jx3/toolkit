@@ -5,6 +5,7 @@
  * - 移動：拖曳取景、滾輪放大＋共用的貼紙控點（LayoutCanvas）。
  * 重畫時「相框、照片、文字、貼紙」與每個圖層各有快取，畫線的時候只重畫正在畫的那個圖層。
  */
+
 import { Download, Eraser, ImagePlus, Move, PenLine } from 'lucide-react';
 import {
   type PointerEvent as ReactPointerEvent,
@@ -20,6 +21,7 @@ import { clientToLocal } from '@/core/layout';
 import type { Placement } from '@/core/scene';
 import { Button, Notice, Segmented, Stage, useAfterImageSaves, useToast } from '@/ui';
 import { LayoutCanvas, type LayoutSticker, type StickerPhase } from '@/ui/LayoutCanvas';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import { useAssetImages } from './media';
 import {
   captionText,
@@ -122,7 +124,8 @@ function PolaroidCanvas({ images }: { images: Images }) {
   const base = useRef<AnyCanvas | null>(null);
   const layerCache = useRef(new WeakMap<PenLayer, AnyCanvas>());
   const scratch = useRef<AnyCanvas | null>(null);
-  const [fontTick, setFontTick] = useState(0);
+  const [loadedFonts, setFontTick] = useState(0);
+  const fontTick = loadedFonts + useFacesVersion();
   const card = cardSize(d.aspect);
   const pw = Math.round(card.width * PREVIEW_SCALE);
   const ph = Math.round(card.height * PREVIEW_SCALE);
