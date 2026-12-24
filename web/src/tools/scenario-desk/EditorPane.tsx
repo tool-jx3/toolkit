@@ -1,6 +1,6 @@
 /** 一頁：標題、工具列、內文 */
 import { Placeholder } from '@tiptap/extensions';
-import { EditorContent, ReactNodeViewRenderer, useEditor } from '@tiptap/react';
+import { type Editor, EditorContent, ReactNodeViewRenderer, useEditor } from '@tiptap/react';
 import { ChevronLeft, ChevronRight, CornerUpLeft, CornerUpRight } from 'lucide-react';
 import { type CSSProperties, Fragment, useEffect } from 'react';
 import { addImageFile, ImageLoadError } from '@/core/assets';

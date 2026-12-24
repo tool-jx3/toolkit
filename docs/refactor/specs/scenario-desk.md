@@ -1,5 +1,7 @@
 # scenario-desk（劇本主持台）規格
 
+> 2026-12-25 起第一個部分是「主持台」，另一個部分是「資訊卡片」（`scenario-cards`）；功能與存檔照舊，畫面是 `web/src/tools/scenario-desk/MainPart.tsx`。卡片放進主持台見 `scenario-cards.md` F45。
+
 2026-12-23 新收錄（使用者貼了 CuEdit 的 X 貼文）。群組 G6。
 
 ## 0. 概要

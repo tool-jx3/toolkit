@@ -23,8 +23,9 @@
 | registry | 工具寫 `parts: [{ id, name, inspiration? }]`。第一個部分的 id 就是工具的 id（靈感來源寫在工具上），其他的是併進來的 id；舊的條目刪掉 |
 | 程式 | 第一個部分的畫面是 `web/src/tools/<工具>/MainPart.tsx`，其他的整個資料夾搬到 `web/src/tools/<工具>/<部分>/`（留 `App.tsx`、`strings.ts`，刪 `index.html`、`main.tsx`）；工具的 `App.tsx` 只放 `<ToolParts tool parts links />`（`@/ui/ToolParts`），部分用 `lazyPart(() => import(…))`，用到才載入 |
 | 共通的設定 | `link.ts` 用 `linkParts<S>({ 部分的 id: async () => ({ read, write }) })`（`@/core/parts`）：切換時把**這次開頁之後改過**的共通欄位帶過去，沒改過的不動；`write` 要自己夾範圍 |
-| 帶著東西切過去 | 先寫進那個部分的 store，再 `openPart('<部分的 id>')`（例：名字「做成整個人」） |
-| 切換列 | `PartNav`，`ToolShell` 自動放，不用自己放。切走的畫面留在頁面裡（`Activity`，看不見、effect 停掉），所以測試找東西用 `getByRole`，不要用 `getByLabel` |
+| 帶著東西切過去 | 先寫進那個部分的 store，再 `openPart('<部分的 id>')`（例：名字「做成整個人」、抉擇事件「接著寫成遊戲書」）；圖片用 `copyAssetImage`（`@/core/assets`）搬到那邊的資產庫 |
+| 切走的畫面 | 還留著但 effect 會跑 cleanup：不可以在 cleanup 裡釋放物件網址、bitmap（切回來圖會壞）；Tiptap 的 `useEditor` 切回來時有一瞬間是 `null`，要先擋掉 |
+| 切換列 | `PartNav`，`ToolShell` 自動放，不用自己放；多佔約 30 px 高，照視窗高排版的（`calc(100dvh-…)`）要多扣。切走的畫面留在頁面裡（`Activity`，看不見、effect 停掉），所以測試找東西用 `getByRole`，不要用 `getByLabel` |
 | 網址 | 每個部分是 `tools/<工具>/#<部分>`，記得上次看的；舊網址 `tools/<部分>/` 由建置自動轉址。站內連到某個部分用 registry 的 `hrefToToolId(id)`，`getTool(部分的 id)` 傳回整個工具 |
 | 文件 | `docs/tools.mjs` 每個部分留自己的一筆（來源、舊版），`readme` 只寫在工具那一筆；規格每個部分一份；`home/keywords.ts` 留著舊名字 |
 

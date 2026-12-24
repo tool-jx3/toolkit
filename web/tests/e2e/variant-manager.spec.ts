@@ -164,7 +164,7 @@ test('開頁沒有錯誤；初始狀態與按鈕；頁尾只放靈感來源；�
   );
   /* 使用方式（頁首「說明」） */
   await page.getByRole('button', { name: '說明' }).click();
-  const help = page.getByRole('dialog', { name: '角色差分管理器：使用方式' });
+  const help = page.getByRole('dialog', { name: '立繪差分整理：使用方式' });
   await expect(help).toBeVisible();
   await expect(help).toContainText('聊天面板');
   await page.keyboard.press('Escape');

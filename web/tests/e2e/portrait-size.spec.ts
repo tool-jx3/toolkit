@@ -248,6 +248,8 @@ test('處理：進度、完成、處理後縮圖；改選項提示；移除、�
     file('C.png', await C()),
   ]);
   await expect(items(page)).toHaveCount(3);
+  /* 「我的圖」存好才出現，等它出來再記，不然會多記到載入時的文字 */
+  await expect(page.getByRole('button', { name: /^我的圖/ })).toBeVisible();
   /* 記錄狀態列出現過的文字 */
   await page.evaluate(() => {
     const seen: string[] = [];

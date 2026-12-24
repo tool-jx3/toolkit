@@ -179,7 +179,7 @@ test('開頁沒有錯誤；初始狀態；頁尾只放靈感來源；非官方�
   await expect(page.getByText(/KumachanSteps/)).toHaveCount(0);
   /* 說明與快捷鍵 */
   await page.getByRole('button', { name: '說明' }).click();
-  const help = page.getByRole('dialog', { name: '劇本資訊卡片產生器：使用方式' });
+  const help = page.getByRole('dialog', { name: '劇本主持台：使用方式' });
   await expect(help).toContainText('CCFOLIA');
   await page.keyboard.press('Escape');
   await expect(help).toBeHidden();

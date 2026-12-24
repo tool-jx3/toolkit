@@ -159,10 +159,10 @@ const EMPTY_STAGE = { width: 800, height: 600 };
 const BATCH_INTERVAL_MS = 200;
 /**
  * 預覽區的版面：≥ 1280 px 時預覽在左（跨兩列）、右側一欄由上而下是「載入＋清單」與「輸出＋下載＋狀態」。
- * 預覽的最高高度＝預覽欄的高度（100dvh − 5rem）扣掉 Stage 的工具列與邊框（約 3rem）。
+ * 預覽的最高高度＝預覽欄的高度（100dvh − 5rem − 切換列約 1.5rem）扣掉 Stage 的工具列與邊框（約 3rem）。
  */
 const PREVIEW_GRID =
-  'flex flex-col gap-3 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(15rem,20rem)] xl:grid-rows-[auto_1fr] xl:items-start xl:gap-x-4 xl:[--stage-max-h:calc(100dvh-8rem)]';
+  'flex flex-col gap-3 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(15rem,20rem)] xl:grid-rows-[auto_1fr] xl:items-start xl:gap-x-4 xl:[--stage-max-h:calc(100dvh-9.5rem)]';
 
 let seq = 0;
 const nextId = () => `img-${++seq}`;

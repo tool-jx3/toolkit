@@ -9,9 +9,10 @@ export function PartNav({ tool, current }: { tool: ToolEntry | undefined; curren
   return (
     <nav
       aria-label={`${tool.name}的功能`}
-      className="mx-auto w-full max-w-[1600px] px-3 pt-3 lg:px-4"
+      /* 多出來的這一列要矮：很多工具照視窗高排版，預覽、清單不要被擠到畫面外 */
+      className="-mb-1 mx-auto w-full max-w-[1600px] px-3 pt-1.5 lg:-mb-2.5 lg:px-4"
     >
-      <ul className="m-0 inline-flex max-w-full list-none flex-wrap gap-1 rounded-lg border border-border bg-surface-2 p-1">
+      <ul className="m-0 inline-flex max-w-full list-none flex-wrap gap-1 rounded-lg border border-border bg-surface-2 p-0.5">
         {tool.parts.map((p) => (
           <li key={p.id}>
             <a
@@ -23,7 +24,7 @@ export function PartNav({ tool, current }: { tool: ToolEntry | undefined; curren
                 openPart(p.id);
               }}
               className={cn(
-                'block rounded-md px-3 py-1.5 text-sm no-underline outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                'block rounded-md px-3 py-1 text-sm no-underline outline-none focus-visible:ring-2 focus-visible:ring-focus',
                 p.id === current
                   ? 'bg-surface font-semibold text-accent shadow-1'
                   : 'text-muted hover:bg-surface-3 hover:text-fg',

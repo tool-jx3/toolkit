@@ -186,7 +186,7 @@ export function App() {
       headerActions={headerActions}
       body={
         <>
-          <div className="grid min-w-0 grid-cols-1 gap-3 lg:h-[calc(100dvh-6.5rem)] lg:min-h-[560px] lg:grid-cols-[minmax(0,3fr)_minmax(440px,2fr)] lg:gap-4">
+          <div className="grid min-w-0 grid-cols-1 gap-3 lg:h-[calc(100dvh-8.5rem)] lg:min-h-[560px] lg:grid-cols-[minmax(0,3fr)_minmax(440px,2fr)] lg:gap-4">
             <SourcePanel />
             <CardsPanel ref={cardsPanel} />
           </div>
