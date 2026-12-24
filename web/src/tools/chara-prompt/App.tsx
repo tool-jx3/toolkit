@@ -28,6 +28,7 @@ const of = <K extends keyof Sheet>(k: K) => ({
 
 /** 匯出分頁：設定圖上要有什麼 */
 function SheetFields() {
+  const items = tool.use((d) => d.sheet.items);
   return (
     <Section title="設定圖上有什麼" persistKey="chara-prompt:sheet">
       <F.Seg
@@ -41,7 +42,16 @@ function SheetFields() {
           { value: 'tall', label: '直式' },
         ]}
       />
+      <F.Switch label="側面" {...of('side')} />
+      <F.Switch label="頭部放大" {...of('heads')} />
       <F.Switch label="每一件分開畫" {...of('items')} />
+      {items && (
+        <F.Switch
+          label="衣服的背面與細節"
+          hint="每件衣服畫正面和背面，領口、袖口、下襬放大。"
+          {...of('detail')}
+        />
+      )}
       <F.Switch label="寫上英文名稱" {...of('english')} />
       <F.Switch label="配色" {...of('colors')} />
       <F.Switch label="姿勢" {...of('pose')} />
@@ -72,8 +82,9 @@ export function App() {
   const views = useMemo<PictureView[]>(
     () => [
       { value: 'sheet', label: '設定圖', picture: () => sheetPicture(now, sheet, pose) },
-      { value: 'front', label: '正面', picture: () => viewPicture(now, false) },
-      { value: 'back', label: '背面', picture: () => viewPicture(now, true) },
+      { value: 'front', label: '正面', picture: () => viewPicture(now, 'front') },
+      { value: 'side', label: '側面', picture: () => viewPicture(now, 'side') },
+      { value: 'back', label: '背面', picture: () => viewPicture(now, 'back') },
     ],
     [now, sheet, pose],
   );

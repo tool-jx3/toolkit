@@ -1,66 +1,14 @@
-/** 角色設定圖（規格 3.6）：正面、背面、每一件衣服和配件、配色。純資料，Node 也能產生。 */
+/** 角色設定圖（規格 3.6）：三視圖、頭部、每一件衣服和配件、配色。純資料，Node 也能產生。 */
 import type { Picture, Shape } from '@/core/vector';
 import { shapeBounds } from '@/core/vector/bounds';
 import { lightness, mix } from '@/core/vector/kit';
 import { AGE, BUILD, SEX } from './catalog';
-import { EYE_TINTS, HAIR_TINTS, nearest, SKINS, TINTS } from './colors';
-import { GARMENT_BY_ID, SLOTS } from './figure/clothes';
-import { EXTRA_BY_ID } from './figure/extras';
-import { figure, frameFor, penOf } from './figure/figure';
+import { figure } from './figure/figure';
 import { HAIR_BY_ID, RACE_BY_ID } from './figure/head';
+import { sideFigure } from './figure/side/figure';
 import { type Chara, personOf, type Sheet } from './model';
-
-/** 畫在臉上、分開畫看不懂的 */
-const ON_SKIN = new Set([
-  'mole',
-  'freckles',
-  'scar',
-  'bandage',
-  'head-bandage',
-  'stubble',
-  'mustache',
-  'goatee',
-  'beard',
-  'face-paint',
-  'wrist-bandage',
-  'backpack-straps',
-]);
-
-export interface Item {
-  id: string;
-  zh: string;
-  en: string;
-  shapes: Shape[];
-}
-const plain = (s: string) => s.replace(/（.*?）/gu, '');
-/** 分開畫的每一件（正面） */
-export function itemsOf(c: Chara): Item[] {
-  const f = frameFor(personOf(c));
-  const wear = SLOTS.flatMap((slot): Item[] => {
-    const w = c.wear[slot];
-    const g = w && GARMENT_BY_ID.get(w.id);
-    if (!w || !g) return [];
-    const d = g.draw(penOf(f, w, false));
-    return [
-      {
-        id: g.id,
-        zh: plain(g.zh),
-        en: g.en,
-        shapes: [...(d.back ?? []), ...(d.arms ?? []), ...d.items],
-      },
-    ];
-  });
-  const extras = c.extras.flatMap((e): Item[] => {
-    const x = EXTRA_BY_ID.get(e.id);
-    if (!x || ON_SKIN.has(e.id)) return [];
-    /* 背在後面的，從背面看才完整 */
-    const all = x.draw(penOf(f, e, x.z === 'back'));
-    /* 手上的一對畫一隻就好，不然中間空一大塊 */
-    const shapes = x.group === 'hand' ? all.filter((v) => v.type !== 'group' || !v.mirror) : all;
-    return shapes.length ? [{ id: x.id, zh: x.zh, en: x.en, shapes }] : [];
-  });
-  return [...wear, ...extras];
-}
+import { type Item, itemsOf, plain } from './pieces';
+import { swatchesOf } from './swatches';
 
 /** 放進框裡（置中，不放大超過 max 倍） */
 export function fitInto(
@@ -110,47 +58,97 @@ const fitted = (
     more,
   );
 
-export interface Swatch {
-  name: string;
-  label: string;
-  hex: string;
-}
-export function swatchesOf(c: Chara): Swatch[] {
-  const list: Swatch[] = [
-    { name: '皮膚', label: nearest(SKINS, c.skin).zh.replace(/的皮膚$/u, ''), hex: c.skin },
-  ];
-  if (c.hair !== 'bald')
-    list.push({ name: '頭髮', label: nearest(HAIR_TINTS, c.hairColor).zh, hex: c.hairColor });
-  if (c.hairTip)
-    list.push({ name: '髮尾', label: nearest(HAIR_TINTS, c.hairTip).zh, hex: c.hairTip });
-  list.push({ name: c.eye2 ? '右眼' : '眼睛', label: nearest(EYE_TINTS, c.eye).zh, hex: c.eye });
-  if (c.eye2) list.push({ name: '左眼', label: nearest(EYE_TINTS, c.eye2).zh, hex: c.eye2 });
-  const seen = new Set<string>();
-  const add = (name: string, hex: string) => {
-    if (seen.has(hex)) return;
-    seen.add(hex);
-    list.push({ name, label: nearest(TINTS, hex).zh, hex });
-  };
-  for (const slot of SLOTS) {
-    const w = c.wear[slot];
-    if (w) add(plain(GARMENT_BY_ID.get(w.id)!.zh), w.c);
-  }
-  for (const e of c.extras) if (!ON_SKIN.has(e.id)) add(EXTRA_BY_ID.get(e.id)!.zh, e.c);
-  return list.slice(0, 12);
-}
-
-/** 一個人站在格子裡：頭頂到腳底固定，帽子、翅膀可以超出 */
-export const stand = (c: Chara, rear: boolean, x: number, y: number, h: number): Shape => ({
-  type: 'group',
-  x,
-  y,
-  scale: h / 985,
-  items: figure(personOf(c), rear),
-});
+export const FACINGS = ['front', 'side', 'back'] as const;
+export type Facing = (typeof FACINGS)[number];
+export const FACING_ZH: Record<Facing, string> = { front: '正面', side: '側面', back: '背面' };
+export const turned = (c: Chara, facing: Facing): Shape[] =>
+  facing === 'side' ? sideFigure(personOf(c)) : figure(personOf(c), facing === 'back');
 
 /** 單獨一個角度：背景透明或素色 */
-export function viewPicture(c: Chara, rear: boolean, background?: string): Picture {
-  return { width: 820, height: 1240, background, items: [stand(c, rear, 410, 150, 1040)] };
+export function viewPicture(c: Chara, facing: Facing, background?: string): Picture {
+  return {
+    width: 820,
+    height: 1240,
+    background,
+    items: [{ type: 'group', x: 410, y: 150, scale: 1040 / 985, items: turned(c, facing) }],
+  };
+}
+
+const clipTo = (d: string, items: readonly Shape[]): Shape => ({ type: 'group', clip: d, items });
+const disc = (x: number, y: number, r: number) =>
+  `M${x - r} ${y}A${r} ${r} 0 1 1 ${x + r} ${y}A${r} ${r} 0 1 1 ${x - r} ${y}Z`;
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+interface Ink {
+  ink: string;
+  soft: string;
+  line: string;
+  card: string;
+}
+/** 一件衣服的格子裡：正面、背面並排，右邊一欄是放大的細節 */
+function spread(it: Item, q: Box, zooms: boolean, k: Ink): Shape[] {
+  const out: Shape[] = [];
+  const list = zooms ? it.zooms : [];
+  const column = list.length ? Math.min(q.w * 0.25, (q.h - 8) / list.length - 16) : 0;
+  const w = (q.w - (column ? column + 10 : 0)) / it.views.length;
+  /* 每一面用一樣的倍率，看得出是同一件 */
+  const b = it.views.map((v) => shapeBounds(v.shapes) ?? { x: 0, y: 0, w: 1, h: 1 });
+  const scale = Math.min(1.6, ...b.map((v) => Math.min((w - 8) / v.w, (q.h - 20) / v.h)));
+  it.views.forEach((v, i) => {
+    const n = b[i]!;
+    const cx = q.x + w * (i + 0.5);
+    out.push(
+      {
+        type: 'group',
+        x: cx - (n.x + n.w / 2) * scale,
+        y: q.y + (q.h - 20) / 2 - (n.y + n.h / 2) * scale,
+        scale,
+        items: v.shapes,
+      },
+      text(cx, q.y + q.h - 7, v.label, 13, k.soft, { anchor: 'middle' }),
+    );
+  });
+  const r = column / 2;
+  list.forEach((z, i) => {
+    const cx = q.x + q.w - r;
+    const step = q.h / list.length;
+    const cy = q.y + step * i + (step - 16) / 2;
+    const s = r / z.r;
+    out.push(
+      { type: 'circle', x: cx, y: cy, r, fill: k.card },
+      clipTo(disc(cx, cy, r), [
+        { type: 'group', x: cx - z.x * s, y: cy - z.y * s, scale: s, items: it.views[0]!.shapes },
+      ]),
+      { type: 'circle', x: cx, y: cy, r, stroke: k.soft, width: 1.8 },
+      text(cx, cy + r + 10, z.label, 12, k.soft, { anchor: 'middle' }),
+    );
+  });
+  return out;
+}
+
+/** 一格：佔幾格寬、名稱、裡面畫什麼 */
+interface Cell {
+  span: number;
+  zh: string;
+  en: string;
+  draw: (q: Box) => Shape[];
+}
+/** 排進 n 欄：每一格找最前面放得下的位置。回傳每一格的欄、列，和總共幾列 */
+function pack(cells: readonly Cell[], n: number): { at: [number, number][]; rows: number } {
+  const used: number[] = [];
+  const at = cells.map((c): [number, number] => {
+    /* 小格子可以補前面剩下的位置，兩格寬的往後排 */
+    let row = 0;
+    while ((used[row] ?? 0) + c.span > n) row++;
+    const col = used[row] ?? 0;
+    used[row] = col + c.span;
+    return [col, row];
+  });
+  return { at, rows: used.length };
 }
 
 export function sheetPicture(
@@ -172,6 +170,7 @@ export function sheetPicture(
   const facts = [
     SEX[c.sex].zh,
     AGE[c.age].zh,
+    c.height ? `${c.height} 公分` : '',
     race.id === 'human' ? '' : race.zh,
     BUILD[c.build].zh,
     plain(HAIR_BY_ID.get(c.hair)!.zh),
@@ -185,126 +184,156 @@ export function sheetPicture(
   const top = M + 106;
 
   /* 人：橫式在左邊，直式在上面 */
-  const showItems = s.items;
-  const people = s.tall
-    ? { x: M, y: top, w: W - M * 2, h: showItems || s.colors || pose ? 860 : H - top - M }
-    : { x: M, y: top, w: showItems || pose || s.colors ? 850 : W - M * 2, h: H - top - M };
-  /* 帽子、角、背後的東西也要放得下 */
-  const both = shapeBounds([figure(personOf(c), false), figure(personOf(c), true)].flat())!;
-  const head = Math.min(-24, both.y);
-  const side = Math.max(150, -both.x, both.x + both.w);
-  const tall = 985 * Math.min((people.h - 66) / (985 - head), (people.w / 2 + 12) / (side * 2));
-  const footing = people.y + people.h - 58;
-  for (const [i, rear] of [false, true].entries()) {
-    const cx = people.x + people.w * (i ? 0.755 : 0.245);
+  const facings = FACINGS.filter((v) => s.side || v !== 'side');
+  const people = facings.map((v) => {
+    const shapes = turned(c, v);
+    const b = shapeBounds(shapes)!;
+    /* 腳底的陰影至少這麼寬 */
+    return {
+      v,
+      shapes,
+      left: Math.max(100, -b.x),
+      right: Math.max(100, b.x + b.w),
+      top: Math.min(-24, b.y),
+    };
+  });
+  const rest = s.items || s.heads || s.colors || pose;
+  const stage: Box = s.tall
+    ? { x: M, y: top, w: W - M * 2, h: rest ? (s.side ? 800 : 860) : H - top - M }
+    : { x: M, y: top, w: rest ? (s.side ? 900 : 780) : W - M * 2, h: H - top - M };
+  const wide = people.reduce((n, p) => n + p.left + p.right, 0);
+  const room = stage.w - 14 * (people.length - 1);
+  const k = Math.min(room / wide, (stage.h - 66) / (985 - Math.min(...people.map((p) => p.top))));
+  const footing = stage.y + stage.h - 58;
+  /* 多出來的寬度平均放在兩個人中間和兩邊 */
+  const gap = (stage.w - wide * k) / people.length;
+  let x = stage.x + gap / 2;
+  for (const p of people) {
+    const cx = x + p.left * k;
+    x += (p.left + p.right) * k + gap;
+    const a = ((p.left + p.right) / 2) * k * 0.92;
+    const b = 20 * k;
     items.push(
       {
         type: 'path',
-        d: `M${cx - tall * 0.2} ${footing}A${tall * 0.2} ${tall * 0.022} 0 1 0 ${cx + tall * 0.2} ${footing}A${tall * 0.2} ${tall * 0.022} 0 1 0 ${cx - tall * 0.2} ${footing}Z`,
+        d: `M${cx - a} ${footing}A${a} ${b} 0 1 0 ${cx + a} ${footing}A${a} ${b} 0 1 0 ${cx - a} ${footing}Z`,
         fill: mix(s.paper, ink, 0.12),
       },
-      stand(c, rear, cx, footing - tall + 4, tall),
-      text(cx, people.y + people.h - 14, rear ? '背面' : '正面', 22, soft, {
-        anchor: 'middle',
-        weight: 600,
-      }),
+      { type: 'group', x: cx, y: footing - 985 * k + 4, scale: k, items: p.shapes },
+      text(cx, stage.y + stage.h - 14, FACING_ZH[p.v], 22, soft, { anchor: 'middle', weight: 600 }),
     );
   }
 
-  /* 右邊（下面）：姿勢、每一件、配色 */
-  const box = s.tall
-    ? { x: M, y: people.y + people.h + 14, w: W - M * 2, h: H - M - (people.y + people.h + 14) }
-    : {
-        x: people.x + people.w + 26,
-        y: top,
-        w: W - M - (people.x + people.w + 26),
-        h: H - M - top,
-      };
-  let y = box.y;
+  /* 右邊（下面）：姿勢、頭、每一件、配色 */
+  const box: Box = s.tall
+    ? { x: M, y: stage.y + stage.h + 14, w: W - M * 2, h: H - M - (stage.y + stage.h + 14) }
+    : { x: stage.x + stage.w + 22, y: top, w: W - M - (stage.x + stage.w + 22), h: H - M - top };
   const swatches = s.colors ? swatchesOf(c) : [];
   const cols = s.tall ? 12 : 6;
   const chipH = 98;
   const chips = swatches.length ? Math.ceil(swatches.length / cols) * chipH + 34 : 0;
-  const room = box.y + box.h - chips - y;
-  const heading = (label: string, at: number) =>
+  const heading = (label: string, y: number) =>
     items.push(
-      { type: 'rect', x: box.x, y: at + 4, w: 7, h: 22, fill: s.accent },
-      text(box.x + 18, at + 15, label, 22, ink, { weight: 700 }),
+      { type: 'rect', x: box.x, y: y + 4, w: 7, h: 22, fill: s.accent },
+      text(box.x + 18, y + 15, label, 22, ink, { weight: 700 }),
     );
-  const list = showItems ? itemsOf(c) : [];
-  if (list.length || pose) {
-    heading(list.length ? '服裝與配件' : '姿勢', y);
-    y += 38;
-    const area = { w: box.w, h: room - 38 - 12 };
-    /* 姿勢圖佔第一個位置的兩格寬 */
-    const cells = list.length + (pose ? 2 : 0);
-    const gap = 12;
-    let best = { n: 1, size: 0 };
-    for (let n = pose ? 2 : 1; n <= 8; n++) {
-      const rows = Math.ceil(cells / n);
-      const w = (area.w - gap * (n - 1)) / n;
-      const h = (area.h - gap * (rows - 1)) / rows;
-      const size = Math.min(w, h - 44);
-      if (size > best.size) best = { n, size };
-    }
-    const { n } = best;
-    const rows = Math.ceil(cells / n);
-    const w = (area.w - gap * (n - 1)) / n;
-    const h = Math.min((area.h - gap * (rows - 1)) / rows, w * 1.7 + 44);
-    const cell = (i: number, span = 1) => ({
-      x: box.x + (i % n) * (w + gap),
-      y: y + Math.floor(i / n) * (h + gap),
-      w: w * span + gap * (span - 1),
+
+  const look: Ink = { ink, soft, line, card };
+  const cells: Cell[] = [];
+  if (pose)
+    cells.push({
+      span: 2,
+      zh: `姿勢：${pose.name}`,
+      en: '',
+      draw: (q) => {
+        const w = Math.min(q.w, (q.h * 4) / 3);
+        return [
+          { type: 'image', source: pose.image, x: q.x + (q.w - w) / 2, y: q.y, w, h: (w * 3) / 4 },
+        ];
+      },
     });
-    const frame = (q: { x: number; y: number; w: number }, zh: string, en: string) => {
-      items.push({
-        type: 'rect',
-        x: q.x,
-        y: q.y,
-        w: q.w,
-        h,
-        radius: 10,
-        fill: card,
-        stroke: line,
-        width: 1.6,
+  if (s.heads)
+    cells.push({
+      span: 2,
+      zh: '頭部',
+      en: `head: ${facings.join(', ')}`,
+      draw: (q) =>
+        people.flatMap((p, i): Shape[] => {
+          const w = q.w / people.length;
+          const y0 = Math.max(-150, Math.min(...people.map((v) => v.top))) - 6;
+          const scale = Math.min((w - 6) / 196, q.h / (212 - y0));
+          const cx = q.x + w * (i + 0.5);
+          const [half, h] = [Math.min(w / 2 - 3, 112 * scale), (212 - y0) * scale];
+          const y = q.y + (q.h - h) / 2;
+          return [
+            clipTo(`M${cx - half} ${y}H${cx + half}V${y + h}H${cx - half}Z`, [
+              { type: 'group', x: cx, y: y - y0 * scale, scale, items: p.shapes },
+            ]),
+          ];
+        }),
+    });
+  if (s.items)
+    for (const it of itemsOf(c)) {
+      const both = s.detail && it.views.length > 1;
+      cells.push({
+        span: both ? 2 : 1,
+        zh: it.zh,
+        en: it.en,
+        draw: (q) =>
+          both
+            ? spread(it, q, true, look)
+            : [fitInto(it.views[0]!.shapes, q.x + 4, q.y + 4, q.w - 8, q.h - 6, 1.6)],
       });
+    }
+  if (cells.length) {
+    heading(s.items ? '服裝與配件' : cells[0]!.zh.split('：')[0]!, box.y);
+    const area = { y: box.y + 38, h: box.h - chips - 38 - (chips ? 12 : 0) };
+    const space = 12;
+    const foot = s.english ? 46 : 34;
+    const size = (n: number) => {
+      const { rows } = pack(cells, n);
+      return {
+        n,
+        w: (box.w - space * (n - 1)) / n,
+        h: (area.h - space * (rows - 1)) / rows,
+      };
+    };
+    const least = Math.max(...cells.map((v) => v.span));
+    let best = size(least);
+    for (let n = least + 1; n <= 10; n++) {
+      const v = size(n);
+      if (Math.min(v.w, v.h - foot) > Math.min(best.w, best.h - foot)) best = v;
+    }
+    const { at } = pack(cells, best.n);
+    const h = Math.min(best.h, best.w * 1.75 + foot);
+    cells.forEach((v, i) => {
+      const [col, row] = at[i]!;
+      const q = {
+        x: box.x + col * (best.w + space),
+        y: area.y + row * (h + space),
+        w: best.w * v.span + space * (v.span - 1),
+      };
       items.push(
-        fitted(q.x + q.w / 2, q.y + h - (s.english && en ? 34 : 22), zh, 19, q.w - 14, ink, {
+        { type: 'rect', ...q, h, radius: 10, fill: card, stroke: line, width: 1.6 },
+        ...v.draw({ x: q.x + 9, y: q.y + 9, w: q.w - 18, h: h - foot - 12 }),
+        fitted(q.x + q.w / 2, q.y + h - (s.english && v.en ? 34 : 20), v.zh, 19, q.w - 14, ink, {
           anchor: 'middle',
           weight: 600,
         }),
       );
-      if (s.english && en)
+      if (s.english && v.en)
         items.push(
-          fitted(q.x + q.w / 2, q.y + h - 13, en, 13, q.w - 14, soft, { anchor: 'middle' }),
+          fitted(q.x + q.w / 2, q.y + h - 13, v.en, 13, q.w - 14, soft, { anchor: 'middle' }),
         );
-    };
-    if (pose) {
-      const q = cell(0, 2);
-      frame(q, `姿勢：${pose.name}`, '');
-      const side = Math.min(q.w - 16, ((h - 52) * 4) / 3);
-      items.push({
-        type: 'image',
-        source: pose.image,
-        x: q.x + (q.w - side) / 2,
-        y: q.y + 8,
-        w: side,
-        h: (side * 3) / 4,
-      });
-    }
-    list.forEach((it, i) => {
-      const q = cell(i + (pose ? 2 : 0));
-      frame(q, it.zh, it.en);
-      items.push(fitInto(it.shapes, q.x + 12, q.y + 12, q.w - 24, h - (s.english ? 66 : 54), 1.6));
     });
   }
   if (swatches.length) {
-    const at = s.tall || list.length || pose ? box.y + box.h - chips : box.y;
-    heading('配色', at);
+    const y = s.tall || cells.length ? box.y + box.h - chips : box.y;
+    heading('配色', y);
     const w = box.w / cols;
     swatches.forEach((v, i) => {
       const x = box.x + (i % cols) * w;
-      const cy = at + 38 + Math.floor(i / cols) * chipH;
+      const cy = y + 38 + Math.floor(i / cols) * chipH;
       items.push(
         {
           type: 'rect',
