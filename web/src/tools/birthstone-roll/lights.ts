@@ -132,7 +132,7 @@ export const LIGHTS: readonly LightDef[] = [
     id: 'candle',
     name: '燭光',
     color: '#ffbf70',
-    from: 215,
+    from: -145,
     alt: 32,
     power: 112,
     size: 22,

@@ -148,7 +148,7 @@ export const ENTRIES: readonly EntryDef[] = [
     path: () => [0, 0],
     high: 9,
     spin: [4, 3],
-    push: 0.5,
+    push: 1,
     roll: 0,
     bounce: 0.52,
     seconds: 2.8,

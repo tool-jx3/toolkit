@@ -237,6 +237,7 @@ const CASES: Case[] = [
   { id: 'motion-capture', tab: '匯出', label: '檔名' },
   { id: 'avatar-studio', label: '名字' },
   { id: 'glass-light', tab: '匯出', label: '檔名' },
+  { id: 'birthstone-roll', tab: '匯出', label: '檔名' },
   {
     id: 'talk-sprite',
     tab: '畫面',

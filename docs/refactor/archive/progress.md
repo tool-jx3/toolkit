@@ -483,3 +483,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | npc-sketch、message-box、char-cutin、paper-mini、height-board、icon-maker、id-ticket、共用層（`core/figure` 從 full-figure 搬出來、`ui/useSamplePerson`） | 同一次檢查：示範人物原本是火柴人、灰剪影、色塊。NPC 速寫改成有臉的人，年代、年紀、職業、長相會影響髮型與衣服；其他六個用全身立繪內建的人，使用者放了圖就換掉 | ✅ |
 | 23 個一打開是空白的工具、共用層（`ui/SampleCover`、`core/figure/photo`、`core/figure/store`、`scripts/sample-pictures.mjs`） | 同一次檢查：空白的預覽上先給人看一張做好的成品，按「用這個範例試試」就放進來（原本有範例按鈕的 11 個照舊）；只在還沒動過的時候出現，不蓋掉已有的內容，一步可以復原 | ✅ |
 | focus-zoom | 新工具「集中線放大動畫」（使用者 2026-12-25 貼了「集中線ズームメーカー」的貼文說「加入這個」）；G2，1～6 下拉近或慢慢逼近、七種集中線、直書與一下一行的字、12 個現成的效果，存 GIF／WebP／APNG 與有音效的影片。只加新工具，沒有改共用的模組 | ✅ |
+| birthstone-roll、共用層（`exportGlb` 多一個選填的 `animations`） | 新工具「誕生石登場」（使用者 2026-12-25 只貼了介紹「拾光石 Tumblelight」的 X 貼文，解讀成想在站內有一樣的功能）：G12；剛體模擬的 12 種登場、自己寫的 WebGL2 折射與光斑、47 種寶石、26 種切工、37 種紙、8 種光、25 個範本；動圖、影片、透明圖、循環、含動作的 GLB。原作限非商用，只參考想法 | ✅ |

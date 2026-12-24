@@ -185,7 +185,8 @@ export function gemAt(d: RollDoc, t: number, fx: number, fy: number): number {
       const axis = turnV(m, [k === 0 ? half[0] : 0, k === 1 ? half[1] : 0, k === 2 ? half[2] : 0]);
       r += (axis[0] * dir[0] + axis[1] * dir[1] + axis[2] * dir[2]) ** 2;
     }
-    const v = len / (Math.sqrt(r) * sizeOf(g));
+    /* 正中央沒有方向可言 */
+    const v = len < 1e-3 ? 0 : len / (Math.sqrt(r) * sizeOf(g));
     if (v < near) {
       near = v;
       best = i;
