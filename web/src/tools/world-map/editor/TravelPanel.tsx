@@ -6,11 +6,12 @@
 import { useMemo } from 'react';
 import { historyGesture } from '@/core/storage';
 import { Field, NumberInput, Select, Toggle } from '@/ui';
-import { assetDef } from '../model/assets';
+import { kindName } from '../model/assets';
 import { formatLength, pathKm } from '../model/scale';
 import { gridOf } from '../model/terrain';
 import { travelForPath } from '../model/travel';
 import {
+  type MapImage,
   type MapPath,
   RANGES,
   type SelRef,
@@ -32,12 +33,13 @@ const fmt = (v: number) => formatLength(v);
 function usedList(
   ids: readonly string[],
   objects: readonly { id: string; kind: string }[],
+  images: readonly MapImage[],
 ): string {
   const counts = new Map<string, number>();
   for (const id of ids) {
     const o = objects.find((v) => v.id === id);
     if (!o) continue;
-    const name = assetDef(o.kind)?.name ?? o.kind;
+    const name = kindName(o.kind, images);
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return [...counts].map(([n, c]) => (c > 1 ? `${n} ×${c}` : n)).join('、');
@@ -88,7 +90,10 @@ export function TravelPanel({ sel, p }: { sel: SelRef; p: MapPath }) {
   if (m.infra.length) notes.push(T.infra(m.infra.length));
   if (m.bridged) notes.push(T.bridge);
   if (m.portUsed) notes.push(T.port);
-  const used = [usedList(m.hazards, doc.objects), usedList(m.infra, doc.objects)]
+  const used = [
+    usedList(m.hazards, doc.objects, doc.images),
+    usedList(m.infra, doc.objects, doc.images),
+  ]
     .filter(Boolean)
     .join('、');
   const byTerrain = m.terrain

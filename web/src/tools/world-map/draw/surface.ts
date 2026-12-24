@@ -173,6 +173,71 @@ function marsh(ctx: Ctx, seed: number) {
   ctx.globalAlpha = 1;
 }
 
+/** 只用線畫的主題：草叢、沙點、風吹的短線、水面的橫線 */
+function penTile(ctx: Ctx, type: 1 | 4 | 5 | 6, seed: number, color: string) {
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 0.8;
+  ctx.globalAlpha = 0.45;
+  ctx.beginPath();
+  const at = (i: number, salt: number): [number, number] => [
+    14 + rnd(seed, i, salt) * (TILE - 28),
+    14 + rnd(seed, i, salt + 1) * (TILE - 28),
+  ];
+  if (type === 1) {
+    for (let i = 0; i < 26; i++) {
+      const [x, y] = at(i, 71);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - 2.6, y - 4.4);
+      ctx.moveTo(x + 1.4, y);
+      ctx.lineTo(x + 1.4, y - 6);
+      ctx.moveTo(x + 2.8, y);
+      ctx.lineTo(x + 5.4, y - 4);
+    }
+    ctx.stroke();
+  } else if (type === 4) {
+    for (let i = 0; i < 300; i++) {
+      const [x, y] = at(i, 73);
+      ctx.moveTo(x + 0.7, y);
+      ctx.arc(x, y, 0.7, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const [x, y] = at(i, 75);
+      ctx.moveTo(x - 22, y + 4);
+      ctx.quadraticCurveTo(x - 6, y - 11, x + 22, y + 3);
+    }
+    ctx.stroke();
+  } else if (type === 5) {
+    for (let i = 0; i < 20; i++) {
+      const [x, y] = at(i, 77);
+      const w = 10 + rnd(seed, i, 79) * 16;
+      ctx.moveTo(x - w, y);
+      ctx.quadraticCurveTo(x, y - 5, x + w, y);
+    }
+    ctx.stroke();
+  } else {
+    for (let i = 0; i < 46; i++) {
+      const [x, y] = at(i, 81);
+      const w = 5 + rnd(seed, i, 83) * 8;
+      ctx.moveTo(x - w, y);
+      ctx.lineTo(x + w, y);
+      ctx.moveTo(x - w * 0.5, y + 3.4);
+      ctx.lineTo(x + w * 0.7, y + 3.4);
+      if (i % 3 === 0) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x - 2, y - 8);
+        ctx.moveTo(x + 2, y);
+        ctx.lineTo(x + 3, y - 10);
+      }
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
 const PAINTERS = { 1: plain, 4: desert, 5: snow, 6: marsh } as const;
 
 const tiles = new Map<string, HTMLCanvasElement>();
@@ -187,13 +252,25 @@ function cached(key: string, make: () => HTMLCanvasElement): HTMLCanvasElement {
 }
 
 /** 地表的圖磚（scale：1 px 地圖＝幾 px 圖磚） */
-export function surfaceTile(type: 1 | 4 | 5 | 6, seed: number, scale: number): HTMLCanvasElement {
+export function surfaceTile(
+  type: 1 | 4 | 5 | 6,
+  seed: number,
+  scale: number,
+  look: { pen?: string; grain?: string } = {},
+): HTMLCanvasElement {
   const s = Math.max(0.25, Math.min(4, scale));
-  return cached(`s${type}:${seed}:${s}`, () => {
+  return cached(`s${type}:${seed}:${s}:${look.pen ?? ''}:${look.grain ?? ''}`, () => {
     const c = canvas(TILE * s, TILE * s);
     const ctx = c.getContext('2d')!;
     ctx.scale(c.width / TILE, c.height / TILE);
-    PAINTERS[type](ctx, seed);
+    if (look.pen) penTile(ctx, type, seed, look.pen);
+    else PAINTERS[type](ctx, seed);
+    /* 花紋的形狀留著，顏色整個換成 grain */
+    if (look.grain) {
+      ctx.globalCompositeOperation = 'source-in';
+      ctx.fillStyle = look.grain;
+      ctx.fillRect(0, 0, TILE, TILE);
+    }
     return c;
   });
 }

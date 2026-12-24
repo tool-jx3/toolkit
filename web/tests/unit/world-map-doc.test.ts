@@ -3,9 +3,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { parseProject, serializeProject } from '@/core/storage';
+import { kindName } from '@/tools/world-map/model/assets';
 import { blankDoc, newNote, newObject, newPath, newRegion } from '@/tools/world-map/model/factory';
 import { fromOriginal, normalizeDoc, OriginalFileError } from '@/tools/world-map/model/normalize';
 import { sampleDoc } from '@/tools/world-map/model/samples';
+import { imageBox, imageIdOf, imageKind } from '@/tools/world-map/model/types';
 import { forAudience, secretCount } from '@/tools/world-map/model/visibility';
 
 describe('專案檔（F71、3.14）', () => {
@@ -231,5 +233,41 @@ describe('公開用不含 GM 專用（F51、F68）', () => {
     expect(p.regions).toBe(d.regions);
     expect(p.terrain).toBe(d.terrain);
     expect(forAudience(d, 'gm')).toBe(d);
+  });
+});
+
+describe('自己的圖（F84～F86）', () => {
+  const img = (id: string, name = '龍') => ({ id, name, width: 60, height: 30 });
+
+  it('讀檔時：清單去掉重複與壞的、不在清單裡的圖不留在地圖上、大小夾在 12～800', () => {
+    const raw = JSON.parse(JSON.stringify(blankDoc()));
+    raw.images = [img('a'), img('a', '重複'), img('../b'), 3, { ...img('c'), width: 'x' }];
+    raw.objects = [
+      { ...newObject(imageKind('a'), 100, 100), size: 5000 },
+      { ...newObject(imageKind('沒有'), 100, 100) },
+    ];
+    const n = normalizeDoc(raw)!;
+    expect(n.images.map((v) => [v.id, v.name, v.width])).toEqual([
+      ['a', '龍', 60],
+      ['c', '龍', 100],
+    ]);
+    expect(n.objects).toHaveLength(1);
+    expect(n.objects[0]).toMatchObject({ kind: 'image:a', size: 800 });
+    expect(normalizeDoc(JSON.parse(JSON.stringify(n)))).toEqual(n);
+  });
+
+  it('版本 2 的檔案沒有 images：當成沒有圖', () => {
+    const d = sampleDoc('continent');
+    const raw = JSON.parse(JSON.stringify(d));
+    delete raw.images;
+    expect(normalizeDoc(raw)).toEqual({ ...d, images: [] });
+  });
+
+  it('外框照長寬比、名字從清單找', () => {
+    expect(imageBox(70, img('a'))).toEqual({ w: 105, h: 52.5 });
+    expect(imageIdOf('castle')).toBeNull();
+    expect(kindName(imageKind('a'), [img('a')])).toBe('龍');
+    expect(kindName(imageKind('b'), [img('a')])).toBe('自己的圖');
+    expect(kindName('castle', [])).not.toBe('castle');
   });
 });

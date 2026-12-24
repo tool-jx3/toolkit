@@ -23,9 +23,10 @@ import {
 export const TOOL_ID = 'world-map';
 /**
  * 存檔格式版本。1：第一批。2：路線多了旅程的設定（`travelMode`、`dailyKm`、`difficulty`、`access`、`simpleCalc`）、
- * 地圖的尺寸多了 16:9、正方形、直式（`cols`／`rows`；2026-11-05 第二批）。版本 1 的資料讀進來一律經過 normalizeDoc（少了的欄位補預設）。
+ * 地圖的尺寸多了 16:9、正方形、直式（`cols`／`rows`；2026-11-05 第二批）。
+ * 3：多了自己的圖（`images`，素材的 `kind` 可以是 `image:<id>`）與六種主題（2026-12-24）。舊版本的資料讀進來一律經過 normalizeDoc（少了的欄位補預設）。
  */
-export const DATA_VERSION = 2;
+export const DATA_VERSION = 3;
 
 export const starterDoc = (): WorldDoc => sampleDoc('continent');
 

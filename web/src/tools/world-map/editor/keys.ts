@@ -51,7 +51,7 @@ export function handleKeyDown(e: KeyboardEvent): void {
   if (mod && key === 's') {
     e.preventDefault();
     (document.activeElement as HTMLElement | null)?.blur();
-    saveProjectFile();
+    void saveProjectFile();
     return;
   }
   const target = e.target;

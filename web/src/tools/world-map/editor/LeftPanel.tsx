@@ -39,6 +39,7 @@ import { S } from '../strings';
 import * as act from './actions';
 import { editor } from './controller';
 import { openExport } from './ExportDialog';
+import { OwnImages } from './OwnImages';
 import { setEditor, type ToolId, useDoc, useEditor, usePrefs } from './store';
 
 const g = historyGesture(useDoc);
@@ -289,6 +290,7 @@ function AssetsTab() {
       ) : (
         <p className="m-0 text-xs text-muted">{S.assets.empty}</p>
       )}
+      <OwnImages />
       <ToolButton tool="note" icon={<Type />} keyHint="T" />
       <p className="m-0 text-xs text-muted">{S.assets.hint}</p>
     </div>

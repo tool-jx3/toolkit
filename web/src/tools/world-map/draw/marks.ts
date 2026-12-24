@@ -5,6 +5,7 @@
  * - 山：一座主峰（左亮右暗、稜線、右側兩三道陰影線），一半的變體後面多一座小峰；山腳一圈淡淡的土色；
  *   雪原上山頂覆雪（越冷雪線越低）；靠近森林的山坡長出幾叢綠。
  */
+import { drawLineMountain, drawLineTree } from './lineMarks';
 import { type BuildColors, mix, type ReliefColors, SNOW_SHADE, SNOW_WHITE, tint } from './palette';
 
 type Ctx = CanvasRenderingContext2D;
@@ -22,6 +23,10 @@ export const treeRadius = (n: number): number => 10.9 * (0.84 + n * 0.28);
 
 export function drawTree(ctx: Ctx, p: ReliefColors, n: number, snow = 0): void {
   const r = treeRadius(n);
+  if (p.line2d) {
+    drawLineTree(ctx, p, r, n, snow);
+    return;
+  }
   const leaf = tint(p.tree, (n - 0.5) * 14);
   const bark = mix('#6c5236', '#8e9c94', snow * 0.65);
   const lean = (n - 0.5) * 0.18;
@@ -178,6 +183,11 @@ function peakShape(
 }
 
 export function drawMountain(ctx: Ctx, base: ReliefColors, n: number, snow = 0, wood = 0): void {
+  if (base.line2d) {
+    const { w, h } = mountainSize(n);
+    drawLineMountain(ctx, base, w, h, n, snow);
+    return;
+  }
   let p = base;
   if (wood) {
     const k = wood * (1 - snow * 0.8);

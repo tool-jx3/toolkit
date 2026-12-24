@@ -19,11 +19,11 @@ import {
   TextInput,
   Toggle,
 } from '@/ui';
-import { assetIconUrl } from '../draw/thumbs';
-import { assetDef } from '../model/assets';
+import { kindName } from '../model/assets';
 import {
   CELL,
   DOCK_SIDES,
+  imageIdOf,
   LABEL_FONTS,
   LIMITS,
   type MapObject,
@@ -36,6 +36,7 @@ import {
 import { S } from '../strings';
 import * as act from './actions';
 import { Minimap } from './Minimap';
+import { KindIcon } from './OwnImages';
 import { setEditor, useDoc, useEditor } from './store';
 import { TravelPanel } from './TravelPanel';
 
@@ -243,6 +244,7 @@ function RegionProps({ sel, r }: { sel: SelRef; r: Region }) {
 }
 
 function ObjectProps({ sel, o }: { sel: SelRef; o: MapObject }) {
+  const size = imageIdOf(o.kind) === null ? RANGES.objectSize : RANGES.imageSize;
   return (
     <>
       <NameField
@@ -255,8 +257,8 @@ function ObjectProps({ sel, o }: { sel: SelRef; o: MapObject }) {
       <SliderField
         label={S.inspector.size}
         value={o.size}
-        min={RANGES.objectSize.min}
-        max={RANGES.objectSize.max}
+        min={size.min}
+        max={size.max}
         unit="px"
         onChange={(v) => act.patchItem(sel, { size: v })}
       />
@@ -362,7 +364,7 @@ function Selection() {
     return <p className="m-0 text-xs leading-relaxed text-muted">{S.inspector.empty}</p>;
   const title =
     sel.kind === 'object'
-      ? (assetDef((item as MapObject).kind)?.name ?? '')
+      ? kindName((item as MapObject).kind, doc.images)
       : sel.kind === 'path'
         ? S.pathNames[(item as MapPath).kind]
         : sel.kind === 'region'
@@ -372,9 +374,9 @@ function Selection() {
     <div className="flex flex-col gap-2.5" data-testid="inspector">
       <div className="flex items-center gap-2">
         {sel.kind === 'object' ? (
-          <img
-            src={assetIconUrl((item as MapObject).kind, doc.theme)}
-            alt=""
+          <KindIcon
+            kind={(item as MapObject).kind}
+            theme={doc.theme}
             className="size-9 shrink-0 object-contain"
           />
         ) : null}

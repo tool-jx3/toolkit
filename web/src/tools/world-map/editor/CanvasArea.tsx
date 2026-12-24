@@ -6,7 +6,7 @@
 import { Maximize, Minus, Plus } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button, IconButton } from '@/ui';
-import { assetDef } from '../model/assets';
+import { kindName } from '../model/assets';
 import { CELL } from '../model/types';
 import { S } from '../strings';
 import { editor } from './controller';
@@ -44,10 +44,10 @@ function StatusBar() {
   const audience = useEditor((s) => s.audience);
   const asset = useEditor((s) => s.asset);
   const zoom = useEditor((s) => s.zoomPct);
+  const images = useDoc((s) => s.data.images);
   const cols = useDoc((s) => s.data.cols);
   const rows = useDoc((s) => s.data.rows);
-  const name =
-    tool === 'asset' ? `${S.tools.asset}：${assetDef(asset)?.name ?? ''}` : S.tools[tool];
+  const name = tool === 'asset' ? `${S.tools.asset}：${kindName(asset, images)}` : S.tools[tool];
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
       <span className="font-semibold text-fg" data-testid="tool-name">

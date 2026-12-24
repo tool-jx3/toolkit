@@ -2,7 +2,9 @@
  * 編輯操作（按鈕、快捷鍵、畫布共用）：改資料的一律經過 useDoc（一次操作＝一步復原）。
  */
 import type { Draft } from 'immer';
+import { addImageFiles } from '@/core/assets';
 import type { ConfirmOptions, ToastOptions } from '@/ui';
+import { assets } from '../draw/images';
 import type { Audience } from '../draw/render';
 import { climateAt } from '../model/climate';
 import {
@@ -28,6 +30,8 @@ import { type SampleId, sampleDoc } from '../model/samples';
 import { decodeCells, gridOf } from '../model/terrain';
 import {
   CELL,
+  imageBox,
+  imageKind,
   LIMITS,
   MAP_SIZES,
   type MapObject,
@@ -94,6 +98,43 @@ export function armAsset(kind: string): void {
   }
   editor.cancelDraft();
   setEditor({ tool: 'asset', asset: kind });
+}
+
+/** 放進自己的圖：縮到 1200 px、存進資產庫、加進清單；加好一張時直接拿在手上，點地圖就能放 */
+export async function addOwnImages(files: readonly File[]): Promise<void> {
+  if (playerLocked()) return;
+  const { loaded, failed } = await addImageFiles(assets, files, { maxSide: 1200 });
+  if (failed.length) notify(S.own.failed(failed.join('、')), 'danger');
+  if (loaded.some((v) => !v.persisted)) notify(S.own.notSaved, 'warning');
+  const have = new Set(docNow().images.map((v) => v.id));
+  const fresh = loaded.map((v) => v.ref).filter((v) => !have.has(v.id) && have.add(v.id));
+  const room = LIMITS.images - docNow().images.length;
+  if (fresh.length > room) notify(S.own.limit(LIMITS.images), 'warning');
+  const add = fresh.slice(0, Math.max(0, room));
+  if (add.length)
+    useDoc.getState().update((d) => {
+      for (const v of add)
+        d.images.push({
+          id: v.id,
+          name: (v.name ?? '').replace(/\.[^.]+$/, '').slice(0, LIMITS.name),
+          width: v.width,
+          height: v.height,
+        });
+    });
+  const last = loaded.at(-1)?.ref.id;
+  if (last && docNow().images.some((v) => v.id === last)) armAsset(imageKind(last));
+}
+/** 從清單拿掉；地圖上放的也一起拿掉（一步復原） */
+export function removeOwnImage(id: string): void {
+  if (playerLocked()) return;
+  const kind = imageKind(id);
+  const count = docNow().objects.filter((o) => o.kind === kind).length;
+  useDoc.getState().update((d) => {
+    d.images = d.images.filter((v) => v.id !== id);
+    d.objects = d.objects.filter((o) => o.kind !== kind);
+  });
+  setEditor({ sel: null, tool: 'select', asset: 'town' });
+  notify(S.own.removed(count), 'info');
 }
 
 /**
@@ -189,6 +230,14 @@ export function placeAsset(kind: string, p: Pt): void {
     return;
   }
   const o = newObject(kind, p.x, p.y);
+  const own = d.images.find((v) => imageKind(v.id) === kind);
+  /* 自己的圖：名字放在圖的下緣外面 */
+  if (own)
+    o.labelDy = clamp(
+      Math.round(imageBox(o.size, own).h / 2 + 14),
+      -RANGES.labelOffset,
+      RANGES.labelOffset,
+    );
   useDoc.getState().update((dd) => {
     dd.objects.push(o);
   });
@@ -400,7 +449,9 @@ export function addInnerWall(): void {
 /** 換上新的地圖（一步復原；主題、畫法以外全部換掉）。畫面的倍率與工具不變。 */
 function replaceDoc(next: WorldDoc): void {
   editor.cancelDraft();
-  useDoc.getState().update(() => next);
+  /* 自己的圖的清單留著，新的地圖上還能用 */
+  const { images } = docNow();
+  useDoc.getState().update(() => ({ ...next, images }));
   setEditor({ sel: null });
 }
 

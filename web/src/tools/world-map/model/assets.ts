@@ -1,6 +1,8 @@
 /**
  * 配置素材的目錄：32 種（圖形是本站自己畫的，見 draw/assets.ts）。
  */
+import { imageIdOf, type MapImage } from './types';
+
 export type AssetCategory = 'settlement' | 'nature' | 'adventure' | 'symbol';
 export const ASSET_CATEGORIES: readonly AssetCategory[] = [
   'settlement',
@@ -61,6 +63,12 @@ export const ASSETS: readonly AssetDef[] = [
 
 const BY_KIND = new Map(ASSETS.map((a) => [a.kind, a]));
 export const assetDef = (kind: string): AssetDef | undefined => BY_KIND.get(kind);
+/** 素材的名字；自己的圖用圖的名字 */
+export function kindName(kind: string, images: readonly MapImage[]): string {
+  const own = imageIdOf(kind);
+  if (own !== null) return images.find((v) => v.id === own)?.name || '自己的圖';
+  return assetDef(kind)?.name ?? kind;
+}
 export const isAssetKind = (kind: unknown): kind is string =>
   typeof kind === 'string' && BY_KIND.has(kind);
 

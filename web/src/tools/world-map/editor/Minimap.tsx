@@ -3,6 +3,7 @@
  * 地圖改了之後約 0.25 秒才重畫（拖曳、一筆的過程中不跟著重畫）。
  */
 import { useEffect, useRef } from 'react';
+import { onImages } from '../draw/images';
 import { deriveDoc, renderMap } from '../draw/render';
 import { gridOf } from '../model/terrain';
 import { CELL } from '../model/types';
@@ -74,9 +75,11 @@ export function Minimap() {
       timer = setTimeout(rebuild, 250);
     });
     const unsubView = editor.onView(paint);
+    const unsubImages = onImages(rebuild);
     return () => {
       unsubDoc();
       unsubView();
+      unsubImages();
       if (timer) clearTimeout(timer);
     };
   }, []);

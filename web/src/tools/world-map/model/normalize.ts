@@ -14,9 +14,11 @@ import {
   type DockSide,
   FONT_STYLES,
   type FontStyle,
+  imageIdOf,
   LABEL_FONTS,
   type LabelFont,
   LIMITS,
+  type MapImage,
   type MapObject,
   type MapPath,
   type MapSettings,
@@ -58,6 +60,8 @@ export interface NormalizeContext {
   w: number;
   h: number;
   ids: Set<string>;
+  /** 自己的圖的 id（原作的作業檔沒有） */
+  images?: ReadonlySet<string>;
 }
 
 function point(v: unknown, c: NormalizeContext): Pt {
@@ -104,7 +108,10 @@ export function normalizeObject(
 ): MapObject | null {
   if (!isObj(v)) return null;
   const kind = v[kindKey];
-  if (typeof kind !== 'string' || !assetDef(kind)) return null;
+  if (typeof kind !== 'string') return null;
+  const own = imageIdOf(kind);
+  if (own === null ? !assetDef(kind) : !c.images?.has(own)) return null;
+  const size = own === null ? RANGES.objectSize : RANGES.imageSize;
   const p = point(v, c);
   const L = RANGES.labelOffset;
   return {
@@ -112,7 +119,7 @@ export function normalizeObject(
     kind,
     x: p.x,
     y: p.y,
-    size: num(v.size, RANGES.objectSize.min, RANGES.objectSize.max, RANGES.objectSize.def),
+    size: num(v.size, size.min, size.max, size.def),
     rotation: num(v.rotation, RANGES.rotation.min, RANGES.rotation.max, 0),
     flip: v.flip === true,
     dock: pick<DockSide>(v.dock ?? v.portSide, DOCK_SIDES, 'auto'),
@@ -212,6 +219,24 @@ function normalizeSettings(v: unknown, legacy = false): MapSettings {
 const cellsOk = (s: unknown, n: number, allowed: RegExp): s is string =>
   typeof s === 'string' && s.length === n && allowed.test(s);
 
+/** 自己的圖的清單（同一張只留一筆；圖的內容在資產庫） */
+function normalizeImages(raw: unknown): MapImage[] {
+  const seen = new Set<string>();
+  const out: MapImage[] = [];
+  for (const v of list(raw, LIMITS.images)) {
+    if (!isObj(v) || typeof v.id !== 'string' || !/^[\w-]{1,80}$/.test(v.id) || seen.has(v.id))
+      continue;
+    seen.add(v.id);
+    out.push({
+      id: v.id,
+      name: str(v.name, LIMITS.name),
+      width: Math.round(num(v.width, 1, 20000, 100)),
+      height: Math.round(num(v.height, 1, 20000, 100)),
+    });
+  }
+  return out;
+}
+
 /** 本站的資料（自動儲存、專案檔） */
 export function normalizeDoc(raw: unknown): WorldDoc | null {
   if (!isObj(raw)) return null;
@@ -228,7 +253,13 @@ export function normalizeDoc(raw: unknown): WorldDoc | null {
         Uint8Array.from(raw.ground, (ch) => ch.charCodeAt(0) - 48),
       )
     : inferGround(terrain, cols, rows);
-  const c: NormalizeContext = { w: cols * 12, h: rows * 12, ids: new Set() };
+  const images = normalizeImages(raw.images);
+  const c: NormalizeContext = {
+    w: cols * 12,
+    h: rows * 12,
+    ids: new Set(),
+    images: new Set(images.map((v) => v.id)),
+  };
   return {
     title: str(raw.title, LIMITS.title),
     seed: Math.floor(num(raw.seed, 0, 4294967295, 701)),
@@ -244,6 +275,7 @@ export function normalizeDoc(raw: unknown): WorldDoc | null {
     objects: list(raw.objects, LIMITS.objects)
       .map((v) => normalizeObject(v, c))
       .filter((v): v is MapObject => !!v),
+    images,
     paths: list(raw.paths, LIMITS.paths)
       .map((v) => normalizePath(v, c))
       .filter((v): v is MapPath => !!v),
@@ -314,6 +346,7 @@ export function fromOriginal(raw: unknown): OriginalImport {
     objects: list(raw.objects, LIMITS.objects)
       .map((v) => normalizeObject(v, c, 'key'))
       .filter((v): v is MapObject => !!v),
+    images: [],
     paths: list(raw.paths, LIMITS.paths)
       .map((v) => normalizePath(v, c))
       .filter((v): v is MapPath => !!v),

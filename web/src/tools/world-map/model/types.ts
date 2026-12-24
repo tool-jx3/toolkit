@@ -47,8 +47,19 @@ export type Paint = (typeof PAINTS)[number];
 export type BrushAction = Paint | 'sea' | 'relief';
 
 export type DrawMode = 'grid' | 'free';
-export type ThemeId = 'parchment' | 'night' | 'atlas';
-export const THEME_IDS: readonly ThemeId[] = ['parchment', 'night', 'atlas'];
+/** 主題。後面六種是 2026-12-24 加的；墨線、藏寶圖、藍曬圖的山與森林只用線畫（畫法見 draw/lineMarks.ts） */
+export const THEME_IDS = [
+  'parchment',
+  'night',
+  'atlas',
+  'ink',
+  'treasure',
+  'blueprint',
+  'storybook',
+  'sumi',
+  'ember',
+] as const;
+export type ThemeId = (typeof THEME_IDS)[number];
 export type FontStyle = 'serif' | 'sans' | 'rounded';
 export const FONT_STYLES: readonly FontStyle[] = ['serif', 'sans', 'rounded'];
 /** 國名、地名的個別字型：auto＝跟著整張地圖 */
@@ -118,9 +129,20 @@ export interface MapPath {
 export type DockSide = 'auto' | 'left' | 'right' | 'up' | 'down';
 export const DOCK_SIDES: readonly DockSide[] = ['auto', 'left', 'right', 'up', 'down'];
 
+/** 使用者自己放的圖（圖本身在資產庫；放在地圖上的那幾個是 kind＝`image:<id>` 的素材） */
+export interface MapImage {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+}
+export const imageKind = (id: string): string => `image:${id}`;
+export const imageIdOf = (kind: string): string | null =>
+  kind.startsWith('image:') ? kind.slice(6) : null;
+
 export interface MapObject {
   id: string;
-  /** 素材的種類（assets.ts） */
+  /** 素材的種類（assets.ts；自己的圖是 `image:<id>`） */
   kind: string;
   x: number;
   y: number;
@@ -178,6 +200,8 @@ export interface WorldDoc {
   ground: string;
   regions: Region[];
   objects: MapObject[];
+  /** 自己的圖（能放到地圖上的清單） */
+  images: MapImage[];
   paths: MapPath[];
   notes: Note[];
   settings: MapSettings;
@@ -195,6 +219,7 @@ export const LIMITS = {
   regions: 80,
   paths: 200,
   objects: 1000,
+  images: 60,
   notes: 300,
   points: 256,
   title: 80,
@@ -206,6 +231,8 @@ export const LIMITS = {
 export const RANGES = {
   brush: { min: 2, max: 22, def: 7 },
   objectSize: { min: 12, max: 130, def: 38 },
+  /** 自己的圖：可以放得比較大（長邊是大小的 1.5 倍，和素材的圖形相同） */
+  imageSize: { min: 12, max: 800, def: 70 },
   rotation: { min: -180, max: 180, def: 0 },
   labelOffset: 300,
   labelDy: 34,
@@ -217,6 +244,18 @@ export const RANGES = {
   dailyKm: { min: 1, max: 1000 },
   kmPer100: { min: 0.01, max: 100000, def: 50 },
 } as const;
+
+/** 自己的圖在地圖上的寬、高（長邊＝大小 × 1.5） */
+export function imageBox(
+  size: number,
+  img: Pick<MapImage, 'width' | 'height'>,
+): {
+  w: number;
+  h: number;
+} {
+  const k = (size * 1.5) / Math.max(1, img.width, img.height);
+  return { w: img.width * k, h: img.height * k };
+}
 
 export const pathWidthDefault = (kind: PathKind): number =>
   kind === 'river' || kind === 'wall' ? 5 : 3;

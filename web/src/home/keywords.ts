@@ -202,7 +202,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'tile-map': '像素地圖 rpg maker 圖塊 tileset 地磚 像素 瓦片',
   'train-timetable': '火車 電車 車站 班次 時刻 發車 列車 看板',
   'treasure-map': '寶藏 海盜 羊皮紙 藏寶 古地圖 島嶼 尋寶',
-  'world-map': '大陸 奇幻地圖 世界觀 國家 地理 島嶼 架空 fantasy map',
+  'world-map': '大陸 奇幻地圖 世界觀 國家 地理 島嶼 架空 藏寶圖 藍曬圖 手繪地圖 水墨 fantasy map',
 
   jizura: '歌詞 mv pv 文字動畫 歌曲 影片',
   'fantasy-map': '大陸 世界觀 國家 azgaar 世界地圖 架空',
@@ -372,6 +372,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '捏臉 捏人 捏他 紙娃娃 換裝 角色產生 頭像 大頭貼 oc 原創角色 npc picrew meiker psd 分層 圖層 零件 製作器 dress up avatar maker 立繪',
   'talk-sprite':
     'pngtuber vtuber png 立繪 說話 張嘴 對嘴 口型 嘴型 麥克風 聲音 音量 直播 實況 obs 眨眼 表情 差分 veadotube 口パク ずんだもん 影片 台詞',
+  'stream-goods':
+    '直播 實況 開台 vtuber twitch youtube 時間表 行程表 週表 課表 公告 追隨 訂閱 贊助 通知 提示 alert 動畫 streamelements streamlabs obs 面板 panel 頻道 徽章 badge 會員 配信 スケジュール 配信予定 アラート パネル バッジ schedule',
   'full-figure':
     '捏人 捏他 捏角色 紙娃娃 換裝 全身 立繪 半身 角色產生 角色產生器 oc 原創角色 npc 人物 衣服 服裝 制服 和服 鎧甲 武器 體型 姿勢 差分 表情 棋子 token 分層 psd 扁平風 avatar maker character creator dress up charat picrew 立ち絵 キャラメーカー 스탠딩',
   'hero-mini':
