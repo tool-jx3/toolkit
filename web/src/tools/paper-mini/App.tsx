@@ -2,12 +2,14 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { type AssetImageRef, useAssetBitmaps } from '@/core/assets';
+import type { SampleSpec } from '@/core/figure/sample';
 import { Button, Field, Section, Segmented, Tabs } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { DocToolShell, PictureExport, PictureStage } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PicturePdfButton } from '@/ui/PicturePdf';
+import { useSamplePeople } from '@/ui/useSamplePerson';
 import { type Art, foldedPicture, type Images, pagePicture, ratioOf } from './art';
 import { layoutPages } from './layout';
 import {
@@ -26,6 +28,16 @@ import { BACK_LABEL, BASE_HINT, BASE_LABEL, PAPER_LABEL, S } from './strings';
 const F = createDocFields(tool);
 const files = docAssets(tool, assets, imageIds);
 const nameOf = (m: Mini, i: number) => m.name.trim() || `第 ${i + 1} 個棋子`;
+
+/** 還沒放圖的棋子輪流站這些人（內建的三個棋子：調查員、教徒、怪物） */
+const PEOPLE: SampleSpec[] = [
+  '巷口的偵探',
+  '夜間的司祭',
+  '紅龍的後裔',
+  '王國的騎士',
+  '森林的遊俠',
+  '見習法師',
+].map((person) => ({ person, height: 900 }));
 
 /** 剪影：形狀照立繪、顏色全黑；同一張圖只做一次 */
 const shadows = new WeakMap<object, Art>();
@@ -168,15 +180,21 @@ export function App() {
     assets,
     imageIds(d).filter((x): x is string => !!x),
   );
+  const people = useSamplePeople(d.minis.some((m) => !m.image) ? PEOPLE : null);
   const images = useMemo<Images>(
     () => ({
+      person: (m, dark) => {
+        const at = d.minis.findIndex((x) => x.id === m.id);
+        const c = people?.[at % people.length];
+        return c && (dark ? shadowOf(c) : c);
+      },
       get: (k) => bitmaps.get(k),
       shadow: (k) => {
         const b = bitmaps.get(k);
         return b && shadowOf(b);
       },
     }),
-    [bitmaps],
+    [bitmaps, people, d.minis],
   );
   const layout = useMemo(() => layoutPages(d, ratioOf(images)), [d, images]);
   const total = layout.pages.length;

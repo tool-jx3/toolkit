@@ -10,6 +10,8 @@ export interface Images {
   get(id: string): Art | undefined;
   /** 剪影 */
   shadow(id: string): Art | undefined;
+  /** 還沒放圖的棋子站的示範人物 */
+  person?(m: Mini, shadow: boolean): Art | undefined;
 }
 const CUT = '#8a8a8a';
 const FOLD = '#6a6a6a';
@@ -19,7 +21,7 @@ const FIGURE = 0.46;
 export const ratioOf =
   (images: Images) =>
   (m: Mini): number => {
-    const img = m.image ? images.get(m.image.id) : undefined;
+    const img = m.image ? images.get(m.image.id) : images.person?.(m, false);
     return img ? Math.min(3, img.width / img.height) : FIGURE;
   };
 function figure(x: number, y: number, w: number, h: number, fill: string): Shape[] {
@@ -58,7 +60,7 @@ export function pieceShapes(d: MiniDoc, p: Placed, images: Images): Shape[] {
   const foot = (d.base === 'tent' ? 6 : d.baseSize) * MM;
   const end = (d.base === 'tent' ? baseDepth(d) : d.baseSize) * MM;
   const out: Shape[] = [rect(0, 0, fw, p.h * MM, { fill: d.paperColor })];
-  const front = mini.image ? images.get(mini.image.id) : undefined;
+  const front = mini.image ? images.get(mini.image.id) : images.person?.(mini, false);
   const h = mini.height * MM;
   const label = [
     d.names ? mini.name.trim() : '',
@@ -71,7 +73,8 @@ export function pieceShapes(d: MiniDoc, p: Placed, images: Images): Shape[] {
     const items: Shape[] = [];
     const kind = back ? mini.back : null;
     const own = kind === 'image' && mini.backImage ? images.get(mini.backImage.id) : undefined;
-    const src = kind === 'shadow' && mini.image ? images.shadow(mini.image.id) : (own ?? front);
+    const dark = mini.image ? images.shadow(mini.image.id) : images.person?.(mini, true);
+    const src = kind === 'shadow' ? dark : (own ?? front);
     if (kind !== 'none') {
       if (kind === 'image' && !own)
         items.push(

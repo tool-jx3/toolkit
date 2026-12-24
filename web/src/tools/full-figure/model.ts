@@ -1,3 +1,30 @@
+import type { Wear } from '@/core/figure/art';
+import { BODIES } from '@/core/figure/body';
+import { BOTTOMS } from '@/core/figure/bottoms';
+import {
+  type Character,
+  colorsOf,
+  makeLook,
+  makeWear,
+  sampleCharacter,
+} from '@/core/figure/character';
+import { BELTS, GLOVES, HAIR_LENGTHS, PACKS } from '@/core/figure/extras';
+import { fits } from '@/core/figure/fits';
+import { ITEMS } from '@/core/figure/items';
+import type { Colors } from '@/core/figure/kit';
+import { OUTERS } from '@/core/figure/outers';
+import { ARMS, LEGS, PALMS } from '@/core/figure/pose';
+import {
+  EXPRESSION_IDS,
+  type ExpressionId,
+  HEAD_COLORS,
+  HEADS,
+  OUTFITS,
+  SAMPLES,
+  WEAR_COLORS,
+} from '@/core/figure/presets';
+import { SHOES, SOCKS } from '@/core/figure/shoes';
+import { TOPS } from '@/core/figure/tops';
 import * as P from '@/core/flat/parts';
 import {
   asArray,
@@ -10,34 +37,11 @@ import {
   createDocTool,
 } from '@/core/storage';
 import { createRandom, type Random } from '@/core/timeline/random';
-import type { Person, Wear } from './art';
-import { BODIES } from './body';
-import { BOTTOMS } from './bottoms';
-import { BELTS, GLOVES, HAIR_LENGTHS, PACKS } from './extras';
-import { fits } from './fits';
-import { ITEMS } from './items';
-import type { Colors } from './kit';
-import { OUTERS } from './outers';
-import { ARMS, LEGS, PALMS } from './pose';
-import {
-  EXPRESSION_IDS,
-  type ExpressionId,
-  HEAD_COLORS,
-  HEADS,
-  OUTFITS,
-  SAMPLES,
-  WARDROBES,
-  WEAR_COLORS,
-} from './presets';
-import { SHOES, SOCKS } from './shoes';
-import { TOPS } from './tops';
 
+export { type Character, colorsOf, makeLook, makeWear, sampleCharacter };
 export const TOOL_ID = 'full-figure';
 export const MAX_KEPT = 24;
 
-export interface Character extends Person {
-  name: string;
-}
 export interface Style {
   /** 背景透明；不透明時用 back */
   clear: boolean;
@@ -72,62 +76,6 @@ export interface FigureDoc {
   /** 差分要存哪幾種表情 */
   faces: ExpressionId[];
 }
-
-export const makeLook = (over: Partial<P.Look> = {}): P.Look => ({
-  face: 'round',
-  ear: 'none',
-  lash: 'soft',
-  eyeL: 'open',
-  eyeR: 'open',
-  pupil: 'oval',
-  brow: 'soft',
-  mouth: 'smile',
-  marks: [],
-  bangs: 'full',
-  side: 'short',
-  backHair: 'bob',
-  top: 'none',
-  streak: false,
-  hat: 'none',
-  horn: 'none',
-  gear: 'none',
-  wear: 'none',
-  clothes: 'tee',
-  neck: 'none',
-  earring: 'none',
-  behind: 'none',
-  ...over,
-});
-export const makeWear = (over: Partial<Wear> = {}): Wear => ({
-  body: 'woman',
-  armL: 'relax',
-  armR: 'relax',
-  palmL: 'auto',
-  palmR: 'auto',
-  legs: 'stand',
-  top: 'tee',
-  tucked: false,
-  outer: 'none',
-  bottom: 'jeans',
-  belt: 'none',
-  socks: 'none',
-  shoes: 'sneakers',
-  gloves: 'none',
-  pack: 'none',
-  hairLength: 'none',
-  itemL: 'none',
-  itemR: 'none',
-  ...over,
-});
-export const colorsOf = (head: string, clothes: string): Colors =>
-  ({
-    ...(HEADS.find((p) => p.id === head) ?? HEADS[0]!).colors,
-    ...(WARDROBES.find((p) => p.id === clothes) ?? WARDROBES[0]!).colors,
-    /* 頭像才用得到的三個 */
-    back: '#dfe5ee',
-    ring: '#dfe5ee',
-    edge: '#fffbf8',
-  }) as Colors;
 
 /* ---------- 隨機 ---------- */
 const maybe = <T extends string>(r: Random, list: readonly T[], chance: number): T =>
@@ -287,18 +235,6 @@ export function rollCharacter(
 }
 
 /* ---------- 範例與讀回 ---------- */
-export function sampleCharacter(index: number): Character {
-  const s = SAMPLES[index] ?? SAMPLES[0]!;
-  const o = OUTFITS.find((x) => x.id === s.outfit)!;
-  return {
-    name: s.name,
-    look: makeLook(s.look),
-    wear: fits(makeWear({ ...o.wear, ...s.wear })),
-    colors: { ...colorsOf(s.head, s.clothes), ...s.colors },
-    turn: s.turn ?? 0,
-    eyeSize: 100,
-  };
-}
 export const makeStyle = (over: Partial<Style> = {}): Style => ({
   clear: true,
   back: '#dfe5ee',

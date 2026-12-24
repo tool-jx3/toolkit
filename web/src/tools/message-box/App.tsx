@@ -33,7 +33,13 @@ import {
   ROOM_FIELD_ID,
   TextPanel,
 } from './panels';
-import { loadCustomPortrait, refreshPortraits, roomScene, sendFirstSample } from './preview';
+import {
+  loadCustomPortrait,
+  loadSamplePortraits,
+  refreshPortraits,
+  roomScene,
+  sendFirstSample,
+} from './preview';
 import {
   type MbSettings,
   normalizeSettings,
@@ -138,6 +144,7 @@ export function App() {
   useEffect(() => {
     sendFirstSample();
     void loadCustomPortrait();
+    void loadSamplePortraits();
     setStatus('');
   }, []);
 

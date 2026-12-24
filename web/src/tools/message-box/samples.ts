@@ -10,12 +10,14 @@ export interface SampleSpeaker {
   name: string;
   /** 範例立繪的配色序號；null＝沒有立繪（例如主持人） */
   seed: number | null;
+  /** 範例立繪用哪一個內建的人（`core/figure/people`） */
+  person?: string;
 }
 
 export const SPEAKERS: readonly SampleSpeaker[] = [
-  { id: 'surui', name: '蘇芮', seed: 0 },
-  { id: 'ivan', name: '伊凡', seed: 1 },
-  { id: 'chen', name: '陳警官', seed: 4 },
+  { id: 'surui', name: '蘇芮', seed: 0, person: '轉學生' },
+  { id: 'ivan', name: '伊凡', seed: 1, person: '值夜班的醫師' },
+  { id: 'chen', name: '陳警官', seed: 4, person: '巷口的偵探' },
   { id: 'kp', name: '主持人', seed: null },
 ];
 

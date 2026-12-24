@@ -5,8 +5,11 @@
  * - 白色剪影與謎之剪影（左邊的人左右反過來、塗成深色）各快取一張縮小的版本（長邊 1200 px）。
  * - 文字：先畫描邊（圓角接頭）再填色；有 fit 時量字，放不下就縮小。
  */
+
+import { peekSample, type SampleSpec } from '@/core/figure/sample';
 import { type FontValue, fontCss } from '@/core/fonts';
 import { makeCanvas } from '@/core/image';
+import { type FaceGuess, faceOfBitmap } from './face';
 import { type Fade, H, type Layer, type Outline, type Paint, SPLASH, STREAKS, W } from './scenes';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -124,6 +127,17 @@ export function standIn(): Pic {
   stand = c as Pic;
   return stand;
 }
+
+/** 還沒有演員時站的示範人物；載好之前用上面的示意人形 */
+export const SAMPLE_PERSON: SampleSpec = { person: '王國的騎士', view: 'half', height: 1100 };
+/** 目前站的人與臉的位置 */
+export function sampleHero(): { image: Pic } & FaceGuess {
+  const c = peekSample(SAMPLE_PERSON);
+  if (!c) return { image: standIn(), ...STAND_IN_FACE };
+  sampleFace ??= faceOfBitmap(c);
+  return { image: c, ...sampleFace };
+}
+let sampleFace: FaceGuess | null = null;
 
 /** 示意人形的臉（自動對準的結果：眼睛約在 32%、基準長度約為圖高的 0.76） */
 export const STAND_IN_FACE = { eyeX: 50, eyeY: 32, headLen: 0.76 } as const;

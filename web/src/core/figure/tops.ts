@@ -3,7 +3,7 @@
 import { bowShape, WHITE } from '@/core/flat/draw';
 import type { Shape } from '@/core/vector';
 import { num } from '@/core/vector';
-import { circle, mix, rect } from '@/core/vector/kit';
+import { circle, mix } from '@/core/vector/kit';
 import { type Body, cel, curved, shadeSide, trunk, tube, waved, widthAt } from './body';
 import {
   bar,
@@ -763,4 +763,3 @@ export function top(id: TopId, b: Body, c: Colors, tucked: boolean): Garment {
     }
   }
 }
-void rect;

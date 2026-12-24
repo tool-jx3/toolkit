@@ -480,3 +480,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | hand-motion | 新工具「手部動作參考」（使用者 2026-12-24 只貼了一則介紹四個 3D 角色開源專案的貼文，解讀成想在站內有一樣的功能；這裡做其中的 Handcraft）；G3，133 個動作、人手與機械手、約 80 種手上的東西、拖指尖彎手指，四種圖，存圖、動圖、GLB、提示詞；畫面接在 `core/doll` 的 `DollStage` 上（`ground` 改成 protected） | ✅ |
 | 內建的魔法少女小人（`core/vector/heroine`） | 使用者 2026-12-24 說範例角色「不太好看」：整個重畫成有線條與陰影的動畫風，三種姿勢、六種表情、五套服裝；henshin、finisher、anime-title、toy-box、magical-girl 多一個「服裝」選單，magic-outfit 的頭也換成新的。舊存檔沒有服裝欄位時照髮型搭配 | ✅ |
 | 16 個謎題與機關工具、共用層（core/vector/openings、core/interactive 的 `opening`） | 使用者 2026-12-24 要求檢查所有工具的表現與設計：玩家的 HTML 一開始只有灰底標題，改成鋪滿一張場景圖（21 張），過關變亮、失敗變暗；可以自己選或不放。換「樣子」時跟著換。規格 `specs/openings.md` | ✅ |
+| npc-sketch、message-box、char-cutin、paper-mini、height-board、icon-maker、id-ticket、共用層（`core/figure` 從 full-figure 搬出來、`ui/useSamplePerson`） | 同一次檢查：示範人物原本是火柴人、灰剪影、色塊。NPC 速寫改成有臉的人，年代、年紀、職業、長相會影響髮型與衣服；其他六個用全身立繪內建的人，使用者放了圖就換掉 | ✅ |

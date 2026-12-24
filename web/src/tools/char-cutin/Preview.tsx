@@ -15,11 +15,12 @@ import {
   Transport,
   usePlaybackFrame,
 } from '@/ui';
+import { useSamplePerson } from '@/ui/useSamplePerson';
 import { addFiles } from './actions';
 import { loadShotFonts } from './exporter';
 import { rivalActor } from './model';
 import { BEAT, SEGMENTS } from './motion';
-import { paintFrame } from './paint';
+import { paintFrame, SAMPLE_PERSON } from './paint';
 import { compose, H, W } from './scenes';
 import { previewHero, type Shot, shotOf } from './shot';
 import { assets, useDoc, usePrefs } from './store';
@@ -77,7 +78,9 @@ export function PreviewPane({ playback }: { playback: Playback }) {
   const rival = d.kind === 'versus' ? rivalActor(d) : null;
   const ids = [hero?.image, rival?.image].filter((x): x is string => !!x);
   const { bitmaps } = useAssetBitmaps(assets, ids);
-  const shot = useMemo(() => shotOf(d, hero, bitmaps), [d, hero, bitmaps]);
+  const sample = useSamplePerson(hero ? null : SAMPLE_PERSON);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: sample 只用來在示範人物載好後重做
+  const shot = useMemo(() => shotOf(d, hero, bitmaps), [d, hero, bitmaps, sample]);
   const fonts = useShotFonts(shot);
   const [dropping, setDropping] = useState(false);
 

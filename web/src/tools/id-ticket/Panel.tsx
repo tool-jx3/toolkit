@@ -36,6 +36,7 @@ import {
   useToast,
 } from '@/ui';
 import { cn } from '@/ui/cn';
+import { useSamplePerson } from '@/ui/useSamplePerson';
 import { alpha } from './colors';
 import { useFontTick } from './fonts';
 import { type BatchNotice, loadPhotoFiles, openFrame } from './media';
@@ -110,6 +111,7 @@ import {
   QR_KEY,
   RECEIPT_CAPTIONS,
   RECEIPT_ITEM_MAX,
+  SAMPLE_PHOTO,
   TICKET_TEMPLATES,
   TICKET_THEMES,
   type TicketTemplateId,
@@ -170,10 +172,11 @@ export function TemplateSection() {
   const photo = useAssetImage(assets, photoId);
   /* 字型載好後重畫（縮圖用到的字型在畫的時候要求） */
   const tick = useFontTick();
+  const sample = useSamplePerson(kind === 'id' && !photoId ? SAMPLE_PHOTO : null);
   const painter = useMemo(() => new ThumbPainter(), []);
   useEffect(() => () => painter.dispose(), [painter]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: tick 只用來在字型載好後重畫
-  const version = useMemo(() => ({}), [doc, kind, photo.bitmap, tick]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tick、sample 只用來在字型、示範照片載好後重畫
+  const version = useMemo(() => ({}), [doc, kind, photo.bitmap, tick, sample]);
   useLayoutEffect(() => {
     painter.update(version, thumbRender(doc, kind, photo.bitmap));
   }, [painter, version, doc, kind, photo.bitmap]);

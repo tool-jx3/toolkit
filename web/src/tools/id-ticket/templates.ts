@@ -6,6 +6,7 @@
  * 證件的欄位值依「欄位代號」在各款之間共用（例如姓名改一次，每一款證件都換掉）；票券的欄位值每一款各自一份。
  * 規格：docs/refactor/specs/id-ticket.md 第 3.2、3.3 節。
  */
+import type { SampleSpec } from '@/core/figure/sample';
 
 export type Orientation = 'portrait' | 'landscape';
 
@@ -305,6 +306,15 @@ export const ID_TEMPLATES: readonly IdTemplate[] = [
   },
 ];
 
+/** 範例證件的照片（內建的人換上西裝外套） */
+export const SAMPLE_PHOTO: SampleSpec = {
+  person: '轉學生',
+  view: 'bust',
+  height: 900,
+  ratio: 0.8,
+  back: '#dfe7ef',
+  wear: { top: 'shirt', outer: 'blazer', armR: 'relax', palmR: 'auto', itemL: 'none' },
+};
 /** 證件欄位的預設值（範例資料，全部虛構） */
 export const ID_DEFAULTS: Readonly<Record<string, string>> = {
   name: '林若晴',

@@ -1,14 +1,14 @@
-import type { ViewId } from './art';
-import type { BodyId } from './body';
-import type { BottomId } from './bottoms';
-import type { BeltId, GloveId, HairLengthId, PackId } from './extras';
-import type { ItemId } from './items';
+import type { ViewId } from '@/core/figure/art';
+import type { BodyId } from '@/core/figure/body';
+import type { BottomId } from '@/core/figure/bottoms';
+import type { BeltId, GloveId, HairLengthId, PackId } from '@/core/figure/extras';
+import type { ItemId } from '@/core/figure/items';
+import type { OuterId } from '@/core/figure/outers';
+import type { ArmId, LegId, PalmId } from '@/core/figure/pose';
+import type { HeadColorId, WearColorId } from '@/core/figure/presets';
+import type { ShoeId, SockId } from '@/core/figure/shoes';
+import type { TopId } from '@/core/figure/tops';
 import type { LockId } from './model';
-import type { OuterId } from './outers';
-import type { ArmId, LegId, PalmId } from './pose';
-import type { HeadColorId, WearColorId } from './presets';
-import type { ShoeId, SockId } from './shoes';
-import type { TopId } from './tops';
 
 /* 頭的零件和扁平風頭像同一份名稱；上衣的名稱在 SHIRT_LABEL（TOP_LABEL 是呆毛） */
 export * from '@/core/flat/names';

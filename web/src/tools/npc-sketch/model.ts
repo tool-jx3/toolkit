@@ -25,7 +25,7 @@ export const MAX_KEPT = 30;
 export interface Npc extends Record<FieldId, string> {
   era: Era;
   gender: Gender;
-  /** 剪影用 */
+  /** 長相用 */
   seed: number;
 }
 export interface SketchDoc {

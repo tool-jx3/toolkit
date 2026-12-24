@@ -1,12 +1,25 @@
 import { describe, expect, it } from 'vitest';
+import { figureLayers, figurePicture, placer, type Wear } from '@/core/figure/art';
+import { BODIES, BODY } from '@/core/figure/body';
+import { BOTTOMS } from '@/core/figure/bottoms';
+import { BELTS, GLOVES, HAIR_LENGTHS, PACKS } from '@/core/figure/extras';
+import { fits } from '@/core/figure/fits';
+import { ITEMS } from '@/core/figure/items';
+import { OUTERS } from '@/core/figure/outers';
+import { ARMS, LEGS, PALMS } from '@/core/figure/pose';
+import {
+  EXPRESSIONS,
+  HEAD_COLORS,
+  HEADS,
+  OUTFITS,
+  SAMPLES,
+  WARDROBES,
+  WEAR_COLORS,
+} from '@/core/figure/presets';
+import { SHOES, SOCKS } from '@/core/figure/shoes';
+import { TOPS } from '@/core/figure/tops';
 import type { Shape } from '@/core/vector';
-import { figureLayers, figurePicture, placer, type Wear } from '@/tools/full-figure/art';
-import { BODIES, BODY } from '@/tools/full-figure/body';
-import { BOTTOMS } from '@/tools/full-figure/bottoms';
 import { contentBox, faceSet, psdLayers, withFace } from '@/tools/full-figure/exporting';
-import { BELTS, GLOVES, HAIR_LENGTHS, PACKS } from '@/tools/full-figure/extras';
-import { fits } from '@/tools/full-figure/fits';
-import { ITEMS } from '@/tools/full-figure/items';
 import {
   initialDoc,
   LOCKS,
@@ -16,19 +29,6 @@ import {
   rollCharacter,
   sampleCharacter,
 } from '@/tools/full-figure/model';
-import { OUTERS } from '@/tools/full-figure/outers';
-import { ARMS, LEGS, PALMS } from '@/tools/full-figure/pose';
-import {
-  EXPRESSIONS,
-  HEAD_COLORS,
-  HEADS,
-  OUTFITS,
-  SAMPLES,
-  WARDROBES,
-  WEAR_COLORS,
-} from '@/tools/full-figure/presets';
-import { SHOES, SOCKS } from '@/tools/full-figure/shoes';
-import { TOPS } from '@/tools/full-figure/tops';
 
 const base = sampleCharacter(0);
 /** 找出座標壞掉的形狀（NaN、undefined、算錯的大數字） */

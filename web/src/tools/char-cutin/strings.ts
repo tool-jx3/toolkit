@@ -157,7 +157,7 @@ export const S = {
 
   /* ---------- 預覽 ---------- */
   previewLabel: '切入的預覽',
-  previewEmpty: '先在「演員」放進立繪（也可以直接拖到這裡）。目前顯示的是示意人形。',
+  previewEmpty: '先在「演員」放進立繪（也可以直接拖到這裡）。現在站的是示範人物。',
   fontLoading: '字型載入中…',
   fontMissing: '有字型載不到，暫時用後備字型顯示。',
   dropHere: '放開來加入演員',
