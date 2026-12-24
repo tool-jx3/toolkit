@@ -241,7 +241,7 @@ function dense(s: Stroke, step: number): Pt[] {
 export function cutsOf(lines: readonly Stroke[], weight: number, cut: number): Stroke[] {
   const out: Stroke[] = [];
   const clear = weight / 2 + cut * 0.25;
-  const inset = weight * 0.36;
+  const inset = weight * 0.32;
   /* 別的筆畫只是頂在這一筆上（T 字）時，這一筆的細線照走；真的交叉才斷開 */
   const blocks = (q: Pt, o: Stroke): boolean => {
     const { d, end } = away(q, o);
@@ -279,7 +279,7 @@ export function cutsOf(lines: readonly Stroke[], weight: number, cut: number): S
     }
     for (const points of pieces) {
       const line: Stroke = { points: thinOut(points, 0.0005), closed: false };
-      if (lengthOf(line) > weight * 0.55) out.push(line);
+      if (lengthOf(line) > weight * 0.3) out.push(line);
     }
   }
   return out;
@@ -327,11 +327,29 @@ function nearest(lines: readonly Stroke[], reach: number): number {
 /** 筆畫最粗幾個字身：細、預設、粗 */
 export const BOLD = { min: 0.09, normal: 0.145, max: 0.19 } as const;
 
-/** 中心線（tidy 整理過）→ 平頭粗線與挖空的細線；bold 是筆畫最粗幾個字身（筆畫密的字會自動細一點） */
+/** 這個字自己寫的時候最粗能多粗：筆畫密的字、兩筆靠得很近的字（喫的口和契）要細一點 */
+export function roomFor(lines: readonly Stroke[], bold: number): number {
+  const weight = Math.min(Math.max(bold, 0.02), heaviest(lines, 0.3 + bold * 1.5));
+  return Math.max(weight * 0.8, Math.min(weight, nearest(lines, weight)));
+}
+
+/** 最密的字比自己寫的時候粗一點也還讀得出來 */
+const TIGHT = 1.12;
+/** 有一個字特別密（龘）時，別的字最多跟著細到幾成 */
+const LEAST = 0.45;
+/** 比 LEAST 還擠的字：墨最多佔字身的幾成 */
+const FULL = 0.72;
+
+/** 放在一起的字用同一種粗細：照最密的那個字 */
+export function evenWeight(glyphs: readonly (readonly Stroke[])[], bold: number): number {
+  let weight = Math.max(bold, 0.02);
+  for (const lines of glyphs) weight = Math.min(weight, roomFor(lines, bold) * TIGHT);
+  return Math.max(weight, bold * LEAST);
+}
+
+/** 中心線（tidy 整理過）→ 平頭粗線與挖空的細線；bold 是筆畫幾個字身，放在一起的字先用 evenWeight 算 */
 export function inlineGlyph(lines: readonly Stroke[], bold: number): InlineGlyph {
-  let weight = Math.min(Math.max(bold, 0.02), heaviest(lines, 0.3 + bold * 1.5));
-  /* 兩筆靠得很近（喫的口和契）：再細一點，最多細兩成 */
-  weight = Math.max(weight * 0.8, Math.min(weight, nearest(lines, weight)));
+  const weight = Math.min(Math.max(bold, 0.02), heaviest(lines, FULL));
   /* 線寫粗之後會超出原本的字身：先往中間收半個筆畫 */
   const k = 1 - weight * 0.55;
   const inner = lines.map((s) => ({ ...s, points: s.points.map(([x, y]): Pt => [x * k, y * k]) }));
