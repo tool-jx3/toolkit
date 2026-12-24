@@ -37,6 +37,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   'anime-rig': 'live2d vtuber 皮套 會動的立繪 眨眼 嘴型 骨架',
   'bg-remover': '去背 摳圖 退地 移除背景 透明背景 去除背景 remove background',
+  'illust-touchup':
+    '修圖 調色 調整 補正 亮度 對比 飽和度 清晰 銳利 柔光 濾鏡 lightroom 消除 去除 擦掉 橡皮擦 魔法橡皮擦 魔術橡皮擦 補圖 修補 去浮水印 去文字 inpaint lama 多餘的手指 ai繪圖 簽名 署名 浮水印 批次 資料夾 調整屋 補正 消しゴム サイン',
   'ccfolia-cropper': '大頭貼 頭像 裁圖 裁切 剪裁 證件照 頭部 胸像 棋子圖',
   'color-palette': '色票 配色 代表色 調色盤 髮色 瞳色 取色 色卡',
   'emotion-maker': '表情差分 顏藝 emoji 臉 貼圖 q版 情緒',
@@ -406,4 +408,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '問答 訪談 角色 題目 十問 百問 自介 自我介紹 設定 深掘 角色設定 創作 oc 調查員 pc pl 一問一答 質問 バトン q&a interview 문답 백문백답',
   photofit:
     '畫像 肖像 嫌犯 目擊 證人 證詞 警察 通緝 素描 鉛筆 臉 五官 拼臉 犯人 失蹤 模擬畫 モンタージュ 似顔絵 facial composite identikit sketch 몽타주',
+  'spin-viewer':
+    '旋轉 轉圈 轉身 回転 360 360度 三視圖 三面図 設定圖 立繪 立ち絵 3D 立體 模型 檢視器 展示 角色展示 手辦 公仔 轉盤 turntable turnaround viewer 疑似3D 2.5D 正面 側面 背面 影片 gif 差分 表情 obs 스탠딩 회전',
 };
