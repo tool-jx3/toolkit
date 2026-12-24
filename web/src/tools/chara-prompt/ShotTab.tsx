@@ -25,6 +25,9 @@ import {
   type AimId,
   BACKDROP,
   keysOf,
+  LAYOUT,
+  LAYOUT_HINT,
+  type LayoutId,
   LIGHT,
   RATIO,
   STYLE,
@@ -32,7 +35,16 @@ import {
   TONE,
 } from './catalog';
 import { ANGLE_CHOICES, type CharaDoc, CROP_CHOICES, type Shot, tool } from './model';
-import { cropOf, type Lang, lookOf, negativeOf, promptOf, sceneOf, shortWho } from './prompt';
+import {
+  alongOf,
+  cropOf,
+  type Lang,
+  lookOf,
+  negativeOf,
+  promptOf,
+  sceneOf,
+  shortWho,
+} from './prompt';
 import { patchView, useView } from './session';
 import { useStage, useStageFailed } from './stage';
 import { ANGLE_LABEL, CROP_LABEL, S } from './strings';
@@ -228,10 +240,10 @@ const SHORT = 'max-lg:[&_textarea]:max-h-40 max-lg:[&_textarea]:overflow-y-auto'
 const LANG: Record<Lang, string> = { zh: '中文', en: '英文', tags: '標籤' };
 /** 預覽下面：要畫什麼、提示詞 */
 export function PromptPanel() {
-  const now = tool.use((d) => d.now);
-  const shot = tool.use((d) => d.shot);
+  const d = tool.use((v) => v);
+  const { now, shot, sheet } = d;
   const lang = useView((s) => s.data.lang);
-  const text = promptOf(now, shot, lang);
+  const text = promptOf(now, shot, lang, alongOf(d));
   return (
     <div className="flex min-w-0 flex-col gap-3" data-testid="chara-prompt-panel">
       <Field label="要畫什麼" hint={AIM_HINT[shot.aim]}>
@@ -247,6 +259,22 @@ export function PromptPanel() {
           }
         />
       </Field>
+      {shot.aim === 'card' && (
+        <Field label="版型" hint={LAYOUT_HINT[sheet.layout]}>
+          <Chips
+            aria-label="設定卡的版型"
+            size="md"
+            items={keysOf(LAYOUT).map((value) => ({ value, label: LAYOUT[value].zh }))}
+            value={sheet.layout}
+            onPick={(v) => {
+              tool.edit((x) => {
+                x.sheet.layout = v as LayoutId;
+              });
+              patchView({ view: 'sheet' });
+            }}
+          />
+        </Field>
+      )}
       <TextOutputPanel
         title="提示詞"
         text={text}
@@ -264,12 +292,16 @@ export function PromptPanel() {
             }))}
           />
         }
-        hint={lang === 'tags' ? '給 Stable Diffusion、NovelAI 這類吃標籤的。' : undefined}
+        hint={
+          lang === 'tags'
+            ? '給 Stable Diffusion、NovelAI 這類吃標籤的。標籤不會寫參考圖，外觀照左邊挑的寫。'
+            : undefined
+        }
       />
       {lang === 'tags' && shot.avoid && (
         <TextOutputPanel
           title="負面提示詞"
-          text={negativeOf(shot)}
+          text={negativeOf(shot, sheet.layout)}
           copyLabel="複製負面提示詞"
           className={SHORT}
           count=""
