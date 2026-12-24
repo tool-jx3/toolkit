@@ -2295,6 +2295,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'Humanoit', url: 'https://github.com/azakhary/humanoit' },
   },
+  {
+    id: 'animal-booth',
+    name: '動物玩偶拍貼機',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Plush Booth', url: 'https://yuuuulll35.github.io/plush-booth/' },
+  },
 
   /* 第三次搜尋的一批（2026-12-24） */
   {
