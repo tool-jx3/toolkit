@@ -2,6 +2,7 @@
  * 預覽欄：圖表切換（四象限／關係圖）→ Stage 裡的畫布（與下載同一段繪圖程式）＋操作層 →
  * 四象限的換頁列 → 操作說明 → 匯出列（下載 PNG、大小）。
  */
+
 import {
   ChartNetwork,
   ChartScatter,
@@ -16,6 +17,7 @@ import { loadAssetBitmaps, useAssetBitmaps } from '@/core/assets';
 import { downloadBlob, safeFileName } from '@/core/files';
 import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Button, IconButton, Notice, Segmented, Stage, useConfirm, useToast } from '@/ui';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import {
   type ChartKind,
   type ChartState,
@@ -105,7 +107,7 @@ function useFontTick({ bold, regular }: { bold: string; regular: string }): numb
       alive = false;
     };
   }, [bold, regular]);
-  return tick;
+  return tick + useFacesVersion();
 }
 
 function QuadrantPreview({ d, bitmaps }: { d: ChartState; bitmaps: Bitmaps }) {

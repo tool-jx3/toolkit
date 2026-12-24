@@ -7,6 +7,7 @@
  * 拖曳用 store 的手勢：拖曳中即時更新，放開才記成一步復原。
  * 拖曳建築的設備時，不動的部分用快取（draw/dragCache.ts，規格 D26）：每一格和整張重畫逐像素相同，放開後整張重畫。
  */
+import { onFacesChange } from '@/core/fonts/faces';
 import { DragCache } from '../draw/dragCache';
 import { ensureDocFonts } from '../draw/export';
 import {
@@ -116,6 +117,7 @@ export class SectionController {
     };
     document.fonts?.addEventListener?.('loadingdone', fonts);
     this.unsubs.push(() => document.fonts?.removeEventListener?.('loadingdone', fonts));
+    this.unsubs.push(onFacesChange(fonts));
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(wrap);
     this.resize();

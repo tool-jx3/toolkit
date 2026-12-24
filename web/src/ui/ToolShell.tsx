@@ -20,6 +20,7 @@ import { rememberTool } from '@/core/recent';
 import { getTool, type Inspiration } from '@/registry';
 import { Dialog, DialogClose } from './Dialog';
 import { InspirationFooter } from './InspirationFooter';
+import { ToolPictureFonts } from './PictureFonts';
 import { SaveAlerts } from './SaveAlerts';
 import { ShortcutHelp } from './ShortcutHelp';
 import { type Shortcut, useShortcuts } from './shortcuts';
@@ -49,6 +50,8 @@ export interface ToolShellProps {
   usage?: ReactNode;
   /** 設定欄可以拖曳調整寬度（≥ 1024 px）；不給時固定 320～400 px（原本的版面） */
   settingsResize?: SettingsResize;
+  /** 預覽下面放「圖上的字型」：自己在畫布上寫字、字型走 `faceFont` 的工具（DocToolShell 有自己的） */
+  pictureFonts?: boolean;
 }
 
 export interface SettingsResize {
@@ -210,6 +213,7 @@ export function ToolShell({
   usage,
   body,
   settingsResize,
+  pictureFonts,
 }: ToolShellProps) {
   const tool = getTool(toolId);
   const widthState = useSettingsWidth(settingsResize);
@@ -289,6 +293,7 @@ export function ToolShell({
         {body !== undefined ? (
           <main className="mx-auto flex w-full max-w-[1600px] min-w-0 flex-1 flex-col gap-4 p-3 lg:p-4">
             {body}
+            {pictureFonts ? <ToolPictureFonts toolId={toolId} /> : null}
           </main>
         ) : (
           <main
@@ -332,6 +337,7 @@ export function ToolShell({
             >
               <h2 className="sr-only">預覽</h2>
               {preview}
+              {pictureFonts ? <ToolPictureFonts toolId={toolId} /> : null}
             </section>
           </main>
         )}

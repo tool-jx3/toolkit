@@ -10,6 +10,7 @@
 
 import { EXPORT_TARGETS } from '@/ccfolia/targets';
 import { createEncoder } from '@/core/encode';
+import { faceFont } from '@/core/fonts/faces';
 import { SANS } from '../draw/text';
 import { S } from '../strings';
 import { type CutinKind, MUTE_CLIP } from './plan';
@@ -152,7 +153,7 @@ export function drawCutin(g: CanvasRenderingContext2D, kind: CutinKind, t: numbe
   if (kind === 'blackout') a *= hold < 0.45 ? 1 : 0.35 + 0.65 * (1 - clamp01((hold - 0.45) * 2));
   g.save();
   g.globalAlpha = a;
-  g.font = `900 84px ${SANS}`;
+  g.font = faceFont(`900 84px ${SANS}`);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.lineWidth = 10;

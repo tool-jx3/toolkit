@@ -10,6 +10,7 @@
  *
  * 所有圖片從 env.image 取（素材包、上傳的圖）；沒有時畫本站自己的圖形。
  */
+import { faceFont } from '@/core/fonts/faces';
 import { DEFAULT_PLACEMENT, drawPlaced } from '@/core/image';
 import {
   type DescStyle,
@@ -101,7 +102,9 @@ export function clearWidths(): void {
 }
 
 function fontStr(env: RenderEnv, px: number, bold = false): string {
-  return `${bold ? 700 : 400} ${px}px "${env.font}", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
+  return faceFont(
+    `${bold ? 700 : 400} ${px}px "${env.font}", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`,
+  );
 }
 
 function measurer(ctx: Ctx, env: RenderEnv, px: number): MeasureFn {

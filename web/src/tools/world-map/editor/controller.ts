@@ -7,6 +7,7 @@
  * - 拖曳（移動、名字、頂點）用 store 的手勢：拖曳中即時更新，放開才記成一步；取消時回到拖曳前。
  */
 
+import { onFacesChange } from '@/core/fonts/faces';
 import { drawAsset } from '../draw/assets';
 import { ensureMapFonts } from '../draw/export';
 import { labelQuad, labelStyle, nameStyle } from '../draw/labels';
@@ -179,6 +180,7 @@ export class WorldController {
     const fonts = () => this.dirty();
     document.fonts?.addEventListener?.('loadingdone', fonts);
     this.unsubs.push(() => document.fonts?.removeEventListener?.('loadingdone', fonts));
+    this.unsubs.push(onFacesChange(fonts));
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(wrap);
     this.resize();

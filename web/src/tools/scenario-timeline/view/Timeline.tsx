@@ -7,6 +7,7 @@
  * 從選取的事件右邊的圓點拖到另一個事件加上關聯線、旗子拖曳改時間；事件有焦點時方向鍵移動。
  * 指標的追蹤用 window 的監聽（不捕捉指標），所以事件上的雙擊照常收得到。
  */
+
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import {
   type CSSProperties,
@@ -22,6 +23,7 @@ import {
   useState,
 } from 'react';
 import { cn, createPointerGesture, useMediaQuery } from '@/ui';
+import { useFaceFamily, useFacesVersion } from '@/ui/usePictureFaces';
 import { barTextColor } from '../export/picture';
 import { type AlibiGap, alibiGaps, durationText, gapsSupported, spanText } from '../model/alibi';
 import { axisTicks, placeMajor, type Tick } from '../model/axis';
@@ -426,13 +428,18 @@ export function Timeline() {
     () => withFlagPreview(withPreview(vdocBase, drag), flagDrag),
     [vdocBase, drag, flagDrag],
   );
+  /* 換了字型（圖上的字型）：字寬不同，要重新量 */
+  const fontFamily = useFaceFamily();
+  const faces = useFacesVersion();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: faces 見上
   const layout = useMemo(
     () => layoutTimeline(vdoc, { k, measure: itemMeasure, collapsed, untitled: S.untitled }),
-    [vdoc, k, collapsed],
+    [vdoc, k, collapsed, faces],
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: faces 見上
   const ticks = useMemo(
     () => axisTicks(mode, w.start, w.end, k, axisMeasure, vdocBase),
-    [mode, w.start, w.end, k, vdocBase],
+    [mode, w.start, w.end, k, vdocBase, faces],
   );
   /* 時間切片（第五批，F133）：那一刻（關著時 null）；標籤是標記列的旗子（和其他旗子錯開，不壓到事件的標題） */
   const sliceTime = analysis?.slice?.on ? (analysis.slice.time ?? '') : '';
@@ -451,6 +458,7 @@ export function Timeline() {
           },
     [sliceV, vdocAll],
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: faces 見上
   const flags = useMemo(
     () =>
       placeFlags(
@@ -463,7 +471,7 @@ export function Timeline() {
         xOf,
         flagMeasure,
       ),
-    [vdoc, xOf, showNow, now, sliceFlag],
+    [vdoc, xOf, showNow, now, sliceFlag, faces],
   );
   /* 提示與顏色只跟著資料變（縮放、平移時不重算） */
   const looks = useMemo(() => {
@@ -1344,6 +1352,7 @@ export function Timeline() {
       // biome-ignore lint/a11y/noNoninteractiveTabindex: 時間軸本身可以聚焦（←／→ 平移），說明在 aria-describedby
       tabIndex={0}
       data-testid="timeline"
+      style={{ fontFamily }}
       data-pl={pl || undefined}
       onKeyDown={onRootKeyDown}
       className="relative flex h-[60dvh] min-h-80 w-full min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-bg select-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:outline-none data-[dragging]:cursor-grabbing lg:h-[calc(100dvh-13rem)] lg:min-h-[28rem]"

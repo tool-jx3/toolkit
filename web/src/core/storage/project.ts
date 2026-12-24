@@ -10,6 +10,7 @@
  * 比它新的檔案丟出 ProjectNewerError（「這是較新版本的網站存的專案檔…」），不開；ProjectMenu 預設用它的 version。
  */
 import { strFromU8, strToU8, unzipSync, type Zippable, zipSync } from 'fflate';
+import { type FontSwaps, normalizeSwaps } from '../fonts/swaps';
 
 export const PROJECT_FORMAT = 'trpg-toolkit-project';
 
@@ -19,6 +20,8 @@ export interface ProjectFile<T = unknown> {
   version: number;
   savedAt: string;
   data: T;
+  /** 「圖上的字型」（`ToolShell` 的 `pictureFonts`；沒有換的檔案沒有這一項） */
+  pictureFonts?: FontSwaps;
 }
 
 export function createProjectFile<T>(
@@ -26,12 +29,26 @@ export function createProjectFile<T>(
   version: number,
   data: T,
   now = new Date(),
+  pictureFonts?: FontSwaps,
 ): ProjectFile<T> {
-  return { format: PROJECT_FORMAT, tool, version, savedAt: now.toISOString(), data };
+  return {
+    format: PROJECT_FORMAT,
+    tool,
+    version,
+    savedAt: now.toISOString(),
+    ...(pictureFonts ? { pictureFonts } : null),
+    data,
+  };
 }
 
-export function serializeProject<T>(tool: string, version: number, data: T, now?: Date): string {
-  return JSON.stringify(createProjectFile(tool, version, data, now), null, 2);
+export function serializeProject<T>(
+  tool: string,
+  version: number,
+  data: T,
+  now?: Date,
+  pictureFonts?: FontSwaps,
+): string {
+  return JSON.stringify(createProjectFile(tool, version, data, now, pictureFonts), null, 2);
 }
 
 export class ProjectFileError extends Error {
@@ -106,11 +123,13 @@ export function parseProject<T = unknown>(
   const version = Number(p.version) || 1;
   checkProjectVersion(version, options.maxVersion, options.newerMessage);
   if (!('data' in p)) throw new ProjectFileError('專案檔缺少資料。');
+  const pictureFonts = normalizeSwaps(p.pictureFonts);
   return {
     format: PROJECT_FORMAT,
     tool: p.tool,
     version,
     savedAt: String(p.savedAt ?? ''),
+    ...(pictureFonts ? { pictureFonts } : null),
     data: p.data as T,
   };
 }
@@ -148,10 +167,11 @@ export function serializeProjectZip<T>(
   data: T,
   files: readonly ProjectBinary[] = [],
   now = new Date(),
+  pictureFonts?: FontSwaps,
 ): Uint8Array<ArrayBuffer> {
   const tree: Zippable = {
     [PROJECT_JSON_NAME]: [
-      strToU8(serializeProject(tool, version, data, now)),
+      strToU8(serializeProject(tool, version, data, now, pictureFonts)),
       { level: 6, mtime: now },
     ],
   };

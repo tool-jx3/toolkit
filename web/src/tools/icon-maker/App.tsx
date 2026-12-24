@@ -21,6 +21,7 @@ import {
   useToast,
 } from '@/ui';
 import { LayoutEditor, type LayoutItem } from '@/ui/LayoutEditor';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import { LoadArea } from './LoadArea';
 import {
   BACKGROUND_KINDS,
@@ -214,7 +215,8 @@ export function App() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const loadedRef = useRef<Loaded | null>(null);
   const [selected, setSelected] = useState<ItemId | null>('name');
-  const [fontTick, setFontTick] = useState(0);
+  const [loadedFonts, setFontTick] = useState(0);
+  const fontTick = loadedFonts + useFacesVersion();
   const canvas = useRef<HTMLCanvasElement>(null);
 
   const image = useMemo<IconImage | null>(
@@ -478,6 +480,7 @@ export function App() {
   return (
     <ToolShell
       toolId="icon-maker"
+      pictureFonts
       usage={<Usage />}
       shortcuts={SHORTCUTS}
       settings={settings}

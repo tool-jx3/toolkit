@@ -2,6 +2,7 @@
  * 輸出（規格 F35～F48）：圖片（PNG）／純文字／Markdown。改了表之後約 0.2 秒更新預覽。
  * PNG：配色、版面、包含注記、包含圖例；下載 PNG（2 倍）、複製圖片。文字：複製、下載 .txt／.md。
  */
+
 import { Copy, Download, Maximize2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { copyImage, downloadBlob, downloadText } from '@/core/files';
@@ -16,6 +17,7 @@ import {
   TextOutputPanel,
   useToast,
 } from '@/ui';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import { buildModel, fileBase, hasRows, type TableModel } from './model';
 import {
   canvasMeasure,
@@ -76,6 +78,8 @@ function PngPreview({ model, opts }: { model: TableModel; opts: PngOptions }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [zoom, setZoom] = useState(false);
+  const faces = useFacesVersion();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: faces：換了字型（圖上的字型）要重畫
   useEffect(() => {
     let cancelled = false;
     const draw = () => {
@@ -91,7 +95,7 @@ function PngPreview({ model, opts }: { model: TableModel; opts: PngOptions }) {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [model, opts]);
+  }, [model, opts, faces]);
   return (
     <div className="flex flex-col gap-1.5">
       <div className="max-h-[min(70dvh,900px)] overflow-auto rounded-md border border-border bg-surface-2 p-2 lg:max-h-none">

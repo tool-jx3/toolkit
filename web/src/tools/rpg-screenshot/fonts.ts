@@ -2,6 +2,7 @@
  * 字型（規格 F41、3.5、D2）：本站附帶的兩套繁中像素字型（只在選到時下載）＋系統等寬字型。
  * 像素字型沒有的字（例如俐方體的「▶ ♥」）由瀏覽器的等寬字型補。網頁字型載好之後計數加 1，預覽依它重畫。
  */
+
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import {
@@ -11,6 +12,7 @@ import {
   isBundledFontLoaded,
   loadBundledFont,
 } from '@/core/fonts/bundled';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import type { FontId } from './model';
 
 const BUNDLE: Record<FontId, BundledFontId | null> = {
@@ -62,5 +64,5 @@ export function useFontTick(id: FontId): number {
       alive = false;
     };
   }, [id]);
-  return useTick((s) => s.tick);
+  return useTick((s) => s.tick) + useFacesVersion();
 }

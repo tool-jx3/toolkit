@@ -1,6 +1,8 @@
 /** 圖上用到 Google 字型時先載好，載好後加 1（放進 useMemo 的相依，圖就會重畫；2026-12-23） */
+
 import { useEffect, useState } from 'react';
 import { ensureFont } from '@/core/fonts';
+import { useFacesVersion } from './usePictureFaces';
 
 export function usePictureFonts(
   fonts: readonly (readonly [family: string, weight: number])[],
@@ -18,5 +20,5 @@ export function usePictureFonts(
       live = false;
     };
   }, [key]);
-  return tick;
+  return tick + useFacesVersion();
 }

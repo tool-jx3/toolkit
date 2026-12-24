@@ -5,8 +5,10 @@
  * 一張圖寬 800（邏輯 px），下載時 × 倍率（look.scale）。自介卡：上方色帶、頭像、名字；下面兩欄的資訊卡片。
  * 地雷表：標題、圖例；依程度（每個程度一塊，主題是彩色的標籤）或依分類（每個分類一塊，兩欄的「程度＋主題」）。
  */
+
 import { contrastRatio, parseColor, readableTextColor } from '@/core/color';
 import { ensureFont, fontFamilyCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { DEFAULT_PLACEMENT, drawPlacedCrop, type FramePlacement } from '@/core/image';
 import { breakText } from '@/core/typeset';
 import { LEVELS, type LevelId, type ProfileData, type ThemeId } from './model';
@@ -942,7 +944,7 @@ export function layoutImages(d: ProfileData, measure: MeasureFn): CardImage[] {
 /* ---------- 畫到 canvas ---------- */
 
 const FAMILY = fontFamilyCss(PNG_FONT_FAMILY);
-export const fontString = (f: FontSpec) => `${f.weight} ${f.size}px ${FAMILY}`;
+export const fontString = (f: FontSpec) => faceFont(`${f.weight} ${f.size}px ${FAMILY}`);
 
 type Ctx2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 

@@ -5,8 +5,10 @@
  * - 字型載好（或任何字型載入完成）時清掉量過的字寬、計數加 1，預覽與縮圖依它重畫（字寬改變、縮放與「…」跟著變）。
  * - 匯出前用 `ensureAll` 等全部載好。
  */
+
 import { create } from 'zustand';
 import { ensureFont } from '@/core/fonts';
+import { onFacesChange } from '@/core/fonts/faces';
 import { clearTextWidths, type FontUse } from './kit';
 
 /** 輸入停下多久之後載入新字 */
@@ -23,6 +25,7 @@ function listen(): void {
   if (listening || typeof document === 'undefined' || !document.fonts) return;
   listening = true;
   document.fonts.addEventListener?.('loadingdone', bump);
+  onFacesChange(bump);
 }
 
 /** 字型載入的計數（放進重畫的依賴，載好後重畫） */

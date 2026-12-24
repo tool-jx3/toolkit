@@ -1,6 +1,7 @@
 /**
  * 輸出（規格 F30～F41）：圖片的預覽與下載、純文字、分享連結。編輯畫面與唯讀檢視共用 ImagesPreview、TextOutput。
  */
+
 import { Copy, Download, Link2, Maximize2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAssetImage } from '@/core/assets';
@@ -19,6 +20,7 @@ import {
   useToast,
 } from '@/ui';
 import { ShareLinkDialog } from '@/ui/InteractiveHtmlDialog';
+import { useFacesVersion } from '@/ui/usePictureFaces';
 import type { ProfileData } from './model';
 import {
   type AvatarSource,
@@ -62,7 +64,8 @@ export function useAvatarSource(d: ProfileData): AvatarSource | null {
 
 /** 排版（字型載入後重排一次：量字寬會變） */
 export function useCardImages(d: ProfileData): CardImage[] {
-  const [fontTick, setFontTick] = useState(0);
+  const [loadedFonts, setFontTick] = useState(0);
+  const fontTick = loadedFonts + useFacesVersion();
   // biome-ignore lint/correctness/useExhaustiveDependencies: 字型載入後（fontTick）要重新量字寬
   const images = useMemo(() => layoutImages(d, canvasMeasure(measureContext())), [d, fontTick]);
   const chars = useMemo(() => imageText(images), [images]);
