@@ -132,6 +132,8 @@ export interface FontNote {
   failed: boolean;
   /** 霓虹：店名改照哪個字型彎（沒有換時空的） */
   bent: string;
+  /** 平頭粗線改照哪個字型寫（空白＝沒有換） */
+  redrawn: string;
 }
 
 export interface Session {
