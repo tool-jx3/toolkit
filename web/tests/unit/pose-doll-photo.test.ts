@@ -7,7 +7,6 @@ import { HANDS } from '@/core/doll/hands';
 import { castEntry, POSES } from '@/core/doll/library';
 import { skeletonOf } from '@/core/doll/openpose';
 import {
-  cameraAxes,
   distinct,
   facingYaw,
   fingersFrom,
@@ -15,11 +14,10 @@ import {
   guessPitch,
   type Person,
   poseFromPerson,
-  type Spot,
 } from '@/core/doll/photo';
 import { matchCamera, photoRect } from '@/core/doll/photoView';
-import { type Joint, type Side, STANDARD } from '@/core/doll/skeleton';
-import { eyeOf, fitLook, type Look } from '@/core/doll/stage';
+import { type Joint, STANDARD } from '@/core/doll/skeleton';
+import { fitLook } from '@/core/doll/stage';
 import { shootPerson } from '../helpers/dollPerson';
 
 const solo = POSES.filter((p) => p.actors.length === 1);
@@ -130,7 +128,7 @@ describe('從照片做姿勢', () => {
   it('同一個人只留一次，站在旁邊的人留著', () => {
     const a = figureOfPose(0);
     const look = fitLook(stageSpheres(a), { yaw: 0, pitch: 0, fov: 30 }, 1);
-    const one = shoot(a, look, 1);
+    const one = shootPerson(a, look, 1);
     const near = { ...one, image: one.image.map((s) => ({ ...s, x: s.x + 0.01, v: 0.8 })) };
     const beside = { ...one, image: one.image.map((s) => ({ ...s, x: s.x + 0.4 })) };
     const out = distinct([near, one, beside]);
@@ -141,7 +139,9 @@ describe('從照片做姿勢', () => {
   it('從高處拍的站姿看得出往下看多少；坐著的當成平平地拍', () => {
     const tilt = (id: string, pitch: number) => {
       const f = figureOfPose(solo.findIndex((p) => p.id === id));
-      return guessPitch(shoot(f, fitLook(stageSpheres(f), { yaw: 10, pitch, fov: 30 }, 1), 1));
+      return guessPitch(
+        shootPerson(f, fitLook(stageSpheres(f), { yaw: 10, pitch, fov: 30 }, 1), 1),
+      );
     };
     expect(Math.abs(tilt('natural', 25) - 25)).toBeLessThan(6);
     expect(Math.abs(tilt('natural', 0))).toBeLessThan(6);
@@ -150,7 +150,7 @@ describe('從照片做姿勢', () => {
   });
   it('只拍到上半身：腳站直，不亂猜', () => {
     const f = figureOfPose(0);
-    const person = shoot(f, fitLook(stageSpheres(f), { yaw: 0, pitch: 0, fov: 30 }, 1), 1);
+    const person = shootPerson(f, fitLook(stageSpheres(f), { yaw: 0, pitch: 0, fov: 30 }, 1), 1);
     for (let i = 23; i < 33; i++) person.image[i] = { ...person.image[i]!, y: 1.4, v: 0.02 };
     const p = poseFromPerson(person, { pitch: 0, body: STANDARD });
     expect(p.guessed.legs).toBe(true);

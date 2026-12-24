@@ -184,7 +184,7 @@ function Files({ clip, time }: { clip: Clip; time: () => number }) {
           label="格式"
           hint={
             format === 'bvh'
-              ? 'Blender、Unity、MotionBuilder 都讀得到。站姿是手平舉的 T 字，單位公分。沒有表情。'
+              ? 'Blender、MotionBuilder 讀得到；Unity 要先在 Blender 轉成 FBX。站姿是手平舉的 T 字，單位公分。沒有表情。'
               : 'VRM 角色專用的動作檔，表情也在裡面。給支援 VRMA 的看圖程式或直播軟體用。'
           }
         >

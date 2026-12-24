@@ -1,4 +1,4 @@
-/** 動作檔 BVH（規格 3.6）：Blender、MotionBuilder、Unity 都讀得到的文字格式。純計算 */
+/** 動作檔 BVH（規格 3.6）：Blender、MotionBuilder 讀得到的文字格式。純計算 */
 import { Euler, MathUtils } from 'three';
 import { BONES, humanPose, parentIn, type Rest } from './humanoid';
 import { type Clip, lengthOf, momentAt } from './motion';
