@@ -2170,6 +2170,48 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'Hero Forge', url: 'https://www.heroforge.com/' },
   },
+
+  /* 第三次搜尋的一批（2026-12-24） */
+  {
+    id: 'gamebook',
+    name: '遊戲書製作',
+    group: 'G6',
+    status: 'live',
+  },
+  {
+    id: 'any-dice',
+    name: '萬用擲骰',
+    group: 'G9',
+    status: 'live',
+    inspiration: github('bcdice/bcdice-js'),
+  },
+  {
+    id: 'pixel-planet',
+    name: '像素星球',
+    group: 'G10',
+    status: 'live',
+    inspiration: github('Deep-Fold/PixelPlanets'),
+  },
+  {
+    id: 'memory-reel',
+    name: '走馬燈影片',
+    group: 'G8',
+    status: 'live',
+    inspiration: { name: '走馬灯メーカー', url: 'https://somato.hitorikoubou.com/' },
+  },
+  {
+    id: 'chara-qa',
+    name: '角色一問一答',
+    group: 'G7',
+    status: 'live',
+    inspiration: { name: '創作一問一答メーカー', url: 'https://o-ta.work/creative-qa/' },
+  },
+  {
+    id: 'photofit',
+    name: '模擬畫像',
+    group: 'G12',
+    status: 'live',
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
