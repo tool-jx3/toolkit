@@ -40,8 +40,8 @@ export const POSES = {
     hold: {
       pts: [
         [-33, -124],
-        [-80, -112],
-        [-105, -172],
+        [-86, -104],
+        [-124, -164],
       ],
       turn: 160,
     },
@@ -82,8 +82,8 @@ export const POSES = {
     hold: {
       pts: [
         [-33, -124],
-        [-78, -106],
-        [-105, -172],
+        [-86, -102],
+        [-124, -164],
       ],
       turn: 160,
     },
@@ -124,8 +124,8 @@ export const POSES = {
     hold: {
       pts: [
         [-33, -124],
-        [-80, -112],
-        [-105, -172],
+        [-86, -104],
+        [-124, -164],
       ],
       turn: 160,
     },
@@ -164,8 +164,8 @@ export const POSES = {
 } as const satisfies Record<string, Pose>;
 export type PoseId = keyof typeof POSES;
 
-const ARM = widths([9.5, 8.6, 7.4, 7.6, 6.4, 5.4]);
-const LEG = widths([19, 16.5, 13, 11, 12.4, 10.4, 7, 6.4]);
+const ARM = widths([10.4, 9.6, 8.4, 8.4, 7.2, 6]);
+const LEG = widths([20.5, 18, 14.6, 12.6, 13.6, 11.6, 8, 7.2]);
 /** 手腳的一段（from～to），比皮膚粗 more */
 export function part(
   l: LimbPose,
