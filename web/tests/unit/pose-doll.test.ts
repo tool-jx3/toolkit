@@ -127,7 +127,7 @@ describe('骨架', () => {
 
 describe('姿勢庫', () => {
   it('編號與名稱不重複，每一類都有', () => {
-    expect(POSES.length).toBeGreaterThanOrEqual(240);
+    expect(POSES.length).toBeGreaterThanOrEqual(358);
     expect(new Set(POSES.map((p) => p.id)).size).toBe(POSES.length);
     expect(new Set(POSES.map((p) => p.name)).size).toBe(POSES.length);
     for (const c of CATEGORIES)

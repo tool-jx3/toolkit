@@ -1,21 +1,27 @@
 /** 預覽：轉鏡頭、拖關節、搬位置，切換四種圖。 */
-import { FlipVertical2, Minus, Plus, Scan } from 'lucide-react';
+import { Columns3, FlipVertical2, Minus, Plus, Scan } from 'lucide-react';
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 import { Vector3 } from 'three';
 import { ANGLES, angleOf, nearAngle } from '@/core/doll/angles';
 import { drag, type Grab, grab, HANDLE_JOINT, type Handle, mirrored } from '@/core/doll/edit';
 import { DollStage, KINDS, type MapKind } from '@/core/doll/stage';
 import { Button, Chips, IconButton, Notice, Segmented } from '@/ui';
+import { Transport } from '@/ui/Transport';
+import { usePlayback } from '@/ui/usePlayback';
 import { Viewport3D } from '@/ui/Viewport3D';
 import { changeFigure, figureIndex, frame, look, pickHandle } from './actions';
+import { filmAt, filmTiming } from './film';
 import { aspectOf, SPREAD, tool } from './model';
 import { PictureLayer } from './PhotoDialog';
 import { backToPicture, turnedAway, useOverlay } from './photo';
+import { Sides } from './Sides';
 import {
   getStage,
+  isRecording,
   type Mode,
   patchView,
   setStage,
+  showsFilm,
   type TabId,
   takeHold,
   useView,
@@ -61,7 +67,9 @@ export function Preview() {
   const aspect = aspectOf(doc.aspect);
   const chosen = doc.figures[figureIndex(doc, view.figure)]!;
   /* 匯出那一頁只看成品：圓點收起來 */
-  const mode: Mode = view.tab === 'output' ? 'look' : view.mode;
+  const film = showsFilm(view);
+  const playback = usePlayback({ duration: filmTiming(doc.film).total, autoPlay: false });
+  const mode: Mode = view.tab === 'output' || film ? 'look' : view.mode;
   const dots = mode === 'pose';
 
   useEffect(() => {
@@ -105,8 +113,23 @@ export function Preview() {
   }, []);
 
   useEffect(() => {
-    getStage()?.setScene(doc, view.kind, dots ? { figure: chosen, hot } : null);
-  }, [doc, view.kind, chosen, hot, dots]);
+    if (!film) getStage()?.setScene(doc, view.kind, dots ? { figure: chosen, hot } : null);
+  }, [doc, view.kind, chosen, hot, dots, film]);
+  /* 動畫：時間一動就換一格，不經過 React */
+  const { clock, play, pause } = playback;
+  useEffect(() => {
+    if (!film) return;
+    const put = (t: number) => {
+      if (!isRecording()) getStage()?.setScene({ ...doc, ...filmAt(doc, t) }, view.kind, null);
+    };
+    put(clock.time);
+    return clock.subscribe(put);
+  }, [film, doc, view.kind, clock]);
+  useEffect(() => {
+    if (!film) return;
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+    return pause;
+  }, [film, play, pause]);
   /* 換比例時重新取景，人才不會跑出去 */
   const shape = useRef(doc.aspect);
   useEffect(() => {
@@ -342,6 +365,15 @@ export function Preview() {
             ]}
           />
           <span className="flex-1" />
+          {!film && (
+            <IconButton
+              size="sm"
+              label="三個角度一起看"
+              icon={<Columns3 />}
+              pressed={view.three}
+              onClick={() => patchView({ three: !view.three })}
+            />
+          )}
           <IconButton
             size="sm"
             label="姿勢左右相反"
@@ -354,7 +386,9 @@ export function Preview() {
         </>
       }
       footer={
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex w-full min-w-0 flex-col gap-2">
+          {film && <Transport {...playback} />}
+          {view.three && !film && <Sides doc={doc} />}
           <Chips
             aria-label="角度"
             items={ANGLES.map((a) => ({ value: a.id, label: ANGLE_LABEL[a.id] }))}
@@ -377,4 +411,6 @@ export function Preview() {
 }
 /** 在匯出那一頁沒有圓點；按「擺姿勢」「搬位置」就回到能改的那一頁 */
 const tabFor = (mode: Mode, tab: TabId): { tab?: TabId } =>
-  tab !== 'output' || mode === 'look' ? {} : { tab: mode === 'pose' ? 'adjust' : 'scene' };
+  (tab !== 'output' && tab !== 'film') || mode === 'look'
+    ? {}
+    : { tab: mode === 'pose' ? 'adjust' : 'scene' };

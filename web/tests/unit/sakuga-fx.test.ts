@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import * as X from '@/core/sakugafx';
 import type { Picture } from '@/core/sakugafx/renderer';
 import { coverOrder } from '@/core/sakugafx/wipe';
-import { sheetPlan } from '@/tools/sakuga-fx/draw';
+import { sheetPlan } from '@/core/timeline/sheet';
 import * as M from '@/tools/sakuga-fx/model';
 
 const ASPECT = 16 / 9;
