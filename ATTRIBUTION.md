@@ -142,6 +142,7 @@
 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 與
 [CHARAT](https://charat.me/) 與
 [Hero Forge](https://www.heroforge.com/) 與
+[ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
@@ -453,6 +454,7 @@
 | `talk-sprite` | 說話立繪 | [veadotube mini](https://olmewe.itch.io/veadotube-mini)（只參考「用幾張圖就能跟著聲音說話」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；規則、動作、嘴巴的樣子都是本站自己做的） | —（新收錄，沒有舊版） |
 | `full-figure` | 全身立繪 | [CHARAT](https://charat.me/)（只參考「選零件組成全身的角色」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；零件、配色、範例的人都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `hero-mini` | 立體冒險者棋子 | [Hero Forge](https://www.heroforge.com/)（只參考「選零件組成可以列印的立體棋子」這個想法，沒有讀它的程式，也沒有使用它的模型、圖與文字；模型、姿勢、配色、範例都是本站自己做的） | —（新收錄，沒有舊版） |
+| `cloth-folds` | 布料皺褶參考 | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，布料模擬、裁片縫合、布碰身體的做法參考它改寫；原作附的 AC03 衣服、貼圖、人體、動作與碰撞資料不在 MIT 範圍內，全部沒有使用，衣服的版型、布料、姿勢、練習都是本站自己做的） | —（新收錄，沒有舊版） |
 | `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
 | `any-dice` | 萬用擲骰 | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用） | —（新收錄，沒有舊版） |
 | `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
@@ -881,6 +883,8 @@
 `planet-system`（架空恆星系，2026-12-24，使用者貼了一則 X 貼文）：[GAJDVXHJ 的貼文](https://x.com/i/status/2135823718060569081)介紹可以寫實地確認自己架空世界「アナンティア」恆星系的網站，沒有寫授權。原作的頁面在開發時打不開，所以只照貼文的說明，做成任何人都能設定自己恆星系的工具；沒有讀它的程式，也沒有使用它的世界、名字、圖與文字。畫面引擎（WebGL2）、星球的地表、12 個範本與名字的字表都是本站自己寫的；「太陽系」範本的數字是公開的天文資料。
 
 `hero-mini`（立體冒險者棋子，2026-12-24，同一次想到的第四個）：只參考 [Hero Forge](https://www.heroforge.com/) 這類網站「選零件組成可以列印的立體棋子」的做法，沒有讀它的程式，也沒有使用它的模型、圖與文字。身體、臉、衣服、武器、底座都是本站用算式做的形狀（`web/src/core/sdf`），骨架和人物姿勢參考同一份（`web/src/core/doll`）。
+
+`cloth-folds`（布料皺褶參考，2026-12-24，使用者貼了一則介紹它的貼文）參考 [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，授權全文在 `web/src/tools/cloth-folds/UPSTREAM_LICENSE`）改寫：位置式的布料計算（XPBD）、把裁片縫起來、布碰布與布碰身體、用手拉布的做法。原作的授權說明寫明 AC03 衣服、貼圖、人體、動作、碰撞資料與它們的算圖**不在 MIT 範圍內**，本站完全沒有使用：衣服的版型（`cut.ts`、`wardrobe.ts`）、布料的數值、練習、縮圖都是本站自己做的，人偶與姿勢是人物姿勢參考那一份（`web/src/core/doll`）。
 
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 
