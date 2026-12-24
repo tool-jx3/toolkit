@@ -329,7 +329,7 @@ function GuideTab() {
       <Section title={systemOf(system).name} persistKey="any-dice:guide">
         {guide ? (
           <pre
-            className="m-0 max-h-[60dvh] overflow-auto whitespace-pre-wrap break-words rounded-md bg-surface-2 p-3 font-sans text-sm"
+            className="m-0 max-h-[60dvh] overflow-auto whitespace-pre-wrap break-words rounded-md bg-surface-2 p-3 font-ui text-sm"
             data-testid="any-dice-help"
           >
             {guide.help || '這個系統沒有附說明。'}
@@ -674,7 +674,7 @@ function Desk({ error, onError }: { error: string | null; onError: (t: string | 
                 title={m.command}
                 onClick={() => void roll(m.command, m.system || system)}
               >
-                {m.name ? <span className="font-sans">{m.name}</span> : m.command}
+                {m.name ? <span className="font-ui">{m.name}</span> : m.command}
               </button>
             ))}
           </div>
@@ -699,7 +699,7 @@ function Desk({ error, onError }: { error: string | null; onError: (t: string | 
                 void roll(c);
               }}
             >
-              {c} <span className="font-sans text-xs text-muted">{t}</span>
+              {c} <span className="font-ui text-xs text-muted">{t}</span>
             </button>
           ))}
           {more.map((c) => (

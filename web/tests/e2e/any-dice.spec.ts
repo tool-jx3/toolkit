@@ -73,4 +73,7 @@ test('自己的指令、自己的表、紀錄存成文字檔', async ({ page }) 
   await expect(page.getByTestId('any-dice-log')).toContainText('2D6+3');
 });
 
-visualTests(ID);
+visualTests(ID, (page) =>
+  /* 系統檔下載完，說明裡找出來的指令也列出來了 */
+  expect(page.getByTestId('any-dice-quick')).toContainText('CC(+2)<=50', { timeout: 30_000 }),
+);

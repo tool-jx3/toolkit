@@ -90,4 +90,5 @@ test('短片存成 MP4：有畫面也有聲音 @serial', async ({ page }) => {
 
 visualTests(ID, async (page) => {
   await page.getByTestId('reel-slides').getByText('妳說').click();
+  await expect(page.getByTestId('reel-below')).toContainText('有聲音', { timeout: 60_000 });
 });
