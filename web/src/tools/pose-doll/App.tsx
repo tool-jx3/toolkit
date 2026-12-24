@@ -1,6 +1,6 @@
 /** 人物姿勢參考：立體人偶擺姿勢，存成人偶圖、深度圖、骨架、線稿與提示詞。規格：docs/refactor/specs/pose-doll.md */
-import { Dices, RotateCcw } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { Dices, ImageUp, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BODIES, bodyId } from '@/core/doll/bodies';
 import { bondFrom, copySide, mirrored } from '@/core/doll/edit';
 import { HAND_SHAPES, type HandShape, hand, shapeOf } from '@/core/doll/hands';
@@ -10,6 +10,7 @@ import { SCENERY } from '@/core/doll/props';
 import { POSE_DOLL_ID, parsePacket } from '@/core/doll/share';
 import {
   BODY_KEYS,
+  type Body,
   FINGER_KEYS,
   type Joint,
   limbOf,
@@ -64,15 +65,21 @@ import {
   type Thing,
   tool,
 } from './model';
+import { PhotoDialog } from './PhotoDialog';
 import { Preview } from './Preview';
+import { backToPicture, patchOverlay, removeOverlay, useOverlay } from './photo';
 import { promptOf } from './prompt';
 import {
   getStage,
+  MAX_BODIES,
   MAX_SAVED,
   patchView,
   type Saved,
+  type SavedBody,
+  savedBodyOf,
   savedOf,
   type TabId,
+  useBodies,
   useMine,
   useView,
   viewNow,
@@ -207,6 +214,58 @@ function MyPoses() {
     </Section>
   );
 }
+/** 從照片做姿勢，與疊在預覽上對照的照片 */
+function PhotoSection() {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const photo = useOverlay();
+  const slide = (
+    label: string,
+    key: 'opacity' | 'size' | 'x' | 'y',
+    min: number,
+    max: number,
+    hint?: string,
+  ) => (
+    <Field label={label} hint={hint}>
+      <Slider
+        min={min}
+        max={max}
+        unit="%"
+        value={photo![key]}
+        onChange={(v) => patchOverlay({ [key]: v })}
+      />
+    </Field>
+  );
+  return (
+    <Section title="照片" fixed description="照著照片裡的人擺，或把照片疊在人偶上對照。">
+      <Button ref={button} icon={<ImageUp />} className="self-start" onClick={() => setOpen(true)}>
+        從照片做姿勢
+      </Button>
+      {photo && (
+        <>
+          <Field label="疊著照片" hint="照片只在這一頁，重新整理就不見了。" layout="inline">
+            <Toggle checked={photo.show} onCheckedChange={(show) => patchOverlay({ show })} />
+          </Field>
+          {photo.show && (
+            <>
+              {slide('照片多清楚', 'opacity', 5, 100)}
+              {slide('大小', 'size', 20, 400)}
+              {slide('左右', 'x', -100, 100)}
+              {slide('上下', 'y', -100, 100)}
+            </>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {photo.look && <Button onClick={backToPicture}>回到照片的角度</Button>}
+            <Button variant="ghost" onClick={removeOverlay}>
+              拿掉照片
+            </Button>
+          </div>
+        </>
+      )}
+      <PhotoDialog open={open} onOpenChange={setOpen} returnFocus={button.current} />
+    </Section>
+  );
+}
 function PosesTab() {
   const { f } = useFigure();
   const follow = useView((s) => s.data.follow);
@@ -214,6 +273,7 @@ function PosesTab() {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <WhoBar />
+      <PhotoSection />
       <div className="flex flex-wrap items-center gap-3">
         <Button
           icon={<Dices />}
@@ -493,6 +553,59 @@ function nextFigure(d: DollDoc): Figure {
   const [out] = posed({ ...d, figures: [f], things: [] }, natural, f.id).figures;
   return { ...out!, x: Math.min(SPREAD, right + 62) };
 }
+/** 自己存的體型 */
+function MyBodies({ body, onUse }: { body: Body; onUse: (b: Body) => void }) {
+  const raw = useBodies((s) => s.data.items);
+  const items = useMemo(() => raw.map(savedBodyOf), [raw]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const now = items[pickedIndex(items, picked)];
+  return (
+    <Section
+      title="我的體型"
+      description="把現在的體型存起來，別的人、別的作品也能用。存在這個瀏覽器裡。"
+      persistKey="pose-doll:bodies"
+      defaultOpen={false}
+    >
+      <PickList<SavedBody>
+        aria-label="我的體型"
+        items={items}
+        selectedId={now?.id ?? null}
+        onSelect={setPicked}
+        onItems={(fn) => useBodies.getState().update((d) => fn(d.items as SavedBody[]))}
+        create={() => {
+          const id = newId('b');
+          setPicked(id);
+          return { id, name: `體型 ${items.length + 1}`, body: { ...body } };
+        }}
+        name={(v) => v.name || '（沒有名稱）'}
+        meta={(v) => `${v.body.height} cm`}
+        max={MAX_BODIES}
+        addLabel="存下現在的體型"
+        removeLabel="刪掉選取的"
+        empty="還沒有存過。"
+      />
+      {now && (
+        <>
+          <Field label="名稱">
+            <TextInput
+              value={now.name}
+              maxLength={30}
+              onChange={(e) =>
+                useBodies.getState().update((d) => {
+                  const v = d.items.find((x) => x.id === now.id);
+                  if (v) v.name = e.target.value;
+                })
+              }
+            />
+          </Field>
+          <Button className="self-start" onClick={() => onUse(now.body)}>
+            用這個體型
+          </Button>
+        </>
+      )}
+    </Section>
+  );
+}
 function PeopleTab() {
   const figures = tool.use((d) => d.figures);
   const { f } = useFigure();
@@ -546,6 +659,13 @@ function PeopleTab() {
           value={bodyId(f.body)}
           onPick={(id) => {
             const body = BODIES.find((b) => b.id === id)!.body;
+            changeFigure(f.id, (x) => ({ ...x, body: { ...body } }));
+            frame();
+          }}
+        />
+        <MyBodies
+          body={f.body}
+          onUse={(body) => {
             changeFigure(f.id, (x) => ({ ...x, body: { ...body } }));
             frame();
           }}

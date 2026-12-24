@@ -37,6 +37,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   'anime-rig': 'live2d vtuber 皮套 會動的立繪 眨眼 嘴型 骨架',
   'bg-remover': '去背 摳圖 退地 移除背景 透明背景 去除背景 remove background',
+  'illust-touchup':
+    '修圖 調色 調整 補正 亮度 對比 飽和度 清晰 銳利 柔光 濾鏡 lightroom 消除 去除 擦掉 橡皮擦 魔法橡皮擦 魔術橡皮擦 補圖 修補 去浮水印 去文字 inpaint lama 多餘的手指 ai繪圖 簽名 署名 浮水印 批次 資料夾 調整屋 補正 消しゴム サイン',
   'ccfolia-cropper': '大頭貼 頭像 裁圖 裁切 剪裁 證件照 頭部 胸像 棋子圖',
   'color-palette': '色票 配色 代表色 調色盤 髮色 瞳色 取色 色卡',
   'emotion-maker': '表情差分 顏藝 emoji 臉 貼圖 q版 情緒',
@@ -352,7 +354,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'spot-color':
     '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'pose-doll':
-    '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 ポーズ ポージング デッサン人形 pose reference mannequin',
+    '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 照片轉姿勢 姿勢辨識 動作捕捉 鏡頭 自拍 體型 ポーズ ポージング デッサン人形 pose reference mannequin',
   'chara-prompt':
     '提示詞 咒語 prompt 角色設定 設定圖 三視圖 人設 立繪 服裝 衣服 髮型 髮色 穿搭 換裝 配件 種族 調查員 隨機角色 ai 繪圖 chatgpt gemini midjourney novelai stable diffusion tag 標籤 キャラ設定 プロンプト 呪文 衣装 character sheet outfit hairstyle',
   'toile-maker':
