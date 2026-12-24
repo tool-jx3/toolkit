@@ -29,6 +29,7 @@ import {
   CalendarClock,
   CalendarDays,
   CalendarRange,
+  CalendarSearch,
   Camera,
   CassetteTape,
   Cat,
@@ -732,6 +733,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'texture-maker': BrickWall,
   'ink-story': GitFork,
   'iso-pixel': Blocks,
+  'era-check': CalendarSearch,
 };
 
 export function toolIcon(id: string): LucideIcon {

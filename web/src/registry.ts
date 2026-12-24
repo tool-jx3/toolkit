@@ -2365,6 +2365,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'コトカタ', url: 'https://kotokata.makery.co.jp/modeling' },
   },
+  {
+    id: 'era-check',
+    name: '年代考證查詢',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: 'それもうあった？', url: 'https://existed.tools.niwatoliver.dev/' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

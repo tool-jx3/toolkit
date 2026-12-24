@@ -156,7 +156,8 @@
 [RodZill4](https://github.com/RodZill4) 與
 [inkle](https://github.com/inkle) 與
 [cayden970207](https://github.com/cayden970207) 與
-[コトカタ](https://kotokata.makery.co.jp/modeling) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[コトカタ](https://kotokata.makery.co.jp/modeling) 與
+[それもうあった？](https://existed.tools.niwatoliver.dev/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -486,6 +487,7 @@
 | `ink-story` | ink 分支劇情 | [inkle/ink](https://github.com/inkle/ink)（MIT，劇情語言）；編譯與執行用 [y-lohse/inkjs](https://github.com/y-lohse/inkjs)（MIT，npm 套件）；範例劇本、小抄與玩家的畫面都是本站自己做的 | —（新收錄，沒有舊版） |
 | `iso-pixel` | 等距像素場景 | [cayden970207/pixel-barista](https://github.com/cayden970207/pixel-barista)、[nb3-pixel-scene-craft](https://github.com/cayden970207/nb3-pixel-scene-craft)、[pixel-water-and-25d-layers](https://github.com/cayden970207/pixel-water-and-25d-layers)（程式 MIT、示範圖 CC0；角度、水與瀑布的動法參考它們改寫；所有的東西與場景都是本站用程式畫的，沒有使用原作的圖） | —（新收錄，沒有舊版） |
 | `modeling-terms` | 3D 建模用語圖解 | [コトカタ](https://kotokata.makery.co.jp/modeling)（未授權；只參考「用會動的 3D 示範講解建模用語、附上給 AI 的指令與練習」這個想法和常見用語的範圍，沒有使用它的文字、指令、示範與程式，全部是本站自己寫、自己做的） | —（新收錄，沒有舊版） |
+| `era-check` | 年代考證查詢 | [それもうあった？](https://existed.tools.niwatoliver.dev/)（おりばー／@oliver_diary；未標示授權，只參考功能，沒有使用它的考證資料、文字與圖；資料是本站另外查的，出處寫在每一條） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -972,6 +974,8 @@ AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使
 不用模型的「快速補圖」是照 PatchMatch（Barnes 等人，2009）論文的想法自己寫的。
 
 `spin-viewer`（旋轉立繪，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [ojigineko_tips 的文章](https://x.com/ojigineko_tips/status/2135696937953468557)——用影片生成 AI 做角色原地轉一圈的影片，每隔幾度抽一張圖，相鄰兩張淡入淡出，用手指拖著轉。本站沒有 AI，所以另外自己寫了把一到三張立繪鼓成立體的算法；影片抽圖、找出轉完一圈的地方、檢視器也都是自己寫的。文章的提示詞、圖、影片與示範網頁的程式都沒有使用，兩段給外部 AI 的提示詞是本站重寫的，內建人物是 `chara-prompt` 用程式畫的。
+
+`era-check`（年代考證查詢，2026-12-24，使用者只貼了介紹網站的貼文，解讀成想在站內有一樣的功能）：功能參考 [それもうあった？](https://existed.tools.niwatoliver.dev/)（おりばー／@oliver_diary）——選地方與年份看東西有沒有出現、可以改畫成什麼、貼文字檢查、照場面看、每日十題。網站沒有標示授權，所以它的考證資料、文字與圖都沒有使用；本站的資料是另外一條一條查的，出處的名稱寫在畫面上，網址在 `web/src/tools/era-check/data/sources.ts`。
 
 ## 本 repo 的授權
 
