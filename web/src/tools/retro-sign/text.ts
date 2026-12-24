@@ -2,6 +2,16 @@
  * 招牌上的字怎麼排：一段文字排成一塊，再配合板子的大小——先放大到填滿，太長時壓窄（昭和的招牌常把字壓扁或拉長），
  * 還放不下才分成兩行。直書、標點、長音的規則用共用的 core/typeset。
  */
+import { makeCanvas } from '@/core/image';
+import {
+  BOLD,
+  type GlyphSource,
+  glyphLines,
+  MITER,
+  penGlyph,
+  type Stroke,
+  tooHeavy,
+} from '@/core/lettering';
 import { type GlyphMetrics, layoutGroup, type MeasureFn, Meter } from '@/core/typeset';
 
 export interface Face {
@@ -16,7 +26,24 @@ export interface Letters {
   face: Face;
   /** 字型沒有的字 → 用哪個字型；null＝哪個字型都沒有，不畫 */
   swap: ReadonlyMap<string, Face | null>;
+  /** 平頭粗線：照字型的中心線重新寫；不寫＝照字型 */
+  pen?: Pen;
+  /** 字身的寬是高的幾倍（預設 1） */
+  wide?: number;
 }
+
+export interface Pen {
+  /** 筆畫中間挖一條細線 */
+  hollow: boolean;
+  /** 筆畫最粗幾個字身 */
+  bold: number;
+}
+
+/** 介面上的 0～100 → 筆畫最粗幾個字身（50＝預設） */
+export const boldOf = (v: number): number =>
+  v < 50
+    ? BOLD.min + ((BOLD.normal - BOLD.min) * v) / 50
+    : BOLD.normal + ((BOLD.max - BOLD.normal) * (v - 50)) / 50;
 
 export const faceOf = (l: Letters, ch: string): Face | null =>
   l.swap.has(ch) ? (l.swap.get(ch) as Face | null) : l.face;
@@ -39,6 +66,7 @@ export interface Letter {
   /** 量到的字寬、字身中心在基線上方多少（字級的倍數） */
   adv: number;
   mid: number;
+  pen?: Pen;
 }
 
 export interface TextBlock {
@@ -109,29 +137,34 @@ export function layRows(rows: readonly string[], l: Letters, o: LayOptions = {})
   const across = g.extentAcross;
   const letters: Letter[] = [];
   let index = 0;
+  /* 寬的字：橫書往旁邊拉，直書改成壓扁（行的方向變短），字高（或行寬）不變 */
+  const wide = l.wide ?? 1;
+  const [fx, fy] = vertical ? [1, 1 / wide] : [wide, 1];
   for (const it of g.glyphs) {
     if (it.space) continue;
     const face = faceOf(l, it.ch);
     const mine = index++;
     if (!face) continue;
     const a = it.along + (along - g.lineInfo[it.line].len) / 2;
+    const lying = Math.abs(Math.sin(it.rot0)) > 0.5;
     letters.push({
       ch: it.ch,
-      x: (vertical ? across - it.across : a) + it.shiftX,
-      y: (vertical ? a : it.across) + it.shiftY,
-      sx: EM,
-      sy: EM,
+      x: ((vertical ? across - it.across : a) + it.shiftX) * fx,
+      y: ((vertical ? a : it.across) + it.shiftY) * fy,
+      sx: EM * (lying ? fy : fx),
+      sy: EM * (lying ? fx : fy),
       turn: it.rot0,
       face,
       index: mine,
       adv: it.m.w / EM,
       mid: meterOf(face).central / EM,
+      ...(l.pen ? { pen: l.pen } : {}),
     });
   }
   return {
     letters,
-    w: vertical ? across : along,
-    h: vertical ? along : across,
+    w: (vertical ? across : along) * fx,
+    h: (vertical ? along : across) * fy,
     lines: rows.length,
   };
 }
@@ -308,8 +341,8 @@ export function emLength(text: string, l: Letters, vertical = false): number {
 
 type AnyCtx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
-/** 畫一個字（目前的 fillStyle／strokeStyle）；how 決定填滿或描線 */
-export function drawLetter(ctx: AnyCtx, l: Letter, how: 'fill' | 'stroke' = 'fill'): void {
+/** 畫一個字（目前的 fillStyle） */
+function drawLetter(ctx: AnyCtx, l: Letter): void {
   ctx.save();
   ctx.translate(l.x, l.y);
   if (l.turn) ctx.rotate(l.turn);
@@ -317,16 +350,104 @@ export function drawLetter(ctx: AnyCtx, l: Letter, how: 'fill' | 'stroke' = 'fil
   ctx.font = faceCss(l.face, EM);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  const x = (-l.adv * EM) / 2;
-  const y = l.mid * EM;
-  if (how === 'fill') ctx.fillText(l.ch, x, y);
-  else {
-    ctx.lineWidth = ctx.lineWidth / Math.sqrt((l.sx * l.sy) / (EM * EM));
-    ctx.strokeText(l.ch, x, y);
-  }
+  ctx.fillText(l.ch, (-l.adv * EM) / 2, l.mid * EM);
   ctx.restore();
 }
 
-export function drawText(ctx: AnyCtx, b: TextBlock, how: 'fill' | 'stroke' = 'fill'): void {
-  for (const l of b.letters) drawLetter(ctx, l, how);
+export const sourceOf = (l: Pick<Letter, 'ch' | 'face' | 'adv' | 'mid'>): GlyphSource => ({
+  ch: l.ch,
+  css: (px) => faceCss(l.face, px),
+  adv: l.adv,
+  mid: l.mid,
+});
+
+/** 這幾行字用這個字型削得出乾淨的中心線嗎（太粗的字型不行） */
+export const canWrite = (rows: readonly string[], l: Letters): boolean =>
+  !layRows(rows, l).letters.some((q) => tooHeavy(glyphLines(sourceOf(q))));
+
+/** 一個用平頭粗線寫的字，座標和這塊字相同；筆畫的粗細不跟著字的寬窄變形 */
+export interface Written {
+  strokes: Stroke[];
+  weight: number;
+  cuts: Stroke[];
+  cut: number;
+}
+
+export function writeLetter(l: Letter, bold: number): Written {
+  const g = penGlyph(sourceOf(l), bold);
+  const cos = Math.cos(l.turn);
+  const sin = Math.sin(l.turn);
+  const place = (s: Stroke): Stroke => ({
+    ...s,
+    points: s.points.map(([x, y]) => {
+      const [u, v] = [x * l.sx, y * l.sy];
+      return [l.x + u * cos - v * sin, l.y + u * sin + v * cos];
+    }),
+  });
+  /* 壓得很窄（或拉得很寬）時，照窄的那一邊算粗細，筆畫才不會黏在一起 */
+  const size = Math.min(Math.sqrt(l.sx * l.sy), Math.min(l.sx, l.sy) * 1.12);
+  return {
+    strokes: g.strokes.map(place),
+    weight: g.weight * size,
+    cuts: g.cuts.map(place),
+    cut: g.cut * size,
+  };
+}
+
+function strokeLines(ctx: AnyCtx, list: readonly Stroke[], width: number): void {
+  ctx.beginPath();
+  for (const s of list) {
+    s.points.forEach(([x, y], i) => {
+      if (i) ctx.lineTo(x, y);
+      else ctx.moveTo(x, y);
+    });
+    if (s.closed) ctx.closePath();
+  }
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+/** 平頭粗線：先在自己的小畫布上寫好、挖空，再疊上去（挖空的地方透出底下的板子） */
+function drawWritten(ctx: AnyCtx, letters: readonly Letter[]): void {
+  const all = letters.map((l) => ({ ...writeLetter(l, (l.pen as Pen).bold), pen: l.pen as Pen }));
+  const { a, b, c, d, e, f } = ctx.getTransform();
+  let [x0, y0, x1, y1] = [Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, 0, 0];
+  for (const w of all)
+    for (const s of w.strokes)
+      for (const [x, y] of s.points) {
+        const px = a * x + c * y + e;
+        const py = b * x + d * y + f;
+        const r = w.weight * MITER * Math.max(Math.hypot(a, b), Math.hypot(c, d)) + 1;
+        x0 = Math.min(x0, px - r);
+        y0 = Math.min(y0, py - r);
+        x1 = Math.max(x1, px + r);
+        y1 = Math.max(y1, py + r);
+      }
+  x0 = Math.max(0, Math.floor(x0));
+  y0 = Math.max(0, Math.floor(y0));
+  x1 = Math.min(ctx.canvas.width, Math.ceil(x1));
+  y1 = Math.min(ctx.canvas.height, Math.ceil(y1));
+  if (x1 <= x0 || y1 <= y0) return;
+  const sheet = makeCanvas(x1 - x0, y1 - y0);
+  const pen = sheet.getContext('2d') as AnyCtx | null;
+  if (!pen) return;
+  pen.setTransform(a, b, c, d, e - x0, f - y0);
+  pen.lineJoin = 'miter';
+  pen.miterLimit = MITER;
+  pen.lineCap = 'butt';
+  pen.strokeStyle = ctx.fillStyle;
+  for (const w of all) strokeLines(pen, w.strokes, w.weight);
+  pen.globalCompositeOperation = 'destination-out';
+  pen.strokeStyle = '#000';
+  for (const w of all) if (w.pen.hollow) strokeLines(pen, w.cuts, w.cut);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(sheet, x0, y0);
+  ctx.restore();
+}
+
+export function drawText(ctx: AnyCtx, b: TextBlock): void {
+  const written = b.letters.filter((l) => l.pen);
+  if (written.length) drawWritten(ctx, written);
+  for (const l of b.letters) if (!l.pen) drawLetter(ctx, l);
 }
