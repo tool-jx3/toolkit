@@ -24,7 +24,7 @@ export type Phase = readonly [
 ];
 
 /** 資料只查得到「這一年已經有」時，放在最前面：在那之前不能說還沒有 */
-export const EARLIER: Phase = [0, 'unknown', '更早就有了，從哪一年開始沒查到。', ''];
+export const EARLIER: Phase = [0, 'unknown', '下面這一年以前就有了，從哪一年開始沒查到。', ''];
 
 export const TOPICS = [
   'light',

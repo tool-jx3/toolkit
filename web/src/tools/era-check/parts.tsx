@@ -80,7 +80,7 @@ export function ItemDetail({ item, place, year }: { item: Item; place: PlaceId; 
               <h5 className="m-0 text-sm font-bold text-muted">{PLACE_LABEL[p]}</h5>
               <ol className="m-0 flex list-none flex-col gap-2 p-0">
                 {phases.map((x) => (
-                  <PhaseLine key={x[0]} phase={x} now={x === current} />
+                  <PhaseLine key={x[0]} phase={x} now={x === current && x[1] !== 'unknown'} />
                 ))}
               </ol>
             </section>
