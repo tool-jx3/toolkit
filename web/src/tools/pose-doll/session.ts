@@ -42,6 +42,7 @@ interface View {
   /** 斜前、側面、斜後從另一邊看 */
   flip: boolean;
   sheet: boolean;
+  mirror: boolean;
   names: boolean;
   prompt: PromptKind;
   english: boolean;
@@ -71,6 +72,7 @@ export const useView = createPreviewStore<View>(TOOL_ID, {
   angles: ['now'],
   flip: false,
   sheet: false,
+  mirror: false,
   names: true,
   prompt: 'swap',
   english: false,
