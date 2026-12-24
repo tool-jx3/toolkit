@@ -3,6 +3,7 @@
  * 寫到 dist/assets/share/<工具 id>.jpg，首頁是 home.jpg。頁面的 og:image 由 build/pageMeta.ts 寫好網址。
  *
  * 用法（web/ 底下）：npm run build && npm run share-images
+ * 很重的 3D 頁（heavy-pages.mjs）最後一頁一頁拍。
  * CI（.github/workflows/deploy.yml）在開每一頁的 smoke 之後跑；圖不提交進 repo。
  *
  * 環境變數：SHARE_PORT（預設 8125）、SHARE_WORKERS（同時拍幾頁，預設 4）、SHARE_ONLY（只做這些，逗號分隔）。
@@ -14,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { TOOLS } from '../src/registry.ts';
 import { SUMMARIES } from '../src/summaries.ts';
+import { HEAVY } from './heavy-pages.mjs';
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(webDir, 'dist');
@@ -131,11 +133,11 @@ let browser;
 try {
   await waitForServer(server);
   browser = await chromium.launch();
-  const queue = [...targets];
   let bytes = 0;
   const failed = [];
-  await Promise.all(
-    Array.from({ length: Math.min(WORKERS, queue.length) }, async () => {
+  const run = (list, workers) => {
+    const queue = [...list];
+    const lane = async () => {
       const context = await browser.newContext({
         locale: 'zh-TW',
         timezoneId: 'Asia/Taipei',
@@ -150,7 +152,18 @@ try {
           failed.push(`${t.id}：${e instanceof Error ? e.message.split('\n')[0] : e}`);
         }
       }
-    }),
+      await context.close();
+      await cards.close();
+    };
+    return Promise.all(Array.from({ length: Math.min(workers, queue.length) }, lane));
+  };
+  await run(
+    targets.filter((t) => !HEAVY.has(t.id)),
+    WORKERS,
+  );
+  await run(
+    targets.filter((t) => HEAVY.has(t.id)),
+    1,
   );
   for (const f of failed) console.error(`FAIL ${f}`);
   console.log(
