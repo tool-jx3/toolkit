@@ -1,6 +1,7 @@
 /** 滑鼠游標產生器（docs/refactor/specs/cursor-maker.md）：存檔、每種零件都畫得出來、熱點、縮小、游標檔的格式、打包 */
 import { gunzipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
+import { bounds } from '@/core/pixel/shrink';
 import {
   type Card,
   FRAMES,
@@ -28,7 +29,7 @@ import * as m from '@/tools/cursor-maker/model';
 import { linuxPack, windowsCursor, windowsPack } from '@/tools/cursor-maker/pack';
 import * as P from '@/tools/cursor-maker/parts';
 import { N, Pix } from '@/tools/cursor-maker/pix';
-import { bounds, pixelate } from '@/tools/cursor-maker/pixelate';
+import { pixelate } from '@/tools/cursor-maker/pixelate';
 import { CHARACTERS, PALETTES, SCRIPTS, type ScriptId, STYLES } from '@/tools/cursor-maker/presets';
 import { bitmapOf, resample, SIZES } from '@/tools/cursor-maker/raster';
 import { CELLS } from '@/tools/cursor-maker/showcase';

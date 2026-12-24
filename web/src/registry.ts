@@ -2040,6 +2040,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'pixel-icon',
+    name: '像素圖示',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'Sugar Pixel（intobrand）',
+      url: 'https://intobrand.design/icons/sugar-pixel',
+    },
+  },
+  {
     id: 'letter-desk',
     name: '打字機寫信',
     group: 'G12',
