@@ -28,7 +28,6 @@ export function createHost() {
       return {
         x: f.x.slice(),
         pose: f.pose.slice(),
-        raise: f.raise,
         still: f.still,
         held: play.solver.held(),
       };

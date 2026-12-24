@@ -110,8 +110,14 @@ export class ClothStage extends DollStage {
     });
     if (d.mode === 'scene') {
       const built = sceneOf(d.scene.id)?.build(30, 1);
-      this.rods = (built?.solids ?? []).map(({ geometry, bone }, i) => {
-        const mesh = this.tagged(shrink(geometry, 0.3), 120 + i, 185 + i * 3, 'thing');
+      this.rods = (built?.solids ?? []).map(({ geometry, bone, shape }, i) => {
+        /* 布的三角形跨過稜角時會切過去一點，有稜角的要縮多一點 */
+        const mesh = this.tagged(
+          shrink(geometry, shape === 'block' ? 1 : 0.4),
+          120 + i,
+          185 + i * 3,
+          'thing',
+        );
         this.solids.add(mesh);
         return { mesh, bone };
       });
@@ -293,7 +299,7 @@ export class ClothStage extends DollStage {
   protected override compose(u: Record<string, { value: unknown }>, o: ClothPaint): void {
     const d = o.live;
     const deep = o.kind === 'doll' ? 0.95 : o.kind === 'steps' ? 0.6 : 0;
-    u.uFold!.value = d?.folds ? 1.05 - (d.folds / 100) * 0.85 : 0;
+    u.uFold!.value = d?.folds ? 0.9 - (d.folds / 100) * 0.8 : 0;
     u.uFocal!.value = this.tagTarget.height / 2 / Math.tan((o.look.fov * Math.PI) / 360) || 1;
     u.uDeep!.value = d ? (d.deep / 100) * deep : 0;
     u.uSteps!.value = d && o.kind === 'steps' ? d.steps : 0;
@@ -442,13 +448,25 @@ export class ClothStage extends DollStage {
   }
 }
 
-/** 沿著表面往裡面縮 */
+/** 沿著表面往裡面縮。有稜角的地方，同一個角上每一面都要往裡走，角才不會裂開 */
 function shrink(g: BufferGeometry, by: number): BufferGeometry {
   const p = g.getAttribute('position');
   const n = g.getAttribute('normal');
   if (!n) return g;
-  for (let i = 0; i < p.count; i++)
-    p.setXYZ(i, p.getX(i) - n.getX(i) * by, p.getY(i) - n.getY(i) * by, p.getZ(i) - n.getZ(i) * by);
+  const corners = new Map<string, Vector3[]>();
+  const keys = Array.from({ length: p.count }, (_, i) =>
+    [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 100)).join(),
+  );
+  keys.forEach((key, i) => {
+    const face = new Vector3().fromBufferAttribute(n, i);
+    const faces = corners.get(key);
+    if (!faces) corners.set(key, [face]);
+    else if (!faces.some((f) => f.dot(face) > 0.6)) faces.push(face);
+  });
+  keys.forEach((key, i) => {
+    for (const f of corners.get(key)!)
+      p.setXYZ(i, p.getX(i) - f.x * by, p.getY(i) - f.y * by, p.getZ(i) - f.z * by);
+  });
   p.needsUpdate = true;
   return g;
 }

@@ -233,7 +233,9 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
   const tone = (opening: 0 | 1 | -1) => (u: number, v: number) => {
     if (c.belt && Math.abs(v - beltY) < 3.2 && trunk(u)) return 2;
     if (!trim) return 0;
-    if (c.sleeve > 0.3 && along(u, v) > len - trim && Math.abs(u) > hw) return 1;
+    const skirt = hw + (c.flare * (armY - v)) / (armY - hemY) + 0.5;
+    if (c.sleeve > 0.3 && along(u, v) > len - trim && Math.abs(u) > (v < armY ? skirt : hw))
+      return 1;
     if (v < hemY + trim && trunk(u - Math.sign(u) * c.flare)) return 1;
     if (opening && c.open === 'wrap' && u * opening < vee(v) + trim) return 1;
     if (opening && c.open === 'open' && u * opening < trim + 1) return 1;
@@ -269,7 +271,7 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
     };
 
   const sew = new Sewing();
-  const backPiece = sew.add(cutFlat(whole(back), step), {
+  const backPiece = sew.add(cutFlat(whole(back), step, tone(0)), {
     place: put(-1),
     face: -1,
     tone: tone(0),
@@ -281,7 +283,7 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
   let hem: number[] = [];
   const parts: Extra[] = [0];
   if (!c.open || c.open === 'shut') {
-    const f = sew.add(cutFlat(whole(front), step), {
+    const f = sew.add(cutFlat(whole(front), step, tone(0)), {
       place: put(1),
       face: 1,
       tone: tone(0),
@@ -308,14 +310,19 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
       ...shared,
       { name: 'edge', points: edge },
     ];
-    const l = sew.add(cutFlat(half, step), {
+    const l = sew.add(cutFlat(half, step, tone(1)), {
       place: put(1, c.open === 'wrap' ? 1.6 : 0),
       face: 1,
       tone: tone(1),
       gather,
     });
     const flip = mirror(half);
-    const r = sew.add(cutFlat(flip, step), { place: put(1), face: 1, tone: tone(-1), gather });
+    const r = sew.add(cutFlat(flip, step, tone(-1)), {
+      place: put(1),
+      face: 1,
+      tone: tone(-1),
+      gather,
+    });
     for (const n of joined) {
       sew.sew(sew.side(l, n), sew.side(backPiece, `${n}L`));
       sew.sew(sew.side(r, n), sew.side(backPiece, `${n}R`));
@@ -349,8 +356,9 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
   }
   const cloth = sew.finish();
   const pins: Pin[] = [];
-  if (c.belt) {
-    /* 腰帶：腰上那一圈貼著腰，斜襟才不會散開 */
+  const tied = c.belt ?? (c.skirt && c.long === 0 ? 1 : 0);
+  if (tied) {
+    /* 腰帶、洋裝接裙子的地方：腰上那一圈貼著腰，斜襟才不會散開、坐下時裙子不會被扯掉 */
     const seen = new Set<number>();
     cloth.tris.forEach((i, k) => {
       const v = cloth.uv[k * 2 + 1]!;
@@ -362,7 +370,7 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
       const a = Math.atan2(Math.sin(x), (piece === 0 ? -1 : 1) * Math.cos(x));
       const extra = parts[piece] ?? 0;
       const more = typeof extra === 'number' ? extra : extra(cloth.uv[k * 2]!, v);
-      const r = (radius(waist, a) + 0.4) * Math.max(1, c.belt!) + (layer + more) * 0.6;
+      const r = (radius(waist, a) + 0.4) * Math.max(1, tied) + (layer + more) * 0.6;
       pins.push(pinTo(t, 'waist', i, [Math.sin(a) * r, v, Math.cos(a) * r], 0.5));
     });
   }
@@ -519,12 +527,13 @@ function addSkirt(t: Tailor, sew: Sewing, s: SkirtSpec): number {
     Math.asin(Math.min(0.94, Math.max(0.16, fan / (Math.PI * 2)))) + 0.05,
   );
   const waves = Math.max(5, Math.round(s.full * 4));
-  const id = sew.add(cutFlat(sides, step), {
+  const tone = (u: number, v: number) => {
+    const down = straight ? -v : Math.hypot(u, v) - r0;
+    return s.trim && down > s.drop - s.trim ? 1 : 0;
+  };
+  const id = sew.add(cutFlat(sides, step, tone), {
     face: 1,
-    tone: (u, v) => {
-      const down = straight ? -v : Math.hypot(u, v) - r0;
-      return s.trim && down > s.drop - s.trim ? 1 : 0;
-    },
+    tone,
     place: (u, v) => {
       const k = straight ? u / width : (Math.atan2(v, u) / Math.PI + 0.5) / (deg / 180) + 0.5;
       const down = straight ? -v : Math.hypot(u, v) - r0;
@@ -591,11 +600,12 @@ export function sewSkirt(t: Tailor, c: SkirtCut, layer: number): Made {
       const r = radius(g, a) + (radius(hips, a) - radius(g, a)) * down + 1.8 - v * 0.05;
       return [Math.sin(a) * (r + inner), y + v, Math.cos(a) * (r + inner)];
     };
-    const id = sew.add(cutFlat(sides, p / Math.max(2, Math.ceil(p / t.step - 0.2))), {
+    const tone = (_u: number, v: number) => (c.trim && -v > drop - c.trim ? 1 : 0);
+    const id = sew.add(cutFlat(sides, p / Math.max(2, Math.ceil(p / t.step - 0.2)), tone), {
       place: where,
       face: 1,
       creases,
-      tone: (_u, v) => (c.trim && -v > drop - c.trim ? 1 : 0),
+      tone,
     });
     sew.sew(sew.side(id, 'start'), sew.side(id, 'end'), true);
     const cloth = sew.finish();
@@ -701,8 +711,8 @@ export function sewPants(t: Tailor, c: PantsCut, layer: number): Made {
     const l = half(ext, dir > 0 ? 0 : 1.5);
     const face = dir;
     return [
-      sew.add(cutFlat(l, step), { place: put(dir, 1, ext), face, gather, tone }),
-      sew.add(cutFlat(mirror(l), step), { place: put(dir, -1, ext), face, gather, tone }),
+      sew.add(cutFlat(l, step, tone), { place: put(dir, 1, ext), face, gather, tone }),
+      sew.add(cutFlat(mirror(l), step, tone), { place: put(dir, -1, ext), face, gather, tone }),
     ] as const;
   };
   const f = make(extF, 1);
@@ -758,14 +768,15 @@ export function sewCape(t: Tailor, c: CapeCut, layer: number): Made {
   ];
   const sew = new Sewing();
   const pad = 1.4 + layer * 0.7;
-  const id = sew.add(cutFlat(sides, step), {
+  const tone = (u: number, v: number) => {
+    if (!c.trim) return 0;
+    const r = Math.hypot(u, v) - r0;
+    const k = Math.abs(Math.atan2(v, u) + Math.PI / 2);
+    return r > drop - c.trim || (fan / 2 - k) * (r + r0) < c.trim ? 1 : 0;
+  };
+  const id = sew.add(cutFlat(sides, step, tone), {
     face: 1,
-    tone: (u, v) => {
-      if (!c.trim) return 0;
-      const r = Math.hypot(u, v) - r0;
-      const k = Math.abs(Math.atan2(v, u) + Math.PI / 2);
-      return r > drop - c.trim || (fan / 2 - k) * (r + r0) < c.trim ? 1 : 0;
-    },
+    tone,
     place: (u, v) => {
       const k = (Math.atan2(v, u) + Math.PI / 2) / fan;
       const down = Math.hypot(u, v) - r0;

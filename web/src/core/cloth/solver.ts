@@ -67,6 +67,7 @@ const NEAR = 14;
 const SOAK = 0.9;
 /** 布碰布：一小步最多推開幾格 */
 const SHOVE = 0.025;
+const STAY = [0, 0, 0] as const;
 /** 拉到原來的幾倍算夾住了 */
 const STUCK = 1.3;
 
@@ -82,9 +83,9 @@ export class Solver {
   readonly edges: Uint32Array;
   wind: Wind = { x: 0, y: 0, z: 0, gust: 0 };
   gravity = GRAVITY;
-  /** 家具離原位多高（公分，負的＝還在地底下）：坐下時從下面升上來，布才會留在椅面上 */
-  raise = 0;
-  private raised = 0;
+  /** 家具離原位多遠（1＝在 `Block.from`、0＝放好了）：坐下以後才推過來，布才會留在椅面上 */
+  slide = 0;
+  private slid = this.slide;
   time = 0;
   /** 0～1：要它靜下來的時候慢慢加大，晃動很快就停 */
   calm = 0;
@@ -433,10 +434,8 @@ export class Solver {
       this.hold();
       this.springs(h);
       if (this.self) this.apart();
-      this.collide(
-        this.raised + ((this.raise - this.raised) * s) / substeps,
-        (this.raise - this.raised) / substeps,
-      );
+      const went = (this.slide - this.slid) / substeps;
+      this.collide(this.slid + went * s, went);
       const inv = 1 / h;
       for (let i = 0; i < n; i++) {
         const k = i * 3;
@@ -457,7 +456,7 @@ export class Solver {
       }
       if (s % 3 === 0) this.smooth();
     }
-    this.raised = this.raise;
+    this.slid = this.slide;
     this.time += dt;
     this.measure();
   }
@@ -711,8 +710,8 @@ export class Solver {
 
   /* ---------- 碰到身體、家具、地板 ---------- */
 
-  /** up＝家具現在升到哪裡、rise＝這一小步升了多少 */
-  private collide(up: number, rise: number): void {
+  /** off＝家具現在離原位多遠、went＝這一小步走了多少 */
+  private collide(off: number, went: number): void {
     const { n, x, w, pad, rub, movers, mat: m, was, close, closeCount, blocks, floor } = this;
     for (let i = 0; i < n; i++) {
       if (w[i] === 0) continue;
@@ -791,9 +790,10 @@ export class Solver {
         this.rubOff(k, nx, ny, nz, ox, oy, oz, depth * rub[i]!);
       }
       for (const b of blocks) {
-        const px = x[k]!;
-        const py = x[k + 1]! - up;
-        const pz = x[k + 2]!;
+        const fr = b.from ?? STAY;
+        const px = x[k]! - fr[0] * off;
+        const py = x[k + 1]! - fr[1] * off;
+        const pz = x[k + 2]! - fr[2] * off;
         if (
           px < b.low[0] - thick ||
           px > b.high[0] + thick ||
@@ -819,7 +819,17 @@ export class Solver {
         x[k]! += p[at]! * depth;
         x[k + 1]! += p[at + 1]! * depth;
         x[k + 2]! += p[at + 2]! * depth;
-        this.rubOff(k, p[at]!, p[at + 1]!, p[at + 2]!, 0, rise, 0, depth * rub[i]! * 2.2);
+        const rough = depth * rub[i]! * 2.2;
+        this.rubOff(
+          k,
+          p[at]!,
+          p[at + 1]!,
+          p[at + 2]!,
+          fr[0] * went,
+          fr[1] * went,
+          fr[2] * went,
+          rough,
+        );
       }
       if (floor !== null && x[k + 1]! < floor + (fy < -0.2 ? 0.05 : thick)) {
         const to = floor + (fy < -0.2 ? 0.05 : thick);

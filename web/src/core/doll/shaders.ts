@@ -82,7 +82,12 @@ float crease(vec2 p, vec4 g, float z) {
     float u = dot(s.xy * 2.0 - 1.0, d);
     float v = dot(t.xy * 2.0 - 1.0, d);
     float dip = v - u;
-    best = max(best, smoothstep(uFold, uFold + 0.3, dip) * (1.0 - smoothstep(0.35, 0.7, abs(u + v) / max(dip, 0.01))));
+    if (dip < uFold) continue;
+    /* 只留谷底中間細細的一條：這裡的方向要剛好在兩邊的正中間 */
+    float w = min(r * 0.5, uWide * 0.75);
+    float mid = dot((texture2D(tTag, p + d * w * uTexel).xy + texture2D(tTag, p - d * w * uTexel).xy) - 1.0, d);
+    float off = abs(mid * 2.0 - u - v) / dip;
+    best = max(best, smoothstep(uFold, uFold + 0.3, dip) * (1.0 - smoothstep(0.12, 0.36, off)) * (1.0 - smoothstep(0.35, 0.7, abs(u + v) / dip)));
   }
   return best;
 }

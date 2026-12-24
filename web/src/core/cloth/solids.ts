@@ -25,6 +25,8 @@ export interface Block {
   planes: Float32Array;
   low: readonly [number, number, number];
   high: readonly [number, number, number];
+  /** 還沒放好以前從哪裡過來（離原位的向量，公分） */
+  from?: readonly [number, number, number];
 }
 
 /** 把一塊模型切成橫切面 */

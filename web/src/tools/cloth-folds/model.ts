@@ -70,7 +70,7 @@ export const initialDoc = (): ClothDoc => ({
   wind: { power: 0, from: 0, up: 0, gust: 40 },
   motion: 'none',
   quality: 'normal',
-  folds: 45,
+  folds: 55,
   deep: 45,
   steps: 3,
   cross: false,

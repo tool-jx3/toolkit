@@ -69,16 +69,14 @@ export interface Frame {
   x: Float32Array;
   /** 每一節在哪裡（POSE_SIZE 個數一節） */
   pose: Float32Array;
-  /** 家具離原位多高 */
-  raise: number;
   /** 靜下來了：再叫也不會動 */
   still: boolean;
 }
 
-/** 拿著布不動幾格、動多久、家具什麼時候升上來（格＝1/60 秒） */
+/** 拿著布不動幾格、動多久、家具什麼時候過來（格＝1/60 秒） */
 const WAIT = 24;
 const MOVE = 72;
-const RISE = [0.8, 1.4] as const;
+const COME = [0.8, 1.6] as const;
 const REST = 45;
 const CALM = 50;
 const UP = new Vector3(0, 1, 0);
@@ -139,7 +137,7 @@ export class Play {
     }));
     this.pose = new Float32Array(JOINTS.length * POSE_SIZE);
     this.wait = WAIT;
-    const blocks = blocksOf(job.things, f);
+    const blocks = blocksOf(job.things, f, placeStance(rig.m, this.to));
     this.hasBlocks = blocks.length > 0;
     this.solver = new Solver(
       made.map((m) => ({
@@ -162,7 +160,7 @@ export class Play {
     this.to = stanceOf(figure);
     this.clock = 0;
     this.wait = 0;
-    const blocks: Block[] = blocksOf(things, figure);
+    const blocks: Block[] = blocksOf(things, figure, placeStance(this.rig.m, this.to));
     this.hasBlocks = blocks.length > 0;
     this.solver.blocks = blocks;
     this.wake();
@@ -176,6 +174,7 @@ export class Play {
     if (this.motion !== m || m === 'none') {
       /* 停下來：從現在的樣子回到擺好的姿勢 */
       if (m === 'none' && this.motion !== 'none') {
+        this.hasBlocks = false;
         this.from = this.now;
         this.clock = 0;
         this.wait = 0;
@@ -221,7 +220,7 @@ export class Play {
       s.setPose(this.pose);
       s.advance();
     }
-    return { x: s.x, pose: this.pose, raise: s.raise, still };
+    return { x: s.x, pose: this.pose, still };
   }
   private breeze(): Wind {
     /* 走路、跑步是原地動，風從前面來 */
@@ -241,9 +240,9 @@ export class Play {
     const k = Math.min(1, Math.max(0, t / MOVE));
     let now = between(this.from!, this.to!, smooth(k));
     if (this.hasBlocks) {
-      const r = Math.min(1, Math.max(0, (t / MOVE - RISE[0]) / (RISE[1] - RISE[0])));
-      this.solver.raise = (smooth(r) - 1) * 110;
-    } else this.solver.raise = 0;
+      const r = Math.min(1, Math.max(0, (t / MOVE - COME[0]) / (COME[1] - COME[0])));
+      this.solver.slide = 1 - smooth(r);
+    } else this.solver.slide = 0;
     const m = this.motion;
     if (m !== 'none') {
       const at = this.solver.time - this.motionAt;
@@ -253,7 +252,7 @@ export class Play {
     }
     this.now = now;
     writePose(placeStance(this.rig!.m, now), this.pose);
-    return t < MOVE * (this.hasBlocks ? RISE[1] : 1);
+    return t < MOVE * (this.hasBlocks ? COME[1] : 1);
   }
   private act(base: Stance, m: Motion, t: number): Stance {
     const c = this.cycle;

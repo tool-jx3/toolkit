@@ -180,8 +180,25 @@ export function delaunay(xy: ArrayLike<number>): Uint32Array {
   return new Uint32Array(out);
 }
 
-/** 紙型切成網格；step＝格子大小（公分）。邊要照順序接成一圈 */
-export function cutFlat(sides: readonly Side[], step: number): Flat {
+/** 從 a 走到 b，換顏色的地方在幾分之幾（兩頭顏色要不同） */
+function border(tone: ToneAt, a: P2, b: P2): number {
+  const from = tone(a[0], a[1]);
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 9; i++) {
+    const t = (lo + hi) / 2;
+    if (tone(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) === from) lo = t;
+    else hi = t;
+  }
+  return (lo + hi) / 2;
+}
+type ToneAt = (u: number, v: number) => number;
+
+/**
+ * 紙型切成網格；step＝格子大小（公分）。邊要照順序接成一圈。
+ * 給了 tone（哪裡是滾邊、腰帶）的話，靠近分界的點會移到分界上，顏色的邊才是直的。
+ */
+export function cutFlat(sides: readonly Side[], step: number, tone?: ToneAt): Flat {
   const uv: number[] = [];
   const named: Record<string, number[]> = {};
   const cell: Flat['cell'] = [];
@@ -251,6 +268,41 @@ export function cutFlat(sides: readonly Side[], step: number): Flat {
       uv.push(x, y);
       cell.push([i, j]);
     }
+  if (tone) {
+    const move = (i: number, dirs: readonly P2[]) => {
+      const p: P2 = [uv[i * 2]!, uv[i * 2 + 1]!];
+      const mine = tone(p[0], p[1]);
+      let best = Infinity;
+      let to = p;
+      for (const [dx, dy] of dirs) {
+        const q: P2 = [p[0] + dx, p[1] + dy];
+        if (tone(q[0], q[1]) === mine) continue;
+        const t = border(tone, p, q);
+        const d = Math.hypot(dx, dy) * t;
+        if (d >= best) continue;
+        best = d;
+        to = [p[0] + dx * t, p[1] + dy * t];
+      }
+      uv[i * 2] = to[0];
+      uv[i * 2 + 1] = to[1];
+    };
+    const corners = new Set(Object.values(named).flatMap((ids) => [ids[0]!, ids.at(-1)!]));
+    const toward = (i: number, j: number): P2 => [
+      (uv[j * 2]! - uv[i * 2]!) * 0.51,
+      (uv[j * 2 + 1]! - uv[i * 2 + 1]!) * 0.51,
+    ];
+    /* 邊上的點只沿著邊走，縫起來才對得上 */
+    const slide = Array.from({ length: rim }, (_, i) => [
+      toward(i, (i + rim - 1) % rim),
+      toward(i, (i + 1) % rim),
+    ]);
+    for (let i = 0; i < rim; i++) if (!corners.has(i)) move(i, slide[i]!);
+    const around = Array.from({ length: 16 }, (_, k): P2 => {
+      const a = (k * Math.PI) / 8;
+      return [Math.cos(a) * step * 0.51, Math.sin(a) * step * 0.51];
+    });
+    for (let i = rim; i < uv.length / 2; i++) move(i, around);
+  }
   const all = delaunay(uv);
   const keep: number[] = [];
   for (let t = 0; t < all.length; t += 3) {

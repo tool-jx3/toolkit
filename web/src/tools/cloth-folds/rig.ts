@@ -176,7 +176,11 @@ export class Fitting {
 }
 
 /** 家具 → 凸的塊（換成人偶自己的座標） */
-export function blocksOf(things: readonly Thing[], f: Figure | null): Block[] {
+export function blocksOf(
+  things: readonly Thing[],
+  f: Figure | null,
+  body?: Placement,
+): Block[] {
   const inverse = f ? standing(f).inverse : new Matrix4();
   return things.flatMap((t) => {
     const m = new Matrix4()
@@ -184,12 +188,34 @@ export function blocksOf(things: readonly Thing[], f: Figure | null): Block[] {
       .scale(new Vector3(t.size / 100, (t.size * t.tall) / 1e4, t.size / 100))
       .setPosition(t.x, t.raise, t.z)
       .premultiply(inverse);
-    return sceneryParts(t.kind).flatMap((p) =>
+    const blocks = sceneryParts(t.kind).flatMap((p) =>
       splitParts(p.geometry).map((g) => {
         const b = blockOf(g, m);
         g.dispose();
         return b;
       }),
     );
+    const from = body && approach(blocks, body);
+    return from ? blocks.map((b) => ({ ...b, from })) : blocks;
   });
+}
+/**
+ * 家具從哪裡過來：椅子從背後推過來，桌子、牆從它自己的那一邊過來，裙子才不會被往上掀；躺著的床從下面升上來。
+ */
+function approach(
+  blocks: readonly Block[],
+  { hips, chest }: Placement,
+): readonly [number, number, number] {
+  if (chest.p.clone().sub(hips.p).normalize().y < 0.5) return [0, -110, 0];
+  const low = (c: 0 | 2) => Math.min(...blocks.map((b) => b.low[c]));
+  const high = (c: 0 | 2) => Math.max(...blocks.map((b) => b.high[c]));
+  const under = ([0, 2] as const).every((c) => {
+    const v = c ? hips.p.z : hips.p.x;
+    return v > low(c) - 4 && v < high(c) + 4;
+  });
+  const to = under
+    ? new Vector3(0, 0, -1).applyQuaternion(hips.q).setY(0)
+    : new Vector3((low(0) + high(0)) / 2 - hips.p.x, 0, (low(2) + high(2)) / 2 - hips.p.z);
+  to.normalize().multiplyScalar(150);
+  return [to.x, 0, to.z];
 }
