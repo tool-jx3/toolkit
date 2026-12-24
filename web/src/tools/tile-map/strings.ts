@@ -17,6 +17,8 @@ export const S = {
       '左邊選一個圖塊，在地圖上點或拖曳就能畫；右鍵按「圖形」工具可以換形狀、只畫外框。',
       '地面、牆壁、物件分開放在不同的圖層，之後要改哪一層都方便；右邊的圖層可以隱藏、鎖定、調不透明度、拖曳排序。',
       '「管理圖塊組」可以匯入自己的圖塊表（切成 16、32 px 或自訂大小）或一張張的圖；在預覽上拖曳框起來的一塊會變成一個大圖塊。',
+      '懶得一格一格畫？先畫好一小塊，用「選取」框起來，按右邊的「長滿整張地圖」，其他地方照著它長出來。',
+      '「讀入 Tiled、LDtk」可以把別的地圖編輯器做的地圖打開來改；匯出也能存成 Tiled 的檔案。',
       '畫好後按「匯出」：PNG 每格幾 px 配合 VTT 的格子大小；列印用 PDF 照實際尺寸分頁，列印時選「實際大小／100%」。',
     ],
     note: '地圖自動存在這個瀏覽器（重新整理還在）；自己匯入的圖塊組存在圖庫，這個瀏覽器的每一張地圖都能用。要換電腦時存成專案檔、備份圖庫。',
@@ -66,6 +68,7 @@ export const S = {
     zoomIn: '放大',
     zoomOut: '縮小',
     zoom: '目前的倍率',
+    maps: '讀入 Tiled、LDtk',
     export: '匯出',
     cursor: (x: number, y: number, layers: string[]) =>
       `第 ${x} 欄、第 ${y} 列${layers.length ? `・${layers.join('、')}` : ''}`,
@@ -91,6 +94,57 @@ export const S = {
     span: (w: number, h: number) => `${w} × ${h} 格`,
     deleteSel: '刪除',
     clearSel: '取消選取',
+  },
+
+  grow: {
+    title: '照這一塊長滿',
+    hint: '框起來的這一塊當範例：什麼旁邊可以有什麼都從它學，其他地方自動長出來。按一次換一種長法。',
+    size: '一次看幾格',
+    all: '所有圖層一起長',
+    empty: '只長在空的格子',
+    run: '長滿整張地圖',
+    busy: '正在長…',
+    done: '長好了。不喜歡就再按一次，或按「復原」。',
+    holes: (n: number) =>
+      `長好了，有 ${n} 格湊不起來，留空。範例框大一點、豐富一點，或把「一次看幾格」改成 2。`,
+    problems: {
+      empty: '框起來的這一塊是空的。',
+      small: '範例太小了，至少要框 3 × 3 格（「一次看幾格」是 2 時 2 × 2）。',
+      many: '範例太大、太花了，學不完。框小一點，或把「一次看幾格」改成 2。',
+      failed: '沒有長成功，再按一次試試。',
+      layer: '選中的圖層都不能編輯（隱藏、鎖定或透明度 0）。',
+    },
+  },
+
+  maps: {
+    title: '讀入 Tiled、LDtk 的地圖',
+    desc: '把地圖檔和它用到的圖塊組、圖片一起選進來（或整包 ZIP）。圖塊會加進圖庫，之後可以拿來畫。',
+    drop: '拖放地圖檔和圖片到這裡，或點一下選擇',
+    accept: 'Tiled 的 .tmx、.tmj、.tsx、.tsj，LDtk 的 .ldtk、.ldtkl，PNG、JPEG、WebP，或 ZIP',
+    level: '哪一關',
+    map: '哪一張地圖',
+    need: '還要這些檔案，加進來就能讀：',
+    needPng: '瀏覽器打不開的圖（例如 .aseprite），請存成同名的 PNG 再加進來。',
+    ready: (w: number, h: number, layers: number) => `${w} × ${h} 格，${layers} 個圖層`,
+    submit: '換成這張地圖',
+    skipImages: '少的圖不管，先讀進來',
+    notes: {
+      objects: '物件、角色這一類的圖層沒有讀進來，只讀圖塊。',
+      images: '整張圖片的圖層沒有讀進來。',
+      intgrid: '只有顏色、沒有圖塊的圖層沒有讀進來。',
+      cropped: '地圖超過上限（每邊 200 格、總共 40,000 格），右邊、下面裁掉了。',
+      layers: '超過 12 個圖層，只讀了最下面的 12 個。',
+      grids: '有的圖層格子大小不一樣，位置照最小的格子對齊。',
+    },
+    errors: {
+      format: '這個檔案不是 Tiled 或 LDtk 的地圖，或內容不完整。',
+      shape: '只能讀方格的地圖（等距、六角格不行）。',
+      empty: '這張地圖沒有放任何圖塊。',
+      zstd: '這張地圖用 Zstandard 壓縮，這裡解不開。請在 Tiled 的地圖屬性把「圖層資料格式」改成 CSV 再存一次。',
+    },
+    noMap: '還沒有地圖檔（.tmx、.tmj 或 .ldtk）。',
+    done: (n: number) => (n ? `已換成讀入的地圖，圖庫加了 ${n} 個圖塊` : '已換成讀入的地圖'),
+    tooMany: '圖塊太多，圖庫放不下，只加了這張地圖用到的。',
   },
 
   layers: {
@@ -248,7 +302,13 @@ export const S = {
 
   exp: {
     title: '匯出',
-    formats: { png: 'PNG 圖片', pdf: '列印用 PDF' },
+    formats: { png: 'PNG 圖片', pdf: '列印用 PDF', tiled: 'Tiled 地圖（ZIP）' },
+    tiledDesc:
+      '.tmj 地圖檔加一張圖塊表。Tiled 直接打開；Godot、Unity、Phaser 這些能讀 Tiled 地圖的也能用。圖層、轉向、翻轉都照原樣。',
+    tiledPx: '圖塊表每格',
+    tiledTiles: (n: number) => `用到 ${n} 種圖塊`,
+    tiledEmpty: '地圖上還沒有圖塊。',
+    tiledTooBig: '圖塊表太大了，請把每格的 px 調小。',
     pngDesc: '每格幾 px 配合 VTT 的格子大小（CCFOLIA 一格是 50 px 的倍數比較好對齊）。',
     pdfDesc: '照實際尺寸印在紙上，大的地圖自動分頁；列印時請選「實際大小」或 100%。',
     px: '每格',
@@ -299,7 +359,7 @@ export const S = {
     unusable: '這個專案檔的內容不完整，讀不進來。',
     missingImages: (n: number) => `有 ${n} 張圖片不在專案檔裡，那些圖塊會是空白的。`,
     imagesNotSaved: '有些圖片存不進這個瀏覽器（空間不足？），重新整理後會不見。',
-    dropHint: '放開以開啟專案檔或匯入圖塊',
+    dropHint: '放開以開啟專案檔、讀入地圖或匯入圖塊',
   },
 
   save: {
