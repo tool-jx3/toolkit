@@ -28,6 +28,17 @@ export const idbDel = (key: IDBValidKey, store?: UseStore): Promise<void> => del
 export const idbKeys = (store?: UseStore): Promise<IDBValidKey[]> => keys(store);
 export const idbEntries = <V>(store?: UseStore): Promise<[IDBValidKey, V][]> =>
   entries<IDBValidKey, V>(store);
+/** 鍵的開頭是 `prefix` 的值；只讀這些，不會把整個資料庫讀出來 */
+export const idbValuesOf = <V>(prefix: string, store: UseStore): Promise<V[]> =>
+  store(
+    'readonly',
+    (os) =>
+      new Promise<V[]>((resolve, reject) => {
+        const req = os.getAll(IDBKeyRange.bound(prefix, `${prefix}\uffff`));
+        req.onsuccess = () => resolve(req.result as V[]);
+        req.onerror = () => reject(req.error);
+      }),
+  );
 export const idbClear = (store?: UseStore): Promise<void> => clear(store);
 
 /** `idbWriteNow` 的寫入：`set` 依序 put（[鍵, 值]），之後 `del` 依序刪 */

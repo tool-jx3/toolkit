@@ -6,7 +6,7 @@
 import { safeFileName } from '../files';
 import { idbDel, idbGet, idbKeys, idbSet, idbStore } from '../storage/idb';
 import { DEFAULT_FONT_FAMILY, findGoogleFont, googleFontCssUrl, nearestWeight } from './catalog';
-import { swappedFace, wantChars } from './faces';
+import { retryFaces, swappedFace, wantChars } from './faces';
 import { extractTtcFace, readFontNames, ttcFaceOffsets } from './sfnt';
 import { findSiteFont, type SiteFont } from './site';
 
@@ -67,6 +67,23 @@ export function fontCss(
 /* ---------- Google Fonts ---------- */
 
 const loadedSheets = new Map<string, Promise<void>>();
+/** 要換掉的舊樣式表（字型檔沒有下載成功）：新的載好才拿掉，已經顯示的字不會閃 */
+const staleSheets = new Map<string, HTMLLinkElement>();
+/** 載入失敗後隔多久才再試（離線、被擋時不要每打一個字就要一次） */
+const RETRY_MS = 5000;
+/** 失敗、等著再試的樣式表：讓它可以重新載入 */
+const failedSheets = new Map<string, () => void>();
+
+function sheetFailed(href: string, forget: () => void): void {
+  if (failedSheets.has(href)) return;
+  const again = () => {
+    clearTimeout(timer);
+    failedSheets.delete(href);
+    forget();
+  };
+  const timer = setTimeout(again, RETRY_MS);
+  failedSheets.set(href, again);
+}
 
 function injectStylesheet(href: string): Promise<void> {
   let p = loadedSheets.get(href);
@@ -76,14 +93,59 @@ function injectStylesheet(href: string): Promise<void> {
       link.rel = 'stylesheet';
       link.href = href;
       link.dataset.toolkitFont = '';
-      /* 網路失敗也不要讓工具卡住：改用備用字型 */
-      link.onload = () => resolve();
-      link.onerror = () => resolve();
+      link.onload = () => {
+        staleSheets.get(href)?.remove();
+        staleSheets.delete(href);
+        resolve();
+      };
+      /* 網路失敗也不要讓工具卡住：改用備用字型，過一會再要時重新載入 */
+      link.onerror = () => {
+        sheetFailed(href, () => {
+          link.remove();
+          loadedSheets.delete(href);
+        });
+        resolve();
+      };
       document.head.appendChild(link);
     });
     loadedSheets.set(href, p);
   }
   return p;
+}
+
+/** 樣式表載好了，字型檔卻下載失敗：瀏覽器不會再試，要換一份新的樣式表 */
+function fontFileFailed(href: string): void {
+  sheetFailed(href, () => {
+    const old = [...document.querySelectorAll<HTMLLinkElement>('link[data-toolkit-font]')].find(
+      (l) => l.getAttribute('href') === href,
+    );
+    if (old) staleSheets.set(href, old);
+    loadedSheets.delete(href);
+  });
+}
+
+/** 沒載成的字型（字型＋字重＋樣式 → 要過的字）：恢復連線時自己再載一次 */
+const missed = new Map<string, () => Promise<unknown>>();
+const MISSED_MAX = 200;
+let waitingOnline = false;
+
+function retryWhenOnline(key: string, load: () => Promise<unknown>): void {
+  if (missed.size < MISSED_MAX) missed.set(key, load);
+  if (waitingOnline || typeof window === 'undefined') return;
+  waitingOnline = true;
+  window.addEventListener(
+    'online',
+    () => {
+      waitingOnline = false;
+      for (const again of [...failedSheets.values()]) again();
+      const list = [...missed.values()];
+      missed.clear();
+      retryFaces();
+      /* 載好時瀏覽器發出 loadingdone，畫布跟著重畫 */
+      void Promise.all(list.map((f) => f()));
+    },
+    { once: true },
+  );
 }
 
 /** 頁面上（樣式表的 @font-face 或註冊的 FontFace）有沒有這個字型家族 */
@@ -140,8 +202,12 @@ export async function loadFont(
     } else if (!restoredOnce) await registerUploadedFonts().catch(() => []);
     const spec = `${style === 'italic' ? 'italic ' : ''}${weight} 16px "${(entry?.family ?? family).replace(/"/g, '')}"`;
     const sample = text || '永Aa';
-    const faces = await document.fonts.load(spec, sample);
+    const faces = await document.fonts.load(spec, sample).catch((e: unknown) => {
+      if (entry) fontFileFailed(googleFontCssUrl(entry.family));
+      throw e;
+    });
     if (faces.some((f) => f.status !== 'error')) return true;
+    if (entry && faces.length) fontFileFailed(googleFontCssUrl(entry.family));
     /*
      * Google Fonts：樣式表沒有載入（離線、被擋）時頁面上沒有這個字型的任何 @font-face，
      * 而 document.fonts.check 對不存在的字型也回傳 true，所以另外確認；字型檔下載失敗（status 'error'）也算沒有載入。
@@ -151,11 +217,17 @@ export async function loadFont(
     return document.fonts.check(spec, sample);
   })();
   const timeout = new Promise<boolean>((r) => setTimeout(() => r(false), timeoutMs));
+  let ok = false;
   try {
-    return await Promise.race([work, timeout]);
+    ok = await Promise.race([work, timeout]);
   } catch {
-    return false;
+    /* 用備用字型 */
   }
+  if (!ok && (entry || site))
+    retryWhenOnline(`${family}\n${weight}\n${style}\n${text ?? ''}`, () =>
+      loadFont(family, weight, text, { timeoutMs, style }),
+    );
+  return ok;
 }
 
 /** 一次確保多組字型（例如一個版面用到的所有文字） */
@@ -191,7 +263,8 @@ export function loadPreviewFont(family: string, text: string): Promise<string> {
         document.head.appendChild(style);
         await document.fonts.load(`16px "${alias}"`, text);
       } catch {
-        /* 預覽失敗就用備用字型顯示 */
+        /* 預覽失敗就用備用字型顯示，下次再要時重新載入 */
+        previewLoaded.delete(key);
       }
       return alias;
     })();
