@@ -5,10 +5,11 @@
  * 骨盆在地上的位置與離地多高（公分，標準身高 172）、手指、臉。套到誰身上在 actor/ 裡。
  */
 import { MathUtils, Quaternion, Vector3 } from 'three';
+import { hand } from '@/core/doll/hands';
 import { guessPitch, handFingers, poseFromPerson, type Spot } from '@/core/doll/photo';
 import {
-  type Fingers,
   FINGER_KEYS,
+  type Fingers,
   fromQuat,
   JOINTS,
   type Joint,
@@ -16,12 +17,11 @@ import {
   type Metrics,
   metricsOf,
   parentOf,
-  type Side,
   SIDES,
+  type Side,
   STANDARD,
   toQuat,
 } from '@/core/doll/skeleton';
-import { hand } from '@/core/doll/hands';
 import { FACE_KEYS, type Take, type TakeFrame } from './take';
 
 export const JOINT_COUNT = JOINTS.length;
@@ -502,7 +502,8 @@ export function cutClip(src: Clip, c: Cut): Clip {
   const full = to - from;
   const blend = MathUtils.clamp(Math.round(c.blend), 0, Math.floor(full / 2));
   const count = full - blend;
-  const take = (data: Float32Array, size: number): Float32Array => data.slice(from * size, to * size);
+  const take = (data: Float32Array, size: number): Float32Array =>
+    data.slice(from * size, to * size);
   let turns = take(src.turns, JOINT_COUNT * 4);
   const root = take(src.root, 3);
   let fingers = take(src.fingers, FINGER_COUNT);
@@ -551,7 +552,7 @@ export function cutClip(src: Clip, c: Cut): Clip {
     turns: turns.slice(0, count * JOINT_COUNT * 4),
     root: root.slice(0, count * 3),
     fingers: fingers.slice(0, count * FINGER_COUNT),
-    face: face && face.slice(0, count * FACE_COUNT),
+    face: face?.slice(0, count * FACE_COUNT) ?? null,
   };
   return c.mirror ? mirrorClip(out) : out;
 }
@@ -562,7 +563,7 @@ export function mirrorClip(c: Clip): Clip {
     turns: c.turns.slice(),
     root: c.root.slice(),
     fingers: c.fingers.slice(),
-    face: c.face && c.face.slice(),
+    face: c.face?.slice() ?? null,
   };
   const half = FINGER_KEYS.length;
   for (let n = 0; n < c.count; n++) {

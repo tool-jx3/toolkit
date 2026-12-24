@@ -127,6 +127,7 @@
 [Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 與
 [愛のむきだし](https://kodamasa.booth.pm/items/9429629) 與
 [Anirudh Pareek](https://letterfield.site) 與
+[Google](https://github.com/google) 與
 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters) 與
 [penguin-penpen-313](https://github.com/penguin-penpen-313) 與
 [gkurt](https://github.com/gkurt) 與
@@ -437,6 +438,7 @@
 | `letter-desk` | 打字機寫信 | [Anirudh Pareek／Letterfield](https://letterfield.site)（未授權；只參考功能，背景、圖案、聲音、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 | `spot-color` | 限定色立繪 | [鮭まゆ／イラスト「Magic」](https://x.com/syakemayusan/status/2135703863407910946)（一張插圖，不是工具；沒有標示授權，圖沒有收進本站，也沒有照著描，程式、裝飾與內建的人都是本站自己做的） | —（新收錄，沒有舊版） |
 | `pose-doll` | 人物姿勢參考 | [ギア／ポージングデータベース](https://x.com/giaaibusi/status/2135676901196972492)（未授權；只參考功能，人偶、姿勢、道具與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
+| `motion-capture` | 影片動作捕捉 | [Google／GNM](https://github.com/google/GNM)（Apache-2.0；只參考示範的用法，沒有用它的程式與模型） | —（新收錄，沒有舊版） |
 | `chara-prompt` | 角色提示詞 | [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（授權不明；只參考「各挑一個、拼成提示詞」的做法，圖、選項與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
 | `toile-maker` | 復古花紋桌布 | [Nythis／Vintage Folklore](https://x.com/Nythis110929/status/2135714542521090134)（未標示授權；只參考風格，圖沒有收錄也沒有照著描） | —（新收錄，沒有舊版） |
 | `bgm-maker` | 配樂產生器 | [penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)（かんたんBGMメーカー，MIT）；氣氛的方向另參考 [Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)（MIT） | —（新收錄，沒有舊版） |

@@ -152,3 +152,17 @@ export function unpackTake(bytes: Uint8Array): Take {
   });
   return { fps, width, height, frames };
 }
+
+/* ---------- 放進資產庫、專案檔：資產庫認得 JSON，所以包成文字 ---------- */
+
+export function takeToText(t: Take): string {
+  const b = packTake(t);
+  let s = '';
+  for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192));
+  return JSON.stringify({ format: 'trpg-toolkit:motion', version: 1, data: btoa(s) });
+}
+export function takeFromText(text: string): Take {
+  const r = JSON.parse(text) as { data?: unknown } | null;
+  if (typeof r?.data !== 'string') throw new Error('不是動作的檔案');
+  return unpackTake(Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0)));
+}

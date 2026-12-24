@@ -208,7 +208,12 @@ export function humanPose(m: Moment, rest: Rest): HumanPose {
     place.set(
       bone,
       p
-        ? rest.get(bone)!.clone().sub(rest.get(p)!).applyQuaternion(world.get(p)!).add(place.get(p)!)
+        ? rest
+            .get(bone)!
+            .clone()
+            .sub(rest.get(p)!)
+            .applyQuaternion(world.get(p)!)
+            .add(place.get(p)!)
         : new Vector3(),
     );
   }

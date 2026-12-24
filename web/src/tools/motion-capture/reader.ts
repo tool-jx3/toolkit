@@ -4,23 +4,17 @@
  */
 import { FaceLandmarker, HandLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision';
 import { Matrix4, Quaternion } from 'three';
-import { firm, type Person, pixelsPerMetre, type Spot } from '@/core/doll/photo';
+import { firm, pixelsPerMetre, type Spot } from '@/core/doll/photo';
 import type { Side } from '@/core/doll/skeleton';
 import { loadModel, type ModelSpec } from '@/core/models';
 import { createVisionTask, visionSupported } from '@/core/vision/mediapipe';
+import { around, boundsOf, type Region } from './region';
 import type { FaceShot, TakeFrame } from './take';
 
 export interface Models {
   pose: ModelSpec;
   hand: ModelSpec | null;
   face: ModelSpec | null;
-}
-/** 畫面上的一塊（0～1） */
-export interface Region {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
 }
 export interface Tracker {
   /** 看下一格；離上一格 ms 毫秒。沒找到回傳 null，下一格再找 */
@@ -34,28 +28,6 @@ const TORSO = [11, 12, 23, 24] as const;
 /** 送進模型的那一塊最長邊：再大也不會比較準 */
 const LONG = 720;
 
-/** 這個人佔的範圍 */
-export function boundsOf(p: Pick<Person, 'image'>): Region {
-  const list = p.image.filter((s) => s.v > 0.3);
-  const use = list.length > 4 ? list : p.image;
-  const xs = use.map((s) => s.x);
-  const ys = use.map((s) => s.y);
-  const x = Math.min(...xs);
-  const y = Math.min(...ys);
-  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
-}
-/** 圍著人的一塊，四周留空；aspect＝影片的寬 ÷ 高。蓋到整張就整張 */
-export function around(b: Region, aspect: number): Region {
-  /* 用「影片的高＝1」來算，才不會歪 */
-  const size = Math.max(b.w * aspect, b.h, 0.12) * 1.7;
-  const cut = (c: number, long: number, unit: number): [number, number] => {
-    const w = Math.min(1, long / unit);
-    return [Math.max(0, Math.min(1 - w, c - w / 2)), w];
-  };
-  const [x, w] = cut(b.x + b.w / 2, size, aspect);
-  const [y, h] = cut(b.y + b.h / 2, size, 1);
-  return { x, y, w, h };
-}
 /** 人快要跑出這一塊，或變得太小 */
 function outgrown(r: Region, b: Region): boolean {
   const near = (lo: number, hi: number, a: number, w: number) =>
@@ -169,8 +141,7 @@ function createFollower(
     const [elbow, wrist, pinky, index] = side === 'L' ? [13, 15, 17, 19] : [14, 16, 18, 20];
     const w = p.image[wrist]!;
     if (!fine || w.v < 0.45 || w.x < 0 || w.x > 1 || w.y < 0 || w.y > 1) return null;
-    const px = (n: number) =>
-      [p.image[n]!.x * frame.width, p.image[n]!.y * frame.height] as const;
+    const px = (n: number) => [p.image[n]!.x * frame.width, p.image[n]!.y * frame.height] as const;
     const size = (frame.width / p.span) * 0.42;
     if (size < 30) return null;
     const [wx, wy] = px(wrist);
@@ -262,7 +233,13 @@ function createFollower(
       }
       part
         .getContext('2d')!
-        .drawImage(frame, -r.x * frame.width * k, -r.y * frame.height * k, frame.width * k, frame.height * k);
+        .drawImage(
+          frame,
+          -r.x * frame.width * k,
+          -r.y * frame.height * k,
+          frame.width * k,
+          frame.height * k,
+        );
       /* 模型的時鐘一定要往前，而且是整數 */
       clock += Math.max(1, Math.round(ms));
       let found = body.detectForVideo(part, clock);

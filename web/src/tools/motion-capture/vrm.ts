@@ -7,14 +7,24 @@ import {
   Mesh,
   PCFShadowMap,
   PlaneGeometry,
-  Quaternion,
+  type Quaternion,
   ShadowMaterial,
   Vector3,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { type Crop, type Dot, eyeOf, fitLook, type Look } from '@/core/doll/stage';
 import { createOrbitView, type OrbitView } from '@/core/three';
-import { autoBlink, BONES, type FaceName, facePose, humanPose, parentIn, type Rest } from './humanoid';
+import type { Actor, Shot } from './actor';
+import {
+  autoBlink,
+  BONES,
+  type FaceName,
+  facePose,
+  humanPose,
+  parentIn,
+  type Rest,
+  STANDARD_REST,
+} from './humanoid';
 import type { Moment } from './motion';
 
 export interface Character {
@@ -254,12 +264,7 @@ export class VrmStage {
       const base = up && at.get(up);
       const v = base
         ? {
-            p: c.rest
-              .get(bone)!
-              .clone()
-              .sub(c.rest.get(up!)!)
-              .applyQuaternion(base.q)
-              .add(base.p),
+            p: c.rest.get(bone)!.clone().sub(c.rest.get(up!)!).applyQuaternion(base.q).add(base.p),
             q: base.q.clone().multiply(turn),
           }
         : { p: hips.clone(), q: turn.clone() };
@@ -267,10 +272,21 @@ export class VrmStage {
       if (!CROP_BONES[crop].test(bone)) continue;
       const head = bone === 'head';
       const p = head ? new Vector3(0, tall * 0.13, 0).applyQuaternion(v.q).add(v.p) : v.p.clone();
-      const r = head ? 0.24 : /hips|spine|hest/.test(bone) ? 0.17 : /Foot|Toes/.test(bone) ? 0.09 : 0.07;
+      const r = head
+        ? 0.24
+        : /hips|spine|hest/.test(bone)
+          ? 0.17
+          : /Foot|Toes/.test(bone)
+            ? 0.09
+            : 0.07;
       out.push({ p: p.multiplyScalar(100), r: r * tall * 100 });
     }
     return out;
+  }
+  /** 走一公分的標準身高，這個角色走幾公分 */
+  stride(): number {
+    const y = this.who?.rest.get('hips')?.y;
+    return y ? y / STANDARD_REST.get('hips')!.y : 1;
   }
   fit(
     moments: readonly Moment[],
@@ -319,10 +335,79 @@ export class VrmStage {
     return this.view.canvas;
   }
   dispose(): void {
+    /* 角色留著：換回來時還要用 */
     this.setCharacter(null);
     this.ground.geometry.dispose();
     this.ground.material.dispose();
     this.grid.dispose();
     this.view.dispose();
   }
+}
+
+/** 換成和人偶一樣的用法 */
+export function createVrmActor(canvas: HTMLCanvasElement, who: Character): Actor {
+  const stage = new VrmStage(canvas);
+  stage.setCharacter(who);
+  stage.view.start();
+  let size = { ...stage.view.size };
+  let last = 0;
+  const pose = (s: Shot) => {
+    const { doc: d, moment, time, loop } = s;
+    /* 循環接回開頭：不是往回拉，頭髮照樣晃過去 */
+    if (loop && time < last && last - time > loop * 0.7) stage.wrap(time - 1 / 60);
+    last = time;
+    stage.pose({
+      moment,
+      time,
+      loop,
+      style: {
+        sun: d.sun,
+        sunHeight: d.sunHeight,
+        sunPower: d.sunPower,
+        shadow: d.shadow,
+        grid: d.grid,
+        face: d.face,
+        blink: d.blink,
+      },
+    });
+  };
+  const actor: Actor = {
+    onLook: null,
+    draw(s) {
+      pose(s);
+      stage.view.invalidate();
+    },
+    shoot(s, look, width, height) {
+      pose(s);
+      return stage.shoot(look, width, height);
+    },
+    warm(shots) {
+      stage.wrap(Number.NEGATIVE_INFINITY);
+      for (const s of shots) pose(s);
+      const end = shots.at(-1);
+      /* 下一格是第一格 */
+      if (end) {
+        stage.wrap(-1 / 60);
+        last = 0;
+      }
+    },
+    restore() {
+      stage.resize(size.width, size.height);
+      stage.view.invalidate();
+    },
+    fit: (_, moments, angle, aspect, crop) => stage.fit(moments, angle, aspect, crop),
+    spot: (_, m) => {
+      const k = stage.stride();
+      return [m.root[0] * k, m.root[1] * k];
+    },
+    getLook: () => stage.getLook(),
+    setLook: (l) => stage.setLook(l),
+    resize(width, height) {
+      size = { width, height };
+      stage.resize(width, height);
+    },
+    dispose: () => stage.dispose(),
+  };
+  stage.onLook = (l) => actor.onLook?.(l);
+  return actor;
 }
