@@ -6,7 +6,7 @@
  * （蛇、鹿角、錨的桿子），`line` 是蓋在上面的細節線（給了 `line` 顏色才畫）。
  * 鳶尾花、新月、星、環、菱形的比例參考 TiltTek/heraldry（MIT），其他是本站畫的。
  */
-import { num, type Shape } from './index';
+import { type Gradient, num, type Shape } from './index';
 
 type P = readonly [number, number];
 interface Part {
@@ -961,7 +961,8 @@ export const emblemOptions = (): {
   }));
 
 export interface EmblemPaint {
-  fill: string;
+  /** 漸層的座標以 100 的框計（中心 0, 0） */
+  fill: string | Gradient;
   /** 外框線的顏色（不給＝沒有） */
   outline?: string;
   /** 外框線的粗細（以 100 的框計） */
@@ -976,6 +977,9 @@ export function emblemShapes(id: EmblemId, p: EmblemPaint): Shape[] {
   const parts: readonly Part[] = RAW[id][1];
   const out: Shape[] = [];
   const o = p.outlineWidth ?? 3;
+  /* 線條不能用漸層：取中間的顏色 */
+  const solid =
+    typeof p.fill === 'string' ? p.fill : p.fill.stops[Math.floor(p.fill.stops.length / 2)]![1];
   for (const s of parts) {
     if (p.outline) {
       if (s.bone)
@@ -993,7 +997,7 @@ export function emblemShapes(id: EmblemId, p: EmblemPaint): Shape[] {
       out.push({
         type: 'path',
         d: s.bone,
-        stroke: p.fill,
+        stroke: solid,
         width: s.w ?? 4,
         cap: 'round',
         join: 'round',

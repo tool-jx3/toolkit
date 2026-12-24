@@ -33,6 +33,8 @@ export interface Card {
 export interface CardDoc {
   cards: Card[];
   frame: Frame;
+  /** 沒有放圖片的卡，在標題下面畫一張插圖 */
+  plate: boolean;
   /** 卡背的字 */
   back: string;
   backIcon: EmblemId;
@@ -119,6 +121,7 @@ export const initialDoc = (): CardDoc => ({
     }),
   ],
   frame: 'ornate',
+  plate: true,
   back: '渡鴉港',
   backIcon: 'raven',
   backColor: '#22304a',
@@ -156,6 +159,8 @@ export function normalize(raw: unknown): CardDoc {
   return {
     cards: cards.length ? cards : f.cards,
     frame: asOneOf(d.frame, FRAMES, f.frame),
+    /* 2026-12-25 之前的存檔沒有這個欄位：照原本的樣子，不加插圖 */
+    plate: typeof d.plate === 'boolean' ? d.plate : !cards.length,
     back: asText(d.back, f.back, 20),
     backIcon: asOneOf(d.backIcon, EMBLEM_IDS, f.backIcon),
     backColor: asHex(d.backColor, f.backColor),
