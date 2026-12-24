@@ -1326,6 +1326,12 @@ export const TOOL_DOCS = {
     attribution:
       '[Voyde Procedural／PrismForge](https://x.com/i/status/2135924127206944952)（付費的 Blender 外掛；只看過介紹的貼文與示範影片，參考「玻璃、飲料、光紋做成一套」這個想法，沒有它的程式與檔案；畫法、形狀、材質、範本都是本站自己做的）',
   },
+  'birthstone-roll': {
+    readme:
+      '寶石從畫面外滾進來、停好、浮起來慢慢轉，光穿過每一個切面落在底下的紙上。47 種寶石（日本與美國的誕生石、星光藍寶、蛋白石、賢者之石、魔力結晶…）、26 種切工（含六種骰子）、12 種登場方式（慌慌張張、半夢半醒、先探個頭、從天而降…），翻滾是真的照形狀算出來的，按一下就換一次滾法；37 種畫好的紙或自己的圖、8 種光、可以加名字（橫書、直書）。一次最多 12 顆，在畫面上直接拖。25 個範本，存成動態 WebP／GIF／APNG／MP4、透明的 WebM 與 PNG（可以連影子和光斑一起留著）、頭尾接得起來的循環，或連動作一起的 GLB',
+    attribution:
+      '[Ning Everhart／拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight)（美術與動畫 CC BY-NC 4.0，程式另有非商用許可；只參考「誕生石滾進來、自轉、光落在紙上」這個想法，沒有使用它的模型、動作資料、紙樣與程式；寶石的形狀、物理、畫法、紙和範本都是本站自己做的）',
+  },
   'cute-frame': {
     readme:
       '少女風的透明相框：26 個範本（緞帶、愛心、蕾絲、櫻花、玫瑰、珍珠、羽翼、寶石、地雷系、黑玫瑰、貓咪…），角落 9 種、邊線 17 種、26 種圖案、底紙與 15 組配色自由搭配；9:16、4:5、3:4、1:1、16:9、4:3 或自訂尺寸，裝飾不會被拉長，六種尺寸可以一次打包；也能放照片、立繪直接套好，下面加一行字',
@@ -1857,6 +1863,13 @@ export const TOOL_DOCS = {
       '[azakhary/humanoit](https://github.com/azakhary/humanoit)、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)',
     attribution:
       '[azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的）',
+  },
+  'sheet-model': {
+    readme:
+      '設定圖與 3D 模型：放一張角色設定圖（三視圖、四視圖、八面圖），自動去背、切成一個一個角度，量好中心軸、頭頂和鞋底，再檢查正面和背面、左側和右側有沒有互相矛盾，圈出差在哪裡。照每個角度的剪影在瀏覽器裡捏出有顏色的立體草模，可以轉、可以存成 GLB。自己做好的模型（GLB、VRM、FBX、OBJ、STL、PLY）放進來會自動對齊，用外框線、疊在一起、左右各半、差異圖比對每個角度，算出重疊幾 %；還能看灰模、檢查破洞、藏起某幾件、擺姿勢找穿模。存全部角度對照圖、繞一圈的圖、設定圖→灰模→上色→對照→轉一圈的展示動畫、輪廓表，也能打包給 dollkit',
+    sources: '[king78122/dollkit](https://github.com/king78122/dollkit)',
+    attribution:
+      '[king78122/dollkit](https://github.com/king78122/dollkit)（MIT；切開設定圖、互相矛盾的檢查、剪影重疊的算法、破洞與穿模的檢查、展示動畫的順序參考它改寫。原作是 Claude Code 技能加 Blender 腳本，由 AI 在自己電腦上建模；本站沒有 AI，草模是自己寫的算法從剪影捏出來的，範例的設定圖與模型也是本站自己做的）',
   },
   'log-theater': {
     readme:
