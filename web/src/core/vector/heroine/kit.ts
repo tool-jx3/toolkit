@@ -1,5 +1,5 @@
 /** 畫魔法少女小人的小工具：上色的三階、頭髮與緞帶的長條、有皺褶的裙子 */
-import type { Gradient, Shape } from '../index';
+import type { Shape } from '../index';
 import { num } from '../index';
 import { lightness, mix, type Pt, path, polygon, smooth } from '../kit';
 
@@ -15,8 +15,6 @@ export interface Tone {
   shade: string;
   light: string;
   ink: string;
-  /** 頭髮由上到下的漸層 */
-  flow?: Gradient;
 }
 export function tone(c: string): Tone {
   const v = lightness(c);
@@ -104,13 +102,6 @@ export function bandSide(
     edge(k, (t) => w(t) * to).reverse(),
   );
 }
-/** 髮束的寬度：開頭 a、最寬 w（在 at）、尾巴尖 */
-export const taper =
-  (w: number, a = 0.6, at = 0.35) =>
-  (t: number): number =>
-    t < at
-      ? w * (a + (1 - a) * Math.sin((t / at) * (Math.PI / 2)))
-      : w * Math.cos(((t - at) / (1 - at)) * (Math.PI / 2)) ** 0.8;
 /** 一段一段接起來的寬度 */
 export const widths =
   (list: readonly number[]) =>
@@ -121,42 +112,6 @@ export const widths =
     const s = f * f * (3 - 2 * f);
     return list[i]! * (1 - s) + list[i + 1]! * s;
   };
-
-/** 一束頭髮：底色、一邊的陰影、一條亮的 */
-export function tress(
-  pts: readonly Pt[],
-  w: number,
-  t: Tone,
-  o: { a?: number; at?: number; shade?: 1 | -1; back?: boolean; gloss?: boolean } = {},
-): Shape[] {
-  const f = taper(w, o.a, o.at);
-  const s = o.shade ?? 1;
-  return [
-    path(band(pts, f), {
-      fill: o.back ? t.shade : (t.flow ?? t.base),
-      stroke: t.ink,
-      width: 2.1,
-      join: 'round',
-    }),
-    ...(o.back
-      ? []
-      : [path(bandSide(pts, f, 0.25 * s, 0.94 * s), { fill: t.shade, opacity: 0.8 })]),
-    ...(o.gloss
-      ? [
-          path(
-            bandSide(
-              pts,
-              (v) => f(v) * Math.max(0, 1 - Math.abs(v - 0.3) / 0.22),
-              -0.62 * s,
-              -0.28 * s,
-              5,
-            ),
-            { fill: t.light, opacity: 0.85 },
-          ),
-        ]
-      : []),
-  ];
-}
 
 /** 飄起來的緞帶尾巴：寬度差不多，尾端剪成燕尾 */
 export function streamer(

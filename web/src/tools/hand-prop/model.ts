@@ -116,8 +116,8 @@ export const initialDoc = (): HandDoc => ({
   pad: 6,
   foot: false,
   items: [
-    { ...newItem('mug'), x: 610, y: 735, size: 165, turn: -4 },
-    { ...newItem('catears'), x: 535, y: 165, size: 215 },
+    { ...newItem('mug'), x: 596, y: 778, size: 138, turn: -4 },
+    { ...newItem('catears'), x: 582, y: 186, size: 232 },
   ],
   skin: '#ffe2d3',
   nail: '',
