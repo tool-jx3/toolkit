@@ -456,3 +456,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | pose-doll 第二輪第一批、共用層（`core/doll` 的 `detect`、`photo`、`photoView`；`core/vision/mediapipe`、`core/camera` 從 anime-rig、book-shelf 抽出來） | 使用者 2026-12-24 又貼了三則同類工具的貼文：從照片做姿勢（在瀏覽器裡認，照片不外傳）、照片疊著對照、女性與男性的體型、存自己的體型、左右相反也存一份、常用的五個角度一次選好 | ✅ |
 | 共用層、family-tree、combat-tracker、5e-calc、scenario-desk | 程式檢查的 8 個較小問題（使用者 2026-12-24「修」）：備份包含上傳的字型、復原後馬上再改算新的一步、「我的圖」出錯後照樣收、字型恢復連線後再載、開關的名稱、檔名用使用者的時區、劇本清單不讀全文、刪掉沒用到的檔案；`tests/unit/{font-retry,local-date,my-pics-queue}` | ✅ |
 | spin-viewer | 新工具「旋轉立繪」（使用者 2026-12-24 只貼了 ojigineko_tips 介紹立繪做成可以轉的檢視器的文章，解讀成想在站內有一樣的功能）；G3，一到三張立繪不用 AI 鼓成立體，也可以放轉圈的影片或每個角度的圖；檢視器 HTML、動圖、影片、PNG；只參考做法，程式、提示詞、內建人物都是本站自己做的 | ✅ |
+| hand-motion | 新工具「手部動作參考」（使用者 2026-12-24 只貼了一則介紹四個 3D 角色開源專案的貼文，解讀成想在站內有一樣的功能；這裡做其中的 Handcraft）；G3，133 個動作、人手與機械手、約 80 種手上的東西、拖指尖彎手指，四種圖，存圖、動圖、GLB、提示詞；畫面接在 `core/doll` 的 `DollStage` 上（`ground` 改成 protected） | ✅ |

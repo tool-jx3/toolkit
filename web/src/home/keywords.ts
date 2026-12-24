@@ -387,6 +387,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '3D 立體 棋子 公仔 模型 迷你 miniature mini token 列印 3D列印 stl glb 光固化 樹脂 切片 底座 磁鐵 戰棋 dnd 5e 冒險者 角色產生 角色產生器 捏人 捏角色 種族 精靈 矮人 獸人 盔甲 武器 heroforge hero forge eldritch foundry figure フィギュア ミニチュア 3Dプリント 駒 피규어 미니어처',
   'cloth-folds':
     '布料 布 皺褶 褶子 皺摺 摺痕 衣褶 衣服 衣紋 衣摺 裙子 百褶裙 和服 披風 斗篷 洋裝 窗簾 旗子 模擬 物理 素描 繪畫 參考 資料 作畫資料 練習 姿勢 人偶 3D 立體 線稿 lineart 法線圖 normal map 深度圖 depth controlnet AI 參考圖 cloth fabric fold folds wrinkle wrinkles drapery drape simulation reference marvelous designer threadfit 布 しわ シワ 皺 ひだ 服のシワ 資料 옷주름 주름 천',
+  'hand-motion':
+    '手 手部 手勢 手指 手掌 手背 手腕 手形 手姿 畫手 動作 參考 資料 作畫資料 練習 握劍 持劍 握刀 持槍 手槍 拿法 施法 結印 忍術 手印 擲骰 骰子 比讚 剪刀石頭布 數字 比心 指 握拳 牽手 握手 機械手 義肢 3D 立體 模型 線稿 lineart 深度圖 depth 骨架 openpose controlnet AI 崩手 手指數量 參考圖 glb hand hands gesture finger fingers grip fist pointing mudra robot reference drawing handcraft 手の資料 ハンドサイン 手 指 印 持ち方 손 손가락 제스처 자료',
   'log-theater':
     '日誌 log 回放 重播 リプレイ replay 視覺小說 ギャルゲ ADV galgame 對話 劇場 台本 立繪 字幕 團後 戰報 紀念 자막 로그',
   'mini-room':

@@ -2217,6 +2217,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'ThreadFit', url: 'https://github.com/ycwdjb599-hub/ThreadFit' },
   },
+  {
+    id: 'hand-motion',
+    name: '手部動作參考',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Handcraft', url: 'https://github.com/kevintngo/handcraft' },
+  },
 
   /* 第三次搜尋的一批（2026-12-24） */
   {

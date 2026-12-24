@@ -33,7 +33,13 @@ const BASE = `http://127.0.0.1:${PORT}/`;
 /* 單一頁的上限：開頁、等 <h1>、等網路靜下來各自的逾時 */
 const PAGE_TIMEOUT = 30_000;
 /* 開頁時畫很多 WebGL 的工具：不和別頁搶 CPU。CI 的紀錄裡和別頁同時開要 10 秒以上的放這裡 */
-const HEAVY = new Set(['sakuga-fx', 'parfait-maker', 'terrain-block', 'cloth-folds']);
+const HEAVY = new Set([
+  'sakuga-fx',
+  'parfait-maker',
+  'terrain-block',
+  'cloth-folds',
+  'hand-motion',
+]);
 /* 網路要連續這麼久沒有進行中的請求，才算靜下來（同 Playwright 的 networkidle） */
 const QUIET_MS = 500;
 
