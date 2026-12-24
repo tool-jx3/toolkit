@@ -190,6 +190,7 @@ export function Preview({ card }: { card: Picture | null }) {
     watch.observe(el);
 
     let raf = 0;
+    let ticks = 0;
     let last = 0;
     const quality = kit.quality();
     const tick = (now: number) => {
@@ -197,6 +198,8 @@ export function Preview({ card }: { card: Picture | null }) {
       const real = last ? (now - last) / 1000 : 0;
       last = now;
       if (hidden.current || lease.busy || el.width < 2) return;
+      /* 讓頁面先出現，再開始準備星球（慢的電腦要一兩秒） */
+      if (ticks < 4 && ++ticks < 4) return;
       const v = viewNow();
       pilot.speed = v.play ? v.speed : 0;
       pilot.auto = v.auto;

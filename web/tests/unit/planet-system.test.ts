@@ -190,7 +190,7 @@ describe('畫不動的裝置', () => {
   };
   it('慢的時候幾格內就降低細緻度，停下來補一張清楚的', () => {
     expect(run(0.016, 200, true).fine).toBe(1);
-    const { q, fine } = run(1, 12, true);
+    const { q, fine } = run(1, 20, true);
     expect(fine).toBeLessThan(0.6);
     expect(q.next(0.02, true, false, false)).toBe(1);
     const after = Array.from({ length: 40 }, () => q.next(0.016, false, false, true));

@@ -9,11 +9,11 @@ export function shaderKit() {
   const NOISE = `
 uvec3 pcg(uvec3 v){v=v*1664525u+1013904223u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;v^=v>>16u;v.x+=v.y*v.z;v.y+=v.z*v.x;v.z+=v.x*v.y;return v;}
 vec3 h3(ivec3 p){return vec3(pcg(uvec3(p+32768))>>8u)*(1./16777215.);}
-float gn(vec3 x){vec3 i=floor(x),f=x-i,u=f*f*f*(f*(f*6.-15.)+10.);ivec3 p=ivec3(i);
-#define G(a,b,c) dot(h3(p+ivec3(a,b,c))*2.-1.,f-vec3(a,b,c))
-return mix(mix(mix(G(0,0,0),G(1,0,0),u.x),mix(G(0,1,0),G(1,1,0),u.x),u.y),mix(mix(G(0,0,1),G(1,0,1),u.x),mix(G(0,1,1),G(1,1,1),u.x),u.y),u.z);}
+float gn(vec3 x){vec3 i=floor(x),f=x-i,u=f*f*f*(f*(f*6.-15.)+10.);ivec3 p=ivec3(i);float s=0.;
+for(int k=0;k<8;k++){ivec3 c=ivec3(k&1,(k>>1)&1,k>>2);vec3 q=vec3(c),w=mix(1.-u,u,q);s+=w.x*w.y*w.z*dot(h3(p+c)*2.-1.,f-q);}return s;}
 const mat3 TW=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64);
 float fbm(vec3 p,int n){float a=.5,s=0.;for(int i=0;i<n;i++){s+=a*gn(p);p=TW*p*2.03+7.1;a*=.5;}return s;}
+vec3 fbm3(vec3 p,float a,float b,int n){vec3 r;for(int k=0;k<3;k++)r[k]=fbm(p+(k==0?0.:k==1?a:b),n);return r;}
 float ridge(vec3 p,int n){float a=.5,s=0.,w=1.;for(int i=0;i<n;i++){float r=1.-abs(gn(p)*1.9);r=clamp(r*r,0.,1.)*w;w=clamp(r*1.6,0.,1.);s+=a*r;p=TW*p*2.07+3.7;a*=.5;}return s;}
 float n1(float x){float i=floor(x),f=x-i;f=f*f*(3.-2.*f);return mix(h3(ivec3(int(i),7,3)).x,h3(ivec3(int(i)+1,7,3)).x,f);}
 `;
@@ -24,11 +24,12 @@ vec3 tone(vec3 c){c=max(c,0.);float m=max(c.r,max(c.g,c.b));c=mix(c,vec3(m),smoo
 `;
 
   /* ---------- 地表貼圖 ---------- */
-  const BAKE = `${HEAD}
+  /** 每一種畫法編譯成自己的程式：用不到的不編譯；FAMILY 換成號碼 */
+  const BAKE = `${HEAD}#define uFam FAMILY
 in vec2 vU;
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
 uniform mat3 uFace;uniform float uStep;
-uniform int uFam;uniform vec3 uS;uniform vec3 uK[5];
+uniform vec3 uS;uniform vec3 uK[5];
 uniform float uSea,uSeaT,uIce,uWet,uRel,uScl,uCra,uCld,uLit,uGlo,uBan,uSto;
 uniform int uMap,uMapSea;uniform sampler2D uImg;
 ${NOISE}
@@ -45,7 +46,7 @@ float pit(vec3 p,float f,vec3 o,out float ray){
 float pits(vec3 p,out float ray){float s=0.,f=2.6;ray=0.;vec3 q=p;
   for(int i=0;i<5;i++){float a,b;s+=pit(q,f,uS*.37,a)+pit(q.yzx,f*1.31,uS*.61+4.,b);ray=max(ray,max(a,b));f*=2.05;q=TW*q;}
   return s;}
-float cont(vec3 p){vec3 s=p*uScl;vec3 w=vec3(fbm(s*1.2+uS,3),fbm(s*1.2+uS+11.,3),fbm(s*1.2+uS+23.,3));return fbm(s+uS*1.3+w*1.1,8);}
+float cont(vec3 p){vec3 s=p*uScl;vec3 w=fbm3(s*1.2+uS,11.,23.,3);return fbm(s+uS*1.3+w*1.1,8);}
 vec2 uvOf(vec3 p){return vec2(fract(atan(-p.z,p.x)/(2.*PI)+.5),.5-asin(clamp(p.y,-1.,1.))/PI);}
 vec3 img(vec3 p){vec2 u=uvOf(p);return pow(textureLod(uImg,u,0.).rgb,vec3(2.2));}
 bool wetPix(vec3 c){return uMapSea==1&&c.b>c.r*1.25&&c.b>c.g*.92;}
@@ -77,7 +78,7 @@ float cloud(vec3 p){
     float d=distance(p,c),w=.13+.16*h3(ivec3(uS*3.)+i*17+5).x;q=around(q,c,(la>0.?1.:-1.)*3.4*exp(-d*d/(w*w)));}
   float la=q.y;
   vec3 s=vec3(q.x*1.7,q.y*3.1,q.z*1.7)+uS*.7;
-  vec3 w=vec3(fbm(s*1.4,4),fbm(s*1.4+9.,4),fbm(s*1.4+17.,4));
+  vec3 w=fbm3(s*1.4,9.,17.,4);
   float big=fbm(s+w*1.5,8);
   float small=fbm(q*vec3(9.,13.,9.)+w*3.+uS,6);
   float belt=cos(asin(clamp(la,-1.,1.))*6.)*.045;
@@ -86,11 +87,10 @@ vec3 near5(float t,out float k){t=clamp(t,0.,.9999)*2.;int i=int(t);k=fract(t);k
 void main(){
   vec3 p=normalize(uFace*vec3(vU,1.));
   vec3 col=vec3(.5);float water=0.,lit=0.,glow=0.,cl=0.,ray,e;
-  float h=high(p,e,ray);
-  vec3 g=vec3(0);
-  if(uFam!=1&&uFam!=7){
-    vec3 t=normalize(abs(p.y)<.9?cross(vec3(0,1,0),p):cross(vec3(1,0,0),p)),b=cross(p,t);float s=max(uStep,.0014),a1,a2;
-    g=t*(high(normalize(p+t*s),a1,a2)-h)/s+b*(high(normalize(p+b*s),a1,a2)-h)/s;}
+  /* 自己、往東、往北：寫成迴圈，高度的算式只展開一份，著色器才不會編譯好幾秒 */
+  vec3 t=normalize(abs(p.y)<.9?cross(vec3(0,1,0),p):cross(vec3(1,0,0),p)),b=cross(p,t),hs=vec3(0);float st=max(uStep,.0014);
+  for(int i=0;i<3;i++){float a1,a2;hs[i]=high(i==0?p:normalize(p+(i==1?t:b)*st),a1,a2);if(i==0){e=a1;ray=a2;}if(uFam==1||uFam==7)break;}
+  float h=hs.x;vec3 g=uFam==1||uFam==7?vec3(0):t*(hs.y-h)/st+b*(hs.z-h)/st;
   float lat=abs(p.y),slope=length(g);
   float v1=fbm(p*5.+uS+40.,5),v2=fbm(p*31.+uS,4);
   if(uFam==1){

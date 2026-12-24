@@ -395,7 +395,7 @@ export function pilotKit(): PilotKit {
       next(seconds, active, busy, ground) {
         const g = ground ? 1 : 0;
         /* 上一格是照降過的細緻度畫的，這段時間才算數；剛打開的幾格在準備，不算 */
-        if (drawn === g + 1 && ++warm > 6) {
+        if (drawn === g + 1 && ++warm > 14) {
           const real = Math.min(4, seconds);
           sum += real;
           n++;

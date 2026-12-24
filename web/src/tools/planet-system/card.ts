@@ -32,6 +32,8 @@ export const reachOf = (b: SkyBody): number =>
       ? Math.max(1.12, b.ring.outer * 1.03)
       : 1.1;
 
+/** 行星在圖卡上的半徑（還沒塞進自己的格子）：地球 1 → 40，照平方根縮小差距 */
+const cardRadius = (b: SkyBody) => Math.min(128, 40 * Math.max(0.3, b.re) ** 0.42);
 /** 每一顆拍一張透明的圖；look 沒變就用上次的 */
 const shots = new Map<string, { key: string; image: HTMLCanvasElement; reach: number }>();
 export function portraits(e: SkyEngine, sys: SkySystem): Portraits {
@@ -39,16 +41,18 @@ export function portraits(e: SkyEngine, sys: SkySystem): Portraits {
   const sun = sys.bodies.find((b) => b.type === 'star')?.star;
   for (const b of sys.bodies) {
     if (b.type === 'belt' || b.type === 'comet') continue;
-    const key = JSON.stringify([b.look, b.ring, b.star, b.tilt, b.type === 'star' ? 0 : sun]);
+    const key = JSON.stringify([b.re, b.look, b.ring, b.star, b.tilt, b.type === 'star' ? 0 : sun]);
     let had = shots.get(b.id);
     if (had?.key !== key) {
-      const size = b.type === 'star' ? 700 : b.ring ? 640 : 420;
+      /* 只拍圖卡放大兩倍時需要的大小：小衛星拍大張，沒有顯示卡的電腦要等很久 */
+      const moon = sys.bodies.some((x) => x.id === b.parent && x.type === 'world');
+      const reach = reachOf(b);
+      const size = b.type === 'star' ? 700 : Math.round(4.4 * reach * (moon ? 20 : cardRadius(b)));
       const image = document.createElement('canvas');
       image.width = size;
       image.height = size;
       const ctx = image.getContext('2d');
       if (!ctx) continue;
-      const reach = reachOf(b);
       e.portrait(ctx, size, b.id, { sun: -40, pitch: 10, turn: 40, reach, clock: 2 });
       had = { key, image, reach };
       shots.set(b.id, had);
@@ -119,8 +123,7 @@ export function cardPicture({ doc, shots: pics, forPlayers, family }: CardInput)
   const left = 250 + (stars.length - 1) * 95;
   const right = W - 60;
   const step = (right - left) / Math.max(1, tops.length);
-  /* 行星的大小：地球 1 → 半徑 34 左右，照平方根縮小差距，再塞進自己的格子 */
-  const sizeOf = (b: SkyBody) => Math.min(step * 0.44, 128, 40 * Math.max(0.3, b.re) ** 0.42);
+  const sizeOf = (b: SkyBody) => Math.min(step * 0.44, cardRadius(b));
 
   /* 軌道的弧線：圓心在最左邊的恆星 */
   for (const [i, a] of tops.entries()) {

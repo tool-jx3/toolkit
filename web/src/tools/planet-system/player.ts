@@ -258,12 +258,15 @@ export function mountSky(root: HTMLElement, o: SkyConfig, libs: SkyLibs): { dest
   /* ---------- 畫 ---------- */
   const shot = () => pilot.shot(o);
   let raf = 0;
+  let ticks = 0;
   let last = 0;
   const quality = kit.quality();
   let tick = 0;
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     if (document.hidden || !ctx) return;
+    /* 讓封面先出現，再開始準備星球（慢的電腦要一兩秒） */
+    if (ticks < 4 && ++ticks < 4) return;
     const dt = last ? Math.min(0.12, (now - last) / 1000) : 0;
     const real = last ? (now - last) / 1000 : 0;
     last = now;

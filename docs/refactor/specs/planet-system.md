@@ -60,6 +60,8 @@
 
 - **加一種星球**：`worlds.ts` 的 `WORLDS`、`WORLD_LOOK`、`DENSE`，`strings.ts` 的 `WORLD_LABEL`、`WORLD_GROUPS`，再重拍 `thumbs/kinds.webp`（一格 112 px、一排 8 個，照 `WORLDS` 的順序；`portrait()` 拍）。
 - 畫到一半才畫地表貼圖時，要把 viewport 與 blend 還原，不然那一格會只畫在角落。
+- **開頁不可以停住**：沒有顯示卡時，時間都花在編譯著色器（不是畫）。地表的程式一種畫法編譯一份（`FAMILY`），一格最多編譯一種；第一次先畫 32 px 的小貼圖與小星空，再一格補一點；頁面先出現才開始。
+  `BAKE` 裡同一個算式要用好幾次時寫成迴圈（`fbm3`、`high`），不要寫好幾遍。以前開頁停 5 秒，CI 開每一頁的檢查把同時開的別頁也拖到逾時。
 - 小行星的座標是用軌道的大小當單位，寫深度前要乘回來（`uUnit`），不然會畫在行星前面。
 - 動畫要頭尾接得起來，雲的角度要自己給（`Shot.drift`），`clock` 也要停住。
 - WebGL 的 `useProgram` 要另外取名字，不然程式檢查會當成 React 的 hook。

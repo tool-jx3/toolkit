@@ -173,6 +173,13 @@ export function skyEngine(
     3 + ((n * 0.5698402909) % 1) * 40,
     3 + ((n * 0.3819660113) % 1) * 40,
   ];
+  const famOf = (look: WorldLook) => Math.max(0, FAMILIES.indexOf(look.family));
+  const baker = (look: WorldLook): Prog => {
+    const f = String(famOf(look));
+    return prog(`bake${f}`, code.FULL, code.BAKE.replace('FAMILY', f));
+  };
+  /** 這一格還可以編譯幾種畫法：一次全部編譯，慢的電腦會停住好幾秒 */
+  let compiles = 1;
   /** 畫一塊；回傳全部畫完了沒 */
   const bakeTile = (skin: Skin, look: WorldLook): boolean => {
     const n = skin.next;
@@ -180,7 +187,7 @@ export function skyEngine(
     const side = Math.max(1, n.size / TILE);
     const face = Math.floor(n.done / (side * side));
     const cell = n.done % (side * side);
-    const P = prog('bake', code.FULL, code.BAKE);
+    const P = baker(look);
     activate(P.p);
     gl.bindVertexArray(empty);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
@@ -201,7 +208,6 @@ export function skyEngine(
     gl.scissor((cell % side) * w, Math.floor(cell / side) * w, w, w);
     gl.uniformMatrix3fv(P.u('uFace'), false, FACES[face]);
     gl.uniform1f(P.u('uStep'), 1.6 / n.size);
-    gl.uniform1i(P.u('uFam'), Math.max(0, FAMILIES.indexOf(look.family)));
     v3(P.u('uS'), seedOf(look.seed));
     gl.uniform3fv(P.u('uK'), look.colors.slice(0, 5).flatMap(lin));
     const f = (name: string, v: number) => gl.uniform1f(P.u(name), v);
@@ -256,6 +262,8 @@ export function skyEngine(
   };
 
   const SMALL = 128;
+  /** 第一次看到先畫很小一張，才不會一打開就停住；之後一格補一點 */
+  const TINY = 32;
   const BIG = options.fine ?? 1024;
   const begin = (skin: Skin, size: number) => {
     if (skin.next) for (const t of skin.next.tex) gl.deleteTexture(t);
@@ -284,11 +292,10 @@ export function skyEngine(
   let sky: WebGLTexture | null = null;
   let skyLook = '';
   let skyFor = 0;
-  const makeSky = (size: number) => {
+  /** 還沒畫完的大張；done 是畫好幾面 */
+  let skyNext: { tex: WebGLTexture | null; size: number; done: number } | null = null;
+  const paintSky = (tex: WebGLTexture | null, size: number, from: number, to: number) => {
     const b = sys.backdrop;
-    if (sky) gl.deleteTexture(sky);
-    sky = cube(size);
-    skyFor = size;
     const P = prog('sky', code.FULL, code.SKY_BAKE);
     activate(P.p);
     gl.bindVertexArray(empty);
@@ -302,12 +309,12 @@ export function skyEngine(
     v3(P.u('uCa'), lin(b.colorA));
     v3(P.u('uCb'), lin(b.colorB));
     gl.uniform4f(P.u('uM'), b.galaxy / 100, b.nebula / 100, b.stars / 100, 0);
-    for (let i = 0; i < 6; i++) {
+    for (let i = from; i < to; i++) {
       gl.framebufferTexture2D(
         gl.FRAMEBUFFER,
         gl.COLOR_ATTACHMENT0,
         gl.TEXTURE_CUBE_MAP_POSITIVE_X + i,
-        sky,
+        tex,
         0,
       );
       gl.drawBuffers([gl.COLOR_ATTACHMENT0]);
@@ -315,9 +322,9 @@ export function skyEngine(
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.bindTexture(gl.TEXTURE_CUBE_MAP, sky);
+    if (to < 6) return;
+    gl.bindTexture(gl.TEXTURE_CUBE_MAP, tex);
     gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
-    makeDots();
   };
   const random = (seed: number) => {
     let a = seed | 0;
@@ -541,8 +548,12 @@ export function skyEngine(
     s.used = frame;
     const key = JSON.stringify(b.look);
     if (s.look !== key) {
+      if (!made.has(`bake${famOf(b.look)}`) && --compiles < 0) {
+        pending = true;
+        return null;
+      }
       s.look = key;
-      begin(s, SMALL);
+      begin(s, s.tex.length ? SMALL : TINY);
       while (!bakeTile(s, b.look));
       /* 畫到一半才畫貼圖：把畫面的狀態還原 */
       gl.viewport(0, 0, W, H);
@@ -988,13 +999,39 @@ export function skyEngine(
     gl.enable(gl.BLEND);
     return skyDots;
   };
-  const checkSky = () => {
-    const key = JSON.stringify(sys.backdrop);
-    if (key === skyLook) return;
-    skyLook = key;
-    makeSky(Math.min(512, BIG));
+  /** 換成剛畫好的星空 */
+  const swapSky = (tex: WebGLTexture | null, size: number) => {
+    if (sky) gl.deleteTexture(sky);
     if (skyDots) gl.deleteTexture(skyDots);
     skyDots = null;
+    sky = tex;
+    skyFor = size;
+  };
+  /** 先有一張小的，大的一格畫一面；whole 是這一次就要畫完 */
+  const checkSky = (whole = false) => {
+    const key = JSON.stringify(sys.backdrop);
+    if (key !== skyLook) {
+      skyLook = key;
+      if (skyNext) gl.deleteTexture(skyNext.tex);
+      const size = Math.min(512, BIG);
+      skyNext = { tex: cube(size), size, done: 0 };
+      if (!whole) {
+        const small = cube(SMALL);
+        paintSky(small, SMALL, 0, 6);
+        swapSky(small, SMALL);
+      }
+      makeDots();
+    }
+    if (whole && skyNext) moreSky(6);
+  };
+  const moreSky = (faces: number) => {
+    if (!skyNext) return;
+    const to = Math.min(6, skyNext.done + faces);
+    paintSky(skyNext.tex, skyNext.size, skyNext.done, to);
+    skyNext.done = to;
+    if (to < 6) return;
+    swapSky(skyNext.tex, skyNext.size);
+    skyNext = null;
   };
 
   /** 站在有大氣的地方：白天看不到星星 */
@@ -1012,8 +1049,8 @@ export function skyEngine(
     }
     return 1 - 0.985 * day * Math.min(1, L.air / 22);
   };
-  const paint = (shot: Shot) => {
-    checkSky();
+  const paint = (shot: Shot, whole = false) => {
+    checkSky(whole);
     const v = look(shot);
     const holes = sys.bodies.some((b) => b.star?.kind === 'hole');
     if (holes) skyFull();
@@ -1153,21 +1190,24 @@ export function skyEngine(
     render(shot) {
       frame++;
       pending = false;
+      compiles = 1;
       paint(shot);
-      work(shot.cam.at, 2);
+      if (skyNext) moreSky(1);
+      else work(shot.cam.at, 2);
       tidy();
     },
     get busy() {
-      return pending;
+      return pending || !!skyNext;
     },
     shoot(ctx, w, h, shot) {
       engine.resize(w, h);
       frame++;
       pending = false;
-      paint(shot);
+      compiles = 99;
+      paint(shot, true);
       if (pending) {
         work(shot.cam.at, 1e9);
-        paint(shot);
+        paint(shot, true);
       }
       ctx.drawImage(canvas, 0, 0, W, H, 0, 0, ctx.canvas.width, ctx.canvas.height);
     },
@@ -1175,7 +1215,7 @@ export function skyEngine(
       const i = sys.bodies.findIndex((b) => b.id === id);
       const b = sys.bodies[i];
       if (!b) return;
-      checkSky();
+      checkSky(true);
       engine.resize(size, size);
       /* 只有這一顆和一盞燈 */
       const fov = 12;
@@ -1231,6 +1271,7 @@ export function skyEngine(
       const draw = () => {
         frame++;
         pending = false;
+        compiles = 99;
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
         gl.viewport(0, 0, W, H);
         gl.disable(gl.DEPTH_TEST);
@@ -1345,7 +1386,7 @@ export function skyEngine(
         gl.deleteBuffer(k.buf);
       }
       rocks.clear();
-      for (const t of [sky, skyDots, blank, grain]) if (t) gl.deleteTexture(t);
+      for (const t of [sky, skyDots, skyNext?.tex, blank, grain]) if (t) gl.deleteTexture(t);
       for (const o of [dots, line]) {
         gl.deleteVertexArray(o.vao);
         gl.deleteBuffer(o.buf);
