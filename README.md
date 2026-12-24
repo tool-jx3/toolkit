@@ -155,7 +155,7 @@
 [RodZill4](https://github.com/RodZill4) 與
 [inkle](https://github.com/inkle) 與
 [cayden970207](https://github.com/cayden970207) 與
-[コトカタ](https://kotokata.makery.co.jp/modeling) 等人製作的網頁小工具與開源專案為靈感來源的 303 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[コトカタ](https://kotokata.makery.co.jp/modeling) 等人製作的網頁小工具與開源專案為靈感來源的 303 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -353,7 +353,7 @@
 | [日曆道具](https://tool-jx3.github.io/toolkit/tools/calendar-prop/) | 某年某月的月曆或某一天的日曆紙：1850 到 2099 年星期都對，附農曆、民國、昭和等年號；圈起日期、打叉、劃掉過去的日子、寫上手寫的字，藏「他是哪一天不見的」這種線索 |
 | [書封製作](https://tool-jx3.github.io/toolkit/tools/book-cover/) | 做一本劇本裡的書：皮面古書、小說、學術期刊、童書、雜誌、筆記本六種，有封面、書脊、封底與立體的樣子，可以放自己的圖、做舊；整張展開能印成 PDF 包在真的書上 |
 | [音效板](https://tool-jx3.github.io/toolkit/tools/sound-board/) | 跑團時一按就響的音效：敲門、門軸、玻璃碎、雷聲、槍聲、怪物低吼、心跳、鐘聲等內建 20 種（程式合成，隨便用），也能放自己的音檔；鍵盤就能觸發，Esc 全部停；可以下載成 MP3 放進 CCFOLIA |
-| [天氣粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | 雨、雷雨、雪、花瓣、落葉、火星、螢火蟲、霧、光塵、泡泡、彩紙、流星 12 種透明的循環動畫，沒有接縫；調多寡、快慢、風向與顏色，匯出 WebP、APNG、GIF，疊在 CCFOLIA 的前景或直播畫面上 |
+| [天氣與彩光粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | 雨、雷雨、雪、花瓣、落葉、火星、螢火蟲、霧、光塵、泡泡、彩紙、流星 12 種天氣，加上稜鏡碎光、玻璃碎片、鑽石塵、金粉、光斑、星芒、光花瓣 7 種邊緣有彩虹色散的彩光，都是透明、沒有接縫的循環動畫；調多寡、快慢、方向、色散、景深與顏色，也能疊在自己的圖上，匯出 WebP、APNG、GIF、透明的 WebM 或剪影片用的黑底 MP4 |
 | [污漬與破損](https://tool-jx3.github.io/toolkit/tools/stain-maker/) | 血濺、手印、鞋印、咖啡漬、墨漬、燒焦、彈孔、裂痕、爪痕等 12 種透明素材，按一下換一個形狀、一次存六種變化；也能直接蓋在自己的圖上，拖到位置、調大小，讓線索看起來出過事 |
 | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | 查某年某月某日某個城市的日出、日落、天黑、月出月落、月相，以及幾點時月亮在哪個方向，寫劇本不會讓滿月出現在新月那天：1850 到 2099 年、內建各地城市或自訂座標，跳到下一個滿月，畫成當晚的天空或整個月的月相圖 |
 | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | 臨時需要一個路人時按一下：名字、長相、口氣、習慣、想要什麼、瞞著什麼、第一句話，四個年代；喜歡的欄位留著重抽其他的，做成卡片圖或直接複製成 CCFOLIA 棋子 |
@@ -698,7 +698,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `calendar-prop` | [日曆道具](https://tool-jx3.github.io/toolkit/tools/calendar-prop/) | （本站原創） |
 | `book-cover` | [書封製作](https://tool-jx3.github.io/toolkit/tools/book-cover/) | （本站原創） |
 | `sound-board` | [音效板](https://tool-jx3.github.io/toolkit/tools/sound-board/) | （本站原創） |
-| `weather-overlay` | [天氣粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | （本站原創） |
+| `weather-overlay` | [天氣與彩光粒子](https://tool-jx3.github.io/toolkit/tools/weather-overlay/) | （本站原創） |
 | `stain-maker` | [污漬與破損](https://tool-jx3.github.io/toolkit/tools/stain-maker/) | （本站原創） |
 | `sky-almanac` | [那一天的天空](https://tool-jx3.github.io/toolkit/tools/sky-almanac/) | [mourner/suncalc](https://github.com/mourner/suncalc) |
 | `npc-sketch` | [NPC 速寫](https://tool-jx3.github.io/toolkit/tools/npc-sketch/) | （本站原創） |

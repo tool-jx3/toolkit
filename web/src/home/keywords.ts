@@ -227,7 +227,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'calendar-prop': '月曆 行事曆 農曆 民國 昭和 日期 撕日曆 黃曆 宜忌',
   'book-cover': '書 封面 魔法書 魔導書 小說 雜誌 筆記本 書本 古書 死靈之書 期刊',
   'sound-board': '音效 se 效果音 敲門 打雷 槍聲 尖叫 罐頭音效 音樂 bgm 聲音 dj',
-  'weather-overlay': '下雨 下雪 櫻花 花瓣 落葉 起霧 螢火蟲 特效 粒子 前景 particle obs 流星',
+  'weather-overlay':
+    '下雨 下雪 櫻花 花瓣 落葉 起霧 螢火蟲 特效 粒子 前景 particle obs 流星 稜鏡 彩虹 色散 玻璃碎片 碎玻璃 金粉 鑽石塵 光斑 散景 bokeh 星芒 閃光 prism glitter パーティクル プリズム 素材 濾色 screen webm mp4 mv 剪片',
   'stain-maker': '血跡 血 血手印 彈孔 裂痕 咖啡 墨水 髒 素材 抓痕 燒焦 指紋',
   'sky-almanac': '月相 滿月 新月 日出 日落 月亮 太陽 星象 天文 農曆 幾點天黑 moon',
   'npc-sketch': '路人 角色產生 隨機 npc 村民 店員 臨時角色 人設 名字 性格',

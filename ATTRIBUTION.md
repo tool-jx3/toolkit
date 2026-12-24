@@ -368,7 +368,7 @@
 | `calendar-prop` | 日曆道具 | （本站原創） | —（新收錄，沒有舊版） |
 | `book-cover` | 書封製作 | （本站原創） | —（新收錄，沒有舊版） |
 | `sound-board` | 音效板 | （本站原創） | —（新收錄，沒有舊版） |
-| `weather-overlay` | 天氣粒子 | （本站原創） | —（新收錄，沒有舊版） |
+| `weather-overlay` | 天氣與彩光粒子 | （本站原創） | —（新收錄，沒有舊版） |
 | `stain-maker` | 污漬與破損 | （本站原創） | —（新收錄，沒有舊版） |
 | `sky-almanac` | 那一天的天空 | [mourner/suncalc](https://github.com/mourner/suncalc)（BSD-2-Clause） | —（新收錄，沒有舊版） |
 | `npc-sketch` | NPC 速寫 | （本站原創） | —（新收錄，沒有舊版） |

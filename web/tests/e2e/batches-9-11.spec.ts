@@ -527,22 +527,23 @@ async function roundTrip(page: Page, reset: () => Promise<void>) {
   });
   await page.getByRole('alertdialog').getByRole('button', { name: '開啟' }).click();
 }
-test('天氣粒子：十二種都畫得出來，匯出會動的 WebP；復原、專案檔', async ({ page }) => {
+/** 天氣與彩光粒子：畫布上有東西的像素占多少 */
+const painted = (page: Page) =>
+  page.getByTestId('weather-canvas').evaluate((e) => {
+    const c = e as HTMLCanvasElement;
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
+    return n / (d.length / 4);
+  });
+test('天氣與彩光粒子：十二種天氣都畫得出來，匯出會動的 WebP；復原、專案檔', async ({ page }) => {
   test.setTimeout(120_000);
   const errors = await openTool(page, 'weather-overlay');
-  const kinds = page.getByRole('radiogroup', { name: '種類' }).getByRole('radio');
+  const kinds = page.getByRole('radiogroup', { name: '天氣' }).getByRole('radio');
   await expect(kinds).toHaveCount(12);
-  const painted = () =>
-    page.getByTestId('weather-canvas').evaluate((e) => {
-      const c = e as HTMLCanvasElement;
-      const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
-      let n = 0;
-      for (let i = 3; i < d.length; i += 4) if (d[i]) n++;
-      return n / (d.length / 4);
-    });
   for (let i = 1; i < 12; i++) {
     await kinds.nth(i).click();
-    await expect.poll(painted).toBeGreaterThan(0.0003);
+    await expect.poll(() => painted(page)).toBeGreaterThan(0.0003);
   }
   await roundTrip(page, () => expect(kinds.nth(11)).not.toBeChecked());
   await expect(kinds.nth(11)).toBeChecked();
@@ -551,6 +552,7 @@ test('天氣粒子：十二種都畫得出來，匯出會動的 WebP；復原、
   await page.getByRole('button', { name: '復原' }).click();
   await expect(kinds.nth(11)).toBeChecked();
   /* 小一點再匯出 */
+  await tab(page, '畫面');
   await setNumber(page, '寬', 160);
   await setNumber(page, '高', 120);
   await setNumber(page, '一輪幾秒', 2);
@@ -561,6 +563,46 @@ test('天氣粒子：十二種都畫得出來，匯出會動的 WebP；復原、
   const bytes = await bytesOf(await download(page, () => link.click()));
   expect(bytes.subarray(0, 4).toString()).toBe('RIFF');
   expect(bytes.includes('ANMF')).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('天氣與彩光粒子：七種彩光、配色、疊在自己的圖上、透明的 WebM', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = await openTool(page, 'weather-overlay');
+  const lights = page.getByRole('radiogroup', { name: '彩光' }).getByRole('radio');
+  await expect(lights).toHaveCount(7);
+  for (let i = 0; i < 7; i++) {
+    await lights.nth(i).click();
+    await expect.poll(() => painted(page)).toBeGreaterThan(0.002);
+  }
+  await lights.nth(0).click();
+  await expect(page.getByRole('slider', { name: '色散' })).toBeVisible();
+  await expect(page.getByRole('slider', { name: '風' })).toHaveCount(0);
+  await button(page, '極光').click();
+  await expect(button(page, '極光')).toHaveAttribute('aria-pressed', 'true');
+  /* 底：黑的整張都有，自己的圖也是 */
+  await tab(page, '畫面');
+  await setNumber(page, '一輪幾秒', 2);
+  await radio(page, '黑');
+  await expect.poll(() => painted(page)).toBe(1);
+  await radio(page, '自己的圖');
+  await expect.poll(() => painted(page)).toBeLessThan(1);
+  await page
+    .locator('input[type="file"][accept*="image"]')
+    .first()
+    .setInputFiles({ name: '景.png', mimeType: 'image/png', buffer: await photo(page) });
+  await expect.poll(() => painted(page)).toBe(1);
+  await setNumber(page, '寬', 200);
+  await setNumber(page, '高', 200);
+  await page.getByRole('radiogroup', { name: '底' }).getByRole('radio', { name: '透明' }).click();
+  await tab(page, '匯出');
+  await radio(page, '影片');
+  await radio(page, 'WebM');
+  await page.getByRole('button', { name: /匯出 WebM/ }).click();
+  const link = page.getByRole('link', { name: '下載' });
+  await expect(link).toHaveAttribute('download', /\.webm$/, { timeout: 60_000 });
+  const bytes = await bytesOf(await download(page, () => link.click()));
+  expect(bytes.subarray(0, 4).toString('hex')).toBe('1a45dfa3');
   expect(errors).toEqual([]);
 });
 
