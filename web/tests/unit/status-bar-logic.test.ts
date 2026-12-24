@@ -38,11 +38,13 @@ import {
   DEFAULT_PREVIEW,
   DEFAULT_SETTINGS,
   EXAMPLE_NAME,
+  getPath,
   ITEM_KINDS,
   normalizePreview,
   normalizeSettings,
   parseInitiative,
   SYMBOL_KINDS,
+  setPath,
 } from '@/tools/status-bar/settings';
 import {
   applyStatusTemplate,
@@ -51,6 +53,20 @@ import {
   templateSettings,
 } from '@/tools/status-bar/templates';
 import { applyTestShortcut } from '@/ui/TestValueRow';
+
+describe('依路徑讀寫設定', () => {
+  it('路徑經過陣列時只改那一項，陣列還是陣列', () => {
+    const s = structuredClone(DEFAULT_SETTINGS) as unknown as Record<string, unknown>;
+    setPath(s, 'bars.1.critical', true);
+    setPath(s, 'avatar.width', 77);
+    expect(Array.isArray(s.bars)).toBe(true);
+    expect((s.bars as unknown[]).length).toBe(DEFAULT_SETTINGS.bars.length);
+    expect((s.bars as unknown[])[0]).toEqual(DEFAULT_SETTINGS.bars[0]);
+    expect(getPath(s, 'bars.1.critical')).toBe(true);
+    expect(getPath(s, 'avatar.width')).toBe(77);
+    expect(getPath(s, 'bars.99.critical')).toBeUndefined();
+  });
+});
 
 describe('設定正規化（自動存檔、專案檔）', () => {
   it('讀不到或損壞時用預設值', () => {

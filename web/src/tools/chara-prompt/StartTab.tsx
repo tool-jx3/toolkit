@@ -5,14 +5,16 @@ import { Button, Chips, Field, IconButton, Section, Select, TextInput } from '@/
 import { THUMB_GRID, ThumbButton } from '@/ui/ChibiFields';
 import { createDocFields } from '@/ui/docFields';
 import { useToast } from '@/ui/Toast';
+import { keysOf, SEX } from './catalog';
+import type { Sex } from './figure/body';
 import { GARMENT_BY_ID } from './figure/clothes';
 import { EXTRA_BY_ID } from './figure/extras';
 import { HAIR_BY_ID, RACE_BY_ID } from './figure/head';
-import { type Chara, LOCKS, MAX_KEPT, tool } from './model';
+import { type Chara, LOCKS, MAX_KEPT, PARTS, type PartId, takeFrom, tool } from './model';
 import { PRESETS, type Preset, THEMES, type Theme } from './presets';
 import { roll } from './random';
 import { patchView, useView } from './session';
-import { LOCK_LABEL } from './strings';
+import { LOCK_LABEL, PART_LABEL } from './strings';
 import { drawChara, THUMB_W, thumbHeight } from './thumbs';
 
 const F = createDocFields(tool);
@@ -37,9 +39,11 @@ function CharaButton({
     />
   );
 }
-function load(p: Preset): void {
+function load(p: Preset, part: PartId): void {
+  const now = part === 'shot' ? null : takeFrom(tool.now().now, p.chara, part);
   tool.edit((d) => {
-    d.now = structuredClone(p.chara);
+    if (now) d.now = now;
+    if (part === 'look' || part === 'wear') return;
     Object.assign(d.shot, { pose: p.pose, staged: null, light: p.light, tone: p.tone });
     /* 立繪這類用素色背景的不換 */
     if (d.shot.aim === 'scene') d.shot.backdrop = p.backdrop;
@@ -59,16 +63,18 @@ const wordsOf = (p: Preset): string =>
 const INDEX = PRESETS.map((p) => ({ p, words: wordsOf(p).toLowerCase() }));
 
 function Ready() {
-  const theme = useView((s) => s.data.theme);
+  const { theme, sex, part } = useView((s) => s.data);
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
   const list = useMemo(
     () =>
       (q
         ? INDEX.filter((v) => q.split(/\s+/).every((w) => v.words.includes(w)))
-        : INDEX.filter((v) => v.p.theme === theme)
-      ).map((v) => v.p),
-    [q, theme],
+        : INDEX.filter((v) => !theme || v.p.theme === theme)
+      )
+        .map((v) => v.p)
+        .filter((p) => !sex || p.chara.sex === sex),
+    [q, theme, sex],
   );
   return (
     <Section
@@ -86,16 +92,38 @@ function Ready() {
         <Chips
           aria-label="哪一類"
           size="md"
-          items={[...THEMES]}
+          items={[
+            { value: '', label: '全部' },
+            ...THEMES.map((value) => ({ value, label: value })),
+          ]}
           value={theme}
-          onPick={(v) => patchView({ theme: v as Theme })}
+          onPick={(v) => patchView({ theme: v as Theme | '' })}
         />
       )}
+      <Chips
+        aria-label="性別"
+        size="md"
+        items={[
+          { value: '', label: '不分性別' },
+          ...keysOf(SEX).map((value) => ({ value, label: SEX[value].zh })),
+        ]}
+        value={sex}
+        onPick={(v) => patchView({ sex: v as Sex | '' })}
+      />
+      <Field label="點角色時拿" hint="挑這個人的頭髮、那個人的衣服，混成自己的角色。">
+        <Chips
+          aria-label="點角色時拿"
+          size="md"
+          items={PARTS.map((value) => ({ value, label: PART_LABEL[value] }))}
+          value={part}
+          onPick={(v) => patchView({ part: v as PartId })}
+        />
+      </Field>
       {list.length ? (
         <ul className={THUMB_GRID} data-testid="chara-ready">
           {list.map((p) => (
             <li key={p.id} className="min-w-0">
-              <CharaButton chara={p.chara} label={p.chara.name} onClick={() => load(p)} />
+              <CharaButton chara={p.chara} label={p.chara.name} onClick={() => load(p, part)} />
             </li>
           ))}
         </ul>
@@ -107,6 +135,8 @@ function Ready() {
 }
 function Kept() {
   const kept = tool.use((d) => d.kept);
+  const part = useView((s) => s.data.part);
+  const toast = useToast();
   if (!kept.length) return null;
   return (
     <Section title={`留下來的（${kept.length}）`} persistKey="chara-prompt:kept">
@@ -119,11 +149,16 @@ function Kept() {
               <CharaButton
                 chara={c}
                 label={name}
-                onClick={() =>
+                onClick={() => {
+                  if (part === 'shot') {
+                    toast({ title: '留下來的角色沒有存姿勢與場景', tone: 'warning' });
+                    return;
+                  }
+                  const now = takeFrom(tool.now().now, c, part);
                   tool.edit((d) => {
-                    d.now = structuredClone(c);
-                  })
-                }
+                    d.now = now;
+                  });
+                }}
               />
               <span className="absolute top-0 right-0">
                 <IconButton

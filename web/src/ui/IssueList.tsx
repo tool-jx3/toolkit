@@ -57,7 +57,7 @@ export function IssueList({
           role={notice.tone === 'error' ? 'alert' : 'status'}
           data-tone={notice.tone}
           className={cn(
-            'm-0 rounded-md px-3 py-1.5 text-sm',
+            'm-0 rounded-md px-3 py-1.5 text-sm wrap-anywhere',
             notice.tone === 'error'
               ? 'bg-danger-soft text-danger'
               : notice.tone === 'success'

@@ -341,7 +341,7 @@ function LibraryPanel() {
                           .slice(0, LIMITS.name)
                           .join('');
                         x.library.splice(i + 1, 0, {
-                          ...structuredClone(x.library[i]),
+                          ...structuredClone(c),
                           name,
                           id: makeId('c'),
                         });

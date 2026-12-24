@@ -32,7 +32,6 @@ import {
 } from '@/tools/chara-prompt/colors';
 import { GARMENTS, SLOTS } from '@/tools/chara-prompt/figure/clothes';
 import { EXTRA_GROUPS, EXTRAS } from '@/tools/chara-prompt/figure/extras';
-import { figure } from '@/tools/chara-prompt/figure/figure';
 import { BANGS, HAIRS, RACES } from '@/tools/chara-prompt/figure/head';
 import {
   baseChara,
@@ -45,16 +44,18 @@ import {
   MAX_EXTRAS,
   normalizeDoc,
   noWear,
-  personOf,
   piece,
   putOn,
   type Shot,
+  takeFrom,
   toggleExtra,
 } from '@/tools/chara-prompt/model';
+import { itemsOf } from '@/tools/chara-prompt/pieces';
 import { PRESETS, THEMES } from '@/tools/chara-prompt/presets';
 import { linesOf, negativeOf, promptOf, shortWho } from '@/tools/chara-prompt/prompt';
 import { recolor, roll } from '@/tools/chara-prompt/random';
-import { itemsOf, sheetPicture, swatchesOf, viewPicture } from '@/tools/chara-prompt/sheet';
+import { FACINGS, sheetPicture, turned, viewPicture } from '@/tools/chara-prompt/sheet';
+import { swatchesOf } from '@/tools/chara-prompt/swatches';
 
 const HAN = /[\u3400-\u9fff]/;
 const CATALOGS: Record<string, Record<string, Term>> = {
@@ -104,10 +105,10 @@ describe('選項與零件', () => {
     for (const g of EXTRA_GROUPS)
       expect(EXTRAS.filter((e) => e.group === g).length).toBeGreaterThan(5);
   });
-  it('每件衣服、每個配件、髮型、種族，正面和背面都畫得出來', () => {
+  it('每件衣服、每個配件、髮型、種族，正面、側面、背面都畫得出來', () => {
     const finite = (c: Chara, id: string) => {
-      for (const rear of [false, true]) {
-        const b = shapeBounds(figure(personOf(c), rear));
+      for (const v of FACINGS) {
+        const b = shapeBounds(turned(c, v));
         expect(b, id).not.toBeNull();
         expect(Object.values(b!).every(Number.isFinite), id).toBe(true);
       }
@@ -149,6 +150,35 @@ describe('現成角色與隨機', () => {
       expect([only.chara.hair, only.chara.hairColor]).toEqual([now.hair, now.hairColor]);
       expect(only.chara.extras.length).toBeLessThanOrEqual(MAX_EXTRAS);
     }
+  });
+  it('每一類、每個性別都有得挑', () => {
+    for (const t of THEMES)
+      expect(PRESETS.filter((p) => p.theme === t).length, t).toBeGreaterThan(5);
+    for (const sex of keysOf(SEX))
+      expect(PRESETS.filter((p) => p.chara.sex === sex).length, sex).toBeGreaterThan(10);
+  });
+  it('只拿一部分：其他的不動，拿來的和原本的各自獨立', () => {
+    const now = { ...initialDoc().now, height: 172 };
+    const from = PRESETS.find((p) => p.chara.sex === 'm' && p.chara.extras.length > 1)!.chara;
+    const look = takeFrom(now, from, 'look');
+    expect([look.hair, look.hairColor, look.eye, look.mood]).toEqual([
+      from.hair,
+      from.hairColor,
+      from.eye,
+      from.mood,
+    ]);
+    expect([look.wear, look.extras, look.name, look.sex, look.height]).toEqual([
+      now.wear,
+      now.extras,
+      now.name,
+      now.sex,
+      172,
+    ]);
+    const wear = takeFrom(now, from, 'wear');
+    expect([wear.wear, wear.extras]).toEqual([from.wear, from.extras]);
+    expect({ ...wear, wear: now.wear, extras: now.extras }).toEqual(now);
+    wear.extras.pop();
+    expect(takeFrom(now, from, 'all')).toEqual(from);
   });
   it('整套換色只動顏色', () => {
     const c = structuredClone(PRESETS[0]!.chara);
@@ -200,11 +230,16 @@ describe('穿脫與整理', () => {
     expect([d.kept, d.locks]).toEqual([[], ['hair']]);
     expect(normalizeDoc(JSON.parse(JSON.stringify(d)))).toEqual(d);
     expect(normalizeDoc(null)).toEqual(initialDoc());
+    /* 還沒有側面、身高的舊檔 */
+    const old = JSON.parse(JSON.stringify(initialDoc()));
+    for (const k of ['side', 'heads', 'detail']) delete old.sheet[k];
+    delete old.now.height;
+    expect(normalizeDoc(old)).toEqual(initialDoc());
   });
 });
 
 describe('提示詞', () => {
-  it('101 個角色 × 8 種要畫什麼 × 三種寫法：沒有漏字、英文和標籤裡沒有中文', () => {
+  it('每個現成角色 × 9 種要畫什麼 × 三種寫法：沒有漏字、英文和標籤裡沒有中文', () => {
     for (const p of PRESETS)
       for (const aim of keysOf(AIM)) {
         const s = shot({ aim, pose: p.pose, backdrop: p.backdrop, light: p.light, tone: p.tone });
@@ -231,6 +266,22 @@ describe('提示詞', () => {
     expect(zh).not.toContain('手推波紋');
     expect(zh).toContain('風衣');
     expect(promptOf(now, shot({ aim: 'sheet' }), 'zh')).not.toContain('三七步');
+  });
+  it('角色設定卡寫出三個角度、每件的正反面和色碼，不寫姿勢', () => {
+    const { now } = initialDoc();
+    const s = shot({ aim: 'card' });
+    const zh = promptOf(now, s, 'zh');
+    for (const w of ['正面、側面、背面', '每件都畫正面和背面', '卡其色風衣', '配色'])
+      expect(zh).toContain(w);
+    for (const v of swatchesOf(now)) expect(zh).toContain(v.hex);
+    expect(zh).not.toContain('三七步');
+    expect(promptOf(now, s, 'tags')).toMatch(/side view.*color palette/s);
+    expect(promptOf(now, shot(), 'zh')).not.toContain(now.hairColor);
+  });
+  it('身高有填才寫', () => {
+    expect(promptOf(chara({ height: 168 }), shot(), 'zh')).toContain('身高約 168 公分');
+    expect(promptOf(chara({ height: 168 }), shot(), 'en')).toContain('about 168 cm tall');
+    expect(promptOf(chara(), shot(), 'zh')).not.toContain('公分');
   });
   it('自己寫的特徵、要求和不要的東西', () => {
     const c = chara({ moreZh: '左手少一根手指', moreEn: 'missing left ring finger' });
@@ -262,6 +313,27 @@ describe('設定圖', () => {
     expect(text).not.toContain('trench');
     expect(JSON.stringify(wide)).toContain('trench');
   });
+  it('側面、頭部、細節可以各自關掉；關越多東西越少', () => {
+    const { now, sheet } = initialDoc();
+    const size = (v: Partial<typeof sheet>) =>
+      JSON.stringify(sheetPicture(now, { ...sheet, ...v })).length;
+    const all = size({});
+    for (const k of ['side', 'heads', 'detail'] as const)
+      expect(size({ [k]: false }), k).toBeLessThan(all);
+  });
+  it('每一件至少有正面和背面，放大的位置在圖上', () => {
+    for (const p of PRESETS)
+      for (const it of itemsOf(p.chara)) {
+        expect(it.views.length, `${p.id} ${it.id}`).toBeGreaterThan(0);
+        const b = shapeBounds(it.views[0]!.shapes)!;
+        for (const z of it.zooms) {
+          expect(z.x + z.r, `${p.id} ${it.id}`).toBeGreaterThan(b.x);
+          expect(z.x - z.r, `${p.id} ${it.id}`).toBeLessThan(b.x + b.w);
+          expect(z.y + z.r, `${p.id} ${it.id}`).toBeGreaterThan(b.y);
+          expect(z.y - z.r, `${p.id} ${it.id}`).toBeLessThan(b.y + b.h);
+        }
+      }
+  });
   it('東西再多也排在紙裡', () => {
     const c = structuredClone(initialDoc().now);
     for (const e of EXTRAS) toggleExtra(c, e.id);
@@ -274,7 +346,7 @@ describe('設定圖', () => {
       expect(b.x + b.w).toBeLessThanOrEqual(p.width + 1);
       expect(b.y + b.h).toBeLessThanOrEqual(p.height + 1);
     }
-    expect(viewPicture(c, true).background).toBeUndefined();
+    expect(viewPicture(c, 'back').background).toBeUndefined();
   });
 });
 

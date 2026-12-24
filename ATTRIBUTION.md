@@ -413,6 +413,7 @@
 | `typing-pet` | 打字桌寵 | [Typing Pet](https://github.com/swoonqx/TypingPet)（swoonqx；沒有標示授權，只照公開的說明做它能用的圖，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
+| `cinemagraph` | 局部動態圖 | [shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（未標示授權；只參考「用遮罩決定哪裡會動、其他地方留原圖、每一種動作都是整數圈」的做法，沒有使用文章的圖、影片與文字，程式與四張範例圖都是自己做的） | —（新收錄，沒有舊版） |
 | `chart-maker` | 動態圖表產生器 | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT） | —（新收錄，沒有舊版） |
 | `pixel-moves` | 像素招式 | [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`） | —（新收錄，沒有舊版） |
 | `quote-wall` | 語錄拼貼圖 | [Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
@@ -683,7 +684,7 @@
 
 `pose-doll`（人物姿勢參考，2026-12-23，使用者貼了一則 X 貼文）：功能參考 ギア 的「ポージングデータベース」（[介紹的貼文](https://x.com/giaaibusi/status/2135676901196972492)，未授權，原站要密碼才進得去，沒有進去看）：同一個姿勢有人偶、深度圖、OpenPose 骨架和線稿四種圖，可以拿去換 AI 角色的姿勢。人偶的模型、每一個姿勢、道具、四種圖的畫法、提示詞和介面都是本站自己寫的，沒有用到原作的圖或文字。OpenPose 的 18 個點與顏色照公開的格式。
 
-`chara-prompt`（角色提示詞，2026-12-23，使用者貼了一則 X 貼文）：功能參考 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（[介紹的貼文](https://x.com/kkkm2238/status/2135746057544061218)）：角色、姿勢、穿搭各挑一個，組成中英文提示詞。網站沒有清楚的授權，所以圖片、選項清單、提示詞一張、一句都沒有收；人物與衣服的畫法、現成角色、選項、提示詞的寫法和介面都是本站自己做的。姿勢用的是本站人物姿勢參考的姿勢庫。
+`chara-prompt`（角色提示詞，2026-12-23，使用者貼了一則 X 貼文）：功能參考 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（[介紹的貼文](https://x.com/kkkm2238/status/2135746057544061218)）：角色、姿勢、穿搭各挑一個，組成中英文提示詞。網站沒有清楚的授權，所以圖片、選項清單、提示詞一張、一句都沒有收；人物與衣服的畫法、現成角色、選項、提示詞的寫法和介面都是本站自己做的。姿勢用的是本站人物姿勢參考的姿勢庫。2026-12-24 使用者又貼了同一個網站的[角色卡貼文](https://x.com/i/status/2135407238366056916)，補上側面、服裝拆解的背面與細節、角色設定卡提示詞、更多風格的現成角色、依性別挑、只拿一部分；同樣只參考功能，角色卡的圖與提示詞一張、一句都沒有收。
 
 `motion-layers`（動態圖形編排，2026-12-23，使用者貼了一則貼文的連結）：[Alex 的貼文](https://x.com/alexpursue/status/2135405099866522061)介紹 15 個動畫開源庫，本站參考這些庫做得到的事（圖層、關鍵影格、變形、描線、流動的光），做成不用寫程式的工具；程式、圖形與範例都是本站自己做的，沒有收進它們的程式或素材。例外是播放 Lottie 檔的 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT），從 npm 打包，授權全文在 `assets/build/THIRD_PARTY_NOTICES.md`。各庫的授權與參考了什麼列在 [docs/refactor/specs/motion-layers.md](docs/refactor/specs/motion-layers.md) 第 0 節。
 
@@ -904,6 +905,8 @@
 字形沒有改，只留繁體中文、注音、英數與符號，讓檔案小一點；「辰宇落雁」「Chenyuluoyan」是保留字型名稱，
 只要取了部分的字就不能再用，所以本站叫它「複寫手寫體」（取自作者的「複寫呢喃，為你成篇」）。
 產生的程式在 `web/scripts/site-font/fuxie.py`，授權全文在 `web/src/core/fonts/files/fuxie/`。
+
+`cinemagraph`（局部動態圖，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [shironagasu_ai 的文章](https://x.com/shironagasu_ai/status/2105793357452829056)——用遮罩決定哪裡會動、其他地方留原本的像素、電視的四個角貼上影片、雨分成遠近幾層、每一種動作在一圈裡都跑整數次。文章用 AI 生圖與影片軟體合成，本站的是在瀏覽器裡即時畫的，動作的算法都是自己寫的；沒有使用文章的圖、影片與文字，四張範例圖用程式畫。
 
 ## 本 repo 的授權
 

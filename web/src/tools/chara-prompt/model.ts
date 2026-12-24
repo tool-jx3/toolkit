@@ -2,7 +2,16 @@ import { ANGLES } from '@/core/doll/angles';
 import { type Staged, stagedOf } from '@/core/doll/share';
 import { CROPS, type Crop } from '@/core/doll/stage';
 import { withPolish } from '@/core/polish';
-import { asArray, asBool, asHex, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
+import {
+  asArray,
+  asBool,
+  asHex,
+  asInt,
+  asOneOf,
+  asRecord,
+  asText,
+  createDocTool,
+} from '@/core/storage';
 import {
   AGE,
   type AgeId,
@@ -40,6 +49,8 @@ import {
 export const TOOL_ID = 'chara-prompt';
 export const MAX_KEPT = 40;
 export const MAX_EXTRAS = 14;
+/** 公分 */
+export const MAX_HEIGHT = 300;
 
 /** 一件衣服 */
 export interface Piece {
@@ -59,6 +70,8 @@ export interface Chara {
   sex: Sex;
   age: AgeId;
   build: Build;
+  /** 公分；0＝不指定 */
+  height: number;
   race: string;
   skin: string;
   hair: string;
@@ -104,7 +117,13 @@ export interface Shot {
 }
 export interface Sheet {
   tall: boolean;
+  /** 三視圖要不要側面 */
+  side: boolean;
+  /** 頭部放大 */
+  heads: boolean;
   items: boolean;
+  /** 每件衣服加上背面與細節 */
+  detail: boolean;
   colors: boolean;
   english: boolean;
   pose: boolean;
@@ -140,6 +159,7 @@ export const baseChara = (): Chara => ({
   sex: 'f',
   age: 'young',
   build: 'standard',
+  height: 0,
   race: 'human',
   skin: '#f3d3bd',
   hair: 'finger',
@@ -172,7 +192,10 @@ export const baseShot = (): Shot => ({
 });
 const baseSheet = (): Sheet => ({
   tall: false,
+  side: true,
+  heads: true,
   items: true,
+  detail: true,
   colors: true,
   english: true,
   pose: true,
@@ -214,6 +237,7 @@ export function charaOf(raw: unknown): Chara {
     sex: asOneOf(r.sex, ['f', 'm', 'n'] as const, d.sex),
     age: asOneOf(r.age, keysOf(AGE), d.age),
     build: asOneOf(r.build, BUILDS, d.build),
+    height: asInt(r.height, d.height, 0, MAX_HEIGHT),
     race: known(r.race, RACE_BY_ID, d.race),
     skin: asHex(r.skin, d.skin),
     hair: known(r.hair, HAIR_BY_ID, d.hair),
@@ -277,13 +301,16 @@ export function normalizeDoc(raw: unknown): CharaDoc {
   const r = asRecord(raw);
   const s = asRecord(r.sheet);
   const d = initialDoc();
-  const yes = (k: 'tall' | 'items' | 'colors' | 'english' | 'pose') => asBool(s[k], d.sheet[k]);
+  const yes = (k: Exclude<keyof Sheet, 'paper' | 'accent'>) => asBool(s[k], d.sheet[k]);
   return {
     now: r.now ? charaOf(r.now) : d.now,
     shot: shotOf(r.shot),
     sheet: {
       tall: yes('tall'),
+      side: yes('side'),
+      heads: yes('heads'),
       items: yes('items'),
+      detail: yes('detail'),
       colors: yes('colors'),
       english: yes('english'),
       pose: yes('pose'),
@@ -304,6 +331,19 @@ export const personOf = (c: Chara): Person => ({
   old: c.age === 'old',
   child: c.age === 'child',
 });
+
+/* ---------- 從別的角色拿一部分 ---------- */
+
+export const PARTS = ['all', 'look', 'wear', 'shot'] as const;
+export type PartId = (typeof PARTS)[number];
+/** 拿整個人、只拿頭髮與臉、只拿衣服與配件。姿勢與場景不在角色裡，由呼叫的地方處理 */
+export function takeFrom(now: Chara, from: Chara, part: Exclude<PartId, 'shot'>): Chara {
+  const c = structuredClone(from);
+  if (part === 'all') return c;
+  if (part === 'wear') return { ...now, wear: c.wear, extras: c.extras };
+  const { hair, bangs, hairColor, hairTip, eyeShape, eye, eye2, mood } = c;
+  return { ...now, hair, bangs, hairColor, hairTip, eyeShape, eye, eye2, mood };
+}
 
 /* ---------- 改一件衣服 ---------- */
 

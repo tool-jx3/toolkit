@@ -22,6 +22,53 @@ export const backupFileName = (what: string, now = new Date()): string =>
 /** 瀏覽器給每個網站的 localStorage 大約這麼多字（主要瀏覽器都是 5 MB 上下） */
 export const LOCAL_LIMIT = 5 * 1024 * 1024;
 
+/**
+ * 不放進備份的欄位（等於密碼的東西：拿到備份檔的人就能用）：localStorage 的鍵 → 工具設定裡的欄位。
+ * 讀回備份時，這些欄位維持這個瀏覽器原本的，備份檔裡就算有也不採用。
+ * 工具的設定裡多了這種東西就加在這裡；不能存進瀏覽器的（例如 OBS 的密碼）不要放進設定。
+ */
+const PRIVATE_FIELDS: Record<string, readonly string[]> = {
+  /* 劇本主持台：Discord 的 Webhook 網址＝那個頻道的發言權 */
+  'trpg-toolkit:scenario-desk:prefs': ['hooks'],
+};
+
+/** 自動儲存的一筆（`{ state: { data }, version }`）；讀不懂時 null */
+function parseSaved(raw: string | undefined): {
+  whole: Record<string, unknown>;
+  data: Record<string, unknown>;
+} | null {
+  if (!raw) return null;
+  try {
+    const whole: unknown = JSON.parse(raw);
+    if (!isRecord(whole) || !isRecord(whole.state) || !isRecord(whole.state.data)) return null;
+    return { whole, data: whole.state.data };
+  } catch {
+    return null;
+  }
+}
+
+/** 要寫進備份檔（或從備份檔讀回）的內容：拿掉不放進備份的欄位，換成 `mine`（這個瀏覽器原本的那一筆）裡的 */
+function swapPrivate(
+  key: string,
+  raw: string | undefined,
+  mine: string | undefined,
+): string | undefined {
+  const fields = PRIVATE_FIELDS[key];
+  if (!fields) return raw;
+  const own = parseSaved(mine);
+  const next = parseSaved(raw);
+  const kept = fields.flatMap((f) => (own && f in own.data ? [[f, own.data[f]] as const] : []));
+  /* 讀不懂的內容不知道裡面有沒有，不放進備份 */
+  if (!next)
+    return kept.length
+      ? JSON.stringify({ ...own?.whole, state: { data: Object.fromEntries(kept) } })
+      : undefined;
+  const data = { ...next.data };
+  for (const f of fields) delete data[f];
+  Object.assign(data, Object.fromEntries(kept));
+  return JSON.stringify({ ...next.whole, state: { ...(next.whole.state as object), data } });
+}
+
 /* ---------- 列出 ---------- */
 
 /** localStorage 的鍵屬於哪個工具（`<id>`、`<id>:…`、`section:<id>:…`、`layout:<id>:…`、`start:<id>…`）；共用的設定是 null */
@@ -241,7 +288,7 @@ interface Header {
 export interface Backup {
   savedAt: string;
   toolIds: string[];
-  /** 寫回這個瀏覽器：每個工具原本的內容先清掉，換成備份裡的 */
+  /** 寫回這個瀏覽器：每個工具原本的內容先清掉，換成備份裡的；失敗時全部維持原本的（做不到時丟 RestoreHalfDoneError） */
   restore: () => Promise<void>;
 }
 
@@ -255,6 +302,11 @@ export async function createBackup(toolIds: readonly string[], now = new Date())
     const local: Record<string, string> = {};
     for (const key of t?.keys ?? []) local[key] = readLocal(key);
     for (const [key, read] of liveValues()) if (toolOfKey(key, toolIds) === id) local[key] = read();
+    for (const key of Object.keys(local)) {
+      const value = swapPrivate(key, local[key], undefined);
+      if (value === undefined) delete local[key];
+      else local[key] = value;
+    }
     const dbs: ToolBackup['dbs'] = [];
     for (const name of t?.dbs ?? []) {
       const entries = await idbEntries<unknown>(idbStore(name));
@@ -324,35 +376,80 @@ export async function readBackup(file: Blob, toolIds: readonly string[]): Promis
           ),
         })),
       );
-      for (const t of ready) await restoreTool(t, toolIds);
+      await restoreAll(ready);
     },
   };
 }
 
-async function restoreTool(
-  t: {
-    id: string;
-    local: Record<string, string>;
-    dbs: { name: string; entries: [IDBValidKey, unknown][] }[];
-  },
-  toolIds: readonly string[],
-): Promise<void> {
-  const old = Object.fromEntries(
+interface ReadyTool {
+  id: string;
+  local: Record<string, string>;
+  dbs: { name: string; entries: [IDBValidKey, unknown][] }[];
+}
+
+/** 讀回到一半失敗，而且沒辦法全部還原：`toolIds` 是內容已經被換掉（或換到一半）的工具 */
+export class RestoreHalfDoneError extends BackupError {
+  override name = 'RestoreHalfDoneError';
+  constructor(
+    readonly toolIds: readonly string[],
+    options?: ErrorOptions,
+  ) {
+    super('讀回到一半失敗，有些工具已經換成備份裡的內容。', options);
+  }
+}
+
+/**
+ * 把備份裡的工具換進這個瀏覽器：全部換成功，或全部維持原本的。
+ * 設定（localStorage）先換，最容易因為空間不夠失敗，也最好還原；再一個一個換資料庫，換之前記住原本的內容，
+ * 中途失敗就把換過的都換回去。連換回去都失敗時丟 `RestoreHalfDoneError`，說得出哪些工具變了。
+ */
+async function restoreAll(tools: readonly ReadyTool[]): Promise<void> {
+  const ids = tools.map((t) => t.id);
+  const old = new Map(
     localKeys()
-      .filter((k) => toolOfKey(k, toolIds) === t.id)
+      .filter((k) => toolOfKey(k, ids))
       .map((k) => [k, readLocal(k)]),
   );
+  const next = new Map<string, string>();
+  for (const t of tools) for (const [k, v] of Object.entries(t.local)) next.set(k, v);
+  for (const k of Object.keys(PRIVATE_FIELDS)) {
+    if (!toolOfKey(k, ids)) continue;
+    const v = swapPrivate(k, next.get(k), old.get(k));
+    if (v === undefined) next.delete(k);
+    else next.set(k, v);
+  }
+  /* 先都拿掉再寫：空間剛好夠時，不會因為新舊同時存在而失敗 */
+  const writeLocal = (values: ReadonlyMap<string, string>) => {
+    for (const k of [...old.keys(), ...next.keys()]) localStorage.removeItem(k);
+    for (const [k, v] of values) localStorage.setItem(k, v);
+  };
+
+  /** 換過的資料庫：原本的內容 */
+  const swapped: { id: string; name: string; entries: [IDBValidKey, unknown][] }[] = [];
+  const swap = async (id: string, name: string, entries: [IDBValidKey, unknown][]) => {
+    swapped.push({ id, name, entries: await idbEntries<unknown>(idbStore(name)) });
+    await replaceDb(name, entries);
+  };
   try {
-    for (const k of Object.keys(old)) localStorage.removeItem(k);
-    for (const [k, v] of Object.entries(t.local)) localStorage.setItem(k, v);
-    for (const name of await toolDbs([t.id])) {
-      if (!t.dbs.some((d) => d.name === name)) await replaceDb(name, []);
+    writeLocal(next);
+    for (const t of tools) {
+      for (const name of await toolDbs([t.id]))
+        if (!t.dbs.some((d) => d.name === name)) await swap(t.id, name, []);
+      for (const d of t.dbs) await swap(t.id, d.name, d.entries);
     }
-    for (const d of t.dbs) await replaceDb(d.name, d.entries);
   } catch (error) {
-    /* 放不下：設定還原成原本的（資料庫是一個一個整批換，沒換成的還是舊的） */
-    for (const k of Object.keys(t.local)) localStorage.removeItem(k);
-    for (const [k, v] of Object.entries(old)) localStorage.setItem(k, v);
+    const changed = new Set<string>();
+    for (const d of swapped.reverse())
+      await replaceDb(d.name, d.entries).catch(() => changed.add(d.id));
+    try {
+      writeLocal(old);
+    } catch {
+      for (const [k, v] of old) {
+        const id = toolOfKey(k, ids);
+        if (id && readLocal(k) !== v) changed.add(id);
+      }
+    }
+    if (changed.size) throw new RestoreHalfDoneError([...changed], { cause: error });
     throw error;
   }
 }
