@@ -1906,6 +1906,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'video-check',
+    name: '影片交件檢查',
+    group: 'G8',
+    status: 'live',
+    inspiration: {
+      name: 'rillvela／AI 漫畫動畫交件前檢查表的貼文',
+      url: 'https://x.com/rillvela/status/2135729728019460104',
+    },
+  },
+  {
     id: 'chart-maker',
     name: '動態圖表產生器',
     group: 'G8',
