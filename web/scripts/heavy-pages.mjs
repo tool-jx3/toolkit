@@ -9,4 +9,6 @@ export const HEAVY = new Set([
   'terrain-block',
   'cloth-folds',
   'skill-fx',
+  'motion-capture',
+  'slime-squish',
 ]);

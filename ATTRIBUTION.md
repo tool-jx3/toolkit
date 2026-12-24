@@ -127,7 +127,9 @@
 [マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 與
 [Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 與
 [愛のむきだし](https://kodamasa.booth.pm/items/9429629) 與
+[Sugar Pixel（intobrand）](https://intobrand.design/icons/sugar-pixel) 與
 [Anirudh Pareek](https://letterfield.site) 與
+[Google](https://github.com/google) 與
 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters) 與
 [penguin-penpen-313](https://github.com/penguin-penpen-313) 與
 [gkurt](https://github.com/gkurt) 與
@@ -424,6 +426,7 @@
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `cinemagraph` | 局部動態圖 | [shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（未標示授權；只參考「用遮罩決定哪裡會動、其他地方留原圖、每一種動作都是整數圈」的做法，沒有使用文章的圖、影片與文字，程式與四張範例圖都是自己做的） | —（新收錄，沒有舊版） |
+| `video-check` | 影片交件檢查 | [rillvela／AI 漫畫動畫交件前檢查表的貼文](https://x.com/rillvela/status/2135729728019460104)（檢查表禁止再散布；只參考「影片交件前照表檢查」這個題目，沒有下載、沒有使用檢查表的檔案與文字，檢查項目、分類與程式都是本站自己寫的） | —（新收錄，沒有舊版） |
 | `chart-maker` | 動態圖表產生器 | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT） | —（新收錄，沒有舊版） |
 | `pixel-moves` | 像素招式 | [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`） | —（新收錄，沒有舊版） |
 | `quote-wall` | 語錄拼貼圖 | [Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
@@ -438,9 +441,11 @@
 | `cute-frame` | 可愛相框 | [Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（可商用、不可重新散布；只參考題材與尺寸，圖案都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `crayon-art` | 蠟筆插圖 | [てまりまろ／聖誕倒數插圖](https://x.com/temariame14/status/2135503152338059441)（作者禁止使用、加工、轉載與 AI 學習；只參考蠟筆線與水彩的畫法，圖沒有收進本站，所有零件都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `hand-drawn` | 手繪素材組 | [愛のむきだし／花に音色](https://kodamasa.booth.pm/items/9429629)（不可當成素材再散布；只參考題材與種類，圖案、版面都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `pixel-icon` | 像素圖示 | [Sugar Pixel（intobrand）](https://intobrand.design/icons/sugar-pixel)（可以商用，但不可把整組圖示放進別的素材庫；只參考畫風，圖示都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `letter-desk` | 打字機寫信 | [Anirudh Pareek／Letterfield](https://letterfield.site)（未授權；只參考功能，背景、圖案、聲音、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 | `spot-color` | 限定色立繪 | [鮭まゆ／イラスト「Magic」](https://x.com/syakemayusan/status/2135703863407910946)（一張插圖，不是工具；沒有標示授權，圖沒有收進本站，也沒有照著描，程式、裝飾與內建的人都是本站自己做的） | —（新收錄，沒有舊版） |
 | `pose-doll` | 人物姿勢參考 | [ギア／ポージングデータベース](https://x.com/giaaibusi/status/2135676901196972492)（未授權；只參考功能，人偶、姿勢、道具與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
+| `motion-capture` | 影片動作捕捉 | [Google／GNM](https://github.com/google/GNM)（Apache-2.0；只參考示範的用法，沒有用它的程式與模型） | —（新收錄，沒有舊版） |
 | `chara-prompt` | 角色提示詞 | [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（授權不明；只參考「各挑一個、拼成提示詞」的做法，圖、選項與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
 | `toile-maker` | 復古花紋桌布 | [Nythis／Vintage Folklore](https://x.com/Nythis110929/status/2135714542521090134)（未標示授權；只參考風格，圖沒有收錄也沒有照著描） | —（新收錄，沒有舊版） |
 | `bgm-maker` | 配樂產生器 | [penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)（かんたんBGMメーカー，MIT）；氣氛的方向另參考 [Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)（MIT） | —（新收錄，沒有舊版） |
@@ -457,13 +462,16 @@
 | `talk-sprite` | 說話立繪 | [veadotube mini](https://olmewe.itch.io/veadotube-mini)（只參考「用幾張圖就能跟著聲音說話」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；規則、動作、嘴巴的樣子都是本站自己做的） | —（新收錄，沒有舊版） |
 | `full-figure` | 全身立繪 | [CHARAT](https://charat.me/)（只參考「選零件組成全身的角色」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；零件、配色、範例的人都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `hero-mini` | 立體冒險者棋子 | [Hero Forge](https://www.heroforge.com/)（只參考「選零件組成可以列印的立體棋子」這個想法，沒有讀它的程式，也沒有使用它的模型、圖與文字；模型、姿勢、配色、範例都是本站自己做的） | —（新收錄，沒有舊版） |
+| `slime-squish` | 史萊姆捏捏樂 | （本站原創） | —（新收錄，沒有舊版） |
 | `cloth-folds` | 布料皺褶參考 | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，布料模擬、裁片縫合、布碰身體的做法參考它改寫；原作附的 AC03 衣服、貼圖、人體、動作與碰撞資料不在 MIT 範圍內，全部沒有使用，衣服的版型、布料、姿勢、練習都是本站自己做的） | —（新收錄，沒有舊版） |
 | `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
 | `any-dice` | 萬用擲骰 | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用） | —（新收錄，沒有舊版） |
 | `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
+| `vocal-harmony` | 歌聲和聲產生器 | [852wa/UTAMITAI](https://github.com/852wa/UTAMITAI)（MIT） | —（新收錄，沒有舊版） |
 | `memory-reel` | 走馬燈影片 | [走馬灯メーカー](https://somato.hitorikoubou.com/)（未授權；只參考想法） | —（新收錄，沒有舊版） |
 | `chara-qa` | 角色一問一答 | [創作一問一答メーカー](https://o-ta.work/creative-qa/)（未授權；只參考想法，題目自己寫） | —（新收錄，沒有舊版） |
 | `photofit` | 模擬畫像 | （本站原創） | —（新收錄，沒有舊版） |
+| `spin-viewer` | 旋轉立繪 | [ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（未標示授權；只參考「角度各一張圖、相鄰兩張淡入淡出、用手指拖著轉」的做法與功能，沒有使用文章的提示詞、圖、影片與網頁程式；鼓成立體的算法、介面、提示詞、內建人物都是自己做的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -680,6 +688,8 @@
 
 `hand-drawn`（手繪素材組，2026-12-23，使用者貼了素材的網址說「可以仿作這些素材嗎」）：題材與種類參考 [愛のむきだし 的「花に音色」](https://kodamasa.booth.pm/items/9429629) 與[同一家商店](https://kodamasa.booth.pm/)的其他作品（花、樂器、唱片、入場券、數字棋、房間樣板，與水彩、色鉛筆的筆觸）。免費素材的條款禁止二次散布、當成自己的作品與給 AI 學習，試用版也寫明不能當素材使用，所以原作的圖、文字、版面都沒有收進本站，也沒有照著描；圖案是一筆一筆寫成座標、由程式上色的，版面是另外排的。
 
+`pixel-icon`（像素圖示，2026-12-24，使用者貼了一則介紹的貼文）：畫風參考 [intobrand 的 Sugar Pixel](https://intobrand.design/icons/sugar-pixel)（100 個 28 × 28 的像素圖示，加上教 AI 畫同一種風格的說明檔）。它的[授權](https://intobrand.design/license)可以免費商用、不用標註，但不可以把圖示組或其中一大部分放進別的素材包、圖庫再散布，所以原作的圖示、說明檔都沒有收進本站，也沒有照著描。390 個圖示是本站用程式一個一個畫的，參考的只有「28 格、一格寬的深色外框、每種顏色三階明暗加一點高光」這個一般的畫法；配色、給 AI 的提示詞也是本站自己寫的。
+
 `terrain-block`（立體地形沙盤，2026-12-23，使用者貼了一則 X 貼文）：功能參考 Piers Cowburn 的 [Topography](https://typo.toys/topography)（未授權）。地形的算法、切層、著色、樹與房子和地標的模型、配色、範本、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
 `crayon-art`（蠟筆插圖，2026-12-23，使用者貼了一則插圖的貼文說「我很喜歡這種風格，有辦法做成工具能繪製這個風格的嗎?」）：畫法參考 [てまりまろ 的聖誕倒數插圖](https://x.com/temariame14/status/2135503152338059441)——斷斷續續的深褐色蠟筆線、淡淡的水彩、斜線的腮紅、白色的小塗鴉與貼紙白邊。作者寫明禁止使用、加工、轉載與 AI 學習：圖沒有收進本站，沒有照著描，也沒有拿去做任何處理或訓練，只用文字整理出畫法的一般特徵。筆觸是本站寫的程式，角色、小物、塗鴉、範本與配色都是本站自己設計的，沒有畫原圖裡的角色，也沒有任何既有作品的角色。
@@ -699,6 +709,8 @@
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
 `pose-doll`（人物姿勢參考，2026-12-23，使用者貼了一則 X 貼文）：功能參考 ギア 的「ポージングデータベース」（[介紹的貼文](https://x.com/giaaibusi/status/2135676901196972492)，未授權，原站要密碼才進得去，沒有進去看）：同一個姿勢有人偶、深度圖、OpenPose 骨架和線稿四種圖，可以拿去換 AI 角色的姿勢。人偶的模型、每一個姿勢、道具、四種圖的畫法、提示詞和介面都是本站自己寫的，沒有用到原作的圖或文字。OpenPose 的 18 個點與顏色照公開的格式。2026-12-24 照使用者另外貼的三則同類工具的貼文，補了從照片做姿勢、照片疊著對照、存自己的體型、左右相反與五個角度一次存（只看公開的說明，沒有用到它們的程式、模型或圖）。認姿勢用 npm 的 @mediapipe/tasks-vision（Apache-2.0）；模型 `pose_landmarker_full.task`、`pose_landmarker_heavy.task`、`hand_landmarker.task`（Apache-2.0，約 9、31、8 MB）**不在本 repo**：使用者第一次從照片做姿勢時，瀏覽器從 Google 的 MediaPipe 官方模型網址下載，驗證 SHA-256 後存在瀏覽器裡，照片不會傳出去。
+
+`motion-capture`（影片動作捕捉，2026-12-24，使用者貼了一則 X 貼文）：功能參考貼文裡「把影片變成人體模型，再把動作套到自己的 3D 角色」的做法，靈感來源是 [google/GNM](https://github.com/google/GNM)（Apache-2.0）。公開的 GNM 只有人體模型本身，沒有從影片抓動作的程式，所以**沒有使用它的程式、模型或圖**。看影片用 npm 的 @mediapipe/tasks-vision（Apache-2.0）；模型和人物姿勢參考同一份，另外多一個 `face_landmarker.task`（Apache-2.0，約 4 MB），都**不在本 repo**：第一次抓動作時從 Google 的 MediaPipe 官方模型網址下載，驗證 SHA-256 後存在瀏覽器裡，影片不會傳出去。讀 VRM 用 npm 的 @pixiv/three-vrm（MIT）。整理動作、套到角色、BVH 與 VRMA 的寫法、七段附的動作和介面都是本站自己寫的；測試用的影片與別人的 VRM 沒有收進 repo。
 
 `chara-prompt`（角色提示詞，2026-12-23，使用者貼了一則 X 貼文）：功能參考 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（[介紹的貼文](https://x.com/kkkm2238/status/2135746057544061218)）：角色、姿勢、穿搭各挑一個，組成中英文提示詞。網站沒有清楚的授權，所以圖片、選項清單、提示詞一張、一句都沒有收；人物與衣服的畫法、現成角色、選項、提示詞的寫法和介面都是本站自己做的。姿勢用的是本站人物姿勢參考的姿勢庫。2026-12-24 使用者又貼了同一個網站的[角色卡貼文](https://x.com/i/status/2135407238366056916)，補上側面、服裝拆解的背面與細節、角色設定卡提示詞、更多風格的現成角色、依性別挑、只拿一部分；同樣只參考功能，角色卡的圖與提示詞一張、一句都沒有收。同一天又貼了 [SleepyZone 角色工坊](https://github.com/sleepy-zone/sleepy-character-lab)的[介紹貼文](https://x.com/i/status/2135742097345110339)（PolyForm Noncommercial 1.0.0，不能放進本站）：只讀了功能說明，沒有看也沒有用它的程式、提示詞與圖；版型的畫法、參考圖的分類與混搭、提示詞都是本站自己做的。
 
@@ -878,6 +890,8 @@
 
 `full-figure`（全身立繪，2026-12-24，同一次想到的第三個）：只參考 [CHARAT](https://charat.me/) 這類網站「選零件組成全身的角色」的做法，沒有讀它的程式，也沒有使用它或其他捏角色網站上任何人的圖與文字。頭的零件和扁平風頭像同一份（`web/src/core/flat`），身體、衣服、手上的東西都是本站自己畫的向量圖。
 
+`vocal-harmony`（歌聲和聲產生器，2026-12-24，使用者貼了[作者的貼文](https://x.com/i/status/2135946350714056750)）改寫自 [852wa/UTAMITAI](https://github.com/852wa/UTAMITAI)（commit `61b59b5`，MIT，Copyright (c) 2026 hakoniwa；授權全文在 `web/src/tools/vocal-harmony/UPSTREAM_LICENSE`）：找音高、猜調、分音符、配和聲、合成、各段的音量、效果的組合與六種影片畫面的想法參考原作，照本站的模組重寫；22 種配色的色碼沿用。「捲動音符」「合唱團」兩種畫面、編輯每一個音的介面與示範的歌聲是本站自己做的。沒有使用原作的示範音檔（`demo_aroa.wav` 沒有寫明能不能散布）、標誌與文字。
+
 `online-table`（線上跑團桌，2026-12-24，使用者貼了作者的貼文）：功能與操作對照 [たいたい竹流](https://x.com/torgtaitai) 的 [どどんとふ２](https://funi.onlinesession.app/DodontoF2)。原作的網頁沒有寫授權，所以沒有使用它的程式、圖、範本與文字；連線方式也不一樣（原作有伺服器，本站是瀏覽器直接互連）。內建的地圖是用程式畫的，範例的角色與句子是自己寫的。連線用 [Trystero](https://github.com/dmotz/trystero)（MIT），擲骰用 [bcdice-js](https://github.com/bcdice/bcdice-js)（BSD-3-Clause），立體骰子用 three.js 與 cannon-es（MIT）。
 
 `stream-goods`（直播小物，2026-12-24）由本站原創：使用者希望站內有直播素材網站的功能，對照後補上時間表、資訊面板、提示動畫、訂閱徽章四樣。沒有讀過任何網站的程式，也沒有使用它們的圖與文字；圖案是本站共用的紋章與小圖案。
@@ -885,6 +899,8 @@
 `planet-system`（架空恆星系，2026-12-24，使用者貼了一則 X 貼文）：[GAJDVXHJ 的貼文](https://x.com/i/status/2135823718060569081)介紹可以寫實地確認自己架空世界「アナンティア」恆星系的網站，沒有寫授權。原作的頁面在開發時打不開，所以只照貼文的說明，做成任何人都能設定自己恆星系的工具；沒有讀它的程式，也沒有使用它的世界、名字、圖與文字。畫面引擎（WebGL2）、星球的地表、12 個範本與名字的字表都是本站自己寫的；「太陽系」範本的數字是公開的天文資料。
 
 `hero-mini`（立體冒險者棋子，2026-12-24，同一次想到的第四個）：只參考 [Hero Forge](https://www.heroforge.com/) 這類網站「選零件組成可以列印的立體棋子」的做法，沒有讀它的程式，也沒有使用它的模型、圖與文字。身體、臉、衣服、武器、底座都是本站用算式做的形狀（`web/src/core/sdf`），骨架和人物姿勢參考同一份（`web/src/core/doll`）。
+
+`slime-squish`（史萊姆捏捏樂，2026-12-24，使用者貼了一則 X 貼文）：貼文是 SattyEth 介紹自己做的軟體物理玩具（可以戳、拉、捏，調力氣與範圍，換燈光，看網格，錄一段）。只參考貼文文字寫的操作方式，沒有打開它的網站，沒有讀它的程式，也沒有使用它的模型與圖；題材也不同（它做的是人的身體，這裡是史萊姆、布丁、麻糬這類怪物與食物）。軟體物理、畫面引擎、造型、表情、範本與文字都是本站自己寫的。
 
 `cloth-folds`（布料皺褶參考，2026-12-24，使用者貼了一則介紹它的貼文）參考 [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，授權全文在 `web/src/tools/cloth-folds/UPSTREAM_LICENSE`）改寫：位置式的布料計算（XPBD）、把裁片縫起來、布碰布與布碰身體、用手拉布的做法。原作的授權說明寫明 AC03 衣服、貼圖、人體、動作、碰撞資料與它們的算圖**不在 MIT 範圍內**，本站完全沒有使用：衣服的版型（`cut.ts`、`wardrobe.ts`）、布料的數值、練習、縮圖都是本站自己做的，人偶與姿勢是人物姿勢參考那一份（`web/src/core/doll`）。
 
@@ -930,9 +946,13 @@
 
 `cinemagraph`（局部動態圖，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [shironagasu_ai 的文章](https://x.com/shironagasu_ai/status/2105793357452829056)——用遮罩決定哪裡會動、其他地方留原本的像素、電視的四個角貼上影片、雨分成遠近幾層、每一種動作在一圈裡都跑整數次。文章用 AI 生圖與影片軟體合成，本站的是在瀏覽器裡即時畫的，動作的算法都是自己寫的；沒有使用文章的圖、影片與文字，四張範例圖用程式畫。
 
+`video-check`（影片交件檢查，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：題目參考 [rillvela 的貼文](https://x.com/rillvela/status/2135729728019460104)——AI 漫畫動畫、短片交件前照著檢查的一張表。那張表禁止再散布，所以沒有下載，也沒有使用它的檔案、項目與文字；本站的檢查項目、分類、挑問題的算法與範例影片都是自己做的。拆影片檔用 npm 的 [mediabunny](https://mediabunny.dev/)（MPL-2.0，原封不動打包，授權全文在通知檔），放影片之後才下載。
+
 `illust-touchup`（插圖調整與消除，2026-12-24，使用者只貼了三則貼文，解讀成想在站內有一樣的功能）：功能參考 [shin_no_kokera 的「AIイラストの調整屋さん」](https://x.com/shin_no_kokera/status/2135058051510264109)（Windows 軟體，未標示授權），只看過貼文的說明與示範，沒有下載、執行或拆解它，程式、介面與兩張範例圖都是自己做的。
 AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使用者按「下載模型」時，瀏覽器從 Hugging Face 的 [Liiesl/lama-manga-onnx-quant](https://huggingface.co/Liiesl/lama-manga-onnx-quant)（Apache-2.0）固定 revision `51d07e18` 下載，驗證 SHA-256 後存在瀏覽器裡。它是 [mayocream/lama-manga-onnx](https://huggingface.co/mayocream/lama-manga-onnx)（Apache-2.0）壓小的版本，權重來自 [dreMaz/AnimeMangaInpainting](https://huggingface.co/dreMaz/AnimeMangaInpainting)（MIT），架構是 [LaMa](https://github.com/advimman/lama)（Apache-2.0）。推論用 onnxruntime-web（MIT）。
 不用模型的「快速補圖」是照 PatchMatch（Barnes 等人，2009）論文的想法自己寫的。
+
+`spin-viewer`（旋轉立繪，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [ojigineko_tips 的文章](https://x.com/ojigineko_tips/status/2135696937953468557)——用影片生成 AI 做角色原地轉一圈的影片，每隔幾度抽一張圖，相鄰兩張淡入淡出，用手指拖著轉。本站沒有 AI，所以另外自己寫了把一到三張立繪鼓成立體的算法；影片抽圖、找出轉完一圈的地方、檢視器也都是自己寫的。文章的提示詞、圖、影片與示範網頁的程式都沒有使用，兩段給外部 AI 的提示詞是本站重寫的，內建人物是 `chara-prompt` 用程式畫的。
 
 ## 本 repo 的授權
 

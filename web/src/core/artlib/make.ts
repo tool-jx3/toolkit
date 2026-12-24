@@ -1,6 +1,9 @@
 /** 把素材庫的一張圖上色、存成圖檔，交給放圖的欄位（和使用者自己上傳的一樣用） */
 import { paintFit, pieceMarks, pieceName, type StyleId } from '@/core/handdrawn';
 import { canvasToBlob, imageOpaqueBounds, imageSize, makeCanvas, padRect } from '@/core/image';
+import { ICON_SIZE, iconCells, iconName } from '@/core/pixelicon/catalog';
+import { PALETTES } from '@/core/pixelicon/colors';
+import { iconRgba } from '@/core/pixelicon/raster';
 import { drawPicture, type Shape } from '@/core/vector';
 import { type MotifId, motifName, motifShapes } from '@/core/vector/motifs';
 import { propName } from '@/core/vector/papercutCatalog';
@@ -13,7 +16,8 @@ export type LibraryPick =
   | { from: 'art'; art: string }
   | { from: 'cut'; id: PropId }
   | { from: 'motif'; id: MotifId }
-  | { from: 'drawn'; id: string };
+  | { from: 'drawn'; id: string }
+  | { from: 'pixel'; id: string };
 /** 用向量畫的兩類 */
 export type ShapePick = Extract<LibraryPick, { from: 'cut' | 'motif' }>;
 
@@ -31,6 +35,9 @@ export interface Coloring {
   ink: number;
   /** 手繪的筆觸 */
   style: StyleId;
+  /** 像素圖示：整組配色的第幾組、外圍白邊 */
+  pixel: number;
+  sticker: boolean;
 }
 export const initialColoring = (): Coloring => ({
   tint: 'gray',
@@ -39,6 +46,8 @@ export const initialColoring = (): Coloring => ({
   fill: false,
   ink: 0,
   style: 'watercolor',
+  pixel: 0,
+  sticker: false,
 });
 /** 剪紙、小圖案的配色：主色、配色、點綴、淺色、線條 */
 export const INKS: readonly (readonly [
@@ -167,14 +176,50 @@ export function handCanvas(id: string, o: Pick<Coloring, 'ink' | 'style'>, side:
   ).canvas;
 }
 
+/** 像素圖示：一格放大成整數個像素，長邊不超過 side */
+export function pixelCanvas(
+  id: string,
+  o: Pick<Coloring, 'pixel' | 'sticker'>,
+  side: number,
+): Canvas {
+  const cells = iconCells(id);
+  const px = iconRgba(cells, PALETTES[o.pixel]?.[1] ?? PALETTES[0]![1]);
+  const n = ICON_SIZE + 2;
+  const small = makeCanvas(n, n);
+  const all = new Uint32Array(n * n);
+  for (let y = 0; y < ICON_SIZE; y++)
+    all.set(px.subarray(y * ICON_SIZE, (y + 1) * ICON_SIZE), (y + 1) * n + 1);
+  if (o.sticker) {
+    const at = (x: number, y: number) =>
+      x > 0 && y > 0 && x <= ICON_SIZE && y <= ICON_SIZE && !!cells[(y - 1) * ICON_SIZE + x - 1];
+    for (let y = 0; y < n; y++)
+      for (let x = 0; x < n; x++)
+        if (!all[y * n + x] && [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => at(x + a, y + b))))
+          all[y * n + x] = 0xffffffff;
+  }
+  context(small).putImageData(
+    new ImageData(new Uint8ClampedArray(all.buffer as ArrayBuffer), n, n),
+    0,
+    0,
+  );
+  const dot = Math.max(1, Math.floor(side / n));
+  const out = makeCanvas(n * dot, n * dot);
+  const ctx = context(out);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(small as CanvasImageSource, 0, 0, n * dot, n * dot);
+  return out;
+}
+
 export const pickLabel = (p: LibraryPick): string =>
-  p.from === 'drawn'
-    ? pieceName(p.id)
-    : p.from === 'art'
-      ? artLabel(p.art)
-      : p.from === 'cut'
-        ? propName(p.id)
-        : motifName(p.id);
+  p.from === 'pixel'
+    ? iconName(p.id)
+    : p.from === 'drawn'
+      ? pieceName(p.id)
+      : p.from === 'art'
+        ? artLabel(p.art)
+        : p.from === 'cut'
+          ? propName(p.id)
+          : motifName(p.id);
 export const samePick = (a: LibraryPick | null, b: LibraryPick): boolean =>
   !!a && JSON.stringify(a) === JSON.stringify(b);
 
@@ -182,9 +227,11 @@ export const samePick = (a: LibraryPick | null, b: LibraryPick): boolean =>
 export const pickCanvas = async (p: LibraryPick, o: Coloring, side: number): Promise<Canvas> =>
   p.from === 'art'
     ? artCanvas(p.art, o, side)
-    : p.from === 'drawn'
-      ? handCanvas(p.id, o, side)
-      : drawnCanvas(p, o, side);
+    : p.from === 'pixel'
+      ? pixelCanvas(p.id, o, side)
+      : p.from === 'drawn'
+        ? handCanvas(p.id, o, side)
+        : drawnCanvas(p, o, side);
 
 const EXT: Record<string, string> = { 'image/webp': 'webp', 'image/png': 'png' };
 /** 給放圖欄位的檔案；館藏圖沒上色時就是原本的檔（最小） */
@@ -199,7 +246,7 @@ export async function pickFile(p: LibraryPick, o: Coloring): Promise<File> {
   /* 不支援 WebP 的瀏覽器會給 PNG */
     blob = await canvasToBlob(
       await pickCanvas(p, o, p.from === 'art' ? 1600 : 800),
-      'image/webp',
+      p.from === 'pixel' ? 'image/png' : 'image/webp',
       0.92,
     );
   const type = blob.type in EXT ? blob.type : 'image/webp';
