@@ -9,7 +9,16 @@ import { Viewport3D } from '@/ui/Viewport3D';
 import { frame, keepLook, look, setMode, whenStill } from './actions';
 import { aspectOf, type ClothDoc, tool } from './model';
 import { again, dragTo, grab, release, setPlaying, step, stop, sync } from './runner';
-import { getStage, heldBox, patchView, phaseBox, playingBox, stageBox, useView, viewNow } from './session';
+import {
+  getStage,
+  heldBox,
+  patchView,
+  phaseBox,
+  playingBox,
+  stageBox,
+  useView,
+  viewNow,
+} from './session';
 import { CLOTH_KINDS, type ClothKind, ClothStage } from './stage';
 import { ANGLE_LABEL, S, VIEW_HINT, VIEW_LABEL } from './strings';
 
@@ -140,7 +149,8 @@ export function Preview() {
     h.moved = true;
     if (e.shiftKey) {
       /* 往下拖＝往鏡頭拉近 */
-      const d = stage.unproject(h.from, e.clientX, h.y).y - stage.unproject(h.from, e.clientX, e.clientY).y;
+      const d =
+        stage.unproject(h.from, e.clientX, h.y).y - stage.unproject(h.from, e.clientX, e.clientY).y;
       h.deep = clamp(h.deep + d, -150, 150);
     }
     h.x = e.clientX;
@@ -233,7 +243,10 @@ export function Preview() {
             aria-label="滑鼠做什麼"
             value={mode}
             onValueChange={(m) =>
-              patchView({ mode: m, ...(view.tab === 'output' && m === 'grab' ? { tab: 'move' } : {}) })
+              patchView({
+                mode: m,
+                ...(view.tab === 'output' && m === 'grab' ? { tab: 'move' } : {}),
+              })
             }
             options={[
               { value: 'grab', label: '拉布' },
@@ -266,7 +279,11 @@ export function Preview() {
           {phase === 'failed' && <Notice tone="danger">{S.failed}</Notice>}
           <Chips
             aria-label="看哪一種圖"
-            items={CLOTH_KINDS.map((k) => ({ value: k, label: VIEW_LABEL[k], title: VIEW_HINT[k] }))}
+            items={CLOTH_KINDS.map((k) => ({
+              value: k,
+              label: VIEW_LABEL[k],
+              title: VIEW_HINT[k],
+            }))}
             value={view.kind}
             onPick={(k) => patchView({ kind: k as ClothKind })}
           />

@@ -28,7 +28,7 @@ import { type ClothDoc, figureOfDoc, QUALITIES, tool, wornOf } from './model';
 import { OUTFITS, type Outfit, wearing } from './outfits';
 import { Preview } from './Preview';
 import { MOTIONS } from './play';
-import { again, settled, setPlaying } from './runner';
+import { again, setPlaying, settled } from './runner';
 import { SCENES, type Scene, sceneOf } from './scenes';
 import {
   getStage,
@@ -145,9 +145,7 @@ function WearTab() {
             />
             <F.Slide label="長短" min={50} max={150} step={5} unit="%" {...bind('long')} />
             <F.Color label="顏色" {...bind('color')} />
-            {(trimmed || belted) && (
-              <F.Color label="滾邊、領子、腰帶的顏色" {...bind('trim')} />
-            )}
+            {(trimmed || belted) && <F.Color label="滾邊、領子、腰帶的顏色" {...bind('trim')} />}
           </>
         )}
         {both && (
@@ -388,9 +386,7 @@ function LookTab() {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="看得清楚一點" fixed>
-        {!scene && (
-          <F.Switch label="看得到人偶" hint="關掉就只剩衣服。" {...F.on('body')} />
-        )}
+        {!scene && <F.Switch label="看得到人偶" hint="關掉就只剩衣服。" {...F.on('body')} />}
         <F.Slide
           label="凹處變暗"
           hint="褶子越深的地方越暗。"
@@ -399,13 +395,7 @@ function LookTab() {
           unit="%"
           {...F.on('deep')}
         />
-        <F.Slide
-          label="明暗分幾階"
-          hint="「明暗分階」用的。"
-          min={2}
-          max={5}
-          {...F.on('steps')}
-        />
+        <F.Slide label="明暗分幾階" hint="「明暗分階」用的。" min={2} max={5} {...F.on('steps')} />
         <F.Switch label="立體的圖也畫線" {...F.on('lines')} />
         <F.Slide
           label="皺褶線的多寡"

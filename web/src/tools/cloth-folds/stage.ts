@@ -7,8 +7,8 @@ import {
   BufferGeometry,
   Color,
   Group,
-  type Mesh,
   Matrix4,
+  type Mesh,
   MeshStandardMaterial,
   Quaternion,
   Vector3,
@@ -16,7 +16,7 @@ import {
 import { computeNormals, type Finer, finer, POSE_SIZE } from '@/core/cloth';
 import type { Figure } from '@/core/doll/doc';
 import { standing } from '@/core/doll/figures';
-import { type Joint, JOINTS, type Placement } from '@/core/doll/skeleton';
+import { JOINTS, type Joint, type Placement } from '@/core/doll/skeleton';
 import {
   type Crop,
   DollStage,
@@ -244,7 +244,10 @@ export class ClothStage extends DollStage {
   protected override extras(): readonly Tagged[] {
     return this.guest
       ? []
-      : [...this.skins.flatMap((s) => s.meshes.map((v) => v.mesh)), ...this.rods.map((v) => v.mesh)];
+      : [
+          ...this.skins.flatMap((s) => s.meshes.map((v) => v.mesh)),
+          ...this.rods.map((v) => v.mesh),
+        ];
   }
   protected override shaped(g: BufferGeometry): BufferGeometry {
     return shrink(g, TUCK);
@@ -291,8 +294,7 @@ export class ClothStage extends DollStage {
     const d = o.live;
     const deep = o.kind === 'doll' ? 0.95 : o.kind === 'steps' ? 0.6 : 0;
     u.uFold!.value = d?.folds ? 1.05 - (d.folds / 100) * 0.85 : 0;
-    u.uFocal!.value =
-      (this.tagTarget.height / 2) / Math.tan((o.look.fov * Math.PI) / 360) || 1;
+    u.uFocal!.value = this.tagTarget.height / 2 / Math.tan((o.look.fov * Math.PI) / 360) || 1;
     u.uDeep!.value = d ? (d.deep / 100) * deep : 0;
     u.uSteps!.value = d && o.kind === 'steps' ? d.steps : 0;
   }

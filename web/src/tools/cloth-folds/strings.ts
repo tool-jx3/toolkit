@@ -1,7 +1,7 @@
 /** 介面文字 */
 import type { FabricId } from '@/core/cloth';
-import type { Motion } from './play';
 import type { Quality } from './model';
+import type { Motion } from './play';
 import type { ClothKind } from './stage';
 import type { Slot } from './wardrobe';
 

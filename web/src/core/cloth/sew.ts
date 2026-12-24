@@ -170,9 +170,7 @@ export class Sewing {
         tris.push(...v);
         for (const c of q) uv.push(c[0], c[1]);
         part.push(p.part);
-        tone.push(
-          p.tone((q[0][0] + q[1][0] + q[2][0]) / 3, (q[0][1] + q[1][1] + q[2][1]) / 3),
-        );
+        tone.push(p.tone((q[0][0] + q[1][0] + q[2][0]) / 3, (q[0][1] + q[1][1] + q[2][1]) / 3));
         const s =
           Math.abs(
             (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]),
@@ -187,7 +185,17 @@ export class Sewing {
           const key = v[i]! * n + v[j]!;
           let g = edges.get(key);
           if (!g) {
-            g = { i: v[i]!, j: v[j]!, len: 0, bias: 0, n: 0, opp: [], far: [], fold: -1, across: [] };
+            g = {
+              i: v[i]!,
+              j: v[j]!,
+              len: 0,
+              bias: 0,
+              n: 0,
+              opp: [],
+              far: [],
+              fold: -1,
+              across: [],
+            };
             edges.set(key, g);
           }
           const dir = Math.atan2(q[j]![1] - q[i]![1], q[j]![0] - q[i]![0]);

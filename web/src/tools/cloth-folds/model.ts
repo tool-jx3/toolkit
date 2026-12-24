@@ -1,15 +1,7 @@
 /** 布料皺褶參考的資料：人偶與畫法沿用 `@/core/doll/doc`，再加衣服、布、風、動作。規格 docs/refactor/specs/cloth-folds.md */
 import { FABRIC_IDS, FABRICS, type FabricId } from '@/core/cloth';
 import { type DollDoc, initialDoc as dollInitial, normalizeDoc } from '@/core/doll/doc';
-import {
-  asBool,
-  asHex,
-  asNumber,
-  asOneOf,
-  asRecord,
-  asText,
-  createDocTool,
-} from '@/core/storage';
+import { asBool, asHex, asNumber, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { type Job, MOTIONS, type Motion } from './play';
 import { SCENES, sceneOf } from './scenes';
 import { garmentOf, SLOT_IDS, type Slot } from './wardrobe';

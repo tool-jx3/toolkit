@@ -10,14 +10,14 @@ import {
   type Gather,
   type P2,
   type P3,
-  partsFor,
   type Pin,
+  partsFor,
   Sewing,
   type Side,
 } from '@/core/cloth';
 import { standing } from '@/core/doll/figures';
-import { type Joint, JOINTS, limbOf } from '@/core/doll/skeleton';
 import type { Placement } from '@/core/doll/skeleton';
+import { JOINTS, type Joint, limbOf } from '@/core/doll/skeleton';
 import { dressing, Fitting, type Rig } from './rig';
 
 export interface Made {
@@ -40,7 +40,13 @@ export interface Tailor {
   /** 鬆緊（1＝照版） */
   loose: number;
 }
-export function tailorOf(rig: Rig, hands: Parameters<typeof dressing>[0], down: number, step: number, loose: number): Tailor {
+export function tailorOf(
+  rig: Rig,
+  hands: Parameters<typeof dressing>[0],
+  down: number,
+  step: number,
+  loose: number,
+): Tailor {
   const { place } = standing(dressing(hands, down));
   const arms = new Set(['arm', 'fore', 'hand']);
   return {
@@ -153,8 +159,7 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
   const hw = (chest.round / 4) * c.chest * loose;
   const top = (x: number) => {
     /* 從身體裡面往上找到肩線；往下找會先碰到下巴 */
-    for (let y = arm.y - 5; y < arm.y + 22; y += 0.3)
-      if (t.torso.distance(x, y, 0) > 0.8) return y;
+    for (let y = arm.y - 5; y < arm.y + 22; y += 0.3) if (t.torso.distance(x, y, 0) > 0.8) return y;
     return arm.y + 5;
   };
   const [nw0, front, back] = c.neck;
@@ -192,12 +197,17 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
     /* 袖子短的時候，腋下到袖口是直的 */
     const flat = Math.hypot(C[0] - U[0], C[1] - U[1]);
     const [fall, deep] = [len * 0.4, thick * 2 + 9];
-    const beside = (x: number, y: number): P2 => [S[0] + d[0] * x - up[0] * y, S[1] + d[1] * x - up[1] * y];
+    const beside = (x: number, y: number): P2 => [
+      S[0] + d[0] * x - up[0] * y,
+      S[1] + d[1] * x - up[1] * y,
+    ];
     outer[0]!.points =
       /* 寬袖：腋下先窄窄的，過了上臂才垂下一大片（和服的袂） */
       cuff > deep + 8 && len > 30
         ? line(U, beside(fall, deep), beside(fall + 2, cuff - 3), beside(fall + 5, cuff), C)
-        : flat < 14 ? line(U, C) : curve(U, [U[0] + d[0] * 5 + 1, U[1] + 2.5 + d[1] * 5], C);
+        : flat < 14
+          ? line(U, C)
+          : curve(U, [U[0] + d[0] * 5 + 1, U[1] + 2.5 + d[1] * 5], C);
   }
   const count = (s: Side): Side => ({ ...s, parts: s.parts ?? partsFor(s.points, step) });
   const shared = [side, ...outer].map(count);
@@ -271,7 +281,12 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
   let hem: number[] = [];
   const parts: Extra[] = [0];
   if (!c.open || c.open === 'shut') {
-    const f = sew.add(cutFlat(whole(front), step), { place: put(1), face: 1, tone: tone(0), gather });
+    const f = sew.add(cutFlat(whole(front), step), {
+      place: put(1),
+      face: 1,
+      tone: tone(0),
+      gather,
+    });
     for (const k of ['L', 'R'])
       for (const n of joined) sew.sew(sew.side(f, n + k), sew.side(backPiece, n + k));
     const fn = sew.side(f, 'neck');
@@ -306,7 +321,10 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
       sew.sew(sew.side(r, n), sew.side(backPiece, `${n}R`));
     }
     /* 疊在上面的只有前襟那一段；靠側邊的地方和後片同一層 */
-    parts.push(c.open === 'wrap' ? (u) => 0.7 * Math.min(1, Math.max(0, (over + 9 - u) / 7)) : 0, 0);
+    parts.push(
+      c.open === 'wrap' ? (u) => 0.7 * Math.min(1, Math.max(0, (over + 9 - u) / 7)) : 0,
+      0,
+    );
     ring = sew.side(backPiece, 'neck');
   }
 
@@ -337,7 +355,8 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
     cloth.tris.forEach((i, k) => {
       const v = cloth.uv[k * 2 + 1]!;
       const piece = cloth.part[Math.floor(k / 3)]!;
-      if (piece > 2 || seen.has(i) || !trunk(cloth.uv[k * 2]!) || Math.abs(v - beltY) > step * 0.55) return;
+      if (piece > 2 || seen.has(i) || !trunk(cloth.uv[k * 2]!) || Math.abs(v - beltY) > step * 0.55)
+        return;
       seen.add(i);
       const x = (cloth.uv[k * 2]! / hw) * (Math.PI / 2);
       const a = Math.atan2(Math.sin(x), (piece === 0 ? -1 : 1) * Math.cos(x));
@@ -386,7 +405,12 @@ function addCollar(
     const base = far[half]!;
     const crown = [
       ...curve([base, 0], [base + 4, tall * 0.35], [base * 0.5 + deep, tall * 0.62], 10),
-      ...curve([base * 0.5 + deep, tall * 0.62], [base * 0.5 + deep, tall], [base * 0.5 + 1, tall], 10).slice(1),
+      ...curve(
+        [base * 0.5 + deep, tall * 0.62],
+        [base * 0.5 + deep, tall],
+        [base * 0.5 + 1, tall],
+        10,
+      ).slice(1),
       [1.5, tall * 0.96] as const,
     ];
     const shape: Side[] = [
@@ -414,7 +438,10 @@ function addCollar(
     sew.sew(sew.side(made[0], 'crown'), sew.side(made[1], 'crown'));
     return;
   }
-  const [stand, fall] = { stand: [4.2, 0], fold: [3.2, 6.2], roll: [9, 8] }[kind] as [number, number];
+  const [stand, fall] = { stand: [4.2, 0], fold: [3.2, 6.2], roll: [9, 8] }[kind] as [
+    number,
+    number,
+  ];
   const tall = stand + fall;
   const points = kind === 'fold' && !opened ? 3 : 0;
   const strip: Side[] = [
@@ -477,17 +504,20 @@ function addSkirt(t: Tailor, sew: Sewing, s: SkirtSpec): number {
         { name: 'hem', points: arc(0, 0, r0 + s.drop, 270 - deg / 2, 270 + deg / 2, 90) },
         {
           name: 'end',
-          points: line(
-            polar(r0 + s.drop, 270 + deg / 2),
-            polar(r0, 270 + deg / 2),
-          ),
+          points: line(polar(r0 + s.drop, 270 + deg / 2), polar(r0, 270 + deg / 2)),
         },
         { name: 'waist', points: arc(0, 0, r0, 270 + deg / 2, 270 - deg / 2, 60), parts },
-        { name: 'start', points: line(polar(r0, 270 - deg / 2), polar(r0 + s.drop, 270 - deg / 2)) },
+        {
+          name: 'start',
+          points: line(polar(r0, 270 - deg / 2), polar(r0 + s.drop, 270 - deg / 2)),
+        },
       ];
   const g = girth(t, s.y);
   /* 圓錐張開多少：照布的寬度，最多接近平的 */
-  const lean = Math.min(1.25, Math.asin(Math.min(0.94, Math.max(0.16, fan / (Math.PI * 2)))) + 0.05);
+  const lean = Math.min(
+    1.25,
+    Math.asin(Math.min(0.94, Math.max(0.16, fan / (Math.PI * 2)))) + 0.05,
+  );
   const waves = Math.max(5, Math.round(s.full * 4));
   const id = sew.add(cutFlat(sides, step), {
     face: 1,
@@ -538,7 +568,10 @@ export function sewSkirt(t: Tailor, c: SkirtCut, layer: number): Made {
     const hipRound = girth(t, t.place.hips.p.y).round * 1.06 * Math.max(1, t.loose);
     const p = hipRound / c.pleats;
     const width = p * 3 * c.pleats;
-    const creases = Array.from({ length: c.pleats }, (_, i) => [p * (3 * i + 1), p * (3 * i + 2)]).flat();
+    const creases = Array.from({ length: c.pleats }, (_, i) => [
+      p * (3 * i + 1),
+      p * (3 * i + 2),
+    ]).flat();
     const sides: Side[] = [
       { name: 'hem', points: line([0, -drop], [width, -drop]) },
       { name: 'end', points: line([width, -drop], [width, 0]) },
@@ -575,7 +608,11 @@ export function sewSkirt(t: Tailor, c: SkirtCut, layer: number): Made {
   }
   addSkirt(t, sew, { top: null, y, round, full: c.full, drop, pad, trim: c.trim });
   const cloth = sew.finish();
-  return { cloth, layer: layersOf(cloth, [0], layer), pins: waistPins(t, cloth, cloth.sides[0]!.waist!) };
+  return {
+    cloth,
+    layer: layersOf(cloth, [0], layer),
+    pins: waistPins(t, cloth, cloth.sides[0]!.waist!),
+  };
 }
 /** 腰上一圈照現在的位置釘在骨盆上 */
 function waistPins(t: Tailor, cloth: Cloth, list: readonly number[]): Pin[] {
@@ -620,13 +657,24 @@ export function sewPants(t: Tailor, c: PantsCut, layer: number): Made {
     const wide: P2 = [hw + need * 0.35, crotch + 4];
     return [
       { name: 'hem', points: line(inner, outer) },
-      { name: 'out', points: line(outer, wide, [hw, y - 11], [ww, y]), parts: partsFor(line(outer, wide, [ww, y]), step) },
+      {
+        name: 'out',
+        points: line(outer, wide, [hw, y - 11], [ww, y]),
+        parts: partsFor(line(outer, wide, [ww, y]), step),
+      },
       { name: 'waist', points: line([ww, y], [0, y + drop]) },
       {
         name: 'centre',
-        points: [...line([0, y + drop], [0, crotch + 8]), ...curve([0, crotch + 8], [0, crotch], [-ext, crotch], 8).slice(1)],
+        points: [
+          ...line([0, y + drop], [0, crotch + 8]),
+          ...curve([0, crotch + 8], [0, crotch], [-ext, crotch], 8).slice(1),
+        ],
       },
-      { name: 'in', points: line([-ext, crotch], inner), parts: partsFor(line([0, crotch], inner), step) },
+      {
+        name: 'in',
+        points: line([-ext, crotch], inner),
+        parts: partsFor(line([0, crotch], inner), step),
+      },
     ];
   };
   const pad = 0.8 + layer * 0.7;
@@ -671,7 +719,10 @@ export function sewPants(t: Tailor, c: PantsCut, layer: number): Made {
       const [x, , z] = [cloth.rest[i * 3]!, 0, cloth.rest[i * 3 + 2]!];
       /* 照繞一圈的位置排，前後兩片才不會擠在同一邊 */
       const dir = z >= 0 ? 1 : -1;
-      const a = Math.atan2(Math.sin((x / ww) * (Math.PI / 2)), dir * Math.cos((x / ww) * (Math.PI / 2)));
+      const a = Math.atan2(
+        Math.sin((x / ww) * (Math.PI / 2)),
+        dir * Math.cos((x / ww) * (Math.PI / 2)),
+      );
       const r = radius(g, a) + 0.7 + layer * 0.45;
       return pinTo(t, 'hips', i, [Math.sin(a) * r, cloth.rest[i * 3 + 1]!, Math.cos(a) * r]);
     }),
@@ -782,7 +833,11 @@ export function sewScarf(t: Tailor, c: ScarfCut, layer: number): Made {
       if (!over) return [x, y + v * 0.9, z];
       /* 尾巴：直直往外伸出去，再自己掉下來 */
       const side = u < 0 ? -1 : 1;
-      return [x + side * dir * (2 + over * 0.12), y + v * 0.9 - over * 0.45, z + dir * (1.5 + over * 0.85)];
+      return [
+        x + side * dir * (2 + over * 0.12),
+        y + v * 0.9 - over * 0.45,
+        z + dir * (1.5 + over * 0.85),
+      ];
     },
   });
   const cloth = sew.finish();
@@ -793,7 +848,15 @@ export function sewScarf(t: Tailor, c: ScarfCut, layer: number): Made {
     if (seen.has(i) || u < loop * 0.12 || u > loop * 0.88) return;
     seen.add(i);
     if (Math.abs(cloth.uv[k * 2 + 1]!) > c.wide * 0.18) return;
-    pins.push(pinTo(t, 'neck', i, [cloth.rest[i * 3]!, cloth.rest[i * 3 + 1]!, cloth.rest[i * 3 + 2]!], 0.12));
+    pins.push(
+      pinTo(
+        t,
+        'neck',
+        i,
+        [cloth.rest[i * 3]!, cloth.rest[i * 3 + 1]!, cloth.rest[i * 3 + 2]!],
+        0.12,
+      ),
+    );
   });
   return { cloth, layer: layersOf(cloth, [0], layer), pins };
 }

@@ -19,19 +19,27 @@ import { bodyPieces, handPieces } from '@/core/doll/flesh';
 import { sceneryParts } from '@/core/doll/props';
 import {
   type Body,
-  type Joint,
   JOINTS,
+  type Joint,
   type Joints,
+  limbOf,
   type Metrics,
   metricsOf,
-  parentOf,
   type Placement,
+  parentOf,
   toQuat,
   zeroJoints,
 } from '@/core/doll/skeleton';
 import { splitParts } from './split';
 
 const SKIP = new Set(['nose', 'ears']);
+/** 軀幹 0、左手 1、右手 2、左腳 3、右腳 4 */
+const limbId = (j: Joint): number => {
+  const l = limbOf(j);
+  const arm = l === 'arm' || l === 'fore' || l === 'hand';
+  const leg = l === 'thigh' || l === 'shin' || l === 'foot' || l === 'toe';
+  return arm || leg ? (arm ? 1 : 3) + (j.endsWith('R') ? 1 : 0) : 0;
+};
 export interface Rig {
   body: Body;
   m: Metrics;
@@ -45,6 +53,7 @@ export function rigOf(f: Pick<Figure, 'body' | 'hands'>): Rig {
     movers.push({
       shape: latheOf(p.geometry, p.part === 'foot' || p.part === 'toe' ? 2 : 1),
       bone: JOINTS.indexOf(p.joint),
+      limb: limbId(p.joint),
     });
     p.geometry.dispose();
   }
@@ -59,7 +68,11 @@ export function rigOf(f: Pick<Figure, 'body' | 'hands'>): Rig {
         return index ? g.setIndex(index).toNonIndexed() : g;
       }),
     );
-    movers.push({ shape: latheOf(whole), bone: JOINTS.indexOf(side === 'L' ? 'handL' : 'handR') });
+    movers.push({
+      shape: latheOf(whole),
+      bone: JOINTS.indexOf(`hand${side}`),
+      limb: limbId(`hand${side}`),
+    });
     whole.dispose();
     for (const p of list) p.geometry.dispose();
   }
@@ -139,9 +152,7 @@ export class Fitting {
     this.parts = rig.movers.flatMap((v) => {
       const j = JOINTS[v.bone]!;
       if (skip?.(j)) return [];
-      const inv = new Matrix4()
-        .compose(place[j].p, place[j].q, new Vector3(1, 1, 1))
-        .invert();
+      const inv = new Matrix4().compose(place[j].p, place[j].q, new Vector3(1, 1, 1)).invert();
       return [{ shape: v.shape, inv }];
     });
   }

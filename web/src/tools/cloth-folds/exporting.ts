@@ -54,7 +54,11 @@ export function sheetSize(
   rows: number,
   names: boolean,
 ) {
-  const k = Math.min(1, MAX_SIDE / (size.width * cols), (MAX_SIDE - rows * 60) / (size.height * rows));
+  const k = Math.min(
+    1,
+    MAX_SIDE / (size.width * cols),
+    (MAX_SIDE - rows * 60) / (size.height * rows),
+  );
   const cell = { width: Math.floor(size.width * k), height: Math.floor(size.height * k) };
   const head = names ? Math.round(Math.max(22, Math.min(60, cell.width * 0.07))) : 0;
   return { width: cell.width * cols, height: (cell.height + head) * rows, cell, head };

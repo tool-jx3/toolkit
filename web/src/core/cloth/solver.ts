@@ -4,7 +4,7 @@
  */
 import type { Fabric } from './fabric';
 import type { Cloth } from './sew';
-import type { Block, Lathe } from './solids';
+import { type Block, type Lathe, latheDistance } from './solids';
 
 export const GRAVITY = 981;
 
@@ -13,6 +13,8 @@ export interface Mover {
   shape: Lathe;
   /** 屬於哪一節（釘住的點用） */
   bone: number;
+  /** 哪一肢（軀幹、左手…）：布先跟著自己的那一肢，別的肢體夾過來時不會被擠來擠去 */
+  limb?: number;
 }
 /** 一節骨頭的位置：四元數 xyzw、位置、大小 */
 export type Pose = Float32Array;
@@ -65,6 +67,8 @@ const NEAR = 14;
 const SOAK = 0.9;
 /** 布碰布：一小步最多推開幾格 */
 const SHOVE = 0.025;
+/** 拉到原來的幾倍算夾住了 */
+const STUCK = 1.3;
 
 export class Solver {
   readonly n: number;
@@ -121,6 +125,7 @@ export class Solver {
   private readonly closeCount: Uint8Array;
   private pairs = new Uint32Array(1 << 14);
   private pairCount = 0;
+  private readonly stuck: Uint8Array;
   private readonly heads: Int32Array;
   private readonly nextIn: Int32Array;
   private pins: Pin[] = [];
@@ -129,6 +134,8 @@ export class Solver {
     { list: { i: number; d: [number, number, number]; k: number }[]; to: [number, number, number] }
   >();
   private posed = false;
+  /** 每個點貼著哪一肢（一開始最近的） */
+  private readonly home: Int8Array;
 
   constructor(parts: readonly Part[], o: SolverOptions) {
     this.step = o.step;
@@ -181,7 +188,12 @@ export class Solver {
       for (const i of c.edges) edge.push(i + from);
       for (const v of c.length) len.push(v);
       const { stretch, shear, stiff } = p.fabric;
-      const push = (k: 0 | 1 | 2 | 3, ij: Uint32Array, rest: Float32Array, soft: (e: number) => number) => {
+      const push = (
+        k: 0 | 1 | 2 | 3,
+        ij: Uint32Array,
+        rest: Float32Array,
+        soft: (e: number) => number,
+      ) => {
         const g = groups[k]!;
         for (let e = 0; e < rest.length; e++) {
           g.ij.push(ij[e * 2]! + from, ij[e * 2 + 1]! + from);
@@ -236,6 +248,8 @@ export class Solver {
     this.closeCount = new Uint8Array(total);
     this.heads = new Int32Array(1 << 15);
     this.nextIn = new Int32Array(total);
+    this.home = new Int8Array(total);
+    this.stuck = new Uint8Array(total);
 
     this.setPins(
       parts.flatMap((p, k) => (p.pins ?? []).map((v) => ({ ...v, i: v.i + this.starts[k]! }))),
@@ -300,6 +314,25 @@ export class Solver {
       this.matrices(1);
       this.was.set(this.mat);
       this.posed = true;
+      this.settleHome();
+    }
+  }
+  private settleHome(): void {
+    const { movers, x, n, home, mat: m } = this;
+    const out = [0, 0, 0, 0];
+    const near = new Float32Array(n).fill(Infinity);
+    for (const { shape, bone, limb = 0 } of movers) {
+      const q = bone * 12;
+      const g2 = m[q]! ** 2 + m[q + 4]! ** 2 + m[q + 8]! ** 2;
+      for (let i = 0; i < n; i++) {
+        const dx = x[i * 3]! - m[q + 3]!;
+        const dy = x[i * 3 + 1]! - m[q + 7]!;
+        const dz = x[i * 3 + 2]! - m[q + 11]!;
+        const at = (k: number) => (m[q + k]! * dx + m[q + 4 + k]! * dy + m[q + 8 + k]! * dz) / g2;
+        if (!latheDistance(shape, at(0), at(1), at(2), out) || out[0]! >= near[i]!) continue;
+        near[i] = out[0]!;
+        home[i] = limb;
+      }
     }
   }
   private matrices(t: number): void {
@@ -338,32 +371,35 @@ export class Solver {
   }
   /** 每個點附近有哪幾節身體 */
   private nearby(): void {
-    const { movers, x, n, close, closeCount } = this;
+    const { movers, x, n, close, closeCount, home } = this;
     closeCount.fill(0);
-    if (!movers.length) return;
-    movers.forEach((mv, id) => {
-      const o = mv.bone * POSE_SIZE;
-      const q = mv.bone * 12;
-      const c = mv.shape.centre;
-      const m = this.mat;
-      const cx = m[q]! * c[0] + m[q + 1]! * c[1] + m[q + 2]! * c[2] + m[q + 3]!;
-      const cy = m[q + 4]! * c[0] + m[q + 5]! * c[1] + m[q + 6]! * c[2] + m[q + 7]!;
-      const cz = m[q + 8]! * c[0] + m[q + 9]! * c[1] + m[q + 10]! * c[2] + m[q + 11]!;
-      const move = Math.hypot(
-        this.poseB[o + 4]! - this.poseA[o + 4]!,
-        this.poseB[o + 5]! - this.poseA[o + 5]!,
-        this.poseB[o + 6]! - this.poseA[o + 6]!,
-      );
-      const r = mv.shape.radius * this.poseB[o + 7]! + 5 + move * 1.5;
-      const rr = r * r;
-      for (let i = 0; i < n; i++) {
-        const dx = x[i * 3]! - cx;
-        const dy = x[i * 3 + 1]! - cy;
-        const dz = x[i * 3 + 2]! - cz;
-        if (dx * dx + dy * dy + dz * dz < rr && closeCount[i]! < NEAR)
-          close[i * NEAR + closeCount[i]!++] = id;
-      }
-    });
+    /* 自己那一肢排在前面 */
+    for (const own of [true, false])
+      movers.forEach((mv, id) => {
+        const limb = mv.limb ?? 0;
+        const o = mv.bone * POSE_SIZE;
+        const q = mv.bone * 12;
+        const c = mv.shape.centre;
+        const m = this.mat;
+        const cx = m[q]! * c[0] + m[q + 1]! * c[1] + m[q + 2]! * c[2] + m[q + 3]!;
+        const cy = m[q + 4]! * c[0] + m[q + 5]! * c[1] + m[q + 6]! * c[2] + m[q + 7]!;
+        const cz = m[q + 8]! * c[0] + m[q + 9]! * c[1] + m[q + 10]! * c[2] + m[q + 11]!;
+        const move = Math.hypot(
+          this.poseB[o + 4]! - this.poseA[o + 4]!,
+          this.poseB[o + 5]! - this.poseA[o + 5]!,
+          this.poseB[o + 6]! - this.poseA[o + 6]!,
+        );
+        const r = mv.shape.radius * this.poseB[o + 7]! + 5 + move * 1.5;
+        const rr = r * r;
+        for (let i = 0; i < n; i++) {
+          if ((home[i] === limb) !== own) continue;
+          const dx = x[i * 3]! - cx;
+          const dy = x[i * 3 + 1]! - cy;
+          const dz = x[i * 3 + 2]! - cz;
+          if (dx * dx + dy * dy + dz * dz < rr && closeCount[i]! < NEAR)
+            close[i * NEAR + closeCount[i]!++] = id;
+        }
+      });
   }
 
   /* ---------- 一個畫面 ---------- */
@@ -397,7 +433,10 @@ export class Solver {
       this.hold();
       this.springs(h);
       if (this.self) this.apart();
-      this.collide(this.raised + ((this.raise - this.raised) * s) / substeps, (this.raise - this.raised) / substeps);
+      this.collide(
+        this.raised + ((this.raise - this.raised) * s) / substeps,
+        (this.raise - this.raised) / substeps,
+      );
       const inv = 1 / h;
       for (let i = 0; i < n; i++) {
         const k = i * 3;
@@ -524,8 +563,24 @@ export class Solver {
   private get gap(): number {
     return this.step * 0.86;
   }
+  /** 被拉得太長的點：多半是夾住了，先不管布碰布，讓它滑出來，不然會越擠越緊 */
+  private findStuck(): void {
+    const { x, links, rest, stuck, both } = this;
+    stuck.fill(0);
+    for (let e = 0; e < both; e++) {
+      const i = links[e * 2]!;
+      const j = links[e * 2 + 1]!;
+      const a = i * 3;
+      const b = j * 3;
+      const l = Math.hypot(x[a]! - x[b]!, x[a + 1]! - x[b + 1]!, x[a + 2]! - x[b + 2]!);
+      if (l < rest[e]! * STUCK) continue;
+      stuck[i] = 1;
+      stuck[j] = 1;
+    }
+  }
   private findPairs(): void {
-    const { n, x, heads, nextIn, nearStart, nearList, w } = this;
+    const { n, x, heads, nextIn, nearStart, nearList, w, stuck } = this;
+    this.findStuck();
     const reach = this.gap * 1.35;
     const r2 = reach * reach;
     const inv = 1 / reach;
@@ -535,6 +590,7 @@ export class Solver {
       ((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) & mask;
     let count = 0;
     for (let i = 0; i < n; i++) {
+      if (stuck[i]) continue;
       const px = x[i * 3]!;
       const py = x[i * 3 + 1]!;
       const pz = x[i * 3 + 2]!;
@@ -663,6 +719,10 @@ export class Solver {
       const k = i * 3;
       const thick = pad[i]!;
       const count = closeCount[i]!;
+      /* 第一個碰到的方向；從對面夾過來的就不管，不然布會被兩邊推來推去、一路擠走 */
+      let fx = 0;
+      let fy = 0;
+      let fz = 0;
       for (let c = 0; c < count; c++) {
         const mv = movers[close[i * NEAR + c]!]!;
         const s = mv.shape;
@@ -708,14 +768,26 @@ export class Solver {
         const nx = (m[q]! * ax + m[q + 1]! * ay + m[q + 2]! * az) / size;
         const ny = (m[q + 4]! * ax + m[q + 5]! * ay + m[q + 6]! * az) / size;
         const nz = (m[q + 8]! * ax + m[q + 9]! * ay + m[q + 10]! * az) / size;
+        if (fx * nx + fy * ny + fz * nz < -0.2) continue;
+        if (fx === 0 && fy === 0 && fz === 0) {
+          fx = nx;
+          fy = ny;
+          fz = nz;
+        }
         x[k]! += nx * depth;
         x[k + 1]! += ny * depth;
         x[k + 2]! += nz * depth;
         /* 身體的這一點這一小步移動了多少；布跟著它走 */
-        const ox = x[k]! - nx * depth - (was[q]! * lx + was[q + 1]! * ly + was[q + 2]! * lz + was[q + 3]!);
-        const oy = x[k + 1]! - ny * depth - (was[q + 4]! * lx + was[q + 5]! * ly + was[q + 6]! * lz + was[q + 7]!);
+        const ox =
+          x[k]! - nx * depth - (was[q]! * lx + was[q + 1]! * ly + was[q + 2]! * lz + was[q + 3]!);
+        const oy =
+          x[k + 1]! -
+          ny * depth -
+          (was[q + 4]! * lx + was[q + 5]! * ly + was[q + 6]! * lz + was[q + 7]!);
         const oz =
-          x[k + 2]! - nz * depth - (was[q + 8]! * lx + was[q + 9]! * ly + was[q + 10]! * lz + was[q + 11]!);
+          x[k + 2]! -
+          nz * depth -
+          (was[q + 8]! * lx + was[q + 9]! * ly + was[q + 10]! * lz + was[q + 11]!);
         this.rubOff(k, nx, ny, nz, ox, oy, oz, depth * rub[i]!);
       }
       for (const b of blocks) {
@@ -743,15 +815,16 @@ export class Solver {
           }
         }
         const depth = thick - far;
-        if (depth <= 0) continue;
+        if (depth <= 0 || fx * p[at]! + fy * p[at + 1]! + fz * p[at + 2]! < -0.2) continue;
         x[k]! += p[at]! * depth;
         x[k + 1]! += p[at + 1]! * depth;
         x[k + 2]! += p[at + 2]! * depth;
         this.rubOff(k, p[at]!, p[at + 1]!, p[at + 2]!, 0, rise, 0, depth * rub[i]! * 2.2);
       }
-      if (floor !== null && x[k + 1]! < floor + thick) {
-        const depth = floor + thick - x[k + 1]!;
-        x[k + 1] = floor + thick;
+      if (floor !== null && x[k + 1]! < floor + (fy < -0.2 ? 0.05 : thick)) {
+        const to = floor + (fy < -0.2 ? 0.05 : thick);
+        const depth = to - x[k + 1]!;
+        x[k + 1] = to;
         this.rubOff(k, 0, 1, 0, 0, 0, 0, depth * rub[i]! * 2.5 + 0.004);
       }
     }

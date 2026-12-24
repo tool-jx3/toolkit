@@ -147,7 +147,12 @@ const pipe: Scene = {
       const k = u / w;
       return [k * 62, 66 + v, wave(k + 0.5, 6, 5.5) * (1 + (48 - v) / 200)];
     });
-    return { cloth, pins: [...new Set(cloth.sides[0]!.top!)].map((i) => pin(cloth, i, 0, fixed()[0]!)), solids: [], floor: 0 };
+    return {
+      cloth,
+      pins: [...new Set(cloth.sides[0]!.top!)].map((i) => pin(cloth, i, 0, fixed()[0]!)),
+      solids: [],
+      floor: 0,
+    };
   },
 };
 const diaper: Scene = {
@@ -168,7 +173,11 @@ const diaper: Scene = {
   },
   build: (step, size) => {
     const w = 92;
-    const cloth = sheet(w, 84 * size, step, (u, v) => [u, 112 + v - 42 * size, 0.4 * Math.sin(u * 0.2)]);
+    const cloth = sheet(w, 84 * size, step, (u, v) => [
+      u,
+      112 + v - 42 * size,
+      0.4 * Math.sin(u * 0.2),
+    ]);
     const spots = diaper.bones(0);
     const h = 42 * size;
     const pins = [-1, 1].flatMap((s, bone) =>
@@ -192,7 +201,11 @@ const zigzag: Scene = {
   ],
   build: (step, size) => {
     const long = 104 * (0.7 + 0.3 * size);
-    const cloth = tube(62, long, step, (a, v) => [Math.sin(a) * 9.9, v + 119 - long, Math.cos(a) * 9.9]);
+    const cloth = tube(62, long, step, (a, v) => [
+      Math.sin(a) * 9.9,
+      v + 119 - long,
+      Math.cos(a) * 9.9,
+    ]);
     const spots = zigzag.bones(0);
     return {
       cloth,
@@ -287,7 +300,11 @@ const drop: Scene = {
     const cloth = sheet(w, w, step, (u, v) => {
       const r = Math.hypot(u, v);
       const a = Math.atan2(u, v);
-      return [Math.sin(a) * r * 0.72, 77 - r * 0.66 + Math.sin(a * 6) * r * 0.04, Math.cos(a) * r * 0.72];
+      return [
+        Math.sin(a) * r * 0.72,
+        77 - r * 0.66 + Math.sin(a * 6) * r * 0.04,
+        Math.cos(a) * r * 0.72,
+      ];
     });
     const spot = drop.bones(0)[0]!;
     const mid = nearest(cloth, 0, 0);
@@ -315,7 +332,11 @@ const heap: Scene = {
     const cloth = sheet(w, w, step, (u, v) => {
       const r = Math.hypot(u, v);
       const a = Math.atan2(u, v);
-      return [Math.sin(a) * r * 0.6, 81 - r * 0.76 + Math.sin(a * 5) * r * 0.05, Math.cos(a) * r * 0.6];
+      return [
+        Math.sin(a) * r * 0.6,
+        81 - r * 0.76 + Math.sin(a * 5) * r * 0.05,
+        Math.cos(a) * r * 0.6,
+      ];
     });
     const spot = heap.bones(0)[0]!;
     return { cloth, pins: [pin(cloth, nearest(cloth, 0, 0), 0, spot, 0.35)], solids: [], floor: 0 };
@@ -328,7 +349,11 @@ const heap: Scene = {
 const cover =
   (top: number, side: (size: number) => number, solids: () => Solid[]) =>
   (step: number, size: number): Built => ({
-    cloth: sheet(side(size), side(size), step, (u, v) => [u, top + 1.2 + 0.3 * Math.sin(u * 0.13 + v * 0.07), -v]),
+    cloth: sheet(side(size), side(size), step, (u, v) => [
+      u,
+      top + 1.2 + 0.3 * Math.sin(u * 0.13 + v * 0.07),
+      -v,
+    ]),
     pins: [],
     solids: solids(),
     floor: 0,
@@ -343,10 +368,14 @@ const table: Scene = {
   yaw: 25,
   pitch: 16,
   bones: () => [{ p: [0, 58, 0], turn: STILL }],
-  build: cover(60, (s) => 112 * s, () => [
-    { geometry: new CylinderGeometry(34, 34, 4, 32, 1), bone: 0, shape: 'block' },
-    { geometry: rod(4, 54).translate(0, -29, 0), bone: 0, shape: 'round' },
-  ]),
+  build: cover(
+    60,
+    (s) => 112 * s,
+    () => [
+      { geometry: new CylinderGeometry(34, 34, 4, 32, 1), bone: 0, shape: 'block' },
+      { geometry: rod(4, 54).translate(0, -29, 0), bone: 0, shape: 'round' },
+    ],
+  ),
 };
 const ball: Scene = {
   id: 'ball',
@@ -358,9 +387,11 @@ const ball: Scene = {
   yaw: 25,
   pitch: 10,
   bones: () => [{ p: [0, 52, 0], turn: STILL }],
-  build: cover(74, (s) => 118 * s, () => [
-    { geometry: new SphereGeometry(21, 40, 30), bone: 0, shape: 'round' },
-  ]),
+  build: cover(
+    74,
+    (s) => 118 * s,
+    () => [{ geometry: new SphereGeometry(21, 40, 30), bone: 0, shape: 'round' }],
+  ),
 };
 const box: Scene = {
   id: 'box',
@@ -372,9 +403,11 @@ const box: Scene = {
   yaw: 32,
   pitch: 16,
   bones: () => [{ p: [0, 27, 0], turn: STILL }],
-  build: cover(54, (s) => 122 * s, () => [
-    { geometry: new BoxGeometry(48, 54, 40), bone: 0, shape: 'block' },
-  ]),
+  build: cover(
+    54,
+    (s) => 122 * s,
+    () => [{ geometry: new BoxGeometry(48, 54, 40), bone: 0, shape: 'block' }],
+  ),
 };
 const chair: Scene = {
   id: 'chair',
@@ -387,10 +420,17 @@ const chair: Scene = {
   pitch: 14,
   bones: fixed,
   build: (step, size) => ({
-    ...cover(100, (s) => 150 * s, () =>
-      sceneryParts('chair').flatMap((p) =>
-        splitParts(p.geometry).map((geometry) => ({ geometry, bone: 0, shape: 'block' as const })),
-      ),
+    ...cover(
+      100,
+      (s) => 150 * s,
+      () =>
+        sceneryParts('chair').flatMap((p) =>
+          splitParts(p.geometry).map((geometry) => ({
+            geometry,
+            bone: 0,
+            shape: 'block' as const,
+          })),
+        ),
     )(step * 1.15, size),
   }),
 };
@@ -405,7 +445,11 @@ const bar: Scene = {
   pitch: 6,
   bones: () => [{ p: [0, 96, 0], turn: [0, 0, 90] }],
   build: (step, size) => ({
-    cloth: sheet(78 * size, 112, step, (u, v) => [u * 0.74, 100.5 + 1.6 * Math.sin(u * 0.42), -v + 9]),
+    cloth: sheet(78 * size, 112, step, (u, v) => [
+      u * 0.74,
+      100.5 + 1.6 * Math.sin(u * 0.42),
+      -v + 9,
+    ]),
     pins: [],
     solids: [{ geometry: rod(2.4, 110), bone: 0, shape: 'round' }],
     floor: 0,
@@ -455,7 +499,7 @@ const twist: Scene = {
     /* 一開始捲成一長條，兩頭才抓得住 */
     const cloth = sheet(100, h, step, (u, v) => {
       const a = (v / h) * Math.PI * 1.5;
-      const r = 3.2 + ((v / h) + 0.5) * 3 + (1 - Math.abs(u) / 50) * 4;
+      const r = 3.2 + (v / h + 0.5) * 3 + (1 - Math.abs(u) / 50) * 4;
       return [u, 70 + Math.cos(a) * r, Math.sin(a) * r];
     });
     const spots = twist.bones(0);
@@ -503,13 +547,29 @@ const tied: Scene = {
 };
 
 export const SCENES: readonly Scene[] = [
-  pipe, diaper, zigzag, spiral, halflock, drop, heap,
-  table, ball, box, chair, bar, tied, twist, flag,
+  pipe,
+  diaper,
+  zigzag,
+  spiral,
+  halflock,
+  drop,
+  heap,
+  table,
+  ball,
+  box,
+  chair,
+  bar,
+  tied,
+  twist,
+  flag,
 ];
 export const sceneOf = (id: string): Scene | undefined => SCENES.find((s) => s.id === id);
 
 /** 布會碰到的東西 */
-export function solidsOf(scene: Scene, list: readonly Solid[]): { movers: Mover[]; blocks: Block[] } {
+export function solidsOf(
+  scene: Scene,
+  list: readonly Solid[],
+): { movers: Mover[]; blocks: Block[] } {
   const spots = scene.bones(0);
   const movers: Mover[] = [];
   const blocks: Block[] = [];
@@ -518,7 +578,10 @@ export function solidsOf(scene: Scene, list: readonly Solid[]): { movers: Mover[
     else {
       const b = spots[s.bone]!;
       blocks.push(
-        blockOf(s.geometry, new Matrix4().compose(new Vector3(...b.p), quat(b.turn), new Vector3(1, 1, 1))),
+        blockOf(
+          s.geometry,
+          new Matrix4().compose(new Vector3(...b.p), quat(b.turn), new Vector3(1, 1, 1)),
+        ),
       );
     }
   }

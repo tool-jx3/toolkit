@@ -6,8 +6,8 @@ import { canUseWorker, type WorkerHandle, wrapWorker } from '@/core/worker';
 import { createHost, type Shown } from './host';
 import { type ClothDoc, dressKey, figureOfDoc, jobOf, moveKey, windOf } from './model';
 import type { Sheet } from './play';
-import type { SimApi } from './sim.worker';
 import { getStage, heldBox, phaseBox, playingBox } from './session';
+import type { SimApi } from './sim.worker';
 
 type Api = {
   [K in keyof SimApi]: (...a: Parameters<SimApi[K]>) => Promise<Awaited<ReturnType<SimApi[K]>>>;

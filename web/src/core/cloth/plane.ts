@@ -258,14 +258,7 @@ export function cutFlat(sides: readonly Side[], step: number): Flat {
     const mx = (uv[a * 2]! + uv[b * 2]! + uv[c * 2]!) / 3;
     const my = (uv[a * 2 + 1]! + uv[b * 2 + 1]! + uv[c * 2 + 1]!) / 3;
     const area =
-      cross(
-        uv[a * 2]!,
-        uv[a * 2 + 1]!,
-        uv[b * 2]!,
-        uv[b * 2 + 1]!,
-        uv[c * 2]!,
-        uv[c * 2 + 1]!,
-      ) / 2;
+      cross(uv[a * 2]!, uv[a * 2 + 1]!, uv[b * 2]!, uv[b * 2 + 1]!, uv[c * 2]!, uv[c * 2 + 1]!) / 2;
     if (area < step * step * 0.02 || !inside(mx, my)) continue;
     keep.push(a, b, c);
   }

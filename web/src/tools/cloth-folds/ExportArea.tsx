@@ -70,7 +70,11 @@ function Pictures() {
           <Chips
             aria-label="哪幾種圖"
             size="md"
-            items={CLOTH_KINDS.map((k) => ({ value: k, label: VIEW_LABEL[k], title: VIEW_HINT[k] }))}
+            items={CLOTH_KINDS.map((k) => ({
+              value: k,
+              label: VIEW_LABEL[k],
+              title: VIEW_HINT[k],
+            }))}
             values={v.kinds}
             onPick={(k) => patchView({ kinds: toggle(v.kinds, k as ClothKind, CLOTH_KINDS) })}
           />
@@ -274,7 +278,8 @@ function Model() {
           {
             id: 'glb',
             label: 'GLB',
-            description: '給 Blender、CLIP STUDIO PAINT 這類能讀 3D 的軟體；沒有骨架，姿勢不能再改。',
+            description:
+              '給 Blender、CLIP STUDIO PAINT 這類能讀 3D 的軟體；沒有骨架，姿勢不能再改。',
             sized: false,
           },
         ]}

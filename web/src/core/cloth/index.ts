@@ -2,6 +2,6 @@
 export * from './fabric';
 export * from './plane';
 export * from './sew';
+export * from './smooth';
 export * from './solids';
 export * from './solver';
-export * from './smooth';

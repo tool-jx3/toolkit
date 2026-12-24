@@ -97,7 +97,8 @@ export function blockOf(g: BufferGeometry, m: Matrix4 = new M4()): Block {
   const ix = g.getIndex();
   const n = ix ? ix.count : p.count;
   const pts: Vector3[] = [];
-  for (let i = 0; i < p.count; i++) pts.push(new Vector3().fromBufferAttribute(p, i).applyMatrix4(m));
+  for (let i = 0; i < p.count; i++)
+    pts.push(new Vector3().fromBufferAttribute(p, i).applyMatrix4(m));
   const planes: number[] = [];
   const normal = new Vector3();
   for (let t = 0; t < n; t += 3) {

@@ -194,8 +194,7 @@ export class Play {
     const [a, b] = m === 'walk' ? sides('walk') : m === 'run' ? sides('run') : [];
     const mid = stanceOf(cast('natural')[0] ?? this.figure);
     if (a && b)
-      this.cycle =
-        m === 'walk' ? [stanceOf(a), mid, stanceOf(b), mid] : [stanceOf(a), stanceOf(b)];
+      this.cycle = m === 'walk' ? [stanceOf(a), mid, stanceOf(b), mid] : [stanceOf(a), stanceOf(b)];
     else if (m === 'squat') this.cycle = [this.to, ...cast('squat').map(stanceOf)];
     else if (m === 'jump')
       this.cycle = [this.to, ...cast('squat').map(stanceOf), ...cast('jump').map(stanceOf)];
