@@ -287,15 +287,15 @@ function base<T extends LookBase>(v: Raw, or: T): LookBase {
   const c = rec(v.colors);
   return {
     font: tidyFont(v.font, or.font),
+    lettering: pick(v.lettering, LETTERINGS, or.lettering),
+    bold: num(v.bold, 0, 100, or.bold),
+    wide: num(v.wide, WIDE.min, WIDE.max, or.wide),
     colors: {
       ground: hex(c.ground, or.colors.ground),
       ink: hex(c.ink, or.colors.ink),
       trim: hex(c.trim, or.colors.trim),
     },
     vertical: flag(v.vertical, or.vertical),
-    lettering: pick(v.lettering, LETTERINGS, or.lettering),
-    bold: num(v.bold, 0, 100, or.bold),
-    wide: num(v.wide, WIDE.min, WIDE.max, or.wide),
   };
 }
 

@@ -42,6 +42,8 @@ describe('設定', () => {
     const d = newDoc();
     expect(normalizeDoc(d)).toEqual(d);
     expect(normalizeDoc({})).toEqual(d);
+    /* 連欄位的順序都要一樣：store 用 JSON 比，不一樣就當成改過，第一次造訪會跳過範本畫面 */
+    expect(JSON.stringify(normalizeDoc(d))).toBe(JSON.stringify(d));
     for (const s of SAMPLES) expect(normalizeDoc(s.doc)).toEqual(s.doc);
   });
 
