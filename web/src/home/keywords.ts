@@ -388,6 +388,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '房間 室內 3D 立體 模型 娃娃屋 dollhouse diorama isometric 等角 切面 家具 裝潢 場景 地圖 battlemap 酒館 地牢 教室 書房 ジオラマ ミニチュア 部屋 room',
   'voxel-walker':
     '像素 小人 角色 走路 動畫 sprite 精靈圖 行走圖 走路圖 rpg maker 方塊 voxel 體素 棋子 token 八方向 轉身 ドット絵 歩行グラフィック walk cycle',
+  'planet-system':
+    '恆星系 星系 太陽系 行星 星球 衛星 月亮 月相 太陽 恆星 黑洞 彗星 小行星 星環 軌道 宇宙 太空 天文 天空 星空 世界觀 設定 架空世界 異世界 科幻 行星儀 模擬 3D 立體 惑星 恒星系 天体 宇宙探索 太陽系シミュレーター worldbuilding planet solar system orrery space sci-fi universe sandbox',
   gamebook:
     '選擇 分支 冒險 互動小說 互動故事 結局 多重結局 單人 solo 自己玩 選項 AVG CYOA choose your own adventure gamebook ゲームブック twine ink 문자 게임북 死路 流程圖 段落',
   'any-dice':
