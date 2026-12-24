@@ -20,6 +20,7 @@ import {
 } from '@/ui';
 import { AudioDrop } from '@/ui/AudioFile';
 import { ThumbButton } from '@/ui/ChibiFields';
+import { exportClipMovie } from '@/ui/clipMovie';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { ImageDrop } from '@/ui/ImageDrop';
@@ -30,7 +31,7 @@ import { Segmented } from '@/ui/Segmented';
 import { ThumbChoice } from '@/ui/ThumbChoice';
 import { demoTake, envelope, facePics, type Pic, type Take, talkClip } from './art';
 import { pickMeter, readMeters, shaBase64, type TalkMotion, talkRules } from './core';
-import { buildHtml, exportMovie, htmlFileName, picUrls, playConfig } from './exporting';
+import { buildHtml, htmlFileName, picUrls, playConfig } from './exporting';
 import { guessPic } from './files';
 import {
   assets,
@@ -753,10 +754,10 @@ function MovieExport({
         </>
       }
       onExport={(s, ctx) =>
-        exportMovie(
+        exportClipMovie(
           clip(s.format === 'mp4' ? back : undefined),
           sound ? { pcm: sound.pcm, start: sound.start } : null,
-          { format: s.format, fps: s.fps, name },
+          { format: s.format, fps: s.fps, name, fallback: S.name },
           ctx,
         )
       }
