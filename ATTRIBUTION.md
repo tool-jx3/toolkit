@@ -146,7 +146,8 @@
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
-[創作一問一答メーカー](https://o-ta.work/creative-qa/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[創作一問一答メーカー](https://o-ta.work/creative-qa/) 與
+[コトカタ](https://kotokata.makery.co.jp/modeling) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -461,6 +462,7 @@
 | `memory-reel` | 走馬燈影片 | [走馬灯メーカー](https://somato.hitorikoubou.com/)（未授權；只參考想法） | —（新收錄，沒有舊版） |
 | `chara-qa` | 角色一問一答 | [創作一問一答メーカー](https://o-ta.work/creative-qa/)（未授權；只參考想法，題目自己寫） | —（新收錄，沒有舊版） |
 | `photofit` | 模擬畫像 | （本站原創） | —（新收錄，沒有舊版） |
+| `modeling-terms` | 3D 建模用語圖解 | [コトカタ](https://kotokata.makery.co.jp/modeling)（未授權；只參考「用會動的 3D 示範講解建模用語、附上給 AI 的指令與練習」這個想法和常見用語的範圍，沒有使用它的文字、指令、示範與程式，全部是本站自己寫、自己做的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -924,6 +926,8 @@
 產生的程式在 `web/scripts/site-font/fuxie.py`，授權全文在 `web/src/core/fonts/files/fuxie/`。
 
 `cinemagraph`（局部動態圖，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [shironagasu_ai 的文章](https://x.com/shironagasu_ai/status/2105793357452829056)——用遮罩決定哪裡會動、其他地方留原本的像素、電視的四個角貼上影片、雨分成遠近幾層、每一種動作在一圈裡都跑整數次。文章用 AI 生圖與影片軟體合成，本站的是在瀏覽器裡即時畫的，動作的算法都是自己寫的；沒有使用文章的圖、影片與文字，四張範例圖用程式畫。
+
+`modeling-terms`（3D 建模用語圖解，2026-12-24，使用者只貼了一則介紹它的貼文，解讀成想在站內有一樣的功能）參考 [コトカタ](https://kotokata.makery.co.jp/modeling) 的想法：建模用語配上會動的 3D 示範、給 AI 的指令、說得太含糊的後果與練習題。原站沒有開放授權，所以說明、指令、範例、測驗題目全部自己寫，100 個示範的模型與動作都是用算式做的（`web/src/tools/modeling-terms/`），沒有翻譯或複製原站的任何文字、圖與程式。建模用語本身（倒角、布林、法線…）是各軟體通用的名稱。
 
 ## 本 repo 的授權
 
