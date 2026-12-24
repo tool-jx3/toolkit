@@ -9,11 +9,14 @@
  * IndexedDB 的值用 JSON 表示；JSON 放不下的（Blob、ArrayBuffer、Date、Map…）寫成 `{ $t: 種類, … }`，
  * 二進位的寫成在後面那一段裡的位置。
  */
-import { hasIndexedDb, idbEntries, idbStore, idbWriteNow } from './idb';
+import { SHARED_ID } from '../mine/shelf';
+import { hasIndexedDb, idbEntries, idbKeys, idbStore, idbWriteNow } from './idb';
 import { liveValues } from './live';
 
 const PREFIX = 'trpg-toolkit:';
 const DB_PREFIX = 'trpg-toolkit:tool:';
+/** 自己上傳的字型（`@/core/fonts`）：所有工具共用，和「我的圖」一起算 */
+const FONTS_DB = 'fonts';
 const MAGIC = 'TKBACKUP1\n';
 export const BACKUP_EXT = 'trpgbackup';
 /** 備份檔的檔名（不含副檔名），例：`trpg-toolkit_coc-sheet_20261223` */
@@ -79,8 +82,9 @@ export function toolOfKey(key: string, toolIds: readonly string[]): string | nul
   return toolIds.includes(id) ? id : null;
 }
 
-/** IndexedDB 資料庫屬於哪個工具（`trpg-toolkit:tool:<id>`、`trpg-toolkit:tool:<id>:<名稱>`） */
+/** IndexedDB 資料庫屬於哪個工具（`trpg-toolkit:tool:<id>`、`trpg-toolkit:tool:<id>:<名稱>`；上傳的字型算共用的） */
 export function toolOfDb(name: string, toolIds: readonly string[]): string | null {
+  if (name === PREFIX + FONTS_DB) return toolIds.includes(SHARED_ID) ? SHARED_ID : null;
   if (!name.startsWith(DB_PREFIX)) return null;
   const id = name.slice(DB_PREFIX.length).split(':', 1)[0] ?? '';
   return toolIds.includes(id) ? id : null;
@@ -148,7 +152,7 @@ export async function listSaved(toolIds: readonly string[]): Promise<SavedTool[]
   }
   for (const db of await toolDbs(toolIds)) {
     const id = toolOfDb(PREFIX + db, toolIds);
-    if (id && (await idbEntries(idbStore(db)).catch(() => [])).length) of(id).dbs.push(db);
+    if (id && (await idbKeys(idbStore(db)).catch(() => [])).length) of(id).dbs.push(db);
   }
   return [...out.values()].sort((a, b) => b.chars - a.chars || a.id.localeCompare(b.id));
 }
@@ -433,8 +437,9 @@ async function restoreAll(tools: readonly ReadyTool[]): Promise<void> {
   try {
     writeLocal(next);
     for (const t of tools) {
+      /* 2026-12-24 以前的備份檔沒有上傳的字型：備份裡沒有時留著現在的 */
       for (const name of await toolDbs([t.id]))
-        if (!t.dbs.some((d) => d.name === name)) await swap(t.id, name, []);
+        if (name !== FONTS_DB && !t.dbs.some((d) => d.name === name)) await swap(t.id, name, []);
       for (const d of t.dbs) await swap(t.id, d.name, d.entries);
     }
   } catch (error) {

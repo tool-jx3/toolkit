@@ -6,7 +6,7 @@
  */
 import type { UseStore } from 'idb-keyval';
 import { createAssetStore } from '@/core/assets';
-import { hasIndexedDb, idbEntries, idbGet, idbWriteNow, toolDb } from '@/core/storage';
+import { hasIndexedDb, idbGet, idbValuesOf, idbWriteNow, toolDb } from '@/core/storage';
 import { normalizeScenario, type Scenario, TOOL_ID } from './model';
 import { kids, totalChars, walk } from './text';
 
@@ -57,11 +57,9 @@ export function imagesOf(s: Pick<Scenario, 'work' | 'docs'>): string[] {
 
 export async function listAll(): Promise<Meta[]> {
   if (!hasIndexedDb()) return [];
-  const all = await idbEntries<Meta>(store());
-  return all
-    .filter(([k]) => String(k).startsWith('meta:'))
-    .map(([, m]) => m)
-    .sort((a, b) => b.updated - a.updated);
+  /* 只讀清單：全文與過去的版本在同一個資料庫，劇本多時很大 */
+  const all = await idbValuesOf<Meta>('meta:', store());
+  return all.sort((a, b) => b.updated - a.updated);
 }
 
 export async function readScenario(id: string): Promise<Scenario | null> {

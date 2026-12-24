@@ -451,4 +451,5 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | memory-reel | 新工具「走馬燈影片」（同上）；G8，五種放映方式、舊底片、彈幕、配樂，存有聲音的 MP4；影片匯出從 talk-sprite 搬成共用的 `ui/clipMovie` | ✅ |
 | chara-qa | 新工具「角色一問一答」（同上）；G7，12 套題組、10 種樣子、分頁、只帶題目的分享連結 | ✅ |
 | photofit | 新工具「模擬畫像」（同上）；G12，五種畫法、三個目擊者各自記得的臉與證詞、畫像單；本站原創 | ✅ |
+| 共用層、family-tree、combat-tracker、5e-calc、scenario-desk | 程式檢查的 8 個較小問題（使用者 2026-12-24「修」）：備份包含上傳的字型、復原後馬上再改算新的一步、「我的圖」出錯後照樣收、字型恢復連線後再載、開關的名稱、檔名用使用者的時區、劇本清單不讀全文、刪掉沒用到的檔案；`tests/unit/{font-retry,local-date,my-pics-queue}` | ✅ |
 | pixel-icon、共用層（core/pixelicon；core/pixel 從 cursor-maker 搬出來）、素材庫 | 新工具「像素圖示」（使用者 2026-12-24 只貼了介紹 Sugar Pixel 的 X 貼文，解讀成要站內有一樣的功能）；G7，390 個自己畫的 28 × 28 圖示，換色、改格子、給 AI 的提示詞、排成一張、整組打包；素材庫多一類「像素圖示」 | ✅ |
