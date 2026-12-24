@@ -46,6 +46,25 @@ describe('createToolStore', () => {
     expect(s.getState().data).toEqual({ list: [], n: 9 });
   });
 
+  it('復原、重做之後馬上再改：算新的一步，復原得回來', () => {
+    const s = createToolStore('t-undo-edit', { v: 0 });
+    const t = () => s.temporal.getState();
+    s.getState().patch({ v: 1 });
+    vi.advanceTimersByTime(100);
+    t().undo();
+    vi.advanceTimersByTime(100);
+    s.getState().patch({ v: 2 });
+    expect(t().futureStates).toHaveLength(0);
+    t().undo();
+    expect(s.getState().data.v).toBe(0);
+    t().redo();
+    expect(s.getState().data.v).toBe(2);
+    vi.advanceTimersByTime(100);
+    s.getState().patch({ v: 3 });
+    t().undo();
+    expect(s.getState().data.v).toBe(2);
+  });
+
   it('復原／重做；連續快速變更合併成一步', () => {
     const s = createToolStore('t2', { v: 0 });
     s.getState().patch({ v: 1 });

@@ -110,7 +110,7 @@
 | 編號 | 來源 | 功能 | 行為描述 | 預設值／範圍 | 驗證方式 |
 |---|---|---|---|---|---|
 | F65 | 原作 | 複製文字 | 「複製文字」：Discord 的 Markdown（原作是「**Initiative**」＋「- 15: 名字」）——「**先攻順序**（第 N 輪）」＋每位一行「- 先攻：名字」（倒下、死亡加註，目前的人後面加「◀」，沒有先攻值寫「—」）；隱藏的參戰者不列。通知「已複製先攻順序」。 | — | 自動 |
-| F66 | 原作 | 匯出 JSON | 「匯出原作格式的 JSON」：原作的格式（`combatants` 的 id、name、initiative、maxHp、currentHp、ac、originalMonsterName、monsterSource 與 `currentTurnIndex`、`exportDate`），檔名 `combat_YYYY-MM-DDTHH-MM-SS.json`（UTC，照原作）；原作讀得進去。本站完整的內容用專案檔（F06）。 | — | 自動 |
+| F66 | 原作 | 匯出 JSON | 「匯出原作格式的 JSON」：原作的格式（`combatants` 的 id、name、initiative、maxHp、currentHp、ac、originalMonsterName、monsterSource 與 `currentTurnIndex`、`exportDate`），檔名 `combat_YYYY-MM-DDTHH-MM-SS.json`（使用者的時區；原作用 UTC）；原作讀得進去。本站完整的內容用專案檔（F06）。 | — | 自動 |
 | F67 | 原作 | 匯入 JSON | 「讀入原作的 JSON」：檢查照原作（要有 combatants 陣列，每一位都要有名字、數字的 initiative、id），**加在現有清單的後面**、重新排序（原作的做法）；讀進來的當成敵方。看不懂時通知原因。 | — | 自動 |
 | F68 | 本站 | 玩家視圖 | 「玩家視圖」另開一個視窗（同一頁加 `#player`，再按一次換到同一個視窗）：第 N 輪、目前輪到誰、每位的先攻、名字、陣營（色條＋標籤）、倒下等標記、HP（依 F63：數字「24／24＋臨時 3」或概略「無傷／輕傷／重傷／倒下」）、狀態（剩幾輪）；目前的人強調。**隱藏的參戰者、GM 的備註、AC、先攻加值不送到這個視窗**。GM 這邊一改就跟著更新（BroadcastChannel，`@/core/mirror`）；GM 的分頁關掉時顯示「已經關閉」並停在最後的狀態；GM 還沒打開時顯示等待。字的大小（標準／大／特大，記在這個瀏覽器）、全螢幕、深淺色。 | 大 | 自動 |
 | F69 | 本站 | 關於規則內容 | 對話框：用到的規則來自 SRD 5.2.1（連結、CC BY 4.0）、**署名照原文（英文）**、本站翻譯與修改的說明、規則摘要（先攻、臨時 HP、0 HP、死亡豁免、專注）、程式參考原作（CC0）。 | — | 自動 |

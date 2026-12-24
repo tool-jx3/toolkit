@@ -224,6 +224,7 @@ const CASES: Case[] = [
   { id: 'stream-goods', label: '頻道的名字', canvas: 'goods-canvas', view: '時間表' },
   { id: 'full-figure', label: '名字', canvas: 'figure-canvas' },
   { id: 'hero-mini', label: '名字' },
+  { id: 'cloth-folds', tab: '匯出', label: '檔名' },
   {
     id: 'talk-sprite',
     tab: '畫面',
