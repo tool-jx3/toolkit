@@ -1,4 +1,4 @@
-/** 小人的身體：姿勢、手腳、手掌。腳底 y＝300、腰 y＝-64、肩膀 y＝-128；武器拿在畫面左邊的手 */
+/** 小人的身體：姿勢、手腳、手掌。腳底 y＝205、腰 y＝-64、肩膀 y＝-128；武器拿在畫面左邊的手 */
 import type { Shape } from '../index';
 import { circle, type Pt, path } from '../kit';
 import {
@@ -39,80 +39,80 @@ export const POSES = {
   cheer: {
     hold: {
       pts: [
-        [-33, -124],
-        [-86, -104],
-        [-124, -164],
+        [-30, -122],
+        [-80, -98],
+        [-116, -150],
       ],
-      turn: 160,
+      turn: 154,
     },
     free: {
       pts: [
-        [33, -124],
-        [72, -94],
-        [108, -66],
+        [30, -122],
+        [66, -98],
+        [96, -80],
       ],
-      turn: -74,
+      turn: -66,
       hand: 'open',
     },
     legs: [
       {
         pts: [
-          [15, -20],
-          [37, 112],
-          [80, 184],
+          [14, -20],
+          [33, 66],
+          [62, 116],
         ],
-        turn: -22,
+        turn: -40,
         side: 1,
       },
       {
         pts: [
-          [-13, -20],
-          [-20, 132],
-          [-12, 262],
+          [-11, -20],
+          [-17, 70],
+          [-8, 163],
         ],
-        turn: 4,
+        turn: 3,
         side: -1,
       },
     ],
     tilt: 5,
     sway: 9,
   },
-  /** 站開、一手叉腰 */
+  /** 一腳站直、一腳往外放鬆，一手叉腰 */
   stand: {
     hold: {
       pts: [
-        [-33, -124],
-        [-86, -102],
-        [-124, -164],
+        [-30, -122],
+        [-80, -98],
+        [-116, -150],
       ],
-      turn: 160,
+      turn: 154,
     },
     free: {
       pts: [
-        [33, -124],
-        [84, -92],
-        [36, -58],
+        [30, -122],
+        [74, -92],
+        [38, -58],
       ],
-      turn: 70,
+      turn: 66,
       hand: 'hip',
     },
     legs: [
       {
         pts: [
-          [15, -20],
-          [38, 130],
-          [54, 262],
+          [14, -20],
+          [29, 68],
+          [37, 162],
         ],
         turn: -14,
         side: 1,
       },
       {
         pts: [
-          [-15, -20],
-          [-34, 130],
-          [-52, 262],
+          [-13, -20],
+          [-19, 72],
+          [-18, 163],
         ],
-        turn: 14,
+        turn: 8,
         side: -1,
       },
     ],
@@ -123,16 +123,16 @@ export const POSES = {
   float: {
     hold: {
       pts: [
-        [-33, -124],
-        [-86, -104],
-        [-124, -164],
+        [-30, -122],
+        [-80, -98],
+        [-116, -150],
       ],
-      turn: 160,
+      turn: 154,
     },
     free: {
       pts: [
-        [33, -124],
-        [66, -80],
+        [30, -122],
+        [60, -82],
         [14, -96],
       ],
       turn: 100,
@@ -141,18 +141,18 @@ export const POSES = {
     legs: [
       {
         pts: [
-          [15, -20],
-          [40, 112],
-          [22, 214],
+          [14, -20],
+          [34, 58],
+          [22, 124],
         ],
-        turn: 12,
+        turn: 16,
         side: 1,
       },
       {
         pts: [
-          [-11, -20],
-          [-6, 130],
-          [-22, 256],
+          [-10, -20],
+          [-9, 68],
+          [-21, 154],
         ],
         turn: 14,
         side: -1,
@@ -164,8 +164,13 @@ export const POSES = {
 } as const satisfies Record<string, Pose>;
 export type PoseId = keyof typeof POSES;
 
-const ARM = widths([10.4, 9.6, 8.4, 8.4, 7.2, 6]);
-const LEG = widths([20.5, 18, 14.6, 12.6, 13.6, 11.6, 8, 7.2]);
+/** 腳底的位置；`heroine` 再把整個人放大到腳底 y＝300 */
+export const SOLE = 205;
+/** 手掌比 `palm` 畫的大幾倍 */
+export const HAND = 1.28;
+/* 圓圓的手腳：大腿、小腿有弧度，手腕、腳踝收一點 */
+const ARM = widths([12, 11.4, 10.4, 10.4, 9.4, 7.8]);
+const LEG = widths([24.5, 23, 18.6, 15.8, 18, 17, 12.8, 11.4]);
 /** 手腳的一段（from～to），比皮膚粗 more */
 export function part(
   l: LimbPose,
@@ -242,4 +247,5 @@ export const handAt = (
   kind: Parameters<typeof palm>[0],
   t: Tone,
   mirror = false,
-): Shape => group(palm(kind, t), { x: l.pts[2][0], y: l.pts[2][1], rotate: l.turn, mirror });
+): Shape =>
+  group(palm(kind, t), { x: l.pts[2][0], y: l.pts[2][1], rotate: l.turn, scale: HAND, mirror });

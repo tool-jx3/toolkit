@@ -84,7 +84,7 @@ export function actor(
       w,
       h,
       mid: -b.left / (b.right - b.left),
-      top: (b.bottom - b.top - 602) / (b.bottom - b.top),
+      top: (b.bottom - b.top - 655) / (b.bottom - b.top),
       paint: (c) => drawPicture(c, p, k),
     };
   }

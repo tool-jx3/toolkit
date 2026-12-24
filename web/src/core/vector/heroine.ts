@@ -5,7 +5,7 @@
  * 零件在 heroine/：頭（head）、身體與姿勢（body）、服裝（dress）、武器（weapon）、共用的畫法（kit）。
  */
 import type { CharmId } from './charms';
-import { FLESH, limbCel, POSES, type PoseId, palm } from './heroine/body';
+import { FLESH, HAND, limbCel, POSES, type PoseId, palm, SOLE } from './heroine/body';
 import { DRESSES, type DressId, dressShapes, fabric } from './heroine/dress';
 import {
   HAIRS,
@@ -98,6 +98,8 @@ const ACT: Record<WeaponId, readonly [PoseId, Mood]> = {
 
 /** 頭（和頭髮）比 headShapes 畫的大幾倍 */
 const HEAD_SCALE = 1.48;
+/** 整個人放大幾倍（腳底 y＝300 不變） */
+const SCALE = 1.15;
 
 export function heroine(l: HeroineLook): Shape[] {
   const [poseId, mood] = ACT[l.weapon];
@@ -107,7 +109,7 @@ export function heroine(l: HeroineLook): Shape[] {
   const dress = dressShapes(!l.dress || l.dress === 'auto' ? DRESS_OF[l.hair] : l.dress, f, pose);
   /* 頭從下巴放大（約三頭身），繞著脖子歪 */
   const tilted = (items: readonly Shape[]): Shape =>
-    group([group(items, { y: 146 + 157 * (HEAD_SCALE - 1) + 5, scale: HEAD_SCALE })], {
+    group([group(items, { y: 146 + 157 * (HEAD_SCALE - 1) + 11, scale: HEAD_SCALE })], {
       y: -146,
       rotate: pose.tilt,
     });
@@ -115,7 +117,7 @@ export function heroine(l: HeroineLook): Shape[] {
   const [hx, hy] = pose.hold.pts[2];
   const free = dress.arm(pose.free, 1, pose.free.hand);
   const held = l.weapon !== 'book' && l.weapon !== 'none';
-  return [
+  const body: Shape[] = [
     ...dress.back,
     tilted([...head.tails, ...head.nape]),
     ...dress.leg(far, far.side),
@@ -147,11 +149,21 @@ export function heroine(l: HeroineLook): Shape[] {
       x: hx - 3,
       y: hy - (held ? 9 : 14),
       rotate: held && l.weapon !== 'bow' ? -9 : 0,
+      scale: 0.94,
     }),
     ...(held
-      ? [group(palm('grip', dress.hand), { x: hx, y: hy, rotate: pose.hold.turn, mirror: true })]
+      ? [
+          group(palm('grip', dress.hand), {
+            x: hx,
+            y: hy,
+            rotate: pose.hold.turn,
+            scale: HAND,
+            mirror: true,
+          }),
+        ]
       : []),
   ];
+  return [group(body, { scale: SCALE, y: 300 - SOLE * SCALE })];
 }
 /** 小人的範圍（含武器；給排版用） */
-export const HEROINE_BOX = { left: -282, right: 222, top: -436, bottom: 302 } as const;
+export const HEROINE_BOX = { left: -304, right: 252, top: -408, bottom: 304 } as const;

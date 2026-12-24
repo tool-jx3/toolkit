@@ -58,10 +58,10 @@ export interface DressShapes {
 }
 
 const TORSO =
-  'M-35 -133C-20 -141 20 -141 35 -133C37 -120 34 -108 31 -98C28 -86 23 -76 23 -64C24 -52 32 -42 35 -30H-35C-32 -42 -24 -52 -23 -64C-23 -76 -28 -86 -31 -98C-34 -108 -37 -120 -35 -133Z';
+  'M-32 -133C-19 -141 19 -141 32 -133C35 -121 33 -109 31 -98C29 -86 26.5 -76 26.5 -64C27.5 -52 33 -42 36 -30H-36C-33 -42 -27.5 -52 -26.5 -64C-26.5 -76 -29 -86 -31 -98C-33 -109 -35 -121 -32 -133Z';
 /** 只到腰的上身（下面接裙子） */
 const BODICE =
-  'M-35 -133C-20 -141 20 -141 35 -133C37 -120 34 -108 31 -98C28 -86 23 -76 23.5 -60Q0 -52 -23.5 -60C-23 -76 -28 -86 -31 -98C-34 -108 -37 -120 -35 -133Z';
+  'M-32 -133C-19 -141 19 -141 32 -133C35 -121 33 -109 31 -98C29 -86 26.5 -76 26.5 -60Q0 -52 -26.5 -60C-26.5 -76 -29 -86 -31 -98C-33 -109 -35 -121 -32 -133Z';
 const sideShade = (t: Tone): Shape =>
   path('M14 -150C22 -110 10 -80 12 -20H60V-150ZM-60 -150H-32C-28 -110 -20 -80 -26 -20H-60Z', {
     fill: t.shade,
@@ -129,7 +129,7 @@ const badge = (f: Fabric, x: number, y: number, size: number): Shape[] => [
 ];
 const belt = (t: Tone, y = -64, h = 9): Shape[] =>
   cel(
-    `M-24.5 ${y - h / 2}Q0 ${y - h / 2 + 5} 24.5 ${y - h / 2}L25.5 ${y + h / 2}Q0 ${y + h / 2 + 6} -25.5 ${y + h / 2}Z`,
+    `M-27.5 ${y - h / 2}Q0 ${y - h / 2 + 5} 27.5 ${y - h / 2}L28.5 ${y + h / 2}Q0 ${y + h / 2 + 6} -28.5 ${y + h / 2}Z`,
     t,
     [path(`M4 ${y - 20}H40V${y + 20}H4Z`, { fill: t.shade, opacity: 0.6 })],
     1.9,
@@ -137,24 +137,29 @@ const belt = (t: Tone, y = -64, h = 9): Shape[] =>
 
 /* ---------- 腿 ---------- */
 
-/** 鞋子：腳踝在 (0, 0)；畫的是右腳（腳尖略往外） */
+/** 鞋子：腳踝在 (0, 0)、鞋底 y＝42；圓頭、有厚底。畫的是右腳（腳尖略往外） */
 function shoe(t: Tone, trim: Tone, strap: boolean): Shape[] {
   return [
-    cell('M-8 12L-1 14L-2 34L-7 34Z', { ...t, base: t.shade }),
     ...cel(
-      'M-8.5 -2C-4 1 5 1 8.5 -2C9 8 12 15 17 23C21 30 17 36 8 36C2 36 -2 30 -5 24C-8 18 -9 8 -8.5 -2Z',
+      'M-12.5 0C-6 3 6 3 12.5 0C13 6 17 11 23 17C31 25 30 38 18 38H-7C-16 38 -16 28 -13.5 19C-12 12 -13 5 -12.5 0Z',
       t,
       [
-        path('M-10 -4H-2C-4 10 2 24 8 38H-14Z', { fill: t.shade, opacity: 0.8 }),
-        path('M5 6C7 14 11 20 15 26C12 26 6 18 5 6Z', { fill: t.light, opacity: 0.8 }),
+        path('M-16 -6H-4C-7 12 -6 26 2 42H-20Z', { fill: t.shade, opacity: 0.8 }),
+        path('M11 13C17 15 23 21 24 27C18 27 12 21 11 13Z', { fill: t.light, opacity: 0.85 }),
       ],
       2,
     ),
-    stroke('M-1 33C5 37 13 37 18 32', trim.base, 2.4),
+    cell(
+      'M-14.5 33C-6 36 16 36 27.5 32C28.5 39 24 42.5 17 42.5H-7C-13 42.5 -15.5 39 -14.5 33Z',
+      trim,
+      trim.base,
+      2,
+    ),
     ...(strap
       ? [
-          stroke('M-7 5C-2 9 5 9 9.5 5', trim.base, 3),
-          circle(1.6, 8, 2.6, { fill: trim.light, stroke: trim.ink, width: 1 }),
+          stroke('M-12.5 11C-5 16 8 16 17 10', trim.ink, 6),
+          stroke('M-12.5 11C-5 16 8 16 17 10', trim.base, 3.8),
+          circle(3, 14.4, 3.4, { fill: trim.light, stroke: trim.ink, width: 1.2 }),
         ]
       : []),
   ];
@@ -270,11 +275,11 @@ function bigBow(t: Tone, sway: number, scale = 1.4): Shape[] {
   return [
     ...streamer(
       [
-        [-10, -52],
-        [-46, 6],
-        [-66, 70],
-        [-104 + s, 122],
-        [-112 + s, 172],
+        [-10, -55],
+        [-46, -11],
+        [-66, 38],
+        [-104 + s, 77],
+        [-112 + s, 115],
       ],
       9,
       17,
@@ -283,11 +288,11 @@ function bigBow(t: Tone, sway: number, scale = 1.4): Shape[] {
     ),
     ...streamer(
       [
-        [10, -52],
-        [54, 4],
-        [84, 58],
-        [126 + s, 96],
-        [146 + s * 1.4, 144],
+        [10, -55],
+        [54, -12],
+        [84, 29],
+        [126 + s, 58],
+        [146 + s * 1.4, 94],
       ],
       9,
       17,
@@ -296,10 +301,10 @@ function bigBow(t: Tone, sway: number, scale = 1.4): Shape[] {
     ),
     ...streamer(
       [
-        [6, -52],
-        [40, 20],
-        [60, 90],
-        [94 + s, 146],
+        [6, -55],
+        [40, 0],
+        [60, 53],
+        [94 + s, 96],
       ],
       8,
       14,
@@ -317,7 +322,7 @@ const BELOW_CAPE = 'M-60 -112H30L48 -88L90 -90V0H-60Z';
 export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
   const { main, sub, white, gold, deep } = f;
   const s = pose.sway;
-  const waist = [0, -64, 23] as const;
+  const waist = [0, -64, 26] as const;
   const skinLeg = (l: LimbPose): Shape[] => limbCel(l, 'leg', FLESH);
   const skinArm = (l: LimbPose): Shape[] => limbCel(l, 'arm', FLESH);
   /* 手套的手比皮膚後畫 */
@@ -431,10 +436,10 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
       const flap = (side: 1 | -1): Shape[] => {
         const o = side > 0 ? s * 1.6 : s * 0.5;
         const m = side;
-        const d = `M${m * 6} -60C${m * 30} -40 ${m * 62 + o * 0.92} 22 ${m * 70 + o} 60C${m * 76 + o} 90 ${m * 74 + o * 1.3} 116 ${m * 66 + o * 1.5} 142C${m * 92 + o * 1.5} 136 ${m * 116 + o * 1.4} 118 ${m * 128 + o * 1.3} 92C${m * 116 + o} 40 ${m * 72 + o * 0.5} -20 ${m * 24} -66Z`;
+        const d = `M${m * 6} -61C${m * 30} -45.8 ${m * 62 + o * 0.92} 1.4 ${m * 70 + o} 30.2C${m * 76 + o} 53 ${m * 74 + o * 1.3} 72.8 ${m * 66 + o * 1.5} 92.6C${m * 92 + o * 1.5} 88 ${m * 116 + o * 1.4} 74.3 ${m * 128 + o * 1.3} 54.6C${m * 116 + o} 15 ${m * 72 + o * 0.5} -30.6 ${m * 24} -66Z`;
         return cel(d, main, [
           path(
-            `M${m * 24} -66C${m * 60} -10 ${m * 86 + o} 50 ${m * 92 + o * 1.4} 140L${m * 150 + o} 130V-70Z`,
+            `M${m * 24} -66C${m * 60} -23 ${m * 86 + o} 22.6 ${m * 92 + o * 1.4} 91L${m * 150 + o} 83.4V-70Z`,
             { fill: main.shade, opacity: 0.75 },
           ),
           stroke(d, gold.ink, 11),
@@ -446,14 +451,17 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
         over: BELOW_COLLAR,
         back: [
           ...cel(
-            `M-30 -128C-60 -60 -76 40 ${-92 + s} 150C${-72 + s} 174 ${-54 + s} 142 ${-34 + s} 158C${-14 + s} 176 ${10 + s} 146 ${34 + s} 160C${60 + s} 174 ${88 + s * 2} 152 ${116 + s * 2} 140C92 40 66 -60 30 -128Z`,
+            `M-30 -128C-60 -61 -76 15 ${-92 + s} 98.6C${-72 + s} 116.9 ${-54 + s} 92.6 ${-34 + s} 104.7C${-14 + s} 118.4 ${10 + s} 95.6 ${34 + s} 106.2C${60 + s} 116.9 ${88 + s * 2} 100.2 ${116 + s * 2} 91C92 15 66 -61 30 -128Z`,
             { ...sub, base: mix(sub.shade, main.base, 0.42) },
             [
-              path(`M-20 -128C-34 -20 -40 80 -34 180M20 -128C40 -20 60 80 ${66 + s} 180`, {
-                stroke: sub.ink,
-                width: 2,
-                opacity: 0.4,
-              }),
+              path(
+                `M-20 -128C-34 -30.6 -40 45.4 -34 121.4M20 -128C40 -30.6 60 45.4 ${66 + s} 121.4`,
+                {
+                  stroke: sub.ink,
+                  width: 2,
+                  opacity: 0.4,
+                },
+              ),
             ],
           ),
         ],
@@ -552,10 +560,10 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
         back: [
           ...streamer(
             [
-              [-16, -60],
-              [-52, -10],
-              [-62, 44],
-              [-92 + s, 88],
+              [-16, -61],
+              [-52, -23],
+              [-62, 18],
+              [-92 + s, 52],
             ],
             7,
             13,
@@ -564,10 +572,10 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
           ),
           ...streamer(
             [
-              [16, -60],
-              [60, -14],
-              [86, 30],
-              [122 + s, 60],
+              [16, -61],
+              [60, -26],
+              [86, 7],
+              [122 + s, 30],
             ],
             7,
             13,
@@ -600,7 +608,7 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
           ];
         },
         skirt: [
-          ...tier({ waist, hem: [s * 0.8, 32, 86, 15], folds: 11, wave: 4.5, puff: 0.35 }, main, {
+          ...tier({ waist, hem: [s * 0.8, 24, 88, 15], folds: 11, wave: 4.5, puff: 0.35 }, main, {
             trims: [
               [0.09, white.base, 4],
               [0.2, white.base, 2.2],
@@ -617,9 +625,9 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
             }),
             stroke('M-9 -120H9', main.base, 3),
           ]),
-          ...cel('M-24 -68Q0 -58 24 -68L25 -55Q0 -44 -25 -55Z', main, [
+          ...cel('M-27 -68Q0 -58 27 -68L28 -55Q0 -44 -28 -55Z', main, [
             path('M4 -80H40V-30H4Z', { fill: main.shade, opacity: 0.7 }),
-            stroke('M-25 -57Q0 -46 25 -57', gold.base, 2.6),
+            stroke('M-28 -57Q0 -46 28 -57', gold.base, 2.6),
           ]),
         ],
         arm: (l, side, hand) => [
@@ -664,23 +672,23 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
           ];
         },
         skirt: [
-          ...tier({ waist, hem: [s, 78, 106, 20], folds: 9, wave: 7, puff: 0.55 }, deep, {
+          ...tier({ waist, hem: [s, 58, 108, 19], folds: 9, wave: 7, puff: 0.55 }, deep, {
             lace: [white, 28, 8],
           }),
-          ...tier({ waist, hem: [s * 0.8, 44, 98, 18], folds: 8, wave: 7, puff: 0.6 }, sub, {
+          ...tier({ waist, hem: [s * 0.8, 29, 100, 18], folds: 8, wave: 7, puff: 0.6 }, sub, {
             lace: [white, 26, 6],
             trims: [[0.12, main.base, 3]],
           }),
-          ...tier({ waist, hem: [s * 0.5, 4, 84, 16], folds: 7, wave: 8, puff: 0.7 }, main, {
+          ...tier({ waist, hem: [s * 0.5, -4, 86, 16], folds: 7, wave: 8, puff: 0.7 }, main, {
             lace: [white, 22, 6],
             trims: [[0.12, gold.base, 2.6]],
           }),
-          ...both([group(ribbon(sub, gold), { x: 52, y: 6, scale: 0.36, rotate: 16 })]),
+          ...both([group(ribbon(sub, gold), { x: 53, y: -2, scale: 0.36, rotate: 16 })]),
         ],
         torso: [
           ...cel(BODICE, sub, [sideShade(sub)]),
           ...cel(
-            'M-31 -100C-20 -110 -8 -108 0 -98C8 -108 20 -110 31 -100C28 -86 23 -76 23.5 -58Q0 -48 -23.5 -58C-23 -76 -28 -86 -31 -100Z',
+            'M-31 -100C-20 -110 -8 -108 0 -98C8 -108 20 -110 31 -100C29 -86 26.5 -76 26.5 -58Q0 -48 -26.5 -58C-26.5 -76 -29 -86 -31 -100Z',
             deep,
             [
               path('M8 -120C16 -96 8 -70 12 -30H60V-120Z', { fill: deep.shade, opacity: 0.8 }),
@@ -772,10 +780,10 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
         back: [
           ...streamer(
             [
-              [-14, -60],
-              [-50, 20],
-              [-74, 90],
-              [-112 + s, 150],
+              [-14, -61],
+              [-50, 0],
+              [-74, 53],
+              [-112 + s, 99],
             ],
             8,
             15,
@@ -784,10 +792,10 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
           ),
           ...streamer(
             [
-              [14, -60],
-              [64, 10],
-              [96, 70],
-              [140 + s, 118],
+              [14, -61],
+              [64, -8],
+              [96, 38],
+              [140 + s, 74],
             ],
             8,
             15,
@@ -802,7 +810,7 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
           shoeAt(l, side, shoe(deep, gold, true)),
         ],
         skirt: [
-          ...tier({ waist, hem: [s, 84, 98, 18], folds: 8, wave: 7, puff: 0.3 }, main, {
+          ...tier({ waist, hem: [s, 62, 100, 18], folds: 8, wave: 7, puff: 0.3 }, main, {
             lace: [white, 24, 7],
             trims: [
               [0.07, gold.base, 4],
@@ -814,12 +822,12 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
                 { fill: white.base, stroke: gold.base, width: 4 },
               ),
               ...[
-                [-56, 48, 19],
-                [56, 48, 19],
+                [-56, 32, 19],
+                [56, 32, 19],
               ].map(([x, y, k]) => charm(f.charm, x! + s, y!, k!, { fill: sub.base })),
             ],
           }),
-          ...badge(f, s * 0.6, 34, 24),
+          ...badge(f, s * 0.6, 20, 24),
         ],
         torso: [
           ...cel(BODICE, main, [
