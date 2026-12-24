@@ -165,10 +165,12 @@ test('匯出：分頁 PDF、整張 PDF、SVG、正面背面', async ({ page }) =
   expect(svg).toMatch(/^<svg [^>]*width="[\d.]+mm"/);
   expect(svg).toContain('<title>前片</title>');
 
+  /* 重開一次：頁面上才不會有兩張結果卡 */
+  await page.reload();
+  await sewn(page);
+  await tab(page, '匯出');
   await page.getByRole('button', { name: '圖片', exact: true }).click();
-  const png = await save(page, '匯出 正面背面 PNG').catch(() => null);
-  const link = page.getByTestId('export-result').getByRole('link', { name: '下載' }).last();
-  const bytes = png?.bytes ?? (await bytesOf(await download(page, () => link.click())));
+  const { bytes } = await save(page, '匯出 正面背面 PNG');
   const chunks = parseChunks(bytes);
   const head = readIhdr(chunks);
   expect([head.width, head.height]).toEqual([1800, 1200]);
