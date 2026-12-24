@@ -141,10 +141,11 @@
 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 與
 [CHARAT](https://charat.me/) 與
 [Hero Forge](https://www.heroforge.com/) 與
+[ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
-[創作一問一答メーカー](https://o-ta.work/creative-qa/) 等人製作的網頁小工具與開源專案為靈感來源的 286 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[創作一問一答メーカー](https://o-ta.work/creative-qa/) 等人製作的網頁小工具與開源專案為靈感來源的 288 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -279,6 +280,7 @@
 | [Roll20 角色卡匯入](https://tool-jx3.github.io/toolkit/tools/roll20-import/) | 貼上試算表或 CCFOLIA 的角色，轉成貼到 Roll20 就填好的內容（CoC 7 版的英文與繁體中文角色卡，1920 年代與現代）：能力值、技能、武器、背景都對到角色卡的格子，放不下的會提醒。繁中角色卡用內建的 JSON 匯入，免費帳號就能用；Pro 帳號可以用本站的指令碼整批建立 NPC，或用 ChatSetAttr |
 | [PDF 分欄閱讀器](https://tool-jx3.github.io/toolkit/tools/pdf-reader/) | 讀兩欄排版的劇本、規則書 PDF：分辨左右兩欄，頁面照原樣顯示，點一下段落就複製整段，也能拖曳選取、把文字排在頁面旁邊對照、一次複製全部；自動去掉頁首、頁碼與注音，檔案不會上傳 |
 | [立體地形沙盤](https://tool-jx3.github.io/toolkit/tools/terrain-block/) | 做一塊可以轉動的立體地形，像紙一層一層疊起來：14 種地形（河谷、群島、峽谷、雪山、火山…）用筆刷堆高、挖低、整平、畫路、種樹，水、冰、岩漿會填進低的地方；9 種植物、7 種風格的村莊自動長出來，26 種地標（城堡、燈塔、拱橋、鳥居、金字塔、傳送門…）和地名點一下就放；時間、天氣、12 組配色與 12 個範本，匯出插圖、轉一圈的動圖與影片、有格線的俯視地圖、GLB 與可以 3D 列印的 STL |
+| [架空恆星系](https://tool-jx3.github.io/toolkit/tools/planet-system/) | 設定自己世界的恆星系，用寫實的 3D 畫面看：1～3 顆太陽（恆星、巨星、白矮星、脈衝星、黑洞）、最多 40 個行星、衛星、小行星帶與彗星；29 種星球（有海有陸、冰裂、氣態巨星、都市、水晶、菌林、眼球…），海、冰、雲、大氣、燈火、星環、顏色都能調，也能包上自己畫的世界地圖。點了就飛過去，站在地面看天空、換時刻，時間可以快轉；一年、一天、重力、氣溫、月相自動算。12 個範本（含真的太陽系）與隨機產生；存成圖片、動圖與影片、星系圖卡、設定文字，或玩家可以自己飛的網頁 |
 | [房間版面設計](https://tool-jx3.github.io/toolkit/tools/room-layout/) | 設計 CCFOLIA 房間的版面：4 種骨架（16:9 寬窗、4:3 精簡、直式、地圖併用）與參加人數，7 個配色主題或從前景圖自動配色，背景與前景窗（照片自動壓到 1 MB 以下）、黃昏與深夜等時間帶的預覽，標題、規則帶、透明備忘、立繪位等 9 種部件與自己的圖片（動態 PNG 原樣保留、外框圖一鍵挖出前景窗的洞），對照 CCFOLIA 的介面會蓋住哪裡（7 種畫面、安全範圍，標「估計」），匯出整個房間的 PNG，或做成 CCFOLIA 房間 ZIP（每張圖壓到 1 MB 以下；黃昏、深夜等時間帶的場景組、探索地圖場景，封面的裝飾切到地圖就消失） |
 | [線條抖動產生器](https://tool-jx3.github.io/toolkit/tools/line-boil/) | 把插圖、立繪或文字的圖做成手繪動畫那種線條一直微微抖動的循環動畫（line boil）：輪廓優先（臉不走樣）、全體抖動、線與塗色分開抖的手繪色偏、照片也能變成手繪線稿；抖動幅度、起伏、筆尖的粗糙、筆壓、紙的晃動都能調，6 組預設集與「換一組亂數」，眼睛、小字用固定筆刷塗起來不抖；預覽可以一張一張看、開洋蔥皮、按住看原圖；匯出 GIF、APNG、WebP、影片、連番 PNG、精靈圖 |
 | [雙時代地圖謎題](https://tool-jx3.github.io/toolkit/tools/era-map-puzzle/) | 做兩人合作的地圖謎題：兩位 PL 各拿同一棟建築在不同時代的地圖，不給對方看、只用說的交換同一個紋章、時之痕跡或位置的線索，輪流念出地點牌上的數字湊成 3～6 位數的號碼；自動排路線（數字輪流放在 A、B 的牌上，其他牌寫假的數字與假的「下一個」）並照名字實際解一遍檢算，列出要修的地方（房間名重複、牌重疊或超出地圖、公開的文字裡有答案、字太小、兩張圖長寬比不同）；內建洋樓、學校、車站三種平面圖或用自己的圖（1 張共用、2 張各一，疊色），拖曳地點牌（兩邊連動或各自移動、吸附原位、配合圖片排列、方向鍵），三組紙的配色；單人試玩，匯出 A、B 的全尺寸地圖、解答圖、GM 台本與 GM 整組 ZIP；給玩家的 HTML 離線可開，輸入兩人湊出的號碼才解得開結局（只是演出，不是保密；6 種開鎖演出、各自的結局），帶團進行時逐步看該聽到的線索並診斷哪裡念錯，兩圖比較與對照頁；紙質與老化、跨時代的記號與痕跡、UV 隱形墨水；每人一個的 CCFOLIA 房間 ZIP；從間取り圖產生器帶事件前、事件後兩張圖過來並照房間擺牌 |
@@ -437,6 +439,7 @@
 | [說話立繪](https://tool-jx3.github.io/toolkit/tools/talk-sprite/) | 說話立繪：放閉嘴和張嘴兩張去背的圖，角色就會跟著聲音張嘴、彈跳，有閉眼的圖還會眨眼；只有一張圖時可以在圖上畫一個嘴巴（八種樣子，可以用膚色蓋掉原本的嘴）。最多 12 個表情，直播時按數字鍵換；大聲時跳起來、換成別的表情。匯出一個 HTML 放進 OBS 的瀏覽器來源，直接讀 OBS 混音器的音量，不用麥克風的權限；也可以照一段台詞的聲音檔存成透明的動圖、有聲音的 MP4 或透明 WebM。沒有圖時有 16 個內建人物、6 種表情可以先玩 |
 | [全身立繪](https://tool-jx3.github.io/toolkit/tools/full-figure/) | 全身立繪：選零件組成一個全身的角色。八種體型（含魁梧、圓潤、少年少女、小孩）、兩隻手各 15 種姿勢、六種站法；28 件上衣、21 種外套與披風、23 種褲子與裙子、19 種鞋子、47 種手上的東西，加上扁平風頭像的髮型、五官、帽子、獸耳、翅膀；衣服會跟著體型變。36 套衣服一鍵整套換，14 組人的配色、18 組衣服的配色，也可以一個一個顏色改；可以隨機抽、鎖住不想換的部分。切換全身、半身、胸像，存成透明的 PNG／WebP／SVG，16 種表情的差分一次存成 ZIP，還能存分層 PSD 到繪圖軟體接著畫 |
 | [立體冒險者棋子](https://tool-jx3.github.io/toolkit/tools/hero-mini/) | 立體冒險者棋子：選零件捏一個可以 3D 列印的角色棋子。12 個種族（精靈、矮人、獸人、哥布林、龍人、貓人、骷髏…）、男女與四種體型、14 種髮型、12 種上衣與盔甲、8 種褲子與裙子、12 種帽子與頭盔、34 種武器與道具（盾牌有 7 種紋章）、披風與翅膀、20 種姿勢，手會真的握住武器；5 種底座、12 種地面，可以刻名字、留磁鐵洞。18 個範例、隨機抽一個、12 組配色。存成一整塊封閉的 STL（28～75 mm 或自己打）、有顏色的 GLB、透明的圖、轉一圈的動圖與影片，一整團的 STL 一次存成 ZIP |
+| [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | 布料皺褶參考：把衣服穿到立體人偶身上，用真的布料模擬算出皺褶，給畫衣服時參考，也能當畫圖 AI 的參考圖。30 件衣服（襯衫、帽 T、百褶裙、長禮服、大衣、斗篷、和服、袴…）、16 組整套、9 種布料，鬆緊、長短、顏色都能改；沿用人物姿勢參考的 245 個姿勢，椅子、王座也坐得下去。可以直接用手拉布、釘住，加風，轉圈、走路、跑、跳，停在喜歡的那一刻。另有七種基本褶子（管狀、垂墜、之字、螺旋、半鎖、落、靜止）與桌巾、窗簾、旗子等 8 種練習。六種看法：立體、明暗分階、線稿、法線圖、深度圖、拉扯圖；存成多角度的圖、動圖與影片、GLB、給 AI 的提示詞 |
 | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | 一段一段寫有分支的故事：選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路、走不到的段落與還沒接的選項，地圖上點一格就能改，也能整本用純文字寫。匯出傳給別人就能玩的 HTML（會記得看過的結局）與段落號碼打散的 A5 書（PDF） |
 | [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | 日本線上跑團通用的擲骰程式 BCDice 的 336 個規則系統：打 `CC<=50`、`2D6+3>=9` 這類指令就算出骰面、成功等級與各系統的表；祕密擲骰、一次擲好幾次、常用指令、擲骰紀錄，連擲一萬次畫出成功率與分布，也能做自己的表貼進 CCFOLIA |
 | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | 同一個編號永遠是同一顆的像素星球：地球型、乾燥、冰、熔岩、海洋群島、沒有大氣、氣態巨星、有環的、恆星、小行星、星系、黑洞共 12 種，大小、顏色、雲量、光的方向、傾斜都能調，一直自轉也沒有接縫。匯出動圖、一格一格的圖、PNG 與隨機寫好的行星資料卡 |
@@ -589,6 +592,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `roll20-import` | [Roll20 角色卡匯入](https://tool-jx3.github.io/toolkit/tools/roll20-import/) | [롤20세팅／탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35) |
 | `pdf-reader` | [PDF 分欄閱讀器](https://tool-jx3.github.io/toolkit/tools/pdf-reader/) | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader) |
 | `terrain-block` | [立體地形沙盤](https://tool-jx3.github.io/toolkit/tools/terrain-block/) | [Piers Cowburn／Topography](https://typo.toys/topography)（未授權，只參考功能） |
+| `planet-system` | [架空恆星系](https://tool-jx3.github.io/toolkit/tools/planet-system/) | [GAJDVXHJ／アナンティア](https://x.com/i/status/2135823718060569081)（介紹自己架空世界恆星系的網站；沒有寫授權，只照貼文的說明做同類的功能） |
 | `mystery-cast` | [謀殺之謎配役](https://tool-jx3.github.io/toolkit/tools/mystery-cast/) | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku) |
 | `card-print` | [卡牌與小冊子列印](https://tool-jx3.github.io/toolkit/tools/card-print/) | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（小冊子拼版） |
 | `table-buttons` | [隨機表按鈕產生器](https://tool-jx3.github.io/toolkit/tools/table-buttons/) | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker) |
@@ -765,6 +769,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `talk-sprite` | [說話立繪](https://tool-jx3.github.io/toolkit/tools/talk-sprite/) | [veadotube mini](https://olmewe.itch.io/veadotube-mini) |
 | `full-figure` | [全身立繪](https://tool-jx3.github.io/toolkit/tools/full-figure/) | [CHARAT](https://charat.me/) |
 | `hero-mini` | [立體冒險者棋子](https://tool-jx3.github.io/toolkit/tools/hero-mini/) | [Hero Forge](https://www.heroforge.com/) |
+| `cloth-folds` | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit) |
 | `gamebook` | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | （本站原創） |
 | `any-dice` | [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js) |
 | `pixel-planet` | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets) |

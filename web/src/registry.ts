@@ -810,6 +810,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'Piers Cowburn／Topography', url: 'https://typo.toys/topography' },
   },
   {
+    id: 'planet-system',
+    name: '架空恆星系',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'GAJDVXHJ／アナンティア',
+      url: 'https://x.com/i/status/2135823718060569081',
+    },
+  },
+  {
     id: 'tile-map',
     name: '圖塊地圖編輯器',
     group: 'G10',
@@ -2199,6 +2209,13 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G3',
     status: 'live',
     inspiration: { name: 'Hero Forge', url: 'https://www.heroforge.com/' },
+  },
+  {
+    id: 'cloth-folds',
+    name: '布料皺褶參考',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'ThreadFit', url: 'https://github.com/ycwdjb599-hub/ThreadFit' },
   },
 
   /* 第三次搜尋的一批（2026-12-24） */
