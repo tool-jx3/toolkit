@@ -419,7 +419,16 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['progress-clock', 9],
   ['recruit-post', 3],
   ['bingo-card', 6],
-  ['paper-mini', 2],
+  /* 內建的七個排得進一頁，多印幾份才有第二頁 */
+  [
+    'paper-mini',
+    2,
+    async (page) => {
+      const copies = page.getByRole('spinbutton', { name: '幾份' });
+      await copies.fill('30');
+      await copies.press('Enter');
+    },
+  ],
   ['stereogram', 2],
   ['overlay-cipher', 2],
   ['light-reveal', 2],

@@ -4,6 +4,7 @@
  * 選取框、控點、安全範圍、參考線是 LayoutEditor 的 DOM，不會畫進來。
  */
 
+import { peekSample } from '@/core/figure/sample';
 import { defineFontChoices, ensureFont, fontCss } from '@/core/fonts';
 import { faceFont } from '@/core/fonts/faces';
 import { fillPattern, roundRectPath, roundRectPath2D } from '@/core/image';
@@ -34,6 +35,8 @@ import {
   PLATE_RADIUS,
   patternInk,
   presetById,
+  SAMPLE_NAME,
+  SAMPLE_PERSON,
 } from './logic';
 
 /** 名字的四種字型（預覽與下載相同）；粗細取各字型最粗的 */
@@ -307,7 +310,9 @@ export function drawIcon(
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(image.source, im.x, im.y, im.width, im.height);
   } else {
-    drawPlaceholder(ctx, im);
+    const sample = s.name === SAMPLE_NAME ? peekSample(SAMPLE_PERSON) : null;
+    if (sample) ctx.drawImage(sample, im.x, im.y, im.width, im.height);
+    else drawPlaceholder(ctx, im);
   }
   drawName(ctx, s, percentToBox(nameBoxOf(s), inner));
   drawHo(ctx, s, percentToBox(s.ho, inner));

@@ -1,33 +1,14 @@
 /** 全身立繪：選零件組成一個全身的人。規格：docs/refactor/specs/full-figure.md */
 import { BookmarkPlus, Dices, Download, FlipHorizontal2, Layers, X } from 'lucide-react';
 import { type ReactNode, useCallback, useDeferredValue, useMemo, useState } from 'react';
-import { downloadBlob, safeFileName } from '@/core/files';
-import * as P from '@/core/flat/parts';
-import { mix } from '@/core/vector/kit';
-import { Button, Field, FieldRow, IconButton, Section, ThumbChoice } from '@/ui';
-import { createDocFields } from '@/ui/docFields';
-import { PictureToolShell } from '@/ui/PictureToolShell';
-import { LoopThumb } from '@/ui/ThumbChoice';
-import { useToast } from '@/ui/Toast';
-import { figurePicture, type Person, VIEWS, type ViewId, type Wear } from './art';
-import { BODIES } from './body';
-import { BOTTOMS } from './bottoms';
-import { faceSet, keptZip, toPsd, withFace } from './exporting';
-import { BELTS, GLOVES, HAIR_LENGTHS, PACKS } from './extras';
-import { bottomFor, fits, itemFor, socksFor, topFor } from './fits';
-import { ITEMS, type ItemId } from './items';
-import {
-  type Character,
-  type FigureDoc,
-  LOCKS,
-  MAX_KEPT,
-  rollCharacter,
-  type Style,
-  sampleCharacter,
-  tool,
-} from './model';
-import { OUTERS } from './outers';
-import { ARMS, LEGS, PALMS } from './pose';
+import { figurePicture, type Person, VIEWS, type ViewId, type Wear } from '@/core/figure/art';
+import { BODIES } from '@/core/figure/body';
+import { BOTTOMS } from '@/core/figure/bottoms';
+import { BELTS, GLOVES, HAIR_LENGTHS, PACKS } from '@/core/figure/extras';
+import { bottomFor, fits, itemFor, socksFor, topFor } from '@/core/figure/fits';
+import { ITEMS, type ItemId } from '@/core/figure/items';
+import { OUTERS } from '@/core/figure/outers';
+import { ARMS, LEGS, PALMS } from '@/core/figure/pose';
 import {
   EXPRESSIONS,
   type ExpressionId,
@@ -38,11 +19,30 @@ import {
   SAMPLES,
   WARDROBES,
   WEAR_COLORS,
-} from './presets';
-import { SHOES, SOCKS } from './shoes';
+} from '@/core/figure/presets';
+import { SHOES, SOCKS } from '@/core/figure/shoes';
+import { TOPS } from '@/core/figure/tops';
+import { downloadBlob, safeFileName } from '@/core/files';
+import * as P from '@/core/flat/parts';
+import { mix } from '@/core/vector/kit';
+import { Button, Field, FieldRow, IconButton, Section, ThumbChoice } from '@/ui';
+import { createDocFields } from '@/ui/docFields';
+import { PictureToolShell } from '@/ui/PictureToolShell';
+import { LoopThumb } from '@/ui/ThumbChoice';
+import { useToast } from '@/ui/Toast';
+import { faceSet, keptZip, toPsd, withFace } from './exporting';
+import {
+  type Character,
+  type FigureDoc,
+  LOCKS,
+  MAX_KEPT,
+  rollCharacter,
+  type Style,
+  sampleCharacter,
+  tool,
+} from './model';
 import * as L from './strings';
 import { drawItem, drawPart, drawWhole, TALL, THUMB, type ThumbView, thumbKey } from './thumbs';
-import { TOPS } from './tops';
 
 const { S } = L;
 const F = createDocFields(tool);

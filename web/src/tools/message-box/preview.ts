@@ -10,6 +10,7 @@ import {
   type Sample,
   type SampleKind,
   type SampleSpeaker,
+  SPEAKERS,
   sampleAt,
   speakerByName,
   toRoomMessage,
@@ -34,13 +35,34 @@ export const usePortrait = create<PortraitState>(() => ({ custom: null, persiste
 const images = createImageStore(TOOL_ID, 'portrait');
 const CUSTOM_KEY = 'custom';
 
+/** 範例立繪畫好的圖（發言者＋形狀 → data URI）；畫人的程式另外載，載好之前先用簡單的人形 */
+const drawn = new Map<string, string>();
+
 /** 立繪網址：自訂立繪優先，否則依形狀的範例立繪 */
 export function portraitUrl(
   sp: SampleSpeaker,
   shape: PortraitShape,
   custom: string | null,
 ): string {
-  return custom ?? mockPortrait(shape, sp.seed ?? 0);
+  return custom ?? drawn.get(`${sp.id}-${shape}`) ?? mockPortrait(shape, sp.seed ?? 0);
+}
+
+/** 開頁時畫好範例立繪；載不到時就一直用簡單的人形 */
+export async function loadSamplePortraits(): Promise<void> {
+  const people = await import('@/core/figure/people').catch(() => null);
+  if (!people) return;
+  for (const sp of SPEAKERS) {
+    if (!sp.person) continue;
+    const who = people.personNamed(sp.person);
+    for (const shape of ['full', 'half'] as const)
+      drawn.set(
+        `${sp.id}-${shape}`,
+        people
+          .personCanvas(who, shape, shape === 'full' ? 960 : 600, shape === 'full' ? 0.5 : 1)
+          .toDataURL('image/webp', 0.92),
+      );
+  }
+  refreshPortraits();
 }
 
 const currentPortrait = (sp: SampleSpeaker): string =>

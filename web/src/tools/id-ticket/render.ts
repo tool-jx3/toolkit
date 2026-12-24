@@ -4,7 +4,9 @@
  * - 票券：票本身畫在透明的圖層上，再放到墊紙上（墊紙：四邊 46、圓角 34）；
  * - 畫的時候順便記下可以點的範圍（Region）與用到的字型。
  */
-import { makeCanvas } from '@/core/image';
+
+import { peekSample } from '@/core/figure/sample';
+import { DEFAULT_PLACEMENT, makeCanvas } from '@/core/image';
 import { qrMatrix } from '@/core/qr/encode';
 import { mix, rgbOf, tint } from './colors';
 import { employee, highschool, press, university } from './faces/cards1';
@@ -40,11 +42,13 @@ import { type GroundPaint, paintElements, paintWatermark } from './sf/draw';
 import { polyPath } from './sf/geom';
 import { sfFontUses } from './sf/render';
 import {
+  ID_DEFAULTS,
   ID_TEMPLATES,
   type IdTemplate,
   type IdTemplateId,
   idTemplate,
   QR_KEY,
+  SAMPLE_PHOTO,
   TICKET_TEMPLATES,
   type TicketTemplate,
   ticketTemplate,
@@ -91,6 +95,13 @@ const ctx2d = (c: AnyCanvas): Ctx => {
   if (!ctx) throw new Error('無法建立畫布');
   return ctx;
 };
+
+/** 證件上的照片：還沒放照片、名字也還是範例時，放示範人物 */
+function idPhotoSource(s: IdTicketState, bitmap: CanvasImageSource | null): PhotoSource | null {
+  if (s.idPhoto || s.idValues.name !== ID_DEFAULTS.name) return photoSource(s.idPhoto, bitmap);
+  const c = peekSample(SAMPLE_PHOTO);
+  return c && { bitmap: c, width: c.width, height: c.height, place: DEFAULT_PLACEMENT };
+}
 
 function photoSource(
   photo: Photo | null | undefined,
@@ -190,7 +201,7 @@ export function drawIdFace(ctx: Ctx, s: IdTicketState, side: Side, o: FaceDrawOp
     preview: o.preview,
     value: (k) => s.idValues[k] ?? '',
     label: (k) => idLabel(k, tpl),
-    photo: photoSource(s.idPhoto, o.photo),
+    photo: idPhotoSource(s, o.photo),
     regions,
     fonts: o.fonts,
     baseInverse: ctx.getTransform().inverse(),

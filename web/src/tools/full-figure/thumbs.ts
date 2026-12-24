@@ -1,10 +1,11 @@
 /** 選單裡的縮圖：現在這個人換上那一個零件的樣子；手上的東西只畫東西 */
+
+import { figureLayers, type Person, type Wear } from '@/core/figure/art';
+import { BODY } from '@/core/figure/body';
+import { type ItemId, item } from '@/core/figure/items';
+import type { Colors } from '@/core/figure/kit';
 import type { Look } from '@/core/flat/parts';
 import { drawPicture, type Shape } from '@/core/vector';
-import { figureLayers, type Person, type Wear } from './art';
-import { BODY } from './body';
-import { type ItemId, item } from './items';
-import type { Colors } from './kit';
 import { type Character, HAIR_KEYS } from './model';
 
 export const THUMB = 132;

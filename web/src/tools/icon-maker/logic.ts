@@ -6,6 +6,7 @@
  * 畫布固定 1024 × 1024（預覽就是同一張畫布縮小顯示，下載與預覽相同）。
  */
 import { parseColor, relativeLuminance } from '@/core/color';
+import type { SampleSpec } from '@/core/figure/sample';
 import { type Box, clampBoxPosition } from '@/core/layout';
 import { splitGraphemes } from '@/core/typeset';
 
@@ -106,6 +107,13 @@ export const LAYOUT_DEFAULTS: IconLayout = {
 
 /** 範例角色名（自己取的） */
 export const SAMPLE_NAME = '葉初晴';
+/** 還沒放圖、名字也還沒改時站的示範人物 */
+export const SAMPLE_PERSON: SampleSpec = {
+  person: '大正的讀書人',
+  view: 'half',
+  height: 1240,
+  ratio: 400 / 620,
+};
 /** 名字清空時名字牌上的代替字 */
 export const NAME_PLACEHOLDER = '名字';
 export const HO_DEFAULT = 'HO1';

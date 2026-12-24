@@ -17,6 +17,7 @@ import {
 import { useAssetBitmaps, useAssetImage } from '@/core/assets';
 import { makeCanvas } from '@/core/image';
 import { ExportPanel, type ExportSettings, Field, Notice, Segmented, Stage, Toggle } from '@/ui';
+import { useSamplePerson } from '@/ui/useSamplePerson';
 import { shade } from './colors';
 import { ElementLayer } from './ElementLayer';
 import {
@@ -74,7 +75,7 @@ import {
   useUi,
 } from './store';
 import { S } from './strings';
-import { idTemplate, ticketTemplate } from './templates';
+import { idTemplate, SAMPLE_PHOTO, ticketTemplate } from './templates';
 
 /** 掛繩的高度（預覽單位） */
 export const STRAP_H = 110;
@@ -288,6 +289,7 @@ function IdPreview() {
   const { w, h } = cardUnits(tpl.orientation);
   const photo = useAssetImage(assets, s.idPhoto?.image.id);
   const decor = useAssetBitmaps(assets, idDecorImageIds(s));
+  const sample = useSamplePerson(s.idPhoto ? null : SAMPLE_PHOTO);
   const tick = useFontTick();
   const side = prefs.side;
   const front = useRef<HTMLCanvasElement>(null);
@@ -298,10 +300,10 @@ function IdPreview() {
    * 看不到的那一面停下 HIDDEN_FACE_MS 之後畫；開頁、翻面、換範本時要顯示的那一面還沒畫好就馬上畫。
    * 用到的字型在畫的時候順便要求（fonts.ts）。
    */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: tick 只用來在字型載好後重畫
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tick、sample 只用來在字型、示範照片載好後重畫
   const version = useMemo(
     () => ({ s, bitmap: photo.bitmap, bitmaps: decor.bitmaps, lanyard: prefs.lanyard }),
-    [s, photo.bitmap, decor.bitmaps, tick, prefs.lanyard],
+    [s, photo.bitmap, decor.bitmaps, tick, sample, prefs.lanyard],
   );
   const drawn = useRef<Record<Side, object | null>>({ front: null, back: null });
   const paint = useCallback(

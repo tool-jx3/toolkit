@@ -1,10 +1,11 @@
 /** 差分、留下來的人、分層 PSD */
+
+import { figureLayers, figurePicture, placer, underLayers, type ViewId } from '@/core/figure/art';
+import { EXPRESSIONS, type ExpressionId } from '@/core/figure/presets';
 import { safeFileName, type ZipEntry, zipFiles } from '@/core/files';
 import { drawPicture, pictureBlob, type Shape } from '@/core/vector';
 import type { NamedPicture } from '@/ui/DocToolShell';
-import { figureLayers, figurePicture, placer, underLayers, type ViewId } from './art';
 import type { Character, FigureDoc, Style } from './model';
-import { EXPRESSIONS, type ExpressionId } from './presets';
 import { S } from './strings';
 
 /** 換成那一種表情；沒列到的（臉上的疤、雀斑）留著 */

@@ -8,7 +8,7 @@
  */
 import { readableTextColor } from '@/core/color';
 import { type Actor, type CutKind, type Doc, graphemes, hasBackdrop, rivalActor } from './model';
-import { type Crew, mysteryOf, type Performer, STAND_IN_FACE, standIn, whiteOf } from './paint';
+import { type Crew, mysteryOf, type Performer, sampleHero, whiteOf } from './paint';
 import type { SceneInput } from './scenes';
 import { S } from './strings';
 
@@ -53,16 +53,16 @@ export function shotOf(
   const versus = kind === 'versus';
   const foe = versus ? rivalActor(d) : null;
   const rival = foe && hero && foe.id !== hero.id ? foe : null;
-  const heroImg = hero ? bitmaps.get(hero.image) : standIn();
+  const sample = hero ? null : sampleHero();
+  const heroImg = hero ? bitmaps.get(hero.image) : sample?.image;
   const heroP: Performer | null = hero
     ? heroImg
       ? performer(hero, heroImg, style.zoom)
       : null
-    : {
-        image: standIn(),
-        ...STAND_IN_FACE,
+    : sample && {
+        ...sample,
         size: style.zoom / 100,
-        white: whiteOf(standIn()),
+        white: whiteOf(sample.image),
       };
   const rivalImg = rival ? bitmaps.get(rival.image) : undefined;
   const rivalP: Performer | null = !versus

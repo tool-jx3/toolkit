@@ -22,6 +22,7 @@ import {
 } from '@/ui';
 import { LayoutEditor, type LayoutItem } from '@/ui/LayoutEditor';
 import { useFacesVersion } from '@/ui/usePictureFaces';
+import { useSamplePerson } from '@/ui/useSamplePerson';
 import { LoadArea } from './LoadArea';
 import {
   BACKGROUND_KINDS,
@@ -52,6 +53,7 @@ import {
   PRESETS,
   presetById,
   SAFE_AREA,
+  SAMPLE_PERSON,
   zoomStep,
 } from './logic';
 import {
@@ -239,11 +241,12 @@ export function App() {
   }, [s.name, s.font, s.hoText]);
 
   /* 預覽：與下載同一段繪圖程式 */
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick 只用來在字型載好後重畫
+  const sample = useSamplePerson(image ? null : SAMPLE_PERSON);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fontTick、sample 只用來在字型、示範人物載好後重畫
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
     if (ctx) drawIcon(ctx, s, image);
-  }, [s, image, fontTick]);
+  }, [s, image, fontTick, sample]);
 
   useEffect(
     () => () => {
