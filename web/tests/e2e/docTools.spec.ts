@@ -234,6 +234,7 @@ const CASES: Case[] = [
   /* 影片動作捕捉（抓動作、匯出在 motion-capture.spec.ts） */
   { id: 'motion-capture', tab: '匯出', label: '檔名' },
   { id: 'avatar-studio', label: '名字' },
+  { id: 'glass-light', tab: '匯出', label: '檔名' },
   {
     id: 'talk-sprite',
     tab: '畫面',

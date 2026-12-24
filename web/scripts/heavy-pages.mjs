@@ -13,4 +13,5 @@ export const HEAVY = new Set([
   'slime-squish',
   'modeling-terms',
   'avatar-studio',
+  'glass-light',
 ]);

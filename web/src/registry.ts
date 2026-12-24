@@ -1655,6 +1655,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'glass-light',
+    name: '玻璃光影',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'Voyde Procedural／PrismForge',
+      url: 'https://x.com/i/status/2135924127206944952',
+    },
+  },
+  {
     id: 'magical-girl',
     name: '魔法少女設定',
     group: 'G9',
