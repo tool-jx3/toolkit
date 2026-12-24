@@ -32,6 +32,20 @@ describe('createToolStore', () => {
     expect(b.getState().data).toEqual({ fps: 12, name: '艾琳', extra: true });
   });
 
+  it('修改函式順便傳回值：值不算數、修改照樣生效；傳回一份新的物件時整份換掉', () => {
+    const s = createToolStore('t-return', { list: [1, 2], n: 0 });
+    s.getState().update((d) => d.list.push(3));
+    expect(s.getState().data).toEqual({ list: [1, 2, 3], n: 0 });
+    s.getState().update((d) => d.list.reverse());
+    expect(s.getState().data).toEqual({ list: [3, 2, 1], n: 0 });
+    s.getState().update((d) => d.list.length);
+    expect(s.getState().data).toEqual({ list: [3, 2, 1], n: 0 });
+    s.getState().update((d) => Object.assign(d, { n: 5 }));
+    expect(s.getState().data).toEqual({ list: [3, 2, 1], n: 5 });
+    s.getState().update(() => ({ list: [], n: 9 }));
+    expect(s.getState().data).toEqual({ list: [], n: 9 });
+  });
+
   it('復原／重做；連續快速變更合併成一步', () => {
     const s = createToolStore('t2', { v: 0 });
     s.getState().patch({ v: 1 });
