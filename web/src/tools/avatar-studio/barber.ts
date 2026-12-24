@@ -1,8 +1,21 @@
 /** 理髮：在畫面上點、梳、剪、染、加頭髮。位置都先換到畫面上比，再換回頭的座標記下來。 */
 import { Matrix4, Vector3 } from 'three';
 import { type Avatar, MAX_EXTRA } from './avatar';
-import { along, KNOTS, type Lock, type LockEdit, len, resample, sub, type V3 } from './hair';
+import {
+  along,
+  KNOTS,
+  type Lock,
+  type LockEdit,
+  len,
+  mix3,
+  add as plus,
+  resample,
+  sub,
+  unit,
+  type V3,
+} from './hair';
 import { hangWeights, locksOf } from './look';
+import type { HoldTool } from './session';
 import type { Studio } from './studio';
 
 /** 畫布上的位置：0～1；width、height 是畫布的顯示大小（px） */
@@ -181,6 +194,45 @@ export function createBarber(studio: Studio, now: () => Avatar) {
     ];
     return [b.x - a.x, b.y - a.y, b.z - a.z];
   };
+  /** 一次改好幾縷：左右一起時，另一邊照著反過來 */
+  const settle = (a: Avatar, done: ReadonlyMap<string, V3[]>, twin: boolean): void => {
+    for (const [id, move] of done) {
+      const old = a.edits[id]?.move;
+      const other = twin ? twinOf(id) : '';
+      a.edits[id] = { ...a.edits[id], move };
+      if (!other || done.has(other)) continue;
+      const his = (a.edits[other]?.move ?? move.map(() => [0, 0, 0] as V3)) as V3[];
+      a.edits[other] = {
+        ...a.edits[other],
+        move: his.map((v, i) => {
+          const [m, o] = [move[i] as V3, old?.[i] ?? [0, 0, 0]];
+          return [
+            round(v[0] - (m[0] - o[0])),
+            round(v[1] + m[1] - o[1]),
+            round(v[2] + m[2] - o[2]),
+          ] as V3;
+        }),
+      };
+    }
+  };
+  /** 圓圈裡的頭髮：每一縷五個點各有多少份量（0～1）；整縷都碰不到的不列 */
+  const under = (at: Spot, s: Sheet, radius: number) => {
+    const limit = headFar() + 3;
+    const [x, y] = [at.x * s.width, at.y * s.height];
+    const out: { id: string; p: V3[]; k: number[] }[] = [];
+    for (const l of need()?.hair.locks ?? []) {
+      if (l.color === 'band') continue;
+      const p = knotSpots(l.id);
+      const k = p.map((v) => {
+        const q = stage.project(world(v));
+        if (q.far > limit) return 0;
+        const r = Math.hypot(q.x * s.width - x, q.y * s.height - y) / radius;
+        return r >= 1 ? 0 : (1 - r * r) ** 2;
+      });
+      if (k.some((v) => v > 0)) out.push({ id: l.id, p, k });
+    }
+    return out;
+  };
   return {
     world,
     pick,
@@ -218,25 +270,79 @@ export function createBarber(studio: Studio, now: () => Avatar) {
         });
         if (move) done.set(id, move);
       }
-      for (const [id, move] of done) {
-        const old = a.edits[id]?.move;
-        const other = twin ? twinOf(id) : '';
-        a.edits[id] = { ...a.edits[id], move };
-        if (other && !done.has(other)) {
-          const his = (a.edits[other]?.move ?? move.map(() => [0, 0, 0] as V3)) as V3[];
-          a.edits[other] = {
-            ...a.edits[other],
-            move: his.map((v, i) => {
-              const [m, o] = [move[i] as V3, old?.[i] ?? [0, 0, 0]];
-              return [
-                round(v[0] - (m[0] - o[0])),
-                round(v[1] + m[1] - o[1]),
-                round(v[2] + m[2] - o[2]),
-              ] as V3;
-            }),
-          };
+      settle(a, done, twin);
+    },
+    /** 按著不放的筆刷：每一小步改一點。pace＝這一步多用力，flip＝反過來（壓平、變短） */
+    hold(
+      a: Avatar,
+      kind: HoldTool,
+      at: Spot,
+      s: Sheet,
+      radius: number,
+      { pace, flip, twin }: { pace: number; flip: boolean; twin: boolean },
+    ): boolean {
+      const hit = under(at, s, radius);
+      const n = need();
+      if (!hit.length || !n) return false;
+      if (kind === 'length') {
+        const seen = new Set<string>();
+        for (const { id, k } of hit) {
+          if (seen.has(id)) continue;
+          const grow = 1 + (flip ? -1 : 1) * 0.05 * pace * Math.max(...k);
+          const cut = Math.min(2.5, Math.max(0.1, (a.edits[id]?.cut ?? 1) * grow));
+          for (const v of [id, twin ? twinOf(id) : ''])
+            if (v) {
+              seen.add(v);
+              a.edits[v] = { ...a.edits[v], cut: Math.round(cut * 1000) / 1000 };
+            }
         }
+        return true;
       }
+      const done = new Map<string, V3[]>();
+      /** 這一點旁邊的頭髮往哪裡走：越近的份量越多 */
+      const flow = (at: V3): V3 => {
+        let sum: V3 = [0, 0, 0];
+        for (const { p } of hit)
+          for (let i = 1; i < KNOTS; i++) {
+            const [a, b] = [p[i - 1] as V3, p[i] as V3];
+            const d = len(sub(mix3(a, b, 0.5), at));
+            sum = plus(sum, unit(sub(b, a)), Math.exp(-(d * d) / 18));
+          }
+        return unit(sum);
+      };
+      const c = n.hair.head.center;
+      for (const { id, p, k } of hit) {
+        /* 撫平：一節一節接下去，長度不變 */
+        const chain = [...p];
+        if (kind === 'smooth')
+          for (let i = 1; i < KNOTS; i++) {
+            const [me, prev] = [p[i] as V3, p[i - 1] as V3];
+            const step = sub(me, prev);
+            const before = i > 1 ? unit(sub(prev, p[i - 2] as V3)) : unit(step);
+            const want = unit(mix3(before, flow(mix3(prev, me, 0.5)), 0.75));
+            const w = Math.min(1, 0.16 * pace * (k[i] as number));
+            chain[i] = plus(chain[i - 1] as V3, unit(mix3(unit(step), want, w)), len(step));
+          }
+        const move = shifted(id, a.edits[id], (i, v) => {
+          const w = (k[i] as number) * pace;
+          if (!i) return null;
+          if (kind === 'smooth') return sub(chain[i] as V3, v);
+          if (!w) return null;
+          if (kind === 'pinch') {
+            const here = stage.project(world(v));
+            const d = deltaAt({ x: here.x, y: here.y }, at, v);
+            const g = 0.14 * w * (0.3 + (0.7 * i) / (KNOTS - 1));
+            return [d[0] * g, d[1] * g, d[2] * g];
+          }
+          /* 蓬鬆：離開頭的方向；垂下來的部分只往外，不往上 */
+          const o = unit([v[0] - c[0], Math.max(0, v[1] - c[1]) * 1.1, v[2] - c[2]]);
+          const g = 0.3 * w * (flip ? -1 : 1);
+          return [o[0] * g, o[1] * g, o[2] * g];
+        });
+        if (move) done.set(id, move);
+      }
+      settle(a, done, twin);
+      return done.size > 0;
     },
     /** 剪：這一刀劃過的頭髮，劃到哪裡就剪到哪裡 */
     cut(a: Avatar, from: Spot, to: Spot, s: Sheet, twin: boolean): number {

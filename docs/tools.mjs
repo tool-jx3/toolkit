@@ -196,7 +196,8 @@ export const TOOL_DOCS = {
   'illust-touchup': {
     readme:
       '插圖的最後修飾：用綠色塗掉不要的東西（多畫的耳環、文字、對話框、浮水印），用動漫專用的 AI 模型（第一次使用時下載約 60 MB，之後存在瀏覽器）或不用下載的快速補圖補起來，顏色自動融進旁邊；選組合或自動補正（清晰、柔和），再用 14 個滑桿調明暗、質感與顏色，分成弱、中、強，可以存成自己的組合；加上文字或圖片簽名。拖分隔線比較前後，一次處理好幾張或整個資料夾，存成 PNG、JPG、WebP 或 ZIP。圖不會傳到網路上，原圖也不會被改到',
-    sources: '[shin_no_kokera／AIイラストの調整屋さん](https://x.com/shin_no_kokera/status/2135058051510264109)（只參考功能）',
+    sources:
+      '[shin_no_kokera／AIイラストの調整屋さん](https://x.com/shin_no_kokera/status/2135058051510264109)（只參考功能）',
     attribution:
       '[shin_no_kokera／AIイラストの調整屋さん](https://x.com/shin_no_kokera/status/2135058051510264109)（Windows 軟體，未標示授權；只看過貼文的說明與示範，參考功能，沒有下載或使用它的程式、圖片與文字，程式與兩張範例圖都是自己做的）；AI 消除的模型見下方說明',
   },
@@ -1250,7 +1251,8 @@ export const TOOL_DOCS = {
   cinemagraph: {
     readme:
       '圈出插圖或照片裡的幾個地方讓它們動，其他地方和原圖一模一樣：窗外的雨與玻璃上的水滴、雪和花瓣、熱氣、水面、流動的雲、搖擺的頭髮與樹枝、呼吸、爐火與蠟燭、霓虹燈、星星、眨眼（可以幫忙畫閉眼），電視和手機的畫面可以放自己的影片。範圍用拖的圈，可以再補上、擦掉，或只挑暗的、亮的、某個顏色的地方；每一種都能調快慢、大小、顏色，頭尾一定接得起來。存成 WebP、GIF、APNG、MP4。沒有圖時有四張範例可以先玩',
-    sources: '[shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（只參考做法）',
+    sources:
+      '[shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（只參考做法）',
     attribution:
       '[shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（未標示授權；只參考「用遮罩決定哪裡會動、其他地方留原圖、每一種動作都是整數圈」的做法，沒有使用文章的圖、影片與文字，程式與四張範例圖都是自己做的）',
   },
@@ -1759,10 +1761,11 @@ export const TOOL_DOCS = {
   },
   'avatar-studio': {
     readme:
-      '立體捏角色：在瀏覽器裡做一個動漫風的立體角色，手機也能用。24 個現成角色、10 種體型，隨機一鍵換長相、髮型、衣服或配色；眼型、瞳孔、睫毛、眉毛、異色瞳，25 種表情還能細調；瀏海、鬢髮、後髮、綁髮分開挑，也可以直接在畫面上一縷一縷梳、剪、染、加、拔；上衣、下身、外套、襪子、鞋子、手套、領口、腰間八個部位，16 種花紋，另有帽子、眼鏡、獸耳、角、光環、翅膀、尾巴等配件；沿用人物姿勢參考的姿勢，也能拖圓點自己擺，手上可以拿武器和道具。存透明 PNG、位置都一樣的整組表情差分（ZIP）、呼吸眨眼或轉圈的動圖（WebP、GIF、APNG、MP4）、GLB，以及有骨架、手指、表情、會搖的頭髮與裙子的 VRM 1.0',
-    sources: '[azakhary/humanoit](https://github.com/azakhary/humanoit)',
+      '立體捏角色：在瀏覽器裡做一個動漫風的立體角色，手機也能用。25 個現成角色、10 種體型，隨機一鍵換長相、髮型、衣服或配色；眼型、瞳孔、睫毛、眉毛、異色瞳，25 種表情還能細調；瀏海、鬢髮、後髮、綁髮分開挑，也可以直接在畫面上一縷一縷梳、撫平、捏成束、弄蓬、剪、染、加、拔，還有九種鬍子；上衣、下身、外套、襪子、鞋子、手套、領口、腰間八個部位，16 種花紋，另有帽子、眼鏡、獸耳、角、光環、翅膀、尾巴等配件；沿用人物姿勢參考的姿勢，也能拖圓點自己擺，手上可以拿武器和道具。存透明 PNG、位置都一樣的整組表情差分（ZIP）、呼吸眨眼或轉圈的動圖（WebP、GIF、APNG、MP4）、GLB，以及有骨架、手指、表情、會搖的頭髮與裙子的 VRM 1.0',
+    sources:
+      '[azakhary/humanoit](https://github.com/azakhary/humanoit)、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)',
     attribution:
-      '[azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）',
+      '[azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的）',
   },
   'log-theater': {
     readme:

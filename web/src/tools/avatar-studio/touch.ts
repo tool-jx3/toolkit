@@ -4,7 +4,7 @@ import { drag, type Grab, grab, HANDLES, type Handle, handlePoint } from '@/core
 import { type Standing, standing } from '@/core/doll/figures';
 import { type Barber, createBarber, editLock, pluck, type Spot } from './barber';
 import { type AvatarDoc, tool } from './model';
-import { patchView, viewNow } from './session';
+import { type HoldTool, hasRing, isHold, patchView, viewNow } from './session';
 import type { Studio } from './studio';
 
 const ACCENT = '#2f7de1';
@@ -76,6 +76,7 @@ export function createTouch(
     | { kind: 'pose'; id: number; grab: Grab; far: number; off: Vector3; up: number }
     | { kind: 'knot'; id: number; knot: number; last: Spot }
     | { kind: 'comb' | 'cut' | 'dye' | 'pluck'; id: number; last: Spot }
+    | { kind: 'hold'; id: number; tool: HoldTool; last: Spot; timer: number }
     | { kind: 'add'; id: number; line: Spot[] };
   let job: Job | null = null;
   const fingers = new Set<number>();
@@ -147,6 +148,24 @@ export function createTouch(
       job = { kind: 'add', id: e.pointerId, line: [at] };
       return true;
     }
+    if (isHold(v.tool)) {
+      const j = { kind: 'hold' as const, id: e.pointerId, tool: v.tool, last: at, timer: 0 };
+      const work = () => {
+        const now = viewNow();
+        const opt = { pace: now.force / 50, flip: now.flip, twin: now.twin };
+        tool.edit((x) => {
+          barber.hold(x.now, j.tool, j.last, sheet(), now.brush, opt);
+        });
+      };
+      /* 圓圈裡沒有頭髮：轉鏡頭 */
+      const probe = structuredClone(d.now);
+      const opt = { pace: 0.01, flip: false, twin: false };
+      if (!barber.hold(probe, j.tool, at, sheet(), v.brush, opt)) return false;
+      job = j;
+      work();
+      j.timer = window.setInterval(work, 60);
+      return true;
+    }
     if (v.tool === 'dye' || v.tool === 'pluck') {
       /* 沒有點到頭髮：轉鏡頭 */
       if (!barber.pick(at, sheet())) return false;
@@ -210,13 +229,15 @@ export function createTouch(
         /* 拔頭髮一次一縷：要再點一次 */
         end(true);
       }
-    } else if (j.kind === 'add') j.line.push(at);
+    } else if (j.kind === 'hold') j.last = at;
+    else if (j.kind === 'add') j.line.push(at);
   };
   const end = (done: boolean) => {
     const j = job;
     job = null;
     queued = null;
     if (!j) return;
+    if (j.kind === 'hold') window.clearInterval(j.timer);
     if (j.kind === 'add' && done) {
       let id = '';
       tool.edit((d) => {
@@ -233,7 +254,7 @@ export function createTouch(
     const v = viewNow();
     const r = canvas.getBoundingClientRect();
     ring(
-      v.mode === 'hair' && v.tool === 'comb' && (e.pointerType === 'mouse' || job)
+      v.mode === 'hair' && hasRing(v.tool) && (e.pointerType === 'mouse' || job)
         ? { x: e.clientX - r.left, y: e.clientY - r.top, r: v.brush }
         : null,
     );
@@ -314,6 +335,7 @@ export function createTouch(
     mark,
     dispose() {
       cancelAnimationFrame(raf);
+      if (job?.kind === 'hold') window.clearInterval(job.timer);
       canvas.removeEventListener('pointerdown', down, on);
       canvas.removeEventListener('pointermove', move, on);
       canvas.removeEventListener('pointerup', up, on);

@@ -59,7 +59,7 @@ import { faceOf, MOODS } from './moods';
 import { Output } from './Output';
 import { aim, HOME, Preview } from './Preview';
 import { getStudio, patchView, type TabId, useView, viewNow } from './session';
-import { AHOGES, BACKS_HAIR, FRONTS, type HairStyle, SIDES_HAIR, TAILS } from './strands';
+import { AHOGES, BACKS_HAIR, BEARDS, FRONTS, type HairStyle, SIDES_HAIR, TAILS } from './strands';
 import * as L from './strings';
 import { IRISES, PATTERNS } from './textures';
 import { EntryThumb, thumbUrl } from './thumbs';
@@ -522,7 +522,7 @@ function FaceTab() {
 }
 
 /* ---------- 頭髮 ---------- */
-type HairKind = 'front' | 'side' | 'back' | 'tail' | 'ahoge';
+type HairKind = 'front' | 'side' | 'back' | 'tail' | 'ahoge' | 'beard';
 const HAIR_PARTS: readonly {
   k: HairKind;
   title: string;
@@ -535,6 +535,7 @@ const HAIR_PARTS: readonly {
   { k: 'back', title: '後面', list: BACKS_HAIR, label: L.BACK_LABEL, length: 'backLength' },
   { k: 'tail', title: '綁起來', list: TAILS, label: L.TAIL_LABEL, length: 'tailLength' },
   { k: 'ahoge', title: '呆毛', list: AHOGES, label: L.AHOGE_LABEL },
+  { k: 'beard', title: '鬍子', list: BEARDS, label: L.BEARD_LABEL, length: 'beardLength' },
 ];
 const hairSlide = (k: keyof typeof HAIR_LIMITS) => {
   const [min, max] = HAIR_LIMITS[k];
@@ -553,6 +554,7 @@ function HairTab() {
   const hair = tool.use((d) => d.now.hair);
   const color = tool.use((d) => d.now.hue.hair);
   const twoTone = tool.use((d) => d.now.hue.hair !== d.now.hue.tip);
+  const ownBeard = tool.use((d) => d.now.hue.beard !== '');
   const mode = useView((s) => s.data.mode);
   return (
     <Col>
@@ -619,7 +621,7 @@ function HairTab() {
           title={p.title}
           persistKey={K(`hair-${p.k}`)}
           summary={p.label[hair[p.k]]}
-          defaultOpen={p.k !== 'ahoge'}
+          defaultOpen={p.k !== 'ahoge' && p.k !== 'beard'}
         >
           <ImageChoice
             label={p.title}
@@ -633,6 +635,18 @@ function HairTab() {
             }}
           />
           {p.length && hair[p.k] !== 'none' ? hairSlide(p.length) : null}
+          {p.k === 'beard' && hair.beard !== 'none' ? (
+            <>
+              <F.Switch
+                label="顏色和頭髮一樣"
+                get={(d) => !d.now.hue.beard}
+                set={(d, v) => {
+                  d.now.hue.beard = v ? '' : d.now.hue.hair;
+                }}
+              />
+              {ownBeard ? <F.Color label={`${L.HUE_LABEL.beard}的顏色`} {...hue('beard')} /> : null}
+            </>
+          ) : null}
         </Section>
       ))}
       <Section title="質感" persistKey={K('hair-feel')}>

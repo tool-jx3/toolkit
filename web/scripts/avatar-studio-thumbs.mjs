@@ -143,6 +143,15 @@ async function setup() {
   for (const v of strands.AHOGES)
     if (v !== 'none')
       add('ahoge', v, (a) => Object.assign(a.hair, { ahoge: v }), ['face', 24, 4, 0.9, -8]);
+  for (const v of strands.BEARDS)
+    if (v !== 'none')
+      add('beard', v, (a) => Object.assign(a.hair, { front: 'back', beard: v }), [
+        'face',
+        22,
+        2,
+        v === 'wizard' ? 1.25 : 0.62,
+        v === 'wizard' ? 11 : 5.5,
+      ]);
   for (const v of wear.SLEEVES)
     add(
       'sleeve',

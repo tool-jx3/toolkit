@@ -218,12 +218,13 @@ export function locksOf(a: Avatar, rig: Rig): Lock[] {
     }
     return [(x - at[0]) / k, p[1], (z - at[2]) / k];
   };
-  const list = strandsOf(a.hair, { head, clear });
+  const list = strandsOf(a.hair, { head, clear, mouth: mouthPlace(a.face, head) });
   /* 帽子底下的頭髮壓扁 */
   const edge = hatEdge(a.gear.hat.kind);
   const press = (l: Lock): Lock | null => {
     if (!edge) return l;
     if (l.id.startsWith('ahoge')) return null;
+    if (l.id.startsWith('beard')) return l;
     const c = head.center;
     return {
       ...l,
@@ -277,7 +278,9 @@ export function hairParts(a: Avatar, rig: Rig, bald = false): HairBuild {
           ? main
           : m.color === 'band'
             ? paint({ color: a.hue.band, stuff: 'cloth' })
-            : paint({ color: m.color, stuff: 'hair', gloss: 0.55 }),
+            : m.color === 'beard'
+              ? paint({ color: a.hue.beard || a.hue.hair, stuff: 'hair', gloss: 0.4 })
+              : paint({ color: m.color, stuff: 'hair', gloss: 0.55 }),
     });
   }
   return { parts, locks, meshes, seat, head };

@@ -31,6 +31,7 @@ import { EARS, type EarKind, type HeadShape, plainHead } from './head';
 import {
   AHOGES,
   BACKS_HAIR,
+  BEARDS,
   FRONTS,
   type HairStyle,
   plainHair,
@@ -102,6 +103,8 @@ export interface Hues {
   /** 另一隻眼睛（異色瞳）；'' ＝一樣 */
   oddTop: string;
   oddLow: string;
+  /** 鬍子；空的＝和頭髮一樣 */
+  beard: string;
   white: string;
   lash: string;
   lip: string;
@@ -197,6 +200,7 @@ export const plainAvatar = (): Avatar => ({
     eyeLow: '#8fd6f2',
     oddTop: '',
     oddLow: '',
+    beard: '',
     white: '#fffdfb',
     lash: '#33262e',
     lip: '#e58a8c',
@@ -252,6 +256,7 @@ export const HAIR_LIMITS = {
   sideLength: [30, 200],
   backLength: [30, 200],
   tailLength: [40, 200],
+  beardLength: [40, 220],
   volume: [60, 170],
   lock: [50, 180],
   wave: [0, 100],
@@ -393,12 +398,13 @@ export function avatarOf(raw: unknown): Avatar {
       back: asOneOf(hair.back, BACKS_HAIR, f.hair.back),
       tail: asOneOf(hair.tail, TAILS, f.hair.tail),
       ahoge: asOneOf(hair.ahoge, AHOGES, f.hair.ahoge),
+      beard: asOneOf(hair.beard, BEARDS, f.hair.beard),
       seed: asNumber(hair.seed, 1, 0, 1e9),
     },
     edits: Object.fromEntries(
       Object.entries(asRecord(d.edits))
         .slice(0, 400)
-        .filter(([k]) => /^[\w-]{1,24}$/.test(k) && k !== '__proto__')
+        .filter(([k]) => /^[\w:-]{1,24}$/.test(k) && k !== '__proto__')
         .map(([k, v]) => [k, editOf(v)]),
     ),
     extra: asArray(d.extra)

@@ -17,8 +17,24 @@ export type TabId =
   | 'output';
 /** 在畫面上拖曳時做什麼：轉鏡頭、擺姿勢、弄頭髮 */
 export type Mode = 'look' | 'pose' | 'hair';
-export const HAIR_TOOLS = ['pick', 'comb', 'cut', 'dye', 'add', 'pluck'] as const;
+export const HAIR_TOOLS = [
+  'pick',
+  'comb',
+  'smooth',
+  'pinch',
+  'puff',
+  'length',
+  'cut',
+  'dye',
+  'add',
+  'pluck',
+] as const;
 export type HairTool = (typeof HAIR_TOOLS)[number];
+/** 有圓圈的筆刷；後面四個按著不動也會一直作用 */
+export const HOLD_TOOLS = ['smooth', 'pinch', 'puff', 'length'] as const;
+export type HoldTool = (typeof HOLD_TOOLS)[number];
+export const isHold = (t: HairTool): t is HoldTool => (HOLD_TOOLS as readonly string[]).includes(t);
+export const hasRing = (t: HairTool): boolean => t === 'comb' || isHold(t);
 export type OutputKind = 'image' | 'moods' | 'motion' | 'model';
 interface View {
   tab: TabId;
@@ -35,6 +51,10 @@ interface View {
   twin: boolean;
   /** 梳子、剪刀的大小（px） */
   brush: number;
+  /** 筆刷多用力（%） */
+  force: number;
+  /** 反過來：蓬鬆變壓平、變長變成變短 */
+  flip: boolean;
   dye: string;
   slot: ClothSlot;
   gear: GearSlot;
@@ -54,6 +74,8 @@ export const useView = createPreviewStore<View>(TOOL_ID, {
   lock: '',
   twin: true,
   brush: 60,
+  force: 50,
+  flip: false,
   dye: '#e85a8a',
   slot: 'top',
   gear: 'hat',

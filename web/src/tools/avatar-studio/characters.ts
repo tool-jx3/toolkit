@@ -11,7 +11,7 @@ import {
 import type { Figure } from './body';
 import { mixHex, tint } from './color';
 import { BROW_KINDS, EYE_SHAPES, LASHES, NOSES } from './face';
-import { AHOGES, BACKS_HAIR, FRONTS, rng, SIDES_HAIR, TAILS } from './strands';
+import { AHOGES, BACKS_HAIR, BEARDS, FRONTS, rng, SIDES_HAIR, TAILS } from './strands';
 import { IRISES } from './textures';
 import type { Outfit } from './wear';
 
@@ -716,6 +716,46 @@ export const SAMPLES: readonly Sample[] = [
     },
   },
   {
+    id: 'sage',
+    name: '老賢者',
+    pose: 'staff-stand',
+    mood: 'smile',
+    look: {
+      body: build('man'),
+      face: { ...MALE_FACE, eye: 'droop' },
+      hair: {
+        front: 'back',
+        side: 'none',
+        back: 'long',
+        backLength: 70,
+        beard: 'wizard',
+        beardLength: 110,
+      },
+      hue: {
+        hair: '#e9ecf2',
+        tip: '#c9d0e0',
+        fade: 40,
+        brow: '#d3d8e3',
+        eyeTop: '#3a5f8f',
+        eyeLow: '#a9d4f0',
+      },
+      outfit: {
+        top: { sleeve: 'plain', sleeveLength: 100, neck: 'crew', fit: 20 },
+        bottom: { kind: 'long' },
+        outer: { kind: 'robe', open: 45 },
+        waist: 'sash',
+        shoes: 'boots',
+      },
+      cloth: {
+        top: { main: '#4a5a86' },
+        bottom: { main: '#4a5a86', sub: '#d9b765' },
+        outer: { main: '#2f3c66', sub: '#d9b765', trim: '#d9b765' },
+        waist: { main: '#d9b765' },
+        shoes: { main: '#5a4636' },
+      },
+    },
+  },
+  {
     id: 'rogue',
     name: '盜賊',
     pose: 'taunt',
@@ -1267,6 +1307,7 @@ export function roll(seed: number, a: Avatar, part: RollPart): Avatar {
       messy: range(5, 60),
       part: range(-40, 40),
       seed: Math.floor(r() * 1e8) + 1,
+      beard: firm && r() < 0.22 ? pick(BEARDS) : 'none',
     };
     const h = pick(HAIR_HUES);
     out.hue.hair = h;

@@ -284,6 +284,7 @@ export const MARKS = [
   'star',
   'tear',
   'heart',
+  'stubble',
   'whiskers',
   'stripe',
   'fang-paint',
@@ -1059,6 +1060,24 @@ function markLayers(f: Face, h: HeadModel, x: Expression): Layer[] {
           (t) => 0.42 * Math.sin(Math.PI * t),
           26,
         );
+      });
+    if (k === 'stubble')
+      add(k, 'mark', 2, (g) => {
+        const m = mouthPlace(f, h);
+        /* 一點一點的短鬍子：下巴、嘴角旁邊、人中兩側，照固定的間隔錯開 */
+        for (let row = 0; row < 7; row++)
+          for (let i = -9; i <= 9; i++) {
+            const x = (i + (row % 2 ? 0.5 : 0)) * 0.44;
+            const y = 0.25 + row * 0.52 + Math.abs(x) * 0.12;
+            const nearLips = Math.abs(x) < m.w + 0.5 && Math.abs(y - m.y) < 0.62;
+            const above = y > m.y + 0.6 && (Math.abs(x) > 2.1 || Math.abs(x) < 0.25);
+            if (nearLips || above || y > m.y + 1.5 || Math.abs(x) > 4.1 - row * 0.12) continue;
+            g.stroke(
+              (t) => [x + t * 0.03 * i, y + 0.11 - t * 0.22],
+              () => 0.055,
+              2,
+            );
+          }
       });
     if (k === 'whiskers')
       add(k, 'mark', 2, (g) => {

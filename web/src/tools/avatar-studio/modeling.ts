@@ -430,8 +430,11 @@ export async function makeVrm(
     const ids = new Set(
       wardrobe.clothes.filter((c) => c.slot === 'bottom').flatMap((c) => c.parts.map((p) => p.id)),
     );
+    /* 蓋在裙子外面的（圍裙、大衣、長袍）跟著同一組搖，抬腿時才不會分開、露出裡面剪掉的地方 */
     const over = new Set(
-      wardrobe.clothes.filter((c) => c.slot === 'waist').flatMap((c) => c.parts.map((p) => p.id)),
+      wardrobe.clothes
+        .filter((c) => c.slot === 'waist' || c.slot === 'outer')
+        .flatMap((c) => c.parts.map((p) => p.id)),
     );
     const top = rig.place.hips.p.y;
     const points = joined(wear.filter((p) => ids.has(p.id)).map((p) => p.geo.position));

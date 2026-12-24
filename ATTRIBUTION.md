@@ -457,7 +457,7 @@
 | `full-figure` | 全身立繪 | [CHARAT](https://charat.me/)（只參考「選零件組成全身的角色」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；零件、配色、範例的人都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `hero-mini` | 立體冒險者棋子 | [Hero Forge](https://www.heroforge.com/)（只參考「選零件組成可以列印的立體棋子」這個想法，沒有讀它的程式，也沒有使用它的模型、圖與文字；模型、姿勢、配色、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 | `cloth-folds` | 布料皺褶參考 | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，布料模擬、裁片縫合、布碰身體的做法參考它改寫；原作附的 AC03 衣服、貼圖、人體、動作與碰撞資料不在 MIT 範圍內，全部沒有使用，衣服的版型、布料、姿勢、練習都是本站自己做的） | —（新收錄，沒有舊版） |
-| `avatar-studio` | 立體捏角色 | [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的） | —（新收錄，沒有舊版） |
+| `avatar-studio` | 立體捏角色 | [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的） | —（新收錄，沒有舊版） |
 | `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
 | `any-dice` | 萬用擲骰 | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用） | —（新收錄，沒有舊版） |
 | `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
@@ -886,7 +886,7 @@
 
 `cloth-folds`（布料皺褶參考，2026-12-24，使用者貼了一則介紹它的貼文）參考 [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，授權全文在 `web/src/tools/cloth-folds/UPSTREAM_LICENSE`）改寫：位置式的布料計算（XPBD）、把裁片縫起來、布碰布與布碰身體、用手拉布的做法。原作的授權說明寫明 AC03 衣服、貼圖、人體、動作、碰撞資料與它們的算圖**不在 MIT 範圍內**，本站完全沒有使用：衣服的版型（`cut.ts`、`wardrobe.ts`）、布料的數值、練習、縮圖都是本站自己做的，人偶與姿勢是人物姿勢參考那一份（`web/src/core/doll`）。
 
-`avatar-studio`（立體捏角色，2026-12-24，使用者貼了它的 GitHub 連結）參考 [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，授權全文在 `web/src/tools/avatar-studio/UPSTREAM_LICENSE`）改寫：在瀏覽器裡捏身體與臉、梳剪頭髮、穿衣服、擺姿勢、存 VRM 的整套流程。原作的 `LICENSES.md` 寫明它附的角色、衣服、頭髮、貼圖另外照發行者的條款，本站完全沒有使用：身體、頭、五官、髮型、衣服、配件、花紋、瞳孔、縮圖都是本站用算式做的（`web/src/tools/avatar-studio/`），姿勢與手上的東西是人物姿勢參考那一份（`web/src/core/doll`）。
+`avatar-studio`（立體捏角色，2026-12-24，使用者貼了它的 GitHub 連結）參考 [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，授權全文在 `web/src/tools/avatar-studio/UPSTREAM_LICENSE`）改寫：在瀏覽器裡捏身體與臉、梳剪頭髮、穿衣服、擺姿勢、存 VRM 的整套流程。原作的 `LICENSES.md` 寫明它附的角色、衣服、頭髮、貼圖另外照發行者的條款，本站完全沒有使用：身體、頭、五官、髮型、衣服、配件、花紋、瞳孔、縮圖都是本站用算式做的（`web/src/tools/avatar-studio/`），姿勢與手上的東西是人物姿勢參考那一份（`web/src/core/doll`）。頭髮的撫平、捏成束、蓬鬆、長短筆刷與鬍子，功能參考 [vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT）的說明，程式是自己寫的，沒有沿用它的程式碼。
 
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 

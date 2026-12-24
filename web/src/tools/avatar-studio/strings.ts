@@ -7,7 +7,15 @@ import type { BrowKind, EyeShape, Face, LashKind, MarkKind, MouthKind, NoseKind 
 import type { EarKind, HeadShape } from './head';
 import type { Motion } from './model';
 import type { HairTool, OutputKind } from './session';
-import type { AhogeKind, BackKind, FrontKind, HairStyle, SideKind, TailKind } from './strands';
+import type {
+  AhogeKind,
+  BackKind,
+  BeardKind,
+  FrontKind,
+  HairStyle,
+  SideKind,
+  TailKind,
+} from './strands';
 import type { Shot } from './studio';
 import type { IrisKind, PatternKind } from './textures';
 import type {
@@ -119,6 +127,7 @@ export const MARK_LABEL: Record<MarkKind, string> = {
   star: '星星',
   tear: '淚滴',
   heart: '愛心',
+  stubble: '鬍碴',
   whiskers: '貓鬍鬚',
   stripe: '臉上的橫紋',
   'fang-paint': '獸紋',
@@ -205,11 +214,24 @@ export const AHOGE_LABEL: Record<AhogeKind, string> = {
   spring: '彈簧',
   bolt: '閃電',
 };
+export const BEARD_LABEL: Record<BeardKind, string> = {
+  none: '沒有',
+  thin: '細鬍',
+  stache: '八字鬍',
+  curl: '翹鬍',
+  walrus: '厚鬍',
+  goatee: '山羊鬍',
+  vandyke: '上下都有',
+  strap: '沿著下巴',
+  full: '絡腮鬍',
+  wizard: '長鬍',
+};
 export const HAIR_SLIDE: Partial<Record<keyof HairStyle, string>> = {
   frontLength: '瀏海長度',
   sideLength: '鬢髮長度',
   backLength: '後面長度',
   tailLength: '綁起來的長度',
+  beardLength: '鬍子長度',
   volume: '蓬鬆',
   lock: '髮束寬度',
   wave: '捲度',
@@ -219,6 +241,10 @@ export const HAIR_SLIDE: Partial<Record<keyof HairStyle, string>> = {
 export const TOOL_LABEL: Record<HairTool, string> = {
   pick: '選一縷',
   comb: '梳',
+  smooth: '撫平',
+  pinch: '捏成束',
+  puff: '蓬鬆',
+  length: '長短',
   cut: '剪',
   dye: '染',
   add: '加',
@@ -227,6 +253,10 @@ export const TOOL_LABEL: Record<HairTool, string> = {
 export const TOOL_HINT: Record<HairTool, string> = {
   pick: '點一縷頭髮，再拖上面的圓點改形狀。點空白的地方拖曳是轉鏡頭。',
   comb: '在頭髮上拖曳，圓圈裡的頭髮會跟著走。',
+  smooth: '按著或拖過翹起來的頭髮，會順著旁邊的方向躺好，長度不變。',
+  pinch: '按著不放，圓圈裡的髮尾會往中間靠，收成一束。',
+  puff: '按著不放，圓圈裡的頭髮會慢慢蓬起來，或貼回頭上。',
+  length: '按著不放，圓圈裡的頭髮會慢慢變長或變短。',
   cut: '像剪刀一樣在頭髮上劃一刀，劃到哪裡就剪到哪裡。只剪得到靠近鏡頭這一面的。',
   dye: '點或劃過要染的那幾縷。',
   add: '從頭上開始往外畫一條線，就會長出一縷；只點一下會自然垂下來。',
@@ -567,6 +597,7 @@ export const HUE_LABEL: Partial<Record<keyof Hues, string>> = {
   eyeLow: '眼睛（下）',
   oddTop: '右眼（上）',
   oddLow: '右眼（下）',
+  beard: '鬍子',
   white: '眼白',
   lash: '睫毛',
   brow: '眉毛',
@@ -662,7 +693,7 @@ export const S = {
   usage: [
     '從「開始」挑一個最接近的角色，或按「隨機一個角色」，再到「身體」「臉」「頭髮」「衣服」「配件」一樣一樣換。',
     '拖曳預覽轉動，滾輪或兩指縮放。',
-    '預覽上面切到「姿勢」，拖圓點可以直接擺姿勢；切到「頭髮」，可以一縷一縷梳、剪、染、加。',
+    '預覽上面切到「姿勢」，拖圓點可以直接擺姿勢；切到「頭髮」，可以一縷一縷梳、撫平、弄蓬、剪、染、加。',
     '「頭髮」的「左右一起」打開時，兩邊會一起改。',
     '「匯出」有四種：透明的圖片、整組表情差分、會動的圖，還有 GLB 與 VRM 3D 檔。',
     '表情差分的每一張位置都一樣，可以直接當 CCFOLIA 的立繪差分。',

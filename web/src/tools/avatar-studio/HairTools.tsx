@@ -1,12 +1,21 @@
 /** 弄頭髮的工具列：在預覽下面，手機上也按得到。 */
 import { Trash2, Undo } from 'lucide-react';
-import { Button, Field, Segmented, Slider, Toggle } from '@/ui';
+import { Button, Chips, Field, Segmented, Slider, Toggle } from '@/ui';
 import { ColorField } from '@/ui/ColorField';
 import { GestureScope } from '@/ui/GestureScope';
 import { createBarber, editLock, pluck } from './barber';
 import type { LockEdit } from './hair';
 import { tool } from './model';
-import { getStudio, HAIR_TOOLS, type HairTool, patchView, useView, viewNow } from './session';
+import {
+  getStudio,
+  HAIR_TOOLS,
+  type HairTool,
+  hasRing,
+  isHold,
+  patchView,
+  useView,
+  viewNow,
+} from './session';
 import { TOOL_HINT, TOOL_LABEL } from './strings';
 
 const chosen = (): string[] => {
@@ -80,18 +89,47 @@ export function HairTools() {
   return (
     <div className="flex w-full min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Segmented<HairTool>
+        <Chips
           aria-label="弄頭髮的工具"
-          size="sm"
+          items={HAIR_TOOLS.map((value) => ({ value, label: TOOL_LABEL[value] }))}
           value={v.tool}
-          onValueChange={(t) => patchView({ tool: t })}
-          options={HAIR_TOOLS.map((value) => ({ value, label: TOOL_LABEL[value] }))}
+          onPick={(t) => patchView({ tool: t as HairTool, flip: false })}
         />
         <Field label="左右一起" layout="inline">
           <Toggle checked={v.twin} onCheckedChange={(twin) => patchView({ twin })} />
         </Field>
-        {v.tool === 'comb' ? (
-          <Field label="梳子大小" className="min-w-56 flex-1">
+        {v.tool === 'puff' || v.tool === 'length' ? (
+          <Segmented
+            aria-label="往哪邊改"
+            size="sm"
+            value={v.flip ? 'less' : 'more'}
+            onValueChange={(t) => patchView({ flip: t === 'less' })}
+            options={
+              v.tool === 'puff'
+                ? [
+                    { value: 'more', label: '蓬起來' },
+                    { value: 'less', label: '壓平' },
+                  ]
+                : [
+                    { value: 'more', label: '變長' },
+                    { value: 'less', label: '變短' },
+                  ]
+            }
+          />
+        ) : null}
+        {isHold(v.tool) ? (
+          <Field label="力道" className="min-w-56 flex-1">
+            <Slider
+              min={10}
+              max={100}
+              unit="%"
+              value={v.force}
+              onChange={(force) => patchView({ force })}
+            />
+          </Field>
+        ) : null}
+        {hasRing(v.tool) ? (
+          <Field label="筆刷大小" className="min-w-56 flex-1">
             <Slider
               min={20}
               max={160}

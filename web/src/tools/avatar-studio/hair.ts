@@ -198,8 +198,16 @@ export function applyEdit(l: Lock, e: LockEdit | undefined): Lock | null {
     else {
       const p = resample(l.path, 9);
       const end = p.at(-1) as V3;
-      const d = sub(end, p.at(-2) as V3);
-      path = [...p, add(end, unit(d), pathLength(l.path) * (cut - 1))];
+      /* 變長的部分慢慢往下垂；照原本的方向直直加長，瀏海會在臉前面交叉 */
+      let d = unit(sub(end, p.at(-2) as V3));
+      const step = (pathLength(l.path) * (cut - 1)) / 4;
+      path = [...p];
+      let q = end;
+      for (let i = 0; i < 4; i++) {
+        d = unit(add(d, [0, -1, 0], 0.55));
+        q = add(q, d, step);
+        path.push(q);
+      }
     }
   }
   if (e.move?.some((v) => v[0] || v[1] || v[2])) {

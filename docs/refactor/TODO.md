@@ -74,7 +74,7 @@
 
 | 併進 | 來源 | 授權 | 補什麼 | 工作量 |
 |---|---|---|---|---|
-| avatar-studio | 本站（2026-12-24 引入時沒做的；參考 [azakhary/humanoit](https://github.com/azakhary/humanoit)） | **MIT**（程式；附的角色素材另有條款，不可以用） | 原作有、這裡沒做的：寫實的皮膚與打光；放自己的衣服模型（GLB）進來；從照片對出臉型；衣服的版型與布料模擬（`core/cloth` 可以用）；讓 AI 操作的介面。另外想到的：坐姿的椅子、靠著的牆；兩個人站在一起；把 VRM 直接送到讀 VRM 的工具（`core/handoff`） | 中～大 |
+| avatar-studio | 本站（2026-12-24 引入時沒做的；參考 [azakhary/humanoit](https://github.com/azakhary/humanoit)） | **MIT**（程式；附的角色素材另有條款，不可以用） | 原作有、這裡沒做的：寫實的皮膚與打光；放自己的衣服模型（GLB）進來；從照片對出臉型；衣服的版型與布料模擬（`core/cloth` 可以用）；讓 AI 操作的介面。[mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT）有、這裡沒做的：一根一根的寫實髮絲、從 GLB 頭像把頭髮抽出來、存成 Alembic。另外想到的：坐姿的椅子、靠著的牆；兩個人站在一起；把 VRM 直接送到讀 VRM 的工具（`core/handoff`） | 中～大 |
 | stream-pack | 本站（2026-12-22 引入時沒做的；規格第 5 節、D5、D11） | — | 即時讀 Twitch／YouTube 的聊天（要連外部服務，主控定不做）；OBS 的 websocket 控制（不做）；從聊天視窗、通話立繪產生器直接「送到直播畫面包」（現在是貼上 CSS；`core/handoff` 可以用）；開場畫面放劇本封面圖；直式（9:16）的一套 | 小～中 |
 | puzzle-sheet | 本站（2026-12-22 引入時沒做的；規格 1.8、D8） | — | 數織的彩色格子與更大的圖；殺手數獨、對角線數獨、6 × 6 的小數獨；找字用不規則外形（剪影裡才有字）；迷宮的圓形與立體交叉、從圖片外形挖；玩家的 HTML 加計時與提示（一段一段開 GM 說明的提示）；把題目直接放進 CCFOLIA 房間 ZIP、送到線索道具產生器當底圖（`core/handoff`） | 小～中 |
 | point-map | 本站（2026-12-22 引入時沒做的；規格 1.7、D9；功能參考 [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker) `1da0441`，未授權） | — | 真正的「送到劇本排版台」（現在是複製＋開新分頁：scenario-editor 沒有收件的入口，要先決定送來的內容是開新作品還是接在目前的作品後面）；描述裡提到別的地點時跟著改名改號；兩端各自上鎖；從室內平面圖產生器（floor-plan）的房間清單帶進地點；玩家版做成可以點的單檔 HTML（和 clue-map 的分工要先想） | 小～中 |

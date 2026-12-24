@@ -38,7 +38,14 @@ interface Cam {
 interface Hook {
   now(): Doc;
   edit(f: (d: Doc) => void): void;
-  view(): { shot: string; lock: string; mode: string; cam: Cam | null; ready: boolean };
+  view(): {
+    busy: boolean;
+    shot: string;
+    lock: string;
+    mode: string;
+    cam: Cam | null;
+    ready: boolean;
+  };
   patch(v: Rec): void;
   aim(shot: string): void;
   studio(): {
@@ -170,7 +177,7 @@ test('在畫面上剪頭髮、染頭髮、選一縷，可以復原', async ({ pa
     .toBe(true);
   await nextStep(page);
   const cut = Object.keys((await doc(page)).now.edits).length;
-  await radio(page, '染');
+  await button(page, '染').click();
   await drag(page, [0.35, 0.3], [0.65, 0.32]);
   await expect
     .poll(async () => Object.values((await doc(page)).now.edits).filter((e) => e.color).length)
@@ -178,7 +185,7 @@ test('在畫面上剪頭髮、染頭髮、選一縷，可以復原', async ({ pa
   await page.getByRole('button', { name: '復原' }).click();
   expect(Object.values((await doc(page)).now.edits).filter((e) => e.color)).toHaveLength(0);
   expect(Object.keys((await doc(page)).now.edits)).toHaveLength(cut);
-  await radio(page, '選一縷');
+  await button(page, '選一縷').click();
   await drag(page, [0.45, 0.3], [0.45, 0.3]);
   await expect.poll(async () => (await on(page, (h) => h.view())).lock).not.toBe('');
   await button(page, '拿掉').click();
@@ -186,6 +193,82 @@ test('在畫面上剪頭髮、染頭髮、選一縷，可以復原', async ({ pa
   await button(page, '全部變回原本').click();
   expect((await doc(page)).now.edits).toEqual({});
   expect(errors).toEqual([]);
+});
+
+test('頭髮的筆刷：撫平、捏成束、蓬鬆、長短；重新開頁還在；鬍子', async ({ page }) => {
+  const errors = await open(page);
+  await on(page, (h) => {
+    h.edit((d) => {
+      d.now.hair.messy = 90;
+    });
+    h.patch({ mode: 'hair' });
+    h.aim('bust');
+  });
+  await page.waitForTimeout(400);
+  const canvas = page.getByTestId('avatar-canvas');
+  /** 按著不放一下 */
+  const hold = async (x: number, y: number) => {
+    await canvas.scrollIntoViewIfNeeded();
+    const b = await canvas.boundingBox();
+    if (!b) throw new Error('沒有畫布');
+    await page.mouse.move(b.x + x * b.width, b.y + y * b.height);
+    await page.mouse.down();
+    await page.waitForTimeout(700);
+    await page.mouse.up();
+    await nextStep(page);
+  };
+  const edits = async () => Object.values((await doc(page)).now.edits);
+  await button(page, '長短').click();
+  await radio(page, '變短');
+  await hold(0.5, 0.33);
+  expect((await edits()).some((e) => (e.cut as number) < 0.95)).toBe(true);
+  await radio(page, '變長');
+  await hold(0.5, 0.3);
+  for (const [name, x, y] of [
+    ['撫平', 0.3, 0.4],
+    ['捏成束', 0.66, 0.72],
+    ['蓬鬆', 0.5, 0.2],
+  ] as const) {
+    const was = JSON.stringify(await edits());
+    await button(page, name).click();
+    await hold(x, y);
+    const now = await edits();
+    expect(JSON.stringify(now), name).not.toBe(was);
+    expect(
+      now.some((e) => (e.move as number[][] | undefined)?.flat().some((v) => Math.abs(v) > 0.05)),
+      name,
+    ).toBe(true);
+  }
+  await tab(page, '頭髮');
+  await button(page, '鬍子').click();
+  await radio(page, '絡腮鬍');
+  await page.getByRole('switch', { name: '顏色和頭髮一樣' }).click();
+  const before = (await doc(page)).now;
+  expect(before.hair.beard).toBe('full');
+  await page.waitForTimeout(1200);
+  await page.reload();
+  await ready(page);
+  /* 存檔後 −0 會變成 0，先轉一次再比 */
+  expect((await doc(page)).now.edits).toEqual(JSON.parse(JSON.stringify(before.edits)));
+  expect((await doc(page)).now.hair.beard).toBe('full');
+  expect(errors).toEqual([]);
+});
+
+test('換成比較高的角色，頭頂不會被切掉', async ({ page }) => {
+  await open(page);
+  for (const id of ['chibi', 'detective']) {
+    await page.getByTestId(`avatar-sample-${id}`).click();
+    await expect.poll(async () => (await on(page, (h) => h.view())).busy).toBe(false);
+  }
+  const head = await on(page, (h) => {
+    const s = h.studio();
+    const p = s.stand.place.head?.p.clone() as { y: number };
+    p.y += 27;
+    return s.stage.project(
+      (p as unknown as { applyMatrix4(m: unknown): unknown }).applyMatrix4(s.stand.matrix),
+    );
+  });
+  expect(head.y).toBeGreaterThan(0.01);
 });
 
 test('姿勢：挑一個、拖圓點、手上拿東西、鏡頭', async ({ page }) => {

@@ -76,7 +76,7 @@ export function hairSprings(h: HairBuild, first: number): HairSpring {
     const tip = pts.at(-1) as V3;
     const mid = pts[Math.round((k + 16) / 2)] as V3;
     const a = Math.atan2(mid[0] + tip[0] - 2 * c[0], mid[2] + tip[2] - 2 * c[2]);
-    const key = `${Math.round((a / (Math.PI * 2)) * 12 + 12) % 12}${length > 22 ? 'L' : 'S'}`;
+    const key = `${l.id.startsWith('beard') ? 'beard' : ''}${Math.round((a / (Math.PI * 2)) * 12 + 12) % 12}${length > 22 ? 'L' : 'S'}`;
     const list = groups.get(key) ?? [];
     groups.set(key, list);
     list.push({ id: l.id, from: k / 16, path: free, length });

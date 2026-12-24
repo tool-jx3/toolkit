@@ -59,6 +59,19 @@ export const TAILS = [
   'drills',
 ] as const;
 export const AHOGES = ['none', 'one', 'two', 'curl', 'spring', 'bolt'] as const;
+export const BEARDS = [
+  'none',
+  'thin',
+  'stache',
+  'curl',
+  'walrus',
+  'goatee',
+  'vandyke',
+  'strap',
+  'full',
+  'wizard',
+] as const;
+export type BeardKind = (typeof BEARDS)[number];
 export type FrontKind = (typeof FRONTS)[number];
 export type SideKind = (typeof SIDES_HAIR)[number];
 export type BackKind = (typeof BACKS_HAIR)[number];
@@ -70,11 +83,13 @@ export interface HairStyle {
   back: BackKind;
   tail: TailKind;
   ahoge: AhogeKind;
+  beard: BeardKind;
   /** 百分比 */
   frontLength: number;
   sideLength: number;
   backLength: number;
   tailLength: number;
+  beardLength: number;
   volume: number;
   /** 髮束的寬度 */
   lock: number;
@@ -91,10 +106,12 @@ export const plainHair = (): HairStyle => ({
   back: 'long',
   tail: 'none',
   ahoge: 'none',
+  beard: 'none',
   frontLength: 100,
   sideLength: 100,
   backLength: 100,
   tailLength: 100,
+  beardLength: 100,
   volume: 100,
   lock: 100,
   wave: 0,
@@ -118,11 +135,16 @@ export type Clear = (p: V3, gap: number) => V3;
 export interface HairScene {
   head: HeadModel;
   clear: Clear;
+  /** 嘴在哪裡：鬍子長在它上面、下面 */
+  mouth?: { y: number; w: number };
 }
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export function strandsOf(h: HairStyle, { head, clear }: HairScene): Lock[] {
+export function strandsOf(
+  h: HairStyle,
+  { head, clear, mouth = { y: 2.45, w: 1.22 } }: HairScene,
+): Lock[] {
   const C = [...head.center] as V3;
   const vol = h.volume / 100;
   const W = h.lock / 100;
@@ -900,6 +922,125 @@ export function strandsOf(h: HairStyle, { head, clear }: HairScene): Lock[] {
         band(s > 0 ? 'l' : 'r', t, 1.2);
         coil(`tail:${s > 0 ? 'l' : 'r'}`, add(t, [s * 1.6, 0, 0]), [s * 0.28, -1, 0], 28 * tl, 2.9);
       }
+      break;
+    default:
+      break;
+  }
+
+  /* ---------- 鬍子 ---------- */
+  const el = h.beardLength / 100;
+  /** 鬍子的一小束：不跟著「凌亂」，那是給長頭髮的，用在這裡會整束跑掉 */
+  const tuft = (id: string, path: V3[], width: number, more: Partial<Lock> = {}) => {
+    out.push({
+      id: `beard:${id}`,
+      path,
+      width,
+      thick: width * 0.5,
+      tip: 0.95,
+      root: 0.55,
+      belly: 0.4,
+      color: 'beard',
+      sway: 0,
+      ...more,
+    });
+  };
+  const lipY = mouth.y;
+  const under = 4.35;
+  /** 上唇：從人中往旁邊梳，一邊 n 束 */
+  const lip = (n: number, reach: number, drop: number, w: number, tipUp = 0) => {
+    for (const s of [1, -1])
+      for (let i = 0; i < n; i++) {
+        const t = n === 1 ? 0 : i / (n - 1);
+        const x0 = 0.14 + t * reach * Math.min(0.42, 0.075 * n);
+        const y0 = lerp(under - 0.1, under - 0.32, t);
+        const x1 = lerp(reach * 0.5, reach, n === 1 ? 1 : t) * lerp(1, el, 0.6);
+        const y1 = lipY + 0.62 - drop * (0.55 + 0.45 * t) * el;
+        const path = [
+          face(x0 * s, y0, 0.12),
+          face(lerp(x0, x1, 0.45) * s, lerp(y0, y1, 0.35) + 0.06, 0.42),
+          face(x1 * s, y1, 0.36),
+        ];
+        if (tipUp) {
+          const end = path[2] as V3;
+          path.push(
+            add(end, [s * 0.62 * el, 0.12 + tipUp * 0.2, -0.1]),
+            add(end, [s * 0.85 * el, tipUp * el, 0]),
+          );
+        }
+        tuft(`${s > 0 ? 'l' : 'r'}lip${i}`, path, w);
+      }
+  };
+  /** 下巴的邊：a＝離正前方幾度，low＝離下巴多高 */
+  const jaw = (a: number, up: number, lift: number): V3 => {
+    const r = (a * Math.PI) / 180;
+    const rise = 0.35 + (Math.abs(a) / 90) ** 1.7 * 6.2 + up;
+    return on([Math.sin(r) * 7.6, rise, Math.cos(r) * 7.8], lift);
+  };
+  /** 沿著下巴長一圈 */
+  const rim = (to: number, n: number, up: number, length: number, w: number, row: string) => {
+    for (let i = 0; i < n; i++) {
+      const u = (i / (n - 1)) * 2 - 1;
+      const a = u * to;
+      /* 嘴巴前面要留空 */
+      const low = (b: number) => (Math.abs(b) < 26 ? Math.min(up, lipY - 1.15) : up);
+      /* 往前往下斜斜地長，一束疊一束；直直往下會像一串珠子 */
+      const slant = Math.sign(u) * 9 * Math.min(1, Math.abs(u) * 3);
+      const l = length * el * (1 - 0.45 * Math.abs(u) ** 1.6);
+      const p = jaw(a + slant * 0.6, low(a) + 0.35, 0);
+      const q = jaw(a, low(a) - 0.35, 0.34);
+      const e = jaw(a - slant * 0.7, low(a) - 0.9, 0.42);
+      const end: V3 = [e[0] * 0.95, e[1] - l, e[2] * 0.97 + 0.1];
+      tuft(`${row}${i}`, [p, q, mix3(q, end, 0.5), end], w);
+    }
+  };
+  /** 下巴中間往下長的一把 */
+  const chin = (spread: number, n: number, length: number, w: number, hangs = false) => {
+    for (let i = 0; i < n; i++) {
+      const u = n === 1 ? 0 : (i / (n - 1)) * 2 - 1;
+      const x = u * spread;
+      const p = face(x, Math.max(0.35, lipY - 1.25 - Math.abs(u) * 0.25), 0.1);
+      const q = add(face(x * 1.05, 0.2, 0.55), [0, -0.35, 0]);
+      const l = length * el * (1 - 0.35 * u * u);
+      const down = hangs
+        ? hang(q, [u * 0.08, -1, 0.16], l, { gap: 0.5, pull: 0.3 })
+        : [add(q, [-x * 0.22, -l * 0.55, 0.12]), add(q, [-x * 0.55, -l, 0.05])];
+      tuft(`chin${i}`, [p, q, ...down], w, hangs ? { sway: 0.8, belly: 0.35 } : {});
+    }
+  };
+  switch (h.beard) {
+    case 'thin':
+      lip(1, 2.0, 0.35, 0.42);
+      break;
+    case 'stache':
+      lip(3, 2.5, 1.0, 0.8);
+      break;
+    case 'curl':
+      lip(2, 2.1, 0.25, 0.66, 1.25);
+      break;
+    case 'walrus':
+      lip(5, 2.7, 1.55, 1.0);
+      break;
+    case 'goatee':
+      chin(1.0, 5, 2.6, 0.95);
+      break;
+    case 'vandyke':
+      lip(3, 2.2, 0.55, 0.6);
+      chin(0.75, 4, 3.0, 0.85);
+      break;
+    case 'strap':
+      rim(84, 35, 0.4, 0.5, 0.95, 'jaw');
+      break;
+    case 'full':
+      rim(84, 27, 1.6, 0.9, 1.25, 'top');
+      rim(82, 31, 0.4, 1.7, 1.25, 'jaw');
+      chin(1.3, 7, 1.9, 1.05);
+      lip(4, 2.7, 1.25, 0.95);
+      break;
+    case 'wizard':
+      rim(84, 25, 1.6, 1.6, 1.4, 'top');
+      rim(80, 27, 0.4, 5.0, 1.6, 'jaw');
+      chin(2.8, 9, 21, 2.2, true);
+      lip(4, 3.0, 2.6, 1.0);
       break;
     default:
       break;

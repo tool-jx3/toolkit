@@ -21,7 +21,14 @@ import { MOODS } from '@/tools/avatar-studio/moods';
 import { matricesOf, standFor } from '@/tools/avatar-studio/posing';
 import { BONES, rigOf } from '@/tools/avatar-studio/rig';
 import { CHAIN, onChain, skirtSprings } from '@/tools/avatar-studio/springs';
-import { AHOGES, BACKS_HAIR, FRONTS, SIDES_HAIR, TAILS } from '@/tools/avatar-studio/strands';
+import {
+  AHOGES,
+  BACKS_HAIR,
+  BEARDS,
+  FRONTS,
+  SIDES_HAIR,
+  TAILS,
+} from '@/tools/avatar-studio/strands';
 import * as L from '@/tools/avatar-studio/strings';
 import { blinkAt, talkAt } from '@/tools/avatar-studio/studio';
 import { PATTERNS } from '@/tools/avatar-studio/textures';
@@ -65,7 +72,7 @@ function sound(a: Avatar, name: string): number {
 
 describe('角色', () => {
   it('現成的角色：姿勢、表情都存在，名字和縮圖都有', () => {
-    expect(SAMPLES).toHaveLength(24);
+    expect(SAMPLES).toHaveLength(25);
     for (const s of SAMPLES) {
       expect(poseOf(s.pose)?.actors, s.id).toHaveLength(1);
       expect(
@@ -74,7 +81,7 @@ describe('角色', () => {
       ).toBe(true);
       expect(thumbUrl('sample', s.id), s.id).toBeTruthy();
     }
-    expect(new Set(SAMPLES.map((s) => JSON.stringify(sampleAvatar(s.id)))).size).toBe(24);
+    expect(new Set(SAMPLES.map((s) => JSON.stringify(sampleAvatar(s.id)))).size).toBe(25);
   });
   it('每一個選項都有名稱和縮圖', () => {
     const kinds: [string, readonly string[], Record<string, string>][] = [
@@ -83,6 +90,7 @@ describe('角色', () => {
       ['back', BACKS_HAIR, L.BACK_LABEL],
       ['tail', TAILS, L.TAIL_LABEL],
       ['ahoge', AHOGES, L.AHOGE_LABEL],
+      ['beard', BEARDS, L.BEARD_LABEL],
       ['sleeve', SLEEVES, L.SLEEVE_LABEL],
       ['collar', COLLARS, L.COLLAR_LABEL],
       ['bottom', BOTTOMS, L.BOTTOM_LABEL],
@@ -175,6 +183,36 @@ describe('臉', () => {
 });
 
 describe('頭髮', () => {
+  it('鬍子：每一種都長得出來、在臉的下半部；戴帽子也還在', () => {
+    for (const beard of BEARDS) {
+      const a = sampleAvatar('sage');
+      a.hair.beard = beard;
+      a.gear.hat.kind = 'witch';
+      const tufts = locksOf(a, rigOf(a.body)).filter((l) => l.id.startsWith('beard:'));
+      if (beard === 'none') {
+        expect(tufts).toHaveLength(0);
+        continue;
+      }
+      expect(tufts.length, beard).toBeGreaterThan(1);
+      expect(new Set(tufts.map((l) => l.id)).size, beard).toBe(tufts.length);
+      for (const l of tufts) {
+        expect(finite(l.path.flat()), beard).toBe(true);
+        /* 最上面到耳朵旁邊 */
+        expect(l.path[0]?.[1], beard).toBeLessThan(9);
+        /* 左右對稱：另一邊也有 */
+        const [x = 0, y = 0] = l.path[0] ?? [];
+        const other = tufts.some(({ path: [p] }) => p && Math.hypot(p[0] + x, p[1] - y) < 0.05);
+        expect(other, `${beard} ${l.id}`).toBe(true);
+      }
+    }
+  });
+  it('改過的頭髮存檔再打開還在', () => {
+    const d = initialDoc();
+    const ids = locksOf(d.now, rigOf(d.now.body)).map((l) => l.id);
+    for (const id of ids) d.now.edits[id] = { cut: 0.5 };
+    const back = normalize(JSON.parse(JSON.stringify(d)));
+    expect(Object.keys(back.now.edits)).toEqual(ids);
+  });
   it('每一種都做得出來，編號不重複', () => {
     const try1 = (more: Partial<Avatar['hair']>, name: string) => {
       const a = plainAvatar();
