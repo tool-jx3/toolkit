@@ -116,6 +116,7 @@
 [ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
 [legions-developer](https://github.com/legions-developer) 與
 [finktheartist](https://github.com/finktheartist) 與
+[gamedev-superpowers](https://github.com/gamedev-superpowers) 與
 [Yukihiro](https://hatsugen-matome-maker.yukihiro.work/) 與
 [Hyde](https://hydeylab.com/tools/panel-opener/) 與
 [カップ](https://axcupsoup.com/tools/sothos) 與
@@ -153,7 +154,7 @@
 [RodZill4](https://github.com/RodZill4) 與
 [inkle](https://github.com/inkle) 與
 [cayden970207](https://github.com/cayden970207) 與
-[コトカタ](https://kotokata.makery.co.jp/modeling) 等人製作的網頁小工具與開源專案為靈感來源的 301 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[コトカタ](https://kotokata.makery.co.jp/modeling) 等人製作的網頁小工具與開源專案為靈感來源的 302 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -419,6 +420,7 @@
 | [影片交件檢查](https://tool-jx3.github.io/toolkit/tools/video-check/) | 影片（AI 做的漫畫動畫、短片、CCFOLIA 的切入）交出去之前檢查一遍：整支影片一格一格看過去，自動切出每個鏡頭並排好開頭、中間、結尾，挑出可疑的地方（黑畫面、全白、一閃而過的格、停住、重複與跳掉的格、同一個鏡頭裡忽然跳動、強烈閃光、太短的鏡頭、曝光過度、顏色忽然變、黑邊、循環接不起來、無聲、爆音、只有一邊有聲音、太小聲），對照要交的規格與檔名；32 項自己寫的檢查表可以增減，臉像不像這種要用眼睛看的就把設定圖和每個鏡頭排在一起；要改的地方記下時間、圈起來，匯出文字、CSV、字幕檔與 A4 報告；新的一版放進來，上次要改的還在。影片只在瀏覽器裡看 |
 | [動態圖表產生器](https://tool-jx3.github.io/toolkit/tools/chart-maker/) | 填數字就長出會動的圖表：直條、橫條、長條競賽、折線、面積、直條＋折線、圓餅、雷達、環狀、方格、區塊、前後對照、熱度 13 種；新聞畫面、開票結果、機密檔案、監控螢幕、黑板等 10 種風格，可以把一列特別標出來、加警戒線；先播公開的數字，過幾秒變成真正的數字；從試算表貼上，13 個跑團範例；匯出 GIF、WebP、APNG 與停住的圖（SVG、PNG） |
 | [像素招式](https://tool-jx3.github.io/toolkit/tools/pixel-moves/) | 按鈕、清單、開關用像素畫的必殺技完成自己的工作：破壞光束、打雷、日光束、結界、異常狀態、劇毒、暗爪、鋼鐵拳套、吸取、念力、衝浪、挖洞、幽靈按鈕、替身 14 招，每招都有兩三個跑團範例，字、清單、數值與訊息列都能改，深色、淺色或透明背景；存成 GIF、WebP、APNG 貼進聊天室，或匯出玩家真的能按、有八位元音效的 HTML |
+| [遊戲手感圖解](https://tool-jx3.github.io/toolkit/tools/game-feel/) | 做遊戲的技巧，玩過就懂：上下兩格收到同樣的操作，上面沒做、下面有做。操作與跳躍、打擊感、鏡頭、動作與動態、光與粒子、敵人與 AI、機率與節奏、時間與碰撞、介面與提示共 59 個對照示範，加上兩個可以自由調手感的試玩場（輕快的平台、穿盔甲的騎士、飄飄的月球…）；每個都能調數字、放慢、一格一格看，有說明、常見的錯與虛擬碼，也可以從「跳起來輕飄飄」這種感覺找到先試哪一招；依引擎（Unity、Godot、Unreal、網頁、RPG Maker）複製成給 AI 的指令，每天五題小測驗；存成 GIF、WebP、APNG，或匯出別人打開就能玩的 HTML |
 | [語錄拼貼圖](https://tool-jx3.github.io/toolkit/tools/quote-wall/) | 一行寫一句就把這次團的名言大大小小塞滿一張圖：每一列都剛好撐滿，加 ★ 的那句特別大；黑體、明體、楷體混用，照名字上色，五種底（紙、夜、色塊、標籤帶、霓虹），六種比例。可以從 CCFOLIA 的日誌（HTML）搜尋、點一下加進來 |
 | [格子揭圖](https://tool-jx3.github.io/toolkit/tools/panel-reveal/) | 把插圖、立繪或真相圖切成格子、磚塊、三角、碎玻璃、斜條、放射狀，或自己畫切線，每一塊蓋起來再一塊一塊打開；每塊可以寫編號、條件與打開後的話，立繪可以只切有圖的部分，還能先給剪影或馬賽克。匯出蓋住、開到一半、全開的圖，照順序打開的動畫，與玩家自己點的 HTML |
 | [架空租屋網](https://tool-jx3.github.io/toolkit/tools/house-listing/) | 照條件隨機產生架空的租屋物件：八種建築外觀、照坪數與房數畫的格局圖、租金、屋齡、設備與房東的話，全部可以自己改；凶宅會多出告知事項與不自然的地方。匯出物件頁、搜尋結果、格局圖、櫥窗傳單與文字版 |
@@ -762,6 +764,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `video-check` | [影片交件檢查](https://tool-jx3.github.io/toolkit/tools/video-check/) | [rillvela／AI 漫畫動畫交件前檢查表的貼文](https://x.com/rillvela/status/2135729728019460104)（只參考「交件前照表檢查」這個題目） |
 | `chart-maker` | [動態圖表產生器](https://tool-jx3.github.io/toolkit/tools/chart-maker/) | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts) |
 | `pixel-moves` | [像素招式](https://tool-jx3.github.io/toolkit/tools/pixel-moves/) | [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui) |
+| `game-feel` | [遊戲手感圖解](https://tool-jx3.github.io/toolkit/tools/game-feel/) | [gamedev-superpowers/gamedev-superpowers](https://github.com/gamedev-superpowers/gamedev-superpowers) |
 | `quote-wall` | [語錄拼貼圖](https://tool-jx3.github.io/toolkit/tools/quote-wall/) | [Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/) |
 | `panel-reveal` | [格子揭圖](https://tool-jx3.github.io/toolkit/tools/panel-reveal/) | [Hyde／HydeyTools](https://hydeylab.com/tools/panel-opener/) |
 | `house-listing` | [架空租屋網](https://tool-jx3.github.io/toolkit/tools/house-listing/) | [カップ／SOTHOS](https://axcupsoup.com/tools/sothos) |

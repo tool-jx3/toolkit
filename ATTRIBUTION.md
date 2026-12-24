@@ -117,6 +117,7 @@
 [ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
 [legions-developer](https://github.com/legions-developer) 與
 [finktheartist](https://github.com/finktheartist) 與
+[gamedev-superpowers](https://github.com/gamedev-superpowers) 與
 [Yukihiro](https://hatsugen-matome-maker.yukihiro.work/) 與
 [Hyde](https://hydeylab.com/tools/panel-opener/) 與
 [カップ](https://axcupsoup.com/tools/sothos) 與
@@ -434,6 +435,7 @@
 | `video-check` | 影片交件檢查 | [rillvela／AI 漫畫動畫交件前檢查表的貼文](https://x.com/rillvela/status/2135729728019460104)（檢查表禁止再散布；只參考「影片交件前照表檢查」這個題目，沒有下載、沒有使用檢查表的檔案與文字，檢查項目、分類與程式都是本站自己寫的） | —（新收錄，沒有舊版） |
 | `chart-maker` | 動態圖表產生器 | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT） | —（新收錄，沒有舊版） |
 | `pixel-moves` | 像素招式 | [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`） | —（新收錄，沒有舊版） |
+| `game-feel` | 遊戲手感圖解 | [gamedev-superpowers/gamedev-superpowers](https://github.com/gamedev-superpowers/gamedev-superpowers)（MIT；授權全文在 `UPSTREAM_LICENSE`） | —（新收錄，沒有舊版） |
 | `quote-wall` | 語錄拼貼圖 | [Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
 | `panel-reveal` | 格子揭圖 | [Hyde／HydeyTools](https://hydeylab.com/tools/panel-opener/)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
 | `house-listing` | 架空租屋網 | [カップ／SOTHOS](https://axcupsoup.com/tools/sothos)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
@@ -915,6 +917,8 @@
 `cloth-folds`（布料皺褶參考，2026-12-24，使用者貼了一則介紹它的貼文）參考 [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，授權全文在 `web/src/tools/cloth-folds/UPSTREAM_LICENSE`）改寫：位置式的布料計算（XPBD）、把裁片縫起來、布碰布與布碰身體、用手拉布的做法。原作的授權說明寫明 AC03 衣服、貼圖、人體、動作、碰撞資料與它們的算圖**不在 MIT 範圍內**，本站完全沒有使用：衣服的版型（`cut.ts`、`wardrobe.ts`）、布料的數值、練習、縮圖都是本站自己做的，人偶與姿勢是人物姿勢參考那一份（`web/src/core/doll`）。
 
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
+
+`game-feel`（遊戲手感圖解，2026-12-24，使用者貼了一則介紹它的貼文）參考 [gamedev-superpowers/gamedev-superpowers](https://github.com/gamedev-superpowers/gamedev-superpowers)（`678a709`，MIT，Copyright (c) 2026 GameDev Superpowers contributors；授權全文在 `web/src/tools/game-feel/UPSTREAM_LICENSE`）改寫：「沒做」和「有做」並排比較、從症狀找原因、給 AI 用的檢查重點這些形式，以及技巧的選材、做法與常用的數值範圍。本站另外寫了自己的畫布小引擎、角色與場景、每一個示範的情境與程式、繁體中文的說明與虛擬碼、指令的格式與測驗。原作網站的圖片、影片、遊戲主機插圖與案例研究的內容（部分不在 MIT 範圍內）沒有使用。
 
 `pixel-moves`（像素招式，2026-12-23，使用者貼了一則貼文指定）改寫自 [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（`ea692c5`，MIT，Copyright (c) 2026 Justin Finkelman；授權全文在 `web/src/tools/pixel-moves/UPSTREAM_LICENSE`）：十四個控制項的動作、時間、色階、像素特效的算法與八位元音效參考原作。本站把每一格累加的狀態改成直接由時間算出來的畫法（才能拖播放列與匯出動圖），文字換成中文點陣字（俐方體 11 號，OFL），內容換成跑團的範例，另外加了編輯、匯出與給玩家的 HTML。原作的文字、展示頁與圖沒有沿用。
 
