@@ -52,7 +52,7 @@ export const EXTRAS: readonly ExtraDef[] = [
   e('star', '星星', 12, '線索與怪東西', 'mid', 0.9, 6, '#ffd84a'),
   e('dice', '骰子', 20, '線索與怪東西', 'floor', 1.2, 2, '#f7f2e6', '#c01c2c'),
   e('pearl', '珍珠', 15, '線索與怪東西', 'floor', 0.8, 4, '#f4ece6'),
-  e('marble', '彈珠', 1, '線索與怪東西', 'floor', 0.9, 1, '#bfe6e0'),
+  e('marble', '彈珠', 1, '線索與怪東西', 'floor', 0.9, 1, '#3fa98f'),
   e('tentacle', '觸手', 17, '線索與怪東西', 'mid', 2.2, 1, '#5a2f6a', '#d8a0b0'),
   e('mushroom', '蘑菇', 19, '線索與怪東西', 'floor', 1.5, 2, '#c8281e', '#fbf3e4'),
   e('root', '曼德拉草根', 21, '線索與怪東西', 'mid', 1.5, 1, '#9a7448'),
