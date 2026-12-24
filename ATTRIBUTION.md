@@ -134,6 +134,7 @@
 [Google](https://github.com/google) 與
 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters) 與
 [penguin-penpen-313](https://github.com/penguin-penpen-313) 與
+[Klevgrand × Wintergatan](https://klevgrand.com/products/speldosa) 與
 [gkurt](https://github.com/gkurt) 與
 [AventurineDream](https://github.com/AventurineDream) 與
 [Muur（whtspc64）](https://procgrafprot.vercel.app/wall) 與
@@ -463,6 +464,7 @@
 | `chara-prompt` | 角色提示詞 | [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（授權不明；只參考「各挑一個、拼成提示詞」的做法，圖、選項與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
 | `toile-maker` | 復古花紋桌布 | [Nythis／Vintage Folklore](https://x.com/Nythis110929/status/2135714542521090134)（未標示授權；只參考風格，圖沒有收錄也沒有照著描） | —（新收錄，沒有舊版） |
 | `bgm-maker` | 配樂產生器 | [penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)（かんたんBGMメーカー，MIT）；氣氛的方向另參考 [Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)（MIT） | —（新收錄，沒有舊版） |
+| `music-box` | 音樂盒 | [Klevgrand × Wintergatan／Speldosa](https://klevgrand.com/products/speldosa)（販售的音樂軟體；只照商品頁的說明參考有哪些功能，沒有使用它的取樣、圖與程式，聲音全部由本站的程式合成） | —（新收錄，沒有舊版） |
 | `hand-writing` | 手寫動畫 | [gkurt/tegaki](https://github.com/gkurt/tegaki)（MIT）；筆順資料取自 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（Make Me a Hanzi，Arphic Public License，全文在 `web/src/core/strokes/ARPHICPL.txt`） | —（新收錄，沒有舊版） |
 | `stained-glass` | 彩繪玻璃 | [AventurineDream/lightwell](https://github.com/AventurineDream/lightwell)（MIT） | —（新收錄，沒有舊版） |
 | `graffiti-wall` | 塗鴉牆 | [Muur](https://procgrafprot.vercel.app/wall)（whtspc64，沒有標示授權，只參考功能；畫法、字與圖案都自己做） | —（新收錄，沒有舊版） |
@@ -731,6 +733,8 @@
 `slash-logo`（斜切標題 Logo，2026-12-23，使用者貼了 [rnarr_ 的「超ロゴメーカー！」](https://cpk-logo-maker.rnarron.workers.dev/)）：原作是《超かぐや姫！》的非官方粉絲工具，沒有標示授權，字形是作者自己畫的。只從操作畫面與示範影片參考「斜切上色的片名 Logo、點字改字、存透明 PNG 與 SVG」的做法；字形資料、配色、程式與作品的官方 Logo 都沒有沿用。這裡的字是讀字型檔（預設思源黑體，OFL）的外框再加工，樣子與漸層是自己配的。
 
 `toile-maker`（復古花紋桌布，2026-12-23，使用者貼了 [Nythis 的「Vintage Folklore」](https://x.com/Nythis110929/status/2135714542521090134)）：只參考「單色的古典印花布上放一隻有顏色的龍和金色的星星」這個樣子。貼文沒有標示授權，圖沒有收進本站，也沒有照著描。花紋裡的 193 張版畫是另外從公有領域的收藏找的：克里夫蘭美術館、大都會藝術博物館、芝加哥藝術博物館的 Open Access（CC0 1.0）與 Project Gutenberg、Internet Archive 上著作權已經到期的書（Thomas Bewick《A History of British Birds》、John Ashton《Curious Creatures in Zoology》等），剪下來、去掉底、改成四階的灰；逐張的名稱與來源在 [`web/src/core/artlib/print/SOURCES.md`](web/src/core/artlib/print/SOURCES.md)。這些圖也放在全站共用的素材庫。藤蔓、布料的質感、星星、上色、排法都是本站自己寫的。
+
+`music-box`（音樂盒，2026-12-25，使用者貼了一則介紹 [Speldosa](https://klevgrand.com/products/speldosa) 的[貼文](https://x.com/kontaktina/status/2135738919220379858)）：Speldosa 是 Klevgrand 與 Wintergatan 做的音樂盒音源，給編曲軟體用，是販售的商品。只照公開的說明參考有哪些功能：四種音樂盒（其中一種是倒著的聲音）、兩種房間、殘響、顫音，和每個音像流星一樣飛過去的畫面。沒有安裝、沒有使用它的取樣（錄音）、圖與程式；聲音全部由本站的程式合成，打洞紙帶、立體的盒子、小人偶、背景、隨機作曲與玩家的網頁都是本站自己做的。15 首現成的曲子都是著作權已經過期的老曲子，旋律照記得的譜寫，伴奏是本站配的。
 
 `focus-zoom`（集中線放大動畫，2026-12-25，使用者貼了一則貼文說「加入這個」）：功能參考 [れとるときゃりー 的「集中線ズームメーカー」](https://asonde.me/zoom/)（[貼文](https://x.com/retoruto_carry/status/2136050489544614324)）。原作沒有標示授權，所以只參考有哪些功能；拉近的時間與鏡頭、七種集中線、字的排法、每一下的聲音、12 個現成的效果都是本站自己寫的，示範的人是本站內建的人物，沒有收進原作的程式、圖片與文字。
 

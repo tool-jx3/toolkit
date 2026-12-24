@@ -30,7 +30,7 @@ export interface Melody {
   bad: string[];
 }
 /** `1 2 3#`：1～7 是音、0 是休止；#、b 在數字前或後；' 高八度、, 低八度；- 多一拍、_ 減半、. 附點；| 分小節 */
-export function parseMelody(src: string): Melody {
+export function parseMelody(src: string, max = MAX_NOTES): Melody {
   const bars: Note[][] = [[]];
   const bad: string[] = [];
   let count = 0;
@@ -49,7 +49,7 @@ export function parseMelody(src: string): Melody {
       if (bars.at(-1)!.length) bars.push([]);
     } else if (m[5]) bad.push(m[5]);
     else if (m[2]) {
-      if (count >= MAX_NOTES) continue;
+      if (count >= max) continue;
       count++;
       const tail = m[3]!;
       const n: Note = { degree: Number(m[2]), acc: 0, oct: 0, beats: 1 };

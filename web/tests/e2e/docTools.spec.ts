@@ -210,6 +210,7 @@ const CASES: Case[] = [
   { id: 'toile-maker', tab: '星星與文字', label: '寫什麼', canvas: 'toile-canvas', noSvg: true },
   /* 第二次搜尋找到的一批 */
   { id: 'bgm-maker', tab: '匯出', label: '檔名' },
+  { id: 'music-box', tab: '曲子', label: '曲名' },
   { id: 'hand-writing', tab: '寫字', label: '要寫的字' },
   {
     id: 'stained-glass',

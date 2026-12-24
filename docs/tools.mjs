@@ -1719,6 +1719,14 @@ export const TOOL_DOCS = {
     attribution:
       '[penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)（かんたんBGMメーカー，MIT）；氣氛的方向另參考 [Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)（MIT）',
   },
+  'music-box': {
+    readme:
+      '立體的音樂盒：在紙帶上打洞就有旋律，滾筒撥動音梳，每個音飛出一顆流星，小人偶跟著轉，發條轉完會越來越慢。15 首著作權已過期的老曲子、六種心情的隨機作曲、貼簡譜自動配伴奏、讀寫 MIDI，也能用滑鼠、電腦鍵盤、MIDI 鍵盤彈了錄下來；四種音色（新的、舊的、古董、倒著轉）、三種房間、可以弄斷幾根齒。四種盒子、10 種材質、10 種小人偶（或自己的圖）、8 種背景。存成 MP3、WAV、MIDI、有聲音的 MP4、循環動圖、當道具的打洞紙帶、照實際大小印的紙帶 PDF，或玩家可以自己轉把手的網頁與分享連結；聲音全部由程式合成',
+    sources:
+      '[Klevgrand × Wintergatan／Speldosa](https://klevgrand.com/products/speldosa)（只參考有哪些功能，聲音與畫面都是本站自己做的）',
+    attribution:
+      '[Klevgrand × Wintergatan／Speldosa](https://klevgrand.com/products/speldosa)（販售的音樂軟體；只照商品頁的說明參考有哪些功能，沒有使用它的取樣、圖與程式，聲音全部由本站的程式合成）',
+  },
   'hand-writing': {
     readme:
       '一筆一筆寫出來的字：漢字照真正的筆順（繁簡日 9,574 字），任何字型都行；10 種墨（鋼筆、毛筆、粉筆、會往下流的血、霓虹、燒出來的字、魔法光、擦開玻璃上的霧…）、10 種紙、6 種筆，橫書直書、標點停頓、4 種收尾；也可以在手寫板上寫自己的筆跡照原速重播。匯出 GIF、WebP、APNG、連番 PNG',
