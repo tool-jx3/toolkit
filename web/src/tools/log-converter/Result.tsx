@@ -16,8 +16,11 @@ import {
   useConfirm,
   useToast,
 } from '@/ui';
+import { SampleButton, SamplePicture } from '@/ui/SampleCover';
 import { convert, EpubExportError, exportEpub, refreshPreview } from './actions';
 import { blogPage, type ConvertResult, downloadNames } from './render';
+import { loadSample } from './sample';
+import samplePicture from './sample.webp';
 import { useSession } from './store';
 import { S } from './strings';
 
@@ -28,6 +31,7 @@ function PreviewFrame() {
   const html = useSession((s) => s.previewHtml);
   const key = useSession((s) => s.previewKey);
   const ref = useRef<HTMLIFrameElement>(null);
+  const source = useSession((s) => s.source);
   /* 每次重畫約 0.3 秒淡入（F72；減少動態效果時不動） */
   // biome-ignore lint/correctness/useExhaustiveDependencies: key 只用來觸發
   useEffect(() => {
@@ -39,10 +43,12 @@ function PreviewFrame() {
   if (!html)
     return (
       <div
-        className="flex h-[500px] items-center justify-center rounded-md border border-dashed border-border-strong bg-surface-2 p-6 text-center text-sm text-muted"
+        className="flex h-[500px] flex-col items-center justify-center gap-3 rounded-md border border-dashed border-border-strong bg-surface-2 p-6 text-center text-sm text-muted"
         data-testid="preview-empty"
       >
+        <SamplePicture src={samplePicture} alt="一段日誌轉成小說的樣子" className="flex-initial" />
         {S.result.previewEmpty}
+        {source ? null : <SampleButton onUse={loadSample} />}
       </div>
     );
   return (

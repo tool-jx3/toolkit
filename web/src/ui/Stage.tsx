@@ -73,6 +73,8 @@ export interface StageProps<K extends StageAnyBackgroundKind = StageBackgroundKi
   width: number;
   height: number;
   children: ReactNode;
+  /** 蓋在舞台區域上的東西（不跟著縮放）：還沒有內容時的 `SampleCover` */
+  cover?: ReactNode;
   background?: StageBackground<K>;
   onBackgroundChange?: (bg: StageBackground<K>) => void;
   defaultBackground?: StageBackground<K>;
@@ -231,6 +233,7 @@ export function Stage<K extends StageAnyBackgroundKind = StageBackgroundKind>({
   width,
   height,
   children,
+  cover,
   background,
   onBackgroundChange,
   defaultBackground = { kind: 'checker' as K },
@@ -529,6 +532,7 @@ export function Stage<K extends StageAnyBackgroundKind = StageBackgroundKind>({
         onPointerUp={dragPan ? onPanUp : undefined}
         onPointerCancel={dragPan ? onPanUp : undefined}
       >
+        {cover}
         {/* m-auto：放得下時置中，放不下時從左上角開始捲動 */}
         <div
           style={{

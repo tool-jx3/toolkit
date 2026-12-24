@@ -21,6 +21,7 @@ import { clientToLocal } from '@/core/layout';
 import type { Placement } from '@/core/scene';
 import { Button, Notice, Segmented, Stage, useAfterImageSaves, useToast } from '@/ui';
 import { LayoutCanvas, type LayoutSticker, type StickerPhase } from '@/ui/LayoutCanvas';
+import { SampleCover } from '@/ui/SampleCover';
 import { useFacesVersion } from '@/ui/usePictureFaces';
 import { useAssetImages } from './media';
 import {
@@ -52,6 +53,8 @@ import {
   renderLayer,
   renderPng,
 } from './render';
+import { isFresh, loadSample } from './sample';
+import samplePicture from './sample.webp';
 import {
   activeLayerId,
   assets,
@@ -98,7 +101,21 @@ export function Preview({ onPick }: { onPick: () => void }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <Stage width={card.width} height={card.height} aria-label={S.previewLabel}>
+      <Stage
+        width={card.width}
+        height={card.height}
+        aria-label={S.previewLabel}
+        cover={
+          isFresh(d) ? (
+            <SampleCover
+              src={samplePicture}
+              alt="兩個人在月台上的拍立得，下面寫著一句話"
+              note="這是範例，放進照片就會換掉。"
+              onUse={loadSample}
+            />
+          ) : null
+        }
+      >
         <PolaroidCanvas images={images} />
         {!hasPhoto ? (
           <EmptyPick area={photoArea(d.aspect)} onPick={onPick} />

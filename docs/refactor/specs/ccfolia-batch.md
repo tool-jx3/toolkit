@@ -31,6 +31,8 @@ KP 準備劇本的 NPC 與敵人群用：把 NPC 寫成幾行速記、直接貼�
 | 已確定 | 「確定，換下一位 NPC」留下來的棋子（確定した駒）。 |
 | key 比對 | NFKC 正規化、轉小寫、去掉所有空白之後再比（全形英數、全形括號與半形視為相同）。 |
 
+**還沒有內容時（2026-12-25）**：預覽上先給人看一張做好的成品（`sample.webp`，用 `web/scripts/sample-pictures.mjs` 拍），原本的範例按鈕照舊。圖不寫進文件、不匯出。
+
 ## 1. 功能清單（對等驗證以此為準）
 
 驗證方式：「自動」＝e2e（`web/tests/e2e/ccfolia-batch.spec.ts`）或單元測試（`web/tests/unit/ccfolia-batch-*.test.ts`）；

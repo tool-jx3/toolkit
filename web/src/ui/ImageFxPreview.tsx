@@ -68,6 +68,7 @@ import { Button, IconButton } from './Button';
 import { cn } from './cn';
 import { ImageFxEditLayer } from './ImageFxEditLayer';
 import { Notice } from './Notice';
+import { SamplePicture, type SamplePictureProps } from './SampleCover';
 import { Segmented } from './Segmented';
 import { Select } from './Select';
 import { Stage, type StageBackground, type StageSurface } from './Stage';
@@ -351,10 +352,12 @@ function Painter<F extends FrameBase>({
 function EmptyState({
   fx,
   text,
+  picture,
   onSample,
 }: {
   fx: AnyFxStore;
   text: ImageFxPreviewText;
+  picture: SamplePictureProps;
   onSample: (demo: boolean) => void;
 }) {
   const missing = fx.useLive((l) => l.missing);
@@ -363,7 +366,7 @@ function EmptyState({
       className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border-strong bg-surface-2 p-6 text-center text-sm text-muted"
       data-testid="empty-state"
     >
-      <ImagePlus aria-hidden className="size-8 text-muted" />
+      <SamplePicture {...picture} className="max-h-[55%] flex-initial" />
       <p className="m-0 text-base font-semibold text-fg">{text.emptyTitle}</p>
       <p className="m-0 max-w-[36em]">{text.emptyDesc}</p>
       {missing ? (
@@ -398,6 +401,8 @@ export interface ImageFxPreviewProps<F extends FrameBase, S extends FxDoc<F>> {
   kit: RenderKit<F>;
   text: ImageFxPreviewText;
   playerRef: Ref<FxPlayerHandle>;
+  /** 還沒有圖時給人看的成品（`tools/<id>/sample.webp`） */
+  samplePicture: SamplePictureProps;
   onSample: (demo: boolean) => void;
   /** 工具自己的畫框工具列 */
   toolbar: ReactNode;
@@ -422,6 +427,7 @@ export function ImageFxPreview<F extends FrameBase, S extends FxDoc<F>>({
   kit,
   text,
   playerRef,
+  samplePicture,
   onSample,
   toolbar,
   frameName,
@@ -718,7 +724,7 @@ export function ImageFxPreview<F extends FrameBase, S extends FxDoc<F>>({
             </Stage>
           </>
         ) : (
-          <EmptyState fx={fx} text={text} onSample={onSample} />
+          <EmptyState fx={fx} text={text} picture={samplePicture} onSample={onSample} />
         )}
         <p className="m-0 flex flex-wrap gap-x-3 text-xs text-muted">
           {s.image ? <span>{text.viewHint}</span> : null}

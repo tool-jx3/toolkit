@@ -6,9 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import type { AssetImageStatus } from '@/core/assets';
 import { downloadBlob } from '@/core/files';
 import { Button, Notice, Segmented, Stage, useAfterImageSaves, useToast } from '@/ui';
+import { SampleCover } from '@/ui/SampleCover';
 import { EditLayer } from './EditLayer';
 import { canvasSize, photoRect } from './model';
 import { drawMeme, ensureLabelFont, labelText, renderPng } from './render';
+import { isFresh, loadSample } from './sample';
+import samplePicture from './sample.webp';
 import { memeNow, setMode, useMeme, useUi } from './store';
 import { type Mode, S } from './strings';
 
@@ -48,7 +51,21 @@ export function Preview({
   const rect = d.photo ? photoRect(size, d.photo, d.view) : null;
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      <Stage width={size.width} height={size.height} aria-label={S.previewLabel}>
+      <Stage
+        width={size.width}
+        height={size.height}
+        aria-label={S.previewLabel}
+        cover={
+          isFresh(d) ? (
+            <SampleCover
+              src={samplePicture}
+              alt="AI 把紅龍認成烤全雞的梗圖"
+              note="這是範例，放進照片就會換掉。"
+              onUse={loadSample}
+            />
+          ) : null
+        }
+      >
         <canvas
           ref={canvas}
           width={size.width}

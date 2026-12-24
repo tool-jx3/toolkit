@@ -36,11 +36,13 @@ import {
   useWebpSupport,
   WindowDrop,
 } from '@/ui';
+import { SamplePicture } from '@/ui/SampleCover';
 import { addImage, commitStroke, loadSampleImage } from './actions';
 import { type BoiledFrame, contentKeyOf } from './boiler';
 import { exportBoil, videoRoute } from './exporter';
 import { backdropRgb, frameAt } from './model';
 import { boiler, setFocusFrame, targetOf, useBoilerStatus, useWork, workNow } from './runtime';
+import samplePicture from './sample.webp';
 import {
   type ExportFormatId,
   prefsNow,
@@ -427,6 +429,11 @@ function EmptyPreview() {
           toast({ title: r.message, tone: r.ok ? 'success' : 'danger' });
         }}
         onReject={() => toast({ title: S.image.rejected, tone: 'danger' })}
+      />
+      <SamplePicture
+        src={samplePicture}
+        alt="線條抖動的插圖"
+        className="bg-white p-3 max-h-96 self-center"
       />
       <div>
         <Button

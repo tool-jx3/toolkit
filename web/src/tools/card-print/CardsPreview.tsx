@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { abortable, isAbortError, throwIfAborted } from '@/core/encode/cancel';
 import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Notice, Segmented, Stage, useToast } from '@/ui';
+import { SampleCover } from '@/ui/SampleCover';
 import { CardsPdfError } from './cardsPdf';
 import { exportCards, MissingImagesError, savePdf } from './exporter';
 import { chain, type Mat } from './geometry';
@@ -25,6 +26,8 @@ import {
 import { previewImage } from './media';
 import { backOf, type CardsDoc, paperSize } from './model';
 import { ExportBar, type ExportState, SheetNav } from './parts';
+import { isFresh, loadSample } from './sample';
+import samplePicture from './sample.webp';
 import { docNow, setView, useDoc, useView } from './store';
 import { S } from './strings';
 
@@ -141,6 +144,7 @@ async function drawSide(
 
 export function CardsPreview() {
   const doc = useDoc((s) => s.data.cards);
+  const fresh = useDoc((s) => isFresh(s.data));
   const sheet = useView((s) => s.data.cardsSheet);
   const sideSel = useView((s) => s.data.cardsSide);
   const s = doc.settings;
@@ -242,6 +246,16 @@ export function CardsPreview() {
         height={Math.round(page.h * PREVIEW_PX_PER_MM)}
         backgrounds={[]}
         aria-label={S.previewLabel}
+        cover={
+          fresh ? (
+            <SampleCover
+              src={samplePicture}
+              alt="九張人物卡排在一張 A4 上"
+              note="這是範例，加了卡片就會收起來。"
+              onUse={loadSample}
+            />
+          ) : null
+        }
       >
         <canvas
           ref={canvas}

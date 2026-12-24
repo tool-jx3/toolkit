@@ -10,6 +10,7 @@ import { type FxPlayerHandle, fxFrameName, ImageFxExportArea, ImageFxPreview } f
 import { exporter, finalPng } from './exporter';
 import type { Frame, FrameKind, FxState } from './model';
 import { KIT } from './render';
+import samplePicture from './sample.webp';
 import { APNG_COLORS, docNow, fx, setPrefs, useDoc, useLive, usePrefs } from './store';
 import { S } from './strings';
 
@@ -110,6 +111,7 @@ export function Preview({
       kit={KIT}
       text={S}
       playerRef={playerRef}
+      samplePicture={{ src: samplePicture, alt: '截圖上一行字被放大標出來' }}
       onSample={onSample}
       toolbar={<ToolBar />}
       frameName={(f, frames) => fxFrameName(S.kinds, f, frames)}

@@ -16,10 +16,12 @@ import {
 } from '@/ui';
 import { DocToolShell, PictureExport, PictureStage } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { SamplePicture } from '@/ui/SampleCover';
 import { recordPicture, spreadPicture } from './art';
 import { MAX_ROLLS, SORTS, tool } from './model';
 import { peopleOf, type ReadResult, readLogs, readText } from './parse';
 import { sampleText } from './sample';
+import samplePicture from './sample.webp';
 import { growthOf, growthText, rate, signed, statsOf, totalOf } from './stats';
 import { OUTCOME_LABEL, S, SORT_LABEL } from './strings';
 
@@ -251,6 +253,9 @@ export function App() {
       preview={
         problem ? (
           <div className="flex min-h-60 flex-col items-center justify-center gap-2 rounded-md border border-dashed border-border-strong p-6 text-center">
+            {d.rolls.length ? null : (
+              <SamplePicture src={samplePicture} alt="四個人的擲骰戰績圖" className="max-h-80" />
+            )}
             <p className="m-0 font-medium">{problem}</p>
             <p className="m-0 text-sm text-muted">
               {d.rolls.length

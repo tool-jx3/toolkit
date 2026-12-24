@@ -14,6 +14,7 @@ import {
   useToast,
   withShortcut,
 } from '@/ui';
+import { SampleButton, SamplePicture } from '@/ui/SampleCover';
 import {
   cancelSplit,
   downloadRoomZip,
@@ -27,6 +28,8 @@ import {
 import { cellText, type Grid, gridTiles, tileCount } from './grid';
 import { MAX_TILES } from './model';
 import type { Plan } from './plan';
+import { loadSample } from './sample';
+import samplePicture from './sample.webp';
 import type { SourceImage } from './source';
 import { useRun, useSource } from './store';
 import { num, S } from './strings';
@@ -367,6 +370,7 @@ function Results({ plan }: { plan: Plan }) {
 }
 
 export function Preview({ plan }: { plan: Plan | null }) {
+  const toast = useToast();
   const source = useSource((s) => (plan && s.id === plan.image.id ? s.source : null));
   const sourceStatus = useSource((s) => s.status);
   const bitmap = usePreviewBitmap(source);
@@ -375,8 +379,10 @@ export function Preview({ plan }: { plan: Plan | null }) {
   const grid = result?.grid ?? plan?.grid ?? null;
   if (!plan || !grid) {
     return (
-      <div className="flex min-h-48 items-center justify-center rounded-md border border-border border-dashed p-6 text-center text-muted text-sm">
+      <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-md border border-border border-dashed p-6 text-center text-muted text-sm">
+        <SamplePicture src={samplePicture} alt="一張大圖標好切線與編號" className="max-h-80" />
         {S.emptyPreview}
+        <SampleButton onUse={() => loadSample(toast)} />
       </div>
     );
   }

@@ -17,6 +17,7 @@ import { loadAssetBitmaps, useAssetBitmaps } from '@/core/assets';
 import { downloadBlob, safeFileName } from '@/core/files';
 import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { Button, IconButton, Notice, Segmented, Stage, useConfirm, useToast } from '@/ui';
+import { SampleCover } from '@/ui/SampleCover';
 import { useFacesVersion } from '@/ui/usePictureFaces';
 import {
   type ChartKind,
@@ -40,6 +41,9 @@ import {
   renderQuadrantPng,
   renderRelationPng,
 } from './render';
+import { isFresh, loadSample } from './sample';
+import samplePicture from './sample.webp';
+import relationPicture from './sample-relation.webp';
 import {
   activeLegendOf,
   addPage,
@@ -131,6 +135,16 @@ function QuadrantPreview({ d, bitmaps }: { d: ChartState; bitmaps: Bitmaps }) {
         height={QUAD.size}
         backgrounds={[]}
         aria-label={S.previewLabel('quadrant')}
+        cover={
+          isFresh(d) ? (
+            <SampleCover
+              src={samplePicture}
+              alt="六個角色放在四象限上"
+              note="這是範例，加了角色就會收起來。"
+              onUse={loadSample}
+            />
+          ) : null
+        }
       >
         <canvas
           ref={canvas}
@@ -233,6 +247,16 @@ function RelationPreview({ d, bitmaps }: { d: ChartState; bitmaps: Bitmaps }) {
         height={size.height}
         backgrounds={[]}
         aria-label={S.previewLabel('relation')}
+        cover={
+          isFresh(d) ? (
+            <SampleCover
+              src={relationPicture}
+              alt="六個角色的關係圖"
+              note="這是範例，加了角色就會收起來。"
+              onUse={loadSample}
+            />
+          ) : null
+        }
       >
         <canvas
           ref={canvas}

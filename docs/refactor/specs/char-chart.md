@@ -25,6 +25,8 @@
 用語：「原作 Q」＝char-quadrant；「原作 R」＝visual-coupling-map；「畫布 px」＝輸出 PNG 的像素（1 倍時；預覽會依畫面縮放，所有數值都以畫布 px 計）；
 「位置」＝四象限上相對於畫布中心的座標（往右、往下為正）；「人」＝關係圖上的角色；「線的種類」＝原作 R 的「범례」（圖例）。
 
+**還沒有內容時（2026-12-25）**：預覽上先給人看一張做好的成品（`sample.webp`，用 `web/scripts/sample-pictures.mjs` 拍），按「用這個範例試試」放進同樣的內容（`sample.ts`），一步就能復原。只在文件和剛打開時一樣的時候出現，做了任何事就收起來；圖不寫進文件、不匯出。
+
 ## 1. 功能清單（對等驗證以此為準）
 
 驗證方式：「自動」＝e2e（`web/tests/e2e/char-chart.spec.ts`）或單元測試（`web/tests/unit/char-chart-model.test.ts`、`char-chart-store.test.ts`、`char-chart-legacy.test.ts`、`char-chart-avatar.test.ts`）；

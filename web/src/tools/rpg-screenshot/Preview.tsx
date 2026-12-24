@@ -35,6 +35,7 @@ import {
   useToast,
   useWebpSupport,
 } from '@/ui';
+import { SampleCover } from '@/ui/SampleCover';
 import {
   animationTable,
   buildImages,
@@ -44,7 +45,7 @@ import {
   type SceneImages,
 } from './exporter';
 import { ensureFont, fontStack, isFontReady, useFontTick } from './fonts';
-import { assetElement, useAssetElement, useCastElements } from './media';
+import { assetElement, loadSampleBackground, useAssetElement, useCastElements } from './media';
 import {
   ANIM_MAX_SCALE,
   type BgView,
@@ -71,6 +72,7 @@ import {
   zoomView,
 } from './model';
 import { buildBackground, buildCast, buildFace, drawScene, overflowPages } from './render';
+import samplePicture from './sample.webp';
 import { blip } from './sound';
 import {
   assets,
@@ -559,6 +561,15 @@ function Screen({ ref }: { ref: Ref<ScreenHandle> }) {
       defaultBackground={{ kind: 'dark' }}
       aria-label={S.previewLabel}
       className="shrink-0"
+      cover={
+        hasBg ? null : (
+          <SampleCover
+            src={samplePicture}
+            alt="像素 RPG 的對話畫面"
+            onUse={() => loadSampleBackground().then((n) => n && toast(n))}
+          />
+        )
+      }
     >
       <div
         ref={surface}

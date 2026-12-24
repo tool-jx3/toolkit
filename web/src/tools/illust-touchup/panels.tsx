@@ -27,6 +27,7 @@ import { ThumbButton } from '@/ui/ChibiFields';
 import { DocImage } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { type ModelCache, ModelDownloadPanel } from '@/ui/ModelDownload';
+import { SamplePicture } from '@/ui/SampleCover';
 import { addFiles, pickFolder, removeImage, thumbOf } from './actions';
 import { autoValues, useAdjust } from './adjust';
 import { cancelErase, closeModel, eraseMarks, useErase } from './erase';
@@ -50,6 +51,7 @@ import {
   useSide,
 } from './model';
 import { PRESETS, samePreset } from './presets';
+import samplePicture from './sample.webp';
 import { sampleFiles } from './samples';
 import { drawSign, signHeight } from './sign';
 import {
@@ -142,6 +144,13 @@ export function AddImages({ big }: { big?: boolean }) {
         </div>
       )}
       {busy ? <Notice tone="progress">{busy}</Notice> : null}
+      {big ? (
+        <SamplePicture
+          src={samplePicture}
+          alt="調整好色彩、簽上名字的插圖"
+          className="max-h-96 self-center"
+        />
+      ) : null}
     </div>
   );
 }

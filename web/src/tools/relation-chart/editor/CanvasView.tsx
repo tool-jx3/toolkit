@@ -6,6 +6,7 @@
 import { Maximize, Minus, Plus } from 'lucide-react';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Button, IconButton, withShortcut } from '@/ui';
+import { SamplePicture } from '@/ui/SampleCover';
 import { editorSvg, lodDense } from '../engine/chart';
 import { displayName, focusDimSet, PALETTES, type SheetCtx, sheetCtx } from '../engine/geom';
 import {
@@ -20,6 +21,7 @@ import { tweenAt } from '../logic/tween';
 import { typeLabel } from '../model/factory';
 import { TL_LANES } from '../model/timeline';
 import type { Label, Sheet } from '../model/types';
+import samplePicture from '../sample.webp';
 import { addChar, endLink } from '../state/actions';
 import { drawnImageIds, useImageUrls } from '../state/images';
 import { activeIndex, type FocusRef, setUi, usePrefs, useProject, useUi } from '../state/store';
@@ -270,6 +272,7 @@ function EmptyHint({ onSamples, onPaste }: { onSamples: () => void; onPaste: () 
       className="absolute top-1/2 left-1/2 z-10 w-[min(22rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-surface/95 p-4 text-center shadow-2"
       data-testid="empty-hint"
     >
+      <SamplePicture src={samplePicture} alt="連好線的角色關係圖" className="mb-3 w-full" />
       <p className="font-semibold">{S.empty.title}</p>
       <p className="mt-1 text-sm text-muted">{S.empty.text}</p>
       <div className="mt-3 flex flex-wrap justify-center gap-2">

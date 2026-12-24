@@ -3,9 +3,11 @@
  * 參數、差分、聊天面板；從輸入讀到的棋子另外列出原文每一行讀成什麼（F35）。
  */
 import { cn } from '@/ui';
+import { SamplePicture } from '@/ui/SampleCover';
 import type { PieceView } from './derived';
 import type { ReadPiece } from './memo';
 import { Thumb, useImageSrc } from './parts';
+import samplePicture from './sample.webp';
 import { chipText, S, SOURCE_STATE } from './strings';
 
 function StatusCard({ view }: { view: PieceView }) {
@@ -103,12 +105,13 @@ function BoardPiece({ view }: { view: PieceView }) {
 export function Preview({ view }: { view: PieceView | null }) {
   if (!view) {
     return (
-      <p
-        className="m-0 rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted"
+      <div
+        className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted"
         data-testid="preview-empty"
       >
+        <SamplePicture src={samplePicture} alt="從一段 NPC 資料做好的棋子" className="max-h-72" />
         {S.previewEmpty}
-      </p>
+      </div>
     );
   }
   const params = view.piece.params.filter((p) => p.label);

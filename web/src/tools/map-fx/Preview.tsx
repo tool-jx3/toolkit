@@ -29,6 +29,7 @@ import {
 import { KIND_ICON } from './Panel';
 import { PointRouteLayer } from './PointRoute';
 import { KIT } from './render';
+import samplePicture from './sample.webp';
 import {
   APNG_COLORS,
   deletePoint,
@@ -300,6 +301,7 @@ export function Preview({
       kit={KIT}
       text={S}
       playerRef={playerRef}
+      samplePicture={{ src: samplePicture, alt: '地圖上兩個房間被放大標出來' }}
       onSample={onSample}
       toolbar={<ToolBar />}
       frameName={(f, frames) => fxFrameName(S.kinds, f, frames)}

@@ -23,6 +23,7 @@ import {
   useWebpSupport,
 } from '@/ui';
 import { LayoutEditor, type LayoutItem } from '@/ui/LayoutEditor';
+import { SampleCover } from '@/ui/SampleCover';
 import {
   type CombinerData,
   type CombinerItem,
@@ -40,6 +41,8 @@ import {
 } from './logic';
 import { loadMedia, type Media, useMedia } from './media';
 import { renderComposite } from './render';
+import { loadSample } from './sample';
+import samplePicture from './sample.webp';
 import {
   bringToFront,
   dataNow,
@@ -166,6 +169,7 @@ export function Preview({
   exportRef?: RefObject<ExportPanelHandle | null>;
 }) {
   const d = useCombiner((st) => st.data);
+  const loading = useUi((st) => st.loading > 0);
   const media = useMedia((st) => st.media);
   const selected = useUi((st) => st.selected);
   const zoom = useUi((st) => st.zoom);
@@ -299,6 +303,16 @@ export function Preview({
         aria-label={S.preview.stage}
         zoom={zoom}
         onZoomChange={(z) => useUi.setState({ zoom: z })}
+        cover={
+          !d.items.length && !loading ? (
+            <SampleCover
+              src={samplePicture}
+              alt="六張小動圖排成三乘二"
+              note="這是範例，加了動圖就會收起來。"
+              onUse={() => loadSample()}
+            />
+          ) : null
+        }
       >
         <canvas
           ref={canvas}

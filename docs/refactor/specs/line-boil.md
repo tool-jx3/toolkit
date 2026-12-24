@@ -27,6 +27,8 @@
 | 線稿門檻、保留原色 | 原作「線画の拾い具合」「元の色を水彩風にうっすら残す」 |
 | 洋蔥皮 | 原作「オニオンスキン」 |
 
+**還沒有內容時（2026-12-25）**：預覽上先給人看一張做好的成品（`sample.webp`，用 `web/scripts/sample-pictures.mjs` 拍），原本的範例按鈕照舊。圖不寫進文件、不匯出。
+
 ## 1. 功能清單（對等驗證以此為準）
 
 驗證方式：「自動」＝e2e（`web/tests/e2e/line-boil.spec.ts`）或單元測試（`web/tests/unit/line-boil-engine.test.ts`）；
