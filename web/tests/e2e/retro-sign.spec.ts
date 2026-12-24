@@ -423,6 +423,30 @@ test.describe('設定', () => {
     await expect(page.getByText('這種招牌不會發光。')).toBeVisible();
   });
 
+  test('店名的寫法：平頭粗線、中間挖線、粗細與寬度；霓虹是鐵皮字加燈管', async ({ page }) => {
+    const errors = await open(page, { sample: '純喫茶' });
+    await tab(page, '文字');
+    const style = page.getByRole('radiogroup', { name: '店名的寫法' });
+    await expect(style.getByRole('radio', { name: '中間挖線' })).toBeChecked();
+    const seen = [await print(page)];
+    const next = async (change: () => Promise<unknown>) => {
+      await redrawn(page, change);
+      const now = await print(page);
+      expect(seen).not.toContain(now);
+      seen.push(now);
+    };
+    await next(() => style.getByRole('radio', { name: '平頭粗線' }).click());
+    await next(() => page.getByRole('slider', { name: '筆畫粗細' }).press('End'));
+    await next(() => page.getByRole('slider', { name: '字的寬度' }).press('Home'));
+    await next(() => style.getByRole('radio', { name: '照字型' }).click());
+    await expect(page.getByRole('slider', { name: '筆畫粗細' })).toHaveCount(0);
+    await next(() => edit(page, `d.kind = 'neon';`));
+    await expect(style.getByRole('radio')).toHaveCount(2);
+    await next(() => style.getByRole('radio', { name: '鐵皮字加燈管' }).click());
+    expect((await doc(page)).looks.neon.lettering).toBe('bold');
+    expect(errors).toEqual([]);
+  });
+
   test('改店名：燈跟著字走，清空再重打也在；復原一起回來', async ({ page }) => {
     await open(page, { sample: '小酒館' });
     await redrawn(page, () => edit(page, `d.name = '星屑酒場'; d.lamps = { 0: 'dead' };`));
