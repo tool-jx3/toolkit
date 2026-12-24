@@ -1991,6 +1991,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'chara-prompt',
+    name: '角色提示詞',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'POSE & CHARACTER Atlas',
+      url: 'https://ai-pose-gallery.anhao.app/characters',
+    },
+  },
+  {
     id: 'toile-maker',
     name: '復古花紋桌布',
     group: 'G7',

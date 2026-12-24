@@ -7,6 +7,7 @@ import { HAND_SHAPES, type HandShape, hand, shapeOf } from '@/core/doll/hands';
 import { CATEGORIES, type Entry, POSES, poseOf } from '@/core/doll/library';
 import type { Held, Scenery } from '@/core/doll/props';
 import { SCENERY } from '@/core/doll/props';
+import { POSE_DOLL_ID, parsePacket } from '@/core/doll/share';
 import {
   BODY_KEYS,
   FINGER_KEYS,
@@ -33,6 +34,7 @@ import {
 } from '@/ui';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { HandoffInbox } from '@/ui/HandoffInbox';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import {
   applyEntry,
@@ -762,6 +764,20 @@ const turn = (deg: number) =>
     turn: ((f.turn + deg + 540) % 360) - 180,
   }));
 
+/** 角色提示詞送來的姿勢與角色的樣子 */
+function receive(text: string): string | null {
+  const p = parsePacket(text);
+  if (!p) return null;
+  const { figures, things, yaw, pitch, crop } = p.staged;
+  tool.edit((d) => {
+    d.figures = figures;
+    d.things = things;
+  });
+  patchView({ who: p.who, figure: figures[0]!.id });
+  frame({ yaw, pitch, crop });
+  return '收到姿勢了';
+}
+
 export function App() {
   const tab = useView((s) => s.data.tab);
   useEffect(() => {
@@ -786,7 +802,10 @@ export function App() {
       usage={S.usage}
       shortcuts={SHORTCUTS}
       onReset={() => {
+        /* 停在同一頁 */
+        const { tab: here } = viewNow();
         useView.getState().reset();
+        patchView({ tab: here });
         requestAnimationFrame(() => frame());
       }}
       settings={
@@ -804,7 +823,16 @@ export function App() {
           ]}
         />
       }
-      preview={<Preview />}
+      preview={
+        <>
+          <HandoffInbox
+            tool={POSE_DOLL_ID}
+            ask="會換掉現在的人偶和家具（可以復原）。"
+            onReceive={receive}
+          />
+          <Preview />
+        </>
+      }
     />
   );
 }

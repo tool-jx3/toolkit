@@ -125,6 +125,7 @@
 [Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 與
 [愛のむきだし](https://kodamasa.booth.pm/items/9429629) 與
 [Anirudh Pareek](https://letterfield.site) 與
+[POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters) 與
 [penguin-penpen-313](https://github.com/penguin-penpen-313) 與
 [gkurt](https://github.com/gkurt) 與
 [AventurineDream](https://github.com/AventurineDream) 與
@@ -420,6 +421,7 @@
 | `letter-desk` | 打字機寫信 | [Anirudh Pareek／Letterfield](https://letterfield.site)（未授權；只參考功能，背景、圖案、聲音、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 | `spot-color` | 限定色立繪 | [鮭まゆ／イラスト「Magic」](https://x.com/syakemayusan/status/2135703863407910946)（一張插圖，不是工具；沒有標示授權，圖沒有收進本站，也沒有照著描，程式、裝飾與內建的人都是本站自己做的） | —（新收錄，沒有舊版） |
 | `pose-doll` | 人物姿勢參考 | [ギア／ポージングデータベース](https://x.com/giaaibusi/status/2135676901196972492)（未授權；只參考功能，人偶、姿勢、道具與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
+| `chara-prompt` | 角色提示詞 | [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（授權不明；只參考「各挑一個、拼成提示詞」的做法，圖、選項與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
 | `toile-maker` | 復古花紋桌布 | [Nythis／Vintage Folklore](https://x.com/Nythis110929/status/2135714542521090134)（未標示授權；只參考風格，圖沒有收錄也沒有照著描） | —（新收錄，沒有舊版） |
 | `bgm-maker` | 配樂產生器 | [penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)（かんたんBGMメーカー，MIT）；氣氛的方向另參考 [Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm)（MIT） | —（新收錄，沒有舊版） |
 | `hand-writing` | 手寫動畫 | [gkurt/tegaki](https://github.com/gkurt/tegaki)（MIT）；筆順資料取自 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（Make Me a Hanzi，Arphic Public License，全文在 `web/src/core/strokes/ARPHICPL.txt`） | —（新收錄，沒有舊版） |
@@ -662,6 +664,8 @@
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
 `pose-doll`（人物姿勢參考，2026-12-23，使用者貼了一則 X 貼文）：功能參考 ギア 的「ポージングデータベース」（[介紹的貼文](https://x.com/giaaibusi/status/2135676901196972492)，未授權，原站要密碼才進得去，沒有進去看）：同一個姿勢有人偶、深度圖、OpenPose 骨架和線稿四種圖，可以拿去換 AI 角色的姿勢。人偶的模型、每一個姿勢、道具、四種圖的畫法、提示詞和介面都是本站自己寫的，沒有用到原作的圖或文字。OpenPose 的 18 個點與顏色照公開的格式。
+
+`chara-prompt`（角色提示詞，2026-12-23，使用者貼了一則 X 貼文）：功能參考 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（[介紹的貼文](https://x.com/kkkm2238/status/2135746057544061218)）：角色、姿勢、穿搭各挑一個，組成中英文提示詞。網站沒有清楚的授權，所以圖片、選項清單、提示詞一張、一句都沒有收；人物與衣服的畫法、現成角色、選項、提示詞的寫法和介面都是本站自己做的。姿勢用的是本站人物姿勢參考的姿勢庫。
 
 `motion-layers`（動態圖形編排，2026-12-23，使用者貼了一則貼文的連結）：[Alex 的貼文](https://x.com/alexpursue/status/2135405099866522061)介紹 15 個動畫開源庫，本站參考這些庫做得到的事（圖層、關鍵影格、變形、描線、流動的光），做成不用寫程式的工具；程式、圖形與範例都是本站自己做的，沒有收進它們的程式或素材。例外是播放 Lottie 檔的 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT），從 npm 打包，授權全文在 `assets/build/THIRD_PARTY_NOTICES.md`。各庫的授權與參考了什麼列在 [docs/refactor/specs/motion-layers.md](docs/refactor/specs/motion-layers.md) 第 0 節。
 

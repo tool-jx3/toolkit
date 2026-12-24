@@ -199,6 +199,7 @@ const CASES: Case[] = [
   { id: 'rulebook-page', tab: '紙張', label: '書名', canvas: 'rule-canvas' },
   /* 立體人偶（圖片匯出在 pose-doll.spec.ts） */
   { id: 'pose-doll', tab: '匯出', label: '檔名' },
+  { id: 'chara-prompt', tab: '現成', label: '名字', canvas: 'chara-canvas' },
   { id: 'toile-maker', tab: '星星與文字', label: '寫什麼', canvas: 'toile-canvas', noSvg: true },
   /* 第二次搜尋找到的一批 */
   { id: 'bgm-maker', tab: '匯出', label: '檔名' },

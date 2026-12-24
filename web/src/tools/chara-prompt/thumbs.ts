@@ -28,10 +28,12 @@ export type ViewId = keyof typeof VIEW;
 export const THUMB_W = 150;
 export const thumbHeight = (v: ViewId): number => Math.round((THUMB_W * VIEW[v][3]) / VIEW[v][2]);
 
+/** 底色固定是淺的：深色介面上黑衣服才看得見 */
+const PAPER = '#eef0f4';
 function paint(ctx: Ctx, items: readonly Shape[], [x, y, w, h]: Box): void {
   drawPicture(
     ctx,
-    { width: w, height: h, items: [{ type: 'group', x: -x, y: -y, items }] },
+    { width: w, height: h, background: PAPER, items: [{ type: 'group', x: -x, y: -y, items }] },
     ctx.canvas.width / w,
   );
 }

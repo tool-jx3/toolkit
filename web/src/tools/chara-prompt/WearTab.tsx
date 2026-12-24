@@ -178,14 +178,22 @@ export function ExtrasTab() {
     <div className="flex min-w-0 flex-col gap-4">
       {extras.length > 0 && (
         <Section title={`戴著的（${extras.length}）`} persistKey="chara-prompt:extras">
-          <ul className="m-0 flex list-none flex-col gap-2 p-0" data-testid="chara-extras">
+          <ul className="m-0 flex list-none flex-col gap-3 p-0" data-testid="chara-extras">
             {extras.map((e, i) => {
               const x = EXTRA_BY_ID.get(e.id)!;
               return (
-                <li key={e.id} className="flex min-w-0 flex-wrap items-end gap-2">
-                  <span className="min-w-0 flex-1 basis-24 self-center text-sm">{x.zh}</span>
+                <li key={e.id} className="flex min-w-0 flex-col gap-1.5">
+                  <span className="flex items-center justify-between gap-2 text-sm font-medium">
+                    {x.zh}
+                    <IconButton
+                      size="sm"
+                      label={`拿掉${x.zh}`}
+                      icon={<X />}
+                      onClick={() => tool.edit((d) => toggleExtra(d.now, e.id))}
+                    />
+                  </span>
                   {!COLORLESS.has(e.id) && (
-                    <>
+                    <FieldRow columns={2}>
                       <Hue
                         label="顏色"
                         tints={TINTS}
@@ -206,14 +214,8 @@ export function ExtrasTab() {
                           }}
                         />
                       )}
-                    </>
+                    </FieldRow>
                   )}
-                  <IconButton
-                    size="sm"
-                    label={`拿掉${x.zh}`}
-                    icon={<X />}
-                    onClick={() => tool.edit((d) => toggleExtra(d.now, e.id))}
-                  />
                 </li>
               );
             })}

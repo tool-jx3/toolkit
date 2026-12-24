@@ -56,7 +56,6 @@ function receive(text: string): string | null {
   if (!p) return null;
   tool.edit((d) => {
     d.shot.staged = p.staged;
-    if (p.pose) d.shot.pose = p.pose;
     d.shot.angle = 'pose';
     d.shot.crop = 'auto';
     if (!AIM_POSED.includes(d.shot.aim)) d.shot.aim = 'swap';
@@ -90,7 +89,7 @@ export function App() {
       onTab={(v) => patchView({ tab: v })}
       view={view}
       onView={(v) => patchView({ view: v })}
-      stage={{ sharp: true }}
+      stage={{ sharp: true, maxViewportHeight: 'min(48dvh, 560px)' }}
       views={views}
       options={<SheetFields />}
       tabs={[

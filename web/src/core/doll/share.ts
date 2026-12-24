@@ -1,6 +1,6 @@
 /**
  * 人物姿勢參考（pose-doll）和角色提示詞（chara-prompt）互相送東西（2026-12-24）。
- * 送姿勢庫的編號，或整個擺好的樣子（人偶、家具、鏡頭），再加上角色的說明；怎麼送見 `@/core/handoff`。
+ * 送擺好的樣子（人偶、家具、鏡頭）與角色的說明；怎麼送見 `@/core/handoff`。
  */
 import { beginHandoff, handoffHref, sendHandoff } from '@/core/handoff';
 import { asArray, asNumber, asOneOf, asRecord, asText } from '@/core/storage';
@@ -21,9 +21,7 @@ export interface Staged {
   crop: Crop;
 }
 export interface PosePacket {
-  /** 姿勢庫的編號；有 `staged` 時不看 */
-  pose: string;
-  staged: Staged | null;
+  staged: Staged;
   /** 角色的樣子（一句話） */
   who: string;
 }
@@ -52,12 +50,8 @@ export function parsePacket(text: string): PosePacket | null {
   }
   const r = asRecord(raw);
   if (r.format !== FORMAT) return null;
-  const p = {
-    pose: asText(r.pose, '', 40),
-    staged: stagedOf(r.staged),
-    who: asText(r.who, '', 200),
-  };
-  return p.pose || p.staged ? p : null;
+  const staged = stagedOf(r.staged);
+  return staged && { staged, who: asText(r.who, '', 200) };
 }
 
 /** 在點擊的當下呼叫：開新分頁，再把資料寫好。opened＝分頁開了沒（被擋住時一天內打開那個工具就會問） */

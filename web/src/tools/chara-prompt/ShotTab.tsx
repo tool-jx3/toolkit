@@ -32,7 +32,7 @@ import {
   TONE,
 } from './catalog';
 import { ANGLE_CHOICES, type CharaDoc, CROP_CHOICES, type Shot, tool } from './model';
-import { type Lang, negativeOf, promptOf, shortWho } from './prompt';
+import { cropOf, type Lang, lookOf, negativeOf, promptOf, sceneOf, shortWho } from './prompt';
 import { patchView, useView } from './session';
 import { useStage, useStageFailed } from './stage';
 import { ANGLE_LABEL, CROP_LABEL, S } from './strings';
@@ -80,11 +80,13 @@ function Poses() {
   const failed = useStageFailed();
   const toast = useToast();
   const send = async () => {
-    const d = tool.now();
+    const { now, shot } = tool.now();
+    const scene = sceneOf(shot);
+    if (!scene) return;
+    const { figures, things } = scene;
     const r = await sendPose(POSE_DOLL_ID, CHARA_PROMPT_ID, {
-      pose: d.shot.pose,
-      staged: d.shot.staged,
-      who: shortWho(d.now),
+      staged: { figures, things, ...lookOf(shot), crop: cropOf(shot) },
+      who: shortWho(now),
     });
     if (!r.sent) toast({ title: '沒辦法送過去，這個瀏覽器可能關掉了儲存空間。', tone: 'warning' });
     else if (!r.opened)
@@ -111,7 +113,8 @@ function Poses() {
             </Button>
           }
         >
-          用的是「人物姿勢參考」送來的樣子。挑下面的姿勢就會換掉。
+          用的是「人物姿勢參考」送來的樣子，挑下面的姿勢就會換掉。提示詞寫的是原本姿勢的名稱；手腳改了很多時，把人偶圖一起貼給
+          AI。
         </Notice>
       ) : null}
       {failed && <Notice tone="warning">{S.noWebgl}</Notice>}
@@ -161,7 +164,6 @@ function Poses() {
         confirm={false}
         defaultTag={CATEGORY_LABEL.stand}
         wrapFilter
-        size="sm"
         tagOrder={TAGS}
         search={{
           label: '找姿勢',
@@ -221,6 +223,8 @@ export function ShotTab() {
   );
 }
 
+/** 手機上預覽和設定是上下排的：長的提示詞收在小框裡捲動，不要把設定推得太遠 */
+const SHORT = 'max-lg:[&_textarea]:max-h-40 max-lg:[&_textarea]:overflow-y-auto';
 const LANG: Record<Lang, string> = { zh: '中文', en: '英文', tags: '標籤' };
 /** 預覽下面：要畫什麼、提示詞 */
 export function PromptPanel() {
@@ -243,17 +247,23 @@ export function PromptPanel() {
           }
         />
       </Field>
-      <Segmented<Lang>
-        aria-label="提示詞的語言"
-        value={lang}
-        onValueChange={(v) => patchView({ lang: v })}
-        options={(['zh', 'en', 'tags'] as const).map((value) => ({ value, label: LANG[value] }))}
-      />
       <TextOutputPanel
         title="提示詞"
         text={text}
         copyLabel="複製提示詞"
-        count={(t) => `${t.length} 字`}
+        className={SHORT}
+        count={null}
+        actions={
+          <Segmented<Lang>
+            aria-label="提示詞的語言"
+            value={lang}
+            onValueChange={(v) => patchView({ lang: v })}
+            options={(['zh', 'en', 'tags'] as const).map((value) => ({
+              value,
+              label: LANG[value],
+            }))}
+          />
+        }
         hint={lang === 'tags' ? '給 Stable Diffusion、NovelAI 這類吃標籤的。' : undefined}
       />
       {lang === 'tags' && shot.avoid && (
@@ -261,6 +271,7 @@ export function PromptPanel() {
           title="負面提示詞"
           text={negativeOf(shot)}
           copyLabel="複製負面提示詞"
+          className={SHORT}
           count=""
         />
       )}

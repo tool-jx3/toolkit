@@ -281,7 +281,7 @@ export function sheetPicture(
     };
     if (pose) {
       const q = cell(0, 2);
-      frame(q, pose.name, '');
+      frame(q, `姿勢：${pose.name}`, '');
       const side = Math.min(q.w - 16, ((h - 52) * 4) / 3);
       items.push({
         type: 'image',

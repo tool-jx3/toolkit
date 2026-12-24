@@ -59,7 +59,14 @@ export function usePoseImage(
         cropOf(ask),
       );
       setMade({
-        image: s.shoot({ kind: 'doll', doc, figures: scene.figures, look, ...SIZE }),
+        image: s.shoot({
+          kind: 'doll',
+          doc,
+          figures: scene.figures,
+          look,
+          transparent: true,
+          ...SIZE,
+        }),
         name: ask.staged ? '自己擺的姿勢' : (poseOf(ask.pose)?.name ?? ''),
       });
     }, 40);

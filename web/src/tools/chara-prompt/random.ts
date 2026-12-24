@@ -51,7 +51,9 @@ export function roll(
   const pick = roller(random);
   const pool = PRESETS.filter((p) => !theme || p.theme === theme);
   const keep = (k: LockId) => locks.includes(k);
-  const body = pick(pool);
+  /* 身分不換時，衣服也照這個人的性別挑 */
+  const same = keep('person') ? pool.filter((p) => p.chara.sex === now.chara.sex) : pool;
+  const body = pick(same.length ? same : pool);
   /* 衣服只跟同一類、同性別的混；沒有就用原本那一套 */
   const mates = PRESETS.filter(
     (p) => p.theme === body.theme && (p.chara.sex === body.chara.sex || p.chara.sex === 'n'),
