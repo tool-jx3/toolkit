@@ -9,6 +9,7 @@ import { spanOf, turnedSpan } from '../model/large';
 import { drawThumb } from '../render/draw';
 import { S } from '../strings';
 import * as act from './actions';
+import { GrowPanel } from './GrowPanel';
 import { useEditor } from './store';
 import { imageFor, tileDef, useImages } from './tiles';
 
@@ -103,6 +104,7 @@ export function BrushPanel() {
           </>
         ) : null}
       </div>
+      {editingSel ? <GrowPanel /> : null}
     </section>
   );
 }

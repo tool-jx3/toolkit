@@ -18,6 +18,8 @@ interface Case {
   canvas?: string;
   /** 匯出的是這一種預覽（先切過去再比大小） */
   view?: string;
+  /** 圖要算一下的：看到這句話才算畫好 */
+  ready?: string;
   /** 有像素加工、不能存 SVG 的 */
   noSvg?: boolean;
 }
@@ -254,6 +256,17 @@ const CASES: Case[] = [
   { id: 'photofit', tab: '畫像單', label: '對象', canvas: 'fit-canvas', view: '畫像單' },
   /* 每個角度做好之前圖會一直換，圖片匯出在 spin-viewer.spec.ts */
   { id: 'spin-viewer', tab: '畫面', label: '角色的名字' },
+  /* 「遊戲開發第二彈」 */
+  { id: 'map-grow', tab: '樣子', label: '圖的名字', canvas: 'grow-canvas', ready: '格，存成' },
+  {
+    id: 'texture-maker',
+    tab: '匯出',
+    label: '名字',
+    canvas: 'texture-canvas',
+    ready: '四邊接得起來',
+  },
+  { id: 'ink-story', tab: '樣子', label: '標題', canvas: 'ink-canvas', view: '每一節的地圖' },
+  { id: 'iso-pixel', label: '場景的名字', canvas: 'iso-canvas', ready: '樣東西；存成' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
@@ -327,6 +340,7 @@ for (const c of CASES)
     test(`${c.id}：PNG、JPEG、WebP、SVG 與 2 倍`, async ({ page }) => {
       const errors = await openTool(page, c.id);
       if (c.view) await page.getByRole('radio', { name: c.view, exact: true }).click();
+      if (c.ready) await expect(page.getByText(c.ready).first()).toBeVisible({ timeout: 20_000 });
       await tab(page, '匯出');
       const size = await page.getByTestId(c.canvas as string).evaluate((e) => {
         const r = e as HTMLCanvasElement;

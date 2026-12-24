@@ -54,7 +54,14 @@ export interface Prefs {
   png: PngSettings;
   print: PrintSettings;
   /** 匯出的格式 */
-  format: 'png' | 'pdf';
+  format: 'png' | 'pdf' | 'tiled';
+  /** Tiled 的圖塊表：每格幾 px */
+  tiledPx: number;
+  /** 照範例長滿：一次看幾格、只長在空的格子 */
+  growSize: 2 | 3;
+  growEmpty: boolean;
+  /** 所有圖層一起長（關掉＝只長選中的圖層） */
+  growAll: boolean;
 }
 
 export const DEFAULT_PNG: PngSettings = { px: 64, grid: true, transparent: false };
@@ -78,6 +85,10 @@ export const usePrefs = createPreviewStore<Prefs>(TOOL_ID, {
   png: DEFAULT_PNG,
   print: DEFAULT_PRINT,
   format: 'png',
+  tiledPx: 32,
+  growSize: 3,
+  growEmpty: false,
+  growAll: true,
 });
 
 export type ToolId = 'select' | 'brush' | 'eraser' | 'fill' | 'shape' | 'picker' | 'move-map';
@@ -111,6 +122,7 @@ export interface EditorState {
     | 'export'
     | 'sets'
     | 'import'
+    | 'maps'
     | { kind: 'shape'; x: number; y: number }
     | { kind: 'move'; dx: number; dy: number; count: number }
     | { kind: 'rename-layer'; id: string };

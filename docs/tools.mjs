@@ -1458,7 +1458,7 @@ export const TOOL_DOCS = {
   },
   'tile-map': {
     readme:
-      '用圖塊一格一格拼戰鬥地圖（每格一張圖，和畫向量圖形的「地圖編輯器」不同）：畫筆、填滿、圖形、選取後搬動與轉向，地面、牆壁、物件分圖層；內建簡易地形與 Kenney 的地城圖塊，也能匯入自己的圖塊表；匯出 VTT 用的 PNG，或照實際格子尺寸分頁的列印 PDF',
+      '用圖塊一格一格拼戰鬥地圖（每格一張圖，和畫向量圖形的「地圖編輯器」不同）：畫筆、填滿、圖形、選取後搬動與轉向，地面、牆壁、物件分圖層；內建簡易地形與 Kenney 的地城圖塊，也能匯入自己的圖塊表；畫一小塊再照著它長滿整張地圖；讀 Tiled、LDtk 的地圖，匯出 VTT 用的 PNG、Tiled 地圖，或照實際格子尺寸分頁的列印 PDF',
     sources: '[deukrezia/trials](https://github.com/deukrezia/trials)',
     attribution:
       '[deukrezia/trials](https://github.com/deukrezia/trials)（程式未授權；內建圖塊的 Kenney Scribble Dungeons、Tiny Dungeon 是 CC0 1.0）',
@@ -1825,9 +1825,34 @@ export const TOOL_DOCS = {
     attribution:
       '[loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)（MIT；參考「把每個部位切成一片一片疊起來轉」「腳踩在地上、照走過的距離決定步伐、兩節骨頭算膝蓋」的做法；改成一顆一顆方塊投影並比較前後，角色的零件、動作、範本都自己寫）',
   },
+  'map-grow': {
+    readme:
+      '畫一小塊範例（或用一張小圖、16 種內建的），就長出一大張處處像它的新地圖：同一個編號長出來的一樣，想要的地方直接畫上去固定住、其他的配合它，走不到的地方自動挖路接起來；彩色地圖、墨線、藍圖、一格一色四種畫法，22 種地形，存成 PNG 或一格一格長出來的動圖',
+    attribution:
+      '[mxgmn/WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)（MIT；重疊模型的演算法改寫，加上撞牆時只重長附近、挖路接通；範例與畫法都是本站自己做的）',
+  },
+  'texture-maker': {
+    readme:
+      '四邊接得起來的底紋：石板、磚牆、木地板、鐵板、皮革、熔岩等 38 種材質、20 種現成的，調顏色、起伏，再疊上磨損、裂縫、髒污、青苔、積水；自己的照片也能把四邊接起來。鋪開看有沒有接縫，貼在球、方塊上或走在地上看，一次打包 3D 軟體與遊戲引擎要的八張貼圖（法線、粗糙度、環境遮蔽…）',
+    attribution:
+      '[RodZill4/material-maker](https://github.com/RodZill4/material-maker)（MIT；由雜訊與圖樣算出高低、再算出整套貼圖的做法參考它改寫，沒有節點編輯器；材質與現成的組合都是本站自己做的）',
+  },
+  'ink-story': {
+    readme:
+      '用 ink（inkle 做《80 Days》的劇情語言）寫有分支的劇情：左邊寫、右邊馬上玩，寫錯的地方用中文說是哪一行；自動試玩幾百次，列出到得了的結局、斷掉的地方與從來沒走到的節。附五篇範例與點一下就插進去的小抄，三種排法（往下接、一次一頁、聊天）、頭像與插圖；存成傳給別人就能玩的網頁，或給 Unity、Godot 用的 .ink、.json',
+    attribution:
+      '[inkle/ink](https://github.com/inkle/ink)（MIT，劇情語言）；編譯與執行用 [y-lohse/inkjs](https://github.com/y-lohse/inkjs)（MIT，npm 套件）；範例劇本、小抄與玩家的畫面都是本站自己做的',
+  },
+  'iso-pixel': {
+    readme:
+      '從斜上方看下去的像素小場景：在圖上點一下就擺上房子、樹、家具、人與動物（八十多種），堆高、挖低、鋪水就有懸崖和瀑布；四季、白天到晚上、下雨下雪，晚上的窗戶與營火會照亮旁邊，水會流。14 個現成的場景（酒館、港口、雪村、地城…），存成圖、頭尾相接的動圖，或把每樣東西單獨存成透明背景的棋子',
+    sources: '[cayden970207/pixel-barista](https://github.com/cayden970207/pixel-barista)',
+    attribution:
+      '[cayden970207/pixel-barista](https://github.com/cayden970207/pixel-barista)、[nb3-pixel-scene-craft](https://github.com/cayden970207/nb3-pixel-scene-craft)、[pixel-water-and-25d-layers](https://github.com/cayden970207/pixel-water-and-25d-layers)（程式 MIT、示範圖 CC0；角度、水與瀑布的動法參考它們改寫；所有的東西與場景都是本站用程式畫的，沒有使用原作的圖）',
+  },
   gamebook: {
     readme:
-      '一段一段寫有分支的故事：選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路、走不到的段落與還沒接的選項，地圖上點一格就能改，也能整本用純文字寫。匯出傳給別人就能玩的 HTML（會記得看過的結局）與段落號碼打散的 A5 書（PDF）',
+      '一段一段寫有分支的故事：選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路、走不到的段落與還沒接的選項，地圖上點一格就能改，也能整本用純文字寫。匯出傳給別人就能玩的 HTML（會記得看過的結局）、段落號碼打散的 A5 書（PDF），或 ink 的寫法',
     sources: '（本站原創）',
   },
   'any-dice': {
