@@ -1,0 +1,80 @@
+@keyframes ot-ping {
+  from {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+.ot-ping {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border: 5px solid;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  animation: ot-ping 1.05s ease-out 3 both;
+}
+@keyframes ot-cutin {
+  0% {
+    opacity: 0;
+    transform: translateX(-8%) scale(1.04);
+  }
+  8% {
+    opacity: 1;
+    transform: none;
+  }
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(6%);
+  }
+}
+.ot-cutin {
+  animation: ot-cutin var(--ot-time, 4s) ease both;
+}
+@keyframes ot-stand {
+  from {
+    opacity: 0;
+    transform: translateY(6%);
+  }
+}
+.ot-stand {
+  animation: ot-stand 0.3s ease-out;
+}
+@keyframes ot-ring {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  20%,
+  60% {
+    rotate: -2.5deg;
+  }
+  40%,
+  80% {
+    rotate: 2.5deg;
+  }
+}
+.ot-ring {
+  animation: ot-ring 0.4s ease-in-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ot-ping,
+  .ot-ring,
+  .ot-stand {
+    animation-duration: 0.01s;
+    animation-iteration-count: 1;
+  }
+  .ot-ping {
+    animation-fill-mode: none;
+  }
+  .ot-cutin {
+    animation: none;
+  }
+}
