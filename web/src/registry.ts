@@ -1866,6 +1866,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'cinemagraph',
+    name: '局部動態圖',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: 'shironagasu_ai／插圖做成循環動圖的文章',
+      url: 'https://x.com/shironagasu_ai/status/2105793357452829056',
+    },
+  },
+  {
     id: 'chart-maker',
     name: '動態圖表產生器',
     group: 'G8',
