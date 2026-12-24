@@ -1702,6 +1702,13 @@ export const TOOL_DOCS = {
     attribution:
       '[Meiker](https://meiker.io/)（只參考「分圖層的 PSD 變成換裝遊戲」這個想法，沒有讀它的程式，也沒有使用任何製作器裡的圖與文字；介面、規則與範例的零件都是本站自己做的）',
   },
+  'online-table': {
+    readme:
+      '線上跑團桌：開一間房間，把連結傳給玩家，大家就在同一張桌面上跑團，不用註冊。格子地圖（11 張內建，也可以放自己的圖），桌面可以從平面切成立體；棋子有圖、數值與異常狀態，可以貼上 CCFOLIA 的角色；法術範圍、遮罩、箱子、牌子、畫線、量距離。聊天有分頁、密語、立繪與差分，直接打指令擲骰（BCDice，336 種規則，有立體骰子和祕密擲骰）。還有先攻表、牌組與手牌、共用筆記、場景切換、切入、背景音樂、投票點名、鬧鐘、自訂表，紀錄可以存成和 CCFOLIA 同格式的 HTML。房間在 GM 的瀏覽器裡（GM 的頁面要開著），大家的瀏覽器直接互連；遮罩底下、藏起來的棋子、密語和別人的手牌不會傳到不該看到的人那裡',
+    sources: '[たいたい竹流／どどんとふ２](https://funi.onlinesession.app/DodontoF2)',
+    attribution:
+      '[たいたい竹流／どどんとふ２](https://funi.onlinesession.app/DodontoF2)（沒有寫授權，只對照功能與操作；程式、介面、地圖與文字都是本站自己做的）。連線用 [Trystero](https://github.com/dmotz/trystero)（MIT），擲骰用 [bcdice-js](https://github.com/bcdice/bcdice-js)（BSD-3-Clause）',
+  },
   'stream-goods': {
     readme:
       '給直播主的小東西，選一種樣子（14 種，顏色與小圖案可以改）就一整套換好：這週的直播時間表（橫的、方的、直的三種大小，一列一天、格子、直欄三種排法，可以放角色的立繪，沒開台的可以不列）、頻道頁下面的資訊面板（最多 12 塊，320 px 寬、存成兩倍大）、有人追隨、訂閱、送訂閱、贊助、揪團、加入會員時跳出來的動畫（五種進場、撒小圖案、放角色的圖，存成透明的 GIF、WebP、APNG 放進 StreamElements、Streamlabs）、訂閱徽章（七種外形、最多九級，72、36、18 px）；一次存成 ZIP',
