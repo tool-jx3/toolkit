@@ -2211,6 +2211,12 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'Hero Forge', url: 'https://www.heroforge.com/' },
   },
   {
+    id: 'slime-squish',
+    name: '史萊姆捏捏樂',
+    group: 'G3',
+    status: 'live',
+  },
+  {
     id: 'cloth-folds',
     name: '布料皺褶參考',
     group: 'G3',
