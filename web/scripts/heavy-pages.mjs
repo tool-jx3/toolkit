@@ -12,4 +12,5 @@ export const HEAVY = new Set([
   'motion-capture',
   'slime-squish',
   'modeling-terms',
+  'avatar-studio',
 ]);

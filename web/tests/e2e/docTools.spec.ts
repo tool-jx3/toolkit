@@ -233,6 +233,7 @@ const CASES: Case[] = [
   { id: 'skill-fx', tab: '匯出', label: '檔名用的標題' },
   /* 影片動作捕捉（抓動作、匯出在 motion-capture.spec.ts） */
   { id: 'motion-capture', tab: '匯出', label: '檔名' },
+  { id: 'avatar-studio', label: '名字' },
   {
     id: 'talk-sprite',
     tab: '畫面',

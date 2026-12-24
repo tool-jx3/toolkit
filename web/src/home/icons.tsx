@@ -716,6 +716,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'slime-squish': Droplet,
   'cloth-folds': Waves,
   'modeling-terms': Shapes,
+  'avatar-studio': CircleUserRound,
   'mini-room': House,
   'voxel-walker': PersonStanding,
   gamebook: Milestone,
