@@ -162,6 +162,7 @@ import {
   MousePointerClick,
   Music,
   Music2,
+  Music4,
   Network,
   Newspaper,
   NotebookPen,
@@ -705,6 +706,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'any-dice': Dice5,
   'pixel-planet': Globe,
   'memory-reel': Projector,
+  'vocal-harmony': Music4,
   'chara-qa': MessageCircleQuestionMark,
   photofit: UserSearch,
 };
