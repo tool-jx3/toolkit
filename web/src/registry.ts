@@ -800,6 +800,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'Piers Cowburn／Topography', url: 'https://typo.toys/topography' },
   },
   {
+    id: 'planet-system',
+    name: '架空恆星系',
+    group: 'G10',
+    status: 'live',
+    inspiration: {
+      name: 'GAJDVXHJ／アナンティア',
+      url: 'https://x.com/i/status/2135823718060569081',
+    },
+  },
+  {
     id: 'tile-map',
     name: '圖塊地圖編輯器',
     group: 'G10',
