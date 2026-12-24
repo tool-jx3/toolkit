@@ -5,11 +5,24 @@
 import type { Shape } from '@/core/vector';
 import { shapeBounds } from '@/core/vector/bounds';
 import type { Pt } from '@/core/vector/kit';
-import { circle, mix } from '@/core/vector/kit';
-import { armOf, at, cloth, type Depth, depthOf, type Frame, type Pen, ramp, Y } from '../body';
+import { circle, mix, num } from '@/core/vector/kit';
+import {
+  armOf,
+  at,
+  cloth,
+  type Depth,
+  depthOf,
+  type Frame,
+  fillOnly,
+  INK,
+  LINE,
+  type Pen,
+  ramp,
+  Y,
+} from '../body';
 import { type Drawn, GARMENT_BY_ID, SLOTS, type Slot } from '../clothes';
 import { EXTRA_BY_ID, type Extra } from '../extras';
-import { bare, frameFor, type Person, penOf } from '../figure';
+import { bare, frameFor, neckShade, type Person, penOf } from '../figure';
 import { HAIR_BY_ID, type Hair, hairFront, RACE_BY_ID, type Strand } from '../head';
 import { HAT_WRAP, SIDE_BACK, SIDE_HAT, SIDE_OVER } from './extras';
 import { ankle, footSide, shin } from './feet';
@@ -105,6 +118,30 @@ function hairParts(p: Person, d: Depth): { rear: Shape[]; front: Shape[]; tall: 
   };
 }
 
+/** 側面的脖子：前面從下巴下面斜到鎖骨，後面順著頸背接到背，下面不收口 */
+function neckSide(d: Depth, skin: string): Shape[] {
+  const [a0, a1, a2] = [118, 160, 186].map((y) => num(-d.front(y)));
+  const [b0, b1, b2] = [118, 160, 190].map((y) => num(d.back(y)));
+  const front = `M${a0} 118C${a0} 140 ${a1} 150 ${a1} 162Q${a1} 176 ${a2} 186`;
+  const back = `C${b1} 176 ${b1} 164 ${b1} 154L${b0} 118`;
+  const line = (d: string): Shape => ({
+    type: 'path',
+    d,
+    stroke: INK,
+    width: LINE,
+    cap: 'round',
+  });
+  return [
+    fillOnly(`${front}L${b2} 190${back}Z`, skin),
+    fillOnly(
+      `M${a0} 118C${a0} 138 ${a1} 146 ${a1} 154Q${num(d.back(130) * 0.2)} 156 ${num(d.back(130) * 0.6)} 118Z`,
+      neckShade(skin),
+    ),
+    line(front),
+    line(`M${b2} 190${back}`),
+  ];
+}
+
 export function sideFigure(p: Person): Shape[] {
   const f = frameFor(p);
   const d = personDepth(p, f);
@@ -139,7 +176,7 @@ export function sideFigure(p: Person): Shape[] {
   const skin = bare(f, p.skin, !upper, !lower && !drawn.dress);
 
   /* 每件衣服離身體多遠：正面看起來寬多少，前後也厚多少 */
-  const trunk = measure([...skin.trunk, ...skin.legs]);
+  const trunk = measure([...skin.trunk, ...skin.vest, ...skin.neck, ...skin.legs]);
   /* 肩膀以下慢慢從肩寬換成身體的寬；斗篷很寬，但是沒有那麼厚 */
   const reach =
     (way: (y: number) => number): Reach =>
@@ -226,6 +263,7 @@ export function sideFigure(p: Person): Shape[] {
     ...(boots ? [] : shoes),
   ];
   const under = around(skin.trunk, skin.trunk);
+  const vest = skin.vest.length ? around(skin.vest, skin.vest) : [];
   const tucked = drawn.top?.tuck;
   const body = tucked
     ? [...put(upper), ...put(lower), ...(boots ? shoes : [])]
@@ -299,6 +337,8 @@ export function sideFigure(p: Person): Shape[] {
     ...back,
     ...legs,
     ...under,
+    ...neckSide(d, p.skin),
+    ...vest,
     ...body,
     ...inner,
     ...(cape

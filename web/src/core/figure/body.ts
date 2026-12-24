@@ -332,7 +332,8 @@ export interface Limb {
   /** 右側的陰影，形狀和 path 對得上 */
   shade: (from: number, to: number, width: (t: number) => number) => string;
 }
-export function limb(a: Pt, m: Pt, z: Pt): Limb {
+/** sway：中線往右偏多少（腿的大腿、小腿肚往外鼓，衣服、襪子跟著同一條線） */
+export function limb(a: Pt, m: Pt, z: Pt, sway: (t: number) => number = () => 0): Limb {
   /* 中間那一點磨圓：兩段直線在關節附近用曲線接 */
   const cut = 0.24;
   const lerp = (p: Pt, q: Pt, t: number): Pt => [
@@ -341,11 +342,15 @@ export function limb(a: Pt, m: Pt, z: Pt): Limb {
   ];
   const p1 = lerp(a, m, 1 - cut);
   const p2 = lerp(m, z, cut);
-  const pos = (t: number): Pt => {
+  const bone = (t: number): Pt => {
     if (t <= 1 - cut) return lerp(a, m, t);
     if (t >= 1 + cut) return lerp(m, z, t - 1);
     const u = (t - (1 - cut)) / (2 * cut);
     return lerp(lerp(p1, m, u), lerp(m, p2, u), u);
+  };
+  const pos = (t: number): Pt => {
+    const [x, y] = bone(t);
+    return [x + sway(t), y];
   };
   const dir = (t: number): Pt => {
     const [p, q] = [pos(Math.max(-0.2, t - 0.02)), pos(Math.min(2.2, t + 0.02))];
@@ -395,7 +400,21 @@ export const thick =
 export const armWidth = (b: Body, more = 0): ((t: number) => number) =>
   thick([0, b.arm[0] + more], [1, b.arm[1] + more], [2, b.arm[2] + more]);
 export const legWidth = (b: Body, more = 0): ((t: number) => number) =>
-  thick([0, b.leg[0] + more], [1, b.leg[1] + more], [1.32, b.leg[2] + more], [2, b.leg[3] + more]);
+  thick(
+    [0, b.leg[0] + more],
+    [0.5, b.leg[0] * 0.55 + b.leg[1] * 0.45 + more],
+    [0.94, b.leg[1] + more],
+    [1.06, b.leg[1] + more],
+    [1.36, b.leg[2] + more],
+    [1.72, b.leg[2] * 0.4 + b.leg[3] * 0.6 + more],
+    [2, b.leg[3] + more],
+  );
+/** 腿的弧度：大腿、小腿肚往外，膝蓋往內收一點；side 1＝畫面右邊的腿 */
+export const legSway = (b: Body, side: 1 | -1): ((t: number) => number) => {
+  const w = b.leg[1] * side;
+  const at = thick([0, 0], [0.45, w * 0.06], [1, w * -0.03], [1.38, w * 0.05], [1.85, 0], [2, 0]);
+  return at;
+};
 
 /* ---------- 上色 ---------- */
 /** 平塗一塊，陰影照外形裁切 */

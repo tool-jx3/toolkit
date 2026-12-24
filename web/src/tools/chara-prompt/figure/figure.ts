@@ -3,15 +3,19 @@
  * 疊的順序（正面）：身體後面的東西 → 後面的頭髮 → 腿、襪子、鞋 → 下身 → 手 → 上衣或連身 → 配件 → 外套 → 頭 → 帽子。
  */
 import type { Shape } from '@/core/vector';
-import { mix } from '@/core/vector/kit';
+import { mix, num } from '@/core/vector/kit';
 import {
   armOf,
   type Build,
   cloth,
   type Frame,
+  fillOnly,
+  fold,
   frameOf,
   half,
+  INK,
   joint,
+  LINE,
   legOf,
   type PatternId,
   type Pen,
@@ -19,6 +23,7 @@ import {
   poly,
   ribbon,
   type Sex,
+  slope,
   torso,
   Y,
 } from './body';
@@ -76,13 +81,72 @@ export const penOf = (
   pattern: w.pattern ?? PLAIN,
 });
 
+/** 下巴落在脖子上的影子 */
+export const neckShade = (skin: string): string => mix(skin, '#8a4a3a', 0.2);
+/** 脖子：和身體同一個顏色，兩側順著斜方肌接到肩線，下面不收口 */
+function neckOf(f: Frame, skin: string): Shape[] {
+  const n = f.neck - 2;
+  const x = f.neck + 15;
+  const y = slope(f, x);
+  const side = (s: 1 | -1) =>
+    `C${num(s * (n - 1.5))} 138 ${num(s * (n - 1.5))} 152 ${num(s * n)} 160C${num(s * (n + 1.5))} 169 ${num(s * (n + 7))} ${num(y - 3)} ${num(s * x)} ${num(y)}`;
+  const line = (s: 1 | -1): Shape => ({
+    type: 'path',
+    d: `M${num(s * n)} 118${side(s)}`,
+    stroke: INK,
+    width: LINE,
+    cap: 'round',
+  });
+  return [
+    fillOnly(`M${num(-n)} 118${side(-1)}V200H0V118Z`, skin),
+    fillOnly(`M${num(n)} 118${side(1)}V200H0V118Z`, skin),
+    fillOnly(
+      `M${num(-n)} 118C${num(-n + 1)} 134 ${num(-n + 1)} 142 ${num(-n + 1.5)} 148Q${num(-n * 0.3)} 166 ${num(n * 0.5)} 163Q${num(n - 2)} 160 ${num(n - 1.5)} 146L${num(n)} 118Z`,
+      neckShade(skin),
+    ),
+    line(1),
+    line(-1),
+  ];
+}
+const collarbones = (f: Frame, skin: string): Shape[] =>
+  pair([fold(`M6 196Q${num(f.neck)} 191 ${num(f.neck + 22)} 194`, skin, 0.5, 1.8)]);
+
+/** 肩膀（右）：蓋掉手臂上端的圓頭，讓肩線順著接到上臂外側 */
+function shoulder(f: Frame, skin: string): Shape[] {
+  const arm = armOf(f);
+  const [ax, ay] = arm.at(0.24);
+  const [bx, by] = arm.at(0.3);
+  const d = Math.hypot(bx - ax, by - ay) || 1;
+  const w = arm.skin(0.24);
+  const n = [(by - ay) / d, -(bx - ax) / d] as const;
+  const out = [ax + n[0] * w, ay + n[1] * w] as const;
+  const x0 = f.shoulder - 24;
+  const y0 = slope(f, x0);
+  const line = `${num(x0)} ${num(y0)}C${num(f.shoulder - 3)} ${num(y0 + 3.5)} ${num(f.shoulder + 11 * f.arm)} ${num(y0 + 11)} ${num(out[0])} ${num(out[1])}`;
+  const pit = arm.at(0.17);
+  return [
+    fillOnly(
+      `M${line}L${num(ax)} ${num(ay)}L${num(pit[0] - w * 1.2)} ${num(pit[1])}L${num(x0 - 26 * f.arm)} ${num(y0 + 30)}L${num(x0 - 12)} ${num(y0 + 3)}Z`,
+      skin,
+    ),
+    { type: 'path', d: `M${line}`, stroke: INK, width: LINE, cap: 'round' },
+  ];
+}
+
 /** 光著的身體：四肢、軀幹（沒有穿上衣時套一件素色的背心短褲） */
 export function bare(
   f: Frame,
   skin: string,
   vest: boolean,
   trunks: boolean,
-): { legs: Shape[]; arms: Shape[]; trunk: Shape[] } {
+): {
+  legs: Shape[];
+  arms: Shape[];
+  trunk: Shape[];
+  neck: Shape[];
+  shoulders: Shape[];
+  vest: Shape[];
+} {
   const leg = legOf(f);
   const arm = armOf(f);
   const [hx, hy] = arm.at(1);
@@ -93,14 +157,12 @@ export function bare(
   ]);
   const arms = pair([
     ...handShape(hx, hy, skin),
-    cloth(ribbon(arm, 0, 1, arm.skin, true), skin),
+    /* 很壯的手臂：上端的圓頭往下放，不要高過肩線 */
+    cloth(ribbon(arm, Math.max(0, (21 * f.arm - 24) / 264), 1, arm.skin, true), skin),
     joint(arm, skin, -1),
   ]);
   const side = { neckX: f.neck + 2, ease: 0, bottom: Y.crotch };
-  const trunk: Shape[] = [
-    cloth(torso(f, side, { dip: 4 }, 2), skin),
-    cloth(`M${-f.neck + 2} 118V178Q0 190 ${f.neck - 2} 178V118Z`, mix(skin, '#8a4a3a', 0.12)),
-  ];
+  const trunk: Shape[] = [cloth(torso(f, side, { dip: 4 }, 2), skin)];
   const base = '#c9cbd0';
   if (trunks) {
     const pts = [360, 390, 420, 450].map((y) => [half(f, y) + 2, y] as const);
@@ -114,14 +176,22 @@ export function bare(
       ),
     );
   }
-  if (vest)
-    trunk.push(
-      cloth(
-        torso(f, { neckX: f.neck + 20, ease: 1.5, bottom: 366, cut: 15 }, { dip: 44 }, 6),
-        base,
-      ),
-    );
-  return { legs, arms, trunk };
+  const top = vest
+    ? [
+        cloth(
+          torso(f, { neckX: f.neck + 20, ease: 1.5, bottom: 366, cut: 15 }, { dip: 44 }, 6),
+          base,
+        ),
+      ]
+    : [];
+  return {
+    legs,
+    arms,
+    trunk,
+    neck: neckOf(f, skin),
+    shoulders: pair(shoulder(f, skin)),
+    vest: top,
+  };
 }
 
 export function figure(p: Person, rear: boolean): Shape[] {
@@ -174,9 +244,13 @@ export function figure(p: Person, rear: boolean): Shape[] {
   const middle: Shape[] = [
     ...legs,
     ...skin.trunk,
+    ...skin.neck,
+    ...(rear ? [] : collarbones(f, p.skin)),
     ...lower,
     ...(boots ? shoes : []),
     ...arms,
+    ...(sleeves.length ? [] : skin.shoulders),
+    ...skin.vest,
     ...layer.hand,
     ...sleeves,
     ...(drawn.top?.tuck ? body : (upper?.items ?? [])),

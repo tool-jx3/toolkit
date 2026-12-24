@@ -765,7 +765,7 @@ gpuTest(
 
 /* ---------- 純色去背 ---------- */
 
-test('純色去背：自動偵測白底；只去掉和邊緣相連的背景（白領子、眼睛亮點留著）；關掉時同色的都去掉', async ({
+test('純色去背：自動偵測白底；只去掉和邊緣相連的背景（白袖子、眼睛亮點留著）；關掉時同色的都去掉', async ({
   page,
 }) => {
   const { errors } = await open(page);
@@ -777,16 +777,16 @@ test('純色去背：自動偵測白底；只去掉和邊緣相連的背景（�
   );
   const cut = await exportOne(page, 'PNG');
   expect(pngPixel(cut, 0, 0)).toEqual([0, 0, 0, 0]);
-  /* 白領子與眼睛的亮點：和背景同色但沒有相連 → 留著 */
-  expect(pngPixel(cut, 210, 280)).toEqual([255, 255, 255, 255]);
-  expect(pngPixel(cut, 206, 204)).toEqual([255, 255, 255, 255]);
-  /* 洋裝 */
-  expect(pngPixel(cut, 240, 400)[3]).toBe(255);
+  /* 白袖子（#fffdfd，在容許度內）與眼睛的亮點：和背景同色但沒有相連 → 留著 */
+  expect(pngPixel(cut, 214, 293)).toEqual([255, 253, 253, 255]);
+  expect(pngPixel(cut, 300, 186)).toEqual([255, 255, 255, 255]);
+  /* 靴子 */
+  expect(pngPixel(cut, 245, 520)[3]).toBe(255);
   await page.getByRole('switch', { name: '只去掉和圖邊相連的背景' }).click();
   await expectReady(page);
   const all = await exportOne(page);
-  expect(pngPixel(all, 210, 280)[3]).toBe(0);
-  expect(pngPixel(all, 240, 400)[3]).toBe(255);
+  expect(pngPixel(all, 214, 293)[3]).toBe(0);
+  expect(pngPixel(all, 245, 520)[3]).toBe(255);
   /* 第二張（綠底）：偵測到綠色 */
   await page.getByRole('button', { name: '下一張' }).click();
   await expectReady(page);
@@ -1546,14 +1546,14 @@ test('F43：清單是空的時放進第一張圖、重新整理後第一次讀�
   expect(errors).toEqual([]);
 });
 
-test('F32：去色邊也處理去背邊界旁一圈：範例圖（預設值）疊在黑底時，馬尾外圈的淺色邊變淡', async ({
+test('F32：去色邊也處理去背邊界旁一圈：範例圖（預設值）疊在黑底時，頭髮外圈的淺色邊變淡', async ({
   page,
 }) => {
   const { errors } = await open(page);
   await useColorMode(page);
   await loadDemo(page);
   const ring = (png: Buffer) => {
-    /* 左邊馬尾（x 40～124、y 140～424）：外圈＝不透明度 > 0、旁邊（8 連通）有完全透明的像素；頭髮本身＝9 × 9 都不透明 */
+    /* 右邊的長髮（x 340～379、y 150～319）：外圈＝不透明度 > 0、旁邊（8 連通）有完全透明的像素；頭髮本身＝9 × 9 都不透明 */
     const img = decodePng(png);
     const { width: w, rgba } = img;
     const a = (x: number, y: number) => rgba[(y * w + x) * 4 + 3];
@@ -1565,8 +1565,8 @@ test('F32：去色邊也處理去背邊界旁一圈：範例圖（預設值）�
     let rn = 0;
     let hs = 0;
     let hn = 0;
-    for (let y = 140; y < 425; y++) {
-      for (let x = 40; x < 125; x++) {
+    for (let y = 150; y < 320; y++) {
+      for (let x = 340; x < 380; x++) {
         if (!a(x, y)) continue;
         let edge = false;
         let solid = true;
@@ -1596,7 +1596,7 @@ test('F32：去色邊也處理去背邊界旁一圈：範例圖（預設值）�
     type: '外圈平均亮度（疊在黑底）',
     description: `去色邊開 ${on.ring.toFixed(1)}、關 ${off.ring.toFixed(1)}；頭髮本身 ${on.hair.toFixed(1)}（外圈 ${on.n} px）`,
   });
-  expect(on.n).toBeGreaterThan(300);
+  expect(on.n).toBeGreaterThan(150);
   expect(off.ring).toBeGreaterThan(on.hair + 25);
   /* 開著時外圈接近頭髮本身的亮度 */
   expect(on.ring).toBeLessThan(on.hair + 12);
