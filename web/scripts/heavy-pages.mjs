@@ -18,4 +18,5 @@ export const HEAVY = new Set([
   'hand-motion',
   'gym-motion',
   'sheet-model',
+  'sewing-pattern',
 ]);

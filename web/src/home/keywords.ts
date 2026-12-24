@@ -404,6 +404,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '捏人 捏他 捏角色 紙娃娃 換裝 全身 立繪 半身 角色產生 角色產生器 oc 原創角色 npc 人物 衣服 服裝 制服 和服 鎧甲 武器 體型 姿勢 差分 表情 棋子 token 分層 psd 扁平風 avatar maker character creator dress up charat picrew 立ち絵 キャラメーカー 스탠딩',
   'hero-mini':
     '3D 立體 棋子 公仔 模型 迷你 miniature mini token 列印 3D列印 stl glb 光固化 樹脂 切片 底座 磁鐵 戰棋 dnd 5e 冒險者 角色產生 角色產生器 捏人 捏角色 種族 精靈 矮人 獸人 盔甲 武器 heroforge hero forge eldritch foundry figure フィギュア ミニチュア 3Dプリント 駒 피규어 미니어처',
+  'sewing-pattern':
+    '紙型 紙樣 版型 打版 製版 型紙 裁縫 縫紉 縫製 做衣服 手作 手工 布料 服裝 衣服 襯衫 洋裝 裙子 百褶裙 圓裙 蛋糕裙 褲子 披風 斗篷 長袍 水手服 女僕 領子 袖子 泡泡袖 抽皺 縫份 尺寸 量身 胸圍 cosplay cos服 角色扮演 娃衣 娃娃 娃娃衣服 bjd 棉花娃娃 布偶 玩偶 絨毛 實際大小 列印 A4 PDF svg sewing pattern dressmaking costume doll plush cloak 型紙 洋裁 コスプレ ドール服 ぬい服 패턴 옷본 재봉 코스프레',
   'slime-squish':
     '史萊姆 史莱姆 凝膠 果凍 布丁 麻糬 軟糖 軟體 軟泥怪 黏液 怪物 怪獸 魔物 寶箱 眼球 幽靈 捏捏 捏捏樂 戳 戳戳 拉扯 彈跳 解壓 紓壓 療癒 Q彈 物理 模擬 3D 立體 棋子 token 待機 動圖 透明 gif webp apng obs 直播 互動 スライム ぷにぷに ゼリー プリン もち つつく モンスター 슬라임 젤리 말랑 slime jelly pudding mochi squish squishy squeeze poke soft body softbody physics toy stress relief ooze gelatinous cube blob monster',
   'hand-motion':

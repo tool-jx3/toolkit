@@ -488,6 +488,7 @@
 | `hand-motion` | 手部動作參考 | [kevintngo/handcraft](https://github.com/kevintngo/handcraft)（MIT，64 個手部動作與機械手的模型轉換自它的資料，中文名稱與說明重寫；播放、改彎、畫法、匯出是本站自己寫的。人手的模型、69 個跑團手勢、手上的東西都是本站自己做的） | —（新收錄，沒有舊版） |
 | `gym-motion` | 健身與運動動作 | [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，680 個動作、常見的錯誤、男女身體與肌肉的範圍轉換自它的資料，壓成約十七分之一；中文名稱是本站翻譯，播放、畫法、篩選、匯出是本站自己寫的；沒有使用它的名稱與標誌）、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT，機器與長椅的模型，隨 TalktoFit 3D Exercises 一起取得） | —（新收錄，沒有舊版） |
 | `cloth-folds` | 布料皺褶參考 | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，布料模擬、裁片縫合、布碰身體的做法參考它改寫；原作附的 AC03 衣服、貼圖、人體、動作與碰撞資料不在 MIT 範圍內，全部沒有使用，衣服的版型、布料、姿勢、練習都是本站自己做的） | —（新收錄，沒有舊版） |
+| `sewing-pattern` | 服裝紙型產生器 | [sion（@tamamoclub）的型紙作成工具](https://x.com/tamamoclub/status/2136020184922267975)（開發中、還沒公開的工具；只看過貼文的說明與截圖，參考「選部位、看立體、出紙型」的功能，沒有使用它的紙型、圖片與文字，版型、算式、圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `avatar-studio` | 立體捏角色 | [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的） | —（新收錄，沒有舊版） |
 | `sheet-model` | 設定圖與 3D 模型 | [king78122/dollkit](https://github.com/king78122/dollkit)（MIT；切開設定圖、互相矛盾的檢查、剪影重疊的算法、破洞與穿模的檢查、展示動畫的順序參考它改寫。原作是 Claude Code 技能加 Blender 腳本，由 AI 在自己電腦上建模；本站沒有 AI，草模是自己寫的算法從剪影捏出來的，範例的設定圖與模型也是本站自己做的） | —（新收錄，沒有舊版） |
 | `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
@@ -1010,6 +1011,8 @@ AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使
 `era-check`（年代考證查詢，2026-12-24，使用者只貼了介紹網站的貼文，解讀成想在站內有一樣的功能）：功能參考 [それもうあった？](https://existed.tools.niwatoliver.dev/)（おりばー／@oliver_diary）——選地方與年份看東西有沒有出現、可以改畫成什麼、貼文字檢查、照場面看、每日十題。網站沒有標示授權，所以它的考證資料、文字與圖都沒有使用；本站的資料是另外一條一條查的，出處的名稱寫在畫面上，網址在 `web/src/tools/era-check/data/sources.ts`。
 
 `lore-wiki`（角色與世界觀維基，2026-12-24，使用者只貼了介紹網站的貼文，解讀成想在站內有一樣的功能）：功能參考 [創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/)（@OCwiki_0627）——把自己的角色與世界觀寫成互相連結的維基，有資料表、年表、關係圖與樣式。網站沒有標示授權，只看介紹的貼文與說明頁寫的功能；圖、範本文字與程式都沒有收，畫面、十種樣式與範例「潮汐鎮設定集」是本站自己做的。關係圖也是重新寫的，沒有用 `relation-chart` 的程式與素材（那個工具繼承 CC BY-NC-SA 4.0）。
+
+`sewing-pattern`（服裝紙型產生器，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：功能參考 [sion（@tamamoclub）介紹自己開發中的紙型工具的貼文](https://x.com/tamamoclub/status/2136020184922267975)——選對象與衣服、一個部位一個部位改、立體與紙型一起看、寫出要抽皺多少。那個工具還沒公開、未標示授權，只看過貼文，沒有使用它的紙型、圖片與文字。版型是照一般的平面製版方法自己寫的算式，參考尺寸是一般的約略值，不是任何廠牌或標準的尺寸表；立體預覽用本站的布料模擬（`web/src/core/cloth`），縮圖用同一個工具拍的。
 
 ## 本 repo 的授權
 

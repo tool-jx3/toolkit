@@ -233,6 +233,7 @@ const CASES: Case[] = [
   { id: 'hand-motion', tab: '匯出', label: '檔名' },
   { id: 'gym-motion', tab: '匯出', label: '檔名' },
   { id: 'cloth-folds', tab: '匯出', label: '檔名' },
+  { id: 'sewing-pattern', label: '名字' },
   { id: 'modeling-terms', tab: '步驟', label: '要做什麼' },
   { id: 'skill-fx', tab: '匯出', label: '檔名用的標題' },
   /* 影片動作捕捉（抓動作、匯出在 motion-capture.spec.ts） */
