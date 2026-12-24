@@ -368,6 +368,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '角色圖鑑 角色介紹 手遊 角色卡 立繪 語音 好感度 換裝 造型 差分 檔案 character profile キャラ紹介 立ち絵 ボイス 陣營 名冊 自創角色 OC',
   'hand-prop':
     '手 手勢 道具 小物 立繪 差分 拿東西 杯子 珍珠奶茶 雨傘 花束 貓耳 眼鏡 帽子 頭飾 武器 立ち絵 小物 手 差分 持ち物 prop hand',
+  cinemagraph:
+    '動態插圖 動態背景 動態桌布 會動的圖 局部 只有一部分動 循環 無縫 雨 下雨 窗戶 雪 花瓣 熱氣 蒸氣 煙 眨眼 水面 湖 海 雲 火 壁爐 蠟燭 燈光 霓虹 星星 頭髮 搖擺 呼吸 電視 螢幕 影片 直播 待機畫面 背景 シネマグラフ 雨 湯気 瞬き ループ lofi cinemagraph live2d 微動 wallpaper loop',
   'picker-maker':
     '捏臉 捏人 捏他 紙娃娃 換裝 角色產生 頭像 大頭貼 oc 原創角色 npc picrew meiker psd 分層 圖層 零件 製作器 dress up avatar maker 立繪',
   'talk-sprite':
