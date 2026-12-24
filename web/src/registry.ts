@@ -2282,6 +2282,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'Handcraft', url: 'https://github.com/kevintngo/handcraft' },
   },
   {
+    id: 'hair-strands',
+    name: '頭髮模型轉髮絲',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'AnyHair', url: 'https://github.com/baitouwuya/any-hair' },
+  },
+  {
     id: 'cloth-folds',
     name: '布料皺褶參考',
     group: 'G3',
