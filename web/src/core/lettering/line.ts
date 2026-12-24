@@ -5,7 +5,7 @@
 import { ensureFont, missingGlyphs } from '@/core/fonts';
 import { makeCanvas } from '@/core/image';
 import type { Shape } from '@/core/vector';
-import { type GlyphSource, penGlyph } from './glyph';
+import { evenBold, type GlyphSource, penGlyph } from './glyph';
 import { BOLD, MITER } from './inline';
 import type { Stroke } from './skeleton';
 
@@ -29,14 +29,14 @@ export interface LetteredLine {
 export interface Lettering {
   /**
    * 這行字寫成圖形：(x, y) 是整行的中心。cut 是挖空的地方透出來的顏色，不給＝實心。
-   * 太寬時縮到 max。有任何一個字沒有字型可以寫時回傳 null（呼叫的人改用一般的字）。
+   * 整行一樣粗，照筆畫最密的字；even 給同一張圖上別行的字，幾行就一樣粗。太寬時縮到 max。有任何一個字沒有字型可以寫時回傳 null（呼叫的人改用一般的字）。
    */
   line(
     text: string,
     x: number,
     y: number,
     size: number,
-    o: { fill: string; cut?: string; bold?: number; max?: number },
+    o: { fill: string; cut?: string; bold?: number; max?: number; even?: string },
   ): LetteredLine | null;
 }
 
@@ -84,7 +84,7 @@ export async function loadLettering(text: string): Promise<Lettering> {
     return { ch, css, adv: ctx.measureText(ch).width / 100, mid };
   };
   return {
-    line(t, x, y, size, { fill, cut, bold = BOLD.normal, max }) {
+    line(t, x, y, size, { fill, cut, bold = BOLD.normal, max, even = '' }) {
       const row: (GlyphSource | null)[] = [];
       for (const ch of Array.from(t.trim())) {
         const g = ch.trim() ? sourceOf(ch) : null;
@@ -95,12 +95,16 @@ export async function loadLettering(text: string): Promise<Lettering> {
       const step = (g: GlyphSource | null) => (g ? g.adv + TRACK : 0.4);
       const wide = row.reduce((n, g) => n + step(g), -TRACK);
       const k = max && wide * size > max ? max / wide : size;
+      const weight = evenBold(
+        [...row, ...Array.from(even, sourceOf)].filter((g) => g !== null),
+        bold,
+      );
       let at = x - (wide * k) / 2;
       const bodies: Shape[] = [];
       const holes: Shape[] = [];
       for (const g of row) {
         if (g) {
-          const pen = penGlyph(g, bold);
+          const pen = penGlyph(g, weight);
           const cx = at + (g.adv * k) / 2;
           bodies.push({
             type: 'path',
