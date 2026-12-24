@@ -115,7 +115,5 @@ export function splitFlexibleDates(value: unknown): string[] {
   return [...new Set(parts.map(toIsoDatePart).filter(Boolean))];
 }
 
-/** 本地日期的 `YYYY-MM-DD`（新增時的「今天」、檔名；spec 5. D8：不用 UTC） */
-export function localIsoDate(d: Date = new Date()): string {
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-}
+/* 新增時的「今天」、檔名（spec 5. D8：不用 UTC） */
+export { localIsoDate } from '../localDate';
