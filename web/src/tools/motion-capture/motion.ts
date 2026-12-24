@@ -6,7 +6,7 @@
  */
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import { hand } from '@/core/doll/hands';
-import { guessPitch, handFingers, poseFromPerson, type Spot } from '@/core/doll/photo';
+import { guessPitch, poseFromPerson, type Spot } from '@/core/doll/photo';
 import {
   FINGER_KEYS,
   type Fingers,
@@ -150,6 +150,7 @@ function filled(frames: readonly (TakeFrame | null)[]): TakeFrame[] | null {
       world: mix(A.world, B.world),
       span: A.span + (B.span - A.span) * t,
       hands: { L: null, R: null },
+      bend: { L: null, R: null },
       face: null,
       cut: false,
     };
@@ -171,18 +172,6 @@ function hideLegs(frames: readonly TakeFrame[], fps: number): TakeFrame[] {
   return frames.map((f, n) =>
     soft[n]! > 0.5 ? { ...f, image: drop(f.image, true), world: drop(f.world, false) } : f,
   );
-}
-
-/** 手指只和手的形狀有關：每段影片只算一次 */
-const fingerCache = new WeakMap<Take, Record<Side, (Fingers | null)[]>>();
-function fingersOf(take: Take): Record<Side, (Fingers | null)[]> {
-  const hit = fingerCache.get(take);
-  if (hit) return hit;
-  const of = (s: Side) =>
-    take.frames.map((f) => (f?.hands[s] ? handFingers(f.hands[s]!, s) : null));
-  const made = { L: of('L'), R: of('R') };
-  fingerCache.set(take, made);
-  return made;
 }
 
 /** 整段一起猜鏡頭的角度：看得出來的格取中間值 */
@@ -242,7 +231,9 @@ export function solve(take: Take, o: SolveOptions): Clip | null {
   const deep = smooth(calm, POINTS * 3, s * 1.9 * fps, weight, parts);
 
   /* 2. 每一格換成人偶的角度 */
-  const fingers = o.fingers ? fingersOf(take) : null;
+  const fingers = o.fingers
+    ? { L: real.map((f) => f?.bend.L ?? null), R: real.map((f) => f?.bend.R ?? null) }
+    : null;
   const turns = new Float32Array(count * JOINT_COUNT * 4);
   const q = new Quaternion();
   const tilt = new Quaternion().setFromAxisAngle(X, pitch * RAD);

@@ -25,7 +25,7 @@ export function frameOf(
     z: p.world[i]!.z,
     v: v.v,
   }));
-  return { ...p, world, span, face, cut: false };
+  return { ...p, world, span, bend: f.hands, face, cut: false };
 }
 export function filmClip(clip: Clip, look: Look = CAMERA, aspect = 0.75): Take {
   const doc = initialDoc();

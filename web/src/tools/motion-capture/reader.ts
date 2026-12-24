@@ -4,7 +4,7 @@
  */
 import { FaceLandmarker, HandLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision';
 import { Matrix4, Quaternion } from 'three';
-import { firm, pixelsPerMetre, type Spot } from '@/core/doll/photo';
+import { firm, handFingers, pixelsPerMetre, type Spot } from '@/core/doll/photo';
 import type { Side } from '@/core/doll/skeleton';
 import { loadModel, type ModelSpec } from '@/core/models';
 import { createVisionTask, visionSupported } from '@/core/vision/mediapipe';
@@ -269,11 +269,14 @@ function createFollower(
         world: firm(image, world, frame.width, frame.height),
         span,
         hands: { L: null, R: null },
+        bend: { L: null, R: null },
         face: null,
         cut: changed,
       };
       changed = false;
       out.hands = { L: findHand(frame, out, 'L'), R: findHand(frame, out, 'R') };
+      for (const s of ['L', 'R'] as const)
+        out.bend[s] = out.hands[s] && handFingers(out.hands[s], s);
       out.face = findFace(frame, out);
       last = out;
       if (outgrown(r, boundsOf(out))) region = around(boundsOf(out), aspect);

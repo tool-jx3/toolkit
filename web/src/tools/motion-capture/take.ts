@@ -3,7 +3,7 @@
  * 整理的設定（平滑、鏡頭高度…）改了就從這裡重新算，不用再看一次影片。
  */
 import type { Person, Spot } from '@/core/doll/photo';
-import type { Side } from '@/core/doll/skeleton';
+import { FINGER_KEYS, type Fingers, type Side } from '@/core/doll/skeleton';
 
 /** 臉的數字：0～1；eyeX、eyeY 是 −1～1（往自己的左邊、往上是正的） */
 export const FACE_KEYS = [
@@ -27,6 +27,8 @@ export interface FaceShot {
 export interface TakeFrame extends Person {
   /** 照片的寬在這個人站的地方是幾公尺：人走近鏡頭時變小 */
   span: number;
+  /** 每根手指彎多少：算起來慢，抓的時候就算好存著 */
+  bend: Record<Side, Fingers | null>;
   face: FaceShot | null;
   /** 這一格換了鏡頭：位置不能和前一格比 */
   cut: boolean;
@@ -46,10 +48,10 @@ export const MAX_FRAMES = 1800;
 const MAGIC = 0x314d4b54; // TKM1
 const BODY = 33;
 const HAND = 21;
-/** 一格最多幾個數字：旗標、身體、兩隻手、臉 */
-const SIZE = 2 + BODY * 4 + HAND * 3 * 2 + FACE_KEYS.length + 4;
+/** 一格最多幾個數字：旗標、身體、兩隻手的點與彎曲、臉 */
+const SIZE = 2 + BODY * 4 + (HAND * 3 + FINGER_KEYS.length) * 2 + FACE_KEYS.length + 4;
 /** 照片上的位置、公尺、0～1 各乘多少 */
-const K = { image: 8000, metre: 8000, unit: 30000, span: 800 };
+const K = { image: 8000, metre: 8000, unit: 30000, span: 800, bend: 100 };
 const short = (v: number, k: number) => Math.max(-32767, Math.min(32767, Math.round(v * k) || 0));
 
 export function packTake(t: Take): Uint8Array {
@@ -78,7 +80,7 @@ export function packTake(t: Take): Uint8Array {
       put(f.world[i]!.z, K.metre);
       put(f.image[i]!.v, K.unit);
     }
-    for (const s of ['L', 'R'] as const)
+    for (const s of ['L', 'R'] as const) {
       for (let i = 0; i < HAND; i++) {
         const p = f.hands[s]?.[i];
         const o = f.hands[s]?.[0];
@@ -86,6 +88,8 @@ export function packTake(t: Take): Uint8Array {
         put(p && o ? p.y - o.y : 0, K.metre);
         put(p && o ? p.z - o.z : 0, K.metre);
       }
+      for (const key of FINGER_KEYS) put(f.bend[s]?.[key] ?? 0, K.bend);
+    }
     for (let i = 0; i < FACE_KEYS.length; i++) put(f.face?.values[i] ?? 0, K.unit);
     for (let i = 0; i < 4; i++) put(f.face?.turn[i] ?? 0, K.unit);
   });
@@ -127,6 +131,7 @@ export function unpackTake(bytes: Uint8Array): Take {
       world.push({ x: x * span, y: ((y * height) / width) * span, z, v });
     }
     const hands: Record<Side, Spot[] | null> = { L: null, R: null };
+    const bend: Record<Side, Fingers | null> = { L: null, R: null };
     for (const [s, bit] of [
       ['L', 2],
       ['R', 4],
@@ -137,7 +142,11 @@ export function unpackTake(bytes: Uint8Array): Take {
         z: get(K.metre),
         v: 1,
       }));
-      if (flag & bit) hands[s] = list;
+      const bent = Object.fromEntries(FINGER_KEYS.map((key) => [key, get(K.bend)]));
+      if (flag & bit) {
+        hands[s] = list;
+        bend[s] = bent as unknown as Fingers;
+      }
     }
     const values = FACE_KEYS.map(() => get(K.unit));
     const turn = [get(K.unit), get(K.unit), get(K.unit), get(K.unit)] as FaceShot['turn'];
@@ -146,6 +155,7 @@ export function unpackTake(bytes: Uint8Array): Take {
       image,
       world,
       hands,
+      bend,
       face: flag & 8 ? { values, turn } : null,
       cut: !!(flag & 16),
     };

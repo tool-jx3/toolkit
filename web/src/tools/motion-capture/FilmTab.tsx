@@ -16,6 +16,7 @@ import {
   Segmented,
   Slider,
   Toggle,
+  useToast,
 } from '@/ui';
 import { type ModelCache, ModelDownloadPanel, useModelCache } from '@/ui/ModelDownload';
 import {
@@ -180,8 +181,8 @@ export function FilmTab() {
   const take = tool.use((d) => d.take);
   const sample = tool.use((d) => d.sample);
   const [record, setRecord] = useState(false);
+  const toast = useToast();
   const [error, setError] = useState('');
-  const [note, setNote] = useState('');
   const [opening, setOpening] = useState(false);
   const [from, setFrom] = useState(0);
   const [to, setTo] = useState(0);
@@ -207,7 +208,6 @@ export function FilmTab() {
 
   const open = useCallback(async (blob: Blob, name: string) => {
     setError('');
-    setNote('');
     setOpening(true);
     try {
       const f = await openFilm(blob, name);
@@ -235,7 +235,6 @@ export function FilmTab() {
     abort.current = job;
     enough.current = false;
     setError('');
-    setNote('');
     setWork({ done: 0, total: count, found: 0 });
     patchLive({ capturing: true });
     let found = 0;
@@ -274,13 +273,16 @@ export function FilmTab() {
         d.end = 0;
       });
       const miss = got.frames.length - found;
-      setNote(
-        [
-          `抓好了 ${time(seconds)} 的動作。`,
-          miss ? `有 ${miss} 格沒看到人，用前後的動作補起來了。` : '',
-          saved.persisted ? '' : '瀏覽器存不下，重新整理後會不見，請先存專案檔。',
-        ].join(''),
-      );
+      /* 接著換到「動作」那一頁，所以用提示說 */
+      toast({
+        title: `抓好了 ${time(seconds)} 的動作。`,
+        description:
+          [
+            miss ? `有 ${miss} 格沒看到人，用前後的動作補起來了。` : '',
+            saved.persisted ? '' : '瀏覽器存不下，重新整理後會不見，請先存專案檔。',
+          ].join('') || undefined,
+        tone: saved.persisted ? 'success' : 'warning',
+      });
       patchView({ tab: 'motion', compare: true });
     } catch (e) {
       if (!isAbortError(e))
@@ -348,7 +350,6 @@ export function FilmTab() {
         </div>
         {opening ? <p className="m-0 text-sm text-muted">正在讀影片…</p> : null}
         {error ? <Notice tone="danger">{error}</Notice> : null}
-        {note ? <Notice tone="success">{note}</Notice> : null}
         <Recorder
           open={record}
           onClose={() => setRecord(false)}

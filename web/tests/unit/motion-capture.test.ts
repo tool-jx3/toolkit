@@ -177,6 +177,8 @@ describe('存檔', () => {
     expect(back.frames[5]!.face!.turn[1]).toBeCloseTo(0.6, 3);
     expect(back.frames[9]!.image[15]!.x).toBeCloseTo(take.frames[9]!.image[15]!.x, 3);
     expect(back.frames[9]!.world[15]!.z).toBeCloseTo(take.frames[9]!.world[15]!.z, 3);
+    expect(back.frames[9]!.bend.L!.index).toBeCloseTo(take.frames[9]!.bend.L!.index, 1);
+    expect(back.frames[9]!.bend.R!.thumb).toBeCloseTo(take.frames[9]!.bend.R!.thumb, 1);
     expect(gap(solve(take, PLAIN)!, solve(back, PLAIN)!)).toBeLessThan(1);
   });
   it('壞掉的檔案丟錯，不會讀成怪東西', () => {
