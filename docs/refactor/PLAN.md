@@ -68,15 +68,6 @@
 | fantasy-map | 奇幻世界地圖產生器 | Azgaar/Fantasy-Map-Generator | MIT | 外部連結（不重寫；2026-10-29 使用者要求加到首頁的「其他網站」） |
 | pixel-grove | 像素動畫素材庫 | goemon-labs/pixel-grove | CC0 | 外部連結（不收圖檔；2026-12-23 使用者要求加到首頁的「其他網站」） |
 | sprite-pilot | 遊戲素材包（像素與音效） | SpritePilot（spritepilot.com/free-game-assets） | CC0（網站標示） | 外部連結（不收檔案；2026-12-23 使用者要求加入） |
-| picrew | Picrew 捏角色 | Picrew（picrew.me/en） | 各製作器的作者自訂 | 外部連結（不收素材；2026-12-24 使用者貼了介紹這些網站的貼文） |
-| charat | CHARAT 捏角色 | CHARAT（charat.me/zh-tw） | 網站條款（可以加工；不可以賣圖檔、接案、做 NFT） | 外部連結（不收素材；2026-12-24 使用者貼了介紹這些網站的貼文） |
-| meiker | Meiker 換裝捏角色 | meiker.io（meiker.io） | 各製作器的作者自訂 | 外部連結（不收素材；2026-12-24 使用者貼了介紹這些網站的貼文） |
-| doll-divine | Doll Divine 換裝娃娃 | Doll Divine（www.dolldivine.com） | 網站條款（分享要附遊戲連結；合作作品問原作者） | 外部連結（不收素材；2026-12-24 使用者貼了介紹這些網站的貼文） |
-| hero-forge | Hero Forge 3D 角色模型 | Hero Forge（www.heroforge.com） | 網站條款（設計免費，STL 與實體模型付費） | 外部連結（不收素材；2026-12-24 使用者貼了介紹這些網站的貼文） |
-| inkarnate | Inkarnate 手繪風地圖 | Inkarnate（inkarnate.com） | 網站條款（免費版只能個人使用，商用要最高的方案） | 外部連結（不收素材；2026-12-24 使用者貼了介紹這些網站的貼文） |
-| aomaterial | AOmaterial 直播素材 | AOmaterial（青地図）（aomaterial.com） | 網站條款（商用可、不用標示；禁止再散布與 AI 學習） | 外部連結（不收素材；2026-12-24 使用者貼了介紹這些網站的貼文） |
-| vtuber-nook | VTuber Nook 素材目錄 | VTuber Nook（vtuber-nook.com） | 各素材的作者自訂 | 外部連結（不收素材；2026-12-24 使用者貼了介紹這些網站的貼文） |
-| vt-resources | VTResources 資源清單 | VTResources（Faf）（vtresources.carrd.co） | 各素材的作者自訂 | 外部連結（不收素材；2026-12-24 使用者貼了介紹這些網站的貼文） |
 | combat-tracker | 先攻與戰鬥追蹤（2026-11 新收錄；系統通用，5e 的死亡豁免與狀態可以關掉） | Sly Flourish／Lazy GM Tools（mshea/lazy_gm_tools 的 combat_tracker） | 程式 CC0；狀態等規則 SRD 5.2.1（CC BY 4.0，本站翻譯、頁面內署名） | G9 |
 | 5e-calc | 5e 速查計算（2026-11 新收錄；遭遇預算、快速怪物數值、能力值點數購買） | Sly Flourish／Lazy GM Tools（encounter_calculator、quick_monster_stats、point_buy_calculator） | 程式 CC0（quick_monster_stats 沒寫，只參考功能）；規則與數值 SRD 5.2.1、SRD 5.1、Lazy GM's 5e Monster Builder Resource Document（都是 CC BY 4.0，本站翻譯、頁面內署名） | G9 |
 | fantasy-gen | 奇幻隨機產生器（2026-11 新收錄；NPC、委託、陷阱、地點、地名、地標、遺物、法術捲軸、法術書、武器、護甲、寶藏、自訂產生器） | Sly Flourish／Lazy GM Tools（generators） | 引擎 CC0；名稱 SRD 5.1、SRD 5.2.1、BFRD 1.0、5e Artisanal Database 的共用詞（都是 CC BY 4.0，本站翻譯、頁面內署名）；其餘清單本站自己寫 | G9 |
@@ -101,8 +92,8 @@
 |---|---|---|
 | G1 文字演出 | 文字排版（直書、禁則、自動縮小）、逐字動畫時間軸、字型 | textbox、text-fx、text-path、collage-letter、typewriter、cutin、discord-color、kaomoji、text-deco、speech-bubble、lyric-fx、rpg-screenshot、glyph-maker、hand-writing、graffiti-wall |
 | G2 轉場與動態 | 時間軸、遮罩與轉場、圖片動態 | apng-wipe、scene-transition、loading-maker、motion-layers、bg-motion、screenshot-fx、char-cutin、henshin、finisher、verdict-cutin、anime-fx、number-fx、sakuga-fx、image-motion、pixel-moves、sort-reveal、spell-book |
-| G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker、line-boil、paper-mini、flat-avatar、mascot-maker、magic-outfit、cursor-maker、chibi-sticker、typing-pet、spot-color、pose-doll、hand-prop |
-| G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame、stream-pack、countdown-clock |
+| G3 立繪工作台 | 圖片匯入、批次處理、裁切、透明邊偵測、取色 | portrait-size、variant-manager、ccfolia-cropper、icon-maker、color-palette、height-board、emotion-maker、bg-remover、anime-rig、token-maker、line-boil、paper-mini、flat-avatar、mascot-maker、magic-outfit、cursor-maker、chibi-sticker、typing-pet、spot-color、pose-doll、hand-prop、picker-maker |
+| G4 OBS 疊加 | CCFOLIA／Discord 畫面模擬、CSS 產生器、預覽 | message-box、chat-window、obs-tachie、status-bar、ui-frame、stream-pack、countdown-clock、talk-sprite |
 | G5 CCFOLIA 資料 | 房間 ZIP、角色 JSON、聊天面板、日誌解析 | room-zip、character-editor、foreground-frame、log-converter、psd-studio、scenario-cards、scenario-text、ccfolia-batch、table-buttons、image-split、room-layout、retro-sign、collage-set、log-theater |
 | G6 劇本與紀錄 | 富文本與分頁排版、列印／PDF、紀錄資料庫 | scenario-editor、rulebook-page、session-log、session-report、coc-typesetter、review-grid、session-calendar、pdf-compress、pdf-reader、scenario-timeline、plot-deck、card-print、time-poll、scenario-desk、book-shelf、loop-timeline、novel-book、quote-wall |
 | G11 謎題與機關 | 謎題產生與自動解題、給玩家的互動 HTML、答案加密 | crossword、clue-map、era-map-puzzle、puzzle-sheet、three-view、cipher-maker、jigsaw、beam-puzzle、spectro-puzzle、lock-maker、logic-grid、bomb-puzzle、radio-puzzle、spirit-board、forensic-match、lockpick、stereogram、overlay-cipher、light-reveal、phone-puzzle、pipe-puzzle、slide-puzzle、tile-lights、melody-puzzle、board-game、balance-puzzle、truth-puzzle、hole-letter、potion-puzzle、elevator-panel、maze-walk、jug-puzzle、event-choice、panel-reveal、number-crest |

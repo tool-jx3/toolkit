@@ -1666,6 +1666,20 @@ export const TOOL_DOCS = {
     attribution:
       '[立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)（素材是作者的商品，沒有使用；手、道具與頭飾都是本站自己畫的向量圖，只參考「疊手與小物、用橡皮擦修掉超出的部分」這個用法）',
   },
+  'picker-maker': {
+    readme:
+      '捏角色網頁：把自己畫的分層圖變成大家可以捏角色的網頁。放一個 PSD，群組就是部位（瀏海、衣服…）、圖層就是零件，遮色片、剪裁與色彩增值都照著疊；沒有 PSD 也可以放一組 PNG 或 ZIP。每個部位可以設一定要選、可以選好幾個、跟著別的部位、選到誰時藏起誰，給一組可以換的顏色（黑線與亮部會留著）。匯出單一 HTML：挑零件、換色、隨機（可以鎖住）、存全身與頭像的 PNG、用一串造型碼分享，還會寫上你訂的使用範圍。內建 15 個部位、99 個零件的範例，可以下載範例的 PSD 照著畫',
+    sources: '[Meiker](https://meiker.io/)',
+    attribution:
+      '[Meiker](https://meiker.io/)（只參考「分圖層的 PSD 變成換裝遊戲」這個想法，沒有讀它的程式，也沒有使用任何製作器裡的圖與文字；介面、規則與範例的零件都是本站自己做的）',
+  },
+  'talk-sprite': {
+    readme:
+      '說話立繪：放閉嘴和張嘴兩張去背的圖，角色就會跟著聲音張嘴、彈跳，有閉眼的圖還會眨眼；只有一張圖時可以在圖上畫一個嘴巴（八種樣子，可以用膚色蓋掉原本的嘴）。最多 12 個表情，直播時按數字鍵換；大聲時跳起來、換成別的表情。匯出一個 HTML 放進 OBS 的瀏覽器來源，直接讀 OBS 混音器的音量，不用麥克風的權限；也可以照一段台詞的聲音檔存成透明的動圖、有聲音的 MP4 或透明 WebM。沒有圖時有 16 個內建人物、6 種表情可以先玩',
+    sources: '[veadotube mini](https://olmewe.itch.io/veadotube-mini)',
+    attribution:
+      '[veadotube mini](https://olmewe.itch.io/veadotube-mini)（只參考「用幾張圖就能跟著聲音說話」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；規則、動作、嘴巴的樣子都是本站自己做的）',
+  },
   'log-theater': {
     readme:
       '日誌對話劇：讀 CCFOLIA 的 HTML 日誌（新舊兩種格式、多個分頁檔可以合併），選分頁、去掉擲骰與閒聊，變成一行一句的台本；日誌裡的頭像會變成角色的表情。台本可以直接改，也能從頭自己寫：換背景、登場退場、換表情、音樂、章節、6 種效果。8 種內建風景與自己的背景圖、7 種對話框、16:9／4:3／1:1。匯出單一 HTML：打字機出字、自動播放、快轉、回顧、章節、記住上次看到哪裡；另有封面圖',
@@ -1715,60 +1729,6 @@ export const EXTERNAL_DOCS = {
     url: 'https://spritepilot.com/free-game-assets',
     readme:
       '118 個像素的道具、魔法、天氣、小怪與平台圖塊，150 個音效（WAV、OGG、MP3），一套像素字型與 6 組多層背景，都是 CC0、可以商用（連到 [SpritePilot](https://spritepilot.com/free-game-assets) 的原站，英文介面）',
-  },
-  picrew: {
-    name: 'Picrew 捏角色',
-    url: 'https://picrew.me/en',
-    readme:
-      '各國繪師用自己的圖做的捏角色製作器，畫風非常多，存成頭像或立繪；使用範圍由每個製作器的作者自己訂（連到 [Picrew](https://picrew.me/en) 的原站，日文、英文與韓文介面）',
-  },
-  charat: {
-    name: 'CHARAT 捏角色',
-    url: 'https://charat.me/zh-tw/',
-    readme:
-      '日系畫風的捏角色製作器：全身、頭像、Q 版、像素等好幾種，不用註冊，可以當 VTuber 素材，不可以賣圖檔或接案（連到 [CHARAT](https://charat.me/zh-tw/) 的原站，有繁體中文介面）',
-  },
-  meiker: {
-    name: 'Meiker 換裝捏角色',
-    url: 'https://meiker.io/',
-    readme:
-      '歐美繪師做的換裝與捏角色製作器，也能上傳分圖層的 PSD 做成自己的製作器（連到 [Meiker](https://meiker.io/) 的原站，英文介面）',
-  },
-  'doll-divine': {
-    name: 'Doll Divine 換裝娃娃',
-    url: 'https://www.dolldivine.com/',
-    readme:
-      '2002 年開到現在的換裝與捏角色網站：奇幻種族、歷史服裝、動物、龍，也收著 Rinmaru 的老換裝遊戲；分享時要附上遊戲的連結（連到 [Doll Divine](https://www.dolldivine.com/) 的原站，英文介面）',
-  },
-  'hero-forge': {
-    name: 'Hero Forge 3D 角色模型',
-    url: 'https://www.heroforge.com/',
-    readme:
-      '在瀏覽器裡捏 3D 的冒險者，換種族、裝備、姿勢與底座；設計與存檔免費，STL 檔與實體模型要付費（連到 [Hero Forge](https://www.heroforge.com/) 的原站，英文介面）',
-  },
-  inkarnate: {
-    name: 'Inkarnate 手繪風地圖',
-    url: 'https://inkarnate.com/',
-    readme:
-      '用筆刷與圖章畫世界、區域、城市與戰鬥地圖；要註冊，免費版 3 張、匯出 2K、只能個人使用（連到 [Inkarnate](https://inkarnate.com/) 的原站，英文介面）',
-  },
-  aomaterial: {
-    name: 'AOmaterial 直播素材',
-    url: 'https://aomaterial.com/',
-    readme:
-      '直播與影片用的背景、外框、留言欄、標題字與小裝飾，兩萬多種；個人與商用都可以、不用標示，不可以再散布（連到 [AOmaterial](https://aomaterial.com/) 的原站，日文介面）',
-  },
-  'vtuber-nook': {
-    name: 'VTuber Nook 素材目錄',
-    url: 'https://vtuber-nook.com/',
-    readme:
-      '一千四百多項免費的 VTuber 素材目錄：直播畫面、模型、表情貼圖、配樂與音效、轉場、角色配件，使用條件看各作者（連到 [VTuber Nook](https://vtuber-nook.com/) 的原站，英文介面）',
-  },
-  'vt-resources': {
-    name: 'VTResources 資源清單',
-    url: 'https://vtresources.carrd.co/',
-    readme:
-      'VTuber 資源的整理清單：免費或便宜的素材、直播可以放的音樂、軟體、模型、教學與接委託的繪師（連到 [VTResources](https://vtresources.carrd.co/) 的原站，英文介面）',
   },
 };
 
@@ -1870,15 +1830,6 @@ export const ORDER = {
     'fantasy-map',
     'pixel-grove',
     'sprite-pilot',
-    'picrew',
-    'charat',
-    'meiker',
-    'doll-divine',
-    'hero-forge',
-    'inkarnate',
-    'aomaterial',
-    'vtuber-nook',
-    'vt-resources',
     'anime-rig',
     'coc-typesetter',
     'apng-wipe',
