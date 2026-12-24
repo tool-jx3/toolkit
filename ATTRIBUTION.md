@@ -138,6 +138,7 @@
 [立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/) 與
 [一幕。](https://sazano123.com/blog/89071.html) 與
 [johnpolacek](https://github.com/johnpolacek) 與
+[yiqiangchen2026](https://github.com/yiqiangchen2026) 與
 [loktar00](https://github.com/loktar00) 與
 [Meiker](https://meiker.io/) 與
 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 與
@@ -146,7 +147,6 @@
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
-[yiqiangchen2026](https://github.com/yiqiangchen2026) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
 [創作一問一答メーカー](https://o-ta.work/creative-qa/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
@@ -453,6 +453,7 @@
 | `hand-prop` | 立繪加手與道具 | [立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/)（素材是作者的商品，沒有使用；手、道具與頭飾都是本站自己畫的向量圖，只參考「疊手與小物、用橡皮擦修掉超出的部分」這個用法） | —（新收錄，沒有舊版） |
 | `log-theater` | 日誌對話劇 | [一幕。](https://sazano123.com/blog/89071.html)、[rururu222/ccfolia-novel](https://github.com/rururu222/ccfolia-novel)、[nagamine-rgb/adv-maker](https://github.com/nagamine-rgb/adv-maker)（都沒有標示授權，只參考「日誌變成視覺小說式的回放」與「一行一個指令的台本」這兩個想法；程式、畫面、範例台本都自己寫） | —（新收錄，沒有舊版） |
 | `mini-room` | 微縮房間 | [johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)（MIT；參考「面向鏡頭的兩面牆收掉、轉動時自動換邊」「牆和地板露出切面、下面墊一塊底座」的做法與酒館、墓穴、鍊金室三間示範的擺設；改成整面牆升降，家具、花紋、燈光與範本都自己寫） | —（新收錄，沒有舊版） |
+| `pixel-walk` | 像素角色動畫 | [yiqiangchen2026/pixel-ai-chan](https://github.com/yiqiangchen2026/pixel-ai-chan)、[cayden970207/nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft)（工具與說明 MIT；參考 64 × 64 一格、走路與站著各一排的規格；它們的角色圖是 CC BY-NC-SA 4.0，沒有收錄也沒有照著畫，角色、零件、動作都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `voxel-walker` | 會轉身的像素小人 | [loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)（MIT；參考「把每個部位切成一片一片疊起來轉」「腳踩在地上、照走過的距離決定步伐、兩節骨頭算膝蓋」的做法；改成一顆一顆方塊投影並比較前後，角色的零件、動作、範本都自己寫） | —（新收錄，沒有舊版） |
 | `picker-maker` | 捏角色網頁 | [Meiker](https://meiker.io/)（只參考「分圖層的 PSD 變成換裝遊戲」這個想法，沒有讀它的程式，也沒有使用任何製作器裡的圖與文字；介面、規則與範例的零件都是本站自己做的） | —（新收錄，沒有舊版） |
 | `talk-sprite` | 說話立繪 | [veadotube mini](https://olmewe.itch.io/veadotube-mini)（只參考「用幾張圖就能跟著聲音說話」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；規則、動作、嘴巴的樣子都是本站自己做的） | —（新收錄，沒有舊版） |
@@ -462,10 +463,11 @@
 | `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
 | `any-dice` | 萬用擲骰 | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用） | —（新收錄，沒有舊版） |
 | `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
-| `pixel-walk` | 像素角色動畫 | [yiqiangchen2026/pixel-ai-chan](https://github.com/yiqiangchen2026/pixel-ai-chan)、[cayden970207/nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft)（工具與說明 MIT；參考 64 × 64 一格、走路與站著各一排的規格；它們的角色圖是 CC BY-NC-SA 4.0，沒有收錄也沒有照著畫，角色、零件、動作都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `vocal-harmony` | 歌聲和聲產生器 | [852wa/UTAMITAI](https://github.com/852wa/UTAMITAI)（MIT） | —（新收錄，沒有舊版） |
 | `memory-reel` | 走馬燈影片 | [走馬灯メーカー](https://somato.hitorikoubou.com/)（未授權；只參考想法） | —（新收錄，沒有舊版） |
 | `chara-qa` | 角色一問一答 | [創作一問一答メーカー](https://o-ta.work/creative-qa/)（未授權；只參考想法，題目自己寫） | —（新收錄，沒有舊版） |
 | `photofit` | 模擬畫像 | （本站原創） | —（新收錄，沒有舊版） |
+| `spin-viewer` | 旋轉立繪 | [ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（未標示授權；只參考「角度各一張圖、相鄰兩張淡入淡出、用手指拖著轉」的做法與功能，沒有使用文章的提示詞、圖、影片與網頁程式；鼓成立體的算法、介面、提示詞、內建人物都是自己做的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -882,6 +884,8 @@
 
 `full-figure`（全身立繪，2026-12-24，同一次想到的第三個）：只參考 [CHARAT](https://charat.me/) 這類網站「選零件組成全身的角色」的做法，沒有讀它的程式，也沒有使用它或其他捏角色網站上任何人的圖與文字。頭的零件和扁平風頭像同一份（`web/src/core/flat`），身體、衣服、手上的東西都是本站自己畫的向量圖。
 
+`vocal-harmony`（歌聲和聲產生器，2026-12-24，使用者貼了[作者的貼文](https://x.com/i/status/2135946350714056750)）改寫自 [852wa/UTAMITAI](https://github.com/852wa/UTAMITAI)（commit `61b59b5`，MIT，Copyright (c) 2026 hakoniwa；授權全文在 `web/src/tools/vocal-harmony/UPSTREAM_LICENSE`）：找音高、猜調、分音符、配和聲、合成、各段的音量、效果的組合與六種影片畫面的想法參考原作，照本站的模組重寫；22 種配色的色碼沿用。「捲動音符」「合唱團」兩種畫面、編輯每一個音的介面與示範的歌聲是本站自己做的。沒有使用原作的示範音檔（`demo_aroa.wav` 沒有寫明能不能散布）、標誌與文字。
+
 `online-table`（線上跑團桌，2026-12-24，使用者貼了作者的貼文）：功能與操作對照 [たいたい竹流](https://x.com/torgtaitai) 的 [どどんとふ２](https://funi.onlinesession.app/DodontoF2)。原作的網頁沒有寫授權，所以沒有使用它的程式、圖、範本與文字；連線方式也不一樣（原作有伺服器，本站是瀏覽器直接互連）。內建的地圖是用程式畫的，範例的角色與句子是自己寫的。連線用 [Trystero](https://github.com/dmotz/trystero)（MIT），擲骰用 [bcdice-js](https://github.com/bcdice/bcdice-js)（BSD-3-Clause），立體骰子用 three.js 與 cannon-es（MIT）。
 
 `stream-goods`（直播小物，2026-12-24）由本站原創：使用者希望站內有直播素材網站的功能，對照後補上時間表、資訊面板、提示動畫、訂閱徽章四樣。沒有讀過任何網站的程式，也沒有使用它們的圖與文字；圖案是本站共用的紋章與小圖案。
@@ -937,6 +941,8 @@
 `illust-touchup`（插圖調整與消除，2026-12-24，使用者只貼了三則貼文，解讀成想在站內有一樣的功能）：功能參考 [shin_no_kokera 的「AIイラストの調整屋さん」](https://x.com/shin_no_kokera/status/2135058051510264109)（Windows 軟體，未標示授權），只看過貼文的說明與示範，沒有下載、執行或拆解它，程式、介面與兩張範例圖都是自己做的。
 AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使用者按「下載模型」時，瀏覽器從 Hugging Face 的 [Liiesl/lama-manga-onnx-quant](https://huggingface.co/Liiesl/lama-manga-onnx-quant)（Apache-2.0）固定 revision `51d07e18` 下載，驗證 SHA-256 後存在瀏覽器裡。它是 [mayocream/lama-manga-onnx](https://huggingface.co/mayocream/lama-manga-onnx)（Apache-2.0）壓小的版本，權重來自 [dreMaz/AnimeMangaInpainting](https://huggingface.co/dreMaz/AnimeMangaInpainting)（MIT），架構是 [LaMa](https://github.com/advimman/lama)（Apache-2.0）。推論用 onnxruntime-web（MIT）。
 不用模型的「快速補圖」是照 PatchMatch（Barnes 等人，2009）論文的想法自己寫的。
+
+`spin-viewer`（旋轉立繪，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [ojigineko_tips 的文章](https://x.com/ojigineko_tips/status/2135696937953468557)——用影片生成 AI 做角色原地轉一圈的影片，每隔幾度抽一張圖，相鄰兩張淡入淡出，用手指拖著轉。本站沒有 AI，所以另外自己寫了把一到三張立繪鼓成立體的算法；影片抽圖、找出轉完一圈的地方、檢視器也都是自己寫的。文章的提示詞、圖、影片與示範網頁的程式都沒有使用，兩段給外部 AI 的提示詞是本站重寫的，內建人物是 `chara-prompt` 用程式畫的。
 
 ## 本 repo 的授權
 

@@ -2177,6 +2177,13 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'pixel-walk',
+    name: '像素角色動畫',
+    group: 'G10',
+    status: 'live',
+    inspiration: github('yiqiangchen2026/pixel-ai-chan'),
+  },
+  {
     id: 'voxel-walker',
     name: '會轉身的像素小人',
     group: 'G10',
@@ -2250,11 +2257,11 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('Deep-Fold/PixelPlanets'),
   },
   {
-    id: 'pixel-walk',
-    name: '像素角色動畫',
-    group: 'G10',
+    id: 'vocal-harmony',
+    name: '歌聲和聲產生器',
+    group: 'G8',
     status: 'live',
-    inspiration: github('yiqiangchen2026/pixel-ai-chan'),
+    inspiration: github('852wa/UTAMITAI'),
   },
   {
     id: 'memory-reel',
@@ -2275,6 +2282,16 @@ export const TOOLS: readonly ToolEntry[] = [
     name: '模擬畫像',
     group: 'G12',
     status: 'live',
+  },
+  {
+    id: 'spin-viewer',
+    name: '旋轉立繪',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'ojigineko_tips／立繪轉一圈的文章',
+      url: 'https://x.com/ojigineko_tips/status/2135696937953468557',
+    },
   },
 ];
 

@@ -1744,6 +1744,13 @@ export const TOOL_DOCS = {
     attribution:
       '[veadotube mini](https://olmewe.itch.io/veadotube-mini)（只參考「用幾張圖就能跟著聲音說話」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；規則、動作、嘴巴的樣子都是本站自己做的）',
   },
+  'spin-viewer': {
+    readme:
+      '把立繪做成可以用手指轉一圈的角色，不用 AI、也不用 3D 模型：放一張去背的全身圖就會鼓成立體，再放側面、背面，那幾個角度就和原圖一樣；三視圖放進來會自動切開。有原地轉一圈的影片（MP4、WebM、GIF）或每個角度各一張圖時直接用它們，會自動找出轉完一圈的地方。檢視器可以拖、甩、照八個方向跳，四種速度，相鄰兩張淡入淡出，點一下換表情差分，也可以只在正面左右擺。存成一個不用連網的 HTML（放進 OBS 只有角色）、GIF／WebP／APNG、MP4、透明 WebM、八個方向的圖或每一張 PNG。沒有圖時有 24 個內建人物可以先玩；附兩段給外部 AI 畫三視圖、做轉圈影片的提示詞',
+    sources: '[ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（只參考做法）',
+    attribution:
+      '[ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（未標示授權；只參考「角度各一張圖、相鄰兩張淡入淡出、用手指拖著轉」的做法與功能，沒有使用文章的提示詞、圖、影片與網頁程式；鼓成立體的算法、介面、提示詞、內建人物都是自己做的）',
+  },
   'full-figure': {
     readme:
       '全身立繪：選零件組成一個全身的角色。八種體型（含魁梧、圓潤、少年少女、小孩）、兩隻手各 15 種姿勢、六種站法；28 件上衣、21 種外套與披風、23 種褲子與裙子、19 種鞋子、47 種手上的東西，加上扁平風頭像的髮型、五官、帽子、獸耳、翅膀；衣服會跟著體型變。36 套衣服一鍵整套換，14 組人的配色、18 組衣服的配色，也可以一個一個顏色改；可以隨機抽、鎖住不想換的部分。切換全身、半身、胸像，存成透明的 PNG／WebP／SVG，16 種表情的差分一次存成 ZIP，還能存分層 PSD 到繪圖軟體接著畫',
@@ -1781,6 +1788,12 @@ export const TOOL_DOCS = {
     attribution:
       '[johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)（MIT；參考「面向鏡頭的兩面牆收掉、轉動時自動換邊」「牆和地板露出切面、下面墊一塊底座」的做法與酒館、墓穴、鍊金室三間示範的擺設；改成整面牆升降，家具、花紋、燈光與範本都自己寫）',
   },
+  'pixel-walk': {
+    readme:
+      '選零件配出一個 Q 版像素小人，側面會走會跳：14 種瀏海、22 種頭髮、獸耳與角、26 種帽子、24 種衣服、26 種武器與道具、背上的東西、尾巴，共兩百多種，13 個顏色；30 個現成的角色，也可以隨機一個。走路、站著、跑、跳、攻擊、施法、防禦、受傷、倒下、揮手、歡呼、說話、坐、睡 14 種動作，最多 8 個人排成一排。匯出透明的 GIF／WebP／APNG、連續圖加 JSON 說明（給遊戲引擎），或一群人在畫面底部走來走去的 HTML（OBS 用）；也可以放自己的走路連續圖',
+    attribution:
+      '[yiqiangchen2026/pixel-ai-chan](https://github.com/yiqiangchen2026/pixel-ai-chan)、[cayden970207/nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft)（工具與說明 MIT；參考 64 × 64 一格、走路與站著各一排的規格；它們的角色圖是 CC BY-NC-SA 4.0，沒有收錄也沒有照著畫，角色、零件、動作都是本站自己畫的）',
+  },
   'voxel-walker': {
     readme:
       '會轉身的像素小人：用小方塊堆出來的角色，從任何方向、任何高度看都是對的。4 種體型、15 種髮型、21 種帽子與頭飾、耳朵與角、14 種臉、18 種衣服、背上與手上的東西，10 個顏色；32 個現成的角色與 6 組隊伍，也可以隨機一個。走路、跑步、躡手躡腳、揮武器、施法、跳舞等 20 種動作，最多 6 個人排一排、三角隊形或繞圈走。匯出 GIF／WebP／APNG／MP4／PNG，與 4／8／16 方向的走路圖、RPG Maker 格式的走路圖',
@@ -1806,11 +1819,10 @@ export const TOOL_DOCS = {
     attribution:
       '[Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式）',
   },
-  'pixel-walk': {
+  'vocal-harmony': {
     readme:
-      '選零件配出一個 Q 版像素小人，側面會走會跳：14 種瀏海、22 種頭髮、獸耳與角、26 種帽子、24 種衣服、26 種武器與道具、背上的東西、尾巴，共兩百多種，13 個顏色；30 個現成的角色，也可以隨機一個。走路、站著、跑、跳、攻擊、施法、防禦、受傷、倒下、揮手、歡呼、說話、坐、睡 14 種動作，最多 8 個人排成一排。匯出透明的 GIF／WebP／APNG、連續圖加 JSON 說明（給遊戲引擎），或一群人在畫面底部走來走去的 HTML（OBS 用）；也可以放自己的走路連續圖',
-    attribution:
-      '[yiqiangchen2026/pixel-ai-chan](https://github.com/yiqiangchen2026/pixel-ai-chan)、[cayden970207/nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft)（工具與說明 MIT；參考 64 × 64 一格、走路與站著各一排的規格；它們的角色圖是 CC BY-NC-SA 4.0，沒有收錄也沒有照著畫，角色、零件、動作都是本站自己畫的）',
+      '放一段清唱（音檔、影片，或直接用麥克風錄），自動找出旋律、調與和弦，用同一個人的聲音配上一部高的、一部低的和聲；哪一段加和聲、加多厚、每個音唱什麼都能改，有音色、殘響與回聲的效果，可以加伴奏；存成 MP3、WAV（也可以只存其中一部），或有畫面的 MP4，八種樣子、22 種配色',
+    attribution: '[852wa/UTAMITAI](https://github.com/852wa/UTAMITAI)（MIT）',
   },
   'memory-reel': {
     readme:

@@ -163,6 +163,7 @@ import {
   MousePointerClick,
   Music,
   Music2,
+  Music4,
   Network,
   Newspaper,
   NotebookPen,
@@ -194,6 +195,7 @@ import {
   RadioReceiver,
   Repeat,
   Ribbon,
+  Rotate3d,
   Route,
   Ruler,
   Scale,
@@ -710,8 +712,10 @@ export const ICONS: Record<string, LucideIcon> = {
   'pixel-planet': Globe,
   'pixel-walk': Footprints,
   'memory-reel': Projector,
+  'vocal-harmony': Music4,
   'chara-qa': MessageCircleQuestionMark,
   photofit: UserSearch,
+  'spin-viewer': Rotate3d,
 };
 
 export function toolIcon(id: string): LucideIcon {
