@@ -54,7 +54,7 @@ interface Hook {
       getCamera(): Cam;
     };
     stand: {
-      place: Record<string, { p: { clone(): { applyMatrix4(m: unknown): unknown } } }>;
+      place: Record<string, { p: { clone(): { y: number; applyMatrix4(m: unknown): unknown } } }>;
       matrix: unknown;
     };
   };
@@ -262,11 +262,10 @@ test('換成比較高的角色，頭頂不會被切掉', async ({ page }) => {
   }
   const head = await on(page, (h) => {
     const s = h.studio();
-    const p = s.stand.place.head?.p.clone() as { y: number };
+    const p = s.stand.place.head?.p.clone();
+    if (!p) throw new Error('沒有頭');
     p.y += 27;
-    return s.stage.project(
-      (p as unknown as { applyMatrix4(m: unknown): unknown }).applyMatrix4(s.stand.matrix),
-    );
+    return s.stage.project(p.applyMatrix4(s.stand.matrix));
   });
   expect(head.y).toBeGreaterThan(0.01);
 });
