@@ -373,7 +373,7 @@ export const TOOL_DOCS = {
   },
   'video-anim': {
     readme:
-      '把影片選定的區間轉成無損 APNG、Animated WebP 或 256 色 GIF，可裁切範圍、調影格率與逐格檢視',
+      '把影片選定的區間轉成無損 APNG、Animated WebP 或 256 色 GIF，可裁切範圍、調影格率與逐格檢視；貼上推特（X）貼文連結就能把裡面的 GIF 或影片讀進來存檔',
     legacy: '`83fd605`',
   },
   'flash-player': {

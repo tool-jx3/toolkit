@@ -2,15 +2,19 @@
  * 影片轉動圖工具的介面文字（台灣繁中）。原作以 MIT 授權，部分說明參考原作的意思改寫。
  */
 import type { GifDitherChoice, OutputFormat } from './logic';
+import type { TweetErrorKind } from './tweet';
 
 export const S = {
   usage: [
     '載入影片：拖到載入區、點一下選檔，或按「產生範例影片」試試看。',
+    '要存推特（X）上的 GIF：在貼文按「分享」複製連結，貼到「推特貼文連結」，載入後按「匯出 GIF」。',
     '在播放列找到要的片段，按「以目前位置為起點」「以目前位置為終點」（或按 [ 與 ] 鍵）選出區間。',
     '需要只留畫面的一部分時，開啟「裁切」，再按「調整裁切範圍」在畫面上框出來。',
     '選輸出格式、每秒格數、尺寸比例與播放速度，按「匯出」。完成後可以下載、在新分頁開啟或複製資料網址。',
   ],
   about: '影片只在你的瀏覽器裡處理，不會上傳到任何地方。',
+  aboutTweet:
+    '讀推特貼文時，貼文連結會送到 FxTwitter（api.fxtwitter.com，別人做的公開服務）查出影片的位置，影片再直接從 X 下載。別人的作品請先看作者允許怎麼用，再拿去轉貼或放進公開的房間。',
 
   /* ---- 載入 ---- */
   dropLabel: '把影片檔拖到這裡，或點一下選擇檔案',
@@ -21,6 +25,25 @@ export const S = {
   sampleButton: '產生範例影片',
   sampleHint: '用一段 3 秒的示範影片試試看所有功能。',
   loading: '讀取影片中……',
+  /* ---- 推特貼文 ---- */
+  tweet: {
+    label: '推特（X）貼文連結',
+    placeholder: 'https://x.com/…/status/…',
+    hint: '貼上就會讀取裡面的 GIF 或影片。連結會送到 FxTwitter 查詢。',
+    read: '讀取',
+    busy: '讀取貼文中……',
+    pick: '這則貼文裡的影片',
+    item: (i: number, gif: boolean) => `第 ${i} 個（${gif ? 'GIF' : '影片'}）`,
+    original: '下載原檔（MP4）',
+    failed: '無法讀取這則貼文',
+    errors: {
+      link: '這不是貼文連結。請在貼文按「分享」→「複製連結」，再貼到這裡。',
+      missing: '找不到這則貼文：可能已經刪除，或是不公開的帳號。',
+      none: '這則貼文裡沒有 GIF 或影片。',
+      network: '連不到查詢貼文的服務，請稍後再試。',
+      file: '找到貼文了，但影片下載失敗，請稍後再試。',
+    } satisfies Record<TweetErrorKind, string>,
+  },
   videoSection: '影片',
   videoInfo: (w: number, h: number, d: number) => `${w}x${h}（${d.toFixed(1)} 秒）`,
   noVideo: '還沒有載入影片。',
