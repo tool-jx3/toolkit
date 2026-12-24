@@ -36,6 +36,9 @@ export const S = {
   restoreConfirm: '讀回並取代',
   restored: (n: number) => `已讀回 ${n} 個工具的內容`,
   restoreFailed: '沒有讀回，原本的設定沒有改變',
+  restoreHalf: '讀回到一半失敗，而且沒辦法全部還原',
+  restoreHalfBody: (names: string) =>
+    `${names}的內容可能已經換成備份裡的，或不完整。清出空間之後再讀回同一份備份，就會是完整的。`,
   noSpace: '空間不夠，請先清掉別的工具再試。',
   andMore: (n: number) => `等 ${n} 個工具`,
 } as const;

@@ -241,17 +241,19 @@ export function G3PartsDemo() {
             });
             setPreview({ editingId: id });
           }}
-          onDuplicate={(id) =>
+          onDuplicate={(id) => {
+            const i = list.findIndex((x) => x.id === id);
+            const e = list[i];
+            if (!e) return;
+            const copy = {
+              ...structuredClone(e),
+              id: `e${Date.now().toString(36)}`,
+              label: `${e.label}（複製）`,
+            };
             update((d) => {
-              const i = d.expressions.findIndex((x) => x.id === id);
-              if (i >= 0)
-                d.expressions.splice(i + 1, 0, {
-                  ...structuredClone(d.expressions[i]),
-                  id: `e${Date.now().toString(36)}`,
-                  label: `${d.expressions[i].label}（複製）`,
-                });
-            })
-          }
+              d.expressions.splice(i + 1, 0, copy);
+            });
+          }}
           onDelete={async (id) => {
             const e = list.find((x) => x.id === id);
             if (

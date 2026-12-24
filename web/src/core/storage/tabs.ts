@@ -54,8 +54,20 @@ export const hasUnsaved = (toolId: string): boolean =>
     return !!p?.dirty && !p.dropped;
   });
 
+const beforeKeep = new Map<string, Set<() => void>>();
+
+/**
+ * 使用者選「改用這個分頁的內容」時先做的事（圖片資產庫：把別的分頁刪掉的圖存回去）。
+ * 一個工具可以登記好幾個；登記之後一直留著（資產庫和頁面一樣長命）。
+ */
+export function onKeepThisTab(toolId: string, run: () => void): void {
+  const list = beforeKeep.get(toolId) ?? new Set();
+  beforeKeep.set(toolId, list.add(run));
+}
+
 /** 改用這個分頁的內容（蓋過別的分頁存的） */
 export function keepThisTab(toolId: string): void {
+  for (const run of beforeKeep.get(toolId) ?? []) run();
   for (const id of pausedIds(toolId)) {
     const p = paused.getState()[id];
     paused.setState({ [id]: undefined });
@@ -102,4 +114,26 @@ export function watchSaves(
 /** 告訴別的分頁：這一份剛存過 */
 export function announceSave(toolId: string, doc = ''): void {
   channels.get(toolId)?.postMessage(doc);
+}
+
+/* ---------- 同一份資料開在幾個分頁 ---------- */
+
+/** 開頁時占一個共用的名字（Web Locks），離開頁面時瀏覽器自動放掉；別的分頁用 `openElsewhere` 看得到 */
+export function markOpen(name: string): void {
+  if (typeof navigator === 'undefined' || !navigator.locks) return;
+  /* 回傳不會結束的 Promise：一直占到頁面關掉。瀏覽器不讓用（隱私設定）就算了 */
+  void navigator.locks
+    .request(name, { mode: 'shared' }, () => new Promise<void>(() => {}))
+    .catch(() => undefined);
+}
+
+/** 別的分頁是不是也開著（用 `markOpen` 占了同一個名字）；瀏覽器不支援時當作沒有 */
+export async function openElsewhere(name: string): Promise<boolean> {
+  if (typeof navigator === 'undefined' || !navigator.locks) return false;
+  try {
+    const { held = [] } = await navigator.locks.query();
+    return held.filter((l) => l.name === name).length > 1;
+  } catch {
+    return false;
+  }
 }

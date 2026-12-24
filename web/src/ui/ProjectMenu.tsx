@@ -530,7 +530,7 @@ export function ProjectMenu<T>({
         const m = await import('./WorksDialog');
         setWorks(() => m.WorksDialog);
       } catch {
-        toast({ title: '「我的作品」載入失敗，請檢查網路後再試一次', tone: 'danger' });
+        toast({ title: '沒有打開「我的作品」', tone: 'danger' });
         return;
       }
     }
