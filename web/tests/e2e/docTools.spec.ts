@@ -244,6 +244,8 @@ const CASES: Case[] = [
   { id: 'memory-reel', tab: '文字', label: '存檔用的名字' },
   { id: 'chara-qa', label: '標題', canvas: 'qa-canvas' },
   { id: 'photofit', tab: '畫像單', label: '對象', canvas: 'fit-canvas', view: '畫像單' },
+  /* 每個角度做好之前圖會一直換，圖片匯出在 spin-viewer.spec.ts */
+  { id: 'spin-viewer', tab: '畫面', label: '角色的名字' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */
