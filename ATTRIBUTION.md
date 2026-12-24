@@ -140,7 +140,11 @@
 [Meiker](https://meiker.io/) 與
 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 與
 [CHARAT](https://charat.me/) 與
-[Hero Forge](https://www.heroforge.com/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[Hero Forge](https://www.heroforge.com/) 與
+[bcdice](https://github.com/bcdice) 與
+[Deep-Fold](https://github.com/Deep-Fold) 與
+[走馬灯メーカー](https://somato.hitorikoubou.com/) 與
+[創作一問一答メーカー](https://o-ta.work/creative-qa/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -445,6 +449,12 @@
 | `talk-sprite` | 說話立繪 | [veadotube mini](https://olmewe.itch.io/veadotube-mini)（只參考「用幾張圖就能跟著聲音說話」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；規則、動作、嘴巴的樣子都是本站自己做的） | —（新收錄，沒有舊版） |
 | `full-figure` | 全身立繪 | [CHARAT](https://charat.me/)（只參考「選零件組成全身的角色」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；零件、配色、範例的人都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `hero-mini` | 立體冒險者棋子 | [Hero Forge](https://www.heroforge.com/)（只參考「選零件組成可以列印的立體棋子」這個想法，沒有讀它的程式，也沒有使用它的模型、圖與文字；模型、姿勢、配色、範例都是本站自己做的） | —（新收錄，沒有舊版） |
+| `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
+| `any-dice` | 萬用擲骰 | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用） | —（新收錄，沒有舊版） |
+| `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
+| `memory-reel` | 走馬燈影片 | [走馬灯メーカー](https://somato.hitorikoubou.com/)（未授權；只參考想法） | —（新收錄，沒有舊版） |
+| `chara-qa` | 角色一問一答 | [創作一問一答メーカー](https://o-ta.work/creative-qa/)（未授權；只參考想法，題目自己寫） | —（新收錄，沒有舊版） |
+| `photofit` | 模擬畫像 | （本站原創） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 

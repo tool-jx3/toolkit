@@ -139,7 +139,11 @@
 [Meiker](https://meiker.io/) 與
 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 與
 [CHARAT](https://charat.me/) 與
-[Hero Forge](https://www.heroforge.com/) 等人製作的網頁小工具與開源專案為靈感來源的 278 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[Hero Forge](https://www.heroforge.com/) 與
+[bcdice](https://github.com/bcdice) 與
+[Deep-Fold](https://github.com/Deep-Fold) 與
+[走馬灯メーカー](https://somato.hitorikoubou.com/) 與
+[創作一問一答メーカー](https://o-ta.work/creative-qa/) 等人製作的網頁小工具與開源專案為靈感來源的 284 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -430,6 +434,12 @@
 | [說話立繪](https://tool-jx3.github.io/toolkit/tools/talk-sprite/) | 說話立繪：放閉嘴和張嘴兩張去背的圖，角色就會跟著聲音張嘴、彈跳，有閉眼的圖還會眨眼；只有一張圖時可以在圖上畫一個嘴巴（八種樣子，可以用膚色蓋掉原本的嘴）。最多 12 個表情，直播時按數字鍵換；大聲時跳起來、換成別的表情。匯出一個 HTML 放進 OBS 的瀏覽器來源，直接讀 OBS 混音器的音量，不用麥克風的權限；也可以照一段台詞的聲音檔存成透明的動圖、有聲音的 MP4 或透明 WebM。沒有圖時有 16 個內建人物、6 種表情可以先玩 |
 | [全身立繪](https://tool-jx3.github.io/toolkit/tools/full-figure/) | 全身立繪：選零件組成一個全身的角色。八種體型（含魁梧、圓潤、少年少女、小孩）、兩隻手各 15 種姿勢、六種站法；28 件上衣、21 種外套與披風、23 種褲子與裙子、19 種鞋子、47 種手上的東西，加上扁平風頭像的髮型、五官、帽子、獸耳、翅膀；衣服會跟著體型變。36 套衣服一鍵整套換，14 組人的配色、18 組衣服的配色，也可以一個一個顏色改；可以隨機抽、鎖住不想換的部分。切換全身、半身、胸像，存成透明的 PNG／WebP／SVG，16 種表情的差分一次存成 ZIP，還能存分層 PSD 到繪圖軟體接著畫 |
 | [立體冒險者棋子](https://tool-jx3.github.io/toolkit/tools/hero-mini/) | 立體冒險者棋子：選零件捏一個可以 3D 列印的角色棋子。12 個種族（精靈、矮人、獸人、哥布林、龍人、貓人、骷髏…）、男女與四種體型、14 種髮型、12 種上衣與盔甲、8 種褲子與裙子、12 種帽子與頭盔、34 種武器與道具（盾牌有 7 種紋章）、披風與翅膀、20 種姿勢，手會真的握住武器；5 種底座、12 種地面，可以刻名字、留磁鐵洞。18 個範例、隨機抽一個、12 組配色。存成一整塊封閉的 STL（28～75 mm 或自己打）、有顏色的 GLB、透明的圖、轉一圈的動圖與影片，一整團的 STL 一次存成 ZIP |
+| [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | 一段一段寫有分支的故事：選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路、走不到的段落與還沒接的選項，地圖上點一格就能改，也能整本用純文字寫。匯出傳給別人就能玩的 HTML（會記得看過的結局）與段落號碼打散的 A5 書（PDF） |
+| [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | 日本線上跑團通用的擲骰程式 BCDice 的 336 個規則系統：打 `CC<=50`、`2D6+3>=9` 這類指令就算出骰面、成功等級與各系統的表；祕密擲骰、一次擲好幾次、常用指令、擲骰紀錄，連擲一萬次畫出成功率與分布，也能做自己的表貼進 CCFOLIA |
+| [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | 同一個編號永遠是同一顆的像素星球：地球型、乾燥、冰、熔岩、海洋群島、沒有大氣、氣態巨星、有環的、恆星、小行星、星系、黑洞共 12 種，大小、顏色、雲量、光的方向、傾斜都能調，一直自轉也沒有接縫。匯出動圖、一格一格的圖、PNG 與隨機寫好的行星資料卡 |
+| [走馬燈影片](https://tool-jx3.github.io/toolkit/tools/memory-reel/) | 把照片與幾句話做成瀕死前跑過眼前的走馬燈：每一張慢慢推近、淡入淡出，配上字幕、開頭與結尾的字、飄過去的彈幕、舊底片的顆粒與漏光；配樂用內建的或自己的音檔，存成有聲音的 MP4 或沒有聲音的動圖 |
+| [角色一問一答](https://tool-jx3.github.io/toolkit/tools/chara-qa/) | 讓角色回答問題，排成一張圖：內建 12 套各 10 題（深掘、調查員、兩人的關係、反派、日常…），可以隨機抽、改題目、兩個角色一起答，放立繪，10 種樣子；題目多的時候自動分頁，空白的題組可以用連結或文字傳給別人回答 |
+| [模擬畫像](https://tool-jx3.github.io/toolkit/tools/photofit/) | 照目擊者的說法拼出一張警方畫像：臉型、頭髮、眼睛、眉毛、鼻子、嘴、耳朵、鬍子、皺紋、疤、眼鏡、帽子一項一項選與調，鉛筆、炭筆、鋼筆、電腦合成、條狀拼臉五種畫法；設定每個目擊者記得多準，自動畫出不一樣的版本，附案件資料的畫像單 |
 
 <!-- tools:list:end -->
 
@@ -750,6 +760,12 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `talk-sprite` | [說話立繪](https://tool-jx3.github.io/toolkit/tools/talk-sprite/) | [veadotube mini](https://olmewe.itch.io/veadotube-mini) |
 | `full-figure` | [全身立繪](https://tool-jx3.github.io/toolkit/tools/full-figure/) | [CHARAT](https://charat.me/) |
 | `hero-mini` | [立體冒險者棋子](https://tool-jx3.github.io/toolkit/tools/hero-mini/) | [Hero Forge](https://www.heroforge.com/) |
+| `gamebook` | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | （本站原創） |
+| `any-dice` | [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js) |
+| `pixel-planet` | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets) |
+| `memory-reel` | [走馬燈影片](https://tool-jx3.github.io/toolkit/tools/memory-reel/) | [走馬灯メーカー](https://somato.hitorikoubou.com/) |
+| `chara-qa` | [角色一問一答](https://tool-jx3.github.io/toolkit/tools/chara-qa/) | [創作一問一答メーカー](https://o-ta.work/creative-qa/) |
+| `photofit` | [模擬畫像](https://tool-jx3.github.io/toolkit/tools/photofit/) | （本站原創） |
 
 <!-- tools:rewritten:end -->
 

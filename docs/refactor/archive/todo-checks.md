@@ -212,3 +212,4 @@
 - 2026-12-24：完成——hero-mini（立體冒險者棋子）。沒有做的：騎馬、坐騎、動物與怪物，自己拖關節，表情，自己放紋章的圖，把底座和人分開存，自動加支撐（切片軟體會做），多色列印用的分色檔（3MF）。
 - 2026-12-24：完成——stream-goods（直播小物）。沒有做的：直接連上 Twitch、YouTube 在有人追隨時自動播（要登入與外部服務；交給 StreamElements、Streamlabs），Twitch 的動態徽章，提示的音效（soundboard、bgm-maker 有聲音的工具）。
 - 2026-12-24：完成——world-map 自己的圖與六種主題。沒有做的：自己的圖跟著主題換顏色、自己的紙紋（要的話放一張大圖墊底）。
+- 2026-12-24：第三次搜尋新工具（X 與 GitHub），完成六個——gamebook、any-dice、pixel-planet、memory-reel、chara-qa、photofit。NPC 棋子（shiki365/npc-piece-maker）和 ccfolia-batch 重複，不做。沒有選的三個放進 TODO.md 的新工具候選。沒有做的：遊戲書的存檔點與計時選項、擲骰接 CCFOLIA 的房間、走馬燈的 WebM 有聲影片。這次沒有做上游檢查。
