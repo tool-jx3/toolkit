@@ -100,7 +100,10 @@ test('穿衣服：整套、自己搭、換布料、換姿勢', async ({ page }) 
   await tab(page, '姿勢');
   await radio(page, '坐與蹲');
   await page.getByRole('searchbox', { name: '找姿勢' }).fill('椅子');
-  await page.getByRole('button', { name: /坐在椅子上/ }).first().click();
+  await page
+    .getByRole('button', { name: /坐在椅子上/ })
+    .first()
+    .click();
   await settled(page);
   expect(apart(before, await cloth(page))).toBeGreaterThan(15);
   expect(errors).toEqual([]);
