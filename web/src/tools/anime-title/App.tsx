@@ -3,7 +3,7 @@
 import { useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
 import { charmOptions } from '@/core/vector/charms';
-import { HAIR_LABEL, HAIRS, WEAPON_LABEL, WEAPONS } from '@/core/vector/heroine';
+import { DRESS_OPTIONS, HAIR_LABEL, HAIRS, WEAPON_LABEL, WEAPONS } from '@/core/vector/heroine';
 import { Button, Field, Section } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
@@ -105,6 +105,7 @@ function LookTab() {
               options={HAIRS.map((v) => ({ value: v, label: HAIR_LABEL[v] }))}
             />
             <F.Color label="髮色" {...F.on('hairColor')} />
+            <F.Pick label="服裝" {...F.on('dress')} options={DRESS_OPTIONS} />
             <F.Pick
               label="武器"
               {...F.on('weapon')}

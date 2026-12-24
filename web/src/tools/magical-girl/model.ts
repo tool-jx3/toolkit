@@ -11,7 +11,15 @@ import {
 } from '@/core/storage';
 import { createRandom, type Random } from '@/core/timeline/random';
 import { CHARM_IDS, type CharmId } from '@/core/vector/charms';
-import { HAIRS, type HairId, WEAPONS, type WeaponId } from '@/core/vector/heroine';
+import {
+  DRESS_PICKS,
+  DRESSES,
+  type DressPick,
+  HAIRS,
+  type HairId,
+  WEAPONS,
+  type WeaponId,
+} from '@/core/vector/heroine';
 import {
   BONDS,
   CALLS,
@@ -49,6 +57,7 @@ export const MAX_TEAM = 7;
 export interface Girl extends Record<FieldId, string> {
   hair: HairId;
   hairColor: string;
+  dress: DressPick;
   main: string;
   sub: string;
   charm: CharmId;
@@ -147,6 +156,12 @@ export function rollGirl(
       others.map((o) => o.weapon),
       r,
     ),
+    /* 用自己的亂數：同一個種子抽到的其他項目不變 */
+    dress: fresh(
+      DRESSES as readonly DressPick[],
+      others.map((o) => o.dress),
+      createRandom(`dress-${seed}`),
+    ),
   };
   const g = { ...(keep && locked('look') ? lookOf(keep.girl) : look) } as Girl;
   for (const f of FIELDS) {
@@ -160,6 +175,7 @@ export function rollGirl(
 const lookOf = (g: Girl) => ({
   hair: g.hair,
   hairColor: g.hairColor,
+  dress: g.dress,
   main: g.main,
   sub: g.sub,
   charm: g.charm,
@@ -204,6 +220,7 @@ function asGirl(raw: unknown): Girl {
   const out = {
     hair: asOneOf(g.hair, HAIRS, f.hair),
     hairColor: asHex(g.hairColor, f.hairColor),
+    dress: asOneOf(g.dress, DRESS_PICKS, 'auto'),
     main: asHex(g.main, f.main),
     sub: asHex(g.sub, f.sub),
     charm: asOneOf(g.charm, CHARM_IDS, f.charm),

@@ -478,3 +478,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | pixel-walk、共用層（`core/pixel/tones` 從 cursor-maker 搬出來、`maskKit` 可以不是正方形） | 新工具「像素角色動畫」（使用者 2026-12-24 只貼了 pixel-ai-chan 的 X 貼文，解讀成要站內有一樣的功能）；G10，兩百多種零件、14 種動作、30 個現成角色，存成動圖、連續圖＋JSON、OBS 用的「走來走去」網頁，也能放自己的連續圖 | ✅ |
 | glass-light | 新工具「玻璃光影」（使用者 2026-12-24 只貼了一則介紹 Blender 外掛 PrismForge 的 X 貼文）：G12；自己寫的 WebGL2 光線追蹤，光穿過玻璃在桌上留下光紋；55 種杯瓶、51 種玻璃、62 種飲料、30 種內容物、十種標籤、22 個範本；透明圖、連影子的透明圖、會動的圖。原作是付費外掛，只參考想法 | ✅ |
 | hand-motion | 新工具「手部動作參考」（使用者 2026-12-24 只貼了一則介紹四個 3D 角色開源專案的貼文，解讀成想在站內有一樣的功能；這裡做其中的 Handcraft）；G3，133 個動作、人手與機械手、約 80 種手上的東西、拖指尖彎手指，四種圖，存圖、動圖、GLB、提示詞；畫面接在 `core/doll` 的 `DollStage` 上（`ground` 改成 protected） | ✅ |
+| 內建的魔法少女小人（`core/vector/heroine`） | 使用者 2026-12-24 說範例角色「不太好看」：整個重畫成有線條與陰影的動畫風，三種姿勢、六種表情、五套服裝；henshin、finisher、anime-title、toy-box、magical-girl 多一個「服裝」選單，magic-outfit 的頭也換成新的。舊存檔沒有服裝欄位時照髮型搭配 | ✅ |

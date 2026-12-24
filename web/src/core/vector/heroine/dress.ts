@@ -1,0 +1,863 @@
+/** 五種變身服裝：背後的、腿上的、裙子、上身、袖子、領子。座標和 body.ts 相同 */
+import { type CharmId, charm } from '../charms';
+import type { Shape } from '../index';
+import { circle, mix, type Pt, path } from '../kit';
+import { FLESH, handAt, type LimbPose, limbCel, type Pose, part } from './body';
+import {
+  band,
+  bandSide,
+  both,
+  cel,
+  cell,
+  GOLD,
+  group,
+  lace,
+  ribbon,
+  type Skirt,
+  skirt,
+  skirtLine,
+  streamer,
+  stroke,
+  type Tone,
+  tone,
+  WHITE,
+  widths,
+} from './kit';
+
+export const DRESSES = ['frill', 'knight', 'sailor', 'gothic', 'mage'] as const;
+export type DressId = (typeof DRESSES)[number];
+
+export interface Fabric {
+  main: Tone;
+  sub: Tone;
+  white: Tone;
+  gold: Tone;
+  /** 比主色深的（皮靴、束腰） */
+  deep: Tone;
+  charm: CharmId;
+}
+export const fabric = (main: string, sub: string, id: CharmId): Fabric => ({
+  main: tone(main),
+  sub: tone(sub),
+  white: tone(WHITE),
+  gold: tone(GOLD),
+  deep: tone(mix(main, '#2a1244', 0.5)),
+  charm: id,
+});
+export interface DressShapes {
+  back: Shape[];
+  leg: (l: LimbPose, side: 1 | -1) => Shape[];
+  skirt: Shape[];
+  torso: Shape[];
+  arm: (l: LimbPose, side: 1 | -1, hand: Parameters<typeof handAt>[1]) => Shape[];
+  collar: Shape[];
+  /** 手放在胸前時，手臂蓋在領子上面的範圍 */
+  over: string;
+  /** 手掌的顏色（手套或皮膚） */
+  hand: Tone;
+}
+
+const TORSO =
+  'M-35 -133C-20 -141 20 -141 35 -133C37 -120 34 -108 31 -98C28 -86 23 -76 23 -64C24 -52 32 -42 35 -30H-35C-32 -42 -24 -52 -23 -64C-23 -76 -28 -86 -31 -98C-34 -108 -37 -120 -35 -133Z';
+/** 只到腰的上身（下面接裙子） */
+const BODICE =
+  'M-35 -133C-20 -141 20 -141 35 -133C37 -120 34 -108 31 -98C28 -86 23 -76 23.5 -60Q0 -52 -23.5 -60C-23 -76 -28 -86 -31 -98C-34 -108 -37 -120 -35 -133Z';
+const sideShade = (t: Tone): Shape =>
+  path('M14 -150C22 -110 10 -80 12 -20H60V-150ZM-60 -150H-32C-28 -110 -20 -80 -26 -20H-60Z', {
+    fill: t.shade,
+    opacity: 0.75,
+  });
+
+/** 一層裙子：陰影、皺褶的線、蕾絲邊、滾邊 */
+function tier(
+  s: Skirt,
+  t: Tone,
+  o: {
+    lace?: readonly [Tone, number, number];
+    trims?: readonly (readonly [number, string, number])[];
+    extra?: Shape[];
+  } = {},
+): Shape[] {
+  const k = skirt(s);
+  return [
+    ...(o.lace
+      ? [
+          cell(
+            lace(
+              k.hem.map(([x, y]) => [x, y + s.wave * 0.7]),
+              o.lace[1],
+              o.lace[2],
+            ),
+            o.lace[0],
+            o.lace[0].base,
+            1.8,
+          ),
+        ]
+      : []),
+    path(k.d, { fill: t.base }),
+    group(
+      [
+        ...(o.extra ?? []),
+        ...(o.trims ?? []).map(([at, c, w]) => stroke(skirtLine(s, at), c, w)),
+        path(k.shade, { fill: mix(t.ink, '#4b3aa0', 0.4), opacity: 0.25 }),
+        /* 上層的影子 */
+        path(
+          `M-200 ${s.waist[1] - 10}H200V${s.waist[1] + 16}Q0 ${s.waist[1] + 30} -200 ${s.waist[1] + 16}Z`,
+          {
+            fill: t.shade,
+            opacity: 0.5,
+          },
+        ),
+      ],
+      { clip: k.d },
+    ),
+    stroke(k.lines, t.ink, 1.7, 0.6),
+    path(k.d, { stroke: t.ink, width: 2.2, join: 'round' }),
+  ];
+}
+const jewel = (f: Fabric, x: number, y: number, r: number): Shape[] => [
+  circle(x, y, r * 1.42, { fill: f.gold.base, stroke: f.gold.ink, width: 1.8 }),
+  circle(x, y, r, { fill: f.main.base, stroke: f.gold.ink, width: 1.2 }),
+  path(`M${x - r} ${y}A${r} ${r} 0 0 0 ${x + r} ${y}Q${x} ${y + r * 0.5} ${x - r} ${y}Z`, {
+    fill: f.main.shade,
+  }),
+  circle(x - r * 0.32, y - r * 0.36, r * 0.3, { fill: '#ffffff' }),
+];
+const badge = (f: Fabric, x: number, y: number, size: number): Shape[] => [
+  charm(f.charm, x, y, size * 1.3, { fill: f.gold.base, stroke: f.gold.ink, width: 260 / size }),
+  charm(f.charm, x, y, size * 0.72, { fill: f.main.base, stroke: '#ffffff', width: 150 / size }),
+];
+const belt = (t: Tone, y = -64, h = 9): Shape[] =>
+  cel(
+    `M-24.5 ${y - h / 2}Q0 ${y - h / 2 + 5} 24.5 ${y - h / 2}L25.5 ${y + h / 2}Q0 ${y + h / 2 + 6} -25.5 ${y + h / 2}Z`,
+    t,
+    [path(`M4 ${y - 20}H40V${y + 20}H4Z`, { fill: t.shade, opacity: 0.6 })],
+    1.9,
+  );
+
+/* ---------- 腿 ---------- */
+
+/** 鞋子：腳踝在 (0, 0)；畫的是右腳（腳尖略往外） */
+function shoe(t: Tone, trim: Tone, strap: boolean): Shape[] {
+  return [
+    cell('M-8 12L-1 14L-2 34L-7 34Z', { ...t, base: t.shade }),
+    ...cel(
+      'M-8.5 -2C-4 1 5 1 8.5 -2C9 8 12 15 17 23C21 30 17 36 8 36C2 36 -2 30 -5 24C-8 18 -9 8 -8.5 -2Z',
+      t,
+      [
+        path('M-10 -4H-2C-4 10 2 24 8 38H-14Z', { fill: t.shade, opacity: 0.8 }),
+        path('M5 6C7 14 11 20 15 26C12 26 6 18 5 6Z', { fill: t.light, opacity: 0.8 }),
+      ],
+      2,
+    ),
+    stroke('M-1 33C5 37 13 37 18 32', trim.base, 2.4),
+    ...(strap
+      ? [
+          stroke('M-7 5C-2 9 5 9 9.5 5', trim.base, 3),
+          circle(1.6, 8, 2.6, { fill: trim.light, stroke: trim.ink, width: 1 }),
+        ]
+      : []),
+  ];
+}
+const shoeAt = (l: LimbPose, side: 1 | -1, items: Shape[]): Shape =>
+  group(items, { x: l.pts[2][0], y: l.pts[2][1], rotate: l.turn, mirror: side < 0 });
+/** 繞著手腳的一圈（襪口、臂環） */
+const ring = (
+  l: LimbPose,
+  kind: 'arm' | 'leg',
+  at: number,
+  items: (w: number) => Shape[],
+): Shape => {
+  const { p, w, turn } = part(l, kind).at(at);
+  return group(items(w), { x: p[0], y: p[1], rotate: turn });
+};
+const frillRing =
+  (t: Tone, trim: Tone, more = 3) =>
+  (w: number): Shape[] => {
+    const r = w + more;
+    return [
+      cell(
+        lace(
+          [
+            [-r, -1],
+            [0, 3],
+            [r, -1],
+          ],
+          5,
+          -6,
+        ),
+        t,
+        t.base,
+        1.7,
+      ),
+      cell(
+        lace(
+          [
+            [-r, 1],
+            [0, 5],
+            [r, 1],
+          ],
+          5,
+          6,
+        ),
+        t,
+        t.base,
+        1.7,
+      ),
+      stroke(`M${-r} 0Q0 5 ${r} 0`, trim.ink, 5.4),
+      stroke(`M${-r} 0Q0 5 ${r} 0`, trim.base, 3.2),
+    ];
+  };
+const cuff =
+  (t: Tone, trim: Tone, h = 11, more = 3) =>
+  (w: number): Shape[] => {
+    const r = w + more;
+    return [
+      ...cel(
+        `M${-r} ${-h / 2}Q0 ${-h / 2 + 5} ${r} ${-h / 2}L${r - 1} ${h / 2}Q0 ${h / 2 + 5} ${-r + 1} ${h / 2}Z`,
+        t,
+        [path(`M${r * 0.2} -30H60V30H${r * 0.2}Z`, { fill: t.shade, opacity: 0.6 })],
+        1.9,
+      ),
+      stroke(`M${-r + 1} ${h / 2 - 3}Q0 ${h / 2 + 2} ${r - 1} ${h / 2 - 3}`, trim.base, 2.4),
+    ];
+  };
+
+/* ---------- 袖子 ---------- */
+
+/** 泡泡袖：肩膀在 (0, 0)、往下 */
+function puff(t: Tone, trim: Tone, k = 1): Shape[] {
+  return [
+    group(
+      [
+        ...cel(
+          'M-13 -13C-27 -8 -30 14 -16 25C-6 29 6 29 16 25C30 14 27 -8 13 -13C5 -17 -5 -17 -13 -13Z',
+          t,
+          [
+            path('M4 -18C16 -4 16 12 8 30H36V-18Z', { fill: t.shade, opacity: 0.8 }),
+            path('M-18 -4C-20 6 -16 14 -12 18C-14 8 -14 0 -10 -8Z', {
+              fill: t.light,
+              opacity: 0.8,
+            }),
+          ],
+          2.1,
+        ),
+        stroke('M-7 24C-9 16 -9 9 -6 2M1 25C2 17 3 10 1 3M9 24C12 17 13 11 11 5', t.ink, 1.6, 0.6),
+        ...cel(
+          'M-15 22Q0 29 15 22L14 30Q0 36 -14 30Z',
+          trim,
+          [path('M3 10H30V40H3Z', { fill: trim.shade, opacity: 0.7 })],
+          1.9,
+        ),
+      ],
+      { scale: k },
+    ),
+  ];
+}
+const shoulderAt = (l: LimbPose, items: Shape[], side: 1 | -1): Shape => {
+  const [[x0, y0], [x1, y1]] = l.pts;
+  return group(items, {
+    x: x0,
+    y: y0,
+    rotate: (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI - 90,
+    mirror: side < 0,
+  });
+};
+
+/** 背後的大蝴蝶結與飄帶 */
+function bigBow(t: Tone, sway: number, scale = 1.4): Shape[] {
+  const s = sway;
+  return [
+    ...streamer(
+      [
+        [-10, -52],
+        [-46, 6],
+        [-66, 70],
+        [-104 + s, 122],
+        [-112 + s, 172],
+      ],
+      9,
+      17,
+      t,
+      true,
+    ),
+    ...streamer(
+      [
+        [10, -52],
+        [54, 4],
+        [84, 58],
+        [126 + s, 96],
+        [146 + s * 1.4, 144],
+      ],
+      9,
+      17,
+      t,
+      true,
+    ),
+    ...streamer(
+      [
+        [6, -52],
+        [40, 20],
+        [60, 90],
+        [94 + s, 146],
+      ],
+      8,
+      14,
+      t,
+    ),
+    group(ribbon(t), { y: -58, scale: scale * 1.25 }),
+  ];
+}
+
+/** 領子只到胸口：胸口以下的手臂都在領子前面 */
+const BELOW_COLLAR = 'M-120 -103H140V0H-120Z';
+/** 披肩蓋住上臂，前臂從披肩下面伸出來 */
+const BELOW_CAPE = 'M-60 -112H30L48 -88L90 -90V0H-60Z';
+
+export function dressShapes(id: DressId, f: Fabric, pose: Pose): DressShapes {
+  const { main, sub, white, gold, deep } = f;
+  const s = pose.sway;
+  const waist = [0, -64, 23] as const;
+  const skinLeg = (l: LimbPose): Shape[] => limbCel(l, 'leg', FLESH);
+  const skinArm = (l: LimbPose): Shape[] => limbCel(l, 'arm', FLESH);
+  /* 手套的手比皮膚後畫 */
+  const glove = (
+    l: LimbPose,
+    side: 1 | -1,
+    hand: Parameters<typeof handAt>[1],
+    from: number,
+    t: Tone,
+    top: (w: number) => Shape[],
+  ): Shape[] => [
+    ...limbCel(l, 'arm', t, from, 1, 1.4),
+    ring(l, 'arm', from, top),
+    handAt(l, hand, t, side < 0),
+  ];
+  const buttons = (x: number, ys: readonly number[]): Shape[] =>
+    ys.flatMap((y) => [circle(x, y, 3, { fill: gold.base, stroke: gold.ink, width: 1.3 })]);
+  const chestBow = (y: number, k: number, t = sub): Shape[] => [
+    ...streamer(
+      [
+        [-3, y + 4],
+        [-14, y + 26],
+        [-10, y + 46],
+        [-22, y + 66],
+      ],
+      4,
+      8,
+      t,
+      true,
+    ),
+    ...streamer(
+      [
+        [3, y + 4],
+        [14, y + 24],
+        [13, y + 44],
+        [28, y + 60],
+      ],
+      4,
+      8,
+      t,
+    ),
+    group(ribbon(t), { y, scale: k }),
+    ...jewel(f, 0, y, 7),
+  ];
+  switch (id) {
+    /* 甜美蓬裙：三層、泡泡袖、背後大蝴蝶結 */
+    case 'frill':
+      return {
+        hand: white,
+        over: BELOW_COLLAR,
+        back: bigBow(sub, s),
+        leg: (l, side) => [
+          ...skinLeg(l),
+          ...limbCel(l, 'leg', white, 0.46, 1, 1),
+          ring(l, 'leg', 0.46, frillRing(white, sub)),
+          shoeAt(l, side, shoe(main, sub, true)),
+        ],
+        skirt: [
+          ...tier({ waist, hem: [s * 0.9, 40, 98, 18], folds: 9, wave: 7, puff: 0.7 }, white, {
+            lace: [white, 26, 7],
+          }),
+          ...tier({ waist, hem: [s * 0.7, 20, 93, 17], folds: 8, wave: 7, puff: 0.75 }, sub, {
+            lace: [white, 24, 6],
+          }),
+          ...tier({ waist, hem: [s * 0.5, -4, 84, 17], folds: 7, wave: 8, puff: 0.8 }, main, {
+            lace: [white, 22, 6],
+            trims: [[0.12, gold.base, 3]],
+          }),
+        ],
+        torso: [
+          ...cel(BODICE, main, [
+            sideShade(main),
+            path('M-13 -150H13C15 -110 11 -90 10 -50H-10C-11 -90 -15 -110 -13 -150Z', {
+              fill: white.base,
+              stroke: main.ink,
+              width: 1.8,
+            }),
+            path('M3 -150H13C15 -110 11 -90 10 -50H4Z', { fill: white.shade, opacity: 0.7 }),
+          ]),
+          ...buttons(0, [-90, -79]),
+          ...belt(sub),
+          ...badge(f, 0, -60, 16),
+        ],
+        arm: (l, side, hand) => [
+          ...skinArm(l),
+          ...glove(l, side, hand, 0.72, white, frillRing(white, sub, 2)),
+          shoulderAt(l, puff({ ...main, base: mix(main.base, '#ffffff', 0.12) }, sub), side),
+        ],
+        collar: [
+          cell(
+            lace(
+              [
+                [-24, -139],
+                [-13, -128],
+                [0, -123],
+                [13, -128],
+                [24, -139],
+              ],
+              7,
+              8,
+            ),
+            white,
+            white.base,
+            1.8,
+          ),
+          ...chestBow(-120, 0.68),
+        ],
+      };
+    /* 騎士：立領、肩甲、前面開的長外裙、長靴 */
+    case 'knight': {
+      const flap = (side: 1 | -1): Shape[] => {
+        const o = side > 0 ? s * 1.6 : s * 0.5;
+        const m = side;
+        const d = `M${m * 6} -60C${m * 30} -40 ${m * 62 + o * 0.92} 22 ${m * 70 + o} 60C${m * 76 + o} 90 ${m * 74 + o * 1.3} 116 ${m * 66 + o * 1.5} 142C${m * 92 + o * 1.5} 136 ${m * 116 + o * 1.4} 118 ${m * 128 + o * 1.3} 92C${m * 116 + o} 40 ${m * 72 + o * 0.5} -20 ${m * 24} -66Z`;
+        return cel(d, main, [
+          path(
+            `M${m * 24} -66C${m * 60} -10 ${m * 86 + o} 50 ${m * 92 + o * 1.4} 140L${m * 150 + o} 130V-70Z`,
+            { fill: main.shade, opacity: 0.75 },
+          ),
+          stroke(d, gold.ink, 11),
+          stroke(d, gold.base, 8.5),
+        ]);
+      };
+      return {
+        hand: main,
+        over: BELOW_COLLAR,
+        back: [
+          ...cel(
+            `M-30 -128C-60 -60 -76 40 ${-92 + s} 150C${-72 + s} 174 ${-54 + s} 142 ${-34 + s} 158C${-14 + s} 176 ${10 + s} 146 ${34 + s} 160C${60 + s} 174 ${88 + s * 2} 152 ${116 + s * 2} 140C92 40 66 -60 30 -128Z`,
+            { ...sub, base: mix(sub.shade, main.base, 0.42) },
+            [
+              path(`M-20 -128C-34 -20 -40 80 -34 180M20 -128C40 -20 60 80 ${66 + s} 180`, {
+                stroke: sub.ink,
+                width: 2,
+                opacity: 0.4,
+              }),
+            ],
+          ),
+        ],
+        leg: (l, side) => [
+          ...skinLeg(l),
+          ...limbCel(l, 'leg', main, 0.44, 1, 2.2),
+          ring(l, 'leg', 0.47, cuff(white, gold, 14, 4)),
+          ring(l, 'leg', 0.55, () => badge(f, 0, 0, 13)),
+          shoeAt(l, side, shoe(main, gold, true)),
+        ],
+        skirt: [
+          ...tier({ waist, hem: [s * 0.6, 20, 74, 13], folds: 9, wave: 5, puff: 0.5 }, white, {
+            trims: [
+              [0.1, sub.base, 4],
+              [0.2, main.base, 2],
+            ],
+          }),
+          ...flap(-1),
+          ...flap(1),
+          ...cel(`M-13 -62H13L${17 + s * 0.3} 0L${s * 0.4} 18L${-15 + s * 0.3} 0Z`, sub, [
+            path('M3 -70H40V40H3Z', { fill: sub.shade, opacity: 0.6 }),
+            stroke(
+              `M-10 -62L${-12 + s * 0.3} -1L${s * 0.4} 13L${14 + s * 0.3} -1L10 -62`,
+              gold.base,
+              2.4,
+            ),
+          ]),
+          charm(f.charm, s * 0.25, -18, 19, { fill: main.base }),
+        ],
+        torso: [
+          ...cel(TORSO, main, [
+            sideShade(main),
+            path('M-20 -140C-16 -116 -13 -90 -12 -50H12C13 -90 16 -116 20 -140Z', {
+              fill: white.base,
+              stroke: gold.base,
+              width: 4,
+            }),
+            path('M2 -140H20C16 -116 13 -90 12 -50H4Z', { fill: white.shade, opacity: 0.6 }),
+          ]),
+          stroke('M-10 -106H10M-10 -94H10M-9 -82H9', gold.base, 2.6),
+          ...both(buttons(11, [-106, -94, -82])),
+          ...belt(deep, -64, 11),
+          ...cel('M-7 -70H7V-55H-7Z', gold, [path('M1 -80H20V-40H1Z', { fill: gold.shade })], 1.6),
+        ],
+        arm: (l, side, hand) => [
+          ...limbCel(l, 'arm', white, 0, 1, 2),
+          ...glove(l, side, hand, 0.62, main, cuff(main, gold, 12, 4)),
+          shoulderAt(
+            l,
+            [
+              ...cel(
+                'M-17 -10C-24 0 -23 14 -17 22C-6 17 8 17 18 22C24 12 23 0 15 -10C6 -17 -8 -17 -17 -10Z',
+                main,
+                [path('M4 -20C14 -4 14 10 10 30H40V-20Z', { fill: main.shade, opacity: 0.8 })],
+              ),
+              stroke('M-16.5 19C-6 14 8 14 17.5 19', gold.ink, 5.6),
+              stroke('M-16.5 19C-6 14 8 14 17.5 19', gold.base, 3.4),
+              circle(-1, 0, 4.4, { fill: gold.base, stroke: gold.ink, width: 1.4 }),
+            ],
+            side,
+          ),
+        ],
+        collar: [
+          ...both(
+            cel(
+              'M2 -150L17 -157C21 -148 23 -140 23 -133L6 -128Z',
+              main,
+              [
+                path('M12 -160H40V-120H16Z', { fill: main.shade, opacity: 0.7 }),
+                stroke('M17 -157C21 -148 23 -140 23 -133', gold.base, 4),
+              ],
+              2,
+            ),
+          ),
+          cell(
+            'M-8 -130C-15 -118 -14 -110 -17 -100C-10 -103 -6 -101 0 -95C6 -101 10 -103 17 -100C14 -110 15 -118 8 -130Z',
+            white,
+            white.base,
+            1.9,
+          ),
+          stroke(
+            'M-4 -126C-6 -118 -7 -112 -7 -105M4 -126C6 -118 7 -112 7 -105M0 -126V-101',
+            white.ink,
+            1.4,
+            0.5,
+          ),
+          ...jewel(f, 0, -132, 6.6),
+        ],
+      };
+    }
+    /* 水手：大水手領、百褶裙、短靴有翅膀 */
+    case 'sailor':
+      return {
+        hand: white,
+        over: BELOW_COLLAR,
+        back: [
+          ...streamer(
+            [
+              [-16, -60],
+              [-52, -10],
+              [-62, 44],
+              [-92 + s, 88],
+            ],
+            7,
+            13,
+            sub,
+            true,
+          ),
+          ...streamer(
+            [
+              [16, -60],
+              [60, -14],
+              [86, 30],
+              [122 + s, 60],
+            ],
+            7,
+            13,
+            sub,
+            true,
+          ),
+          group(ribbon(sub), { y: -60, scale: 1.35 }),
+        ],
+        leg: (l, side) => {
+          const wing =
+            'M4 -8C14 -26 32 -32 46 -30C42 -24 36 -20 30 -18C36 -17 40 -18 43 -20C38 -10 28 -6 20 -6C24 -4 28 -4 32 -5C26 2 14 4 4 2Z';
+          return [
+            ...skinLeg(l),
+            ...(side > 0 ? [ring(l, 'leg', 0.27, frillRing(white, main, 1))] : []),
+            ...limbCel(l, 'leg', white, 0.7, 1, 1.4),
+            ...limbCel(l, 'leg', main, 0.8, 1, 2.4),
+            ring(l, 'leg', 0.8, cuff(main, gold, 9, 4)),
+            shoeAt(l, side, [
+              ...shoe(main, white, false),
+              group(
+                cel(
+                  wing,
+                  white,
+                  [path('M4 -4C20 -6 34 -14 46 -26V10H4Z', { fill: white.shade, opacity: 0.6 })],
+                  1.8,
+                ),
+                { x: 4, y: -4 },
+              ),
+            ]),
+          ];
+        },
+        skirt: [
+          ...tier({ waist, hem: [s * 0.8, 32, 86, 15], folds: 11, wave: 4.5, puff: 0.35 }, main, {
+            trims: [
+              [0.09, white.base, 4],
+              [0.2, white.base, 2.2],
+            ],
+          }),
+        ],
+        torso: [
+          ...cel(BODICE, white, [
+            sideShade(white),
+            path('M-12 -150H12L4 -112H-4Z', { fill: FLESH.base }),
+            path('M-12 -146L0 -96L12 -146V-126L0 -90L-12 -126Z', {
+              fill: FLESH.shade,
+              opacity: 0.6,
+            }),
+            stroke('M-9 -120H9', main.base, 3),
+          ]),
+          ...cel('M-24 -68Q0 -58 24 -68L25 -55Q0 -44 -25 -55Z', main, [
+            path('M4 -80H40V-30H4Z', { fill: main.shade, opacity: 0.7 }),
+            stroke('M-25 -57Q0 -46 25 -57', gold.base, 2.6),
+          ]),
+        ],
+        arm: (l, side, hand) => [
+          ...skinArm(l),
+          ...glove(l, side, hand, 0.8, white, cuff(main, white, 9, 2.4)),
+          shoulderAt(l, puff(white, main, 0.9), side),
+        ],
+        collar: [
+          ...both(
+            cel(
+              'M11 -148C26 -147 39 -140 45 -130C47 -115 40 -104 29 -100C18 -96 8 -92 0 -86C4 -104 9 -126 11 -148Z',
+              main,
+              [
+                path('M30 -150H60V-80H10C26 -100 34 -120 30 -150Z', {
+                  fill: main.shade,
+                  opacity: 0.7,
+                }),
+                stroke(
+                  'M40.5 -129C41 -117 35 -108 26 -104.5C17 -101 11 -98 5 -94',
+                  white.base,
+                  2.6,
+                ),
+              ],
+            ),
+          ),
+          ...chestBow(-88, 0.74),
+        ],
+      };
+    /* 洋裝：束腰、喇叭袖、三層長裙、蕾絲 */
+    case 'gothic':
+      return {
+        hand: FLESH,
+        over: BELOW_COLLAR,
+        back: bigBow(sub, s, 1.15),
+        leg: (l, side) => {
+          const lace2 = 'M-6 -26L6 -20M6 -26L-6 -20M-6 -16L6 -10M6 -16L-6 -10M-6 -6L6 0M6 -6L-6 0';
+          return [
+            ...limbCel(l, 'leg', deep),
+            ...limbCel(l, 'leg', main, 0.68, 1, 2),
+            ring(l, 'leg', 0.68, frillRing(white, main, 3)),
+            shoeAt(l, side, [...shoe(main, gold, false), stroke(lace2, gold.base, 1.8)]),
+          ];
+        },
+        skirt: [
+          ...tier({ waist, hem: [s, 78, 106, 20], folds: 9, wave: 7, puff: 0.55 }, deep, {
+            lace: [white, 28, 8],
+          }),
+          ...tier({ waist, hem: [s * 0.8, 44, 98, 18], folds: 8, wave: 7, puff: 0.6 }, sub, {
+            lace: [white, 26, 6],
+            trims: [[0.12, main.base, 3]],
+          }),
+          ...tier({ waist, hem: [s * 0.5, 4, 84, 16], folds: 7, wave: 8, puff: 0.7 }, main, {
+            lace: [white, 22, 6],
+            trims: [[0.12, gold.base, 2.6]],
+          }),
+          ...both([group(ribbon(sub, gold), { x: 52, y: 6, scale: 0.36, rotate: 16 })]),
+        ],
+        torso: [
+          ...cel(BODICE, sub, [sideShade(sub)]),
+          ...cel(
+            'M-31 -100C-20 -110 -8 -108 0 -98C8 -108 20 -110 31 -100C28 -86 23 -76 23.5 -58Q0 -48 -23.5 -58C-23 -76 -28 -86 -31 -100Z',
+            deep,
+            [
+              path('M8 -120C16 -96 8 -70 12 -30H60V-120Z', { fill: deep.shade, opacity: 0.8 }),
+              stroke(
+                'M-16 -108C-15 -88 -13 -70 -14 -40M16 -108C15 -88 13 -70 14 -40',
+                deep.ink,
+                1.8,
+                0.8,
+              ),
+            ],
+          ),
+          stroke(
+            'M-6 -92L6 -85M6 -92L-6 -85M-6 -81L6 -74M6 -81L-6 -74M-6 -70L6 -63M6 -70L-6 -63',
+            gold.base,
+            2,
+          ),
+        ],
+        arm: (l, side, hand) => {
+          const bell = widths([10, 10.5, 9.5, 10.5, 16, 26]);
+          const p = l.pts;
+          const end: Pt = [
+            p[2][0] + (p[1][0] - p[2][0]) * 0.08,
+            p[2][1] + (p[1][1] - p[2][1]) * 0.08,
+          ];
+          const pts = [p[0], p[1], end];
+          const d = band(pts, bell);
+          const [ax, ay] = [end[0] - p[1][0], end[1] - p[1][1]];
+          const turn = (Math.atan2(ay, ax) * 180) / Math.PI - 90;
+          return [
+            ...limbCel(l, 'arm', white, 0.6, 1, 0),
+            handAt(l, hand, FLESH, side < 0),
+            group(
+              [
+                cell(
+                  lace(
+                    [
+                      [-27, 0],
+                      [0, 5],
+                      [27, 0],
+                    ],
+                    7,
+                    9,
+                  ),
+                  white,
+                  white.base,
+                  1.8,
+                ),
+                path('M-26 0Q0 -8 26 0Q0 9 -26 0Z', {
+                  fill: deep.shade,
+                  stroke: main.ink,
+                  width: 1.8,
+                }),
+              ],
+              { x: end[0], y: end[1], rotate: turn },
+            ),
+            ...cel(d, main, [
+              path(bandSide(pts, bell, -0.1, -1.1), { fill: main.shade, opacity: 0.8 }),
+            ]),
+            shoulderAt(l, puff(main, gold, 0.78), side),
+          ];
+        },
+        collar: [
+          cell('M-13 -160Q0 -153 13 -160L16 -138Q0 -130 -16 -138Z', main),
+          stroke('M-13 -157Q0 -150 13 -157', gold.base, 2.6),
+          cell(
+            lace(
+              [
+                [-20, -138],
+                [-8, -130],
+                [0, -128],
+                [8, -130],
+                [20, -138],
+              ],
+              5,
+              9,
+            ),
+            white,
+            white.base,
+            1.8,
+          ),
+          ...chestBow(-126, 0.6),
+        ],
+      };
+    /* 披肩：短披肩、白色前片的長裙、裙擺有象徵 */
+    case 'mage':
+      return {
+        hand: FLESH,
+        over: BELOW_CAPE,
+        back: [
+          ...streamer(
+            [
+              [-14, -60],
+              [-50, 20],
+              [-74, 90],
+              [-112 + s, 150],
+            ],
+            8,
+            15,
+            sub,
+            true,
+          ),
+          ...streamer(
+            [
+              [14, -60],
+              [64, 10],
+              [96, 70],
+              [140 + s, 118],
+            ],
+            8,
+            15,
+            sub,
+            true,
+          ),
+        ],
+        leg: (l, side) => [
+          ...limbCel(l, 'leg', white, 0, 1, 0.6),
+          ...limbCel(l, 'leg', deep, 0.72, 1, 2),
+          ring(l, 'leg', 0.72, cuff(sub, gold, 9, 4)),
+          shoeAt(l, side, shoe(deep, gold, true)),
+        ],
+        skirt: [
+          ...tier({ waist, hem: [s, 84, 98, 18], folds: 8, wave: 7, puff: 0.3 }, main, {
+            lace: [white, 24, 7],
+            trims: [
+              [0.07, gold.base, 4],
+              [0.14, gold.base, 1.8],
+            ],
+            extra: [
+              path(
+                `M-8 -70C-14 -10 ${-30 + s} 50 ${-40 + s} 130H${40 + s}C${30 + s} 50 14 -10 8 -70Z`,
+                { fill: white.base, stroke: gold.base, width: 4 },
+              ),
+              ...[
+                [-56, 48, 19],
+                [56, 48, 19],
+              ].map(([x, y, k]) => charm(f.charm, x! + s, y!, k!, { fill: sub.base })),
+            ],
+          }),
+          ...badge(f, s * 0.6, 34, 24),
+        ],
+        torso: [
+          ...cel(BODICE, main, [
+            sideShade(main),
+            path('M-10 -150H10V-40H-10Z', { fill: white.base, stroke: gold.base, width: 3 }),
+          ]),
+          ...belt(gold, -64, 8),
+        ],
+        arm: (l, side, hand) => [
+          ...limbCel(l, 'arm', white, 0, 1, widths([4, 4, 4, 5, 6, 8])),
+          ring(l, 'arm', 0.93, cuff(main, gold, 11, 6)),
+          handAt(l, hand, FLESH, side < 0),
+        ],
+        collar: [
+          ...cel(
+            'M-18 -146C-44 -140 -62 -118 -66 -92C-54 -84 -44 -88 -34 -82C-24 -76 -12 -82 0 -74C12 -82 24 -76 34 -82C44 -88 54 -84 66 -92C62 -118 44 -140 18 -146C8 -138 -8 -138 -18 -146Z',
+            main,
+            [
+              path(
+                'M10 -150C30 -120 26 -100 20 -70H80V-150ZM-80 -150H-40C-54 -120 -54 -100 -56 -70H-80Z',
+                { fill: main.shade, opacity: 0.75 },
+              ),
+              stroke(
+                'M-66 -96C-54 -89 -44 -93 -34 -87C-24 -81 -12 -87 0 -79C12 -87 24 -81 34 -87C44 -93 54 -89 66 -96',
+                gold.base,
+                3.4,
+              ),
+            ],
+          ),
+          stroke(
+            'M-34 -138C-44 -120 -46 -106 -45 -92M34 -138C44 -120 46 -106 45 -92',
+            main.ink,
+            1.7,
+            0.55,
+          ),
+          cell('M-20 -148Q0 -136 20 -148L24 -136Q0 -122 -24 -136Z', white, white.base, 1.9),
+          ...chestBow(-128, 0.66),
+        ],
+      };
+  }
+}

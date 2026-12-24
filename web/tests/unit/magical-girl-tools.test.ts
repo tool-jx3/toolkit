@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Picture } from '@/core/vector';
 import { CHARM_IDS, charm, METALS } from '@/core/vector/charms';
-import { HAIRS, heroine, WEAPONS } from '@/core/vector/heroine';
+import { DRESSES, HAIRS, heroine, rearHair, WEAPONS } from '@/core/vector/heroine';
 import { PROP_GROUPS } from '@/core/vector/papercutCatalog';
 import { PROP_IDS, propShapes } from '@/core/vector/papercuts';
 import { witchGlyph } from '@/core/vector/witchGlyphs';
@@ -79,6 +79,23 @@ const PICTURES: [string, () => Picture[]][] = [
             }),
           ),
         ),
+      ),
+      /* 每套服裝：三種姿勢（魔杖、劍、書）、很亮與很暗的顏色；從後面看的頭髮 */
+      ...DRESSES.flatMap((dress) =>
+        (['staff', 'sword', 'book'] as const).map((weapon, i) => {
+          const look = {
+            hair: HAIRS[i]!,
+            hairColor: ['#ffffff', '#111111', '#7cba8c'][i]!,
+            main: ['#ffffff', '#0a0a0a', '#ffe14d'][i]!,
+            sub: ['#ffffff', '#1a1a1a', '#6a3fb0'][i]!,
+            charm: 'star' as const,
+          };
+          return sheet([
+            ...heroine({ ...look, weapon, dress }),
+            ...rearHair(look),
+            ...rearHair(look, true),
+          ]);
+        }),
       ),
       ...PROP_IDS.map((id) =>
         sheet(
@@ -473,5 +490,26 @@ describe('anime-title', () => {
     expect(words('preview')).toContain('第二話');
     expect(words('preview')).toContain(d.nextTitle);
     expect(words('ending')).toContain(d.endText);
+  });
+});
+
+describe('小人的服裝', () => {
+  const look = {
+    hair: 'long',
+    hairColor: '#334455',
+    main: '#f0609a',
+    sub: '#8a6be0',
+    charm: 'moon',
+    weapon: 'none',
+  } as const;
+  it('沒有指定＝照髮型搭配；指定了就換一套', () => {
+    expect(heroine({ ...look, dress: 'auto' })).toEqual(heroine(look));
+    expect(heroine({ ...look, dress: 'knight' })).toEqual(heroine(look));
+    expect(heroine({ ...look, dress: 'sailor' })).not.toEqual(heroine(look));
+  });
+  it('舊的存檔沒有服裝：照髮型搭配', () => {
+    const d = girl.initialDoc();
+    const old = d.team.map(({ dress: _, ...rest }) => rest);
+    expect(girl.normalize({ ...d, team: old }).team.every((g) => g.dress === 'auto')).toBe(true);
   });
 });

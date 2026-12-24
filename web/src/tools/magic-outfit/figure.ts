@@ -4,15 +4,15 @@
  */
 import { num, type Shape } from '@/core/vector';
 import { bow, charm } from '@/core/vector/charms';
-import { heroineHead, SKIN } from '@/core/vector/heroine';
+import { headShapes, rearHair, SKIN } from '@/core/vector/heroine';
 import { circle, lightness, mix, type Pt, path } from '@/core/vector/kit';
 import { wingShapes } from '@/core/vector/magicItems';
 import type { OutfitLook } from './model';
 
 const INK = '#4a3450';
-/** 頭放大的倍率與位置（heroineHead 的下巴 -168 → 這裡的 -315） */
-const HEAD_SCALE = 1.45;
-const HEAD_Y = -71;
+/** 頭放大的倍率與位置（headShapes 的下巴 -157 → 這裡的 -315） */
+const HEAD_SCALE = 1.4;
+const HEAD_Y = -95;
 
 /** 一排荷葉邊：由左到右 n 個，往下 depth */
 const hem = (x0: number, x1: number, y: number, n: number, depth: number): string => {
@@ -514,53 +514,17 @@ export function figure(l: OutfitLook, rear: boolean): Shape[] {
     }
   };
   /* ---- 頭 ---- */
-  const h = heroineHead({ hair: l.hair, hairColor: l.hairColor, main, sub, charm: l.charm });
-  const big = (items: Shape[]): Shape => at(0, HEAD_Y, items, { scale: HEAD_SCALE });
+  const look = { hair: l.hair, hairColor: l.hairColor, main, sub, charm: l.charm };
+  const h = headShapes(look);
+  const big = (items: readonly Shape[]): Shape => at(0, HEAD_Y, [...items], { scale: HEAD_SCALE });
   const hairDark = mix(l.hairColor, '#2a1030', 0.28);
-  const cap: Shape[] = [
-    path(
-      'M-55 -196C-68 -262 -46 -296 0 -297C46 -296 68 -262 55 -196C58 -172 44 -156 0 -154C-44 -156 -58 -172 -55 -196Z',
-      { fill: l.hairColor },
-    ),
-    path(
-      'M0 -296C-4 -250 -6 -200 -4 -158M-20 -292C-36 -250 -40 -204 -34 -162M20 -292C36 -250 40 -204 34 -162',
-      {
-        stroke: hairDark,
-        width: 2.6,
-        cap: 'round',
-        opacity: 0.5,
-      },
-    ),
-    path('M-40 -262C-22 -274 22 -274 40 -262', {
-      stroke: mix(l.hairColor, '#ffffff', 0.4),
-      width: 6,
-      cap: 'round',
-      opacity: 0.8,
-    }),
-  ];
-  /* 從後面看：雙馬尾與捲髮去掉後腦杓那片、馬尾去掉脖子後那片；短髮換成亮的顏色；長髮可以撥到前面 */
-  const rearHair: Shape[] =
-    l.hair === 'twin' || l.hair === 'curl'
-      ? h.back.slice(1)
-      : l.hair === 'pony'
-        ? h.back.slice(0, 2)
-        : l.hair === 'bob'
-          ? h.back.map((s) => (s.type === 'path' ? { ...s, fill: l.hairColor } : s))
-          : l.aside
-            ? both((s) => [
-                path(
-                  `M${s * 40} -230C${s * 78} -210 ${s * 82} -150 ${s * 74} -96C${s * 70} -60 ${s * 78} -30 ${s * 70} -4C${s * 58} -20 ${s * 56} -50 ${s * 56} -84C${s * 56} -120 ${s * 52} -150 ${s * 40} -170Z`,
-                  { fill: l.hairColor },
-                ),
-              ])
-            : h.back;
   const ties: Shape[] =
     l.head === 'bow'
-      ? h.trims.slice(0, rear ? -1 : undefined)
+      ? [...h.ties, ...(rear ? [] : h.pin)]
       : l.hair === 'twin' || l.hair === 'curl'
-        ? [-60, 60].map((x) => circle(x, -254, 9, { fill: sub, stroke: INK, width: 1.6 }))
+        ? [-63, 63].map((x) => circle(x, -262, 9, { fill: sub, stroke: INK, width: 1.6 }))
         : l.hair === 'pony'
-          ? [circle(38, -284, 10, { fill: sub, stroke: INK, width: 1.6 })]
+          ? [circle(30, -290, 10, { fill: sub, stroke: INK, width: 1.6 })]
           : [];
   const headwear = (): Shape[] => {
     switch (l.head) {
@@ -682,13 +646,13 @@ export function figure(l: OutfitLook, rear: boolean): Shape[] {
       ...sleeves(),
       ...collar(),
       ...behind(),
-      big([...rearHair, ...cap, ...ties, ...headwear()]),
+      big([...rearHair(look, l.aside), ...ties, ...headwear()]),
     ];
   return [
     ground,
     ...behind(),
     ...veilBehind,
-    big(h.back),
+    big([...h.tails, ...h.nape]),
     ...legs(),
     ...skirt(),
     neck,

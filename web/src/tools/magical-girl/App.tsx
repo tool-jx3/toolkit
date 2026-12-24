@@ -5,7 +5,7 @@ import { useDeferredValue, useMemo } from 'react';
 import { copyText } from '@/core/files';
 import { createRandom } from '@/core/timeline/random';
 import { charmOptions } from '@/core/vector/charms';
-import { HAIR_LABEL, HAIRS, WEAPON_LABEL, WEAPONS } from '@/core/vector/heroine';
+import { DRESS_OPTIONS, HAIR_LABEL, HAIRS, WEAPON_LABEL, WEAPONS } from '@/core/vector/heroine';
 import { Button, Field, IconButton, Section, Select, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { PictureToolShell } from '@/ui/PictureToolShell';
@@ -92,7 +92,9 @@ function Row({ f }: { f: FieldId }) {
     </div>
   );
 }
-const look = <K extends 'hair' | 'hairColor' | 'main' | 'sub' | 'charm' | 'weapon'>(k: K) => ({
+const look = <K extends 'hair' | 'hairColor' | 'dress' | 'main' | 'sub' | 'charm' | 'weapon'>(
+  k: K,
+) => ({
   get: (d: GirlDoc): Girl[K] => current(d)[k],
   set: (d: GirlDoc, v: Girl[K]) => {
     current(d)[k] = v;
@@ -167,6 +169,7 @@ function PersonTab() {
           options={HAIRS.map((v) => ({ value: v, label: HAIR_LABEL[v] }))}
         />
         <F.Color label="髮色" {...look('hairColor')} />
+        <F.Pick label="服裝" {...look('dress')} options={DRESS_OPTIONS} />
       </Section>
     </div>
   );
