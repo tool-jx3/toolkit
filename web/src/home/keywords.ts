@@ -314,6 +314,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '長條圖 直條圖 折線圖 圓餅圖 甜甜圈 雷達圖 面積圖 熱力圖 統計 數據 圖表動畫 bar chart race 票數 選舉 民調 新聞 簡報 儀表板 dashboard グラフ',
   'pixel-moves':
     '像素 點陣 復古 8bit 掌機 寶可夢 技能 必殺技 按鈕 特效 光束 打雷 閃電 毒 睡眠 冰凍 麻痺 替身 結界 衝浪 挖洞 幽靈 動圖 互動 網頁 pixel art moveset ui button pokemon',
+  'game-feel':
+    '遊戲開發 做遊戲 遊戲設計 獨立遊戲 手感 打擊感 跳躍 土狼時間 頓幀 命中停頓 畫面震動 鏡頭 粒子 輝光 bloom 緩動 easing 敵人 ai 尋路 保底 機率 骰子 難度 平衡 unity godot unreal rpg maker 教學 圖解 game feel juice coyote time hit stop screen shake gamedev ゲーム制作 手触り',
   'quote-wall':
     '名言 語錄 發言 爆言 迷言 金句 台詞 拼貼 整理 回顧 團後 感想 発言まとめ quote 日誌 紀錄 ログ',
   'panel-reveal':

@@ -1900,6 +1900,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('finktheartist/moveset-ui'),
   },
   {
+    id: 'game-feel',
+    name: '遊戲手感圖解',
+    group: 'G2',
+    status: 'live',
+    inspiration: github('gamedev-superpowers/gamedev-superpowers'),
+  },
+  {
     id: 'quote-wall',
     name: '語錄拼貼圖',
     group: 'G6',

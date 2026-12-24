@@ -1216,6 +1216,12 @@ export const TOOL_DOCS = {
     attribution:
       '[finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`）',
   },
+  'game-feel': {
+    readme:
+      '做遊戲的技巧，玩過就懂：上下兩格收到同樣的操作，上面沒做、下面有做。操作與跳躍、打擊感、鏡頭、動作與動態、光與粒子、敵人與 AI、機率與節奏、時間與碰撞、介面與提示共 59 個對照示範，加上兩個可以自由調手感的試玩場（輕快的平台、穿盔甲的騎士、飄飄的月球…）；每個都能調數字、放慢、一格一格看，有說明、常見的錯與虛擬碼，也可以從「跳起來輕飄飄」這種感覺找到先試哪一招；依引擎（Unity、Godot、Unreal、網頁、RPG Maker）複製成給 AI 的指令，每天五題小測驗；存成 GIF、WebP、APNG，或匯出別人打開就能玩的 HTML',
+    attribution:
+      '[gamedev-superpowers/gamedev-superpowers](https://github.com/gamedev-superpowers/gamedev-superpowers)（MIT；授權全文在 `UPSTREAM_LICENSE`）',
+  },
   'cursor-maker': {
     readme:
       '像素小人的整套滑鼠游標：28 個範例角色，髮型、帽子、獸耳、衣服等 140 多種零件、8 種顏色都能換，也可以放自己的圖自動變成像素；17 個游標各自換道具（74 種）、表情、姿勢與旁邊的小符號，10 種「一整組的安排」一次換好；箭頭 16 種、手指、忙碌圖示、縮放箭頭與質感另外選。可以在網頁上試用，匯出 Windows 的 `.ani`／`.cur`（附 `install.inf`）、網頁用的 CSS、Linux 游標主題、PNG，與排成一張的展示圖',
