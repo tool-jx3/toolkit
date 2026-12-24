@@ -340,6 +340,9 @@ const KNOWN_MODULE_WORK: Record<string, string> = {
   'core/artlib/photo/plate.worker.ts': 'Worker 的入口（exposeApi）：算程式畫的景',
   'core/audio/ambience/ambience.worker.ts': 'Worker 的入口（exposeApi），自己是一個區塊',
   'core/audio/mp3/mp3.worker.ts': 'Worker 的入口（exposeApi）',
+  'core/bcdice/dice.worker.ts': 'Worker 的入口（exposeApi）',
+  'core/bcdice/engine.ts':
+    '拆開 bcdice 的 CommonJS 匯出（unwrap）；只有 dice.worker 用到，不經過入口',
   'core/encode/encode.worker.ts': 'Worker 的入口（exposeApi）',
   'core/models/hash.worker.ts': 'Worker 的入口（exposeApi）',
   'core/onnx/onnx.worker.ts': 'Worker 的入口：設定 onnxruntime 再 exposeApi',
