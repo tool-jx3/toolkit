@@ -54,6 +54,8 @@ export interface PlayView<C> {
   label?: string;
   /** 「玩家的 HTML」旁邊再多的按鈕（分享連結…；2026-12-23） */
   extra?: ReactNode;
+  /** 不是給玩家的時候：區塊的標題、按鈕的字（2026-12-24 說話立繪「直播用」「OBS 用的 HTML」） */
+  words?: { section: string; button: string };
 }
 /**
  * 直接在預覽上操作的那一個（2026-12-23，打字機寫信的寫信桌），排在最前面；預覽的值是 'live'。
@@ -226,13 +228,14 @@ export function PictureToolShell<D extends object, C = unknown>({
               content: (
                 <div className="flex min-w-0 flex-col gap-4">
                   {play && (
-                    <Section title="給玩家" persistKey={`${id}:html`}>
+                    <Section title={play.words?.section ?? '給玩家'} persistKey={`${id}:html`}>
                       <PlayerHtmlButton
                         build={html}
                         fileName={play.fileName}
                         note={play.note}
                         disabled={play.disabled}
                         testId={`${id}-html`}
+                        label={play.words?.button}
                       />
                       {play.extra}
                     </Section>
