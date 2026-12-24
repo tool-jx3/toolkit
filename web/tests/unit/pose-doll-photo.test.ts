@@ -33,27 +33,34 @@ const LINKS: [Joint, Joint][] = (['L', 'R'] as const).flatMap((s): [Joint, Joint
   [`thigh${s}`, `shin${s}`],
   [`shin${s}`, `foot${s}`],
 ]);
-/** 每一節在鏡頭裡的方向差幾度 */
+/** 每一節在鏡頭裡的方向 */
+const dirs = (f: Figure) => {
+  const { place } = standing(f);
+  const turn = new Vector3(0, 1, 0);
+  return LINKS.map(([x, y]) =>
+    place[y].p
+      .clone()
+      .sub(place[x].p)
+      .normalize()
+      .applyAxisAngle(turn, (f.turn * Math.PI) / 180),
+  );
+};
+/** 每一節差幾度 */
 function gaps(a: Figure, b: Figure): number[] {
-  const dirs = (f: Figure) => {
-    const { place } = standing(f);
-    const turn = new Vector3(0, 1, 0);
-    return LINKS.map(([x, y]) =>
-      place[y].p
-        .clone()
-        .sub(place[x].p)
-        .normalize()
-        .applyAxisAngle(turn, (f.turn * Math.PI) / 180),
-    );
-  };
   const u = dirs(a);
   const v = dirs(b);
   return u.map((d, i) => (d.angleTo(v[i]!) * 180) / Math.PI);
 }
 
+/** 每一節所在的手肘或膝蓋彎幾度 */
+const bends = (f: Figure): number[] => {
+  const d = dirs(f);
+  return d.map((_, i) => (d[i - (i % 2)]!.angleTo(d[i - (i % 2) + 1]!) * 180) / Math.PI);
+};
+
 describe('從照片做姿勢', () => {
   it('姿勢庫每一個姿勢拍成照片再還原，手腳的方向幾乎一樣', () => {
-    const worst: [string, number][] = [];
+    const off: { id: string; gap: number; bend: number }[] = [];
     solo.forEach((e, i) => {
       const f = figureOfPose(i);
       const dots = stageSpheres(f);
@@ -62,12 +69,14 @@ describe('從照片做姿勢', () => {
       const p = poseFromPerson(person, { pitch: 12, body: STANDARD });
       /* 還原的人面向前面，鏡頭繞過去：轉回一樣的方向再比 */
       const back = { ...f, joints: p.joints, hands: p.hands, turn: look.yaw - p.yaw };
-      worst.push([e.id, Math.max(...gaps(f, back))]);
+      const bend = bends(f);
+      gaps(f, back).forEach((gap, k) => {
+        if (gap > 4) off.push({ id: e.id, gap, bend: bend[k]! });
+      });
     });
-    worst.sort((a, b) => b[1] - a[1]);
-    /* 幾乎伸直的手肘、膝蓋看不出朝哪邊，用預設的方向，所以有幾個差多一點 */
-    expect(worst.filter((v) => v[1] > 12)).toEqual([]);
-    expect(worst.filter((v) => v[1] > 4).length).toBeLessThan(5);
+    expect(off.filter((v) => v.gap > 12)).toEqual([]);
+    /* 幾乎伸直的手肘、膝蓋看不出朝哪邊，用預設的方向，只有這些可以差多一點 */
+    expect(off.filter((v) => v.bend > 25)).toEqual([]);
   });
   it('鏡頭在哪一邊拍都認得出這個人面向哪裡', () => {
     const f = figureOfPose(0);

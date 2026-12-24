@@ -1,5 +1,8 @@
+import type { Flesh } from '@/core/doll/doc';
 import type { HandShape } from '@/core/doll/hands';
 import type { Body, Fingers, Joint, V3 } from '@/core/doll/skeleton';
+import type { End } from '@/core/doll/tween';
+import type { Source } from './film';
 import type { Detail, Shade } from './model';
 import type { PromptKind } from './prompt';
 
@@ -149,6 +152,30 @@ export const BODY_LABEL: Record<keyof Body, string> = {
   leg: '腿長',
   limb: '手腳粗細',
   hand: '手掌大小',
+  muscle: '肌肉',
+  fat: '脂肪',
+  bust: '胸部',
+};
+/** 只有人體看得出來的 */
+export const SOFT: ReadonlySet<keyof Body> = new Set(['muscle', 'fat', 'bust']);
+export const FLESH_LABEL: Record<Flesh, string> = {
+  wood: '木頭人偶',
+  human: '人體',
+};
+
+export const SOURCE_LABEL: Record<Source, string> = {
+  ready: '現成的動作',
+  steps: '接自己的姿勢',
+};
+export const END_LABEL: Record<End, string> = {
+  loop: '接回第一個',
+  back: '倒著播回去',
+  stop: '停住',
+};
+export const END_HINT: Record<End, string> = {
+  loop: '一直循環，看不出接縫。',
+  back: '一來一回，例如揮手、點頭。',
+  stop: '播一次就停在最後的姿勢。',
 };
 
 export const S = {
