@@ -452,6 +452,7 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | chara-qa | 新工具「角色一問一答」（同上）；G7，12 套題組、10 種樣子、分頁、只帶題目的分享連結 | ✅ |
 | photofit | 新工具「模擬畫像」（同上）；G12，五種畫法、三個目擊者各自記得的臉與證詞、畫像單；本站原創 | ✅ |
 | chara-prompt | 角色提示詞第三輪（使用者 2026-12-24 貼了介紹 SleepyZone 角色工坊的貼文，對照功能說明補上缺的）：四種版型、個人資料、自己的參考圖（分類、標籤、裁切、混搭、拼成一張、打包）、「出場圖」與拆圖提示詞；原作是 PolyForm Noncommercial，只參考功能；規格 F23～F28 | ✅ |
+| pose-doll 第二輪第一批、共用層（`core/doll` 的 `detect`、`photo`、`photoView`；`core/vision/mediapipe`、`core/camera` 從 anime-rig、book-shelf 抽出來） | 使用者 2026-12-24 又貼了三則同類工具的貼文：從照片做姿勢（在瀏覽器裡認，照片不外傳）、照片疊著對照、女性與男性的體型、存自己的體型、左右相反也存一份、常用的五個角度一次選好 | ✅ |
 | 共用層、family-tree、combat-tracker、5e-calc、scenario-desk | 程式檢查的 8 個較小問題（使用者 2026-12-24「修」）：備份包含上傳的字型、復原後馬上再改算新的一步、「我的圖」出錯後照樣收、字型恢復連線後再載、開關的名稱、檔名用使用者的時區、劇本清單不讀全文、刪掉沒用到的檔案；`tests/unit/{font-retry,local-date,my-pics-queue}` | ✅ |
 | map-grow | 新工具「範例長地圖」（使用者 2026-12-24 貼的「遊戲開發第二彈」清單，17 個開源庫）；G10，參考 WaveFunctionCollapse（MIT），新的共用模組 `core/wfc`、共用元件 `CellPainter` | ✅ |
 | texture-maker | 新工具「材質底紋」（同上）；G8，38 種四邊相接的材質、弄舊、整套 3D 貼圖，參考 material-maker（MIT） | ✅ |
