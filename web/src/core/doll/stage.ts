@@ -220,7 +220,7 @@ export class DollStage {
   readonly view: OrbitView;
   protected readonly dolls: Doll[] = [];
   protected readonly items: Item[] = [];
-  private readonly ground: Mesh<PlaneGeometry, ShadowMaterial>;
+  protected readonly ground: Mesh<PlaneGeometry, ShadowMaterial>;
   private readonly floor: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly grid: GridHelper;
   private readonly sun = new DirectionalLight(0xffffff, 2.4);

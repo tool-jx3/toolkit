@@ -2275,6 +2275,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'hand-motion',
+    name: '手部動作參考',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Handcraft', url: 'https://github.com/kevintngo/handcraft' },
+  },
+  {
     id: 'cloth-folds',
     name: '布料皺褶參考',
     group: 'G3',

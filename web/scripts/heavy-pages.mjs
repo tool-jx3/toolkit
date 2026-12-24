@@ -14,4 +14,5 @@ export const HEAVY = new Set([
   'modeling-terms',
   'avatar-studio',
   'glass-light',
+  'hand-motion',
 ]);
