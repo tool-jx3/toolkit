@@ -2,7 +2,8 @@
 import { makeCanvas } from '@/core/image';
 import { alpha, createRandom, mix } from '@/core/vector/kit';
 import type { PictureClip } from '@/ui/PictureMotion';
-import type { WeatherDoc } from './model';
+import { lightPainter } from './light';
+import { isLight, type WeatherDoc } from './model';
 import { flash, progress, type Track, tracks } from './particles';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -107,7 +108,7 @@ function bolt(d: WeatherDoc): Path2D {
   return p;
 }
 
-export function weatherClip(d: WeatherDoc): PictureClip {
+function weatherPainter(d: WeatherDoc): (ctx: Ctx, t: number) => void {
   const list = tracks(d);
   const { width: W, height: H, seconds: T, kind, color } = d;
   const light = mix(color, '#ffffff', 0.55);
@@ -150,7 +151,7 @@ export function weatherClip(d: WeatherDoc): PictureClip {
     ctx.drawImage(s, x - r, y - r, r * 2, r * 2);
   };
   const all = d.alpha / 100;
-  const render = (ctx: Ctx, t: number): void => {
+  return (ctx, t) => {
     ctx.save();
     if (kind === 'rain' || kind === 'storm') {
       ctx.lineCap = 'round';
@@ -298,12 +299,32 @@ export function weatherClip(d: WeatherDoc): PictureClip {
       });
     ctx.restore();
   };
+}
+
+/** 底圖鋪滿畫面，多的裁掉 */
+function coverWith(ctx: Ctx, img: ImageBitmap, w: number, h: number): void {
+  const k = Math.max(w / img.width, h / img.height);
+  const [iw, ih] = [img.width * k, img.height * k];
+  ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+}
+export function weatherClip(d: WeatherDoc, image: ImageBitmap | null = null): PictureClip {
+  const { width, height } = d;
+  /* 選了自己的圖但還沒放：先當作透明 */
+  const back = d.back === 'image' && !image ? 'none' : d.back;
+  const paint = isLight(d.kind) ? lightPainter(d, d.kind, back !== 'none') : weatherPainter(d);
   return {
-    width: W,
-    height: H,
-    duration: T,
+    width,
+    height,
+    duration: d.seconds,
     loop: true,
-    frame: () => ({ width: W, height: H, items: [] }),
-    render,
+    frame: () => ({ width, height, items: [] }),
+    render: (ctx, t) => {
+      if (back === 'image' && image) coverWith(ctx, image, width, height);
+      else if (back !== 'none') {
+        ctx.fillStyle = back === 'black' ? '#000000' : d.backColor;
+        ctx.fillRect(0, 0, width, height);
+      }
+      paint(ctx, t);
+    },
   };
 }

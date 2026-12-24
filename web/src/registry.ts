@@ -1452,7 +1452,7 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'weather-overlay',
-    name: '天氣粒子',
+    name: '天氣與彩光粒子',
     group: 'G8',
     status: 'live',
   },
