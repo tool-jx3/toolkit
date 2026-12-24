@@ -58,13 +58,46 @@ export interface DressShapes {
   hand: Tone;
 }
 
-const TORSO =
-  'M-32 -133C-19 -141 19 -141 32 -133C35 -121 33 -109 31 -98C29 -86 26.5 -76 26.5 -64C27.5 -52 33 -42 36 -30H-36C-33 -42 -27.5 -52 -26.5 -64C-26.5 -76 -29 -86 -31 -98C-33 -109 -35 -121 -32 -133Z';
-/** 只到腰的上身（下面接裙子） */
-const BODICE =
-  'M-32 -133C-19 -141 19 -141 32 -133C35 -121 33 -109 31 -98C29 -86 28.5 -76 28.5 -60Q0 -52 -28.5 -60C-28.5 -76 -29 -86 -31 -98C-33 -109 -35 -121 -32 -133Z';
+/*
+ * 上身：肩膀微微往下、胸廓最寬、腰收一點、到裙子再放開。
+ * 都是右半邊由上往下的一條線，左邊相反（`mold`）。
+ */
+const SIDE = 'C27 -138 32 -135 34 -129C34 -119 32 -110 31.5 -101C30.5 -89 25 -81 25 -70';
+const SIDE_UP =
+  'C-25 -81 -30.5 -89 -31.5 -101C-32 -110 -34 -119 -34 -129C-32 -135 -27 -138 -19 -140';
+const mold = (neck: number, hem: string): string =>
+  `M-19 -140Q0 ${neck} 19 -140${SIDE}${hem}${SIDE_UP}Z`;
+const TO_WAIST = 'C25 -64 26 -60 27.5 -56Q0 -46 -27.5 -56C-26 -60 -25 -64 -25 -70';
+/** 圓領（露出脖子）、高領 */
+const BODICE = mold(-120, TO_WAIST);
+const BODICE_HIGH = mold(-146, TO_WAIST);
+/** 長到腰下面的外套，下襬放開 */
+const JACKET = mold(
+  -146,
+  'C25 -60 31 -48 37 -34C26 -25 11 -27 0 -39C-11 -27 -26 -25 -37 -34C-31 -48 -25 -60 -25 -70',
+);
+/** 脖子到肩膀的皮膚（圓領的衣服下面） */
+export const NECKLINE: Shape[] = [
+  ...cel(
+    'M-10 -168C-9.5 -152 -10 -146 -20 -141L-18 -112H18L20 -141C10 -146 9.5 -152 10 -168Z',
+    FLESH,
+    [
+      path('M-20 -172H20V-153Q4 -141 -20 -152Z', { fill: FLESH.shade, opacity: 0.8 }),
+      stroke('M-16 -137Q-9 -134 -4 -132M16 -137Q9 -134 4 -132', FLESH.ink, 1.3, 0.45),
+    ],
+    1.8,
+  ),
+];
+/** 上身的接縫：順著胸廓收到腰 */
+const seams = (t: Tone, x = 17): Shape =>
+  stroke(
+    `M${-x - 3} -128C${-x} -112 ${-x + 1} -92 ${-x + 4} -54M${x + 3} -128C${x} -112 ${x - 1} -92 ${x - 4} -54`,
+    t.ink,
+    1.5,
+    0.5,
+  );
 const sideShade = (t: Tone): Shape =>
-  path('M14 -150C22 -110 10 -80 12 -20H60V-150ZM-60 -150H-32C-28 -110 -20 -80 -26 -20H-60Z', {
+  path('M22 -150C25 -112 13 -84 15 -20H60V-150ZM-60 -150H-31C-29 -110 -20 -84 -23 -20H-60Z', {
     fill: t.shade,
     opacity: 0.75,
   });
@@ -103,7 +136,7 @@ function layer(
         path(k.shade, { fill: mix(t.ink, '#4b3aa0', 0.4), opacity: 0.25 }),
         /* 上層的影子 */
         path(
-          `M-200 ${s.waist[1] - 10}H200V${s.waist[1] + 16}Q0 ${s.waist[1] + 30} -200 ${s.waist[1] + 16}Z`,
+          `M-200 ${s.waist[1] - 10}H200V${s.waist[1] - 6}H60Q34 ${s.waist[1] + 13} 0 ${s.waist[1] + 14}Q-34 ${s.waist[1] + 13} -60 ${s.waist[1] - 6}H-200Z`,
           {
             fill: t.shade,
             opacity: 0.5,
@@ -130,7 +163,7 @@ const badge = (f: Fabric, x: number, y: number, size: number): Shape[] => [
 ];
 const belt = (t: Tone, y = -64, h = 9): Shape[] =>
   cel(
-    `M-29.5 ${y - h / 2}Q0 ${y - h / 2 + 5} 29.5 ${y - h / 2}L30.5 ${y + h / 2}Q0 ${y + h / 2 + 6} -30.5 ${y + h / 2}Z`,
+    `M-26 ${y - h / 2}Q0 ${y - h / 2 + 7} 26 ${y - h / 2}L27.5 ${y + h / 2}Q0 ${y + h / 2 + 8} -27.5 ${y + h / 2}Z`,
     t,
     [path(`M4 ${y - 20}H40V${y + 20}H4Z`, { fill: t.shade, opacity: 0.6 })],
     1.9,
@@ -271,10 +304,11 @@ function puff(t: Tone, trim: Tone, k = 1): Shape[] {
 }
 const shoulderAt = (l: LimbPose, items: Shape[], side: 1 | -1): Shape => {
   const [[x0, y0], [x1, y1]] = l.pts;
+  /* 袖子蓋住肩膀，只跟著手臂轉八成 */
   return group(items, {
-    x: x0,
-    y: y0,
-    rotate: (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI - 90,
+    x: x0 - side * 1.5,
+    y: y0 - 2,
+    rotate: ((Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI - 90) * 0.8,
     mirror: side < 0,
   });
 };
@@ -327,7 +361,7 @@ function bigBow(t: Tone, sway: number, scale = 1.4): Shape[] {
 /** 領子只到胸口：胸口以下的手臂都在領子前面 */
 const BELOW_COLLAR = 'M-120 -99H140V0H-120Z';
 /** 披肩蓋住上臂，前臂從披肩下面伸出來 */
-const BELOW_CAPE = 'M-60 -98H20L34 -84H90V0H-60Z';
+const BELOW_CAPE = 'M-60 -106H20L34 -96H90V0H-60Z';
 
 /** 裙子要接上多寬的腰、裙長與裙寬是原本的幾倍 */
 export interface SkirtFit {
@@ -364,28 +398,28 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
     ...streamer(
       [
         [-3, y + 4],
-        [-14, y + 26],
-        [-10, y + 46],
-        [-22, y + 66],
+        [-9, y + 15],
+        [-8, y + 27],
+        [-15, y + 38],
       ],
-      4,
-      8,
+      3,
+      6,
       t,
       true,
     ),
     ...streamer(
       [
         [3, y + 4],
-        [14, y + 24],
-        [13, y + 44],
-        [28, y + 60],
+        [10, y + 14],
+        [10, y + 25],
+        [18, y + 34],
       ],
-      4,
-      8,
+      3,
+      6,
       t,
     ),
     group(ribbon(t), { y, scale: k }),
-    ...jewel(f, 0, y, 7),
+    ...jewel(f, 0, y, 5.4),
   ];
   switch (id) {
     /* 甜美蓬裙：三層、泡泡袖、背後大蝴蝶結 */
@@ -401,13 +435,13 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
           shoeAt(l, side, shoe(main, sub, true)),
         ],
         skirt: [
-          ...tier({ waist, hem: [s * 0.9, 40, 98, 18], folds: 9, wave: 7, puff: 0.7 }, white, {
+          ...tier({ waist, hem: [s * 0.9, 40, 98, 18], folds: 9, wave: 7, puff: 0.45 }, white, {
             lace: [white, 26, 7],
           }),
-          ...tier({ waist, hem: [s * 0.7, 20, 93, 17], folds: 8, wave: 7, puff: 0.75 }, sub, {
+          ...tier({ waist, hem: [s * 0.7, 20, 93, 17], folds: 8, wave: 7, puff: 0.45 }, sub, {
             lace: [white, 24, 6],
           }),
-          ...tier({ waist, hem: [s * 0.5, -4, 84, 17], folds: 7, wave: 8, puff: 0.8 }, main, {
+          ...tier({ waist, hem: [s * 0.5, -4, 84, 17], folds: 7, wave: 8, puff: 0.42 }, main, {
             lace: [white, 22, 6],
             trims: [[0.12, gold.base, 3]],
           }),
@@ -415,31 +449,31 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
         torso: [
           ...cel(BODICE, main, [
             sideShade(main),
-            path('M-13 -150H13C15 -110 11 -90 10 -50H-10C-11 -90 -15 -110 -13 -150Z', {
+            path('M-15 -150H15C15 -110 9 -90 8 -44H-8C-9 -90 -15 -110 -15 -150Z', {
               fill: white.base,
               stroke: main.ink,
               width: 1.8,
             }),
-            path('M3 -150H13C15 -110 11 -90 10 -50H4Z', { fill: white.shade, opacity: 0.7 }),
+            path('M4 -150H15C15 -110 9 -90 8 -44H3Z', { fill: white.shade, opacity: 0.7 }),
           ]),
-          ...buttons(0, [-90, -79]),
+          ...buttons(0, [-92, -82, -72]),
           ...belt(sub),
-          ...badge(f, 0, -60, 16),
+          ...badge(f, 0, -59, 14),
         ],
         arm: (l, side, hand) => [
           ...skinArm(l),
           ...glove(l, side, hand, 0.72, white, frillRing(white, sub, 2)),
-          shoulderAt(l, puff({ ...main, base: mix(main.base, '#ffffff', 0.12) }, sub, 0.92), side),
+          shoulderAt(l, puff({ ...main, base: mix(main.base, '#ffffff', 0.12) }, sub, 0.84), side),
         ],
         collar: [
           cell(
             lace(
               [
-                [-24, -139],
-                [-13, -128],
-                [0, -123],
-                [13, -128],
-                [24, -139],
+                [-21, -141],
+                [-12, -133],
+                [0, -130],
+                [12, -133],
+                [21, -141],
               ],
               7,
               8,
@@ -448,7 +482,7 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
             white.base,
             1.8,
           ),
-          ...chestBow(-120, 0.68),
+          ...chestBow(-119, 0.42),
         ],
       };
     /* 騎士：立領、肩甲、前面開的長外裙、長靴 */
@@ -509,22 +543,29 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
               2.4,
             ),
           ]),
-          charm(f.charm, s * 0.25, -18, 19, { fill: main.base }),
+          charm(f.charm, s * 0.25, -9, 19, { fill: main.base }),
         ],
         torso: [
-          ...cel(TORSO, main, [
+          ...cel(JACKET, main, [
             sideShade(main),
-            path('M-20 -140C-16 -116 -13 -90 -12 -50H12C13 -90 16 -116 20 -140Z', {
+            path('M-20 -142C-17 -116 -12 -90 -10 -62L0 -46L10 -62C12 -90 17 -116 20 -142Z', {
               fill: white.base,
               stroke: gold.base,
               width: 4,
             }),
-            path('M2 -140H20C16 -116 13 -90 12 -50H4Z', { fill: white.shade, opacity: 0.6 }),
+            path('M3 -142H20C17 -116 12 -90 10 -62L0 -46Z', { fill: white.shade, opacity: 0.6 }),
+            stroke('M0 -54V-39', main.ink, 1.6, 0.6),
+            stroke('M-38 -38C-26 -29 -11 -31 0 -43C11 -31 26 -29 38 -38', gold.base, 3),
           ]),
-          stroke('M-10 -106H10M-10 -94H10M-9 -82H9', gold.base, 2.6),
-          ...both(buttons(11, [-106, -94, -82])),
+          stroke('M-10 -101H10M-9 -90H9M-8 -79H8', gold.base, 2.4),
+          ...both([...buttons(13, [-101]), ...buttons(11.5, [-90]), ...buttons(10.4, [-79])]),
           ...belt(deep, -64, 11),
-          ...cel('M-7 -70H7V-55H-7Z', gold, [path('M1 -80H20V-40H1Z', { fill: gold.shade })], 1.6),
+          ...cel(
+            'M-6.5 -67H6.5V-53H-6.5Z',
+            gold,
+            [path('M1 -80H20V-40H1Z', { fill: gold.shade })],
+            1.6,
+          ),
         ],
         arm: (l, side, hand) => [
           ...limbCel(l, 'arm', white, 0, 1, 2),
@@ -638,42 +679,38 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
         torso: [
           ...cel(BODICE, white, [
             sideShade(white),
-            path('M-12 -150H12L4 -112H-4Z', { fill: FLESH.base }),
-            path('M-12 -146L0 -96L12 -146V-126L0 -90L-12 -126Z', {
-              fill: FLESH.shade,
-              opacity: 0.6,
-            }),
-            stroke('M-9 -120H9', main.base, 3),
+            stroke('M-22 -128Q0 -110 22 -128', main.base, 3),
+            stroke('M0 -112V-50', white.ink, 1.4, 0.4),
           ]),
-          ...cel('M-27 -68Q0 -58 27 -68L28 -55Q0 -44 -28 -55Z', main, [
+          ...cel('M-26 -69Q0 -58 26 -69L28 -55Q0 -44 -28 -55Z', main, [
             path('M4 -80H40V-30H4Z', { fill: main.shade, opacity: 0.7 }),
-            stroke('M-28 -57Q0 -46 28 -57', gold.base, 2.6),
+            stroke('M-28 -57.5Q0 -46.5 28 -57.5', gold.base, 2.6),
           ]),
         ],
         arm: (l, side, hand) => [
           ...skinArm(l),
           ...glove(l, side, hand, 0.8, white, cuff(main, white, 9, 2.4)),
-          shoulderAt(l, puff(white, main, 0.9), side),
+          shoulderAt(l, puff(white, main, 0.82), side),
         ],
         collar: [
           ...both(
             cel(
-              'M11 -148C26 -147 39 -140 45 -130C47 -115 40 -104 29 -100C18 -96 8 -92 0 -86C4 -104 9 -126 11 -148Z',
+              'M11 -147C24 -145 35 -139 40 -130C41 -119 36 -111 27 -107C17 -103 8 -101 0 -95C4 -110 9 -128 11 -147Z',
               main,
               [
-                path('M30 -150H60V-80H10C26 -100 34 -120 30 -150Z', {
+                path('M27 -150H60V-88H10C24 -104 31 -122 27 -150Z', {
                   fill: main.shade,
                   opacity: 0.7,
                 }),
                 stroke(
-                  'M40.5 -129C41 -117 35 -108 26 -104.5C17 -101 11 -98 5 -94',
+                  'M36 -129C36.5 -119 32 -114 25 -111C17 -108 11 -106 5 -102',
                   white.base,
                   2.6,
                 ),
               ],
             ),
           ),
-          ...chestBow(-88, 0.74),
+          ...chestBow(-95, 0.46),
         ],
       };
     /* 洋裝：束腰、喇叭袖、三層長裙、蕾絲 */
@@ -692,28 +729,28 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
           ];
         },
         skirt: [
-          ...tier({ waist, hem: [s, 58, 108, 19], folds: 9, wave: 7, puff: 0.55 }, deep, {
+          ...tier({ waist, hem: [s, 58, 108, 19], folds: 9, wave: 7, puff: 0.35 }, deep, {
             lace: [white, 28, 8],
           }),
-          ...tier({ waist, hem: [s * 0.8, 29, 100, 18], folds: 8, wave: 7, puff: 0.6 }, sub, {
+          ...tier({ waist, hem: [s * 0.8, 29, 100, 18], folds: 8, wave: 7, puff: 0.38 }, sub, {
             lace: [white, 26, 6],
             trims: [[0.12, main.base, 3]],
           }),
-          ...tier({ waist, hem: [s * 0.5, -4, 86, 16], folds: 7, wave: 8, puff: 0.7 }, main, {
+          ...tier({ waist, hem: [s * 0.5, -4, 86, 16], folds: 7, wave: 8, puff: 0.4 }, main, {
             lace: [white, 22, 6],
             trims: [[0.12, gold.base, 2.6]],
           }),
           ...both([group(ribbon(sub, gold), { x: 53, y: -2, scale: 0.36, rotate: 16 })]),
         ],
         torso: [
-          ...cel(BODICE, sub, [sideShade(sub)]),
+          ...cel(BODICE_HIGH, main, [sideShade(main)]),
           ...cel(
-            'M-31 -100C-20 -110 -8 -108 0 -98C8 -108 20 -110 31 -100C29 -86 26.5 -76 26.5 -58Q0 -48 -26.5 -58C-26.5 -76 -29 -86 -31 -100Z',
+            'M-31.5 -100C-22 -108 -9 -107 0 -98C9 -107 22 -108 31.5 -100C30.5 -89 25.5 -81 25.5 -70L28 -56C16 -50 8 -49 0 -42C-8 -49 -16 -50 -28 -56L-25.5 -70C-25.5 -81 -30.5 -89 -31.5 -100Z',
             deep,
             [
               path('M8 -120C16 -96 8 -70 12 -30H60V-120Z', { fill: deep.shade, opacity: 0.8 }),
               stroke(
-                'M-16 -108C-15 -88 -13 -70 -14 -40M16 -108C15 -88 13 -70 14 -40',
+                'M-18 -110C-16 -90 -11 -72 -13 -40M18 -110C16 -90 11 -72 13 -40',
                 deep.ink,
                 1.8,
                 0.8,
@@ -796,7 +833,7 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
             white.base,
             1.8,
           ),
-          ...chestBow(-126, 0.6),
+          ...chestBow(-127, 0.4),
         ],
       };
     /* 披肩：短披肩、白色前片的長裙、裙擺有象徵 */
@@ -857,9 +894,10 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
           ...badge(f, s * 0.6, 20, 24),
         ],
         torso: [
-          ...cel(BODICE, main, [
+          ...cel(BODICE_HIGH, main, [
             sideShade(main),
-            path('M-10 -150H10V-40H-10Z', { fill: white.base, stroke: gold.base, width: 3 }),
+            seams(main, 20),
+            path('M-10 -150H10L8 -40H-8Z', { fill: white.base, stroke: gold.base, width: 3 }),
           ]),
           ...belt(gold, -64, 8),
         ],
@@ -870,28 +908,28 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
         ],
         collar: [
           ...cel(
-            'M-18 -146C-44 -140 -62 -118 -66 -92C-54 -84 -44 -88 -34 -82C-24 -76 -12 -82 0 -74C12 -82 24 -76 34 -82C44 -88 54 -84 66 -92C62 -118 44 -140 18 -146C8 -138 -8 -138 -18 -146Z',
+            'M-17 -147C-38 -141 -53 -124 -58 -103C-48 -96 -39 -99 -30 -94C-21 -89 -11 -93 0 -87C11 -93 21 -89 30 -94C39 -99 48 -96 58 -103C53 -124 38 -141 17 -147C8 -139 -8 -139 -17 -147Z',
             main,
             [
               path(
-                'M10 -150C30 -120 26 -100 20 -70H80V-150ZM-80 -150H-40C-54 -120 -54 -100 -56 -70H-80Z',
+                'M16 -150C32 -124 27 -106 21 -80H80V-150ZM-80 -150H-36C-46 -124 -47 -108 -49 -80H-80Z',
                 { fill: main.shade, opacity: 0.75 },
               ),
               stroke(
-                'M-66 -96C-54 -89 -44 -93 -34 -87C-24 -81 -12 -87 0 -79C12 -87 24 -81 34 -87C44 -93 54 -89 66 -96',
+                'M-58 -107C-48 -100 -39 -103 -30 -98C-21 -93 -11 -97 0 -91C11 -97 21 -93 30 -98C39 -103 48 -100 58 -107',
                 gold.base,
                 3.4,
               ),
             ],
           ),
           stroke(
-            'M-34 -138C-44 -120 -46 -106 -45 -92M34 -138C44 -120 46 -106 45 -92',
+            'M-31 -138C-39 -124 -40 -112 -39 -101M31 -138C39 -124 40 -112 39 -101',
             main.ink,
             1.7,
             0.55,
           ),
-          cell('M-20 -148Q0 -136 20 -148L24 -136Q0 -122 -24 -136Z', white, white.base, 1.9),
-          ...chestBow(-128, 0.66),
+          cell('M-17 -149Q0 -139 17 -149L21 -138Q0 -126 -21 -138Z', white, white.base, 1.9),
+          ...chestBow(-127, 0.42),
         ],
       };
   }

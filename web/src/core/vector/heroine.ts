@@ -5,8 +5,8 @@
  * 零件在 heroine/：頭（head）、身體與姿勢（body）、服裝（dress）、武器（weapon）、共用的畫法（kit）。
  */
 import type { CharmId } from './charms';
-import { FLESH, HAND, limbCel, POSES, type Pose, type PoseId, palm, SOLE } from './heroine/body';
-import { DRESSES, type DressId, dressShapes, fabric } from './heroine/dress';
+import { HAND, POSES, type Pose, type PoseId, palm, SOLE } from './heroine/body';
+import { DRESSES, type DressId, dressShapes, fabric, NECKLINE } from './heroine/dress';
 import {
   HAIRS,
   type HairId,
@@ -130,23 +130,31 @@ export function heroine(l: HeroineLook): Shape[] {
   const pose = { ...base, legs: [stretch(base.legs[0]), stretch(base.legs[1])] } as Pose;
   const waistY = NECK + (WAIST - NECK) * b.upper;
   const sole = waistY + ((ANKLE - WAIST) * b.leg + SOLE - ANKLE) * b.lower;
+  /* 上身（和頭）從腰往一邊斜，骨盆往另一邊斜一點，站起來才有重心 */
+  const lean = (items: readonly Shape[], turn: number): Shape =>
+    group([group(items, { y: -waistY })], { x: pose.hip * b.lower, y: waistY, rotate: turn });
   const up = (items: readonly Shape[]): Shape =>
-    group(items, { y: NECK * (1 - b.upper), scale: b.upper });
+    lean([group(items, { y: NECK * (1 - b.upper), scale: b.upper })], pose.lean);
   const low = (items: readonly Shape[]): Shape =>
     group(items, { y: waistY - WAIST * b.lower, scale: b.lower });
   const f = fabric(l.main, l.sub, l.charm);
   const head = headShapes(l, mood);
   const dress = dressShapes(!l.dress || l.dress === 'auto' ? DRESS_OF[l.hair] : l.dress, f, pose, {
-    waist: (28 * b.upper) / b.lower,
+    waist: (25.5 * b.upper) / b.lower,
     long: b.skirt,
     wide: b.wide,
   });
   /* 頭從下巴放大，繞著脖子歪 */
   const tilted = (items: readonly Shape[]): Shape =>
-    group([group(items, { y: 146 + 157 * (HEAD_SCALE - 1) + 11, scale: HEAD_SCALE })], {
-      y: -146,
-      rotate: pose.tilt,
-    });
+    lean(
+      [
+        group([group(items, { y: 146 + 157 * (HEAD_SCALE - 1) + 11, scale: HEAD_SCALE })], {
+          y: -146,
+          rotate: pose.tilt - pose.lean,
+        }),
+      ],
+      pose.lean,
+    );
   const [far, near] = pose.legs;
   const [hx, hy] = pose.hold.pts[2];
   const free = dress.arm(pose.free, 1, pose.free.hand);
@@ -154,23 +162,10 @@ export function heroine(l: HeroineLook): Shape[] {
   const body: Shape[] = [
     low(dress.back),
     tilted([...head.tails, ...head.nape]),
-    low([...dress.leg(far, far.side), ...dress.leg(near, near.side), ...dress.skirt]),
+    low([...dress.leg(far, far.side), ...dress.leg(near, near.side)]),
+    lean([low(dress.skirt)], -pose.lean / 2),
     up([
-      ...limbCel(
-        {
-          pts: [
-            [0, -166],
-            [0, -150],
-            [0, -128],
-          ],
-          turn: 0,
-        },
-        'arm',
-        FLESH,
-        0,
-        1,
-        1.5,
-      ),
+      ...NECKLINE,
       ...dress.torso,
       ...dress.arm(pose.hold, -1, held ? 'grip' : 'open'),
       ...free,

@@ -37,6 +37,10 @@ export interface Pose {
   tilt: number;
   /** 裙子、緞帶往右飄多少 */
   sway: number;
+  /** 上身往右斜幾度（肩膀跟著斜），骨盆斜相反的一半 */
+  lean: number;
+  /** 骨盆往右移多少：重心在站直的那隻腳 */
+  hip: number;
 }
 export const POSES = {
   /** 武器舉起來、兩腳站穩 */
@@ -80,6 +84,8 @@ export const POSES = {
     ],
     tilt: 5,
     sway: 9,
+    lean: 2.5,
+    hip: -2,
   },
   /** 一腳站直、一腳往外放鬆，一手叉腰 */
   stand: {
@@ -122,6 +128,8 @@ export const POSES = {
     ],
     tilt: -3,
     sway: 13,
+    lean: 3.5,
+    hip: -5,
   },
   /** 飄起來、兩腳交叉 */
   float: {
@@ -165,6 +173,8 @@ export const POSES = {
     ],
     tilt: 6,
     sway: 11,
+    lean: -2.5,
+    hip: 3,
   },
 } as const satisfies Record<string, Pose>;
 export type PoseId = keyof typeof POSES;
