@@ -96,15 +96,7 @@ export function ShowPanel() {
                 {bgm.playing ? '停止' : '播給大家聽（會一直重複）'}
               </Button>
               <Field label="音量">
-                <Slider
-                  value={bgm.volume}
-                  min={0}
-                  max={100}
-                  step={5}
-                  unit="%"
-                  onChange={() => {}}
-                  onCommit={(volume) => act({ k: 'meta', id: 'bgm', v: { volume } })}
-                />
+                <Volume key={bgm.volume} value={bgm.volume} />
               </Field>
             </>
           ) : null}
@@ -157,6 +149,22 @@ export function ShowPanel() {
         </ul>
       </Section>
     </Panel>
+  );
+}
+/** 拖的時候先動自己的，放開才送出 */
+function Volume({ value }: { value: number }) {
+  const [v, setV] = useState(value);
+  return (
+    <Slider
+      aria-label="音樂的音量"
+      value={v}
+      min={0}
+      max={100}
+      step={5}
+      unit="%"
+      onChange={setV}
+      onCommit={(volume) => act({ k: 'meta', id: 'bgm', v: { volume } })}
+    />
   );
 }
 function CutinRow({ c }: { c: Cutin }) {

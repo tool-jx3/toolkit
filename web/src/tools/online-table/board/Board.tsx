@@ -186,8 +186,13 @@ export function Board({ children }: { children?: React.ReactNode }) {
     if (items.length) setMenu({ x, y, items });
   };
 
+  /** 選單、對話框畫在頁面最外層，但事件照樣會經過這裡；工具列（data-over）也不算桌面 */
+  const onBoard = (e: { target: EventTarget }) =>
+    (frame.current?.contains(e.target as Node) ?? false) &&
+    !(e.target as Element).closest('[data-over]');
+
   const down = (e: RPointer<HTMLDivElement>) => {
-    if ((e.target as Element).closest('[data-over]')) return;
+    if (!onBoard(e)) return;
     const el = frame.current!;
     const s = local(el, e);
     fingers.current.set(e.pointerId, s);
@@ -430,6 +435,7 @@ export function Board({ children }: { children?: React.ReactNode }) {
   const isPicked = (table: ItemTable, id: string) => picked?.table === table && picked.id === id;
 
   const dbl = (e: React.MouseEvent) => {
+    if (!onBoard(e)) return;
     const it = readKey(document.elementFromPoint(e.clientX, e.clientY));
     if (!it || mode !== 'move') return;
     if (it.table === 'cards') {
@@ -488,7 +494,7 @@ export function Board({ children }: { children?: React.ReactNode }) {
       onDoubleClick={dbl}
       onKeyDown={keys}
       onContextMenu={(e) => {
-        if ((e.target as Element).closest('[data-over]')) return;
+        if (!onBoard(e)) return;
         e.preventDefault();
         if (!turned.current && (e.nativeEvent as PointerEvent).pointerType !== 'touch')
           openMenu(e.clientX, e.clientY, readKey(document.elementFromPoint(e.clientX, e.clientY)));

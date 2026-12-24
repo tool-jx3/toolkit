@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react';
 import { Button, type Shortcut, ToolShell, useConfirm } from '@/ui';
 import { Doorway, goHome, Lobby, readInvite } from './Lobby';
 import { Room } from './Room';
-import { act, knock, undo, useSession } from './session';
+import { act, knock, saveNow, undo, useSession } from './session';
 import { S } from './strings';
 import { fitView, openDialog, remember, setMode, setPrefs, useBoard, usePrefs } from './ui';
 
@@ -108,11 +108,20 @@ function Pages() {
   useEffect(() => {
     if (phase !== 'in' || !host) return;
     const ask = (e: BeforeUnloadEvent) => {
-      if (Object.values(useSession.getState().tables.members).filter((m) => m.online).length > 1)
-        e.preventDefault();
+      saveNow();
+      const { members } = useSession.getState().tables;
+      if (Object.values(members).filter((m) => m.online).length > 1) e.preventDefault();
+    };
+    /* 手機切走 App 時不一定有 beforeunload */
+    const hide = () => {
+      if (document.visibilityState === 'hidden') saveNow();
     };
     window.addEventListener('beforeunload', ask);
-    return () => window.removeEventListener('beforeunload', ask);
+    document.addEventListener('visibilitychange', hide);
+    return () => {
+      window.removeEventListener('beforeunload', ask);
+      document.removeEventListener('visibilitychange', hide);
+    };
   }, [phase, host]);
   useEffect(() => {
     if (phase === 'in' && !host && room) remember(roomId, room);

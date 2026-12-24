@@ -47,6 +47,7 @@
 [Alex](https://x.com/alexpursue/status/2135405099866522061) 與
 [TEXTSCENE](https://textscene.netlify.app/) 與
 [ruffle-rs](https://github.com/ruffle-rs) 與
+[たいたい竹流](https://funi.onlinesession.app/DodontoF2) 與
 [롤20세팅](https://trpgdata.tistory.com/35) 與
 [kozakdenys](https://github.com/kozakdenys) 與
 [sonata9x](https://github.com/sonata9x) 與
@@ -267,6 +268,7 @@
 | `motion-layers` | 動態圖形編排 | [Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（一則介紹 15 個動畫開源庫的貼文；只參考這些庫有哪些功能，程式、圖形與範例都是本站自己做的）；播放 Lottie 檔用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT，從 npm 打包） | —（新收錄，沒有舊版） |
 | `rulebook-page` | 規則書職業頁 | [redscardog／ネクロニカ同人誌的職業頁](https://x.com/red87505775/status/2135656451796603271)（作品圖，沒有授權；只參考排版的樣子，圖、文字與程式都是本站自己做的） | —（新收錄，沒有舊版） |
 | `flash-player` | Flash 播放與轉檔 | [ruffle-rs/ruffle](https://github.com/ruffle-rs/ruffle)（MIT 或 Apache-2.0；原封不動從 npm 打包，只在這個工具裡、打開動畫之後才下載）；示範動畫是本站自己做的，沒有收錄別人的 Flash | —（新收錄，沒有舊版） |
+| `online-table` | 線上跑團桌 | [たいたい竹流／どどんとふ２](https://funi.onlinesession.app/DodontoF2)（沒有寫授權，只對照功能與操作；程式、介面、地圖與文字都是本站自己做的）。連線用 [Trystero](https://github.com/dmotz/trystero)（MIT），擲骰用 [bcdice-js](https://github.com/bcdice/bcdice-js)（BSD-3-Clause） | —（新收錄，沒有舊版） |
 | `roll20-import` | Roll20 角色卡匯入 | [롤20세팅／탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（CC BY-NC，改自 kibkibe/roll20-api-scripts；只參考功能）、[Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT；角色卡的屬性名稱與預設值） | —（新收錄，沒有舊版） |
 | `pdf-reader` | PDF 分欄閱讀器 | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader)（MIT） | —（新收錄，沒有舊版） |
 | `terrain-block` | 立體地形沙盤 | [Piers Cowburn／Topography](https://typo.toys/topography)（未授權；只參考功能，算法、模型、配色與範本都是本站自己做的） | —（新收錄，沒有舊版） |
@@ -856,6 +858,8 @@
 `talk-sprite`（說話立繪，2026-12-24，同一次想到的第二個）：只參考 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 這類軟體「用幾張圖跟著聲音說話」的做法，沒有讀它的程式，也沒有使用它的圖與文字。接 OBS 的部分照 [obs-websocket](https://github.com/obsproject/obs-websocket)（GPL-2.0）公開的通訊協定文件自己寫，沒有使用它的程式。內建人物是本站 Q 版貼圖的零件。
 
 `full-figure`（全身立繪，2026-12-24，同一次想到的第三個）：只參考 [CHARAT](https://charat.me/) 這類網站「選零件組成全身的角色」的做法，沒有讀它的程式，也沒有使用它或其他捏角色網站上任何人的圖與文字。頭的零件和扁平風頭像同一份（`web/src/core/flat`），身體、衣服、手上的東西都是本站自己畫的向量圖。
+
+`online-table`（線上跑團桌，2026-12-24，使用者貼了作者的貼文）：功能與操作對照 [たいたい竹流](https://x.com/torgtaitai) 的 [どどんとふ２](https://funi.onlinesession.app/DodontoF2)。原作的網頁沒有寫授權，所以沒有使用它的程式、圖、範本與文字；連線方式也不一樣（原作有伺服器，本站是瀏覽器直接互連）。內建的地圖是用程式畫的，範例的角色與句子是自己寫的。連線用 [Trystero](https://github.com/dmotz/trystero)（MIT），擲骰用 [bcdice-js](https://github.com/bcdice/bcdice-js)（BSD-3-Clause），立體骰子用 three.js 與 cannon-es（MIT）。
 
 `stream-goods`（直播小物，2026-12-24）由本站原創：使用者希望站內有直播素材網站的功能，對照後補上時間表、資訊面板、提示動畫、訂閱徽章四樣。沒有讀過任何網站的程式，也沒有使用它們的圖與文字；圖案是本站共用的紋章與小圖案。
 

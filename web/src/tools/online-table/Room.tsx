@@ -93,10 +93,10 @@ export function Room({ onLeave }: { onLeave: () => void }) {
   if (!ready) return null;
   return (
     <div
-      className="flex flex-col gap-2 lg:h-[calc(100dvh-5.5rem)] lg:min-h-[560px] lg:flex-row"
+      className="flex h-[calc(100dvh-6.25rem)] min-h-[540px] flex-col gap-2 lg:h-[calc(100dvh-5.5rem)] lg:flex-row"
       data-testid="room"
     >
-      <div className="relative h-[52dvh] min-h-72 shrink-0 overflow-hidden rounded-lg border border-border [container-type:inline-size] lg:h-auto lg:min-w-0 lg:flex-1 lg:shrink">
+      <div className="relative h-[44%] shrink-0 overflow-hidden rounded-lg border border-border [container-type:inline-size] lg:h-auto lg:min-w-0 lg:flex-1 lg:shrink">
         <Board>
           <Overlays />
         </Board>
@@ -106,7 +106,7 @@ export function Room({ onLeave }: { onLeave: () => void }) {
           </Notice>
         ) : null}
       </div>
-      <div className="flex h-[calc(48dvh)] min-h-96 min-w-0 flex-col gap-2 lg:h-auto lg:min-h-0 lg:w-[400px] lg:shrink-0 xl:w-[440px]">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 lg:w-[400px] lg:flex-none lg:shrink-0 xl:w-[440px]">
         <div
           className={cn(
             'flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface',
