@@ -2253,6 +2253,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: github('inkle/ink'),
   },
+  {
+    id: 'iso-pixel',
+    name: '等距像素場景',
+    group: 'G10',
+    status: 'live',
+    inspiration: github('cayden970207/pixel-barista'),
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

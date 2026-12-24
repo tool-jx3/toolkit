@@ -406,4 +406,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '材質 貼圖 紋理 texture material seamless 無縫 底紋 背景 石頭 木頭 金屬 磚牆 地板 法線 normal map 粗糙度 roughness 3D 貼図 テクスチャ シームレス 재질 텍스처',
   'ink-story':
     'ink inky inkle 分支 劇情 腳本 對話 選項 多重結局 互動小說 互動故事 變數 條件 遊戲劇本 視覺小說 avg unity godot json ゲームブック ノベルゲーム 분기 스토리',
+  'iso-pixel':
+    '等距 等角 isometric 像素 點陣 pixel art 場景 背景 小島 小鎮 酒館 瀑布 海 水面 動圖 星露谷 2.5D ドット絵 クォータービュー 마을 도트',
 };

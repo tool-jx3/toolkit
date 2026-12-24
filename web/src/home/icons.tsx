@@ -94,10 +94,10 @@ import {
   Gem,
   Ghost,
   Gift,
+  GitFork,
   Glasses,
   GlassWater,
   Globe,
-  GitFork,
   GraduationCap,
   Grid2x2,
   Grid2x2Check,
@@ -710,6 +710,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'map-grow': Sprout,
   'texture-maker': BrickWall,
   'ink-story': GitFork,
+  'iso-pixel': Blocks,
 };
 
 export function toolIcon(id: string): LucideIcon {
