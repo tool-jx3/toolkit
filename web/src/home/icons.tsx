@@ -97,6 +97,7 @@ import {
   Glasses,
   GlassWater,
   Globe,
+  GitFork,
   GraduationCap,
   Grid2x2,
   Grid2x2Check,
@@ -708,6 +709,7 @@ export const ICONS: Record<string, LucideIcon> = {
   photofit: UserSearch,
   'map-grow': Sprout,
   'texture-maker': BrickWall,
+  'ink-story': GitFork,
 };
 
 export function toolIcon(id: string): LucideIcon {

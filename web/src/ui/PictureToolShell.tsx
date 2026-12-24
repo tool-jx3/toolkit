@@ -111,6 +111,7 @@ export function PictureToolShell<D extends object, C = unknown>({
   files,
   stage,
   pictureFonts,
+  settingsResize,
 }: {
   tool: DocTool<D>;
   /** testId 與元件 id 的開頭：`<id>-canvas`、`<id>-below`、`<id>-play`、`<id>-html` */
@@ -157,6 +158,8 @@ export function PictureToolShell<D extends object, C = unknown>({
   >;
   /** 工具自己有完整的字型選擇時給 false（同 DocToolShell） */
   pictureFonts?: boolean;
+  /** 設定欄可以拖寬（同 DocToolShell；2026-12-24 ink 分支劇情，左邊寫長文） */
+  settingsResize?: DocToolShellProps<D>['settingsResize'];
 }) {
   const look = tool.use((d) => (polish ? (d as Polished).polish : undefined));
   const views = useMemo(
@@ -197,6 +200,7 @@ export function PictureToolShell<D extends object, C = unknown>({
       tool={tool}
       usage={usage}
       pictureFonts={pictureFonts}
+      settingsResize={settingsResize}
       {...files}
       settings={
         <Tabs

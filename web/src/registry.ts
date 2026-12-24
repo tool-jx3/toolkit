@@ -2246,6 +2246,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: github('RodZill4/material-maker'),
   },
+  {
+    id: 'ink-story',
+    name: 'ink 分支劇情',
+    group: 'G6',
+    status: 'live',
+    inspiration: github('inkle/ink'),
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {

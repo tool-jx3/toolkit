@@ -76,6 +76,7 @@ export function mountedHtml<C>({
   mount,
   config,
   libs,
+  scripts = [],
 }: {
   /** 工具名稱（寫在註解與沒有標題時的網頁標題） */
   name: string;
@@ -88,6 +89,8 @@ export function mountedHtml<C>({
   config: C;
   /** 另外要用的自給自足的函式（例如 openSealed），當第三個參數傳進去 */
   libs?: Record<string, (...args: never[]) => unknown>;
+  /** 排在前面、整份照放的程式（別人的執行環境，例：ink-story 的 inkjs）；裡面不可以有 `</script` */
+  scripts?: readonly string[];
 }): InteractiveHtml {
   const id = widgetId(prefix);
   const extra = Object.entries(libs ?? {})
@@ -97,7 +100,7 @@ export function mountedHtml<C>({
 <div id="${id}"></div>
 <style>
 ${styleText(css(`#${id}`))}
-</style>
+</style>${scripts.map((x) => `\n<script>\n${x.replace(/<\/(script)/gi, '<\\/$1')}\n</script>`).join('')}
 <script>
 (function () {
   var root = document.getElementById(${scriptJson(id)});
