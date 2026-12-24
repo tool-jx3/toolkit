@@ -47,12 +47,20 @@ export const both = (items: readonly Shape[]): Shape[] => [
   group(items),
 ];
 
-interface Knot {
+export interface Knot {
   p: Pt;
   /** 往左手邊的法線 */
   n: Pt;
   t: number;
 }
+const knots = (out: readonly Pt[]): Knot[] =>
+  out.map((p, i) => {
+    const a = out[Math.max(0, i - 1)]!;
+    const b = out[Math.min(out.length - 1, i + 1)]!;
+    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+    const l = Math.hypot(dx, dy) || 1;
+    return { p, n: [dy / l, -dx / l], t: i / (out.length - 1) };
+  });
 /** 經過每一點的平滑中線，一段取 per 點 */
 export function spine(pts: readonly Pt[], per = 3): Knot[] {
   const at = (i: number): Pt => pts[Math.min(pts.length - 1, Math.max(0, i))]!;
@@ -71,13 +79,7 @@ export function spine(pts: readonly Pt[], per = 3): Knot[] {
     }
   }
   out.push(at(pts.length - 1));
-  return out.map((p, i) => {
-    const a = out[Math.max(0, i - 1)]!;
-    const b = out[Math.min(out.length - 1, i + 1)]!;
-    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-    const l = Math.hypot(dx, dy) || 1;
-    return { p, n: [dy / l, -dx / l], t: i / (out.length - 1) };
-  });
+  return knots(out);
 }
 const edge = (k: readonly Knot[], w: (t: number) => number): Pt[] =>
   k.map(({ p, n, t }) => [p[0] + n[0] * w(t), p[1] + n[1] * w(t)]);
@@ -88,6 +90,45 @@ export function band(pts: readonly Pt[], w: (t: number) => number, per = 3): str
   const k = spine(pts, per);
   return join(edge(k, w), edge(k, (t) => -w(t)).reverse());
 }
+/** 兩邊的寬度各自給的長條（手腳）：a、b 是離中線的距離，左手邊為正 */
+export const strip = (
+  k: readonly Knot[],
+  a: (t: number) => number,
+  b: (t: number) => number,
+): string => join(edge(k, a), edge(k, b).reverse());
+/** 手腳的外形：彎得很緊時，內側疊進另一段的點拿掉，線才不會打結 */
+export function limbShape(
+  k: readonly Knot[],
+  a: (t: number) => number,
+  b: (t: number) => number,
+): string {
+  const out = (w: (t: number) => number): Pt[] =>
+    edge(k, w).filter((q, i) =>
+      k.every(({ p, t }) => {
+        const mine = k[i]!.t;
+        const across = (mine - 0.5) * (t - 0.5) < 0 && Math.abs(mine - t) > 0.1;
+        const r = Math.min(Math.abs(a(t)), Math.abs(b(t)));
+        return !across || Math.hypot(q[0] - p[0], q[1] - p[1]) > r * 0.98;
+      }),
+    );
+  return join(out(a), out(b).reverse());
+}
+/** 有關節的中線：兩段直的，轉彎的地方只磨圓一點。t＝0.5 是關節 */
+export function jointed([a, b, c]: readonly [Pt, Pt, Pt], per = 16, round = 0.18): Knot[] {
+  const mix2 = (p: Pt, q: Pt, t: number): Pt => [
+    p[0] + (q[0] - p[0]) * t,
+    p[1] + (q[1] - p[1]) * t,
+  ];
+  const at = (t: number): Pt => (t < 0.5 ? mix2(a, b, t * 2) : mix2(b, c, t * 2 - 1));
+  const [from, to] = [at(0.5 - round), at(0.5 + round)];
+  const n = per * 2;
+  const pts = Array.from({ length: n + 1 }, (_, i): Pt => {
+    const u = (i / n - 0.5 + round) / (2 * round);
+    return u <= 0 || u >= 1 ? at(i / n) : mix2(mix2(from, b, u), mix2(b, to, u), u);
+  });
+  return knots(pts);
+}
+
 /** 長條靠一邊的一片（陰影、亮面）：from、to 是 -1～1 */
 export function bandSide(
   pts: readonly Pt[],

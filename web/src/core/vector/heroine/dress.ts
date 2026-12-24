@@ -2,21 +2,22 @@
 import { type CharmId, charm } from '../charms';
 import type { Shape } from '../index';
 import { circle, mix, type Pt, path } from '../kit';
-import { FLESH, handAt, type LimbPose, limbCel, type Pose, part } from './body';
+import { FLESH, handAt, knee, type LimbPose, limbCel, type Pose, part } from './body';
 import {
-  band,
-  bandSide,
   both,
   cel,
   cell,
   GOLD,
   group,
+  jointed,
   lace,
+  limbShape,
   ribbon,
   type Skirt,
   skirt,
   skirtLine,
   streamer,
+  strip,
   stroke,
   type Tone,
   tone,
@@ -137,35 +138,44 @@ const belt = (t: Tone, y = -64, h = 9): Shape[] =>
 
 /* ---------- 腿 ---------- */
 
-/** 鞋子：腳踝在 (0, 0)、鞋底 y＝42；圓頭、有厚底。畫的是右腳（腳尖略往外） */
-function shoe(t: Tone, trim: Tone, strap: boolean): Shape[] {
+/** 鞋子：腳踝在 (0, 0)、鞋底 y＝42；圓頭、有厚底。從前面看，腳尖略往外 */
+function shoe(t: Tone, trim: Tone, strap: boolean, boot = false): Shape[] {
   return [
     ...cel(
-      'M-12.5 0C-6 3 6 3 12.5 0C13 6 17 11 23 17C31 25 30 38 18 38H-7C-16 38 -16 28 -13.5 19C-12 12 -13 5 -12.5 0Z',
+      'M-12 -2C-6 2 6 2 12 -2C12.4 6 13.4 12 16.6 18C21 25 21.6 33 17.6 37.5H-14C-17.4 33 -16.8 25 -14 18C-12.4 12 -12.2 6 -12 -2Z',
       t,
       [
-        path('M-16 -6H-4C-7 12 -6 26 2 42H-20Z', { fill: t.shade, opacity: 0.8 }),
-        path('M11 13C17 15 23 21 24 27C18 27 12 21 11 13Z', { fill: t.light, opacity: 0.85 }),
+        path('M-20 -6H-6C-9 8 -10 24 -5 42H-20Z', { fill: t.shade, opacity: 0.75 }),
+        path('M-20 22C-8 16 10 16 22 23V26C10 20 -8 20 -20 26Z', { fill: t.shade, opacity: 0.45 }),
+        path('M5 23C10 23 15 26 16 31C11 31 6 28 5 23Z', { fill: t.light, opacity: 0.85 }),
       ],
       2,
     ),
     cell(
-      'M-14.5 33C-6 36 16 36 27.5 32C28.5 39 24 42.5 17 42.5H-7C-13 42.5 -15.5 39 -14.5 33Z',
+      'M-16 32.5C-6 36.5 10 36.5 19.8 32.5C20.8 38.5 18.6 42.5 14 42.5H-11C-15.6 42.5 -17 38.5 -16 32.5Z',
       trim,
       trim.base,
       2,
     ),
+    /* 靴子：蓋掉鞋口的線，換成腳踝的皺褶 */
+    ...(boot
+      ? [
+          path('M-10.8 -6H10.8V2H-10.8Z', { fill: t.base }),
+          path('M-10.8 -6H-6L-7.4 2H-10.8Z', { fill: t.shade, opacity: 0.75 }),
+          stroke('M-10 5Q-4 9 2 7M11 2Q7 6 3 6', t.ink, 1.4, 0.6),
+        ]
+      : []),
     ...(strap
       ? [
-          stroke('M-12.5 11C-5 16 8 16 17 10', trim.ink, 6),
-          stroke('M-12.5 11C-5 16 8 16 17 10', trim.base, 3.8),
-          circle(3, 14.4, 3.4, { fill: trim.light, stroke: trim.ink, width: 1.2 }),
+          stroke('M-12.6 8C-5 13 6 13 13.4 8', trim.ink, 6),
+          stroke('M-12.6 8C-5 13 6 13 13.4 8', trim.base, 3.8),
+          circle(0.6, 11.8, 3.2, { fill: trim.light, stroke: trim.ink, width: 1.2 }),
         ]
       : []),
   ];
 }
 const shoeAt = (l: LimbPose, side: 1 | -1, items: Shape[]): Shape =>
-  group(items, { x: l.pts[2][0], y: l.pts[2][1], rotate: l.turn, mirror: side < 0 });
+  group(items, { x: l.pts[2][0], y: l.pts[2][1], rotate: l.turn, scale: 1.1, mirror: side < 0 });
 /** 繞著手腳的一圈（襪口、臂環） */
 const ring = (
   l: LimbPose,
@@ -315,9 +325,9 @@ function bigBow(t: Tone, sway: number, scale = 1.4): Shape[] {
 }
 
 /** 領子只到胸口：胸口以下的手臂都在領子前面 */
-const BELOW_COLLAR = 'M-120 -103H140V0H-120Z';
+const BELOW_COLLAR = 'M-120 -99H140V0H-120Z';
 /** 披肩蓋住上臂，前臂從披肩下面伸出來 */
-const BELOW_CAPE = 'M-60 -112H30L48 -88L90 -90V0H-60Z';
+const BELOW_CAPE = 'M-60 -98H20L34 -84H90V0H-60Z';
 
 /** 裙子要接上多寬的腰、裙長與裙寬是原本的幾倍 */
 export interface SkirtFit {
@@ -333,7 +343,7 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
     const [x, y, half, drop] = k.hem;
     return layer({ ...k, hem: [x, -64 + (y + 64) * fit.long, half * fit.wide, drop] }, ...rest);
   };
-  const skinLeg = (l: LimbPose): Shape[] => limbCel(l, 'leg', FLESH);
+  const skinLeg = (l: LimbPose): Shape[] => [...limbCel(l, 'leg', FLESH), knee(l)];
   const skinArm = (l: LimbPose): Shape[] => limbCel(l, 'arm', FLESH);
   /* 手套的手比皮膚後畫 */
   const glove = (
@@ -480,7 +490,7 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
           ...limbCel(l, 'leg', main, 0.44, 1, 2.2),
           ring(l, 'leg', 0.47, cuff(white, gold, 14, 4)),
           ring(l, 'leg', 0.55, () => badge(f, 0, 0, 13)),
-          shoeAt(l, side, shoe(main, gold, true)),
+          shoeAt(l, side, shoe(main, gold, true, true)),
         ],
         skirt: [
           ...tier({ waist, hem: [s * 0.6, 20, 74, 13], folds: 9, wave: 5, puff: 0.5 }, white, {
@@ -599,12 +609,12 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
             'M4 -8C14 -26 32 -32 46 -30C42 -24 36 -20 30 -18C36 -17 40 -18 43 -20C38 -10 28 -6 20 -6C24 -4 28 -4 32 -5C26 2 14 4 4 2Z';
           return [
             ...skinLeg(l),
-            ...(side > 0 ? [ring(l, 'leg', 0.27, frillRing(white, main, 1))] : []),
+            ...(side > 0 ? [ring(l, 'leg', 0.36, frillRing(white, main, 1))] : []),
             ...limbCel(l, 'leg', white, 0.7, 1, 1.4),
             ...limbCel(l, 'leg', main, 0.8, 1, 2.4),
             ring(l, 'leg', 0.8, cuff(main, gold, 9, 4)),
             shoeAt(l, side, [
-              ...shoe(main, white, false),
+              ...shoe(main, white, false, true),
               group(
                 cel(
                   wing,
@@ -678,7 +688,7 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
             ...limbCel(l, 'leg', deep),
             ...limbCel(l, 'leg', main, 0.68, 1, 2),
             ring(l, 'leg', 0.68, frillRing(white, main, 3)),
-            shoeAt(l, side, [...shoe(main, gold, false), stroke(lace2, gold.base, 1.8)]),
+            shoeAt(l, side, [...shoe(main, gold, false, true), stroke(lace2, gold.base, 1.8)]),
           ];
         },
         skirt: [
@@ -717,14 +727,14 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
           ),
         ],
         arm: (l, side, hand) => {
-          const bell = widths([10, 10.5, 9.5, 10.5, 16, 26]);
+          const bell = widths([11, 11.5, 11, 12, 16, 24]);
           const p = l.pts;
           const end: Pt = [
             p[2][0] + (p[1][0] - p[2][0]) * 0.08,
             p[2][1] + (p[1][1] - p[2][1]) * 0.08,
           ];
-          const pts = [p[0], p[1], end];
-          const d = band(pts, bell);
+          const line = jointed([p[0], p[1], end], 10, 0.2);
+          const d = limbShape(line, bell, (t) => -bell(t));
           const [ax, ay] = [end[0] - p[1][0], end[1] - p[1][1]];
           const turn = (Math.atan2(ay, ax) * 180) / Math.PI - 90;
           return [
@@ -755,7 +765,14 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
               { x: end[0], y: end[1], rotate: turn },
             ),
             ...cel(d, main, [
-              path(bandSide(pts, bell, -0.1, -1.1), { fill: main.shade, opacity: 0.8 }),
+              path(
+                strip(
+                  line,
+                  (t) => -bell(t) * 0.35,
+                  (t) => -bell(t) * 1.1,
+                ),
+                { fill: main.shade, opacity: 0.8 },
+              ),
             ]),
             shoulderAt(l, puff(main, gold, 0.78), side),
           ];
@@ -817,7 +834,7 @@ export function dressShapes(id: DressId, f: Fabric, pose: Pose, fit: SkirtFit): 
           ...limbCel(l, 'leg', white, 0, 1, 0.6),
           ...limbCel(l, 'leg', deep, 0.72, 1, 2),
           ring(l, 'leg', 0.72, cuff(sub, gold, 9, 4)),
-          shoeAt(l, side, shoe(deep, gold, true)),
+          shoeAt(l, side, shoe(deep, gold, true, true)),
         ],
         skirt: [
           ...tier({ waist, hem: [s, 62, 100, 18], folds: 8, wave: 7, puff: 0.3 }, main, {

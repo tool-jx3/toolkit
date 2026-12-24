@@ -111,7 +111,7 @@ export interface Build {
   /** 全身放大幾倍（腳底 y＝300 不變） */
   scale: number;
 }
-const BUILD: Build = { upper: 1.32, lower: 1.2, leg: 0.897, skirt: 0.8, wide: 1, scale: 1 };
+const BUILD: Build = { upper: 1.42, lower: 1.3, leg: 1.06, skirt: 0.9, wide: 0.95, scale: 1 };
 
 const NECK = -146;
 const WAIST = -64;
@@ -174,7 +174,7 @@ export function heroine(l: HeroineLook, b: Build = BUILD): Shape[] {
       ...free,
       ...dress.collar,
       /* 手放在胸前：胸口的蝴蝶結不可以蓋住手 */
-      ...(pose.free.hand === 'chest' ? [group(free, { clip: dress.over })] : []),
+      ...(pose.chest ? [group(free, { clip: dress.over })] : []),
     ]),
     tilted([...head.face, ...head.bangs, ...head.ties, ...head.pin]),
     up([
