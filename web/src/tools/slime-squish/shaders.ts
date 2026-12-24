@@ -155,7 +155,9 @@ void main() {
   float ti = min(t, zi - zf);
   float dense = mix(8., .34, pow(k, .55));
   vec3 T = exp(-dense * ti * (1.3 - base)) * smoothstep(0., .06, k);
-  float C = 1. - exp(-dense * ti * .62) * smoothstep(0., .06, k);
+  /* 泡泡是空的：後面還是整塊身體，不可以變成一個洞 */
+  float tc = mix(t, ti, I.a);
+  float C = 1. - exp(-dense * tc * .62) * smoothstep(0., .06, k);
   C = max(C, rim * .5);
 
   vec3 L = uKeyDir;
@@ -173,7 +175,8 @@ void main() {
     S += uGlowColor * uGlowK * (.5 * exp(-far * 1.5) + .1) * mix(vec3(1), base, .5) * 2.2;
   }
   vec3 col = lin3(I.rgb / max(I.a, .001)) * I.a * T + S * C;
-  float a = 1. - (1. - I.a) * dot(T, vec3(.333)) * (1. - .35 * C);
+  vec3 see = exp(-dense * tc * (1.3 - base)) * smoothstep(0., .06, k);
+  float a = 1. - (1. - I.a) * dot(see, vec3(.333)) * (1. - .35 * C);
 
   col += base * uGlow * (.4 + .9 * nv);
   a = max(a, uGlow * .8);

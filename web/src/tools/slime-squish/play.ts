@@ -464,19 +464,19 @@ export function playKit(): PlayKit {
       const l = look as SlimeLook;
       const b = toy.body;
       const all = round((l.bubbles / 100) * 46);
-      /* 同一條路上排好幾顆，走完一段剛好接到下一顆的位置，循環才接得起來 */
-      const row = max(1, round(8 / seconds));
+      /* 每一顆在自己的那一小段往上飄，頭尾縮小不見：短的循環也接得起來，又不會排成一直線 */
+      const part = min(1, max(0.2, seconds / 8));
       for (let i = 0; i < all; i++) {
-        const lane = floor(i / row);
         const h = (k: number) => {
-          const v = sin((lane + 1) * 127.1 + k * 311.7) * 43758.5453;
+          const v = sin((i + 1) * 127.1 + k * 311.7) * 43758.5453;
           return v - floor(v);
         };
-        const up = (h(2) + ((i % row) + phase) / row) % 1;
+        const q = (phase + h(6)) % 1;
+        const up = h(2) * (1 - part) + q * part;
         const a = h(3) * 2 * PI;
         const r = Math.sqrt(h(4)) * 0.82;
         const p: V3 = [cos(a) * r * b.hi[0], (0.06 + up * 0.9) * b.hi[1], sin(a) * r * b.hi[2]];
-        const big = (0.035 + 0.075 * h(5) * h(5)) * min(1, up * 8, (1 - up) * 8);
+        const big = (0.035 + 0.075 * h(5) * h(5)) * min(1, q * 6, (1 - q) * 6);
         if (b.sdf(...p) > -big * 1.3) continue;
         list.push(...toy.jelly.where(p), big);
       }
