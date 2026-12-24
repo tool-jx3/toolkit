@@ -12,7 +12,18 @@ export interface Bounds {
 }
 type Put = (x: number, y: number) => void;
 const TOKEN = /([a-zA-Z])|(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/gi;
-const COUNT: Record<string, number> = { M: 2, L: 2, H: 1, V: 1, Q: 4, T: 2, C: 6, S: 4, A: 7, Z: 0 };
+const COUNT: Record<string, number> = {
+  M: 2,
+  L: 2,
+  H: 1,
+  V: 1,
+  Q: 4,
+  T: 2,
+  C: 6,
+  S: 4,
+  A: 7,
+  Z: 0,
+};
 
 function walk(d: string, put: Put): void {
   let x = 0;
@@ -22,7 +33,7 @@ function walk(d: string, put: Put): void {
   /* 上一段的控制點（T、S 用） */
   let cx = 0;
   let cy = 0;
-  const tokens = [...d.matchAll(TOKEN)].map((m) => m[1] ?? Number(m[2]));
+  const tokens: (string | number)[] = [...d.matchAll(TOKEN)].map((m) => m[1] ?? Number(m[2]));
   let i = 0;
   let cmd = 'M';
   const curve = (p: readonly number[]) => {
@@ -54,8 +65,8 @@ function walk(d: string, put: Put): void {
       if (typeof tokens[i] === 'number') return;
       continue;
     }
-    const a = tokens.slice(i, i + n) as number[];
-    if (a.length < n || a.some((v) => typeof v !== 'number')) return;
+    const a = tokens.slice(i, i + n).map(Number);
+    if (a.length < n || a.some((v) => Number.isNaN(v))) return;
     i += n;
     const rel = cmd !== up;
     const ox = rel ? x : 0;

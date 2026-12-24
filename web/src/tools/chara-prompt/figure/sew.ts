@@ -16,11 +16,11 @@ import {
   half,
   INK,
   joint,
+  LINE,
+  type Limb,
   legOf,
   legT,
   light,
-  type Limb,
-  LINE,
   oval,
   type Pen,
   pair,
@@ -88,9 +88,7 @@ const NECKS: Partial<Record<Neck, NeckShape>> = {
 };
 export const neckOf = (k: Pen, n: Neck): NeckShape => {
   const v = NECKS[n] ?? { x: 5, dip: 12 };
-  return k.rear
-    ? { x: k.f.neck + v.x, dip: n === 'wide' ? 10 : 5 }
-    : { ...v, x: k.f.neck + v.x };
+  return k.rear ? { x: k.f.neck + v.x, dip: n === 'wide' ? 10 : 5 } : { ...v, x: k.f.neck + v.x };
 };
 const low = (n: Neck) => n === 'strap' || n === 'strapless' || n === 'off';
 
@@ -112,7 +110,10 @@ export function collar(k: Pen, n: Neck, c = k.c, c2 = k.c2): Shape[] {
           ),
         ]
       : [
-          cloth(`M${p2(-w - 2, top)}Q0 ${top + 9} ${p2(w + 2, top)}L${p2(w, 182)}Q0 194 ${p2(-w, 182)}Z`, dark(fill, 0.14)),
+          cloth(
+            `M${p2(-w - 2, top)}Q0 ${top + 9} ${p2(w + 2, top)}L${p2(w, 182)}Q0 194 ${p2(-w, 182)}Z`,
+            dark(fill, 0.14),
+          ),
           ...pair([
             cloth(
               `M${p2(w + 3, top - 1)}L${p2(w + 13, 181)}L${p2(wide, 176 + deep)}L${p2(1, 187)}Q${p2(w * 0.7, 180)} ${p2(w + 3, top - 1)}Z`,
@@ -142,7 +143,9 @@ export function collar(k: Pen, n: Neck, c = k.c, c2 = k.c2): Shape[] {
         ? [tube(158, c)]
         : [
             tube(156, c),
-            ...pair([cloth(`M${p2(3, 164)}L${p2(w + 2, 158)}L${p2(w * 0.75, 178)}Z`, light(c, 0.2))]),
+            ...pair([
+              cloth(`M${p2(3, 164)}L${p2(w + 2, 158)}L${p2(w * 0.75, 178)}Z`, light(c, 0.2)),
+            ]),
           ];
     case 'camp':
       return rear
@@ -210,7 +213,10 @@ export function collar(k: Pen, n: Neck, c = k.c, c2 = k.c2): Shape[] {
       return rear
         ? [tube(156, c2)]
         : [
-            cloth('M0 184L-20 206L-13 212L-26 236L-14 240L-22 268L0 258L22 268L14 240L26 236L13 212L20 206Z', c2),
+            cloth(
+              'M0 184L-20 206L-13 212L-26 236L-14 240L-22 268L0 258L22 268L14 240L26 236L13 212L20 206Z',
+              c2,
+            ),
             fold('M0 190V254M-8 212L-13 238M8 212L13 238', c2, 0.5),
             tube(156, c2),
           ];
@@ -226,14 +232,25 @@ export function collar(k: Pen, n: Neck, c = k.c, c2 = k.c2): Shape[] {
             cloth(oval(0, 189, 7, 8), dark(c2, 0.1)),
           ];
     case 'roman':
-      return [tube(156, c, 180), ...(rear ? [] : [cloth('M-11 162Q0 166 11 162L11 181Q0 185 -11 181Z', '#ffffff')])];
+      return [
+        tube(156, c, 180),
+        ...(rear ? [] : [cloth('M-11 162Q0 166 11 162L11 181Q0 185 -11 181Z', '#ffffff')]),
+      ];
     case 'cross': {
       if (rear)
-        return [cloth(`M${p2(-w - 8, 172)}Q0 158 ${p2(w + 8, 172)}L${p2(w + 12, 184)}Q0 178 ${p2(-w - 12, 184)}Z`, c2)];
+        return [
+          cloth(
+            `M${p2(-w - 8, 172)}Q0 158 ${p2(w + 8, 172)}L${p2(w + 12, 184)}Q0 178 ${p2(-w - 12, 184)}Z`,
+            c2,
+          ),
+        ];
       /* 左襟（自己的左邊）在上 */
       return [
         cloth(`M${p2(-w - 5, 168)}L${p2(-w - 15, 178)}L${p2(8, 252)}L${p2(14, 236)}Z`, c2),
-        cloth(`M${p2(w + 5, 168)}L${p2(w + 15, 178)}L${p2(-half(f, 330) * 0.7, 330)}L${p2(-half(f, 316) * 0.78, 312)}Z`, c2),
+        cloth(
+          `M${p2(w + 5, 168)}L${p2(w + 15, 178)}L${p2(-half(f, 330) * 0.7, 330)}L${p2(-half(f, 316) * 0.78, 312)}Z`,
+          c2,
+        ),
       ];
     }
     case 'hood':
@@ -289,13 +306,18 @@ export function sleeves(k: Pen, s: Sleeve): Shape[] {
     return pair([
       ...fabric(pen, d),
       fold(`M${p2(x1 + 3, y1 + 10)}Q${p2(x1 - 6, y1 + deep * 0.6)} ${p2(x1 - 14, y1 + deep)}`, c),
-      seam(`M${p2(x1 + 20, y1)}Q${p2(x1 + 24, y1 + deep * 0.5)} ${p2(x1 + 15, y1 + deep - 2)}`, k.c2, 5),
+      seam(
+        `M${p2(x1 + 20, y1)}Q${p2(x1 + 24, y1 + deep * 0.5)} ${p2(x1 + 15, y1 + deep - 2)}`,
+        k.c2,
+        5,
+      ),
     ]);
   }
   const w = (t: number): number => {
     const u = t / s.to;
     const base = a.skin(t);
-    if (s.kind === 'puff') return base + 3 + ease * Math.sin(Math.min(1, u * 0.86 + 0.1) * Math.PI) ** 0.7;
+    if (s.kind === 'puff')
+      return base + 3 + ease * Math.sin(Math.min(1, u * 0.86 + 0.1) * Math.PI) ** 0.7;
     if (s.kind === 'bishop') return base + 5 + ease * Math.sin(u ** 1.6 * Math.PI * 0.92) ** 1.1;
     if (s.kind === 'bell') return base + ease + end * u ** 3.2;
     /* 肩頭不要鼓起來，往下才放寬 */
@@ -309,7 +331,12 @@ export function sleeves(k: Pen, s: Sleeve): Shape[] {
   if (s.to > 0.62 && s.kind !== 'puff') {
     const [ex, ey] = a.at(0.52);
     const h = w(0.52);
-    out.push(fold(`M${p2(ex - h * 0.9, ey - 6)}Q${p2(ex, ey + 3)} ${p2(ex + h * 0.3, ey - 3)}M${p2(ex - h * 0.85, ey + 8)}Q${p2(ex - 2, ey + 13)} ${p2(ex + 2, ey + 9)}`, c));
+    out.push(
+      fold(
+        `M${p2(ex - h * 0.9, ey - 6)}Q${p2(ex, ey + 3)} ${p2(ex + h * 0.3, ey - 3)}M${p2(ex - h * 0.85, ey + 8)}Q${p2(ex - 2, ey + 13)} ${p2(ex + 2, ey + 9)}`,
+        c,
+      ),
+    );
   } else if (s.to > 0.2 && s.kind !== 'puff')
     out.push(fold(`M${p2(mx - r * 0.85, my)}Q${p2(mx - r * 0.2, my + 6)} ${p2(mx, my + 2)}`, c));
   if (s.kind === 'puff' || s.kind === 'bishop') {
@@ -333,7 +360,13 @@ export function sleeves(k: Pen, s: Sleeve): Shape[] {
     case 'button': {
       out.push(cloth(band(a, s.to - 0.045, cw + 1.5, 25), c));
       const [x, y] = a.at(s.to - 0.045);
-      out.push(circle(x + cw * 0.5, y, 2.4, { fill: k.c2 === c ? light(c, 0.6) : k.c2, stroke: INK, width: 1 }));
+      out.push(
+        circle(x + cw * 0.5, y, 2.4, {
+          fill: k.c2 === c ? light(c, 0.6) : k.c2,
+          stroke: INK,
+          width: 1,
+        }),
+      );
       break;
     }
     case 'rib': {
@@ -356,7 +389,10 @@ export function sleeves(k: Pen, s: Sleeve): Shape[] {
       break;
     }
     case 'roll':
-      out.push(cloth(band(a, at, cw + 3.5, 19), light(c, 0.12)), fold(band(a, at, cw + 1, 3), c, 0.3, 1.4));
+      out.push(
+        cloth(band(a, at, cw + 3.5, 19), light(c, 0.12)),
+        fold(band(a, at, cw + 1, 3), c, 0.3, 1.4),
+      );
       break;
     case 'fur':
       out.push(...fur(a.at(s.to - 0.03), cw + 6, 13, k.c2));
@@ -432,7 +468,10 @@ function lowTop(k: Pen, s: Side, n: Neck): Shape[] {
   const strap = f.chest * 0.56;
   return [
     ...(n === 'strap'
-      ? pair([seam(`M${p2(strap, y0 + 1)}L${p2(f.neck + 15, slope(f, f.neck + 15) - 1)}`, INK, 6.5), seam(`M${p2(strap, y0 + 2)}L${p2(f.neck + 15, slope(f, f.neck + 15))}`, k.c, 3)])
+      ? pair([
+          seam(`M${p2(strap, y0 + 1)}L${p2(f.neck + 15, slope(f, f.neck + 15) - 1)}`, INK, 6.5),
+          seam(`M${p2(strap, y0 + 2)}L${p2(f.neck + 15, slope(f, f.neck + 15))}`, k.c, 3),
+        ])
       : []),
     ...fabric(k, d),
   ];
@@ -444,7 +483,10 @@ function offBand(k: Pen): Shape[] {
   const n = 9;
   for (let i = 0; i < n; i++)
     d += `q${num(-x / n)} ${num(15 - Math.abs(i - 4))} ${num((-2 * x) / n)} ${num((i < 4 ? 1 : i > 4 ? -1 : 0) * 4.5)}`;
-  return [cloth(`${d}Z`, k.c2), fold('M-50 232l-4 24M-24 238l-2 22M0 240v22M24 238l2 22M50 232l4 24', k.c2)];
+  return [
+    cloth(`${d}Z`, k.c2),
+    fold('M-50 232l-4 24M-24 238l-2 22M0 240v22M24 238l2 22M50 232l4 24', k.c2),
+  ];
 }
 export const button = (x: number, y: number, c: string, r = 2.8): Shape =>
   circle(x, y, r, { fill: c, stroke: INK, width: 1.1 });
@@ -457,7 +499,8 @@ export function closing(k: Pen, kind: Close, y0: number, y1: number): Shape[] {
   const out: Shape[] = [];
   const n = Math.max(2, Math.round((y1 - y0) / 34));
   const each = (draw: (y: number) => Shape[]) => {
-    for (let i = 0; i < n; i++) out.push(...draw(y0 + 12 + ((y1 - y0 - 20) * i) / Math.max(1, n - 1)));
+    for (let i = 0; i < n; i++)
+      out.push(...draw(y0 + 12 + ((y1 - y0 - 20) * i) / Math.max(1, n - 1)));
   };
   switch (kind) {
     case 'button':
@@ -477,16 +520,15 @@ export function closing(k: Pen, kind: Close, y0: number, y1: number): Shape[] {
       break;
     case 'frog':
       out.push(fold(`M0 ${y0}V${y1}`, c, 0.7));
-      each((y) => [seam(`M-15 ${num(y)}H15`, c2, 3.4), circle(0, y, 3.4, { fill: c2, stroke: INK, width: 1 })]);
+      each((y) => [
+        seam(`M-15 ${num(y)}H15`, c2, 3.4),
+        circle(0, y, 3.4, { fill: c2, stroke: INK, width: 1 }),
+      ]);
       break;
     case 'slant':
       /* 斜襟：從領口斜到右腋下再往下 */
       out.push(
-        seam(
-          `M0 187Q18 218 ${num(k.f.chest * 0.92)} 236V${num(Math.min(y1, 330))}`,
-          c2,
-          3.4,
-        ),
+        seam(`M0 187Q18 218 ${num(k.f.chest * 0.92)} 236V${num(Math.min(y1, 330))}`, c2, 3.4),
         ...[
           [6, 200],
           [k.f.chest * 0.5, 226],
@@ -529,7 +571,10 @@ export function drawTop(k: Pen, t: TopSpec): { arms: Shape[]; items: Shape[] } {
   );
   if (t.hemline === 'rib')
     items.push(
-      cloth(`M${p2(-b - 1, t.hem - 13)}Q0 ${t.hem} ${p2(b + 1, t.hem - 13)}L${p2(b - 2, t.hem + 5)}Q0 ${t.hem + 18} ${p2(-b + 2, t.hem + 5)}Z`, t.sleeve.contrast ? k.c : k.c2),
+      cloth(
+        `M${p2(-b - 1, t.hem - 13)}Q0 ${t.hem} ${p2(b + 1, t.hem - 13)}L${p2(b - 2, t.hem + 5)}Q0 ${t.hem + 18} ${p2(-b + 2, t.hem + 5)}Z`,
+        t.sleeve.contrast ? k.c : k.c2,
+      ),
     );
   else if (t.hemline === 'frill') {
     const n = 8;
@@ -539,9 +584,12 @@ export function drawTop(k: Pen, t: TopSpec): { arms: Shape[]; items: Shape[] } {
   } else if (!t.tuck) {
     const y = t.hem - 7;
     const x = bodyAt(f, y, s);
-    items.push(fold(`M${p2(-x, y)}Q0 ${y + (t.hemline === 'curve' ? 38 : 14)} ${p2(x, y)}`, k.c, 0.45, 1.6));
+    items.push(
+      fold(`M${p2(-x, y)}Q0 ${y + (t.hemline === 'curve' ? 38 : 14)} ${p2(x, y)}`, k.c, 0.45, 1.6),
+    );
   }
-  if (t.close) items.push(...closing(k, t.close, rear ? 180 : slope(f, neck.x) + neck.dip, t.hem + 4));
+  if (t.close)
+    items.push(...closing(k, t.close, rear ? 180 : slope(f, neck.x) + neck.dip, t.hem + 4));
   items.push(...(t.extra?.(k, s) ?? []));
   items.push(...collar(k, t.neck, t.collar === 'sub' ? k.c2 : k.c));
   if (t.neck === 'off') items.push(...offBand(k));
@@ -551,7 +599,17 @@ export function drawTop(k: Pen, t: TopSpec): { arms: Shape[]; items: Shape[] } {
 /* ---------- 裙子 ---------- */
 
 export interface SkirtSpec {
-  kind: 'pleat' | 'flare' | 'pencil' | 'tier' | 'gather' | 'tulle' | 'wrap' | 'box' | 'mamian' | 'petal';
+  kind:
+    | 'pleat'
+    | 'flare'
+    | 'pencil'
+    | 'tier'
+    | 'gather'
+    | 'tulle'
+    | 'wrap'
+    | 'box'
+    | 'mamian'
+    | 'petal';
   /** 下襬的高度、下襬的半寬（1＝和臀同寬） */
   to: number;
   wide: number;
@@ -569,7 +627,9 @@ export const skirtX = (k: Pen, s: SkirtSpec): ((y: number) => number) => {
   return (y) => {
     const t = Math.max(0, Math.min(1, (y - y0) / (s.to - y0)));
     const flare =
-      s.kind === 'pencil' ? a + (w - a) * t : a + (w - a) * (t ** 0.82 * 0.55 + Math.sin((t * Math.PI) / 2) * 0.45);
+      s.kind === 'pencil'
+        ? a + (w - a) * t
+        : a + (w - a) * (t ** 0.82 * 0.55 + Math.sin((t * Math.PI) / 2) * 0.45);
     return Math.max(flare, half(f, Math.min(y, Y.crotch)) + (s.kind === 'pencil' ? 4 : 6));
   };
 };
@@ -592,7 +652,8 @@ export function drawSkirt(k: Pen, s: SkirtSpec): Shape[] {
     const left = r.map(([a, y]) => [-a, y] as Pt).reverse();
     return `M${p2(-r[0]![0], top)}Q0 ${top + 9} ${p2(r[0]![0], top)}L${poly(r.slice(1))}${hem(r.at(-1)![0])}L${poly(left.slice(1))}Z`;
   };
-  const arc = (w: number): string => `Q${p2(0, s.to + Math.min(30, w * 0.17) * 2 - (s.kind === 'pencil' ? 14 : 0))} ${p2(-w, s.to)}`;
+  const arc = (w: number): string =>
+    `Q${p2(0, s.to + Math.min(30, w * 0.17) * 2 - (s.kind === 'pencil' ? 14 : 0))} ${p2(-w, s.to)}`;
   const sag = (u: number, w: number) => (1 - u * u) * Math.min(30, w * 0.17);
   const wave = (n: number, deep: number) => (w: number) => {
     let d = '';
@@ -651,14 +712,22 @@ export function drawSkirt(k: Pen, s: SkirtSpec): Shape[] {
         out.push(
           k.rear
             ? fold(`M0 ${s.to - 70}V${s.to + 6}`, c, 0.9)
-            : cloth(`M${p2(w1 * 0.42, s.to + 9)}L${p2(w1 * 0.55, s.to - 110)}L${p2(w1 * 0.68, s.to + 7)}Z`, dark(c, 0.5)),
+            : cloth(
+                `M${p2(w1 * 0.42, s.to + 9)}L${p2(w1 * 0.55, s.to - 110)}L${p2(w1 * 0.68, s.to + 7)}Z`,
+                dark(c, 0.5),
+              ),
         );
       break;
     case 'wrap':
       out.push(...fabric(k, shape(y0, s.to, wave(5, 5))));
       if (!k.rear)
         out.push(
-          fold(`M${p2(-x(y0) * 0.6, y0 + 6)}Q${p2(-w1 * 0.1, (y0 + s.to) / 2)} ${p2(w1 * 0.25, s.to + 14)}`, c, 0.9, 2.6),
+          fold(
+            `M${p2(-x(y0) * 0.6, y0 + 6)}Q${p2(-w1 * 0.1, (y0 + s.to) / 2)} ${p2(w1 * 0.25, s.to + 14)}`,
+            c,
+            0.9,
+            2.6,
+          ),
           drape([-0.6, -0.2, 0.62]),
         );
       else out.push(drape([-0.5, 0, 0.5]));
@@ -676,7 +745,8 @@ export function drawSkirt(k: Pen, s: SkirtSpec): Shape[] {
         const d = `M${p2(-r[0]![0], y0)}H${num(r[0]![0])}L${poly(r.slice(1))}${hem}L${poly(left.slice(1))}Z`;
         out.push(...(i % 2 ? fabric(k, d) : [cloth(d, c2)]));
         let g = '';
-        for (let j = 1; j < m; j++) g += `M${num(-w + (2 * w * j) / m)} ${num(to - 1)}l${num(((m / 2 - j) / m) * 8)} -22`;
+        for (let j = 1; j < m; j++)
+          g += `M${num(-w + (2 * w * j) / m)} ${num(to - 1)}l${num(((m / 2 - j) / m) * 8)} -22`;
         out.push(fold(g, c, 0.34));
       }
       break;
@@ -691,7 +761,11 @@ export function drawSkirt(k: Pen, s: SkirtSpec): Shape[] {
           opacity: o,
           items: [cloth(shape(y0, s.to + grow * 0.3, wave(12, 7), grow), light(c, grow / 40))],
         });
-      out.push({ type: 'group', opacity: 0.85, items: [cloth(shape(y0, s.to - 20, wave(9, 6), -6), c)] });
+      out.push({
+        type: 'group',
+        opacity: 0.85,
+        items: [cloth(shape(y0, s.to - 20, wave(9, 6), -6), c)],
+      });
       out.push(drape([-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75], 0.02, 0.3));
       break;
     }
@@ -703,8 +777,16 @@ export function drawSkirt(k: Pen, s: SkirtSpec): Shape[] {
       const us = [0.5, 0.6, 0.7, 0.8, 0.9];
       out.push(drape([...us, ...us.map((u) => -u)], 0.04, 0.55), cloth(panelD, c));
       out.push(
-        seam(`M${p2(-m * w1 * 0.97, y1 - 44)}Q0 ${num(s.to - 32)} ${p2(m * w1 * 0.97, y1 - 44)}`, c2, 5),
-        seam(`M${p2(-m * w1, y1 - 12)}Q0 ${num(s.to + sag(0, w1) - 6)} ${p2(m * w1, y1 - 12)}`, c2, 13),
+        seam(
+          `M${p2(-m * w1 * 0.97, y1 - 44)}Q0 ${num(s.to - 32)} ${p2(m * w1 * 0.97, y1 - 44)}`,
+          c2,
+          5,
+        ),
+        seam(
+          `M${p2(-m * w1, y1 - 12)}Q0 ${num(s.to + sag(0, w1) - 6)} ${p2(m * w1, y1 - 12)}`,
+          c2,
+          13,
+        ),
       );
       break;
     }
@@ -712,7 +794,10 @@ export function drawSkirt(k: Pen, s: SkirtSpec): Shape[] {
       const leaf = (u: number, fill: string, to: number) => {
         const a = x(y0) * u * 0.7;
         const b = w1 * u;
-        return cloth(`M${p2(a - 24, y0)}L${p2(a + 24, y0)}C${p2(b + 48, y0 + 60)} ${p2(b + 44, to - 40)} ${p2(b, to)}C${p2(b - 44, to - 40)} ${p2(b - 48, y0 + 60)} ${p2(a - 24, y0)}Z`, fill);
+        return cloth(
+          `M${p2(a - 24, y0)}L${p2(a + 24, y0)}C${p2(b + 48, y0 + 60)} ${p2(b + 44, to - 40)} ${p2(b, to)}C${p2(b - 44, to - 40)} ${p2(b - 48, y0 + 60)} ${p2(a - 24, y0)}Z`,
+          fill,
+        );
       };
       for (const u of [-0.78, 0.78]) out.push(leaf(u, c2, s.to - 6));
       for (const u of [-0.4, 0.4]) out.push(leaf(u, c, s.to + 4));
@@ -723,7 +808,10 @@ export function drawSkirt(k: Pen, s: SkirtSpec): Shape[] {
     const h = s.band ?? 13;
     const w = x(y0);
     out.push(
-      cloth(`M${p2(-w, y0 - 3)}Q0 ${y0 + 5} ${p2(w, y0 - 3)}L${p2(w + 1.5, y0 + h - 3)}Q0 ${y0 + h + 6} ${p2(-w - 1.5, y0 + h - 3)}Z`, s.kind === 'mamian' ? '#f3efe4' : c),
+      cloth(
+        `M${p2(-w, y0 - 3)}Q0 ${y0 + 5} ${p2(w, y0 - 3)}L${p2(w + 1.5, y0 + h - 3)}Q0 ${y0 + h + 6} ${p2(-w - 1.5, y0 + h - 3)}Z`,
+        s.kind === 'mamian' ? '#f3efe4' : c,
+      ),
     );
   }
   out.push(...(s.extra?.(k, x) ?? []));
@@ -737,7 +825,16 @@ export interface PantsSpec {
   to: number;
   /** 大腿、膝蓋、褲腳的鬆份 */
   ease: readonly [number, number, number];
-  detail?: 'crease' | 'jeans' | 'cargo' | 'gather' | 'side' | 'plain' | 'cuff' | 'hakama' | 'leather';
+  detail?:
+    | 'crease'
+    | 'jeans'
+    | 'cargo'
+    | 'gather'
+    | 'side'
+    | 'plain'
+    | 'cuff'
+    | 'hakama'
+    | 'leather';
   from?: number;
   band?: number;
   extra?: (k: Pen, w: (y: number) => readonly [number, number]) => Shape[];
@@ -752,7 +849,10 @@ export const pantX = (k: Pen, s: PantsSpec): ((y: number) => readonly [number, n
     const e = t < 0.5 ? a + (b - a) * (t / 0.5) : b + (c - b) * ((t - 0.5) / 0.5);
     const w = l.skin(Math.min(1, t));
     const out = x + w + e;
-    return [Math.max(1.5, x - w - e * 0.8), Math.max(out, y < Y.crotch ? half(k.f, y) + Math.min(a, 7) : 0)];
+    return [
+      Math.max(1.5, x - w - e * 0.8),
+      Math.max(out, y < Y.crotch ? half(k.f, y) + Math.min(a, 7) : 0),
+    ];
   };
 };
 export function drawPants(k: Pen, s: PantsSpec): Shape[] {
@@ -761,7 +861,8 @@ export function drawPants(k: Pen, s: PantsSpec): Shape[] {
   const { c, c2, rear } = k;
   const pts: Pt[] = [];
   const top = Math.min(s.to, 452);
-  for (let y = y0; y < top; y += 12) pts.push([half(k.f, y) + 3 + Math.min(s.ease[0], 7) * Math.min(1, (y - y0) / 60), y]);
+  for (let y = y0; y < top; y += 12)
+    pts.push([half(k.f, y) + 3 + Math.min(s.ease[0], 7) * Math.min(1, (y - y0) / 60), y]);
   for (let y = 452; y < s.to; y += 14) pts.push([x(y)[1], y]);
   const [inX, outX] = x(s.to);
   pts.push([outX, s.to]);
@@ -791,46 +892,114 @@ export function drawPants(k: Pen, s: PantsSpec): Shape[] {
       ]),
     );
   const pocket = rear
-    ? pair([fold(`M${p2(half(k.f, 400) * 0.28, 398)}h${num(half(k.f, 400) * 0.44)}v26l${num(-half(k.f, 400) * 0.22)} 9l${num(-half(k.f, 400) * 0.22)} -9Z`, c, 0.6)])
-    : pair([fold(`M${p2(half(k.f, 362) * 0.56, 362)}Q${p2(half(k.f, 390) * 0.62, 390)} ${p2(half(k.f, 404) + 3, 398)}`, c, 0.7)]);
+    ? pair([
+        fold(
+          `M${p2(half(k.f, 400) * 0.28, 398)}h${num(half(k.f, 400) * 0.44)}v26l${num(-half(k.f, 400) * 0.22)} 9l${num(-half(k.f, 400) * 0.22)} -9Z`,
+          c,
+          0.6,
+        ),
+      ])
+    : pair([
+        fold(
+          `M${p2(half(k.f, 362) * 0.56, 362)}Q${p2(half(k.f, 390) * 0.62, 390)} ${p2(half(k.f, 404) + 3, 398)}`,
+          c,
+          0.7,
+        ),
+      ]);
   switch (s.detail) {
     case 'crease':
-      out.push(...pocket, ...pair([fold(`M${p2(mid(500), 440)}${s.to > 700 ? `L${p2(mid(700), 700)}` : ''}L${p2(mid(s.to), s.to)}`, c, 0.5)]));
+      out.push(
+        ...pocket,
+        ...pair([
+          fold(
+            `M${p2(mid(500), 440)}${s.to > 700 ? `L${p2(mid(700), 700)}` : ''}L${p2(mid(s.to), s.to)}`,
+            c,
+            0.5,
+          ),
+        ]),
+      );
       break;
     case 'jeans': {
       const st = (d2: string) => path(d2, { stroke: '#d9a35b', width: 1.6, dash: [4, 3] });
       out.push(...pocket);
       if (!rear) out.push(st('M8 360V416Q8 432 0 436'));
-      out.push(...pair([st(`M${p2(x(500)[1] - 5, 470)}${s.to > 700 ? `L${p2(x(700)[1] - 5, 700)}` : ''}L${p2(outX - 5, s.to - 8)}`), st(`M${p2(inX + 1, s.to - 9)}H${num(outX - 1)}`)]));
+      out.push(
+        ...pair([
+          st(
+            `M${p2(x(500)[1] - 5, 470)}${s.to > 700 ? `L${p2(x(700)[1] - 5, 700)}` : ''}L${p2(outX - 5, s.to - 8)}`,
+          ),
+          st(`M${p2(inX + 1, s.to - 9)}H${num(outX - 1)}`),
+        ]),
+      );
       break;
     }
     case 'cargo':
       out.push(
         ...pocket,
         ...pair([
-          cloth(`M${p2(mid(600) - 1, 566)}L${p2(x(566)[1] + 5, 564)}L${p2(x(630)[1] + 5, 632)}L${p2(mid(630) - 1, 634)}Z`, c),
-          cloth(`M${p2(mid(600) - 3, 562)}L${p2(x(562)[1] + 7, 560)}L${p2(x(580)[1] + 7, 580)}L${p2(mid(580) - 3, 582)}Z`, dark(c, 0.1)),
+          cloth(
+            `M${p2(mid(600) - 1, 566)}L${p2(x(566)[1] + 5, 564)}L${p2(x(630)[1] + 5, 632)}L${p2(mid(630) - 1, 634)}Z`,
+            c,
+          ),
+          cloth(
+            `M${p2(mid(600) - 3, 562)}L${p2(x(562)[1] + 7, 560)}L${p2(x(580)[1] + 7, 580)}L${p2(mid(580) - 3, 582)}Z`,
+            dark(c, 0.1),
+          ),
         ]),
       );
       break;
     case 'gather':
-      out.push(...pocket, ...pair([cloth(`M${p2(inX - 1, s.to - 14)}L${p2(outX + 1, s.to - 15)}L${p2(outX - 1, s.to + 3)}L${p2(inX + 1, s.to + 3)}Z`, c2)]));
+      out.push(
+        ...pocket,
+        ...pair([
+          cloth(
+            `M${p2(inX - 1, s.to - 14)}L${p2(outX + 1, s.to - 15)}L${p2(outX - 1, s.to + 3)}L${p2(inX + 1, s.to + 3)}Z`,
+            c2,
+          ),
+        ]),
+      );
       break;
     case 'cuff':
-      out.push(...pocket, ...pair([cloth(`M${p2(inX - 2, s.to - 17)}L${p2(outX + 2, s.to - 17)}L${p2(outX + 2, s.to + 2)}Q${p2(mid(s.to), s.to + 8)} ${p2(inX - 2, s.to + 2)}Z`, light(c, 0.16))]));
+      out.push(
+        ...pocket,
+        ...pair([
+          cloth(
+            `M${p2(inX - 2, s.to - 17)}L${p2(outX + 2, s.to - 17)}L${p2(outX + 2, s.to + 2)}Q${p2(mid(s.to), s.to + 8)} ${p2(inX - 2, s.to + 2)}Z`,
+            light(c, 0.16),
+          ),
+        ]),
+      );
       break;
     case 'side':
-      out.push(...pair([seam(`M${p2(half(k.f, 370) + 1, 366)}L${p2(x(470)[1] - 5, 470)}L${p2(x(700)[1] - 5, 700)}L${p2(outX - 5, s.to - 1)}`, c2, 6)]));
+      out.push(
+        ...pair([
+          seam(
+            `M${p2(half(k.f, 370) + 1, 366)}L${p2(x(470)[1] - 5, 470)}L${p2(x(700)[1] - 5, 700)}L${p2(outX - 5, s.to - 1)}`,
+            c2,
+            6,
+          ),
+        ]),
+      );
       break;
     case 'leather':
-      out.push(...pocket, ...pair([path(`M${p2(mid(560) + 8, 520)}Q${p2(mid(620) + 12, 600)} ${p2(mid(680) + 6, 676)}M${p2(mid(760) + 6, 740)}Q${p2(mid(820) + 8, 800)} ${p2(mid(860) + 4, 860)}`, { stroke: '#ffffff', width: 4, opacity: 0.35, cap: 'round' })]));
+      out.push(
+        ...pocket,
+        ...pair([
+          path(
+            `M${p2(mid(560) + 8, 520)}Q${p2(mid(620) + 12, 600)} ${p2(mid(680) + 6, 676)}M${p2(mid(760) + 6, 740)}Q${p2(mid(820) + 8, 800)} ${p2(mid(860) + 4, 860)}`,
+            { stroke: '#ffffff', width: 4, opacity: 0.35, cap: 'round' },
+          ),
+        ]),
+      );
       break;
     case 'hakama': {
       const us = [0.16, 0.38, 0.6, 0.82];
       out.push(
         ...pair([
           fold(
-            us.map((u) => `M${p2(half(k.f, 360) * u, 362)}L${p2(inX + (outX - inX) * u, s.to + 3)}`).join(''),
+            us
+              .map((u) => `M${p2(half(k.f, 360) * u, 362)}L${p2(inX + (outX - inX) * u, s.to + 3)}`)
+              .join(''),
             c,
             0.7,
           ),
@@ -841,8 +1010,14 @@ export function drawPants(k: Pen, s: PantsSpec): Shape[] {
   if (s.band !== 0) {
     const w = pts[0]![0] + 1;
     const h = s.band ?? 14;
-    out.push(cloth(`M${p2(-w, y0 - 3)}Q0 ${y0 + 5} ${p2(w, y0 - 3)}L${p2(w + 1.5, y0 + h - 3)}Q0 ${y0 + h + 6} ${p2(-w - 1.5, y0 + h - 3)}Z`, c));
-    if (!rear && s.detail !== 'hakama' && s.detail !== 'gather') out.push(button(0, y0 + h / 2 + 2, light(c, 0.5), 3));
+    out.push(
+      cloth(
+        `M${p2(-w, y0 - 3)}Q0 ${y0 + 5} ${p2(w, y0 - 3)}L${p2(w + 1.5, y0 + h - 3)}Q0 ${y0 + h + 6} ${p2(-w - 1.5, y0 + h - 3)}Z`,
+        c,
+      ),
+    );
+    if (!rear && s.detail !== 'hakama' && s.detail !== 'gather')
+      out.push(button(0, y0 + h / 2 + 2, light(c, 0.5), 3));
   }
   out.push(...(s.extra?.(k, x) ?? []));
   return out;
@@ -850,7 +1025,18 @@ export function drawPants(k: Pen, s: PantsSpec): Shape[] {
 
 /* ---------- 外套 ---------- */
 
-export type Lapel = 'notch' | 'peak' | 'shawl' | 'stand' | 'hood' | 'flat' | 'none' | 'fur' | 'biker' | 'haori' | 'cape';
+export type Lapel =
+  | 'notch'
+  | 'peak'
+  | 'shawl'
+  | 'stand'
+  | 'hood'
+  | 'flat'
+  | 'none'
+  | 'fur'
+  | 'biker'
+  | 'haori'
+  | 'cape';
 export interface CoatSpec {
   hem: number;
   ease?: number;
@@ -883,24 +1069,45 @@ const LAPEL_END: Record<Lapel, number> = {
 };
 export function drawCoat(k: Pen, t: CoatSpec): { arms: Shape[]; items: Shape[] } {
   const { f, rear, c, c2 } = k;
-  const s: Side = { neckX: f.neck + 8, ease: t.ease ?? 12, bottom: t.hem, flare: t.flare, fit: t.fit ?? 0.6 };
+  const s: Side = {
+    neckX: f.neck + 8,
+    ease: t.ease ?? 12,
+    bottom: t.hem,
+    flare: t.flare,
+    fit: t.fit ?? 0.6,
+  };
   const items: Shape[] = [];
   const b = (y: number) => bodyAt(f, y, s);
   if (rear) {
     items.push(...fabric(k, torso(f, s, { dip: 5 }, 8)));
     items.push(fold(`M0 190V${t.vent ? t.hem - 90 : t.hem + 6}`, c, 0.45, 1.8));
-    if (t.vent) items.push(fold(`M0 ${t.hem - 90}L7 ${t.hem + 7}M0 ${t.hem - 90}V${t.hem + 7}`, c, 0.9, 2.4));
+    if (t.vent)
+      items.push(fold(`M0 ${t.hem - 90}L7 ${t.hem + 7}M0 ${t.hem - 90}V${t.hem + 7}`, c, 0.9, 2.4));
   } else if (t.open > 0) {
     const top = LAPEL_END[t.lapel];
-    const x0 = t.lapel === 'haori' || t.lapel === 'none' || t.lapel === 'flat' || t.lapel === 'hood' || t.lapel === 'stand' ? f.neck + 1 : 6;
+    const x0 =
+      t.lapel === 'haori' ||
+      t.lapel === 'none' ||
+      t.lapel === 'flat' ||
+      t.lapel === 'hood' ||
+      t.lapel === 'stand'
+        ? f.neck + 1
+        : 6;
     const d = panel(f, s, x0, t.open, 6, top > 250 ? -6 : 0);
     items.push(...pair(fabric(k, d)));
-    items.push(...pair([fold(`M${p2(b(Y.waist) - 1, 340)}Q${p2(b(Y.waist) - 14, 346)} ${p2(b(Y.waist) - 21, 338)}`, c)]));
+    items.push(
+      ...pair([
+        fold(
+          `M${p2(b(Y.waist) - 1, 340)}Q${p2(b(Y.waist) - 14, 346)} ${p2(b(Y.waist) - 21, 338)}`,
+          c,
+        ),
+      ]),
+    );
   } else items.push(...fabric(k, torso(f, s, { dip: 18, curve: 'v' }, 8)));
   const edge = (y: number) => {
     /* 前襟在這個高度離中心多遠（和 panel 的弧線大致相同） */
     const u = (y - 206) / (t.hem - 206);
-    return t.open > 0 ? (f.neck * 0.5) * (1 - u) + t.open * u : 0;
+    return t.open > 0 ? f.neck * 0.5 * (1 - u) + t.open * u : 0;
   };
   /* 口袋 */
   const py = t.hem > 520 ? 412 : 376;
@@ -909,16 +1116,42 @@ export function drawCoat(k: Pen, t: CoatSpec): { arms: Shape[]; items: Shape[] }
   if (!rear)
     switch (t.pockets) {
       case 'flap':
-        items.push(...pair([cloth(`M${p2(px - pw / 2, py)}L${p2(px + pw / 2, py - 3)}L${p2(px + pw / 2, py + 10)}L${p2(px - pw / 2, py + 13)}Z`, c)]));
+        items.push(
+          ...pair([
+            cloth(
+              `M${p2(px - pw / 2, py)}L${p2(px + pw / 2, py - 3)}L${p2(px + pw / 2, py + 10)}L${p2(px - pw / 2, py + 13)}Z`,
+              c,
+            ),
+          ]),
+        );
         break;
       case 'patch':
-        items.push(...pair([cloth(`M${p2(px - pw / 2, py)}H${num(px + pw / 2)}V${num(py + 38)}Q${p2(px, py + 46)} ${p2(px - pw / 2, py + 38)}Z`, c), fold(`M${p2(px - pw / 2, py + 8)}H${num(px + pw / 2)}`, c, 0.6)]));
+        items.push(
+          ...pair([
+            cloth(
+              `M${p2(px - pw / 2, py)}H${num(px + pw / 2)}V${num(py + 38)}Q${p2(px, py + 46)} ${p2(px - pw / 2, py + 38)}Z`,
+              c,
+            ),
+            fold(`M${p2(px - pw / 2, py + 8)}H${num(px + pw / 2)}`, c, 0.6),
+          ]),
+        );
         break;
       case 'slant':
         items.push(...pair([fold(`M${p2(px - 5, py - 14)}L${p2(px + 9, py + 18)}`, c, 0.95, 4)]));
         break;
       case 'chest':
-        items.push(...pair([cloth(`M${p2(f.chest * 0.32, 262)}H${num(f.chest * 0.82)}V286H${num(f.chest * 0.32)}Z`, c), cloth(`M${p2(f.chest * 0.28, 256)}H${num(f.chest * 0.86)}V266H${num(f.chest * 0.28)}Z`, dark(c, 0.08))]));
+        items.push(
+          ...pair([
+            cloth(
+              `M${p2(f.chest * 0.32, 262)}H${num(f.chest * 0.82)}V286H${num(f.chest * 0.32)}Z`,
+              c,
+            ),
+            cloth(
+              `M${p2(f.chest * 0.28, 256)}H${num(f.chest * 0.86)}V266H${num(f.chest * 0.28)}Z`,
+              dark(c, 0.08),
+            ),
+          ]),
+        );
     }
   if (t.close && !rear) {
     if (t.open > 0) {
@@ -926,22 +1159,37 @@ export function drawCoat(k: Pen, t: CoatSpec): { arms: Shape[]; items: Shape[] }
       const y1 = Math.min(t.hem - 16, 430);
       const from = Math.max(LAPEL_END[t.lapel], 214) + 8;
       if (t.close === 'zip')
-        items.push(...pair([seam(`M${p2(edge(230) + 4, 214)}L${p2(edge(t.hem - 6) + 2, t.hem)}`, '#c9ccd2', 3)]));
+        items.push(
+          ...pair([
+            seam(`M${p2(edge(230) + 4, 214)}L${p2(edge(t.hem - 6) + 2, t.hem)}`, '#c9ccd2', 3),
+          ]),
+        );
       else
         for (let i = 0; i < 3; i++) {
           const y = from + ((y1 - from) * i) / 2;
           items.push(button(edge(y) + 7, y, col, 3.6));
           if (t.close === 'double') items.push(button(-edge(y) - 7, y, col, 3.6));
         }
-    } else items.push(...closing(k, t.close, 200, Math.min(t.hem, t.close === 'double' ? 430 : 900)));
+    } else
+      items.push(...closing(k, t.close, 200, Math.min(t.hem, t.close === 'double' ? 430 : 900)));
   }
   if (t.hemline === 'rib') {
     const w = b(t.hem);
     const g = Math.max(0, t.open);
     items.push(
       ...(rear || !g
-        ? [cloth(`M${p2(-w, t.hem - 12)}Q0 ${t.hem + 1} ${p2(w, t.hem - 12)}L${p2(w - 5, t.hem + 8)}Q0 ${t.hem + 20} ${p2(-w + 5, t.hem + 8)}Z`, c2)]
-        : pair([cloth(`M${p2(w, t.hem - 12)}L${p2(w - 5, t.hem + 8)}L${p2(g, t.hem + 13)}L${p2(g, t.hem - 6)}Z`, c2)])),
+        ? [
+            cloth(
+              `M${p2(-w, t.hem - 12)}Q0 ${t.hem + 1} ${p2(w, t.hem - 12)}L${p2(w - 5, t.hem + 8)}Q0 ${t.hem + 20} ${p2(-w + 5, t.hem + 8)}Z`,
+              c2,
+            ),
+          ]
+        : pair([
+            cloth(
+              `M${p2(w, t.hem - 12)}L${p2(w - 5, t.hem + 8)}L${p2(g, t.hem + 13)}L${p2(g, t.hem - 6)}Z`,
+              c2,
+            ),
+          ])),
     );
   }
   if (t.belt) {
@@ -950,10 +1198,18 @@ export function drawCoat(k: Pen, t: CoatSpec): { arms: Shape[]; items: Shape[] }
     const y = 344;
     items.push(
       ...(rear || !t.open
-        ? [cloth(`M${p2(-w, y)}Q0 ${y + 9} ${p2(w, y)}L${p2(w, y + 16)}Q0 ${y + 25} ${p2(-w, y + 16)}Z`, dark(c, 0.08))]
-        : pair([cloth(`M${p2(w, y)}L${p2(g, y + 4)}L${p2(g, y + 20)}L${p2(w, y + 16)}Z`, dark(c, 0.08))])),
+        ? [
+            cloth(
+              `M${p2(-w, y)}Q0 ${y + 9} ${p2(w, y)}L${p2(w, y + 16)}Q0 ${y + 25} ${p2(-w, y + 16)}Z`,
+              dark(c, 0.08),
+            ),
+          ]
+        : pair([
+            cloth(`M${p2(w, y)}L${p2(g, y + 4)}L${p2(g, y + 20)}L${p2(w, y + 16)}Z`, dark(c, 0.08)),
+          ])),
     );
-    if (!rear && !t.open) items.push(rect(-11, 346, 22, 21, { stroke: '#8d7a5c', width: 4, radius: 3 }));
+    if (!rear && !t.open)
+      items.push(rect(-11, 346, 22, 21, { stroke: '#8d7a5c', width: 4, radius: 3 }));
   }
   items.push(...(t.extra?.(k, s) ?? []));
   items.push(...lapels(k, t.lapel, t.open));
@@ -964,7 +1220,10 @@ export function lapels(k: Pen, n: Lapel, open = 10): Shape[] {
   const w = f.neck;
   const y1 = LAPEL_END[n];
   const back = (deep: number, fill = c): Shape =>
-    cloth(`M${p2(-w - 8, 164)}Q0 153 ${p2(w + 8, 164)}L${p2(w + 18, 180 + deep)}Q0 ${190 + deep} ${p2(-w - 18, 180 + deep)}Z`, fill);
+    cloth(
+      `M${p2(-w - 8, 164)}Q0 153 ${p2(w + 8, 164)}L${p2(w + 18, 180 + deep)}Q0 ${190 + deep} ${p2(-w - 18, 180 + deep)}Z`,
+      fill,
+    );
   switch (n) {
     case 'notch':
     case 'peak':
@@ -978,12 +1237,20 @@ export function lapels(k: Pen, n: Lapel, open = 10): Shape[] {
           c2 === c ? light(c, 0.06) : c2,
         ),
         /* 上領 */
-        cloth(`M${p2(w + 3, 160)}L${p2(w + 16, 174)}L${p2(w + 31, 200)}L${p2(w + 24, 209)}L${p2(w * 0.62, 214)}Q${p2(w + 4, 190)} ${p2(w + 3, 160)}Z`, c),
+        cloth(
+          `M${p2(w + 3, 160)}L${p2(w + 16, 174)}L${p2(w + 31, 200)}L${p2(w + 24, 209)}L${p2(w * 0.62, 214)}Q${p2(w + 4, 190)} ${p2(w + 3, 160)}Z`,
+          c,
+        ),
       ]);
     case 'shawl':
       return rear
         ? [back(10, c2)]
-        : pair([cloth(`M${p2(w + 3, 160)}C${p2(w + 34, 178)} ${p2(w + 36, 232)} ${p2(Math.max(3, open * 0.35), y1)}Q${p2(w * 0.3, 240)} ${p2(w + 3, 160)}Z`, c2)]);
+        : pair([
+            cloth(
+              `M${p2(w + 3, 160)}C${p2(w + 34, 178)} ${p2(w + 36, 232)} ${p2(Math.max(3, open * 0.35), y1)}Q${p2(w * 0.3, 240)} ${p2(w + 3, 160)}Z`,
+              c2,
+            ),
+          ]);
     case 'haori':
       return rear
         ? [back(2, c2)]
@@ -995,24 +1262,38 @@ export function lapels(k: Pen, n: Lapel, open = 10): Shape[] {
           ]);
     case 'stand':
       return rear
-        ? [cloth(`M${p2(-w - 8, 146)}Q0 139 ${p2(w + 8, 146)}L${p2(w + 13, 184)}Q0 195 ${p2(-w - 13, 184)}Z`, c)]
-        : pair([cloth(`M${p2(w + 6, 146)}L${p2(w + 13, 183)}L${p2(Math.max(open > 0 ? w * 0.7 : 1, 1), 192)}L${p2(open > 0 ? w * 0.9 : 3, 160)}Q${p2(w, 156)} ${p2(w + 6, 146)}Z`, c)]);
+        ? [
+            cloth(
+              `M${p2(-w - 8, 146)}Q0 139 ${p2(w + 8, 146)}L${p2(w + 13, 184)}Q0 195 ${p2(-w - 13, 184)}Z`,
+              c,
+            ),
+          ]
+        : pair([
+            cloth(
+              `M${p2(w + 6, 146)}L${p2(w + 13, 183)}L${p2(Math.max(open > 0 ? w * 0.7 : 1, 1), 192)}L${p2(open > 0 ? w * 0.9 : 3, 160)}Q${p2(w, 156)} ${p2(w + 6, 146)}Z`,
+              c,
+            ),
+          ]);
     case 'flat':
       return collar(k, 'shirt', c2 === c ? c : c2).slice(rear ? 0 : 1);
     case 'biker':
       return rear
         ? [back(8)]
         : pair([
-            cloth(`M${p2(w + 6, 184)}L${p2(w + 38, 196)}L${p2(w + 30, 236)}L${p2(4, y1)}L${p2(w * 0.4, 224)}Z`, light(c, 0.08)),
-            cloth(`M${p2(w + 3, 158)}L${p2(w + 20, 178)}L${p2(w + 22, 200)}L${p2(w * 0.6, 206)}Q${p2(w + 4, 186)} ${p2(w + 3, 158)}Z`, c),
+            cloth(
+              `M${p2(w + 6, 184)}L${p2(w + 38, 196)}L${p2(w + 30, 236)}L${p2(4, y1)}L${p2(w * 0.4, 224)}Z`,
+              light(c, 0.08),
+            ),
+            cloth(
+              `M${p2(w + 3, 158)}L${p2(w + 20, 178)}L${p2(w + 22, 200)}L${p2(w * 0.6, 206)}Q${p2(w + 4, 186)} ${p2(w + 3, 158)}Z`,
+              c,
+            ),
             button(w + 28, 202, '#d5d8de', 2.6),
           ]);
     case 'hood':
       return collar({ ...k, c2: c }, 'hood', c, c2);
     case 'fur':
-      return rear
-        ? fur([0, 180], w + 32, 22, c2)
-        : pair(fur([w + 20, 196], 17, 34, c2));
+      return rear ? fur([0, 180], w + 32, 22, c2) : pair(fur([w + 20, 196], 17, 34, c2));
     default:
       return [];
   }
@@ -1021,15 +1302,26 @@ export function lapels(k: Pen, n: Lapel, open = 10): Shape[] {
 /* ---------- 腿與鞋 ---------- */
 
 /** 襪子：從 y 到腳 */
-export function sock(k: Pen, y: number, ease: number, top?: 'rib' | 'lace' | 'stripe', sheer = false): Shape[] {
+export function sock(
+  k: Pen,
+  y: number,
+  ease: number,
+  top?: 'rib' | 'lace' | 'stripe',
+  sheer = false,
+): Shape[] {
   const l = legOf(k.f);
   const w = (t: number) => l.skin(t) + ease;
   const t0 = Math.max(0.03, legT(y));
   const d = ribbon(l, t0, 1, w);
   const foot = footShape(l, 0);
   const items: Shape[] = [];
-  const put = (path1: string) => (sheer ? [{ ...cloth(path1, k.c), opacity: 0.82 }] : fabric(k, path1));
-  items.push(...put(foot), ...put(d), ...(sheer || k.pattern !== 'plain' ? [] : [joint(l, k.c, ease)]));
+  const put = (path1: string) =>
+    sheer ? [{ ...cloth(path1, k.c), opacity: 0.82 }] : fabric(k, path1);
+  items.push(
+    ...put(foot),
+    ...put(d),
+    ...(sheer || k.pattern !== 'plain' ? [] : [joint(l, k.c, ease)]),
+  );
   const h = w(t0);
   const [x, y1] = l.at(t0);
   if (top === 'rib') items.push(cloth(band(l, t0 + 0.012, h + 1.5, 13), k.c));
@@ -1083,11 +1375,22 @@ export function drawShoe(k: Pen, s: ShoeSpec): Shape[] {
   const mouth = s.shaft ? 932 : 940 + (s.mouth ?? 0);
   if (rear) {
     const h = w + 2;
-    items.push(cloth(`M${p2(x - h + 1, mouth - 10)}Q${p2(x, mouth - 15)} ${p2(x + h - 1, mouth - 10)}L${p2(x + h + 2, bottom - sole)}H${num(x - h - 2)}Z`, c));
+    items.push(
+      cloth(
+        `M${p2(x - h + 1, mouth - 10)}Q${p2(x, mouth - 15)} ${p2(x + h - 1, mouth - 10)}L${p2(x + h + 2, bottom - sole)}H${num(x - h - 2)}Z`,
+        c,
+      ),
+    );
     items.push(
       s.heel
-        ? cloth(`M${p2(x - 6, bottom - sole - 4)}H${num(x + 6)}L${p2(x + 4, bottom + 2)}H${num(x - 4)}Z`, dark(c, 0.2))
-        : cloth(`M${p2(x - h - 3, bottom - sole)}H${num(x + h + 3)}V${num(bottom + 1)}H${num(x - h - 3)}Z`, s.soleColor ?? dark(c, 0.35)),
+        ? cloth(
+            `M${p2(x - 6, bottom - sole - 4)}H${num(x + 6)}L${p2(x + 4, bottom + 2)}H${num(x - 4)}Z`,
+            dark(c, 0.2),
+          )
+        : cloth(
+            `M${p2(x - h - 3, bottom - sole)}H${num(x + h + 3)}V${num(bottom + 1)}H${num(x - h - 3)}Z`,
+            s.soleColor ?? dark(c, 0.35),
+          ),
     );
     return pair([...items, ...(s.extra?.(k, x, h, l) ?? [])]);
   }

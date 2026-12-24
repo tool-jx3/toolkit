@@ -141,7 +141,13 @@ export const legT = (y: number): number => (y - 452) / (Y.ankle - 452);
 export const armT = (y: number): number => (y - 214) / (478 - 214);
 
 /** 沿著中線的一段：半寬照 `w(t)`；`cap` 是上端要不要圓 */
-export function ribbon(l: Limb, t0: number, t1: number, w: (t: number) => number, cap = false): string {
+export function ribbon(
+  l: Limb,
+  t0: number,
+  t1: number,
+  w: (t: number) => number,
+  cap = false,
+): string {
   const n = Math.max(4, Math.ceil((t1 - t0) * 26));
   const L: Pt[] = [];
   const R: Pt[] = [];
@@ -207,7 +213,11 @@ const loose = (f: Frame, y: number): number => {
   const t = Math.max(0, Math.min(1, (y - Y.bust) / (Y.hip - Y.bust)));
   return Math.max(a + (b - a) * t, half(f, Math.min(y, Y.crotch)));
 };
-export const bodyAt = (f: Frame, y: number, s: Pick<Side, 'ease' | 'bottom' | 'flare' | 'fit'>): number => {
+export const bodyAt = (
+  f: Frame,
+  y: number,
+  s: Pick<Side, 'ease' | 'bottom' | 'flare' | 'fit'>,
+): number => {
   const fit = s.fit ?? 1;
   const h = half(f, Math.min(y, Y.crotch)) * fit + loose(f, y) * (1 - fit);
   const t = Math.max(0, (y - Y.waist) / Math.max(1, s.bottom - Y.waist));
@@ -287,7 +297,8 @@ export const dark = (c: string, t = 0.2): string =>
   lightness(c) < 0.18 ? mix(c, '#ffffff', t * 0.55) : mix(c, '#1c1026', t);
 export const light = (c: string, t = 0.3): string => mix(c, '#ffffff', t);
 /** 疊在布上的線要看得到：深色的布用亮線 */
-export const seamColor = (c: string): string => (lightness(c) < 0.24 ? mix(c, '#ffffff', 0.38) : INK);
+export const seamColor = (c: string): string =>
+  lightness(c) < 0.24 ? mix(c, '#ffffff', 0.38) : INK;
 export const LINE = 2.6;
 export const cloth = (d: string, fill: string | Gradient, more: Paint = {}): Shape =>
   path(d, { fill, stroke: INK, width: LINE, join: 'round', cap: 'round', ...more });
@@ -383,11 +394,19 @@ function drawMotif(kind: PatternId, c: string, c2: string): Shape[] {
     case 'gingham':
       return [st(lines(16, true), c2, 8, 0.5), st(lines(16, false), c2, 8, 0.5)];
     case 'argyle': {
-      const dia = spots(44, (x, y) => `M${x} ${y - 25}L${x + 16} ${y}L${x} ${y + 25}L${x - 16} ${y}Z`);
+      const dia = spots(
+        44,
+        (x, y) => `M${x} ${y - 25}L${x + 16} ${y}L${x} ${y + 25}L${x - 16} ${y}Z`,
+      );
       return [fillOnly(dia, c2, 0.75), st(dia, light(c, 0.5), 1.2, 0.7)];
     }
     case 'dots':
-      return [fillOnly(spots(22, (x, y) => oval(x, y, 3.8)), c2)];
+      return [
+        fillOnly(
+          spots(22, (x, y) => oval(x, y, 3.8)),
+          c2,
+        ),
+      ];
     case 'floral':
       return [
         fillOnly(
@@ -401,7 +420,10 @@ function drawMotif(kind: PatternId, c: string, c2: string): Shape[] {
           }),
           c2,
         ),
-        fillOnly(spots(34, (x, y) => oval(x, y, 2.4)), light(c, 0.6)),
+        fillOnly(
+          spots(34, (x, y) => oval(x, y, 2.4)),
+          light(c, 0.6),
+        ),
         fillOnly(
           spots(34, (x, y) => `M${x + 11} ${y + 12}q7 -7 13 -2q-5 8 -13 2Z`),
           mix(c2, '#3f7a4a', 0.55),
@@ -410,20 +432,29 @@ function drawMotif(kind: PatternId, c: string, c2: string): Shape[] {
     case 'stars':
       return [
         fillOnly(
-          spots(32, (x, y) => `M${x} ${y - 7}l1.8 5.2l5.2 1.8l-5.2 1.8l-1.8 5.2l-1.8 -5.2l-5.2 -1.8l5.2 -1.8Z`),
+          spots(
+            32,
+            (x, y) =>
+              `M${x} ${y - 7}l1.8 5.2l5.2 1.8l-5.2 1.8l-1.8 5.2l-1.8 -5.2l-5.2 -1.8l5.2 -1.8Z`,
+          ),
           c2,
         ),
       ];
     case 'camo':
       return [
         fillOnly(
-          spots(46, (x, y, i) =>
-            oval(x + ((i * 37) % 17), y, 15 + ((i * 13) % 9), 8 + ((i * 7) % 6)) +
-            oval(x + 9 + ((i * 11) % 9), y + 9, 10, 7),
+          spots(
+            46,
+            (x, y, i) =>
+              oval(x + ((i * 37) % 17), y, 15 + ((i * 13) % 9), 8 + ((i * 7) % 6)) +
+              oval(x + 9 + ((i * 11) % 9), y + 9, 10, 7),
           ),
           c2,
         ),
-        fillOnly(spots(58, (x, y, i) => oval(x + ((i * 29) % 21), y + 14, 13, 7)), dark(c, 0.45)),
+        fillOnly(
+          spots(58, (x, y, i) => oval(x + ((i * 29) % 21), y + 14, 13, 7)),
+          dark(c, 0.45),
+        ),
       ];
     case 'damask':
       return [

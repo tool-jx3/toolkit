@@ -24,8 +24,17 @@ import {
 } from './body';
 import { type Drawn, GARMENT_BY_ID, SLOTS, type Slot } from './clothes';
 import { EXTRA_BY_ID, handShape, type Z } from './extras';
+import {
+  type BangId,
+  type EyeId,
+  ears,
+  face,
+  HAIR_BY_ID,
+  hairFront,
+  type MoodId,
+  RACE_BY_ID,
+} from './head';
 import { footShape } from './sew';
-import { type BangId, ears, type EyeId, face, HAIR_BY_ID, hairFront, type MoodId, RACE_BY_ID } from './head';
 
 export interface Wear {
   id: string;
@@ -55,7 +64,11 @@ export interface Person {
 }
 const PLAIN = 'plain' as const;
 export const frameFor = (p: Pick<Person, 'sex' | 'build'>): Frame => frameOf(p.sex, p.build);
-export const penOf = (f: Frame, w: Pick<Wear, 'c' | 'c2'> & { pattern?: PatternId }, rear: boolean): Pen => ({
+export const penOf = (
+  f: Frame,
+  w: Pick<Wear, 'c' | 'c2'> & { pattern?: PatternId },
+  rear: boolean,
+): Pen => ({
   f,
   c: w.c,
   c2: w.c2,
@@ -64,12 +77,25 @@ export const penOf = (f: Frame, w: Pick<Wear, 'c' | 'c2'> & { pattern?: PatternI
 });
 
 /** 光著的身體：四肢、軀幹（沒有穿上衣時套一件素色的背心短褲） */
-function bare(f: Frame, skin: string, vest: boolean, trunks: boolean): { legs: Shape[]; arms: Shape[]; trunk: Shape[] } {
+function bare(
+  f: Frame,
+  skin: string,
+  vest: boolean,
+  trunks: boolean,
+): { legs: Shape[]; arms: Shape[]; trunk: Shape[] } {
   const leg = legOf(f);
   const arm = armOf(f);
   const [hx, hy] = arm.at(1);
-  const legs = pair([cloth(footShape(leg), skin), cloth(ribbon(leg, 0.02, 1, leg.skin), skin), joint(leg, skin)]);
-  const arms = pair([...handShape(hx, hy, skin), cloth(ribbon(arm, 0, 1, arm.skin, true), skin), joint(arm, skin, -1)]);
+  const legs = pair([
+    cloth(footShape(leg), skin),
+    cloth(ribbon(leg, 0.02, 1, leg.skin), skin),
+    joint(leg, skin),
+  ]);
+  const arms = pair([
+    ...handShape(hx, hy, skin),
+    cloth(ribbon(arm, 0, 1, arm.skin, true), skin),
+    joint(arm, skin, -1),
+  ]);
   const side = { neckX: f.neck + 2, ease: 0, bottom: Y.crotch };
   const trunk: Shape[] = [
     cloth(torso(f, side, { dip: 4 }, 2), skin),
@@ -88,7 +114,13 @@ function bare(f: Frame, skin: string, vest: boolean, trunks: boolean): { legs: S
       ),
     );
   }
-  if (vest) trunk.push(cloth(torso(f, { neckX: f.neck + 20, ease: 1.5, bottom: 366, cut: 15 }, { dip: 44 }, 6), base));
+  if (vest)
+    trunk.push(
+      cloth(
+        torso(f, { neckX: f.neck + 20, ease: 1.5, bottom: 366, cut: 15 }, { dip: 44 }, 6),
+        base,
+      ),
+    );
   return { legs, arms, trunk };
 }
 
@@ -107,7 +139,14 @@ export function figure(p: Person, rear: boolean): Shape[] {
     drawn.top = undefined;
     drawn.bottom = undefined;
   }
-  const layer: Record<Z, Shape[]> = { inner: [], outer: [], face: [], head: [], hand: [], back: [] };
+  const layer: Record<Z, Shape[]> = {
+    inner: [],
+    outer: [],
+    face: [],
+    head: [],
+    hand: [],
+    back: [],
+  };
   for (const e of p.extras) {
     const x = EXTRA_BY_ID.get(e.id);
     if (x) layer[x.z].push(...x.draw(penOf(f, e, rear)));
@@ -118,7 +157,10 @@ export function figure(p: Person, rear: boolean): Shape[] {
     ? [...drawn.top.items, ...(drawn.bottom?.items ?? [])]
     : [...(drawn.bottom?.items ?? []), ...(upper?.items ?? [])];
   /* 長靴穿在褲子外面；其他鞋子被褲腳、裙襬蓋住 */
-  const boots = /boots|riding|armored|greaves/.test(p.wear.shoes?.id ?? '') && drawn.bottom && !/wide|flared|hakama/.test(p.wear.bottom?.id ?? '');
+  const boots =
+    /boots|riding|armored|greaves/.test(p.wear.shoes?.id ?? '') &&
+    drawn.bottom &&
+    !/wide|flared|hakama/.test(p.wear.bottom?.id ?? '');
   const shoes = drawn.shoes?.items ?? [];
   const legs = [...skin.legs, ...(drawn.legwear?.items ?? []), ...(boots ? [] : shoes)];
   const arms = [...skin.arms];
@@ -147,7 +189,10 @@ export function figure(p: Person, rear: boolean): Shape[] {
     return [
       ...middle,
       ...ears(earKind, p.skin),
-      cloth('M-46 60C-49 98 -38 121 -20 132Q0 138 20 132C38 121 49 98 46 60C44 10 -44 10 -46 60Z', p.skin),
+      cloth(
+        'M-46 60C-49 98 -38 121 -20 132Q0 138 20 132C38 121 49 98 46 60C44 10 -44 10 -46 60Z',
+        p.skin,
+      ),
       ...things,
       ...layer.back,
       ...hair.rear(strand),
