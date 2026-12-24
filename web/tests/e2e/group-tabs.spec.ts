@@ -2,7 +2,7 @@
  * 群組分頁（共用 GroupTabs）的端對端測試：
  * - 放不下時整列橫向捲動、開頁時目前的分頁捲進可見範圍；
  * - 還有分頁藏在某一端外時那一端淡出（data-fade-left／right＋mask-image），捲到底的那一端不淡出；放得下時不淡出。
- * 放不下的用 G3 立繪工作台；放得下的用工具少的 G2 轉場與動態（G3 在 2026-12-23 加了 paper-mini 之後，載到網頁字型時 1920 寬也放不下）。
+ * 放不下的用 G3 立繪工作台；放得下的用工具最少的 G4 直播，只留前五個分頁（每個群組現在都放不下）。
  * - 開頁捲動時左端對齊到完整的分頁（2026-12-13 介面質感第二批）：左端淡出的範圍裡沒有字（不露出半個字），
  *   目前的分頁整個看得到；使用者自己捲過之後，版面改變也不再自動對齊。
  */
@@ -128,10 +128,14 @@ test.describe('1920 寬（放得下）', () => {
   test.use({ viewport: { width: 1920, height: 800 } });
 
   test('不捲動、不淡出', async ({ page }) => {
-    /* 選工具少的群組：G2 加到 13 個以後，1920 寬也放不下了 */
+    /* 頁首最寬 1600，工具最少的 G4 加到 9 個以後也放不下了：只留前五個分頁，看放得下時的樣子 */
     await page.goto(url(toolsInGroup('G4')[0]?.id ?? ''));
     const nav = page.getByRole('navigation', { name: 'OBS 疊加工具' });
     await expect(nav).toBeVisible();
+    await page.addStyleTag({
+      content: 'nav[aria-label="OBS 疊加工具"] li:nth-child(n + 6) { display: none }',
+    });
+    await expect(nav.locator('li:visible')).toHaveCount(5);
     const s = await scrollState(nav);
     expect(s.max).toBeLessThanOrEqual(0);
     await expect(nav).not.toHaveAttribute('data-fade-left', /.*/);
