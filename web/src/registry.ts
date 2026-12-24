@@ -2295,6 +2295,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'Humanoit', url: 'https://github.com/azakhary/humanoit' },
   },
+  {
+    id: 'sheet-model',
+    name: '設定圖與 3D 模型',
+    group: 'G3',
+    status: 'live',
+    inspiration: github('king78122/dollkit'),
+  },
 
   /* 第三次搜尋的一批（2026-12-24） */
   {
