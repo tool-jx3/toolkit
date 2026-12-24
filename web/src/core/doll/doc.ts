@@ -228,7 +228,7 @@ export const BODY_RANGE: Record<keyof Body, readonly [number, number]> = {
   limb: [50, 200],
   hand: [60, 200],
 };
-const bodyOf = (raw: unknown): Body => {
+export const bodyOf = (raw: unknown): Body => {
   const r = asRecord(raw);
   return Object.fromEntries(
     BODY_KEYS.map((k) => [k, asNumber(r[k], STANDARD[k], ...BODY_RANGE[k])]),

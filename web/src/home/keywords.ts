@@ -37,6 +37,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   'anime-rig': 'live2d vtuber 皮套 會動的立繪 眨眼 嘴型 骨架',
   'bg-remover': '去背 摳圖 退地 移除背景 透明背景 去除背景 remove background',
+  'illust-touchup':
+    '修圖 調色 調整 補正 亮度 對比 飽和度 清晰 銳利 柔光 濾鏡 lightroom 消除 去除 擦掉 橡皮擦 魔法橡皮擦 魔術橡皮擦 補圖 修補 去浮水印 去文字 inpaint lama 多餘的手指 ai繪圖 簽名 署名 浮水印 批次 資料夾 調整屋 補正 消しゴム サイン',
   'ccfolia-cropper': '大頭貼 頭像 裁圖 裁切 剪裁 證件照 頭部 胸像 棋子圖',
   'color-palette': '色票 配色 代表色 調色盤 髮色 瞳色 取色 色卡',
   'emotion-maker': '表情差分 顏藝 emoji 臉 貼圖 q版 情緒',
@@ -350,7 +352,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'spot-color':
     '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'pose-doll':
-    '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 ポーズ ポージング デッサン人形 pose reference mannequin',
+    '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 照片轉姿勢 姿勢辨識 動作捕捉 鏡頭 自拍 體型 ポーズ ポージング デッサン人形 pose reference mannequin',
   'chara-prompt':
     '提示詞 咒語 prompt 角色設定 設定圖 三視圖 人設 立繪 服裝 衣服 髮型 髮色 穿搭 換裝 配件 種族 調查員 隨機角色 ai 繪圖 chatgpt gemini midjourney novelai stable diffusion tag 標籤 キャラ設定 プロンプト 呪文 衣装 character sheet outfit hairstyle',
   'toile-maker':
@@ -401,10 +403,13 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '骰子 擲骰 丟骰 骰娘 bcdice ダイス ダイスボット coc 克蘇魯 dx3 雙重十字 忍神 シノビガミ インセイン sw2.5 劍世界 emoklore 指令 判定 成功率 機率 表格 隨機表 dice roller roll 주사위',
   'pixel-planet':
     '行星 星球 恆星 太陽 月球 黑洞 星系 銀河 小行星 氣態巨行星 熔岩 宇宙 太空 科幻 像素 點陣 自轉 動圖 sprite ドット絵 惑星 planet star galaxy black hole asteroid 스프라이트 행성',
+  'vocal-harmony': '和聲 合音 合唱 ハモリ 唱歌 翻唱 歌聲 混音 伴奏 音樂 影片 harmony 人聲',
   'memory-reel':
     '跑馬燈 走馬燈 走馬灯 回憶 瀕死 死亡 退場 角色死亡 追悼 紀念 影片 幻燈片 相片 照片 彈幕 底片 膠卷 配樂 mp4 slideshow flashback memorial 회상 주마등',
   'chara-qa':
     '問答 訪談 角色 題目 十問 百問 自介 自我介紹 設定 深掘 角色設定 創作 oc 調查員 pc pl 一問一答 質問 バトン q&a interview 문답 백문백답',
   photofit:
     '畫像 肖像 嫌犯 目擊 證人 證詞 警察 通緝 素描 鉛筆 臉 五官 拼臉 犯人 失蹤 模擬畫 モンタージュ 似顔絵 facial composite identikit sketch 몽타주',
+  'spin-viewer':
+    '旋轉 轉圈 轉身 回転 360 360度 三視圖 三面図 設定圖 立繪 立ち絵 3D 立體 模型 檢視器 展示 角色展示 手辦 公仔 轉盤 turntable turnaround viewer 疑似3D 2.5D 正面 側面 背面 影片 gif 差分 表情 obs 스탠딩 회전',
 };

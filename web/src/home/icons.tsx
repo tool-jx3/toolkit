@@ -163,6 +163,7 @@ import {
   MousePointerClick,
   Music,
   Music2,
+  Music4,
   Network,
   Newspaper,
   NotebookPen,
@@ -194,6 +195,7 @@ import {
   RadioReceiver,
   Repeat,
   Ribbon,
+  Rotate3d,
   Route,
   Ruler,
   Scale,
@@ -434,6 +436,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'ccfolia-cropper': Crop,
   'portrait-size': Scaling,
   'bg-remover': Eraser,
+  'illust-touchup': WandSparkles,
   'icon-maker': CircleUser,
   'variant-manager': Layers,
   'height-board': ChartNoAxesColumnIncreasing,
@@ -708,8 +711,10 @@ export const ICONS: Record<string, LucideIcon> = {
   'any-dice': Dice5,
   'pixel-planet': Globe,
   'memory-reel': Projector,
+  'vocal-harmony': Music4,
   'chara-qa': MessageCircleQuestionMark,
   photofit: UserSearch,
+  'spin-viewer': Rotate3d,
 };
 
 export function toolIcon(id: string): LucideIcon {
