@@ -1,5 +1,6 @@
 /** 懷舊招牌產生器：布簾的字讓開開衩、小字的顏色、霓虹太密時的退路、英數另外用的字型。 */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Pt, Stroke } from '@/core/lettering/skeleton';
 import type { GlyphMetrics } from '@/core/typeset';
 import { type FaceText, layFace } from '@/tools/retro-sign/draw/face';
 import { contrastOf, legible, type Rgb } from '@/tools/retro-sign/draw/kit';
@@ -9,7 +10,6 @@ import { baysOf, layNotes, settle, wordsOf } from '@/tools/retro-sign/draw/slits
 import { glyphNote, latinFrom } from '@/tools/retro-sign/fonts';
 import { wantsSpot } from '@/tools/retro-sign/lamps';
 import { newDoc } from '@/tools/retro-sign/model';
-import type { Pt, Stroke } from '@/tools/retro-sign/skeleton';
 import {
   type Letters,
   SMALL_SQUEEZE,
