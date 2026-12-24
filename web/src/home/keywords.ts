@@ -355,6 +355,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'pose-doll':
     '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 照片轉姿勢 姿勢辨識 動作捕捉 鏡頭 自拍 體型 ポーズ ポージング デッサン人形 pose reference mannequin',
+  'motion-capture':
+    '動作捕捉 動捕 動態捕捉 影片轉動作 影片 跳舞 舞蹈 編舞 骨架 骨骼 動畫 全身 手指 表情 vrm vroid vtuber 虛擬主播 3d 角色 模型 套動作 mmd bvh vrma blender unity 動圖 立繪 走路 待機 揮手 obs ccfolia controlnet openpose 深度圖 モーションキャプチャ モーキャプ ダンス motion capture mocap pose estimation animation',
   'chara-prompt':
     '提示詞 咒語 prompt 角色設定 設定圖 三視圖 人設 立繪 服裝 衣服 髮型 髮色 穿搭 換裝 配件 種族 調查員 隨機角色 ai 繪圖 chatgpt gemini midjourney novelai stable diffusion tag 標籤 キャラ設定 プロンプト 呪文 衣装 character sheet outfit hairstyle',
   'toile-maker':

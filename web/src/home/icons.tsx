@@ -430,6 +430,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'motion-layers': LayersPlus,
   'rulebook-page': BookUser,
   'pose-doll': Accessibility,
+  'motion-capture': Clapperboard,
   'chara-prompt': UserRoundPen,
   'screenshot-fx': ScanSearch,
   'char-cutin': Drama,

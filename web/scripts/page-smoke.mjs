@@ -38,6 +38,7 @@ const HEAVY = new Set([
   'parfait-maker',
   'terrain-block',
   'cloth-folds',
+  'motion-capture',
   'slime-squish',
 ]);
 /* 網路要連續這麼久沒有進行中的請求，才算靜下來（同 Playwright 的 networkidle） */

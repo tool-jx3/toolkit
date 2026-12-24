@@ -2077,6 +2077,13 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'motion-capture',
+    name: '影片動作捕捉',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Google／GNM', url: 'https://github.com/google/GNM' },
+  },
+  {
     id: 'chara-prompt',
     name: '角色提示詞',
     group: 'G3',
