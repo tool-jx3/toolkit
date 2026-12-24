@@ -20,6 +20,7 @@ import {
   placeJoints,
   SIDES,
   type Side,
+  STANDARD,
   signOf,
   zeroJoints,
 } from '@/core/doll/skeleton';
@@ -109,8 +110,16 @@ export function boneMatrices(
   return out;
 }
 
+/** 骨架要的身材（沒有肌肉、脂肪：那兩項只改人體的外形，不動骨架） */
+type Build = Omit<Body, 'muscle' | 'fat'>;
+/** 交給 core/doll 時補上標準的肌肉與脂肪 */
+export const dollBody = (b: Build): Body => ({
+  ...b,
+  muscle: STANDARD.muscle,
+  fat: STANDARD.fat,
+});
 export interface Rig {
-  body: Body;
+  body: Build;
   m: Metrics;
   /** 做衣服的姿勢 */
   place: Placement;
@@ -122,11 +131,11 @@ export interface Rig {
   at(j: Joint): P3;
 }
 const cache = new Map<string, Rig>();
-export function rigOf(body: Body): Rig {
+export function rigOf(body: Build): Rig {
   const key = JSON.stringify(body);
   const hit = cache.get(key);
   if (hit) return hit;
-  const m = metricsOf(body);
+  const m = metricsOf(dollBody(body));
   const place = placeJoints(m, buildJoints(), m.rest.hips.clone());
   const matrices = boneMatrices(place, { L: FLAT, R: FLAT }, body.hand / 100);
   const rig: Rig = {
@@ -270,10 +279,13 @@ export function binder(rig: Rig): Binder {
       }
       return blend(list);
     },
-    skirt:
-      (swing = 0.75) =>
-      (x, py, z) => {
-        const k = (1 - smooth(top - m.thigh * 0.5, y('hips') + 3, py)) * swing;
+    skirt: (swing = 0.75) => {
+      /* 本來就不太跟著腿的（護甲、外套下襬）照舊 */
+      const tight = smooth(0.7, 0.8, swing);
+      return (x, py, z) => {
+        /* 大腿正前、正後方的布完全跟著腿，抬腿時裡面的才不會從裙子穿出來 */
+        const over = swing + (0.98 - swing) * smooth(1.5, 7, Math.abs(x)) * tight;
+        const k = (1 - smooth(top - m.thigh * 0.4, y('hips') + 3, py)) * over;
         const l = smooth(-8, 8, x);
         const low = 1 - smooth(y('shinL') - 14, y('shinL') + 8, py);
         return blend([
@@ -283,7 +295,8 @@ export function binder(rig: Rig): Binder {
           [k * l * low * 0.55, only(B.shinL)],
           [k * (1 - l) * low * 0.55, only(B.shinR)],
         ]);
-      },
+      };
+    },
     hand(side, x, py, z) {
       const inv = rig.inverse[B[`hand${side}`]] as Matrix4;
       const v = new Vector3(x, py, z).applyMatrix4(inv).divideScalar(rig.body.hand / 100);

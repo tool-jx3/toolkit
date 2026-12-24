@@ -24,8 +24,8 @@ import {
 import { fromSolid, type Geo, keep } from './mesh';
 import { FLAT, type Rig } from './rig';
 
-/** 身材：core/doll 的十項，加上兩項 */
-export interface Figure extends Body {
+/** 身材：core/doll 的（肌肉、脂肪只有它的人體用得到，這裡沒有），加上線條 */
+export interface Figure extends Omit<Body, 'muscle' | 'fat'> {
   /** 胸前的份量 0～100 */
   bust: number;
   /** 線條：0＝柔和、100＝陽剛（肩、腰、手腳的粗細分布） */

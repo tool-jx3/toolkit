@@ -5,7 +5,7 @@ import { follow } from '@/core/doll/edit';
 import { type Standing, standing } from '@/core/doll/figures';
 import type { Joints } from '@/core/doll/skeleton';
 import type { Figure } from './body';
-import { boneMatrices, rigOf } from './rig';
+import { boneMatrices, dollBody, rigOf } from './rig';
 import { heelOf, type Shoe, standOf } from './wear';
 
 const tiptoe = (j: Joints, deg: number): Joints =>
@@ -50,7 +50,7 @@ export function standFor(s: Stance, body: Figure, shoe: Shoe, breath = 0): Stand
     x: 0,
     z: 0,
     turn: 0,
-    body,
+    body: dollBody(body),
     joints: tiptoe(b.joints, heelOf(shoe)),
     lift: b.lift + standOf(shoe) * rigOf(body).m.scale,
   });

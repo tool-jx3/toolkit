@@ -68,6 +68,8 @@ export interface LegSpec {
   tip?: number;
   /** 整隻腳往下壓（腳尖朝下是正的），用在離開地面的腳 */
   pitch?: number;
+  /** 腳趾往上翹幾度（踮腳時自己會翹） */
+  toe?: number;
   /** 膝蓋朝哪邊 */
   knee?: V3;
   /** 直接給腳尖與腳底的方向（盤腿、側坐），這時 at 是腳踝 */
@@ -304,9 +306,9 @@ export function solvePose(spec: PoseSpec, m: Metrics = metricsOf(STANDARD)): Sol
       const ball = new Vector3(0, 0, 12.5);
       p.add(ball.clone().applyQuaternion(yaw));
       p.add(new Vector3(0, FOOT_H, -12.5).applyQuaternion(q));
-      p.y += 0.6;
+      p.y += 0.1 * Math.min(6, l.tip);
     } else p.y += FOOT_H;
-    return { p, q, bend: l.tip ?? 0 };
+    return { p, q, bend: l.tip || l.toe || 0 };
   };
   const at = new Vector3(spec.hips?.[0] ?? 0, spec.hips?.[1] ?? 0, spec.hips?.[2] ?? 0);
   if (!spec.hips || spec.hips[1] === null) {
@@ -334,6 +336,7 @@ export function solvePose(spec: PoseSpec, m: Metrics = metricsOf(STANDARD)): Sol
       joints[`thigh${side}`] = [-flex, turn, open];
       joints[`shin${side}`] = [knee, 0, 0];
       joints[`foot${side}`] = [foot, 0, 0];
+      if (l.toe) joints[`toe${side}`] = [-l.toe, 0, 0];
       continue;
     }
     const a = ankle(side)!;

@@ -3,7 +3,7 @@ import type { BufferGeometry } from 'three';
 import type { Hold } from '@/core/doll/doc';
 import { heldParts } from '@/core/doll/props';
 import { gripAt, type Side, signOf } from '@/core/doll/skeleton';
-import type { Avatar, ClothSlot, Fabric } from './avatar';
+import { type Avatar, type ClothSlot, type Fabric, plainAvatar } from './avatar';
 import { trunkHoops } from './body';
 import { hexOf, mixHex, shadeOf, tint } from './color';
 import type { Wardrobe } from './dress';
@@ -31,7 +31,7 @@ import type { Part } from './stage';
 import { capGeo, strandsOf } from './strands';
 import { fade, hairTexture, irisTexture, patternTexture, softDot } from './textures';
 import type { Paint } from './toon';
-import { OUTERS } from './wear';
+import { isSkirt, OUTERS } from './wear';
 
 /** 頭往下移一點，脖子才不會太長（頭的座標） */
 const DROP = 1.4;
@@ -376,12 +376,17 @@ export function wearParts(a: Avatar, w: Wardrobe): Part[] {
   const skin = paint({ color: a.hue.skin, stuff: 'skin' });
   const out: Part[] = w.skin.map((p) => ({ ...p, paint: skin }));
   const joined = a.outfit.bottom.joined && a.outfit.top.on;
+  /* 穿裙子而且沒有自己選過顏色：打底的當安全褲，和裙子同一個深色 */
+  const under =
+    isSkirt(a.outfit.bottom.kind) && a.hue.suit === plainAvatar().hue.suit
+      ? mixHex(a.cloth[joined ? 'top' : 'bottom'].main, '#23242c', 0.6)
+      : a.hue.suit;
   for (const { slot, parts } of w.clothes) {
     const f: Fabric | null =
       slot === 'suit' ? null : a.cloth[(slot === 'bottom' && joined ? 'top' : slot) as ClothSlot];
     for (const p of parts) {
       const color = !f
-        ? a.hue.suit
+        ? under
         : p.tone === 'metal'
           ? a.hue.metal
           : p.tone === 'sub'

@@ -343,6 +343,7 @@ const KNOWN_MODULE_WORK: Record<string, string> = {
   'core/bcdice/dice.worker.ts': 'Worker 的入口（exposeApi）',
   'core/bcdice/engine.ts':
     '拆開 bcdice 的 CommonJS 匯出（unwrap）；只有 dice.worker 用到，不經過入口',
+  'core/doll/human.worker.ts': 'Worker 的入口（exposeApi）：做人體的網格',
   'core/encode/encode.worker.ts': 'Worker 的入口（exposeApi）',
   'core/models/hash.worker.ts': 'Worker 的入口（exposeApi）',
   'core/onnx/onnx.worker.ts': 'Worker 的入口：設定 onnxruntime 再 exposeApi',
@@ -352,6 +353,7 @@ const KNOWN_MODULE_WORK: Record<string, string> = {
     'import pdf.js 的 worker 程式（主執行緒模式）；只有 pdf.worker 用到，不經過入口',
   'core/qr/rs.ts':
     'Reed-Solomon 的查表（只給自己用）；經過 core/qr 的入口，列在 IMPORT_TIME_WORK_ALLOWED',
+  'core/wfc/grow.worker.ts': 'Worker 的入口（exposeApi）',
 };
 
 describe('listModuleWork：頂層會做事的非入口模組', () => {

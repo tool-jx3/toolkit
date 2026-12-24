@@ -1,4 +1,4 @@
-/** 素材庫的對話框（由 ArtLibraryButton 用到才載入）：五類素材、上色、來源；選好變成一個圖檔 */
+/** 素材庫的對話框（由 ArtLibraryButton 用到才載入）：七類素材、上色、來源；選好變成一個圖檔 */
 import { Shuffle } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { findArt } from '@/core/artlib/arts';
@@ -13,6 +13,7 @@ import {
   pickCanvas,
   pickFile,
   pickLabel,
+  pixelCanvas,
   type ShapePick,
   type Tint,
 } from '@/core/artlib/make';
@@ -25,6 +26,8 @@ import {
   type StyleId,
   setName,
 } from '@/core/handdrawn';
+import { ICON_SETS, iconName } from '@/core/pixelicon/catalog';
+import { PALETTES } from '@/core/pixelicon/colors';
 import { drawPicture } from '@/core/vector';
 import { MOTIFS, type MotifId, motifName } from '@/core/vector/motifs';
 import { PROP_GROUPS } from '@/core/vector/papercutCatalog';
@@ -120,7 +123,8 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
       lastColoring = { ...c, ...next };
       return lastColoring;
     });
-  const { ink, style } = coloring;
+  const { ink, style, pixel, sticker } = coloring;
+  const [icons, setIcons] = useState(ICON_SETS[0]!.id);
   const [group, setGroup] = useState(PIECE_SETS[0]!);
   const drawCut = useCallback(
     (ctx: CanvasRenderingContext2D, id: PropId) => thumb(ctx, { from: 'cut', id }, ink),
@@ -138,6 +142,15 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
       ctx.drawImage(img as CanvasImageSource, (THUMB - img.width) / 2, (THUMB - img.height) / 2);
     },
     [ink, style],
+  );
+  const drawPixel = useCallback(
+    (ctx: CanvasRenderingContext2D, id: string) => {
+      const img = pixelCanvas(id, { pixel, sticker }, THUMB);
+      ctx.fillStyle = '#cbc8d2';
+      ctx.fillRect(0, 0, THUMB, THUMB);
+      ctx.drawImage(img as CanvasImageSource, (THUMB - img.width) / 2, (THUMB - img.height) / 2);
+    },
+    [pixel, sticker],
   );
   const art = pick?.from === 'art' ? pick.art : null;
   const clear = art !== null && hasClear(art);
@@ -246,6 +259,19 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
                     ) : null}
                   </div>
                 </>
+              ) : pick.from === 'pixel' ? (
+                <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+                  <Field label="配色">
+                    <Select
+                      value={String(pixel)}
+                      onValueChange={(v) => set({ pixel: Number(v) })}
+                      options={PALETTES.map(([label], i) => ({ value: String(i), label }))}
+                    />
+                  </Field>
+                  <Field label="加白邊" layout="inline">
+                    <Toggle checked={sticker} onCheckedChange={(v) => set({ sticker: v })} />
+                  </Field>
+                </div>
               ) : (
                 <div className="grid grid-cols-2 gap-2">
                   <Field label="配色">
@@ -341,6 +367,35 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
                   draw={drawHand}
                   dim={false}
                   options={piecesOf(group).map((value) => ({ value, label: pieceName(value) }))}
+                />
+              </div>
+            ),
+          },
+          {
+            value: 'pixel',
+            label: '像素圖示',
+            content: (
+              <div className="flex min-w-0 flex-col gap-3">
+                <Field label="種類">
+                  <Select
+                    value={icons}
+                    onValueChange={setIcons}
+                    options={ICON_SETS.map((s) => ({
+                      value: s.id,
+                      label: `${s.label}（${s.ids.length}）`,
+                    }))}
+                  />
+                </Field>
+                <ThumbToggles
+                  aria-label="像素圖示"
+                  values={pick?.from === 'pixel' ? [pick.id] : []}
+                  onToggle={(id) => setPick({ from: 'pixel', id })}
+                  draw={drawPixel}
+                  dim={false}
+                  options={(ICON_SETS.find((s) => s.id === icons)?.ids ?? []).map((value) => ({
+                    value,
+                    label: iconName(value),
+                  }))}
                 />
               </div>
             ),

@@ -4,6 +4,7 @@ import { drag, type Grab, grab, HANDLES, type Handle, handlePoint } from '@/core
 import { type Standing, standing } from '@/core/doll/figures';
 import { type Barber, createBarber, editLock, pluck, type Spot } from './barber';
 import { type AvatarDoc, tool } from './model';
+import { dollBody } from './rig';
 import { type HoldTool, hasRing, isHold, patchView, viewNow } from './session';
 import type { Studio } from './studio';
 
@@ -39,7 +40,7 @@ export function createTouch(
   const plain = (d: AvatarDoc): { s: Standing; up: number } | null => {
     const { worn, stand } = studio;
     if (!worn || !stand) return null;
-    const s = standing({ ...d.pose, body: worn.order.body });
+    const s = standing({ ...d.pose, body: dollBody(worn.order.body) });
     return { s, up: (stand.place.hips.p.y - s.place.hips.p.y) * s.m.scale };
   };
   const spots = (d: AvatarDoc): { h: Handle; p: Vector3 }[] => {
@@ -123,7 +124,10 @@ export function createTouch(
       job = {
         kind: 'pose',
         id: e.pointerId,
-        grab: grab({ ...d.pose, body: studio.worn.order.body }, x.h, { feet: true, hands: false }),
+        grab: grab({ ...d.pose, body: dollBody(studio.worn.order.body) }, x.h, {
+          feet: true,
+          hands: false,
+        }),
         far,
         off: x.p.clone().sub(stage.unproject(at.x, at.y, far)),
         up: p.up,
@@ -192,7 +196,7 @@ export function createTouch(
       if (!worn) return;
       const to = stage.unproject(at.x, at.y, j.far).add(j.off);
       to.y -= j.up;
-      const next = drag({ ...tool.now().pose, body: worn.order.body }, j.grab, to);
+      const next = drag({ ...tool.now().pose, body: dollBody(worn.order.body) }, j.grab, to);
       tool.edit((d) => {
         d.pose = { ...next, pose: '', body: d.pose.body };
       });

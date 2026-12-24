@@ -150,6 +150,9 @@ export function assetFileInfo(bytes: Uint8Array): { ext: string; mime: string } 
   if (audio) return AUDIO_FILE_INFO[audio];
   const font = detectFontType(bytes);
   if (font) return FONT_FILE_INFO[font];
+  /* GLB、VRM（影片動作捕捉的角色） */
+  if (bytes[0] === 0x67 && bytes[1] === 0x6c && bytes[2] === 0x54 && bytes[3] === 0x46)
+    return { ext: 'glb', mime: 'model/gltf-binary' };
   /* JSON（動態圖形編排的 Lottie 動畫） */
   if (bytes[0] === 0x7b) return { ext: 'json', mime: 'application/json' };
   return { ext: 'png', mime: 'image/png' };

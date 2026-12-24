@@ -219,14 +219,18 @@ export interface MeshOptions {
   limit?: number;
   /** 小於這個體積（立方 mm）又沒有連著的碎塊丟掉 */
   crumb?: number;
+  /** 融邊大小差很多的形狀疊在一起時，填最大的那個；不填的話小的會太早被跳過，接縫會有缺口 */
+  soft?: number;
+  /** 只做這個範圍裡面的；形狀超出去的話，那裡是開口 */
+  within?: { low: P3; high: P3 };
 }
 
 export function meshSolids(
   solids: readonly Solid[],
-  { cell: want, limit = 22e6, crumb = 0.4 }: MeshOptions,
+  { cell: want, limit = 22e6, crumb = 0.4, soft = 0, within }: MeshOptions,
 ): Meshed {
   const list = [...solids].sort((a, b) => a.group - b.group);
-  const { low, high } = boundsOf(list, want);
+  const { low, high } = within ?? boundsOf(list, want);
   const bulk = (high[0] - low[0]) * (high[1] - low[1]) * (high[2] - low[2]);
   const cell = Math.max(want, Math.cbrt(bulk / limit));
   const nb = [0, 1, 2].map(
@@ -258,9 +262,10 @@ export function meshSolids(
     let bored = false;
     for (const s of cand) {
       const far = Math.sqrt((cx - s.at[0]) ** 2 + (cy - s.at[1]) ** 2 + (cz - s.at[2]) ** 2) - s.r;
-      if (far > reach + s.k) continue;
+      const wide = reach + (s.k > soft ? s.k : soft);
+      if (far > wide) continue;
       const d = s.f(cx, cy, cz);
-      if (d > reach + s.k) continue;
+      if (d > wide) continue;
       keep.push(s);
       if (s.mode === 'cut' || s.mode === 'bore') bored = true;
       else if (s.mode !== 'paint' && d < -reach) deep = true;
@@ -459,12 +464,12 @@ export function meshSolids(
   return tidy(
     { position, normal, index: Uint32Array.from(index), tone, shade },
     cell,
-    Math.max(crumb, 6 * cell ** 3),
+    within ? null : Math.max(crumb, 6 * cell ** 3),
   );
 }
 
-/** 找出一塊一塊的：裡面的空洞與碎屑丟掉，算體積與範圍 */
-function tidy(m: Mesh, cell: number, crumb: number): Meshed {
+/** 找出一塊一塊的：裡面的空洞與碎屑丟掉，算體積與範圍。crumb 是 null：有開口的網格算不出體積，全部留著 */
+function tidy(m: Mesh, cell: number, crumb: number | null): Meshed {
   const count = m.tone.length;
   const parent = new Int32Array(count).map((_, i) => i);
   const root = (i: number): number => {
@@ -495,7 +500,7 @@ function tidy(m: Mesh, cell: number, crumb: number): Meshed {
     const r = root(a);
     volume.set(r, (volume.get(r) ?? 0) + v);
   }
-  const keep = new Set([...volume].filter(([, v]) => v > crumb).map(([r]) => r));
+  const keep = new Set([...volume].filter(([, v]) => crumb === null || v > crumb).map(([r]) => r));
   const to = new Int32Array(count).fill(-1);
   let k = 0;
   const low = [1e9, 1e9, 1e9];

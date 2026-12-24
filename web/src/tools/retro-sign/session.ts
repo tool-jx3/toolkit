@@ -13,7 +13,7 @@ import { flickers, liveLamps } from './lamps';
 import type { Doc, FontRef } from './model';
 import { type Levels, Painter, paintFrame, paintSteps, planScene, type Scene } from './scene';
 import { docNow, type FontNote, useDoc, useSession } from './store';
-import { boldOf, canWrite, typedRows } from './text';
+import { boldOf, canWrite, evenPen, typedRows } from './text';
 
 let toaster: ((o: ToastOptions) => void) | null = null;
 export const setToaster = (t: ((o: ToastOptions) => void) | null): void => {
@@ -68,7 +68,8 @@ export async function lettersOf(d: Doc): Promise<{ name: FontReport; small: Font
       const redrawn = findGoogleFont(PEN_FONT.family)?.label ?? PEN_FONT.family;
       if (other.loaded) name = { ...other, redrawn };
     }
-    const pen = { hollow: look.lettering === 'inline', bold: boldOf(look.bold) };
+    const bold = evenPen(typedRows(d.name), name.letters, boldOf(look.bold));
+    const pen = { hollow: look.lettering === 'inline', bold };
     return { name: { ...name, letters: { ...name.letters, pen, wide } }, small };
   }
   const name = wide === 1 ? first : { ...first, letters: { ...first.letters, wide } };

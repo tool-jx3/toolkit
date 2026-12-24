@@ -9,8 +9,8 @@ import type { ArtLibraryProps } from './ArtLibrary';
 import { Button } from './Button';
 import { useToast } from './Toast';
 
-/** 去背物品、照片與景、古典版畫、剪紙、小圖案、手繪 */
-export type LibraryTab = 'item' | 'photo' | 'print' | 'cut' | 'motif' | 'drawn';
+/** 去背物品、照片與景、古典版畫、剪紙、小圖案、手繪、像素圖示 */
+export type LibraryTab = 'item' | 'photo' | 'print' | 'cut' | 'motif' | 'drawn' | 'pixel';
 
 export function ArtLibraryButton({
   onFile,

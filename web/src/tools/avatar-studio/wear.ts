@@ -894,7 +894,7 @@ export function makeTop(
     neck: o.neck,
     open: 0,
   });
-  const bind = long ? t.dress(0.7) : t.bind.body;
+  const bind = long ? t.dress(0.8) : t.bind.body;
   trimmed(t, b, o.hem, hemY, 'top', {
     bind,
     thick: 0.28,
@@ -1699,7 +1699,7 @@ export function makeOuter(
       ...opt,
     });
     const long = opt.hemY < t.hipY - 4;
-    const bind = long ? t.dress(more.swing ?? 0.72) : t.bind.body;
+    const bind = long ? t.dress(more.swing ?? 0.8) : t.bind.body;
     trimmed(t, b, more.hem ?? 'plain', opt.hemY, 'outer', {
       bind,
       thick: 0.45,
@@ -2570,7 +2570,7 @@ export function makeWaist(
             ],
             { flip: true },
           ),
-          { bind: t.skirt(0.55), thick: 0.2, sway: (_x, yy) => Math.max(0, (y - yy) / 40) },
+          { bind: t.skirt(0.8), thick: 0.2, sway: (_x, yy) => Math.max(0, (y - yy) / 40) },
         );
       t.add('sash', put(disc([0, 0, 0], [0.3, 0, 1], 1.8, 1.4), p), { bind });
       break;
@@ -2614,7 +2614,7 @@ export function makeWaist(
           },
           { flip: true, uv: [2, 3] },
         ),
-        { bind: t.skirt(0.75), thick: 0.2, print: true, uv: false },
+        { bind: t.skirt(0.8), thick: 0.2, print: true, uv: false },
       );
       t.add('band', t.belt(f, y - 1.2, y + 1.8, 0.6), { tone: 'sub', bind, thick: 0.3 });
       const { loops, knot } = bowGeo(10, 1.7, 0.25);
