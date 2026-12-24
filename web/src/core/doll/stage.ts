@@ -144,8 +144,7 @@ interface Item {
   kind: string;
 }
 
-const PART_ID: Record<string, number> = {};
-[
+const PARTS = [
   'pelvis',
   'belly',
   'chest',
@@ -167,12 +166,10 @@ const PART_ID: Record<string, number> = {};
   'middle',
   'ring',
   'pinky',
-].forEach((k, i) => {
-  PART_ID[k] = 10 + i;
-});
+];
 /** 頭用 1～4（十字線），左邊的部位再加 40；手上的東西 90 起，家具 120 起 */
 const idOf = (part: string, left: boolean) =>
-  part === 'head' ? 1 : PART_ID[part]! + (left ? 40 : 0);
+  part === 'head' ? 1 : 10 + PARTS.indexOf(part) + (left ? 40 : 0);
 
 export interface PaintOptions {
   kind: MapKind;
