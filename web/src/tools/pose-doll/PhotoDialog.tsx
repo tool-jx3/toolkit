@@ -150,7 +150,7 @@ function CameraShot({ onShot, onBack }: { onShot: (p: Picture) => void; onBack: 
           />
           <p
             aria-live="assertive"
-            className="absolute inset-0 m-0 grid place-items-center text-6xl font-bold text-white"
+            className="absolute inset-0 m-0 grid place-items-center text-3xl font-bold text-white"
           >
             {ready ? left || '' : <span className="text-sm font-normal">正在打開鏡頭…</span>}
           </p>

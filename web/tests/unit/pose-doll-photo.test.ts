@@ -20,49 +20,8 @@ import {
 import { matchCamera, photoRect } from '@/core/doll/photoView';
 import { type Joint, type Side, STANDARD } from '@/core/doll/skeleton';
 import { eyeOf, fitLook, type Look } from '@/core/doll/stage';
+import { shootPerson } from '../helpers/dollPerson';
 
-/** 人偶 → 照片：33 個關節點與手的 21 點 */
-function shoot(f: Figure, look: Look, aspect: number): Person {
-  const [r, u, b] = cameraAxes(look.yaw, look.pitch);
-  const eye = eyeOf(look);
-  const t = Math.tan((look.fov * Math.PI) / 360);
-  const { place, matrix } = standing(f);
-  const at = (j: Joint, v: [number, number, number] = [0, 0, 0]) =>
-    new Vector3(...v).applyQuaternion(place[j].q).add(place[j].p).applyMatrix4(matrix);
-  const s = skeletonOf(f, eye, true);
-  const k = (i: number) => s.body[i]!;
-  const both = (fn: (s: Side) => Vector3) => [fn('L'), fn('R')];
-  const face = [k(0), k(15), k(15), k(15), k(14), k(14), k(14), k(17), k(16), k(0), k(0)];
-  const points = [
-    ...face,
-    ...both((v) => at(`arm${v}`)),
-    ...both((v) => at(`fore${v}`)),
-    ...both((v) => at(`hand${v}`)),
-    ...both((v) => s.hands[v][17]!),
-    ...both((v) => s.hands[v][5]!),
-    ...both((v) => s.hands[v][2]!),
-    ...both((v) => at(`thigh${v}`)),
-    ...both((v) => at(`shin${v}`)),
-    ...both((v) => at(`foot${v}`)),
-    ...both((v) => at(`foot${v}`, [0, -5.6, -5])),
-    ...both((v) => at(`foot${v}`, [0, -5.6, 15])),
-  ];
-  const middle = at('hips');
-  const world = (p: Vector3): Spot => {
-    const d = p.clone().sub(middle).divideScalar(100);
-    return { x: d.dot(r), y: -d.dot(u), z: -d.dot(b), v: 1 };
-  };
-  const image = (p: Vector3): Spot => {
-    const d = p.clone().sub(eye);
-    const far = -d.dot(b) * t;
-    return { x: 0.5 + d.dot(r) / far / aspect / 2, y: 0.5 - d.dot(u) / far / 2, z: 0, v: 1 };
-  };
-  return {
-    image: points.map(image),
-    world: points.map(world),
-    hands: { L: s.hands.L.map(world), R: s.hands.R.map(world) },
-  };
-}
 const solo = POSES.filter((p) => p.actors.length === 1);
 const figureOfPose = (i: number): Figure => ({
   ...castEntry(solo[i]!, [plainFigure('f1')])[0]!,
@@ -101,7 +60,7 @@ describe('從照片做姿勢', () => {
       const f = figureOfPose(i);
       const dots = stageSpheres(f);
       const look = fitLook(dots, { yaw: 30, pitch: 12, fov: 30 }, 1);
-      const person = shoot(f, look, 1);
+      const person = shootPerson(f, look, 1);
       const p = poseFromPerson(person, { pitch: 12, body: STANDARD });
       /* 還原的人面向前面，鏡頭繞過去：轉回一樣的方向再比 */
       const back = { ...f, joints: p.joints, hands: p.hands, turn: look.yaw - p.yaw };
@@ -116,7 +75,7 @@ describe('從照片做姿勢', () => {
     const f = figureOfPose(0);
     for (const yaw of [-150, -60, 0, 45, 120]) {
       const look = fitLook(stageSpheres(f), { yaw, pitch: 5, fov: 30 }, 1);
-      const now = facingYaw(shoot(f, look, 1).world, 5);
+      const now = facingYaw(shootPerson(f, look, 1).world, 5);
       const off = ((now - yaw + 540) % 360) - 180;
       expect(Math.abs(off)).toBeLessThan(12);
     }
@@ -125,7 +84,7 @@ describe('從照片做姿勢', () => {
     const a = figureOfPose(0);
     const b = { ...figureOfPose(3), id: 'f2', x: 90, z: -60, turn: 40 };
     const look = fitLook([a, b].flatMap(stageSpheres), { yaw: 20, pitch: 10, fov: 36 }, 1.5);
-    const people = [a, b].map((f) => shoot(f, look, 1.5));
+    const people = [a, b].map((f) => shootPerson(f, look, 1.5));
     const poses = people.map((p) => poseFromPerson(p, { pitch: 10, body: STANDARD }));
     const yaw = poses[0]!.yaw;
     const figures = poses.map((p, i) => ({
