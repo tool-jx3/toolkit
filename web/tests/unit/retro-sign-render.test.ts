@@ -10,7 +10,7 @@ import { grain, noiseRow } from '@/tools/retro-sign/draw/noise';
 import { type Doc, KINDS, type Kind, newDoc } from '@/tools/retro-sign/model';
 import { SAMPLES } from '@/tools/retro-sign/samples';
 import { buildScene, Painter, paintFrame, paintSteps, planScene } from '@/tools/retro-sign/scene';
-import type { Letter, Letters } from '@/tools/retro-sign/text';
+import { type Letter, type Letters, layRows } from '@/tools/retro-sign/text';
 import { nodeCanvas } from '../helpers/nodeCanvas';
 
 /**
@@ -105,6 +105,23 @@ describe.runIf(nc)('畫出來', () => {
     const a = pixels(picture(d));
     expect(pixels(picture(structuredClone(d)))).toEqual(a);
     expect(pixels(picture({ ...d, seed: d.seed + 1 }))).not.toEqual(a);
+  });
+
+  it.each(KINDS)('%s：三種店名的寫法都畫得出來而且不一樣；字寬一點，排出來的店名就寬', (kind) => {
+    const paint = (l: Letters) =>
+      pixels(paintFrame(buildScene(planScene(make(kind, { age: 0 }), l, L), 0.2), on));
+    const pen = { hollow: false, bold: 0.145 };
+    const plain = paint(L);
+    const bold = paint({ ...L, pen });
+    expect(bold).not.toEqual(plain);
+    /* 霓虹的字中間本來就是燈管，沒有挖空 */
+    if (kind !== 'neon') expect(paint({ ...L, pen: { ...pen, hollow: true } })).not.toEqual(bold);
+    const across = layRows(['月光堂'], L);
+    const wide = layRows(['月光堂'], { ...L, wide: 1.5 });
+    expect(wide.w).toBeCloseTo(across.w * 1.5);
+    expect(wide.h).toBeCloseTo(across.h);
+    const down = layRows(['月光堂'], { ...L, wide: 1.5 }, { vertical: true });
+    expect(down.w).toBeCloseTo(layRows(['月光堂'], L, { vertical: true }).w);
   });
 
   it.each(KINDS)('%s：全新和廢墟看得出差別，中間慢慢變', (kind) => {

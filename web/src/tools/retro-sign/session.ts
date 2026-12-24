@@ -8,12 +8,12 @@ import type { ToastOptions } from '@/ui';
 import { type Canvas, finish, type Work } from './draw/kit';
 import { tooDense } from './draw/neon';
 import { flickerPlan, levelAt, STILL_LEVEL } from './flicker';
-import { type FontReport, prepareLetters, TUBE_FONT } from './fonts';
+import { type FontReport, PEN_FONT, prepareLetters, TUBE_FONT } from './fonts';
 import { flickers, liveLamps } from './lamps';
 import type { Doc, FontRef } from './model';
 import { type Levels, Painter, paintFrame, paintSteps, planScene, type Scene } from './scene';
 import { docNow, type FontNote, useDoc, useSession } from './store';
-import { typedRows } from './text';
+import { boldOf, canWrite, typedRows } from './text';
 
 let toaster: ((o: ToastOptions) => void) | null = null;
 export const setToaster = (t: ((o: ToastOptions) => void) | null): void => {
@@ -37,12 +37,12 @@ const PAUSE = 170;
 const fontCache = new Map<string, Promise<FontReport>>();
 
 /** 同一個字型、同樣的字只載一次；載不到的不記（下次再試） */
-function letters(ref: FontRef, text: string): Promise<FontReport> {
+function letters(ref: FontRef, text: string, thin = false): Promise<FontReport> {
   const chars = [...new Set(Array.from(text))].sort().join('');
-  const key = JSON.stringify([ref, chars]);
+  const key = JSON.stringify([ref, chars, thin]);
   let p = fontCache.get(key);
   if (!p) {
-    p = prepareLetters(ref, chars).then((r) => {
+    p = prepareLetters(ref, chars, thin).then((r) => {
       if (!r.loaded) fontCache.delete(key);
       return r;
     });
@@ -53,22 +53,40 @@ function letters(ref: FontRef, text: string): Promise<FontReport> {
 }
 
 export async function lettersOf(d: Doc): Promise<{ name: FontReport; small: FontReport }> {
-  const [name, small] = await Promise.all([
-    letters(d.looks[d.kind].font, d.name),
+  const look = d.looks[d.kind];
+  const thin = look.lettering !== 'font';
+  const [first, small] = await Promise.all([
+    letters(look.font, d.name, thin),
     letters(d.smallFont, d.sub + d.notes),
   ]);
+  const wide = look.wide / 100;
+  if (thin) {
+    /* 平頭粗線：太粗的字型削不出中心線，整個店名改照細的字型寫 */
+    let name = first;
+    if (first.loaded && !canWrite(typedRows(d.name), first.letters)) {
+      const other = await letters(PEN_FONT, d.name, true);
+      const redrawn = findGoogleFont(PEN_FONT.family)?.label ?? PEN_FONT.family;
+      if (other.loaded) name = { ...other, redrawn };
+    }
+    const pen = { hollow: look.lettering === 'inline', bold: boldOf(look.bold) };
+    return { name: { ...name, letters: { ...name.letters, pen, wide } }, small };
+  }
+  const name = wide === 1 ? first : { ...first, letters: { ...first.letters, wide } };
   if (d.kind !== 'neon' || !name.loaded || name.letters.face.family === TUBE_FONT.family)
     return { name, small };
   /* 霓虹：筆畫又粗又密的字彎不成管子，整個店名改照細的字型彎 */
   const rows = typedRows(d.name);
   if (!rows.length || !tooDense(rows, name.letters)) return { name, small };
-  const thin = await letters(TUBE_FONT, d.name);
+  const tube = await letters(TUBE_FONT, d.name);
   const bent = findGoogleFont(TUBE_FONT.family)?.label ?? TUBE_FONT.family;
-  return { name: thin.loaded ? { ...thin, bent } : name, small };
+  return {
+    name: tube.loaded ? { ...tube, letters: { ...tube.letters, wide }, bent } : name,
+    small,
+  };
 }
 
 const noteOf = (ref: FontRef, r: FontReport): FontNote | null =>
-  r.loaded && !r.swapped.length && !r.lost.length && !r.bent && !r.absent
+  r.loaded && !r.swapped.length && !r.lost.length && !r.bent && !r.redrawn && !r.absent
     ? null
     : {
         family: ref.family,
@@ -77,6 +95,7 @@ const noteOf = (ref: FontRef, r: FontReport): FontNote | null =>
         absent: !!r.absent,
         failed: !r.loaded,
         bent: r.bent ?? '',
+        redrawn: r.redrawn ?? '',
       };
 
 /* ---------- 亮度 ---------- */

@@ -4,8 +4,7 @@
  * 不亮的時候是乳白帶一點顏色的玻璃管；亮的時候中間最白、外面是顏色。
  */
 import { makeCanvas } from '@/core/image';
-import { ICONS, pathLines } from '../icons';
-import { letterCount } from '../model';
+import { MITER } from '@/core/lettering';
 import {
   type Bitmap,
   centreLines,
@@ -14,8 +13,18 @@ import {
   type Pt,
   rimOf,
   type Stroke,
-} from '../skeleton';
-import { drawText, faceCss, type Letter, type Letters, layRows, type TextBlock } from '../text';
+} from '@/core/lettering/skeleton';
+import { ICONS, pathLines } from '../icons';
+import { letterCount } from '../model';
+import {
+  drawText,
+  faceCss,
+  type Letter,
+  type Letters,
+  layRows,
+  type TextBlock,
+  writeLetter,
+} from '../text';
 import { layFace } from './face';
 import type { Job, Lit, Piece } from './job';
 import {
@@ -137,6 +146,18 @@ function letterTubes(
   width: number,
   lampOf: (i: number) => number,
 ): Tube[] {
+  /* 鐵皮字：燈管走在每一筆的正中間，兩頭縮在鐵皮裡面 */
+  if (b.letters.some((l) => l.pen))
+    return b.letters.map((l) => {
+      const w = writeLetter(l, l.pen?.bold ?? 0);
+      return {
+        lamp: lampOf(l.index),
+        color,
+        width: Math.min(width, w.weight * 0.36),
+        size: Math.sqrt(l.sx * l.sy),
+        strokes: w.strokes.map((s) => shorten(s, w.weight * 0.45)),
+      };
+    });
   const rim = isFat(b);
   return b.letters.map((l) => {
     const cos = Math.cos(l.turn);
@@ -160,9 +181,67 @@ function letterTubes(
   });
 }
 
+/** 自己的盡頭各縮短 by（太短的一筆至少留三分之一） */
+function shorten(s: Stroke, by: number): Stroke {
+  if (s.closed) return s;
+  let points = s.points;
+  let total = 0;
+  for (let i = 1; i < points.length; i++)
+    total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+  const cut = Math.min(by, total / 3);
+  for (const n of [0, 1]) {
+    if (!s.free || s.free[n]) {
+      const p = [...points];
+      let left = cut;
+      while (p.length > 1) {
+        const d = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]);
+        if (d > left) {
+          const t = left / d;
+          p[0] = [p[0][0] + (p[1][0] - p[0][0]) * t, p[0][1] + (p[1][1] - p[0][1]) * t];
+          break;
+        }
+        left -= d;
+        p.shift();
+      }
+      points = p;
+    }
+    points = [...points].reverse();
+  }
+  return { ...s, points };
+}
+
+/** 燈管後面的鐵皮字：深一點的燈管色，邊緣一圈亮邊 */
+function drawPlates(ctx: Ctx, b: TextBlock, color: Rgb): void {
+  const all = b.letters.map((l) => writeLetter(l, l.pen?.bold ?? 0));
+  ctx.save();
+  ctx.lineCap = 'butt';
+  ctx.lineJoin = 'miter';
+  ctx.miterLimit = MITER;
+  const body = rgbCss(mixRgb(color, [28, 18, 22], 0.42));
+  const layers: [number, number, string][] = [
+    [5, 7, 'rgba(0,0,0,.42)'],
+    [0, 0, rgbCss(mixRgb(color, [255, 244, 224], 0.72))],
+  ];
+  for (const [dx, dy, css] of layers) {
+    ctx.save();
+    ctx.translate(dx, dy);
+    for (const w of all) strokeAll(ctx, w.strokes, w.weight, css);
+    ctx.restore();
+  }
+  for (const w of all)
+    strokeAll(
+      ctx,
+      w.strokes.map((s) => shorten(s, w.weight * 0.09)),
+      w.weight * 0.82,
+      body,
+    );
+  ctx.restore();
+}
+
 /** 管子的粗細：照最密的字（線越長、線與線越近） */
 function tubeWidth(b: TextBlock): number {
   if (!b.letters.length) return 9;
+  if (b.letters.some((l) => l.pen)) return Math.sqrt(b.letters[0].sx * b.letters[0].sy) * 0.044;
   const size = Math.sqrt(b.letters[0].sx * b.letters[0].sy);
   const rim = isFat(b);
   const worst = b.letters.map((l) => bendLetter(l, rim).length).sort((p, q) => q - p)[
@@ -485,10 +564,13 @@ export function neon(job: Job): Piece {
       const tubeSheet = sheet(inset(box, -8), job.k);
       for (const t of cold) drawCold(tubeSheet, t);
       for (const t of cold) drawFittings(tubeSheet, t, job.seed);
+      const plates = (ctx: Ctx) => {
+        if (face.name.letters.some((l) => l.pen)) drawPlates(ctx, face.name, ink);
+      };
       const base =
         back === 'board'
-          ? yield* drawBoard(job, box, look.colors.ground)
-          : yield* drawLattice(job, box, face);
+          ? yield* drawBoard(job, box, look.colors.ground, plates)
+          : yield* drawLattice(job, box, face, plates);
       const { ctx } = base;
       ctx.save();
       ctx.translate(box.x, box.y);
@@ -569,7 +651,7 @@ export function neon(job: Job): Piece {
 }
 
 /** 烤漆的鐵底板，四邊折起來 */
-function* drawBoard(job: Job, b: Box, ground: string): Work<Sheet> {
+function* drawBoard(job: Job, b: Box, ground: string, plates: (ctx: Ctx) => void): Work<Sheet> {
   const s = sheet(b, job.k);
   const { ctx } = s;
   const c = hexRgb(ground);
@@ -586,6 +668,7 @@ function* drawBoard(job: Job, b: Box, ground: string): Work<Sheet> {
   );
   strokeBox(ctx, inset(b, 3.5), 9, 7, tone(1.42));
   strokeBox(ctx, inset(b, 7.5), 7, 2, 'rgba(0,0,0,.5)');
+  plates(ctx);
   const holes: Spot[] = [
     [17, 17],
     [b.w - 17, 17],
@@ -608,7 +691,12 @@ function* drawBoard(job: Job, b: Box, ground: string): Work<Sheet> {
 }
 
 /** 只有架子：角鐵焊的外框，字後面幾根橫桿，字與字之間幾根直桿 */
-function* drawLattice(job: Job, b: Box, face: { nameBox: Box; name: TextBlock }): Work<Sheet> {
+function* drawLattice(
+  job: Job,
+  b: Box,
+  face: { nameBox: Box; name: TextBlock },
+  plates: (ctx: Ctx) => void,
+): Work<Sheet> {
   const s = sheet(b, job.k);
   const { ctx } = s;
   const bar = (x: number, y: number, w: number, h: number) => {
@@ -634,6 +722,7 @@ function* drawLattice(job: Job, b: Box, face: { nameBox: Box; name: TextBlock })
   bar(b.x, b.y + b.h - e, b.w, e);
   bar(b.x, b.y, e, b.h);
   bar(b.x + b.w - e, b.y, e, b.h);
+  plates(ctx);
   const holes: Spot[] = [
     [7, 7],
     [b.w - 7, 7],
