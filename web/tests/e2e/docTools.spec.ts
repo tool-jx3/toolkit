@@ -222,6 +222,7 @@ const CASES: Case[] = [
   { id: 'log-theater', tab: '畫面', label: '標題', canvas: 'log-theater-canvas', view: '封面圖' },
   { id: 'voxel-walker', tab: '角色', label: '名字' },
   { id: 'planet-system', label: '名稱' },
+  { id: 'slime-squish', label: '名字' },
   { id: 'stream-goods', label: '頻道的名字', canvas: 'goods-canvas', view: '時間表' },
   { id: 'full-figure', label: '名字', canvas: 'figure-canvas' },
   { id: 'hero-mini', label: '名字' },
@@ -244,8 +245,11 @@ const CASES: Case[] = [
   { id: 'gamebook', label: '書名', canvas: 'gamebook-canvas', view: '地圖' },
   { id: 'pixel-planet', tab: '資料卡', label: '名字', canvas: 'planet-canvas', view: '資料卡' },
   { id: 'memory-reel', tab: '文字', label: '存檔用的名字' },
+  { id: 'vocal-harmony', tab: '畫面', label: '歌名' },
   { id: 'chara-qa', label: '標題', canvas: 'qa-canvas' },
   { id: 'photofit', tab: '畫像單', label: '對象', canvas: 'fit-canvas', view: '畫像單' },
+  /* 每個角度做好之前圖會一直換，圖片匯出在 spin-viewer.spec.ts */
+  { id: 'spin-viewer', tab: '畫面', label: '角色的名字' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */

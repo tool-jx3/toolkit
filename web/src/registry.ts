@@ -272,6 +272,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('SkyTNT/anime-segmentation'),
   },
   {
+    id: 'illust-touchup',
+    name: '插圖調整與消除',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'shin_no_kokera／AIイラストの調整屋さん',
+      url: 'https://x.com/shin_no_kokera/status/2135058051510264109',
+    },
+  },
+  {
     id: 'anime-rig',
     name: '2.5D 動態立繪',
     group: 'G3',
@@ -2211,6 +2221,12 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'Hero Forge', url: 'https://www.heroforge.com/' },
   },
   {
+    id: 'slime-squish',
+    name: '史萊姆捏捏樂',
+    group: 'G3',
+    status: 'live',
+  },
+  {
     id: 'cloth-folds',
     name: '布料皺褶參考',
     group: 'G3',
@@ -2240,6 +2256,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('Deep-Fold/PixelPlanets'),
   },
   {
+    id: 'vocal-harmony',
+    name: '歌聲和聲產生器',
+    group: 'G8',
+    status: 'live',
+    inspiration: github('852wa/UTAMITAI'),
+  },
+  {
     id: 'memory-reel',
     name: '走馬燈影片',
     group: 'G8',
@@ -2258,6 +2281,16 @@ export const TOOLS: readonly ToolEntry[] = [
     name: '模擬畫像',
     group: 'G12',
     status: 'live',
+  },
+  {
+    id: 'spin-viewer',
+    name: '旋轉立繪',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'ojigineko_tips／立繪轉一圈的文章',
+      url: 'https://x.com/ojigineko_tips/status/2135696937953468557',
+    },
   },
 ];
 
