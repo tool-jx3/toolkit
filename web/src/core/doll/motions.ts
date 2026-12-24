@@ -7,7 +7,7 @@ import { standing } from './figures';
 import { type HandShape, hand } from './hands';
 import { poseOf } from './library';
 import { castEntry, inPocket } from './poses/kit';
-import type { Joint, V3 } from './skeleton';
+import { FOOT_H, type Joint, type V3 } from './skeleton';
 import { type ArmSpec, type LegSpec, type PoseSpec, solvePose } from './solve';
 import { type Beat, beatAt, between, type Moment, mix, momentOf, smooth } from './tween';
 
@@ -54,6 +54,12 @@ export interface Motion {
 
 /* ---------- 走路這一類：腳踩在地上往後退 ---------- */
 
+/** 踮起來多高時，腳踝比踩平的時候高多少、往前多少（以腳掌前端為軸） */
+const TOE_OFF = 36;
+const heelUp = (() => {
+  const [c, s] = [Math.cos((TOE_OFF * Math.PI) / 180), Math.sin((TOE_OFF * Math.PI) / 180)];
+  return { y: FOOT_H * (c - 1) + 12.5 * s + 0.6, z: FOOT_H * s + 12.5 * (1 - c) };
+})();
 /** 一隻腳：踩著的時候往後，抬起來的時候往前；p＝0 是腳跟剛踩到 */
 function pace(p: number, side: 1 | -1, reach: number, high: number, wide = 6): LegSpec {
   const t = turnOf(p);
@@ -61,12 +67,17 @@ function pace(p: number, side: 1 | -1, reach: number, high: number, wide = 6): L
     const u = t / 0.6;
     const z = reach * (1 - 2 * u);
     if (u < 0.2) return { at: [wide * side, 0, z], pitch: -15 * (1 - u / 0.2), out: 6 };
-    return { at: [wide * side, 0, z], tip: 36 * smooth((u - 0.55) / 0.45), out: 6 };
+    return { at: [wide * side, 0, z], tip: TOE_OFF * smooth((u - 0.55) / 0.45), out: 6 };
   }
   const u = (t - 0.6) / 0.4;
   return {
-    at: [wide * side, high * Math.sin(Math.PI * u) + 2 * (1 - u), mix(-reach, reach, smooth(u))],
-    pitch: mix(40, -15, smooth(u)),
+    at: [
+      wide * side,
+      high * Math.sin(Math.PI * u) + heelUp.y * (1 - smooth(u)),
+      mix(heelUp.z - reach, reach, smooth(u)),
+    ],
+    pitch: mix(TOE_OFF, -15, smooth(u)),
+    toe: TOE_OFF * (1 - smooth(u * 2.5)),
     out: 6,
   };
 }
@@ -104,7 +115,7 @@ const run = (p: number, k: number): Acting => {
   };
 };
 const march = (p: number, k: number): Acting => {
-  const up = (q: number) => Math.max(0, wave(q)) ** 0.8;
+  const up = (q: number) => Math.max(0, wave(q)) ** 1.3;
   const leg = (q: number): LegSpec => ({ fk: [72 * up(q) * k, 1, 0, 84 * up(q) * k, 14 * up(q)] });
   return {
     hips: [1.5 * -wave(p), 90, 0],
@@ -136,13 +147,15 @@ const tiptoe = (p: number, k: number): Acting => {
 /* ---------- 原地的 ---------- */
 
 const jump = (p: number, k: number): Acting => {
-  const low = Math.max(bump(p, 0, 0.2, 0.24, 0.36), bump(p, 0.62, 0.72, 0.74, 0.95));
+  const low = Math.max(bump(p, 0, 0.2, 0.22, 0.33), bump(p, 0.65, 0.74, 0.76, 0.96));
   const air = p > 0.33 && p < 0.65 ? (p - 0.33) / 0.32 : 0;
   const high = 4 * air * (1 - air);
-  const push = bump(p, 0.24, 0.33, 0.6, 0.68);
+  const push = bump(p, 0.24, 0.33, 0.65, 0.72);
   const arms = mix(-46 * low, 165, bump(p, 0.26, 0.4, 0.52, 0.72));
   const leg = (x: number): LegSpec =>
-    air ? { fk: [22 * high, 4, 0, 40 * high, 34] } : { at: [x, 0, 0], out: 8, tip: 40 * push };
+    air
+      ? { fk: [7 + 15 * high, 1, 8, 15 + 25 * high, 32], toe: 40 * (1 - high) }
+      : { at: [x, 0, 0], out: 8, tip: 40 * push };
   return {
     hips: [0, null, -5 * low],
     sink: 26 * low * Math.min(1.3, k),

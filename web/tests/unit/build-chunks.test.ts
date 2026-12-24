@@ -343,6 +343,7 @@ const KNOWN_MODULE_WORK: Record<string, string> = {
   'core/bcdice/dice.worker.ts': 'Worker 的入口（exposeApi）',
   'core/bcdice/engine.ts':
     '拆開 bcdice 的 CommonJS 匯出（unwrap）；只有 dice.worker 用到，不經過入口',
+  'core/doll/human.worker.ts': 'Worker 的入口（exposeApi）：做人體的網格',
   'core/encode/encode.worker.ts': 'Worker 的入口（exposeApi）',
   'core/models/hash.worker.ts': 'Worker 的入口（exposeApi）',
   'core/onnx/onnx.worker.ts': 'Worker 的入口：設定 onnxruntime 再 exposeApi',
