@@ -2,6 +2,7 @@
 import { ImageUp } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { decodeEan13 } from '@/core/barcode';
+import { cameraError, closeCamera, openCamera } from '@/core/camera';
 import { pickFiles } from '@/core/files';
 import { Button, Dialog, DialogClose, Notice, Segmented } from '@/ui';
 import { addOne } from './actions';
@@ -63,15 +64,6 @@ interface Line {
   text: string;
   tone: 'ok' | 'have' | 'bad';
 }
-const cameraError = (e: unknown): string => {
-  const name = (e as { name?: string } | null)?.name;
-  if (name === 'NotAllowedError')
-    return '沒有鏡頭的權限。到瀏覽器的網站設定允許使用鏡頭，或改用照片。';
-  if (name === 'NotFoundError' || name === 'OverconstrainedError')
-    return '找不到鏡頭，請改用照片。';
-  return '鏡頭打不開，可能有別的程式正在用。也可以改用照片。';
-};
-
 export function ScanDialog({
   open,
   onOpenChange,
@@ -116,15 +108,11 @@ export function ScanDialog({
     setReady(false);
     setLines([]);
     const run = async () => {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error('no camera');
-      const s = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
-      });
+      const s = await openCamera('environment');
       stream = s;
       const el = video.current;
       if (!live || !el) {
-        for (const t of s.getTracks()) t.stop();
+        closeCamera(s);
         return;
       }
       el.srcObject = s;
@@ -162,7 +150,7 @@ export function ScanDialog({
     return () => {
       live = false;
       window.clearTimeout(timer);
-      for (const t of stream?.getTracks() ?? []) t.stop();
+      closeCamera(stream);
     };
   }, [open, found]);
 
