@@ -303,7 +303,7 @@ test('多張：切換、拿掉；一次匯出全部；只存消除的和原圖�
   await radio(page, '只有消除');
   await btn(page, '匯出 PNG').click();
   const link = result.getByRole('link', { name: '下載' });
-  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('download', '乙_消除.png');
   const plain = decodePng(await bytesOf(await download(page, () => link.click())));
   expect([...plain.rgba.slice(0, 3)]).toEqual([110, 130, 160]);
 
