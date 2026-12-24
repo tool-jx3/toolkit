@@ -135,7 +135,8 @@ function headFaces(s: Surface, k: Skull): Uint8Array {
     const face = mask && at < 1.045 && p[2] > 0.25 && p[1] < 0.62 && out > 0;
     if (whole || face || at < 0.8) use[f] = 0;
   }
-  return use;
+  /* 整頂都被當成假頭（像帽子一樣包住整顆頭的）：那就都是頭髮 */
+  return use.some(Boolean) ? use : use.fill(1);
 }
 const faceMid = (s: Surface, f: number): V3 => {
   const [a, b, c] = [s.tri[f * 3]! * 3, s.tri[f * 3 + 1]! * 3, s.tri[f * 3 + 2]! * 3];

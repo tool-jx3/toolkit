@@ -150,19 +150,6 @@ export function finish(s: Strands, o: Style, seed = 1): Fibers {
   return { n, points: N, pos, parent, luck, length, stray };
 }
 
-/** 畫幾成的時候要平均地少，不可以只剩前面的：把順序打散 */
-export function shuffled(n: number, seed = 9): Uint32Array {
-  const rnd = random(seed);
-  const o = Uint32Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    const t = o[i]!;
-    o[i] = o[j]!;
-    o[j] = t;
-  }
-  return o;
-}
-
 /** 一根頭髮在 t（0 根～1 尾）有多粗（最粗的幾成） */
 export const taperAt = (t: number, taper: number): number =>
   (1 - 0.35 * smooth(0.12, 0, t)) * (1 - taper * smooth(0.35, 1, t) * 0.92);

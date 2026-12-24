@@ -51,7 +51,7 @@ export const VIEW_HINT: Record<ViewId, string> = {
   fiber: '長好的髮絲。',
   compare: '左邊是髮絲，右邊是原本的模型；拖中間的線。',
   source: '放進來的模型。',
-  flow: '每一束往哪裡長：從髮根到髮尾由暗到亮。',
+  flow: '每一束一種顏色，看得出頭髮往哪裡長。',
   shell: '給遊戲用的輕量模型：帶透明貼圖的髮片，或實心髮束。',
 };
 export const KIND_LABEL: Record<Kind, string> = { hair: '頭髮', beard: '鬍子' };
