@@ -393,7 +393,7 @@ export const GARMENTS: readonly Garment[] = [
     en: 'long flowing cape',
     slot: 'outer',
     fabric: 'wool',
-    cut: { kind: 'cape', long: 0.92, fan: 190, round: 210 },
+    cut: { kind: 'cape', long: 0.92, fan: 165, round: 150 },
   },
   {
     id: 'cloak',

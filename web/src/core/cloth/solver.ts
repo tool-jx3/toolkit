@@ -85,6 +85,8 @@ export class Solver {
   gravity = GRAVITY;
   /** 家具離原位多遠（1＝在 `Block.from`、0＝放好了）：坐下以後才推過來，布才會留在椅面上 */
   slide = 0;
+  /** 剛穿上的時候：外面那層就算陷在裡面很深，也推到外面來 */
+  sorting = false;
   private slid = this.slide;
   time = 0;
   /** 0～1：要它靜下來的時候慢慢加大，晃動很快就停 */
@@ -578,10 +580,11 @@ export class Solver {
     }
   }
   private findPairs(): void {
-    const { n, x, heads, nextIn, nearStart, nearList, w, stuck } = this;
+    const { n, x, heads, nextIn, nearStart, nearList, w, stuck, layer } = this;
     this.findStuck();
-    const reach = this.gap * 1.35;
+    const reach = this.gap * (this.sorting ? 3 : 1.35);
     const r2 = reach * reach;
+    const far2 = this.sorting ? (this.gap * 1.35) ** 2 : 0;
     const inv = 1 / reach;
     const mask = heads.length - 1;
     heads.fill(-1);
@@ -612,6 +615,9 @@ export class Solver {
               )
                 continue;
               if (w[i] === 0 && w[j] === 0) continue;
+              /* 理順的時候看得比較遠，但同一層的還是只管旁邊的 */
+              if (far2 > 0 && dx * dx + dy * dy + dz * dz > far2 && Math.abs(layer[i]! - layer[j]!) < 0.6)
+                continue;
               let linked = false;
               for (let e = nearStart[i]!; e < nearStart[i + 1]!; e++)
                 if (nearList[e] === j) {
@@ -637,7 +643,8 @@ export class Solver {
   }
   private apart(): void {
     const { x, w, prev, pairs, pairCount, layer, normal, rub, fat } = this;
-    const most = this.gap ** 2 * 1.8;
+    const deep = this.sorting ? 3 : 1;
+    const most = (this.gap * deep) ** 2 * 1.8;
     const sheet = this.step * 0.5;
     /* 一小步最多推開一點：疊得很深時慢慢分開，不會炸開 */
     const shove = this.step * SHOVE;
@@ -661,7 +668,13 @@ export class Solver {
       let py = 0;
       let pz = 0;
       const diff = layer[i]! - layer[j]!;
-      if (Math.abs(diff) > 0.25) {
+      const alike =
+        normal[a]! * normal[b]! +
+        normal[a + 1]! * normal[b + 1]! +
+        normal[a + 2]! * normal[b + 2]!;
+      if (Math.abs(diff) > 0.25 && (alike > 0.1 || deep > 1)) {
+        /* 一個在前片、一個在後片（身側、袖子的邊）：分不出誰在外面，先不管 */
+        if (alike <= 0.1) continue;
         /* 不同層：外面那層要在裡面那層的外側 */
         if (diff < 0) {
           [i, j, a, b] = [j, i, b, a];
@@ -670,7 +683,7 @@ export class Solver {
           dz = -dz;
         }
         const s = dx * normal[b]! + dy * normal[b + 1]! + dz * normal[b + 2]!;
-        if (s >= sheet || s < -gap) continue;
+        if (s >= sheet || s < -gap * deep) continue;
         const push = Math.min((sheet - s) * 0.5, shove);
         px = normal[b]! * push;
         py = normal[b + 1]! * push;
@@ -722,6 +735,7 @@ export class Solver {
       let fx = 0;
       let fy = 0;
       let fz = 0;
+      let first = 0;
       for (let c = 0; c < count; c++) {
         const mv = movers[close[i * NEAR + c]!]!;
         const s = mv.shape;
@@ -767,8 +781,10 @@ export class Solver {
         const nx = (m[q]! * ax + m[q + 1]! * ay + m[q + 2]! * az) / size;
         const ny = (m[q + 4]! * ax + m[q + 5]! * ay + m[q + 6]! * az) / size;
         const nz = (m[q + 8]! * ax + m[q + 9]! * ay + m[q + 10]! * az) / size;
-        if (fx * nx + fy * ny + fz * nz < -0.2) continue;
+        const limb = mv.limb ?? 0;
+        if (limb !== first && fx * nx + fy * ny + fz * nz < -0.2) continue;
         if (fx === 0 && fy === 0 && fz === 0) {
+          first = limb;
           fx = nx;
           fy = ny;
           fz = nz;

@@ -216,6 +216,7 @@ export class Play {
     const still = this.quiet > REST + CALM + 30 || (this.quiet > REST && s.speed < 1);
     if (!still) {
       s.calm = Math.min(1, Math.max(0, (this.quiet - REST) / CALM));
+      s.sorting = this.clock < this.wait;
       s.wind = this.breeze();
       s.setPose(this.pose);
       s.advance();
@@ -245,10 +246,11 @@ export class Play {
     } else this.solver.slide = 0;
     const m = this.motion;
     if (m !== 'none') {
-      const at = this.solver.time - this.motionAt;
-      now = this.act(now, m, at);
+      /* 走路、跑步：風先把披風吹到後面，手再開始擺，才不會擺到披風外面 */
+      const at = this.solver.time - this.motionAt - (m === 'run' || m === 'walk' ? 0.7 : 0);
+      if (at > 0) now = this.act(now, m, at);
       /* 一開始慢慢加進來 */
-      if (at < 0.5) now = between(this.now!, now, smooth(at / 0.5) * 0.3 + 0.02);
+      if (at < 0.8) now = between(this.now!, now, smooth(Math.max(0, at) / 0.8) * 0.3 + 0.01);
     }
     this.now = now;
     writePose(placeStance(this.rig!.m, now), this.pose);

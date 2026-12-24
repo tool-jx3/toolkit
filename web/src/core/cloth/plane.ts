@@ -288,8 +288,8 @@ export function cutFlat(sides: readonly Side[], step: number, tone?: ToneAt): Fl
     };
     const corners = new Set(Object.values(named).flatMap((ids) => [ids[0]!, ids.at(-1)!]));
     const toward = (i: number, j: number): P2 => [
-      (uv[j * 2]! - uv[i * 2]!) * 0.51,
-      (uv[j * 2 + 1]! - uv[i * 2 + 1]!) * 0.51,
+      (uv[j * 2]! - uv[i * 2]!) * 0.499,
+      (uv[j * 2 + 1]! - uv[i * 2 + 1]!) * 0.499,
     ];
     /* 邊上的點只沿著邊走，縫起來才對得上 */
     const slide = Array.from({ length: rim }, (_, i) => [
@@ -299,7 +299,7 @@ export function cutFlat(sides: readonly Side[], step: number, tone?: ToneAt): Fl
     for (let i = 0; i < rim; i++) if (!corners.has(i)) move(i, slide[i]!);
     const around = Array.from({ length: 16 }, (_, k): P2 => {
       const a = (k * Math.PI) / 8;
-      return [Math.cos(a) * step * 0.51, Math.sin(a) * step * 0.51];
+      return [Math.cos(a) * step * 0.499, Math.sin(a) * step * 0.499];
     });
     for (let i = rim; i < uv.length / 2; i++) move(i, around);
   }

@@ -153,10 +153,12 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
   const d: P2 = [Math.cos(a), -Math.sin(a)];
   const up: P2 = [Math.sin(a), Math.cos(a)];
   const limb = t.rig.body.limb / 100;
-  const thick = 4.9 * (0.3 + 0.7 * limb);
+  /** 穿在外面的要大一點，袖子、腋下、肩線都離裡面那件遠一些 */
+  const grow = layer * 0.7;
+  const thick = 4.9 * (0.3 + 0.7 * limb) + grow;
   const loose = t.loose;
   const chest = girth(t, place.chest.p.y + 14);
-  const hw = (chest.round / 4) * c.chest * loose;
+  const hw = (chest.round / 4) * c.chest * loose + grow;
   const top = (x: number) => {
     /* 從身體裡面往上找到肩線；往下找會先碰到下巴 */
     for (let y = arm.y - 5; y < arm.y + 22; y += 0.3) if (t.torso.distance(x, y, 0) > 0.8) return y;
@@ -259,6 +261,19 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
     return k;
   };
   const pad = 1 + layer * 0.7;
+  const seams = shared.filter((e) => e.name !== 'cuff' && e.name !== 'hole').map((e) => e.points);
+  const fromSeam = (x: number, y: number) => {
+    let best = Infinity;
+    for (const pts of seams)
+      for (let i = 1; i < pts.length; i++) {
+        const [a, b] = [pts[i - 1]!, pts[i]!];
+        const [bx, by] = [b[0] - a[0], b[1] - a[1]];
+        const len = bx * bx + by * by;
+        const k = len ? Math.min(1, Math.max(0, ((x - a[0]) * bx + (y - a[1]) * by) / len)) : 0;
+        best = Math.min(best, Math.hypot(a[0] + bx * k - x, a[1] + by * k - y));
+      }
+    return best;
+  };
   const put =
     (dir: 1 | -1, extra = 0) =>
     (u: number, v: number): P3 => {
@@ -267,7 +282,9 @@ export function sewTop(t: Tailor, c: TopCut, layer: number): Made {
       const leg = Math.abs(place.shinL.p.x);
       if (v < place.hips.p.y && Math.abs(u) < leg)
         z = dir * Math.max(Math.abs(z), Math.abs(depth(t, leg, v, dir, pad)));
-      return [u, v, z + dir * (Math.abs(z) > 0.6 ? extra : 0)];
+      /* 身體外面（袖子下面、身側）也要鼓起來一點，外面那件才包得住裡面那件 */
+      const round = Math.min(1, fromSeam(Math.abs(u), v) / 4) * (0.6 + layer * 1.7);
+      return [u, v, dir * Math.max(Math.abs(z) + (Math.abs(z) > 0.6 ? extra : 0), round)];
     };
 
   const sew = new Sewing();
@@ -767,7 +784,8 @@ export function sewCape(t: Tailor, c: CapeCut, layer: number): Made {
     { name: 'start', points: line(polar(r0, 270 - deg / 2), polar(r0 + drop, 270 - deg / 2)) },
   ];
   const sew = new Sewing();
-  const pad = 1.4 + layer * 0.7;
+  /* 先離裡面的衣服遠一點，才不會一開始就穿過去 */
+  const pad = 1.4 + layer * 1.8;
   const tone = (u: number, v: number) => {
     if (!c.trim) return 0;
     const r = Math.hypot(u, v) - r0;
