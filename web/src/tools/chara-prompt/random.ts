@@ -72,6 +72,7 @@ export function roll(
     chara.name = '';
     chara.moreZh = '';
     chara.moreEn = '';
+    chara.facts = [];
   }
   if (!keep('hair')) {
     const h = one().chara;
@@ -122,7 +123,7 @@ export function roll(
     shot.pose = s.pose;
     shot.staged = null;
     shot.tone = s.tone;
-    if (shot.aim === 'scene') {
+    if (shot.aim === 'scene' || shot.aim === 'cast') {
       shot.backdrop = random() < 0.8 ? s.backdrop : pick(keysOf(BACKDROP));
       shot.light = random() < 0.8 ? s.light : pick(keysOf(LIGHT));
     }
