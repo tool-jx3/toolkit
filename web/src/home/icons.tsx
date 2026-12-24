@@ -637,6 +637,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'floor-plan': House,
   'map-fx': Route,
   'world-map': Compass,
+  'planet-system': Earth,
   'terrain-block': Mountain,
   'tile-map': BrickWall,
   'cross-section': Building2,

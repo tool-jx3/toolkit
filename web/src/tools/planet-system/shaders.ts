@@ -484,10 +484,12 @@ void main(){
   float sea=uFam==1?-99.:uSea>0.?-2.5+uSea*3.:-99.;
   vec3 ro=vec3(0,max(hill(vec2(0),4),sea)+3.2,0);
   float t=.6,hitT=-1.;const float FAR=520.;
-  if(rd.y<.5){float lt=0.;
-    for(int i=0;i<150;i++){vec3 p=ro+rd*t;float dy=p.y+t*t*3e-6-hill(p.xz,t<60.?7:t<200.?6:5);
+  if(rd.y<.5){float lt=0.,dy=9.,top=uFam==1?12.:1.9*(5.2+30.*uRel)+5.;
+    /* 離地面還遠的時候算粗的就好；高過最高的山就不用再找 */
+    for(int i=0;i<120;i++){vec3 p=ro+rd*t;if(rd.y>0.&&p.y>top)break;int fine=t<60.?7:t<200.?6:5;
+      dy=p.y+t*t*3e-6-hill(p.xz,dy>8.?3:dy>3.?4:fine);
       if(dy<.0012*t){float a=lt,b=t;for(int k=0;k<5;k++){float m=(a+b)*.5;vec3 q=ro+rd*m;if(q.y+m*m*3e-6-hill(q.xz,7)<0.)b=m;else a=m;}hitT=b;break;}
-      lt=t;t+=max(dy*.42,.012*t);if(t>FAR)break;}}
+      lt=t;t+=max(dy*.55,.013*t);if(t>FAR)break;}}
   float ws=rd.y<-1e-4?(sea-ro.y)/rd.y:-1.;bool water=false;
   if(ws>0.&&(hitT<0.||ws<hitT)){hitT=ws;water=true;}
   if(hitT<0.&&rd.y>=0.)discard;
@@ -518,7 +520,7 @@ void main(){
       if(sea>-90.)c=mix(c,mix(uK[1],uK[2],.4)*.8,smoothstep(1.2,.1,h-sea)*.8);}
     col=c*amb;
     for(int j=0;j<uLn;j++){float mu=L[j].y;if(mu<-.05)continue;float df=max(0.,dot(n,L[j]));float sh=1.;
-      if(df>0.){float tt=1.5;for(int i=0;i<14;i++){vec3 x=vec3(q.x,h,q.y)+L[j]*tt;float g=x.y-hill(x.xz,4);sh=min(sh,.5+8.*g/tt);if(sh<=0.||x.y>60.)break;tt*=1.42;}sh=clamp(sh,0.,1.);}
+      if(df>0.){float tt=1.5;for(int i=0;i<10;i++){vec3 x=vec3(q.x,h,q.y)+L[j]*tt;float g=x.y-hill(x.xz,4);sh=min(sh,.5+8.*g/tt);if(sh<=0.||x.y>60.)break;tt*=1.6;}sh=clamp(sh,0.,1.);}
       col+=c*Lc[j]*sunThrough(max(mu,0.))*df*sh*smoothstep(-.05,.02,mu)*1.25;}
     if(uFam==3||uFam==6)col+=uGloC*uGlo*smoothstep(.055,0.,abs(vn(q*.09+3.)-.5))*(.5+v)*1.8;
     if(uFam==5)col+=uGloC*uGlo*pow(vn(q*.7+uClock*.02),8.)*2.;

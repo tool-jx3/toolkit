@@ -259,9 +259,7 @@ export function mountSky(root: HTMLElement, o: SkyConfig, libs: SkyLibs): { dest
   const shot = () => pilot.shot(o);
   let raf = 0;
   let last = 0;
-  let sharp = 1;
-  let count = 0;
-  let spent = 0;
+  const quality = kit.quality();
   let tick = 0;
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
@@ -282,10 +280,11 @@ export function mountSky(root: HTMLElement, o: SkyConfig, libs: SkyLibs): { dest
       dirty = true;
     }
     const moving = pilot.step(dt);
-    if (!moving && !dirty && !engine.busy) return;
+    const fine = quality.next(real, moving || dirty, engine.busy, !!pilot.cam.ground);
+    if (!fine) return;
     dirty = false;
     const v = shot();
-    engine.resize(w * sharp, h * sharp);
+    engine.resize(w * fine, h * fine);
     engine.render(v);
     ctx.drawImage(engine.canvas, 0, 0, w, h);
     marks = engine.marks(v);
@@ -293,15 +292,6 @@ export function mountSky(root: HTMLElement, o: SkyConfig, libs: SkyLibs): { dest
       o.names && cover.hidden ? labels.draw(ctx, w, h, marks, { ...o.font, focus: v.cam.at }) : [];
     if (v.cam.ground && ++tick % 15 === 0 && document.activeElement !== hour)
       hour.value = String(pilot.hour());
-    /* 畫不動的裝置：降低細緻度 */
-    if (moving && ++count > 6) {
-      spent += real;
-      if (count === 26) {
-        if (spent / 20 > 0.05 && sharp > 0.35) sharp *= 0.7;
-        spent = 0;
-        count = 0;
-      }
-    }
   };
   raf = requestAnimationFrame(frame);
   for (const m of o.maps) {

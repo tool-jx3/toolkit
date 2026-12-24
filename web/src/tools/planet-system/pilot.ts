@@ -46,6 +46,14 @@ export interface PilotKit {
   aim(sys: SkySystem, id: string, aspect: number): Aim;
   /** 滑鼠、手指、滾輪；回傳拿掉的方法 */
   steer(el: HTMLElement, pilot: Pilot, hooks: SteerHooks): () => void;
+  quality(): Quality;
+}
+/** 畫多細：畫不動的裝置先降低細緻度，停下來再補一張清楚的 */
+export interface Quality {
+  /** 每一格問一次；0 是這一格不用畫，不然是長寬的倍數 */
+  next(seconds: number, active: boolean, busy: boolean, ground: boolean): number;
+  /** 已經降到最低還是一格要幾秒；0 是畫得動 */
+  slow(): number;
 }
 
 export function pilotKit(): PilotKit {
@@ -371,5 +379,52 @@ export function pilotKit(): PilotKit {
       el.removeEventListener('wheel', wheel);
     };
   };
-  return { create, aim, steer };
+  const quality = (): Quality => {
+    /* 太空與地面分開記：地面比較難畫 */
+    const kept = [1, 1];
+    /** 整張都畫清楚大概要幾秒 */
+    const whole = [0, 0];
+    let drawn = 0;
+    let sum = 0;
+    let n = 0;
+    let heavy = 0;
+    let warm = 0;
+    let still = 0;
+    let late = 0;
+    return {
+      next(seconds, active, busy, ground) {
+        const g = ground ? 1 : 0;
+        /* 上一格是照降過的細緻度畫的，這段時間才算數；剛打開的幾格在準備，不算 */
+        if (drawn === g + 1 && ++warm > 6) {
+          const real = Math.min(4, seconds);
+          sum += real;
+          n++;
+          heavy = real > 0.22 ? heavy + 1 : 0;
+          if (heavy > 1 || n >= 16) {
+            const each = heavy > 1 ? real : sum / n;
+            whole[g] = each / (kept[g] * kept[g]);
+            late = 0;
+            if (each > 0.05) {
+              if (kept[g] > 0.36) kept[g] = Math.max(0.35, kept[g] * (each > 0.2 ? 0.55 : 0.75));
+              else late = each;
+            }
+            sum = 0;
+            n = 0;
+            heavy = 0;
+          }
+        }
+        drawn = 0;
+        if (active || busy) {
+          still = 0;
+          drawn = g + 1;
+          return kept[g];
+        }
+        if (kept[g] >= 1 || ++still !== 12) return 0;
+        /* 補一張清楚的，但是不要讓畫面停住超過半秒左右 */
+        return clamp(Math.sqrt(0.6 / Math.max(0.01, whole[g])), kept[g], 1);
+      },
+      slow: () => late,
+    };
+  };
+  return { create, aim, steer, quality };
 }

@@ -270,6 +270,7 @@
 | `roll20-import` | Roll20 角色卡匯入 | [롤20세팅／탐사자 시트 데이터 입력기](https://trpgdata.tistory.com/35)（CC BY-NC，改自 kibkibe/roll20-api-scripts；只參考功能）、[Roll20/roll20-character-sheets](https://github.com/Roll20/roll20-character-sheets)（MIT；角色卡的屬性名稱與預設值） | —（新收錄，沒有舊版） |
 | `pdf-reader` | PDF 分欄閱讀器 | [shiki365/pdf-column-reader](https://github.com/shiki365/pdf-column-reader)（MIT） | —（新收錄，沒有舊版） |
 | `terrain-block` | 立體地形沙盤 | [Piers Cowburn／Topography](https://typo.toys/topography)（未授權；只參考功能，算法、模型、配色與範本都是本站自己做的） | —（新收錄，沒有舊版） |
+| `planet-system` | 架空恆星系 | [GAJDVXHJ／アナンティア](https://x.com/i/status/2135823718060569081)（介紹自己架空世界恆星系的網站；沒有寫授權；只看了介紹的貼文，沒有看到原作本身；程式、外觀、範本與文字都是本站自己做的） | —（新收錄，沒有舊版） |
 | `mystery-cast` | 謀殺之謎配役 | [azumay-ybk/Madamisu_haiyaku](https://github.com/azumay-ybk/Madamisu_haiyaku)（只有一行 README 的點子，沒有程式與授權；功能與程式本站自己做） | —（新收錄，沒有舊版） |
 | `card-print` | 卡牌與小冊子列印 | [mephitrpg/rpg-cards](https://github.com/mephitrpg/rpg-cards)（MIT）、[lukaszlasek/imposition-imp](https://github.com/lukaszlasek/imposition-imp)（MIT；小冊子拼版） | —（新收錄，沒有舊版） |
 | `table-buttons` | 隨機表按鈕產生器 | [Tetoriapot/scenebutton-maker](https://github.com/Tetoriapot/scenebutton-maker)（未授權；只參考功能，程式、文字、範例、範本與圖示本站自己做） | —（新收錄，沒有舊版） |
@@ -858,6 +859,8 @@
 `full-figure`（全身立繪，2026-12-24，同一次想到的第三個）：只參考 [CHARAT](https://charat.me/) 這類網站「選零件組成全身的角色」的做法，沒有讀它的程式，也沒有使用它或其他捏角色網站上任何人的圖與文字。頭的零件和扁平風頭像同一份（`web/src/core/flat`），身體、衣服、手上的東西都是本站自己畫的向量圖。
 
 `stream-goods`（直播小物，2026-12-24）由本站原創：使用者希望站內有直播素材網站的功能，對照後補上時間表、資訊面板、提示動畫、訂閱徽章四樣。沒有讀過任何網站的程式，也沒有使用它們的圖與文字；圖案是本站共用的紋章與小圖案。
+
+`planet-system`（架空恆星系，2026-12-24，使用者貼了一則 X 貼文）：[GAJDVXHJ 的貼文](https://x.com/i/status/2135823718060569081)介紹可以寫實地確認自己架空世界「アナンティア」恆星系的網站，沒有寫授權。原作的頁面在開發時打不開，所以只照貼文的說明，做成任何人都能設定自己恆星系的工具；沒有讀它的程式，也沒有使用它的世界、名字、圖與文字。畫面引擎（WebGL2）、星球的地表、12 個範本與名字的字表都是本站自己寫的；「太陽系」範本的數字是公開的天文資料。
 
 `hero-mini`（立體冒險者棋子，2026-12-24，同一次想到的第四個）：只參考 [Hero Forge](https://www.heroforge.com/) 這類網站「選零件組成可以列印的立體棋子」的做法，沒有讀它的程式，也沒有使用它的模型、圖與文字。身體、臉、衣服、武器、底座都是本站用算式做的形狀（`web/src/core/sdf`），骨架和人物姿勢參考同一份（`web/src/core/doll`）。
 

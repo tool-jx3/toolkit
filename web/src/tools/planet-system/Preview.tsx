@@ -191,10 +191,7 @@ export function Preview({ card }: { card: Picture | null }) {
 
     let raf = 0;
     let last = 0;
-    let sharp = 1;
-    let still = 0;
-    let count = 0;
-    let slow = 0;
+    const quality = kit.quality();
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const real = last ? (now - last) / 1000 : 0;
@@ -204,10 +201,8 @@ export function Preview({ card }: { card: Picture | null }) {
       pilot.speed = v.play ? v.speed : 0;
       pilot.auto = v.auto;
       const moving = pilot.step(Math.min(0.12, real));
-      if (moving || dirty) still = 0;
-      /* 停下來之後補一張清楚的 */ else if (sharp < 1 && ++still === 12) dirty = true;
-      if (!moving && !dirty && !engine.busy) return;
-      const fine = moving || still < 12 ? sharp : 1;
+      const fine = quality.next(real, moving || dirty, engine.busy, !!pilot.cam.ground);
+      if (!fine) return;
       dirty = false;
       const doc = tool.now();
       const shot = pilot.shot(doc);
@@ -223,20 +218,10 @@ export function Preview({ card }: { card: Picture | null }) {
             focus: shot.cam.at,
           })
         : [];
-      /* 畫不動的裝置：先降低細緻度，還是太慢就停住時間 */
-      if (moving && count >= 0 && ++count > 6) {
-        slow += real;
-        if (count === 22) {
-          const each = slow / 16;
-          slow = 0;
-          count = 0;
-          if (each > 0.05 && sharp > 0.4) sharp *= 0.7;
-          else if (each > 0.16 && (v.play || v.auto)) {
-            count = -1;
-            patchView({ play: false, auto: false });
-            toast({ title: S.slow });
-          }
-        }
+      /* 降到最低還是太慢：停住時間 */
+      if (quality.slow() > 0.16 && (v.play || v.auto)) {
+        patchView({ play: false, auto: false });
+        toast({ title: S.slow });
       }
     };
     raf = requestAnimationFrame(tick);
