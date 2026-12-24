@@ -184,7 +184,12 @@ export function dressUp(fig: Figure, o: Outfit, coarse = false): Wardrobe {
   if (o.outer.kind !== 'none')
     list.push({
       slot: 'outer',
-      garment: makeOuter(tailor('outer'), o.outer, Math.max(loose, waistLoose * 0.8)),
+      garment: makeOuter(
+        tailor('outer'),
+        o.outer,
+        Math.max(loose, waistLoose * 0.8),
+        o.bottom.kind,
+      ),
     });
 
   /* 紮進去的上衣：腰以下整片拿掉，寬鬆的衣服才不會蓋到褲子外面 */

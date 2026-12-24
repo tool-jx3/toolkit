@@ -1453,7 +1453,9 @@ export function makeBottom(
         { tone: 'sub', bind: t.bind.trunk, thick: 0.3 },
       );
     }
-    const reach = low + (top - low) * 0.42;
+    /* 窄裙貼著腿，裡面的打底褲腳會從裙子鼓出來，所以藏到比較下面 */
+    const narrow = o.kind === 'tight' || o.kind === 'mermaid';
+    const reach = low + (top - low) * (narrow ? 0.16 : 0.42);
     t.covers(
       (x, y, z) =>
         y < top - 0.6 &&
@@ -1657,12 +1659,28 @@ export function makeBottom(
 }
 
 /* ---------- 外套 ---------- */
-export function makeOuter(t: Tailor, o: OuterWear, topLoose: number): Garment {
+/** 裙子上的短外套：[最多蓋到腰下幾公分, 下擺張開多少] */
+const OVER_SKIRT: Partial<Record<Bottom, [number, number]>> = {
+  bubble: [4, 0],
+  circle: [4, 1],
+  tiered: [4, 0.5],
+  flare: [8, 2.5],
+  long: [8, 2.5],
+  pleated: [9, 3],
+};
+export function makeOuter(
+  t: Tailor,
+  o: OuterWear,
+  topLoose: number,
+  /** 下面的裙子：短外套太長會插進蓬起來的裙子裡，所以收短、下擺張開一點 */
+  skirt: Bottom = 'none',
+): Garment {
   if (o.kind === 'none') return t.out;
   const loose = Math.max(1.5, topLoose + 1.0) + (o.fit / 100) * 2.4;
   const k = o.length / 100;
   const gap = 1.2 + (o.open / 100) * 11;
-  const down = (cm: number) => t.waistY - cm * k;
+  const [most, spread] = OVER_SKIRT[skirt] ?? [1000, 0];
+  const down = (cm: number) => t.waistY - (cm * k < 30 ? Math.min(cm * k, most) : cm * k);
   const sl = o.sleeveLength;
   const build = (
     opt: Partial<BodiceOptions> & { hemY: number },
@@ -1671,7 +1689,7 @@ export function makeOuter(t: Tailor, o: OuterWear, topLoose: number): Garment {
     const b = bodice(t, {
       loose,
       flat: 0.45,
-      flare: 0,
+      flare: spread,
       sleeve: 'plain',
       sleeveLength: sl,
       sleeveFit: 32 + o.fit * 0.3,

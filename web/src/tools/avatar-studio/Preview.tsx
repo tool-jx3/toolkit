@@ -13,6 +13,8 @@ import { createStudio, SHOTS, type Shot, type Studio } from './studio';
 import { createTouch, type Touch } from './touch';
 
 export const HOME = { yaw: 22, pitch: 4 };
+/** 鏡頭還是照取景按鈕擺的（沒有自己放大、移動過）：衣服、身高換好以後要重新取景 */
+let framed = false;
 /** 換鏡頭；yaw、pitch 不給就照現在的角度 */
 export function aim(shot: Shot, angle?: { yaw: number; pitch: number }): void {
   const s = getStudio();
@@ -21,8 +23,11 @@ export function aim(shot: Shot, angle?: { yaw: number; pitch: number }): void {
   const cam = s?.frame(shot, at.yaw, at.pitch, tool.now());
   if (!s || !cam) return;
   s.stage.setCamera(cam);
+  framed = true;
   patchView({ cam, shot });
 }
+const sameFrame = (a: Camera3, b: Camera3) =>
+  Math.abs(a.span / b.span - 1) < 0.004 && a.at.every((v, i) => Math.abs(v - (b.at[i] ?? 0)) < 0.2);
 
 export function Preview() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -55,7 +60,7 @@ export function Preview() {
           const cam = viewNow().cam;
           if (cam) stage.setCamera(cam);
           else aim(viewNow().shot, HOME);
-        }
+        } else if (framed && !lease.busy && !viewNow().play) aim(viewNow().shot, stage.getCamera());
         patchView({ busy: !fine, look: { ready: true, failed: false } });
         touch.current?.mark();
       },
@@ -90,7 +95,14 @@ export function Preview() {
       window.clearTimeout(save);
       save = window.setTimeout(() => patchView({ cam: stage.getCamera() }), 250);
     };
-    stage.controls.addEventListener('end', moved);
+    let grabbed = stage.getCamera();
+    stage.controls.addEventListener('start', () => {
+      grabbed = stage.getCamera();
+    });
+    stage.controls.addEventListener('end', () => {
+      if (!sameFrame(stage.getCamera(), grabbed)) framed = false;
+      moved();
+    });
     let dirty = true;
     const mark = stage.view.invalidate;
     stage.view.invalidate = () => {
@@ -164,11 +176,11 @@ export function Preview() {
   useEffect(() => touch.current?.mark(), [view.mode, view.tool, view.lock]);
   /* 換比例、換透視：照原本的取景重來 */
   const { aspect, fov } = d.scene;
-  const framed = useRef(`${aspect},${fov}`);
+  const ratio = useRef(`${aspect},${fov}`);
   useEffect(() => {
     const key = `${aspect},${fov}`;
-    if (framed.current === key) return;
-    framed.current = key;
+    if (ratio.current === key) return;
+    ratio.current = key;
     aim(viewNow().shot);
   }, [aspect, fov]);
 
@@ -183,6 +195,7 @@ export function Preview() {
       span: Math.max(12, Math.min(900, c.span / zoom)),
     };
     s.stage.setCamera(cam);
+    if (zoom !== 1) framed = false;
     patchView({ cam });
   }, []);
   const keys = (e: KeyboardEvent<HTMLCanvasElement>) => {
