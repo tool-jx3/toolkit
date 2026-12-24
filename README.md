@@ -105,6 +105,7 @@
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [lokilily](https://github.com/lokilily) 與
+[Ning Everhart](https://github.com/Ning-Everhart) 與
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
@@ -150,6 +151,7 @@
 [kevintngo](https://github.com/kevintngo) 與
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [azakhary](https://github.com/azakhary) 與
+[king78122](https://github.com/king78122) 與
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
@@ -160,7 +162,7 @@
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
 [それもうあった？](https://existed.tools.niwatoliver.dev/) 與
-[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 309 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 311 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -390,6 +392,7 @@
 | [礦石培育](https://tool-jx3.github.io/toolkit/tools/mineral-garden/) | 種下 8 種種子的其中一種，一天餵一種養分，七天長出一顆立體的礦石：66 種（現實的礦物與奇幻的）、26 種晶形、12 種裡面的東西，光會真的穿過晶體折射；可以自己調形狀、顏色、發光、岩石、場景與燈光（含紫外線）。存成透明圖、轉一圈或慢慢長大的動圖、道具卡、GLB／STL，或給玩家自己種的單檔 HTML（可以放 GM 自訂的礦石與說明） |
 | [立體芭菲調製](https://tool-jx3.github.io/toolkit/tools/parfait-maker/) | 調一杯立體的芭菲：14 種杯子（含聖杯、燒瓶、燒杯），17 種夾層由下往上疊，裡面可以封骰子、金魚、眼珠；119 種配料（冰淇淋、水果、餅乾、八種骰子、墓碑、史萊姆、觸手、藥水…）點了就放好，也能在畫面上拖曳，巧克力可以自己畫、餅乾可以印圖。26 份現成菜單，或照角色的顏色和感覺調一杯，也能把聊天 AI 寫的配方貼回來。八種光線、桌面與背景；存成透明圖、圖解／菜單／手寫信／夜色／道具卡五種圖卡、轉動或一層一層疊起來的動畫、展示架與 GLB |
 | [玻璃光影](https://tool-jx3.github.io/toolkit/tools/glass-light/) | 玻璃杯瓶、藥水和飲料的立體場景：光線真的照著玻璃的形狀彎折，在桌上留下有顏色的影子和亮亮的光紋。55 種杯瓶與寶石（酒杯、藥水瓶、骷髏瓶、水晶球、三稜鏡…）、51 種玻璃與金屬、8 種雕花、62 種飲料與藥水（三層顏色、混濁、發光、氣泡、泡沫、亮粉），裡面可以放冰塊、檸檬、眼珠、鑰匙等 30 種東西；十種標籤可以改字、換圖案或放自己的圖，做成貼紙、蝕刻或燙金。21 種桌面、16 種背景、10 種光、窗格與樹葉的影子，一次最多擺 8 個，在畫面上直接拖。22 個範本，存成 PNG（可以透明，也可以連影子和光紋一起留著）、JPEG、會動的 WebP／GIF／APNG 與 MP4 |
+| [誕生石登場](https://tool-jx3.github.io/toolkit/tools/birthstone-roll/) | 寶石從畫面外滾進來、停好、浮起來慢慢轉，光穿過每一個切面落在底下的紙上。47 種寶石（日本與美國的誕生石、星光藍寶、蛋白石、賢者之石、魔力結晶…）、26 種切工（含六種骰子）、12 種登場方式（慌慌張張、半夢半醒、先探個頭、從天而降…），翻滾是真的照形狀算出來的，按一下就換一次滾法；37 種畫好的紙或自己的圖、8 種光、可以加名字（橫書、直書）。一次最多 12 顆，在畫面上直接拖。25 個範本，存成動態 WebP／GIF／APNG／MP4、透明的 WebM 與 PNG（可以連影子和光斑一起留著）、頭尾接得起來的循環，或連動作一起的 GLB |
 | [魔法少女設定](https://tool-jx3.github.io/toolkit/tools/magical-girl/) | 一鍵產生魔法少女的設定：稱號、代表色、象徵、武器、魔法、變身台詞、必殺技、願望與代價，閃亮、日常、黑暗三種調性；喜歡的欄位留著再抽，一次抽一整隊（顏色與武器不重複、附彼此的關係），做成角色卡與隊伍圖，複製成 CCFOLIA 棋子 |
 | [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | 魔女結界那種拼貼風的異空間：甜點、劇場、花園、鐘塔、書庫、遊樂園、深海、病院、教室、宇宙十種主題，剪紙、花紋紙與塗鴉隨機排出來，每次都不一樣，也可以從 138 種剪紙裡自己挑、在畫面上拖曳擺放；背景與透明的前景分開編輯、分開匯出，可以像定格動畫一樣抖動，寫上魔女文字，匯出圖片或動圖 |
 | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | 魔女（或其他怪異）的介紹卡：從頭、身體、手與裝飾隨機拼出魔女的樣子，或放自己的圖；名字用魔女文字寫，性質、願望、弱點、手下可以一項一項決定公開了沒，沒公開的蓋成魔女文字；三種版面，玩家版與主持人版一起存 |
@@ -467,6 +470,7 @@
 | [手部動作參考](https://tool-jx3.github.io/toolkit/tools/hand-motion/) | 手部動作參考：畫手用的立體參考，也能當畫圖 AI 的參考圖。133 個動作：69 個自己擺的跑團手勢（單手與雙手握劍、匕首、斧頭、弓、手槍、法杖、施法、結印、抽牌、擲骰、彈硬幣、開卷軸、比心、數字、牽手、握手…）與 64 個會動的手部動作（招手、敲桌、按、滑、抓握、攀爬、兩手接力…）。停在任何一格、轉到任何角度，手背、掌心、指尖正面等七個角度一按就到；拖指尖就能自己彎手指，整段動作都跟著改。人手與機械手、左右手、膚色、指甲、胖瘦，手上的東西約 80 種可以換。四種圖：立體、線稿（含指甲與皺褶）、深度圖、OpenPose 骨架；存成透明的圖、分解動作排成一張、動圖與影片、轉一圈、GLB、給 AI 的提示詞 |
 | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | 布料皺褶參考：把衣服穿到立體人偶身上，用真的布料模擬算出皺褶，給畫衣服時參考，也能當畫圖 AI 的參考圖。30 件衣服（襯衫、帽 T、百褶裙、長禮服、大衣、斗篷、和服、袴…）、16 組整套、9 種布料，鬆緊、長短、顏色都能改；沿用人物姿勢參考的 245 個姿勢，椅子、王座也坐得下去。可以直接用手拉布、釘住，加風，轉圈、走路、跑、跳，停在喜歡的那一刻。另有七種基本褶子（管狀、垂墜、之字、螺旋、半鎖、落、靜止）與桌巾、窗簾、旗子等 8 種練習。六種看法：立體、明暗分階、線稿、法線圖、深度圖、拉扯圖；存成多角度的圖、動圖與影片、GLB、給 AI 的提示詞 |
 | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | 立體捏角色：在瀏覽器裡做一個動漫風的立體角色，手機也能用。25 個現成角色、10 種體型，隨機一鍵換長相、髮型、衣服或配色；眼型、瞳孔、睫毛、眉毛、異色瞳，25 種表情還能細調；瀏海、鬢髮、後髮、綁髮分開挑，也可以直接在畫面上一縷一縷梳、撫平、捏成束、弄蓬、剪、染、加、拔，還有九種鬍子；上衣、下身、外套、襪子、鞋子、手套、領口、腰間八個部位，16 種花紋，另有帽子、眼鏡、獸耳、角、光環、翅膀、尾巴等配件；沿用人物姿勢參考的姿勢，也能拖圓點自己擺，手上可以拿武器和道具。存透明 PNG、位置都一樣的整組表情差分（ZIP）、呼吸眨眼或轉圈的動圖（WebP、GIF、APNG、MP4）、GLB，以及有骨架、手指、表情、會搖的頭髮與裙子的 VRM 1.0 |
+| [設定圖與 3D 模型](https://tool-jx3.github.io/toolkit/tools/sheet-model/) | 設定圖與 3D 模型：放一張角色設定圖（三視圖、四視圖、八面圖），自動去背、切成一個一個角度，量好中心軸、頭頂和鞋底，再檢查正面和背面、左側和右側有沒有互相矛盾，圈出差在哪裡。照每個角度的剪影在瀏覽器裡捏出有顏色的立體草模，可以轉、可以存成 GLB。自己做好的模型（GLB、VRM、FBX、OBJ、STL、PLY）放進來會自動對齊，用外框線、疊在一起、左右各半、差異圖比對每個角度，算出重疊幾 %；還能看灰模、檢查破洞、藏起某幾件、擺姿勢找穿模。存全部角度對照圖、繞一圈的圖、設定圖→灰模→上色→對照→轉一圈的展示動畫、輪廓表，也能打包給 dollkit |
 | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | 一段一段寫有分支的故事：選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路、走不到的段落與還沒接的選項，地圖上點一格就能改，也能整本用純文字寫。匯出傳給別人就能玩的 HTML（會記得看過的結局）、段落號碼打散的 A5 書（PDF），或 ink 的寫法 |
 | [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | 日本線上跑團通用的擲骰程式 BCDice 的 336 個規則系統：打 `CC<=50`、`2D6+3>=9` 這類指令就算出骰面、成功等級與各系統的表；祕密擲骰、一次擲好幾次、常用指令、擲骰紀錄，連擲一萬次畫出成功率與分布，也能做自己的表貼進 CCFOLIA |
 | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | 同一個編號永遠是同一顆的像素星球：地球型、乾燥、冰、熔岩、海洋群島、沒有大氣、氣態巨星、有環的、恆星、小行星、星系、黑洞共 12 種，大小、顏色、雲量、光的方向、傾斜都能調，一直自轉也沒有接縫。匯出動圖、一格一格的圖、PNG 與隨機寫好的行星資料卡 |
@@ -741,6 +745,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `mineral-garden` | [礦石培育](https://tool-jx3.github.io/toolkit/tools/mineral-garden/) | [Hami／宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site) |
 | `parfait-maker` | [立體芭菲調製](https://tool-jx3.github.io/toolkit/tools/parfait-maker/) | [lokilily／芭菲 Parfait for Two](https://github.com/lokilily/parfait-for-two) |
 | `glass-light` | [玻璃光影](https://tool-jx3.github.io/toolkit/tools/glass-light/) | [Voyde Procedural／PrismForge](https://x.com/i/status/2135924127206944952) |
+| `birthstone-roll` | [誕生石登場](https://tool-jx3.github.io/toolkit/tools/birthstone-roll/) | [Ning Everhart／拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight) |
 | `magical-girl` | [魔法少女設定](https://tool-jx3.github.io/toolkit/tools/magical-girl/) | （本站原創） |
 | `witch-barrier` | [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | （本站原創） |
 | `witch-file` | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | （本站原創） |
@@ -818,6 +823,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `hand-motion` | [手部動作參考](https://tool-jx3.github.io/toolkit/tools/hand-motion/) | [kevintngo/handcraft](https://github.com/kevintngo/handcraft) |
 | `cloth-folds` | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit) |
 | `avatar-studio` | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | [azakhary/humanoit](https://github.com/azakhary/humanoit)、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) |
+| `sheet-model` | [設定圖與 3D 模型](https://tool-jx3.github.io/toolkit/tools/sheet-model/) | [king78122/dollkit](https://github.com/king78122/dollkit) |
 | `gamebook` | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | （本站原創） |
 | `any-dice` | [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js) |
 | `pixel-planet` | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets) |
