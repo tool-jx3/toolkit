@@ -55,7 +55,7 @@ import { mayAdd } from './rights';
 import { Bgm, Cutins, DiceLayer, Stands } from './Scenery';
 import { errorBus, useIsGm, useMe, useSession } from './session';
 import { startTalk, unread, useTalk } from './talk';
-import { fitView, type Mode, openDialog, setMode, setPrefs, TILT, useBoard, usePrefs } from './ui';
+import { fitView, type Mode, openDialog, setMode, setPrefs, useBoard, usePrefs } from './ui';
 
 type Side = 'chat' | 'pieces' | 'turn' | 'scene' | 'cards' | 'memos' | 'show' | 'room';
 
@@ -349,9 +349,7 @@ function ViewButtons() {
         pressed={solid}
         onClick={() => {
           setPrefs({ solid: !solid });
-          useBoard.setState((s) => ({
-            camera: { ...s.camera, tilt: solid ? 0 : TILT, yaw: solid ? 0 : 18 },
-          }));
+          fitView(cols, rows);
         }}
         data-testid="solid"
       >

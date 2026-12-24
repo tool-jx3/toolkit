@@ -52,7 +52,8 @@ export function MemosPanel() {
             >
               <span className="w-full truncate font-bold">{m.title || '沒有標題'}</span>
               <span className="w-full truncate text-xs text-text-muted">
-                {members[m.owner]?.name ?? '離開的人'}・{shareLabel(m, members)}
+                {m.owner ? `${members[m.owner]?.name ?? '離開的人'}・` : ''}
+                {shareLabel(m, members)}
               </span>
             </button>
           </li>

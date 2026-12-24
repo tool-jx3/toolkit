@@ -6,6 +6,7 @@
  *
  * 收到的東西都是別人送來的，一律經過這裡的 schema：缺的補預設、數字夾在範圍裡、文字截到上限。
  */
+import { contrastRatio } from '@/core/color';
 import { type Schema, sh } from '@/core/share';
 
 export const TOOL_ID = 'online-table';
@@ -516,6 +517,10 @@ export function readTables(v: unknown): Tables | null {
 }
 
 /* ---------- 共用的小計算 ---------- */
+
+/** 放在代表色上的大字：白色看得清楚（3:1）就用白色 */
+export const inkOn = (color: string): string =>
+  contrastRatio('#ffffff', color) >= 3 ? '#ffffff' : '#000000';
 
 /** 棋子現在的圖（照差分） */
 export const pieceImage = (p: Pick<Piece, 'image' | 'face' | 'faces'>): string =>

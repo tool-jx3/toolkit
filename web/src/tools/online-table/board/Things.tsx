@@ -5,7 +5,7 @@ import { readableTextColor } from '@/core/color';
 import { cn } from '@/ui';
 import { useFileUrl } from '../files';
 import type { Area, Card, Cover, Line, MapInfo, Note, Piece } from '../model';
-import { pieceImage } from '../model';
+import { inkOn, pieceImage } from '../model';
 import { S } from '../strings';
 import { CELL } from './camera';
 import { cellsPath, outline, turns } from './shapes';
@@ -173,12 +173,12 @@ export function Handle({
       data-item={`${table}:${id}`}
       data-testid={`${table}-handle`}
       className={cn(
-        'absolute top-0 left-0 flex cursor-grab items-center gap-1 rounded-sm border px-1 text-[11px] leading-4 font-bold whitespace-nowrap shadow-1',
+        'absolute bottom-0 left-0 flex cursor-grab items-center gap-1 rounded-sm border px-1 text-[11px] leading-4 font-bold whitespace-nowrap shadow-1',
         picked ? 'border-white ring-2 ring-white/70' : 'border-black/30',
       )}
       style={{
-        ...put(x, y, z, ` rotateZ(${-look.yaw}deg) scale(${look.k})`),
-        transformOrigin: '0 0',
+        ...put(x, y, z, ` rotateZ(${-look.yaw}deg) rotateX(${-look.tilt}deg) scale(${look.k})`),
+        transformOrigin: '0 100%',
         background: color,
         color: readableTextColor(color),
       }}
@@ -202,7 +202,7 @@ export const CoverBox = memo(function CoverBox({ c, gm }: { c: Cover; gm: boolea
       />
     ) : null;
   const alpha = c.mask && gm ? 0.55 : 1;
-  const base = c.mask ? 60 + t : t;
+  const base = c.mask ? 2.5 + t : t;
   const face = (shade: number): CSSProperties => ({
     background: `color-mix(in srgb, ${c.color}, black ${shade}%)`,
     opacity: alpha,
@@ -213,7 +213,7 @@ export const CoverBox = memo(function CoverBox({ c, gm }: { c: Cover; gm: boolea
         data-cover
         data-testid="cover"
         className={cn('absolute top-0 left-0', !c.mask && 'pointer-events-none')}
-        style={{ ...put(c.x, c.y, c.mask ? 60 : 0.6), width: w, height: h, ...face(0) }}
+        style={{ ...put(c.x, c.y, c.mask ? 2.5 : 0.6), width: w, height: h, ...face(0) }}
       />
     );
   return (
@@ -402,7 +402,7 @@ export const PieceToken = memo(function PieceToken({
         'flex size-full items-center justify-center font-bold',
         solid && 'rounded-full border-3 border-white/80 shadow-2',
       )}
-      style={{ background: p.color, color: readableTextColor(p.color), fontSize: size * 0.46 }}
+      style={{ background: p.color, color: inkOn(p.color), fontSize: size * 0.46 }}
     >
       {[...p.name.trim()][0] ?? '?'}
     </span>
@@ -410,7 +410,7 @@ export const PieceToken = memo(function PieceToken({
   const plate = (
     <span
       className="flex flex-col items-center gap-0.5"
-      style={{ transform: `scale(${k})`, transformOrigin: solid ? '50% 100%' : '50% 0' }}
+      style={solid ? undefined : { transform: `scale(${k})`, transformOrigin: '50% 0' }}
     >
       <span className="max-w-32 truncate rounded-sm bg-white/90 px-1 text-[11px] leading-4 font-bold text-[#17202b] shadow-1">
         {p.name}
@@ -452,7 +452,6 @@ export const PieceToken = memo(function PieceToken({
       className={cn(
         'absolute top-0 left-0 [transform-style:preserve-3d]',
         p.locked ? 'cursor-pointer' : 'cursor-grab',
-        p.hidden && 'opacity-55',
       )}
       style={{
         ...put(p.x, p.y, 20 + (p.z % 400) * 0.05 + (dragging ? 14 : 0)),
@@ -476,6 +475,17 @@ export const PieceToken = memo(function PieceToken({
       />
       {solid ? (
         <span
+          className="absolute bottom-1/2 left-1/2"
+          style={{
+            transformOrigin: '50% 100%',
+            transform: `translateX(-50%) translateZ(${size * (url ? 1.25 : 0.82) + 4}px) rotateZ(${-look.yaw}deg) rotateX(${-look.tilt}deg) scale(${k})`,
+          }}
+        >
+          {plate}
+        </span>
+      ) : null}
+      {solid ? (
+        <span
           className="absolute flex flex-col items-center justify-end"
           style={{
             left: 0,
@@ -486,13 +496,19 @@ export const PieceToken = memo(function PieceToken({
             transform: `rotateZ(${-look.yaw}deg) translateY(${size * 0.3}px) rotateX(${-standAngle(look.tilt)}deg)`,
           }}
         >
-          <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2">{plate}</span>
-          <span className={cn(url ? 'size-full' : 'aspect-square w-[82%]')}>{face}</span>
+          <span
+            className={cn(url ? 'size-full' : 'aspect-square w-[82%]', p.hidden && 'opacity-55')}
+          >
+            {face}
+          </span>
         </span>
       ) : (
         <>
           <span
-            className="absolute inset-[2px] overflow-hidden rounded-[3px]"
+            className={cn(
+              'absolute inset-[2px] overflow-hidden rounded-[3px]',
+              p.hidden && 'opacity-55',
+            )}
             style={{ rotate: `${p.rot}deg` }}
           >
             {face}

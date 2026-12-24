@@ -78,10 +78,32 @@ export function pin(c: Camera, v: View, s: Pt, at: Pt): Camera {
   return { ...c, cx: at.x - o.x, cy: at.y - o.y };
 }
 
-/** 整張地圖剛好放進畫面 */
+/** 整張地圖剛好放進畫面：立體時看四個角（加一點高度給站著的棋子）有沒有超出去，慢慢縮小、對正 */
 export function fitCamera(v: View, cols: number, rows: number, tilt = 0, yaw = 0): Camera {
-  const zoom = Math.min(v.w / (cols + 1), v.h / (rows + 1)) * (tilt ? 1.08 : 1);
-  return clampCamera({ cx: cols / 2, cy: rows / 2, zoom, tilt, yaw }, cols, rows);
+  let c: Camera = {
+    cx: cols / 2,
+    cy: rows / 2,
+    zoom: Math.min(v.w / (cols + 1), v.h / (rows + 1)),
+    tilt,
+    yaw,
+  };
+  if (!tilt) return clampCamera(c, cols, rows);
+  c.zoom *= 1.6;
+  const corners = [0, cols].flatMap((x) => [0, rows].map((y) => ({ x, y })));
+  for (let i = 0; i < 40; i++) {
+    const at = [
+      ...corners.map((p) => toScreen(c, v, p)),
+      ...corners.map((p) => toScreen(c, v, p, 1)),
+    ];
+    const xs = at.map((p) => p.x);
+    const ys = at.map((p) => p.y);
+    const [l, r, t, b] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const mid = toBoard(c, v, { x: (l + r) / 2, y: (t + b) / 2 });
+    c = { ...c, cx: c.cx + (mid.x - c.cx) * 0.6, cy: c.cy + (mid.y - c.cy) * 0.6 };
+    const k = Math.min((v.w - 24) / (r - l), (v.h - 24) / (b - t));
+    if (k < 1) c.zoom *= Math.max(0.8, k);
+  }
+  return clampCamera(c, cols, rows);
 }
 
 /** 量距離：斜走照直線算、四捨五入到 0.1 */

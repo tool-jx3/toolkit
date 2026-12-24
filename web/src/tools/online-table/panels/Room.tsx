@@ -299,7 +299,12 @@ function RoomSettings() {
           </Field>
         ) : null}
       </Section>
-      <Section title="聊天分頁" persistKey="online-table:tabs" summary={`${list.length} 個`}>
+      <Section
+        title="聊天分頁"
+        defaultOpen={false}
+        persistKey="online-table:tabs"
+        summary={`${list.length} 個`}
+      >
         <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {list.map((t, i) => (
             <li key={t.id} className="flex flex-wrap items-center gap-1.5">

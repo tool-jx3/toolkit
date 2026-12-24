@@ -129,7 +129,7 @@ export function ShowPanel() {
           </Button>
         ) : null}
         {Object.keys(t.dice).length === 0 ? (
-          <Empty>自己寫的隨機表，在聊天欄打指令就會擲。</Empty>
+          <Empty>{gm ? '自己寫的隨機表，在聊天欄打指令就會擲。' : 'GM 還沒寫自訂表。'}</Empty>
         ) : null}
         <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {byName(t.dice).map((d) => (

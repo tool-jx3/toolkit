@@ -1,9 +1,9 @@
 /** 圖與音檔的小元件：縮圖、放圖的欄位 */
 import { X } from 'lucide-react';
 import { useState } from 'react';
-import { readableTextColor } from '@/core/color';
 import { cn, FileDrop, IconButton, Notice } from '@/ui';
 import { addPicture, addSound, useFileUrl } from './files';
+import { inkOn } from './model';
 import { share } from './session';
 
 export function Avatar({
@@ -30,7 +30,7 @@ export function Avatar({
         width: size,
         height: size,
         background: url ? 'var(--surface-2)' : color,
-        color: readableTextColor(color),
+        color: inkOn(color),
         fontSize: size * 0.46,
       }}
       aria-hidden

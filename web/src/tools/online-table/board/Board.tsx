@@ -413,7 +413,7 @@ export function Board({ children }: { children?: React.ReactNode }) {
     () => ({
       tilt: Math.round(camera.tilt),
       yaw: Math.round(camera.yaw),
-      k: Math.min(2.2, Math.max(0.75, CELL / camera.zoom)),
+      k: Math.min(1.7, Math.max(0.75, CELL / camera.zoom)),
     }),
     [camera.tilt, camera.yaw, camera.zoom],
   );
@@ -549,7 +549,7 @@ export function Board({ children }: { children?: React.ReactNode }) {
                   id={c.id}
                   x={v.x}
                   y={v.y}
-                  z={c.mask ? 62 + c.tall * CELL : c.tall * CELL + 1}
+                  z={c.tall * CELL + (c.mask ? 4 : 1)}
                   label={c.name || (c.mask ? (c.open ? '遮罩（開著）' : '遮罩') : '箱子')}
                   color={c.color}
                   look={look}
@@ -564,7 +564,7 @@ export function Board({ children }: { children?: React.ReactNode }) {
             table="areas"
             id={a.id}
             x={a.x}
-            y={a.y}
+            y={a.shape === 'cone' || a.shape === 'line' ? a.y : a.y - a.size}
             z={18}
             label={[a.name || '範圍', a.rounds ? `剩 ${a.rounds} 輪` : '']
               .filter(Boolean)

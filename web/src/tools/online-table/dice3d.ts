@@ -42,7 +42,7 @@ export function toRolling(faces: readonly DiceFace[]): Rolling[] {
       });
     } else if (isSides(f.sides) && f.value >= 1 && f.value <= f.sides)
       out.push({ sides: f.sides, value: f.value });
-    else if (f.sides === 3 || f.sides === 2) out.push({ sides: 6, value: f.value });
+    else if (f.sides === 3) out.push({ sides: 6, value: f.value });
   }
   return out.slice(0, MAX_DICE);
 }
@@ -326,7 +326,7 @@ export function createDiceStage(
   renderer.shadowMap.enabled = true;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 120);
-  camera.position.set(0, 24, 7);
+  camera.position.set(0, 31, 9);
   camera.lookAt(0, 0, 0);
   scene.add(new THREE.HemisphereLight('#ffffff', '#8b93a5', 2.1));
   const sun = new THREE.DirectionalLight('#ffffff', 2.4);

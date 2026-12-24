@@ -49,9 +49,11 @@ export function seen(table: TableName, row: AnyRow, who: Viewer): unknown {
     }
     case 'decks':
       return deckFace(row as Tables['decks'][string]);
+    case 'dice':
+      /* 名字與指令給玩家用，內容（會擲出什麼）留給 GM */
+      return { ...(row as Tables['dice'][string]), text: '' };
     case 'scenes':
     case 'cutins':
-    case 'dice':
       return null;
     default:
       return row;
@@ -59,6 +61,20 @@ export function seen(table: TableName, row: AnyRow, who: Viewer): unknown {
 }
 /** 牌組：剩下的牌是什麼、順序怎樣，GM 也看不到（不然抽牌沒有意思） */
 const deckFace = (d: Tables['decks'][string]) => ({ ...d, pile: [], used: [] });
+
+/** 蓋在還沒打開的遮罩底下（中心點在裡面）的棋子與牌子 */
+export function veiled(t: Tables): Set<string> {
+  const out = new Set<string>();
+  const masks = Object.values(t.covers).filter((c) => c.mask && !c.open);
+  if (masks.length === 0) return out;
+  const under = (x: number, y: number) =>
+    masks.some((c) => x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h);
+  for (const p of Object.values(t.pieces))
+    if (p.place === 'board' && under(p.x + p.size / 2, p.y + p.size / 2)) out.add(`pieces/${p.id}`);
+  for (const n of Object.values(t.notes))
+    if (under(n.x + n.w / 2, n.y + n.h / 2)) out.add(`notes/${n.id}`);
+  return out;
+}
 
 /** 一次更新：改了的（看得到的樣子）與看不到了的 */
 export interface Diff {
@@ -73,19 +89,31 @@ export interface Diff {
 export function createLens(who: Viewer) {
   const sent = new Map<string, string>();
   let last: Tables | null = null;
+  let veil = new Set<string>();
   return {
     who,
     next(t: Tables): Diff | null {
       const diff: Diff = {};
       let any = false;
+      const before = last;
+      const veilWas = veil;
+      if (
+        who.role !== 'gm' &&
+        (before?.covers !== t.covers || before.pieces !== t.pieces || before.notes !== t.notes)
+      )
+        veil = veiled(t);
+      const veilChanged = veil !== veilWas;
       for (const table of Object.keys(t) as TableName[]) {
         const now = t[table] as Record<string, AnyRow>;
-        const before = last?.[table] as Record<string, AnyRow> | undefined;
-        if (now === before) continue;
+        const old = before?.[table] as Record<string, AnyRow> | undefined;
+        const mask = veilChanged && (table === 'pieces' || table === 'notes');
+        if (now === old && !mask) continue;
         for (const [id, row] of Object.entries(now)) {
-          if (before && before[id] === row) continue;
           const key = `${table}/${id}`;
-          const v = seen(table, row, who);
+          const hide = veil.has(key);
+          if (old && old[id] === row && hide === veilWas.has(key)) continue;
+          const mine = 'owner' in row && row.owner !== '' && row.owner === who.id;
+          const v = hide && !mine ? null : seen(table, row, who);
           const json = v === null ? '' : JSON.stringify(v);
           if ((sent.get(key) ?? '') === json) continue;
           any = true;
@@ -101,7 +129,7 @@ export function createLens(who: Viewer) {
             diff.set[table][id] = v;
           }
         }
-        for (const id of Object.keys(before ?? {})) {
+        for (const id of Object.keys(old ?? {})) {
           if (now[id] || !sent.delete(`${table}/${id}`)) continue;
           any = true;
           diff.del ??= {};

@@ -130,7 +130,9 @@ export async function speak(
   if (looksLikeDice(text)) {
     const r = await dice.roll(t.meta.room.system, text);
     if (r) {
-      base.dice = { text: r.text, outcome: r.outcome, faces: facesOf(r) };
+      /* CHOICE 是抽籤，不滾骰子 */
+      const faces = /^S?CHOICE/i.test(text) ? [] : facesOf(r);
+      base.dice = { text: r.text, outcome: r.outcome, faces };
       base.secret = r.secret;
     }
   }

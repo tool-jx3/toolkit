@@ -5,7 +5,7 @@ import { Doorway, goHome, Lobby, readInvite } from './Lobby';
 import { Room } from './Room';
 import { act, knock, undo, useSession } from './session';
 import { S } from './strings';
-import { fitView, openDialog, remember, setMode, setPrefs, TILT, useBoard, usePrefs } from './ui';
+import { fitView, openDialog, remember, setMode, setPrefs, useBoard, usePrefs } from './ui';
 
 export function App() {
   const phase = useSession((s) => s.phase);
@@ -39,9 +39,8 @@ export function App() {
         handler: () => {
           const solid = !usePrefs.getState().solid;
           setPrefs({ solid });
-          useBoard.setState((s) => ({
-            camera: { ...s.camera, tilt: solid ? TILT : 0, yaw: solid ? 18 : 0 },
-          }));
+          const { map } = useSession.getState().tables.meta;
+          fitView(map.cols, map.rows);
         },
       },
       {

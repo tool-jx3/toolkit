@@ -132,7 +132,7 @@ export function Lobby() {
           onCheckedChange={setSample}
           label="先放一個範例戰鬥（地城、棋子、遮罩），看看怎麼用"
         />
-        <Section title="密碼與連線" persistKey="online-table:open">
+        <Section title="密碼與連線" defaultOpen={false} persistKey="online-table:open">
           <Field label="密碼" hint="空白就不用密碼">
             <TextInput
               value={pass}

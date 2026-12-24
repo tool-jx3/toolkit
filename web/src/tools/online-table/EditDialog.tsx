@@ -313,6 +313,7 @@ function PieceForm({ v, set, gm, isNew }: { v: Piece; set: Set; gm: boolean; isN
       </Section>
       <Section
         title="立繪與差分"
+        defaultOpen={false}
         persistKey="online-table:stand"
         summary={v.stand || v.faces.length ? '有' : '沒有'}
       >
@@ -353,6 +354,7 @@ function PieceForm({ v, set, gm, isNew }: { v: Piece; set: Set; gm: boolean; isN
       </Section>
       <Section
         title="參數與聊天面板"
+        defaultOpen={false}
         persistKey="online-table:palette"
         summary={v.palette ? '有' : '沒有'}
       >
@@ -394,7 +396,7 @@ function PieceForm({ v, set, gm, isNew }: { v: Piece; set: Set; gm: boolean; isN
           />
         </Field>
       </Section>
-      <Section title="其他" persistKey="online-table:other">
+      <Section title="其他" defaultOpen={false} persistKey="online-table:other">
         <FieldRow columns={2}>
           <Field label="誰的棋子">
             <Select

@@ -168,7 +168,7 @@ export function ScenesPanel() {
           ))}
         </ul>
       </Section>
-      <Section title="清掉" persistKey="online-table:clear">
+      <Section title="清掉" defaultOpen={false} persistKey="online-table:clear">
         <div className="flex flex-wrap gap-2">
           <Button icon={<Eraser />} onClick={() => act({ k: 'erase', what: 'lines' })}>
             所有畫的線

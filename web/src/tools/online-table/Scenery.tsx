@@ -39,7 +39,7 @@ export function Stands() {
   const list = standing(inTab(t, tab), since, closed);
   return (
     <div
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] overflow-hidden"
       data-testid="stands"
     >
       {list
