@@ -370,6 +370,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '手 手勢 道具 小物 立繪 差分 拿東西 杯子 珍珠奶茶 雨傘 花束 貓耳 眼鏡 帽子 頭飾 武器 立ち絵 小物 手 差分 持ち物 prop hand',
   cinemagraph:
     '動態插圖 動態背景 動態桌布 會動的圖 局部 只有一部分動 循環 無縫 雨 下雨 窗戶 雪 花瓣 熱氣 蒸氣 煙 眨眼 水面 湖 海 雲 火 壁爐 蠟燭 燈光 霓虹 星星 頭髮 搖擺 呼吸 電視 螢幕 影片 直播 待機畫面 背景 シネマグラフ 雨 湯気 瞬き ループ lofi cinemagraph live2d 微動 wallpaper loop',
+  'video-check':
+    '影片 動畫 短片 短影音 ai 影片 ai 動畫 漫畫動畫 動態漫畫 交件 納品 交稿 檢查 檢查表 清單 品管 校對 修正 重做 退件 鏡頭 分鏡 切點 場景偵測 掉格 重複 黑畫面 閃爍 閃光 停格 爆音 無聲 響度 lufs 安全範圍 字幕 檔名 規格 尺寸 fps 報告 srt csv チェックリスト リテイク ショート動画 video qc quality check',
   'picker-maker':
     '捏臉 捏人 捏他 紙娃娃 換裝 角色產生 頭像 大頭貼 oc 原創角色 npc picrew meiker psd 分層 圖層 零件 製作器 dress up avatar maker 立繪',
   'talk-sprite':

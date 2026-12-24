@@ -421,6 +421,7 @@
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `cinemagraph` | 局部動態圖 | [shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（未標示授權；只參考「用遮罩決定哪裡會動、其他地方留原圖、每一種動作都是整數圈」的做法，沒有使用文章的圖、影片與文字，程式與四張範例圖都是自己做的） | —（新收錄，沒有舊版） |
+| `video-check` | 影片交件檢查 | [rillvela／AI 漫畫動畫交件前檢查表的貼文](https://x.com/rillvela/status/2135729728019460104)（檢查表禁止再散布；只參考「影片交件前照表檢查」這個題目，沒有下載、沒有使用檢查表的檔案與文字，檢查項目、分類與程式都是本站自己寫的） | —（新收錄，沒有舊版） |
 | `chart-maker` | 動態圖表產生器 | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT） | —（新收錄，沒有舊版） |
 | `pixel-moves` | 像素招式 | [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`） | —（新收錄，沒有舊版） |
 | `quote-wall` | 語錄拼貼圖 | [Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
@@ -924,6 +925,8 @@
 產生的程式在 `web/scripts/site-font/fuxie.py`，授權全文在 `web/src/core/fonts/files/fuxie/`。
 
 `cinemagraph`（局部動態圖，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [shironagasu_ai 的文章](https://x.com/shironagasu_ai/status/2105793357452829056)——用遮罩決定哪裡會動、其他地方留原本的像素、電視的四個角貼上影片、雨分成遠近幾層、每一種動作在一圈裡都跑整數次。文章用 AI 生圖與影片軟體合成，本站的是在瀏覽器裡即時畫的，動作的算法都是自己寫的；沒有使用文章的圖、影片與文字，四張範例圖用程式畫。
+
+`video-check`（影片交件檢查，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：題目參考 [rillvela 的貼文](https://x.com/rillvela/status/2135729728019460104)——AI 漫畫動畫、短片交件前照著檢查的一張表。那張表禁止再散布，所以沒有下載，也沒有使用它的檔案、項目與文字；本站的檢查項目、分類、挑問題的算法與範例影片都是自己做的。拆影片檔用 npm 的 [mediabunny](https://mediabunny.dev/)（MPL-2.0，原封不動打包，授權全文在通知檔），放影片之後才下載。
 
 ## 本 repo 的授權
 
