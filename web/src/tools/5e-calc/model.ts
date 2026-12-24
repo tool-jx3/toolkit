@@ -4,6 +4,7 @@
  * 規格：docs/refactor/specs/5e-calc.md。
  */
 import type { CombatSeed } from '@/core/combat';
+import { localFileStamp } from '@/core/localDate';
 import { CR_VALUES, type Cr, crNumber, isCr } from '@/core/srd5/cr';
 import { type BenchmarkResult, lazyBenchmark } from '@/core/srd5/lgmrd/benchmark';
 import { diceText, quickStats, signed } from '@/core/srd5/lgmrd/monsters';
@@ -255,7 +256,7 @@ export function trackerJson(groups: readonly MonsterGroup[], now = new Date()): 
 }
 
 export const trackerJsonName = (now = new Date()): string =>
-  `encounter_for_combat_tracker_${now.toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+  `encounter_for_combat_tracker_${localFileStamp(now)}.json`;
 
 /* ---------- 能力值點數購買 ---------- */
 
