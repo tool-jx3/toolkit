@@ -193,6 +193,13 @@ export const TOOL_DOCS = {
     attribution:
       '[SkyTNT/anime-segmentation](https://github.com/SkyTNT/anime-segmentation)（Apache-2.0）',
   },
+  'illust-touchup': {
+    readme:
+      '插圖的最後修飾：用綠色塗掉不要的東西（多畫的耳環、文字、對話框、浮水印），用動漫專用的 AI 模型（第一次使用時下載約 60 MB，之後存在瀏覽器）或不用下載的快速補圖補起來，顏色自動融進旁邊；選組合或自動補正（清晰、柔和），再用 14 個滑桿調明暗、質感與顏色，分成弱、中、強，可以存成自己的組合；加上文字或圖片簽名。拖分隔線比較前後，一次處理好幾張或整個資料夾，存成 PNG、JPG、WebP 或 ZIP。圖不會傳到網路上，原圖也不會被改到',
+    sources: '[shin_no_kokera／AIイラストの調整屋さん](https://x.com/shin_no_kokera/status/2135058051510264109)（只參考功能）',
+    attribution:
+      '[shin_no_kokera／AIイラストの調整屋さん](https://x.com/shin_no_kokera/status/2135058051510264109)（Windows 軟體，未標示授權；只看過貼文的說明與示範，參考功能，沒有下載或使用它的程式、圖片與文字，程式與兩張範例圖都是自己做的）；AI 消除的模型見下方說明',
+  },
   'anime-rig': {
     readme:
       '拖進分好部件的 PSD 就自動綁定、當場動起來：眨眼、嘴型、頭髮物理（直接接受 [see-through](https://github.com/shitagaki-lab/see-through) 從單張插圖拆出來的 PSD，連深度 PSD 一起給時轉頭更立體），可以用攝影機（臉部追蹤，模型第一次使用時下載約 3.8 MB）或麥克風帶動，匯出透明 PNG 或影片',

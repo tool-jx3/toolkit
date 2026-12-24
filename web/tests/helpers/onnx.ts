@@ -109,3 +109,29 @@ export function fakeSegValue(
   const z = bias + weights[0] * r + weights[1] * g + weights[2] * b;
   return Math.fround(1 / (1 + Math.exp(-z)));
 }
+
+/** 假的消除模型塗上的顏色（0～1）：洞裡一律補成這個顏色 */
+export const FAKE_LAMA_COLOR = [0.2, 0.8, 0.4] as const;
+/**
+ * 插圖調整與消除的假模型：輸入 input [1, 4, 512, 512]、輸出 output [1, 3, 512, 512]，和真的 LaMa 一樣；
+ * 內容是一個 1×1 卷積：看得到的地方照抄，遮罩的地方是 FAKE_LAMA_COLOR。
+ */
+export function fakeLamaModel(): Uint8Array {
+  const weights = FAKE_LAMA_COLOR.flatMap((v, c) =>
+    [0, 1, 2, 3].map((k) => (k === c ? 1 : k === 3 ? v : 0)),
+  );
+  const graph = [
+    ...bytes(1, node('Conv', 'conv', ['input', 'w'], ['output'])),
+    ...str(2, 'fake-lama'),
+    ...bytes(5, initializer('w', [3, 4, 1, 1], weights)),
+    ...bytes(11, valueInfo('input', [1, 4, 512, 512])),
+    ...bytes(12, valueInfo('output', [1, 3, 512, 512])),
+  ];
+  return new Uint8Array([
+    ...int(1, 7),
+    ...str(2, 'trpg-toolkit-tests'),
+    ...str(3, '1'),
+    ...bytes(7, graph),
+    ...bytes(8, [...str(1, ''), ...int(2, 11)]),
+  ]);
+}

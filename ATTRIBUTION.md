@@ -44,7 +44,7 @@
 [SkyTNT](https://github.com/SkyTNT) 與
 [crobi](https://github.com/crobi) 與
 [kanamori](https://kawaii-moji.com/kao-studio/) 與
-[Alex](https://x.com/alexpursue/status/2135405099866522061) 與
+[shin_no_kokera](https://x.com/shin_no_kokera/status/2135058051510264109) 與
 [TEXTSCENE](https://textscene.netlify.app/) 與
 [ruffle-rs](https://github.com/ruffle-rs) 與
 [たいたい竹流](https://funi.onlinesession.app/DodontoF2) 與
@@ -271,6 +271,7 @@
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
 | `kaomoji` | 顏文字製作器 | [kanamori／かわいい顔文字メーカー（Kao Studio）](https://kawaii-moji.com/kao-studio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `text-deco` | 文字裝飾產生器 | [kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
+| `illust-touchup` | 插圖調整與消除 | [shin_no_kokera／AIイラストの調整屋さん](https://x.com/shin_no_kokera/status/2135058051510264109)（Windows 軟體，未標示授權；只看過貼文的說明與示範，參考功能，沒有下載或使用它的程式、圖片與文字，程式與兩張範例圖都是自己做的）；AI 消除的模型見下方說明 | —（新收錄，沒有舊版） |
 | `motion-layers` | 動態圖形編排 | [Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（一則介紹 15 個動畫開源庫的貼文；只參考這些庫有哪些功能，程式、圖形與範例都是本站自己做的）；播放 Lottie 檔用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT，從 npm 打包） | —（新收錄，沒有舊版） |
 | `rulebook-page` | 規則書職業頁 | [redscardog／ネクロニカ同人誌的職業頁](https://x.com/red87505775/status/2135656451796603271)（作品圖，沒有授權；只參考排版的樣子，圖、文字與程式都是本站自己做的） | —（新收錄，沒有舊版） |
 | `flash-player` | Flash 播放與轉檔 | [ruffle-rs/ruffle](https://github.com/ruffle-rs/ruffle)（MIT 或 Apache-2.0；原封不動從 npm 打包，只在這個工具裡、打開動畫之後才下載）；示範動畫是本站自己做的，沒有收錄別人的 Flash | —（新收錄，沒有舊版） |
@@ -928,6 +929,10 @@
 產生的程式在 `web/scripts/site-font/fuxie.py`，授權全文在 `web/src/core/fonts/files/fuxie/`。
 
 `cinemagraph`（局部動態圖，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [shironagasu_ai 的文章](https://x.com/shironagasu_ai/status/2105793357452829056)——用遮罩決定哪裡會動、其他地方留原本的像素、電視的四個角貼上影片、雨分成遠近幾層、每一種動作在一圈裡都跑整數次。文章用 AI 生圖與影片軟體合成，本站的是在瀏覽器裡即時畫的，動作的算法都是自己寫的；沒有使用文章的圖、影片與文字，四張範例圖用程式畫。
+
+`illust-touchup`（插圖調整與消除，2026-12-24，使用者只貼了三則貼文，解讀成想在站內有一樣的功能）：功能參考 [shin_no_kokera 的「AIイラストの調整屋さん」](https://x.com/shin_no_kokera/status/2135058051510264109)（Windows 軟體，未標示授權），只看過貼文的說明與示範，沒有下載、執行或拆解它，程式、介面與兩張範例圖都是自己做的。
+AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使用者按「下載模型」時，瀏覽器從 Hugging Face 的 [Liiesl/lama-manga-onnx-quant](https://huggingface.co/Liiesl/lama-manga-onnx-quant)（Apache-2.0）固定 revision `51d07e18` 下載，驗證 SHA-256 後存在瀏覽器裡。它是 [mayocream/lama-manga-onnx](https://huggingface.co/mayocream/lama-manga-onnx)（Apache-2.0）壓小的版本，權重來自 [dreMaz/AnimeMangaInpainting](https://huggingface.co/dreMaz/AnimeMangaInpainting)（MIT），架構是 [LaMa](https://github.com/advimman/lama)（Apache-2.0）。推論用 onnxruntime-web（MIT）。
+不用模型的「快速補圖」是照 PatchMatch（Barnes 等人，2009）論文的想法自己寫的。
 
 ## 本 repo 的授權
 
