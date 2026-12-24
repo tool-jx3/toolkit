@@ -12,7 +12,7 @@
 import type { SnowAt } from '../model/climate';
 import { clamp, polylineLength } from '../model/geometry';
 import type { Pt, ThemeId } from '../model/types';
-import { mix, SNOW_WHITE } from './palette';
+import { buildColors, mix, SNOW_WHITE } from './palette';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -89,6 +89,20 @@ const WALL_COLORS = {
     slit: '#33504c',
   },
 };
+/** 羊皮紙、夜航、白地圖用調好的；其他主題照建築的配色 */
+function wallColors(theme: ThemeId): (typeof WALL_COLORS)['day'] {
+  if (theme === 'night') return WALL_COLORS.night;
+  if (theme === 'parchment' || theme === 'atlas') return WALL_COLORS.day;
+  const c = buildColors(theme);
+  return {
+    ink: c.ink,
+    stone: c.stone,
+    shade: c.shade,
+    top: c.light,
+    dark: mix(c.shade, c.dark, 0.5),
+    slit: c.dark,
+  };
+}
 const SECRET_INK = '#6f4a80';
 
 /** 積雪時往白（或灰綠）靠：[顏色, 雪的顏色, 比例] */
@@ -323,7 +337,7 @@ export function drawWall(
 ): void {
   if (points.length < (closed ? 3 : 2)) return;
   const plan = planWall(points, closed);
-  const palette = theme === 'night' ? WALL_COLORS.night : WALL_COLORS.day;
+  const palette = wallColors(theme);
   const w = Math.max(3, width);
   const height = Math.round(w * 1.75 + 3);
   const look: Look = {

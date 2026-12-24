@@ -19,6 +19,7 @@ import {
   type DrawMode,
   FOREST,
   GRID_PX,
+  imageIdOf,
   MARSH,
   type MapObject,
   MOUNTAIN,
@@ -29,9 +30,10 @@ import {
 import { type Audience, forAudience } from '../model/visibility';
 import { drawAsset } from './assets';
 import { drawFrame } from './frame';
+import { drawOwnImage } from './images';
 import { drawLabel, labelStyle, nameStyle } from './labels';
 import { drawMountain, drawReeds, drawTree } from './marks';
-import { buildColors, deepForest, reliefColors, THEMES } from './palette';
+import { buildColors, deepForest, mix, reliefColors, THEMES } from './palette';
 import { surfaceTile, TILE, tilePattern, waveTile } from './surface';
 import { drawWall } from './walls';
 
@@ -145,11 +147,28 @@ export function drawGround(ctx: Ctx, doc: WorldDoc, d: Derived, scale: number): 
     ctx.fillStyle = wp;
     ctx.fillRect(0, 0, W, H);
   }
-  ctx.globalAlpha = 0.24;
-  ctx.strokeStyle = t.wave;
-  ctx.lineWidth = 14;
   ctx.lineJoin = 'round';
-  ctx.stroke(d.land);
+  if (t.pen) {
+    /* 老地圖的海岸：往外一圈一圈越來越淡的線（先畫粗的再用海的顏色蓋掉裡面） */
+    for (const [r, a] of [
+      [15, 0.25],
+      [10, 0.4],
+      [5.5, 0.6],
+    ] as const) {
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = mix(t.sea, t.pen, a);
+      ctx.lineWidth = r * 2;
+      ctx.stroke(d.land);
+      ctx.strokeStyle = t.sea;
+      ctx.lineWidth = r * 2 - 1.6;
+      ctx.stroke(d.land);
+    }
+  } else {
+    ctx.globalAlpha = 0.24;
+    ctx.strokeStyle = t.wave;
+    ctx.lineWidth = 14;
+    ctx.stroke(d.land);
+  }
   ctx.globalAlpha = 1;
   ctx.fillStyle = t.surface[1];
   ctx.fill(d.land, 'evenodd');
@@ -160,7 +179,7 @@ export function drawGround(ctx: Ctx, doc: WorldDoc, d: Derived, scale: number): 
   for (const s of d.surfaces) {
     ctx.fillStyle = t.surface[s.value];
     ctx.fill(s.path, 'evenodd');
-    const p = tilePattern(ctx, surfaceTile(s.value, doc.seed, scale), TILE);
+    const p = tilePattern(ctx, surfaceTile(s.value, doc.seed, scale, t), TILE);
     if (p) {
       ctx.fillStyle = p;
       ctx.fill(s.path, 'evenodd');
@@ -390,6 +409,12 @@ export function drawPaths(
       ctx.globalAlpha = 0.65;
       ctx.fillStyle = t.land;
       ctx.fill(riverRibbon(samples, radii, 1.3));
+      if (t.pen || t.grain) {
+        /* 海和陸地的顏色接近的主題：兩岸描一條線，看得出是川 */
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = t.coast;
+        ctx.fill(riverRibbon(samples, radii, 0.9));
+      }
       ctx.restore();
       const body = riverRibbon(samples, radii, 0);
       ctx.fillStyle = p.secret ? t.secret : t.sea;
@@ -471,14 +496,29 @@ export function objectOrder(list: readonly MapObject[]): MapObject[] {
   return list.slice().sort((a, b) => a.y + a.size * 0.35 - (b.y + b.size * 0.35) || a.x - b.x);
 }
 
+/** 字是淺色的主題，影子另外用深色 */
+const DARK_SHADOW: Partial<Record<ThemeId, string>> = {
+  night: '#0b2224',
+  blueprint: '#08223f',
+  ember: '#120505',
+};
+
 export function drawObject(ctx: Ctx, doc: WorldDoc, d: Derived, o: MapObject): void {
   const t = THEMES[doc.theme];
   const k = o.size / 48;
   ctx.save();
   ctx.translate(o.x, o.y);
+  const own = imageIdOf(o.kind);
+  if (own !== null) {
+    ctx.rotate((o.rotation * Math.PI) / 180);
+    if (o.flip) ctx.scale(-1, 1);
+    drawOwnImage(ctx, o.size, own, doc.images);
+    ctx.restore();
+    return;
+  }
   if (!NO_SHADOW.has(o.kind)) {
     ctx.globalAlpha = 0.14;
-    ctx.fillStyle = doc.theme === 'night' ? '#0b2224' : t.ink;
+    ctx.fillStyle = DARK_SHADOW[doc.theme] ?? t.ink;
     ctx.beginPath();
     ctx.ellipse(0, o.size * 0.34, o.size * 0.38, o.size * 0.13, 0, 0, Math.PI * 2);
     ctx.fill();

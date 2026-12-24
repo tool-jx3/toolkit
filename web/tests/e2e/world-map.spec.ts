@@ -6,6 +6,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
+import { encodePng } from '../../src/core/encode/png';
 import type { PixelBuffer } from '../../src/core/image';
 import { getTool, outputDir } from '../../src/registry';
 import type { WorldDoc } from '../../src/tools/world-map/model/types';
@@ -421,7 +422,7 @@ test('專案檔：存了再開回來相同；開啟原作的作業檔；拖到�
   ]);
   expect(dl.suggestedFilename()).toBe('艾爾德蘭大陸.world-map.json');
   const saved = JSON.parse(readFileSync((await dl.path()) as string, 'utf8'));
-  expect(saved).toMatchObject({ format: 'trpg-toolkit-project', tool: 'world-map', version: 2 });
+  expect(saved).toMatchObject({ format: 'trpg-toolkit-project', tool: 'world-map', version: 3 });
   const original = await doc(page);
   await blank(page);
   await page.getByRole('button', { name: '專案' }).click();
@@ -480,6 +481,123 @@ test('專案檔：存了再開回來相同；開啟原作的作業檔；拖到�
   /* 復原回到開檔前 */
   await page.getByTestId('undo').click();
   expect((await doc(page)).title).toBe('艾爾德蘭大陸');
+  expect(errors).toEqual([]);
+});
+
+test('自己的圖：放進來、點地圖放下、改大小、匯出看得到、專案檔帶著圖、拿掉（F84～F86）', async ({
+  page,
+}) => {
+  const errors = await open(page);
+  await blank(page);
+  /* 一張 60 × 30 的純洋紅 */
+  const data = new Uint8ClampedArray(60 * 30 * 4);
+  for (let i = 0; i < data.length; i += 4) data.set([255, 0, 200, 255], i);
+  const png = Buffer.from(await encodePng(data, 60, 30));
+  await page.getByRole('tab', { name: '配置' }).click();
+  const own = page.getByRole('region', { name: '自己的圖' });
+  await own
+    .locator('input[type=file]')
+    .setInputFiles({ name: '龍的巢穴.png', mimeType: 'image/png', buffer: png });
+  await expect(own.getByRole('button', { name: '龍的巢穴', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByTestId('tool-name')).toHaveText(/龍的巢穴/);
+  await click(page, 500, 400);
+  await click(page, 900, 400);
+  await expect.poll(async () => (await doc(page)).objects.length).toBe(2);
+  const d = await doc(page);
+  expect(d.images).toMatchObject([{ name: '龍的巢穴', width: 60, height: 30 }]);
+  expect(d.objects[0]).toMatchObject({ kind: `image:${d.images[0]!.id}`, size: 70 });
+  await expect(page.getByTestId('inspector-title')).toHaveText('龍的巢穴');
+
+  /* 點得到圖的邊緣（長邊 105 px 的一半以內）、點不到上下的空白 */
+  await page.keyboard.press('v');
+  await page.evaluate(() =>
+    (window as unknown as { __worldMap: Hook }).__worldMap.act.nudgeSelected!(0, 0),
+  );
+  await click(page, 700, 700);
+  expect(await sel(page)).toBeNull();
+  await click(page, 548, 400);
+  expect((await sel(page))?.id).toBe(d.objects[0]!.id);
+  await click(page, 700, 700);
+  await click(page, 500, 432);
+  expect(await sel(page)).toBeNull();
+
+  const color = (x: number, y: number) =>
+    page.evaluate(
+      async ([x, y]) => {
+        const h = (
+          window as unknown as { __worldMap: { exportPng: (...a: unknown[]) => { url: string } } }
+        ).__worldMap;
+        const img = new Image();
+        img.src = h.exportPng(1536, 'player').url;
+        await img.decode();
+        const c = document.createElement('canvas');
+        c.width = img.width;
+        c.height = img.height;
+        const g = c.getContext('2d')!;
+        g.drawImage(img, 0, 0);
+        return [...g.getImageData(x!, y!, 1, 1).data];
+      },
+      [x, y],
+    );
+  expect(await color(500, 400)).toEqual([255, 0, 200, 255]);
+
+  /* 放大到 200：長邊 300 px，原本畫不到的地方也有圖 */
+  expect(await color(380, 400)).not.toEqual([255, 0, 200, 255]);
+  await click(page, 500, 400);
+  await page
+    .getByRole('spinbutton', { name: '大小' })
+    .or(page.getByRole('textbox', { name: '大小' }))
+    .first()
+    .fill('200');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await doc(page)).objects[0]!.size).toBe(200);
+  expect(await color(380, 400)).toEqual([255, 0, 200, 255]);
+
+  /* 專案檔是 ZIP；換成空白、拿掉圖之後開回來，圖還在 */
+  const saving = page.waitForEvent('download');
+  await page.keyboard.press('Control+s');
+  const file = await saving;
+  expect(file.suggestedFilename()).toMatch(/\.world-map\.zip$/);
+  const zip = readFileSync(await file.path());
+  await own.getByRole('button', { name: '拿掉「龍的巢穴」' }).click();
+  await expect.poll(async () => (await doc(page)).objects.length).toBe(0);
+  expect((await doc(page)).images).toEqual([]);
+  await page.getByRole('button', { name: '專案' }).click();
+  const chooser = await waitForFileChooser(page, () =>
+    page.getByRole('menuitem', { name: '開啟專案檔' }).click(),
+  );
+  await chooser.setFiles({ name: 'a.world-map.zip', mimeType: 'application/zip', buffer: zip });
+  await expect.poll(async () => (await doc(page)).objects.length).toBe(2);
+  expect(await color(900, 400)).toEqual([255, 0, 200, 255]);
+
+  /* 換了範本，圖的清單留著 */
+  await page.evaluate(() =>
+    (window as unknown as { __worldMap: Hook }).__worldMap.act.applySample!('islands'),
+  );
+  expect((await doc(page)).images).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
+test('九種主題：每一種畫出來都不一樣（F42）', async ({ page }) => {
+  const errors = await open(page);
+  await page.getByRole('tab', { name: '完成' }).click();
+  await expect(page.locator('[data-theme-id]')).toHaveCount(9);
+  const seen = new Set<string>();
+  for (const name of ['墨線', '藏寶圖', '藍曬圖', '繪本', '水墨', '焦土', '羊皮紙']) {
+    await page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
+    seen.add(
+      await page.evaluate(
+        () =>
+          (
+            window as unknown as { __worldMap: { exportPng: (...a: unknown[]) => { url: string } } }
+          ).__worldMap.exportPng(400, 'player').url,
+      ),
+    );
+  }
+  expect(seen.size).toBe(7);
   expect(errors).toEqual([]);
 });
 

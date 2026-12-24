@@ -10,6 +10,7 @@
 import { onFacesChange } from '@/core/fonts/faces';
 import { drawAsset } from '../draw/assets';
 import { ensureMapFonts } from '../draw/export';
+import { drawOwnImage, loadImages, onImages } from '../draw/images';
 import { labelQuad, labelStyle, nameStyle } from '../draw/labels';
 import { THEMES } from '../draw/palette';
 import {
@@ -31,6 +32,8 @@ import { brushBox, brushStroke, encodeCells, type Grid, gridOf } from '../model/
 import {
   CELL,
   FOREST,
+  imageBox,
+  imageIdOf,
   LIMITS,
   MOUNTAIN,
   type Pt,
@@ -181,10 +184,12 @@ export class WorldController {
     document.fonts?.addEventListener?.('loadingdone', fonts);
     this.unsubs.push(() => document.fonts?.removeEventListener?.('loadingdone', fonts));
     this.unsubs.push(onFacesChange(fonts));
+    this.unsubs.push(onImages(fonts));
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(wrap);
     this.resize();
     void ensureMapFonts(docNow()).then(() => this.dirty());
+    void loadImages(docNow());
   }
 
   detach(): void {
@@ -203,6 +208,7 @@ export class WorldController {
 
   private onDocChange(): void {
     this.dirty();
+    void loadImages(docNow());
     if (this.fontTimer) clearTimeout(this.fontTimer);
     this.fontTimer = setTimeout(() => void ensureMapFonts(docNow()).then(() => this.dirty()), 300);
   }
@@ -425,6 +431,18 @@ export class WorldController {
       const o = objs[i];
       const dx = p.x - o.x;
       const dy = p.y - o.y;
+      const own = imageIdOf(o.kind);
+      if (own !== null) {
+        /* 自己的圖：照圖的外框（轉過的也對） */
+        const info = doc.images.find((v) => v.id === own);
+        const { w, h } = imageBox(o.size, info ?? { width: 1, height: 1 });
+        const a = (-o.rotation * Math.PI) / 180;
+        const x = dx * Math.cos(a) - dy * Math.sin(a);
+        const y = dx * Math.sin(a) + dy * Math.cos(a);
+        if (Math.abs(x) <= Math.max(w / 2, 8) && Math.abs(y) <= Math.max(h / 2, 8))
+          return { kind: 'item', ref: { kind: 'object', id: o.id } };
+        continue;
+      }
       if (Math.abs(dx) <= o.size * 0.55 && dy >= -o.size * 0.68 && dy <= o.size * 0.5)
         return { kind: 'item', ref: { kind: 'object', id: o.id } };
     }
@@ -1052,6 +1070,12 @@ export class WorldController {
         ctx.strokeStyle = '#fffbd6';
         ctx.lineWidth = 2 * px;
         ctx.stroke();
+      } else if (st.tool === 'asset' && !this.drag && imageIdOf(st.asset) !== null) {
+        ctx.save();
+        ctx.globalAlpha = 0.65;
+        ctx.translate(hover.x, hover.y);
+        drawOwnImage(ctx, RANGES.imageSize.def, imageIdOf(st.asset) ?? '', doc.images);
+        ctx.restore();
       } else if (st.tool === 'asset' && !this.drag && assetDef(st.asset)) {
         ctx.save();
         ctx.globalAlpha = 0.65;

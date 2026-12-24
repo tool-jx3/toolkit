@@ -1398,7 +1398,7 @@ export const TOOL_DOCS = {
   },
   'world-map': {
     readme:
-      '畫跑團用的奇幻世界地圖：陸地、森林、山脈、沙漠、雪原、濕地，圈出國家、畫川與街道、航路與城牆，擺上王都、港口、遺跡等 32 種素材與地名，也能一鍵自動產生整個世界；算得出街道與航路要走幾天，GM 專用的據點與路線不會出現在公開用的 PNG，還能直接送到地圖演出產生器',
+      '畫跑團用的奇幻世界地圖：陸地、森林、山脈、沙漠、雪原、濕地，圈出國家、畫川與街道、航路與城牆，擺上王都、港口、遺跡等 32 種素材、自己的圖與地名，有羊皮紙、墨線、藏寶圖、藍曬圖、水墨等九種畫風，也能一鍵自動產生整個世界；算得出街道與航路要走幾天，GM 專用的據點與路線不會出現在公開用的 PNG，還能直接送到地圖演出產生器',
     attribution:
       '[KIIN／ワールドマップ制作スタジオ](https://kiin.booth.pm/)（BOOTH 販售的工具，條款禁止再散布程式與工具固有的意匠，視同未授權）',
   },
@@ -1732,14 +1732,16 @@ export const TOOL_DOCS = {
   'mini-room': {
     readme:
       '微縮房間：一間切開來看的 3D 小房間，轉動時擋住視線的牆會自己收掉（或留矮牆、變透明）。12 種範本（酒館、偵探的書房、地牢、魔女的房間、和室、現代的客廳、教室、地下實驗室、太空船的艦橋、廢棄的聖堂、麵包店、龍的寶庫）、約 120 種家具與小東西、12 種地板、12 種牆；在預覽上點就放、拖曳就搬，小東西會自己放到桌面上，掛牆的會貼牆，立牌與畫可以放自己的圖。白天到只有燈光 4 種時間、從窗戶照進來的光、會搖的火光。匯出這個角度的 PNG／JPEG、轉一圈的 GIF／WebP／APNG／MP4、對齊格線的俯視地圖、GLB',
-    sources: '[johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)',
+    sources:
+      '[johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)',
     attribution:
       '[johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)（MIT；參考「面向鏡頭的兩面牆收掉、轉動時自動換邊」「牆和地板露出切面、下面墊一塊底座」的做法與酒館、墓穴、鍊金室三間示範的擺設；改成整面牆升降，家具、花紋、燈光與範本都自己寫）',
   },
   'voxel-walker': {
     readme:
       '會轉身的像素小人：用小方塊堆出來的角色，從任何方向、任何高度看都是對的。4 種體型、15 種髮型、21 種帽子與頭飾、耳朵與角、14 種臉、18 種衣服、背上與手上的東西，10 個顏色；32 個現成的角色與 6 組隊伍，也可以隨機一個。走路、跑步、躡手躡腳、揮武器、施法、跳舞等 20 種動作，最多 6 個人排一排、三角隊形或繞圈走。匯出 GIF／WebP／APNG／MP4／PNG，與 4／8／16 方向的走路圖、RPG Maker 格式的走路圖',
-    sources: '[loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)',
+    sources:
+      '[loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)',
     attribution:
       '[loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)（MIT；參考「把每個部位切成一片一片疊起來轉」「腳踩在地上、照走過的距離決定步伐、兩節骨頭算膝蓋」的做法；改成一顆一顆方塊投影並比較前後，角色的零件、動作、範本都自己寫）',
   },

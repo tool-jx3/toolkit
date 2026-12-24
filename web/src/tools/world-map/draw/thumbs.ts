@@ -76,7 +76,7 @@ export function terrainThumbUrl(paint: Paint, theme: ThemeId): string {
     const ground = paint === FOREST || paint === MOUNTAIN ? 1 : (paint as 1 | 4 | 5 | 6);
     ctx.fillStyle = THEMES[theme].surface[ground];
     ctx.fillRect(0, 0, 180, 112);
-    const tile = surfaceTile(ground, 701, 1);
+    const tile = surfaceTile(ground, 701, 1, THEMES[theme]);
     const p = tilePattern(ctx, tile, TILE * 0.55);
     if (p) {
       ctx.globalAlpha = 1;

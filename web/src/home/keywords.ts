@@ -202,7 +202,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'tile-map': '像素地圖 rpg maker 圖塊 tileset 地磚 像素 瓦片',
   'train-timetable': '火車 電車 車站 班次 時刻 發車 列車 看板',
   'treasure-map': '寶藏 海盜 羊皮紙 藏寶 古地圖 島嶼 尋寶',
-  'world-map': '大陸 奇幻地圖 世界觀 國家 地理 島嶼 架空 fantasy map',
+  'world-map': '大陸 奇幻地圖 世界觀 國家 地理 島嶼 架空 藏寶圖 藍曬圖 手繪地圖 水墨 fantasy map',
 
   jizura: '歌詞 mv pv 文字動畫 歌曲 影片',
   'fantasy-map': '大陸 世界觀 國家 azgaar 世界地圖 架空',

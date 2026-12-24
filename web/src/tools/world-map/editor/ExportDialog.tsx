@@ -20,6 +20,7 @@ import {
   renderPngCanvas,
   secretCount,
 } from '../draw/export';
+import { loadImages } from '../draw/images';
 import type { Audience } from '../draw/render';
 import { docThumbUrl } from '../draw/thumbs';
 import { S } from '../strings';
@@ -69,7 +70,7 @@ export function ExportDialog() {
 
   const render = async () => {
     const d = docNow();
-    await ensureMapFonts(d);
+    await Promise.all([ensureMapFonts(d), loadImages(d)]);
     return canvasToBlob(renderPngCanvas(d, w, audience), 'image/png');
   };
 

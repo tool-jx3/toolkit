@@ -5,6 +5,7 @@ import { blankCells } from './terrain';
 import {
   DEFAULT_COLS,
   DEFAULT_ROWS,
+  imageIdOf,
   type MapObject,
   type MapPath,
   type MapSettings,
@@ -54,6 +55,7 @@ export function blankDoc(cols = DEFAULT_COLS, rows = DEFAULT_ROWS): WorldDoc {
     ground: blankCells(cols * rows),
     regions: [],
     objects: [],
+    images: [],
     paths: [],
     notes: [],
     settings: defaultSettings(),
@@ -61,12 +63,13 @@ export function blankDoc(cols = DEFAULT_COLS, rows = DEFAULT_ROWS): WorldDoc {
 }
 
 export function newObject(kind: string, x: number, y: number, makeId = uid): MapObject {
+  const own = imageIdOf(kind) !== null;
   return {
     id: makeId(),
     kind,
     x,
     y,
-    size: RANGES.objectSize.def,
+    size: own ? RANGES.imageSize.def : RANGES.objectSize.def,
     rotation: 0,
     flip: false,
     dock: 'auto',
