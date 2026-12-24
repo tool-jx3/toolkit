@@ -106,6 +106,7 @@
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [lokilily](https://github.com/lokilily) 與
+[Ning Everhart](https://github.com/Ning-Everhart) 與
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
@@ -405,6 +406,7 @@
 | `mineral-garden` | 礦石培育 | [Hami／宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（未授權；只參考玩法，程式、模型、礦石的外觀與說明都是本站自己做的） | —（新收錄，沒有舊版） |
 | `parfait-maker` | 立體芭菲調製 | [lokilily／芭菲 Parfait for Two](https://github.com/lokilily/parfait-for-two)（程式 PolyForm Noncommercial 1.0.0、文字與美術 CC BY-NC 4.0，都限制商業使用；只參考玩法，沒有讀它的程式碼，也沒有使用它的模型、圖片與文字；形狀、材質、菜單與介面都是本站自己做的） | —（新收錄，沒有舊版） |
 | `glass-light` | 玻璃光影 | [Voyde Procedural／PrismForge](https://x.com/i/status/2135924127206944952)（付費的 Blender 外掛；只看過介紹的貼文與示範影片，參考「玻璃、飲料、光紋做成一套」這個想法，沒有它的程式與檔案；畫法、形狀、材質、範本都是本站自己做的） | —（新收錄，沒有舊版） |
+| `birthstone-roll` | 誕生石登場 | [Ning Everhart／拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight)（美術與動畫 CC BY-NC 4.0，程式另有非商用許可；只參考「誕生石滾進來、自轉、光落在紙上」這個想法，沒有使用它的模型、動作資料、紙樣與程式；寶石的形狀、物理、畫法、紙和範本都是本站自己做的） | —（新收錄，沒有舊版） |
 | `magical-girl` | 魔法少女設定 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-barrier` | 魔女結界 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
@@ -727,6 +729,8 @@
 `parfait-maker`（立體芭菲調製，2026-12-24，使用者貼了[一則介紹的貼文](https://x.com/i/status/2135685782316920975)）：玩法參考 lokilily 的 [芭菲 Parfait for Two](https://github.com/lokilily/parfait-for-two)——選杯子、一層一層疊、放配料、取名字、寫小紙條、擺上展示架。原作的程式是 PolyForm Noncommercial 1.0.0，文字與美術是 CC BY-NC 4.0，都不能用在 MIT 的本站，所以只看了它的說明文件與畫面截圖，沒有讀程式碼，也沒有收進任何檔案。食物、杯子、場景的形狀與材質全部由本站的程式做出來（沒有模型檔，也沒有照片貼圖），配料的清單、菜單、小紙條的文字、圖卡與展示架的版面都是本站自己設計的。
 
 `glass-light`（玻璃光影，2026-12-24，使用者貼了[一則介紹的貼文](https://x.com/i/status/2135924127206944952)）：貼文介紹的是 Voyde Procedural 的 Blender 外掛 PrismForge（付費），內容是現成的玻璃材質、可以調份量的飲料、玻璃上的標籤，和光穿過玻璃在桌上的光紋。本站只看過貼文的文字與示範影片，沒有買、也沒有看過外掛的檔案；光線追蹤與光紋的程式（WebGL2）、杯瓶的輪廓、玻璃與飲料的顏色、桌面、背景、標籤、範本與介面文字都是自己做的，沒有收進任何檔案。
+
+`birthstone-roll`（誕生石登場，2026-12-25，使用者貼了[一則介紹的貼文](https://x.com/i/status/2136121785578082637)）：貼文介紹的是 Ning Everhart 的 [拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight)——十二顆誕生石各有性格地滾進畫面，停下來慢慢自轉，折射的光落在紙上，附三十張紙樣。它的美術與動畫是 CC BY-NC 4.0、程式另有非商用許可，不能放進 MIT 的本站，所以模型、動作資料、紙樣、程式都沒有收進來，也沒有照著改寫；只參考「滾進來、自轉、光落在紙上」這個想法。寶石的切面、剛體的翻滾、折射與光斑（WebGL2）、37 種紙、寶石的顏色、範本與介面文字都是本站自己做的。哪個月是哪一種寶石，照日本 2021 年改訂的誕生石與美國珠寶商協會公布的清單。
 
 `x-banner`（X 橫幅預覽與裁切，2026-12-24，使用者貼了 [kentax 的貼文](https://x.com/kentax/status/2135738550599717293)）：原作「KTX X Header Preview」是可以下載的網頁工具，貼文沒有標示授權。沒有下載它，只從貼文的截圖參考「3:1 與 5:2 的參考線、手機與電腦的預覽、存透明參考線」的做法；安全範圍的數字沒有沿用，照 X 的設計師 Alex Abraham 2026-12-16 公布的 [5:2 版型](https://x.com/alexabraham/status/2133274289201610958)自己量（版型圖沒有收進 repo）。手機與電腦的畫面是自己畫的示意，沒有 X 的標誌與圖示；範例圖用本站的剪影風景（`core/vector/scenery`）。
 
