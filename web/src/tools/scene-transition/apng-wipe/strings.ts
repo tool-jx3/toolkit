@@ -39,9 +39,10 @@ export const S = {
 
   previewLabel: '轉場預覽',
   previewBackground: '預覽背景',
-  backgrounds: { light: '白', dark: '黑' },
+  backgrounds: { scene: '場景', light: '白', dark: '黑' },
   replay: '從頭播放',
   sizeText: (w: number, h: number) => `實際尺寸 ${w} × ${h} px`,
+  stretchedText: '拉伸成整個畫面的樣子',
   scaleText: (label: string) => `預覽放大 ${label} 倍`,
   shrunkText: '預覽已縮小（長邊顯示為 180 px）',
 
@@ -53,6 +54,7 @@ export const S = {
 
   usage: [
     '選尺寸、轉場方式、時長與顏色，右邊的預覽會立刻從頭播放；按「從頭播放」可以再看一次。',
+    '預覽背景選「場景」時，轉場會拉伸成整個畫面，看得到實際用起來的樣子；選白或黑時照圖片的比例放大。場景不會進匯出。',
     '「整片淡變」讓整張圖一起變透明或變成顏色；「方向擦除」從選定角度的起點一側擦到另一側（0° 從左邊往右擦）。',
     '「蓋上」是由透明變成顏色（場景結束），「揭開」是由顏色變回透明（場景開始）。',
     '按「匯出 APNG」下載 .png 檔（APNG 動畫，透明背景），完成後會顯示影格數與檔案大小。',

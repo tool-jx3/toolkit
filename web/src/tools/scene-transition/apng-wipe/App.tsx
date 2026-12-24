@@ -62,8 +62,8 @@ const PLAY_OPTIONS = (['once', 'loop'] as const).map((value) => ({
   value,
   label: S.playCounts[value],
 }));
-type PreviewBg = 'light' | 'dark';
-const BG_OPTIONS = (['light', 'dark'] as const).map((value) => ({
+type PreviewBg = 'scene' | 'light' | 'dark';
+const BG_OPTIONS = (['scene', 'light', 'dark'] as const).map((value) => ({
   value,
   label: S.backgrounds[value],
 }));
@@ -84,6 +84,12 @@ function Usage() {
     </ul>
   );
 }
+
+/** 場景預覽的畫面大小（F13）：轉場照使用時的樣子拉伸成整個畫面 */
+const SCENE_WIDTH = 960;
+const SCENE_HEIGHT = 540;
+/** 場景預覽單次「蓋上」播完後，停這麼久再回到還沒蓋上的樣子（不然只剩一片顏色） */
+const SCENE_HOLD_MS = 1200;
 
 /** HSV → 色碼，或色碼 → HSV（灰色、黑色時保留原本的色相與彩度） */
 function hsvFromHex(hex: string, prev: Hsv): Hsv {
@@ -150,6 +156,7 @@ function Preview({
     [spec],
   );
 
+  const scene = background === 'scene';
   const canvas = useRef<HTMLCanvasElement>(null);
   const firstRun = useRef(true);
   // biome-ignore lint/correctness/useExhaustiveDependencies: settings 與 replay 只用來讓預覽從頭播放（改任何設定都重播）
@@ -163,11 +170,11 @@ function Preview({
       toRgba(alpha, color, image.data);
       ctx.putImageData(image, 0, 0);
     };
-    /* 使用者設定「減少動態效果」時，開頁不自動播放，直接顯示最後的狀態 */
+    /* 使用者設定「減少動態效果」時，開頁不自動播放，直接顯示最後的狀態（場景預覽顯示播到一半） */
     const still = firstRun.current && prefersReducedMotion();
     firstRun.current = false;
     if (still) {
-      draw(1);
+      draw(scene ? 0.5 : 1);
       return;
     }
     const total = totalMs(spec.duration);
@@ -178,7 +185,12 @@ function Preview({
       let elapsed = Math.max(0, now - start);
       if (elapsed >= cycle) {
         if (plays === 'once') {
+          if (scene && direction === 'cover' && elapsed >= cycle + SCENE_HOLD_MS) {
+            draw(0);
+            return;
+          }
           draw(1);
+          if (scene && direction === 'cover') raf = requestAnimationFrame(tick);
           return;
         }
         elapsed %= cycle;
@@ -188,19 +200,20 @@ function Preview({
     };
     tick(start);
     return () => cancelAnimationFrame(raf);
-  }, [spec, field, color, plays, replay, settings]);
+  }, [spec, field, color, plays, direction, scene, replay, settings]);
 
   return (
     <Stage
       /* 素色：疊在畫面上的透明動畫或整個畫面，預覽不是一張紙（介面質感 D61） */
       surface="plain"
-      width={width}
-      height={height}
-      zoom={shrunk ? 1 : scale}
+      width={scene ? SCENE_WIDTH : width}
+      height={scene ? SCENE_HEIGHT : height}
+      zoom={scene ? 'fit' : shrunk ? 1 : scale}
       toolbar={false}
+      backgroundArea={scene ? 'content' : 'viewport'}
       background={{ kind: background }}
       aria-label={S.previewLabel}
-      viewportClassName="h-64"
+      viewportClassName={scene ? 'aspect-video h-auto max-h-[70vh]' : 'h-64'}
     >
       <canvas
         ref={canvas}
@@ -221,7 +234,7 @@ export function App() {
     settings.color === DEFAULT_SETTINGS.color || hsvToHex(picked) === settings.color
       ? picked
       : hsvFromHex(settings.color, picked);
-  const [background, setBackground] = useState<PreviewBg>('light');
+  const [background, setBackground] = useState<PreviewBg>('scene');
   const [replay, setReplay] = useState(0);
   const [status, setStatus] = useState<{ tone: NoticeTone; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -402,7 +415,8 @@ export function App() {
               {S.replay}
             </Button>
             <p className="m-0 ml-auto text-xs text-muted" data-testid="preview-scale">
-              {S.sizeText(size.width, size.height)}・{label ? S.scaleText(label) : S.shrunkText}
+              {S.sizeText(size.width, size.height)}・
+              {background === 'scene' ? S.stretchedText : label ? S.scaleText(label) : S.shrunkText}
             </p>
           </div>
           <Preview settings={settings} background={background} replay={replay} />
