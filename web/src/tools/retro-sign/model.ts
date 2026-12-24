@@ -53,8 +53,19 @@ export interface Colors {
   trim: string;
 }
 
+/** 店名的字怎麼畫：照字型、平頭粗線、粗線中間挖一條細線 */
+export const LETTERINGS = ['font', 'bold', 'inline'] as const;
+export type LetteringStyle = (typeof LETTERINGS)[number];
+
+/** 筆畫粗細（0～100，平頭粗線用）、字的寬度（字身的 %） */
+export const BOLD_NORMAL = 50;
+export const WIDE = { min: 70, max: 160, normal: 100 } as const;
+
 interface LookBase {
   font: FontRef;
+  lettering: LetteringStyle;
+  bold: number;
+  wide: number;
   colors: Colors;
   vertical: boolean;
 }
@@ -111,6 +122,8 @@ export const SEED_MAX = 9999;
 export const CLOTHS_MAX = 8;
 export const ANGLE_MAX = 30;
 
+const plain = { lettering: 'font', bold: BOLD_NORMAL, wide: WIDE.normal } as const;
+
 const g = (family: string, weight = 400): FontRef => ({ source: 'google', family, weight });
 
 /** 哪些招牌可以選直書或橫書；其他的固定 */
@@ -154,6 +167,7 @@ export const letterCount = (name: string): number => Array.from(name.replace(/\s
 export const newLooks = (): Looks => ({
   enamel: {
     font: g('Dela Gothic One'),
+    ...plain,
     colors: { ground: '#a32a24', ink: '#f3ead3', trim: '#e3b13c' },
     vertical: false,
     mount: 'hole',
@@ -161,12 +175,14 @@ export const newLooks = (): Looks => ({
   },
   lightbox: {
     font: g('RocknRoll One'),
+    ...plain,
     colors: { ground: '#f2ead2', ink: '#b3261f', trim: '#1f4a80' },
     vertical: false,
     band: true,
   },
   side: {
     font: g('Dela Gothic One'),
+    ...plain,
     colors: { ground: '#f0e8d0', ink: '#1d3c66', trim: '#b3261f' },
     vertical: true,
     face: 'light',
@@ -174,6 +190,7 @@ export const newLooks = (): Looks => ({
   },
   neon: {
     font: g('Huninn'),
+    ...plain,
     colors: { ground: '#1c2430', ink: '#ff4a5c', trim: '#4fd0ff' },
     vertical: false,
     back: 'board',
@@ -181,6 +198,7 @@ export const newLooks = (): Looks => ({
   },
   wood: {
     font: g('Yuji Boku'),
+    ...plain,
     colors: { ground: '#6a4426', ink: '#1c1410', trim: '#c9a04a' },
     vertical: false,
     cut: 'carved',
@@ -189,6 +207,7 @@ export const newLooks = (): Looks => ({
   },
   noren: {
     font: g('Yuji Syuku'),
+    ...plain,
     colors: { ground: '#24395a', ink: '#f1e9d6', trim: '#f1e9d6' },
     vertical: false,
     cloths: 0,
@@ -196,6 +215,7 @@ export const newLooks = (): Looks => ({
   },
   lantern: {
     font: g('Yuji Boku'),
+    ...plain,
     colors: { ground: '#c23a26', ink: '#17110e', trim: '#1a1512' },
     vertical: true,
     shape: 'tube',
@@ -203,6 +223,7 @@ export const newLooks = (): Looks => ({
   },
   awning: {
     font: g('Mochiy Pop One'),
+    ...plain,
     colors: { ground: '#2f6a4d', ink: '#23211c', trim: '#efe6cf' },
     vertical: false,
     wave: true,
@@ -272,6 +293,9 @@ function base<T extends LookBase>(v: Raw, or: T): LookBase {
       trim: hex(c.trim, or.colors.trim),
     },
     vertical: flag(v.vertical, or.vertical),
+    lettering: pick(v.lettering, LETTERINGS, or.lettering),
+    bold: num(v.bold, 0, 100, or.bold),
+    wide: num(v.wide, WIDE.min, WIDE.max, or.wide),
   };
 }
 
@@ -279,6 +303,7 @@ function tidyLooks(v: unknown): Looks {
   const r = rec(v);
   const d = newLooks();
   const of = (k: Kind) => rec(r[k]);
+  const neon = base(of('neon'), d.neon);
   return {
     enamel: {
       ...base(of('enamel'), d.enamel),
@@ -295,9 +320,11 @@ function tidyLooks(v: unknown): Looks {
       toward: pick(of('side').toward, ['left', 'right'] as const, d.side.toward),
     },
     neon: {
-      ...base(of('neon'), d.neon),
+      ...neon,
       back: pick(of('neon').back, ['board', 'frame'] as const, d.neon.back),
       border: flag(of('neon').border, d.neon.border),
+      /* 霓虹的字中間本來就是燈管，沒有「中間挖線」 */
+      lettering: of('neon').lettering === 'inline' ? 'bold' : neon.lettering,
     },
     wood: {
       ...base(of('wood'), d.wood),

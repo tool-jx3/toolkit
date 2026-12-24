@@ -73,6 +73,19 @@ describe('設定', () => {
     expect(d.motion.seconds).toBe(n.motion.seconds);
   });
 
+  it('店名的寫法：以前存的檔案照字型；霓虹沒有「中間挖線」；粗細與寬度收在範圍裡', () => {
+    const d = normalizeDoc({
+      looks: {
+        enamel: { lettering: 'inline', bold: 300, wide: 10 },
+        neon: { lettering: 'inline' },
+        wood: { lettering: 'comic' },
+      },
+    });
+    expect(d.looks.enamel).toMatchObject({ lettering: 'inline', bold: 100, wide: 70 });
+    expect(d.looks.neon.lettering).toBe('bold');
+    expect(d.looks.wood).toMatchObject({ lettering: 'font', bold: 50, wide: 100 });
+  });
+
   it('小字最多三行、每行最多 32 字', () => {
     expect(tidyNotes(`${'長'.repeat(40)}\n二\n三\n四`)).toBe(`${'長'.repeat(32)}\n二\n三`);
   });

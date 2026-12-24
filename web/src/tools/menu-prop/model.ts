@@ -3,8 +3,11 @@ import { asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/s
 import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
 
 export const TOOL_ID = 'menu-prop';
-export const LOOKS = ['tavern', 'bistro', 'cafe', 'strips', 'shop'] as const;
+export const LOOKS = ['tavern', 'bistro', 'cafe', 'kissa', 'strips', 'shop'] as const;
 export type Look = (typeof LOOKS)[number];
+/** 店名的寫法：照樣子的字型、平頭粗線、粗線中間挖一條細線（`@/core/lettering`） */
+export const LETTERINGS = ['font', 'bold', 'inline'] as const;
+export type LetteringStyle = (typeof LETTERINGS)[number];
 export interface MenuDoc {
   look: Look;
   title: string;
@@ -17,6 +20,7 @@ export interface MenuDoc {
   /** 用筆寫在旁邊的字 */
   note: string;
   emblem: EmblemId | null;
+  lettering: LetteringStyle;
   columns: number;
   paper: string;
   ink: string;
@@ -50,6 +54,7 @@ export const PRESET: Record<Look, Preset> = {
     footer: '武器請掛在門口。打破東西照價賠償。',
     note: '三樓不出租！',
     emblem: 'stag',
+    lettering: 'font',
     columns: 2,
     paper: '#e3c78f',
     ink: '#2f1c0e',
@@ -76,6 +81,7 @@ export const PRESET: Record<Look, Preset> = {
     footer: '另加一成服務費。請勿向其他桌的客人搭話。',
     note: '',
     emblem: 'raven',
+    lettering: 'font',
     columns: 1,
     paper: '#fbf7ec',
     ink: '#24211c',
@@ -102,11 +108,41 @@ export const PRESET: Record<Look, Preset> = {
     footer: '外帶自備杯子折 10 元',
     note: '靠窗的位子有人預約了',
     emblem: 'tower',
+    lettering: 'font',
     columns: 2,
     paper: '#2a322e',
     ink: '#f3efe2',
     accent: '#f0c05a',
     wear: 40,
+  },
+  kissa: {
+    title: '純喫茶 夕凪',
+    sub: '珈琲と軽食　朝八時より',
+    items: [
+      '# 飲料',
+      '*招牌綜合咖啡｜120｜虹吸式，一杯一杯煮',
+      '維也納咖啡｜150｜',
+      '冰淇淋蘇打｜160｜綠色、藍色、紅色',
+      '檸檬紅茶｜110｜',
+      '# 輕食',
+      '*拿坡里義大利麵｜220｜鐵板上桌',
+      '蛋沙拉三明治｜140｜',
+      '厚片奶油吐司｜90｜上午附水煮蛋',
+      '# 甜點',
+      '*焦糖布丁｜110｜每日二十份',
+      '熱蛋糕｜150｜',
+      '-水果百匯｜260｜',
+    ].join('\n'),
+    money: '@ 元',
+    footer: '店內可以點播唱片，請告訴櫃台',
+    note: '',
+    emblem: 'rose',
+    lettering: 'inline',
+    columns: 2,
+    paper: '#f4e8d0',
+    ink: '#4a2a20',
+    accent: '#b04a35',
+    wear: 12,
   },
   strips: {
     title: '居酒屋 夜鳴',
@@ -128,6 +164,7 @@ export const PRESET: Record<Look, Preset> = {
     footer: '',
     note: '',
     emblem: null,
+    lettering: 'font',
     columns: 1,
     paper: '#f1e3bf',
     ink: '#1f1a14',
@@ -158,6 +195,7 @@ export const PRESET: Record<Look, Preset> = {
     footer: '收購舊裝備與怪物材料，價錢好談。',
     note: '賒帳的人：葛雷',
     emblem: 'hammer',
+    lettering: 'font',
     columns: 2,
     paper: '#e9dcc0',
     ink: '#25211c',
@@ -180,6 +218,7 @@ export function normalize(raw: unknown): MenuDoc {
     footer: asText(d.footer, f.footer, 80),
     note: asText(d.note, f.note, 40),
     emblem: d.emblem === null ? null : asOneOf(d.emblem, EMBLEM_IDS, f.emblem ?? 'star5'),
+    lettering: asOneOf(d.lettering, LETTERINGS, f.lettering),
     columns: asInt(d.columns, f.columns, 1, 3),
     paper: asHex(d.paper, f.paper),
     ink: asHex(d.ink, f.ink),
