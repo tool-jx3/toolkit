@@ -358,6 +358,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '芭菲 百匯 帕菲 聖代 甜點 甜品 冰淇淋 冰品 飲料 咖啡廳 咖啡館 下午茶 菜單 食物 料理 蛋糕 水果 鮮奶油 布丁 巧克力 角色特調 應援 聯名 生日 留言 小紙條 展示架 立體 3d glb 素材 道具 パフェ カフェ スイーツ コラボカフェ parfait sundae dessert cafe',
   'glass-light':
     '玻璃 杯子 酒杯 瓶子 酒瓶 藥水 藥水瓶 魔藥 毒藥 飲料 調酒 雞尾酒 啤酒 威士忌 紅酒 酒館 香水 寶石 鑽石 水晶球 三稜鏡 彩虹 光紋 焦散 折射 透光 影子 標籤 燙金 立體 3d 素材 道具 透明 去背 ガラス ポーション カクテル 薬瓶 宝石 コースティクス glass potion bottle drink cocktail caustics gem prism crystal ball blender prismforge',
+  'birthstone-roll':
+    '誕生石 生日石 寶石 鑽石 紅寶石 藍寶石 水晶 生日 慶生 壽星 角色生日 月份 登場 出場 滾動 翻滾 旋轉 骰子 光斑 焦散 折射 信紙 動畫 動圖 影片 立體 3d glb 素材 直播 obs 透明 去背 誕生日 宝石 登場演出 birthstone birthday gem diamond ruby sapphire roll tumble entrance dice caustics tumblelight',
   'spot-color':
     '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'pose-doll':
