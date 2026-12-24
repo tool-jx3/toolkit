@@ -55,6 +55,8 @@ export interface DocToolShellProps<D extends object> {
   settingsResize?: SettingsResize;
   /** 預覽下面的「圖上的字型」（預覽用 PictureStage、PictureMotionStage 就會出現）；工具自己有完整的字型選擇時給 false */
   pictureFonts?: boolean;
+  /** 整頁內容：給了就取代「設定＋預覽」兩欄，自己排版（同 ToolShell 的 body；era-check 新增，選填） */
+  body?: ReactNode;
 }
 
 export function DocToolShell<D extends object>({
@@ -69,6 +71,7 @@ export function DocToolShell<D extends object>({
   onReset,
   settingsResize,
   pictureFonts = true,
+  body,
 }: DocToolShellProps<D>) {
   const { canUndo, canRedo } = useUndoRedo(tool.store);
   const savedAt = useSaveStatus(tool.id);
@@ -89,6 +92,7 @@ export function DocToolShell<D extends object>({
     <ToolShell
       toolId={tool.id}
       settingsResize={settingsResize}
+      body={body}
       usage={
         <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5">
           {usage.map((t) => (

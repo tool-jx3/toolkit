@@ -216,3 +216,4 @@
 - 2026-12-24：第三次搜尋新工具（X 與 GitHub），完成六個——gamebook、any-dice、pixel-planet、memory-reel、chara-qa、photofit。NPC 棋子（shiki365/npc-piece-maker）和 ccfolia-batch 重複，不做。沒有選的三個放進 TODO.md 的新工具候選。沒有做的：遊戲書的存檔點與計時選項、擲骰接 CCFOLIA 的房間、走馬燈的 WebM 有聲影片。這次沒有做上游檢查。
 - 2026-12-24：完成——illust-touchup（插圖調整與消除；使用者貼了 [shin_no_kokera 的貼文](https://x.com/shin_no_kokera/status/2135058051510264109)）。原作是 Windows 軟體，只參考功能。沒有做的：自動找出多的手指、文字、浮水印（要自己塗），放大畫質，曲線與分區調整，每張圖用不同的調整。
 - 2026-12-24：完成——spin-viewer（旋轉立繪）。沒有做的：上下的角度、自動把一張圖變成三視圖或轉圈影片（要 AI；附提示詞給外部的 AI 用）、把鼓起來的立體存成 3D 模型。
+- 2026-12-24：完成——era-check（年代考證查詢）。沒有做的：圖鑑式的插圖、使用者自己加東西；中國與歐洲大陸查到的比較少，可以照規格第 5 節繼續補。

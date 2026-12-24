@@ -409,4 +409,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '畫像 肖像 嫌犯 目擊 證人 證詞 警察 通緝 素描 鉛筆 臉 五官 拼臉 犯人 失蹤 模擬畫 モンタージュ 似顔絵 facial composite identikit sketch 몽타주',
   'spin-viewer':
     '旋轉 轉圈 轉身 回転 360 360度 三視圖 三面図 設定圖 立繪 立ち絵 3D 立體 模型 檢視器 展示 角色展示 手辦 公仔 轉盤 turntable turnaround viewer 疑似3D 2.5D 正面 側面 背面 影片 gif 差分 表情 obs 스탠딩 회전',
+  'era-check':
+    '時代考證 年代 歷史 穿幫 時代錯誤 考據 考証 時代考証 那個時代有沒有 發明 什麼時候 大正 昭和 明治 民國 日治 清朝 維多利亞 1920 1890 coc 克蘇魯 劇本檢查 電話 手槍 指紋 台灣 日本 美國 英國 anachronism period accuracy それもうあった 고증 시대',
 };

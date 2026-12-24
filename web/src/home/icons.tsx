@@ -28,6 +28,7 @@ import {
   CalendarClock,
   CalendarDays,
   CalendarRange,
+  CalendarSearch,
   Camera,
   CassetteTape,
   Cat,
@@ -711,6 +712,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'chara-qa': MessageCircleQuestionMark,
   photofit: UserSearch,
   'spin-viewer': Rotate3d,
+  'era-check': CalendarSearch,
 };
 
 export function toolIcon(id: string): LucideIcon {

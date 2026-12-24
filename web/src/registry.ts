@@ -2269,6 +2269,13 @@ export const TOOLS: readonly ToolEntry[] = [
       url: 'https://x.com/ojigineko_tips/status/2135696937953468557',
     },
   },
+  {
+    id: 'era-check',
+    name: '年代考證查詢',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: 'それもうあった？', url: 'https://existed.tools.niwatoliver.dev/' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
