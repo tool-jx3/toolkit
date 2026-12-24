@@ -12,6 +12,7 @@ import {
   asText,
   createDocTool,
 } from '@/core/storage';
+import { asImageRef } from '@/ui/DocImage';
 import {
   AGE,
   type AgeId,
@@ -20,6 +21,8 @@ import {
   BACKDROP,
   type BackdropId,
   keysOf,
+  LAYOUT,
+  type LayoutId,
   LIGHT,
   type LightId,
   RATIO,
@@ -46,9 +49,12 @@ import {
   RACE_BY_ID,
 } from './figure/head';
 
+import { MAX_REFS, OWN, type Picks, REF_KINDS, type Ref } from './refs';
+
 export const TOOL_ID = 'chara-prompt';
 export const MAX_KEPT = 40;
 export const MAX_EXTRAS = 14;
+export const MAX_FACTS = 8;
 /** 公分 */
 export const MAX_HEIGHT = 300;
 
@@ -64,6 +70,11 @@ export interface Extra {
   id: string;
   c: string;
   c2: string;
+}
+/** 個人資料的一列 */
+export interface Fact {
+  k: string;
+  v: string;
 }
 export interface Chara {
   name: string;
@@ -89,6 +100,8 @@ export interface Chara {
   /** 自己補的：中文、英文分開寫 */
   moreZh: string;
   moreEn: string;
+  /** 個人資料：職業、個性…，寫在經典設定表上 */
+  facts: Fact[];
 }
 
 export const ANGLE_CHOICES = ['pose', ...ANGLES.map((a) => a.id)] as const;
@@ -116,6 +129,7 @@ export interface Shot {
   keep: string;
 }
 export interface Sheet {
+  layout: LayoutId;
   tall: boolean;
   /** 三視圖要不要側面 */
   side: boolean;
@@ -138,6 +152,10 @@ export interface CharaDoc {
   shot: Shot;
   sheet: Sheet;
   kept: Chara[];
+  refs: Ref[];
+  picks: Picks;
+  /** 參考圖拼成一張貼 */
+  board: boolean;
   locks: LockId[];
 }
 
@@ -174,6 +192,7 @@ export const baseChara = (): Chara => ({
   extras: [],
   moreZh: '',
   moreEn: '',
+  facts: [],
 });
 export const baseShot = (): Shot => ({
   pose: 'contrapposto',
@@ -191,6 +210,7 @@ export const baseShot = (): Shot => ({
   keep: '',
 });
 const baseSheet = (): Sheet => ({
+  layout: 'outfit',
   tall: false,
   side: true,
   heads: true,
@@ -220,6 +240,9 @@ export const initialDoc = (): CharaDoc => ({
   shot: baseShot(),
   sheet: baseSheet(),
   kept: [],
+  refs: [],
+  picks: {},
+  board: false,
   locks: [],
 });
 
@@ -276,6 +299,12 @@ export function charaOf(raw: unknown): Chara {
       .slice(0, MAX_EXTRAS),
     moreZh: asText(r.moreZh, '', 200),
     moreEn: asText(r.moreEn, '', 300),
+    facts: asArray(r.facts)
+      .slice(0, MAX_FACTS)
+      .map((v) => {
+        const f = asRecord(v);
+        return { k: asText(f.k, '', 12), v: asText(f.v, '', 60) };
+      }),
   };
 }
 export function shotOf(raw: unknown): Shot {
@@ -297,15 +326,50 @@ export function shotOf(raw: unknown): Shot {
     keep: asText(r.keep, '', 300),
   };
 }
+export function refsOf(raw: unknown): Ref[] {
+  const seen = new Set<string>();
+  return asArray(raw)
+    .flatMap((v): Ref[] => {
+      const r = asRecord(v);
+      const image = asImageRef(r.image);
+      const id = asText(r.id, '', 40);
+      if (!image || !id || id === OWN || seen.has(id)) return [];
+      seen.add(id);
+      return [
+        {
+          id,
+          kind: asOneOf(r.kind, REF_KINDS, 'chara'),
+          image,
+          name: asText(r.name, '', 40),
+          tags: asText(r.tags, '', 120),
+          note: asText(r.note, '', 120),
+        },
+      ];
+    })
+    .slice(0, MAX_REFS);
+}
+/** 只留找得到、分類對得上的 */
+function picksOf(raw: unknown, refs: readonly Ref[]): Picks {
+  const r = asRecord(raw);
+  return Object.fromEntries(
+    REF_KINDS.flatMap((kind) => {
+      const id = r[kind];
+      const own = id === OWN && (kind === 'chara' || kind === 'pose');
+      return own || refs.some((v) => v.id === id && v.kind === kind) ? [[kind, id]] : [];
+    }),
+  );
+}
 export function normalizeDoc(raw: unknown): CharaDoc {
   const r = asRecord(raw);
   const s = asRecord(r.sheet);
   const d = initialDoc();
-  const yes = (k: Exclude<keyof Sheet, 'paper' | 'accent'>) => asBool(s[k], d.sheet[k]);
+  const refs = refsOf(r.refs);
+  const yes = (k: Exclude<keyof Sheet, 'layout' | 'paper' | 'accent'>) => asBool(s[k], d.sheet[k]);
   return {
     now: r.now ? charaOf(r.now) : d.now,
     shot: shotOf(r.shot),
     sheet: {
+      layout: asOneOf(s.layout, keysOf(LAYOUT), d.sheet.layout),
       tall: yes('tall'),
       side: yes('side'),
       heads: yes('heads'),
@@ -318,6 +382,9 @@ export function normalizeDoc(raw: unknown): CharaDoc {
       accent: asHex(s.accent, d.sheet.accent),
     },
     kept: asArray(r.kept).slice(0, MAX_KEPT).map(charaOf),
+    refs,
+    picks: picksOf(r.picks, refs),
+    board: asBool(r.board, d.board),
     locks: LOCKS.filter((k) => asArray(r.locks).includes(k)),
   };
 }
