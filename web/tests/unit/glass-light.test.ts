@@ -126,6 +126,24 @@ describe('擺放', () => {
     expect(d.props[1]).toMatchObject({ x: 3, z: 0 });
     expect(apart(d)).toBeGreaterThan(-0.05);
   });
+  it('插著的檸檬片、吸管也算進寬度：畫的時候外框不重疊', () => {
+    const d = docWith(
+      { shape: 'highball', extras: ['straw'], x: -4 },
+      { shape: 'coupe', x: 4 },
+      { shape: 'highball', extras: ['lemon'], x: 11 },
+    );
+    expect(footprint(d.props[0]!).r).toBeGreaterThan(
+      footprint(docWith({ shape: 'highball' }).props[0]!).r + 0.5,
+    );
+    /* 列 0 是位置，列 2 的最後一個是圓柱的半徑 */
+    const rows = buildScene(d).props.map((p) => p.rows);
+    for (let i = 0; i < rows.length; i++)
+      for (let j = i + 1; j < rows.length; j++) {
+        const [a, b] = [rows[i]!, rows[j]!];
+        const far = Math.hypot(a[0]![0]! - b[0]![0]!, a[0]![2]! - b[0]![2]!);
+        expect(far).toBeGreaterThanOrEqual(a[2]![3]! + b[2]![3]!);
+      }
+  });
   it('「全部放進畫面」之後，每個角落都在畫面裡', () => {
     for (const aspect of ASPECTS) {
       const d = docWith({ shape: 'wine-bottle', x: -14 }, { shape: 'bowl', x: 12, z: 6 });

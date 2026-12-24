@@ -108,26 +108,64 @@ const girth = (p: PropDoc, b: Body): number => {
     h[3] ? h[0] + h[2] * 0.62 + h[3] * 1.2 : 0,
   );
 };
+/** 這樣東西往三個方向各伸多遠 */
+const extent = (it: Item): V3 => {
+  const k = REACH[it.kind];
+  if (!k) return [it.size * 1.35, it.size * 1.35, it.size * 1.35];
+  const dir = rotate(it.rot, [0, 1, 0]);
+  return [0, 1, 2].map((i) => Math.abs(dir[i]) * it.size * k + it.size * 0.5) as V3;
+};
+/** 伸出杯口的檸檬片、吸管離中間多遠（在杯子裡的不會比杯子寬，不用算） */
+const sticksOut = (b: Body, items: Item[]): number =>
+  Math.max(
+    0,
+    ...items.map((it) => {
+      if (it.pos[1] + extent(it)[1] <= b.height) return 0;
+      const k = REACH[it.kind];
+      const dir = rotate(it.rot, [0, 1, 0]);
+      /* 2 是切片：不會比自己的半徑再伸出去 */
+      const out = k
+        ? Math.hypot(dir[0], dir[2]) * it.size * k + it.size * 0.5
+        : it.size * (it.kind === 2 ? 1.08 : 1.35);
+      return Math.hypot(it.pos[0], it.pos[2]) + out;
+    }),
+  );
+/** 杯子裡的「上」與液面 */
+const pourOf = (p: PropDoc, b: Body) => {
+  const slope = p.slope * RAD;
+  const up = rotate(
+    [-b.rot[0], -b.rot[1], -b.rot[2], b.rot[3]],
+    [Math.sin(slope), Math.cos(slope), 0],
+  );
+  return { up, ...levelOf(p, b, up) };
+};
 export function footprint(p: PropDoc): { x: number; z: number; r: number } {
   const b = bodyOf(p);
   const mid = rotate(b.rot, [0, b.height / 2, 0]);
   const lying = Math.abs(Math.sin(p.lean * RAD));
+  const { up, level } = pourOf(p, b);
+  const out = shapeOf(p.shape).solid ? 0 : sticksOut(b, placeItems(p, b, up, level));
   return {
     x: p.x + mid[0],
     z: p.z + mid[2],
-    r: Math.max(girth(p, b), (lying * b.height) / 2) + 0.35,
+    r: Math.max(girth(p, b), out, (lying * b.height) / 2) + 0.35,
   };
 }
 /** 撞在一起的互相推開；keep 是現在拿著的那一個，不動 */
 export function spread(props: PropDoc[], keep = ''): void {
+  /* 大小和離自己的位置多遠不會變，先量好 */
+  const size = props.map((p) => {
+    const f = footprint(p);
+    return { x: f.x - p.x, z: f.z - p.z, r: f.r };
+  });
   for (let n = 0; n < 40; n++) {
     let moved = false;
     for (let i = 0; i < props.length; i++)
       for (let j = i + 1; j < props.length; j++) {
-        const a = footprint(props[i]);
-        const b = footprint(props[j]);
-        let dx = b.x - a.x;
-        let dz = b.z - a.z;
+        const a = size[i];
+        const b = size[j];
+        let dx = props[j].x + b.x - props[i].x - a.x;
+        let dz = props[j].z + b.z - props[i].z - a.z;
         let far = Math.hypot(dx, dz);
         const over = a.r + b.r - far;
         if (over <= 0.01) continue;
@@ -341,10 +379,7 @@ export function buildProp(p: PropDoc, items: Item[]): Prop {
   const b = bodyOf(p);
   const look = p.glass;
   const { cap, neck, plug } = plugOf(p, b);
-  const back: V4 = [-b.rot[0], -b.rot[1], -b.rot[2], b.rot[3]];
-  const slope = p.slope * RAD;
-  const up = rotate(back, [Math.sin(slope), Math.cos(slope), 0]);
-  const { level, bottom } = levelOf(p, b, up);
+  const { up, level, bottom } = pourOf(p, b);
   const has = p.fill > 0 && !s.solid;
   const start = items.length;
   if (!s.solid) items.push(...placeItems(p, b, up, level));
@@ -364,17 +399,14 @@ export function buildProp(p: PropDoc, items: Item[]): Prop {
   const k = (p.size * p.wide) / 10000;
   const kh = (p.size * p.tall) / 10000;
   const hnd = handleOf(p);
-  let reach = girth(p, b);
+  const reach = Math.max(girth(p, b), sticksOut(b, mine));
   if (s.handle) wide = Math.max(wide, hnd[0] + hnd[2] * 0.62 + hnd[3] * 1.2);
   for (const it of mine) {
-    const far = it.size * (REACH[it.kind] ?? 1.35);
-    const dir = rotate(it.rot, [0, 1, 0]);
-    const e = [0, 1, 2].map((i) => (REACH[it.kind] ? Math.abs(dir[i]) * far + it.size * 0.5 : far));
+    const e = extent(it);
     wide = Math.max(wide, it.pos[0] + e[0]);
     left = Math.min(left, it.pos[0] - e[0]);
     deep = Math.max(deep, Math.abs(it.pos[2]) + e[2]);
     y1 = Math.max(y1, it.pos[1] + e[1]);
-    reach = Math.max(reach, Math.hypot(Math.abs(it.pos[0]) + e[0], Math.abs(it.pos[2]) + e[2]));
   }
   const half: V3 = [Math.max(wide, -left) + 0.12, y1 / 2 + 0.12, deep + 0.12];
   const dom: V3 = [
@@ -481,7 +513,10 @@ export function buildScene(
   o: { clock?: number; moving?: boolean; sunTurn?: number } = {},
 ): Scene {
   const items: Item[] = [];
-  const props = d.props.map((p) => buildProp(p, items));
+  /* 調大小、插吸管之後可能又碰在一起，畫的時候一定要分開 */
+  const placed = d.props.map((p) => ({ ...p }));
+  spread(placed);
+  const props = placed.map((p) => buildProp(p, items));
   const t = TABLES[d.table.kind];
   const st = STUDIOS[d.studio.kind];
   const li = LIGHTS[d.sun.kind];
