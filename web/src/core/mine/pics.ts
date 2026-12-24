@@ -144,13 +144,16 @@ let queue: Promise<void> = Promise.resolve();
 /** 一張一張收，收完清掉太舊的 */
 export function addPics(items: readonly PicInput[], made: boolean): Promise<void> {
   const tool = toolOfPath(location.pathname);
-  queue = queue.then(async () => {
-    if (!hasIndexedDb() || picsState().off) return;
-    for (const item of items) await add(item, made, tool).catch(() => {});
-    await drop(picsToDrop(await listPics())).catch(() => {});
-    await refreshCount();
-  });
-  return queue.catch(() => {});
+  queue = queue
+    .then(async () => {
+      if (!hasIndexedDb() || picsState().off) return;
+      for (const item of items) await add(item, made, tool).catch(() => {});
+      await drop(picsToDrop(await listPics())).catch(() => {});
+      await refreshCount();
+    })
+    /* 資料庫這次出錯就算了；接在後面的照樣收 */
+    .catch(() => {});
+  return queue;
 }
 
 /** 拿出一張（變成一個圖檔），順便記成剛用過 */

@@ -7,6 +7,7 @@ import { Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { importAssetFiles } from '@/core/assets';
 import { downloadBytes, downloadText } from '@/core/files';
+import { localIsoDate } from '@/core/localDate';
 import {
   imageSavesToWait,
   PENDING_STALLED_NOTICE,
@@ -61,8 +62,6 @@ import {
   useUi,
 } from './store';
 import { S } from './strings';
-
-const stamp = () => new Date().toISOString().slice(0, 10);
 
 declare global {
   interface Window {
@@ -185,7 +184,7 @@ function Project() {
       toolId={TOOL_ID}
       version={DATA_VERSION}
       getData={() => treeNow()}
-      fileNameFor={() => `${S.untitledBoard} ${stamp()}`}
+      fileNameFor={() => `${S.untitledBoard} ${localIsoDate()}`}
       savedAt={savedAt}
       confirmOpen={false}
       getFiles={withFiles ? () => projectFiles(treeNow().boards) : undefined}
@@ -239,7 +238,7 @@ function Project() {
             const wait = imageSavesToWait();
             if (wait && !(await wait)) toast({ ...PENDING_STALLED_NOTICE, tone: 'warning' });
             const b = boardNow();
-            const base = `${b.title || S.untitledBoard} ${stamp()}`;
+            const base = `${b.title || S.untitledBoard} ${localIsoDate()}`;
             try {
               if (boardAvatarIds([b]).length) {
                 const files = await projectFiles([b]);

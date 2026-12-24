@@ -453,3 +453,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | photofit | 新工具「模擬畫像」（同上）；G12，五種畫法、三個目擊者各自記得的臉與證詞、畫像單；本站原創 | ✅ |
 | pose-doll 第二輪第一批、共用層（`core/doll` 的 `detect`、`photo`、`photoView`；`core/vision/mediapipe`、`core/camera` 從 anime-rig、book-shelf 抽出來） | 使用者 2026-12-24 又貼了三則同類工具的貼文：從照片做姿勢（在瀏覽器裡認，照片不外傳）、照片疊著對照、女性與男性的體型、存自己的體型、左右相反也存一份、常用的五個角度一次選好 | ✅ |
 | motion-capture | 新工具「影片動作捕捉」（使用者 2026-12-24 貼了 GNM Body 抓舞蹈動作的貼文）；G3，在瀏覽器裡一格一格看影片，套到人偶或自己的 VRM 角色，附 7 段動作；透明動圖與影片、BVH、VRMA；和 pose-doll 共用 `core/doll/photo` | ✅ |
+| 共用層、family-tree、combat-tracker、5e-calc、scenario-desk | 程式檢查的 8 個較小問題（使用者 2026-12-24「修」）：備份包含上傳的字型、復原後馬上再改算新的一步、「我的圖」出錯後照樣收、字型恢復連線後再載、開關的名稱、檔名用使用者的時區、劇本清單不讀全文、刪掉沒用到的檔案；`tests/unit/{font-retry,local-date,my-pics-queue}` | ✅ |

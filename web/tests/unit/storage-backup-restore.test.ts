@@ -4,6 +4,7 @@
  * Node 沒有 IndexedDB：換成記憶體裡的假資料庫，可以指定哪一個寫不進去。
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SHARED_ID } from '@/core/mine/shelf';
 import {
   createBackup,
   RestoreHalfDoneError,
@@ -30,6 +31,7 @@ vi.mock('@/core/storage/idb', async (orig) => {
     hasIndexedDb: () => true,
     idbStore: (name: string) => name,
     idbEntries: async (name: string) => [...db(name)],
+    idbKeys: async (name: string) => [...db(name).keys()],
     idbWriteNow: async (
       ops: { set: [IDBValidKey, unknown][]; del: IDBValidKey[] },
       name: string,
@@ -134,5 +136,26 @@ describe('等於密碼的欄位（劇本主持台的 Webhook）', () => {
     await b.restore();
     expect(hooksNow()).toEqual({ 'a:b': HOOK });
     expect(JSON.parse(got('scenario-desk:prefs') ?? '').state.data.fontSize).toBe(22);
+  });
+});
+
+describe('自己上傳的字型', () => {
+  const ids = [SHARED_ID, ...IDS];
+  const fonts = () => disk.dbs.get('fonts');
+
+  it('和共用的東西一起備份、讀回', async () => {
+    disk.dbs.set('fonts', new Map([['meta:a', { family: '甲' }]]));
+    const file = await createBackup([SHARED_ID]);
+    disk.dbs.set('fonts', new Map([['meta:b', { family: '乙' }]]));
+    await (await readBackup(file, ids)).restore();
+    expect([...(fonts()?.values() ?? [])]).toEqual([{ family: '甲' }]);
+  });
+
+  it('以前的備份檔沒有字型：讀回時留著現在的', async () => {
+    put(`${SHARED_ID}:colors`, '["#fff"]');
+    const file = await createBackup([SHARED_ID]);
+    disk.dbs.set('fonts', new Map([['meta:b', { family: '乙' }]]));
+    await (await readBackup(file, ids)).restore();
+    expect(fonts()?.size).toBe(1);
   });
 });
