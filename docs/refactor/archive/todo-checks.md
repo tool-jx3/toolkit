@@ -216,3 +216,4 @@
 - 2026-12-24：第三次搜尋新工具（X 與 GitHub），完成六個——gamebook、any-dice、pixel-planet、memory-reel、chara-qa、photofit。NPC 棋子（shiki365/npc-piece-maker）和 ccfolia-batch 重複，不做。沒有選的三個放進 TODO.md 的新工具候選。沒有做的：遊戲書的存檔點與計時選項、擲骰接 CCFOLIA 的房間、走馬燈的 WebM 有聲影片。這次沒有做上游檢查。
 - 2026-12-24：完成——illust-touchup（插圖調整與消除；使用者貼了 [shin_no_kokera 的貼文](https://x.com/shin_no_kokera/status/2135058051510264109)）。原作是 Windows 軟體，只參考功能。沒有做的：自動找出多的手指、文字、浮水印（要自己塗），放大畫質，曲線與分區調整，每張圖用不同的調整。
 - 2026-12-24：完成——pixel-icon（像素圖示；使用者貼了 [DunbenVisual 的貼文](https://x.com/i/status/2135766415559037256)）。Sugar Pixel 的授權不准放進別的素材庫，圖示全部自己畫。沒有做的：28 格以外的大小、每一格任意色碼（一格只能是 12 個色系的四階）、一格一格自己畫的動畫、直接連到 AI 服務（要金鑰）。
+- 2026-12-24：完成——pixel-walk（像素角色動畫；使用者貼了 [yiqiangchen_ 的貼文](https://x.com/i/status/2135802892422652076)）。原作的角色圖是 CC BY-NC-SA 且是別人的角色，沒有收也沒有照著畫；原作用畫圖 AI 產生，這裡改成選零件。沒有做的：正面與背面（要八方向用 voxel-walker）、把立繪自動變成像素角色、自己畫零件。

@@ -242,6 +242,7 @@ export function PictureExport({
   bundle,
   disabled,
   ref,
+  exact,
   children,
 }: {
   /** 目前這張 */
@@ -255,6 +256,8 @@ export function PictureExport({
   /** 不能匯出的原因 */
   disabled?: string | null;
   ref?: Ref<ExportPanelHandle>;
+  /** 大小由工具自己決定，不讓人選幾倍（像素圖放大會糊；2026-12-24） */
+  exact?: boolean;
   /** 匯出按鈕上面的其他設定 */
   children?: ReactNode;
 }) {
@@ -264,7 +267,7 @@ export function PictureExport({
     format: 'png',
     fps: 30,
     plays: 0,
-    scale: 2,
+    scale: exact ? 1 : 2,
     quantize: false,
   });
   const [busy, setBusy] = useState(false);
@@ -318,7 +321,7 @@ export function PictureExport({
           disabledReason: id === 'webp' && !webp ? '這個瀏覽器不支援輸出 WebP。' : undefined,
         }))}
         baseSize={{ width: current.picture.width, height: current.picture.height }}
-        scaleOptions={[1, 2, 3, 4]}
+        scaleOptions={exact ? [1] : [1, 2, 3, 4]}
         settings={settings}
         onSettingsChange={setSettings}
         resetKey={current.finish ?? current.picture}

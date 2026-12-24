@@ -146,6 +146,7 @@
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
+[yiqiangchen2026](https://github.com/yiqiangchen2026) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
 [創作一問一答メーカー](https://o-ta.work/creative-qa/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
@@ -461,6 +462,7 @@
 | `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
 | `any-dice` | 萬用擲骰 | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用） | —（新收錄，沒有舊版） |
 | `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
+| `pixel-walk` | 像素角色動畫 | [yiqiangchen2026/pixel-ai-chan](https://github.com/yiqiangchen2026/pixel-ai-chan)、[cayden970207/nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft)（工具與說明 MIT；參考 64 × 64 一格、走路與站著各一排的規格；它們的角色圖是 CC BY-NC-SA 4.0，沒有收錄也沒有照著畫，角色、零件、動作都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `memory-reel` | 走馬燈影片 | [走馬灯メーカー](https://somato.hitorikoubou.com/)（未授權；只參考想法） | —（新收錄，沒有舊版） |
 | `chara-qa` | 角色一問一答 | [創作一問一答メーカー](https://o-ta.work/creative-qa/)（未授權；只參考想法，題目自己寫） | —（新收錄，沒有舊版） |
 | `photofit` | 模擬畫像 | （本站原創） | —（新收錄，沒有舊版） |
@@ -679,6 +681,8 @@
 `mineral-garden`（礦石培育，2026-12-23，使用者貼了一則貼文）：玩法參考 Hami 的 [宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（[介紹的貼文](https://x.com/hami_photo/status/2135586210823426406)；沒有寫授權條款）：選種子、每天給一種養分、長出立體的礦物、轉動、換光線、紫外線的螢光、圖鑑。只看過貼文、影片與網頁上看得到的文字，沒有讀它的程式；晶體的形狀與畫法、場景的模型、配方、66 種礦石的外觀與說明、介面都是本站自己做的，沒有收進任何檔案。礦物的成分、晶系、硬度是一般的常識資料。
 
 `hand-drawn`（手繪素材組，2026-12-23，使用者貼了素材的網址說「可以仿作這些素材嗎」）：題材與種類參考 [愛のむきだし 的「花に音色」](https://kodamasa.booth.pm/items/9429629) 與[同一家商店](https://kodamasa.booth.pm/)的其他作品（花、樂器、唱片、入場券、數字棋、房間樣板，與水彩、色鉛筆的筆觸）。免費素材的條款禁止二次散布、當成自己的作品與給 AI 學習，試用版也寫明不能當素材使用，所以原作的圖、文字、版面都沒有收進本站，也沒有照著描；圖案是一筆一筆寫成座標、由程式上色的，版面是另外排的。
+
+`pixel-walk`（像素角色動畫，2026-12-24，使用者貼了一則介紹的貼文）：參考 [yiqiangchen2026/pixel-ai-chan](https://github.com/yiqiangchen2026/pixel-ai-chan) 與它的來源 [cayden970207/nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft) 的規格（一格 64 × 64、腳踩在同一條線、走路與站著各一排、可以放進遊戲引擎）。兩者的工具與說明是 MIT，姿勢參考圖是 CC0；pixel-ai-chan 的角色圖是 CC BY-NC-SA 4.0，原角色的設計屬於各自的作者，**沒有收錄，也沒有做成像它們的現成角色**。原作用畫圖 AI 產生角色，這裡改成用程式畫的零件來配，零件、動作、30 個現成角色都是本站自己做的。使用者自己放進來的連續圖只留在他的瀏覽器裡，能不能用照那張圖的授權。
 
 `pixel-icon`（像素圖示，2026-12-24，使用者貼了一則介紹的貼文）：畫風參考 [intobrand 的 Sugar Pixel](https://intobrand.design/icons/sugar-pixel)（100 個 28 × 28 的像素圖示，加上教 AI 畫同一種風格的說明檔）。它的[授權](https://intobrand.design/license)可以免費商用、不用標註，但不可以把圖示組或其中一大部分放進別的素材包、圖庫再散布，所以原作的圖示、說明檔都沒有收進本站，也沒有照著描。390 個圖示是本站用程式一個一個畫的，參考的只有「28 格、一格寬的深色外框、每種顏色三階明暗加一點高光」這個一般的畫法；配色、給 AI 的提示詞也是本站自己寫的。
 

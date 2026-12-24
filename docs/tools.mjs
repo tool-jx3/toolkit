@@ -1806,6 +1806,12 @@ export const TOOL_DOCS = {
     attribution:
       '[Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式）',
   },
+  'pixel-walk': {
+    readme:
+      '選零件配出一個 Q 版像素小人，側面會走會跳：14 種瀏海、22 種頭髮、獸耳與角、26 種帽子、24 種衣服、26 種武器與道具、背上的東西、尾巴，共兩百多種，13 個顏色；30 個現成的角色，也可以隨機一個。走路、站著、跑、跳、攻擊、施法、防禦、受傷、倒下、揮手、歡呼、說話、坐、睡 14 種動作，最多 8 個人排成一排。匯出透明的 GIF／WebP／APNG、連續圖加 JSON 說明（給遊戲引擎），或一群人在畫面底部走來走去的 HTML（OBS 用）；也可以放自己的走路連續圖',
+    attribution:
+      '[yiqiangchen2026/pixel-ai-chan](https://github.com/yiqiangchen2026/pixel-ai-chan)、[cayden970207/nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft)（工具與說明 MIT；參考 64 × 64 一格、走路與站著各一排的規格；它們的角色圖是 CC BY-NC-SA 4.0，沒有收錄也沒有照著畫，角色、零件、動作都是本站自己畫的）',
+  },
   'memory-reel': {
     readme:
       '把照片與幾句話做成瀕死前跑過眼前的走馬燈：每一張慢慢推近、淡入淡出，配上字幕、開頭與結尾的字、飄過去的彈幕、舊底片的顆粒與漏光；配樂用內建的或自己的音檔，存成有聲音的 MP4 或沒有聲音的動圖',

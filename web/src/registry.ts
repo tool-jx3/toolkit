@@ -2250,6 +2250,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('Deep-Fold/PixelPlanets'),
   },
   {
+    id: 'pixel-walk',
+    name: '像素角色動畫',
+    group: 'G10',
+    status: 'live',
+    inspiration: github('yiqiangchen2026/pixel-ai-chan'),
+  },
+  {
     id: 'memory-reel',
     name: '走馬燈影片',
     group: 'G8',

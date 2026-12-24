@@ -110,6 +110,7 @@ export function PictureToolShell<D extends object, C = unknown>({
   options,
   files,
   stage,
+  exact,
   pictureFonts,
 }: {
   tool: DocTool<D>;
@@ -155,6 +156,8 @@ export function PictureToolShell<D extends object, C = unknown>({
     StageProps,
     'background' | 'onBackgroundChange'
   >;
+  /** 圖的大小由工具自己決定（像素算出來的圖）：匯出不選幾倍（2026-12-24） */
+  exact?: boolean;
   /** 工具自己有完整的字型選擇時給 false（同 DocToolShell） */
   pictureFonts?: boolean;
 }) {
@@ -251,6 +254,7 @@ export function PictureToolShell<D extends object, C = unknown>({
                     />
                   ) : (
                     <PictureExport
+                      exact={exact}
                       current={{ name: nameOf(current), picture, finish: current.finish }}
                       bundle={
                         bundle === null || (!bundle && views.length < 2)
