@@ -292,3 +292,42 @@ test('網站更新後，舊的頁面要載入的功能不在了：說明並可�
   await page.getByRole('button', { name: '重新整理' }).click();
   await expect(field(page)).toHaveValue('要留著的');
 });
+
+test('備份包含自己上傳的字型：清掉再讀回來，字型還在', async ({ page }) => {
+  await page.goto('/saves/');
+  const seed = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          const open = indexedDB.open('trpg-toolkit:fonts');
+          open.onupgradeneeded = () => open.result.createObjectStore('kv');
+          open.onsuccess = () => {
+            const tx = open.result.transaction('kv', 'readwrite');
+            tx.objectStore('kv').put({ id: 'a', family: '我的字型' }, 'meta:a');
+            tx.objectStore('kv').put(new Uint8Array([1, 2, 3]).buffer, 'data:a');
+            tx.oncomplete = () => {
+              open.result.close();
+              resolve();
+            };
+          };
+        }),
+    );
+  await seed();
+  await page.reload();
+  const row = page.getByRole('listitem').filter({ hasText: '上傳的字型' });
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    row.getByRole('button', { name: /下載備份/ }).click(),
+  ]);
+  const path = await file.path();
+  await row.getByRole('button', { name: /清掉/ }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: '清掉', exact: true }).click();
+  await expect(row).toHaveCount(0);
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    page.getByRole('button', { name: '讀回備份…' }).click(),
+  ]);
+  await chooser.setFiles(path);
+  await page.getByRole('alertdialog').getByRole('button', { name: '讀回並取代' }).click();
+  await expect(row).toBeVisible();
+});

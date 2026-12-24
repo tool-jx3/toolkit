@@ -1,6 +1,7 @@
 /** 「人物」分頁：身分、頭髮、臉（規格 3.1）。 */
+import { X } from 'lucide-react';
 import { useCallback } from 'react';
-import { FieldRow, Section } from '@/ui';
+import { Chips, FieldRow, IconButton, Section, TextInput } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { AGE, BANG, BUILD, EYE, keysOf, MOOD, SEX, type Term } from './catalog';
 import { EYE_TINTS, HAIR_TINTS, SKINS } from './colors';
@@ -17,7 +18,7 @@ import {
   RACE_BY_ID,
   RACES,
 } from './figure/head';
-import { type Chara, MAX_HEIGHT, tool } from './model';
+import { type Chara, MAX_FACTS, MAX_HEIGHT, tool } from './model';
 import { HAIR_GROUP } from './strings';
 import { type Base, drawLook } from './thumbs';
 
@@ -154,6 +155,84 @@ function Face() {
     </Section>
   );
 }
+/** 常用的項目，按一下加一列 */
+const FACTS = ['職業', '年齡', '生日', '出身', '個性', '喜歡', '討厭', '口頭禪', '祕密'];
+function Facts() {
+  const facts = tool.use((d) => d.now.facts);
+  const full = facts.length >= MAX_FACTS;
+  return (
+    <Section
+      title="個人資料"
+      persistKey="chara-prompt:facts"
+      defaultOpen={false}
+      summary={facts.length ? `${facts.length} 項` : undefined}
+      description="寫在「經典設定表」的資料欄；性別、年紀、身高、體型會自己帶進去。"
+    >
+      {facts.length > 0 && (
+        <ul className="m-0 flex list-none flex-col gap-1.5 p-0" data-testid="chara-facts">
+          {facts.map((f, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: 項目可以同名，只有位置分得出來
+            <li key={i} className="flex min-w-0 items-center gap-1.5">
+              <span className="w-20 shrink-0">
+                <TextInput
+                  value={f.k}
+                  aria-label={`第 ${i + 1} 項的名稱`}
+                  maxLength={12}
+                  onChange={(e) =>
+                    tool.edit((d) => {
+                      d.now.facts[i]!.k = e.target.value;
+                    })
+                  }
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                <TextInput
+                  value={f.v}
+                  aria-label={f.k || `第 ${i + 1} 項的內容`}
+                  maxLength={60}
+                  onChange={(e) =>
+                    tool.edit((d) => {
+                      d.now.facts[i]!.v = e.target.value;
+                    })
+                  }
+                />
+              </span>
+              <IconButton
+                size="sm"
+                label={`拿掉${f.k || `第 ${i + 1} 項`}`}
+                icon={<X />}
+                onClick={() =>
+                  tool.edit((d) => {
+                    d.now.facts.splice(i, 1);
+                  })
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+      {full ? (
+        <p className="m-0 text-sm text-muted">最多 {MAX_FACTS} 項。</p>
+      ) : (
+        <Chips
+          aria-label="加一項"
+          items={[
+            ...FACTS.filter((k) => !facts.some((f) => f.k === k)).map((k) => ({
+              value: k,
+              label: `＋${k}`,
+            })),
+            { value: '', label: '＋自己寫' },
+          ]}
+          onPick={(k) =>
+            tool.edit((d) => {
+              d.now.facts.push({ k, v: '' });
+            })
+          }
+        />
+      )}
+    </Section>
+  );
+}
 export function PersonTab() {
   const c = tool.use((d) => d.now);
   const draw = useCallback(
@@ -195,6 +274,7 @@ export function PersonTab() {
           {...of('moreEn')}
         />
       </Section>
+      <Facts />
       <Section
         title="種族"
         persistKey="chara-prompt:race"

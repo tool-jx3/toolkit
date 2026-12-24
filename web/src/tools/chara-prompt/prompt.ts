@@ -13,17 +13,21 @@ import {
 } from '@/core/doll/words';
 import {
   AGE,
+  AIM_FIXED,
   AIM_POSED,
+  type AimId,
   BACKDROP,
   BANG,
   BUILD,
   EYE,
+  type LayoutId,
   LIGHT,
   MOOD,
   PATTERN,
   PLAIN_BACKDROPS,
   RACE_SAY,
   RATIO,
+  type RatioId,
   SEX,
   STUFF,
   STYLE,
@@ -35,7 +39,8 @@ import { EYE_TINTS, HAIR_TINTS, nearest, SKINS, TINTS } from './colors';
 import { GARMENT_BY_ID, SLOTS } from './figure/clothes';
 import { EXTRA_BY_ID } from './figure/extras';
 import { HAIR_BY_ID, RACE_BY_ID } from './figure/head';
-import type { Chara, Extra, Piece, Shot } from './model';
+import type { Chara, CharaDoc, Extra, Piece, Shot } from './model';
+import { coveredBy, type Given, givenOf, type Part, refLines } from './refs';
 import { swatchesOf } from './swatches';
 
 export type Lang = 'zh' | 'en' | 'tags';
@@ -218,7 +223,7 @@ export function cropOf(s: Pick<Shot, 'pose' | 'staged' | 'crop' | 'aim'>): Crop 
   return s.staged?.crop ?? poseOf(s.pose)?.crop ?? 'full';
 }
 
-const OPEN: Record<Exclude<Shot['aim'], 'swap' | 'dress'>, Pair> = {
+const OPEN: Record<Exclude<Shot['aim'], 'swap' | 'dress' | 'card'>, Pair> = {
   sprite: [
     '畫一張跑團用的角色立繪：只有一個人，構圖置中，四周留白，不要裁到頭和腳。',
     'A full tabletop RPG character sprite: a single character, centered, with margin on all sides, nothing cropped.',
@@ -226,10 +231,6 @@ const OPEN: Record<Exclude<Shot['aim'], 'swap' | 'dress'>, Pair> = {
   sheet: [
     '畫一張角色三視圖設定圖：同一個角色的正面、側面、背面全身，並排站直，手自然放在兩側，三個角度的臉、髮型、服裝細節要一致。',
     'A character turnaround sheet: full-body front, side and back views of the same character standing upright side by side in a neutral pose, with identical face, hair and outfit details in every view.',
-  ],
-  card: [
-    '畫一張橫式的角色設定卡，全部排在同一張圖上：左半邊是同一個角色的正面、側面、背面全身，站直、手自然垂下，三個人一樣高、腳底對齊；右半邊把身上的每一件衣服平放拆開，每件都畫正面和背面，旁邊加上領口、袖口、下襬、布料的放大圖，鞋子畫側面，配件另外排；最下面是一排配色色票。每一格的臉、髮型、款式和顏色都要一致，排列整齊，留白乾淨，像動畫公司的設定稿。',
-    'A landscape character design card with everything on one sheet. Left half: full-body front, side and back views of the same character, standing straight with relaxed arms, equal in height with the feet on one line. Right half: every garment laid flat on its own, each drawn front and back, with close-up insets of the collar, cuffs, hem and fabric, the shoes in profile, and the accessories in their own row. Bottom: one row of color swatches. Keep the face, hair, garment shapes and colors identical across all panels, tidy spacing, like an animation studio model sheet.',
   ],
   items: [
     '畫一張服裝拆解圖：左邊是角色的全身，右邊把每一件衣服、鞋子和配件分開平放，整齊排列，旁邊附上配色的色票。',
@@ -244,16 +245,56 @@ const OPEN: Record<Exclude<Shot['aim'], 'swap' | 'dress'>, Pair> = {
     'An expression sheet: six bust portraits of the same character in a 3x2 grid showing neutral, smiling, angry, sad, surprised and shy expressions. Keep the face, hair, outfit, scale and position identical; change only the expression.',
   ],
   scene: ['畫一張角色在場景裡的插圖。', 'An illustration of a character in a scene.'],
+  cast: [
+    '畫一張直式的單人出場圖，像角色登場時的主視覺：主角清楚、有氣勢，佔畫面的大部分。整張圖只有一個人，所有的衣服、鞋子和配件都穿戴在這個人身上。',
+    'A vertical single-character key visual, like the moment a character makes their entrance: the character is clear, striking and fills most of the frame. There is exactly one person in the image, wearing all of the clothes, shoes and accessories described.',
+  ],
 };
-const AIM_TAG: Record<Shot['aim'], string> = {
+/** 角色設定卡，照版型寫 */
+const CARD: Record<LayoutId, Pair> = {
+  outfit: [
+    '畫一張橫式的角色設定卡，全部排在同一張圖上：左半邊是同一個角色的正面、側面、背面全身，站直、手自然垂下，三個人一樣高、腳底對齊；右半邊把身上的每一件衣服平放拆開，每件都畫正面和背面，旁邊加上領口、袖口、下襬、布料的放大圖，鞋子畫側面，配件另外排；最下面是一排配色色票。每一格的臉、髮型、款式和顏色都要一致，排列整齊，留白乾淨，像動畫公司的設定稿。',
+    'A landscape character design card with everything on one sheet. Left half: full-body front, side and back views of the same character, standing straight with relaxed arms, equal in height with the feet on one line. Right half: every garment laid flat on its own, each drawn front and back, with close-up insets of the collar, cuffs, hem and fabric, the shoes in profile, and the accessories in their own row. Bottom: one row of color swatches. Keep the face, hair, garment shapes and colors identical across all panels, tidy spacing, like an animation studio model sheet.',
+  ],
+  classic: [
+    '畫一張 4:3 橫式的經典角色設定表，全部排在同一張圖上：左上角是個人資料欄，一列一項、有細線；中間是同一個角色的正面和背面全身，站直、手自然垂下、腳底對齊；右上是頭部的正面、側面、背面，右中是六種表情的小頭像；右下用圓框放大衣服的領口、袖口、下襬和鞋子。每一格的臉、髮型、款式和顏色都要一致，排列整齊，留白乾淨。',
+    'A classic 4:3 landscape character setting sheet with everything on one page. Top left: a profile block, one item per ruled line. Center: full-body front and back views of the same character, standing straight with relaxed arms and the feet on one line. Upper right: the head from the front, side and back, with six small expression studies below. Lower right: circular close-ups of the collar, cuffs, hem and shoes. Keep the face, hair, garment shapes and colors identical in every panel, with tidy spacing.',
+  ],
+  studio: [
+    '畫一張 3:2 橫式的四格角色卡，像在攝影棚拍的定裝照：最左邊一格最寬，是頭到胸口的特寫，看得清楚臉和髮型；右邊三格一樣寬，依序是同一個角色的正面、側面、背面全身，站直、一樣高、腳底對齊。淺灰色無縫背景，柔和均勻的棚燈，格子中間只留細白線，不要字。四格的臉、髮型、服裝都要一致。',
+    'A 3:2 landscape four-panel character card that looks like a studio fitting shoot. The leftmost and widest panel is a head-to-chest close-up showing the face and hair clearly. The three equal panels on the right are full-body front, side and back views of the same character, standing straight at the same height with the feet on one line. Seamless light gray backdrop, soft even studio lighting, thin white gutters, no lettering. Keep the face, hair and outfit identical in all four panels.',
+  ],
+  lineup: [
+    '畫一張 16:9 橫式的角色並排圖：左邊三分之二是同一個角色的正面、側面、背面全身，站直、手自然垂下、一樣高、腳底對齊；右邊三分之一由上到下是頭部的正面、側面、背面。純白背景，沒有格線、陰影和字。每個角度的臉、髮型、服裝細節和顏色都要一致。',
+    'A 16:9 landscape character lineup. The left two thirds show full-body front, side and back views of the same character, standing straight with relaxed arms, equal in height with the feet on one line. The right third stacks the head from the front, the side and the back. Pure white background, no gutters, no shadows, no lettering. Keep the face, hair, outfit details and colors identical from every angle.',
+  ],
+};
+const CARD_TAG: Record<LayoutId, string> = {
+  outfit:
+    'character design sheet, character turnaround, multiple views, front view, side view, back view, full body, clothing laid out, detail insets, color palette',
+  classic:
+    'character design sheet, character profile, multiple views, front view, back view, full body, head studies, expression sheet, detail insets',
+  studio:
+    'multiple views, split panels, close-up, front view, side view, back view, full body, studio lighting, gray background',
+  lineup:
+    'character turnaround, multiple views, front view, side view, back view, full body, head studies, white background',
+};
+/** 沒有指定比例時寫的 */
+const CARD_RATIO: Record<LayoutId, RatioId> = {
+  outfit: '3:2',
+  classic: '4:3',
+  studio: '3:2',
+  lineup: '16:9',
+};
+const AIM_TAG: Record<Exclude<Shot['aim'], 'card'>, string> = {
   sprite: 'solo, centered',
   sheet:
     'character turnaround, reference sheet, multiple views, front view, side view, back view, full body',
-  card: 'character design sheet, character turnaround, multiple views, front view, side view, back view, full body, clothing laid out, detail insets, color palette',
   items: 'character reference sheet, outfit breakdown, clothing laid out, color palette, full body',
   icon: 'solo, portrait, centered',
   moods: 'expression sheet, multiple expressions, same character, upper body, grid',
   scene: 'solo',
+  cast: 'solo, key visual, dynamic composition',
   swap: 'solo',
   dress: 'solo',
 };
@@ -267,7 +308,44 @@ export interface Lines {
 const listZh = (v: readonly string[]) => v.join('、');
 const term = (t: Term): Pair => [t.en ? said(t) : '', t.en];
 
-export function linesOf(c: Chara, s: Shot): Lines {
+/** 角色以外、提示詞也要知道的：設定卡的版型、一起貼的參考圖 */
+export interface Along {
+  layout?: LayoutId;
+  given?: readonly Given[];
+  board?: boolean;
+}
+/** 挑起來的參考圖；「人偶當姿勢」在沒有姿勢時不算 */
+export const givenNow = (d: CharaDoc): Given[] =>
+  givenOf(d).filter((g) => g.kind !== 'pose' || !!g.ref || !!sceneOf(d.shot));
+export const alongOf = (d: CharaDoc): Along => ({
+  layout: d.sheet.layout,
+  given: givenNow(d),
+  board: d.board,
+});
+/** 這個「要畫什麼」用得到的參考圖 */
+export const usedOf = (list: readonly Given[], aim: AimId): Given[] =>
+  AIM_FIXED.includes(aim)
+    ? []
+    : list.filter((g) => (g.kind === 'pose' ? AIM_POSED.includes(aim) : true));
+
+/** 個人資料欄：固定的幾項加上自己寫的 */
+export function profileOf(c: Chara): readonly (readonly [string, string])[] {
+  const race = RACE_BY_ID.get(c.race)!;
+  return [
+    ['性別', SEX[c.sex].zh],
+    ['年紀', AGE[c.age].zh],
+    ['身高', c.height ? `${c.height} 公分` : ''],
+    ['體型', BUILD[c.build].zh],
+    ['種族', c.race === 'human' ? '' : race.zh],
+    ...c.facts.map((f) => [f.k.trim(), f.v.trim()] as const),
+  ].filter((v): v is [string, string] => !!v[0] && !!v[1]);
+}
+
+export function linesOf(
+  c: Chara,
+  s: Shot,
+  { layout = 'outfit', given = [], board = false }: Along = {},
+): Lines {
   const zh: [string, string][] = [];
   const en: [string, string][] = [];
   const tags: string[] = [];
@@ -277,7 +355,6 @@ export function linesOf(c: Chara, s: Shot): Lines {
     if (tag) tags.push(tag);
   };
   const who = whoWords(c);
-  const wear = SLOTS.flatMap((k) => (c.wear[k] ? [pieceWords(c.wear[k])] : []));
   const extras = c.extras.map(extraWords);
   const more: Pair = [clean(c.moreZh), clean(c.moreEn)];
   const mood = MOOD[c.mood];
@@ -302,43 +379,93 @@ export function linesOf(c: Chara, s: Shot): Lines {
       ],
       AIM_TAG.dress,
     );
+  else if (s.aim === 'card') put(['', ''], CARD[layout], CARD_TAG[layout]);
   else put(['', ''], OPEN[s.aim], AIM_TAG[s.aim]);
+
+  /* 參考圖：圖決定的部分不寫字；標籤沒有地方寫圖，照樣全寫 */
+  const used = usedOf(given, s.aim);
+  const covered = coveredBy(used);
+  const refs = refLines(used, board);
+  zh.push(...refs.zh);
+  en.push(...refs.en);
+  const say = (part: Part, labels: Pair, text: Pair, tag = text[1]) => {
+    if (covered.has(part)) {
+      if (tag) tags.push(tag);
+    } else put(labels, text, tag);
+  };
 
   /* 角色 */
   if (s.aim !== 'dress') {
     const build = BUILD[c.build];
-    put(
+    say(
+      'who',
       ['角色', 'Character'],
       [
         `${who[0]}，${said(build)}${c.height ? `，身高約 ${c.height} 公分` : ''}，${skin.zh}`,
         `${who[1]}, ${build.en}${c.height ? `, about ${c.height} cm tall` : ''}, ${skin.en}`,
       ],
     );
-    put(['頭髮', 'Hair'], hairWords(c));
+    say('hair', ['頭髮', 'Hair'], hairWords(c));
     const eyes = eyeWords(c);
     const showMood = s.aim !== 'moods';
-    put(
-      ['臉', 'Face'],
-      [
-        `${eyes[0]}${showMood ? `，${said(mood)}` : ''}`,
-        `${eyes[1]}${showMood ? `, ${mood.en}` : ''}`,
-      ],
-    );
+    if (covered.has('face')) {
+      if (showMood)
+        put(
+          ['表情', 'Expression'],
+          [said(mood).replace(/^表情/u, ''), mood.en],
+          `${eyes[1]}, ${mood.en}`,
+        );
+      else tags.push(eyes[1]);
+    } else
+      put(
+        ['臉', 'Face'],
+        [
+          `${eyes[0]}${showMood ? `，${said(mood)}` : ''}`,
+          `${eyes[1]}${showMood ? `, ${mood.en}` : ''}`,
+        ],
+      );
   }
+  const wear = SLOTS.flatMap((k) => (c.wear[k] ? [{ k, words: pieceWords(c.wear[k]) }] : []));
+  const told = wear.filter((v) => !covered.has(v.k === 'shoes' ? 'shoes' : 'wear'));
   if (wear.length)
     put(
       ['服裝', 'Outfit'],
-      [wear.map((v) => v[0]).join('；'), wear.map((v) => v[1]).join('; ')],
-      wear.map((v) => v[1]).join(', '),
+      [told.map((v) => v.words[0]).join('；'), told.map((v) => v.words[1]).join('; ')],
+      wear.map((v) => v.words[1]).join(', '),
     );
   if (extras.length)
-    put(
+    say(
+      'extras',
       ['配件', 'Accessories'],
       [listZh(extras.map((v) => v[0])), extras.map((v) => v[1]).join(', ')],
     );
   put(['其他', 'Details'], [more[0], more[1]]);
-  /* 要畫色票的才寫色碼 */
-  if (s.aim === 'card' || s.aim === 'items') {
+  if (s.aim === 'card' && layout === 'classic') {
+    /* 角色照圖時，性別、體型這些是左邊那個人的，只寫自己填的 */
+    const own = covered.has('who');
+    const facts = c.facts.filter((f) => f.k.trim() && f.v.trim());
+    const name = c.name.trim();
+    put(
+      ['個人資料欄', 'Profile block'],
+      [
+        [
+          ...(name ? [['姓名', name]] : []),
+          ...(own ? facts.map((f) => [f.k.trim(), f.v.trim()]) : profileOf(c)),
+        ]
+          .map((v) => v.join(' '))
+          .join('；'),
+        [
+          ...(name ? [`name ${name}`] : []),
+          ...(own ? [] : [`sex ${SEX[c.sex].en}`]),
+          ...(own || !c.height ? [] : [`height ${c.height} cm`]),
+          ...facts.map((f) => `${f.k.trim()} ${f.v.trim()}`),
+        ].join('; '),
+      ],
+      '',
+    );
+  }
+  /* 要畫色票的才寫色碼。衣服照圖的時候，色碼是左邊那套的，不寫 */
+  if (((s.aim === 'card' && layout === 'outfit') || s.aim === 'items') && !covered.has('wear')) {
     const list = swatchesOf(c);
     put(
       ['配色', 'Palette'],
@@ -357,18 +484,19 @@ export function linesOf(c: Chara, s: Shot): Lines {
     const crop = CROP_WORDS[cropOf(s)];
     if (scene) {
       const pose = poseWords(scene, look.yaw);
-      if (pose) put(['姿勢', 'Pose'], pose);
+      if (pose) say('pose', ['姿勢', 'Pose'], pose);
       const hold = holdWords(scene);
-      if (hold) put(['手上的東西', 'Props'], hold);
+      if (hold) say('pose', ['手上的東西', 'Props'], hold);
       const things = thingWords(scene);
-      if (things && s.aim !== 'icon') put(['旁邊有', 'Set pieces'], things);
+      if (things && s.aim !== 'icon') say('pose', ['旁邊有', 'Set pieces'], things);
     }
     const turn = scene?.figures.length === 1 ? scene.figures[0]!.turn : 0;
     const angle =
       look.pitch > 65
         ? [heightWords(look.pitch)]
         : [sideWords(look.yaw - turn), heightWords(look.pitch)];
-    put(
+    say(
+      'pose',
       ['鏡頭', 'Camera'],
       [
         `${angle.map((a) => a.zh).join('，')}，${crop.zh}`,
@@ -378,21 +506,31 @@ export function linesOf(c: Chara, s: Shot): Lines {
     );
   }
   if (s.aim !== 'dress') {
-    put(['背景', 'Background'], term(BACKDROP[s.backdrop]));
+    /* 版型自己有背景 */
+    if (s.aim !== 'card' || layout === 'outfit' || layout === 'classic')
+      say('backdrop', ['背景', 'Background'], term(BACKDROP[s.backdrop]));
     put(['光線', 'Lighting'], term(LIGHT[s.light]));
     put(['氣氛', 'Mood'], term(TONE[s.tone]));
-    if (s.aim !== 'swap') put(['畫風', 'Style'], term(STYLE[s.style]));
+    if (s.aim !== 'swap') say('style', ['畫風', 'Style'], term(STYLE[s.style]));
   }
-  put(['比例', 'Aspect ratio'], term(RATIO[s.ratio]), '');
+  const ratio =
+    s.ratio !== 'none'
+      ? s.ratio
+      : s.aim === 'card'
+        ? CARD_RATIO[layout]
+        : s.aim === 'cast'
+          ? '3:4'
+          : 'none';
+  put(['比例', 'Aspect ratio'], term(RATIO[ratio]), '');
   put(['要求', 'Notes'], [clean(s.keep), clean(s.keep)]);
   return { zh, en, tags };
 }
 
 /** 不要的東西 */
-export function avoidOf(s: Pick<Shot, 'aim' | 'backdrop' | 'style'>): {
-  zh: string[];
-  en: string[];
-} {
+export function avoidOf(
+  s: Pick<Shot, 'aim' | 'backdrop' | 'style'>,
+  layout: LayoutId = 'outfit',
+): { zh: string[]; en: string[] } {
   const many = s.aim === 'sheet' || s.aim === 'card' || s.aim === 'items' || s.aim === 'moods';
   const zh = ['文字', '浮水印', '簽名', '多出來的手指', '多出來的手腳', '變形的手', '模糊'];
   const en = [
@@ -406,11 +544,16 @@ export function avoidOf(s: Pick<Shot, 'aim' | 'backdrop' | 'style'>): {
     'low quality',
     'nsfw',
   ];
+  /* 個人資料欄本來就有字 */
+  if (s.aim === 'card' && layout === 'classic') {
+    zh.shift();
+    en.shift();
+  }
   if (!many && s.aim !== 'swap') {
     zh.push('其他人', '同一個人重複出現');
     en.push('extra people', 'duplicate character');
   }
-  if (PLAIN_BACKDROPS.includes(s.backdrop) && s.aim !== 'scene') {
+  if (PLAIN_BACKDROPS.includes(s.backdrop) && s.aim !== 'scene' && s.aim !== 'cast') {
     zh.push('背景裡的東西');
     en.push('background objects');
   }
@@ -425,8 +568,8 @@ export function avoidOf(s: Pick<Shot, 'aim' | 'backdrop' | 'style'>): {
   return { zh, en };
 }
 
-export function promptOf(c: Chara, s: Shot, lang: Lang): string {
-  const l = linesOf(c, s);
+export function promptOf(c: Chara, s: Shot, lang: Lang, along: Along = {}): string {
+  const l = linesOf(c, s, along);
   if (lang === 'tags') {
     const all = l.tags
       .flatMap((t) => t.split(/[,;] /))
@@ -434,7 +577,7 @@ export function promptOf(c: Chara, s: Shot, lang: Lang): string {
       .filter(Boolean);
     return [...new Set(all)].join(', ');
   }
-  const avoid = avoidOf(s);
+  const avoid = avoidOf(s, along.layout);
   const zh = lang === 'zh';
   const rows = zh ? l.zh : l.en;
   const out = rows.map(([k, v]) => {
@@ -445,7 +588,7 @@ export function promptOf(c: Chara, s: Shot, lang: Lang): string {
   return out.join('\n');
 }
 /** 給 Stable Diffusion 的負面提示詞那一欄 */
-export const negativeOf = (s: Shot): string => avoidOf(s).en.join(', ');
+export const negativeOf = (s: Shot, layout?: LayoutId): string => avoidOf(s, layout).en.join(', ');
 /** 送去人物姿勢參考的「角色的樣子」 */
 export function shortWho(c: Chara): string {
   const wear = SLOTS.flatMap((k) => (c.wear[k] ? [pieceWords(c.wear[k])[0]] : []));
