@@ -124,13 +124,15 @@ function TextFields({ l }: { l: LayerDoc }) {
         />
         <Field
           label="中文用的字型"
-          hint="會切成一格一格的方塊。越粗的字型越像積木；像素字型照它自己的格子切。"
+          hint="會切成一格一格的方塊。像素字型照它自己的格子切，最像積木；別的字型選粗的比較好看。"
         >
           <FontPicker
             value={l.font}
             previewText={l.text || undefined}
             onChange={(f) =>
               change((v) => {
+                /* 像素字型的筆畫只有一格，要加粗才像積木；別的字型本來就粗 */
+                if (!!nativeGrid(f) !== !!nativeGrid(v.font)) v.bold = nativeGrid(f) ? 2 : 0;
                 v.font = f;
               })
             }

@@ -111,7 +111,8 @@ export interface TitleDoc {
   seconds: number;
 }
 
-export const FONT: FontValue = { source: 'google', family: 'Noto Sans TC', weight: 800 };
+/** 本站附帶的像素字型：不用連網，切出來最像積木 */
+export const FONT: FontValue = { source: 'upload', family: 'Cubic 11', weight: 400 };
 
 let count = 0;
 export const newId = (prefix: string): string =>
@@ -146,7 +147,7 @@ export function layerFrom({ finish, ...rest }: LayerSeed = {}): LayerDoc {
     face: 'block',
     font: FONT,
     grid: 28,
-    bold: 0,
+    bold: 2,
     edits: {},
     place: rest.kind === 'shape' ? 'free' : 'main',
     join: false,

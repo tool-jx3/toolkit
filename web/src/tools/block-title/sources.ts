@@ -1,9 +1,10 @@
 /** 畫面要用的外部資料：字型外框、放進來的圖（切成格子）、當材質的圖。 */
 import { useEffect, useRef, useState } from 'react';
+import type { FontValue } from '@/core/fonts';
 import { loadOutlines, type OutlineBook } from '@/core/fonts/outline';
 import type { Sources } from './build';
 import { outlineChars, type Picture, pixelPicture } from './glyphs';
-import { assets, type LayerDoc, type TitleDoc } from './model';
+import { assets, FONT, type LayerDoc, type TitleDoc } from './model';
 import type { Tile } from './paint';
 
 export interface Loaded extends Sources {
@@ -40,6 +41,18 @@ function shrink(bmp: ImageBitmap, side: number): ImageData | null {
     [fw, fh] = [nw, nh];
   }
 }
+/** 連不上網、別的字型都沒有這個字的時候，用本站附帶的 */
+async function outlinesOf(font: FontValue, chars: string): Promise<OutlineBook> {
+  const book = await loadOutlines(font, chars);
+  if (!book.missing) return book;
+  const more = await loadOutlines(FONT, book.missing);
+  return {
+    ...book,
+    glyphs: new Map([...book.glyphs, ...more.glyphs]),
+    borrowed: book.borrowed + [...more.glyphs.keys()].join(''),
+    missing: more.missing,
+  };
+}
 /** 哪些東西變了才要重新讀 */
 const needOf = (layers: readonly LayerDoc[]): string =>
   JSON.stringify(
@@ -61,7 +74,7 @@ export async function loadSources(layers: readonly LayerDoc[]): Promise<Loaded> 
       const chars = outlineChars(l);
       if (chars)
         jobs.push(
-          loadOutlines(l.font, chars).then((b) => {
+          outlinesOf(l.font, chars).then((b) => {
             books.set(l.id, b);
             borrowed += b.borrowed;
             missing += b.missing;

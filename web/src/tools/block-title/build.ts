@@ -55,18 +55,22 @@ type Bend = Pick<
   'arcTop' | 'arcBottom' | 'bow' | 'fan' | 'wrap' | 'ribbon' | 'jitter' | 'keep'
 >;
 const RAD = Math.PI / 180;
-/** 每一列往上累加到哪裡（0～1）；extra 只給直的筆畫 */
+/** 每一列往上累加到哪裡（0～1）；keep＝多出來的高度只給直的筆畫 */
 function stretchRows(g: Cells, keep: boolean): number[] {
   const loose: number[] = [];
+  const on = (x: number, y: number) => y >= 0 && y < g.h && x < g.w && !!g.cells[y * g.w + x];
   for (let y = 0; y < g.h; y++) {
-    let same = keep;
-    /* 和上下兩列一模一樣的才是直的筆畫 */
-    for (const d of [-1, 1])
-      for (let x = 0; x < g.w && same; x++) {
-        const v = y + d < 0 || y + d >= g.h ? 0 : g.cells[(y + d) * g.w + x];
-        if (!!v !== !!g.cells[y * g.w + x]) same = false;
-      }
-    loose.push(same ? 1 : 0);
+    /* 只有直的筆畫：和上面或下面那一列一模一樣，而且沒有很長的橫線 */
+    const twin = [-1, 1].some((d) => {
+      for (let x = 0; x < g.w; x++) if (on(x, y) !== on(x, y + d)) return false;
+      return true;
+    });
+    let [run, most] = [0, 0];
+    for (let x = 0; x < g.w; x++) {
+      run = on(x, y) ? run + 1 : 0;
+      most = Math.max(most, run);
+    }
+    loose.push(keep && twin && most <= g.h * 0.45 ? 1 : 0);
   }
   const sum = loose.reduce((a, b) => a + b, 0);
   const use = sum ? loose.map((v) => v / sum) : loose.map(() => 1 / g.h);
