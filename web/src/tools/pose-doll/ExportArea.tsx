@@ -2,7 +2,7 @@
 import { Copy, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import { ANGLE_IDS, type AngleId } from '@/core/doll/angles';
-import { CHARA_PROMPT_ID, POSE_DOLL_ID, sendPose } from '@/core/doll/share';
+import { CHARA_PROMPT_ID, CLOTH_FOLDS_ID, POSE_DOLL_ID, sendPose } from '@/core/doll/share';
 import { type DollStage, KINDS, type MapKind } from '@/core/doll/stage';
 import { copyImage } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
@@ -249,10 +249,10 @@ function Prompts() {
         : { title: '沒辦法複製圖片，請到「圖片」存成 PNG。', tone: 'warning' },
     );
   };
-  const send = async () => {
+  const send = async (to: typeof CHARA_PROMPT_ID | typeof CLOTH_FOLDS_ID) => {
     const now = tool.now();
     const { yaw, pitch } = getStage()?.getLook() ?? { yaw: 25, pitch: 6 };
-    const r = await sendPose(CHARA_PROMPT_ID, POSE_DOLL_ID, {
+    const r = await sendPose(to, POSE_DOLL_ID, {
       staged: {
         figures: [currentFigure(now)],
         things: now.things,
@@ -266,7 +266,7 @@ function Prompts() {
     else if (!r.opened)
       toast({
         title: '新分頁被瀏覽器擋住了',
-        description: '打開「角色提示詞」就會收到。',
+        description: `打開「${to === CLOTH_FOLDS_ID ? '布料皺褶參考' : '角色提示詞'}」就會收到。`,
         tone: 'warning',
       });
   };
@@ -343,8 +343,25 @@ function Prompts() {
         fixed
         description="到「角色提示詞」挑髮型、衣服、配件，這個姿勢會一起寫進提示詞。"
       >
-        <Button icon={<ExternalLink />} onClick={send} data-testid="pose-to-chara">
+        <Button
+          icon={<ExternalLink />}
+          onClick={() => send(CHARA_PROMPT_ID)}
+          data-testid="pose-to-chara"
+        >
           {d.figures.length > 1 ? '把選到的人送過去' : '把姿勢送過去'}
+        </Button>
+      </Section>
+      <Section
+        title="穿上衣服看皺褶"
+        fixed
+        description="到「布料皺褶參考」，讓這個姿勢穿上衣服，看布怎麼垂、怎麼皺。"
+      >
+        <Button
+          icon={<ExternalLink />}
+          onClick={() => send(CLOTH_FOLDS_ID)}
+          data-testid="pose-to-cloth"
+        >
+          穿上衣服看皺褶
         </Button>
       </Section>
       <Section title="怎麼用" persistKey="pose-doll:how">
