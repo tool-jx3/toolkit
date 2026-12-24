@@ -214,6 +214,8 @@ export interface NamedPicture {
   picture: Picture;
   /** 點陣輸出的加工（改像素）；有給時不能存 SVG */
   finish?: PictureFinish;
+  /** 打包時固定用原本的大小，不照「尺寸」放大（平台指定大小的圖：訂閱徽章；直播小物引入） */
+  exact?: boolean;
 }
 
 const FORMATS: readonly PictureFormat[] = ['png', 'jpeg', 'webp', 'svg'];
@@ -278,7 +280,12 @@ export function PictureExport({
       const { pictures, files = [] } = bundle.build();
       const entries: ZipEntry[] = [...files];
       for (const p of pictures) {
-        const { blob } = await pictureBlob(p.picture, format, settings.scale, p.finish);
+        const { blob } = await pictureBlob(
+          p.picture,
+          format,
+          p.exact ? 1 : settings.scale,
+          p.finish,
+        );
         entries.push({
           name: `${safeFileName(p.name)}.${extOf(format)}`,
           data: new Uint8Array(await blob.arrayBuffer()),

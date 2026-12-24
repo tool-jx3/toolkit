@@ -958,6 +958,12 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('z00mggwp/obs-overlay-wizard'),
   },
   {
+    id: 'stream-goods',
+    name: '直播小物',
+    group: 'G4',
+    status: 'live',
+  },
+  {
     id: 'countdown-clock',
     name: '直播倒數時鐘',
     group: 'G4',

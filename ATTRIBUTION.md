@@ -280,6 +280,7 @@
 | `line-boil` | 線條抖動產生器 | [Midori Tatsuta／LINE BOIL STUDIO](https://x.com/midori_tatsuta)（使用者上傳的檔案，沒有公開網址，連到作者的 X；All rights reserved、沒有授權條款：只參考功能、演算法與數值，程式、介面文字、預設集名稱與範例圖本站自己做） | —（新收錄，沒有舊版） |
 | `era-map-puzzle` | 雙時代地圖謎題 | [KIIN／ふたりの異時図](https://kiin.booth.pm/items/9362382)（使用者上傳的 LITE v1.2.6；檔內沒有授權或規約，視同未授權：只參考功能、演算法與數值，範例、房間名、規則句、內建平面圖、紋章、配色本站自己做） | —（新收錄，沒有舊版） |
 | `stream-pack` | 直播畫面包產生器 | [z00mggwp/obs-overlay-wizard](https://github.com/z00mggwp/obs-overlay-wizard)（MIT；時鐘與話題條的功能參考 [garciakim/03.TokiBerry](https://github.com/garciakim/03.TokiBerry)〔CC0〕、[ibukishirou/obs-topic-overlay](https://github.com/ibukishirou/obs-topic-overlay)〔未授權，只參考功能〕，整面版面的功能參考 [knightleft/trpg-overlay](https://github.com/knightleft/trpg-overlay)〔未授權，只參考功能〕） | —（新收錄，沒有舊版） |
+| `stream-goods` | 直播小物 | （本站原創） | —（新收錄，沒有舊版） |
 | `countdown-clock` | 直播倒數時鐘 | [Katanari／年越しカウントダウン時計](https://katanari-art.com/guide/countdown)（付費素材，不可重新散布；只參考說明頁寫的功能，圖與程式都是本站自己做的） | —（新收錄，沒有舊版） |
 | `puzzle-sheet` | 謎題紙產生器 | [monitacodes/large-print-word-search-generator](https://github.com/monitacodes/large-print-word-search-generator)（MIT；找字）、[muse-gs32/printable-puzzle-generator](https://github.com/muse-gs32/printable-puzzle-generator)（MIT；迷宮、檢查）、[kartarioofficial-cmd/sudoku-engine](https://github.com/kartarioofficial-cmd/sudoku-engine)（MIT；數獨）；數織只參考 [20leunam/Nonogram-book-generator](https://github.com/20leunam/Nonogram-book-generator)（GPL-3.0）README 寫的功能 | —（新收錄，沒有舊版） |
 | `point-map` | 地點關係圖產生器 | [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker)（沒有授權條款，只參考 README 寫的功能；程式、畫法、符號、配色、範例本站自己做） | —（新收錄，沒有舊版） |
@@ -855,6 +856,8 @@
 `talk-sprite`（說話立繪，2026-12-24，同一次想到的第二個）：只參考 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 這類軟體「用幾張圖跟著聲音說話」的做法，沒有讀它的程式，也沒有使用它的圖與文字。接 OBS 的部分照 [obs-websocket](https://github.com/obsproject/obs-websocket)（GPL-2.0）公開的通訊協定文件自己寫，沒有使用它的程式。內建人物是本站 Q 版貼圖的零件。
 
 `full-figure`（全身立繪，2026-12-24，同一次想到的第三個）：只參考 [CHARAT](https://charat.me/) 這類網站「選零件組成全身的角色」的做法，沒有讀它的程式，也沒有使用它或其他捏角色網站上任何人的圖與文字。頭的零件和扁平風頭像同一份（`web/src/core/flat`），身體、衣服、手上的東西都是本站自己畫的向量圖。
+
+`stream-goods`（直播小物，2026-12-24）由本站原創：使用者希望站內有直播素材網站的功能，對照後補上時間表、資訊面板、提示動畫、訂閱徽章四樣。沒有讀過任何網站的程式，也沒有使用它們的圖與文字；圖案是本站共用的紋章與小圖案。
 
 `hero-mini`（立體冒險者棋子，2026-12-24，同一次想到的第四個）：只參考 [Hero Forge](https://www.heroforge.com/) 這類網站「選零件組成可以列印的立體棋子」的做法，沒有讀它的程式，也沒有使用它的模型、圖與文字。身體、臉、衣服、武器、底座都是本站用算式做的形狀（`web/src/core/sdf`），骨架和人物姿勢參考同一份（`web/src/core/doll`）。
 
