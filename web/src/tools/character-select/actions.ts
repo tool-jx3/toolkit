@@ -94,8 +94,6 @@ export async function storableImage(file: Blob): Promise<Blob> {
   return png;
 }
 
-/** 選取時主格會放大，畫大一點才清楚 */
-const DEMO_SCALE = 2;
 const demoCache = new Map<number, Promise<ImageBitmap>>();
 
 /** 內建角色的圖 */
@@ -104,9 +102,9 @@ export function demoBitmap(index: number): Promise<ImageBitmap> {
   if (!p) {
     p = demoPicture(index).then((pic) => {
       const canvas = document.createElement('canvas');
-      canvas.width = pic.width * DEMO_SCALE;
-      canvas.height = pic.height * DEMO_SCALE;
-      drawPicture(canvas.getContext('2d')!, pic, DEMO_SCALE);
+      canvas.width = pic.width;
+      canvas.height = pic.height;
+      drawPicture(canvas.getContext('2d')!, pic);
       return createImageBitmap(canvas);
     });
     demoCache.set(index, p);
