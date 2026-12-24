@@ -2,6 +2,7 @@
 import { Dices, ImageUp, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BODIES, bodyId } from '@/core/doll/bodies';
+import { FLESHES } from '@/core/doll/doc';
 import { bondFrom, copySide, mirrored } from '@/core/doll/edit';
 import { HAND_SHAPES, type HandShape, hand, shapeOf } from '@/core/doll/hands';
 import { CATEGORIES, type Entry, POSES, poseOf } from '@/core/doll/library';
@@ -48,6 +49,7 @@ import {
   posed,
 } from './actions';
 import { ExportArea } from './ExportArea';
+import { FilmTab } from './FilmTab';
 import {
   BODY_RANGE,
   DETAILS,
@@ -91,6 +93,7 @@ import {
   CROP_LABEL,
   DETAIL_LABEL,
   FINGER_LABEL,
+  FLESH_LABEL,
   HAND_LABEL,
   HELD_GROUP,
   HELD_LABEL,
@@ -99,6 +102,7 @@ import {
   S,
   SCENERY_LABEL,
   SHADE_LABEL,
+  SOFT,
 } from './strings';
 import { EntryThumb, SavedThumb } from './thumbs';
 
@@ -608,6 +612,7 @@ function MyBodies({ body, onUse }: { body: Body; onUse: (b: Body) => void }) {
 }
 function PeopleTab() {
   const figures = tool.use((d) => d.figures);
+  const human = tool.use((d) => d.flesh === 'human');
   const { f } = useFigure();
   const i = figures.indexOf(f);
   const bind = <K extends keyof Figure>(k: K) => ({
@@ -652,6 +657,16 @@ function PeopleTab() {
         />
       </Section>
       <Section title="體型" persistKey="pose-doll:body">
+        <F.Seg
+          label="看起來像"
+          hint={
+            human
+              ? '圓點、骨架和姿勢都一樣，隨時可以換回木頭人偶。'
+              : '關節分得很清楚。人體是一整個身體，看得到肌肉，可以調胖瘦。'
+          }
+          {...F.on('flesh')}
+          options={FLESHES.map((value) => ({ value, label: FLESH_LABEL[value] }))}
+        />
         <Chips
           aria-label="體型"
           size="md"
@@ -670,7 +685,7 @@ function PeopleTab() {
             frame();
           }}
         />
-        {BODY_KEYS.map((k) => (
+        {BODY_KEYS.filter((k) => human || !SOFT.has(k)).map((k) => (
           <F.Slide
             key={k}
             label={BODY_LABEL[k]}
@@ -939,6 +954,7 @@ export function App() {
             { value: 'people', label: '人物', content: <PeopleTab /> },
             { value: 'camera', label: '鏡頭', content: <CameraTab /> },
             { value: 'scene', label: '場景', content: <SceneTab /> },
+            { value: 'film', label: '動畫', content: <FilmTab /> },
             { value: 'output', label: '匯出', content: <ExportArea /> },
           ]}
         />

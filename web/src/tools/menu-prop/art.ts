@@ -70,6 +70,8 @@ function block(
   g: Group,
   w: number,
   pen: Lettering | null,
+  /** 全部分類的標題：每一條寫得一樣粗 */
+  heads: string,
 ): { items: Shape[]; h: number } {
   const out: Shape[] = [];
   const soft = mix(d.ink, d.paper, 0.35);
@@ -83,6 +85,7 @@ function block(
         fill: paper,
         max: w - 60,
         bold: 0.14,
+        even: heads,
       });
       out.push(
         rect(0, y, w, 60, { fill: d.accent, radius: 30 }),
@@ -207,7 +210,9 @@ function sheet(d: MenuDoc, look: Exclude<Look, 'strips'>, pen: Lettering | null)
   const K = SKIN[look];
   const M = look === 'bistro' ? 120 : look === 'kissa' ? 112 : 84;
   const gap = 76;
-  const blocks = groupsOf(d).map((g) => block(d, K, g, K.col, pen));
+  const groups = groupsOf(d);
+  const heads = groups.map((g) => g.title).join('');
+  const blocks = groups.map((g) => block(d, K, g, K.col, pen, heads));
   const cols = layoutColumns(
     blocks.map((b) => b.h),
     d.columns,

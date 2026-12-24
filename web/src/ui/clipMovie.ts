@@ -13,7 +13,15 @@ export async function exportClipMovie(
   clip: PictureClip,
   sound: { pcm: PcmAudio; start: number } | null,
   /** format：'mp4'（有底色）或 'webm'（透明）；fallback 是標題空白時的檔名 */
-  set: { format: string; fps: number; name: string; fallback: string; scale?: number },
+  set: {
+    format: string;
+    fps: number;
+    name: string;
+    fallback: string;
+    scale?: number;
+    /** 畫每一格之前先等它（背景是影片時，在這裡跳到那一刻） */
+    before?: (t: number, signal?: AbortSignal) => Promise<void>;
+  },
   { signal, onProgress }: ExportContext,
 ): Promise<ExportOutput> {
   const scale = set.scale ?? 1;
@@ -33,7 +41,8 @@ export async function exportClipMovie(
     signal,
     keyFrameInterval: set.fps * 2,
     audio: sound ? { pcm: sound.pcm, start: sound.start, end: sound.start + clip.duration } : null,
-    renderFrame: (i: number) => {
+    renderFrame: async (i: number) => {
+      await set.before?.(i / set.fps, signal);
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.setTransform(scale, 0, 0, scale, 0, 0);

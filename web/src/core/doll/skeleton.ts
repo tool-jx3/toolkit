@@ -67,6 +67,10 @@ export interface Body {
   leg: number;
   limb: number;
   hand: number;
+  /** 下面三個只有「人體」的樣子看得出來：肌肉、脂肪（100＝標準）、胸部（0＝平） */
+  muscle: number;
+  fat: number;
+  bust: number;
 }
 export const BODY_KEYS = [
   'height',
@@ -79,6 +83,9 @@ export const BODY_KEYS = [
   'leg',
   'limb',
   'hand',
+  'muscle',
+  'fat',
+  'bust',
 ] as const satisfies readonly (keyof Body)[];
 export const STANDARD: Body = {
   height: 172,
@@ -91,6 +98,9 @@ export const STANDARD: Body = {
   leg: 100,
   limb: 100,
   hand: 100,
+  muscle: 100,
+  fat: 100,
+  bust: 0,
 };
 
 /** 手腳與腳掌的厚薄（公分） */

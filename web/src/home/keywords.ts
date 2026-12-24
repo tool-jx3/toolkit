@@ -227,7 +227,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'calendar-prop': '月曆 行事曆 農曆 民國 昭和 日期 撕日曆 黃曆 宜忌',
   'book-cover': '書 封面 魔法書 魔導書 小說 雜誌 筆記本 書本 古書 死靈之書 期刊',
   'sound-board': '音效 se 效果音 敲門 打雷 槍聲 尖叫 罐頭音效 音樂 bgm 聲音 dj',
-  'weather-overlay': '下雨 下雪 櫻花 花瓣 落葉 起霧 螢火蟲 特效 粒子 前景 particle obs 流星',
+  'weather-overlay':
+    '下雨 下雪 櫻花 花瓣 落葉 起霧 螢火蟲 特效 粒子 前景 particle obs 流星 稜鏡 彩虹 色散 玻璃碎片 碎玻璃 金粉 鑽石塵 光斑 散景 bokeh 星芒 閃光 prism glitter パーティクル プリズム 素材 濾色 screen webm mp4 mv 剪片',
   'stain-maker': '血跡 血 血手印 彈孔 裂痕 咖啡 墨水 髒 素材 抓痕 燒焦 指紋',
   'sky-almanac': '月相 滿月 新月 日出 日落 月亮 太陽 星象 天文 農曆 幾點天黑 moon',
   'npc-sketch': '路人 角色產生 隨機 npc 村民 店員 臨時角色 人設 名字 性格',
@@ -278,6 +279,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '數字 滾動 翻牌 倒數 計時 拉霸 老虎機 里程表 七段 點陣 san 值 hp 扣血 傷害 骰子結果 回合數 比分 好感度 進度條 正字 蠟燭 counter countdown flip clock odometer slot',
   'sakuga-fx':
     '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 火焰轉場 火焰漩渦 餘燼 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
+  'skill-fx':
+    '技能 特效 招式 魔法 立體 3D 粒子 魔法陣 傳送門 火球 閃電 雷 冰 光束 雷射 斬擊 刀光 爆炸 衝擊波 煙霧 火焰 漩渦 黑洞 岩石 護盾 蓄力 發射 命中 音效 配音 遊戲 精靈圖 sprite sheet vfx effect particle spell magic skill エフェクト 技 必殺技 スキル 魔法陣 tsubunova シェーダー shader glsl',
   finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
   'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
   'magic-wand': '魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact',
@@ -317,6 +320,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '長條圖 直條圖 折線圖 圓餅圖 甜甜圈 雷達圖 面積圖 熱力圖 統計 數據 圖表動畫 bar chart race 票數 選舉 民調 新聞 簡報 儀表板 dashboard グラフ',
   'pixel-moves':
     '像素 點陣 復古 8bit 掌機 寶可夢 技能 必殺技 按鈕 特效 光束 打雷 閃電 毒 睡眠 冰凍 麻痺 替身 結界 衝浪 挖洞 幽靈 動圖 互動 網頁 pixel art moveset ui button pokemon',
+  'game-feel':
+    '遊戲開發 做遊戲 遊戲設計 獨立遊戲 手感 打擊感 跳躍 土狼時間 頓幀 命中停頓 畫面震動 鏡頭 粒子 輝光 bloom 緩動 easing 敵人 ai 尋路 保底 機率 骰子 難度 平衡 unity godot unreal rpg maker 教學 圖解 game feel juice coyote time hit stop screen shake gamedev ゲーム制作 手触り',
   'quote-wall':
     '名言 語錄 發言 爆言 迷言 金句 台詞 拼貼 整理 回顧 團後 感想 発言まとめ quote 日誌 紀錄 ログ',
   'panel-reveal':
@@ -343,6 +348,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '蠟筆 色鉛筆 粉彩 水彩 手繪 手帳 貼紙 插畫 插圖 繪本 可愛 小動物 熊 貓 兔 企鵝 角色 吉祥物 塗鴉 畫圖 繪圖 筆刷 聖誕 倒數 生日 卡片 透明 クレヨン 水彩 ゆるい イラスト ブラシ crayon watercolor doodle drawing sticker',
   'hand-drawn':
     '手繪 水彩 色鉛筆 炭筆 墨線 插圖 花 花束 花圈 花圈框 樂器 音樂 唱片 票券 入場券 郵票 數字棋 駒 立繪框 房間 素材 透明 png 霓虹 剪影 筆刷 手描き 水彩 花 素材 ルーム watercolor sketch flower bouquet doodle',
+  'pixel-icon':
+    '像素 點陣 圖示 圖標 icon 小圖 素材 可愛 甜點 食物 動物 道具 裝備 藥水 武器 物品欄 背包 圖鑑 狀態 骰子 怪物 節日 像素畫 編輯器 畫像素 改格子 調色 花紋 貼紙 svg png 免費 ドット絵 アイコン pixel art icons sprite item inventory 도트 아이콘',
   'letter-desk':
     '寫信 書信 信件 信紙 信封 封蠟 火漆 打字機 打字聲 白噪音 環境音 聖誕 卡片 邀請函 遺書 密令 委託 線索 letterfield typewriter letter mail envelope 手紙 封筒',
   'mineral-garden':
@@ -352,7 +359,9 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'spot-color':
     '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'pose-doll':
-    '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 照片轉姿勢 姿勢辨識 動作捕捉 鏡頭 自拍 體型 ポーズ ポージング デッサン人形 pose reference mannequin',
+    '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 照片轉姿勢 姿勢辨識 動作捕捉 鏡頭 自拍 體型 肌肉 胖瘦 動畫 動態 走路 奔跑 跳舞 動圖 影格 舞蹈 芭蕾 瑜伽 運動 時尚 走秀 躺 情侶 擁抱 三視角 ポーズ ポージング デッサン人形 pose reference mannequin',
+  'motion-capture':
+    '動作捕捉 動捕 動態捕捉 影片轉動作 影片 跳舞 舞蹈 編舞 骨架 骨骼 動畫 全身 手指 表情 vrm vroid vtuber 虛擬主播 3d 角色 模型 套動作 mmd bvh vrma blender unity 動圖 立繪 走路 待機 揮手 obs ccfolia controlnet openpose 深度圖 モーションキャプチャ モーキャプ ダンス motion capture mocap pose estimation animation',
   'chara-prompt':
     '提示詞 咒語 prompt 角色設定 設定圖 三視圖 人設 立繪 服裝 衣服 髮型 髮色 穿搭 換裝 配件 種族 調查員 隨機角色 ai 繪圖 chatgpt gemini midjourney novelai stable diffusion tag 標籤 キャラ設定 プロンプト 呪文 衣装 character sheet outfit hairstyle',
   'toile-maker':
@@ -373,6 +382,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '手 手勢 道具 小物 立繪 差分 拿東西 杯子 珍珠奶茶 雨傘 花束 貓耳 眼鏡 帽子 頭飾 武器 立ち絵 小物 手 差分 持ち物 prop hand',
   cinemagraph:
     '動態插圖 動態背景 動態桌布 會動的圖 局部 只有一部分動 循環 無縫 雨 下雨 窗戶 雪 花瓣 熱氣 蒸氣 煙 眨眼 水面 湖 海 雲 火 壁爐 蠟燭 燈光 霓虹 星星 頭髮 搖擺 呼吸 電視 螢幕 影片 直播 待機畫面 背景 シネマグラフ 雨 湯気 瞬き ループ lofi cinemagraph live2d 微動 wallpaper loop',
+  'video-check':
+    '影片 動畫 短片 短影音 ai 影片 ai 動畫 漫畫動畫 動態漫畫 交件 納品 交稿 檢查 檢查表 清單 品管 校對 修正 重做 退件 鏡頭 分鏡 切點 場景偵測 掉格 重複 黑畫面 閃爍 閃光 停格 爆音 無聲 響度 lufs 安全範圍 字幕 檔名 規格 尺寸 fps 報告 srt csv チェックリスト リテイク ショート動画 video qc quality check',
   'picker-maker':
     '捏臉 捏人 捏他 紙娃娃 換裝 角色產生 頭像 大頭貼 oc 原創角色 npc picrew meiker psd 分層 圖層 零件 製作器 dress up avatar maker 立繪',
   'talk-sprite':
@@ -385,8 +396,14 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '捏人 捏他 捏角色 紙娃娃 換裝 全身 立繪 半身 角色產生 角色產生器 oc 原創角色 npc 人物 衣服 服裝 制服 和服 鎧甲 武器 體型 姿勢 差分 表情 棋子 token 分層 psd 扁平風 avatar maker character creator dress up charat picrew 立ち絵 キャラメーカー 스탠딩',
   'hero-mini':
     '3D 立體 棋子 公仔 模型 迷你 miniature mini token 列印 3D列印 stl glb 光固化 樹脂 切片 底座 磁鐵 戰棋 dnd 5e 冒險者 角色產生 角色產生器 捏人 捏角色 種族 精靈 矮人 獸人 盔甲 武器 heroforge hero forge eldritch foundry figure フィギュア ミニチュア 3Dプリント 駒 피규어 미니어처',
+  'slime-squish':
+    '史萊姆 史莱姆 凝膠 果凍 布丁 麻糬 軟糖 軟體 軟泥怪 黏液 怪物 怪獸 魔物 寶箱 眼球 幽靈 捏捏 捏捏樂 戳 戳戳 拉扯 彈跳 解壓 紓壓 療癒 Q彈 物理 模擬 3D 立體 棋子 token 待機 動圖 透明 gif webp apng obs 直播 互動 スライム ぷにぷに ゼリー プリン もち つつく モンスター 슬라임 젤리 말랑 slime jelly pudding mochi squish squishy squeeze poke soft body softbody physics toy stress relief ooze gelatinous cube blob monster',
   'cloth-folds':
     '布料 布 皺褶 褶子 皺摺 摺痕 衣褶 衣服 衣紋 衣摺 裙子 百褶裙 和服 披風 斗篷 洋裝 窗簾 旗子 模擬 物理 素描 繪畫 參考 資料 作畫資料 練習 姿勢 人偶 3D 立體 線稿 lineart 法線圖 normal map 深度圖 depth controlnet AI 參考圖 cloth fabric fold folds wrinkle wrinkles drapery drape simulation reference marvelous designer threadfit 布 しわ シワ 皺 ひだ 服のシワ 資料 옷주름 주름 천',
+  'modeling-terms':
+    '3D 建模 模型 造型 用語 術語 名詞 詞彙 字典 辭典 圖解 教學 學習 入門 測驗 練習 指令 提示詞 prompt AI claude chatgpt gemini blender maya three.js threejs mcp 倒角 bevel 擠出 extrude 布林 boolean 拓撲 topology 細分 uv 法線 normal 骨架 rig 權重 著色器 shader 材質 貼圖 低面數 low poly 雕刻 sculpt lod 3D列印 モデリング 用語 用語集 コトカタ 言葉 3D用語 모델링 용어 glossary modeling modelling vocabulary',
+  'avatar-studio':
+    '捏角色 捏臉 捏人 換裝 角色製作 角色建立 立體 3D 模型 虛擬人偶 紙娃娃 立繪 差分 表情差分 VRM VRoid VTuber 皮套 vroid studio 髮型 剪頭髮 染髮 梳頭髮 鬍子 山羊鬍 衣服 服裝 制服 女僕 獸耳 翅膀 異色瞳 姿勢 GLB blender 動漫 二次元 character creator avatar maker humanoit anime 3d キャラクリ キャラメイク アバター 着せ替え 立ち絵 表情差分 髪型 캐릭터 커스터마이징 아바타',
   'log-theater':
     '日誌 log 回放 重播 リプレイ replay 視覺小說 ギャルゲ ADV galgame 對話 劇場 台本 立繪 字幕 團後 戰報 紀念 자막 로그',
   'mini-room':
@@ -401,6 +418,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '骰子 擲骰 丟骰 骰娘 bcdice ダイス ダイスボット coc 克蘇魯 dx3 雙重十字 忍神 シノビガミ インセイン sw2.5 劍世界 emoklore 指令 判定 成功率 機率 表格 隨機表 dice roller roll 주사위',
   'pixel-planet':
     '行星 星球 恆星 太陽 月球 黑洞 星系 銀河 小行星 氣態巨行星 熔岩 宇宙 太空 科幻 像素 點陣 自轉 動圖 sprite ドット絵 惑星 planet star galaxy black hole asteroid 스프라이트 행성',
+  'vocal-harmony': '和聲 合音 合唱 ハモリ 唱歌 翻唱 歌聲 混音 伴奏 音樂 影片 harmony 人聲',
   'memory-reel':
     '跑馬燈 走馬燈 走馬灯 回憶 瀕死 死亡 退場 角色死亡 追悼 紀念 影片 幻燈片 相片 照片 彈幕 底片 膠卷 配樂 mp4 slideshow flashback memorial 회상 주마등',
   'chara-qa':
@@ -409,6 +427,14 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '畫像 肖像 嫌犯 目擊 證人 證詞 警察 通緝 素描 鉛筆 臉 五官 拼臉 犯人 失蹤 模擬畫 モンタージュ 似顔絵 facial composite identikit sketch 몽타주',
   'spin-viewer':
     '旋轉 轉圈 轉身 回転 360 360度 三視圖 三面図 設定圖 立繪 立ち絵 3D 立體 模型 檢視器 展示 角色展示 手辦 公仔 轉盤 turntable turnaround viewer 疑似3D 2.5D 正面 側面 背面 影片 gif 差分 表情 obs 스탠딩 회전',
+  'map-grow':
+    'wfc wave function collapse 波函數坍縮 隨機地圖 自動生成 程序生成 procedural 地城 洞窟 村莊 島嶼 迷宮 battlemap 戰鬥地圖 花紋 pattern 自動マップ生成 ダンジョン 던전 맵',
+  'texture-maker':
+    '材質 貼圖 紋理 texture material seamless 無縫 底紋 背景 石頭 木頭 金屬 磚牆 地板 法線 normal map 粗糙度 roughness 3D 貼図 テクスチャ シームレス 재질 텍스처',
+  'ink-story':
+    'ink inky inkle 分支 劇情 腳本 對話 選項 多重結局 互動小說 互動故事 變數 條件 遊戲劇本 視覺小說 avg unity godot json ゲームブック ノベルゲーム 분기 스토리',
+  'iso-pixel':
+    '等距 等角 isometric 像素 點陣 pixel art 場景 背景 小島 小鎮 酒館 瀑布 海 水面 動圖 星露谷 2.5D ドット絵 クォータービュー 마을 도트',
   'era-check':
     '時代考證 年代 歷史 穿幫 時代錯誤 考據 考証 時代考証 那個時代有沒有 發明 什麼時候 大正 昭和 明治 民國 日治 清朝 維多利亞 1920 1890 coc 克蘇魯 劇本檢查 電話 手槍 指紋 台灣 日本 美國 英國 anachronism period accuracy それもうあった 고증 시대',
 };

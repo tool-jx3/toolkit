@@ -5,6 +5,7 @@
 import { makeCanvas } from '@/core/image';
 import {
   BOLD,
+  evenBold,
   type GlyphSource,
   glyphLines,
   MITER,
@@ -35,7 +36,7 @@ export interface Letters {
 export interface Pen {
   /** 筆畫中間挖一條細線 */
   hollow: boolean;
-  /** 筆畫最粗幾個字身 */
+  /** 筆畫幾個字身（整個店名一樣粗，用 evenPen 算） */
   bold: number;
 }
 
@@ -364,6 +365,10 @@ export const sourceOf = (l: Pick<Letter, 'ch' | 'face' | 'adv' | 'mid'>): GlyphS
 /** 這幾行字用這個字型削得出乾淨的中心線嗎（太粗的字型不行） */
 export const canWrite = (rows: readonly string[], l: Letters): boolean =>
   !layRows(rows, l).letters.some((q) => tooHeavy(glyphLines(sourceOf(q))));
+
+/** 整個店名用同一種粗細：筆畫密的字放不下時，全部一起變細 */
+export const evenPen = (rows: readonly string[], l: Letters, bold: number): number =>
+  evenBold(layRows(rows, l).letters.map(sourceOf), bold);
 
 /** 一個用平頭粗線寫的字，座標和這塊字相同；筆畫的粗細不跟著字的寬窄變形 */
 export interface Written {
