@@ -1739,6 +1739,13 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: '852wa／koukaniFX', url: 'https://github.com/852wa/koukaniFX' },
   },
   {
+    id: 'skill-fx',
+    name: '立體技能特效',
+    group: 'G2',
+    status: 'live',
+    inspiration: { name: 'TsubuNova', url: 'https://github.com/HarukiExplorer/tsubunova' },
+  },
+  {
     id: 'mascot-maker',
     name: '契約吉祥物',
     group: 'G3',

@@ -108,6 +108,7 @@
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
+[HarukiExplorer](https://github.com/HarukiExplorer) 與
 [Kritzkingvoid](https://github.com/Kritzkingvoid) 與
 [SyxP](https://github.com/SyxP) 與
 [RoRoCrate](https://github.com/RoRoCrate) 與
@@ -151,7 +152,7 @@
 [mxgmn](https://github.com/mxgmn) 與
 [RodZill4](https://github.com/RodZill4) 與
 [inkle](https://github.com/inkle) 與
-[cayden970207](https://github.com/cayden970207) 等人製作的網頁小工具與開源專案為靈感來源的 299 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[cayden970207](https://github.com/cayden970207) 等人製作的網頁小工具與開源專案為靈感來源的 300 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -391,6 +392,7 @@
 | [動畫風特效](https://tool-jx3.github.io/toolkit/tools/anime-fx/) | 平塗、沒有漸層的動畫風特效，背景透明，十類 86 種：角色頭上的情緒符號（怒筋、冷汗、燈泡、呼呼大睡等 18 種）、閃亮、衝擊（打中、漫畫爆炸框、集中線等）、狀態（能力升降、恢復、防護罩、中毒、落雷等 11 種）、適合恐怖劇本的怪異（眼睛、觸手、裂縫、手印等 8 種）、中間會蓋滿畫面的轉場、普普色塊、軟煙、液體，還有 12 種動作配愛心、星星、骰子等 43 種圖案或自己打的字（可以選字型）。最多五個顏色、描邊、貼紙白邊、平塗影子、光暈、抽格，會循環的也可以只播一次；93 個跑團情境點一下就套上，拖曳對準立繪，匯出 WebP、APNG、GIF 或影片剪輯用的連番 PNG |
 | [數字動畫](https://tool-jx3.github.io/toolkit/tools/number-fx/) | 一個數字變成另一個數字的 37 種方式：滾動、斬斷、碎成粒子、翻牌、里程表、拉霸、七段顯示器、日曆、電梯、進度條、指針、碼表、骰子、愛心、蠟燭、正字等；可以變一次、一格一格倒數或自己列一串，看得懂千分位、百分比與時間，旁邊寫標題、差多少與結果；20 個跑團情境點一下就套上，匯出透明的 WebP、APNG、GIF |
 | [作畫特效](https://tool-jx3.github.io/toolkit/tools/sakuga-fx/) | 像手繪動畫（作畫）的透明特效，每一格都用計算畫出來：爆炸、火焰、水花、閃電、閃光、斬擊、煙、集氣、火柱、光束、龍捲風、地裂、煙火、結冰、帶電、飛濺、奔跑煙塵、集中線、閃亮、魔法陣 20 種，每種 3～5 套固定的演法，或自己組合從哪裡出來 × 怎麼動 × 怎麼結束；抽 8 個候選慢慢挑，最多疊 6 層、12 段現成的演出；6 種場面轉換與 6 種手繪火焰轉場會告訴你第幾格全部蓋住；16 組配色、只用兩色、衝擊格，匯出 WebP、APNG、GIF、連番 PNG 與精靈圖 |
+| [立體技能特效](https://tool-jx3.github.io/toolkit/tools/skill-fx/) | 立體的技能特效，從哪個角度看都可以：6 份精選、10 招技能、88 種組合、256 個零件，直接用或一個一個疊起來（最多 24 層）。23 種動作（漩渦、爆開、閃電、光束、刀光、光紋、衝擊波、黑洞、火球、煙霧與火焰、冰柱、岩石、碎塊…）、94 種光紋，也能貼自己的圖或自己寫算式；一層接一層、沿路線飛、被風吹、碰到地板彈起來。聲音照每一層的動作自動配好，3 種風格、8 種配法。招式可以試放：按住蓄力、拖曳瞄準、放開發射，看命中、被擋下、打在地上。匯出 WebP、APNG、GIF、連番 PNG、精靈圖、透明 WebM、MP4 與聲音檔 |
 | [契約吉祥物](https://tool-jx3.github.io/toolkit/tools/mascot-maker/) | 說要和你簽契約的吉祥物：四種身體、八種耳朵、尾巴、翅膀、花紋、飾品、帽子與毛色自由搭配，九種表情與表情表一次打包，台詞自動加上語尾，複製成帶差分的 CCFOLIA 棋子 |
 | [魔杖與變身道具](https://tool-jx3.github.io/toolkit/tools/magic-wand/) | 魔法少女的變身道具：魔杖、粉餅盒、胸針、手鏡、懷錶五種，換外框、象徵、翅膀、皇冠、蝴蝶結與配色，平常與發動兩種樣子；透明圖可以當棋子，也能做成寫著口令與用法的設定卡，或同一套配色做五種 |
 | [魔法少女服裝](https://tool-jx3.github.io/toolkit/tools/magic-outfit/) | 魔法少女的服裝設定圖：五種領子、五種袖子、四種上身、五種下身、鞋襪、手套、背飾與頭飾，正面背面並排，附色票、款式與備註；一鍵隨機、隊伍五色的配色圖，附給繪師的文字 |
@@ -732,6 +734,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `anime-fx` | [動畫風特效](https://tool-jx3.github.io/toolkit/tools/anime-fx/) | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集](https://nopia31.booth.pm/items/8912675)、[techmeparty／動く表情エフェクト](https://booth.pm/ja/items/9478760)、[AG Studio／動く感情・漫符](https://booth.pm/ja/items/9039967)、[IrisuWave／PaperPop](https://booth.pm/ja/items/8955696)（只參考動作與畫風） |
 | `number-fx` | [數字動畫](https://tool-jx3.github.io/toolkit/tools/number-fx/) | [barvian/number-flow](https://github.com/barvian/number-flow)、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)、[pqina/flip](https://github.com/pqina/flip)、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock) |
 | `sakuga-fx` | [作畫特效](https://tool-jx3.github.io/toolkit/tools/sakuga-fx/) | [852wa／koukaniFX](https://github.com/852wa/koukaniFX) |
+| `skill-fx` | [立體技能特效](https://tool-jx3.github.io/toolkit/tools/skill-fx/) | [HarukiExplorer/tsubunova](https://github.com/HarukiExplorer/tsubunova) |
 | `mascot-maker` | [契約吉祥物](https://tool-jx3.github.io/toolkit/tools/mascot-maker/) | （本站原創） |
 | `magic-wand` | [魔杖與變身道具](https://tool-jx3.github.io/toolkit/tools/magic-wand/) | （本站原創） |
 | `magic-outfit` | [魔法少女服裝](https://tool-jx3.github.io/toolkit/tools/magic-outfit/) | （本站原創） |

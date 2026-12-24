@@ -229,6 +229,7 @@ const CASES: Case[] = [
   { id: 'full-figure', label: '名字', canvas: 'figure-canvas' },
   { id: 'hero-mini', label: '名字' },
   { id: 'cloth-folds', tab: '匯出', label: '檔名' },
+  { id: 'skill-fx', tab: '匯出', label: '檔名用的標題' },
   /* 影片動作捕捉（抓動作、匯出在 motion-capture.spec.ts） */
   { id: 'motion-capture', tab: '匯出', label: '檔名' },
   {

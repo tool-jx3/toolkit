@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { downloadBlob, safeFileName } from '@/core/files';
-import { type Cel, FPS, totalFrames } from '@/core/sakugafx';
-import { Button, Field, Notice, NumberInput, Section, Segmented, useToast } from '@/ui';
+import { type Cel, celsKey, FPS, totalFrames } from '@/core/sakugafx';
+import { Field, Notice, Segmented } from '@/ui';
 import { type PictureClip, PictureMotionExport } from '@/ui/PictureMotion';
+import { SpriteSheetExport } from '@/ui/SpriteSheet';
 import type { Playback } from '@/ui/usePlayback';
-import { sheetPlan, spriteSheet } from './draw';
 import { coverOf, flickers } from './model';
 
 export function CoverNote({ cels }: { cels: readonly Cel[] }) {
@@ -18,46 +17,13 @@ export function CoverNote({ cels }: { cels: readonly Cel[] }) {
     </Notice>
   );
 }
-function Sprite({ cels, clip, name }: { cels: readonly Cel[]; clip: PictureClip; name: string }) {
-  const toast = useToast();
-  const [width, setWidth] = useState(256);
-  const [busy, setBusy] = useState(false);
-  const plan = sheetPlan(totalFrames(cels), clip.width, clip.height, width);
-  return (
-    <Section title="精靈圖" persistKey="sakuga-fx:sprite" defaultOpen={false}>
-      <Field
-        label="每一格的寬度"
-        hint={`${plan.columns} × ${plan.rows} 格，一共 ${plan.width} × ${plan.height} px。`}
-        error={plan.tooBig ? '排起來太大了，請改小。' : undefined}
-      >
-        <NumberInput value={width} onChange={setWidth} min={32} max={1920} unit="px" />
-      </Field>
-      <Button
-        loading={busy}
-        disabled={busy || plan.tooBig}
-        wrap
-        onClick={async () => {
-          setBusy(true);
-          try {
-            const base = safeFileName(name);
-            downloadBlob(await spriteSheet(cels, clip, width, base), `${base}-精靈圖.zip`);
-            toast({ title: '已下載精靈圖', tone: 'success' });
-          } catch (e) {
-            toast({
-              title: '精靈圖做不出來',
-              description: e instanceof Error ? e.message : undefined,
-              tone: 'danger',
-            });
-          } finally {
-            setBusy(false);
-          }
-        }}
-      >
-        下載精靈圖（PNG 與 JSON）
-      </Button>
-    </Section>
-  );
-}
+/** 每一格和前一格是不是同一張圖 */
+const repeats = (cels: readonly Cel[]) => ({
+  repeated: Array.from(
+    { length: totalFrames(cels) },
+    (_, f) => f > 0 && celsKey(cels, f) === celsKey(cels, f - 1),
+  ),
+});
 export function OutputTab({
   cels,
   clip,
@@ -112,7 +78,14 @@ export function OutputTab({
         fpsOptions={[12, FPS, 30]}
         plays={clip.loop ? 0 : 1}
       />
-      <Sprite cels={cels} clip={clip} name={name} />
+      <SpriteSheetExport
+        clip={clip}
+        name={name}
+        fps={FPS}
+        frames={totalFrames(cels)}
+        extra={() => repeats(cels)}
+        persistKey="sakuga-fx:sprite"
+      />
     </div>
   );
 }
