@@ -1649,6 +1649,16 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
+    id: 'verdict-cutin',
+    name: '劇本判定 cut-in',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: 'W_Without_W／劇本專用的判定 cut-in',
+      url: 'https://x.com/W_Without_W/status/2135757419913547794',
+    },
+  },
+  {
     id: 'anime-fx',
     name: '動畫風特效',
     group: 'G2',
@@ -2088,6 +2098,26 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: {
       name: 'loktar00/sprite-stack-animation',
       url: 'https://github.com/loktar00/sprite-stack-animation',
+    },
+  },
+  {
+    id: 'picker-maker',
+    name: '捏角色網頁',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'Meiker',
+      url: 'https://meiker.io/',
+    },
+  },
+  {
+    id: 'talk-sprite',
+    name: '說話立繪',
+    group: 'G4',
+    status: 'live',
+    inspiration: {
+      name: 'veadotube mini',
+      url: 'https://olmewe.itch.io/veadotube-mini',
     },
   },
 ];

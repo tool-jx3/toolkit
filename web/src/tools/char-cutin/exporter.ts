@@ -9,15 +9,7 @@
  *   （findAlphaWebmPlan 的不透明版）。位元率 1280 × 720 800 萬、1920 × 1080 1,200 萬；每 30 格一個關鍵影格。
  * - 全員 ZIP、CCFOLIA 房間 ZIP（每人一個切入）。
  */
-import {
-  buildRoomZip,
-  checkRoomZip,
-  createAppendRoomData,
-  createEffect,
-  EXPORT_TARGETS,
-  newRoomEntityId,
-  packRoomImage,
-} from '@/ccfolia';
+import { EXPORT_TARGETS } from '@/ccfolia';
 import { createEncoder, type EncoderSpec } from '@/core/encode';
 import { zipFiles } from '@/core/files';
 import { ensureFont } from '@/core/fonts';
@@ -405,36 +397,3 @@ export interface ZipItem {
 /** 全員 ZIP（只打包，不再壓縮） */
 export const zipOf = (items: readonly ZipItem[]): Uint8Array<ArrayBuffer> =>
   zipFiles(items, { level: 0 });
-
-export interface RoomCut {
-  /** 切入的名稱（觸發用） */
-  name: string;
-  blob: Blob;
-}
-
-/**
- * CCFOLIA 房間 ZIP：只追加切入（entities.effects，每人一筆；room 是 {}，讀入不會改到房間的其他設定）。
- * 順序值以秒為基準（之後讀入的排在後面）。寫完用 checkRoomZip 自我檢查。
- */
-export async function buildCutinRoom(
-  cuts: readonly RoomCut[],
-  now = Date.now(),
-): Promise<Uint8Array<ArrayBuffer>> {
-  const images = [];
-  const effects: Record<string, ReturnType<typeof createEffect>> = {};
-  const base = Math.floor(now / 1000);
-  for (let i = 0; i < cuts.length; i++) {
-    const img = await packRoomImage(cuts[i].blob);
-    images.push(img);
-    effects[newRoomEntityId()] = createEffect({
-      name: cuts[i].name,
-      order: base + i,
-      imageUrl: img.name,
-      playTime: now,
-    });
-  }
-  const built = buildRoomZip(createAppendRoomData({ effects }), images);
-  const check = await checkRoomZip(built.bytes);
-  if (!check.ok) throw new Error(S.exp.roomCheckFailed);
-  return built.bytes;
-}

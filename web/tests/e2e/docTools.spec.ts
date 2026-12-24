@@ -140,6 +140,7 @@ const CASES: Case[] = [
   { id: 'slash-logo', label: '標題', canvas: 'slash-canvas' },
   { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
   { id: 'finisher', tab: '招式', label: '招式名' },
+  { id: 'verdict-cutin', tab: '文字', label: '劇本名' },
   { id: 'mascot-maker', tab: '表情與台詞', label: '名字', canvas: 'mascot-canvas' },
   { id: 'magic-wand', tab: '設定卡', label: '道具的名字', canvas: 'wand-canvas' },
   { id: 'magic-outfit', tab: '說明', label: '稱號', canvas: 'outfit-canvas' },
@@ -215,6 +216,20 @@ const CASES: Case[] = [
   { id: 'hand-prop', canvas: 'hand-prop-canvas' },
   { id: 'log-theater', tab: '畫面', label: '標題', canvas: 'log-theater-canvas', view: '封面圖' },
   { id: 'voxel-walker', tab: '角色', label: '名字' },
+  {
+    id: 'talk-sprite',
+    tab: '畫面',
+    label: '角色的名字',
+    canvas: 'talk-canvas',
+    view: '圖',
+  },
+  {
+    id: 'picker-maker',
+    tab: '網頁',
+    label: '標題',
+    canvas: 'picker-maker-canvas',
+    view: '一開始的樣子',
+  },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */

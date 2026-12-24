@@ -424,7 +424,10 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | pose-doll、共用層（`core/three` 的 `createOrbitView` 加 `draw`） | 新工具「人物姿勢參考」（使用者 2026-12-23 只貼了一則姿勢資料庫的 X 貼文，解讀成想要同類工具）；G3，立體人偶、兩百多個姿勢、拖關節、四種圖、提示詞；原作未授權，只參考功能 | ✅ |
 | 共用層：我的圖、我的作品、我的顏色、圖上的字型 | 使用者 2026-12-24「整體再做一輪檢查，看看有沒有什麼能各個工具共用的」「現在所有工具的文字都可以選字體嗎」：`core/mine`（放過、做好的圖與顏色、最近用過的字型全站共用）、`core/storage/works`（同一個工具存好幾份）、`core/vector/faces`（圖卡與道具工具的字型都能換）、匯出結果直接複製與分享、12 個道具工具補上後製；27 個工具各自的圖片清理、14 個工具重複的存檔失敗提醒收成共用的 | ✅ |
 | typing-pet、共用層（core/chibi、ui/ChibiFields 從 chibi-sticker 搬出來） | 新工具「打字桌寵」（使用者 2026-12-23 貼了一則 Typing Pet 衍生角色包的貼文）；G3，拼人、小動物或自己的立繪，加桌面與最多 20 個按鍵反應，存成 Typing Pet 圖包、網頁版、OBS 版；Q 版貼圖畫出來的圖和搬之前相同 | ✅ |
+| verdict-cutin、共用層（ccfolia/cutins、ui/useZipJob 從 collage-set、char-cutin 搬出來） | 新工具「劇本判定 cut-in」（使用者 2026-12-24 只貼了一則判定 cut-in 配布的貼文，解讀成想要能替自己的劇本做的工具）；G2，先報劇本名再亮出結果，19 種形狀、18 個範本、五套判定，整套存成 1 MB 以下的透明動圖或只加切入的房間 ZIP；原作只參考形式；沒有在真的 CCFOLIA 房間裡讀入過 | ✅ |
 | bgm-maker、hand-writing、stained-glass、graffiti-wall、glyph-anime、chara-theater、hand-prop、log-theater、mini-room、voxel-walker、共用層（core/strokes、core/audio 的循環點、core/vector/heroineSamples、本站字型「複寫手寫體」）、外連 sprite-pilot | 第二次搜尋找到的 12 項（使用者 2026-12-23「根據我給你的項目再搜尋有沒有類似的項目適合加入」，看過清單後說「都做」）：配樂產生器、手寫動畫、彩繪玻璃、塗鴉牆、會動的字元畫、角色檔案劇場、立繪加手與道具、日誌對話劇、微縮房間、會轉身的像素小人十個新工具，辰宇落雁體做成本站字型，SpritePilot 放進其他網站 | ✅ |
 | 外連 picrew、charat、meiker、doll-divine、hero-forge、inkarnate、aomaterial、vtuber-nook、vt-resources | 首頁「其他網站」加 9 個（使用者 2026-12-24 貼了兩則介紹捏角色與 VTuber 素材網站的 X 貼文，沒有附說明；解讀成要加外連）；只連到原站，不收素材 | ✅ |
+| picker-maker | 新工具「捏角色網頁」（使用者 2026-12-24 貼了兩則介紹捏角色網站的 X 貼文，從那些網站想到的）；G3，放分層的 PSD 或一組 PNG，變成大家可以挑零件、換顏色、存圖的單一網頁；只參考 Meiker 的做法，範例的零件用本站的 Q 版零件 | ✅ |
+| talk-sprite | 新工具「說話立繪」（使用者 2026-12-24 看了四個提議後說「都做」）；G4，放閉嘴、張嘴的圖就會跟著聲音張嘴、眨眼、動；放進 OBS（讀混音器的音量）、動圖、有聲音的影片；只參考 veadotube mini 這類軟體的想法 | ✅ |
 | slash-logo、共用層（core/fonts/outline、core/path/rings、PictureToolShell 的 `stage.background`） | 新工具「斜切標題 Logo」（使用者 2026-12-23 只貼了超ロゴメーカー！的貼文，解讀成想要同類工具）；G7，標題的字換成向量外框再斜切上色，14 種樣子、10 種切法、單字調整、副標、登場動畫，存透明 PNG 與 SVG；原作未授權，只參考做法 | ✅ |
 | video-anim | 貼上推特（X）貼文連結就能存裡面的 GIF 與影片（使用者 2026-12-24 貼了 GifNom 的介紹貼文，並說「做不到的話也不要加到外連」）；併進影片轉動圖，不另開工具，規格 1.13；用假的服務測過，也用真的服務試過 | ✅ |

@@ -134,7 +134,9 @@
 [立ち絵着せ替え＆手素材メーカー](https://ohav-assist-maker.pages.dev/) 與
 [一幕。](https://sazano123.com/blog/89071.html) 與
 [johnpolacek](https://github.com/johnpolacek) 與
-[loktar00](https://github.com/loktar00) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[loktar00](https://github.com/loktar00) 與
+[Meiker](https://meiker.io/) 與
+[veadotube mini](https://olmewe.itch.io/veadotube-mini) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -378,6 +380,7 @@
 | `anime-title` | 動畫標題卡 | （本站原創） | —（新收錄，沒有舊版） |
 | `slash-logo` | 斜切標題 Logo | [rnarr_／超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)（非官方的粉絲工具，未標示授權；只參考「斜切上色的片名 Logo、點字改字」的做法，字形、配色與程式都沒有沿用） | —（新收錄，沒有舊版） |
 | `finisher` | 必殺技演出 | （本站原創） | —（新收錄，沒有舊版） |
+| `verdict-cutin` | 劇本判定 cut-in | [W_Without_W／劇本專用的判定 cut-in](https://x.com/W_Without_W/status/2135757419913547794)（為特定劇本做的免費配布素材，沒有開放授權；沒有下載也沒有收錄它的檔案，只參考「先報劇本名、再亮結果」的演出形式） | —（新收錄，沒有舊版） |
 | `anime-fx` | 動畫風特效 | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)、[同作者［キラキラ］](https://nopia31.booth.pm/items/9211636)、[techmeparty／動く表情エフェクト](https://booth.pm/ja/items/9478760)、[AG Studio／動く感情・漫符](https://booth.pm/ja/items/9039967)、[IrisuWave／PaperPop](https://booth.pm/ja/items/8955696)（素材不可重新散布；只參考有哪些題材、動作與畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `number-fx` | 數字動畫 | [barvian/number-flow](https://github.com/barvian/number-flow)（MIT）、[inorganik/countUp.js](https://github.com/inorganik/countUp.js)（MIT）、[pqina/flip](https://github.com/pqina/flip)（MIT）、[objectivehtml/FlipClock](https://github.com/objectivehtml/FlipClock)（MIT） | —（新收錄，沒有舊版） |
 | `sakuga-fx` | 作畫特效 | [852wa／koukaniFX](https://github.com/852wa/koukaniFX)（Apache-2.0） | —（新收錄，沒有舊版） |
@@ -430,6 +433,8 @@
 | `log-theater` | 日誌對話劇 | [一幕。](https://sazano123.com/blog/89071.html)、[rururu222/ccfolia-novel](https://github.com/rururu222/ccfolia-novel)、[nagamine-rgb/adv-maker](https://github.com/nagamine-rgb/adv-maker)（都沒有標示授權，只參考「日誌變成視覺小說式的回放」與「一行一個指令的台本」這兩個想法；程式、畫面、範例台本都自己寫） | —（新收錄，沒有舊版） |
 | `mini-room` | 微縮房間 | [johnpolacek/three-isometric-cutaway](https://github.com/johnpolacek/three-isometric-cutaway)（MIT；參考「面向鏡頭的兩面牆收掉、轉動時自動換邊」「牆和地板露出切面、下面墊一塊底座」的做法與酒館、墓穴、鍊金室三間示範的擺設；改成整面牆升降，家具、花紋、燈光與範本都自己寫） | —（新收錄，沒有舊版） |
 | `voxel-walker` | 會轉身的像素小人 | [loktar00/sprite-stack-animation](https://github.com/loktar00/sprite-stack-animation)（MIT；參考「把每個部位切成一片一片疊起來轉」「腳踩在地上、照走過的距離決定步伐、兩節骨頭算膝蓋」的做法；改成一顆一顆方塊投影並比較前後，角色的零件、動作、範本都自己寫） | —（新收錄，沒有舊版） |
+| `picker-maker` | 捏角色網頁 | [Meiker](https://meiker.io/)（只參考「分圖層的 PSD 變成換裝遊戲」這個想法，沒有讀它的程式，也沒有使用任何製作器裡的圖與文字；介面、規則與範例的零件都是本站自己做的） | —（新收錄，沒有舊版） |
+| `talk-sprite` | 說話立繪 | [veadotube mini](https://olmewe.itch.io/veadotube-mini)（只參考「用幾張圖就能跟著聲音說話」這個想法，沒有讀它的程式，也沒有使用它的圖與文字；規則、動作、嘴巴的樣子都是本站自己做的） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -789,21 +794,6 @@
 頁面寫明「Everything listed here is released under CC0 1.0」（2026-12-23 看；同一頁的 Game Kits 是另外的授權）。
 合輯不收檔案，2026-12-23 起首頁的「其他網站」直接連過去。
 
-## 捏角色、地圖與 VTuber 素材的網站（連到原站）
-
-2026-12-24 起首頁的「其他網站」直接連過去，合輯不收這些網站的圖、素材與程式。各站的條款都是當天看的，用之前以原站為準；
-網站清單來自 [@NebulysMoonveil 的](https://x.com/NebulysMoonveil/status/2135584643051139420)[兩則貼文](https://x.com/NebulysMoonveil/status/2135254214016221410)。
-
-- `picrew`：[Picrew](https://picrew.me/en)。圖能怎麼用由每個製作器的作者選（[個人、非商用、商用、能不能加工](https://support.picrew.me/en/create_imagemaker/scope_of_use)）；下載與分享到社群都可以。
-- `charat`：[CHARAT](https://charat.me/zh-tw/)。可以加工、當 VTuber 素材、放進遊戲或小說；不可以賣圖檔、接案、做 NFT（[常見問題](https://charat.me/zh-tw/faq/)）。
-- `meiker`：[meiker.io](https://meiker.io/)。每個製作器的作者各自訂；條款頁擋自動讀取，沒有讀到。
-- `doll-divine`：[Doll Divine](https://www.dolldivine.com/)。可以用與分享，要附遊戲的連結；和別人合作的作品要問原作者（[FAQ](https://www.dolldivine.com/faq)）。
-- `hero-forge`：[Hero Forge](https://www.heroforge.com/)。設計免費，STL 檔與實體模型付費；原站擋自動讀取，這一條是從搜尋結果看的。
-- `inkarnate`：[Inkarnate](https://inkarnate.com/)。免費版 3 張地圖、匯出 2K、只能個人使用；商用要最高的方案（[價目](https://inkarnate.com/pricing)）。
-- `aomaterial`：[AOmaterial](https://aomaterial.com/)（青地図）。個人與商用都可以，不用標示；禁止再散布、賣做成的模板、AI 學習（[使用說明](https://aomaterial.com/tos/)）。
-- `vtuber-nook`：[VTuber Nook](https://vtuber-nook.com/)。素材的目錄，連到各作者的頁面，條件各自不同。
-- `vt-resources`：[VTResources](https://vtresources.carrd.co/)（Faf）。資源的整理清單，條件看各作者。
-
 ## text-fx：文字演出產生器（無塵室開發）
 
 `text-fx` 不是收錄的工具，程式是本 repo 自己寫的（MIT，見根目錄 [LICENSE](LICENSE)；原本是獨立的單頁程式，已移植到新框架 `web/`，
@@ -836,12 +826,18 @@
 
 `typing-pet`（打字桌寵，2026-12-23，使用者貼了一則 Typing Pet 衍生角色包的貼文）：做出來的圖給 [Typing Pet](https://github.com/swoonqx/TypingPet)（swoonqx，免費的桌面小程式，沒有標示授權）用。圖的大小、張數、觸發的按鍵照它的說明文件與更新紀錄；沒有下載、拆開它的程式，也沒有用它的圖。貼文裡的衍生角色包沒有下載，本站也不內建任何既有作品的角色。人物沿用 Q 版貼圖的零件，小動物、桌子、鍵盤、手、特效、反應範本都是本站自己畫的。OBS 版接收按鍵的方式照 [input-overlay](https://github.com/univrsal/input-overlay)（univrsal，GPL-2.0）公開的 WebSocket 訊息格式，由本站自己寫，沒有用它的程式。
 
+`verdict-cutin`（劇本判定 cut-in，2026-12-24，使用者貼了 [W_Without_W 免費配布的判定 cut-in](https://x.com/i/status/2135757419913547794)）：只參考「先在一角的光裡報出劇本名，再整個亮起來、把結果大字打在前面」的演出與構圖。貼文沒有給改作的授權，所以圖、劇本名、文字、星球的花紋都沒有收進本站，也沒有照著描；19 種形狀、花紋、特效、範本與範例文字都是本站自己寫的。
+
 從 X 上找到的一批（2026-12-23，使用者看過清單後說「都做」）：`quote-wall`、`panel-reveal`、`house-listing`、`number-crest`、`sort-reveal`、`pc-roster`、`magic-school`、`holo-card`、`spell-book` 的靈感來源都沒有寫授權條款，只看貼文與網頁上看得到的功能，沒有讀它們的程式；程式、畫法、介面文字、範例（人名、學院、題目、地名、咒文）都是本站自己寫的，沒有收進任何原作的圖。同一批併進現有工具的五項也一樣：`variant-manager` 的同位置裁切參考 [みそシル／ぴたっとクロップ](https://misosiru714.github.io/pitatto-crop/) 的功能；`id-ticket` 的架空條碼、`char-cutin` 的雷裂與撕破、`magic-gem` 的抽選與頭像、`stream-pack` 的魔法少女樣子只參考貼文裡看得到的想法（貼文的網址在各工具的規格）。
 
 第二次搜尋找到的一批（2026-12-23，使用者看過清單後說「都做」）：
 - 有授權、讀過程式再改寫的：`bgm-maker`（SimpleBGMMaker、infinite-bgm，MIT）、`hand-writing`（tegaki，MIT）、`stained-glass`（lightwell，MIT）、`mini-room`（three-isometric-cutaway，MIT）、`voxel-walker`（sprite-stack-animation，MIT）。授權全文在各工具的 `UPSTREAM_LICENSE`，網站上在 `assets/build/THIRD_PARTY_NOTICES.md`。
 - `hand-writing` 的筆順資料取自 [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data)（Make Me a Hanzi，字形出自文鼎科技的字型，Arphic Public License）：只取每一筆的中線並縮小精度，檔案是 `web/src/core/strokes/hanzi.bin`，授權全文在旁邊的 `ARPHICPL.txt`，產生的程式是 `web/scripts/stroke-order/build.mjs`。
 - 沒有標示授權、只參考功能的：`graffiti-wall`、`glyph-anime`、`chara-theater`、`log-theater`；`hand-prop` 的原作是商品，也只參考用法。程式、畫法、文字、範例角色與台本都是本站自己做的，沒有收進任何原作的圖。
+
+`picker-maker`（捏角色網頁，2026-12-24，使用者貼了兩則介紹捏角色網站的貼文後想到的）：只參考 [Meiker](https://meiker.io/) 的製作器「上傳分圖層的 PSD」這個做法，沒有讀它的程式，也沒有使用 Meiker、Picrew 或其他網站上任何人的圖與文字。範例的零件是本站 Q 版貼圖的零件（`web/src/core/chibi`，自己畫的向量圖）。
+
+`talk-sprite`（說話立繪，2026-12-24，同一次想到的第二個）：只參考 [veadotube mini](https://olmewe.itch.io/veadotube-mini) 這類軟體「用幾張圖跟著聲音說話」的做法，沒有讀它的程式，也沒有使用它的圖與文字。接 OBS 的部分照 [obs-websocket](https://github.com/obsproject/obs-websocket)（GPL-2.0）公開的通訊協定文件自己寫，沒有使用它的程式。內建人物是本站 Q 版貼圖的零件。
 
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 

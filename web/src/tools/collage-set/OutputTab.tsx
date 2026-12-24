@@ -1,20 +1,19 @@
 /** 匯出分頁：整張（圖或動畫）、分開的元素、每位角色、六種判定、CCFOLIA 房間 ZIP */
-import { useRef, useState } from 'react';
+import { useState } from 'react';
+import { type CutinFormat, cutinZip } from '@/ccfolia/cutins';
 import { loadArt } from '@/core/artlib/sources';
 import { loadAssetBitmaps } from '@/core/assets';
-import { downloadBlob, safeFileName } from '@/core/files';
-import { Button, Field, Notice, ProgressBar, Section, Segmented, Toggle, useToast } from '@/ui';
+import { Button, Field, Section, Segmented, Toggle } from '@/ui';
 import { useWebpSupport } from '@/ui/ExportPanel';
 import { type PictureClip, PictureMotionExport } from '@/ui/PictureMotion';
 import type { Playback } from '@/ui/usePlayback';
+import { useZipJob, type ZipResult } from '@/ui/useZipJob';
 import type { ViewId } from './draw/board';
 import { artIds, BOARDS, imageIds, type SetDoc } from './model';
 import {
   type Bitmaps,
-  type CutinFormat,
   castZip,
   cutinFiles,
-  cutinZip,
   type Progress,
   piecesZip,
   type RoomBoard,
@@ -25,49 +24,16 @@ import { BOARD_LABEL, S, VIEW_LABEL } from './strings';
 import { tool } from './themes';
 import { ViewPick } from './ViewPick';
 
-type Job = (
-  d: SetDoc,
-  bitmaps: Bitmaps,
-  p: Progress,
-) => Promise<{ bytes: Uint8Array; name: string; note?: string }>;
+type Job = (d: SetDoc, bitmaps: Bitmaps, p: Progress) => Promise<ZipResult>;
 
-/** 做一件要一陣子的事：進度、取消、下載 */
-function useJob() {
-  const toast = useToast();
-  const [state, setState] = useState<{ id: string; ratio: number; label: string } | null>(null);
-  const ctl = useRef<AbortController | null>(null);
-  const run = async (id: string, job: Job) => {
-    if (ctl.current) return;
-    const c = new AbortController();
-    ctl.current = c;
-    setState({ id, ratio: 0, label: '準備圖片' });
-    try {
-      const d = tool.now();
-      const ids = imageIds(d).filter((x): x is string => !!x);
-      const [bitmaps] = await Promise.all([
-        loadAssetBitmaps(assets, ids),
-        ...artIds(d, BOARDS).map(loadArt),
-      ]);
-      const r = await job(d, bitmaps, {
-        signal: c.signal,
-        onProgress: (ratio, label) => setState({ id, ratio, label }),
-      });
-      const name = `${safeFileName(r.name)}.zip`;
-      downloadBlob(new Blob([r.bytes as BlobPart], { type: 'application/zip' }), name);
-      toast({ title: `已下載 ${name}`, description: r.note, tone: r.note ? 'warning' : 'success' });
-    } catch (e) {
-      if (!(e instanceof DOMException && e.name === 'AbortError'))
-        toast({
-          title: '匯出失敗',
-          description: e instanceof Error ? e.message : undefined,
-          tone: 'danger',
-        });
-    } finally {
-      ctl.current = null;
-      setState(null);
-    }
-  };
-  return { state, run, cancel: () => ctl.current?.abort() };
+/** 打包前先把用到的圖都讀好 */
+async function prepare(d: SetDoc): Promise<Bitmaps> {
+  const ids = imageIds(d).filter((x): x is string => !!x);
+  const [bitmaps] = await Promise.all([
+    loadAssetBitmaps(assets, ids),
+    ...artIds(d, BOARDS).map(loadArt),
+  ]);
+  return bitmaps;
 }
 
 export function OutputTab({
@@ -93,8 +59,14 @@ export function OutputTab({
   const [roomBoard, setRoomBoard] = useState<RoomBoard | null>(null);
   /* 沒挑過就跟著正在看的那一張 */
   const shape = roomBoard ?? (board === 'wide' ? 'wide' : 'scene');
-  const { state, run, cancel } = useJob();
-  const busy = state !== null;
+  const zip = useZipJob();
+  const { busy } = zip;
+  const run = (id: string, job: Job) =>
+    zip.run(id, async (p) => {
+      p.onProgress(0, '準備圖片');
+      const d = tool.now();
+      return job(d, await prepare(d), p);
+    });
   const kind: CutinFormat = format === 'webp' && !webp ? 'apng' : format;
   const part = board === 'cutin' ? verdict : board === 'stand' || board === 'mini' ? who : '';
   const name = [title, BOARD_LABEL[board], part, view === 'all' ? '' : VIEW_LABEL[view]]
@@ -102,21 +74,7 @@ export function OutputTab({
     .join('-');
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      {state ? (
-        <Notice
-          tone="progress"
-          action={
-            <Button size="sm" onClick={cancel}>
-              取消
-            </Button>
-          }
-        >
-          <span className="flex min-w-0 flex-col gap-1.5">
-            <span>{state.label}</span>
-            <ProgressBar value={state.ratio} label="匯出進度" />
-          </span>
-        </Notice>
-      ) : null}
+      {zip.notice}
       <Section title="CCFOLIA 房間" persistKey="collage:room" description={S.roomNote}>
         <Field label="房間的形狀">
           <Segmented<RoomBoard>
@@ -138,7 +96,7 @@ export function OutputTab({
           variant="primary"
           wrap
           disabled={busy}
-          loading={state?.id === 'room'}
+          loading={zip.id === 'room'}
           data-testid="collage-room"
           onClick={() =>
             void run('room', async (d, b, p) => ({
@@ -154,7 +112,7 @@ export function OutputTab({
         <Button
           wrap
           disabled={busy}
-          loading={state?.id === 'pieces'}
+          loading={zip.id === 'pieces'}
           data-testid="collage-pieces"
           onClick={() =>
             void run('pieces', async (d, b, p) => ({
@@ -174,7 +132,7 @@ export function OutputTab({
               key={b}
               wrap
               disabled={busy}
-              loading={state?.id === b}
+              loading={zip.id === b}
               data-testid={`collage-${b}s`}
               onClick={() =>
                 void run(b, async (d, m, p) => ({
@@ -201,7 +159,7 @@ export function OutputTab({
         <Button
           wrap
           disabled={busy}
-          loading={state?.id === 'cutins'}
+          loading={zip.id === 'cutins'}
           data-testid="collage-cutins"
           onClick={() =>
             void run('cutins', async (d, b, p) => {
