@@ -1,5 +1,5 @@
 /**
- * 人物姿勢參考（F01～F16）。規格：docs/refactor/specs/pose-doll.md 第 6 節。
+ * 人物姿勢參考（F01～F20）。規格：docs/refactor/specs/pose-doll.md 第 6 節。
  * 畫面用軟體繪圖，所以比對的是文件的內容、圓點的位置與匯出檔的幾個像素，好不好看另外目視。
  */
 import { expect, type Page, test } from '@playwright/test';
@@ -363,6 +363,211 @@ test('F15、F16 存下自己的姿勢；重新整理還在', async ({ page }) =>
       .or(page.getByText('隊長敬禮'))
       .first(),
   ).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+/** 一個面向鏡頭站著的人（33 個點）；`up` 的時候他的左手（畫面右邊）舉高 */
+function standingPerson(cx: number, up: boolean) {
+  const at: Record<number, [number, number]> = {
+    0: [0, -1.55],
+    11: [0.17, -1.35],
+    12: [-0.17, -1.35],
+  };
+  for (let i = 1; i < 11; i++) at[i] = [0.03 * (i % 2 ? 1 : -1), -1.58];
+  at[7] = [0.08, -1.58];
+  at[8] = [-0.08, -1.58];
+  at[13] = up ? [0.24, -1.6] : [0.24, -1.08];
+  at[15] = up ? [0.27, -1.85] : [0.27, -0.83];
+  at[14] = [-0.24, -1.08];
+  at[16] = [-0.27, -0.83];
+  for (const [a, b] of [
+    [15, 17],
+    [15, 19],
+    [15, 21],
+    [16, 18],
+    [16, 20],
+    [16, 22],
+  ])
+    at[b] = [at[a][0], at[a][1] + (a === 15 && up ? -0.09 : 0.09)];
+  for (const [side, x] of [
+    [0, 0.09],
+    [1, -0.09],
+  ]) {
+    at[23 + side] = [x, -0.9];
+    at[25 + side] = [x, -0.48];
+    at[27 + side] = [x, -0.07];
+    at[29 + side] = [x, -0.02];
+    at[31 + side] = [x * 1.2, 0];
+  }
+  const z = (i: number) => (i === 0 ? -0.1 : i > 30 ? -0.12 : 0);
+  const world = Array.from({ length: 33 }, (_, i) => ({
+    x: at[i][0],
+    y: at[i][1] + 0.9,
+    z: z(i),
+    v: 1,
+  }));
+  const image = world.map((p) => ({ ...p, x: cx + p.x * 0.4, y: 0.9 + (p.y - 0.9) * 0.4 }));
+  return { image, world, hands: { L: null, R: null } };
+}
+/** 在瀏覽器裡畫一張正方形的「照片」 */
+async function usePhoto(page: Page, people: unknown[]) {
+  await page.evaluate((v) => {
+    (window as { __posePeople?: unknown }).__posePeople = v;
+  }, people);
+  await main(page).getByRole('button', { name: '從照片做姿勢' }).click();
+  const dialog = page.getByRole('dialog', { name: '從照片做姿勢' });
+  const url = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 400;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#88aacc';
+    g.fillRect(0, 0, 400, 400);
+    return c.toDataURL('image/png');
+  });
+  await dialog
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles({
+      name: 'a.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(url.split(',')[1], 'base64'),
+    });
+  return dialog;
+}
+
+test('F18、F19 從照片做姿勢，照片疊在人偶上', async ({ page }) => {
+  const errors = await open(page);
+  const before = (await doc(page)).figures[0];
+  const dialog = await usePhoto(page, [standingPerson(0.5, true)]);
+  await expect(dialog.getByTestId('photo-plan')).toBeVisible();
+  await dialog.getByRole('button', { name: '用這個姿勢' }).click();
+  await expect(dialog).toBeHidden();
+  let d = await doc(page);
+  expect(d.figures).toHaveLength(1);
+  expect(d.figures[0].id).toBe(before.id);
+  /* 舉高的是他的左手（面對面時在畫面右邊）；圓點疊在照片裡的手上 */
+  const layer = page.getByTestId('pose-canvas').locator('xpath=..').getByTestId('photo-layer');
+  await expect(layer).toBeVisible();
+  const box = (await layer.boundingBox())!;
+  const [l, r, head] = [
+    await dot(page, 'handL'),
+    await dot(page, 'handR'),
+    await dot(page, 'head'),
+  ];
+  expect(l.y).toBeLessThan(head.y);
+  expect(r.y).toBeGreaterThan(head.y);
+  expect(Math.abs((l.x - box.x) / box.width - (0.5 + 0.27 * 0.4))).toBeLessThan(0.04);
+  expect(Math.abs((r.y - box.y) / box.height - (0.9 - 0.83 * 0.4))).toBeLessThan(0.04);
+  /* 轉開鏡頭就藏起來，按一下回到照片的角度 */
+  await canvas(page).focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  await expect(layer).toBeHidden();
+  await page.getByRole('button', { name: '回到照片的角度' }).first().click();
+  await expect(layer).toBeVisible();
+  await main(page).getByRole('button', { name: '拿掉照片' }).click();
+  await expect(layer).toBeHidden();
+  await page.keyboard.press('ControlOrMeta+z');
+  d = await doc(page);
+  expect(d.figures[0].joints).toEqual(before.joints);
+  expect(errors).toEqual([]);
+});
+
+test('F18 照片裡兩個人：選一個或全部放進來；只疊照片不改姿勢', async ({ page }) => {
+  const errors = await open(page);
+  const people = [standingPerson(0.3, false), standingPerson(0.7, true)];
+  let dialog = await usePhoto(page, people);
+  await dialog.getByRole('button', { name: '只疊照片，不改姿勢' }).click();
+  expect((await doc(page)).figures[0].pose).toBe('contrapposto');
+  await expect(main(page).getByRole('button', { name: '拿掉照片' })).toBeVisible();
+  dialog = await usePhoto(page, people);
+  await pick(page, '用哪一個人', '全部');
+  await dialog.getByRole('button', { name: '用這個姿勢' }).click();
+  const d = await doc(page);
+  expect(d.figures).toHaveLength(2);
+  const gap = Math.hypot(d.figures[1].x - d.figures[0].x, d.figures[1].z - d.figures[0].z);
+  /* 照片裡相隔 1 公尺；標準的人偶和照片裡的人差不多高 */
+  expect(gap).toBeGreaterThan(80);
+  expect(gap).toBeLessThan(130);
+  expect(errors).toEqual([]);
+});
+
+test('F18 用鏡頭拍：倒數完拍一張', async ({ page }) => {
+  /* 用畫布當鏡頭 */
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const c = document.createElement('canvas');
+      c.width = 640;
+      c.height = 480;
+      const g = c.getContext('2d')!;
+      setInterval(() => {
+        g.fillStyle = `hsl(${(Date.now() / 20) % 360} 50% 50%)`;
+        g.fillRect(0, 0, 640, 480);
+      }, 60);
+      return c.captureStream(15);
+    };
+  });
+  const errors = await open(page);
+  await page.evaluate(
+    (v) => {
+      (window as { __posePeople?: unknown }).__posePeople = v;
+    },
+    [standingPerson(0.5, false)],
+  );
+  await main(page).getByRole('button', { name: '從照片做姿勢' }).click();
+  const dialog = page.getByRole('dialog', { name: '從照片做姿勢' });
+  await dialog.getByRole('button', { name: '用鏡頭拍' }).click();
+  await dialog.getByText('3 秒').click();
+  await dialog.getByRole('button', { name: '拍一張' }).click();
+  await expect(dialog.getByTestId('photo-plan')).toBeVisible({ timeout: 15_000 });
+  await expect(dialog.getByAltText('放進來的照片')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('F20 女性與男性的體型；存下自己的體型，重新整理還在', async ({ page }) => {
+  const errors = await open(page);
+  await tab(page, '人物');
+  await main(page).getByRole('button', { name: '女性', exact: true }).click();
+  const body = (await doc(page)).figures[0].body;
+  await page.getByRole('button', { name: '我的體型' }).first().click();
+  await page.getByRole('button', { name: '存下現在的體型' }).click();
+  await nextStep(page);
+  await main(page).getByRole('button', { name: '男性', exact: true }).click();
+  expect((await doc(page)).figures[0].body).not.toEqual(body);
+  await page.waitForTimeout(800);
+  await page.reload();
+  await page.waitForFunction(() => (window.__pose as Hook | undefined)?.stage());
+  await tab(page, '人物');
+  await page.getByRole('button', { name: '用這個體型' }).click();
+  expect((await doc(page)).figures[0].body).toEqual(body);
+  expect(errors).toEqual([]);
+});
+
+test('F12 常用的五個角度；左右相反的也存一份', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => (window.__pose as Hook).edit((d) => Object.assign(d, { long: 256 })));
+  await tab(page, '匯出');
+  await page.getByRole('button', { name: '選常用的五個角度' }).click();
+  await main(page).getByRole('switch', { name: '左右相反的也存一份' }).click();
+  await main(page).getByRole('button', { name: '匯出 PNG', exact: true }).click();
+  const all = main(page).getByRole('button', { name: /ZIP/ });
+  await expect(all).toBeVisible({ timeout: 40_000 });
+  const zip = unzipSync(new Uint8Array(await bytesOf(await download(page, () => all.click()))));
+  const names = Object.keys(zip);
+  expect(names).toHaveLength(10);
+  expect(names.filter((n) => n.includes('左右相反'))).toHaveLength(5);
+  /* 正面：左右相反的那張就是把原來的翻過來 */
+  await page.getByRole('button', { name: '只要現在的角度' }).click();
+  await pick(page, '格式', '骨架 JSON');
+  await main(page).getByRole('button', { name: '匯出 骨架 JSON', exact: true }).click();
+  await expect(all).toBeVisible({ timeout: 40_000 });
+  const two = unzipSync(new Uint8Array(await bytesOf(await download(page, () => all.click()))));
+  const points = Object.entries(two)
+    .sort(([a], [b]) => a.length - b.length)
+    .map(([, v]) => JSON.parse(Buffer.from(v).toString()).people[0].pose_keypoints_2d as number[]);
+  expect(points).toHaveLength(2);
+  /* 右手腕（4）換成左手腕（7） */
+  expect(points[1][7 * 3]).toBeCloseTo(192 - points[0][4 * 3], 0);
+  expect(points[1][7 * 3 + 1]).toBeCloseTo(points[0][4 * 3 + 1], 0);
   expect(errors).toEqual([]);
 });
 

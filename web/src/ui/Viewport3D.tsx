@@ -43,6 +43,8 @@ export interface Viewport3DProps {
   busy?: ReactNode;
   /** 遮罩延後多久才淡入（ms，預設 0＝立刻顯示） */
   busyDelay?: number;
+  /** 蓋在畫布上、和畫布一樣大的一層（例如對照用的照片）；滑鼠穿過去，照樣能轉鏡頭 */
+  layer?: ReactNode;
   /** 疊在畫面下方的內容（例如錯誤訊息） */
   overlay?: ReactNode;
   /** 畫面上方的工具列 */
@@ -71,6 +73,7 @@ export function Viewport3D({
   background = null,
   busy,
   busyDelay = 0,
+  layer,
   overlay,
   toolbar,
   footer,
@@ -182,6 +185,9 @@ export function Viewport3D({
             {...canvasProps}
             className="block size-full cursor-grab touch-none outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset active:cursor-grabbing"
           />
+          {layer ? (
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">{layer}</div>
+          ) : null}
           {busy ? (
             <div
               role="status"
