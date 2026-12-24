@@ -454,12 +454,7 @@ export class DollStage {
         for (const v of old) this.drop([v], v);
         d.meshes = d.meshes.filter((v) => v.userData.hand !== s);
         for (const p of handPieces(f.hands[s], s, f.body.hand / 100)) {
-          const mesh = this.tagged(
-            this.shaped(p.geometry),
-            idOf(p.part, s === 'L'),
-            group,
-            'body',
-          );
+          const mesh = this.tagged(this.shaped(p.geometry), idOf(p.part, s === 'L'), group, 'body');
           mesh.name = p.tone;
           mesh.userData.hand = s;
           d.joints.get(p.joint)!.add(mesh);

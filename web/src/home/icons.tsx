@@ -688,6 +688,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'stream-goods': BellRing,
   'full-figure': UserRoundPen,
   'hero-mini': ChessKnight,
+  'cloth-folds': Waves,
   'mini-room': House,
   'voxel-walker': PersonStanding,
 };

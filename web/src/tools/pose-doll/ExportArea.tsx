@@ -326,7 +326,11 @@ function Prompts() {
         fixed
         description="到「角色提示詞」挑髮型、衣服、配件，這個姿勢會一起寫進提示詞。"
       >
-        <Button icon={<ExternalLink />} onClick={() => send(CHARA_PROMPT_ID)} data-testid="pose-to-chara">
+        <Button
+          icon={<ExternalLink />}
+          onClick={() => send(CHARA_PROMPT_ID)}
+          data-testid="pose-to-chara"
+        >
           {d.figures.length > 1 ? '把選到的人送過去' : '把姿勢送過去'}
         </Button>
       </Section>

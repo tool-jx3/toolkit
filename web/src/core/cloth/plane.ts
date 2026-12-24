@@ -269,6 +269,7 @@ export function cutFlat(sides: readonly Side[], step: number, tone?: ToneAt): Fl
       cell.push([i, j]);
     }
   if (tone) {
+    const moved: number[] = [];
     const move = (i: number, dirs: readonly P2[]) => {
       const p: P2 = [uv[i * 2]!, uv[i * 2 + 1]!];
       const mine = tone(p[0], p[1]);
@@ -283,13 +284,18 @@ export function cutFlat(sides: readonly Side[], step: number, tone?: ToneAt): Fl
         best = d;
         to = [p[0] + dx * t, p[1] + dy * t];
       }
+      if (best === Infinity) return;
+      /* 分界剛好在兩排中間時兩排都想過來：先到的佔住，不可以疊在一起 */
+      for (const j of moved)
+        if (Math.hypot(uv[j * 2]! - to[0], uv[j * 2 + 1]! - to[1]) < step * 0.3) return;
+      moved.push(i);
       uv[i * 2] = to[0];
       uv[i * 2 + 1] = to[1];
     };
     const corners = new Set(Object.values(named).flatMap((ids) => [ids[0]!, ids.at(-1)!]));
     const toward = (i: number, j: number): P2 => [
-      (uv[j * 2]! - uv[i * 2]!) * 0.499,
-      (uv[j * 2 + 1]! - uv[i * 2 + 1]!) * 0.499,
+      (uv[j * 2]! - uv[i * 2]!) * 0.51,
+      (uv[j * 2 + 1]! - uv[i * 2 + 1]!) * 0.51,
     ];
     /* 邊上的點只沿著邊走，縫起來才對得上 */
     const slide = Array.from({ length: rim }, (_, i) => [
@@ -299,7 +305,7 @@ export function cutFlat(sides: readonly Side[], step: number, tone?: ToneAt): Fl
     for (let i = 0; i < rim; i++) if (!corners.has(i)) move(i, slide[i]!);
     const around = Array.from({ length: 16 }, (_, k): P2 => {
       const a = (k * Math.PI) / 8;
-      return [Math.cos(a) * step * 0.499, Math.sin(a) * step * 0.499];
+      return [Math.cos(a) * step * 0.51, Math.sin(a) * step * 0.51];
     });
     for (let i = rim; i < uv.length / 2; i++) move(i, around);
   }

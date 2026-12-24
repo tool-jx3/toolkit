@@ -86,6 +86,7 @@ const { undo, redo, canUndo, canRedo } = useUndoRedo(useSettings);
 | `createDocFields(tool)`（`@/ui/docFields`） | 回傳 `Text`、`Slide`、`Num`、`Switch`、`Color`、`Pick`（下拉）、`Seg`（分段）與 `on('key')` | 綁好 `get`／`set` 的欄位：拖曳、打字中即時套用，放開或離開才記一步。第一層的欄位寫 `<F.Text label="標題" {...F.on('title')} />`，巢狀的自己給 `get`、`set`。 |
 | `createChibiFields(tool, { line, testId })`（`@/ui/ChibiFields`，2026-12-23） | 回傳 `Roll`、`Samples`、`Part`、配色、表情、手勢等欄位；另外有 `ThumbButton`（縮圖按鈕）、`ToggleButtons`（可以複選的文字按鈕）、`THUMB_GRID`、`nameOptions(list, names)` | Q 版人物（`@/core/chibi`）的設定欄位，文件要符合 `Character`（`look`、`colors`）。用法看檔案開頭；Q 版貼圖、打字桌寵共用。 |
 | `HandoffInbox`（`@/ui/HandoffInbox`，2026-12-24） | `tool`、`ask`（直接打開時先問的說明）、`onReceive(text)` → 通知的文字或 null | 收別的工具用 `@/core/handoff` 送來的文字：網址帶編號時顯示「正在接收」並直接套用；新分頁被擋住、之後才打開時先問。人物姿勢參考、角色提示詞用。 |
+| `ImageChoice`（`@/ui/ImageChoice`，2026-12-24，從 hero-mini 搬出來） | `label`、`value`、`options`（`{ value, label, image? }`）、`onChange` | 有小圖的單選格子，選項多、要看圖才知道差別的時候用（衣服、零件）。`image` 不寫就畫一個「沒有」的記號。立體冒險者棋子、布料皺褶參考用。 |
 | `EntryThumb`（`@/ui/PoseThumbs`，2026-12-24） | `stage`（`DollStage \| null`）、`entry`（姿勢庫的一筆） | 姿勢的縮圖，放進 `TemplateGallery` 的 `thumbnail`；看得到才畫。 |
 | `PickList`、`pickedIndex(items, id)`（`@/ui/PickList`） | `items`、`selectedId`、`onSelect`、`onItems(fn)`、`create`、`name`、`meta?`、`min?`、`max`、`addLabel`、`removeLabel?`、`empty?` | 可以排序、加、刪、選一個來改的清單；選到的那一個在清單下面改。鎖、檔案、圖案、月份、事件都用它。 |
 | `EmblemPicker`、`EmblemGlyph`（`@/ui/EmblemPicker`） | `value`、`onChange`、`none?`（可以不放）、`compact?` | 從 54 種共用紋樣挑一個；紋樣在 `@/core/vector/emblems`。 |

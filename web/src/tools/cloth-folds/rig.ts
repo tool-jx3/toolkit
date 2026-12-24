@@ -176,11 +176,7 @@ export class Fitting {
 }
 
 /** 家具 → 凸的塊（換成人偶自己的座標） */
-export function blocksOf(
-  things: readonly Thing[],
-  f: Figure | null,
-  body?: Placement,
-): Block[] {
+export function blocksOf(things: readonly Thing[], f: Figure | null, body?: Placement): Block[] {
   const inverse = f ? standing(f).inverse : new Matrix4();
   return things.flatMap((t) => {
     const m = new Matrix4()

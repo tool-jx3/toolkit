@@ -322,7 +322,8 @@ export class ClothStage extends DollStage {
     for (const { mesh } of this.rods) {
       const g = mesh.geometry;
       g.computeBoundingSphere();
-      const b = g.boundingBox ?? (g.computeBoundingBox(), g.boundingBox!);
+      if (!g.boundingBox) g.computeBoundingBox();
+      const b = g.boundingBox!;
       for (const p of [b.min, b.max]) {
         /* 圓的東西只看中軸的兩端，不然會多留很多空白 */
         const v = new Vector3(0, p.y, 0).applyQuaternion(mesh.quaternion).add(mesh.position);

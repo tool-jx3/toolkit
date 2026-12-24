@@ -33,7 +33,7 @@ export interface Part {
   cloth: Cloth;
   fabric: Fabric;
   /** 第幾層（0＝最裡面）；可以每一點不同 */
-  layer: number | ((i: number) => number);
+  layer?: number | ((i: number) => number);
   pins?: readonly Pin[];
   /** 布的厚度（公分） */
   thick?: number;
@@ -180,7 +180,7 @@ export class Solver {
         const m = Math.max(0.35, c.area[i]! / cell) * p.fabric.weight;
         this.mass[from + i] = m;
         this.w[from + i] = 1 / m;
-        const layer = typeof p.layer === 'number' ? p.layer : p.layer(i);
+        const layer = typeof p.layer !== 'function' ? (p.layer ?? 0) : p.layer(i);
         this.layer[from + i] = layer;
         this.pad[from + i] = (p.thick ?? 0.35) + layer * 0.45;
         this.fat[from + i] = this.gap * (p.gap ?? 1);
@@ -616,7 +616,11 @@ export class Solver {
                 continue;
               if (w[i] === 0 && w[j] === 0) continue;
               /* 理順的時候看得比較遠，但同一層的還是只管旁邊的 */
-              if (far2 > 0 && dx * dx + dy * dy + dz * dz > far2 && Math.abs(layer[i]! - layer[j]!) < 0.6)
+              if (
+                far2 > 0 &&
+                dx * dx + dy * dy + dz * dz > far2 &&
+                Math.abs(layer[i]! - layer[j]!) < 0.6
+              )
                 continue;
               let linked = false;
               for (let e = nearStart[i]!; e < nearStart[i + 1]!; e++)
@@ -669,9 +673,7 @@ export class Solver {
       let pz = 0;
       const diff = layer[i]! - layer[j]!;
       const alike =
-        normal[a]! * normal[b]! +
-        normal[a + 1]! * normal[b + 1]! +
-        normal[a + 2]! * normal[b + 2]!;
+        normal[a]! * normal[b]! + normal[a + 1]! * normal[b + 1]! + normal[a + 2]! * normal[b + 2]!;
       if (Math.abs(diff) > 0.25 && (alike > 0.1 || deep > 1)) {
         /* 一個在前片、一個在後片（身側、袖子的邊）：分不出誰在外面，先不管 */
         if (alike <= 0.1) continue;
@@ -773,7 +775,11 @@ export class Solver {
             (cz * gz * (r[a + 5]! - r[a + 1]!)) / rh
           ) / s.gap;
         const len = Math.sqrt(gx * gx + gz * gz + ga * ga) || 1e-6;
-        const depth = thick - (((rho - 1) * rho) / len) * size;
+        /* 剛好在中軸上時沒有方向，算出來會是無限深：最深就是半徑 */
+        const depth = Math.min(
+          thick - (((rho - 1) * rho) / len) * size,
+          thick + Math.min(rw, rh) * size,
+        );
         if (depth <= 0) continue;
         const ax = gx / len;
         const ay = (s.axis === 1 ? ga : gz) / len;

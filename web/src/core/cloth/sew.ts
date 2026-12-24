@@ -285,7 +285,7 @@ export class Sewing {
       bendLength: new Float32Array(bendLength),
       folds: new Uint32Array(folds),
       foldLength: new Float32Array(foldLength),
-      longs: new Uint32Array(longs.flatMap(([a, b]) => [a, b])),
+      longs: new Uint32Array(longs.flatMap((v) => v.slice(0, 2))),
       longLength: new Float32Array(longs.map((v) => v[2])),
       area,
       rim: new Uint32Array(rim),
