@@ -207,7 +207,7 @@ export function binder(rig: Rig): Binder {
     L: { u: axis('armL', 'foreL'), f: axis('foreL', 'handL') },
     R: { u: axis('armR', 'foreR'), f: axis('foreR', 'handR') },
   };
-  const arm = (side: Side, x: number, py: number, z: number): Weights => {
+  const arm = (side: Side, x: number, py: number, z: number, sleeve = true): Weights => {
     const s = side;
     const t = dot(arms[s].u, x, py, z, place[`fore${s}`].p);
     const h = dot(arms[s].f, x, py, z, place[`hand${s}`].p);
@@ -215,7 +215,7 @@ export function binder(rig: Rig): Binder {
     /* 寬袖口離手腕很遠：不跟著手掌轉 */
     const w = place[`hand${s}`].p;
     const off = Math.sqrt(Math.max(0, (x - w.x) ** 2 + (py - w.y) ** 2 + (z - w.z) ** 2 - h * h));
-    const hd = smooth(-2.4, 1.6, h) * (1 - smooth(4.2, 7, off));
+    const hd = smooth(-2.4, 1.6, h) * (sleeve ? 1 - smooth(4.2, 7, off) : 1);
     return best([
       [B[`arm${s}`], 1 - fore],
       [B[`fore${s}`], fore * (1 - hd)],
@@ -303,7 +303,9 @@ export function binder(rig: Rig): Binder {
       const chain = rest[hit] ?? [];
       const base = fingerBase(side, hit);
       const list: Weights = [];
-      let left = 1;
+      /* 離手指遠的是手掌的邊，不跟著彎（不然大拇指根會拉出一塊尖角） */
+      const far = smooth(0.15, 1.1, near);
+      let left = 1 - far;
       for (let i = 2; i >= 0; i--) {
         const b = chain[i];
         if (!b) continue;
@@ -312,8 +314,9 @@ export function binder(rig: Rig): Binder {
         list.push([base + i, left * k]);
         left *= 1 - k;
       }
-      list.push([B[`hand${side}`], left]);
-      const wrist = arm(side, x, py, z);
+      list.push([B[`hand${side}`], left + far]);
+      /* 張開的大拇指離手腕也很遠，不可以當成袖口 */
+      const wrist = arm(side, x, py, z, false);
       const on = wrist.find(([b]) => b === B[`hand${side}`])?.[1] ?? 0;
       return best([
         ...list.map(([b, w]) => [b, w * on] as [number, number]),

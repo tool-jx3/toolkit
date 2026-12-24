@@ -324,7 +324,15 @@ export function makeBody(r: Rig, f: Figure, coarse = false): BodyMesh {
         { cell: coarse ? 0.42 : 0.3, crumb: 0.01 },
       ).mesh,
     );
-    hands[s] = keep(g, (x, y, z) => -cut(x, y, z) - 0.35);
+    const h = keep(g, (x, y, z) => -cut(x, y, z) - 0.35);
+    /* 手腕的邊往裡收，埋進前臂，接縫才不會有一圈凸起 */
+    for (let i = 0; i < h.position.length; i += 3) {
+      const [x = 0, y = 0, z = 0] = h.position.subarray(i, i + 3);
+      const k = 1 - Math.min(1, Math.max(0, (cut(x, y, z) + 0.35) / 2.4));
+      for (let j = 0; j < 3; j++)
+        h.position[i + j] = (h.position[i + j] ?? 0) - (h.normal[i + j] ?? 0) * k * 0.34 * size;
+    }
+    hands[s] = h;
     const ff = fromSolid(
       meshSolids(
         [

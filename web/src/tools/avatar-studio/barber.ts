@@ -288,7 +288,7 @@ export function createBarber(studio: Studio, now: () => Avatar) {
         const seen = new Set<string>();
         for (const { id, k } of hit) {
           if (seen.has(id)) continue;
-          const grow = 1 + (flip ? -1 : 1) * 0.05 * pace * Math.max(...k);
+          const grow = Math.exp((flip ? -1 : 1) * 0.05 * pace * Math.max(...k));
           const cut = Math.min(2.5, Math.max(0.1, (a.edits[id]?.cut ?? 1) * grow));
           for (const v of [id, twin ? twinOf(id) : ''])
             if (v) {

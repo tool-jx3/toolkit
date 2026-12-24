@@ -7,6 +7,9 @@ import { type AvatarDoc, tool } from './model';
 import { type HoldTool, hasRing, isHold, patchView, viewNow } from './session';
 import type { Studio } from './studio';
 
+/** 按著不放的筆刷：幾毫秒動一次 */
+const TICK = 60;
+
 const ACCENT = '#2f7de1';
 const SOFT = '#6d7f99';
 
@@ -150,9 +153,14 @@ export function createTouch(
     }
     if (isHold(v.tool)) {
       const j = { kind: 'hold' as const, id: e.pointerId, tool: v.tool, last: at, timer: 0 };
+      let past = performance.now() - TICK;
       const work = () => {
         const now = viewNow();
-        const opt = { pace: now.force / 50, flip: now.flip, twin: now.twin };
+        /* 照經過的時間算：慢的手機少跑幾次，力道還是一樣 */
+        const t = performance.now();
+        const late = Math.min(5, (t - past) / TICK);
+        past = t;
+        const opt = { pace: (now.force / 50) * late, flip: now.flip, twin: now.twin };
         tool.edit((x) => {
           barber.hold(x.now, j.tool, j.last, sheet(), now.brush, opt);
         });
@@ -163,7 +171,7 @@ export function createTouch(
       if (!barber.hold(probe, j.tool, at, sheet(), v.brush, opt)) return false;
       job = j;
       work();
-      j.timer = window.setInterval(work, 60);
+      j.timer = window.setInterval(work, TICK);
       return true;
     }
     if (v.tool === 'dye' || v.tool === 'pluck') {

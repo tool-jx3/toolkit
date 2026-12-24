@@ -1,6 +1,7 @@
 /** 立體捏角色（avatar-studio）：角色資料、臉、頭髮、衣服、會搖的、寫檔。規格 docs/refactor/specs/avatar-studio.md 第 6 節。 */
 import { describe, expect, it } from 'vitest';
 import { poseOf } from '@/core/doll/library';
+import { fingerBones } from '@/core/doll/skeleton';
 import { type Avatar, CLOTH_SLOTS, GEAR_KINDS, plainAvatar } from '@/tools/avatar-studio/avatar';
 import {
   BUILDS,
@@ -19,7 +20,7 @@ import { locksOf } from '@/tools/avatar-studio/look';
 import { initialDoc, normalize, stanceOf } from '@/tools/avatar-studio/model';
 import { MOODS } from '@/tools/avatar-studio/moods';
 import { matricesOf, standFor } from '@/tools/avatar-studio/posing';
-import { BONES, rigOf } from '@/tools/avatar-studio/rig';
+import { BONES, binder, boneOf, FLAT, rigOf } from '@/tools/avatar-studio/rig';
 import { CHAIN, onChain, skirtSprings } from '@/tools/avatar-studio/springs';
 import {
   AHOGES,
@@ -292,6 +293,22 @@ describe('衣服', () => {
 });
 
 describe('姿勢與骨架', () => {
+  it('每一根手指的指尖都跟著自己的最後一節，張開的大拇指也是', () => {
+    const rig = rigOf(plainAvatar().body);
+    const bind = binder(rig);
+    for (const side of ['L', 'R'] as const) {
+      const { p, q } = rig.place[`hand${side}`];
+      for (const [digit, chain] of Object.entries(fingerBones(FLAT, side))) {
+        const tip = (chain[2]?.b.clone() ?? p.clone())
+          .multiplyScalar(rig.body.hand / 100)
+          .applyQuaternion(q)
+          .add(p);
+        const on = bind.hand(side, tip.x, tip.y, tip.z);
+        const own = on.find(([b]) => b === boneOf(`${digit}2${side}`))?.[1] ?? 0;
+        expect(own, `${digit}${side}`).toBeGreaterThan(0.95);
+      }
+    }
+  });
   it('站著時腳在地上，身高和設定差不多', () => {
     for (const b of BUILDS) {
       const st = stanceOf('natural');
