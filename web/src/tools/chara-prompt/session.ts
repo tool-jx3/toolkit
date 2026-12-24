@@ -6,6 +6,7 @@ import type { ExtraGroup } from './figure/extras';
 import { type PartId, TOOL_ID } from './model';
 import type { Theme } from './presets';
 import type { Lang } from './prompt';
+import type { RefKind } from './refs';
 
 interface View {
   tab: string;
@@ -18,6 +19,8 @@ interface View {
   sex: Sex | '';
   /** 點現成的角色時拿哪一部分 */
   part: PartId;
+  /** 參考圖看哪一類；''＝全部 */
+  kind: RefKind | '';
   /** 隨機時從哪一類挑；''＝全部 */
   from: Theme | '';
 }
@@ -30,6 +33,7 @@ export const useView = createPreviewStore<View>(TOOL_ID, {
   theme: '1920 年代',
   sex: '',
   part: 'all',
+  kind: '',
   from: '',
 });
 export const patchView = (v: Partial<View>) => useView.getState().patch(v);
