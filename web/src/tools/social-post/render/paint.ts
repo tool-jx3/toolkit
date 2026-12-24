@@ -2,7 +2,9 @@
  * 照著畫面的描述（ops.ts）畫在 canvas 上（預覽、PNG、HTML 的圖都用這裡）。座標乘上倍率；文字的基線依字型的上下高度
  * 置中在行框裡（同 CSS 的半行距）；照片依位置蓋滿（夾回蓋滿的範圍）。
  */
+
 import { fontFamilyCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { clampPlacement, DEFAULT_PLACEMENT, drawPlaced, makeCanvas } from '@/core/image';
 import { type ImageRef, ZOOM_MAX } from '../model';
 import type { FontSpec, Measure } from '../text';
@@ -15,7 +17,7 @@ export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 export type ImageSource = (img: ImageRef) => CanvasImageSource | null;
 
 export const fontString = (f: FontSpec): string =>
-  `${f.italic ? 'italic ' : ''}${f.weight} ${f.size}px ${fontFamilyCss(f.family)}`;
+  faceFont(`${f.italic ? 'italic ' : ''}${f.weight} ${f.size}px ${fontFamilyCss(f.family)}`);
 
 let measureCtx: Ctx | null = null;
 const mctx = (): Ctx => {

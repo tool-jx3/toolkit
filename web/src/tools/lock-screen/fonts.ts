@@ -1,9 +1,11 @@
 /**
  * 字型載入的計數：網頁字型每載好一批就加 1，卡片的斷行與預覽依它重新排版（字寬改變、換行位置跟著變）。
  */
+
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { ensureFont } from '@/core/fonts';
+import { onFacesChange } from '@/core/fonts/faces';
 
 const useTick = create<{ tick: number }>(() => ({ tick: 0 }));
 const bump = () => useTick.setState((s) => ({ tick: s.tick + 1 }));
@@ -13,6 +15,7 @@ function listen(): void {
   if (listening || typeof document === 'undefined' || !document.fonts) return;
   listening = true;
   document.fonts.addEventListener?.('loadingdone', bump);
+  onFacesChange(bump);
 }
 
 /** 字型載入的計數（放進 useMemo 的依賴，載好後重排） */

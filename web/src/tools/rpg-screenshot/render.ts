@@ -5,6 +5,7 @@
  * 照原作保留的細節（規格第 5 節）：台詞與演出文字一個字一個字畫；名字畫兩次（往右 bo）；顏色換算失敗時
  * （名字底是算出來的 rgb() 色、再加深一次）畫布會沿用上一個顏色——膠囊的厚度與名字的描邊因此是淡白色，看起來和原作相同。
  */
+import { faceFont, hasSwaps } from '@/core/fonts/faces';
 import { makeCanvas, pixelateImage, type RetroSource } from '@/core/image';
 import {
   BASE_WIDTH,
@@ -238,6 +239,10 @@ function drawCast(
   }
 }
 
+/** 換了字型（圖上的字型）時要載入的字；沒換就不用 */
+const drawnWords = (s: RpgState): string | undefined =>
+  hasSwaps() ? `${s.dialogue}${s.speaker}${s.choices}${s.popups}${s.location}▶▼♥…` : undefined;
+
 /* ---------- 一格 ---------- */
 
 export interface SceneInput {
@@ -274,7 +279,8 @@ export function drawScene(ctx: Ctx, input: SceneInput): SceneResult {
   const capturing = input.now === undefined;
   const now = input.now ?? 0;
   const { blinkOn } = input.clocks;
-  const cssFont = (px: number) => `${px}px ${input.font}`;
+  const words = drawnWords(S);
+  const cssFont = (px: number) => faceFont(`${px}px ${input.font}`, words);
 
   const th: WindowTheme = THEMES[S.theme];
   const pages = parsePages(S.dialogue, S.speaker);
@@ -859,7 +865,7 @@ export function overflowPages(
     const fsz = bh - pad * 2;
     textW = bw - pad * 2 - fsz - Math.round(20 * u) - (face === 'right' ? Math.round(8 * u) : 0);
   }
-  ctx.font = `${fs}px ${font}`;
+  ctx.font = faceFont(`${fs}px ${font}`, drawnWords(s));
   const out: number[] = [];
   parsePages(s.dialogue, s.speaker).forEach((pg, i) => {
     const lines = wrapTokens(ctx, tokenize(pg.text, th.accent), textW);

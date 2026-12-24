@@ -10,9 +10,11 @@
  * 逐步公開用的「每個框各自的進度」、圖層（背景／放大框／標記）。
  * 陰影一律只畫在形狀外面（shadowOutside）：圖有透明處時，底下不會透出陰影。
  */
+
 import { makeCanvas, roundRectPath } from '@/core/image';
 import { blurCanvas } from '@/core/scene';
 import { clamp01, hashUnit, seedOf } from '@/core/timeline';
+import { faceFont } from '../fonts/faces';
 import {
   CARD_MARGIN,
   cardRect,
@@ -824,7 +826,7 @@ function drawCredit(g: Ctx, s: FxDoc, layout: Layout) {
   if (!c || !textValue) return;
   const { shot, canvas } = layout;
   g.save();
-  g.font = `${CREDIT_FONT_WEIGHT} ${c.px}px ${UI_FONT_STACK}`;
+  g.font = faceFont(`${CREDIT_FONT_WEIGHT} ${c.px}px ${UI_FONT_STACK}`);
   g.textBaseline = 'alphabetic';
   g.textAlign = c.align;
   if (s.credit.pos === 'badge') {

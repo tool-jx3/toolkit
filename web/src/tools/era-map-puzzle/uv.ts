@@ -4,6 +4,7 @@
  * 訊息用手寫字（芫荽）以螢光綠寫在地圖範圍的中間，稍微斜一點。
  * 匯出的「UV 版」PNG、GM 一括 ZIP 的 UV 圖、玩家 HTML 的 UV 切換、CCFOLIA 房間的「UV 燈」場景、預覽的 UV 燈都用這裡。
  */
+import { faceFont } from '@/core/fonts/faces';
 import { paintUvDarkness } from '@/core/uvLight';
 import { type CardAt, drawCrossMarks } from './crossMarks';
 import { type Doc, MAP_BOX, SHEET_H, SHEET_W, type Side } from './model';
@@ -11,7 +12,7 @@ import type { Ctx } from './render';
 import { wrapText } from './wrap';
 
 /** 手寫字（芫荽；fonts.ts 先載好） */
-export const UV_FONT = (px: number) => `400 ${px}px "Iansui", "Noto Sans TC", sans-serif`;
+export const UV_FONT = (px: number) => faceFont(`400 ${px}px "Iansui", "Noto Sans TC", sans-serif`);
 const GLOW = '#b9ffd8';
 const HALO = '#39f59a';
 const MAX_LINES = 5;

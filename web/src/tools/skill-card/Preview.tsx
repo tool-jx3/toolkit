@@ -1,5 +1,7 @@
 /** 預覽與匯出（規格 F80～F86）：目前這張卡畫在 canvas 上；點卡上的技能直接選取；PNG（這張、全部） */
+
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { onFacesChange } from '@/core/fonts/faces';
 import { type ExportFormatOption, ExportPanel, Notice, Stage } from '@/ui';
 import { CARD_FONT, ensureCardFonts, exportCards, makeEnv } from './exporter';
 import { useImageTick } from './images';
@@ -36,7 +38,11 @@ function useFontTick(text: string): number {
       setTick((n) => n + 1);
     };
     document.fonts.addEventListener?.('loadingdone', bump);
-    return () => document.fonts.removeEventListener?.('loadingdone', bump);
+    const off = onFacesChange(bump);
+    return () => {
+      off();
+      document.fonts.removeEventListener?.('loadingdone', bump);
+    };
   }, []);
   return tick;
 }

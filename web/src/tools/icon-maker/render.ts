@@ -3,7 +3,9 @@
  * 圖層由下往上：外框 → 內側背景 → 圖片 → 名字牌 → HO 牌（後四者都裁在內側區域裡）。
  * 選取框、控點、安全範圍、參考線是 LayoutEditor 的 DOM，不會畫進來。
  */
+
 import { defineFontChoices, ensureFont, fontCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { fillPattern, roundRectPath, roundRectPath2D } from '@/core/image';
 import { type Box, percentToBox } from '@/core/layout';
 import {
@@ -226,7 +228,7 @@ function drawPlate(
 const measureWith =
   (ctx: CanvasRenderingContext2D, font: { family: string; weight: number }): MeasureFn =>
   (text, size) => {
-    ctx.font = fontCss(font, size);
+    ctx.font = faceFont(fontCss(font, size));
     return ctx.measureText(text).width;
   };
 
@@ -240,13 +242,13 @@ function drawName(ctx: CanvasRenderingContext2D, s: IconSettings, b: Box): void 
   ctx.textBaseline = 'middle';
   if (s.orientation === 'vertical') {
     const v = layoutVertical(text, b);
-    ctx.font = fontCss(font, v.size);
+    ctx.font = faceFont(fontCss(font, v.size));
     v.chars.forEach((ch, i) => {
       ctx.fillText(ch, v.x, v.centers[i]);
     });
   } else {
     const h = layoutHorizontal(text, b, measureWith(ctx, font));
-    ctx.font = fontCss(font, h.size);
+    ctx.font = faceFont(fontCss(font, h.size));
     ctx.fillText(text, h.x, h.y);
   }
   ctx.restore();
@@ -269,7 +271,7 @@ function drawHo(ctx: CanvasRenderingContext2D, s: IconSettings, b: Box): void {
   ctx.fillStyle = look.text;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = fontCss(HO_FONT, l.size);
+  ctx.font = faceFont(fontCss(HO_FONT, l.size));
   ctx.translate(l.x, l.y);
   ctx.scale(l.scaleX, 1);
   ctx.fillText(text, 0, 0);

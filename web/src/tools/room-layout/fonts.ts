@@ -1,14 +1,17 @@
 /**
  * 版面用到的字型：標題、規則帶、介面小字。載入好之後 tick 加 1，預覽重畫（部件的快取以 tick 為鍵的一部分）。
  */
+
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { ensureFont } from '@/core/fonts';
+import { useFacesRepaint } from '@/ui/usePictureFaces';
 import { ruleText } from './draw/items';
 import { type FontSpec, RULE_FONTS, titleFont, UI_FONT } from './draw/text';
 import type { Doc } from './model';
 
 export const useFontTick = create<{ tick: number }>(() => ({ tick: 0 }));
+const bump = () => useFontTick.setState((s) => ({ tick: s.tick + 1 }));
 
 const fontLoads = new Map<string, Promise<boolean>>();
 
@@ -69,11 +72,12 @@ export async function ensureDocFonts(d: Doc): Promise<void> {
   }
   if (!jobs.length) return;
   await Promise.all(jobs);
-  useFontTick.setState((s) => ({ tick: s.tick + 1 }));
+  bump();
 }
 
 /** React：版面變了就確保字型（0.3 秒防抖） */
 export function useDocFonts(d: Doc): void {
+  useFacesRepaint(bump);
   useEffect(() => {
     const t = setTimeout(() => {
       void ensureDocFonts(d);

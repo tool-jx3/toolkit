@@ -75,6 +75,7 @@ import { withShortcut } from './shortcuts';
 import { useToast } from './Toast';
 import { Tooltip } from './Tooltip';
 import { Transport } from './Transport';
+import { useFacesVersion } from './usePictureFaces';
 import { type PlaybackClock, usePlayback, usePlaybackFrame } from './usePlayback';
 
 export interface FxPlayerHandle {
@@ -156,7 +157,7 @@ function useCreditFontTick(s: FxDoc, extra: string): number {
       alive = false;
     };
   }, [text]);
-  return tick;
+  return tick + useFacesVersion();
 }
 
 /* ---------- 編輯區的工具列（不影響輸出） ---------- */

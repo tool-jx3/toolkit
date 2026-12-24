@@ -6,6 +6,7 @@
 import { safeFileName } from '../files';
 import { idbDel, idbGet, idbKeys, idbSet, idbStore } from '../storage/idb';
 import { DEFAULT_FONT_FAMILY, findGoogleFont, googleFontCssUrl, nearestWeight } from './catalog';
+import { swappedFace, wantChars } from './faces';
 import { extractTtcFace, readFontNames, ttcFaceOffsets } from './sfnt';
 import { findSiteFont, type SiteFont } from './site';
 
@@ -110,6 +111,20 @@ export interface EnsureFontOptions {
  * 回傳字型是否確實可用（false 表示會用備用字型）：逾時、Google Fonts 的樣式表或字型檔載入失敗（離線、被擋）時為 false。
  */
 export async function ensureFont(
+  family: string,
+  weight = 400,
+  text?: string,
+  options: EnsureFontOptions = {},
+): Promise<boolean> {
+  /* 使用者把這個字型換成別的（「圖上的字型」）：換上的也要載好 */
+  const other = wantChars(family, weight, text);
+  const own = await loadFont(family, weight, text, options);
+  await other;
+  return own;
+}
+
+/** 只載這一個字型，不管有沒有被換掉（換上的字型自己用這個載，不會繞圈） */
+export async function loadFont(
   family: string,
   weight = 400,
   text?: string,
@@ -258,6 +273,7 @@ export interface FontSubsetCssOptions {
  * 嵌進獨立文件（SVG 等）的字型：每種粗細下載只含用到的字的子集（Google Fonts，`fetchGoogleFontSubset`），
  * 寫成 `@font-face`（每批字一條，`font-family` 是 family、附 unicode-range、WOFF2 以 data URL 內嵌）。
  * 沒有字時回傳空字串；下載不到、逾時時回傳 null（文件改用看的人電腦上的字型，由呼叫端說明）。
+ * 使用者把這個字型換掉時（「圖上的字型」）內嵌換上的那一個；不是 Google Fonts 的回傳 null。
  * 劇本時間表引入時新增（家系圖的 SVG 匯出原本自己寫的那一段的共用版；家系圖 2026-12-10 改用）。
  */
 export async function googleFontSubsetCss(
@@ -265,6 +281,17 @@ export async function googleFontSubsetCss(
   charsByWeight: ReadonlyMap<number, Iterable<string>>,
   { timeoutMs = 12000, batch = 200, space = false }: FontSubsetCssOptions = {},
 ): Promise<string | null> {
+  const other = swappedFace(family);
+  if (other) {
+    if (!findGoogleFont(other.family)) return null;
+    const merged = new Map<number, Set<string>>();
+    for (const [weight, set] of charsByWeight) {
+      const w = other.weight(weight);
+      merged.set(w, new Set([...(merged.get(w) ?? []), ...set]));
+    }
+    charsByWeight = merged;
+    family = other.family;
+  }
   const name = family.replace(/["\\]/g, '');
   const work = (async () => {
     const rules: string[] = [];

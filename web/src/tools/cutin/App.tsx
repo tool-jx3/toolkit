@@ -234,6 +234,7 @@ function Tool() {
   return (
     <ToolShell
       toolId={TOOL_ID}
+      pictureFonts
       shortcuts={shortcuts}
       usage={usage}
       headerActions={headerActions}

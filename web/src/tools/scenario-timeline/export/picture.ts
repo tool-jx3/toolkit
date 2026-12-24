@@ -2,7 +2,9 @@
  * 匯出的圖（規格 F70～F73、3.8）：從看得到的資料（visibleDoc）、時間範圍與寬度算出一份「畫面描述」（矩形、線、圓、文字、剪裁），
  * 同一份描述畫成 PNG（canvas）或寫成 SVG，兩種輸出的版面完全相同。排版（列、堆疊、刻度、旗子）和互動的時間軸共用。
  */
+
 import { contrastRatio } from '@/core/color';
+import { faceFont, faceOf } from '@/core/fonts/faces';
 import { type AlibiGap, durationText } from '../model/alibi';
 import { axisTicks, placeMajor } from '../model/axis';
 import {
@@ -1656,6 +1658,7 @@ export function pictureToSvg(pic: Picture, fontCss = ''): string {
   let clipN = 0;
   let gradN = 0;
   let filterN = 0;
+  let face: { family: string; weight: number };
   const defs: string[] = [];
   const draw = (list: Prim[]): string =>
     list
@@ -1672,7 +1675,8 @@ export function pictureToSvg(pic: Picture, fontCss = ''): string {
           case 'path':
             return `<path d="${p.d}" fill="none" stroke="${p.stroke}" stroke-width="${n(p.sw)}" stroke-linecap="round"${p.dash ? ` stroke-dasharray="${p.dash.join(' ')}"` : ''}${p.opacity !== undefined ? ` opacity="${n(p.opacity)}"` : ''}/>`;
           case 'text':
-            return `<text x="${n(p.x)}" y="${n(p.y)}" font-size="${p.size}" font-weight="${p.weight}" fill="${p.fill}"${p.anchor && p.anchor !== 'start' ? ` text-anchor="${p.anchor}"` : ''}${p.family ? ` font-family="${esc(p.family)}"` : ''}>${esc(p.text)}</text>`;
+            face = faceOf(p.family ?? SVG_FAMILY, p.weight);
+            return `<text x="${n(p.x)}" y="${n(p.y)}" font-size="${p.size}" font-weight="${face.weight}" fill="${p.fill}"${p.anchor && p.anchor !== 'start' ? ` text-anchor="${p.anchor}"` : ''}${p.family || face.family !== SVG_FAMILY ? ` font-family="${esc(face.family)}"` : ''}>${esc(p.text)}</text>`;
           case 'clip': {
             const id = `c${++clipN}`;
             defs.push(
@@ -1806,7 +1810,7 @@ export function drawPicture(ctx: Ctx, pic: Picture, family = SVG_FAMILY): void {
           ctx.fill();
           break;
         case 'text':
-          ctx.font = `${p.weight} ${p.size}px ${p.family ?? family}`;
+          ctx.font = faceFont(`${p.weight} ${p.size}px ${p.family ?? family}`);
           ctx.fillStyle = p.fill;
           ctx.textAlign = p.anchor === 'middle' ? 'center' : p.anchor === 'end' ? 'right' : 'left';
           ctx.textBaseline = 'alphabetic';
