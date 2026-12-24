@@ -236,6 +236,12 @@ const CASES: Case[] = [
     canvas: 'picker-maker-canvas',
     view: '一開始的樣子',
   },
+  /* 2026-12-24「再找一批」 */
+  { id: 'gamebook', label: '書名', canvas: 'gamebook-canvas', view: '地圖' },
+  { id: 'pixel-planet', tab: '資料卡', label: '名字', canvas: 'planet-canvas', view: '資料卡' },
+  { id: 'memory-reel', tab: '文字', label: '存檔用的名字' },
+  { id: 'chara-qa', label: '標題', canvas: 'qa-canvas' },
+  { id: 'photofit', tab: '畫像單', label: '對象', canvas: 'fit-canvas', view: '畫像單' },
 ];
 
 /** 存成專案檔 → 重設（reset 檢查真的重設了）→ 開回來；回傳檔名 */

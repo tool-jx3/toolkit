@@ -299,17 +299,21 @@ export function lineupPicture(d: FitDoc): Picture {
   const fw = CW - 40;
   const fh = (fw * FACE_H) / FACE_W;
   const n = d.witnesses.length;
+  const wrapped = d.witnesses.map((_, i) => wrapEstimated(`「${wordsOf(d, i)}」`, 25, CW - 60));
+  const rows = Math.min(9, Math.max(4, ...wrapped.map((l) => l.length)));
+  /** 照片下面留多高：名字＋最長的那一段證詞 */
+  const low = 210 + rows * 37;
   return {
     width: CW * n + pad * (n + 1),
-    height: fh + 540,
+    height: fh + low,
     background: '#5b4a38',
     items: d.witnesses.flatMap((w, i): Shape[] => {
       const x = pad + i * (CW + pad);
       const name = nameOf(d, i);
-      const lines = wrapEstimated(`「${wordsOf(d, i)}」`, 25, CW - 60);
+      const lines = wrapped[i]!;
       return [
-        rect(x + 6, pad + 8, CW, fh + 540 - pad * 2, { fill: '#000000', opacity: 0.25 }),
-        rect(x, pad, CW, fh + 540 - pad * 2, { fill: '#f6f2e7' }),
+        rect(x + 6, pad + 8, CW, fh + low - pad * 2, { fill: '#000000', opacity: 0.25 }),
+        rect(x, pad, CW, fh + low - pad * 2, { fill: '#f6f2e7' }),
         face(seenBy(d, i), d, d.seed * 10 + i, x + 20, pad + 20, fw),
         rect(x + 20, pad + 20, fw, fh, { stroke: INK, width: 1.5, opacity: 0.6 }),
         text(name, x + 26, pad + fh + 58, fitSize(name, 32, CW - 190, 10), {
