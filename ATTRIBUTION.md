@@ -412,6 +412,7 @@
 | `typing-pet` | 打字桌寵 | [Typing Pet](https://github.com/swoonqx/TypingPet)（swoonqx；沒有標示授權，只照公開的說明做它能用的圖，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
+| `cinemagraph` | 局部動態圖 | [shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（未標示授權；只參考「用遮罩決定哪裡會動、其他地方留原圖、每一種動作都是整數圈」的做法，沒有使用文章的圖、影片與文字，程式與四張範例圖都是自己做的） | —（新收錄，沒有舊版） |
 | `chart-maker` | 動態圖表產生器 | [legions-developer/evilcharts](https://github.com/legions-developer/evilcharts)（MIT）、[kuratlielia/uiarc](https://github.com/kuratlielia/uiarc)（MIT） | —（新收錄，沒有舊版） |
 | `pixel-moves` | 像素招式 | [finktheartist/moveset-ui](https://github.com/finktheartist/moveset-ui)（MIT；授權全文在 `UPSTREAM_LICENSE`） | —（新收錄，沒有舊版） |
 | `quote-wall` | 語錄拼貼圖 | [Yukihiro／発言まとめメーカー](https://hatsugen-matome-maker.yukihiro.work/)（未授權；只參考功能，程式與圖自己做） | —（新收錄，沒有舊版） |
@@ -900,6 +901,8 @@
 字形沒有改，只留繁體中文、注音、英數與符號，讓檔案小一點；「辰宇落雁」「Chenyuluoyan」是保留字型名稱，
 只要取了部分的字就不能再用，所以本站叫它「複寫手寫體」（取自作者的「複寫呢喃，為你成篇」）。
 產生的程式在 `web/scripts/site-font/fuxie.py`，授權全文在 `web/src/core/fonts/files/fuxie/`。
+
+`cinemagraph`（局部動態圖，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [shironagasu_ai 的文章](https://x.com/shironagasu_ai/status/2105793357452829056)——用遮罩決定哪裡會動、其他地方留原本的像素、電視的四個角貼上影片、雨分成遠近幾層、每一種動作在一圈裡都跑整數次。文章用 AI 生圖與影片軟體合成，本站的是在瀏覽器裡即時畫的，動作的算法都是自己寫的；沒有使用文章的圖、影片與文字，四張範例圖用程式畫。
 
 ## 本 repo 的授權
 
