@@ -429,4 +429,5 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | 外連 picrew、charat、meiker、doll-divine、hero-forge、inkarnate、aomaterial、vtuber-nook、vt-resources | 首頁「其他網站」加 9 個（使用者 2026-12-24 貼了兩則介紹捏角色與 VTuber 素材網站的 X 貼文，沒有附說明；解讀成要加外連）；只連到原站，不收素材 | ✅ |
 | picker-maker | 新工具「捏角色網頁」（使用者 2026-12-24 貼了兩則介紹捏角色網站的 X 貼文，從那些網站想到的）；G3，放分層的 PSD 或一組 PNG，變成大家可以挑零件、換顏色、存圖的單一網頁；只參考 Meiker 的做法，範例的零件用本站的 Q 版零件 | ✅ |
 | talk-sprite | 新工具「說話立繪」（使用者 2026-12-24 看了四個提議後說「都做」）；G4，放閉嘴、張嘴的圖就會跟著聲音張嘴、眨眼、動；放進 OBS（讀混音器的音量）、動圖、有聲音的影片；只參考 veadotube mini 這類軟體的想法 | ✅ |
+| full-figure、共用層（扁平風的頭從 flat-avatar 搬到 core/flat） | 新工具「全身立繪」（使用者 2026-12-24 看了四個提議後說「都做」）；G3，選體型、姿勢、髮型、衣服、手上的東西組成全身的人；表情差分 ZIP、分層 PSD；只參考 CHARAT 這類網站的想法，零件全部自己畫 | ✅ |
 | slash-logo、共用層（core/fonts/outline、core/path/rings、PictureToolShell 的 `stage.background`） | 新工具「斜切標題 Logo」（使用者 2026-12-23 只貼了超ロゴメーカー！的貼文，解讀成想要同類工具）；G7，標題的字換成向量外框再斜切上色，14 種樣子、10 種切法、單字調整、副標、登場動畫，存透明 PNG 與 SVG；原作未授權，只參考做法 | ✅ |

@@ -1,8 +1,9 @@
 /** 扁平風頭像：每一種零件都畫得出來、讀回來一樣、壞資料不會壞、隨機時留著的不換 */
 import { describe, expect, it } from 'vitest';
+import { silhouette } from '@/core/flat/draw';
+import * as P from '@/core/flat/parts';
 import { type Picture, pictureSvg, type Shape } from '@/core/vector';
 import { avatarPicture, figure, shapePath } from '@/tools/flat-avatar/art';
-import { silhouette } from '@/tools/flat-avatar/draw';
 import {
   type Avatar,
   type AvatarDoc,
@@ -21,7 +22,6 @@ import {
   sampleAvatar,
   WEAR_KEYS,
 } from '@/tools/flat-avatar/model';
-import * as P from '@/tools/flat-avatar/parts';
 import { PALETTES, SAMPLES } from '@/tools/flat-avatar/presets';
 
 const base = initialDoc();

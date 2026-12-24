@@ -2,6 +2,7 @@
 import { BookmarkPlus, Dices, FlipHorizontal2, X } from 'lucide-react';
 import { type ReactNode, useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
+import * as P from '@/core/flat/parts';
 import { mix } from '@/core/vector/kit';
 import { Button, Field, FieldRow, IconButton, Section, ThumbChoice } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
@@ -31,7 +32,6 @@ import {
   sampleAvatar,
   tool,
 } from './model';
-import * as P from './parts';
 import { PALETTES, SAMPLES } from './presets';
 import * as L from './strings';
 import {

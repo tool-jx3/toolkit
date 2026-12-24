@@ -1,6 +1,7 @@
 /** 配色與範例的人（都是本站自己想的） */
+
+import type { Colors, Look } from '@/core/flat/parts';
 import type { Frame, Hand, Sticker } from './model';
-import type { Colors, Look } from './parts';
 
 export interface Palette {
   id: string;

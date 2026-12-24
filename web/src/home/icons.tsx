@@ -240,6 +240,7 @@ import {
   Trophy,
   Tv,
   UserCog,
+  UserRoundPen,
   UserRoundSearch,
   UserRoundX,
   Users,
@@ -677,6 +678,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'log-theater': Theater,
   'picker-maker': SwatchBook,
   'talk-sprite': Speech,
+  'full-figure': UserRoundPen,
   'mini-room': House,
   'voxel-walker': PersonStanding,
 };

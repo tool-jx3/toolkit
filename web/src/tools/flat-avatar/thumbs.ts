@@ -1,8 +1,9 @@
 /** 選單裡的縮圖：現在這個人換上那一個零件的樣子（不畫網點，擺正） */
+
+import type { Look } from '@/core/flat/parts';
 import { drawPicture } from '@/core/vector';
 import { avatarPicture } from './art';
 import { type Avatar, type Frame, HAIR_KEYS, makeFrame, makeHand, SIZE, type Style } from './model';
-import type { Look } from './parts';
 import { type StickerArt, stickerShapes } from './stickers';
 
 export const THUMB = 132;
