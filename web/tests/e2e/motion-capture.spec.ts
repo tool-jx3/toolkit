@@ -6,6 +6,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { unzipSync } from 'fflate';
+// 只要 window.__motionTracker 的型別
+import type {} from '@/tools/motion-capture/capture';
 import { sampleClip } from '@/tools/motion-capture/samples';
 import { filmClip } from '../helpers/motionTake';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
