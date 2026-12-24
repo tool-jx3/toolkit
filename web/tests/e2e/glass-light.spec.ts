@@ -95,7 +95,6 @@ test('範本、換形狀與材質、飲料、放東西、標籤、場景；復�
   await radio(page, '愛心瓶');
   await page.getByRole('group', { name: '玻璃的材質的種類' }).getByText('有顏色').click();
   await radio(page, '鈷藍');
-  await page.getByRole('slider', { name: '折射' }).count();
   d = await doc(page);
   expect(d.props[4]).toMatchObject({ shape: 'heart', name: '愛心瓶' });
   const cobalt = d.props[4]?.glass.color;
@@ -129,7 +128,7 @@ test('範本、換形狀與材質、飲料、放東西、標籤、場景；復�
   expect([d.sun.kind, d.table.kind, d.studio.kind]).toEqual(['moon', 'frost', 'forest']);
   await nextStep(page);
   await page.getByRole('button', { name: '復原' }).first().click();
-  await expect.poll(async () => (await doc(page)).sun.kind).not.toBe('');
+  await expect.poll(async () => (await doc(page)).studio.kind).not.toBe('forest');
   await drawn(page);
   expect(errors).toEqual([]);
 });
@@ -194,7 +193,8 @@ test('匯出：只有杯瓶、連影子的透明 PNG、GIF', async ({ page }) =>
     }),
   );
   await tab(page, '匯出');
-  await pick(page, '尺寸', '0.5×').catch(() => undefined);
+  await page.getByRole('combobox', { name: '尺寸', exact: true }).click();
+  await page.getByRole('option', { name: /^50%/ }).click();
   const pixels = (bytes: Buffer) => {
     const chunks = parseChunks(bytes);
     const h = readIhdr(chunks);

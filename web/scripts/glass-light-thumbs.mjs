@@ -2,7 +2,7 @@
  * 拍玻璃光影的縮圖（src/tools/glass-light/thumbs/*.webp）。改了形狀、材質、飲料、桌面、背景或範本就重拍：
  *   npx vite --port 5199            # 另一個終端機
  *   node scripts/glass-light-thumbs.mjs [sample|shape|glass|drink|extra|table|studio]… [編號]…
- * 沒有顯示卡時全部約 25 分鐘；可以只寫種類或編號，只拍一部分。
+ * 沒有顯示卡時全部約 10 分鐘；可以只寫種類或編號，只拍一部分。
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
