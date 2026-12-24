@@ -1333,6 +1333,12 @@ export const TOOL_DOCS = {
     attribution:
       '[Voyde Procedural／PrismForge](https://x.com/i/status/2135924127206944952)（付費的 Blender 外掛；只看過介紹的貼文與示範影片，參考「玻璃、飲料、光紋做成一套」這個想法，沒有它的程式與檔案；畫法、形狀、材質、範本都是本站自己做的）',
   },
+  'birthstone-roll': {
+    readme:
+      '寶石從畫面外滾進來、停好、浮起來慢慢轉，光穿過每一個切面落在底下的紙上。47 種寶石（日本與美國的誕生石、星光藍寶、蛋白石、賢者之石、魔力結晶…）、26 種切工（含六種骰子）、12 種登場方式（慌慌張張、半夢半醒、先探個頭、從天而降…），翻滾是真的照形狀算出來的，按一下就換一次滾法；37 種畫好的紙或自己的圖、8 種光、可以加名字（橫書、直書）。一次最多 12 顆，在畫面上直接拖。25 個範本，存成動態 WebP／GIF／APNG／MP4、透明的 WebM 與 PNG（可以連影子和光斑一起留著）、頭尾接得起來的循環，或連動作一起的 GLB',
+    attribution:
+      '[Ning Everhart／拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight)（美術與動畫 CC BY-NC 4.0，程式另有非商用許可；只參考「誕生石滾進來、自轉、光落在紙上」這個想法，沒有使用它的模型、動作資料、紙樣與程式；寶石的形狀、物理、畫法、紙和範本都是本站自己做的）',
+  },
   'cute-frame': {
     readme:
       '少女風的透明相框：26 個範本（緞帶、愛心、蕾絲、櫻花、玫瑰、珍珠、羽翼、寶石、地雷系、黑玫瑰、貓咪…），角落 9 種、邊線 17 種、26 種圖案、底紙與 15 組配色自由搭配；9:16、4:5、3:4、1:1、16:9、4:3 或自訂尺寸，裝飾不會被拉長，六種尺寸可以一次打包；也能放照片、立繪直接套好，下面加一行字',
@@ -1805,7 +1811,8 @@ export const TOOL_DOCS = {
   'spin-viewer': {
     readme:
       '把立繪做成可以用手指轉一圈的角色，不用 AI、也不用 3D 模型：放一張去背的全身圖就會鼓成立體，再放側面、背面，那幾個角度就和原圖一樣；三視圖放進來會自動切開。有原地轉一圈的影片（MP4、WebM、GIF）或每個角度各一張圖時直接用它們，會自動找出轉完一圈的地方。檢視器可以拖、甩、照八個方向跳，四種速度，相鄰兩張淡入淡出，點一下換表情差分，也可以只在正面左右擺。存成一個不用連網的 HTML（放進 OBS 只有角色）、GIF／WebP／APNG、MP4、透明 WebM、八個方向的圖或每一張 PNG。沒有圖時有 24 個內建人物可以先玩；附兩段給外部 AI 畫三視圖、做轉圈影片的提示詞',
-    sources: '[ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（只參考做法）',
+    sources:
+      '[ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（只參考做法）',
     attribution:
       '[ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（未標示授權；只參考「角度各一張圖、相鄰兩張淡入淡出、用手指拖著轉」的做法與功能，沒有使用文章的提示詞、圖、影片與網頁程式；鼓成立體的算法、介面、提示詞、內建人物都是自己做的）',
   },
@@ -1835,6 +1842,15 @@ export const TOOL_DOCS = {
     attribution:
       '[kevintngo/handcraft](https://github.com/kevintngo/handcraft)（MIT，64 個手部動作與機械手的模型轉換自它的資料，中文名稱與說明重寫；播放、改彎、畫法、匯出是本站自己寫的。人手的模型、69 個跑團手勢、手上的東西都是本站自己做的）',
   },
+  'gym-motion': {
+    inspirationName: 'TalktoFit 3D Exercises',
+    readme:
+      '健身與運動動作：畫運動、打鬥、健身場景時的立體參考，也能當畫圖 AI 的參考圖。680 個會動的動作分 17 類（深蹲、弓步、硬舉、臥推、伏地挺身、推舉、肩膀、手臂、划船、引體向上、核心、爆發、懸吊、伸展、有氧與游泳…），用中文、英文、肌肉或器材都找得到；男性與女性各一套，槓鈴、啞鈴、滑輪、機器跟著動。用到的肌肉照用力的程度變紅，可以只看一塊，也能點身體找練那裡的動作；每個動作有兩三種常見的錯誤，正確與錯誤一鍵互換，畫面會轉到看得清楚的角度。四種圖：立體、線稿、深度圖、OpenPose 骨架；存成透明的圖、分解動作排成一張、動圖與影片（正確與錯誤並排、轉一圈）、會動的 GLB、BVH、給 AI 的提示詞，也能把姿勢送到人物姿勢參考、角色提示詞、布料皺褶參考與立體捏角色',
+    sources:
+      '[cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)',
+    attribution:
+      '[cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，680 個動作、常見的錯誤、男女身體與肌肉的範圍轉換自它的資料，壓成約十七分之一；中文名稱是本站翻譯，播放、畫法、篩選、匯出是本站自己寫的；沒有使用它的名稱與標誌）、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT，機器與長椅的模型，隨 TalktoFit 3D Exercises 一起取得）',
+  },
   'cloth-folds': {
     readme:
       '布料皺褶參考：把衣服穿到立體人偶身上，用真的布料模擬算出皺褶，給畫衣服時參考，也能當畫圖 AI 的參考圖。30 件衣服（襯衫、帽 T、百褶裙、長禮服、大衣、斗篷、和服、袴…）、16 組整套、9 種布料，鬆緊、長短、顏色都能改；沿用人物姿勢參考的 245 個姿勢，椅子、王座也坐得下去。可以直接用手拉布、釘住，加風，轉圈、走路、跑、跳，停在喜歡的那一刻。另有七種基本褶子（管狀、垂墜、之字、螺旋、半鎖、落、靜止）與桌巾、窗簾、旗子等 8 種練習。六種看法：立體、明暗分階、線稿、法線圖、深度圖、拉扯圖；存成多角度的圖、動圖與影片、GLB、給 AI 的提示詞',
@@ -1848,7 +1864,7 @@ export const TOOL_DOCS = {
     sources: '[コトカタ](https://kotokata.makery.co.jp/modeling)',
     attribution:
       '[コトカタ](https://kotokata.makery.co.jp/modeling)（未授權；只參考「用會動的 3D 示範講解建模用語、附上給 AI 的指令與練習」這個想法和常見用語的範圍，沒有使用它的文字、指令、示範與程式，全部是本站自己寫、自己做的）',
-    },
+  },
   'avatar-studio': {
     readme:
       '立體捏角色：在瀏覽器裡做一個動漫風的立體角色，手機也能用。25 個現成角色、10 種體型，隨機一鍵換長相、髮型、衣服或配色；眼型、瞳孔、睫毛、眉毛、異色瞳，25 種表情還能細調；瀏海、鬢髮、後髮、綁髮分開挑，也可以直接在畫面上一縷一縷梳、撫平、捏成束、弄蓬、剪、染、加、拔，還有九種鬍子；上衣、下身、外套、襪子、鞋子、手套、領口、腰間八個部位，16 種花紋，另有帽子、眼鏡、獸耳、角、光環、翅膀、尾巴等配件；沿用人物姿勢參考的姿勢，也能拖圓點自己擺，手上可以拿武器和道具。存透明 PNG、位置都一樣的整組表情差分（ZIP）、呼吸眨眼或轉圈的動圖（WebP、GIF、APNG、MP4）、GLB，以及有骨架、手指、表情、會搖的頭髮與裙子的 VRM 1.0',
@@ -1856,6 +1872,13 @@ export const TOOL_DOCS = {
       '[azakhary/humanoit](https://github.com/azakhary/humanoit)、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)',
     attribution:
       '[azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的）',
+  },
+  'sheet-model': {
+    readme:
+      '設定圖與 3D 模型：放一張角色設定圖（三視圖、四視圖、八面圖），自動去背、切成一個一個角度，量好中心軸、頭頂和鞋底，再檢查正面和背面、左側和右側有沒有互相矛盾，圈出差在哪裡。照每個角度的剪影在瀏覽器裡捏出有顏色的立體草模，可以轉、可以存成 GLB。自己做好的模型（GLB、VRM、FBX、OBJ、STL、PLY）放進來會自動對齊，用外框線、疊在一起、左右各半、差異圖比對每個角度，算出重疊幾 %；還能看灰模、檢查破洞、藏起某幾件、擺姿勢找穿模。存全部角度對照圖、繞一圈的圖、設定圖→灰模→上色→對照→轉一圈的展示動畫、輪廓表，也能打包給 dollkit',
+    sources: '[king78122/dollkit](https://github.com/king78122/dollkit)',
+    attribution:
+      '[king78122/dollkit](https://github.com/king78122/dollkit)（MIT；切開設定圖、互相矛盾的檢查、剪影重疊的算法、破洞與穿模的檢查、展示動畫的順序參考它改寫。原作是 Claude Code 技能加 Blender 腳本，由 AI 在自己電腦上建模；本站沒有 AI，草模是自己寫的算法從剪影捏出來的，範例的設定圖與模型也是本站自己做的）',
   },
   'log-theater': {
     readme:
@@ -1949,6 +1972,12 @@ export const TOOL_DOCS = {
     readme:
       '照目擊者的說法拼出一張警方畫像：臉型、頭髮、眼睛、眉毛、鼻子、嘴、耳朵、鬍子、皺紋、疤、眼鏡、帽子一項一項選與調，鉛筆、炭筆、鋼筆、電腦合成、條狀拼臉五種畫法；設定每個目擊者記得多準，自動畫出不一樣的版本，附案件資料的畫像單',
     sources: '（本站原創）',
+  },
+  'lore-wiki': {
+    readme:
+      '把自己的角色與世界觀寫成一個維基：八種分類的頁面（角色、世界、種族、地點、組織、事件、物品、其他），打 `[[名字]]` 就連過去，改標題時連結一起改；有封面、資料表、目錄、折疊、註腳、按了才看得到的防雷、年表、能力圖、作者筆記，還能把角色頁排成人物關係圖；10 種樣式，可以貼上 CCFOLIA 的角色；整份存成一個 HTML 檔給別人看（不公開的頁不放），或用連結傳一頁',
+    attribution:
+      '[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/)（未授權；只參考功能，版面、圖與文字自己做）',
   },
 };
 

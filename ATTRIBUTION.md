@@ -106,6 +106,7 @@
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [lokilily](https://github.com/lokilily) 與
+[Ning Everhart](https://github.com/Ning-Everhart) 與
 [Minecraft Title Generator](https://mctitlegenerator.com/) 與
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
@@ -150,8 +151,10 @@
 [CHARAT](https://charat.me/) 與
 [Hero Forge](https://www.heroforge.com/) 與
 [kevintngo](https://github.com/kevintngo) 與
+[cihataykas](https://github.com/cihataykas) 與
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [azakhary](https://github.com/azakhary) 與
+[king78122](https://github.com/king78122) 與
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
@@ -161,7 +164,8 @@
 [inkle](https://github.com/inkle) 與
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
-[それもうあった？](https://existed.tools.niwatoliver.dev/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
+[それもうあった？](https://existed.tools.niwatoliver.dev/) 與
+[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁工具與開源專案，以及三個作者不明的工具為靈感來源，
 由本站以自己的框架（`web/`）重寫，
 只有繁體中文介面；介面上不放原作者的其他標示，只在頁尾放「靈感來源」連結。所有原作的著作權屬各自的作者所有。
 
@@ -405,6 +409,7 @@
 | `mineral-garden` | 礦石培育 | [Hami／宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（未授權；只參考玩法，程式、模型、礦石的外觀與說明都是本站自己做的） | —（新收錄，沒有舊版） |
 | `parfait-maker` | 立體芭菲調製 | [lokilily／芭菲 Parfait for Two](https://github.com/lokilily/parfait-for-two)（程式 PolyForm Noncommercial 1.0.0、文字與美術 CC BY-NC 4.0，都限制商業使用；只參考玩法，沒有讀它的程式碼，也沒有使用它的模型、圖片與文字；形狀、材質、菜單與介面都是本站自己做的） | —（新收錄，沒有舊版） |
 | `glass-light` | 玻璃光影 | [Voyde Procedural／PrismForge](https://x.com/i/status/2135924127206944952)（付費的 Blender 外掛；只看過介紹的貼文與示範影片，參考「玻璃、飲料、光紋做成一套」這個想法，沒有它的程式與檔案；畫法、形狀、材質、範本都是本站自己做的） | —（新收錄，沒有舊版） |
+| `birthstone-roll` | 誕生石登場 | [Ning Everhart／拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight)（美術與動畫 CC BY-NC 4.0，程式另有非商用許可；只參考「誕生石滾進來、自轉、光落在紙上」這個想法，沒有使用它的模型、動作資料、紙樣與程式；寶石的形狀、物理、畫法、紙和範本都是本站自己做的） | —（新收錄，沒有舊版） |
 | `magical-girl` | 魔法少女設定 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-barrier` | 魔女結界 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
@@ -481,8 +486,10 @@
 | `hero-mini` | 立體冒險者棋子 | [Hero Forge](https://www.heroforge.com/)（只參考「選零件組成可以列印的立體棋子」這個想法，沒有讀它的程式，也沒有使用它的模型、圖與文字；模型、姿勢、配色、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 | `slime-squish` | 史萊姆捏捏樂 | （本站原創） | —（新收錄，沒有舊版） |
 | `hand-motion` | 手部動作參考 | [kevintngo/handcraft](https://github.com/kevintngo/handcraft)（MIT，64 個手部動作與機械手的模型轉換自它的資料，中文名稱與說明重寫；播放、改彎、畫法、匯出是本站自己寫的。人手的模型、69 個跑團手勢、手上的東西都是本站自己做的） | —（新收錄，沒有舊版） |
+| `gym-motion` | 健身與運動動作 | [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，680 個動作、常見的錯誤、男女身體與肌肉的範圍轉換自它的資料，壓成約十七分之一；中文名稱是本站翻譯，播放、畫法、篩選、匯出是本站自己寫的；沒有使用它的名稱與標誌）、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT，機器與長椅的模型，隨 TalktoFit 3D Exercises 一起取得） | —（新收錄，沒有舊版） |
 | `cloth-folds` | 布料皺褶參考 | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，布料模擬、裁片縫合、布碰身體的做法參考它改寫；原作附的 AC03 衣服、貼圖、人體、動作與碰撞資料不在 MIT 範圍內，全部沒有使用，衣服的版型、布料、姿勢、練習都是本站自己做的） | —（新收錄，沒有舊版） |
 | `avatar-studio` | 立體捏角色 | [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的） | —（新收錄，沒有舊版） |
+| `sheet-model` | 設定圖與 3D 模型 | [king78122/dollkit](https://github.com/king78122/dollkit)（MIT；切開設定圖、互相矛盾的檢查、剪影重疊的算法、破洞與穿模的檢查、展示動畫的順序參考它改寫。原作是 Claude Code 技能加 Blender 腳本，由 AI 在自己電腦上建模；本站沒有 AI，草模是自己寫的算法從剪影捏出來的，範例的設定圖與模型也是本站自己做的） | —（新收錄，沒有舊版） |
 | `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
 | `any-dice` | 萬用擲骰 | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用） | —（新收錄，沒有舊版） |
 | `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
@@ -497,6 +504,7 @@
 | `iso-pixel` | 等距像素場景 | [cayden970207/pixel-barista](https://github.com/cayden970207/pixel-barista)、[nb3-pixel-scene-craft](https://github.com/cayden970207/nb3-pixel-scene-craft)、[pixel-water-and-25d-layers](https://github.com/cayden970207/pixel-water-and-25d-layers)（程式 MIT、示範圖 CC0；角度、水與瀑布的動法參考它們改寫；所有的東西與場景都是本站用程式畫的，沒有使用原作的圖） | —（新收錄，沒有舊版） |
 | `modeling-terms` | 3D 建模用語圖解 | [コトカタ](https://kotokata.makery.co.jp/modeling)（未授權；只參考「用會動的 3D 示範講解建模用語、附上給 AI 的指令與練習」這個想法和常見用語的範圍，沒有使用它的文字、指令、示範與程式，全部是本站自己寫、自己做的） | —（新收錄，沒有舊版） |
 | `era-check` | 年代考證查詢 | [それもうあった？](https://existed.tools.niwatoliver.dev/)（おりばー／@oliver_diary；未標示授權，只參考功能，沒有使用它的考證資料、文字與圖；資料是本站另外查的，出處寫在每一條） | —（新收錄，沒有舊版） |
+| `lore-wiki` | 角色與世界觀維基 | [創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/)（未授權；只參考功能，版面、圖與文字自己做） | —（新收錄，沒有舊版） |
 
 <!-- tools:attribution:end -->
 
@@ -728,6 +736,8 @@
 
 `glass-light`（玻璃光影，2026-12-24，使用者貼了[一則介紹的貼文](https://x.com/i/status/2135924127206944952)）：貼文介紹的是 Voyde Procedural 的 Blender 外掛 PrismForge（付費），內容是現成的玻璃材質、可以調份量的飲料、玻璃上的標籤，和光穿過玻璃在桌上的光紋。本站只看過貼文的文字與示範影片，沒有買、也沒有看過外掛的檔案；光線追蹤與光紋的程式（WebGL2）、杯瓶的輪廓、玻璃與飲料的顏色、桌面、背景、標籤、範本與介面文字都是自己做的，沒有收進任何檔案。
 
+`birthstone-roll`（誕生石登場，2026-12-25，使用者貼了[一則介紹的貼文](https://x.com/i/status/2136121785578082637)）：貼文介紹的是 Ning Everhart 的 [拾光石 Tumblelight](https://github.com/Ning-Everhart/Tumblelight)——十二顆誕生石各有性格地滾進畫面，停下來慢慢自轉，折射的光落在紙上，附三十張紙樣。它的美術與動畫是 CC BY-NC 4.0、程式另有非商用許可，不能放進 MIT 的本站，所以模型、動作資料、紙樣、程式都沒有收進來，也沒有照著改寫；只參考「滾進來、自轉、光落在紙上」這個想法。寶石的切面、剛體的翻滾、折射與光斑（WebGL2）、37 種紙、寶石的顏色、範本與介面文字都是本站自己做的。哪個月是哪一種寶石，照日本 2021 年改訂的誕生石與美國珠寶商協會公布的清單。
+
 `x-banner`（X 橫幅預覽與裁切，2026-12-24，使用者貼了 [kentax 的貼文](https://x.com/kentax/status/2135738550599717293)）：原作「KTX X Header Preview」是可以下載的網頁工具，貼文沒有標示授權。沒有下載它，只從貼文的截圖參考「3:1 與 5:2 的參考線、手機與電腦的預覽、存透明參考線」的做法；安全範圍的數字沒有沿用，照 X 的設計師 Alex Abraham 2026-12-16 公布的 [5:2 版型](https://x.com/alexabraham/status/2133274289201610958)自己量（版型圖沒有收進 repo）。手機與電腦的畫面是自己畫的示意，沒有 X 的標誌與圖示；範例圖用本站的剪影風景（`core/vector/scenery`）。
 
 `block-title`（方塊立體標題，2026-12-25，使用者貼了[一則介紹的貼文](https://x.com/i/status/2136122669342830903)）：功能參考 Ewan Howell 的 [Minecraft Title Generator](https://mctitlegenerator.com/)——打字、選材質、疊光澤、彎曲、轉鏡頭、存圖。原作的 repo 寫「All rights reserved」，不能複製、修改、重新散布，字型與一部分材質重現的是 Mojang 的素材，所以只看了貼文的圖、介紹的文章、README 與授權條款，沒有看程式，也沒有收進任何檔案。英文與數字的字形（厚磚體）、35 種材質、17 種光澤、20 個範本與程式都是本站自己做的；中文是把字型（預設本站附帶的 Cubic 11，OFL）的外框切成格子。和 Mojang、Microsoft 沒有關係。
@@ -936,9 +946,13 @@
 
 `hand-motion`（手部動作參考，2026-12-24，使用者貼了一則介紹四個 3D 角色開源專案的貼文，Handcraft 是其中一個）參考 [kevintngo/handcraft](https://github.com/kevintngo/handcraft)（MIT © 2026 Kevin Ngo，授權全文在 `web/src/tools/hand-motion/UPSTREAM_LICENSE`）改寫。**轉換自原作的資料**：64 個手部動作（`data/moves.bin`、`data/moves.json`）與機械手的模型（`data/robot.bin`），用 `web/scripts/hand-motion/` 的程式轉成本站自己的格式；原作的 `NOTICE` 是它用的 three.js 的授權。**本站自己做的**：人手的模型（`scripts/hand-motion/human.ts`）、69 個跑團手勢（`gestures.ts`）、手上的東西（`props.ts`）、播放與彎手指、畫法、匯出、縮圖、中文名稱與說明。
 
+`gym-motion`（健身與運動動作，2026-12-24，使用者貼了一則介紹它的貼文）參考 [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT © 2026 Mustafa Cihat Aykaş）改寫。**轉換自原作的資料**：680 個動作、常見的錯誤、用到的肌肉、男女的身體與貼圖、器材，用 `web/scripts/gym-motion/convert.mjs` 轉成本站自己的格式（`data/`）；其中的機器與長椅原本來自 [devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT © 2026 devteamdrew）。兩份授權全文在 `web/src/tools/gym-motion/UPSTREAM_LICENSE`。**本站自己做的**：播放與皮的計算、畫法、篩選與搜尋、匯出、縮圖、中文名稱。TalktoFit 的名稱與標誌不在授權範圍內，沒有使用。
+
 `cloth-folds`（布料皺褶參考，2026-12-24，使用者貼了一則介紹它的貼文）參考 [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，授權全文在 `web/src/tools/cloth-folds/UPSTREAM_LICENSE`）改寫：位置式的布料計算（XPBD）、把裁片縫起來、布碰布與布碰身體、用手拉布的做法。原作的授權說明寫明 AC03 衣服、貼圖、人體、動作、碰撞資料與它們的算圖**不在 MIT 範圍內**，本站完全沒有使用：衣服的版型（`cut.ts`、`wardrobe.ts`）、布料的數值、練習、縮圖都是本站自己做的，人偶與姿勢是人物姿勢參考那一份（`web/src/core/doll`）。
 
 `avatar-studio`（立體捏角色，2026-12-24，使用者貼了它的 GitHub 連結）參考 [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，授權全文在 `web/src/tools/avatar-studio/UPSTREAM_LICENSE`）改寫：在瀏覽器裡捏身體與臉、梳剪頭髮、穿衣服、擺姿勢、存 VRM 的整套流程。原作的 `LICENSES.md` 寫明它附的角色、衣服、頭髮、貼圖另外照發行者的條款，本站完全沒有使用：身體、頭、五官、髮型、衣服、配件、花紋、瞳孔、縮圖都是本站用算式做的（`web/src/tools/avatar-studio/`），姿勢與手上的東西是人物姿勢參考那一份（`web/src/core/doll`）。頭髮的撫平、捏成束、蓬鬆、長短筆刷與鬍子，功能參考 [vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT）的說明，程式是自己寫的，沒有沿用它的程式碼。
+
+`sheet-model`（設定圖與 3D 模型，2026-12-25，使用者貼了介紹它的貼文）參考 [king78122/dollkit](https://github.com/king78122/dollkit)（MIT，Copyright (c) 2026 寒冬冰心，授權全文在 `web/src/tools/sheet-model/UPSTREAM_LICENSE`）改寫：把設定圖切成一個一個角度、量中心軸與高度、找出互相矛盾的地方、算剪影重疊與外框差、檢查破洞與骨頭權重、擺姿勢找穿模、展示動畫的順序，以及它讀的 `views.json` 格式。原作是給 Claude Code 用的技能加 Blender 腳本，由 AI 在自己電腦上寫建模程式；本站沒有 AI，草模（`hull.ts`）、顏色貼圖、讀各種 3D 檔、認骨頭名字都是自己寫的，也沒有使用原作的示範圖與影片。範例的設定圖與模型是用本站的立體捏角色做的（`web/scripts/sheet-model-sample.mjs`），姿勢是 `web/src/core/doll` 那一份。
 
 `novel-book`（小說本排版，2026-12-23，使用者指定）照新工具引入流程直接在新框架做：[ビブリオPDF](https://10to.sub.jp/tool/biblio/)（10to.sub.jp）沒有寫授權條款，只參考功能（貼上小說排成直書、橫書、上下兩欄，注音與著重號、書名頁、目錄、頁碼、書眉、版權頁、插圖、排版檢查、PDF 與 PNG）。排版與 PDF 的程式、介面文字、範例小說都是本站自己寫的；讀得懂原作存的 JSON 與一部分日文記號，方便搬過來。
 
@@ -994,6 +1008,8 @@ AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使
 `spin-viewer`（旋轉立繪，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [ojigineko_tips 的文章](https://x.com/ojigineko_tips/status/2135696937953468557)——用影片生成 AI 做角色原地轉一圈的影片，每隔幾度抽一張圖，相鄰兩張淡入淡出，用手指拖著轉。本站沒有 AI，所以另外自己寫了把一到三張立繪鼓成立體的算法；影片抽圖、找出轉完一圈的地方、檢視器也都是自己寫的。文章的提示詞、圖、影片與示範網頁的程式都沒有使用，兩段給外部 AI 的提示詞是本站重寫的，內建人物是 `chara-prompt` 用程式畫的。
 
 `era-check`（年代考證查詢，2026-12-24，使用者只貼了介紹網站的貼文，解讀成想在站內有一樣的功能）：功能參考 [それもうあった？](https://existed.tools.niwatoliver.dev/)（おりばー／@oliver_diary）——選地方與年份看東西有沒有出現、可以改畫成什麼、貼文字檢查、照場面看、每日十題。網站沒有標示授權，所以它的考證資料、文字與圖都沒有使用；本站的資料是另外一條一條查的，出處的名稱寫在畫面上，網址在 `web/src/tools/era-check/data/sources.ts`。
+
+`lore-wiki`（角色與世界觀維基，2026-12-24，使用者只貼了介紹網站的貼文，解讀成想在站內有一樣的功能）：功能參考 [創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/)（@OCwiki_0627）——把自己的角色與世界觀寫成互相連結的維基，有資料表、年表、關係圖與樣式。網站沒有標示授權，只看介紹的貼文與說明頁寫的功能；圖、範本文字與程式都沒有收，畫面、十種樣式與範例「潮汐鎮設定集」是本站自己做的。關係圖也是重新寫的，沒有用 `relation-chart` 的程式與素材（那個工具繼承 CC BY-NC-SA 4.0）。
 
 ## 本 repo 的授權
 
