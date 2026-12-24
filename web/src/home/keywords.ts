@@ -388,4 +388,16 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '像素 小人 角色 走路 動畫 sprite 精靈圖 行走圖 走路圖 rpg maker 方塊 voxel 體素 棋子 token 八方向 轉身 ドット絵 歩行グラフィック walk cycle',
   'planet-system':
     '恆星系 星系 太陽系 行星 星球 衛星 月亮 月相 太陽 恆星 黑洞 彗星 小行星 星環 軌道 宇宙 太空 天文 天空 星空 世界觀 設定 架空世界 異世界 科幻 行星儀 模擬 3D 立體 惑星 恒星系 天体 宇宙探索 太陽系シミュレーター worldbuilding planet solar system orrery space sci-fi universe sandbox',
+  gamebook:
+    '選擇 分支 冒險 互動小說 互動故事 結局 多重結局 單人 solo 自己玩 選項 AVG CYOA choose your own adventure gamebook ゲームブック twine ink 문자 게임북 死路 流程圖 段落',
+  'any-dice':
+    '骰子 擲骰 丟骰 骰娘 bcdice ダイス ダイスボット coc 克蘇魯 dx3 雙重十字 忍神 シノビガミ インセイン sw2.5 劍世界 emoklore 指令 判定 成功率 機率 表格 隨機表 dice roller roll 주사위',
+  'pixel-planet':
+    '行星 星球 恆星 太陽 月球 黑洞 星系 銀河 小行星 氣態巨行星 熔岩 宇宙 太空 科幻 像素 點陣 自轉 動圖 sprite ドット絵 惑星 planet star galaxy black hole asteroid 스프라이트 행성',
+  'memory-reel':
+    '跑馬燈 走馬燈 走馬灯 回憶 瀕死 死亡 退場 角色死亡 追悼 紀念 影片 幻燈片 相片 照片 彈幕 底片 膠卷 配樂 mp4 slideshow flashback memorial 회상 주마등',
+  'chara-qa':
+    '問答 訪談 角色 題目 十問 百問 自介 自我介紹 設定 深掘 角色設定 創作 oc 調查員 pc pl 一問一答 質問 バトン q&a interview 문답 백문백답',
+  photofit:
+    '畫像 肖像 嫌犯 目擊 證人 證詞 警察 通緝 素描 鉛筆 臉 五官 拼臉 犯人 失蹤 模擬畫 モンタージュ 似顔絵 facial composite identikit sketch 몽타주',
 };

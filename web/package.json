@@ -41,6 +41,7 @@
     "@tiptap/react": "^3.35.3",
     "@tiptap/starter-kit": "^3.35.3",
     "ag-psd": "^31.0.2",
+    "bcdice": "4.10.0",
     "cannon-es": "^0.20.0",
     "comlink": "^4.4.2",
     "dompurify": "^3.4.16",
