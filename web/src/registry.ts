@@ -1609,6 +1609,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'parfait-maker',
+    name: '立體芭菲調製',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'lokilily／芭菲 Parfait for Two',
+      url: 'https://github.com/lokilily/parfait-for-two',
+    },
+  },
+  {
     id: 'magical-girl',
     name: '魔法少女設定',
     group: 'G9',

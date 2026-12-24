@@ -344,6 +344,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '寫信 書信 信件 信紙 信封 封蠟 火漆 打字機 打字聲 白噪音 環境音 聖誕 卡片 邀請函 遺書 密令 委託 線索 letterfield typewriter letter mail envelope 手紙 封筒',
   'mineral-garden':
     '礦石 礦物 寶石 水晶 晶簇 晶體 原石 結晶 魔石 魔晶石 培育 種寶石 種子 養成 圖鑑 收集 立體 3d 模型 stl glb 3d列印 素材 採集 戰利品 寶物 道具卡 螢光 宝石の種 宝石 鉱石 鉱物 水晶 crystal garden gem mineral',
+  'parfait-maker':
+    '芭菲 百匯 帕菲 聖代 甜點 甜品 冰淇淋 冰品 飲料 咖啡廳 咖啡館 下午茶 菜單 食物 料理 蛋糕 水果 鮮奶油 布丁 巧克力 角色特調 應援 聯名 生日 留言 小紙條 展示架 立體 3d glb 素材 道具 パフェ カフェ スイーツ コラボカフェ parfait sundae dessert cafe',
   'spot-color':
     '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'pose-doll':

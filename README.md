@@ -103,6 +103,7 @@
 [CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
+[lokilily](https://github.com/lokilily) 與
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
@@ -136,7 +137,7 @@
 [johnpolacek](https://github.com/johnpolacek) 與
 [loktar00](https://github.com/loktar00) 與
 [Meiker](https://meiker.io/) 與
-[veadotube mini](https://olmewe.itch.io/veadotube-mini) 等人製作的網頁小工具與開源專案為靈感來源的 274 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[veadotube mini](https://olmewe.itch.io/veadotube-mini) 等人製作的網頁小工具與開源專案為靈感來源的 275 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -360,6 +361,7 @@
 | [變身演出](https://tool-jx3.github.io/toolkit/tools/henshin/) | 魔法少女的變身橋段：放進立繪，象徵發光、剪影轉圈纏上緞帶、分三次由下往上現身，最後定格亮出稱號與名字；四種背景（可以透明）、15 種象徵，沒有立繪時用內建的小人，匯出 WebP、APNG、GIF |
 | [變身寶石](https://tool-jx3.github.io/toolkit/tools/magic-gem/) | 魔法少女的變身寶石：七種形狀、六種外框、四種金屬與 15 種象徵；「混濁」由 0 到 100% 慢慢染黑、裂開，自動做成好幾階的差分圖，連同狀態條複製成 CCFOLIA 棋子；也可以隨機抽一顆，做成 1:1 的頭像（五種背景） |
 | [礦石培育](https://tool-jx3.github.io/toolkit/tools/mineral-garden/) | 種下 8 種種子的其中一種，一天餵一種養分，七天長出一顆立體的礦石：66 種（現實的礦物與奇幻的）、26 種晶形、12 種裡面的東西，光會真的穿過晶體折射；可以自己調形狀、顏色、發光、岩石、場景與燈光（含紫外線）。存成透明圖、轉一圈或慢慢長大的動圖、道具卡、GLB／STL，或給玩家自己種的單檔 HTML（可以放 GM 自訂的礦石與說明） |
+| [立體芭菲調製](https://tool-jx3.github.io/toolkit/tools/parfait-maker/) | 調一杯立體的芭菲：14 種杯子（含聖杯、燒瓶、燒杯），17 種夾層由下往上疊，裡面可以封骰子、金魚、眼珠；119 種配料（冰淇淋、水果、餅乾、八種骰子、墓碑、史萊姆、觸手、藥水…）點了就放好，也能在畫面上拖曳，巧克力可以自己畫、餅乾可以印圖。26 份現成菜單，或照角色的顏色和感覺調一杯，也能把聊天 AI 寫的配方貼回來。八種光線、桌面與背景；存成透明圖、圖解／菜單／手寫信／夜色／道具卡五種圖卡、轉動或一層一層疊起來的動畫、展示架與 GLB |
 | [魔法少女設定](https://tool-jx3.github.io/toolkit/tools/magical-girl/) | 一鍵產生魔法少女的設定：稱號、代表色、象徵、武器、魔法、變身台詞、必殺技、願望與代價，閃亮、日常、黑暗三種調性；喜歡的欄位留著再抽，一次抽一整隊（顏色與武器不重複、附彼此的關係），做成角色卡與隊伍圖，複製成 CCFOLIA 棋子 |
 | [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | 魔女結界那種拼貼風的異空間：甜點、劇場、花園、鐘塔、書庫、遊樂園、深海、病院、教室、宇宙十種主題，剪紙、花紋紙與塗鴉隨機排出來，每次都不一樣，也可以從 138 種剪紙裡自己挑、在畫面上拖曳擺放；背景與透明的前景分開編輯、分開匯出，可以像定格動畫一樣抖動，寫上魔女文字，匯出圖片或動圖 |
 | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | 魔女（或其他怪異）的介紹卡：從頭、身體、手與裝飾隨機拼出魔女的樣子，或放自己的圖；名字用魔女文字寫，性質、願望、弱點、手下可以一項一項決定公開了沒，沒公開的蓋成魔女文字；三種版面，玩家版與主持人版一起存 |
@@ -676,6 +678,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `henshin` | [變身演出](https://tool-jx3.github.io/toolkit/tools/henshin/) | （本站原創） |
 | `magic-gem` | [變身寶石](https://tool-jx3.github.io/toolkit/tools/magic-gem/) | （本站原創） |
 | `mineral-garden` | [礦石培育](https://tool-jx3.github.io/toolkit/tools/mineral-garden/) | [Hami／宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site) |
+| `parfait-maker` | [立體芭菲調製](https://tool-jx3.github.io/toolkit/tools/parfait-maker/) | [lokilily／芭菲 Parfait for Two](https://github.com/lokilily/parfait-for-two) |
 | `magical-girl` | [魔法少女設定](https://tool-jx3.github.io/toolkit/tools/magical-girl/) | （本站原創） |
 | `witch-barrier` | [魔女結界](https://tool-jx3.github.io/toolkit/tools/witch-barrier/) | （本站原創） |
 | `witch-file` | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | （本站原創） |

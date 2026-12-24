@@ -104,6 +104,7 @@
 [CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
+[lokilily](https://github.com/lokilily) 與
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
@@ -375,6 +376,7 @@
 | `henshin` | 變身演出 | （本站原創） | —（新收錄，沒有舊版） |
 | `magic-gem` | 變身寶石 | （本站原創） | —（新收錄，沒有舊版） |
 | `mineral-garden` | 礦石培育 | [Hami／宝石の種（Crystal Garden）](https://crystal-garden.thrivingreindeer8.chatgpt.site)（未授權；只參考玩法，程式、模型、礦石的外觀與說明都是本站自己做的） | —（新收錄，沒有舊版） |
+| `parfait-maker` | 立體芭菲調製 | [lokilily／芭菲 Parfait for Two](https://github.com/lokilily/parfait-for-two)（程式 PolyForm Noncommercial 1.0.0、文字與美術 CC BY-NC 4.0，都限制商業使用；只參考玩法，沒有讀它的程式碼，也沒有使用它的模型、圖片與文字；形狀、材質、菜單與介面都是本站自己做的） | —（新收錄，沒有舊版） |
 | `magical-girl` | 魔法少女設定 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-barrier` | 魔女結界 | （本站原創） | —（新收錄，沒有舊版） |
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
@@ -661,6 +663,8 @@
 `letter-desk`（打字機寫信，2026-12-23，使用者貼了一則貼文的連結）：功能參考 [Anirudh Pareek 的 Letterfield](https://letterfield.site)（[介紹的貼文](https://x.com/AnirudhP/status/2135501985160065351)；網站沒有標示授權）——在會動的冬天風景前面用打字機寫信、有打字聲、封進信封寄給別人。原作的圖、聲音、程式與文字都沒有用到；14 種背景、花飾、信封、封蠟是本站自己畫的，打字聲與環境音是瀏覽器即時合成的，範例的信與題目是本站自己寫的。原作把信存在伺服器上，本站改成把內容放在連結裡，不經過任何伺服器。
 
 `cursor-maker`（滑鼠游標產生器，2026-12-23，使用者貼了一則貼文問「這種游標也可以做成工具嗎?」）：形式參考 [morae（@moraenise）的像素滑鼠游標](https://x.com/moraenise/status/2135705396212084882)——17 個一整組，左上角是符號、旁邊是同一個小人。原作是二次創作的免費素材，禁止擅自散布與分享；只看過貼文裡的預覽，沒有下載游標檔，圖沒有收進本站，也沒有照著描、沒有做它的角色。小人、零件、道具、符號與範例角色都是本站自己畫的，游標檔的格式（`.cur`、`.ani`、Xcursor）照公開的規格自己寫。
+
+`parfait-maker`（立體芭菲調製，2026-12-24，使用者貼了[一則介紹的貼文](https://x.com/i/status/2135685782316920975)）：玩法參考 lokilily 的 [芭菲 Parfait for Two](https://github.com/lokilily/parfait-for-two)——選杯子、一層一層疊、放配料、取名字、寫小紙條、擺上展示架。原作的程式是 PolyForm Noncommercial 1.0.0，文字與美術是 CC BY-NC 4.0，都不能用在 MIT 的本站，所以只看了它的說明文件與畫面截圖，沒有讀程式碼，也沒有收進任何檔案。食物、杯子、場景的形狀與材質全部由本站的程式做出來（沒有模型檔，也沒有照片貼圖），配料的清單、菜單、小紙條的文字、圖卡與展示架的版面都是本站自己設計的。
 
 `x-banner`（X 橫幅預覽與裁切，2026-12-24，使用者貼了 [kentax 的貼文](https://x.com/kentax/status/2135738550599717293)）：原作「KTX X Header Preview」是可以下載的網頁工具，貼文沒有標示授權。沒有下載它，只從貼文的截圖參考「3:1 與 5:2 的參考線、手機與電腦的預覽、存透明參考線」的做法；安全範圍的數字沒有沿用，照 X 的設計師 Alex Abraham 2026-12-16 公布的 [5:2 版型](https://x.com/alexabraham/status/2133274289201610958)自己量（版型圖沒有收進 repo）。手機與電腦的畫面是自己畫的示意，沒有 X 的標誌與圖示；範例圖用本站的剪影風景（`core/vector/scenery`）。
 
