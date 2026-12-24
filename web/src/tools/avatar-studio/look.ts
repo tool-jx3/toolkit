@@ -1,0 +1,488 @@
+/** 角色 → 畫面上一塊一塊的模型（形狀、骨頭、顏色）。衣服與身體在背景做好（dress.ts），這裡做頭、頭髮、配件與上色。 */
+import type { BufferGeometry } from 'three';
+import type { Hold } from '@/core/doll/doc';
+import { heldParts } from '@/core/doll/props';
+import { gripAt, type Side, signOf } from '@/core/doll/skeleton';
+import type { Avatar, ClothSlot, Fabric } from './avatar';
+import { trunkHoops } from './body';
+import { hexOf, mixHex, shadeOf, tint } from './color';
+import type { Wardrobe } from './dress';
+import { type Expression, eyePlace, faceLayers, type Ink, mouthPlace } from './face';
+import {
+  beastEars,
+  earringParts,
+  faceParts,
+  type GearPart,
+  glassesParts,
+  haloParts,
+  hatEdge,
+  hatParts,
+  hornParts,
+  pateOf,
+  pinParts,
+  tailParts,
+  wingParts,
+} from './gear';
+import { applyEdit, type HairMesh, hairMeshes, type Lock, type V3 } from './hair';
+import { CHIN_ROW, earGeo, type HeadModel, headModel } from './head';
+import { type Geo, outside, warp } from './mesh';
+import { B, only, type Rig, type Skin, skinOf, type Weights } from './rig';
+import type { Part } from './stage';
+import { capGeo, strandsOf } from './strands';
+import { fade, hairTexture, irisTexture, patternTexture, softDot } from './textures';
+import type { Paint } from './toon';
+import { OUTERS } from './wear';
+
+/** 頭往下移一點，脖子才不會太長（頭的座標） */
+const DROP = 1.4;
+export interface HeadSeat {
+  at: V3;
+  k: number;
+}
+export const seatOf = (rig: Rig): HeadSeat => {
+  const k = rig.body.head / 100;
+  const [x, y, z] = rig.at('head');
+  return { at: [x, y - DROP * k, z], k };
+};
+const paints = new Map<string, Paint>();
+/** 一樣的顏色用同一份，畫面才知道不用重做 */
+function paint(p: Paint): Paint {
+  const key = JSON.stringify({ ...p, map: (p.map?.userData.key as string) ?? null });
+  const hit = paints.get(key);
+  if (hit && hit.map === p.map) return hit;
+  if (paints.size > 600) paints.clear();
+  paints.set(key, p);
+  return p;
+}
+const skins = new WeakMap<Geo, Skin>();
+const rigid = (g: Geo, bone: number): Skin => {
+  const hit = skins.get(g);
+  if (hit) return hit;
+  const w = only(bone);
+  const s = skinOf(g.position, () => w);
+  skins.set(g, s);
+  return s;
+};
+const onHead = (g: Geo, { at, k }: HeadSeat): Geo =>
+  warp(g, (x, y, z) => [x * k + at[0], y * k + at[1], z * k + at[2]]);
+
+/* ---------- 臉 ---------- */
+export function headParts(a: Avatar, rig: Rig, x: Expression): Part[] {
+  const h = headModel(a.head);
+  const seat = seatOf(rig);
+  const skin = paint({ color: a.hue.skin, stuff: 'skin' });
+  const parts: Part[] = [];
+  const add = (id: string, g: Geo, p: Paint) => {
+    const w = onHead(g, seat);
+    parts.push({ id, geo: w, skin: rigid(w, B.head), paint: p });
+  };
+  /* 下巴底下不描邊：那裡是凹的，描邊會露出來一塊黑 */
+  const face = paint({ color: a.hue.skin, stuff: 'skin', receive: false, solid: true });
+  const [front, under] = underChin(h);
+  add('head', front, face);
+  add(
+    'chin',
+    under,
+    paint({ color: hexOf(shadeOf(a.hue.skin, 'skin')), stuff: 'skin', flat: true, cast: true }),
+  );
+  const animal = a.gear.ears.kind !== 'none';
+  const ear = earGeo(h, animal ? 'none' : a.ear);
+  if (ear) {
+    add('ear', ear.skin, skin);
+    add(
+      'ear-in',
+      ear.inner,
+      paint({ color: mixHex(a.hue.skin, '#e2785e', 0.38), stuff: 'skin', line: 0 }),
+    );
+  }
+  const inks = inkOf(a, x);
+  /* 冒汗、生氣的記號浮在頭髮外面 */
+  const float = (id: string, g: Geo): Geo =>
+    id === 'anger'
+      ? warp(g, (px, y, z) => [px + 1.6, y + 1.2, z + 4])
+      : id === 'sweat'
+        ? warp(g, (px, y, z) => [px - 1.8, y - 2.4, z + 3])
+        : g;
+  for (const l of faceLayers(a.face, h, x))
+    add(
+      l.id,
+      float(l.id, l.geo),
+      paint({ stuff: 'skin', flat: true, order: l.order, ...inks[l.ink] }),
+    );
+  return parts;
+}
+const chins = new WeakMap<HeadModel, [Geo, Geo]>();
+function underChin(h: HeadModel): [Geo, Geo] {
+  const hit = chins.get(h);
+  if (hit) return hit;
+  const { index } = h.geo;
+  const cut = Math.round((index.length / 3) * CHIN_ROW) * 3;
+  const out: [Geo, Geo] = [
+    { ...h.geo, index: index.slice(0, cut) },
+    { ...h.geo, index: index.slice(cut) },
+  ];
+  chins.set(h, out);
+  return out;
+}
+function inkOf(a: Avatar, x: Expression): Record<Ink, Omit<Paint, 'stuff'>> {
+  const c = a.hue;
+  const iris = (top: string, low: string) => ({
+    color: '#ffffff',
+    map: irisTexture(a.iris, top, low, x.shine, x.pupil),
+  });
+  const blush = Math.min(1, a.face.blush / 100 + x.blush);
+  return {
+    white: { color: c.white },
+    whiteShade: { color: '#9aa3c4', alpha: 0.55 },
+    irisL: iris(c.eyeTop, c.eyeLow),
+    irisR: iris(c.oddTop || c.eyeTop, c.oddLow || c.eyeLow),
+    lash: { color: c.lash },
+    crease: { color: mixHex(c.skin, '#7a3a30', 0.55) },
+    brow: { color: c.brow },
+    mouth: { color: mixHex(c.skin, '#5a1f24', 0.72) },
+    mouthIn: { color: '#a8434a' },
+    teeth: { color: '#ffffff' },
+    tongue: { color: '#f08a8a' },
+    lip: { color: c.lip, alpha: Math.min(0.95, 0.25 + a.face.lips / 140) },
+    blush: { color: c.blush, alpha: Math.max(0.001, blush * 0.8), map: softDot() },
+    eyeshadow: { color: c.lip, alpha: Math.max(0.001, a.face.shadow / 130), map: fade(1, 0) },
+    nose: { color: mixHex(c.skin, '#c0563c', 0.42) },
+    mark: { color: mixHex(c.skin, '#5a2a24', 0.7) },
+    paint: { color: c.paint },
+    plaster: { color: '#f2cf9e' },
+    gloom: { color: '#3b4a80', alpha: 0.4, map: fade(0, 1) },
+    tear: { color: '#a8dcff', alpha: 0.85 },
+    anger: { color: '#d8232f' },
+  };
+}
+
+/* ---------- 頭髮 ---------- */
+/** 衣服有多厚：頭髮垂在外面要讓開多少 */
+const padding = (a: Avatar): number => {
+  const { top, outer } = a.outfit;
+  const t = top.on ? 0.5 + top.fit * 0.026 : 0.2;
+  const thick =
+    outer.kind === 'none' ? 0 : ['cape', 'cloak'].includes(outer.kind) ? 5 : 2.2 + outer.fit * 0.02;
+  const collar =
+    ['hood', 'fur'].includes(top.collar) || ['hoodie', 'robe', 'cloak'].includes(outer.kind)
+      ? 2.5
+      : 0;
+  return t + thick + collar;
+};
+export interface HairBuild {
+  parts: Part[];
+  /** 每一縷（改過之後）；座標是頭的 */
+  locks: Lock[];
+  meshes: (HairMesh & { id: string })[];
+  seat: HeadSeat;
+  head: HeadModel;
+}
+export function locksOf(a: Avatar, rig: Rig): Lock[] {
+  const head = headModel(a.head);
+  const { at, k } = seatOf(rig);
+  const hoops = trunkHoops(rig, a.body);
+  const pad = padding(a);
+  const topY = (hoops.at(-1)?.[0] ?? 0) + 2;
+  const shoulder = rig.place.armL.p;
+  const arm = (a.body.limb / 100) * 5 + pad * 0.8;
+  /* 頭髮不穿過身體：在軀幹裡面就往外推；肩膀上面往上抬 */
+  const clear = (p: V3, gap: number): V3 => {
+    const y = p[1] * k + at[1];
+    if (y > topY + 3) return p;
+    let i = 0;
+    while (i < hoops.length - 2 && (hoops[i + 1]?.[0] ?? 0) < y) i++;
+    const [m, n] = [hoops[i], hoops[i + 1]] as unknown as [number[], number[]];
+    const t = Math.max(
+      0,
+      Math.min(1, (y - (m[0] as number)) / ((n[0] as number) - (m[0] as number))),
+    );
+    const mid = (j: number) => (m[j] as number) + ((n[j] as number) - (m[j] as number)) * t;
+    const out = gap + pad;
+    const [w, zf, zb] = [mid(1) + out, mid(2) + out, mid(3) - out];
+    const x = p[0] * k + at[0];
+    let z = p[2] * k + at[2];
+    const c = (zf + zb) / 2;
+    const d = (zf - zb) / 2;
+    /* 往前或往後讓，不往旁邊推：頭髮才會順順地垂下來 */
+    const u = Math.min(0.96, Math.abs(x) / w);
+    if (Math.abs(x) < w * 1.02) {
+      const need = d * Math.sqrt(1 - u * u);
+      if (Math.abs(z - c) < need) z = c + (z > at[2] + 1.5 ? need : -need);
+    }
+    /* 垂在肩膀外側的：貼著手臂前面或後面過去 */
+    const ax = Math.abs(x) - shoulder.x;
+    if (Math.abs(ax) < arm + 1 && y < shoulder.y + arm * 0.6 && y > shoulder.y - 34) {
+      const dz = z - shoulder.z;
+      const need = Math.sqrt(Math.max(0, (arm + gap) ** 2 - ax * ax));
+      if (Math.abs(dz) < need) z = shoulder.z + (dz >= 0.6 ? need : -need);
+    }
+    return [(x - at[0]) / k, p[1], (z - at[2]) / k];
+  };
+  const list = strandsOf(a.hair, { head, clear });
+  /* 帽子底下的頭髮壓扁 */
+  const edge = hatEdge(a.gear.hat.kind);
+  const press = (l: Lock): Lock | null => {
+    if (!edge) return l;
+    if (l.id.startsWith('ahoge')) return null;
+    const c = head.center;
+    return {
+      ...l,
+      path: l.path.map((p) => {
+        const d: V3 = [p[0] - c[0], p[1] - c[1], p[2] - c[2]];
+        const r = Math.hypot(...d) || 1;
+        const th = Math.acos(Math.max(-1, Math.min(1, d[1] / r)));
+        const back = d[2] < 0 ? 0.12 : -0.08;
+        const lim = head.reach(...d) + 0.95 + Math.max(0, th - edge - back) * 14;
+        return r > lim
+          ? [c[0] + (d[0] / r) * lim, c[1] + (d[1] / r) * lim, c[2] + (d[2] / r) * lim]
+          : p;
+      }),
+    };
+  };
+  return [...list, ...a.extra].flatMap((l) => {
+    const e = applyEdit(l, a.edits[l.id]);
+    const q = e && press(e);
+    return q ? [q] : [];
+  });
+}
+export function hairParts(a: Avatar, rig: Rig, bald = false): HairBuild {
+  const head = headModel(a.head);
+  const seat = seatOf(rig);
+  const map = hairTexture({ root: a.hue.hair, tip: a.hue.tip, from: a.hue.fade });
+  const base = paint({ color: map ? '#ffffff' : a.hue.hair, stuff: 'hair', gloss: 0.55, map });
+  /* 用漸層時底色是白的，描邊的顏色要另外給 */
+  const main = map ? paint({ ...base, ink: a.hue.hair }) : base;
+  const parts: Part[] = [];
+  if (!bald) {
+    const cap = onHead(capGeo(head, a.hair), seat);
+    parts.push({
+      id: 'cap',
+      geo: cap,
+      skin: rigid(cap, B.head),
+      paint: paint({ color: tint(a.hue.hair, 0.93), stuff: 'hair', line: 0 }),
+    });
+  }
+  const locks = bald ? [] : locksOf(a, rig);
+  const meshes = hairMeshes(locks, head).map((m) => ({ ...m, id: `hair-${m.color ?? 'main'}` }));
+  const hold = hangingSkin(rig, seat);
+  for (const m of meshes) {
+    const g = onHead(m.geo, seat);
+    parts.push({
+      id: m.id,
+      geo: g,
+      skin: hold(g),
+      sway: m.sway,
+      paint:
+        m.color === null
+          ? main
+          : m.color === 'band'
+            ? paint({ color: a.hue.band, stuff: 'cloth' })
+            : paint({ color: m.color, stuff: 'hair', gloss: 0.55 }),
+    });
+  }
+  return { parts, locks, meshes, seat, head };
+}
+/** 很長的頭髮：脖子以下慢慢改成跟著身體，低頭、轉頭時才不會整片甩過去 */
+const hangingSkin = (rig: Rig, seat: HeadSeat) => {
+  const f = hangWeights(rig, seat);
+  return (g: Geo): Skin => skinOf(g.position, (_x, y) => f(y));
+};
+export const hangWeights = (rig: Rig, seat: HeadSeat): ((y: number) => Weights) => {
+  const y1 = seat.at[1] - 1;
+  const y0 = rig.place.chest.p.y + 4;
+  return (y) => {
+    const t = Math.min(1, Math.max(0, (y1 - y) / (y1 - y0)));
+    const k = t * t * (3 - 2 * t) * 0.85;
+    if (k < 0.01) return only(B.head);
+    const w = Math.min(1, Math.max(0, (rig.place.chest.p.y - y) / 26)) * 0.6;
+    return [
+      [B.head, 1 - k],
+      [B.chest, k * (1 - w)],
+      [B.hips, k * w],
+    ];
+  };
+};
+
+/* ---------- 配件 ---------- */
+export function gearParts(a: Avatar, rig: Rig): Part[] {
+  const head = headModel(a.head);
+  const seat = seatOf(rig);
+  const g = a.gear;
+  const pate = pateOf(head, 1.5 * (a.hair.volume / 100));
+  const s = (k: keyof typeof g) => g[k].size / 100;
+  const out: Part[] = [];
+  const place = (slot: keyof typeof g, list: GearPart[]) => {
+    const { a: main, b: second } = g[slot];
+    const tone: Record<GearPart['tone'], string> = {
+      a: main,
+      b: second,
+      metal: a.hue.metal,
+      glass: '#dff1ff',
+      dark: '#2f2c36',
+      light: '#fbf8f2',
+      shadow: '#5f8a55',
+    };
+    list.forEach((p, i) => {
+      const made = p.flat || p.alpha ? p.geo : outside(p.geo);
+      const geo = p.bind && p.bind !== 'head' ? made : onHead(made, seat);
+      out.push({
+        id: `${slot}:${p.id}:${i}`,
+        geo,
+        skin: rigid(geo, B[p.bind ?? 'head']),
+        ...(p.sway ? { sway: p.sway } : {}),
+        paint: paint({
+          color: tone[p.tone],
+          stuff: p.stuff ?? (p.tone === 'metal' ? 'metal' : 'cloth'),
+          double: p.double ?? true,
+          line: p.line ?? 1,
+          ...(p.glow ? { glow: p.glow, cast: false, receive: false } : {}),
+          ...(p.alpha !== undefined && p.alpha < 1 ? { alpha: p.alpha } : {}),
+          ...(p.flat ? { flat: true } : {}),
+        }),
+      });
+    });
+  };
+  place('hat', hatParts(g.hat.kind as never, pate, s('hat')));
+  place('pin', pinParts(g.pin.kind as never, pate, s('pin')));
+  place('glasses', glassesParts(g.glasses.kind as never, head, eyePlace(a.face, head)));
+  place('mask', faceParts(g.mask.kind as never, head, mouthPlace(a.face, head).y));
+  place('ears', beastEars(g.ears.kind as never, pate, s('ears')));
+  place('horns', hornParts(g.horns.kind as never, pate, s('horns')));
+  place('halo', haloParts(g.halo.kind as never, pate, s('halo')));
+  place('earring', earringParts(g.earring.kind as never, head));
+  const chest = rig.place.chest.p;
+  const hips = rig.place.hips.p;
+  const coat = a.outfit.outer.kind === 'none' ? 0 : 2.4;
+  place(
+    'wings',
+    wingParts(
+      g.wings.kind as never,
+      [0, chest.y + 11, -9.5 * (a.body.chest / 100) - coat],
+      s('wings'),
+    ),
+  );
+  place(
+    'tail',
+    tailParts(g.tail.kind as never, [0, hips.y + 3, -10.5 * (a.body.hip / 100)], s('tail')),
+  );
+  return out;
+}
+
+/* ---------- 衣服 ---------- */
+export function wearParts(a: Avatar, w: Wardrobe): Part[] {
+  const skin = paint({ color: a.hue.skin, stuff: 'skin' });
+  const out: Part[] = w.skin.map((p) => ({ ...p, paint: skin }));
+  const joined = a.outfit.bottom.joined && a.outfit.top.on;
+  for (const { slot, parts } of w.clothes) {
+    const f: Fabric | null =
+      slot === 'suit' ? null : a.cloth[(slot === 'bottom' && joined ? 'top' : slot) as ClothSlot];
+    for (const p of parts) {
+      const color = !f
+        ? a.hue.suit
+        : p.tone === 'metal'
+          ? a.hue.metal
+          : p.tone === 'sub'
+            ? f.sub
+            : p.tone === 'trim'
+              ? f.trim
+              : p.tone === 'skin'
+                ? a.hue.skin
+                : p.tone === 'inner'
+                  ? a.hue.suit
+                  : f.main;
+      const map =
+        f && p.print && p.tone === 'main' ? patternTexture(f.pattern, f.main, f.ink) : null;
+      out.push({
+        id: p.id,
+        geo: p.geo,
+        skin: p.skin,
+        ...(p.sway ? { sway: p.sway } : {}),
+        paint: paint({
+          color: map ? '#ffffff' : color,
+          ...(map ? { map, ink: color } : {}),
+          stuff:
+            p.tone === 'metal' || p.tone === 'plate'
+              ? 'metal'
+              : slot === 'shoes'
+                ? 'leather'
+                : 'cloth',
+          double: p.double,
+          line: p.line,
+          ...(p.tone === 'plate'
+            ? { gloss: 0.4 }
+            : p.tone === 'metal' || slot === 'shoes'
+              ? { gloss: 0.18 }
+              : {}),
+        }),
+      });
+    }
+  }
+  return out;
+}
+
+/* ---------- 手上拿的 ---------- */
+const plain = (g: BufferGeometry): Geo => {
+  const n = g.getAttribute('position').count;
+  const index = g.getIndex();
+  return {
+    position: Float32Array.from(g.getAttribute('position').array),
+    normal: Float32Array.from(g.getAttribute('normal').array),
+    uv: new Float32Array(n * 2),
+    index: index ? Uint32Array.from(index.array) : Uint32Array.from({ length: n }, (_, i) => i),
+  };
+};
+export function propParts(rig: Rig, held: Record<Side, Hold>, color: string): Part[] {
+  const out: Part[] = [];
+  const RAD = Math.PI / 180;
+  for (const side of ['L', 'R'] as const) {
+    const h = held[side];
+    if (h.kind === 'none') continue;
+    const s = signOf(side);
+    const { p, q } = rig.place[`hand${side}`];
+    const spin = (x: number, y: number, z: number, a: number) =>
+      q.clone().set(x * Math.sin(a / 2), y * Math.sin(a / 2), z * Math.sin(a / 2), Math.cos(a / 2));
+    /* 東西的 y 對到大拇指（+z）、z 對到手指（−y） */
+    const turn = spin(1, 0, 0, Math.PI / 2)
+      .multiply(spin(0, 0, 1, h.turn[2] * RAD * s))
+      .multiply(spin(1, 0, 0, h.turn[0] * RAD))
+      .multiply(spin(0, 1, 0, h.turn[1] * RAD * s));
+    const size = h.size / 100;
+    const grip = gripAt(side).multiplyScalar(rig.body.hand / 100);
+    grip.add(p.clone().set(0, h.slide, 0).applyQuaternion(turn));
+    heldParts(h.kind, s, h.pull / 100).forEach((v, i) => {
+      const g = plain(v.geometry);
+      v.geometry.dispose();
+      const w = p.clone();
+      const move = (x: number, y: number, z: number, at: boolean): V3 => {
+        w.set(x, y, z);
+        if (at) w.multiplyScalar(size);
+        w.applyQuaternion(turn);
+        if (at) w.add(grip);
+        w.applyQuaternion(q);
+        if (at) w.add(p);
+        return [w.x, w.y, w.z];
+      };
+      const normal = new Float32Array(g.normal.length);
+      for (let j = 0; j < normal.length; j += 3)
+        normal.set(
+          move(g.normal[j] as number, g.normal[j + 1] as number, g.normal[j + 2] as number, false),
+          j,
+        );
+      const geo = { ...warp(g, (x, y, z) => move(x, y, z, true)), normal };
+      out.push({
+        id: `held:${side}:${i}`,
+        geo,
+        skin: rigid(geo, B[`hand${side}`]),
+        paint: paint({
+          color:
+            v.shade > 0 ? mixHex(color, '#ffffff', 0.55) : v.shade < 0 ? tint(color, 0.6) : color,
+          stuff: 'metal',
+          double: true,
+          gloss: 0.12,
+        }),
+      });
+    });
+  }
+  return out;
+}
+export { OUTERS };

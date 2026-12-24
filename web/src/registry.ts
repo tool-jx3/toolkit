@@ -2207,6 +2207,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'ThreadFit', url: 'https://github.com/ycwdjb599-hub/ThreadFit' },
   },
+  {
+    id: 'avatar-studio',
+    name: '立體捏角色',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Humanoit', url: 'https://github.com/azakhary/humanoit' },
+  },
 
   /* 第三次搜尋的一批（2026-12-24） */
   {

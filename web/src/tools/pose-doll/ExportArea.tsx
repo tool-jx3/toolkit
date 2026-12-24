@@ -2,10 +2,17 @@
 import { Copy, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import { ANGLE_IDS, type AngleId } from '@/core/doll/angles';
-import { CHARA_PROMPT_ID, CLOTH_FOLDS_ID, POSE_DOLL_ID, sendPose } from '@/core/doll/share';
+import {
+  AVATAR_STUDIO_ID,
+  CHARA_PROMPT_ID,
+  CLOTH_FOLDS_ID,
+  POSE_DOLL_ID,
+  sendPose,
+} from '@/core/doll/share';
 import { type DollStage, KINDS, type MapKind } from '@/core/doll/stage';
 import { copyImage } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
+import { getTool } from '@/registry';
 import {
   Button,
   Chips,
@@ -249,7 +256,9 @@ function Prompts() {
         : { title: '沒辦法複製圖片，請到「圖片」存成 PNG。', tone: 'warning' },
     );
   };
-  const send = async (to: typeof CHARA_PROMPT_ID | typeof CLOTH_FOLDS_ID) => {
+  const send = async (
+    to: typeof CHARA_PROMPT_ID | typeof CLOTH_FOLDS_ID | typeof AVATAR_STUDIO_ID,
+  ) => {
     const now = tool.now();
     const { yaw, pitch } = getStage()?.getLook() ?? { yaw: 25, pitch: 6 };
     const r = await sendPose(to, POSE_DOLL_ID, {
@@ -266,7 +275,7 @@ function Prompts() {
     else if (!r.opened)
       toast({
         title: '新分頁被瀏覽器擋住了',
-        description: `打開「${to === CLOTH_FOLDS_ID ? '布料皺褶參考' : '角色提示詞'}」就會收到。`,
+        description: `打開「${getTool(to)?.name ?? ''}」就會收到。`,
         tone: 'warning',
       });
   };
@@ -362,6 +371,19 @@ function Prompts() {
           data-testid="pose-to-cloth"
         >
           穿上衣服看皺褶
+        </Button>
+      </Section>
+      <Section
+        title="給立體角色"
+        fixed
+        description="到「立體捏角色」，讓你捏的角色擺出這個姿勢，再存成立繪、動圖或 3D 檔。"
+      >
+        <Button
+          icon={<ExternalLink />}
+          onClick={() => send(AVATAR_STUDIO_ID)}
+          data-testid="pose-to-avatar"
+        >
+          給立體角色
         </Button>
       </Section>
       <Section title="怎麼用" persistKey="pose-doll:how">

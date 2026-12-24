@@ -700,6 +700,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'full-figure': UserRoundPen,
   'hero-mini': ChessKnight,
   'cloth-folds': Waves,
+  'avatar-studio': CircleUserRound,
   'mini-room': House,
   'voxel-walker': PersonStanding,
   gamebook: Milestone,

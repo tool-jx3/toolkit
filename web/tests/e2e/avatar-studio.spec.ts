@@ -1,0 +1,365 @@
+/** 立體捏角色：現成角色、隨機、留下來、換零件、弄頭髮、拖姿勢、表情、匯出、送姿勢、視覺回歸 */
+import { expect, type Page, test } from '@playwright/test';
+import { unzipSync } from 'fflate';
+import { bytesOf, download, nextStep, openTool, visualTests } from './docToolHelpers';
+
+const ID = 'avatar-studio';
+test.use({ actionTimeout: 15_000, contextOptions: { reducedMotion: 'reduce' } });
+const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true }).click();
+const radio = (page: Page, name: string) =>
+  page.getByRole('radio', { name, exact: true }).first().click();
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+type Rec = Record<string, unknown>;
+interface Doc {
+  now: {
+    name: string;
+    body: Record<string, number>;
+    hair: Record<string, string | number>;
+    edits: Record<string, Rec>;
+    extra: Rec[];
+    outfit: { top: Rec; bottom: Rec; outer: Rec } & Record<string, unknown>;
+    cloth: Record<string, Record<string, string>>;
+    gear: Record<string, Record<string, string>>;
+    face: Record<string, unknown>;
+  };
+  mood: string;
+  x: Record<string, number>;
+  pose: { pose: string; joints: Record<string, number[]>; held: Record<string, { kind: string }> };
+  scene: Record<string, unknown>;
+  kept: unknown[];
+  set: string[];
+  seconds: number;
+}
+interface Cam {
+  yaw: number;
+  pitch: number;
+  span: number;
+}
+interface Hook {
+  now(): Doc;
+  edit(f: (d: Doc) => void): void;
+  view(): { shot: string; lock: string; mode: string; cam: Cam | null; ready: boolean };
+  patch(v: Rec): void;
+  aim(shot: string): void;
+  studio(): {
+    stage: {
+      project(p: unknown): { x: number; y: number };
+      getCamera(): Cam;
+    };
+    stand: {
+      place: Record<string, { p: { clone(): { applyMatrix4(m: unknown): unknown } } }>;
+      matrix: unknown;
+    };
+  };
+}
+const on = <T>(page: Page, f: (h: Hook) => T) =>
+  page.evaluate(`(${f.toString()})(window.__avatar)`) as Promise<T>;
+const doc = (page: Page) => on(page, (h) => h.now());
+const ready = (page: Page) =>
+  expect(page.getByTestId('avatar-canvas')).toHaveAttribute('data-ready', 'true', {
+    timeout: 60_000,
+  });
+async function open(page: Page) {
+  const errors = await openTool(page, ID);
+  await ready(page);
+  return errors;
+}
+/** 在畫面上拖曳（0～1 的位置） */
+async function drag(page: Page, from: [number, number], to: [number, number]) {
+  const canvas = page.getByTestId('avatar-canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const b = await canvas.boundingBox();
+  if (!b) throw new Error('沒有畫布');
+  const at = ([x, y]: [number, number]) => [b.x + x * b.width, b.y + y * b.height] as const;
+  await page.mouse.move(...at(from));
+  await page.mouse.down();
+  await page.mouse.move(...at(to), { steps: 6 });
+  await page.mouse.up();
+}
+async function save(page: Page, label: string) {
+  await button(page, label).last().click();
+  const link = page.getByTestId('export-result').getByRole('link', { name: '下載' });
+  await expect(link).toBeVisible({ timeout: 90_000 });
+  const name = await link.getAttribute('download');
+  const d = await download(page, () => link.click());
+  return { name: name ?? '', bytes: await bytesOf(d) };
+}
+const output = async (page: Page, kind: string) => {
+  await tab(page, '匯出');
+  await radio(page, kind);
+};
+
+test('現成的角色、隨機、名字、留下來、復原', async ({ page }) => {
+  const errors = await open(page);
+  await page.getByTestId('avatar-sample-knight').click();
+  await ready(page);
+  let d = await doc(page);
+  expect(d.pose.pose).toBe('sword-rest');
+  expect(d.mood).toBe('serious');
+  await page.getByRole('textbox', { name: '名字' }).fill('賽雷');
+  await page.getByTestId('avatar-keep').click();
+  expect((await doc(page)).kept).toHaveLength(1);
+  await nextStep(page);
+  const before = JSON.stringify(d.now.outfit);
+  await page.getByTestId('avatar-roll-hair').click();
+  d = await doc(page);
+  expect(JSON.stringify(d.now.outfit)).toBe(before);
+  await nextStep(page);
+  await page.getByTestId('avatar-roll-all').click();
+  await ready(page);
+  expect(JSON.stringify((await doc(page)).now.outfit)).not.toBe(before);
+  await page.getByRole('button', { name: '復原' }).click();
+  expect(JSON.stringify((await doc(page)).now.outfit)).toBe(before);
+  await page.getByTestId('avatar-kept').getByRole('button', { name: /賽雷/ }).click();
+  expect((await doc(page)).now.name).toBe('賽雷');
+  await button(page, '拿掉第 1 個').click();
+  await expect(page.getByTestId('avatar-kept')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('身體、臉、表情、頭髮、衣服、配件', async ({ page }) => {
+  const errors = await open(page);
+  await tab(page, '身體');
+  await button(page, 'Q 版').click();
+  await ready(page);
+  expect((await doc(page)).now.body.height).toBeLessThan(130);
+  await button(page, '膚色 5').click();
+
+  await tab(page, '臉');
+  expect((await on(page, (h) => h.view())).shot).toBe('face');
+  await radio(page, '生氣');
+  expect((await doc(page)).x.browTilt).toBe(1);
+  await radio(page, '貓眼');
+  await page.getByRole('switch', { name: '兩隻眼睛不同顏色' }).click();
+  await expect(page.getByText('右眼（上）').first()).toBeVisible();
+
+  await tab(page, '頭髮');
+  await radio(page, '雙馬尾');
+  expect((await doc(page)).now.hair.tail).toBe('twin');
+  await page.getByRole('switch', { name: '髮尾漸層' }).click();
+
+  await tab(page, '衣服');
+  expect((await on(page, (h) => h.view())).shot).toBe('full');
+  await radio(page, '泡泡袖');
+  expect((await doc(page)).now.outfit.top.sleeve).toBe('puff');
+  await radio(page, '愛心');
+  expect((await doc(page)).now.cloth.top?.pattern).toBe('hearts');
+  await radio(page, '外套');
+  await radio(page, '斗篷');
+  await ready(page);
+  expect((await doc(page)).now.outfit.outer.kind).toBe('cloak');
+
+  await tab(page, '配件');
+  await button(page, '翅膀').click();
+  await radio(page, '惡魔');
+  expect((await doc(page)).now.gear.wings).toMatchObject({ kind: 'devil', a: '#3a2b3f' });
+  await ready(page);
+  expect(errors).toEqual([]);
+});
+
+test('在畫面上剪頭髮、染頭髮、選一縷，可以復原', async ({ page }) => {
+  const errors = await open(page);
+  await on(page, (h) => {
+    h.patch({ mode: 'hair', tool: 'cut' });
+    h.aim('bust');
+  });
+  await page.waitForTimeout(400);
+  await drag(page, [0.12, 0.72], [0.88, 0.7]);
+  await expect
+    .poll(async () => Object.values((await doc(page)).now.edits).some((e) => (e.cut as number) < 1))
+    .toBe(true);
+  await nextStep(page);
+  const cut = Object.keys((await doc(page)).now.edits).length;
+  await radio(page, '染');
+  await drag(page, [0.35, 0.3], [0.65, 0.32]);
+  await expect
+    .poll(async () => Object.values((await doc(page)).now.edits).filter((e) => e.color).length)
+    .toBeGreaterThan(1);
+  await page.getByRole('button', { name: '復原' }).click();
+  expect(Object.values((await doc(page)).now.edits).filter((e) => e.color)).toHaveLength(0);
+  expect(Object.keys((await doc(page)).now.edits)).toHaveLength(cut);
+  await radio(page, '選一縷');
+  await drag(page, [0.45, 0.3], [0.45, 0.3]);
+  await expect.poll(async () => (await on(page, (h) => h.view())).lock).not.toBe('');
+  await button(page, '拿掉').click();
+  expect(Object.values((await doc(page)).now.edits).some((e) => e.gone)).toBe(true);
+  await button(page, '全部變回原本').click();
+  expect((await doc(page)).now.edits).toEqual({});
+  expect(errors).toEqual([]);
+});
+
+test('姿勢：挑一個、拖圓點、手上拿東西、鏡頭', async ({ page }) => {
+  const errors = await open(page);
+  await tab(page, '姿勢');
+  await page.getByRole('searchbox', { name: '找姿勢' }).fill('雙手叉腰');
+  await page
+    .getByRole('button', { name: /雙手叉腰/ })
+    .first()
+    .click();
+  const at = (await doc(page)).pose;
+  expect(at.pose).not.toBe('contrapposto');
+  await on(page, (h) => h.patch({ mode: 'pose' }));
+  await page.waitForTimeout(400);
+  const knee = await on(page, (h) => {
+    const s = h.studio();
+    return s.stage.project(s.stand.place.shinL?.p.clone().applyMatrix4(s.stand.matrix));
+  });
+  await drag(page, [knee.x, knee.y], [knee.x + 0.12, knee.y - 0.08]);
+  await expect
+    .poll(async () => JSON.stringify((await doc(page)).pose.joints.thighL))
+    .not.toBe(JSON.stringify(at.joints.thighL));
+
+  await page.getByRole('button', { name: /^右手/ }).click();
+  await page.getByRole('combobox').first().click();
+  await page.getByRole('option', { name: '長劍' }).click();
+  expect((await doc(page)).pose.held.R?.kind).not.toBe('none');
+
+  await tab(page, '畫面');
+  await button(page, '背面').click();
+  expect(Math.abs((await on(page, (h) => h.studio().stage.getCamera())).yaw)).toBeGreaterThan(150);
+  await page.getByRole('switch', { name: '描邊' }).click();
+  expect((await doc(page)).scene.lines).toBe(false);
+  await page.getByTestId('avatar-canvas').press('ArrowRight');
+  await button(page, '動起來').click();
+  await page.waitForTimeout(500);
+  await button(page, '動起來').click();
+  expect(errors).toEqual([]);
+});
+
+test('存透明圖、表情差分 @serial', async ({ page }) => {
+  const errors = await open(page);
+  await output(page, '圖片');
+  const png = await save(page, '匯出 PNG');
+  expect(png.name).toBe('立體角色.png');
+  expect(png.bytes.readUInt32BE(16)).toBe(1200);
+  expect(png.bytes.readUInt32BE(20)).toBe(1600);
+  /* 角落是透明的、中間有角色 */
+  const alpha = await page.evaluate(async (b64) => {
+    const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const bmp = await createImageBitmap(new Blob([bin], { type: 'image/png' }));
+    const c = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d');
+    if (!c) return [];
+    c.drawImage(bmp, 0, 0);
+    let solid = 0;
+    const { data } = c.getImageData(0, 0, bmp.width, bmp.height);
+    for (let i = 3; i < data.length; i += 4) if (data[i] === 255) solid++;
+    return [data[3], solid / (bmp.width * bmp.height)];
+  }, png.bytes.toString('base64'));
+  expect(alpha[0]).toBe(0);
+  expect(alpha[1]).toBeGreaterThan(0.08);
+
+  await on(page, (h) =>
+    h.edit((d) => {
+      d.now.name = '小夜';
+      d.set = ['happy', 'cry'];
+    }),
+  );
+  await radio(page, '表情差分');
+  const zip = await save(page, '匯出 ZIP');
+  expect(zip.name).toBe('小夜_表情 2 種.zip');
+  const files = unzipSync(zip.bytes);
+  expect(Object.keys(files).sort()).toEqual(
+    ['小夜_哭.png', '小夜_總覽.png', '小夜_開心.png'].sort(),
+  );
+  expect(
+    Buffer.from(files['小夜_哭.png'] ?? []).equals(Buffer.from(files['小夜_開心.png'] ?? [])),
+  ).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('動圖：GIF 有好幾格 @serial', async ({ page }) => {
+  const errors = await open(page);
+  await on(page, (h) =>
+    h.edit((d) => {
+      d.seconds = 1;
+    }),
+  );
+  await output(page, '動圖');
+  await page.getByRole('radio', { name: 'GIF', exact: true }).click();
+  const gif = await save(page, '匯出 GIF');
+  expect(gif.name).toBe('立體角色_待機.gif');
+  let frames = 0;
+  for (let i = 0; i < gif.bytes.length - 3; i++)
+    if (gif.bytes[i] === 0x21 && gif.bytes[i + 1] === 0xf9 && gif.bytes[i + 2] === 4) frames++;
+  expect(frames).toBeGreaterThan(8);
+  expect(errors).toEqual([]);
+});
+
+test('VRM 與 GLB @serial', async ({ page }) => {
+  const errors = await open(page);
+  await output(page, '3D 檔');
+  await page.getByRole('textbox', { name: '名字' }).fill('小夜');
+  const read = (b: Buffer) => {
+    expect(b.subarray(0, 4).toString()).toBe('glTF');
+    expect(b.readUInt32LE(8)).toBe(b.length);
+    return JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8'));
+  };
+  const vrm = await save(page, '匯出 VRM');
+  expect(vrm.name).toBe('小夜.vrm');
+  const j = read(vrm.bytes);
+  const v = j.extensions.VRMC_vrm;
+  expect(v.specVersion).toBe('1.0');
+  expect(v.meta.name).toBe('小夜');
+  expect(v.meta.authors).toHaveLength(1);
+  for (const b of ['hips', 'spine', 'head', 'leftHand', 'rightFoot', 'leftThumbMetacarpal'])
+    expect(j.nodes[v.humanoid.humanBones[b].node], b).toBeTruthy();
+  for (const e of [
+    'happy',
+    'angry',
+    'sad',
+    'relaxed',
+    'surprised',
+    'aa',
+    'blink',
+    'blinkLeft',
+    'lookUp',
+  ])
+    expect(v.expressions.preset[e]?.morphTargetBinds, e).toHaveLength(1);
+  expect(v.expressions.custom).toHaveProperty('害羞');
+  expect(j.extensions.VRMC_springBone.springs.length).toBeGreaterThan(8);
+  /* 每一塊臉的表情數量都一樣 */
+  const face = j.meshes.find((m: { name: string }) => m.name === 'Face');
+  const counts = face.primitives.map((p: { targets: unknown[] }) => p.targets.length);
+  expect(new Set(counts).size).toBe(1);
+  expect(counts[0]).toBe(face.extras.targetNames.length);
+  /* 雙腳左右對稱、頭在最上面 */
+  const world = (n: number): number[] => {
+    const up = j.nodes.findIndex((m: { children?: number[] }) => m.children?.includes(n));
+    const t = j.nodes[n].translation ?? [0, 0, 0];
+    return up < 0 ? t : world(up).map((x, i) => x + t[i]);
+  };
+  const [l, r] = ['leftFoot', 'rightFoot'].map((b) => world(v.humanoid.humanBones[b].node));
+  expect((l?.[0] ?? 0) + (r?.[0] ?? 0)).toBeCloseTo(0, 3);
+  expect(l?.[0]).toBeGreaterThan(0.02);
+  expect(world(v.humanoid.humanBones.head.node)[1]).toBeGreaterThan(1.2);
+
+  await page.getByRole('radio', { name: 'GLB', exact: true }).click();
+  const glb = await save(page, '匯出 GLB');
+  const g = read(glb.bytes);
+  expect(g.meshes[0].primitives.length).toBeGreaterThan(8);
+  expect(g.skins).toBeUndefined();
+  expect(errors).toEqual([]);
+});
+
+test('從人物姿勢參考把姿勢送過來', async ({ page, context }) => {
+  await openTool(page, 'pose-doll');
+  await page.getByRole('searchbox', { name: '找姿勢' }).fill('雙手叉腰');
+  await page
+    .getByRole('button', { name: /雙手叉腰/ })
+    .first()
+    .click();
+  await page.getByRole('tab', { name: '匯出', exact: true }).click();
+  await page.getByRole('radio', { name: '提示詞' }).click();
+  const [next] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByTestId('pose-to-avatar').click(),
+  ]);
+  await expect(next.getByText('收到姿勢了').first()).toBeVisible({ timeout: 40_000 });
+  await ready(next);
+  expect((await doc(next)).pose.pose).not.toBe('contrapposto');
+});
+
+visualTests(ID, async (page) => {
+  await ready(page);
+  await page.waitForTimeout(500);
+});
