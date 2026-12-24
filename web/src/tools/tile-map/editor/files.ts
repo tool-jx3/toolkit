@@ -3,7 +3,7 @@
  * 帶到別的瀏覽器也畫得出來；開啟時那些自訂圖塊也收進圖庫（刪過的不收，見 model/library.ts 的 adoptTiles）。
  * 開啟專案檔算一步復原（可以按「復原」回到原本的地圖）。
  */
-import { downloadBytes, pickFiles, readAsBytes, safeFileName } from '@/core/files';
+import { downloadBytes, pickFiles, readAsBytes, readZipNames, safeFileName } from '@/core/files';
 import {
   type ParsedProject,
   type ProjectBinary,
@@ -12,6 +12,7 @@ import {
   serializeProjectZip,
 } from '@/core/storage';
 import { CodecError, decodeMap, type EncodedMap, encodeMap } from '../model/codec';
+import { mapKind } from '../model/exchange';
 import { adoptTiles } from '../model/library';
 import { pruneDefs } from '../model/map';
 import type { PrintSettings } from '../model/print';
@@ -40,7 +41,11 @@ export interface ProjectData {
   print?: PrintSettings;
 }
 
-export const OPEN_ACCEPT = '.zip,.json,application/zip,application/json';
+export const OPEN_ACCEPT = '.zip,.json,.tmj,.tmx,.ldtk,application/zip,application/json';
+/** 別的地圖編輯器的檔案（副檔名） */
+const MAP_FILE = /\.(tmj|tmx|tsx|tsj|ldtk|ldtkl)$/i;
+export const openMaps = (files: readonly File[]): void =>
+  setEditor({ dialog: 'maps', importFiles: [...files] });
 
 /** 檔名主體（地圖名稱；空的時「未命名地圖」） */
 export const fileBase = (name: string): string =>
@@ -173,10 +178,24 @@ export async function applyProject(
   return { warnings };
 }
 
+/** Tiled 的 .json，或裝著 Tiled、LDtk 地圖的 ZIP */
+function hasMap(bytes: Uint8Array): boolean {
+  if (bytes[0] !== 0x50 || bytes[1] !== 0x4b) return !!mapKind(bytes);
+  return readZipNames(bytes).some((e) => /\.(tmj|tmx|ldtk)$/i.test(e.name));
+}
+
 /** 讀一個檔案（Ctrl＋O、拖放）：本工具的專案檔；不是時顯示錯誤 */
 export async function openFile(file: File): Promise<boolean> {
+  if (MAP_FILE.test(file.name)) {
+    openMaps([file]);
+    return true;
+  }
   try {
     const bytes = await readAsBytes(file);
+    if (hasMap(bytes)) {
+      openMaps([file]);
+      return true;
+    }
     const project = parseProjectBytes(bytes, TOOL_ID);
     const r = await applyProject(project, project.files, file.name);
     notify(S.project.opened, r.warnings.length ? 'warning' : 'success', {
@@ -201,6 +220,10 @@ export function dropFiles(files: readonly File[]): void {
   const images = files.filter(
     (f) => /^image\/(png|jpeg|webp)$/.test(f.type) || /\.(png|jpe?g|webp)$/i.test(f.name),
   );
+  if (files.some((f) => MAP_FILE.test(f.name))) {
+    openMaps(files);
+    return;
+  }
   if (files.length === 1 && /\.(zip|json)$/i.test(files[0].name)) {
     void openFile(files[0]);
     return;

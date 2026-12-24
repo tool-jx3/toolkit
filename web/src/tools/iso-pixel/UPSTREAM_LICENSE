@@ -1,0 +1,98 @@
+Pixel Barista — Dual License
+============================
+
+1. Art Assets, Starters, Mannequins, Pose Cards & Showcase Media (CC0 1.0 Universal)
+------------------------------------------------------------------------------------
+All original visual assets in this repository — including `assets/`, `showcase/`,
+and `skills/nb3-pixel-character-craft/{starters,mannequins,samples}/` — are
+dedicated to the public domain under the Creative Commons Zero v1.0 Universal
+(CC0 1.0) Public Domain Dedication:
+
+  https://creativecommons.org/publicdomain/zero/1.0/
+
+To the extent possible under law, the authors have waived all copyright and
+related or neighboring rights to these clean-room original assets. You may copy,
+modify, distribute, and use them in personal or commercial games without asking
+permission or providing attribution.
+
+2. Scripts, Shaders, Engine Templates, Viewer & Documentation (MIT License)
+---------------------------------------------------------------------------
+Copyright (c) 2026 cayden970207 (Pixel Barista)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+----- cayden970207/nb3-pixel-scene-craft -----
+
+Dual License — nb3-pixel-scene-craft (Pixel Barista)
+
+1. Visual Showcase Samples (`samples/`): CC0 1.0 Universal (Public Domain)
+   https://creativecommons.org/publicdomain/zero/1.0/
+
+2. Scripts, Prompts & Documentation (`scripts/`, `references/`, `*.md`): MIT License
+
+Copyright (c) 2026 cayden970207
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+----- cayden970207/pixel-water-and-25d-layers -----
+
+Dual License — pixel-water-and-25d-layers (Pixel Barista)
+
+1. Visual Showcase Samples (`samples/`): CC0 1.0 Universal (Public Domain)
+   https://creativecommons.org/publicdomain/zero/1.0/
+
+2. Shaders, Templates, Scripts & Documentation (`shaders/`, `templates/`, `scripts/`, `references/`, `*.md`): MIT License
+
+Copyright (c) 2026 cayden970207
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

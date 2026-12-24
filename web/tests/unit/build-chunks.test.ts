@@ -352,6 +352,7 @@ const KNOWN_MODULE_WORK: Record<string, string> = {
     'import pdf.js 的 worker 程式（主執行緒模式）；只有 pdf.worker 用到，不經過入口',
   'core/qr/rs.ts':
     'Reed-Solomon 的查表（只給自己用）；經過 core/qr 的入口，列在 IMPORT_TIME_WORK_ALLOWED',
+  'core/wfc/grow.worker.ts': 'Worker 的入口（exposeApi）',
 };
 
 describe('listModuleWork：頂層會做事的非入口模組', () => {

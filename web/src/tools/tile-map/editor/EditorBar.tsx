@@ -3,6 +3,7 @@
  */
 import {
   Download,
+  FileInput,
   FilePlus2,
   Grid3x3,
   Maximize,
@@ -56,6 +57,15 @@ export function EditorBar() {
         data-testid="new-map"
       >
         {S.bar.newMap}
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        icon={<FileInput />}
+        onClick={() => setEditor({ dialog: 'maps', importFiles: [] })}
+        data-testid="open-maps"
+      >
+        {S.bar.maps}
       </Button>
       <TextInput
         aria-label={S.bar.mapName}

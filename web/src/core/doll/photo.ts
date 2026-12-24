@@ -281,6 +281,19 @@ export function fingersFrom(points: readonly Vector3[], side: Side): Fingers {
   return done;
 }
 
+const inPalm = (f: readonly Vector3[], palm: Quaternion, side: Side): Fingers => {
+  const inv = palm.clone().invert();
+  return fingersFrom(
+    f.map((v) => v.clone().sub(f[0]!).applyQuaternion(inv)),
+    side,
+  );
+};
+/** 手的 21 個點 → 每根手指彎多少（和手朝哪邊無關） */
+export function handFingers(points: readonly Spot[], side: Side): Fingers {
+  const f = toStage(points, 0, 0);
+  return inPalm(f, palmTurn(f[0]!, f[5]!, f[17]!, mid(f[9]!, f[13]!)), side);
+}
+
 /* ---------- 全身 ---------- */
 
 export interface PhotoPose {
@@ -297,6 +310,8 @@ export interface PhotoOptions {
   /** 照片是從多高的地方往下拍的（度） */
   pitch: number;
   body: Body;
+  /** 已經算好的手指（影片一格一格套用時先用 `handFingers` 算一次）；不給就從 person.hands 算 */
+  fingers?: Record<Side, Fingers | null>;
 }
 
 /** 兩個旋轉的中間 */
@@ -457,11 +472,7 @@ export function poseFromPerson(person: Person, o: PhotoOptions): PhotoPose {
     if (fine) {
       const f = toStage(fine, yaw, o.pitch);
       q = palmTurn(f[0]!, f[5]!, f[17]!, mid(f[9]!, f[13]!));
-      const inv = q.clone().invert();
-      hands[s] = fingersFrom(
-        f.map((v) => v.clone().sub(f[0]!).applyQuaternion(inv)),
-        s,
-      );
+      hands[s] = o.fingers?.[s] ?? inPalm(f, q, s);
     } else
       q = palmTurn(
         at(`hand${s}`),

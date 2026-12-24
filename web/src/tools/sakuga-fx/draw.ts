@@ -1,15 +1,5 @@
-/** 小圖、轉場的示意場景、精靈圖 */
-import { zipFiles } from '@/core/files';
-import {
-  type Cel,
-  celPainter,
-  celsKey,
-  FPS,
-  isWipe,
-  loops,
-  paintCels,
-  totalFrames,
-} from '@/core/sakugafx';
+/** 小圖、轉場的示意場景 */
+import { type Cel, isWipe, paintCels } from '@/core/sakugafx';
 import { coverOf } from './model';
 
 export const THUMB = { width: 192, height: 108 };
@@ -58,74 +48,4 @@ export function posterOf(cels: readonly Cel[], frame: number): HTMLCanvasElement
   const ctx = canvas.getContext('2d');
   if (ctx) paintThumb(ctx, cels, frame);
   return canvas;
-}
-
-const MAX_SHEET = 8192;
-export function sheetPlan(count: number, w: number, h: number, cellWidth: number) {
-  const cw = Math.round(cellWidth);
-  const ch = Math.max(1, Math.round((cellWidth * h) / w));
-  const columns = Math.min(count, Math.max(1, Math.ceil(Math.sqrt((count * ch) / cw))));
-  const rows = Math.ceil(count / columns);
-  return {
-    cw,
-    ch,
-    columns,
-    rows,
-    width: columns * cw,
-    height: rows * ch,
-    tooBig: columns * cw > MAX_SHEET || rows * ch > MAX_SHEET,
-  };
-}
-/** 精靈圖：所有的格子從左到右、從上到下排成一張 PNG，加一份寫著格數與大小的 JSON */
-export async function spriteSheet(
-  cels: readonly Cel[],
-  size: { width: number; height: number },
-  cellWidth: number,
-  name: string,
-): Promise<Blob> {
-  const count = totalFrames(cels);
-  const p = sheetPlan(count, size.width, size.height, cellWidth);
-  if (p.tooBig) throw new Error('排起來太大了，請把每一格的寬度改小。');
-  const sheet = document.createElement('canvas');
-  sheet.width = p.width;
-  sheet.height = p.height;
-  const ctx = sheet.getContext('2d');
-  if (!ctx) throw new Error('這個瀏覽器沒辦法建立畫布。');
-  const paint = celPainter(cels, size.width, size.height);
-  for (let f = 0; f < count; f++) {
-    const x = (f % p.columns) * p.cw;
-    const y = Math.floor(f / p.columns) * p.ch;
-    ctx.setTransform(p.cw / size.width, 0, 0, p.ch / size.height, x, y);
-    /* 每一格只畫在自己的範圍裡 */
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, size.width, size.height);
-    ctx.clip();
-    paint(ctx, f);
-    ctx.restore();
-    if (f % 8 === 7) await new Promise((ok) => setTimeout(ok));
-  }
-  const png = await new Promise<Blob>((ok, no) =>
-    sheet.toBlob((b) => (b ? ok(b) : no(new Error('存不成 PNG。'))), 'image/png'),
-  );
-  const info = {
-    image: `${name}.png`,
-    frameWidth: p.cw,
-    frameHeight: p.ch,
-    columns: p.columns,
-    rows: p.rows,
-    frames: count,
-    fps: FPS,
-    loop: loops(cels),
-    /* 每一格和前一格是不是同一張圖 */
-    repeated: Array.from(
-      { length: count },
-      (_, f) => f > 0 && celsKey(cels, f) === celsKey(cels, f - 1),
-    ),
-  };
-  const zip = zipFiles([
-    { name: `${name}.png`, data: new Uint8Array(await png.arrayBuffer()), level: 0 },
-    { name: `${name}.json`, data: JSON.stringify(info, null, 2) },
-  ]);
-  return new Blob([zip], { type: 'application/zip' });
 }
