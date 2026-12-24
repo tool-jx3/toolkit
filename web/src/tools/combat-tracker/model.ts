@@ -4,6 +4,7 @@
  * 規格：docs/refactor/specs/combat-tracker.md。
  */
 import type { CombatSeed, CombatSide } from '@/core/combat';
+import { localFileStamp } from '@/core/localDate';
 import { concentrationDc, DEATH_SAVE_DC, DEATH_SAVE_LIMIT } from '@/core/srd5/srd52/combat';
 import { srdCondition } from '@/core/srd5/srd52/conditions';
 
@@ -1019,6 +1020,5 @@ export function originalJson(d: CombatData, now = new Date()): string {
   );
 }
 
-/** 原作的檔名：combat_2026-11-06T12-34-56.json（UTC，照原作） */
-export const originalJsonName = (now = new Date()): string =>
-  `combat_${now.toISOString().slice(0, 19).replace(/:/g, '-')}.json`;
+/** 原作的檔名：combat_2026-11-06T12-34-56.json（原作用 UTC，這裡用使用者的時區） */
+export const originalJsonName = (now = new Date()): string => `combat_${localFileStamp(now)}.json`;

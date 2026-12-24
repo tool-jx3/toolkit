@@ -519,11 +519,14 @@ export function createToolStore<T extends object>(
       last = 0;
       repeat = null;
     },
+    /* 復原、重做之後的下一個變更一定算新的一步：併進前一步的話不能復原，重做還會把它蓋掉（2026-12-24） */
     undo: (steps) => {
+      last = 0;
       repeat = null;
       undoStep(steps);
     },
     redo: (steps) => {
+      last = 0;
       repeat = null;
       redoStep(steps);
     },
