@@ -39,10 +39,10 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import { createOrbitView, type OrbitView } from '@/core/three';
+import type { DollDoc, Figure, Hold, Thing } from './doc';
 import { HANDLES, type Handle, handlePoint } from './edit';
 import { stageSpheres, standing } from './figures';
 import { bodyPieces, handPieces } from './flesh';
-import type { DollDoc, Figure, Hold, Thing } from './model';
 import { COLORS, HAND_LINKS, handColor, LIMBS, skeletonOf } from './openpose';
 import { heldParts, type Part, sceneryParts } from './props';
 import { COMPOSE_FRAGMENT, SCREEN_VERTEX, TAG_FRAGMENT, TAG_VERTEX } from './shaders';
@@ -144,8 +144,7 @@ interface Item {
   kind: string;
 }
 
-const PART_ID: Record<string, number> = {};
-[
+const PARTS = [
   'pelvis',
   'belly',
   'chest',
@@ -167,12 +166,10 @@ const PART_ID: Record<string, number> = {};
   'middle',
   'ring',
   'pinky',
-].forEach((k, i) => {
-  PART_ID[k] = 10 + i;
-});
+];
 /** 頭用 1～4（十字線），左邊的部位再加 40；手上的東西 90 起，家具 120 起 */
 const idOf = (part: string, left: boolean) =>
-  part === 'head' ? 1 : PART_ID[part]! + (left ? 40 : 0);
+  part === 'head' ? 1 : 10 + PARTS.indexOf(part) + (left ? 40 : 0);
 
 export interface PaintOptions {
   kind: MapKind;

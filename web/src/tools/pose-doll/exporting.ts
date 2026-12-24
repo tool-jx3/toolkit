@@ -1,12 +1,13 @@
 /** 匯出（規格 3.8）：選幾種圖、幾個角度，一張一個檔或排成一張；OpenPose 的 JSON。 */
+
+import { type AngleId, angleOf } from '@/core/doll/angles';
+import { poseJson } from '@/core/doll/openpose';
+import type { Crop, DollStage, Look, MapKind } from '@/core/doll/stage';
 import { throwIfAborted } from '@/core/encode/cancel';
 import { safeFileName } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import type { ExportBatchOutput, ExportContext, ExportOutput, ExportSettings } from '@/ui';
-import { type AngleId, angleOf } from './angles';
 import { aspectOf, type DollDoc, frameSize } from './model';
-import { poseJson } from './openpose';
-import type { Crop, DollStage, Look, MapKind } from './stage';
 import { ANGLE_LABEL, KIND_LABEL, S } from './strings';
 
 /** 單邊最大（顯示卡的畫布上限以內） */

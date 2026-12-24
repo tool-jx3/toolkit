@@ -2,14 +2,14 @@
 import { FlipVertical2, Minus, Plus, Scan } from 'lucide-react';
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
 import { Vector3 } from 'three';
+import { ANGLES, angleOf, nearAngle } from '@/core/doll/angles';
+import { drag, type Grab, grab, HANDLE_JOINT, type Handle, mirrored } from '@/core/doll/edit';
+import { DollStage, KINDS, type MapKind } from '@/core/doll/stage';
 import { Chips, IconButton, Notice, Segmented } from '@/ui';
 import { Viewport3D } from '@/ui/Viewport3D';
 import { changeFigure, figureIndex, frame, look, pickHandle } from './actions';
-import { ANGLES, angleOf, nearAngle } from './angles';
-import { drag, type Grab, grab, HANDLE_JOINT, type Handle, mirrored } from './edit';
 import { aspectOf, SPREAD, tool } from './model';
 import { getStage, type Mode, patchView, setStage, type TabId, useView, viewNow } from './session';
-import { DollStage, KINDS, type MapKind } from './stage';
 import { ANGLE_LABEL, KIND_HINT, KIND_LABEL, S } from './strings';
 import { holdThumbs } from './thumbs';
 

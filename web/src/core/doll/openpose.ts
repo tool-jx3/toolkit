@@ -3,8 +3,8 @@
  * ControlNet 認的就是這一套。
  */
 import { Vector3 } from 'three';
+import type { Figure } from './doc';
 import { standing } from './figures';
-import type { Figure } from './model';
 import { fingerBones, type Joint, SIDES } from './skeleton';
 
 export const KEYPOINTS = [

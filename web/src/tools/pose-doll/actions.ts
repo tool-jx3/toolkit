@@ -1,10 +1,10 @@
 /** 改人偶、換姿勢、取景：介面上的按鈕與預覽都用這幾個。 */
-import { follow, type Handle } from './edit';
-import { castEntry, type Entry, thingsOf } from './library';
+import { follow, type Handle } from '@/core/doll/edit';
+import { castEntry, type Entry, thingsOf } from '@/core/doll/library';
+import { limbOf } from '@/core/doll/skeleton';
+import type { Crop, Look } from '@/core/doll/stage';
 import { aspectOf, type DollDoc, type Figure, MAX_THINGS, newId, type Thing, tool } from './model';
 import { getStage, patchView, type Saved, viewNow } from './session';
-import { limbOf } from './skeleton';
-import type { Crop, Look } from './stage';
 
 export const DEFAULT_ANGLE = { yaw: 25, pitch: 6 };
 
@@ -114,7 +114,7 @@ export function applySaved(s: Saved): void {
 /* ---------- 選取 ---------- */
 
 /** 拖到某個把手時，「調整」那一頁跟著換 */
-export function pickHandle(h: Handle, joint: import('./skeleton').Joint): void {
+export function pickHandle(h: Handle, joint: import('@/core/doll/skeleton').Joint): void {
   const side = h.endsWith('L') ? 'L' : h.endsWith('R') ? 'R' : null;
   patchView({ joint, ...(side && limbOf(joint) !== 'hips' ? { hand: side } : {}) });
 }
