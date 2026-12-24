@@ -2289,6 +2289,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'Handcraft', url: 'https://github.com/kevintngo/handcraft' },
   },
   {
+    id: 'gym-motion',
+    name: '健身與運動動作',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'TalktoFit 3D Exercises',
+      url: 'https://github.com/cihataykas/talktofit-3d-exercises',
+    },
+  },
+  {
     id: 'cloth-folds',
     name: '布料皺褶參考',
     group: 'G3',

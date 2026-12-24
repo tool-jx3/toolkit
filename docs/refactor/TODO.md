@@ -158,6 +158,8 @@
 | variant-manager | [kou0197/TRPG_Palette](https://github.com/kou0197/TRPG_Palette)（`34f9c3f`，2026-12-19） | 未授權（只參考功能） | 角色、衣裝、表情差分的常用盤：直接拖進 CCFOLIA、記錄哪個劇本用過哪些差分 | 小～中 |
 | clue-map | [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（`a5def8b`，2026-12-19） | MIT（投影的做法參考改寫，附 UPSTREAM_LICENSE） | 360 度場景 2026-12-22 做了一個場景的版本。還沒做的：好幾個場景用箭頭熱點連起來走動；開場轉到指定的方向後自動慢慢轉 | 中 |
 
+- gym-motion 還沒做的（2026-12-25，規格 `specs/gym-motion.md`）：把整段動作直接送到影片動作捕捉、套在自己的 VRM 上（現在是先存 BVH 或 GLB）；送姿勢到人物姿勢參考時，手上的器材一起過去。
+
 ## 內部改善
 
 - clue-map（`engine.ts` 162～172）與 scenario-editor（`exportHtml.ts` 201～274）匯出的 HTML 只用 localStorage 記進度：有的 Chromium 用 `file://` 開時

@@ -483,3 +483,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | npc-sketch、message-box、char-cutin、paper-mini、height-board、icon-maker、id-ticket、共用層（`core/figure` 從 full-figure 搬出來、`ui/useSamplePerson`） | 同一次檢查：示範人物原本是火柴人、灰剪影、色塊。NPC 速寫改成有臉的人，年代、年紀、職業、長相會影響髮型與衣服；其他六個用全身立繪內建的人，使用者放了圖就換掉 | ✅ |
 | 23 個一打開是空白的工具、共用層（`ui/SampleCover`、`core/figure/photo`、`core/figure/store`、`scripts/sample-pictures.mjs`） | 同一次檢查：空白的預覽上先給人看一張做好的成品，按「用這個範例試試」就放進來（原本有範例按鈕的 11 個照舊）；只在還沒動過的時候出現，不蓋掉已有的內容，一步可以復原 | ✅ |
 | focus-zoom | 新工具「集中線放大動畫」（使用者 2026-12-25 貼了「集中線ズームメーカー」的貼文說「加入這個」）；G2，1～6 下拉近或慢慢逼近、七種集中線、直書與一下一行的字、12 個現成的效果，存 GIF／WebP／APNG 與有音效的影片。只加新工具，沒有改共用的模組 | ✅ |
+| gym-motion、共用層（`exportGlb` 多一個選填的 `animations`） | 新工具「健身與運動動作」（使用者 2026-12-24 只貼了一則介紹 TalktoFit 3D Exercises 的貼文，解讀成想在站內有一樣的功能）；G3，680 個動作、男女各一套、用到的肌肉、常見的錯誤與正確的比較，四種圖，存圖、動圖、會動的 GLB、BVH、提示詞，姿勢送到人物姿勢參考等四個工具。原作約 300 MB 的資料轉成 17 MB，用到才下載 | ✅ |
