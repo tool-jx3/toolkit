@@ -1059,24 +1059,6 @@ export function App() {
             </Button>
           )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            icon={<ArrowRight />}
-            disabled={!current || batching || saving}
-            onClick={() => void handOver('variant-manager')}
-          >
-            {S.toNaming}
-          </Button>
-          <Button
-            size="sm"
-            icon={<ArrowRight />}
-            disabled={!current || batching || saving}
-            onClick={() => void handOver('portrait-size')}
-          >
-            {S.toSizing}
-          </Button>
-        </div>
         {faceMode ? (
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -1108,6 +1090,24 @@ export function App() {
             </Button>
           </div>
         ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            icon={<ArrowRight />}
+            disabled={!current || batching || saving}
+            onClick={() => void handOver('variant-manager')}
+          >
+            {S.toNaming}
+          </Button>
+          <Button
+            size="sm"
+            icon={<ArrowRight />}
+            disabled={!current || batching || saving}
+            onClick={() => void handOver('portrait-size')}
+          >
+            {S.toSizing}
+          </Button>
+        </div>
         {faceMode && current && marking ? (
           <Notice tone="info">
             <span data-testid="mark-prompt">
