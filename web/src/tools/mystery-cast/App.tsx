@@ -151,6 +151,7 @@ function Editor({ brokenForm }: { brokenForm: boolean }) {
   return (
     <ToolShell
       toolId={TOOL_ID}
+      pictureFonts
       usage={<Usage />}
       shortcuts={shortcuts}
       headerActions={headerActions}

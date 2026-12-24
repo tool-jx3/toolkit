@@ -1,6 +1,5 @@
 /** 姿勢庫的寫法與常用的手（規格 3.5）。座標怎麼寫看 solve.ts 開頭。 */
-import { bondFrom } from '../edit';
-import { type HandShape, hand } from '../hands';
+
 import {
   EMPTY,
   FIGURE_COLORS,
@@ -10,7 +9,9 @@ import {
   plainFigure,
   THING_COLOR,
   type Thing,
-} from '../model';
+} from '../doc';
+import { bondFrom } from '../edit';
+import { type HandShape, hand } from '../hands';
 import type { Held, Scenery } from '../props';
 import { other, SIDES, type Side } from '../skeleton';
 import { type ArmSpec, type PoseSpec, solvePose } from '../solve';

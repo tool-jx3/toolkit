@@ -1,7 +1,7 @@
 /** 拖曳關節、雙手握住同一把（規格 3.6）。純計算：給一個人偶與新的位置，回傳改過的人偶。 */
 import { Matrix4, Quaternion, Vector3 } from 'three';
+import type { Bond, Figure } from './doc';
 import { standing } from './figures';
-import type { Bond, Figure } from './model';
 import {
   type Joint,
   type Joints,

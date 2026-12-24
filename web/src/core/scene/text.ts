@@ -3,6 +3,7 @@
  * 排版只靠「量字寬」的函式，所以單元測試可以用假的字寬；實際畫圖時由 canvas 量。
  */
 import { fontFamilyCss } from '../fonts';
+import { faceFont } from '../fonts/faces';
 import {
   justifyOpportunity,
   layoutRich,
@@ -16,7 +17,7 @@ type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 /** canvas 的 font 字串 */
 export function fontString(f: TextFont, size = f.size, weight = f.weight ?? 400): string {
-  return `${f.italic ? 'italic ' : ''}${weight} ${size}px ${fontFamilyCss(f.family)}`;
+  return faceFont(`${f.italic ? 'italic ' : ''}${weight} ${size}px ${fontFamilyCss(f.family)}`);
 }
 
 /* ---------- 量字寬（快取） ---------- */

@@ -1,6 +1,23 @@
 /** 人物姿勢參考：立體人偶擺姿勢，存成人偶圖、深度圖、骨架、線稿與提示詞。規格：docs/refactor/specs/pose-doll.md */
 import { Dices, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { BODIES, bodyId } from '@/core/doll/bodies';
+import { bondFrom, copySide, mirrored } from '@/core/doll/edit';
+import { HAND_SHAPES, type HandShape, hand, shapeOf } from '@/core/doll/hands';
+import { CATEGORIES, type Entry, POSES, poseOf } from '@/core/doll/library';
+import type { Held, Scenery } from '@/core/doll/props';
+import { SCENERY } from '@/core/doll/props';
+import { POSE_DOLL_ID, parsePacket } from '@/core/doll/share';
+import {
+  BODY_KEYS,
+  FINGER_KEYS,
+  type Joint,
+  limbOf,
+  other,
+  type Side,
+  zeroJoints,
+} from '@/core/doll/skeleton';
+import { CROPS, type Crop, FOV } from '@/core/doll/stage';
 import {
   Button,
   Chips,
@@ -17,6 +34,7 @@ import {
 } from '@/ui';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { HandoffInbox } from '@/ui/HandoffInbox';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import {
   applyEntry,
@@ -28,11 +46,7 @@ import {
   ownId,
   posed,
 } from './actions';
-import { BODIES, bodyId } from './bodies';
 import { ExportArea } from './ExportArea';
-import { bondFrom, copySide, mirrored } from './edit';
-import { HAND_SHAPES, type HandShape, hand, shapeOf } from './hands';
-import { CATEGORIES, type Entry, POSES, poseOf } from './library';
 import {
   BODY_RANGE,
   DETAILS,
@@ -52,8 +66,6 @@ import {
 } from './model';
 import { Preview } from './Preview';
 import { promptOf } from './prompt';
-import type { Held, Scenery } from './props';
-import { SCENERY } from './props';
 import {
   getStage,
   MAX_SAVED,
@@ -65,16 +77,6 @@ import {
   useView,
   viewNow,
 } from './session';
-import {
-  BODY_KEYS,
-  FINGER_KEYS,
-  type Joint,
-  limbOf,
-  other,
-  type Side,
-  zeroJoints,
-} from './skeleton';
-import { CROPS, type Crop, FOV } from './stage';
 import {
   AXES,
   BODY_LABEL,
@@ -762,6 +764,20 @@ const turn = (deg: number) =>
     turn: ((f.turn + deg + 540) % 360) - 180,
   }));
 
+/** 角色提示詞送來的姿勢與角色的樣子 */
+function receive(text: string): string | null {
+  const p = parsePacket(text);
+  if (!p) return null;
+  const { figures, things, yaw, pitch, crop } = p.staged;
+  tool.edit((d) => {
+    d.figures = figures;
+    d.things = things;
+  });
+  patchView({ who: p.who, figure: figures[0]!.id });
+  frame({ yaw, pitch, crop });
+  return '收到姿勢了';
+}
+
 export function App() {
   const tab = useView((s) => s.data.tab);
   useEffect(() => {
@@ -786,7 +802,10 @@ export function App() {
       usage={S.usage}
       shortcuts={SHORTCUTS}
       onReset={() => {
+        /* 停在同一頁 */
+        const { tab: here } = viewNow();
         useView.getState().reset();
+        patchView({ tab: here });
         requestAnimationFrame(() => frame());
       }}
       settings={
@@ -804,7 +823,16 @@ export function App() {
           ]}
         />
       }
-      preview={<Preview />}
+      preview={
+        <>
+          <HandoffInbox
+            tool={POSE_DOLL_ID}
+            ask="會換掉現在的人偶和家具（可以復原）。"
+            onReceive={receive}
+          />
+          <Preview />
+        </>
+      }
     />
   );
 }

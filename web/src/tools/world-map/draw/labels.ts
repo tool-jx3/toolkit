@@ -6,7 +6,9 @@
  *   彎曲量＝弧度 × 1.4，兩端低 0.32、中間高 0.68 的比例），整串字的中心在曲線的正中間。
  * - 字的外圈用陸地色描邊（國名 4 px、透明度 0.65；地名 3 px、0.8；據點名 4 px），壓在地圖上也看得清楚。
  */
+
 import { fontFamilyCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { layoutOnPath } from '@/core/typeset/onpath';
 import type { FontStyle, LabelFont, Pt } from '../model/types';
 
@@ -51,7 +53,7 @@ type Ctx = CanvasRenderingContext2D;
 
 function setFont(ctx: Ctx, s: LabelSpec) {
   const weight = s.style === 'rounded' ? 400 : (s.weight ?? 400);
-  ctx.font = `${weight} ${s.size}px ${familyCss(s.style)}`;
+  ctx.font = faceFont(`${weight} ${s.size}px ${familyCss(s.style)}`);
 }
 
 /** 弧形文字的曲線（以字的中心為原點） */

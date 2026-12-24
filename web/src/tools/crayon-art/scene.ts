@@ -1,4 +1,5 @@
 /** 把整張圖畫出來：背景框、散落的塗鴉、貼紙白邊、每個東西。每個東西畫一次就留著，搬動時只是重新疊 */
+import { faceFont } from '@/core/fonts/faces';
 import { createRandom } from '@/core/timeline/random';
 import { drawDoodle } from './doodles';
 import { curve, type Mark, mix, type Pt, poly, starPts } from './marks';
@@ -98,7 +99,7 @@ function paintText(o: Extract<Obj, { kind: 'text' }>, k: number, ink: Ink): Spri
   const c = newCanvas(r * 2, r * 2);
   const g = ctxOf(c);
   g.setTransform(m[0], m[1], m[2], m[3], r, r);
-  g.font = `400 ${o.size}px "${FONTS[o.font][1]}", "Noto Sans TC", sans-serif`;
+  g.font = faceFont(`400 ${o.size}px "${FONTS[o.font][1]}", "Noto Sans TC", sans-serif`);
   g.textBaseline = 'middle';
   g.textAlign = 'left';
   g.fillStyle = o.color;

@@ -1,4 +1,5 @@
 /** 畫面 → 格子 → 字。同樣的時間一定畫出同樣的圖 */
+import { faceFont, facesVersion } from '@/core/fonts/faces';
 import {
   drawPicture,
   estimateTextWidth,
@@ -102,7 +103,7 @@ function drawn(d: GlyphDoc, w: number, h: number, squash: number): HTMLCanvasEle
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `900 ${size}px ${PICTURE_FONT}`;
+  ctx.font = faceFont(`900 ${size}px ${PICTURE_FONT}`, d.text);
   for (const [i, l] of lines.entries())
     ctx.fillText(
       l,
@@ -125,12 +126,12 @@ function glyphs(d: GlyphDoc, g: Grid, k: number): Glyphs {
   const h = Math.max(4, Math.round(d.cell * k));
   const w = Math.max(2, Math.round(d.cell * k * g.ratio));
   const chars = charsOf(d);
-  const key = JSON.stringify([chars, w, h, d.bold]);
+  const key = JSON.stringify([chars, w, h, d.bold, facesVersion()]);
   let hit = atlases.get(key);
   if (hit) return hit;
   const wide = g.ratio === 1;
   const font = (px: number) =>
-    `${d.bold ? 700 : 400} ${px}px ${wide ? PICTURE_FONT : PICTURE_MONO}`;
+    faceFont(`${d.bold ? 700 : 400} ${px}px ${wide ? PICTURE_FONT : PICTURE_MONO}`, chars);
   const px = wide ? h * 0.96 : Math.min(h * 0.98, w / 0.6);
   /* 量每個字蓋住多少，照真正的濃淡排 */
   const [, m] = sheet(48, 48, true);

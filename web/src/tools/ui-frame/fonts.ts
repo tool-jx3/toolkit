@@ -2,8 +2,10 @@
  * 字型（規格 F17）：六種方向，都能顯示繁體中文。西文字型配一套中文字型（中文字落到第二套）；
  * 像素用本站附帶的俐方體 11 號（只在選到時下載）。Google Fonts 只下載畫面上用到的字。
  */
+
 import { ensureFont, FALLBACK_STACK } from '@/core/fonts';
 import { bundledFontStack, loadBundledFont } from '@/core/fonts/bundled';
+import { faceFont } from '@/core/fonts/faces';
 import type { FontId } from './model';
 
 interface FontSpec {
@@ -53,7 +55,7 @@ export function fontStack(id: FontId): string {
 
 /** ctx.font（size 以目前座標系的 px 計） */
 export function fontCssOf(id: FontId, size: number, weight?: number): string {
-  return `${weight ?? FONT_SPECS[id].weight} ${size}px ${fontStack(id)}`;
+  return faceFont(`${weight ?? FONT_SPECS[id].weight} ${size}px ${fontStack(id)}`);
 }
 
 /** 載入字型；text 是會畫到的字（Google Fonts 的中日韓字型只下載這些字） */

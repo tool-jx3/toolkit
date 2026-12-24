@@ -2,6 +2,7 @@
  * 量字寬（堆疊、刻度、匯出的省略號用）：瀏覽器用 canvas 的 measureText（有快取）；
  * 沒有 canvas 的環境（單元測試）用估計：中日韓全形字 1 字高、其他約 0.56 字高。
  */
+import { faceFont, facesVersion } from '@/core/fonts/faces';
 
 export const UI_FAMILY =
   "'Noto Sans TC', 'PingFang TC', 'Heiti TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', system-ui, sans-serif";
@@ -38,13 +39,18 @@ function ctx(): CanvasRenderingContext2D | null {
 export function createMeasure(size: number, weight = 400, family = UI_FAMILY): TextMeasure {
   const cache = new Map<string, number>();
   const font = `${weight} ${size}px ${family}`;
+  let faces = facesVersion();
   return (text: string) => {
+    if (faces !== facesVersion()) {
+      faces = facesVersion();
+      cache.clear();
+    }
     const hit = cache.get(text);
     if (hit !== undefined) return hit;
     const c = ctx();
     let w: number;
     if (c) {
-      c.font = font;
+      c.font = faceFont(font);
       w = c.measureText(text).width;
       if (!Number.isFinite(w) || (w === 0 && text)) w = estimateWidth(text, size);
     } else w = estimateWidth(text, size);

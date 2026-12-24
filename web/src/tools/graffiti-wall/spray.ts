@@ -1,5 +1,7 @@
 /** 把一個字或圖案噴成一張透明的圖 */
+
 import { fontCss } from '@/core/fonts';
+import { faceFont } from '@/core/fonts/faces';
 import { drawPicture } from '@/core/vector';
 import { emblemShapes } from '@/core/vector/emblems';
 import { createRandom, mix, type Random } from '@/core/vector/kit';
@@ -117,7 +119,7 @@ export function sprayWord(m: Mark, seed: number, tint: ReadonlyMap<number, strin
   const [main, second, edge] = m.colors;
   const font = fontOf(style, m.font, text);
   const [, probe] = sheet(4, 4);
-  probe.font = fontCss(font, size);
+  probe.font = faceFont(fontCss(font, size));
   const fat = style === 'bubble' ? size * 0.2 : style === 'block' ? size * 0.05 : 0;
   const tight = {
     bubble: -0.05,
@@ -169,7 +171,7 @@ export function sprayWord(m: Mark, seed: number, tint: ReadonlyMap<number, strin
     c.restore();
   };
   const setup = (c: C2) => {
-    c.font = fontCss(font, size);
+    c.font = faceFont(fontCss(font, size));
     c.textAlign = 'center';
     c.textBaseline = 'alphabetic';
     c.lineJoin = 'round';

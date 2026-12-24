@@ -234,6 +234,14 @@ export const TOOL_DOCS = {
     attribution:
       '[ギア／ポージングデータベース](https://x.com/giaaibusi/status/2135676901196972492)（未授權；只參考功能，人偶、姿勢、道具與提示詞都是本站自己做的）',
   },
+  'chara-prompt': {
+    readme:
+      '從髮型、衣服、配件、姿勢各挑一個，拼成一個角色，馬上畫成設定圖（正面、背面、每一件分開畫、配色），再拼成給 ChatGPT、Stable Diffusion 這類畫圖 AI 的中文、英文提示詞或標籤：101 個現成角色（1920 年代、現代、學校、奇幻、和風、古裝與民國、科幻、怪談），39 種髮型、20 個種族、166 件衣服、99 個配件，顏色、花紋、布料都能改，也可以鎖住一部分再隨機搭；立繪、三視圖、服裝拆解、頭像、表情差分、場景、照圖換姿勢、照圖換衣服 8 種寫法；和人物姿勢參考互相送姿勢',
+    sources:
+      '[POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（授權不明，只參考功能）',
+    attribution:
+      '[POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（授權不明；只參考「各挑一個、拼成提示詞」的做法，圖、選項與提示詞都是本站自己做的）',
+  },
   'motion-layers': {
     readme:
       '文字、圖形、紋樣、流光、圖片、Lottie 動畫一層一層疊起來，做成透明的動圖：每一層各自設定登場與退場（21 種）、一直做的動作（13 種）、中途變化（換位置、大小、顏色，或把圖形變成另一個圖形；圖形 68 種），用可以拖的時間表排先後；流光有玻璃條、絲綢、極光等 6 種，可以只顯示在字或圖形裡；32 個現成範例（章節字卡、大成功、警告、雷達、魔法陣…），匯出 APNG、WebP、GIF、連番 PNG',
@@ -373,7 +381,7 @@ export const TOOL_DOCS = {
   },
   'video-anim': {
     readme:
-      '把影片選定的區間轉成無損 APNG、Animated WebP 或 256 色 GIF，可裁切範圍、調影格率與逐格檢視',
+      '把影片選定的區間轉成無損 APNG、Animated WebP 或 256 色 GIF，可裁切範圍、調影格率與逐格檢視；貼上推特（X）貼文連結就能把裡面的 GIF 或影片讀進來存檔',
     legacy: '`83fd605`',
   },
   'flash-player': {
@@ -1063,6 +1071,14 @@ export const TOOL_DOCS = {
     readme:
       '魔女（或其他怪異）的介紹卡：從頭、身體、手與裝飾隨機拼出魔女的樣子，或放自己的圖；名字用魔女文字寫，性質、願望、弱點、手下可以一項一項決定公開了沒，沒公開的蓋成魔女文字；三種版面，玩家版與主持人版一起存',
     sources: '（本站原創）',
+  },
+  'x-banner': {
+    readme:
+      'X（Twitter）的個人頁面橫幅 2026 年 12 月改成顯示 5:2：放進圖就看得到哪裡會被裁掉，哪裡在手機上會被時間、前鏡頭、返回鍵、右上的按鈕與頭像蓋住。把臉、Logo、標題框起來會說被擋住多少，也能自動移到看得到的地方；手機與電腦的個人頁面預覽可以換自己的頭像與名字。存成 3:1 或 5:2 的上傳用圖、透明的參考線（有字、無字），或手機與電腦的對照圖。',
+    sources:
+      '[kentax／KTX X Header Preview](https://x.com/kentax/status/2135738550599717293)（只參考做法；尺寸照 [X 設計師公布的版型](https://x.com/alexabraham/status/2133274289201610958)另外量）',
+    attribution:
+      '[kentax／KTX X Header Preview](https://x.com/kentax/status/2135738550599717293)（未標示授權；沒有下載或讀它的程式，只從貼文的截圖參考「3:1 與 5:2 的參考線、手機與電腦的預覽、匯出」的做法，尺寸照 [X 的設計師公布的版型](https://x.com/alexabraham/status/2133274289201610958)自己量，程式、範例圖與介面都是自己做的）',
   },
   'slash-logo': {
     readme:

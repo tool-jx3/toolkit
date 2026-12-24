@@ -21,6 +21,7 @@ const USAGE = (
       ))}
     </ol>
     <p>{S.about}</p>
+    <p>{S.aboutTweet}</p>
   </>
 );
 

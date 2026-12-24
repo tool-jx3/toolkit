@@ -3,6 +3,7 @@
  * 預定與跨日的場次畫成色條、單日的場次與準備事項是小卡。
  * 拖曳：在日子上按住拖過幾天 → 新增那幾天的預定；拖曳色條或小卡 → 換日子（天數不變）。觸控時先按住 0.4 秒再拖。
  */
+
 import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
@@ -13,6 +14,7 @@ import {
 import { readableTextColor } from '@/core/color';
 import { addDays, dayNumber, type HolidayDay, holidayOf, weekdayOf } from '@/core/holidays';
 import { cn } from '@/ui';
+import { useFaceFamily } from '@/ui/usePictureFaces';
 import { formatDay, monthTitle, monthWeeks, WEEKDAY_NAMES, weekOrder, ymOf } from './dates';
 import { type BarSegment, type DayChip, entriesOn, layoutWeek } from './layout';
 import { colorCss, colorSlice, type Entry, entryTitle, spanDays, timeRange } from './model';
@@ -216,6 +218,7 @@ export function MonthView() {
   const { begin, suppressClick } = useCalendarDrag();
   const t = useToday();
 
+  const fontFamily = useFaceFamily();
   const weeks = useMemo(() => monthWeeks(cursor, data.weekStart), [cursor, data.weekStart]);
   const layouts = useMemo(
     () =>
@@ -338,6 +341,7 @@ export function MonthView() {
       ref={grid}
       data-cal-month={`${cursor.year}-${cursor.month}`}
       role="group"
+      style={{ fontFamily }}
       aria-label={S.calendar.monthLabel(monthTitle(cursor))}
       className="overflow-hidden rounded-md border border-[var(--cal-border)] select-none"
       onContextMenu={(e) => {

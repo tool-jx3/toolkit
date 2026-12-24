@@ -137,6 +137,7 @@ const CASES: Case[] = [
     canvas: 'poster-canvas',
     noSvg: true,
   },
+  { id: 'x-banner', tab: '預覽', label: '名字' },
   { id: 'slash-logo', label: '標題', canvas: 'slash-canvas' },
   { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
   { id: 'finisher', tab: '招式', label: '招式名' },
@@ -199,6 +200,7 @@ const CASES: Case[] = [
   { id: 'rulebook-page', tab: '紙張', label: '書名', canvas: 'rule-canvas' },
   /* 立體人偶（圖片匯出在 pose-doll.spec.ts） */
   { id: 'pose-doll', tab: '匯出', label: '檔名' },
+  { id: 'chara-prompt', tab: '現成', label: '名字', canvas: 'chara-canvas' },
   { id: 'toile-maker', tab: '星星與文字', label: '寫什麼', canvas: 'toile-canvas', noSvg: true },
   /* 第二次搜尋找到的一批 */
   { id: 'bgm-maker', tab: '匯出', label: '檔名' },

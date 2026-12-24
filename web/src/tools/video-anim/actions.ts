@@ -1,7 +1,7 @@
 /**
  * 使用者操作：載入影片、範例影片、選取區間、裁切、樣本影格、結果。短暫通知透過 ToastBridge 取得的 toast 函式。
  */
-import { copyText, readAsDataUrl } from '@/core/files';
+import { copyText, downloadBlob, readAsDataUrl } from '@/core/files';
 import { createVideoGrabber, evenSampleTimes, probeVideo, type VideoGrabber } from '@/core/video';
 import type { ToastOptions } from '@/ui';
 import {
@@ -16,8 +16,9 @@ import {
   THUMB_COUNT,
 } from './logic';
 import { makeSampleVideo } from './sample';
-import { type ExportResultInfo, useSession } from './store';
+import { type ExportResultInfo, patchSettings, useSession } from './store';
 import { S } from './strings';
+import { fetchTweetVideo, readTweet, TweetError, type TweetPost } from './tweet';
 
 /* ---------- 通知 ---------- */
 
@@ -131,6 +132,7 @@ export async function loadVideoFile(file: File): Promise<boolean> {
       result: null,
       thumbs: null,
       thumbsBusy: false,
+      tweet: null,
     });
     notify({ title: S.toast.loaded, tone: 'success' });
     return true;
@@ -145,6 +147,54 @@ export async function loadVideoFile(file: File): Promise<boolean> {
     });
     return false;
   }
+}
+
+/** 做一件和推特貼文有關的事：同時只做一件，失敗時說明原因 */
+async function withTweet(run: () => Promise<boolean>): Promise<boolean> {
+  const st = useSession.getState();
+  if (st.tweetBusy || st.loading || st.sampling || st.exporting) return false;
+  useSession.setState({ tweetBusy: true });
+  try {
+    return await run();
+  } catch (e) {
+    notify({
+      title: S.tweet.failed,
+      description: e instanceof TweetError ? S.tweet.errors[e.kind] : String(e),
+      tone: 'danger',
+      duration: 6000,
+    });
+    return false;
+  } finally {
+    useSession.setState({ tweetBusy: false });
+  }
+}
+
+/** 下載貼文裡的第 index 個並載入；是 GIF 時輸出格式換成 GIF */
+async function loadFromPost(post: TweetPost, index: number): Promise<boolean> {
+  const seq = loadSeq;
+  const file = await fetchTweetVideo(post, index);
+  /* 下載的時候使用者已經放了別的影片：照使用者後來的 */
+  if (seq !== loadSeq || !(await loadVideoFile(file))) return false;
+  useSession.setState({ tweet: { post, index, file } });
+  if (post.media[index].gif) patchSettings({ format: 'gif' });
+  return true;
+}
+
+/** 貼上的文字裡有推特貼文連結：讀貼文，載入第一個 GIF 或影片 */
+export const loadTweet = (text: string): Promise<boolean> =>
+  withTweet(async () => loadFromPost(await readTweet(text), 0));
+
+/** 同一則貼文裡換成另一個 */
+export const pickTweetMedia = (index: number): Promise<boolean> =>
+  withTweet(async () => {
+    const t = useSession.getState().tweet;
+    return t ? loadFromPost(t.post, index) : false;
+  });
+
+/** 下載推特上的原檔（MP4） */
+export function downloadTweetOriginal(): void {
+  const t = useSession.getState().tweet;
+  if (t) downloadBlob(t.file, t.file.name);
 }
 
 /** 產生範例影片並載入 */

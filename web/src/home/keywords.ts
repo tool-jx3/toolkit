@@ -154,7 +154,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'instrument-screen': '心電圖 雷達 聲納 示波器 監視器 儀表 科幻 醫院 hud',
   'music-frame': '播放器 歌曲 音樂 主題曲 專輯 正在播放 spotify 音波 視覺化',
   'vhs-frame': '復古 錄影帶 vhs 老電視 雜訊 故障 glitch crt 監視器 偽紀錄片',
-  'video-anim': '影片轉gif 轉檔 mp4 動圖 剪片 影片',
+  'video-anim': '影片轉gif 轉檔 mp4 動圖 剪片 影片 推特 twitter x 下載gif 存gif',
   'voice-fx': '變聲 錄音 電話音 語音 留言 音效 恐怖 廣播 機器人聲',
 
   '5e-calc': 'dnd d&d 龍與地下城 遭遇 怪物 cr xp 經驗值 dm',
@@ -264,6 +264,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'witch-barrier':
     '魔法少女 小圓 迷宮 剪貼 詭異 場景 collage labyrinth 夢境 恐怖 背景圖 前景圖 圖層 拖曳',
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
+  'x-banner':
+    'twitter 推特 橫幅 封面 首圖 header banner ヘッダー ヘッダー画像 個人頁面 尺寸 5:2 3:1 1500 500 3000 1200 裁切 安全範圍 參考線 頭像 vtuber プロフィール',
   'slash-logo':
     'logo 標題 片名 標誌 標準字 劇本標題 團名 斜體 斜切 漸層 切字 svg 向量 透明 タイトルロゴ ロゴメーカー ロゴ title logo maker 登場動畫 去背',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
@@ -346,6 +348,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'pose-doll':
     '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 ポーズ ポージング デッサン人形 pose reference mannequin',
+  'chara-prompt':
+    '提示詞 咒語 prompt 角色設定 設定圖 三視圖 人設 立繪 服裝 衣服 髮型 髮色 穿搭 換裝 配件 種族 調查員 隨機角色 ai 繪圖 chatgpt gemini midjourney novelai stable diffusion tag 標籤 キャラ設定 プロンプト 呪文 衣装 character sheet outfit hairstyle',
   'toile-maker':
     '桌布 壁紙 手機桌布 鎖定畫面 花紋 印花布 布料 復古 古典 田園 朱伊 toile de jouy 大馬士革 damask 銅版畫 版畫 木刻 龍 獨角獸 星星 金色 無縫 底紋 紋理 卡背 背景 wallpaper pattern seamless vintage engraving 壁紙 ヴィンテージ トワルドジュイ',
   'bgm-maker':

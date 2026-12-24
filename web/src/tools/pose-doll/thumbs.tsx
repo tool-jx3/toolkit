@@ -1,107 +1,12 @@
-/** 姿勢的縮圖：看得到的那幾張才畫，一次畫一張，畫好的記起來。 */
-import { useEffect, useRef, useState } from 'react';
-import type { Entry } from './library';
-import { castEntry, thingsOf } from './library';
-import { type DollDoc, type Figure, initialDoc, type Thing } from './model';
+/** 姿勢的縮圖，用這一頁的 3D 畫面畫 */
+import type { ComponentProps } from 'react';
+import * as Pose from '@/ui/PoseThumbs';
 import { useStage } from './session';
-import type { DollStage } from './stage';
 
-const WIDTH = 264;
-const HEIGHT = 198;
-const done = new Map<string, string>();
-interface Job {
-  key: string;
-  run: (s: DollStage) => string;
-  end: (url: string) => void;
-}
-const line: Job[] = [];
-let timer = 0;
-let busy = false;
-/** 正在拖東西時先停著，畫面才不會頓 */
-export const holdThumbs = (on: boolean): void => {
-  busy = on;
-};
-function pump(stage: DollStage): void {
-  if (timer) return;
-  timer = window.setTimeout(() => {
-    timer = 0;
-    const start = performance.now();
-    while (!busy && line.length && performance.now() - start < 9) {
-      const job = line.shift()!;
-      const url = done.get(job.key) ?? job.run(stage);
-      done.set(job.key, url);
-      job.end(url);
-    }
-    if (line.length) pump(stage);
-  }, 16);
-}
-
-function shoot(
-  stage: DollStage,
-  figures: Figure[],
-  things: Thing[],
-  view: { yaw?: number; pitch?: number; crop?: Entry['crop'] },
-): string {
-  const doc: DollDoc = { ...initialDoc(), figures, things, lineWidth: 150, shadow: true };
-  const look = stage.fit(
-    figures,
-    { yaw: view.yaw ?? 25, pitch: view.pitch ?? 6, fov: 28 },
-    WIDTH / HEIGHT,
-    view.crop ?? 'full',
-  );
-  return stage
-    .shoot({ kind: 'doll', doc, figures, look, width: WIDTH, height: HEIGHT })
-    .toDataURL('image/jpeg', 0.86);
-}
-
-function Thumb({ id, run }: { id: string; run: Job['run'] }) {
-  const stage = useStage();
-  const box = useRef<HTMLSpanElement>(null);
-  const [url, setUrl] = useState(done.get(id) ?? null);
-  useEffect(() => {
-    const el = box.current;
-    if (!stage || !el || url) return;
-    let job: Job | null = null;
-    const see = new IntersectionObserver(
-      ([e]) => {
-        if (e?.isIntersecting && !job) {
-          job = { key: id, run, end: setUrl };
-          line.push(job);
-          pump(stage);
-        } else if (!e?.isIntersecting && job) {
-          const i = line.indexOf(job);
-          if (i >= 0) line.splice(i, 1);
-          job = null;
-        }
-      },
-      { rootMargin: '160px' },
-    );
-    see.observe(el);
-    return () => {
-      see.disconnect();
-      const i = job ? line.indexOf(job) : -1;
-      if (i >= 0) line.splice(i, 1);
-    };
-  }, [stage, id, run, url]);
-  return (
-    <span ref={box} data-testid="pose-thumb" className="block size-full bg-white">
-      {url ? <img src={url} alt="" className="block size-full object-cover" /> : null}
-    </span>
-  );
-}
-export function EntryThumb({ entry }: { entry: Entry }) {
-  const run = useRef((s: DollStage) => shoot(s, castEntry(entry), thingsOf(entry), entry));
-  return <Thumb id={entry.id} run={run.current} />;
-}
-export function SavedThumb({
-  id,
-  figures,
-  things,
-}: {
-  id: string;
-  figures: Figure[];
-  things: Thing[];
-}) {
-  const run = useRef((s: DollStage) => shoot(s, figures, things, {}));
-  return <Thumb id={`mine:${id}`} run={run.current} />;
-}
+export { holdThumbs } from '@/ui/PoseThumbs';
+export const EntryThumb = (p: Omit<ComponentProps<typeof Pose.EntryThumb>, 'stage'>) => (
+  <Pose.EntryThumb stage={useStage()} {...p} />
+);
+export const SavedThumb = (p: Omit<ComponentProps<typeof Pose.SavedThumb>, 'stage'>) => (
+  <Pose.SavedThumb stage={useStage()} {...p} />
+);
