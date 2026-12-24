@@ -2,10 +2,17 @@
 import { Copy, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import { ANGLE_IDS, type AngleId } from '@/core/doll/angles';
-import { CHARA_PROMPT_ID, CLOTH_FOLDS_ID, POSE_DOLL_ID, sendPose } from '@/core/doll/share';
+import {
+  AVATAR_STUDIO_ID,
+  CHARA_PROMPT_ID,
+  CLOTH_FOLDS_ID,
+  POSE_DOLL_ID,
+  sendPose,
+} from '@/core/doll/share';
 import { type DollStage, KINDS, type MapKind } from '@/core/doll/stage';
 import { copyImage } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
+import { getTool } from '@/registry';
 import {
   Button,
   Chips,
@@ -24,9 +31,11 @@ import { createDocFields } from '@/ui/docFields';
 import { TextOutputPanel } from '@/ui/TextOutputPanel';
 import { currentFigure } from './actions';
 import { exportPictures } from './exporting';
+import { filmMoves } from './film';
+import { exportFilm, filmSize } from './filmExport';
 import { ASPECTS, frameSize, tool } from './model';
 import { PROMPTS, type PromptKind, promptOf } from './prompt';
-import { getStage, patchView, useView, viewNow } from './session';
+import { getStage, patchView, useView, viewNow, whileRecording } from './session';
 import {
   ANGLE_LABEL,
   ASPECT_LABEL,
@@ -224,6 +233,105 @@ function Pictures() {
   );
 }
 
+function Films() {
+  const d = tool.use((v) => v);
+  const kind = useView((s) => s.data.kind);
+  const webp = useWebpSupport();
+  const [set, setSet] = useState<ExportSettings>({
+    format: webp ? 'webp' : 'gif',
+    fps: 20,
+    plays: 0,
+    scale: 1,
+    quantize: false,
+  });
+  return (
+    <>
+      <Section title="錄什麼" fixed description="照「動畫」那一頁的設定，用預覽現在的角度錄一輪。">
+        {!filmMoves(d.film) && (
+          <p className="m-0 text-sm text-warning">
+            現在不會動。先到「動畫」接上兩個以上的姿勢，或選一個現成的動作。
+          </p>
+        )}
+        <Field label="哪一種圖" hint={KIND_HINT[kind]}>
+          <Segmented<MapKind>
+            fullWidth
+            value={kind}
+            onValueChange={(v) => patchView({ kind: v })}
+            options={KINDS.map((value) => ({ value, label: KIND_LABEL[value] }))}
+          />
+        </Field>
+        <F.Pick
+          label="比例"
+          {...F.on('aspect')}
+          options={ASPECTS.map((value) => ({ value, label: ASPECT_LABEL[value] }))}
+        />
+        {kind === 'doll' && (
+          <F.Switch
+            label="人偶有底色"
+            hint="關掉就是透明的（MP4 不能透明）。"
+            {...F.on('backdrop')}
+          />
+        )}
+        <F.Text label="檔名" placeholder={S.file} maxLength={40} {...F.on('title')} />
+      </Section>
+      <ExportPanel
+        copyable={false}
+        formats={[
+          {
+            id: 'webp',
+            label: '動態 WebP',
+            description: '檔案小、顏色完整；CCFOLIA 可以用。',
+            animated: true,
+            supportsLoop: true,
+            disabled: !webp,
+            disabledReason: webp ? undefined : '這個瀏覽器不支援輸出 WebP。',
+          },
+          {
+            id: 'gif',
+            label: 'GIF',
+            description: '哪裡都能貼；最多 256 色。',
+            animated: true,
+            supportsLoop: true,
+          },
+          {
+            id: 'apng',
+            label: 'APNG',
+            description: '最清楚，檔案最大。',
+            animated: true,
+            supportsLoop: true,
+          },
+          {
+            id: 'mp4',
+            label: 'MP4',
+            description: '影片，不能透明；給影片 AI 當動作參考用這個。',
+            animated: true,
+          },
+          {
+            id: 'zip',
+            label: '連番 PNG',
+            description: '每一格一張 PNG，打包成 ZIP；給影片剪輯軟體、ComfyUI。',
+            animated: true,
+          },
+        ]}
+        settings={set}
+        onSettingsChange={setSet}
+        baseSize={filmSize(d)}
+        fpsOptions={[10, 12, 15, 20, 24, 30]}
+        scaleOptions={[0.5, 0.75, 1, 1.5, 2]}
+        resetKey={d}
+        headerShortcut
+        onExport={(s, ctx) => {
+          const stage = needStage();
+          const look = stage.getLook();
+          return whileRecording(() =>
+            exportFilm(stage, tool.now(), { kind: viewNow().kind, look }, s, ctx),
+          );
+        }}
+      />
+    </>
+  );
+}
+
 function Prompts() {
   const d = tool.use((v) => v);
   const v = useView((s) => s.data);
@@ -249,7 +357,9 @@ function Prompts() {
         : { title: '沒辦法複製圖片，請到「圖片」存成 PNG。', tone: 'warning' },
     );
   };
-  const send = async (to: typeof CHARA_PROMPT_ID | typeof CLOTH_FOLDS_ID) => {
+  const send = async (
+    to: typeof CHARA_PROMPT_ID | typeof CLOTH_FOLDS_ID | typeof AVATAR_STUDIO_ID,
+  ) => {
     const now = tool.now();
     const { yaw, pitch } = getStage()?.getLook() ?? { yaw: 25, pitch: 6 };
     const r = await sendPose(to, POSE_DOLL_ID, {
@@ -266,7 +376,7 @@ function Prompts() {
     else if (!r.opened)
       toast({
         title: '新分頁被瀏覽器擋住了',
-        description: `打開「${to === CLOTH_FOLDS_ID ? '布料皺褶參考' : '角色提示詞'}」就會收到。`,
+        description: `打開「${getTool(to)?.name ?? ''}」就會收到。`,
         tone: 'warning',
       });
   };
@@ -364,6 +474,19 @@ function Prompts() {
           穿上衣服看皺褶
         </Button>
       </Section>
+      <Section
+        title="給立體角色"
+        fixed
+        description="到「立體捏角色」，讓你捏的角色擺出這個姿勢，再存成立繪、動圖或 3D 檔。"
+      >
+        <Button
+          icon={<ExternalLink />}
+          onClick={() => send(AVATAR_STUDIO_ID)}
+          data-testid="pose-to-avatar"
+        >
+          給立體角色
+        </Button>
+      </Section>
       <Section title="怎麼用" persistKey="pose-doll:how">
         <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5 text-sm">
           <li>打開 ChatGPT、Gemini 這類可以貼圖的 AI。</li>
@@ -383,17 +506,18 @@ export function ExportArea() {
   const output = useView((s) => s.data.output);
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <Segmented<'image' | 'prompt'>
+      <Segmented<'image' | 'film' | 'prompt'>
         aria-label="要匯出什麼"
         fullWidth
         value={output}
         onValueChange={(v) => patchView({ output: v })}
         options={[
           { value: 'image', label: '圖片' },
+          { value: 'film', label: '動畫' },
           { value: 'prompt', label: '提示詞' },
         ]}
       />
-      {output === 'image' ? <Pictures /> : <Prompts />}
+      {output === 'image' ? <Pictures /> : output === 'film' ? <Films /> : <Prompts />}
     </div>
   );
 }

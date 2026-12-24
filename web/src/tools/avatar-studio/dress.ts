@@ -1,0 +1,234 @@
+/** 穿衣服：照順序做好每一件，被蓋住的皮膚與裡面的布拿掉，才不會穿出來。 */
+import type { Side } from '@/core/doll/skeleton';
+import { type BodyMesh, type Figure, makeBody } from './body';
+import { type Cloth, type Covers, type Garment, Tailor } from './cloth';
+import type { Geo } from './mesh';
+import { binder, type Rig, rigOf, type Skin, skinOf } from './rig';
+import {
+  bootTop,
+  makeBottom,
+  makeGloves,
+  makeOuter,
+  makeShoes,
+  makeSocks,
+  makeSuit,
+  makeTop,
+  makeWaist,
+  type Outfit,
+  reachOf,
+  tieOf,
+} from './wear';
+
+export type Slot =
+  | 'suit'
+  | 'socks'
+  | 'shoes'
+  | 'top'
+  | 'bottom'
+  | 'outer'
+  | 'gloves'
+  | 'waist'
+  | 'tie';
+export interface Dressed {
+  slot: Slot;
+  parts: Cloth[];
+}
+export interface SkinPiece {
+  id: string;
+  geo: Geo;
+  skin: Skin;
+}
+export interface Wardrobe {
+  skin: SkinPiece[];
+  clothes: Dressed[];
+}
+
+/** 三個點都蓋住的三角形拿掉 */
+interface Left {
+  geo: Geo;
+  skin: Skin;
+  sway?: Float32Array;
+}
+function cull(geo: Geo, skin: Skin, covers: readonly Covers[], sway?: Float32Array): Left {
+  if (!covers.length) return { geo, skin, sway };
+  const n = geo.position.length / 3;
+  const hide = new Uint8Array(n);
+  const p = geo.position;
+  for (let i = 0; i < n; i++) {
+    const [x, y, z] = [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]] as [number, number, number];
+    for (const c of covers)
+      if (c(x, y, z)) {
+        hide[i] = 1;
+        break;
+      }
+  }
+  const index: number[] = [];
+  for (let i = 0; i < geo.index.length; i += 3) {
+    const [a, b, c] = [geo.index[i], geo.index[i + 1], geo.index[i + 2]] as [
+      number,
+      number,
+      number,
+    ];
+    if (hide[a] && hide[b] && hide[c]) continue;
+    index.push(a, b, c);
+  }
+  if (index.length === geo.index.length) return { geo, skin, sway };
+  return compact({ ...geo, index: Uint32Array.from(index) }, skin, sway);
+}
+/** 沒有用到的點丟掉 */
+function compact(geo: Geo, skin: Skin, sway?: Float32Array): Left {
+  const n = geo.position.length / 3;
+  const map = new Int32Array(n).fill(-1);
+  const list: number[] = [];
+  const index = new Uint32Array(geo.index.length);
+  for (let i = 0; i < geo.index.length; i++) {
+    const v = geo.index[i] as number;
+    if ((map[v] as number) < 0) {
+      map[v] = list.length;
+      list.push(v);
+    }
+    index[i] = map[v] as number;
+  }
+  const pick = (a: Float32Array, w: number) => {
+    const o = new Float32Array(list.length * w);
+    list.forEach((v, i) => {
+      for (let j = 0; j < w; j++) o[i * w + j] = a[v * w + j] as number;
+    });
+    return o;
+  };
+  const bones = new Uint8Array(list.length * 4);
+  list.forEach((v, i) => {
+    for (let j = 0; j < 4; j++) bones[i * 4 + j] = skin.bones[v * 4 + j] as number;
+  });
+  return {
+    geo: {
+      position: pick(geo.position, 3),
+      normal: pick(geo.normal, 3),
+      uv: pick(geo.uv, 2),
+      index,
+    },
+    skin: { bones, weights: pick(skin.weights, 4) },
+    ...(sway ? { sway: pick(sway, 1) } : {}),
+  };
+}
+
+const bodies = new Map<string, { rig: Rig; mesh: BodyMesh; pieces: SkinPiece[] }>();
+function bodyOf(fig: Figure, coarse: boolean) {
+  const key = JSON.stringify([fig, coarse]);
+  const hit = bodies.get(key);
+  if (hit) return hit;
+  const rig = rigOf(fig);
+  const mesh = makeBody(rig, fig, coarse);
+  const bind = binder(rig);
+  const pieces: SkinPiece[] = [
+    { id: 'body', geo: mesh.body, skin: skinOf(mesh.body.position, bind.body) },
+  ];
+  for (const s of ['L', 'R'] as Side[]) {
+    pieces.push({
+      id: `hand${s}`,
+      geo: mesh.hands[s],
+      skin: skinOf(mesh.hands[s].position, (x, y, z) => bind.hand(s, x, y, z)),
+    });
+    pieces.push({
+      id: `foot${s}`,
+      geo: mesh.feet[s],
+      skin: skinOf(mesh.feet[s].position, (x, y, z) => bind.leg(s, x, y, z)),
+    });
+  }
+  const out = { rig, mesh, pieces };
+  if (bodies.size > 3) bodies.clear();
+  bodies.set(key, out);
+  return out;
+}
+
+export function dressUp(fig: Figure, o: Outfit, coarse = false): Wardrobe {
+  const { rig, mesh, pieces } = bodyOf(fig, coarse);
+  const tailor = (slot: Slot) => new Tailor(rig, fig, slot, coarse);
+  const joined = o.bottom.joined && o.top.on;
+  const list: { slot: Slot; garment: Garment }[] = [];
+  list.push({ slot: 'suit', garment: makeSuit(tailor('suit')) });
+  list.push({ slot: 'socks', garment: makeSocks(tailor('socks'), o.socks) });
+  list.push({ slot: 'shoes', garment: makeShoes(tailor('shoes'), o.shoes) });
+  list.push({ slot: 'gloves', garment: makeGloves(tailor('gloves'), o.gloves, mesh.hands) });
+  const top = o.top.on ? makeTop(tailor('top'), o.top, 'none', joined) : null;
+  const tuck = o.top.tuck || joined;
+  const loose = top?.loose ?? 0.3;
+  /* 上衣放外面時，下半身要在它裡面 */
+  const bottom =
+    o.bottom.kind === 'none'
+      ? null
+      : makeBottom(tailor('bottom'), o.bottom, tuck ? loose : Math.max(0, loose - 1.6));
+  const topItem = top ? [{ slot: 'top' as Slot, garment: top.garment }] : [];
+  const bottomItem = bottom ? [{ slot: 'bottom' as Slot, garment: bottom.garment }] : [];
+  list.push(...(tuck ? [...topItem, ...bottomItem] : [...bottomItem, ...topItem]));
+  const waistLoose = Math.max(loose, bottom && tuck ? bottom.loose + 0.4 : 0);
+  if (o.waist !== 'none')
+    list.push({
+      slot: 'waist',
+      garment: makeWaist(
+        tailor('waist'),
+        o.waist,
+        waistLoose,
+        joined || !bottom ? rig.m.rest.hips.y + 14 : bottom.waist,
+        bottom ? reachOf(bottom.garment.parts) : undefined,
+      ),
+    });
+  if (o.tie !== 'none') {
+    const t = tailor('tie');
+    const f = top?.body.field ?? tailor('tie').trunk(0.3).f;
+    /* 有領子時，領結放在領子外面 */
+    const lift = o.top.collar === 'sailor' ? 0.9 : o.top.collar === 'none' ? 0 : 0.6;
+    tieOf(t, o.tie, (x, y, z) => f(x, y, z) - lift, top ? o.top.neck : 'crew');
+    list.push({ slot: 'tie', garment: t.out });
+  }
+  if (o.outer.kind !== 'none')
+    list.push({
+      slot: 'outer',
+      garment: makeOuter(
+        tailor('outer'),
+        o.outer,
+        Math.max(loose, waistLoose * 0.8),
+        o.bottom.kind,
+      ),
+    });
+
+  /* 紮進去的上衣：腰以下整片拿掉，寬鬆的衣服才不會蓋到褲子外面 */
+  const extra: Partial<Record<Slot, Covers>> = {};
+  if (bottom && tuck) {
+    const y0 = bottom.waist - 1.4;
+    const wide = 24 + loose;
+    extra.top = (x, y) => y < y0 && Math.abs(x) < wide;
+  }
+  /* 褲管塞進長靴 */
+  const boot = bootTop(tailor('shoes'), o.shoes);
+  if (boot !== null && ['pants', 'slim', 'bloomer', 'sarouel'].includes(o.bottom.kind)) {
+    extra.bottom = (_x, y) => y < boot - 1.2;
+    if (bottom)
+      bottom.garment.covers = bottom.garment.covers.map(
+        (c) => (x, y, z) => y > boot - 2.6 && c(x, y, z),
+      );
+  }
+
+  const all = list.flatMap((v) => v.garment.covers);
+  const skin = pieces.flatMap((p) => {
+    const c = cull(p.geo, p.skin, all);
+    return c.geo.index.length ? [{ id: p.id, geo: c.geo, skin: c.skin }] : [];
+  });
+  const clothes = list.map(({ slot, garment }, i): Dressed => {
+    const above = list
+      .slice(i + 1)
+      .flatMap((v) => (v.slot === 'gloves' && slot !== 'suit' ? [] : v.garment.covers));
+    const own = extra[slot];
+    if (own) above.push(own);
+    return {
+      slot,
+      parts: garment.parts.flatMap((p) => {
+        const c = cull(p.geo, p.skin, above, p.sway);
+        return c.geo.index.length
+          ? [{ ...p, geo: c.geo, skin: c.skin, ...(c.sway ? { sway: c.sway } : {}) }]
+          : [];
+      }),
+    };
+  });
+  return { skin, clothes };
+}

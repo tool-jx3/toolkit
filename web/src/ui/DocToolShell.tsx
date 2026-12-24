@@ -55,6 +55,8 @@ export interface DocToolShellProps<D extends object> {
   settingsResize?: SettingsResize;
   /** 預覽下面的「圖上的字型」（預覽用 PictureStage、PictureMotionStage 就會出現）；工具自己有完整的字型選擇時給 false */
   pictureFonts?: boolean;
+  /** 整頁內容：給了就取代「設定＋預覽」兩欄，自己排版（同 ToolShell 的 body；era-check 新增，選填） */
+  body?: ReactNode;
 }
 
 export function DocToolShell<D extends object>({
@@ -69,6 +71,7 @@ export function DocToolShell<D extends object>({
   onReset,
   settingsResize,
   pictureFonts = true,
+  body,
 }: DocToolShellProps<D>) {
   const { canUndo, canRedo } = useUndoRedo(tool.store);
   const savedAt = useSaveStatus(tool.id);
@@ -89,6 +92,7 @@ export function DocToolShell<D extends object>({
     <ToolShell
       toolId={tool.id}
       settingsResize={settingsResize}
+      body={body}
       usage={
         <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5">
           {usage.map((t) => (
@@ -240,18 +244,24 @@ const extOf = (f: PictureFormat) => (f === 'jpeg' ? 'jpg' : f);
 export function PictureExport({
   current,
   bundle,
+  exact,
+  waiting,
   disabled,
   ref,
   children,
 }: {
   /** 目前這張 */
   current: NamedPicture;
+  /** 大小由工具自己決定，不讓人選幾倍（像素圖放大會糊；2026-12-24） */
+  exact?: boolean;
   /** 整組打包成 ZIP（函式：按下時才算） */
   bundle?: {
     label: string;
     name: string;
     build: () => { pictures: NamedPicture[]; files?: ZipEntry[] };
   };
+  /** 圖還在算：按了匯出會等到算好再存（2026-12-24） */
+  waiting?: boolean;
   /** 不能匯出的原因 */
   disabled?: string | null;
   ref?: Ref<ExportPanelHandle>;
@@ -264,7 +274,7 @@ export function PictureExport({
     format: 'png',
     fps: 30,
     plays: 0,
-    scale: 2,
+    scale: exact ? 1 : 2,
     quantize: false,
   });
   const [busy, setBusy] = useState(false);
@@ -272,12 +282,20 @@ export function PictureExport({
   const guard = useCallback(() => {
     if (disabled) throw new Error(disabled);
   }, [disabled]);
+  /* 等圖算好，拿到的是最新的那一張 */
+  const live = useRef({ current, bundle, waiting });
+  live.current = { current, bundle, waiting };
+  const latest = async () => {
+    for (let i = 0; live.current.waiting && i < 600; i++)
+      await new Promise((done) => setTimeout(done, 100));
+    return live.current;
+  };
   const zip = async () => {
     if (!bundle) return;
     setBusy(true);
     try {
       guard();
-      const { pictures, files = [] } = bundle.build();
+      const { pictures, files = [] } = ((await latest()).bundle ?? bundle).build();
       const entries: ZipEntry[] = [...files];
       for (const p of pictures) {
         const { blob } = await pictureBlob(
@@ -318,7 +336,7 @@ export function PictureExport({
           disabledReason: id === 'webp' && !webp ? '這個瀏覽器不支援輸出 WebP。' : undefined,
         }))}
         baseSize={{ width: current.picture.width, height: current.picture.height }}
-        scaleOptions={[1, 2, 3, 4]}
+        scaleOptions={exact ? [1] : [1, 2, 3, 4]}
         settings={settings}
         onSettingsChange={setSettings}
         resetKey={current.finish ?? current.picture}
@@ -328,8 +346,9 @@ export function PictureExport({
         onExport={async (s) => {
           guard();
           const f = s.format as PictureFormat;
-          const out = await pictureBlob(current.picture, f, s.scale, current.finish);
-          return { ...out, fileName: `${safeFileName(current.name)}.${extOf(f)}` };
+          const now = (await latest()).current;
+          const out = await pictureBlob(now.picture, f, s.scale, now.finish);
+          return { ...out, fileName: `${safeFileName(now.name)}.${extOf(f)}` };
         }}
       />
       <div className="flex flex-wrap gap-2">
@@ -346,9 +365,9 @@ export function PictureExport({
               return;
             }
             const r = await copyImage(
-              pictureBlob(current.picture, 'png', settings.scale, current.finish).then(
-                (o) => o.blob,
-              ),
+              latest()
+                .then(({ current: c }) => pictureBlob(c.picture, 'png', settings.scale, c.finish))
+                .then((o) => o.blob),
             );
             toast(
               r.ok

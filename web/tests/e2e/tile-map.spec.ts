@@ -556,6 +556,118 @@ test('匯出 PNG 與列印用 PDF @serial', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('存成 Tiled，再讀回來是同一張；圖庫不會重複加 @serial', async ({ page }) => {
+  const errors = await open(page);
+  const before = await mapOf(page);
+  await page.getByTestId('open-export').click();
+  const dlg = page.getByRole('dialog', { name: '匯出' });
+  await dlg.getByRole('radio', { name: 'Tiled 地圖（ZIP）' }).click();
+  await dlg.getByRole('button', { name: '匯出 Tiled 地圖（ZIP）' }).click();
+  await expect(dlg.getByTestId('export-result')).toBeVisible({ timeout: 30_000 });
+  const [zip] = await Promise.all([
+    page.waitForEvent('download'),
+    dlg.getByRole('link', { name: '下載' }).click(),
+  ]);
+  expect(zip.suggestedFilename()).toBe('地下水道的岔路-tiled.zip');
+  const buffer = readFileSync(await zip.path());
+  await page.keyboard.press('Escape');
+
+  const take = async () => {
+    await page.getByTestId('open-maps').click();
+    await page
+      .getByTestId('maps-dialog')
+      .locator('input[type=file]')
+      .first()
+      .setInputFiles({ name: '地下水道.zip', mimeType: 'application/zip', buffer });
+    await expect(page.getByTestId('maps-status')).toContainText(
+      `${before.width} × ${before.height}`,
+    );
+    await page.getByTestId('maps-take').click();
+    await expect(page.getByTestId('maps-dialog')).toHaveCount(0);
+  };
+  const tiles = () =>
+    page.evaluate(() =>
+      (window as unknown as W).__tileMap.useLibrary
+        .getState()
+        .lib.sets.map((s) => s.imports.length),
+    );
+  await take();
+  const after = await mapOf(page);
+  expect(after.layers.map((l) => l.name)).toEqual(before.layers.map((l) => l.name));
+  const full = (m: TileMap) => m.layers.map((l) => l.cells.map((c) => !!c));
+  expect(full(after)).toEqual(full(before));
+  const count = await tiles();
+  expect(count.length).toBeGreaterThan(0);
+  await take();
+  expect(await tiles()).toEqual(count);
+  expect(errors).toEqual([]);
+});
+
+test('讀入缺檔案的 Tiled 地圖：說得出缺哪一個', async ({ page }) => {
+  await open(page);
+  await page.getByTestId('open-maps').click();
+  await page
+    .getByTestId('maps-dialog')
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles({
+      name: '森林.tmj',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({
+          type: 'map',
+          orientation: 'orthogonal',
+          width: 2,
+          height: 2,
+          tilewidth: 16,
+          tileheight: 16,
+          layers: [
+            {
+              type: 'tilelayer',
+              name: '地面',
+              width: 2,
+              height: 2,
+              data: [1, 1, 1, 1],
+              opacity: 1,
+              visible: true,
+              x: 0,
+              y: 0,
+            },
+          ],
+          tilesets: [{ firstgid: 1, source: '../tiles/forest.tsx' }],
+        }),
+      ),
+    });
+  await expect(page.getByTestId('maps-need')).toContainText('forest.tsx');
+  await expect(page.getByTestId('maps-take')).toBeDisabled();
+});
+
+test('照選取的一塊長滿整張，一次復原', async ({ page }) => {
+  const errors = await open(page);
+  const before = await mapOf(page);
+  await expect(page.getByTestId('grow-panel')).toHaveCount(0);
+  await page.evaluate((w) => {
+    const cells: number[] = [];
+    for (let y = 2; y < 12; y++) for (let x = 2; x < 14; x++) cells.push(y * w + x);
+    (window as unknown as W).__tileMap.useEditor.setState({ tool: 'select', selection: cells });
+  }, before.width);
+  await page.getByTestId('grow-map').click();
+  await expect
+    .poll(async () => JSON.stringify((await mapOf(page)).layers), { timeout: 30_000 })
+    .not.toBe(JSON.stringify(before.layers));
+  const after = await mapOf(page);
+  /* 範例留在原地 */
+  for (const [i, l] of after.layers.entries())
+    for (let y = 2; y < 12; y++)
+      for (let x = 2; x < 14; x++) {
+        const c = y * after.width + x;
+        expect(!!l.cells[c]).toBe(!!before.layers[i]!.cells[c]);
+      }
+  await page.getByRole('button', { name: '復原' }).click();
+  expect((await mapOf(page)).layers).toEqual(before.layers);
+  expect(errors).toEqual([]);
+});
+
 async function saveProject(page: Page) {
   await page.getByRole('button', { name: '專案' }).click();
   const [dl] = await Promise.all([

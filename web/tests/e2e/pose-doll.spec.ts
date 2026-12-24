@@ -1,5 +1,5 @@
 /**
- * 人物姿勢參考（F01～F20）。規格：docs/refactor/specs/pose-doll.md 第 6 節。
+ * 人物姿勢參考（F01～F25）。規格：docs/refactor/specs/pose-doll.md 第 6 節。
  * 畫面用軟體繪圖，所以比對的是文件的內容、圓點的位置與匯出檔的幾個像素，好不好看另外目視。
  */
 import { expect, type Page, test } from '@playwright/test';
@@ -26,6 +26,8 @@ interface Doc {
   figures: Figure[];
   things: { id: string; kind: string; x: number; z: number; size: number }[];
   aspect: string;
+  flesh: string;
+  film: { source: string; motion: string; steps: { stay: number; figures: Figure[] }[] };
 }
 interface Look {
   yaw: number;
@@ -568,6 +570,152 @@ test('F12 常用的五個角度；左右相反的也存一份', async ({ page })
   /* 右手腕（4）換成左手腕（7） */
   expect(points[1][7 * 3]).toBeCloseTo(192 - points[0][4 * 3], 0);
   expect(points[1][7 * 3 + 1]).toBeCloseTo(points[0][4 * 3 + 1], 0);
+  expect(errors).toEqual([]);
+});
+
+test('F21 木頭人偶換成人體；肌肉、脂肪、胸部只有人體才有', async ({ page }) => {
+  const errors = await open(page);
+  await tab(page, '人物');
+  await expect(main(page).getByRole('slider', { name: '肌肉' })).toHaveCount(0);
+  await pick(page, '看起來像', '人體');
+  expect((await doc(page)).flesh).toBe('human');
+  for (const name of ['肌肉', '脂肪', '胸部'])
+    await expect(main(page).getByRole('slider', { name })).toBeVisible();
+  await main(page).getByRole('slider', { name: '脂肪' }).focus();
+  await page.keyboard.press('End');
+  expect((await doc(page)).figures[0].body.fat).toBeGreaterThan(120);
+  await main(page)
+    .getByRole('button', { name: '復原' })
+    .or(page.getByLabel('復原'))
+    .first()
+    .click();
+  expect((await doc(page)).figures[0].body.fat).toBe(100);
+  await pick(page, '看起來像', '木頭人偶');
+  await expect(main(page).getByRole('slider', { name: '肌肉' })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('F21 人體存成線稿，和木頭人偶不一樣', async ({ page }) => {
+  const errors = await open(page);
+  await page.evaluate(() => {
+    const p = window.__pose as Hook;
+    p.edit((d) => Object.assign(d, { long: 256 }));
+    p.patchView({ kinds: ['line'], tab: 'output' });
+  });
+  const wood = readPng(await save(page, '匯出 PNG'));
+  await page.evaluate(() =>
+    (window.__pose as Hook).edit((d) => Object.assign(d, { flesh: 'human' })),
+  );
+  const human = readPng(await save(page, '匯出 PNG'));
+  const dark = (v: ReturnType<typeof readPng>) =>
+    [...v.colors].reduce((n, [k, c]) => n + (Number(k.split(',')[0]) < 128 ? c : 0), 0);
+  expect(dark(human)).toBeGreaterThan(200);
+  expect(Math.abs(dark(human) - dark(wood))).toBeGreaterThan(20);
+  expect(errors).toEqual([]);
+});
+
+test('F22、F24 現成的動作：會播、暫停；存成 GIF、一格一張', async ({ page }) => {
+  const errors = await open(page);
+  await tab(page, '動畫');
+  await main(page).getByRole('button', { name: '拍手', exact: true }).click();
+  expect((await doc(page)).film.motion).toBe('clap');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const play = main(page)
+    .getByRole('button', { name: /播放|暫停/ })
+    .first();
+  await expect(play).toBeVisible();
+  /* 整個人的姿勢沒有被動畫改掉 */
+  expect((await doc(page)).figures[0].pose).toBe('contrapposto');
+  await tab(page, '匯出');
+  await main(page).getByRole('radio', { name: '動畫', exact: true }).click();
+  await page.evaluate(() =>
+    (window.__pose as Hook).edit((d) => Object.assign(d, { backdrop: false })),
+  );
+  await pick(page, '格式', 'GIF');
+  const gif = await save(page, '匯出 GIF');
+  expect(Buffer.from(gif.slice(0, 6)).toString()).toBe('GIF89a');
+  expect([gif[6] + gif[7] * 256, gif[8] + gif[9] * 256]).toEqual([480, 640]);
+  await pick(page, '格式', '連番 PNG');
+  const zip = unzipSync(await save(page, '匯出 連番 PNG'));
+  /* 0.9 秒、每秒 20 格 */
+  expect(Object.keys(zip).filter((n) => n.endsWith('.png'))).toHaveLength(18);
+  expect(readPng(Object.values(zip)[0]).corner[3]).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('F23 接自己的姿勢：加、改時間、擺回去、從我的姿勢加；重新整理還在', async ({ page }) => {
+  const errors = await open(page);
+  await apply(page, 'salute');
+  await page.getByRole('button', { name: '我的姿勢' }).first().click();
+  await page.getByRole('button', { name: '存下現在的樣子' }).click();
+  await page.getByLabel('名稱', { exact: true }).fill('隊長敬禮');
+  await nextStep(page);
+  await tab(page, '動畫');
+  await main(page).getByRole('radio', { name: '接自己的姿勢' }).click();
+  const add = main(page).getByRole('button', { name: '把現在的姿勢接在後面' });
+  await add.click();
+  await nextStep(page);
+  await apply(page, 'kick-high');
+  await add.click();
+  const steps = async () => (await doc(page)).film.steps;
+  expect((await steps()).map((s) => s.figures[0].pose)).toEqual(['salute', 'kick-high']);
+  await main(page).getByRole('spinbutton', { name: '停在這個姿勢' }).fill('2');
+  await page.keyboard.press('Enter');
+  expect((await steps())[1].stay).toBe(2);
+  await main(page).getByTestId('film-steps').getByText('1. 敬禮').click();
+  await main(page).getByRole('button', { name: '把人偶擺成這個' }).click();
+  expect((await doc(page)).figures[0].pose).toBe('salute');
+  await main(page).getByRole('combobox', { name: '接上「我的姿勢」' }).click();
+  await page.getByRole('option', { name: '隊長敬禮' }).click();
+  expect(await steps()).toHaveLength(3);
+  await expect(main(page).getByText(/一輪 4.6 秒/)).toBeVisible();
+  await expect(page.getByText(/已自動儲存/)).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.reload();
+  await page.waitForFunction(() => (window.__pose as Hook | undefined)?.stage());
+  expect(await steps()).toHaveLength(3);
+  expect(errors).toEqual([]);
+});
+
+test('F01 新的五類都有姿勢，搜尋「瑜伽」找得到', async ({ page }) => {
+  const errors = await open(page);
+  const tags = group(page, '範本分類');
+  for (const [tag, name] of [
+    ['躺與趴', /仰躺/],
+    ['運動與瑜伽', /樹式/],
+    ['舞蹈', /芭蕾/],
+    ['英雄與電影感', /往前飛/],
+    ['時尚', /走秀|伸展台/],
+  ] as const) {
+    await tags.getByRole('radio', { name: tag, exact: true }).click();
+    await expect(page.getByRole('button', { name }).first(), tag).toBeVisible();
+  }
+  await tags.getByRole('radio', { name: '全部', exact: true }).click();
+  await page.getByLabel('找姿勢').fill('瑜伽');
+  await page.getByRole('button', { name: /樹式/ }).click();
+  expect((await doc(page)).figures[0].pose).toBe('yoga-tree');
+  expect(errors).toEqual([]);
+});
+
+test('F25 三個角度一起看：都有畫、跟著姿勢變、按一張轉過去', async ({ page }) => {
+  const errors = await open(page);
+  const sides = page.getByTestId('three-sides');
+  await expect(sides).toHaveCount(0);
+  const toggle = page.getByRole('button', { name: '三個角度一起看' });
+  await toggle.click();
+  const shots = () =>
+    sides
+      .locator('canvas')
+      .evaluateAll((list) => list.map((c) => (c as HTMLCanvasElement).toDataURL()));
+  await expect.poll(async () => new Set(await shots()).size).toBe(3);
+  await page.waitForTimeout(300);
+  const before = await shots();
+  await apply(page, 'kick-high');
+  await expect.poll(async () => (await shots()).filter((v, i) => v !== before[i]).length).toBe(3);
+  await sides.getByRole('button', { name: '轉到側面' }).click();
+  expect(Math.abs((await look(page)).yaw)).toBeCloseTo(90, 0);
+  await toggle.click();
+  await expect(sides).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

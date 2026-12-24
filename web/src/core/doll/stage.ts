@@ -43,10 +43,21 @@ import type { DollDoc, Figure, Hold, Thing } from './doc';
 import { HANDLES, type Handle, handlePoint } from './edit';
 import { stageSpheres, standing } from './figures';
 import { bodyPieces, handPieces } from './flesh';
+import { type Human, HumanMaker, humanOf } from './humans';
 import { COLORS, HAND_LINKS, handColor, LIMBS, skeletonOf } from './openpose';
 import { heldParts, type Part, sceneryParts } from './props';
 import { COMPOSE_FRAGMENT, SCREEN_VERTEX, TAG_FRAGMENT, TAG_VERTEX } from './shaders';
-import { BODY_KEYS, gripAt, JOINTS, limbOf, SIDES, type Side, signOf } from './skeleton';
+import {
+  BODY_KEYS,
+  gripAt,
+  JOINTS,
+  limbOf,
+  type Placement,
+  SIDES,
+  type Side,
+  signOf,
+} from './skeleton';
+import { moveSkin, movesOf } from './skin';
 
 export const KINDS = ['doll', 'depth', 'bones', 'line'] as const;
 export type MapKind = (typeof KINDS)[number];
@@ -136,12 +147,28 @@ export interface Doll {
   handKey: Record<Side, string>;
   holdKey: Record<Side, string>;
   hold: Record<Side, Group>;
+  /** 人體的樣子：現在用的是哪一份 */
+  human: Human | null;
   seen: Figure | null;
 }
 export interface Item {
   group: Group;
   meshes: Tagged[];
   kind: string;
+}
+
+/** 人體的第幾塊是頭 */
+const FACE = 1;
+/** 臉的十字線：頭上的點原本在頭的哪裡；脖子不畫 */
+function faceHome(human: Human, size: number): Float32Array {
+  const out = human.skins[FACE]!.position.slice();
+  const { p } = human.bind.head;
+  for (let i = 0; i < out.length; i += 3) {
+    out[i] = out[i]! - p.x;
+    out[i + 1] = out[i + 1]! - p.y;
+    out[i + 2] = out[i + 1]! < -0.5 * size ? -1 : out[i + 2]! - p.z;
+  }
+  return out;
 }
 
 const PARTS = [
@@ -185,6 +212,8 @@ export interface PaintOptions {
   target: WebGLRenderTarget | null;
   handles?: { figure: Figure; hot: Handle | null } | null;
   transparent?: boolean;
+  /** 人體的細網格還沒做好時先用粗的，不等 */
+  quick?: boolean;
 }
 
 export class DollStage {
@@ -209,6 +238,13 @@ export class DollStage {
   protected kind: PaintKind = 'doll';
   private handles: { figure: Figure; hot: Handle | null } | null = null;
   private quiet = false;
+  /** 這一次畫人體還是木頭人偶；匯出時要細的 */
+  private human = false;
+  private exact = false;
+  private readonly maker = new HumanMaker(() => {
+    for (const d of this.dolls) d.seen = null;
+    this.view.invalidate();
+  });
   onLook: ((l: Look) => void) | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -413,6 +449,7 @@ export class DollStage {
           handKey: { L: '', R: '' },
           holdKey: { L: '', R: '' },
           hold,
+          human: null,
           seen: null,
         };
         this.dolls.push(d);
@@ -425,13 +462,18 @@ export class DollStage {
     if (d.seen === f) return;
     d.seen = f;
     const group = 100 + i * 20;
-    const key = BODY_KEYS.map((k) => f.body[k]).join();
     const { m, place, matrix } = this.placed(f);
-    if (d.bodyKey !== key) {
+    const human = this.human ? this.humanFor(f) : null;
+    if (d.human !== human) {
+      this.strip(d);
+      d.human = human;
+      d.bodyKey = '';
+      if (human) this.dress(d, human, group, f.body.head / 100);
+    }
+    const key = BODY_KEYS.map((k) => f.body[k]).join();
+    if (!human && d.bodyKey !== key) {
       d.bodyKey = key;
-      d.handKey = { L: '', R: '' };
-      for (const v of d.meshes.filter((v) => v.role === 'body')) this.drop([v], v);
-      d.meshes = d.meshes.filter((v) => v.role !== 'body');
+      this.strip(d);
       for (const p of bodyPieces(f.body, m)) {
         const mesh = this.tagged(
           this.shaped(p.geometry),
@@ -448,7 +490,7 @@ export class DollStage {
     }
     for (const s of SIDES) {
       const hk = JSON.stringify(f.hands[s]);
-      if (d.handKey[s] !== hk) {
+      if (!human && d.handKey[s] !== hk) {
         d.handKey[s] = hk;
         const old = d.meshes.filter((v) => v.userData.hand === s);
         for (const v of old) this.drop([v], v);
@@ -468,6 +510,7 @@ export class DollStage {
       g.position.copy(place[j].p);
       g.quaternion.copy(place[j].q);
     }
+    if (human) this.bend(d, human, place, f);
     matrix.decompose(d.group.position, d.group.quaternion, d.group.scale);
     const skin = new Color(f.color);
     const joint = skin.clone().multiplyScalar(0.72);
@@ -476,6 +519,48 @@ export class DollStage {
       v.look.color.copy(
         v.role === 'body' ? (v.name === 'joint' ? joint : skin) : shadeOf(prop, v.name),
       );
+  }
+  /** 拿掉身體（手上的東西留著） */
+  private strip(d: Doll): void {
+    d.handKey = { L: '', R: '' };
+    for (const v of d.meshes.filter((v) => v.role === 'body')) this.drop([v], v);
+    d.meshes = d.meshes.filter((v) => v.role !== 'body');
+  }
+  private humanFor(f: Figure): Human {
+    return this.exact ? humanOf(f.body) : this.maker.get(f.body);
+  }
+  /** 放上人體：一整個人是同一塊，只有臉分成四塊畫十字線 */
+  private dress(d: Doll, human: Human, group: number, size: number): void {
+    human.skins.forEach((s, k) => {
+      const g = new BufferGeometry();
+      const n = s.position.length;
+      g.setAttribute('position', new BufferAttribute(new Float32Array(n), 3));
+      g.setAttribute('normal', new BufferAttribute(new Float32Array(n), 3));
+      g.setIndex(new BufferAttribute(s.index, 1));
+      const face = k === FACE ? size : 0;
+      if (face) g.setAttribute('home', new BufferAttribute(faceHome(human, size), 3));
+      const mesh = this.tagged(g, 1, group, 'body', face);
+      if (face) mesh.tag.defines = { HOME: '' };
+      mesh.name = 'skin';
+      mesh.userData.face = face;
+      d.group.add(mesh);
+      d.meshes.push(mesh);
+    });
+  }
+  private bend(d: Doll, human: Human, place: Placement, f: Figure): void {
+    const moves = movesOf(human.bind, place, {
+      size: f.body.hand / 100,
+      bind: human.fingers,
+      now: f.hands,
+    });
+    d.meshes
+      .filter((v) => v.role === 'body')
+      .forEach((v, k) => {
+        const p = v.geometry.getAttribute('position') as BufferAttribute;
+        const n = v.geometry.getAttribute('normal') as BufferAttribute;
+        moveSkin(human.skins[k]!, moves, p.array as Float32Array, n.array as Float32Array);
+        p.needsUpdate = n.needsUpdate = true;
+      });
   }
   private syncHold(d: Doll, h: Hold, s: Side, group: number, size: number): void {
     const key = `${h.kind},${h.kind === 'bow' ? h.pull : 0}`;
@@ -583,6 +668,10 @@ export class DollStage {
     const { doc, figures, kind, width, height, target } = o;
     const { renderer, scene } = this.view;
     const things = kind === 'bones' ? [] : doc.things;
+    const human = doc.flesh === 'human';
+    if (human !== this.human) for (const d of this.dolls) d.seen = null;
+    this.human = human;
+    this.exact = !!target && !o.quick;
     this.syncDolls(figures);
     this.syncThings(things);
     this.aim(o.look, width / height);
@@ -1026,6 +1115,7 @@ export class DollStage {
     this.view.setSize(width, height);
   }
   dispose(): void {
+    this.maker.dispose();
     for (const d of this.dolls) this.drop(d.meshes, d.group);
     for (const d of this.items) this.drop(d.meshes, d.group);
     this.tagTarget.dispose();

@@ -4,9 +4,16 @@
 export const TAG_VERTEX = /* glsl */ `
 varying vec3 vN;
 varying vec3 vP;
+#ifdef HOME
+attribute vec3 home;
+#endif
 void main() {
   vN = normalMatrix * normal;
+#ifdef HOME
+  vP = home;
+#else
   vP = position;
+#endif
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 /* rg＝方向、b＝哪一個人（輪廓用）、a＝哪一塊；頭的前面再分成四塊，交界就是臉的十字線 */
@@ -19,8 +26,14 @@ varying vec3 vP;
 void main() {
   vec3 n = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0);
   float id = uId;
+#ifdef HOME
+  /* 整個身體是同一塊：只有細細的兩條是另一塊 */
+  vec2 thin = abs(vec2(vP.x, vP.y - 10.2 * uFace)) - fwidth(vP.xy) * 0.7;
+  if (uFace > 0.0 && vP.z > 0.0 && vP.y < 19.0 * uFace && vP.y > uFace && min(thin.x, thin.y) < 0.0) id += 1.0;
+#else
   if (uFace > 0.0 && vP.z > 0.0 && vP.y < 18.5 * uFace)
     id += (vP.x > 0.0 ? 1.0 : 0.0) + (vP.y > 10.2 * uFace ? 2.0 : 0.0);
+#endif
   gl_FragColor = vec4(n.xy * 0.5 + 0.5, uGroup / 255.0, id / 255.0);
 }`;
 

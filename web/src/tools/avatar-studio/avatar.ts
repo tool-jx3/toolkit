@@ -1,0 +1,489 @@
+/** 一個角色的全部設定：身體、臉、頭髮、衣服、配件、顏色。滑桿的範圍也在這裡，介面與讀檔共用。 */
+import { asArray, asBool, asHex, asNumber, asOneOf, asRecord, asText } from '@/core/storage';
+import type { Figure } from './body';
+import {
+  BROW_KINDS,
+  type Expression,
+  EYE_SHAPES,
+  type Face,
+  LASHES,
+  MARKS,
+  type MarkKind,
+  MOUTHS,
+  NEUTRAL,
+  NOSES,
+  plainFace,
+} from './face';
+import {
+  BEAST_EARS,
+  EARRINGS,
+  FACEWEAR,
+  GLASSES,
+  HALOS,
+  HATS,
+  HORNS,
+  PINS,
+  TAILS_GEAR,
+  WINGS,
+} from './gear';
+import type { Lock, LockEdit, V3 } from './hair';
+import { EARS, type EarKind, type HeadShape, plainHead } from './head';
+import {
+  AHOGES,
+  BACKS_HAIR,
+  BEARDS,
+  FRONTS,
+  type HairStyle,
+  plainHair,
+  SIDES_HAIR,
+  TAILS,
+} from './strands';
+import { IRISES, type IrisKind, PATTERNS, type PatternKind } from './textures';
+import {
+  BOTTOMS,
+  COLLARS,
+  FRONTS_CLOTH,
+  GLOVES,
+  HEMS,
+  NECKS,
+  OUTERS,
+  type Outfit,
+  plainOutfit,
+  SHOES,
+  SLEEVES,
+  SOCKS,
+  TIES,
+  WAISTS,
+} from './wear';
+
+export const CLOTH_SLOTS = [
+  'top',
+  'bottom',
+  'outer',
+  'socks',
+  'shoes',
+  'gloves',
+  'tie',
+  'waist',
+] as const;
+export type ClothSlot = (typeof CLOTH_SLOTS)[number];
+/** 一件衣服的布：三個顏色、印花 */
+export interface Fabric {
+  main: string;
+  sub: string;
+  trim: string;
+  pattern: PatternKind;
+  ink: string;
+}
+export const GEAR_KINDS = {
+  hat: HATS,
+  pin: PINS,
+  glasses: GLASSES,
+  mask: FACEWEAR,
+  ears: BEAST_EARS,
+  horns: HORNS,
+  halo: HALOS,
+  earring: EARRINGS,
+  wings: WINGS,
+  tail: TAILS_GEAR,
+} as const;
+export type GearSlot = keyof typeof GEAR_KINDS;
+export const GEAR_SLOTS = Object.keys(GEAR_KINDS) as GearSlot[];
+export interface Gear {
+  kind: string;
+  a: string;
+  b: string;
+  /** 百分比 */
+  size: number;
+}
+export interface Hues {
+  skin: string;
+  eyeTop: string;
+  eyeLow: string;
+  /** 另一隻眼睛（異色瞳）；'' ＝一樣 */
+  oddTop: string;
+  oddLow: string;
+  /** 鬍子；空的＝和頭髮一樣 */
+  beard: string;
+  white: string;
+  lash: string;
+  lip: string;
+  blush: string;
+  /** 臉上的彩繪 */
+  paint: string;
+  hair: string;
+  tip: string;
+  /** 漸層從哪裡開始 */
+  fade: number;
+  brow: string;
+  band: string;
+  /** 打底的衣服 */
+  suit: string;
+  metal: string;
+}
+export interface Avatar {
+  name: string;
+  body: Figure;
+  head: HeadShape;
+  ear: EarKind;
+  face: Face;
+  iris: IrisKind;
+  hair: HairStyle;
+  /** 自己改過的髮束 */
+  edits: Record<string, LockEdit>;
+  /** 自己加的髮束 */
+  extra: Lock[];
+  outfit: Outfit;
+  cloth: Record<ClothSlot, Fabric>;
+  gear: Record<GearSlot, Gear>;
+  hue: Hues;
+}
+
+export const plainBody = (): Figure => ({
+  height: 162,
+  head: 112,
+  shoulder: 80,
+  chest: 92,
+  waist: 92,
+  hip: 96,
+  arm: 98,
+  leg: 104,
+  limb: 88,
+  hand: 90,
+  bust: 35,
+  frame: 0,
+});
+const fabric = (main: string, sub: string, trim: string, ink = '#ffffff'): Fabric => ({
+  main,
+  sub,
+  trim,
+  pattern: 'plain',
+  ink,
+});
+const gear = (a: string, b: string): Gear => ({ kind: 'none', a, b, size: 100 });
+export const plainAvatar = (): Avatar => ({
+  name: '',
+  body: plainBody(),
+  head: plainHead(),
+  ear: 'human',
+  face: plainFace(),
+  iris: 'clear',
+  hair: plainHair(),
+  edits: {},
+  extra: [],
+  outfit: plainOutfit(),
+  cloth: {
+    top: fabric('#fbfaf7', '#33466f', '#ffffff', '#c7d2e4'),
+    bottom: fabric('#33466f', '#2a3a5e', '#ffffff', '#51659a'),
+    outer: fabric('#38436a', '#2c3555', '#e8dfc8', '#51659a'),
+    socks: fabric('#2e3140', '#2e3140', '#ffffff', '#5a6078'),
+    shoes: fabric('#5a3b30', '#3b2a26', '#f4efe6'),
+    gloves: fabric('#f6f3ee', '#e2dccf', '#ffffff'),
+    tie: fabric('#b9343f', '#b9343f', '#ffffff'),
+    waist: fabric('#6b4634', '#f2ead9', '#ffffff'),
+  },
+  gear: {
+    hat: gear('#2f3a5f', '#e9e2cf'),
+    pin: gear('#c8404c', '#f3d9a4'),
+    glasses: gear('#3a3440', '#7aa7c7'),
+    mask: gear('#f7f5f2', '#c8404c'),
+    ears: gear('#8a6a5a', '#f2b8b0'),
+    horns: gear('#5b4a55', '#5b4a55'),
+    halo: gear('#ffe08a', '#ffffff'),
+    earring: gear('#e2b64f', '#ffffff'),
+    wings: gear('#fbfaf6', '#c9cfe0'),
+    tail: gear('#8a6a5a', '#fbf3ea'),
+  },
+  hue: {
+    skin: '#fde3d3',
+    eyeTop: '#3f78c9',
+    eyeLow: '#8fd6f2',
+    oddTop: '',
+    oddLow: '',
+    beard: '',
+    white: '#fffdfb',
+    lash: '#33262e',
+    lip: '#e58a8c',
+    blush: '#ff8f86',
+    paint: '#d8304a',
+    hair: '#8a6a5a',
+    tip: '#8a6a5a',
+    fade: 55,
+    brow: '#6b4a45',
+    band: '#c03a4a',
+    suit: '#eceef3',
+    metal: '#dcb45c',
+  },
+});
+
+/* ---------- 滑桿的範圍 ---------- */
+type Range = readonly [min: number, max: number];
+export const BODY_LIMITS: Record<keyof Figure, Range> = {
+  height: [90, 210],
+  head: [90, 220],
+  shoulder: [66, 130],
+  chest: [75, 130],
+  waist: [70, 135],
+  hip: [75, 130],
+  arm: [80, 120],
+  leg: [70, 125],
+  limb: [70, 135],
+  hand: [75, 130],
+  bust: [0, 100],
+  frame: [0, 100],
+};
+export const HEAD_LIMIT: Range = [-100, 100];
+export const FACE_LIMITS = {
+  eyeSize: [60, 140],
+  eyeWidth: [70, 130],
+  eyeHeight: [50, 135],
+  eyeGap: [-100, 100],
+  eyeY: [-100, 100],
+  eyeTilt: [-100, 100],
+  iris: [50, 140],
+  lashSize: [0, 200],
+  browSize: [40, 180],
+  browY: [-100, 100],
+  browTilt: [-100, 100],
+  mouthSize: [50, 170],
+  mouthY: [-100, 100],
+  lips: [0, 100],
+  blush: [0, 100],
+  shadow: [0, 100],
+} as const satisfies Partial<Record<keyof Face, Range>>;
+export const HAIR_LIMITS = {
+  frontLength: [50, 160],
+  sideLength: [30, 200],
+  backLength: [30, 200],
+  tailLength: [40, 200],
+  beardLength: [40, 220],
+  volume: [60, 170],
+  lock: [50, 180],
+  wave: [0, 100],
+  messy: [0, 100],
+  part: [-100, 100],
+} as const satisfies Partial<Record<keyof HairStyle, Range>>;
+export const EXPRESSION_LIMITS = {
+  openL: [0, 1.35],
+  openR: [0, 1.35],
+  joy: [0, 1],
+  browY: [-1, 1],
+  browTilt: [-1, 1],
+  browBend: [-1, 1],
+  browOdd: [-1, 1],
+  gazeX: [-1, 1],
+  gazeY: [-1, 1],
+  pupil: [0.3, 1.4],
+  open: [0, 1],
+  width: [0.4, 1.7],
+  smile: [-1, 1],
+  round: [0, 1],
+  teeth: [0, 1],
+  tongue: [0, 1],
+  skew: [-1, 1],
+  blush: [0, 1],
+  gloom: [0, 1],
+  tears: [0, 1],
+  sweat: [0, 1],
+  anger: [0, 1],
+} as const satisfies Partial<Record<keyof Expression, Range>>;
+
+/* ---------- 讀檔：缺的補預設、超過的拉回來 ---------- */
+type Rec = Record<string, unknown>;
+const numbers = <T extends object>(
+  raw: unknown,
+  base: T,
+  limits: Partial<Record<keyof T, Range>>,
+): Partial<T> => {
+  const r = asRecord(raw);
+  return Object.fromEntries(
+    Object.entries(limits).map(([k, v]) => [
+      k,
+      asNumber(r[k], (base as Rec)[k] as number, ...(v as [number, number])),
+    ]),
+  ) as Partial<T>;
+};
+const v3 = (raw: unknown, max: number): V3 => {
+  const a = asArray(raw);
+  return [0, 1, 2].map((i) => asNumber(a[i], 0, -max, max)) as V3;
+};
+const hexOr = (raw: unknown, base: string): string => (raw === '' ? '' : asHex(raw, base));
+const editOf = (raw: unknown): LockEdit => {
+  const r = asRecord(raw);
+  const out: LockEdit = {};
+  const move = asArray(r.move);
+  if (move.length) out.move = [0, 1, 2, 3, 4].map((i) => v3(move[i], 60));
+  if (r.cut !== undefined) out.cut = asNumber(r.cut, 1, 0.05, 2.5);
+  if (r.width !== undefined) out.width = asNumber(r.width, 1, 0.2, 3);
+  if (typeof r.color === 'string') out.color = asHex(r.color, '#ffffff');
+  if (r.gone === true) out.gone = true;
+  return out;
+};
+export const MAX_EXTRA = 80;
+const lockOf = (raw: unknown, i: number): Lock | null => {
+  const r = asRecord(raw);
+  const path = asArray(r.path)
+    .slice(0, 24)
+    .map((v) => v3(v, 160));
+  if (path.length < 3) return null;
+  return {
+    id: `my${i}`,
+    path,
+    width: asNumber(r.width, 3, 0.4, 14),
+    thick: asNumber(r.thick, 1.2, 0.2, 5),
+    tip: asNumber(r.tip, 0.8, 0, 1),
+    root: asNumber(r.root, 0.5, 0, 1),
+    belly: asNumber(r.belly, 0.4, 0.05, 0.95),
+    ...(typeof r.color === 'string' ? { color: asHex(r.color, '#ffffff') } : {}),
+  };
+};
+export function expressionOf(raw: unknown): Expression {
+  const r = asRecord(raw);
+  return {
+    ...NEUTRAL,
+    ...numbers(raw, NEUTRAL, EXPRESSION_LIMITS),
+    shine: asBool(r.shine, true),
+    mouth: asOneOf(r.mouth, MOUTHS, NEUTRAL.mouth),
+  };
+}
+export function avatarOf(raw: unknown): Avatar {
+  const d = asRecord(raw);
+  const f = plainAvatar();
+  const [face, hair, hue, cloth, gears, out] = [
+    d.face,
+    d.hair,
+    d.hue,
+    d.cloth,
+    d.gear,
+    d.outfit,
+  ].map(asRecord) as [Rec, Rec, Rec, Rec, Rec, Rec];
+  const [top, bottom, outer] = [out.top, out.bottom, out.outer].map(asRecord) as [Rec, Rec, Rec];
+  const o = f.outfit;
+  const pct = (v: unknown, base: number, a = 0, b = 100) => asNumber(v, base, a, b);
+  return {
+    name: asText(d.name, '', 24),
+    body: { ...f.body, ...numbers(d.body, f.body, BODY_LIMITS) },
+    head: {
+      ...f.head,
+      ...numbers(
+        d.head,
+        f.head,
+        Object.fromEntries(Object.keys(f.head).map((k) => [k, HEAD_LIMIT])) as Record<
+          keyof HeadShape,
+          Range
+        >,
+      ),
+    },
+    ear: asOneOf(d.ear, EARS, f.ear),
+    face: {
+      ...f.face,
+      ...numbers(face, f.face, FACE_LIMITS),
+      eye: asOneOf(face.eye, EYE_SHAPES, f.face.eye),
+      lash: asOneOf(face.lash, LASHES, f.face.lash),
+      brow: asOneOf(face.brow, BROW_KINDS, f.face.brow),
+      nose: asOneOf(face.nose, NOSES, f.face.nose),
+      lowerLash: asBool(face.lowerLash, f.face.lowerLash),
+      crease: asBool(face.crease, f.face.crease),
+      fang: asBool(face.fang, f.face.fang),
+      marks: [...new Set(asArray(face.marks))].filter((m): m is MarkKind =>
+        MARKS.includes(m as MarkKind),
+      ),
+    },
+    iris: asOneOf(d.iris, IRISES, f.iris),
+    hair: {
+      ...f.hair,
+      ...numbers(hair, f.hair, HAIR_LIMITS),
+      front: asOneOf(hair.front, FRONTS, f.hair.front),
+      side: asOneOf(hair.side, SIDES_HAIR, f.hair.side),
+      back: asOneOf(hair.back, BACKS_HAIR, f.hair.back),
+      tail: asOneOf(hair.tail, TAILS, f.hair.tail),
+      ahoge: asOneOf(hair.ahoge, AHOGES, f.hair.ahoge),
+      beard: asOneOf(hair.beard, BEARDS, f.hair.beard),
+      seed: asNumber(hair.seed, 1, 0, 1e9),
+    },
+    edits: Object.fromEntries(
+      Object.entries(asRecord(d.edits))
+        .slice(0, 400)
+        .filter(([k]) => /^[\w:-]{1,24}$/.test(k) && k !== '__proto__')
+        .map(([k, v]) => [k, editOf(v)]),
+    ),
+    extra: asArray(d.extra)
+      .slice(0, MAX_EXTRA)
+      .flatMap((v, i) => lockOf(v, i) ?? []),
+    outfit: {
+      top: {
+        on: asBool(top.on, o.top.on),
+        fit: pct(top.fit, o.top.fit),
+        length: pct(top.length, o.top.length),
+        sleeve: asOneOf(top.sleeve, SLEEVES, o.top.sleeve),
+        sleeveLength: pct(top.sleeveLength, o.top.sleeveLength),
+        sleeveFit: pct(top.sleeveFit, o.top.sleeveFit),
+        neck: asOneOf(top.neck, NECKS, o.top.neck),
+        collar: asOneOf(top.collar, COLLARS, o.top.collar),
+        front: asOneOf(top.front, FRONTS_CLOTH, o.top.front),
+        hem: asOneOf(top.hem, HEMS, o.top.hem),
+        tuck: asBool(top.tuck, o.top.tuck),
+        pocket: asBool(top.pocket, o.top.pocket),
+      },
+      bottom: {
+        kind: asOneOf(bottom.kind, BOTTOMS, o.bottom.kind),
+        length: pct(bottom.length, o.bottom.length, 40, 170),
+        flare: pct(bottom.flare, o.bottom.flare, 20, 180),
+        pleats: Math.round(pct(bottom.pleats, o.bottom.pleats, 8, 40)),
+        hem: asOneOf(bottom.hem, HEMS, o.bottom.hem),
+        joined: asBool(bottom.joined, o.bottom.joined),
+      },
+      outer: {
+        kind: asOneOf(outer.kind, OUTERS, o.outer.kind),
+        length: pct(outer.length, o.outer.length, 60, 140),
+        sleeveLength: pct(outer.sleeveLength, o.outer.sleeveLength),
+        fit: pct(outer.fit, o.outer.fit),
+        open: pct(outer.open, o.outer.open),
+      },
+      socks: asOneOf(out.socks, SOCKS, o.socks),
+      shoes: asOneOf(out.shoes, SHOES, o.shoes),
+      gloves: asOneOf(out.gloves, GLOVES, o.gloves),
+      tie: asOneOf(out.tie, TIES, o.tie),
+      waist: asOneOf(out.waist, WAISTS, o.waist),
+    },
+    cloth: Object.fromEntries(
+      CLOTH_SLOTS.map((s) => {
+        const [r, b] = [asRecord(cloth[s]), f.cloth[s]];
+        return [
+          s,
+          {
+            main: asHex(r.main, b.main),
+            sub: asHex(r.sub, b.sub),
+            trim: asHex(r.trim, b.trim),
+            pattern: asOneOf(r.pattern, PATTERNS, b.pattern),
+            ink: asHex(r.ink, b.ink),
+          },
+        ];
+      }),
+    ) as Avatar['cloth'],
+    gear: Object.fromEntries(
+      GEAR_SLOTS.map((s) => {
+        const [r, b] = [asRecord(gears[s]), f.gear[s]];
+        return [
+          s,
+          {
+            kind: asOneOf(r.kind, GEAR_KINDS[s] as readonly string[], 'none'),
+            a: asHex(r.a, b.a),
+            b: asHex(r.b, b.b),
+            size: asNumber(r.size, 100, 50, 180),
+          },
+        ];
+      }),
+    ) as Avatar['gear'],
+    hue: Object.fromEntries(
+      Object.entries(f.hue).map(([k, v]) => [
+        k,
+        k === 'fade'
+          ? asNumber(hue.fade, v as number, 0, 95)
+          : k.startsWith('odd')
+            ? hexOr(hue[k] ?? '', v as string)
+            : asHex(hue[k], v as string),
+      ]),
+    ) as unknown as Hues,
+  };
+}

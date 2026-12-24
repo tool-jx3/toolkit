@@ -315,7 +315,7 @@ describe('提示詞', () => {
     expect(promptOf(c, shot({ avoid: false }), 'zh')).not.toContain('不要出現');
     expect(negativeOf(shot())).toMatch(/nsfw/);
   });
-  it('拿著東西、坐在椅子上的姿勢會寫出來，245 個姿勢都寫得出鏡頭', () => {
+  it('拿著東西、坐在椅子上的姿勢會寫出來，每個姿勢都寫得出鏡頭', () => {
     const { now } = initialDoc();
     for (const e of POSES) expect(linesOf(now, shot({ pose: e.id })), e.id).toBeTruthy();
     const held = POSES.find((e) => e.actors.length === 1 && e.actors[0]!.held && e.things?.length);
