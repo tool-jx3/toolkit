@@ -1665,6 +1665,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'birthstone-roll',
+    name: '誕生石登場',
+    group: 'G12',
+    status: 'live',
+    inspiration: {
+      name: 'Ning Everhart／拾光石 Tumblelight',
+      url: 'https://github.com/Ning-Everhart/Tumblelight',
+    },
+  },
+  {
     id: 'magical-girl',
     name: '魔法少女設定',
     group: 'G9',
