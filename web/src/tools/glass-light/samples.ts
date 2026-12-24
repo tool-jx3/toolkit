@@ -227,7 +227,7 @@ export const SAMPLES: readonly Sample[] = [
     'potions',
     '藥水架',
     '藥水',
-    '紅、藍、綠三瓶藥水和標籤，光從實驗室的窗格照進來',
+    '紅、藍、黃、紫四瓶藥水和標籤，光從實驗室的窗格照進來',
     {
       table: 'oak',
       studio: 'lab',
@@ -445,7 +445,7 @@ export const SAMPLES: readonly Sample[] = [
     'metal',
     '寶庫裡的杯子',
     '杯瓶',
-    '金、銀、紅寶色與舊銅',
+    '銀杯、紅寶色的玻璃杯和一個金碗',
     {
       table: 'velvet',
       studio: 'church',

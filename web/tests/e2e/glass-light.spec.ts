@@ -45,6 +45,8 @@ interface Hook {
     };
   } | null;
   cam(): unknown;
+  lease: { busy: boolean };
+  release(): void;
 }
 type Win = { __glass: Hook };
 const doc = (page: Page) => page.evaluate(() => (window as unknown as Win).__glass.now());
@@ -57,6 +59,8 @@ const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: t
 const radio = (page: Page, name: string) =>
   page.getByRole('radio', { name, exact: true }).first().click();
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const sample = (page: Page, name: string) =>
+  page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
 const pick = async (page: Page, field: string, name: string) => {
   await page.getByRole('combobox', { name: field, exact: true }).click();
   await page.getByRole('option', { name, exact: true }).click();
@@ -68,6 +72,12 @@ const drawn = (page: Page, n = 1) =>
     n,
     { timeout: 120_000 },
   );
+/** 先不要畫：沒有顯示卡時一直在畫，按鈕會很慢。設定照樣會改，resume 之後才畫 */
+const pause = (page: Page) =>
+  page.evaluate(() => {
+    (window as unknown as Win).__glass.lease.busy = true;
+  });
+const resume = (page: Page) => page.evaluate(() => (window as unknown as Win).__glass.release());
 async function open(page: Page): Promise<string[]> {
   const errors = await openTool(page, ID);
   await drawn(page);
@@ -83,7 +93,8 @@ async function save(page: Page, format: string) {
 
 test('範本、換形狀與材質、飲料、放東西、標籤、場景；復原', async ({ page }) => {
   const errors = await open(page);
-  await button(page, '酒館的吧台').click();
+  await pause(page);
+  await sample(page, '酒館的吧台');
   await expect.poll(async () => (await doc(page)).title).toBe('酒館的吧台');
   await nextStep(page);
 
@@ -129,6 +140,7 @@ test('範本、換形狀與材質、飲料、放東西、標籤、場景；復�
   await nextStep(page);
   await page.getByRole('button', { name: '復原' }).first().click();
   await expect.poll(async () => (await doc(page)).studio.kind).not.toBe('forest');
+  await resume(page);
   await drawn(page);
   expect(errors).toEqual([]);
 });
@@ -185,7 +197,7 @@ test('畫面上點選、拖曳搬位置、轉、縮放、鍵盤；讓飲料流�
 
 test('匯出：只有杯瓶、連影子的透明 PNG、GIF', async ({ page }) => {
   const errors = await open(page);
-  await button(page, '一瓶治療藥水').click();
+  await sample(page, '一瓶治療藥水');
   await edit(page, { quality: 6 });
   await page.evaluate(() =>
     (window as unknown as Win).__glass.edit((d) => {
@@ -237,5 +249,6 @@ test('匯出：只有杯瓶、連影子的透明 PNG、GIF', async ({ page }) =>
 /* 畫面每次的雜點不同，蓋掉；畫得對不對用 thumbs 與目視 */
 visualTests(ID, async (page) => {
   await drawn(page);
+  await pause(page);
   await page.addStyleTag({ content: '[data-testid=glass-canvas]{visibility:hidden}' });
 });

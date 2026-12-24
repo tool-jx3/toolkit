@@ -103,6 +103,8 @@ export function Preview() {
     let raf = 0;
     let ticks = 0;
     let begun = false;
+    let shown = true;
+    let rest = 0;
     setWaiting(true);
     let fine = 0;
     let clock = 0;
@@ -111,7 +113,7 @@ export function Preview() {
       raf = requestAnimationFrame(tick);
       const real = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
-      if (lease.busy || el.width < 2) return;
+      if (lease.busy || el.width < 2 || now < rest) return;
       /* 讓頁面先出現，再開始準備 */
       if (ticks < 4 && ++ticks < 4) return;
       if (!begun) {
@@ -124,13 +126,17 @@ export function Preview() {
       const doc = tool.now();
       if (on) {
         clock = (clock + real / Math.max(2, doc.seconds)) % 1;
-        made.setScene(buildScene(doc, { clock, moving: true }));
+        /* 上一格畫完才換下一格，慢的電腦才看得到東西在動 */
+        if (shown) {
+          made.setScene(buildScene(doc, { clock, moving: true }));
+          shown = false;
+        }
         touched = now;
       }
       const moving = on || now - touched < 260;
       if (!moving && clean) return;
       /* 正在動：縮小到一格畫得完；停下來再畫清楚 */
-      const limit = made.soft ? 260 : 26;
+      const limit = made.soft ? 85 : 18;
       const want = moving
         ? Math.min(
             1,
@@ -141,7 +147,11 @@ export function Preview() {
         fine = want;
         made.resize(el.width * fine, el.height * fine);
       }
-      if (made.work(camOf(doc), made.soft ? 120 : 20)) {
+      const done = made.work(camOf(doc), made.soft ? 90 : 20);
+      /* 沒有顯示卡時畫一段、停一下，按鈕才按得動 */
+      if (made.soft) rest = performance.now() + 50;
+      if (done) {
+        shown = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(gl, 0, 0, el.width, el.height);
         el.dataset.samples = String(made.samples);

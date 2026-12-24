@@ -227,7 +227,7 @@ export const STUDIOS = {
       glow(c, w * 0.3, h * 0.44, h * 0.34, '#cfd4d8', 0.5);
     },
     [
-      p('#eef3fa', 2.2, -34, 12, 13, 26, { cols: 2, rows: 3, soft: 0.012 }),
+      p('#eef3fa', 2.2, -44, 12, 13, 26, { cols: 2, rows: 3, soft: 0.012 }),
       p('#dfe6ee', 0.9, 31, 10, 8, 24, { cols: 2, rows: 3, soft: 0.02 }),
       p('#eef3fa', 3.4, 88, 24, 24, 30, { cols: 3, rows: 3, soft: 0.012 }),
       p('#fff2dc', 1.3, 180, 40, 34, 20, { soft: 0.3 }),
