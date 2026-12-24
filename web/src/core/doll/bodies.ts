@@ -8,6 +8,26 @@ const b = (id: string, name: string, v: Partial<Body>) => ({
 });
 export const BODIES = [
   b('standard', '標準', {}),
+  b('female', '女性', {
+    height: 160,
+    head: 102,
+    shoulder: 91,
+    chest: 94,
+    waist: 86,
+    hip: 107,
+    limb: 91,
+    hand: 92,
+  }),
+  b('male', '男性', {
+    height: 176,
+    head: 98,
+    shoulder: 108,
+    chest: 106,
+    waist: 101,
+    hip: 97,
+    limb: 108,
+    hand: 105,
+  }),
   b('slim', '纖細', {
     height: 164,
     shoulder: 91,
