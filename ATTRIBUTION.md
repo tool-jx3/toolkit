@@ -44,7 +44,7 @@
 [SkyTNT](https://github.com/SkyTNT) 與
 [crobi](https://github.com/crobi) 與
 [kanamori](https://kawaii-moji.com/kao-studio/) 與
-[Alex](https://x.com/alexpursue/status/2135405099866522061) 與
+[shin_no_kokera](https://x.com/shin_no_kokera/status/2135058051510264109) 與
 [TEXTSCENE](https://textscene.netlify.app/) 與
 [ruffle-rs](https://github.com/ruffle-rs) 與
 [たいたい竹流](https://funi.onlinesession.app/DodontoF2) 與
@@ -270,6 +270,7 @@
 | `anime-rig` | 2.5D 動態立繪 | [852wa/Anime2.5DRig](https://github.com/852wa/Anime2.5DRig)（MIT）；手臂與表情圖層參考 [shinshin86/still2rig-psd](https://github.com/shinshin86/still2rig-psd)（MIT） | `6957b28` |
 | `kaomoji` | 顏文字製作器 | [kanamori／かわいい顔文字メーカー（Kao Studio）](https://kawaii-moji.com/kao-studio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `text-deco` | 文字裝飾產生器 | [kanamori／かわいい文字素材](https://kawaii-moji.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
+| `illust-touchup` | 插圖調整與消除 | [shin_no_kokera／AIイラストの調整屋さん](https://x.com/shin_no_kokera/status/2135058051510264109)（Windows 軟體，未標示授權；只看過貼文的說明與示範，參考功能，沒有下載或使用它的程式、圖片與文字，程式與兩張範例圖都是自己做的）；AI 消除的模型見下方說明 | —（新收錄，沒有舊版） |
 | `motion-layers` | 動態圖形編排 | [Alex／15 open-source repos for motion design](https://x.com/alexpursue/status/2135405099866522061)（一則介紹 15 個動畫開源庫的貼文；只參考這些庫有哪些功能，程式、圖形與範例都是本站自己做的）；播放 Lottie 檔用 [airbnb/lottie-web](https://github.com/airbnb/lottie-web)（MIT，從 npm 打包） | —（新收錄，沒有舊版） |
 | `rulebook-page` | 規則書職業頁 | [redscardog／ネクロニカ同人誌的職業頁](https://x.com/red87505775/status/2135656451796603271)（作品圖，沒有授權；只參考排版的樣子，圖、文字與程式都是本站自己做的） | —（新收錄，沒有舊版） |
 | `flash-player` | Flash 播放與轉檔 | [ruffle-rs/ruffle](https://github.com/ruffle-rs/ruffle)（MIT 或 Apache-2.0；原封不動從 npm 打包，只在這個工具裡、打開動畫之後才下載）；示範動畫是本站自己做的，沒有收錄別人的 Flash | —（新收錄，沒有舊版） |
@@ -695,7 +696,7 @@
 
 `image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
-`pose-doll`（人物姿勢參考，2026-12-23，使用者貼了一則 X 貼文）：功能參考 ギア 的「ポージングデータベース」（[介紹的貼文](https://x.com/giaaibusi/status/2135676901196972492)，未授權，原站要密碼才進得去，沒有進去看）：同一個姿勢有人偶、深度圖、OpenPose 骨架和線稿四種圖，可以拿去換 AI 角色的姿勢。人偶的模型、每一個姿勢、道具、四種圖的畫法、提示詞和介面都是本站自己寫的，沒有用到原作的圖或文字。OpenPose 的 18 個點與顏色照公開的格式。
+`pose-doll`（人物姿勢參考，2026-12-23，使用者貼了一則 X 貼文）：功能參考 ギア 的「ポージングデータベース」（[介紹的貼文](https://x.com/giaaibusi/status/2135676901196972492)，未授權，原站要密碼才進得去，沒有進去看）：同一個姿勢有人偶、深度圖、OpenPose 骨架和線稿四種圖，可以拿去換 AI 角色的姿勢。人偶的模型、每一個姿勢、道具、四種圖的畫法、提示詞和介面都是本站自己寫的，沒有用到原作的圖或文字。OpenPose 的 18 個點與顏色照公開的格式。2026-12-24 照使用者另外貼的三則同類工具的貼文，補了從照片做姿勢、照片疊著對照、存自己的體型、左右相反與五個角度一次存（只看公開的說明，沒有用到它們的程式、模型或圖）。認姿勢用 npm 的 @mediapipe/tasks-vision（Apache-2.0）；模型 `pose_landmarker_full.task`、`pose_landmarker_heavy.task`、`hand_landmarker.task`（Apache-2.0，約 9、31、8 MB）**不在本 repo**：使用者第一次從照片做姿勢時，瀏覽器從 Google 的 MediaPipe 官方模型網址下載，驗證 SHA-256 後存在瀏覽器裡，照片不會傳出去。
 
 `chara-prompt`（角色提示詞，2026-12-23，使用者貼了一則 X 貼文）：功能參考 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（[介紹的貼文](https://x.com/kkkm2238/status/2135746057544061218)）：角色、姿勢、穿搭各挑一個，組成中英文提示詞。網站沒有清楚的授權，所以圖片、選項清單、提示詞一張、一句都沒有收；人物與衣服的畫法、現成角色、選項、提示詞的寫法和介面都是本站自己做的。姿勢用的是本站人物姿勢參考的姿勢庫。2026-12-24 使用者又貼了同一個網站的[角色卡貼文](https://x.com/i/status/2135407238366056916)，補上側面、服裝拆解的背面與細節、角色設定卡提示詞、更多風格的現成角色、依性別挑、只拿一部分；同樣只參考功能，角色卡的圖與提示詞一張、一句都沒有收。同一天又貼了 [SleepyZone 角色工坊](https://github.com/sleepy-zone/sleepy-character-lab)的[介紹貼文](https://x.com/i/status/2135742097345110339)（PolyForm Noncommercial 1.0.0，不能放進本站）：只讀了功能說明，沒有看也沒有用它的程式、提示詞與圖；版型的畫法、參考圖的分類與混搭、提示詞都是本站自己做的。
 
@@ -924,6 +925,10 @@
 產生的程式在 `web/scripts/site-font/fuxie.py`，授權全文在 `web/src/core/fonts/files/fuxie/`。
 
 `cinemagraph`（局部動態圖，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [shironagasu_ai 的文章](https://x.com/shironagasu_ai/status/2105793357452829056)——用遮罩決定哪裡會動、其他地方留原本的像素、電視的四個角貼上影片、雨分成遠近幾層、每一種動作在一圈裡都跑整數次。文章用 AI 生圖與影片軟體合成，本站的是在瀏覽器裡即時畫的，動作的算法都是自己寫的；沒有使用文章的圖、影片與文字，四張範例圖用程式畫。
+
+`illust-touchup`（插圖調整與消除，2026-12-24，使用者只貼了三則貼文，解讀成想在站內有一樣的功能）：功能參考 [shin_no_kokera 的「AIイラストの調整屋さん」](https://x.com/shin_no_kokera/status/2135058051510264109)（Windows 軟體，未標示授權），只看過貼文的說明與示範，沒有下載、執行或拆解它，程式、介面與兩張範例圖都是自己做的。
+AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使用者按「下載模型」時，瀏覽器從 Hugging Face 的 [Liiesl/lama-manga-onnx-quant](https://huggingface.co/Liiesl/lama-manga-onnx-quant)（Apache-2.0）固定 revision `51d07e18` 下載，驗證 SHA-256 後存在瀏覽器裡。它是 [mayocream/lama-manga-onnx](https://huggingface.co/mayocream/lama-manga-onnx)（Apache-2.0）壓小的版本，權重來自 [dreMaz/AnimeMangaInpainting](https://huggingface.co/dreMaz/AnimeMangaInpainting)（MIT），架構是 [LaMa](https://github.com/advimman/lama)（Apache-2.0）。推論用 onnxruntime-web（MIT）。
+不用模型的「快速補圖」是照 PatchMatch（Barnes 等人，2009）論文的想法自己寫的。
 
 ## 本 repo 的授權
 
