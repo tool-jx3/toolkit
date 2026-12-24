@@ -278,6 +278,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '數字 滾動 翻牌 倒數 計時 拉霸 老虎機 里程表 七段 點陣 san 值 hp 扣血 傷害 骰子結果 回合數 比分 好感度 進度條 正字 蠟燭 counter countdown flip clock odometer slot',
   'sakuga-fx':
     '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 火焰轉場 火焰漩渦 餘燼 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
+  'skill-fx':
+    '技能 特效 招式 魔法 立體 3D 粒子 魔法陣 傳送門 火球 閃電 雷 冰 光束 雷射 斬擊 刀光 爆炸 衝擊波 煙霧 火焰 漩渦 黑洞 岩石 護盾 蓄力 發射 命中 音效 配音 遊戲 精靈圖 sprite sheet vfx effect particle spell magic skill エフェクト 技 必殺技 スキル 魔法陣 tsubunova シェーダー shader glsl',
   finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
   'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
   'magic-wand': '魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact',
@@ -317,6 +319,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '長條圖 直條圖 折線圖 圓餅圖 甜甜圈 雷達圖 面積圖 熱力圖 統計 數據 圖表動畫 bar chart race 票數 選舉 民調 新聞 簡報 儀表板 dashboard グラフ',
   'pixel-moves':
     '像素 點陣 復古 8bit 掌機 寶可夢 技能 必殺技 按鈕 特效 光束 打雷 閃電 毒 睡眠 冰凍 麻痺 替身 結界 衝浪 挖洞 幽靈 動圖 互動 網頁 pixel art moveset ui button pokemon',
+  'game-feel':
+    '遊戲開發 做遊戲 遊戲設計 獨立遊戲 手感 打擊感 跳躍 土狼時間 頓幀 命中停頓 畫面震動 鏡頭 粒子 輝光 bloom 緩動 easing 敵人 ai 尋路 保底 機率 骰子 難度 平衡 unity godot unreal rpg maker 教學 圖解 game feel juice coyote time hit stop screen shake gamedev ゲーム制作 手触り',
   'quote-wall':
     '名言 語錄 發言 爆言 迷言 金句 台詞 拼貼 整理 回顧 團後 感想 発言まとめ quote 日誌 紀錄 ログ',
   'panel-reveal':
@@ -354,7 +358,9 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'spot-color':
     '限定色 雙色 單色 少色 留白 藍白 分色 線稿 插圖 海報 封面 設計感 立繪加工 照片變插畫 版畫 垂直線 幾何 裝飾 配色 二色 リミテッドカラー 限定色 イラスト風 余白 limited color duotone illustration poster',
   'pose-doll':
-    '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 照片轉姿勢 姿勢辨識 動作捕捉 鏡頭 自拍 體型 ポーズ ポージング デッサン人形 pose reference mannequin',
+    '姿勢 動作 人體 人偶 素體 模特兒 作畫 參考 立繪 骨架 openpose controlnet depth canny 深度圖 線稿 comfyui stable diffusion ai 提示詞 prompt chatgpt gemini 3d 擺姿勢 手勢 照片轉姿勢 姿勢辨識 動作捕捉 鏡頭 自拍 體型 肌肉 胖瘦 動畫 動態 走路 奔跑 跳舞 動圖 影格 舞蹈 芭蕾 瑜伽 運動 時尚 走秀 躺 情侶 擁抱 三視角 ポーズ ポージング デッサン人形 pose reference mannequin',
+  'motion-capture':
+    '動作捕捉 動捕 動態捕捉 影片轉動作 影片 跳舞 舞蹈 編舞 骨架 骨骼 動畫 全身 手指 表情 vrm vroid vtuber 虛擬主播 3d 角色 模型 套動作 mmd bvh vrma blender unity 動圖 立繪 走路 待機 揮手 obs ccfolia controlnet openpose 深度圖 モーションキャプチャ モーキャプ ダンス motion capture mocap pose estimation animation',
   'chara-prompt':
     '提示詞 咒語 prompt 角色設定 設定圖 三視圖 人設 立繪 服裝 衣服 髮型 髮色 穿搭 換裝 配件 種族 調查員 隨機角色 ai 繪圖 chatgpt gemini midjourney novelai stable diffusion tag 標籤 キャラ設定 プロンプト 呪文 衣装 character sheet outfit hairstyle',
   'toile-maker':
@@ -375,6 +381,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '手 手勢 道具 小物 立繪 差分 拿東西 杯子 珍珠奶茶 雨傘 花束 貓耳 眼鏡 帽子 頭飾 武器 立ち絵 小物 手 差分 持ち物 prop hand',
   cinemagraph:
     '動態插圖 動態背景 動態桌布 會動的圖 局部 只有一部分動 循環 無縫 雨 下雨 窗戶 雪 花瓣 熱氣 蒸氣 煙 眨眼 水面 湖 海 雲 火 壁爐 蠟燭 燈光 霓虹 星星 頭髮 搖擺 呼吸 電視 螢幕 影片 直播 待機畫面 背景 シネマグラフ 雨 湯気 瞬き ループ lofi cinemagraph live2d 微動 wallpaper loop',
+  'video-check':
+    '影片 動畫 短片 短影音 ai 影片 ai 動畫 漫畫動畫 動態漫畫 交件 納品 交稿 檢查 檢查表 清單 品管 校對 修正 重做 退件 鏡頭 分鏡 切點 場景偵測 掉格 重複 黑畫面 閃爍 閃光 停格 爆音 無聲 響度 lufs 安全範圍 字幕 檔名 規格 尺寸 fps 報告 srt csv チェックリスト リテイク ショート動画 video qc quality check',
   'picker-maker':
     '捏臉 捏人 捏他 紙娃娃 換裝 角色產生 頭像 大頭貼 oc 原創角色 npc picrew meiker psd 分層 圖層 零件 製作器 dress up avatar maker 立繪',
   'talk-sprite':
@@ -387,8 +395,12 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '捏人 捏他 捏角色 紙娃娃 換裝 全身 立繪 半身 角色產生 角色產生器 oc 原創角色 npc 人物 衣服 服裝 制服 和服 鎧甲 武器 體型 姿勢 差分 表情 棋子 token 分層 psd 扁平風 avatar maker character creator dress up charat picrew 立ち絵 キャラメーカー 스탠딩',
   'hero-mini':
     '3D 立體 棋子 公仔 模型 迷你 miniature mini token 列印 3D列印 stl glb 光固化 樹脂 切片 底座 磁鐵 戰棋 dnd 5e 冒險者 角色產生 角色產生器 捏人 捏角色 種族 精靈 矮人 獸人 盔甲 武器 heroforge hero forge eldritch foundry figure フィギュア ミニチュア 3Dプリント 駒 피규어 미니어처',
+  'slime-squish':
+    '史萊姆 史莱姆 凝膠 果凍 布丁 麻糬 軟糖 軟體 軟泥怪 黏液 怪物 怪獸 魔物 寶箱 眼球 幽靈 捏捏 捏捏樂 戳 戳戳 拉扯 彈跳 解壓 紓壓 療癒 Q彈 物理 模擬 3D 立體 棋子 token 待機 動圖 透明 gif webp apng obs 直播 互動 スライム ぷにぷに ゼリー プリン もち つつく モンスター 슬라임 젤리 말랑 slime jelly pudding mochi squish squishy squeeze poke soft body softbody physics toy stress relief ooze gelatinous cube blob monster',
   'cloth-folds':
     '布料 布 皺褶 褶子 皺摺 摺痕 衣褶 衣服 衣紋 衣摺 裙子 百褶裙 和服 披風 斗篷 洋裝 窗簾 旗子 模擬 物理 素描 繪畫 參考 資料 作畫資料 練習 姿勢 人偶 3D 立體 線稿 lineart 法線圖 normal map 深度圖 depth controlnet AI 參考圖 cloth fabric fold folds wrinkle wrinkles drapery drape simulation reference marvelous designer threadfit 布 しわ シワ 皺 ひだ 服のシワ 資料 옷주름 주름 천',
+  'modeling-terms':
+    '3D 建模 模型 造型 用語 術語 名詞 詞彙 字典 辭典 圖解 教學 學習 入門 測驗 練習 指令 提示詞 prompt AI claude chatgpt gemini blender maya three.js threejs mcp 倒角 bevel 擠出 extrude 布林 boolean 拓撲 topology 細分 uv 法線 normal 骨架 rig 權重 著色器 shader 材質 貼圖 低面數 low poly 雕刻 sculpt lod 3D列印 モデリング 用語 用語集 コトカタ 言葉 3D用語 모델링 용어 glossary modeling modelling vocabulary',
   'log-theater':
     '日誌 log 回放 重播 リプレイ replay 視覺小說 ギャルゲ ADV galgame 對話 劇場 台本 立繪 字幕 團後 戰報 紀念 자막 로그',
   'mini-room':
@@ -414,4 +426,12 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '畫像 肖像 嫌犯 目擊 證人 證詞 警察 通緝 素描 鉛筆 臉 五官 拼臉 犯人 失蹤 模擬畫 モンタージュ 似顔絵 facial composite identikit sketch 몽타주',
   'spin-viewer':
     '旋轉 轉圈 轉身 回転 360 360度 三視圖 三面図 設定圖 立繪 立ち絵 3D 立體 模型 檢視器 展示 角色展示 手辦 公仔 轉盤 turntable turnaround viewer 疑似3D 2.5D 正面 側面 背面 影片 gif 差分 表情 obs 스탠딩 회전',
+  'map-grow':
+    'wfc wave function collapse 波函數坍縮 隨機地圖 自動生成 程序生成 procedural 地城 洞窟 村莊 島嶼 迷宮 battlemap 戰鬥地圖 花紋 pattern 自動マップ生成 ダンジョン 던전 맵',
+  'texture-maker':
+    '材質 貼圖 紋理 texture material seamless 無縫 底紋 背景 石頭 木頭 金屬 磚牆 地板 法線 normal map 粗糙度 roughness 3D 貼図 テクスチャ シームレス 재질 텍스처',
+  'ink-story':
+    'ink inky inkle 分支 劇情 腳本 對話 選項 多重結局 互動小說 互動故事 變數 條件 遊戲劇本 視覺小說 avg unity godot json ゲームブック ノベルゲーム 분기 스토리',
+  'iso-pixel':
+    '等距 等角 isometric 像素 點陣 pixel art 場景 背景 小島 小鎮 酒館 瀑布 海 水面 動圖 星露谷 2.5D ドット絵 クォータービュー 마을 도트',
 };

@@ -240,24 +240,27 @@ const extOf = (f: PictureFormat) => (f === 'jpeg' ? 'jpg' : f);
 export function PictureExport({
   current,
   bundle,
+  exact,
+  waiting,
   disabled,
   ref,
-  exact,
   children,
 }: {
   /** 目前這張 */
   current: NamedPicture;
+  /** 大小由工具自己決定，不讓人選幾倍（像素圖放大會糊；2026-12-24） */
+  exact?: boolean;
   /** 整組打包成 ZIP（函式：按下時才算） */
   bundle?: {
     label: string;
     name: string;
     build: () => { pictures: NamedPicture[]; files?: ZipEntry[] };
   };
+  /** 圖還在算：按了匯出會等到算好再存（2026-12-24） */
+  waiting?: boolean;
   /** 不能匯出的原因 */
   disabled?: string | null;
   ref?: Ref<ExportPanelHandle>;
-  /** 大小由工具自己決定，不讓人選幾倍（像素圖放大會糊；2026-12-24） */
-  exact?: boolean;
   /** 匯出按鈕上面的其他設定 */
   children?: ReactNode;
 }) {
@@ -275,12 +278,20 @@ export function PictureExport({
   const guard = useCallback(() => {
     if (disabled) throw new Error(disabled);
   }, [disabled]);
+  /* 等圖算好，拿到的是最新的那一張 */
+  const live = useRef({ current, bundle, waiting });
+  live.current = { current, bundle, waiting };
+  const latest = async () => {
+    for (let i = 0; live.current.waiting && i < 600; i++)
+      await new Promise((done) => setTimeout(done, 100));
+    return live.current;
+  };
   const zip = async () => {
     if (!bundle) return;
     setBusy(true);
     try {
       guard();
-      const { pictures, files = [] } = bundle.build();
+      const { pictures, files = [] } = ((await latest()).bundle ?? bundle).build();
       const entries: ZipEntry[] = [...files];
       for (const p of pictures) {
         const { blob } = await pictureBlob(
@@ -331,8 +342,9 @@ export function PictureExport({
         onExport={async (s) => {
           guard();
           const f = s.format as PictureFormat;
-          const out = await pictureBlob(current.picture, f, s.scale, current.finish);
-          return { ...out, fileName: `${safeFileName(current.name)}.${extOf(f)}` };
+          const now = (await latest()).current;
+          const out = await pictureBlob(now.picture, f, s.scale, now.finish);
+          return { ...out, fileName: `${safeFileName(now.name)}.${extOf(f)}` };
         }}
       />
       <div className="flex flex-wrap gap-2">
@@ -349,9 +361,9 @@ export function PictureExport({
               return;
             }
             const r = await copyImage(
-              pictureBlob(current.picture, 'png', settings.scale, current.finish).then(
-                (o) => o.blob,
-              ),
+              latest()
+                .then(({ current: c }) => pictureBlob(c.picture, 'png', settings.scale, c.finish))
+                .then((o) => o.blob),
             );
             toast(
               r.ok

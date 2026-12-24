@@ -2,7 +2,7 @@
 import { type Actor, along, crossL, crossR, type Entry, hang, onHip, r, type Stand } from './kit';
 
 type Extra = { things?: Stand[]; yaw?: number; pitch?: number; crop?: 'knee' | 'half' | 'bust' };
-const two = (
+export const two = (
   id: string,
   name: string,
   en: string,
@@ -18,7 +18,13 @@ const two = (
   yaw: 12,
   ...extra,
 });
-const many = (id: string, name: string, en: string, actors: Actor[], extra: Extra = {}): Entry => ({
+export const many = (
+  id: string,
+  name: string,
+  en: string,
+  actors: Actor[],
+  extra: Extra = {},
+): Entry => ({
   id,
   cat: 'group',
   name,
@@ -28,7 +34,7 @@ const many = (id: string, name: string, en: string, actors: Actor[], extra: Extr
   ...extra,
 });
 /** 面對面，相距 d 公分 */
-const face = (d: number, a: Actor, b: Actor): [Actor, Actor] => [
+export const face = (d: number, a: Actor, b: Actor): [Actor, Actor] => [
   { ...a, x: (a.x ?? 0) - d / 2, turn: 90 + (a.turn ?? 0) },
   { ...b, x: (b.x ?? 0) + d / 2, turn: -90 + (b.turn ?? 0) },
 ];

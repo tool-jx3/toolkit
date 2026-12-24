@@ -107,11 +107,13 @@ export function PictureToolShell<D extends object, C = unknown>({
   tab,
   onTab,
   bundle,
+  exact,
+  waiting,
   options,
   files,
   stage,
-  exact,
   pictureFonts,
+  settingsResize,
 }: {
   tool: DocTool<D>;
   /** testId 與元件 id 的開頭：`<id>-canvas`、`<id>-below`、`<id>-play`、`<id>-html` */
@@ -147,6 +149,10 @@ export function PictureToolShell<D extends object, C = unknown>({
   onTab?: (tab: string) => void;
   /** 打包的內容和右邊看得到的不一樣時（每人一張…）；null 是不要打包 */
   bundle?: { label: string; pictures: () => NamedPicture[] } | null;
+  /** 圖的大小由工具自己決定（像素算出來的圖）：匯出不選幾倍（2026-12-24） */
+  exact?: boolean;
+  /** 圖還在算：按了匯出會等到算好再存（2026-12-24） */
+  waiting?: boolean;
   /** 匯出按鈕上面的其他設定 */
   options?: ReactNode;
   /** 專案檔附帶的圖片（`docAssets(tool, assets, ids)`） */
@@ -156,10 +162,10 @@ export function PictureToolShell<D extends object, C = unknown>({
     StageProps,
     'background' | 'onBackgroundChange'
   >;
-  /** 圖的大小由工具自己決定（像素算出來的圖）：匯出不選幾倍（2026-12-24） */
-  exact?: boolean;
   /** 工具自己有完整的字型選擇時給 false（同 DocToolShell） */
   pictureFonts?: boolean;
+  /** 設定欄可以拖寬（同 DocToolShell；2026-12-24 ink 分支劇情，左邊寫長文） */
+  settingsResize?: DocToolShellProps<D>['settingsResize'];
 }) {
   const look = tool.use((d) => (polish ? (d as Polished).polish : undefined));
   const views = useMemo(
@@ -200,6 +206,7 @@ export function PictureToolShell<D extends object, C = unknown>({
       tool={tool}
       usage={usage}
       pictureFonts={pictureFonts}
+      settingsResize={settingsResize}
       {...files}
       settings={
         <Tabs
@@ -255,6 +262,7 @@ export function PictureToolShell<D extends object, C = unknown>({
                   ) : (
                     <PictureExport
                       exact={exact}
+                      waiting={waiting}
                       current={{ name: nameOf(current), picture, finish: current.finish }}
                       bundle={
                         bundle === null || (!bundle && views.length < 2)

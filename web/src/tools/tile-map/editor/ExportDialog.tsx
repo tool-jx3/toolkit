@@ -25,8 +25,18 @@ import {
   Select,
   Toggle,
 } from '@/ui';
-import { exportPng, needsBands, PNG_PX_MAX, PNG_PX_MIN, pngFits, pngSize } from '../export/png';
+import {
+  exportPng,
+  needsBands,
+  PNG_MAX_SIDE,
+  PNG_PX_MAX,
+  PNG_PX_MIN,
+  pngFits,
+  pngSize,
+} from '../export/png';
 import { exportPrintPdf } from '../export/print';
+import { exportTiled } from '../export/tiled';
+import { atlasCols, atlasParts } from '../model/exchange';
 import {
   CELL_INCHES_MAX,
   CELL_INCHES_MIN,
@@ -82,11 +92,13 @@ export function ExportDialog() {
    * 選中的格式超過上限時停用它：共用匯出區的「匯出」按鈕跟著停用（原因寫在下面的設定裡，不另外給 disabledReason，
    * 免得同一句出現兩次）。只停用選中的那個——沒選中的照樣點得到，才能切過去調它的設定。
    */
-  const blocked =
-    prefs.format === 'pdf' ? (pdf.ok ? null : 'pdf') : pngOk ? null : ('png' as const);
+  const tiles = useMemo(() => atlasParts(map).length, [map]);
+  const tiledOk = tiles > 0 && atlasCols(tiles) * prefs.tiledPx <= PNG_MAX_SIDE;
+  const allowed = { png: pngOk, pdf: pdf.ok, tiled: tiledOk };
+  const blocked = allowed[prefs.format] ? null : prefs.format;
   /* 地圖或設定改了：上次的結果作廢（新的物件＝換了） */
   // biome-ignore lint/correctness/useExhaustiveDependencies: 依賴本身就是要比對的對象
-  const resultKey = useMemo(() => ({}), [map, png, print, prefs.format]);
+  const resultKey = useMemo(() => ({}), [map, png, print, prefs.format, prefs.tiledPx]);
   const setPng = (p: Partial<typeof png>) => patch({ png: { ...png, ...p } });
   const setPrint = (p: Partial<PrintSettings>) => patch({ print: { ...print, ...p } });
 
@@ -110,6 +122,14 @@ export function ExportDialog() {
         width: m.width * L.pixels,
         height: m.height * L.pixels,
         details: [{ label: '頁數', value: info.text }],
+      };
+    }
+    if (s.format === 'tiled') {
+      const out = await exportTiled(m, base, prefs.tiledPx, look(m));
+      return {
+        blob: out.blob,
+        fileName: `${base}-tiled.zip`,
+        details: [{ label: S.exp.tiledPx, value: `${prefs.tiledPx} px` }],
       };
     }
     const sz = pngSize(m, png.px);
@@ -153,7 +173,26 @@ export function ExportDialog() {
   };
 
   const extra =
-    prefs.format === 'pdf' ? (
+    prefs.format === 'tiled' ? (
+      <div className="flex flex-col gap-3">
+        <p className="m-0 text-xs text-muted">{S.exp.tiledDesc}</p>
+        <Field label={S.exp.tiledPx}>
+          <NumberInput
+            value={prefs.tiledPx}
+            onChange={(v) => patch({ tiledPx: v })}
+            min={PNG_PX_MIN}
+            max={256}
+            step={8}
+            unit="px"
+          />
+        </Field>
+        {tiledOk ? (
+          <p className="m-0 text-sm tabular-nums">{S.exp.tiledTiles(tiles)}</p>
+        ) : (
+          <Notice tone="danger">{tiles ? S.exp.tiledTooBig : S.exp.tiledEmpty}</Notice>
+        )}
+      </div>
+    ) : prefs.format === 'pdf' ? (
       <div className="flex flex-col gap-3">
         <p className="m-0 text-xs text-muted">{S.exp.pdfDesc}</p>
         <FieldRow columns={2}>
@@ -268,13 +307,14 @@ export function ExportDialog() {
           formats={[
             { id: 'png', label: S.exp.formats.png, disabled: blocked === 'png' },
             { id: 'pdf', label: S.exp.formats.pdf, disabled: blocked === 'pdf' },
+            { id: 'tiled', label: S.exp.formats.tiled, disabled: blocked === 'tiled' },
           ]}
           settings={{ format: prefs.format, fps: 0, plays: 0, scale: 1, quantize: false }}
-          onSettingsChange={(s) => patch({ format: s.format === 'pdf' ? 'pdf' : 'png' })}
+          onSettingsChange={(s) => patch({ format: s.format as typeof prefs.format })}
           onExport={onExport}
           extra={extra}
           resetKey={resultKey}
-          sizeWarningBytes={prefs.format === 'pdf' ? Number.POSITIVE_INFINITY : 5_000_000}
+          sizeWarningBytes={prefs.format === 'png' ? 5_000_000 : Number.POSITIVE_INFINITY}
           sizeWarningHint="可以把每格的 px 調小。"
         />
         <div className="flex flex-col gap-1">

@@ -81,10 +81,15 @@ export const aspectOf = (a: Aspect): number => {
   return w! / h!;
 };
 
+/** 人偶的樣子：木頭關節人偶、人體 */
+export const FLESHES = ['wood', 'human'] as const;
+export type Flesh = (typeof FLESHES)[number];
+
 export interface DollDoc {
   title: string;
   figures: Figure[];
   things: Thing[];
+  flesh: Flesh;
   /** 人偶圖：陰影、單色、白底紙；線條 */
   shade: Shade;
   lines: boolean;
@@ -169,6 +174,7 @@ export const initialDoc = (): DollDoc => ({
   title: '',
   figures: [startFigure()],
   things: [],
+  flesh: 'wood',
   shade: 'clay',
   lines: true,
   lineWidth: 100,
@@ -195,18 +201,18 @@ export const initialDoc = (): DollDoc => ({
 
 const triple = (v: unknown, limit: number): V3 =>
   [0, 1, 2].map((i) => asNumber(asArray(v)[i], 0, -limit, limit)) as V3;
-const jointsOf = (raw: unknown): Joints => {
+export const jointsOf = (raw: unknown): Joints => {
   const r = asRecord(raw);
   return Object.fromEntries(JOINTS.map((j) => [j, triple(r[j], 360)])) as unknown as Joints;
 };
-const fingersOf = (raw: unknown): Fingers => {
+export const fingersOf = (raw: unknown): Fingers => {
   const r = asRecord(raw);
   const d = hand('relax');
   return Object.fromEntries(
     FINGER_KEYS.map((k) => [k, asNumber(r[k], d[k], k === 'thumb' ? -100 : 0, 100)]),
   ) as unknown as Fingers;
 };
-const holdOf = (raw: unknown): Hold => {
+export const holdOf = (raw: unknown): Hold => {
   const r = asRecord(raw);
   return {
     kind: asOneOf(r.kind, ['none', ...HELD] as const, 'none'),
@@ -227,6 +233,9 @@ export const BODY_RANGE: Record<keyof Body, readonly [number, number]> = {
   leg: [30, 150],
   limb: [50, 200],
   hand: [60, 200],
+  muscle: [0, 200],
+  fat: [0, 200],
+  bust: [0, 100],
 };
 export const bodyOf = (raw: unknown): Body => {
   const r = asRecord(raw);
@@ -303,6 +312,7 @@ export function normalizeDoc(raw: unknown): DollDoc {
         }),
       't',
     ),
+    flesh: asOneOf(r.flesh, FLESHES, d.flesh),
     shade: asOneOf(r.shade, SHADES, d.shade),
     lines: yes('lines'),
     lineWidth: num('lineWidth', 40, 300),

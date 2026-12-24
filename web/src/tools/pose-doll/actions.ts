@@ -3,6 +3,7 @@ import { follow, type Handle } from '@/core/doll/edit';
 import { castEntry, type Entry, thingsOf } from '@/core/doll/library';
 import { limbOf } from '@/core/doll/skeleton';
 import type { Crop, Look } from '@/core/doll/stage';
+import { filmCrowd } from './film';
 import { aspectOf, type DollDoc, type Figure, MAX_THINGS, newId, type Thing, tool } from './model';
 import { getStage, patchView, type Saved, viewNow } from './session';
 
@@ -55,6 +56,12 @@ export function frame(
   );
   stage.setLook(l);
   patchView({ look: l, crop });
+}
+/** 整段動作都看得到 */
+export function frameFilm(): void {
+  if (!viewNow().follow) return;
+  const d = tool.now();
+  frame({}, { ...d, figures: filmCrowd(d) });
 }
 const crowd = (d: DollDoc, crop: Crop): readonly Figure[] =>
   crop === 'face' ? [currentFigure(d)] : d.figures;
