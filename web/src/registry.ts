@@ -2430,6 +2430,13 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: { name: 'それもうあった？', url: 'https://existed.tools.niwatoliver.dev/' },
   },
+  {
+    id: 'lore-wiki',
+    name: '角色與世界觀維基',
+    group: 'G6',
+    status: 'live',
+    inspiration: { name: '創作キャラウィキ', url: 'https://oc-wiki-a4c.pages.dev/ja/' },
+  },
 ];
 
 export function getTool(id: string): ToolEntry | undefined {
