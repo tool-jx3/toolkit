@@ -2,7 +2,7 @@
 import type { Slot } from './figure/clothes';
 import type { ExtraGroup } from './figure/extras';
 import type { HAIRS } from './figure/head';
-import type { AngleChoice, CropChoice, LockId } from './model';
+import type { AngleChoice, CropChoice, LockId, PartId } from './model';
 
 export const SLOT_LABEL: Record<Slot, string> = {
   top: '上衣',
@@ -26,6 +26,12 @@ export const HAIR_GROUP: Record<(typeof HAIRS)[number]['group'], string> = {
   long: '長髮',
   tied: '綁起來',
   special: '特別的',
+};
+export const PART_LABEL: Record<PartId, string> = {
+  all: '整個人',
+  look: '頭髮與臉',
+  wear: '衣服與配件',
+  shot: '姿勢與場景',
 };
 export const LOCK_LABEL: Record<LockId, string> = {
   person: '身分',
@@ -59,7 +65,7 @@ export const S = {
   file: '角色提示詞',
   usage: [
     '在「現成」挑一個接近的，或按「隨機一個」。',
-    '到「人物」「衣服」「配件」換成你要的，圖會馬上跟著變。',
+    '到「人物」「衣服」「配件」換成你要的；也可以用「點角色時拿」把別人的頭髮、衣服拿過來。',
     '在「畫面」挑姿勢、背景和畫風。',
     '選好「要畫什麼」，按「複製提示詞」，貼到畫圖的 AI。',
     '想讓 AI 照著衣服畫，就一起貼上設定圖。',

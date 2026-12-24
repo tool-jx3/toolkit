@@ -140,6 +140,7 @@ export const PATTERN: Record<PatternId, Term> = {
 export const AIM = {
   sprite: T('立繪', 'character sprite'),
   sheet: T('三視圖設定圖', 'character turnaround sheet'),
+  card: T('角色設定卡', 'character design card'),
   items: T('服裝拆解圖', 'outfit breakdown sheet'),
   icon: T('頭像', 'portrait icon'),
   moods: T('表情差分', 'expression sheet'),
@@ -151,6 +152,7 @@ export type AimId = keyof typeof AIM;
 export const AIM_HINT: Record<AimId, string> = {
   sprite: '一個人、全身、素色背景，去背後放進跑團房間。',
   sheet: '正面、側面、背面三個角度排成一張。',
+  card: '三視圖、每件衣服的正面背面與細節、配色，全部排在同一張。',
   items: '一個全身，旁邊把每一件衣服、配件分開畫。',
   icon: '胸口以上，背景簡單，適合棋子與頭像。',
   moods: '同一個人的六種表情排成一張。',
