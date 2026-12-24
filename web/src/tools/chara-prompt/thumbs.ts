@@ -16,13 +16,13 @@ export const VIEW = {
   outer: [-155, 120, 310, 800],
   legwear: [-90, 540, 180, 460],
   shoes: [-88, 600, 176, 400],
-  hair: [-120, -80, 240, 400],
-  bangs: [-68, -26, 136, 176],
-  race: [-190, -90, 380, 480],
-  face: [-52, 20, 104, 104],
+  hair: [-126, -84, 252, 420],
+  bangs: [-78, -44, 156, 202],
+  race: [-200, -142, 400, 506],
+  face: [-60, 28, 120, 120],
   body: [-150, -60, 300, 1060],
-  whole: [-160, -125, 320, 620],
-  full: [-165, -125, 330, 1130],
+  whole: [-168, -155, 336, 651],
+  full: [-169, -156, 338, 1158],
 } satisfies Record<string, Box>;
 export type ViewId = keyof typeof VIEW;
 export const THUMB_W = 150;

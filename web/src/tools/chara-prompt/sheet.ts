@@ -70,7 +70,7 @@ export function viewPicture(c: Chara, facing: Facing, background?: string): Pict
     width: 820,
     height: 1240,
     background,
-    items: [{ type: 'group', x: 410, y: 150, scale: 1040 / 985, items: turned(c, facing) }],
+    items: [{ type: 'group', x: 410, y: 166, scale: 1040 / 985, items: turned(c, facing) }],
   };
 }
 

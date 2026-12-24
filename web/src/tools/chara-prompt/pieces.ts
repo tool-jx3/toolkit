@@ -2,6 +2,7 @@
 import type { Shape } from '@/core/vector';
 import { shapeBounds } from '@/core/vector/bounds';
 import { armOf, legOf, Y } from './figure/body';
+import { cel } from './figure/cel';
 import { GARMENT_BY_ID, type Garment, SLOTS, type Slot } from './figure/clothes';
 import { EXTRA_BY_ID } from './figure/extras';
 import { frameFor, penOf } from './figure/figure';
@@ -84,7 +85,14 @@ function zoomsOf(
   return out;
 }
 
+/** 每一件的陰影與線條和穿在身上時一樣 */
 export function itemsOf(c: Chara): Item[] {
+  return piecesOf(c).map((it) => ({
+    ...it,
+    views: it.views.map((v) => ({ ...v, shapes: cel(v.shapes, c.skin) })),
+  }));
+}
+function piecesOf(c: Chara): Item[] {
   const p = personOf(c);
   const f = frameFor(p);
   const side = personDepth(p, f);

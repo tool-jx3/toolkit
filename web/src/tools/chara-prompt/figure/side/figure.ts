@@ -14,19 +14,21 @@ import {
   depthOf,
   type Frame,
   fillOnly,
-  INK,
   LINE,
   type Pen,
   ramp,
   Y,
 } from '../body';
+import { cel, inkOf, skinShade } from '../cel';
 import { type Drawn, GARMENT_BY_ID, SLOTS, type Slot } from '../clothes';
 import { EXTRA_BY_ID, type Extra } from '../extras';
+import { headGroup } from '../face';
 import { bare, frameFor, neckShade, type Person, penOf } from '../figure';
-import { HAIR_BY_ID, type Hair, hairFront, RACE_BY_ID, type Strand } from '../head';
+import { HAIR_BY_ID, RACE_BY_ID } from '../head';
 import { HAT_WRAP, SIDE_BACK, SIDE_HAT, SIDE_OVER } from './extras';
 import { ankle, footSide, shin } from './feet';
-import { faceFront, SIDE_HAIR, sideEar, sideFace } from './head';
+import { earShown, hairSide } from './hair';
+import { faceFront, HEAD, sideEar, sideFace } from './head';
 import { bend, type Girth, measure, type Reach, widest, wrap } from './turn';
 
 export const personDepth = (p: Person, f: Frame): Depth => depthOf(f, p.sex === 'f' && !p.child);
@@ -70,54 +72,6 @@ const headWrap = (front: readonly Shape[], rear: readonly Shape[]): Shape[] => {
   ];
 };
 
-function hairParts(p: Person, d: Depth): { rear: Shape[]; front: Shape[]; tall: boolean } {
-  const hair = HAIR_BY_ID.get(p.hair)!;
-  const strand: Strand = { c: p.hairColor, tip: p.hairTip };
-  if (hair.id === 'bald') return { rear: [], front: [], tall: false };
-  const own = SIDE_HAIR[hair.id];
-  /* 披在背上的頭髮：頭後面照頭的形狀，肩膀以下垂在背後 */
-  const drape: Reach = (y, wide) => {
-    const down =
-      Math.max(d.back(250), d.back(Math.max(250, y))) + 9 + Math.max(0, wide - 50) * 0.45;
-    const t = ramp(y, [
-      [96, 0],
-      [206, 1],
-    ]);
-    return (wide * 1.1 + 1) * (1 - t) + down * t;
-  };
-  const fallen = own ? (own.loose?.(strand) ?? []) : hair.rear(strand);
-  const rear = [
-    ...wrap(fallen, measure(fallen, undefined, true), drape, true),
-    ...(own?.rear(strand) ?? []),
-  ];
-  const shape: Hair = own?.plain ? { ...hair, id: '', crown: undefined } : hair;
-  const drawn = hair.noCap && own?.plain ? [] : hairFront(shape, p.bangs, strand);
-  /* 臉旁邊的頭髮不要比臉寬的地方窄，瀏海尖端才不會被拉到最前面 */
-  const face = measure([cloth('M-49 30H49V100L36 138V700H-36V138L-49 100Z', '#000')]);
-  const front = wrap(
-    drawn,
-    widest(measure(drawn), face),
-    (y, wide) => {
-      const t = ramp(y, [
-        [84, 0],
-        [196, 1],
-      ]);
-      return (wide * 1.09 + 1) * (1 - t) + (d.front(Math.max(196, y)) + 6) * t;
-    },
-    false,
-    (y) =>
-      ramp(y, [
-        [18, 2],
-        [58, 1],
-      ]),
-  );
-  return {
-    rear,
-    front: [...front, ...(own?.over?.(strand) ?? [])],
-    tall: hair.id !== 'afro' && (!hair.side || hair.side === 'none' || hair.side === 'burn'),
-  };
-}
-
 /** 側面的脖子：前面從下巴下面斜到鎖骨，後面順著頸背接到背，下面不收口 */
 function neckSide(d: Depth, skin: string): Shape[] {
   const [a0, a1, a2] = [118, 160, 186].map((y) => num(-d.front(y)));
@@ -127,7 +81,7 @@ function neckSide(d: Depth, skin: string): Shape[] {
   const line = (d: string): Shape => ({
     type: 'path',
     d,
-    stroke: INK,
+    stroke: inkOf(skin),
     width: LINE,
     cap: 'round',
   });
@@ -242,6 +196,8 @@ export function sideFigure(p: Person): Shape[] {
   const cuffs: Shape[] = [];
   const hats: Shape[] = [];
   const masks: Shape[] = [];
+  /** 繞到頭後面的帶子，蓋在頭髮上 */
+  const straps: Shape[] = [];
   const things: [Extra, Pen][] = p.extras.flatMap((e) => {
     const x = EXTRA_BY_ID.get(e.id);
     return x ? [[x, penOf(f, e, false)] as [Extra, Pen]] : [];
@@ -281,8 +237,8 @@ export function sideFigure(p: Person): Shape[] {
     else if (x.group === 'face') {
       const { hung, rest } = split(x.draw(k), 30);
       const face = measure([cloth('M-47 -20H47V96L30 137V210H-30V137L-47 96Z', '#000')]);
+      straps.push(...wrap(rearOf(x, k).filter(solid), face, (_y, wide) => wide * 1.12, true));
       masks.push(
-        ...wrap(rearOf(x, k).filter(solid), face, (_y, wide) => wide * 1.12, true),
         ...wrap(rest, widest(measure(rest), face), (y) => faceFront(y) + 1.5),
         ...hung.map((v) => ({ ...v, x: 2 })),
       );
@@ -316,7 +272,17 @@ export function sideFigure(p: Person): Shape[] {
   if (cape) worn = inside;
   loop('outer', outer);
 
-  const hair = hairParts(p, d);
+  const style = HAIR_BY_ID.get(p.hair)!;
+  const big = headGroup(p, []);
+  const grow = big.type === 'group' ? (big.scale ?? 1) : 1;
+  /* 披下來的頭髮在肩膀以下貼著背（頭放大過，要先除回去） */
+  const hair = hairSide(
+    style,
+    p.bangs,
+    { c: p.hairColor, tip: p.hairTip },
+    Math.max(52, (Math.max(d.back(250), d.back(300)) + 12) / grow),
+  );
+  const all = [...hair.behind, ...hair.base];
   const arms = [
     ...swing(skin.arms),
     ...held,
@@ -327,55 +293,79 @@ export function sideFigure(p: Person): Shape[] {
   ];
   const earKind = race?.ears ?? 'human';
   const ear = sideEar(earKind, p.skin);
-  const showEar = hair.tall || earKind === 'elf' || earKind === 'fin';
+  /* 尖耳、魚鰭耳伸到頭髮外面 */
+  const longEar = earKind === 'elf' || earKind === 'fin';
+  const showEar = earShown(style) || longEar;
   const tail = race?.back?.({ hair: p.hairColor, skin: p.skin, rear: false, f }) ?? [];
   const isWing = ['angel', 'fallen', 'vampire', 'fairy'].includes(p.race);
   const headTop = race?.head?.({ hair: p.hairColor, skin: p.skin, rear: false }) ?? [];
 
-  return [
-    ...bend(tail, ([x, y]) => [x + (isWing ? 0 : d.back(Y.hip) - 14), y], near),
-    ...back,
-    ...legs,
-    ...under,
-    ...neckSide(d, p.skin),
-    ...vest,
-    ...body,
-    ...inner,
-    ...(cape
-      ? [...arms, ...coat, ...outer, ...hair.rear]
-      : [...coat, ...outer, ...hair.rear, ...arms]),
-    ...scarves,
-    ...bags,
-    ...(showEar ? [] : ear),
-    ...sideFace({
-      skin: p.skin,
-      eye: p.eye,
-      eye2: p.eye2,
-      shape: p.eyeShape,
-      mood: p.mood,
-      hair: p.hair === 'bald' ? '#5a4a42' : p.hairColor,
-      old: p.old,
-      child: p.child,
-      lash: p.sex === 'f',
-      robot: p.race === 'robot',
-    }),
-    /* 頭後面的頭髮蓋住臉的後半；肩膀以下已經畫過了，不再蓋到手上 */
-    ...(hair.rear.length
-      ? [{ type: 'group' as const, clip: 'M-300 -300H300V150H-300Z', items: hair.rear }]
-      : []),
-    ...(race?.face
-      ? wrap(
-          race.face({ skin: p.skin }),
-          measure([cloth('M-47 20H47V100L20 137H-20L-47 100Z', '#000')]),
-          (y) => faceFront(y) + 1,
-        )
-      : []),
-    ...(showEar ? ear : []),
-    ...masks,
-    ...hair.front,
-    ...sideTop(p.race, headTop),
-    ...hats,
-  ];
+  const head = (items: readonly Shape[]) => headGroup(p, items);
+  const behindHead = all.length ? [head(all)] : [];
+  /* 瀏海落在臉上的影子 */
+  const cast = hair.base.flatMap((v) =>
+    v.type === 'path' && v.fill && v.stroke ? [fillOnly(v.d, skinShade(p.skin), 0.9)] : [],
+  );
+  return cel(
+    [
+      ...bend(tail, ([x, y]) => [x + (isWing ? 0 : d.back(Y.hip) - 14), y], near),
+      ...back,
+      ...legs,
+      ...under,
+      ...neckSide(d, p.skin),
+      ...vest,
+      ...body,
+      ...inner,
+      ...(cape
+        ? [...arms, ...coat, ...outer, ...behindHead]
+        : [...coat, ...outer, ...behindHead, ...arms]),
+      ...scarves,
+      ...bags,
+      head([
+        ...(showEar ? [] : ear),
+        ...sideFace({
+          skin: p.skin,
+          eye: p.eye,
+          eye2: p.eye2,
+          shape: p.eyeShape,
+          mood: p.mood,
+          hair: p.hair === 'bald' ? '#5a4a42' : p.hairColor,
+          old: p.old,
+          child: p.child,
+          sex: p.sex,
+          robot: p.race === 'robot',
+        }),
+        ...(cast.length
+          ? [
+              {
+                type: 'group' as const,
+                clip: HEAD,
+                items: [{ type: 'group' as const, x: 1.5, y: 6, items: cast }],
+              },
+            ]
+          : []),
+        ...(race?.face
+          ? wrap(
+              race.face({ skin: p.skin }),
+              measure([cloth('M-47 20H47V100L20 137H-20L-47 100Z', '#000')]),
+              (y) => faceFront(y) + 1,
+            )
+          : []),
+        ...(showEar && !longEar ? ear : []),
+        ...masks,
+        /* 肩膀以下已經畫過了，不再蓋到手上 */
+        ...(hair.base.length
+          ? [{ type: 'group' as const, clip: 'M-300 -300H300V150H-300Z', items: hair.base }]
+          : []),
+        ...hair.over,
+        ...(longEar ? ear : []),
+        ...straps,
+        ...sideTop(p.race, headTop),
+        ...hats,
+      ]),
+    ],
+    p.skin,
+  );
 }
 
 /** 掛在旁邊的（有自己位置的群組）和繞著身體的分開 */
