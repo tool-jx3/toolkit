@@ -18,6 +18,7 @@ import {
   SCALE_CHOICES,
   SPEED_CHOICES,
 } from './logic';
+import type { TweetPost } from './tweet';
 
 export const TOOL_ID = 'video-anim';
 
@@ -103,6 +104,10 @@ export interface Session {
   result: ExportResultInfo | null;
   thumbs: VideoThumbnail[] | null;
   thumbsBusy: boolean;
+  /** 讀推特貼文、下載裡面的影片中 */
+  tweetBusy: boolean;
+  /** 目前的影片來自哪則推特貼文（第幾個、下載來的原檔）；自己放檔案時是 null */
+  tweet: { post: TweetPost; index: number; file: File } | null;
 }
 
 export const useSession = create<Session>(() => ({
@@ -117,4 +122,6 @@ export const useSession = create<Session>(() => ({
   result: null,
   thumbs: null,
   thumbsBusy: false,
+  tweetBusy: false,
+  tweet: null,
 }));

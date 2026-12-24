@@ -270,6 +270,78 @@ test.describe('開頁與載入', () => {
     );
   });
 
+  test('推特貼文連結：貼上就載入、格式換成 GIF、換同一則的另一個、下載原檔；讀不到時說明原因', async ({
+    page,
+  }) => {
+    const errors = await open(page);
+    /* 不連真的服務：API 與影片都由這裡回應（影片用測試的 WebM，瀏覽器看內容判斷格式） */
+    const gif = (n: string) => ({
+      type: 'gif',
+      url: `https://video.twimg.com/tweet_video/${n}.mp4`,
+      thumbnail_url: `https://pbs.twimg.com/tweet_video_thumb/${n}.jpg`,
+    });
+    const cors = { 'access-control-allow-origin': '*' };
+    await page.route('https://api.fxtwitter.com/**', (r) => {
+      const id = r.request().url().split('/').at(-1);
+      const all = id === '20' ? [gif('a'), gif('b')] : [];
+      return r.fulfill({
+        headers: cors,
+        json: { tweet: { id, author: { screen_name: 'jack' }, media: { all } } },
+      });
+    });
+    await page.route('https://pbs.twimg.com/**', (r) =>
+      r.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+      }),
+    );
+    const referers: (string | undefined)[] = [];
+    await page.route('https://video.twimg.com/**', (r) => {
+      referers.push(r.request().headers().referer);
+      return r.fulfill({ headers: cors, contentType: 'video/mp4', body: CLIP });
+    });
+
+    const box = page.getByRole('textbox', { name: '推特（X）貼文連結' });
+    const read = page.getByRole('button', { name: '讀取', exact: true });
+    await expect(read).toBeDisabled();
+    await box.fill('哈囉');
+    await read.click();
+    await expect(toast(page, /這不是貼文連結/)).toBeVisible();
+    await box.fill('https://x.com/jack/status/21');
+    await box.press('Enter');
+    await expect(toast(page, '這則貼文裡沒有 GIF 或影片。')).toBeVisible();
+
+    /* 貼上：不用再按按鈕 */
+    await box.fill('');
+    await box.evaluate((el) => {
+      const data = new DataTransfer();
+      data.setData('text', '看這個 https://x.com/i/status/20?s=20');
+      el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+    });
+    await expect(dims(page)).toHaveText('320x180（3.0 秒）');
+    await expect(page.getByTestId('video-info')).toContainText('jack-20-1.mp4');
+    await expect(page.getByRole('button', { name: '匯出 GIF' })).toBeVisible();
+    await expect(box).toHaveValue('');
+
+    const first = page.getByRole('button', { name: '第 1 個（GIF）' });
+    const second = page.getByRole('button', { name: '第 2 個（GIF）' });
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    await second.click();
+    await expect(page.getByTestId('video-info')).toContainText('jack-20-2.mp4');
+    await expect(second).toHaveAttribute('aria-pressed', 'true');
+    const [dl] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: '下載原檔（MP4）' }).click(),
+    ]);
+    expect(dl.suggestedFilename()).toBe('jack-20-2.mp4');
+    expect(referers).toEqual([undefined, undefined]);
+
+    /* 換成自己的檔案：推特的選項收起來 */
+    await loadClip(page);
+    await expect(second).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
   test('拖放載入（拖曳經過時醒目）', async ({ page }) => {
     await open(page);
     const drop = page.getByRole('group', { name: '把影片檔拖到這裡，或點一下選擇檔案' });
