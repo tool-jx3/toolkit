@@ -53,7 +53,7 @@ function Lanes({ demo, flip }: { demo: Demo; flip: boolean }) {
             aria-label={`畫面 ${x}`}
             className="block w-full"
           />
-          <span className="absolute top-1 left-1 rounded bg-surface px-2 text-sm font-bold">
+          <span className="absolute top-1 left-1 rounded-sm bg-surface px-2 text-sm font-bold">
             {x}
           </span>
         </div>

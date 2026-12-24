@@ -321,7 +321,7 @@ function Stage({ demo }: { demo: Demo }) {
   }, [values, demo]);
   return (
     <div className="min-w-0">
-      <style>{`${feelCss('#feel-stage', COLORS)}\n#feel-stage{--gf-rest:380px;scroll-margin-top:130px}`}</style>
+      <style>{`${feelCss('#feel-stage', COLORS)}\n#feel-stage{--gf-rest:440px;scroll-margin-top:130px}`}</style>
       <div id="feel-stage" ref={root} data-testid="feel-stage" data-demo={demo.id} />
     </div>
   );
