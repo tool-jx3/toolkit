@@ -1871,6 +1871,13 @@ export const TOOL_DOCS = {
     sources: '[コトカタ](https://kotokata.makery.co.jp/modeling)',
     attribution:
       '[コトカタ](https://kotokata.makery.co.jp/modeling)（未授權；只參考「用會動的 3D 示範講解建模用語、附上給 AI 的指令與練習」這個想法和常見用語的範圍，沒有使用它的文字、指令、示範與程式，全部是本站自己寫、自己做的）',
+    },
+  'figure-viewer': {
+    readme:
+      '3D 角色檢視器：不用開 DAZ Studio，在瀏覽器直接打開自己買的 DAZ 角色（商品的 ZIP 或整個素材庫資料夾），檔案只在自己的裝置上讀。點衣服、頭髮就會穿上，貼著體型走；體型與表情的滑桿、材質、DAZ 的姿勢檔都能用。也收 VRM、GLB、FBX，讀不到的時候會說缺哪個檔案。附走路、跳舞等七個動作與兩百多個姿勢，也能放自己的 BVH、FBX、GLB、VRMA。頭髮、裙襬會晃、會被風吹；打開重力之後身體有重量，肌力越小越往下垂，拉到 0 會癱倒在地上，可以推、可以按住拉。六種燈光、八個角度，存透明 PNG、WebP、APNG、GIF、WebM、MP4；DAZ 的角色連衣服可以存成一個 GLB',
+    sources: '[かぶきんがー／AI製DAZモデルビューア](https://x.com/kabukinger/status/2135885810968981926)',
+    attribution:
+      '[かぶきんがー／AI製DAZモデルビューア](https://x.com/kabukinger/status/2135885810968981926)（未授權；只參考貼文與解說文章寫的功能，沒有使用它的程式與素材）；DAZ 檔案格式的讀法參考 [import-daz](https://github.com/HighCWu/import-daz)（Thomas Larsson，BSD-2-Clause）、[MidnightArrowStudios/dufman-legacy](https://github.com/MidnightArrowStudios/dufman-legacy)（MIT）、[LucasDash/dson-valve](https://github.com/LucasDash/dson-valve)（MIT）與 DAZ 公開的 DSON 格式說明改寫；沒有附任何 DAZ 的素材，附的角色是站內「立體捏角色」做的',
   },
   'avatar-studio': {
     readme:

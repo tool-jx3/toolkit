@@ -493,3 +493,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | sheet-model | 新工具「設定圖與 3D 模型」（使用者 2026-12-25 只貼了介紹 dollkit 的 X 貼文，解讀成想在站內有一樣的功能）；G3，切開設定圖、找互相矛盾的地方、照剪影捏出有顏色的草模（存 GLB），自己的模型（GLB、VRM、FBX、OBJ、STL、PLY）逐角度比對、檢查破洞、擺姿勢找穿模、展示動畫；參考 king78122/dollkit（MIT）改寫，原作靠 AI 與 Blender 建模的部分改成自己寫的算法 | ✅ |
 | lore-wiki、共用層（`core/storage/dbSave`、`core/tiptap`、`ui/EditorBits` 從 scenario-desk 搬來） | 新工具「角色與世界觀維基」（使用者 2026-12-24 只貼了介紹「創作キャラウィキ」的 X 貼文，解讀成想在站內有一樣的功能）：八類頁面、`[[連結]]`、資料表、年表、能力圖、作者筆記、關係圖、十種樣式；沒有伺服器，改成匯出一個網頁檔與用連結傳一頁。規格 `specs/lore-wiki.md` | ✅ |
 | block-title | 新工具「方塊立體標題」（使用者 2026-12-25 只貼了 Minecraft Title Generator 的 X 貼文，解讀成要站內有一樣的功能）；G7，把任何字型切成方塊堆成立體標題，35 種材質、17 種光澤、六種彎曲、20 個範本，存 PNG、分層 PNG、SVG、動圖、GLB。原作不開放沿用，只參考功能；只加新工具，沒有改共用的模組 | ✅ |
+| figure-viewer、共用層（`core/files` 的 `zipIndex`、`pickFolder`） | 新工具「3D 角色檢視器」（使用者 2026-12-25 只貼了介紹 DAZ 模型檢視器的 X 貼文）；G3，在瀏覽器直接讀 DAZ 的 duf、dsf（ZIP 或素材庫資料夾），換衣服、體型、材質、姿勢檔；也收 VRM、GLB、FBX；動作、頭髮裙子的晃動、肌力與重力；存圖、動圖、影片、GLB。沒有真的 DAZ 商品可以試，用自己做的測試檔驗證 | ✅ |

@@ -28,7 +28,7 @@ import { DocImage } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { type ModelCache, ModelDownloadPanel } from '@/ui/ModelDownload';
 import { SamplePicture } from '@/ui/SampleCover';
-import { addFiles, pickFolder, removeImage, thumbOf } from './actions';
+import { addFiles, pickImages, removeImage, thumbOf } from './actions';
 import { autoValues, useAdjust } from './adjust';
 import { cancelErase, closeModel, eraseMarks, useErase } from './erase';
 import { type Content, exportImages } from './exporting';
@@ -107,7 +107,7 @@ export function useAddImages() {
     samples: () => add(sampleFiles),
     folder: async () => {
       /* 先選好再顯示讀取中；取消就什麼都不做 */
-      const files = await pickFolder();
+      const files = await pickImages();
       if (files.length) await add(() => files);
     },
   };

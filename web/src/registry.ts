@@ -2343,6 +2343,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'Humanoit', url: 'https://github.com/azakhary/humanoit' },
   },
   {
+    id: 'figure-viewer',
+    name: '3D 角色檢視器',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'かぶきんがー／AI製DAZモデルビューア',
+      url: 'https://x.com/kabukinger/status/2135885810968981926',
+    },
+  },
+  {
     id: 'sheet-model',
     name: '設定圖與 3D 模型',
     group: 'G3',
