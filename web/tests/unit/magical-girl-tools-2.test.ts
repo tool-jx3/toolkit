@@ -4,8 +4,16 @@ import type { Picture } from '@/core/vector';
 import { METALS } from '@/core/vector/charms';
 import { HAIRS } from '@/core/vector/heroine';
 import { ITEM_FRAMES, ITEM_KINDS, ITEM_WINGS } from '@/core/vector/magicItems';
-import * as finisher from '@/tools/finisher/model';
-import { charged, fadeAt, fired, flashAt, opened, PHASE, shakeAt } from '@/tools/finisher/timeline';
+import * as finisher from '@/tools/henshin/finisher/model';
+import {
+  charged,
+  fadeAt,
+  fired,
+  flashAt,
+  opened,
+  PHASE,
+  shakeAt,
+} from '@/tools/henshin/finisher/timeline';
 import * as loopArt from '@/tools/loop-timeline/art';
 import * as loop from '@/tools/loop-timeline/model';
 import { HIDDEN, loopText } from '@/tools/loop-timeline/strings';
@@ -14,12 +22,12 @@ import * as outfit from '@/tools/magic-outfit/model';
 import * as wandArt from '@/tools/magic-wand/art';
 import * as wand from '@/tools/magic-wand/model';
 import { wandText } from '@/tools/magic-wand/strings';
+import * as toyArt from '@/tools/magic-wand/toy-box/art';
+import * as toy from '@/tools/magic-wand/toy-box/model';
+import { toyText } from '@/tools/magic-wand/toy-box/strings';
 import * as mascotArt from '@/tools/mascot-maker/art';
 import * as mascot from '@/tools/mascot-maker/model';
 import { ccfoliaMascot, withEnding } from '@/tools/mascot-maker/strings';
-import * as toyArt from '@/tools/toy-box/art';
-import * as toy from '@/tools/toy-box/model';
-import { toyText } from '@/tools/toy-box/strings';
 
 interface Model {
   TOOL_ID: string;

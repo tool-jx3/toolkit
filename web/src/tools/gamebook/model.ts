@@ -90,7 +90,8 @@ export interface BookDoc {
   seed: number;
   shuffle: boolean;
 }
-export const MAX_PARTS = 200;
+/** 抉擇事件寫滿時長出來是 220 段，要放得下 */
+export const MAX_PARTS = 240;
 export const MAX_CHOICES = 6;
 export const MAX_STATS = 5;
 let count = 0;

@@ -1,8 +1,6 @@
 /** 2026-12-23 第九～十一批新工具（18 個）共用的檢查：讀回來一模一樣、壞資料不會壞、畫出來的圖沒有 NaN */
 import { describe, expect, it } from 'vitest';
 import type { Picture } from '@/core/vector';
-import * as areaArt from '@/tools/area-marker/art';
-import * as area from '@/tools/area-marker/model';
 import * as balanceArt from '@/tools/balance-puzzle/art';
 import * as balance from '@/tools/balance-puzzle/model';
 import * as boardArt from '@/tools/board-game/art';
@@ -16,14 +14,16 @@ import * as calendarArt from '@/tools/calendar-prop/art';
 import * as calendar from '@/tools/calendar-prop/model';
 import * as certArt from '@/tools/certificate/art';
 import * as cert from '@/tools/certificate/model';
+import * as areaArt from '@/tools/grid-maker/area-marker/art';
+import * as area from '@/tools/grid-maker/area-marker/model';
 import * as medicalArt from '@/tools/medical-file/art';
 import * as medical from '@/tools/medical-file/model';
 import * as melodyArt from '@/tools/melody-puzzle/art';
 import * as melody from '@/tools/melody-puzzle/model';
 import * as signArt from '@/tools/notice-sign/art';
 import * as sign from '@/tools/notice-sign/model';
-import * as npcArt from '@/tools/npc-sketch/art';
-import * as npc from '@/tools/npc-sketch/model';
+import * as npcArt from '@/tools/npc-names/npc-sketch/art';
+import * as npc from '@/tools/npc-names/npc-sketch/model';
 import * as letterArt from '@/tools/secret-letter/art';
 import * as letter from '@/tools/secret-letter/model';
 import * as skyArt from '@/tools/sky-almanac/art';

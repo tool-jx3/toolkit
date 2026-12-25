@@ -111,7 +111,7 @@ test.describe('1280 寬', () => {
       'href',
       'https://kumachansteps.github.io/trpg-web-tools/',
     );
-    await expect(page.getByRole('link', { name: 'CoC 擲骰工具' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '擲骰與機率' })).toBeVisible();
     await expect(radio(page, '7 版')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByRole('heading', { name: 'CoC 7 版', level: 2 })).toBeVisible();
     await expect(page.getByRole('heading', { name: '各版通用', level: 2 })).toBeVisible();

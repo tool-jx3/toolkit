@@ -25,8 +25,8 @@ import {
   stripExtension,
   zipEntryNames,
   zipFileName,
-} from '@/tools/variant-manager/logic';
-import { SUGGESTIONS } from '@/tools/variant-manager/strings';
+} from '@/tools/portrait-size/variant-manager/logic';
+import { SUGGESTIONS } from '@/tools/portrait-size/variant-manager/strings';
 
 describe('3.2 名稱清理', () => {
   it('規格的例子', () => {

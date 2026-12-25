@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '@/core/color';
-import { TYPE_COLORS } from '@/tools/scenario-cards/colors';
+import { TYPE_COLORS } from '@/tools/scenario-desk/scenario-cards/colors';
 import {
   applyProjectData,
   bodyHeight,
@@ -36,7 +36,7 @@ import {
   sortProjectNames,
   TYPE_INFO,
   takeCodePoints,
-} from '@/tools/scenario-cards/logic';
+} from '@/tools/scenario-desk/scenario-cards/logic';
 import tokensCss from '@/ui/tokens.css?raw';
 import EX_RAW from '../../../docs/refactor/specs/scenario-cards.examples.json?raw';
 

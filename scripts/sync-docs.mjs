@@ -67,6 +67,13 @@ const {
 
 const live = TOOLS.filter((t) => t.status === 'live');
 const liveById = new Map(live.map((t) => [t.id, t]));
+/** 工具和併進來的部分（registry 的 `parts`；第一個部分就是工具自己） */
+const units = (t) => [t, ...(t.parts ?? []).filter((p) => p.id !== t.id)];
+/** 工具與併進來的部分的靈感來源 */
+const credits = (t) =>
+  units(t)
+    .filter((u) => u.inspiration)
+    .map((u) => ({ insp: u.inspiration, unknown: !!docs(u).authorUnknown }));
 const docs = (t) => TOOL_DOCS[t.id] ?? {};
 
 /* ---- 資料的檢查（scripts/sync-docs-check.mjs） ---- */
@@ -94,9 +101,7 @@ const namePrefix = (name) => (name.includes('／') ? name.split('／')[0].trim()
  */
 function deriveAuthors() {
   const list = AUTHORS.map((a) => ({ ...a, key: urlKey(a.url), tools: [] }));
-  for (const t of live) {
-    const insp = t.inspiration;
-    if (!insp || docs(t).authorUnknown) continue;
+  for (const { t, insp } of live.flatMap((t) => credits(t).filter((c) => !c.unknown).map((c) => ({ t, ...c })))) {
     const key = urlKey(insp.url);
     const prefix = namePrefix(insp.name);
     let a = list.find(
@@ -119,7 +124,7 @@ function deriveAuthors() {
       };
       list.push(a);
     }
-    a.tools.push(t.id);
+    if (!a.tools.includes(t.id)) a.tools.push(t.id);
   }
   return list;
 }
@@ -136,7 +141,22 @@ const toolUrl = (id) => `${SITE_URL}tools/${id}/`;
 /** registry 的靈感來源寫成 Markdown（沒有網址時只有名稱） */
 const inspirationMd = (t) =>
   t.inspiration ? (t.inspiration.url ? `[${t.inspiration.name}](${t.inspiration.url})` : t.inspiration.name) : '';
-const sourcesMd = (t) => docs(t).sources ?? inspirationMd(t);
+/**
+ * 合併的工具：每個部分的文字用部分的名稱帶頭接起來，相同的只寫一次。
+ * `textOf` 拿一個工具或部分，回傳那一欄的 Markdown。
+ */
+function joinUnits(t, textOf) {
+  const names = new Map();
+  for (const u of units(t)) {
+    const text = textOf(u);
+    const part = t.parts?.find((p) => p.id === u.id)?.name;
+    names.set(text, [...(names.get(text) ?? []), part]);
+  }
+  if (names.size === 1) return [...names.keys()][0];
+  return [...names].map(([text, parts]) => `${parts.join('、')}：${text}`).join('；');
+}
+const sourcesOf = (u) => docs(u).sources ?? inspirationMd(u);
+const sourcesMd = (t) => joinUnits(t, sourcesOf);
 
 /** 依 ORDER 的清單排列；不在清單裡的照 registry 的順序排在後面 */
 function ordered(table, ids) {
@@ -156,7 +176,7 @@ function zhCount(n) {
   const tens = Math.floor(n / 10);
   return `${tens === 1 ? '' : D[tens]}十${n % 10 ? D[n % 10] : ''}`;
 }
-const unknownCount = live.filter((t) => t.inspiration && docs(t).authorUnknown).length;
+const unknownCount = live.flatMap(credits).filter((c) => c.unknown).length;
 
 /** 開頭的一段：template 的 {authors}、{count}、{unknown}、{notes} 換成算出來的值 */
 function introText({ separators, template, notes = [] }) {
@@ -197,12 +217,11 @@ function attribution() {
   const ids = ordered('attribution', live.map((t) => t.id));
   const rows = ids.map((id) => {
     const t = liveById.get(id);
-    const d = docs(t);
     return row([
       `\`${id}\``,
       cell(t.name, id),
-      cell(d.attribution ?? sourcesMd(t), `${id} 的 attribution`),
-      cell(d.legacy ?? NO_LEGACY, `${id} 的 legacy`),
+      cell(joinUnits(t, (u) => docs(u).attribution ?? sourcesOf(u)), `${id} 的 attribution`),
+      cell(joinUnits(t, (u) => docs(u).legacy ?? NO_LEGACY), `${id} 的 legacy`),
     ]);
   });
   return [row(['工具', '名稱', '靈感來源', '舊版所在的 commit']), '|---|---|---|---|', ...rows, ''];
@@ -316,7 +335,7 @@ if (LIST_AUTHORS) {
     const how = a.auto ? '（自動接在後面）' : '';
     console.log(`${String(i + 1).padStart(3)} ${a.name}　${a.url}${how}　${a.tools.join('、') || '—（registry 沒有對到的工具）'}`);
   }
-  const unknown = live.filter((t) => t.inspiration && docs(t).authorUnknown).map((t) => t.id);
+  const unknown = live.filter((t) => credits(t).some((c) => c.unknown)).map((t) => t.id);
   console.log(`\n${list.length} 位；作者不明的工具 ${unknown.length} 個：${unknown.join('、')}`);
   process.exit(0);
 }

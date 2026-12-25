@@ -36,8 +36,8 @@ import {
   wheelFactor,
   wholeImageView,
   zoomViewAt,
-} from '@/tools/ccfolia-cropper/face';
-import { type FaceJob, renderFaceOutput } from '@/tools/ccfolia-cropper/process';
+} from '@/tools/portrait-size/ccfolia-cropper/face';
+import { type FaceJob, renderFaceOutput } from '@/tools/portrait-size/ccfolia-cropper/process';
 import ref from './fixtures/lanczos-pillow.json';
 
 const g = (top: number, chin: number, cx = 50, width = 78): FaceGuide => ({ top, chin, cx, width });
