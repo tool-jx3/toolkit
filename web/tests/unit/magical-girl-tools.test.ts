@@ -17,9 +17,10 @@ import * as girlArt from '@/tools/magical-girl/art';
 import * as girl from '@/tools/magical-girl/model';
 import { ccfoliaGirl, girlText, teamText } from '@/tools/magical-girl/strings';
 import { ART_PIECES, artOf, THEME_ARTS } from '@/tools/witch-barrier/arts';
-import { arrange, artsIn, newPiece, piecesOf } from '@/tools/witch-barrier/layout';
+import { arrange, artsIn, kindsIn, newPiece, piecesOf } from '@/tools/witch-barrier/layout';
 import * as barrier from '@/tools/witch-barrier/model';
 import { pieceName, placed, THEME_PROPS, themeSet } from '@/tools/witch-barrier/props';
+import { autoScenery, itemsOf } from '@/tools/witch-barrier/scenery';
 import * as witchArt from '@/tools/witch-file/art';
 import * as witch from '@/tools/witch-file/model';
 import { witchText } from '@/tools/witch-file/strings';
@@ -407,6 +408,53 @@ describe('witch-barrier 的主題', () => {
     expect(bad.back.pieces).toHaveLength(1);
     expect(bad.back.pieces![0]).toMatchObject({ x: 130, size: 2, turn: -90 });
     expect(barrier.normalize({ back: { pieces: [] } }).back.pieces).toEqual([]);
+  });
+  it('拿掉一種剪紙：其他的位置都不變，清單裡還在、可以放回來', () => {
+    const d = barrier.initialDoc();
+    const all = piecesOf(d, 'back');
+    expect(kindsIn(d, 'back')).toContain('eye');
+    d.back.skip = ['eye'];
+    expect(piecesOf(d, 'back')).toEqual(all.filter((p) => p.id !== 'eye'));
+    expect(kindsIn(d, 'back')).toContain('eye');
+    expect(autoScenery(d, 'back')).toEqual(autoScenery(barrier.initialDoc(), 'back'));
+  });
+  it('花紋紙、塗鴉、紙條：每一種空間都排得出來；存了讀回來一模一樣', () => {
+    for (const layout of barrier.LAYOUTS)
+      for (const canvas of barrier.SIZES) {
+        const d = { ...barrier.initialDoc(), layout, canvas };
+        const auto = autoScenery(d, 'back');
+        expect(auto.sheets).toHaveLength({ tunnel: 8, stage: 12, float: 13 }[layout]);
+        expect([auto.scribbles.length, auto.strips.length]).toEqual([18, 2]);
+        for (const kind of ['sheets', 'scribbles', 'strips'] as const) {
+          const list = itemsOf(d, 'back', kind);
+          /* 範圍夠大，整理的時候不會被夾掉 */
+          list.forEach((p, i) => {
+            expect(Math.abs(p.size - auto[kind][i]!.size), `${layout} ${kind}`).toBeLessThan(0.01);
+            expect(Math.abs(p.x - auto[kind][i]!.x)).toBeLessThan(0.01);
+          });
+          const saved = { ...d, back: { ...d.back, [kind]: list } };
+          expect(barrier.normalize(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
+        }
+      }
+    expect(autoScenery(barrier.initialDoc(), 'front').sheets).toEqual([]);
+  });
+  it('花紋紙可以一種都不要：背景只剩底色，房間的圓窗還在；認不得的開關與元素丟掉', () => {
+    const d = barrier.normalize({ papers: [], back: { hide: ['floor', 'x'], skip: ['eye', 'x'] } });
+    expect(d.papers).toEqual([]);
+    expect([d.back.hide, d.back.skip]).toEqual([['floor'], ['eye']]);
+    expect(autoScenery(d, 'back').sheets).toEqual([]);
+    const room = autoScenery({ ...d, layout: 'stage' }, 'back').sheets;
+    expect(room.map((q) => q.pale > 0)).toEqual([true, true, true]);
+    const bad = barrier.normalize({
+      back: {
+        sheets: [{ shape: 'x' }, { shape: 'jag', size: 9999, a: 99 }],
+        strips: [3],
+        scribbles: 1,
+      },
+    }).back;
+    expect(bad.sheets).toHaveLength(1);
+    expect(bad.sheets![0]).toMatchObject({ size: 400, a: 7, paper: 'plain' });
+    expect([bad.strips, bad.scribbles]).toEqual([[], null]);
   });
 });
 

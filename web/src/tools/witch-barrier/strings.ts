@@ -1,11 +1,24 @@
-import type { DoodleId, LayerId, Layout, Paper, SizeId, Theme, View } from './model';
+import type {
+  DoodleId,
+  Kind,
+  LayerId,
+  Layout,
+  Paper,
+  Part,
+  Shape,
+  SizeId,
+  Theme,
+  View,
+} from './model';
 
 export const S = {
   name: '魔女結界',
   usage: [
     '選一種主題，再按「背景換一種排法」換到喜歡的為止。',
     '背景和前景是分開的兩層，各有自己的剪紙、塗鴉與排法；預覽上面可以切換看哪一層，或合起來看。',
-    '按「自己擺剪紙」，就能在畫面上拖曳每一張剪紙；下面有大小、角度、換前後、複製、刪除，也可以加一張新的，或把它移到另一層。電腦可以用方向鍵微調，手機可以用兩指縮放旋轉。',
+    '「元素」最上面可以把花紋紙、圓窗、地板、剪紙、塗鴉、紙條、紙的顆粒整類打開或關掉。',
+    '「元素」的「畫面上的剪紙」列出現在出現的每一種，點一下就拿掉，其他的位置不會變；再點一下就回來。',
+    '按「自己擺元素」，就能在畫面上點選、拖曳剪紙、塗鴉、文字紙條和花紋紙；下面有大小、角度、換前後、複製、刪除，也可以加新的，或移到另一層。電腦可以用方向鍵微調，手機可以用兩指縮放旋轉。',
     '在「元素」把來源換成「自己挑」，就能從一百多種剪紙裡選要出現的；花紋紙和塗鴉也可以選。',
     '「元素」裡打開「混進老照片與館藏物品」，真的雕像、面具、鐘錶會換成主題的顏色混進剪紙裡；自己挑、自己擺的時候也可以一張一張選。',
     '要放進場景當背景就存一張 PNG；要會抖動的就存 WebP 或 APNG。',
@@ -20,6 +33,37 @@ export const S = {
 } as const;
 export const LAYER_LABEL: Record<LayerId, string> = { back: '背景', front: '前景' };
 export const VIEW_LABEL: Record<View, string> = { ...LAYER_LABEL, both: '合起來' };
+/** 自己擺的時候選的四種東西 */
+export const KIND_LABEL: Record<Kind, string> = {
+  pieces: '剪紙',
+  scribbles: '塗鴉',
+  strips: '文字紙條',
+  sheets: '花紋紙',
+};
+/** 單位 */
+export const KIND_UNIT: Record<Kind, string> = {
+  pieces: '張',
+  scribbles: '筆',
+  strips: '條',
+  sheets: '張',
+};
+export const PART_LABEL: Record<Part, string> = {
+  sheets: '花紋紙',
+  window: '牆上的圓窗',
+  floor: '棋盤地板',
+  pieces: '剪紙',
+  scribbles: '蠟筆塗鴉',
+  strips: '魔女文字紙條',
+  gloom: '四周變暗',
+  grain: '紙的顆粒',
+};
+export const SHAPE_LABEL: Record<Shape, string> = {
+  scallop: '花邊圓',
+  burst: '星芒',
+  jag: '多角形',
+  scrap: '碎紙',
+  panel: '長條',
+};
 export const THEME_LABEL: Record<Theme, string> = {
   sweets: '甜點',
   theater: '劇場',
