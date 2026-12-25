@@ -20,7 +20,7 @@ import {
   WIPE_COVER_TABLE,
   WipeField,
   wipeAlpha,
-} from '@/tools/apng-wipe/wipe';
+} from '@/tools/scene-transition/apng-wipe/wipe';
 
 describe('尺寸', () => {
   it('預設集：方形 15×15、縱長 15×30、橫長 30×15', () => {

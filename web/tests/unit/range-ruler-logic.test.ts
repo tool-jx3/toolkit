@@ -9,7 +9,7 @@ import {
   squareRulerFileName,
   squareRulerHit,
   squareRulerLayout,
-} from '../../src/tools/range-ruler/layout';
+} from '../../src/tools/grid-maker/range-ruler/layout';
 import {
   cellLook,
   DEFAULT_HEX,
@@ -21,7 +21,7 @@ import {
   sanitizeSettings,
   schemeColor,
   schemeColors,
-} from '../../src/tools/range-ruler/settings';
+} from '../../src/tools/grid-maker/range-ruler/settings';
 
 const sq = (p: Partial<SquareSettings> = {}): SquareSettings => ({ ...DEFAULT_SQUARE, ...p });
 const hx = (p: Partial<HexSettings> = {}): HexSettings => ({ ...DEFAULT_HEX, ...p });

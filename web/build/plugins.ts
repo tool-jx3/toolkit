@@ -10,7 +10,7 @@ import { copyFile, mkdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
-import { getTool, outputDir, type ToolEntry } from '../src/registry.ts';
+import { getTool, mergedParts, outputDir, type ToolEntry } from '../src/registry.ts';
 import { metaFor } from './pageMeta.ts';
 import { RESCUE_INIT } from './rescueInit.ts';
 import { THEME_INIT } from './themeInit.ts';
@@ -140,11 +140,18 @@ const sourceLink = (s: { name: string; url?: string }) =>
 
 function upstreamNotices(tools: readonly ToolEntry[], srcToolsDir: string): string[] {
   const out: string[] = [];
-  for (const tool of tools) {
-    const file = path.join(srcToolsDir, tool.id, UPSTREAM_LICENSE);
+  /* 併進別的工具的舊工具：程式在 `tools/<工具>/<部分>/`，授權檔也在那裡 */
+  const all = tools.flatMap((t) => [
+    { id: t.id, dir: t.id, inspiration: t.inspiration },
+    ...(t.parts ?? [])
+      .filter((p) => p.id !== t.id)
+      .map((p) => ({ id: p.id, dir: `${t.id}/${p.id}`, inspiration: p.inspiration })),
+  ]);
+  for (const tool of all) {
+    const file = path.join(srcToolsDir, tool.dir, UPSTREAM_LICENSE);
     if (!existsSync(file)) continue;
     const body = readText(file);
-    const sourcesFile = path.join(srcToolsDir, tool.id, UPSTREAM_SOURCES);
+    const sourcesFile = path.join(srcToolsDir, tool.dir, UPSTREAM_SOURCES);
     const sources = existsSync(sourcesFile)
       ? (JSON.parse(readFileSync(sourcesFile, 'utf8')) as { name: string; url?: string }[])
       : null;
@@ -265,6 +272,37 @@ function noticesMarkdown(tools: readonly ToolEntry[] = [], srcToolsDir = ''): st
   ].join('\n');
 }
 
+/* ---------- 合併的工具：舊網址的轉址頁 ---------- */
+
+/** 舊工具的頁面：轉到合併之後的工具，直接打開那一個部分（registry 的 `parts`） */
+export function redirectPage(name: string, target: string): string {
+  return `<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${name}｜TRPG Toolkit</title>
+<meta http-equiv="refresh" content="0; url=${target}">
+<link rel="canonical" href="${target.replace(/#.*$/, '')}">
+<script>location.replace('${target}');</script>
+<style>
+body { font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif; margin: 0; padding: 48px 20px; background: #0c0c0e; color: #ece7e1; line-height: 1.7; }
+main { max-width: 560px; margin: auto; }
+a { color: #f5a50c; }
+</style>
+</head>
+<body>
+<main>
+  <h1>${name}</h1>
+  <p>這個工具已經併進「${name}」，你存過的內容都還在，正在前往新的網址……</p>
+  <p>如果沒有自動跳轉，請直接開啟：<a href="${target}">${name}</a></p>
+</main>
+</body>
+</html>
+`;
+}
+
 /* ---------- 組成整個網站 ---------- */
 
 export interface SiteOptions {
@@ -300,7 +338,7 @@ function listFiles(base: string, rel: string): string[] {
  * 建置成功後把 web/dist 整理成整個網站（和 GitHub Pages 上的路徑相同）：
  * 1. 首頁在 `index.html`，已上線的工具在 `tools/<id>/`，重寫中的工具搬到 `next/<id>/`（都在根目錄下兩層，相對路徑不變）；
  * 2. 共用程式在 `assets/build/`，另外產生 `assets/build/THIRD_PARTY_NOTICES.md`；
- * 3. 從 repo 照原樣複製靜態檔（staticPaths：舊網址的轉址頁），不能蓋掉建置產物；
+ * 3. 併進別的工具的舊工具，在 `tools/<舊 id>/` 產生轉址頁；從 repo 照原樣複製靜態檔（staticPaths：舊網址的轉址頁），不能蓋掉建置產物；
  * 4. `.nojekyll`：GitHub Pages 不要跑 Jekyll（否則 `next/_gallery/` 這種底線開頭的路徑不會發布）。
  *
  * 不會寫入 repo 的其他地方；建置產物不提交，由 CI（.github/workflows/deploy.yml）建置後推到 gh-pages 分支。
@@ -350,6 +388,13 @@ export function assembleSite(opts: SiteOptions): Plugin {
           await copyFile(path.join(repoRoot, file), target);
           copied++;
         }
+      }
+      for (const { part, into } of mergedParts()) {
+        const target = path.join(distDir, 'tools', part.id, 'index.html');
+        assertInside(distDir, target);
+        if (existsSync(target)) throw new Error(`轉址頁會蓋掉建置產物：${part.id}`);
+        await mkdir(path.dirname(target), { recursive: true });
+        await writeFile(target, redirectPage(into.name, `../../${outputDir(into)}/#${part.id}`));
       }
       await writeFile(path.join(distDir, '.nojekyll'), '');
       this.info?.(

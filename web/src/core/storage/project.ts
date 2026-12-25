@@ -55,6 +55,14 @@ export class ProjectFileError extends Error {
   override name = 'ProjectFileError';
 }
 
+/** 別的工具的專案檔（`tool` 是那個工具的 id） */
+export class ProjectForeignError extends ProjectFileError {
+  override name = 'ProjectForeignError';
+  constructor(readonly tool: string) {
+    super(`這是其他工具（${tool}）的專案檔，無法在這裡開啟。`);
+  }
+}
+
 /** 較新版本的網站存的專案檔（這一版讀不懂新加的資料）不開時的說明（2026-12 共用層小修） */
 export const PROJECT_NEWER_MESSAGE = '這是較新版本的網站存的專案檔，請重新整理頁面或用最新版開啟。';
 
@@ -117,9 +125,7 @@ export function parseProject<T = unknown>(
   if (!p || typeof p !== 'object' || p.format !== PROJECT_FORMAT || typeof p.tool !== 'string') {
     throw new ProjectFileError('這不是 TRPG Toolkit 的專案檔。');
   }
-  if (p.tool !== tool) {
-    throw new ProjectFileError(`這是其他工具（${p.tool}）的專案檔，無法在這裡開啟。`);
-  }
+  if (p.tool !== tool) throw new ProjectForeignError(p.tool);
   const version = Number(p.version) || 1;
   checkProjectVersion(version, options.maxVersion, options.newerMessage);
   if (!('data' in p)) throw new ProjectFileError('專案檔缺少資料。');

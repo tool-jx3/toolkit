@@ -25,7 +25,7 @@ import {
   sanitizeSettings,
   sourceKind,
   syncAnchors,
-} from '@/tools/ccfolia-cropper/logic';
+} from '@/tools/portrait-size/ccfolia-cropper/logic';
 
 type Rgb = [number, number, number];
 

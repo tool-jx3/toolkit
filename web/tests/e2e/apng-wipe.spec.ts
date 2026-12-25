@@ -5,9 +5,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
-import { getTool, outputDir } from '../../src/registry';
+import { toolUrl } from './docToolHelpers';
 
-const URL = `/${outputDir(getTool('apng-wipe') ?? { id: 'apng-wipe', status: 'next' })}/`;
+const URL = toolUrl('apng-wipe');
 
 async function open(page: Page) {
   const errors: string[] = [];
@@ -19,7 +19,7 @@ async function open(page: Page) {
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: '輕量轉場 APNG 產生器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '場景轉換素材' })).toBeVisible();
   return errors;
 }
 
@@ -74,7 +74,7 @@ test.describe('一般操作', () => {
 
   test('預設值、頁尾（出處不明時只有文字）', async ({ page }) => {
     const errors = await open(page);
-    for (const name of ['方形 15 × 15', '整片淡變', '蓋上', '單次', '白']) {
+    for (const name of ['方形 15 × 15', '整片淡變', '蓋上', '單次', '場景']) {
       await expect(page.getByRole('radio', { name, exact: true })).toHaveAttribute(
         'aria-checked',
         'true',
@@ -94,6 +94,10 @@ test.describe('一般操作', () => {
     );
     await expect(page.getByRole('textbox', { name: '色碼' })).toHaveValue('#28212f');
     await expect(page.getByTestId('preview-scale')).toHaveText(
+      '實際尺寸 15 × 15 px・拉伸成整個畫面的樣子',
+    );
+    await page.getByRole('radio', { name: '白', exact: true }).click();
+    await expect(page.getByTestId('preview-scale')).toHaveText(
       '實際尺寸 15 × 15 px・預覽放大 4 倍',
     );
     await expect(page.locator('footer')).toHaveText('靈感來源：出處不明的轉場 APNG 小工具');
@@ -104,6 +108,7 @@ test.describe('一般操作', () => {
   test('自訂尺寸：不合法時不下載並顯示錯誤；預覽用修正後的值與倍率', async ({ page }) => {
     const errors = await open(page);
     await expect(page.getByRole('spinbutton', { name: '寬' })).toHaveCount(0);
+    await page.getByRole('radio', { name: '白', exact: true }).click();
     await page.getByRole('radio', { name: '自訂' }).click();
     const w = page.getByRole('spinbutton', { name: '寬' });
     const h = page.getByRole('spinbutton', { name: '高' });
@@ -285,6 +290,7 @@ test.describe('預覽播放', () => {
     page,
   }) => {
     const errors = await open(page);
+    await page.getByRole('radio', { name: '白', exact: true }).click();
     /* 5 秒：蓋上在 1.25 秒前都是透明，揭開在 0.75 秒前都是滿的，容易抓到 */
     const duration = page.getByRole('slider', { name: '時長' });
     await duration.focus();
@@ -301,6 +307,23 @@ test.describe('預覽播放', () => {
     await expect(stage).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await page.getByRole('radio', { name: '黑', exact: true }).click();
     await expect(stage).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+    expect(errors).toEqual([]);
+  });
+
+  test('場景：轉場拉伸成整個畫面；單次蓋上播完停一下，再回到還沒蓋上的樣子', async ({ page }) => {
+    const errors = await open(page);
+    const box = (await page.getByTestId('wipe-canvas').boundingBox())!;
+    expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
+    expect(box.width).toBeGreaterThan(600);
+    await page.getByRole('button', { name: '從頭播放' }).click();
+    await expect.poll(() => centerAlpha(page), { intervals: [50] }).toBe(255);
+    await expect.poll(() => centerAlpha(page), { timeout: 5000 }).toBe(0);
+    await page.waitForTimeout(500);
+    expect(await centerAlpha(page)).toBe(0);
+    /* 揭開播完就是透明，停在那裡 */
+    await page.getByRole('radio', { name: '揭開' }).click();
+    await expect.poll(() => centerAlpha(page), { intervals: [50] }).toBe(255);
+    await expect.poll(() => centerAlpha(page), { timeout: 5000 }).toBe(0);
     expect(errors).toEqual([]);
   });
 

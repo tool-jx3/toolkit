@@ -8,7 +8,7 @@ import {
   encodeTransition,
   WIPE_COVER_TABLE,
   type WipeSettings,
-} from '@/tools/apng-wipe/wipe';
+} from '@/tools/scene-transition/apng-wipe/wipe';
 import { sameBytes } from '../helpers/frames';
 import { composeApng, parseApng } from '../helpers/png';
 

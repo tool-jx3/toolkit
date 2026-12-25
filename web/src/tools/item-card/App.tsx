@@ -103,7 +103,10 @@ function CardTab({ card, setId }: { card: Card; setId: (id: string) => void }) {
           />
         </Field>
         <F.Color label="顏色" {...on('color')} />
-        <Field label="圖片" hint="放了會在標題下面，字的空間會變小。">
+        <Field
+          label="圖片"
+          hint="放了會在標題下面，字的空間會變小。沒放時可以在「整疊」那一頁選要不要畫插圖。"
+        >
           <DocImage
             library="item"
             assets={assets}
@@ -135,6 +138,11 @@ function DeckTab({ kind }: { kind: Kind }) {
           label="外框"
           {...F.on('frame')}
           options={FRAMES.map((v) => ({ value: v, label: FRAME_LABEL[v] }))}
+        />
+        <F.Switch
+          label="沒放圖片時畫一張插圖"
+          hint="背景照卡片的種類換，中間是這張卡的圖案；字太多的卡不畫。"
+          {...F.on('plate')}
         />
         <F.Text label="卡背的字" maxLength={20} {...F.on('back')} />
         <Field label="卡背的圖案">

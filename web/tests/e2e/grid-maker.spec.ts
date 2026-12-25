@@ -27,7 +27,7 @@ async function open(page: Page) {
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: '網格產生器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '格線、量尺與範圍' })).toBeVisible();
   return errors;
 }
 

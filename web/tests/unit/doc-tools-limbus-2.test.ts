@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { createRandom } from '@/core/timeline/random';
 import type { Picture } from '@/core/vector';
-import * as pageArt from '@/tools/combat-page/art';
-import * as page from '@/tools/combat-page/model';
+import * as pageArt from '@/tools/coin-clash/combat-page/art';
+import * as page from '@/tools/coin-clash/combat-page/model';
 import {
   type Die,
   type Kind as DieKind,
@@ -13,10 +13,14 @@ import {
   percent as pagePercent,
   playPages,
   resolve,
-} from '@/tools/combat-page/rules';
-import { duelLog } from '@/tools/combat-page/strings';
-import * as eventArt from '@/tools/event-choice/art';
-import * as event from '@/tools/event-choice/model';
+} from '@/tools/coin-clash/combat-page/rules';
+import { duelLog } from '@/tools/coin-clash/combat-page/strings';
+import * as gachaArt from '@/tools/gacha-pull/art';
+import * as gacha from '@/tools/gacha-pull/model';
+import { itemOdds, needOdds, type PullSpec, pullOne, tierOdds } from '@/tools/gacha-pull/rules';
+import { needLine, pullLog } from '@/tools/gacha-pull/strings';
+import * as eventArt from '@/tools/gamebook/event-choice/art';
+import * as event from '@/tools/gamebook/event-choice/model';
 import {
   bonusOf,
   type Check,
@@ -24,12 +28,8 @@ import {
   checkOdds,
   parsePeople,
   rollCheck,
-} from '@/tools/event-choice/rules';
-import { hostText, toText } from '@/tools/event-choice/strings';
-import * as gachaArt from '@/tools/gacha-pull/art';
-import * as gacha from '@/tools/gacha-pull/model';
-import { itemOdds, needOdds, type PullSpec, pullOne, tierOdds } from '@/tools/gacha-pull/rules';
-import { needLine, pullLog } from '@/tools/gacha-pull/strings';
+} from '@/tools/gamebook/event-choice/rules';
+import { hostText, toText } from '@/tools/gamebook/event-choice/strings';
 import * as chainArt from '@/tools/skill-chain/art';
 import * as chain from '@/tools/skill-chain/model';
 import { bestPicks, canPay, handOf, type Pick, resonate } from '@/tools/skill-chain/rules';

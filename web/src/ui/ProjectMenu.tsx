@@ -21,6 +21,7 @@ import {
 } from 'react';
 import { downloadBytes, downloadText, fileNameWithExt, pickFiles, readAsBytes } from '@/core/files';
 import { setToolSwaps, toolSwaps } from '@/core/fonts/toolSwaps';
+import { passProject, takeProject } from '@/core/parts';
 import { useAnySaveError, useSavePaused } from '@/core/storage';
 import { PENDING_STALLED_NOTICE, type PendingWork, pageImageSaves } from '@/core/storage/pending';
 import {
@@ -28,6 +29,7 @@ import {
   type ProjectBinary,
   type ProjectFile,
   ProjectFileError,
+  ProjectForeignError,
   ProjectNewerError,
   parseProjectBytes,
   serializeProject,
@@ -444,6 +446,8 @@ export function ProjectMenu<T>({
           newerMessage,
         });
       } catch (e) {
+        /* 合併的工具：是另一個部分的專案檔，切過去打開 */
+        if (e instanceof ProjectForeignError && passProject(toolId, e.tool, file)) return false;
         /* 不是這個工具的專案檔：先交給工具（例如原作的檔案），工具處理了就到此為止（較新版本的是自己的檔案，不交） */
         if (
           onForeignFile &&
@@ -501,6 +505,14 @@ export function ProjectMenu<T>({
       setBusy(null);
     }
   };
+
+  /* 合併的工具：另一個部分交過來的專案檔 */
+  const openPassed = useRef(openFile);
+  openPassed.current = openFile;
+  useEffect(() => {
+    const file = takeProject(toolId);
+    if (file) void openPassed.current(file, true);
+  }, [toolId]);
 
   const reset = async () => {
     const ok = await confirm({

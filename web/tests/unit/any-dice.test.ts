@@ -19,8 +19,8 @@ import {
   newTable,
   normalize,
   tableText,
-} from '../../src/tools/any-dice/model';
-import { logText, shownText } from '../../src/tools/any-dice/strings';
+} from '../../src/tools/coc-dice/any-dice/model';
+import { logText, shownText } from '../../src/tools/coc-dice/any-dice/strings';
 
 const root = path.join(
   path.dirname(createRequire(import.meta.url).resolve('bcdice/package.json')),

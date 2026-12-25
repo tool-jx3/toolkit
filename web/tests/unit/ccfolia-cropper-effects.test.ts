@@ -5,14 +5,18 @@
  * 對等驗證後的追加裁定：模糊以 σ ＝ 模糊值計算，兩種光暈的總量都和舊版下載相近（±20%），柔和比強烈淡。
  */
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, type RgbaBuffer, type Settings } from '@/tools/ccfolia-cropper/logic';
+import {
+  DEFAULT_SETTINGS,
+  type RgbaBuffer,
+  type Settings,
+} from '@/tools/portrait-size/ccfolia-cropper/logic';
 import {
   applyEffects,
   type EffectParams,
   effectKey,
   effectParams,
   encodeOutput,
-} from '@/tools/ccfolia-cropper/process';
+} from '@/tools/portrait-size/ccfolia-cropper/process';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
 
 /** 300 × 300 透明底，中間 200 × 200 的不透明方塊（x、y 50～249），外圍一圈 1 px、透明度 128 的邊 */

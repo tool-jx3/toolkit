@@ -1,5 +1,5 @@
 /**
- * 立繪裁切器（建置產物 tools/ccfolia-cropper/）的端對端測試：
+ * 立繪裁切器（建置產物 tools/portrait-size/ccfolia-cropper/）的端對端測試：
  * - 開頁沒有 pageerror／console error；沒有圖時的按鈕啟用規則；頁尾只放靈感來源；
  * - 選檔、拖放、貼上載入（只收 PNG／WebP、取代清單、壞檔指出檔名並略過、貼上檔名用本地時間）；
  * - 比例、範圍、五種基準：下載的 PNG 與參考做法（瀏覽器讀到的原圖像素 → logic.ts 的裁切）逐像素相同；
@@ -15,7 +15,6 @@ import { readFileSync } from 'node:fs';
 import { type Download, expect, type Locator, type Page, test } from '@playwright/test';
 import { encodePng } from '../../src/core/encode/png';
 import type { PixelBuffer } from '../../src/core/image';
-import { getTool, outputDir } from '../../src/registry';
 import {
   type Anchor,
   type Aspect,
@@ -24,11 +23,12 @@ import {
   DEFAULT_SETTINGS,
   figureFromPixels,
   type Settings,
-} from '../../src/tools/ccfolia-cropper/logic';
-import { applyEffects, effectParams } from '../../src/tools/ccfolia-cropper/process';
+} from '../../src/tools/portrait-size/ccfolia-cropper/logic';
+import { applyEffects, effectParams } from '../../src/tools/portrait-size/ccfolia-cropper/process';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
+import { toolUrl } from './docToolHelpers';
 
-const URL = `/${outputDir(getTool('ccfolia-cropper') ?? { id: 'ccfolia-cropper', status: 'next' })}/`;
+const URL = toolUrl('ccfolia-cropper');
 
 type Rgb = [number, number, number];
 
@@ -102,7 +102,7 @@ async function open(page: Page) {
     };
   });
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: '立繪裁切器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '立繪差分整理' })).toBeVisible();
   return errors;
 }
 
@@ -1099,7 +1099,7 @@ test('記住設定：比例、範圍、基準與效果；圖片與全部套用�
     .toContain('"effectOffset":20');
 
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: '立繪裁切器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '立繪差分整理' })).toBeVisible();
   await expect(page.getByRole('radio', { name: '1:1 正方' })).toHaveAttribute(
     'aria-checked',
     'true',
