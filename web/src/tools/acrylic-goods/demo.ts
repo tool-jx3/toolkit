@@ -3,60 +3,13 @@
  * 圖片 id 是 `demo:<名稱>`，執行時畫出來，不存進 IndexedDB、也不放進專案檔。
  */
 
+import { heroSvg } from './hero';
 export const DEMO_PREFIX = 'demo:';
 export const isDemoImage = (id: string | null | undefined): boolean =>
   !!id && id.startsWith(DEMO_PREFIX);
 
 const svg = (w: number, h: number, body: string, vw = w, vh = h) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${vw} ${vh}">${body}</svg>`;
-
-/** 冒險者（360 × 520 的原圖座標） */
-const HERO = `
-<path d="M95 250 Q80 400 66 476 L294 476 Q280 400 265 250 Z" fill="#8e2c48"/>
-<path d="M108 262 Q100 380 92 452 L120 452 Q126 380 132 268 Z" fill="#a8405f"/>
-<rect x="136" y="396" width="36" height="84" rx="12" fill="#3b3355"/>
-<rect x="188" y="396" width="36" height="84" rx="12" fill="#3b3355"/>
-<path d="M126 470 Q126 456 140 456 L172 456 Q182 456 182 470 L182 486 Q182 496 172 496 L132 496 Q124 496 124 488 Z" fill="#6b4226"/>
-<path d="M178 470 Q178 456 192 456 L224 456 Q236 456 236 470 L236 488 Q236 496 228 496 L188 496 Q178 496 178 486 Z" fill="#6b4226"/>
-<path d="M120 250 Q180 226 240 250 L256 420 Q180 442 104 420 Z" fill="#3f7cc7"/>
-<path d="M150 246 L180 300 L210 246 Q180 238 150 246 Z" fill="#f4efe6"/>
-<rect x="110" y="344" width="140" height="17" fill="#6b4226"/>
-<rect x="169" y="340" width="24" height="25" rx="5" fill="#f2c14e" stroke="#b9862a" stroke-width="3"/>
-<ellipse cx="110" cy="318" rx="21" ry="46" fill="#356bb0" transform="rotate(14 110 318)"/>
-<ellipse cx="250" cy="318" rx="21" ry="46" fill="#356bb0" transform="rotate(-14 250 318)"/>
-<rect x="268" y="150" width="11" height="330" rx="5.5" fill="#7a5230" transform="rotate(7 273 315)"/>
-<circle cx="99" cy="362" r="16" fill="#f7d3b5"/>
-<circle cx="262" cy="360" r="16" fill="#f7d3b5"/>
-<circle cx="292" cy="150" r="24" fill="#7fdcf7" stroke="#2b8fbf" stroke-width="6"/>
-<circle cx="284" cy="141" r="7" fill="#e9fbff"/>
-<circle cx="180" cy="165" r="100" fill="#f7d3b5"/>
-<path d="M78 172 Q66 58 180 52 Q294 58 282 172 Q262 112 226 116 Q204 92 180 122 Q152 92 132 118 Q98 110 78 172 Z" fill="#5b3a29"/>
-<path d="M80 158 Q70 232 96 266 Q100 204 106 164 Z" fill="#5b3a29"/>
-<path d="M280 158 Q290 232 264 266 Q260 204 254 164 Z" fill="#5b3a29"/>
-<path d="M120 84 Q150 70 176 76" stroke="#7d5640" stroke-width="7" fill="none" stroke-linecap="round"/>
-<ellipse cx="145" cy="186" rx="13" ry="18" fill="#2c2340"/>
-<ellipse cx="215" cy="186" rx="13" ry="18" fill="#2c2340"/>
-<circle cx="149" cy="179" r="5" fill="#fff"/>
-<circle cx="219" cy="179" r="5" fill="#fff"/>
-<ellipse cx="124" cy="216" rx="14" ry="8" fill="#f29ca3" opacity=".75"/>
-<ellipse cx="236" cy="216" rx="14" ry="8" fill="#f29ca3" opacity=".75"/>
-<path d="M168 226 Q180 238 192 226" stroke="#8a4b3a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-
-/** 冒險者的背面 */
-const HERO_BACK = `
-<path d="M95 250 Q80 400 66 476 L294 476 Q280 400 265 250 Z" fill="#8e2c48"/>
-<rect x="136" y="396" width="36" height="84" rx="12" fill="#3b3355"/>
-<rect x="188" y="396" width="36" height="84" rx="12" fill="#3b3355"/>
-<path d="M126 470 Q126 456 140 456 L172 456 Q182 456 182 470 L182 486 Q182 496 172 496 L132 496 Q124 496 124 488 Z" fill="#6b4226"/>
-<path d="M178 470 Q178 456 192 456 L224 456 Q236 456 236 470 L236 488 Q236 496 228 496 L188 496 Q178 496 178 486 Z" fill="#6b4226"/>
-<path d="M112 250 Q180 228 248 250 L258 430 Q180 448 102 430 Z" fill="#a8405f"/>
-<path d="M180 262 L180 430" stroke="#8e2c48" stroke-width="6"/>
-<rect x="81" y="150" width="11" height="330" rx="5.5" fill="#7a5230" transform="rotate(-7 87 315)"/>
-<circle cx="68" cy="150" r="24" fill="#7fdcf7" stroke="#2b8fbf" stroke-width="6"/>
-<circle cx="180" cy="165" r="100" fill="#5b3a29"/>
-<path d="M84 150 Q70 236 100 270 L260 270 Q290 236 276 150 Z" fill="#5b3a29"/>
-<path d="M150 90 Q180 120 210 90" stroke="#7d5640" stroke-width="7" fill="none" stroke-linecap="round"/>
-<path d="M140 150 Q180 175 220 150" stroke="#7d5640" stroke-width="6" fill="none" stroke-linecap="round"/>`;
 
 const STAR = svg(
   160,
@@ -116,9 +69,6 @@ const FOREST = svg(
 );
 
 const DEMOS: Record<string, string> = {
-  hero: svg(360, 520, HERO),
-  'hero-back': svg(360, 520, HERO_BACK),
-  'hero-small': svg(216, 312, HERO, 360, 520),
   star: STAR,
   heart: HEART,
   d20: D20,
@@ -127,12 +77,20 @@ const DEMOS: Record<string, string> = {
   forest: FOREST,
 };
 
-export type DemoName = keyof typeof DEMOS;
-
 export const demoId = (name: string) => `${DEMO_PREFIX}${name}`;
+
+/** 示範的人（360 × 520；小的 216 × 312） */
+const HEROES: Record<string, [back: boolean, scale: number]> = {
+  hero: [false, 1],
+  'hero-back': [true, 1],
+  'hero-small': [false, 0.6],
+};
 
 /** 示範圖的 SVG 原始碼；沒有這張時 null */
 export function demoSvg(id: string): string | null {
   if (!isDemoImage(id)) return null;
-  return DEMOS[id.slice(DEMO_PREFIX.length)] ?? null;
+  const name = id.slice(DEMO_PREFIX.length);
+  const who = HEROES[name];
+  if (who) return heroSvg(...who);
+  return DEMOS[name] ?? null;
 }

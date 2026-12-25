@@ -25,10 +25,11 @@ import {
   Undo2,
   Zap,
 } from 'lucide-react';
-import { Popover } from 'radix-ui';
 import { type ReactNode, useRef, useState } from 'react';
 import { pickFiles } from '@/core/files';
+import type { Tint } from '@/core/tiptap/tints';
 import { Button, cn, IconButton, MenuButton, Select, TextInput } from '@/ui';
+import { EditorPop, TintSwatches } from '@/ui/EditorBits';
 import {
   CALLOUT_KINDS,
   CALLOUT_NAMES,
@@ -36,10 +37,7 @@ import {
   CARD_NAMES,
   type CalloutKind,
   type CardKind,
-  TINTS,
-  type Tint,
 } from './model';
-import { TINT_NAMES } from './palette';
 import { useDesk, useWork } from './store';
 
 const CARD_HINTS: Record<CardKind, string> = {
@@ -74,75 +72,6 @@ export function insertBlock(e: Editor, type: 'sendCard' | 'callout', kind: strin
     .focus()
     .insertContent({ type, attrs, content: [{ type: 'paragraph' }] })
     .run();
-}
-
-function Pop({
-  label,
-  icon,
-  pressed,
-  disabled,
-  children,
-}: {
-  label: string;
-  icon: ReactNode;
-  pressed?: boolean;
-  disabled?: boolean;
-  children: (close: () => void) => ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger asChild>
-        <IconButton
-          size="sm"
-          variant="ghost"
-          label={label}
-          icon={icon}
-          disabled={disabled}
-          className={pressed ? 'text-accent' : undefined}
-        />
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          sideOffset={6}
-          collisionPadding={8}
-          aria-label={label}
-          className="z-50 w-64 max-w-[calc(100vw-1rem)] rounded-md border border-border bg-surface p-2 text-sm shadow-2"
-        >
-          {children(() => setOpen(false))}
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
-  );
-}
-
-function Swatches({ value, onPick }: { value: Tint; onPick: (t: Tint) => void }) {
-  return (
-    <div className="grid grid-cols-4 gap-1">
-      {TINTS.map((t) => (
-        <button
-          key={t}
-          type="button"
-          aria-pressed={value === t}
-          onClick={() => onPick(t)}
-          data-tint={t}
-          className={cn(
-            'flex flex-col items-center gap-1 rounded-sm border p-1.5 text-xs hover:bg-surface-3 focus-visible:focus-ring',
-            value === t ? 'border-accent' : 'border-transparent',
-          )}
-        >
-          <span
-            aria-hidden
-            className={cn(
-              'size-5 rounded-full border border-border-strong',
-              t === 'none' ? '' : 'bg-(--k)',
-            )}
-          />
-          {t === 'none' ? '沒有' : TINT_NAMES[t]}
-        </button>
-      ))}
-    </div>
-  );
 }
 
 function RubyForm({ editor, close }: { editor: Editor; close: () => void }) {
@@ -333,9 +262,9 @@ export function Toolbar({
       {mark('斜體', <Italic />, s.italic, () => run().toggleItalic().run())}
       {mark('底線', <Underline />, s.underline, () => run().toggleUnderline().run())}
       {mark('刪除線', <Strikethrough />, s.strike, () => run().toggleStrike().run())}
-      <Pop label="文字顏色" icon={<Baseline />} pressed={s.tint !== 'none'}>
+      <EditorPop label="文字顏色" icon={<Baseline />} pressed={s.tint !== 'none'}>
         {(close) => (
-          <Swatches
+          <TintSwatches
             value={s.tint}
             onPick={(color) => {
               if (color === 'none') run().unsetMark('tint').run();
@@ -344,10 +273,10 @@ export function Toolbar({
             }}
           />
         )}
-      </Pop>
-      <Pop label="螢光筆" icon={<Highlighter />} pressed={s.marker !== 'none'}>
+      </EditorPop>
+      <EditorPop label="螢光筆" icon={<Highlighter />} pressed={s.marker !== 'none'}>
         {(close) => (
-          <Swatches
+          <TintSwatches
             value={s.marker}
             onPick={(color) => {
               if (color === 'none') run().unsetMark('marker').run();
@@ -356,18 +285,18 @@ export function Toolbar({
             }}
           />
         )}
-      </Pop>
-      <Pop
+      </EditorPop>
+      <EditorPop
         label={s.empty && !s.ruby ? '注音（先選字）' : '注音'}
         icon={<Languages />}
         pressed={s.ruby}
         disabled={s.empty && !s.ruby}
       >
         {(close) => <RubyForm editor={editor} close={close} />}
-      </Pop>
-      <Pop label="連到別頁" icon={<Link2 />} pressed={s.link}>
+      </EditorPop>
+      <EditorPop label="連到別頁" icon={<Link2 />} pressed={s.link}>
         {(close) => <PageLinkForm editor={editor} close={close} />}
-      </Pop>
+      </EditorPop>
       <IconButton
         size="sm"
         variant="ghost"

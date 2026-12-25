@@ -6,6 +6,7 @@
  */
 import { FileArchive, FolderOpen, ImagePlus, Trash2, X } from 'lucide-react';
 import { pickFiles } from '@/core/files';
+import { pickFolder } from '@/core/files/pickFolder';
 import {
   Button,
   Field,
@@ -31,26 +32,6 @@ import {
 import { RefIcon } from './parts';
 import { addMine, clearMine, clearPack, removeMine, storePack, useLibrary, useUi } from './store';
 import { S } from './strings';
-
-/** 選資料夾（webkitdirectory）。取消時回傳空陣列；檔案不先讀進記憶體（只讀認得的圖） */
-export function pickFolder(): Promise<File[]> {
-  return new Promise((resolve) => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.multiple = true;
-    input.setAttribute('webkitdirectory', '');
-    input.setAttribute('directory', '');
-    input.style.display = 'none';
-    const done = (files: File[]) => {
-      input.remove();
-      resolve(files);
-    };
-    input.addEventListener('change', () => done(Array.from(input.files ?? [])), { once: true });
-    input.addEventListener('cancel', () => done([]), { once: true });
-    document.body.appendChild(input);
-    input.click();
-  });
-}
 
 const folderName = (files: readonly File[]): string =>
   filePath(files[0]).split('/')[0] || files[0].name;

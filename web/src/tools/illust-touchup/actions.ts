@@ -1,5 +1,6 @@
 /** 加圖、換圖、縮圖 */
 import { readFilesNow } from '@/core/files';
+import { pickFolder } from '@/core/files/pickFolder';
 import { canvasToBlob, detectImageType, loadImage } from '@/core/image';
 import { ctxOf, sheet } from './canvas';
 import {
@@ -120,27 +121,10 @@ export async function addFiles(
 }
 
 /** 選整個資料夾（含裡面的資料夾）；只留圖片，照路徑排 */
-export function pickFolder(): Promise<File[]> {
-  return new Promise((resolve) => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.multiple = true;
-    input.setAttribute('webkitdirectory', '');
-    input.style.display = 'none';
-    const done = (list: File[]) => {
-      input.remove();
-      resolve(
-        list
-          .filter((f) => /\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(f.name))
-          .sort((a, b) => filePath(a).localeCompare(filePath(b), 'zh-Hant', { numeric: true })),
-      );
-    };
-    input.addEventListener('change', () => done([...(input.files ?? [])]), { once: true });
-    input.addEventListener('cancel', () => done([]), { once: true });
-    document.body.appendChild(input);
-    input.click();
-  });
-}
+export const pickImages = async (): Promise<File[]> =>
+  (await pickFolder())
+    .filter((f) => /\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(f.name))
+    .sort((a, b) => filePath(a).localeCompare(filePath(b), 'zh-Hant', { numeric: true }));
 
 export function removeImage(id: string): void {
   const list = tool.now().images;

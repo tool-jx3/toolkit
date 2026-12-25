@@ -2,7 +2,7 @@
  * 選角畫面產生器：設定的預設值、每次編輯後的修正、讀入資料時的完整修正、檔名、內建角色（規格第 1 節的範圍、3.8、5. D3）。
  */
 import { describe, expect, it } from 'vitest';
-import { DEMO_NAMES, demoCharacters, demoSvg } from '@/tools/character-select/demo';
+import { DEMO_NAMES, demoCharacters, demoPicture } from '@/tools/character-select/demo';
 import { FORMAT_EXT, fileNameOf, outputSize, planFor } from '@/tools/character-select/exporter';
 import {
   createDefaultSettings,
@@ -66,16 +66,19 @@ describe('預設值', () => {
     expect(DEFAULT_TITLE).not.toMatch(/SELECT YOUR CHARACTER/i);
     expect(DEFAULT_SUBTITLE).not.toMatch(/FIGHTER/i);
   });
-  it('內建角色：8 個、自己畫的 SVG 與繁中名稱', () => {
+  it('內建角色：8 個、自己畫的圖與繁中名稱', async () => {
     const list = demoCharacters();
     expect(list).toHaveLength(8);
     expect(list.map((c) => c.name)).toEqual([...DEMO_NAMES]);
     expect(list.every((c) => c.demo && c.image.startsWith('demo:'))).toBe(true);
     for (const n of ['ASTER', 'BLAZE', 'CYAN', 'DUSK', 'EMBER', 'FROST', 'GALE', 'HALO'])
       expect(DEMO_NAMES).not.toContain(n);
-    const svg = demoSvg(3);
-    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="600" height="480"/);
-    expect(demoSvg(11)).toBe(demoSvg(3));
+    const pic = await demoPicture(3);
+    expect([pic.width, pic.height]).toEqual([600, 480]);
+    expect(await demoPicture(11)).toEqual(pic);
+    /* 名字打錯會退回第一個人：8 張都要是不同的人 */
+    const all = await Promise.all(list.map((_, i) => demoPicture(i)));
+    expect(new Set(all.map((p) => JSON.stringify(p.items.at(-1)))).size).toBe(8);
   });
 });
 

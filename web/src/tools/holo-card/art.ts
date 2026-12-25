@@ -93,11 +93,11 @@ function artShapes(d: CardDoc, img: Bitmap | null, b: Box): Shape[] {
   } else if (!d.image) {
     /* 範例的角色 */
     const tall = b.h > b.w * 1.2;
-    const k = ((tall ? b.w * 1.14 : b.h * 0.92) / 700) * (d.zoom / 100);
+    const k = ((tall ? b.w * 1.02 : b.h * 0.92) / 700) * (d.zoom / 100);
     items.push({
       type: 'group',
       x: b.x + b.w / 2 + k * 20 + (d.px / 100) * b.w * 0.6,
-      y: b.y + (tall ? b.h * 0.55 : b.h * 0.64) + (d.py / 100) * b.h * 0.6,
+      y: b.y + (tall ? b.h * 0.47 : b.h * 0.6) + (d.py / 100) * b.h * 0.6,
       scale: k,
       items: heroine({
         hair: 'long',
