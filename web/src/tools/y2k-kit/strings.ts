@@ -11,5 +11,6 @@ export const S = {
   ],
   missing: (chars: string) => `這些字沒有字型可以用，圖上不會出現：${chars}`,
   borrowed: (chars: string) => `標題的字型沒有「${chars}」，這幾個字改用黑體。`,
+  offline: '字型下載不到，圖上先沒有字。請檢查網路，再重新整理。',
   failed: '標題的字型讀不到，整段先用黑體。',
 } as const;

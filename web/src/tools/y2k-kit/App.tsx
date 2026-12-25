@@ -594,7 +594,9 @@ export function App() {
   const note = !bigBook.book
     ? ''
     : bigBook.book.failed
-      ? S.failed
+      ? bigBook.book.glyphs.size
+        ? S.failed
+        : S.offline
       : [
           inTitle(bigBook.book.borrowed) && S.borrowed(inTitle(bigBook.book.borrowed)),
           inTitle(bigBook.book.missing) && S.missing(inTitle(bigBook.book.missing)),

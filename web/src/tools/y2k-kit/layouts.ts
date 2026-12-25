@@ -1,5 +1,5 @@
 /** Y2K 裝飾素材的九種版面：標題、海報、立繪框、角色名牌、棋子框、光碟貼、分隔線、素材表、無縫底紋。版型都是自己排的。 */
-import { cut, joined, type Loops, loopsPath, type Spot, shared } from '@/core/path/clip';
+import { cut, joined, type Loops, loopsPath, type Spot } from '@/core/path/clip';
 import type { Gradient, Shape } from '@/core/vector';
 import { createRandom, mix, num, path, rect } from '@/core/vector/kit';
 import { type Look, pieceName, pieceShape, piecesOf, setName, setOf } from '@/core/y2k';
@@ -66,16 +66,19 @@ const chamfer = (x: number, y: number, w: number, h: number, c: number): Loops =
 /** 以 (cx, cy) 為中心的圓角方框 */
 const slab = (cx: number, cy: number, w: number, h: number, r = 0): Loops =>
   box(cx - w / 2, cy - h / 2, w, h, r);
-/** 繞著標題的一圈：一邊粗一邊細；上半在字的後面、下半在前面 */
+/** 繞著標題的一圈：一邊粗一邊細；上半在字的後面、下半在前面（同一圈剪成兩半，接的地方看不出來） */
 function halo(env: Env, cx: number, cy: number, rx: number, ry: number, w: number, tilt: number) {
-  const half = (front: boolean) =>
-    keep(JSON.stringify(['halo', cx, cy, rx, ry, w, tilt, front]), () => {
-      const ring = cut(disc(0, 0, rx, ry), disc(w * 0.1, -w * 0.42, rx - w * 0.55, ry - w * 0.55));
-      const side = slab(0, front ? ry : -ry, rx * 2 + 40, ry * 2);
-      return spin(shared(ring, side), tilt).map((r) => r.map(([x, y]): Spot => [x + cx, y + cy]));
-    });
-  const unit = Math.max(0.6, w / 34);
-  return [wear(env, half(false), unit), wear(env, half(true), unit)] as const;
+  const at = (a: Loops) => spin(a, tilt).map((r) => r.map(([x, y]): Spot => [x + cx, y + cy]));
+  const ring = keep(JSON.stringify(['halo', cx, cy, rx, ry, w, tilt]), () =>
+    at(cut(disc(0, 0, rx, ry), disc(w * 0.1, -w * 0.42, rx - w * 0.55, ry - w * 0.55))),
+  );
+  const drawn = wear(env, ring, Math.max(0.6, w / 34));
+  const half = (y: number): Shape => ({
+    type: 'group',
+    clip: loopsPath(at(slab(0, y, rx * 4, rx * 2))),
+    items: [drawn],
+  });
+  return [half(-rx), half(rx)] as const;
 }
 
 /* ---------- 標題 ---------- */

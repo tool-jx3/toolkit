@@ -85,14 +85,42 @@ test('自己調：七種形狀、滑桿、隨機、換一種長相、回到預�
   expect(errors).toEqual([]);
 });
 
+/** 字型一律換成站上附的像素字型（測試不連網路）；沒接的話圖上沒有字 */
+async function fakeFonts(page: Page) {
+  const headers = { 'access-control-allow-origin': '*' };
+  await page.route(/fonts\.googleapis\.com/, (r) =>
+    r.fulfill({
+      status: 200,
+      contentType: 'text/css',
+      headers,
+      body: '@font-face{font-family:"y2k-test";src:url(https://fonts.gstatic.com/test.woff2)}',
+    }),
+  );
+  await page.route(/fonts\.gstatic\.com/, (r) =>
+    r.fulfill({
+      status: 200,
+      contentType: 'font/woff2',
+      headers,
+      path: 'src/core/fonts/files/cubic-11/Cubic_11.woff2',
+    }),
+  );
+}
+test('版面：字型下載不到時會說', async ({ page }) => {
+  await openTool(page, 'y2k-kit');
+  await radio(page, '版面');
+  await expect(page.getByText('字型下載不到', { exact: false })).toBeVisible();
+});
+
 test('版面：九種、文字、點綴、自己的圖；質感可以存 SVG', async ({ page }) => {
   const errors = await openTool(page, 'y2k-kit');
+  await fakeFonts(page);
   await changes(page, () => radio(page, '版面'));
   await expect(page.getByTestId('y2k-below')).toContainText('1600 × 900');
   await changes(page, () => page.getByTestId('y2k-title').fill('最後\n一班車'));
   await changes(page, () => page.getByRole('switch', { name: '標題外面繞一圈' }).click());
   await changes(page, () => slide(page, '傾斜', 'Home'));
-  await changes(page, () => choose(page, '小字的字型', '像素'));
+  /* 測試的字型都是同一個，畫面不會變 */
+  await choose(page, '小字的字型', '像素');
   await changes(page, () => slide(page, '多少', 'End'));
   await changes(page, () => pick(page, '點綴的質感', '實心'));
   await changes(page, () => choose(page, '主角', '自己調的形狀'));
@@ -171,7 +199,7 @@ test('會動的：五種都會動，存成 GIF', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('打包：每種風格、每種版面', async ({ page }) => {
+test('打包：每種風格、每種質感', async ({ page }) => {
   const errors = await openTool(page, 'y2k-kit');
   await tab(page, '匯出');
   for (const [name, count] of [
