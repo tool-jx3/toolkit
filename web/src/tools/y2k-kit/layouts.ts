@@ -95,12 +95,28 @@ const TITLE_DECOS: readonly Place[] = [
   [1060, 760, 60],
   [300, 130, 36],
 ];
+/** 標題下面的小字與兩邊的線；沒有底時墊一圈底色，放在深色、淺色的背景上都看得到 */
+function caption(env: Env, x: number, y: number): Shape[] {
+  const { d } = env;
+  if (!d.sub.trim()) return [];
+  const all = [
+    thin(x - 500, y, x - 330, 5, d.ink),
+    thin(x + 330, y, x + 500, 5, d.ink),
+    ...note(env, d.sub, { x, y, size: 40, max: 620, gap: 16 }),
+  ];
+  const under = all.map(
+    (s): Shape =>
+      s.type === 'group' || s.type === 'image'
+        ? s
+        : { ...s, fill: d.back, stroke: d.back, width: 8, join: 'round' },
+  );
+  return d.bg === 'none' ? [...under, ...all] : all;
+}
 const titleLayout: LayoutTable['title'] = (env) => {
   const { d } = env;
   const cy = 420;
   const tilt = -9;
   const ring = d.ring ? halo(env, 800, cy + 6, 740, 214, 46, tilt) : null;
-  const bar = d.ink;
   return [
     ...ground(env, 1600, 900),
     put(env, artShape(d), {
@@ -114,13 +130,7 @@ const titleLayout: LayoutTable['title'] = (env) => {
     ...(ring ? [ring[0]] : []),
     ...title(env, d.title, { x: 800, y: cy, size: 330, max: 1200 }),
     ...(ring ? [ring[1]] : []),
-    ...(d.sub.trim()
-      ? [
-          thin(300, 800, 470, 5, bar),
-          thin(1130, 800, 1300, 5, bar),
-          ...note(env, d.sub, { x: 800, y: 800, size: 40, max: 620, gap: 16, fill: bar }),
-        ]
-      : []),
+    ...caption(env, 800, 800),
     ...decos(env, TITLE_DECOS),
   ];
 };
