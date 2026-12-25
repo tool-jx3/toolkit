@@ -22,7 +22,8 @@ import {
 } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import { cn, IconButton, withShortcut } from '@/ui';
-import { pickImage, selectTool } from '../actions';
+import { MyPicsButton } from '@/ui/MyPicsButton';
+import { addImageFile, pickImage, selectTool } from '../actions';
 import { type ToolName, useEditor } from '../stores';
 import { S } from '../strings';
 
@@ -108,6 +109,9 @@ export function ToolRail({ className }: { className?: string }) {
                 />
               );
             })}
+            {g.id === 'common' ? (
+              <MyPicsButton accept="image/*" iconOnly onFile={(f) => void addImageFile(f)} />
+            ) : null}
           </fieldset>
         </Fragment>
       ))}

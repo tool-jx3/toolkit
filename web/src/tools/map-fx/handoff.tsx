@@ -25,6 +25,7 @@ import {
   waitHandoff,
 } from '@/core/handoff';
 import { LIMITS, newFrameId, storeImage } from '@/core/imagefx';
+import { getTool } from '@/registry';
 import { Notice, useChoice, useConfirm, useToast } from '@/ui';
 import { masksFromPlan, snapRange } from './model';
 import { assets, docNow, prefsNow, setImage, setPrefs } from './store';
@@ -34,15 +35,30 @@ import { S } from './strings';
 export const HANDOFF_FROM = 'floor-plan';
 export const HANDOFF_TO = 'map-fx';
 /** 收得下的寄件工具（2026-11-05 加世界地圖產生器、圖塊地圖編輯器） */
-export const HANDOFF_SOURCES: readonly string[] = [HANDOFF_FROM, 'world-map', 'tile-map'];
+export const HANDOFF_SOURCES: readonly string[] = [
+  HANDOFF_FROM,
+  'world-map',
+  'tile-map',
+  /* 2026-12-25：共用的「送到跑團工具」（`@/ui/SendMap`） */
+  'battlemap',
+  'map-editor',
+  'map-grow',
+  'mini-room',
+];
 
 /** 介面上的稱呼（平面圖用原本的文字） */
 const textsFor = (from: string | null | undefined) =>
-  from === 'world-map' ? S.handoff.world : from === 'tile-map' ? S.handoff.tile : S.handoff;
+  from === 'world-map'
+    ? S.handoff.world
+    : from === 'tile-map'
+      ? S.handoff.tile
+      : from && from !== HANDOFF_FROM
+        ? S.handoff.other(getTool(from)?.name ?? from)
+        : S.handoff;
 
 /** 這個寄件的工具帶來的東西收不收：房間的範圍只收平面圖的；「1 格幾 px」收平面圖與圖塊地圖的 */
 const takesRooms = (from: string) => from === HANDOFF_FROM;
-const takesGrid = (from: string) => from === HANDOFF_FROM || from === 'tile-map';
+const takesGrid = (from: string) => from !== 'world-map';
 
 /** 網址的 # 裡寫的寄件工具（沒寫時當平面圖） */
 function hashSource(hash: string): string {
@@ -135,7 +151,7 @@ export function FloorPlanHandoff() {
       if (masks.length) notes.push(S.handoff.madeMasks(masks.length));
       if (grid > 0 && grid === raw) {
         setPrefs({ grid });
-        notes.push(h.from === 'tile-map' ? S.handoff.tile.grid(grid) : S.handoff.grid(grid));
+        notes.push('grid' in T ? T.grid(grid) : S.handoff.grid(grid));
       }
       if (!r.persisted) notes.push(S.imageNotSaved);
       toast({

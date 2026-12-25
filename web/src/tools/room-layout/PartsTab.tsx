@@ -4,6 +4,7 @@
 import { ImagePlus } from 'lucide-react';
 import { pickFiles } from '@/core/files';
 import { Button, cn, Section, useToast } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { addPart } from './actions';
 import { type AddImagesResult, addImagesFromFiles } from './imageActions';
 import { IMAGE_ACCEPT } from './images';
@@ -39,8 +40,9 @@ export function imagesToast(r: AddImagesResult): {
 
 export function PartsTab() {
   const toast = useToast();
-  const choose = async () => {
-    const files = await pickFiles({ accept: IMAGE_ACCEPT, multiple: true });
+  /** picked：從「我的圖」選的 */
+  const choose = async (picked?: File) => {
+    const files = picked ? [picked] : await pickFiles({ accept: IMAGE_ACCEPT, multiple: true });
     if (!files.length) return;
     toast(imagesToast(await addImagesFromFiles(files)));
   };
@@ -75,9 +77,12 @@ export function PartsTab() {
         persistKey="room-layout:images"
         description={S.parts.imagesHint}
       >
-        <Button variant="secondary" icon={<ImagePlus />} onClick={() => void choose()}>
-          {S.parts.chooseImages}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" icon={<ImagePlus />} onClick={() => void choose()}>
+            {S.parts.chooseImages}
+          </Button>
+          <MyPicsButton accept={IMAGE_ACCEPT} multiple onFile={(f) => void choose(f)} />
+        </div>
       </Section>
     </div>
   );

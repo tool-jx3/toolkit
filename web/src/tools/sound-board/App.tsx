@@ -41,6 +41,7 @@ function PadTab({ pad }: { pad: Pad }) {
       />
       <Field label="自己的音檔">
         <AudioDrop
+          sounds="ambience"
           label="把音檔拖到這裡"
           onFile={async (f) => {
             try {

@@ -401,6 +401,7 @@ function SoundSection() {
   return (
     <Section title={S.sections.sound} persistKey="typewriter:typing:sound">
       <AudioDrop
+        sounds="effect"
         label={S.sound.drop}
         buttonLabel={S.sound.pick}
         hint={S.sound.dropHint}

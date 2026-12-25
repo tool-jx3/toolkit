@@ -362,3 +362,9 @@ ZIP：`library.json`（`{ format: 'trpg-toolkit-tile-library', version: 1, libra
 - **D24 同意**（`shapes.ts`、`selection.ts`、`sheet.ts` 照本站的寫法重寫，結果用指紋與逐筆比對守住）。
 - 共用層沒有改；「離開頁面時寫 IndexedDB 要 `commit()`」其他工具可能也有，記進 TODO。
 - **上線**：registry 改成 live，README、ATTRIBUTION、PLAN 跟著改。
+
+## 2026-12-25 追加：送到別的工具
+
+| 編號 | 結果 | 內容 | 怎麼確認 |
+| --- | --- | --- | --- |
+| F89 | ✅ | 匯出對話框在「在地圖演出產生器開啟」旁邊多「送到線上跑團桌」「送到地圖揭露台」，帶「1 格幾 px」 | e2e：`send-map.spec.ts` |

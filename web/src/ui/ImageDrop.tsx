@@ -12,12 +12,14 @@ import { ImagePlus, Upload } from 'lucide-react';
 import { type DragEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { filesInMemory, matchesAccept } from '@/core/files';
 import { loadImage } from '@/core/image';
-import { keepPics } from '@/core/mine/shelf';
+import { type FileKind, keepFiles, keepPics } from '@/core/mine/shelf';
 import { fileKinds, isPromiseLike, trackDropWork } from '@/core/storage/pending';
 import { ArtLibraryButton, type LibraryTab } from './ArtLibraryButton';
 import { buttonClass } from './Button';
 import { cn } from './cn';
+import { MyFilesButton } from './MyFilesButton';
 import { MyPicsButton } from './MyPicsButton';
+import { SoundLibraryButton, type SoundTab } from './SoundLibraryButton';
 import { isEditableTarget } from './shortcuts';
 
 export interface FileDropProps {
@@ -73,12 +75,29 @@ export interface FileDropProps {
    * （2026-12-24；`@/core/mine`）。預設：accept 收圖片就有。false：不要（例如放的是要保密的圖）。
    */
   mine?: boolean;
+  /**
+   * 多一顆「我的聲音」「剛才的日誌」「我的動作」「我的 3D 模型」（還沒有收過時不出現），放進來的也收進去（2026-12-25）。
+   * 預設看 accept：收聲音、動作（.bvh、.vrma）、3D 模型（.vrm、.glb）就有；日誌是一般的 HTML，要自己給 `"log"`。
+   * false：不要（放的是要保密的檔）。
+   */
+  mineFiles?: FileKind | false;
+  /** 收聲音時多一顆「從聲音庫選」，值是先開哪一類（預設配樂）；false：不要（只收人聲的欄位）（2026-12-25） */
+  sounds?: SoundTab | false;
   className?: string;
   'aria-label'?: string;
 }
 
 /** 用來看 accept 收不收圖片 */
 const ANY_IMAGE = { name: 'a.png', type: 'image/png' };
+const ANY_SOUND = { name: 'a.mp3', type: 'audio/mpeg' };
+/** accept 收哪一種「我的檔案」；圖片另外算 */
+function kindOfAccept(accept: string | undefined): FileKind | false {
+  if (!accept) return false;
+  if (matchesAccept(ANY_SOUND, accept)) return 'sound';
+  if (matchesAccept({ name: 'a.bvh', type: '' }, accept)) return 'motion';
+  if (matchesAccept({ name: 'a.vrm', type: '' }, accept)) return 'model';
+  return false;
+}
 
 export function FileDrop({
   onFiles,
@@ -98,6 +117,8 @@ export function FileDrop({
   library,
   libraryMultiple = multiple,
   mine = !!accept && matchesAccept(ANY_IMAGE, accept),
+  mineFiles = kindOfAccept(accept),
+  sounds = !!accept && matchesAccept(ANY_SOUND, accept) && 'bgm',
   className,
   ...rest
 }: FileDropProps) {
@@ -124,10 +145,15 @@ export function FileDrop({
      */
     const kinds = fileKinds(picked, accept);
     const remember = (files: File[]) => {
-      if (mine && !known)
-        keepPics(
-          files.map((blob) => ({ blob, name: blob.name })),
+      if (known) return;
+      const items = files.map((blob) => ({ blob, name: blob.name }));
+      if (mine) keepPics(items, false);
+      /* 日誌、動作（可以是 GLB、FBX）看名字分不出來，照欄位說的；其他照檔案自己是哪一種 */
+      if (mineFiles)
+        keepFiles(
+          items,
           false,
+          mineFiles === 'log' || mineFiles === 'motion' ? mineFiles : undefined,
         );
     };
     if (!handlers.current.readNow) {
@@ -170,12 +196,13 @@ export function FileDrop({
     setOver(depth.current > 0);
   };
 
+  const more = !!library || mine || !!mineFiles || !!sounds;
   const choose = (
     <label
       htmlFor={inputId}
       className={cn(
         buttonClass('secondary', 'sm'),
-        (library || mine) && 'justify-center',
+        more && 'justify-center',
         disabled ? 'pointer-events-none' : 'cursor-pointer',
         'focus-within:focus-ring',
       )}
@@ -255,7 +282,7 @@ export function FileDrop({
           ) : null}
         </span>
       </div>
-      {library || mine ? (
+      {more ? (
         <div className={cn('flex gap-1.5', compact ? 'flex-col items-stretch' : 'flex-wrap')}>
           {choose}
           {library ? (
@@ -272,6 +299,23 @@ export function FileDrop({
               multiple={libraryMultiple}
               disabled={disabled}
               onFile={(f) => deliver([f], true)}
+            />
+          ) : null}
+          {sounds ? (
+            <SoundLibraryButton
+              first={sounds}
+              multiple={multiple}
+              disabled={disabled}
+              onFile={(f) => deliver([f], true)}
+            />
+          ) : null}
+          {mineFiles ? (
+            <MyFilesButton
+              kind={mineFiles}
+              accept={accept}
+              multiple={multiple && mineFiles !== 'log'}
+              disabled={disabled}
+              onFiles={(files) => deliver(files, true)}
             />
           ) : null}
         </div>

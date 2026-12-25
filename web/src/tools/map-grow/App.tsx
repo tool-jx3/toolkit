@@ -1,7 +1,7 @@
 /** 範例長地圖：畫一小塊，照它的樣子長出一大張。規格：docs/refactor/specs/map-grow.md */
 import { Eraser, PaintBucket, Pencil, PinOff, Plus, Shuffle, Trash2 } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { loadImage, makeCanvas } from '@/core/image';
+import { canvasToBlob, loadImage, makeCanvas } from '@/core/image';
 import type { Grown, LearnProblem } from '@/core/wfc';
 import { growAway } from '@/core/wfc/client';
 import { Button, Field, Notice, PRESSED_CLASS, Section, useToast } from '@/ui';
@@ -9,6 +9,7 @@ import { CellPainter } from '@/ui/CellPainter';
 import { createDocFields } from '@/ui/docFields';
 import { ImageDrop } from '@/ui/ImageDrop';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { SendMapButton } from '@/ui/SendMap';
 import { ThumbChoice } from '@/ui/ThumbChoice';
 import { cellOf, drawingOf, finished, growClip, mapPicture, toCanvas } from './art';
 import {
@@ -592,15 +593,23 @@ export function App() {
         </div>
       }
       options={
-        <F.Slide
-          label="一格"
-          hint={cell < d.cell ? `圖太大了，改成 ${cell} px。` : undefined}
-          min={8}
-          max={96}
-          step={4}
-          unit="px"
-          {...F.on('cell')}
-        />
+        <>
+          <F.Slide
+            label="一格"
+            hint={cell < d.cell ? `圖太大了，改成 ${cell} px。` : undefined}
+            min={8}
+            max={96}
+            step={4}
+            unit="px"
+            {...F.on('cell')}
+          />
+          <SendMapButton
+            from="map-grow"
+            name={d.title}
+            disabled={!grown || busy}
+            make={async () => ({ blob: await canvasToBlob(art, 'image/png'), gridPx: cell })}
+          />
+        </>
       }
       output={
         <Section title="長出來的過程" persistKey="map-grow:clip">

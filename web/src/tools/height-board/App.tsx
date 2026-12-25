@@ -79,6 +79,7 @@ import {
   WindowDrop,
 } from '@/ui';
 import { GuidedTour, type TourRect, type TourStep } from '@/ui/GuidedTour';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import {
   PanZoomViewport,
   type PanZoomViewportHandle,
@@ -785,10 +786,11 @@ export function App() {
     select(selected.id, { list: true });
   };
 
-  const replaceImage = async () => {
+  /** picked：從「我的圖」選的 */
+  const replaceImage = async (picked?: File) => {
     const id = selected?.id;
     if (!id || replacing) return;
-    const [file] = await pickFiles({ accept: 'image/*' });
+    const file = picked ?? (await pickFiles({ accept: 'image/*' }))[0];
     if (!file) return;
     setReplacing(true);
     /* 選好之後存圖、換上的這段登記在 imageSaves：匯出 PNG、存專案檔前會等它（2026-12-10） */
@@ -1340,6 +1342,7 @@ export function App() {
         <Button size="sm" variant="danger" icon={<Trash2 />} onClick={remove}>
           {S.deleteOne}
         </Button>
+        <MyPicsButton accept="image/*" disabled={replacing} onFile={(f) => void replaceImage(f)} />
       </div>
       {!tour && isUnreadable(selected.imageId) ? (
         <p className="m-0 text-xs text-muted" data-testid="missing-image-hint">
@@ -1663,6 +1666,12 @@ export function App() {
         >
           {S.addImages}
         </Button>
+        <MyPicsButton
+          accept="image/*"
+          iconOnly
+          disabled={!!pending || !!progress}
+          onFile={(f) => openAdd([f], null)}
+        />
         <IconButton label={S.undo} icon={<Undo2 />} onClick={undo} disabled={!canUndo || !!tour} />
         <IconButton label={S.redo} icon={<Redo2 />} onClick={redo} disabled={!canRedo || !!tour} />
         <span aria-hidden className="mx-0.5 h-5 w-px bg-border" />
@@ -1798,6 +1807,11 @@ export function App() {
                 >
                   {S.emptyAdd}
                 </Button>
+                <MyPicsButton
+                  accept="image/*"
+                  disabled={!!pending || !!progress}
+                  onFile={(f) => openAdd([f], null)}
+                />
                 <Button
                   size="sm"
                   icon={<Compass />}

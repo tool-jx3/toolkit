@@ -10,6 +10,7 @@ import { buttonClass } from './Button';
 import { cn } from './cn';
 import { FileDrop } from './ImageDrop';
 import { Notice, type NoticeTone } from './Notice';
+import type { SoundTab } from './SoundLibraryButton';
 
 export interface AudioDropProps {
   onFile: (file: File) => void;
@@ -22,6 +23,8 @@ export interface AudioDropProps {
   /** 不是音訊檔時 */
   onReject?: (files: File[]) => void;
   disabled?: boolean;
+  /** 「從聲音庫選」先開哪一類（預設配樂）；false：不要（只收人聲的欄位） */
+  sounds?: SoundTab | false;
   className?: string;
   'aria-label'?: string;
 }
@@ -35,6 +38,7 @@ export function AudioDrop({
   accept = 'audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus',
   onReject,
   disabled,
+  sounds,
   className,
   ...rest
 }: AudioDropProps) {
@@ -51,6 +55,7 @@ export function AudioDrop({
         onFiles={(files) => files[0] && onFile(files[0])}
         onReject={onReject}
         disabled={disabled}
+        sounds={sounds}
         aria-label={rest['aria-label'] ?? '音效檔'}
       />
       {status ? <Notice tone={status.tone}>{status.message}</Notice> : null}

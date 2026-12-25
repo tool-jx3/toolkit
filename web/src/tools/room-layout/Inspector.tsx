@@ -32,6 +32,7 @@ import {
   useConfirm,
   useToast,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { type AlignMode, alignItems, distributeItems, setRect, setZ, updateItem } from './actions';
 import { openCutout } from './CutoutDialog';
 import { frameHole, ruleText } from './draw/items';
@@ -256,23 +257,26 @@ function ImagePickButton({
   icon?: ReactNode;
 }) {
   const toast = useToast();
+  const use = async (f: File | undefined) => {
+    if (!f) return;
+    try {
+      await onFile(f);
+    } catch {
+      toast({ title: S.toast.imagesFailed(f.name), tone: 'danger' });
+    }
+  };
   return (
-    <Button
-      size="sm"
-      variant="secondary"
-      icon={icon ?? <ImagePlus />}
-      onClick={async () => {
-        const [f] = await pickFiles({ accept: IMAGE_ACCEPT });
-        if (!f) return;
-        try {
-          await onFile(f);
-        } catch {
-          toast({ title: S.toast.imagesFailed(f.name), tone: 'danger' });
-        }
-      }}
-    >
-      {label}
-    </Button>
+    <>
+      <Button
+        size="sm"
+        variant="secondary"
+        icon={icon ?? <ImagePlus />}
+        onClick={async () => use((await pickFiles({ accept: IMAGE_ACCEPT }))[0])}
+      >
+        {label}
+      </Button>
+      <MyPicsButton accept={IMAGE_ACCEPT} onFile={(f) => void use(f)} />
+    </>
   );
 }
 

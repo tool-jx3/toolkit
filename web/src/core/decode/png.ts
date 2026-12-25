@@ -3,7 +3,13 @@
  * 色彩類型 0、2、3、4、6，位元深度 1～16，tRNS 透明、Adam7 交錯；APNG 依 fcTL 的處置與混合方式合成每一格。
  */
 import { unzlibSync } from 'fflate';
-import { type DecodedAnimation, type DecodeOptions, frameDelay } from './types';
+import {
+  type DecodedAnimation,
+  type DecodeOptions,
+  frameDelay,
+  keepFrame,
+  shrunkSize,
+} from './types';
 
 const SIG = [137, 80, 78, 71, 13, 10, 26, 10];
 
@@ -387,6 +393,20 @@ export function decodePng(bytes: Uint8Array): {
   };
 }
 
+/** 影格數與畫布大小（不解碼；一般 PNG 是 1 格） */
+export function apngFrameCount(bytes: Uint8Array): {
+  frames: number;
+  width: number;
+  height: number;
+} {
+  if (!isPng(bytes)) return { frames: 1, width: 0, height: 0 };
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const frames = isApng(bytes)
+    ? readChunks(bytes).filter((c) => c.type === 'fcTL' && c.data.length >= 26).length
+    : 1;
+  return { frames, width: dv.getUint32(16), height: dv.getUint32(20) };
+}
+
 /** 是不是 APNG（有 acTL） */
 export function isApng(bytes: Uint8Array): boolean {
   if (!isPng(bytes)) return false;
@@ -501,7 +521,7 @@ export function decodeApng(bytes: Uint8Array, options: DecodeOptions = {}): Deco
         }
       }
     }
-    frames.push({ rgba: canvas.slice(), delayMs: frameDelay(f.delay, options) });
+    frames.push({ rgba: keepFrame(canvas, W, H, options), delayMs: frameDelay(f.delay, options) });
     if (dispose === 1) {
       for (let y = 0; y < f.h; y++) {
         const cy = f.y + y;
@@ -510,5 +530,6 @@ export function decodeApng(bytes: Uint8Array, options: DecodeOptions = {}): Deco
       }
     } else if (dispose === 2 && saved) canvas.set(saved);
   }
-  return { format: 'apng', width: W, height: H, loops, truncated, frames };
+  const [width, height] = shrunkSize(W, H, options.shrink);
+  return { format: 'apng', width, height, loops, truncated, frames };
 }

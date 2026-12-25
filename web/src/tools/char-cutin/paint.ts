@@ -6,6 +6,7 @@
  * - 文字：先畫描邊（圓角接頭）再填色；有 fit 時量字，放不下就縮小。
  */
 
+import { frameAt } from '@/core/assets';
 import { peekSample, type SampleSpec } from '@/core/figure/sample';
 import { type FontValue, fontCss } from '@/core/fonts';
 import { makeCanvas } from '@/core/image';
@@ -95,6 +96,23 @@ export function mysteryOf(hero: Performer): Performer {
     size: hero.size,
     white: null,
   };
+}
+
+/** 立繪是動圖時換成這個時間（秒）的那一格 */
+export function crewAt(crew: Crew, seconds: number): Crew {
+  const live = (p: Performer | null): Performer | null => {
+    const image = p && (frameAt(p.image, seconds) as Pic);
+    if (!p || !image || image === p.image) return p;
+    return {
+      ...p,
+      image,
+      /* 閃白的那幾格才做剪影，不留著 */
+      get white() {
+        return p.white && tinted(image, '#ffffff', false);
+      },
+    };
+  };
+  return { ...crew, hero: live(crew.hero), rival: live(crew.rival) };
 }
 
 /* ---------- 還沒有演員時的示意人形（本站自己畫） ---------- */

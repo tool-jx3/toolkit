@@ -13,6 +13,7 @@ import {
   type UploadedFont,
 } from '@/core/fonts';
 import { Button, IconButton, Section } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { addFontFiles, removePreviewBgImage, setPreviewBgImage } from '../actions';
 import { bump, setStatus, usePreview, useSession } from '../store';
 import { S } from '../strings';
@@ -103,6 +104,7 @@ function BackgroundSection() {
         >
           {S.project.bgPick}
         </Button>
+        <MyPicsButton accept="image/*" onFile={(f) => void setPreviewBgImage(f)} />
         <Button icon={<X />} disabled={!bgAsset} onClick={removePreviewBgImage}>
           {S.project.bgRemove}
         </Button>

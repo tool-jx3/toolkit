@@ -92,6 +92,7 @@ export function LoadSection() {
       <FileDrop
         accept={ACCEPT}
         multiple
+        mineFiles="log"
         paste="off"
         clickable
         label={S.load.drop}

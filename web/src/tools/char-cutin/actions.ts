@@ -54,7 +54,7 @@ import { S } from './strings';
 /** 立繪存進資產庫時的長邊上限（特寫用，比一般的 1024 大） */
 export const IMAGE_MAX_SIDE = 4096;
 
-const ACCEPT = /^image\/(png|webp|jpeg)$/;
+const ACCEPT = /^image\/(a?png|webp|jpeg|gif)$/;
 
 let nextId = 0;
 const newActorId = (): string =>

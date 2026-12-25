@@ -8,6 +8,7 @@ import { CATEGORIES, type Entry, POSES, poseOf } from '@/core/doll/library';
 import type { Held } from '@/core/doll/props';
 import { AVATAR_STUDIO_ID, parsePacket } from '@/core/doll/share';
 import type { Side } from '@/core/doll/skeleton';
+import { parseTrack } from '@/core/doll/track';
 import {
   Button,
   Chips,
@@ -21,6 +22,7 @@ import {
   Toggle,
   useToast,
 } from '@/ui';
+import { docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
 import { HandoffInbox } from '@/ui/HandoffInbox';
@@ -63,6 +65,7 @@ import { AHOGES, BACKS_HAIR, BEARDS, FRONTS, type HairStyle, SIDES_HAIR, TAILS }
 import * as L from './strings';
 import { IRISES, PATTERNS } from './textures';
 import { EntryThumb, thumbUrl } from './thumbs';
+import { assets, takeTrack } from './tracks';
 import {
   BOTTOMS,
   COLLARS,
@@ -1261,8 +1264,13 @@ function visit(tab: TabId) {
   }
 }
 
-/** 人物姿勢參考送來的姿勢 */
+/** 送來的姿勢（人物姿勢參考）或一段動作（影片動作捕捉、健身與運動動作） */
 function receive(text: string): string | null {
+  const track = parseTrack(text);
+  if (track) {
+    void takeTrack(track).then(() => patchView({ tab: 'output', output: 'motion', play: true }));
+    return `收到動作「${track.name}」了`;
+  }
   const p = parsePacket(text);
   const from = p?.staged.figures[0];
   if (!p || !from) return null;
@@ -1286,7 +1294,9 @@ declare global {
     };
   }
 }
+const files = docAssets(tool, assets, (d) => [d.track?.id]);
 export function App() {
+  useAssetCleanup(tool, assets, (d) => [d.track?.id]);
   const tab = useView((s) => s.data.tab);
   useEffect(() => {
     window.__avatar = {
@@ -1305,6 +1315,7 @@ export function App() {
     <DocToolShell
       tool={tool}
       usage={S.usage}
+      {...files}
       settings={
         <Tabs<TabId>
           aria-label="設定分類"
@@ -1330,7 +1341,7 @@ export function App() {
         <>
           <HandoffInbox
             tool={AVATAR_STUDIO_ID}
-            ask="角色會換成送來的姿勢（可以復原）。"
+            ask="角色會換成送來的姿勢或動作（可以復原）。"
             onReceive={receive}
           />
           <Preview />

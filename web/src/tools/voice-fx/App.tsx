@@ -448,6 +448,7 @@ function VoiceTab() {
           最長 {MAX_SECONDS / 60} 分鐘。錄音只留在這個瀏覽器，不會上傳。
         </p>
         <AudioDrop
+          sounds="effect"
           label="把音檔拖到這裡"
           buttonLabel="選擇音檔"
           onFile={(f) => void take(f, f.name)}

@@ -15,6 +15,7 @@ import {
   Select,
   TextInput,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import {
   addVariant,
   changeKind,
@@ -162,16 +163,22 @@ function VariantEditor({ item }: { item: VariantItem }) {
               className="w-40 shrink-0"
             />
             {item.icon === 'custom' ? (
-              <Button
-                size="sm"
-                icon={<ImagePlus />}
-                onClick={async () => {
-                  const [f] = await pickFiles({ accept: 'image/*' });
-                  if (f) await setVariantIconImage(item.id, f);
-                }}
-              >
-                {item.iconAsset ? S.variant.iconPicked : S.variant.iconPick}
-              </Button>
+              <>
+                <Button
+                  size="sm"
+                  icon={<ImagePlus />}
+                  onClick={async () => {
+                    const [f] = await pickFiles({ accept: 'image/*' });
+                    if (f) await setVariantIconImage(item.id, f);
+                  }}
+                >
+                  {item.iconAsset ? S.variant.iconPicked : S.variant.iconPick}
+                </Button>
+                <MyPicsButton
+                  accept="image/*"
+                  onFile={(f) => void setVariantIconImage(item.id, f)}
+                />
+              </>
             ) : null}
           </div>
         </Field>

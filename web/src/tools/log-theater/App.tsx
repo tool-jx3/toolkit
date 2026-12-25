@@ -175,6 +175,7 @@ function LogTab({ onDone }: { onDone: () => void }) {
         <FileDrop
           compact
           multiple
+          mineFiles="log"
           paste="off"
           accept=".html,.htm,text/html"
           label="拖放 CCFOLIA 的日誌"

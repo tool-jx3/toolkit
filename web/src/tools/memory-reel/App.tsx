@@ -388,6 +388,7 @@ function MusicTab({ sound }: { sound: Sound }) {
         {from === 'file' ? (
           <>
             <AudioDrop
+              sounds="ambience"
               label="把音樂檔拖到這裡"
               aria-label="音樂檔"
               status={file ? { tone: 'success', message: file.name } : null}

@@ -34,8 +34,9 @@ export async function addPatternFiles(files: readonly File[]): Promise<UserPatte
   return added;
 }
 
-export async function uploadPatterns(): Promise<UserPattern[]> {
-  const files = await pickFiles({ accept: USER_ASSET_ACCEPT, multiple: true });
+/** picked：從「我的圖」選的 */
+export async function uploadPatterns(picked?: File): Promise<UserPattern[]> {
+  const files = picked ? [picked] : await pickFiles({ accept: USER_ASSET_ACCEPT, multiple: true });
   return files.length ? addPatternFiles(files) : [];
 }
 
@@ -71,8 +72,8 @@ export async function addDecorFiles(files: readonly File[]): Promise<UserDecor[]
   return added;
 }
 
-export async function uploadDecors(): Promise<UserDecor[]> {
-  const files = await pickFiles({ accept: USER_ASSET_ACCEPT, multiple: true });
+export async function uploadDecors(picked?: File): Promise<UserDecor[]> {
+  const files = picked ? [picked] : await pickFiles({ accept: USER_ASSET_ACCEPT, multiple: true });
   return files.length ? addDecorFiles(files) : [];
 }
 

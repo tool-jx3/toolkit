@@ -32,6 +32,7 @@ import {
   TextInput,
   Toggle,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import {
   type PanZoomView,
   PanZoomViewport,
@@ -445,15 +446,18 @@ export function CalibrateDialog({
       footer={
         <>
           {onPickAnother ? (
-            <Button
-              disabled={busy}
-              onClick={async () => {
-                const [f] = await pickFiles({ accept: 'image/*' });
-                if (f) onPickAnother(f);
-              }}
-            >
-              {T.change}
-            </Button>
+            <>
+              <Button
+                disabled={busy}
+                onClick={async () => {
+                  const [f] = await pickFiles({ accept: 'image/*' });
+                  if (f) onPickAnother(f);
+                }}
+              >
+                {T.change}
+              </Button>
+              <MyPicsButton accept="image/*" disabled={busy} onFile={onPickAnother} />
+            </>
           ) : null}
           <Button
             variant="primary"

@@ -25,6 +25,7 @@ import {
   Select,
   Toggle,
 } from '@/ui';
+import { SendMapButton } from '@/ui/SendMap';
 import {
   exportPng,
   needsBands,
@@ -170,6 +171,14 @@ export function ExportDialog() {
       await failHandoff('map-fx', id);
       notify(S.exp.failed, 'danger');
     }
+  };
+
+  /** 送到線上跑團桌、地圖揭露台（2026-12-25）：照 PNG 的設定畫 */
+  const makeMap = async () => {
+    const m = mapNow();
+    const sz = pngSize(m, png.px);
+    if (!pngFits(sz.width, sz.height)) throw new Error(S.exp.tooBig);
+    return { blob: await exportPng(m, png, look(m)), gridPx: png.px };
   };
 
   const extra =
@@ -327,6 +336,22 @@ export function ExportDialog() {
           >
             {S.exp.sendFx}
           </Button>
+          <SendMapButton
+            from={TOOL_ID}
+            name={mapNow().name.trim() || S.defaultMapName}
+            to={['online-table']}
+            size="md"
+            disabled={!pngOk}
+            make={makeMap}
+          />
+          <SendMapButton
+            from={TOOL_ID}
+            name={mapNow().name.trim() || S.defaultMapName}
+            to={['reveal-map']}
+            size="md"
+            disabled={!pngOk}
+            make={makeMap}
+          />
           <p className="m-0 text-xs text-muted">{S.exp.sendFxHint}</p>
         </div>
       </div>

@@ -11,6 +11,7 @@ import { imageSavesToWait, PENDING_STALLED_NOTICE } from '@/core/storage';
 import { buildUvtt, cropScene } from '@/core/vtt';
 import { getTool, hrefToToolId } from '@/registry';
 import { Button, Dialog, Field, Notice, NumberInput, Segmented, Toggle, useToast } from '@/ui';
+import { SendMapButton } from '@/ui/SendMap';
 import { renderRegion, renderSvg } from '../engine/export';
 import { exportFileName } from '../geometry';
 import { CELL_SIZE } from '../model';
@@ -146,6 +147,23 @@ export function ExportDialog() {
     }
   };
 
+  /** 送到跑團工具：照目前的範圍與大小畫一張 PNG（六角格的地圖不說一格多大，收的工具都是方格） */
+  const sendable = async () => {
+    const eng = getEngine();
+    if (!eng || !rect) throw new Error(S.exportDialog.failed);
+    await imageSavesToWait();
+    const el = renderRegion(eng.canvas, rect, {
+      scale,
+      background: bg,
+      grid: withGrid,
+      setExporting: (v) => eng.setExporting(v),
+    });
+    return {
+      blob: await canvasToBlob(el, 'image/png'),
+      gridPx: isHex ? undefined : Math.round((el.width / rect.w) * CELL_SIZE),
+    };
+  };
+
   const fmt1 = (v: number) => (v / CELL_SIZE).toFixed(1);
 
   return (
@@ -166,6 +184,13 @@ export function ExportDialog() {
           >
             {S.exportDialog.reselect}
           </Button>
+          <SendMapButton
+            from="map-editor"
+            name={S.exportDialog.sentName}
+            size="md"
+            disabled={tooLarge || busy || !rect}
+            make={sendable}
+          />
           <Button
             variant="primary"
             onClick={() => void download()}

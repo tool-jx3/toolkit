@@ -35,6 +35,7 @@ import {
   TextInput,
   Toggle,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { getTheme, roomFill } from '../draw/themes';
 import { ASSET } from '../model/assets';
 import {
@@ -522,6 +523,8 @@ function Kiin2Fields() {
   );
 }
 
+const UNDERLAY_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif';
+
 /** 下繪圖（F283）：選圖片、顯示、不透明度、位置與寬；只在這一頁 */
 function UnderlayFields() {
   const u = useEditor((s) => s.underlay);
@@ -538,6 +541,7 @@ function UnderlayFields() {
           <Button size="sm" icon={<ImagePlus />} onClick={() => input.current?.click()}>
             {S.props.underlayPick}
           </Button>
+          <MyPicsButton accept={UNDERLAY_ACCEPT} onFile={act.loadUnderlay} />
           {u ? (
             <Button size="sm" variant="ghost" onClick={() => act.setUnderlay(null)}>
               {S.props.underlayClear}
@@ -546,7 +550,7 @@ function UnderlayFields() {
           <input
             ref={input}
             type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif"
+            accept={UNDERLAY_ACCEPT}
             hidden
             onChange={pick}
             data-testid="underlay-input"

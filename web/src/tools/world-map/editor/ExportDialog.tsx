@@ -10,6 +10,7 @@ import { beginHandoff, failHandoff, handoffHref, sendHandoff } from '@/core/hand
 import { canvasToBlob } from '@/core/image';
 import { getTool, hrefToTool } from '@/registry';
 import { Button, Dialog, Field, Segmented } from '@/ui';
+import { SendMapButton } from '@/ui/SendMap';
 import {
   EXPORT_WIDTHS,
   ensureMapFonts,
@@ -145,6 +146,14 @@ export function ExportDialog() {
           >
             {S.exp.sendFx}
           </Button>
+          <SendMapButton
+            from={TOOL_ID}
+            name={pngName(docNow(), audience).replace(/\.png$/i, '')}
+            to={['online-table']}
+            size="md"
+            disabled={busy}
+            make={async () => ({ blob: await render() })}
+          />
           {canCopy ? (
             <Button disabled={busy} onClick={() => void copy()}>
               {S.exp.copy}

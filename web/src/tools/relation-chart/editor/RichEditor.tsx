@@ -32,6 +32,7 @@ import { addImageFile } from '@/core/assets';
 import { pickFiles } from '@/core/files';
 import { pageImageSaves } from '@/core/storage';
 import { Button, TextInput, useToast } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { richDocCss, richIsEmpty, sanitizeRichHtml } from '../logic/rich';
 import { richImageIds } from '../model/normalize';
 import { useImageUrls } from '../state/images';
@@ -601,6 +602,7 @@ export function RichEditor({
             });
           }}
         />
+        <MyPicsButton accept="image/*" iconOnly onFile={(f) => void insertImage(f)} />
         {flyBtn('table', S.rich.table, <Table />)}
         <TbButton
           label={S.rich.clear}
