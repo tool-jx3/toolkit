@@ -107,6 +107,7 @@
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [lokilily](https://github.com/lokilily) 與
 [Ning Everhart](https://github.com/Ning-Everhart) 與
+[Minecraft Title Generator](https://mctitlegenerator.com/) 與
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
@@ -151,9 +152,11 @@
 [Hero Forge](https://www.heroforge.com/) 與
 [kevintngo](https://github.com/kevintngo) 與
 [cihataykas](https://github.com/cihataykas) 與
+[baitouwuya](https://github.com/baitouwuya) 與
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [azakhary](https://github.com/azakhary) 與
 [king78122](https://github.com/king78122) 與
+[yuuuulll35](https://github.com/yuuuulll35) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
 [創作一問一答メーカー](https://o-ta.work/creative-qa/) 與
@@ -163,7 +166,7 @@
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
 [それもうあった？](https://existed.tools.niwatoliver.dev/) 與
-[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 298 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 303 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -390,6 +393,7 @@
 | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | 魔女（或其他怪異）的介紹卡：從頭、身體、手與裝飾隨機拼出魔女的樣子，或放自己的圖；名字用魔女文字寫，性質、願望、弱點、手下可以一項一項決定公開了沒，沒公開的蓋成魔女文字；三種版面，玩家版與主持人版一起存 |
 | [動畫標題卡](https://tool-jx3.github.io/toolkit/tools/anime-title/) | 把跑團做成電視動畫：作品標題、每一話的副標、中場卡、下回預告、待續五張，填一次標題、話數與預告就全部做好；魔法少女、暗黑、復古三種風格，換顏色與象徵、放自己的圖，可以整組打包 |
 | [X 橫幅預覽與裁切](https://tool-jx3.github.io/toolkit/tools/x-banner/) | X（Twitter）的個人頁面橫幅 2026 年 12 月改成顯示 5:2：放進圖就看得到哪裡會被裁掉，哪裡在手機上會被時間、前鏡頭、返回鍵、右上的按鈕與頭像蓋住。把臉、Logo、標題框起來會說被擋住多少，也能自動移到看得到的地方；手機與電腦的個人頁面預覽可以換自己的頭像與名字。存成 3:1 或 5:2 的上傳用圖、透明的參考線（有字、無字），或手機與電腦的對照圖。 |
+| [方塊立體標題](https://tool-jx3.github.io/toolkit/tools/block-title/) | 把劇本名、團名變成一格一格方塊堆成的立體標題：繁中、日文、英文都能打，像素材質、粗描邊、從下面往上看的鏡頭。35 種材質（石磚、黃金、熔岩、冰、符文、血肉、電路板…，也能用自己的圖）、17 種光澤與裝飾（反光、積雪、往下滴、裂縫…），兩端拉長、拱形、扇形、圍成一圈；主標題、副標、小字可以各用不同的材質，加上 390 個像素圖示、自己的圖或一塊板子，也能一格一格改字形。20 個範本，存成透明 PNG（長邊到 8192）、每一段一張的分層 PNG、SVG、會動的 GIF／WebP／APNG／MP4，或 3D 模型 GLB |
 | [斜切標題 Logo](https://tool-jx3.github.io/toolkit/tools/slash-logo/) | 把標題的字換成向量外框，傾斜、拉寬、修角，再斜斜切開、一部分塗上漸層色，做成動畫片名那種 Logo：14 種樣子、10 種切法、14 組漸層，也能單獨改一個字的大小、切法、顏色，或把筆畫拉長；繁中、日文、韓文、英文都能打，附副標與圖示。存透明 PNG、不用裝字型的 SVG，或登場動畫（GIF、WebP、APNG）。 |
 | [劇本判定 cut-in](https://tool-jx3.github.io/toolkit/tools/verdict-cutin/) | 替自己的劇本做一整套判定 cut-in：前段一角亮起、逐字報出劇本名，後段變成整個主題形狀（行星、月亮、日蝕、太陽、眼睛、時鐘、齒輪、唱片、花窗、花、水、寶石、漩渦、魔法陣、雪花、封蠟、蛛網、骰子，或自己的圖），亮出成功、困難成功、極限成功、大成功、失敗、大失敗；18 個範本、10 種會流動的表面花紋、10 種特效（星光、衝擊波、裂開、畫面壞掉…），判定的種類可以自己加到 12 種，文字、字型、顏色都能換。全部排在一起看，一次匯出整套透明的 WebP／APNG／GIF（自動壓到 CCFOLIA 切入的 1 MB 以下），或只追加切入的 CCFOLIA 房間 ZIP |
 | [動畫風特效](https://tool-jx3.github.io/toolkit/tools/anime-fx/) | 平塗、沒有漸層的動畫風特效，背景透明，十類 86 種：角色頭上的情緒符號（怒筋、冷汗、燈泡、呼呼大睡等 18 種）、閃亮、衝擊（打中、漫畫爆炸框、集中線等）、狀態（能力升降、恢復、防護罩、中毒、落雷等 11 種）、適合恐怖劇本的怪異（眼睛、觸手、裂縫、手印等 8 種）、中間會蓋滿畫面的轉場、普普色塊、軟煙、液體，還有 12 種動作配愛心、星星、骰子等 43 種圖案或自己打的字（可以選字型）。最多五個顏色、描邊、貼紙白邊、平塗影子、光暈、抽格，會循環的也可以只播一次；93 個跑團情境點一下就套上，拖曳對準立繪，匯出 WebP、APNG、GIF 或影片剪輯用的連番 PNG |
@@ -457,9 +461,13 @@
 | [史萊姆捏捏樂](https://tool-jx3.github.io/toolkit/tools/slime-squish/) | 史萊姆捏捏樂：一隻會晃、會彈的軟軟的史萊姆，用滑鼠、手指或鍵盤戳、拉、捏、拍、壓扁，力氣、範圍、軟硬、會晃多久都能調。23 種造型（圓頂、水滴、方塊、布丁、貓耳、熊、幽靈、章魚…）、13 種質感（果凍、麻糬、液態金屬、珍珠、岩漿…）、19 種眼睛、14 種嘴巴，肚子裡可以放劍、骨頭、金幣或自己的圖，頭上可以戴王冠、帽子；16 個範本與隨機配一隻。15 種動作與錄下自己怎麼玩，存成背景透明的動態 WebP、APNG、GIF、MP4，一次存一整組（待機、攻擊、被打、倒下加六張表情差分），或做成玩家可以自己戳、戳滿幾下給線索的網頁，也有放進 OBS 的版本 |
 | [手部動作參考](https://tool-jx3.github.io/toolkit/tools/hand-motion/) | 手部動作參考：畫手用的立體參考，也能當畫圖 AI 的參考圖。133 個動作：69 個自己擺的跑團手勢（單手與雙手握劍、匕首、斧頭、弓、手槍、法杖、施法、結印、抽牌、擲骰、彈硬幣、開卷軸、比心、數字、牽手、握手…）與 64 個會動的手部動作（招手、敲桌、按、滑、抓握、攀爬、兩手接力…）。停在任何一格、轉到任何角度，手背、掌心、指尖正面等七個角度一按就到；拖指尖就能自己彎手指，整段動作都跟著改。人手與機械手、左右手、膚色、指甲、胖瘦，手上的東西約 80 種可以換。四種圖：立體、線稿（含指甲與皺褶）、深度圖、OpenPose 骨架；存成透明的圖、分解動作排成一張、動圖與影片、轉一圈、GLB、給 AI 的提示詞 |
 | [健身與運動動作](https://tool-jx3.github.io/toolkit/tools/gym-motion/) | 健身與運動動作：畫運動、打鬥、健身場景時的立體參考，也能當畫圖 AI 的參考圖。680 個會動的動作分 17 類（深蹲、弓步、硬舉、臥推、伏地挺身、推舉、肩膀、手臂、划船、引體向上、核心、爆發、懸吊、伸展、有氧與游泳…），用中文、英文、肌肉或器材都找得到；男性與女性各一套，槓鈴、啞鈴、滑輪、機器跟著動。用到的肌肉照用力的程度變紅，可以只看一塊，也能點身體找練那裡的動作；每個動作有兩三種常見的錯誤，正確與錯誤一鍵互換，畫面會轉到看得清楚的角度。四種圖：立體、線稿、深度圖、OpenPose 骨架；存成透明的圖、分解動作排成一張、動圖與影片（正確與錯誤並排、轉一圈）、會動的 GLB、BVH、給 AI 的提示詞，也能把姿勢送到人物姿勢參考、角色提示詞、布料皺褶參考與立體捏角色 |
+| [頭髮模型轉髮絲](https://tool-jx3.github.io/toolkit/tools/hair-strands/) | 頭髮模型轉髮絲：把雕刻的、AI 做的、一片一片的 3D 頭髮或鬍子模型，在瀏覽器裡變成幾萬根髮絲。放 GLB、VRM、FBX、OBJ 進來，整個角色也行，會自動找出頭髮；沒有模型就用內建的 14 種（大波浪、公主切、雙馬尾、麻花辮、狼尾、落腮鬍…）。一根分成幾根、毛躁、波浪、捲、聚成一束、亂翹、長短都能調，七種現成的造型、14 種髮色或模型原本的顏色，寫實與動漫兩種畫法；頭髮會被風吹、跟著轉頭、甩頭、點頭、跳。可以左右對照原本的模型、看髮流。存成透明的圖（可以只留頭髮，疊在角色圖上）、好幾個角度排成一張、動態 WebP、GIF、MP4，或給 Blender、Unreal、Maya 的髮絲檔（Alembic），或給遊戲用的髮片與實心髮束（GLB）。檔案都留在瀏覽器裡 |
 | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | 布料皺褶參考：把衣服穿到立體人偶身上，用真的布料模擬算出皺褶，給畫衣服時參考，也能當畫圖 AI 的參考圖。30 件衣服（襯衫、帽 T、百褶裙、長禮服、大衣、斗篷、和服、袴…）、16 組整套、9 種布料，鬆緊、長短、顏色都能改；沿用人物姿勢參考的 245 個姿勢，椅子、王座也坐得下去。可以直接用手拉布、釘住，加風，轉圈、走路、跑、跳，停在喜歡的那一刻。另有七種基本褶子（管狀、垂墜、之字、螺旋、半鎖、落、靜止）與桌巾、窗簾、旗子等 8 種練習。六種看法：立體、明暗分階、線稿、法線圖、深度圖、拉扯圖；存成多角度的圖、動圖與影片、GLB、給 AI 的提示詞 |
+| [服裝紙型產生器](https://tool-jx3.github.io/toolkit/tools/sewing-pattern/) | 服裝紙型產生器：選每個部位的樣子，做出可以剪布的實際大小紙型。女性、男性、兒童、娃娃、布偶五種身體共 27 個尺寸，也能填自己量的 16 個數字；上衣、洋裝、裙子、褲子、披風，8 種領子、3 種領口、5 種穿脫方式、6 種袖子、4 種袖口、5 種裙子、4 種褲管，長短與抽皺的量用滑桿調，會寫「140 公分縮成 70 公分」。旁邊用布料模擬把紙型縫起來穿在人台上，點衣服的部位就能改，改到的紙型變成淡藍色；16 個範本、9 種布料、5 種花色。紙型帶縫份、合印、摺雙、布紋線，附這件衣服自己的縫製順序圖、布要買多長、材料清單與每對縫線的長度檢查。存成分頁 PDF（A4、A3、Letter，有拼法與 5 公分校正方塊）、一整張的 PDF、公釐單位的 SVG、總圖與正面背面的 PNG。紙型是算出來的，沒有實際縫過，要先試做 |
 | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | 立體捏角色：在瀏覽器裡做一個動漫風的立體角色，手機也能用。25 個現成角色、10 種體型，隨機一鍵換長相、髮型、衣服或配色；眼型、瞳孔、睫毛、眉毛、異色瞳，25 種表情還能細調；瀏海、鬢髮、後髮、綁髮分開挑，也可以直接在畫面上一縷一縷梳、撫平、捏成束、弄蓬、剪、染、加、拔，還有九種鬍子；上衣、下身、外套、襪子、鞋子、手套、領口、腰間八個部位，16 種花紋，另有帽子、眼鏡、獸耳、角、光環、翅膀、尾巴等配件；沿用人物姿勢參考的姿勢，也能拖圓點自己擺，手上可以拿武器和道具。存透明 PNG、位置都一樣的整組表情差分（ZIP）、呼吸眨眼或轉圈的動圖（WebP、GIF、APNG、MP4）、GLB，以及有骨架、手指、表情、會搖的頭髮與裙子的 VRM 1.0 |
+| [3D 角色檢視器](https://tool-jx3.github.io/toolkit/tools/figure-viewer/) | 3D 角色檢視器：不用開 DAZ Studio，在瀏覽器直接打開自己買的 DAZ 角色（商品的 ZIP 或整個素材庫資料夾），檔案只在自己的裝置上讀。點衣服、頭髮就會穿上，貼著體型走；體型與表情的滑桿、材質、DAZ 的姿勢檔都能用。也收 VRM、GLB、FBX，讀不到的時候會說缺哪個檔案。附走路、跳舞等七個動作與兩百多個姿勢，也能放自己的 BVH、FBX、GLB、VRMA。頭髮、裙襬會晃、會被風吹；打開重力之後身體有重量，肌力越小越往下垂，拉到 0 會癱倒在地上，可以推、可以按住拉。六種燈光、八個角度，存透明 PNG、WebP、APNG、GIF、WebM、MP4；DAZ 的角色連衣服可以存成一個 GLB |
 | [設定圖與 3D 模型](https://tool-jx3.github.io/toolkit/tools/sheet-model/) | 設定圖與 3D 模型：放一張角色設定圖（三視圖、四視圖、八面圖），自動去背、切成一個一個角度，量好中心軸、頭頂和鞋底，再檢查正面和背面、左側和右側有沒有互相矛盾，圈出差在哪裡。照每個角度的剪影在瀏覽器裡捏出有顏色的立體草模，可以轉、可以存成 GLB。自己做好的模型（GLB、VRM、FBX、OBJ、STL、PLY）放進來會自動對齊，用外框線、疊在一起、左右各半、差異圖比對每個角度，算出重疊幾 %；還能看灰模、檢查破洞、藏起某幾件、擺姿勢找穿模。存全部角度對照圖、繞一圈的圖、設定圖→灰模→上色→對照→轉一圈的展示動畫、輪廓表，也能打包給 dollkit |
+| [動物玩偶拍貼機](https://tool-jx3.github.io/toolkit/tools/animal-booth/) | 動物玩偶拍貼機：44 種毛茸茸的立體動物，捏臉（14 種眼睛、異色瞳、22 種臉上的記號）、換毛色與花紋、耳朵尾巴自由混搭；68 套成套造型，兩百多件上衣、外套、帽子、眼鏡、鞋子、背飾與手上的道具，每一件都能改三個顏色和 16 種布料花樣，手舉牌可以寫字。一到四隻一起拍，46 種姿勢、14 種舞蹈、28 種表情、32 種背景與自己的圖、6 種燈光，拖曳就能換角度；按「開拍」會拉開布幕倒數 3、2、1，拍完把相片印出來。10 種版面（直條四格、兩排、一大三小、拍立得、手機桌布…）、16 組配色、9 種濾鏡、13 種塗鴉筆、46 種貼紙與文字貼紙。存 PNG、JPEG、4×6 沖洗用、每一格分開（ZIP）、去背、會跳舞的動圖（WebP、GIF、APNG）與 MP4 |
 | [遊戲書與抉擇事件](https://tool-jx3.github.io/toolkit/tools/gamebook/) | 遊戲書：一段一段寫有分支的故事，選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路與走不到的段落，匯出傳給別人就能玩的 HTML、段落號碼打散的 A5 書（PDF），或 ink 的寫法。抉擇事件：一個場面有圖、文字和最多 5 個選項，可以先丟硬幣、擲骰或看百分比，選派誰去做，匯出玩家看的圖、主持人的總表與玩家自己選的 HTML；寫長了可以接著變成一整本遊戲書 |
 | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | 同一個編號永遠是同一顆的像素星球：地球型、乾燥、冰、熔岩、海洋群島、沒有大氣、氣態巨星、有環的、恆星、小行星、星系、黑洞共 12 種，大小、顏色、雲量、光的方向、傾斜都能調，一直自轉也沒有接縫。匯出動圖、一格一格的圖、PNG 與隨機寫好的行星資料卡 |
 | [歌聲和聲產生器](https://tool-jx3.github.io/toolkit/tools/vocal-harmony/) | 放一段清唱（音檔、影片，或直接用麥克風錄），自動找出旋律、調與和弦，用同一個人的聲音配上一部高的、一部低的和聲；哪一段加和聲、加多厚、每個音唱什麼都能改，有音色、殘響與回聲的效果，可以加伴奏；存成 MP3、WAV（也可以只存其中一部），或有畫面的 MP4，八種樣子、22 種配色 |
@@ -730,6 +738,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `witch-file` | [魔女檔案](https://tool-jx3.github.io/toolkit/tools/witch-file/) | （本站原創） |
 | `anime-title` | [動畫標題卡](https://tool-jx3.github.io/toolkit/tools/anime-title/) | （本站原創） |
 | `x-banner` | [X 橫幅預覽與裁切](https://tool-jx3.github.io/toolkit/tools/x-banner/) | [kentax／KTX X Header Preview](https://x.com/kentax/status/2135738550599717293)（只參考做法；尺寸照 [X 設計師公布的版型](https://x.com/alexabraham/status/2133274289201610958)另外量） |
+| `block-title` | [方塊立體標題](https://tool-jx3.github.io/toolkit/tools/block-title/) | [Ewan Howell／Minecraft Title Generator](https://mctitlegenerator.com/)（只參考功能） |
 | `slash-logo` | [斜切標題 Logo](https://tool-jx3.github.io/toolkit/tools/slash-logo/) | [rnarr_／超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)（只參考做法；字形、配色與程式都是自己做的） |
 | `verdict-cutin` | [劇本判定 cut-in](https://tool-jx3.github.io/toolkit/tools/verdict-cutin/) | [W_Without_W／劇本專用的判定 cut-in](https://x.com/W_Without_W/status/2135757419913547794)（只參考「先報劇本名、再亮結果」的演出形式） |
 | `anime-fx` | [動畫風特效](https://tool-jx3.github.io/toolkit/tools/anime-fx/) | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集](https://nopia31.booth.pm/items/8912675)、[techmeparty／動く表情エフェクト](https://booth.pm/ja/items/9478760)、[AG Studio／動く感情・漫符](https://booth.pm/ja/items/9039967)、[IrisuWave／PaperPop](https://booth.pm/ja/items/8955696)（只參考動作與畫風） |
@@ -797,9 +806,13 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `slime-squish` | [史萊姆捏捏樂](https://tool-jx3.github.io/toolkit/tools/slime-squish/) | （本站原創） |
 | `hand-motion` | [手部動作參考](https://tool-jx3.github.io/toolkit/tools/hand-motion/) | [kevintngo/handcraft](https://github.com/kevintngo/handcraft) |
 | `gym-motion` | [健身與運動動作](https://tool-jx3.github.io/toolkit/tools/gym-motion/) | [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d) |
+| `hair-strands` | [頭髮模型轉髮絲](https://tool-jx3.github.io/toolkit/tools/hair-strands/) | [baitouwuya/any-hair](https://github.com/baitouwuya/any-hair) |
 | `cloth-folds` | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit) |
+| `sewing-pattern` | [服裝紙型產生器](https://tool-jx3.github.io/toolkit/tools/sewing-pattern/) | [sion（@tamamoclub）的型紙作成工具](https://x.com/tamamoclub/status/2136020184922267975) |
 | `avatar-studio` | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | [azakhary/humanoit](https://github.com/azakhary/humanoit)、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) |
+| `figure-viewer` | [3D 角色檢視器](https://tool-jx3.github.io/toolkit/tools/figure-viewer/) | [かぶきんがー／AI製DAZモデルビューア](https://x.com/kabukinger/status/2135885810968981926) |
 | `sheet-model` | [設定圖與 3D 模型](https://tool-jx3.github.io/toolkit/tools/sheet-model/) | [king78122/dollkit](https://github.com/king78122/dollkit) |
+| `animal-booth` | [動物玩偶拍貼機](https://tool-jx3.github.io/toolkit/tools/animal-booth/) | [Plush Booth](https://yuuuulll35.github.io/plush-booth/) |
 | `gamebook` | [遊戲書與抉擇事件](https://tool-jx3.github.io/toolkit/tools/gamebook/) | （本站原創） |
 | `pixel-planet` | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets) |
 | `vocal-harmony` | [歌聲和聲產生器](https://tool-jx3.github.io/toolkit/tools/vocal-harmony/) | [852wa/UTAMITAI](https://github.com/852wa/UTAMITAI) |

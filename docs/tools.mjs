@@ -1089,6 +1089,13 @@ export const TOOL_DOCS = {
     attribution:
       '[rnarr_／超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)（非官方的粉絲工具，未標示授權；只參考「斜切上色的片名 Logo、點字改字」的做法，字形、配色與程式都沒有沿用）',
   },
+  'block-title': {
+    readme:
+      '把劇本名、團名變成一格一格方塊堆成的立體標題：繁中、日文、英文都能打，像素材質、粗描邊、從下面往上看的鏡頭。35 種材質（石磚、黃金、熔岩、冰、符文、血肉、電路板…，也能用自己的圖）、17 種光澤與裝飾（反光、積雪、往下滴、裂縫…），兩端拉長、拱形、扇形、圍成一圈；主標題、副標、小字可以各用不同的材質，加上 390 個像素圖示、自己的圖或一塊板子，也能一格一格改字形。20 個範本，存成透明 PNG（長邊到 8192）、每一段一張的分層 PNG、SVG、會動的 GIF／WebP／APNG／MP4，或 3D 模型 GLB',
+    sources: '[Ewan Howell／Minecraft Title Generator](https://mctitlegenerator.com/)（只參考功能）',
+    attribution:
+      '[Ewan Howell／Minecraft Title Generator](https://mctitlegenerator.com/)（原作保留所有權利；只看過介紹的文章與說明，參考有哪些功能，沒有看它的程式；字形、材質、範本、程式都是本站自己做的）',
+  },
   'anime-title': {
     readme:
       '把跑團做成電視動畫：作品標題、每一話的副標、中場卡、下回預告、待續五張，填一次標題、話數與預告就全部做好；魔法少女、暗黑、復古三種風格，換顏色與象徵、放自己的圖，可以整組打包',
@@ -1800,6 +1807,13 @@ export const TOOL_DOCS = {
     attribution:
       '[Hero Forge](https://www.heroforge.com/)（只參考「選零件組成可以列印的立體棋子」這個想法，沒有讀它的程式，也沒有使用它的模型、圖與文字；模型、姿勢、配色、範例都是本站自己做的）',
   },
+  'sewing-pattern': {
+    readme:
+      '服裝紙型產生器：選每個部位的樣子，做出可以剪布的實際大小紙型。女性、男性、兒童、娃娃、布偶五種身體共 27 個尺寸，也能填自己量的 16 個數字；上衣、洋裝、裙子、褲子、披風，8 種領子、3 種領口、5 種穿脫方式、6 種袖子、4 種袖口、5 種裙子、4 種褲管，長短與抽皺的量用滑桿調，會寫「140 公分縮成 70 公分」。旁邊用布料模擬把紙型縫起來穿在人台上，點衣服的部位就能改，改到的紙型變成淡藍色；16 個範本、9 種布料、5 種花色。紙型帶縫份、合印、摺雙、布紋線，附這件衣服自己的縫製順序圖、布要買多長、材料清單與每對縫線的長度檢查。存成分頁 PDF（A4、A3、Letter，有拼法與 5 公分校正方塊）、一整張的 PDF、公釐單位的 SVG、總圖與正面背面的 PNG。紙型是算出來的，沒有實際縫過，要先試做',
+    sources: '[sion（@tamamoclub）的型紙作成工具](https://x.com/tamamoclub/status/2136020184922267975)',
+    attribution:
+      '[sion（@tamamoclub）的型紙作成工具](https://x.com/tamamoclub/status/2136020184922267975)（開發中、還沒公開的工具；只看過貼文的說明與截圖，參考「選部位、看立體、出紙型」的功能，沒有使用它的紙型、圖片與文字，版型、算式、圖都是本站自己做的）',
+  },
   'slime-squish': {
     readme:
       '史萊姆捏捏樂：一隻會晃、會彈的軟軟的史萊姆，用滑鼠、手指或鍵盤戳、拉、捏、拍、壓扁，力氣、範圍、軟硬、會晃多久都能調。23 種造型（圓頂、水滴、方塊、布丁、貓耳、熊、幽靈、章魚…）、13 種質感（果凍、麻糬、液態金屬、珍珠、岩漿…）、19 種眼睛、14 種嘴巴，肚子裡可以放劍、骨頭、金幣或自己的圖，頭上可以戴王冠、帽子；16 個範本與隨機配一隻。15 種動作與錄下自己怎麼玩，存成背景透明的動態 WebP、APNG、GIF、MP4，一次存一整組（待機、攻擊、被打、倒下加六張表情差分），或做成玩家可以自己戳、戳滿幾下給線索的網頁，也有放進 OBS 的版本',
@@ -1821,6 +1835,14 @@ export const TOOL_DOCS = {
     attribution:
       '[cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，680 個動作、常見的錯誤、男女身體與肌肉的範圍轉換自它的資料，壓成約十七分之一；中文名稱是本站翻譯，播放、畫法、篩選、匯出是本站自己寫的；沒有使用它的名稱與標誌）、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT，機器與長椅的模型，隨 TalktoFit 3D Exercises 一起取得）',
   },
+  'hair-strands': {
+    inspirationName: 'AnyHair',
+    readme:
+      '頭髮模型轉髮絲：把雕刻的、AI 做的、一片一片的 3D 頭髮或鬍子模型，在瀏覽器裡變成幾萬根髮絲。放 GLB、VRM、FBX、OBJ 進來，整個角色也行，會自動找出頭髮；沒有模型就用內建的 14 種（大波浪、公主切、雙馬尾、麻花辮、狼尾、落腮鬍…）。一根分成幾根、毛躁、波浪、捲、聚成一束、亂翹、長短都能調，七種現成的造型、14 種髮色或模型原本的顏色，寫實與動漫兩種畫法；頭髮會被風吹、跟著轉頭、甩頭、點頭、跳。可以左右對照原本的模型、看髮流。存成透明的圖（可以只留頭髮，疊在角色圖上）、好幾個角度排成一張、動態 WebP、GIF、MP4，或給 Blender、Unreal、Maya 的髮絲檔（Alembic），或給遊戲用的髮片與實心髮束（GLB）。檔案都留在瀏覽器裡',
+    sources: '[baitouwuya/any-hair](https://github.com/baitouwuya/any-hair)',
+    attribution:
+      '[baitouwuya/any-hair](https://github.com/baitouwuya/any-hair)（Apache-2.0，找髮流、長髮絲、分束與髮絲檔屬性的做法參考它改寫，程式用 TypeScript 重新寫；原作附的 27 個 GLB 範例是 AI 產生的、沒有寫來源，沒有使用。造型、髮色、畫法、晃動、髮片、動圖與內建的頭髮都是本站自己做的）',
+  },
   'cloth-folds': {
     readme:
       '布料皺褶參考：把衣服穿到立體人偶身上，用真的布料模擬算出皺褶，給畫衣服時參考，也能當畫圖 AI 的參考圖。30 件衣服（襯衫、帽 T、百褶裙、長禮服、大衣、斗篷、和服、袴…）、16 組整套、9 種布料，鬆緊、長短、顏色都能改；沿用人物姿勢參考的 245 個姿勢，椅子、王座也坐得下去。可以直接用手拉布、釘住，加風，轉圈、走路、跑、跳，停在喜歡的那一刻。另有七種基本褶子（管狀、垂墜、之字、螺旋、半鎖、落、靜止）與桌巾、窗簾、旗子等 8 種練習。六種看法：立體、明暗分階、線稿、法線圖、深度圖、拉扯圖；存成多角度的圖、動圖與影片、GLB、給 AI 的提示詞',
@@ -1834,6 +1856,13 @@ export const TOOL_DOCS = {
     sources: '[コトカタ](https://kotokata.makery.co.jp/modeling)',
     attribution:
       '[コトカタ](https://kotokata.makery.co.jp/modeling)（未授權；只參考「用會動的 3D 示範講解建模用語、附上給 AI 的指令與練習」這個想法和常見用語的範圍，沒有使用它的文字、指令、示範與程式，全部是本站自己寫、自己做的）',
+    },
+  'figure-viewer': {
+    readme:
+      '3D 角色檢視器：不用開 DAZ Studio，在瀏覽器直接打開自己買的 DAZ 角色（商品的 ZIP 或整個素材庫資料夾），檔案只在自己的裝置上讀。點衣服、頭髮就會穿上，貼著體型走；體型與表情的滑桿、材質、DAZ 的姿勢檔都能用。也收 VRM、GLB、FBX，讀不到的時候會說缺哪個檔案。附走路、跳舞等七個動作與兩百多個姿勢，也能放自己的 BVH、FBX、GLB、VRMA。頭髮、裙襬會晃、會被風吹；打開重力之後身體有重量，肌力越小越往下垂，拉到 0 會癱倒在地上，可以推、可以按住拉。六種燈光、八個角度，存透明 PNG、WebP、APNG、GIF、WebM、MP4；DAZ 的角色連衣服可以存成一個 GLB',
+    sources: '[かぶきんがー／AI製DAZモデルビューア](https://x.com/kabukinger/status/2135885810968981926)',
+    attribution:
+      '[かぶきんがー／AI製DAZモデルビューア](https://x.com/kabukinger/status/2135885810968981926)（未授權；只參考貼文與解說文章寫的功能，沒有使用它的程式與素材）；DAZ 檔案格式的讀法參考 [import-daz](https://github.com/HighCWu/import-daz)（Thomas Larsson，BSD-2-Clause）、[MidnightArrowStudios/dufman-legacy](https://github.com/MidnightArrowStudios/dufman-legacy)（MIT）、[LucasDash/dson-valve](https://github.com/LucasDash/dson-valve)（MIT）與 DAZ 公開的 DSON 格式說明改寫；沒有附任何 DAZ 的素材，附的角色是站內「立體捏角色」做的',
   },
   'avatar-studio': {
     readme:
@@ -1849,6 +1878,13 @@ export const TOOL_DOCS = {
     sources: '[king78122/dollkit](https://github.com/king78122/dollkit)',
     attribution:
       '[king78122/dollkit](https://github.com/king78122/dollkit)（MIT；切開設定圖、互相矛盾的檢查、剪影重疊的算法、破洞與穿模的檢查、展示動畫的順序參考它改寫。原作是 Claude Code 技能加 Blender 腳本，由 AI 在自己電腦上建模；本站沒有 AI，草模是自己寫的算法從剪影捏出來的，範例的設定圖與模型也是本站自己做的）',
+  },
+  'animal-booth': {
+    readme:
+      '動物玩偶拍貼機：44 種毛茸茸的立體動物，捏臉（14 種眼睛、異色瞳、22 種臉上的記號）、換毛色與花紋、耳朵尾巴自由混搭；68 套成套造型，兩百多件上衣、外套、帽子、眼鏡、鞋子、背飾與手上的道具，每一件都能改三個顏色和 16 種布料花樣，手舉牌可以寫字。一到四隻一起拍，46 種姿勢、14 種舞蹈、28 種表情、32 種背景與自己的圖、6 種燈光，拖曳就能換角度；按「開拍」會拉開布幕倒數 3、2、1，拍完把相片印出來。10 種版面（直條四格、兩排、一大三小、拍立得、手機桌布…）、16 組配色、9 種濾鏡、13 種塗鴉筆、46 種貼紙與文字貼紙。存 PNG、JPEG、4×6 沖洗用、每一格分開（ZIP）、去背、會跳舞的動圖（WebP、GIF、APNG）與 MP4',
+    sources: '[Plush Booth](https://yuuuulll35.github.io/plush-booth/)',
+    attribution:
+      '[Plush Booth](https://yuuuulll35.github.io/plush-booth/)（@gimgane051407 作，未授權；只參考「捏動物玩偶、換衣服、拍四格拍貼、拍完塗鴉」的玩法，沒有使用它的模型、圖片、文字與程式，玩偶、衣服、背景、貼紙都是本站用算式做的、畫的）',
   },
   'log-theater': {
     readme:

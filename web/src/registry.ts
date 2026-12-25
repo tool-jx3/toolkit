@@ -1713,6 +1713,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'block-title',
+    name: '方塊立體標題',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'Minecraft Title Generator',
+      url: 'https://mctitlegenerator.com/',
+    },
+  },
+  {
     id: 'slash-logo',
     name: '斜切標題 Logo',
     group: 'G7',
@@ -2297,11 +2307,28 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'hair-strands',
+    name: '頭髮模型轉髮絲',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'AnyHair', url: 'https://github.com/baitouwuya/any-hair' },
+  },
+  {
     id: 'cloth-folds',
     name: '布料皺褶參考',
     group: 'G3',
     status: 'live',
     inspiration: { name: 'ThreadFit', url: 'https://github.com/ycwdjb599-hub/ThreadFit' },
+  },
+  {
+    id: 'sewing-pattern',
+    name: '服裝紙型產生器',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'sion（@tamamoclub）的型紙作成工具',
+      url: 'https://x.com/tamamoclub/status/2136020184922267975',
+    },
   },
   {
     id: 'avatar-studio',
@@ -2311,11 +2338,28 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: { name: 'Humanoit', url: 'https://github.com/azakhary/humanoit' },
   },
   {
+    id: 'figure-viewer',
+    name: '3D 角色檢視器',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: 'かぶきんがー／AI製DAZモデルビューア',
+      url: 'https://x.com/kabukinger/status/2135885810968981926',
+    },
+  },
+  {
     id: 'sheet-model',
     name: '設定圖與 3D 模型',
     group: 'G3',
     status: 'live',
     inspiration: github('king78122/dollkit'),
+  },
+  {
+    id: 'animal-booth',
+    name: '動物玩偶拍貼機',
+    group: 'G3',
+    status: 'live',
+    inspiration: { name: 'Plush Booth', url: 'https://yuuuulll35.github.io/plush-booth/' },
   },
 
   /* 第三次搜尋的一批（2026-12-24） */

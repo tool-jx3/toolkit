@@ -108,6 +108,7 @@
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
 [lokilily](https://github.com/lokilily) 與
 [Ning Everhart](https://github.com/Ning-Everhart) 與
+[Minecraft Title Generator](https://mctitlegenerator.com/) 與
 [rnarr_](https://cpk-logo-maker.rnarron.workers.dev/) 與
 [PaRa](https://hidfx.booth.pm/items/9319943) 與
 [barvian](https://github.com/barvian) 與
@@ -152,9 +153,11 @@
 [Hero Forge](https://www.heroforge.com/) 與
 [kevintngo](https://github.com/kevintngo) 與
 [cihataykas](https://github.com/cihataykas) 與
+[baitouwuya](https://github.com/baitouwuya) 與
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [azakhary](https://github.com/azakhary) 與
 [king78122](https://github.com/king78122) 與
+[yuuuulll35](https://github.com/yuuuulll35) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
 [創作一問一答メーカー](https://o-ta.work/creative-qa/) 與
@@ -405,6 +408,7 @@
 | `witch-file` | 魔女檔案 | （本站原創） | —（新收錄，沒有舊版） |
 | `anime-title` | 動畫標題卡 | （本站原創） | —（新收錄，沒有舊版） |
 | `x-banner` | X 橫幅預覽與裁切 | [kentax／KTX X Header Preview](https://x.com/kentax/status/2135738550599717293)（未標示授權；沒有下載或讀它的程式，只從貼文的截圖參考「3:1 與 5:2 的參考線、手機與電腦的預覽、匯出」的做法，尺寸照 [X 的設計師公布的版型](https://x.com/alexabraham/status/2133274289201610958)自己量，程式、範例圖與介面都是自己做的） | —（新收錄，沒有舊版） |
+| `block-title` | 方塊立體標題 | [Ewan Howell／Minecraft Title Generator](https://mctitlegenerator.com/)（原作保留所有權利；只看過介紹的文章與說明，參考有哪些功能，沒有看它的程式；字形、材質、範本、程式都是本站自己做的） | —（新收錄，沒有舊版） |
 | `slash-logo` | 斜切標題 Logo | [rnarr_／超ロゴメーカー！](https://cpk-logo-maker.rnarron.workers.dev/)（非官方的粉絲工具，未標示授權；只參考「斜切上色的片名 Logo、點字改字」的做法，字形、配色與程式都沒有沿用） | —（新收錄，沒有舊版） |
 | `verdict-cutin` | 劇本判定 cut-in | [W_Without_W／劇本專用的判定 cut-in](https://x.com/W_Without_W/status/2135757419913547794)（為特定劇本做的免費配布素材，沒有開放授權；沒有下載也沒有收錄它的檔案，只參考「先報劇本名、再亮結果」的演出形式） | —（新收錄，沒有舊版） |
 | `anime-fx` | 動畫風特效 | [PaRa／アニメ風ハートエフェクト素材](https://hidfx.booth.pm/items/9319943)、[NopiA／アニメ風手書きエフェクト素材集[ポップ]](https://nopia31.booth.pm/items/8912675)、[同作者［キラキラ］](https://nopia31.booth.pm/items/9211636)、[techmeparty／動く表情エフェクト](https://booth.pm/ja/items/9478760)、[AG Studio／動く感情・漫符](https://booth.pm/ja/items/9039967)、[IrisuWave／PaperPop](https://booth.pm/ja/items/8955696)（素材不可重新散布；只參考有哪些題材、動作與畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
@@ -472,9 +476,13 @@
 | `slime-squish` | 史萊姆捏捏樂 | （本站原創） | —（新收錄，沒有舊版） |
 | `hand-motion` | 手部動作參考 | [kevintngo/handcraft](https://github.com/kevintngo/handcraft)（MIT，64 個手部動作與機械手的模型轉換自它的資料，中文名稱與說明重寫；播放、改彎、畫法、匯出是本站自己寫的。人手的模型、69 個跑團手勢、手上的東西都是本站自己做的） | —（新收錄，沒有舊版） |
 | `gym-motion` | 健身與運動動作 | [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，680 個動作、常見的錯誤、男女身體與肌肉的範圍轉換自它的資料，壓成約十七分之一；中文名稱是本站翻譯，播放、畫法、篩選、匯出是本站自己寫的；沒有使用它的名稱與標誌）、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT，機器與長椅的模型，隨 TalktoFit 3D Exercises 一起取得） | —（新收錄，沒有舊版） |
+| `hair-strands` | 頭髮模型轉髮絲 | [baitouwuya/any-hair](https://github.com/baitouwuya/any-hair)（Apache-2.0，找髮流、長髮絲、分束與髮絲檔屬性的做法參考它改寫，程式用 TypeScript 重新寫；原作附的 27 個 GLB 範例是 AI 產生的、沒有寫來源，沒有使用。造型、髮色、畫法、晃動、髮片、動圖與內建的頭髮都是本站自己做的） | —（新收錄，沒有舊版） |
 | `cloth-folds` | 布料皺褶參考 | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，布料模擬、裁片縫合、布碰身體的做法參考它改寫；原作附的 AC03 衣服、貼圖、人體、動作與碰撞資料不在 MIT 範圍內，全部沒有使用，衣服的版型、布料、姿勢、練習都是本站自己做的） | —（新收錄，沒有舊版） |
+| `sewing-pattern` | 服裝紙型產生器 | [sion（@tamamoclub）的型紙作成工具](https://x.com/tamamoclub/status/2136020184922267975)（開發中、還沒公開的工具；只看過貼文的說明與截圖，參考「選部位、看立體、出紙型」的功能，沒有使用它的紙型、圖片與文字，版型、算式、圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `avatar-studio` | 立體捏角色 | [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的） | —（新收錄，沒有舊版） |
+| `figure-viewer` | 3D 角色檢視器 | [かぶきんがー／AI製DAZモデルビューア](https://x.com/kabukinger/status/2135885810968981926)（未授權；只參考貼文與解說文章寫的功能，沒有使用它的程式與素材）；DAZ 檔案格式的讀法參考 [import-daz](https://github.com/HighCWu/import-daz)（Thomas Larsson，BSD-2-Clause）、[MidnightArrowStudios/dufman-legacy](https://github.com/MidnightArrowStudios/dufman-legacy)（MIT）、[LucasDash/dson-valve](https://github.com/LucasDash/dson-valve)（MIT）與 DAZ 公開的 DSON 格式說明改寫；沒有附任何 DAZ 的素材，附的角色是站內「立體捏角色」做的 | —（新收錄，沒有舊版） |
 | `sheet-model` | 設定圖與 3D 模型 | [king78122/dollkit](https://github.com/king78122/dollkit)（MIT；切開設定圖、互相矛盾的檢查、剪影重疊的算法、破洞與穿模的檢查、展示動畫的順序參考它改寫。原作是 Claude Code 技能加 Blender 腳本，由 AI 在自己電腦上建模；本站沒有 AI，草模是自己寫的算法從剪影捏出來的，範例的設定圖與模型也是本站自己做的） | —（新收錄，沒有舊版） |
+| `animal-booth` | 動物玩偶拍貼機 | [Plush Booth](https://yuuuulll35.github.io/plush-booth/)（@gimgane051407 作，未授權；只參考「捏動物玩偶、換衣服、拍四格拍貼、拍完塗鴉」的玩法，沒有使用它的模型、圖片、文字與程式，玩偶、衣服、背景、貼紙都是本站用算式做的、畫的） | —（新收錄，沒有舊版） |
 | `gamebook` | 遊戲書與抉擇事件 | （本站原創） | —（新收錄，沒有舊版） |
 | `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
 | `vocal-harmony` | 歌聲和聲產生器 | [852wa/UTAMITAI](https://github.com/852wa/UTAMITAI)（MIT） | —（新收錄，沒有舊版） |
@@ -724,6 +732,8 @@
 
 `x-banner`（X 橫幅預覽與裁切，2026-12-24，使用者貼了 [kentax 的貼文](https://x.com/kentax/status/2135738550599717293)）：原作「KTX X Header Preview」是可以下載的網頁工具，貼文沒有標示授權。沒有下載它，只從貼文的截圖參考「3:1 與 5:2 的參考線、手機與電腦的預覽、存透明參考線」的做法；安全範圍的數字沒有沿用，照 X 的設計師 Alex Abraham 2026-12-16 公布的 [5:2 版型](https://x.com/alexabraham/status/2133274289201610958)自己量（版型圖沒有收進 repo）。手機與電腦的畫面是自己畫的示意，沒有 X 的標誌與圖示；範例圖用本站的剪影風景（`core/vector/scenery`）。
 
+`block-title`（方塊立體標題，2026-12-25，使用者貼了[一則介紹的貼文](https://x.com/i/status/2136122669342830903)）：功能參考 Ewan Howell 的 [Minecraft Title Generator](https://mctitlegenerator.com/)——打字、選材質、疊光澤、彎曲、轉鏡頭、存圖。原作的 repo 寫「All rights reserved」，不能複製、修改、重新散布，字型與一部分材質重現的是 Mojang 的素材，所以只看了貼文的圖、介紹的文章、README 與授權條款，沒有看程式，也沒有收進任何檔案。英文與數字的字形（厚磚體）、35 種材質、17 種光澤、20 個範本與程式都是本站自己做的；中文是把字型（預設本站附帶的 Cubic 11，OFL）的外框切成格子。和 Mojang、Microsoft 沒有關係。
+
 `slash-logo`（斜切標題 Logo，2026-12-23，使用者貼了 [rnarr_ 的「超ロゴメーカー！」](https://cpk-logo-maker.rnarron.workers.dev/)）：原作是《超かぐや姫！》的非官方粉絲工具，沒有標示授權，字形是作者自己畫的。只從操作畫面與示範影片參考「斜切上色的片名 Logo、點字改字、存透明 PNG 與 SVG」的做法；字形資料、配色、程式與作品的官方 Logo 都沒有沿用。這裡的字是讀字型檔（預設思源黑體，OFL）的外框再加工，樣子與漸層是自己配的。
 
 `toile-maker`（復古花紋桌布，2026-12-23，使用者貼了 [Nythis 的「Vintage Folklore」](https://x.com/Nythis110929/status/2135714542521090134)）：只參考「單色的古典印花布上放一隻有顏色的龍和金色的星星」這個樣子。貼文沒有標示授權，圖沒有收進本站，也沒有照著描。花紋裡的 193 張版畫是另外從公有領域的收藏找的：克里夫蘭美術館、大都會藝術博物館、芝加哥藝術博物館的 Open Access（CC0 1.0）與 Project Gutenberg、Internet Archive 上著作權已經到期的書（Thomas Bewick《A History of British Birds》、John Ashton《Curious Creatures in Zoology》等），剪下來、去掉底、改成四階的灰；逐張的名稱與來源在 [`web/src/core/artlib/print/SOURCES.md`](web/src/core/artlib/print/SOURCES.md)。這些圖也放在全站共用的素材庫。藤蔓、布料的質感、星星、上色、排法都是本站自己寫的。
@@ -930,6 +940,8 @@
 
 `gym-motion`（健身與運動動作，2026-12-24，使用者貼了一則介紹它的貼文）參考 [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT © 2026 Mustafa Cihat Aykaş）改寫。**轉換自原作的資料**：680 個動作、常見的錯誤、用到的肌肉、男女的身體與貼圖、器材，用 `web/scripts/gym-motion/convert.mjs` 轉成本站自己的格式（`data/`）；其中的機器與長椅原本來自 [devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT © 2026 devteamdrew）。兩份授權全文在 `web/src/tools/gym-motion/UPSTREAM_LICENSE`。**本站自己做的**：播放與皮的計算、畫法、篩選與搜尋、匯出、縮圖、中文名稱。TalktoFit 的名稱與標誌不在授權範圍內，沒有使用。
 
+`hair-strands`（頭髮模型轉髮絲，2026-12-25，使用者貼了一則作者介紹它的貼文）參考 [baitouwuya/any-hair](https://github.com/baitouwuya/any-hair)（Apache-2.0，授權全文在 `web/src/tools/hair-strands/UPSTREAM_LICENSE`；原作沒有 `NOTICE`）改寫：在表面找髮絲的方向、從髮旋往外排好朝向、撒種子沿著方向長、往裡面塞出厚度、髮根接到頭皮、分成一束一束、Alembic 要寫哪些 Groom 屬性。**改了什麼**：用 TypeScript 重新寫，沒有用原作的 C++／WebAssembly、Python 與 Blender 外掛。**沒有使用的**：原作附的 27 個 GLB 範例（AI 產生、沒有寫來源）。**本站自己做的**：造型、髮色、寫實與動漫的畫法、晃動、髮片與實心髮束、讀 VRM／FBX／OBJ、動圖，內建的頭髮與鬍子用立體捏角色（`avatar-studio`）的髮型現做。
+
 `cloth-folds`（布料皺褶參考，2026-12-24，使用者貼了一則介紹它的貼文）參考 [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，授權全文在 `web/src/tools/cloth-folds/UPSTREAM_LICENSE`）改寫：位置式的布料計算（XPBD）、把裁片縫起來、布碰布與布碰身體、用手拉布的做法。原作的授權說明寫明 AC03 衣服、貼圖、人體、動作、碰撞資料與它們的算圖**不在 MIT 範圍內**，本站完全沒有使用：衣服的版型（`cut.ts`、`wardrobe.ts`）、布料的數值、練習、縮圖都是本站自己做的，人偶與姿勢是人物姿勢參考那一份（`web/src/core/doll`）。
 
 `avatar-studio`（立體捏角色，2026-12-24，使用者貼了它的 GitHub 連結）參考 [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，授權全文在 `web/src/tools/avatar-studio/UPSTREAM_LICENSE`）改寫：在瀏覽器裡捏身體與臉、梳剪頭髮、穿衣服、擺姿勢、存 VRM 的整套流程。原作的 `LICENSES.md` 寫明它附的角色、衣服、頭髮、貼圖另外照發行者的條款，本站完全沒有使用：身體、頭、五官、髮型、衣服、配件、花紋、瞳孔、縮圖都是本站用算式做的（`web/src/tools/avatar-studio/`），姿勢與手上的東西是人物姿勢參考那一份（`web/src/core/doll`）。頭髮的撫平、捏成束、蓬鬆、長短筆刷與鬍子，功能參考 [vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT）的說明，程式是自己寫的，沒有沿用它的程式碼。
@@ -992,6 +1004,10 @@ AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使
 `era-check`（年代考證查詢，2026-12-24，使用者只貼了介紹網站的貼文，解讀成想在站內有一樣的功能）：功能參考 [それもうあった？](https://existed.tools.niwatoliver.dev/)（おりばー／@oliver_diary）——選地方與年份看東西有沒有出現、可以改畫成什麼、貼文字檢查、照場面看、每日十題。網站沒有標示授權，所以它的考證資料、文字與圖都沒有使用；本站的資料是另外一條一條查的，出處的名稱寫在畫面上，網址在 `web/src/tools/era-check/data/sources.ts`。
 
 `lore-wiki`（角色與世界觀維基，2026-12-24，使用者只貼了介紹網站的貼文，解讀成想在站內有一樣的功能）：功能參考 [創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/)（@OCwiki_0627）——把自己的角色與世界觀寫成互相連結的維基，有資料表、年表、關係圖與樣式。網站沒有標示授權，只看介紹的貼文與說明頁寫的功能；圖、範本文字與程式都沒有收，畫面、十種樣式與範例「潮汐鎮設定集」是本站自己做的。關係圖也是重新寫的，沒有用 `relation-chart` 的程式與素材（那個工具繼承 CC BY-NC-SA 4.0）。
+
+`sewing-pattern`（服裝紙型產生器，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：功能參考 [sion（@tamamoclub）介紹自己開發中的紙型工具的貼文](https://x.com/tamamoclub/status/2136020184922267975)——選對象與衣服、一個部位一個部位改、立體與紙型一起看、寫出要抽皺多少。那個工具還沒公開、未標示授權，只看過貼文，沒有使用它的紙型、圖片與文字。版型是照一般的平面製版方法自己寫的算式，參考尺寸是一般的約略值，不是任何廠牌或標準的尺寸表；立體預覽用本站的布料模擬（`web/src/core/cloth`），縮圖用同一個工具拍的。
+
+`animal-booth`（動物玩偶拍貼機，2026-12-24，使用者貼了一則 X 貼文）的靈感來源是 [Plush Booth](https://yuuuulll35.github.io/plush-booth/)（@gimgane051407 作，沒有授權條款）：捏動物玩偶、換衣服、一到四隻一起拍韓式四格拍貼、倒數與閃光、拍完用筆塗鴉。只參考有哪些功能與玩法，沒有使用原作的 3D 模型、圖片、文字、配色與程式。動物、衣服、帽子、道具都是本站用算式（距離場）做成網格，姿勢、舞蹈、表情、背景、貼紙、範例與介面全部自己設計，字型是本站已有的粉圓體（SIL OFL）。
 
 ## 本 repo 的授權
 
