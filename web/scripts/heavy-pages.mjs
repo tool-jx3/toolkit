@@ -13,8 +13,13 @@ export const HEAVY = new Set([
   'slime-squish',
   'modeling-terms',
   'avatar-studio',
+  'figure-viewer',
   'glass-light',
   'birthstone-roll',
   'hand-motion',
+  'gym-motion',
+  'sheet-model',
+  'sewing-pattern',
+  'hair-strands',
   'animal-booth',
 ]);

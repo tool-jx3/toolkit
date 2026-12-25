@@ -5,8 +5,9 @@
 import { detectImageType, loadImage } from '@/core/image';
 import { pageImageSaves } from '@/core/storage';
 import { clamp } from '@/core/timeline';
+import { drawPicture } from '@/core/vector';
 import type { ToastOptions } from '@/ui';
-import { demoCharacters, demoIndexOf, demoSvg, isDemoImage } from './demo';
+import { demoCharacters, demoIndexOf, demoPicture, isDemoImage } from './demo';
 import {
   applyCanvasPreset,
   applyShowcasePreset,
@@ -99,7 +100,13 @@ const demoCache = new Map<number, Promise<ImageBitmap>>();
 export function demoBitmap(index: number): Promise<ImageBitmap> {
   let p = demoCache.get(index);
   if (!p) {
-    p = loadImage(new Blob([demoSvg(index)], { type: 'image/svg+xml' }));
+    p = demoPicture(index).then((pic) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = pic.width;
+      canvas.height = pic.height;
+      drawPicture(canvas.getContext('2d')!, pic);
+      return createImageBitmap(canvas);
+    });
     demoCache.set(index, p);
   }
   return p;

@@ -390,6 +390,23 @@ describe('畫出來的圖', () => {
   });
 });
 
+describe('道具與怪物卡：沒放圖片時的插圖', () => {
+  it('新的一疊會畫；以前的存檔沒有這個欄位，照原本的樣子', () => {
+    expect(item.initialDoc().plate).toBe(true);
+    const { plate: _, ...old } = item.initialDoc();
+    expect(item.normalize(old).plate).toBe(false);
+    expect(item.normalize({ ...old, plate: true }).plate).toBe(true);
+  });
+  it('六種卡都畫得出來，比不畫的時候多了東西', () => {
+    const d = item.initialDoc();
+    for (const card of d.cards) {
+      const count = (plate: boolean) =>
+        JSON.stringify(itemArt.cardShapes({ ...d, plate }, card, null)).length;
+      expect(count(true), card.name).toBeGreaterThan(count(false));
+    }
+  });
+});
+
 describe('菜單：店名的寫法', () => {
   const fake = {
     line: (t: string) => ({

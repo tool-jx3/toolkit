@@ -5,7 +5,6 @@ import {
   circle,
   createRandom,
   line,
-  linear,
   mix,
   type Pt,
   paperGrain,
@@ -17,6 +16,7 @@ import {
   text,
 } from '@/core/vector/kit';
 import { H, type LightDoc, type Mark, W } from './model';
+import { room } from './room';
 
 type Bitmaps = ReadonlyMap<string, ImageBitmap>;
 export const HAND = 'LXGW WenKai TC';
@@ -40,48 +40,6 @@ const crack = (seed: string, x: number, y: number, len: number, turn: number): S
   return path(polygon(pts, false), { stroke: '#2b2320', width: 2.4, opacity: 0.6, join: 'round' });
 };
 
-function room(seed: number): Shape[] {
-  const out: Shape[] = [rect(0, 0, W, H, { fill: '#8c8f78' })];
-  /* 直條壁紙 */
-  for (let x = 0; x < W; x += 64) {
-    out.push(rect(x, 0, 32, 560, { fill: '#83866f' }));
-    for (let y = 40; y < 540; y += 96)
-      out.push(
-        path(`M${x + 48} ${y}q10 12 0 26q-10 -14 0 -26zM${x + 48} ${y + 26}v14`, {
-          fill: '#6e7360',
-          stroke: '#6e7360',
-          width: 2,
-        }),
-      );
-  }
-  out.push(...stains(`room${seed}`, 9, '#4a3a22'));
-  /* 踢腳板與木地板 */
-  out.push(
-    rect(0, 545, W, 34, { fill: '#5b4531' }),
-    line(0, 548, W, 548, { stroke: '#7a6048', width: 3 }),
-    rect(0, 579, W, H - 579, { fill: '#6b5038' }),
-  );
-  const r = createRandom(`floor-${seed}`);
-  for (let y = 579, k = 0; y < H; y += 44, k++) {
-    out.push(line(0, y, W, y, { stroke: '#3f2d1e', width: 3 }));
-    for (let x = r.range(40, 260); x < W; x += r.range(220, 380))
-      out.push(line(x, y, x, y + 44, { stroke: '#3f2d1e', width: 3 }));
-    out.push(rect(0, y + 2, W, 40, { fill: k % 2 ? '#725740' : '#65492f', opacity: 0.35 }));
-  }
-  /* 畫框、鏡子、櫃子 */
-  out.push(
-    rect(558, 110, 190, 240, { fill: '#4d3520', radius: 6 }),
-    rect(574, 126, 158, 208, { fill: linear(574, 126, 732, 334, [0, '#7f8f95'], [1, '#4c585d']) }),
-    line(600, 300, 700, 160, { stroke: '#a7b7bd', width: 8, opacity: 0.5 }),
-    rect(110, 380, 250, 230, { fill: '#5a3f29', radius: 4 }),
-    rect(100, 366, 270, 22, { fill: '#6d4e34', radius: 3 }),
-    rect(126, 404, 218, 86, { fill: '#6a4b32', stroke: '#3f2a19', width: 3 }),
-    rect(126, 504, 218, 86, { fill: '#6a4b32', stroke: '#3f2a19', width: 3 }),
-    circle(235, 447, 8, { fill: '#c2a25a' }),
-    circle(235, 547, 8, { fill: '#c2a25a' }),
-  );
-  return out;
-}
 function cellar(seed: number): Shape[] {
   const r = createRandom(`cellar-${seed}`);
   const out: Shape[] = [rect(0, 0, W, H, { fill: '#3e3f42' })];
