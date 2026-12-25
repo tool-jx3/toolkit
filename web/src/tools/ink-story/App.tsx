@@ -15,6 +15,7 @@ import { type RefObject, useCallback, useEffect, useMemo, useRef, useState } fro
 import { createAssetStore, useAssetBitmaps } from '@/core/assets';
 import { downloadText, pickFiles, readAsDataUrl, safeFileName } from '@/core/files';
 import { playerKit } from '@/core/interactive/playerKit';
+import { puzzleFrame } from '@/core/interactive/puzzleFrame';
 import { type WorkerHandle, wrapWorker } from '@/core/worker';
 import { BOX, mapLayout, mapPicture } from '@/tools/gamebook/art';
 import { LOOKS } from '@/tools/gamebook/model';
@@ -29,6 +30,7 @@ import {
 } from '@/ui/HighlightTextArea';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { PuzzleField, readPuzzles, usePuzzleHtml } from '@/ui/PuzzleField';
 import { useMediaQuery } from '@/ui/useMediaQuery';
 import { type InkLibs, mountInk, type PlayConfig } from './engine';
 import type { InkWorkerApi } from './ink.worker';
@@ -41,27 +43,47 @@ import {
   LAYOUTS,
   listOf,
   MAX_PICS,
+  MAX_PUZZLES,
   MAX_SOURCE,
   MAX_SPEAKERS,
   type Pic,
   type Speaker,
+  type StoryPuzzle,
   TOOL_ID,
   tool,
 } from './model';
 import type { Problem } from './problems';
 import type { TestEnd, TestReport } from './runner';
 import { SAMPLES } from './samples';
-import { type Node, nodeAt, picsOf, pieces, scan, speakersOf, type Tone, varsOf } from './scan';
+import {
+  type Node,
+  nodeAt,
+  picsOf,
+  pieces,
+  puzzlesOf,
+  scan,
+  speakersOf,
+  type Tone,
+  varsOf,
+} from './scan';
 import { LAYOUT_LABEL, S, SNIPPETS } from './strings';
 
 const F = createDocFields(tool);
 const assets = createAssetStore(TOOL_ID);
 const imageIds = (d: InkDoc) => [...d.speakers, ...d.pics].map((x) => x.image?.id);
-const files = docAssets(tool, assets, imageIds);
-const libs = { kit: playerKit, ink: () => ({ Story }) } as unknown as InkLibs;
+const puzzleIds = (d: InkDoc) => d.puzzles.map((x) => x.puzzle?.id);
+const fileIds = (d: InkDoc) => [...imageIds(d), ...puzzleIds(d)];
+const files = docAssets(tool, assets, fileIds);
+const libs = { kit: playerKit, frame: puzzleFrame, ink: () => ({ Story }) } as unknown as InkLibs;
 const mount = (root: HTMLElement, config: PlayConfig) => mountInk(root, config, libs);
 /** 試玩選過的路：改了內文重新編譯之後照著再走一次 */
-const replay: NonNullable<PlayConfig['replay']> = { picks: [], seed: 7, from: '', used: null };
+const replay: NonNullable<PlayConfig['replay']> = {
+  picks: [],
+  seed: 7,
+  from: '',
+  used: null,
+  solved: [],
+};
 const RESIZE = { persistKey: TOOL_ID, max: 900, maxRatio: 0.6, defaultWidth: 'minmax(360px,46%)' };
 const INK_FILE = '.ink,.txt,text/plain';
 
@@ -315,6 +337,7 @@ function CheatTab({ onInsert }: { onInsert: (text: string) => void }) {
   );
 }
 const NO_SPEAKER: Speaker = { id: '', name: '', color: '#7fc8ff', right: false, image: null };
+const NO_PUZZLE: StoryPuzzle = { id: '', name: '', puzzle: null };
 const NO_PIC: Pic = { id: '', name: '', image: null };
 const COLORS = ['#7fc8ff', '#ffc27a', '#a5e08a', '#f2a0c4', '#c3b1ff', '#7fe0cf', '#ffe07a'];
 function LookTab({ source }: { source: string }) {
@@ -507,7 +530,83 @@ function LookTab({ source }: { source: string }) {
           </>
         ) : null}
       </Section>
+      <PuzzleList source={source} />
     </div>
+  );
+}
+/** 「# 謎題: 名字」放的謎題 */
+function PuzzleList({ source }: { source: string }) {
+  const puzzles = tool.use((d) => d.puzzles);
+  const [id, setId] = useState<string | null>(null);
+  const i = pickedIndex(puzzles, id);
+  const one = puzzles[i];
+  const missing = useMemo(() => puzzlesOf(source), [source]).filter(
+    (n) => !puzzles.some((p) => p.name === n),
+  );
+  const make = (name: string): StoryPuzzle => ({ ...NO_PUZZLE, id: freshId('z'), name });
+  return (
+    <Section title="謎題" persistKey="ink:puzzles">
+      <PickList
+        aria-label="謎題"
+        items={puzzles}
+        selectedId={one?.id ?? null}
+        onSelect={setId}
+        onItems={(fn) => tool.edit((d) => fn(d.puzzles))}
+        create={() => make(`謎題 ${puzzles.length + 1}`)}
+        name={(p) => p.name || '（沒有名字）'}
+        meta={(p) => (p.puzzle ? '' : '還沒放檔案')}
+        max={MAX_PUZZLES}
+        addLabel="加一題謎題"
+        removeLabel="拿掉這一題"
+        empty="內文寫「# 謎題: 名字」，玩家就在那裡直接解；解開才出現選項。"
+      />
+      {missing.length ? (
+        <Field label="內文用到、還沒加的">
+          <div className="flex flex-wrap gap-1.5">
+            {missing.slice(0, 8).map((n) => (
+              <Button
+                key={n}
+                size="sm"
+                icon={<Plus />}
+                disabled={puzzles.length >= MAX_PUZZLES}
+                onClick={() => {
+                  const p = make(n.slice(0, 30));
+                  tool.edit((d) => {
+                    d.puzzles.push(p);
+                  });
+                  setId(p.id);
+                }}
+              >
+                {n}
+              </Button>
+            ))}
+          </div>
+        </Field>
+      ) : null}
+      {one ? (
+        <>
+          <F.Text
+            label="謎題的名字"
+            maxLength={30}
+            get={(d) => (d.puzzles[i] ?? NO_PUZZLE).name}
+            set={(d, v) => {
+              const p = d.puzzles[i];
+              if (p) p.name = v;
+            }}
+          />
+          <PuzzleField
+            assets={assets}
+            value={one.puzzle}
+            onChange={(v) =>
+              tool.edit((d) => {
+                const p = d.puzzles[i];
+                if (p) p.puzzle = v;
+              })
+            }
+          />
+        </>
+      ) : null}
+    </Section>
   );
 }
 function TestTab({
@@ -680,7 +779,7 @@ function useCompiled(source: string) {
 }
 
 export function App() {
-  useAssetCleanup(tool, assets, imageIds);
+  useAssetCleanup(tool, assets, fileIds);
   const d: InkDoc = tool.use((v) => v);
   const { source } = d;
   const { json, problems, good, busy } = useCompiled(source);
@@ -707,14 +806,15 @@ export function App() {
     }
     return out;
   }, [bitmaps]);
+  const puzzles = usePuzzleHtml(assets, puzzleIds(d));
   /** 影響畫面的設定；內文改了要等編譯好才換 */
   const key = JSON.stringify({ ...d, source: '' });
   // biome-ignore lint/correctness/useExhaustiveDependencies: round 用來再掛一次；內文看 json
   const config = useMemo(() => {
     replay.from = from;
-    const c = playConfig({ ...(JSON.parse(key) as InkDoc) }, json, urls, { replay });
+    const c = playConfig({ ...(JSON.parse(key) as InkDoc) }, json, urls, { replay }, puzzles);
     return first ? { ...c, labels: { ...c.labels, broken: '正在準備…' } } : c;
-  }, [key, json, urls, from, round, first]);
+  }, [key, json, urls, from, round, first, puzzles]);
   const { look, size } = d;
   const css = useMemo(() => playCss({ look, size }), [look, size]);
   /** 換到「內文」、捲到那一行、游標放過去 */
@@ -767,7 +867,7 @@ export function App() {
       if (id && blob) pics.set(id, await readAsDataUrl(blob));
     }
     const { default: runtime } = await import('../../../node_modules/inkjs/dist/ink.js?raw');
-    return buildHtml(now, r.json, pics, runtime);
+    return buildHtml(now, r.json, pics, runtime, await readPuzzles(assets, puzzleIds(now)));
   }, []);
   const name = safeFileName(d.title.trim() || S.name);
   const play = nodes.filter((n) => !n.isFunction);

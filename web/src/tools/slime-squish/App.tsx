@@ -197,6 +197,7 @@ function ShapeTab() {
         />
         {d.core === 'picture' && (
           <DocImage
+            cutout
             assets={assets}
             library="item"
             maxSide={1024}

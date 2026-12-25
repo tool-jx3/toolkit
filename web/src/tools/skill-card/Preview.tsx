@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { onFacesChange } from '@/core/fonts/faces';
 import { type ExportFormatOption, ExportPanel, Notice, Stage } from '@/ui';
-import { CARD_FONT, ensureCardFonts, exportCards, makeEnv } from './exporter';
+import { SendCardsButton } from '@/ui/SendCards';
+import { CARD_FONT, cardsToPrint, ensureCardFonts, exportCards, makeEnv } from './exporter';
 import { useImageTick } from './images';
-import { currentCard } from './model';
+import { currentCard, TOOL_ID } from './model';
 import { type CardLayout, cardText, clearWidths, drawCard, layoutCard } from './render';
 import { docNow, selectSkill, setTab, useDoc, useLibrary } from './store';
 import { S } from './strings';
@@ -117,6 +118,12 @@ export function Preview() {
         defaultSettings={{ format: 'png', scale: 1 }}
         baseSize={{ width: w, height: h }}
         resetKey={doc}
+        extra={
+          <SendCardsButton
+            from={TOOL_ID}
+            make={() => cardsToPrint(docNow(), useLibrary.getState().data)}
+          />
+        }
         onExport={(settings, ctx) =>
           exportCards(
             settings.format === 'all' ? 'all' : 'current',

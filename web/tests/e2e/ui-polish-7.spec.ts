@@ -10,7 +10,11 @@ import { expect, type Page, test } from '@playwright/test';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
 
-const url = (id: string) => `/${outputDir(getTool(id) ?? { id, status: 'next' })}/`;
+/** 併進別的工具的（ccfolia-cropper、variant-manager）從舊網址進去，會轉到那個部分 */
+const url = (id: string) => {
+  const t = getTool(id);
+  return t && t.id !== id ? `/tools/${id}/` : `/${outputDir(t ?? { id, status: 'next' })}/`;
+};
 
 /** 每一頁的錯誤（同一個 page 換頁也記在同一份）；Google Fonts 改成空樣式（離線也能跑） */
 const watched = new WeakMap<Page, string[]>();

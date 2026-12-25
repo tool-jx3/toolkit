@@ -21,6 +21,7 @@ import {
   Toggle,
   useToast,
 } from '@/ui';
+import { CharacterPickButton } from '@/ui/CharacterPickButton';
 import { OptionalNumberInput } from '@/ui/OptionalNumberInput';
 import { damage, giveTemp, heal } from './actions';
 import {
@@ -38,6 +39,7 @@ import {
   type Settings,
   SIDES,
   type Side,
+  TOOL_ID,
 } from './model';
 import { data, edit, step, useCombat, useUi } from './store';
 import { S } from './strings';
@@ -123,6 +125,16 @@ export function AddPanel() {
     <Section title={S.add.title} persistKey="combat-tracker:add" fixed>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: 只是接住欄位裡的 Enter */}
       <div ref={box} className="flex flex-col gap-3" onKeyDown={onKey} key={nonce}>
+        <CharacterPickButton
+          tool={TOOL_ID}
+          fills="名字與 HP（探索者角色卡、角色編輯器裡有寫的話）"
+          multiple
+          onPick={(c) => {
+            step((d) => {
+              addCombatants(d, { ...EMPTY, name: c.name, maxHp: c.hp, side: 'pc' });
+            });
+          }}
+        />
         <Field label={S.add.name} error={error}>
           <TextInput
             data-add="name"

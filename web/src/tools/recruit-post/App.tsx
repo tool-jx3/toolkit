@@ -9,8 +9,18 @@ import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { DocToolShell, PictureExport, PictureStage } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
 import { pictureSample, polishTab, usePictureDoc } from '@/ui/Polish';
+import { SessionPickButton } from '@/ui/SessionPickButton';
 import { recruitPicture } from './art';
-import { assets, discordText, FIELDS, imageIds, type RecruitDoc, tool, xText } from './model';
+import {
+  assets,
+  discordText,
+  FIELDS,
+  fillFrom,
+  imageIds,
+  type RecruitDoc,
+  tool,
+  xText,
+} from './model';
 import { S, SIZE_LABEL, STYLE_LABEL } from './strings';
 
 const F = createDocFields(tool);
@@ -22,6 +32,10 @@ function InfoTab() {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="這個團" persistKey="recruit-post:info">
+        <SessionPickButton
+          fills="劇本名稱、主持人、系統、時間、時數"
+          onPick={(s) => tool.edit((d) => fillFrom(d, s))}
+        />
         <F.Text label="標籤" maxLength={16} {...F.on('head')} />
         <F.Text label="劇本名稱" maxLength={40} testId="recruit-title" {...F.on('title')} />
         <F.Text label="主持人" maxLength={30} {...F.on('gm')} />

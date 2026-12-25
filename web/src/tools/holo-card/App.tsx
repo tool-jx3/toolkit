@@ -3,14 +3,16 @@
 import { Dices } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
+import { faceFrame } from '@/core/image/face';
 import { withKit } from '@/core/interactive/playerKit';
 import { Button, Field, Section, TextOutputPanel } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
+import { FaceButton } from '@/ui/FaceButton';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { POLISH, usePictureDoc } from '@/ui/Polish';
-import { backPicture, CARD_H, CARD_W, frontPicture } from './art';
+import { backPicture, CARD_H, CARD_W, frontPicture, PLACE, WINDOW } from './art';
 import { mountCard } from './engine';
 import { buildHtml, htmlFileName, playConfig, playCss } from './exportHtml';
 import { glazed, maskLayers, raster, tiltClip } from './foil';
@@ -48,12 +50,26 @@ function PictureTab() {
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="圖" persistKey="holo-card:image">
         <DocImage
+          cutout
           library="item"
           assets={assets}
           value={image}
           onChange={(v) =>
             tool.edit((d) => {
               d.image = v;
+            })
+          }
+        />
+        <FaceButton
+          assets={assets}
+          id={image?.id}
+          onFace={(face, size) =>
+            tool.edit((d) => {
+              const { w, h } = WINDOW[d.frame];
+              const p = faceFrame(face, size, { width: w, height: h }, { maxZoom: 4 });
+              d.zoom = Math.round(p.zoom * 100);
+              d.px = Math.round(p.x * PLACE);
+              d.py = Math.round(p.y * PLACE);
             })
           }
         />

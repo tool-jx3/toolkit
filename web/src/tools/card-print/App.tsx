@@ -6,6 +6,8 @@
 import { Crosshair, Redo2, Undo2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useStaleAssetCleanup } from '@/core/assets';
+import type { Handoff } from '@/core/handoff';
+import { readHandoffCards } from '@/core/handoff/cards';
 import { useSaveError, useSaveStatus, useUndoRedo } from '@/core/storage';
 import {
   Button,
@@ -18,6 +20,7 @@ import {
   WindowDrop,
   withShortcut,
 } from '@/ui';
+import { HandoffInbox } from '@/ui/HandoffInbox';
 import {
   BindingSection,
   BookletDuplexSection,
@@ -44,7 +47,7 @@ import {
   exportCalibration,
   savePdf,
 } from './exporter';
-import { loadPdfFile, syncPdf } from './media';
+import { addSentCards, loadPdfFile, syncPdf } from './media';
 import { DATA_VERSION, initialDoc, paperSize } from './model';
 import { hasAttachments, importProject, projectFiles } from './project';
 import {
@@ -131,6 +134,13 @@ function Settings() {
   const mode = useView((s) => s.data.mode);
   const notify = useNotify();
   const addCards = async (files: File[]) => notify(await addCardFiles(files));
+  const receive = async (h: Handoff) => {
+    const sent = readHandoffCards(h.meta);
+    if (!sent) return null;
+    setView({ mode: 'cards' });
+    notify(await addSentCards(sent));
+    return null;
+  };
   const addPdf = async (files: File[]) => notify(await loadPdfFile(files));
   const items: { value: Mode; label: string; content: React.ReactNode }[] = [
     {
@@ -163,6 +173,7 @@ function Settings() {
   ];
   return (
     <div className="flex min-w-0 flex-col gap-3">
+      <HandoffInbox tool={TOOL_ID} ask="送來的卡片會加到卡片清單的最後面。" onHandoff={receive} />
       <Tabs<Mode>
         aria-label={S.modesLabel}
         value={mode}

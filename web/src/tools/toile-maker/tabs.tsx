@@ -220,6 +220,7 @@ function OwnImages() {
     <>
       {own.length < MAX_OWN && (
         <DocImage
+          cutout
           assets={assets}
           value={null}
           maxSide={1600}
@@ -443,6 +444,7 @@ function AddHero({ onAdded }: { onAdded: (id: string | null) => void }) {
               label: '上傳',
               content: (
                 <DocImage
+                  cutout
                   assets={assets}
                   value={null}
                   maxSide={2400}

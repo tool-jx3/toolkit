@@ -87,6 +87,7 @@ function LookTab() {
       <Section title="主角" persistKey="anime-title:cast">
         <Field label="去背的立繪" hint="不放就用內建的小人。">
           <DocImage
+            cutout
             assets={assets}
             value={image}
             onChange={(v) =>

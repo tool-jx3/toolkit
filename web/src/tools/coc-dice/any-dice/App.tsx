@@ -1,4 +1,5 @@
 /** 萬用擲骰：BCDice 的 336 個規則系統。規格：docs/refactor/specs/any-dice.md */
+
 import { BarChart3, Copy, Dices, Eye, Pin, PinOff, Search, Star, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -15,6 +16,7 @@ import {
   useGuides,
 } from '@/core/bcdice';
 import { copyText, downloadText } from '@/core/files';
+import { toDiced, toLines } from '@/core/rolltable';
 import {
   Button,
   Field,
@@ -29,6 +31,7 @@ import {
 } from '@/ui';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { MyTablesButton } from '@/ui/MyTablesButton';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import {
   type DiceDoc,
@@ -43,6 +46,7 @@ import {
   newTable,
   type OwnTable,
   TABLE_DICE,
+  TOOL_ID,
   tableText,
   tool,
 } from './model';
@@ -268,6 +272,21 @@ function TableTab({ onError }: { onError: (text: string | null) => void }) {
           addLabel="加一張表"
           removeLabel="刪掉選取的"
           empty="一行寫一個結果，就能擲。"
+        />
+        <MyTablesButton
+          tool={TOOL_ID}
+          disabled={tables.length >= MAX_TABLES}
+          onPick={(t) => {
+            const { dice, lines } = toDiced(t, TABLE_DICE);
+            const made: OwnTable = {
+              ...newTable(),
+              name: t.name.slice(0, 40),
+              dice: dice as OwnTable['dice'],
+              rows: toLines(lines).slice(0, 6000),
+            };
+            tool.edit((d) => void d.tables.push(made));
+            setId(made.id);
+          }}
         />
         {one ? (
           <>

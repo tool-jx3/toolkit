@@ -1,3 +1,4 @@
+import { type RollTable, weightsOf } from '@/core/rolltable';
 import { asArray, asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { cellsOf, PRESETS } from './presets';
 
@@ -25,6 +26,26 @@ export interface FlowerDoc {
   unit: string;
 }
 export const MAX_LOG = 200;
+
+/** 把一張隨機表放進十九格：至少各一格（最多十九項），剩下的格子照機會大小分 */
+export function fillFrom(d: FlowerDoc, t: RollTable): void {
+  const w = weightsOf(t).slice(0, HEXES.length);
+  const share = w.map(() => 1);
+  for (let left = HEXES.length - w.length; left > 0; left--) {
+    let best = 0;
+    for (let i = 1; i < w.length; i++) if (w[i]! / share[i]! > w[best]! / share[best]!) best = i;
+    share[best]!++;
+  }
+  /* 輪流放，同一項才不會擠在一起 */
+  const order: number[] = [];
+  while (order.length < HEXES.length && w.length)
+    for (let i = 0; i < w.length; i++) if (share[i]!-- > 0) order.push(i);
+  order.forEach((k, i) => {
+    d.cells[i]!.text = Array.from(t.lines[k]!.text.replace(/\s+/g, ' ')).slice(0, 24).join('');
+  });
+  d.title = t.name.slice(0, 40) || d.title;
+  d.log = [];
+}
 
 /** 十九格的位置：由上往下、由左往右（軸座標；六角形的平邊朝上） */
 export const HEXES: readonly (readonly [q: number, r: number])[] = Array.from(

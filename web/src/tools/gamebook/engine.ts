@@ -1,5 +1,10 @@
 /** 玩家讀的那一本（試玩與匯出的 HTML 是同一份）；用 `toString()` 放進 HTML，不可以用到函式外面的東西 */
 import type { PlayerLibs } from '@/core/interactive/playerKit';
+import type { PuzzleFrame } from '@/core/interactive/puzzleFrame';
+
+export interface BookLibs extends PlayerLibs {
+  frame: PuzzleFrame;
+}
 
 export interface PlayChoice {
   text: string;
@@ -16,10 +21,13 @@ export interface PlayChoice {
   sides: number;
   bonus: number;
   target: number;
+  early: boolean;
 }
 export interface PlayPart {
   text: string;
   image: string;
+  /** 謎題的 HTML；gate＝解開才能選下面的選項 */
+  puzzle: { html: string; title: string; gate: boolean } | null;
   gain: string[];
   lose: string[];
   change: number[];
@@ -45,11 +53,7 @@ export interface BookConfig {
   from: number;
   labels: Record<string, string>;
 }
-export function mountBook(
-  root: HTMLElement,
-  cfg: BookConfig,
-  libs: PlayerLibs,
-): { destroy(): void } {
+export function mountBook(root: HTMLElement, cfg: BookConfig, libs: BookLibs): { destroy(): void } {
   const k = libs.kit(root, cfg);
   type State = {
     at: number;
@@ -57,6 +61,7 @@ export function mountBook(
     stats: number[];
     been: number[];
     steps: number;
+    solved: number[];
     /** 剛歸零、還沒去指定段落的數值；接著讀、退回時也要先去那一段 */
     zero?: number;
   };
@@ -66,6 +71,7 @@ export function mountBook(
     stats: cfg.stats.map((s) => s.start),
     been: [],
     steps: 0,
+    solved: [],
   });
   let now = first();
   let past: string[] = [];
@@ -87,8 +93,10 @@ export function mountBook(
       /* 存不了就只記在這次 */
     }
   };
+  let puzzle: { destroy(): void } | null = null;
   const clean = (v: unknown): State | null => {
     const s = v as State | null;
+    if (s && !Array.isArray(s.solved)) s.solved = [];
     return s &&
       cfg.parts[s.at] &&
       Array.isArray(s.bag) &&
@@ -187,7 +195,9 @@ export function mountBook(
     if (cfg.back && past.length)
       bar.append(
         k.button('gb-link', k.say('back'), () => {
+          const { solved } = now;
           now = JSON.parse(past.pop()!);
+          now.solved = solved;
           keep(true);
           show([]);
         }),
@@ -196,6 +206,8 @@ export function mountBook(
     into?.append(bar);
   };
   const show = (lines: string[]) => {
+    puzzle?.destroy();
+    puzzle = null;
     k.fresh();
     const p = cfg.parts[now.at]!;
     const page = k.make('article', 'gb-page');
@@ -250,29 +262,57 @@ export function mountBook(
         k.button('pz-btn pz-go', k.say('next'), () => go(s.zero, [])),
       );
     } else {
+      const at = now.at;
       const list = k.make('div', 'gb-choices');
-      for (const c of p.choices) {
-        const no = why(c);
-        if (no && !cfg.showLocked) continue;
-        const b = k.button('gb-choice', '', () => (c.roll === 'none' ? go(c.to, []) : roll(c)));
-        b.append(k.make('span', '', c.text || k.say('next')));
-        if (c.roll !== 'none')
-          b.append(
-            k.make(
-              'small',
-              '',
-              c.roll === 'sum'
-                ? `${c.dice}D${c.sides}${c.bonus >= 0 ? `＋${cfg.stats[c.bonus]!.name}` : ''} ≧ ${c.target}`
-                : `1D100 ≦ ${c.bonus >= 0 ? cfg.stats[c.bonus]!.name : c.target}`,
-            ),
-          );
-        if (no) {
-          b.disabled = true;
-          b.append(k.make('small', '', no));
+      const fill = () => {
+        const closed = !!p.puzzle?.gate && !now.solved.includes(at);
+        list.replaceChildren();
+        if (closed) list.append(k.make('p', 'gb-loose', k.say('unsolved')));
+        choices(closed);
+      };
+      const choices = (closed: boolean) => {
+        for (const c of p.choices) {
+          if (closed && !c.early) continue;
+          const no = why(c);
+          if (no && !cfg.showLocked) continue;
+          const b = k.button('gb-choice', '', () => (c.roll === 'none' ? go(c.to, []) : roll(c)));
+          b.append(k.make('span', '', c.text || k.say('next')));
+          if (c.roll !== 'none')
+            b.append(
+              k.make(
+                'small',
+                '',
+                c.roll === 'sum'
+                  ? `${c.dice}D${c.sides}${c.bonus >= 0 ? `＋${cfg.stats[c.bonus]!.name}` : ''} ≧ ${c.target}`
+                  : `1D100 ≦ ${c.bonus >= 0 ? cfg.stats[c.bonus]!.name : c.target}`,
+              ),
+            );
+          if (no) {
+            b.disabled = true;
+            b.append(k.make('small', '', no));
+          }
+          list.append(b);
         }
-        list.append(b);
-      }
+      };
+      fill();
       if (!p.choices.length) list.append(k.make('p', 'gb-loose', k.say('loose')));
+      if (p.puzzle && !now.solved.includes(at)) {
+        const frame = libs.frame({
+          html: p.puzzle.html,
+          title: p.puzzle.title,
+          onSolved: () => {
+            if (now.solved.includes(at)) return;
+            now.solved.push(at);
+            keep(true);
+            const said = k.live('gb-solved');
+            foot.prepend(said);
+            said.textContent = k.say('solved');
+            fill();
+          },
+        });
+        puzzle = frame;
+        page.insertBefore(frame.el, foot);
+      }
       foot.append(list);
     }
     tools(foot);
@@ -303,5 +343,10 @@ export function mountBook(
     if (found.length)
       box.append(k.make('p', 'gb-found', k.say('found', { n: found.length, all: total })));
   }
-  return { destroy: k.clear };
+  return {
+    destroy: () => {
+      puzzle?.destroy();
+      k.clear();
+    },
+  };
 }

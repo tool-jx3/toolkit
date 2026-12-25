@@ -62,6 +62,7 @@ export function CropEditor({
   const short = target ? Math.min(target.photo.width, target.photo.height) : 1;
   return (
     <CropDialog
+      face
       open={!!target}
       onOpenChange={(o) => {
         if (!o) onClose();

@@ -1,4 +1,5 @@
 /** 匯出（規格 3.9）：停住的一格、動圖、影片、GLB */
+
 import { type Material, type Mesh, MeshStandardMaterial } from 'three';
 import { throwIfAborted } from '@/core/encode/cancel';
 import { safeFileName } from '@/core/files';
@@ -12,6 +13,7 @@ import {
 } from '@/core/timeline';
 import { encodeAlphaWebm, encodeMovie, findAlphaWebmPlan, findMoviePlan } from '@/core/video';
 import type { ExportContext, ExportOutput, ExportSettings } from '@/ui';
+import type { MakeSpin } from '@/ui/SpinPageButton';
 import { type FigureDoc, sizeOf } from './model';
 import type { Move } from './moves';
 import { live, patchLive } from './session';
@@ -221,4 +223,18 @@ export const saveGlb = (d: FigureDoc): Promise<{ blob: Blob; fileName: string }>
       for (const [m, x] of swapped) m.material = x as Mesh['material'];
       clear.dispose();
     }
+  });
+
+/** 可以轉的網頁：現在這個姿勢繞一圈 */
+export const spinAround = (d: FigureDoc, make: MakeSpin) =>
+  taking(false, (stage) => {
+    const home = stage.getLook();
+    stage.setScene(d);
+    return make({
+      size: sizeOf(d),
+      page: d.backdrop ? d.background : null,
+      draw: (ctx, w, h, turn) => {
+        ctx.drawImage(stage.shoot({ ...home, yaw: home.yaw - turn }, w * 2, h * 2), 0, 0, w, h);
+      },
+    });
   });

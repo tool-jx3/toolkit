@@ -1,10 +1,12 @@
 /** 匯出（規格 1.7）：這個角度的圖片與動畫、俯視地圖、3D 檔。畫面都由 RoomStage 畫。 */
+
 import { throwIfAborted } from '@/core/encode/cancel';
 import { safeFileName } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import { exportAnimation } from '@/core/timeline';
 import { encodeMovie, findMoviePlan } from '@/core/video';
 import type { ExportContext, ExportOutput, ExportSettings } from '@/ui';
+import type { MakeSpin } from '@/ui/SpinPageButton';
 import { mapGrid } from './layout';
 import { aspectOf, type RoomDoc } from './model';
 import { type RoomStage, skyColor } from './stage';
@@ -47,7 +49,10 @@ function page(width: number, height: number) {
   if (!ctx) throw new Error('這個瀏覽器沒辦法建立畫布。');
   return { canvas, ctx };
 }
-function fill(ctx: CanvasRenderingContext2D, color: string): void {
+function fill(
+  ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  color: string,
+): void {
   ctx.fillStyle = color;
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
 }
@@ -146,6 +151,24 @@ export async function exportView(
       frames: r.frames,
       duration: r.duration,
     };
+  } finally {
+    stage.endShots();
+  }
+}
+
+/** 可以轉的網頁：從現在的角度繞一圈 */
+export async function spinAround(stage: RoomStage, d: RoomDoc, make: MakeSpin) {
+  const back = d.backdrop ? skyColor(d) : null;
+  stage.beginShots();
+  try {
+    return await make({
+      size: viewSize(d, 'webp'),
+      page: back,
+      draw: (ctx, w, h, turn) => {
+        if (back) fill(ctx, back);
+        stage.shoot(ctx, w, h, 0.12, -turn);
+      },
+    });
   } finally {
     stage.endShots();
   }

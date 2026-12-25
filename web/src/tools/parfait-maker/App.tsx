@@ -546,6 +546,7 @@ function ToppingFields({ i, t }: { i: number; t: Top }) {
       ) : null}
       {uses.includes('image') ? (
         <DocImage
+          cutout
           assets={assets}
           value={t.image}
           maxSide={800}

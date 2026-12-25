@@ -11,6 +11,7 @@ import {
 } from '@/core/storage';
 import { OPENING_PICKS, type OpeningPick } from '@/core/vector/openingIds';
 import { asImageRef } from '@/ui/DocImage';
+import { asPuzzleRef, type PuzzleRef } from '@/ui/puzzleRef';
 import { sampleBook } from './sample';
 
 export const TOOL_ID = 'gamebook';
@@ -45,6 +46,8 @@ export interface Choice {
   target: number;
   /** 擲骰失敗時前往 */
   fail: string;
+  /** 這一段有謎題時，不用解開也能選（放棄、求助） */
+  early: boolean;
 }
 export interface Part {
   id: string;
@@ -52,6 +55,7 @@ export interface Part {
   name: string;
   text: string;
   image: AssetImageRef | null;
+  puzzle: PuzzleRef | null;
   /** 走到這裡拿到、失去的東西（用頓號分開） */
   gain: string;
   lose: string;
@@ -111,6 +115,7 @@ export const newChoice = (to = '', text = '', more: Partial<Choice> = {}): Choic
   bonus: '',
   target: 7,
   fail: '',
+  early: false,
   ...more,
 });
 export const newPart = (name = '', more: Partial<Part> = {}): Part => ({
@@ -118,6 +123,7 @@ export const newPart = (name = '', more: Partial<Part> = {}): Part => ({
   name,
   text: '',
   image: null,
+  puzzle: null,
   gain: '',
   lose: '',
   change: {},
@@ -129,6 +135,8 @@ export const newPart = (name = '', more: Partial<Part> = {}): Part => ({
 export const initialDoc = (): BookDoc => sampleBook();
 export const assets = createAssetStore(TOOL_ID);
 export const imageIds = (d: BookDoc) => d.parts.map((p) => p.image?.id);
+export const puzzleIds = (d: BookDoc) => d.parts.map((p) => p.puzzle?.id);
+export const fileIds = (d: BookDoc) => [...imageIds(d), ...puzzleIds(d)];
 
 /** 用頓號、逗號分開的東西 */
 export const itemsOf = (t: string): string[] => [
@@ -180,6 +188,7 @@ export function normalize(raw: unknown): BookDoc {
           name: asText(p.name, '', 30),
           text: asText(p.text, '', 4000),
           image: asImageRef(p.image),
+          puzzle: asPuzzleRef(p.puzzle),
           gain: asText(p.gain, '', 200),
           lose: asText(p.lose, '', 200),
           change: Object.fromEntries(
@@ -208,6 +217,7 @@ export function normalize(raw: unknown): BookDoc {
                   bonus: stat(c.bonus),
                   target: asInt(c.target, 7, 1, 999),
                   fail: asText(c.fail, '', 40),
+                  early: asBool(c.early, false),
                 };
               }),
             'c',

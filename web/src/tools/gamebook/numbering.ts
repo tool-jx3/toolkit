@@ -44,6 +44,8 @@ export function choiceLine(d: BookDoc, no: Map<string, number>, c: Choice): stri
   return `${need}${text}：${rule}，不然${go(no, c.fail)}`;
 }
 /** 走到這裡發生的事 */
+export const puzzleLine = (p: Part): string =>
+  p.puzzle ? `〔謎題：${p.puzzle.name}〕${p.puzzle.gate ? '解開了才能往下選。' : ''}` : '';
 export function effectLines(d: Pick<BookDoc, 'stats'>, p: Part): string[] {
   const out: string[] = [];
   const [gain, lose] = [itemsOf(p.gain), itemsOf(p.lose)];
@@ -70,6 +72,7 @@ export function plainBook(d: BookDoc): string {
   }
   for (const p of [...d.parts].sort((a, b) => no.get(a.id)! - no.get(b.id)!)) {
     out.push('', `【${no.get(p.id)}】`, p.text.trim());
+    if (p.puzzle) out.push(puzzleLine(p));
     const fx = effectLines(d, p);
     if (fx.length) out.push(fx.join('　'));
     if (p.ending) out.push(`── ${ENDING_LABEL[p.ending]} ──`);
@@ -205,7 +208,10 @@ export function readSource(source: string, d: BookDoc): Parsed {
       }
       const was = byName.get(name);
       if (names.has(name)) notes.push(`第 ${i + 1} 行：「${name}」重複了，選項會前往第一個。`);
-      now = newPart(name, was && !names.has(name) ? { id: was.id, image: was.image } : {});
+      now = newPart(
+        name,
+        was && !names.has(name) ? { id: was.id, image: was.image, puzzle: was.puzzle } : {},
+      );
       parts.push(now);
       if (!names.has(name)) names.set(name, now.id);
       return;

@@ -1,8 +1,10 @@
 /** 匯出（規格 F70～F75、第 3 節）：題目與解答的 PNG、玩家的 HTML、GM 說明、整組 ZIP、列印 */
+
 import { throwIfAborted } from '@/core/encode/cancel';
 import { safeFileName, zipFiles } from '@/core/files';
 import { escapeHtmlAttr } from '@/core/html';
 import { canvasToBlob, makeCanvas } from '@/core/image';
+import { keepPuzzle } from '@/core/interactive/puzzleFrame';
 import { canSeal, sealText } from '@/core/interactive/seal';
 import { printPages } from '@/core/paged';
 import type { ExportContext, ExportOutput } from '@/ui';
@@ -89,12 +91,15 @@ export async function exportSheet(
   const base = fileBase(d);
   const p = await need(d, onProgress);
   throwIfAborted(signal);
-  if (format === 'html')
+  if (format === 'html') {
+    const html = await playerHtml(d);
+    keepPuzzle(html, S.files.html(base));
     return {
-      blob: new Blob([await playerHtml(d)], { type: 'text/html;charset=utf-8' }),
+      blob: new Blob([html], { type: 'text/html;charset=utf-8' }),
       fileName: S.files.html(base),
       details: details(d),
     };
+  }
   if (format === 'gm')
     return {
       blob: new Blob([gmText(d, p)], { type: 'text/plain;charset=utf-8' }),

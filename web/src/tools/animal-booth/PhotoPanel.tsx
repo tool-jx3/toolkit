@@ -358,6 +358,7 @@ function Stickers() {
         />
         <Field label="自己的圖">
           <DocImage
+            cutout
             assets={assets}
             value={null}
             maxSide={1000}

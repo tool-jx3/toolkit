@@ -2,10 +2,13 @@
  * 「遭遇表」分頁（規格 F40、F43～F45）：表的清單（用這張、編輯、複製、刪除、新增）、讀入 CSV／JSON、匯出、加回範例的表。
  * 編輯一張表在對話框裡（TableEditor）。
  */
+
 import { Check, Copy, Download, FileUp, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { type RollTable, toDiced } from '@/core/rolltable';
 import { Button, cn, FileDrop, IconButton, Section, useChoice, useConfirm, useToast } from '@/ui';
+import { MyTablesButton } from '@/ui/MyTablesButton';
 import { addExamples, exportTable, importTableFile } from './actions';
-import { blankRow, LIMITS, newId } from './model';
+import { blankRow, LIMITS, newId, TOOL_ID } from './model';
 import { step, useExplore, useUi } from './store';
 import { S } from './strings';
 import { TableEditor } from './TableEditor';
@@ -34,6 +37,31 @@ export function TablesPanel() {
       d.active = id;
     });
     if (id) useUi.setState({ editing: id });
+  };
+
+  const addShared = (t: RollTable) => {
+    const { dice, lines } = toDiced(t);
+    const cut = (v: string, max: number) => Array.from(v).slice(0, max).join('');
+    const id = newId('tb');
+    step((d) => {
+      if (d.tables.length >= LIMITS.tables) return;
+      d.tables.push({
+        id,
+        name: cut(t.name, LIMITS.tableName),
+        dice,
+        rows: lines.slice(0, LIMITS.rows).map((l) => {
+          /* 名字放不下的整句放到細節 */
+          const [first = ''] = l.text.split('\n');
+          const name = cut(first, LIMITS.rowName);
+          return {
+            ...blankRow(l.range),
+            name,
+            detail: name === l.text ? '' : cut(l.text, LIMITS.detail),
+          };
+        }),
+      });
+      d.active = id;
+    });
   };
 
   return (
@@ -137,6 +165,7 @@ export function TablesPanel() {
           >
             {S.tables.add}
           </Button>
+          <MyTablesButton tool={TOOL_ID} disabled={full} onPick={addShared} />
           <Button
             variant="ghost"
             icon={<Sparkles />}

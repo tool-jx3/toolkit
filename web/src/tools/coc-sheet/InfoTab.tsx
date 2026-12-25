@@ -110,6 +110,7 @@ function PortraitField({ sheet }: { sheet: Sheet }) {
         {warning ? <Notice tone="warning">{S.info.notSaved}</Notice> : null}
       </div>
       <CropDialog
+        face
         open={!!pending}
         onOpenChange={(o) => {
           if (!o) setPending(null);

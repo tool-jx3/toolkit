@@ -97,6 +97,7 @@ export function CropEditor({ value, onClose }: { value: CropTarget | null; onClo
   const label = isMain ? S.crop.labelMain : S.crop.labelList;
   return (
     <CropDialog
+      face
       open={!!value && !!image}
       onOpenChange={(o) => {
         if (!o) onClose();

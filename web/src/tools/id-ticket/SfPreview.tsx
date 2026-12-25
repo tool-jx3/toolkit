@@ -19,6 +19,7 @@ import {
   Stage,
   useToast,
 } from '@/ui';
+import { SendCardsButton } from '@/ui/SendCards';
 import { ElementLayer } from './ElementLayer';
 import { exportSf, sfPngBlob } from './exporter';
 import { requestFonts, useFontTick } from './fonts';
@@ -36,12 +37,13 @@ import {
   SF_SCALES,
   sfCodeBox,
   sfCodeDensity,
+  sfFileName,
   sfPhotoSource,
   sfPixels,
   sfSize,
   sfStrapExtent,
 } from './sf/render';
-import { assets, docNow, setPrefs, useDoc, usePrefs, useUi } from './store';
+import { assets, docNow, setPrefs, TOOL_ID, useDoc, usePrefs, useUi } from './store';
 import { S } from './strings';
 
 /** 「只在預覽」的掛繩：同證件的掛繩，依孔的寬度放大（孔寬 260 ÷ 71.5） */
@@ -246,6 +248,16 @@ function SfExport() {
             </Button>
             <p className="m-0 text-xs text-muted">{S.copyHint}</p>
           </div>
+          <SendCardsButton
+            from={TOOL_ID}
+            size="sm"
+            make={async () => [
+              {
+                name: sfFileName(docNow().sf, 2).replace(/\.png$/, ''),
+                front: await sfPngBlob(docNow(), { scale: 2, lanyard: 'none' }),
+              },
+            ]}
+          />
         </div>
       }
       onExport={(_set, ctx) =>

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /** 遊戲書：檢查、段落號碼、純文字存了再讀、刪掉之後的連結、給玩家的內容 */
 import { describe, expect, it } from 'vitest';
-import { withKit } from '@/core/interactive/playerKit';
+import { playerKit } from '@/core/interactive/playerKit';
+import { puzzleFrame } from '@/core/interactive/puzzleFrame';
 import { bookPages, mapLayout } from '@/tools/gamebook/art';
 import { checkBook, isSerious } from '@/tools/gamebook/check';
 import { mountBook } from '@/tools/gamebook/engine';
@@ -169,7 +170,7 @@ describe('數值歸零', () => {
     const cfg = { ...playConfig(d, new Map()), save: 'gb-test', back: true };
     const open = () => {
       const root = document.createElement('div');
-      withKit(mountBook)(root, cfg);
+      mountBook(root, cfg, { kit: playerKit, frame: puzzleFrame });
       const names = () => [...root.querySelectorAll('button')].map((b) => b.textContent ?? '');
       const press = (t: string) =>
         [...root.querySelectorAll('button')].find((b) => b.textContent?.includes(t))!.click();

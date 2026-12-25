@@ -2,7 +2,7 @@
  * 「我的聲音」「剛才的日誌」「我的動作」「我的 3D 模型」按鈕（2026-12-25）：在任何工具放過、做好的檔案，直接拿來用。
  * 還沒有收過時不出現。`FileDrop` 收聲音、動作、3D 模型時自動有；日誌的欄位給 `mineFiles="log"`。對話框按了才下載。
  */
-import { Box, FileAudio, PersonStanding, ScrollText } from 'lucide-react';
+import { Box, FileAudio, PersonStanding, Puzzle, ScrollText } from 'lucide-react';
 import { type ComponentType, type ReactNode, useRef, useState } from 'react';
 import { type FileKind, useFilesState } from '@/core/mine/shelf';
 import { Button } from './Button';
@@ -14,6 +14,7 @@ const LOOK: Record<FileKind, { label: string; icon: ReactNode }> = {
   log: { label: '剛才的日誌', icon: <ScrollText /> },
   motion: { label: '我的動作', icon: <PersonStanding /> },
   model: { label: '我的 3D 模型', icon: <Box /> },
+  puzzle: { label: '我的謎題', icon: <Puzzle /> },
 };
 
 export interface MyFilesButtonProps {

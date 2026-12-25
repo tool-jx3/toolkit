@@ -276,6 +276,7 @@ function Pattern({ layer, picMissing }: { layer: FxLayer; picMissing: boolean })
       {mode === 'pic' && (
         <>
           <DocImage
+            cutout
             assets={assets}
             value={layer.image}
             maxSide={1024}

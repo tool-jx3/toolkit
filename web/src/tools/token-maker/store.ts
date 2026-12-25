@@ -7,6 +7,7 @@
  */
 import { create } from 'zustand';
 import { referencedAssetIds } from '@/core/assets';
+import { type FaceGuess, faceFrame } from '@/core/image/face';
 import { createPreviewStore, createToolStore, historyGesture } from '@/core/storage';
 import { frameDefaults } from './frames';
 import { DEFAULT_HIDE, type HideSide, type HideSideName, SIDE_ANGLES } from './hide';
@@ -614,6 +615,16 @@ export function patchView(patch: Partial<TokenView>): void {
 export function resetView(): void {
   editCurrent((t) => {
     t.view = defaultView();
+  });
+}
+
+/** 對準臉：把頭放到棋子中間（鏡像照舊，旋轉歸零） */
+export function aimFace(face: FaceGuess, size: { width: number; height: number }): void {
+  editCurrent((t) => {
+    /* view 的 zoom 以短邊＝直徑為 1，位移以半徑為 1 */
+    const p = faceFrame(face, size, { width: 2, height: 2 });
+    const { flip } = t.view;
+    t.view = { x: (flip ? -p.x : p.x) * 2, y: p.y * 2, zoom: p.zoom, rotate: 0, flip };
   });
 }
 

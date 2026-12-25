@@ -187,8 +187,8 @@ function whenIdle(run: () => void): void {
 
 /* ---------- 圖以外的檔案（2026-12-25；清單與內容在 ./files） ---------- */
 
-/** 聲音、CCFOLIA 的日誌、動作（BVH、VRMA…）、3D 模型（VRM、GLB） */
-export const FILE_KINDS = ['sound', 'log', 'motion', 'model'] as const;
+/** 聲音、CCFOLIA 的日誌、動作（BVH、VRMA…）、3D 模型（VRM、GLB）、給玩家玩的謎題（HTML） */
+export const FILE_KINDS = ['sound', 'log', 'motion', 'model', 'puzzle'] as const;
 export type FileKind = (typeof FILE_KINDS)[number];
 export interface FilesState {
   /** 每一種收了幾個 */
@@ -204,7 +204,13 @@ const files = createShelf<FilesState>('files', (raw) => {
     return typeof v === 'number' && v > 0 ? Math.floor(v) : 0;
   };
   return {
-    n: { sound: count('sound'), log: count('log'), motion: count('motion'), model: count('model') },
+    n: {
+      sound: count('sound'),
+      log: count('log'),
+      motion: count('motion'),
+      model: count('model'),
+      puzzle: count('puzzle'),
+    },
     off: FILE_KINDS.filter((k) => list(r.off).includes(k)),
   };
 });
@@ -220,6 +226,7 @@ export const FILE_MAX_BYTES: Readonly<Record<FileKind, number>> = {
   log: 25 * MB,
   motion: 20 * MB,
   model: 40 * MB,
+  puzzle: 8 * MB,
 };
 /** 看名字與類型是哪一種；日誌是一般的 HTML，看不出來，由讀日誌的欄位自己說 */
 export function fileKindOf({ name, type }: { name: string; type: string }): FileKind | null {

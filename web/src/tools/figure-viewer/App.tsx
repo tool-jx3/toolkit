@@ -1,4 +1,5 @@
 /** 3D 角色檢視器：在瀏覽器直接打開 DAZ 的角色（也收 VRM、GLB、FBX），換衣服、擺姿勢、受重力影響。規格：docs/refactor/specs/figure-viewer.md */
+
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Download } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Vector3 } from 'three';
@@ -22,11 +23,12 @@ import { docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
 import { HandoffInbox } from '@/ui/HandoffInbox';
+import { SpinPageButton } from '@/ui/SpinPageButton';
 import type { Dial } from './body';
 import { frame, START } from './camera';
 import { takeFiles, useCast, useMotionFile } from './crew';
 import { DazBody } from './daz/body';
-import { exportScreen, nameOf, saveGlb } from './exporting';
+import { exportScreen, nameOf, saveGlb, spinAround } from './exporting';
 import { MoveTab } from './MoveTab';
 import { ASPECTS, assets, fileIds, LIGHTS, sizeOf, TOOL_ID, tool } from './model';
 import type { Move } from './moves';
@@ -383,6 +385,12 @@ function OutputTab({ move }: { move: Move }) {
         resetKey={move}
         headerShortcut
         onExport={(s, ctx) => exportScreen(tool.now(), move, s, ctx)}
+      />
+      <SpinPageButton
+        from="figure-viewer"
+        title={nameOf(d)}
+        disabled={!body}
+        around={(make) => spinAround(tool.now(), make)}
       />
       {body instanceof DazBody ? (
         <Section

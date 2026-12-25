@@ -254,6 +254,7 @@ function PeopleTab() {
           />
           {people[i].photo === 'own' ? (
             <DocImage
+              cutout
               assets={assets}
               value={people[i].image}
               library="drawn"

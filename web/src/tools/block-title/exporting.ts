@@ -1,10 +1,12 @@
 /** 匯出：圖片、向量圖、每一段分開的圖、動畫、3D 模型。 */
+
 import { throwIfAborted } from '@/core/encode/cancel';
 import { safeFileName, zipFiles } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import { exportAnimation } from '@/core/timeline';
 import { encodeMovie, findMoviePlan } from '@/core/video';
 import type { ExportContext, ExportOutput, ExportSettings } from '@/ui';
+import type { MakeSpin } from '@/ui/SpinPageButton';
 import { ratioOf } from './camera';
 import { layerName } from './layerName';
 import { type TitleDoc, tool } from './model';
@@ -178,6 +180,26 @@ export async function exportTitle(
       frames: r.frames,
       duration: r.duration,
     };
+  } finally {
+    lease.busy = false;
+    redraw();
+  }
+}
+
+/** 可以轉的網頁：不管選哪種動法，都繞一圈 */
+export async function spinAround({ stage, redraw }: Studio, make: MakeSpin) {
+  const d = { ...tool.now(), move: 'spin' as const };
+  if (!shown.built?.pieces.length) throw new Error('還沒有字或圖案可以存。');
+  const { frame } = stage.viewOf(d, true);
+  lease.busy = true;
+  try {
+    return await make({
+      size: sizeOf(ratioOf(frame), 'webp'),
+      page: d.back ? d.backColor : null,
+      draw: (ctx, w, h, turn) => {
+        stage.shoot(ctx, w, h, d, { frame, pose: poseAt('spin', (360 - turn) / 360) });
+      },
+    });
   } finally {
     lease.busy = false;
     redraw();

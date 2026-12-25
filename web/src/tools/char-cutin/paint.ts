@@ -10,7 +10,7 @@ import { frameAt } from '@/core/assets';
 import { peekSample, type SampleSpec } from '@/core/figure/sample';
 import { type FontValue, fontCss } from '@/core/fonts';
 import { makeCanvas } from '@/core/image';
-import { type FaceGuess, faceOfBitmap } from './face';
+import { type FaceGuess, faceOfBitmap } from '@/core/image/face';
 import { type Fade, H, type Layer, type Outline, type Paint, SPLASH, STREAKS, W } from './scenes';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;

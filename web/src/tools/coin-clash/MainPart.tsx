@@ -110,6 +110,7 @@ function SideTab({ side }: { side: Side }) {
           />
         </Field>
         <DocImage
+          cutout
           assets={assets}
           value={c.image}
           label="拖放或貼上立繪"

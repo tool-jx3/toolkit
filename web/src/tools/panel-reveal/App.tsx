@@ -53,6 +53,7 @@ function CutTab() {
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="圖" persistKey="panel-reveal:image">
         <DocImage
+          cutout
           library="photo"
           assets={assets}
           value={image}

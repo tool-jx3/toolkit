@@ -1,4 +1,5 @@
 /** 立體冒險者棋子：捏一個角色，存成 STL 印出來。規格：docs/refactor/specs/hero-mini.md */
+
 import { BookmarkPlus, Dices, X } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import {
@@ -18,8 +19,17 @@ import {
 } from '@/ui';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { SpinPageButton } from '@/ui/SpinPageButton';
 import { BASES, GROUNDS } from './base';
-import { exportModel, exportView, isMoving, partyZip, viewSize } from './exporting';
+import {
+  exportModel,
+  exportView,
+  isMoving,
+  nameOf,
+  partyZip,
+  spinAround,
+  viewSize,
+} from './exporting';
 import { canHold, type Hero } from './figure';
 import { EMBLEMS, ITEMS, SHIELDS } from './gear';
 import { BEARDS, HAIRS } from './head';
@@ -716,6 +726,15 @@ function ImageOutput() {
           const stage = getStage();
           if (!stage) throw new Error(S.noWebgl);
           return exportView(stage, tool.now(), s, ctx);
+        }}
+      />
+      <SpinPageButton
+        from="hero-mini"
+        title={nameOf(d.now)}
+        around={(make) => {
+          const stage = getStage();
+          if (!stage) throw new Error(S.noWebgl);
+          return spinAround(stage, tool.now(), make);
         }}
       />
     </>

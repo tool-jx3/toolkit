@@ -300,6 +300,7 @@ export function CastTab() {
           }))}
         />
         <DocImage
+          cutout
           key={`${who}-${pose}`}
           assets={assets}
           value={c.pics[pose]}

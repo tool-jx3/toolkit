@@ -1,8 +1,9 @@
 /** 工具的一份設定：時鐘的設定（clock/spec.ts）＋字型選擇與動圖的長度 */
 import { DEFAULT_FONT_FAMILY, type FontValue, findGoogleFont, nearestWeight } from '@/core/fonts';
 import { lunarFestivals } from '@/core/holidays';
+import type { Session } from '@/core/sessions/book';
 import { asInt, asOneOf, asRecord, createDocTool } from '@/core/storage';
-import { BASE, type ClockSpec, cleanFamily, cleanSpec, type SceneId } from './clock/spec';
+import { BASE, type ClockSpec, cleanFamily, cleanSpec, type SceneId, TEXT_MAX } from './clock/spec';
 
 export const TOOL_ID = 'countdown-clock';
 
@@ -61,6 +62,15 @@ export function occasion(id: OccasionId, now: Date): Occasion {
   const at = nextDay(now, (_, m, d) => m === 1 && d === 1);
   const year = at.getFullYear();
   return make(at, `距離 ${year} 還有`, String(year), '新年快樂', 'sea', 'rings');
+}
+
+/** 帶入一團：下一次開團的時刻（沒寫時刻的當作晚上八點） */
+export function fillFrom(d: ClockDoc, s: Session, now = new Date()): void {
+  const time = s.startTime || '20:00';
+  const days = s.dates.map((x) => `${x}T${time}`);
+  const at = days.find((x) => x > stamp(now)) ?? days[days.length - 1];
+  Object.assign(d, occasion('session', now), at ? { at } : {});
+  d.big = Array.from(s.title).slice(0, TEXT_MAX.big).join('');
 }
 
 export const initialDoc = (): ClockDoc => ({

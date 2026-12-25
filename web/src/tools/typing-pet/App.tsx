@@ -284,6 +284,7 @@ function CharacterTab() {
           persistKey="typing-pet:image"
         >
           <DocImage
+            cutout
             assets={assets}
             value={ref}
             label="拖放或貼上立繪"
@@ -714,6 +715,7 @@ function ReactionTab({ i, setId }: { i: number; setId: (id: string) => void }) {
             hint="放表情差分；不放就用「角色」的那一張。大小和位置照那一張。"
           >
             <DocImage
+              cutout
               assets={assets}
               value={act.image}
               label="拖放或貼上差分"

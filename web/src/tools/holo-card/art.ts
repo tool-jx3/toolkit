@@ -30,6 +30,8 @@ import type { CardDoc, Frame } from './model';
 export const CARD_W = 750;
 export const CARD_H = 1050;
 export const RADIUS = 38;
+/** 「圖的左右、上下」100 是框的 60% */
+export const PLACE = 100 / 0.6;
 interface Box {
   x: number;
   y: number;
@@ -85,8 +87,8 @@ function artShapes(d: CardDoc, img: Bitmap | null, b: Box): Shape[] {
     items.push({
       type: 'image',
       source: img.source,
-      x: b.x + (b.w - w) / 2 + (d.px / 100) * b.w * 0.6,
-      y: b.y + (b.h - h) / 2 + (d.py / 100) * b.h * 0.6,
+      x: b.x + (b.w - w) / 2 + (d.px / PLACE) * b.w,
+      y: b.y + (b.h - h) / 2 + (d.py / PLACE) * b.h,
       w,
       h,
     });

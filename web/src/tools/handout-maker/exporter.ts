@@ -15,6 +15,7 @@ import {
 import { yieldToEventLoop } from '@/core/encode/frames';
 import { encodePng } from '@/core/encode/png';
 import { safeFileName, uniqueFileName, zipFiles } from '@/core/files';
+import type { SentCard } from '@/core/handoff/cards';
 import { canvasToBlob } from '@/core/image';
 import type { ExportBatchOutput, ExportOutput } from '@/ui';
 import { MARK_UV_ONLY, tearActive, type ViewState } from './evidence';
@@ -104,6 +105,13 @@ export async function exportAll(
   if (signal.aborted) throw aborted();
   onProgress(1);
   return { files, zipName: S.zipName };
+}
+
+/** 清單裡全部（發現時的樣子），給「卡牌與小冊子列印」 */
+export async function handoutsToPrint(list: readonly Handout[]): Promise<SentCard[]> {
+  const out: SentCard[] = [];
+  for (const h of list) out.push({ name: baseName(h), front: (await renderPng(h, 2)).blob });
+  return out;
 }
 
 /* ---------- 碎片、證據包（2026-12-07） ---------- */

@@ -105,6 +105,7 @@ export function EntryTab({
           </Section>
           <Section title="立繪" persistKey="rulebook-page:portrait">
             <DocImage
+              cutout
               assets={assets}
               value={e.image}
               maxSide={2200}

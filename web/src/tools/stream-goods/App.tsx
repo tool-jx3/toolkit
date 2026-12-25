@@ -239,6 +239,7 @@ function SheetTab() {
       </Section>
       <Section title="角色的圖" persistKey="stream-goods:figure">
         <DocImage
+          cutout
           library="cut"
           assets={assets}
           value={s.image}
@@ -360,6 +361,7 @@ function AlertTab() {
       </Section>
       <Section title="角色的圖" persistKey="stream-goods:alert-image">
         <DocImage
+          cutout
           library="cut"
           assets={assets}
           value={a.image}

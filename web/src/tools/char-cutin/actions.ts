@@ -7,6 +7,7 @@ import { buildCutinRoom } from '@/ccfolia/cutins';
 import { addImageFile, importAssetFiles, loadAssetBitmaps, splitImageFiles } from '@/core/assets';
 import { abortable, isAbortError, throwIfAborted } from '@/core/encode/cancel';
 import { downloadBlob, formatBytes, naturalSort } from '@/core/files';
+import { faceOfBitmap } from '@/core/image/face';
 import {
   imageSavesToWait,
   PENDING_STALLED_NOTICE,
@@ -21,7 +22,6 @@ import {
   type ZipItem,
   zipOf,
 } from './exporter';
-import { faceOfBitmap } from './face';
 import {
   type Actor,
   type CutKind,
@@ -76,6 +76,16 @@ export const selectedActor = (): Actor | null => {
  */
 export function addFiles(files: readonly File[]): Promise<void> {
   return pageImageSaves().track(addFilesNow(files));
+}
+
+/** 「我的角色」：放進立繪，有代表色的一起帶（登場的底色） */
+export async function addCharacter(file: File, color: string): Promise<void> {
+  const before = doc().actors.length;
+  await addFiles([file]);
+  if (color && doc().actors.length > before)
+    update((d) => {
+      d.actors[d.actors.length - 1]!.color = color;
+    });
 }
 
 async function addFilesNow(files: readonly File[]): Promise<void> {

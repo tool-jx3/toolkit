@@ -111,6 +111,7 @@ function AddTab({ onAdd }: { onAdd: (id: string) => void }) {
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="立繪" persistKey="hand-prop:base">
         <DocImage
+          cutout
           assets={assets}
           value={image}
           maxSide={3000}
@@ -275,6 +276,7 @@ function ItemTab({ picked, onPick }: { picked: string | null; onPick: (id: strin
             />
             {i.prop === 'image' && (
               <DocImage
+                cutout
                 assets={assets}
                 value={i.image}
                 label="拖放或貼上道具的圖"

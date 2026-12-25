@@ -15,6 +15,7 @@ const c = (id: string, text: string, to: string, more: Partial<Choice> = {}): Ch
   bonus: '',
   target: 7,
   fail: '',
+  early: false,
   ...more,
 });
 const p = (
@@ -28,6 +29,7 @@ const p = (
   name,
   text,
   image: null,
+  puzzle: null,
   gain: '',
   lose: '',
   change: {},

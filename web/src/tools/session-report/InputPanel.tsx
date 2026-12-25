@@ -18,6 +18,7 @@ import {
   TextArea,
   TextInput,
 } from '@/ui';
+import { CharacterPickButton } from '@/ui/CharacterPickButton';
 import { DECORATIONS, type DecorationGroup, type DecorationGroupId } from './decorations';
 import {
   DL_SYSTEMS,
@@ -34,7 +35,7 @@ import {
   type SystemKey,
 } from './model';
 import { slotFor } from './report';
-import { setField, updateReport, useReport } from './store';
+import { setField, TOOL_ID, updateReport, useReport } from './store';
 import { S } from './strings';
 import { TEMPLATES, type TemplateId } from './templates';
 
@@ -360,6 +361,19 @@ function PlayerSection() {
         >
           {S.player.add}
         </Button>
+        <CharacterPickButton
+          tool={TOOL_ID}
+          fills="PC 的名字，探索者角色卡裡有寫玩家的話一起帶"
+          multiple
+          onPick={(c) =>
+            updateReport((d) => {
+              const row = newPlayer(c.player, c.name);
+              const blank = d.players.findIndex((p) => !p.pc && !p.pl && !p.ho);
+              if (blank < 0) d.players.push(row);
+              else d.players[blank] = row;
+            })
+          }
+        />
         <span className="text-xs text-muted">{S.player.hint}</span>
       </div>
     </Section>

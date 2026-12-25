@@ -1,5 +1,6 @@
 /** CCFOLIA 的角色 → 棋子；聊天紀錄 → CCFOLIA 格式的 HTML（站上讀紀錄的工具都讀得進去） */
 import { parseCharacterClipboard } from '@/ccfolia/characterData';
+import type { MyCharacter } from '@/core/characters';
 import { normalizeHex } from '@/core/color';
 import { addPicture } from './files';
 import { blank, type Message, type Piece, type Tables } from './model';
@@ -59,6 +60,16 @@ export async function pieceFromCcfolia(
     missing,
   };
 }
+
+/** 「我的角色」→ 棋子：HP 放在狀態，能力值放在參數（擲骰的 `{STR}` 就會換成數字） */
+export const pieceFromCharacter = (c: MyCharacter, image: string): Omit<Piece, 'id'> => ({
+  ...blank('pieces'),
+  name: c.name.slice(0, 60),
+  image,
+  color: c.color || '#3b82c4',
+  stats: c.hp === null ? [] : [{ name: 'HP', now: c.hp, max: c.hp }],
+  params: c.stats.slice(0, 200).map((s) => ({ name: s.label, value: String(s.value) })),
+});
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

@@ -1,6 +1,7 @@
 /**
  * 「隨機表」分頁（規格 F10～F18）：表的清單、表名、骰子算式、骰值與結果、檢查、讀入。
  */
+
 import {
   ArrowDownNarrowWide,
   CircleAlert,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react';
 import { memo, useMemo, useRef, useState } from 'react';
 import { decodeText, pickFiles, readAsBytes } from '@/core/files';
+import { toDiced } from '@/core/rolltable';
 import {
   Button,
   Chips,
@@ -33,6 +35,7 @@ import {
   useConfirm,
   useToast,
 } from '@/ui';
+import { MyTablesButton } from '@/ui/MyTablesButton';
 import {
   addRow,
   addTable,
@@ -48,7 +51,7 @@ import {
 } from './actions';
 import { DICE_PRESETS } from './dice';
 import { oneLine } from './lines';
-import { LIMITS, ROW_MAX, type RollRow, type RollTable, TABLE_MAX } from './model';
+import { LIMITS, ROW_MAX, type RollRow, type RollTable, TABLE_MAX, TOOL_ID } from './model';
 import { docNow, gesture, selectTable, useCurrentTable, useDoc, useView } from './store';
 import { S } from './strings';
 import { checkTable, formatValues, parseImport, type TableCheck, type TableIssue } from './table';
@@ -156,6 +159,17 @@ function TableList() {
             {S.list.add}
           </Button>
           <ImportButton />
+          <MyTablesButton
+            tool={TOOL_ID}
+            disabled={full}
+            onPick={(t) => {
+              const { dice, lines } = toDiced(t);
+              importTables(
+                [{ name: t.name || S.untitledTable, dice, rows: lines, line: 1 }],
+                'add',
+              );
+            }}
+          />
           <Button size="sm" variant="ghost" icon={<Sparkles />} onClick={onExample}>
             {S.list.example}
           </Button>

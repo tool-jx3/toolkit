@@ -58,7 +58,7 @@ export function toInk(d: BookDoc): string {
           : c.need === 'stat' && stat.has(c.stat)
             ? `{${stat.get(c.stat)} >= ${c.least}} `
             : '';
-    const head = `+ ${need}[${plain(c.text.trim() || '繼續').replace(/\n/g, ' ')}]`;
+    const head = `+ ${need}[${plain(c.text.trim() || '繼續').replace(/\n/g, ' ')}${c.early ? ' # 先選' : ''}]`;
     if (c.roll === 'none') return [`${head} ${go(c.to)}`];
     const bonus = stat.get(c.bonus);
     const dice =
@@ -83,6 +83,7 @@ export function toInk(d: BookDoc): string {
     out.push('', `=== ${part.get(p.id)} ===`);
     /* 標籤算在下一句 */
     if (p.ending) out.push(`# 結局: ${ENDING_LABEL[p.ending]}（${partName(p, 0)}）`);
+    if (p.puzzle) out.push(`# 謎題: ${p.puzzle.name.replace(/[#\]\n]/g, ' ')}`);
     if (p.text.trim()) out.push(plain(p.text.trim()).replace(/\n{2,}/g, '\n'));
     const fx = [
       ...itemsOf(p.gain).map((x) => `${item.get(x)} = true`),

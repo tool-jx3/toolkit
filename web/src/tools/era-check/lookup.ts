@@ -1,6 +1,10 @@
 /** 查詢：某樣東西在某個舞台、某一年是什麼樣子；在文章裡找東西；從文章裡找年份。純計算，不碰畫面 */
 import { ITEMS, type Item, type Phase, type PlaceId, type State } from './data';
 
+export const MIN_YEAR = 1000;
+/** 今年（資料整理到 2026 年） */
+export const MAX_YEAR = Math.max(2026, new Date().getFullYear());
+
 export interface Look {
   state: State;
   /** 現在在哪一段（還沒有、沒查到時沒有） */

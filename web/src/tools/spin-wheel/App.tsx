@@ -1,10 +1,13 @@
 /** 命運輪盤：有權重的選項、紀錄、GIF、給玩家的 HTML。規格：docs/refactor/specs/spin-wheel.md */
+
 import { RotateCw, Undo } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { toWeightedText } from '@/core/rolltable';
 import { pickWeighted, totalWeight } from '@/core/weighted';
 import { Button, Field, Section, Segmented, Select, Tabs } from '@/ui';
 import { DocToolShell, PictureStage } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { MyTablesButton } from '@/ui/MyTablesButton';
 import {
   type PictureClip,
   PictureMotionExport,
@@ -14,7 +17,18 @@ import {
 import { PlayerHtmlButton } from '@/ui/PlayerHtml';
 import { gifPicture, H, HOLD, W, wheelPicture } from './art';
 import { buildHtml, htmlFileName } from './exportHtml';
-import { allEntries, ease, landing, onWheel, slices, THEMES, tool, type WheelDoc } from './model';
+import {
+  allEntries,
+  ease,
+  landing,
+  MAX_ENTRIES,
+  onWheel,
+  slices,
+  THEMES,
+  TOOL_ID,
+  tool,
+  type WheelDoc,
+} from './model';
 import { S, THEME_LABEL } from './strings';
 
 const F = createDocFields(tool);
@@ -26,6 +40,20 @@ function ListTab() {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="選項" persistKey="spin-wheel:list">
+        <MyTablesButton
+          tool={TOOL_ID}
+          does="輪盤的標題與選項會換成那張表。"
+          onPick={(t) =>
+            tool.edit((x) => {
+              x.title = t.name.slice(0, 40);
+              x.list = toWeightedText({ ...t, lines: t.lines.slice(0, MAX_ENTRIES) }).slice(
+                0,
+                4000,
+              );
+              x.gone = [];
+            })
+          }
+        />
         <F.Text label="標題" maxLength={40} {...F.on('title')} />
         <F.Text
           label="一行一個"

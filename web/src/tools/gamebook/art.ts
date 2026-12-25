@@ -24,7 +24,7 @@ import {
 import { checkBook, isSerious, type Report } from './check';
 import { SKIN, type Skin } from './exportHtml';
 import { type BookDoc, type Part, partName } from './model';
-import { choiceLine, effectLines, numbersOf, zeroText } from './numbering';
+import { choiceLine, effectLines, numbersOf, puzzleLine, zeroText } from './numbering';
 import { ENDING_LABEL } from './strings';
 
 /* ---------- 地圖 ---------- */
@@ -363,6 +363,10 @@ export function bookPages(d: BookDoc, images: ReadonlyMap<string, Bitmap> = new 
     for (const t of p.text.trim().split('\n')) {
       if (t.trim()) say(t);
       else gap(LEAD * 0.5);
+    }
+    if (p.puzzle) {
+      gap(8);
+      say(puzzleLine(p), { size: 17, color: P.mark });
     }
     const fx = effectLines(d, p);
     if (fx.length) {

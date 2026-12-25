@@ -26,6 +26,7 @@ import {
 import { SHOES, SOCKS } from '@/core/figure/shoes';
 import { TOPS } from '@/core/figure/tops';
 import * as P from '@/core/flat/parts';
+import { type SharedHead, withHead } from '@/core/flat/share';
 import {
   asArray,
   asBool,
@@ -349,3 +350,10 @@ export function normalize(raw: unknown): FigureDoc {
   };
 }
 export const tool = createDocTool<FigureDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
+/** 換上扁平風頭像的頭；頭像沒有垂到腰以下的長髮 */
+export function fromAvatar(h: SharedHead): Character {
+  const c = withHead(tool.now().now, h);
+  return normalize({
+    now: { ...c, wear: { ...c.wear, hairLength: 'none' }, eyeSize: h.eyeSize },
+  }).now;
+}

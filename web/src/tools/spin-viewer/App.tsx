@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { type AssetImageRef, addImageFile } from '@/core/assets';
 import { copyText } from '@/core/files';
 import { canvasToBlob, loadImage } from '@/core/image';
+import { mountSpin, type SpinConfig, type SpinLive, spinCss } from '@/core/spin/player';
+import { paintSpin, spinRules } from '@/core/spin/rules';
 import type { Picture } from '@/core/vector';
 import { PRESET_BY_ID } from '@/tools/chara-prompt/presets';
 import { drawChara, THUMB_W, thumbHeight } from '@/tools/chara-prompt/thumbs';
@@ -41,8 +43,6 @@ import {
   uid,
 } from './model';
 import { cut, prepared, splitSheet } from './pictures';
-import { mountSpin, type SpinConfig, type SpinLive, spinCss } from './player';
-import { paintSpin, spinRules } from './spin';
 import { PROMPTS, S, SIDE_LABEL } from './strings';
 
 const F = createDocFields(tool);
@@ -195,6 +195,7 @@ function Drop({ k }: { k: Side }) {
       }
     >
       <DocImage
+        cutout
         assets={assets}
         value={value}
         label={`拖放${k === 'front' ? '或貼上' : ''}「${SIDE_LABEL[k]}」`}
@@ -378,6 +379,7 @@ function FaceTab() {
           />
           <Field label="圖" hint="全身的正面，會放大縮小到和正面一樣高。">
             <DocImage
+              cutout
               assets={assets}
               value={face.image}
               label="拖放或貼上差分圖"

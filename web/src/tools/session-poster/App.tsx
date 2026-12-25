@@ -9,10 +9,11 @@ import { EmblemPicker } from '@/ui/EmblemPicker';
 import { PicturePdfButton } from '@/ui/PicturePdf';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { POLISH, usePictureDoc } from '@/ui/Polish';
+import { SessionPickButton } from '@/ui/SessionPickButton';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import { charsOf, posterPicture, SIZES, styleOf } from './art';
 import type { Colors } from './kit';
-import { assets, imageIds, type PosterDoc, tool } from './model';
+import { assets, fillFrom, imageIds, type PosterDoc, tool } from './model';
 import { StyleChoice } from './StyleChoice';
 import { COLOR_LABEL, PALETTE_LABEL, S } from './strings';
 
@@ -25,6 +26,10 @@ function TextTab() {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="文字" persistKey="session-poster:text">
+        <SessionPickButton
+          fills="劇本名、資訊、主持人"
+          onPick={(s) => tool.edit((d) => fillFrom(d, s))}
+        />
         <F.Text
           label="劇本名"
           hint="太長時會分成兩行；打空白可以自己決定在哪裡分。"

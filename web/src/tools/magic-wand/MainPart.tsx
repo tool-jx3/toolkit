@@ -2,6 +2,7 @@
 
 import { Dices, Plus, X } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
+import { wearMagic } from '@/core/magic';
 import { charmOptions, METAL_LABEL, METALS } from '@/core/vector/charms';
 import {
   ITEM_FRAME_LABEL,
@@ -14,6 +15,7 @@ import {
 } from '@/core/vector/magicItems';
 import { Button, IconButton, Section, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
+import { MagicPickButton } from '@/ui/MagicPickButton';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
@@ -27,6 +29,18 @@ function ItemTab() {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="形狀" persistKey="magic-wand:shape">
+        <MagicPickButton
+          tool="magic-wand"
+          fills="顏色、象徵、持有者與口令；形狀不變"
+          onPick={(m) =>
+            tool.edit((d) => {
+              wearMagic(d, m);
+              d.gem = m.main;
+              if (m.name) d.owner = m.name.slice(0, 16);
+              if (m.phrase) d.phrase = m.phrase.slice(0, 40);
+            })
+          }
+        />
         <F.Seg
           label="種類"
           columns={3}

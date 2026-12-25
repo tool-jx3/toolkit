@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import { type MyCharacter, statOf } from '@/core/characters';
 import { withPolish } from '@/core/polish';
 import { asArray, asBool, asHex, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { asImageRef } from '@/ui/DocImage';
@@ -62,6 +63,24 @@ export const blankPc = (): Pc => ({
   values: {},
   image: null,
   body: 'coat',
+});
+/** 「我的角色」→ 名冊的一位 */
+export const pcFrom = (c: MyCharacter, image: AssetImageRef | null): Pc => ({
+  ...blankPc(),
+  name: c.name.slice(0, 40),
+  job: c.job.slice(0, 20),
+  age: c.age,
+  height: c.height,
+  color: c.color || '#6b7280',
+  values: Object.fromEntries(
+    KEYS.flatMap((k) => {
+      const n = statOf(c, k);
+      return n === null ? [] : [[k, n]];
+    }),
+  ),
+  /* 六版的能力值是 3～18，七版是 15～90 */
+  edition: (statOf(c, 'STR') ?? 50) <= 21 && (statOf(c, 'POW') ?? 50) <= 21 ? '6' : '7',
+  image,
 });
 export const initialDoc = (): RosterDoc => ({
   title: '我的探索者',

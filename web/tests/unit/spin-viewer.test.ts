@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { mountSpin } from '../../src/core/spin/player';
+import { paintSpin, spinRules } from '../../src/core/spin/rules';
 import { PRESET_BY_ID } from '../../src/tools/chara-prompt/presets';
 import { fillOrder, nearest, stageOf } from '../../src/tools/spin-viewer/art';
 import { inOrder, turnEnd } from '../../src/tools/spin-viewer/film';
@@ -11,14 +13,12 @@ import {
   solidPlan,
 } from '../../src/tools/spin-viewer/model';
 import { peopleIn } from '../../src/tools/spin-viewer/pictures';
-import { mountSpin } from '../../src/tools/spin-viewer/player';
 import {
   buildSolid,
   type Plane,
   renderSolid,
   type SolidLook,
 } from '../../src/tools/spin-viewer/solid';
-import { paintSpin, spinRules } from '../../src/tools/spin-viewer/spin';
 
 const RING = { count: 72, lo: 0, hi: 360, loop: true };
 const SWING = { count: 9, lo: -40, hi: 40, loop: false };

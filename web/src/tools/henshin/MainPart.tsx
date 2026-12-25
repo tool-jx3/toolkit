@@ -2,12 +2,14 @@
 
 import { useDeferredValue, useMemo } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
+import { wearMagic } from '@/core/magic';
 import { charmOptions } from '@/core/vector/charms';
 import { DRESS_OPTIONS, HAIR_LABEL, HAIRS, WEAPON_LABEL, WEAPONS } from '@/core/vector/heroine';
 import { Button, Field, Section, Tabs } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { MagicPickButton } from '@/ui/MagicPickButton';
 import { PictureMotionExport, PictureMotionStage, useClipPlayback } from '@/ui/PictureMotion';
 import { clipSample, polishTab, usePictureDoc, usePolishedClip } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
@@ -23,8 +25,19 @@ function CastTab() {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="立繪" persistKey="henshin:image">
+        <MagicPickButton
+          tool="henshin"
+          fills="髮型、服裝、武器、顏色、象徵、名字與台詞"
+          onPick={(m) =>
+            tool.edit((d) => {
+              wearMagic(d, m, { name: 16, title: 24 });
+              if (m.phrase) d.shout = m.phrase.slice(0, 40);
+            })
+          }
+        />
         <Field label="去背的立繪" hint="不放就用內建的小人。">
           <DocImage
+            cutout
             assets={assets}
             value={image}
             onChange={(v) =>

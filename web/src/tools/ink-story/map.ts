@@ -12,6 +12,7 @@ export function mapBook(nodes: readonly Node[]): BookDoc {
       name: nodeLabel(n.id),
       text: nodeLabel(n.id),
       image: null,
+      puzzle: null,
       gain: '',
       lose: '',
       change: {},
@@ -33,6 +34,7 @@ export function mapBook(nodes: readonly Node[]): BookDoc {
           bonus: '',
           target: 1,
           fail: '',
+          early: false,
         })),
     }),
   );

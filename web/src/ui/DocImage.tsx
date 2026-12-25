@@ -14,6 +14,7 @@ import type { ProjectBinary } from '@/core/storage';
 import { asInt, asRecord, asText, type DocTool } from '@/core/storage';
 import type { LibraryTab } from './ArtLibraryButton';
 import { Button } from './Button';
+import { AssetCutout } from './CutoutButton';
 import { ImageDrop } from './ImageDrop';
 import { useToast } from './Toast';
 
@@ -38,6 +39,7 @@ export function DocImage({
   maxSide = 1600,
   label = '拖放或貼上圖片',
   library,
+  cutout,
 }: {
   assets: AssetStore;
   value: AssetImageRef | null;
@@ -46,8 +48,21 @@ export function DocImage({
   label?: string;
   /** 多一顆「從素材庫選」；值是先開哪一類（見 FileDrop 的 library） */
   library?: LibraryTab;
+  /** 沒去背的圖多一顆「去背」（立繪、徽章、貼紙這種去過背才好看的欄位給） */
+  cutout?: boolean;
 }) {
   const toast = useToast();
+  const place = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const added = await addImageFile(assets, file, { maxSide });
+      onChange(added.ref);
+      if (!added.persisted)
+        toast({ title: '這張圖沒存進瀏覽器，重新整理後會不見', tone: 'warning' });
+    } catch {
+      toast({ title: `讀不了「${file.name}」`, tone: 'danger' });
+    }
+  };
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <ImageDrop
@@ -55,24 +70,16 @@ export function DocImage({
         library={library}
         hint={`長邊超過 ${maxSide} px 會縮小。`}
         compact
-        onFiles={async (files) => {
-          const file = files[0];
-          if (!file) return;
-          try {
-            const added = await addImageFile(assets, file, { maxSide });
-            onChange(added.ref);
-            if (!added.persisted)
-              toast({ title: '這張圖沒存進瀏覽器，重新整理後會不見', tone: 'warning' });
-          } catch {
-            toast({ title: `讀不了「${file.name}」`, tone: 'danger' });
-          }
-        }}
+        onFiles={(files) => place(files[0])}
       />
       {value ? (
         <div className="flex items-center gap-2 text-sm">
           <span className="min-w-0 flex-1 truncate">
             {value.name || '圖片'}（{value.width} × {value.height}）
           </span>
+          {cutout ? (
+            <AssetCutout assets={assets} image={value} onDone={(file) => void place(file)} />
+          ) : null}
           <Button size="sm" onClick={() => onChange(null)}>
             拿掉
           </Button>

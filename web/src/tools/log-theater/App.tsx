@@ -482,6 +482,7 @@ function CastTab({ missing }: { missing: string[] }) {
                   }}
                 />
                 <DocImage
+                  cutout
                   assets={assets}
                   value={pose.image}
                   label="拖放或貼上立繪"

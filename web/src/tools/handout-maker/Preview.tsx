@@ -39,6 +39,7 @@ import {
   useToast,
 } from '@/ui';
 import { LayoutCanvas, type LayoutSticker, type StickerPhase } from '@/ui/LayoutCanvas';
+import { SendCardsButton } from '@/ui/SendCards';
 import {
   MARK_SIZE_RANGE,
   type Mark,
@@ -49,7 +50,15 @@ import {
   VIEW_STATES,
   type ViewState,
 } from './evidence';
-import { exportAll, exportOne, exportPack, exportPieces, hasUvMarks, renderPng } from './exporter';
+import {
+  exportAll,
+  exportOne,
+  exportPack,
+  exportPieces,
+  handoutsToPrint,
+  hasUvMarks,
+  renderPng,
+} from './exporter';
 import { useEnsureFonts, useFontTick } from './fonts';
 import { gmText } from './gmtext';
 import { type ExportScale, type Handout, SCALES } from './model';
@@ -82,6 +91,7 @@ import {
   setPackPart,
   setPrefs,
   setView,
+  TOOL_ID,
   useActive,
   useDoc,
   usePrefs,
@@ -558,6 +568,14 @@ export function Preview({ exportRef }: { exportRef: Ref<ExportPanelHandle> }) {
                 {S.copyGm}
               </Button>
               <span className="text-xs text-muted">{S.copyGmHint}</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <SendCardsButton
+                from={TOOL_ID}
+                size="sm"
+                make={() => handoutsToPrint(docNow().items)}
+              />
+              <span className="text-xs text-muted">清單裡全部，一張一頁或拼在一起印</span>
             </div>
           </div>
         }

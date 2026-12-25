@@ -642,6 +642,7 @@ export function SignTab() {
             ) : (
               <>
                 <DocImage
+                  cutout
                   assets={assets}
                   value={image}
                   maxSide={1600}

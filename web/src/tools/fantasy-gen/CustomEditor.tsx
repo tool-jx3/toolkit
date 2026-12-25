@@ -2,8 +2,10 @@
  * 自訂產生器的編輯：名稱、表的文字（原作 generator_template 的寫法，見 engine.ts）、即時的檢查（找不到的表、空的表、
  * 停不下來的表、缺少範本）、寫法的說明、刪除。打字的每一段（進到欄位到離開）是一步復原。
  */
+
 import { Trash2 } from 'lucide-react';
 import { useMemo } from 'react';
+import { type RollTable, toWeightedText } from '@/core/rolltable';
 import { historyGesture } from '@/core/storage';
 import {
   Button,
@@ -15,6 +17,7 @@ import {
   TextInput,
   useConfirm,
 } from '@/ui';
+import { MyTablesButton } from '@/ui/MyTablesButton';
 import { removeCustom, updateCustom } from './actions';
 import { checkTables, parseTables } from './engine';
 import { type CustomGenerator, TEMPLATE_TABLES } from './generators';
@@ -52,6 +55,15 @@ export function customIssues(text: string): {
   return { items, tables: Object.keys(rest).length, templates: templates.length };
 }
 
+/** 一張表 → 這裡的寫法：表名一行，每項縮排，機會大的加「^3」 */
+const blockOf = (t: RollTable): string =>
+  [
+    t.name.replace(/[{}[\]|*#]/g, '').trim() || '拿來的表',
+    ...toWeightedText(t, ' ^')
+      .split('\n')
+      .map((l) => `  ${l}`),
+  ].join('\n');
+
 export function CustomEditor({ custom }: { custom: CustomGenerator }) {
   const confirm = useConfirm();
   const check = useMemo(() => customIssues(custom.text), [custom.text]);
@@ -77,6 +89,15 @@ export function CustomEditor({ custom }: { custom: CustomGenerator }) {
           onChange={(e) => updateCustom(custom.id, { text: e.target.value.slice(0, 50_000) })}
         />
       </Field>
+      <MyTablesButton
+        tool={TOOL_ID}
+        does="會接在表的文字最後面，範本裡寫「{表名}」就能用。"
+        onPick={(t) =>
+          updateCustom(custom.id, {
+            text: `${custom.text.trimEnd()}\n\n${blockOf(t)}\n`.slice(0, 50_000),
+          })
+        }
+      />
       <div data-testid="custom-check">
         <IssueList
           items={check.items}

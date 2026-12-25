@@ -78,6 +78,7 @@ import {
   useToast,
   WindowDrop,
 } from '@/ui';
+import { CharacterPickButton } from '@/ui/CharacterPickButton';
 import { GuidedTour, type TourRect, type TourStep } from '@/ui/GuidedTour';
 import { MyPicsButton } from '@/ui/MyPicsButton';
 import {
@@ -1671,6 +1672,26 @@ export function App() {
           iconOnly
           disabled={!!pending || !!progress}
           onFile={(f) => openAdd([f], null)}
+        />
+        <CharacterPickButton
+          tool={TOOL_ID}
+          fills="名字、立繪與身高（沒有寫身高的先當 165 公分）"
+          needImage
+          multiple
+          disabled={!!pending || !!progress}
+          onPick={(c, file) =>
+            commitAdd(
+              [
+                {
+                  file: file!,
+                  name: c.name,
+                  height: Math.min(HEIGHT.max, Math.max(HEIGHT.min, c.height ?? 165)),
+                },
+              ],
+              null,
+              false,
+            )
+          }
         />
         <IconButton label={S.undo} icon={<Undo2 />} onClick={undo} disabled={!canUndo || !!tour} />
         <IconButton label={S.redo} icon={<Redo2 />} onClick={redo} disabled={!canRedo || !!tour} />

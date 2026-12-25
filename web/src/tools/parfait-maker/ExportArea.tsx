@@ -1,10 +1,12 @@
 /** 匯出那一頁：圖片與動畫、圖卡、展示架、3D 檔。 */
+
 import { useMemo, useState } from 'react';
 import type { Picture } from '@/core/vector';
 import { ExportPanel, type ExportSettings, Section, Segmented, useWebpSupport } from '@/ui';
 import { PictureExport } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
-import { baseName, exportModel, exportView, isMoving, viewSize } from './exporting';
+import { SpinPageButton } from '@/ui/SpinPageButton';
+import { baseName, exportModel, exportView, isMoving, spinAround, viewSize } from './exporting';
 import { ASPECTS, MOVES, tool } from './model';
 import { getStage, type OutputKind, patchView, useView } from './session';
 import type { ParfaitStage } from './stage';
@@ -101,6 +103,11 @@ function ViewOutput({ ready }: { ready: number }) {
         resetKey={d}
         headerShortcut
         onExport={(s, ctx) => exportView(needStage(), tool.now(), ready, s, ctx)}
+      />
+      <SpinPageButton
+        from="parfait-maker"
+        title={baseName(d)}
+        around={(make) => spinAround(needStage(), tool.now(), ready, make)}
       />
     </>
   );

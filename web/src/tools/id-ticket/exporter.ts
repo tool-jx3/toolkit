@@ -8,6 +8,7 @@
 import { loadAssetBitmaps } from '@/core/assets';
 import { createEncoder, type GifDither, setPngDpi } from '@/core/encode';
 import { abortError as aborted } from '@/core/encode/cancel';
+import type { SentCard } from '@/core/handoff/cards';
 import { canvasToBlob, makeCanvas } from '@/core/image';
 import type { ExportBatchOutput, ExportOutput } from '@/ui';
 import { ensureAll } from './fonts';
@@ -184,6 +185,22 @@ export async function exportId(
     height: sheet.height,
     details: dpiRow,
   };
+}
+
+/** 正反面配成一張卡，給「卡牌與小冊子列印」（不含出血：那邊自己補） */
+export async function idToPrint(
+  s: IdTicketState,
+  photo: CanvasImageSource | null,
+): Promise<SentCard[]> {
+  const out = await exportId(
+    s,
+    photo,
+    { mode: 'card', faces: 'both', side: 'front', lanyard: 'none' },
+    { signal: new AbortController().signal, onProgress: () => {} },
+  );
+  if (!('files' in out)) return [];
+  const [front, back] = out.files;
+  return [{ name: idTemplate(s.idTemplate).name, front: front!.blob, back: back!.blob }];
 }
 
 /* ---------- 票券 ---------- */

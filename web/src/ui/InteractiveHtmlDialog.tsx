@@ -22,6 +22,7 @@ import { Download, ExternalLink } from 'lucide-react';
 import { type ReactNode, useEffect, useState } from 'react';
 import { downloadText, formatBytes } from '@/core/files';
 import { type InteractiveHtml, openHtmlWindow } from '@/core/interactive';
+import { keepPuzzle } from '@/core/interactive/puzzleFrame';
 import { shareHashLength } from '@/core/share';
 import { imageSavesToWait } from '@/core/storage/pending';
 import { Button, buttonClass } from './Button';
@@ -149,9 +150,11 @@ export function InteractiveHtmlDialog({
           <Button
             icon={<Download />}
             disabled={!done}
-            onClick={() =>
-              done && downloadText(done.standalone, fileName, 'text/html;charset=utf-8')
-            }
+            onClick={() => {
+              if (!done) return;
+              downloadText(done.standalone, fileName, 'text/html;charset=utf-8');
+              keepPuzzle(done.standalone, fileName);
+            }}
           >
             {s.download}
           </Button>

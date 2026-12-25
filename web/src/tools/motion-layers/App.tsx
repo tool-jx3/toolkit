@@ -402,6 +402,7 @@ function ContentPart({ l, b }: { l: Layer; b: Bound }) {
           <>
             <Field label="圖片" hint="去背的 PNG、WebP 最好看；動圖（APNG、GIF、WebP）也會動。">
               <DocImage
+                cutout
                 library="item"
                 assets={assets}
                 value={l.image}

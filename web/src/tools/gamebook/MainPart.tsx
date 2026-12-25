@@ -2,7 +2,8 @@
 import { CircleCheck, FileText, Play, Plus, Shuffle, Trash2, TriangleAlert } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
 import { useAssetBitmaps } from '@/core/assets';
-import { withKit } from '@/core/interactive/playerKit';
+import { playerKit } from '@/core/interactive/playerKit';
+import { puzzleFrame } from '@/core/interactive/puzzleFrame';
 import { OPENING_OPTIONS } from '@/core/vector/openingIds';
 import { Button, Field, Notice, Section, Select, TextArea, TextOutputPanel, useToast } from '@/ui';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
@@ -10,9 +11,10 @@ import { createDocFields } from '@/ui/docFields';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PicturePdfButton } from '@/ui/PicturePdf';
 import { PictureToolShell } from '@/ui/PictureToolShell';
+import { PuzzleField, readPuzzles, usePuzzleHtml } from '@/ui/PuzzleField';
 import { BOX, bookPages, type MapLayout, mapLayout, mapPicture, PAGE } from './art';
 import { checkBook, isSerious, problemText, type Report } from './check';
-import { mountBook } from './engine';
+import { type BookConfig, mountBook } from './engine';
 import { buildHtml, htmlFileName, playConfig, playCss } from './exportHtml';
 import { toInk } from './ink';
 import {
@@ -20,6 +22,7 @@ import {
   type BookDoc,
   type Choice,
   ENDINGS,
+  fileIds,
   freshId,
   imageIds,
   LOOKS,
@@ -31,6 +34,7 @@ import {
   newPart,
   type Part,
   partName,
+  puzzleIds,
   ROLLS,
   type Stat,
   tool,
@@ -41,8 +45,9 @@ import { plainBook, readSource, writeSource } from './numbering';
 import { ENDING_LABEL, LOOK_LABEL, NEED_LABEL, ROLL_LABEL, S } from './strings';
 
 const F = createDocFields(tool);
-const files = docAssets(tool, assets, imageIds);
-const mount = withKit(mountBook);
+const files = docAssets(tool, assets, fileIds);
+const mount = (root: HTMLElement, config: BookConfig) =>
+  mountBook(root, config, { kit: playerKit, frame: puzzleFrame });
 const NEW = '__new';
 /** 選單的「沒有」：選單的值不能是空字串 */
 const NONE = '__none';
@@ -203,11 +208,23 @@ function PartsTab({
             }
           />
         </Field>
+        <Field label="謎題" hint="玩家在這一段直接解；選項要等解開才出現。">
+          <PuzzleField
+            assets={assets}
+            value={one.puzzle}
+            onChange={(v) =>
+              tool.edit((d) => {
+                const p = d.parts[i];
+                if (p) p.puzzle = v;
+              })
+            }
+          />
+        </Field>
         <F.Pick
           label="是不是結局"
           {...orNone(on('ending'))}
           options={ENDINGS.map((v) => ({
-            value: v,
+            value: v || NONE,
             label: v ? ENDING_LABEL[v] : '不是，還會繼續',
           }))}
         />
@@ -272,6 +289,7 @@ function ChoiceEditor({
   const parts = tool.use((d) => d.parts);
   const stats = tool.use((d) => d.stats);
   const c = tool.use((d) => d.parts[part]?.choices[index] ?? NO_CHOICE);
+  const gate = tool.use((d) => !!d.parts[part]?.puzzle?.gate);
   const on = <K extends keyof Choice>(k: K) => ({
     get: (d: BookDoc) => (d.parts[part]?.choices[index] ?? NO_CHOICE)[k],
     set: (d: BookDoc, v: Choice[K]) => {
@@ -327,6 +345,7 @@ function ChoiceEditor({
           <F.Num label="至少多少" min={0} max={999} {...on('least')} />
         </>
       ) : null}
+      {gate ? <F.Switch label="謎題沒解開也能選" hint="放棄、求助的路。" {...on('early')} /> : null}
       <F.Pick
         label="擲骰"
         {...on('roll')}
@@ -559,7 +578,7 @@ async function exportHtml() {
     const blob = await assets.get(p.image.id);
     if (blob) pictures.set(p.image.id, await readImage(blob));
   }
-  return buildHtml(d, pictures);
+  return buildHtml(d, pictures, await readPuzzles(assets, puzzleIds(d)));
 }
 
 export function App() {
@@ -568,7 +587,7 @@ export function App() {
   const [tab, setTab] = useState('book');
   const [view, setView] = useState('play');
   const [from, setFrom] = useState('');
-  useAssetCleanup(tool, assets, imageIds);
+  useAssetCleanup(tool, assets, fileIds);
   const ids = useMemo(() => imageIds(d).filter((x): x is string => !!x), [d]);
   const { bitmaps } = useAssetBitmaps(assets, ids);
   const pictures = useMemo(() => {
@@ -582,9 +601,13 @@ export function App() {
     }
     return out;
   }, [bitmaps]);
+  const puzzles = usePuzzleHtml(assets, puzzleIds(d));
   const report = useMemo(() => checkBook(d), [d]);
   const start = d.parts.findIndex((p) => p.id === from);
-  const config = useMemo(() => playConfig(d, pictures, { from: start }), [d, pictures, start]);
+  const config = useMemo(
+    () => playConfig(d, pictures, { from: start, puzzles }),
+    [d, pictures, start, puzzles],
+  );
   const { look } = d;
   const css = useMemo(() => playCss({ look }), [look]);
   const pick = useCallback((id: string) => {

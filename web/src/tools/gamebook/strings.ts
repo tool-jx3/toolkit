@@ -55,6 +55,8 @@ export const S = {
     lose2: '失敗',
     next: '繼續',
     loose: '這條路還沒寫好。',
+    unsolved: '解開上面的謎題，才能往下走。',
+    solved: '解開了。',
     zero: '{x}變成 0 了。',
     found: '看過的結局：{n} / {all}',
     good: '好結局',

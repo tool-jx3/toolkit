@@ -11,8 +11,9 @@ import {
   TextArea,
   TextInput,
 } from '@/ui';
+import { EraCheckPanel } from '@/ui/EraCheck';
 import { reveal, setFind } from './editor';
-import type { Doc } from './model';
+import type { Doc, Docs, Page } from './model';
 import {
   findAll,
   findVariants,
@@ -90,6 +91,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
         items={[
           { value: 'find', label: '找字與取代', content: <Find onClose={onClose} /> },
           { value: 'variants', label: '寫法不一致', content: <Variants /> },
+          { value: 'era', label: '檢查年代', content: <Era /> },
         ]}
       />
     </Dialog>
@@ -212,6 +214,16 @@ function Find({ onClose }: { onClose: () => void }) {
   );
 }
 
+const allText = (pages: readonly Page[], docs: Docs) =>
+  pages.map((p) => `${p.title}\n${docText(docs[p.id])}`).join('\n');
+
+function Era() {
+  const docs = useDesk((s) => s.docs);
+  const pages = useWork((s) => s.data.pages);
+  const text = useMemo(() => allText(pages, docs), [pages, docs]);
+  return <EraCheckPanel text={text} />;
+}
+
 function Variants() {
   const docs = useDesk((s) => s.docs);
   const host = useDesk((s) => s.host);
@@ -219,8 +231,7 @@ function Variants() {
   const custom = usePrefs((s) => s.data.variants);
   const own = useDeferredValue(custom);
   const list = useMemo(() => {
-    const text = pages.map((p) => `${p.title}\n${docText(docs[p.id])}`).join('\n');
-    return findVariants(text, own);
+    return findVariants(allText(pages, docs), own);
   }, [pages, docs, own]);
   const { replace, note } = useReplace();
   return (
