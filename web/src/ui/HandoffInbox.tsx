@@ -5,7 +5,7 @@
  *
  *   <HandoffInbox tool={TOOL_ID} ask="…" onReceive={async (text) => '收到了什麼' | null} />
  *
- * `onReceive` 回傳通知的文字；看不懂的內容回傳 null（不通知）。
+ * `onReceive` 回傳通知的文字；看不懂的內容回傳 null（不通知）。送來的是圖時改用 `onHandoff`，拿到整份交接資料。
  */
 import { useEffect, useRef, useState } from 'react';
 import { type Handoff, readHandoffId, takeHandoff, waitHandoff } from '@/core/handoff';
@@ -21,21 +21,24 @@ export function HandoffInbox({
   tool,
   ask,
   onReceive,
+  onHandoff,
 }: {
   tool: string;
   ask: string;
-  onReceive: (text: string) => string | null;
+  /** 送來的是文字 */
+  onReceive?: (text: string) => string | null;
+  /** 送來的是圖這一類的檔案 */
+  onHandoff?: (h: Handoff) => string | null | Promise<string | null>;
 }) {
   const toast = useToast();
   const confirm = useConfirm();
   const [waiting, setWaiting] = useState(false);
-  const receive = useRef(onReceive);
-  receive.current = onReceive;
+  const receive = useRef({ onReceive, onHandoff });
+  receive.current = { onReceive, onHandoff };
   useEffect(() => {
     if (started.has(tool)) return;
     started.add(tool);
     const apply = async (h: Handoff, first: boolean) => {
-      const text = await h.blob.text();
       const from = getTool(h.from)?.name ?? '別的工具';
       if (
         first &&
@@ -47,7 +50,13 @@ export function HandoffInbox({
         }))
       )
         return;
-      const title = receive.current(text);
+      const { onReceive: asText, onHandoff: asFile } = receive.current;
+      let title: string | null = null;
+      try {
+        title = asFile ? await asFile(h) : (asText?.(await h.blob.text()) ?? null);
+      } catch {
+        toast({ title: `「${from}」送來的東西讀不了`, tone: 'danger' });
+      }
       if (title) toast({ title, tone: 'success' });
     };
     void (async () => {

@@ -65,6 +65,7 @@ function LogTab() {
         <FileDrop
           accept=".html,.htm,.txt,text/html,text/plain"
           multiple
+          mineFiles="log"
           paste="off"
           compact
           label="CCFOLIA 的日誌（HTML）"

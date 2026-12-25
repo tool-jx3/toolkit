@@ -1,8 +1,12 @@
 /** 匯出那一頁：動圖與影片、動作檔、停住的一格 */
 import { Download, ExternalLink } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { CHARA_PROMPT_ID, POSE_DOLL_ID, sendPose } from '@/core/doll/share';
+import { BODIES } from '@/core/doll/bodies';
+import { AVATAR_STUDIO_ID, CHARA_PROMPT_ID, POSE_DOLL_ID, sendPose } from '@/core/doll/share';
+import { bakeTrack, encodeTrack } from '@/core/doll/track';
+import { momentOf as actingOf } from '@/core/doll/tween';
 import { downloadBlob } from '@/core/files';
+import { getTool } from '@/registry';
 import {
   Button,
   ExportPanel,
@@ -14,6 +18,7 @@ import {
   useWebpSupport,
 } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
+import { useSendOver } from '@/ui/useSendOver';
 import { exportScreen, type MotionFile, motionFile, nameOf } from './exporting';
 import { ASPECTS, figureAt, sizeOf, TOOL_ID, tool } from './model';
 import type { Clip } from './motion';
@@ -151,6 +156,7 @@ function Files({ clip, time }: { clip: Clip; time: () => number }) {
     downloadBlob(f.blob, f.fileName);
     toast({ title: `已下載 ${f.fileName}`, tone: 'success' });
   };
+  const { send: sendOver, busy: sending } = useSendOver(TOOL_ID);
   const send = async (to: typeof POSE_DOLL_ID | typeof CHARA_PROMPT_ID) => {
     const d = tool.now();
     const l = live().actor?.getLook() ?? { yaw: 25, pitch: 6 };
@@ -203,6 +209,31 @@ function Files({ clip, time }: { clip: Clip; time: () => number }) {
         </p>
         <Button variant="primary" icon={<Download />} className="self-start" onClick={save}>
           下載動作檔
+        </Button>
+      </Section>
+      <Section
+        title="整段動作送給捏好的角色"
+        fixed
+        description="立體捏角色裡的角色會照著動，可以存成動圖。"
+      >
+        <Button
+          icon={<ExternalLink />}
+          loading={sending}
+          className="self-start"
+          onClick={() =>
+            sendOver(AVATAR_STUDIO_ID, () => {
+              const d = tool.now();
+              const track = bakeTrack(nameOf(d), playLength(clip, d), (t) =>
+                actingOf(figureAt({ ...d, body: BODIES[0]!.body }, momentOf(clip, d, t))),
+              );
+              return {
+                blob: new Blob([encodeTrack(track)], { type: 'application/json' }),
+                name: track.name,
+              };
+            })
+          }
+        >
+          送到{getTool(AVATAR_STUDIO_ID)?.name}
         </Button>
       </Section>
       <Section

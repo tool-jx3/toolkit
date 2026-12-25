@@ -1,6 +1,11 @@
 /** 匯出：圖片、表情差分、動圖、3D 檔 */
+import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
+import { motionOf } from '@/core/doll/motions';
+import { keepThings } from '@/core/mine/shelf';
+import { getTool, hrefToToolId } from '@/registry';
 import {
+  Button,
   Chips,
   ExportPanel,
   type ExportSettings,
@@ -10,12 +15,23 @@ import {
   useWebpSupport,
 } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
+import { useSendOver } from '@/ui/useSendOver';
 import { exportImage, exportModel, exportMoods, exportMotion, sizeOf } from './exporting';
-import { ASPECTS, MOTIONS, tool } from './model';
+import {
+  ASPECTS,
+  CAMERA_MOTIONS,
+  type CameraMotion,
+  DOLL_MOTIONS,
+  dollOf,
+  type Motion,
+  TOOL_ID,
+  tool,
+} from './model';
 import { MOODS } from './moods';
 import { getStudio, type OutputKind, patchView, useView } from './session';
 import { MOTION_HINT, MOTION_LABEL, OUTPUT_LABEL, S } from './strings';
 import type { Studio } from './studio';
+import { useTrack } from './tracks';
 
 const F = createDocFields(tool);
 const KINDS = ['image', 'moods', 'motion', 'model'] as const satisfies readonly OutputKind[];
@@ -127,7 +143,15 @@ function MoodsOut() {
     </>
   );
 }
+function ToolLink({ id }: { id: string }) {
+  return (
+    <a href={hrefToToolId(id)} target="_blank" rel="noreferrer">
+      {getTool(id)?.name}
+    </a>
+  );
+}
 function MotionOut() {
+  const track = useTrack();
   const d = tool.use((v) => v);
   const webp = useWebpSupport();
   const [set, setSet] = useState(start('webp'));
@@ -135,26 +159,58 @@ function MotionOut() {
   return (
     <>
       <Section title="動作" persistKey="avatar-studio:motion">
-        <F.Seg
+        <F.Pick<Motion>
           label="怎麼動"
-          hint={MOTION_HINT[d.motion]}
+          hint={
+            MOTION_HINT[d.motion as CameraMotion] ??
+            (d.motion === 'own'
+              ? undefined
+              : '從現在的姿勢動起來；走路、跳舞這些整個身體都會換掉。')
+          }
           get={(v) => v.motion}
           set={(v, x) => {
+            const id = dollOf(x);
+            if (id) v.seconds = motionOf(id).seconds;
             v.motion = x;
           }}
-          options={MOTIONS.map((value) => ({ value, label: MOTION_LABEL[value] }))}
+          options={[
+            {
+              label: '待機與鏡頭',
+              options: CAMERA_MOTIONS.map((value) => ({ value, label: MOTION_LABEL[value] })),
+            },
+            {
+              label: '人自己動',
+              options: DOLL_MOTIONS.map((id) => ({
+                value: `doll:${id}` as const,
+                label: motionOf(id).name,
+              })),
+            },
+            ...(d.track
+              ? [{ label: '送來的動作', options: [{ value: 'own' as const, label: d.track.name }] }]
+              : []),
+          ]}
         />
+        {track === 'missing' && d.motion === 'own' ? (
+          <Notice tone="warning">送來的動作不見了，請再送一次。</Notice>
+        ) : null}
         <F.Slide
           label="一圈多久"
-          min={1}
-          max={12}
-          step={0.5}
+          min={0.5}
+          max={30}
+          step={0.1}
           unit="秒"
           get={(v) => v.seconds}
           set={(v, x) => {
             v.seconds = x;
           }}
         />
+        <p className="m-0 text-sm text-muted">
+          還要別的動作：
+          <ToolLink id="gym-motion" />
+          （680 個動作）、
+          <ToolLink id="motion-capture" />
+          （從影片抓）做好之後，按「送到立體捏角色」就會出現在這裡。
+        </p>
       </Section>
       <Frame />
       <ExportPanel
@@ -184,6 +240,7 @@ function MotionOut() {
   );
 }
 function ModelOut() {
+  const { send, busy: sending } = useSendOver(TOOL_ID);
   const d = tool.use((v) => v);
   const busy = useView((s) => s.data.busy);
   const [set, setSet] = useState(start('vrm'));
@@ -236,6 +293,33 @@ function ModelOut() {
         headerShortcut
         onExport={(s, ctx) => exportModel(studio(), tool.now(), s.format, ctx)}
       />
+      <Section
+        title="在別的工具用這個角色"
+        fixed
+        description="把 VRM 直接送過去，會開新分頁。到那裡可以套動作、抓影片裡的動作、看布娃娃重力。"
+      >
+        <div className="flex flex-wrap gap-2">
+          {(['figure-viewer', 'motion-capture'] as const).map((id) => (
+            <Button
+              key={id}
+              icon={<ExternalLink />}
+              disabled={busy || sending}
+              onClick={() =>
+                send(id, async () => {
+                  const r = await exportModel(studio(), tool.now(), 'vrm', {
+                    signal: new AbortController().signal,
+                    onProgress: () => {},
+                  });
+                  keepThings([{ blob: r.blob, name: r.fileName }], true);
+                  return { blob: r.blob, name: r.fileName };
+                })
+              }
+            >
+              送到{getTool(id)?.name}
+            </Button>
+          ))}
+        </div>
+      </Section>
       <Notice tone="info">
         用這個工具做的角色是你的，要改、要放進直播或遊戲都可以。VRM 檔裡寫的也是這樣。
       </Notice>

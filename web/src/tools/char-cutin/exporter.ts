@@ -25,7 +25,7 @@ import {
 } from '@/core/video';
 import { hasBackdrop, type OutSettings } from './model';
 import { exportTimes, frameMs } from './motion';
-import { BADGE_FONT, paintFrame } from './paint';
+import { BADGE_FONT, crewAt, paintFrame } from './paint';
 import { compose } from './scenes';
 import type { Shot } from './shot';
 import { S } from './strings';
@@ -146,7 +146,7 @@ function drawAt(
 ): void {
   const flashOnMarks = shot.input.flashOnMarks && backdrop === null;
   const layers = compose(shot.kind, { ...shot.input, t, flashOnMarks });
-  paintFrame(c2d, width, height, layers, shot.crew, backdrop);
+  paintFrame(c2d, width, height, layers, crewAt(shot.crew, t / shot.pace), backdrop);
 }
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));

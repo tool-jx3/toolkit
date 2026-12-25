@@ -2,6 +2,9 @@
 import { Matrix4, Vector3 } from 'three';
 import type { Figure as Stance } from '@/core/doll/doc';
 import type { Standing } from '@/core/doll/figures';
+import { motionOf, moving } from '@/core/doll/motions';
+import { trackAt } from '@/core/doll/track';
+import type { Moment } from '@/core/doll/tween';
 import type { Avatar } from './avatar';
 import type { Order } from './client';
 import type { Wardrobe } from './dress';
@@ -15,10 +18,11 @@ import {
   seatOf,
   wearParts,
 } from './look';
-import { type AvatarDoc, aspectOf, type Motion, type Scene } from './model';
+import { type AvatarDoc, aspectOf, dollOf, type Motion, type Scene } from './model';
 import { matricesOf, standFor } from './posing';
 import { B, type Rig, rigOf, type Weights } from './rig';
 import { type AvatarStage, type Camera3, createStage } from './stage';
+import { trackNow } from './tracks';
 
 export const SHOTS = ['full', 'half', 'bust', 'face'] as const;
 export type Shot = (typeof SHOTS)[number];
@@ -46,7 +50,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
   let stand: Standing | null = null;
   /** 現在畫出來的臉（眨眼時和文件不一樣） */
   let faceNow = '';
-  let moving = false;
+  let playing = false;
   const seen = new Map<string, readonly unknown[]>();
   /** 相關的設定沒變就不用重做 */
   const once = (key: string, deps: readonly unknown[], make: () => void) => {
@@ -70,11 +74,13 @@ export function createStudio(canvas: HTMLCanvasElement) {
     faceNow = key;
     stage.set('head', headParts(a, rig, x));
   };
-  const place = (d: AvatarDoc, breath = 0) => {
+  /** acting＝播動作的那一刻；手上的東西照角色自己的 */
+  const place = (d: AvatarDoc, breath = 0, acting: Moment | null = null) => {
     if (!worn) return;
+    const pose = acting ? { ...d.pose, ...acting, held: d.pose.held } : d.pose;
     const { body, outfit } = worn.order;
-    stand = standFor(d.pose, body, outfit.shoes, breath);
-    matrices = matricesOf(stand, d.pose, body);
+    stand = standFor(pose, body, outfit.shoes, breath, !!acting);
+    matrices = matricesOf(stand, pose, body);
     stage.pose(rigOf(body), matrices);
   };
   const light = (s: Scene) => {
@@ -122,7 +128,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
     });
     once('scene', [d.scene], () => {
       light(d.scene);
-      if (!moving) breeze(d.scene, 0.9);
+      if (!playing) breeze(d.scene, 0.9);
     });
   }
   /** 影子要照到的範圍 */
@@ -173,16 +179,26 @@ export function createStudio(canvas: HTMLCanvasElement) {
     return { yaw, pitch, span, at: [p.x, p.y - down * k, p.z], fov };
   }
 
+  /** 人自己動的動作：這一刻的樣子；鏡頭與待機的動作是 null */
+  function actingAt(kind: Motion, t: number, d: AvatarDoc): Moment | null {
+    if (kind === 'own') {
+      const track = trackNow(d);
+      return track && trackAt(track, t);
+    }
+    const id = dollOf(kind);
+    return id && moving(d.pose, motionOf(id), t);
+  }
+
   /** 動作的一格：t 是 0～1，頭尾接得起來；回傳鏡頭要多轉幾度 */
   function move(kind: Motion, t: number, seconds: number, d: AvatarDoc | null = doc): number {
     const v = d && shown(d);
     if (!d || !v) return 0;
-    moving = true;
+    playing = true;
     const a = t * Math.PI * 2;
     const cycles = Math.max(1, Math.round(seconds / 2.2));
     breeze(d.scene, a * cycles, 1.25);
     if (kind === 'turn') return t * 360;
-    place(d, Math.sin(a * Math.max(1, Math.round(seconds / 3))));
+    place(d, Math.sin(a * Math.max(1, Math.round(seconds / 3))), actingAt(kind, t, d));
     const k = blinkAt(t, seconds);
     const x: Expression = { ...d.x, openL: d.x.openL * k, openR: d.x.openR * k };
     if (kind === 'talk') {
@@ -196,7 +212,7 @@ export function createStudio(canvas: HTMLCanvasElement) {
   }
   /** 停下來：回到文件的樣子 */
   function rest(d: AvatarDoc | null = doc): void {
-    moving = false;
+    playing = false;
     const v = d && shown(d);
     if (!d || !v) return;
     place(d);

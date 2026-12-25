@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { type ReactNode, useCallback, useDeferredValue, useMemo, useState } from 'react';
-import { useAssetBitmaps } from '@/core/assets';
+import { movingSeconds, useAssetBitmaps, useAssetImage } from '@/core/assets';
 import { EASING_CHOICES } from '@/core/timeline';
 import { emblemName } from '@/core/vector/emblems';
 import {
@@ -341,6 +341,28 @@ function LayerEditor({
   );
 }
 
+/** 自己會動的東西（Lottie、動圖）：速度、要不要重播、總長對齊 */
+function PlayedPart({ b, long }: { b: Bound; long: number }) {
+  const duration = tool.use((d) => d.duration);
+  return (
+    <>
+      <F.Slide label="速度" min={10} max={400} step={5} unit="%" {...b.on('speed')} />
+      <F.Switch label="播完從頭再播" {...b.on('again')} />
+      {Math.abs(duration - long) > 0.01 && long >= 0.5 && long <= MAX_SECONDS && (
+        <Button size="sm" onClick={() => tool.edit((d) => setDuration(d, long))}>
+          總長改成和它一樣（{long} 秒）
+        </Button>
+      )}
+    </>
+  );
+}
+function MovingPart({ l, b }: { l: Layer; b: Bound }) {
+  const { bitmap } = useAssetImage(assets, l.image?.id);
+  const seconds = movingSeconds(bitmap);
+  if (!seconds) return null;
+  return <PlayedPart b={b} long={Math.round((seconds / l.speed) * 1000) / 10} />;
+}
+
 function ContentPart({ l, b }: { l: Layer; b: Bound }) {
   const lines = l.kind === 'shape' && isLine(l.shape);
   const drawn = l.kind === 'text' || l.kind === 'shape' || l.kind === 'emblem';
@@ -377,14 +399,17 @@ function ContentPart({ l, b }: { l: Layer; b: Bound }) {
           </Field>
         )}
         {l.kind === 'image' && (
-          <Field label="圖片" hint="去背的 PNG、WebP 最好看。">
-            <DocImage
-              library="item"
-              assets={assets}
-              value={l.image}
-              onChange={(v) => b.put('image', v)}
-            />
-          </Field>
+          <>
+            <Field label="圖片" hint="去背的 PNG、WebP 最好看；動圖（APNG、GIF、WebP）也會動。">
+              <DocImage
+                library="item"
+                assets={assets}
+                value={l.image}
+                onChange={(v) => b.put('image', v)}
+              />
+            </Field>
+            <MovingPart l={l} b={b} />
+          </>
         )}
         {l.kind === 'lottie' && <LottiePart l={l} b={b} />}
         {l.kind === 'flow' && (
@@ -530,7 +555,6 @@ function ContentPart({ l, b }: { l: Layer; b: Bound }) {
 }
 function LottiePart({ l, b }: { l: Layer; b: Bound }) {
   const toast = useToast();
-  const duration = tool.use((d) => d.duration);
   const long = Math.round((l.film / (l.speed / 100)) * 100) / 100;
   return (
     <>
@@ -580,17 +604,7 @@ function LottiePart({ l, b }: { l: Layer; b: Bound }) {
           )}
         </div>
       </Field>
-      {l.lottie && (
-        <>
-          <F.Slide label="速度" min={10} max={400} step={5} unit="%" {...b.on('speed')} />
-          <F.Switch label="播完從頭再播" {...b.on('again')} />
-          {Math.abs(duration - long) > 0.01 && long >= 0.5 && long <= MAX_SECONDS && (
-            <Button size="sm" onClick={() => tool.edit((d) => setDuration(d, long))}>
-              總長改成和它一樣（{long} 秒）
-            </Button>
-          )}
-        </>
-      )}
+      {l.lottie && <PlayedPart b={b} long={long} />}
     </>
   );
 }

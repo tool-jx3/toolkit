@@ -84,7 +84,7 @@
 | puzzle-sheet | 本站（2026-12-22 引入時沒做的；規格 1.8、D8） | — | 數織的彩色格子與更大的圖；殺手數獨、對角線數獨、6 × 6 的小數獨；找字用不規則外形（剪影裡才有字）；迷宮的圓形與立體交叉、從圖片外形挖；玩家的 HTML 加計時與提示（一段一段開 GM 說明的提示）；把題目直接放進 CCFOLIA 房間 ZIP、送到線索道具產生器當底圖（`core/handoff`） | 小～中 |
 | point-map | 本站（2026-12-22 引入時沒做的；規格 1.7、D9；功能參考 [ilkkahanninen/mapmaker](https://github.com/ilkkahanninen/mapmaker) `1da0441`，未授權） | — | 真正的「送到劇本排版台」（現在是複製＋開新分頁：scenario-editor 沒有收件的入口，要先決定送來的內容是開新作品還是接在目前的作品後面）；描述裡提到別的地點時跟著改名改號；兩端各自上鎖；從室內平面圖產生器（floor-plan）的房間清單帶進地點；玩家版做成可以點的單檔 HTML（和 clue-map 的分工要先想） | 小～中 |
 | three-view | 本站（2026-12-22 引入時沒做的；規格 1.9、D7、D8、D10；原作 [chihaya369/voxmitsu](https://github.com/chihaya369/voxmitsu) `bde8cc4`） | MIT | 多色列印（色別的體積分割、多色 3MF、色別 STL）、表面色 3MF、FBX、Unity／Blender 的製作套件、印刷檢查（肉厚、重心、接地）；圖片自己的顏色貼到表面、正面的雕刻、文字的外框與影子；漂浮、跳躍的動作；側面改成從左邊看；GLB 合併平面（檔案變小，要處理交界的縫）；送到房間 ZIP；`createOrbitView` 的平行投影選項（之後別的工具也要用時） | 小～中 |
-| reveal-map | 本站（2026-12-22 引入時沒做的；規格 1.8；六角探索另有 [m3rl1n0f4mb3r/campaign-mapper](https://github.com/m3rl1n0f4mb3r/campaign-mapper) `49e2a0e`，MIT，還沒讀） | — | **其他地圖工具也能「在地圖揭露台開啟」**（battlemap、map-editor、world-map、tile-map、cross-section；收件的一邊已經做好，照 floor-plan F345 加一顆按鈕，帶「1 格幾 px」，battlemap 可以帶房間的範圍）；玩家視窗依真實尺寸顯示（1 格＝1 吋，平放的電視）；把量距離、GM 指的位置給玩家看；先準備好幾步再一次送出；好幾個隊伍的棋子；照牆的視線（`core/vtt` 有牆的資料）；同一張地圖換一張圖（白天與晚上）；沒揭開的地方用雲霧的圖樣；走過的路跡 | 小～中 |
+| reveal-map | 本站（2026-12-22 引入時沒做的；規格 1.8；六角探索另有 [m3rl1n0f4mb3r/campaign-mapper](https://github.com/m3rl1n0f4mb3r/campaign-mapper) `49e2a0e`，MIT，還沒讀） | — | world-map、cross-section 也能「在地圖揭露台開啟」（`SendMapButton`；其他地圖工具 2026-12-25 做好了），battlemap 帶房間的範圍；玩家視窗依真實尺寸顯示（1 格＝1 吋，平放的電視）；把量距離、GM 指的位置給玩家看；先準備好幾步再一次送出；好幾個隊伍的棋子；照牆的視線（`core/vtt` 有牆的資料）；同一張地圖換一張圖（白天與晚上）；沒揭開的地方用雲霧的圖樣；走過的路跡 | 小～中 |
 | retro-sign | 本站（2026-12-22 引入時沒做的；規格 1.7、D2、D5、D7；參考 [kanade0525/showa-retro-css](https://github.com/kanade0525/showa-retro-css) `2f6e713`、[QuQuLa89/neon-through-glass](https://github.com/QuQuLa89/neon-through-glass) `ab47fcc`，都是 MIT） | — | 整條商店街（好幾塊招牌排在一面牆上，遠近與高低；要先想和 foreground-frame、room-layout 的分工）；一次做很多家（貼一份店名清單，隨機配種類與新舊）；雨夜（濕的牆與地面的倒影、玻璃上的水珠）；由右到左的橫書（戰前的寫法）；側掛的天色可以關掉或換（現在跟著時間）；更多種招牌（屋頂上的大看板、立在地上的電照立牌、理髮廳的旋轉燈、菸店的小窗）；**接到其他工具**（room-zip 放進房間當前景或道具、screenshot-fx 做演出、polaroid 變成照片；這三個都還沒有 `core/handoff` 的收件端，要先在那邊加）；`missingGlyphs` 可以給其他用日文字型的工具提醒缺字（text-fx、cutin、lyric-fx） | 小～中 |
 | skill-card | 本站（2026-12-06 第一批沒做的；規格 1.8、D10、D12） | — | 說明文字的格式（粗體等）、特殊硬幣（不可破壞、切除）、點卡上的關鍵字看說明、卡片與技能格的拖曳排序 | 小～中 |
 | mystery-cast | 本站（2026-12-06 第一批沒做的；規格 1.7、D5） | — | 希望一覽的格子直接打數字改希望；依希望加權抽的第二種公平隨機；填寫連結的 QR code；把結果送去別的工具（劇本時間表的人物、房間 ZIP 的棋子）；玩家「當觀眾也可以」、一人演兩個角色 | 小～中 |
@@ -162,7 +162,7 @@
 | variant-manager | [kou0197/TRPG_Palette](https://github.com/kou0197/TRPG_Palette)（`34f9c3f`，2026-12-19） | 未授權（只參考功能） | 角色、衣裝、表情差分的常用盤：直接拖進 CCFOLIA、記錄哪個劇本用過哪些差分 | 小～中 |
 | clue-map | [mpetroff/pannellum](https://github.com/mpetroff/pannellum)（`a5def8b`，2026-12-19） | MIT（投影的做法參考改寫，附 UPSTREAM_LICENSE） | 360 度場景 2026-12-22 做了一個場景的版本。還沒做的：好幾個場景用箭頭熱點連起來走動；開場轉到指定的方向後自動慢慢轉 | 中 |
 
-- gym-motion 還沒做的（2026-12-25，規格 `specs/gym-motion.md`）：把整段動作直接送到影片動作捕捉、套在自己的 VRM 上（現在是先存 BVH 或 GLB）；送姿勢到人物姿勢參考時，手上的器材一起過去。
+- gym-motion 還沒做的（2026-12-25，規格 `specs/gym-motion.md`）：把整段動作直接送到影片動作捕捉、套在自己的 VRM 上（現在是先存 BVH 或 GLB；立體捏角色的角色 2026-12-25 起可以直接送）；送姿勢到人物姿勢參考時，手上的器材一起過去。
 
 ## 內部改善
 

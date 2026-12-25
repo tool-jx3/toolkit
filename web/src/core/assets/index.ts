@@ -23,7 +23,10 @@ import { createImageStore, detectImageType, type ImageSaveFailure, loadImage } f
 import type { ToolStore } from '../storage';
 import { markOpen, onKeepThisTab, openElsewhere } from '../storage/tabs';
 
+import { attachFrames, closeFrames } from './moving';
+
 export * from './images';
+export { frameAt, movingSeconds } from './moving';
 
 export interface AssetAddResult {
   id: string;
@@ -34,6 +37,8 @@ export interface AssetAddResult {
 }
 
 export interface AssetStore {
+  /** 會動的圖連影格一起讀（見 `./moving`）；加入時不縮小，才不會只剩第一格 */
+  readonly moving: boolean;
   /** 加入一張圖（同內容只存一份）；回傳 id 與是否成功保存 */
   add(blob: Blob): Promise<AssetAddResult>;
   /** 以指定的 id 存入（讀專案檔時用，保留檔案裡的 id） */
@@ -161,7 +166,10 @@ export function assetFileInfo(bytes: Uint8Array): { ext: string; mime: string } 
 /**
  * 建立工具的圖片資產庫（IndexedDB 資料庫 `trpg-toolkit:tool:<toolId>:<name>`，與 createImageStore 相同）。
  */
-export function createAssetStore(toolId: string, { name = 'assets' } = {}): AssetStore {
+export function createAssetStore(
+  toolId: string,
+  { name = 'assets', moving = false }: { name?: string; moving?: boolean } = {},
+): AssetStore {
   const db = createImageStore(toolId, name);
   const blobs = new Map<string, Blob>();
   const bitmaps = new Map<string, Promise<ImageBitmap | undefined>>();
@@ -189,7 +197,11 @@ export function createAssetStore(toolId: string, { name = 'assets' } = {}): Asse
     blobs.delete(id);
     saved.delete(id);
     bitmaps.delete(id);
-    decoded.get(id)?.close?.();
+    const old = decoded.get(id);
+    if (old) {
+      closeFrames(old);
+      old.close?.();
+    }
     decoded.delete(id);
     const u = urls.get(id);
     if (u) URL.revokeObjectURL(u);
@@ -256,6 +268,7 @@ export function createAssetStore(toolId: string, { name = 'assets' } = {}): Asse
   });
 
   const store: AssetStore = {
+    moving,
     async add(blob) {
       const bytes = new Uint8Array(await blob.arrayBuffer());
       const id = await assetIdFor(bytes);
@@ -286,6 +299,7 @@ export function createAssetStore(toolId: string, { name = 'assets' } = {}): Asse
           return undefined;
         }
         const bmp = await loadImage(b);
+        if (moving) await attachFrames(bmp, b);
         decoded.set(id, bmp);
         return bmp;
       });
@@ -299,6 +313,7 @@ export function createAssetStore(toolId: string, { name = 'assets' } = {}): Asse
       if (!bmp) return;
       decoded.delete(id);
       bitmaps.delete(id);
+      closeFrames(bmp);
       bmp.close?.();
     },
     async url(id) {

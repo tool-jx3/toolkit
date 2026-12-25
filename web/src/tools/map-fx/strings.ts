@@ -407,6 +407,17 @@ export const S = {
       failedTitle: '圖塊地圖編輯器沒能把圖送過來',
       retry: '請回圖塊地圖編輯器再送一次，或在那裡匯出 PNG 之後在這裡讀入。',
     },
+    /* 其他畫地圖的工具（2026-12-25，共用的「送到跑團工具」；有格子，沒有房間的範圍） */
+    other: (tool: string) => ({
+      replaceTitle: `要用${tool}送來的圖取代目前的地圖嗎？`,
+      loadTitle: `要讀入${tool}送來的圖嗎？`,
+      loaded: (name: string) => `已讀入${tool}送來的「${name}」`,
+      grid: (px: number) => `房間遮罩 ZIP 的「1 格幾 px」改成 ${px} px（和地圖的格子對齊）。`,
+      waiting: `正在接收${tool}送來的圖…`,
+      timeoutTitle: `沒有收到${tool}送來的圖`,
+      failedTitle: `${tool}沒能把圖送過來`,
+      retry: `請回${tool}再送一次，或在那裡存成 PNG 之後在這裡讀入。`,
+    }),
   },
 
   /* 匯出 */

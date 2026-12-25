@@ -4,7 +4,9 @@
  */
 import { Trash2 } from 'lucide-react';
 import { Button, Field, FieldRow, NumberInput, Section, Segmented, TextInput } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { OptionalNumberInput } from '@/ui/OptionalNumberInput';
+import { withImage } from '../images';
 import { FREE_GAP, PAPER_H, PAPER_W } from '../model/image';
 import {
   CORNERS,
@@ -214,6 +216,10 @@ function PageImgProps({ o }: { o: PageImg }) {
         <Button size="sm" variant="secondary" onClick={() => void reselectPimg(o.id)}>
           重新選擇圖片
         </Button>
+        <MyPicsButton
+          accept="image/*"
+          onFile={(f) => void withImage(f, () => reselectPimg(o.id))}
+        />
         <Button size="sm" variant="danger" icon={<Trash2 />} onClick={() => deletePimg(o.id)}>
           刪除這張圖片
         </Button>

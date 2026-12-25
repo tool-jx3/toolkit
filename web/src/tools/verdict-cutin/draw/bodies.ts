@@ -2,6 +2,7 @@
  * 主題形狀：外形（表面照它裁）、後面的東西、疊在表面上的東西。座標的原點是中心，半徑 s.R。
  * under、over 只畫線條與陰影，表面的顏色由 surface.ts 畫。加一種形狀的步驟在規格第 5 節。
  */
+import { frameAt } from '@/core/assets';
 import { hashSigned, hashUnit } from '@/core/timeline/random';
 import type { BodyId } from '../model';
 import { alpha, type Ctx, disc, glow, mix, polar, polyPath, type Scene, TAU } from './base';
@@ -850,7 +851,13 @@ export const BODY: Record<BodyId, Body> = {
         /* 失敗類先去掉顏色，再染成這種結果的顏色 */
         if (s.v.tone === 'fail' || s.v.tone === 'dark') ctx.filter = 'grayscale(1)';
         ctx.translate(R * 0.04 * Math.sin(s.t * 0.9), 0);
-        ctx.drawImage(img as CanvasImageSource, (-w * k) / 2, (-h * k) / 2, w * k, h * k);
+        ctx.drawImage(
+          frameAt(img, s.t) as CanvasImageSource,
+          (-w * k) / 2,
+          (-h * k) / 2,
+          w * k,
+          h * k,
+        );
         ctx.restore();
         ctx.save();
         ctx.globalCompositeOperation = 'multiply';

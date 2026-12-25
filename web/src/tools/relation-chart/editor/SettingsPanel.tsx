@@ -17,6 +17,7 @@ import {
   useConfirm,
   useToast,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { PALETTES } from '../engine/geom';
 import { LEGEND_POSITIONS, SETTINGS_DEFAULTS } from '../model/normalize';
 import type { FontValue, LegendPos, SheetSettings } from '../model/types';
@@ -46,8 +47,11 @@ const liveSet = <K extends keyof SheetSettings>(key: K) =>
     }),
   );
 
-export async function importBackground(notify: (m: string, warn?: boolean) => void): Promise<void> {
-  const [f] = await pickFiles({ accept: 'image/*' });
+export async function importBackground(
+  notify: (m: string, warn?: boolean) => void,
+  picked?: File,
+): Promise<void> {
+  const f = picked ?? (await pickFiles({ accept: 'image/*' }))[0];
   if (!f) return;
   /* 選好之後存圖、換上背景的這段登記在 pageImageSaves（匯出、存檔前會等它；2026-12-10） */
   await pageImageSaves().track(
@@ -174,6 +178,11 @@ export function SettingsPanel() {
             >
               {S.more.bgImport}
             </Button>
+            <MyPicsButton
+              accept="image/*"
+              disabled={bgLocked}
+              onFile={(f) => void importBackground(notify, f)}
+            />
             <Button
               size="sm"
               icon={<ImageOff />}
@@ -208,6 +217,11 @@ export function SettingsPanel() {
             >
               {S.frame.upload}
             </Button>
+            <MyPicsButton
+              accept="image/*"
+              multiple
+              onFile={(f) => void uploadFrames(notify, ask, f)}
+            />
             {frameCount ? (
               <Button
                 size="sm"

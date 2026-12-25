@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { addImageFile } from '@/core/assets';
 import { pageImageSaves } from '@/core/storage';
 import { Button, IconButton } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { loadEffectImage } from './effectImageData';
 import { effectById } from './effects';
 import type { PixelSource } from './fxlayer';
@@ -101,6 +102,11 @@ export function EffectImageField() {
           >
             {S.image.replace}
           </Button>
+          <MyPicsButton
+            accept="image/*"
+            disabled={busy}
+            onFile={(f) => void pageImageSaves().track(pick(f))}
+          />
           <IconButton
             label={S.image.remove}
             icon={<Trash2 />}
@@ -122,6 +128,11 @@ export function EffectImageField() {
           >
             {S.image.pick}
           </Button>
+          <MyPicsButton
+            accept="image/*"
+            disabled={busy}
+            onFile={(f) => void pageImageSaves().track(pick(f))}
+          />
           <span className="text-xs text-muted">{S.image.none}</span>
         </div>
       )}

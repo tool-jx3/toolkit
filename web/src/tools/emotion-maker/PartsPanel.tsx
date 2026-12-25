@@ -6,6 +6,7 @@ import { useMemo } from 'react';
 import { pickFiles } from '@/core/files';
 import { detectImageType, loadImage } from '@/core/image';
 import { Button, useConfirm } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { type PartOption, PartPicker } from '@/ui/PartPicker';
 import { builtinThumbLayers, useNotify } from './hooks';
 import {
@@ -82,8 +83,9 @@ export function PartsPanel() {
     return out;
   }, [thumbs, customParts, images]);
 
-  const addImages = async (category: Category) => {
-    const files = await pickFiles({ accept: IMAGE_ACCEPT, multiple: true });
+  /** picked：從「我的圖」選的 */
+  const addImages = async (category: Category, picked?: File) => {
+    const files = picked ? [picked] : await pickFiles({ accept: IMAGE_ACCEPT, multiple: true });
     if (!files.length) return;
     const decoded: { file: File; image: ImageBitmap }[] = [];
     for (const file of files) {
@@ -157,15 +159,18 @@ export function PartsPanel() {
   const picker = (category: Category) => {
     const label = CATEGORY_LABELS[category];
     const actions = (
-      <Button
-        size="sm"
-        variant="ghost"
-        icon={<ImagePlus />}
-        aria-label={S.addImageLabel(label)}
-        onClick={() => void addImages(category)}
-      >
-        {S.addImage}
-      </Button>
+      <>
+        <Button
+          size="sm"
+          variant="ghost"
+          icon={<ImagePlus />}
+          aria-label={S.addImageLabel(label)}
+          onClick={() => void addImages(category)}
+        >
+          {S.addImage}
+        </Button>
+        <MyPicsButton accept={IMAGE_ACCEPT} multiple onFile={(f) => void addImages(category, f)} />
+      </>
     );
     if (category === 'deco') {
       return (

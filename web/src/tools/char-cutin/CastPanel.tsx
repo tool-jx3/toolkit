@@ -36,7 +36,7 @@ import { seq2 } from './names';
 import { assets, gesture, useDoc, usePrefs, useUi } from './store';
 import { S } from './strings';
 
-export const IMAGE_ACCEPT = 'image/png,image/webp,image/jpeg';
+export const IMAGE_ACCEPT = 'image/png,image/webp,image/jpeg,image/gif';
 
 const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
 

@@ -5,6 +5,7 @@ import { Copy, ImagePlus, Trash2, Type } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { pickFiles } from '@/core/files';
 import { Button, Field, FontPicker, Section, Segmented, Select, TextArea, TextInput } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import {
   addImageFiles,
   addTextLayer,
@@ -407,6 +408,7 @@ export function LayersPanel() {
           >
             {S.layer.addImage}
           </Button>
+          <MyPicsButton accept="image/*" multiple onFile={(f) => void addImageFiles([f])} />
           <Button icon={<Type />} onClick={addTextLayer}>
             {S.layer.addText}
           </Button>

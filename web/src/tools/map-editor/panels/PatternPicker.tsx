@@ -4,6 +4,8 @@
 import { Plus, X } from 'lucide-react';
 import { useMemo } from 'react';
 import { ColorField, cn, Field, Segmented, useConfirm } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
+import { USER_ASSET_ACCEPT } from '../assets';
 import type { PatternState, UserPattern } from '../model';
 import { useMapPrefs } from '../stores';
 import { S } from '../strings';
@@ -29,8 +31,8 @@ export function PatternPicker({ value, onChange, label, testId }: PatternPickerP
   const genre = genres.includes(value.genreId as 'all') ? (value.genreId as 'all' | 'user') : 'all';
   const solidActive = value.mode === 'solid' || !patterns.some((p) => p.id === value.id);
 
-  const add = async () => {
-    const added = await uploadPatterns();
+  const add = async (picked?: File) => {
+    const added = await uploadPatterns(picked);
     if (added?.length) onChange({ ...value, mode: 'pattern', id: added[0].id });
   };
 
@@ -59,7 +61,10 @@ export function PatternPicker({ value, onChange, label, testId }: PatternPickerP
 
   return (
     <div className="flex flex-col gap-2" data-testid={testId}>
-      <span className="text-sm font-medium">{label}</span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-medium">{label}</span>
+        <MyPicsButton accept={USER_ASSET_ACCEPT} onFile={(f) => void add(f)} />
+      </div>
       {genres.length > 1 ? (
         <Segmented
           size="sm"

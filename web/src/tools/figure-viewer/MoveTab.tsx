@@ -158,6 +158,7 @@ export function MoveTab() {
           accept=".bvh,.fbx,.glb,.vrma"
           compact
           mine={false}
+          mineFiles="motion"
           paste="off"
           onFiles={(l) => l[0] && takeMotion(l[0])}
         />

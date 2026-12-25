@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { ExportPanel, type ExportSettings, Section, Segmented, useWebpSupport } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
+import { SendMapButton } from '@/ui/SendMap';
 import {
   exportMap,
   exportModel,
@@ -171,6 +172,15 @@ function MapOutput() {
         resetKey={d}
         headerShortcut
         onExport={(s) => exportMap(needStage(), tool.now(), s.format)}
+      />
+      <SendMapButton
+        from="mini-room"
+        name={d.title}
+        disabled={over}
+        make={async () => ({
+          blob: (await exportMap(needStage(), tool.now(), 'png')).blob,
+          gridPx: tool.now().mapCell,
+        })}
       />
     </>
   );

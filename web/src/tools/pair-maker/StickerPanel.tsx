@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { pickFiles } from '@/core/files';
 import type { ToolStore } from '@/core/storage';
 import { Button, Field, IconButton, LayerList, TextInput, Toggle, useToast } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import {
   CITE_MAX,
   type Draft,
@@ -50,12 +51,13 @@ export function useAddSticker(def: TemplateDef, store: ToolStore<Draft>) {
       setBusy(false);
     }
   };
-  const run = async () => {
+  /** picked：從「我的圖」選的 */
+  const run = async (picked?: File) => {
     if (store.getState().data.stickers.length >= MAX_STICKERS) {
       toast({ title: S.stickerLimit(MAX_STICKERS), tone: 'warning' });
       return;
     }
-    const [file] = await pickFiles({ accept: IMAGE_TYPES.join(',') });
+    const file = picked ?? (await pickFiles({ accept: IMAGE_TYPES.join(',') }))[0];
     if (!file) return;
     setBusy(true);
     /* 存圖、放上畫面的這段登記起來：下載前會等它（store 的 trackImageSave） */
@@ -94,9 +96,20 @@ export function StickerPanel({
   return (
     <div className="flex flex-col gap-3" data-testid="sticker-panel">
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="primary" icon={<ImagePlus />} onClick={add.run} loading={add.busy}>
+        <Button
+          variant="primary"
+          icon={<ImagePlus />}
+          onClick={() => void add.run()}
+          loading={add.busy}
+        >
           {S.addSticker}
         </Button>
+        <MyPicsButton
+          accept={IMAGE_TYPES.join(',')}
+          multiple
+          disabled={add.busy}
+          onFile={(f) => void add.run(f)}
+        />
         <span className="text-xs text-muted">
           {d.stickers.length} / {MAX_STICKERS}
         </span>

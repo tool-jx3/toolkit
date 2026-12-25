@@ -8,6 +8,7 @@ import { pickFiles } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import type { ToolStore } from '@/core/storage';
 import { Button, Field, ImageFrameDialog, TextInput, useToast } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { CITE_MAX, citeId, type Draft, IMAGE_TYPES, type SlotDef, str } from './model';
 import { ImageInputError, readImageFile } from './render';
 import { assets, trackImageSave } from './store';
@@ -63,8 +64,9 @@ export function SlotField({
     if (!active || active === document.body) chooseBtn.current?.focus();
   }, [busy, img]);
 
-  const choose = async () => {
-    const [file] = await pickFiles({ accept: IMAGE_TYPES.join(',') });
+  /** picked：從「我的圖」選的 */
+  const choose = async (picked?: File) => {
+    const file = picked ?? (await pickFiles({ accept: IMAGE_TYPES.join(',') }))[0];
     if (!file) return;
     setBusy(true);
     try {
@@ -130,12 +132,17 @@ export function SlotField({
               ref={chooseBtn}
               size="sm"
               icon={<ImagePlus />}
-              onClick={choose}
+              onClick={() => void choose()}
               loading={busy}
               aria-label={`${label}：${S.chooseImage}`}
             >
               {S.chooseImage}
             </Button>
+            <MyPicsButton
+              accept={IMAGE_TYPES.join(',')}
+              disabled={busy}
+              onFile={(f) => void choose(f)}
+            />
             <Button
               size="sm"
               variant="ghost"

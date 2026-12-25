@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { pickFiles } from '@/core/files';
 import { pageImageSaves } from '@/core/storage';
 import { Button, Field, IconButton, Section, Segmented, TextInput, Toggle, useToast } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import {
   borderFlags,
   charBgFillColor,
@@ -145,8 +146,8 @@ function AvatarBlock({ c, ctx, sheet }: { c: Char; ctx: SheetCtx; sheet: Sheet }
   const notify = (m: string | null) => {
     if (m) toast({ title: m, tone: 'warning' });
   };
-  const upload = async () => {
-    const [f] = await pickFiles({ accept: 'image/*' });
+  const upload = async (picked?: File) => {
+    const f = picked ?? (await pickFiles({ accept: 'image/*' }))[0];
     if (!f) return;
     notify(await setAvatarFromBlob(c.id, f, f.name));
   };
@@ -190,6 +191,7 @@ function AvatarBlock({ c, ctx, sheet }: { c: Char; ctx: SheetCtx; sheet: Sheet }
           >
             {S.char.upload}
           </Button>
+          <MyPicsButton accept="image/*" onFile={(f) => void upload(f)} />
           <Button
             size="sm"
             icon={<Link2 />}

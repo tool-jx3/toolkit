@@ -1,6 +1,7 @@
 /** 文件：角色、表情、姿勢、畫面、留下來的角色 */
 import { figureOf, type Figure as Stance } from '@/core/doll/doc';
 import { castEntry, poseOf } from '@/core/doll/library';
+import { MOTIONS as MOTION_LIST, type MotionId } from '@/core/doll/motions';
 import { STANDARD } from '@/core/doll/skeleton';
 import {
   asArray,
@@ -24,8 +25,22 @@ export const aspectOf = (a: Aspect): number => {
   const [w, h] = a.split(':').map(Number) as [number, number];
   return w / h;
 };
-export const MOTIONS = ['idle', 'turn', 'swing', 'talk'] as const;
-export type Motion = (typeof MOTIONS)[number];
+/** 鏡頭與待機；人自己動的是姿勢庫的動作（`doll:<編號>`）與別的工具送來的（own） */
+export const CAMERA_MOTIONS = ['idle', 'turn', 'swing', 'talk'] as const;
+export type CameraMotion = (typeof CAMERA_MOTIONS)[number];
+/** 呼吸就是待機、原地轉一圈和「轉一圈」一樣，不重複列 */
+export const DOLL_MOTIONS = MOTION_LIST.map((m) => m.id).filter(
+  (id) => id !== 'breathe' && id !== 'spin',
+);
+export type Motion = CameraMotion | `doll:${MotionId}` | 'own';
+const MOTIONS: readonly Motion[] = [
+  ...CAMERA_MOTIONS,
+  ...DOLL_MOTIONS.map((id): Motion => `doll:${id}`),
+  'own',
+];
+/** 動作庫的那一個 */
+export const dollOf = (m: Motion): MotionId | null =>
+  m.startsWith('doll:') ? (m.slice(5) as MotionId) : null;
 export interface Scene {
   aspect: Aspect;
   backdrop: boolean;
@@ -58,6 +73,8 @@ export interface AvatarDoc {
   scene: Scene;
   motion: Motion;
   seconds: number;
+  /** 別的工具送來的一段動作（內容在資產庫） */
+  track: { id: string; name: string } | null;
   /** 表情差分要存哪幾個 */
   set: string[];
   kept: Avatar[];
@@ -106,6 +123,7 @@ export const initialDoc = (): AvatarDoc => ({
   scene: plainScene(),
   motion: 'idle',
   seconds: 3,
+  track: null,
   set: ['calm', 'happy', 'angry', 'sad', 'surprise', 'shy'],
   kept: [],
   author: '',
@@ -114,6 +132,12 @@ export function normalize(raw: unknown): AvatarDoc {
   const d = asRecord(raw);
   const f = initialDoc();
   const s = asRecord(d.scene);
+  const t = asRecord(d.track);
+  const track =
+    typeof t.id === 'string' && t.id
+      ? { id: t.id.slice(0, 80), name: asText(t.name, '動作', 60) }
+      : null;
+  const motion = asOneOf(d.motion, MOTIONS, f.motion);
   const b = f.scene;
   const num = (k: keyof Scene, lo: number, hi: number) => asNumber(s[k], b[k] as number, lo, hi);
   const set = asArray(d.set).filter((v): v is string => MOODS.some((m) => m.id === v));
@@ -139,8 +163,9 @@ export function normalize(raw: unknown): AvatarDoc {
       windFrom: num('windFrom', -180, 180),
       fov: num('fov', 8, 60),
     },
-    motion: asOneOf(d.motion, MOTIONS, f.motion),
-    seconds: asNumber(d.seconds, f.seconds, 1, 12),
+    motion: motion === 'own' && !track ? f.motion : motion,
+    seconds: asNumber(d.seconds, f.seconds, 0.5, 30),
+    track,
     set: set.length || Array.isArray(d.set) ? [...new Set(set)] : f.set,
     kept: asArray(d.kept).slice(0, MAX_KEPT).map(avatarOf),
     author: asText(d.author, '', 40),

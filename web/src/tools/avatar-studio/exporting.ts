@@ -10,8 +10,9 @@ import { makeGlb, makeVrm } from './modeling';
 import { faceOf, moodOf } from './moods';
 import { matricesOf } from './posing';
 import { lease } from './session';
-import { S } from './strings';
+import { motionName, S } from './strings';
 import type { Studio } from './studio';
+import { loadTrack } from './tracks';
 
 const STILL = 1600;
 const MOVING = 640;
@@ -147,6 +148,8 @@ export const exportMotion = (
   { signal, onProgress }: ExportContext,
 ): Promise<ExportOutput> =>
   taking(studio, d, async () => {
+    if (d.motion === 'own' && !(await loadTrack(d)))
+      throw new Error('送來的動作不見了，請再送一次。');
     const base = sizeOf(d.scene.aspect, 'motion');
     const home = studio.stage.getCamera();
     const back = backOf(d, set.format === 'mp4');
@@ -155,7 +158,7 @@ export const exportMotion = (
       studio.stage.setCamera({ ...home, yaw: home.yaw + turn });
       shot(studio, ctx, w, h, fill);
     };
-    const name = `${nameOf(d)}_${S.motionFile[d.motion]}`;
+    const name = `${nameOf(d)}_${safeFileName(motionName(d), { fallback: '動作', maxLength: 30 })}`;
     if (set.format === 'mp4') {
       const even = (v: number) => Math.floor((v * set.scale) / 2) * 2;
       const size = { width: even(base.width), height: even(base.height) };

@@ -12,6 +12,8 @@ import {
   Slider,
   TextInput,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
+import { withImage } from '../images';
 import {
   IMAGE_FRAMES,
   IMAGE_SHADOWS,
@@ -206,9 +208,15 @@ export function ImageProps({ b }: { b: Block }) {
       ) : (
         <p className="m-0 text-sm text-muted">（未設定圖片）</p>
       )}
-      <Button size="sm" variant="secondary" onClick={() => void reselectImages([b.id])}>
-        重新選擇圖片
-      </Button>
+      <div className="flex flex-wrap gap-1">
+        <Button size="sm" variant="secondary" onClick={() => void reselectImages([b.id])}>
+          重新選擇圖片
+        </Button>
+        <MyPicsButton
+          accept="image/*"
+          onFile={(f) => void withImage(f, () => reselectImages([b.id]))}
+        />
+      </div>
       <Field
         label="配置"
         hint={

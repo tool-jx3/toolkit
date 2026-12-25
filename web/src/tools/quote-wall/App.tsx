@@ -125,6 +125,7 @@ function LogTab() {
         label="拖放 CCFOLIA 的日誌（HTML）"
         accept=".html,.htm,text/html"
         multiple
+        mineFiles="log"
         compact
         onFiles={read}
       />

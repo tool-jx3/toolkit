@@ -9,6 +9,7 @@ import {
   sendPose,
 } from '@/core/doll/share';
 import type { MapKind } from '@/core/doll/stage';
+import { encodeTrack } from '@/core/doll/track';
 import { copyImage } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import { getTool } from '@/registry';
@@ -28,6 +29,7 @@ import {
 } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { TextOutputPanel } from '@/ui/TextOutputPanel';
+import { useSendOver } from '@/ui/useSendOver';
 import { isReady, kitNow, momentNow, shoot } from './actions';
 import {
   exportModel,
@@ -448,6 +450,17 @@ function Send() {
         : { title: '沒辦法複製圖片，請到「圖片」存成 PNG。', tone: 'warning' },
     );
   };
+  const { send: sendOver, busy: sending } = useSendOver(TOOL_ID);
+  const bake = async () => {
+    const now = tool.now();
+    const kit = kitNow(now)!;
+    const { trackFrom } = await import('./send');
+    const track = trackFrom(now, kit);
+    return {
+      blob: new Blob([encodeTrack(track)], { type: 'application/json' }),
+      name: track.name,
+    };
+  };
   const send = async (to: (typeof TARGETS)[number]) => {
     const stage = needStage();
     const now = tool.now();
@@ -482,6 +495,20 @@ function Send() {
             </Button>
           ))}
         </div>
+      </Section>
+      <Section
+        title="整段動作送給捏好的角色"
+        fixed
+        description="立體捏角色裡的角色會照著做這個動作，可以存成動圖。器材不會跟著送。"
+      >
+        <Button
+          icon={<ExternalLink />}
+          loading={sending}
+          className="self-start"
+          onClick={() => sendOver(AVATAR_STUDIO_ID, bake)}
+        >
+          送到{getTool(AVATAR_STUDIO_ID)?.name}
+        </Button>
       </Section>
       <Section title="給畫圖 AI" fixed description="先貼圖、再貼提示詞，姿勢和器材會準很多。">
         <Field label="給哪一種圖" hint={KIND_HINT[v.kind]}>

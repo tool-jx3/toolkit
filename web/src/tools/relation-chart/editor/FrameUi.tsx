@@ -133,8 +133,9 @@ async function frameBytes(frames: readonly FrameItem[]): Promise<number> {
 export async function uploadFrames(
   notify: (m: string, warn?: boolean) => void,
   ask: (m: string) => Promise<boolean>,
+  picked?: File,
 ): Promise<void> {
-  const files = await pickFiles({ accept: 'image/*', multiple: true });
+  const files = picked ? [picked] : await pickFiles({ accept: 'image/*', multiple: true });
   if (!files.length) return;
   /* 選好之後存圖、加進框清單的這段登記在 pageImageSaves（匯出、存檔前會等它；2026-12-10） */
   await pageImageSaves().track(addFrameFiles(files, notify, ask));

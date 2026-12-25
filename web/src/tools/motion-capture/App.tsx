@@ -22,10 +22,11 @@ import {
 import { docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { HandoffInbox } from '@/ui/HandoffInbox';
 import { frame, START_ANGLE } from './camera';
 import { ExportArea } from './ExportArea';
 import { FilmTab } from './FilmTab';
-import { assets, BODY_RANGE, fileIds, SHADES, tool } from './model';
+import { assets, BODY_RANGE, fileIds, SHADES, TOOL_ID, tool } from './model';
 import { type Clip, lengthOf } from './motion';
 import { Preview } from './Preview';
 import { patchLive, patchView, type TabId, useLive, useView } from './session';
@@ -168,6 +169,8 @@ function About({ about }: { about: VrmAbout }) {
     </dl>
   );
 }
+/** 別的工具送來的 VRM，由下面的角色那一段打開 */
+const arrived: { open: ((file: File) => Promise<void>) | null } = { open: null };
 function VrmSection() {
   const ref = tool.use((d) => d.vrm);
   const character = useLive((s) => s.character);
@@ -207,6 +210,9 @@ function VrmSection() {
       setBusy(false);
     }
   };
+  useEffect(() => {
+    arrived.open = open;
+  });
   return (
     <Section
       title="自己的角色"
@@ -428,23 +434,34 @@ export function App() {
       pictureFonts={false}
       {...files}
       settings={
-        <Tabs<TabId>
-          aria-label="設定分類"
-          value={tab}
-          onValueChange={(v) => patchView({ tab: v })}
-          keepMounted
-          items={[
-            { value: 'film', label: '影片', content: <FilmTab /> },
-            { value: 'motion', label: '動作', content: <MotionTab motion={motion} /> },
-            { value: 'actor', label: '角色', content: <ActorTab /> },
-            { value: 'camera', label: '鏡頭', content: <CameraTab clip={motion.clip} /> },
-            {
-              value: 'output',
-              label: '匯出',
-              content: <ExportArea clip={motion.clip} time={() => clock.time} />,
-            },
-          ]}
-        />
+        <>
+          <HandoffInbox
+            tool={TOOL_ID}
+            ask="會換成送來的角色；動作不會變。"
+            onHandoff={(h) => {
+              patchView({ tab: 'actor' });
+              void arrived.open?.(new File([h.blob], h.name));
+              return `收到角色「${h.name.replace(/\.[^.]+$/, '')}」了`;
+            }}
+          />
+          <Tabs<TabId>
+            aria-label="設定分類"
+            value={tab}
+            onValueChange={(v) => patchView({ tab: v })}
+            keepMounted
+            items={[
+              { value: 'film', label: '影片', content: <FilmTab /> },
+              { value: 'motion', label: '動作', content: <MotionTab motion={motion} /> },
+              { value: 'actor', label: '角色', content: <ActorTab /> },
+              { value: 'camera', label: '鏡頭', content: <CameraTab clip={motion.clip} /> },
+              {
+                value: 'output',
+                label: '匯出',
+                content: <ExportArea clip={motion.clip} time={() => clock.time} />,
+              },
+            ]}
+          />
+        </>
       }
       preview={<Preview motion={motion} playback={playback} />}
     />

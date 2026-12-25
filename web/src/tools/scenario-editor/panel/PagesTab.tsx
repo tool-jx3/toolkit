@@ -15,8 +15,9 @@ import {
   Select,
   Slider,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { bridge } from '../bridge';
-import { BG_WARN_BYTES, pickRawImage } from '../images';
+import { BG_WARN_BYTES, pickRawImage, withImage } from '../images';
 import {
   contrastGrade,
   inkContrast,
@@ -229,6 +230,7 @@ export function PagesTab() {
             <Button size="sm" variant="secondary" onClick={() => void pickBg()}>
               選擇圖片
             </Button>
+            <MyPicsButton accept="image/*" onFile={(f) => void withImage(f, () => pickBg())} />
             {bg.img ? (
               <Button size="sm" variant="ghost" onClick={() => setBg((b) => ({ ...b, img: null }))}>
                 不使用圖片
