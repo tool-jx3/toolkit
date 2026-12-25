@@ -367,6 +367,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '桌布 壁紙 手機桌布 鎖定畫面 花紋 印花布 布料 復古 古典 田園 朱伊 toile de jouy 大馬士革 damask 銅版畫 版畫 木刻 龍 獨角獸 星星 金色 無縫 底紋 紋理 卡背 背景 wallpaper pattern seamless vintage engraving 壁紙 ヴィンテージ トワルドジュイ',
   'bgm-maker':
     'bgm 音樂 作曲 背景音樂 配樂 短曲 音效 jingle 循環 免費音樂 戰鬥曲 恐怖 酒館 mp3 wav midi ジングル 作曲 音楽',
+  'music-box':
+    '八音盒 音樂盒 音樂 作曲 旋律 紙帶 打洞 發條 手搖 音梳 搖籃曲 安眠曲 平安夜 給愛麗絲 芭蕾 珠寶盒 遺物 詭異 恐怖 bgm 配樂 簡譜 midi 鍵盤 錄音 mp3 影片 3d 立體 道具 謎題 玩家 網頁 禮物 告白 オルゴール 手回し オルゴールカード 譜面 speldosa wintergatan music box musicbox punch strip crank lullaby 오르골',
   'hand-writing':
     '手寫 寫字 筆順 書法 筆跡 簽名 血字 黑板 粉筆 遺書 信 動畫 handwriting stroke 手書き 書き順 霓虹 咒語',
   'stained-glass':

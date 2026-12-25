@@ -2153,6 +2153,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'music-box',
+    name: '音樂盒',
+    group: 'G8',
+    status: 'live',
+    inspiration: {
+      name: 'Klevgrand × Wintergatan／Speldosa',
+      url: 'https://klevgrand.com/products/speldosa',
+    },
+  },
+  {
     id: 'hand-writing',
     name: '手寫動畫',
     group: 'G1',

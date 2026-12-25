@@ -17,6 +17,7 @@ export const HEAVY = new Set([
   'glass-light',
   'birthstone-roll',
   'hand-motion',
+  'music-box',
   'gym-motion',
   'sheet-model',
   'sewing-pattern',

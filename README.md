@@ -136,6 +136,7 @@
 [Google](https://github.com/google) 與
 [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters) 與
 [penguin-penpen-313](https://github.com/penguin-penpen-313) 與
+[Klevgrand × Wintergatan](https://klevgrand.com/products/speldosa) 與
 [gkurt](https://github.com/gkurt) 與
 [AventurineDream](https://github.com/AventurineDream) 與
 [Muur（whtspc64）](https://procgrafprot.vercel.app/wall) 與
@@ -166,7 +167,7 @@
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
 [それもうあった？](https://existed.tools.niwatoliver.dev/) 與
-[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 303 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 304 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -444,6 +445,7 @@
 | [角色提示詞](https://tool-jx3.github.io/toolkit/tools/chara-prompt/) | 從髮型、衣服、配件、姿勢各挑一個，拼成一個角色，馬上畫成設定圖（正面、側面、背面，頭部放大，每件衣服的正面背面與細節，配色），再拼成給 ChatGPT、Stable Diffusion 這類畫圖 AI 的中文、英文提示詞或標籤：164 個現成角色、13 類（1920 年代、日常穿搭、上班、街頭與運動、甜美與歌德、派對與禮服、奇幻、和風、古裝與民國、科幻、怪談等），可以依性別挑，也可以只拿某個人的頭髮、衣服或姿勢來混搭，39 種髮型、20 個種族、166 件衣服、99 個配件，顏色、花紋、布料都能改，也可以鎖住一部分再隨機搭；設定圖有服裝拆解、經典設定表、攝影棚四格、白底並排四種版型；自己的參考圖可以分成頭髮、服裝、鞋子、姿勢等存起來，加標籤、裁切，挑幾張混搭，提示詞會寫清楚每張圖負責什麼，也能拼成一張有編號的圖；立繪、三視圖、角色設定卡、服裝拆解、頭像、表情差分、場景、出場圖、照圖換姿勢、照圖換衣服 10 種寫法；和人物姿勢參考互相送姿勢 |
 | [復古花紋桌布](https://tool-jx3.github.io/toolkit/tools/toile-maker/) | 復古印花布的桌布：193 張十八、十九世紀的銅版畫與木刻（風景、畫框、花束、動物、鳥、奇獸、枝葉）自動排成接得起來的花紋，田園散點、鏡框、直條花綵、對稱渦卷、大馬士革、菱格、滿地花 7 種排法，葉藤、荊棘、緞帶等 5 種藤蔓，亞麻、緞面、絲絨、灰泥等 7 種質感；上面放有顏色的主角（18 種配色）與 12 種金屬星星，自己的立繪可以變成刻線印進花紋；20 個範本，手機、平板、電腦、CCFOLIA、卡背、A4 尺寸，可以看鎖定畫面、存成無縫拼貼 |
 | [配樂產生器](https://tool-jx3.github.io/toolkit/tools/bgm-maker/) | 選氣氛就自動作曲的配樂：27 種氣氛（戰鬥、謎團、恐怖、偵探、儀式、深海、酒館、魔法少女…）與 16 種短曲（大成功、理智崩潰、揭曉、變身、升級…），六個聲部、40 種樂器、10 種鼓組都能換；同一個編號永遠是同一首，不喜歡旋律可以只換旋律。循環的曲子首尾相接，匯出 MP3、WAV（有循環點）與 MIDI，收藏起來的可以一次打包 |
+| [音樂盒](https://tool-jx3.github.io/toolkit/tools/music-box/) | 立體的音樂盒：在紙帶上打洞就有旋律，滾筒撥動音梳，每個音飛出一顆流星，小人偶跟著轉，發條轉完會越來越慢。15 首著作權已過期的老曲子、六種心情的隨機作曲、貼簡譜自動配伴奏、讀寫 MIDI，也能用滑鼠、電腦鍵盤、MIDI 鍵盤彈了錄下來；四種音色（新的、舊的、古董、倒著轉）、三種房間、可以弄斷幾根齒。四種盒子、10 種材質、10 種小人偶（或自己的圖）、8 種背景。存成 MP3、WAV、MIDI、有聲音的 MP4、循環動圖、當道具的打洞紙帶、照實際大小印的紙帶 PDF，或玩家可以自己轉把手的網頁與分享連結；聲音全部由程式合成 |
 | [手寫動畫](https://tool-jx3.github.io/toolkit/tools/hand-writing/) | 一筆一筆寫出來的字：漢字照真正的筆順（繁簡日 9,574 字），任何字型都行；10 種墨（鋼筆、毛筆、粉筆、會往下流的血、霓虹、燒出來的字、魔法光、擦開玻璃上的霧…）、10 種紙、6 種筆，橫書直書、標點停頓、4 種收尾；也可以在手寫板上寫自己的筆跡照原速重播。匯出 GIF、WebP、APNG、連番 PNG |
 | [彩繪玻璃](https://tool-jx3.github.io/toolkit/tools/stained-glass/) | 教堂的彩繪玻璃：8 種窗（尖拱、圓窗、雙窗加圓、三連窗…）、9 種切法（玫瑰窗、碎塊、菱格、魚鱗、放射、山與日出、海、照著圖片）、12 組配色；54 種紋樣、題字、破損與裂痕，點一片玻璃單獨換色。可以看掛在房間裡、光把顏色投到地板的樣子，存 PNG、SVG 與光在移動的 GIF／WebP／APNG |
 | [塗鴉牆](https://tool-jx3.github.io/toolkit/tools/graffiti-wall/) | 噴滿塗鴉的牆：8 種字（立體字、泡泡字、簽名、噴漆、往下流、模板字、刮痕、告示）、13 種手繪圖案與 54 種標誌，7 種牆、4 種光；背景自動塗滿舊塗鴉。打一句暗號，會把那些字藏在不同的塗鴉裡，並另外給一張圈好順序的答案 |
@@ -789,6 +791,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `chara-prompt` | [角色提示詞](https://tool-jx3.github.io/toolkit/tools/chara-prompt/) | [POSE & CHARACTER Atlas](https://ai-pose-gallery.anhao.app/characters)（授權不明，只參考功能） |
 | `toile-maker` | [復古花紋桌布](https://tool-jx3.github.io/toolkit/tools/toile-maker/) | [Nythis／Vintage Folklore](https://x.com/Nythis110929/status/2135714542521090134)（只參考風格；花紋用公有領域的版畫） |
 | `bgm-maker` | [配樂產生器](https://tool-jx3.github.io/toolkit/tools/bgm-maker/) | [penguin-penpen-313/SimpleBGMMaker](https://github.com/penguin-penpen-313/SimpleBGMMaker)、[Jweokk/infinite-bgm](https://github.com/Jweokk/infinite-bgm) |
+| `music-box` | [音樂盒](https://tool-jx3.github.io/toolkit/tools/music-box/) | [Klevgrand × Wintergatan／Speldosa](https://klevgrand.com/products/speldosa)（只參考有哪些功能，聲音與畫面都是本站自己做的） |
 | `hand-writing` | [手寫動畫](https://tool-jx3.github.io/toolkit/tools/hand-writing/) | [gkurt/tegaki](https://github.com/gkurt/tegaki)、[hanzi-writer-data](https://github.com/chanind/hanzi-writer-data) |
 | `stained-glass` | [彩繪玻璃](https://tool-jx3.github.io/toolkit/tools/stained-glass/) | [AventurineDream/lightwell](https://github.com/AventurineDream/lightwell) |
 | `graffiti-wall` | [塗鴉牆](https://tool-jx3.github.io/toolkit/tools/graffiti-wall/) | [Muur](https://procgrafprot.vercel.app/wall) |
