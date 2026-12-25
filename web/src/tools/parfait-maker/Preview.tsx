@@ -56,7 +56,7 @@ export function useReady(): number {
     [recipe, shelf, tops],
   );
   const faces = useMemo(() => {
-    const all = [hand, ...tops.map((t) => t.font)].filter((f) => f.source === 'google');
+    const all = [hand, ...tops.map((t) => t.font)];
     return [
       ...new Map(
         all.map((f) => [`${f.family}${f.weight}`, [f.family, f.weight] as const]),

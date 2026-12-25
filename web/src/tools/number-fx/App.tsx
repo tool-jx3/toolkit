@@ -324,10 +324,7 @@ function MotionTab() {
 }
 export function App() {
   const d = useDeferredValue(tool.use((v) => v));
-  const fonts = usePictureFonts(
-    d.font.source === 'google' ? [[d.font.family, d.font.weight]] : [],
-    charsOf(d),
-  );
+  const fonts = usePictureFonts([[d.font.family, d.font.weight]], charsOf(d));
   // biome-ignore lint/correctness/useExhaustiveDependencies: 字型載好了要重畫
   const clip = useMemo(() => numberClip(d), [d, fonts]);
   const playback = useClipPlayback(clip);

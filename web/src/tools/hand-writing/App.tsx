@@ -379,10 +379,7 @@ export function App() {
   const d = useDeferredValue(tool.use((v) => v));
   const [book, setBook] = useState<StrokeBook | null>(null);
   const [failed, setFailed] = useState(false);
-  const fonts = usePictureFonts(
-    d.font.source === 'google' ? [[d.font.family, d.font.weight]] : [],
-    charsOf(d),
-  );
+  const fonts = usePictureFonts([[d.font.family, d.font.weight]], charsOf(d));
   useEffect(() => {
     let live = true;
     loadStrokeBook().then(

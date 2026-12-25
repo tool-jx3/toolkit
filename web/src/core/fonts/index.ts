@@ -6,7 +6,7 @@
 import { safeFileName } from '../files';
 import { idbDel, idbGet, idbKeys, idbSet, idbStore } from '../storage/idb';
 import { DEFAULT_FONT_FAMILY, findGoogleFont, googleFontCssUrl, nearestWeight } from './catalog';
-import { retryFaces, swappedFace, wantChars } from './faces';
+import { facesArrived, retryFaces, swappedFace, wantChars } from './faces';
 import { extractTtcFace, readFontNames, ttcFaceOffsets } from './sfnt';
 import { findSiteFont, type SiteFont } from './site';
 
@@ -71,6 +71,8 @@ const loadedSheets = new Map<string, Promise<void>>();
 const staleSheets = new Map<string, HTMLLinkElement>();
 /** 載入失敗後隔多久才再試（離線、被擋時不要每打一個字就要一次） */
 const RETRY_MS = 5000;
+/** 本站字型一個檔 0.4～4 MB，網路慢時要等很久；是使用者自己選的，所以至少等這麼久（下載失敗會馬上知道） */
+const SITE_FONT_MS = 60_000;
 /** 失敗、等著再試的樣式表：讓它可以重新載入 */
 const failedSheets = new Map<string, () => void>();
 
@@ -159,7 +161,7 @@ function hasFontFace(family: string): boolean {
 }
 
 export interface EnsureFontOptions {
-  /** 最多等幾毫秒（預設 8000）；逾時就先用備用字型 */
+  /** 最多等幾毫秒（預設 8000；本站字型至少等 60 秒）；逾時就先用備用字型，之後載好了 `facesVersion` 會加 1 */
   timeoutMs?: number;
   style?: 'normal' | 'italic';
 }
@@ -216,13 +218,31 @@ export async function loadFont(
     if (entry && (faces.length > 0 || !hasFontFace(entry.family))) return false;
     return document.fonts.check(spec, sample);
   })();
-  const timeout = new Promise<boolean>((r) => setTimeout(() => r(false), timeoutMs));
+  let late = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<boolean>((r) => {
+    timer = setTimeout(
+      () => {
+        late = true;
+        r(false);
+      },
+      site ? Math.max(timeoutMs, SITE_FONT_MS) : timeoutMs,
+    );
+  });
+  /* 逾時之後才載好：已經用備用字型畫好的圖要重畫 */
+  work.then(
+    (done) => {
+      if (late && done) facesArrived();
+    },
+    () => {},
+  );
   let ok = false;
   try {
     ok = await Promise.race([work, timeout]);
   } catch {
     /* 用備用字型 */
   }
+  clearTimeout(timer);
   if (!ok && (entry || site))
     retryWhenOnline(`${family}\n${weight}\n${style}\n${text ?? ''}`, () =>
       loadFont(family, weight, text, { timeoutMs, style }),
