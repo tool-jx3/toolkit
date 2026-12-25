@@ -1,12 +1,12 @@
 /** 魔女結界：剪紙拼貼的異空間，一格一格抖。規格：docs/refactor/specs/witch-barrier.md */
 import { Hand } from 'lucide-react';
-import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { type ArtKind, artGroups } from '@/core/artlib/gallery';
 import { parsePlate } from '@/core/artlib/photo';
 import { loadArt, useArts } from '@/core/artlib/sources';
 import { downloadBlob, safeFileName, zipFiles } from '@/core/files';
 import { canvasToBlob, makeCanvas } from '@/core/image';
-import { createRandom, mix, polygon, smooth } from '@/core/vector/kit';
+import { createRandom } from '@/core/vector/kit';
 import { PROP_GROUPS } from '@/core/vector/papercutCatalog';
 import type { PropId } from '@/core/vector/papercuts';
 import { Button, Notice, Section, Segmented, Tabs, useToast } from '@/ui';
@@ -24,32 +24,35 @@ import { ThumbToggles } from '@/ui/ThumbToggles';
 import type { Playback } from '@/ui/usePlayback';
 import { ArrangeBar, ArrangeLayer } from './Arrange';
 import { ALL_PIECES, artOf, type PieceId, pieceOfArt, randomPieces } from './arts';
-import { barrierClip, DOODLES, paper } from './draw';
-import { artsIn } from './layout';
+import { barrierClip } from './draw';
+import { artsIn, kindsIn } from './layout';
 import {
   DOODLE_IDS,
-  type DoodleId,
+  type Kind,
   LAYERS,
   LAYOUTS,
   type LayerDoc,
   type LayerId,
   PALETTES,
   PAPERS,
-  type Paper,
+  type Part,
   SIZES,
   THEMES,
   tool,
   type View,
   viewOf,
 } from './model';
-import { usePropDraw } from './PropPalette';
-import { themeProps } from './props';
+import { useDoodleDraw, usePaperDraw, usePieceDraw, usePropDraw } from './PropPalette';
+import { pieceName, themeProps } from './props';
 import {
   COLOR_LABEL,
   DOODLE_LABEL,
+  KIND_LABEL,
+  KIND_UNIT,
   LAYER_LABEL,
   LAYOUT_LABEL,
   PAPER_LABEL,
+  PART_LABEL,
   S,
   SIZE_LABEL,
   THEME_LABEL,
@@ -109,7 +112,12 @@ function SceneTab() {
         />
         <F.Pick
           label="背景的空間"
-          {...F.on('layout')}
+          get={(d) => d.layout}
+          set={(d, v) => {
+            d.layout = v;
+            /* 換空間就是換一整組花紋紙 */
+            d.back.sheets = null;
+          }}
           options={LAYOUTS.map((v) => ({ value: v, label: LAYOUT_LABEL[v] }))}
         />
         <F.Pick
@@ -124,7 +132,13 @@ function SceneTab() {
               variant={v === 'back' ? 'primary' : undefined}
               onClick={() =>
                 tool.edit((d) => {
-                  d[v].seed = (d[v].seed % 99999) + 1;
+                  const l = d[v];
+                  l.seed = (l.seed % 99999) + 1;
+                  /* 自己挑的：拿掉的就不再留位置，用剩下的補滿 */
+                  if (l.source === 'pick' && l.skip.length) {
+                    l.props = l.props.filter((id) => !l.skip.includes(id));
+                    l.skip = [];
+                  }
                   if (!d.both) d.layer = v;
                 })
               }
@@ -162,7 +176,25 @@ const THUMB = 96;
 /** 有就拿掉、沒有就加上（照 all 的順序放） */
 const toggled = <V extends string>(list: readonly V[], v: V, all: readonly V[]): V[] =>
   all.filter((x) => (x === v ? !list.includes(v) : list.includes(x)));
-type Ctx2D = CanvasRenderingContext2D;
+/** 自己挑的一種：選了就拿掉（位置先留著，其他的才不會動），沒選就加上 */
+const togglePick = (d: LayerDoc, id: PieceId) => {
+  if (d.skip.includes(id)) {
+    d.skip = d.skip.filter((v) => v !== id);
+    if (!d.props.includes(id)) d.props = toggled(d.props, id, ALL_PIECES);
+  } else if (d.props.includes(id)) d.skip = toggled(d.skip, id, ALL_PIECES);
+  else d.props = toggled(d.props, id, ALL_PIECES);
+};
+/** 整類全部選、全部不選 */
+const pickAll = (d: LayerDoc, ids: readonly PieceId[], on: boolean) => {
+  d.props = ALL_PIECES.filter((id) => (ids.includes(id) ? on : d.props.includes(id)));
+  d.skip = d.skip.filter((id) => !ids.includes(id));
+};
+/** 挑了而且沒拿掉的 */
+const usePicked = (): PieceId[] => {
+  const props = useLayer((l) => l.props);
+  const skip = useLayer((l) => l.skip);
+  return useMemo(() => props.filter((id) => !skip.includes(id)), [props, skip]);
+};
 
 /** 素材庫的館藏圖與景：和剪紙一樣可以挑好幾種 */
 const ART_KINDS: readonly [ArtKind, string][] = [
@@ -176,7 +208,7 @@ const plain = (id: PieceId): PieceId => {
   return p ? `plate:${p.id}:1` : id;
 };
 function ArtGroups() {
-  const props = useLayer((l) => l.props);
+  const props = usePicked();
   return ART_KINDS.map(([kind, title]) => {
     const ids = artGroups(kind).flatMap((g) => g.items.map((q) => pieceOfArt(q.art)));
     const on = ids.filter((id) => props.includes(id)).length;
@@ -191,22 +223,9 @@ function ArtGroups() {
         <ArtGallery
           kind={kind}
           now={props.map(artOf).filter((v) => v !== null)}
-          onPick={(art) =>
-            editLayer((d) => {
-              d.props = toggled(d.props, plain(pieceOfArt(art)), ALL_PIECES);
-            })
-          }
+          onPick={(art) => editLayer((d) => togglePick(d, plain(pieceOfArt(art))))}
         />
-        <Button
-          size="sm"
-          onClick={() =>
-            editLayer((d) => {
-              d.props = ALL_PIECES.filter((id) =>
-                (ids as PieceId[]).includes(id) ? on < ids.length : d.props.includes(id),
-              );
-            })
-          }
-        >
+        <Button size="sm" onClick={() => editLayer((d) => pickAll(d, ids, on < ids.length))}>
           {on < ids.length ? '這一類全部選' : '這一類全部不選'}
         </Button>
       </Section>
@@ -215,7 +234,7 @@ function ArtGroups() {
 }
 const isProp = (id: PieceId): id is PropId => artOf(id) === null;
 function PropGroups() {
-  const chosen = useLayer((l) => l.props);
+  const chosen = usePicked();
   const props = useMemo(() => chosen.filter(isProp), [chosen]);
   const draw = usePropDraw(THUMB);
   return (
@@ -234,25 +253,12 @@ function PropGroups() {
             <ThumbToggles
               aria-label={g.label}
               values={props}
-              onToggle={(id) =>
-                editLayer((d) => {
-                  d.props = toggled(d.props, id, ALL_PIECES);
-                })
-              }
+              onToggle={(id) => editLayer((d) => togglePick(d, id))}
               draw={draw}
               size={THUMB}
               options={g.items.map((q) => ({ value: q.id, label: q.label }))}
             />
-            <Button
-              size="sm"
-              onClick={() =>
-                editLayer((d) => {
-                  d.props = ALL_PIECES.filter((id) =>
-                    (ids as PieceId[]).includes(id) ? on < ids.length : d.props.includes(id),
-                  );
-                })
-              }
-            >
+            <Button size="sm" onClick={() => editLayer((d) => pickAll(d, ids, on < ids.length))}>
               {on < ids.length ? '這一類全部選' : '這一類全部不選'}
             </Button>
           </Section>
@@ -261,8 +267,8 @@ function PropGroups() {
     </>
   );
 }
-/** 這一層是自己擺的：自動排的設定用不到 */
-function ManualNote({ count }: { count: number }) {
+/** 這一種是自己擺的：自動排的設定用不到 */
+function ManualNote({ kind, count }: { kind: Kind; count: number }) {
   return (
     <Notice
       action={
@@ -270,7 +276,7 @@ function ManualNote({ count }: { count: number }) {
           size="sm"
           onClick={() =>
             editLayer((d) => {
-              d.pieces = null;
+              d[kind] = null;
             })
           }
         >
@@ -278,47 +284,109 @@ function ManualNote({ count }: { count: number }) {
         </Button>
       }
     >
-      這一層的 {count} 張剪紙是自己擺的，換主題或排法都不會動到位置。
+      這一層的 {count} {KIND_UNIT[kind]}
+      {KIND_LABEL[kind]}是自己擺的，換主題或排法都不會動到位置。
     </Notice>
+  );
+}
+/** 畫面上有哪幾類東西，整類打開或關掉 */
+function PartSwitches() {
+  const layer = tool.use((d) => d.layer);
+  const layout = tool.use((d) => d.layout);
+  const papered = useLayer((d) => !!d.sheets?.length);
+  const noText = useLayer((d) => !d.runes.trim());
+  const parts: Part[] =
+    layer === 'back'
+      ? [
+          'sheets',
+          ...(layout === 'stage' ? (['window', 'floor'] as const) : []),
+          'pieces',
+          'scribbles',
+          'strips',
+          'gloom',
+          'grain',
+        ]
+      : [...(papered ? (['sheets'] as const) : []), 'pieces', 'scribbles', 'strips'];
+  return (
+    <Section title={`${LAYER_LABEL[layer]}有哪些東西`} persistKey="barrier:parts">
+      {parts.map((p) => (
+        <F.Switch
+          key={p}
+          label={PART_LABEL[p]}
+          hint={p === 'strips' && noText ? '「細節」的魔女文字空著，現在沒有紙條。' : undefined}
+          get={(d) => !d[d.layer].hide.includes(p)}
+          set={(d, v) => {
+            const l = d[d.layer];
+            l.hide = l.hide.filter((q) => q !== p);
+            if (!v) l.hide.push(p);
+          }}
+        />
+      ))}
+    </Section>
+  );
+}
+/** 現在畫面上的每一種剪紙：點一下拿掉，其他的不動 */
+function UsedPieces() {
+  const d = useDeferredValue(tool.use((v) => v));
+  const kinds = useMemo(() => kindsIn(d, d.layer), [d]);
+  const skip = useLayer((l) => l.skip);
+  const manual = useLayer((l) => l.pieces !== null);
+  const draw = usePieceDraw(THUMB, kinds);
+  const on = manual ? kinds : kinds.filter((id) => !skip.includes(id));
+  if (!kinds.length) return null;
+  return (
+    <Section
+      title="畫面上的剪紙"
+      persistKey="barrier:used"
+      description={
+        manual ? '點一下，把同一種全部拿掉。' : '點一下拿掉，其他的位置不會變；再點一下就回來。'
+      }
+      summary={`${on.length} 種`}
+    >
+      <ThumbToggles
+        aria-label="畫面上的剪紙"
+        values={on}
+        onToggle={(id) =>
+          editLayer((l) => {
+            if (l.pieces) l.pieces = l.pieces.filter((p) => p.id !== id);
+            else l.skip = toggled(l.skip, id, ALL_PIECES);
+          })
+        }
+        draw={draw}
+        size={THUMB}
+        options={kinds.map((id) => ({ value: id, label: pieceName(id) }))}
+      />
+      {!manual && on.length < kinds.length ? (
+        <Button
+          size="sm"
+          onClick={() =>
+            editLayer((l) => {
+              l.skip = l.skip.filter((id) => !kinds.includes(id));
+            })
+          }
+        >
+          拿掉的全部放回來
+        </Button>
+      ) : null}
+    </Section>
   );
 }
 function PickTab() {
   const layer = tool.use((d) => d.layer);
   const source = useLayer((d) => d.source);
-  const count = useLayer((d) => d.props.length);
+  const count = usePicked().length;
   const manual = useLayer((d) => d.pieces?.length ?? null);
   const papers = tool.use((d) => d.papers);
   const doodles = useLayer((d) => d.doodles);
+  const scribbles = useLayer((d) => d.scribbles?.length ?? null);
+  const sheets = useLayer((d) => d.sheets?.length ?? null);
   const picking = manual === null && source === 'pick';
-  const colors = useDeferredValue(tool.use((d) => d.colors));
-  const drawPaper = useCallback(
-    (ctx: Ctx2D, v: Paper) => {
-      const [base, a] = colors;
-      ctx.fillStyle = paper(ctx, v, a, mix(a, base, 0.6), 22);
-      ctx.fillRect(0, 0, THUMB, THUMB);
-    },
-    [colors],
-  );
-  const drawDoodle = useCallback(
-    (ctx: Ctx2D, v: DoodleId) => {
-      const [base, a] = colors;
-      const q = DOODLES[v];
-      const pts = q
-        .pts(createRandom('thumb'))
-        .map(([x, y]) => [(x * 0.34 + 0.5) * THUMB, (y * 0.34 + 0.5) * THUMB] as const);
-      ctx.fillStyle = base;
-      ctx.fillRect(0, 0, THUMB, THUMB);
-      ctx.strokeStyle = a;
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.stroke(new Path2D(q.soft ? smooth(pts) : polygon(pts, false)));
-    },
-    [colors],
-  );
+  const drawPaper = usePaperDraw(THUMB);
+  const drawDoodle = useDoodleDraw(THUMB);
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <EditPick />
+      <PartSwitches />
       <Section title={`${LAYER_LABEL[layer]}的剪紙`} persistKey="barrier:source">
         {manual === null ? (
           <F.Seg
@@ -335,7 +403,7 @@ function PickTab() {
             ]}
           />
         ) : (
-          <ManualNote count={manual} />
+          <ManualNote kind="pieces" count={manual} />
         )}
         {manual === null && source === 'theme' ? (
           <F.Switch
@@ -355,6 +423,7 @@ function PickTab() {
                   tool.edit((d) => {
                     const l = d[d.layer];
                     l.props = themeProps(d.theme, l.mix);
+                    l.skip = [];
                   })
                 }
               >
@@ -367,6 +436,7 @@ function PickTab() {
                     d.seed = (d.seed % 99999) + 1;
                     const got = randomPieces(createRandom(`pick-${d.seed}`), 14);
                     d.props = ALL_PIECES.filter((id) => got.includes(id));
+                    d.skip = [];
                   })
                 }
               >
@@ -377,6 +447,7 @@ function PickTab() {
                 onClick={() =>
                   editLayer((d) => {
                     d.props = [];
+                    d.skip = [];
                   })
                 }
               >
@@ -386,18 +457,21 @@ function PickTab() {
           </>
         ) : null}
       </Section>
+      <UsedPieces />
       {picking ? <ArtGroups /> : null}
       {picking ? <PropGroups /> : null}
       {layer === 'back' ? (
         <Section title="花紋紙" persistKey="barrier:papers" summary={`${papers.length} 種`}>
+          {sheets !== null ? <ManualNote kind="sheets" count={sheets} /> : null}
+          {papers.length ? null : (
+            <p className="m-0 text-sm text-muted">一種都沒選，背景只剩底色。</p>
+          )}
           <ThumbToggles
             aria-label="花紋紙"
             values={papers}
             onToggle={(v) =>
               tool.edit((d) => {
-                const next = toggled(d.papers, v, PAPERS);
-                /* 至少留一種 */
-                if (next.length) d.papers = next;
+                d.papers = toggled(d.papers, v, PAPERS);
               })
             }
             draw={drawPaper}
@@ -407,6 +481,7 @@ function PickTab() {
         </Section>
       ) : null}
       <Section title="蠟筆塗鴉" persistKey="barrier:doodles" summary={`${doodles.length} 種`}>
+        {scribbles !== null ? <ManualNote kind="scribbles" count={scribbles} /> : null}
         <ThumbToggles
           aria-label="蠟筆塗鴉"
           values={doodles}
@@ -423,10 +498,16 @@ function PickTab() {
     </div>
   );
 }
+/** 調了它的設定，就是要看到它 */
+const show = (d: { layer: LayerId; back: LayerDoc; front: LayerDoc }, p: Part) => {
+  const l = d[d.layer];
+  l.hide = l.hide.filter((q) => q !== p);
+};
 function DetailTab() {
   const layer = tool.use((d) => d.layer);
   const boil = tool.use((d) => d.boil);
   const manual = useLayer((d) => d.pieces?.length ?? null);
+  const scribbles = useLayer((d) => d.scribbles?.length ?? null);
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <EditPick />
@@ -437,7 +518,7 @@ function DetailTab() {
             <F.Slide label="大小" min={50} max={200} unit="%" {...ofLayer('size')} />
           </>
         ) : (
-          <ManualNote count={manual} />
+          <ManualNote kind="pieces" count={manual} />
         )}
         <F.Slide
           label="中間留空"
@@ -447,15 +528,43 @@ function DetailTab() {
           unit="%"
           {...ofLayer('clear')}
         />
-        <F.Slide label="蠟筆塗鴉" min={0} max={200} unit="%" {...ofLayer('scribble')} />
+        {scribbles === null ? (
+          <F.Slide
+            label="蠟筆塗鴉"
+            min={0}
+            max={200}
+            unit="%"
+            get={(d) => d[d.layer].scribble}
+            set={(d, v) => {
+              d[d.layer].scribble = v;
+              show(d, 'scribbles');
+            }}
+          />
+        ) : (
+          <ManualNote kind="scribbles" count={scribbles} />
+        )}
         {layer === 'back' ? (
-          <F.Slide label="四周變暗" min={0} max={100} unit="%" {...F.on('gloom')} />
+          <F.Slide
+            label="四周變暗"
+            min={0}
+            max={100}
+            unit="%"
+            get={(d) => d.gloom}
+            set={(d, v) => {
+              d.gloom = v;
+              show(d, 'gloom');
+            }}
+          />
         ) : null}
         <F.Text
           label="魔女文字"
           hint="英文字母與數字；空著就不貼紙條。"
           maxLength={80}
-          {...ofLayer('runes')}
+          get={(d) => d[d.layer].runes}
+          set={(d, v) => {
+            d[d.layer].runes = v;
+            show(d, 'strips');
+          }}
         />
       </Section>
       <Section title="抖動" persistKey="barrier:boil">
@@ -556,11 +665,17 @@ function OutputTab({
 export function App() {
   const d = useDeferredValue(usePictureDoc(tool));
   const [arranging, setArranging] = useState(false);
+  const [kind, setKind] = useState<Kind>('pieces');
   const [selected, setSelected] = useState<number | null>(null);
+  const select = (i: number | null, k: Kind = kind) => {
+    setKind(k);
+    setSelected(i);
+  };
+  const picked = { kind, selected, onSelect: select };
   const arts = useArts(useMemo(() => artsIn(d), [d]));
   // biome-ignore lint/correctness/useExhaustiveDependencies: 館藏圖下載好一張就重畫一次
   const raw = useMemo(() => barrierClip(d), [d, arts.tick]);
-  /* 擺剪紙的時候停住不抖，框才對得準 */
+  /* 自己擺的時候停住不抖，框才對得準 */
   // biome-ignore lint/correctness/useExhaustiveDependencies: 同上
   const still = useMemo(
     () => (arranging ? barrierClip(d, undefined, true) : null),
@@ -608,7 +723,7 @@ export function App() {
                 playback.onPlayingChange(arranging);
               }}
             >
-              {arranging ? '擺好了' : '自己擺剪紙'}
+              {arranging ? '擺好了' : '自己擺元素'}
             </Button>
           </div>
           {/* 整個畫面的動畫，不是一張紙 */}
@@ -620,7 +735,7 @@ export function App() {
             surface="plain"
             transport={!arranging}
           >
-            {arranging ? <ArrangeLayer selected={selected} onSelect={setSelected} /> : null}
+            {arranging ? <ArrangeLayer {...picked} /> : null}
           </PictureMotionStage>
           {arts.failed ? (
             <Notice
@@ -636,7 +751,7 @@ export function App() {
           ) : arts.pending ? (
             <p className="m-0 text-sm text-muted">還有 {arts.pending} 張圖在準備…</p>
           ) : null}
-          {arranging ? <ArrangeBar selected={selected} onSelect={setSelected} /> : null}
+          {arranging ? <ArrangeBar {...picked} /> : null}
         </div>
       }
     />
