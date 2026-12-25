@@ -219,7 +219,13 @@ export async function openSaved(base: string, { me, turn }: OpenOptions): Promis
     throw new Error('這間房間已經在另一個分頁打開了');
   useSession.setState({ ...idle(), phase: 'in', host: true, tables, roomId: base });
   host = new Host(
-    { ...raw, tables, seats: { ...raw.seats }, lock: String(raw.lock ?? '') },
+    {
+      ...raw,
+      tables,
+      seats: { ...raw.seats },
+      lock: String(raw.lock ?? ''),
+      banned: [...(raw.banned ?? [])],
+    },
     me,
     { files: assets, dice, turn },
     {
@@ -325,6 +331,9 @@ export const undo = (): void => {
 };
 export const setPassword = (pass: string): Promise<void> | undefined => host?.setLock(pass);
 export const hasPassword = (): boolean => host?.locked ?? false;
+/** 請出去、不能再進來的有幾個人 */
+export const outsideCount = (): number => host?.outside ?? 0;
+export const forgive = (): void => host?.forgive();
 export const saveNow = (): void => host?.saveNow();
 /** 新放進來的圖：開房的人直接給在等的人，加入的人送給開房的人 */
 export async function share(ref: string): Promise<void> {

@@ -13,26 +13,39 @@ import {
 } from '@/ui';
 import { reveal, setFind } from './editor';
 import type { Doc } from './model';
-import { findAll, findVariants, type Hit, replaceInDoc, replaceText } from './search';
+import {
+  findAll,
+  findVariants,
+  formFinder,
+  type Hit,
+  indexesOf,
+  replaceInDoc,
+  replaceText,
+} from './search';
 import { usePrefs } from './send';
 import { editWork, openPage, setDoc, touch, useDesk, useWork, workNow } from './store';
 import { docText } from './text';
 
-/** 全部換掉；傳回換了幾個與還原的方法 */
-export function replaceAll(query: string, to: string): { count: number; undo: () => void } {
+/** 全部換掉；傳回換了幾個與還原的方法。group：統一寫法時同一組的寫法，只換和清單上算的一樣的 */
+export function replaceAll(
+  query: string,
+  to: string,
+  group?: readonly string[],
+): { count: number; undo: () => void } {
   const { docs, stamp } = useDesk.getState();
   const before = workNow();
+  const find = group ? formFinder(group) : indexesOf;
   let count = 0;
   const changed: [string, Doc][] = [];
   for (const p of before.pages) {
     const doc = docs[p.id];
-    const r = doc ? replaceInDoc(doc, query, to) : null;
+    const r = doc ? replaceInDoc(doc, query, to, find) : null;
     if (!r) continue;
     count += r.count;
     changed.push([p.id, r.doc]);
   }
   for (const [id, doc] of changed) setDoc(id, doc, true);
-  const titles = before.pages.map((p) => replaceText(p.title, query, to));
+  const titles = before.pages.map((p) => replaceText(p.title, query, to, find));
   const inTitles = titles.reduce((n, t) => n + t.count, 0);
   if (inTitles)
     editWork((d) => {
@@ -87,8 +100,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
 function useReplace() {
   const [done, setDone] = useState<{ text: string; undo?: () => void } | null>(null);
   /** 好幾個詞換成同一個時，一起復原 */
-  const replace = (queries: readonly string[], to: string) => {
-    const results = queries.map((q) => replaceAll(q, to));
+  const replace = (queries: readonly string[], to: string, group?: readonly string[]) => {
+    const results = queries.map((q) => replaceAll(q, to, group));
     const count = results.reduce((n, r) => n + r.count, 0);
     const names = queries.map((q) => `「${q}」`).join('、');
     setDone(
@@ -228,6 +241,7 @@ function Variants() {
                     replace(
                       v.forms.map((o) => o.text).filter((t) => t !== f.text),
                       f.text,
+                      v.forms.map((o) => o.text),
                     )
                   }
                 >

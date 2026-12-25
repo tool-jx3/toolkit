@@ -408,10 +408,18 @@ function files() {
     put: async (id: string, b: Blob) => all.set(id, b),
   };
 }
-function start(tables = room()) {
+function start(tables = room(), over: Partial<SavedRoom> = {}) {
   tables.members = {};
   const net = wire();
-  const saved: SavedRoom = { v: 1, base: 'abcdefabcdef', seats: {}, lock: '', tables, at: 0 };
+  const saved: SavedRoom = {
+    v: 1,
+    base: 'abcdefabcdef',
+    seats: {},
+    lock: '',
+    tables,
+    at: 0,
+    ...over,
+  };
   const store = files();
   const refused: string[] = [];
   const host = new Host(
@@ -533,6 +541,14 @@ describe('開房與加入', () => {
     await settle();
     expect(a.seen.no).toEqual(['kicked']);
     expect((await join('甲', { pass: '1234' })).seen.no).toEqual(['kicked']);
+    /* 關掉再開同一間房間還是進不來；讓對方回來之後就可以 */
+    const { room: kept } = host.snapshot();
+    const again = start({ ...kept.tables }, { seats: kept.seats, banned: kept.banned });
+    expect((await again.join('甲')).seen.no).toEqual(['kicked']);
+    expect(again.host.outside).toBe(1);
+    again.host.forgive();
+    expect((await again.join('甲')).seen.me).not.toBe('');
+    expect(again.host.snapshot().room.banned).toEqual([]);
   });
   it('回到上一步：桌面退回去，聊天留著', async () => {
     const { host } = start();

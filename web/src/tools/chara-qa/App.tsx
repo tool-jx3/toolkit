@@ -359,6 +359,7 @@ export function App() {
     [d.people, bitmaps],
   );
   const pages = useMemo(() => qaPages(d, faces), [d, faces]);
+  const blanks = useMemo(() => qaPages(d, faces, true), [d, faces]);
   const views = useMemo(
     () => [
       ...pages.map((p, i) => ({
@@ -366,10 +367,17 @@ export function App() {
         label: pages.length > 1 ? `第 ${i + 1} 頁` : '回答',
         picture: () => p,
       })),
-      { value: 'blank', label: '空白的題目', picture: () => qaPages(d, faces, true)[0]! },
+      ...blanks.map((p, i) => ({
+        value: i ? `blank${i + 1}` : 'blank',
+        label: blanks.length > 1 ? `空白的題目 ${i + 1}` : '空白的題目',
+        picture: () => p,
+      })),
     ],
-    [pages, d, faces],
+    [pages, blanks],
   );
+  /* 正在看空白的題目時，整包存的就是空白的那幾頁 */
+  const blank = view.startsWith('blank');
+  const all = blank ? blanks : pages;
   const base = `${d.title.trim() || S.name}${d.two ? '' : d.people[0].name.trim() && `-${d.people[0].name.trim()}`}`;
   return (
     <PictureToolShell
@@ -401,10 +409,14 @@ export function App() {
       ]}
       views={views}
       bundle={
-        pages.length > 1
+        all.length > 1
           ? {
-              label: `全部 ${pages.length} 頁（ZIP）`,
-              pictures: () => pages.map((p, i) => ({ name: `${base}-${i + 1}`, picture: p })),
+              label: `${blank ? '空白的題目' : '全部'} ${all.length} 頁（ZIP）`,
+              pictures: () =>
+                all.map((p, i) => ({
+                  name: `${base}${blank ? '-空白' : ''}-${i + 1}`,
+                  picture: p,
+                })),
             }
           : null
       }

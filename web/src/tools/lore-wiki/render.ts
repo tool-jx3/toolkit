@@ -12,7 +12,7 @@ import {
 } from './blocks';
 import { chartSvg, inkOn, pageFace } from './chart';
 import type { WikiConfig } from './engine';
-import { type InlineContext, inlineHtml, linesHtml, linksIn, pageHref } from './inline';
+import { type InlineContext, inlineHtml, linesHtml, linksOf, pageHref } from './inline';
 import {
   type Chart,
   type Doc,
@@ -353,16 +353,7 @@ function pageHtml(pg: Page, c: Context, back: readonly Page[]): string {
 export function backlinks(pages: readonly Page[]): Map<string, Page[]> {
   const out = new Map<string, Page[]>();
   for (const pg of pages) {
-    const seen = new Set<string>();
-    const add = (t: string) => {
-      for (const l of linksIn(t)) seen.add(titleKey(l));
-    };
-    for (const r of pg.info.rows) add(r.value);
-    walk(pg.body, (n) => {
-      if (n.type === 'text') add(n.text ?? '');
-      if (n.type === 'note') add(asText(n.attrs?.text, '', 2000));
-      if (n.type === 'timeline') for (const r of readTimeline(n.attrs)) add(r.what);
-    });
+    const seen = new Set(linksOf(pg).map(titleKey));
     seen.delete(titleKey(pg.title));
     for (const k of seen) out.set(k, [...(out.get(k) ?? []), pg]);
   }
@@ -372,17 +363,8 @@ export function backlinks(pages: readonly Page[]): Map<string, Page[]> {
 export function missingPages(d: WikiDoc): { title: string; from: Page[] }[] {
   const have = new Set(d.pages.map((x) => titleKey(x.title)));
   const names = new Map<string, string>();
-  const note = (t: string) => {
-    for (const l of linksIn(t)) if (!names.has(titleKey(l))) names.set(titleKey(l), l);
-  };
-  for (const pg of d.pages) {
-    for (const r of pg.info.rows) note(r.value);
-    walk(pg.body, (n) => {
-      if (n.type === 'text') note(n.text ?? '');
-      if (n.type === 'note') note(asText(n.attrs?.text, '', 2000));
-      if (n.type === 'timeline') for (const r of readTimeline(n.attrs)) note(r.what);
-    });
-  }
+  for (const pg of d.pages)
+    for (const l of linksOf(pg)) if (!names.has(titleKey(l))) names.set(titleKey(l), l);
   return [...backlinks(d.pages)]
     .filter(([k]) => !have.has(k))
     .map(([k, from]) => ({ title: names.get(k) ?? k, from }))

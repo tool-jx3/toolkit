@@ -32,6 +32,14 @@ async function makeThumb(id: string, image: ImageBitmap): Promise<string> {
   thumbs.set(id, url);
   return url;
 }
+/** 放掉已經不在清單上的縮圖（復原時 thumbOf 會再做一次） */
+export function keepThumbs(used: ReadonlySet<string>): void {
+  for (const [id, url] of thumbs)
+    if (!used.has(id)) {
+      URL.revokeObjectURL(url);
+      thumbs.delete(id);
+    }
+}
 /** 清單的縮圖（小圖，不留整張解碼後的原圖） */
 export function thumbOf(id: string): Promise<string | null> {
   const hit = thumbs.get(id);

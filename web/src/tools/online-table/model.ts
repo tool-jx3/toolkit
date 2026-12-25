@@ -444,6 +444,8 @@ export interface SavedRoom {
   seats: Record<string, string>;
   /** 密碼的雜湊；空＝沒有密碼 */
   lock: string;
+  /** 請出去、不能再進來的人：身分代號（以前存的房間沒有） */
+  banned?: string[];
   tables: Tables;
   at: number;
 }

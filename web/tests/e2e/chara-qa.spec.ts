@@ -47,6 +47,23 @@ test('兩個人、樣子、固定大小會分頁，全部存成 ZIP', async ({ p
   expect(errors).toEqual([]);
 });
 
+test('空白的題目分好幾頁：每一頁都看得到，整包存的是空白的', async ({ page }) => {
+  const errors = await openTool(page, ID);
+  await tab(page, '樣子');
+  await page.getByRole('radio', { name: '方形 1:1' }).click();
+  await expect(below(page)).toContainText(/10 題，[2-9] 頁/);
+  await changes(page, () => page.getByRole('radio', { name: '空白的題目 1', exact: true }).click());
+  await changes(page, () => page.getByRole('radio', { name: '空白的題目 2', exact: true }).click());
+  await tab(page, '匯出');
+  const zip = await download(page, () =>
+    page.getByRole('button', { name: /^空白的題目 \d+ 頁（ZIP）/ }).click(),
+  );
+  const files = Object.keys(unzipSync(new Uint8Array(await bytesOf(zip))));
+  expect(files.length).toBeGreaterThan(1);
+  for (const f of files) expect(f).toContain('空白');
+  expect(errors).toEqual([]);
+});
+
 test('分享連結：先問再換掉，只有題目沒有回答；網址不留下題目', async ({ page, context }) => {
   await openTool(page, ID);
   await page.getByRole('button', { name: /給 KP 的重要 NPC/ }).click();

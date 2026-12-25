@@ -66,6 +66,36 @@ test('放影片：資訊、切鏡頭、閃一格、停住、沒聲音；可以�
   expect(errors).toEqual([]);
 });
 
+test('連續併兩個、一邊併一邊按「沒問題」：都算數', async ({ page }) => {
+  const errors = await openTool(page, ID);
+  await sample(page);
+  await view(page, '鏡頭');
+  await expect(page.getByTestId('shot')).toHaveCount(8);
+  /* 同一瞬間按：第二個不會用第一個做完之前的樣子蓋掉 */
+  const press = (list: [string, number][]) =>
+    page.evaluate((l) => {
+      const found = l.map(
+        ([name, i]) =>
+          [...document.querySelectorAll<HTMLButtonElement>('[data-testid=shot] button')].filter(
+            (b) => b.textContent?.trim() === name,
+          )[i]!,
+      );
+      for (const b of found) b.click();
+    }, list);
+  await press([
+    ['併到前一個', 1],
+    ['併到前一個', 3],
+  ]);
+  await expect(page.getByTestId('shot')).toHaveCount(6);
+  await press([
+    ['併到前一個', 0],
+    ['沒問題', 3],
+  ]);
+  await expect(page.getByTestId('shot')).toHaveCount(5);
+  await expect(page.getByTestId('shot').locator('button[aria-pressed=true]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test('要改的：從「該看的」記下、圈起來、重新整理後接回同一支、放新的一版', async ({ page }) => {
   await openTool(page, ID);
   await put(page, await clip(1));

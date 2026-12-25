@@ -36,6 +36,8 @@ export function ToolParts({ tool: id, parts, links }: ToolPartsProps) {
   const [current, setCurrent] = useState(() => partFromUrl(tool, location.hash));
   const [opened, setOpened] = useState<readonly string[]>([current]);
   const now = useRef(current);
+  /** 網址沒有寫是哪一部分時看的是哪一個：按瀏覽器的上一頁回到那裡時要打開它，不是「上次看的」 */
+  const home = useRef(current);
   useEffect(() => {
     /* 一開始就先記下來，之後才知道改了什麼 */
     rememberPart(tool.id, now.current);
@@ -43,7 +45,7 @@ export function ToolParts({ tool: id, parts, links }: ToolPartsProps) {
     const go = async () => {
       /* 頁內的連結（例如「跳到預覽」）不是切換 */
       if (location.hash && !(location.hash.slice(1) in parts)) return;
-      const next = partFromUrl(tool, location.hash);
+      const next = location.hash ? partFromUrl(tool, location.hash) : home.current;
       const from = now.current;
       if (next === from) return;
       now.current = next;
@@ -61,7 +63,10 @@ export function ToolParts({ tool: id, parts, links }: ToolPartsProps) {
       setCurrent(next);
       window.scrollTo(0, 0);
     };
-    const onHash = () => void go();
+    const onHash = (e: HashChangeEvent) => {
+      if (!(new URL(e.oldURL || location.href).hash.slice(1) in parts)) home.current = now.current;
+      void go();
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, [tool, parts, links]);

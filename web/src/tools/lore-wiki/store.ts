@@ -69,12 +69,14 @@ export function copyPage(id: string): void {
   const i = pages.findIndex((x) => x.id === id);
   const from = pages[i];
   if (!from || pages.length >= MAX.pages) return;
-  let title = `${from.title}（複本）`;
-  for (let n = 2; findTitle(pages, title); n++) title = `${from.title}（複本 ${n}）`;
+  /* 標題很長時先縮短，後面的「複本」才不會被切掉 */
+  const named = (tail: string) => cleanTitle(from.title).slice(0, MAX.title - tail.length) + tail;
+  let title = named('（複本）');
+  for (let n = 2; findTitle(pages, title); n++) title = named(`（複本 ${n}）`);
   const page: Page = {
     ...structuredClone(from),
     id: uid('p'),
-    title: cleanTitle(title),
+    title,
     updated: Date.now(),
   };
   tool.edit((d) => {

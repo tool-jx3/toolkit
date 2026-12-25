@@ -33,10 +33,14 @@ export function indexesOf(text: string, query: string): number[] {
   return out;
 }
 
+/** 在一段文字裡找到的位置；沒有另外給時照 indexesOf */
+type Finder = (text: string, query: string) => number[];
+
 /** 內文裡找到的範圍：一段一段找，粗體、顏色切開的字也找得到 */
 export function rangesIn(
   doc: PmNode,
   query: string,
+  find: Finder = indexesOf,
 ): { from: number; to: number; text: string; at: number }[] {
   const out: { from: number; to: number; text: string; at: number }[] = [];
   if (!query) return out;
@@ -44,7 +48,7 @@ export function rangesIn(
     if (!node.isTextblock) return true;
     /* 換行等佔一格的節點用一個不會被找到的字補位，位置才對得上 */
     const text = node.textBetween(0, node.content.size, undefined, '\ufffc');
-    for (const at of indexesOf(text, query)) {
+    for (const at of find(text, query)) {
       const from = pos + 1 + at;
       out.push({ from, to: from + query.length, text, at });
     }
@@ -104,13 +108,14 @@ export function findAll(
   return { hits, more: false };
 }
 
-/** 一段文字裡全部換掉（不分大小寫） */
+/** 一段文字裡全部換掉（預設不分大小寫） */
 export function replaceText(
   text: string,
   query: string,
   to: string,
+  find: Finder = indexesOf,
 ): { text: string; count: number } {
-  const at = indexesOf(text, query);
+  const at = find(text, query);
   let out = '';
   let from = 0;
   for (const i of at) {
@@ -125,16 +130,17 @@ export function replaceInDoc(
   doc: Doc,
   query: string,
   to: string,
+  find: Finder = indexesOf,
 ): { doc: Doc; count: number } | null {
   const node = toNode(doc);
   const tr = EditorState.create({ doc: node, schema }).tr;
   let count = 0;
   for (const t of titles(node)) {
-    const r = replaceText(t.title, query, to);
+    const r = replaceText(t.title, query, to, find);
     if (r.count) tr.setNodeAttribute(t.pos, 'title', r.text);
     count += r.count;
   }
-  for (const r of rangesIn(node, query).reverse()) {
+  for (const r of rangesIn(node, query, find).reverse()) {
     tr.insertText(to, r.from, r.to);
     count++;
   }
@@ -196,15 +202,28 @@ function autoGroups(text: string): string[][] {
   return [...groups.values()].filter((g) => g.size > 1).map((g) => [...g]);
 }
 
-const countOf = (text: string, word: string) => (word ? text.split(word).length - 1 : 0);
-
-/** 英文字要整個字才算（Bob 不算在 Bobby 裡） */
-function occurrences(text: string, word: string): number {
-  if (!/^[A-Za-zＡ-Ｚａ-ｚ0-9０-９]+$/.test(word)) return countOf(text, word);
-  let n = 0;
-  for (const w of text.match(/[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]+/g) ?? []) if (w === word) n++;
-  return n;
-}
+/**
+ * 一種寫法出現在哪裡（大小寫要一樣）。英文字要整個字才算（Bob 不算在 Bobby 裡）；
+ * 包在同一組比較長的寫法裡的不算（エレベーター 裡的 エレベータ）。算幾個與統一寫法都用這一份。
+ */
+export const formFinder =
+  (group: readonly string[]): Finder =>
+  (text, word) => {
+    if (!word) return [];
+    if (/^[A-Za-zＡ-Ｚａ-ｚ0-9０-９]+$/.test(word))
+      return [...text.matchAll(/[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]+/g)]
+        .filter((m) => m[0] === word)
+        .map((m) => m.index);
+    const all = (w: string) => {
+      const out: number[] = [];
+      for (let i = text.indexOf(w); i >= 0; i = text.indexOf(w, i + w.length)) out.push(i);
+      return out;
+    };
+    const longer = group
+      .filter((o) => o !== word && o.includes(word))
+      .flatMap((o) => all(o).map((at) => [at, at + o.length] as const));
+    return all(word).filter((at) => !longer.some(([a, b]) => at >= a && at + word.length <= b));
+  };
 
 export function findVariants(text: string, custom = ''): Variant[] {
   const out: Variant[] = [];
@@ -213,13 +232,9 @@ export function findVariants(text: string, custom = ''): Variant[] {
     const key = [...g].sort().join('\n');
     if (seen.has(key)) continue;
     seen.add(key);
+    const find = formFinder(g);
     const forms = g
-      .map((w) => {
-        /* 一種寫法包在另一種裡面時（ビール ⊃ ビル 不算；エレベーター ⊃ エレベータ 算），扣掉長的那一種 */
-        const longer = g.filter((o) => o !== w && o.includes(w));
-        const count = longer.reduce((n, o) => n - occurrences(text, o), occurrences(text, w));
-        return { text: w, count };
-      })
+      .map((w) => ({ text: w, count: find(text, w).length }))
       .filter((f) => f.count > 0)
       .sort((a, b) => b.count - a.count);
     if (forms.length > 1) out.push({ forms });

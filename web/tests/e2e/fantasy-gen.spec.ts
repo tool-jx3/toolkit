@@ -102,7 +102,8 @@ test('名字的語料讀不到：先寫「（無名氏）」；重新整理讀�
   expect(before.every((t) => t.startsWith('（無名氏）——'))).toBe(true);
   /* 同一頁裡失敗過的動態載入不會重新下載（瀏覽器記住失敗），所以「重新整理」是整頁重新整理；開頁時補上名字 */
   block = false;
-  await btn(page, '重新整理').click();
+  /* 右下角共用的提示也有一個「重新整理」：按這裡自己的那一個 */
+  await btn(page, '重新整理').and(page.locator(':not([data-testid=toast-action])')).click();
   await expect(cards(page)).toHaveCount(10);
   await expect
     .poll(async () => (await texts(page)).some((t) => t.startsWith('（無名氏）')))

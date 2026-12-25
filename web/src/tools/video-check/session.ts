@@ -339,51 +339,70 @@ export function removeVideo(id: string): void {
 
 /* ---------- 改切點 ---------- */
 
+/** 做縮圖要一點時間：改切點一個一個來，後面的從前一個做完的樣子開始 */
+let line: Promise<unknown> = Promise.resolve();
+const inLine = <T>(job: () => Promise<T>): Promise<T> => {
+  const p = line.then(job);
+  line = p.catch(() => undefined);
+  return p;
+};
 async function recut(id: string, cuts: readonly number[]): Promise<void> {
   const v = videoOf(tool.now(), id);
   const { clips, measures, sounds } = getState();
   const [clip, m] = [clips[id], measures[id]];
   if (!v || !clip || !m) return;
   const next = await build(id, clip, m, sounds[id] ?? null, cuts, v);
+  /* 做縮圖的時候改過的場次、打勾照新的 */
+  const now = videoOf(tool.now(), id);
+  if (!now || now.version !== v.version) return;
+  const shots = next.shots.map((s) => {
+    const same = now.shots.find((q) => q.id === s.id);
+    return same ? { ...s, scene: same.scene, ok: same.ok } : s;
+  });
+  const findings = findAll(m, sounds[id] ?? null, shots, now.findings);
   tool.edit((d) => {
-    const now = videoOf(d, id);
-    if (!now || now.version !== v.version) return;
-    now.shots = next.shots;
-    now.findings = next.findings;
+    const to = videoOf(d, id);
+    if (to) Object.assign(to, { shots, findings });
   });
 }
 const cutsOf = (v: Video, m: Measures): number[] =>
   v.shots.map((s, i) => (i ? frameAt(m.times, s.start) : 0));
 
 /** 在這個時間切開；已經是切點時不做事 */
-export async function splitAt(id: string, time: number): Promise<boolean> {
-  const v = videoOf(tool.now(), id);
-  const m = getState().measures[id];
-  if (!v || !m || v.shots.length >= MAX_SHOTS) return false;
-  const cuts = cutsOf(v, m);
-  const i = frameAt(m.times, time);
-  if (cuts.includes(i)) return false;
-  await recut(
-    id,
-    [...cuts, i].sort((a, b) => a - b),
-  );
-  return true;
-}
+export const splitAt = (id: string, time: number): Promise<boolean> =>
+  inLine(async () => {
+    const v = videoOf(tool.now(), id);
+    const m = getState().measures[id];
+    if (!v || !m || v.shots.length >= MAX_SHOTS) return false;
+    const cuts = cutsOf(v, m);
+    const i = frameAt(m.times, time);
+    if (cuts.includes(i)) return false;
+    await recut(
+      id,
+      [...cuts, i].sort((a, b) => a - b),
+    );
+    return true;
+  });
 /** 和前一個鏡頭接成一個 */
 export async function joinShot(id: string, index: number): Promise<void> {
-  const v = videoOf(tool.now(), id);
-  const m = getState().measures[id];
-  if (!v || !m || index < 1) return;
-  await recut(
-    id,
-    cutsOf(v, m).filter((_, i) => i !== index),
-  );
+  /* 記的是哪一個切點：排到的時候，第幾個可能已經不一樣了 */
+  const start = videoOf(tool.now(), id)?.shots[index]?.start;
+  if (index < 1 || start === undefined) return;
+  await inLine(async () => {
+    const v = videoOf(tool.now(), id);
+    const m = getState().measures[id];
+    if (!v || !m) return;
+    const cuts = cutsOf(v, m);
+    const left = cuts.filter((c, i) => i === 0 || c !== frameAt(m.times, start));
+    if (left.length < cuts.length) await recut(id, left);
+  });
 }
 /** 照目前的敏感度重新切 */
-export async function cutAgain(id: string): Promise<void> {
-  const m = getState().measures[id];
-  if (m) await recut(id, findCuts(m, tool.now().sense).slice(0, MAX_SHOTS));
-}
+export const cutAgain = (id: string): Promise<void> =>
+  inLine(async () => {
+    const m = getState().measures[id];
+    if (m) await recut(id, findCuts(m, tool.now().sense).slice(0, MAX_SHOTS));
+  });
 /** 改了場次：顏色要重新比 */
 export function setScene(id: string, shotId: string, scene: number): void {
   tool.edit((d) => {

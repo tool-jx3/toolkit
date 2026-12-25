@@ -1,6 +1,6 @@
 /** 行內的寫法：[[頁面]]、[[頁面|顯示的字]]、||遮字||。資料表、首頁介紹、註腳與內文都用同一份規則 */
 import { escapeHtml, escapeHtmlAttr } from '@/core/html';
-import { type Doc, titleKey, type WikiDoc } from './model';
+import { type Doc, type Page, titleKey, type WikiDoc } from './model';
 
 export const INLINE =
   /\[\[([^[\]|\n]{1,80})(?:\|([^[\]|\n]{1,80}))?\]\]|\|\|([^|\n]+(?:\|[^|\n]+)*)\|\|/g;
@@ -56,23 +56,43 @@ export function linksIn(text: string): string[] {
   return [...text.matchAll(LINK)].map((m) => m[1] ?? '');
 }
 
-/** 節點屬性裡會解析行內寫法的字：註腳、年表、框的標題 */
-function mapAttrs(n: Doc, on: (t: string) => string): void {
+/** 內文裡會解析行內寫法的每一段字：文字、註腳、年表、圖片的說明 */
+function eachIn(n: Doc, on: (t: string) => string): void {
   const a = n.attrs;
-  if (!a) return;
-  if (n.type === 'note' && typeof a.text === 'string') a.text = on(a.text);
-  if (n.type === 'timeline' && Array.isArray(a.rows))
-    a.rows = a.rows.map((r: { when?: string; what?: string }) => ({
-      ...r,
-      what: on(String(r.what ?? '')),
-    }));
+  const change = (o: object, key: string, old: unknown) => {
+    if (typeof old !== 'string' || !old) return;
+    const next = on(old);
+    if (next !== old) Object.assign(o, { [key]: next });
+  };
+  if (n.type === 'text') change(n, 'text', n.text);
+  if (n.type === 'note' && a) change(a, 'text', a.text);
+  if (n.type === 'picture' && a) change(a, 'alt', a.alt);
+  if (n.type === 'timeline' && Array.isArray(a?.rows))
+    for (const r of a.rows) if (r) change(r, 'what', r.what);
+  for (const c of n.content ?? []) eachIn(c, on);
 }
-
-/** 把內文裡每一段字換一遍（直接改） */
-export function mapText(body: Doc, on: (t: string) => string): void {
-  if (body.type === 'text' && body.text) body.text = on(body.text) || body.text;
-  mapAttrs(body, on);
-  for (const c of body.content ?? []) mapText(c, on);
+/**
+ * 一頁裡每一段會變成連結的字（render 用 inlineHtml、linesHtml 畫的地方）。改標題、「提到這一頁的」、
+ * 還沒有的頁都用這一份。on 傳回不一樣的字才會改，只是要讀的時候原樣傳回。
+ */
+export function eachText(pg: Page, on: (t: string) => string): void {
+  for (const r of pg.info.rows)
+    for (const k of ['label', 'value'] as const) {
+      const next = on(r[k]);
+      if (next !== r[k]) r[k] = next;
+    }
+  const caption = on(pg.info.caption);
+  if (caption !== pg.info.caption) pg.info.caption = caption;
+  eachIn(pg.body, on);
+}
+/** 這一頁連到哪些標題 */
+export function linksOf(pg: Page): string[] {
+  const out: string[] = [];
+  eachText(pg, (t) => {
+    out.push(...linksIn(t));
+    return t;
+  });
+  return out;
 }
 
 /** 換掉全部的 [[舊標題]]（沒有另外寫顯示的字時，跟著顯示新的標題）；傳回換了幾個 */
@@ -86,9 +106,6 @@ export function renameLinks(d: WikiDoc, from: string, to: string): number {
       return `[[${to}${shown ?? ''}]]`;
     });
   d.about = swap(d.about);
-  for (const pg of d.pages) {
-    for (const r of pg.info.rows) r.value = swap(r.value);
-    mapText(pg.body, swap);
-  }
+  for (const pg of d.pages) eachText(pg, swap);
   return count;
 }

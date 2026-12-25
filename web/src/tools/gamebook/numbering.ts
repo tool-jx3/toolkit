@@ -92,6 +92,14 @@ export const zeroText = (d: BookDoc, no: Map<string, number>, s: Stat): string =
  * = 好結局
  */
 const ARROW = /\s*(?:->|→|＞|=>)\s*/;
+const LAST_ARROW = /\s*(?:->|→|＞|=>)(?!.*(?:->|→|＞|=>)).*$/;
+/** 內文裡和記號一樣的開頭、選項文字裡的方括號，前面加 \ 才不會被當成記號 */
+const LIKE_MARK = /^\\*(?:#\s*\S|[*+\-=@]\s+\S)/;
+const escapeLine = (l: string): string =>
+  LIKE_MARK.test(l.trim()) ? l.replace(/\S/, (c) => `\\${c}`) : l;
+const escapeTag = (t: string): string => t.replace(/[\\[\]［］]/g, '\\$&');
+const plainTag = (t: string): string => t.replace(/\\([\\[\]［］])/g, '$1');
+const TAG = /\\([\\[\]［］])|[[［]((?:\\[\\[\]［］]|[^\]］])+?)[\]］]/g;
 const KIND_OF: Record<string, Ending> = { 好結局: 'good', 結局: 'normal', 壞結局: 'bad' };
 /** 名字重複的段落後面加數字，才分得出來前往哪一個 */
 function labels(d: BookDoc): Map<string, string> {
@@ -101,10 +109,11 @@ function labels(d: BookDoc): Map<string, string> {
       const base =
         partName(p, i)
           .replace(/[|｜#\n]/g, ' ')
-          .replace(ARROW, ' ')
+          .split(ARROW)
+          .join(' ')
           .trim() || `段落 ${i + 1}`;
       let name = base;
-      for (let n = 2; used.has(name); n++) name = `${base}（${n}）`;
+      for (let n = 2; used.has(name); n++) name = `${base.slice(0, 26)}（${n}）`;
       used.add(name);
       return [p.id, name];
     }),
@@ -115,7 +124,7 @@ export function writeSource(d: BookDoc): string {
   const stat = (id: string) => d.stats.find((s) => s.id === id)?.name ?? '';
   return `${d.parts
     .map((p) => {
-      const out = [`# ${name.get(p.id)}`, p.text.trim()];
+      const out = [`# ${name.get(p.id)}`, p.text.trim().split('\n').map(escapeLine).join('\n')];
       if (p.gain.trim()) out.push(`+ ${itemsOf(p.gain).join('、')}`);
       if (p.lose.trim()) out.push(`- ${itemsOf(p.lose).join('、')}`);
       for (const s of d.stats) {
@@ -126,17 +135,17 @@ export function writeSource(d: BookDoc): string {
         out.push('@ 每次');
       for (const c of p.choices) {
         const tags = [
-          c.need === 'has' ? `[有 ${c.item}]` : '',
-          c.need === 'lacks' ? `[沒有 ${c.item}]` : '',
-          c.need === 'stat' && c.stat ? `[${stat(c.stat)} >= ${c.least}]` : '',
+          c.need === 'has' ? `[有 ${escapeTag(c.item)}]` : '',
+          c.need === 'lacks' ? `[沒有 ${escapeTag(c.item)}]` : '',
+          c.need === 'stat' && c.stat ? `[${escapeTag(stat(c.stat))} >= ${c.least}]` : '',
           c.roll === 'sum'
-            ? `[${c.dice}D${c.sides}${c.bonus ? `+${stat(c.bonus)}` : ''} >= ${c.target}]`
+            ? `[${c.dice}D${c.sides}${c.bonus ? `+${escapeTag(stat(c.bonus))}` : ''} >= ${c.target}]`
             : '',
-          c.roll === 'under' ? `[1D100 <= ${c.bonus ? stat(c.bonus) : c.target}]` : '',
+          c.roll === 'under' ? `[1D100 <= ${c.bonus ? escapeTag(stat(c.bonus)) : c.target}]` : '',
         ].filter(Boolean);
         const to = name.get(c.to) ?? '';
         const fail = c.roll === 'none' ? '' : ` | ${name.get(c.fail) ?? ''}`;
-        out.push(`* ${[c.text.trim(), ...tags].join(' ')} -> ${to}${fail}`.trimEnd());
+        out.push(`* ${[escapeTag(c.text.trim()), ...tags].join(' ')} -> ${to}${fail}`.trimEnd());
       }
       if (p.ending) out.push(`= ${ENDING_LABEL[p.ending]}`);
       return out.join('\n');
@@ -177,6 +186,7 @@ export function readSource(source: string, d: BookDoc): Parsed {
   const names = new Map<string, string>();
   const wants: { choice: Choice; to: string; fail: string; line: number }[] = [];
   let now: Part | null = null;
+  let over = 0;
   const body: string[] = [];
   const close = () => {
     if (now) now.text = body.join('\n').trim().slice(0, 4000);
@@ -190,6 +200,7 @@ export function readSource(source: string, d: BookDoc): Parsed {
       const name = head[1]!.trim().slice(0, 30);
       if (parts.length >= MAX_PARTS) {
         now = null;
+        over++;
         return;
       }
       const was = byName.get(name);
@@ -200,7 +211,7 @@ export function readSource(source: string, d: BookDoc): Parsed {
       return;
     }
     if (!now) {
-      if (line) {
+      if (line && !over) {
         now = newPart('開頭');
         parts.push(now);
         names.set('開頭', now.id);
@@ -208,7 +219,7 @@ export function readSource(source: string, d: BookDoc): Parsed {
     }
     const mark = /^([*+\-=@])\s+(.+)$/.exec(line);
     if (!mark) {
-      body.push(raw.trimEnd());
+      body.push((/^\\/.test(line) && LIKE_MARK.test(line) ? raw.replace('\\', '') : raw).trimEnd());
       return;
     }
     const [, sign, rest] = mark as unknown as [string, string, string];
@@ -229,11 +240,13 @@ export function readSource(source: string, d: BookDoc): Parsed {
         notes.push(`第 ${i + 1} 行：一段最多 ${MAX_CHOICES} 個選項。`);
         return;
       }
-      const cut = rest.split(ARROW);
-      const target = cut.length > 1 ? cut.pop()! : '';
+      const target = rest.split(ARROW).slice(1).pop() ?? '';
+      const words = target || ARROW.test(rest) ? rest.replace(LAST_ARROW, '') : rest;
       const c = newChoice();
-      const text = cut.join(' ').replace(/[[［]([^\]］]+)[\]］]/g, (_, t: string) => {
-        if (!readTag(t.trim(), c, statId)) notes.push(`第 ${i + 1} 行：看不懂條件「${t}」。`);
+      const text = words.replace(TAG, (_, own: string | undefined, t: string) => {
+        if (own) return own;
+        if (!readTag(plainTag(t).trim(), c, statId))
+          notes.push(`第 ${i + 1} 行：看不懂條件「${t}」。`);
         return '';
       });
       c.text = text.replace(/\s+/g, ' ').trim().slice(0, 120);
@@ -243,8 +256,10 @@ export function readSource(source: string, d: BookDoc): Parsed {
     }
   });
   close();
+  if (over) notes.unshift(`最多 ${MAX_PARTS} 段，後面的 ${over} 段沒有放進來。`);
   for (const w of wants) {
-    const find = (name: string) => {
+    const find = (full: string) => {
+      const name = full.slice(0, 30);
       if (!name) return '';
       const id = names.get(name);
       if (!id) notes.push(`第 ${w.line} 行：沒有叫「${name}」的段落。`);

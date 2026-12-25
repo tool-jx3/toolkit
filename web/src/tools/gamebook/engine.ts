@@ -51,7 +51,15 @@ export function mountBook(
   libs: PlayerLibs,
 ): { destroy(): void } {
   const k = libs.kit(root, cfg);
-  type State = { at: number; bag: string[]; stats: number[]; been: number[]; steps: number };
+  type State = {
+    at: number;
+    bag: string[];
+    stats: number[];
+    been: number[];
+    steps: number;
+    /** 剛歸零、還沒去指定段落的數值；接著讀、退回時也要先去那一段 */
+    zero?: number;
+  };
   const first = (): State => ({
     at: 0,
     bag: [...cfg.bag],
@@ -117,8 +125,9 @@ export function mountBook(
     }
     if (!now.been.includes(to)) now.been.push(to);
     if (p.ending && !found.includes(to)) found.push(to);
+    now.zero = zero;
     keep(!p.ending);
-    show(lines, zero);
+    show(lines);
   };
   const move = (to: number, lines: string[]) => {
     past.push(JSON.stringify(now));
@@ -180,13 +189,13 @@ export function mountBook(
         k.button('gb-link', k.say('back'), () => {
           now = JSON.parse(past.pop()!);
           keep(true);
-          show([], -1);
+          show([]);
         }),
       );
     bar.append(k.button('gb-link', k.say('again'), begin));
     into?.append(bar);
   };
-  const show = (lines: string[], zero: number) => {
+  const show = (lines: string[]) => {
     k.fresh();
     const p = cfg.parts[now.at]!;
     const page = k.make('article', 'gb-page');
@@ -234,8 +243,8 @@ export function mountBook(
       if (total > 1)
         end.append(k.make('span', '', k.say('found', { n: found.length, all: total })));
       foot.append(end);
-    } else if (zero >= 0) {
-      const s = cfg.stats[zero]!;
+    } else if (cfg.parts[cfg.stats[now.zero ?? -1]?.zero ?? -1]) {
+      const s = cfg.stats[now.zero!]!;
       foot.append(
         k.make('p', 'gb-loose', k.say('zero', { x: s.name })),
         k.button('pz-btn pz-go', k.say('next'), () => go(s.zero, [])),
@@ -286,7 +295,7 @@ export function mountBook(
       acts.unshift(
         k.button('pz-btn pz-go', k.say('resume'), () => {
           now = old;
-          show([], -1);
+          show([]);
         }),
       );
     const box = k.cover(cfg.intro, acts);

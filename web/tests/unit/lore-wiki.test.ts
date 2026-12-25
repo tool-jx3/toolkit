@@ -27,7 +27,14 @@ import {
   type WikiDoc,
   walk,
 } from '@/tools/lore-wiki/model';
-import { everything, excerpt, missingPages, published, renderWiki } from '@/tools/lore-wiki/render';
+import {
+  backlinks,
+  everything,
+  excerpt,
+  missingPages,
+  published,
+  renderWiki,
+} from '@/tools/lore-wiki/render';
 import { sampleWiki } from '@/tools/lore-wiki/sample';
 import { pageFromCcfolia, pageLink, readLink, sharedPage } from '@/tools/lore-wiki/share';
 import { themeSwatch, wikiCss } from '@/tools/lore-wiki/themes';
@@ -77,6 +84,34 @@ describe('改標題', () => {
     expect(all).toContain('[[陽|她]]和[[晴天]]');
     expect(all).toContain('見[[陽]]');
     expect(all).toContain('[[陽]]來了');
+  });
+});
+
+describe('可以寫連結的每個地方', () => {
+  it('資料表的欄名、圖說、圖片說明也算：改標題、提到這一頁的、還沒有的頁都一致', () => {
+    const d = wiki('晴', '海');
+    const pg = d.pages[1]!;
+    pg.info.on = true;
+    pg.info.rows = [row('[[晴]]的朋友', '海')];
+    pg.info.caption = '和[[晴]]';
+    pg.body = doc(p('一'), { type: 'picture', attrs: { alt: '[[晴]]、[[島]]' } });
+    expect(
+      backlinks(d.pages)
+        .get('晴')
+        ?.map((x) => x.id),
+    ).toEqual(['海']);
+    expect(missingPages(d).map((x) => x.title)).toEqual(['島']);
+    expect(renameLinks(d, '晴', '陽')).toBe(3);
+    expect(JSON.stringify(pg)).not.toContain('[[晴');
+  });
+  it('只是讀的時候不會動到資料（凍結的也能讀）', () => {
+    const freeze = (o: object): void => {
+      Object.freeze(o);
+      for (const v of Object.values(o)) if (v && typeof v === 'object') freeze(v);
+    };
+    const d = structuredClone(sampleWiki());
+    freeze(d);
+    expect(() => missingPages(d)).not.toThrow();
   });
 });
 

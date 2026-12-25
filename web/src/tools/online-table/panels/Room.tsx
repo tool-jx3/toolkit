@@ -33,7 +33,9 @@ import { MAIN_TAB, type Role } from '../model';
 import { Avatar } from '../picture';
 import {
   act,
+  forgive,
   hasPassword,
+  outsideCount,
   packRoom,
   setPassword,
   undo,
@@ -123,7 +125,7 @@ function Members() {
                     label: m.online ? '請對方離開' : '從名單拿掉',
                     onSelect: async () => {
                       const what = m.online
-                        ? '對方會馬上斷線，這次開房期間不能再進來。'
+                        ? '對方會馬上斷線，之後也不能再進這間房間。想讓對方回來，請開房的人到「房間設定」按「讓請出去的人回來」。'
                         : '對方的棋子會留著。';
                       if (
                         await confirm({
@@ -210,6 +212,7 @@ function RoomSettings() {
   const [unit, setUnit] = useState(room.unitName);
   const [pass, setPass] = useState('');
   const [locked, setLocked] = useState(hasPassword);
+  const outside = useSession(outsideCount);
   const toast = useToast();
   const confirm = useConfirm();
   const set = (v: Record<string, unknown>) => act({ k: 'meta', id: 'room', v });
@@ -297,6 +300,18 @@ function RoomSettings() {
               </Button>
             </div>
           </Field>
+        ) : null}
+        {outside ? (
+          <Button
+            className="self-start"
+            data-testid="forgive"
+            onClick={() => {
+              forgive();
+              toast({ title: '請出去的人可以再進來了', tone: 'success' });
+            }}
+          >
+            讓請出去的人回來（{outside} 人）
+          </Button>
         ) : null}
       </Section>
       <Section
