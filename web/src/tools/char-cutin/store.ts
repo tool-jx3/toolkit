@@ -87,7 +87,7 @@ export function markMissing(ids: Iterable<string>, missing: boolean): void {
 
 /* ---------- 立繪 ---------- */
 
-export const assets = createAssetStore(TOOL_ID);
+export const assets = createAssetStore(TOOL_ID, { moving: true });
 
 export const imageIdsOf = (d: Doc): string[] => d.actors.map((a) => a.image);
 

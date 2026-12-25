@@ -1,4 +1,5 @@
 /** 用麥克風錄音（2026-12-24 從錄音道具搬來，和歌聲和聲產生器共用）。錄音只留在瀏覽器裡 */
+import { keepFiles } from '@/core/mine/shelf';
 
 export const canRecord = (): boolean =>
   typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
@@ -23,7 +24,15 @@ export interface Recording {
 
 const TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'];
 
-/** 問麥克風的權限並開始錄；使用者不給權限時丟出錯誤 */
+/** 收進「我的聲音」時的名字：「錄音 12-25 0940.webm」 */
+function recordingName(blob: Blob): string {
+  const two = (n: number) => `${n}`.padStart(2, '0');
+  const t = new Date();
+  const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm';
+  return `錄音 ${two(t.getMonth() + 1)}-${two(t.getDate())} ${two(t.getHours())}${two(t.getMinutes())}.${ext}`;
+}
+
+/** 問麥克風的權限並開始錄；使用者不給權限時丟出錯誤。錄好的也收進「我的聲音」（`@/core/mine`） */
 export async function startRecording({
   maxSeconds,
   echoCancellation,
@@ -78,6 +87,7 @@ export async function startRecording({
       close();
     });
     rec.start(500);
+    done.then((blob) => keepFiles([{ blob, name: recordingName(blob) }], true)).catch(() => {});
     return { stop, done };
   } catch (e) {
     close();

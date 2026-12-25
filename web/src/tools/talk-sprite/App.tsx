@@ -583,6 +583,7 @@ function SoundTab({
       persistKey="talk-sprite:sound"
     >
       <AudioDrop
+        sounds={false}
         label="把台詞的聲音檔拖到這裡"
         aria-label="台詞的聲音檔"
         status={

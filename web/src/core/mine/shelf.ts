@@ -2,7 +2,7 @@
  * 所有工具共用的「我的東西」（2026-12-24）：用過的圖、存下來的顏色、最近用的顏色與字型。只存在這個瀏覽器裡。
  *
  * 這個檔很小，每一頁都可以載入：只有「有沒有圖」「要不要收」和顏色、字型的清單（localStorage）。
- * 圖本身在 `./pics`（IndexedDB），用到才載入。鍵名與資料庫都掛在 `_shared` 底下，「存檔與備份」頁把它當成一個工具備份、清掉。
+ * 圖本身在 `./pics`、其他檔案（聲音、日誌、動作、3D 模型）在 `./files`（IndexedDB），用到才載入。鍵名與資料庫都掛在 `_shared` 底下，「存檔與備份」頁把它當成一個工具備份、清掉。
  */
 import { useSyncExternalStore } from 'react';
 
@@ -155,7 +155,7 @@ export const picsState = pics.get;
 export const setPicsState = (next: Partial<PicsState>): void =>
   pics.set({ ...pics.get(), ...next });
 
-/** 一次放很多張（整包素材、逐格的圖）時不收，免得把想找的擠掉 */
+/** 一次放很多張（整包素材、逐格的圖）時不收，免得把想找的擠掉（檔案也是） */
 export const PICS_AT_ONCE = 12;
 /** 一張最大多少 */
 export const PIC_MAX_BYTES = 20 * 1024 * 1024;
@@ -177,8 +177,79 @@ export function keepPics(items: readonly PicInput[], made: boolean): void {
   if (typeof window === 'undefined' || !('indexedDB' in window)) return;
   const ok = items.filter((x) => canKeep(x.blob));
   if (!ok.length || ok.length > PICS_AT_ONCE) return;
-  const run = () => void import('./pics').then((m) => m.addPics(ok, made)).catch(() => {});
-  /* 等畫面忙完：算小圖要解碼，不和工具自己的處理搶 */
+  whenIdle(() => void import('./pics').then((m) => m.addPics(ok, made)).catch(() => {}));
+}
+/** 等畫面忙完：算小圖、算雜湊不和工具自己的處理搶 */
+function whenIdle(run: () => void): void {
   if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2000 });
   else setTimeout(run, 300);
+}
+
+/* ---------- 圖以外的檔案（2026-12-25；清單與內容在 ./files） ---------- */
+
+/** 聲音、CCFOLIA 的日誌、動作（BVH、VRMA…）、3D 模型（VRM、GLB） */
+export const FILE_KINDS = ['sound', 'log', 'motion', 'model'] as const;
+export type FileKind = (typeof FILE_KINDS)[number];
+export interface FilesState {
+  /** 每一種收了幾個 */
+  n: Record<FileKind, number>;
+  /** 使用者關掉自動收的種類 */
+  off: readonly FileKind[];
+}
+const files = createShelf<FilesState>('files', (raw) => {
+  const r = record(raw);
+  const n = record(r.n);
+  const count = (k: FileKind) => {
+    const v = n[k];
+    return typeof v === 'number' && v > 0 ? Math.floor(v) : 0;
+  };
+  return {
+    n: { sound: count('sound'), log: count('log'), motion: count('motion'), model: count('model') },
+    off: FILE_KINDS.filter((k) => list(r.off).includes(k)),
+  };
+});
+export const useFilesState = files.use;
+export const filesState = files.get;
+export const setFilesState = (next: Partial<FilesState>): void =>
+  files.set({ ...files.get(), ...next });
+
+const MB = 1024 * 1024;
+/** 一個最大多少（比這個大的不收） */
+export const FILE_MAX_BYTES: Readonly<Record<FileKind, number>> = {
+  sound: 30 * MB,
+  log: 25 * MB,
+  motion: 20 * MB,
+  model: 40 * MB,
+};
+/** 看名字與類型是哪一種；日誌是一般的 HTML，看不出來，由讀日誌的欄位自己說 */
+export function fileKindOf({ name, type }: { name: string; type: string }): FileKind | null {
+  if (/^audio\//i.test(type) || /\.(mp3|wav|ogg|oga|m4a|aac|flac|opus)$/i.test(name))
+    return 'sound';
+  if (/\.(bvh|vrma)$/i.test(name)) return 'motion';
+  if (/\.(vrm|glb)$/i.test(name)) return 'model';
+  return null;
+}
+
+/**
+ * 把檔案收進「我的聲音」「剛才的日誌」…（在背景做，失敗就算了）。
+ * @param made 這個工具做出來的；false＝使用者放進來的
+ * @param kind 不給時照名字判斷，看不出來的不收
+ */
+export function keepFiles(items: readonly PicInput[], made: boolean, kind?: FileKind): void {
+  if (typeof window === 'undefined' || !('indexedDB' in window)) return;
+  const { off } = filesState();
+  const ok = items.flatMap((x) => {
+    const k = kind ?? fileKindOf({ name: x.name, type: x.blob.type });
+    return k && !off.includes(k) && x.blob.size > 0 && x.blob.size <= FILE_MAX_BYTES[k]
+      ? [{ ...x, kind: k }]
+      : [];
+  });
+  if (!ok.length || ok.length > PICS_AT_ONCE) return;
+  whenIdle(() => void import('./files').then((m) => m.addFiles(ok, made)).catch(() => {}));
+}
+
+/** 圖收進「我的圖」，聲音、動作、3D 模型收進各自的清單 */
+export function keepThings(items: readonly PicInput[], made: boolean): void {
+  keepPics(items, made);
+  keepFiles(items, made);
 }

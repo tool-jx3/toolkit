@@ -2,7 +2,7 @@
  * 檔案：下載、讀檔、選檔、ZIP（fflate；不壓縮、內容不複製的大檔 ZIP 見 zipBlobs.ts）、檔名規則、大小格式、內容雜湊（SHA-256，見 hash.ts）。
  */
 import { strToU8, unzipSync, type Zippable, zipSync } from 'fflate';
-import { keepPics } from '@/core/mine/shelf';
+import { keepThings } from '@/core/mine/shelf';
 import { fileKinds, pageImageSaves } from '@/core/storage/pending';
 
 export { bytesToHex, type HashInput, sha256, sha256Hex, sha256Sync, subtleSha256 } from './hash';
@@ -19,10 +19,10 @@ export { decodeZipFileName, readZipNames, type ZipNameInfo, zipNameFixes } from 
 
 /**
  * 讓瀏覽器下載一個 Blob。物件網址一分鐘後才釋放，避免部分瀏覽器還沒開始下載就失效。
- * 圖片順便收進「我的圖」（`@/core/mine`）：別的工具可以直接拿來用。
+ * 圖片、聲音、動作、3D 模型順便收進「我的圖」「我的聲音」…（`@/core/mine`）：別的工具可以直接拿來用。
  */
 export function downloadBlob(blob: Blob, fileName: string): void {
-  keepPics([{ blob, name: fileName }], true);
+  keepThings([{ blob, name: fileName }], true);
   saveBlob(blob, fileName);
 }
 function saveBlob(blob: Blob, fileName: string): void {
@@ -119,7 +119,7 @@ export async function downloadSequentially(
     last = performance.now();
     done.push({ name: item.name, blob });
   }
-  keepPics(done, true);
+  keepThings(done, true);
   return done;
 }
 
@@ -185,8 +185,8 @@ export function pickFiles({
         const read = filesInMemory(picked);
         void pageImageSaves().track(read, fileKinds(picked, accept));
         void read.then((files) => {
-          /* 圖片收進「我的圖」（`@/core/mine`） */
-          keepPics(
+          /* 圖片收進「我的圖」、聲音收進「我的聲音」（`@/core/mine`） */
+          keepThings(
             files.map((blob) => ({ blob, name: blob.name })),
             false,
           );
@@ -347,7 +347,7 @@ export async function copyImage(source: Blob | Promise<Blob>): Promise<CopyImage
     });
   try {
     await clip.write([new Item({ 'image/png': png })]);
-    void png.then((blob) => keepPics([{ blob, name: '複製的圖.png' }], true));
+    void png.then((blob) => keepThings([{ blob, name: '複製的圖.png' }], true));
     return { ok: true };
   } catch (error) {
     if (encodeError) return { ok: false, reason: 'encode', error: encodeError };

@@ -43,13 +43,18 @@ function breathe(s: Stance, breath: number): Stance {
   });
 }
 /** 這個角色站好的樣子：身高、鞋跟都算進去 */
-export function standFor(s: Stance, body: Figure, shoe: Shoe, breath = 0): Standing {
+export function standFor(
+  s: Stance,
+  body: Figure,
+  shoe: Shoe,
+  breath = 0,
+  /** 播動作的時候才留著走到哪裡、轉到哪一邊 */
+  free = false,
+): Standing {
   const b = breathe(s, breath);
   return standing({
     ...b,
-    x: 0,
-    z: 0,
-    turn: 0,
+    ...(free ? {} : { x: 0, z: 0, turn: 0 }),
     body: dollBody(body),
     joints: tiptoe(b.joints, heelOf(shoe)),
     lift: b.lift + standOf(shoe) * rigOf(body).m.scale,

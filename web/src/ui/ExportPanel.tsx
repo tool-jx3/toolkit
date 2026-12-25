@@ -77,7 +77,7 @@ import {
   usagePercent,
   zipFiles,
 } from '@/core/files';
-import { canKeep, keepPics } from '@/core/mine/shelf';
+import { canKeep, keepThings } from '@/core/mine/shelf';
 import { PENDING_STALLED_NOTICE, pageImageSaves, pendingWaitLabel } from '@/core/storage/pending';
 import { type AnimationExportFormat, EXPORT_FORMATS } from '@/core/timeline/export';
 import { estimateExport } from '@/core/timeline/sampling';
@@ -513,8 +513,8 @@ export function ExportPanel({
         urlRef.current = [url];
         setStatus({ kind: 'done', output, url, sized: f.sized !== false });
       }
-      /* 圖片收進「我的圖」（`@/core/mine`）：別的工具放圖時可以直接選 */
-      keepPics(
+      /* 圖片收進「我的圖」、聲音收進「我的聲音」（`@/core/mine`）：別的工具放圖時可以直接選 */
+      keepThings(
         (isBatch(output) ? output.files : [output]).map((o) => ({
           blob: o.blob,
           name: o.fileName,

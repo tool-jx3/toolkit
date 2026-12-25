@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { copyText } from '@/core/files';
 import { Button, cn, IconButton, isMac, PRESSED_CLASS } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
+import { withImage } from './images';
 import { findBlock, POP_SKIP, TYPE_GROUPS, TYPES } from './model/blocks';
 import type { BlockType } from './model/types';
 import {
@@ -67,6 +69,15 @@ export function TypeButtons({ exclude = [] }: { exclude?: readonly BlockType[] }
           ))}
         </div>
       ))}
+      {exclude.includes('image') ? null : (
+        <div className="flex">
+          <MyPicsButton
+            accept="image/*"
+            label="插入我的圖"
+            onFile={(f) => void withImage(f, () => typeButton('image'))}
+          />
+        </div>
+      )}
     </fieldset>
   );
 }

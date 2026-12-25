@@ -3,7 +3,13 @@
  * 再依「混合／不混合」與「處置／不處置」合成成完整畫面。
  */
 import { parseWebp, riffChunk } from '../encode/webp';
-import { type DecodedAnimation, type DecodeOptions, frameDelay } from './types';
+import {
+  type DecodedAnimation,
+  type DecodeOptions,
+  frameDelay,
+  keepFrame,
+  shrunkSize,
+} from './types';
 
 export function isWebp(bytes: Uint8Array): boolean {
   return (
@@ -173,11 +179,15 @@ export async function decodeWebp(
         }
       }
     }
-    frames.push({ rgba: canvas.slice(), delayMs: frameDelay(f.durationMs, options) });
+    frames.push({
+      rgba: keepFrame(canvas, W, H, options),
+      delayMs: frameDelay(f.durationMs, options),
+    });
     if (f.dispose) {
       for (let y = f.y; y < Math.min(H, f.y + f.h); y++)
         canvas.fill(0, (y * W + f.x) * 4, (y * W + Math.min(W, f.x + f.w)) * 4);
     }
   }
-  return { format: 'webp', width: W, height: H, loops: info.loops, frames, truncated };
+  const [width, height] = shrunkSize(W, H, options.shrink);
+  return { format: 'webp', width, height, loops: info.loops, frames, truncated };
 }

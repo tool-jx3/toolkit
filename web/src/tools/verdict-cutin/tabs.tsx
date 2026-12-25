@@ -312,7 +312,7 @@ export function LookTab() {
           period={2.4}
         />
         {d.body === 'image' && (
-          <Field label="圖片" hint="裁成圓形，失敗類自動變成灰的。">
+          <Field label="圖片" hint="裁成圓形，失敗類自動變成灰的。動圖也會動。">
             <DocImage
               assets={assets}
               library="photo"

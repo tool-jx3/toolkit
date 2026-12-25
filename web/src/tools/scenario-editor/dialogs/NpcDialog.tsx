@@ -4,7 +4,9 @@
 import { ChevronDown, ChevronRight, Plus, X } from 'lucide-react';
 import { type ReactNode, useMemo } from 'react';
 import { Button, Dialog, DialogClose, IconButton, Notice, Select, TextArea } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { bridge } from '../bridge';
+import { withImage } from '../images';
 import { findBlock } from '../model/blocks';
 import {
   COC_AB,
@@ -175,6 +177,7 @@ export function NpcDialog() {
             <Button variant="secondary" onClick={() => void addArt(id)}>
               {np?.art ? '更換立繪' : '加上立繪'}
             </Button>
+            <MyPicsButton accept="image/*" onFile={(f) => void withImage(f, () => addArt(id))} />
             <Button variant="secondary" onClick={() => setUi({ preview: id })}>
               查看成品
             </Button>

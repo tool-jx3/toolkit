@@ -17,6 +17,7 @@ import {
   Toggle,
   useToast,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import {
   applyHarmony,
   resetPalette,
@@ -258,8 +259,9 @@ function ThemeSection() {
 function PhotoField({ which }: { which: 'bg' | 'fg' }) {
   const ref = useDoc((s) => (which === 'bg' ? s.data.room.bgPhoto : s.data.room.fgPhoto));
   const toast = useToast();
-  const choose = async () => {
-    const [file] = await pickFiles({ accept: IMAGE_ACCEPT });
+  /** picked：從「我的圖」選的 */
+  const choose = async (picked?: File) => {
+    const file = picked ?? (await pickFiles({ accept: IMAGE_ACCEPT }))[0];
     if (!file) return;
     try {
       const r = await setPhoto(which, file);
@@ -284,6 +286,7 @@ function PhotoField({ which }: { which: 'bg' | 'fg' }) {
       <Button size="sm" variant="secondary" icon={<ImagePlus />} onClick={() => void choose()}>
         {ref ? S.room.replace : S.room.choose}
       </Button>
+      <MyPicsButton accept={IMAGE_ACCEPT} onFile={(f) => void choose(f)} />
       {ref ? (
         <>
           <span className="min-w-0 truncate text-xs text-muted" data-testid={`${which}-photo-info`}>

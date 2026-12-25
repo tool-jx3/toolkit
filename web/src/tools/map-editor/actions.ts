@@ -37,8 +37,7 @@ export async function pickImage(): Promise<void> {
   const eng = getEngine();
   if (!eng) return;
   const [file] = await pickFiles({ accept: 'image/*' });
-  if (!file) return;
-  await addImageFile(file);
+  if (file) await addImageFile(file);
 }
 
 export function addImageFile(file: File, at?: { x: number; y: number }): Promise<boolean> {

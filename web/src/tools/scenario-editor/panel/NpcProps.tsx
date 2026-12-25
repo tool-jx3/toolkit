@@ -2,9 +2,10 @@
  * NPC 卡的設定（F160）：系統、讀音、名字、立場、立繪、開啟角色卡、CCFOLIA。
  */
 import { Button, Field, Section, Select, Slider, TextInput } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { bridge } from '../bridge';
 import { copyCcfolia, useCcfUi } from '../dialogs/CcfDialogs';
-import { pickImage } from '../images';
+import { pickImage, withImage } from '../images';
 import { ensureNpc } from '../model/npc/model';
 import type { Block, Npc, NpcSystem } from '../model/types';
 import { editBlock, setUi } from '../store';
@@ -93,6 +94,7 @@ export function NpcProps({ b }: { b: Block }) {
           <Button size="sm" variant="secondary" onClick={() => void addArt(b.id)}>
             {np.art ? '更換立繪' : '加上立繪'}
           </Button>
+          <MyPicsButton accept="image/*" onFile={(f) => void withImage(f, () => addArt(b.id))} />
           {np.art ? (
             <Button size="sm" variant="ghost" onClick={() => void removeArt(b.id)}>
               移除

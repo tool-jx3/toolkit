@@ -178,6 +178,7 @@ function VoiceTab() {
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="歌聲" persistKey="vocal-harmony:voice">
         <AudioDrop
+          sounds={false}
           label="把清唱的檔案拖到這裡"
           buttonLabel="選擇音檔或影片"
           hint="只有一個人唱、沒有伴奏的最準。MP3、WAV、M4A、MP4 等。"
@@ -216,6 +217,7 @@ function VoiceTab() {
       </Section>
       <Section title="伴奏" persistKey="vocal-harmony:inst">
         <AudioDrop
+          sounds={false}
           label="把伴奏拖到這裡"
           buttonLabel="選擇伴奏"
           hint="可以不放。放了會一起混進去，和弦也會照伴奏配。"

@@ -12,6 +12,7 @@ import { addImageFile } from '@/core/assets';
 import { pageImageSaves } from '@/core/storage';
 import { Button, IconButton, Slider } from '@/ui';
 import { LayoutEditor } from '@/ui/LayoutEditor';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import {
   assets,
   keptAssetIds,
@@ -216,6 +217,12 @@ export function PortraitControls({
               disabled={busy}
               onClick={() => input.current?.click()}
             />
+            <MyPicsButton
+              accept="image/*"
+              disabled={busy}
+              iconOnly
+              onFile={(f) => void pageImageSaves().track(pick(f))}
+            />
             <IconButton
               label={S.portrait.remove}
               icon={<Trash2 />}
@@ -245,15 +252,22 @@ export function PortraitControls({
           </div>
         </>
       ) : (
-        <Button
-          size="sm"
-          icon={<ImagePlus />}
-          loading={busy}
-          aria-describedby={labelId}
-          onClick={() => input.current?.click()}
-        >
-          {S.portrait.add}
-        </Button>
+        <>
+          <Button
+            size="sm"
+            icon={<ImagePlus />}
+            loading={busy}
+            aria-describedby={labelId}
+            onClick={() => input.current?.click()}
+          >
+            {S.portrait.add}
+          </Button>
+          <MyPicsButton
+            accept="image/*"
+            disabled={busy}
+            onFile={(f) => void pageImageSaves().track(pick(f))}
+          />
+        </>
       )}
       <p className="m-0 w-full text-xs text-muted">
         {portrait ? S.portrait.hint : S.portrait.emptyHint}

@@ -17,6 +17,7 @@ import {
   ToolShell,
   UsageSection,
 } from '@/ui';
+import { SendMapButton } from '@/ui/SendMap';
 import { LayoutPanel } from './LayoutPanel';
 import { hasRooms, parseSeedParam, randomSeed } from './layout';
 import type { RenderedMap } from './mapRenderer';
@@ -286,6 +287,21 @@ export function App() {
                   <Kbd>D</Kbd>
                 </span>
               </Button>
+              <SendMapButton
+                from="battlemap"
+                name={shown ? S.terrains[shown.request.terrain] : ''}
+                size="md"
+                disabled={!shown || pending}
+                make={async () => {
+                  const m = latest.current.shown;
+                  if (!m) throw new Error(S.exportCanceled);
+                  const bytes = await encodePngAsync(m.pixels.slice(), m.width, m.height);
+                  return {
+                    blob: new Blob([bytes], { type: 'image/png' }),
+                    gridPx: m.request.settings.cellPx,
+                  };
+                }}
+              />
             </div>
           </div>
           <p className="m-0 text-xs text-muted" data-testid="map-size-note">

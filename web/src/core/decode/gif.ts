@@ -2,7 +2,13 @@
  * GIF 解碼（純 JavaScript）：全域／區域調色盤、LZW、交錯、透明色、處置方式（不處置、清空、還原前一格）、
  * NETSCAPE 播放次數。每一格回傳合成後的完整畫面。
  */
-import { type DecodedAnimation, type DecodeOptions, frameDelay } from './types';
+import {
+  type DecodedAnimation,
+  type DecodeOptions,
+  frameDelay,
+  keepFrame,
+  shrunkSize,
+} from './types';
 
 export function isGif(bytes: Uint8Array): boolean {
   return (
@@ -121,6 +127,29 @@ function interlacedRows(h: number): number[] {
   return rows;
 }
 
+/** 數有幾格（只跳著讀區塊，不解碼） */
+export function gifFrameCount(b: Uint8Array): number {
+  let o = 13 + (b[10]! & 0x80 ? 3 * (1 << ((b[10]! & 7) + 1)) : 0);
+  const skip = () => {
+    while (o < b.length && b[o]) o += b[o]! + 1;
+    o++;
+  };
+  let n = 0;
+  while (o < b.length) {
+    const block = b[o++];
+    if (block === 0x21) {
+      o++;
+      skip();
+    } else if (block === 0x2c) {
+      n++;
+      const ip = b[o + 8]!;
+      o += 9 + (ip & 0x80 ? 3 * (1 << ((ip & 7) + 1)) : 0) + 1;
+      skip();
+    } else break;
+  }
+  return n;
+}
+
 export function decodeGif(bytes: Uint8Array, options: DecodeOptions = {}): DecodedAnimation {
   if (!isGif(bytes)) throw new Error('不是 GIF 檔');
   const { maxFrames = 500 } = options;
@@ -208,7 +237,7 @@ export function decodeGif(bytes: Uint8Array, options: DecodeOptions = {}): Decod
         canvas[d + 3] = 255;
       }
     }
-    frames.push({ rgba: canvas.slice(), delayMs: frameDelay(delay, options) });
+    frames.push({ rgba: keepFrame(canvas, W, H, options), delayMs: frameDelay(delay, options) });
     if (dispose === 2) {
       for (let y = fy; y < Math.min(H, fy + fh); y++)
         canvas.fill(0, (y * W + fx) * 4, (y * W + Math.min(W, fx + fw)) * 4);
@@ -218,5 +247,6 @@ export function decodeGif(bytes: Uint8Array, options: DecodeOptions = {}): Decod
     transparent = -1;
     dispose = 0;
   }
-  return { format: 'gif', width: W, height: H, loops, frames, truncated };
+  const [width, height] = shrunkSize(W, H, options.shrink);
+  return { format: 'gif', width, height, loops, frames, truncated };
 }

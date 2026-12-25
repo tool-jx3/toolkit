@@ -361,5 +361,5 @@ export function normalize(raw: unknown): CutinDoc {
   };
 }
 export const tool = createDocTool<CutinDoc>(withPolish({ id: TOOL_ID, initial: base, normalize }));
-export const assets = createAssetStore(TOOL_ID);
+export const assets = createAssetStore(TOOL_ID, { moving: true });
 export const imageIds = (d: CutinDoc) => [d.image?.id];

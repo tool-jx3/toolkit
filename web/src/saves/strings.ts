@@ -9,7 +9,7 @@ export const S = {
   full: '快滿了：滿了以後新的修改就存不進去。先清掉用不到的工具，從占最多的開始。',
   backupAll: '全部備份',
   restore: '讀回備份…',
-  shared: '共用：我的圖、我的顏色、上傳的字型',
+  shared: '共用：我的圖、我的聲音、我的顏色、上傳的字型',
   empty: '這個瀏覽器裡還沒有任何工具的存檔。',
   loading: '正在讀取…',
   focusTitle: (name: string) => `「${name}」打不開或存不進去時`,

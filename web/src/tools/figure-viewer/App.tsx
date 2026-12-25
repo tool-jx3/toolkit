@@ -21,13 +21,14 @@ import {
 import { docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { HandoffInbox } from '@/ui/HandoffInbox';
 import type { Dial } from './body';
 import { frame, START } from './camera';
-import { useCast, useMotionFile } from './crew';
+import { takeFiles, useCast, useMotionFile } from './crew';
 import { DazBody } from './daz/body';
 import { exportScreen, nameOf, saveGlb } from './exporting';
 import { MoveTab } from './MoveTab';
-import { ASPECTS, assets, fileIds, LIGHTS, sizeOf, tool } from './model';
+import { ASPECTS, assets, fileIds, LIGHTS, sizeOf, TOOL_ID, tool } from './model';
 import type { Move } from './moves';
 import { Preview } from './Preview';
 import { live, patchView, type TabId, useLive, useView } from './session';
@@ -437,24 +438,35 @@ export function App() {
       pictureFonts={false}
       {...files}
       settings={
-        <Tabs<TabId>
-          aria-label="設定分類"
-          value={tab}
-          onValueChange={(v) => patchView({ tab: v })}
-          keepMounted
-          items={[
-            { value: 'who', label: '角色', content: <WhoTab /> },
-            { value: 'shape', label: '體型與表情', content: <ShapeTab /> },
-            { value: 'move', label: '動作', content: <MoveTab /> },
-            {
-              value: 'gravity',
-              label: '重力',
-              content: <GravityTab play={() => onPlayingChange(true)} />,
-            },
-            { value: 'scene', label: '畫面', content: <SceneTab move={move} /> },
-            { value: 'output', label: '匯出', content: <OutputTab move={move} /> },
-          ]}
-        />
+        <>
+          <HandoffInbox
+            tool={TOOL_ID}
+            ask="會換成送來的角色。"
+            onHandoff={(h) => {
+              patchView({ tab: 'who' });
+              void takeFiles([new File([h.blob], h.name)]);
+              return `收到角色「${h.name.replace(/\.[^.]+$/, '')}」了`;
+            }}
+          />
+          <Tabs<TabId>
+            aria-label="設定分類"
+            value={tab}
+            onValueChange={(v) => patchView({ tab: v })}
+            keepMounted
+            items={[
+              { value: 'who', label: '角色', content: <WhoTab /> },
+              { value: 'shape', label: '體型與表情', content: <ShapeTab /> },
+              { value: 'move', label: '動作', content: <MoveTab /> },
+              {
+                value: 'gravity',
+                label: '重力',
+                content: <GravityTab play={() => onPlayingChange(true)} />,
+              },
+              { value: 'scene', label: '畫面', content: <SceneTab move={move} /> },
+              { value: 'output', label: '匯出', content: <OutputTab move={move} /> },
+            ]}
+          />
+        </>
       }
       preview={<Preview move={move} playback={playback} />}
     />

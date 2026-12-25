@@ -5,7 +5,7 @@
 import { History } from 'lucide-react';
 import { type ComponentType, useRef, useState } from 'react';
 import { usePicsState } from '@/core/mine/shelf';
-import { Button } from './Button';
+import { Button, IconButton } from './Button';
 import type { MyPicsProps } from './MyPics';
 import { useToast } from './Toast';
 
@@ -17,6 +17,8 @@ interface MyPicsButtonProps {
   multiple?: boolean;
   disabled?: boolean;
   label?: string;
+  /** 只有圖示（工具列用）：文字變成提示 */
+  iconOnly?: boolean;
 }
 
 export function MyPicsButton(props: MyPicsButtonProps) {
@@ -33,6 +35,7 @@ function Opener({
   multiple,
   disabled,
   label = '我的圖',
+  iconOnly,
   shown,
 }: MyPicsButtonProps & { shown: boolean }) {
   const toast = useToast();
@@ -57,7 +60,18 @@ function Opener({
   };
   return (
     <>
-      {shown ? (
+      {shown && iconOnly ? (
+        <IconButton
+          ref={button}
+          size="sm"
+          variant="ghost"
+          icon={<History />}
+          label={label}
+          className="shrink-0"
+          disabled={disabled || busy}
+          onClick={() => void show()}
+        />
+      ) : shown ? (
         <Button
           ref={button}
           size="sm"

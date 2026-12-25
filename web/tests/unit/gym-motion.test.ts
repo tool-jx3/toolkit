@@ -2,6 +2,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { plainFigure } from '@/core/doll/doc';
+import { standing } from '@/core/doll/figures';
 import {
   CLIPS,
   clipOf,
@@ -48,7 +50,7 @@ import { tintBody } from '@/tools/gym-motion/paint';
 import { sample } from '@/tools/gym-motion/pose';
 import { promptOf } from '@/tools/gym-motion/prompt';
 import { BONE_NAMES, localBones, restBones, toBvh } from '@/tools/gym-motion/rigfile';
-import { figureFrom } from '@/tools/gym-motion/send';
+import { figureFrom, trackFrom } from '@/tools/gym-motion/send';
 import { bend } from '@/tools/gym-motion/skin';
 import { aimLook, poseOf, shotMarks } from '@/tools/gym-motion/stage';
 import { thumbUrl } from '@/tools/gym-motion/thumbs';
@@ -348,6 +350,37 @@ describe('上色、點、鏡頭', () => {
     expect(send(FIRST).lift).toBe(0);
     const hang = CLIPS.find((c) => /^(pull-up|chin-up|hanging)/.test(c.id))!;
     expect(send(hang.id).lift).toBeGreaterThan(5);
+  });
+  it('整段動作：每一格面向的方向和預覽一樣', () => {
+    const wrong: string[] = [];
+    for (const c of CLIPS.filter((_, i) => i % 23 === 0)) {
+      const [d, k] = [doc(c.id), kitFor(c.id)];
+      const track = trackFrom(d, k);
+      expect(track.name).toBe(c.name);
+      const n = track.frames.length;
+      for (const i of [0, Math.floor(n / 3)]) {
+        const m = shotMarks(shotAt(d, k, (i / n) * track.seconds));
+        const { place, matrix } = standing({ ...plainFigure('a'), ...track.frames[i]! });
+        const spot = (b: 'thighL' | 'thighR') => place[b].p.clone().applyMatrix4(matrix);
+        const [a, b] = [m.hipL.clone().sub(m.hipR), spot('thighL').sub(spot('thighR'))].map((v) =>
+          v.setY(0),
+        );
+        const off = Math.round((a!.angleTo(b!) * 180) / Math.PI);
+        if (off > 25)
+          wrong.push(
+            `${c.id} ${i} ${off} (${a!.length().toFixed(1)}) turn ${track.frames[i]!.turn}`,
+          );
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+  it('整段動作：踩在地上的腳不會滑', () => {
+    const [d, k] = [doc(FIRST), kitFor(FIRST)];
+    const spots = trackFrom(d, k).frames.map((f) => {
+      const { place, matrix } = standing({ ...plainFigure('a'), ...f });
+      return place.footL.p.clone().applyMatrix4(matrix).setY(0);
+    });
+    expect(Math.max(...spots.map((p) => p.distanceTo(spots[0]!)))).toBeLessThan(12);
   });
 });
 

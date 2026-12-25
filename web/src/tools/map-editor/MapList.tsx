@@ -28,6 +28,7 @@ import {
   useToast,
   WindowDrop,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { CalibrateDialog } from './CalibrateDialog';
 import { GenerateDialog } from './GenerateDialog';
 import { formatMapDate, type MapMeta, mapJsonFileName } from './model';
@@ -191,6 +192,7 @@ export function MapList({ onOpen, flash, onFlashShown }: MapListProps) {
         >
           {S.list.fromImage}
         </Button>
+        <MyPicsButton accept="image/*" onFile={setImageFile} />
         <Button icon={<FileJson />} onClick={() => void pickJson()}>
           {S.list.importJson}
         </Button>

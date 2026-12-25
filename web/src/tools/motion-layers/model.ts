@@ -439,5 +439,5 @@ export function setDuration(d: MotionDoc, seconds: number): void {
 export const tool = createDocTool(
   withPolish<MotionDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),
 );
-export const assets = createAssetStore(TOOL_ID);
+export const assets = createAssetStore(TOOL_ID, { moving: true });
 export const assetIds = (d: MotionDoc) => d.layers.flatMap((l) => [l.image?.id, l.lottie?.id]);

@@ -13,6 +13,8 @@ import {
   Segmented,
   useConfirm,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
+import { USER_ASSET_ACCEPT } from '../assets';
 import { DECOR_GENRES, DECORS, type DecorGenre } from '../decorCatalog';
 import { decorUrl } from '../decors';
 import { isSvgDecor } from '../engine/decor';
@@ -41,8 +43,8 @@ export function DecorPanel() {
 
   const pick = (id: string) => setMapPrefs({ decorId: id, decorFill: null, decorStroke: null });
 
-  const add = async () => {
-    const added = await uploadDecors();
+  const add = async (picked?: File) => {
+    const added = await uploadDecors(picked);
     if (added.length) pick(added[0].id);
   };
 
@@ -83,6 +85,7 @@ export function DecorPanel() {
         aria-label={S.decor.title}
         className="flex-wrap"
       />
+      <MyPicsButton accept={USER_ASSET_ACCEPT} onFile={(f) => void add(f)} />
       <div
         className="grid max-h-72 grid-cols-4 gap-1.5 overflow-y-auto pr-1"
         data-testid="decor-grid"

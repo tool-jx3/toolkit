@@ -98,7 +98,7 @@ async function thumbOf(blob: Blob): Promise<{ width: number; height: number; thu
   }
 }
 
-async function roomFor(bytes: number): Promise<boolean> {
+export async function roomFor(bytes: number): Promise<boolean> {
   try {
     const { quota = 0, usage = 0 } = (await navigator.storage?.estimate?.()) ?? {};
     return !quota || quota - usage - bytes > SPARE_BYTES;

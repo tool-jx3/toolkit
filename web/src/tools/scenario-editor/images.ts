@@ -55,12 +55,25 @@ export async function readImageFile(file: File): Promise<ReadImage> {
   }
 }
 
+let given: File | null = null;
+
+/** 用「我的圖」裡的圖做一件本來要選檔的事：`fn` 裡的 pickImage、pickRawImage 直接拿到這張圖，不開選檔視窗 */
+export async function withImage(file: File, fn: () => Promise<unknown>): Promise<void> {
+  given = file;
+  try {
+    await fn();
+  } finally {
+    given = null;
+  }
+}
+
 /**
  * 選一張圖片（取消時 null）。選好之後讀圖、縮小的這段登記在 pageImageSaves（存檔前會等它；2026-12-10）：
  * 呼叫的人拿到圖之後同步寫進內容，所以登記到下一輪（setTimeout 0）才結束，存檔不會插在讀好和寫進去之間。
  */
 export async function pickImage(): Promise<ReadImage | null> {
-  const [file] = await pickFiles({ accept: 'image/*' });
+  const file = given ?? (await pickFiles({ accept: 'image/*' }))[0];
+  given = null;
   if (!file) return null;
   const read = readImageFile(file);
   void pageImageSaves().track(
@@ -71,7 +84,8 @@ export async function pickImage(): Promise<ReadImage | null> {
 
 /** 背景圖：不縮小（大小交給呼叫端確認） */
 export async function pickRawImage(): Promise<File | null> {
-  const [file] = await pickFiles({ accept: 'image/*' });
+  const file = given ?? (await pickFiles({ accept: 'image/*' }))[0];
+  given = null;
   return file ?? null;
 }
 

@@ -16,6 +16,7 @@ import {
   Toggle,
   useToast,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { clearMapImage, setMapImage } from './imageActions';
 import { IMAGE_ACCEPT } from './images';
 import { type BandChoice, FIELD_MAX, TIME_BANDS, type TimeBand } from './model';
@@ -48,8 +49,9 @@ function setStart(start: BandChoice) {
 function MapImageField() {
   const image = useDoc((s) => s.data.mapScene.image);
   const toast = useToast();
-  const choose = async () => {
-    const [file] = await pickFiles({ accept: IMAGE_ACCEPT });
+  /** picked：從「我的圖」選的 */
+  const choose = async (picked?: File) => {
+    const file = picked ?? (await pickFiles({ accept: IMAGE_ACCEPT }))[0];
     if (!file) return;
     try {
       const r = await setMapImage(file);
@@ -63,6 +65,7 @@ function MapImageField() {
       <Button size="sm" variant="secondary" icon={<ImagePlus />} onClick={() => void choose()}>
         {image ? S.scenes.mapReplace : S.scenes.mapChoose}
       </Button>
+      <MyPicsButton accept={IMAGE_ACCEPT} onFile={(f) => void choose(f)} />
       {image ? (
         <>
           <span className="min-w-0 truncate text-xs text-muted" data-testid="map-image-info">

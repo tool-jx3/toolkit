@@ -13,6 +13,7 @@ import { beginHandoff, failHandoff, handoffHref, sendHandoff } from '@/core/hand
 import { canvasToBlob } from '@/core/image';
 import { getTool, hrefToTool } from '@/registry';
 import { Button, Dialog, Field, IconButton, Notice, Segmented, Select, Toggle } from '@/ui';
+import { SendMapButton } from '@/ui/SendMap';
 import { exportLayout, hasExportContent, renderImage } from '../draw/export';
 import { renderStackImage, stackFrameKey, stackImageLayout } from '../draw/stack';
 import { getTheme } from '../draw/themes';
@@ -293,6 +294,27 @@ export function ExportDialog() {
     void deliverMap(REVEAL_ID, id, !tab);
   };
 
+  /** 要送的那一張、「1 格幾 px」（說得準才帶）、房間的範圍 */
+  const mapToSend = async () => {
+    const jobs = exportJobs(project, e2);
+    const job = range === 'each' && multi ? jobs[project.active] : jobs[0];
+    if (!job) return null;
+    const opts = exportOptions(project, e2, theme, exp.px);
+    const L = exportLayout(job.floors, opts);
+    const blob = await canvasToBlob(renderImage(job.floors, opts), 'image/png');
+    const px = vtt
+      ? vttPxOf(exp)
+      : Math.round(L.scale * (project.tokenGrid || DEFAULT_CELL) * 100) / 100;
+    const rooms = handoffRoomsOf(job.floors, L, opts);
+    return {
+      name: job.name.replace(/\.png$/i, ''),
+      blob,
+      gridPx: Number.isInteger(px) && px >= FX_GRID_MIN && px <= FX_GRID_MAX ? px : undefined,
+      cell: px,
+      meta: rooms.list.length ? { rooms } : {},
+    };
+  };
+
   const deliverMap = async (to: 'map-fx' | typeof REVEAL_ID, id: string, blockedTab: boolean) => {
     const T =
       to === REVEAL_ID
@@ -304,30 +326,17 @@ export function ExportDialog() {
         : { failed: S.exp.sendFxFailed, blocked: S.exp.sendFxBlocked, done: S.exp.sendFxDone };
     setBusy(true);
     try {
-      const jobs = exportJobs(project, e2);
-      const job = range === 'each' && multi ? jobs[project.active] : jobs[0];
-      if (!job) {
+      const map = await mapToSend();
+      if (!map) {
         await failHandoff(to, id);
         return;
       }
-      const opts = exportOptions(project, e2, theme, exp.px);
-      const L = exportLayout(job.floors, opts);
-      const blob = await canvasToBlob(renderImage(job.floors, opts), 'image/png');
-      const gridPx = vtt
-        ? vttPxOf(exp)
-        : Math.round(L.scale * (project.tokenGrid || DEFAULT_CELL) * 100) / 100;
-      const meta: Record<string, unknown> =
-        Number.isInteger(gridPx) && gridPx >= FX_GRID_MIN && gridPx <= FX_GRID_MAX
-          ? { gridPx }
-          : {};
-      const rooms = handoffRoomsOf(job.floors, L, opts);
-      if (rooms.list.length) meta.rooms = rooms;
       const ok = await sendHandoff({
         to,
         from: 'floor-plan',
-        name: job.name.replace(/\.png$/i, ''),
-        blob,
-        meta,
+        name: map.name,
+        blob: map.blob,
+        meta: { ...map.meta, ...(map.gridPx ? { gridPx: map.gridPx } : {}) },
         id,
       });
       if (!ok) {
@@ -470,6 +479,18 @@ export function ExportDialog() {
           >
             {S.exp.sendReveal}
           </Button>
+          <SendMapButton
+            from="floor-plan"
+            name={exportJobs(project, e2)[0]?.name.replace(/\.png$/i, '') ?? ''}
+            to={['online-table']}
+            size="md"
+            disabled={blocked || busy || stackMode}
+            make={async () => {
+              const map = await mapToSend();
+              if (!map) throw new Error(S.exp.failed);
+              return { blob: map.blob, gridPx: map.cell, meta: map.meta };
+            }}
+          />
           <Button
             icon={<Hourglass />}
             disabled={blocked || busy || stackMode}

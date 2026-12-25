@@ -20,7 +20,7 @@ import { addFiles } from './actions';
 import { loadShotFonts } from './exporter';
 import { rivalActor } from './model';
 import { BEAT, SEGMENTS } from './motion';
-import { paintFrame, SAMPLE_PERSON } from './paint';
+import { crewAt, paintFrame, SAMPLE_PERSON } from './paint';
 import { compose, H, W } from './scenes';
 import { previewHero, type Shot, shotOf } from './shot';
 import { assets, useDoc, usePrefs } from './store';
@@ -113,7 +113,13 @@ export function PreviewPane({ playback }: { playback: Playback }) {
     (t: number) => {
       const c2d = canvas.current?.getContext('2d');
       if (!c2d) return;
-      paintFrame(c2d, W, H, compose(shot.kind, { ...shot.input, t }), shot.crew);
+      paintFrame(
+        c2d,
+        W,
+        H,
+        compose(shot.kind, { ...shot.input, t }),
+        crewAt(shot.crew, t / shot.pace),
+      );
     },
     [shot, fonts.tick],
   );

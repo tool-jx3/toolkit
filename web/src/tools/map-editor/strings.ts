@@ -725,6 +725,7 @@ export const S = {
   },
 
   exportDialog: {
+    sentName: '自己畫的地圖',
     title: '匯出圖片',
     pickBanner: '在畫布上點兩下（或拖曳）框出要匯出的範圍。',
     cancel: '取消',

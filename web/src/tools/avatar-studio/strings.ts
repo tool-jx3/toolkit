@@ -1,11 +1,12 @@
 /** 介面文字與選項的名稱 */
 import type { HandShape } from '@/core/doll/hands';
+import { motionOf } from '@/core/doll/motions';
 import type { ClothSlot, GEAR_KINDS, GearSlot, Hues } from './avatar';
 import type { Figure } from './body';
 import type { RollPart } from './characters';
 import type { BrowKind, EyeShape, Face, LashKind, MarkKind, MouthKind, NoseKind } from './face';
 import type { EarKind, HeadShape } from './head';
-import type { Motion } from './model';
+import { type AvatarDoc, type CameraMotion, dollOf } from './model';
 import type { HairTool, OutputKind } from './session';
 import type {
   AhogeKind,
@@ -648,17 +649,23 @@ export const SHOT_LABEL: Record<Shot, string> = {
   bust: '胸上',
   face: '臉',
 };
-export const MOTION_LABEL: Record<Motion, string> = {
+export const MOTION_LABEL: Record<CameraMotion, string> = {
   idle: '待機',
   turn: '轉一圈',
   swing: '左右晃鏡頭',
   talk: '說話',
 };
-export const MOTION_HINT: Record<Motion, string> = {
+export const MOTION_HINT: Record<CameraMotion, string> = {
   idle: '呼吸、眨眼，頭髮和衣服輕輕地飄。',
   turn: '鏡頭繞一圈，每一面都看得到。',
   swing: '待機的動作，鏡頭慢慢左右晃。',
   talk: '待機的動作，嘴巴一直開合。',
+};
+/** 動作的名字；送來的用它自己的名字 */
+export const motionName = (d: Pick<AvatarDoc, 'motion' | 'track'>): string => {
+  if (d.motion === 'own') return d.track?.name ?? '';
+  const id = dollOf(d.motion);
+  return id ? motionOf(id).name : MOTION_LABEL[d.motion as CameraMotion];
 };
 export const OUTPUT_LABEL: Record<OutputKind, string> = {
   image: '圖片',
@@ -688,7 +695,6 @@ export const S = {
   noWebgl: '這個瀏覽器沒辦法顯示 3D 畫面。請換一個瀏覽器，或在設定裡打開硬體加速。',
   building: '正在做衣服…',
   wait: '衣服還在做，請等一下再存。',
-  motionFile: { idle: '待機', turn: '轉一圈', swing: '晃鏡頭', talk: '說話' },
   failed: '這一套衣服做不出來，請換一件再試。',
   usage: [
     '從「開始」挑一個最接近的角色，或按「隨機一個角色」，再到「身體」「臉」「頭髮」「衣服」「配件」一樣一樣換。',

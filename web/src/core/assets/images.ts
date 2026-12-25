@@ -67,6 +67,18 @@ export interface AddImageOptions {
   maxSide?: number;
 }
 
+/** 會動的檔案太大時照樣縮成一張不會動的圖 */
+const MOVING_MAX_BYTES = 30_000_000;
+async function isMoving(file: Blob): Promise<boolean> {
+  if (file.size > MOVING_MAX_BYTES) return false;
+  try {
+    const { filmInfo } = await import('../decode/film');
+    return filmInfo(new Uint8Array(await file.arrayBuffer())).frames > 1;
+  } catch {
+    return false;
+  }
+}
+
 /** 讀一張圖放進資產庫（讀不了時丟 ImageLoadError） */
 export async function addImageFile(
   assets: AssetStore,
@@ -86,7 +98,7 @@ export async function addImageFile(
   try {
     if (bmp.width < 1 || bmp.height < 1) throw new ImageLoadError(name);
     const long = Math.max(bmp.width, bmp.height);
-    if (long > maxSide) {
+    if (long > maxSide && !(assets.moving && (await isMoving(file)))) {
       const s = maxSide / long;
       const width = Math.max(1, Math.round(bmp.width * s));
       const height = Math.max(1, Math.round(bmp.height * s));

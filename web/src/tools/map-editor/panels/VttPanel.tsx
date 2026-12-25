@@ -17,6 +17,7 @@ import {
   Toggle,
   useConfirm,
 } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { placeMapImage } from '../actions';
 import { CalibrateDialog } from '../CalibrateDialog';
 import { getEngine } from '../runtime';
@@ -64,6 +65,7 @@ export function VttPanel() {
           >
             {T.image.pick}
           </Button>
+          <MyPicsButton accept="image/*" disabled={hex} onFile={setFile} />
           <p className="text-xs text-muted">{hex ? T.image.hexNote : T.image.hint}</p>
         </div>
       </Section>

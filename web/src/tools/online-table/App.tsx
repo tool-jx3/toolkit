@@ -1,6 +1,7 @@
 import { Link2 } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { Button, type Shortcut, ToolShell, useConfirm } from '@/ui';
+import { IncomingNotice, MapInbox, usePlaceIncoming } from './incoming';
 import { Doorway, goHome, Lobby, readInvite } from './Lobby';
 import { Room } from './Room';
 import { act, knock, saveNow, undo, useSession } from './session';
@@ -93,6 +94,7 @@ function Pages() {
   const { phase, host, roomId } = useSession();
   const room = useSession((s) => s.tables.meta.room.name);
   const confirm = useConfirm();
+  usePlaceIncoming();
   /* 打開邀請連結；在同一個分頁貼上另一個連結也算 */
   useEffect(() => {
     const read = () => {
@@ -129,7 +131,14 @@ function Pages() {
   useEffect(() => {
     if (phase === 'in') document.title = `${room}｜${S.name}`;
   }, [phase, room]);
-  if (phase === 'lobby') return <Lobby />;
+  if (phase === 'lobby')
+    return (
+      <div className="flex min-w-0 flex-col gap-4">
+        <MapInbox />
+        <IncomingNotice />
+        <Lobby />
+      </div>
+    );
   if (phase === 'door') return <Doorway />;
   return (
     <Room

@@ -1,4 +1,5 @@
 /** 動態圖形編排：把一份設定變成「給時間、畫一格」的動畫。同樣的時間一定畫出同樣的圖。 */
+import { frameAt } from '@/core/assets';
 import { fontCss } from '@/core/fonts';
 import { makeCanvas } from '@/core/image';
 import { canvasFilterSupported } from '@/core/scene';
@@ -435,16 +436,20 @@ export function buildScene(d: MotionDoc, art: Art): MotionScene {
         paintEmblem(ctx, l, part.w, pose, gradientOf(ctx, l, look.color, 100, 100), look.color);
       else {
         let src: CanvasImageSource | undefined;
+        const played = (Math.max(0, t - l.start) * l.speed) / 100;
         if (l.kind === 'flow') {
           ctx.clip(pathsOf().whole, 'evenodd');
           src = flowOf(p, i, look, t);
-        } else if (l.kind === 'image') src = l.image ? art.images.get(l.image.id) : undefined;
-        else {
+        } else if (l.kind === 'image') {
+          const img = l.image && art.images.get(l.image.id);
+          if (img) src = frameAt(img, played, l.again);
+        } else {
           const film = l.lottie ? art.films.get(l.lottie.id) : undefined;
-          if (film) {
-            const at = (Math.max(0, t - l.start) * l.speed) / 100;
-            src = film.at(l.again ? at % film.seconds : at, Math.max(part.w, part.h) * k * device);
-          }
+          if (film)
+            src = film.at(
+              l.again ? played % film.seconds : played,
+              Math.max(part.w, part.h) * k * device,
+            );
         }
         ctx.imageSmoothingQuality = 'high';
         if (src) ctx.drawImage(src, -part.w / 2, -part.h / 2, part.w, part.h);

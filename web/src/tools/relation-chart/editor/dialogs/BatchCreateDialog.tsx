@@ -8,6 +8,7 @@ import { ImagePlus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { pickFiles } from '@/core/files';
 import { Button, Dialog, IconButton, TextArea, useToast } from '@/ui';
+import { MyPicsButton } from '@/ui/MyPicsButton';
 import { parseBatchPaste } from '../../logic/table';
 import { addChars } from '../../state/actions';
 import { avatarFromBlob } from '../../state/images';
@@ -51,10 +52,10 @@ function Body({ onDone }: { onDone: () => void }) {
     toast({ title: T.done(ids.length), tone: 'success' });
     onDone();
   };
-  const fromImages = async () => {
-    const files = (await pickFiles({ accept: 'image/*', multiple: true })).filter((f) =>
-      f.type.startsWith('image/'),
-    );
+  const fromImages = async (picked?: File) => {
+    const files = (
+      picked ? [picked] : await pickFiles({ accept: 'image/*', multiple: true })
+    ).filter((f) => f.type.startsWith('image/'));
     if (!files.length) return;
     setBusy(true);
     try {
@@ -166,6 +167,7 @@ function Body({ onDone }: { onDone: () => void }) {
         >
           {T.images}
         </Button>
+        <MyPicsButton accept="image/*" disabled={busy} onFile={(f) => void fromImages(f)} />
         <span className="text-xs text-muted">{T.imagesHint}</span>
       </div>
       <div className="flex justify-end gap-2">

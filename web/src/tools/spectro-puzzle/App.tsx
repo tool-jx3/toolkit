@@ -247,6 +247,7 @@ function SoundTab() {
           />
         ) : null}
         <AudioDrop
+          sounds="ambience"
           label="把音檔拖到這裡"
           buttonLabel="選擇音檔"
           onFile={(f) => void add(f)}
