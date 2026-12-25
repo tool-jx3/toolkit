@@ -1,7 +1,7 @@
 /** 剪紙自動排的位置（純計算）：飄著的避開中間、不互相蓋住，上面吊一排、下面站一排 */
 import { createRandom, type Random, shuffled } from '@/core/vector/kit';
 import { artOf, type PieceId } from './arts';
-import { type BarrierDoc, fixPiece, LAYERS, type LayerId, PIECE_MAX, type Piece } from './model';
+import { type BarrierDoc, fixList, LAYERS, type LayerId, type Piece } from './model';
 import { firstPlace, placed, themeSet } from './props';
 
 export function canvasSize(d: Pick<BarrierDoc, 'canvas'>): { W: number; H: number; M: number } {
@@ -104,16 +104,18 @@ export function arrange(d: BarrierDoc, which: LayerId): Arrangement {
     const size = k * r.range(0.2, 0.27) * (0.55 + 0.75 * edge);
     put(stands(), x, H - size * r.range(0.4, 0.5), size, { turn: r.signed() * 0.1 });
   }
-  return { W, H, M, center, clear, far, pieces, r };
+  /* 不要的最後才拿掉，其他的位置才不會變 */
+  const kept = L.skip.length ? pieces.filter((p) => !L.skip.includes(p.id)) : pieces;
+  return { W, H, M, center, clear, far, pieces: kept, r };
 }
 
 /** 這一層現在的剪紙：自己擺的，或自動排的（整理成可以存的） */
 export const piecesOf = (d: BarrierDoc, which: LayerId): Piece[] =>
-  d[which].pieces ??
-  arrange(d, which)
-    .pieces.map(fixPiece)
-    .filter((p) => p !== null)
-    .slice(0, PIECE_MAX);
+  d[which].pieces ?? fixList('pieces', arrange(d, which).pieces) ?? [];
+/** 這一層的剪紙有哪幾種（自動排的連不要的也算） */
+export const kindsIn = (d: BarrierDoc, which: LayerId): PieceId[] => [
+  ...new Set(piecesOf({ ...d, [which]: { ...d[which], skip: [] } }, which).map((p) => p.id)),
+];
 /** 兩層用到的館藏圖（素材庫的代號） */
 export const artsIn = (d: BarrierDoc): string[] => [
   ...new Set(

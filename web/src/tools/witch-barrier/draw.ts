@@ -7,32 +7,30 @@ import { peekArt } from '@/core/artlib/sources';
 import { imageSize, makeCanvas } from '@/core/image';
 import { drawPicture } from '@/core/vector';
 import { charmPath } from '@/core/vector/charms';
-import {
-  alpha,
-  createRandom,
-  mix,
-  type Pt,
-  polygon,
-  type Random,
-  shuffled,
-  smooth,
-  star,
-} from '@/core/vector/kit';
+import { alpha, createRandom, mix, type Pt, polygon, smooth } from '@/core/vector/kit';
 import { type Ink, type PropId, propShapes } from '@/core/vector/papercuts';
-import { witchGlyph } from '@/core/vector/witchGlyphs';
 import type { PictureClip } from '@/ui/PictureMotion';
 import { type ArtPiece, artOf, isPhoto, type PieceId } from './arts';
 import { arrange, canvasSize } from './layout';
 import {
   type BarrierDoc,
-  type DoodleId,
   LAYERS,
   type LayerId,
   type Paper,
+  type Part,
   type View,
   viewOf,
 } from './model';
 import { firstPlace } from './props';
+import {
+  DOODLES,
+  replay,
+  runeGlyphs,
+  type Scenery,
+  SHAPE_PATH,
+  sceneryItems,
+  sheetTones,
+} from './scenery';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Layer = HTMLCanvasElement | OffscreenCanvas;
@@ -257,154 +255,6 @@ export function paper(
   return ctx.createPattern(tile as CanvasImageSource, 'repeat') ?? a;
 }
 
-/** 一圈的外形（半徑 1）：扇貝、星芒、歪歪的多邊形 */
-function ringPath(r: Random, kind: number): string {
-  if (kind === 0) {
-    const n = r.int(14, 22);
-    const half = Math.sin(Math.PI / n);
-    let d = '';
-    for (let i = 0; i <= n; i++) {
-      const [x, y] = [Math.cos((TAU * i) / n), Math.sin((TAU * i) / n)];
-      d += i ? `A${half} ${half} 0 0 1 ${x} ${y}` : `M${x} ${y}`;
-    }
-    return `${d}Z`;
-  }
-  if (kind === 1) return polygon(star(0, 0, 1.08, r.int(16, 26), 0.86));
-  const n = r.int(7, 10);
-  return polygon(
-    Array.from({ length: n }, (_, i): Pt => {
-      const q = r.range(0.92, 1.12);
-      return [Math.cos((TAU * i) / n) * q, Math.sin((TAU * i) / n) * q];
-    }),
-  );
-}
-
-/** 塗鴉：一條線的點，中心 (0, 0)、大約 ±1 */
-const ring = (n: number, at: (t: number) => Pt): Pt[] =>
-  Array.from({ length: n + 1 }, (_, i) => at((TAU * i) / n));
-export const DOODLES: Record<DoodleId, { soft: boolean; pts: (r: Random) => Pt[] }> = {
-  swirl: {
-    soft: true,
-    pts: (r) =>
-      Array.from(
-        { length: 34 },
-        (_, i): Pt => [
-          Math.cos(i * 0.62) * (i / 34),
-          Math.sin(i * 0.62) * (i / 34) * r.range(0.92, 1.08),
-        ],
-      ),
-  },
-  zigzag: {
-    soft: false,
-    pts: (r) =>
-      Array.from(
-        { length: 9 },
-        (_, i): Pt => [i / 4 - 1, (i % 2 ? -0.35 : 0.35) * r.range(0.7, 1.2)],
-      ),
-  },
-  star: {
-    soft: false,
-    pts: () => ring(5, (t) => [Math.cos(t * 2 - Math.PI / 2), Math.sin(t * 2 - Math.PI / 2)]),
-  },
-  heart: {
-    soft: true,
-    pts: () =>
-      ring(24, (t) => [
-        Math.sin(t) ** 3,
-        -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17,
-      ]),
-  },
-  loops: {
-    soft: true,
-    pts: () =>
-      Array.from(
-        { length: 30 },
-        (_, i): Pt => [i / 14.5 - 1 + Math.cos(i * 1.1) * 0.16, Math.sin(i * 1.1) * 0.26],
-      ),
-  },
-  crown: {
-    soft: false,
-    pts: () => [
-      [-0.8, 0.55],
-      [-1, -0.5],
-      [-0.45, 0.05],
-      [0, -0.75],
-      [0.45, 0.05],
-      [1, -0.5],
-      [0.8, 0.55],
-      [-0.8, 0.55],
-    ],
-  },
-  flower: {
-    soft: true,
-    pts: () =>
-      ring(50, (t) => {
-        const q = 0.62 + 0.38 * Math.cos(5 * t);
-        return [Math.cos(t) * q, Math.sin(t) * q];
-      }),
-  },
-  house: {
-    soft: false,
-    pts: () => [
-      [-0.65, 0.8],
-      [-0.65, -0.1],
-      [0.65, -0.1],
-      [0.65, 0.8],
-      [-0.65, 0.8],
-      [0.65, -0.1],
-      [0, -0.85],
-      [-0.65, -0.1],
-      [0.65, 0.8],
-    ],
-  },
-  moon: {
-    soft: true,
-    pts: () => [
-      ...Array.from({ length: 13 }, (_, i): Pt => {
-        const t = -1.2 - ((TAU - 2.4) * i) / 12;
-        return [Math.cos(t), Math.sin(t)];
-      }),
-      ...Array.from({ length: 9 }, (_, i): Pt => {
-        const t = 1.75 + ((TAU - 3.5) * i) / 8;
-        return [0.55 + Math.cos(t) * 0.95, Math.sin(t) * 0.95];
-      }),
-    ],
-  },
-  ghost: {
-    soft: true,
-    pts: () => [
-      [-0.7, 0.9],
-      [-0.7, -0.2],
-      [-0.4, -0.85],
-      [0, -1],
-      [0.4, -0.85],
-      [0.7, -0.2],
-      [0.7, 0.9],
-      [0.45, 0.6],
-      [0.22, 0.9],
-      [0, 0.6],
-      [-0.22, 0.9],
-      [-0.45, 0.6],
-      [-0.7, 0.9],
-    ],
-  },
-  infinity: {
-    soft: true,
-    pts: () => ring(32, (t) => [Math.sin(t), Math.sin(t) * Math.cos(t) * 0.9]),
-  },
-  arrow: {
-    soft: false,
-    pts: () => [
-      [-1, 0.3],
-      [-0.3, -0.15],
-      [0.9, -0.1],
-      [0.45, -0.5],
-      [0.95, -0.1],
-      [0.5, 0.35],
-    ],
-  },
-};
-
 /* ---------- 剪紙的貼紙：拖曳時每一步都要重畫，畫過的留著 ---------- */
 const HOT_MAX = 120;
 let hot = new Map<string, Layer>();
@@ -434,134 +284,93 @@ function stickerOf(
   return { art, size };
 }
 
-/** 一層裡剪紙以外的東西：剪紙底下的（紙、變暗、紙條）與剪紙上面的（塗鴉、紙的顆粒） */
-interface Scenery {
-  under: (f: number) => Layer;
-  over: (g: Ctx, f: number) => void;
+/** 畫一層要用到的尺寸、顏色與晃動 */
+interface Kit {
+  d: BarrierDoc;
+  which: LayerId;
+  W: number;
+  H: number;
+  M: number;
+  /** 1080 高時的 1 像素 */
+  px: number;
+  white: string;
+  /** 每一格各自的晃動，所有東西共用一份亂數表 */
+  jig: number[];
   j: (k: number, n: number) => number;
+  shown: (p: Part) => boolean;
 }
-const sceneries = new Map<string, Scenery>();
-/** 只動剪紙時不重畫背景：內容一樣就用上次的（最多留 4 份） */
-function sceneryOf(d: BarrierDoc, which: LayerId): Scenery {
-  const L = { ...d[which], pieces: null };
-  const { colors, canvas, boil, rate, seconds, theme } = d;
-  const own = which === 'back' ? [d.layout, d.papers, d.gloom] : [];
-  const key = JSON.stringify([which, L, colors, canvas, boil, rate, seconds, theme, own]);
-  const got = sceneries.get(key) ?? makeScenery(d, which);
-  sceneries.delete(key);
-  sceneries.set(key, got);
-  for (const old of sceneries.keys()) {
-    if (sceneries.size <= 4) break;
-    sceneries.delete(old);
+function kitOf(d: BarrierDoc, which: LayerId): Kit {
+  const { W, H, M } = canvasSize(d);
+  const frames = d.boil ? d.rate * d.seconds : 1;
+  const wob = d.boil / 100;
+  const shake = createRandom(`boil-${d[which].seed}`);
+  const jig = Array.from({ length: frames * 97 }, () => shake.signed());
+  return {
+    d,
+    which,
+    W,
+    H,
+    M,
+    px: M / 1080,
+    white: mix(d.colors[0], '#ffffff', 0.82),
+    jig,
+    j: (k, n) => jig[(k * 97 + n * 31) % jig.length]! * wob,
+    shown: (p) => !d[which].hide.includes(p),
+  };
+}
+const rad = (v: number) => (v * Math.PI) / 180;
+
+/** 剪紙底下的（花紋紙、地板、變暗、紙條），一格一格畫在自己的畫布上 */
+const unders = new Map<string, (f: number) => Layer>();
+/** 內容一樣就用上次的（最多留 4 份）：拖曳剪紙、塗鴉時不重畫背景 */
+function underOf(kit: Kit, items: Scenery): (f: number) => Layer {
+  const { d, which } = kit;
+  const L = d[which];
+  const key = JSON.stringify([
+    [which, d.canvas, d.colors, d.boil, d.rate, d.seconds, L.seed, L.hide],
+    [items.sheets, items.strips, L.runes, L.clear],
+    which === 'back' ? [d.layout, d.gloom] : [],
+  ]);
+  const got = unders.get(key) ?? makeUnder(kit, items);
+  unders.delete(key);
+  unders.set(key, got);
+  for (const old of unders.keys()) {
+    if (unders.size <= 4) break;
+    unders.delete(old);
   }
   return got;
 }
-function makeScenery(d: BarrierDoc, which: LayerId): Scenery {
-  const L = d[which];
-  const { W, H, M, clear, far, center, r } = arrange(d, which);
-  const [cx, cy] = center;
-  const px = M / 1080;
-  const [base, a, b, c, dark] = d.colors;
-  const white = mix(base, '#ffffff', 0.82);
+function makeUnder(kit: Kit, items: Scenery): (f: number) => Layer {
+  const { d, which, W, H, M, px, white, j, shown } = kit;
+  const [base, , , , dark] = d.colors;
   const scene = which === 'back';
-  const frames = d.boil ? d.rate * d.seconds : 1;
-  const wob = d.boil / 100;
-  /* 每一格各自的晃動，所有東西共用一份亂數表 */
-  const shake = createRandom(`boil-${L.seed}`);
-  const jig = Array.from({ length: frames * 97 }, () => shake.signed());
-  const j = (k: number, n: number) => jig[(k * 97 + n * 31) % jig.length]! * wob;
+  const tones = sheetTones(d.colors);
+  const { clear } = arrange(d, which);
 
-  /* ---- 背景的紙 ---- */
-  const tones = [
-    a,
-    b,
-    c,
-    mix(a, base, 0.5),
-    mix(b, base, 0.5),
-    mix(c, base, 0.45),
-    mix(base, dark, 0.12),
-    base,
-  ];
-  const sheet = () => {
-    const [m, n] = shuffled(tones, r);
-    return { kind: r.pick(d.papers), a: m!, b: mix(m!, n!, 0.55), s: r.range(16, 42) * px };
-  };
-  const rings = Array.from({ length: 8 }, (_, i) => ({
-    path: new Path2D(ringPath(r, i % 3)),
-    size: Math.hypot(W, H) * 0.64 * 0.7 ** i,
-    turn: r.range(0, TAU),
-    dx: r.signed() * M * 0.02 * i,
-    dy: r.signed() * M * 0.018 * i,
-    dir: i % 2 ? 1 : -1,
-    ...sheet(),
-  }));
-  const patches = Array.from({ length: 13 }, (_, i) => {
-    const s = M * r.range(0.32, 0.62);
-    const n = r.int(4, 6);
-    return {
-      path: new Path2D(
-        polygon(
-          Array.from({ length: n * 3 }, (_, q): Pt => {
-            const t = (TAU * q) / (n * 3);
-            const e =
-              (r.range(0.96, 1.04) * s) /
-              Math.max(0.55, Math.abs(Math.cos(((t * n) / 2) % Math.PI)) ** 0.4 + 0.3);
-            return [Math.cos(t) * e, Math.sin(t) * e * 0.8];
-          }),
-        ),
-      ),
-      x: ((i % 5) / 4) * W + r.signed() * M * 0.1,
-      y: (Math.floor(i / 5) / 2) * H + r.signed() * M * 0.1,
-      turn: r.signed(),
-      ...sheet(),
-    };
-  });
-  const walls = Array.from({ length: 9 }, () => ({ ...sheet(), lean: r.signed() * 0.05 }));
-  const moon = sheet();
-  const horizon = H * 0.72;
-
-  /* ---- 塗鴉與文字 ---- */
-  const doodles = Array.from(
-    { length: L.doodles.length ? Math.round((26 * L.scribble) / 100) : 0 },
-    (_, i) => {
-      let [x, y] = [0, 0];
-      for (let n = 0; n < 30; n++) {
-        [x, y] = [r.range(0.02, 0.98) * W, r.range(0.04, 0.96) * H];
-        if (far(x, y) > clear + 0.06) break;
-      }
-      const kind = DOODLES[L.doodles[i % L.doodles.length]!];
+  const sheets = items.sheets
+    .map((q, i) => {
+      const [a, b] = [tones[q.a]!, tones[q.b]!];
+      const panel = q.shape === 'panel';
       return {
-        pts: kind.pts(r),
-        soft: kind.soft,
-        x,
-        y,
-        s: r.range(24, 74) * px,
-        turn: r.signed() * 0.6,
-        color: r.pick([white, a, b, c, dark, white]),
-        w: r.range(2.4, 5) * px,
+        i,
+        q,
+        panel,
+        path: new Path2D(SHAPE_PATH[q.shape](replay(q.rough), q.ratio)),
+        R: (q.size / 200) * M,
+        fill: (g: Ctx) =>
+          q.pale
+            ? mix(q.pale === 2 ? mix(a, b, 0.55) : a, white, 0.45)
+            : paper(g, q.paper, a, mix(a, b, 0.55), q.grain * px),
+        /* 晃多少：長條只左右晃一點 */
+        sway: panel ? 4 : 5,
+        spin: panel ? 0.006 : q.shape === 'scrap' ? 0.015 : 0.02,
       };
-    },
-  );
-  const glyphs = [...L.runes.toUpperCase()]
-    .map((ch) => (ch === ' ' ? null : witchGlyph('archaic', ch)))
-    .filter((g, i, all) => g || (i > 0 && all[i - 1]));
-  const runePaths = glyphs.map((g) => (g ? new Path2D(g.d) : null));
-  const strips = runePaths.some(Boolean)
-    ? [
-        { y: H * r.range(0.14, 0.2), turn: r.range(-0.09, -0.04), from: r.int(0, 40), tone: 0 },
-        { y: H * r.range(0.78, 0.84), turn: r.range(0.03, 0.08), from: r.int(0, 40), tone: 1 },
-      ]
-    : [];
+    })
+    .filter(({ q }) => shown(q.pale ? 'window' : 'sheets'));
 
-  const grain = scene
-    ? layer(256, 256, (g) => {
-        const n = createRandom('grain');
-        for (let i = 0; i < 2600; i++) {
-          g.fillStyle = n.next() < 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.07)';
-          g.fillRect(n.range(0, 256), n.range(0, 256), n.range(1, 3), 1);
-        }
-      })
-    : null;
+  const glyphs = runeGlyphs(d[which].runes);
+  const runePaths = glyphs.map((g) => (g ? new Path2D(g.d) : null));
+  const strips = shown('strips') && runePaths.some(Boolean) ? items.strips : [];
 
   const cut = (g: Ctx, p: Path2D, fill: string | CanvasPattern, lift: number, scale = 1) => {
     g.fillStyle = alpha(dark, 0.18);
@@ -577,6 +386,32 @@ function makeScenery(d: BarrierDoc, which: LayerId): Scenery {
     g.lineWidth = (3.4 * px) / scale;
     g.stroke(p);
   };
+  /** 往遠處縮小的棋盤地板 */
+  const floor = (g: Ctx) => {
+    const cx = arrange(d, which).center[0];
+    const horizon = H * 0.72;
+    const rows = 7;
+    const yAt = (n: number) => horizon + (H * 1.02 - horizon) * (n / rows) ** 1.8;
+    const xAt = (n: number, y: number) =>
+      cx + (n * W * 0.055 * (y - horizon + H * 0.13)) / (H * 0.13);
+    g.fillStyle = alpha(dark, 0.3);
+    g.fillRect(0, horizon - 9 * px, W, 12 * px);
+    for (let n = 0; n < rows; n++)
+      for (let m = -16; m < 16; m++) {
+        const [t, u] = [yAt(n), yAt(n + 1) + 1];
+        g.fillStyle = (n + m) % 2 ? dark : mix(base, white, 0.5);
+        g.fill(
+          new Path2D(
+            polygon([
+              [xAt(m, t), t],
+              [xAt(m + 1, t), t],
+              [xAt(m + 1, u), u],
+              [xAt(m, u), u],
+            ]),
+          ),
+        );
+      }
+  };
 
   const paint = (g: Ctx, f: number): void => {
     g.clearRect(0, 0, W, H);
@@ -585,106 +420,64 @@ function makeScenery(d: BarrierDoc, which: LayerId): Scenery {
     if (scene) {
       g.fillStyle = base;
       g.fillRect(0, 0, W, H);
-      if (d.layout === 'tunnel')
-        rings.forEach((q, i) => {
-          g.save();
-          g.translate(cx + q.dx + j(f, i) * 5 * px, cy + q.dy + j(f, i + 20) * 5 * px);
-          g.rotate(q.turn + j(f, i + 40) * 0.02);
-          g.scale(q.size, q.size);
-          const fill = paper(g, q.kind, q.a, q.b, q.s);
-          /* 花紋照畫面的大小，不跟著圈放大 */
-          if (typeof fill !== 'string') fill.setTransform?.(new DOMMatrix().scale(1 / q.size));
-          cut(g, q.path, fill, 12 * px, q.size);
-          g.restore();
-        });
-      else if (d.layout === 'float')
-        patches.forEach((q, i) => {
-          g.save();
-          g.translate(q.x + j(f, i) * 5 * px, q.y + j(f, i + 20) * 5 * px);
-          g.rotate(q.turn + j(f, i + 40) * 0.015);
-          cut(g, q.path, paper(g, q.kind, q.a, q.b, q.s), 12 * px);
-          g.restore();
-        });
-      else {
-        const w = W / (walls.length - 2);
-        walls.forEach((q, i) => {
-          g.save();
-          g.translate((i - 0.5) * w + j(f, i) * 4 * px, 0);
-          g.rotate(q.lean + j(f, i + 40) * 0.006);
-          const p = new Path2D();
-          p.rect(-w * 0.62, -H * 0.1, w * 1.24, H);
-          cut(g, p, paper(g, q.kind, q.a, q.b, q.s), 9 * px);
-          g.restore();
-        });
-        /* 牆上的大圓窗：三層紙 */
-        for (const [n, q] of [rings[0]!, rings[1]!, rings[3]!].entries()) {
-          const R = M * 0.34 * 0.76 ** n;
-          g.save();
-          g.translate(cx + j(f, n + 3) * 5 * px, cy + j(f, n + 6) * 5 * px);
-          g.rotate(q.turn + j(f, n + 9) * 0.02);
-          g.scale(R, R);
-          cut(g, q.path, mix([moon.a, base, moon.b][n]!, white, 0.45), 12 * px, R);
-          g.restore();
-        }
-        /* 往遠處縮小的棋盤地板 */
-        const rows = 7;
-        const yAt = (n: number) => horizon + (H * 1.02 - horizon) * (n / rows) ** 1.8;
-        const xAt = (n: number, y: number) =>
-          cx + (n * W * 0.055 * (y - horizon + H * 0.13)) / (H * 0.13);
-        g.fillStyle = alpha(dark, 0.3);
-        g.fillRect(0, horizon - 9 * px, W, 12 * px);
-        for (let n = 0; n < rows; n++)
-          for (let m = -16; m < 16; m++) {
-            const [t, u] = [yAt(n), yAt(n + 1) + 1];
-            g.fillStyle = (n + m) % 2 ? dark : mix(base, white, 0.5);
-            g.fill(
-              new Path2D(
-                polygon([
-                  [xAt(m, t), t],
-                  [xAt(m + 1, t), t],
-                  [xAt(m + 1, u), u],
-                  [xAt(m, u), u],
-                ]),
-              ),
-            );
-          }
-      }
-      if (d.gloom) {
-        const v = g.createRadialGradient(
-          W / 2,
-          H / 2,
-          M * 0.25,
-          W / 2,
-          H / 2,
-          Math.hypot(W, H) * 0.56,
-        );
-        v.addColorStop(0, alpha(dark, 0));
-        v.addColorStop(1, alpha(dark, (d.gloom / 100) * 0.8));
-        g.fillStyle = v;
-        g.fillRect(0, 0, W, H);
-      }
+    }
+    for (const { i, q, panel, path, R, fill, sway, spin } of sheets) {
+      g.save();
+      g.translate(
+        (q.x / 100) * W + j(f, i) * sway * px,
+        (q.y / 100) * H + (panel ? 0 : j(f, i + 20) * sway * px),
+      );
+      g.rotate(rad(q.turn) + j(f, i + 40) * spin);
+      g.scale(R, R);
+      const ink = fill(g);
+      /* 花紋照畫面的大小，不跟著紙放大；長條的花紋從上面算起 */
+      if (typeof ink !== 'string')
+        ink.setTransform?.(new DOMMatrix().translate(0, panel ? -0.8 * q.ratio : 0).scale(1 / R));
+      cut(g, path, ink, (panel ? 9 : 12) * px, R);
+      g.restore();
+    }
+    if (scene && d.layout === 'stage' && shown('floor')) floor(g);
+    if (scene && d.gloom && shown('gloom')) {
+      const v = g.createRadialGradient(
+        W / 2,
+        H / 2,
+        M * 0.25,
+        W / 2,
+        H / 2,
+        Math.hypot(W, H) * 0.56,
+      );
+      v.addColorStop(0, alpha(dark, 0));
+      v.addColorStop(1, alpha(dark, (d.gloom / 100) * 0.8));
+      g.fillStyle = v;
+      g.fillRect(0, 0, W, H);
     }
     /* 文字帶：從左到右寫滿 */
     for (const [n, s] of strips.entries()) {
-      const tall = 58 * px;
+      const tall = (s.size / 100) * M;
       g.save();
-      g.translate(W / 2 + j(f, n + 7) * 4 * px, s.y + j(f, n + 9) * 4 * px);
-      g.rotate(s.turn + j(f, n + 11) * 0.006);
-      const L = W * 0.62;
+      g.translate((s.x / 100) * W + j(f, n + 7) * 4 * px, (s.y / 100) * H + j(f, n + 9) * 4 * px);
+      g.rotate(rad(s.turn) + j(f, n + 11) * 0.006);
+      const half = (W * s.long) / 200;
       const band = new Path2D();
-      band.rect(-L, -tall / 2, L * 2, tall);
-      const spans: [number, number][] = [];
-      if (scene) spans.push([-L, L]);
-      else spans.push([-L, -W * clear * 0.42], [W * clear * 0.42, L]);
+      band.rect(-half, -tall / 2, half * 2, tall);
+      const hole = W * clear * 0.42;
+      const spans: [number, number][] = s.gap
+        ? [
+            [-half, -hole],
+            [hole, half],
+          ]
+        : [[-half - tall, half + tall]];
       for (const [from, to] of spans) {
+        if (to <= from) continue;
         g.save();
         g.beginPath();
         g.rect(from, -tall, to - from, tall * 2);
         g.clip();
-        cut(g, band, s.tone ? dark : white, 7 * px);
-        g.fillStyle = s.tone ? white : dark;
+        cut(g, band, s.dark ? dark : white, 7 * px);
+        g.fillStyle = s.dark ? white : dark;
+        g.clip(band);
         const step = tall * 0.8;
-        for (let x = -L, i = s.from; x < L; x += step, i++) {
+        for (let x = -half, i = s.from; x < half; x += step, i++) {
           const p = runePaths[i % runePaths.length];
           if (!p) continue;
           g.save();
@@ -701,64 +494,88 @@ function makeScenery(d: BarrierDoc, which: LayerId): Scenery {
   const store = makeCanvas(W, H);
   const sctx = store.getContext('2d') as Ctx | null;
   let last = -1;
-  return {
-    j,
-    under: (f) => {
-      if (sctx && f !== last) {
-        paint(sctx, f);
-        last = f;
+  return (f) => {
+    if (sctx && f !== last) {
+      paint(sctx, f);
+      last = f;
+    }
+    return store;
+  };
+}
+/** 紙的顆粒（全部共用一張） */
+let grainTile: Layer | null = null;
+const grainLayer = (): Layer => {
+  grainTile ??= layer(256, 256, (g) => {
+    const n = createRandom('grain');
+    for (let i = 0; i < 2600; i++) {
+      g.fillStyle = n.next() < 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.07)';
+      g.fillRect(n.range(0, 256), n.range(0, 256), n.range(1, 3), 1);
+    }
+  });
+  return grainTile;
+};
+/** 剪紙上面的：蠟筆塗鴉、紙的顆粒 */
+function paintOver(kit: Kit, items: Scenery): (g: Ctx, f: number) => void {
+  const { d, which, W, H, M, px, white, jig, j, shown } = kit;
+  const [, a, b, c, dark] = d.colors;
+  const doodles = (shown('scribbles') ? items.scribbles : []).map((q) => ({
+    pts: DOODLES[q.id].pts(replay(q.rough)),
+    soft: DOODLES[q.id].soft,
+    x: (q.x / 100) * W,
+    y: (q.y / 100) * H,
+    s: (q.size / 200) * M,
+    turn: rad(q.turn),
+    color: [white, a, b, c, dark][q.color]!,
+    w: q.thick * px,
+  }));
+  const grain = which === 'back' && shown('grain') ? grainLayer() : null;
+  return (g, f) => {
+    /* 同一條線畫三次，每次歪一點 */
+    doodles.forEach((q, i) => {
+      g.save();
+      g.translate(q.x, q.y);
+      g.rotate(q.turn);
+      g.strokeStyle = q.color;
+      for (let n = 0; n < 3; n++) {
+        g.globalAlpha = 0.55 + n * 0.15;
+        g.lineWidth = q.w * (1 - n * 0.2);
+        const pts = q.pts.map(
+          ([x, y], m): Pt => [
+            x * q.s +
+              (jig[(m * 13 + n * 7 + i) % jig.length]! * 1.6 + j(f, m + n * 11 + i)) * 2 * px,
+            y * q.s +
+              (jig[(m * 17 + n * 5 + i) % jig.length]! * 1.6 + j(f, m + n * 19 + i)) * 2 * px,
+          ],
+        );
+        g.stroke(new Path2D(q.soft ? smooth(pts) : polygon(pts, false)));
       }
-      return store;
-    },
-    over: (g, f) => {
-      /* 蠟筆塗鴉：同一條線畫三次，每次歪一點 */
-      doodles.forEach((q, i) => {
-        g.save();
-        g.translate(q.x, q.y);
-        g.rotate(q.turn);
-        g.strokeStyle = q.color;
-        for (let n = 0; n < 3; n++) {
-          g.globalAlpha = 0.55 + n * 0.15;
-          g.lineWidth = q.w * (1 - n * 0.2);
-          const pts = q.pts.map(
-            ([x, y], m): Pt => [
-              x * q.s +
-                (jig[(m * 13 + n * 7 + i) % jig.length]! * 1.6 + j(f, m + n * 11 + i)) * 2 * px,
-              y * q.s +
-                (jig[(m * 17 + n * 5 + i) % jig.length]! * 1.6 + j(f, m + n * 19 + i)) * 2 * px,
-            ],
-          );
-          g.stroke(new Path2D(q.soft ? smooth(pts) : polygon(pts, false)));
-        }
-        g.restore();
-      });
-      if (grain) {
-        const p = g.createPattern(grain as CanvasImageSource, 'repeat');
-        if (p) {
-          g.save();
-          g.translate((f * 83) % 256, (f * 47) % 256);
-          g.fillStyle = p;
-          g.fillRect(-256, -256, W + 512, H + 512);
-          g.restore();
-        }
-      }
-    },
+      g.restore();
+    });
+    const p = grain && g.createPattern(grain as CanvasImageSource, 'repeat');
+    if (p) {
+      g.save();
+      g.translate((f * 83) % 256, (f * 47) % 256);
+      g.fillStyle = p;
+      g.fillRect(-256, -256, W + 512, H + 512);
+      g.restore();
+    }
   };
 }
 
 /** 一層的畫法：第 f 格畫到 g 上（疊上去，不清空） */
 function layerPainter(d: BarrierDoc, which: LayerId): (g: Ctx, f: number) => void {
-  const L = d[which];
-  const { W, H, M } = canvasSize(d);
-  const px = M / 1080;
-  const [base, a, b, c, dark] = d.colors;
-  const white = mix(base, '#ffffff', 0.82);
+  const kit = kitOf(d, which);
+  const { W, H, M, px, white, j } = kit;
+  const [, a, b, c, dark] = d.colors;
   const frames = d.boil ? d.rate * d.seconds : 1;
   const wob = d.boil / 100;
-  const { under, over, j } = sceneryOf(d, which);
+  const items = sceneryItems(d, which);
+  const under = underOf(kit, items);
+  const over = paintOver(kit, items);
   const ink: Ink = { a, b, c, p: white, k: dark };
   const inks: Ink[] = [ink, { ...ink, a: b, b: c, c: a }, { ...ink, a: c, b: a, c: b }];
-  const pieces = (L.pieces ?? arrange(d, which).pieces).map((p) => {
+  const list = d[which].pieces ?? arrange(d, which).pieces;
+  const pieces = (kit.shown('pieces') ? list : []).map((p) => {
     const size = (p.size / 100) * M;
     const tone = inks[p.tone]!;
     /* 館藏圖亮的地方：三種配色是紙的白色、淡淡的主色、淡淡的點綴 */

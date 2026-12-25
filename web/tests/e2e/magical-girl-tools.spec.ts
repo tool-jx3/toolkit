@@ -1,11 +1,12 @@
 /** 2026-12-23 魔法少女題材的六個工具：畫面上做得到的事、動圖真的存得出來、視覺回歸 */
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { bytesOf, canvasPrint, download, nextStep, openTool, visualTests } from './docToolHelpers';
 
 test.use({ actionTimeout: 15_000 });
 const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true }).click();
 const radio = (page: Page, name: string) => page.getByRole('radio', { name, exact: true }).click();
-const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const button = (page: Page | Locator, name: string) =>
+  page.getByRole('button', { name, exact: true });
 const box = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
 async function changes(page: Page, id: string, act: () => Promise<unknown>) {
   const before = await canvasPrint(page, id);
@@ -166,7 +167,7 @@ test('witch-barrier：主題連顏色一起換、前景中間是透明的、不�
   await expect(page.getByRole('spinbutton', { name: '一秒換幾次' })).toHaveCount(0);
   expect(errors).toEqual([]);
 });
-test('witch-barrier：自己挑元素：一個一個、整類、隨機、全部不選；花紋紙最後一種關不掉', async ({
+test('witch-barrier：自己挑元素：一個一個、整類、隨機、全部不選；花紋紙可以全部不要', async ({
   page,
 }) => {
   const errors = await openTool(page, 'witch-barrier');
@@ -191,7 +192,76 @@ test('witch-barrier：自己挑元素：一個一個、整類、隨機、全部�
   await changes(page, id, async () => {
     for (let i = 0; i < (await papers.count()); i++) await papers.nth(i).click();
   });
-  await expect(papers.and(page.locator('[aria-pressed=true]'))).toHaveCount(1);
+  await expect(papers.and(page.locator('[aria-pressed=true]'))).toHaveCount(0);
+  await expect(page.getByText('一種都沒選，背景只剩底色。')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test('witch-barrier：整類關掉、點掉主題附的剪紙、把塗鴉紙條花紋紙也拿來擺', async ({ page }) => {
+  test.slow();
+  const errors = await openTool(page, 'witch-barrier');
+  const id = 'barrier-canvas';
+  await stopAt(page, false);
+  await pick(page, '背景的空間', '有地板的房間');
+  await tab(page, '元素');
+  const home = await canvasPrint(page, id);
+  const toggle = (name: string) => page.getByRole('switch', { name, exact: true });
+  const parts = '花紋紙 牆上的圓窗 棋盤地板 剪紙 蠟筆塗鴉 魔女文字紙條 四周變暗 紙的顆粒'.split(
+    ' ',
+  );
+  for (const name of parts) await changes(page, id, () => toggle(name).click());
+  for (const name of parts) await toggle(name).click();
+  await expect.poll(() => canvasPrint(page, id)).toBe(home);
+  /* 點掉再放回來，和原來一樣 */
+  const eye = page
+    .getByRole('group', { name: '畫面上的剪紙' })
+    .getByRole('button', { name: '眼睛', exact: true });
+  await changes(page, id, () => eye.click());
+  await expect(eye).toHaveAttribute('aria-pressed', 'false');
+  await eye.click();
+  await expect.poll(() => canvasPrint(page, id)).toBe(home);
+
+  await page.getByTestId('barrier-arrange').click();
+  const items = page.locator('[data-sticker]');
+  const now = page.getByTestId('barrier-selected');
+  const bar = page.getByTestId('barrier-arrange-bar');
+  await radio(page, '花紋紙');
+  await expect(items).toHaveCount(12);
+  await button(page, '選上一張').click();
+  await expect(now).toHaveText('圓窗（第 12 張，共 12 張）');
+  await changes(page, id, () => button(page, '刪除').click());
+  await expect(items).toHaveCount(11);
+  await button(page, '加一張').click();
+  await changes(page, id, () => bar.getByRole('radio', { name: '星芒' }).click());
+  await changes(page, id, () => button(bar, '眼睛').click());
+  await expect(now).toHaveText('眼睛花紋紙（第 12 張，共 12 張）');
+  /* 擺剪紙的時候，塗鴉和紙條直接點就換過去 */
+  await radio(page, '剪紙');
+  await page.locator('[data-region="scribbles:0"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('radio', { name: '塗鴉', exact: true })).toBeChecked();
+  await expect(now).toContainText('第 1 筆');
+  await changes(page, id, () => page.keyboard.press('Delete'));
+  await button(page, '加一筆').click();
+  await changes(page, id, () => button(bar, '幽靈').click());
+  await expect(now).toContainText('幽靈');
+  await radio(page, '文字紙條');
+  await expect(items).toHaveCount(2);
+  await button(page, '選下一條').click();
+  await changes(page, id, () => setNumber(page, '長度', 40));
+  await changes(page, id, () => button(page, '移到前景').click());
+  await expect(items).toHaveCount(1);
+  /* 同一種全部拿掉：其他的還是自動排 */
+  await radio(page, '剪紙');
+  const n = await items.count();
+  await button(page, '選下一張').click();
+  await changes(page, id, () => button(page, '同一種全部拿掉').click());
+  expect(await items.count()).toBeLessThan(n);
+  await expect(button(bar, '改回自動排')).toBeDisabled();
+  /* 換空間：花紋紙重新排 */
+  await tab(page, '結界');
+  await pick(page, '背景的空間', '一圈一圈的隧道');
+  await radio(page, '花紋紙');
+  await expect(items).toHaveCount(8);
   expect(errors).toEqual([]);
 });
 test('witch-barrier：混進館藏的老照片、自己挑一張、自己擺一張', async ({ page }) => {
