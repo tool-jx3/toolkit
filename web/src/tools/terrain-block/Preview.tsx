@@ -115,10 +115,7 @@ export function Preview({
     getStage()?.update(doc);
   }, [doc]);
   const text = doc.labels.map((l) => l.text).join('');
-  const fonts = usePictureFonts(
-    doc.labelFont.source === 'google' && text ? [[doc.labelFont.family, doc.labelFont.weight]] : [],
-    text,
-  );
+  const fonts = usePictureFonts(text ? [[doc.labelFont.family, doc.labelFont.weight]] : [], text);
   useEffect(() => {
     if (fonts) getStage()?.redrawNames();
   }, [fonts]);

@@ -31,6 +31,8 @@ const changed = () => {
   for (const l of listeners) l();
 };
 export const facesVersion = (): number => version;
+/** 逾時之後才載好的字型（`core/fonts` 呼叫）：已經用備用字型畫好的圖重畫 */
+export const facesArrived = changed;
 export function onFacesChange(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

@@ -806,10 +806,29 @@ export function FontPicker({
   /* css 模式：實際輸出的字重（字型沒有選的字重時換成最接近的） */
   const resolved = css ? resolveFontWeight(value, value.weight) : value.weight;
 
+  /* 本站字型選了才下載：下載中、下載不了要說，不然會以為選了沒有用 */
+  const siteId = site?.id;
+  const [siteLoad, setSiteLoad] = useState<{ id?: SiteFontId; state: 'busy' | 'failed' }>();
   useEffect(() => {
     if (!value.family.trim()) return;
-    ensureFont(value.family, resolved, display);
-  }, [value.family, resolved, display]);
+    let live = true;
+    /* 很快就好的（已經下載過）不閃一下 */
+    const timer = siteId && setTimeout(() => setSiteLoad({ id: siteId, state: 'busy' }), 400);
+    void ensureFont(value.family, resolved, display).then((ok) => {
+      clearTimeout(timer);
+      if (live) setSiteLoad(siteId && !ok ? { id: siteId, state: 'failed' } : undefined);
+    });
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [value.family, resolved, display, siteId]);
+  const siteNote =
+    siteId && siteLoad?.id === siteId
+      ? siteLoad.state === 'busy'
+        ? `正在下載「${display}」，好了會自動換上。`
+        : `「${display}」下載不了，先用備用字型。`
+      : null;
 
   const recentAll = useRecentFonts();
   const recent = useMemo(
@@ -902,7 +921,7 @@ export function FontPicker({
       : null;
 
   const picker = (
-    <div className={cn('flex w-full min-w-0 gap-2', !css && className)}>
+    <div className="flex w-full min-w-0 gap-2">
       <Dialog
         open={open}
         onOpenChange={(o) => {
@@ -998,13 +1017,17 @@ export function FontPicker({
       ) : null}
     </div>
   );
-  /* css 模式一律包一層（註記出現或消失時，對話框不會被重新掛載） */
-  if (!css) return picker;
+  /* 一律包一層（註記出現或消失時，對話框不會被重新掛載） */
   return (
     <div className={cn('flex w-full min-w-0 flex-col gap-1', className)}>
       {picker}
       {weightNote ? <p className="m-0 text-xs text-muted">{weightNote}</p> : null}
       {note ? <p className="m-0 text-xs text-warning">{note}</p> : null}
+      {siteNote ? (
+        <p role="status" className="m-0 text-xs text-muted">
+          {siteNote}
+        </p>
+      ) : null}
     </div>
   );
 }

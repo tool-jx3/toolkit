@@ -655,10 +655,7 @@ export function App() {
   );
   const front = (d.image && bitmaps.get(d.image.id)) || null;
   const back = (d.back && bitmaps.get(d.back.id)) || null;
-  const fonts = usePictureFonts(
-    d.font.source === 'google' && d.text ? [[d.font.family, d.font.weight]] : [],
-    d.text,
-  );
+  const fonts = usePictureFonts(d.text ? [[d.font.family, d.font.weight]] : [], d.text);
   // biome-ignore lint/correctness/useExhaustiveDependencies: fonts 變了要重畫
   const clip = useMemo(() => motionClip(d, { front, back }), [d, front, back, fonts]);
   const small = useMemo<Art>(

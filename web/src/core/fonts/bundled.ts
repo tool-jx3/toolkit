@@ -231,16 +231,18 @@ export function loadBundledFont(id: BundledFontId): Promise<boolean> {
   const p = (async () => {
     if (typeof FontFace === 'undefined' || typeof document === 'undefined' || !document.fonts)
       return false;
+    const face = new FontFace(font.family, `url("${font.url}")`, {
+      display: 'swap',
+      ...(font.heavy ? { weight: '100 900' } : {}),
+    });
+    /* 先加進頁面再下載：載好時瀏覽器才會發出 loadingdone，靠它重畫的工具才知道 */
+    document.fonts.add(face);
     try {
-      const face = new FontFace(font.family, `url("${font.url}")`, {
-        display: 'swap',
-        ...(font.heavy ? { weight: '100 900' } : {}),
-      });
       await face.load();
-      document.fonts.add(face);
       loaded.add(id);
       return true;
     } catch {
+      document.fonts.delete(face);
       loads.delete(id);
       return false;
     }

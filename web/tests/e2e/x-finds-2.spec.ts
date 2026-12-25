@@ -157,6 +157,39 @@ test('手寫動畫：改字、換墨與紙、方向；手寫板寫自己的筆�
   expect(errors).toEqual([]);
 });
 
+/* 本站字型選了才下載：下載完之前先用備用字型畫，下載完要自己換上（2026-12-25 使用者回報選了沒有用） */
+for (const [id, canvas, toFont] of [
+  ['hand-writing', 'hand-canvas', null],
+  ['number-fx', 'number-canvas', '樣子'],
+] as const)
+  test(`本站字型下載得慢：下載完自己換上（${id}）`, async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    let release = () => {};
+    const held = new Promise<void>((r) => {
+      release = r;
+    });
+    await page.route(/TKIgyou1.*\.woff2/, async (r) => {
+      await held;
+      await r.continue();
+    });
+    await openTool(page, id);
+    if (toFont) await tab(page, toFont);
+    const slider = page.getByRole('slider', { name: '時間軸', exact: true });
+    await slider.press('End');
+    await page.locator('button[aria-haspopup=dialog]').filter({ hasText: 'Google' }).click();
+    await tab(page, '本站字型');
+    await page.getByRole('radio', { name: /TK Igyou 1/ }).click();
+    await button(page, '完成').click();
+    await expect(page.getByText('正在下載「異形明朝（認不得）」')).toBeVisible();
+    await slider.press('End');
+    await page.waitForTimeout(500);
+    const before = await canvasPrint(page, canvas);
+    release();
+    await expect.poll(async () => (await canvasPrint(page, canvas)) !== before).toBe(true);
+    await expect(page.getByText('正在下載「異形明朝（認不得）」')).toHaveCount(0);
+  });
+
 /* ---------- 彩繪玻璃 ---------- */
 test('彩繪玻璃：換窗、切法、配色；點一片換顏色；房間裡的動圖', async ({ page }) => {
   test.slow();

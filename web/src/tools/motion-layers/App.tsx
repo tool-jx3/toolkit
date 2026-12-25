@@ -1131,9 +1131,7 @@ export function App() {
   );
   const words = d.layers.filter((l) => l.kind === 'text');
   const fonts = usePictureFonts(
-    words.flatMap((l) =>
-      l.font.source === 'google' ? [[l.font.family, l.font.weight] as const] : [],
-    ),
+    words.map((l) => [l.font.family, l.font.weight] as const),
     words.map((l) => l.text).join(''),
   );
   // biome-ignore lint/correctness/useExhaustiveDependencies: fonts 變了要重新量字、重畫
