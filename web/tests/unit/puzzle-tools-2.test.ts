@@ -1,8 +1,8 @@
 /** 第六批（開鎖、立體視謎圖、疊圖密碼、電話謎題、管線機關）的規則 */
 import { describe, expect, it } from 'vitest';
+import { makeShares, stack } from '@/tools/hole-letter/overlay-cipher/cipher';
 import { build, initialDoc as lockDoc, OUTCOMES } from '@/tools/lockpick/model';
 import { countSolutions, fits, LEVELS, makeLock, turned } from '@/tools/lockpick/rules';
-import { makeShares, stack } from '@/tools/overlay-cipher/cipher';
 import { playConfig as phoneConfig } from '@/tools/phone-puzzle/exportHtml';
 import {
   bookRows,

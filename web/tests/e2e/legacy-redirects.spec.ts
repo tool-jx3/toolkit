@@ -11,8 +11,8 @@ const PAGES: [string, string][] = [
   ['coc7_Investigator_sheet.html', '/tools/coc-sheet/'],
   ['grid_maker.html', '/tools/grid-maker/'],
   ['hex_maker.html', '/tools/grid-maker/'],
-  ['grid_ruler.html', '/tools/range-ruler/'],
-  ['hex_ruler.html', '/tools/range-ruler/'],
+  ['grid_ruler.html', '/tools/grid-maker/#range-ruler'],
+  ['hex_ruler.html', '/tools/grid-maker/#range-ruler'],
   ['trpg_map_maker/map_list.html', '/tools/map-editor/'],
 ];
 
@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 for (const [from, to] of PAGES) {
   test(`tools/trpg-lab/${from} → ${to}`, async ({ page }) => {
     await page.goto(`/tools/trpg-lab/${from}`);
-    await expect(page).toHaveURL((u) => u.pathname === to);
+    await expect(page).toHaveURL((u) => u.pathname + u.hash === to);
     await expect(page.locator('#root')).not.toBeEmpty();
   });
 }

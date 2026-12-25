@@ -1,5 +1,7 @@
 # 立繪裁切器（ccfolia-cropper）行為規格
 
+> 2026-12-25 起是「立繪差分整理」（`portrait-size`）裡的「裁切」；功能照舊，程式在 `web/src/tools/portrait-size/ccfolia-cropper/`。圖怎麼在部分之間傳見 `portrait-size.md` F25。
+
 ## 0. 概要
 
 把去背的全身立繪裁成固定比例的頭像。載入一張或多張 PNG 後，工具自動找出角色（不透明像素）的範圍與頭部的水平位置，

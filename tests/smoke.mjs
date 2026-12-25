@@ -32,7 +32,7 @@ const LAB_REDIRECTS = {
   'coc7_dice.html': '../coc-dice/', 'damage_sum.html': '../coc-dice/', 'coc_npc_token.html': '../coc-npc/',
   'coc7_Investigator_sheet.html': '../coc-sheet/',
   'grid_maker.html': '../grid-maker/', 'hex_maker.html': '../grid-maker/',
-  'grid_ruler.html': '../range-ruler/', 'hex_ruler.html': '../range-ruler/',
+  'grid_ruler.html': '../grid-maker/#range-ruler', 'hex_ruler.html': '../grid-maker/#range-ruler',
   'third-party-licenses.html': '../../assets/build/THIRD_PARTY_NOTICES.md',
   'trpg_map_maker/map_list.html': '../../map-editor/',
 };
@@ -101,6 +101,21 @@ const registryEntries = registrySrc.split(/\n  \{\n/).slice(1).map(block => ({
 }));
 const REWRITTEN = registryEntries.filter(e => e.live).map(e => e.id);
 check('registry 解析出已上線的工具', REWRITTEN.length >= 40, REWRITTEN.join(', '));
+/* 合併的工具（parts）：每個部分照自己的 id 有原始碼與規格，舊網址由建置自動轉址（web/build/plugins.ts） */
+{
+  const { TOOLS } = await import('../web/src/registry.ts');
+  for (const t of TOOLS.filter(t => t.parts)) {
+    check(`${t.id} 的第一個部分就是工具自己`, t.parts[0].id === t.id && t.parts.length > 1);
+    for (const { id } of t.parts.slice(1)) {
+      check(`${id} 併進 ${t.id}：原始碼在 web/src/tools/${t.id}/${id}/，不再是自己的一頁`,
+        exists(`web/src/tools/${t.id}/${id}/App.tsx`) && exists(`web/src/tools/${t.id}/${id}/strings.ts`)
+        && !exists(`web/src/tools/${id}`) && !exists(`tools/${id}`) && !REWRITTEN.includes(id));
+      const spec = `docs/refactor/specs/${id}.md`;
+      check(`${spec} 有對等驗證紀錄`,
+        exists(spec) && /## 6\. 對等驗證紀錄[\s\S]*\| F0*1 \| (?:✅|⚠️|通過)/.test(read(spec)));
+    }
+  }
+}
 const readme = read('README.md');
 const attribution = read('ATTRIBUTION.md');
 for (const id of REWRITTEN) {

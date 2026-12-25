@@ -42,6 +42,20 @@ export interface ToolEntry {
   status: ToolStatus;
   /** 原創工具不填 */
   inspiration?: Inspiration;
+  /**
+   * 合併起來的工具（2026-12-25）：頁首下面多一列，切換裡面的幾個部分；打開時先看到第一個。
+   * 第一個的 id 就是這個工具的 id；其他的是併進來的舊工具，id 沿用（存在瀏覽器裡的內容、專案檔都照它分開存），
+   * 舊網址 `tools/<部分的 id>/` 建置時自動產生轉址頁。用法見 `docs/refactor/reference/ui-shell.md`「合併的工具」。
+   */
+  parts?: readonly ToolPart[];
+}
+
+export interface ToolPart {
+  id: string;
+  /** 切換列上的名稱（短的） */
+  name: string;
+  /** 這個部分的靈感來源（第一個用工具自己的；沒有就不填） */
+  inspiration?: Inspiration;
 }
 
 /** 群組；列出的順序就是首頁與分類列的順序（編號只是代號，後來加的 G11、G12 排在 G6 後面） */
@@ -80,17 +94,26 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'portrait-size',
-    name: '立繪尺寸統一器',
+    name: '立繪差分整理',
     group: 'G3',
     status: 'live',
     inspiration: github('woolwag3338/character-image-size'),
-  },
-  {
-    id: 'apng-wipe',
-    name: '輕量轉場 APNG 產生器',
-    group: 'G2',
-    status: 'live',
-    inspiration: { name: '出處不明的轉場 APNG 小工具' },
+    parts: [
+      { id: 'portrait-size', name: '統一尺寸' },
+      {
+        id: 'ccfolia-cropper',
+        name: '裁切',
+        inspiration: github('kimtaehee2018-maker/ccfolia-cropper'),
+      },
+      {
+        id: 'variant-manager',
+        name: '命名與打包',
+        inspiration: {
+          name: 'くま。／TRPG WEBツール観測所',
+          url: 'https://kumachansteps.github.io/trpg-web-tools/',
+        },
+      },
+    ],
   },
   {
     id: 'battlemap',
@@ -143,16 +166,6 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G1',
     status: 'live',
     inspiration: github('sotsotssi/text-path-generator'),
-  },
-  {
-    id: 'variant-manager',
-    name: '角色差分管理器',
-    group: 'G3',
-    status: 'live',
-    inspiration: {
-      name: 'くま。／TRPG WEBツール観測所',
-      url: 'https://kumachansteps.github.io/trpg-web-tools/',
-    },
   },
   {
     id: 'collage-letter',
@@ -227,13 +240,6 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
-    id: 'ccfolia-cropper',
-    name: '立繪裁切器',
-    group: 'G3',
-    status: 'live',
-    inspiration: github('kimtaehee2018-maker/ccfolia-cropper'),
-  },
-  {
     id: 'icon-maker',
     name: '簡易頭像產生器',
     group: 'G3',
@@ -290,10 +296,14 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'scene-transition',
-    name: '場景轉換素材產生器',
+    name: '場景轉換素材',
     group: 'G2',
     status: 'live',
     inspiration: github('shiki365/scene-transition-maker'),
+    parts: [
+      { id: 'scene-transition', name: '場景轉換' },
+      { id: 'apng-wipe', name: '輕量小圖', inspiration: { name: '出處不明的轉場 APNG 小工具' } },
+    ],
   },
   {
     id: 'loading-maker',
@@ -366,16 +376,6 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G5',
     status: 'live',
     inspiration: github('fyam-hamu/F_Ccfolia-PSD-Studio'),
-  },
-  {
-    id: 'scenario-cards',
-    name: '劇本資訊卡片產生器',
-    group: 'G5',
-    status: 'live',
-    inspiration: {
-      name: 'くま。／TRPG WEBツール観測所',
-      url: 'https://kumachansteps.github.io/trpg-web-tools/',
-    },
   },
   {
     id: 'scenario-text',
@@ -564,10 +564,15 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'coc-dice',
-    name: 'CoC 擲骰工具',
+    name: '擲骰與機率',
     group: 'G9',
     status: 'live',
     inspiration: github('ihoukentiku/ihoukentiku.github.io'),
+    parts: [
+      { id: 'coc-dice', name: 'CoC 檢定與傷害' },
+      { id: 'any-dice', name: '各種系統', inspiration: github('bcdice/bcdice-js') },
+      { id: 'dice-odds', name: '機率', inspiration: github('Shiroko7/dice-slop') },
+    ],
   },
   {
     id: 'coc-npc',
@@ -605,17 +610,19 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'grid-maker',
-    name: '網格產生器',
+    name: '格線、量尺與範圍',
     group: 'G10',
     status: 'live',
     inspiration: github('ihoukentiku/ihoukentiku.github.io'),
-  },
-  {
-    id: 'range-ruler',
-    name: '距離量尺產生器',
-    group: 'G10',
-    status: 'live',
-    inspiration: github('ihoukentiku/ihoukentiku.github.io'),
+    parts: [
+      { id: 'grid-maker', name: '網格' },
+      {
+        id: 'range-ruler',
+        name: '距離量尺',
+        inspiration: github('ihoukentiku/ihoukentiku.github.io'),
+      },
+      { id: 'area-marker', name: '範圍與狀態標記' },
+    ],
   },
   {
     id: 'map-editor',
@@ -763,9 +770,13 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'npc-names',
-    name: 'NPC 名字產生器',
+    name: 'NPC 名字與速寫',
     group: 'G9',
     status: 'live',
+    parts: [
+      { id: 'npc-names', name: '只要名字' },
+      { id: 'npc-sketch', name: '整個人' },
+    ],
   },
   {
     id: 'token-maker',
@@ -1227,13 +1238,6 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
-    id: 'dice-odds',
-    name: '骰子機率',
-    group: 'G9',
-    status: 'live',
-    inspiration: github('Shiroko7/dice-slop'),
-  },
-  {
     id: 'bingo-card',
     name: '賓果卡產生器',
     group: 'G12',
@@ -1267,13 +1271,6 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G11',
     status: 'live',
     inspiration: github('KilledByAPixel/stereogram'),
-  },
-  {
-    id: 'overlay-cipher',
-    name: '疊圖密碼',
-    group: 'G11',
-    status: 'live',
-    inspiration: github('coduri/VisualCrypto'),
   },
   {
     id: 'light-reveal',
@@ -1469,18 +1466,6 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: github('mourner/suncalc'),
   },
-  {
-    id: 'npc-sketch',
-    name: 'NPC 速寫',
-    group: 'G9',
-    status: 'live',
-  },
-  {
-    id: 'area-marker',
-    name: '範圍與狀態標記',
-    group: 'G10',
-    status: 'live',
-  },
 
   /* 第十二～十四批（2026-12-23） */
   {
@@ -1491,9 +1476,13 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'hole-letter',
-    name: '挖洞密信',
+    name: '疊起來才看得到',
     group: 'G11',
     status: 'live',
+    parts: [
+      { id: 'hole-letter', name: '挖洞的紙板' },
+      { id: 'overlay-cipher', name: '疊起來的透明片', inspiration: github('coduri/VisualCrypto') },
+    ],
   },
   {
     id: 'potion-puzzle',
@@ -1614,6 +1603,17 @@ export const TOOLS: readonly ToolEntry[] = [
     group: 'G6',
     status: 'live',
     inspiration: { name: 'CuEdit', url: 'https://usuitouge.booth.pm/items/9269233' },
+    parts: [
+      { id: 'scenario-desk', name: '主持台' },
+      {
+        id: 'scenario-cards',
+        name: '資訊卡片',
+        inspiration: {
+          name: 'くま。／TRPG WEBツール観測所',
+          url: 'https://kumachansteps.github.io/trpg-web-tools/',
+        },
+      },
+    ],
   },
   {
     id: 'book-shelf',
@@ -1624,9 +1624,13 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'henshin',
-    name: '變身演出',
+    name: '變身與必殺技演出',
     group: 'G2',
     status: 'live',
+    parts: [
+      { id: 'henshin', name: '變身' },
+      { id: 'finisher', name: '必殺技' },
+    ],
   },
   {
     id: 'magic-gem',
@@ -1729,12 +1733,6 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
-    id: 'finisher',
-    name: '必殺技演出',
-    group: 'G2',
-    status: 'live',
-  },
-  {
     id: 'verdict-cutin',
     name: '劇本判定 cut-in',
     group: 'G2',
@@ -1783,9 +1781,13 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'magic-wand',
-    name: '魔杖與變身道具',
+    name: '變身道具與玩具包裝',
     group: 'G12',
     status: 'live',
+    parts: [
+      { id: 'magic-wand', name: '道具' },
+      { id: 'toy-box', name: '玩具包裝' },
+    ],
   },
   {
     id: 'magic-outfit',
@@ -1800,12 +1802,6 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
   },
   {
-    id: 'toy-box',
-    name: '變身玩具包裝',
-    group: 'G12',
-    status: 'live',
-  },
-  {
     id: 'prescript-pager',
     name: '指令呼叫器',
     group: 'G12',
@@ -1814,10 +1810,14 @@ export const TOOLS: readonly ToolEntry[] = [
   },
   {
     id: 'coin-clash',
-    name: '硬幣拼點',
+    name: '拼點對決',
     group: 'G9',
     status: 'live',
     inspiration: github('SyxP/LimComClashCalc'),
+    parts: [
+      { id: 'coin-clash', name: '硬幣拼點' },
+      { id: 'combat-page', name: '戰鬥書頁' },
+    ],
   },
   {
     id: 'anomaly-file',
@@ -1846,20 +1846,8 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('Jongmin-Lee-DEV/limbus-pity-calculator'),
   },
   {
-    id: 'event-choice',
-    name: '抉擇事件',
-    group: 'G11',
-    status: 'live',
-  },
-  {
     id: 'work-shift',
     name: '收容作業',
-    group: 'G9',
-    status: 'live',
-  },
-  {
-    id: 'combat-page',
-    name: '戰鬥書頁',
     group: 'G9',
     status: 'live',
   },
@@ -2377,16 +2365,13 @@ export const TOOLS: readonly ToolEntry[] = [
   /* 第三次搜尋的一批（2026-12-24） */
   {
     id: 'gamebook',
-    name: '遊戲書製作',
+    name: '遊戲書與抉擇事件',
     group: 'G6',
     status: 'live',
-  },
-  {
-    id: 'any-dice',
-    name: '萬用擲骰',
-    group: 'G9',
-    status: 'live',
-    inspiration: github('bcdice/bcdice-js'),
+    parts: [
+      { id: 'gamebook', name: '遊戲書' },
+      { id: 'event-choice', name: '抉擇事件' },
+    ],
   },
   {
     id: 'pixel-planet',
@@ -2483,8 +2468,21 @@ export const TOOLS: readonly ToolEntry[] = [
   },
 ];
 
+/** 工具；給合併進去的部分（舊工具）的 id 時，傳回合併之後的工具 */
 export function getTool(id: string): ToolEntry | undefined {
-  return TOOLS.find((t) => t.id === id);
+  return TOOLS.find((t) => t.id === id) ?? TOOLS.find((t) => t.parts?.some((p) => p.id === id));
+}
+
+/** 記在瀏覽器裡的工具 id（釘選、最近用過）換成現在的：併進別的工具的換成那個工具，重複的只留第一個 */
+export const currentIds = (ids: readonly string[]): string[] => [
+  ...new Set(ids.map((id) => getTool(id)?.id ?? id)),
+];
+
+/** 併進別的工具、不再有自己的頁面的舊工具（舊網址要轉到 `into` 的那一個部分） */
+export function mergedParts(): { part: ToolPart; into: ToolEntry }[] {
+  return TOOLS.flatMap((into) =>
+    (into.parts ?? []).filter((p) => p.id !== into.id).map((part) => ({ part, into })),
+  );
 }
 
 export function toolsInGroup(group: GroupId): ToolEntry[] {
@@ -2511,4 +2509,11 @@ export function outputDir(tool: Pick<ToolEntry, 'id' | 'status'>): string {
  */
 export function hrefToTool(target: Pick<ToolEntry, 'id' | 'status'>): string {
   return `../../${outputDir(target)}/`;
+}
+
+/** 同 hrefToTool，用 id 找；合併進去的部分會直接打開那一個部分 */
+export function hrefToToolId(id: string): string {
+  const tool = getTool(id);
+  if (!tool) return '../../';
+  return `${hrefToTool(tool)}${tool.id === id ? '' : `#${id}`}`;
 }

@@ -72,7 +72,7 @@ async function open(page: Page) {
     };
   });
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: '立繪尺寸統一器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '立繪差分整理' })).toBeVisible();
   return errors;
 }
 
@@ -248,6 +248,8 @@ test('處理：進度、完成、處理後縮圖；改選項提示；移除、�
     file('C.png', await C()),
   ]);
   await expect(items(page)).toHaveCount(3);
+  /* 「我的圖」存好才出現，等它出來再記，不然會多記到載入時的文字 */
+  await expect(page.getByRole('button', { name: /^我的圖/ })).toBeVisible();
   /* 記錄狀態列出現過的文字 */
   await page.evaluate(() => {
     const seen: string[] = [];
