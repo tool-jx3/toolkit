@@ -118,6 +118,7 @@ export const S = {
     copy: (text: string) => `複製「${text}」`,
     lock: (text: string) => `鎖定「${text}」`,
     unlock: (text: string) => `取消鎖定「${text}」`,
+    sketch: (text: string) => `把「${text}」做成整個人`,
     exhausted: '不重複的名字不夠，這一批比要求的少。',
     /** 依人數的名單的涵義的出處（後面接語料的名稱與包） */
     meaningCredit: '涵義：',

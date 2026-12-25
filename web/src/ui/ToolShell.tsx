@@ -22,6 +22,7 @@ import { getTool, type Inspiration } from '@/registry';
 import { Dialog, DialogClose } from './Dialog';
 import { InspirationFooter } from './InspirationFooter';
 import { LoadFailureToast } from './LoadFailureToast';
+import { PartNav } from './PartNav';
 import { ToolPictureFonts } from './PictureFonts';
 import { SaveAlerts } from './SaveAlerts';
 import { ShortcutHelp } from './ShortcutHelp';
@@ -30,7 +31,7 @@ import { ToolHeader } from './ToolHeader';
 import { UiProvider } from './UiProvider';
 
 export interface ToolShellProps {
-  /** registry 裡的工具 id（決定標題、群組分頁、靈感來源） */
+  /** registry 裡的工具 id（決定標題、群組分頁、靈感來源）；合併的工具給部分的 id */
   toolId: string;
   /** 覆寫標題 */
   title?: string;
@@ -218,6 +219,9 @@ export function ToolShell({
   pictureFonts,
 }: ToolShellProps) {
   const tool = getTool(toolId);
+  const part = tool?.parts?.find((p) => p.id === toolId && p.id !== tool.id);
+  /* 同一頁可能留著兩個部分的畫面，id 不能重複 */
+  const previewId = part ? `tool-preview-${part.id}` : 'tool-preview';
   const widthState = useSettingsWidth(settingsResize);
   const asideRef = useRef<HTMLElement>(null);
   const name = title ?? tool?.name ?? toolId;
@@ -235,7 +239,8 @@ export function ToolShell({
     document.title = `${name}｜TRPG Toolkit`;
   }, [name]);
   useEffect(() => {
-    if (getTool(toolId)?.status === 'live') rememberTool(toolId);
+    const t = getTool(toolId);
+    if (t?.status === 'live') rememberTool(t.id);
   }, [toolId]);
 
   const all = useMemo<Shortcut[]>(
@@ -264,7 +269,7 @@ export function ToolShell({
       <div className="flex min-h-dvh flex-col bg-bg text-fg">
         {body === undefined ? (
           <a
-            href="#tool-preview"
+            href={`#${previewId}`}
             className="sr-only rounded-md bg-accent px-3 py-2 text-accent-contrast focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50"
           >
             跳到預覽
@@ -291,6 +296,7 @@ export function ToolShell({
               : undefined
           }
         />
+        <PartNav tool={tool} current={toolId} />
         <SaveAlerts toolId={toolId} />
         <LoadFailureToast toolId={toolId} />
         {body !== undefined ? (
@@ -329,7 +335,7 @@ export function ToolShell({
               <SettingsSplitter options={settingsResize} state={widthState} aside={asideRef} />
             ) : null}
             <section
-              id="tool-preview"
+              id={previewId}
               aria-label="預覽"
               tabIndex={-1}
               className={
@@ -345,7 +351,7 @@ export function ToolShell({
           </main>
         )}
         <InspirationFooter
-          inspiration={inspiration === undefined ? tool?.inspiration : inspiration}
+          inspiration={inspiration === undefined ? (part ?? tool)?.inspiration : inspiration}
         />
       </div>
       {all.length ? (

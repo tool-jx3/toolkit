@@ -1,9 +1,9 @@
 /** 骰子機率：算式、精確的分布、CoC 7 版的成功率 */
 import { describe, expect, it } from 'vitest';
 import { levelOdds, successOdds } from '@/core/coc';
-import { opposed } from '@/tools/dice-odds/coc';
-import { EXAMPLES } from '@/tools/dice-odds/model';
-import { atLeast, atMost, parseOdds, percent, stats } from '@/tools/dice-odds/odds';
+import { opposed } from '@/tools/coc-dice/dice-odds/coc';
+import { EXAMPLES } from '@/tools/coc-dice/dice-odds/model';
+import { atLeast, atMost, parseOdds, percent, stats } from '@/tools/coc-dice/dice-odds/odds';
 
 const total = (t: string) => [...parseOdds(t).values()].reduce((a, b) => a + b, 0);
 

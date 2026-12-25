@@ -28,7 +28,7 @@ async function open(page: Page) {
     route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: 'CoC 擲骰工具' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '擲骰與機率' })).toBeVisible();
   return errors;
 }
 

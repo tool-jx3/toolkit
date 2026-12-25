@@ -12,6 +12,7 @@ export const S = {
   process: '處理',
   downloadAll: '全部下載',
   clear: '清除',
+  toNaming: '接著命名與打包',
 
   sectionProcess: '處理選項',
   trim: '去除透明留白',
@@ -55,6 +56,7 @@ export const S = {
     '把同一個角色的差分（PNG 或 WebP）拖進來，或按「選擇圖片」；可以分幾次加入。',
     '確認處理選項（通常兩個都開著），按「處理」。',
     '縮圖會換成處理後的樣子，確認後按「全部下載」，一張一張存檔。',
+    '想取好表情名稱、打包成 ZIP 的話，按「接著命名與打包」，圖會一起過去。',
     '在 CCFOLIA 把差分換成下載的圖片。',
   ],
   usageNotesTitle: '注意事項',

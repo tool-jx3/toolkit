@@ -21,7 +21,7 @@ async function open(page: Page) {
     route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: 'NPC 名字產生器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'NPC 名字與速寫' })).toBeVisible();
   await expect(cards(page)).toHaveCount(10);
   return errors;
 }

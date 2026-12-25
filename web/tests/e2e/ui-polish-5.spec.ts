@@ -9,6 +9,7 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { encodePng } from '../../src/core/encode/png';
 import { getTool, outputDir } from '../../src/registry';
+import { toolUrl } from './docToolHelpers';
 
 const url = (id: string) => `/${outputDir(getTool(id) ?? { id, status: 'next' })}/`;
 
@@ -80,7 +81,7 @@ async function open(page: Page, id: string, query = '') {
       r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
     );
   }
-  await page.goto(url(id) + query);
+  await page.goto(getTool(id) ? toolUrl(id).replace(/(?=#|$)/, query) : url(id) + query);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   return errors;
 }

@@ -35,7 +35,7 @@ async function open(page: Page, { clear = true } = {}) {
     await page.evaluate(() => localStorage.clear());
     await page.reload();
   }
-  await expect(page.getByRole('heading', { level: 1, name: '場景轉換素材產生器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '場景轉換素材' })).toBeVisible();
   await page.waitForFunction(
     () => !!(window as unknown as { __sceneTransition?: unknown }).__sceneTransition,
   );

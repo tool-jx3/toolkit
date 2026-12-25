@@ -1,5 +1,5 @@
 /**
- * 距離量尺產生器（建置產物 tools/range-ruler/）的端對端測試：
+ * 距離量尺產生器（建置產物 tools/grid-maker/#range-ruler）的端對端測試：
  * - 開頁沒有錯誤；頁尾只放靈感來源；方格的預設、尺寸、檔名、配色；
  * - 範圍、算法、大小、配色（重建各距離的顏色）、各距離的顏色、不透明度、文字、描邊；
  * - 點格子開編輯面板：文字、顏色、大小、還原這一格、清除全部自訂、自訂格數；方向鍵與 Esc；
@@ -10,11 +10,11 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import type { PixelBuffer } from '../../src/core/image';
-import { getTool, outputDir } from '../../src/registry';
-import type { Settings } from '../../src/tools/range-ruler/settings';
+import type { Settings } from '../../src/tools/grid-maker/range-ruler/settings';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
+import { toolUrl } from './docToolHelpers';
 
-const URL = `/${outputDir(getTool('range-ruler') ?? { id: 'range-ruler', status: 'next' })}/`;
+const URL = toolUrl('range-ruler');
 
 async function open(page: Page) {
   const errors: string[] = [];
@@ -26,7 +26,7 @@ async function open(page: Page) {
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: '距離量尺產生器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '格線、量尺與範圍' })).toBeVisible();
   return errors;
 }
 

@@ -108,7 +108,7 @@ test.describe('1280 寬', () => {
   test('開頁：沒有錯誤、頁尾只有靈感來源、開頁的 NPC 與輸出', async ({ page }) => {
     const errors = await open(page);
     await expect(page.locator('footer')).toHaveText('靈感來源：ihoukentiku/ihoukentiku.github.io');
-    await expect(page.getByRole('link', { name: 'CoC 擲骰工具' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '擲骰與機率' })).toBeVisible();
     await expect(listItems(page)).toHaveCount(1);
     await expect(listItems(page).first()).toContainText('7 版');
     await expect(listItems(page).first()).toContainText('新 NPC');

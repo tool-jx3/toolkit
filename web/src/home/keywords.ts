@@ -21,7 +21,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'glyph-maker':
     '外星文 異世界文字 精靈文 符文 自創文字 造字 字母 語言 盧恩 魔女文字 魔法少女小圓 魔女之夜',
 
-  'apng-wipe': '淡入 淡出 擦除 黑幕 過場 fade 換場',
   'bg-motion': '背景動畫 動圖 搖晃 晃動 震動 天氣 下雨 下雪 起霧 幻燈片',
   'char-cutin': 'cut in cut-in 登場 必殺技 出場 角色切入 vs 對決 閃電 雷 撕紙',
   'verdict-cutin':
@@ -32,24 +31,23 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '規則書 職業 流派 種族 技能表 技能 特技 自創職業 房規 擴充 同人誌 排版 手冊 圖鑑 印刷 出血 pdf ネクロニカ ポジション クラス スキル ルールブック サプリ class sourcebook homebrew rulebook',
   'motion-layers':
     '動態圖形 motion graphics 圖層 時間軸 時間表 關鍵影格 keyframe after effects ae lottie 動畫 標題 片頭 字卡 變形 morph 描線 流光 玻璃 液態 極光 霓虹 大成功 警告 倒數 雷達 魔法陣 apng gif webp 透明',
-  'scene-transition': '轉場 過場 換場 淡入 淡出 fade transition 過渡',
+  'scene-transition':
+    '場景轉換素材產生器 輕量轉場 APNG 產生器 轉場 過場 換場 淡入 淡出 fade transition 過渡 擦除 黑幕',
   'screenshot-fx': '螢光筆 重點 圈起來 放大鏡 馬賽克 塗黑 標註 劃線 截圖',
 
   'anime-rig': 'live2d vtuber 皮套 會動的立繪 眨眼 嘴型 骨架',
   'bg-remover': '去背 摳圖 退地 移除背景 透明背景 去除背景 remove background',
   'illust-touchup':
     '修圖 調色 調整 補正 亮度 對比 飽和度 清晰 銳利 柔光 濾鏡 lightroom 消除 去除 擦掉 橡皮擦 魔法橡皮擦 魔術橡皮擦 補圖 修補 去浮水印 去文字 inpaint lama 多餘的手指 ai繪圖 簽名 署名 浮水印 批次 資料夾 調整屋 補正 消しゴム サイン',
-  'ccfolia-cropper': '大頭貼 頭像 裁圖 裁切 剪裁 證件照 頭部 胸像 棋子圖',
   'color-palette': '色票 配色 代表色 調色盤 髮色 瞳色 取色 色卡',
   'emotion-maker': '表情差分 顏藝 emoji 臉 貼圖 q版 情緒',
   'height-board': '身高差 身高表 比身高 身高圖 角色比例',
   'icon-maker': '大頭貼 頭貼 頭像 個人圖示 avatar icon ho牌',
   'line-boil': '手繪動畫 抖動 逐格 線條動畫 手抖 wiggle',
   'paper-mini': '紙模型 紙娃娃 立牌 列印 桌上棋子 棋子 miniature 迷你模型 站立',
-  'portrait-size': '立繪大小 對齊 縮放 補邊 透明邊 裁邊 統一尺寸 棋子大小',
+  'portrait-size':
+    '立繪尺寸統一器 立繪裁切器 角色差分管理器 立繪大小 對齊 縮放 補邊 透明邊 裁邊 統一尺寸 棋子大小 大頭貼 頭像 裁圖 裁切 剪裁 證件照 頭部 胸像 棋子圖 差分 表情差分 改檔名 重新命名 批次改名 打包 排序 裁成一樣大 同位置 crop',
   'token-maker': 'token 頭像 大頭貼 圓形頭像 圓框 怪物 棋子 標記 foundry roll20',
-  'variant-manager':
-    '差分 表情差分 改檔名 重新命名 批次改名 打包 排序 裁切 裁成一樣大 對齊 同位置 crop',
 
   'chat-window': '聊天框 聊天室 直播 css 對話紀錄 聊天欄',
   'message-box': '對話框 直播 css 台詞 字幕框 訊息視窗',
@@ -69,7 +67,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'retro-sign': '霓虹燈 看板 店招 路牌 廣告 招牌 昭和 neon 復古 喫茶店 空心字',
   'room-layout': '排版 盤面 房間配置 介面設計 背景 前景 版型',
   'room-zip': '開房間 盤面 素材包 匯入房間 場景 房間備份',
-  'scenario-cards': '線索卡 情報卡 筆記 ho 秘匿 地點 整理 資訊',
   'scenario-text': '台本 描述文 旁白 朗讀 台詞 劇情文字 シナリオテキスト',
   'table-buttons': '隨機表 骰表 抽選 抽籤 亂數表 按鈕 d100',
 
@@ -98,7 +95,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   lockpick: '撬鎖 開鎖 盜賊 解鎖 小遊戲 密室 鎖頭',
   'lock-maker': '保險箱 密碼 鎖頭 密室 逃脫 解鎖 解謎 上鎖',
   'logic-grid': '邏輯 推理 兇手 不在場證明 愛因斯坦 解謎 誰是',
-  'overlay-cipher': '投影片 透明片 重疊 視覺密碼 解謎 密室',
   'phone-puzzle': '撥號 打電話 語音信箱 電話號碼 按鍵 解謎 密室',
   'pipe-puzzle': '水管 接水管 機關 密室 解謎 管道',
   'puzzle-sheet': '找字 迷宮 數獨 數織 單字搜尋 解謎 密室 謎題 nonogram',
@@ -161,13 +157,13 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
 
   '5e-calc': 'dnd d&d 龍與地下城 遭遇 怪物 cr xp 經驗值 dm',
   'coc-chase': '克蘇魯 追車 逃跑 追逐戰 逃脫 kp 追趕',
-  'coc-dice': '克蘇魯 骰子 擲骰 d100 技能檢定 丟骰 傷害 骰',
+  'coc-dice':
+    'CoC 擲骰工具 萬用擲骰 骰子機率 克蘇魯 骰子 擲骰 d100 技能檢定 丟骰 傷害 骰 骰娘 bcdice ダイス ダイスボット coc dx3 雙重十字 忍神 シノビガミ インセイン sw2.5 劍世界 emoklore 指令 判定 成功率 機率 表格 隨機表 dice roller roll 주사위 期望值 統計 優勢 平均',
   'coc-npc': '克蘇魯 神話生物 怪物 敵人 數值 kp 角色卡',
   'roll20-import':
     '克蘇魯 roll 20 角色卡 人物卡 npc 批次 整批 試算表 excel google 試算表 匯入 json mod api 指令碼 chatsetattr token 跑團平台',
   'coc-sheet': '克蘇魯 人物卡 角色卡 創角 車卡 pc 調查員 探索者',
   'combat-tracker': '先攻表 行動順序 回合 血量 怪物 initiative 戰鬥輪',
-  'dice-odds': '擲骰 期望值 成功率 骰子 統計 機率 優勢 平均',
   'explore-turns': '地城 地下城 火把 遭遇表 osr 時間 隨機遭遇 回合',
   'fantasy-gen': 'dnd d&d 寶藏 任務 委託 陷阱 地名 魔法物品 隨機表 靈感',
   'floria-veins': '翠緑のフローリア floria 魔法 同人 trpg 盤面 線圖',
@@ -175,9 +171,10 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'house-rules': '克蘇魯 房規 村規 自訂規則 規則表 大成功 大失敗 kp',
   'log-stats': '擲骰統計 骰運 手氣 大成功 大失敗 聊天紀錄 log 次數 運氣',
   'mystery-cast': '劇本殺 選角 分角 分配角色 配對 謀殺 志願序',
-  'npc-names': '取名 人名 姓名 名字 姓氏 日本人名 中文名 隨機名字 命名',
+  'npc-names':
+    'NPC 名字產生器 速寫 取名 人名 姓名 名字 姓氏 日本人名 中文名 隨機名字 命名 路人 角色產生 隨機 npc 村民 店員 臨時角色 人設 性格',
   'scenario-desk':
-    '劇本 編輯器 主持 GM KP 送出 台詞 描寫 朗讀 discord webhook 流程圖 分頁 word pdf 匯入 cuedit',
+    '劇本主持台 劇本資訊卡片產生器 劇本 編輯器 主持 GM KP 送出 台詞 描寫 朗讀 discord webhook 流程圖 分頁 word pdf 匯入 cuedit 線索卡 情報卡 筆記 ho 秘匿 地點 整理 資訊',
   'book-shelf': '書櫃 書架 藏書 規則書 買過 重複 ISBN 條碼 缺集 待購 願望清單 借書 書單 圖書館',
   'party-bag': '物品 行李 裝備 金錢 戰利品 負重 庫存 分錢 道具欄',
   'phase-timer': '倒數 計時 時間 碼表 討論時間 劇本殺 timer 鬧鐘',
@@ -191,12 +188,12 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   constellation: '星座 星星 星圖 夜空 占星 神話 天文',
   'cross-section': '剖面圖 大樓 列車 電車 建築 樓層 側面 房屋',
   'floor-plan': '格局圖 房間 房屋 樓層 公寓 洋館 家具 室內 地圖 平面',
-  'grid-maker': '方格 六角格 格線 棋盤 座標 hex 格子 網格',
+  'grid-maker':
+    '網格產生器 距離量尺產生器 範圍與狀態標記 方格 六角格 格線 棋盤 座標 hex 格子 網格 射程 移動力 範圍 測距 距離 格數 法術範圍 aoe 火球 半徑 扇形 狀態 中毒 倒地 buff token 圓圈 模板',
   'map-editor': '畫地圖 戰鬥地圖 平面圖 城鎮 dungeondraft 城市 村莊 地城 編輯',
   'map-fx': '地圖動畫 迷霧 移動路線 探索 開場 演出 路線動畫',
   'metro-map': '捷運 地鐵 鐵路 車站 交通圖 電車 路網',
   'point-map': '地點 節點圖 pointcrawl 城市 探索 流程圖 地城 關係',
-  'range-ruler': '射程 移動力 範圍 測距 距離 格數 法術範圍',
   'reveal-map': '戰爭迷霧 迷霧 fog of war 投影 遮罩 探索 揭開',
   'star-map': '宇宙 太空 科幻 行星 星系 銀河 traveller 航線',
   'terrain-block':
@@ -231,12 +228,11 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '下雨 下雪 櫻花 花瓣 落葉 起霧 螢火蟲 特效 粒子 前景 particle obs 流星 稜鏡 彩虹 色散 玻璃碎片 碎玻璃 金粉 鑽石塵 光斑 散景 bokeh 星芒 閃光 prism glitter パーティクル プリズム 素材 濾色 screen webm mp4 mv 剪片',
   'stain-maker': '血跡 血 血手印 彈孔 裂痕 咖啡 墨水 髒 素材 抓痕 燒焦 指紋',
   'sky-almanac': '月相 滿月 新月 日出 日落 月亮 太陽 星象 天文 農曆 幾點天黑 moon',
-  'npc-sketch': '路人 角色產生 隨機 npc 村民 店員 臨時角色 人設 名字 性格',
-  'area-marker': '法術範圍 aoe 火球 半徑 扇形 狀態 中毒 倒地 buff token 圓圈 模板 格子',
 
   /* 第十二～十四批（2026-12-23） */
   'truth-puzzle': '真話 謊話 騎士 無賴 說謊者 邏輯 推理 犯人 證詞 兇手 解謎 knights knaves',
-  'hole-letter': '格柵密碼 卡爾達諾 cardan grille 藏頭 密碼 暗號 信件 挖孔 遮罩 解謎',
+  'hole-letter':
+    '挖洞密信 疊圖密碼 格柵密碼 卡爾達諾 cardan grille 藏頭 密碼 暗號 信件 挖孔 遮罩 解謎 投影片 透明片 重疊 視覺密碼 密室',
   'potion-puzzle': '煉金術 藥水 魔藥 鍊金 混合 顏色 配方 推理 解謎 女巫 alchemy potion',
   'elevator-panel': '電梯 樓層 按鈕 異世界 都市傳說 怪談 醫院 大樓 密室 機關 4樓',
   'maze-walk': '迷宮 3d 地下城 走迷宮 dungeon maze 探索 逃脫 密室 小地圖 fps',
@@ -261,7 +257,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '捏臉 大頭貼 頭貼 圓形頭像 q版 avatar maker picrew 星引擎 貼紙 棋子 立繪 角色產生 翅膀 獸耳 面具 耳環',
 
   /* 魔法少女題材（2026-12-23） */
-  henshin: '魔法少女 變身橋段 transformation 光之美少女 美少女戰士 緞帶 剪影 切入 cutin',
+  henshin:
+    '變身演出 必殺技演出 魔法少女 變身橋段 transformation 光之美少女 美少女戰士 緞帶 剪影 切入 cutin 大招 奧義 特效 光束砲 魔法陣 招式 演出 攻擊 finisher special move',
   'magic-gem': '魔法少女 靈魂寶石 胸針 變身器 污濁 理智 san 差分 gem 小圓 契約 頭像 icon 抽',
   'magical-girl':
     '角色產生 隨機 人設 契約 必殺技 隊伍 光之美少女 小圓 magical girl generator 吉祥物',
@@ -270,6 +267,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'witch-file': '魔法少女 小圓 怪物 圖鑑 怪異 使魔 敵人 情報 bestiary boss',
   'x-banner':
     'twitter 推特 橫幅 封面 首圖 header banner ヘッダー ヘッダー画像 個人頁面 尺寸 5:2 3:1 1500 500 3000 1200 裁切 安全範圍 參考線 頭像 vtuber プロフィール',
+  'block-title':
+    'minecraft 麥塊 麦块 當個創世神 我的世界 方塊 像素 立體字 3d 字 3d title logo 標題 片名 體素 voxel mctitle mc 材質 石頭字 金屬字 透明 svg glb gif 去背',
   'slash-logo':
     'logo 標題 片名 標誌 標準字 劇本標題 團名 斜體 斜切 漸層 切字 svg 向量 透明 タイトルロゴ ロゴメーカー ロゴ title logo maker 登場動畫 去背',
   'anime-title': '魔法少女 logo 片頭 eyecatch 次回預告 第一話 anime title 片尾 集數',
@@ -281,16 +280,16 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '特效 爆炸 火焰 火柱 水花 閃電 落雷 閃光 斬擊 刀光 煙 集氣 光束 龍捲風 地裂 煙火 結冰 帶電 血 飛濺 奔跑 煙塵 集中線 閃亮 魔法陣 轉場 場面轉換 火焰轉場 火焰漩渦 餘燼 手繪 作画 sakuga fx effect エフェクト 連番 png 精靈圖 sprite sheet 綠幕 漫畫',
   'skill-fx':
     '技能 特效 招式 魔法 立體 3D 粒子 魔法陣 傳送門 火球 閃電 雷 冰 光束 雷射 斬擊 刀光 爆炸 衝擊波 煙霧 火焰 漩渦 黑洞 岩石 護盾 蓄力 發射 命中 音效 配音 遊戲 精靈圖 sprite sheet vfx effect particle spell magic skill エフェクト 技 必殺技 スキル 魔法陣 tsubunova シェーダー shader glsl',
-  finisher: '魔法少女 大招 奧義 特效 光束砲 魔法陣 招式 演出 切入 cutin 攻擊 finisher special move',
   'mascot-maker': '魔法少女 使魔 丘比 妖精 寵物 動物 角色產生 差分 表情 捏臉 mascot familiar 契約',
-  'magic-wand': '魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact',
+  'magic-wand':
+    '魔杖與變身道具 變身玩具包裝 魔法少女 權杖 法杖 粉餅盒 胸針 手鏡 懷錶 變身器 道具 武器 wand compact 玩具 盒子 包裝 吊卡 周邊 商品 食玩 toy package 廣告 線索',
   'magic-outfit':
     '魔法少女 衣服 服裝 設定圖 三視圖 制服 裙子 配色 色票 costume outfit 換裝 委託 繪師',
   'loop-timeline': '輪迴 迴圈 時間迴圈 時間循環 重來 loop 穿越 分歧 時間軸 平行世界 懷錶 魔法少女',
-  'toy-box': '魔法少女 玩具 盒子 包裝 吊卡 周邊 商品 食玩 變身器 toy package 廣告 線索',
   'prescript-pager':
     '邊獄巴士 limbus 食指 指令 呼叫器 bb call 傳呼機 亂碼 解碼 命令 pager prescript',
-  'coin-clash': '邊獄巴士 limbus 拼點 clash 勝率 計算 硬幣 威力 理智 對決 戰鬥 san',
+  'coin-clash':
+    '硬幣拼點 戰鬥書頁 邊獄巴士 limbus 拼點 clash 勝率 計算 硬幣 威力 理智 對決 戰鬥 san 廢墟圖書館 library of ruina 骰子 卡片 斬擊 突刺 打擊 防禦 迴避 混亂',
   'anomaly-file':
     '異想體 幻想體 邊獄巴士 limbus 腦葉公司 lobotomy scp 怪物 收容 機密 塗黑 解鎖 觀察紀錄',
   'branch-map':
@@ -298,12 +297,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'limbus-sheet': '邊獄巴士 limbus trpg 人格 ego 角色卡 角色紙 戰術 罪人 ココフォリア 棋子',
   'gacha-pull':
     '抽卡 轉蛋 扭蛋 gacha 十連 單抽 保底 機率 卡池 邊獄巴士 limbus 提取 ガチャ 福袋 抽獎',
-  'event-choice':
-    '選項 分支 事件 選擇 檢定 文字冒險 遊戲書 互動小說 cyoa 邊獄巴士 limbus 異想體 遭遇 選択肢 イベント',
   'work-shift':
     '腦葉公司 lobotomy 異想體 幻想體 邊獄巴士 limbus scp 收容 工作 暴走 熔毀 能源 管理 怪物 計數器',
-  'combat-page':
-    '廢墟圖書館 library of ruina 邊獄巴士 limbus 骰子 拼點 clash 卡片 戰鬥書頁 斬擊 突刺 打擊 防禦 迴避 混亂 勝率',
   'status-stacks':
     '燒傷 流血 破裂 沉淪 震顫 呼吸法 充能 中毒 dot buff debuff 層數 疊層 異常狀態 邊獄巴士 limbus 圖示 狀態異常 バフ デバフ',
   'skill-chain':
@@ -372,6 +367,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '桌布 壁紙 手機桌布 鎖定畫面 花紋 印花布 布料 復古 古典 田園 朱伊 toile de jouy 大馬士革 damask 銅版畫 版畫 木刻 龍 獨角獸 星星 金色 無縫 底紋 紋理 卡背 背景 wallpaper pattern seamless vintage engraving 壁紙 ヴィンテージ トワルドジュイ',
   'bgm-maker':
     'bgm 音樂 作曲 背景音樂 配樂 短曲 音效 jingle 循環 免費音樂 戰鬥曲 恐怖 酒館 mp3 wav midi ジングル 作曲 音楽',
+  'music-box':
+    '八音盒 音樂盒 音樂 作曲 旋律 紙帶 打洞 發條 手搖 音梳 搖籃曲 安眠曲 平安夜 給愛麗絲 芭蕾 珠寶盒 遺物 詭異 恐怖 bgm 配樂 簡譜 midi 鍵盤 錄音 mp3 影片 3d 立體 道具 謎題 玩家 網頁 禮物 告白 オルゴール 手回し オルゴールカード 譜面 speldosa wintergatan music box musicbox punch strip crank lullaby 오르골',
   'hand-writing':
     '手寫 寫字 筆順 書法 筆跡 簽名 血字 黑板 粉筆 遺書 信 動畫 handwriting stroke 手書き 書き順 霓虹 咒語',
   'stained-glass':
@@ -402,16 +399,22 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '捏人 捏他 捏角色 紙娃娃 換裝 全身 立繪 半身 角色產生 角色產生器 oc 原創角色 npc 人物 衣服 服裝 制服 和服 鎧甲 武器 體型 姿勢 差分 表情 棋子 token 分層 psd 扁平風 avatar maker character creator dress up charat picrew 立ち絵 キャラメーカー 스탠딩',
   'hero-mini':
     '3D 立體 棋子 公仔 模型 迷你 miniature mini token 列印 3D列印 stl glb 光固化 樹脂 切片 底座 磁鐵 戰棋 dnd 5e 冒險者 角色產生 角色產生器 捏人 捏角色 種族 精靈 矮人 獸人 盔甲 武器 heroforge hero forge eldritch foundry figure フィギュア ミニチュア 3Dプリント 駒 피규어 미니어처',
+  'sewing-pattern':
+    '紙型 紙樣 版型 打版 製版 型紙 裁縫 縫紉 縫製 做衣服 手作 手工 布料 服裝 衣服 襯衫 洋裝 裙子 百褶裙 圓裙 蛋糕裙 褲子 披風 斗篷 長袍 水手服 女僕 領子 袖子 泡泡袖 抽皺 縫份 尺寸 量身 胸圍 cosplay cos服 角色扮演 娃衣 娃娃 娃娃衣服 bjd 棉花娃娃 布偶 玩偶 絨毛 實際大小 列印 A4 PDF svg sewing pattern dressmaking costume doll plush cloak 型紙 洋裁 コスプレ ドール服 ぬい服 패턴 옷본 재봉 코스프레',
   'slime-squish':
     '史萊姆 史莱姆 凝膠 果凍 布丁 麻糬 軟糖 軟體 軟泥怪 黏液 怪物 怪獸 魔物 寶箱 眼球 幽靈 捏捏 捏捏樂 戳 戳戳 拉扯 彈跳 解壓 紓壓 療癒 Q彈 物理 模擬 3D 立體 棋子 token 待機 動圖 透明 gif webp apng obs 直播 互動 スライム ぷにぷに ゼリー プリン もち つつく モンスター 슬라임 젤리 말랑 slime jelly pudding mochi squish squishy squeeze poke soft body softbody physics toy stress relief ooze gelatinous cube blob monster',
   'hand-motion':
     '手 手部 手勢 手指 手掌 手背 手腕 手形 手姿 畫手 動作 參考 資料 作畫資料 練習 握劍 持劍 握刀 持槍 手槍 拿法 施法 結印 忍術 手印 擲骰 骰子 比讚 剪刀石頭布 數字 比心 指 握拳 牽手 握手 機械手 義肢 3D 立體 模型 線稿 lineart 深度圖 depth 骨架 openpose controlnet AI 崩手 手指數量 參考圖 glb hand hands gesture finger fingers grip fist pointing mudra robot reference drawing handcraft 手の資料 ハンドサイン 手 指 印 持ち方 손 손가락 제스처 자료',
   'gym-motion':
     '健身 運動 動作 健身房 重訓 重量訓練 訓練 深蹲 硬舉 臥推 肩推 划船 引體向上 伏地挺身 仰臥起坐 棒式 弓箭步 啞鈴 槓鈴 壺鈴 滑輪 機器 彈力帶 TRX 懸吊 有氧 跑步 腳踏車 游泳 跳繩 伸展 拉筋 瑜伽 肌肉 肌群 解剖 胸肌 背肌 腹肌 二頭肌 三頭肌 臀 腿 姿勢 錯誤 正確 參考 作畫資料 練習 3D 立體 線稿 lineart 深度圖 depth 骨架 openpose controlnet AI 參考圖 動圖 glb bvh gym fitness exercise workout squat deadlift bench press pull up push up lunge plank stretch cardio muscle muscles anatomy form mistake dumbbell barbell kettlebell talktofit pose reference 筋トレ 運動 筋肉 トレーニング フォーム ポーズ 資料 스쿼트 운동 헬스 근육 자세 자료',
+  'hair-strands':
+    '頭髮 髮絲 髮型 毛髮 毛 鬍子 鬍鬚 髮片 髮束 引導線 長髮 馬尾 捲髮 波浪 雙馬尾 飄 飄動 風吹 甩頭 寫實 渲染 光澤 染髮 髮色 3D 立體 模型 轉換 曲線 網格 雕刻 glb vrm fbx obj alembic abc blender unreal ue5 metahuman maya xgen groom grooming strand strands hair cards card fur beard curves mesh to hair any-hair anyhair 髪 髪の毛 ヘア ヘアカード 毛束 グルーミング ひげ 머리카락 헤어 가닥 수염',
   'cloth-folds':
     '布料 布 皺褶 褶子 皺摺 摺痕 衣褶 衣服 衣紋 衣摺 裙子 百褶裙 和服 披風 斗篷 洋裝 窗簾 旗子 模擬 物理 素描 繪畫 參考 資料 作畫資料 練習 姿勢 人偶 3D 立體 線稿 lineart 法線圖 normal map 深度圖 depth controlnet AI 參考圖 cloth fabric fold folds wrinkle wrinkles drapery drape simulation reference marvelous designer threadfit 布 しわ シワ 皺 ひだ 服のシワ 資料 옷주름 주름 천',
   'modeling-terms':
     '3D 建模 模型 造型 用語 術語 名詞 詞彙 字典 辭典 圖解 教學 學習 入門 測驗 練習 指令 提示詞 prompt AI claude chatgpt gemini blender maya three.js threejs mcp 倒角 bevel 擠出 extrude 布林 boolean 拓撲 topology 細分 uv 法線 normal 骨架 rig 權重 著色器 shader 材質 貼圖 低面數 low poly 雕刻 sculpt lod 3D列印 モデリング 用語 用語集 コトカタ 言葉 3D用語 모델링 용어 glossary modeling modelling vocabulary',
+  'figure-viewer':
+    '3D 角色 模型 檢視 檢視器 看模型 打開 daz daz3d daz studio duf dsf genesis victoria michael vrm vroid glb gltf fbx mixamo bvh 換裝 換衣服 髮型 姿勢 動作 走路 跳舞 物理 重力 布娃娃 ragdoll 肌力 頭髮 裙子 搖晃 立繪 去背 動圖 光影 viewer model poser ビューア モデルビューア ダズ 3Dモデル 着せ替え 揺れもの ラグドール 뷰어 3D 모델',
   'avatar-studio':
     '捏角色 捏臉 捏人 換裝 角色製作 角色建立 立體 3D 模型 虛擬人偶 紙娃娃 立繪 差分 表情差分 VRM VRoid VTuber 皮套 vroid studio 髮型 剪頭髮 染髮 梳頭髮 鬍子 山羊鬍 衣服 服裝 制服 女僕 獸耳 翅膀 異色瞳 姿勢 GLB blender 動漫 二次元 character creator avatar maker humanoit anime 3d キャラクリ キャラメイク アバター 着せ替え 立ち絵 表情差分 髪型 캐릭터 커스터마이징 아바타',
   'sheet-model':
@@ -427,9 +430,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'planet-system':
     '恆星系 星系 太陽系 行星 星球 衛星 月亮 月相 太陽 恆星 黑洞 彗星 小行星 星環 軌道 宇宙 太空 天文 天空 星空 世界觀 設定 架空世界 異世界 科幻 行星儀 模擬 3D 立體 惑星 恒星系 天体 宇宙探索 太陽系シミュレーター worldbuilding planet solar system orrery space sci-fi universe sandbox',
   gamebook:
-    '選擇 分支 冒險 互動小說 互動故事 結局 多重結局 單人 solo 自己玩 選項 AVG CYOA choose your own adventure gamebook ゲームブック twine ink 문자 게임북 死路 流程圖 段落',
-  'any-dice':
-    '骰子 擲骰 丟骰 骰娘 bcdice ダイス ダイスボット coc 克蘇魯 dx3 雙重十字 忍神 シノビガミ インセイン sw2.5 劍世界 emoklore 指令 判定 成功率 機率 表格 隨機表 dice roller roll 주사위',
+    '遊戲書製作 抉擇事件 選擇 分支 冒險 互動小說 互動故事 結局 多重結局 單人 solo 自己玩 選項 AVG CYOA choose your own adventure gamebook ゲームブック twine ink 문자 게임북 死路 流程圖 段落 事件 檢定 文字冒險 遊戲書 cyoa 邊獄巴士 limbus 異想體 遭遇 選択肢 イベント',
   'pixel-planet':
     '行星 星球 恆星 太陽 月球 黑洞 星系 銀河 小行星 氣態巨行星 熔岩 宇宙 太空 科幻 像素 點陣 自轉 動圖 sprite ドット絵 惑星 planet star galaxy black hole asteroid 스프라이트 행성',
   'vocal-harmony': '和聲 合音 合唱 ハモリ 唱歌 翻唱 歌聲 混音 伴奏 音樂 影片 harmony 人聲',
@@ -453,4 +454,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '時代考證 年代 歷史 穿幫 時代錯誤 考據 考証 時代考証 那個時代有沒有 發明 什麼時候 大正 昭和 明治 民國 日治 清朝 維多利亞 1920 1890 coc 克蘇魯 劇本檢查 電話 手槍 指紋 台灣 日本 美國 英國 anachronism period accuracy それもうあった 고증 시대',
   'lore-wiki':
     '維基 wiki 百科 設定集 設定書 世界觀 角色 人設 oc 創作 原創 角色設定 資料庫 名鑑 圖鑑 年表 關係圖 種族 組織 國家 連結 筆記 fandom worldbuilding lore world anvil obsidian 創作キャラウィキ キャラ設定 世界観 위키 세계관 설정집',
+  'animal-booth':
+    '拍貼 大頭貼 四格 人生四格 拍貼機 玩偶 娃娃 布偶 絨毛 動物 換裝 捏娃 可愛 貓 狗 兔子 熊 照相館 塗鴉 貼紙 相框 紀念照 手機桌布 plush photo booth 인생네컷 네컷사진 プリクラ ぬいぐるみ 着せ替え',
 };

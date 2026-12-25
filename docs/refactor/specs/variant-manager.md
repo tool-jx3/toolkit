@@ -1,5 +1,7 @@
 # 角色差分管理器（variant-manager）行為規格
 
+> 2026-12-25 起是「立繪差分整理」（`portrait-size`）裡的「命名與打包」；功能照舊，程式在 `web/src/tools/portrait-size/variant-manager/`。圖怎麼在部分之間傳見 `portrait-size.md` F25。
+
 ## 0. 概要
 
 整理同一角色的多張差分圖。一次載入多張圖片，替每張填上差分名（可以點建議的名稱），工具依「主名稱＋（編號）＋差分名」

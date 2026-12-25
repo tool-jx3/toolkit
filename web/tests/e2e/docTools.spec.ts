@@ -140,6 +140,7 @@ const CASES: Case[] = [
     noSvg: true,
   },
   { id: 'x-banner', tab: '預覽', label: '名字' },
+  { id: 'block-title', tab: '匯出', label: '檔名' },
   { id: 'slash-logo', label: '標題', canvas: 'slash-canvas' },
   { id: 'anime-title', tab: '文字', label: '作品名', canvas: 'anime-canvas' },
   { id: 'finisher', tab: '招式', label: '招式名' },
@@ -210,6 +211,7 @@ const CASES: Case[] = [
   { id: 'toile-maker', tab: '星星與文字', label: '寫什麼', canvas: 'toile-canvas', noSvg: true },
   /* 第二次搜尋找到的一批 */
   { id: 'bgm-maker', tab: '匯出', label: '檔名' },
+  { id: 'music-box', tab: '曲子', label: '曲名' },
   { id: 'hand-writing', tab: '寫字', label: '要寫的字' },
   {
     id: 'stained-glass',
@@ -231,7 +233,9 @@ const CASES: Case[] = [
   { id: 'hero-mini', label: '名字' },
   { id: 'hand-motion', tab: '匯出', label: '檔名' },
   { id: 'gym-motion', tab: '匯出', label: '檔名' },
+  { id: 'hair-strands', tab: '匯出', label: '檔名' },
   { id: 'cloth-folds', tab: '匯出', label: '檔名' },
+  { id: 'sewing-pattern', label: '名字' },
   { id: 'modeling-terms', tab: '步驟', label: '要做什麼' },
   { id: 'skill-fx', tab: '匯出', label: '檔名用的標題' },
   /* 影片動作捕捉（抓動作、匯出在 motion-capture.spec.ts） */
@@ -239,6 +243,7 @@ const CASES: Case[] = [
   { id: 'avatar-studio', label: '名字' },
   /* 圖片匯出在 sheet-model.spec.ts */
   { id: 'sheet-model', tab: '動畫', label: '角色的名字' },
+  { id: 'animal-booth', label: '名字' },
   { id: 'glass-light', tab: '匯出', label: '檔名' },
   { id: 'birthstone-roll', tab: '匯出', label: '檔名' },
   {

@@ -8,7 +8,7 @@ import {
   planeOf,
   resized,
   verdictOf,
-} from '@/tools/variant-manager/align';
+} from '@/tools/portrait-size/variant-manager/align';
 
 type Rgba = [number, number, number, number];
 interface Pic {

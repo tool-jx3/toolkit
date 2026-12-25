@@ -18,6 +18,7 @@ import { getTool, outputDir } from '../../src/registry';
 import { waitForFileChooser } from '../helpers/fileChooser';
 import { holdKey, undoCount } from '../helpers/holdKey';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
+import { toolUrl } from './docToolHelpers';
 
 const TOOL_URL = `/${outputDir(getTool('map-editor') ?? { id: 'map-editor', status: 'next' })}/`;
 const FIX = fileURLToPath(new URL('./fixtures/map-editor/', import.meta.url));
@@ -1995,7 +1996,7 @@ test.describe('匯出', () => {
     );
     await expect(dlg.getByRole('link', { name: '製作量尺（方格）' })).toHaveAttribute(
       'href',
-      `../../${outputDir(getTool('range-ruler') ?? { id: 'range-ruler', status: 'next' })}/`,
+      `../..${toolUrl('range-ruler')}`,
     );
     await setNumber(page, '每格解析度', 36, dlg);
     await expect(page.getByTestId('export-size')).toHaveText('輸出尺寸：144 × 144 px');

@@ -14,7 +14,6 @@ import { readFileSync } from 'node:fs';
 import { type Download, expect, type Page, test } from '@playwright/test';
 import { encodePng } from '../../src/core/encode/png';
 import type { PixelBuffer } from '../../src/core/image';
-import { getTool, outputDir } from '../../src/registry';
 import {
   type FaceGuide,
   type FaceView,
@@ -26,15 +25,16 @@ import {
   viewFromFace,
   wholeImageView,
   zoomViewAt,
-} from '../../src/tools/ccfolia-cropper/face';
+} from '../../src/tools/portrait-size/ccfolia-cropper/face';
 import {
   type EffectParams,
   type FaceJob,
   renderFaceOutput,
-} from '../../src/tools/ccfolia-cropper/process';
+} from '../../src/tools/portrait-size/ccfolia-cropper/process';
 import { decodePixels, parseChunks, readIhdr } from '../helpers/png';
+import { toolUrl } from './docToolHelpers';
 
-const URL = `/${outputDir(getTool('ccfolia-cropper') ?? { id: 'ccfolia-cropper', status: 'next' })}/`;
+const URL = toolUrl('ccfolia-cropper');
 const FACE_KEY = 'trpg-toolkit:ccfolia-cropper:face:preview';
 const MAIN_KEY = 'trpg-toolkit:ccfolia-cropper';
 const SKIN: [number, number, number] = [250, 214, 182];
@@ -88,7 +88,7 @@ async function open(page: Page) {
     r.fulfill({ status: 200, contentType: 'text/css', body: '' }),
   );
   await page.goto(URL);
-  await expect(page.getByRole('heading', { level: 1, name: '立繪裁切器' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '立繪差分整理' })).toBeVisible();
   return errors;
 }
 
