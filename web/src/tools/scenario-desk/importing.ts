@@ -126,7 +126,7 @@ export function splitPages(blocks: readonly Doc[], count: number, name: string):
     const hasPicture = parts[0].blocks.some((b) => b.type === 'picture');
     if (!hasPicture) parts.shift();
   }
-  return parts.slice(0, LIMITS.pages);
+  return parts;
 }
 
 /* ---------- 放進劇本 ---------- */
@@ -201,13 +201,16 @@ function matchSpeakers(parts: readonly Part[], read: Read, have: readonly Speake
 }
 
 export type Where = 'new' | 'here';
+/** 還放得下幾頁 */
+export const roomFor = (where: Where): number =>
+  where === 'new' ? LIMITS.pages : Math.max(0, LIMITS.pages - workNow().pages.length);
 
 export async function place(
   opened: Extract<Opened, { kind: 'text' }>,
   source: readonly Part[],
   where: Where,
 ): Promise<{ bad: number; pages: number }> {
-  const parts = structuredClone(source) as Part[];
+  const parts = structuredClone(source.slice(0, roomFor(where))) as Part[];
   const bad = await placePictures(parts, opened.read);
   if (where === 'new') {
     const s = newScenario(opened.name.slice(0, LIMITS.name));
@@ -228,8 +231,7 @@ export async function place(
     work.pages.findIndex((p) => p.id === useDesk.getState().page),
   );
   const base = work.pages[i].depth;
-  const room = Math.max(0, LIMITS.pages - work.pages.length);
-  const pages: Page[] = parts.slice(0, room).map((p) => newPage(p.title, base + p.depth));
+  const pages: Page[] = parts.map((p) => newPage(p.title, base + p.depth));
   pages.forEach((p, k) => {
     setDoc(p.id, docOf(parts[k].blocks));
   });

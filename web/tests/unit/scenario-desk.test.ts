@@ -17,7 +17,7 @@ import {
 } from '@/tools/scenario-desk/exporting';
 import { addPages, arrange, flowSvg, newNode } from '@/tools/scenario-desk/flow';
 import { documentHtml } from '@/tools/scenario-desk/html';
-import { levelsIn, splitPages } from '@/tools/scenario-desk/importing';
+import { levelsIn, roomFor, splitPages } from '@/tools/scenario-desk/importing';
 import {
   ancestors,
   type Doc,
@@ -37,7 +37,13 @@ import { headingOf, readMarkdown, readText } from '@/tools/scenario-desk/read/pl
 import { isTypesetter, readTypesetter } from '@/tools/scenario-desk/read/typesetter';
 import { sampleScenario } from '@/tools/scenario-desk/sample';
 import { schema } from '@/tools/scenario-desk/schema';
-import { findAll, findVariants, replaceInDoc } from '@/tools/scenario-desk/search';
+import {
+  findAll,
+  findVariants,
+  formFinder,
+  replaceInDoc,
+  replaceText,
+} from '@/tools/scenario-desk/search';
 import { copyTextOf, isWebhook, postDiscord } from '@/tools/scenario-desk/send';
 import {
   blocksText,
@@ -221,6 +227,23 @@ describe('搜尋與取代', () => {
       'エレベーター1/エレベータ1',
     ]);
   });
+  it('統一寫法：只換清單上算到的，比較長的寫法、別的字裡面的不動', () => {
+    const to = (t: string, from: string, word: string, group: string[]) =>
+      replaceText(t, from, word, formFinder(group)).text;
+    const lift = ['エレベーター', 'エレベータ'];
+    expect(to('エレベーターとエレベータ', 'エレベータ', 'エレベーター', lift)).toBe(
+      'エレベーターとエレベーター',
+    );
+    expect(to('Bob、BOB、Bobby', 'BOB', 'Bob', ['Bob', 'BOB'])).toBe('Bob、Bob、Bobby');
+    const r = replaceInDoc(
+      doc(para('エレベーター、エレベータ')),
+      'エレベータ',
+      'エレベーター',
+      formFinder(lift),
+    );
+    expect(r?.count).toBe(1);
+    expect(docText(r?.doc)).toContain('エレベーター、エレベーター');
+  });
 });
 
 describe('流程圖', () => {
@@ -268,6 +291,10 @@ describe('匯入文字', () => {
     expect(blocksText(parts[2].blocks)).toBe('倒了。');
     expect(splitPages(r.blocks, 1, '霧港').length).toBe(3);
     expect(splitPages(r.blocks, 0, '霧港').length).toBe(1);
+    /* 太多頁時全部數得出來，匯入的地方才說得出少了幾頁 */
+    const many = readText(Array.from({ length: 1005 }, (_, i) => `■ 房間${i}\n字`).join('\n'));
+    expect(splitPages(many.blocks, 2, '霧港')).toHaveLength(1005);
+    expect(roomFor('new')).toBe(1000);
     expect(splitPages(readText('第一章\n下雨').blocks, 1, 'x').map((p) => p.title)).toEqual([
       '第一章',
     ]);

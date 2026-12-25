@@ -64,7 +64,7 @@ export class Host {
   private readonly seats = new Map<string, Seat>();
   private readonly waiting = new Map<string, string>();
   private readonly rate = new Map<string, { at: number; n: number }>();
-  private readonly banned = new Set<string>();
+  private readonly banned: Set<string>;
   private readonly past: Tables[] = [];
   /** 還沒收到的圖 → 誰在等 */
   private readonly wanted = new Map<string, Set<string>>();
@@ -82,6 +82,7 @@ export class Host {
     const seat = saved.seats.host ?? uid();
     saved.seats.host = seat;
     this.me = seat;
+    this.banned = new Set(saved.banned);
     const members = Object.fromEntries(
       Object.values(saved.tables.members).map((m) => [m.id, { ...m, online: false }]),
     );
@@ -239,6 +240,8 @@ export class Host {
           this.link.send(s.peer, { t: 'no', why: 'kicked' });
           for (const [key, id] of Object.entries(this.saved.seats))
             if (id === op.id) this.banned.add(key);
+          this.saved.banned = [...this.banned];
+          this.on.onTables(this.tables);
           this.seats.delete(s.peer);
           this.waiting.delete(s.peer);
           setTimeout(() => this.link.drop(s.peer), 500);
@@ -285,6 +288,17 @@ export class Host {
     const { messages, members, meta } = this.tables;
     this.commit({ ...last, messages, members, meta: { ...last.meta, vote: meta.vote } });
     return true;
+  }
+  /** 請出去的有幾個人 */
+  get outside(): number {
+    return this.banned.size;
+  }
+  /** 讓請出去的人可以再進來 */
+  forgive(): void {
+    this.banned.clear();
+    this.saved.banned = [];
+    this.on.onTables(this.tables);
+    this.saveNow();
   }
   get canUndo(): boolean {
     return this.past.length > 0;

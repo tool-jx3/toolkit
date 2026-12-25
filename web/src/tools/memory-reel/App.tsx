@@ -285,7 +285,7 @@ function WordsTab() {
         <F.Slide label="大小" min={50} max={200} step={5} unit="%" {...F.on('captionSize')} />
         <F.Color label="顏色" {...F.on('captionColor')} />
         <F.Seg
-          label="字體"
+          label="字型"
           get={(d) => (d.serif ? 'serif' : 'sans')}
           set={(d, v) => {
             d.serif = v === 'serif';

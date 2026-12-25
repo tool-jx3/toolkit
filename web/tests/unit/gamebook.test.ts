@@ -1,7 +1,10 @@
+// @vitest-environment jsdom
 /** 遊戲書：檢查、段落號碼、純文字存了再讀、刪掉之後的連結、給玩家的內容 */
 import { describe, expect, it } from 'vitest';
+import { withKit } from '@/core/interactive/playerKit';
 import { bookPages, mapLayout } from '@/tools/gamebook/art';
 import { checkBook, isSerious } from '@/tools/gamebook/check';
+import { mountBook } from '@/tools/gamebook/engine';
 import { playConfig } from '@/tools/gamebook/exportHtml';
 import {
   initialDoc,
@@ -105,10 +108,86 @@ describe('純文字', () => {
     expect(inside!.ending).toBe('good');
     expect(hurt!.choices[0]!.to).toBe(door!.id);
   });
+  it('內文像記號、選項裡有箭頭和方括號、名字很長又重複，寫出再讀回也一樣', () => {
+    const long = '很長很長的段落名字'.repeat(4).slice(0, 30);
+    const d = { ...initialDoc(), stats: [], bag: '' };
+    d.parts = [
+      newPart('開門->進去→裡面', {
+        id: 'a',
+        text: '# 不是標題\n- 清單\n\\- 本來就有斜線\n　* 縮排的\n= 等於\n-5 度\n「- 一」',
+        choices: [
+          newChoice('b', '從 A -> B 走 [小心]\\'),
+          newChoice('c', '往左 → 往右', { need: 'has', item: '[銀] 鑰匙' }),
+          newChoice('', '還沒接 -> 的'),
+        ],
+      }),
+      newPart(long, { id: 'b', text: '乙' }),
+      newPart(long, { id: 'c', text: '丙' }),
+    ];
+    const back = readSource(writeSource(d), d);
+    expect(back.notes).toEqual([]);
+    expect(back.parts.map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(back.parts.map((p) => p.text)).toEqual(d.parts.map((p) => p.text));
+    expect(back.parts[0]).toMatchObject({ gain: '', lose: '', ending: '' });
+    const pick = (p: (typeof d.parts)[0]) =>
+      p.choices.map(({ text, to, need, item }) => ({ text, to, need, item }));
+    expect(pick(back.parts[0]!)).toEqual(pick(d.parts[0]!));
+  });
+  it('超過段數上限：說有幾段沒放進來，不會多出「開頭」', () => {
+    const source = Array.from({ length: MAX_PARTS + 3 }, (_, i) => `# 第${i}\n字${i}`).join('\n');
+    const { parts, notes } = readSource(source, initialDoc());
+    expect(parts).toHaveLength(MAX_PARTS);
+    expect(parts.filter((p) => p.name === '開頭')).toEqual([]);
+    expect(parts.at(-1)!.text).toBe(`字${MAX_PARTS - 1}`);
+    expect(notes).toEqual([`最多 ${MAX_PARTS} 段，後面的 3 段沒有放進來。`]);
+  });
   it('接到不存在的段落會說', () => {
     const { notes, parts } = readSource('# 甲\n字\n* 走 -> 沒有這一段', initialDoc());
     expect(notes.length).toBeGreaterThan(0);
     expect(parts[0]!.choices[0]!.to).toBe('');
+  });
+});
+describe('數值歸零', () => {
+  it('重新打開接著讀、按上一步退回，都還是只能前往指定的段落', () => {
+    localStorage.clear();
+    const d = {
+      ...initialDoc(),
+      bag: '',
+      stats: [{ id: 's', name: '體力', start: 2, max: 9, zero: 'end' }],
+    };
+    d.parts = [
+      newPart('甲', { id: 'a', text: '甲', choices: [newChoice('b', '跳下去')] }),
+      newPart('乙', {
+        id: 'b',
+        text: '乙',
+        change: { s: -5 },
+        choices: [newChoice('c', '繼續走')],
+      }),
+      newPart('丙', { id: 'c', text: '丙', ending: 'good' }),
+      newPart('倒下', { id: 'end', text: '倒下', choices: [newChoice('a', '醒來')] }),
+    ];
+    const cfg = { ...playConfig(d, new Map()), save: 'gb-test', back: true };
+    const open = () => {
+      const root = document.createElement('div');
+      withKit(mountBook)(root, cfg);
+      const names = () => [...root.querySelectorAll('button')].map((b) => b.textContent ?? '');
+      const press = (t: string) =>
+        [...root.querySelectorAll('button')].find((b) => b.textContent?.includes(t))!.click();
+      return { names, press };
+    };
+    const has = (list: string[], t: string) => list.some((x) => x.includes(t));
+    const one = open();
+    one.press(cfg.labels.start!);
+    one.press('跳下去');
+    expect(has(one.names(), '繼續走')).toBe(false);
+    const two = open();
+    two.press(cfg.labels.resume!);
+    expect(has(two.names(), '繼續走')).toBe(false);
+    two.press(cfg.labels.next!);
+    expect(has(two.names(), '醒來')).toBe(true);
+    two.press(cfg.labels.back!);
+    expect(has(two.names(), '繼續走')).toBe(false);
+    expect(has(two.names(), cfg.labels.next!)).toBe(true);
   });
 });
 describe('資料', () => {

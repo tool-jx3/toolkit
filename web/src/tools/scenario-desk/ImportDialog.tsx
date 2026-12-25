@@ -18,10 +18,12 @@ import {
   type Opened,
   openFile,
   place,
+  roomFor,
   splitPages,
   type Where,
 } from './importing';
 import { keepAll } from './library';
+import { LIMITS } from './model';
 import { readText } from './read/plain';
 import { blocksText } from './text';
 
@@ -125,10 +127,15 @@ function Preview({
     setBusy(true);
     try {
       const { bad, pages } = await place(opened, parts, where);
+      const lost = parts.length - pages;
+      const notes = [
+        lost ? `一份劇本最多 ${LIMITS.pages} 頁，後面的 ${lost} 頁沒有放進來。` : '',
+        bad ? `有 ${bad} 張圖讀不了，沒有放進來。` : '',
+      ].filter(Boolean);
       toast({
         title: `匯入了 ${pages} 頁`,
-        description: bad ? `有 ${bad} 張圖讀不了，沒有放進來。` : undefined,
-        tone: bad ? 'warning' : 'success',
+        description: notes.join('') || undefined,
+        tone: notes.length ? 'warning' : 'success',
       });
       onClose();
     } catch {
@@ -160,6 +167,13 @@ function Preview({
       <p role="status" className="text-sm text-muted">
         會變成 {parts.length} 頁
       </p>
+      {parts.length > roomFor('here') ? (
+        <Notice tone="warning">
+          {parts.length > LIMITS.pages
+            ? `一份劇本最多 ${LIMITS.pages} 頁，後面的 ${parts.length - LIMITS.pages} 頁不會放進來。分頁的標題選少一層，就放得下。`
+            : `接在目前這一頁後面的話，這份劇本會超過 ${LIMITS.pages} 頁，只放得下前 ${roomFor('here')} 頁。`}
+        </Notice>
+      ) : null}
       <ol
         aria-label="匯入後的頁面"
         className="max-h-[45dvh] overflow-y-auto rounded-md border border-border"

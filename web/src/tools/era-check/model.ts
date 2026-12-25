@@ -5,7 +5,8 @@ import { SCENES, type SceneId } from './scenes';
 
 export const TOOL_ID = 'era-check';
 export const MIN_YEAR = 1000;
-export const MAX_YEAR = 2026;
+/** 今年（資料整理到 2026 年） */
+export const MAX_YEAR = Math.max(2026, new Date().getFullYear());
 export const MAX_TEXT = 40_000;
 export const MODES = ['look', 'text', 'quiz'] as const;
 export type Mode = (typeof MODES)[number];

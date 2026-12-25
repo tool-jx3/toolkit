@@ -45,6 +45,22 @@ test('重新整理與上一頁：停在同一個部分', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('從首頁打開、切換一次：按一次上一頁就回到剛才的部分', async ({ page }) => {
+  const errors = await openTool(page, 'grid-maker');
+  await goPart(page, '距離量尺');
+  await page.goBack();
+  await expect(part(page, '網格')).toHaveAttribute('aria-current', 'page');
+  await page.goForward();
+  await expect(part(page, '距離量尺')).toHaveAttribute('aria-current', 'page');
+  /* 上次看的是別的部分時，沒有寫部分的網址打開的是它，上一頁也回到它 */
+  await page.goto('/tools/grid-maker/');
+  await expect(part(page, '距離量尺')).toHaveAttribute('aria-current', 'page');
+  await goPart(page, '範圍與狀態標記');
+  await page.goBack();
+  await expect(part(page, '距離量尺')).toHaveAttribute('aria-current', 'page');
+  expect(errors).toEqual([]);
+});
+
 test('格子大小：改過的帶過去，沒改過的不動', async ({ page }) => {
   const errors = await openTool(page, 'grid-maker');
   await goPart(page, '範圍與狀態標記');

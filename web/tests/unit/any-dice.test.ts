@@ -115,6 +115,8 @@ describe('any-dice 自己的表', () => {
     const own = tableText({ ...t, rows: '1-3：小\n4～6: 大' });
     expect(own.missing).toEqual([]);
     expect(own.text).toContain('3:小\n4:大');
+    expect(tableText({ ...t, rows: '3.5 公尺\n乙' }).text).toContain('1:3.5 公尺\n2:乙');
+    expect(tableText({ ...t, rows: '3. 丙' }).text).toContain('3:丙');
     expect(tableText({ ...t, rows: '甲\n乙' }).missing).toEqual([3, 4, 5, 6]);
     expect(tableText({ ...t, rows: Array(8).fill('一').join('\n') }).extra).toBe(2);
     expect(tableText({ ...t, rows: ' ' }).text).toBeNull();

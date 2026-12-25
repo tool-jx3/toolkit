@@ -28,7 +28,7 @@ import { DocImage } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { type ModelCache, ModelDownloadPanel } from '@/ui/ModelDownload';
 import { SamplePicture } from '@/ui/SampleCover';
-import { addFiles, pickImages, removeImage, thumbOf } from './actions';
+import { addFiles, keepThumbs, pickImages, removeImage, thumbOf } from './actions';
 import { autoValues, useAdjust } from './adjust';
 import { cancelErase, closeModel, eraseMarks, useErase } from './erase';
 import { type Content, exportImages } from './exporting';
@@ -76,7 +76,10 @@ function useThumbs(items: readonly Item[]): Record<string, string> {
   // biome-ignore lint/correctness/useExhaustiveDependencies: key 就是 items 用到的圖
   useEffect(() => {
     let alive = true;
-    for (const id of new Set(items.map((v) => v.asset)))
+    const used = new Set(items.map((v) => v.asset));
+    keepThumbs(used);
+    setUrls((p) => Object.fromEntries(Object.entries(p).filter(([id]) => used.has(id))));
+    for (const id of used)
       void thumbOf(id).then((u) => {
         if (alive && u) setUrls((p) => (p[id] === u ? p : { ...p, [id]: u }));
       });

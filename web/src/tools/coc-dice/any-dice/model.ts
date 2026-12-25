@@ -203,7 +203,8 @@ export function tableText(t: OwnTable): TableText {
   const at = new Map<number, string>();
   const loose: string[] = [];
   for (const r of rows) {
-    const m = /^(\d+)(?:\s*[-~～]\s*(\d+))?\s*[:：.、]\s*(.+)$/.exec(r);
+    /* 「3.5 公尺」是小數，不是第 3 項 */
+    const m = /^(\d+)(?:\s*[-~～]\s*(\d+))?\s*(?:[:：、]|\.(?!\d))\s*(.+)$/.exec(r);
     if (!m) {
       loose.push(r);
       continue;

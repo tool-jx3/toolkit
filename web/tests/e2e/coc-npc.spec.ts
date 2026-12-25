@@ -660,7 +660,8 @@ test('F37 隨機取名：名字資料讀不到時提示重新整理頁面，按�
     '名字資料讀不到，請檢查網路後重新整理頁面。',
   );
   await page.unroute(/names-tw-[\w-]+\.js$/);
-  await btn(page, '重新整理').click();
+  /* 右下角共用的提示也有一個「重新整理」：按這裡自己的那一個 */
+  await btn(page, '重新整理').and(page.locator(':not([data-testid=toast-action])')).click();
   await expect(page.getByRole('heading', { level: 1, name: 'CoC NPC 產生器' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: '取名的地區與年代' })).toHaveText(/台灣/);
   await setRandom(page, [0.0001]);
