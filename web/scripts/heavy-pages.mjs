@@ -21,4 +21,5 @@ export const HEAVY = new Set([
   'sheet-model',
   'sewing-pattern',
   'hair-strands',
+  'animal-booth',
 ]);

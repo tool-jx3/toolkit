@@ -495,3 +495,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | block-title | 新工具「方塊立體標題」（使用者 2026-12-25 只貼了 Minecraft Title Generator 的 X 貼文，解讀成要站內有一樣的功能）；G7，把任何字型切成方塊堆成立體標題，35 種材質、17 種光澤、六種彎曲、20 個範本，存 PNG、分層 PNG、SVG、動圖、GLB。原作不開放沿用，只參考功能；只加新工具，沒有改共用的模組 | ✅ |
 | figure-viewer、共用層（`core/files` 的 `zipIndex`、`pickFolder`） | 新工具「3D 角色檢視器」（使用者 2026-12-25 只貼了介紹 DAZ 模型檢視器的 X 貼文）；G3，在瀏覽器直接讀 DAZ 的 duf、dsf（ZIP 或素材庫資料夾），換衣服、體型、材質、姿勢檔；也收 VRM、GLB、FBX；動作、頭髮裙子的晃動、肌力與重力；存圖、動圖、影片、GLB。沒有真的 DAZ 商品可以試，用自己做的測試檔驗證 | ✅ |
 | hair-strands | 新工具「頭髮模型轉髮絲」（使用者 2026-12-25 只貼了 AnyHair 作者的 X 貼文，解讀成想在站內有一樣的功能）；G3，GLB／VRM／FBX／OBJ 的頭髮變成幾萬根髮絲，內建 14 種；造型、髮色、寫實與動漫、六種晃動；存圖、動圖、Alembic（Blender、Unreal、Maya）、髮片 GLB；Alembic 用 Blender 匯入確認過，Unreal、Maya 還沒 | ✅ |
+| animal-booth | 新工具「動物玩偶拍貼機」（使用者 2026-12-24 貼了 Plush Booth 的 X 貼文）；G3，44 種立體動物、68 套造型、兩百多件衣服與道具、46 種姿勢與 14 種舞蹈，一到四隻一起拍 10 種版面的拍貼，倒數開拍、印出來、塗鴉與貼紙，存圖、沖洗用、去背、動圖、影片；原作沒有授權，形狀與畫面全部自己做（`core/sdf`） | ✅ |

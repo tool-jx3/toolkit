@@ -242,6 +242,7 @@ const CASES: Case[] = [
   { id: 'avatar-studio', label: '名字' },
   /* 圖片匯出在 sheet-model.spec.ts */
   { id: 'sheet-model', tab: '動畫', label: '角色的名字' },
+  { id: 'animal-booth', label: '名字' },
   { id: 'glass-light', tab: '匯出', label: '檔名' },
   { id: 'birthstone-roll', tab: '匯出', label: '檔名' },
   {

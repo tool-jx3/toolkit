@@ -155,6 +155,7 @@
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [azakhary](https://github.com/azakhary) 與
 [king78122](https://github.com/king78122) 與
+[yuuuulll35](https://github.com/yuuuulll35) 與
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
@@ -165,7 +166,7 @@
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
 [それもうあった？](https://existed.tools.niwatoliver.dev/) 與
-[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 316 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 317 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -479,6 +480,7 @@
 | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | 立體捏角色：在瀏覽器裡做一個動漫風的立體角色，手機也能用。25 個現成角色、10 種體型，隨機一鍵換長相、髮型、衣服或配色；眼型、瞳孔、睫毛、眉毛、異色瞳，25 種表情還能細調；瀏海、鬢髮、後髮、綁髮分開挑，也可以直接在畫面上一縷一縷梳、撫平、捏成束、弄蓬、剪、染、加、拔，還有九種鬍子；上衣、下身、外套、襪子、鞋子、手套、領口、腰間八個部位，16 種花紋，另有帽子、眼鏡、獸耳、角、光環、翅膀、尾巴等配件；沿用人物姿勢參考的姿勢，也能拖圓點自己擺，手上可以拿武器和道具。存透明 PNG、位置都一樣的整組表情差分（ZIP）、呼吸眨眼或轉圈的動圖（WebP、GIF、APNG、MP4）、GLB，以及有骨架、手指、表情、會搖的頭髮與裙子的 VRM 1.0 |
 | [3D 角色檢視器](https://tool-jx3.github.io/toolkit/tools/figure-viewer/) | 3D 角色檢視器：不用開 DAZ Studio，在瀏覽器直接打開自己買的 DAZ 角色（商品的 ZIP 或整個素材庫資料夾），檔案只在自己的裝置上讀。點衣服、頭髮就會穿上，貼著體型走；體型與表情的滑桿、材質、DAZ 的姿勢檔都能用。也收 VRM、GLB、FBX，讀不到的時候會說缺哪個檔案。附走路、跳舞等七個動作與兩百多個姿勢，也能放自己的 BVH、FBX、GLB、VRMA。頭髮、裙襬會晃、會被風吹；打開重力之後身體有重量，肌力越小越往下垂，拉到 0 會癱倒在地上，可以推、可以按住拉。六種燈光、八個角度，存透明 PNG、WebP、APNG、GIF、WebM、MP4；DAZ 的角色連衣服可以存成一個 GLB |
 | [設定圖與 3D 模型](https://tool-jx3.github.io/toolkit/tools/sheet-model/) | 設定圖與 3D 模型：放一張角色設定圖（三視圖、四視圖、八面圖），自動去背、切成一個一個角度，量好中心軸、頭頂和鞋底，再檢查正面和背面、左側和右側有沒有互相矛盾，圈出差在哪裡。照每個角度的剪影在瀏覽器裡捏出有顏色的立體草模，可以轉、可以存成 GLB。自己做好的模型（GLB、VRM、FBX、OBJ、STL、PLY）放進來會自動對齊，用外框線、疊在一起、左右各半、差異圖比對每個角度，算出重疊幾 %；還能看灰模、檢查破洞、藏起某幾件、擺姿勢找穿模。存全部角度對照圖、繞一圈的圖、設定圖→灰模→上色→對照→轉一圈的展示動畫、輪廓表，也能打包給 dollkit |
+| [動物玩偶拍貼機](https://tool-jx3.github.io/toolkit/tools/animal-booth/) | 動物玩偶拍貼機：44 種毛茸茸的立體動物，捏臉（14 種眼睛、異色瞳、22 種臉上的記號）、換毛色與花紋、耳朵尾巴自由混搭；68 套成套造型，兩百多件上衣、外套、帽子、眼鏡、鞋子、背飾與手上的道具，每一件都能改三個顏色和 16 種布料花樣，手舉牌可以寫字。一到四隻一起拍，46 種姿勢、14 種舞蹈、28 種表情、32 種背景與自己的圖、6 種燈光，拖曳就能換角度；按「開拍」會拉開布幕倒數 3、2、1，拍完把相片印出來。10 種版面（直條四格、兩排、一大三小、拍立得、手機桌布…）、16 組配色、9 種濾鏡、13 種塗鴉筆、46 種貼紙與文字貼紙。存 PNG、JPEG、4×6 沖洗用、每一格分開（ZIP）、去背、會跳舞的動圖（WebP、GIF、APNG）與 MP4 |
 | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | 一段一段寫有分支的故事：選項可以要有某樣東西、要數值夠高，或要擲骰（加總、1D100），走到某一段會拿到或失去東西、加減體力；自動檢查死路、走不到的段落與還沒接的選項，地圖上點一格就能改，也能整本用純文字寫。匯出傳給別人就能玩的 HTML（會記得看過的結局）、段落號碼打散的 A5 書（PDF），或 ink 的寫法 |
 | [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | 日本線上跑團通用的擲骰程式 BCDice 的 336 個規則系統：打 `CC<=50`、`2D6+3>=9` 這類指令就算出骰面、成功等級與各系統的表；祕密擲骰、一次擲好幾次、常用指令、擲骰紀錄，連擲一萬次畫出成功率與分布，也能做自己的表貼進 CCFOLIA |
 | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | 同一個編號永遠是同一顆的像素星球：地球型、乾燥、冰、熔岩、海洋群島、沒有大氣、氣態巨星、有環的、恆星、小行星、星系、黑洞共 12 種，大小、顏色、雲量、光的方向、傾斜都能調，一直自轉也沒有接縫。匯出動圖、一格一格的圖、PNG 與隨機寫好的行星資料卡 |
@@ -837,6 +839,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `avatar-studio` | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | [azakhary/humanoit](https://github.com/azakhary/humanoit)、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) |
 | `figure-viewer` | [3D 角色檢視器](https://tool-jx3.github.io/toolkit/tools/figure-viewer/) | [かぶきんがー／AI製DAZモデルビューア](https://x.com/kabukinger/status/2135885810968981926) |
 | `sheet-model` | [設定圖與 3D 模型](https://tool-jx3.github.io/toolkit/tools/sheet-model/) | [king78122/dollkit](https://github.com/king78122/dollkit) |
+| `animal-booth` | [動物玩偶拍貼機](https://tool-jx3.github.io/toolkit/tools/animal-booth/) | [Plush Booth](https://yuuuulll35.github.io/plush-booth/) |
 | `gamebook` | [遊戲書製作](https://tool-jx3.github.io/toolkit/tools/gamebook/) | （本站原創） |
 | `any-dice` | [萬用擲骰](https://tool-jx3.github.io/toolkit/tools/any-dice/) | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js) |
 | `pixel-planet` | [像素星球](https://tool-jx3.github.io/toolkit/tools/pixel-planet/) | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets) |

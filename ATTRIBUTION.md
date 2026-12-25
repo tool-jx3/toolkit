@@ -156,6 +156,7 @@
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [azakhary](https://github.com/azakhary) 與
 [king78122](https://github.com/king78122) 與
+[yuuuulll35](https://github.com/yuuuulll35) 與
 [bcdice](https://github.com/bcdice) 與
 [Deep-Fold](https://github.com/Deep-Fold) 與
 [走馬灯メーカー](https://somato.hitorikoubou.com/) 與
@@ -494,6 +495,7 @@
 | `avatar-studio` | 立體捏角色 | [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的） | —（新收錄，沒有舊版） |
 | `figure-viewer` | 3D 角色檢視器 | [かぶきんがー／AI製DAZモデルビューア](https://x.com/kabukinger/status/2135885810968981926)（未授權；只參考貼文與解說文章寫的功能，沒有使用它的程式與素材）；DAZ 檔案格式的讀法參考 [import-daz](https://github.com/HighCWu/import-daz)（Thomas Larsson，BSD-2-Clause）、[MidnightArrowStudios/dufman-legacy](https://github.com/MidnightArrowStudios/dufman-legacy)（MIT）、[LucasDash/dson-valve](https://github.com/LucasDash/dson-valve)（MIT）與 DAZ 公開的 DSON 格式說明改寫；沒有附任何 DAZ 的素材，附的角色是站內「立體捏角色」做的 | —（新收錄，沒有舊版） |
 | `sheet-model` | 設定圖與 3D 模型 | [king78122/dollkit](https://github.com/king78122/dollkit)（MIT；切開設定圖、互相矛盾的檢查、剪影重疊的算法、破洞與穿模的檢查、展示動畫的順序參考它改寫。原作是 Claude Code 技能加 Blender 腳本，由 AI 在自己電腦上建模；本站沒有 AI，草模是自己寫的算法從剪影捏出來的，範例的設定圖與模型也是本站自己做的） | —（新收錄，沒有舊版） |
+| `animal-booth` | 動物玩偶拍貼機 | [Plush Booth](https://yuuuulll35.github.io/plush-booth/)（@gimgane051407 作，未授權；只參考「捏動物玩偶、換衣服、拍四格拍貼、拍完塗鴉」的玩法，沒有使用它的模型、圖片、文字與程式，玩偶、衣服、背景、貼紙都是本站用算式做的、畫的） | —（新收錄，沒有舊版） |
 | `gamebook` | 遊戲書製作 | （本站原創） | —（新收錄，沒有舊版） |
 | `any-dice` | 萬用擲骰 | [bcdice/bcdice-js](https://github.com/bcdice/bcdice-js)、[bcdice/BCDice](https://github.com/bcdice/BCDice)（BSD-3-Clause；從 npm 使用） | —（新收錄，沒有舊版） |
 | `pixel-planet` | 像素星球 | [Deep-Fold/PixelPlanets](https://github.com/Deep-Fold/PixelPlanets)（MIT；著色器的做法改寫成逐格計算的程式） | —（新收錄，沒有舊版） |
@@ -1018,6 +1020,8 @@ AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使
 `lore-wiki`（角色與世界觀維基，2026-12-24，使用者只貼了介紹網站的貼文，解讀成想在站內有一樣的功能）：功能參考 [創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/)（@OCwiki_0627）——把自己的角色與世界觀寫成互相連結的維基，有資料表、年表、關係圖與樣式。網站沒有標示授權，只看介紹的貼文與說明頁寫的功能；圖、範本文字與程式都沒有收，畫面、十種樣式與範例「潮汐鎮設定集」是本站自己做的。關係圖也是重新寫的，沒有用 `relation-chart` 的程式與素材（那個工具繼承 CC BY-NC-SA 4.0）。
 
 `sewing-pattern`（服裝紙型產生器，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：功能參考 [sion（@tamamoclub）介紹自己開發中的紙型工具的貼文](https://x.com/tamamoclub/status/2136020184922267975)——選對象與衣服、一個部位一個部位改、立體與紙型一起看、寫出要抽皺多少。那個工具還沒公開、未標示授權，只看過貼文，沒有使用它的紙型、圖片與文字。版型是照一般的平面製版方法自己寫的算式，參考尺寸是一般的約略值，不是任何廠牌或標準的尺寸表；立體預覽用本站的布料模擬（`web/src/core/cloth`），縮圖用同一個工具拍的。
+
+`animal-booth`（動物玩偶拍貼機，2026-12-24，使用者貼了一則 X 貼文）的靈感來源是 [Plush Booth](https://yuuuulll35.github.io/plush-booth/)（@gimgane051407 作，沒有授權條款）：捏動物玩偶、換衣服、一到四隻一起拍韓式四格拍貼、倒數與閃光、拍完用筆塗鴉。只參考有哪些功能與玩法，沒有使用原作的 3D 模型、圖片、文字、配色與程式。動物、衣服、帽子、道具都是本站用算式（距離場）做成網格，姿勢、舞蹈、表情、背景、貼紙、範例與介面全部自己設計，字型是本站已有的粉圓體（SIL OFL）。
 
 ## 本 repo 的授權
 

@@ -461,4 +461,6 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '時代考證 年代 歷史 穿幫 時代錯誤 考據 考証 時代考証 那個時代有沒有 發明 什麼時候 大正 昭和 明治 民國 日治 清朝 維多利亞 1920 1890 coc 克蘇魯 劇本檢查 電話 手槍 指紋 台灣 日本 美國 英國 anachronism period accuracy それもうあった 고증 시대',
   'lore-wiki':
     '維基 wiki 百科 設定集 設定書 世界觀 角色 人設 oc 創作 原創 角色設定 資料庫 名鑑 圖鑑 年表 關係圖 種族 組織 國家 連結 筆記 fandom worldbuilding lore world anvil obsidian 創作キャラウィキ キャラ設定 世界観 위키 세계관 설정집',
+  'animal-booth':
+    '拍貼 大頭貼 四格 人生四格 拍貼機 玩偶 娃娃 布偶 絨毛 動物 換裝 捏娃 可愛 貓 狗 兔子 熊 照相館 塗鴉 貼紙 相框 紀念照 手機桌布 plush photo booth 인생네컷 네컷사진 プリクラ ぬいぐるみ 着せ替え',
 };
