@@ -5,6 +5,8 @@
 import { num, type Shape } from '@/core/vector';
 import type { Pt } from '@/core/vector/kit';
 import { type Trace, trace } from '@/core/vector/trace';
+import { INK } from '../body';
+import { inkOf } from '../cel';
 
 type Matrix = readonly [number, number, number, number, number, number];
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
@@ -298,11 +300,21 @@ export function wrap(
       own = close && s.fill ? measure([flat(s, t)]) : null;
       if (s.fill) {
         const d = t.map((v) => write(fill(v.pts), true)).join('');
-        if (d) out.push(paint(s, d, scale, 'fill'));
+        /* 有外框的面留一個看不見的線寬，cel.ts 才知道要加影子；前半的右邊是接縫，只加下緣的影子 */
+        if (d)
+          out.push({
+            ...paint(s, d, scale, 'fill'),
+            ...(s.stroke === INK ? { stroke: INK, width: rear ? 0 : -1 } : {}),
+          });
       }
       if (s.stroke) {
         const d = t.map((v) => stroke(v, !!s.fill)).join('');
-        if (d) out.push(paint(s, d, scale, 'line'));
+        const own = s.stroke === INK && typeof s.fill === 'string';
+        if (d)
+          out.push({
+            ...paint(s, d, scale, 'line'),
+            ...(own ? { stroke: inkOf(s.fill as string) } : {}),
+          });
       }
       return out;
     });

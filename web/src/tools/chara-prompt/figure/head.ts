@@ -1,6 +1,6 @@
-/** 頭：臉、表情、髮型、種族特徵（規格 3.4）。臉的中心 x＝0，頭頂 y＝0、下巴 y＝139。純資料。 */
-import { num, type Shape } from '@/core/vector';
-import { circle, mix, type Pt, path } from '@/core/vector/kit';
+/** 頭髮與種族特徵（規格 3.4）。臉的中心 x＝0，頭頂 y＝0、下巴 y＝139；臉在 face.ts、髮束的畫法在 locks.ts。純資料。 */
+import type { Shape } from '@/core/vector';
+import { circle, mix, num, type Pt, path } from '@/core/vector/kit';
 import {
   at,
   cloth,
@@ -15,225 +15,31 @@ import {
   pair,
   seam,
 } from './body';
+import { skinShade } from './cel';
+import {
+  behind,
+  braid,
+  CAP,
+  type Clump,
+  type End,
+  fall,
+  flow,
+  glow,
+  hem,
+  hl,
+  pull,
+  type Strand,
+  shine,
+  skull,
+  strandInk,
+  tail,
+  tousle,
+} from './locks';
 import { fur } from './sew';
 
+export { EYES, type EyeId, MOODS, type MoodId } from './face';
+
 const p2 = (x: number, y: number) => `${num(x)} ${num(y)}`;
-
-/* ---------- 臉 ---------- */
-
-export const FACE_PATH =
-  'M-46 60C-49 98 -38 121 -14 135Q0 142 14 135C38 121 49 98 46 60C44 10 -44 10 -46 60Z';
-export const MOODS = [
-  'calm',
-  'smile',
-  'grin',
-  'smirk',
-  'serious',
-  'angry',
-  'sad',
-  'cry',
-  'shy',
-  'surprised',
-  'tired',
-  'scared',
-  'closed',
-  'wink',
-] as const;
-export type MoodId = (typeof MOODS)[number];
-export const EYES = ['round', 'almond', 'droopy', 'upturned', 'narrow'] as const;
-export type EyeId = (typeof EYES)[number];
-
-export interface FaceLook {
-  skin: string;
-  eye: string;
-  /** 另一隻眼睛（異色瞳）；'' ＝一樣 */
-  eye2: string;
-  shape: EyeId;
-  mood: MoodId;
-  hair: string;
-  /** 老人的皺紋 */
-  old: boolean;
-  child: boolean;
-  /** 睫毛明顯 */
-  lash: boolean;
-  robot: boolean;
-}
-export function face(l: FaceLook): Shape[] {
-  const out: Shape[] = [cloth(FACE_PATH, l.skin)];
-  const line = mix(l.skin, '#5a2f2a', 0.62);
-  const brow = mix(l.hair, INK, 0.45);
-  const m = l.mood;
-  const blush = m === 'shy' || m === 'smile' || m === 'grin' || l.child;
-  if (blush)
-    out.push(...pair([fillOnly(oval(28, 104, 11, 5.5), '#e88b86', m === 'shy' ? 0.55 : 0.3)]));
-  /* 眼睛：右邊畫一次，左邊鏡像（顏色可以不同） */
-  const open =
-    m === 'surprised' || m === 'scared'
-      ? 1.22
-      : m === 'tired' || m === 'smirk'
-        ? 0.72
-        : m === 'serious' || m === 'angry'
-          ? 0.84
-          : 1;
-  const w = l.shape === 'narrow' ? 11.5 : l.shape === 'round' ? 10.4 : 11.4;
-  const h =
-    (l.shape === 'narrow' ? 5.8 : l.shape === 'round' ? 9.6 : 8) * open * (l.child ? 1.16 : 1);
-  const tilt = l.shape === 'droopy' ? 9 : l.shape === 'upturned' ? -10 : -2;
-  const ex = 21;
-  const ey = 88;
-  const eye = (color: string, side: 1 | -1): Shape[] => {
-    const shut = m === 'closed' || m === 'grin' || (m === 'wink' && side === 1);
-    if (shut)
-      return [
-        seam(
-          m === 'closed'
-            ? `M${ex - w} ${ey}Q${ex} ${ey + 8} ${ex + w} ${ey - 1}`
-            : `M${ex - w} ${ey + 3}Q${ex} ${ey - 8} ${ex + w} ${ey + 2}`,
-          INK,
-          3,
-        ),
-      ];
-    const lid = `M${-w} 1C${-w * 0.6} ${-h * 1.35} ${w * 0.6} ${-h * 1.35} ${w} ${-1}C${w * 0.7} ${h * 1.1} ${-w * 0.7} ${h * 1.1} ${-w} 1Z`;
-    return [
-      at(
-        ex,
-        ey,
-        [
-          fillOnly(lid, '#ffffff'),
-          {
-            type: 'group',
-            clip: lid,
-            items: [
-              circle(0, 0, 7.6 * (m === 'surprised' || m === 'scared' ? 0.8 : 1), {
-                fill: color,
-                stroke: dark(color, 0.5),
-                width: 1.4,
-              }),
-              circle(0, 0, 3.3, { fill: dark(color, 0.78) }),
-              circle(-2.4 * side, -2.9, 2.1, { fill: '#ffffff' }),
-              fillOnly(
-                `M${-w} ${-h * 1.4}H${w}V${-h * 0.62}Q0 ${-h * 0.95} ${-w} ${-h * 0.5}Z`,
-                dark(color, 0.6),
-                0.35,
-              ),
-            ],
-          },
-          seam(
-            `M${-w} 1C${-w * 0.6} ${-h * 1.35} ${w * 0.6} ${-h * 1.35} ${w} ${-1}`,
-            INK,
-            l.lash ? 3.4 : 2.8,
-          ),
-          ...(l.lash
-            ? [seam(`M${w - 1} ${-1}l5 -4.5M${w - 3.5} ${-h * 0.62}l4.6 -4.4`, INK, 2)]
-            : []),
-          path(`M${-w * 0.5} ${h * 0.92}Q0 ${h * 1.08} ${w * 0.7} ${h * 0.6}`, {
-            stroke: line,
-            width: 1.3,
-            opacity: 0.8,
-          }),
-        ],
-        { rotate: tilt },
-      ),
-    ];
-  };
-  out.push(...eye(l.eye, 1), mirror(eye(l.eye2 || l.eye, -1)));
-  /* 眉毛：里＝靠鼻子那端的高度 */
-  const [a, b] = (
-    {
-      angry: [80, 66],
-      serious: [76, 69],
-      sad: [66, 75],
-      cry: [65, 75],
-      scared: [62, 71],
-      shy: [68, 73],
-      surprised: [62, 62],
-      tired: [71, 73],
-    } as Partial<Record<MoodId, Pt>>
-  )[m] ?? [71, 69];
-  const br = (up: number) =>
-    seam(
-      `M9 ${a - up}Q${ex} ${Math.min(a, b) - 5 - up} ${ex + 14} ${b - up + 1}`,
-      brow,
-      l.old ? 3 : 3.6,
-    );
-  out.push(br(m === 'smirk' ? 4 : 0), mirror([br(0)]));
-  /* 鼻子 */
-  out.push(
-    path('M1 96Q6 106 1.5 108.5Q-1.5 109.5 -3.5 107.5', { stroke: line, width: 1.8, cap: 'round' }),
-  );
-  /* 嘴巴 */
-  const mouth = mix(line, '#8c2f35', 0.35);
-  const teeth = '#fffaf5';
-  switch (m) {
-    case 'smile':
-    case 'wink':
-      out.push(seam('M-11 118Q0 127 11 118', mouth, 2.6));
-      break;
-    case 'grin':
-      out.push(
-        cloth('M-13 116Q0 119 13 116Q9 131 0 131Q-9 131 -13 116Z', '#8c2f35', { width: 2 }),
-        fillOnly('M-10 117.5Q0 120 10 117.5L8.6 121Q0 123 -8.6 121Z', teeth),
-      );
-      break;
-    case 'smirk':
-      out.push(seam('M-8 121Q3 124 12 115', mouth, 2.6));
-      break;
-    case 'angry':
-      out.push(cloth('M-9 123Q0 115 9 123Q0 126 -9 123Z', '#7a2a30', { width: 2 }));
-      break;
-    case 'sad':
-    case 'tired':
-      out.push(seam('M-8 123Q0 117 8 123', mouth, 2.6));
-      break;
-    case 'cry':
-      out.push(cloth('M-9 126Q-8 115 0 115Q8 115 9 126Q0 122 -9 126Z', '#7a2a30', { width: 2 }));
-      out.push(
-        ...pair([fillOnly('M24 98C33 108 31 122 26 126C20 122 20 108 24 98Z', '#8fc8e8', 0.85)]),
-      );
-      break;
-    case 'surprised':
-      out.push(cloth(oval(0, 121, 5.5, 7), '#7a2a30', { width: 2 }));
-      break;
-    case 'scared':
-      out.push(
-        cloth('M-10 122Q-5 116 0 120Q5 116 10 122Q5 126 0 123Q-5 126 -10 122Z', '#7a2a30', {
-          width: 2,
-        }),
-      );
-      out.push(fillOnly('M39 62C45 70 44 77 40 79C35 77 35 70 39 62Z', '#8fc8e8', 0.85));
-      break;
-    default:
-      out.push(seam('M-8 120Q0 121.5 8 120', mouth, 2.6));
-  }
-  if (m === 'tired')
-    out.push(
-      ...pair([
-        path(`M${ex - 8} ${ey + 11}Q${ex} ${ey + 15} ${ex + 9} ${ey + 10}`, {
-          stroke: line,
-          width: 1.8,
-          opacity: 0.7,
-        }),
-      ]),
-    );
-  if (l.old)
-    out.push(
-      ...pair([
-        path(`M12 108Q18 116 15 125M${ex + 13} 84l6 -3M${ex + 13} 90l7 1M${ex - 8} 100q8 4 15 0`, {
-          stroke: line,
-          width: 1.6,
-          opacity: 0.75,
-          cap: 'round',
-        }),
-      ]),
-      path('M-16 50H16M-12 57H12', { stroke: line, width: 1.5, opacity: 0.5 }),
-    );
-  if (l.robot)
-    out.push(
-      ...pair([seam(`M${ex + 8} 100V122M${ex + 8} 108H38`, line, 1.8)]),
-      seam('M0 128V139', line, 1.8),
-    );
-  return out;
-}
 
 /* ---------- 頭髮 ---------- */
 
@@ -251,17 +57,14 @@ export const BANGS = [
 ] as const;
 export type BangId = (typeof BANGS)[number];
 
-export interface Strand {
-  c: string;
-  /** 髮尾的顏色 */
-  tip: string;
-}
 export type Draw = (h: Strand) => Shape[];
 export interface Hair {
   id: string;
   zh: string;
   en: string;
   group: 'short' | 'medium' | 'long' | 'tied' | 'special';
+  /** 披在背後的頭髮：長度、寬、髮尾。有它就不用寫 back、rear，側面也照它畫 */
+  loose?: readonly [len: number, wide: number, end: End];
   /** 正面：身體後面 */
   back?: Draw;
   /** 正面：頭上面（丸子、髮髻） */
@@ -269,164 +72,11 @@ export interface Hair {
   /** 兩側垂到哪裡：耳上、耳朵、下巴、胸口 */
   side?: 'none' | 'burn' | 'chin' | 'chest' | 'hime';
   /** 背面 */
-  rear: Draw;
+  rear?: Draw;
   /** 不蓋瀏海（平頭、油頭） */
   bare?: boolean;
   /** 正面不要一般的髮頂（側面也跟著） */
   noCap?: boolean;
-}
-export const hairFill = (h: Strand, d: string): Shape[] => {
-  if (h.tip === h.c || !h.tip) return [cloth(d, h.c)];
-  const y = [...d.matchAll(/[\d.-]+ ([\d.-]+)/g)].map((m) => Number(m[1]));
-  const y1 = Math.max(...y);
-  const y0 = Math.min(...y);
-  return [
-    cloth(d, {
-      kind: 'linear',
-      x1: 0,
-      y1: y0 + (y1 - y0) * 0.35,
-      x2: 0,
-      y2: y1,
-      stops: [
-        [0, h.c],
-        [1, h.tip],
-      ],
-    }),
-  ];
-};
-export const hl = (h: Strand, d: string, o = 0.4): Shape => fold(d, h.c, o, 2.2);
-/** 垂下來的一片頭髮：從頭的兩側到 `len`，寬 `w` */
-type End = 'straight' | 'wavy' | 'curly' | 'layer' | 'point' | 'blunt';
-export function fall(h: Strand, len: number, w: number, end: End, top = -9): Shape[] {
-  const n = 10;
-  const R: Pt[] = [];
-  const amp = end === 'wavy' ? 6 : end === 'curly' ? 9 : 0;
-  const steps = Math.max(5, Math.round((len - 60) / 13));
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const y = 58 + (len - 58) * t;
-    const base = 51 + (w - 51) * Math.min(1, t * 2.4) ** 0.8;
-    const taper = end === 'point' || end === 'layer' ? (t > 0.72 ? (t - 0.72) * 60 : 0) : 0;
-    R.push([
-      base - taper + Math.sin(y / (end === 'curly' ? 12 : 21)) * amp * Math.min(1, t * 2),
-      y,
-    ]);
-  }
-  const [bx] = R.at(-1)!;
-  let hem = '';
-  const deep = { straight: 6, wavy: 11, curly: 14, layer: 22, point: 34, blunt: 0 }[end];
-  if (end === 'blunt') hem = `Q0 ${len + 7} ${p2(-bx, len)}`;
-  else
-    for (let i = 0; i < n; i++) {
-      const b = bx - (2 * bx * (i + 1)) / n;
-      const m = bx - (2 * bx * (i + 0.5)) / n;
-      const mid = 1 - (m / bx) ** 2;
-      hem +=
-        end === 'curly' || end === 'wavy'
-          ? `Q${p2(m, len + deep * 1.7 + mid * 10)} ${p2(b, len + (1 - (b / bx) ** 2) * 10)}`
-          : `L${p2(m + 3, len + deep * (0.5 + (i % 3) * 0.3) + mid * deep)}L${p2(b, len + (1 - (b / bx) ** 2) * deep * 0.7)}`;
-    }
-  const L = R.map(([x, y]) => [-x, y] as Pt).reverse();
-  const pts = (v: readonly Pt[]) => v.map(([x, y]) => p2(x, y)).join('L');
-  const d = `M-51 58C-56 ${top + 12} -32 ${top} 0 ${top}C32 ${top} 56 ${top + 12} 51 58L${pts(R)}${hem}L${pts(L)}Z`;
-  let s = '';
-  for (const u of [-0.72, -0.46, -0.2, 0.06, 0.32, 0.6]) {
-    s += `M${p2(u * 46, 74)}`;
-    if (amp)
-      for (let y = 74; y < len - 16; y += 34)
-        s += `Q${p2(u * w * 0.86 + amp * 1.4, y + 9)} ${p2(u * w * 0.86, y + 17)}T${p2(u * w * 0.86, Math.min(len - 6, y + 34))}`;
-    else
-      s += `Q${p2(u * w, (74 + len) / 2)} ${p2(u * w * (end === 'point' ? 0.75 : 0.94), len - 6)}`;
-  }
-  return [...hairFill(h, d), hl(h, s)];
-}
-/** 後腦勺 */
-const skull = (h: Strand, nape = 132, w = 51): Shape[] => [
-  cloth(
-    `M${-w} 74C${-w - 8} 6 -32 -9 0 -9C32 -9 ${w + 8} 6 ${w} 74C${w} 102 40 ${nape - 8} 26 ${nape}Q0 ${nape + 9} -26 ${nape}C-40 ${nape - 8} ${-w} 102 ${-w} 74Z`,
-    h.c,
-  ),
-];
-/** 往上梳的線（綁起來的頭髮） */
-const pull = (h: Strand, x: number, y: number): Shape =>
-  hl(
-    h,
-    [-44, -30, -14, 4, 20, 34, 46]
-      .map(
-        (a, i) =>
-          `M${a} ${i % 6 === 0 ? 88 : 126}Q${p2((a + x) / 2 + (a - x) * 0.18, (y + 100) / 2)} ${p2(x, y)}`,
-      )
-      .join(''),
-  );
-/** 辮子：從 a 到 b */
-export function braid(h: Strand, pts: readonly Pt[], w: number, tie = '#c9544d'): Shape[] {
-  const out: Shape[] = [];
-  const n = pts.length - 1;
-  const steps = Math.max(
-    4,
-    Math.round(Math.hypot(pts[n]![0] - pts[0]![0], pts[n]![1] - pts[0]![1]) / (w * 1.02)),
-  );
-  const get = (t: number): Pt => {
-    const k = Math.min(n - 1e-6, t * n);
-    const i = Math.floor(k);
-    const f = k - i;
-    return [
-      pts[i]![0] + (pts[i + 1]![0] - pts[i]![0]) * f,
-      pts[i]![1] + (pts[i + 1]![1] - pts[i]![1]) * f,
-    ];
-  };
-  const [ex, ey] = pts[n]!;
-  out.push(
-    ...hairFill(
-      h,
-      `M${p2(ex - w * 0.4, ey - 4)}L${p2(ex + w * 0.4, ey - 4)}Q${p2(ex + w * 0.7, ey + w * 1.1)} ${p2(ex + 1, ey + w * 1.9)}Q${p2(ex - w * 0.7, ey + w * 1.1)} ${p2(ex - w * 0.4, ey - 4)}Z`,
-    ),
-  );
-  for (let i = steps; i >= 0; i--) {
-    const t = i / steps;
-    const [x, y] = get(t);
-    const s = w * (1 - t * 0.32);
-    const c = h.tip && h.tip !== h.c ? mix(h.c, h.tip, t) : h.c;
-    out.push(
-      at(x, y, [
-        cloth(`M0 ${-s * 0.5}C${-s * 0.9} ${-s * 0.75} ${-s * 0.95} ${s * 0.3} 0 ${s * 0.75}Z`, c),
-        cloth(
-          `M0 ${-s * 0.5}C${s * 0.9} ${-s * 0.75} ${s * 0.95} ${s * 0.3} 0 ${s * 0.75}Z`,
-          light(c, 0.06),
-        ),
-      ]),
-    );
-  }
-  out.push(
-    cloth(
-      `M${p2(ex - w * 0.45, ey - 3)}H${num(ex + w * 0.45)}V${num(ey + 5)}H${num(ex - w * 0.45)}Z`,
-      tie,
-    ),
-  );
-  return out;
-}
-/** 一束馬尾：從 (x, y) 甩到旁邊再垂下 */
-export function tail(
-  h: Strand,
-  x: number,
-  y: number,
-  len: number,
-  w: number,
-  out: number,
-  curl = 0,
-): Shape[] {
-  const e = x + out;
-  const b = y + len;
-  const d = curl
-    ? `M${p2(x - 7, y)}C${p2(x + out * 0.6, y - 16)} ${p2(e + w, y + len * 0.2)} ${p2(e + w * 0.9, y + len * 0.4)}Q${p2(e + w * 1.35, y + len * 0.55)} ${p2(e + w * 0.8, y + len * 0.68)}Q${p2(e + w * 1.1, y + len * 0.86)} ${p2(e + w * 0.2, b)}Q${p2(e - w * 0.5, y + len * 0.9)} ${p2(e - w * 0.4, y + len * 0.74)}Q${p2(e - w * 1.1, y + len * 0.6)} ${p2(e - w * 0.5, y + len * 0.44)}Q${p2(e - w * 0.8, y + len * 0.22)} ${p2(x - 7, y)}Z`
-    : `M${p2(x - 8, y - 2)}C${p2(x + out * 0.7, y - 18)} ${p2(e + w * 1.1, y + len * 0.16)} ${p2(e + w, y + len * 0.48)}C${p2(e + w * 0.9, y + len * 0.8)} ${p2(e + w * 0.4, y + len * 0.92)} ${p2(e + w * 0.1, b)}L${p2(e - w * 0.05, b - 17)}L${p2(e - w * 0.4, b - 5)}C${p2(e - w * 0.95, y + len * 0.7)} ${p2(e - w * 0.75, y + len * 0.3)} ${p2(x - 8, y + 9)}Z`;
-  return [
-    ...hairFill(h, d),
-    hl(
-      h,
-      `M${p2(x + out * 0.35, y + 4)}Q${p2(e + w * 0.3, y + len * 0.3)} ${p2(e + w * 0.3, y + len * 0.72)}M${p2(x + out * 0.2, y + 8)}Q${p2(e - w * 0.3, y + len * 0.36)} ${p2(e - w * 0.2, y + len * 0.7)}`,
-    ),
-  ];
 }
 export const tie = (x: number, y: number, c = '#c9544d', r = 8): Shape =>
   cloth(oval(x, y, r, r * 0.72), c);
@@ -441,15 +91,22 @@ const both = (f: (s: 1 | -1) => Shape[]): Shape[] => {
   const r = f(1);
   return [mirror(r), ...r];
 };
-const spikes = (r: number, n: number, y = 52, seed = 0): string => {
-  let d = '';
-  for (let i = 0; i <= n; i++) {
-    const a = Math.PI * (1.06 - (1.12 * i) / n);
-    const k = i % 2 ? 1.2 + ((i * 7 + seed) % 3) * 0.05 : 0.99;
-    d += `${i ? 'L' : 'M'}${p2(Math.cos(a) * r * k, y - Math.sin(a) * r * 1.14 * k)}`;
-  }
-  return d;
-};
+/** 蓬亂短髮的外框：從左邊繞過頭頂到右邊，髮尾往外翹，大小不一 */
+const TIPS: readonly (readonly [number, number])[] = [
+  [190, 64],
+  [171, 61],
+  [153, 68],
+  [133, 62],
+  [114, 71],
+  [94, 63],
+  [74, 71],
+  [53, 63],
+  [33, 69],
+  [14, 61],
+  [-8, 65],
+];
+export const TOUSLED = tousle(TIPS, 55);
+export const TOUSLED_BACK = tousle([...TIPS].reverse(), 55);
 
 const HAIR: Hair[] = [
   {
@@ -458,10 +115,7 @@ const HAIR: Hair[] = [
     en: 'short neat hair',
     group: 'short',
     side: 'burn',
-    rear: (h) => [
-      ...skull(h, 120),
-      hl(h, 'M0 -2Q-10 50 -6 112M-22 4Q-40 50 -30 104M22 4Q40 50 30 104M10 20Q20 70 14 114'),
-    ],
+    rear: (h) => skull(h, 122, 53, true),
   },
   {
     id: 'textured',
@@ -469,10 +123,38 @@ const HAIR: Hair[] = [
     en: 'messy textured short hair',
     group: 'short',
     side: 'burn',
-    crown: (h) => [cloth(`${spikes(52, 13)}L44 70L-44 70Z`, h.c)],
     rear: (h) => [
-      cloth(`${spikes(52, 13)}L42 104L30 122L18 114L6 128L-8 116L-22 126L-34 110L-48 100Z`, h.c),
-      hl(h, 'M-4 6Q-14 50 -8 108M20 14Q36 60 26 108M-26 14Q-40 60 -30 102'),
+      cloth(
+        `${TOUSLED_BACK}L-50 74${hem(
+          [-50, 74],
+          [
+            [-44, 112, -34, 102],
+            [-30, 126, -18, 112],
+            [-8, 132, 4, 114],
+            [16, 129, 26, 110],
+            [38, 118, 50, 74],
+          ],
+        )}Z`,
+        h.c,
+      ),
+      hl(
+        h,
+        flow(
+          [
+            [-34, 102],
+            [-18, 112],
+            [4, 114],
+            [26, 110],
+            [-52, 40],
+            [52, 36],
+            [30, -4],
+            [-26, -6],
+          ],
+          [4, 22],
+          0.56,
+        ),
+      ),
+      shine(h.c),
     ],
   },
   {
@@ -482,9 +164,21 @@ const HAIR: Hair[] = [
     group: 'short',
     side: 'none',
     crown: (h) => [
-      ...pair([fillOnly('M36 40C48 44 51 62 47 86L42 78Q42 58 32 46Z', mix(h.c, '#d9b9a0', 0.45))]),
-      cloth('M-41 46C-54 2 -24 -18 8 -17C38 -16 54 8 42 48Q20 34 -4 40Q-26 44 -41 46Z', h.c),
-      hl(h, 'M-30 30Q-10 0 24 2M-14 34Q4 14 34 18'),
+      ...pair([fillOnly('M38 34C49 42 52 60 48 88L43 80Q43 58 33 44Z', mix(h.c, '#d9b9a0', 0.45))]),
+      cloth(
+        `M-45 50C-60 8 -34 -20 4 -22C44 -22 62 6 46 50${hem(
+          [46, 50],
+          [
+            [38, 58, 31, 40],
+            [20, 52, 8, 35],
+            [-8, 50, -20, 37],
+            [-34, 58, -45, 50],
+          ],
+        )}Z`,
+        h.c,
+      ),
+      hl(h, 'M31 40Q36 16 18 -8M8 35Q18 12 4 -10M-20 37Q-12 12 -10 -8M-36 44Q-36 18 -22 2'),
+      shine(h.c, 0.92),
     ],
     bare: true,
     noCap: true,
@@ -493,7 +187,20 @@ const HAIR: Hair[] = [
         'M-49 74C-56 10 -30 -6 0 -6C30 -6 56 10 49 74C48 98 38 112 26 118Q0 124 -26 118C-38 112 -48 98 -49 74Z',
         mix(h.c, '#d9b9a0', 0.4),
       ),
-      cloth('M-46 50C-54 4 -26 -15 0 -15C28 -15 54 4 46 50Q24 64 0 64Q-24 64 -46 50Z', h.c),
+      cloth(
+        `M-48 50C-60 4 -30 -20 0 -20C30 -20 60 4 48 50${hem(
+          [48, 50],
+          [
+            [36, 70, 26, 56],
+            [12, 74, 0, 58],
+            [-14, 72, -26, 55],
+            [-38, 68, -48, 50],
+          ],
+        )}Z`,
+        h.c,
+      ),
+      hl(h, 'M26 56Q28 24 10 2M0 58Q4 26 2 2M-26 55Q-28 24 -8 2'),
+      shine(h.c),
     ],
   },
   {
@@ -506,17 +213,18 @@ const HAIR: Hair[] = [
     noCap: true,
     crown: (h) => [
       cloth(
-        'M-48 74C-58 6 -34 -14 2 -14C38 -14 58 6 48 74C46 52 36 34 0 32C-34 34 -45 52 -48 74Z',
+        'M-49 78C-60 8 -36 -19 2 -19C40 -19 60 8 49 78C49 58 42 42 29 34C17 27 -12 27 -26 34C-41 42 -48 58 -49 78Z',
         h.c,
       ),
-      hl(h, 'M-30 38Q-26 2 0 -8M-12 32Q-6 4 14 -8M10 32Q14 8 30 -2M28 38Q32 20 42 14'),
-    ],
-    rear: (h) => [
-      ...skull(h, 122),
       hl(
         h,
-        'M0 -4V116M-16 0Q-24 60 -16 114M16 0Q24 60 16 114M-32 12Q-42 60 -30 104M32 12Q42 60 30 104',
+        'M-32 38Q-36 10 -14 -10M-20 32Q-20 6 -2 -12M-6 29.5Q-3 6 10 -12M8 29.5Q14 8 24 -8M22 32Q30 14 35 2M-44 56Q-48 28 -36 10M44 56Q50 32 44 14',
       ),
+      shine(h.c),
+    ],
+    rear: (h) => [
+      ...skull(h, 122, 53, true),
+      hl(h, 'M0 0V60M-14 2Q-20 34 -16 70M14 2Q20 34 16 70M-28 10Q-36 40 -30 74M28 10Q36 40 30 74'),
     ],
   },
   {
@@ -529,15 +237,16 @@ const HAIR: Hair[] = [
     noCap: true,
     crown: (h) => [
       cloth(
-        'M-48 74C-58 8 -34 -14 2 -14C40 -13 58 8 48 74C46 58 42 46 33 40C16 46 -8 44 -22 26C-32 34 -46 50 -48 74Z',
+        'M-50 78C-61 10 -36 -19 4 -19C42 -18 61 10 50 78C49 62 46 52 40 46C32 52 20 53 8 48C-6 43 -15 35 -20 25C-27 38 -46 48 -50 78Z',
         h.c,
       ),
-      hl(h, 'M-22 26Q-8 0 20 -4M-18 32Q6 18 36 22'),
+      hl(
+        h,
+        'M-20 25Q-18 4 -8 -12M-19 24Q-4 8 22 6M-14 32Q10 20 38 26M-4 41Q18 34 45 44M-26 34Q-40 26 -46 34M-30 38Q-43 40 -47 52',
+      ),
+      shine(h.c),
     ],
-    rear: (h) => [
-      ...skull(h, 120),
-      hl(h, 'M-20 -4Q10 40 8 112M-24 0Q-40 50 -30 104M10 4Q38 40 32 104'),
-    ],
+    rear: (h) => [...skull(h, 122, 53, true), hl(h, 'M-22 -4Q8 20 12 60M-26 0Q-42 30 -38 66')],
   },
   {
     id: 'buzz',
@@ -576,13 +285,7 @@ const HAIR: Hair[] = [
     en: 'pixie cut',
     group: 'short',
     side: 'burn',
-    rear: (h) => [
-      cloth(
-        'M-52 78C-60 6 -34 -10 0 -10C34 -10 60 6 52 78L46 104L38 98L32 118L20 110L8 126L-6 114L-20 122L-30 106L-42 108Z',
-        h.c,
-      ),
-      hl(h, 'M-6 6Q-14 60 -6 112M18 8Q36 60 24 108M-26 12Q-42 60 -32 104'),
-    ],
+    rear: (h) => skull(h, 118, 55, true),
   },
   {
     id: 'mohawk',
@@ -619,8 +322,7 @@ const HAIR: Hair[] = [
     en: 'chin-length bob',
     group: 'short',
     side: 'chin',
-    back: (h) => fall(h, 142, 61, 'blunt'),
-    rear: (h) => fall(h, 142, 61, 'blunt'),
+    loose: [140, 62, 'blunt'],
   },
   {
     id: 'finger',
@@ -630,21 +332,48 @@ const HAIR: Hair[] = [
     side: 'none',
     bare: true,
     noCap: true,
-    back: (h) => fall(h, 126, 57, 'curly'),
+    back: (h) => [
+      cloth(
+        'M-46 70V112Q-40 124 -28 118Q-16 127 0 120Q16 127 28 118Q40 124 46 112V70Z',
+        behind(h).c,
+      ),
+    ],
     crown: (h) => [
       cloth(
-        'M-52 104C-64 92 -58 80 -54 68C-60 8 -34 -12 2 -12C38 -12 60 8 54 68C60 82 62 94 52 104C44 96 48 84 44 74C46 60 36 52 28 44C10 54 -14 52 -26 34C-38 44 -40 56 -45 70C-46 84 -44 96 -52 104Z',
+        'M-34 116C-52 116 -62 104 -57 91C-64 82 -62 70 -56 62C-61 14 -38 -16 3 -16C40 -16 61 14 56 62C62 70 64 82 57 91C62 104 52 116 34 116C44 110 47 101 43 92C50 83 49 74 45 67C47 56 41 49 32 47C20 45 14 53 2 50C-11 47 -15 33 -25 23C-30 37 -42 42 -45 56C-50 64 -50 74 -45 84C-41 95 -45 109 -34 116Z',
         h.c,
+      ),
+      /* 波紋：一道深、一道亮 */
+      fillOnly(
+        'M-23 20C-8 24 -4 36 10 36C24 36 32 26 47 34C34 34 28 45 12 43C-6 41 -10 30 -23 20ZM-20 8C-4 6 0 18 14 18C28 18 34 6 49 16C36 14 30 26 15 25C-2 24 -8 12 -20 8Z',
+        strandInk(h.c),
+        0.32,
+      ),
+      fillOnly(
+        'M-18 14C-3 13 1 26 14 27C28 27 35 17 49 24C36 23 29 33 13 32C-3 31 -6 20 -18 14ZM-10 -4C4 -4 6 6 18 7C30 7 34 -1 42 3C34 4 30 13 18 12C4 11 0 1 -10 -4Z',
+        glow(h.c),
+        0.6,
       ),
       hl(
         h,
-        'M-26 34Q-10 18 6 26T38 18M-32 26Q-14 2 6 10T34 2M-46 62q8 -6 6 -14M46 62q-8 -6 -8 -14',
-        0.6,
+        'M-25 23Q-22 4 -8 -12M-30 30Q-44 32 -50 48M-33 20Q-47 22 -52 38M54 64Q49 74 54 88M-54 66Q-49 76 -54 90',
       ),
     ],
     rear: (h) => [
-      ...fall(h, 126, 57, 'curly'),
-      hl(h, 'M-44 30Q-22 16 0 30T44 30M-50 56Q-24 42 0 56T50 56M-54 84Q-26 70 0 84T54 84', 0.6),
+      cloth(
+        'M2 -16C40 -16 61 14 57 60C63 70 65 82 58 91C64 104 54 118 40 116C32 126 18 126 10 118C2 126 -10 126 -16 118C-26 126 -40 124 -44 114C-58 114 -64 102 -58 90C-65 82 -63 70 -57 60C-61 14 -38 -16 2 -16Z',
+        h.c,
+      ),
+      fillOnly(
+        'M-55 28C-36 20 -20 38 0 30C20 22 36 38 56 28C36 46 20 32 0 40C-20 48 -36 30 -55 28ZM-59 60C-36 52 -20 70 0 62C20 54 36 70 59 60C36 78 20 64 0 72C-20 80 -36 62 -59 60ZM-59 92C-36 84 -20 102 0 94C20 86 36 102 59 92C36 110 20 96 0 104C-20 112 -36 94 -59 92Z',
+        strandInk(h.c),
+        0.32,
+      ),
+      fillOnly(
+        'M-54 20C-36 12 -20 30 0 22C20 14 36 30 55 20C36 34 20 22 0 29C-20 36 -36 20 -54 20ZM-59 52C-36 44 -20 62 0 54C20 46 36 62 59 52C36 66 20 54 0 61C-20 68 -36 52 -59 52Z',
+        glow(h.c),
+        0.5,
+      ),
     ],
   },
   {
@@ -653,13 +382,32 @@ const HAIR: Hair[] = [
     en: 'wolf cut with layered ends',
     group: 'medium',
     side: 'chin',
-    back: (h) => fall(h, 186, 60, 'layer'),
+    loose: [186, 60, 'layer'],
     rear: (h) => [
       ...fall(h, 186, 60, 'layer'),
       cloth(
-        'M-51 58C-56 3 -32 -9 0 -9C32 -9 56 3 51 58L58 104L44 98L38 118L24 106L12 124L0 108L-14 124L-26 106L-40 118L-46 98L-58 104Z',
-        light(h.c, 0.05),
+        `M-54 58C-58 12 -37 -14 0 -14C37 -14 58 12 54 58L55 84${hem(
+          [55, 84],
+          [
+            [62, 112, 42, 100],
+            [32, 124, 20, 106],
+            [6, 130, -6, 108],
+            [-20, 126, -30, 104],
+            [-46, 120, -55, 84],
+          ],
+        )}Z`,
+        h.c,
       ),
+      hl(
+        h,
+        flow([
+          [42, 100],
+          [20, 106],
+          [-6, 108],
+          [-30, 104],
+        ]),
+      ),
+      shine(h.c, 1.05),
     ],
   },
   {
@@ -668,8 +416,7 @@ const HAIR: Hair[] = [
     en: 'shoulder-length straight hair',
     group: 'medium',
     side: 'chin',
-    back: (h) => fall(h, 206, 62, 'straight'),
-    rear: (h) => fall(h, 206, 62, 'straight'),
+    loose: [206, 62, 'straight'],
   },
   {
     id: 'shoulder-wavy',
@@ -677,8 +424,7 @@ const HAIR: Hair[] = [
     en: 'shoulder-length wavy hair',
     group: 'medium',
     side: 'chin',
-    back: (h) => fall(h, 206, 68, 'wavy'),
-    rear: (h) => fall(h, 206, 68, 'wavy'),
+    loose: [206, 68, 'wavy'],
   },
   {
     id: 'man-long',
@@ -686,8 +432,7 @@ const HAIR: Hair[] = [
     en: 'tousled chin-length hair tucked behind the ears',
     group: 'medium',
     side: 'burn',
-    back: (h) => fall(h, 172, 56, 'layer'),
-    rear: (h) => fall(h, 172, 56, 'layer'),
+    loose: [172, 56, 'layer'],
   },
   {
     id: 'afro',
@@ -732,8 +477,7 @@ const HAIR: Hair[] = [
     en: 'long straight hair',
     group: 'long',
     side: 'chest',
-    back: (h) => fall(h, 336, 72, 'straight'),
-    rear: (h) => fall(h, 336, 72, 'straight'),
+    loose: [336, 72, 'straight'],
   },
   {
     id: 'long-wavy',
@@ -741,8 +485,7 @@ const HAIR: Hair[] = [
     en: 'long wavy hair',
     group: 'long',
     side: 'chest',
-    back: (h) => fall(h, 330, 82, 'wavy'),
-    rear: (h) => fall(h, 330, 82, 'wavy'),
+    loose: [330, 82, 'wavy'],
   },
   {
     id: 'long-curly',
@@ -750,8 +493,7 @@ const HAIR: Hair[] = [
     en: 'voluminous long curly hair',
     group: 'long',
     side: 'chest',
-    back: (h) => fall(h, 310, 96, 'curly', -14),
-    rear: (h) => fall(h, 310, 96, 'curly', -14),
+    loose: [310, 96, 'curly'],
   },
   {
     id: 'hime',
@@ -759,8 +501,7 @@ const HAIR: Hair[] = [
     en: 'long straight hime-cut hair',
     group: 'long',
     side: 'hime',
-    back: (h) => fall(h, 370, 70, 'blunt'),
-    rear: (h) => fall(h, 370, 70, 'blunt'),
+    loose: [370, 70, 'blunt'],
   },
   {
     id: 'very-long',
@@ -768,8 +509,7 @@ const HAIR: Hair[] = [
     en: 'extremely long flowing hair past the waist',
     group: 'long',
     side: 'chest',
-    back: (h) => fall(h, 590, 100, 'point'),
-    rear: (h) => fall(h, 590, 100, 'point'),
+    loose: [590, 100, 'point'],
   },
   {
     id: 'half-up',
@@ -777,13 +517,18 @@ const HAIR: Hair[] = [
     en: 'half-up half-down hair',
     group: 'long',
     side: 'chest',
-    back: (h) => fall(h, 320, 72, 'wavy'),
+    loose: [320, 72, 'wavy'],
     rear: (h) => [
       ...fall(h, 320, 72, 'wavy'),
       cloth(
-        'M-51 66C-56 3 -32 -9 0 -9C32 -9 56 3 51 66Q26 84 8 78L16 170L0 186L-16 170L-8 78Q-26 84 -51 66Z',
-        light(h.c, 0.06),
+        'M-54 62C-58 12 -37 -14 0 -14C37 -14 58 12 54 62Q26 84 7 78C16 104 18 138 8 164Q6 176 0 184Q-8 172 -9 160C-18 134 -15 104 -7 78Q-26 84 -54 62Z',
+        light(h.c, 0.05),
       ),
+      hl(
+        h,
+        'M50 58Q30 40 6 74M-50 58Q-30 40 -6 74M34 66Q24 30 2 70M-34 66Q-24 30 -2 70M2 84Q4 124 0 160',
+      ),
+      shine(h.c, 1.05),
       tie(0, 78),
     ],
   },
@@ -807,7 +552,7 @@ const HAIR: Hair[] = [
     en: 'low ponytail',
     group: 'tied',
     side: 'chin',
-    back: (h) => tail(h, 16, 140, 160, 18, 26),
+    back: (h) => tail(behind(h), 16, 140, 160, 18, 26),
     rear: (h) => [...skull(h), pull(h, 0, 122), ...tail(h, 1, 126, 190, 24, 3), tie(0, 126)],
   },
   {
@@ -847,10 +592,10 @@ const HAIR: Hair[] = [
     en: 'curly drill twin tails',
     group: 'tied',
     side: 'chin',
-    back: (h) => both(() => tail(h, 44, 28, 240, 25, 42, 1)),
+    back: (h) => both(() => tail(h, 44, 28, 240, 25, 38, 2)),
     crown: () => pair([tie(50, 30, '#c9544d', 9)]),
     rear: (h) => [
-      ...both(() => tail(h, 44, 28, 240, 25, 42, 1)),
+      ...both(() => tail(h, 44, 28, 240, 25, 38, 2)),
       ...skull(h),
       seam('M0 -6V130', dark(h.c, 0.4), 2.4),
       ...pair([tie(50, 30, '#c9544d', 9)]),
@@ -862,7 +607,7 @@ const HAIR: Hair[] = [
     en: 'low twin tails',
     group: 'tied',
     side: 'chin',
-    back: (h) => both(() => tail(h, 38, 126, 190, 19, 22)),
+    back: (h) => both(() => tail(behind(h), 38, 126, 190, 19, 22)),
     rear: (h) => [
       ...both(() => tail(h, 38, 122, 200, 20, 20)),
       ...skull(h),
@@ -937,7 +682,7 @@ const HAIR: Hair[] = [
     en: 'elegant low chignon bun',
     group: 'tied',
     side: 'none',
-    back: (h) => bun(h, 0, 132, 34),
+    back: (h) => bun(behind(h), 0, 132, 34),
     rear: (h) => [...skull(h), pull(h, 0, 112), ...bun(h, 0, 122, 30)],
   },
   {
@@ -998,7 +743,8 @@ const HAIR: Hair[] = [
     en: 'long hair with a topknot, ancient Chinese style',
     group: 'tied',
     side: 'chest',
-    back: (h) => [...fall(h, 310, 64, 'straight'), ...bun(h, 0, -20, 18)],
+    loose: [310, 64, 'straight'],
+    back: (h) => [...fall(behind(h), 310, 64, 'straight'), ...bun(h, 0, -20, 18)],
     crown: () => [cloth('M-14 -14H14L10 -26H-10Z', '#d3a84a'), seam('M-24 -20H24', '#d3a84a', 4)],
     bare: true,
     rear: (h) => [
@@ -1014,8 +760,9 @@ const HAIR: Hair[] = [
     en: 'ornate ancient Chinese updo with looped buns',
     group: 'special',
     side: 'chest',
+    loose: [300, 62, 'straight'],
     back: (h) => [
-      ...fall(h, 300, 62, 'straight'),
+      ...fall(behind(h), 300, 62, 'straight'),
       ...both(() => [
         cloth('M6 -6C4 -58 44 -66 46 -34C47 -12 26 -2 16 4Z', h.c),
         cloth(oval(28, -34, 9, 11), '#ffffff', { fill: undefined }),
@@ -1056,97 +803,203 @@ const HAIR: Hair[] = [
     ],
   },
 ];
+/** 正面：身體後面的頭髮 */
+export const hairBack = (hair: Hair, h: Strand): Shape[] =>
+  hair.back?.(h) ?? (hair.loose ? fall(behind(h), ...hair.loose) : []);
+/** 背面 */
+export const hairRear = (hair: Hair, h: Strand): Shape[] =>
+  hair.rear?.(h) ?? (hair.loose ? fall(h, ...hair.loose) : []);
 export const HAIRS: readonly Hair[] = HAIR;
 export const HAIR_BY_ID: ReadonlyMap<string, Hair> = new Map(HAIR.map((h) => [h.id, h]));
 export const HAIR_IDS = HAIR.map((h) => h.id);
 
-/** 正面、臉的上面：髮頂、瀏海、兩側 */
-export function hairFront(hair: Hair, bangs: BangId, h: Strand): Shape[] {
+/** 瀏海：每一種的下緣（從右邊耳上到左邊耳上），和分岔的地方 */
+interface Fringe {
+  cut: string;
+  /** 髮絲從這裡往髮旋流 */
+  to: readonly Pt[];
+  root?: Pt;
+}
+const clumps = (from: Pt, lead: string, list: readonly Clump[], tailTo = 'Z'): Fringe => ({
+  cut: `${lead}${hem(from, list)}${tailTo}`,
+  to: list.map((c): Pt => [c[2], c[3]]),
+});
+const FRINGE: Record<BangId, Fringe> = {
+  none: {
+    cut: 'C51 56 41 38 24 33Q0 28 -24 33C-41 38 -51 56 -52 76Z',
+    to: [
+      [42, 46],
+      [27, 34],
+      [10, 30.5],
+      [-8, 30.5],
+      [-25, 33.5],
+      [-41, 45],
+    ],
+  },
+  full: {
+    cut: 'C50 66 47 58 45 54Q45 62 43.5 68Q36 71 29 70.5L27 58L24 71.5Q12 73.5 2 73L0 60L-4 73Q-16 72.5 -26 70.5L-29 58L-31 70Q-38 69.5 -43.5 67Q-45 60 -45 54C-47 58 -50 66 -52 76Z',
+    to: [
+      [45, 54],
+      [27, 58],
+      [0, 60],
+      [-29, 58],
+      [-45, 54],
+      [14, 70],
+      [-15, 70],
+    ],
+  },
+  airy: clumps([44, 54], 'C50 64 46 58 44 54', [
+    [42, 78, 33, 46],
+    [28, 66, 21, 42],
+    [15, 76, 6, 40],
+    [-1, 67, -8, 41],
+    [-11, 77, -21, 43],
+    [-29, 67, -35, 47],
+    [-43, 78, -46, 55],
+  ]),
+  side: clumps([19, 26], 'C51 58 40 38 19 26', [
+    [2, 60, -5, 52],
+    [-14, 68, -21, 57],
+    [-33, 74, -38, 62],
+    [-47, 92, -52, 76],
+  ]),
+  curtain: {
+    cut: `C52 88 51 100 46 110Q45 92 38 78Q28 56 4 25Q-20 56 -34 76Q-44 92 -46 110C-51 100 -52 88 -52 76Z`,
+    to: [
+      [38, 78],
+      [24, 53],
+      [46, 100],
+      [-34, 76],
+      [-20, 52],
+      [-46, 100],
+    ],
+    root: [4, 4],
+  },
+  middle: {
+    cut: 'C51 58 36 42 3 22C-30 42 -50 58 -52 76Z',
+    to: [
+      [44, 52],
+      [28, 38],
+      [14, 28],
+      [-10, 29],
+      [-26, 38],
+      [-43, 52],
+    ],
+    root: [3, -4],
+  },
+  choppy: clumps([45, 56], 'C50 66 47 60 45 56', [
+    [45, 88, 36, 52],
+    [33, 72, 25, 46],
+    [17, 82, 8, 44],
+    [3, 69, -4, 43],
+    [-9, 81, -18, 46],
+    [-27, 70, -32, 50],
+    [-43, 88, -46, 57],
+  ]),
+  oneeye: clumps([26, 30], 'C51 58 42 40 26 30', [
+    [2, 104, -10, 90],
+    [-20, 118, -28, 98],
+    [-40, 114, -52, 76],
+  ]),
+  swept: clumps([46, 56], 'C51 66 48 60 46 56', [
+    [47, 66, 37, 44],
+    [37, 62, 24, 38],
+    [20, 60, 6, 35],
+    [-2, 57, -14, 36],
+    [-26, 58, -33, 42],
+    [-45, 64, -48, 56],
+  ]),
+  spiky: clumps([44, 52], 'C52 66 48 58 44 52', [
+    [51, 78, 33, 45],
+    [32, 70, 18, 42],
+    [8, 78, -2, 41],
+    [-12, 74, -20, 44],
+    [-34, 72, -36, 49],
+    [-50, 80, -48, 58],
+  ]),
+};
+/** 兩側垂在臉旁邊的 */
+const LOCKS: Record<NonNullable<Hair['side']>, readonly [shape: string, lines: string]> = {
+  none: ['', ''],
+  burn: ['M42 40C52 48 54.5 70 50 91Q48.5 101 44.5 107Q45 95 43.5 86Q46 68 46 54Z', ''],
+  chin: [
+    'M42 36C59 48 65 92 58 140Q56 150 50 158Q51 149 49 141Q47 152 40 161Q43 142 42 124Q41 104 43.5 92Q46 72 46 54Z',
+    'M46 60Q54 96 49 141M52 66Q60 104 57 136',
+  ],
+  chest: [
+    'M42 36C61 50 68 112 63 186C62 222 58 248 50 270Q51 256 48 246Q45 258 38 266C45 224 45 180 42 140Q40 110 43.5 92Q46 72 46 54Z',
+    'M46 60Q56 130 48 246M52 66Q63 140 57 230M44 118Q50 180 45 228',
+  ],
+  hime: [
+    'M42 36C59 46 63 80 61 143Q50 147 38 144Q41 108 43.5 92Q46 72 46 54Z',
+    'M46 60Q53 98 50 141M52 66Q59 104 56 141',
+  ],
+};
+/** 正面、臉的上面：髮頂、瀏海、兩側。`under` 是臉：瀏海在額頭上落一圈影子 */
+export function hairFront(
+  hair: Hair,
+  bangs: BangId,
+  h: Strand,
+  under?: { skin: string; face: string },
+): Shape[] {
+  if (hair.id === 'bald') return [];
   const out: Shape[] = [];
   const c = h.c;
-  if (hair.id === 'bald') return [];
-  if (hair.crown && hair.noCap) return [...hair.crown(h)];
-  const side = hair.side ?? 'none';
-  /* 兩側垂下來的 */
-  const locks: Record<NonNullable<Hair['side']>, string> = {
-    none: '',
-    burn: 'M41 44C50 52 51 74 47 94L42 84Q42 62 34 50Z',
-    chin: 'M37 40C56 52 60 96 55 146L48 158L46 140L39 146C42 108 44 74 31 50Z',
-    chest: 'M37 40C57 54 62 110 60 190C60 226 54 252 50 266L45 244L38 254C44 190 46 92 31 50Z',
-    hime: 'M34 40C56 48 60 78 59 142L36 143C39 106 42 74 30 48Z',
-  };
-  if (locks[side])
-    out.push(
-      ...pair([
-        cloth(locks[side], c),
-        ...(side === 'burn'
-          ? []
-          : [hl(h, side === 'chest' ? 'M48 74Q54 150 50 236' : 'M47 70Q52 104 48 136')]),
-      ]),
-    );
+  const cast = (d: string): Shape[] =>
+    under
+      ? [
+          {
+            type: 'group',
+            clip: under.face,
+            items: [
+              { type: 'group', x: 1.5, y: 6.5, items: [fillOnly(d, skinShade(under.skin), 0.9)] },
+            ],
+          },
+        ]
+      : [];
+  if (hair.crown && hair.noCap) {
+    const top = hair.crown(h);
+    const big = top.find((v) => v.type === 'path' && v.stroke === INK);
+    return [...(big?.type === 'path' ? cast(big.d) : []), ...top];
+  }
+  const [lock, lines] = LOCKS[hair.side ?? 'none'];
+  const b: BangId = hair.bare && bangs !== 'middle' ? 'none' : bangs;
+  const f = FRINGE[b];
+  /* 蓬亂短髮的外框是翹起來的；其他都是順順的一圈 */
+  const cap = hair.id === 'textured' ? `${TOUSLED}L52 76${f.cut}` : CAP + f.cut;
+  out.push(...cast(cap));
+  if (lock) out.push(...pair([cloth(lock, c), ...(lines ? [hl(h, lines)] : [])]));
   if (hair.id === 'side-braid')
     out.push(
       mirror(
         braid(
           h,
           [
-            [46, 96],
-            [56, 160],
+            [48, 100],
+            [57, 164],
             [44, 280],
           ],
-          20,
+          21,
         ),
       ),
     );
   if (hair.id === 'braids')
     out.push(
       ...pair([
-        cloth('M36 42C52 54 54 88 51 116L42 118Q44 78 31 50Z', c),
+        cloth('M36 38C53 50 57 88 53 120L43 121Q46 78 31 48Z', c),
         ...braid(
           h,
           [
-            [50, 118],
+            [49, 118],
             [58, 180],
             [54, 292],
           ],
-          19,
+          20,
         ),
       ]),
     );
-  /* 髮頂 */
-  const cap = 'M-49 78C-59 6 -34 -11 0 -11C34 -11 59 6 49 78';
-  const cut: Record<BangId, string> = {
-    none: 'C47 52 34 33 0 32C-34 33 -47 52 -49 78Z',
-    full: 'L43 72L38 77Q32 72 28 77Q20 71 14 77Q6 71 0 77Q-8 71 -14 77Q-22 71 -28 77Q-34 72 -38 77L-43 72Z',
-    airy: 'C47 60 42 52 38 48L34 74L27 52L18 78L12 52L2 76L-4 52L-14 79L-20 52L-30 75L-36 48C-42 52 -47 60 -49 78Z',
-    side: 'C48 60 44 50 38 42C26 66 -6 78 -36 76C-24 70 -16 60 -12 50C-22 66 -36 72 -49 78Z',
-    curtain:
-      'C50 62 46 54 41 50C38 72 40 84 46 96C28 88 12 62 3 30C-8 62 -26 88 -44 96C-39 84 -37 72 -40 50C-46 54 -50 62 -49 78Z',
-    middle: 'C48 58 40 40 3 26C-38 40 -47 58 -49 78Z',
-    choppy: 'L44 58L38 80L30 60L25 84L14 60L6 82L-4 58L-10 86L-20 60L-28 82L-34 58L-42 80L-45 60Z',
-    oneeye:
-      'C48 58 44 46 36 38C34 74 22 104 -4 120C-2 112 -2 106 -4 100C-14 108 -26 112 -38 112C-44 100 -47 88 -49 78Z',
-    swept: 'C47 56 42 46 34 40L40 26L14 42L18 28L-10 46L-8 32L-32 56L-32 42C-42 52 -46 64 -49 78Z',
-    spiky: 'L45 54L40 72L31 50L22 76L13 50L3 80L-7 50L-15 74L-24 50L-34 74L-39 50L-47 66Z',
-  };
-  const b: BangId = hair.bare && bangs !== 'middle' ? 'none' : bangs;
-  /* 蓬亂短髮的刺在髮頂下面 */
-  if (hair.crown && hair.id === 'textured') out.push(...hair.crown(h));
-  out.push(cloth(cap + cut[b], c));
-  const shine: Partial<Record<BangId, string>> = {
-    full: 'M-26 70Q-28 40 -12 14M-4 70Q-4 40 0 12M22 70Q24 40 12 14',
-    side: 'M-30 72Q8 58 18 10M-14 70Q26 52 30 16',
-    curtain: 'M3 30Q22 44 40 78M3 30Q-18 44 -38 78M4 22Q30 30 42 50M2 22Q-28 30 -41 50',
-    middle: 'M3 26V-8M12 26Q34 30 44 54M-6 26Q-30 30 -42 54',
-    none: 'M-24 34Q-20 8 0 -4M4 32Q8 8 22 0M24 35Q30 20 36 16',
-    oneeye: 'M24 24Q18 78 -6 106M6 16Q-8 70 -30 104M-16 18Q-32 56 -40 98',
-    swept: 'M-30 50Q-14 14 20 4M-8 40Q10 14 36 14',
-  };
-  out.push(hl(h, shine[b] ?? 'M-24 58Q-22 30 -8 8M2 56Q2 30 4 8M26 56Q26 34 16 12'));
-  out.push(
-    path('M-30 12Q-6 -1 20 6', { stroke: '#ffffff', width: 5, opacity: 0.28, cap: 'round' }),
-  );
-  if (hair.crown && hair.id !== 'textured') out.push(...hair.crown(h));
+  out.push(cloth(cap, c), hl(h, flow(f.to, f.root)), shine(c));
+  if (hair.crown) out.push(...hair.crown(h));
   return out;
 }
 
@@ -1414,24 +1267,3 @@ export const RACES: readonly Race[] = [
   },
 ];
 export const RACE_BY_ID: ReadonlyMap<string, Race> = new Map(RACES.map((r) => [r.id, r]));
-export function ears(kind: NonNullable<Race['ears']>, skin: string): Shape[] {
-  switch (kind) {
-    case 'none':
-      return [];
-    case 'elf':
-      return pair([
-        cloth('M43 74C58 62 84 54 104 56C92 78 70 100 45 104Z', skin),
-        fold('M50 88Q66 74 88 64', skin, 0.5),
-      ]);
-    case 'fin':
-      return pair([
-        cloth('M43 70L92 48L80 72L96 78L78 90L86 106L45 106Z', mix(skin, '#4a9aa8', 0.6)),
-        fold('M48 80L84 56M48 88L88 79M48 97L80 101', '#4a9aa8', 0.6),
-      ]);
-    default:
-      return pair([
-        cloth('M43 76C54 68 60 80 56 94C54 104 48 108 43 105Z', skin),
-        fold('M48 82Q54 84 50 98', skin, 0.5),
-      ]);
-  }
-}

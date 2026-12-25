@@ -1,6 +1,6 @@
 /**
  * 內建的範例人物（本站自己畫的半身像，1000 × 1300）：只用灰階與少量金色，配色交給「分色」。
- * 頭髮是一束一束的髮絡：每束有底、暗邊、亮絲，換掉零件就是另一個人。
+ * 頭髮是一整團：外圍一起描邊，裡面只有大的髮束之間的暗面、少數髮絲線和一圈光澤，換掉零件就是另一個人。
  */
 import type { Picture, Shape } from '@/core/vector';
 import { circle, createRandom, mix, num, type Pt, path, smooth } from '@/core/vector/kit';
@@ -163,6 +163,29 @@ function hairLock(l: Lock, t: Tone, side: number, lit = true): Shape[] {
       : []),
   ];
 }
+/**
+ * 一整團頭髮：全部的髮束先一起描邊再一起填色，中間就不會有一條條平行的線。
+ * lines 是哪幾束要畫暗面與髮絲（不給＝隔一束畫一次）。
+ */
+function mass(
+  list: readonly (readonly [Lock, number])[],
+  t: Tone,
+  lines = (i: number): boolean => i % 2 === 0,
+): Shape[] {
+  const d = list.map(([l]) => lock(...l)).join('');
+  return [
+    path(d, { fill: t.dark, stroke: t.dark, width: 7, join: 'round' }),
+    path(d, { fill: t.base }),
+    ...list.flatMap(([l, side], i): Shape[] =>
+      lines(i)
+        ? [
+            path(shift(l, side * 0.3, 0.34), { fill: t.dark, opacity: 0.55 }),
+            path(shift(l, side * -0.16, 0.045), { fill: t.dark, opacity: 0.8 }),
+          ]
+        : [path(shift(l, side * 0.32, 0.1), { fill: t.dark, opacity: 0.7 })],
+    ),
+  ];
+}
 const flip = (items: Shape[]): Shape => ({ type: 'group', x: 1000, mirror: true, items });
 
 function eye(l: Look): Shape[] {
@@ -309,7 +332,13 @@ function backHair(l: Look): Shape[] {
   const r = createRandom(`spot-back-${l.seed}`);
   const t = l.hair;
   const out: Shape[] = [];
-  const add = (k: Lock, side: number, lit = true) => out.push(...hairLock(k, t, side, lit));
+  let pile: [Lock, number][] = [];
+  const add = (k: Lock, side: number) => pile.push([k, side]);
+  /** 把目前的髮束畫成一團 */
+  const close = () => {
+    out.push(...mass(pile, t));
+    pile = [];
+  };
   const cap =
     'M300 520C262 330 330 190 500 184C670 190 738 330 700 520C690 640 660 700 500 700C340 700 310 640 300 520Z';
   if (l.back === 'long') {
@@ -320,38 +349,38 @@ function backHair(l: Look): Shape[] {
       ),
     );
     for (const m of [1, -1])
-      for (let i = 0; i < 9; i++) {
-        const u = i / 8;
+      for (let i = 0; i < 5; i++) {
+        const u = i / 4;
         const x = 500 - m * (70 + 112 * u);
         add(
           [
-            [x, 300 + 60 * u],
-            [x - m * (44 + 44 * u), 560],
-            [x - m * (10 + 90 * u + r.signed() * 24), 900],
-            [x - m * (60 + 150 * u + r.signed() * 50), 1130 + r.signed() * 90 - 40 * u],
-            r.range(46, 74),
+            [x + m * 62 * u, 300],
+            [x - m * 18 * u, 500],
+            [x - m * (20 + 56 * u + r.signed() * 14), 860],
+            [x - m * (10 + 92 * u + r.signed() * 20), 1150 + r.signed() * 50 - 60 * u],
+            r.range(108, 126),
           ],
           m,
         );
       }
+    /* 外側翹起來的一小撮 */
     for (const m of [1, -1])
-      for (let i = 0; i < 3; i++)
-        add(
-          [
-            [500 - m * 184, 420 + i * 40],
-            [500 - m * (240 + i * 20), 640],
-            [500 - m * (240 + i * 60), 820],
-            [500 - m * (330 + i * 56), 930 + i * 60],
-            20 - i * 3,
-          ],
-          m,
-          false,
-        );
+      add(
+        [
+          [500 - m * 170, 460],
+          [500 - m * 214, 640],
+          [500 - m * 226, 800],
+          [500 - m * 330, 950],
+          46,
+        ],
+        m,
+      );
+    close();
   } else if (l.back === 'twin') {
     out.push(path(cap, { fill: t.dark }));
     for (const m of [1, -1]) {
-      for (let i = 0; i < 7; i++) {
-        const u = i / 6;
+      for (let i = 0; i < 4; i++) {
+        const u = i / 3;
         add(
           [
             [500 - m * 196, 336],
@@ -361,11 +390,12 @@ function backHair(l: Look): Shape[] {
               500 - m * (230 + 190 * u + r.signed() * 40),
               1080 - 170 * Math.abs(u - 0.4) + r.signed() * 50,
             ],
-            r.range(44, 66),
+            r.range(96, 118),
           ],
           m,
         );
       }
+      close();
       out.push(
         path(
           `M${500 - m * 232} 300c${-m * 20} 14 ${-m * 24} 54 ${-m * 4} 76c${m * 22} -10 ${m * 30} -60 ${m * 4} -76Z`,
@@ -406,25 +436,27 @@ function backHair(l: Look): Shape[] {
         [[326, 1204], [326 + s * 14, 1230], [320 + s * 30, 1262], [310 + s * 34, 1296], 26],
         s || 1,
       );
+    close();
   } else {
     const long = l.back === 'bob' ? 740 : 690;
     out.push(path(cap, { fill: t.dark }));
     for (const m of [1, -1])
-      for (let i = 0; i < 6; i++) {
-        const u = i / 5;
+      for (let i = 0; i < 4; i++) {
+        const u = i / 3;
         const x = 500 - m * (90 + 76 * u);
         const tip = l.back === 'bob' ? 34 - 40 * u : 26 + r.range(10, 34) * u;
         add(
           [
-            [x, 270 + 40 * u],
-            [x - m * (44 + 30 * u), 400],
-            [x - m * (50 + 14 * u), 560],
+            [x + m * 54 * u, 280 + 30 * u],
+            [x - m * (26 + 8 * u), 410],
+            [x - m * (44 + 10 * u), 560],
             [x - m * tip, long - 60 * u + r.signed() * 24],
-            r.range(52, 70),
+            r.range(88, 104),
           ],
           m,
         );
       }
+    close();
   }
   return out;
 }
@@ -433,119 +465,134 @@ function bangs(l: Look): Shape[] {
   const t = l.hair;
   const out: Shape[] = [];
   const crown: Pt = [500, 212];
+  /** 頭頂到額頭的一整片，髮束從下緣長出來 */
   const top =
-    'M316 470C286 330 340 196 500 190C660 196 714 330 684 470C660 400 640 380 600 392C540 360 450 360 400 392C356 380 336 400 316 470Z';
-  out.push(path(top, { fill: t.base, stroke: t.dark, width: 3.2 }));
+    'M314 470C284 330 338 194 500 188C662 194 716 330 686 470C664 424 640 404 604 404C540 380 460 380 396 404C360 404 336 424 314 470Z';
+  const pile: [Lock, number][] = [];
   const add = (tip: Pt, w: number, bow: number) => {
     const m = tip[0] < 500 ? 1 : -1;
-    out.push(
-      ...hairLock(
+    pile.push([
+      [
+        [crown[0] + (tip[0] - 500) * 0.4, crown[1] + 40],
+        [500 + (tip[0] - 500) * (0.94 + bow), 300],
+        [tip[0] + (tip[0] - 500) * bow, 400],
+        tip,
+        w,
+      ],
+      m,
+    ]);
+  };
+  /** 臉旁邊垂下來的兩束 */
+  const sides = (tip: Pt, w: number) => {
+    for (const m of [1, -1])
+      pile.push([
         [
-          [crown[0] + (tip[0] - 500) * 0.3, crown[1] + 6],
-          [500 + (tip[0] - 500) * (0.9 + bow), 286],
-          [tip[0] + (tip[0] - 500) * bow, 390],
-          tip,
+          [500 - m * 128, 300],
+          [500 - m * 196, 420],
+          [500 - m * (tip[0] + 14), tip[1] - 190],
+          [500 - m * tip[0], tip[1] + (m > 0 ? 0 : -26)],
           w,
         ],
-        t,
         m,
-      ),
-    );
+      ]);
   };
   if (l.bangs === 'hime') {
-    for (const x of [352, 648, 392, 608, 434, 566, 474, 528])
-      add([x, 498 + r.signed() * 12 - Math.abs(x - 500) * 0.04], 70, 0.1);
-    for (const m of [1, -1])
-      out.push(
-        ...hairLock(
-          [
-            [500 - m * 118, 300],
-            [500 - m * 190, 420],
-            [500 - m * 176, 640],
-            [500 - m * 158, 830],
-            66,
-          ],
-          t,
-          m,
-        ),
-        ...hairLock(
-          [
-            [500 - m * 150, 320],
-            [500 - m * 206, 460],
-            [500 - m * 200, 640],
-            [500 - m * 204, 780],
-            34,
-          ],
-          t,
-          m,
-        ),
-      );
+    sides([160, 830], 86);
+    for (const [x, y, w] of [
+      [366, 500, 96],
+      [634, 496, 98],
+      [430, 512, 104],
+      [566, 506, 100],
+      [498, 518, 92],
+    ] as const)
+      add([x, y + r.signed() * 5], w, 0.08);
   } else if (l.bangs === 'side') {
     for (const [x, y, w] of [
-      [340, 560, 60],
-      [372, 520, 66],
-      [660, 600, 58],
-      [636, 560, 70],
-      [596, 556, 76],
-      [552, 540, 74],
-      [506, 512, 66],
-      [452, 486, 58],
-      [410, 480, 56],
+      [344, 590, 84],
+      [394, 508, 88],
+      [660, 620, 86],
+      [610, 560, 108],
+      [532, 540, 112],
+      [456, 500, 96],
     ] as const) {
-      const m = x < 400 ? 1 : -1;
-      out.push(
-        ...hairLock(
-          [
-            [430, 214],
-            [x < 400 ? 372 : 480 + (x - 480) * 0.5, 270],
-            [x + (x < 400 ? -8 : 34), 400],
-            [x + r.signed() * 8, y],
-            w,
-          ],
-          t,
-          m,
-        ),
-      );
+      const m = x < 420 ? 1 : -1;
+      pile.push([
+        [
+          [440, 236],
+          [x < 420 ? 366 : 480 + (x - 480) * 0.5, 286],
+          [x + (x < 420 ? -12 : 38), 400],
+          [x + r.signed() * 6, y],
+          w,
+        ],
+        m,
+      ]);
     }
   } else if (l.bangs === 'middle') {
     for (const m of [1, -1])
       for (const [x, y, w] of [
-        [176, 700, 70],
-        [150, 600, 70],
-        [112, 520, 64],
-        [74, 452, 54],
+        [176, 700, 92],
+        [140, 574, 100],
+        [84, 474, 84],
       ] as const)
-        out.push(
-          ...hairLock(
-            [
-              [500 - m * 6, 214],
-              [500 - m * (x * 0.62), 262],
-              [500 - m * (x + 14), 400],
-              [500 - m * x, y],
-              w,
-            ],
-            t,
-            m,
-          ),
-        );
+        pile.push([
+          [
+            [500 - m * 10, 224],
+            [500 - m * (x * 0.62), 268],
+            [500 - m * (x + 16), 400],
+            [500 - m * x, y],
+            w,
+          ],
+          m,
+        ]);
   } else {
+    sides([172, 640], 66);
     for (const [x, y, w] of [
-      [332, 590, 50],
-      [668, 610, 50],
-      [360, 540, 62],
-      [642, 546, 62],
-      [402, 500, 66],
-      [604, 520, 64],
-      [446, 536, 58],
-      [562, 486, 62],
-      [500, 520, 60],
-      [478, 470, 48],
+      [366, 536, 88],
+      [632, 540, 92],
+      [430, 506, 96],
+      [568, 498, 92],
+      [502, 532, 90],
     ] as const)
-      add([x + r.signed() * 8, y + r.signed() * 10], w, 0.12);
+      add([x + r.signed() * 6, y + r.signed() * 8], w, 0.1);
     /* 翹起來的一撮 */
-    out.push(...hairLock([[504, 220], [520, 150], [574, 130], [610, 168], 24], t, 1));
+    pile.push([[[494, 222], [520, 150], [574, 130], [612, 172], 30], 1]);
   }
+  const shapes = pile.map(([k]) => lock(...k)).join('');
+  const ends = l.bangs === 'middle' ? [] : [`${top}`];
+  out.push(
+    path([...ends, shapes].join(''), { fill: t.dark, stroke: t.dark, width: 7, join: 'round' }),
+    ...(ends.length ? [path(top, { fill: t.base })] : []),
+    path(shapes, { fill: t.base }),
+    /* 髮絲線從光澤下面開始，頭頂留乾淨 */
+    {
+      type: 'group',
+      clip: 'M0 306H1000V1300H0Z',
+      items: mass(pile, t, () => false).slice(2),
+    },
+    ...gloss(t, l.bangs === 'middle'),
+  );
   return out;
+}
+/** 頭頂的一圈光澤：上緣順著頭形，下緣一尖一尖 */
+function gloss(t: Tone, parted: boolean): Shape[] {
+  const n = 9;
+  const at = (u: number, y: number): Pt => [500 + u * 152, y + u * u * 62];
+  const up: Pt[] = [];
+  let low = '';
+  for (let i = 0; i <= n; i++) up.push(at((i / n) * 2 - 1, 282));
+  for (let i = n; i > 0; i--) {
+    const u = (i / n) * 2 - 1;
+    const v = ((i - 1) / n) * 2 - 1;
+    const tip = at((u + v) / 2, 300 + (i % 3) * 9 + (1 - Math.abs(u + v) / 2) * 12);
+    const next = at(v, 288);
+    low += `Q${num(at(u, 296)[0] - 3)} ${num(at(u, 296)[1])} ${num(tip[0])} ${num(tip[1])}Q${num(next[0] + 3)} ${num(next[1] + 8)} ${num(next[0])} ${num(next[1])}`;
+  }
+  return [
+    path(`${smooth(up)}${low}Z`, { fill: t.light, opacity: 0.75 }),
+    ...(parted
+      ? [path('M500 200Q494 240 500 296', { stroke: t.dark, width: 5, cap: 'round' })]
+      : []),
+  ];
 }
 
 const fold = (d: string, width = 3): Shape =>

@@ -3,7 +3,7 @@
 import { bar, fill, group } from '@/core/flat/draw';
 import type { Shape } from '@/core/vector';
 import { mix, type Pt } from '@/core/vector/kit';
-import { type Body, type Limb, limb } from './body';
+import { type Body, type Limb, legSway, limb } from './body';
 
 export const ARMS = [
   'down',
@@ -132,7 +132,7 @@ export function makeLegs(b: Body, id: LegId): { limb: Limb; toe: number }[] {
   const hip = b.wHip - b.leg[0] * 0.52;
   const top = b.crotch - (b.crotch - b.hip) * 0.6;
   const leg = (s: 1 | -1, knee: Pt, ankle: Pt, toe: number) => ({
-    limb: limb([hip * s, top], [knee[0] * s, knee[1]], [ankle[0] * s, ankle[1]]),
+    limb: limb([hip * s, top], [knee[0] * s, knee[1]], [ankle[0] * s, ankle[1]], legSway(b, s)),
     toe: toe * s,
   });
   const k = b.leg[1] / 2;
@@ -140,9 +140,12 @@ export function makeLegs(b: Body, id: LegId): { limb: Limb; toe: number }[] {
     ([1, -1] as const).map((s) => leg(s, [kx, b.knee], [ax, b.ankle], toe));
   switch (id) {
     case 'stand':
-      return both(hip * 0.92, hip * 0.84, 10);
+      return [
+        leg(1, [hip * 1.02, b.knee - 6], [hip * 1.14, b.ankle - 4], 16),
+        leg(-1, [hip * 0.84, b.knee], [hip * 0.74, b.ankle], 7),
+      ];
     case 'close':
-      return both(k + 6, b.leg[3] / 2 + 14, 4);
+      return both(k + 9, b.leg[3] / 2 + 20, 6);
     case 'wide':
       return both(hip + b.wHip * 0.36, hip + b.wHip * 0.74, 20);
     case 'relax':

@@ -1,6 +1,6 @@
 /** 配件：頭上、臉上、脖子、手、腰、背著與拿著的（規格 3.5）。`z` 是疊在哪一層。純資料。 */
 import type { Shape } from '@/core/vector';
-import { circle, line, mix, path, rect } from '@/core/vector/kit';
+import { circle, line, mix, num, path, rect } from '@/core/vector/kit';
 import {
   armOf,
   armT,
@@ -642,20 +642,32 @@ const glove = (k: Pen, from: number, fingers: boolean, grow = 2): Shape[] => {
     ...(from < 0.7 ? [] : [seam(`M${hx - 11} ${hy - 14}L${hx + 12} ${hy - 17}`, k.c2, 3)]),
   ]);
 };
-/** 手掌（右手，垂在身側）；`part`＜1 是露指的 */
+/** 手掌（右手，垂在身側，手背朝外）：拇指貼著食指那一側，其他手指併攏；`part`＜1 是露指的 */
 export function handShape(x0: number, y0: number, fill: string, part = 1, grow = 0): Shape[] {
-  const g = grow;
-  const palm = `M${x0 - 9 - g} ${y0 - 3}C${x0 - 14 - g} ${y0 + 14} ${x0 - 13 - g} ${y0 + 24} ${x0 - 9 - g} ${y0 + 32}L${x0 + 10 + g} ${y0 + 31}C${x0 + 14 + g} ${y0 + 20} ${x0 + 13 + g} ${y0 + 8} ${x0 + 9 + g} ${y0 - 4}Z`;
-  if (part < 1) return [cloth(palm, fill)];
+  /* 照手腕的方向微微往外斜；grow 是手套比手大多少 */
+  const p = (x: number, y: number) => {
+    const g = x < 0 ? -grow : grow;
+    return `${num(x0 + (x + g) * 1.08 + y * 0.1)} ${num(y0 + y * 1.08 + (y > 40 ? grow : 0))}`;
+  };
+  const thumb = `M${p(-7, 2)}C${p(-13, 8)} ${p(-19, 18)} ${p(-20, 28)}C${p(-21, 35)} ${p(-19, 42)} ${p(-15, 42)}C${p(-11, 42)} ${p(-11, 34)} ${p(-9, 26)}Z`;
+  if (part < 1)
+    return [
+      cloth(
+        `M${p(-9, -3)}C${p(-13, 8)} ${p(-15, 20)} ${p(-13, 32)}Q${p(0, 37)} ${p(14, 32)}C${p(16, 20)} ${p(13, 6)} ${p(9, -3)}Z`,
+        fill,
+      ),
+    ];
   return [
     cloth(
-      `M${x0 - 9 - g} ${y0 - 3}C${x0 - 15 - g} ${y0 + 10} ${x0 - 22 - g} ${y0 + 22} ${x0 - 20 - g} ${y0 + 34}C${x0 - 18} ${y0 + 39} ${x0 - 13} ${y0 + 34} ${x0 - 11} ${y0 + 26}C${x0 - 11} ${y0 + 42} ${x0 - 8} ${y0 + 54} ${x0 - 4} ${y0 + 61}C${x0 + 1} ${y0 + 66 + g} ${x0 + 9 + g} ${y0 + 64 + g} ${x0 + 12 + g} ${y0 + 54}C${x0 + 17 + g} ${y0 + 34} ${x0 + 14 + g} ${y0 + 12} ${x0 + 9 + g} ${y0 - 4}Z`,
+      `M${p(-9, -3)}C${p(-13, 8)} ${p(-14, 18)} ${p(-13, 30)}C${p(-13, 42)} ${p(-12, 52)} ${p(-9, 60)}C${p(-7, 65)} ${p(-3, 65)} ${p(-2, 62)}C${p(0, 69)} ${p(5, 68)} ${p(6, 62)}C${p(9, 65)} ${p(12, 61)} ${p(12.5, 55)}C${p(15, 55)} ${p(16, 48)} ${p(16, 40)}C${p(17, 24)} ${p(14, 8)} ${p(9, -3)}Z`,
       fill,
     ),
+    cloth(thumb, fill),
+    fillOnly(`M${p(-6, 0)}L${p(-10, 8)}L${p(-9.5, 25)}L${p(-3, 26)}L${p(0, 2)}Z`, fill),
     fold(
-      `M${x0 - 2} ${y0 + 38}L${x0} ${y0 + 57}M${x0 + 5} ${y0 + 36}L${x0 + 6} ${y0 + 56}`,
+      `M${p(-3, 40)}L${p(-2, 60)}M${p(5, 40)}L${p(6, 60)}M${p(11, 40)}L${p(12, 53)}`,
       fill,
-      0.5,
+      0.55,
       1.6,
     ),
   ];

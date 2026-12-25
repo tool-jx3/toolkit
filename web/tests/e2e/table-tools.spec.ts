@@ -168,7 +168,7 @@ test('日誌擲骰統計：讀日誌檔、關掉一個人、CSV；沒有擲骰�
   await expect(rows.first()).toBeVisible();
   await page.getByTestId('log-text').fill('今天的聊天沒有擲骰');
   await page.getByRole('button', { name: '讀這段文字' }).click();
-  await expect(page.getByText('沒有找到擲骰')).toBeVisible();
+  await expect(page.getByText('沒有找到擲骰', { exact: true })).toBeVisible();
   await page.getByTestId('log-sample').click();
   await expect(rows).toHaveCount(4);
   await tab(page, '人物');

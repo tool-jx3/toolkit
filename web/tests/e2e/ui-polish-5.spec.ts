@@ -105,7 +105,10 @@ async function noHorizontalScroll(page: Page, label: string) {
 function stages(page: Page) {
   return page.locator('section[data-zoom]').evaluateAll((regions) =>
     regions.map((region) => {
-      const content = region.firstElementChild as HTMLElement;
+      /* 還沒有內容時，最前面疊著一張成品範例（SampleCover），作品是它後面那個 */
+      const content = [...region.children].find(
+        (v) => v.getAttribute('data-testid') !== 'sample-cover',
+      ) as HTMLElement;
       const a = content.getBoundingClientRect();
       const b = region.getBoundingClientRect();
       const cs = getComputedStyle(region);

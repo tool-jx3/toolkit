@@ -157,9 +157,11 @@ export const armOf = (f: Frame): Limb => {
       f.arm *
       ramp(t, [
         [0, 21],
-        [0.2, 20],
-        [0.5, 15.5],
-        [0.66, 16],
+        [0.2, 20.5],
+        [0.48, 15],
+        [0.53, 15],
+        [0.66, 17],
+        [0.86, 12.5],
         [1, 10],
       ]),
   };
@@ -344,7 +346,7 @@ export const light = (c: string, t = 0.3): string => mix(c, '#ffffff', t);
 /** 疊在布上的線要看得到：深色的布用亮線 */
 export const seamColor = (c: string): string =>
   lightness(c) < 0.24 ? mix(c, '#ffffff', 0.38) : INK;
-export const LINE = 2.6;
+export const LINE = 2.3;
 export const cloth = (d: string, fill: string | Gradient, more: Paint = {}): Shape =>
   path(d, { fill, stroke: INK, width: LINE, join: 'round', cap: 'round', ...more });
 export const fold = (d: string, c: string, o = 0.42, width = 2): Shape =>
