@@ -506,3 +506,4 @@ music-frame 的原作搬到 zZnaptime/MVmaker（功能沒變），連結已修�
 | 共用層（`core/characters`、`ui/CharacterPickButton`）、10 個工具 | 工具之間共用的第四批：「我的角色」——角色名冊、CoC 角色卡、關係圖、身高表等做過的角色，名字、立繪、代表色、能力值直接帶進十個工具，同名的合成一位（`my-characters` e2e、`characters` 單元） | ✅ |
 | 共用層（`core/handoff/cards`、`core/interactive/puzzleFrame`、`core/magic`、`core/flat/share` 與六個元件）、16 個工具 | 工具之間共用的第五批（五個小項目）：技能卡、線索道具、證件與票券整組送到卡牌列印；劇本主持台與劇本排版工具可以「檢查年代」；謎題放進遊戲書與 ink 分支劇情，解開才能往下走；魔法少女類工具互相帶設定；扁平風頭像與全身立繪互相拿臉（`across-tools` e2e、`batch-five` 單元） | ✅ |
 | witch-barrier | 背景元素自己選（使用者 2026-12-25「背景看起來很多元素沒有辦法取消選取，或是可以由我自己選取」）：八類東西整類開關；「畫面上的剪紙」點一下拿掉，其他的不動；塗鴉、文字紙條、花紋紙（含圓窗）也能在畫面上點選、拖曳、換樣子、刪除、加新的；花紋紙可以一種都不要（`scenery.ts`；`magical-girl-tools` 單元與 e2e） | ✅ |
+| y2k-kit、共用層（core/y2k、core/path/clip；useOutlines 從 slash-logo 搬到 ui）、素材庫 | 新工具「Y2K 裝飾素材」（使用者 2026-12-25 只貼了介紹 4EYEKIDZ 素材包的 X 貼文，解讀成站內要有這類圖案可以用）；G7，208 種自己畫的圖案、7 種可以自己調的形狀、14 種質感、18 種風格、九種版面、五種動態、整組打包；素材庫多一類「Y2K」 | ✅ |

@@ -23,6 +23,7 @@ import { GestureScope } from '@/ui/GestureScope';
 import { PictureHandles } from '@/ui/PictureHandles';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { POLISH, usePictureDoc } from '@/ui/Polish';
+import { useOutlines } from '@/ui/useOutlines';
 import { buildLogo, EM, logoPicture, subChars, titleChars } from './build';
 import {
   ARRANGES,
@@ -62,7 +63,6 @@ import {
   PAINT_LABEL,
   S,
 } from './strings';
-import { useOutlines } from './useOutlines';
 
 const F = createDocFields(tool);
 const options = <V extends string>(list: readonly V[], label: Record<V, string>) =>

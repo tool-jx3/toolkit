@@ -8,6 +8,9 @@ import { drawPicture, type Shape } from '@/core/vector';
 import { type MotifId, motifName, motifShapes } from '@/core/vector/motifs';
 import { propName } from '@/core/vector/papercutCatalog';
 import { type PropId, propShapes } from '@/core/vector/papercuts';
+import { pieceName as y2kName } from '@/core/y2k';
+import { pieceCanvas } from '@/core/y2k/canvas';
+import { STYLES as Y2K_STYLES } from '@/core/y2k/styles';
 import { artUrl } from './arts';
 import { hasClear } from './gallery';
 import { artLabel, loadArt, peekArt } from './sources';
@@ -17,7 +20,8 @@ export type LibraryPick =
   | { from: 'cut'; id: PropId }
   | { from: 'motif'; id: MotifId }
   | { from: 'drawn'; id: string }
-  | { from: 'pixel'; id: string };
+  | { from: 'pixel'; id: string }
+  | { from: 'y2k'; id: string };
 /** 用向量畫的兩類 */
 export type ShapePick = Extract<LibraryPick, { from: 'cut' | 'motif' }>;
 
@@ -35,9 +39,12 @@ export interface Coloring {
   ink: number;
   /** 手繪的筆觸 */
   style: StyleId;
-  /** 像素圖示：整組配色的第幾組、外圍白邊 */
+  /** 像素圖示：整組配色的第幾組 */
   pixel: number;
+  /** 像素圖示、Y2K 圖案的外圍白邊 */
   sticker: boolean;
+  /** Y2K 圖案：現成風格的第幾種 */
+  y2k: number;
 }
 export const initialColoring = (): Coloring => ({
   tint: 'gray',
@@ -48,6 +55,7 @@ export const initialColoring = (): Coloring => ({
   style: 'watercolor',
   pixel: 0,
   sticker: false,
+  y2k: 0,
 });
 /** 剪紙、小圖案的配色：主色、配色、點綴、淺色、線條 */
 export const INKS: readonly (readonly [
@@ -210,16 +218,26 @@ export function pixelCanvas(
   return out;
 }
 
+/** Y2K 圖案：套好風格，長邊 side */
+export const y2kCanvas = (id: string, o: Pick<Coloring, 'y2k' | 'sticker'>, side: number): Canvas =>
+  pieceCanvas(
+    id,
+    { ...(Y2K_STYLES[o.y2k] ?? Y2K_STYLES[0]!)[1].look, border: o.sticker ? 7 : 0 },
+    side,
+  );
+
 export const pickLabel = (p: LibraryPick): string =>
-  p.from === 'pixel'
-    ? iconName(p.id)
-    : p.from === 'drawn'
-      ? pieceName(p.id)
-      : p.from === 'art'
-        ? artLabel(p.art)
-        : p.from === 'cut'
-          ? propName(p.id)
-          : motifName(p.id);
+  p.from === 'y2k'
+    ? y2kName(p.id)
+    : p.from === 'pixel'
+      ? iconName(p.id)
+      : p.from === 'drawn'
+        ? pieceName(p.id)
+        : p.from === 'art'
+          ? artLabel(p.art)
+          : p.from === 'cut'
+            ? propName(p.id)
+            : motifName(p.id);
 export const samePick = (a: LibraryPick | null, b: LibraryPick): boolean =>
   !!a && JSON.stringify(a) === JSON.stringify(b);
 
@@ -227,11 +245,13 @@ export const samePick = (a: LibraryPick | null, b: LibraryPick): boolean =>
 export const pickCanvas = async (p: LibraryPick, o: Coloring, side: number): Promise<Canvas> =>
   p.from === 'art'
     ? artCanvas(p.art, o, side)
-    : p.from === 'pixel'
-      ? pixelCanvas(p.id, o, side)
-      : p.from === 'drawn'
-        ? handCanvas(p.id, o, side)
-        : drawnCanvas(p, o, side);
+    : p.from === 'y2k'
+      ? y2kCanvas(p.id, o, side)
+      : p.from === 'pixel'
+        ? pixelCanvas(p.id, o, side)
+        : p.from === 'drawn'
+          ? handCanvas(p.id, o, side)
+          : drawnCanvas(p, o, side);
 
 const EXT: Record<string, string> = { 'image/webp': 'webp', 'image/png': 'png' };
 /** 給放圖欄位的檔案；館藏圖沒上色時就是原本的檔（最小） */

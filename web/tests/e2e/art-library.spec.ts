@@ -119,3 +119,25 @@ test('像素圖示：換種類、配色、加白邊，放進分級表', async ({
   await expect(page.getByText('已加入「治療藥水」', { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('Y2K：換種類、風格、加白邊，放進分級表', async ({ page }) => {
+  const errors = await open(page, 'tier-list');
+  await page.getByRole('button', { name: '從素材庫選' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('tab', { name: 'Y2K' }).click();
+  await dialog.getByRole('combobox', { name: '種類' }).click();
+  await page.getByRole('option', { name: /^愛心與蝴蝶/ }).click();
+  await dialog.getByRole('button', { name: '尖刺蝴蝶', exact: true }).click();
+  await expect(preview(page)).toHaveAttribute('data-state', 'ok');
+  const shot = () => preview(page).evaluate((e) => (e as HTMLCanvasElement).toDataURL());
+  let before = await shot();
+  await dialog.getByRole('combobox', { name: '風格' }).click();
+  await page.getByRole('option', { name: '粉紅金屬', exact: true }).click();
+  await expect.poll(shot).not.toBe(before);
+  before = await shot();
+  await dialog.getByRole('switch', { name: '加白邊' }).click();
+  await expect.poll(shot).not.toBe(before);
+  await use(page).click();
+  await expect(page.getByText('已加入「尖刺蝴蝶」', { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});

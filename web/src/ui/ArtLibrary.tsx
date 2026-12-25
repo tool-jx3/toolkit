@@ -1,4 +1,4 @@
-/** 素材庫的對話框（由 ArtLibraryButton 用到才載入）：七類素材、上色、來源；選好變成一個圖檔 */
+/** 素材庫的對話框（由 ArtLibraryButton 用到才載入）：八類素材、上色、來源；選好變成一個圖檔 */
 import { Shuffle } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { findArt } from '@/core/artlib/arts';
@@ -16,6 +16,7 @@ import {
   pixelCanvas,
   type ShapePick,
   type Tint,
+  y2kCanvas,
 } from '@/core/artlib/make';
 import {
   PIECE_SETS,
@@ -32,6 +33,7 @@ import { drawPicture } from '@/core/vector';
 import { MOTIFS, type MotifId, motifName } from '@/core/vector/motifs';
 import { PROP_GROUPS } from '@/core/vector/papercutCatalog';
 import type { PropId } from '@/core/vector/papercuts';
+import * as Y2k from '@/core/y2k';
 import { ArtGallery } from './ArtGallery';
 import type { LibraryTab } from './ArtLibraryButton';
 import { Button } from './Button';
@@ -123,8 +125,9 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
       lastColoring = { ...c, ...next };
       return lastColoring;
     });
-  const { ink, style, pixel, sticker } = coloring;
+  const { ink, style, pixel, sticker, y2k } = coloring;
   const [icons, setIcons] = useState(ICON_SETS[0]!.id);
+  const [y2kSet, setY2kSet] = useState<Y2k.SetId>('spark');
   const [group, setGroup] = useState(PIECE_SETS[0]!);
   const drawCut = useCallback(
     (ctx: CanvasRenderingContext2D, id: PropId) => thumb(ctx, { from: 'cut', id }, ink),
@@ -151,6 +154,15 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
       ctx.drawImage(img as CanvasImageSource, (THUMB - img.width) / 2, (THUMB - img.height) / 2);
     },
     [pixel, sticker],
+  );
+  const drawY2k = useCallback(
+    (ctx: CanvasRenderingContext2D, id: string) => {
+      const img = y2kCanvas(id, { y2k, sticker }, THUMB * 0.86);
+      ctx.fillStyle = sticker ? '#cbc8d2' : Y2k.STYLES[y2k]![1].back;
+      ctx.fillRect(0, 0, THUMB, THUMB);
+      ctx.drawImage(img as CanvasImageSource, (THUMB - img.width) / 2, (THUMB - img.height) / 2);
+    },
+    [y2k, sticker],
   );
   const art = pick?.from === 'art' ? pick.art : null;
   const clear = art !== null && hasClear(art);
@@ -259,15 +271,25 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
                     ) : null}
                   </div>
                 </>
-              ) : pick.from === 'pixel' ? (
+              ) : pick.from === 'pixel' || pick.from === 'y2k' ? (
                 <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
-                  <Field label="配色">
-                    <Select
-                      value={String(pixel)}
-                      onValueChange={(v) => set({ pixel: Number(v) })}
-                      options={PALETTES.map(([label], i) => ({ value: String(i), label }))}
-                    />
-                  </Field>
+                  {pick.from === 'y2k' ? (
+                    <Field label="風格">
+                      <Select
+                        value={String(y2k)}
+                        onValueChange={(v) => set({ y2k: Number(v) })}
+                        options={Y2k.STYLES.map(([label], i) => ({ value: String(i), label }))}
+                      />
+                    </Field>
+                  ) : (
+                    <Field label="配色">
+                      <Select
+                        value={String(pixel)}
+                        onValueChange={(v) => set({ pixel: Number(v) })}
+                        options={PALETTES.map(([label], i) => ({ value: String(i), label }))}
+                      />
+                    </Field>
+                  )}
                   <Field label="加白邊" layout="inline">
                     <Toggle checked={sticker} onCheckedChange={(v) => set({ sticker: v })} />
                   </Field>
@@ -395,6 +417,35 @@ export function ArtLibrary({ first, multiple, onFile, onClose, returnFocus }: Ar
                   options={(ICON_SETS.find((s) => s.id === icons)?.ids ?? []).map((value) => ({
                     value,
                     label: iconName(value),
+                  }))}
+                />
+              </div>
+            ),
+          },
+          {
+            value: 'y2k',
+            label: 'Y2K',
+            content: (
+              <div className="flex min-w-0 flex-col gap-3">
+                <Field label="種類">
+                  <Select<Y2k.SetId>
+                    value={y2kSet}
+                    onValueChange={setY2kSet}
+                    options={Y2k.SET_IDS.map((value) => ({
+                      value,
+                      label: `${Y2k.setName(value)}（${Y2k.piecesOf(value).length}）`,
+                    }))}
+                  />
+                </Field>
+                <ThumbToggles
+                  aria-label="Y2K 圖案"
+                  values={pick?.from === 'y2k' ? [pick.id] : []}
+                  onToggle={(id) => setPick({ from: 'y2k', id })}
+                  draw={drawY2k}
+                  dim={false}
+                  options={Y2k.piecesOf(y2kSet).map((value) => ({
+                    value,
+                    label: Y2k.pieceName(value),
                   }))}
                 />
               </div>

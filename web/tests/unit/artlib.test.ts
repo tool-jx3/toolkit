@@ -9,6 +9,7 @@ import { PIECE_IDS } from '@/core/handdrawn';
 import { ICON_IDS } from '@/core/pixelicon/catalog';
 import { MOTIFS } from '@/core/vector/motifs';
 import { PROP_IDS } from '@/core/vector/papercuts';
+import { PIECE_IDS as Y2K_IDS } from '@/core/y2k';
 
 const items = (kind: ArtKind) => artGroups(kind).flatMap((g) => g.items);
 
@@ -64,6 +65,7 @@ describe('素材庫', () => {
     for (const id of MOTIFS) expect(pickLabel({ from: 'motif', id })).not.toBe('');
     expect(pickLabel({ from: 'art', art: 'violin' })).toBe('小提琴');
     for (const id of PIECE_IDS) expect(pickLabel({ from: 'drawn', id })).not.toBe('');
+    for (const id of Y2K_IDS) expect(pickLabel({ from: 'y2k', id })).not.toBe('');
     for (const id of ICON_IDS) expect(pickLabel({ from: 'pixel', id })).not.toBe('');
   });
 });

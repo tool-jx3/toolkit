@@ -222,3 +222,4 @@
 - 2026-12-24：使用者貼的「遊戲開發第二彈」清單（17 個開源庫），完成——map-grow、texture-maker、ink-story、iso-pixel 四個新工具，tile-map 讀寫 Tiled、讀 LDtk、照範例長滿，gamebook 轉成 ink。沒有做的：Godot、Unity、Unreal、Aseprite 的 MCP（要先裝引擎或編輯器，給 AI 操作用的）、Game-Dev-Agentic-Skills（給 AI 的說明文件）、agent-sprite-forge（要接畫圖模型）、TRELLIS、ComfyUI、AudioCraft（要顯示卡與大模型）、Phaser（寫遊戲的框架，本站用不到）。這次沒有做上游檢查。
 - 2026-12-24：完成——era-check（年代考證查詢）。沒有做的：圖鑑式的插圖、使用者自己加東西；中國與歐洲大陸查到的比較少，可以照規格第 5 節繼續補。
 - 2026-12-24：完成——pixel-walk（像素角色動畫；使用者貼了 [yiqiangchen_ 的貼文](https://x.com/i/status/2135802892422652076)）。原作的角色圖是 CC BY-NC-SA 且是別人的角色，沒有收也沒有照著畫；原作用畫圖 AI 產生，這裡改成選零件。沒有做的：正面與背面（要八方向用 voxel-walker）、把立繪自動變成像素角色、自己畫零件。
+- 2026-12-25：完成——y2k-kit（Y2K 裝飾素材；使用者貼了 [data_bu 的貼文](https://x.com/data_bu/status/1935636350772158679)）。4EYEKIDZ 的素材可商用但不可重新散布，圖案全部自己畫。沒有做的：在畫面上直接拖曳版面裡的東西、好幾種圖案自由拼在同一張（可以各存一張透明圖再疊）、把 SVG 圖案讀進來套質感。

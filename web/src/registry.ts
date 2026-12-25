@@ -2079,6 +2079,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'y2k-kit',
+    name: 'Y2K 裝飾素材',
+    group: 'G7',
+    status: 'live',
+    inspiration: {
+      name: 'FREE Y2K ASSET PACK（4EYEKIDZ）',
+      url: 'https://4eyekidz.gumroad.com/l/erzoz',
+    },
+  },
+  {
     id: 'pixel-icon',
     name: '像素圖示',
     group: 'G7',
