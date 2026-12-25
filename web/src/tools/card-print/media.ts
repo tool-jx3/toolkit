@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import { type AssetImageRef, splitImageFiles } from '@/core/assets';
 import { unzipFiles, zipUncompressedSize } from '@/core/files';
+import type { SentCard, SentCards } from '@/core/handoff/cards';
 import { pageImageSaves } from '@/core/storage';
 import { loadSource, sourceInfo } from './bookletPdf';
 import { CARDS_MAX, type CardItem, nameFromFile, newId, type PrintDoc } from './model';
@@ -174,6 +175,43 @@ async function addCardFilesNow(files: readonly File[]): Promise<BatchNotice | nu
     return { title: S.addFailed, description: notes.join('；') || undefined, tone: 'danger' };
   return {
     title: S.added(added),
+    description: notes.join('；') || undefined,
+    tone: notes.length ? 'warning' : 'success',
+  };
+}
+
+/** 別的工具送來的一組卡（正反面配好）；清單是空的時，成品大小照送來的設定 */
+export function addSentCards({ cards, sizeMm }: SentCards): Promise<BatchNotice> {
+  return pageImageSaves().track(addSentCardsNow(cards, sizeMm));
+}
+
+async function addSentCardsNow(
+  sent: readonly SentCard[],
+  size: SentCards['sizeMm'],
+): Promise<BatchNotice> {
+  const notes: string[] = [];
+  const empty = !docNow().cards.cards.length;
+  const room = Math.max(0, CARDS_MAX - docNow().cards.cards.length);
+  if (sent.length > room) notes.push(S.tooMany(CARDS_MAX));
+  const store = async (blob: Blob, name: string) => {
+    const r = await storeOne(new File([blob], `${name}.png`, { type: blob.type }));
+    if (!r.persisted && !notes.includes(S.notSaved)) notes.push(S.notSaved);
+    return r.ref;
+  };
+  const made: CardItem[] = [];
+  for (const c of sent.slice(0, room)) {
+    try {
+      const front = await store(c.front, c.name);
+      const back = c.back ? await store(c.back, `${c.name}（背面）`) : null;
+      made.push({ id: newId(), name: c.name, front, back, count: 1 });
+    } catch {
+      notes.push(S.readError(c.name));
+    }
+  }
+  if (!made.length) return { title: S.addFailed, description: notes.join('；'), tone: 'danger' };
+  addCards(made, empty ? size : null);
+  return {
+    title: S.added(made.length),
     description: notes.join('；') || undefined,
     tone: notes.length ? 'warning' : 'success',
   };

@@ -110,6 +110,7 @@ function OwnImage() {
   return (
     <Section title="自己的圖" persistKey="cursor-maker:image">
       <DocImage
+        cutout
         assets={assets}
         value={image}
         maxSide={1024}
@@ -450,6 +451,7 @@ export function ActTab({ role, setRole }: { role: P.Role; setRole: (r: P.Role) =
             summary={own ? own.name : '沒有'}
           >
             <DocImage
+              cutout
               assets={assets}
               value={own}
               maxSide={1024}

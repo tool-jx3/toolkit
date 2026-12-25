@@ -8,6 +8,7 @@
 import { create } from 'zustand';
 import { createAssetStore, referencedAssetIds } from '@/core/assets';
 import { moveItem } from '@/core/compose';
+import type { Session } from '@/core/sessions/book';
 import { createPreviewStore, createToolStore, historyGesture } from '@/core/storage';
 import {
   addTagTo,
@@ -153,6 +154,26 @@ export function addCell(): string | null {
   });
   select(id);
   return id;
+}
+
+/** 帶入一團：選取的那一格還是空的就填它，不然加一格；回傳有沒有放進去 */
+export function addSession(s: Session): boolean {
+  const cell = selectedCellOf(reviewNow(), useUi.getState().selectedId);
+  const empty = !cell.title && !cell.rule && !cell.image && !cell.comment;
+  if (!empty && !canAddCell()) return false;
+  let { id } = cell;
+  edit((d) => {
+    if (!empty) {
+      id = nextId('c', d.cells);
+      d.cells.push(emptyCell(id));
+    }
+    const c = d.cells.find((x) => x.id === id)!;
+    c.title = oneLine(s.title, LIMITS.title);
+    c.rule = oneLine(s.system, LIMITS.rule);
+    c.comment = Array.from(s.memo).slice(0, LIMITS.comment).join('');
+  });
+  select(id);
+  return true;
 }
 
 /** 刪掉一格（至少留一格）；選取的是它時改選同一個位置的格子 */

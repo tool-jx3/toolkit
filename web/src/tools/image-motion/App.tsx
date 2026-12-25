@@ -157,6 +157,7 @@ function PictureTab({ demo }: { demo: Demo }) {
           <>
             <Field label="圖片" hint="去背的 PNG、WebP 最好看。">
               <DocImage
+                cutout
                 library="item"
                 assets={assets}
                 value={image}
@@ -170,6 +171,7 @@ function PictureTab({ demo }: { demo: Demo }) {
             {(flips || back) && (
               <Field label="背面的圖" hint="不放時，翻過去是正面的鏡像。">
                 <DocImage
+                  cutout
                   library="item"
                   assets={assets}
                   value={back}

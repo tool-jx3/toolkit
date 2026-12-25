@@ -1,4 +1,5 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
+import type { MyCharacter } from '@/core/characters';
 import {
   asArray,
   asBool,
@@ -208,6 +209,30 @@ export const newChara = (n = 0): Chara => ({
   lines: [newLine('初次見面')],
   sample: n % 6,
 });
+
+/** 「我的角色」→ 一位新的角色；沒有的欄位照新角色的樣子留著 */
+export function charaFrom(c: MyCharacter, image: AssetImageRef | null, n: number): Chara {
+  const made = newChara(n);
+  const facts = [
+    c.age === null ? '' : `年齡：${c.age} 歲`,
+    c.height === null ? '' : `身高：${c.height} cm`,
+    c.job ? `職業：${c.job}` : '',
+  ].filter(Boolean);
+  return {
+    ...made,
+    name: c.name.slice(0, 24),
+    latin: '',
+    color: c.color || made.color,
+    poses: [{ ...newPose(), image }],
+    facts: facts.length ? facts.join('\n') : made.facts,
+    stats: c.stats.length
+      ? c.stats
+          .slice(0, MAX.stats)
+          .map((s) => `${s.label}：${s.value}`)
+          .join('\n')
+      : made.stats,
+  };
+}
 
 type Seed = Partial<Omit<Chara, 'facts' | 'stats' | 'skills' | 'stories' | 'lines' | 'poses'>> & {
   facts: [string, string][];
@@ -463,7 +488,8 @@ export function normalize(raw: unknown): TheaterDoc {
     charas: charas.length ? charas : f.charas,
   };
 }
-export const assets = createAssetStore('chara-theater');
+export const TOOL_ID = 'chara-theater';
+export const assets = createAssetStore(TOOL_ID);
 export const imagesOf = (d: TheaterDoc) => [
   d.back === 'image' ? d.backImage?.id : null,
   ...d.charas.flatMap((c) => c.poses.map((p) => p.image?.id)),
@@ -473,4 +499,4 @@ export const soundsOf = (d: TheaterDoc) => [
   ...d.charas.flatMap((c) => c.lines.map((l) => l.sound?.id)),
 ];
 export const assetIds = (d: TheaterDoc) => [d.backImage?.id, ...imagesOf(d), ...soundsOf(d)];
-export const tool = createDocTool({ id: 'chara-theater', initial: initialDoc, normalize });
+export const tool = createDocTool({ id: TOOL_ID, initial: initialDoc, normalize });

@@ -1,10 +1,12 @@
 /** 匯出：這個角度的圖片、一整組表情、會動的圖、GLB 與 VRM。 */
+
 import { throwIfAborted } from '@/core/encode/cancel';
 import { safeFileName } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import { exportAnimation } from '@/core/timeline';
 import { encodeMovie, findMoviePlan } from '@/core/video';
 import type { ExportContext, ExportOutput, ExportSettings } from '@/ui';
+import type { MakeSpin } from '@/ui/SpinPageButton';
 import { type Aspect, type AvatarDoc, aspectOf } from './model';
 import { makeGlb, makeVrm } from './modeling';
 import { faceOf, moodOf } from './moods';
@@ -263,3 +265,22 @@ export const exportModel = (
       details: [{ label: '三角形', value: `${r.faces.toLocaleString('zh-TW')} 個` }, ...more],
     };
   });
+
+/** 可以轉的網頁：照現在的姿勢與表情繞一圈 */
+export async function spinAround(studio: Studio, d: AvatarDoc, make: MakeSpin) {
+  /* 一打開就按：等衣服做好 */
+  for (let i = 0; i < 150 && !studio.ready; i++) await new Promise((r) => setTimeout(r, 200));
+  return taking(studio, d, () => {
+    const home = studio.stage.getCamera();
+    const back = backOf(d, false);
+    studio.rest(d);
+    return make({
+      size: sizeOf(d.scene.aspect, 'image'),
+      page: back,
+      draw: (ctx, w, h, turn) => {
+        studio.stage.setCamera({ ...home, yaw: home.yaw - turn });
+        shot(studio, ctx, w, h, back);
+      },
+    });
+  });
+}

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { ExportPanel, type ExportSettings, Section, Segmented, useWebpSupport } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
 import { SendMapButton } from '@/ui/SendMap';
+import { SpinPageButton } from '@/ui/SpinPageButton';
 import {
   exportMap,
   exportModel,
@@ -10,6 +11,7 @@ import {
   isMoving,
   MAX_SIDE,
   mapSize,
+  spinAround,
   viewSize,
 } from './exporting';
 import { mapGrid } from './layout';
@@ -113,6 +115,11 @@ function ViewOutput() {
         resetKey={d}
         headerShortcut
         onExport={(s, ctx) => exportView(needStage(), tool.now(), s, ctx)}
+      />
+      <SpinPageButton
+        from="mini-room"
+        title={d.title}
+        around={(make) => spinAround(needStage(), tool.now(), make)}
       />
     </>
   );

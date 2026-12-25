@@ -22,6 +22,7 @@ export const FILES_KEEP: Readonly<Record<FileKind, { max: number; bytes: number 
   log: { max: 12, bytes: 60 * MB },
   motion: { max: 40, bytes: 40 * MB },
   model: { max: 10, bytes: 120 * MB },
+  puzzle: { max: 30, bytes: 60 * MB },
 };
 
 export interface MyFile {
@@ -102,7 +103,7 @@ export function filesToDrop(
 }
 
 async function refreshCount(): Promise<void> {
-  const n = { sound: 0, log: 0, motion: 0, model: 0 };
+  const n = { sound: 0, log: 0, motion: 0, model: 0, puzzle: 0 };
   for (const f of await allFiles()) n[f.kind]++;
   setFilesState({ n });
 }

@@ -1,9 +1,10 @@
 /** 角色檔案劇場：立繪、資料、故事、技能、語音做成手機遊戲那樣的角色畫面。規格：docs/refactor/specs/chara-theater.md */
 import { type ReactNode, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
-import { useAssetBitmaps } from '@/core/assets';
+import { addImageFile, useAssetBitmaps } from '@/core/assets';
 import type { Picture } from '@/core/vector';
 import { Button, Notice, Section, TextArea, useToast } from '@/ui';
 import { AudioDrop } from '@/ui/AudioFile';
+import { CharacterPickButton } from '@/ui/CharacterPickButton';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
@@ -19,6 +20,7 @@ import {
   assets,
   type Chara,
   COMMON_LINES,
+  charaFrom,
   type Line,
   MAX,
   newChara,
@@ -32,6 +34,7 @@ import {
   type Story,
   THEMES,
   type TheaterDoc,
+  TOOL_ID,
   tool,
 } from './model';
 import { BACK_OPTIONS, S, THEME_LABEL, TIME_NAME } from './strings';
@@ -154,6 +157,20 @@ function CharaTab({ index, onPick }: { index: number; onPick: (id: string) => vo
           addLabel="加一個角色"
           removeLabel="刪掉選到的角色"
         />
+        <CharacterPickButton
+          tool={TOOL_ID}
+          fills="名字、立繪、代表色、年齡、身高、職業與能力值"
+          multiple
+          disabled={charas.length >= MAX.charas}
+          onPick={async (who, file) => {
+            const image = file ? (await addImageFile(assets, file)).ref : null;
+            const made = charaFrom(who, image, charas.length);
+            tool.edit((d) => {
+              if (d.charas.length < MAX.charas) d.charas.push(made);
+            });
+            onPick(made.id);
+          }}
+        />
       </Section>
       <Section title="基本" persistKey="chara-theater:basic">
         <F.Text label="名字" maxLength={24} testId="theater-name" {...at(index, 'name')} />
@@ -194,6 +211,7 @@ function CharaTab({ index, onPick }: { index: number; onPick: (id: string) => vo
           <>
             <F.Text label="造型的名稱" maxLength={20} {...within(index, 'poses', n, 'name')} />
             <DocImage
+              cutout
               assets={assets}
               label="拖放或貼上立繪（去背 PNG）"
               value={pose.image}

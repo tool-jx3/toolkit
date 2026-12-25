@@ -1,10 +1,12 @@
 /** 匯出：這個角度的圖片與動畫、圖卡與展示架裡的照片、3D 檔。畫面都由 ParfaitStage 畫。 */
+
 import { throwIfAborted } from '@/core/encode/cancel';
 import { safeFileName } from '@/core/files';
 import { canvasToBlob } from '@/core/image';
 import { exportAnimation } from '@/core/timeline';
 import { encodeMovie, findMoviePlan } from '@/core/video';
 import type { ExportContext, ExportOutput, ExportSettings } from '@/ui';
+import type { MakeSpin } from '@/ui/SpinPageButton';
 import { CARD, signCanvas } from './cards';
 import { aspectOf, type Cupful, type ParfaitDoc } from './model';
 import { lease } from './session';
@@ -257,6 +259,22 @@ export async function exportView(
     };
   });
 }
+
+/** 可以轉的網頁：照完成的樣子繞一圈 */
+export const spinAround = (s: ParfaitStage, d: ParfaitDoc, fonts: number, make: MakeSpin) =>
+  borrow(() => {
+    s.setBuild(null);
+    s.setSpin(0);
+    s.update(d.recipe, d, signOf(d), fonts);
+    s.setPhase(0.12);
+    return make({
+      size: viewSize(d, 'webp'),
+      draw: (ctx, w, h, turn) => {
+        s.setSpin(-turn);
+        s.shoot(ctx, w, h);
+      },
+    });
+  });
 
 export async function exportModel(s: ParfaitStage, d: ParfaitDoc): Promise<ExportOutput> {
   /* 讓「匯出中」先畫出來，再開始算 */

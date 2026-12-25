@@ -1,12 +1,11 @@
 /** 狀態：查哪裡、哪一年，篩選，要檢查的文字，今天答了幾題 */
 import { asArray, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { PLACES, type PlaceId, STATES, type State, TOPICS, type TopicId } from './data';
+import { MAX_YEAR, MIN_YEAR } from './lookup';
 import { SCENES, type SceneId } from './scenes';
 
+export { MAX_YEAR, MIN_YEAR };
 export const TOOL_ID = 'era-check';
-export const MIN_YEAR = 1000;
-/** 今年（資料整理到 2026 年） */
-export const MAX_YEAR = Math.max(2026, new Date().getFullYear());
 export const MAX_TEXT = 40_000;
 export const MODES = ['look', 'text', 'quiz'] as const;
 export type Mode = (typeof MODES)[number];

@@ -11,6 +11,7 @@ import {
 } from '@/core/storage';
 import { LOOKS, type Look } from '@/tools/gamebook/model';
 import { asImageRef } from '@/ui/DocImage';
+import { asPuzzleRef, type PuzzleRef } from '@/ui/puzzleRef';
 import { SAMPLES, type Sample } from './samples';
 
 export const TOOL_ID = 'ink-story';
@@ -18,6 +19,7 @@ export const LAYOUTS = ['scroll', 'page', 'chat'] as const;
 export const MAX_SOURCE = 300_000;
 export const MAX_SPEAKERS = 24;
 export const MAX_PICS = 40;
+export const MAX_PUZZLES = 12;
 export interface Speaker {
   id: string;
   /** 內文裡「名字：台詞」的名字 */
@@ -33,6 +35,12 @@ export interface Pic {
   name: string;
   image: AssetImageRef | null;
 }
+/** 標籤「# 謎題: 名字」的名字 → 玩家解的謎題 */
+export interface StoryPuzzle {
+  id: string;
+  name: string;
+  puzzle: PuzzleRef | null;
+}
 export interface InkDoc {
   title: string;
   author: string;
@@ -43,6 +51,7 @@ export interface InkDoc {
   show: string;
   speakers: Speaker[];
   pics: Pic[];
+  puzzles: StoryPuzzle[];
   /** 可以退回上一個選擇 */
   back: boolean;
   /** 字慢慢出現 */
@@ -63,6 +72,7 @@ const BASE: InkDoc = {
   show: '',
   speakers: [],
   pics: [],
+  puzzles: [],
   back: true,
   slow: true,
   cover: true,
@@ -106,6 +116,16 @@ export function normalize(raw: unknown): InkDoc {
           id: asText(s.id, `p${i}`, 40) || `p${i}`,
           name: asText(s.name, '', 30),
           image: asImageRef(s.image),
+        };
+      }),
+    puzzles: asArray(d.puzzles)
+      .slice(0, MAX_PUZZLES)
+      .map((v, i) => {
+        const s = asRecord(v);
+        return {
+          id: asText(s.id, `z${i}`, 40) || `z${i}`,
+          name: asText(s.name, '', 30),
+          puzzle: asPuzzleRef(s.puzzle),
         };
       }),
     back: asBool(d.back, b.back),

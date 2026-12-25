@@ -70,6 +70,8 @@ export const SNIPPETS: readonly { title: string; list: readonly Snippet[] }[] = 
       { label: '標題', text: '# 標題: 第一章\n', note: '# 標題:' },
       { label: '放圖', text: '# 圖: 圖的名字\n', note: '圖在「樣子」裡放' },
       { label: '上方固定的圖', text: '# 背景圖: 圖的名字\n', note: '換場景用；寫「無」拿掉' },
+      { label: '放謎題', text: '# 謎題: 謎題的名字\n', note: '解開才出現選項；謎題在「樣子」裡放' },
+      { label: '不用解開的選項', text: '+ [放棄 # 先選]\n', note: '# 先選' },
       { label: '結局的名字', text: '# 結局: 天亮\n', note: '放在 -> END 前面那一句' },
       { label: '清空畫面', text: '# 清空\n', note: '# 清空' },
       { label: '震動', text: '# 震動\n', note: '也有 # 大字、# 小字、# 置中' },
@@ -101,5 +103,7 @@ export const S = {
     yes: '有',
     no: '沒有',
     none: '沒有',
+    unsolved: '解開上面的謎題，才能往下走。',
+    solved: '解開了。',
   },
 } as const;

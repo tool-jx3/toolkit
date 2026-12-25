@@ -2,10 +2,12 @@
 
 import { Dices, Plus, X } from 'lucide-react';
 import { useDeferredValue, useMemo } from 'react';
+import { wearMagic } from '@/core/magic';
 import { charmOptions } from '@/core/vector/charms';
 import { HAIR_LABEL, HAIRS } from '@/core/vector/heroine';
 import { Button, IconButton, Section, TextOutputPanel } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
+import { MagicPickButton } from '@/ui/MagicPickButton';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { usePictureFonts } from '@/ui/usePictureFonts';
@@ -47,6 +49,15 @@ function StyleTab() {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="款式" persistKey="magic-outfit:style">
+        <MagicPickButton
+          tool="magic-outfit"
+          fills="髮型、顏色、象徵、稱號與名字；款式不變"
+          onPick={(m) =>
+            tool.edit((d) => {
+              wearMagic(d, m, { name: 16, title: 20 });
+            })
+          }
+        />
         <Button icon={<Dices />} data-testid="outfit-shuffle" onClick={() => tool.edit(shuffle)}>
           隨機搭一套
         </Button>

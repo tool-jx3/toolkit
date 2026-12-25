@@ -3,6 +3,7 @@
  */
 import type { AssetImageRef } from '@/core/assets';
 import { DEFAULT_FONT_FAMILY, type FontValue, findGoogleFont, nearestWeight } from '@/core/fonts';
+import type { Session } from '@/core/sessions/book';
 import {
   asRecord,
   CLOCK_DEFAULT,
@@ -112,6 +113,26 @@ export interface Pack {
 export const LOOK_FONT: FontValue = { source: 'local', family: '', weight: 400 };
 
 const NO_HOOKUP: Hookup = { url: '', css: '', play: true, talk: true };
+
+/** 帶入一團：名單換成這一團的人；同名的人的頭像留著 */
+export function fillFrom(d: Pack, s: Session): void {
+  const cut = (v: string, max: number) => Array.from(v).slice(0, max).join('');
+  const old = new Map(d.cast.filter((c) => c.name).map((c) => [c.name, c]));
+  const row = (role: Role, name: string, pc: string): CastRow => ({
+    id: newId(),
+    role,
+    name: cut(name, MAX.person),
+    pc: cut(pc, MAX.person),
+    face: old.get(name)?.face ?? null,
+  });
+  d.scenario = cut(s.title, MAX.scenario);
+  if (s.system) d.system = cut(s.system, MAX.system);
+  const cast = [
+    ...(s.gm ? [row(/coc|克蘇魯/i.test(s.system) ? 'KP' : 'GM', s.gm, '')] : []),
+    ...s.players.map((p) => row('PL', p.pl, p.pc)),
+  ];
+  if (cast.length) d.cast = cast.slice(0, MAX.cast);
+}
 
 /** 空白的一份（範例都從這裡改） */
 export function emptyPack(): Pack {

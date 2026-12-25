@@ -115,16 +115,19 @@ export function speakersOf(source: string): string[] {
   }
   return [...n].sort((a, b) => b[1] - a[1]).map(([k]) => k);
 }
-/** 標籤「# 圖: 名字」用到的名字 */
-export function picsOf(source: string): string[] {
+/** 標籤「# 某某: 名字」用到的名字 */
+function named(source: string, keys: string): string[] {
   const out = new Set<string>();
+  const re = new RegExp(`#\\s*(?:${keys})\\s*[:：]\\s*([^#\\]\\n]+)`, 'gi');
   for (const l of bare(source))
-    for (const m of l.matchAll(/#\s*(?:圖|背景圖|image|background)\s*[:：]\s*([^#\]\n]+)/gi)) {
+    for (const m of l.matchAll(re)) {
       const t = m[1]!.trim();
       if (t && t !== '無') out.add(t);
     }
   return [...out];
 }
+export const picsOf = (source: string): string[] => named(source, '圖|背景圖|image|background');
+export const puzzlesOf = (source: string): string[] => named(source, '謎題|puzzle');
 
 export type Tone = 'head' | 'choice' | 'gather' | 'go' | 'logic' | 'tag' | 'note' | 'text';
 export interface Piece {

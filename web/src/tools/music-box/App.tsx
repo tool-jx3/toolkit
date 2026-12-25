@@ -269,6 +269,7 @@ function LookTab() {
         {d.figure === 'own' && (
           <Field label="自己的圖" hint="去背的立繪會變成一片立牌，跟著轉。">
             <DocImage
+              cutout
               library="motif"
               assets={assets}
               value={d.figureImage}

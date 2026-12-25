@@ -108,6 +108,7 @@ function CardTab({ card, setId }: { card: Card; setId: (id: string) => void }) {
           hint="放了會在標題下面，字的空間會變小。沒放時可以在「整疊」那一頁選要不要畫插圖。"
         >
           <DocImage
+            cutout
             library="item"
             assets={assets}
             value={card.image}

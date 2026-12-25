@@ -113,6 +113,7 @@ function FaceFields({ side }: { side: Side }) {
       {f.center === 'image' ? (
         <Field label="圖片" hint="去背或黑白的圖效果最好；方孔的硬幣不會用到。">
           <DocImage
+            cutout
             library="item"
             assets={assets}
             value={f.image}

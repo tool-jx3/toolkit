@@ -1,5 +1,6 @@
 /** 玩家看到的故事（試玩與匯出的 HTML 是同一份）；用 `toString()` 放進 HTML，不可以用到函式外面的東西 */
 import type { PlayerLibs } from '@/core/interactive/playerKit';
+import type { PuzzleFrame } from '@/core/interactive/puzzleFrame';
 
 export interface PlayConfig {
   title: string;
@@ -12,6 +13,8 @@ export interface PlayConfig {
   show: string[];
   speakers: { name: string; color: string; right: boolean; image: string }[];
   pics: Record<string, string>;
+  /** 「# 謎題: 名字」；gate＝解開才出現選項 */
+  puzzles: Record<string, { html: string; title: string; gate: boolean }>;
   back: boolean;
   slow: boolean;
   cover: boolean;
@@ -19,7 +22,7 @@ export interface PlayConfig {
   save: string;
   labels: Record<string, string>;
   /** 只有試玩有：改了原始碼之後照原本選過的再走一次；from 是從哪一節開始 */
-  replay?: { picks: number[]; seed: number; from: string; used: unknown };
+  replay?: { picks: number[]; seed: number; from: string; used: unknown; solved: string[] };
 }
 interface InkStory {
   canContinue: boolean;
@@ -40,6 +43,7 @@ interface InkStory {
   ChoosePathString(path: string): void;
 }
 export interface InkLibs extends PlayerLibs {
+  frame: PuzzleFrame;
   ink: () => { Story: new (json: string) => InkStory };
 }
 export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { destroy(): void } {
@@ -48,6 +52,7 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
     k.cover(k.say('broken'), []);
     return { destroy: k.clear };
   }
+  type Now = { title: string; image: string; ending: string; puzzle: string };
   interface Row {
     text: string;
     who: string;
@@ -59,17 +64,20 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
   interface Step {
     state: string;
     rows: Row[];
-    now: { title: string; image: string; ending: string };
+    now: Now;
     seen: number;
   }
   let story: InkStory;
   let rows: Row[] = [];
-  let now = { title: '', image: '', ending: '' };
+  let now: Now = { title: '', image: '', ending: '', puzzle: '' };
   let past: Step[] = [];
   let trouble = '';
   /** 前幾行已經看過（不再淡入） */
   let seen = 0;
   let found: string[] = [];
+  /** 解開過的謎題（名字） */
+  let solved: string[] = [];
+  let frame: { destroy(): void } | null = null;
   const read = () => {
     try {
       return JSON.parse((cfg.save && localStorage.getItem(cfg.save)) || '{}') || {};
@@ -84,6 +92,7 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
         cfg.save,
         JSON.stringify({
           found,
+          solved,
           step: over ? null : { state: story.state.ToJson(), rows, now, seen },
         }),
       );
@@ -99,7 +108,7 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
     story.state.storySeed = seed;
     story.state.previousRandom = 0;
     rows = [];
-    now = { title: '', image: '', ending: '' };
+    now = { title: '', image: '', ending: '', puzzle: '' };
     past = [];
     trouble = '';
     seen = 0;
@@ -140,6 +149,7 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
           rows.push({ text: v, who: '', cls: '', image: '', kind: 'title' });
         } else if (key === '圖' || key === 'image') image = cfg.pics[v] || '';
         else if (key === '背景圖' || key === 'background') now.image = cfg.pics[v] || '';
+        else if (key === '謎題' || key === 'puzzle') now.puzzle = cfg.puzzles[v] ? v : '';
         else if (key === '結局' || key === 'ending') now.ending = v || k.say('end');
         else if (key === '清空' || key === 'clear') {
           rows = [];
@@ -180,6 +190,7 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
       if (text) rows.push({ text, who: '', cls: '', image: '', kind: 'pick' });
     }
     story.ChooseChoiceIndex(i);
+    now.puzzle = '';
     run();
   };
   const back = () => {
@@ -195,6 +206,8 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
     show(false);
   };
   const begin = () => {
+    solved = [];
+    if (cfg.replay) cfg.replay.solved = solved;
     const seed = Math.floor(Math.random() * 99999) + 1;
     if (cfg.replay) {
       cfg.replay.picks.length = 0;
@@ -219,6 +232,8 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
     });
   };
   const show = (over: boolean) => {
+    frame?.destroy();
+    frame = null;
     k.fresh();
     root.classList.add(`is-${cfg.layout}`);
     if (cfg.show.length) {
@@ -295,12 +310,40 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
       foot.append(end);
     } else {
       const list = k.make('div', 'is-choices');
-      for (const c of story.currentChoices) {
-        const off = (c.tags || []).some((t) => /^\s*(不能選|unclickable)\s*$/i.test(t));
+      const puzzle = cfg.puzzles[now.puzzle];
+      const name = now.puzzle;
+      const fill = () => {
+        const closed = !!puzzle?.gate && !solved.includes(name);
+        list.replaceChildren();
+        if (closed) list.append(k.make('p', 'is-closed', k.say('unsolved')));
+        for (const c of story.currentChoices)
+          if (!closed || has(c.tags, /^\s*(先選|early)\s*$/i)) list.append(choice(c));
+      };
+      const has = (tags: string[] | null, re: RegExp) => (tags || []).some((t) => re.test(t));
+      const choice = (c: InkStory['currentChoices'][number]) => {
+        const off = has(c.tags, /^\s*(不能選|unclickable)\s*$/i);
         const b = k.button('is-choice', '', () => choose(c.index, c.text.trim()));
         write(b, c.text.trim() || k.say('next'));
         b.disabled = off;
-        list.append(b);
+        return b;
+      };
+      fill();
+      if (puzzle && !solved.includes(name)) {
+        const f = libs.frame({
+          html: puzzle.html,
+          title: puzzle.title,
+          onSolved: () => {
+            if (solved.includes(name)) return;
+            solved.push(name);
+            keep(false);
+            const said = k.live('is-solved');
+            foot.insertBefore(said, list);
+            said.textContent = k.say('solved');
+            fill();
+          },
+        });
+        frame = f;
+        foot.append(f.el);
       }
       foot.append(list);
     }
@@ -322,6 +365,7 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
   const saved = read();
   if (Array.isArray(saved.found)) found = saved.found.map(String);
   const resume = () => {
+    if (Array.isArray(saved.solved)) solved = saved.solved.map(String);
     fresh(1);
     try {
       story.state.LoadJson(saved.step.state);
@@ -336,8 +380,12 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
   if (cfg.replay) {
     const r = cfg.replay;
     /* 同一份內容又掛一次＝按了「重來」 */
-    if (r.used === cfg) r.picks.length = 0;
+    if (r.used === cfg) {
+      r.picks.length = 0;
+      r.solved = [];
+    }
     r.used = cfg;
+    solved = r.solved;
     fresh(r.seed);
     jump();
     const picks = r.picks.splice(0);
@@ -360,5 +408,10 @@ export function mountInk(root: HTMLElement, cfg: PlayConfig, libs: InkLibs): { d
     if (saved.step) list.push(k.button('pz-btn', k.say('fromStart'), begin));
     k.cover(cfg.author, list);
   } else begin();
-  return { destroy: k.clear };
+  return {
+    destroy: () => {
+      frame?.destroy();
+      k.clear();
+    },
+  };
 }

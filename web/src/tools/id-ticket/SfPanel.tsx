@@ -1006,6 +1006,7 @@ export function SfCropDialog() {
   const isLicense = req?.target.kind === 'license';
   return (
     <CropDialog
+      face={isLicense}
       open={!!req}
       onOpenChange={(o) => {
         if (!o) closeCrop();

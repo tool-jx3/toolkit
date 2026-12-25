@@ -113,6 +113,7 @@ function BasicTab() {
       </Section>
       <Section title="立繪與顏色" persistKey="limbus-sheet:look">
         <DocImage
+          cutout
           assets={assets}
           value={c.image}
           label="拖放或貼上立繪"

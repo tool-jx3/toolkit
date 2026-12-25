@@ -1,4 +1,5 @@
 /** 匯出：STL、GLB、這個角度的圖片與轉圈的動畫、留下來的一次存。 */
+
 import { BufferAttribute, Mesh, MeshStandardMaterial } from 'three';
 import { throwIfAborted } from '@/core/encode/cancel';
 import { safeFileName } from '@/core/files';
@@ -7,6 +8,7 @@ import { exportGlb } from '@/core/three';
 import { exportAnimation } from '@/core/timeline';
 import { encodeMovie, findMoviePlan } from '@/core/video';
 import type { ExportContext, ExportOutput, ExportSettings } from '@/ui';
+import type { MakeSpin } from '@/ui/SpinPageButton';
 import type { Plate } from './base';
 import { makeMesh, makeStl } from './client';
 import { CELL, type MiniDoc, type Piece, specOf } from './model';
@@ -229,6 +231,28 @@ export async function exportView(
       frames: r.frames,
       duration: r.duration,
     };
+  } finally {
+    lease.busy = false;
+  }
+}
+
+/** 可以轉的網頁：從現在的角度繞一圈 */
+export async function spinAround(stage: MiniStage, d: MiniDoc, make: MakeSpin) {
+  const back = d.backdrop ? d.back : null;
+  lease.busy = true;
+  try {
+    return await make({
+      size: viewSize(d, 'webp'),
+      page: back,
+      seconds: d.seconds,
+      draw: (ctx, w, h, turn) => {
+        if (back) {
+          ctx.fillStyle = back;
+          ctx.fillRect(0, 0, w, h);
+        }
+        stage.shoot(ctx, w, h, -turn);
+      },
+    });
   } finally {
     lease.busy = false;
   }

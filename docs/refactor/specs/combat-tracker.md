@@ -221,3 +221,9 @@ D 項（實作者的決定，待主控確認）：
 3. **驗證後的修正**：說明文字的「D&D 5e」改成「5e」（SRD 只允許寫「5E compatible」這類）；同名多隻的第一隻補 A（加入、複製、5e-calc 送來的都一樣；使用者自己改過名的不動）；譯名統一（Rogue＝盜賊、Djinni＝風巨靈、Efreeti＝火巨靈、Goblin＝地精系列、Gnome＝侏儒；範例怪物 Pit Fiend 等標「待確認」），測試資料的「哥布林」改「地精」、視覺基準重產。
 4. 共用層新增 `@/core/srd5`（規則資料，各資料夾附 meta.json 與 LICENSE.txt）、`@/core/combat`、`@/core/mirror`（另開視窗給玩家看，之後地圖工具的雙視窗也能用），DESIGN.md 4.2；既有元件沒有改。
 5. **上線**：registry 改成 live，README、ATTRIBUTION、PLAN 跟著改。
+
+## 2026-12-25 追加：和別的工具共用
+
+| 編號 | 結果 | 內容 | 怎麼確認 |
+| --- | --- | --- | --- |
+| F76 | ✅ | 「我的角色」：別的工具裡做過的角色直接挑（同名的合成一位），帶名字與最大 HP，算 PC | 單元：`characters.test.ts`；e2e：`my-characters.spec.ts` |

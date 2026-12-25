@@ -57,6 +57,7 @@ function SpellTab() {
         />
         {show === 'image' ? (
           <DocImage
+            cutout
             library="item"
             assets={assets}
             value={image}

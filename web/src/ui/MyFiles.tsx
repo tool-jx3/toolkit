@@ -35,6 +35,7 @@ const ABOUT: Record<FileKind, string> = {
   log: '在任何工具讀過的日誌',
   motion: '在任何工具放過、做好的動作',
   model: '在任何工具放過、做好的 3D 模型',
+  puzzle: '在謎題類的工具按過「下載 HTML」的謎題',
 };
 const nameOf = (set: readonly MyFile[]): string =>
   set.length > 1 ? `${set[0]!.name} 等 ${set.length} 個檔案` : set[0]!.name;

@@ -11,10 +11,14 @@ import { createPreviewStore, createToolStore, historyGesture } from '@/core/stor
 import type { PageBox } from './impose';
 import {
   type BookletSettings,
+  CARD_MAX,
+  CARD_MIN,
+  CARD_SIZES,
   CARDS_MAX,
   type CardItem,
   type CardsSettings,
   COUNT_MAX,
+  CUSTOM,
   clamp,
   DATA_VERSION,
   docImageIds,
@@ -81,9 +85,17 @@ export const liveBooklet = gesture.live((patch: Partial<BookletSettings>) => set
 /* ---------- 卡片 ---------- */
 
 /** 加在最後；超過上限的不加，回傳加了幾張 */
-export function addCards(list: CardItem[]): number {
+/** `size`：順便設定成品大小（別的工具送來的） */
+export function addCards(list: CardItem[], size: { w: number; h: number } | null = null): number {
   let added = 0;
   edit((d) => {
+    if (size) {
+      const s = d.cards.settings;
+      const same = CARD_SIZES.find((c) => c.w === size.w && c.h === size.h);
+      s.sizePreset = same?.id ?? CUSTOM;
+      s.w = clamp(size.w, CARD_MIN, CARD_MAX);
+      s.h = clamp(size.h, CARD_MIN, CARD_MAX);
+    }
     const room = Math.max(0, CARDS_MAX - d.cards.cards.length);
     const take = list.slice(0, room);
     d.cards.cards.push(...take);

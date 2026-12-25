@@ -7,8 +7,12 @@
  * - report：紀錄簿 → 團報產生器的交接資料（localStorage 固定鍵名，格式沿用舊版）
  * - log：團期行事曆 → 紀錄簿的交接資料（localStorage 固定鍵名，格式沿用原作的卓準備カレンダー）
  *
+ * - book：「帶入一團」：兩邊的團整理成同一種樣子，給別的工具填欄位（`ui/SessionPickButton`）
+ *
  * 規格：docs/refactor/specs/session-log.md 第 3.1～3.6、3.9 節。
  */
+
+export * from './book';
 export * from './dates';
 export * from './log';
 export * from './model';

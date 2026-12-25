@@ -27,12 +27,14 @@
  * - `placementPresets`：工具列多幾個「套用某個位置」的按鈕（例：「同上一張的範圍」）；`placement` 為 null 時停用。
  * - `extraActions`：工具列最後多放的按鈕（例：「換一張圖」——換掉 `image` 時檢視區回到初始）。
  *
+ * 「對準臉」（2026-12-25）：去過背的圖多這顆，把頭放到框的中間（`@/core/image/face`）；自由比例的框沒有。
+ *
  * ```tsx
  * <ImageFrameDialog open={open} onOpenChange={setOpen} image={bmp} aspect={194 / 194} output={{ width: 194, height: 194 }}
  *   shape="circle" onConfirm={(canvas) => save(canvas)} />
  * ```
  */
-import { Maximize, Minus, Plus, RotateCw, Undo2 } from 'lucide-react';
+import { Maximize, Minus, Plus, RotateCw, ScanFace, Undo2 } from 'lucide-react';
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -53,6 +55,7 @@ import {
   placedTransform,
   placementOf,
 } from '@/core/image';
+import { faceFrame, faceOfBitmap, isCutout } from '@/core/image/face';
 import { type Box, type BoxHandle, resizeBox } from '@/core/layout';
 import { Button } from './Button';
 import { cn } from './cn';
@@ -290,6 +293,11 @@ export function ImageFrameDialog({
   const ih = sized.height;
   const img = useMemo(() => ({ width: iw, height: ih }), [iw, ih]);
   const coverOn = !!cover;
+  /* 去過背的圖才看得出頭在哪 */
+  const hasFace = useMemo(
+    () => !!(open && aspect && image && iw && ih && isCutout(image)),
+    [open, aspect, image, iw, ih],
+  );
   const maxZoom = typeof cover === 'object' && cover.maxZoom ? cover.maxZoom : 4;
 
   /** 蓋滿模式：夾在蓋滿的範圍內（縮放 1～maxZoom、不露出透明） */
@@ -649,6 +657,18 @@ export function ImageFrameDialog({
               整張放入
             </Button>
           )}
+          {hasFace ? (
+            <Button
+              size="sm"
+              icon={<ScanFace />}
+              onClick={() => {
+                const face = faceOfBitmap(image as ImageBitmap);
+                setT(placedTransform(img, frame, faceFrame(face, img, frame, { maxZoom })));
+              }}
+            >
+              對準臉
+            </Button>
+          ) : null}
           <Button size="sm" icon={<RotateCw />} onClick={() => setT((c) => turnAt(c, fc.x, fc.y))}>
             旋轉 90°
           </Button>

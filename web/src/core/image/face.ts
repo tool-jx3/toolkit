@@ -1,5 +1,5 @@
 /**
- * 臉的自動對準（規格 3.4）：讀進立繪時估計眼睛的高度、臉的橫向位置與臉的基準長度。
+ * 臉的自動對準（char-cutin 規格 3.4；2026-12-25 搬成共用）：估計眼睛的高度、臉的橫向位置與臉的基準長度。
  *
  * 做法（看不透明的輪廓，不認臉）：
  * 1. 從最上面一列有不透明像素（透明度 > 40）的地方算起，往下看圖高 70% 的範圍，量每一列的左右界。
@@ -13,8 +13,13 @@
  *
  * 只吃像素（RGBA）與寬高，方便單元測試；瀏覽器裡先把立繪縮到寬約 240 px 再交給 `guessFace`（`faceOfBitmap`）。
  * 頭部中心的找法和立繪裁切器（ccfolia-cropper 的 measureFigure）不同：那邊只要頭的左右中點，這裡還要眼睛的高度與臉的大小。
+ *
+ * 裁成頭像用 `faceFrame(faceOfBitmap(bmp), bmp, 框)`，得到的 `FramePlacement` 直接給 `placedTransform`；
+ * 只看輪廓，所以沒去背的圖要先用 `isCutout` 擋掉。按鈕是 `ui/FaceButton`，`ImageFrameDialog` 自己就有。
  */
-import { makeCanvas } from '@/core/image';
+import type { Size } from './index';
+import { makeCanvas } from './index';
+import { type FramePlacement, placementOf } from './placement';
 
 export interface FaceGuess {
   /** 眼睛的高度（圖高的 %，一位小數） */
@@ -165,4 +170,78 @@ export function faceOfBitmap(
   ctx.drawImage(img, 0, 0, gw, gh);
   const data = ctx.getImageData(0, 0, gw, gh).data;
   return guessFace({ width: gw, height: gh, data });
+}
+
+/** 頭（含頭髮）大約多高、中心在哪：圖高、圖寬的比例 */
+export function headOf(f: FaceGuess): { x: number; y: number; size: number } {
+  /* headLen＝頭頂到脖子 × 2.3；眼睛在頭頂往下 68% 的地方 */
+  const size = f.headLen / HEAD_TO_LEN;
+  return { x: f.eyeX / 100, y: f.eyeY / 100 - size * (EYE_IN_HEAD - 0.5), size };
+}
+
+/**
+ * 把頭放在框的中間偏上：頭的高度占框短邊的 `fill`（預設 0.62，頭頂留一點、看得到肩膀）。
+ * `cover`（預設）時圖一定蓋滿框，縮放 1～`maxZoom` 倍、不露出圖外面。
+ */
+export function faceFrame(
+  f: FaceGuess,
+  img: Size,
+  box: Size,
+  o: { fill?: number; cover?: boolean; maxZoom?: number } = {},
+): FramePlacement {
+  const { fill = 0.62, cover = true, maxZoom = 8 } = o;
+  const head = headOf(f);
+  const area = { x: 0, y: 0, width: box.width, height: box.height };
+  const base = Math.max(box.width / img.width, box.height / img.height);
+  const want = (Math.min(box.width, box.height) * fill) / (head.size * img.height);
+  const scale = cover ? Math.min(base * maxZoom, Math.max(base, want)) : want;
+  const [w, h] = [img.width * scale, img.height * scale];
+  /* 頭的中心放在框的中央（直的框放在上面三分之一） */
+  const atY = box.height > box.width ? Math.max(box.width / 2, box.height * 0.36) : box.height / 2;
+  let cx = box.width / 2 - (head.x - 0.5) * w;
+  let cy = atY - (head.y - 0.5) * h;
+  if (cover) {
+    cx = Math.min(w / 2, Math.max(box.width - w / 2, cx));
+    cy = Math.min(h / 2, Math.max(box.height - h / 2, cy));
+  }
+  return placementOf(img, area, { cx, cy, scale, turns: 0 });
+}
+
+/** 同樣的取景，換成原圖上的一塊（裁切用；ratio＝寬 ÷ 高） */
+export function faceRect(
+  f: FaceGuess,
+  img: Size,
+  ratio: number,
+  fill?: number,
+): { x: number; y: number; width: number; height: number } {
+  const box = { width: ratio, height: 1 };
+  const p = faceFrame(f, img, box, { fill });
+  const scale = Math.max(box.width / img.width, box.height / img.height) * p.zoom;
+  const [width, height] = [box.width / scale, box.height / scale];
+  return {
+    x: img.width / 2 - (p.x + 0.5) * width,
+    y: img.height / 2 - (p.y + 0.5) * height,
+    width,
+    height,
+  };
+}
+
+/** 縮成一小張看四邊：大半透明就是去過背的 */
+export function isCutout(img: CanvasImageSource): boolean {
+  const n = 24;
+  const ctx = makeCanvas(n, n).getContext('2d', { willReadFrequently: true }) as
+    | CanvasRenderingContext2D
+    | OffscreenCanvasRenderingContext2D
+    | null;
+  if (!ctx) return false;
+  ctx.drawImage(img, 0, 0, n, n);
+  const { data } = ctx.getImageData(0, 0, n, n);
+  let [clear, all] = [0, 0];
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      if (x && y && x < n - 1 && y < n - 1) continue;
+      all++;
+      if (data[(y * n + x) * 4 + 3]! < 128) clear++;
+    }
+  return clear / all > 0.4;
 }

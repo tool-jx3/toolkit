@@ -17,6 +17,7 @@ import {
 import { useAssetBitmaps, useAssetImage } from '@/core/assets';
 import { makeCanvas } from '@/core/image';
 import { ExportPanel, type ExportSettings, Field, Notice, Segmented, Stage, Toggle } from '@/ui';
+import { SendCardsButton } from '@/ui/SendCards';
 import { useSamplePerson } from '@/ui/useSamplePerson';
 import { shade } from './colors';
 import { ElementLayer } from './ElementLayer';
@@ -25,6 +26,7 @@ import {
   exportTicket,
   idDecorImageIds,
   idOutputSize,
+  idToPrint,
   ticketOutputSize,
 } from './exporter';
 import { type FocusTarget, focusTarget } from './focus';
@@ -69,6 +71,7 @@ import {
   setPrefs,
   setSfStyle,
   type TicketFormat,
+  TOOL_ID,
   toggleLicense,
   useDoc,
   usePrefs,
@@ -476,6 +479,12 @@ function IdExport({ photo }: { photo: ImageBitmap | null }) {
               fullWidth
             />
           </Field>
+          <SendCardsButton
+            from={TOOL_ID}
+            size="sm"
+            sizeMm={mm}
+            make={() => idToPrint(docNow(), photo)}
+          />
         </div>
       }
       onExport={(_settings, ctx) =>
@@ -616,6 +625,20 @@ function TicketExport({ photo }: { photo: ImageBitmap | null }) {
         <Field label={S.mat} hint={S.matHint} layout="inline">
           <Toggle checked={prefs.mat} onCheckedChange={(on) => setPrefs({ mat: on })} />
         </Field>
+        <SendCardsButton
+          from={TOOL_ID}
+          size="sm"
+          sizeMm={ticketMm(s)}
+          make={async () => {
+            const r = await exportTicket(
+              docNow(),
+              photo,
+              { format: 'png', pngScale: 3, mat: false, gifLong: 0, plays: 0 },
+              { signal: new AbortController().signal, onProgress: () => {} },
+            );
+            return [{ name: r.fileName.replace(/\.png$/, ''), front: r.blob }];
+          }}
+        />
       </div>
     );
   else
@@ -656,6 +679,13 @@ function TicketExport({ photo }: { photo: ImageBitmap | null }) {
       }
     />
   );
+}
+
+/** 票券印出來長邊 14 cm（真的車票、入場券差不多這麼大） */
+function ticketMm(s: IdTicketState): { w: number; h: number } {
+  const t = ticketStageSize(s, false);
+  const k = 140 / Math.max(t.width, t.height);
+  return { w: Math.round(t.width * k), h: Math.round(t.height * k) };
 }
 
 export function Preview() {

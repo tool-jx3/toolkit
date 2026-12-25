@@ -53,6 +53,7 @@ function CastTab() {
       {caster === 'image' && (
         <Field label="去背的立繪">
           <DocImage
+            cutout
             assets={assets}
             value={image}
             onChange={(v) =>

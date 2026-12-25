@@ -2,11 +2,12 @@
 
 import { FileDown } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
-import { useAssetBitmaps } from '@/core/assets';
+import { addImageFile, useAssetBitmaps } from '@/core/assets';
 import { toCsv } from '@/core/csv';
 import { decodeText, downloadBlob, safeFileName } from '@/core/files';
 import type { Bitmap } from '@/core/vector/kit';
 import { Button, Checkbox, Field, FileDrop, Section, TextArea, useToast } from '@/ui';
+import { CharacterPickButton } from '@/ui/CharacterPickButton';
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { OptionalNumberInput } from '@/ui/OptionalNumberInput';
@@ -21,7 +22,9 @@ import {
   imageIds,
   MAX_PEOPLE,
   type Pc,
+  pcFrom,
   type RosterDoc,
+  TOOL_ID,
   tool,
   UNITS,
 } from './model';
@@ -136,6 +139,20 @@ function PeopleTab() {
         removeLabel="拿掉這個"
         empty="名冊是空的。"
       />
+      <CharacterPickButton
+        tool={TOOL_ID}
+        fills="名字、立繪、職業、年齡、身高、代表色與能力值"
+        multiple
+        disabled={people.length >= MAX_PEOPLE}
+        onPick={async (who, file) => {
+          const image = file ? (await addImageFile(assets, file, { maxSide: 1200 })).ref : null;
+          const made = pcFrom(who, image);
+          tool.edit((d) => {
+            if (d.people.length < MAX_PEOPLE) d.people.push(made);
+          });
+          setId(made.id);
+        }}
+      />
       {one ? (
         <>
           <F.Text label="名字" maxLength={40} {...on('name')} />
@@ -200,6 +217,7 @@ function PeopleTab() {
           />
           <Field label="立繪或頭像">
             <DocImage
+              cutout
               assets={assets}
               value={one.image}
               maxSide={1200}

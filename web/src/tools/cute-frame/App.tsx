@@ -260,6 +260,7 @@ function PhotoTab() {
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="照片" persistKey="cute-frame:photo">
         <DocImage
+          cutout
           library="item"
           assets={assets}
           value={photo}

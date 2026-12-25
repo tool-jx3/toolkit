@@ -21,7 +21,9 @@ import {
   TextInput,
   ThumbnailImage,
 } from '@/ui';
+import { CharacterPickButton } from '@/ui/CharacterPickButton';
 import {
+  addCharacter,
   addFiles,
   numberRounds,
   realign,
@@ -185,6 +187,13 @@ export function CastSection() {
         label={S.dropLabel}
         hint={S.dropHint}
         compact
+      />
+      <CharacterPickButton
+        tool="char-cutin"
+        fills="名字、立繪與代表色"
+        needImage
+        multiple
+        onPick={(c, file) => addCharacter(file!, c.color)}
       />
       <SortableList
         aria-label={S.castList}

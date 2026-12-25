@@ -1,6 +1,13 @@
 /** 準備好每一個角度的圖（規格 3.5）：立體在背景一張一張做，影片與圖直接裁切；檢視器、動圖、匯出共用 */
 import { useEffect, useRef, useState } from 'react';
 import { type AssetImageRef, loadAssetBitmaps } from '@/core/assets';
+import {
+  paintSpin,
+  type SpinBox,
+  type SpinLook,
+  type SpinRange,
+  spinRules,
+} from '@/core/spin/rules';
 import { canUseWorker, type WorkerHandle, wrapWorker } from '@/core/worker';
 import type { PictureClip } from '@/ui/PictureMotion';
 import { assets, framePlan, type Rect, SIDES, type SpinDoc, solidPlan } from './model';
@@ -16,7 +23,6 @@ import {
 } from './pictures';
 import { buildSolid, type Plane, renderSolid, type SolidInput, type SolidLook } from './solid';
 import type { SolidWorkerApi } from './solid.worker';
-import { paintSpin, type SpinBox, type SpinLook, type SpinRange, spinRules } from './spin';
 
 export interface SpinArt extends SpinRange {
   width: number;

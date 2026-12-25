@@ -18,6 +18,7 @@ import {
   ThumbnailList,
   useConfirm,
 } from '@/ui';
+import { CharacterPickButton } from '@/ui/CharacterPickButton';
 import {
   addFiles,
   clearCharacters,
@@ -33,7 +34,7 @@ import {
 import { CropEditor, type CropTarget } from './CropEditor';
 import { type Character, playerLabel, type Settings } from './model';
 import { playbackPlayers } from './motion';
-import { useSession, useSettings } from './store';
+import { TOOL_ID, useSession, useSettings } from './store';
 import { S } from './strings';
 import { NextStep } from './widgets';
 
@@ -255,6 +256,16 @@ export function CharactersTab() {
           hint={S.chars.dropHint}
           disabled={exporting}
           aria-label={S.chars.dropLabel}
+        />
+        <CharacterPickButton
+          tool={TOOL_ID}
+          fills="名字與立繪"
+          needImage
+          multiple
+          disabled={exporting}
+          onPick={async (_, file) => {
+            await addFiles([file!]);
+          }}
         />
         <ThumbnailList
           aria-label={S.chars.listAria}

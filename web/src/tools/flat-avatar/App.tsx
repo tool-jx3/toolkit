@@ -8,6 +8,7 @@ import { Button, Field, FieldRow, IconButton, Section, ThumbChoice } from '@/ui'
 import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { EmblemPicker } from '@/ui/EmblemPicker';
+import { HeadPickButton } from '@/ui/HeadPickButton';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import { PictureHandles } from '@/ui/PictureHandles';
 import { PictureToolShell } from '@/ui/PictureToolShell';
@@ -20,6 +21,7 @@ import {
   type AvatarDoc,
   assets,
   type Frame,
+  fromFigure,
   type Hand,
   imageIds,
   LOCKS,
@@ -188,6 +190,18 @@ function StartTab() {
             留下來
           </Button>
         </div>
+        <HeadPickButton<Avatar>
+          label="用全身立繪的臉"
+          from="full-figure"
+          thumb={THUMB}
+          make={fromFigure}
+          draw={(ctx, a) => drawPart(ctx, { ...a, eyeSize: a.frame.eyeSize }, 'head', {})}
+          onPick={(a) =>
+            tool.edit((d) => {
+              d.now = a;
+            })
+          }
+        />
         <Field label="隨機時不換">
           <div className="flex flex-wrap gap-1.5">
             {LOCKS.map((k) => (
@@ -477,6 +491,7 @@ function StickerTab({ id, setId }: { id: string | null; setId: (v: string) => vo
           {s.kind === 'image' && (
             <Field label="圖片" hint="去背的 PNG 會沿著邊緣加白邊。">
               <DocImage
+                cutout
                 library="item"
                 assets={assets}
                 value={s.image}

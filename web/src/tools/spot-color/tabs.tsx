@@ -222,6 +222,7 @@ export function FigureTab({ hasImage }: { hasImage: boolean }) {
     <div className="flex min-w-0 flex-col gap-4">
       <Section title="放上圖片" persistKey="spot-color:image">
         <DocImage
+          cutout
           assets={assets}
           value={image}
           maxSide={3000}

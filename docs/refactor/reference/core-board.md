@@ -5,6 +5,7 @@
 | 模組（import 路徑） | 主要函式與型別 | 說明 |
 |---|---|---|
 | `@/core/weighted`（2026-12-23） | `parseWeighted(source, max?)`、`totalWeight`、`pickWeighted(list, at)` | 一行一個、後面寫「*3」就有三倍機會的清單（spin-wheel、solo-oracle）；寫 0 就抽不到。 |
+| `@/core/rolltable`（2026-12-25） | `RollTable`（`{ name, dice, lines: { range, text, weight }[] }`）、`fromLines`、`toWeightedText(table, mark?)`、`toDiced(table, allowed?)`、`toLines`、`toBcdice`、`chances`；`@/core/rolltable/shelf` 的 `readTables(except)`、`TABLE_TOOLS` | 各工具的隨機表換來換去：骰表看範圍、清單看權重，兩邊的機率一樣。新的隨機表工具在 `shelf.ts` 的 `READ` 加一行，別的工具就挑得到。 |
 | `@/core/civilDate`（2026-12-23） | `weekday`、`daysIn`、`monthGrid`、`lunar`、`lunarCell`、`yearText`、`han` | 西曆 1850～2099 年的星期、農曆（查 `core/lunarCalendar` 的表，1901 年起照香港天文台；不要用 `Intl` 的農曆，會差一天）、民國與日本年號（calendar-prop、sky-almanac）。架空的曆法是 `world-calendar`。 |
 | `@/core/coc`（機率，2026-12-23） | `levelOdds(skill, bonus)` → 每種成功程度的機率、`successOdds(levels)` | 把每一種骰面都算一遍。骰子機率、日誌擲骰統計共用。 |
 | `@/core/wfc`（2026-12-24，範例長地圖、圖塊地圖編輯器共用） | `learn(grid, { size: 2 \| 3, symmetry: 1 \| 2 \| 8, wrap })` → `Learned` 或 `'empty' \| 'small' \| 'many'`；`grow(learned, { width, height, seed, wrap?, ground?, fixed?, even?, tries? })` → `{ cells, order, steps, complete, tries }`；`growing`（一步一步的產生器）；在 Worker 裡跑用 `@/core/wfc/client` 的 `growAway({ sample, learn, grow })` | 從一小塊格子（數字代表種類，-1＝空的）學什麼旁邊可以有什麼，長出大張的（WaveFunctionCollapse 的重疊模型，MIT）。`fixed` 是先固定的格子；`even` 0～1 讓大片一樣的地方少一點；`cells` 裡的 -1 是長不出來的格子（`complete` 是 false）。撞牆時只擦掉附近重長，最多 40 次。同一個編號結果一樣：改取亂數的順序會讓舊作品變樣。小塊超過 900 種就不學（`'many'`）。`growAway` 同一時間只留最後一次。元件展示頁「模組」分頁的「照範例長滿」有示範。 |

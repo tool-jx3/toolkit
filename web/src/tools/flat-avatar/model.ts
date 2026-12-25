@@ -30,6 +30,7 @@ import {
   type StickerId,
   TOPS,
 } from '@/core/flat/parts';
+import { type SharedHead, withHead } from '@/core/flat/share';
 import {
   asArray,
   asBool,
@@ -452,6 +453,19 @@ export function normalize(raw: unknown): AvatarDoc {
     locks: LOCKS.filter((k) => asArray(d.locks).includes(k)),
     kept: asArray(d.kept).slice(0, MAX_KEPT).map(asAvatar),
   };
+}
+/** 全身立繪的長髮（畫到腰以下）在頭像裡最接近的後髮 */
+const LONG_HAIR: Record<string, Look['backHair']> = {
+  twinlong: 'twin',
+  ponylong: 'pony',
+  braidlong: 'braids',
+  wavylong: 'wavy',
+};
+/** 換上全身立繪的頭 */
+export function fromFigure(h: SharedHead): Avatar {
+  const a = withHead(tool.now().now, h);
+  if (h.hairLength !== 'none') a.look.backHair = LONG_HAIR[h.hairLength] ?? 'long';
+  return normalize({ now: { ...a, frame: { ...a.frame, eyeSize: h.eyeSize } } }).now;
 }
 export const assets = createAssetStore(TOOL_ID);
 export const imageIds = (d: AvatarDoc): (string | null | undefined)[] =>

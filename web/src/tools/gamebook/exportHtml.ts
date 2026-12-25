@@ -1,8 +1,10 @@
 import { type InteractiveHtml, interactiveFileName, mountedHtml } from '@/core/interactive';
 import { playerCss } from '@/core/interactive/playerCss';
 import { playerKit } from '@/core/interactive/playerKit';
+import { puzzleFrame } from '@/core/interactive/puzzleFrame';
 import { alpha, mix } from '@/core/vector/kit';
 import { openingSvg } from '@/core/vector/openings';
+import { playPuzzle } from '@/ui/puzzleRef';
 import { type BookConfig, mountBook } from './engine';
 import { type BookDoc, itemsOf, type Look } from './model';
 import { S } from './strings';
@@ -79,7 +81,11 @@ export const SKIN: Readonly<Record<Look, Skin>> = {
 export function playConfig(
   d: BookDoc,
   pictures: ReadonlyMap<string, string>,
-  { save = '', from = -1 }: { save?: string; from?: number } = {},
+  {
+    save = '',
+    from = -1,
+    puzzles,
+  }: { save?: string; from?: number; puzzles?: ReadonlyMap<string, string> } = {},
 ): BookConfig {
   const at = new Map(d.parts.map((p, i) => [p.id, i]));
   const stat = new Map(d.stats.map((s, i) => [s.id, i]));
@@ -101,6 +107,7 @@ export function playConfig(
     parts: d.parts.map((p) => ({
       text: p.text.trim(),
       image: (p.image && pictures.get(p.image.id)) || '',
+      puzzle: playPuzzle(p.puzzle, puzzles),
       gain: itemsOf(p.gain),
       lose: itemsOf(p.lose),
       change: d.stats.map((s) => p.change[s.id] ?? 0),
@@ -119,6 +126,7 @@ export function playConfig(
         sides: c.sides,
         bonus: st(c.bonus),
         target: c.target,
+        early: c.early,
       })),
     })),
     showLocked: d.showLocked,
@@ -154,19 +162,27 @@ export const playCss =
       `${s} .gb-choice{display:flex;min-height:48px;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:9px 16px;border:1px solid ${P.line};border-radius:8px;background:${mix(P.bg, P.fg, 0.05)};text-align:left;overflow-wrap:anywhere}${s} .gb-choice:hover:not(:disabled){border-color:var(--pz-accent);background:${alpha(P.accent, 0.14)}}`,
       `${s} .gb-choice small{color:${P.soft};font-size:13px}${s} .gb-choice:disabled{border-style:dashed;opacity:.7}`,
       `${s} .gb-roll{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 12px;padding:10px 16px;border:1px solid ${P.line};border-radius:8px}${s} .gb-roll[data-result="win"]{border-color:var(--pz-accent)}${s} .gb-roll strong{color:var(--pz-accent);font-size:20px}${s} .gb-roll[data-result="lose"] strong{color:${P.soft}}`,
+      `${s} .pz-frame{margin:0 0 14px}${s} .gb-solved{margin:0 0 10px;color:var(--pz-accent);font-weight:700}`,
       `${s} .gb-loose{margin:0 0 10px;color:${P.soft}}`,
       `${s} .gb-end{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 18px;padding:16px 0 4px;border-top:1px solid ${P.line};text-align:center}${s} .gb-end strong{width:100%;color:var(--pz-accent);font-size:26px}${s} .gb-end span{color:${P.soft};font-size:14px}`,
       `${s} .gb-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:16px;margin-top:16px}${s} .gb-link{min-height:32px;padding:2px 4px;border:0;background:none;color:${P.soft};font-size:14px;text-decoration:underline;text-underline-offset:3px}`,
     ].join('\n');
   };
-export const buildHtml = (d: BookDoc, pictures: ReadonlyMap<string, string>): InteractiveHtml =>
+export const buildHtml = (
+  d: BookDoc,
+  pictures: ReadonlyMap<string, string>,
+  puzzles?: ReadonlyMap<string, string>,
+): InteractiveHtml =>
   mountedHtml({
     name: S.name,
     prefix: 'gb',
     title: d.title,
     css: playCss(d),
     mount: mountBook,
-    config: playConfig(d, pictures, { save: `gamebook:${d.parts[0]!.id}:${d.title.trim()}` }),
-    libs: { kit: playerKit },
+    config: playConfig(d, pictures, {
+      save: `gamebook:${d.parts[0]!.id}:${d.title.trim()}`,
+      puzzles,
+    }),
+    libs: { kit: playerKit, frame: puzzleFrame },
   });
 export const htmlFileName = (d: BookDoc): string => interactiveFileName(S.name, d.title);

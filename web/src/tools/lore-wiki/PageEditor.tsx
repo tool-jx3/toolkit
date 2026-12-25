@@ -2,6 +2,7 @@
 import { ArrowDown, ArrowUp, EllipsisVertical, Link2, Plus, X } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { AssetImageRef } from '@/core/assets';
+import { faceRect } from '@/core/image/face';
 import {
   Button,
   cn,
@@ -16,6 +17,7 @@ import {
 import { DocImage } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { EditorPop } from '@/ui/EditorBits';
+import { FaceButton } from '@/ui/FaceButton';
 import { BodyEditor } from './BodyEditor';
 import { assets, useImageUrl } from './images';
 import {
@@ -622,6 +624,22 @@ function Face({ page, image }: { page: Page; image: AssetImageRef }) {
           </span>
           在左邊的圖上按臉的位置，清單與關係圖會用這個大頭照。
         </span>
+        <FaceButton
+          assets={assets}
+          id={image.id}
+          onFace={(face, size) =>
+            set((p) => {
+              /* 取景框是短邊 ÷ 倍率的正方形；位置是「還能移多少」的百分比 */
+              const r = faceRect(face, size, 1);
+              const at = (v: number, room: number) =>
+                room < 1 ? 50 : Math.round((v / room) * 100);
+              const zoom = Math.min(size.width, size.height) / r.width;
+              p.info.faceZoom = Math.round(Math.min(5, Math.max(1, zoom)) * 10) / 10;
+              p.info.faceX = at(r.x, size.width - r.width);
+              p.info.faceY = at(r.y, size.height - r.height);
+            })
+          }
+        />
         <Slider
           aria-label="大頭照放大"
           value={faceZoom}

@@ -94,6 +94,7 @@ export function PicField({
               content: (
                 <div className="flex min-w-0 flex-col gap-2">
                   <DocImage
+                    cutout
                     assets={assets}
                     value={value.image}
                     maxSide={2000}

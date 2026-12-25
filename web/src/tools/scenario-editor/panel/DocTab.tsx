@@ -16,6 +16,7 @@ import {
   TextInput,
   Toggle,
 } from '@/ui';
+import { EraCheckButton } from '@/ui/EraCheck';
 import { bridge } from '../bridge';
 import {
   type AddedFont,
@@ -26,6 +27,7 @@ import {
   localFontBytes,
   ttcFaces,
 } from '../fontFiles';
+import { docText } from '../model/count';
 import { SERIF_STACK, safeFontName } from '../render/paperCss';
 import { resetDoc } from '../session';
 import { doc, edit, say, useDoc } from '../store';
@@ -227,6 +229,9 @@ export function DocTab() {
             commit={(v) => edit((x) => (x.base = v))}
           />
         </Field>
+        <div>
+          <EraCheckButton text={() => docText(doc())} />
+        </div>
       </Section>
       <VarsSection />
       <Section title="頁尾" fixed>

@@ -1,5 +1,6 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
 import { normalizePolish, type Polished, polishPreset, withPolish } from '@/core/polish';
+import { hoursOf, type Session, whenText } from '@/core/sessions/book';
 import { asHex, asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { EMBLEM_IDS, type EmblemId } from '@/core/vector/emblems';
 import { asImageRef } from '@/ui/DocImage';
@@ -25,6 +26,21 @@ export interface PosterDoc {
   focusY: number;
   zoom: number;
   seed: number;
+}
+/** 帶入一團：資訊整個換成這一團的時間、規則、玩家、時數 */
+export function fillFrom(d: PosterDoc, s: Session): void {
+  const hours = hoursOf(s);
+  const who = s.players.map((p) => p.pl || p.pc).filter(Boolean);
+  const info = [
+    whenText(s),
+    s.system && `規則：${s.system}`,
+    who.length ? `玩家：${who.join('、')}` : '',
+    [s.format, hours ? `約 ${hours} 小時` : ''].filter(Boolean).join('・'),
+  ].filter(Boolean);
+  d.title = s.title.slice(0, 30);
+  d.english = '';
+  if (info.length) d.info = info.join('\n').slice(0, 200);
+  if (s.gm) d.credit = `主持：${s.gm}`.slice(0, 30);
 }
 const FIRST = 'victorian';
 const styleOf = (id: string) => POSTER_STYLES.find((s) => s.id === id)!;

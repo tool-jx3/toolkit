@@ -6,27 +6,42 @@ import { plainCount } from './rich';
 import { rubyPlain } from './text';
 import type { Block, Doc } from './types';
 
-/** 本文、彈出視窗與儲存格裡所有段落（與頁面圖片的說明）的字數（記號、表格的直線、注音的讀音、空白不算） */
-export function docCharCount(doc: Pick<Doc, 'blocks'> & Partial<Pick<Doc, 'pageImgs'>>): number {
-  let n = 0;
+/** 文件裡每一段打出來的字：本文、彈出視窗與儲存格、圖片的說明、流程圖、對話的名字、表格的名字 */
+function* texts(
+  doc: Pick<Doc, 'blocks'> & Partial<Pick<Doc, 'pageImgs'>>,
+): Generator<string | null | undefined> {
   /* 頁面圖片的說明（2026-10；以前的自由配置圖片是段落，一樣算） */
-  for (const o of doc.pageImgs ?? []) n += plainCount(o.cap);
+  for (const o of doc.pageImgs ?? []) yield o.cap;
   for (const b of allBlocks(doc)) {
     if (b.type === 'flow') {
       if (Array.isArray(b.flow?.nodes))
-        for (const nd of b.flow.nodes) n += plainCount(nd.t) + plainCount(nd.t2);
-      else n += plainCount(b.text);
-    } else if (b.type !== 'break' && b.type !== 'colbr' && b.type !== 'toc')
-      n += plainCount(b.text);
-    if (b.type === 'image') n += plainCount(b.cap);
-    if (b.type === 'dialog') n += plainCount(b.sp);
+        for (const nd of b.flow.nodes) {
+          yield nd.t;
+          yield nd.t2;
+        }
+      else yield b.text;
+    } else if (b.type !== 'break' && b.type !== 'colbr' && b.type !== 'toc') yield b.text;
+    if (b.type === 'image') yield b.cap;
+    if (b.type === 'dialog') yield b.sp;
     if (b.type === 'popup' && b.pop) {
-      n += plainCount(b.pop.label);
-      if (!Array.isArray(b.pop.blocks)) n += plainCount(b.pop.body);
+      yield b.pop.label;
+      if (!Array.isArray(b.pop.blocks)) yield b.pop.body;
     }
-    if (b.type === 'table' && b.tbl) n += plainCount(b.tbl.name);
+    if (b.type === 'table' && b.tbl) yield b.tbl.name;
   }
+}
+/** 所有段落（與頁面圖片的說明）的字數（記號、表格的直線、注音的讀音、空白不算） */
+export function docCharCount(doc: Pick<Doc, 'blocks'> & Partial<Pick<Doc, 'pageImgs'>>): number {
+  let n = 0;
+  for (const t of texts(doc)) n += plainCount(t);
   return n;
+}
+/** 整份文件的字（檢查年代用）：一段一行，注音只留本文字，加上 NPC 卡 */
+export function docText(doc: Doc): string {
+  const out: string[] = [];
+  for (const t of texts(doc)) if (t?.trim()) out.push(rubyPlain(t));
+  for (const b of allBlocks(doc)) if (b.type === 'npc') out.push(blockPlainText(b));
+  return out.join('\n');
 }
 
 /** 千位加逗號 */

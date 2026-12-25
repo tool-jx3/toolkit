@@ -14,10 +14,11 @@ import {
 import { useState } from 'react';
 import { moveItem } from '@/core/compose';
 import { Button, Field, IconButton, Section, Select, SortableList } from '@/ui';
+import { SessionPickButton } from '@/ui/SessionPickButton';
 import { ExamplesDialog } from './ExamplesDialog';
 import { TextField, useImageResult } from './fields';
 import { chooseImage, useImageUrls } from './images';
-import { type CastRow, FACE_MAX_SIDE, type LinkRow, newId } from './model';
+import { type CastRow, FACE_MAX_SIDE, fillFrom, type LinkRow, newId } from './model';
 import { LINK_KINDS, MAX, ROLES } from './scene/spec';
 import { edit, gesture, usePack } from './store';
 import { S } from './strings';
@@ -299,6 +300,10 @@ export function ContentTab() {
             }
           />
         </Field>
+        <SessionPickButton
+          fills="劇本名、系統、名單（同名的人的頭像留著）"
+          onPick={(s) => edit((d) => fillFrom(d, s))}
+        />
         <Field label={S.content.scenario}>
           <TextField
             value={scenario}

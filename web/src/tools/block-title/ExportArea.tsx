@@ -1,8 +1,10 @@
 /** 匯出：圖片、向量圖、分層、會動的圖、3D 模型。 */
+
 import { useMemo, useState } from 'react';
 import { ExportPanel, type ExportSettings, Section, useWebpSupport } from '@/ui';
+import { SpinPageButton } from '@/ui/SpinPageButton';
 import { F } from './bind';
-import { exportTitle, isMoving, isShape, sizeOf } from './exporting';
+import { baseName, exportTitle, isMoving, isShape, sizeOf, spinAround } from './exporting';
 import { MOVES, tool } from './model';
 import { getStudio, useView } from './session';
 import { MOVE_LABEL, S } from './strings';
@@ -110,6 +112,15 @@ export function ExportArea() {
           const studio = getStudio();
           if (!studio) throw new Error(S.noWebgl);
           return exportTitle(studio, v, ctx);
+        }}
+      />
+      <SpinPageButton
+        from="block-title"
+        title={baseName(d)}
+        around={(make) => {
+          const studio = getStudio();
+          if (!studio) throw new Error(S.noWebgl);
+          return spinAround(studio, make);
         }}
       />
     </div>

@@ -1,6 +1,8 @@
 /** 新增或編輯一筆：棋子、範圍、遮罩、牌子、切入、自訂表。按「存」才送出；改舊的只送有改到的欄位 */
+
 import { Plus, Trash2 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
+import { toBcdice } from '@/core/rolltable';
 import {
   Button,
   Checkbox,
@@ -19,6 +21,7 @@ import {
   Toggle,
   useConfirm,
 } from '@/ui';
+import { MyTablesButton } from '@/ui/MyTablesButton';
 import { OptionalNumberInput } from '@/ui/OptionalNumberInput';
 import { uid } from './chance';
 import {
@@ -779,6 +782,17 @@ function CutinForm({ v, set, saved }: { v: Cutin; set: Set; saved: boolean }) {
 function TableForm({ v, set }: { v: DiceTable; set: Set }) {
   return (
     <>
+      <MyTablesButton
+        tool="online-table"
+        does="名字、指令與內容會換成那張表。"
+        onPick={(t) =>
+          set({
+            name: t.name.slice(0, 40),
+            cmd: t.name.replace(/\s/g, '').slice(0, 20),
+            text: toBcdice(t).slice(0, 20000),
+          })
+        }
+      />
       <FieldRow columns={2}>
         <Field label="名字">
           <TextInput

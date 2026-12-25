@@ -643,6 +643,7 @@ function LabelTab() {
         {art && (
           <Field label="圖" hint="去背的 PNG 或 SVG 最好；蝕刻和燙金只看形狀。">
             <DocImage
+              cutout
               library="motif"
               assets={assets}
               value={v.image}

@@ -260,6 +260,7 @@ function Drop({ n, k }: { n: number; k: PicKey }) {
   return (
     <Field label={L.PIC_LABEL[k]}>
       <DocImage
+        cutout
         assets={assets}
         value={value}
         label={`拖放或貼上「${L.PIC_LABEL[k]}」`}

@@ -43,7 +43,9 @@ import {
   useToast,
   useWebpSupport,
 } from '@/ui';
+import { CharacterPickButton } from '@/ui/CharacterPickButton';
 import { EffectGrid, type EffectGridItem } from '@/ui/EffectGrid';
+import { FaceButton } from '@/ui/FaceButton';
 import {
   allZipName,
   autoPickColor,
@@ -55,6 +57,7 @@ import {
   fixCurrentEdges,
   loadCustomFrame,
   loadCustomMaskFile,
+  loadImageFiles,
   loadMaskFile,
   loadRefImage,
   matchPictureToRing,
@@ -95,6 +98,7 @@ import {
   TEXTURE_AMOUNT,
   TEXTURE_IDS,
   type TextureId,
+  TOKEN_MAX,
   type TokenItem,
   ZOOM_FLOOR,
 } from './model';
@@ -105,6 +109,8 @@ import { drawFrameThumb } from './render';
 import { openSuggestions } from './SuggestDialog';
 import { imageGradient, imagePalette, useCustomData, useTokenData } from './sources';
 import {
+  aimFace,
+  assets,
   chooseHideSide,
   currentToken,
   docNow,
@@ -120,6 +126,7 @@ import {
   setCustomMask,
   setFrame,
   setPrefs,
+  TOOL_ID,
   toggleMaskView,
   tokenPad,
   tokenPopBounds,
@@ -173,7 +180,9 @@ export function ImageTab({
   const token = useCurrent();
   const look = useLook();
   const autoDetect = usePrefs((s) => s.data.autoDetect);
-  const hasTokens = useDoc((s) => s.data.tokens.length > 0);
+  const count = useDoc((s) => s.data.tokens.length);
+  const hasTokens = count > 0;
+  const notify = useNotice();
   const pal = useImagePalette();
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -187,6 +196,16 @@ export function ImageTab({
         hint={S.dropHint}
         compact={hasTokens}
         filterByAccept={false}
+      />
+      <CharacterPickButton
+        tool={TOOL_ID}
+        fills="名字與立繪"
+        needImage
+        multiple
+        disabled={count >= TOKEN_MAX}
+        onPick={async (_, file) => {
+          notify(await loadImageFiles([file!]));
+        }}
       />
       {token?.image ? (
         <p className="m-0 break-all text-xs text-muted" data-testid="image-info">
@@ -444,6 +463,7 @@ function PlacementFields({ token }: { token: TokenItem | null }) {
         >
           {S.resetView}
         </Button>
+        <FaceButton assets={assets} id={token?.image?.id} onFace={aimFace} />
       </div>
       <p className="m-0 text-xs text-muted">{S.placementHint}</p>
     </>

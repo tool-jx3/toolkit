@@ -1,6 +1,8 @@
 /** 單人神諭：是非題、場景檢查、轉折、隨機表與日誌。規格：docs/refactor/specs/solo-oracle.md */
+
 import { Dices, PenLine, Sparkles, Trash2, Zap } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { toWeightedText } from '@/core/rolltable';
 import {
   Button,
   Field,
@@ -13,6 +15,7 @@ import {
 } from '@/ui';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { MyTablesButton } from '@/ui/MyTablesButton';
 import { PickList, pickedIndex } from '@/ui/PickList';
 import {
   ask,
@@ -30,6 +33,7 @@ import {
   rollWords,
   type SoloDoc,
   type Table,
+  TOOL_ID,
   tool,
 } from './model';
 import { KIND_LABEL, ODDS_LABEL, S } from './strings';
@@ -181,6 +185,19 @@ function ListsTab() {
           addLabel="加一張"
           removeLabel="拿掉這張"
           empty="還沒有表。"
+        />
+        <MyTablesButton
+          tool={TOOL_ID}
+          disabled={tables.length >= 20}
+          onPick={(t) => {
+            const made: Table = {
+              ...newTable(),
+              name: t.name.slice(0, 24),
+              list: toWeightedText(t).slice(0, 4000),
+            };
+            tool.edit((x) => void x.tables.push(made));
+            setId(made.id);
+          }}
         />
         {i >= 0 ? (
           <>

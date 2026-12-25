@@ -7,16 +7,19 @@
 import { Pencil, Plus, Search, Tags } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { IconButton, SortableList, TextInput } from '@/ui';
+import { CharacterPickButton } from '@/ui/CharacterPickButton';
 import { charLevel, displayName, type SheetCtx } from '../engine/geom';
 import type { ImageHref } from '../engine/nodes';
 import { charHasLabel, charLabelIds } from '../model/charLabels';
 import type { Char } from '../model/types';
-import { addChar, reorderChar } from '../state/actions';
+import { addChar, addChars, reorderChar, updateChar } from '../state/actions';
+import { avatarFromBlob } from '../state/images';
 import {
   holdHistory,
   releaseHistory,
   setPrefs,
   setUi,
+  TOOL_ID,
   usePrefs,
   useProject,
   useUi,
@@ -192,6 +195,19 @@ export function CharList() {
           data-testid="char-add"
         />
       </div>
+      <CharacterPickButton
+        tool={TOOL_ID}
+        fills="名字、頭像與代表色"
+        multiple
+        onPick={async (c, file) => {
+          const avatar = file ? (await avatarFromBlob(file, file.name)).avatar : null;
+          const [id] = addChars([{ name: c.name, avatar }]);
+          if (c.color && id !== undefined)
+            updateChar(id, (d) => {
+              d.color = c.color;
+            });
+        }}
+      />
       {chars.length ? <SearchBox chars={chars} /> : null}
       <div className="min-h-0 overflow-auto lg:flex-1">
         {showGroups ? (

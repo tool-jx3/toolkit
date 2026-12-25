@@ -15,8 +15,16 @@ import {
   useWebpSupport,
 } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
+import { SpinPageButton } from '@/ui/SpinPageButton';
 import { useSendOver } from '@/ui/useSendOver';
-import { exportImage, exportModel, exportMoods, exportMotion, sizeOf } from './exporting';
+import {
+  exportImage,
+  exportModel,
+  exportMoods,
+  exportMotion,
+  sizeOf,
+  spinAround,
+} from './exporting';
 import {
   ASPECTS,
   CAMERA_MOTIONS,
@@ -97,6 +105,11 @@ function ImageOut() {
         resetKey={d}
         headerShortcut
         onExport={(s) => exportImage(studio(), tool.now(), s)}
+      />
+      <SpinPageButton
+        from="avatar-studio"
+        title={d.now.name}
+        around={(make) => spinAround(studio(), tool.now(), make)}
       />
     </>
   );

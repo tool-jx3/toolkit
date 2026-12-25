@@ -4,6 +4,7 @@
  */
 import { abortError as aborted } from '@/core/encode/cancel';
 import { ensureFont } from '@/core/fonts';
+import type { SentCard } from '@/core/handoff/cards';
 import { canvasToBlob, makeCanvas } from '@/core/image';
 import type { ExportBatchOutput, ExportContext, ExportOutput } from '@/ui';
 import { type Card, cardFileStem, type IconRef, type SkillCardDoc } from './model';
@@ -93,6 +94,17 @@ async function cardOutput(
   while (used.has(stem.toLowerCase())) stem = `${base}_${n++}`;
   used.add(stem.toLowerCase());
   return { blob, fileName: `${stem}.png`, width: canvas.width, height: canvas.height };
+}
+
+/** 全部的卡，給「卡牌與小冊子列印」（2 倍） */
+export async function cardsToPrint(doc: SkillCardDoc, lib: Library): Promise<SentCard[]> {
+  const out: SentCard[] = [];
+  const used = new Set<string>();
+  for (const [i, c] of doc.cards.entries()) {
+    const { blob, fileName } = await cardOutput(c, i, doc, lib, 2, used);
+    out.push({ name: fileName.replace(/\.png$/, ''), front: blob });
+  }
+  return out;
 }
 
 export async function exportCards(

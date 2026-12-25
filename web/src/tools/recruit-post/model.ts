@@ -1,5 +1,6 @@
 import { type AssetImageRef, createAssetStore } from '@/core/assets';
 import { withPolish } from '@/core/polish';
+import { hoursOf, type Session, whenText } from '@/core/sessions/book';
 import { asInt, asOneOf, asRecord, asText, createDocTool } from '@/core/storage';
 import { asImageRef } from '@/ui/DocImage';
 
@@ -68,6 +69,18 @@ export function normalize(raw: unknown): RecruitDoc {
     image: asImageRef(d.image),
     focus: asInt(d.focus, 50, 0, 100),
   };
+}
+/** 帶入一團：知道的才換，其他（名額、平台、報名）照舊 */
+export function fillFrom(d: RecruitDoc, s: Session): void {
+  const hours = hoursOf(s);
+  const put = (id: FieldId, v: string) => {
+    if (v) d.values[id] = v.slice(0, 50);
+  };
+  d.title = s.title.slice(0, 40);
+  if (s.gm) d.gm = `主持人：${s.gm}`.slice(0, 30);
+  put('system', s.system);
+  put('date', whenText(s) && `${whenText({ ...s, endTime: '' })}${s.startTime ? ' 開始' : ''}`);
+  put('length', hours ? `約 ${hours} 小時` : '');
 }
 export const tool = createDocTool(
   withPolish<RecruitDoc>({ id: TOOL_ID, initial: initialDoc, normalize }),

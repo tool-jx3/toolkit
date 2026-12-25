@@ -9,10 +9,12 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Button, cn, Dialog, IconButton, MenuButton, Notice, TextArea } from '@/ui';
+import { CharacterPickButton } from '@/ui/CharacterPickButton';
 import { copyPiece } from '../board/menus';
-import { pieceFromCcfolia } from '../ccfolia';
+import { pieceFromCcfolia, pieceFromCharacter } from '../ccfolia';
 import { uid } from '../chance';
-import { type Piece, PLACES, type Place, type Stat } from '../model';
+import { addPicture } from '../files';
+import { type Piece, PLACES, type Place, type Stat, TOOL_ID } from '../model';
 import { Avatar } from '../picture';
 import { mayAdd, mayEdit } from '../rights';
 import { canSpeakAs } from '../say';
@@ -42,6 +44,27 @@ export function PiecesPanel({ onChat }: { onChat: () => void }) {
           <Button icon={<ClipboardPaste />} onClick={() => openDialog({ kind: 'import' })}>
             貼上 CCFOLIA 角色
           </Button>
+          <CharacterPickButton
+            tool={TOOL_ID}
+            fills="名字、立繪、代表色、HP 與能力值"
+            multiple
+            onPick={async (c, file) => {
+              const image = file ? await addPicture(file) : '';
+              if (image) await share(image);
+              const { camera } = useBoard.getState();
+              act({
+                k: 'put',
+                table: 'pieces',
+                id: uid(),
+                v: {
+                  ...pieceFromCharacter(c, image),
+                  x: Math.round(camera.cx),
+                  y: Math.round(camera.cy),
+                  owner: me.role === 'gm' ? '' : me.id,
+                },
+              });
+            }}
+          />
         </div>
       ) : null}
       {PLACES.map((place) => {

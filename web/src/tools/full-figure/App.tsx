@@ -27,6 +27,7 @@ import * as P from '@/core/flat/parts';
 import { mix } from '@/core/vector/kit';
 import { Button, Field, FieldRow, IconButton, Section, ThumbChoice } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
+import { HeadPickButton } from '@/ui/HeadPickButton';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { LoopThumb } from '@/ui/ThumbChoice';
 import { useToast } from '@/ui/Toast';
@@ -34,6 +35,7 @@ import { faceSet, keptZip, toPsd, withFace } from './exporting';
 import {
   type Character,
   type FigureDoc,
+  fromAvatar,
   LOCKS,
   MAX_KEPT,
   rollCharacter,
@@ -183,6 +185,18 @@ function StartTab() {
             留下來
           </Button>
         </div>
+        <HeadPickButton<Character>
+          label="用扁平風頭像的臉"
+          from="flat-avatar"
+          thumb={THUMB}
+          make={fromAvatar}
+          draw={(ctx, c) => drawPart(ctx, c, 'head', {})}
+          onPick={(c) =>
+            tool.edit((d) => {
+              d.now = c;
+            })
+          }
+        />
         <Field label="隨機時不換">
           <div className="flex flex-wrap gap-1.5">
             {LOCKS.map((k) => (

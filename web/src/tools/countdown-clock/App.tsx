@@ -19,6 +19,7 @@ import { SourceUrlField } from '@/ui/CssExport';
 import { DocToolShell } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
 import { PictureMotionExport, PictureMotionStage, useClipPlayback } from '@/ui/PictureMotion';
+import { SessionPickButton } from '@/ui/SessionPickButton';
 import { usePictureFonts } from '@/ui/usePictureFonts';
 import type { Playback } from '@/ui/usePlayback';
 import { makeKit } from './clock/kit';
@@ -48,7 +49,7 @@ import {
   paintAt,
   panelUrl,
 } from './exporting';
-import { type ClockDoc, OCCASIONS, occasion, spanText, specOf, tool } from './model';
+import { type ClockDoc, fillFrom, OCCASIONS, occasion, spanText, specOf, tool } from './model';
 import {
   BURST_LABEL,
   OCCASION_LABEL,
@@ -112,6 +113,10 @@ function TimeTab() {
             </Button>
           ))}
         </div>
+        <SessionPickButton
+          fills="日期與時刻、歸零之後的字"
+          onPick={(s) => tool.edit((d) => fillFrom(d, s))}
+        />
         <Field label="日期與時刻">
           <TextInput
             type="datetime-local"

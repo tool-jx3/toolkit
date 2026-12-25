@@ -1,9 +1,11 @@
 /** 六角花隨機表：2d6 決定往哪走，慢慢變化的隨機表。規格：docs/refactor/specs/hex-flower.md */
+
 import { Dices } from 'lucide-react';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Button, Section, Tabs, TextOutputPanel } from '@/ui';
 import { DocToolShell, PictureExport, PictureStage } from '@/ui/DocToolShell';
 import { createDocFields } from '@/ui/docFields';
+import { MyTablesButton } from '@/ui/MyTablesButton';
 import { center, flowerPicture, H, R, W } from './art';
 import {
   type Cell,
@@ -11,9 +13,11 @@ import {
   dirOf,
   EDGES,
   type FlowerDoc,
+  fillFrom,
   logText,
   MAX_LOG,
   roll,
+  TOOL_ID,
   tool,
 } from './model';
 import { cellsOf, PRESETS, type PresetId } from './presets';
@@ -55,6 +59,11 @@ function CellTab({ i }: { i: number }) {
         />
       </Section>
       <Section title="換成範例" persistKey="hex-flower:presets">
+        <MyTablesButton
+          tool={TOOL_ID}
+          does="十九格的字會換成那張表，機會大的佔比較多格；顏色照舊。"
+          onPick={(t) => tool.edit((d) => fillFrom(d, t))}
+        />
         <p className="m-0 text-muted text-sm">會蓋掉十九格的字和紀錄，不喜歡可以復原。</p>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(PRESETS) as PresetId[]).map((id) => (

@@ -10,7 +10,7 @@
  * character-select 移植時新增（選填，不給時行為不變）：confirmLabel（確定按鈕的文字）、
  * secondaryConfirm（確定旁邊的第二個套用按鈕，例如「套用到所有角色」）、renderPreview（數字欄下方的即時預覽）。
  */
-import { Move } from 'lucide-react';
+import { Move, ScanFace } from 'lucide-react';
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -33,6 +33,7 @@ import {
   resizeCrop,
   type Size,
 } from '@/core/image';
+import { faceOfBitmap, faceRect, isCutout } from '@/core/image/face';
 import { Button } from './Button';
 import { cn } from './cn';
 import { Dialog, DialogClose } from './Dialog';
@@ -84,6 +85,8 @@ export interface CropDialogProps {
    * 例：裁切視窗的「套用到所有角色」。
    */
   secondaryConfirm?: { label: string; onConfirm: (rect: CropRect) => void } | null;
+  /** 裁角色的頭像、立繪時給：去過背的圖多一顆「對準臉」（2026-12-25） */
+  face?: boolean;
   /** 數字欄下方的即時預覽（拿到目前的範圍，原圖座標） */
   renderPreview?: (rect: CropRect) => ReactNode;
 }
@@ -174,6 +177,7 @@ export function CropDialog({
   initialRect,
   title = '裁切圖片',
   minSize = 8,
+  face = false,
   freeDraw,
   rawInputs,
   confirm,
@@ -237,6 +241,7 @@ export function CropDialog({
 
   const rawRect = rawInputs ? normalizeCropRect(raw, size) : rect;
   const whole = rawRect ? isWholeImage(rawRect, size) : false;
+  const canFace = useMemo(() => !!(face && open && image && isCutout(image)), [face, open, image]);
   const canConfirm = !!rawRect && !(rawInputs && whole);
 
   useEffect(() => {
@@ -451,6 +456,24 @@ export function CropDialog({
             >
               重設範圍
             </Button>
+            {canFace ? (
+              <Button
+                variant="ghost"
+                icon={<ScanFace />}
+                onClick={() =>
+                  setRect(
+                    clampCrop(
+                      faceRect(faceOfBitmap(image as ImageBitmap), size, ratio ?? 1),
+                      size,
+                      ratio,
+                      minSize,
+                    ),
+                  )
+                }
+              >
+                對準臉
+              </Button>
+            ) : null}
             <DialogClose>取消</DialogClose>
             {secondaryConfirm ? (
               <Button

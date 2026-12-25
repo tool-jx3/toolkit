@@ -108,7 +108,7 @@ interface ShortcutTool {
 
 const SHORTCUT: ShortcutTool[] = [
   { id: 'prose-card', name: '短文圖片產生器', panel: '下載', label: 'prose-card' },
-  { id: 'scene-transition', name: '場景轉換素材產生器', panel: '匯出', label: 'scene-transition' },
+  { id: 'scene-transition', name: '場景轉換素材', panel: '匯出', label: 'scene-transition' },
   {
     id: 'floria-veins',
     name: '魔法脈繪製工具（翠緑のフローリア）',
@@ -494,7 +494,7 @@ test.describe('StatGrid', () => {
 test.describe('改到的工具：沒有橫向捲動、頁首不比改版前高、頁首的按鈕都在畫面裡', () => {
   const PAGES = [
     ['prose-card', '短文圖片產生器'],
-    ['scene-transition', '場景轉換素材產生器'],
+    ['scene-transition', '場景轉換素材'],
     ['floria-veins', '魔法脈繪製工具（翠緑のフローリア）'],
     ['vhs-frame', '錄影帶畫面產生器'],
     ['map-fx', '地圖演出產生器'],

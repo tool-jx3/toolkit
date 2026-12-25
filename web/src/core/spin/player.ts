@@ -1,8 +1,8 @@
 /**
- * 轉得動的檢視器（規格 3.6）：編輯器與匯出的 HTML 用同一份。
+ * 轉得動的檢視器（spin-viewer 規格 3.6）：旋轉立繪的編輯器、匯出的 HTML，和各立體工具的「可以轉的網頁」用同一份。
  * 匯出時用 `toString()` 放進 HTML，所以 `mountSpin` 裡面**不可以**用到函式外面的東西（規則、畫法從 libs 進來）。
  */
-import type { paintSpin, SpinBox, SpinLook, SpinRange, spinRules } from './spin';
+import type { paintSpin, SpinBox, SpinLook, SpinRange, spinRules } from './rules';
 
 export interface SpinConfig extends SpinRange {
   title: string;
@@ -19,6 +19,8 @@ export interface SpinConfig extends SpinRange {
   /** 每一張圖的網址（編輯器直接給畫布，這裡是空的） */
   pics: string[];
   faces: { name: string; pic: string }[];
+  /** 不是人物、起點不是正面（立體成品）：不寫朝向，也不列「轉到」 */
+  plain?: boolean;
 }
 /** 編輯器：畫布直接拿、改設定重新掛上時接著轉 */
 export interface SpinLive {
@@ -186,7 +188,8 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
       speeds.push({ v, b });
       pace.append(b);
     }
-    top.append(read, play, pace, blend);
+    top.append(read, play, pace);
+    if (!c.plain) top.append(blend);
     slider.type = 'range';
     slider.min = String(c.lo);
     slider.max = String(c.loop ? c.hi - 0.5 : c.hi);
@@ -206,7 +209,8 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
       jumps.push({ angle: j.angle, b });
       row.append(b);
     }
-    panel.append(top, slider, row);
+    panel.append(top, slider);
+    if (!c.plain) panel.append(row);
     if (c.faces.length) {
       const list = make('div', 'sv-row');
       list.setAttribute('role', 'group');
@@ -220,7 +224,7 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
       }
       panel.append(list);
     }
-    panel.append(mix);
+    if (!c.plain) panel.append(mix);
     root.append(panel);
   }
 
@@ -335,14 +339,17 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
       live.onAngle?.(angle);
     }
     const deg = Math.round(angle);
-    const name = rules.name(angle);
+    const name = c.plain ? '' : rules.name(angle);
     root.dataset.angle = String(deg);
-    canvas.setAttribute('aria-label', `${c.title || '立繪'}，${deg} 度，${name}`);
+    canvas.setAttribute(
+      'aria-label',
+      [c.title || (c.plain ? '立體圖' : '立繪'), `${deg} 度`, name].filter(Boolean).join('，'),
+    );
     if (clean) return;
     degree.textContent = `${deg}°`;
     facing.textContent = name;
     if (document.activeElement !== slider || playing) slider.value = String(angle);
-    slider.setAttribute('aria-valuetext', `${deg} 度，${name}`);
+    slider.setAttribute('aria-valuetext', name ? `${deg} 度，${name}` : `${deg} 度`);
     for (const j of jumps)
       j.b.setAttribute('aria-pressed', String(Math.abs(rules.toward(angle, j.angle)) < 22.5));
     mix.textContent =

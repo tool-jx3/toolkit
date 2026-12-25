@@ -88,6 +88,7 @@ function BasicTab() {
       </Section>
       <Section title="影像" persistKey="anomaly-file:image">
         <DocImage
+          cutout
           library="item"
           assets={assets}
           value={image}

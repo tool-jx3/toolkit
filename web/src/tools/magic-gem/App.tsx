@@ -6,6 +6,7 @@ import { copyText } from '@/core/files';
 import { charmOptions, METAL_LABEL, METALS } from '@/core/vector/charms';
 import { Button, Section } from '@/ui';
 import { createDocFields } from '@/ui/docFields';
+import { MagicPickButton } from '@/ui/MagicPickButton';
 import { PictureToolShell } from '@/ui/PictureToolShell';
 import { POLISH, usePictureDoc } from '@/ui/Polish';
 import { useToast } from '@/ui/Toast';
@@ -40,6 +41,18 @@ function StoneTab() {
         >
           隨機抽一顆
         </Button>
+        <MagicPickButton
+          tool="magic-gem"
+          fills="顏色、配色、象徵，名字寫成「某某的寶石」"
+          onPick={(m) =>
+            tool.edit((d) => {
+              d.color = m.main;
+              d.sub = m.sub;
+              if (m.charm) d.charm = m.charm;
+              if (m.name) d.name = `${m.name.slice(0, 21)}的寶石`;
+            })
+          }
+        />
         <F.Text label="名字" maxLength={24} {...F.on('name')} />
         <F.Seg
           label="形狀"

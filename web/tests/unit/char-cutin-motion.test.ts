@@ -3,7 +3,7 @@
  * 六種型的圖層在固定時間點的取樣（進場、停留、退場、空白）。
  */
 import { describe, expect, it } from 'vitest';
-import { type AlphaSource, guessFace, neckOf } from '@/tools/char-cutin/face';
+import { type AlphaSource, guessFace, neckOf } from '@/core/image/face';
 import { defaultDoc } from '@/tools/char-cutin/model';
 import {
   BEAT,

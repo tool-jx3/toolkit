@@ -308,6 +308,7 @@ function ShapeFields({ l }: { l: LayerDoc }) {
         <>
           <Field label="圖片" hint="去背的圖最好，透明的地方不會有方塊。">
             <DocImage
+              cutout
               library="motif"
               assets={assets}
               value={l.image}

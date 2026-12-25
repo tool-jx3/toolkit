@@ -28,6 +28,7 @@ import {
   useConfirm,
   useToast,
 } from '@/ui';
+import { SessionPickButton } from '@/ui/SessionPickButton';
 import {
   type Cell,
   COURSES,
@@ -44,6 +45,7 @@ import {
 import { revealSection } from './reveal';
 import {
   addCell,
+  addSession,
   addTag,
   type CellText,
   canAddCell,
@@ -338,6 +340,12 @@ export function CellsSection({ bitmaps }: { bitmaps: Bitmaps }) {
         >
           {S.addCell}
         </Button>
+        <SessionPickButton
+          multiple
+          disabled={full}
+          fills="規則、劇本名、感想（紀錄裡的備註），一團一格"
+          onPick={addSession}
+        />
         {full ? <span className="text-xs text-muted">{S.cellLimit(LIMITS.cells)}</span> : null}
       </div>
       <Field label={S.batchLabel}>

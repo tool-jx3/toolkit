@@ -43,6 +43,7 @@ function ItemTab() {
         {source === 'image' ? (
           <Field label="去背的道具圖">
             <DocImage
+              cutout
               library="item"
               assets={assets}
               value={image}
@@ -81,6 +82,7 @@ function HeroTab() {
       {hero === 'image' && (
         <Field label="去背的立繪">
           <DocImage
+            cutout
             assets={assets}
             value={image}
             onChange={(v) =>
