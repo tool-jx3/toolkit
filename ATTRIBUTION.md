@@ -132,6 +132,7 @@
 [マメーオフィス](https://mamead.mameoffice.com/games/oshi-card) 與
 [Kawaii Deco LAB](https://photorom.booth.pm/items/9172675) 與
 [愛のむきだし](https://kodamasa.booth.pm/items/9429629) 與
+[FREE Y2K ASSET PACK（4EYEKIDZ）](https://4eyekidz.gumroad.com/l/erzoz) 與
 [Sugar Pixel（intobrand）](https://intobrand.design/icons/sugar-pixel) 與
 [Anirudh Pareek](https://letterfield.site) 與
 [Google](https://github.com/google) 與
@@ -452,6 +453,7 @@
 | `cute-frame` | 可愛相框 | [Kawaii Deco LAB／透過PNGフレーム素材](https://photorom.booth.pm/items/9172675)（可商用、不可重新散布；只參考題材與尺寸，圖案都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `crayon-art` | 蠟筆插圖 | [てまりまろ／聖誕倒數插圖](https://x.com/temariame14/status/2135503152338059441)（作者禁止使用、加工、轉載與 AI 學習；只參考蠟筆線與水彩的畫法，圖沒有收進本站，所有零件都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `hand-drawn` | 手繪素材組 | [愛のむきだし／花に音色](https://kodamasa.booth.pm/items/9429629)（不可當成素材再散布；只參考題材與種類，圖案、版面都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `y2k-kit` | Y2K 裝飾素材 | [4EYEKIDZ／FREE Y2K ASSET PACK](https://4eyekidz.gumroad.com/l/erzoz)（可商用，但不可重新散布；只參考題材與種類，圖案、質感、版面都是本站自己做的） | —（新收錄，沒有舊版） |
 | `pixel-icon` | 像素圖示 | [Sugar Pixel（intobrand）](https://intobrand.design/icons/sugar-pixel)（可以商用，但不可把整組圖示放進別的素材庫；只參考畫風，圖示都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `letter-desk` | 打字機寫信 | [Anirudh Pareek／Letterfield](https://letterfield.site)（未授權；只參考功能，背景、圖案、聲音、範例都是本站自己做的） | —（新收錄，沒有舊版） |
 | `spot-color` | 限定色立繪 | [鮭まゆ／イラスト「Magic」](https://x.com/syakemayusan/status/2135703863407910946)（一張插圖，不是工具；沒有標示授權，圖沒有收進本站，也沒有照著描，程式、裝飾與內建的人都是本站自己做的） | —（新收錄，沒有舊版） |
@@ -716,6 +718,8 @@
 `hand-drawn`（手繪素材組，2026-12-23，使用者貼了素材的網址說「可以仿作這些素材嗎」）：題材與種類參考 [愛のむきだし 的「花に音色」](https://kodamasa.booth.pm/items/9429629) 與[同一家商店](https://kodamasa.booth.pm/)的其他作品（花、樂器、唱片、入場券、數字棋、房間樣板，與水彩、色鉛筆的筆觸）。免費素材的條款禁止二次散布、當成自己的作品與給 AI 學習，試用版也寫明不能當素材使用，所以原作的圖、文字、版面都沒有收進本站，也沒有照著描；圖案是一筆一筆寫成座標、由程式上色的，版面是另外排的。
 
 `pixel-walk`（像素角色動畫，2026-12-24，使用者貼了一則介紹的貼文）：參考 [yiqiangchen2026/pixel-ai-chan](https://github.com/yiqiangchen2026/pixel-ai-chan) 與它的來源 [cayden970207/nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft) 的規格（一格 64 × 64、腳踩在同一條線、走路與站著各一排、可以放進遊戲引擎）。兩者的工具與說明是 MIT，姿勢參考圖是 CC0；pixel-ai-chan 的角色圖是 CC BY-NC-SA 4.0，原角色的設計屬於各自的作者，**沒有收錄，也沒有做成像它們的現成角色**。原作用畫圖 AI 產生角色，這裡改成用程式畫的零件來配，零件、動作、30 個現成角色都是本站自己做的。使用者自己放進來的連續圖只留在他的瀏覽器裡，能不能用照那張圖的授權。
+`y2k-kit`（Y2K 裝飾素材，2026-12-25，使用者貼了一則介紹的貼文）：題材與種類參考 [4EYEKIDZ 的 FREE Y2K ASSET PACK](https://4eyekidz.gumroad.com/l/erzoz)（50 個千禧年風格的向量圖案）。素材頁寫明可以免費商用，但未經同意不可以重新散布，所以原作的圖沒有收進本站，也沒有照著描，看起來有辨識度的組合也避開不畫。208 個圖案是本站用算式與座標一個一個畫的，質感（金屬、果凍、網點…）是程式算出來的，版面、配色、範例的字都是本站自己排的。形狀的合併、扣掉與推移用 [clipper2-ts](https://github.com/countertype/clipper2-ts)（BSL-1.0）。
+
 `pixel-icon`（像素圖示，2026-12-24，使用者貼了一則介紹的貼文）：畫風參考 [intobrand 的 Sugar Pixel](https://intobrand.design/icons/sugar-pixel)（100 個 28 × 28 的像素圖示，加上教 AI 畫同一種風格的說明檔）。它的[授權](https://intobrand.design/license)可以免費商用、不用標註，但不可以把圖示組或其中一大部分放進別的素材包、圖庫再散布，所以原作的圖示、說明檔都沒有收進本站，也沒有照著描。390 個圖示是本站用程式一個一個畫的，參考的只有「28 格、一格寬的深色外框、每種顏色三階明暗加一點高光」這個一般的畫法；配色、給 AI 的提示詞也是本站自己寫的。
 
 `terrain-block`（立體地形沙盤，2026-12-23，使用者貼了一則 X 貼文）：功能參考 Piers Cowburn 的 [Topography](https://typo.toys/topography)（未授權）。地形的算法、切層、著色、樹與房子和地標的模型、配色、範本、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。

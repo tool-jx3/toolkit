@@ -343,6 +343,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '蠟筆 色鉛筆 粉彩 水彩 手繪 手帳 貼紙 插畫 插圖 繪本 可愛 小動物 熊 貓 兔 企鵝 角色 吉祥物 塗鴉 畫圖 繪圖 筆刷 聖誕 倒數 生日 卡片 透明 クレヨン 水彩 ゆるい イラスト ブラシ crayon watercolor doodle drawing sticker',
   'hand-drawn':
     '手繪 水彩 色鉛筆 炭筆 墨線 插圖 花 花束 花圈 花圈框 樂器 音樂 唱片 票券 入場券 郵票 數字棋 駒 立繪框 房間 素材 透明 png 霓虹 剪影 筆刷 手描き 水彩 花 素材 ルーム watercolor sketch flower bouquet doodle',
+  'y2k-kit':
+    'y2k 千禧 千禧年 2000 復古未來 酸性 酸性設計 金屬 鉻 液態金屬 銀色 鍍鉻 閃光 星星 星芒 十字星 軌道 地球 網格 刺青 尖刺 箭頭 分隔線 裝飾 素材 圖形 向量 svg png 透明 標題 海報 立繪框 棋子框 光碟 霓虹 果凍 貼紙 底紋 acid graphics chrome cyber cybercore frutiger aero sparkle shapes assets y2k 素材 キラキラ メタリック クローム 크롬',
   'pixel-icon':
     '像素 點陣 圖示 圖標 icon 小圖 素材 可愛 甜點 食物 動物 道具 裝備 藥水 武器 物品欄 背包 圖鑑 狀態 骰子 怪物 節日 像素畫 編輯器 畫像素 改格子 調色 花紋 貼紙 svg png 免費 ドット絵 アイコン pixel art icons sprite item inventory 도트 아이콘',
   'letter-desk':

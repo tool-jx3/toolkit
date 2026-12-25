@@ -721,6 +721,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'mini-room': House,
   'voxel-walker': PersonStanding,
   gamebook: Milestone,
+  'y2k-kit': Sparkle,
   'pixel-icon': Cherry,
   'pixel-planet': Globe,
   'pixel-walk': Footprints,

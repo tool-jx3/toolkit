@@ -58,10 +58,10 @@ function arc(from: Pt, a: readonly number[], to: Pt): Pt[] {
     return [c * x - s * y + cx, s * x + c * y + cy];
   });
 }
-/** 貝茲曲線上的 8 個點（二次、三次），不含起點 */
-const curve = (p: readonly Pt[]): Pt[] =>
-  Array.from({ length: 8 }, (_, i): Pt => {
-    const t = (i + 1) / 8;
+/** 貝茲曲線上的 n 個點（二次、三次），不含起點 */
+const curve = (p: readonly Pt[], n: number): Pt[] =>
+  Array.from({ length: n }, (_, i): Pt => {
+    const t = (i + 1) / n;
     let v = [...p];
     while (v.length > 1)
       v = v.slice(1).map(([x, y], j) => {
@@ -71,7 +71,8 @@ const curve = (p: readonly Pt[]): Pt[] =>
     return v[0]!;
   });
 
-export function trace(d: string): Trace[] {
+/** steps：一段貝茲曲線切成幾段（要放很大的圖形給大一點） */
+export function trace(d: string, steps = 8): Trace[] {
   const out: Trace[] = [];
   let now: Trace | null = null;
   let [x, y, sx, sy] = [0, 0, 0, 0];
@@ -125,7 +126,7 @@ export function trace(d: string): Trace[] {
       if (up === 'S' || up === 'T') p.push([2 * x - cx, 2 * y - cy]);
       for (let k = 0; k < n; k += 2) p.push([ox + a[k]!, oy + a[k + 1]!]);
       ctrl = p.at(-2)!;
-      add(curve(p));
+      add(curve(p, steps));
     } else add([to]);
     [x, y] = to;
     [cx, cy] = ctrl ?? to;

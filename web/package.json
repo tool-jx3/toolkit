@@ -44,6 +44,7 @@
     "ag-psd": "^31.0.2",
     "bcdice": "4.10.0",
     "cannon-es": "^0.20.0",
+    "clipper2-ts": "^3.0.1",
     "comlink": "^4.4.2",
     "dompurify": "^3.4.16",
     "fabric": "7.4.0",
