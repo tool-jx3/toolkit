@@ -152,6 +152,7 @@
 [Hero Forge](https://www.heroforge.com/) 與
 [kevintngo](https://github.com/kevintngo) 與
 [cihataykas](https://github.com/cihataykas) 與
+[baitouwuya](https://github.com/baitouwuya) 與
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [azakhary](https://github.com/azakhary) 與
 [king78122](https://github.com/king78122) 與
@@ -487,6 +488,7 @@
 | `slime-squish` | 史萊姆捏捏樂 | （本站原創） | —（新收錄，沒有舊版） |
 | `hand-motion` | 手部動作參考 | [kevintngo/handcraft](https://github.com/kevintngo/handcraft)（MIT，64 個手部動作與機械手的模型轉換自它的資料，中文名稱與說明重寫；播放、改彎、畫法、匯出是本站自己寫的。人手的模型、69 個跑團手勢、手上的東西都是本站自己做的） | —（新收錄，沒有舊版） |
 | `gym-motion` | 健身與運動動作 | [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT，680 個動作、常見的錯誤、男女身體與肌肉的範圍轉換自它的資料，壓成約十七分之一；中文名稱是本站翻譯，播放、畫法、篩選、匯出是本站自己寫的；沒有使用它的名稱與標誌）、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT，機器與長椅的模型，隨 TalktoFit 3D Exercises 一起取得） | —（新收錄，沒有舊版） |
+| `hair-strands` | 頭髮模型轉髮絲 | [baitouwuya/any-hair](https://github.com/baitouwuya/any-hair)（Apache-2.0，找髮流、長髮絲、分束與髮絲檔屬性的做法參考它改寫，程式用 TypeScript 重新寫；原作附的 27 個 GLB 範例是 AI 產生的、沒有寫來源，沒有使用。造型、髮色、畫法、晃動、髮片、動圖與內建的頭髮都是本站自己做的） | —（新收錄，沒有舊版） |
 | `cloth-folds` | 布料皺褶參考 | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，布料模擬、裁片縫合、布碰身體的做法參考它改寫；原作附的 AC03 衣服、貼圖、人體、動作與碰撞資料不在 MIT 範圍內，全部沒有使用，衣服的版型、布料、姿勢、練習都是本站自己做的） | —（新收錄，沒有舊版） |
 | `sewing-pattern` | 服裝紙型產生器 | [sion（@tamamoclub）的型紙作成工具](https://x.com/tamamoclub/status/2136020184922267975)（開發中、還沒公開的工具；只看過貼文的說明與截圖，參考「選部位、看立體、出紙型」的功能，沒有使用它的紙型、圖片與文字，版型、算式、圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `avatar-studio` | 立體捏角色 | [azakhary/humanoit](https://github.com/azakhary/humanoit)（MIT，在瀏覽器裡捏身體與臉、弄頭髮、穿衣服、擺姿勢、匯出的做法參考它改寫；原作附的角色、衣服、頭髮與貼圖另有發行者的條款，全部沒有使用，身體、臉、髮型、衣服、配件都是本站用算式做的）、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair)（MIT，頭髮筆刷有哪幾種與鬍子的分類參考它的說明；程式是自己寫的） | —（新收錄，沒有舊版） |
@@ -949,6 +951,8 @@
 `hand-motion`（手部動作參考，2026-12-24，使用者貼了一則介紹四個 3D 角色開源專案的貼文，Handcraft 是其中一個）參考 [kevintngo/handcraft](https://github.com/kevintngo/handcraft)（MIT © 2026 Kevin Ngo，授權全文在 `web/src/tools/hand-motion/UPSTREAM_LICENSE`）改寫。**轉換自原作的資料**：64 個手部動作（`data/moves.bin`、`data/moves.json`）與機械手的模型（`data/robot.bin`），用 `web/scripts/hand-motion/` 的程式轉成本站自己的格式；原作的 `NOTICE` 是它用的 three.js 的授權。**本站自己做的**：人手的模型（`scripts/hand-motion/human.ts`）、69 個跑團手勢（`gestures.ts`）、手上的東西（`props.ts`）、播放與彎手指、畫法、匯出、縮圖、中文名稱與說明。
 
 `gym-motion`（健身與運動動作，2026-12-24，使用者貼了一則介紹它的貼文）參考 [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)（MIT © 2026 Mustafa Cihat Aykaş）改寫。**轉換自原作的資料**：680 個動作、常見的錯誤、用到的肌肉、男女的身體與貼圖、器材，用 `web/scripts/gym-motion/convert.mjs` 轉成本站自己的格式（`data/`）；其中的機器與長椅原本來自 [devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)（MIT © 2026 devteamdrew）。兩份授權全文在 `web/src/tools/gym-motion/UPSTREAM_LICENSE`。**本站自己做的**：播放與皮的計算、畫法、篩選與搜尋、匯出、縮圖、中文名稱。TalktoFit 的名稱與標誌不在授權範圍內，沒有使用。
+
+`hair-strands`（頭髮模型轉髮絲，2026-12-25，使用者貼了一則作者介紹它的貼文）參考 [baitouwuya/any-hair](https://github.com/baitouwuya/any-hair)（Apache-2.0，授權全文在 `web/src/tools/hair-strands/UPSTREAM_LICENSE`；原作沒有 `NOTICE`）改寫：在表面找髮絲的方向、從髮旋往外排好朝向、撒種子沿著方向長、往裡面塞出厚度、髮根接到頭皮、分成一束一束、Alembic 要寫哪些 Groom 屬性。**改了什麼**：用 TypeScript 重新寫，沒有用原作的 C++／WebAssembly、Python 與 Blender 外掛。**沒有使用的**：原作附的 27 個 GLB 範例（AI 產生、沒有寫來源）。**本站自己做的**：造型、髮色、寫實與動漫的畫法、晃動、髮片與實心髮束、讀 VRM／FBX／OBJ、動圖，內建的頭髮與鬍子用立體捏角色（`avatar-studio`）的髮型現做。
 
 `cloth-folds`（布料皺褶參考，2026-12-24，使用者貼了一則介紹它的貼文）參考 [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit)（MIT，授權全文在 `web/src/tools/cloth-folds/UPSTREAM_LICENSE`）改寫：位置式的布料計算（XPBD）、把裁片縫起來、布碰布與布碰身體、用手拉布的做法。原作的授權說明寫明 AC03 衣服、貼圖、人體、動作、碰撞資料與它們的算圖**不在 MIT 範圍內**，本站完全沒有使用：衣服的版型（`cut.ts`、`wardrobe.ts`）、布料的數值、練習、縮圖都是本站自己做的，人偶與姿勢是人物姿勢參考那一份（`web/src/core/doll`）。
 

@@ -151,6 +151,7 @@
 [Hero Forge](https://www.heroforge.com/) 與
 [kevintngo](https://github.com/kevintngo) 與
 [cihataykas](https://github.com/cihataykas) 與
+[baitouwuya](https://github.com/baitouwuya) 與
 [ycwdjb599-hub](https://github.com/ycwdjb599-hub) 與
 [azakhary](https://github.com/azakhary) 與
 [king78122](https://github.com/king78122) 與
@@ -164,7 +165,7 @@
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
 [それもうあった？](https://existed.tools.niwatoliver.dev/) 與
-[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 315 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 316 個 TRPG 工具合輯（NPC 名字產生器、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、NPC 速寫、範圍與狀態標記、誰在說謊、挖洞密信、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、必殺技演出、契約吉祥物、魔杖與變身道具、魔法少女服裝、輪迴時間線、變身玩具包裝、收容檔案、分岔路線圖、抉擇事件、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書製作、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -472,6 +473,7 @@
 | [史萊姆捏捏樂](https://tool-jx3.github.io/toolkit/tools/slime-squish/) | 史萊姆捏捏樂：一隻會晃、會彈的軟軟的史萊姆，用滑鼠、手指或鍵盤戳、拉、捏、拍、壓扁，力氣、範圍、軟硬、會晃多久都能調。23 種造型（圓頂、水滴、方塊、布丁、貓耳、熊、幽靈、章魚…）、13 種質感（果凍、麻糬、液態金屬、珍珠、岩漿…）、19 種眼睛、14 種嘴巴，肚子裡可以放劍、骨頭、金幣或自己的圖，頭上可以戴王冠、帽子；16 個範本與隨機配一隻。15 種動作與錄下自己怎麼玩，存成背景透明的動態 WebP、APNG、GIF、MP4，一次存一整組（待機、攻擊、被打、倒下加六張表情差分），或做成玩家可以自己戳、戳滿幾下給線索的網頁，也有放進 OBS 的版本 |
 | [手部動作參考](https://tool-jx3.github.io/toolkit/tools/hand-motion/) | 手部動作參考：畫手用的立體參考，也能當畫圖 AI 的參考圖。133 個動作：69 個自己擺的跑團手勢（單手與雙手握劍、匕首、斧頭、弓、手槍、法杖、施法、結印、抽牌、擲骰、彈硬幣、開卷軸、比心、數字、牽手、握手…）與 64 個會動的手部動作（招手、敲桌、按、滑、抓握、攀爬、兩手接力…）。停在任何一格、轉到任何角度，手背、掌心、指尖正面等七個角度一按就到；拖指尖就能自己彎手指，整段動作都跟著改。人手與機械手、左右手、膚色、指甲、胖瘦，手上的東西約 80 種可以換。四種圖：立體、線稿（含指甲與皺褶）、深度圖、OpenPose 骨架；存成透明的圖、分解動作排成一張、動圖與影片、轉一圈、GLB、給 AI 的提示詞 |
 | [健身與運動動作](https://tool-jx3.github.io/toolkit/tools/gym-motion/) | 健身與運動動作：畫運動、打鬥、健身場景時的立體參考，也能當畫圖 AI 的參考圖。680 個會動的動作分 17 類（深蹲、弓步、硬舉、臥推、伏地挺身、推舉、肩膀、手臂、划船、引體向上、核心、爆發、懸吊、伸展、有氧與游泳…），用中文、英文、肌肉或器材都找得到；男性與女性各一套，槓鈴、啞鈴、滑輪、機器跟著動。用到的肌肉照用力的程度變紅，可以只看一塊，也能點身體找練那裡的動作；每個動作有兩三種常見的錯誤，正確與錯誤一鍵互換，畫面會轉到看得清楚的角度。四種圖：立體、線稿、深度圖、OpenPose 骨架；存成透明的圖、分解動作排成一張、動圖與影片（正確與錯誤並排、轉一圈）、會動的 GLB、BVH、給 AI 的提示詞，也能把姿勢送到人物姿勢參考、角色提示詞、布料皺褶參考與立體捏角色 |
+| [頭髮模型轉髮絲](https://tool-jx3.github.io/toolkit/tools/hair-strands/) | 頭髮模型轉髮絲：把雕刻的、AI 做的、一片一片的 3D 頭髮或鬍子模型，在瀏覽器裡變成幾萬根髮絲。放 GLB、VRM、FBX、OBJ 進來，整個角色也行，會自動找出頭髮；沒有模型就用內建的 14 種（大波浪、公主切、雙馬尾、麻花辮、狼尾、落腮鬍…）。一根分成幾根、毛躁、波浪、捲、聚成一束、亂翹、長短都能調，七種現成的造型、14 種髮色或模型原本的顏色，寫實與動漫兩種畫法；頭髮會被風吹、跟著轉頭、甩頭、點頭、跳。可以左右對照原本的模型、看髮流。存成透明的圖（可以只留頭髮，疊在角色圖上）、好幾個角度排成一張、動態 WebP、GIF、MP4，或給 Blender、Unreal、Maya 的髮絲檔（Alembic），或給遊戲用的髮片與實心髮束（GLB）。檔案都留在瀏覽器裡 |
 | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | 布料皺褶參考：把衣服穿到立體人偶身上，用真的布料模擬算出皺褶，給畫衣服時參考，也能當畫圖 AI 的參考圖。30 件衣服（襯衫、帽 T、百褶裙、長禮服、大衣、斗篷、和服、袴…）、16 組整套、9 種布料，鬆緊、長短、顏色都能改；沿用人物姿勢參考的 245 個姿勢，椅子、王座也坐得下去。可以直接用手拉布、釘住，加風，轉圈、走路、跑、跳，停在喜歡的那一刻。另有七種基本褶子（管狀、垂墜、之字、螺旋、半鎖、落、靜止）與桌巾、窗簾、旗子等 8 種練習。六種看法：立體、明暗分階、線稿、法線圖、深度圖、拉扯圖；存成多角度的圖、動圖與影片、GLB、給 AI 的提示詞 |
 | [服裝紙型產生器](https://tool-jx3.github.io/toolkit/tools/sewing-pattern/) | 服裝紙型產生器：選每個部位的樣子，做出可以剪布的實際大小紙型。女性、男性、兒童、娃娃、布偶五種身體共 27 個尺寸，也能填自己量的 16 個數字；上衣、洋裝、裙子、褲子、披風，8 種領子、3 種領口、5 種穿脫方式、6 種袖子、4 種袖口、5 種裙子、4 種褲管，長短與抽皺的量用滑桿調，會寫「140 公分縮成 70 公分」。旁邊用布料模擬把紙型縫起來穿在人台上，點衣服的部位就能改，改到的紙型變成淡藍色；16 個範本、9 種布料、5 種花色。紙型帶縫份、合印、摺雙、布紋線，附這件衣服自己的縫製順序圖、布要買多長、材料清單與每對縫線的長度檢查。存成分頁 PDF（A4、A3、Letter，有拼法與 5 公分校正方塊）、一整張的 PDF、公釐單位的 SVG、總圖與正面背面的 PNG。紙型是算出來的，沒有實際縫過，要先試做 |
 | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | 立體捏角色：在瀏覽器裡做一個動漫風的立體角色，手機也能用。25 個現成角色、10 種體型，隨機一鍵換長相、髮型、衣服或配色；眼型、瞳孔、睫毛、眉毛、異色瞳，25 種表情還能細調；瀏海、鬢髮、後髮、綁髮分開挑，也可以直接在畫面上一縷一縷梳、撫平、捏成束、弄蓬、剪、染、加、拔，還有九種鬍子；上衣、下身、外套、襪子、鞋子、手套、領口、腰間八個部位，16 種花紋，另有帽子、眼鏡、獸耳、角、光環、翅膀、尾巴等配件；沿用人物姿勢參考的姿勢，也能拖圓點自己擺，手上可以拿武器和道具。存透明 PNG、位置都一樣的整組表情差分（ZIP）、呼吸眨眼或轉圈的動圖（WebP、GIF、APNG、MP4）、GLB，以及有骨架、手指、表情、會搖的頭髮與裙子的 VRM 1.0 |
@@ -829,6 +831,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `slime-squish` | [史萊姆捏捏樂](https://tool-jx3.github.io/toolkit/tools/slime-squish/) | （本站原創） |
 | `hand-motion` | [手部動作參考](https://tool-jx3.github.io/toolkit/tools/hand-motion/) | [kevintngo/handcraft](https://github.com/kevintngo/handcraft) |
 | `gym-motion` | [健身與運動動作](https://tool-jx3.github.io/toolkit/tools/gym-motion/) | [cihataykas/talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises)、[devteamdrew/gym3d](https://github.com/devteamdrew/gym3d) |
+| `hair-strands` | [頭髮模型轉髮絲](https://tool-jx3.github.io/toolkit/tools/hair-strands/) | [baitouwuya/any-hair](https://github.com/baitouwuya/any-hair) |
 | `cloth-folds` | [布料皺褶參考](https://tool-jx3.github.io/toolkit/tools/cloth-folds/) | [ycwdjb599-hub/ThreadFit](https://github.com/ycwdjb599-hub/ThreadFit) |
 | `sewing-pattern` | [服裝紙型產生器](https://tool-jx3.github.io/toolkit/tools/sewing-pattern/) | [sion（@tamamoclub）的型紙作成工具](https://x.com/tamamoclub/status/2136020184922267975) |
 | `avatar-studio` | [立體捏角色](https://tool-jx3.github.io/toolkit/tools/avatar-studio/) | [azakhary/humanoit](https://github.com/azakhary/humanoit)、[vibegameengine/mesh-2-hair](https://github.com/vibegameengine/mesh-2-hair) |

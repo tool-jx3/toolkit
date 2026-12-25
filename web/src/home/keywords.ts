@@ -412,6 +412,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '手 手部 手勢 手指 手掌 手背 手腕 手形 手姿 畫手 動作 參考 資料 作畫資料 練習 握劍 持劍 握刀 持槍 手槍 拿法 施法 結印 忍術 手印 擲骰 骰子 比讚 剪刀石頭布 數字 比心 指 握拳 牽手 握手 機械手 義肢 3D 立體 模型 線稿 lineart 深度圖 depth 骨架 openpose controlnet AI 崩手 手指數量 參考圖 glb hand hands gesture finger fingers grip fist pointing mudra robot reference drawing handcraft 手の資料 ハンドサイン 手 指 印 持ち方 손 손가락 제스처 자료',
   'gym-motion':
     '健身 運動 動作 健身房 重訓 重量訓練 訓練 深蹲 硬舉 臥推 肩推 划船 引體向上 伏地挺身 仰臥起坐 棒式 弓箭步 啞鈴 槓鈴 壺鈴 滑輪 機器 彈力帶 TRX 懸吊 有氧 跑步 腳踏車 游泳 跳繩 伸展 拉筋 瑜伽 肌肉 肌群 解剖 胸肌 背肌 腹肌 二頭肌 三頭肌 臀 腿 姿勢 錯誤 正確 參考 作畫資料 練習 3D 立體 線稿 lineart 深度圖 depth 骨架 openpose controlnet AI 參考圖 動圖 glb bvh gym fitness exercise workout squat deadlift bench press pull up push up lunge plank stretch cardio muscle muscles anatomy form mistake dumbbell barbell kettlebell talktofit pose reference 筋トレ 運動 筋肉 トレーニング フォーム ポーズ 資料 스쿼트 운동 헬스 근육 자세 자료',
+  'hair-strands':
+    '頭髮 髮絲 髮型 毛髮 毛 鬍子 鬍鬚 髮片 髮束 引導線 長髮 馬尾 捲髮 波浪 雙馬尾 飄 飄動 風吹 甩頭 寫實 渲染 光澤 染髮 髮色 3D 立體 模型 轉換 曲線 網格 雕刻 glb vrm fbx obj alembic abc blender unreal ue5 metahuman maya xgen groom grooming strand strands hair cards card fur beard curves mesh to hair any-hair anyhair 髪 髪の毛 ヘア ヘアカード 毛束 グルーミング ひげ 머리카락 헤어 가닥 수염',
   'cloth-folds':
     '布料 布 皺褶 褶子 皺摺 摺痕 衣褶 衣服 衣紋 衣摺 裙子 百褶裙 和服 披風 斗篷 洋裝 窗簾 旗子 模擬 物理 素描 繪畫 參考 資料 作畫資料 練習 姿勢 人偶 3D 立體 線稿 lineart 法線圖 normal map 深度圖 depth controlnet AI 參考圖 cloth fabric fold folds wrinkle wrinkles drapery drape simulation reference marvelous designer threadfit 布 しわ シワ 皺 ひだ 服のシワ 資料 옷주름 주름 천',
   'modeling-terms':
