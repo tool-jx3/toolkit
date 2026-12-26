@@ -1,0 +1,1 @@
+import{z as e}from"./common-CGQm_Rq2.js";var t=null,n=0;async function r(r){n&&t&&(t.terminate(),t=null,n=0),t??=e(new Worker(new URL(new URL(`grow.worker-CDvqIuQU.js`,import.meta.url).href,``+import.meta.url),{type:`module`,name:`grow`}));let i=t;n++;try{return await i.api.grow(r)}catch(e){throw t===i&&(t=null),e}finally{t===i&&n--}}export{r as t};

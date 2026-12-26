@@ -1,0 +1,73 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import"./preload-BonPLR5H.js";import{n as t,r as n}from"./shared-CPjkvWvE.js";import{i as r}from"./shared-CAquHkaB.js";import{a as i,t as a}from"./paper-D_wbymae.js";import{C as o}from"./shared-BknAKJ5G.js";import{t as s}from"./shared-BPnlbDMB.js";import{l as c}from"./shared-DlQIcpZT.js";import{t as l}from"./TextOutputPanel-BJ_U4jxl.js";import{t as u}from"./docFields-BZrLCkpg.js";import{n as d}from"./EmblemPicker-BITJeoIP.js";import{t as f}from"./PictureToolShell-BH1htkZ5.js";import{s as p,t as m}from"./Polish-DHhllSfq.js";import{n as h}from"./line-wEmAuVOm.js";import{t as g}from"./usePictureFonts-BshAfBRg.js";import{d as _,o as v,r as y}from"./vector-F0B_e6ko.js";import{n as ee,r as b}from"./emblems-9gMGfww_.js";import{a as x,b as S,c as C,d as w,f as T,h as E,l as D,m as O,r as te,s as k,v as A,y as j}from"./kit-Bj7Fa4xI.js";import{i as ne}from"./settings-Z6BpoNeX.js";import{_ as M,b as re,h as N,j as P,m as F,v as I,y as L}from"./shared-CxHjRqcC.js";var ie=n(),R=e(r(),1);function z(e){let[t,n]=R.useState(null),r=[...new Set(e)].sort().join(``).trim();return R.useEffect(()=>{let e=!0;if(!r)n(null);else return h(r).then(t=>{e&&n(t)},()=>{e&&n(null)}),()=>{e=!1}},[r]),t}var B=[`tavern`,`bistro`,`cafe`,`kissa`,`strips`,`shop`],V=[`font`,`bold`,`inline`],H={tavern:{title:`斷角鹿酒館`,sub:`熱食、好酒、乾淨的床`,items:`# 吃的
+*燉野豬肉｜8｜附黑麵包，湯可以再添一次
+烤整隻松雞｜12｜
+今日的湯｜3｜不要問裡面有什麼
+起司與醃洋蔥｜4｜
+-龍尾排｜80｜等獵人回來
+# 喝的
+麥酒｜2｜
+*蜂蜜酒｜5｜老闆娘自己釀的
+矮人烈酒｜9｜喝完站得起來就不用錢
+熱羊奶｜1｜
+# 住宿
+大通鋪｜3｜
+單人房｜10｜含一桶熱水
+馬廄｜1｜一匹一晚`,money:`@ 銀`,footer:`武器請掛在門口。打破東西照價賠償。`,note:`三樓不出租！`,emblem:`stag`,lettering:`font`,columns:2,paper:`#e3c78f`,ink:`#2f1c0e`,accent:`#8b2a1a`,wear:58},bistro:{title:`La Corneille`,sub:`渡鴉餐廳　晚間套餐`,items:`# 前菜
+煙燻鱒魚佐蒔蘿｜420｜
+森林蘑菇濃湯｜280｜採自北谷，每日限量
+# 主菜
+*紅酒燉小羊膝｜980｜慢燉十二小時
+香煎鴨胸佐黑櫻桃｜860｜
+主廚的特製料理｜時價｜只提供給受邀的客人
+# 甜點與酒
+焦糖布丁｜220｜
+黑森林蛋糕｜260｜
+一九二八年份紅酒｜12,800｜最後一瓶`,money:`$ @`,footer:`另加一成服務費。請勿向其他桌的客人搭話。`,note:``,emblem:`raven`,lettering:`font`,columns:1,paper:`#fbf7ec`,ink:`#24211c`,accent:`#8a6a2c`,wear:6},cafe:{title:`灰塔咖啡`,sub:`OPEN 08:00 – 20:00`,items:`# 咖啡
+黑咖啡｜60｜
+拿鐵｜90｜
+*海鹽焦糖拿鐵｜110｜
+# 茶與其他
+伯爵紅茶｜80｜
+熱可可｜95｜
+# 點心
+*蘋果派｜85｜下午三點出爐
+-司康｜65｜
+起司蛋糕｜95｜`,money:`@`,footer:`外帶自備杯子折 10 元`,note:`靠窗的位子有人預約了`,emblem:`tower`,lettering:`font`,columns:2,paper:`#2a322e`,ink:`#f3efe2`,accent:`#f0c05a`,wear:40},kissa:{title:`純喫茶 夕凪`,sub:`珈琲と軽食　朝八時より`,items:`# 飲料
+*招牌綜合咖啡｜120｜虹吸式，一杯一杯煮
+維也納咖啡｜150｜
+冰淇淋蘇打｜160｜綠色、藍色、紅色
+檸檬紅茶｜110｜
+# 輕食
+*拿坡里義大利麵｜220｜鐵板上桌
+蛋沙拉三明治｜140｜
+厚片奶油吐司｜90｜上午附水煮蛋
+# 甜點
+*焦糖布丁｜110｜每日二十份
+熱蛋糕｜150｜
+-水果百匯｜260｜`,money:`@ 元`,footer:`店內可以點播唱片，請告訴櫃台`,note:``,emblem:`rose`,lettering:`inline`,columns:2,paper:`#f4e8d0`,ink:`#4a2a20`,accent:`#b04a35`,wear:12},strips:{title:`居酒屋 夜鳴`,sub:``,items:`*串燒拼盤｜280｜
+烤秋刀魚｜160｜
+關東煮｜120｜
+炸雞塊｜140｜
+玉子燒｜90｜
+-馬肉刺身｜320｜
+冷豆腐｜60｜
+茶泡飯｜80｜
+生啤酒｜120｜
+清酒 一合｜150｜
+人魚肉｜時價｜`,money:`@元`,footer:``,note:``,emblem:null,lettering:`font`,columns:1,paper:`#f1e3bf`,ink:`#1f1a14`,accent:`#b3272d`,wear:30},shop:{title:`冒險者補給站`,sub:`概不賒帳・售出不退`,items:`# 裝備
+短劍｜10｜輕便
+長弓｜50｜箭另計
+鎖子甲｜75｜
+# 工具
+*麻繩 15 公尺｜1｜承重兩人
+火把（十支）｜1｜一支亮一小時
+撬棍｜2｜
+開鎖工具｜25｜不問用途
+# 藥品
+*治療藥水｜50｜
+解毒劑｜50｜
+-復活卷軸｜500｜補貨日未定
+# 食物
+乾糧（一日份）｜5｜可以放一年`,money:`@ 金`,footer:`收購舊裝備與怪物材料，價錢好談。`,note:`賒帳的人：葛雷`,emblem:`hammer`,lettering:`font`,columns:2,paper:`#e9dcc0`,ink:`#25211c`,accent:`#2f5d6b`,wear:36}},U=re(ne({id:`menu-prop`,initial:()=>({look:`tavern`,seed:1,...H.tavern}),normalize:function(e){let t=I(e),n=M(t.look,B,`tavern`),r=H[n];return{look:n,title:L(t.title,r.title,30),sub:L(t.sub,r.sub,50),items:L(t.items,r.items,4e3),money:L(t.money,r.money,10),footer:L(t.footer,r.footer,80),note:L(t.note,r.note,40),emblem:t.emblem===null?null:M(t.emblem,ee,r.emblem??`star5`),lettering:M(t.lettering,V,r.lettering),columns:N(t.columns,r.columns,1,3),paper:F(t.paper,r.paper),ink:F(t.ink,r.ink),accent:F(t.accent,r.accent),wear:N(t.wear,r.wear,0,100),seed:N(t.seed,1,1,99999)}}})),ae={tavern:`酒館的羊皮紙`,bistro:`餐廳的菜單`,cafe:`咖啡廳的黑板`,kissa:`昭和喫茶店`,strips:`居酒屋的短冊`,shop:`商店的價目表`},oe={font:`照樣子`,bold:`平頭粗線`,inline:`中間挖線`},W={name:`菜單與價目表`,usage:[`選一種樣子就會換上整份範例，再把內容改成你的；換樣子之前想留著，先用右上角的「專案」存起來。`,`一行一樣，寫成「名字｜價錢｜說明」，說明可以不寫；「# 分類」自己一行。`,`行首加「*」是推薦，加「-」是賣完了（會劃掉）。`,`「價錢的寫法」裡的 @ 會換成數字：「@ 銀」、「$ @」、「@元」。價錢不是數字（時價）時照原樣寫。`,`「店名的寫法」可以換成昭和招牌的平頭粗線，或在粗線中間再挖一條細線；每一種樣子都能用。`,`黑板與短冊的字是手寫的；品項多的時候紙會自動變長，也可以改成兩欄、三欄。`]};function G(e,t,n){let r=[],i=0;for(let a of e.split(`
+`)){let e=a.trim();if(!e||i>=n)continue;if(/^[#＃]/.test(e)){r.push({title:e.slice(1).trim(),items:[]});continue}r.length||r.push({title:``,items:[]});let o=/^[*＊]/.test(e),s=/^[-－]/.test(e),[c=``,l=``,...u]=(o||s?e.slice(1):e).split(/[｜|]/).map(e=>e.trim());i++,r.at(-1).items.push({name:c,star:o,gone:s,about:u.join(` `),price:l&&/^[\d.,０-９]+$/.test(l)?t.includes(`@`)?t.replace(`@`,l):`${l}${t}`:l})}return r}var K=`"${a}", ${y}`,q=44,se={tavern:{col:500,size:35,title:92,family:y,head:42},bistro:{col:620,size:31,title:82,family:y,head:32},cafe:{col:470,size:39,title:92,family:K,head:46},kissa:{col:480,size:34,title:132,head:36},shop:{col:500,size:33,title:78,head:34}},J=e=>D(e.paper,`#b98f4f`,e.wear/100*.3),Y=(e,t,n,[r,i,a,o],s,c)=>e.lettering===`font`?null:t?.line(n,r,i,a,{fill:s,max:o,bold:.17,...e.lettering===`inline`?{cut:c}:{}})?.shapes??null,X=e=>G(e.items,e.money,60);function ce(e,t,n,r,i,a){let o=[],s=D(e.ink,e.paper,.35),c=0;if(n.title){let s=x(n.title,t.head,r-80);if(e.look===`kissa`){let l=J(e),u=i?.line(n.title,r/2,c+30,t.head*1.06,{fill:l,max:r-60,bold:.14,even:a});o.push(O(0,c,r,60,{fill:e.accent,radius:30}),O(6,c+6,r-12,48,{stroke:l,width:2,radius:24}),...u?.shapes??[j(n.title,r/2,c+30,s,{anchor:`middle`,weight:700,fill:l})]),c+=84}else if(e.look===`shop`)o.push(O(0,c,r,s*1.6,{fill:e.accent,radius:4}),j(n.title,18,c+s*.8,s,{weight:700,fill:`#ffffff`})),c+=s*1.6+20;else{let i=v(n.title,s)/2+22,a=c+s*.6;o.push(j(n.title,r/2,a,s,{anchor:`middle`,weight:e.look===`cafe`?400:700,fill:e.accent,family:t.family}),...e.look===`cafe`?[w(`M${r/2-i} ${a+s*.68}q${i*.5} 9 ${i} 2t${i} -3`,{stroke:e.accent,width:3,cap:`round`})]:[k(r*.06,a,r/2-i,a,{stroke:e.accent,width:2,opacity:.7}),k(r/2+i,a,r*.94,a,{stroke:e.accent,width:2,opacity:.7})]),c+=s*1.75}}for(let i of n.items){let n=v(i.price,t.size),a=i.star?t.size*.95:0,l=x(i.name,t.size,r-n-a-46),u=c+t.size*.7,d=v(i.name,l),f=i.gone?s:e.ink;o.push(...i.star?[w(T(A(t.size*.4,u,t.size*.36,5,.42)),{fill:e.look===`cafe`||e.look===`kissa`?e.accent:`#c98a1b`})]:[],j(i.name,a,u,l,{fill:f,family:t.family,weight:e.look===`tavern`||e.look===`shop`?700:e.look===`kissa`?500:400}),j(i.price,r,u,t.size,{anchor:`end`,fill:f,family:t.family}));let[p,m]=[a+d+16,r-n-16];if(i.price&&m-p>24&&o.push(k(p,u+t.size*.3,m,u+t.size*.3,{stroke:s,width:2.6,dash:[.1,9],cap:`round`,opacity:.75})),i.gone&&o.push(w(`M${a-6} ${u+2}Q${r/2} ${u-5} ${r+4} ${u+1}`,{stroke:e.look===`cafe`?e.ink:`#b3272d`,width:3.4,cap:`round`,opacity:.85})),c+=t.size*1.48,i.about){let e=t.size*.72;for(let n of _(i.about,e,r-a-40))o.push(j(n,a+4,c+e*.35,e,{fill:s,family:t.family})),c+=e*1.4;c+=4}}return{items:o,h:c+30}}function le(e,t){let n=Math.min(t,Math.max(1,e.length)),r=Math.max(0,...e),i=e.reduce((e,t)=>e+t,0),a=t=>{let n=[[]],r=0;return e.forEach((e,i)=>{r+e>t+.01&&n.at(-1).length&&(n.push([]),r=0),n.at(-1).push(i),r+=e}),n};for(let e=0;e<24;e++){let e=(r+i)/2;a(e).length<=n?i=e:r=e}return a(i)}function ue(e,t,n){let r=se[t],a=t===`bistro`?120:t===`kissa`?112:84,o=X(e),s=o.map(e=>e.title).join(``),c=o.map(t=>ce(e,r,t,r.col,n,s)),l=le(c.map(e=>e.h),e.columns),u=a*2+l.length*r.col+(l.length-1)*76,d=[],f=t===`bistro`||t===`kissa`?110:80;if(e.emblem){let n=t===`shop`?96:118;d.push(b(e.emblem,u/2,f+n/2,n,{fill:e.accent})),f+=n+14}let p=e.title.trim()||W.name,m=x(p,r.title,u-a*2),h=t===`kissa`?e.accent:e.ink,g=t===`cafe`?e.paper:J(e),_=Y(e,n,p,[u/2,f+m*.6,r.title,u-a*2],h,g);d.push(..._??[j(p,u/2,f+m*.6,m,{anchor:`middle`,weight:t===`cafe`?400:700,family:r.family,fill:h})]),f+=m*(t===`kissa`?1.36:1.28),e.sub.trim()&&(d.push(j(e.sub.trim(),u/2,f+20,x(e.sub.trim(),30,u-a*2),{anchor:`middle`,fill:t===`cafe`?e.accent:D(e.ink,e.paper,.3),family:r.family})),f+=54),f+=34,l.forEach((e,t)=>{let n=f;for(let i of e)d.push({type:`group`,x:a+t*(r.col+76),y:n,items:c[i].items}),n+=c[i].h});let v=Math.max(r.size*3,...l.map(e=>e.reduce((e,t)=>e+c[t].h,0)));if(t===`tavern`||t===`shop`)for(let t=1;t<l.length;t++)d.push(k(a+t*(r.col+76)-38,f,a+t*(r.col+76)-38,f+v-40,{stroke:e.accent,width:1.6,opacity:.45}));if(f+=v,e.footer.trim()&&(d.push(k(a,f,u-a,f,{stroke:e.accent,width:2,opacity:.6}),j(e.footer.trim(),u/2,f+40,x(e.footer.trim(),26,u-a*2),{anchor:`middle`,fill:D(e.ink,e.paper,.2),family:r.family})),f+=76),e.note.trim()){let n=x(e.note.trim(),56,u*.6);d.push({type:`group`,x:u-a,y:f+24,rotate:-4,items:[j(e.note.trim(),0,0,n,{anchor:`end`,family:K,fill:t===`cafe`?`#f2a6a0`:`#b3272d`})]}),f+=64}let y=Math.round(f+(t===`bistro`?90:t===`kissa`?138:56));return t===`kissa`&&d.push(...de(e,u,y)),t===`bistro`&&d.push(...[44,58].map((t,n)=>O(t,t,u-t*2,y-t*2,{stroke:e.accent,width:n?1.4:3.4})),...[[58,58],[u-58,58],[58,y-58],[u-58,y-58]].map(([t,n])=>w(T(A(t,n,15,4)),{fill:e.accent}))),t===`cafe`?{width:u+88,height:y+88,items:[...E(24,24,u+40,y+40),...et(u,y,e,d)]}:{width:u+88,height:y+88,items:[...E(48,50,u-8,y-10),{type:`group`,x:q,y:q,items:i(u,y,{color:e.paper,wear:e.wear,seed:`menu${e.seed}`,folds:t===`tavern`},d)}]}}function de(e,t,n){let r=Math.round((t-144)/24/2)*2+1,i=(t-144)/r;return[O(34,34,t-68,n-68,{stroke:e.accent,width:13,radius:40}),O(51,51,t-102,n-102,{stroke:e.accent,width:3,radius:26}),...[0,1].map(t=>w(Array.from({length:r},(e,r)=>r%2===t?`M${72+r*i} ${n-72-(2-t)*i}h${i}v${i}h${-i}z`:``).join(``),{fill:e.accent}))]}function et(e,t,n,r){let i=P(`board-${n.seed}`),a=`#8a5a33`;return[O(18,18,e+52,t+52,{fill:C(0,0,e,t,[0,D(a,`#ffffff`,.12)],[1,D(a,`#000000`,.22)]),radius:8}),O(23,23,e+52-10,t+52-10,{stroke:`#000000`,width:2,opacity:.22,radius:6}),{type:`group`,x:q,y:q,clip:`M0 0H${e}V${t}H0Z`,items:[O(0,0,e,t,{fill:n.paper}),...Array.from({length:Math.round(n.wear/4)},()=>{let[n,r]=[i.range(-100,e),i.range(0,t)];return w(`M${n} ${r}q${i.range(80,240)} ${i.signed()*90} ${i.range(200,460)} ${i.signed()*60}`,{stroke:`#ffffff`,width:i.range(30,90),opacity:.022,cap:`round`})}),O(0,0,e,10,{fill:`#000000`,opacity:.3}),...r]}]}function tt(e,t){let n=X(e).flatMap(e=>e.items),r=P(`strips-${e.seed}`),[a,o,s]=[136,640,30],c=Math.max(1,Math.ceil(n.length/e.columns)),l=Array.from({length:Math.ceil(n.length/c)},(e,t)=>n.slice(t*c,(t+1)*c)),u=Math.max(700,c*(a+s)+110),d=150+Math.max(1,l.length)*(o+60)+40,f=`#6b4a30`,p=(t,n,s)=>{let c=t.star?e.accent:e.paper,l=t.star?`#fdf3dc`:e.ink,u=[...t.name.replace(/\s+/g,``)],d=Math.min(74,o*.62/Math.max(1,u.length)/1.08),f=[...t.price.replace(/\s+/g,``)],p=t.price.replace(/\s+/g,``),m=/^[\d.,]+\D{0,2}$/.test(p);return{type:`group`,x:n,y:s,rotate:r.signed()*1.6,items:[O(-a/2+5,8,a,o,{fill:`#000000`,opacity:.22}),{type:`group`,x:-a/2,items:i(a,o,{color:c,wear:e.wear*.7,seed:`s${e.seed}-${t.name}`},[...S(u.join(``),a/2,62+d*.4,d,{pitch:d*1.08,fill:l,family:K}),...m?[j(p,a/2,o-66,x(p,42,a-22),{anchor:`middle`,fill:t.star?l:e.accent,family:K})]:S(f.join(``),a/2,o-40-f.length*40,38,{pitch:40,fill:t.star?l:e.accent,family:K}),...t.gone?[w(`M14 ${o*.2}L${a-14} ${o*.72}M${a-14} ${o*.2}L14 ${o*.72}`,{stroke:`#b3272d`,width:7,cap:`round`,opacity:.8})]:[]])},te(0,20,9,{fill:`#c9a24a`,stroke:`#6b4a18`,width:1.5})]}},m=e.title.trim()||W.name;return{width:u,height:d,background:f,items:[...Array.from({length:Math.ceil(d/92)},(e,t)=>[O(0,t*92,u,90,{fill:C(0,t*92,0,t*92+90,[0,D(f,`#ffffff`,.03+r.next()*.07)],[1,D(f,`#000000`,.12)])}),w(`M0 ${t*92+r.range(20,70)}q${u/4} ${r.signed()*16} ${u/2} 0t${u/2} ${r.signed()*14}`,{stroke:`#000000`,width:2,opacity:.13}),O(0,t*92+89,u,3,{fill:`#000000`,opacity:.35})]).flat(),...Y(e,t,m,[u/2,80,88,u-100],`#f7e6bf`,`#2a1a0c`)??[j(m,u/2,80,x(m,76,u-100),{anchor:`middle`,fill:`#f7e6bf`,family:K,stroke:`#2a1a0c`,width:8})],...l.flatMap((e,t)=>e.map((n,i)=>p(n,u/2+((e.length-1)/2-i)*(a+s),150+t*(o+60)+r.signed()*9)))]}}var nt=(e,t=null)=>e.look===`strips`?tt(e,t):ue(e,e.look,t),Z=e=>[e.title.trim()||W.name,...X(e).flatMap(e=>[...e.title?[`【${e.title}】`]:[],...e.items.map(e=>`${e.star?`★ `:``}${e.name}${e.price?`　${e.price}`:``}${e.gone?`（賣完）`:``}${e.about?`（${e.about}）`:``}`)]),e.footer.trim()].filter(Boolean).join(`
+`),Q=t(),$=u(U);function rt(){let e=U.use(e=>e.look===`strips`);return Q.jsxs(c,{title:`內容`,persistKey:`menu-prop:text`,children:[Q.jsx($.Pick,{label:`樣子`,hint:`換一種會換上整份範例。`,get:e=>e.look,set:(e,t)=>{Object.assign(e,H[t],{look:t})},options:B.map(e=>({value:e,label:ae[e]})),testId:`menu-look`}),Q.jsx($.Text,{label:`店名`,maxLength:30,testId:`menu-title`,...$.on(`title`)}),!e&&Q.jsx($.Text,{label:`店名下面`,maxLength:50,...$.on(`sub`)}),Q.jsx($.Text,{label:`有什麼`,hint:`「名字｜價錢｜說明」，「# 分類」自己一行；行首「*」推薦、「-」賣完。最多 60 樣。`,rows:14,maxLength:4e3,testId:`menu-items`,...$.on(`items`)}),Q.jsx($.Text,{label:`價錢的寫法`,hint:`@ 是數字的位置。`,maxLength:10,...$.on(`money`)}),!e&&Q.jsxs(Q.Fragment,{children:[Q.jsx($.Text,{label:`最下面`,maxLength:80,...$.on(`footer`)}),Q.jsx($.Text,{label:`旁邊手寫的字`,maxLength:40,...$.on(`note`)})]})]})}function it(){let{emblem:e,look:t}=U.use(e=>e);return Q.jsxs(c,{title:`樣子`,persistKey:`menu-prop:look`,children:[Q.jsx($.Seg,{label:t===`strips`?`幾排`:`幾欄`,get:e=>String(e.columns),set:(e,t)=>{e.columns=Number(t)},options:[`1`,`2`,`3`].map(e=>({value:e,label:e}))}),Q.jsx($.Seg,{label:`店名的寫法`,get:e=>e.lettering,set:(e,t)=>{e.lettering=t},options:V.map(e=>({value:e,label:oe[e]}))}),t!==`strips`&&Q.jsx(s,{label:`店徽`,children:Q.jsx(d,{value:e,none:`沒有`,onChange:e=>U.edit(t=>{t.emblem=e})})}),Q.jsx($.Color,{label:t===`cafe`?`黑板`:`紙`,...$.on(`paper`)}),Q.jsx($.Color,{label:`字`,...$.on(`ink`)}),Q.jsx($.Color,{label:`配色`,...$.on(`accent`)}),Q.jsx($.Slide,{label:`多舊`,unit:`%`,min:0,max:100,...$.on(`wear`)}),Q.jsx(o,{onClick:()=>U.edit(e=>{e.seed=e.seed%99999+1}),children:`換一種破損`})]})}ie.createRoot(document.getElementById(`root`)).render(Q.jsx(R.StrictMode,{children:Q.jsx(function(){let e=R.useDeferredValue(p(U)),t=g([[a,400]],e.look===`cafe`||e.look===`strips`?e.title+e.sub+e.items+e.footer+e.note+e.money:e.note),n=z((e.lettering===`font`?``:e.title.trim()||W.name)+(e.look===`kissa`?G(e.items,e.money,60).map(e=>e.title).join(``):``)),r=R.useMemo(()=>[{value:`menu`,label:`菜單`,picture:()=>nt(e,n)}],[e,n,t]);return Q.jsx(f,{polish:m,tool:U,id:`menu`,name:W.name,title:e.title,usage:W.usage,tabs:[{value:`text`,label:`內容`,content:Q.jsx(rt,{})},{value:`look`,label:`樣子`,content:Q.jsx(it,{})}],views:r,output:Q.jsx(l,{title:`文字版`,text:Z(e)})})},{})}));

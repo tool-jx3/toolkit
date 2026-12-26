@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>地點關係圖產生器｜TRPG Toolkit</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%231d5796%22%2F%3E%3Cg%20transform%3D%22translate(5%205)%20scale(.9167)%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%222.5%22%20y%3D%223%22%20width%3D%228%22%20height%3D%226%22%20rx%3D%221%22%3E%3C%2Frect%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2210%22%20r%3D%223.5%22%3E%3C%2Fcircle%3E%3Cpath%20d%3D%22m7%2015%203.5%203L7%2021l-3.5-3Z%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M10.5%206.8%2014.7%208.7%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M6.8%209v6%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M10.8%2017.4l.9-.7%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22m13.3%2015.4.9-.7%22%3E%3C%2Fpath%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+    <meta name="description" content="不畫平面圖，只畫有哪些地點、怎麼去：城市調查、大宅探索、地城都適用。地點寫給玩家的描述、GM 備註、出沒的人與標籤，路線有門、上鎖的門、祕道、樓梯、車程與單向，樓層之間互相連結；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格。未公開的地點與路線不會出現在玩家版；匯出兩版的 PNG、列印，以及每個地點通到哪裡的清單。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="TRPG Toolkit">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:title" content="地點關係圖產生器">
+    <meta property="og:description" content="不畫平面圖，只畫有哪些地點、怎麼去：城市調查、大宅探索、地城都適用。地點寫給玩家的描述、GM 備註、出沒的人與標籤，路線有門、上鎖的門、祕道、樓梯、車程與單向，樓層之間互相連結；剪紙、手繪筆記、地鐵路線圖、黑板、線稿五種風格。未公開的地點與路線不會出現在玩家版；匯出兩版的 PNG、列印，以及每個地點通到哪裡的清單。">
+    <meta property="og:url" content="https://tool-jx3.github.io/toolkit/tools/point-map/">
+    <meta property="og:image" content="https://tool-jx3.github.io/toolkit/assets/share/point-map.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="color-scheme" content="dark light">
+    <script>(function(){var d=document.documentElement,m=null;function f(){var t=null;try{t=localStorage.getItem('trpg-toolkit:theme')}catch(e){}if(t!=='light'&&t!=='dark')t=m&&m.matches?'light':null;if(t)d.dataset.theme=t;else delete d.dataset.theme}try{m=matchMedia('(prefers-color-scheme: light)')}catch(e){}f();if(m&&m.addEventListener)m.addEventListener('change',f)})()</script>
+    <script>(function(){
+var why='',timer=0;
+function text(tag,s,css){var e=document.createElement(tag);e.textContent=s;e.style.cssText=css||'';return e}
+function show(){
+var root=document.getElementById('root');
+if(document.readyState==='loading'){timer=setTimeout(show,500);return}
+if(!root||root.childNodes.length||document.getElementById('rescue'))return;
+var tool=(/\/(?:tools|next)\/([^/]+)\//.exec(location.pathname)||[])[1];
+var box=document.createElement('main');box.id='rescue';box.setAttribute('role','alert');
+box.style.cssText='max-width:34rem;margin:12vh auto;padding:0 1.25rem;font:16px/1.7 "Noto Sans TC",system-ui,sans-serif';
+box.appendChild(text('h1','這一頁沒有打開','font-size:1.4rem;margin:0 0 .5rem'));
+box.appendChild(text('p','可能是網路斷了、網站剛更新，或是存在瀏覽器裡的內容壞了。請先重新整理。','margin:0 0 .75rem'));
+if(tool)box.appendChild(text('p','重新整理還是一樣的話，到「存檔與備份」下載這個工具的備份，再清掉它的設定，就能重新打開。','margin:0 0 1rem'));
+var row=text('p','','display:flex;flex-wrap:wrap;gap:.75rem;margin:0 0 1rem');
+var css='font:inherit;padding:.35rem .9rem;border:1px solid currentColor;border-radius:.5rem;background:transparent;color:inherit;text-decoration:none;cursor:pointer';
+var again=text('button','重新整理',css);again.type='button';again.onclick=function(){location.reload()};row.appendChild(again);
+if(tool){var a=text('a','存檔與備份',css);a.href='../../saves/?tool='+tool;row.appendChild(a)}
+box.appendChild(row);
+if(why)box.appendChild(text('p','錯誤訊息：'+why,'margin:0;font-size:.8rem;opacity:.75;overflow-wrap:anywhere'));
+document.body.appendChild(box);
+new MutationObserver(function(m,o){if(root.childNodes.length){box.remove();o.disconnect()}}).observe(root,{childList:true});
+}
+function on(e){
+var t=e.target;
+if(t&&t.tagName&&t.tagName!=='SCRIPT')return;
+var r=e.error||e.reason;
+if(!why)why=String((r&&r.message)||e.message||'程式沒有載入完成').slice(0,300);
+clearTimeout(timer);timer=setTimeout(show,800);
+}
+addEventListener('error',on,true);addEventListener('unhandledrejection',on);
+})()</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
+    <script type="module" crossorigin src="../../assets/build/point-map-BvWK0tK_.js"></script>
+    <link rel="modulepreload" crossorigin href="../../assets/build/rolldown-runtime-BLXQ4ufn.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/preload-BonPLR5H.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-CAquHkaB.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-CPjkvWvE.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-BPnlbDMB.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-B6Qh7LIf.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-BknAKJ5G.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-GqQMye0j.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-BAhwHikJ.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-DlQIcpZT.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/icons-common-B6xIe8jP.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-BYtRmmP8.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/images-CRtlgEWz.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/assets-DSNuDsvX.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/dist-DAAXT9gS.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-CxHjRqcC.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/common-CGQm_Rq2.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ProjectMenu-ChBVYAi0.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/TemplateGallery-C10rKvPN.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/icons-Cj9GgVZW.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/UsageSection-zHZDtT6v.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/useMediaQuery-BqMLOSkT.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/path-BfLDrsN4.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shapes-CEV4vYfr.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/html-CgWuF1hp.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/scenarioMarkdown-BVOwwug5.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ContextMenu-DxbFWYCJ.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/pointerGesture-BE5JolKj.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/PanZoomViewport-MeHPHhgJ.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/arrow-down-to-line-Can1O85X.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/arrow-left-right-CccxdQx4.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/arrow-right-BcXs35C-.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/arrow-up-to-line-CJO-Tvxe.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/layout-grid-qnHkBQdN.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/pen-line-DZyaT_zA.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/spline-DpeIJuFw.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/square-DwK_iL3U.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/waypoints-Czg40OzO.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/chars-G5B6vq_P.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/graphemes-BAvrpMlB.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/wrap-6dd3Cu4p.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/printer-DrQZF2EN.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/export-BtUpcZW1.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ExportPanel-BmJIGWkI.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/units-BrPPBO1K.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/print-CdGndbqC.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/reveal-17go9HvE.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/useSortable-HZzpGrVT.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ThumbnailList-DpyQkF1C.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/SortableList-J7u9efVs.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/Chips-pOvzg5wh.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/dist-CPfsPzx2.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ThumbChoice-LFlXEcpD.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/clipboard-copy-CwbGgZ-9.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/square-pen-CExzaNmu.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/dist-CQrR42HJ.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ColorField-UxBiRw2c.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/GestureScope-CwL_pjI1.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/TemplateStart-CF7i13_n.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/hexagon-du_EdsOR.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/magnet-tJJE1ZG4.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/mouse-pointer-2-CpRRqbTz.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/pencil-CegAHWr4.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/stamp-MKh9KjTd.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/zoom-in-DlwiMAWW.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/zoom-out-DhxuEU9E.js">
+    <link rel="stylesheet" crossorigin href="../../assets/build/shared-CoEcstEN.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

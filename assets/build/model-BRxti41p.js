@@ -1,0 +1,6 @@
+import{_ as e,b as t,h as n,p as r,v as i,y as a}from"./shared-CxHjRqcC.js";var o=[`letter`,`scatter`],s=[`old`,`white`,`blue`],c=[`black`,`wood`,`card`],l=[`square`,`round`],u=()=>({title:`寄給姐姐的信`,intro:`一封普通的家書，和一張挖了洞的紙板。紙板的大小，和信紙剛好一樣。`,win:`洞裡的字連成了一句話。`,secret:`不要相信父親`,mode:`letter`,letter:`姐姐：
+　　山上的雪還不肯停，屋裡倒是暖和。你要的那幾本書，我託郵差帶下山了。
+　　前天在閣樓找到我們小時候的相片，背後的字跡已經看不清楚，不知道你信不信，連那條紅圍巾都還在。
+　　園丁說父親最近常常一個人待在地下室，問他忙些什麼，他只是笑。我想是年紀大了，親人不在身邊，總會寂寞。
+　　等路通了就來看我們吧。
+　　　　　　　　　　　妹妹　筆`,cols:20,vertical:!1,paper:`old`,mask:`black`,shape:`square`,wear:35,turned:!0,seed:1}),d=t({id:`hole-letter`,initial:u,normalize:function(t){let d=i(t),f=u();return{title:a(d.title,f.title,40),intro:a(d.intro,f.intro,300),win:a(d.win,f.win,300),secret:a(d.secret,f.secret,60),mode:e(d.mode,o,f.mode),letter:a(d.letter,f.letter,900),cols:n(d.cols,f.cols,8,30),vertical:r(d.vertical,f.vertical),paper:e(d.paper,s,f.paper),mask:e(d.mask,c,f.mask),shape:e(d.shape,l,f.shape),wear:n(d.wear,f.wear,0,100),turned:r(d.turned,f.turned),seed:n(d.seed,1,1,99999)}}});export{c as MASKS,o as MODES,s as PAPERS,l as SHAPES,d as tool};

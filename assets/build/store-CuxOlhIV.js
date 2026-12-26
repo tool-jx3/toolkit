@@ -1,0 +1,1 @@
+import{t as e}from"./shared-CAquHkaB.js";import{DEFAULT_SETTINGS as t}from"./wipe-YGHlkNAi.js";var n=e(()=>({...t}));export{n as useWipe};

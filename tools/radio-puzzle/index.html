@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>收音機謎題｜TRPG Toolkit</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%231d5796%22%2F%3E%3Cg%20transform%3D%22translate(5%205)%20scale(.9167)%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16.247%207.761a6%206%200%200%201%200%208.478%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M19.075%204.933a10%2010%200%200%201%200%2014.134%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M4.925%2019.067a10%2010%200%200%201%200-14.134%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M7.753%2016.239a6%206%200%200%201%200-8.478%22%3E%3C%2Fpath%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222%22%3E%3C%2Fcircle%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+    <meta name="description" content="玩家轉動旋鈕，在雜訊裡找出藏著的電台：播報、摩斯電碼、數字電台、怪聲，越接近頻率聽得越清楚；匯出離線的 HTML 與主持人的頻率表。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="TRPG Toolkit">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:title" content="收音機謎題">
+    <meta property="og:description" content="玩家轉動旋鈕，在雜訊裡找出藏著的電台：播報、摩斯電碼、數字電台、怪聲，越接近頻率聽得越清楚；匯出離線的 HTML 與主持人的頻率表。">
+    <meta property="og:url" content="https://tool-jx3.github.io/toolkit/tools/radio-puzzle/">
+    <meta property="og:image" content="https://tool-jx3.github.io/toolkit/assets/share/radio-puzzle.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="color-scheme" content="dark light">
+    <script>(function(){var d=document.documentElement,m=null;function f(){var t=null;try{t=localStorage.getItem('trpg-toolkit:theme')}catch(e){}if(t!=='light'&&t!=='dark')t=m&&m.matches?'light':null;if(t)d.dataset.theme=t;else delete d.dataset.theme}try{m=matchMedia('(prefers-color-scheme: light)')}catch(e){}f();if(m&&m.addEventListener)m.addEventListener('change',f)})()</script>
+    <script>(function(){
+var why='',timer=0;
+function text(tag,s,css){var e=document.createElement(tag);e.textContent=s;e.style.cssText=css||'';return e}
+function show(){
+var root=document.getElementById('root');
+if(document.readyState==='loading'){timer=setTimeout(show,500);return}
+if(!root||root.childNodes.length||document.getElementById('rescue'))return;
+var tool=(/\/(?:tools|next)\/([^/]+)\//.exec(location.pathname)||[])[1];
+var box=document.createElement('main');box.id='rescue';box.setAttribute('role','alert');
+box.style.cssText='max-width:34rem;margin:12vh auto;padding:0 1.25rem;font:16px/1.7 "Noto Sans TC",system-ui,sans-serif';
+box.appendChild(text('h1','這一頁沒有打開','font-size:1.4rem;margin:0 0 .5rem'));
+box.appendChild(text('p','可能是網路斷了、網站剛更新，或是存在瀏覽器裡的內容壞了。請先重新整理。','margin:0 0 .75rem'));
+if(tool)box.appendChild(text('p','重新整理還是一樣的話，到「存檔與備份」下載這個工具的備份，再清掉它的設定，就能重新打開。','margin:0 0 1rem'));
+var row=text('p','','display:flex;flex-wrap:wrap;gap:.75rem;margin:0 0 1rem');
+var css='font:inherit;padding:.35rem .9rem;border:1px solid currentColor;border-radius:.5rem;background:transparent;color:inherit;text-decoration:none;cursor:pointer';
+var again=text('button','重新整理',css);again.type='button';again.onclick=function(){location.reload()};row.appendChild(again);
+if(tool){var a=text('a','存檔與備份',css);a.href='../../saves/?tool='+tool;row.appendChild(a)}
+box.appendChild(row);
+if(why)box.appendChild(text('p','錯誤訊息：'+why,'margin:0;font-size:.8rem;opacity:.75;overflow-wrap:anywhere'));
+document.body.appendChild(box);
+new MutationObserver(function(m,o){if(root.childNodes.length){box.remove();o.disconnect()}}).observe(root,{childList:true});
+}
+function on(e){
+var t=e.target;
+if(t&&t.tagName&&t.tagName!=='SCRIPT')return;
+var r=e.error||e.reason;
+if(!why)why=String((r&&r.message)||e.message||'程式沒有載入完成').slice(0,300);
+clearTimeout(timer);timer=setTimeout(show,800);
+}
+addEventListener('error',on,true);addEventListener('unhandledrejection',on);
+})()</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
+    <script type="module" crossorigin src="../../assets/build/radio-puzzle-3WF3hYhb.js"></script>
+    <link rel="modulepreload" crossorigin href="../../assets/build/rolldown-runtime-BLXQ4ufn.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/preload-BonPLR5H.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-CAquHkaB.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-CPjkvWvE.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-BPnlbDMB.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-B6Qh7LIf.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-BknAKJ5G.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-GqQMye0j.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-BAhwHikJ.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-DlQIcpZT.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/icons-common-B6xIe8jP.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/vector-F0B_e6ko.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-CxHjRqcC.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/common-CGQm_Rq2.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/export-BtUpcZW1.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ExportPanel-BmJIGWkI.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/dist-DAAXT9gS.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ProjectMenu-ChBVYAi0.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/dist-CQrR42HJ.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ColorField-UxBiRw2c.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/Stage-aeDYKXXg.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/DocToolShell-qkO0AIGH.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/GestureScope-CwL_pjI1.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/docFields-BZrLCkpg.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/icons-Cj9GgVZW.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/reveal-17go9HvE.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/useSortable-HZzpGrVT.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ThumbnailList-DpyQkF1C.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/SortableList-J7u9efVs.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/PickList-BvTcSTOp.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/html-CgWuF1hp.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/interactive-Bv3_bO1f.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/puzzleFrame-Pu_41eIx.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/share-DBck9APe.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/TextOutputPanel-BJ_U4jxl.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/InteractiveHtmlDialog-COSlSie6.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/PlayerHtml-DEnWAivy.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/kit-Bj7Fa4xI.js">
+    <link rel="stylesheet" crossorigin href="../../assets/build/shared-CoEcstEN.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

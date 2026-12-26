@@ -1,0 +1,1 @@
+import{a as e,r as t,t as n}from"./skill-DDtQsaL-.js";function r(r,i){let a=Object.fromEntries(n.map(e=>[e,0])),o=Math.abs(i),s=10**(o+2);for(let n=0;n<s;n++){let c=n%10,l=Math.floor(n/10),u=[];for(let e=0;e<=o;e++)u.push(l%10*10),l=Math.floor(l/10);a[e(t(c,u,i).result,r)]+=1/s}return a}var i=e=>e.critical+e.extreme+e.hard+e.regular;export{i as n,r as t};

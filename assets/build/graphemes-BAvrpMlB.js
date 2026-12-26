@@ -1,0 +1,1 @@
+var e;function t(){if(e===void 0){let t=Intl.Segmenter;e=t?new t(void 0,{granularity:`grapheme`}):null}return e}function n(e){let n=t();if(!n)return Array.from(e);let r=[];for(let t of n.segment(e))r.push(t.segment);return r}function r(e,t=`codepoint`){return t===`grapheme`?n(e):Array.from(e)}function i(e){return n(e).length}export{r as n,n as r,i as t};

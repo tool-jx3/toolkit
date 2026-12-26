@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-BLXQ4ufn.js";import{i as t}from"./shared-CAquHkaB.js";var n=e(t(),1);function r(e){let[t,r]=n.useState(()=>e(location.hash));return n.useEffect(()=>{let t=()=>r(e(location.hash));return window.addEventListener(`hashchange`,t),()=>window.removeEventListener(`hashchange`,t)},[e]),t}export{r as t};

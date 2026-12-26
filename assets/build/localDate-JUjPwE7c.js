@@ -1,0 +1,1 @@
+var e=e=>String(e).padStart(2,`0`),t=(t=new Date)=>`${t.getFullYear()}-${e(t.getMonth()+1)}-${e(t.getDate())}`,n=(n=new Date)=>`${t(n)}T${e(n.getHours())}-${e(n.getMinutes())}-${e(n.getSeconds())}`;export{t as n,n as t};

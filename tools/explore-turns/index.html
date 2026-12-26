@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>探索回合與隨機遭遇｜TRPG Toolkit</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%231d5796%22%2F%3E%3Cg%20transform%3D%22translate(5%205)%20scale(.9167)%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2016v-2.38C4%2011.5%202.97%2010.5%203%208c.03-2.72%201.49-6%204.5-6C9.37%202%2010%203.8%2010%205.5c0%203.11-2%205.66-2%208.68V16a2%202%200%201%201-4%200Z%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M20%2020v-2.38c0-2.12%201.03-3.12%201-5.62-.03-2.72-1.49-6-4.5-6C14.63%206%2014%207.8%2014%209.5c0%203.11%202%205.66%202%208.68V20a2%202%200%201%200%204%200Z%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M16%2017h4%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M4%2013h4%22%3E%3C%2Fpath%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+    <meta name="description" content="跑團時推進時間、擲隨機遭遇的 GM 工具（不限系統）：每按一次推進一個回合（長度自訂，時間軌與遊戲內的時刻），每 N 回合擲遭遇檢定（也收 BCDice 的寫法），命中時從遭遇表抽一列、數量先擲好；遭遇表可以自己編、讀入 CSV／JSON，依區域切換；火把、法術等計時器照真實時間或遊戲時間倒數，關掉頁面也照樣算。5e 的 XP 分配可以打開，遭遇能一鍵送到先攻與戰鬥追蹤。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="TRPG Toolkit">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:title" content="探索回合與隨機遭遇">
+    <meta property="og:description" content="跑團時推進時間、擲隨機遭遇的 GM 工具（不限系統）：每按一次推進一個回合（長度自訂，時間軌與遊戲內的時刻），每 N 回合擲遭遇檢定（也收 BCDice 的寫法），命中時從遭遇表抽一列、數量先擲好；遭遇表可以自己編、讀入 CSV／JSON，依區域切換；火把、法術等計時器照真實時間或遊戲時間倒數，關掉頁面也照樣算。5e 的 XP 分配可以打開，遭遇能一鍵送到先攻與戰鬥追蹤。">
+    <meta property="og:url" content="https://tool-jx3.github.io/toolkit/tools/explore-turns/">
+    <meta property="og:image" content="https://tool-jx3.github.io/toolkit/assets/share/explore-turns.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="color-scheme" content="dark light">
+    <script>(function(){var d=document.documentElement,m=null;function f(){var t=null;try{t=localStorage.getItem('trpg-toolkit:theme')}catch(e){}if(t!=='light'&&t!=='dark')t=m&&m.matches?'light':null;if(t)d.dataset.theme=t;else delete d.dataset.theme}try{m=matchMedia('(prefers-color-scheme: light)')}catch(e){}f();if(m&&m.addEventListener)m.addEventListener('change',f)})()</script>
+    <script>(function(){
+var why='',timer=0;
+function text(tag,s,css){var e=document.createElement(tag);e.textContent=s;e.style.cssText=css||'';return e}
+function show(){
+var root=document.getElementById('root');
+if(document.readyState==='loading'){timer=setTimeout(show,500);return}
+if(!root||root.childNodes.length||document.getElementById('rescue'))return;
+var tool=(/\/(?:tools|next)\/([^/]+)\//.exec(location.pathname)||[])[1];
+var box=document.createElement('main');box.id='rescue';box.setAttribute('role','alert');
+box.style.cssText='max-width:34rem;margin:12vh auto;padding:0 1.25rem;font:16px/1.7 "Noto Sans TC",system-ui,sans-serif';
+box.appendChild(text('h1','這一頁沒有打開','font-size:1.4rem;margin:0 0 .5rem'));
+box.appendChild(text('p','可能是網路斷了、網站剛更新，或是存在瀏覽器裡的內容壞了。請先重新整理。','margin:0 0 .75rem'));
+if(tool)box.appendChild(text('p','重新整理還是一樣的話，到「存檔與備份」下載這個工具的備份，再清掉它的設定，就能重新打開。','margin:0 0 1rem'));
+var row=text('p','','display:flex;flex-wrap:wrap;gap:.75rem;margin:0 0 1rem');
+var css='font:inherit;padding:.35rem .9rem;border:1px solid currentColor;border-radius:.5rem;background:transparent;color:inherit;text-decoration:none;cursor:pointer';
+var again=text('button','重新整理',css);again.type='button';again.onclick=function(){location.reload()};row.appendChild(again);
+if(tool){var a=text('a','存檔與備份',css);a.href='../../saves/?tool='+tool;row.appendChild(a)}
+box.appendChild(row);
+if(why)box.appendChild(text('p','錯誤訊息：'+why,'margin:0;font-size:.8rem;opacity:.75;overflow-wrap:anywhere'));
+document.body.appendChild(box);
+new MutationObserver(function(m,o){if(root.childNodes.length){box.remove();o.disconnect()}}).observe(root,{childList:true});
+}
+function on(e){
+var t=e.target;
+if(t&&t.tagName&&t.tagName!=='SCRIPT')return;
+var r=e.error||e.reason;
+if(!why)why=String((r&&r.message)||e.message||'程式沒有載入完成').slice(0,300);
+clearTimeout(timer);timer=setTimeout(show,800);
+}
+addEventListener('error',on,true);addEventListener('unhandledrejection',on);
+})()</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
+    <script type="module" crossorigin src="../../assets/build/explore-turns-BeQp0hX8.js"></script>
+    <link rel="modulepreload" crossorigin href="../../assets/build/rolldown-runtime-BLXQ4ufn.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/preload-BonPLR5H.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-CAquHkaB.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-CPjkvWvE.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-BPnlbDMB.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/icons-common-B6xIe8jP.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-B6Qh7LIf.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-BknAKJ5G.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-GqQMye0j.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-BAhwHikJ.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-DlQIcpZT.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/dist-DAAXT9gS.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-CxHjRqcC.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/common-CGQm_Rq2.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ProjectMenu-ChBVYAi0.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/icons-Cj9GgVZW.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/UsageSection-zHZDtT6v.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/handoff-DKPKeS9D.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/sources-BEkReB0U.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/random-B0AHzaE5.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/dice-CEWW76_x.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/csv-B5yuo56D.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/encounter-D260I38y.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/footprints-mxN9X2Pg.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/swords-DDBRsjEN.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-BYtRmmP8.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/shared-DQ7BfxhY.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/clipboard-copy-CwbGgZ-9.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/undo-CmTmKFLP.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/timer-BBEMkLGI.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/ProgressBar-3hRaSh9H.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/file-up-D6Hq3Sl8.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/pencil-CegAHWr4.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/LazyPick-CVJ__S7_.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/MyTablesButton-I55GHEuK.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/arrow-up-narrow-wide-BRGRHpIz.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/circle-alert-BByClmF1.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/IssueList-8SiZCdS2.js">
+    <link rel="modulepreload" crossorigin href="../../assets/build/OptionalNumberInput-7ErWEPtj.js">
+    <link rel="stylesheet" crossorigin href="../../assets/build/shared-CoEcstEN.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
