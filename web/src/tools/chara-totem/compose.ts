@@ -189,16 +189,20 @@ export interface Fit {
   m: 1 | -1;
   x: number;
   y: number;
+  /** 位置的 1 等於畫布上多少（不含放大） */
+  step: number;
 }
 /** 畫布正中央對到圖騰的哪個高度（頭的中心是 0） */
 const MIDDLE = 275;
-export function fitOf(t: Totem, width: number, height: number): Fit {
-  const fit = Math.min(width / 900, height / 1600);
+/** `below` 是最下面留給名字的高度 */
+export function fitOf(t: Totem, width: number, height: number, below = 0): Fit {
+  const fit = Math.min(width / 900, (height - below) / 1600);
   return {
     k: (fit * t.frame.zoom) / 100,
     m: t.frame.mirror ? -1 : 1,
     x: width / 2 + t.frame.x * fit,
-    y: height / 2 + t.frame.y * fit,
+    y: (height - below) / 2 + t.frame.y * fit,
+    step: fit,
   };
 }
 export const toCanvas = (f: Fit, s: Loops): Loops =>

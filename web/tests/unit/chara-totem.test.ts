@@ -8,7 +8,7 @@ import { areaOf, ink, TONES } from '@/tools/chara-totem/ink';
 import * as m from '@/tools/chara-totem/model';
 import * as N from '@/tools/chara-totem/names';
 import { PALETTE_IDS, PALETTES } from '@/tools/chara-totem/palettes';
-import { letterOf, quickPicture, totemPicture } from '@/tools/chara-totem/picture';
+import { letterOf, placeOf, quickPicture, totemPicture } from '@/tools/chara-totem/picture';
 import { promptOf } from '@/tools/chara-totem/prompt';
 
 const style = (o: Partial<m.Style> = {}): m.Style => ({ ...m.initialDoc().style, ...o });
@@ -90,6 +90,26 @@ describe('上墨', () => {
     for (const a of TONES)
       for (const b of TONES) if (a < b) expect(area(shared(tones[a], tones[b]))).toBeLessThan(6);
     for (const t of TONES) expect(area(tones[t])).toBeGreaterThan(100);
+  });
+  it('沒有被擋到的細筆畫留著，被切剩的碎片拿掉', () => {
+    const bar = (y: number, h: number): Loops => [
+      [
+        [0, y],
+        [60, y],
+        [60, y + h],
+        [0, y + h],
+      ],
+    ];
+    const pen = { line: 8, gap: 8 };
+    expect(area(ink([{ s: bar(0, 1.5), t: 'ink' }], pen).tones.ink)).toBeCloseTo(90, 0);
+    const cutOff = ink(
+      [
+        { s: bar(0, 30), t: 'ink' },
+        { s: bar(9.5, 60), t: 'a' },
+      ],
+      pen,
+    );
+    expect(area(cutOff.tones.ink)).toBe(0);
   });
   it('線與縫越寬，深色的面積不一樣', () => {
     const list = stack(m.SAMPLE_TOTEMS[1]!);
@@ -184,9 +204,25 @@ describe('圖', () => {
     const seen = new Set([base]);
     for (const text of ['corner', 'bottom', 'side'] as const) {
       seen.add(pictureSvg(totemPicture(t, style({ text }), glyphs)));
-      expect(pictureSvg(totemPicture(t, style({ text })))).toBe(base);
+      /* 放下面時圖騰會先讓位，字型載好之前就不會跳一下 */
+      const bare = pictureSvg(totemPicture(t, style({ text })));
+      if (text === 'bottom') expect(seen.has(bare)).toBe(false);
+      else expect(bare).toBe(base);
     }
     expect(seen.size).toBe(4);
+  });
+  it('名字放下面時圖騰往上讓，長的底座也不會疊到名字', () => {
+    for (const size of Object.keys(m.SIZES) as m.SizeId[])
+      for (const x of m.SAMPLE_TOTEMS) {
+        const { h, w } = m.SIZES[size];
+        const f = placeOf(x, style({ size, text: 'bottom' }));
+        const all = frameOf(stack(x).flatMap((p) => p.s));
+        const low = f.y + (all.y + all.h - 275) * f.k;
+        expect(low).toBeLessThan(h - (170 * Math.min(w, h)) / 1080);
+        expect(placeOf({ ...x, name: '' }, style({ size, text: 'bottom' }))).toEqual(
+          fitOf(x, w, h),
+        );
+      }
   });
   it('左右翻、放大', () => {
     const with2 = (o: Partial<m.Totem['frame']>) =>

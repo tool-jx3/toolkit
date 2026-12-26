@@ -42,9 +42,13 @@ export function areaOf(ring: Loops[number]): number {
   }
   return sum / 2;
 }
+const areaIn = (a: Loops): number => a.reduce((n, r) => n + areaOf(r), 0);
+/** 切過以後和原來一樣大 */
+const whole = (left: Loops, from: Loops): boolean =>
+  Math.abs(areaIn(left) - areaIn(joined(from))) < 0.5;
 /** 被前面的東西切剩的小碎塊拿掉（原本就畫成小點的不算） */
-const crumbless = (left: Loops, whole: Loops, gap: number): Loops =>
-  left.length > whole.length
+const crumbless = (left: Loops, from: Loops, gap: number): Loops =>
+  left.length > from.length
     ? left.filter((r) => {
         const a = areaOf(r);
         return a < 0 || a > (gap * 1.8) ** 2;
@@ -59,17 +63,18 @@ export function ink(stack: readonly Piece[], pen: Pen): Inked {
     const p = stack[i]!;
     if (!p.s.length) continue;
     const left = crumbless(cut(p.s, cover), p.s, pen.gap);
-    if (left.length) got[p.t].push(left);
+    /* 沒有被前面切到的照原樣留著：名字的細筆畫、睫毛不可以當成碎片清掉 */
+    if (left.length) got[p.t].push(whole(left, p.s) ? left : swept(left));
     let wide = p.s;
     if (p.t === 'paper') {
       if (!p.bare) {
         wide = offset(p.s, pen.line, 'round');
-        got.ink.push(cut(wide, p.s, cover));
+        got.ink.push(swept(cut(wide, p.s, cover)));
       }
     } else if (!p.flush) wide = offset(p.s, pen.gap, 'round');
     cover = joined(cover, wide);
   }
-  const done = (t: Tone) => swept(got[t].flat());
+  const done = (t: Tone) => joined(got[t].flat());
   return {
     tones: { ink: done('ink'), a: done('a'), b: done('b'), paper: done('paper') },
     cover,

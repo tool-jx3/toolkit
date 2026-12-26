@@ -3,7 +3,7 @@
 import type { GlyphOutline } from '@/core/fonts/outline';
 import { joined, type Loops, loopsPath, offset, shared } from '@/core/path/clip';
 import type { Picture, Shape } from '@/core/vector';
-import { fitOf, stack, toCanvas } from './compose';
+import { type Fit, fitOf, stack, toCanvas } from './compose';
 import { areaOf, type Inked, ink, type Piece, type Tone } from './ink';
 import { SIZES, type Style, type Totem } from './model';
 import { disc, hoop, moved } from './shape';
@@ -31,11 +31,11 @@ function nameOf(t: Totem, s: Style, glyphs: Glyphs, w: number, h: number): Loops
   if (s.text === 'none' || !t.name.trim()) return [];
   const chars = [...t.name.trim()].map((c) => glyphs.get(c) ?? { rings: [], advance: 0.4 });
   const unit = Math.min(w, h) / 1080;
+  const round = s.size === 'badge';
   const gap = s.text === 'bottom' ? 0.28 : 0.1;
   const long = chars.reduce((n, c) => n + c.advance + gap, -gap);
-  const room = s.text === 'side' ? h * 0.8 : w * (s.text === 'bottom' ? 0.84 : 0.6);
+  const room = s.text === 'side' ? h * 0.8 : w * (round ? 0.5 : s.text === 'bottom' ? 0.84 : 0.6);
   const size = Math.min((s.text === 'corner' ? 40 : 60) * unit, room / Math.max(long, 0.1));
-  const round = s.size === 'badge';
   if (s.text === 'side') {
     const step = size * 1.24;
     const top = h / 2 - (step * chars.length) / 2;
@@ -59,6 +59,12 @@ function nameOf(t: Totem, s: Style, glyphs: Glyphs, w: number, h: number): Loops
     }),
   );
 }
+/** 圖騰在畫布上的位置；名字在正下方時往上讓一點 */
+export function placeOf(t: Totem, s: Style): Fit {
+  const { w, h } = SIZES[s.size];
+  const under = s.text === 'bottom' || (s.text === 'corner' && s.size === 'badge');
+  return fitOf(t, w, h, under && t.name.trim() ? (150 * Math.min(w, h)) / 1080 : 0);
+}
 interface Ready {
   w: number;
   h: number;
@@ -68,7 +74,7 @@ interface Ready {
 }
 function ready(t: Totem, s: Style, glyphs: Glyphs): Ready {
   const { w, h } = SIZES[s.size];
-  const f = fitOf(t, w, h);
+  const f = placeOf(t, s);
   const letter = t.base.motif === 'char' ? letterOf(t.base.char, glyphs) : [];
   const round = s.size === 'badge' ? disc(w / 2, h / 2, ROUND) : null;
   const list = stack(t, letter).flatMap((p): Piece[] => {
