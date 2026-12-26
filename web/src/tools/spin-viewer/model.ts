@@ -12,6 +12,8 @@ import {
   createDocTool,
 } from '@/core/storage';
 import { asImageRef } from '@/ui/DocImage';
+import { asDisplay, type Display, initialDisplay, SHOTS, type Shot } from './display';
+import { asShelf, initialShelf, type Shelf } from './shelfDoc';
 
 export const TOOL_ID = 'spin-viewer';
 export const assets = createAssetStore(TOOL_ID);
@@ -107,6 +109,12 @@ export interface SpinDoc {
   page: string;
   /** 動圖一圈幾秒 */
   clipSeconds: number;
+  /** 展示盒、底座、佈景 */
+  display: Display;
+  /** 拍哪裡：全身、半身、臉 */
+  shot: Shot;
+  /** 好幾個角色排在一起 */
+  shelf: Shelf;
 }
 export const uid = (): string => Math.random().toString(36).slice(2, 10);
 export const initialDoc = (): SpinDoc => ({
@@ -139,6 +147,9 @@ export const initialDoc = (): SpinDoc => ({
   back: '#f4efe6',
   page: '#f4f1ea',
   clipSeconds: 4,
+  display: initialDisplay(),
+  shot: 'full',
+  shelf: initialShelf(),
 });
 
 const asRect = (v: unknown): Rect | null => {
@@ -203,14 +214,23 @@ export function normalize(raw: unknown): SpinDoc {
     back: asHex(d.back, f.back),
     page: asHex(d.page, f.page),
     clipSeconds: asNumber(d.clipSeconds, f.clipSeconds, 1, 20),
+    /* 舊檔案沒有這一欄：只有角色 */
+    display: raw ? asDisplay(d.display) : f.display,
+    shot: asOneOf(d.shot, SHOTS, 'full'),
+    shelf: asShelf(d.shelf),
   };
 }
 export const tool = createDocTool<SpinDoc>({ id: TOOL_ID, initial: initialDoc, normalize });
 
 export const imageIds = (d: SpinDoc): string[] =>
-  [...SIDES.map((k) => d.solid[k]), ...d.frames.list, ...d.faces.map((f) => f.image)].flatMap(
-    (r) => r?.id ?? [],
-  );
+  [
+    ...SIDES.map((k) => d.solid[k]),
+    ...d.frames.list,
+    ...d.faces.map((f) => f.image),
+    d.display.cardImage,
+    d.display.sceneImage,
+    ...d.shelf.items.flatMap((x) => [x.image, x.display.cardImage]),
+  ].flatMap((r) => r?.id ?? []);
 /** 有沒有放自己的立繪（只有側面或背面不算） */
 export const ownFront = (d: SpinDoc): boolean => !!d.solid.front;
 

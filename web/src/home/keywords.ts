@@ -443,7 +443,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   photofit:
     '畫像 肖像 嫌犯 目擊 證人 證詞 警察 通緝 素描 鉛筆 臉 五官 拼臉 犯人 失蹤 模擬畫 モンタージュ 似顔絵 facial composite identikit sketch 몽타주',
   'spin-viewer':
-    '旋轉 轉圈 轉身 回転 360 360度 三視圖 三面図 設定圖 立繪 立ち絵 3D 立體 模型 檢視器 展示 角色展示 手辦 公仔 轉盤 turntable turnaround viewer 疑似3D 2.5D 正面 側面 背面 影片 gif 差分 表情 obs 스탠딩 회전',
+    '旋轉 轉圈 轉身 回転 360 360度 三視圖 三面図 設定圖 立繪 立ち絵 3D 立體 模型 檢視器 展示 角色展示 手辦 公仔 轉盤 turntable turnaround viewer 疑似3D 2.5D 正面 側面 背面 影片 gif 差分 表情 obs 壓克力盒 亞克力 透明盒 展示盒 展示架 收藏櫃 公仔盒 玻璃罩 鐘罩 轉台 底座 名牌 figure フィギュア アクリルケース 展示ケース コレクション棚 acrylic case display shelf mawari 스탠딩 회전 피규어 아크릴',
   'map-grow':
     'wfc wave function collapse 波函數坍縮 隨機地圖 自動生成 程序生成 procedural 地城 洞窟 村莊 島嶼 迷宮 battlemap 戰鬥地圖 花紋 pattern 自動マップ生成 ダンジョン 던전 맵',
   'texture-maker':

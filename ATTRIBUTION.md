@@ -493,7 +493,7 @@
 | `memory-reel` | 走馬燈影片 | [走馬灯メーカー](https://somato.hitorikoubou.com/)（未授權；只參考想法） | —（新收錄，沒有舊版） |
 | `chara-qa` | 角色一問一答 | [創作一問一答メーカー](https://o-ta.work/creative-qa/)（未授權；只參考想法，題目自己寫） | —（新收錄，沒有舊版） |
 | `photofit` | 模擬畫像 | （本站原創） | —（新收錄，沒有舊版） |
-| `spin-viewer` | 旋轉立繪 | [ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（未標示授權；只參考「角度各一張圖、相鄰兩張淡入淡出、用手指拖著轉」的做法與功能，沒有使用文章的提示詞、圖、影片與網頁程式；鼓成立體的算法、介面、提示詞、內建人物都是自己做的） | —（新收錄，沒有舊版） |
+| `spin-viewer` | 旋轉立繪 | [ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（未標示授權；只參考「角度各一張圖、相鄰兩張淡入淡出、用手指拖著轉」的做法與功能，沒有使用文章的提示詞、圖、影片與網頁程式；鼓成立體的算法、介面、提示詞、內建人物都是自己做的）、[haskaomni/mawari](https://github.com/haskaomni/mawari)（MIT；壓克力盒、底座、佈景、取景、收藏櫃的功能，畫法、佈景與架子都是自己做的） | —（新收錄，沒有舊版） |
 | `map-grow` | 範例長地圖 | [mxgmn/WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse)（MIT；重疊模型的演算法改寫，加上撞牆時只重長附近、挖路接通；範例與畫法都是本站自己做的） | —（新收錄，沒有舊版） |
 | `texture-maker` | 材質底紋 | [RodZill4/material-maker](https://github.com/RodZill4/material-maker)（MIT；由雜訊與圖樣算出高低、再算出整套貼圖的做法參考它改寫，沒有節點編輯器；材質與現成的組合都是本站自己做的） | —（新收錄，沒有舊版） |
 | `ink-story` | ink 分支劇情 | [inkle/ink](https://github.com/inkle/ink)（MIT，劇情語言）；編譯與執行用 [y-lohse/inkjs](https://github.com/y-lohse/inkjs)（MIT，npm 套件）；範例劇本、小抄與玩家的畫面都是本站自己做的 | —（新收錄，沒有舊版） |
@@ -1008,6 +1008,7 @@ AI 消除的模型 `lama-manga_int8.onnx`（約 60 MB）**不在本 repo**：使
 不用模型的「快速補圖」是照 PatchMatch（Barnes 等人，2009）論文的想法自己寫的。
 
 `spin-viewer`（旋轉立繪，2026-12-24，使用者只貼了一則貼文，解讀成想在站內有一樣的功能）：做法參考 [ojigineko_tips 的文章](https://x.com/ojigineko_tips/status/2135696937953468557)——用影片生成 AI 做角色原地轉一圈的影片，每隔幾度抽一張圖，相鄰兩張淡入淡出，用手指拖著轉。本站沒有 AI，所以另外自己寫了把一到三張立繪鼓成立體的算法；影片抽圖、找出轉完一圈的地方、檢視器也都是自己寫的。文章的提示詞、圖、影片與示範網頁的程式都沒有使用，兩段給外部 AI 的提示詞是本站重寫的，內建人物是 `chara-prompt` 用程式畫的。
+2026-12-26 加的展示盒、取景與展示架，功能參考 [haskaomni/mawari](https://github.com/haskaomni/mawari)（MIT，Copyright (c) 2026 Mawari Contributors；使用者只貼了介紹它的貼文）：一張圖變成放在壓克力盒裡、可以轉一圈的公仔，有底座、佈景、特寫與收藏櫃。盒子的透視與反光、底座、背板、佈景、架子都是本站自己用 Canvas 畫的，沒有使用它的圖片與文字，也沒有做它的 AI 產圖與產影片；授權全文放在 `web/src/tools/spin-viewer/UPSTREAM_LICENSE`。
 
 `era-check`（年代考證查詢，2026-12-24，使用者只貼了介紹網站的貼文，解讀成想在站內有一樣的功能）：功能參考 [それもうあった？](https://existed.tools.niwatoliver.dev/)（おりばー／@oliver_diary）——選地方與年份看東西有沒有出現、可以改畫成什麼、貼文字檢查、照場面看、每日十題。網站沒有標示授權，所以它的考證資料、文字與圖都沒有使用；本站的資料是另外一條一條查的，出處的名稱寫在畫面上，網址在 `web/src/tools/era-check/data/sources.ts`。
 

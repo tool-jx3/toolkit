@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { mountSpin } from '../../src/core/spin/player';
 import { paintSpin, spinRules } from '../../src/core/spin/rules';
+import { mountShelf, paintShelf } from '../../src/core/spin/shelf';
+import { paintShown, paintStage, stageReach } from '../../src/core/spin/stage';
 import { PRESET_BY_ID } from '../../src/tools/chara-prompt/presets';
 import { fillOrder, nearest, stageOf } from '../../src/tools/spin-viewer/art';
+import {
+  asDisplay,
+  type Display,
+  initialDisplay,
+  LOOKS,
+  layOut,
+  wear,
+} from '../../src/tools/spin-viewer/display';
 import { inOrder, turnEnd } from '../../src/tools/spin-viewer/film';
 import {
   CAST,
@@ -13,6 +23,8 @@ import {
   solidPlan,
 } from '../../src/tools/spin-viewer/model';
 import { peopleIn } from '../../src/tools/spin-viewer/pictures';
+import { rackOf } from '../../src/tools/spin-viewer/shelf';
+import { asShelf, initialShelf, MAX_SHELF } from '../../src/tools/spin-viewer/shelfDoc';
 import {
   buildSolid,
   type Plane,
@@ -73,8 +85,30 @@ describe('轉圈的規則', () => {
       '朝右前',
     ]);
   });
+  it('取景：放大後看得到要看的那一截，不會露出畫面外面', () => {
+    const r = spinRules(RING);
+    const box = { x: 200, y: 60, w: 200, h: 600 };
+    expect(r.view('full', 600, 720, box)).toEqual({ z: 1, x: 0, y: 0 });
+    for (const shot of ['half', 'face']) {
+      const { z, x, y } = r.view(shot, 600, 720, box);
+      expect(z).toBeGreaterThan(1);
+      /* 頭頂還在畫面裡，左右對準角色 */
+      expect(box.y * z + y).toBeGreaterThanOrEqual(0);
+      expect(300 * z + x).toBeCloseTo(300);
+    }
+    expect(r.hold({ z: 2, x: 50, y: -9999 }, 600, 720)).toEqual({ z: 2, x: 0, y: -720 });
+    expect(r.hold({ z: 0.3, x: 5, y: 5 }, 600, 720)).toEqual({ z: 1, x: 0, y: 0 });
+  });
   it('放進網頁的函式沒有用到外面的東西', () => {
-    for (const f of [spinRules, paintSpin, mountSpin]) {
+    for (const f of [
+      spinRules,
+      paintSpin,
+      mountSpin,
+      paintStage,
+      paintShown,
+      paintShelf,
+      mountShelf,
+    ]) {
       const text = f.toString();
       expect(text).not.toMatch(/__vi_import|_vi_import|import\(/);
     }
@@ -263,6 +297,98 @@ describe('把立繪鼓成立體', () => {
       expect([p.width, p.height]).toEqual([three.reach * 2, 90]);
       expect(at(p, 0, 45)[3]).toBeLessThan(200);
     }
+  });
+});
+
+describe('展示盒', () => {
+  const COVERS = ['none', 'box', 'tube', 'dome'] as const;
+  it('不管哪一種罩子、比例，盒子和底座都在畫面裡，角色站在裡面', () => {
+    for (const cover of COVERS)
+      for (const ratio of ['auto', '9:16', '16:9'] as const)
+        for (const [w, h] of [
+          [120, 640],
+          [700, 640],
+        ] as const) {
+          const d: Display = { ...initialDisplay(), cover, ratio };
+          const at = layOut(d, w, h, 720, null);
+          const { side, up, down } = stageReach(at.stage);
+          const name = `${cover} ${ratio} ${w}`;
+          expect(at.stage.cx - side, name).toBeGreaterThanOrEqual(0);
+          expect(at.stage.foot + down, name).toBeLessThanOrEqual(720);
+          expect(at.stage.foot - up, name).toBeGreaterThanOrEqual(0);
+          expect(at.box.w / at.box.h).toBeCloseTo(w / h, 3);
+          if (cover !== 'none') expect(at.box.w / 2, name).toBeLessThanOrEqual(at.stage.r);
+        }
+  });
+  it('以前存的沒有展示盒，打開還是只有角色；新的有盒子', () => {
+    expect(normalize({ who: CAST[0] }).display.cover).toBe('off');
+    expect(initialDoc().display.cover).toBe('box');
+    expect(asDisplay({ cover: '壞掉', pitch: 999 }).pitch).toBeLessThanOrEqual(45);
+  });
+  it('每一種搭配都是完整、認得的設定', () => {
+    expect(new Set(LOOKS.map((l) => l.id)).size).toBe(LOOKS.length);
+    for (const l of LOOKS) {
+      const d = initialDisplay();
+      wear(d, l.look);
+      expect(asDisplay(d), l.id).toEqual(d);
+    }
+  });
+});
+
+describe('展示架', () => {
+  const item = (id: string, over = {}) => ({
+    id,
+    name: id,
+    image: { id: `i${id}`, name: '', width: 10, height: 10 },
+    count: 72,
+    cols: 12,
+    cw: 160,
+    ch: 400,
+    lo: 0,
+    hi: 360,
+    loop: true,
+    size: 100,
+    display: { ...initialDisplay() },
+    ...over,
+  });
+  const shelf = (n: number, over = {}) =>
+    asShelf({
+      ...initialShelf(),
+      items: Array.from({ length: n }, (_, i) => item(`a${i}`)),
+      ...over,
+    });
+  it('壞掉的、重複的、太多的都收乾淨', () => {
+    const s = asShelf({ items: [item('a'), item('a'), { id: 'b' }, 5, item('c', { size: 9999 })] });
+    expect(s.items.map((x) => x.id)).toEqual(['a', 'c']);
+    expect(s.items[1]!.size).toBe(150);
+    expect(shelf(30).items).toHaveLength(MAX_SHELF);
+    expect(asShelf(shelf(3))).toEqual(shelf(3));
+    expect(asShelf(null)).toEqual(initialShelf());
+  });
+  it('多的時候自動分兩層，每一個都在架子裡、不互相蓋住', () => {
+    expect(rackOf(shelf(0)).boards).toHaveLength(1);
+    expect(rackOf(shelf(5)).boards).toHaveLength(1);
+    expect(rackOf(shelf(6)).boards).toHaveLength(2);
+    expect(rackOf(shelf(6, { row: 2 })).boards).toHaveLength(3);
+    const big = shelf(7);
+    big.items[2]!.size = 150;
+    big.items[3]!.display.cover = 'dome';
+    const r = rackOf(big);
+    for (const f of r.figures) {
+      expect(f.x).toBeGreaterThan(0);
+      expect(f.x + f.w).toBeLessThan(r.width);
+      expect(f.y).toBeGreaterThan(0);
+      for (const o of r.figures)
+        if (o !== f && Math.abs(o.y + o.h - f.y - f.h) < 1)
+          expect(o.x >= f.x + f.w || f.x >= o.x + o.w).toBe(true);
+    }
+    /* 腳站在層板上 */
+    for (const [i, f] of r.figures.entries())
+      expect(f.y + f.h).toBeCloseTo(r.boards[i < 4 ? 0 : 1]! + 12, 3);
+  });
+  it('名牌可以不要', () => {
+    expect(rackOf(shelf(3)).labels).toHaveLength(3);
+    expect(rackOf(shelf(3, { names: false })).labels).toHaveLength(0);
   });
 });
 

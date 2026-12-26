@@ -2,7 +2,8 @@
  * 轉得動的檢視器（spin-viewer 規格 3.6）：旋轉立繪的編輯器、匯出的 HTML，和各立體工具的「可以轉的網頁」用同一份。
  * 匯出時用 `toString()` 放進 HTML，所以 `mountSpin` 裡面**不可以**用到函式外面的東西（規則、畫法從 libs 進來）。
  */
-import type { paintSpin, SpinBox, SpinLook, SpinRange, spinRules } from './rules';
+import type { paintSpin, SpinBox, SpinLook, SpinRange, SpinView, spinRules } from './rules';
+import type { paintShown, paintStage, SpinSkin, SpinStage } from './stage';
 
 export interface SpinConfig extends SpinRange {
   title: string;
@@ -21,6 +22,11 @@ export interface SpinConfig extends SpinRange {
   faces: { name: string; pic: string }[];
   /** 不是人物、起點不是正面（立體成品）：不寫朝向，也不列「轉到」 */
   plain?: boolean;
+  /** 展示盒（`./stage`）：貼圖的網址，編輯器直接給畫布 */
+  stage?: SpinStage;
+  skin?: SpinSkin<string>;
+  /** 一打開拍哪裡：full、half、face */
+  shot?: string;
 }
 /** 編輯器：畫布直接拿、改設定重新掛上時接著轉 */
 export interface SpinLive {
@@ -31,12 +37,18 @@ export interface SpinLive {
   speed: number;
   fade: boolean | null;
   face: number;
+  skin?: SpinSkin;
+  /** 放大到哪裡；null＝照設定 */
+  view?: SpinView | null;
   /** 轉到哪裡時通知（「這個角度」的圖） */
   onAngle?: (angle: number) => void;
 }
 export interface SpinLibs {
   rules: typeof spinRules;
   paint: typeof paintSpin;
+  /** 有展示盒時才要 */
+  stage?: typeof paintStage;
+  shown?: typeof paintShown;
   live?: SpinLive;
 }
 
@@ -82,9 +94,21 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
     return i;
   };
   const pics = live ? [] : c.pics.map(load);
+  const skins = [c.skin?.top, c.skin?.side, c.skin?.card, c.skin?.scene].map((u) =>
+    live ? null : load(u ?? ''),
+  );
   const wear = live ? [] : c.faces.map((f) => load(f.pic));
   const usable = (v: CanvasImageSource | null | undefined): CanvasImageSource | null =>
     !v || (v instanceof HTMLImageElement && !(v.complete && v.naturalWidth)) ? null : v;
+  const skin = (): SpinSkin =>
+    live?.skin ?? {
+      top: usable(skins[0]),
+      side: usable(skins[1]),
+      card: usable(skins[2]),
+      /* OBS 裡只要角色和展示盒，不要佈景 */
+      scene: clean ? null : usable(skins[3]),
+    };
+  const room: { c: HTMLCanvasElement | null } = { c: null };
   /** 還沒好的那一張用最近的 */
   const frame = (i: number): CanvasImageSource | null => {
     const list = live ? live.frames : pics;
@@ -106,6 +130,45 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
   stage.append(canvas);
   root.append(stage);
   const g = canvas.getContext('2d')!;
+  /* ---------- 放大 ---------- */
+  const shotOf = (name: string) => rules.view(name, c.width, c.height, c.box);
+  let view = live?.view ?? shotOf(c.shot ?? 'full');
+  /** 正在移過去的取景 */
+  let aim: SpinView | null = null;
+  const look = (v: SpinView) => {
+    view = rules.hold(v, c.width, c.height);
+    if (live) live.view = view;
+    canvas.style.touchAction = view.z > 1.01 ? 'none' : '';
+    frameRow();
+  };
+  /** 對準畫布上的一點放大 */
+  const zoomAt = (v: SpinView, k: number, x: number, y: number): SpinView => {
+    const z = Math.min(5, Math.max(1, v.z * k));
+    return rules.hold(
+      { z, x: x - ((x - v.x) * z) / v.z, y: y - ((y - v.y) * z) / v.z },
+      c.width,
+      c.height,
+    );
+  };
+  const spots: { name: string; b: HTMLButtonElement }[] = [];
+  function frameRow() {
+    const v = aim ?? view;
+    for (const s of spots) {
+      const w = shotOf(s.name);
+      const near = Math.abs(w.z - v.z) < 0.05 && Math.abs(w.y - v.y) < c.height * 0.03;
+      s.b.setAttribute('aria-pressed', String(near));
+    }
+    root.dataset.zoom = v.z.toFixed(2);
+  }
+  const aimAt = (v: SpinView) => {
+    if (calm) {
+      aim = null;
+      look(v);
+    } else {
+      aim = v;
+      frameRow();
+    }
+  };
 
   /* ---------- 操作 ---------- */
   const pause = () => {
@@ -210,7 +273,39 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
       row.append(b);
     }
     panel.append(top, slider);
-    if (!c.plain) panel.append(row);
+    if (!c.plain) {
+      panel.append(row);
+      const zoom = make('div', 'sv-row');
+      zoom.setAttribute('role', 'group');
+      zoom.setAttribute('aria-label', '取景');
+      for (const [name, label] of [
+        ['full', '全身'],
+        ['half', '半身'],
+        ['face', '臉部'],
+      ] as const) {
+        const b = button(label, () => aimAt(shotOf(name)));
+        spots.push({ name, b });
+        zoom.append(b);
+      }
+      for (const [label, k, text] of [
+        ['放大', 1.25, '＋'],
+        ['縮小', 0.8, '－'],
+      ] as const) {
+        const b = button(text, () =>
+          aimAt(zoomAt(aim ?? view, k, c.width / 2, c.box.y + c.box.h * 0.3)),
+        );
+        b.setAttribute('aria-label', label);
+        zoom.append(b);
+      }
+      if (document.fullscreenEnabled)
+        zoom.append(
+          button('全螢幕', () => {
+            if (document.fullscreenElement) void document.exitFullscreen();
+            else void root.requestFullscreen().catch(() => {});
+          }),
+        );
+      panel.append(zoom);
+    }
     if (c.faces.length) {
       const list = make('div', 'sv-row');
       list.setAttribute('role', 'group');
@@ -229,22 +324,59 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
   }
 
   /* ---------- 拖曳 ---------- */
-  let held: { id: number; x: number; at: number; moved: number } | null = null;
+  let held: { id: number; x: number; y: number; at: number; moved: number } | null = null;
+  /** 兩隻手指：現在的位置、上一次的距離與中間 */
+  const fingers = new Map<number, { x: number; y: number }>();
+  let pinch: { far: number; x: number; y: number } | null = null;
+  const between = () => {
+    const [a, b] = [...fingers.values()] as [{ x: number; y: number }, { x: number; y: number }];
+    return { far: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  };
+  /** 螢幕的位置 → 畫布的 px */
+  const spot = (x: number, y: number) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: ((x - r.left) * c.width) / r.width, y: ((y - r.top) * c.height) / r.height };
+  };
   /** 拖過整個角色的寬大約轉半圈 */
   const perPixel = () => 200 / Math.min(520, Math.max(160, canvas.clientWidth));
   const down = (e: PointerEvent) => {
-    if (e.button || held) return;
-    held = { id: e.pointerId, x: e.clientX, at: performance.now(), moved: 0 };
+    if (e.button) return;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size === 2 && !c.plain) {
+      /* 第二隻手指放下來：改成放大縮小 */
+      pinch = between();
+      held = null;
+      aim = null;
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
+    if (held) return;
+    held = { id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now(), moved: 0 };
     canvas.setPointerCapture(e.pointerId);
     goal = null;
     spin = 0;
   };
   const move = (e: PointerEvent) => {
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && fingers.size > 1) {
+      const p = between();
+      const [from, to] = [spot(pinch.x, pinch.y), spot(p.x, p.y)];
+      const v = zoomAt(view, p.far / pinch.far, from.x, from.y);
+      look({ z: v.z, x: v.x + to.x - from.x, y: v.y + to.y - from.y });
+      pinch = p;
+      return;
+    }
     if (!held || e.pointerId !== held.id) return;
     const dx = e.clientX - held.x;
+    const dy = e.clientY - held.y;
     const now = performance.now();
-    held.moved += Math.abs(dx);
+    held.moved += Math.abs(dx) + (view.z > 1.01 ? Math.abs(dy) : 0);
     if (held.moved < 4) return;
+    held.y = e.clientY;
+    if (view.z > 1.01) {
+      aim = null;
+      look({ ...view, y: view.y + (dy * c.height) / canvas.clientHeight });
+    }
     if (playing) pause();
     const dt = Math.max(8, now - held.at) / 1000;
     held.x = e.clientX;
@@ -254,6 +386,8 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
     put(angle + d);
   };
   const up = (e: PointerEvent) => {
+    fingers.delete(e.pointerId);
+    if (fingers.size < 2) pinch = null;
     if (!held || e.pointerId !== held.id) return;
     const { moved, at } = held;
     held = null;
@@ -280,16 +414,27 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
         goal = null;
         if (playing) pause();
         put(angle + (e.key === 'ArrowRight' ? step : -step));
-      } else if (e.key === 'Home') turnTo(0);
+      } else if (!c.plain && (e.key === '+' || e.key === '=' || e.key === '-'))
+        aimAt(
+          zoomAt(aim ?? view, e.key === '-' ? 0.8 : 1.25, c.width / 2, c.box.y + c.box.h * 0.3),
+        );
+      else if (e.key === 'Home') turnTo(0);
       else if (e.key === ' ') toggle();
       else return;
       e.preventDefault();
     });
-    if (!live)
+    /* Ctrl＋滾輪（觸控板兩指張開）放大；匯出的網頁滾輪就會轉 */
+    if (!live || !c.plain)
       canvas.addEventListener(
         'wheel',
         (e) => {
-          if (e.ctrlKey) return;
+          if (e.ctrlKey && !c.plain) {
+            e.preventDefault();
+            aim = null;
+            const p = spot(e.clientX, e.clientY);
+            look(zoomAt(view, Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.008), p.x, p.y));
+          }
+          if (e.ctrlKey || live) return;
           e.preventDefault();
           if (playing) pause();
           goal = null;
@@ -299,6 +444,7 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
       );
   }
   show();
+  look(view);
 
   /* ---------- 每一格 ---------- */
   let last = performance.now();
@@ -325,12 +471,35 @@ export function mountSpin(root: HTMLElement, c: SpinConfig, libs: SpinLibs) {
       put(angle + spin * dt);
       spin *= Math.exp(-dt * 3.2);
     }
+    if (aim) {
+      const k = Math.min(1, dt * 10);
+      const v = {
+        z: view.z + (aim.z - view.z) * k,
+        x: view.x + (aim.x - view.x) * k,
+        y: view.y + (aim.y - view.y) * k,
+      };
+      const there = Math.abs(aim.z - v.z) < 0.004 && Math.hypot(aim.x - v.x, aim.y - v.y) < 0.6;
+      const to = aim;
+      if (there) aim = null;
+      look(there ? to : v);
+    }
     const s = rules.at(angle, fade);
     const mood = face >= 0 ? usable(live ? live.faces[face] : wear[face]) : null;
     const a = mood ?? frame(s.a);
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, c.width, c.height);
-    libs.paint(g, c.width, c.height, c.box, a, mood ? null : frame(s.b), mood ? 0 : s.t, c.look);
+    g.setTransform(view.z, 0, 0, view.z, view.x, view.y);
+    const [b, t] = [mood ? null : frame(s.b), mood ? 0 : s.t];
+    if (c.stage && libs.stage && libs.shown) {
+      const how = { spin: libs.paint, stage: libs.stage };
+      libs.shown(g, c.width, c.height, c.box, a, b, t, c.stage, skin(), angle, how, room);
+      if (c.look.back) {
+        g.globalCompositeOperation = 'destination-over';
+        g.fillStyle = c.look.back;
+        g.fillRect(0, 0, c.width, c.height);
+        g.globalCompositeOperation = 'source-over';
+      }
+    } else libs.paint(g, c.width, c.height, c.box, a, b, t, c.look);
     if (a) root.dataset.shown = 'yes';
     if (Math.abs(angle - told) < 0.05) return;
     told = angle;
@@ -373,6 +542,8 @@ export const spinCss = (s: string): string =>
     `${s} .sv-stage{display:grid;place-items:center;overflow:hidden}`,
     `${s} .sv-view{display:block;max-width:100%;max-height:min(54vh,720px);width:auto;height:auto;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:12px}`,
     `${s} .sv-view:active{cursor:grabbing}`,
+    `${s}:fullscreen{display:flex;flex-direction:column;justify-content:center;max-width:none;padding:12px;overflow:auto;background:inherit}`,
+    `${s}:fullscreen .sv-view{max-height:calc(100vh - 290px)}${s}:fullscreen .sv-panel{width:100%;max-width:760px;margin:10px auto 0}`,
     `${s} .sv-panel{display:flex;flex-direction:column;gap:10px;margin-top:10px;padding:12px;border-radius:12px;background:#1d212b;color:#eef0f5}`,
     `${s} .sv-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}`,
     `${s} .sv-read{display:flex;flex:1 0 120px;align-items:baseline;gap:8px;margin:0}`,

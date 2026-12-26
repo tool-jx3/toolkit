@@ -17,6 +17,12 @@ export interface SpinSpot {
   b: number;
   t: number;
 }
+/** 放大幾倍、左上角在哪裡（畫面的 px） */
+export interface SpinView {
+  z: number;
+  x: number;
+  y: number;
+}
 export function spinRules(o: SpinRange) {
   const span = o.hi - o.lo;
   const steps = o.loop ? o.count : Math.max(1, o.count - 1);
@@ -69,7 +75,24 @@ export function spinRules(o: SpinRange) {
     .map(([a, label]) => ({ angle: o.loop || a <= 180 ? a : a - 360, label }))
     .filter((j) => o.loop || (j.angle >= o.lo - 0.5 && j.angle <= o.hi + 0.5))
     .sort((a, b) => (o.loop ? 0 : a.angle - b.angle));
-  return { at, auto, phaseOf, name, toward, keep, jumps, round };
+  /** 取景：畫面放大幾倍、往哪裡移（px）。角色的半身、臉在它自己的框的上面那一截 */
+  const view = (shot: string, w: number, h: number, box: SpinBox): SpinView => {
+    const k = shot === 'face' ? 0.23 : shot === 'half' ? 0.52 : 0;
+    if (!k) return { z: 1, x: 0, y: 0 };
+    const z = Math.min(4, Math.max(1, (h * 0.86) / (box.h * k)));
+    const mid = box.y + (box.h * k) / 2;
+    return hold({ z, x: w / 2 - (box.x + box.w / 2) * z, y: h / 2 - mid * z }, w, h);
+  };
+  /** 放大之後畫面不可以露出外面 */
+  const hold = (v: SpinView, w: number, h: number): SpinView => {
+    const z = Math.min(5, Math.max(1, v.z));
+    return {
+      z,
+      x: Math.min(0, Math.max(w - w * z, v.x)),
+      y: Math.min(0, Math.max(h - h * z, v.y)),
+    };
+  };
+  return { at, auto, phaseOf, name, toward, keep, jumps, round, view, hold };
 }
 
 /** 角色在畫面裡的位置（px） */

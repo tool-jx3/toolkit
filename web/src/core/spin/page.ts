@@ -6,6 +6,7 @@ import { canvasToBlob, makeCanvas, type Size } from '@/core/image';
 import { type InteractiveHtml, mountedHtml } from '@/core/interactive';
 import { mountSpin, type SpinConfig, spinCss } from './player';
 import { paintSpin, spinRules } from './rules';
+import { paintShown, paintStage } from './stage';
 
 type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Canvas = HTMLCanvasElement | OffscreenCanvas;
@@ -32,7 +33,11 @@ export const spinHtml = (name: string, config: SpinConfig): InteractiveHtml =>
     css: spinCss,
     mount: mountSpin,
     config,
-    libs: { rules: spinRules, paint: paintSpin },
+    libs: {
+      rules: spinRules,
+      paint: paintSpin,
+      ...(config.stage ? { stage: paintStage, shown: paintShown } : {}),
+    },
   });
 
 /** 一圈拍幾張、長邊多大：檔案大約 1～3 MB */
