@@ -480,7 +480,7 @@
 | [走馬燈影片](https://tool-jx3.github.io/toolkit/tools/memory-reel/) | 把照片與幾句話做成瀕死前跑過眼前的走馬燈：每一張慢慢推近、淡入淡出，配上字幕、開頭與結尾的字、飄過去的彈幕、舊底片的顆粒與漏光；配樂用內建的或自己的音檔，存成有聲音的 MP4 或沒有聲音的動圖 |
 | [角色一問一答](https://tool-jx3.github.io/toolkit/tools/chara-qa/) | 讓角色回答問題，排成一張圖：內建 12 套各 10 題（深掘、調查員、兩人的關係、反派、日常…），可以隨機抽、改題目、兩個角色一起答，放立繪，10 種樣子；題目多的時候自動分頁，空白的題組可以用連結或文字傳給別人回答 |
 | [模擬畫像](https://tool-jx3.github.io/toolkit/tools/photofit/) | 照目擊者的說法拼出一張警方畫像：臉型、頭髮、眼睛、眉毛、鼻子、嘴、耳朵、鬍子、皺紋、疤、眼鏡、帽子一項一項選與調，鉛筆、炭筆、鋼筆、電腦合成、條狀拼臉五種畫法；設定每個目擊者記得多準，自動畫出不一樣的版本，附案件資料的畫像單 |
-| [旋轉立繪](https://tool-jx3.github.io/toolkit/tools/spin-viewer/) | 把立繪做成可以用手指轉一圈的角色，不用 AI、也不用 3D 模型：放一張去背的全身圖就會鼓成立體，再放側面、背面，那幾個角度就和原圖一樣；三視圖放進來會自動切開。有原地轉一圈的影片（MP4、WebM、GIF）或每個角度各一張圖時直接用它們，會自動找出轉完一圈的地方。檢視器可以拖、甩、照八個方向跳，四種速度，相鄰兩張淡入淡出，點一下換表情差分，也可以只在正面左右擺。存成一個不用連網的 HTML（放進 OBS 只有角色）、GIF／WebP／APNG、MP4、透明 WebM、八個方向的圖或每一張 PNG。沒有圖時有 24 個內建人物可以先玩；附兩段給外部 AI 畫三視圖、做轉圈影片的提示詞 |
+| [旋轉立繪](https://tool-jx3.github.io/toolkit/tools/spin-viewer/) | 把立繪做成可以用手指轉一圈的角色，不用 AI、也不用 3D 模型：放一張去背的全身圖就會鼓成立體，再放側面、背面，那幾個角度就和原圖一樣；三視圖放進來會自動切開。有原地轉一圈的影片（MP4、WebM、GIF）或每個角度各一張圖時直接用它們，會自動找出轉完一圈的地方。檢視器可以拖、甩、照八個方向跳，四種速度，相鄰兩張淡入淡出，點一下換表情差分，也可以只在正面左右擺。存成一個不用連網的 HTML（放進 OBS 只有角色）、GIF／WebP／APNG、MP4、透明 WebM、八個方向的圖或每一張 PNG。沒有圖時有 24 個內建人物可以先玩；附兩段給外部 AI 畫三視圖、做轉圈影片的提示詞。可以裝進壓克力方盒、圓筒、玻璃鐘罩或放上轉台，14 種現成搭配，底座的材質、圖案、名牌、發光，盒子裡的背板與後面的佈景都能換；看的時候可以切全身、半身、臉部，放大與全螢幕。最多 10 個角色排上展示架一起轉，整個架子存成一個網頁、動圖或影片 |
 | [範例長地圖](https://tool-jx3.github.io/toolkit/tools/map-grow/) | 畫一小塊範例（或用一張小圖、16 種內建的），就長出一大張處處像它的新地圖：同一個編號長出來的一樣，想要的地方直接畫上去固定住、其他的配合它，走不到的地方自動挖路接起來；彩色地圖、墨線、藍圖、一格一色四種畫法，22 種地形，存成 PNG 或一格一格長出來的動圖 |
 | [材質底紋](https://tool-jx3.github.io/toolkit/tools/texture-maker/) | 四邊接得起來的底紋：石板、磚牆、木地板、鐵板、皮革、熔岩等 38 種材質、20 種現成的，調顏色、起伏，再疊上磨損、裂縫、髒污、青苔、積水；自己的照片也能把四邊接起來。鋪開看有沒有接縫，貼在球、方塊上或走在地上看，一次打包 3D 軟體與遊戲引擎要的八張貼圖（法線、粗糙度、環境遮蔽…） |
 | [ink 分支劇情](https://tool-jx3.github.io/toolkit/tools/ink-story/) | 用 ink（inkle 做《80 Days》的劇情語言）寫有分支的劇情：左邊寫、右邊馬上玩，寫錯的地方用中文說是哪一行；自動試玩幾百次，列出到得了的結局、斷掉的地方與從來沒走到的節。附五篇範例與點一下就插進去的小抄，三種排法（往下接、一次一頁、聊天）、頭像與插圖；存成傳給別人就能玩的網頁，或給 Unity、Godot 用的 .ink、.json |
@@ -828,7 +828,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `memory-reel` | [走馬燈影片](https://tool-jx3.github.io/toolkit/tools/memory-reel/) | [走馬灯メーカー](https://somato.hitorikoubou.com/) |
 | `chara-qa` | [角色一問一答](https://tool-jx3.github.io/toolkit/tools/chara-qa/) | [創作一問一答メーカー](https://o-ta.work/creative-qa/) |
 | `photofit` | [模擬畫像](https://tool-jx3.github.io/toolkit/tools/photofit/) | （本站原創） |
-| `spin-viewer` | [旋轉立繪](https://tool-jx3.github.io/toolkit/tools/spin-viewer/) | [ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（只參考做法） |
+| `spin-viewer` | [旋轉立繪](https://tool-jx3.github.io/toolkit/tools/spin-viewer/) | [ojigineko_tips／立繪轉一圈的文章](https://x.com/ojigineko_tips/status/2135696937953468557)（只參考做法）、[haskaomni/mawari](https://github.com/haskaomni/mawari)（MIT；展示盒與展示架的功能） |
 | `map-grow` | [範例長地圖](https://tool-jx3.github.io/toolkit/tools/map-grow/) | [mxgmn/WaveFunctionCollapse](https://github.com/mxgmn/WaveFunctionCollapse) |
 | `texture-maker` | [材質底紋](https://tool-jx3.github.io/toolkit/tools/texture-maker/) | [RodZill4/material-maker](https://github.com/RodZill4/material-maker) |
 | `ink-story` | [ink 分支劇情](https://tool-jx3.github.io/toolkit/tools/ink-story/) | [inkle/ink](https://github.com/inkle/ink) |
