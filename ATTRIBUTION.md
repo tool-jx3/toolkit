@@ -397,6 +397,7 @@
 | `divination` | 卜卦與擲筊 | （本站原創） | —（新收錄，沒有舊版） |
 | `time-poll` | 約團時段 | （本站原創） | —（新收錄，沒有舊版） |
 | `flat-avatar` | 扁平風頭像 | [구르미／아스트랄 파티풍 스타트 포인트](https://x.com/cloudy_1126/status/2135300561276727649)（可自由使用、不可重新散布；只參考畫風，圖都是本站自己畫的） | —（新收錄，沒有舊版） |
+| `chara-totem` | 角色圖騰徽記 | [VoxCat／符号化角色几何主义](https://x.com/VoxcatAI/status/2136474689996472378)（貼文沒有寫授權；只參考「同樣粗的線加平塗色塊、少數幾種顏色」的畫風，零件、範例角色、配色與提示詞都是本站自己做的） | —（新收錄，沒有舊版） |
 | `scenario-desk` | 劇本主持台 | 主持台：[CuEdit](https://usuitouge.booth.pm/items/9269233)（うすい；不可重新散布，只參考功能）；資訊卡片：[くま。／TRPG WEBツール観測所](https://kumachansteps.github.io/trpg-web-tools/)（`scenario-snippet-builder`） | 主持台：—（新收錄，沒有舊版）；資訊卡片：`83fd605` |
 | `book-shelf` | 跑團藏書 | [書島 BookIsle](https://book-isle.com/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `henshin` | 變身與必殺技演出 | （本站原創） | —（新收錄，沒有舊版） |
@@ -719,6 +720,8 @@
 
 `pixel-walk`（像素角色動畫，2026-12-24，使用者貼了一則介紹的貼文）：參考 [yiqiangchen2026/pixel-ai-chan](https://github.com/yiqiangchen2026/pixel-ai-chan) 與它的來源 [cayden970207/nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft) 的規格（一格 64 × 64、腳踩在同一條線、走路與站著各一排、可以放進遊戲引擎）。兩者的工具與說明是 MIT，姿勢參考圖是 CC0；pixel-ai-chan 的角色圖是 CC BY-NC-SA 4.0，原角色的設計屬於各自的作者，**沒有收錄，也沒有做成像它們的現成角色**。原作用畫圖 AI 產生角色，這裡改成用程式畫的零件來配，零件、動作、30 個現成角色都是本站自己做的。使用者自己放進來的連續圖只留在他的瀏覽器裡，能不能用照那張圖的授權。
 `y2k-kit`（Y2K 裝飾素材，2026-12-25，使用者貼了一則介紹的貼文）：題材與種類參考 [4EYEKIDZ 的 FREE Y2K ASSET PACK](https://4eyekidz.gumroad.com/l/erzoz)（50 個千禧年風格的向量圖案）。素材頁寫明可以免費商用，但未經同意不可以重新散布，所以原作的圖沒有收進本站，也沒有照著描，看起來有辨識度的組合也避開不畫。208 個圖案是本站用算式與座標一個一個畫的，質感（金屬、果凍、網點…）是程式算出來的，版面、配色、範例的字都是本站自己排的。形狀的合併、扣掉與推移用 [clipper2-ts](https://github.com/countertype/clipper2-ts)（BSL-1.0）。
+
+`chara-totem`（角色圖騰徽記，2026-12-26，使用者貼了一則貼文）：畫風參考 [VoxCat 的「符号化角色几何主义」](https://x.com/VoxcatAI/status/2136474689996472378)（一段畫圖 AI 的提示詞與三張範例圖）。貼文沒有寫授權，所以提示詞的文字與範例圖都沒有收進本站，也沒有照著描；貼文裡屬於作者的貓耳記號與簽名沒有放。臉、髮型、衣服、武器、能力、背景與底部的零件是本站用座標與算式一個一個畫的，20 個範例角色、配色與工具產生的提示詞也是本站自己寫的。底部的圖案用本站共用的紋樣，形狀的合併、扣掉與推移用 [clipper2-ts](https://github.com/countertype/clipper2-ts)（BSL-1.0）。
 
 `pixel-icon`（像素圖示，2026-12-24，使用者貼了一則介紹的貼文）：畫風參考 [intobrand 的 Sugar Pixel](https://intobrand.design/icons/sugar-pixel)（100 個 28 × 28 的像素圖示，加上教 AI 畫同一種風格的說明檔）。它的[授權](https://intobrand.design/license)可以免費商用、不用標註，但不可以把圖示組或其中一大部分放進別的素材包、圖庫再散布，所以原作的圖示、說明檔都沒有收進本站，也沒有照著描。390 個圖示是本站用程式一個一個畫的，參考的只有「28 格、一格寬的深色外框、每種顏色三階明暗加一點高光」這個一般的畫法；配色、給 AI 的提示詞也是本站自己寫的。
 

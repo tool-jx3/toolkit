@@ -243,6 +243,11 @@ export const STYLE = {
   flat: T('扁平插畫', 'minimal flat vector illustration', '扁平向量插畫'),
   pixel: T('像素畫', '16-bit pixel art', '16 位元像素畫'),
   render: T('3D 遊戲角色', 'high quality stylized 3D game character render', '3D 遊戲角色算圖'),
+  totem: T(
+    '幾何圖騰',
+    'geometric totem emblem, uniform thick line weight, flat color blocks, thin gaps between shapes, limited three-color palette, modern logo design',
+    '幾何圖騰風，線條一樣粗，平塗的色塊之間留細縫，只用三種顏色，像現代的標誌',
+  ),
   photo: T(
     '寫實照片',
     'realistic photograph, natural skin texture, 85mm lens',

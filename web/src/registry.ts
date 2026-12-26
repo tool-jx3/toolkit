@@ -1598,6 +1598,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'chara-totem',
+    name: '角色圖騰徽記',
+    group: 'G3',
+    status: 'live',
+    inspiration: {
+      name: '符号化角色几何主义（VoxCat）',
+      url: 'https://x.com/VoxcatAI/status/2136474689996472378',
+    },
+  },
+  {
     id: 'scenario-desk',
     name: '劇本主持台',
     group: 'G6',
