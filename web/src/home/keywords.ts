@@ -385,6 +385,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '角色圖鑑 角色介紹 手遊 角色卡 立繪 語音 好感度 換裝 造型 差分 檔案 character profile キャラ紹介 立ち絵 ボイス 陣營 名冊 自創角色 OC',
   'hand-prop':
     '手 手勢 道具 小物 立繪 差分 拿東西 杯子 珍珠奶茶 雨傘 花束 貓耳 眼鏡 帽子 頭飾 武器 立ち絵 小物 手 差分 持ち物 prop hand',
+  'holo-popup':
+    '科幻 彈出 視窗 面板 投影 全像 全息 hud ui 介面 賽博龐克 駭客 終端機 系統 警報 警告 通報 任務 簡報 秘密 handout ho 身分 檔案 掃描 雷達 故障 雜訊 掃描線 光線 展開 切入 cut-in ccfolia 螢幕面板 動圖 webp apng 無聲 mp3 ポップアップ ホログラム サイバー sf ハンドアウト カットイン 팝업 핸드아웃 홀로그램 hologram popup sci-fi cyberpunk glitch overlay',
   'focus-zoom':
     '集中線 放大 拉近 特寫 鏡頭 推近 臉 眼睛 震驚 衝擊 咚 迷因 梗圖 吐槽 反應圖 效果線 速度線 漫畫 漫畫線 閃光 大失敗 大成功 兇手 動圖 gif 影片 音效 立繪 角色 cut-in 切入 ズーム ドン 集中線ズーム 効果線 ドアップ zoom punch in focus lines speed lines meme reaction 집중선 줌',
   cinemagraph:

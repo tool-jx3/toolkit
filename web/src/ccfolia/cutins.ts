@@ -44,33 +44,39 @@ export interface CutinFile {
   ext: string;
   width: number;
   height: number;
-  /** 在 CCFOLIA 的上限以內 */
+  /** 在上限以內 */
   fits: boolean;
 }
-/** 照順序試到放得進 CCFOLIA 為止；都放不進去就給最小的那一個（`fits: false`） */
+/**
+ * 照順序試到放得進 CCFOLIA 為止；都放不進去就給最小的那一個（`fits: false`）。
+ * 上限預設是切入的 1 MB，當螢幕面板用時給 `CCFOLIA_IMAGE_MAX_BYTES`；plays 預設播一次，0 是一直重播。
+ */
 export async function fitCutin(
   source: AnimationSource,
   o: {
     title: string;
     format: CutinFormat;
     tries: readonly CutinTry[];
+    maxBytes?: number;
+    plays?: number;
     signal?: AbortSignal;
     onProgress?: (ratio: number, label: string) => void;
   },
 ): Promise<CutinFile> {
+  const { maxBytes = CUTIN_MAX_BYTES, plays = 1 } = o;
   let best: CutinFile | null = null;
   let before: { work: number; bytes: number } | null = null;
   for (const [i, t] of o.tries.entries()) {
     /* 差太多的試法不必真的做：照像素與格數算，就算再打六折也還是太大 */
     const work = t.scale ** 2 * t.fps;
     const guess = before ? (before.bytes * work * 0.6) / before.work : 0;
-    if (guess > CUTIN_MAX_BYTES && i < o.tries.length - 1) continue;
+    if (guess > maxBytes && i < o.tries.length - 1) continue;
     const thin = o.format === 'webp' && t.alpha ? thinAlpha(source, t.alpha) : source;
     const r = await exportAnimation(thin, {
       format: o.format,
       fps: t.fps,
       scale: t.scale,
-      plays: 1,
+      plays,
       ...(o.format === 'apng' ? { colors: t.colors ?? 256 } : {}),
       webpQuality: t.quality ?? 0.82,
       fileName: safeFileName(o.title),
@@ -83,7 +89,7 @@ export async function fitCutin(
       ext: o.format === 'apng' ? 'png' : o.format,
       width: r.width,
       height: r.height,
-      fits: r.blob.size <= CUTIN_MAX_BYTES,
+      fits: r.blob.size <= maxBytes,
     };
     before = { work, bytes: r.blob.size };
     if (!best || file.blob.size < best.blob.size) best = file;
