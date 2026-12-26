@@ -118,6 +118,7 @@
 [RoRoCrate](https://github.com/RoRoCrate) 與
 [Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 與
 [ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
+[SF 팝업 핸드아웃 생성기（쏘랑](https://github.com/nyacha75) 與
 [集中線ズームメーカー](https://asonde.me/zoom/) 與
 [legions-developer](https://github.com/legions-developer) 與
 [finktheartist](https://github.com/finktheartist) 與
@@ -435,6 +436,7 @@
 | `typing-pet` | 打字桌寵 | [Typing Pet](https://github.com/swoonqx/TypingPet)（swoonqx；沒有標示授權，只照公開的說明做它能用的圖，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
 | `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
+| `holo-popup` | 科幻彈出視窗 | [쏘랑（nyacha75）／SF 팝업 핸드아웃 생성기](https://nyacha75.github.io/SF_popup/)（未標示授權；只參考功能，程式、外框、儀表圖、特效與範例文字都是本站自己做的） | —（新收錄，沒有舊版） |
 | `focus-zoom` | 集中線放大動畫 | [れとるときゃりー／集中線ズームメーカー](https://asonde.me/zoom/)（未標示授權；只參考功能，程式、集中線的畫法、聲音、示範的圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `cinemagraph` | 局部動態圖 | [shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（未標示授權；只參考「用遮罩決定哪裡會動、其他地方留原圖、每一種動作都是整數圈」的做法，沒有使用文章的圖、影片與文字，程式與四張範例圖都是自己做的） | —（新收錄，沒有舊版） |
 | `video-check` | 影片交件檢查 | [rillvela／AI 漫畫動畫交件前檢查表的貼文](https://x.com/rillvela/status/2135729728019460104)（檢查表禁止再散布；只參考「影片交件前照表檢查」這個題目，沒有下載、沒有使用檢查表的檔案與文字，檢查項目、分類與程式都是本站自己寫的） | —（新收錄，沒有舊版） |
@@ -745,6 +747,8 @@
 `toile-maker`（復古花紋桌布，2026-12-23，使用者貼了 [Nythis 的「Vintage Folklore」](https://x.com/Nythis110929/status/2135714542521090134)）：只參考「單色的古典印花布上放一隻有顏色的龍和金色的星星」這個樣子。貼文沒有標示授權，圖沒有收進本站，也沒有照著描。花紋裡的 193 張版畫是另外從公有領域的收藏找的：克里夫蘭美術館、大都會藝術博物館、芝加哥藝術博物館的 Open Access（CC0 1.0）與 Project Gutenberg、Internet Archive 上著作權已經到期的書（Thomas Bewick《A History of British Birds》、John Ashton《Curious Creatures in Zoology》等），剪下來、去掉底、改成四階的灰；逐張的名稱與來源在 [`web/src/core/artlib/print/SOURCES.md`](web/src/core/artlib/print/SOURCES.md)。這些圖也放在全站共用的素材庫。藤蔓、布料的質感、星星、上色、排法都是本站自己寫的。
 
 `music-box`（音樂盒，2026-12-25，使用者貼了一則介紹 [Speldosa](https://klevgrand.com/products/speldosa) 的[貼文](https://x.com/kontaktina/status/2135738919220379858)）：Speldosa 是 Klevgrand 與 Wintergatan 做的音樂盒音源，給編曲軟體用，是販售的商品。只照公開的說明參考有哪些功能：四種音樂盒（其中一種是倒著的聲音）、兩種房間、殘響、顫音，和每個音像流星一樣飛過去的畫面。沒有安裝、沒有使用它的取樣（錄音）、圖與程式；聲音全部由本站的程式合成，打洞紙帶、立體的盒子、小人偶、背景、隨機作曲與玩家的網頁都是本站自己做的。15 首現成的曲子都是著作權已經過期的老曲子，旋律照記得的譜寫，伴奏是本站配的。
+
+`holo-popup`（科幻彈出視窗，2026-12-26，使用者貼了一則[貼文](https://x.com/i/status/2136129599293767847)）：功能參考 쏘랑（nyacha75）的「[SF 팝업 핸드아웃 생성기](https://nyacha75.github.io/SF_popup/)」。原作沒有標示授權，所以只參考有哪些功能與每一段多久；光線、展開、錯位、掃描線的畫法，12 種外框、7 種花紋、12 種儀表圖、範本與範例文字都是本站自己做的，沒有收進原作的程式、圖片與文字。
 
 `focus-zoom`（集中線放大動畫，2026-12-25，使用者貼了一則貼文說「加入這個」）：功能參考 [れとるときゃりー 的「集中線ズームメーカー」](https://asonde.me/zoom/)（[貼文](https://x.com/retoruto_carry/status/2136050489544614324)）。原作沒有標示授權，所以只參考有哪些功能；拉近的時間與鏡頭、七種集中線、字的排法、每一下的聲音、12 個現成的效果都是本站自己寫的，示範的人是本站內建的人物，沒有收進原作的程式、圖片與文字。
 
