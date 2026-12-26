@@ -462,6 +462,8 @@ export const SUMMARIES: Readonly<Record<string, string>> = {
     '貼上小說或跑團紀錄就排成一本書：直書、橫書、上下兩欄，有注音、目錄、書名頁和版權頁，存成 PDF 送印或用手機看。',
   'image-motion':
     '一張去背的圖就能動起來：漂浮、鐘擺、翻硬幣、發光、全像投影、燒掉、化成沙，動作和效果可以疊好幾種，匯出透明的 APNG、WebP。',
+  'holo-popup':
+    '打字做一張科幻面板，或放自己的圖，像全像投影一樣一條光展開彈出來：秘密 HO、警報、身分檔案，存成 CCFOLIA 面板、切入用的 WebP、APNG。',
   'focus-zoom':
     '選一個地方，圖就咚、咚、咚地拉近，加上漫畫的集中線和大字：大失敗、兇手就是你、太可愛了。存成 GIF、WebP、APNG，或帶著音效的 MP4。',
   cinemagraph:
