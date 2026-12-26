@@ -203,6 +203,7 @@ const CASES: Case[] = [
   { id: 'letter-desk', tab: '信封', label: '收信人', canvas: 'letter-canvas', view: '信封' },
   { id: 'hand-drawn', tab: '筆觸與顏色', label: '檔名', canvas: 'drawn-canvas', noSvg: true },
   { id: 'y2k-kit', tab: '質感與顏色', label: '檔名', canvas: 'y2k-canvas', noSvg: true },
+  { id: 'chara-totem', tab: '開始', label: '名字', canvas: 'totem-canvas' },
   { id: 'crayon-art', tab: '背景', label: '檔名', canvas: 'crayon-canvas', noSvg: true },
   { id: 'mineral-garden', tab: '說明', label: '名字' },
   { id: 'parfait-maker', tab: '圖卡', label: '名字' },
@@ -511,6 +512,15 @@ const BUNDLES: [string, number, ((page: Page) => Promise<unknown>)?][] = [
   ['letter-desk', 2, (page) => page.getByRole('radio', { name: '信封', exact: true }).click()],
   ['hand-drawn', 20],
   ['y2k-kit', 18],
+  [
+    'chara-totem',
+    2,
+    async (page) => {
+      await page.getByTestId('totem-keep').click();
+      await page.getByTestId('totem-roll').click();
+      await page.getByTestId('totem-keep').click();
+    },
+  ],
   ['crayon-art', 1],
   ['rulebook-page', 4],
   ['toile-maker', 5],

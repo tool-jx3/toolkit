@@ -343,6 +343,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '蠟筆 色鉛筆 粉彩 水彩 手繪 手帳 貼紙 插畫 插圖 繪本 可愛 小動物 熊 貓 兔 企鵝 角色 吉祥物 塗鴉 畫圖 繪圖 筆刷 聖誕 倒數 生日 卡片 透明 クレヨン 水彩 ゆるい イラスト ブラシ crayon watercolor doodle drawing sticker',
   'hand-drawn':
     '手繪 水彩 色鉛筆 炭筆 墨線 插圖 花 花束 花圈 花圈框 樂器 音樂 唱片 票券 入場券 郵票 數字棋 駒 立繪框 房間 素材 透明 png 霓虹 剪影 筆刷 手描き 水彩 花 素材 ルーム watercolor sketch flower bouquet doodle',
+  'chara-totem':
+    '圖騰 徽記 徽章 紋章 標誌 角色 幾何 幾何主義 符號化 平塗 剪影 線條 立繪 頭像 半身像 海報 貼紙 圓徽 胸章 刺青 圖章 棋子 代幣 token 向量 svg 透明 女巫 騎士 偵探 惡魔 海盜 oc pc npc kp logo mark emblem badge totem sigil geometric character symbolic flat minimal poster 提示詞 prompt シンボル エンブレム 紋章 キャラ 幾何学 캐릭터 엠블럼',
   'y2k-kit':
     'y2k 千禧 千禧年 2000 復古未來 酸性 酸性設計 金屬 鉻 液態金屬 銀色 鍍鉻 閃光 星星 星芒 十字星 軌道 地球 網格 刺青 尖刺 箭頭 分隔線 裝飾 素材 圖形 向量 svg png 透明 標題 海報 立繪框 棋子框 光碟 霓虹 果凍 貼紙 底紋 acid graphics chrome cyber cybercore frutiger aero sparkle shapes assets y2k 素材 キラキラ メタリック クローム 크롬',
   'pixel-icon':
