@@ -21,7 +21,7 @@ import { PictureToolShell } from '@/ui/PictureToolShell';
 import { LoopThumb } from '@/ui/ThumbChoice';
 import { useToast } from '@/ui/Toast';
 import { useOutlines } from '@/ui/useOutlines';
-import { dropped, fitOf, handleSpots } from './compose';
+import { dropped, handleSpots } from './compose';
 import type { Tone } from './ink';
 import {
   LOCKS,
@@ -41,7 +41,7 @@ import {
 } from './model';
 import * as N from './names';
 import { type Colors, PALETTE_IDS, PALETTES, type PaletteId } from './palettes';
-import { type Glyphs, NO_GLYPHS, quickPicture, totemPicture } from './picture';
+import { type Glyphs, NO_GLYPHS, placeOf, quickPicture, totemPicture } from './picture';
 import { promptOf } from './prompt';
 import { LOCK, S } from './strings';
 import { drawPart, drawWhole, type Look, type LookId, TALL, THUMB, thumbKey } from './thumbs';
@@ -658,7 +658,7 @@ export function App() {
           : '';
   const { picture, waiting } = useSettled(d, glyphs);
   const { w, h } = SIZES[live.style.size];
-  const fit = fitOf(live.now, w, h);
+  const fit = placeOf(live.now, live.style);
   const spots = handleSpots(live.now, fit);
   const inside = (s: { x: number; y: number; w: number; h: number }) => ({
     ...s,
@@ -679,9 +679,8 @@ export function App() {
             Object.assign(v.now[id], dropped(v.now, fit, id, x, y));
           else {
             /* 把手在頭的附近：移動多少，整個圖騰就移動多少 */
-            const k = Math.min(w / 900, h / 1600);
-            v.now.frame.x += Math.round((x - spots.person.x) / k);
-            v.now.frame.y += Math.round((y - spots.person.y) / k);
+            v.now.frame.x += Math.round((x - spots.person.x) / fit.step);
+            v.now.frame.y += Math.round((y - spots.person.y) / fit.step);
           }
         })
       }
