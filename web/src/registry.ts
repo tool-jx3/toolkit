@@ -1911,6 +1911,16 @@ export const TOOLS: readonly ToolEntry[] = [
     },
   },
   {
+    id: 'holo-popup',
+    name: '科幻彈出視窗',
+    group: 'G2',
+    status: 'live',
+    inspiration: {
+      name: 'SF 팝업 핸드아웃 생성기（쏘랑／nyacha75）',
+      url: 'https://nyacha75.github.io/SF_popup/',
+    },
+  },
+  {
     id: 'focus-zoom',
     name: '集中線放大動畫',
     group: 'G2',
