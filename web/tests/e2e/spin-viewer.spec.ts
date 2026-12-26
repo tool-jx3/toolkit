@@ -17,6 +17,13 @@ const pause = async (page: Page) => {
 const settled = (page: Page) =>
   expect(page.getByTestId('spin-below')).toContainText('左右拖角色', { timeout: 60_000 });
 
+/** 只有角色、背景透明：比對顏色的時候不要有罩子的反光 */
+const bare = async (page: Page) => {
+  await tab(page, '展示');
+  await pick(page, '只有角色');
+  await tab(page, '素材');
+};
+
 type Color = [number, number, number];
 const RED: Color = [220, 50, 50];
 const GREEN: Color = [50, 170, 80];
@@ -90,6 +97,7 @@ test('檢視器：拖著轉、八個方向、鍵盤、自動轉與速度', async
 
 test('放立繪：正面、側面、背面在自己的角度和原圖一樣', async ({ page }) => {
   const errors = await openTool(page, ID);
+  await bare(page);
   const input = page.locator('input[type=file]');
   /* 從後面放起：放好的欄位會換成縮圖，前面的位置不變 */
   await input.nth(2).setInputFiles(await people('背.png', [BLUE], true));
@@ -114,6 +122,7 @@ test('放立繪：正面、側面、背面在自己的角度和原圖一樣', as
 
 test('一張三視圖切成三個人；順序不對可以換', async ({ page }) => {
   const errors = await openTool(page, ID);
+  await bare(page);
   await btn(page, '一張三視圖').click();
   await pick(page, '正面、背面、側面');
   await page
@@ -176,6 +185,7 @@ const film = (page: Page) =>
 test('轉圈的影片：自動找一圈、抽圖、去背；專案檔存了再開還在', async ({ page }) => {
   test.setTimeout(120_000);
   const errors = await openTool(page, ID);
+  await bare(page);
   const bytes = await film(page);
   await pick(page, '轉圈影片或很多張圖');
   await page
@@ -206,6 +216,7 @@ test('轉圈的影片：自動找一圈、抽圖、去背；專案檔存了再�
 
 test('每個角度各一張圖：照檔名排；不到一圈就停在兩邊', async ({ page }) => {
   const errors = await openTool(page, ID);
+  await bare(page);
   await pick(page, '轉圈影片或很多張圖');
   const colors = [RED, GREEN, BLUE, [230, 200, 40] as Color];
   await page
@@ -231,6 +242,7 @@ test('每個角度各一張圖：照檔名排；不到一圈就停在兩邊', as
 test('表情：點一下換、轉開變回來；匯出的網頁離線也一樣，OBS 裡只有角色', async ({ page }) => {
   test.setTimeout(120_000);
   const errors = await openTool(page, ID);
+  await bare(page);
   await page
     .locator('input[type=file]')
     .first()
@@ -336,6 +348,118 @@ test('匯出：動圖、停住的圖、每個方向的 ZIP', async ({ page }) =>
   const zip = await bytesOf(await download(page, () => btn(page, '每個方向各一張（ZIP）').click()));
   expect(zip.subarray(0, 2).toString()).toBe('PK');
   expect(zip.includes(Buffer.from('朝左前'))).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('展示盒：換搭配、名牌、取景與縮放；匯出的網頁也一樣，OBS 裡後面透明', async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors = await openTool(page, ID);
+  await tab(page, '畫面');
+  await pick(page, '36 張');
+  await pick(page, '480 px');
+  await settled(page);
+  await pause(page);
+  await tab(page, '展示');
+  const looks = page.getByRole('tabpanel').getByRole('list').first().getByRole('button');
+  await expect(looks).toHaveCount(14);
+  const zoom = () => player(page).getAttribute('data-zoom').then(Number);
+  const before = await colorAt(page, 0.03, 0.1);
+  await looks.nth(4).click();
+  await expect.poll(() => colorAt(page, 0.03, 0.1)).not.toEqual(before);
+  await page.getByRole('textbox', { name: '名字' }).fill('月影');
+  await pick(page, '臉部');
+  await expect.poll(zoom).toBeGreaterThan(2);
+  const use = async (root: ReturnType<Page['locator']>) => {
+    const near = () => root.getAttribute('data-zoom').then(Number);
+    await root.getByRole('button', { name: '全身', exact: true }).click();
+    await expect.poll(near).toBe(1);
+    await root.getByRole('button', { name: '放大' }).click();
+    await expect.poll(near).toBeGreaterThan(1);
+    await root.getByRole('button', { name: '縮小' }).click();
+    await expect.poll(near).toBe(1);
+    await root.getByRole('button', { name: '半身', exact: true }).click();
+    await expect.poll(near).toBeGreaterThan(1);
+  };
+  await use(player(page));
+  const html = await openPlayerHtml(page, 'spin-html');
+  expect(html).not.toMatch(/(src|href)="https?:/);
+  const root = page.locator('.sv');
+  await expect(root).toHaveAttribute('data-shown', 'yes');
+  await expect.poll(async () => (await colorAt(page, 0.03, 0.1))[3]).toBe(255);
+  await use(root);
+  await page.route('**/player.html?clean', (r) =>
+    r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }),
+  );
+  await page.goto('/player.html?clean');
+  await expect(root).toHaveAttribute('data-shown', 'yes');
+  expect((await colorAt(page, 0.03, 0.1))[3]).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test('展示架：放兩個角色，各轉各的；重新整理還在，匯出網頁與動圖', async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors = await openTool(page, ID);
+  const put = btn(page, '把現在的角色放上去');
+  const list = page.getByRole('tabpanel').getByRole('list', { name: '架子上的角色' });
+  for (const [i, name] of ['月影', '阿爾瓦'].entries()) {
+    await tab(page, '素材');
+    await page
+      .getByRole('tabpanel')
+      .getByRole('listitem')
+      .nth(i * 4)
+      .getByRole('button')
+      .click();
+    await settled(page);
+    await tab(page, '展示架');
+    await put.click({ timeout: 60_000 });
+    await expect(list.getByRole('listitem')).toHaveCount(i + 1, { timeout: 30_000 });
+    await page.getByRole('textbox', { name: '名字' }).fill(name);
+  }
+  const angles = async (root: ReturnType<Page['locator']>) =>
+    (await root.getAttribute('data-angles'))!.split(',').map(Number);
+  const use = async (root: ReturnType<Page['locator']>) => {
+    await expect(root).toHaveAttribute('data-shown', 'yes', { timeout: 30_000 });
+    await root.getByRole('button', { name: '都轉回正面' }).click();
+    await expect(root).toHaveAttribute('data-angles', '0,0');
+    /* 拖右邊那一個，左邊的不動 */
+    const b = (await root.locator('.sv-view').boundingBox())!;
+    await page.mouse.move(b.x + b.width * 0.7, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width * 0.7 + 40, b.y + b.height / 2, { steps: 5 });
+    await page.waitForTimeout(150);
+    await page.mouse.up();
+    const [left, right] = await angles(root);
+    expect(left).toBe(0);
+    expect(right).toBeGreaterThan(10);
+    await root.getByRole('button', { name: '月影' }).click();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(async () => (await angles(root))[0]).toBe(5);
+    await root.getByRole('button', { name: '一起轉' }).click();
+    await expect.poll(async () => (await angles(root))[0]).toBeGreaterThan(15);
+    const [a, c] = await angles(root);
+    expect(a).toBe(c);
+  };
+  await use(player(page));
+  await page.reload();
+  await tab(page, '展示架');
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  await expect(player(page)).toHaveAttribute('data-shown', 'yes', { timeout: 30_000 });
+  /* 動圖 */
+  await tab(page, '匯出');
+  await expect(page.getByRole('radio', { name: '整個展示架' })).toBeChecked();
+  await pick(page, '動圖');
+  const seconds = page.getByRole('spinbutton', { name: '動圖一圈幾秒' });
+  await seconds.fill('1');
+  await seconds.blur();
+  await pick(page, 'GIF');
+  await btn(page, '匯出 GIF').click();
+  await expect(page.getByTestId('export-result').first()).toContainText('20 格', {
+    timeout: 90_000,
+  });
+  await page.getByRole('radio', { name: '檢視器' }).click();
+  const html = await openPlayerHtml(page, 'spin-html');
+  expect(html).not.toMatch(/(src|href)="https?:/);
+  await use(page.locator('.sv'));
   expect(errors).toEqual([]);
 });
 

@@ -1,11 +1,12 @@
 /** 旋轉立繪：放立繪、三視圖或轉圈的影片，做成可以用手指轉一圈的角色。規格：docs/refactor/specs/spin-viewer.md */
 import { Copy } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type AssetImageRef, addImageFile } from '@/core/assets';
 import { copyText } from '@/core/files';
 import { canvasToBlob, loadImage } from '@/core/image';
 import { mountSpin, type SpinConfig, type SpinLive, spinCss } from '@/core/spin/player';
 import { paintSpin, spinRules } from '@/core/spin/rules';
+import { paintShown, paintStage } from '@/core/spin/stage';
 import type { Picture } from '@/core/vector';
 import { PRESET_BY_ID } from '@/tools/chara-prompt/presets';
 import { drawChara, THUMB_W, thumbHeight } from '@/tools/chara-prompt/thumbs';
@@ -16,17 +17,19 @@ import { DocImage, docAssets, useAssetCleanup } from '@/ui/DocImage';
 import { createDocFields } from '@/ui/docFields';
 import { ImageDrop } from '@/ui/ImageDrop';
 import { PickList, pickedIndex } from '@/ui/PickList';
-import { PictureToolShell } from '@/ui/PictureToolShell';
+import { PictureToolShell, type PlayView } from '@/ui/PictureToolShell';
 import { Segmented } from '@/ui/Segmented';
 import {
   type ArtState,
-  lookOf,
+  type Shown,
   type SpinArt,
+  shownOf,
   spinClip,
   stillAt,
   useSpinArt,
   usesFrames,
 } from './art';
+import { DisplayTab } from './DisplayPanel';
 import { buildHtml, htmlFileName, spinConfig } from './exporting';
 import { FilmPanel } from './FilmPanel';
 import {
@@ -43,7 +46,9 @@ import {
   uid,
 } from './model';
 import { cut, prepared, splitSheet } from './pictures';
+import { ShelfTab, useShelfViews } from './ShelfPanel';
 import { PROMPTS, S, SIDE_LABEL } from './strings';
+import { useSkin } from './useSkin';
 
 const F = createDocFields(tool);
 const files = docAssets(tool, assets, imageIds);
@@ -57,7 +62,7 @@ const live: SpinLive = {
   fade: null,
   face: -1,
 };
-const libs = { rules: spinRules, paint: paintSpin, live };
+const libs = { rules: spinRules, paint: paintSpin, stage: paintStage, shown: paintShown, live };
 const mount = (root: HTMLElement, c: SpinConfig) => mountSpin(root, c, libs);
 
 const onSolid = <K extends keyof SpinDoc['solid']>(k: K) => ({
@@ -400,6 +405,7 @@ function FaceTab() {
 function LookTab() {
   const range = tool.use((d) => d.range);
   const backOn = tool.use((d) => d.backOn);
+  const bare = tool.use((d) => d.display.cover === 'off');
   const frames = tool.use(usesFrames);
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -434,13 +440,13 @@ function LookTab() {
       <Section title="畫面" persistKey="spin-viewer:look">
         <F.Text
           label="角色的名字"
-          hint="檔名和網頁標題用，不會出現在畫面上。"
+          hint="檔名、網頁標題和底座的名牌用。"
           maxLength={40}
           {...F.on('title')}
         />
         <F.Switch label="腳下的影子" {...F.on('shadow')} />
-        <F.Switch label="角色後面加底色" {...F.on('backOn')} />
-        {backOn && <F.Color label="底色" {...F.on('back')} />}
+        {bare && <F.Switch label="角色後面加底色" {...F.on('backOn')} />}
+        {bare && backOn && <F.Color label="底色" {...F.on('back')} />}
         <F.Color label="網頁的底色" hint="匯出的 HTML 用。" {...F.on('page')} />
       </Section>
       <Section title="清晰度" persistKey="spin-viewer:size">
@@ -526,30 +532,21 @@ const pictureOf = (c: HTMLCanvasElement): Picture => ({
   items: [{ type: 'image', source: c, x: 0, y: 0, w: c.width, h: c.height }],
 });
 /** 八個方向排成一張 */
-function wheelPicture(art: SpinArt, d: SpinDoc): Picture {
-  const list = spinRules(art).jumps;
+function wheelPicture(v: Shown): Picture {
+  const list = spinRules(v).jumps;
   const cols = Math.min(4, list.length);
   const rows = Math.ceil(list.length / cols);
-  const k = 480 / art.height;
-  const [w, h] = [Math.round(art.width * k), 480];
-  const look = lookOf(d, art);
-  const dark = d.backOn;
+  const k = 480 / v.height;
+  const [w, h] = [Math.round(v.width * k), 480];
   return {
     width: w * cols,
     height: (h + 34) * rows,
-    background: dark ? d.back : undefined,
+    background: v.look.back || undefined,
     items: list.flatMap((j, i) => {
       const x = (i % cols) * w;
       const y = Math.floor(i / cols) * (h + 34);
       return [
-        {
-          type: 'image' as const,
-          source: stillAt(art, { ...look, back: '' }, j.angle),
-          x,
-          y,
-          w,
-          h,
-        },
+        { type: 'image' as const, source: stillAt(v, j.angle, ''), x, y, w, h },
         {
           type: 'text' as const,
           x: x + w / 2,
@@ -596,30 +593,59 @@ function Below({ state, d, play }: { state: ArtState; d: SpinDoc; play: boolean 
   return play ? '左右拖角色就會轉。點一下角色後可以用左右鍵轉、空白鍵播放。' : null;
 }
 
+/** 角色和展示架的檢視器設定不一樣，外框不用知道是哪一種 */
+const asPlay = (p: PlayView<SpinConfig>) => p as unknown as PlayView<never>;
+
 export function App() {
   const d = tool.use((x) => x);
   useAssetCleanup(tool, assets, imageIds);
   const state = useSpinArt(d);
   const { whenReady } = state;
-  const now = state.live ?? NONE;
-  const shown = state.ready ?? now;
+  const art = state.live ?? NONE;
+  const { skin, words, error: skinError, fresh } = useSkin(d, art);
+  const { shadow, backOn, back, display, shot, source, frames: strip } = d;
+  /* 展示的設定改了只要重排，不用重做每個角度 */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: shownOf 只用到這些
+  const now = useMemo(
+    () => shownOf(d, art, skin),
+    [art, art.faces, skin, shadow, backOn, back, display, shot, source, strip],
+  );
+  const ready = state.ready ?? art;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 同上
+  const shown = useMemo(
+    () => (ready === art ? now : shownOf(d, ready, skin)),
+    [now, ready, skin, shadow, backOn, back, display, shot, source, strip],
+  );
   const [view, setView] = useState('play');
+  /* 右邊看的、要匯出的是這一個角色，還是整個展示架：跟著左邊的分頁 */
+  const [tab, setTab] = useState('source');
+  const [wantShelf, setShelf] = useState(false);
+  const shelf = useShelfViews(d);
+  const many = wantShelf && !!shelf;
   const [angle, setAngle] = useState(0);
   const [every, setEvery] = useState<'eight' | 'all'>('eight');
   const name = d.title.trim() || S.name;
 
   live.frames = now.frames;
   live.faces = now.faces.filter((f) => !!f);
-  const { title, auto, seconds, fade, page, faces, shadow, backOn, back } = d;
-  /* 圖一張一張做好時檢視器自己會拿到，只有大小、張數、角度變了才重新掛上 */
-  const { count, width, height, box, foot } = now;
-  const shape = JSON.stringify([count, now.lo, now.hi, now.loop, width, height, box, foot]);
+  live.skin = skin;
+  const { title, auto, seconds, fade, page, faces } = d;
+  /* 圖一張一張做好時檢視器自己會拿到，只有大小、張數、角度、展示的設定變了才重新掛上 */
+  const { count, width, height, box, look, stage } = now;
+  const shape = JSON.stringify([
+    [count, now.lo, now.hi, now.loop, width, height, box, look, stage, shot],
+  ]);
   const worn = now.faces.map((f) => (f ? 1 : 0)).join('');
   // biome-ignore lint/correctness/useExhaustiveDependencies: 跟著 shape、worn，不跟著每一張圖
   const config = useMemo(
-    () => spinConfig({ title, auto, seconds, fade, page, faces, shadow, backOn, back }, now),
-    [shape, worn, title, auto, seconds, fade, page, faces, shadow, backOn, back],
+    () => spinConfig({ title, auto, seconds, fade, page, faces }, now),
+    [shape, worn, title, auto, seconds, fade, page, faces],
   );
+  /* 換了取景就照新的 */
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 只在設定變的時候
+  useLayoutEffect(() => {
+    live.view = null;
+  }, [shot, width, height]);
   /* 設定改了「自動轉」「淡入淡出」時，檢視器照新的 */
   const first = useRef(true);
   // biome-ignore lint/correctness/useExhaustiveDependencies: 只在設定變的時候
@@ -632,27 +658,33 @@ export function App() {
     live.fade = null;
   }, [fade]);
 
-  const build = useCallback(async () => buildHtml(tool.now(), await whenReady()), [whenReady]);
+  const build = useCallback(async () => {
+    const made = await whenReady();
+    return buildHtml(tool.now(), made, await fresh(made));
+  }, [whenReady, fresh]);
   const { clipSeconds } = d;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: spinClip 只用到這些
-  const clip = useMemo(() => spinClip(d, shown), [shown, clipSeconds, fade, shadow, backOn, back]);
+  const clip = useMemo(
+    () => spinClip({ clipSeconds, fade }, shown, words),
+    [shown, words, clipSeconds, fade],
+  );
+  /* 縮圖等全部做好才換，不然做的時候一直重畫 */
+  const front = state.ready ? (ready.frames[Math.max(0, ready.home)] ?? null) : null;
   const lo = shown.lo;
   const hi = shown.loop ? shown.hi - 1 : shown.hi;
   const at = Math.min(hi, Math.max(lo, angle));
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 同上
   const views = useMemo(
     () => [
       {
         value: 'still',
         label: '停住的圖',
         name: `${name}_${Math.round(at)}度`,
-        picture: () => pictureOf(stillAt(shown, lookOf(d, shown), at)),
+        picture: () => pictureOf(stillAt(shown, at)),
       },
       {
         value: 'wheel',
         label: '八個方向',
         name: `${name}_八個方向`,
-        picture: () => wheelPicture(shown, d),
+        picture: () => wheelPicture(shown),
       },
       ...(shown.parts.length
         ? [
@@ -665,12 +697,11 @@ export function App() {
           ]
         : []),
     ],
-    [shown, name, at, shadow, backOn, back],
+    [shown, name, at],
   );
   const bundle = {
     label: every === 'all' ? '每一張（ZIP）' : '每個方向各一張（ZIP）',
     pictures: () => {
-      const look = lookOf(d, shown);
       const step =
         (shown.hi - shown.lo) / (shown.loop ? shown.count : Math.max(1, shown.count - 1));
       const list =
@@ -679,19 +710,45 @@ export function App() {
           : spinRules(shown).jumps;
       return list.map((j, i) => ({
         name: `${name}_${String(i + 1).padStart(3, '0')}_${j.label || `${Math.round(j.angle)}度`}`,
-        picture: pictureOf(stillAt(shown, look, j.angle)),
+        picture: pictureOf(stillAt(shown, j.angle)),
       }));
     },
   };
+  const snap = useCallback(async () => {
+    const made = await whenReady();
+    return shownOf(tool.now(), made, await fresh(made));
+  }, [whenReady, fresh]);
+  const clipLength = (
+    <F.Slide
+      label={!shown.loop && !many ? '動圖左右擺一次幾秒' : '動圖一圈幾秒'}
+      hint="越長檔案越大。"
+      unit="秒"
+      min={1}
+      max={20}
+      step={0.5}
+      {...F.on('clipSeconds')}
+    />
+  );
+  const which = shelf && tab === 'output' && (
+    <Field label="要匯出的是">
+      <Segmented
+        value={many ? 'shelf' : 'one'}
+        onValueChange={(v) => setShelf(v === 'shelf')}
+        options={[
+          { value: 'one', label: '這個角色' },
+          { value: 'shelf', label: '整個展示架' },
+        ]}
+      />
+    </Field>
+  );
   return (
-    <PictureToolShell<SpinDoc, SpinConfig>
+    <PictureToolShell<SpinDoc, never>
       tool={tool}
       id="spin"
       name={S.name}
       title={d.title}
       usage={S.usage}
       files={files}
-      pictureFonts={false}
       view={view}
       onView={(v) => {
         if (v === 'still') setAngle(Math.round(live.angle));
@@ -699,56 +756,84 @@ export function App() {
       }}
       tabs={[
         { value: 'source', label: '素材', content: <SourceTab /> },
+        { value: 'display', label: '展示', content: <DisplayTab front={front} /> },
         { value: 'faces', label: '表情', content: <FaceTab /> },
         { value: 'look', label: '畫面', content: <LookTab /> },
+        {
+          value: 'shelf',
+          label: '展示架',
+          content: <ShelfTab snap={snap} ready={state.progress >= 1 && !state.error} />,
+        },
       ]}
-      play={{
-        label: '檢視器',
-        config,
-        css: spinCss,
-        mount,
-        build,
-        fileName: htmlFileName(d),
-        note: '一個檔案就能轉，不用連網。放進 OBS 的瀏覽器來源時只有角色，背景透明。',
-        disabled: !!state.error,
-        words: { section: '可以轉的網頁', button: '檢視器 HTML' },
+      tab={tab}
+      onTab={(v) => {
+        setTab(v);
+        if (v !== 'output') setShelf(v === 'shelf');
       }}
-      motion={{ label: '動圖', clip, fps: 20, fpsOptions: [12, 15, 20, 24, 30] }}
-      views={views}
-      bundle={bundle}
-      options={
-        <Field label="ZIP 裡放">
-          <Segmented
-            value={every}
-            onValueChange={setEvery}
-            options={[
-              { value: 'eight', label: '每個方向各一張' },
-              { value: 'all', label: `每一張（${shown.count} 張）` },
-            ]}
-          />
-        </Field>
+      play={
+        many
+          ? shelf.play
+          : asPlay({
+              label: '檢視器',
+              config,
+              css: spinCss,
+              mount,
+              build,
+              fileName: htmlFileName(d),
+              note: '一個檔案就能轉，不用連網。放進 OBS 的瀏覽器來源時背景透明，只有角色和展示盒。',
+              disabled: !!state.error,
+              words: { section: '可以轉的網頁', button: '檢視器 HTML' },
+            })
       }
-      below={<Below state={state} d={d} play={view === 'play'} />}
-      strip={
-        view === 'still' ? (
-          <Field label="角度">
-            <Slider value={at} min={lo} max={hi} step={1} unit="°" onChange={setAngle} />
+      motion={{
+        label: '動圖',
+        clip: many ? shelf.clip : clip,
+        fps: 20,
+        fpsOptions: [12, 15, 20, 24, 30],
+        /* 佈景和架子有漸層，無損會有幾十 MB */
+        webpQuality: many || shown.stage ? 0.86 : undefined,
+      }}
+      views={many ? shelf.views : views}
+      bundle={many ? null : bundle}
+      options={
+        many ? undefined : (
+          <Field label="ZIP 裡放">
+            <Segmented
+              value={every}
+              onValueChange={setEvery}
+              options={[
+                { value: 'eight', label: '每個方向各一張' },
+                { value: 'all', label: `每一張（${shown.count} 張）` },
+              ]}
+            />
           </Field>
-        ) : view === 'motion' ? (
-          <F.Slide
-            label={!shown.loop ? '動圖左右擺一次幾秒' : '動圖一圈幾秒'}
-            hint="越長檔案越大。"
-            unit="秒"
-            min={1}
-            max={20}
-            step={0.5}
-            {...F.on('clipSeconds')}
+        )
+      }
+      below={
+        many ? null : (
+          <Below
+            state={skinError ? { ...state, error: skinError } : state}
+            d={d}
+            play={view === 'play'}
           />
-        ) : undefined
+        )
+      }
+      strip={
+        <>
+          {which}
+          {many && view === 'motion' ? clipLength : null}
+          {many ? null : view === 'still' ? (
+            <Field label="角度">
+              <Slider value={at} min={lo} max={hi} step={1} unit="°" onChange={setAngle} />
+            </Field>
+          ) : view === 'motion' ? (
+            clipLength
+          ) : null}
+        </>
       }
       output={
         <Section title="影片" persistKey="spin-viewer:movie" defaultOpen={false}>
-          <MovieExport clip={() => clip} name={name} />
+          <MovieExport clip={() => (many ? shelf.clip : clip)} name={many ? S.shelf : name} />
         </Section>
       }
     />

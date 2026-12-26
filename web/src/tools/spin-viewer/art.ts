@@ -8,8 +8,12 @@ import {
   type SpinRange,
   spinRules,
 } from '@/core/spin/rules';
+import { paintShown, paintStage, type SpinStage } from '@/core/spin/stage';
+import { PICTURE_FONT } from '@/core/vector';
+import { titleFrame } from '@/core/vector/stage';
 import { canUseWorker, type WorkerHandle, wrapWorker } from '@/core/worker';
 import type { PictureClip } from '@/ui/PictureMotion';
+import { layOut } from './display';
 import { assets, framePlan, type Rect, SIDES, type SpinDoc, solidPlan } from './model';
 import {
   boundsOf,
@@ -21,6 +25,7 @@ import {
   prepared,
   trimmed,
 } from './pictures';
+import type { Skin } from './skin';
 import { buildSolid, type Plane, renderSolid, type SolidInput, type SolidLook } from './solid';
 import type { SolidWorkerApi } from './solid.worker';
 
@@ -402,44 +407,82 @@ export const lookOf = (d: SpinDoc, art: SpinArt): SpinLook => ({
   back: d.backOn ? d.back : '',
   shadow: d.shadow ? art.foot : 0,
 });
+/** 一格要的東西：角色的圖＋展示盒與佈景＋取景 */
+export interface Shown extends SpinArt {
+  look: SpinLook;
+  stage: SpinStage | null;
+  skin: Skin;
+  shot: SpinDoc['shot'];
+}
+/** 有沒有展示盒；背景去不掉的影片整張放滿，沒有角色的輪廓，放不進去 */
+export const onStage = (d: SpinDoc): boolean =>
+  d.display.cover !== 'off' && !(usesFrames(d) && d.frames.solidBack);
+/** 照設定排好：有展示盒時角色縮小、畫面加寬 */
+export function layoutOf(d: SpinDoc, art: SpinArt) {
+  if (!onStage(d)) return null;
+  const at = layOut(d.display, art.box.w, art.box.h, art.height, d.backOn ? d.back : null);
+  at.stage.shadow = !d.shadow ? 0 : d.display.base === 'clear' ? 0.5 : 1;
+  return at;
+}
+export function shownOf(d: SpinDoc, art: SpinArt, skin: Skin): Shown {
+  const at = layoutOf(d, art);
+  const look = lookOf(d, art);
+  return at
+    ? { ...art, ...at, look: { ...look, shadow: 0 }, skin, shot: d.shot }
+    : { ...art, look, stage: null, skin, shot: d.shot };
+}
+const how = { spin: paintSpin, stage: paintStage };
+const room: { c: HTMLCanvasElement | null } = { c: null };
 export function drawAt(
   g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
-  art: SpinArt,
-  look: SpinLook,
+  v: Shown,
   angle: number,
   fade: boolean,
+  back = v.look.back,
 ): void {
-  const { a, b, t } = spinRules(art).at(angle, fade);
-  paintSpin(
-    g,
-    art.width,
-    art.height,
-    art.box,
-    nearest(art.frames, a, art.loop),
-    nearest(art.frames, b, art.loop),
-    t,
-    look,
-  );
+  const rules = spinRules(v);
+  const { a, b, t } = rules.at(angle, fade);
+  const { z, x, y } = rules.view(v.shot, v.width, v.height, v.box);
+  const [one, two] = [nearest(v.frames, a, v.loop), nearest(v.frames, b, v.loop)];
+  g.save();
+  g.beginPath();
+  g.rect(0, 0, v.width, v.height);
+  g.clip();
+  g.transform(z, 0, 0, z, x, y);
+  if (v.stage)
+    paintShown(g, v.width, v.height, v.box, one, two, t, v.stage, v.skin, angle, how, room);
+  else paintSpin(g, v.width, v.height, v.box, one, two, t, { ...v.look, back: '' });
+  g.restore();
+  if (!back) return;
+  g.save();
+  g.globalCompositeOperation = 'destination-over';
+  g.fillStyle = back;
+  g.fillRect(0, 0, v.width, v.height);
+  g.restore();
 }
 /** 某一個角度停住的圖 */
-export function stillAt(art: SpinArt, look: SpinLook, angle: number): Canvas {
-  const c = canvasOf(art.width, art.height);
-  drawAt(penFor(c), art, look, angle, false);
+export function stillAt(v: Shown, angle: number, back?: string): Canvas {
+  const c = canvasOf(v.width, v.height);
+  drawAt(penFor(c), v, angle, false, back);
   return c;
 }
 /** 會動的：轉一圈，或左右擺一次 */
-export function spinClip(d: SpinDoc, art: SpinArt): PictureClip {
-  const look = lookOf(d, art);
-  const rules = spinRules(art);
-  const { width, height } = art;
+export function spinClip(
+  d: Pick<SpinDoc, 'clipSeconds' | 'fade'>,
+  v: Shown,
+  words: readonly string[] = [],
+): PictureClip {
+  const rules = spinRules(v);
+  const { width, height } = v;
   return {
     width,
     height,
     duration: d.clipSeconds,
     loop: true,
-    frame: () => ({ width, height, items: [] }),
+    /* 名牌的字給「圖上的字型」看，不會真的畫 */
+    frame: () => titleFrame(width, height, PICTURE_FONT, words),
     render(ctx, t) {
-      drawAt(ctx, art, look, rules.auto(t / d.clipSeconds), d.fade);
+      drawAt(ctx, v, rules.auto(t / d.clipSeconds), d.fade);
     },
   };
 }

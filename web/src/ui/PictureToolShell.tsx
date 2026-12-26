@@ -74,6 +74,8 @@ export interface MotionView {
   fpsOptions?: readonly number[];
   /** 可以選的倍率（像素畫只給整數倍） */
   scaleOptions?: readonly number[];
+  /** WebP 的品質 0～1；不給時無損（畫面有漸層、花紋時無損會大好幾倍） */
+  webpQuality?: number;
   /** 預覽每輪播完先停在最後一格幾秒（只播一次的動畫用） */
   gap?: number;
 }
@@ -258,6 +260,7 @@ export function PictureToolShell<D extends object, C = unknown>({
                       fps={motion.fps}
                       fpsOptions={motion.fpsOptions}
                       scaleOptions={motion.scaleOptions}
+                      webpQuality={motion.webpQuality}
                     />
                   ) : (
                     <PictureExport
