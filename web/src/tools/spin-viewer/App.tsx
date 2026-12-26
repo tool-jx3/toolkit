@@ -790,6 +790,8 @@ export function App() {
         clip: many ? shelf.clip : clip,
         fps: 20,
         fpsOptions: [12, 15, 20, 24, 30],
+        /* 佈景和架子有漸層，無損會有幾十 MB */
+        webpQuality: many || shown.stage ? 0.86 : undefined,
       }}
       views={many ? shelf.views : views}
       bundle={many ? null : bundle}
