@@ -2,7 +2,7 @@
  * 圖片動態的規則（純計算，不碰畫布）：有哪些動作、效果、登場退場，時間怎麼分段，某一刻圖在哪裡、轉幾度。
  * 距離一律以圖的長邊為 1，換尺寸匯出時動作不變。
  */
-import { EASE, type EasingName, hashUnit, loopNoise } from '@/core/timeline';
+import { EASE, hashUnit, loopNoise } from '@/core/timeline';
 
 const TAU = Math.PI * 2;
 export const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
@@ -38,6 +38,8 @@ export const MOTION_IDS = [
   'ripple',
   'flag',
   'skew',
+  'turnback',
+  'wind',
 ] as const;
 export type MotionId = (typeof MOTION_IDS)[number];
 export type MotionGroup = 'basic' | 'move' | 'turn' | 'flip' | 'scale' | 'shake' | 'warp';
@@ -80,6 +82,8 @@ export const MOTIONS: Record<MotionId, MotionSpec> = {
   ripple: m('warp', '%', 2, 15),
   flag: m('warp', '%', 5, 20, 2),
   skew: m('warp', '°', 8, 40),
+  turnback: m('turn', '°', 90, 360),
+  wind: m('warp', '%', 9, 40, 2),
 };
 
 export const SKIN_IDS = [
@@ -103,6 +107,19 @@ export const SKIN_IDS = [
   'dropout',
   'holo',
   'noise',
+  'inner',
+  'echo',
+  'tint',
+  'rainbow',
+  'vivid',
+  'vhs',
+  'corrupt',
+  'wave',
+  'heat',
+  'edges',
+  'erode',
+  'flame',
+  'aura',
 ] as const;
 export const AROUND_IDS = [
   'rays',
@@ -118,6 +135,9 @@ export const AROUND_IDS = [
   'stars',
   'petals',
   'notes',
+  'mblur',
+  'drip',
+  'bolt',
 ] as const;
 export type SkinId = (typeof SKIN_IDS)[number];
 export type AroundId = (typeof AROUND_IDS)[number];
@@ -125,7 +145,7 @@ export type EffectId = SkinId | AroundId;
 export const EFFECT_IDS: readonly EffectId[] = [...SKIN_IDS, ...AROUND_IDS];
 export const isAround = (id: EffectId): id is AroundId =>
   (AROUND_IDS as readonly string[]).includes(id);
-export type EffectGroup = 'light' | 'color' | 'digital' | 'matter' | 'pop';
+export type EffectGroup = 'light' | 'color' | 'digital' | 'warp' | 'matter' | 'pop';
 export interface EffectSpec {
   group: EffectGroup;
   strength: number;
@@ -171,6 +191,22 @@ export const EFFECTS: Record<EffectId, EffectSpec> = {
   stars: { group: 'pop', strength: 50, times: 1, color: '#ffd84d' },
   petals: { group: 'pop', strength: 50, times: 1, color: '#ffc0d8' },
   notes: { group: 'pop', strength: 50, times: 1, color: '#7fd0ff' },
+  inner: { group: 'light', strength: 80, times: 1, color: '#ffe9a0' },
+  echo: { group: 'light', strength: 60, times: 1, color: '#7fe8ff' },
+  tint: { group: 'color', strength: 85, times: 1, color: '#ff7a59', random: 0 },
+  rainbow: { group: 'color', strength: 85, times: 1 },
+  vivid: { group: 'color', strength: 50, times: 1, random: 0 },
+  vhs: { group: 'digital', strength: 55, times: 2 },
+  corrupt: { group: 'digital', strength: 60, times: 2, random: 60 },
+  wave: { group: 'warp', strength: 50, times: 2 },
+  heat: { group: 'warp', strength: 50, times: 2 },
+  mblur: { group: 'warp', strength: 50, times: 1, steady: true },
+  edges: { group: 'color', strength: 100, times: 1, color: '#7fe8ff', random: 0 },
+  erode: { group: 'matter', strength: 55, times: 1, color: '#ff8a3c' },
+  flame: { group: 'matter', strength: 60, times: 2, color: '#ff7a1a' },
+  aura: { group: 'matter', strength: 60, times: 1, color: '#6fb2ff' },
+  drip: { group: 'matter', strength: 50, times: 1, color: '#8fd3ff' },
+  bolt: { group: 'matter', strength: 70, times: 2, color: '#a9d4ff', random: 60 },
 };
 
 export type EntryGroup = 'basic' | 'move' | 'mask' | 'light' | 'digital' | 'matter';
@@ -217,6 +253,22 @@ const ENTRY = {
   sand: ['matter'],
   shards: ['matter'],
   ink: ['matter'],
+  spring: ['move'],
+  peel: ['move'],
+  swirl: ['move'],
+  gather: ['light'],
+  split: ['mask'],
+  diamond: ['mask'],
+  luma: ['mask'],
+  brush: ['mask'],
+  trace: ['light'],
+  vhs: ['digital'],
+  corrupt: ['digital'],
+  jpeg: ['digital'],
+  slash: ['matter'],
+  smoke: ['matter'],
+  freeze: ['matter'],
+  motif: ['matter'],
 } as const satisfies Record<string, readonly [EntryGroup, ('in' | 'out')?]>;
 export type EntryId = keyof typeof ENTRY;
 export const ENTRY_IDS = Object.keys(ENTRY) as EntryId[];
@@ -225,6 +277,20 @@ const only = (id: EntryId): 'in' | 'out' | undefined =>
   (ENTRY[id] as readonly string[])[1] as never;
 export const IN_IDS = ENTRY_IDS.filter((id) => only(id) !== 'out');
 export const OUT_IDS = ENTRY_IDS.filter((id) => only(id) !== 'in');
+
+/** 可以選顏色的登場與退場：預設的顏色 */
+export const ENTRY_COLOR: Partial<Record<EntryId, string>> = {
+  white: '#ffffff',
+  burn: '#ff7a1a',
+  peel: '#f4efe4',
+  trace: '#fff1b0',
+  slash: '#ffffff',
+  smoke: '#9aa0ad',
+  freeze: '#bfe9ff',
+  motif: '#ffb0cb',
+};
+/** 自己有彈跳、快慢的（快慢曲線不套） */
+export const OWN_EASE: ReadonlySet<EntryId> = new Set(['pop', 'drop', 'hang', 'spring']);
 
 /* ---------- 時間 ---------- */
 
@@ -238,6 +304,9 @@ export interface Timing {
   holdIn: number;
   holdOut: number;
   gap: number;
+  /** 登場、退場時動作要不要繼續（關掉時停在動作的開頭、結尾） */
+  inMoves: boolean;
+  outMoves: boolean;
   loop: boolean;
   /** 頭尾接起來（只有接不起來的時候才用得到） */
   seam: boolean;
@@ -293,14 +362,18 @@ export function momentAt(d: Timing, p: Plan, t: number): Moment {
   const span = Math.max(0.001, p.out - p.hold1);
   const motion =
     t < p.hold1
-      ? (t - p.hold1) / main
+      ? d.inMoves
+        ? (t - p.hold1) / main
+        : 0
       : t < p.main
         ? 0
         : t < p.hold2
           ? (t - p.main) / main
           : t < p.out
             ? 1
-            : 1 + (t - p.out) / main;
+            : d.outMoves
+              ? 1 + (t - p.out) / main
+              : 1;
   return {
     motion,
     effect: (t - p.hold1) / span,
@@ -308,6 +381,23 @@ export function momentAt(d: Timing, p: Plan, t: number): Moment {
     left: p.gap > p.out ? clamp01((t - p.out) / (p.gap - p.out)) : 0,
     blank: d.gap > 0 && t >= p.gap,
   };
+}
+
+/** 效果可以只用在其中幾段：登場、主要的那段、退場 */
+export const PHASES = ['in', 'main', 'out'] as const;
+export type Phase = (typeof PHASES)[number];
+/** 換段時花多久淡入淡出（秒） */
+const RAMP = 0.2;
+/** 只用在某幾段的效果，這一刻有多強（0～1） */
+export function phaseWeight(on: readonly Phase[], p: Plan, t: number): number {
+  const [a, b, c] = PHASES.map((v) => on.includes(v)) as [boolean, boolean, boolean];
+  const hasIn = p.hold1 > 0;
+  const hasOut = p.gap > p.out;
+  const near = (d: number) => clamp01(d / RAMP);
+  if (hasIn && t < p.hold1) return a ? (b ? 1 : near(p.hold1 - t)) : 0;
+  if (hasOut && t >= p.out) return c ? (b ? 1 : near(t - p.out)) : 0;
+  if (!b) return 0;
+  return Math.min(a || !hasIn ? 1 : near(t - p.hold1), c || !hasOut ? 1 : near(p.out - t));
 }
 
 /* ---------- 某一刻的姿勢 ---------- */
@@ -331,6 +421,9 @@ export interface Pose {
   ripplePhase: number;
   flag: number;
   flagPhase: number;
+  /** 被風吹：固定下面（負的＝固定上面） */
+  wind: number;
+  windPhase: number;
 }
 export const REST: Readonly<Pose> = {
   x: 0,
@@ -346,6 +439,8 @@ export const REST: Readonly<Pose> = {
   ripplePhase: 0,
   flag: 0,
   flagPhase: 0,
+  wind: 0,
+  windPhase: 0,
 };
 /** 繞著中心上方 top 的一點轉：中心跟著擺 */
 const hang = (deg: number, top: number): Partial<Pose> => {
@@ -360,19 +455,106 @@ export interface MotionItem {
   /** 主要的那段裡來回幾次 */
   times: number;
 }
+export const PIVOTS = ['center', 'top', 'bottom', 'left', 'right'] as const;
+export type Pivot = (typeof PIVOTS)[number];
+/** 來回、繞一圈回到起點、走到終點就停 */
+export const PATH_WAYS = ['back', 'round', 'once'] as const;
+export type PathWay = (typeof PATH_WAYS)[number];
+/** 圖的方向：不變、朝著前進的方向轉、往左走時左右翻過來 */
+export const PATH_FACES = ['keep', 'turn', 'flip'] as const;
+export type PathFace = (typeof PATH_FACES)[number];
+export type EaseKey = keyof typeof EASE;
 export interface MoveSettings {
   motions: readonly MotionItem[];
-  ease: EasingName;
-  /** 自訂移動的終點（長邊的 %），來回或單程 */
+  ease: EaseKey;
+  /** 轉動、放大縮小以哪裡為準 */
+  pivot: Pivot;
+  /** 自訂移動的終點（長邊的 %）、中間經過的點、走法 */
   pathX: number;
   pathY: number;
-  pathBack: boolean;
+  pathBends: readonly (readonly [number, number])[];
+  pathCurve: boolean;
+  pathWay: PathWay;
+  pathFace: PathFace;
   /** 往反方向轉 */
   reverse: boolean;
   seed: number;
 }
 
-function motionPose(it: MotionItem, q: number, d: MoveSettings, tall: number): Partial<Pose> {
+/** 路線上的點（長邊＝1），從起點到終點；繞圈的最後回到起點 */
+export function pathPoints(d: MoveSettings): [number, number][] {
+  const list: [number, number][] = [
+    [0, 0],
+    ...d.pathBends.map(([x, y]): [number, number] => [x / 100, y / 100]),
+    [d.pathX / 100, d.pathY / 100],
+  ];
+  if (d.pathWay === 'round') list.push([0, 0]);
+  if (!d.pathCurve || list.length < 3) return list;
+  /* 平滑的曲線：經過每一個點（Catmull–Rom），切成小段 */
+  const round = d.pathWay === 'round';
+  const n = list.length - 1;
+  const at = (i: number): [number, number] =>
+    round ? list[((i % n) + n) % n]! : list[Math.min(n, Math.max(0, i))]!;
+  const out: [number, number][] = [list[0]!];
+  for (let i = 0; i < n; i++) {
+    const [a, b, c, e] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    for (let j = 1; j <= 12; j++) {
+      const u = j / 12;
+      const mix = (k: 0 | 1) =>
+        0.5 *
+        (2 * b[k] +
+          (c[k] - a[k]) * u +
+          (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * u * u +
+          (3 * b[k] - a[k] - 3 * c[k] + e[k]) * u * u * u);
+      out.push([mix(0), mix(1)]);
+    }
+  }
+  return out;
+}
+/** 走到路線的 k（0～1，照長度）時在哪裡、往哪個方向（弧度） */
+export function alongPath(
+  points: readonly (readonly [number, number])[],
+  k: number,
+): { x: number; y: number; angle: number } {
+  const legs = points
+    .slice(1)
+    .map((b, i) => Math.hypot(b[0] - points[i]![0], b[1] - points[i]![1]));
+  const total = legs.reduce((a, b) => a + b, 0);
+  const [x0, y0] = points[0]!;
+  if (total < 1e-9) return { x: x0, y: y0, angle: 0 };
+  let left = clamp01(k) * total;
+  let i = 0;
+  while (i < legs.length - 1 && left > legs[i]!) left -= legs[i++]!;
+  const [a, b] = [points[i]!, points[i + 1]!];
+  const u = legs[i]! ? Math.min(1, left / legs[i]!) : 0;
+  return {
+    x: lerp(a[0], b[0], u),
+    y: lerp(a[1], b[1], u),
+    angle: Math.atan2(b[1] - a[1], b[0] - a[0]),
+  };
+}
+/** 以圖上的一點（長邊＝1，圖的中心是 0）為準轉動、縮放時，中心要跟著移多少 */
+function around([px, py]: readonly [number, number], deg: number, sx = 1, sy = 1): Partial<Pose> {
+  const a = (deg * Math.PI) / 180;
+  const [x, y] = [px * sx, py * sy];
+  return {
+    x: px - (x * Math.cos(a) - y * Math.sin(a)),
+    y: py - (x * Math.sin(a) + y * Math.cos(a)),
+  };
+}
+const pivotOf = (p: Pivot, wide: number, tall: number): readonly [number, number] => [
+  p === 'left' ? -wide / 2 : p === 'right' ? wide / 2 : 0,
+  p === 'top' ? -tall / 2 : p === 'bottom' ? tall / 2 : 0,
+];
+
+function motionPose(
+  it: MotionItem,
+  q: number,
+  d: MoveSettings,
+  tall: number,
+  wide: number,
+): Partial<Pose> {
+  const pin = pivotOf(d.pivot, wide, tall);
   const { unit } = MOTIONS[it.id];
   const a = unit === '%' ? it.amount / 100 : it.amount;
   const s = Math.sin(q * TAU);
@@ -397,15 +579,28 @@ function motionPose(it: MotionItem, q: number, d: MoveSettings, tall: number): P
         rot: loopNoise(d.seed, whole, { harmonics: 1 + it.times, channel: 2 }) * a * 50,
       };
     case 'path': {
-      const k = d.pathBack ? wave01(q) : q <= 0 ? 0 : q >= it.times ? 1 : frac(q);
-      return { x: (d.pathX / 100) * k, y: (d.pathY / 100) * k };
+      const f = frac(q);
+      const back = d.pathWay === 'back';
+      const k = back ? wave01(q) : d.pathWay === 'once' ? (q <= 0 ? 0 : q >= it.times ? 1 : f) : f;
+      const { x, y, angle } = alongPath(pathPoints(d), k);
+      if (d.pathFace === 'keep') return { x, y };
+      /* 往回走的那一半，方向相反 */
+      const go = back && f >= 0.5 ? angle + Math.PI : angle;
+      if (d.pathFace === 'turn') return { x, y, rot: (go * 180) / Math.PI };
+      return { x, y, sx: Math.cos(go) < -1e-6 ? -1 : 1 };
     }
     case 'spin':
-      return { rot: 360 * q * dir };
+      return { rot: 360 * q * dir, ...around(pin, 360 * q * dir) };
+    case 'turnback': {
+      const rot = wave01(q) * a * dir;
+      return { rot, ...around(pin, rot) };
+    }
     case 'pendulum':
       return hang(s * a * dir, tall / 2);
     case 'sway':
-      return { rot: s * a * dir, x: s * a * 0.0016 * dir };
+      return d.pivot === 'center'
+        ? { rot: s * a * dir, x: s * a * 0.0016 * dir }
+        : { rot: s * a * dir, ...around(pin, s * a * dir) };
     case 'tilt':
       return { yaw: s * a * dir, pitch: Math.cos(q * TAU) * a * 0.45 };
     case 'coin':
@@ -414,13 +609,13 @@ function motionPose(it: MotionItem, q: number, d: MoveSettings, tall: number): P
       return { pitch: 360 * q * dir };
     case 'breathe': {
       const k = 1 + wave01(q) * a;
-      return { sx: k, sy: k };
+      return { sx: k, sy: k, ...around(pin, 0, k, k) };
     }
     case 'heartbeat': {
       const f = frac(q);
       const beat = (at: number, w: number) => Math.exp(-(((f - at) / w) ** 2));
       const k = 1 + a * (beat(0.16, 0.055) + 0.6 * beat(0.36, 0.06));
-      return { sx: k, sy: k };
+      return { sx: k, sy: k, ...around(pin, 0, k, k) };
     }
     case 'hop': {
       const f = frac(q);
@@ -436,7 +631,7 @@ function motionPose(it: MotionItem, q: number, d: MoveSettings, tall: number): P
       return { y: -up * a + (sq * tall) / 2, sx: 1 + sq * 0.8, sy: 1 - sq };
     }
     case 'jelly':
-      return { sx: 1 + s * a, sy: 1 - s * a };
+      return { sx: 1 + s * a, sy: 1 - s * a, ...around(pin, 0, 1 + s * a, 1 - s * a) };
     case 'shake':
     case 'tremble': {
       /* 每一下換一個位置，整段的下數是整數，頭尾接得起來 */
@@ -458,6 +653,8 @@ function motionPose(it: MotionItem, q: number, d: MoveSettings, tall: number): P
       return { flag: a, flagPhase: q * dir };
     case 'skew':
       return { skew: s * a * dir };
+    case 'wind':
+      return { wind: d.pivot === 'top' ? -a : a, windPhase: q * dir };
   }
 }
 const smooth = (u: number): number => u * u * (3 - 2 * u);
@@ -478,21 +675,25 @@ export function addPose(a: Pose, b: Partial<Pose>): Pose {
     ripplePhase: b.ripplePhase ?? a.ripplePhase,
     flag: b.flag ?? a.flag,
     flagPhase: b.flagPhase ?? a.flagPhase,
+    wind: b.wind ?? a.wind,
+    windPhase: b.windPhase ?? a.windPhase,
   };
 }
-/** 動作的進度 → 姿勢。tall＝圖的高（長邊＝1） */
-export function poseAt(d: MoveSettings, progress: number, tall: number): Pose {
+/** 動作的進度 → 姿勢。tall、wide＝圖的高與寬（長邊＝1） */
+export function poseAt(d: MoveSettings, progress: number, tall: number, wide = 1): Pose {
   const e = EASE[d.ease];
   return d.motions.reduce((pose, it) => {
     const q = progress * it.times;
     const i = Math.floor(q);
     /* 曲線套在每一次裡面 */
-    return addPose(pose, motionPose(it, i + e(q - i), d, tall));
+    return addPose(pose, motionPose(it, i + e(q - i), d, tall, wide));
   }, REST as Pose);
 }
 /** 有沒有走到別的地方就不回來的動作（頭尾接不起來） */
 export const isOpenPath = (d: MoveSettings): boolean =>
-  !d.pathBack && d.motions.some((v) => v.id === 'path') && (d.pathX !== 0 || d.pathY !== 0);
+  d.pathWay === 'once' &&
+  d.motions.some((v) => v.id === 'path') &&
+  (d.pathX !== 0 || d.pathY !== 0);
 
 /** 登場到 k（0＝還沒出現，1＝到位）時的姿勢；遮罩、溶解這類在 entry.ts 另外改像素。raw 是沒套曲線的進度 */
 export function entryPose(id: EntryId, k: number, raw: number, tall: number): Partial<Pose> {
@@ -519,6 +720,16 @@ export function entryPose(id: EntryId, k: number, raw: number, tall: number): Pa
       const v = Math.max(0, EASE.back(clamp01(raw)));
       return { sx: v, sy: v };
     }
+    case 'spring': {
+      const v = Math.max(0, EASE.spring(clamp01(raw)));
+      return { sx: v, sy: v, alpha: clamp01(raw * 8) };
+    }
+    case 'swirl':
+      return { rot: -120 * away, sx: lerp(0.25, 1, k), sy: lerp(0.25, 1, k), alpha: soft };
+    case 'vhs':
+    case 'corrupt':
+    case 'jpeg':
+      return { alpha: clamp01(raw * 2.5) };
     case 'spin':
       return { rot: -270 * away, sx: Math.max(0, k), sy: Math.max(0, k), alpha: soft };
     case 'coin':
