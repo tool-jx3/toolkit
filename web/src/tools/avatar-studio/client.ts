@@ -1,4 +1,6 @@
 /** 做衣服的執行者：能用 Worker 就在背景做；設定一直變時先給粗的，停下來再給細的。 */
+import { Vector3 } from 'three';
+import type { Joint } from '@/core/doll/skeleton';
 import { canUseWorker, type WorkerHandle, wrapWorker } from '@/core/worker';
 import { setModelFile } from './anime/person';
 import { dressUp, type Order, type Wardrobe } from './dress';
@@ -41,6 +43,10 @@ export function createDresser(
   const settle = (o: Order, w: Wardrobe): Wardrobe => {
     if (!w.body.mold) return { ...w, body: o.body };
     if (w.body.mold.id === last?.body.mold?.id) return { ...w, body: last.body, face: last.face };
+    /* 傳過來的點只剩數字，要換回 three.js 的點才能算 */
+    const { metrics } = w.body.mold;
+    for (const list of [metrics.rest, metrics.offset])
+      for (const [k, p] of Object.entries(list)) list[k as Joint] = new Vector3(p.x, p.y, p.z);
     last = w;
     return w;
   };

@@ -3,7 +3,7 @@ import { Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Button, IconButton, Notice, Segmented } from '@/ui';
 import { Viewport3D } from '@/ui/Viewport3D';
-import { findSaved, modelBytes, openSaved } from './anime/file';
+import { findSaved, modelBytes, modelFailed, openSaved, useModel } from './anime/file';
 import { createDresser, type Dresser } from './client';
 import { HairTools } from './HairTools';
 import { aspectOf, tool } from './model';
@@ -162,7 +162,7 @@ export function Preview() {
 
   /* 體型、衣服：在背景重做 */
   const { body, outfit, loaded } = d.now;
-  const { state } = view.model;
+  const state = useModel((s) => s.state);
   useEffect(() => {
     void findSaved();
   }, []);
@@ -170,7 +170,8 @@ export function Preview() {
     if (loaded.on && state === 'saved') void openSaved();
   }, [loaded.on, state]);
   useEffect(() => {
-    if (state === 'ready') void dresser.current?.model(modelBytes());
+    if (state === 'ready' || state === 'none')
+      dresser.current?.model(modelBytes()).catch(modelFailed);
   }, [state]);
   const anime = loaded.on && state === 'ready' ? loaded.sizes : null;
   useEffect(() => {

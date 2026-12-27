@@ -1,6 +1,5 @@
 /** 不列入復原的狀態：分頁、鏡頭、現在在畫面上做什麼；還有這次開頁的攝影棚。 */
 import { createPreviewStore } from '@/core/storage';
-import type { ModelState } from './anime/file';
 import type { ClothSlot, GearSlot } from './avatar';
 import { TOOL_ID } from './model';
 import type { Camera3 } from './stage';
@@ -63,8 +62,6 @@ interface View {
   /** making＝在做衣服 */
   busy: boolean;
   look: { ready: boolean; failed: boolean };
-  /** 載入的人體模型檔 */
-  model: { state: ModelState; note: string };
 }
 export const useView = createPreviewStore<View>(TOOL_ID, {
   tab: 'start',
@@ -85,7 +82,6 @@ export const useView = createPreviewStore<View>(TOOL_ID, {
   follow: true,
   busy: true,
   look: { ready: false, failed: false },
-  model: { state: 'none', note: '' },
 });
 export const viewNow = () => useView.getState().data;
 export const patchView = (v: Partial<View>) => useView.getState().patch(v);

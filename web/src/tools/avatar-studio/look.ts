@@ -167,7 +167,6 @@ function loadedHead(a: Avatar, rig: Rig, x: Expression, f: AnimeFace): Part[] {
   /* 它的臉頰本來就有一點紅：只加表情的臉紅 */
   const inks = inkOf({ ...a, face: { ...a.face, blush: 0 } }, x);
   for (const l of faceLayers(a.face, head, x)) {
-    if (l.ink === 'blush' && !x.blush) continue;
     if (!EXTRAS.has(l.ink)) continue;
     const w = onHead(floating(l.id, l.geo), seat);
     out.push({

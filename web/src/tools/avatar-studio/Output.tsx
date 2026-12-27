@@ -25,6 +25,7 @@ import {
   sizeOf,
   spinAround,
 } from './exporting';
+import { CreditBox, useLoadedBody } from './LoadBody';
 import {
   ASPECTS,
   CAMERA_MOTIONS,
@@ -256,6 +257,7 @@ function ModelOut() {
   const { send, busy: sending } = useSendOver(TOOL_ID);
   const d = tool.use((v) => v);
   const busy = useView((s) => s.data.busy);
+  const own = useLoadedBody();
   const [set, setSet] = useState(start('vrm'));
   return (
     <>
@@ -333,14 +335,17 @@ function ModelOut() {
           ))}
         </div>
       </Section>
-      <Notice tone="info">
-        用這個工具做的角色是你的，要改、要放進直播或遊戲都可以。VRM 檔裡寫的也是這樣。
-      </Notice>
+      {own ? null : (
+        <Notice tone="info">
+          用這個工具做的角色是你的，要改、要放進直播或遊戲都可以。VRM 檔裡寫的也是這樣。
+        </Notice>
+      )}
     </>
   );
 }
 export function Output() {
   const kind = useView((s) => s.data.output);
+  const own = useLoadedBody();
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <Segmented<OutputKind>
@@ -359,6 +364,16 @@ export function Output() {
       ) : (
         <ModelOut />
       )}
+      {own ? (
+        <Section title="動漫人體的使用條件" fixed>
+          <p className="m-0 text-sm text-fg">
+            {kind === 'model'
+              ? '這個 3D 檔裡有 anime-body 的模型，照作者的條款：可以改、可以用在自己的作品、直播和遊戲；不可以把 3D 檔本身賣掉，或放到別人能下載的地方。檔案裡已經寫好出處和條款。'
+              : '圖片和影片可以公開，要附上出處。'}
+          </p>
+          <CreditBox />
+        </Section>
+      ) : null}
     </div>
   );
 }

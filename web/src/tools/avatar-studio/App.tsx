@@ -28,6 +28,7 @@ import { createDocFields } from '@/ui/docFields';
 import { HandoffInbox } from '@/ui/HandoffInbox';
 import { ImageChoice } from '@/ui/ImageChoice';
 import { TemplateGallery, type TemplateItem } from '@/ui/TemplateGallery';
+import { modelNow } from './anime/file';
 import {
   type Avatar,
   BODY_LIMITS,
@@ -56,6 +57,7 @@ import {
 import { mixHex, tint } from './color';
 import { BROW_KINDS, type Expression, EYE_SHAPES, LASHES, MARKS, MOUTHS, NOSES } from './face';
 import { EARS, HEAD_KEYS } from './head';
+import { BodySizes, BodySource, FACE_SIZES, SizeSlides, useLoadedBody } from './LoadBody';
 import { type AvatarDoc, MAX_KEPT, poseFrom, stanceOf, tool } from './model';
 import { faceOf, MOODS } from './moods';
 import { Output } from './Output';
@@ -147,8 +149,10 @@ const load = (a: Avatar, more: (d: AvatarDoc) => void = () => undefined) => {
   });
   patchView({ lock: '' });
 };
+/** 換成現成的角色：用哪個身體照舊 */
+const keepBody = (a: Avatar): Avatar => ({ ...a, loaded: tool.now().now.loaded });
 function start(s: Sample) {
-  load(sampleAvatar(s.id), (d) => {
+  load(keepBody(sampleAvatar(s.id)), (d) => {
     d.pose = stanceOf(s.pose);
     d.mood = s.mood;
     d.x = faceOf(s.mood);
@@ -265,22 +269,28 @@ function BodyTab() {
   const body = tool.use((d) => d.now.body);
   const skin = tool.use((d) => d.now.hue.skin);
   const same = BUILDS.find((b) => JSON.stringify(b.body) === JSON.stringify(body));
+  const own = useLoadedBody();
+  const ownSkin = tool.use((d) => d.now.loaded.ownSkin);
   return (
     <Col>
-      <Section title="體型" persistKey={K('build')}>
-        <Chips
-          aria-label="體型"
-          size="md"
-          items={BUILDS.map((b) => ({ value: b.id, label: b.name }))}
-          value={same?.id ?? null}
-          onPick={(id) =>
-            tool.edit((d) => {
-              d.now.body = { ...(BUILDS.find((b) => b.id === id)?.body ?? d.now.body) };
-            })
-          }
-        />
-      </Section>
-      {BODY_GROUPS.map((g) => (
+      <BodySource />
+      {own ? <BodySizes /> : null}
+      {own ? null : (
+        <Section title="體型" persistKey={K('build')}>
+          <Chips
+            aria-label="體型"
+            size="md"
+            items={BUILDS.map((b) => ({ value: b.id, label: b.name }))}
+            value={same?.id ?? null}
+            onPick={(id) =>
+              tool.edit((d) => {
+                d.now.body = { ...(BUILDS.find((b) => b.id === id)?.body ?? d.now.body) };
+              })
+            }
+          />
+        </Section>
+      )}
+      {(own ? [] : BODY_GROUPS).map((g) => (
         <Section key={g.title} title={g.title} persistKey={K(`body-${g.title}`)}>
           {g.keys.map((k) => {
             const [min, max] = BODY_LIMITS[k];
@@ -299,17 +309,27 @@ function BodyTab() {
         </Section>
       ))}
       <Section title="皮膚" persistKey={K('skin')}>
+        {own ? (
+          <F.Switch
+            label="用模型原本的膚色"
+            get={(d) => d.now.loaded.ownSkin}
+            set={(d, v) => {
+              d.now.loaded.ownSkin = v;
+            }}
+          />
+        ) : null}
         <Swatches
           label="膚色"
           colors={SKINS}
-          value={skin}
+          value={own && ownSkin ? '' : skin}
           onPick={(c) =>
             tool.edit((d) => {
               d.now.hue.skin = c;
+              if (own) d.now.loaded.ownSkin = false;
             })
           }
         />
-        <F.Color label="自己選" {...hue('skin')} />
+        {own && ownSkin ? null : <F.Color label="自己選" {...hue('skin')} />}
       </Section>
     </Col>
   );
@@ -392,6 +412,10 @@ function FaceTab() {
   const marks = tool.use((d) => d.now.face.marks);
   const odd = tool.use((d) => d.now.hue.oddTop !== '');
   const eye = tool.use((d) => d.now.hue.eyeTop);
+  const eyeKind = tool.use((d) => d.now.face.eye);
+  const iris = tool.use((d) => d.now.iris);
+  const own = useLoadedBody();
+  const ownEyes = tool.use((d) => d.now.loaded.ownEyes);
   return (
     <Col>
       <MoodPart />
@@ -423,87 +447,121 @@ function FaceTab() {
           </Section>
         ))}
       </Section>
-      <Section title="眼睛" persistKey={K('eye')}>
-        <ImageChoice
-          label="眼型"
-          value={tool.use((d) => d.now.face.eye)}
-          options={pictures('eye', EYE_SHAPES, L.EYE_LABEL)}
-          onChange={(v) =>
-            tool.edit((d) => {
-              d.now.face.eye = v;
-            })
-          }
-        />
-        {slides(['eyeSize', 'eyeWidth', 'eyeHeight', 'eyeGap', 'eyeY', 'eyeTilt', 'iris'])}
-      </Section>
-      <Section title="瞳孔與眼睛的顏色" persistKey={K('iris')}>
-        <ImageChoice
-          label="瞳孔"
-          value={tool.use((d) => d.now.iris)}
-          options={pictures('iris', IRISES, L.IRIS_LABEL)}
-          onChange={(v) =>
-            tool.edit((d) => {
-              d.now.iris = v;
-            })
-          }
-        />
-        <Swatches
-          label="眼睛的顏色"
-          colors={EYE_HUES.map(([t]) => t)}
-          value={eye}
-          onPick={(_c, i) =>
-            tool.edit((d) => {
-              [d.now.hue.eyeTop, d.now.hue.eyeLow] = EYE_HUES[i] as [string, string];
-            })
-          }
-        />
-        <F.Color label="上面的顏色" {...hue('eyeTop')} />
-        <F.Color label="下面的顏色" {...hue('eyeLow')} />
-        <F.Switch
-          label="兩隻眼睛不同顏色"
-          get={(d) => d.now.hue.oddTop !== ''}
-          set={(d, v) => {
-            const h = d.now.hue;
-            h.oddTop = v ? '#c06a22' : '';
-            h.oddLow = v ? '#ffdf8f' : '';
-          }}
-        />
-        {odd ? (
+      {own ? (
+        <Section title="臉型與五官" persistKey={K('own-face')}>
+          <SizeSlides keys={FACE_SIZES} unit="公釐" step={0.5} />
+        </Section>
+      ) : (
+        <Section title="眼睛" persistKey={K('eye')}>
+          <ImageChoice
+            label="眼型"
+            value={eyeKind}
+            options={pictures('eye', EYE_SHAPES, L.EYE_LABEL)}
+            onChange={(v) =>
+              tool.edit((d) => {
+                d.now.face.eye = v;
+              })
+            }
+          />
+          {slides(['eyeSize', 'eyeWidth', 'eyeHeight', 'eyeGap', 'eyeY', 'eyeTilt', 'iris'])}
+        </Section>
+      )}
+      <Section title={own ? '眼睛的顏色' : '瞳孔與眼睛的顏色'} persistKey={K('iris')}>
+        {own ? (
+          <F.Switch
+            label="用模型原本的顏色"
+            hint="眼睛、睫毛、眉毛一起。"
+            get={(d) => d.now.loaded.ownEyes}
+            set={(d, v) => {
+              d.now.loaded.ownEyes = v;
+            }}
+          />
+        ) : null}
+        {own ? null : (
+          <ImageChoice
+            label="瞳孔"
+            value={iris}
+            options={pictures('iris', IRISES, L.IRIS_LABEL)}
+            onChange={(v) =>
+              tool.edit((d) => {
+                d.now.iris = v;
+              })
+            }
+          />
+        )}
+        {own && ownEyes ? null : (
+          <>
+            <Swatches
+              label="眼睛的顏色"
+              colors={EYE_HUES.map(([t]) => t)}
+              value={eye}
+              onPick={(_c, i) =>
+                tool.edit((d) => {
+                  [d.now.hue.eyeTop, d.now.hue.eyeLow] = EYE_HUES[i] as [string, string];
+                })
+              }
+            />
+            <F.Color label="上面的顏色" {...hue('eyeTop')} />
+            <F.Color label="下面的顏色" {...hue('eyeLow')} />
+          </>
+        )}
+        {own && !ownEyes ? (
+          <>
+            <F.Color label={L.HUE_LABEL.lash as string} {...hue('lash')} />
+            <F.Color label={L.HUE_LABEL.brow as string} {...hue('brow')} />
+          </>
+        ) : null}
+        {own ? null : (
+          <F.Switch
+            label="兩隻眼睛不同顏色"
+            get={(d) => d.now.hue.oddTop !== ''}
+            set={(d, v) => {
+              const h = d.now.hue;
+              h.oddTop = v ? '#c06a22' : '';
+              h.oddLow = v ? '#ffdf8f' : '';
+            }}
+          />
+        )}
+        {odd && !own ? (
           <>
             <F.Color label={L.HUE_LABEL.oddTop as string} {...hue('oddTop')} />
             <F.Color label={L.HUE_LABEL.oddLow as string} {...hue('oddLow')} />
           </>
         ) : null}
       </Section>
-      <Section title="睫毛與眉毛" persistKey={K('lash')} defaultOpen={false}>
-        <F.Seg label="睫毛" {...face('lash')} options={opts(LASHES, L.LASH_LABEL)} />
-        {slides(['lashSize'])}
-        <F.Switch label="下睫毛" {...face('lowerLash')} />
-        <F.Switch label="雙眼皮" {...face('crease')} />
-        <F.Seg label="眉毛" {...face('brow')} options={opts(BROW_KINDS, L.BROW_LABEL)} />
-        {slides(['browSize', 'browY', 'browTilt'])}
-        <F.Color label={L.HUE_LABEL.lash as string} {...hue('lash')} />
-        <F.Color label={L.HUE_LABEL.brow as string} {...hue('brow')} />
-      </Section>
-      <Section title="臉型與耳朵" persistKey={K('head')} defaultOpen={false}>
-        {HEAD_KEYS.map((k) => (
-          <F.Slide key={k} label={L.HEAD_LABEL[k]} min={-100} max={100} {...headOf(k)} />
-        ))}
-        <F.Seg
-          label="耳朵"
-          hint="選了獸耳時，人的耳朵會收起來。"
-          {...self('ear')}
-          options={opts(EARS, L.EAR_LABEL)}
-        />
-      </Section>
-      <Section title="鼻子、嘴巴、妝" persistKey={K('mouth')} defaultOpen={false}>
-        <F.Seg label="鼻子的畫法" {...face('nose')} options={opts(NOSES, L.NOSE_LABEL)} />
-        {slides(['mouthSize', 'mouthY'])}
-        <F.Switch label="虎牙" {...face('fang')} />
-        {slides(['blush', 'lips', 'shadow'])}
-        <F.Color label={L.HUE_LABEL.lip as string} {...hue('lip')} />
-        <F.Color label={L.HUE_LABEL.blush as string} {...hue('blush')} />
-      </Section>
+      {own ? null : (
+        <>
+          <Section title="睫毛與眉毛" persistKey={K('lash')} defaultOpen={false}>
+            <F.Seg label="睫毛" {...face('lash')} options={opts(LASHES, L.LASH_LABEL)} />
+            {slides(['lashSize'])}
+            <F.Switch label="下睫毛" {...face('lowerLash')} />
+            <F.Switch label="雙眼皮" {...face('crease')} />
+            <F.Seg label="眉毛" {...face('brow')} options={opts(BROW_KINDS, L.BROW_LABEL)} />
+            {slides(['browSize', 'browY', 'browTilt'])}
+            <F.Color label={L.HUE_LABEL.lash as string} {...hue('lash')} />
+            <F.Color label={L.HUE_LABEL.brow as string} {...hue('brow')} />
+          </Section>
+          <Section title="臉型與耳朵" persistKey={K('head')} defaultOpen={false}>
+            {HEAD_KEYS.map((k) => (
+              <F.Slide key={k} label={L.HEAD_LABEL[k]} min={-100} max={100} {...headOf(k)} />
+            ))}
+            <F.Seg
+              label="耳朵"
+              hint="選了獸耳時，人的耳朵會收起來。"
+              {...self('ear')}
+              options={opts(EARS, L.EAR_LABEL)}
+            />
+          </Section>
+          <Section title="鼻子、嘴巴、妝" persistKey={K('mouth')} defaultOpen={false}>
+            <F.Seg label="鼻子的畫法" {...face('nose')} options={opts(NOSES, L.NOSE_LABEL)} />
+            {slides(['mouthSize', 'mouthY'])}
+            <F.Switch label="虎牙" {...face('fang')} />
+            {slides(['blush', 'lips', 'shadow'])}
+            <F.Color label={L.HUE_LABEL.lip as string} {...hue('lip')} />
+            <F.Color label={L.HUE_LABEL.blush as string} {...hue('blush')} />
+          </Section>
+        </>
+      )}
       <Section title="痣、疤、臉上的彩繪" persistKey={K('marks')} defaultOpen={false}>
         <Chips
           aria-label="臉上的記號"
@@ -1291,6 +1349,7 @@ declare global {
       view: typeof viewNow;
       patch: typeof patchView;
       aim: typeof aim;
+      model: typeof modelNow;
     };
   }
 }
@@ -1306,6 +1365,7 @@ export function App() {
       view: viewNow,
       patch: patchView,
       aim,
+      model: modelNow,
     };
     return () => {
       window.__avatar = undefined;
