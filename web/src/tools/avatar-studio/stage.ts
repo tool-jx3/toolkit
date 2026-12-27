@@ -60,6 +60,8 @@ function geometryOf(p: Part): BufferGeometry {
     'sway',
     new BufferAttribute(p.sway ?? new Float32Array(p.geo.position.length / 3), 1),
   );
+  if (p.geo.tangent) g.setAttribute('tan4', new BufferAttribute(p.geo.tangent, 4));
+  if (p.geo.shade) g.setAttribute('shade4', new BufferAttribute(p.geo.shade, 4));
   g.setIndex(new BufferAttribute(p.geo.index, 1));
   return g;
 }

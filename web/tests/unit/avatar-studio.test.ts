@@ -52,7 +52,7 @@ const finite = (a: ArrayLike<number>) => {
 };
 /** 每一塊都有形狀、沒有壞掉的數字、權重加起來是 1 */
 function sound(a: Avatar, name: string): number {
-  const w = dressUp(a.body, a.outfit, true);
+  const w = dressUp({ body: a.body, outfit: a.outfit }, true);
   let faces = 0;
   for (const p of [...w.skin, ...w.clothes.flatMap((c) => c.parts)]) {
     expect(finite(p.geo.position), `${name} ${p.id}`).toBe(true);

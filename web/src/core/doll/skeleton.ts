@@ -122,8 +122,13 @@ export interface Metrics {
   /** 整個人再乘上這個，才會是設定的身高 */
   scale: number;
 }
+/** 關節的位置已經照別的模型量好了（立體捏角色載入的人體）：身材的比例就不用算 */
+export interface Measured {
+  metrics?: Metrics;
+}
 const metricsCache = new Map<string, Metrics>();
-export function metricsOf(b: Body): Metrics {
+export function metricsOf(b: Body & Measured): Metrics {
+  if (b.metrics) return b.metrics;
   const key = BODY_KEYS.map((k) => b[k]).join();
   const hit = metricsCache.get(key);
   if (hit) return hit;

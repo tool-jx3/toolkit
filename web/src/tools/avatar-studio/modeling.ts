@@ -15,7 +15,7 @@ import { lineOf, rgb, shadeOf } from './color';
 import type { Wardrobe } from './dress';
 import { type Expression, eyePlace, NEUTRAL } from './face';
 import { GltfWriter, type Json } from './gltf';
-import { headModel } from './head';
+import { headFor } from './head';
 import { gearParts, hairParts, headParts, seatOf, wearParts } from './look';
 import { type Scene, stanceOf } from './model';
 import { MOODS } from './moods';
@@ -710,7 +710,7 @@ export async function makeVrm(
     });
   }
   const names = (['head', 'legs'] as const).filter((n) => groups[n].length);
-  const eye = eyePlace(a.face, headModel(a.head));
+  const eye = eyePlace(a.face, headFor(a.head, rig.body.mold));
   const eyes = new Vector3(0, eye.y * seat.k + seat.at[1], 8 * seat.k + seat.at[2]).applyMatrix4(
     m[B.head] as Matrix4,
   );

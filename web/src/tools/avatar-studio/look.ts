@@ -3,6 +3,8 @@ import type { BufferGeometry } from 'three';
 import type { Hold } from '@/core/doll/doc';
 import { heldParts } from '@/core/doll/props';
 import { gripAt, type Side, signOf } from '@/core/doll/skeleton';
+import { type AnimeFace, faceWith } from './anime/face';
+import { OWN_SKIN } from './anime/skin';
 import { type Avatar, type ClothSlot, type Fabric, plainAvatar } from './avatar';
 import { trunkHoops } from './body';
 import { hexOf, mixHex, shadeOf, tint } from './color';
@@ -24,7 +26,7 @@ import {
   wingParts,
 } from './gear';
 import { applyEdit, type HairMesh, hairMeshes, type Lock, type V3 } from './hair';
-import { CHIN_ROW, earGeo, type HeadModel, headModel } from './head';
+import { CHIN_ROW, earGeo, type HeadModel, headFor, headModel } from './head';
 import { type Geo, outside, warp } from './mesh';
 import { B, only, type Rig, type Skin, skinOf, type Weights } from './rig';
 import type { Part } from './stage';
@@ -40,6 +42,8 @@ export interface HeadSeat {
   k: number;
 }
 export const seatOf = (rig: Rig): HeadSeat => {
+  const { mold } = rig.body;
+  if (mold) return { at: [...mold.head.at], k: mold.head.k };
   const k = rig.body.head / 100;
   const [x, y, z] = rig.at('head');
   return { at: [x, y - DROP * k, z], k };
@@ -67,7 +71,15 @@ const onHead = (g: Geo, { at, k }: HeadSeat): Geo =>
   warp(g, (x, y, z) => [x * k + at[0], y * k + at[1], z * k + at[2]]);
 
 /* ---------- 臉 ---------- */
-export function headParts(a: Avatar, rig: Rig, x: Expression): Part[] {
+/** 冒汗、生氣的記號浮在頭髮外面 */
+const floating = (id: string, g: Geo): Geo =>
+  id === 'anger'
+    ? warp(g, (px, y, z) => [px + 1.6, y + 1.2, z + 4])
+    : id === 'sweat'
+      ? warp(g, (px, y, z) => [px - 1.8, y - 2.4, z + 3])
+      : g;
+export function headParts(a: Avatar, rig: Rig, x: Expression, loaded?: AnimeFace): Part[] {
+  if (loaded) return loadedHead(a, rig, x, loaded);
   const h = headModel(a.head);
   const seat = seatOf(rig);
   const skin = paint({ color: a.hue.skin, stuff: 'skin' });
@@ -96,20 +108,76 @@ export function headParts(a: Avatar, rig: Rig, x: Expression): Part[] {
     );
   }
   const inks = inkOf(a, x);
-  /* 冒汗、生氣的記號浮在頭髮外面 */
-  const float = (id: string, g: Geo): Geo =>
-    id === 'anger'
-      ? warp(g, (px, y, z) => [px + 1.6, y + 1.2, z + 4])
-      : id === 'sweat'
-        ? warp(g, (px, y, z) => [px - 1.8, y - 2.4, z + 3])
-        : g;
   for (const l of faceLayers(a.face, h, x))
     add(
       l.id,
-      float(l.id, l.geo),
+      floating(l.id, l.geo),
       paint({ stuff: 'skin', flat: true, order: l.order, ...inks[l.ink] }),
     );
   return parts;
+}
+/** 載入的人體的頭：五官是它的，臉紅、眼淚、傷疤這些照樣畫上去 */
+const EXTRAS: ReadonlySet<Ink> = new Set<Ink>([
+  'blush',
+  'eyeshadow',
+  'mark',
+  'paint',
+  'plaster',
+  'gloom',
+  'tear',
+  'anger',
+]);
+/** 換顏色時，原本圖上多亮的地方當成選的那個顏色 */
+const LEVEL: Record<string, number> = { iris: 0.66, lash: 0.3, lower: 0.42, brow: 0.6 };
+export const loadedSkin = (a: Avatar, part: 'body' | 'head' | 'mouth'): Paint =>
+  paint({
+    color: a.loaded.ownSkin ? OWN_SKIN : a.hue.skin,
+    stuff: 'skin',
+    solid: part !== 'body',
+    line: part === 'mouth' ? 0 : 1,
+    anime: { part, tint: a.loaded.ownSkin ? '' : a.hue.skin, dye: null },
+  });
+function loadedHead(a: Avatar, rig: Rig, x: Expression, f: AnimeFace): Part[] {
+  const geo = faceWith(f, x);
+  const c = a.hue;
+  const dyes: Partial<Record<string, readonly [string, string]>> = a.loaded.ownEyes
+    ? {}
+    : {
+        iris: [c.eyeTop, c.eyeLow],
+        lash: [c.lash, c.lash],
+        lower: [c.lash, c.lash],
+        brow: [c.brow, c.brow],
+      };
+  const out: Part[] = f.parts.map(({ name, index }) => ({
+    id: `own-${name}`,
+    geo: { ...geo, index },
+    skin: f.skin,
+    paint:
+      name === 'head' || name === 'mouth'
+        ? loadedSkin(a, name)
+        : paint({
+            color: '#ffffff',
+            stuff: 'skin',
+            flat: true,
+            anime: { part: 'eye', tint: '', dye: dyes[name] ?? null, level: LEVEL[name] ?? 0.5 },
+          }),
+  }));
+  const head = headFor(a.head, rig.body.mold);
+  const seat = seatOf(rig);
+  /* 它的臉頰本來就有一點紅：只加表情的臉紅 */
+  const inks = inkOf({ ...a, face: { ...a.face, blush: 0 } }, x);
+  for (const l of faceLayers(a.face, head, x)) {
+    if (l.ink === 'blush' && !x.blush) continue;
+    if (!EXTRAS.has(l.ink)) continue;
+    const w = onHead(floating(l.id, l.geo), seat);
+    out.push({
+      id: l.id,
+      geo: w,
+      skin: rigid(w, B.head),
+      paint: paint({ stuff: 'skin', flat: true, order: l.order + 2, ...inks[l.ink] }),
+    });
+  }
+  return out;
 }
 const chins = new WeakMap<HeadModel, [Geo, Geo]>();
 function underChin(h: HeadModel): [Geo, Geo] {
@@ -178,7 +246,7 @@ export interface HairBuild {
   head: HeadModel;
 }
 export function locksOf(a: Avatar, rig: Rig): Lock[] {
-  const head = headModel(a.head);
+  const head = headFor(a.head, rig.body.mold);
   const { at, k } = seatOf(rig);
   const hoops = trunkHoops(rig, a.body);
   const pad = padding(a);
@@ -247,7 +315,7 @@ export function locksOf(a: Avatar, rig: Rig): Lock[] {
   });
 }
 export function hairParts(a: Avatar, rig: Rig, bald = false): HairBuild {
-  const head = headModel(a.head);
+  const head = headFor(a.head, rig.body.mold);
   const seat = seatOf(rig);
   const map = hairTexture({ root: a.hue.hair, tip: a.hue.tip, from: a.hue.fade });
   const base = paint({ color: map ? '#ffffff' : a.hue.hair, stuff: 'hair', gloss: 0.55, map });
@@ -308,7 +376,7 @@ export const hangWeights = (rig: Rig, seat: HeadSeat): ((y: number) => Weights) 
 
 /* ---------- 配件 ---------- */
 export function gearParts(a: Avatar, rig: Rig): Part[] {
-  const head = headModel(a.head);
+  const head = headFor(a.head, rig.body.mold);
   const seat = seatOf(rig);
   const g = a.gear;
   const pate = pateOf(head, 1.5 * (a.hair.volume / 100));
@@ -373,7 +441,7 @@ export function gearParts(a: Avatar, rig: Rig): Part[] {
 
 /* ---------- 衣服 ---------- */
 export function wearParts(a: Avatar, w: Wardrobe): Part[] {
-  const skin = paint({ color: a.hue.skin, stuff: 'skin' });
+  const skin = w.face ? loadedSkin(a, 'body') : paint({ color: a.hue.skin, stuff: 'skin' });
   const out: Part[] = w.skin.map((p) => ({ ...p, paint: skin }));
   const joined = a.outfit.bottom.joined && a.outfit.top.on;
   /* 穿裙子而且沒有自己選過顏色：打底的當安全褲，和裙子同一個深色 */

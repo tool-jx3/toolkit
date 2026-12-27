@@ -2,6 +2,7 @@
  * 頭與臉的形狀：一圈一圈的橫切面接成的面。頭的座標：原點是頭的關節、+y 往上、+z 往前，標準頭高約 23 公分。
  * 五官不是凹凸，是貼在臉上的薄片（face.ts），所以這裡只要給「臉上 (x, y) 的那一點在哪裡」（FaceMap）。
  */
+import type { HeadMold, Mold } from './anime/mold';
 import { Builder, type Geo, mirrorGeo, sheet, withNormals } from './mesh';
 
 export interface HeadShape {
@@ -98,11 +99,119 @@ export interface HeadModel {
   center: readonly [number, number, number];
   face: FaceMap;
   geo: Geo;
+  /** 載入的人體：五官在哪裡（眼鏡、口罩、鬍子要對準） */
+  spots?: Pick<HeadMold, 'eye' | 'mouthY'>;
 }
 export interface FaceMap {
   /** 臉的正面 (x, y) 那一點的 z */
   z(x: number, y: number): number;
   normal(x: number, y: number): [number, number, number];
+}
+/** 正面的高度圖：臉上 (x, y) 的那一點在哪裡 */
+export function faceMapOf(geo: Pick<Geo, 'position' | 'index'>): FaceMap {
+  const p = geo.position;
+  const STEP = 0.16;
+  const X0 = -9.6;
+  const Y0 = -2.4;
+  const NX = 121;
+  const NY = 156;
+  const map = new Float32Array(NX * NY).fill(Number.NaN);
+  for (let i = 0; i < geo.index.length; i += 3) {
+    const t = [0, 1, 2].map((j) => (geo.index[i + j] as number) * 3) as [number, number, number];
+    const g = (j: number, k: number) => p[(t[j] as number) + k] as number;
+    if (Math.max(g(0, 2), g(1, 2), g(2, 2)) < -0.6) continue;
+    const den =
+      (g(1, 1) - g(2, 1)) * (g(0, 0) - g(2, 0)) + (g(2, 0) - g(1, 0)) * (g(0, 1) - g(2, 1));
+    if (Math.abs(den) < 1e-9) continue;
+    const xs = [g(0, 0), g(1, 0), g(2, 0)];
+    const ys = [g(0, 1), g(1, 1), g(2, 1)];
+    const x1 = Math.min(NX - 1, Math.floor((Math.max(...xs) - X0) / STEP));
+    const y1 = Math.min(NY - 1, Math.floor((Math.max(...ys) - Y0) / STEP));
+    for (let iy = Math.max(0, Math.ceil((Math.min(...ys) - Y0) / STEP)); iy <= y1; iy++)
+      for (let ix = Math.max(0, Math.ceil((Math.min(...xs) - X0) / STEP)); ix <= x1; ix++) {
+        const x = X0 + ix * STEP;
+        const y = Y0 + iy * STEP;
+        const a = ((g(1, 1) - g(2, 1)) * (x - g(2, 0)) + (g(2, 0) - g(1, 0)) * (y - g(2, 1))) / den;
+        const b = ((g(2, 1) - g(0, 1)) * (x - g(2, 0)) + (g(0, 0) - g(2, 0)) * (y - g(2, 1))) / den;
+        const c = 1 - a - b;
+        if (a < -1e-6 || b < -1e-6 || c < -1e-6) continue;
+        const z = a * g(0, 2) + b * g(1, 2) + c * g(2, 2);
+        const k = iy * NX + ix;
+        if (!(z <= (map[k] as number))) map[k] = z;
+      }
+  }
+  const cell = (ix: number, iy: number) =>
+    map[Math.min(NY - 1, Math.max(0, iy)) * NX + Math.min(NX - 1, Math.max(0, ix))] as number;
+  const z = (x: number, y: number): number => {
+    let px = x;
+    /* 超出臉的邊緣：往中間找 */
+    for (let n = 0; n < 60; n++) {
+      const u = (px - X0) / STEP;
+      const v = (y - Y0) / STEP;
+      const [i, j] = [Math.floor(u), Math.floor(v)];
+      const [s, t] = [u - i, v - j];
+      const r =
+        (cell(i, j) * (1 - s) + cell(i + 1, j) * s) * (1 - t) +
+        (cell(i, j + 1) * (1 - s) + cell(i + 1, j + 1) * s) * t;
+      if (!Number.isNaN(r)) return r - Math.abs(px - x) * 1.6;
+      px *= 0.98;
+    }
+    return 6;
+  };
+  return {
+    z,
+    normal(x, y) {
+      const e = 0.3;
+      const dx = (z(x + e, y) - z(x - e, y)) / (2 * e);
+      const dy = (z(x, y + e) - z(x, y - e)) / (2 * e);
+      const l = Math.hypot(dx, dy, 1);
+      return [-dx / l, -dy / l, 1 / l];
+    },
+  };
+}
+/** 從中心往外的距離：頭髮貼著頭走用的 */
+export function reachOf(
+  p: Float32Array,
+  center: readonly [number, number, number],
+): HeadModel['reach'] {
+  const AZ = 48;
+  const EL = 32;
+  const far = new Float32Array(AZ * (EL + 1));
+  for (let i = 0; i < p.length; i += 3) {
+    const [x, y, zz] = [
+      (p[i] as number) - center[0],
+      (p[i + 1] as number) - center[1],
+      (p[i + 2] as number) - center[2],
+    ];
+    const l = Math.hypot(x, y, zz);
+    const a = Math.round((Math.atan2(x, zz) / (Math.PI * 2)) * AZ + AZ) % AZ;
+    const e = Math.round((Math.acos(Math.max(-1, Math.min(1, y / l))) / Math.PI) * EL);
+    const k = e * AZ + a;
+    if (l > (far[k] as number)) far[k] = l;
+  }
+  for (let e = 0; e <= EL; e++)
+    for (let a = 0; a < AZ; a++)
+      if (!far[e * AZ + a]) {
+        let v = 0;
+        for (let d = 1; d < AZ && !v; d++)
+          v = Math.max(
+            far[e * AZ + ((a + d) % AZ)] as number,
+            far[e * AZ + ((a - d + AZ) % AZ)] as number,
+          );
+        far[e * AZ + a] = v || 9;
+      }
+  return (x, y, zz) => {
+    const l = Math.hypot(x, y, zz) || 1;
+    const a = (Math.atan2(x, zz) / (Math.PI * 2)) * AZ + AZ;
+    const e = (Math.acos(Math.max(-1, Math.min(1, y / l))) / Math.PI) * EL;
+    const [a0, e0] = [Math.floor(a), Math.min(EL - 1, Math.floor(e))];
+    const [s, t] = [a - a0, e - e0];
+    const g = (i: number, j: number) => far[j * AZ + (i % AZ)] as number;
+    return (
+      (g(a0, e0) * (1 - s) + g(a0 + 1, e0) * s) * (1 - t) +
+      (g(a0, e0 + 1) * (1 - s) + g(a0 + 1, e0 + 1) * s) * t
+    );
+  };
 }
 const cache = new Map<string, HeadModel>();
 export function headModel(shape: HeadShape): HeadModel {
@@ -153,66 +262,8 @@ export function headModel(shape: HeadShape): HeadModel {
   const ROWS = HEAD_ROWS;
   let geo = sheet(ROWS, COLS, (v, u) => point(v, u * Math.PI * 2), { closed: true });
 
-  /* 正面的高度圖 */
-  const STEP = 0.16;
-  const X0 = -9.6;
-  const Y0 = -2.4;
-  const NX = 121;
-  const NY = 156;
-  const map = new Float32Array(NX * NY).fill(Number.NaN);
   const p = geo.position;
-  for (let i = 0; i < geo.index.length; i += 3) {
-    const t = [0, 1, 2].map((j) => (geo.index[i + j] as number) * 3) as [number, number, number];
-    const g = (j: number, k: number) => p[(t[j] as number) + k] as number;
-    if (Math.max(g(0, 2), g(1, 2), g(2, 2)) < -0.6) continue;
-    const den =
-      (g(1, 1) - g(2, 1)) * (g(0, 0) - g(2, 0)) + (g(2, 0) - g(1, 0)) * (g(0, 1) - g(2, 1));
-    if (Math.abs(den) < 1e-9) continue;
-    const xs = [g(0, 0), g(1, 0), g(2, 0)];
-    const ys = [g(0, 1), g(1, 1), g(2, 1)];
-    const x1 = Math.min(NX - 1, Math.floor((Math.max(...xs) - X0) / STEP));
-    const y1 = Math.min(NY - 1, Math.floor((Math.max(...ys) - Y0) / STEP));
-    for (let iy = Math.max(0, Math.ceil((Math.min(...ys) - Y0) / STEP)); iy <= y1; iy++)
-      for (let ix = Math.max(0, Math.ceil((Math.min(...xs) - X0) / STEP)); ix <= x1; ix++) {
-        const x = X0 + ix * STEP;
-        const y = Y0 + iy * STEP;
-        const a = ((g(1, 1) - g(2, 1)) * (x - g(2, 0)) + (g(2, 0) - g(1, 0)) * (y - g(2, 1))) / den;
-        const b = ((g(2, 1) - g(0, 1)) * (x - g(2, 0)) + (g(0, 0) - g(2, 0)) * (y - g(2, 1))) / den;
-        const c = 1 - a - b;
-        if (a < -1e-6 || b < -1e-6 || c < -1e-6) continue;
-        const z = a * g(0, 2) + b * g(1, 2) + c * g(2, 2);
-        const k = iy * NX + ix;
-        if (!(z <= (map[k] as number))) map[k] = z;
-      }
-  }
-  const cell = (ix: number, iy: number) =>
-    map[Math.min(NY - 1, Math.max(0, iy)) * NX + Math.min(NX - 1, Math.max(0, ix))] as number;
-  const z = (x: number, y: number): number => {
-    let px = x;
-    /* 超出臉的邊緣：往中間找 */
-    for (let n = 0; n < 60; n++) {
-      const u = (px - X0) / STEP;
-      const v = (y - Y0) / STEP;
-      const [i, j] = [Math.floor(u), Math.floor(v)];
-      const [s, t] = [u - i, v - j];
-      const r =
-        (cell(i, j) * (1 - s) + cell(i + 1, j) * s) * (1 - t) +
-        (cell(i, j + 1) * (1 - s) + cell(i + 1, j + 1) * s) * t;
-      if (!Number.isNaN(r)) return r - Math.abs(px - x) * 1.6;
-      px *= 0.98;
-    }
-    return 6;
-  };
-  const face: FaceMap = {
-    z,
-    normal(x, y) {
-      const e = 0.3;
-      const dx = (z(x + e, y) - z(x - e, y)) / (2 * e);
-      const dy = (z(x, y + e) - z(x, y - e)) / (2 * e);
-      const l = Math.hypot(dx, dy, 1);
-      return [-dx / l, -dy / l, 1 / l];
-    },
-  };
+  const face = faceMapOf(geo);
 
   /* 臉的明暗要乾淨：法線往「一顆蛋」靠過去，鼻子、嘴不會有髒髒的影子 */
   const center = [0, 9.4, -0.7] as const;
@@ -232,50 +283,48 @@ export function headModel(shape: HeadShape): HeadModel {
   }
   geo = { ...geo, normal };
 
-  /* 從中心往外的距離：頭髮貼著頭走用的 */
-  const AZ = 48;
-  const EL = 32;
-  const far = new Float32Array(AZ * (EL + 1));
-  for (let i = 0; i < p.length; i += 3) {
-    const [x, y, zz] = [
-      (p[i] as number) - center[0],
-      (p[i + 1] as number) - center[1],
-      (p[i + 2] as number) - center[2],
-    ];
-    const l = Math.hypot(x, y, zz);
-    const a = Math.round((Math.atan2(x, zz) / (Math.PI * 2)) * AZ + AZ) % AZ;
-    const e = Math.round((Math.acos(Math.max(-1, Math.min(1, y / l))) / Math.PI) * EL);
-    const k = e * AZ + a;
-    if (l > (far[k] as number)) far[k] = l;
-  }
-  for (let e = 0; e <= EL; e++)
-    for (let a = 0; a < AZ; a++)
-      if (!far[e * AZ + a]) {
-        let v = 0;
-        for (let d = 1; d < AZ && !v; d++)
-          v = Math.max(
-            far[e * AZ + ((a + d) % AZ)] as number,
-            far[e * AZ + ((a - d + AZ) % AZ)] as number,
-          );
-        far[e * AZ + a] = v || 9;
-      }
-  const reach = (x: number, y: number, zz: number): number => {
-    const l = Math.hypot(x, y, zz) || 1;
-    const a = (Math.atan2(x, zz) / (Math.PI * 2)) * AZ + AZ;
-    const e = (Math.acos(Math.max(-1, Math.min(1, y / l))) / Math.PI) * EL;
-    const [a0, e0] = [Math.floor(a), Math.min(EL - 1, Math.floor(e))];
-    const [s, t] = [a - a0, e - e0];
-    const g = (i: number, j: number) => far[j * AZ + (i % AZ)] as number;
-    return (
-      (g(a0, e0) * (1 - s) + g(a0 + 1, e0) * s) * (1 - t) +
-      (g(a0, e0 + 1) * (1 - s) + g(a0 + 1, e0 + 1) * s) * t
-    );
-  };
+  const reach = reachOf(p, center);
   const model: HeadModel = { shape, point, reach, center, face, geo };
   if (cache.size > 16) cache.clear();
   cache.set(key, model);
   return model;
 }
+
+const molds = new WeakMap<HeadMold, HeadModel>();
+/** 載入的人體的頭：形狀照量到的，方向照這個工具的頭 */
+export function headOfMold(m: HeadMold): HeadModel {
+  const hit = molds.get(m);
+  if (hit) return hit;
+  const plain = headModel(plainHead());
+  const { center } = plain;
+  const reach = reachOf(m.position, center);
+  const geo: Geo = {
+    position: m.position,
+    index: m.index,
+    normal: new Float32Array(m.position.length),
+    uv: new Float32Array((m.position.length / 3) * 2),
+  };
+  const model: HeadModel = {
+    shape: plain.shape,
+    center,
+    reach,
+    geo,
+    face: faceMapOf(geo),
+    point(v, a) {
+      const [x, y, z] = plain.point(v, a);
+      const d = [x - center[0], y - center[1], z - center[2]] as const;
+      const l = Math.hypot(...d) || 1;
+      const r = reach(...d) / l;
+      return [center[0] + d[0] * r, center[1] + d[1] * r, center[2] + d[2] * r];
+    },
+    spots: { eye: m.eye, mouthY: m.mouthY },
+  };
+  molds.set(m, model);
+  return model;
+}
+/** 這個角色的頭 */
+export const headFor = (shape: HeadShape, mold?: Mold): HeadModel =>
+  mold ? headOfMold(mold.head) : headModel(shape);
 
 /* ---------- 耳朵 ---------- */
 

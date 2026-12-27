@@ -2,7 +2,7 @@
 import type { HandShape } from '@/core/doll/hands';
 import { motionOf } from '@/core/doll/motions';
 import type { ClothSlot, GEAR_KINDS, GearSlot, Hues } from './avatar';
-import type { Figure } from './body';
+import type { FigureKey } from './body';
 import type { RollPart } from './characters';
 import type { BrowKind, EyeShape, Face, LashKind, MarkKind, MouthKind, NoseKind } from './face';
 import type { EarKind, HeadShape } from './head';
@@ -36,7 +36,7 @@ import type {
 
 type GearNames = { [K in GearSlot]: Record<(typeof GEAR_KINDS)[K][number], string> };
 
-export const BODY_LABEL: Record<keyof Figure, string> = {
+export const BODY_LABEL: Record<FigureKey, string> = {
   height: '身高',
   head: '頭的大小',
   shoulder: '肩寬',

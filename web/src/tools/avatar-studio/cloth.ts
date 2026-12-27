@@ -3,9 +3,19 @@
  * 每一塊布都用身體的骨頭權重，所以擺姿勢時跟著動。
  */
 import { SIDES, type Side, signOf } from '@/core/doll/skeleton';
-import { type Field, type Hoop, meshSolids, place, type Shape, type Solid, tube } from '@/core/sdf';
+import {
+  type Field,
+  type Hoop,
+  meshSolids,
+  place,
+  type Shape,
+  type Solid,
+  tube,
+  union,
+} from '@/core/sdf';
+import { girthShape, radiusAt } from './anime/mold';
 import type { Figure } from './body';
-import { trunkHoops } from './body';
+import { foreArm, trunkHoops, upperArm } from './body';
 import {
   Builder,
   fromSolid,
@@ -61,6 +71,10 @@ interface AddOptions {
   glow?: number;
   alpha?: number;
 }
+const grown =
+  (f: Field, by: number): Field =>
+  (x, y, z) =>
+    f(x, y, z) - by;
 export class Tailor {
   readonly bind: Binder;
   readonly out: Garment = nothing();
@@ -115,6 +129,12 @@ export class Tailor {
   legFrame = (side: Side) => this.rig.frame(`thigh${side}`);
   /** 手臂的粗細（t：肩膀 0～手腕 1） */
   armRadius(t: number): number {
+    const { mold } = this.fig;
+    if (mold) {
+      const { upper, fore } = mold.metrics;
+      const d = t * this.armLength;
+      return d < upper ? radiusAt(mold.arm, -d) : radiusAt(mold.fore, -Math.min(fore, d - upper));
+    }
     const k = (this.fig.limb / 100) * lerp(0.84, 1.02, this.fig.frame / 100);
     return k * (t < 0.5 ? lerp(4.6, 3.4, t * 2) : lerp(3.4, 2.4, t * 2 - 1));
   }
@@ -129,14 +149,34 @@ export class Tailor {
       ),
     );
     /* 喇叭袖口的角落比較遠：範圍放大，網格才不會少一塊 */
-    return { ...s, r: s.r + Math.max(...hoops.map((h) => h[1])) };
+    const tubeShape = { ...s, r: s.r + Math.max(...hoops.map((h) => h[1])) };
+    if (!this.fig.mold) return tubeShape;
+    const room = Math.min(...hoops.map(([t, r]) => r - this.armRadius(Math.max(0, t))));
+    return this.around(
+      tubeShape,
+      [
+        place(this.armFrame(side), upperArm(this.rig, this.fig, side)),
+        place(this.rig.frame(`fore${side}`), foreArm(this.rig, this.fig, 0, side)),
+      ],
+      Math.max(0.4, room),
+    );
+  }
+  /** 載入的人體手腳不是正圓的（小腿肚、前臂會偏一邊）：管子至少要包住 by 公分的外面 */
+  around(shape: Shape, inner: readonly Shape[], by: number): Shape {
+    if (!this.fig.mold) return shape;
+    return union([shape, ...inner.map((v) => ({ ...v, f: grown(v.f, by), r: v.r + by }))], 0.8);
   }
   trunk(
     easeBy: number | ((y: number) => number),
     flat = 0,
     extra: (h: Hoop[]) => Hoop[] = (h) => h,
   ): Shape {
-    return tube(extra(trunkHoops(this.rig, this.fig, easeBy, flat)), { end: 2, steep: 1.35 });
+    const hoops = extra(trunkHoops(this.rig, this.fig, easeBy, flat));
+    const shape = tube(hoops, { end: 2, steep: 1.35 });
+    const { mold } = this.fig;
+    if (!mold) return shape;
+    /* 載入的人體：外形照量到的，一圈一圈的只負責延長出去的下襬 */
+    return union([girthShape(mold.trunk, easeBy, flat, 2), shape], 1.2);
   }
 
   /** 放進去：印花的座標、權重、邊緣的厚度都在這裡加 */
