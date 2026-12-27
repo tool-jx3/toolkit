@@ -1,0 +1,1709 @@
+[
+  {
+    "id": "fireball",
+    "name": "熾焰火球",
+    "note": "火球拖著火尾向前飛，命中爆出弧光與火星，接觸處留下漸暗的裂紋。",
+    "kind": "shot",
+    "schools": ["fire"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff823e" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "plasma-bolt",
+    "name": "電漿尖矢",
+    "note": "亮白箭頭帶著藍色閃電往前飛，身後留下細小火花。",
+    "kind": "shot",
+    "schools": [],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#73e3ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "ice-shard",
+    "name": "霜晶飛矢",
+    "note": "六角冰陣凝聚霜晶飛矢高速破空，落地炸開綻放冰冠、星芒與蔓延地霜，最後碎成冰塵消散。",
+    "kind": "shot",
+    "schools": ["ice"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#4ee8ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.25, "max": 1, "value": 1 },
+      { "key": "intensity", "type": "number", "min": 0.45, "max": 1.85, "value": 1.05 },
+      { "key": "crystalSharpness", "type": "number", "min": 0.4, "max": 1.85, "value": 1.15 },
+      { "key": "trailIntensity", "type": "number", "min": 0, "max": 1.8, "value": 1 },
+      { "key": "impactScale", "type": "number", "min": 0.5, "max": 1.7, "value": 1 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2.2, "value": 1 },
+      { "key": "secondaryColor", "type": "color", "value": "#8b5cf6" }
+    ]
+  },
+  {
+    "id": "arcane-missile",
+    "name": "符晶飛彈",
+    "note": "三顆魔法水晶一邊繞圈一邊前進，身後拖著發光圖案。",
+    "kind": "shot",
+    "schools": ["arcane"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#c99aff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 6, "value": 3 },
+      { "key": "spread", "type": "number", "min": 0.5, "max": 3, "value": 1 }
+    ]
+  },
+  {
+    "id": "continuous-beam",
+    "name": "繞絲光束",
+    "note": "細光線持續往前射，光絲繞著它轉，打中時冒出火花。",
+    "kind": "beam",
+    "schools": [],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff6555" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "pulse-beam",
+    "name": "環脈射線",
+    "note": "光線上亮起一顆顆光球，光圈沿著光線往前跑。",
+    "kind": "beam",
+    "schools": [],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#71e7dc" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 8, "value": 4 }
+    ]
+  },
+  {
+    "id": "charged-beam",
+    "name": "蓄能光炮",
+    "note": "先聚起亮光再持續發射，打中的地方不斷噴出亮光與光圈。",
+    "kind": "beam",
+    "schools": [],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#f6c76c" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "arc-ray",
+    "name": "分岔雷流",
+    "note": "藍白閃電連接兩端，小閃電在旁跳動，打中時炸出火花。",
+    "kind": "beam",
+    "schools": ["storm"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#2878ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 12, "value": 6 }
+    ]
+  },
+  {
+    "id": "healing-field",
+    "name": "療光法陣",
+    "note": "地上的魔法圖案一圈圈發光，小十字向上飄，適合補血時使用。",
+    "kind": "area",
+    "schools": ["light"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#86e9b2" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "burning-ground",
+    "name": "炎紋灼地",
+    "note": "地面裂縫發出紅光，火舌不斷冒出又散去，像正在燃燒。",
+    "kind": "area",
+    "schools": ["fire"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff914a" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "frost-field",
+    "name": "六芒霜陣",
+    "note": "雪花形的魔法圖案向外亮起，上方有小冰屑慢慢閃光。",
+    "kind": "area",
+    "schools": ["ice"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#9bdfff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "magic-barrier",
+    "name": "符網結界",
+    "note": "半圓形光罩從地面升起，表面有發光格子與閃動的小方塊。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#bba3ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "fire-explosion",
+    "name": "白熱炎爆",
+    "note": "火球炸開並吹出一圈煙，火焰慢慢變成煙霧，留下小火星。",
+    "kind": "burst",
+    "schools": ["fire"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff5c26" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "energy-burst",
+    "name": "雷弧綻爆",
+    "note": "藍白亮光突然炸開，閃電向四周伸展，最後剩下零星電光。",
+    "kind": "burst",
+    "schools": ["storm"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#2878ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 24, "value": 12 }
+    ]
+  },
+  {
+    "id": "shockwave",
+    "name": "揚塵震波",
+    "note": "一圈塵土向外衝，捲起大片灰塵，小石頭再落回地面。",
+    "kind": "burst",
+    "schools": [],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#f0cf9d" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "ice-shatter",
+    "name": "裂晶霜爆",
+    "note": "冰柱先亮起裂紋，再炸成一塊塊飛散的小冰晶。",
+    "kind": "burst",
+    "schools": ["ice"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#b8e5ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 18, "value": 9 }
+    ]
+  },
+  {
+    "id": "wind-vortex",
+    "name": "捲葉風旋",
+    "note": "旋風不停往上捲，葉子穿過中央，地面的灰塵也被捲進去。",
+    "kind": "vortex",
+    "schools": ["wind"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#a4dfd1" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "dust-devil",
+    "name": "飛砂風旋",
+    "note": "一圈圈沙塵交錯往上捲，中央留著空隙，旁邊有砂石飛動。",
+    "kind": "vortex",
+    "schools": ["sand"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#dcbb87" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "fire-vortex",
+    "name": "捲焰風旋",
+    "note": "橙色火焰繞圈往上捲，底下的煙塵也被火光照亮。",
+    "kind": "vortex",
+    "schools": ["fire"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff884b" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "energy-vortex",
+    "name": "符環渦流",
+    "note": "發光帶繞圈往上捲，魔法圖案沿著中央的空隙流動。",
+    "kind": "vortex",
+    "schools": ["arcane"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#bba5ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "smoke-column",
+    "name": "湧升煙柱",
+    "note": "一團團煙往上冒，越高越散，也慢慢變淡。",
+    "kind": "smoke",
+    "schools": [],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#aeb9cb" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "ground-fog",
+    "name": "貼地薄霧",
+    "note": "薄霧貼著地面鋪開，讓場景有神祕感，也能遮住低處。",
+    "kind": "smoke",
+    "schools": [],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#a6c9ca" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "steam-jet",
+    "name": "沖天汽柱",
+    "note": "一股細長蒸汽快速往上衝，到頂端後散成薄霧。",
+    "kind": "smoke",
+    "schools": ["water"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#d1dfe8" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "smoke-puff",
+    "name": "驟散煙團",
+    "note": "一團煙快速膨脹再散去，適合出現、消失或落地時使用。",
+    "kind": "smoke",
+    "schools": [],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#b1afc8" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "flame-surge",
+    "name": "翻湧炎潮",
+    "note": "大片火焰像扇子一樣往上翻，邊緣散成小火星。",
+    "kind": "burst",
+    "schools": ["fire"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff823e" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 10, "value": 5 }
+    ]
+  },
+  {
+    "id": "frost-wheel",
+    "name": "晶齒冰輪",
+    "note": "帶著尖冰齒的冰輪快速旋轉，後面掉落細霜。",
+    "kind": "shot",
+    "schools": ["ice"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#a9dfff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "arcane-matrix",
+    "name": "浮符矩陣",
+    "note": "方格魔法圖案一格格連起來，空中的符號上下移動、重新排隊。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#bd9aff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 18, "value": 9 }
+    ]
+  },
+  {
+    "id": "thunder-strike",
+    "name": "渦雷落擊",
+    "note": "上方先聚起電光，再劈下藍白閃電，打中地面時炸出火花。",
+    "kind": "burst",
+    "schools": ["storm"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#2878ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "radiant-beam",
+    "name": "日輪輝柱",
+    "note": "圓形印記不斷射出明亮光柱，打中的地方像花瓣一樣綻開。",
+    "kind": "beam",
+    "schools": ["light"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ffe3a0" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "binding-curse",
+    "name": "鉤咒縛陣",
+    "note": "鉤子形的魔法圖案亮起，彎曲光帶輪流收緊，像要把人綁住。",
+    "kind": "area",
+    "schools": ["dark"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ae7be5" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 6, "value": 3 }
+    ]
+  },
+  {
+    "id": "thorn-crown",
+    "name": "棘蔓綻冠",
+    "note": "地上的魔法圖案長出帶刺藤蔓，葉子張開，花朵跟著亮起。",
+    "kind": "area",
+    "schools": ["nature"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#88d49a" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 8, "value": 4 }
+    ]
+  },
+  {
+    "id": "shadow-glaive",
+    "name": "殘影弧刃",
+    "note": "彎曲光刃旋轉著向前衝，身後留下幾道影子，再碎開消失。",
+    "kind": "shot",
+    "schools": ["shadow"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#a28bce" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "tidal-surge",
+    "name": "翻浪衝潮",
+    "note": "一道水浪向外推進，浪頭往前翻，邊緣散成泡沫和水滴。",
+    "kind": "burst",
+    "schools": ["water"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#66cddd" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "quicksand-seal",
+    "name": "聚砂咒印",
+    "note": "三角魔法圖案裡的沙堆輪流升起、崩落，周圍細沙往內流。",
+    "kind": "area",
+    "schools": ["sand"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#dfba7c" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 6, "value": 3 }
+    ]
+  },
+  {
+    "id": "astral-convergence",
+    "name": "星環聚爆",
+    "note": "星光繞圈聚到中央，縮成一團後炸開，留下閃亮的光痕。",
+    "kind": "burst",
+    "schools": ["astral"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#c1b8ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 20, "value": 10 }
+    ]
+  },
+  {
+    "id": "spiral-gale",
+    "name": "旋流風矛",
+    "note": "旋轉的風像長矛往前衝，身後的風痕慢慢變細、消失。",
+    "kind": "shot",
+    "schools": ["wind"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#b4e5d5" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "venom-pool",
+    "name": "沸泡毒陣",
+    "note": "地上的綠色魔法圖案冒出毒泡，泡泡破掉後散出小波紋與毒霧。",
+    "kind": "area",
+    "schools": ["poison"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#acdc6f" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 14, "value": 7 }
+    ]
+  },
+  {
+    "id": "magma-fissure",
+    "name": "熔脈地裂",
+    "note": "地面一路裂開發亮，石片被頂起再落下，最後只剩零星火光。",
+    "kind": "burst",
+    "schools": ["fire"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff823e" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 26, "value": 13 }
+    ]
+  },
+  {
+    "id": "prism-guard",
+    "name": "稜晶護壁",
+    "note": "幾片水晶盾拼成彎曲護牆，停止使用後再一片片收回。",
+    "kind": "shield",
+    "schools": ["light"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#73e3ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 7, "value": 7 }
+    ]
+  },
+  {
+    "id": "prism-parry",
+    "name": "稜晶瞬擋",
+    "note": "一道亮線突然閃過，小片水晶盾擋下一擊，散出碎光後消失。",
+    "kind": "shield",
+    "schools": ["light"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ffe3a0" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 4, "value": 4 }
+    ]
+  },
+  {
+    "id": "astral-gate",
+    "name": "星紋之門",
+    "note": "發光門框一段段展開，門內星光流動，停止使用後慢慢關上。",
+    "kind": "field",
+    "schools": ["astral"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#c1b8ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "soul-siphon",
+    "name": "暗能汲流",
+    "note": "一股股黑暗魔力從目標流回使用者，停止後把剩下的魔力收完。",
+    "kind": "beam",
+    "schools": ["dark"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#a883e8" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 18, "value": 9 }
+    ]
+  },
+  {
+    "id": "revival-bloom",
+    "name": "生機光綻",
+    "note": "柔光從低處聚起，再像花朵往上綻放，適合復活或補血。",
+    "kind": "burst",
+    "schools": ["nature", "light"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff8fbd" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 28, "value": 14 }
+    ]
+  },
+  {
+    "id": "frost-lance-rain",
+    "name": "霜矛落陣",
+    "note": "冰槍從空中接連落下，碰地後碎成小冰塊，霜痕再慢慢消失。",
+    "kind": "burst",
+    "schools": ["ice"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#a9dfff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 18, "value": 9 },
+      { "key": "spread", "type": "number", "min": 0.5, "max": 3, "value": 1 }
+    ]
+  },
+  {
+    "id": "venom-stream",
+    "name": "濺蝕毒流",
+    "note": "毒液往目標噴去，途中濺出水滴，停止後剩下的毒液會流完。",
+    "kind": "beam",
+    "schools": ["poison"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#acdc6f" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 16, "value": 8 }
+    ]
+  },
+  {
+    "id": "painterly-grass",
+    "name": "風拂草地",
+    "note": "像畫筆畫出的草地，點綴白色小花，草尖和花朵會隨風輕輕擺動。",
+    "kind": "field",
+    "schools": ["nature"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#829544" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.75 }
+    ]
+  },
+  {
+    "id": "dimensional-rend",
+    "name": "裂空碎斬",
+    "note": "刀光劃過時，背景像碎玻璃一樣錯開、散開，再慢慢恢復。",
+    "kind": "area",
+    "schools": ["astral"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#729dff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 4, "value": 2 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.3 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 32, "value": 18 },
+      { "key": "spread", "type": "number", "min": 0.5, "max": 4, "value": 2 },
+      { "key": "panelCount", "type": "whole", "min": 0, "max": 32, "value": 9 }
+    ]
+  },
+  {
+    "id": "black-hole",
+    "name": "渦光黑洞",
+    "note": "黑洞周圍的亮光不斷往內捲，後面的景物也像被吸力拉彎。",
+    "kind": "area",
+    "schools": ["astral"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ffab42" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 12, "value": 6 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 4, "value": 2 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 1 }
+    ]
+  },
+  {
+    "id": "azure-sweep",
+    "name": "蒼刃迴斬",
+    "note": "藍白刀光掃出接近一整圈，停留一下後，尾巴追上前端並消失。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#2878ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "weapon-smear",
+    "name": "流光刃影",
+    "note": "揮劍時留下透明的藍色光痕，停手後很快消失。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#2878ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 1, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "spatial-sweep",
+    "name": "裂空迴斬",
+    "note": "透明刀光掃過一圈，後面的景物被拉扯、錯開，再跟著刀光消失。",
+    "kind": "area",
+    "schools": ["astral"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#e9f5ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "spatial-smear",
+    "name": "裂空刃影",
+    "note": "揮劍時留下透明光痕，讓後面的景物跟著拉彎，停手後很快消失。",
+    "kind": "area",
+    "schools": ["astral"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#e9f5ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 1, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "darkchain-detonation",
+    "name": "闇鏈崩陣",
+    "note": "魔法陣把鎖鏈和煙吸向黑球，黑球縮小後炸開，震散鎖鏈並噴出紅紫閃電。",
+    "kind": "area",
+    "schools": ["dark"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#8300ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "electric-magic-arrow-strike",
+    "name": "金刃雷矢",
+    "note": "金色箭身纏著閃電往前飛，打中時炸出雷光與兩道光圈。",
+    "kind": "shot",
+    "schools": ["storm"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ffd36a" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "golden-chain-rain",
+    "name": "金鏈驟雨",
+    "note": "金鏈連落三波，箭頭插地炸出金色碎片；地裂散出柔光，碎片沿裂縫緩緩浮起。",
+    "kind": "area",
+    "schools": ["light"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ffd166" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 12, "value": 8 },
+      { "key": "spread", "type": "number", "min": 0.5, "max": 2, "value": 1 },
+      { "key": "textureDensity", "type": "number", "min": 0.25, "max": 3, "value": 0.7 },
+      { "key": "crackBloom", "type": "number", "min": 0, "max": 5, "value": 0.15 },
+      { "key": "crackBloomSpread", "type": "number", "min": 0.25, "max": 3, "value": 1 }
+    ]
+  },
+  {
+    "id": "billowing-airburst",
+    "name": "烈焰空爆",
+    "note": "火球在空中炸開，粗大的煙尾往四周噴出，火焰慢慢變成煙霧散去。",
+    "kind": "burst",
+    "schools": ["fire"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff7a24" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 2, "max": 6, "value": 4 }
+    ]
+  },
+  {
+    "id": "spell-indicator-circle",
+    "name": "紅色圓形預警",
+    "note": "紅色圓圈標出危險區，顏色慢慢填滿提醒攻擊將到，倒數結束後消失。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff303e" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 20, "value": 3 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "warningDuration", "type": "number", "min": 0.1, "max": 30, "value": 2 }
+    ]
+  },
+  {
+    "id": "spell-indicator-sector",
+    "name": "紅色扇形預警",
+    "note": "紅色扇形標出攻擊方向，顏色慢慢填滿提醒攻擊將到，大小和角度能調整。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff303e" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 20, "value": 3 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "angleDeg", "type": "number", "min": 5, "max": 360, "value": 90 },
+      { "key": "warningDuration", "type": "number", "min": 0.1, "max": 30, "value": 2 }
+    ]
+  },
+  {
+    "id": "spell-indicator-rectangle",
+    "name": "紅色長方形預警",
+    "note": "紅色長方形標出危險區，可從一端或中央向兩側填滿，提醒攻擊將到。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff303e" },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "warningDuration", "type": "number", "min": 0.1, "max": 30, "value": 2 },
+      { "key": "length", "type": "number", "min": 0.25, "max": 20, "value": 6 },
+      { "key": "width", "type": "number", "min": 0.25, "max": 20, "value": 3 },
+      {
+        "key": "fillMode",
+        "type": "pick",
+        "options": ["forward", "center-out"],
+        "value": "forward"
+      }
+    ]
+  },
+  {
+    "id": "sacred-relic-descent",
+    "name": "聖遺物治癒降臨",
+    "note": "多層白金法陣旋轉，三角錐砸地揚石，每兩秒推出水紋光波與中段煙浪。",
+    "kind": "area",
+    "schools": ["light"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#f5cc75" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "spread", "type": "number", "min": 0.5, "max": 1.5, "value": 1 }
+    ]
+  },
+  {
+    "id": "impact-frame",
+    "name": "衝擊格",
+    "note": "命中時閃過黑白剪影與星芒，收暗後炸出大片爆光，讓重擊更有力。",
+    "kind": "screen",
+    "schools": [],
+    "load": "high",
+    "params": [
+      { "key": "threshold", "type": "number", "min": 0, "max": 1, "value": 0.5 },
+      { "key": "softness", "type": "number", "min": 0, "max": 1, "value": 0.05 },
+      { "key": "strokeLength", "type": "number", "min": 0, "max": 1, "value": 0.65 },
+      { "key": "inkDensity", "type": "number", "min": 0, "max": 1, "value": 0.65 },
+      { "key": "backgroundSuppression", "type": "number", "min": 0, "max": 1, "value": 0.35 },
+      { "key": "starSize", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "starStrength", "type": "number", "min": 0, "max": 1, "value": 1 }
+    ]
+  },
+  {
+    "id": "verdant-restoration",
+    "name": "森光治癒",
+    "note": "自然系治癒特效，綠色柔光與飄葉環繞目標，呈現持續恢復的狀態。",
+    "kind": "area",
+    "schools": ["nature"],
+    "load": "medium",
+    "params": [{ "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }]
+  },
+  {
+    "id": "aegis-weave",
+    "name": "織光護盾",
+    "note": "魔法護盾特效，透明藍色護罩環繞目標，呈現受到保護的狀態。",
+    "kind": "shield",
+    "schools": ["arcane"],
+    "load": "medium",
+    "params": [{ "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }]
+  },
+  {
+    "id": "sustained-arc",
+    "name": "連續雷流",
+    "note": "持續雷電特效，分岔電流連接施放端與目標，適合表現持續電擊。",
+    "kind": "beam",
+    "schools": ["storm"],
+    "load": "medium",
+    "params": [{ "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }]
+  },
+  {
+    "id": "starblade-cataclysm",
+    "name": "星劍焚界",
+    "note": "劍化成金色星光，升空聚成四瓣核心，再射出光束燒開熔岩裂谷。",
+    "kind": "beam",
+    "schools": ["light", "fire"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ffd35a" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 }
+    ]
+  },
+  {
+    "id": "starblade-explosion",
+    "name": "星焰爆破",
+    "note": "白熱火光瞬間炸開，拋出碎石與火星，留下裂紋和翻滾濃煙。",
+    "kind": "burst",
+    "schools": ["light", "fire"],
+    "load": "medium",
+    "params": [{ "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }]
+  },
+  {
+    "id": "interactive-ground-fog",
+    "name": "互動貼地霧",
+    "note": "貼地薄霧隨推力翻捲，物體經過會留下慢慢填回的痕跡。",
+    "kind": "smoke",
+    "schools": [],
+    "load": "medium",
+    "params": [
+      { "key": "density", "type": "number", "min": 0.3, "max": 2, "value": 1 },
+      { "key": "strength", "type": "number", "min": 0.3, "max": 2, "value": 1 },
+      { "key": "swirl", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "recovery", "type": "number", "min": 0.5, "max": 2, "value": 1 }
+    ]
+  },
+  {
+    "id": "rolling-fireburst",
+    "name": "翻焰爆破",
+    "note": "大團火焰向外翻滾，逐漸變成濃煙，再從下往上破散。",
+    "kind": "burst",
+    "schools": ["fire", "light"],
+    "load": "low",
+    "params": [{ "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }]
+  },
+  {
+    "id": "comic-ink-arcs",
+    "name": "漫畫墨弧",
+    "note": "尖頭墨色圓弧向外散開，逐漸變細淡去，可切換八種筆觸。",
+    "kind": "burst",
+    "schools": [],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "inkStyle", "type": "whole", "min": 0, "max": 7, "value": 0 },
+      { "key": "inkArcCount", "type": "whole", "min": 0, "max": 32, "value": 9 },
+      { "key": "inkArcWidth", "type": "number", "min": 0.25, "max": 3, "value": 0.25 },
+      { "key": "inkArcLength", "type": "number", "min": 0.25, "max": 2, "value": 0.9 },
+      { "key": "inkRadius", "type": "number", "min": 0.5, "max": 2, "value": 0.7 },
+      { "key": "inkSpeed", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "inkIrregularity", "type": "number", "min": 0, "max": 1, "value": 0 },
+      { "key": "inkDryness", "type": "number", "min": 0, "max": 1, "value": 0.46 },
+      { "key": "inkOpacity", "type": "number", "min": 0.1, "max": 1, "value": 0.9 },
+      { "key": "inkArcDuration", "type": "number", "min": 0.2, "max": 1.5, "value": 0.75 },
+      { "key": "inkFadeStart", "type": "number", "min": 0.2, "max": 0.8, "value": 0.45 }
+    ]
+  },
+  {
+    "id": "ice-lance-study",
+    "name": "冰矛飛射",
+    "note": "晶片聚攏鍛成冰矛，爆發射出，命中炸開碎冰與冰霧。",
+    "kind": "shot",
+    "schools": ["ice"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#d4e8ed" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "bloom", "type": "number", "min": 0, "max": 3, "value": 1.1 },
+      { "key": "shiny", "type": "number", "min": 0, "max": 3, "value": 1 }
+    ]
+  },
+  {
+    "id": "ice-shield-study",
+    "name": "冰晶護盾",
+    "note": "冰板拼成弧面護盾，維持一段時間後碎落。",
+    "kind": "shield",
+    "schools": ["ice"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#d4e8ed" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "bloom", "type": "number", "min": 0, "max": 3, "value": 1.1 },
+      { "key": "shiny", "type": "number", "min": 0, "max": 3, "value": 1 }
+    ]
+  },
+  {
+    "id": "ground-freeze-study",
+    "name": "地面冰封",
+    "note": "冰晶從地底衝出，寒氣持續翻湧，最後炸成碎冰。",
+    "kind": "area",
+    "schools": ["ice"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#d4e8ed" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "bloom", "type": "number", "min": 0, "max": 3, "value": 1.1 },
+      { "key": "shiny", "type": "number", "min": 0, "max": 3, "value": 1 }
+    ]
+  },
+  {
+    "id": "anime-flame-shield",
+    "name": "烈焰繞流",
+    "note": "火焰撞上圓球或方塊，沿表面翻捲，最後散成濃煙。",
+    "kind": "beam",
+    "schools": ["fire"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff761f" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }
+    ]
+  },
+  {
+    "id": "ice-pillar-skill",
+    "name": "冰柱突刺",
+    "note": "冰柱沿地面向前竄起，冒出寒霧，最後炸成四散的碎冰。",
+    "kind": "area",
+    "schools": ["ice"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#22b8f0" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.65 }
+    ]
+  },
+  {
+    "id": "arcane-arrow-rain",
+    "name": "奧術箭雨",
+    "note": "箭雨落地後，每支箭齊亮白金四芒星，金羽飛散，紫色爆風掃過外圈。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#9700ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.5 },
+      { "key": "quantity", "type": "whole", "min": 8, "max": 128, "value": 64 },
+      { "key": "spread", "type": "number", "min": 0.5, "max": 2, "value": 1 }
+    ]
+  },
+  {
+    "id": "celestial-arrow-rain",
+    "name": "星穹箭雨",
+    "note": "藍金法陣召來斜落的箭雨，最後一支巨箭擊地，激起光柱與裂紋。",
+    "kind": "area",
+    "schools": ["light", "arcane"],
+    "load": "low",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "quantity", "type": "whole", "min": 10, "max": 180, "value": 110 },
+      { "key": "spread", "type": "number", "min": 0.5, "max": 1.5, "value": 1 }
+    ]
+  },
+  {
+    "id": "hellfire-pillar",
+    "name": "獄炎火柱",
+    "note": "地面法陣炸出大片熔岩，火柱接著向前奔燒，留下發亮的裂痕。",
+    "kind": "area",
+    "schools": ["fire"],
+    "load": "unassessed",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      {
+        "key": "theme",
+        "type": "pick",
+        "options": ["hellfire", "abyssal", "violet", "venom"],
+        "value": "hellfire"
+      }
+    ]
+  },
+  {
+    "id": "energy-sword-wave",
+    "name": "扇形劍氣",
+    "note": "月牙劍氣呈扇形飛出，沿途劃開地面、濺起火花與碎石，適合範圍斬擊。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 5, "value": 5 },
+      { "key": "spread", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      {
+        "key": "theme",
+        "type": "pick",
+        "options": ["azure", "crimson", "void", "solar"],
+        "value": "azure"
+      }
+    ]
+  },
+  {
+    "id": "meteor-strike",
+    "name": "流星墜擊",
+    "note": "燃燒的流星落地炸開，濺起碎石與火花，留下濃煙和發亮的裂痕。",
+    "kind": "area",
+    "schools": ["fire"],
+    "load": "medium",
+    "params": [{ "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }]
+  },
+  {
+    "id": "dark-pillar-burst",
+    "name": "黑暗光柱爆發",
+    "note": "白線聚起黑色光柱，紫藍雷光撕開天空，地面三度震出碎石，適合範圍魔法。",
+    "kind": "area",
+    "schools": ["dark"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "circleDiameter", "type": "number", "min": 0.25, "max": 2, "value": 2 },
+      { "key": "pillarHeight", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "pillarWidth", "type": "number", "min": 0.25, "max": 4, "value": 2 }
+    ]
+  },
+  {
+    "id": "flame-magic-bolt",
+    "name": "火焰魔法彈",
+    "note": "紫紅火球拖著火焰向前飛，命中時炸出星光、火花和煙霧。",
+    "kind": "shot",
+    "schools": ["fire"],
+    "load": "low",
+    "params": [{ "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }]
+  },
+  {
+    "id": "lightning-fire-tornado",
+    "name": "雷焰龍捲",
+    "note": "紅焰捲成龍捲風，藍色閃電沿外圈跳動，適合大範圍魔法。",
+    "kind": "area",
+    "schools": ["fire", "storm"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#d91644" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 1 }
+    ]
+  },
+  {
+    "id": "thousand-slashes",
+    "name": "一瞬千斬",
+    "note": "紅橙刀光接連劃過，交錯成一場斬擊風暴，在地面留下發亮的裂痕。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff5514" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 4, "value": 2 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 1 },
+      { "key": "duration", "type": "number", "min": 1, "max": 8, "value": 2.5 }
+    ]
+  },
+  {
+    "id": "dark-lightning",
+    "name": "暗雷風暴",
+    "note": "黑雲聚起紅色閃電，劈地炸出光圈與碎石，適合範圍魔法。",
+    "kind": "area",
+    "schools": ["dark", "storm"],
+    "load": "medium",
+    "params": [{ "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }]
+  },
+  {
+    "id": "energy-blade-flying-slash",
+    "name": "蒼刃連爆",
+    "note": "藍色月牙劍氣接連飛出，擊中時爆出更多劍光，火花與碎石四散。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#0095ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 1 },
+      { "key": "quantity", "type": "whole", "min": 1, "max": 16, "value": 8 }
+    ]
+  },
+  {
+    "id": "hyperdimensional-meteor-arrow",
+    "name": "超時空流星箭",
+    "note": "紫藍傳送門射出成串流星箭，落地炸出白光、碎石與發亮裂痕。",
+    "kind": "area",
+    "schools": ["arcane"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "quantity", "type": "whole", "min": 12, "max": 60, "value": 60 },
+      { "key": "arrowSize", "type": "number", "min": 0.5, "max": 1.75, "value": 1 },
+      { "key": "blastSize", "type": "number", "min": 0.5, "max": 1.5, "value": 1 },
+      { "key": "blastGlow", "type": "number", "min": 0, "max": 2, "value": 1 }
+    ]
+  },
+  {
+    "id": "doomsday-meteor",
+    "name": "末日隕石墜落",
+    "note": "巨型隕石撞破雲層，砸裂地面後炸出火柱，碎石和煙塵向外翻湧。",
+    "kind": "area",
+    "schools": ["fire"],
+    "load": "medium",
+    "params": [{ "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }]
+  },
+  {
+    "id": "fire-god-sword",
+    "name": "火神劍墜落",
+    "note": "燃燒的巨劍從烏雲墜落，劈開地面，炸出火柱、熔岩裂縫與碎石。",
+    "kind": "area",
+    "schools": ["fire"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "coreColor", "type": "color", "value": "#fff5c4" },
+      { "key": "flameColor", "type": "color", "value": "#ff7a14" },
+      { "key": "deepColor", "type": "color", "value": "#9c1224" },
+      { "key": "cloudColor", "type": "color", "value": "#1c141d" },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 3, "value": 1 },
+      { "key": "turbulence", "type": "number", "min": 0, "max": 3, "value": 1 },
+      { "key": "blastScale", "type": "number", "min": 0.5, "max": 2, "value": 1 }
+    ]
+  },
+  {
+    "id": "dark-gravity-sphere",
+    "name": "暗黑重力球",
+    "note": "紫黑巨球吸起碎石與電光，落地炸開光環與發亮裂痕。",
+    "kind": "area",
+    "schools": ["dark"],
+    "load": "medium",
+    "params": [{ "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }]
+  },
+  {
+    "id": "dark-annihilation-beam",
+    "name": "黑暗死滅光",
+    "note": "黑洞球先聚集紅紫暗能，再射出粗大黑紅光束轟擊地面，震出大量飛石並留下焦黑光痕。",
+    "kind": "beam",
+    "schools": ["dark"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff0868" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.35, "max": 1, "value": 1 },
+      { "key": "outerAuraColor", "type": "color", "value": "#6d1cff" },
+      { "key": "beamRadius", "type": "number", "min": 0.4, "max": 2.2, "value": 1 },
+      { "key": "orbScale", "type": "number", "min": 0.4, "max": 2, "value": 1 },
+      { "key": "impactScale", "type": "number", "min": 0.4, "max": 2, "value": 1 },
+      { "key": "rockScale", "type": "number", "min": 0.3, "max": 2.5, "value": 1 },
+      { "key": "inkTurbulence", "type": "number", "min": 0.2, "max": 2, "value": 1 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2.2, "value": 1 },
+      { "key": "beamDuration", "type": "number", "min": 1, "max": 12, "value": 4 }
+    ]
+  },
+  {
+    "id": "colorful-big-explosion",
+    "name": "七彩流星",
+    "note": "彩虹流星高速俯衝撞地，炸出七彩火雲、閃電、衝擊環與發光地裂，碎片四散飛舞。",
+    "kind": "area",
+    "schools": ["fire", "arcane"],
+    "load": "medium",
+    "params": [{ "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 }]
+  },
+  {
+    "id": "fireworks-bloom",
+    "name": "煙花綻放",
+    "note": "多枚煙花從地面接連升空綻放，炸出五彩菊花光束、閃亮星塵與垂落金雨。",
+    "kind": "burst",
+    "schools": ["fire", "light"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#00e5ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.35, "max": 1, "value": 1 },
+      { "key": "colorB", "type": "color", "value": "#ff0055" },
+      { "key": "colorC", "type": "color", "value": "#ffcc00" },
+      { "key": "colorD", "type": "color", "value": "#0066ff" },
+      { "key": "fireworkCount", "type": "whole", "min": 4, "max": 36, "value": 36 },
+      { "key": "burstSize", "type": "number", "min": 0.6, "max": 1.8, "value": 1 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2.2, "value": 1 },
+      { "key": "gravityDroop", "type": "number", "min": 0.4, "max": 1.8, "value": 1 },
+      { "key": "launchSpread", "type": "number", "min": 0.5, "max": 1.8, "value": 1 },
+      { "key": "hueShift", "type": "number", "min": -180, "max": 180, "value": 0 }
+    ]
+  },
+  {
+    "id": "thunderstorm",
+    "name": "雷鳴暴風雨",
+    "note": "烏雲聚攏，粗雷穿過暴雨落下，激起藍紫電光、衝擊波和碎石。",
+    "kind": "area",
+    "schools": ["storm", "water"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#28b8ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "secondaryColor", "type": "color", "value": "#a855f7" },
+      { "key": "cloudColor", "type": "color", "value": "#324260" },
+      { "key": "sparkColor", "type": "color", "value": "#ff8528" },
+      { "key": "strikeDensity", "type": "number", "min": 0.25, "max": 1.22, "value": 1 },
+      { "key": "boltThickness", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "rainIntensity", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "cloudHeight", "type": "number", "min": 1, "max": 3, "value": 2 },
+      { "key": "swirlSpeed", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "erosionSharpness", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "bloomIntensity", "type": "number", "min": 0, "max": 2, "value": 0 }
+    ]
+  },
+  {
+    "id": "five-thunder-lances",
+    "name": "究極雷槍連鎖陣",
+    "note": "五支金色雷槍接連擊中地面，點亮地上的圓陣，再炸出五道沖天雷柱。",
+    "kind": "area",
+    "schools": ["storm"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "coreColor", "type": "color", "value": "#fff8e2" },
+      { "key": "midColor", "type": "color", "value": "#ffb829" },
+      { "key": "outerColor", "type": "color", "value": "#c44205" },
+      { "key": "energyIntensity", "type": "number", "min": 0.4, "max": 1.8, "value": 1 },
+      { "key": "jitterScale", "type": "number", "min": 0, "max": 4, "value": 2 },
+      { "key": "pillarHeight", "type": "number", "min": 0.4, "max": 2, "value": 1 },
+      { "key": "pillarRadius", "type": "number", "min": 0.4, "max": 2, "value": 1 },
+      { "key": "formationSpread", "type": "number", "min": 0.5, "max": 1.8, "value": 1 },
+      { "key": "spearScale", "type": "number", "min": 0.5, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.25, "max": 1, "value": 1 },
+      { "key": "burstDuration", "type": "number", "min": 1, "max": 6, "value": 2.45 }
+    ]
+  },
+  {
+    "id": "rainbow-black-hole",
+    "name": "七彩黑洞",
+    "note": "黑洞撕開空間射出雙極彩虹光柱，捲入七彩光帶與晶體碎片，最後炸成星塵消散。",
+    "kind": "area",
+    "schools": ["astral"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "coreScale", "type": "number", "min": 0.5, "max": 1.8, "value": 1 },
+      { "key": "tiltDeg", "type": "number", "min": -90, "max": 90, "value": 32 },
+      { "key": "jetIntensity", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "ribbonIntensity", "type": "number", "min": 0, "max": 2, "value": 1.1 },
+      { "key": "flareIntensity", "type": "number", "min": 0, "max": 2, "value": 1.2 },
+      { "key": "finaleIntensity", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "warpStrength", "type": "number", "min": 0, "max": 2, "value": 0.95 },
+      { "key": "warpRadius", "type": "number", "min": 1.35, "max": 3.5, "value": 2.25 },
+      { "key": "chromaticStrength", "type": "number", "min": 0, "max": 1.5, "value": 0.45 },
+      { "key": "gold", "type": "color", "value": "#ffca28" },
+      { "key": "orange", "type": "color", "value": "#ff5500" },
+      { "key": "magenta", "type": "color", "value": "#ff0099" },
+      { "key": "violet", "type": "color", "value": "#5c12ff" },
+      { "key": "cyan", "type": "color", "value": "#00e5ff" },
+      { "key": "lime", "type": "color", "value": "#a2ff00" }
+    ]
+  },
+  {
+    "id": "watercolor-rose",
+    "name": "水彩玫瑰",
+    "note": "紅玫瑰從水彩火焰中綻放，粉金色微光在花間緩緩飄浮，適合施展治癒魔法。",
+    "kind": "area",
+    "schools": ["nature"],
+    "load": "low",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ed173c" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 0.8 }
+    ]
+  },
+  {
+    "id": "stellar-explosion",
+    "name": "星辰爆裂魔法",
+    "note": "七彩星光湧向一點，五層法陣降下光柱。大爆炸後，強風持續捲起塵土，餘燼隨煙飄散。",
+    "kind": "burst",
+    "schools": ["fire", "arcane", "astral"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ff3719" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 1 },
+      { "key": "spread", "type": "number", "min": 0.6, "max": 1.4, "value": 1 },
+      { "key": "secondaryColor", "type": "color", "value": "#28dfff" }
+    ]
+  },
+  {
+    "id": "impact-frame-2",
+    "name": "墨線衝擊格",
+    "note": "爆炸前，場景中的物件瞬間變成黑白剪影，星芒與墨線從命中點迸開。",
+    "kind": "screen",
+    "schools": [],
+    "load": "high",
+    "params": [
+      { "key": "color", "type": "color", "value": "#ffffff" },
+      { "key": "size", "type": "number", "min": 0.5, "max": 1.6, "value": 1 },
+      { "key": "detail", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 1 },
+      { "key": "secondaryColor", "type": "color", "value": "#000000" },
+      { "key": "strength", "type": "number", "min": 0, "max": 1, "value": 1 },
+      { "key": "dragLength", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "backgroundInk", "type": "number", "min": 0, "max": 1, "value": 0.68 },
+      { "key": "sceneContrast", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "starPower", "type": "number", "min": 0, "max": 1, "value": 1 }
+    ]
+  },
+  {
+    "id": "rainbow-flame",
+    "name": "七彩火焰",
+    "note": "魔法陣在腳下展開，噴出七彩烈焰與四芒星，中段爆發更強火浪，最後沿發亮彩邊慢慢消散。",
+    "kind": "area",
+    "schools": ["fire", "arcane"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.25, "max": 1, "value": 1 },
+      { "key": "duration", "type": "number", "min": 3, "max": 20, "value": 8 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2.2, "value": 1 },
+      { "key": "intensity", "type": "number", "min": 0.45, "max": 1.85, "value": 1.05 },
+      { "key": "turbulence", "type": "number", "min": 0.2, "max": 2, "value": 1.08 },
+      { "key": "wingSpread", "type": "number", "min": 0.6, "max": 1.45, "value": 1 },
+      { "key": "starIntensity", "type": "number", "min": 0, "max": 2, "value": 1.15 },
+      { "key": "saturation", "type": "number", "min": 0.5, "max": 1.5, "value": 1.16 },
+      { "key": "colorCore", "type": "color", "value": "#fff2b2" },
+      { "key": "colorWarm", "type": "color", "value": "#ff5c00" },
+      { "key": "colorMagenta", "type": "color", "value": "#ff087f" },
+      { "key": "colorEmerald", "type": "color", "value": "#0ae69e" },
+      { "key": "colorCobalt", "type": "color", "value": "#1645ff" },
+      { "key": "colorVoid", "type": "color", "value": "#2b0659" }
+    ]
+  },
+  {
+    "id": "precision-sword-rain",
+    "name": "精準劍雨",
+    "note": "四十道高空法陣緩緩伸出光劍瞄準中央，接著接連俯衝插滿地面炸出衝擊波，最後從劍頭化作金光碎片消散。",
+    "kind": "area",
+    "schools": ["arcane", "light"],
+    "load": "medium",
+    "params": [
+      { "key": "color", "type": "color", "value": "#5ce1ff" },
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.25, "max": 1, "value": 1 },
+      { "key": "swordScale", "type": "number", "min": 0.45, "max": 1.65, "value": 1.15 },
+      { "key": "domeRadius", "type": "number", "min": 0.5, "max": 1.5, "value": 1 },
+      { "key": "intensity", "type": "number", "min": 0.4, "max": 2, "value": 1.05 },
+      { "key": "trailLength", "type": "number", "min": 0.25, "max": 2, "value": 1.2 },
+      { "key": "dissolveDrift", "type": "number", "min": 0.25, "max": 2.2, "value": 1.15 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2.2, "value": 1 },
+      { "key": "secondaryColor", "type": "color", "value": "#ffca3a" }
+    ]
+  },
+  {
+    "id": "rainbow-arrow",
+    "name": "七彩箭",
+    "note": "光弓拉滿聚能射出七彩光箭，箭尾彩帶隨飛行飄動，命中瞬間炸開衝擊波與散落彩晶。",
+    "kind": "shot",
+    "schools": ["arcane", "light"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 1 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2.2, "value": 1 },
+      { "key": "waveSpeed", "type": "number", "min": 0.25, "max": 2.5, "value": 1 },
+      { "key": "waveAmp", "type": "number", "min": 0.2, "max": 2, "value": 1 },
+      { "key": "tailSpread", "type": "number", "min": 0.5, "max": 1.8, "value": 1 },
+      { "key": "intensity", "type": "number", "min": 0.45, "max": 1.85, "value": 1.05 },
+      { "key": "starIntensity", "type": "number", "min": 0, "max": 2, "value": 1.15 },
+      { "key": "saturation", "type": "number", "min": 0.5, "max": 1.6, "value": 1.15 },
+      { "key": "colorCore", "type": "color", "value": "#f6fcff" },
+      { "key": "colorMagenta", "type": "color", "value": "#ff1a8c" },
+      { "key": "colorGold", "type": "color", "value": "#ffe429" },
+      { "key": "colorEmerald", "type": "color", "value": "#00f296" },
+      { "key": "colorCyan", "type": "color", "value": "#00d8ff" },
+      { "key": "colorViolet", "type": "color", "value": "#7b2cff" }
+    ]
+  },
+  {
+    "id": "plasma-dart",
+    "name": "雷霆電漿尖矢",
+    "note": "磁軌聚能射出高速電漿尖矢，拖著紫青閃電直線飛馳，命中引落天雷炸裂地面，最後電花閃爍消散。",
+    "kind": "shot",
+    "schools": ["storm", "arcane"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 1 },
+      { "key": "intensity", "type": "number", "min": 0.45, "max": 1.85, "value": 1.12 },
+      { "key": "arcChaos", "type": "number", "min": 0.35, "max": 1.85, "value": 1.1 },
+      { "key": "flickerRate", "type": "number", "min": 0.4, "max": 2, "value": 1 },
+      { "key": "trailIntensity", "type": "number", "min": 0, "max": 1.8, "value": 1.05 },
+      { "key": "impactScale", "type": "number", "min": 0.5, "max": 1.7, "value": 1 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "colorCore", "type": "color", "value": "#f7fdff" },
+      { "key": "colorPrimary", "type": "color", "value": "#2ae2ff" },
+      { "key": "colorMid", "type": "color", "value": "#5e2bff" },
+      { "key": "colorDeep", "type": "color", "value": "#0c042b" },
+      { "key": "colorAccent", "type": "color", "value": "#b64cff" },
+      { "key": "travelSpeed", "type": "number", "min": 4, "max": 80, "value": 24 },
+      { "key": "chargeDuration", "type": "number", "min": 0, "max": 0.85, "value": 0.38 },
+      { "key": "impactDuration", "type": "number", "min": 0.35, "max": 3, "value": 1.65 },
+      { "key": "skyBoltHeight", "type": "number", "min": 0, "max": 14.5, "value": 8.5 },
+      {
+        "key": "flightMode",
+        "type": "pick",
+        "options": ["linear", "accelerate"],
+        "value": "linear"
+      },
+      {
+        "key": "impactSurface",
+        "type": "pick",
+        "options": ["ground", "normal", "air"],
+        "value": "ground"
+      }
+    ]
+  },
+  {
+    "id": "energy-shield",
+    "name": "能量護盾",
+    "note": "藍粉六角能量塊由下往上聚成發光球盾，維持時會輕微浮動，結束前爆出閃電並碎裂飛散。",
+    "kind": "shield",
+    "schools": ["arcane", "storm"],
+    "load": "low",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.125, "max": 1, "value": 1 },
+      { "key": "sustainDuration", "type": "number", "min": 0.5, "max": 15, "value": 5 },
+      { "key": "intensity", "type": "number", "min": 0.45, "max": 1.85, "value": 1.12 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "lightningIntensity", "type": "number", "min": 0, "max": 2, "value": 1.15 },
+      { "key": "lightningFlickerRate", "type": "number", "min": 0.4, "max": 2.2, "value": 1 },
+      { "key": "tileDriftAmp", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "rimBlend", "type": "number", "min": 0, "max": 1, "value": 1 },
+      { "key": "shatterForce", "type": "number", "min": 0.4, "max": 2, "value": 1 },
+      { "key": "integrity", "type": "number", "min": 0, "max": 1, "value": 1 },
+      { "key": "colorCore", "type": "color", "value": "#fff2e8" },
+      { "key": "colorPrimary", "type": "color", "value": "#2478ff" },
+      { "key": "colorGrid", "type": "color", "value": "#68eeff" },
+      { "key": "colorMid", "type": "color", "value": "#9a5eff" },
+      { "key": "colorRim", "type": "color", "value": "#ff8db4" },
+      { "key": "radius", "type": "number", "min": 0.5, "max": 10, "value": 2.2 },
+      { "key": "startDuration", "type": "number", "min": 0.05, "max": 3, "value": 0.5 },
+      { "key": "shatterDuration", "type": "number", "min": 0.15, "max": 4, "value": 1 },
+      { "key": "tileDriftSpeed", "type": "number", "min": 0, "max": 3, "value": 1 },
+      { "key": "showGroundCaustic", "type": "switch", "value": true }
+    ]
+  },
+  {
+    "id": "xianxia-sword-rain",
+    "name": "修仙劍雨",
+    "note": "巨型八卦法陣在烏雲高空展開，數百把飛劍接連落下炸出衝擊波與地裂，最後從劍尾化光消散。",
+    "kind": "area",
+    "schools": ["arcane", "storm"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 3, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.25, "max": 1, "value": 1 },
+      { "key": "areaRadius", "type": "number", "min": 6, "max": 80, "value": 30 },
+      { "key": "skyHeight", "type": "number", "min": 16, "max": 100, "value": 40 },
+      { "key": "swordCount", "type": "whole", "min": 40, "max": 360, "value": 220 },
+      { "key": "swordScale", "type": "number", "min": 0.35, "max": 2.2, "value": 0.72 },
+      { "key": "intensity", "type": "number", "min": 0.45, "max": 1.85, "value": 1.04 },
+      { "key": "trailLength", "type": "number", "min": 0.35, "max": 2.5, "value": 1.25 },
+      { "key": "dissolveDrift", "type": "number", "min": 0.35, "max": 2.5, "value": 1.2 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2, "value": 1 },
+      {
+        "key": "fallOrder",
+        "type": "pick",
+        "options": ["inside-out", "random"],
+        "value": "inside-out"
+      },
+      { "key": "colorCore", "type": "color", "value": "#f6feff" },
+      { "key": "colorPrimary", "type": "color", "value": "#24b4ff" },
+      { "key": "colorAccent", "type": "color", "value": "#82f0ff" },
+      { "key": "colorSteel", "type": "color", "value": "#9fbde0" },
+      { "key": "colorDeep", "type": "color", "value": "#0d2868" },
+      { "key": "colorCloud", "type": "color", "value": "#0c1528" },
+      { "key": "colorSpark", "type": "color", "value": "#b8f8ff" },
+      {
+        "key": "landingPattern",
+        "type": "pick",
+        "options": ["circle", "ring", "cluster", "line"],
+        "value": "circle"
+      },
+      {
+        "key": "timingMode",
+        "type": "pick",
+        "options": ["waves", "uniform", "crescendo"],
+        "value": "waves"
+      },
+      { "key": "innerRadius", "type": "number", "min": 0, "max": 80, "value": 0 }
+    ]
+  },
+  {
+    "id": "fierce-slash",
+    "name": "強烈三連斬",
+    "note": "瞬間揮出 1 至 3 段烈金青電立體連斬，正反手交錯伴隨朱紅焰墨飛濺與貼地焦裂，化作殘墨火星消散。",
+    "kind": "area",
+    "schools": ["fire", "storm"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.25, "max": 3, "value": 1 },
+      {
+        "key": "comboMode",
+        "type": "pick",
+        "options": ["triple", "double", "single"],
+        "value": "triple"
+      },
+      { "key": "hitTiming", "type": "number", "min": 0.05, "max": 0.55, "value": 0.13 },
+      { "key": "hitRange", "type": "number", "min": 1.5, "max": 7, "value": 3.2 },
+      { "key": "hitArcAngle", "type": "number", "min": 110, "max": 360, "value": 240 },
+      { "key": "intensity", "type": "number", "min": 0.5, "max": 1.8, "value": 1.08 },
+      { "key": "bladeVolume", "type": "number", "min": 0.45, "max": 1.8, "value": 1 },
+      { "key": "splatterDensity", "type": "number", "min": 0.15, "max": 1.5, "value": 1 },
+      { "key": "inkContrast", "type": "number", "min": 0.2, "max": 1.5, "value": 1.05 },
+      { "key": "windStrength", "type": "number", "min": 0, "max": 1.6, "value": 1 },
+      { "key": "cyanBalance", "type": "number", "min": 0, "max": 1.6, "value": 1 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "colorPrimary", "type": "color", "value": "#ffb42e" },
+      { "key": "colorCyan", "type": "color", "value": "#24e8ff" },
+      { "key": "hitHeight", "type": "number", "min": 0.8, "max": 8, "value": 2.6 },
+      { "key": "arcSpan", "type": "number", "min": 0.5, "max": 1.8, "value": 1 }
+    ]
+  },
+  {
+    "id": "crimson-slash-hit",
+    "name": "熾紅斬擊命中",
+    "note": "刀鋒打中瞬間炸開白金星芒與緋紅斜切裂痕，伴隨旋轉紅弧、電光與火星飛散，最後化作輕煙與餘燼消散。",
+    "kind": "burst",
+    "schools": ["fire", "storm"],
+    "load": "low",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.35, "max": 2.2, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.25, "max": 1, "value": 1 },
+      { "key": "hueShiftDeg", "type": "number", "min": 0, "max": 360, "value": 0 },
+      { "key": "saturation", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "cutLength", "type": "number", "min": 1.6, "max": 7.5, "value": 4.4 },
+      { "key": "impactRadius", "type": "number", "min": 0.6, "max": 3.2, "value": 1.55 },
+      { "key": "cutAngleDeg", "type": "number", "min": -85, "max": 85, "value": -26 },
+      { "key": "intensity", "type": "number", "min": 0.45, "max": 1.85, "value": 1.12 },
+      { "key": "brushContrast", "type": "number", "min": 0, "max": 1.5, "value": 1 },
+      { "key": "sparkEnergy", "type": "number", "min": 0.25, "max": 2, "value": 1 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "colorCrimson", "type": "color", "value": "#d8161a" },
+      { "key": "colorGold", "type": "color", "value": "#ffb426" },
+      { "key": "cutPitchDeg", "type": "number", "min": -45, "max": 45, "value": 8 },
+      { "key": "duration", "type": "number", "min": 0.45, "max": 1.8, "value": 0.9 }
+    ]
+  },
+  {
+    "id": "energy-tornado",
+    "name": "能量龍捲",
+    "note": "藍白能量龍捲瞬間捲起並扭動旋轉，帶起黑影風刃、閃電與飛石，維持一段時間後急速散去。",
+    "kind": "vortex",
+    "schools": ["storm", "arcane"],
+    "load": "medium",
+    "params": [
+      { "key": "size", "type": "number", "min": 0.3, "max": 2.5, "value": 1 },
+      { "key": "density", "type": "number", "min": 0.2, "max": 1, "value": 1 },
+      { "key": "sustainDuration", "type": "number", "min": 0.5, "max": 15, "value": 5 },
+      { "key": "funnelWidth", "type": "number", "min": 0.55, "max": 3.5, "value": 1.4 },
+      { "key": "swayAmount", "type": "number", "min": 0, "max": 4.5, "value": 1.5 },
+      { "key": "spinSpeed", "type": "number", "min": 0.25, "max": 2.5, "value": 1 },
+      { "key": "intensity", "type": "number", "min": 0.45, "max": 1.85, "value": 1.18 },
+      { "key": "inkContrast", "type": "number", "min": 0, "max": 1.85, "value": 1.28 },
+      { "key": "glowIntensity", "type": "number", "min": 0, "max": 2, "value": 1 },
+      { "key": "colorCore", "type": "color", "value": "#f4feff" },
+      { "key": "colorPrimary", "type": "color", "value": "#24ddff" },
+      { "key": "colorMid", "type": "color", "value": "#1258ff" },
+      { "key": "colorInk", "type": "color", "value": "#060c20" },
+      { "key": "colorAccent", "type": "color", "value": "#7c68ff" },
+      { "key": "startupDuration", "type": "number", "min": 0.15, "max": 1.5, "value": 0.5 },
+      { "key": "dissolveDuration", "type": "number", "min": 0.3, "max": 3, "value": 1 },
+      { "key": "hitHeight", "type": "number", "min": 2.5, "max": 14, "value": 6.75 }
+    ]
+  }
+]
