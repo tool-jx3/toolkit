@@ -118,6 +118,7 @@
 [RoRoCrate](https://github.com/RoRoCrate) 與
 [Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 與
 [ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
+[みさき](https://float.tamaomisaki.workers.dev/) 與
 [SF 팝업 핸드아웃 생성기（쏘랑](https://github.com/nyacha75) 與
 [集中線ズームメーカー](https://asonde.me/zoom/) 與
 [legions-developer](https://github.com/legions-developer) 與
@@ -436,7 +437,7 @@
 | `chibi-sticker` | Q 版貼圖 | [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（作者的二次創作圖，未授權；只參考粗線平塗的畫風，角色與零件都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `typing-pet` | 打字桌寵 | [Typing Pet](https://github.com/swoonqx/TypingPet)（swoonqx；沒有標示授權，只照公開的說明做它能用的圖，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
-| `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
+| `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://float.tamaomisaki.workers.dev/)（作者保留權利；只從操作畫面參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `holo-popup` | 科幻彈出視窗 | [쏘랑（nyacha75）／SF 팝업 핸드아웃 생성기](https://nyacha75.github.io/SF_popup/)（未標示授權；只參考功能，程式、外框、儀表圖、特效與範例文字都是本站自己做的） | —（新收錄，沒有舊版） |
 | `focus-zoom` | 集中線放大動畫 | [れとるときゃりー／集中線ズームメーカー](https://asonde.me/zoom/)（未標示授權；只參考功能，程式、集中線的畫法、聲音、示範的圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `cinemagraph` | 局部動態圖 | [shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（未標示授權；只參考「用遮罩決定哪裡會動、其他地方留原圖、每一種動作都是整數圈」的做法，沒有使用文章的圖、影片與文字，程式與四張範例圖都是自己做的） | —（新收錄，沒有舊版） |
@@ -755,7 +756,7 @@
 
 `focus-zoom`（集中線放大動畫，2026-12-25，使用者貼了一則貼文說「加入這個」）：功能參考 [れとるときゃりー 的「集中線ズームメーカー」](https://asonde.me/zoom/)（[貼文](https://x.com/retoruto_carry/status/2136050489544614324)）。原作沒有標示授權，所以只參考有哪些功能；拉近的時間與鏡頭、七種集中線、字的排法、每一下的聲音、12 個現成的效果都是本站自己寫的，示範的人是本站內建的人物，沒有收進原作的程式、圖片與文字。
 
-`image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
+`image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://float.tamaomisaki.workers.dev/)。做的時候原作還沒公開，只看過[貼文](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)裡 31 秒的示範影片；原作公開後（2026-12-27，使用者貼了[公開的貼文](https://x.com/i/status/2137193774044656121)）照操作畫面補上缺的功能。它的使用說明寫明程式、設計與範例圖的權利屬於作者、不可以複製或轉載，所以沒有讀它的程式，也沒有收進範例圖；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
 `pose-doll`（人物姿勢參考，2026-12-23，使用者貼了一則 X 貼文）：功能參考 ギア 的「ポージングデータベース」（[介紹的貼文](https://x.com/giaaibusi/status/2135676901196972492)，未授權，原站要密碼才進得去，沒有進去看）：同一個姿勢有人偶、深度圖、OpenPose 骨架和線稿四種圖，可以拿去換 AI 角色的姿勢。人偶的模型、每一個姿勢、道具、四種圖的畫法、提示詞和介面都是本站自己寫的，沒有用到原作的圖或文字。OpenPose 的 18 個點與顏色照公開的格式。2026-12-24 照使用者另外貼的三則同類工具的貼文，補了從照片做姿勢、照片疊著對照、存自己的體型、左右相反與五個角度一次存（只看公開的說明，沒有用到它們的程式、模型或圖）。認姿勢用 npm 的 @mediapipe/tasks-vision（Apache-2.0）；模型 `pose_landmarker_full.task`、`pose_landmarker_heavy.task`、`hand_landmarker.task`（Apache-2.0，約 9、31、8 MB）**不在本 repo**：使用者第一次從照片做姿勢時，瀏覽器從 Google 的 MediaPipe 官方模型網址下載，驗證 SHA-256 後存在瀏覽器裡，照片不會傳出去。
 

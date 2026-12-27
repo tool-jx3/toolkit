@@ -1,5 +1,16 @@
-import type { EaseId, Fit, Source, Spot } from './model';
-import type { EffectGroup, EffectId, EntryGroup, EntryId, MotionGroup, MotionId } from './rules';
+import type { Background, EaseId, Fit, Source, Spot } from './model';
+import type {
+  EffectGroup,
+  EffectId,
+  EntryGroup,
+  EntryId,
+  MotionGroup,
+  MotionId,
+  PathFace,
+  PathWay,
+  Phase,
+  Pivot,
+} from './rules';
 
 export const SOURCE_LABEL: Record<Source, string> = {
   image: '自己的圖',
@@ -28,6 +39,9 @@ export const EASE_LABEL: Record<EaseId, string> = {
   in: '緩起（先慢後快）',
   back: '過衝回彈',
   bounce: '落地彈跳',
+  snap: '急停（一下子就到）',
+  slam: '急起（最後才衝）',
+  spring: '彈簧振盪',
 };
 export const MOTION_GROUP: Record<MotionGroup, string> = {
   basic: '來回',
@@ -62,11 +76,14 @@ export const MOTION_LABEL: Record<MotionId, string> = {
   ripple: '水波',
   flag: '旗子飄',
   skew: '歪斜',
+  turnback: '轉去轉回',
+  wind: '隨風搖曳',
 };
 export const EFFECT_GROUP: Record<EffectGroup, string> = {
   light: '光與影',
   color: '顏色與對焦',
   digital: '數位',
+  warp: '扭曲與模糊',
   matter: '質感與四周',
   pop: '動畫風圖案',
 };
@@ -104,6 +121,22 @@ export const EFFECT_LABEL: Record<EffectId, string> = {
   stars: '星星環繞',
   petals: '花瓣飄落',
   notes: '音符飄',
+  inner: '內側發光',
+  echo: '描邊擴散',
+  tint: '染色',
+  rainbow: '彩虹流動',
+  vivid: '鮮豔',
+  vhs: '錄影帶',
+  corrupt: '檔案壞掉',
+  wave: '漣漪扭曲',
+  heat: '熱浪',
+  mblur: '動態模糊',
+  edges: '線稿',
+  erode: '邊緣侵蝕',
+  flame: '火焰纏身',
+  aura: '氣場',
+  drip: '水滴',
+  bolt: '閃電貫穿',
 };
 export const ENTRY_GROUP: Record<EntryGroup, string> = {
   basic: '基本',
@@ -155,6 +188,22 @@ export const IN_LABEL: Record<EntryId, string> = {
   sand: '沙聚成形',
   shards: '碎片拼合',
   ink: '墨暈開',
+  spring: '彈簧跳出',
+  peel: '翻頁',
+  swirl: '漩渦轉開',
+  gather: '殘影收攏',
+  split: '兩半合起',
+  diamond: '菱形展開',
+  luma: '從亮到暗',
+  brush: '筆刷塗出',
+  trace: '光描輪廓',
+  vhs: '錄影帶開機',
+  corrupt: '方塊歸位',
+  jpeg: '壓縮雜訊',
+  slash: '斬擊合起',
+  smoke: '煙霧聚攏',
+  freeze: '結冰現身',
+  motif: '圖案聚攏',
 };
 export const OUT_LABEL: Record<EntryId, string> = {
   ...IN_LABEL,
@@ -190,6 +239,44 @@ export const OUT_LABEL: Record<EntryId, string> = {
   sand: '化成沙',
   shards: '碎掉',
   ink: '墨收回去',
+  spring: '彈簧縮回',
+  peel: '翻頁蓋回',
+  swirl: '捲進漩渦',
+  gather: '殘影散開',
+  split: '分成兩半',
+  diamond: '菱形收起',
+  luma: '從暗到亮',
+  brush: '筆刷擦掉',
+  trace: '剩下輪廓',
+  vhs: '錄影帶關機',
+  corrupt: '方塊散開',
+  slash: '被斬開',
+  smoke: '化成煙霧',
+  freeze: '結冰碎落',
+  motif: '圖案散開',
+};
+export const PIVOT_LABEL: Record<Pivot, string> = {
+  center: '中間',
+  top: '上面',
+  bottom: '下面',
+  left: '左邊',
+  right: '右邊',
+};
+export const WAY_LABEL: Record<PathWay, string> = {
+  back: '來回',
+  round: '繞一圈',
+  once: '單程',
+};
+export const FACE_LABEL: Record<PathFace, string> = {
+  keep: '不變',
+  turn: '朝前進的方向',
+  flip: '往左時翻面',
+};
+export const PHASE_LABEL: Record<Phase, string> = { in: '登場', main: '動作', out: '退場' };
+export const BACKDROP_LABEL: Record<Background, string> = {
+  none: '透明',
+  color: '單色',
+  image: '圖片',
 };
 export const S = {
   name: '圖片動態產生器',
@@ -198,8 +285,10 @@ export const S = {
     '想快一點就在「現成的組合」挑一個；它會換掉動作、效果、登場與退場，圖和文字不變。',
     '「動作」和「效果」都可以選好幾個疊在一起，每個各自調幅度、次數與顏色；次數是整段裡來回幾次，所以循環一定接得起來。',
     '「登場」和「退場」各選一種。兩邊都有時，頭尾是空的，自然接得起來；只有一邊時會自動把尾巴疊回開頭。',
+    '「自訂移動」可以在小地圖上拖出彎來彎去的路線；「轉動的中心」決定搖晃、縮放是以哪裡為準。',
+    '調好的動作可以在「我的組合」取名存起來，之後換圖直接套用；也能存成檔案給別人。',
     '翻面的動作可以另外放一張背面的圖，做成翻卡片或擲硬幣。',
     '匯出 APNG 或 WebP，背景是透明的，可以直接當 CCFOLIA 的棋子、前景或切入素材；GIF 沒有半透明，光暈的邊緣會變硬。',
-    '怕閃光的人在場時，不要用「明滅」「閃一下」「故障」「訊號中斷」。',
+    '怕閃光的人在場時，不要用「明滅」「閃一下」「故障」「訊號中斷」「檔案壞掉」「閃電貫穿」。',
   ],
 } as const;

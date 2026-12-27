@@ -1917,7 +1917,7 @@ export const TOOLS: readonly ToolEntry[] = [
     status: 'live',
     inspiration: {
       name: 'みさき／Float 画像APNGメーカー',
-      url: 'https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198',
+      url: 'https://float.tamaomisaki.workers.dev/',
     },
   },
   {
