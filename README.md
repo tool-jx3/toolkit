@@ -117,6 +117,7 @@
 [RoRoCrate](https://github.com/RoRoCrate) 與
 [Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 與
 [ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
+[みさき](https://float.tamaomisaki.workers.dev/) 與
 [SF 팝업 핸드아웃 생성기（쏘랑](https://github.com/nyacha75) 與
 [集中線ズームメーカー](https://asonde.me/zoom/) 與
 [legions-developer](https://github.com/legions-developer) 與
@@ -169,7 +170,7 @@
 [cayden970207](https://github.com/cayden970207) 與
 [コトカタ](https://kotokata.makery.co.jp/modeling) 與
 [それもうあった？](https://existed.tools.niwatoliver.dev/) 與
-[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 307 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
+[創作キャラウィキ](https://oc-wiki-a4c.pages.dev/ja/) 等人製作的網頁小工具與開源專案為靈感來源的 308 個 TRPG 工具合輯（NPC 名字與速寫、收音機謎題、鑑識比對、旗幟產生器、架空文字、籤詩與符咒、電視新聞畫面、招團貼產生器、手電筒線索、電話謎題、塔羅牌製作、匿名論壇產生器、藏寶圖製作、瓶身標籤產生器、階段計時器、隊伍背包、滑塊機關、石板機關、旋律謎題、棋局道具、秘匿信封、天平謎題、證書與契約、醫療與驗屍文件、網頁道具、告示牌、日曆道具、書封製作、音效板、天氣與彩光粒子、污漬與破損、範圍與狀態標記、誰在說謊、疊起來才看得到（挖洞的紙板）、調藥推理、電梯面板、第一人稱迷宮、倒水謎題、登記簿與借書卡、規則怪談、菜單與價目表、明信片與電報、名片、撲克牌、剪影背景、足跡、拼貼場景組、遊戲標題畫面、卜卦與擲筊、約團時段、變身與必殺技演出、變身寶石、魔法少女設定、魔女結界、魔女檔案、動畫標題卡、契約吉祥物、變身道具與玩具包裝、魔法少女服裝、輪迴時間線、收容檔案、分岔路線圖、收容作業、戰鬥書頁、狀態層數、技能鏈、直播小物、遊戲書與抉擇事件、模擬畫像、史萊姆捏捏樂由本站原創；「文字演出產生器」以くま。的工具為靈感，由本 repo 以無塵室方式獨立撰寫；其中三個工具的作者不明），另外連到 JIZURA 字面與 Azgaar 的 Fantasy Map Generator 的原站。所有工具都由本站以共用的框架改寫，只有繁體中文介面。
 
 <!-- tools:intro:end -->
 
@@ -413,6 +414,7 @@
 | [收容檔案](https://tool-jx3.github.io/toolkit/tools/anomaly-file/) | 收容機構的怪物檔案：編號、五級危險程度、外觀、處置方式與觀察紀錄，每一段設第幾階才看得到，還沒解開的塗黑；玩家調查到了就輸入密碼解開下一階（內容真的加密，看原始碼也看不到），也能一階一張圖發下去 |
 | [分岔路線圖](https://tool-jx3.github.io/toolkit/tools/branch-map/) | 自動長出一層一層分岔的節點圖：戰鬥、強敵、事件、商店、休息、寶物、頭目的比例自己調，每一種都能放自己的清單；玩家選路往前走，走到了才知道前面是什麼，走過的路會留下。匯出玩家看的圖、主持人的完整圖、給玩家點的 HTML 與文字清單 |
 | [LimbusTRPG 角色卡](https://tool-jx3.github.io/toolkit/tools/limbus-sheet/) | LimbusTRPG（同人規則）的角色卡：人格、HP、SAN、速度、三種抗性、精神、被動、戰術 0～4、五個等級的 E.G.O、物品；一鍵複製成 CCFOLIA 棋子（HP／SAN 是狀態，速度和威力骰自動變成聊天面板的指令），也能存成角色卡圖片。規則與角色資料要自己照規則書填 |
+| [鏡牢攻略查詢](https://tool-jx3.github.io/toolkit/tools/limbus-mirror/) | 查《Limbus Company》（邊獄公司）鏡像迷宮：486 個 E.G.O 飾品的三級效果、價格、從哪裡拿、能合成什麼；132 個主題卡包出現在哪幾層、限定飾品、頭目的弱點與抗性；一百多個事件每個選項的判定目標值、加成、成功與失敗的結果；61 種合成配方與合成點數計算；星之恩惠與苦難。說明裡的名字可以一路點下去，中、英、日、韓名稱都找得到。「我的計畫」記想要的飾品，列出還缺的材料，選每一層的卡包時把拿得到最多的排前面，可以複製成文字。文字是繁體中文，不含遊戲的圖 |
 | [抽取演出](https://tool-jx3.github.io/toolkit/tools/gacha-pull/) | 把道具、怪物、角色放進抽取池，分成四級，單抽或十連做成一張一張翻開的動畫（鐵門、隧道、流星三種開場）；機率、比重與兩道保底自己調，算得出抽到想要的那一個平均要幾抽。匯出動畫、結果圖、機率表、文字紀錄，與玩家自己抽的 HTML（可以限制次數） |
 | [收容作業](https://tool-jx3.github.io/toolkit/tools/work-shift/) | 對收容中的怪物選四種作業之一，一格一格判定成功與失敗，失敗會受傷，成功的格數決定良好、普通或惡劣，計數器降到 0 就暴走；成功率、傷害、計數器都能改，附精確的機率表。匯出作業的動畫、結果圖、紀錄，與玩家自己值班的 HTML |
 | [狀態層數](https://tool-jx3.github.io/toolkit/tools/status-stacks/) | 有「強度」和「次數」兩個數字的狀態（燒傷、流血、破裂…八種，可以全部換掉）：設定什麼時候發作、扣體力或理智、發作之後怎麼減少，帶團時按出手、被打中、回合結束就自動結算並寫紀錄。匯出場上的總表、狀態一覽，與每種狀態的透明圖示 |
@@ -421,7 +423,7 @@
 | [Q 版貼圖](https://tool-jx3.github.io/toolkit/tools/chibi-sticker/) | 粗黑輪廓線、平塗、大圓眼的 Q 版角色：從瀏海、後髮、帽子、獸耳與角、眼鏡、衣服、翅膀等兩百多種零件拼出自己的角色（14 組配色、每個顏色都能改，也可以隨機抽），再一次做一整組表情貼圖：45 張範本（含大成功、大失敗、理智檢定、撕卡這些跑團常用的），眼睛、嘴巴、27 種手勢、台詞、汗與愛心等小東西都能換、能拖曳，還有 10 種動作。存成 PNG、SVG、GIF／WebP／APNG、整組一覽圖、CCFOLIA 差分用的 ZIP，或 Discord 貼圖大小的打包 |
 | [打字桌寵](https://tool-jx3.github.io/toolkit/tools/typing-pet/) | 跟著打字的桌面小角色：和 Q 版貼圖同一套零件拼一個人、28 種小動物（貓、寶箱怪、二十面骰、克蘇魯…），或放自己的立繪與差分；桌子 15 種、鍵盤到大釜 21 種、擺設 28 種、整套桌面 24 組。平常、左手、右手之外最多 20 個按鍵反應（49 個範本：Enter 拍桌、Esc 躲起來、大成功、理智歸零…），姿勢、表情、28 種特效、台詞都能換，在頁面上打字就能試。存成 Typing Pet 用的圖包（PNG／APNG）、單一檔案的網頁版，或配合 OBS 的 input-overlay 外掛、在任何視窗打字都會動的 OBS 版 |
 | [小說本排版](https://tool-jx3.github.io/toolkit/tools/novel-book/) | 貼上小說或跑團紀錄，馬上排成一本書：直書、橫書、上下兩欄，25 開、文庫本、四六判等紙張；注音與讀音、著重號、縱中橫、避頭尾，書名頁、目錄、頁碼、書眉、版權頁、插圖與封面；會列出要改的地方，在書頁上按兩下就跳回原稿；存成向量文字的 PDF（可以加出血）或 PNG |
-| [圖片動態產生器](https://tool-jx3.github.io/toolkit/tools/image-motion/) | 一張去背的圖（道具、立繪、標誌）做成透明的動圖：23 種動作（漂浮、鐘擺、硬幣翻轉、卡片翻面、心跳、旗子…）與 33 種效果（反光、發光、光芒、全像投影、故障、火星、黑霧、愛心、花瓣…）可以疊好幾個、各自調幅度與次數，登場 39 種、退場 38 種（從火中出現、化成沙、碎掉、傳送…），加上文字、背面的圖與 23 個現成的組合；循環一定接得起來，畫面自動留邊，匯出 APNG、WebP、GIF |
+| [圖片動態產生器](https://tool-jx3.github.io/toolkit/tools/image-motion/) | 一張去背的圖（道具、立繪、標誌）做成透明的動圖：25 種動作（漂浮、鐘擺、硬幣翻轉、卡片翻面、心跳、隨風搖曳…）與 49 種效果（反光、發光、火焰、氣場、全像投影、錄影帶、熱浪、閃電、愛心、花瓣…）可以疊好幾個、各自調幅度、次數與用在哪一段，也能在小地圖上拉出自己的移動路線；登場 55 種、退場 54 種（從火中出現、化成沙、被斬開、結冰、變成花瓣散掉…），加上文字、背面的圖、背景與 34 個現成的組合，自己調的也能存起來；循環一定接得起來，畫面自動留邊，匯出 APNG、WebP、GIF，可以自動壓到 1 MB、5 MB 以下 |
 | [科幻彈出視窗](https://tool-jx3.github.io/toolkit/tools/holo-popup/) | 像全像投影一樣彈出來的科幻面板：直接打字做（小標、標題、一行一筆的資料、重點與警告、按鈕），12 種外框、7 種花紋、12 種會照顏色畫的儀表圖（雷達、指紋、心電圖、DNA、等高線、城市…），或一次放很多張自己做好的圖（透明的邊自動裁掉、光貼著輪廓）。10 種打開方式（一條光上下展開、左右拉開、四角拉開、方格拼出來、百葉窗、由下往上投影、訊號不良…），紅藍錯位、雜訊、掃描線、速度都能調；字可以一行一行打出來，停住時光掃過或忽明忽暗，最後留著、收回去或像關掉螢幕。16 種外觀範本只換樣子不動內容，11 種現成的內容（秘密 HO、任務簡報、系統警告、身分檔案、來電…）。存成 WebP、APNG、GIF，整批打包自動壓到 CCFOLIA 的面板 5 MB 或切入 1 MB，切入附一樣長的無聲 MP3，也有只追加螢幕面板或切入的房間 ZIP |
 | [集中線放大動畫](https://tool-jx3.github.io/toolkit/tools/focus-zoom/) | 集中線放大動畫：放一張圖，點一下臉或眼睛，畫面就咚、咚、咚地拉近，加上漫畫的集中線和大字。拉近 1～6 下、慢慢逼近或不拉近，咚一下、彈幾下、直接跳，可以歪頭、震動、閃白、負片、最後一下變黑白；集中線七種（細線、一束一束、粗尖刺、塗滿尖牙、短針、放射光束、左右流線），顏色、粗細、中間留多大都能調，去背的圖還能把線畫在後面；字可以直書、最後一下才砸下來，或一下換一行。大失敗、大成功、兇手就是你、理智斷線等 12 個現成的效果，縮圖就是自己的圖。存成 GIF、WebP、APNG，或帶著咚、碰、咻咚音效的 MP4 與透明 WebM |
 | [局部動態圖](https://tool-jx3.github.io/toolkit/tools/cinemagraph/) | 圈出插圖或照片裡的幾個地方讓它們動，其他地方和原圖一模一樣：窗外的雨與玻璃上的水滴、雪和花瓣、熱氣、水面、流動的雲、搖擺的頭髮與樹枝、呼吸、爐火與蠟燭、霓虹燈、星星、眨眼（可以幫忙畫閉眼），電視和手機的畫面可以放自己的影片。範圍用拖的圈，可以再補上、擦掉，或只挑暗的、亮的、某個顏色的地方；每一種都能調快慢、大小、顏色，頭尾一定接得起來。存成 WebP、GIF、APNG、MP4。沒有圖時有四張範例可以先玩 |
@@ -762,6 +764,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `anomaly-file` | [收容檔案](https://tool-jx3.github.io/toolkit/tools/anomaly-file/) | （本站原創） |
 | `branch-map` | [分岔路線圖](https://tool-jx3.github.io/toolkit/tools/branch-map/) | （本站原創） |
 | `limbus-sheet` | [LimbusTRPG 角色卡](https://tool-jx3.github.io/toolkit/tools/limbus-sheet/) | [RoRoCrate/Limbus-TRPG-Sheet](https://github.com/RoRoCrate/Limbus-TRPG-Sheet) |
+| `limbus-mirror` | [鏡牢攻略查詢](https://tool-jx3.github.io/toolkit/tools/limbus-mirror/) | [Kareido_if／鏡ダンジョン攻略サイト](https://x.com/Kareido_if/status/2136733961510596703)（只參考功能）、[tool-jx3/limbus-translate](https://github.com/tool-jx3/limbus-translate)（譯文，CC BY-NC-SA 4.0） |
 | `gacha-pull` | [抽取演出](https://tool-jx3.github.io/toolkit/tools/gacha-pull/) | [Jongmin-Lee-DEV/limbus-pity-calculator](https://github.com/Jongmin-Lee-DEV/limbus-pity-calculator) |
 | `work-shift` | [收容作業](https://tool-jx3.github.io/toolkit/tools/work-shift/) | （本站原創） |
 | `status-stacks` | [狀態層數](https://tool-jx3.github.io/toolkit/tools/status-stacks/) | （本站原創） |
@@ -770,7 +773,7 @@ CI（GitHub Actions）在 pull request 與 main 上跑 `npm test`、lint、typec
 | `chibi-sticker` | [Q 版貼圖](https://tool-jx3.github.io/toolkit/tools/chibi-sticker/) | [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（只參考畫風） |
 | `typing-pet` | [打字桌寵](https://tool-jx3.github.io/toolkit/tools/typing-pet/) | [Typing Pet](https://github.com/swoonqx/TypingPet)（只照公開的說明做它能用的圖，沒有用它的程式與圖） |
 | `novel-book` | [小說本排版](https://tool-jx3.github.io/toolkit/tools/novel-book/) | [ビブリオPDF](https://10to.sub.jp/tool/biblio/) |
-| `image-motion` | [圖片動態產生器](https://tool-jx3.github.io/toolkit/tools/image-motion/) | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（只看過示範影片，只參考功能） |
+| `image-motion` | [圖片動態產生器](https://tool-jx3.github.io/toolkit/tools/image-motion/) | [みさき／Float 画像APNGメーカー](https://float.tamaomisaki.workers.dev/)（只參考功能） |
 | `holo-popup` | [科幻彈出視窗](https://tool-jx3.github.io/toolkit/tools/holo-popup/) | [쏘랑（nyacha75）／SF 팝업 핸드아웃 생성기](https://nyacha75.github.io/SF_popup/)（只參考功能） |
 | `focus-zoom` | [集中線放大動畫](https://tool-jx3.github.io/toolkit/tools/focus-zoom/) | [れとるときゃりー／集中線ズームメーカー](https://asonde.me/zoom/)（只參考功能） |
 | `cinemagraph` | [局部動態圖](https://tool-jx3.github.io/toolkit/tools/cinemagraph/) | [shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（只參考做法） |

@@ -46,6 +46,8 @@ export interface CutinFile {
   height: number;
   /** 在上限以內 */
   fits: boolean;
+  /** 最後用的是哪一種試法 */
+  by: CutinTry;
 }
 /**
  * 照順序試到放得進 CCFOLIA 為止；都放不進去就給最小的那一個（`fits: false`）。
@@ -90,6 +92,7 @@ export async function fitCutin(
       width: r.width,
       height: r.height,
       fits: r.blob.size <= maxBytes,
+      by: t,
     };
     before = { work, bytes: r.blob.size };
     if (!best || file.blob.size < best.blob.size) best = file;

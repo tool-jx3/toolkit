@@ -118,6 +118,7 @@
 [RoRoCrate](https://github.com/RoRoCrate) 與
 [Jongmin-Lee-DEV](https://github.com/Jongmin-Lee-DEV) 與
 [ビブリオPDF](https://10to.sub.jp/tool/biblio/) 與
+[みさき](https://float.tamaomisaki.workers.dev/) 與
 [SF 팝업 핸드아웃 생성기（쏘랑](https://github.com/nyacha75) 與
 [集中線ズームメーカー](https://asonde.me/zoom/) 與
 [legions-developer](https://github.com/legions-developer) 與
@@ -428,6 +429,7 @@
 | `anomaly-file` | 收容檔案 | （本站原創） | —（新收錄，沒有舊版） |
 | `branch-map` | 分岔路線圖 | （本站原創） | —（新收錄，沒有舊版） |
 | `limbus-sheet` | LimbusTRPG 角色卡 | [RoRoCrate/Limbus-TRPG-Sheet](https://github.com/RoRoCrate/Limbus-TRPG-Sheet)（未授權；只參考欄位，不附資料） | —（新收錄，沒有舊版） |
+| `limbus-mirror` | 鏡牢攻略查詢 | [Kareido_if／鏡ダンジョン攻略サイト](https://x.com/Kareido_if/status/2136733961510596703)（只看了介紹的貼文，參考有哪些功能）、[tool-jx3/limbus-translate](https://github.com/tool-jx3/limbus-translate)（繁中譯文，CC BY-NC-SA 4.0，本工具的資料繼承同一授權） | —（新收錄，沒有舊版） |
 | `gacha-pull` | 抽取演出 | [Jongmin-Lee-DEV/limbus-pity-calculator](https://github.com/Jongmin-Lee-DEV/limbus-pity-calculator)（MIT；只參考機率的算法） | —（新收錄，沒有舊版） |
 | `work-shift` | 收容作業 | （本站原創） | —（新收錄，沒有舊版） |
 | `status-stacks` | 狀態層數 | （本站原創） | —（新收錄，沒有舊版） |
@@ -436,7 +438,7 @@
 | `chibi-sticker` | Q 版貼圖 | [Zzul（@Zzul0714）的 Q 版貼圖](https://x.com/Zzul0714/status/2135391435394568476)（作者的二次創作圖，未授權；只參考粗線平塗的畫風，角色與零件都是本站自己畫的） | —（新收錄，沒有舊版） |
 | `typing-pet` | 打字桌寵 | [Typing Pet](https://github.com/swoonqx/TypingPet)（swoonqx；沒有標示授權，只照公開的說明做它能用的圖，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `novel-book` | 小說本排版 | [ビブリオPDF](https://10to.sub.jp/tool/biblio/)（未授權，只參考功能） | —（新收錄，沒有舊版） |
-| `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)（未公開，只看過貼文裡的示範影片；只參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
+| `image-motion` | 圖片動態產生器 | [みさき／Float 画像APNGメーカー](https://float.tamaomisaki.workers.dev/)（作者保留權利；只從操作畫面參考功能，程式與圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `holo-popup` | 科幻彈出視窗 | [쏘랑（nyacha75）／SF 팝업 핸드아웃 생성기](https://nyacha75.github.io/SF_popup/)（未標示授權；只參考功能，程式、外框、儀表圖、特效與範例文字都是本站自己做的） | —（新收錄，沒有舊版） |
 | `focus-zoom` | 集中線放大動畫 | [れとるときゃりー／集中線ズームメーカー](https://asonde.me/zoom/)（未標示授權；只參考功能，程式、集中線的畫法、聲音、示範的圖都是本站自己做的） | —（新收錄，沒有舊版） |
 | `cinemagraph` | 局部動態圖 | [shironagasu_ai／插圖做成循環動圖的文章](https://x.com/shironagasu_ai/status/2105793357452829056)（未標示授權；只參考「用遮罩決定哪裡會動、其他地方留原圖、每一種動作都是整數圈」的做法，沒有使用文章的圖、影片與文字，程式與四張範例圖都是自己做的） | —（新收錄，沒有舊版） |
@@ -723,6 +725,8 @@
 `pixel-walk`（像素角色動畫，2026-12-24，使用者貼了一則介紹的貼文）：參考 [yiqiangchen2026/pixel-ai-chan](https://github.com/yiqiangchen2026/pixel-ai-chan) 與它的來源 [cayden970207/nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft) 的規格（一格 64 × 64、腳踩在同一條線、走路與站著各一排、可以放進遊戲引擎）。兩者的工具與說明是 MIT，姿勢參考圖是 CC0；pixel-ai-chan 的角色圖是 CC BY-NC-SA 4.0，原角色的設計屬於各自的作者，**沒有收錄，也沒有做成像它們的現成角色**。原作用畫圖 AI 產生角色，這裡改成用程式畫的零件來配，零件、動作、30 個現成角色都是本站自己做的。使用者自己放進來的連續圖只留在他的瀏覽器裡，能不能用照那張圖的授權。
 `y2k-kit`（Y2K 裝飾素材，2026-12-25，使用者貼了一則介紹的貼文）：題材與種類參考 [4EYEKIDZ 的 FREE Y2K ASSET PACK](https://4eyekidz.gumroad.com/l/erzoz)（50 個千禧年風格的向量圖案）。素材頁寫明可以免費商用，但未經同意不可以重新散布，所以原作的圖沒有收進本站，也沒有照著描，看起來有辨識度的組合也避開不畫。208 個圖案是本站用算式與座標一個一個畫的，質感（金屬、果凍、網點…）是程式算出來的，版面、配色、範例的字都是本站自己排的。形狀的合併、扣掉與推移用 [clipper2-ts](https://github.com/countertype/clipper2-ts)（BSL-1.0）。
 
+`limbus-mirror`（鏡牢攻略查詢，2026-12-28，使用者貼了介紹網站的貼文，要「參考後做一個自己的繁體中文版本」，詞彙用自己的 limbus-translate）：功能參考 [Kareido_if 的貼文](https://x.com/Kareido_if/status/2136733961510596703)（只看了貼文，沒有開那個網站）與幾個開源專案：[EnderWolf50/lc-helper](https://github.com/EnderWolf50/lc-helper)、[eldritchtools/limbus-mirror-dungeon-resource](https://github.com/eldritchtools/limbus-mirror-dungeon-resource)，只看有哪些功能，沒有用它們的程式與圖。名稱與說明是 [tool-jx3/limbus-translate](https://github.com/tool-jx3/limbus-translate) 的繁中譯文（CC BY-NC-SA 4.0），搜尋用的另一套中文名稱來自 [LocalizeLimbusCompany](https://github.com/LocalizeLimbusCompany/LocalizeLimbusCompany)（CC BY-NC-SA 4.0）；所以 `web/src/tools/limbus-mirror/data/` **繼承 CC BY-NC-SA 4.0**，只放在這個工具的資料夾，授權全文與改了什麼在該資料夾的 `UPSTREAM_LICENSE`。價格、樓層、配方、判定、傷害倍率這些遊戲的事實整理自 [EnderWolf50/maalc-resource](https://github.com/EnderWolf50/maalc-resource)、[monthofjune/limbus_data](https://github.com/monthofjune/limbus_data)、[xmilex-git/limbus-vault](https://github.com/xmilex-git/limbus-vault)（事實取自 Namuwiki 與 limbuscompany.wiki.gg）與 [limbuscompany.tools](https://www.limbuscompany.tools/)，句子由本站重寫。遊戲原文的著作權屬於 Project Moon；沒有收遊戲的圖片、標誌、字型與聲音，畫面上註明是非官方的玩家工具。程式是本站自己寫的（MIT）。
+
 `chara-totem`（角色圖騰徽記，2026-12-26，使用者貼了一則貼文）：畫風參考 [VoxCat 的「符号化角色几何主义」](https://x.com/VoxcatAI/status/2136474689996472378)（一段畫圖 AI 的提示詞與三張範例圖）。貼文沒有寫授權，所以提示詞的文字與範例圖都沒有收進本站，也沒有照著描；貼文裡屬於作者的貓耳記號與簽名沒有放。臉、髮型、衣服、武器、能力、背景與底部的零件是本站用座標與算式一個一個畫的，20 個範例角色、配色與工具產生的提示詞也是本站自己寫的。底部的圖案用本站共用的紋樣，形狀的合併、扣掉與推移用 [clipper2-ts](https://github.com/countertype/clipper2-ts)（BSL-1.0）。
 
 `pixel-icon`（像素圖示，2026-12-24，使用者貼了一則介紹的貼文）：畫風參考 [intobrand 的 Sugar Pixel](https://intobrand.design/icons/sugar-pixel)（100 個 28 × 28 的像素圖示，加上教 AI 畫同一種風格的說明檔）。它的[授權](https://intobrand.design/license)可以免費商用、不用標註，但不可以把圖示組或其中一大部分放進別的素材包、圖庫再散布，所以原作的圖示、說明檔都沒有收進本站，也沒有照著描。390 個圖示是本站用程式一個一個畫的，參考的只有「28 格、一格寬的深色外框、每種顏色三階明暗加一點高光」這個一般的畫法；配色、給 AI 的提示詞也是本站自己寫的。
@@ -755,7 +759,7 @@
 
 `focus-zoom`（集中線放大動畫，2026-12-25，使用者貼了一則貼文說「加入這個」）：功能參考 [れとるときゃりー 的「集中線ズームメーカー」](https://asonde.me/zoom/)（[貼文](https://x.com/retoruto_carry/status/2136050489544614324)）。原作沒有標示授權，所以只參考有哪些功能；拉近的時間與鏡頭、七種集中線、字的排法、每一下的聲音、12 個現成的效果都是本站自己寫的，示範的人是本站內建的人物，沒有收進原作的程式、圖片與文字。
 
-`image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)。原作還沒公開，只看過貼文裡 31 秒的示範影片；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
+`image-motion`（圖片動態產生器，2026-12-23，使用者貼了一則貼文說「這個可以參考並做相同的功能嗎」）：功能參考 [みさき 的「Float 画像APNGメーカー」](https://float.tamaomisaki.workers.dev/)。做的時候原作還沒公開，只看過[貼文](https://x.com/FTIip8PG5fC2gc5/status/2134980594979451198)裡 31 秒的示範影片；原作公開後（2026-12-27，使用者貼了[公開的貼文](https://x.com/i/status/2137193774044656121)）照操作畫面補上缺的功能。它的使用說明寫明程式、設計與範例圖的權利屬於作者、不可以複製或轉載，所以沒有讀它的程式，也沒有收進範例圖；動作、效果、登場與退場的畫法、組合、介面都是本站自己寫的，沒有用到原作的程式、圖或文字。
 
 `pose-doll`（人物姿勢參考，2026-12-23，使用者貼了一則 X 貼文）：功能參考 ギア 的「ポージングデータベース」（[介紹的貼文](https://x.com/giaaibusi/status/2135676901196972492)，未授權，原站要密碼才進得去，沒有進去看）：同一個姿勢有人偶、深度圖、OpenPose 骨架和線稿四種圖，可以拿去換 AI 角色的姿勢。人偶的模型、每一個姿勢、道具、四種圖的畫法、提示詞和介面都是本站自己寫的，沒有用到原作的圖或文字。OpenPose 的 18 個點與顏色照公開的格式。2026-12-24 照使用者另外貼的三則同類工具的貼文，補了從照片做姿勢、照片疊著對照、存自己的體型、左右相反與五個角度一次存（只看公開的說明，沒有用到它們的程式、模型或圖）。認姿勢用 npm 的 @mediapipe/tasks-vision（Apache-2.0）；模型 `pose_landmarker_full.task`、`pose_landmarker_heavy.task`、`hand_landmarker.task`（Apache-2.0，約 9、31、8 MB）**不在本 repo**：使用者第一次從照片做姿勢時，瀏覽器從 Google 的 MediaPipe 官方模型網址下載，驗證 SHA-256 後存在瀏覽器裡，照片不會傳出去。
 

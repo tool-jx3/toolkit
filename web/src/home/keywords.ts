@@ -295,6 +295,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'branch-map':
     '鏡牢 鏡像地牢 邊獄巴士 limbus roguelike 肉鴿 殺戮尖塔 slay the spire 節點 路線 地城 迷宮',
   'limbus-sheet': '邊獄巴士 limbus trpg 人格 ego 角色卡 角色紙 戰術 罪人 ココフォリア 棋子',
+  'limbus-mirror':
+    '鏡牢 鏡像迷宮 鏡像地牢 鏡鏡 鏡迷宮 邊獄公司 邊獄巴士 limbus company 都市零 攻略 查詢 資料 飾品 ego 禮物 gift 卡包 主題卡包 事件 選項 判定 合成 配方 星芒 星之恩惠 苦難 經費 薛西弗斯 平行疊加 極限 燒傷 流血 震顫 破裂 沉淪 呼吸法 充能 mirror dungeon md theme pack wiki guide 鏡ダンジョン ギフト テーマパック 攻略 거울 던전 림버스 기프트 테마팩',
   'gacha-pull':
     '抽卡 轉蛋 扭蛋 gacha 十連 單抽 保底 機率 卡池 邊獄巴士 limbus 提取 ガチャ 福袋 抽獎',
   'work-shift':
@@ -310,7 +312,7 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'novel-book':
     '小說 同人誌 同人本 文庫本 直書 直排 縦書き 組版 排版 PDF 印刷 出血 入稿 注音 振假名 ルビ 目錄 版權頁 奥付 書眉 頁碼 自費出版 PNG',
   'image-motion':
-    'apng 動圖 動態圖 動畫 圖片動畫 透明 道具 棋子 立繪 素材 漂浮 搖晃 發光 旋轉 翻牌 硬幣 淡入 淡出 登場 退場 殘影 故障 全像 特效 float gif webp',
+    'apng 動圖 動態圖 動畫 圖片動畫 透明 道具 棋子 立繪 素材 漂浮 搖晃 發光 旋轉 翻牌 硬幣 淡入 淡出 登場 退場 殘影 故障 全像 特效 火焰 氣場 錄影帶 熱浪 彩虹 煙霧 結冰 路線 移動 float gif webp',
   'chart-maker':
     '長條圖 直條圖 折線圖 圓餅圖 甜甜圈 雷達圖 面積圖 熱力圖 統計 數據 圖表動畫 bar chart race 票數 選舉 民調 新聞 簡報 儀表板 dashboard グラフ',
   'pixel-moves':

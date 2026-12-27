@@ -446,6 +446,8 @@ export const SUMMARIES: Readonly<Record<string, string>> = {
     '自動長出一層一層分岔的節點圖：戰鬥、事件、商店、休息、頭目，玩家選路往前走，走到了才看得到前面是什麼。',
   'limbus-sheet':
     '填 LimbusTRPG 的人格、抗性、戰術與 E.G.O，複製成 CCFOLIA 棋子（帶骰子指令），也能存成角色卡圖片。',
+  'limbus-mirror':
+    '查《Limbus Company》鏡像迷宮：E.G.O 飾品的效果與來源、每個主題卡包、事件每個選項的結果、合成配方，也能排這一趟的卡包和想要的飾品。',
   'gacha-pull':
     '自訂抽取池的抽卡動畫：道具、怪物、角色分成四級，單抽或十連一張一張翻開，還能算出要抽到想要的平均幾抽。',
   'work-shift':
@@ -461,7 +463,7 @@ export const SUMMARIES: Readonly<Record<string, string>> = {
   'novel-book':
     '貼上小說或跑團紀錄就排成一本書：直書、橫書、上下兩欄，有注音、目錄、書名頁和版權頁，存成 PDF 送印或用手機看。',
   'image-motion':
-    '一張去背的圖就能動起來：漂浮、鐘擺、翻硬幣、發光、全像投影、燒掉、化成沙，動作和效果可以疊好幾種，匯出透明的 APNG、WebP。',
+    '一張去背的圖就能動起來：漂浮、鐘擺、翻硬幣、發光、火焰、錄影帶、化成沙，動作和效果可以疊好幾種，也能自己拉路線，匯出透明的 APNG、WebP。',
   'holo-popup':
     '打字做一張科幻面板，或放自己的圖，像全像投影一樣一條光展開彈出來：秘密 HO、警報、身分檔案，存成 CCFOLIA 面板、切入用的 WebP、APNG。',
   'focus-zoom':

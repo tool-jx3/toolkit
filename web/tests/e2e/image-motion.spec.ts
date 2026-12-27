@@ -171,6 +171,107 @@ test('文字與現成的組合：組合不會動到字；只有文字也可以',
   expect(errors).toEqual([]);
 });
 
+test('自訂移動：在小地圖上加點、拖曳、拿掉，換走法；轉動的中心', async ({ page }) => {
+  const errors = await openTool(page, ID);
+  await stopAt(page, 0.3);
+  await tab(page, '動作');
+  await changes(page, () => button(page, '自訂移動').click());
+  const bend = page.getByRole('button', { name: '第 1 個轉折點' });
+  await changes(page, () => button(page, '加轉折點').click());
+  await expect(bend).toHaveAttribute('aria-pressed', 'true');
+  await changes(page, async () => {
+    const b = (await bend.boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 50, b.y - 40, { steps: 4 });
+    await page.mouse.up();
+  });
+  await changes(page, () => radio(page, '朝前進的方向'));
+  await changes(page, () => radio(page, '繞一圈'));
+  await changes(page, () => button(page, '拿掉選到的點').click());
+  await expect(bend).toHaveCount(0);
+  await expect(button(page, '拿掉選到的點')).toBeDisabled();
+
+  await expect(page.getByText('轉動的中心')).toHaveCount(0);
+  await button(page, '左右搖晃').click();
+  await changes(page, () => radio(page, '上面'));
+  expect(errors).toEqual([]);
+});
+
+test('效果用在哪一段；登場的圖案與顏色；背景與位置', async ({ page }) => {
+  const errors = await openTool(page, ID);
+  await tab(page, '效果');
+  await changes(page, () => button(page, '描邊').click());
+  await expect(page.getByText('用在哪一段')).toHaveCount(0);
+  await tab(page, '登場');
+  await radio(page, '圖案聚攏');
+  await stopAt(page, 0.1);
+  await changes(page, async () => {
+    await page.getByRole('textbox', { name: '顏色' }).fill('#00ff00');
+    await page.getByRole('textbox', { name: '顏色' }).blur();
+  });
+  await expect(page.getByRole('switch', { name: '登場時動作繼續' })).toBeChecked();
+  await tab(page, '效果');
+  const part = page.getByRole('group', { name: '「描邊」用在哪一段' });
+  const chip = (name: string) => part.getByRole('button', { name, exact: true });
+  await stopAt(page, 0.6);
+  await chip('登場').click();
+  await changes(page, () => chip('動作').click());
+  await chip('退場').click();
+  await expect(chip('退場')).toHaveAttribute('aria-pressed', 'true');
+
+  await tab(page, '圖片');
+  await radio(page, '單色');
+  const corner = () =>
+    page.getByTestId(CANVAS).evaluate((e) => {
+      const c = e as HTMLCanvasElement;
+      return [...c.getContext('2d')!.getImageData(2, 2, 1, 1).data];
+    });
+  await expect.poll(corner).toEqual([27, 36, 48, 255]);
+  await radio(page, '自訂');
+  await changes(page, () => setNumber(page, '圖往右移', 20));
+  expect(errors).toEqual([]);
+});
+
+test('我的組合：存起來、換掉、套用回來，重新整理還在；刪掉', async ({ page }) => {
+  const errors = await openTool(page, ID);
+  await stopAt(page, 0.3);
+  await tab(page, '動作');
+  await button(page, '全部拿掉').click();
+  await button(page, '鐘擺').click();
+  await tab(page, '圖片');
+  await button(page, '存下現在的組合').click();
+  const name = page.getByRole('textbox', { name: /名稱/ }).first();
+  await expect(name).toHaveValue('鐘擺');
+  await name.fill('我的懷錶');
+  await radio(page, '轉動的硬幣');
+  await button(page, '套用「我的懷錶」').click();
+  await tab(page, '動作');
+  await expect(page.getByRole('group', { name: '鐘擺' })).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.reload();
+  await expect(button(page, '套用「我的懷錶」')).toBeVisible();
+  await page.getByRole('button', { name: /刪除.*我的懷錶/ }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: '刪除' }).click();
+  await expect(page.getByText('還沒有存過。')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('檔案上限：超過時自動調整到放得進去', async ({ page }) => {
+  test.slow();
+  const errors = await openTool(page, ID);
+  await radio(page, '發光的聖物');
+  await setNumber(page, '動作的長度', 2);
+  await tab(page, '匯出');
+  await page.getByRole('combobox', { name: '檔案上限' }).click();
+  await page.getByRole('option', { name: '1 MB', exact: true }).click();
+  const apng = await save(page, 'APNG');
+  expect(apng.length).toBeLessThanOrEqual(1_000_000);
+  expect(apng.indexOf('acTL')).toBeGreaterThan(0);
+  await expect(page.getByTestId('export-result').getByText('自動調整')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 async function save(page: Page, format: string): Promise<Buffer> {
   await radio(page, format);
   await button(page, `匯出 ${format}`).last().click();
