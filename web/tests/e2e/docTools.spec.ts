@@ -241,6 +241,7 @@ const CASES: Case[] = [
   { id: 'sewing-pattern', label: '名字' },
   { id: 'modeling-terms', tab: '步驟', label: '要做什麼' },
   { id: 'skill-fx', tab: '匯出', label: '檔名用的標題' },
+  { id: 'game-vfx', tab: '匯出', label: '檔名用的標題' },
   /* 影片動作捕捉（抓動作、匯出在 motion-capture.spec.ts） */
   { id: 'motion-capture', tab: '匯出', label: '檔名' },
   { id: 'avatar-studio', label: '名字' },
