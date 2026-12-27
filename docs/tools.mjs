@@ -1193,6 +1193,14 @@ export const TOOL_DOCS = {
     attribution:
       '[RoRoCrate/Limbus-TRPG-Sheet](https://github.com/RoRoCrate/Limbus-TRPG-Sheet)（未授權；只參考欄位，不附資料）',
   },
+  'limbus-mirror': {
+    readme:
+      '查《Limbus Company》（邊獄公司）鏡像迷宮：486 個 E.G.O 飾品的三級效果、價格、從哪裡拿、能合成什麼；132 個主題卡包出現在哪幾層、限定飾品、頭目的弱點與抗性；一百多個事件每個選項的判定目標值、加成、成功與失敗的結果；61 種合成配方與合成點數計算；星之恩惠與苦難。說明裡的名字可以一路點下去，中、英、日、韓名稱都找得到。「我的計畫」記想要的飾品，列出還缺的材料，選每一層的卡包時把拿得到最多的排前面，可以複製成文字。文字是繁體中文，不含遊戲的圖',
+    sources:
+      '[Kareido_if／鏡ダンジョン攻略サイト](https://x.com/Kareido_if/status/2136733961510596703)（只參考功能）、[tool-jx3/limbus-translate](https://github.com/tool-jx3/limbus-translate)（譯文，CC BY-NC-SA 4.0）',
+    attribution:
+      '[Kareido_if／鏡ダンジョン攻略サイト](https://x.com/Kareido_if/status/2136733961510596703)（只看了介紹的貼文，參考有哪些功能）、[tool-jx3/limbus-translate](https://github.com/tool-jx3/limbus-translate)（繁中譯文，CC BY-NC-SA 4.0，本工具的資料繼承同一授權）',
+  },
   'gacha-pull': {
     readme:
       '把道具、怪物、角色放進抽取池，分成四級，單抽或十連做成一張一張翻開的動畫（鐵門、隧道、流星三種開場）；機率、比重與兩道保底自己調，算得出抽到想要的那一個平均要幾抽。匯出動畫、結果圖、機率表、文字紀錄，與玩家自己抽的 HTML（可以限制次數）',
