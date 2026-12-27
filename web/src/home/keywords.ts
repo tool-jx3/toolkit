@@ -295,6 +295,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
   'branch-map':
     '鏡牢 鏡像地牢 邊獄巴士 limbus roguelike 肉鴿 殺戮尖塔 slay the spire 節點 路線 地城 迷宮',
   'limbus-sheet': '邊獄巴士 limbus trpg 人格 ego 角色卡 角色紙 戰術 罪人 ココフォリア 棋子',
+  'limbus-mirror':
+    '鏡牢 鏡像迷宮 鏡像地牢 鏡鏡 鏡迷宮 邊獄公司 邊獄巴士 limbus company 都市零 攻略 查詢 資料 飾品 ego 禮物 gift 卡包 主題卡包 事件 選項 判定 合成 配方 星芒 星之恩惠 苦難 經費 薛西弗斯 平行疊加 極限 燒傷 流血 震顫 破裂 沉淪 呼吸法 充能 mirror dungeon md theme pack wiki guide 鏡ダンジョン ギフト テーマパック 攻略 거울 던전 림버스 기프트 테마팩',
   'gacha-pull':
     '抽卡 轉蛋 扭蛋 gacha 十連 單抽 保底 機率 卡池 邊獄巴士 limbus 提取 ガチャ 福袋 抽獎',
   'work-shift':

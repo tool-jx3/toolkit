@@ -1849,6 +1849,16 @@ export const TOOLS: readonly ToolEntry[] = [
     inspiration: github('RoRoCrate/Limbus-TRPG-Sheet'),
   },
   {
+    id: 'limbus-mirror',
+    name: '鏡牢攻略查詢',
+    group: 'G9',
+    status: 'live',
+    inspiration: {
+      name: '鏡ダンジョン攻略サイト（Kareido_if）',
+      url: 'https://x.com/Kareido_if/status/2136733961510596703',
+    },
+  },
+  {
     id: 'gacha-pull',
     name: '抽取演出',
     group: 'G9',
