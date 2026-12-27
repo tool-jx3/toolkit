@@ -103,6 +103,7 @@
 [wmudge](https://github.com/wmudge) 與
 [mourner](https://github.com/mourner) 與
 [coduri](https://github.com/coduri) 與
+[カード・盤面デザイナー（Shadowgenic）](https://shadowgenic.booth.pm/items/9530512) 與
 [CuEdit](https://usuitouge.booth.pm/items/9269233) 與
 [書島 BookIsle](https://book-isle.com/) 與
 [Hami](https://crystal-garden.thrivingreindeer8.chatgpt.site) 與
@@ -392,6 +393,7 @@
 | `playing-cards` | 撲克牌 | （本站原創） | —（新收錄，沒有舊版） |
 | `scene-backdrop` | 剪影背景 | （本站原創） | —（新收錄，沒有舊版） |
 | `footprint-trail` | 足跡 | （本站原創） | —（新收錄，沒有舊版） |
+| `evidence-cards` | 線索卡與盤面 | [Shadowgenic／カード・盤面デザイナー](https://shadowgenic.booth.pm/items/9530512)（免費的 Windows 軟體，未採開放授權；只看公開的說明參考功能，沒有下載，主題、花飾、底紋、範例文字與程式都是本站自己做的） | —（新收錄，沒有舊版） |
 | `item-card` | 道具與怪物卡 | [crobi/rpg-cards](https://github.com/crobi/rpg-cards)（程式 MIT、圖示 CC BY 3.0；只參考功能） | —（新收錄，沒有舊版） |
 | `collage-set` | 拼貼場景組 | （本站原創；內建圖片是大都會藝術博物館、克里夫蘭美術館、NASA 的公有領域收藏） | —（新收錄，沒有舊版） |
 | `title-screen` | 遊戲標題畫面 | （本站原創） | —（新收錄，沒有舊版） |
@@ -750,6 +752,8 @@
 `toile-maker`（復古花紋桌布，2026-12-23，使用者貼了 [Nythis 的「Vintage Folklore」](https://x.com/Nythis110929/status/2135714542521090134)）：只參考「單色的古典印花布上放一隻有顏色的龍和金色的星星」這個樣子。貼文沒有標示授權，圖沒有收進本站，也沒有照著描。花紋裡的 193 張版畫是另外從公有領域的收藏找的：克里夫蘭美術館、大都會藝術博物館、芝加哥藝術博物館的 Open Access（CC0 1.0）與 Project Gutenberg、Internet Archive 上著作權已經到期的書（Thomas Bewick《A History of British Birds》、John Ashton《Curious Creatures in Zoology》等），剪下來、去掉底、改成四階的灰；逐張的名稱與來源在 [`web/src/core/artlib/print/SOURCES.md`](web/src/core/artlib/print/SOURCES.md)。這些圖也放在全站共用的素材庫。藤蔓、布料的質感、星星、上色、排法都是本站自己寫的。
 
 `music-box`（音樂盒，2026-12-25，使用者貼了一則介紹 [Speldosa](https://klevgrand.com/products/speldosa) 的[貼文](https://x.com/kontaktina/status/2135738919220379858)）：Speldosa 是 Klevgrand 與 Wintergatan 做的音樂盒音源，給編曲軟體用，是販售的商品。只照公開的說明參考有哪些功能：四種音樂盒（其中一種是倒著的聲音）、兩種房間、殘響、顫音，和每個音像流星一樣飛過去的畫面。沒有安裝、沒有使用它的取樣（錄音）、圖與程式；聲音全部由本站的程式合成，打洞紙帶、立體的盒子、小人偶、背景、隨機作曲與玩家的網頁都是本站自己做的。15 首現成的曲子都是著作權已經過期的老曲子，旋律照記得的譜寫，伴奏是本站配的。
+
+`evidence-cards`（線索卡與盤面，2026-12-28，使用者貼了一則[貼文](https://x.com/i/status/2136958994501763323)）：功能參考 Shadowgenic 的「[カード・盤面デザイナー](https://shadowgenic.booth.pm/items/9530512)」，給謀殺謎案用的免費 Windows 軟體。原作沒有採用開放授權，所以只看公開的說明與貼文，參考有哪些功能，沒有下載軟體；81 個主題、外框、角落的花飾、底紋、徽記、標題樣式、風景、質感、排版的程式與範例文字都是本站自己做的，沒有收進原作的程式、圖片與文字。
 
 `holo-popup`（科幻彈出視窗，2026-12-26，使用者貼了一則[貼文](https://x.com/i/status/2136129599293767847)）：功能參考 쏘랑（nyacha75）的「[SF 팝업 핸드아웃 생성기](https://nyacha75.github.io/SF_popup/)」。原作沒有標示授權，所以只參考有哪些功能與每一段多久；光線、展開、錯位、掃描線的畫法，12 種外框、7 種花紋、12 種儀表圖、範本與範例文字都是本站自己做的，沒有收進原作的程式、圖片與文字。
 

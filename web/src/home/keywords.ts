@@ -385,6 +385,8 @@ export const KEYWORDS: Readonly<Record<string, string>> = {
     '角色圖鑑 角色介紹 手遊 角色卡 立繪 語音 好感度 換裝 造型 差分 檔案 character profile キャラ紹介 立ち絵 ボイス 陣營 名冊 自創角色 OC',
   'hand-prop':
     '手 手勢 道具 小物 立繪 差分 拿東西 杯子 珍珠奶茶 雨傘 花束 貓耳 眼鏡 帽子 頭飾 武器 立ち絵 小物 手 差分 持ち物 prop hand',
+  'evidence-cards':
+    '線索卡 證物卡 證詞 調查 卡片 盤面 桌面 版面 謀殺 謎案 劇本殺 推理 murder mystery マーダーミステリー マダミス 情報カード 手がかり 証拠 カード 盤面 デザイナー 花邊 外框 邊框 花飾 底紋 主題 背面 秘密 handout ho 卡背 牌組 一次很多張 批次 ccfolia 螢幕面板 房間 zip 列印 a4 雪山 山莊 洋館 哥德 和風 塔羅 賽博 card board designer evidence clue 단서 카드 머더 미스터리',
   'holo-popup':
     '科幻 彈出 視窗 面板 投影 全像 全息 hud ui 介面 賽博龐克 駭客 終端機 系統 警報 警告 通報 任務 簡報 秘密 handout ho 身分 檔案 掃描 雷達 故障 雜訊 掃描線 光線 展開 切入 cut-in ccfolia 螢幕面板 動圖 webp apng 無聲 mp3 ポップアップ ホログラム サイバー sf ハンドアウト カットイン 팝업 핸드아웃 홀로그램 hologram popup sci-fi cyberpunk glitch overlay',
   'focus-zoom':
