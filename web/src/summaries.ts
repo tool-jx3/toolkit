@@ -446,6 +446,8 @@ export const SUMMARIES: Readonly<Record<string, string>> = {
     '自動長出一層一層分岔的節點圖：戰鬥、事件、商店、休息、頭目，玩家選路往前走，走到了才看得到前面是什麼。',
   'limbus-sheet':
     '填 LimbusTRPG 的人格、抗性、戰術與 E.G.O，複製成 CCFOLIA 棋子（帶骰子指令），也能存成角色卡圖片。',
+  'limbus-mirror':
+    '查《Limbus Company》鏡像迷宮：E.G.O 飾品的效果與來源、每個主題卡包、事件每個選項的結果、合成配方，也能排這一趟的卡包和想要的飾品。',
   'gacha-pull':
     '自訂抽取池的抽卡動畫：道具、怪物、角色分成四級，單抽或十連一張一張翻開，還能算出要抽到想要的平均幾抽。',
   'work-shift':
