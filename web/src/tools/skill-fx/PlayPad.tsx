@@ -1,9 +1,11 @@
 /** 試放的畫面：按住蓄力、拖曳瞄準、放開發射 */
+
 import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { project, type Vec3 } from '@/core/spellfx';
 import { Button, Segmented, Stage } from '@/ui';
-import { PAD_CLASS, sideOf, useOrbit, useWheelZoom } from './CameraPad';
+import { PAD_CLASS, sideOf, useWheelZoom } from '@/ui/CameraPad';
+import { useOrbit } from './CameraPad';
 import {
   aimAt,
   aimFor,

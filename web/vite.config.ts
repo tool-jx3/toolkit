@@ -66,6 +66,8 @@ export default defineConfig({
     format: 'es',
     plugins: () => [collectNotices()],
   },
+  /* 107 個各自載入的小入口：開發時不要先打包，不然每換一種特效就重新整理 */
+  optimizeDeps: { exclude: ['00gamedevs-vfx'] },
   server: {
     port: 5173,
     open: false,

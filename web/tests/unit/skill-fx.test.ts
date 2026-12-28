@@ -16,6 +16,7 @@ import { autoVoice, cutsOf, score } from '@/tools/skill-fx/sound/score';
 import { starterOf } from '@/tools/skill-fx/starters';
 import { FIELDS, layerLabel, shapeOptions } from '@/tools/skill-fx/strings';
 import { fromTsubu } from '@/tools/skill-fx/tsubu';
+import { turnYaw } from '@/ui/CameraPad';
 
 const scene = createScene();
 /** 這一刻畫出幾樣東西；有不正常的數字就丟錯 */
@@ -143,7 +144,7 @@ describe('鏡頭', () => {
     expect(seams(d)).toBe(false);
     expect(seams({ ...d, camera: cam })).toBe(false);
     expect(seams({ ...d, camera: { ...cam, spin: 0.5 } })).toBe(true);
-    expect(M.turnYaw(Math.PI * 2 + 0.3)).toBeCloseTo(0.3);
+    expect(turnYaw(Math.PI * 2 + 0.3)).toBeCloseTo(0.3);
   });
 });
 

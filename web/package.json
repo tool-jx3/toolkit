@@ -41,6 +41,7 @@
     "@tiptap/pm": "^3.35.3",
     "@tiptap/react": "^3.35.3",
     "@tiptap/starter-kit": "^3.35.3",
+    "00gamedevs-vfx": "https://codeload.github.com/00vchannel/00GameDevs-VFX-Library/tar.gz/c3aaa68745cd712c7aee22b79733e6100cc2407a",
     "ag-psd": "^31.0.2",
     "bcdice": "4.10.0",
     "cannon-es": "^0.20.0",
