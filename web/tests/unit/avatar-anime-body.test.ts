@@ -22,7 +22,7 @@ import {
   writeTables,
 } from '@/tools/avatar-studio/anime/table';
 import { ANIME_BODY } from '@/tools/avatar-studio/anime/terms';
-import { avatarOf, plainAvatar } from '@/tools/avatar-studio/avatar';
+import { avatarOf, plainAvatar, plainLoaded } from '@/tools/avatar-studio/avatar';
 import { SAMPLES, sampleAvatar } from '@/tools/avatar-studio/characters';
 import { dressUp } from '@/tools/avatar-studio/dress';
 import { NEUTRAL } from '@/tools/avatar-studio/face';
@@ -69,7 +69,12 @@ describe('尺寸', () => {
   });
   it('角色記得要不要用、多大；舊的檔案沒有這一段就是內建的身體', () => {
     const a = plainAvatar();
-    a.loaded = { on: true, sizes: { ...plainSizes(), height: 170 }, ownSkin: false, ownEyes: true };
+    a.loaded = {
+      ...plainLoaded(),
+      on: true,
+      sizes: { ...plainSizes(), height: 170 },
+      ownSkin: false,
+    };
     expect(avatarOf(JSON.parse(JSON.stringify(a))).loaded).toEqual(a.loaded);
     expect(avatarOf({}).loaded.on).toBe(false);
   });

@@ -1133,7 +1133,8 @@ export function strandsOf(
 export { dot };
 
 /** 頭皮上的一層底：髮束之間的縫才不會看到皮膚 */
-export function capGeo(head: HeadModel, h: HairStyle): Geo {
+/** more：再往外多少（頭皮的面比較粗時，才不會戳出來） */
+export function capGeo(head: HeadModel, h: HairStyle, more = 0): Geo {
   const vol = h.volume / 100;
   let g = sheet(44, 56, (v, u) => head.point(v * 0.8, u * Math.PI * 2), { closed: true });
   g = withNormals(g);
@@ -1152,7 +1153,7 @@ export function capGeo(head: HeadModel, h: HairStyle): Geo {
   const [a, b] = [g.position, lifted.position];
   return warp(g, (x, y, z, i) => {
     const d = y - line(x, z);
-    const k = Math.min(0.62 * vol, 0.12 + d * 0.32);
+    const k = Math.min(0.62 * vol, 0.12 + d * 0.32) + more * clamp(d, 0, 1);
     return [
       x + ((b[i * 3] as number) - (a[i * 3] as number)) * k,
       y + ((b[i * 3 + 1] as number) - (a[i * 3 + 1] as number)) * k,

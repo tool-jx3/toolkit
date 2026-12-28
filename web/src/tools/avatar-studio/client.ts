@@ -6,12 +6,15 @@ import { setModelFile } from './anime/person';
 import { dressUp, type Order, type Wardrobe } from './dress';
 import type { DressApi } from './dress.worker';
 import type { Raw } from './pieces/raw';
+import { setRealFile } from './real/person';
 
 export type { Order };
 export interface Dresser {
   want(o: Order): void;
   /** 換人體模型檔（使用者載入的）；null＝拿掉 */
   model(bytes: Uint8Array | null): Promise<void>;
+  /** 寫實人體的資料 */
+  real(bytes: Uint8Array | null): Promise<void>;
   /** 使用者載入的服裝檔；null＝拿掉 */
   piece(id: string, raw: Raw | null): Promise<void>;
   dispose(): void;
@@ -85,6 +88,11 @@ export function createDresser(
       last = null;
       if (worker) await worker.api.model(bytes);
       else setModelFile(bytes);
+    },
+    async real(bytes) {
+      last = null;
+      if (worker) await worker.api.real(bytes);
+      else setRealFile(bytes);
     },
     /* 沒有背景時用畫面這邊的同一份 */
     async piece(id, raw) {

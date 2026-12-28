@@ -1,5 +1,5 @@
 /** 角色 → 畫面上一塊一塊的模型（形狀、骨頭、顏色）。衣服與身體在背景做好（dress.ts），這裡做頭、頭髮、配件與上色。 */
-import type { BufferGeometry } from 'three';
+import type { BufferGeometry, Texture } from 'three';
 import type { Hold } from '@/core/doll/doc';
 import { heldParts } from '@/core/doll/props';
 import { gripAt, type Side, signOf } from '@/core/doll/skeleton';
@@ -31,6 +31,7 @@ import { type Geo, outside, warp } from './mesh';
 import { fitHair } from './pieces/hair';
 import { paintOf } from './pieces/looks';
 import { looksOf, rawOf } from './pieces/now';
+import { hairCard, irisReal, skinHex, skinTexture, whiteTexture } from './real/store';
 import { B, only, type Rig, type Skin, skinOf, type Weights } from './rig';
 import type { Part } from './stage';
 import { capGeo, strandsOf } from './strands';
@@ -140,6 +141,53 @@ export const loadedSkin = (a: Avatar, part: 'body' | 'head' | 'mouth'): Paint =>
     line: part === 'mouth' ? 0 : 1,
     anime: { part, tint: a.loaded.ownSkin ? '' : a.hue.skin, dye: null },
   });
+/** 寫實人體的皮膚；圖還沒讀好時先用平均的顏色 */
+function realSkin(a: Avatar): Paint {
+  const { real, ownSkin } = a.loaded;
+  const want = ownSkin ? '' : a.hue.skin;
+  const map = skinTexture(real.sizes, want);
+  const plain = want || skinHex(real.sizes);
+  return paint({
+    color: map ? '#ffffff' : plain,
+    ink: plain,
+    stuff: 'skin',
+    soft: true,
+    line: 0.5,
+    ...(map ? { map } : {}),
+  });
+}
+function realPaint(a: Avatar, name: string, x: Expression): Paint | null {
+  const { real, ownEyes } = a.loaded;
+  const card = (map: Texture | null, color: string, order: number): Paint | null =>
+    map &&
+    paint({ color, stuff: 'skin', soft: true, map, line: 0, order, double: true, cast: false });
+  switch (name) {
+    case 'white':
+      return paint({ color: '#ffffff', stuff: 'skin', soft: true, line: 0, map: whiteTexture() });
+    case 'iris':
+      return paint({
+        color: '#ffffff',
+        stuff: 'skin',
+        flat: true,
+        soft: true,
+        line: 0,
+        map: ownEyes
+          ? irisReal('#4a2f22', '#7a5236', x.pupil, x.shine)
+          : irisReal(a.hue.eyeTop, a.hue.eyeLow, x.pupil, x.shine),
+      });
+    case 'teeth':
+      return paint({ color: '#efe8de', stuff: 'skin', soft: true, line: 0 });
+    case 'tongue':
+      return paint({ color: '#b9595c', stuff: 'skin', soft: true, line: 0 });
+    case 'lash':
+      return card(hairCard(real.lash), a.hue.lash, 2);
+    case 'brow':
+      return card(hairCard(real.brow), a.hue.brow, 1);
+    default:
+      return realSkin(a);
+  }
+}
+export const isReal = (a: Avatar): boolean => a.loaded.kind === 'real';
 function loadedHead(a: Avatar, rig: Rig, x: Expression, f: AnimeFace): Part[] {
   const geo = faceWith(f, x);
   const c = a.hue;
@@ -151,20 +199,20 @@ function loadedHead(a: Avatar, rig: Rig, x: Expression, f: AnimeFace): Part[] {
         lower: [c.lash, c.lash],
         brow: [c.brow, c.brow],
       };
-  const out: Part[] = f.parts.map(({ name, index }) => ({
-    id: `own-${name}`,
-    geo: { ...geo, index },
-    skin: f.skin,
-    paint:
-      name === 'head' || name === 'mouth'
-        ? loadedSkin(a, name)
-        : paint({
-            color: '#ffffff',
-            stuff: 'skin',
-            flat: true,
-            anime: { part: 'eye', tint: '', dye: dyes[name] ?? null, level: LEVEL[name] ?? 0.5 },
-          }),
-  }));
+  const animePaint = (name: string): Paint =>
+    name === 'head' || name === 'mouth'
+      ? loadedSkin(a, name)
+      : paint({
+          color: '#ffffff',
+          stuff: 'skin',
+          flat: true,
+          anime: { part: 'eye', tint: '', dye: dyes[name] ?? null, level: LEVEL[name] ?? 0.5 },
+        });
+  const real = isReal(a);
+  const out: Part[] = f.parts.flatMap(({ name, index }) => {
+    const p = real ? realPaint(a, name, x) : animePaint(name);
+    return p ? [{ id: `own-${name}`, geo: { ...geo, index }, skin: f.skin, paint: p }] : [];
+  });
   const head = headFor(a.head, rig.body.mold);
   const seat = seatOf(rig);
   /* 它的臉頰本來就有一點紅：只加表情的臉紅 */
@@ -351,7 +399,7 @@ export function hairParts(a: Avatar, rig: Rig, none = false): HairBuild {
   const main = map ? paint({ ...base, ink: a.hue.hair }) : base;
   const parts: Part[] = [];
   if (!bald) {
-    const cap = onHead(capGeo(head, a.hair), seat);
+    const cap = onHead(capGeo(head, a.hair, rig.body.mold?.crest ? 0.35 : 0), seat);
     parts.push({
       id: 'cap',
       geo: cap,
@@ -471,7 +519,11 @@ export function gearParts(a: Avatar, rig: Rig): Part[] {
 
 /* ---------- 衣服 ---------- */
 export function wearParts(a: Avatar, w: Wardrobe): Part[] {
-  const skin = w.face ? loadedSkin(a, 'body') : paint({ color: a.hue.skin, stuff: 'skin' });
+  const skin = w.face
+    ? isReal(a)
+      ? realSkin(a)
+      : loadedSkin(a, 'body')
+    : paint({ color: a.hue.skin, stuff: 'skin' });
   const out: Part[] = w.skin.map((p) => ({ ...p, paint: skin }));
   const joined = a.outfit.bottom.joined && a.outfit.top.on;
   /* 穿裙子而且沒有自己選過顏色：打底的當安全褲，和裙子同一個深色 */

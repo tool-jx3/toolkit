@@ -1,6 +1,8 @@
 /** 衣服：上衣、外套、裙子、褲子、襪子、鞋子、手套、脖子、腰帶。全部由幾個可以混搭的部分組成。 */
+
 import { type Side, signOf } from '@/core/doll/skeleton';
 import { type Field, type Hoop, place, type Shape, tube } from '@/core/sdf';
+import { hoopAt } from './anime/mold';
 import {
   bodyShapes,
   bustShape,
@@ -546,6 +548,17 @@ function sleeveFrill(t: Tailor, side: Side, at: number, f: Field, high: number):
 
 /** 脖子一圈的位置（a：0＝正前方） */
 function neckRing(t: Tailor, a: number, r: number, y: number): V3 {
+  const { mold } = t.fig;
+  if (mold?.crest) {
+    /* 寫實的脖子比較粗：照量到的 */
+    const [w, front, back] = hoopAt(mold.neck, t.neckY + 2.5);
+    const c = Math.cos(a);
+    return [
+      Math.sin(a) * (w + r + 0.2),
+      y,
+      (front + back) / 2 + c * ((front - back) / 2 + r + 0.2),
+    ];
+  }
   const k = 0.72 + 0.28 * (t.fig.limb / 100);
   return [Math.sin(a) * (5.6 * k + r), y, Math.cos(a) * (5.4 * k + r) - 1.2];
 }
@@ -602,7 +615,12 @@ function collarOf(t: Tailor, kind: Collar, b: Bodice, neck: Neck, tone: Tone, li
           u < 0.3
             ? (() => {
                 const k = u / 0.3;
-                return [lerp(0.35, 6.4, k ** 0.85), lerp(ny - vDepth, ny + 0.6, k), 6];
+                const wide = t.fig.mold?.crest ? neckRing(t, 1.35, 0.4, 0) : [6.4, 0, 6];
+                return [
+                  lerp(0.35, wide[0] as number, k ** 0.85),
+                  lerp(ny - vDepth, ny + 0.6, k),
+                  lerp(6, wide[2] as number, k),
+                ];
               })()
             : neckRing(t, lerp(1.35, Math.PI, (u - 0.3) / 0.7), 0.4, ny + 1.6 - Math.cos(a) * 1.2);
         const outer: V3 =
@@ -2003,7 +2021,13 @@ function armor(t: Tailor, topLoose: number): void {
 }
 
 /* ---------- 裡面的打底、襪子、鞋子、手套 ---------- */
-export function makeSuit(t: Tailor): Garment {
+/** 沿著法線往外 by 公分 */
+const puffed = (g: Geo, by: number): Geo => ({
+  ...g,
+  position: g.position.map((v, i) => v + (g.normal[i] as number) * by),
+});
+/** 打底的衣服。skin：直接貼著這個皮膚做（寫實人體），不然照身體的形狀做 */
+export function makeSuit(t: Tailor, skin?: Geo): Garment {
   const shapes = bodyShapes(t.rig, t.fig).map(
     (s): Shape => ({ ...s, f: (x, y, z) => s.f(x, y, z) - 0.22, r: s.r + 0.3 }),
   );
@@ -2018,9 +2042,23 @@ export function makeSuit(t: Tailor): Garment {
       y - (ny - 4.5 - z * 0.5),
       z > 0 ? (y - (ny - 6)) * 0.8 : never,
     );
-  const g = keep(t.mesh(shapes.map((s) => t.solid(s, 3))), clip);
+  /* 貼著皮膚做的是背心：領口往下彎，肩帶搭在肩膀中間 */
+  const { armL } = t.rig.m.rest;
+  const vest: Field = (x, y, z) => {
+    const ax = Math.abs(x);
+    const neck =
+      ny -
+      (z > 0 ? 12 : 8) +
+      Math.max(0, ax - 2) ** 2 * (z > 0 ? 0.16 : 0.1) +
+      Math.max(0, ax - 6) * 1.6;
+    const side = armL.x * 0.72 + Math.max(0, armL.y - 6 - y) * 1.2;
+    return Math.max(low - y, cuff(x, y, z), y - neck, ax - side);
+  };
+  const g = skin
+    ? keep(puffed(skin, 0.3), vest)
+    : keep(t.mesh(shapes.map((s) => t.solid(s, 3))), clip);
   t.add('suit', g, { tone: 'inner', print: false, double: false });
-  t.covers(under({ field: f, clip }, 0.8, 0.1));
+  t.covers(skin ? (x, y, z) => vest(x, y, z) < -0.8 : under({ field: f, clip }, 0.8, 0.1));
   return t.out;
 }
 export function makeSocks(t: Tailor, kind: Sock): Garment {

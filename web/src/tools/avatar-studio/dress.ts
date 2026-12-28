@@ -16,6 +16,7 @@ import {
   type WornPiece,
   wearPiece,
 } from './pieces/wear';
+import { type RealOrder, realBody } from './real/person';
 import { B, binder, type Rig, rigOf, type Skin, skinOf } from './rig';
 import {
   bootTop,
@@ -56,6 +57,8 @@ export interface Order {
   body: Figure;
   outfit: Outfit;
   anime?: Sizes | null;
+  /** 寫實人體 */
+  real?: RealOrder | null;
   /** 載入的服裝檔 */
   own?: readonly WearOrder[];
 }
@@ -195,14 +198,18 @@ function fleshFor(pieces: readonly SkinPiece[], tight: readonly Cloth[], key: st
 }
 export function dressUp(order: Order, coarse = false): Wardrobe {
   const o = order.outfit;
-  const own = order.anime ? animeBody(order.anime) : null;
+  const own = order.real ? realBody(order.real) : order.anime ? animeBody(order.anime) : null;
   const fig = own?.figure ?? order.body;
   const { rig, mesh, pieces } = own ? loadedBody(own) : bodyOf(fig, coarse);
   const tailor = (slot: Slot) => new Tailor(rig, fig, slot, coarse);
   const joined = o.bottom.joined && o.top.on;
   const list: { slot: Slot; garment: Garment }[] = [];
-  /* 載入的人體身上已經畫了內衣 */
-  if (!own) list.push({ slot: 'suit', garment: makeSuit(tailor('suit')) });
+  /* 動漫人體身上已經畫了內衣 */
+  if (!own || order.real)
+    list.push({
+      slot: 'suit',
+      garment: makeSuit(tailor('suit'), order.real ? own?.body.geo : undefined),
+    });
   list.push({ slot: 'socks', garment: makeSocks(tailor('socks'), o.socks) });
   list.push({ slot: 'shoes', garment: makeShoes(tailor('shoes'), o.shoes) });
   list.push({ slot: 'gloves', garment: makeGloves(tailor('gloves'), o.gloves, mesh.hands) });

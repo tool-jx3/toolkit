@@ -39,6 +39,8 @@ export interface Paint {
   /** 自己發光（光環、魔法） */
   glow?: number;
   cast?: boolean;
+  /** 寫實的皮膚：明暗慢慢變，交界偏紅，有一點油光；點和別的零件共用 */
+  soft?: boolean;
   /** 影子用正反兩面一起投：緊貼在一起的地方（下巴和脖子）才不會漏光 */
   solid?: boolean;
   receive?: boolean;
@@ -124,13 +126,21 @@ void main() {
       #ifdef RECEIVE
         DirectionalLightShadow s = directionalLightShadows[0];
         float shadow = getShadow(directionalShadowMap[0], s.shadowMapSize, s.shadowIntensity, s.shadowBias, s.shadowRadius, vDirectionalShadowCoord[0]);
-        lit = min(lit, mix(uTone.x - uTone.y * 1.2, 1.0, smoothstep(0.25, 0.75, shadow)));
+        #ifdef SOFT
+          lit = min(lit, mix(uTone.x - 0.2, 1.0, smoothstep(0.0, 1.0, shadow)));
+        #else
+          lit = min(lit, mix(uTone.x - uTone.y * 1.2, 1.0, smoothstep(0.25, 0.75, shadow)));
+        #endif
       #endif
     #endif
     #ifdef DOUBLE_SIDED
       if (!gl_FrontFacing) lit = min(lit, uTone.x - uTone.y * 1.3);
     #endif
-    float k = smoothstep(uTone.x - uTone.y, uTone.x + uTone.y, lit);
+    #ifdef SOFT
+      float k = smoothstep(uTone.x - 0.3, uTone.x + 0.26, lit);
+    #else
+      float k = smoothstep(uTone.x - uTone.y, uTone.x + uTone.y, lit);
+    #endif
     vec3 dark = base.rgb * uShade;
     #ifdef HAIR
       /* 暗面也分兩階：一縷中間亮、兩邊暗，背光的時候才看得出一縷一縷 */
@@ -139,6 +149,12 @@ void main() {
       base.rgb *= mix(0.93, 1.0, smoothstep(0.4, 0.5, ridge));
     #endif
     vec3 c = mix(dark, base.rgb, max(k, uGlow));
+    #ifdef SOFT
+      /* 光透過皮膚：明暗交界的地方紅一點 */
+      c *= mix(vec3(1.0), vec3(1.07, 0.95, 0.92), 4.0 * k * (1.0 - k));
+      vec3 h = normalize(uSun + v);
+      c += vec3(0.1, 0.095, 0.09) * pow(max(0.0, dot(n, h)), 22.0) * k;
+    #endif
     if (uGloss > 0.0) {
       vec3 up = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
       float ring = dot(n, normalize(up * 0.9 + v * 0.75));
@@ -203,6 +219,10 @@ export interface ToonShared {
   uView: { value: Vector2 };
   uGray: { value: number };
 }
+const mul = (a: RGB, b: RGB) => a.map((v, i) => v * (b[i] as number)) as RGB;
+/** 暗面的顏色；寫實的皮膚不要那麼橘 */
+export const darkOf = (p: Paint): RGB =>
+  p.soft ? mul(rgb(p.color), [0.8, 0.68, 0.65]) : shadeOf(p.color, p.stuff);
 const v3 = (c: RGB) => new Vector3(...c);
 export function toonMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
   const look = p.anime && lookNow();
@@ -212,7 +232,7 @@ export function toonMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
     return m;
   }
   const base = rgb(p.color);
-  const dark = shadeOf(p.color, p.stuff);
+  const dark = darkOf(p);
   const shade = base.map((v, i) => (v > 0.004 ? (dark[i] as number) / v : 1)) as RGB;
   const alpha = p.alpha ?? 1;
   const clear = alpha < 1 || !!p.see || !!p.map?.userData.clear;
@@ -220,6 +240,7 @@ export function toonMaterial(p: Paint, shared: ToonShared): ShaderMaterial {
   if (p.map) defines.HAS_MAP = '';
   if (p.cut) defines.CUT = '';
   if (p.flat) defines.IS_FLAT = '';
+  if (p.soft) defines.SOFT = '';
   if (p.double) defines.DOUBLE_SIDED = '';
   if (p.stuff === 'hair') defines.HAIR = '';
   if (p.receive !== false && !p.flat) defines.RECEIVE = '';

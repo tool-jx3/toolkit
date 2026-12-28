@@ -5,7 +5,7 @@
  * 單位：這個工具的身體是「公分」但一律當成 172 公分高（rig.ts），載入的人體也先放大到一樣高；
  * 真正的身高在 Metrics.scale。
  */
-import { Vector3 } from 'three';
+import { Triangle, Vector3 } from 'three';
 import { FOOT_H, JOINTS, type Joint, type Metrics, parentOf, sideOf } from '@/core/doll/skeleton';
 import type { Hoop, P3, Shape } from '@/core/sdf';
 import type { Common, Person } from './grow';
@@ -50,6 +50,15 @@ export interface Mold {
   /** 沿著 z 量 */
   foot: Girth;
   head: HeadMold;
+  /** 脖子到肩膀離皮膚多遠（做衣服的姿勢）；只有寫實人體有，斜方肌比較高 */
+  crest?: Crest;
+}
+/** 左半邊的格子：每一點離皮膚幾公分（裡面是負的），太遠的只記到 REACH */
+export interface Crest {
+  at: P3;
+  step: number;
+  size: P3;
+  far: Float32Array;
 }
 
 /* ---------- 量 ---------- */
@@ -189,6 +198,109 @@ export function girthShape(g: Girth, ease: Ease = 0, flat = 0, end = 1, longer =
     r: Math.hypot((high - low) / 2 + longer, most + Math.max(0, more) + drift),
   };
 }
+const REACH = 7;
+type Range = readonly [number, number];
+/** 脖子到肩膀的皮膚 → 距離的格子 */
+export function crestOf(p: Float32Array, index: ArrayLike<number>, m: Metrics): Crest {
+  const { neck, armL } = m.rest;
+  const step = 1;
+  const at: P3 = [-2, armL.y - 9, armL.z - 17];
+  const size = [armL.x + 5, neck.y + 5.5, armL.z + 18].map(
+    (v, k) => Math.ceil((v - (at[k] as number)) / step) + 1,
+  ) as [number, number, number];
+  const [nx, ny, nz] = size;
+  const far = new Float32Array(nx * ny * nz).fill(1e3);
+  const T = new Triangle();
+  const [n, q, near] = [new Vector3(), new Vector3(), new Vector3()];
+  const corners = [T.a, T.b, T.c];
+  for (let t = 0; t < index.length; t += 3) {
+    corners.forEach((v, i) => {
+      v.fromArray(p, (index[t + i] as number) * 3);
+    });
+    if (T.getArea() < 1e-7) continue;
+    const range = [0, 1, 2].map((k) => {
+      const v = corners.map((c) => c.getComponent(k) - (at[k] as number));
+      return [
+        Math.max(0, Math.ceil((Math.min(...v) - REACH) / step)),
+        Math.min((size[k] as number) - 1, Math.floor((Math.max(...v) + REACH) / step)),
+      ] as const;
+    }) as [Range, Range, Range];
+    T.getNormal(n);
+    for (let i = range[0][0]; i <= range[0][1]; i++)
+      for (let j = range[1][0]; j <= range[1][1]; j++)
+        for (let k = range[2][0]; k <= range[2][1]; k++) {
+          q.set(at[0] + i * step, at[1] + j * step, at[2] + k * step);
+          T.closestPointToPoint(q, near);
+          const d = q.distanceTo(near);
+          const o = (i * ny + j) * nz + k;
+          const was = far[o] as number;
+          if (d > REACH || d > Math.abs(was) + 1e-4) continue;
+          const side = q.sub(near).dot(n);
+          /* 最近的地方是邊或角時，好幾個三角形一樣近：看朝得最正的那個 */
+          if (d > Math.abs(was) - 1e-4 && Math.abs(side) < 0.5 * d) continue;
+          far[o] = side < 0 ? -d : d;
+        }
+  }
+  /* 離皮膚遠的：跟著前一格（由外往裡掃，外面是正的） */
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < ny; j++) {
+      let side = 1;
+      for (let k = 0; k < nz; k++) {
+        const o = (i * ny + j) * nz + k;
+        const v = far[o] as number;
+        if (v > 100) far[o] = side * REACH;
+        else side = Math.sign(v) || side;
+      }
+    }
+  /* 抹順一點：領子要貼在上面 */
+  for (let pass = 0; pass < 2; pass++)
+    for (const [hop, most, get] of [
+      [ny * nz, nx, (o: number) => Math.floor(o / (ny * nz))],
+      [nz, ny, (o: number) => Math.floor(o / nz) % ny],
+      [1, nz, (o: number) => o % nz],
+    ] as const) {
+      const was = far.slice();
+      for (let o = 0; o < far.length; o++) {
+        const i = get(o);
+        const [lo, hi] = [i ? o - hop : o, i < most - 1 ? o + hop : o];
+        far[o] = ((was[lo] as number) + 2 * (was[o] as number) + (was[hi] as number)) / 4;
+      }
+    }
+  return { at, step, size, far };
+}
+/** 兩邊肩膀與脖子根：ease＝離皮膚多少 */
+export function crestShape(c: Crest, ease: number): Shape {
+  const by = Math.min(ease, REACH - 1.5);
+  const [, ny, nz] = c.size;
+  const [x0, y0, z0] = c.at;
+  const [wx, wy, wz] = c.size.map((v) => (v - 1) * c.step) as [number, number, number];
+  const { far } = c;
+  return {
+    f: (px, y, z) => {
+      const [u, v, w] = [Math.abs(px) - x0, y - y0, z - z0];
+      const [a, b, d] = [
+        Math.min(wx - 1e-4, Math.max(0, u)),
+        Math.min(wy - 1e-4, Math.max(0, v)),
+        Math.min(wz - 1e-4, Math.max(0, w)),
+      ];
+      const [gi, gj, gk] = [a / c.step, b / c.step, d / c.step];
+      const [i, j, k] = [gi | 0, gj | 0, gk | 0];
+      const [s, t, r] = [gi - i, gj - j, gk - k];
+      const line = (o: number) => (far[o] as number) * (1 - r) + (far[o + 1] as number) * r;
+      const o = (i * ny + j) * nz + k;
+      const e = o + ny * nz;
+      const near =
+        (line(o) * (1 - t) + line(o + nz) * t) * (1 - s) +
+        (line(e) * (1 - t) + line(e + nz) * t) * s;
+      /* 往手臂、往胸口慢慢沉進去，邊緣才不會有稜角 */
+      const sink = Math.max(0, 4 - b) * 0.5 + Math.max(0, a - wx + 4) * 0.5;
+      const out = Math.hypot(u - a, v - b, w - d);
+      return near + sink - by + out;
+    },
+    at: [0, y0 + wy / 2, z0 + wz / 2],
+    r: Math.hypot(x0 + wx, wy / 2, wz / 2) + Math.max(0, by),
+  };
+}
 /** 某一層的半寬、前緣、後緣 */
 export function hoopAt(g: Girth, y: number): [w: number, front: number, back: number, x: number] {
   const v = Math.min(g.rows - 1, Math.max(0, ((y - g.low) / (g.high - g.low)) * (g.rows - 1)));
@@ -312,7 +424,20 @@ export function metricsFrom(at: (joint: Joint) => Vector3, scale: number): Metri
   };
 }
 
-export function moldOf(c: Common, p: Person, id: string): Molded {
+/** 量身體要用到的：T 字站姿的點（公尺）、三角形、骨頭 */
+export interface Measurable {
+  count: number;
+  triangles: Uint32Array;
+  parts: Common['parts'];
+  boneName: string[];
+  boneIndex: Uint8Array;
+  boneWeight: Float32Array;
+}
+export function moldOf(
+  c: Measurable,
+  p: { points: Person['points']; bones: Person['bones'] },
+  id: string,
+): Molded {
   let top = 0;
   for (let i = 1; i < p.points.length; i += 3) top = Math.max(top, p.points[i] as number);
   const unit = TALL / (top * 100);
@@ -464,7 +589,7 @@ function crotchOf(p: Float32Array, tri: Uint32Array, legs: Float32Array, hip: nu
   return y;
 }
 /** 頭：下巴與頭頂對到這個工具的頭（下巴 −0.42、頭頂 21.8），髮型、帽子、眼鏡就會在對的地方 */
-function headMold(c: Common, p: Float32Array): HeadMold {
+function headMold(c: Measurable, p: Float32Array): HeadMold {
   const part = (name: string) => c.parts.find((v) => v.name === name);
   const box = (name: string, left = false) => {
     const v = part(name);
